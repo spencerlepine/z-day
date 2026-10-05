@@ -1,0 +1,149 @@
+# MOUNTED TANK TURRET: the turret of a broken-down battle tank, the gunner sealed inside. It sits on
+# `tank-hull.model` (the hull is a separate still sprite the game draws under it); tanks never
+# drive, only the turret turns. The gunner is never drawn while mounted (`gunnerCropBottom`).
+#
+# READS AS "A TANK TURRET" because of the silhouette: a low, wide pancake dome, longer than it is
+# wide, with a long gun that keeps its length in every facing. The barrel is two crisp cones (a
+# fat fume extractor a third of the way out, a muzzle collar at the tip) on a boxy mantlet, so
+# its line survives the foreshortened up/down views.
+#
+# THE HATCH SHOWS WHETHER IT IS MANNED: `idle` (nobody aboard) has the commander's hatch flipped
+# open on its hinge, showing the dark hole; `manned` and `fire` have it shut. The game swaps them on
+# mount/dismount (`MountedWeaponDef.mannedSheet`).
+#
+# Scale, stylize and camera are the mounted guns' (10.2 px/m x 1.3); frame and anchor are the
+# hull's. Every part sits above the hull's deck (z >= 1.04): the turret sprite is drawn over the
+# hull, so nothing may hang below the turret ring.
+#
+# Authoring space: +x = where the gun points, +y = the turret's left, origin = the turret axis on
+# the ground (the hull's ring centre).
+
+name: mounted-tank-turret
+description: A low pancake-dome battle-tank turret with a long gun and a commander's hatch, on a broken-down tank's hull.
+palette: apocalypse
+frame: [128, 104]
+stylize: [1.3, 1.3, 1.3]
+
+camera:
+  elevation: 35
+  scale: 10.2
+  anchor: [64, 58.5]
+  fit: [idle]
+
+output:
+  sheet_name: "128x104-{anim}-sheet"
+  required: [idle]
+
+render:
+  depth_jump: 0.2
+  reach: 6           # the barrel's tip is 4.8 m (stylized) out: past the default 2.5
+
+materials:
+  paint:   {ramp: tank_olive}
+  trim:    {ramp: tank_olive_trim, priority: 2}
+  rust:    {ramp: tank_rust, priority: 1.5}
+  dark:    {ramp: tactical_black, priority: 2}
+  hole:    {color: nose, priority: 3}
+  fwhite:  {color: flash_white, priority: 6}
+  forange: {color: flash_orange, priority: 5}
+  smoke:   {ramp: dummy_pale, priority: 4}
+  smoke2:  {ramp: dummy_grey, priority: 4}
+
+groups:
+  turret: {k: 0.05}
+  cupola: {k: 0.0, join: 0.0}
+  lid:    {k: 0.0, join: 0.0}
+  gun:    {k: 0.0, join: 0.0}
+  kit:    {k: 0.0, join: 0.0}
+  flash:  {k: 0.0, join: 0.0}
+  smoke:  {k: 0.04, join: 0.0}
+
+bones:
+  - {name: root, pivot: [0, 0, 0]}
+  - {name: gun, parent: root, pivot: [0.95, 0, 1.24]}                    # recoils along +x on `fire`
+  - {name: hatch, parent: root, pivot: [-0.72, 0.42, 1.55]}               # the lid's hinge, at its back edge
+  - {name: flash, parent: gun, pivot: [3.72, 0, 1.24], scale: 0.001}     # muzzle flash; `fire` grows it
+  - {name: smoke, parent: gun, pivot: [3.9, 0, 1.24], scale: 0.001}      # muzzle smoke puff
+
+parts:
+  # --- the pancake: a wide, low dome cut flat at the ring, a bustle off the back
+  - name: dome
+    bone: root
+    group: turret
+    mat: paint
+    ellipsoid: {c: [0.0, 0, 1.04], r: [1.25, 1.05, 0.36]}
+    regions:
+      - {where: "(x < -0.4) & (np.sin(x * 4.1 + 0.2) * np.sin(y * 5.0 + 1.3) > 0.82)", mat: rust}
+      - {where: "z < 1.12", mat: trim}
+  - {name: bustle, bone: root, group: turret, mat: paint,
+     box: {c: [-0.98, 0, 1.17], half: [0.26, 0.6, 0.12], radius: 0.06}}
+  - {name: dome_floor, bone: root, group: turret, mat: paint, op: subtract,
+     box: {c: [0, 0, 0.5], half: [3, 3, 0.54]}}
+
+  # --- commander's cupola (left, back): a ring, the dark hole, the lid on its hinge
+  - {name: cupola, bone: root, group: cupola, mat: dark,
+     cone: {a: [-0.4, 0.42, 1.26], b: [-0.4, 0.42, 1.5], r1: 0.34, r2: 0.32}}
+  - {name: cupola_hole, bone: root, group: cupola, mat: hole,
+     cone: {a: [-0.4, 0.42, 1.45], b: [-0.4, 0.42, 1.53], r1: 0.25, r2: 0.25}}
+  - {name: lid, bone: hatch, group: lid, mat: trim,
+     cone: {a: [-0.4, 0.42, 1.53], b: [-0.4, 0.42, 1.59], r1: 0.3, r2: 0.28}}
+  - {name: lid_handle, bone: hatch, group: lid, mat: dark,
+     box: {c: [-0.36, 0.42, 1.61], half: [0.05, 0.13, 0.025]}}
+  # gunner's sight block, right of the gun
+  - {name: sight, bone: root, group: kit, mat: trim,
+     box: {c: [0.5, -0.45, 1.38], half: [0.12, 0.09, 0.07], radius: 0.02}}
+  # smoke-grenade dischargers on both front cheeks
+  - {name: smoke_tubes, bone: root, group: kit, mat: trim, mirror: true,
+     cone: {a: [0.55, 0.92, 1.16], b: [0.78, 0.96, 1.24], r1: 0.075, r2: 0.075}}
+  # stowage rack round the bustle
+  - {name: rack, bone: root, group: kit, mat: dark,
+     box: {c: [-1.2, 0, 1.33], half: [0.06, 0.62, 0.05]}}
+
+  # --- the gun: boxy mantlet, long barrel, fume extractor, muzzle collar
+  - {name: mantlet, bone: gun, group: gun, mat: trim,
+     box: {c: [1.02, 0, 1.24], half: [0.16, 0.3, 0.15], radius: 0.05}}
+  - {name: barrel, bone: gun, group: gun, mat: trim,
+     cone: {a: [1.1, 0, 1.24], b: [3.62, 0, 1.24], r1: 0.085, r2: 0.072}}
+  - {name: extractor, bone: gun, group: gun, mat: trim,
+     cone: {a: [1.9, 0, 1.24], b: [2.3, 0, 1.24], r1: 0.115, r2: 0.115}}
+  - {name: collar, bone: gun, group: gun, mat: dark,
+     cone: {a: [3.52, 0, 1.24], b: [3.72, 0, 1.24], r1: 0.1, r2: 0.1}}
+
+  # --- muzzle blast (hidden at rest): an orange fireball with a white-hot core standing proud of its
+  # top (so the top-down camera sees white down the middle), the brake's two side jets, a smoke cloud
+  - {name: flash_core, bone: flash, group: flash, mat: fwhite,
+     ellipsoid: {c: [4.04, 0, 1.24], r: [0.34, 0.13, 0.3]}}
+  - {name: flash_rim, bone: flash, group: flash, mat: forange,
+     ellipsoid: {c: [3.98, 0, 1.24], r: [0.32, 0.3, 0.22]}}
+  - {name: flash_side, bone: flash, group: flash, mat: forange, mirror: true,
+     ellipsoid: {c: [3.7, 0.3, 1.24], r: [0.13, 0.26, 0.13]}}
+  - {name: puff, bone: smoke, group: smoke, mat: smoke,
+     ellipsoid: {c: [3.98, 0, 1.3], r: [0.36, 0.34, 0.3]}}
+  - {name: puff_side, bone: smoke, group: smoke, mat: smoke2, mirror: true,
+     ellipsoid: {c: [3.78, 0.34, 1.26], r: [0.24, 0.26, 0.22]}}
+
+animations:
+  # nobody aboard: the hatch flipped open, back past upright
+  idle:
+    fps: 1
+    loop: true
+    frames: 1
+    channels:
+      hatch.pitch: 105
+  # mounted: the hatch shut
+  manned:
+    fps: 1
+    loop: true
+    frames: 1
+    channels: {}
+  # one shot: flash, the gun kicking back on its recoil, then a smoke puff drifting off the muzzle
+  fire:
+    fps: 20
+    loop: false
+    frames: 7
+    channels:
+      gun.tx: "seq(f, [-0.3, -0.24, -0.16, -0.09, -0.04, -0.01, 0])"
+      flash.scale: "seq(f, [1150, 1300, 750, 1, 1, 1, 1])"
+      smoke.scale: "seq(f, [1, 600, 1000, 1200, 1250, 1150, 1])"
+      smoke.tx: "seq(f, [0, 0.05, 0.14, 0.24, 0.34, 0.44, 0])"
+      smoke.tz: "seq(f, [0, 0.02, 0.06, 0.1, 0.15, 0.2, 0])"

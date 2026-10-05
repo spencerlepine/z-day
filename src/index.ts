@@ -1063,6 +1063,8 @@ async function bootGame() {
         // Facing into the map, away from the door they came through. Presentation state on the
         // façade (`Entity.direction`), not the save — the next step overrides it as ever.
         if (arrival.facing) player.direction = arrival.facing;
+        // A direction held through the door would walk them straight back into the one they came out of.
+        input.suppressHeld();
         enemySystem.spawnForChunk(newChunk);
         dogSystem.spawnForChunk(newChunk);
         rodentSystem.spawnForChunk(newChunk);

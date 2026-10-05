@@ -144,6 +144,8 @@ ramps:
   # --- army tents (army-tent-*): olive-drab canvas ridge tents, a darker patched/flap canvas
   army-tent-canvas: [[44, 45, 32], [62, 64, 43], [84, 85, 57], [108, 106, 74]]                # faded, rain-stained olive-drab canvas
   army-tent-flap:   [[34, 35, 27], [47, 49, 35], [63, 65, 45], [82, 82, 58]]                  # darker, wet canvas: door flaps, repair patches
+  sleeping-bag-tan:       [[84, 72, 50], [114, 99, 69], [146, 127, 90], [176, 155, 114]]         # faded desert-tan sleeping bag
+  sleeping-bag-tan-lining: [[66, 56, 40], [90, 77, 55], [118, 102, 73], [146, 127, 92]]       # darker tan lining / turned-back corner
 
   # --- tank wrecks (tank-wreck-*): hull from shipping-container-olive, tracks tire-single-rubber, rust lamp_post_rust
   tank-wreck-char: [[36, 33, 30], [50, 46, 41], [66, 60, 53], [86, 78, 68]]                  # fire-blackened, ashy warm-grey steel

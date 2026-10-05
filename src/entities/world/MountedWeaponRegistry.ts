@@ -12,7 +12,8 @@
  * `facings`, not the player's eight: a gun can turn in finer steps than the gunner. The gun and
  * the player are separate sprites: the live player sprite is drawn standing on the gun's axis.
  * A gun with a `floor` also has `floor.png`, the deck the gunner stands on, drawn on the ground under
- * them (see `tools/character-sprite-generator/scripts/mounted-weapons/`).
+ * them (see `tools/character-sprite-generator/scripts/mounted-weapons/`). A gun with a `hull` (the
+ * tank) is a turret on a still sprite of its own, which is what collides.
  */
 import { angleFromDirection, Direction } from '../Direction';
 import { ItemId } from '../items/ItemId';
@@ -30,6 +31,10 @@ export enum MountedWeaponId {
   ROCKET_PODS = 'mounted_rocket_pods',
   SONIC_DISH = 'mounted_sonic_dish',
   SENTRY_M1919 = 'sentry_m1919',
+  TANK_OLIVE_HORIZONTAL = 'mounted_tank_olive_horizontal',
+  TANK_OLIVE_VERTICAL = 'mounted_tank_olive_vertical',
+  TANK_TAN_HORIZONTAL = 'mounted_tank_tan_horizontal',
+  TANK_TAN_VERTICAL = 'mounted_tank_tan_vertical',
 }
 
 export interface MountedWeaponDef {
@@ -43,6 +48,19 @@ export interface MountedWeaponDef {
    * boots the way it would as part of the gun sprite (drawn over the gunner when facing down).
    */
   floor?: boolean;
+  /**
+   * The gun is a turret on a hull — the tank's, which never drives. `sprite` is one frame anchored
+   * like the sheets, drawn y-sorted at the bottom of `box` with the turret just over it. `box` (px,
+   * from the axis) is the hull's solid footprint and replaces `baseBox`: it stays solid while manned
+   * (the gunner is shut inside), the mount range is measured from its edge, a dismount steps
+   * `dismountStepPx` clear of it, and rounds leave from past it.
+   */
+  hull?: { sprite: string; box: { x: number; y: number; width: number; height: number } };
+  /**
+   * The folder also holds `manned.json` (`manned_<row>_0`), shown in place of `idle` while someone
+   * is on the gun — the tank's hatch shut over the hidden gunner, open while it stands empty.
+   */
+  mannedSheet?: boolean;
   /**
    * For a gun the gunner stands inside, like the cupola's waist-high wall: while mounted, the
    * gunner's bottom this many pixels — measured up from their feet, the axis — aren't drawn, so the
@@ -208,6 +226,44 @@ const GENERATED_GUN = {
 
 /** The 50cal's cooling, which most guns keep; each overrides how fast it heats. */
 const COOLING = { max: 100, coolPerSecond: 35, coolJitter: 0.7, coolDelay: 0.4, overheatDuration: 2.5, rearmFraction: 0.4 };
+
+/**
+ * A broken-down battle tank's turret (`models/mounted-tank-turret.model`) on its hull: one per colour
+ * and hull orientation, each colour's folder holding the turret sheets and both hull stills. The
+ * hull boxes are the hulls' ground footprints (`tank-hull.model`; the shipped wreck's, 58x20 / 35x33).
+ */
+const TANK = {
+  name: 'Battle Tank',
+  floor: false,
+  mannedSheet: true,
+  frameAnchor: { x: 64, y: 58.5 },
+  facings: TWELVE_FACINGS,
+  // The gunner is inside, with the hatch shut: the whole 32 px player frame cropped away.
+  gunnerCropBottom: 32,
+  flashFrameDuration: 1 / 20,
+  damage: 260,
+  fireInterval: 2.2,
+  maxRangeTiles: 16,
+  impactRadiusTiles: 1.75,
+  spreadRadians: 0.01,
+  strongBullet: true,
+  fireSound: '/sfx/firearms/tank-cannon.ogg',
+  mountSound: '/sfx/firearms/tank-hatch.ogg',
+  // Short of the drawn muzzle in the side views; a round leaves from past the hull when that's further.
+  muzzleLength: 30,
+  tracerSkipPx: 0,
+  round: { ammo: ItemId.AMMO_TANK_SHELL, throwSpeed: 40 },
+  mountRangeTiles: 1,
+  dismountStepPx: 3,
+  // Unused: the hull is what collides.
+  baseBox: { width: 0, height: 0, bottom: 0 },
+  // Past the shell's own blast, so a shot at the cursor's nearest never catches the tank.
+  cursor: { speed: 130, minRangeTiles: 3, maxRangeTiles: 14 },
+  // Three shells from cold, then a long lockout.
+  heat: { ...COOLING, heatPerShot: 34, overheatDuration: 4 },
+};
+const TANK_HULL_HORIZONTAL = { x: -23, y: -10, width: 58, height: 20 };
+const TANK_HULL_VERTICAL = { x: -17, y: -13, width: 35, height: 33 };
 
 export const MOUNTED_WEAPON_DEFS: Record<MountedWeaponId, MountedWeaponDef> = {
   [MountedWeaponId.FIFTY_CAL]: {
@@ -457,6 +513,30 @@ export const MOUNTED_WEAPON_DEFS: Record<MountedWeaponId, MountedWeaponDef> = {
     tracerSkipPx: 12,
     cursor: { speed: 160, minRangeTiles: 1.5, maxRangeTiles: 10 },
     heat: { ...COOLING, heatPerShot: 3 },
+  },
+  [MountedWeaponId.TANK_OLIVE_HORIZONTAL]: {
+    ...TANK,
+    id: MountedWeaponId.TANK_OLIVE_HORIZONTAL,
+    sprite: '/sprites/mounted-weapons/mounted-tank-olive/',
+    hull: { sprite: '/sprites/mounted-weapons/mounted-tank-olive/hull-horizontal.png', box: TANK_HULL_HORIZONTAL },
+  },
+  [MountedWeaponId.TANK_OLIVE_VERTICAL]: {
+    ...TANK,
+    id: MountedWeaponId.TANK_OLIVE_VERTICAL,
+    sprite: '/sprites/mounted-weapons/mounted-tank-olive/',
+    hull: { sprite: '/sprites/mounted-weapons/mounted-tank-olive/hull-vertical.png', box: TANK_HULL_VERTICAL },
+  },
+  [MountedWeaponId.TANK_TAN_HORIZONTAL]: {
+    ...TANK,
+    id: MountedWeaponId.TANK_TAN_HORIZONTAL,
+    sprite: '/sprites/mounted-weapons/mounted-tank-tan/',
+    hull: { sprite: '/sprites/mounted-weapons/mounted-tank-tan/hull-horizontal.png', box: TANK_HULL_HORIZONTAL },
+  },
+  [MountedWeaponId.TANK_TAN_VERTICAL]: {
+    ...TANK,
+    id: MountedWeaponId.TANK_TAN_VERTICAL,
+    sprite: '/sprites/mounted-weapons/mounted-tank-tan/',
+    hull: { sprite: '/sprites/mounted-weapons/mounted-tank-tan/hull-vertical.png', box: TANK_HULL_VERTICAL },
   },
 };
 

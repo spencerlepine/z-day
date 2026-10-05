@@ -9,6 +9,7 @@
 
 export const SLEEP_SPOT_OBJECTS: ReadonlySet<string> = new Set([
   'sleeping-bag-vertical',
+  'sleeping-bag-tan-vertical',
   'cot-vertical',
   'cot-bare-vertical',
   'triage-cot-vertical',

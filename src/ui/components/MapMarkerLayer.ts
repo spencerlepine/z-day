@@ -39,7 +39,7 @@ export enum MarkerKind {
   TAMED_DOG = 'tamed_dog',
 }
 
-/** SpriteAtlas frames of `hud/map-marker-icons.json` and `hud/dog-paw-icons.json`. */
+/** SpriteAtlas frames of `hud/map-marker-icons.json`. */
 const MARKER_ICONS: Record<MarkerKind, string> = {
   [MarkerKind.DOOR]: 'map-marker-door',
   [MarkerKind.BOSS]: 'map-marker-skull',
@@ -48,13 +48,6 @@ const MARKER_ICONS: Record<MarkerKind, string> = {
 
 /** Marker icons are 9×9 art drawn at 2×, integer-scaled so the pixels stay crisp. */
 const MARKER_ICON_PX = 18;
-
-/**
- * The tamed-dog paw is 32×32 art, so it can't share the 9×9 markers' integer 2× scale. Drawn
- * smoothly at this size instead, where the paw itself — which fills the middle ~23px of its
- * cell — reads about as large as a door marker.
- */
-const DOG_MARKER_ICON_PX = 24;
 
 /** How an off-screen marker sits on the viewport's edge. */
 export enum MarkerEdge {
@@ -217,15 +210,11 @@ export class MapMarkerLayer {
   }
 
   private createMarker(kind: MarkerKind): Marker {
-    const sizePx = kind === MarkerKind.TAMED_DOG ? DOG_MARKER_ICON_PX : MARKER_ICON_PX;
+    const sizePx = MARKER_ICON_PX;
     const el = document.createElement('div');
     el.style.cssText = `position:absolute;left:0;top:0;width:${sizePx}px;height:${sizePx}px;display:none;`;
     // spriteIconHtml fills the element and sets nearest-neighbour scaling inline.
     el.innerHTML = spriteIconHtml(MARKER_ICONS[kind]);
-    if (kind === MarkerKind.TAMED_DOG) {
-      // Downscaled 32px art: nearest-neighbour would drop alternate outline pixels.
-      (el.firstElementChild as HTMLElement | null)?.style.setProperty('image-rendering', 'auto');
-    }
     // The skull stays on top of whatever it stands beside, so everything else goes under it.
     if (kind !== MarkerKind.BOSS && this.boss) this.el.insertBefore(el, this.boss.el);
     else this.el.appendChild(el);

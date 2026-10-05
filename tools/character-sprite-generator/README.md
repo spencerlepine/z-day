@@ -246,6 +246,7 @@ and the sprite's anchor. Feet touch `z = 0`.
 | `name` | output folder name (`output/<name>/`) |
 | `description` | free text |
 | `palette` | palette file in `palettes/` (without `.yaml`) |
+| `include` | optional model file (relative path) this one builds on: its keys are merged underneath, dicts key by key, so a variant can repaint a few `materials` and nothing else (`mounted-tank-turret-tan.model`) |
 | `outline` | optional `[r, g, b]` to override the palette's outline colour |
 | `frame` | `[w, h]` pixels per frame (default `[24, 24]`) |
 | `stylize` | `[sx, sy, sz]` stretch applied to the whole model before posing, e.g. `[0.9, 1.3, 1.0]` |
@@ -401,6 +402,9 @@ render:
   bands: [0.05, 0.72]    # N.L thresholds for shadow / highlight
   ground_clip: true      # nothing renders below z = 0
   far_shade: 0.03        # depth behind the body that triggers far_shade
+  reach: 2.5             # metres from the origin toward the camera that rays start (and as far behind
+                         # that they stop): anything farther out is clipped. Raise it for big props
+                         # (the tank turret's barrel needs 6)
 ```
 
 `outline: false` is for a character whose art needs every pixel more than it needs the house

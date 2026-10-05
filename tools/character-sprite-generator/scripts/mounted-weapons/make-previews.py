@@ -28,7 +28,7 @@ from PIL import Image, ImageDraw
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 sys.path.insert(0, ROOT)
 from spritegen.build import BG, DIM, INK, _font, _tile  # noqa: E402
-from spritegen.model import Model  # noqa: E402
+from spritegen.model import Model, load_raw  # noqa: E402
 from spritegen.render import fit_camera, render_frame, to_rgba  # noqa: E402
 
 YAWS = list(range(-90, 270, 10))
@@ -58,7 +58,7 @@ def _render(args):
 
 def split(gun_path):
     """The model as two temp model files: `floor`-group parts, and everything else (None if empty)."""
-    raw = yaml.safe_load(open(gun_path))
+    raw = load_raw(gun_path)
     out = []
     for keep in (True, False):
         parts = [p for p in raw["parts"] if (p.get("group") == "floor") == keep]

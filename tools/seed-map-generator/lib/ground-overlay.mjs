@@ -102,12 +102,20 @@ function paintPath(materials, width, height, interior, desert, { material, pathW
   const { curveSegments } = CONFIG.paths;
 
   const points = [];
-  for (let i = 0; i <= curveSegments; i++) {
-    const t = i / curveSegments;
-    const u = 1 - t;
-    const px = u * u * startX + 2 * u * t * midX + t * t * endX;
-    const py = u * u * startY + 2 * u * t * midY + t * t * endY;
-    points.push({ x: Math.round(px), y: Math.round(py) });
+  if (material === Material.PAVED_ROAD) {
+    // A real road is a rectilinear run with square corners, never a curve: one axis-aligned leg
+    // to the corner (`midX`/`midY` picks which axis goes first), then the other.
+    const horizontalFirst = (midX + midY) % 2 >= 1;
+    const corner = horizontalFirst ? { x: endX, y: startY } : { x: startX, y: endY };
+    points.push({ x: startX, y: startY }, corner, { x: endX, y: endY });
+  } else {
+    for (let i = 0; i <= curveSegments; i++) {
+      const t = i / curveSegments;
+      const u = 1 - t;
+      const px = u * u * startX + 2 * u * t * midX + t * t * endX;
+      const py = u * u * startY + 2 * u * t * midY + t * t * endY;
+      points.push({ x: Math.round(px), y: Math.round(py) });
+    }
   }
 
   // Offsets covering a pathWidth×pathWidth brush centred on the spine. For even
@@ -804,7 +812,10 @@ export function generateGroundOverlay(overlayLayer, width, height, interior, bio
 
   // Paths go on after the blobs so a route is never chopped up by a patch — drawn here, or earlier
   // by a street-lot chunk (`plan.pathSpecs`, see `planPaths`).
-  for (const spec of plan.pathSpecs ?? planPaths(plan, width, height)) {
+  // Paved roads go last, over any other path they cross, so a road is never cut by a footpath.
+  const pathSpecs = plan.pathSpecs ?? planPaths(plan, width, height);
+  const isRoad = (spec) => spec.material === Material.PAVED_ROAD;
+  for (const spec of [...pathSpecs.filter((p) => !isRoad(p)), ...pathSpecs.filter(isRoad)]) {
     paintPath(materials, width, height, interior, plan.desert, spec, plan.path);
   }
 
@@ -828,6 +839,10 @@ export function generateGroundOverlay(overlayLayer, width, height, interior, bio
     }
   }
 
+  // A paved road is rectilinear and keeps its outline, so the shape passes below must not round or
+  // roughen it: whatever they do to its cells is undone after them.
+  const roadCells = materials.map((m) => m === Material.PAVED_ROAD);
+
   // Cleanup. Order matters: roughen the outlines first so the rounding passes have
   // something irregular to round, and run the thickness rule LAST of the shape
   // passes, since jitter and rounding can both leave a 1-tile spur behind.
@@ -839,6 +854,10 @@ export function generateGroundOverlay(overlayLayer, width, height, interior, bio
     roundBlobs(materials, width, height, interior, plan);
   }
   fillWaterNotches(materials, width, height, interior, CONFIG.groundOverlay.waterMinWidth, plan);
+  for (let i = 0; i < materials.length; i++) {
+    if (roadCells[i]) materials[i] = Material.PAVED_ROAD;
+    else if (materials[i] === Material.PAVED_ROAD) materials[i] = null;
+  }
 
   // After the shape passes, which would smooth the nibbles back out, and before the invariant ones,
   // which clean up any spur it leaves.

@@ -1,19 +1,18 @@
 ## Ideas
   
--> [IN PROG] Pre-AI tool: /home/spenlep/workplace/z-day/.dev/features/ai-training/2-IMPLEMENT-FIXED-TIMESTEP-AND-RECORD-MODE.md
--> [TODO] Projectiles for each mountable weapon
+-> [IN PROG] Tank: /home/spenlep/workplace/z-day/.dev/features/TANK-FEATURE.md
+-> [VERIFY] Bug: Pavement is buggy
 
-**P0 (must-have)** 
--> [TODO] Tank: /home/spenlep/workplace/z-day/.dev/features/TANK-FEATURE.md
--> [TODO] Bug: Draw a better item sprite for sleeping bag
--> [TODO] Bug: Pavement is buggy, not like real roads
-- [TODO] Build more boss sprites
+**Need** 
+-> [TODO] Build more boss sprites
   -> With outline (existing art style)
   -> 8 directional movement now!
   -> Better attack animations - make it holding weapons???
   -> Array of attack animations, different types (slam, dodge, lunge.., slam sledge hammer..)
 
-**P1 (nice-to-have)**
+**Want**
+-> Knock-back effect for some weapons
+-> Concrete sidewalks
 -> UI Improvement: on mounted gun, show AMMO count, and show temperature thermometer, on left bottom corner of UI!! Little ammo bullet icon (bullet type?!), with number OR infinity symbol
 -> Improved buildings, not always HARD edge corners..
 -> Open Garage doors should act as interactable doors too, (it's weird to have a small door next to a big opening in a building). This only applies to buildings that have a garage AND existing door. Not EVERY garage needs to be a door. So basically, existing front entrances have 2 doors now
@@ -65,25 +64,28 @@
 ## Game Design
 
 Game idea overall:
--> One life, no respawn
--> Hunger bar and food, must keep eating
--> Health bar, take damage, bleeding debuffs, and use medicine/bandages, or sleep to recover
--> Night and day time, can only sleep at night
--> Spawn in the forest, run around, collect food, bandages, hand-held weapons
--> discover beds, heal at night, find firearm weapons (more powerful)
--> find tools that unlock more doors/fences, (crowbar, hatchet,etc)
--> find keys in chests and unlock more doors/areas
--> tame dogs, build mini army
--> Building mode (placing barb wire, sleeping bag, chest) - build little base to come back to
--> World rooms have limited resources, MUST keep moving to collect more (.e.g food), can't idle in one area forever..
+-> [DONE] One life, no respawn
+-> [DONE] Hunger bar and food, must keep eating
+-> [DONE] Health bar, take damage, bleeding debuffs, and use medicine/bandages, or sleep to recover
+-> [DONE] Night and day time, can only sleep at night
+-> [DONE] Spawn in the forest, run around, collect food, bandages, hand-held weapons
+-> [DONE] discover beds, heal at night, find firearm weapons (more powerful)
+-> [PARTIAL] find tools that unlock more doors/fences, (crowbar, hatchet,etc)
+-> [PARTIAL] find keys in chests and unlock more doors/areas
+-> [PARTIAL] tame dogs, build mini army
+-> [PARTIAL] Building mode (placing barb wire, sleeping bag, chest) - build little base to come back to
+-> [TODO] World rooms have limited resources, MUST keep moving to collect more (.e.g food), can't idle in one area forever..
 
 Other features, not important for the AI
--> Build farms, traps, bases
--> Repair items (like a generator, or motor - to unlock new area)
--> Collect XP, upgrade the skill tree
--> Secret areas, easter eggs, 1x1 tunnels to crawl through
--> Boss fights, acquire special items
--> Areas get more difficult, need to work towards the lab final boss area
+-> [TODO] Build farms, traps, bases
+-> [TODO] Repair items (like a generator, or motor - to unlock new area)
+-> [TODO] Collect XP, upgrade the skill tree
+-> [PARTIAL] Secret areas, easter eggs, 1x1 tunnels to crawl through
+-> [DONE] Boss fights, acquire special items
+  -> increase in difficulty as you get closer to boss
+-> [DONE] Areas get more difficult, need to work towards the lab final boss area
+-> Non-linear map progression, you can take multiple routes, come back to areas when you are stronger, you could run into hard area too early and need to flee
+  -> there's no garuntee it's safe, it adds an element of suspense to the game
 
 ## Game Content
 

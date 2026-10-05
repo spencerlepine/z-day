@@ -22,7 +22,7 @@ import {
 } from './ground-underlay.mjs';
 import {
   doorwayRingCells, markUnreachableOccupied, pairCompoundWalls, placeBuildings, placeConnectionDoor,
-  placeFenceEnclosure, placeMountedWeapons, placeWallCompounds, skinWalls, squareDoorwayFlanks,
+  placeFenceEnclosure, mountedWeaponClearance, placeMountedWeapons, placeWallCompounds, skinWalls, squareDoorwayFlanks,
 } from './structures.mjs';
 import { attachBuildingInteriors, bunkersFor, placeBunker } from './interiors.mjs';
 import { placeChunkContainers } from './containers.mjs';
@@ -527,8 +527,11 @@ function buildRoom(roomConfig, allRooms, roomIdx, connections, interiorBudget, b
   }
   // Mounted guns, now that everything they must keep clear of is fixed, and before the biome's
   // trees, which then keep clear of them in turn.
-  const mountedWeapons = placeMountedWeapons(mapId, roomIdx, compoundRects, keepClear, isValidSpawn);
-  for (const gun of mountedWeapons) keepClear.push({ x: gun.x, y: gun.y, r: CONFIG.mountedWeapons.clearance + 1 });
+  const mountedWeapons = placeMountedWeapons(mapId, roomIdx, roomConfig.name, compoundRects, keepClear, isValidSpawn);
+  for (const gun of mountedWeapons) {
+    const clear = mountedWeaponClearance(gun.type);
+    keepClear.push({ x: gun.x, y: gun.y, r: Math.max(clear.x, clear.y) + 1 });
+  }
   if (mountedWeapons.length) console.log(`  ${mapId}: ${mountedWeapons.length} mounted weapon(s)`);
   // The groves' trees first: everything they must not cut off is fixed, and the biome's own objects
   // then keep their walkable ring round them as round anything else.

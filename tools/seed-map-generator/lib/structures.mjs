@@ -116,41 +116,49 @@ export function markUnreachableOccupied(structureLayer, overlayLayer, occupancy,
 
 /**
  * Mounted guns for one chunk — see `CONFIG.mountedWeapons`. Each walled compound rolls once; one
- * that wins gets a gun on a random courtyard tile whose whole clearance square passes the spawn
- * predicate (open, dry, unoccupied) and that is clear of every `keepClear` entry, its kind rolled
- * by `types`. A compound with no such tile is skipped rather than retried elsewhere, which only
- * makes guns rarer.
+ * that wins rolls its gun's kind by `types` (among those whose `typeRules` let it into this room),
+ * then gets it on a random courtyard tile whose whole clearance rectangle passes the spawn
+ * predicate (open, dry, unoccupied) and that is clear of every `keepClear` entry. A compound with no
+ * such tile is skipped rather than retried elsewhere, which only makes guns rarer.
  */
-export function placeMountedWeapons(mapId, roomIdx, compoundRects, keepClear, isOpen) {
+export function placeMountedWeapons(mapId, roomIdx, roomName, compoundRects, keepClear, isOpen) {
   const cfg = CONFIG.mountedWeapons;
   const roll = createRng(rngSeed ^ Math.imul(roomIdx + 1, 0x9E3779B1) ^ cfg.seedSalt);
+  const types = Object.keys(cfg.types).filter((t) => cfg.typeRules[t]?.rooms?.includes(roomName) ?? true);
   const placed = [];
   for (const rect of compoundRects) {
     if (placed.length >= cfg.maxPerRoom) break;
     if (roll() >= cfg.chancePerCompound) continue;
+    const type = weightedKey(cfg.types, types, roll());
+    if (!type) continue;
+    const clear = mountedWeaponClearance(type);
     // Inset past the wall ring and its corner cuts, so the gun sits in the yard, not in a gap.
-    const inset = 2 + cfg.clearance;
     const tiles = [];
-    for (let x = rect.x + inset; x < rect.x + rect.width - inset; x++) {
-      for (let y = rect.y + inset; y < rect.y + rect.height - inset; y++) tiles.push({ x, y });
+    for (let x = rect.x + 2 + clear.x; x < rect.x + rect.width - 2 - clear.x; x++) {
+      for (let y = rect.y + 2 + clear.y; y < rect.y + rect.height - 2 - clear.y; y++) tiles.push({ x, y });
     }
     for (let i = tiles.length - 1; i > 0; i--) {
       const j = Math.floor(roll() * (i + 1));
       [tiles[i], tiles[j]] = [tiles[j], tiles[i]];
     }
     const spot = tiles.find(({ x, y }) => {
-      for (let dx = -cfg.clearance; dx <= cfg.clearance; dx++) {
-        for (let dy = -cfg.clearance; dy <= cfg.clearance; dy++) {
+      for (let dx = -clear.x; dx <= clear.x; dx++) {
+        for (let dy = -clear.y; dy <= clear.y; dy++) {
           if (!isOpen(x + dx, y + dy)) return false;
         }
       }
       return keepClear.every((k) => Math.max(Math.abs(k.x - x), Math.abs(k.y - y)) > k.r + cfg.keepClearRadius - 1);
     });
     if (!spot) continue;
-    const type = weightedKey(cfg.types, Object.keys(cfg.types), roll());
     placed.push({ id: `${mapId}_mounted_${String(placed.length + 1).padStart(2, '0')}`, type, x: spot.x, y: spot.y });
   }
   return placed;
+}
+
+/** A mounted gun kind's clear half-extents in tiles: its `typeRules` entry's, else the shared square. */
+export function mountedWeaponClearance(type) {
+  const cfg = CONFIG.mountedWeapons;
+  return cfg.typeRules[type]?.clearance ?? { x: cfg.clearance, y: cfg.clearance };
 }
 
 /**

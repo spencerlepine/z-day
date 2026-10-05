@@ -1,0 +1,90 @@
+```bash
+cd tools/ai-player && uv run python -m ai_player train
+cd tools/ai-player && uv run python -m ai_player record
+```
+
+# AI player
+
+A neural network evolved to play Z-Day through the frozen agent contract (`src/contract/`,
+`window.__zdayAgent`), like an external controller. Training runs many headless games in parallel;
+a background recorder turns each recorded generation into MP4s; play mode loads a committed model
+and plays live. Design: `.dev/features/ai-training/RPG Agent Headless Training & Replay Design.md`.
+
+## Setup
+
+```bash
+# Python 3.12 via uv
+cd tools/ai-player
+uv sync
+uv run playwright install chromium chromium-headless-shell   # see note below on older Linux
+
+# The game, as a record build (has the bridge), from the repo root
+npm run build:record
+```
+
+Commands start `npx vite preview` on `dist/` themselves when `game.url` doesn't answer
+(`game.serve`). Rebuild with `npm run build:record` after game changes.
+
+On hosts older than glibc 2.28 (Amazon Linux 2), Playwright's bundled Node won't start; the tool
+then uses the system `node` via `PLAYWRIGHT_NODEJS_PATH`. Export that yourself for the
+`playwright install` step: `PLAYWRIGHT_NODEJS_PATH=$(which node) uv run playwright install …`.
+
+## Commands
+
+```bash
+uv run python -m ai_player bench [--workers 16 --games 32 --seconds 120]   # random games: throughput
+uv run python -m ai_player train [--generations N]    # runs until Ctrl+C; resumes where it stopped
+uv run python -m ai_player record [--once] [--all]    # separate terminal: videos per recorded generation
+uv run python -m ai_player play [--model latest] [--record out.mp4] [--restart] [--headless]
+uv run python -m ai_player promote                    # parent → models/latest, best-ever → models/best
+```
+
+`--config other.yaml` before the command uses another config; `--run name` picks a run other than
+`run_name`.
+
+## Training
+
+Each generation: the parent unchanged plus 24 mutated copies (generation 0: 25 random networks)
+play fresh games; the best (or the mean of the top 5, `population.selection`) is the next parent.
+
+Fitness = minutes alive (world time) + `w_rooms` × unique rooms + `w_kills` × enemy kills +
+`w_items` × first-collected items. An episode ends at death, at `max_ticks` (every tick counts,
+paused or not), or after `max_frozen_ticks` with the world frozen (an agent sitting in a menu or
+dialog earns nothing more). The new-game intro cutscene is skipped with B before the first decision
+(`game.skip_intro`); later dialogs are the agent's to page through.
+
+Ctrl+C at any point loses at most the generation in progress. Everything is written at the end of
+a generation, `state.json` last, each file via temp-and-rename.
+
+## Files
+
+```
+config.yaml                 population, workers, mutation, fitness weights, caps, video knobs
+ai_player/env/game_env.py   meta / reset / step over a Chromium page (headless Node sim later)
+ai_player/env/encoder.py    observation → network inputs, with per-episode short memory; versioned
+ai_player/env/episode.py    the one game loop (training, recording, play)
+ai_player/env/fitness.py    episode stats and the fitness
+ai_player/policy.py         the MLP and the agent (argmax d-pad × argmax button-or-none)
+ai_player/train/evolve.py   generation loop, save, resume, cap auto-raise
+ai_player/train/workers.py  process pool, one browser per worker
+ai_player/record/recorder.py  MP4 + sidecar JSON per video, skips to the newest generation when behind
+ai_player/play/play.py      headed, lockstep at 60 ticks/s, pause on death
+models/                     committed: promoted models only (<name>.npz + <name>.json)
+runs/<run>/                 git-ignored
+  state/latest.npz, best.npz, state.json
+  members/gen_XXXX/mNN.npz + members.json    only for recorded generations (record_every)
+  videos/gen_XXXX/mNN.mp4 + mNN.json
+  logs/fitness.csv
+```
+
+A model's JSON stores the `meta()` lists it was trained on and the encoder version. Play and resume
+refuse a model whose schema or encoder version differs, or whose lists aren't a prefix of the
+running game's (the contract only appends; an appended category reads as zeros).
+
+## Tests
+
+```bash
+uv run pytest
+```
+
+`tests/fixtures/game.json` is a real `meta()` + observation captured from the game.

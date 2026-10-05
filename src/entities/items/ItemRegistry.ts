@@ -259,6 +259,20 @@ export interface ItemMetadata {
   _trailParticle?: VfxEffect;
   /** On a blasting round: the explosion sheet it plays. Absent = `VfxEffect.GRENADE_EXPLOSION`. */
   _explosionEffect?: VfxEffect;
+  /** On a blasting round: the sound its blast plays. Absent = the shared explosion. */
+  _explosionSound?: string;
+  /**
+   * On a blasting round: its camera shake at ground zero (max px, seconds), through `Camera.shakeAt`.
+   * Absent = `CAMERA_SHAKE_INTENSITY` / `CAMERA_SHAKE_DURATION`, every grenade's.
+   */
+  _shakeIntensity?: number;
+  _shakeDuration?: number;
+  /**
+   * On a rocket: seconds its warning ring stays up after it goes off, moved onto the blast point. A
+   * round fast enough to land within a frame of firing would otherwise never show its ring.
+   * Absent = cleared on detonation.
+   */
+  _impactLingerSeconds?: number;
   /**
    * On a round that lies on the ground after landing (the flare): the looping sheet drawn in its
    * place while it lies there, replacing the projectile sprite.
@@ -816,6 +830,28 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
       _explosionEffect: VfxEffect.ROCKET_EXPLOSION, _migrationStatus: 'imageCreated',
     },
   },
+  [ItemId.AMMO_TANK_SHELL]: {
+    id: ItemId.AMMO_TANK_SHELL,
+    category: ItemCategory.GUNS,
+    name: 'Tank Shell',
+    description: 'A 105 mm high-explosive round. It only fits the gun of a tank.',
+    sprite: 'tank-shell',
+    // Never in an inventory: the mounted tank's `round` (MountedWeaponRegistry), which keeps the
+    // damage and blast numbers. No loot entry and not droppable.
+    droppable: false,
+    consumable: false,
+    stackable: true,
+    maxStack: 1,
+    // A rocket's flat flight, much faster, with a heavier blast: its own explosion sound, a harder
+    // shake, and a warning ring that outlasts the blast so even a point-blank shot shows where it hit.
+    metadata: {
+      attackStat: 260, _throwType: ThrowType.ROCKET, _blastRadius: 1.75,
+      _projectileSprite: 'tank-shell', _trailParticle: VfxEffect.ROCKET_SMOKE,
+      _explosionEffect: VfxEffect.ROCKET_EXPLOSION, _explosionSound: '/sfx/explosives/tank-shell-explosion.ogg',
+      _shakeIntensity: 6, _shakeDuration: 0.45, _impactLingerSeconds: 0.3,
+      _migrationStatus: 'imageCreated',
+    },
+  },
   [ItemId.BARBWIRE]: {
     id: ItemId.BARBWIRE,
     category: ItemCategory.PLACEABLE,
@@ -1082,6 +1118,24 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
       // Walked over like the bunker's own bag, so no collider.
       _placeable: true, _retrievable: true,
       _placedObject: 'sleeping-bag-vertical',
+      _sleepSpot: true,
+    },
+  },
+  [ItemId.SLEEPING_BAG_TAN]: {
+    id: ItemId.SLEEPING_BAG_TAN,
+    category: ItemCategory.PLACEABLE,
+    name: 'Sleeping Bag',
+    description: 'A desert-tan army sleeping bag. Roll it out anywhere and sleep through the night.',
+    sprite: 'sleeping-bag-tan',
+    droppable: true,
+    consumable: false,
+    stackable: false,
+    maxStack: 1,
+    metadata: {
+      _rarity: Rarity.RARE,
+      // Walked over like the bunker's own bag, so no collider.
+      _placeable: true, _retrievable: true,
+      _placedObject: 'sleeping-bag-tan-vertical',
       _sleepSpot: true,
     },
   },

@@ -88,4 +88,25 @@ describe('input latching between ticks', () => {
     expect(presses).toBe(1);
     pressA = false;
   });
+
+  it('a direction held through suppressHeld stays inert until released, then works again', () => {
+    const keyboard = new KeyboardFrameSource();
+    const input = new Input();
+    window.dispatchEvent(key('keydown', 'ArrowUp'));
+    input.setFrame(keyboard.sample());
+    expect(input.getMovementVector().y).toBe(-1);
+
+    input.suppressHeld();
+    for (let tick = 0; tick < 5; tick++) {
+      input.setFrame(keyboard.sample());
+      expect(input.getMovementVector()).toEqual({ x: 0, y: 0 });
+    }
+
+    window.dispatchEvent(key('keyup', 'ArrowUp'));
+    input.setFrame(keyboard.sample());
+    window.dispatchEvent(key('keydown', 'ArrowUp'));
+    input.setFrame(keyboard.sample());
+    expect(input.getMovementVector().y).toBe(-1);
+    window.dispatchEvent(key('keyup', 'ArrowUp'));
+  });
 });

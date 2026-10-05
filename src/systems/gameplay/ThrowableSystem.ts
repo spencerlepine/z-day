@@ -28,7 +28,7 @@
 import { Container, Graphics, Sprite, Texture } from 'pixi.js';
 import { Camera } from '../../components/Camera';
 import { CollisionWorld } from '../../components/CollisionWorld';
-import { debugRuntime, TILE_SIZE } from '../../constants';
+import { CAMERA_SHAKE_DURATION, CAMERA_SHAKE_INTENSITY, debugRuntime, TILE_SIZE } from '../../constants';
 import { EnemyState } from '../../entities/actors/Enemy';
 import { ThrowType } from '../../entities/items/ItemRegistry';
 import { DamageType, DEFAULT_DAMAGE_TYPE } from '../../entities/traits/DamageType';
@@ -255,6 +255,11 @@ interface ThrowableEntity {
   trail: { effect: VfxEffect; emitter: DistanceEmitter } | null;
   /** The sheet its blast plays — `_explosionEffect`, else the grenade's. */
   explosionEffect: VfxEffect;
+  /** Its blast's sound (`_explosionSound`) and camera shake (`_shakeIntensity` / `_shakeDuration`). */
+  explosionSound: string;
+  shake: { intensity: number; duration: number };
+  /** Seconds the warning ring outlasts the blast (`_impactLingerSeconds`); 0 clears it on detonation. */
+  ringLinger: number;
   /** The `_groundEffect` drawn in place of its sprite while it lies burning, or null. */
   groundEffect: VfxEffect | null;
   /** Random first frame of the ground effect, so two flares don't flicker in step. */
@@ -598,6 +603,12 @@ export class ThrowableSystem {
       nativeSprite,
       trail: meta._trailParticle ? { effect: meta._trailParticle, emitter: new DistanceEmitter(TRAIL_SPACING_PX) } : null,
       explosionEffect: meta._explosionEffect ?? VfxEffect.GRENADE_EXPLOSION,
+      explosionSound: meta._explosionSound ?? SOUNDS.explosion,
+      shake: {
+        intensity: meta._shakeIntensity ?? CAMERA_SHAKE_INTENSITY,
+        duration: meta._shakeDuration ?? CAMERA_SHAKE_DURATION,
+      },
+      ringLinger: meta._impactLingerSeconds ?? 0,
       groundEffect: meta._groundEffect ?? null,
       groundStartFrame: 0,
       flames: [],
@@ -891,6 +902,7 @@ export class ThrowableSystem {
 
   private updateExploding(e: ThrowableEntity, dt: number) {
     e.timer += dt;
+    if (e.warningRing && e.timer >= e.ringLinger) this.clearWarningRing(e);
 
     // Played once, to its empty last frame; without the sheet, a short fixed beat.
     if (this.loadedEffects.has(e.explosionEffect)) {
@@ -907,8 +919,8 @@ export class ThrowableSystem {
    * camera, then switches the entity to its explosion animation.
    */
   private explode(e: ThrowableEntity) {
-    this.soundSystem.playAt(SOUNDS.explosion, e.x, e.y, EXPLOSION_PITCH_VARIATION);
-    if (this.camera) this.camera.shakeAt(e.x, e.y);
+    this.soundSystem.playAt(e.explosionSound, e.x, e.y, EXPLOSION_PITCH_VARIATION);
+    if (this.camera) this.camera.shakeAt(e.x, e.y, e.shake.intensity, e.shake.duration);
 
     // Deal blast damage to enemies
     this.damageEnemiesInRadius(e.x, e.y, e.blastRadius, e.damage, e.damageType, e.debuff, e.throwType);
@@ -931,7 +943,13 @@ export class ThrowableSystem {
       this.interactableSystem.applyExplosionDamage(e.x, e.y, e.blastRadius, e.damage);
     }
 
-    this.clearWarningRing(e);
+    if (e.ringLinger > 0 && e.warningRing) {
+      // Onto where it actually went off (a rocket can hit short of its target); `updateExploding` clears it.
+      e.warningRing.x = Math.round(e.x);
+      e.warningRing.y = Math.round(e.y);
+    } else {
+      this.clearWarningRing(e);
+    }
 
     // Switch to the explosion animation: the round's own sheet, upright, at native size, its
     // ground-zero anchor on the blast point.

@@ -1,4 +1,4 @@
-"""In-flight sprites for the hitscan mounted guns that don't fire the M4's orange line.
+"""In-flight sprites for the mounted guns that don't fire the M4's orange line or a player round.
 
   .venv/bin/python scripts/mounted-weapons/make-projectiles.py   (from the generator root)
 
@@ -9,6 +9,8 @@ Writes straight to src/assets/sprites/items/projectile-weapons/ (one .png + .jso
   ballista-bolt  12x5  carbon shaft, steel broadhead, grey vanes          (mounted-scrap-ballista)
   sonic-wave      9x11 three radio-wave arcs, the front one brightest      (mounted-sonic-dish)
   twin-tracer    11x5  two tracer streaks, the lower barrel a step behind  (mounted-twin-aa)
+  tank-shell     14x4  hot tracer base, olive HE body, yellow band, steel nose  (mounted tank:
+                       `ItemId.AMMO_TANK_SHELL`'s `_projectileSprite`, a real round)
 
 The guns that fire real rounds reuse the player's: the grenade (mk19), the potato
 (potato-cannon) and `rocket-tiny` (recoilless, rocket-pods).
@@ -93,6 +95,28 @@ def twin_tracer():
     ], key)
 
 
+def tank_shell():
+    key = {
+        "t": rgba("c25a10", 150),  # tracer tail
+        "o": rgba("ff8800", 230),  # tracer
+        "h": rgba("ffd27a"),       # tracer, hot base
+        "b": rgba("6e5a2e"),       # driving band (brass)
+        "g": rgba("3c3f2c"),       # olive body, shaded
+        "G": rgba("5a5e40"),       # olive body
+        "L": rgba("7a7e58"),       # olive body, lit
+        "y": rgba("b89a3a"),       # HE band
+        "s": rgba("8a9096"),       # steel nose
+        "S": rgba("c8ced2"),       # steel nose, lit
+    }
+    return from_rows([
+        "....bLLLyLLS..",
+        "ttohbGGGyGGSSS",
+        "ttohbGGGyGGsss",
+        "....bgggyggs..",
+        "..............",
+    ], key).crop((0, 0, 14, 4))
+
+
 def write(name, im):
     im.save(os.path.join(OUT, f"{name}.png"))
     atlas = {
@@ -110,3 +134,4 @@ if __name__ == "__main__":
     write("ballista-bolt", ballista_bolt())
     write("sonic-wave", sonic_wave())
     write("twin-tracer", twin_tracer())
+    write("tank-shell", tank_shell())

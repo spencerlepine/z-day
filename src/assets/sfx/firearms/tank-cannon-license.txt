@@ -1,0 +1,10 @@
+File: tank-cannon.ogg
+
+Title:   "Cannon Shot"
+Author:  qubodup
+License: CC0 1.0 Universal (Public Domain Dedication)
+         https://creativecommons.org/publicdomain/zero/1.0/
+Source:  https://freesound.org/people/qubodup/sounds/187767/
+Note:    first of the two shots, downmixed to mono, pitched down to x0.92, low end lifted +3 dB at 80 Hz
+
+Changes: edited for Z-Day (trimmed, faded, level-adjusted) and converted to Ogg Vorbis, 44.1 kHz.

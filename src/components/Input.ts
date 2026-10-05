@@ -603,6 +603,11 @@ export class Input {
    */
   setMode(mode: InputMode) {
     this.mode = mode === InputMode.GAMEPLAY ? this.gameplayMode : mode;
+    this.suppressHeld();
+  }
+
+  /** Drops held/pending input; every control held now stays inert until it is released. */
+  suppressHeld() {
     this.activeActions.clear();
     this.justPressedActions.clear();
     for (const control of this.heldControls) this.suppressedControls.add(control);

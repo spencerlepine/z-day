@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc && npm run test && vite build",
-    "build:maps": "tsc && npm run test && vite build",
+    "build:maps": "cd tools/seed-map-generator && npm run regen:all",
     "build:record": "vite build --mode record",
     "preview": "vite preview",
     "test": "vitest run",

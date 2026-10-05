@@ -1,0 +1,113 @@
+# MOUNTED RECOILLESS RIFLE: an M40 106 mm recoilless rifle on a pedestal, the anti-armour gun of
+# the base - for bosses. One long olive tube running past the gunner's right shoulder, a
+# perforated chamber and a flared venturi out the back (the backblast end), a thin spotting
+# rifle along the top, the sight box on the gunner's side, an elevation handwheel, and a crate
+# of two brass rounds at the gunner's left. The only gun here that reaches BEHIND the axis: the
+# tube is offset to the side (y -0.36) so it passes beside the player, not through him.
+# A prop: one still pose (`idle`, 1 frame) per direction.
+#
+# Shared mounted-weapon conventions (scale, frame, anchor, the gunner standing on the `floor`
+# deck): see models/mounted-m60-nest.model.
+
+name: mounted-recoilless
+description: An M40 106 mm recoilless rifle on a pedestal, offset tube with venturi breech and spotting rifle, a crate of rounds; standing gunner.
+palette: apocalypse
+frame: [56, 56]
+stylize: [1.3, 1.3, 1.3]
+
+camera:
+  elevation: 35
+  scale: 10.2
+  anchor: [28, 38.5]
+  fit: [idle]
+
+output:
+  sheet_name: "56x56-{anim}-sheet"
+  columns: 5
+  eight_directions: true
+  required: [idle]
+
+materials:
+  tube:   {ramp: olive_drab}
+  gun:    {ramp: gunmetal}
+  deck:   {ramp: steel}
+  black:  {ramp: tactical_black}
+  crate:  {ramp: olive_webbing}
+  brass:  {ramp: brass, priority: 2}
+  hole:   {color: nose, priority: 2}
+  lens:   {color: shine, priority: 3}
+
+groups:
+  floor:  {k: 0.0}
+  mount:  {k: 0.02, join: 0.0}
+  tube:   {k: 0.0,  join: 0.0}
+  extras: {k: 0.0,  join: 0.0}
+  crate:  {k: 0.0,  join: 0.0}
+
+bones:
+  - {name: root, pivot: [0, 0, 0]}
+
+parts:
+  - {name: deck, bone: root, group: floor, mat: deck,
+     ellipsoid: {c: [0, 0, 0], r: [0.26, 0.26, 0.025]}}
+
+  # --- pedestal under the tube, forward and to the right
+  - {name: foot, bone: root, group: mount, mat: tube,
+     ellipsoid: {c: [0.34, -0.3, 0.03], r: [0.1, 0.1, 0.05]}}
+  - {name: tripod_f, bone: root, group: mount, mat: gun,
+     cone: {a: [0.34, -0.3, 0.22], b: [0.58, -0.3, 0.02], r1: 0.035, r2: 0.035}}
+  - {name: tripod_l, bone: root, group: mount, mat: gun,
+     cone: {a: [0.34, -0.3, 0.22], b: [0.24, -0.08, 0.02], r1: 0.035, r2: 0.035}}
+  - {name: tripod_r, bone: root, group: mount, mat: gun,
+     cone: {a: [0.34, -0.3, 0.22], b: [0.22, -0.52, 0.02], r1: 0.035, r2: 0.035}}
+  - {name: tripod_pad, bone: root, group: mount, mat: black,
+     ellipsoid: {c: [0.59, -0.3, 0.015], r: [0.05, 0.045, 0.02]}}
+  - {name: pedestal, bone: root, group: mount, mat: tube,
+     cone: {a: [0.34, -0.3, 0.06], b: [0.3, -0.34, 0.6], r1: 0.075, r2: 0.065}}
+  - {name: cradle, bone: root, group: mount, mat: gun,
+     box: {c: [0.28, -0.36, 0.67], half: [0.2, 0.07, 0.04], radius: 0.01}}
+  - {name: handwheel, bone: root, group: mount, mat: gun,
+     ellipsoid: {c: [0.3, -0.25, 0.58], r: [0.085, 0.025, 0.085]}}
+  - {name: handle, bone: root, group: mount, mat: black,
+     cone: {a: [0.3, -0.23, 0.64], b: [0.3, -0.18, 0.64], r1: 0.035, r2: 0.035}}
+
+  # --- the tube: venturi at the back, perforated chamber, long barrel, muzzle
+  - {name: venturi, bone: root, group: tube, mat: gun,
+     cone: {a: [-0.8, -0.36, 0.78], b: [-0.6, -0.36, 0.78], r1: 0.12, r2: 0.085}}
+  - {name: venturi_hole, bone: root, group: tube, mat: gun, op: subtract,
+     cone: {a: [-0.9, -0.36, 0.78], b: [-0.7, -0.36, 0.78], r1: 0.08, r2: 0.05}}
+  - name: chamber
+    bone: root
+    group: tube
+    mat: tube
+    regions:
+      - {where: "(np.sin(x * 45) > 0.4) & (np.cos(4 * np.arctan2(y + 0.36, z - 0.78)) > 0.3)", mat: hole}
+    cone: {a: [-0.62, -0.36, 0.78], b: [-0.2, -0.36, 0.78], r1: 0.105, r2: 0.105}
+  - {name: barrel, bone: root, group: tube, mat: tube,
+     cone: {a: [-0.2, -0.36, 0.78], b: [1.34, -0.36, 0.78], r1: 0.075, r2: 0.07}}
+  - {name: muzzle, bone: root, group: tube, mat: gun,
+     cone: {a: [1.3, -0.36, 0.78], b: [1.4, -0.36, 0.78], r1: 0.085, r2: 0.085}}
+
+  # --- spotting rifle on top, sight on the gunner's side
+  - {name: spotter, bone: root, group: extras, mat: black,
+     cone: {a: [-0.1, -0.36, 0.9], b: [1.02, -0.36, 0.9], r1: 0.035, r2: 0.035}}
+  - {name: spotter_mount, bone: root, group: extras, mat: black,
+     box: {c: [0.1, -0.36, 0.86], half: [0.08, 0.035, 0.035], radius: 0.01}}
+  - {name: sight, bone: root, group: extras, mat: black,
+     box: {c: [0.12, -0.24, 0.84], half: [0.07, 0.045, 0.05], radius: 0.01}}
+  - {name: sight_lens, bone: root, group: extras, mat: lens,
+     ellipsoid: {c: [0.05, -0.24, 0.86], r: [0.015, 0.025, 0.025]}}
+
+  # --- a crate of two rounds at the gunner's left
+  - {name: crate, bone: root, group: crate, mat: crate,
+     box: {c: [0.36, 0.4, 0.08], half: [0.22, 0.12, 0.08], radius: 0.01}}
+  - {name: round, bone: root, group: crate, mat: brass, mirror: true,
+     regions: [{where: "x > 0.42", mat: tube}],
+     cone: {a: [0.2, 0.46, 0.2], b: [0.6, 0.46, 0.2], r1: 0.06, r2: 0.05}}
+
+animations:
+  idle:
+    fps: 1
+    loop: true
+    frames: 1
+    channels: {}

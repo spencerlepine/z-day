@@ -149,6 +149,8 @@ interface MountedGun {
   id: string;
   def: MountedWeaponDef;
   sprite: Sprite;
+  /** The deck under the gunner (`def.floor`), on the ground layer — or null for a gun without one. */
+  floor: Sprite | null;
   /** The turret axis in world pixels — where the gunner's feet stand. */
   axisX: number;
   axisY: number;
@@ -169,6 +171,9 @@ const fireKey = (def: MountedWeaponDef) => `mounted:${def.id}:fire`;
 
 export class MountedWeaponSystem {
   private entityLayer: Container;
+  private groundLayer: Container;
+  /** Each `def.floor` gun type's deck texture, loaded in `init`. */
+  private floorTextures = new Map<MountedWeaponId, Texture>();
   private camera: Camera | null = null;
   private input: Input;
   private animationSystem: AnimationSystem;
@@ -199,9 +204,11 @@ export class MountedWeaponSystem {
   /**
    * `overlayLayer` is a world-space layer above everything else in the world, lighting included:
    * the aiming cursor and the heat bar are UI, and must never sit behind a wall or in the dark.
+   * `groundLayer` is below every entity: the guns' decks go there, under the gunner's feet.
    */
   constructor(
     entityLayer: Container,
+    groundLayer: Container,
     overlayLayer: Container,
     input: Input,
     animationSystem: AnimationSystem,
@@ -209,6 +216,7 @@ export class MountedWeaponSystem {
     collisionWorld: CollisionWorld,
   ) {
     this.entityLayer = entityLayer;
+    this.groundLayer = groundLayer;
     this.input = input;
     this.animationSystem = animationSystem;
     this.soundSystem = soundSystem;
@@ -230,6 +238,11 @@ export class MountedWeaponSystem {
         this.animationSystem.load(idleKey(def), `${def.sprite}idle.json`),
         this.animationSystem.load(fireKey(def), `${def.sprite}fire.json`),
       ]),
+      ...Object.values(MOUNTED_WEAPON_DEFS).filter((def) => def.floor).map(async (def) => {
+        const texture = await Assets.load<Texture>(resolveAssetPath(`${def.sprite}floor.png`));
+        texture.source.scaleMode = 'nearest';
+        this.floorTextures.set(def.id, texture);
+      }),
     ]);
     cursorTexture.source.scaleMode = 'nearest';
     this.cursor.texture = cursorTexture;
@@ -276,10 +289,17 @@ export class MountedWeaponSystem {
       // Tile centre, nudged half a pixel down so both sheets' .5 anchors land on whole pixels.
       const axisY = placement.y * TILE_SIZE + TILE_SIZE / 2 + 0.5;
       const box = def.baseBox;
+      const floorTexture = this.floorTextures.get(def.id);
+      const floor = floorTexture ? new Sprite(floorTexture) : null;
+      if (floor) {
+        floor.position.set(axisX - def.frameAnchor.x, axisY - def.frameAnchor.y);
+        this.groundLayer.addChild(floor);
+      }
       const gun: MountedGun = {
         id: placement.id,
         def,
         sprite: new Sprite(Texture.EMPTY),
+        floor,
         axisX,
         axisY,
         facing: nearestFacing(def, angleFromDirection(placement.facing ?? Direction.DOWN)),
@@ -299,7 +319,10 @@ export class MountedWeaponSystem {
   /** Dismounts and removes every gun — before a chunk change or a new game. */
   clearAll() {
     this.dismount();
-    for (const gun of this.guns) gun.sprite.destroy();
+    for (const gun of this.guns) {
+      gun.sprite.destroy();
+      gun.floor?.destroy();
+    }
     this.guns = [];
     this.syncColliders();
     this.mountOutline.visible = false;

@@ -1,0 +1,44 @@
+# Mounted weapons
+
+Seven generator-built mounted guns beside the M2 .50 cal (`models/mounted-50cal.model`, whose
+sheets came from its own one-off). Stationary art: one still pose per facing, no muzzle flash
+yet. In game as `MountedWeaponId`s (`src/entities/world/MountedWeaponRegistry.ts`) and rolled
+onto maps by `tools/seed-map-generator` (`CONFIG.mountedWeapons.types`).
+
+| model | what it is |
+|---|---|
+| `mounted-m60-nest` | M60 GPMG on a pintle with a diamond base plate, bipod on a crescent of sandbags |
+| `mounted-minigun` | M134 six-barrel on a pedestal with stub legs, ammo box + feed chute, battery box |
+| `mounted-mk19` | Mk19 40 mm grenade launcher on a footed tripod-post, desert-tan shield |
+| `mounted-twin-aa` | Soviet-style twin heavy AA gun on outrigger legs, ring sight |
+| `mounted-potato-cannon` | giant PVC spud gun on a 4x4 in a cinder block, hairspray fuel, crate of potatoes |
+| `mounted-scrap-ballista` | leaf-spring crossbow, rebar bolt, post in an old tyre, cable-spool deck |
+| `mounted-recoilless` | M40 106 mm recoilless rifle on a short tripod, spotting rifle, rounds crate |
+
+## Scripts (run from the generator root)
+
+```bash
+.venv/bin/python scripts/mounted-weapons/make-sheets.py   [mounted-<name> ...]  # game sheets -> output/<name>/game/
+.venv/bin/python scripts/mounted-weapons/make-previews.py [mounted-<name> ...]  # previews with the player
+.venv/bin/python -m spritegen preview models/<name>.model                         # rest.png, model.png, turntable.gif
+```
+
+`make-sheets.py` writes the 50cal's layout: `56x56-idle-sheet.png` + `idle.json` (seven rows in one
+strip, `idle_<row>_0`), `56x56-fire-sheet.png` + `fire.json` (the same frames as `fire_<row>_0`,
+no flash yet) and `floor.png`. Copy `output/<name>/game/*` to
+`src/assets/sprites/mounted-weapons/<name>/`.
+
+`make-previews.py` writes `output/<name>/preview/turntable-with-player.gif` and
+`rest-with-player.png`, and `output/mounted-weapons/lineup.png` + `lineup-with-player.gif`.
+
+## Layout rules they share
+
+- Player scale (10.2 px/m), `stylize: 1.3`, 56x56 frame anchored at [28, 38.5], exactly like
+  the 50cal, so a player frame pasted at (12, 12) stands on the turret axis.
+- The gunner stands on a round `deck` (group `floor`); nothing else is within ~0.25 m of the
+  axis below head height. Mass and base legs sit forward of the axis or to the sides, because
+  the game draws the gun over the player when it points toward the camera. The recoilless is
+  the one exception: its tube runs behind the axis, offset to the gunner's right.
+- The `floor` group is left out of the gun sheets and shipped as `floor.png`, which the game
+  draws on the ground layer (`MountedWeaponDef.floor`), so the deck never covers the gunner's
+  boots. The previews composite it the same way.

@@ -44,6 +44,11 @@ export class PauseScreenUI implements Screen {
     this.onAction = cb;
   }
 
+  /** The focused entry, for the AI contract's observation. */
+  getCursor(): number {
+    return this.nav.getCursor();
+  }
+
   show() {
     this.render();
     this.overlay.style.display = 'flex';

@@ -14,7 +14,8 @@
  *
  * - **The heal number is screen-space.** A DOM element pinned near the player's on-screen
  *   position and animated upward. It is a receipt for something that already happened, so it
- *   does not need to track anything.
+ *   does not need to track anything. Its rise and fade are stepped by `updateHealPopups(dt)`
+ *   from the game loop, not a CSS animation or a timer, so a recorder's video shows it whole.
  * - **The warning is world-space**, drawn by `WorldTooltipSystem` above the player's head, so
  *   the bubble follows the player while it is up and pre-empts whatever proximity prompt was
  *   showing. A fixed screen position would drift off the character mid-read.
@@ -25,18 +26,47 @@ import { artPx } from '../styles/BunkerStyles';
 import { uiPx } from '../styles/SharedStyles';
 import { UILayer } from '../Layers';
 
-/** Milliseconds the floating heal popup stays on screen; must match its CSS animation. */
-const HEAL_POPUP_DURATION_MS = 800;
+/** Seconds the floating heal popup stays on screen. */
+const HEAL_POPUP_DURATION = 0.8;
 
-/** Shows a floating "+N" over the player to confirm a heal landed. */
+/** UI units the heal popup rises over its life. */
+const HEAL_POPUP_RISE = 40;
+
+/** Heal popups on screen, each with the seconds it has been up. */
+const healPopups: { el: HTMLElement; age: number }[] = [];
+
+/**
+ * Shows a floating "+N" over the player to confirm a heal landed. A no-op with no DOM (a headless
+ * Node run), so the systems that heal stay runnable there.
+ */
 export function showHealPopup(amount: number) {
+  if (typeof document === 'undefined') return;
+  injectHealPopupStyles();
   const el = document.createElement('div');
   el.textContent = `+${amount}`;
   // The font comes from GAME_TEXT_CLASS; `.ui-heal-popup` puts it on the UI scale and swaps its
   // white-and-black stroke for the palette — see the rule below.
   el.className = `${GAME_TEXT_CLASS} ui-heal-popup`;
   (document.getElementById('game-container') || document.body).appendChild(el);
-  setTimeout(() => el.remove(), HEAL_POPUP_DURATION_MS);
+  healPopups.push({ el, age: 0 });
+}
+
+/** Rises and fades every heal popup by `dt`, removing those that are done. Called every tick. */
+export function updateHealPopups(dt: number) {
+  for (let i = healPopups.length - 1; i >= 0; i--) {
+    const popup = healPopups[i];
+    popup.age += dt;
+    const t = Math.min(1, popup.age / HEAL_POPUP_DURATION);
+    if (t >= 1) {
+      popup.el.remove();
+      healPopups.splice(i, 1);
+      continue;
+    }
+    // Ease-out, as the CSS animation this replaced.
+    const p = 1 - (1 - t) * (1 - t);
+    popup.el.style.opacity = String(1 - p);
+    popup.el.style.transform = `translate(-50%, calc(${uiPx(-HEAL_POPUP_RISE)} * ${p}))`;
+  }
 }
 
 /** Options for {@link showWarningPopup}. */
@@ -77,7 +107,9 @@ export function showWarningPopup(message: string, options: WarningPopupOptions =
   worldTooltipSystem.showWarning(message);
 }
 
-if (!document.getElementById('heal-float-style')) {
+/** Injected on the first popup rather than at import, so importing this module needs no DOM. */
+function injectHealPopupStyles() {
+  if (document.getElementById('heal-float-style')) return;
   const style = document.createElement('style');
   style.id = 'heal-float-style';
   style.textContent = `
@@ -101,11 +133,6 @@ if (!document.getElementById('heal-float-style')) {
         ${artPx(1)} ${artPx(2)} 0 var(--ui-bg-black);
       pointer-events: none;
       z-index: ${UILayer.HUD_POPUP};
-      animation: heal-float 0.8s ease-out forwards;
-    }
-    @keyframes heal-float {
-      0% { opacity: 1; transform: translate(-50%, 0); }
-      100% { opacity: 0; transform: translate(-50%, ${uiPx(-40)}); }
     }
   `;
   document.head.appendChild(style);

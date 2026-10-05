@@ -14,7 +14,7 @@
  * A gun with a `floor` also has `floor.png`, the deck the gunner stands on, drawn on the ground under
  * them (see `tools/character-sprite-generator/scripts/mounted-weapons/`).
  */
-import { Direction } from '../Direction';
+import { angleFromDirection, Direction } from '../Direction';
 import { OverheatConfig } from '../traits/Overheat';
 
 export enum MountedWeaponId {
@@ -26,6 +26,10 @@ export enum MountedWeaponId {
   POTATO_CANNON = 'mounted_potato_cannon',
   SCRAP_BALLISTA = 'mounted_scrap_ballista',
   RECOILLESS = 'mounted_recoilless',
+  CUPOLA = 'mounted_cupola',
+  ROCKET_PODS = 'mounted_rocket_pods',
+  SONIC_DISH = 'mounted_sonic_dish',
+  SENTRY_M1919 = 'sentry_m1919',
 }
 
 export interface MountedWeaponDef {
@@ -39,6 +43,19 @@ export interface MountedWeaponDef {
    * boots the way it would as part of the gun sprite (drawn over the gunner when facing down).
    */
   floor?: boolean;
+  /**
+   * For a gun the gunner stands inside, like the cupola's waist-high wall: while mounted, the
+   * gunner's bottom this many pixels — measured up from their feet, the axis — aren't drawn, so the
+   * wall reads as wrapping their legs whichever way the whole sprite sorts. Unset draws them whole.
+   */
+  gunnerCropBottom?: number;
+  /**
+   * For a gun whose gunner stands off the axis, like a sentry's behind its tripod: pixels from the
+   * axis to where their feet stand, for the unmirrored rows (x flips with a mirrored placement). The
+   * gunner stays put while the gun swings, so the draw order follows the placed facing. Unset, the
+   * gunner stands on the axis.
+   */
+  gunnerOffset?: { x: number; y: number };
   /**
    * The turret axis, in pixels within one frame — the point the gun turns around and the player's
    * feet stand on. The character-sprite-generator's `camera.anchor`.
@@ -95,6 +112,46 @@ export interface MountedWeaponDef {
   /** The aiming cursor: arrow-key speed (px/s) and the ring it is kept within (tiles from the axis). */
   cursor: { speed: number; minRangeTiles: number; maxRangeTiles: number };
   heat: OverheatConfig;
+  /**
+   * The one way the gun points as placed (UP = north, up the screen); a placement's `facing`
+   * overrides it. For guns that don't turntable — a sentry on a tripod, the gunner standing in one
+   * spot — paired with `_coneDegreeSize`. Unset, the gun rests facing down.
+   */
+  _directionFacing?: Direction.UP | Direction.DOWN | Direction.LEFT | Direction.RIGHT;
+  /**
+   * Total width, in screen degrees, of the arc the gun may traverse, centred on its facing (60 is
+   * 30 either side). The cursor, the shots, the gun's row and the gunner all stay inside it. Unset,
+   * the gun turns the full 360.
+   */
+  _coneDegreeSize?: number;
+}
+
+/** The arc a coned gun may turn within: screen radians (y-down) about `centre`, `halfWidth` either side. */
+export interface AimCone {
+  centre: number;
+  halfWidth: number;
+}
+
+/** A def's cone about `facing` (a placement's, else `_directionFacing`), or null for a full-turn gun. */
+export function aimCone(def: MountedWeaponDef, facing?: Direction): AimCone | null {
+  if (def._coneDegreeSize === undefined) return null;
+  return {
+    centre: angleFromDirection(facing ?? def._directionFacing ?? Direction.DOWN),
+    halfWidth: (def._coneDegreeSize * Math.PI) / 360,
+  };
+}
+
+/** `angle` (screen radians) pulled to the nearer edge of `cone` when outside it; unchanged when no cone. */
+export function clampToCone(angle: number, cone: AimCone | null): number {
+  if (!cone) return angle;
+  const off = Math.atan2(Math.sin(angle - cone.centre), Math.cos(angle - cone.centre));
+  return cone.centre + Math.max(-cone.halfWidth, Math.min(cone.halfWidth, off));
+}
+
+/** Whether `angle` lies inside `cone`, with a hair of slack for rows exactly on its edge. */
+export function isInCone(angle: number, cone: AimCone | null): boolean {
+  if (!cone) return true;
+  return Math.abs(Math.atan2(Math.sin(angle - cone.centre), Math.cos(angle - cone.centre))) <= cone.halfWidth + 1e-6;
 }
 
 /** The 50cal's twelve facings: every gun built by `scripts/mounted-weapons/make-sheets.py` has them. */
@@ -106,6 +163,21 @@ const TWELVE_FACINGS: MountedWeaponDef['facings'] = [
   { row: 'up_right', screenAngle: -30 },
   { row: 'up_up_right', screenAngle: -60 },
   { row: 'up', screenAngle: -90 },
+];
+
+/**
+ * A sentry's rows, placed facing right: the gun swung -45 to +45 degrees on its tripod in 15-degree
+ * steps, at the screen angles the 35-degree camera foreshortens them to (see
+ * scripts/sentry-weapons/make-sheets.py). Only right-hand rows, so a 60-degree cone never mirrors.
+ */
+const SENTRY_RIGHT_FACINGS: MountedWeaponDef['facings'] = [
+  { row: 'cone_0', screenAngle: 29.8 },
+  { row: 'cone_1', screenAngle: 18.3 },
+  { row: 'cone_2', screenAngle: 8.7 },
+  { row: 'cone_3', screenAngle: 0 },
+  { row: 'cone_4', screenAngle: -8.7 },
+  { row: 'cone_5', screenAngle: -18.3 },
+  { row: 'cone_6', screenAngle: -29.8 },
 ];
 
 /** What the generator-built guns share with the 50cal: frame, footprint, mounting, cursor feel. */
@@ -172,6 +244,7 @@ export const MOUNTED_WEAPON_DEFS: Record<MountedWeaponId, MountedWeaponDef> = {
     id: MountedWeaponId.M60_NEST,
     name: 'M60 Nest',
     sprite: '/sprites/mounted-weapons/mounted-m60-nest/',
+    flashFrameDuration: 0.05,
     damage: 30,
     fireInterval: 0.08,
     maxRangeTiles: Infinity,
@@ -190,6 +263,7 @@ export const MOUNTED_WEAPON_DEFS: Record<MountedWeaponId, MountedWeaponDef> = {
     id: MountedWeaponId.MINIGUN,
     name: 'M134 Minigun',
     sprite: '/sprites/mounted-weapons/mounted-minigun/',
+    flashFrameDuration: 0.042,
     damage: 20,
     fireInterval: 0.035,
     maxRangeTiles: Infinity,
@@ -208,6 +282,7 @@ export const MOUNTED_WEAPON_DEFS: Record<MountedWeaponId, MountedWeaponDef> = {
     id: MountedWeaponId.MK19,
     name: 'Mk19 Grenade Launcher',
     sprite: '/sprites/mounted-weapons/mounted-mk19/',
+    flashFrameDuration: 0.083,
     damage: 90,
     fireInterval: 0.3,
     maxRangeTiles: 12,
@@ -225,6 +300,7 @@ export const MOUNTED_WEAPON_DEFS: Record<MountedWeaponId, MountedWeaponDef> = {
     id: MountedWeaponId.TWIN_AA,
     name: 'Twin AA Gun',
     sprite: '/sprites/mounted-weapons/mounted-twin-aa/',
+    flashFrameDuration: 0.0625,
     damage: 40,
     fireInterval: 0.06,
     maxRangeTiles: Infinity,
@@ -242,6 +318,7 @@ export const MOUNTED_WEAPON_DEFS: Record<MountedWeaponId, MountedWeaponDef> = {
     id: MountedWeaponId.POTATO_CANNON,
     name: 'Spud Cannon',
     sprite: '/sprites/mounted-weapons/mounted-potato-cannon/',
+    flashFrameDuration: 0.1,
     damage: 60,
     fireInterval: 0.7,
     maxRangeTiles: 10,
@@ -260,6 +337,7 @@ export const MOUNTED_WEAPON_DEFS: Record<MountedWeaponId, MountedWeaponDef> = {
     id: MountedWeaponId.SCRAP_BALLISTA,
     name: 'Scrap Ballista',
     sprite: '/sprites/mounted-weapons/mounted-scrap-ballista/',
+    flashFrameDuration: 0.1,
     damage: 120,
     fireInterval: 1.0,
     maxRangeTiles: Infinity,
@@ -277,6 +355,7 @@ export const MOUNTED_WEAPON_DEFS: Record<MountedWeaponId, MountedWeaponDef> = {
     id: MountedWeaponId.RECOILLESS,
     name: 'M40 Recoilless Rifle',
     sprite: '/sprites/mounted-weapons/mounted-recoilless/',
+    flashFrameDuration: 0.067,
     damage: 300,
     fireInterval: 2.0,
     maxRangeTiles: Infinity,
@@ -290,6 +369,91 @@ export const MOUNTED_WEAPON_DEFS: Record<MountedWeaponId, MountedWeaponDef> = {
     // Two shots, then a long cool-down: the boss gun.
     heat: { ...COOLING, heatPerShot: 50, overheatDuration: 4 },
   },
+  [MountedWeaponId.CUPOLA]: {
+    ...GENERATED_GUN,
+    id: MountedWeaponId.CUPOLA,
+    name: 'APC Cupola',
+    sprite: '/sprites/mounted-weapons/mounted-cupola/',
+    // Its fire animation is 24 fps (models/mounted-cupola.model), not the 50cal's 30.
+    flashFrameDuration: 1 / 24,
+    // Legs only: head and torso stay drawn (the chibi gunner is ~16 px tall; 9 left just the head).
+    gunnerCropBottom: 4,
+    damage: 30,
+    fireInterval: 0.08,
+    maxRangeTiles: Infinity,
+    impactRadiusTiles: 0.3,
+    spreadRadians: 0.06,
+    strongBullet: true,
+    fireSound: '/sfx/firearms/rifle.ogg',
+    muzzleLength: 17,
+    tracerSkipPx: 16,
+    cursor: { speed: 170, minRangeTiles: 1.5, maxRangeTiles: 9 },
+    heat: { ...COOLING, heatPerShot: 3 },
+  },
+  [MountedWeaponId.ROCKET_PODS]: {
+    ...GENERATED_GUN,
+    id: MountedWeaponId.ROCKET_PODS,
+    name: 'Hydra Rocket Pods',
+    sprite: '/sprites/mounted-weapons/mounted-rocket-pods/',
+    flashFrameDuration: 0.07,
+    damage: 150,
+    fireInterval: 0.6,
+    maxRangeTiles: 12,
+    impactRadiusTiles: 1.0,
+    spreadRadians: 0.08,
+    strongBullet: false,
+    fireSound: '/sfx/firearms/launcher.ogg',
+    muzzleLength: 15,
+    tracerSkipPx: 14,
+    cursor: { speed: 140, minRangeTiles: 2, maxRangeTiles: 11 },
+    // Fourteen tubes: about one ripple of both pods from cold, then a reload-length lockout.
+    heat: { ...COOLING, heatPerShot: 7.5, overheatDuration: 4 },
+  },
+  [MountedWeaponId.SONIC_DISH]: {
+    ...GENERATED_GUN,
+    id: MountedWeaponId.SONIC_DISH,
+    name: 'Sonic Dish',
+    sprite: '/sprites/mounted-weapons/mounted-sonic-dish/',
+    flashFrameDuration: 0.083,
+    // Crowd control rather than a killer: a short, wide, weak pulse that goes through cover.
+    damage: 25,
+    fireInterval: 0.8,
+    maxRangeTiles: 6,
+    impactRadiusTiles: 1.2,
+    spreadRadians: 0,
+    strongBullet: true,
+    fireSound: '/sfx/melee/ground-slam.ogg',
+    muzzleLength: 12,
+    tracerSkipPx: 14,
+    cursor: { speed: 150, minRangeTiles: 1.5, maxRangeTiles: 6 },
+    heat: { ...COOLING, heatPerShot: 15 },
+  },
+  [MountedWeaponId.SENTRY_M1919]: {
+    ...GENERATED_GUN,
+    id: MountedWeaponId.SENTRY_M1919,
+    name: 'M1919 .30 Cal Sentry',
+    sprite: '/sprites/mounted-weapons/sentry-m1919/',
+    floor: false,
+    // The tripod's pivot; the gunner stands behind it (`gunner.json`'s right offset, [6, 10]).
+    frameAnchor: { x: 28, y: 36.5 },
+    gunnerOffset: { x: -6, y: 0 },
+    facings: SENTRY_RIGHT_FACINGS,
+    _directionFacing: Direction.RIGHT,
+    // The art's +-45 degrees on the tripod is +-30 on screen.
+    _coneDegreeSize: 60,
+    flashFrameDuration: 1 / 24,
+    damage: 32,
+    fireInterval: 0.1,
+    maxRangeTiles: Infinity,
+    impactRadiusTiles: 0.3,
+    spreadRadians: 0.05,
+    strongBullet: true,
+    fireSound: '/sfx/firearms/rifle.ogg',
+    muzzleLength: 11,
+    tracerSkipPx: 12,
+    cursor: { speed: 160, minRangeTiles: 1.5, maxRangeTiles: 10 },
+    heat: { ...COOLING, heatPerShot: 3 },
+  },
 };
 
 /**
@@ -302,6 +466,9 @@ export interface MapMountedWeapon {
   type: string;
   x: number;
   y: number;
-  /** Which way the gun points before anyone mounts it. Defaults to down. */
+  /**
+   * Which way the gun points before anyone mounts it, and a coned gun's cone centre. Defaults to
+   * the def's `_directionFacing`, else down.
+   */
   facing?: Direction;
 }

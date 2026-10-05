@@ -15,6 +15,10 @@
  * screen angle; the gunner, whose art is eight-way, faces the nearest of their eight. The gun draws
  * over the player except when it points away from the camera (the gunner's back is then nearest).
  *
+ * **A gun with a `_coneDegreeSize` only traverses that arc** about its `_directionFacing` (a tripod
+ * sentry, say): `clampCursor` keeps the cursor inside it, and the facing, the gunner and the shots
+ * all follow the clamped angle. Left, it goes back to its placed facing.
+ *
  * **The muzzle flash plays one at a time.** A round fired while a flash is still running doesn't
  * restart it; the next flash starts on the first round after it ends — so a held trigger reads as
  * a flicker, not a strobe of frame 0.
@@ -43,6 +47,10 @@ import { player } from '../../entities/actors/Player';
 import { angleFromDirection, Direction, facing8FromAngle } from '../../entities/Direction';
 import { OverheatGauge } from '../../entities/traits/Overheat';
 import {
+  AimCone,
+  aimCone,
+  clampToCone,
+  isInCone,
   MapMountedWeapon,
   MOUNTED_WEAPON_DEFS,
   MountedWeaponDef,
@@ -117,11 +125,13 @@ const FACINGS = new Map<MountedWeaponDef, GunFacing[]>(
   Object.values(MOUNTED_WEAPON_DEFS).map((def) => [def, expandFacings(def)]),
 );
 
-/** The facing of `def` nearest a screen angle. */
-function nearestFacing(def: MountedWeaponDef, angle: number): GunFacing {
-  let best = FACINGS.get(def)![0];
+/** The facing of `def` nearest a screen angle — among those inside `cone`, when it has any. */
+function nearestFacing(def: MountedWeaponDef, angle: number, cone: AimCone | null = null): GunFacing {
+  const inCone = FACINGS.get(def)!.filter((facing) => isInCone(facing.angle, cone));
+  const candidates = inCone.length > 0 ? inCone : FACINGS.get(def)!;
+  let best = candidates[0];
   let bestDiff = Infinity;
-  for (const facing of FACINGS.get(def)!) {
+  for (const facing of candidates) {
     const diff = Math.abs(Math.atan2(Math.sin(angle - facing.angle), Math.cos(angle - facing.angle)));
     if (diff < bestDiff) {
       best = facing;
@@ -138,11 +148,28 @@ function nearestFacing(def: MountedWeaponDef, angle: number): GunFacing {
 const CURSOR_START_SPREAD_DEGREES = 30;
 const CURSOR_START_DISTANCE: [number, number] = [0.25, 0.6];
 
-// TODO-HUMAN: remove before release. A demo .50 cal beside the first world's spawn, kept on purpose
-// for play-testing and showing the feature off. Real placements come from the map generator
-// (`mountedWeapons` on a map), which will put them on military bases.
+// TODO_PLACEHOLDER_TEMP: every gun in the registry, one each, hard-coded for play-testing them one by
+// one; delete this whole set with the TODO-HUMAN below.
+// TODO-HUMAN: remove before release. A demo of every gun beside the first world's spawn, kept on
+// purpose for play-testing and showing the feature off: the .50 cal, then a row on the dry ground
+// just north of the spawn (each on a clear, waterless 3x3). Real placements come from the map
+// generator (`mountedWeapons` on a map), which will put them on military bases.
 const DEV_TEST_PLACEMENTS: Record<string, MapMountedWeapon[]> = {
-  '001_overworld': [{ id: 'dev_50cal_spawn', type: MountedWeaponId.FIFTY_CAL, x: 49, y: 43 }],
+  '001_overworld': [
+    { id: 'dev_50cal_spawn', type: MountedWeaponId.FIFTY_CAL, x: 49, y: 43 },
+    { id: 'dev_m60_nest_spawn', type: MountedWeaponId.M60_NEST, x: 46, y: 46 },
+    { id: 'dev_minigun_spawn', type: MountedWeaponId.MINIGUN, x: 57, y: 46 },
+    { id: 'dev_mk19_spawn', type: MountedWeaponId.MK19, x: 60, y: 46 },
+    { id: 'dev_twin_aa_spawn', type: MountedWeaponId.TWIN_AA, x: 63, y: 46 },
+    { id: 'dev_potato_cannon_spawn', type: MountedWeaponId.POTATO_CANNON, x: 66, y: 46 },
+    { id: 'dev_scrap_ballista_spawn', type: MountedWeaponId.SCRAP_BALLISTA, x: 69, y: 46 },
+    { id: 'dev_recoilless_spawn', type: MountedWeaponId.RECOILLESS, x: 72, y: 46 },
+    // A second row three tiles south, clear of the fenced pen below it.
+    { id: 'dev_cupola_spawn', type: MountedWeaponId.CUPOLA, x: 58, y: 49 },
+    { id: 'dev_rocket_pods_spawn', type: MountedWeaponId.ROCKET_PODS, x: 61, y: 49 },
+    { id: 'dev_sonic_dish_spawn', type: MountedWeaponId.SONIC_DISH, x: 64, y: 49 },
+    { id: 'dev_sentry_m1919_spawn', type: MountedWeaponId.SENTRY_M1919, x: 67, y: 49 },
+  ],
 };
 
 interface MountedGun {
@@ -155,6 +182,10 @@ interface MountedGun {
   axisX: number;
   axisY: number;
   facing: GunFacing;
+  /** The arc it may turn within (`def._coneDegreeSize`), or null for a full turn. */
+  cone: AimCone | null;
+  /** The facing it is placed in, and a coned gun goes back to when left. */
+  restFacing: GunFacing;
   heat: OverheatGauge;
   /** Its solid base box (`def.baseBox` placed on the axis). */
   base: AABB;
@@ -295,6 +326,9 @@ export class MountedWeaponSystem {
         floor.position.set(axisX - def.frameAnchor.x, axisY - def.frameAnchor.y);
         this.groundLayer.addChild(floor);
       }
+      const direction = placement.facing ?? def._directionFacing ?? Direction.DOWN;
+      const cone = aimCone(def, direction);
+      const restFacing = nearestFacing(def, angleFromDirection(direction), cone);
       const gun: MountedGun = {
         id: placement.id,
         def,
@@ -302,7 +336,9 @@ export class MountedWeaponSystem {
         floor,
         axisX,
         axisY,
-        facing: nearestFacing(def, angleFromDirection(placement.facing ?? Direction.DOWN)),
+        facing: restFacing,
+        cone,
+        restFacing,
         heat: new OverheatGauge(def.heat),
         base: { x: axisX - box.width / 2, y: axisY + box.bottom - box.height, width: box.width, height: box.height },
         flashTime: null,
@@ -447,12 +483,15 @@ export class MountedWeaponSystem {
     this.mounted = gun;
     this.syncColliders();
     this.soundSystem.play(gun.def.mountSound);
-    // Feet on the axis: the player sprite's frame anchor lands exactly on the gun's.
+    // Feet on the axis: the player sprite's frame anchor lands exactly on the gun's. A gun with a
+    // `gunnerOffset` stands them that far off it instead, mirrored with the placement.
+    const offset = gun.def.gunnerOffset ?? { x: 0, y: 0 };
     player.setPosition(
-      gun.axisX - PLAYER_FRAME_ANCHOR.x + PLAYER_STATS.hitboxOffsetX,
-      gun.axisY - PLAYER_FRAME_ANCHOR.y + PLAYER_STATS.hitboxOffsetY,
+      gun.axisX + offset.x * (gun.restFacing.mirror ? -1 : 1) - PLAYER_FRAME_ANCHOR.x + PLAYER_STATS.hitboxOffsetX,
+      gun.axisY + offset.y - PLAYER_FRAME_ANCHOR.y + PLAYER_STATS.hitboxOffsetY,
     );
     this.playerSystem?.setAnchored(true);
+    this.playerSystem?.setCropBottom(gun.def.gunnerCropBottom ?? 0);
     this.input.setGameplayMode(InputMode.MOUNTED);
     // The camera stays where it was and glides onto the new spot rather than jumping.
     this.camera?.glide();
@@ -461,7 +500,7 @@ export class MountedWeaponSystem {
     // where their attention already was rather than to a fixed default.
     const { minRangeTiles, maxRangeTiles } = gun.def.cursor;
     const spread = (CURSOR_START_SPREAD_DEGREES * Math.PI) / 180;
-    const angle = angleFromDirection(player.direction) + (Math.random() * 2 - 1) * spread;
+    const angle = clampToCone(angleFromDirection(player.direction) + (Math.random() * 2 - 1) * spread, gun.cone);
     const [lo, hi] = CURSOR_START_DISTANCE;
     const tiles = minRangeTiles + (maxRangeTiles - minRangeTiles) * (lo + Math.random() * (hi - lo));
     this.cursorX = gun.axisX + Math.cos(angle) * tiles * TILE_SIZE;
@@ -481,12 +520,14 @@ export class MountedWeaponSystem {
     this.mounted = null;
     this.syncColliders();
     this.playerSystem?.setAnchored(false);
+    this.playerSystem?.setCropBottom(0);
     this.input.setGameplayMode(InputMode.GAMEPLAY);
     // Back to centring on the player, gliding there rather than snapping.
     this.camera?.setLead(0, 0);
     this.camera?.glide();
     this.cursor.visible = false;
     this.heatBar.hide();
+    if (gun.cone) gun.facing = gun.restFacing;
     this.syncGunSprite(gun);
     debugRuntime.log(`[DEBUG] dismounted: ${gun.id}`);
   }
@@ -539,9 +580,9 @@ export class MountedWeaponSystem {
   }
 
   /**
-   * Keeps the cursor in the gun's ring — out of point-blank, where the facing would spin — and then
-   * inside the view, padded off its edges. The view wins: the cursor never leaves the screen even
-   * where the ring reaches past it.
+   * Keeps the cursor in the gun's ring — out of point-blank, where the facing would spin — and its
+   * cone, swung to the nearer edge at the same distance; then inside the view, padded off its
+   * edges. The view wins: the cursor never leaves the screen even where the ring reaches past it.
    */
   private clampCursor(gun: MountedGun) {
     const min = gun.def.cursor.minRangeTiles * TILE_SIZE;
@@ -555,8 +596,9 @@ export class MountedWeaponSystem {
       len = 1;
     }
     const clamped = Math.min(max, Math.max(min, len));
-    this.cursorX = gun.axisX + (dx / len) * clamped;
-    this.cursorY = gun.axisY + (dy / len) * clamped;
+    const angle = clampToCone(Math.atan2(dy, dx), gun.cone);
+    this.cursorX = gun.axisX + Math.cos(angle) * clamped;
+    this.cursorY = gun.axisY + Math.sin(angle) * clamped;
 
     const cam = this.camera;
     if (!cam) return;
@@ -566,11 +608,18 @@ export class MountedWeaponSystem {
     this.cursorY = Math.min(cam.y + cam.viewportHeight - padY, Math.max(cam.y + padY, this.cursorY));
   }
 
+  /**
+   * The screen angle from the axis to the cursor, kept in the gun's cone — the view clamp in
+   * `clampCursor` can nudge the cursor itself a little outside it.
+   */
+  private aimAngle(gun: MountedGun): number {
+    return clampToCone(Math.atan2(this.cursorY - gun.axisY, this.cursorX - gun.axisX), gun.cone);
+  }
+
   /** One round along the line to the cursor, with the gun's spread, from its muzzle. */
   private fire(gun: MountedGun) {
     if (!this.combatSystem) return;
-    const angle = Math.atan2(this.cursorY - gun.axisY, this.cursorX - gun.axisX)
-      + (Math.random() - 0.5) * gun.def.spreadRadians;
+    const angle = this.aimAngle(gun) + (Math.random() - 0.5) * gun.def.spreadRadians;
     const dirX = Math.cos(angle);
     const dirY = Math.sin(angle);
     this.combatSystem.fireMountedShot(
@@ -584,10 +633,15 @@ export class MountedWeaponSystem {
 
   /** Turns the gun to the facing nearest the cursor, and the gunner to the nearest of their eight. */
   private faceCursor(gun: MountedGun) {
-    gun.facing = nearestFacing(gun.def, Math.atan2(this.cursorY - gun.axisY, this.cursorX - gun.axisX));
+    gun.facing = nearestFacing(gun.def, this.aimAngle(gun), gun.cone);
     // From the gun's facing rather than the raw cursor, so gunner and gun turn together. Read by
-    // PlayerSystem this same frame.
-    player.direction = facing8FromAngle(Math.cos(gun.facing.angle), Math.sin(gun.facing.angle));
+    // PlayerSystem this same frame. A coned gun's gunner whose nearest eighth falls outside the
+    // cone faces its centre instead.
+    let direction = facing8FromAngle(Math.cos(gun.facing.angle), Math.sin(gun.facing.angle));
+    if (gun.cone && !isInCone(angleFromDirection(direction), gun.cone)) {
+      direction = facing8FromAngle(Math.cos(gun.cone.centre), Math.sin(gun.cone.centre));
+    }
+    player.direction = direction;
   }
 
   /** Steps a running muzzle flash, ending it after its last frame. Dt-driven, so pause freezes it. */
@@ -620,8 +674,9 @@ export class MountedWeaponSystem {
     gun.sprite.position.set(gun.axisX - gun.def.frameAnchor.x, gun.axisY - gun.def.frameAnchor.y);
     // The player's depth key is their feet (`player.y + hitboxH`), which on the axis is just under
     // it; half a pixel either side puts the gun over or under the gunner. Pointing up-screen, the
-    // gunner's back is nearest the camera, so they draw over the gun.
-    const pointsAway = Math.sin(gun.facing.angle) < -1e-6;
+    // gunner's back is nearest the camera, so they draw over the gun. An off-axis gunner doesn't
+    // turn with the gun, so theirs follows the placed facing.
+    const pointsAway = Math.sin((gun.def.gunnerOffset ? gun.restFacing : gun.facing).angle) < -1e-6;
     gun.sprite.zIndex = gun.axisY + (pointsAway ? 0 : 1);
   }
 }

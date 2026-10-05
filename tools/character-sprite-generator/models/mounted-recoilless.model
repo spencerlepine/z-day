@@ -36,6 +36,9 @@ materials:
   brass:  {ramp: brass, priority: 2}
   hole:   {color: nose, priority: 2}
   lens:   {color: shine, priority: 3}
+  fwhite: {color: flash_white, priority: 6}
+  forange: {color: flash_orange, priority: 5}
+  smoke:  {ramp: dummy_grey, priority: 2}
 
 groups:
   floor:  {k: 0.0}
@@ -43,9 +46,17 @@ groups:
   tube:   {k: 0.0,  join: 0.0}
   extras: {k: 0.0,  join: 0.0}
   crate:  {k: 0.0,  join: 0.0}
+  smoke:  {k: 0.04, join: 0.0}
+  flash:  {k: 0.0,  join: 0.0}
 
 bones:
   - {name: root, pivot: [0, 0, 0]}
+  # fire effects, all hidden at rest (scale 0.001); `fire` grows them
+  - {name: blast,       parent: root, pivot: [1.41, -0.36, 0.78], scale: 0.001}   # muzzle: white core
+  - {name: blast_fire,  parent: root, pivot: [1.41, -0.36, 0.78], scale: 0.001}   # muzzle: orange star
+  - {name: blast_smoke, parent: root, pivot: [1.41, -0.36, 0.78], scale: 0.001}   # muzzle: puff
+  - {name: back,        parent: root, pivot: [-0.82, -0.36, 0.78], scale: 0.001}  # venturi backblast
+  - {name: back_smoke,  parent: root, pivot: [-0.82, -0.36, 0.78], scale: 0.001}
 
 parts:
   - {name: deck, bone: root, group: floor, mat: deck,
@@ -105,9 +116,56 @@ parts:
      regions: [{where: "x > 0.42", mat: tube}],
      cone: {a: [0.2, 0.46, 0.2], b: [0.6, 0.46, 0.2], r1: 0.06, r2: 0.05}}
 
+  # --- muzzle blast: a white ball, an orange star of jets round it, a pale puff as it dies
+  - {name: blast_core, bone: blast, group: flash, mat: fwhite,
+     ellipsoid: {c: [1.52, -0.36, 0.78], r: [0.13, 0.17, 0.17]}}
+  - {name: blast_tongue, bone: blast_fire, group: flash, mat: forange,
+     cone: {a: [1.5, -0.36, 0.78], b: [1.74, -0.36, 0.78], r1: 0.09, r2: 0.045}}
+  - {name: blast_jet_up, bone: blast_fire, group: flash, mat: forange,
+     cone: {a: [1.48, -0.36, 0.78], b: [1.6, -0.36, 1.12], r1: 0.08, r2: 0.04}}
+  - {name: blast_jet_down, bone: blast_fire, group: flash, mat: forange,
+     cone: {a: [1.48, -0.36, 0.78], b: [1.6, -0.36, 0.44], r1: 0.08, r2: 0.04}}
+  - {name: blast_jet_l, bone: blast_fire, group: flash, mat: forange,
+     cone: {a: [1.48, -0.36, 0.78], b: [1.6, -0.02, 0.78], r1: 0.08, r2: 0.04}}
+  - {name: blast_jet_r, bone: blast_fire, group: flash, mat: forange,
+     cone: {a: [1.48, -0.36, 0.78], b: [1.6, -0.7, 0.78], r1: 0.08, r2: 0.04}}
+  - {name: blast_puff_a, bone: blast_smoke, group: smoke, mat: smoke,
+     ellipsoid: {c: [1.5, -0.36, 0.9], r: [0.13, 0.16, 0.13]}}
+  - {name: blast_puff_b, bone: blast_smoke, group: smoke, mat: smoke,
+     ellipsoid: {c: [1.52, -0.2, 0.74], r: [0.12, 0.13, 0.12]}}
+  - {name: blast_puff_c, bone: blast_smoke, group: smoke, mat: smoke,
+     ellipsoid: {c: [1.52, -0.52, 0.74], r: [0.12, 0.13, 0.12]}}
+
+  # --- backblast out of the venturi: a short white-hot cone flaring orange, then a small puff
+  - {name: back_core, bone: back, group: flash, mat: fwhite,
+     ellipsoid: {c: [-0.9, -0.36, 0.78], r: [0.1, 0.11, 0.11]}}
+  - {name: back_jet, bone: back, group: flash, mat: forange,
+     regions: [{where: "x > -0.98", mat: fwhite}],
+     cone: {a: [-0.88, -0.36, 0.78], b: [-1.14, -0.36, 0.78], r1: 0.11, r2: 0.06}}
+  - {name: back_fan_l, bone: back, group: flash, mat: forange,
+     cone: {a: [-0.88, -0.36, 0.78], b: [-1.04, -0.18, 0.78], r1: 0.06, r2: 0.03}}
+  - {name: back_fan_r, bone: back, group: flash, mat: forange,
+     cone: {a: [-0.88, -0.36, 0.78], b: [-1.04, -0.54, 0.78], r1: 0.06, r2: 0.03}}
+  - {name: back_puff_a, bone: back_smoke, group: smoke, mat: smoke,
+     ellipsoid: {c: [-0.98, -0.36, 0.84], r: [0.14, 0.15, 0.13]}}
+  - {name: back_puff_b, bone: back_smoke, group: smoke, mat: smoke,
+     ellipsoid: {c: [-0.94, -0.36, 0.66], r: [0.11, 0.17, 0.1]}}
+
 animations:
   idle:
     fps: 1
     loop: true
     frames: 1
     channels: {}
+  fire:                      # one shot: the blast blooms (1-2), the core dies first, the puffs hang and shrink
+    fps: 15
+    loop: false
+    frames: 6
+    channels:
+      blast.scale:       "seq(f, [800, 1150, 850, 350, 1, 1])"
+      blast_fire.scale:  "seq(f, [700, 1100, 1150, 800, 400, 1])"
+      blast_fire.roll:   "seq(f, [0, 0, 45, 45, 0, 0])"
+      blast_smoke.scale: "seq(f, [1, 1, 600, 950, 1050, 800])"
+      back.scale:        "seq(f, [800, 1100, 750, 300, 1, 1])"
+      back_smoke.scale:  "seq(f, [1, 1, 600, 950, 1000, 750])"
+

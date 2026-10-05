@@ -9,9 +9,9 @@ import { Sprite } from 'pixi.js';
 /**
  * Seconds a dropped item stays on the ground before despawning.
  *
- * Exported because the persisted copy of a drop (`gameStore.groundItems`) stores a wall-clock
- * spawn timestamp rather than a countdown — the remaining lifetime is derived from this same
- * constant on reload, so a drop can't outlive a refresh.
+ * Exported because the persisted copy of a drop (`gameStore.groundItems`) stores a world-clock
+ * spawn stamp rather than a countdown — the remaining lifetime is derived from this same
+ * constant on re-entry and reload, so a drop can't outlive a refresh.
  */
 export const GROUND_ITEM_LIFETIME = 30;
 
@@ -41,6 +41,11 @@ export class GroundItem {
    */
   lifetime: number;
   elapsed = 0;
+  /**
+   * The player put this here (a drop from the inventory), so picking it back up is not a first
+   * collection for the AI contract. Transient — never persisted; see `ItemSystem.playerDroppedIds`.
+   */
+  playerDropped = false;
 
   constructor(id: string, itemId: string, quantity: number, x: number, y: number, sprite: Sprite, outline: Sprite, lifetime = GROUND_ITEM_LIFETIME, rays: Sprite | null = null) {
     this.id = id;

@@ -1,0 +1,155 @@
+# MOUNTED ROCKET PODS: two 7-tube Hydra pods pulled off a downed Huey gunship and set either side
+# of the gunner on a pedestal. A post in front of him carries a long crossbar at waist height; the
+# pods ride saddles on its ends, well out to his sides and ahead of his chest, and a handlebar with
+# a reflex sight sits on short struts in front of his belly. The gun of the set that FLANKS the
+# gunner instead of sitting in front of him: he stands in the open gap between the pods. The pods
+# sit 0.6 m out and start 0.38 m ahead of the axis (rounded aft end included), so neither covers
+# the gunner's sprite from the front or the side even though the game draws the whole gun over
+# him when it faces the camera; only the near pod crosses his boots on the diagonals. A car
+# battery fires them.
+#
+# READS AS "ROCKET PODS" because of the two fat olive cylinders, their black faces full of tube
+# mouths when they point at the camera, and the yellow warhead band near the front.
+#
+# A prop: one still pose (`idle`, 1 frame) per direction. Scale, frame and anchor are the
+# 50cal's (see mounted-50cal.model): the player pastes at (12, 12).
+#
+# Authoring space: +x = where the pods point, +y = the gun's left, origin = the turret axis.
+
+name: mounted-rocket-pods
+description: Two 7-tube helicopter rocket pods set either side of the gunner on a pedestal, handlebar and reflex sight between them.
+palette: apocalypse
+frame: [56, 56]
+stylize: [1.3, 1.3, 1.3]
+
+camera:
+  elevation: 35
+  scale: 10.2
+  anchor: [28, 38.5]
+  fit: [idle]
+
+output:
+  sheet_name: "56x56-{anim}-sheet"
+  columns: 5
+  eight_directions: true
+  required: [idle]
+
+materials:
+  pod:    {ramp: olive_drab}
+  band:   {ramp: hazard_yellow}
+  gun:    {ramp: gunmetal}
+  steel:  {ramp: steel}
+  black:  {ramp: tactical_black}
+  bat:    {ramp: worn_black}
+  red:    {ramp: engine_red}
+  glass:  {color: shine, priority: 3}
+  hole:   {color: nose, priority: 2}
+  smoke:  {ramp: dummy_pale}
+  smoke_d: {ramp: dummy_grey}
+  flash_w: {color: flash_white, priority: 6}
+  flash_o: {color: flash_orange, priority: 5}
+
+groups:
+  floor: {k: 0.0}
+  yoke:  {k: 0.02, join: 0.0}
+  pods:  {k: 0.0,  join: 0.0}
+  bar:   {k: 0.0,  join: 0.0}
+  kit:   {k: 0.0,  join: 0.0}
+  smoke: {k: 0.03, join: 0.0}
+  flash: {k: 0.0,  join: 0.0}
+
+bones:
+  - {name: root, pivot: [0, 0, 0]}
+  - {name: puff,  parent: root, pivot: [1.16, 0.6, 0.82], scale: 0.001, mirror: true}   # smoke at each pod face, hidden at rest
+  - {name: spark, parent: root, pivot: [1.16, 0.6, 0.82], scale: 0.001, mirror: true}   # ignition spark, hidden at rest
+
+parts:
+  - name: deck
+    bone: root
+    group: floor
+    mat: gun
+    regions: [{where: "x*x + y*y > 0.07", mat: black}]
+    ellipsoid: {c: [0, 0, 0], r: [0.34, 0.34, 0.03]}
+
+  # --- the pedestal: a post in front of the gunner, a crossbar out to a saddle under each pod
+  - {name: post, bone: root, group: yoke, mat: gun,
+     cone: {a: [0.42, 0, 0.02], b: [0.42, 0, 0.6], r1: 0.08, r2: 0.065}}
+  - {name: foot, bone: root, group: yoke, mat: black,
+     box: {c: [0.42, 0, 0.04], half: [0.14, 0.14, 0.04], radius: 0.015}}
+  - {name: crossbar, bone: root, group: yoke, mat: gun,
+     cone: {a: [0.42, 0.6, 0.6], b: [0.42, -0.6, 0.6], r1: 0.05, r2: 0.05}}
+  - {name: saddle, bone: root, group: yoke, mat: gun, mirror: true,
+     cone: {a: [0.42, 0.6, 0.6], b: [0.82, 0.6, 0.68], r1: 0.05, r2: 0.05}}
+
+  # --- the pods: fat capsules cut flat at the front, a black face with seven tube mouths
+  - name: pod
+    bone: root
+    group: pods
+    mat: pod
+    mirror: true
+    regions:
+      - {where: "x < 0.64", mat: gun}                                   # the aft fairing
+      - {where: "(x > 0.98) & (x < 1.05)", mat: band}                    # warhead band
+      - {where: "x > 1.14", mat: black}                                  # the face
+      - {where: "(x > 1.14) & ((y - 0.6)**2 + (z - 0.82)**2 < 0.0017)", mat: hole}
+      - {where: "(x > 1.14) & (abs(np.sqrt((y - 0.6)**2 + (z - 0.82)**2) - 0.098) < 0.036) & (np.cos(6 * np.arctan2(z - 0.82, y - 0.6)) > 0.25)", mat: hole}
+    cone: {a: [0.54, 0.6, 0.82], b: [1.1, 0.6, 0.82], r1: 0.16, r2: 0.16}
+  - {name: pod_face, bone: root, group: pods, mat: pod, op: subtract,
+     box: {c: [1.5, 0, 0.82], half: [0.34, 1.18, 0.5]}}
+  - {name: strap, bone: root, group: yoke, mat: black, mirror: true,
+     box: {c: [0.76, 0.6, 0.82], half: [0.035, 0.17, 0.17], radius: 0.02}}
+
+  # --- handlebar between the pods, grips, a reflex sight in the middle
+  - name: handlebar
+    bone: root
+    group: bar
+    mat: steel
+    regions: [{where: "(abs(y) > 0.14) & (abs(y) < 0.3)", mat: black}]
+    cone: {a: [0.24, 0.3, 0.66], b: [0.24, -0.3, 0.66], r1: 0.04, r2: 0.04}
+  - {name: bar_arm, bone: root, group: bar, mat: steel, mirror: true,
+     cone: {a: [0.24, 0.28, 0.66], b: [0.42, 0.44, 0.6], r1: 0.04, r2: 0.04}}
+  - {name: sight_post, bone: root, group: bar, mat: gun,
+     box: {c: [0.25, 0, 0.72], half: [0.035, 0.035, 0.05], radius: 0.01}}
+  - {name: sight, bone: root, group: bar, mat: gun,
+     regions: [{where: "x > 0.28", mat: glass}],
+     box: {c: [0.26, 0, 0.8], half: [0.04, 0.06, 0.04], radius: 0.01}}
+  - {name: trigger, bone: root, group: bar, mat: red, mirror: true,
+     ellipsoid: {c: [0.24, 0.22, 0.71], r: [0.03, 0.03, 0.03]}}
+
+  # --- a car battery at the post's foot, cable up to the handlebar
+  - {name: battery, bone: root, group: kit, mat: bat,
+     regions: [{where: "z > 0.2", mat: red}],
+     box: {c: [0.56, 0.2, 0.12], half: [0.1, 0.08, 0.1], radius: 0.015}}
+  - {name: cable, bone: root, group: kit, mat: black,
+     cone: {a: [0.54, 0.16, 0.22], b: [0.3, 0.06, 0.62], r1: 0.035, r2: 0.035}}
+
+  # --- fire only: a little smoke puff off each pod's face, a spark in the tube mouths
+  - {name: puff_a, bone: puff, group: smoke, mat: smoke, mirror: true,
+     ellipsoid: {c: [1.28, 0.6, 0.84], r: [0.13, 0.14, 0.13]}}
+  - {name: puff_b, bone: puff, group: smoke, mat: smoke_d, mirror: true,
+     ellipsoid: {c: [1.24, 0.73, 0.76], r: [0.09, 0.1, 0.09]}}
+  - {name: puff_c, bone: puff, group: smoke, mat: smoke, mirror: true,
+     ellipsoid: {c: [1.25, 0.48, 0.91], r: [0.09, 0.1, 0.09]}}
+  - {name: spark_core, bone: spark, group: flash, mat: flash_o, mirror: true,
+     regions: [{where: "(y - 0.6)**2 + (z - 0.82)**2 < 0.0009", mat: flash_w}],
+     ellipsoid: {c: [1.19, 0.6, 0.82], r: [0.06, 0.1, 0.1]}}
+
+animations:
+  idle:
+    fps: 1
+    loop: true
+    frames: 1
+    channels: {}
+  fire:                                   # ripple: left pod, then right pod one frame later
+    fps: 14
+    loop: false
+    frames: 6
+    channels:
+      spark_l.scale: "seq(f, [1000, 1, 1, 1, 1, 1])"
+      spark_r.scale: "seq(f, [1, 1000, 1, 1, 1, 1])"
+      puff_l.scale: "seq(f, [650, 1000, 1200, 950, 550, 1])"
+      puff_r.scale: "seq(f, [1, 650, 1000, 1200, 950, 550])"
+      puff_l.tx: "seq(f, [0, 0.03, 0.07, 0.1, 0.12, 0.12])"
+      puff_r.tx: "seq(f, [0, 0, 0.03, 0.07, 0.1, 0.12])"
+      puff_l.tz: "seq(f, [0, 0.01, 0.03, 0.05, 0.07, 0.07])"
+      puff_r.tz: "seq(f, [0, 0, 0.01, 0.03, 0.05, 0.07])"

@@ -35,7 +35,12 @@ import type { EnemyType } from '../entities/actors/EnemyTypes';
 import { CATEGORY_SORT_ORDER, ItemCategory } from '../entities/items/ItemCategory';
 import { RARITY_SORT_ORDER } from '../entities/items/Rarity';
 import { PLAYER_INITIAL_HUNGER, PLAYER_MAX_HUNGER, PLAYER_SPRINT, PLAYER_STATS } from '../entities/actors/PlayerConfig';
-import { indexedDBStorage } from './indexedDBStorage';
+import { indexedDBStorage, memoryStorage } from './indexedDBStorage';
+import { scriptDriven } from '../RunMode';
+import { MapObjectState } from '../entities/world/MapObjectState';
+import { EquipSlot, PickupSource } from '../contract/Categories';
+import { ContractEventType, emit } from '../contract/Events';
+import { itemContractCategoryOf } from '../entities/ContractContent';
 
 export interface InventorySlot {
   itemId: string;
@@ -258,6 +263,7 @@ export function freshDefaultState() {
     maxHunger: PLAYER_MAX_HUNGER,
     currentMap: '001_overworld', // TODO-DEV-TESTING
     timeOfDay: 0.32, // morning — see LIGHTING_CYCLE in LightingConfig.ts
+    worldClock: 0,
     playerPosition: { x: 880, y: 768 }, // spawnX:55 * 16, spawnY:48 * 16 from 001_overworld.json
     inventory: DEV_INITIAL_INVENTORY.map((s) => ({ ...s })) as InventoryGrid,
     equippedSlots: [...DEV_INITIAL_EQUIPPED],
@@ -294,6 +300,25 @@ export function freshDefaultState() {
  */
 export const DEFAULT_GAME_STATE = freshDefaultState();
 
+/**
+ * A new game as the AI contract defines one: the player's fresh start without the DEV TESTING
+ * kit — no items, no weapons, no gear and no collectibles. Everything else (map, spawn, health,
+ * hunger, hour) is the human new game's. Script-driven runs start here; see `RunMode.ts`.
+ */
+export function freshEpisodeState() {
+  return {
+    ...freshDefaultState(),
+    inventory: [] as InventoryGrid,
+    equippedSlots: normalizeSlots([], 0).equippedSlots,
+    equippedShoes: null as string | null,
+    equippedBackpack: null as string | null,
+    collectedItems: {} as Record<string, boolean>,
+  };
+}
+
+/** What a new game starts as in this run mode. */
+const freshStartState = () => (scriptDriven ? freshEpisodeState() : freshDefaultState());
+
 /** The persisted half of the store — what an export writes and an import reads. */
 export type SaveSnapshot = typeof DEFAULT_GAME_STATE;
 
@@ -323,9 +348,10 @@ export interface DogSave {
 /**
  * A dropped item lying on the ground, as persisted — see `groundItems`.
  *
- * `spawnedAt` is wall-clock (`Date.now()`), not a countdown: the live `GroundItem` ticks its own
- * `dt`-driven lifetime, and this record only has to answer "how much of the 30s is left?" after a
- * reload, which a paused countdown could not do.
+ * `spawnedAt` is a world-clock stamp (`getWorldClock()`, seconds of live simulation), not a
+ * countdown: the live `GroundItem` ticks its own `dt`-driven lifetime, and this record only has to
+ * answer "how much of the 30s is left?" on re-entering the map or after a reload. Saves from before
+ * the world clock hold `Date.now()` milliseconds here, far ahead of it; those read as spawned now.
  */
 export interface GroundItemSave {
   /** Matches the live `GroundItem.id`, so a pickup can retire exactly this record. */
@@ -344,11 +370,7 @@ export interface PlacedObject {
   tileY: number;
 }
 
-export enum MapObjectState {
-  INTACT = 'intact',
-  DAMAGED = 'damaged',
-  DESTROYED = 'destroyed',
-}
+export { MapObjectState };
 
 export interface GameState {
   version: string;
@@ -378,6 +400,13 @@ export interface GameState {
    * IndexedDB. Purely visual: nothing in gameplay reads it.
    */
   timeOfDay: number;
+  /**
+   * Seconds of live world simulation this game has run — what a ground item's `spawnedAt` is
+   * stamped from. The live clock is `getWorldClock()`; this persisted copy is written only beside
+   * writes that happen anyway (a time-of-day bucket, a ground-item batch), so after a reload the
+   * clock can resume up to one bucket behind, which only lengthens a dropped item's life.
+   */
+  worldClock: number;
   playerPosition: { x: number; y: number };
   inventory: InventoryGrid;
   equippedSlots: (string | null)[];
@@ -630,8 +659,48 @@ export interface GameState {
   replaceSave: (snapshot: SaveSnapshot) => void;
 }
 
+/** The live world clock behind `worldClock`, advanced every simulated tick. Runtime only. */
+let worldClockRuntime = 0;
+
+/** Seconds of live world simulation, for stamping and aging ground items. */
+export function getWorldClock(): number {
+  return worldClockRuntime;
+}
+
+/** Advances the world clock. Only `advanceWorldTime` (FixedStep.ts) calls this. */
+export function advanceWorldClock(dt: number): void {
+  worldClockRuntime += dt;
+}
+
 /** The last item ID successfully added to the inventory. Not persisted; resets on page load. */
 export let lastPickedUpItemId: string | null = null;
+
+/**
+ * How many of each item the player has deposited into each chest, keyed `map/chest/item` — so
+ * taking it back out is never a first collection for the AI contract. Runtime only and never
+ * persisted; cleared with the save.
+ */
+const depositedToChests = new Map<string, number>();
+
+const depositKey = (mapId: string, chestId: string, itemId: string) => `${mapId}/${chestId}/${itemId}`;
+
+/**
+ * Reports a chest → inventory transfer as the contract's `item_picked_up`. The player's own
+ * deposits come back out first and are not first collections; anything beyond them is the chest's
+ * own loot. A take that spans both is reported as one event of each.
+ */
+function reportChestTake(mapId: string, chestId: string, itemId: string, count: number) {
+  const key = depositKey(mapId, chestId, itemId);
+  const returned = Math.min(depositedToChests.get(key) ?? 0, count);
+  const report = (n: number, first: boolean) => emit(ContractEventType.ITEM_PICKED_UP, {
+    item_id: itemId, count: n, item_category: itemContractCategoryOf(itemId), source: PickupSource.CHEST, first_collection: first,
+  });
+  if (returned > 0) {
+    depositedToChests.set(key, (depositedToChests.get(key) ?? 0) - returned);
+    report(returned, false);
+  }
+  if (count > returned) report(count - returned, true);
+}
 
 /**
  * Plays the find-it cutscene for a freshly-acquired item — a collectible's unlock, or a
@@ -689,7 +758,7 @@ export const gameStore = createStore<GameState>()(
       };
 
       return {
-      ...freshDefaultState(),
+      ...freshStartState(),
 
       modifyHealth: (amount) =>
         set((state) => ({
@@ -856,7 +925,7 @@ export const gameStore = createStore<GameState>()(
       setCurrentMap: (mapId) => set({ currentMap: mapId }),
 
       /** Called only by `LightingSystem`, on a bucket boundary — never per frame. */
-      setTimeOfDay: (t) => set({ timeOfDay: t }),
+      setTimeOfDay: (t) => set({ timeOfDay: t, worldClock: worldClockRuntime }),
 
       equipToSlot: (itemId) => {
         const state = get();
@@ -1282,18 +1351,22 @@ export const gameStore = createStore<GameState>()(
        */
       recordGroundItems: (mapId, items) => {
         if (items.length === 0) return;
-        const cutoff = Date.now() - GROUND_ITEM_LIFETIME * 1000;
+        const now = worldClockRuntime;
+        const cutoff = now - GROUND_ITEM_LIFETIME;
         const swept: Record<string, GroundItemSave[]> = {};
         const existing = get().groundItems;
         for (const id of Object.keys(existing)) {
           // A collectible is exempt from the sweep, and from the countdown in `GroundItem` that
           // mirrors it: losing a one-time unlock to a 30s timer would be unrecoverable, so one
-          // lying on the floor waits indefinitely.
-          const kept = existing[id].filter((it) => it.spawnedAt > cutoff || isCollectible(it.itemId));
+          // lying on the floor waits indefinitely. A stamp ahead of the clock (a pre-world-clock
+          // `Date.now()` one, or a clock resumed behind) is pulled back to now: spawned just now.
+          const kept = existing[id]
+            .filter((it) => it.spawnedAt > cutoff || isCollectible(it.itemId))
+            .map((it) => (it.spawnedAt > now ? { ...it, spawnedAt: now } : it));
           if (kept.length > 0) swept[id] = kept;
         }
         swept[mapId] = [...(swept[mapId] ?? []), ...items];
-        set({ groundItems: swept });
+        set({ groundItems: swept, worldClock: now });
       },
 
       removeGroundItem: (mapId, id) => {
@@ -1388,6 +1461,7 @@ export const gameStore = createStore<GameState>()(
             },
           });
           collectCollectible(source.itemId);
+          reportChestTake(mapId, chestId, source.itemId, move);
           return move;
         }
 
@@ -1414,6 +1488,7 @@ export const gameStore = createStore<GameState>()(
         // fanfare has to be fired by hand here — taking a Legendary out of a chest is as much a
         // find as picking one off the floor.
         announceFound(source.itemId);
+        reportChestTake(mapId, chestId, source.itemId, placed);
         return placed;
       },
 
@@ -1439,6 +1514,8 @@ export const gameStore = createStore<GameState>()(
             [mapId]: { ...state.chestContents[mapId], [chestId]: nextChest },
           },
         });
+        const key = depositKey(mapId, chestId, source.itemId);
+        depositedToChests.set(key, (depositedToChests.get(key) ?? 0) + placed);
         return placed;
       },
 
@@ -1528,7 +1605,9 @@ export const gameStore = createStore<GameState>()(
 
       clearSave: () => {
         // freshDefaultState deep-copies everything mutable, so no per-field copies here.
-        set(freshDefaultState());
+        set(freshStartState());
+        worldClockRuntime = 0;
+        depositedToChests.clear();
         // The persisted `activeBuffs` is reset by the line above, but the *runtime* set is a
         // module singleton that outlives any save — so a buff drunk before "new game" would still
         // be in force in the fresh one. Cleared here rather than at each caller of clearSave, so
@@ -1549,6 +1628,7 @@ export const gameStore = createStore<GameState>()(
           ...snapshot,
           ...normalizeSlots(snapshot.equippedSlots, snapshot.activeSlotIndex),
         });
+        worldClockRuntime = snapshot.worldClock;
         // Same reasoning as `clearSave`: the runtime buff set is not part of the state object, so
         // an import has to push the snapshot's buffs into it or the previous save's would persist.
         // `replaceAll` drops anything already finished, so an old export can't restore a dead buff.
@@ -1559,12 +1639,14 @@ export const gameStore = createStore<GameState>()(
     },
     {
       name: 'rpg-game-state',
-      storage: createJSONStorage(() => indexedDBStorage),
+      // A script-driven run never touches the player's IndexedDB save — see RunMode.ts.
+      storage: createJSONStorage(() => (scriptDriven ? memoryStorage() : indexedDBStorage)),
       // Resizes a save written under a different WEAPON_SLOT_COUNT. Persist merges the
       // stored object over the defaults key-by-key, so a shorter/longer stored
       // `equippedSlots` array arrives verbatim and has to be reconciled here.
       onRehydrateStorage: () => (state) => {
         if (!state) return;
+        worldClockRuntime = state.worldClock;
         const { equippedSlots, activeSlotIndex } = normalizeSlots(state.equippedSlots, state.activeSlotIndex);
         if (equippedSlots.length !== state.equippedSlots.length || activeSlotIndex !== state.activeSlotIndex) {
           gameStore.setState({ equippedSlots, activeSlotIndex });
@@ -1573,3 +1655,37 @@ export const gameStore = createStore<GameState>()(
     }
   )
 );
+
+/** The gear slots `item_equipped` watches, each with the contract slot it reports. */
+const GEAR_SLOTS: readonly [keyof Pick<GameState, 'equippedHeadgear' | 'equippedArmor' | 'equippedShoes' | 'equippedBackpack'>, EquipSlot][] = [
+  ['equippedHeadgear', EquipSlot.HEADGEAR],
+  ['equippedArmor', EquipSlot.ARMOR],
+  ['equippedShoes', EquipSlot.SHOES],
+  ['equippedBackpack', EquipSlot.BACKPACK],
+];
+
+/**
+ * The AI contract's `item_equipped`, diffed off the store rather than raised at each equip action:
+ * every weapon-slot and gear change lands in one `set` or another, and comparing the result is the
+ * one place none of them — the inventory's equip, a pickup's auto-equip, a slot emptied by the last
+ * of a stack — can be missed. An unequip reports `equipped: false`.
+ */
+gameStore.subscribe((state, prev) => {
+  if (state.equippedSlots !== prev.equippedSlots) {
+    const count = Math.max(state.equippedSlots.length, prev.equippedSlots.length);
+    for (let i = 0; i < count; i++) {
+      const before = prev.equippedSlots[i] ?? null;
+      const after = state.equippedSlots[i] ?? null;
+      if (before === after) continue;
+      if (before) emit(ContractEventType.ITEM_EQUIPPED, { item_id: before, slot: EquipSlot.WEAPON, slot_index: i, equipped: false });
+      if (after) emit(ContractEventType.ITEM_EQUIPPED, { item_id: after, slot: EquipSlot.WEAPON, slot_index: i, equipped: true });
+    }
+  }
+  for (const [field, slot] of GEAR_SLOTS) {
+    const before = prev[field];
+    const after = state[field];
+    if (before === after) continue;
+    if (before) emit(ContractEventType.ITEM_EQUIPPED, { item_id: before, slot, slot_index: -1, equipped: false });
+    if (after) emit(ContractEventType.ITEM_EQUIPPED, { item_id: after, slot, slot_index: -1, equipped: true });
+  }
+});

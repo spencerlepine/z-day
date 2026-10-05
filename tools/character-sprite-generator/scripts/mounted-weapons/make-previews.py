@@ -8,8 +8,8 @@ For each model in models/mounted-*.model (or the ones named) writes into output/
 and output/mounted-weapons/lineup.png + lineup-with-player.gif (every gun side by side).
 Run `python -m spritegen preview models/<name>.model` first for rest.png, model.png and turntable.gif.
 
-The player is the real player model in its idle pose, rendered at the gun's yaw and pasted with
-its anchor on the gun's (gun anchor - player anchor = (12, 12)). Draw order is the game's: gun over
+The player is the real player model in its mounted pose (frame 0), rendered at the gun's yaw and
+pasted with its anchor on the gun's (gun anchor - player anchor = (12, 12)). Draw order is the game's: gun over
 player while the gun points toward the camera or sideways, player over gun once it points away.
 Parts in a model's `floor` group (the deck plate the gunner stands on) are rendered as their own
 layer and always drawn under the player, so the deck never paints over his boots.
@@ -50,7 +50,8 @@ def _render(args):
     if m is None:
         return Image.new("RGBA", _M["gun"].frame, (0, 0, 0, 0)), False
     scale, anchor = fit_camera(m)
-    posed = m.posed("idle", "down", 0) if "idle" in m.anims else m.part_matrices(m.rest_pose())
+    anim = "mounted" if which == "player" else "idle"
+    posed = m.posed(anim, "down", 0) if anim in m.anims else m.part_matrices(m.rest_pose())
     ind, over = render_frame(m, posed, yaw, scale, anchor)
     return to_rgba(m, ind), over
 

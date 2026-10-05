@@ -12,8 +12,13 @@
  * appears here.
  *
  * It is also the one place every menu's move/select click is played, for the same reason.
+ *
+ * **Two drivers, never both at once.** On the pre-game screens it listens for `keydown` on
+ * `window`. In game (`isFrameInputLive()`), the window listener stands down and the game loop
+ * calls `pumpMenuNavigation(input)` each frame instead, so the pause menu, the death screen and
+ * the inventory's confirm prompt are driven by controller frames like every other in-game surface.
  */
-import { Action, MENU_KEY_MAP, MENU_KEY_MAP_NO_ARROWS } from '../../components/Input';
+import { Action, type Input, isFrameInputLive, MENU_KEY_MAP, MENU_KEY_MAP_NO_ARROWS } from '../../components/Input';
 import { screenManager } from '../ScreenManager';
 
 /** Cursor tick when the selection moves, and the firmer click when an entry is chosen. */
@@ -36,10 +41,24 @@ const MENU_BUTTON_ACTIVE_CLASS = 'ui-btn--active';
 const MENU_BUTTON_PRESSED_CLASS = 'ui-btn--pressed';
 const PRESS_FEEDBACK_MS = 90;
 
+/** Every attached navigation, in attach order, for `pumpMenuNavigation`. */
+const attached = new Set<MenuNavigation>();
+
+/**
+ * Drives every attached menu from this frame's input. Called by the game loop once per iteration
+ * while frames are live, after `Input.setFrame` and before anything else reads input — the same
+ * moment a `window` keydown used to answer, so a prompt that swallows its press with
+ * `clearJustPressed` still stops it acting twice.
+ */
+export function pumpMenuNavigation(input: Input) {
+  for (const nav of [...attached]) nav.handleInput(input);
+}
+
 export class MenuNavigation {
   private buttons: HTMLElement[] = [];
   private cursor = 0;
   private active = false;
+  private arrowKeysStepCursor = true;
   private keyHandler: ((e: KeyboardEvent) => void) | null = null;
   private onBack: (() => void) | null = null;
 
@@ -68,31 +87,55 @@ export class MenuNavigation {
     this.active = true;
     this.updateHighlight();
 
-    const keyMap = opts?.arrowKeysStepCursor === false ? MENU_KEY_MAP_NO_ARROWS : MENU_KEY_MAP;
+    this.arrowKeysStepCursor = opts?.arrowKeysStepCursor !== false;
+    const keyMap = this.arrowKeysStepCursor ? MENU_KEY_MAP : MENU_KEY_MAP_NO_ARROWS;
 
     this.keyHandler = (e: KeyboardEvent) => {
-      if (!this.active) return;
+      if (!this.active || isFrameInputLive()) return;
       const action = keyMap[e.code];
       if (!action) return;
 
       e.preventDefault();
-      if (action === Action.SLOT_LEFT) {
-        this.step(-1);
-      } else if (action === Action.SLOT_RIGHT) {
-        this.step(1);
-      } else if (action === Action.ATTACK) {
-        const btn = this.buttons[this.cursor];
-        if (btn) {
-          this.flashPress(btn);
-          screenManager.playSfx(MENU_SELECT_SOUND);
-          btn.click();
-        }
-      } else if (action === Action.BACK) {
-        this.onBack?.();
-      }
+      this.apply(action);
     };
 
     window.addEventListener('keydown', this.keyHandler);
+    attached.add(this);
+  }
+
+  /**
+   * The frame-driven twin of the key handler: reads this frame's presses from `Input` and applies
+   * the first that means something here. The d-pad steps like the arrow keys do.
+   */
+  handleInput(input: Input) {
+    if (!this.active) return;
+    const arrows = this.arrowKeysStepCursor;
+    if (input.justPressed(Action.SLOT_LEFT) || (arrows && (input.justPressed(Action.UP) || input.justPressed(Action.LEFT)))) {
+      this.apply(Action.SLOT_LEFT);
+    } else if (input.justPressed(Action.SLOT_RIGHT) || (arrows && (input.justPressed(Action.DOWN) || input.justPressed(Action.RIGHT)))) {
+      this.apply(Action.SLOT_RIGHT);
+    } else if (input.justPressed(Action.ATTACK)) {
+      this.apply(Action.ATTACK);
+    } else if (input.justPressed(Action.BACK)) {
+      this.apply(Action.BACK);
+    }
+  }
+
+  private apply(action: Action) {
+    if (action === Action.SLOT_LEFT) {
+      this.step(-1);
+    } else if (action === Action.SLOT_RIGHT) {
+      this.step(1);
+    } else if (action === Action.ATTACK) {
+      const btn = this.buttons[this.cursor];
+      if (btn) {
+        this.flashPress(btn);
+        screenManager.playSfx(MENU_SELECT_SOUND);
+        btn.click();
+      }
+    } else if (action === Action.BACK) {
+      this.onBack?.();
+    }
   }
 
   /**
@@ -107,6 +150,7 @@ export class MenuNavigation {
   /** Releases the key listener and clears highlighting. Safe to call when not attached. */
   detach() {
     this.active = false;
+    attached.delete(this);
     if (this.keyHandler) {
       window.removeEventListener('keydown', this.keyHandler);
       this.keyHandler = null;

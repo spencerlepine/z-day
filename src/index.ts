@@ -43,14 +43,23 @@ import { Howler } from 'howler';
 import { Camera } from './components/Camera';
 import { CollisionWorld } from './components/CollisionWorld';
 import { GamepadInput } from './components/GamepadInput';
-import { Action, Input, InputMode, installInputSourceTracking } from './components/Input';
+import { Action, Input, InputMode, installInputSourceTracking, KeyboardFrameSource, setFrameInputLive } from './components/Input';
+import { AgentBridge } from './contract/AgentBridge';
+import { InventorySubMode, MenuCursorRegion, MenuSurface } from './contract/Categories';
+import { EMPTY_FRAME, mergeFrames } from './contract/ControllerFrame';
+import { beginFrame, ContractEventType, drainEvents, emit } from './contract/Events';
+import type { AgentHandle } from './contract/AgentBridge';
+import type { ContractEvent } from './contract/Events';
+import type { Observation } from './contract/Observation';
+import { advanceWorldTime, FixedStepClock } from './FixedStep';
+import { AGENT_BRIDGE_AVAILABLE, RunMode, runMode, scriptDriven } from './RunMode';
 import { BootOverlay, BootPhase } from './ui/overlays/BootOverlay';
 import { loadGameFont } from './ui/styles/GameText';
 import { MinimapHUD } from './ui/huds/MinimapHUD';
 import { GameKeyHintHUD } from './ui/huds/GameKeyHintHUD';
 import { PickupLogHUD } from './ui/huds/PickupLogHUD';
 import { SlotBarHUD } from './ui/huds/SlotBarHUD';
-import { setWarningPopupCombatProvider } from './ui/components/Popups';
+import { setWarningPopupCombatProvider, updateHealPopups } from './ui/components/Popups';
 import { MapDiscovery } from './ui/components/MapDiscovery';
 import { StatHUD } from './ui/huds/StatHUD';
 import { ChestOverlay } from './ui/overlays/ChestOverlay';
@@ -58,7 +67,7 @@ import { MapOverlay } from './ui/overlays/MapOverlay';
 import { InventoryOverlay } from './ui/overlays/InventoryOverlay';
 import { gameStore, setItemCutsceneHandler } from './state/gameStore';
 import type { StorySceneId } from './entities/world/StoryScenes';
-import { DEBUG_MODE, debugRuntime, ENTITY_LAYER_Z, lightingRuntime, MAX_FRAME_DT, setScreenShakeEnabled, TILE_SIZE, TOOLTIP_LAYER_Z, AIM_LAYER_Z } from './constants';
+import { DEBUG_MODE, debugRuntime, ENTITY_LAYER_Z, lightingRuntime, SIM_DT, setScreenShakeEnabled, TILE_SIZE, TOOLTIP_LAYER_Z, AIM_LAYER_Z } from './constants';
 import { viewport } from './systems/render/ViewportSystem';
 import { PLAYER_SOUNDS, PLAYER_STATS } from './entities/actors/PlayerConfig';
 import { ActorKind } from './entities/actors/ActorCollision';
@@ -77,6 +86,10 @@ import { CutsceneOverlay } from './ui/overlays/CutsceneOverlay';
 import { StoryDirector } from './ui/StoryDirector';
 import { DebugHUD } from './ui/debug/DebugHUD';
 import { InteractionPromptHUD } from './ui/huds/InteractionPromptHUD';
+import { pumpMenuNavigation } from './ui/components/MenuNavigation';
+import { ObservationSource, type ObservedMenu } from './systems/gameplay/ObservationSource';
+import { PlayerDeathWatch } from './systems/actors/PlayerDeathWatch';
+import { enterRoom } from './systems/world/RoomEntry';
 
 /** Menu open/close sounds for the inventory and map overlays. */
 const INVENTORY_OPEN_SOUND = '/sfx/ui/inventory-open.ogg';
@@ -91,11 +104,57 @@ const MAP_CLOSE_SOUND = '/sfx/ui/map-close.ogg';
  */
 const DEATH_STING = '/sfx/music/death-sting.ogg';
 
+/**
+ * The DOM screens shown before an episode starts. While one is up the game loop idles and input
+ * reaches them as `window` key events; everywhere else it arrives as controller frames.
+ */
+const PRE_GAME_SCREENS: ReadonlySet<ScreenId | null> = new Set([
+  ScreenId.TITLE, ScreenId.LOAD_GAME, ScreenId.GUIDE, ScreenId.CREDITS, ScreenId.SETTINGS,
+]);
+
 /** Milliseconds between DEBUG_MODE performance reports. */
 const PERF_REPORT_INTERVAL_MS = 2000;
 
 /** Milliseconds the loading screen takes to fade before it's removed from the DOM. */
 const LOADING_SCREEN_FADE_MS = 400;
+
+/**
+ * Record mode only: CSS animations and transitions run on wall time, which a recorder capturing
+ * slower or faster than real time would show at the wrong speed. They are switched off on every
+ * surface instead; the fades that matter (doors, heal numbers) are stepped by ticks anyway.
+ */
+const RECORD_MODE_STYLES = '*, *::before, *::after { animation: none !important; transition: none !important; }';
+
+/** What `tick(n)` hands back: the observation after the last tick and every event of the `n`. */
+interface TickResult {
+  observation: Observation;
+  events: ContractEvent[];
+  done: boolean;
+}
+
+/**
+ * `window.__zdayAgent`: the contract bridge (`AgentHandle`), plus `ready()`, and in a
+ * script-driven run (`RunMode.ts`) `tick(n)`, the only thing that advances time there.
+ */
+interface DriverHandle extends AgentHandle {
+  /** Resolves once assets are loaded and the first tick can run. */
+  ready(): Promise<void>;
+  /** Runs `n` ticks on the current frame, then renders once unless `render` is false. */
+  tick(n: number, options?: { render?: boolean }): TickResult;
+}
+
+let resolveBooted!: () => void;
+const booted = new Promise<void>((resolve) => {
+  resolveBooted = resolve;
+});
+
+/**
+ * Exposed from page load, holding only `ready()` until boot fills in the rest, so a driver can
+ * wait on it before the engine exists. Builds without the bridge (`AGENT_BRIDGE_AVAILABLE`) never
+ * have it.
+ */
+const agentHandle: Partial<DriverHandle> | null = AGENT_BRIDGE_AVAILABLE ? { ready: () => booted } : null;
+if (agentHandle) (window as unknown as { __zdayAgent: Partial<DriverHandle> }).__zdayAgent = agentHandle;
 
 /**
  * Browsers suspend the audio context until the user interacts with the page, so
@@ -154,7 +213,8 @@ screenManager.setChangeCallback((_from, to) => {
   }
 });
 
-requestPersistentStorage();
+// A script-driven run keeps its save in memory and has nothing to protect.
+if (!scriptDriven) requestPersistentStorage();
 
 // Test hook: lets the perf harness in tools/browser-play-tester toggle the debug overlay
 // before entering the game. Read-only handle on the store — mutations still go
@@ -184,30 +244,53 @@ function showTitleScreen() {
 }
 
 /**
+ * A script-driven run's boot (see `RunMode.ts`): no title, load, guide or settings screen and no
+ * loading fade — straight into the fresh game the in-memory store already holds. Record mode also
+ * mutes audio and pins every CSS animation (`RECORD_MODE_STYLES`); live play keeps both.
+ */
+function startScriptDrivenGame() {
+  document.getElementById('loading-screen')?.remove();
+  if (runMode === RunMode.RECORD) {
+    Howler.mute(true);
+    const style = document.createElement('style');
+    style.textContent = RECORD_MODE_STYLES;
+    document.head.appendChild(style);
+  }
+  Howler.volume(gameStore.getState().masterVolume);
+  setScreenShakeEnabled(true);
+  debugRuntime.setOverlay(false);
+  screenManager.switchTo(ScreenId.GAME);
+}
+
+/**
  * Controller polling starts at page load, not in `bootGame`, so the pad drives the title
  * and settings menus too. It re-emits buttons as key events, leaving `Input` and every
  * screen unaware there's a third input source.
  */
 const gamepadInput = new GamepadInput();
 gamepadInput.start();
+// The keyboard's half of the human controller frame, merged with the pad's each loop iteration.
+const keyboardFrames = new KeyboardFrameSource();
 // Tracks whether the player last used keyboard or controller, so on-screen hints show the
 // matching letters. Must be installed before any screen renders its hints.
 installInputSourceTracking();
 
 // Wait for IndexedDB rehydration before showing title (so save detection works)
+const afterHydration = scriptDriven ? startScriptDrivenGame : showTitleScreen;
 if (gameStore.persist.hasHydrated()) {
-  showTitleScreen();
+  afterHydration();
 } else {
   const unsub = gameStore.persist.onFinishHydration(() => {
     unsub();
-    showTitleScreen();
+    afterHydration();
   });
 }
 
 /**
  * One-time engine boot: creates the renderer, loads assets, constructs and wires every
- * system, then starts the game loop. Called the first time the GAME screen is entered;
- * later returns to gameplay resume the existing loop instead.
+ * system, then starts the game loop — or, in a script-driven run, hands the clock to the bridge.
+ * Called the first time the GAME screen is entered; later returns to gameplay resume the
+ * existing loop instead.
  */
 async function bootGame() {
   debugRuntime.log('[DEBUG] Game boot started');
@@ -709,15 +792,14 @@ async function bootGame() {
     if (hidden) interactionPrompt.setVisible(false);
   };
 
-  gameStore.getState().markLocationVisited(gameStore.getState().currentMap);
+  enterRoom(gameStore.getState().currentMap);
   gameStore.getState().touchSaveTimestamp();
 
-  let lastTime = performance.now();
   let inventoryOpen = false;
   let chestOpen = false;
   let mapOpen = false;
   let paused = false;
-  let dead = false;
+  const deathWatch = new PlayerDeathWatch();
 
   /**
    * Every full-screen story pause — signs, conversations, cutscenes — goes through here. The
@@ -793,7 +875,6 @@ async function bootGame() {
 
   enemySystem.setOnDialogScene((scene) => storyDirector.playDialogScene(scene));
   let frameCount = 0;
-  let fpsAccum = 0;
   let fpsLastReport = performance.now();
 
   pauseUI.setOnAction((action: PauseAction) => {
@@ -835,7 +916,7 @@ async function bootGame() {
   });
 
   deathUI.setOnMainMenu(() => {
-    dead = false;
+    deathWatch.reset();
     deathUI.hide();
     playerSystem.setVisible(true);
     enemySystem.setPlayerDead(false);
@@ -859,7 +940,7 @@ async function bootGame() {
 
   resumeGameCallback = async () => {
     paused = false;
-    dead = false;
+    deathWatch.reset();
     playerSystem.setVisible(true);
     input.setMode(InputMode.GAMEPLAY);
     setGameplayHudHidden(false);
@@ -921,7 +1002,7 @@ async function bootGame() {
       syncCameraTransform();
       tileCulling.update(camera);
     }
-    gameStore.getState().markLocationVisited(state.currentMap);
+    enterRoom(state.currentMap);
     gameStore.getState().touchSaveTimestamp();
   };
 
@@ -993,7 +1074,7 @@ async function bootGame() {
         playerSystem.setIndoor(newChunk.indoor === true);
         musicSystem.setAmbience(newChunk);
         gameStore.getState().setCurrentMap(newChunk.id);
-        gameStore.getState().markLocationVisited(newChunk.id);
+        enterRoom(newChunk.id);
         // Discovers the door walked through and the one back, for the map markers. A debug
         // teleport (`fromMap` null) came through no door.
         if (fromMap) gameStore.getState().markPassageTraversed(fromMap, newChunk.id);
@@ -1022,10 +1103,8 @@ async function bootGame() {
     return overlapsZone({ x, y, width: PLAYER_STATS.hitboxW, height: PLAYER_STATS.hitboxH }, door, TILE_SIZE);
   }
 
-  /** Drops the player's items, hides them, and shows the death screen. Idempotent. */
+  /** Drops the player's items, hides them, and shows the death screen. Called once per death, via `deathWatch`. */
   function handleDeath() {
-    if (dead) return;
-    dead = true;
     mountedWeaponSystem.dismount();
     // Power-ups die with the player, like camouflage: they are a transient status, and carrying a
     // half-spent energy drink through a respawn would be a stranger outcome than losing it.
@@ -1055,19 +1134,24 @@ async function bootGame() {
   // ignored until the fade-in ended and the overlay would snap to fully opaque for a frame
   // first, which is the flash this was meant to remove. Pinning the opacity it has reached
   // right now, and dropping the class, hands the fade-out a correct starting point.
-  bootOverlay.style.opacity = getComputedStyle(bootOverlay).opacity;
-  bootOverlay.classList.remove('ui-screen');
-  // Two frames, not one: the pinned value has to be *rendered* before it changes, or the
-  // browser folds the pin and the 0 into one style recalculation and the fade-out becomes an
-  // instant jump. Measured — one frame jumps, two frames ease.
-  requestAnimationFrame(() => requestAnimationFrame(() => {
-    // `hidden` is still what kills pointer-events, but the fade itself is driven by the inline
-    // opacity. Clearing it instead of setting 0 would hand the transition `hidden`'s own 0 in
-    // the same recalculation, which is the jump described above.
-    bootOverlay.classList.add('hidden');
-    bootOverlay.style.opacity = '0';
-  }));
-  setTimeout(() => bootOverlay.remove(), LOADING_SCREEN_FADE_MS);
+  if (scriptDriven) {
+    // No fade: a recorder's first frame is already the game.
+    bootOverlay.remove();
+  } else {
+    bootOverlay.style.opacity = getComputedStyle(bootOverlay).opacity;
+    bootOverlay.classList.remove('ui-screen');
+    // Two frames, not one: the pinned value has to be *rendered* before it changes, or the
+    // browser folds the pin and the 0 into one style recalculation and the fade-out becomes an
+    // instant jump. Measured — one frame jumps, two frames ease.
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      // `hidden` is still what kills pointer-events, but the fade itself is driven by the inline
+      // opacity. Clearing it instead of setting 0 would hand the transition `hidden`'s own 0 in
+      // the same recalculation, which is the jump described above.
+      bootOverlay.classList.add('hidden');
+      bootOverlay.style.opacity = '0';
+    }));
+    setTimeout(() => bootOverlay.remove(), LOADING_SCREEN_FADE_MS);
+  }
 
   // Decide this before exposing gameplay. `playCutscene` is synchronous, so a first-entry scene
   // is already active before the browser can paint a gameplay frame; completed scenes simply
@@ -1094,35 +1178,104 @@ async function bootGame() {
   }
 
   /**
-   * Main loop. Each frame takes exactly one path depending on the current mode, and most
-   * modes early-return: death, pause, map, dialog, and transitions each run only what
-   * they need and skip gameplay entirely. Only the final branch ticks the full
-   * simulation.
+   * Which surface owns the controller, for the AI contract. One precedence, so the observation and
+   * the menu events can't disagree about what is open.
    */
-  function gameLoop(now: number) {
-    // Read last frame's collider tally into the HUD, then zero it so this frame's
-    // per-entity broadphase queries accumulate cleanly.
-    DebugHUD.update(now);
-    resetColliderCounter();
+  const currentSurface = (): MenuSurface => {
+    if (deathWatch.isDead) return MenuSurface.DEAD;
+    if (paused) return MenuSurface.PAUSE;
+    if (storyDirector.isOpen) return MenuSurface.DIALOG;
+    if (chestOpen) return MenuSurface.CHEST;
+    if (mapOpen) return MenuSurface.MAP;
+    if (inventoryOpen) return MenuSurface.INVENTORY;
+    if (placingSystem.isActive()) return MenuSurface.BUILD;
+    if (input.getMode() === InputMode.MOUNTED) return MenuSurface.MOUNTED;
+    return MenuSurface.NONE;
+  };
+
+  /**
+   * Emits `menu_closed`/`menu_opened` whenever the surface changed this iteration. Diffed here,
+   * once per iteration, rather than at each open and close site, so no path in or out is missed.
+   */
+  let lastSurface = MenuSurface.NONE;
+  const trackMenuSurface = () => {
+    const surface = currentSurface();
+    if (surface === lastSurface) return;
+    if (lastSurface !== MenuSurface.NONE) emit(ContractEventType.MENU_CLOSED, { surface: lastSurface });
+    if (surface !== MenuSurface.NONE) emit(ContractEventType.MENU_OPENED, { surface });
+    lastSurface = surface;
+  };
+
+  /** The open surface's cursor, for the observation. */
+  const observedMenu = (): ObservedMenu => {
+    const surface = currentSurface();
+    const none: ObservedMenu = {
+      surface, cursorRegion: MenuCursorRegion.NONE, cursorRow: -1, cursorCol: -1, cursorSlot: -1,
+      subMode: InventorySubMode.NONE, tab: -1,
+    };
+    switch (surface) {
+      case MenuSurface.INVENTORY: {
+        const c = inventoryMenu.getObservedCursor();
+        return { surface, cursorRegion: c.region, cursorRow: c.row, cursorCol: c.col, cursorSlot: c.storeIndex, subMode: c.subMode, tab: c.tab };
+      }
+      case MenuSurface.CHEST: {
+        const c = chestOverlay.getObservedCursor();
+        return { ...none, cursorRegion: c.region, cursorRow: c.row, cursorCol: c.col };
+      }
+      case MenuSurface.PAUSE: return { ...none, cursorRegion: MenuCursorRegion.LIST, cursorRow: pauseUI.getCursor(), cursorCol: 0 };
+      case MenuSurface.DEAD: return { ...none, cursorRegion: MenuCursorRegion.LIST, cursorRow: 0, cursorCol: 0 };
+      default: return none;
+    }
+  };
+
+  const observationSource = new ObservationSource({
+    input, mapSystem, collisionWorld, playerSystem, enemySystem, dogSystem, deerSystem, rodentSystem, crowSystem,
+    itemSystem, interactableSystem, placingSystem, sleepSystem, mountedWeaponSystem,
+    menu: observedMenu,
+    isDead: () => deathWatch.isDead,
+  });
+  /** While attached, its frames replace human input (`AgentBridge.select`). */
+  const agentBridge = new AgentBridge(() => observationSource.observe());
+
+  /**
+   * This iteration's controller frame: keyboard and pad merged, unless the bridge is attached.
+   * Both human sources are sampled either way, so a tap made during an AI run can't surface the
+   * moment it detaches.
+   */
+  const nextControllerFrame = () => agentBridge.select(mergeFrames(keyboardFrames.sample(), gamepadInput.readFrame()));
+
+  /**
+   * One tick of game logic, at exactly `SIM_DT`. Each tick takes exactly one path depending on
+   * the current mode, and most modes early-return: death, pause, map, dialog, and transitions
+   * each run only what they need and skip gameplay entirely. Only the final branch ticks the
+   * full simulation, and only it advances world time (`advanceWorldTime`).
+   */
+  function simulate() {
+    beginFrame();
+    // This iteration's controller frame, before anything reads input. The in-game DOM menus
+    // (pause, death, a confirm prompt) are driven from it here too — the moment a window keydown
+    // used to reach them.
+    const preGame = PRE_GAME_SCREENS.has(screenManager.getActive());
+    setFrameInputLive(!preGame);
+    input.setFrame(preGame ? EMPTY_FRAME : nextControllerFrame());
+    if (!preGame) pumpMenuNavigation(input);
+    // Tick-timed presentation that runs whatever the mode, as its wall-clock timers used to: the
+    // door fade and its waits, and the floating heal numbers.
+    transitionSystem.update();
+    updateHealPopups(SIM_DT);
+
     // Re-merge the dynamic collider sources for this frame. Must run before any system
     // resolves movement, pathfinds, or casts a line of sight.
     collisionWorld.refresh();
-    // If we're on a non-game screen, keep the loop alive but skip everything
-    const activeScreen = screenManager.getActive();
-    if (activeScreen === ScreenId.TITLE || activeScreen === ScreenId.LOAD_GAME || activeScreen === ScreenId.GUIDE || activeScreen === ScreenId.CREDITS || activeScreen === ScreenId.SETTINGS) {
-      lastTime = now;
+    // If we're on a non-game screen (perhaps one a menu press just opened), keep the loop alive
+    // but skip everything
+    if (PRE_GAME_SCREENS.has(screenManager.getActive())) {
       input.clearJustPressed();
-      requestAnimationFrame(gameLoop);
       return;
     }
 
-    // Clamped before anything derives from it (hit-stop, time scale, every system's dt): a
-    // hitch or a backgrounded tab must not become one giant step — see MAX_FRAME_DT.
-    const rawDt = Math.min((now - lastTime) / 1000, MAX_FRAME_DT);
-    lastTime = now;
-
     // Death check
-    if (!dead && gameStore.getState().health <= 0) {
+    if (deathWatch.check(gameStore.getState().health, enemySystem.lastPlayerDamageSource)) {
       handleDeath();
     }
 
@@ -1130,7 +1283,7 @@ async function bootGame() {
     // in-progress roll, so a mode added later can't leave a roll running across the gap
     // where its branch early-returns before playerSystem.update(). The player keeps
     // whatever position the roll reached — no rewind, no snap to a tile.
-    if (dead || paused || inventoryOpen || chestOpen || mapOpen || storyDirector.isOpen || transitionSystem.transitioning
+    if (deathWatch.isDead || paused || inventoryOpen || chestOpen || mapOpen || storyDirector.isOpen || transitionSystem.transitioning
         || placingSystem.isActive() || !input.isGameplayMode()) {
       playerSystem.cancelRoll();
       // Same reasoning as the roll: a freeze belongs to live gameplay only, so anything that
@@ -1138,25 +1291,24 @@ async function bootGame() {
       hitStop.clear();
     }
 
-    if (dead) {
-      enemySystem.update(rawDt);
-      dogSystem.update(rawDt);
-      rodentSystem.update(rawDt);
-      crowSystem.update(rawDt);
-      deerSystem.update(rawDt);
-      bloodSystem.update(rawDt);
-      dustSystem.update(rawDt);
-      particleSystem.update(rawDt);
+    if (deathWatch.isDead) {
+      enemySystem.update(SIM_DT);
+      dogSystem.update(SIM_DT);
+      rodentSystem.update(SIM_DT);
+      crowSystem.update(SIM_DT);
+      deerSystem.update(SIM_DT);
+      bloodSystem.update(SIM_DT);
+      dustSystem.update(SIM_DT);
+      particleSystem.update(SIM_DT);
       // Kept ticking while dead: the player's own death animation plays over the death screen.
-      deathAnimationSystem.update(rawDt);
+      deathAnimationSystem.update(SIM_DT);
       // Or the death screen would render un-graded.
-      lighting.update(rawDt);
-      tileCulling.animate(rawDt);
-      camera.updateShake(rawDt);
+      lighting.update(SIM_DT);
+      tileCulling.animate(SIM_DT);
+      camera.updateShake(SIM_DT);
       tileCulling.update(camera);
       syncCameraTransform();
       input.clearJustPressed();
-      requestAnimationFrame(gameLoop);
       return;
     }
 
@@ -1184,26 +1336,22 @@ async function bootGame() {
       }
       debugRuntime.log(`[DEBUG] screen: ${paused ? 'gameplay → pause' : 'pause → gameplay'}`);
       input.clearJustPressed();
-      requestAnimationFrame(gameLoop);
       return;
     }
 
     if (paused) {
       input.clearJustPressed();
-      requestAnimationFrame(gameLoop);
       return;
     }
 
     if (storyDirector.isOpen) {
       storyDirector.update();
       input.clearJustPressed();
-      requestAnimationFrame(gameLoop);
       return;
     }
 
     if (transitionSystem.transitioning) {
       input.clearJustPressed();
-      requestAnimationFrame(gameLoop);
       return;
     }
 
@@ -1214,18 +1362,16 @@ async function bootGame() {
      */
     if (chestOpen) {
       if (input.justPressed(Action.BACK)) closeChest();
-      else chestOverlay.update(rawDt);
+      else chestOverlay.update(SIM_DT);
       input.clearJustPressed();
-      requestAnimationFrame(gameLoop);
       return;
     }
 
     // The map owns the frame while it is up, like the chest above.
     if (mapOpen) {
       if (input.justPressed(Action.BACK)) closeMap();
-      else mapOverlay.update(rawDt);
+      else mapOverlay.update(SIM_DT);
       input.clearJustPressed();
-      requestAnimationFrame(gameLoop);
       return;
     }
 
@@ -1234,7 +1380,6 @@ async function bootGame() {
     if (input.justPressed(Action.MAP_OPEN) && !inventoryOpen && !placingSystem.isActive()) {
       openMap();
       input.clearJustPressed();
-      requestAnimationFrame(gameLoop);
       return;
     }
 
@@ -1261,18 +1406,17 @@ async function bootGame() {
     if (inventoryOpen) {
       inventoryMenu.update();
       hudSlotBar.update();
-      statHud.update(rawDt);
+      statHud.update(SIM_DT);
     } else {
       // Hit-stop: the world holds still for a few frames after the player is hit, but the
       // camera keeps shaking — a fully frozen screen reads as a stutter, not as an impact.
       // Placed at the top of this branch, so the freeze covers the whole simulation and
       // cannot be reached by the branches above, which have already returned.
-      if (hitStop.consume(rawDt)) {
-        camera.updateShake(rawDt);
+      if (hitStop.consume(SIM_DT)) {
+        camera.updateShake(SIM_DT);
         tileCulling.update(camera);
         syncCameraTransform();
         input.clearJustPressed();
-        requestAnimationFrame(gameLoop);
         return;
       }
 
@@ -1281,87 +1425,86 @@ async function bootGame() {
       const perf = debugRuntime.overlayEnabled;
       const stamp = () => (perf ? performance.now() : 0);
       const t0 = stamp();
-      placingSystem.update(rawDt);
+      placingSystem.update(SIM_DT);
       if (placingSystem.isActive()) {
         interactionPrompt.update();
         gameKeyHint.update(interactionPrompt.getActivePrompt());
-        worldTooltipSystem.update(rawDt);
+        worldTooltipSystem.update(SIM_DT);
         hudSlotBar.update();
-        statHud.update(rawDt);
+        statHud.update(SIM_DT);
         input.clearJustPressed();
-        requestAnimationFrame(gameLoop);
         return;
       }
       if (input.justPressed(Action.ATTACK) && placingSystem.tryCutBarbwire()) {
         input.clearJustPressed();
-        requestAnimationFrame(gameLoop);
         return;
       }
       if (sleepSystem.trySleep()) {
         input.clearJustPressed();
-        requestAnimationFrame(gameLoop);
         return;
       }
-      combatSystem.update(rawDt);
-      throwableSystem.update(rawDt);
-      damageNumbers.update(rawDt);
-      bloodSystem.update(rawDt);
-      dustSystem.update(rawDt);
-      particleSystem.update(rawDt);
-      deathAnimationSystem.update(rawDt);
+      // The world simulates this tick — the only ticks the contract counts, and the world clock.
+      advanceWorldTime();
+      combatSystem.update(SIM_DT);
+      throwableSystem.update(SIM_DT);
+      damageNumbers.update(SIM_DT);
+      bloodSystem.update(SIM_DT);
+      dustSystem.update(SIM_DT);
+      particleSystem.update(SIM_DT);
+      deathAnimationSystem.update(SIM_DT);
       const t1 = stamp();
-      interactableSystem.update(rawDt);
+      interactableSystem.update(SIM_DT);
       const t2 = stamp();
       // Before the player: a mounted gun sets the gunner's facing for this frame's sprite.
-      mountedWeaponSystem.update(rawDt);
+      mountedWeaponSystem.update(SIM_DT);
       sleepSystem.update();
       playerSystem.setAttacking(combatSystem.playerIsAttacking);
-      playerSystem.update(rawDt);
+      playerSystem.update(SIM_DT);
       const t3 = stamp();
-      enemySystem.update(rawDt);
-      dogSystem.update(rawDt);
-      rodentSystem.update(rawDt);
-      crowSystem.update(rawDt);
-      deerSystem.update(rawDt);
+      enemySystem.update(SIM_DT);
+      dogSystem.update(SIM_DT);
+      rodentSystem.update(SIM_DT);
+      crowSystem.update(SIM_DT);
+      deerSystem.update(SIM_DT);
+      // After every mover has stepped, so the observation's velocities describe this tick.
+      observationSource.trackMotion(SIM_DT);
       const t4 = stamp();
-      itemSystem.update(rawDt);
-      pickupLog.update(rawDt);
+      itemSystem.update(SIM_DT);
+      pickupLog.update(SIM_DT);
       interactionPrompt.update();
       gameKeyHint.update(interactionPrompt.getActivePrompt());
       // After playerSystem and itemSystem so the tooltip re-anchors to this frame's
       // player and loot positions, and after the driver so a new prompt shows the same frame.
-      worldTooltipSystem.update(rawDt);
+      worldTooltipSystem.update(SIM_DT);
       const t5 = stamp();
       hudSlotBar.update();
-      statHud.update(rawDt);
+      statHud.update(SIM_DT);
       // Only ticked here, in the live-gameplay branch: build mode, the inventory, a chest and
       // hit-stop all return before this point, which is what freezes the radar sweep with no
       // pause flag reaching MinimapHUD. After the actor systems, so it samples this frame.
-      minimapHud.update(rawDt);
+      minimapHud.update(SIM_DT);
       // The full-screen map's fog of war — here for the same reason: only live play uncovers it.
       mapDiscovery.update(gameStore.getState().currentMap, player.centerX, player.centerY);
       const t6 = stamp();
 
       frameCount++;
-      fpsAccum += rawDt;
       if (debugRuntime.overlayEnabled) {
         const now2 = performance.now();
         if (now2 - fpsLastReport >= PERF_REPORT_INTERVAL_MS) {
-          const fps = frameCount / fpsAccum;
-          console.log(`[PERF] FPS=${fps.toFixed(1)} frameTime=${(fpsAccum/frameCount*1000).toFixed(1)}ms | combat=${(t1-t0).toFixed(2)} interact=${(t2-t1).toFixed(2)} player=${(t3-t2).toFixed(2)} enemy=${(t4-t3).toFixed(2)} item=${(t5-t4).toFixed(2)} hud=${(t6-t5).toFixed(2)} logic=${(t6-t0).toFixed(2)}ms | sprites=${worldContainer.children.length}`);
+          const tps = frameCount / ((now2 - fpsLastReport) / 1000);
+          console.log(`[PERF] TPS=${tps.toFixed(1)} | combat=${(t1-t0).toFixed(2)} interact=${(t2-t1).toFixed(2)} player=${(t3-t2).toFixed(2)} enemy=${(t4-t3).toFixed(2)} item=${(t5-t4).toFixed(2)} hud=${(t6-t5).toFixed(2)} logic=${(t6-t0).toFixed(2)}ms | sprites=${worldContainer.children.length}`);
           frameCount = 0;
-          fpsAccum = 0;
           fpsLastReport = now2;
         }
       }
 
       // Ticked only here and in the death branch, so every menu, cutscene and transition
       // freezes the clock with no pause flag reaching LightingSystem.
-      lighting.update(rawDt);
-      tileCulling.animate(rawDt);
+      lighting.update(SIM_DT);
+      tileCulling.animate(SIM_DT);
       // After the player and camera moved, so the cull reads this frame's view.
-      worldEffectSystem.update(rawDt);
-      camera.updateShake(rawDt);
+      worldEffectSystem.update(SIM_DT);
+      camera.updateShake(SIM_DT);
       tileCulling.update(camera);
       syncCameraTransform();
 
@@ -1376,8 +1519,51 @@ async function bootGame() {
     }
 
     input.clearJustPressed();
-    requestAnimationFrame(gameLoop);
   }
+
+  /**
+   * One tick: the logic itself, then what it told the contract — the menu surface it ended on,
+   * and the events it emitted, handed to the bridge (dropped when none is attached). Nothing else
+   * advances game time.
+   */
+  function runTick() {
+    simulate();
+    trackMenuSurface();
+    agentBridge.record(drainEvents());
+  }
+
+  /** Once per displayed frame: the debug readout of the ticks since the last one, then the draw. */
+  function renderFrame(now: number) {
+    // Read the collider tally of the ticks since the last frame into the HUD, then zero it so
+    // the next frame's per-entity broadphase queries accumulate cleanly.
+    DebugHUD.update(now);
+    resetColliderCounter();
+    renderer.render();
+  }
+
+  /**
+   * The browser driver: banks each animation frame's wall-clock gap and runs the whole ticks it
+   * buys (see FixedStep.ts), then draws. The pad is latched every frame, since a fast display
+   * can show several frames between two ticks.
+   */
+  const clock = new FixedStepClock();
+  function browserFrame(now: number) {
+    gamepadInput.latch();
+    const ticks = clock.advance(now);
+    for (let i = 0; i < ticks; i++) runTick();
+    renderFrame(now);
+    requestAnimationFrame(browserFrame);
+  }
+
+  /** The bridge's `tick(n)`: the only clock a script-driven run has. */
+  const tick = (n: number, options: { render?: boolean } = {}): TickResult => {
+    if (!Number.isInteger(n) || n < 1) throw new Error(`tick(n): n must be a positive integer, got ${n}`);
+    for (let i = 0; i < n; i++) runTick();
+    if (options.render !== false) renderFrame(performance.now());
+    const observation = observationSource.observe();
+    return { observation, events: agentBridge.drainEvents(), done: observation.done };
+  };
+  if (agentHandle) Object.assign(agentHandle, agentBridge.handle(), scriptDriven ? { tick } : {});
 
   // Every layer and system that bakes in the zoom is re-synced here. Order matters:
   // the scale must be recomputed before the camera viewport is derived from it.
@@ -1401,6 +1587,12 @@ async function bootGame() {
     camera.viewportHeight = renderer.app.screen.height / viewport.scale;
   });
 
+  if (scriptDriven) {
+    // Frames from the bridge only, from the first tick, so no human input reaches the run.
+    agentBridge.attach();
+  } else {
+    requestAnimationFrame(browserFrame);
+  }
   debugRuntime.log('[DEBUG] Game loop started');
-  requestAnimationFrame(gameLoop);
+  resolveBooted();
 }

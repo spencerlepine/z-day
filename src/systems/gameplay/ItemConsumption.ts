@@ -13,6 +13,8 @@
  * `applyConsumeEffects` — the hunger restore was exactly that, and it brought the starvation cure
  * with it because a cure is a consequence of the effect rather than a fourth kind.
  */
+import { ContractEventType, emit } from '../../contract/Events';
+import { itemContractCategoryOf } from '../../entities/ContractContent';
 import { ITEM_REGISTRY } from '../../entities/items/ItemRegistry';
 import { gameStore } from '../../state/gameStore';
 import { showHealPopup } from '../../ui/components/Popups';
@@ -50,6 +52,7 @@ export function consumeInventoryItem(
   if (!state.consumeItem(itemId, slotIndex)) return false;
 
   soundSystem.play(def.metadata?._consumeSound ?? DEFAULT_CONSUME_SOUND);
+  emit(ContractEventType.ITEM_USED, { item_id: itemId, item_category: itemContractCategoryOf(itemId) });
   applyConsumeEffects(itemId);
   return true;
 }
@@ -70,7 +73,10 @@ function applyConsumeEffects(itemId: string) {
     const before = gameStore.getState().health;
     gameStore.getState().modifyHealth(healAmount);
     const after = gameStore.getState().health;
-    if (after > before) showHealPopup(after - before);
+    if (after > before) {
+      showHealPopup(after - before);
+      emit(ContractEventType.HEALED, { amount: after - before, source: itemId });
+    }
   }
 
   // Feed. Skipped on a full meter for the same reason the heal is, and with the same consequence:

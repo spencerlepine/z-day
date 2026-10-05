@@ -1,7 +1,15 @@
 ## Ideas
   
+-> [IN PROG] Pre-AI tool: /home/spenlep/workplace/z-day/.dev/features/ai-training/2-IMPLEMENT-FIXED-TIMESTEP-AND-RECORD-MODE.md
+
+
 **P0 (must-have)** 
--> [TODO] Indoor rooms: /home/ec2-user/workplace/z-day/.dev/features/INDOOR-ROOM-CHECKLIST.md
+-> [TODO] New class of mountable weapons (HIDING the player)
+  -> a tank head that rotates, but doesn't show the player..
+  -> Tank
+-> [TODO] Projectiles for each mountable weapon
+  -> import sprites into game
+  -> add unique ability/projectile
 -> [TODO] Bug: Draw a better item sprite for sleeping bag
 -> [TODO] Bug: Pavement is buggy, not like real roads
 - [TODO] Build more boss sprites
@@ -11,6 +19,8 @@
   -> Array of attack animations, different types (slam, dodge, lunge.., slam sledge hammer..)
 
 **P1 (nice-to-have)**
+-> Improved buildings, not always HARD edge corners..
+-> Open Garage doors should act as interactable doors too, (it's weird to have a small door next to a big opening in a building). This only applies to buildings that have a garage AND existing door. Not EVERY garage needs to be a door. So basically, existing front entrances have 2 doors now
 - Missing gameplay mechanics: radiation damage, the chem-suit item, keys or crowbars for grate gates, cave-ins blocking the way, usable turrets, traps, moving platforms and closing boss doors are all art only. The checklist's darkness and locked-door items cover part of this and are still [TODO].
 -> Some overworld areas can only be reached THROUGH indoor rooms
 -> Puzzles, for small rewards and secret areas..
@@ -55,6 +65,29 @@
   - make it much easier to place/pick up placeables..
   - rotate place-able items (Q/E keys)
 -> Ambient fog
+
+## Game Design
+
+Game idea overall:
+-> One life, no respawn
+-> Hunger bar and food, must keep eating
+-> Health bar, take damage, bleeding debuffs, and use medicine/bandages, or sleep to recover
+-> Night and day time, can only sleep at night
+-> Spawn in the forest, run around, collect food, bandages, hand-held weapons
+-> discover beds, heal at night, find firearm weapons (more powerful)
+-> find tools that unlock more doors/fences, (crowbar, hatchet,etc)
+-> find keys in chests and unlock more doors/areas
+-> tame dogs, build mini army
+-> Building mode (placing barb wire, sleeping bag, chest) - build little base to come back to
+-> World rooms have limited resources, MUST keep moving to collect more (.e.g food), can't idle in one area forever..
+
+Other features, not important for the AI
+-> Build farms, traps, bases
+-> Repair items (like a generator, or motor - to unlock new area)
+-> Collect XP, upgrade the skill tree
+-> Secret areas, easter eggs, 1x1 tunnels to crawl through
+-> Boss fights, acquire special items
+-> Areas get more difficult, need to work towards the lab final boss area
 
 ## Game Content
 

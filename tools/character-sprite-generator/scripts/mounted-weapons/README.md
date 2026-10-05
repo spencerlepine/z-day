@@ -42,3 +42,20 @@ no flash yet) and `floor.png`. Copy `output/<name>/game/*` to
 - The `floor` group is left out of the gun sheets and shipped as `floor.png`, which the game
   draws on the ground layer (`MountedWeaponDef.floor`), so the deck never covers the gunner's
   boots. The previews composite it the same way.
+
+## Fire animations (muzzle flash, smoke puff, sonic ring)
+
+Each model draws its own `fire` effect as 3D parts, so it turns with the gun:
+
+- The effect parts ride on their own bone (e.g. `flash`, pivot at the muzzle) with rest `scale: 0.001`,
+  so idle, `rest.png`, the turntable and the idle sheet never show them.
+- A `fire` animation (`loop: false`, a few frames) grows them with the bone's `scale` channel, e.g.
+  `flash.scale: "seq(f, [1000, 1300, 700, 1])"` (1000 = authored size), plus `tx` for drift.
+- Colours: `flash_white` / `flash_orange` flat colours with a high `priority` for flashes; light
+  greys (`dummy_pale` / `dummy_grey` ramps) for smoke.
+- Only the effect at the muzzle - no projectile, no smoke trail.
+
+```bash
+.venv/bin/python scripts/mounted-weapons/make-fire-previews.py mounted-<name>   # fire-with-player.gif/.png, fire_strip.png
+.venv/bin/python scripts/mounted-weapons/make-sheets.py mounted-<name>          # fire sheet = 7 rows x n frames, fire_<row>_<n>
+```

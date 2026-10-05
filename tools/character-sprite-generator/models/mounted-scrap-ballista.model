@@ -36,6 +36,7 @@ materials:
   tyre:   {ramp: worn_black}
   hole:   {color: nose, priority: 2}
   tip:    {ramp: steel, priority: 2}
+  puff:   {ramp: dummy_pale, priority: 3}
 
 groups:
   floor:  {k: 0.0}
@@ -45,9 +46,12 @@ groups:
   bow:    {k: 0.02, join: 0.0}
   string: {k: 0.0,  join: 0.0}
   bolt:   {k: 0.0,  join: 0.0}
+  snap:   {k: 0.0,  join: 0.0}
 
 bones:
   - {name: root, pivot: [0, 0, 0]}
+  # fire effect: a white ring puff at the bow block where the string snaps, hidden at rest
+  - {name: snap, parent: root, pivot: [0.98, 0, 0.64], scale: 0.001}
 
 parts:
   # cable spool: the flange is the deck, the drum shows under its rim
@@ -97,9 +101,22 @@ parts:
   - {name: vanes, bone: root, group: bolt, mat: vane,
      box: {c: [0.44, 0, 0.73], half: [0.07, 0.07, 0.03], radius: 0.01}}
 
+  # --- fire: a white ring puff at the bow (string release)
+  - {name: snap_outer, bone: snap, group: snap, mat: puff,
+     ellipsoid: {c: [1.02, 0, 0.64], r: [0.06, 0.16, 0.16]}}
+  - {name: snap_inner, bone: snap, group: snap, mat: puff, op: subtract,
+     ellipsoid: {c: [1.02, 0, 0.64], r: [0.1, 0.08, 0.08]}}
+
 animations:
   idle:
     fps: 1
     loop: true
     frames: 1
     channels: {}
+  fire:
+    fps: 10
+    loop: false
+    frames: 4
+    channels:
+      snap.scale: "seq(f, [700, 1000, 500, 1])"
+      snap.tx:    "seq(f, [0.0, 0.05, 0.1, 0])"

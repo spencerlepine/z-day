@@ -13,6 +13,9 @@
 import { Container, Graphics, Sprite, Texture } from 'pixi.js';
 import { spriteAtlas } from '../render/SpriteAtlas';
 import { debugRuntime, TILE_SIZE } from '../../constants';
+import { PickupSource } from '../../contract/Categories';
+import { ContractEventType, emit } from '../../contract/Events';
+import { itemContractCategoryOf } from '../../entities/ContractContent';
 import { EnemyState } from '../../entities/actors/Enemy';
 import { ITEM_REGISTRY, ItemId } from '../../entities/items/ItemRegistry';
 import { PLAYER_STATS } from '../../entities/actors/PlayerConfig';
@@ -441,12 +444,10 @@ export class PlacingSystem {
     }
 
     const target = this.getTargetTile();
-    const occupied = this.hasPlacedObjectAt(target.tileX, target.tileY);
     // A placed object that isn't retrievable (a C4 charge) reads as blocked rather than as
     // a pickup, so attack never offers to reclaim something that can't be reclaimed.
     const canRetrieve = this.getRetrievableAt(target.tileX, target.tileY) !== null;
-    const valid = !occupied && this.hasPlaceableEquipped() && this.isTileOpen(target.tileX, target.tileY)
-      && this.isFootprintClear(target.tileX, target.tileY);
+    const valid = this.isPlacementValid(target.tileX, target.tileY);
 
     this.drawHighlight(target.tileX, target.tileY, valid, canRetrieve);
 
@@ -459,6 +460,22 @@ export class PlacingSystem {
       this.pickUp(target.tileX, target.tileY);
       return;
     }
+  }
+
+  /** Whether attack would place the held item on this tile. */
+  private isPlacementValid(tileX: number, tileY: number): boolean {
+    return !this.hasPlacedObjectAt(tileX, tileY) && this.hasPlaceableEquipped() && this.isTileOpen(tileX, tileY)
+      && this.isFootprintClear(tileX, tileY);
+  }
+
+  /**
+   * Build mode's cursor, for the AI contract's observation: the target tile relative to the
+   * player's, and whether attack would place there. Null outside build mode. Read-only.
+   */
+  getObservedCursor(): { dx: number; dy: number; valid: boolean } | null {
+    if (!this.placingActive) return null;
+    const target = this.getTargetTile();
+    return { dx: this.cursorOffsetX, dy: this.cursorOffsetY, valid: this.isPlacementValid(target.tileX, target.tileY) };
   }
 
   /** Whether the active slot holds a placeable item, regardless of remaining stock. */
@@ -618,6 +635,7 @@ export class PlacingSystem {
 
     state.removeFromInventory(equipped, 1);
     state.placeObject({ itemId: equipped, mapId: this.currentMapId, tileX, tileY });
+    emit(ContractEventType.OBJECT_PLACED, { item_id: equipped, x: tileX, y: tileY });
     this.createSprite(tileX, tileY, equipped);
     this.collidersDirty = true;
     this.soundSystem.play(PLACE_SOUND);
@@ -642,6 +660,14 @@ export class PlacingSystem {
       showWarningPopup('Inventory full');
       return;
     }
+    // Never a first collection: the player put it there.
+    emit(ContractEventType.ITEM_PICKED_UP, {
+      item_id: obj.itemId,
+      count: 1,
+      item_category: itemContractCategoryOf(obj.itemId),
+      source: PickupSource.PLACED,
+      first_collection: false,
+    });
 
     this.removePlaced(tileX, tileY);
     this.soundSystem.play(PLACE_SOUND);
@@ -857,6 +883,7 @@ export class PlacingSystem {
         if (this.enemySystem) {
           this.enemySystem.damagePlayer(contactDamage, player.centerX, player.centerY, {
             sound: PROXIMITY_HURT_SOUND,
+            source: obj.itemId,
           });
         } else {
           state.modifyHealth(-contactDamage);
@@ -872,7 +899,7 @@ export class PlacingSystem {
             // Routed through damageEnemy like every other damage source. This path used to
             // call killEnemy directly and skip dropEnemyLoot, so an enemy that bled out on
             // barbwire dropped nothing.
-            this.enemySystem.damageEnemy(i, contactDamage, { alert: true });
+            this.enemySystem.damageEnemy(i, contactDamage, { alert: true, source: obj.itemId });
           }
         }
       }

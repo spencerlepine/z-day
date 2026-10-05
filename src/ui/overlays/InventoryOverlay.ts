@@ -71,6 +71,7 @@
  */
 import { Action, Input } from '../../components/Input';
 import { debugRuntime } from '../../constants';
+import { InventorySubMode, MenuCursorRegion } from '../../contract/Categories';
 import { EquipType, ITEM_REGISTRY, NEUTRAL_MULTIPLIER, Rarity, StatMultiplier } from '../../entities/items/ItemRegistry';
 import { ItemId } from '../../entities/items/ItemId';
 import { ENEMY_TYPES } from '../../entities/actors/EnemyTypes';
@@ -133,6 +134,13 @@ enum InventoryMode {
   ITEM_ACTION = 'item_action',
   SLOT_SELECT = 'slot_select',
 }
+
+/** Each mode as the AI contract reports it. */
+const CONTRACT_SUB_MODES: Record<InventoryMode, InventorySubMode> = {
+  [InventoryMode.DEFAULT]: InventorySubMode.DEFAULT,
+  [InventoryMode.ITEM_ACTION]: InventorySubMode.ITEM_ACTION,
+  [InventoryMode.SLOT_SELECT]: InventorySubMode.SLOT_SELECT,
+};
 
 /**
  * Which row of destination slots SLOT_SELECT is driving. The item decides it — armor-typed gear
@@ -445,6 +453,35 @@ export class InventoryOverlay {
 
   setOnDrop(cb: (drops: InventorySlot[]) => void) {
     this.onDrop = cb;
+  }
+
+  /**
+   * Where the cursor is, for the AI contract's observation. Read-only. `storeIndex` is the inventory
+   * slot under a grid cursor (drawn cells skip equipped items, so it differs from row × cols + col),
+   * -1 elsewhere. The sort prompt, while up, owns the cursor as a list.
+   */
+  getObservedCursor(): {
+    region: MenuCursorRegion;
+    row: number;
+    col: number;
+    storeIndex: number;
+    subMode: InventorySubMode;
+    tab: number;
+  } {
+    const subMode = !this.isOpen ? InventorySubMode.NONE : CONTRACT_SUB_MODES[this.mode];
+    const tab = this.isOpen ? this.visibleTabs().findIndex((t) => t.tab === this.tab) : -1;
+    const base = { row: -1, col: -1, storeIndex: -1, subMode, tab };
+    if (!this.isOpen) return { ...base, region: MenuCursorRegion.NONE };
+    if (this.confirmModal.getIsOpen()) return { ...base, region: MenuCursorRegion.LIST, row: this.confirmModal.getCursor(), col: 0 };
+    if (this.tab !== InventoryTab.INVENTORY) return { ...base, region: MenuCursorRegion.NONE };
+    switch (this.region) {
+      case CursorRegion.GRID: {
+        const cell = this.gridCells(gameStore.getState())[this.cursorCellIndex()];
+        return { ...base, region: MenuCursorRegion.GRID, row: this.cursorRow, col: this.cursorCol, storeIndex: cell?.storeIndex ?? -1 };
+      }
+      case CursorRegion.ARMOR: return { ...base, region: MenuCursorRegion.ARMOR_ROW, row: 0, col: this.armorCursor };
+      case CursorRegion.SLOT_BAR: return { ...base, region: MenuCursorRegion.WEAPON_ROW, row: 0, col: this.slotCursor };
+    }
   }
 
   /** Hands a batch of slots to the drop callback, if one is wired up. */

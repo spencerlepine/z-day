@@ -42,6 +42,8 @@ materials:
   seam:  {ramp: coyote_webbing}
   can:   {ramp: olive_drab}
   brass: {ramp: brass, priority: 2}
+  flash_w: {color: flash_white, priority: 6}
+  flash_o: {color: flash_orange, priority: 5}
 
 groups:
   floor: {k: 0.0}
@@ -49,9 +51,11 @@ groups:
   mount: {k: 0.01, join: 0.0}
   gun:   {k: 0.0,  join: 0.0}
   belt:  {k: 0.0,  join: 0.0}
+  flash: {k: 0.0,  join: 0.0}
 
 bones:
   - {name: root, pivot: [0, 0, 0]}
+  - {name: flash, parent: root, pivot: [1.37, 0, 0.63], scale: 0.001}   # muzzle flash, hidden at rest
 
 parts:
   - {name: deck, bone: root, group: floor, mat: deck,
@@ -112,9 +116,28 @@ parts:
       - {where: "np.sin(z * 90) > 0.6", mat: hole}
     cone: {a: [0.46, 0.17, 0.53], b: [0.46, 0.07, 0.62], r1: 0.04, r2: 0.04}
 
+  # --- muzzle flash (fire only): a small four-point star, white core, orange tips
+  - {name: flash_core, bone: flash, group: flash, mat: flash_o,
+     regions: [{where: "(x - 1.46)**2 / 0.0081 + (y**2 + (z - 0.63)**2) / 0.0049 < 1", mat: flash_w}],
+     ellipsoid: {c: [1.46, 0, 0.63], r: [0.12, 0.1, 0.1]}}
+  - {name: flash_tip, bone: flash, group: flash, mat: flash_o,
+     cone: {a: [1.48, 0, 0.63], b: [1.68, 0, 0.63], r1: 0.07, r2: 0.035}}
+  - {name: flash_side, bone: flash, group: flash, mat: flash_o, mirror: true,
+     cone: {a: [1.45, 0, 0.63], b: [1.5, 0.2, 0.63], r1: 0.06, r2: 0.035}}
+  - {name: flash_up, bone: flash, group: flash, mat: flash_o,
+     cone: {a: [1.45, 0, 0.63], b: [1.5, 0, 0.83], r1: 0.06, r2: 0.035}}
+  - {name: flash_down, bone: flash, group: flash, mat: flash_o,
+     cone: {a: [1.45, 0, 0.63], b: [1.5, 0, 0.43], r1: 0.06, r2: 0.035}}
+
 animations:
   idle:
     fps: 1
     loop: true
     frames: 1
     channels: {}
+  fire:
+    fps: 20
+    loop: false
+    frames: 4
+    channels:
+      flash.scale: "seq(f, [800, 1150, 650, 1])"

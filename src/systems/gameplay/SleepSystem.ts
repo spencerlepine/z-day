@@ -25,6 +25,8 @@
 import { Container, Sprite, Texture } from 'pixi.js';
 import { Action, Input, InputMode } from '../../components/Input';
 import { debugRuntime, TILE_SIZE } from '../../constants';
+import { SleepRefusal } from '../../contract/Categories';
+import { ContractEventType, emit } from '../../contract/Events';
 import { PLAYER_FRAME_ANCHOR, PLAYER_STATS } from '../../entities/actors/PlayerConfig';
 import { player } from '../../entities/actors/Player';
 import { ITEM_REGISTRY } from '../../entities/items/ItemRegistry';
@@ -46,6 +48,9 @@ import { createOutlineTexture } from '../render/SpriteOutline';
 import type { MapChunk } from '../world/MapSystem';
 import { SheetObject, TilesetSystem } from '../world/TilesetSystem';
 import { TransitionSystem } from '../world/TransitionSystem';
+
+/** The `healed` source a night's sleep reports. */
+const SLEEP_HEAL_SOURCE = 'sleep';
 
 /** Same rim as the mountable gun's. */
 const SLEEP_OUTLINE_COLOR = 0xffffff;
@@ -111,6 +116,21 @@ export class SleepSystem {
     this.outline.visible = false;
   }
 
+  /** True from lying down until the fade back in. */
+  get isSleeping(): boolean {
+    return this.sleeping;
+  }
+
+  /** Every bed and placed bag on the map, in tiles, for the AI contract's tile grid. Read-only. */
+  getSpotRects(): { col: number; row: number; width: number; height: number }[] {
+    return [...this.mapSpots, ...this.placedSpots()].map((spot) => ({
+      col: spot.x / TILE_SIZE,
+      row: spot.y / TILE_SIZE,
+      width: spot.object.width,
+      height: spot.object.height,
+    }));
+  }
+
   /** The spot a use press would take, for the prompt — refused or not (the press warns). */
   getSleepSpotInRange(): { anchor: AnchorProvider } | null {
     const spot = this.findSpot();
@@ -130,10 +150,12 @@ export class SleepSystem {
 
     if (this.enemySystem.isInCombat()) {
       showWarningPopup("Can't sleep with enemies nearby.", { hideWhileInCombat: false });
+      emit(ContractEventType.SLEEP_REFUSED, { reason: SleepRefusal.COMBAT });
       return true;
     }
     if (!isSleepTime(gameStore.getState().timeOfDay)) {
       showWarningPopup("Can't sleep until nightfall.");
+      emit(ContractEventType.SLEEP_REFUSED, { reason: SleepRefusal.DAYTIME });
       return true;
     }
 
@@ -173,16 +195,22 @@ export class SleepSystem {
     this.playerSystem.syncSprite();
     this.soundSystem.play(SLEEP_SOUND);
     debugRuntime.log(`[DEBUG] sleep: ${spot.object.name} at (${spot.x / TILE_SIZE},${spot.y / TILE_SIZE})`);
+    emit(ContractEventType.SLEEP_STARTED, { bed_id: `${spot.object.name}@${spot.x / TILE_SIZE},${spot.y / TILE_SIZE}` });
+    let restored = 0;
 
     await this.transitionSystem.fadeThrough(() => {
       const state = gameStore.getState();
+      const before = state.health;
       state.modifyHealth(state.maxHealth);
+      restored = gameStore.getState().health - before;
+      if (restored > 0) emit(ContractEventType.HEALED, { amount: restored, source: SLEEP_HEAL_SOURCE });
       state.setTimeOfDay(WAKE_TIME_OF_DAY);
       player.setPosition(standX, standY);
       this.playerSystem.syncSprite();
       debugRuntime.log('[DEBUG] sleep: woke at morning, health full');
     }, SLEEP_HOLD_MS);
     this.sleeping = false;
+    emit(ContractEventType.SLEEP_ENDED, { hp_restored: restored });
   }
 
   /** The nearest spot within `SLEEP_RANGE_PX` of the player's centre, or null. */

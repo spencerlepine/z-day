@@ -62,6 +62,7 @@ ramps:
   engine_red:     [[86, 30, 26],   [124, 44, 34],   [156, 66, 48]]      # faded fire-engine paint, brighter than blood
   copper:         [[88, 46, 30],   [128, 72, 44],   [168, 104, 64]]     # coil windings, pipe fittings: redder than brass
   hazard_yellow:  [[120, 96, 36],  [162, 132, 52],  [190, 162, 76]]     # worn warning paint
+  sonic_pale:     [[118, 146, 164],[168, 196, 210], [208, 228, 234]]    # sonic-dish pulse rings: the one cold bluish white
 
   # --- horror
   blood:          [[64, 16, 18],   [100, 26, 26],   [132, 42, 38]]

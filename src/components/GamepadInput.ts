@@ -1,40 +1,39 @@
 /**
  * GamepadInput — physical game controller support via the browser Gamepad API.
  *
- * Rather than teaching `Input` about a second input source, it synthesizes real
- * `KeyboardEvent`s with the mapped `code`. The
- * whole game — every mode, screen, and system — gets controller support for free.
+ * **In game it is a frame producer**: `readFrame` turns the pads' held buttons and left stick into
+ * a `ControllerFrame`, which the loop merges with the keyboard's and hands to `Input.setFrame`.
+ * Frames are read once per simulation tick, which a fast display can outpace, so the browser driver
+ * also calls `latch` every animation frame: a press seen there shows in the next frame even if it
+ * was released before the tick.
  *
- * The Gamepad API reports *held* state, not events, so this module diffs each poll
- * against the previous one and emits keydown/keyup only on edges. That keeps
- * `Input.justPressed` semantics intact.
+ * **On the pre-game screens it synthesizes key events instead.** Title, load, guide, credits and
+ * settings are DOM menus that listen for `keydown` on `window` (see `MenuNavigation`) and run when
+ * no game loop builds frames — before `bootGame`, or over a paused game. While one is up
+ * (`isFrameInputLive()` false), `start`'s own animation-frame poll diffs the pads and dispatches
+ * keydown/keyup on edges, using each control's keyboard code (`keyCodeForControl`). That path is
+ * kept for those screens only; an episode never reaches them.
  *
- * Polled once per frame from the game loop in `index.ts`. With no pad connected it is a
- * no-op, and hot-plugging works because `navigator.getGamepads()` is re-read every poll.
+ * With no pad connected both are no-ops, and hot-plugging works because `navigator.getGamepads()`
+ * is re-read every poll.
  */
 
 import { debugRuntime } from '../constants';
-import { SYNTHETIC_GAMEPAD_FLAG } from './Input';
-
-/** Key codes this module can emit. Mirrors the bindings in `Input.ts`. */
-enum GamepadKeyCode {
-  UP = 'ArrowUp',
-  DOWN = 'ArrowDown',
-  LEFT = 'ArrowLeft',
-  RIGHT = 'ArrowRight',
-  ATTACK = 'KeyD',
-  CONSUME = 'KeyW',
-  INVENTORY = 'KeyA',
-  MISC = 'KeyX',
-  PAUSE = 'KeyP',
-  /** The - button: opens the map in gameplay, zooms out inside it. */
-  MINUS = 'Minus',
-  SLOT_LEFT = 'KeyQ',
-  SLOT_RIGHT = 'KeyE',
-}
+import { Button, type ControllerFrame } from '../contract/ControllerFrame';
+import {
+  type Control,
+  DpadDirection,
+  frameFromControls,
+  InputSource,
+  isFrameInputLive,
+  keyCodeForControl,
+  onFrameInputLiveChange,
+  setActiveInputSource,
+  SYNTHETIC_GAMEPAD_FLAG,
+} from './Input';
 
 /**
- * Button index → key code, verified on a **Nintendo Joy-Con pair on macOS**, which the OS
+ * Button index → control, verified on a **Nintendo Joy-Con pair on macOS**, which the OS
  * fuses into one virtual pad reporting `id: "Joy-Con (L/R) (STANDARD GAMEPAD)"` and
  * `mapping: "standard"`.
  *
@@ -47,22 +46,28 @@ enum GamepadKeyCode {
  * changing; the shoulder, D-pad, and start indices are position-independent in the
  * standard mapping and were verified working as-is.
  */
-const BUTTON_KEY_MAP: Record<number, GamepadKeyCode> = {
-  0: GamepadKeyCode.ATTACK,      // A (east)   → KeyD: attack
-  1: GamepadKeyCode.MISC,        // B (south)  → KeyX: roll / back
-  2: GamepadKeyCode.CONSUME,     // X (north)  → KeyW: use / interact / tame
-  3: GamepadKeyCode.INVENTORY,   // Y (west)   → KeyA: inventory
-  4: GamepadKeyCode.SLOT_LEFT,   // L
-  5: GamepadKeyCode.SLOT_RIGHT,  // R
-  6: GamepadKeyCode.SLOT_LEFT,   // ZL
-  7: GamepadKeyCode.SLOT_RIGHT,  // ZR
-  8: GamepadKeyCode.MINUS,       // - / Select → Minus: map (zoom out inside it)
-  9: GamepadKeyCode.PAUSE,       // + / Start
-  12: GamepadKeyCode.UP,         // D-pad up
-  13: GamepadKeyCode.DOWN,       // D-pad down
-  14: GamepadKeyCode.LEFT,       // D-pad left
-  15: GamepadKeyCode.RIGHT,      // D-pad right
-  16: GamepadKeyCode.PAUSE,      // Home (some browsers expose this instead of +)
+export const GAMEPAD_BUTTON_CONTROLS: Readonly<Record<number, Control>> = {
+  0: Button.A,                 // A (east)   attack / confirm
+  1: Button.B,                 // B (south)  roll / back
+  2: Button.X,                 // X (north)  use / interact / tame
+  3: Button.Y,                 // Y (west)   inventory
+  4: Button.L,
+  5: Button.R,
+  6: Button.ZL,
+  7: Button.ZR,
+  8: Button.MINUS,             // - / Select: map (zoom out inside it)
+  9: Button.PLUS,              // + / Start: pause (zoom in inside the map)
+  12: DpadDirection.UP,
+  13: DpadDirection.DOWN,
+  14: DpadDirection.LEFT,
+  15: DpadDirection.RIGHT,
+  16: Button.PLUS,             // Home (some browsers expose this instead of +)
+};
+
+/** The keyboard has no ZL/ZR, so on the pre-game screens they send L/R's keys, as they always have. */
+const SYNTHETIC_ALIASES: Partial<Record<Control, Control>> = {
+  [Button.ZL]: Button.L,
+  [Button.ZR]: Button.R,
 };
 
 /** Left-stick axis indices in the standard mapping. */
@@ -72,9 +77,42 @@ const AXIS_LEFT_Y = 1;
 /** How far the left stick must travel before it counts as a digital direction press. */
 const STICK_DEADZONE = 0.5;
 
+/** What `gamepadControls` reads from one pad. */
+export interface PadState {
+  buttons: readonly { pressed: boolean }[];
+  axes: readonly number[];
+}
+
+/**
+ * The controls held across a set of pads. All pads are unioned rather than just the first, so a
+ * Joy-Con pair — which the browser reports as two devices — behaves as one controller. A direction
+ * reachable from both the D-pad and the stick is a single entry, so it can't double-fire.
+ */
+export function gamepadControls(pads: Iterable<PadState>): Set<Control> {
+  const held = new Set<Control>();
+  for (const pad of pads) {
+    pad.buttons.forEach((button, index) => {
+      if (!button.pressed) return;
+      const control = GAMEPAD_BUTTON_CONTROLS[index];
+      if (control) held.add(control);
+    });
+    const x = pad.axes[AXIS_LEFT_X] ?? 0;
+    const y = pad.axes[AXIS_LEFT_Y] ?? 0;
+    if (x < -STICK_DEADZONE) held.add(DpadDirection.LEFT);
+    if (x > STICK_DEADZONE) held.add(DpadDirection.RIGHT);
+    if (y < -STICK_DEADZONE) held.add(DpadDirection.UP);
+    if (y > STICK_DEADZONE) held.add(DpadDirection.DOWN);
+  }
+  return held;
+}
+
 export class GamepadInput {
-  /** Key codes held as of the previous poll, used for edge detection. */
-  private held = new Set<GamepadKeyCode>();
+  /** Controls held as of the previous poll, for edge detection on both paths. */
+  private held = new Set<Control>();
+  /** Controls held when the live path flipped; ignored until released (see `isFrameInputLive`). */
+  private suppressed = new Set<Control>();
+  /** Controls seen by `latch` since the last `readFrame`. */
+  private latched = new Set<Control>();
   /** Button indices already logged once, so the console shows each button one time. */
   private rawSeen = new Set<number>();
 
@@ -86,74 +124,85 @@ export class GamepadInput {
     window.addEventListener('gamepaddisconnected', (e) => {
       debugRuntime.log(`[GAMEPAD] disconnected: id="${(e as GamepadEvent).gamepad.id}"`);
       // Release anything still down, or a direction held at unplug would stick forever.
-      this.applyHeld(new Set());
+      if (!isFrameInputLive()) this.applySynthetic(new Set());
+    });
+    onFrameInputLiveChange((live) => {
+      const wasHeld = [...this.held];
+      // Synthetic keys still down are released for the DOM menus' sake before frames take over.
+      if (live) this.applySynthetic(new Set());
+      for (const control of wasHeld) this.suppressed.add(control);
     });
   }
 
   /**
-   * Drives `poll` on its own animation frame loop, independent of the game loop.
-   *
-   * This is deliberately not folded into `gameLoop`: that loop only exists after
-   * `bootGame()` runs, which happens the first time the GAME screen is entered — so a
-   * pad would be dead on the title, load, guide, and settings screens. Menus listen for
-   * `keydown` on `window` (see `MenuNavigation`), so polling from here makes the
-   * controller work on every screen, before and after boot.
+   * Drives the pre-game synthetic-key path on its own animation frame loop. Deliberately not the
+   * game loop: that only exists after `bootGame()`, so a pad would be dead on the title screen.
    */
   start() {
     const tick = () => {
-      this.poll();
+      if (!isFrameInputLive()) this.applySynthetic(this.poll());
       requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);
   }
 
-  /** Polls every connected pad and dispatches synthetic key events for any state change. */
-  poll() {
-    if (typeof navigator.getGamepads !== 'function') return;
+  /**
+   * This loop iteration's frame. A new press marks the controller as the active input source, so
+   * hints relabel exactly as they did when the pad drove key events.
+   */
+  readFrame(): ControllerFrame {
+    const now = this.poll();
+    for (const control of this.latched) now.add(control);
+    this.latched.clear();
+    for (const control of this.suppressed) if (!now.has(control)) this.suppressed.delete(control);
+    for (const control of now) {
+      if (!this.held.has(control) && !this.suppressed.has(control)) setActiveInputSource(InputSource.GAMEPAD);
+    }
+    this.held = now;
+    return frameFromControls([...now].filter((c) => !this.suppressed.has(c)));
+  }
 
-    const nowHeld = new Set<GamepadKeyCode>();
-    // All pads are unioned rather than just the first, so a Joy-Con pair — which the
-    // browser reports as two devices — behaves as one controller.
+  /** Notes the pads' held controls between ticks, so a press shorter than a tick isn't lost. */
+  latch() {
+    for (const control of this.poll()) this.latched.add(control);
+  }
+
+  /** Every connected pad's held controls. */
+  private poll(): Set<Control> {
+    if (typeof navigator.getGamepads !== 'function') return new Set();
+    const pads: Gamepad[] = [];
     for (const pad of navigator.getGamepads()) {
       if (!pad || !pad.connected) continue;
-
-      pad.buttons.forEach((button, index) => {
-        if (!button.pressed) return;
-        const code = BUTTON_KEY_MAP[index];
-        if (code) nowHeld.add(code);
-        if (debugRuntime.overlayEnabled && !this.rawSeen.has(index)) {
+      pads.push(pad);
+      if (debugRuntime.overlayEnabled) {
+        pad.buttons.forEach((button, index) => {
+          if (!button.pressed || this.rawSeen.has(index)) return;
           this.rawSeen.add(index);
-          console.log(`[GAMEPAD] pad ${pad.index} button ${index} → ${code ?? 'UNMAPPED'}`);
-        }
-      });
-
-      const x = pad.axes[AXIS_LEFT_X] ?? 0;
-      const y = pad.axes[AXIS_LEFT_Y] ?? 0;
-      if (x < -STICK_DEADZONE) nowHeld.add(GamepadKeyCode.LEFT);
-      if (x > STICK_DEADZONE) nowHeld.add(GamepadKeyCode.RIGHT);
-      if (y < -STICK_DEADZONE) nowHeld.add(GamepadKeyCode.UP);
-      if (y > STICK_DEADZONE) nowHeld.add(GamepadKeyCode.DOWN);
+          console.log(`[GAMEPAD] pad ${pad.index} button ${index} → ${GAMEPAD_BUTTON_CONTROLS[index] ?? 'UNMAPPED'}`);
+        });
+      }
     }
-
-    this.applyHeld(nowHeld);
+    return gamepadControls(pads);
   }
 
   /**
-   * Diffs the new held set against the previous one, emitting one keydown per newly
-   * pressed code and one keyup per released code. A direction reachable from both the
-   * D-pad and the stick is a single set entry, so it can't double-fire.
+   * Diffs the new held set against the previous one, emitting one keydown per newly pressed
+   * control and one keyup per released one. A control held when the path flipped stays silent.
    */
-  private applyHeld(nowHeld: Set<GamepadKeyCode>) {
-    for (const code of nowHeld) {
-      if (!this.held.has(code)) this.dispatch('keydown', code);
+  private applySynthetic(nowHeld: Set<Control>) {
+    for (const control of this.suppressed) if (!nowHeld.has(control)) this.suppressed.delete(control);
+    for (const control of nowHeld) {
+      if (!this.held.has(control) && !this.suppressed.has(control)) this.dispatch('keydown', control);
     }
-    for (const code of this.held) {
-      if (!nowHeld.has(code)) this.dispatch('keyup', code);
+    for (const control of this.held) {
+      if (!nowHeld.has(control) && !this.suppressed.has(control)) this.dispatch('keyup', control);
     }
     this.held = nowHeld;
   }
 
-  private dispatch(type: 'keydown' | 'keyup', code: GamepadKeyCode) {
+  private dispatch(type: 'keydown' | 'keyup', control: Control) {
+    const code = keyCodeForControl(SYNTHETIC_ALIASES[control] ?? control);
+    if (!code) return;
     if (debugRuntime.overlayEnabled) {
       console.log(`[GAMEPAD] dispatch ${type} code=${code}`);
     }

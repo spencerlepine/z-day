@@ -8,6 +8,9 @@ fixed 30 fps, so the MP4 plays at the right speed however slowly it was captured
 game, not the scored one, so the video's result can differ from the training fitness; the sidecar
 JSON holds both.
 
+Each video is split into parts of `video_chunk_minutes` (`m03_p01.mp4`, `m03_p02.mp4`, …): a part
+is a finished, playable file as soon as the next one starts.
+
 When it falls behind it skips to the newest generation (`--all` records every pending one).
 """
 from __future__ import annotations
@@ -58,10 +61,40 @@ class VideoWriter:
             raise RuntimeError(f"ffmpeg exited {self.proc.returncode} writing {self.out}")
 
 
+class ChunkedVideoWriter:
+    """A `VideoWriter` that starts a new part every `chunk_frames` frames (0: one file)."""
+
+    def __init__(self, out: Path, crf: int, chunk_frames: int):
+        self.out = out
+        self.crf = crf
+        self.chunk_frames = chunk_frames
+        self.frames = 0
+        self.parts: list[Path] = []
+        self.current: VideoWriter | None = None
+
+    def write(self, png: bytes) -> None:
+        if self.current is None or (self.chunk_frames and self.current.frames >= self.chunk_frames):
+            self._next_part()
+        self.current.write(png)
+        self.frames += 1
+
+    def _next_part(self) -> None:
+        if self.current:
+            self.current.close()
+        path = self.out.with_name(f"{self.out.stem}_p{len(self.parts) + 1:02d}{self.out.suffix}") if self.chunk_frames else self.out
+        self.parts.append(path)
+        self.current = VideoWriter(path, self.crf)
+
+    def close(self) -> None:
+        if self.current:
+            self.current.close()
+
+
 def record_video(env: GameEnv, agent, cfg: dict, out: Path, max_ticks: int) -> tuple[EpisodeStats, dict]:
-    """Plays one fresh game into `out`. Returns its stats and capture numbers."""
+    """Plays one fresh game into `out` (split into parts). Returns its stats and capture numbers."""
     rec = cfg["recording"]
-    writer = VideoWriter(out, rec["crf"])
+    chunk_frames = int(rec.get("video_chunk_minutes", 0) * 60 * VIDEO_FPS)
+    writer = ChunkedVideoWriter(out, rec["crf"], chunk_frames)
     started = time.monotonic()
 
     def on_frame(_obs: dict, stats: EpisodeStats) -> None:
@@ -79,9 +112,10 @@ def record_video(env: GameEnv, agent, cfg: dict, out: Path, max_ticks: int) -> t
     finally:
         writer.close()
     wall = time.monotonic() - started
-    size = out.stat().st_size
+    size = sum(p.stat().st_size for p in writer.parts)
     minutes = stats.ticks / 3600
     return stats, {
+        "parts": [p.name for p in writer.parts],
         "frames": writer.frames,
         "video_seconds": round(writer.frames / VIDEO_FPS, 2),
         "capture_wall_seconds": round(wall, 2),

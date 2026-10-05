@@ -42,7 +42,7 @@ def play(cfg: dict, model: str, record: str | None = None, restart: bool = False
             if record:
                 episode_cfg = {**cfg, "episode": {**cfg["episode"], "action_repeat": repeat, "max_frozen_ticks": None}}
                 stats, capture = record_video(env, agent, episode_cfg, Path(record), cfg["episode"]["max_ticks"])
-                print(f"wrote {record} ({capture['frames']} frames, {capture['file_bytes'] / 1e6:.1f} MB)")
+                print(f"wrote {', '.join(capture['parts'])} ({capture['frames']} frames, {capture['file_bytes'] / 1e6:.1f} MB)")
             else:
                 stats = _live(env, agent, repeat, cfg["episode"]["max_ticks"])
             s = stats.summary(weights)

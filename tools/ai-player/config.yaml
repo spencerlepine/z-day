@@ -38,6 +38,7 @@ recording:
   record_every: 10          # record every Nth generation (member weights are kept only for these)
   videos_per_generation: 3  # the best + random others
   video_max_minutes: 10
+  video_chunk_minutes: 2    # split each video into parts this long; 0 = one file
   ticks_per_frame: 2        # 2 = normal speed at 30 fps; 4 = 2x timelapse
   video_resolution: [1280, 720]
   crf: 23

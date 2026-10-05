@@ -55,6 +55,7 @@ import {
   aimCone,
   clampToCone,
   isInCone,
+  MapMountedWeapon,
   MOUNTED_WEAPON_DEFS,
   MountedWeaponDef,
   MountedWeaponId,
@@ -152,6 +153,18 @@ function nearestFacing(def: MountedWeaponDef, angle: number, cone: AimCone | nul
 const CURSOR_START_SPREAD_DEGREES = 30;
 const CURSOR_START_DISTANCE: [number, number] = [0.25, 0.6];
 
+// TODO-HUMAN: remove before release. The four tanks (colour x hull orientation) beside the first
+// world's spawn, hard-coded for play-testing them; each on clear, dry ground with a tile all round
+// its hull. Real placements come from the map generator (`mountedWeapons` on a map).
+const DEV_TEST_PLACEMENTS: Record<string, MapMountedWeapon[]> = {
+  '001_overworld': [
+    { id: 'dev_tank_olive_horizontal', type: MountedWeaponId.TANK_OLIVE_HORIZONTAL, x: 62, y: 47, facing: Direction.RIGHT },
+    { id: 'dev_tank_tan_horizontal', type: MountedWeaponId.TANK_TAN_HORIZONTAL, x: 69, y: 47, facing: Direction.LEFT },
+    { id: 'dev_tank_tan_vertical', type: MountedWeaponId.TANK_TAN_VERTICAL, x: 78, y: 47, facing: Direction.UP },
+    { id: 'dev_tank_olive_vertical', type: MountedWeaponId.TANK_OLIVE_VERTICAL, x: 54, y: 54, facing: Direction.DOWN },
+  ],
+};
+
 interface MountedGun {
   id: string;
   def: MountedWeaponDef;
@@ -221,9 +234,8 @@ export class MountedWeaponSystem {
   private fireTimer = 0;
   /** The heat bar over the gunner's head — the shared one, see HeatBar.ts. */
   private heatBar: HeatBar;
-  /** The one outline sprite, behind whichever gun `findMountable` offers — and its hull's, if any. */
+  /** The one outline sprite, behind whichever gun `findMountable` offers. */
   private mountOutline = new Sprite(Texture.EMPTY);
-  private hullOutline = new Sprite(Texture.EMPTY);
   /** Per gun frame, its traced outline — or null where the pixels couldn't be read. */
   private outlineCache = new WeakMap<Texture, Texture | null>();
 
@@ -248,8 +260,7 @@ export class MountedWeaponSystem {
     this.soundSystem = soundSystem;
     this.collisionWorld = collisionWorld;
     this.mountOutline.visible = false;
-    this.hullOutline.visible = false;
-    entityLayer.addChild(this.mountOutline, this.hullOutline);
+    entityLayer.addChild(this.mountOutline);
     this.cursor = new Sprite(Texture.EMPTY);
     this.cursor.anchor.set(0.5);
     this.cursor.visible = false;
@@ -312,7 +323,7 @@ export class MountedWeaponSystem {
   /** Replaces the guns with the chunk's. Called from the three chunk-load sites in `index.ts`. */
   spawnForChunk(chunk: MapChunk) {
     this.clearAll();
-    for (const placement of chunk.mountedWeapons ?? []) {
+    for (const placement of [...(chunk.mountedWeapons ?? []), ...(DEV_TEST_PLACEMENTS[chunk.id] ?? [])]) {
       const def = MOUNTED_WEAPON_DEFS[placement.type as MountedWeaponId];
       if (!def) {
         console.warn(`[mounted] unknown mounted weapon type '${placement.type}' (${placement.id})`);
@@ -374,7 +385,6 @@ export class MountedWeaponSystem {
     this.guns = [];
     this.syncColliders();
     this.mountOutline.visible = false;
-    this.hullOutline.visible = false;
   }
 
   /**
@@ -583,20 +593,14 @@ export class MountedWeaponSystem {
   private updateMountOutline() {
     const gun = this.findMountable();
     const outline = gun ? this.outlineFor(gun.sprite.texture) : null;
-    const hullOutline = gun?.hull ? this.outlineFor(gun.hull.texture) : null;
     this.mountOutline.visible = outline !== null;
-    this.hullOutline.visible = hullOutline !== null;
     if (!gun || !outline) return;
     this.mountOutline.texture = outline;
     this.mountOutline.position.copyFrom(gun.sprite.position);
     this.mountOutline.scale.x = gun.sprite.scale.x;
     this.mountOutline.anchor.x = gun.sprite.anchor.x;
-    // A tank's two rims both sit behind the hull, so together they trace the whole tank's outside.
-    this.mountOutline.zIndex = (gun.hull ?? gun.sprite).zIndex + MOUNT_OUTLINE_DEPTH_BIAS;
-    if (!gun.hull || !hullOutline) return;
-    this.hullOutline.texture = hullOutline;
-    this.hullOutline.position.copyFrom(gun.hull.position);
-    this.hullOutline.zIndex = gun.hull.zIndex + MOUNT_OUTLINE_DEPTH_BIAS;
+    // On a tank, between the hull and the turret: only the turret, the part you mount, is rimmed.
+    this.mountOutline.zIndex = gun.sprite.zIndex + MOUNT_OUTLINE_DEPTH_BIAS;
   }
 
   /** A frame's outline, traced on first sight — one per idle row, so a handful per gun type. */

@@ -3,8 +3,18 @@
 # Reads as "minigun" by the barrel bundle (fat, with a clamp ring at each end) against a short
 # boxy motor housing. A prop: one still pose (`idle`, 1 frame) per direction.
 #
-# Shared mounted-weapon conventions (scale, frame, anchor, the gunner standing on the `floor`
-# deck, nothing behind the axis): see models/mounted-m60-nest.model.
+# MOUNTED-WEAPON CONVENTIONS (shared by every models/mounted-*.model except the 50cal):
+#  - Player scale (10.2 px/m), stylize 1.3, 56x56 frame anchored at [28, 38.5] = the player's
+#    [16, 26.5] + (12, 12), so a player frame pasted at (12, 12) stands on the turret axis.
+#  - The gunner STANDS on the axis, on the round `deck` (group `floor`). Nothing else is within
+#    ~0.25 m of the axis below head height: the player's body is there. Gun mass sits forward
+#    of the axis (+x) or out to the sides, never behind it, because in the game the gun is drawn
+#    over the player whenever it points toward the camera.
+#  - Grips are about x 0.2-0.3, z 0.55-0.65: the gunner's hands.
+#  - Previews with the player: .venv/bin/python scripts/mounted-weapons/make-previews.py <name>
+#
+# Authoring space: +x = where the barrel points, +y = the gun's left, origin = the turret axis on
+# the ground. Nothing thinner than ~1.3 px (0.05 m radius before the stretch).
 
 name: mounted-minigun
 description: An M134 minigun on a pedestal yoke, ammo box and feed chute on its left, battery on its right; standing gunner.

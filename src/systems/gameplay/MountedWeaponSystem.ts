@@ -51,7 +51,6 @@ import {
   aimCone,
   clampToCone,
   isInCone,
-  MapMountedWeapon,
   MOUNTED_WEAPON_DEFS,
   MountedWeaponDef,
   MountedWeaponId,
@@ -147,30 +146,6 @@ function nearestFacing(def: MountedWeaponDef, angle: number, cone: AimCone | nul
  */
 const CURSOR_START_SPREAD_DEGREES = 30;
 const CURSOR_START_DISTANCE: [number, number] = [0.25, 0.6];
-
-// TODO_PLACEHOLDER_TEMP: every gun in the registry, one each, hard-coded for play-testing them one by
-// one; delete this whole set with the TODO-HUMAN below.
-// TODO-HUMAN: remove before release. A demo of every gun beside the first world's spawn, kept on
-// purpose for play-testing and showing the feature off: the .50 cal, then a row on the dry ground
-// just north of the spawn (each on a clear, waterless 3x3). Real placements come from the map
-// generator (`mountedWeapons` on a map), which will put them on military bases.
-const DEV_TEST_PLACEMENTS: Record<string, MapMountedWeapon[]> = {
-  '001_overworld': [
-    { id: 'dev_50cal_spawn', type: MountedWeaponId.FIFTY_CAL, x: 49, y: 43 },
-    { id: 'dev_m60_nest_spawn', type: MountedWeaponId.M60_NEST, x: 46, y: 46 },
-    { id: 'dev_minigun_spawn', type: MountedWeaponId.MINIGUN, x: 57, y: 46 },
-    { id: 'dev_mk19_spawn', type: MountedWeaponId.MK19, x: 60, y: 46 },
-    { id: 'dev_twin_aa_spawn', type: MountedWeaponId.TWIN_AA, x: 63, y: 46 },
-    { id: 'dev_potato_cannon_spawn', type: MountedWeaponId.POTATO_CANNON, x: 66, y: 46 },
-    { id: 'dev_scrap_ballista_spawn', type: MountedWeaponId.SCRAP_BALLISTA, x: 69, y: 46 },
-    { id: 'dev_recoilless_spawn', type: MountedWeaponId.RECOILLESS, x: 72, y: 46 },
-    // A second row three tiles south, clear of the fenced pen below it.
-    { id: 'dev_cupola_spawn', type: MountedWeaponId.CUPOLA, x: 58, y: 49 },
-    { id: 'dev_rocket_pods_spawn', type: MountedWeaponId.ROCKET_PODS, x: 61, y: 49 },
-    { id: 'dev_sonic_dish_spawn', type: MountedWeaponId.SONIC_DISH, x: 64, y: 49 },
-    { id: 'dev_sentry_m1919_spawn', type: MountedWeaponId.SENTRY_M1919, x: 67, y: 49 },
-  ],
-};
 
 interface MountedGun {
   id: string;
@@ -309,8 +284,7 @@ export class MountedWeaponSystem {
   /** Replaces the guns with the chunk's. Called from the three chunk-load sites in `index.ts`. */
   spawnForChunk(chunk: MapChunk) {
     this.clearAll();
-    const placements = [...(chunk.mountedWeapons ?? []), ...(DEV_TEST_PLACEMENTS[chunk.id] ?? [])];
-    for (const placement of placements) {
+    for (const placement of chunk.mountedWeapons ?? []) {
       const def = MOUNTED_WEAPON_DEFS[placement.type as MountedWeaponId];
       if (!def) {
         console.warn(`[mounted] unknown mounted weapon type '${placement.type}' (${placement.id})`);
@@ -616,18 +590,37 @@ export class MountedWeaponSystem {
     return clampToCone(Math.atan2(this.cursorY - gun.axisY, this.cursorX - gun.axisX), gun.cone);
   }
 
-  /** One round along the line to the cursor, with the gun's spread, from its muzzle. */
+  /**
+   * One round along the line to the cursor, with the gun's spread, from its muzzle. A gun with a
+   * `round` lobs it (or its `count`, side by side) to the cursor's distance along that line instead.
+   */
   private fire(gun: MountedGun) {
     if (!this.combatSystem) return;
-    const angle = this.aimAngle(gun) + (Math.random() - 0.5) * gun.def.spreadRadians;
+    const { def } = gun;
+    const angle = this.aimAngle(gun) + (Math.random() - 0.5) * def.spreadRadians;
     const dirX = Math.cos(angle);
     const dirY = Math.sin(angle);
+    const muzzleX = gun.axisX + dirX * def.muzzleLength;
+    const muzzleY = gun.axisY + dirY * def.muzzleLength;
+    if (def.round) {
+      const reach = Math.hypot(this.cursorX - muzzleX, this.cursorY - muzzleY);
+      const count = def.round.count ?? 1;
+      for (let i = 0; i < count; i++) {
+        // Across the aim (the left-hand normal), centred on the line to the cursor.
+        const side = (i - (count - 1) / 2) * (def.round.spacingPx ?? 0);
+        const fromX = muzzleX - dirY * side;
+        const fromY = muzzleY + dirX * side;
+        this.combatSystem.fireMountedRound(
+          fromX, fromY, fromX + dirX * reach, fromY + dirY * reach, def.round,
+          def.maxRangeTiles, def.impactRadiusTiles, def.damage, def.fireSound,
+        );
+      }
+      return;
+    }
     this.combatSystem.fireMountedShot(
-      gun.axisX + dirX * gun.def.muzzleLength,
-      gun.axisY + dirY * gun.def.muzzleLength,
-      dirX, dirY,
-      gun.def.maxRangeTiles, gun.def.impactRadiusTiles, gun.def.damage, gun.def.fireSound,
-      gun.def.strongBullet, gun.def.tracerSkipPx,
+      muzzleX, muzzleY, dirX, dirY,
+      def.maxRangeTiles, def.impactRadiusTiles, def.damage, def.fireSound,
+      def.strongBullet, def.tracerSkipPx, def.tracerSprite,
     );
   }
 

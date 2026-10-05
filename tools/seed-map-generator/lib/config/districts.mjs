@@ -187,7 +187,6 @@ export const districts = {
 export const mountedWeapons = {
   types: {
     mounted_50cal: 3,
-    mounted_m60_nest: 3,
     mounted_minigun: 2,
     mounted_mk19: 2,
     mounted_potato_cannon: 2,

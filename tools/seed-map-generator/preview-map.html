@@ -62,7 +62,7 @@ function report(msg) {
 addEventListener('error', (e) => report(e.message));
 addEventListener('unhandledrejection', (e) => report(e.reason?.stack ?? e.reason));
 
-const world = await (await fetch('/world.json')).json();
+const world = await (await fetch('/_debugging-world.json')).json();
 for (const w of world.warnings ?? []) report(w);
 const T = world.tileSize;
 const maps = world.maps;
@@ -218,7 +218,7 @@ function blitRaster() {
 let terrainStatus = 'terrain: waiting for replay…';
 async function pollTerrain() {
   try {
-    const res = await fetch('/terrain.json');
+    const res = await fetch('/_debugging-terrain.json');
     if (res.status === 202) { setTimeout(pollTerrain, TERRAIN_POLL_MS); return; }
     if (!res.ok) { terrainStatus = 'terrain: unavailable'; report(`terrain replay failed: ${await res.text()}`); updateHud(); return; }
     const t = await res.json();

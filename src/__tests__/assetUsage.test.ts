@@ -44,7 +44,7 @@ const ASSET_EXTS = [
 ];
 
 /** Files that are never referenced by path because the tooling reads them, not the game. */
-const IGNORED = [/(^|\/)\.DS_Store$/, /\.debug\.png$/];
+const IGNORED = [/(^|\/)\.DS_Store$/, /\.debug\.png$/, /(^|\/)_debugging-/];
 
 /** Directories scanned for references. Anything outside `src/assets` is a root referrer. */
 const SOURCE_GLOBS = [

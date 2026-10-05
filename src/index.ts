@@ -1312,7 +1312,9 @@ async function bootGame() {
       return;
     }
 
-    if (input.justPressed(Action.PAUSE)) {
+    // No pause in a script-driven run: its Quit leads to the title screen, which a driver has no
+    // way back out of. PLUS still zooms the map, which reads its own action.
+    if (!scriptDriven && input.justPressed(Action.PAUSE)) {
       paused = !paused;
       if (paused) {
         closeChest();

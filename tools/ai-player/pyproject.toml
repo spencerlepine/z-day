@@ -1,0 +1,20 @@
+[project]
+name = "ai-player"
+version = "0.1.0"
+description = "Z-Day AI player: neuroevolution training, video replays and play mode over the agent bridge."
+requires-python = ">=3.12"
+dependencies = [
+  "numpy>=2.0,<2.3",
+  "playwright>=1.48",
+  "pyyaml>=6.0",
+]
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[tool.setuptools.packages.find]
+include = ["ai_player*"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"

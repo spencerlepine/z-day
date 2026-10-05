@@ -7,7 +7,7 @@
  * `entities/InteractableRegistry.ts`.
  */
 
-export const GAME_VERSION = 'v0.3.14';
+export const GAME_VERSION = 'v0.4.0';
 
 /** Pixel size of one world tile. All world distances are expressed as multiples of this. */
 export const TILE_SIZE = 16;

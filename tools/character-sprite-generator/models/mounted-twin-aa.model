@@ -5,7 +5,7 @@
 # A prop: one still pose (`idle`, 1 frame) per direction.
 #
 # Shared mounted-weapon conventions (scale, frame, anchor, the gunner standing on the `floor`
-# deck, nothing behind the axis): see models/mounted-m60-nest.model.
+# deck, nothing behind the axis): see models/mounted-minigun.model.
 
 name: mounted-twin-aa
 description: A twin heavy anti-aircraft gun, two long shrouded barrels, outboard ammo boxes and a ring sight; standing gunner.

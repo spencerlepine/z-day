@@ -15,11 +15,11 @@
  * them (see `tools/character-sprite-generator/scripts/mounted-weapons/`).
  */
 import { angleFromDirection, Direction } from '../Direction';
+import { ItemId } from '../items/ItemId';
 import { OverheatConfig } from '../traits/Overheat';
 
 export enum MountedWeaponId {
   FIFTY_CAL = 'mounted_50cal',
-  M60_NEST = 'mounted_m60_nest',
   MINIGUN = 'mounted_minigun',
   MK19 = 'mounted_mk19',
   TWIN_AA = 'mounted_twin_aa',
@@ -96,6 +96,20 @@ export interface MountedWeaponDef {
    * two visibly disagree; starting the tracer further out hides that.
    */
   tracerSkipPx: number;
+  /**
+   * An item atlas frame (pointing right) flown along the ray at native size in place of the orange
+   * line tracer — the ballista's bolt, the dish's wave. Unset, the M4's line.
+   */
+  tracerSprite?: string;
+  /**
+   * Fires a real round instead of a hitscan ray: the `ammo` item's own `ThrowType` flight, sprite,
+   * trail and explosion (the player's grenade, potato, rocket), aimed at the cursor. The def keeps
+   * the numbers — `damage` is the round's hit, `impactRadiusTiles` its blast (or impact) radius and
+   * `maxRangeTiles` its reach; `throwSpeed` is tiles/s and `fuseSeconds` overrides a grenade's fuse.
+   * `count` rounds (default 1) leave side by side per shot, `spacingPx` apart across the aim, each
+   * dealing the full `damage`.
+   */
+  round?: { ammo: ItemId; throwSpeed: number; fuseSeconds?: number; count?: number; spacingPx?: number };
   /** Tiles from the axis within which the player can mount. */
   mountRangeTiles: number;
   /**
@@ -239,25 +253,6 @@ export const MOUNTED_WEAPON_DEFS: Record<MountedWeaponId, MountedWeaponDef> = {
       rearmFraction: 0.4,
     },
   },
-  [MountedWeaponId.M60_NEST]: {
-    ...GENERATED_GUN,
-    id: MountedWeaponId.M60_NEST,
-    name: 'M60 Nest',
-    sprite: '/sprites/mounted-weapons/mounted-m60-nest/',
-    flashFrameDuration: 0.05,
-    damage: 30,
-    fireInterval: 0.08,
-    maxRangeTiles: Infinity,
-    impactRadiusTiles: 0.3,
-    spreadRadians: 0.06,
-    strongBullet: true,
-    fireSound: '/sfx/firearms/rifle.ogg',
-    muzzleLength: 18,
-    tracerSkipPx: 16,
-    cursor: { speed: 170, minRangeTiles: 1.5, maxRangeTiles: 9 },
-    // ~33 rounds from cold: lighter rounds, a longer burst than the .50.
-    heat: { ...COOLING, heatPerShot: 3 },
-  },
   [MountedWeaponId.MINIGUN]: {
     ...GENERATED_GUN,
     id: MountedWeaponId.MINIGUN,
@@ -286,12 +281,14 @@ export const MOUNTED_WEAPON_DEFS: Record<MountedWeaponId, MountedWeaponDef> = {
     damage: 90,
     fireInterval: 0.3,
     maxRangeTiles: 12,
-    impactRadiusTiles: 0.9,
+    impactRadiusTiles: 1.5,
     spreadRadians: 0.04,
     strongBullet: false,
     fireSound: '/sfx/firearms/launcher.ogg',
     muzzleLength: 14,
     tracerSkipPx: 12,
+    // 40 mm goes off on landing, not after a hand grenade's fuse.
+    round: { ammo: ItemId.GRENADE, throwSpeed: 30, fuseSeconds: 0.1 },
     cursor: { speed: 150, minRangeTiles: 2, maxRangeTiles: 10 },
     heat: { ...COOLING, heatPerShot: 12 },
   },
@@ -310,6 +307,7 @@ export const MOUNTED_WEAPON_DEFS: Record<MountedWeaponId, MountedWeaponDef> = {
     fireSound: '/sfx/firearms/heavy-mg.ogg',
     muzzleLength: 20,
     tracerSkipPx: 18,
+    tracerSprite: 'twin-tracer',
     cursor: { speed: 150, minRangeTiles: 1.5, maxRangeTiles: 11 },
     heat: { ...COOLING, heatPerShot: 3.5 },
   },
@@ -322,12 +320,13 @@ export const MOUNTED_WEAPON_DEFS: Record<MountedWeaponId, MountedWeaponDef> = {
     damage: 60,
     fireInterval: 0.7,
     maxRangeTiles: 10,
-    impactRadiusTiles: 0.6,
+    impactRadiusTiles: 1.0,
     spreadRadians: 0.05,
     strongBullet: false,
     fireSound: '/sfx/firearms/spud-gun.ogg',
     muzzleLength: 20,
     tracerSkipPx: 18,
+    round: { ammo: ItemId.POTATO, throwSpeed: 25 },
     cursor: { speed: 160, minRangeTiles: 1.5, maxRangeTiles: 9 },
     // Five spuds, then the chamber needs airing out.
     heat: { ...COOLING, heatPerShot: 20 },
@@ -347,6 +346,7 @@ export const MOUNTED_WEAPON_DEFS: Record<MountedWeaponId, MountedWeaponDef> = {
     fireSound: '/sfx/melee/throw.ogg',
     muzzleLength: 19,
     tracerSkipPx: 16,
+    tracerSprite: 'ballista-bolt',
     cursor: { speed: 150, minRangeTiles: 1.5, maxRangeTiles: 10 },
     heat: { ...COOLING, heatPerShot: 25 },
   },
@@ -358,13 +358,14 @@ export const MOUNTED_WEAPON_DEFS: Record<MountedWeaponId, MountedWeaponDef> = {
     flashFrameDuration: 0.067,
     damage: 300,
     fireInterval: 2.0,
-    maxRangeTiles: Infinity,
-    impactRadiusTiles: 1.2,
+    maxRangeTiles: 14,
+    impactRadiusTiles: 2.5,
     spreadRadians: 0,
     strongBullet: true,
     fireSound: '/sfx/firearms/launcher.ogg',
     muzzleLength: 18,
     tracerSkipPx: 16,
+    round: { ammo: ItemId.AMMO_ROCKET, throwSpeed: 22 },
     cursor: { speed: 140, minRangeTiles: 2, maxRangeTiles: 12 },
     // Two shots, then a long cool-down: the boss gun.
     heat: { ...COOLING, heatPerShot: 50, overheatDuration: 4 },
@@ -399,12 +400,14 @@ export const MOUNTED_WEAPON_DEFS: Record<MountedWeaponId, MountedWeaponDef> = {
     damage: 150,
     fireInterval: 0.6,
     maxRangeTiles: 12,
-    impactRadiusTiles: 1.0,
+    impactRadiusTiles: 1.5,
     spreadRadians: 0.08,
     strongBullet: false,
     fireSound: '/sfx/firearms/launcher.ogg',
     muzzleLength: 15,
     tracerSkipPx: 14,
+    // One rocket from each pod (+-0.6 m off the axis in the model).
+    round: { ammo: ItemId.AMMO_ROCKET, throwSpeed: 18, count: 2, spacingPx: 16 },
     cursor: { speed: 140, minRangeTiles: 2, maxRangeTiles: 11 },
     // Fourteen tubes: about one ripple of both pods from cold, then a reload-length lockout.
     heat: { ...COOLING, heatPerShot: 7.5, overheatDuration: 4 },
@@ -425,6 +428,7 @@ export const MOUNTED_WEAPON_DEFS: Record<MountedWeaponId, MountedWeaponDef> = {
     fireSound: '/sfx/melee/ground-slam.ogg',
     muzzleLength: 12,
     tracerSkipPx: 14,
+    tracerSprite: 'sonic-wave',
     cursor: { speed: 150, minRangeTiles: 1.5, maxRangeTiles: 6 },
     heat: { ...COOLING, heatPerShot: 15 },
   },

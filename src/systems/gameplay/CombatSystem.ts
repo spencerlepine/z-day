@@ -51,6 +51,8 @@ import { breakCamouflage, updateCamouflage } from '../actors/PlayerCamouflage';
 import { PlayerSystem } from '../actors/PlayerSystem';
 import { SoundSystem } from '../audio/SoundSystem';
 import { ThrowableSystem } from './ThrowableSystem';
+import { spriteAtlas } from '../render/SpriteAtlas';
+import type { MountedWeaponDef } from '../../entities/world/MountedWeaponRegistry';
 import { marchRay, RayStop } from './RayMarch';
 import { jitterSpray } from './SprayCone';
 
@@ -141,6 +143,8 @@ interface RayOptions {
   strong?: boolean;
   /** Pixels from the start before the tracer is drawn — the ray itself hits from the start. */
   tracerSkip?: number;
+  /** An atlas frame (pointing right) flown along the ray in place of the line tracer. */
+  tracerSprite?: string;
   /** Inflicted on every enemy the ray hits (the extinguisher's slow), through `applyDebuff`. */
   debuff?: DebuffApplication | null;
   /**
@@ -165,6 +169,8 @@ interface BulletTracer {
   maxDist: number;
   travelDist: number;
   speed: number;
+  /** The `tracerSprite` drawn at the head, turned to the heading; null for the line. */
+  sprite: Sprite | null;
 }
 
 const EMPTY_SOUND = '/sfx/firearms/dry-fire.ogg';
@@ -690,17 +696,43 @@ export class CombatSystem {
    * (the gun applies its own). Otherwise the M4's shot: the report, camouflage broken, and the
    * same hitscan `castRay` with its tracer, wall stops and `damageEnemy` hits. `strong` is the
    * gun's `strongBullet`: through trees and fences. `tracerSkip` px of the ray are left undrawn —
-   * see `MountedWeaponDef.tracerSkipPx`.
+   * see `MountedWeaponDef.tracerSkipPx`; `tracerSprite` is its `tracerSprite`.
    */
   fireMountedShot(
     startX: number, startY: number, dirX: number, dirY: number,
     maxRangeTiles: number, impactRadiusTiles: number, damage: number, sound: string, strong: boolean,
-    tracerSkip: number,
+    tracerSkip: number, tracerSprite?: string,
   ) {
     breakCamouflage();
     this.soundSystem.play(sound, GUNSHOT_PITCH_VARIATION);
     const maxRangePx = maxRangeTiles === Infinity ? UNLIMITED_RANGE_PX : maxRangeTiles * TILE_SIZE;
-    this.castRay(startX, startY, dirX, dirY, maxRangePx, impactRadiusTiles * TILE_SIZE, damage, { strong, tracerSkip, source: MOUNTED_WEAPON_SOURCE });
+    this.castRay(startX, startY, dirX, dirY, maxRangePx, impactRadiusTiles * TILE_SIZE, damage, { strong, tracerSkip, tracerSprite, source: MOUNTED_WEAPON_SOURCE });
+  }
+
+  /**
+   * Fires a mounted gun's real round (`MountedWeaponDef.round`) from its muzzle toward a point: the
+   * ammo item's flight and blast, as a launcher fires it, with the gun's own hit, radius and reach.
+   */
+  fireMountedRound(
+    fromX: number, fromY: number, toX: number, toY: number,
+    round: NonNullable<MountedWeaponDef['round']>,
+    maxRangeTiles: number, impactRadiusTiles: number, damage: number, sound: string,
+  ) {
+    if (!this.throwableSystem) return;
+    breakCamouflage();
+    this.soundSystem.play(sound, GUNSHOT_PITCH_VARIATION);
+    const ammoDef = ITEM_REGISTRY[round.ammo];
+    const ammoMeta = ammoDef.metadata!;
+    this.spawnRound(ammoMeta._throwType, fromX, fromY, { x: toX, y: toY }, {
+      ...ammoMeta,
+      _sprite: ammoDef.sprite,
+      attackStat: damage,
+      _blastRadius: impactRadiusTiles,
+      _impactRadius: impactRadiusTiles,
+      _throwRange: maxRangeTiles,
+      _throwSpeed: round.throwSpeed,
+      _fuseTimer: round.fuseSeconds ?? ammoMeta._fuseTimer,
+    });
   }
 
   /**
@@ -1191,7 +1223,7 @@ export class CombatSystem {
     dirX: number, dirY: number,
     maxRange: number, impactRadius: number,
     damage: number,
-    { piercing = false, strong = false, tracerSkip = 0, bullet = true, debuff = null, source }: RayOptions = {},
+    { piercing = false, strong = false, tracerSkip = 0, tracerSprite, bullet = true, debuff = null, source }: RayOptions = {},
   ): number {
     const state = gameStore.getState();
     const chunk = this.mapSystem.getChunk(state.currentMap);
@@ -1237,7 +1269,7 @@ export class CombatSystem {
     if (debugRuntime.overlayEnabled) this.drawDebugRay(startX, startY, endX, endY);
     if (bullet) {
       if (dist > tracerSkip) {
-        this.spawnTracer(startX + dirX * tracerSkip, startY + dirY * tracerSkip, dirX, dirY, dist - tracerSkip);
+        this.spawnTracer(startX + dirX * tracerSkip, startY + dirY * tracerSkip, dirX, dirY, dist - tracerSkip, tracerSprite);
       }
       this.dustSystem?.spawn(endX, endY);
       if (blocked) this.soundSystem.playAt(BULLET_IMPACT_SOUND, endX, endY, GUNSHOT_PITCH_VARIATION);
@@ -1272,21 +1304,39 @@ export class CombatSystem {
     return false;
   }
 
-  private spawnTracer(startX: number, startY: number, dirX: number, dirY: number, maxDist: number) {
+  private spawnTracer(startX: number, startY: number, dirX: number, dirY: number, maxDist: number, frame?: string) {
     const speed = TRACER_SPEED * (1 + (Math.random() * 2 - 1) * TRACER_SPEED_JITTER);
-    this.activeTracers.push({ x: startX, y: startY, dirX, dirY, maxDist, travelDist: 0, speed });
+    const texture = frame ? spriteAtlas.getTexture(frame) : null;
+    let sprite: Sprite | null = null;
+    if (texture) {
+      // Anchored at its front edge, so the head of the art is the head of the round.
+      sprite = new Sprite(texture);
+      sprite.anchor.set(1, 0.5);
+      sprite.rotation = Math.atan2(dirY, dirX);
+      sprite.position.set(startX, startY);
+      this.worldContainer.addChild(sprite);
+    }
+    this.activeTracers.push({ x: startX, y: startY, dirX, dirY, maxDist, travelDist: 0, speed, sprite });
   }
 
   private updateTracers(dt: number) {
     for (const t of this.activeTracers) {
       t.travelDist = Math.min(t.travelDist + t.speed * dt, t.maxDist);
     }
-    this.activeTracers = this.activeTracers.filter((t) => t.travelDist < t.maxDist);
+    this.activeTracers = this.activeTracers.filter((t) => {
+      if (t.travelDist < t.maxDist) return true;
+      t.sprite?.destroy();
+      return false;
+    });
 
     this.tracerGraphics.clear();
     for (const t of this.activeTracers) {
       const headX = t.x + t.dirX * t.travelDist;
       const headY = t.y + t.dirY * t.travelDist;
+      if (t.sprite) {
+        t.sprite.position.set(headX, headY);
+        continue;
+      }
       const tailDist = Math.max(0, t.travelDist - TRACER_LENGTH);
       const tailX = t.x + t.dirX * tailDist;
       const tailY = t.y + t.dirY * tailDist;

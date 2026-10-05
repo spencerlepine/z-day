@@ -1,0 +1,15 @@
+{
+  "image": "/sprites/items/projectile-weapons/ballista-bolt.png",
+  "size": {
+    "w": 12,
+    "h": 5
+  },
+  "frames": {
+    "ballista-bolt": {
+      "x": 0,
+      "y": 0,
+      "w": 12,
+      "h": 5
+    }
+  }
+}

@@ -1,0 +1,53 @@
+# pie-case smashed (1x2): the same dessert tower with its glass drum caved in, only a jagged collar
+# of glass left round the bottom shelf, the chrome cap gone; one shelf bare, the pies left furred
+# grey-green with mould. Same cells and collider.
+name: pie-case-smashed
+description: A smashed diner pie case, the glass drum caved in and the last pies furred with mould.
+cells: [1, 2]
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  chrome: {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7]}
+  crust:  {ramp: diner-crust, bands: [-0.6, -0.1, 0.4]}
+  rot:    {ramp: diner-rot, bands: [-0.3, 0.2, 0.7], priority: 2}
+  cherry: {ramp: cellar-jar-beet, bands: [-0.6, -0.1, 0.4], priority: 2}
+  glass:  {ramp: diner-frost, bands: [-0.3, 0.2, 0.7], cutout: "(px % 5 != 1) & (py % 7 != 3)"}
+
+instances:
+  # shelves and what is left of the pies
+  - foot: [8, 28]
+    box: null
+    seed: 1
+    groups:
+      shelf: {k: 0.0}
+      pies: {k: 0.0, join: 0.0}
+    parts:
+      - {group: shelf, mat: chrome, cone: {a: [0, 0.4, 0.34], b: [0, 0.4, 1.12], r1: 0.025, r2: 0.025}}
+      - {group: shelf, mat: chrome, ellipsoid: {c: [0, 0.4, 0.45], r: [0.28, 0.28, 0.01]}}
+      - {group: shelf, mat: chrome, ellipsoid: {c: [0, 0.4, 0.75], r: [0.28, 0.28, 0.01]}}
+      - {group: shelf, mat: chrome, rot: [12, 0, 0], ellipsoid: {c: [0, 0.4, 1.05], r: [0.28, 0.28, 0.01]}}
+      - group: pies
+        mat: crust
+        ellipsoid: {c: [0.04, 0.4, 0.5], r: [0.22, 0.22, 0.045]}
+        regions:
+          - {where: "(z > 0.52) & (x * x + (y - 0.4) ** 2 < 0.03)", mat: cherry}
+          - {where: "(z > 0.5) & (np.sin(x * 37) * np.sin(y * 41) > 0.1)", mat: rot}
+      - group: pies
+        mat: rot
+        ellipsoid: {c: [-0.08, 0.38, 0.79], r: [0.14, 0.12, 0.04]}
+  # the jagged collar of glass and the base
+  - foot: [8, 29]
+    box: [12, 5]
+    shadow: {rx: 6, ry: 2, dy: -1}
+    seed: 1
+    groups:
+      base: {k: 0.0}
+      drum: {k: 0.0, join: 0.0}
+    parts:
+      - {group: base, mat: chrome, box: {c: [0, 0.4, 0.17], half: [0.38, 0.36, 0.17], radius: 0.03}}
+      - group: drum
+        mat: glass
+        box: {c: [0, 0.4, 0.46], half: [0.34, 0.34, 0.12], radius: 0.3}
+        regions:
+          - {where: "z > 0.42 + 0.14 * abs(np.sin(x * 23 + y * 11))", mat: glass}
+      - {group: drum, mat: glass, op: subtract, box: {c: [0, 0.4, 0.62], half: [0.3, 0.3, 0.1]}}

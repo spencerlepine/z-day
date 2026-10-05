@@ -1,0 +1,50 @@
+# The holding-cell bunk stripped (1x2): cell-bunk with the blanket gone, the striped mattress slashed
+# and dragged askew to the north end, its yellowed stuffing torn out in clumps, the bare steel slab
+# showing to the south. Same footprint and collider.
+name: cell-bunk-stripped-vertical
+description: The steel slab cell bunk stripped, the striped mattress slashed and dragged askew, stuffing torn out.
+cells: [1, 2]
+foot: [8, 30]
+box: [12, 24]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+materials:
+  steel:    {ramp: station-steel, bands: [-0.3, 0.2, 0.7]}
+  seam:     {ramp: station-steel, bands: [0.9, 1.2, 1.5], priority: 2}
+  grime:    {ramp: house-grime, bands: [-0.3, 0.2, 0.7], priority: 2}
+  mattress: {ramp: station-mattress, bands: [-0.3, 0.15, 0.6]}
+  stripe:   {ramp: house-bedding, bands: [-0.3, 0.15, 0.6], priority: 2}
+  stuffing: {ramp: diner-stuffing, bands: [-0.2, 0.4], priority: 3}
+
+groups:
+  frame: {k: 0.0}
+  bed: {k: 0.0, join: 0.0}
+  bits: {k: 0.03, join: 0.0}
+
+parts:
+  # the bare slab, grimy where the mattress lay, and its two end brackets
+  - group: frame
+    mat: steel
+    box: {c: [0, 0.89, 0.36], half: [0.3, 0.74, 0.03], radius: 0.01}
+    regions:
+      - {where: "(z > 0.38) & ((x - 0.05)**2 / 0.02 + (y - 0.62)**2 / 0.03 < 1)", mat: grime}
+  - group: frame
+    mat: steel
+    box: {c: [0, 0.22, 0.17], half: [0.27, 0.05, 0.17]}
+    regions:
+      - {where: "(y < 0.18) & (abs(x) < 0.2) & (abs(z - 0.17) < 0.1)", mat: seam}
+  - {group: frame, mat: steel, box: {c: [0, 1.56, 0.17], half: [0.27, 0.05, 0.17]}}
+  # the mattress dragged askew to the north end, slashed open
+  - group: bed
+    mat: mattress
+    rot: [0, 6, 0]
+    box: {c: [0.02, 1.12, 0.42], half: [0.24, 0.48, 0.035], radius: 0.02}
+    regions:
+      - {where: "np.floor((x + 0.3) * 10) % 2 == 0", mat: stripe}
+  - {group: bits, mat: stuffing, ellipsoid: {c: [-0.05, 1.05, 0.47], r: [0.08, 0.12, 0.04]}, noise: {amp: 0.02, freq: 14}}
+  - {group: bits, mat: stuffing, ellipsoid: {c: [0.1, 1.32, 0.46], r: [0.07, 0.07, 0.035]}, noise: {amp: 0.02, freq: 14}}
+  # clumps of stuffing torn out onto the slab
+  - {group: bits, mat: stuffing, ellipsoid: {c: [-0.1, 0.55, 0.41], r: [0.07, 0.06, 0.03]}, noise: {amp: 0.015, freq: 14}}
+  - {group: bits, mat: stuffing, ellipsoid: {c: [0.14, 0.38, 0.41], r: [0.05, 0.05, 0.025]}, noise: {amp: 0.015, freq: 14}}

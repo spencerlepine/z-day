@@ -1,0 +1,43 @@
+# A tackle box pried open (1x1), for the ransacked skin: lid thrown back, the cantilever trays
+# fanned out, lures, bobbers and a tangle of line spilled across the planks. Collides on its footprint.
+name: tackle-box-spilled
+description: A green tackle box pried open, trays fanned out, lures, red-and-white bobbers and line spilled on the planks.
+cells: [1, 1]
+foot: [8, 14]
+box: [10, 5]
+shadow: {rx: 5, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  case:  {ramp: dumpster-green, bands: [-0.3, 0.2, 0.7]}
+  tray:  {ramp: trash-bin-box-grey, bands: [-0.3, 0.2, 0.7], priority: 2}
+  steel: {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 2}
+  red:   {ramp: fire-hydrant-red, bands: [-0.3, 0.2, 0.7], priority: 3}
+  white: {ramp: picket-fence-paint, bands: [-0.3, 0.2, 0.7], priority: 3}
+  lure:  {ramp: fire-hydrant-yellow, bands: [-0.3, 0.2, 0.7], priority: 3}
+  line:  {ramp: chain-link-steel, bands: [-0.3, 0.2, 0.7], priority: 2}
+
+groups:
+  box: {k: 0.0}
+  spill: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: box, mat: case, box: {c: [-0.08, 0.32, 0.08], half: [0.24, 0.12, 0.08], radius: 0.02}}
+  - {group: box, mat: case, op: subtract, box: {c: [-0.08, 0.32, 0.14], half: [0.21, 0.09, 0.08]}}
+  - {group: box, mat: case, box: {c: [-0.08, 0.52, 0.02], half: [0.24, 0.09, 0.02], radius: 0.01}}
+  - {group: spill, mat: tray, rot: [0, 0, 8], box: {c: [-0.14, 0.22, 0.2], half: [0.2, 0.06, 0.02]}}
+  - {group: spill, mat: tray, rot: [0, 0, -6], box: {c: [0.0, 0.14, 0.15], half: [0.2, 0.06, 0.02]}}
+  - group: spill
+    mat: red
+    ellipsoid: {c: [0.27, 0.12, 0.05], r: [0.065, 0.065, 0.065]}
+    regions:
+      - {where: "z > 0.05", mat: white}
+  - group: spill
+    mat: red
+    ellipsoid: {c: [0.3, 0.38, 0.05], r: [0.06, 0.06, 0.06]}
+    regions:
+      - {where: "z > 0.05", mat: white}
+  - {group: spill, mat: lure, rot: [0, 30, 0], box: {c: [-0.32, 0.06, 0.02], half: [0.06, 0.02, 0.02], radius: 0.01}}
+  - {group: spill, mat: steel, rot: [0, -20, 0], box: {c: [0.1, 0.02, 0.02], half: [0.05, 0.02, 0.02], radius: 0.01}}
+  - {group: spill, mat: line, cone: {a: [0.12, 0.22, 0.01], b: [0.36, 0.02, 0.01], r1: 0.012, r2: 0.012}}

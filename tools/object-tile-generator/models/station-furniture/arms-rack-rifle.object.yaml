@@ -1,0 +1,52 @@
+# The arms rack with one rifle left (2x2): arms-rack with its locking bar cut and swung up, the slots
+# bare but one, where a single black service rifle still stands in its cup against the rail. Art
+# only (not a pickup). Same footprint and collider.
+name: arms-rack-rifle
+description: The olive steel rifle rack, its locking bar cut and swung up, one black rifle left standing.
+cells: [2, 2]
+foot: [16, 30]
+box: [28, 8]
+shadow: {rx: 13, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.08, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  frame:  {ramp: shipping-container-olive, bands: [-0.3, 0.15, 0.6]}
+  back:   {ramp: oil_slick, bands: [0.9, 0.95, 0.99]}
+  slat:   {ramp: shipping-container-olive, bands: [-0.1, 0.35, 0.8], priority: 2}
+  hole:   {ramp: oil_slick, bands: [0.9, 0.95, 0.99], priority: 2}
+  steel:  {ramp: payphone-steel, bands: [-0.5, 0.0, 0.5], priority: 3}
+  gun:    {ramp: payphone-steel, bands: [-0.6, -0.2, 0.3], priority: 3}
+  stock:  {ramp: cabin-iron, bands: [-0.8, -0.3, 0.2], priority: 3}
+
+groups:
+  frame: {k: 0.0}
+  bits: {k: 0.0, join: 0.0}
+  gun: {k: 0.0, join: 0.0}
+
+parts:
+  - group: frame
+    mat: back
+    box: {c: [0, 0.46, 0.6], half: [0.8, 0.02, 0.56]}
+    regions:
+      - {where: "np.abs(((x + 0.7) % 0.2) - 0.1) > 0.06", mat: slat}
+  - {group: frame, mat: frame, box: {c: [-0.84, 0.32, 0.6], half: [0.04, 0.16, 0.6]}}
+  - {group: frame, mat: frame, box: {c: [0.84, 0.32, 0.6], half: [0.04, 0.16, 0.6]}}
+  - group: frame
+    mat: frame
+    box: {c: [0, 0.28, 0.07], half: [0.8, 0.16, 0.07], radius: 0.01}
+    regions:
+      - {where: "(z > 0.12) & ((np.abs(((x + 0.7) % 0.2) - 0.1) < 0.045)) & (abs(x) < 0.76) & (abs(y - 0.28) < 0.07)", mat: hole}
+  - group: frame
+    mat: frame
+    box: {c: [0, 0.36, 1.0], half: [0.8, 0.09, 0.03]}
+    regions:
+      - {where: "(z > 1.01) & ((np.abs(((x + 0.7) % 0.2) - 0.1) < 0.04)) & (abs(x) < 0.76)", mat: hole}
+  # the locking bar cut, swung up off its east end
+  - {group: bits, mat: steel, rot: [-30, 0, 0], box: {c: [-0.15, 0.16, 0.95], half: [0.72, 0.02, 0.025]}}
+  # the one rifle left: stock in its cup, pistol grip and magazine, barrel to the rail
+  - {group: gun, mat: stock, box: {c: [0.3, 0.2, 0.22], half: [0.05, 0.06, 0.13], radius: 0.01}}
+  - {group: gun, mat: gun, box: {c: [0.3, 0.18, 0.52], half: [0.045, 0.05, 0.2], radius: 0.01}}
+  - {group: gun, mat: gun, rot: [0, 0, 20], box: {c: [0.3, 0.1, 0.45], half: [0.03, 0.05, 0.03]}}
+  - {group: gun, mat: gun, box: {c: [0.3, 0.1, 0.6], half: [0.03, 0.05, 0.05]}}
+  - {group: gun, mat: gun, cone: {a: [0.3, 0.2, 0.7], b: [0.3, 0.3, 1.08], r1: 0.028, r2: 0.022}}

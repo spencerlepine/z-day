@@ -1,0 +1,53 @@
+# The engine hoist (2x2): a chipped red folding shop crane facing east, two legs on casters, the mast
+# at the west end with its hydraulic ram, the boom reaching out east, a chain hanging from its tip
+# with a rusty engine block slung on it over an oil drip. Collides on its legs (bottom row).
+name: engine-hoist
+description: A red shop crane with an engine block slung on a chain from its boom, over an oil drip.
+cells: [2, 2]
+foot: [16, 29]
+box: [28, 8]
+shadow: {rx: 13, ry: 3, dy: -3}
+seed: 1
+render: {margin: 1, depth_jump: 0.08, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  frame:  {ramp: fire-hydrant-red, bands: [-0.3, 0.2, 0.7]}
+  ram:    {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 2}
+  caster: {ramp: tire-single-rubber, bands: [-0.3, 0.2, 0.7], priority: 2}
+  chain:  {ramp: cabin-iron, bands: [-0.3, 0.2, 0.7], priority: 3}
+  block:  {ramp: cabin-iron, bands: [-0.3, 0.2, 0.7]}
+  rust:   {ramp: lamp_post_rust, bands: [-0.3, 0.2, 0.7], priority: 1.5}
+  cover:  {ramp: dumpster-blue, bands: [-0.3, 0.2, 0.7], priority: 2}
+  slick:  {ramp: oil_slick, bands: [-0.3, 0.2, 0.7], priority: 1}
+
+groups:
+  floor: {k: 0.0}
+  base: {k: 0.0, join: 0.0}
+  crane: {k: 0.0, join: 0.0}
+  engine: {k: 0.02, join: 0.0}
+
+parts:
+  - {group: floor, mat: slick, ellipsoid: {c: [0.45, 0.32, 0.0], r: [0.32, 0.18, 0.012]}, noise: {amp: 0.02, freq: 8}}
+  # legs and the cross member at the mast, casters under each end
+  - {group: base, mat: frame, box: {c: [-0.05, 0.1, 0.1], half: [0.8, 0.05, 0.05]}}
+  - {group: base, mat: frame, box: {c: [-0.05, 0.56, 0.1], half: [0.8, 0.05, 0.05]}}
+  - {group: base, mat: frame, box: {c: [-0.75, 0.33, 0.1], half: [0.06, 0.24, 0.05]}}
+  - {group: base, mat: caster, box: {c: [0.7, 0.1, 0.03], half: [0.05, 0.04, 0.03]}}
+  - {group: base, mat: caster, box: {c: [0.7, 0.56, 0.03], half: [0.05, 0.04, 0.03]}}
+  - {group: base, mat: caster, box: {c: [-0.78, 0.1, 0.03], half: [0.05, 0.04, 0.03]}}
+  - {group: base, mat: caster, box: {c: [-0.78, 0.56, 0.03], half: [0.05, 0.04, 0.03]}}
+  # mast, ram, boom
+  - {group: crane, mat: frame, box: {c: [-0.72, 0.33, 0.72], half: [0.06, 0.06, 0.62]}}
+  - {group: crane, mat: ram, cone: {a: [-0.66, 0.33, 0.45], b: [-0.32, 0.33, 1.32], r1: 0.05, r2: 0.035}}
+  - {group: crane, mat: frame, cone: {a: [-0.78, 0.33, 1.3], b: [0.66, 0.33, 1.5], r1: 0.06, r2: 0.05}}
+  - {group: crane, mat: chain, cone: {a: [0.6, 0.33, 1.46], b: [0.5, 0.33, 1.02], r1: 0.02, r2: 0.02}}
+  - {group: crane, mat: chain, box: {c: [0.5, 0.33, 0.99], half: [0.04, 0.02, 0.03]}}
+  # the slung engine block: block, blue valve cover, a pulley on its front
+  - name: block
+    group: engine
+    mat: block
+    box: {c: [0.45, 0.33, 0.72], half: [0.26, 0.2, 0.18], radius: 0.03}
+    regions:
+      - {where: "np.sin(x * 23.0) * np.sin(z * 19.0) > 0.45", mat: rust}
+  - {group: engine, mat: cover, box: {c: [0.45, 0.33, 0.93], half: [0.22, 0.13, 0.04], radius: 0.02}}
+  - {group: engine, mat: ram, cone: {a: [0.73, 0.33, 0.7], b: [0.77, 0.33, 0.7], r1: 0.09, r2: 0.09}}

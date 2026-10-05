@@ -1,0 +1,37 @@
+# A crab trap (1x1): a square wire-mesh pot on the planks, rebar frame at its edges, a dark funnel
+# entrance on the south face and a rope float tied to the top. The mesh is a `cutout`, so the dock
+# shows through it. Collides on its footprint.
+name: crab-trap
+description: A square wire-mesh crab trap on the planks, a funnel entrance in its side, a faded float tied on top.
+cells: [1, 1]
+foot: [8, 14]
+box: [12, 6]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: none, ao: {strength: 0.4, threshold: 0.3}}
+
+materials:
+  mesh:  {ramp: chain-link-steel, bands: [-0.3, 0.2, 0.7], cutout: "((px % 3) != 0) & ((py % 3) != 0)"}
+  frame: {ramp: lamp_post_rust, bands: [-0.3, 0.2, 0.7], priority: 2}
+  floor: {ramp: cabin-iron, bands: [-0.3, 0.2, 0.7]}
+  float: {ramp: traffic-cone-orange, bands: [-0.3, 0.2, 0.7], priority: 3}
+  rope:  {ramp: cabin-burlap, bands: [-0.3, 0.2, 0.7], priority: 3}
+
+instances:
+  - foot: [8, 14]
+    box: null
+    shadow: null
+    parts:
+      - {mat: floor, box: {c: [0, 0.3, 0.015], half: [0.3, 0.26, 0.015]}}
+      - {mat: frame, cone: {a: [-0.08, 0.04, 0.12], b: [0.0, 0.3, 0.14], r1: 0.1, r2: 0.03}}
+  - foot: [8, 14]
+    groups: {trap: {k: 0.0}, top: {k: 0.0, join: 0.0}}
+    parts:
+      - group: trap
+        mat: mesh
+        box: {c: [0, 0.3, 0.17], half: [0.3, 0.26, 0.17]}
+        regions:
+          - {where: "((np.abs(x) > 0.27) & (np.abs(y - 0.3) > 0.23)) | ((np.abs(x) > 0.27) & (z > 0.31)) | ((np.abs(y - 0.3) > 0.23) & (z > 0.31)) | (z < 0.03)", mat: frame}
+      - {group: trap, mat: mesh, op: subtract, box: {c: [0, 0.3, 0.17], half: [0.28, 0.24, 0.155]}}
+      - {group: top, mat: rope, cone: {a: [0.1, 0.35, 0.34], b: [0.18, 0.42, 0.38], r1: 0.015, r2: 0.015}}
+      - {group: top, mat: float, ellipsoid: {c: [0.2, 0.44, 0.41], r: [0.07, 0.05, 0.05]}}

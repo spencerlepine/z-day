@@ -1,0 +1,40 @@
+# jukebox smashed (1x2): the same jukebox, its arched window punched in, dark, glass teeth round the
+# hole, the selector panel dead and two grille bars kicked out. Same cells and collider.
+name: jukebox-smashed
+description: A smashed diner jukebox, its arched window punched in and dark, the grille kicked in.
+cells: [1, 2]
+foot: [8, 29]
+box: [14, 6]
+shadow: {rx: 7, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  body:   {ramp: motel-vending, bands: [-0.3, 0.2, 0.7]}
+  chrome: {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 2}
+  glow:   {ramp: garage-glass, bands: [-0.5, 0.0, 0.5], priority: 3}
+  shard:  {ramp: diner-frost, bands: [-0.3, 0.2, 0.7], priority: 4}
+  panel:  {ramp: house-plastic, bands: [-0.3, 0.2, 0.7], priority: 3}
+  kick:   {ramp: trash-can-bag, bands: [-0.3, 0.2, 0.7], priority: 2}
+
+groups:
+  body: {k: 0.03}
+
+parts:
+  - group: body
+    mat: body
+    box: {c: [0, 0.3, 0.5], half: [0.42, 0.24, 0.5], radius: 0.03}
+    regions:
+      - {where: "(y < 0.1) & (abs(x) < 0.3) & (z > 0.62)", mat: glow}
+      - {where: "(y < 0.1) & (abs(x) < 0.3) & (z > 0.46) & (z < 0.58)", mat: panel}
+      - {where: "(y < 0.1) & (abs(x) < 0.3) & (z > 0.1) & (z < 0.4) & ((x + 10) % 0.1 < 0.03) & (abs(x - 0.08) > 0.1)", mat: chrome}
+      - {where: "(abs(abs(x) - 0.36) < 0.035) & (z > 0.08)", mat: chrome}
+      - {where: "z < 0.05", mat: kick}
+  - group: body
+    mat: body
+    cone: {a: [-0.08, 0.3, 1.0], b: [0.08, 0.3, 1.0], r1: 0.34, r2: 0.34}
+    squash: [1, 0.7, 1]
+    regions:
+      - {where: "(y < 0.15) & (abs(x) < 0.3) & (z < 1.18)", mat: glow}
+      - {where: "(y < 0.15) & (abs(x) < 0.3) & (z < 1.18) & (abs(np.sin(x * 40 + z * 25)) > 0.93)", mat: shard}
+      - {where: "z > 1.28", mat: chrome}

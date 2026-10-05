@@ -1,0 +1,116 @@
+# The walk-in freezer shelf (2x2) against the wall: four-tier grey wire shelving rimed with frost,
+# stacked with frosted cartons, white freezer boxes, tins and plastic-wrapped packs of meat long
+# since spoiled, furred with mould. Goods laid out by a seeded script. Collides on its footprint
+# (bottom row). Base for freezer-shelf-looted.
+name: freezer-shelf
+description: Frosted wire freezer shelving in a walk-in, stacked with rimed cartons and packs of spoiled meat.
+cells: [2, 2]
+foot: [16, 29]
+box: [30, 8]
+shadow: {rx: 14, ry: 2, dy: -2}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  frame:  {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7]}
+  frost:  {ramp: diner-frost, bands: [-0.3, 0.2, 0.7], priority: 2}
+  box:    {ramp: loot-cardboard-kraft, bands: [-0.3, 0.15, 0.6], priority: 2}
+  white:  {ramp: picket-fence-paint, bands: [-0.3, 0.2, 0.7], priority: 2}
+  meat:   {ramp: diner-meat, bands: [-0.3, 0.2, 0.7], priority: 2}
+  rot:    {ramp: diner-rot, bands: [-0.3, 0.2, 0.7], priority: 3}
+  tin:    {ramp: cabin-tin, bands: [-0.3, 0.2, 0.7], priority: 2}
+
+groups:
+  shelf: {k: 0.0}
+  goods: {k: 0.0, join: 0.0}
+
+parts:
+  - group: shelf
+    mat: frame
+    box: {c: [-0.86, 0.1, 0.72], half: [0.025, 0.025, 0.72]}
+    regions: [{where: "(z > 1.3) & (np.sin(x * 37 + y * 23) > 0.45)", mat: frost}]
+  - group: shelf
+    mat: frame
+    box: {c: [-0.86, 0.5, 0.72], half: [0.025, 0.025, 0.72]}
+    regions: [{where: "(z > 1.3) & (np.sin(x * 37 + y * 23) > 0.45)", mat: frost}]
+  - group: shelf
+    mat: frame
+    box: {c: [0.86, 0.1, 0.72], half: [0.025, 0.025, 0.72]}
+    regions: [{where: "(z > 1.3) & (np.sin(x * 37 + y * 23) > 0.45)", mat: frost}]
+  - group: shelf
+    mat: frame
+    box: {c: [0.86, 0.5, 0.72], half: [0.025, 0.025, 0.72]}
+    regions: [{where: "(z > 1.3) & (np.sin(x * 37 + y * 23) > 0.45)", mat: frost}]
+  - group: shelf
+    mat: frame
+    box: {c: [0, 0.3, 0.08], half: [0.88, 0.22, 0.015]}
+    regions: [{where: "(np.sin(x * 29) > 0.6) & (z > 0.08)", mat: frost}]
+  - group: shelf
+    mat: frame
+    box: {c: [0, 0.3, 0.45], half: [0.88, 0.22, 0.015]}
+    regions: [{where: "(np.sin(x * 29) > 0.6) & (z > 0.45)", mat: frost}]
+  - group: shelf
+    mat: frame
+    box: {c: [0, 0.3, 0.82], half: [0.88, 0.22, 0.015]}
+    regions: [{where: "(np.sin(x * 29) > 0.6) & (z > 0.82)", mat: frost}]
+  - group: shelf
+    mat: frame
+    box: {c: [0, 0.3, 1.19], half: [0.88, 0.22, 0.015]}
+    regions: [{where: "(np.sin(x * 29) > 0.6) & (z > 1.19)", mat: frost}]
+  - group: goods
+    mat: box
+    box: {c: [-0.60, 0.3, 0.15], half: [0.16, 0.15, 0.04], radius: 0.01}
+    regions: [{where: "(z > 0.160) & (np.sin(x * 37 + y * 23) > 0.45)", mat: frost}]
+  - group: goods
+    mat: meat
+    box: {c: [-0.26, 0.3, 0.15], half: [0.12, 0.13, 0.05], radius: 0.04}
+    regions: [{where: "np.sin(x * 41 + 0.3) * np.sin(z * 53) > 0.35", mat: rot}]
+  - group: goods
+    mat: box
+    box: {c: [0.12, 0.3, 0.16], half: [0.20, 0.15, 0.05], radius: 0.01}
+    regions: [{where: "(z > 0.180) & (np.sin(x * 37 + y * 23) > 0.45)", mat: frost}]
+  - group: goods
+    mat: box
+    box: {c: [0.54, 0.3, 0.17], half: [0.16, 0.15, 0.06], radius: 0.01}
+    regions: [{where: "(z > 0.200) & (np.sin(x * 37 + y * 23) > 0.45)", mat: frost}]
+  - group: goods
+    mat: box
+    box: {c: [-0.60, 0.3, 0.52], half: [0.16, 0.15, 0.04], radius: 0.01}
+    regions: [{where: "(z > 0.530) & (np.sin(x * 37 + y * 23) > 0.45)", mat: frost}]
+  - {group: goods, mat: tin, cone: {a: [-0.26, 0.3, 0.49], b: [-0.26, 0.3, 0.58], r1: 0.07, r2: 0.07}}
+  - group: goods
+    mat: meat
+    box: {c: [0.12, 0.3, 0.53], half: [0.20, 0.13, 0.05], radius: 0.04}
+    regions: [{where: "np.sin(x * 41 + 0.3) * np.sin(z * 53) > 0.35", mat: rot}]
+  - group: goods
+    mat: white
+    box: {c: [0.50, 0.3, 0.54], half: [0.12, 0.15, 0.06], radius: 0.01}
+    regions: [{where: "(z > 0.570) & (np.sin(x * 37 + y * 23) > 0.45)", mat: frost}]
+  - group: goods
+    mat: white
+    box: {c: [-0.56, 0.3, 0.91], half: [0.20, 0.15, 0.06], radius: 0.01}
+    regions: [{where: "(z > 0.940) & (np.sin(x * 37 + y * 23) > 0.45)", mat: frost}]
+  - group: goods
+    mat: box
+    box: {c: [-0.18, 0.3, 0.91], half: [0.12, 0.15, 0.06], radius: 0.01}
+    regions: [{where: "(z > 0.940) & (np.sin(x * 37 + y * 23) > 0.45)", mat: frost}]
+  - group: goods
+    mat: white
+    box: {c: [0.12, 0.3, 0.91], half: [0.12, 0.15, 0.06], radius: 0.01}
+    regions: [{where: "(z > 0.940) & (np.sin(x * 37 + y * 23) > 0.45)", mat: frost}]
+  - group: goods
+    mat: meat
+    box: {c: [0.42, 0.3, 0.90], half: [0.12, 0.13, 0.05], radius: 0.04}
+    regions: [{where: "np.sin(x * 41 + 3.0) * np.sin(z * 53) > 0.35", mat: rot}]
+  - group: goods
+    mat: white
+    box: {c: [-0.60, 0.3, 1.26], half: [0.16, 0.15, 0.05], radius: 0.01}
+    regions: [{where: "(z > 1.290) & (np.sin(x * 37 + y * 23) > 0.45)", mat: frost}]
+  - group: goods
+    mat: white
+    box: {c: [-0.22, 0.3, 1.25], half: [0.16, 0.15, 0.04], radius: 0.01}
+    regions: [{where: "(z > 1.270) & (np.sin(x * 37 + y * 23) > 0.45)", mat: frost}]
+  - group: goods
+    mat: box
+    box: {c: [0.20, 0.3, 1.26], half: [0.20, 0.15, 0.05], radius: 0.01}
+    regions: [{where: "(z > 1.290) & (np.sin(x * 37 + y * 23) > 0.45)", mat: frost}]

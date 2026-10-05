@@ -1,0 +1,37 @@
+# Guard shacks family (military checkpoint): a field-built plywood gate booth, 2x2, facade. White-painted
+# exterior plywood, windows on all four sides, a plank door, a cable from the antenna down the front into a
+# junction box. The roof is a weathered galvanized tin slab on a white fascia, overhanging the booth 3 px all
+# round (a `hip` at pitch 0, walls inset 5 px, `extend: -2` all round: every facing stays a 2x3 sprite).
+name: guardshacks-guardshack-ply
+description: Checkpoint booth, 2x2 h1, white-painted plywood, windows all round, wood door (art only), galvanized tin slab roof overhanging all round, antenna, cable + junction box.
+footprint: [2, 2]
+heights: [1]
+entry: facade
+seed: 433
+materials: {wall: gs_ply_white, roof: roof_tin_dull, trim: trim_white, door: door_wood}
+roof: {type: hip, pitch: 0, overhang: 5, fascia: 2, extend: {north: -2, south: -2, east: -2, west: -2}}
+parts:
+  # wood door at the west end of the front (walls are inset 5 px: x 5..27)
+  - {box: [6, 4, 0, 16, 5.5, 14], mat: trim_white, decal: true, tag: door-frame}
+  - {box: [7, 4, 1, 15, 7, 13], mat: door_wood, subtract: true, tag: door}
+  # antenna cable down the front wall into a junction box east of the window
+  - {box: [24, 4, 7, 25, 5.5, 16], mat: cable_black, decal: true, tag: cable}
+  - {box: [23, 4, 3, 26, 5, 7], mat: junction_box, tag: junction-box}
+features:
+  # front window east of the door, wide windows on the ends and the back (states per condition)
+  - {type: window, x: 10, z: 4, w: 6, h: 8, state: intact, conditions: [intact]}
+  - {type: window, x: 10, z: 4, w: 6, h: 8, state: broken, conditions: [abandoned-1, damaged]}
+  - {type: window, x: 10, z: 4, w: 6, h: 8, state: boarded, conditions: [abandoned-2]}
+  - {type: window, x: 10, z: 4, w: 6, h: 8, state: empty, conditions: [burnt]}
+  - {type: window, wall: east, x: center, z: 4, w: 12, h: 8, state: intact, conditions: [intact, abandoned-1]}
+  - {type: window, wall: east, x: center, z: 4, w: 12, h: 8, state: boarded, conditions: [abandoned-2]}
+  - {type: window, wall: east, x: center, z: 4, w: 12, h: 8, state: broken, conditions: [damaged, burnt]}
+  - {type: window, wall: west, x: center, z: 4, w: 12, h: 8, state: intact, conditions: [intact]}
+  - {type: window, wall: west, x: center, z: 4, w: 12, h: 8, state: broken, conditions: [abandoned-1, damaged]}
+  - {type: window, wall: west, x: center, z: 4, w: 12, h: 8, state: boarded, conditions: [abandoned-2]}
+  - {type: window, wall: west, x: center, z: 4, w: 12, h: 8, state: empty, conditions: [burnt]}
+  - {type: window, wall: north, x: center, z: 4, w: 14, h: 8, state: intact, conditions: [intact, abandoned-1]}
+  - {type: window, wall: north, x: center, z: 4, w: 14, h: 8, state: boarded, conditions: [abandoned-2]}
+  - {type: window, wall: north, x: center, z: 4, w: 14, h: 8, state: broken, conditions: [damaged, burnt]}
+  - {type: antenna, x: 15, y: 15, h: 12, bars: 3, w: 6}
+  - {type: roof_scatter, kinds: [stain, puddle], count: 2, seed: 4, conditions: [abandoned, damaged, burnt]}

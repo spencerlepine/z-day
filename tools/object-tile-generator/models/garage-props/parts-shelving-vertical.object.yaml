@@ -1,0 +1,48 @@
+# The parts shelving (1x2) turned to run north-south along a side wall: a short grey-green steel parts
+# rack, kraft cartons on the bottom shelf, orange and blue oil-filter boxes in the middle, small
+# spark-plug cartons on top, two fan belts hung off its front post. Collides on its footprint.
+name: parts-shelving-vertical
+description: A short grey-green steel parts rack along the side wall, cartons, boxed oil filters and spark plugs, fan belts hanging.
+cells: [1, 2]
+foot: [8, 30]
+box: [10, 22]
+shadow: {rx: 5, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  frame:  {ramp: station-steel, bands: [-0.3, 0.2, 0.7]}
+  orange: {ramp: traffic-cone-orange, bands: [-0.3, 0.2, 0.7], priority: 2}
+  blue:   {ramp: dumpster-blue, bands: [-0.3, 0.2, 0.7], priority: 2}
+  card:   {ramp: loot-cardboard-kraft, bands: [-0.3, 0.15, 0.6], priority: 2}
+  belt:   {ramp: tire-single-rubber, bands: [-0.3, 0.2, 0.7], priority: 3}
+
+groups:
+  shelf: {k: 0.0}
+  goods: {k: 0.0, join: 0.0}
+  belts: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: shelf, mat: frame, box: {c: [-0.2, 0.2, 0.5], half: [0.03, 0.03, 0.5]}}
+  - {group: shelf, mat: frame, box: {c: [0.2, 0.2, 0.5], half: [0.03, 0.03, 0.5]}}
+  - {group: shelf, mat: frame, box: {c: [-0.2, 1.3, 0.5], half: [0.03, 0.03, 0.5]}}
+  - {group: shelf, mat: frame, box: {c: [0.2, 1.3, 0.5], half: [0.03, 0.03, 0.5]}}
+  - {group: shelf, mat: frame, box: {c: [0, 0.75, 0.06], half: [0.22, 0.57, 0.02]}}
+  - {group: shelf, mat: frame, box: {c: [0, 0.75, 0.42], half: [0.22, 0.57, 0.02]}}
+  - {group: shelf, mat: frame, box: {c: [0, 0.75, 0.78], half: [0.22, 0.57, 0.02]}}
+  # bottom: kraft cartons
+  - {group: goods, mat: card, box: {c: [0, 1.0, 0.2], half: [0.15, 0.26, 0.12]}}
+  - {group: goods, mat: card, box: {c: [0, 0.48, 0.18], half: [0.14, 0.18, 0.1]}}
+  # middle: oil-filter boxes
+  - {group: goods, mat: orange, box: {c: [0, 1.15, 0.51], half: [0.1, 0.08, 0.08]}}
+  - {group: goods, mat: orange, box: {c: [0, 0.97, 0.51], half: [0.1, 0.08, 0.08]}}
+  - {group: goods, mat: blue, box: {c: [0, 0.78, 0.52], half: [0.1, 0.09, 0.09]}}
+  - {group: goods, mat: blue, box: {c: [0, 0.58, 0.52], half: [0.1, 0.09, 0.09]}}
+  - {group: goods, mat: orange, box: {c: [0, 0.4, 0.51], half: [0.1, 0.08, 0.08]}}
+  # top: small cartons
+  - {group: goods, mat: card, box: {c: [0, 1.08, 0.86], half: [0.13, 0.16, 0.06]}}
+  - {group: goods, mat: orange, box: {c: [0, 0.78, 0.85], half: [0.1, 0.1, 0.05]}}
+  - {group: goods, mat: card, box: {c: [0, 0.46, 0.87], half: [0.14, 0.14, 0.07]}}
+  # belts on the front post
+  - {group: belts, mat: belt, ellipsoid: {c: [0, 0.14, 0.7], r: [0.1, 0.02, 0.16]}}
+  - {group: belts, mat: frame, op: subtract, ellipsoid: {c: [0, 0.14, 0.7], r: [0.06, 0.05, 0.12]}}

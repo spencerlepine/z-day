@@ -1,0 +1,42 @@
+# mess-table-horizontal ransacked (4x2): the same table shoved askew, the north bench knocked crooked,
+# the south bench flipped legs-up, trays upended and dumped on the floor, chow spilled across the top.
+# Same cells and a `bbox` collider.
+name: mess-table-ransacked-horizontal
+description: A ransacked mess table shoved askew, a bench flipped over, trays dumped and chow spilled.
+cells: [4, 2]
+collider: bbox
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  tray:  {ramp: trash-can-steel, bands: [-0.3, 0.2, 0.7], priority: 2}
+  chow:  {ramp: diner-crust, bands: [-0.3, 0.2, 0.7], priority: 3}
+  rot:   {ramp: diner-rot, bands: [-0.3, 0.2, 0.7], priority: 3}
+
+instances:
+  - {include: mess-table-horizontal.object.yaml, instance: 0, foot: [31, 13], turn: 4, seed: 2}
+  - {include: mess-table-horizontal.object.yaml, instance: 1, foot: [32, 26], turn: -2, seed: 2}
+  - foot: [32, 27]
+    box: null
+    seed: 2
+    groups:
+      things: {k: 0.0}
+    parts:
+      - {group: things, mat: tray, rot: [0, 0, 30], box: {c: [-0.9, 0.5, 0.785], half: [0.2, 0.14, 0.012], radius: 0.01}}
+      - {group: things, mat: rot, ellipsoid: {c: [-0.2, 0.4, 0.79], r: [0.3, 0.12, 0.02]}}
+      - {group: things, mat: chow, ellipsoid: {c: [0.9, 0.55, 0.79], r: [0.18, 0.1, 0.02]}}
+  - {include: mess-table-horizontal.object.yaml, instance: 3, foot: [33, 30], box: [52, 3], seed: 2, turn: -3, tilt: [0, 180], pivot: [0, 0.12], sink: -0.445}
+  - foot: [8, 29]
+    box: null
+    seed: 2
+    groups:
+      floor: {k: 0.0}
+    parts:
+      - {group: floor, mat: tray, rot: [0, 0, -25], box: {c: [0, 0, 0.012], half: [0.2, 0.14, 0.012], radius: 0.01}}
+      - {group: floor, mat: chow, ellipsoid: {c: [0.05, 0.0, 0.025], r: [0.08, 0.06, 0.015]}}
+  - foot: [57, 29]
+    box: null
+    seed: 2
+    groups:
+      floor: {k: 0.0}
+    parts:
+      - {group: floor, mat: tray, rot: [0, 0, 40], box: {c: [0, 0, 0.012], half: [0.2, 0.14, 0.012], radius: 0.01}}

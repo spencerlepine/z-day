@@ -1,0 +1,37 @@
+# Vents family (military / lab): the ventilation-shaft housing over the underground lab, a squat poured-concrete
+# box, 2x2, facade. Formwork-panel walls with louvred steel grilles on every side, a yellow warning plate, conduit
+# into a junction box. Flat concrete slab roof: one big exhaust fan housing and two whirlybirds.
+name: vents-vent-concrete
+description: Ventilation-shaft housing, 2x2 h1, poured concrete, louvred steel grilles on every wall, warning plate, flat concrete roof with a big exhaust fan and 2 turbine vents.
+footprint: [2, 2]
+heights: [1]
+entry: facade
+seed: 491
+materials: {wall: concrete, roof: lab_roof_concrete, trim: trim_concrete, door: door_metal}
+roof: {type: flat, fascia: 3, parapet: 2, rim: 2, storey_band: 0}
+parts:
+  # louvred grille on the front, warning plate east of it
+  - {box: [3, -1, 2, 19, 0.5, 12], mat: trim_galv, decal: true, tag: vent-frame}
+  - {box: [4, -1, 3, 18, 1, 11], mat: louvre, subtract: true, tag: vent-louvre}
+  - {box: [22, -1, 5, 29, 0.5, 11], mat: sign_warning, decal: true, tag: warning-plate}
+  # louvred grilles on both ends and the back
+  - {box: [31.5, 6, 2, 33, 26, 12], mat: trim_galv, decal: true, tag: vent-frame}
+  - {box: [31, 7, 3, 33, 25, 11], mat: louvre, subtract: true, tag: vent-louvre}
+  - {box: [-1, 6, 2, 0.5, 26, 12], mat: trim_galv, decal: true, tag: vent-frame}
+  - {box: [-1, 7, 3, 1, 25, 11], mat: louvre, subtract: true, tag: vent-louvre}
+  - {box: [8, 31.5, 2, 28, 33, 12], mat: trim_galv, decal: true, tag: vent-frame}
+  - {box: [9, 31, 3, 27, 33, 11], mat: louvre, subtract: true, tag: vent-louvre}
+  # conduit up the back into a junction box
+  - {box: [3, 31.5, 0, 4, 33, 9], mat: cable_black, decal: true, tag: conduit}
+  - {box: [1, 32, 9, 6, 33, 13], mat: junction_box, tag: junction-box}
+  # the fan's blades seen through the grille (a cross through the hub)
+  - {box: [7, 11.5, "deck+2", 15, 12.5, "deck+3.5"], mat: door_metal, decal: true, tag: fan-blade}
+  - {box: [10.5, 8, "deck+2", 11.5, 16, "deck+3.5"], mat: door_metal, decal: true, tag: fan-blade}
+features:
+  # roof kit: the big exhaust fan, two whirlybirds on the east side
+  - {type: vent_fan, x: 4, y: 5, w: 14, d: 14, h: 4, mat: trim_galv, conditions: [intact, abandoned-1, damaged]}
+  - {type: vent_fan, x: 4, y: 5, w: 14, d: 14, h: 4, mat: pipe_rust, conditions: [abandoned-2, burnt]}
+  - {type: turbine_vent, x: 21, y: 6}
+  - {type: turbine_vent, x: 21, y: 19}
+  - {type: roof_scatter, kinds: [roof_rocks, puddle, stain], count: 1, seed: 3, conditions: [abandoned, damaged, burnt]}
+  - {type: weather, kind: grime, conditions: [abandoned]}

@@ -1,0 +1,38 @@
+# The vestry wardrobe ransacked (1x2): vestry-wardrobe with one door wrenched off and the other
+# swung wide, the dark inside rifled, a yellowed linen vestment hanging half off its rail and a
+# wine-red stole dropped in a heap at the foot. Same cells, foot and collider.
+name: vestry-wardrobe-ransacked
+description: The oak vestment wardrobe ransacked, a door wrenched off, a vestment hanging half out and a red stole dropped at its foot.
+cells: [1, 2]
+foot: [8, 30]
+box: [14, 11]
+shadow: {rx: 7, ry: 2, dy: -1}
+seed: 2
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  oak:    {ramp: church-oak, bands: [-0.3, 0.15, 0.6]}
+  hole:   {ramp: oil_slick, bands: [0.9, 0.95, 0.99], priority: 2}
+  door:   {ramp: church-oak, bands: [-0.6, -0.1, 0.35], priority: 2}
+  linen:  {ramp: church-linen, bands: [-0.3, 0.15, 0.6], priority: 3}
+  velvet: {ramp: church-velvet, bands: [-0.3, 0.15, 0.6], priority: 3}
+
+groups:
+  body: {k: 0.0}
+  door: {k: 0.0, join: 0.0}
+  cloth: {k: 0.03, join: 0.0}
+
+parts:
+  - group: body
+    mat: oak
+    box: {c: [0, 0.4, 0.74], half: [0.42, 0.3, 0.68], radius: 0.015}
+    regions:
+      - {where: "(y < 0.13) & (abs(x) < 0.37) & (z > 0.12) & (z < 1.36)", mat: hole}
+  - {group: body, mat: oak, box: {c: [0, 0.4, 0.04], half: [0.44, 0.32, 0.04], radius: 0.01}}
+  - {group: body, mat: oak, box: {c: [0, 0.4, 1.44], half: [0.45, 0.33, 0.035], radius: 0.01}}
+  # the vestment slipping off its rail, hanging out of the opening
+  - {group: cloth, mat: linen, rot: [8, 0, 0], box: {c: [-0.12, 0.12, 0.85], half: [0.17, 0.04, 0.42], radius: 0.03}, noise: {amp: 0.02, freq: 9}}
+  # the east door hanging ajar on its hinge
+  - {group: door, mat: door, rot: [0, -35, 0], box: {c: [0.27, 0.0, 0.74], half: [0.17, 0.015, 0.6]}}
+  # the stole dropped in a heap at the foot
+  - {group: cloth, mat: velvet, ellipsoid: {c: [0.1, 0.04, 0.04], r: [0.22, 0.05, 0.04]}, noise: {amp: 0.02, freq: 10, seed: 3}}

@@ -1,0 +1,32 @@
+# Floor candles (1x1): a cluster of five squat tallow pillar candles burnt to different heights,
+# three still lit, standing in a dark pooled crust of melted wax and soot on the floor. Generic: a chapel's votive
+# corner, a desecrated altar's ritual ring, the mausoleum's crypt. Walk-round, collides on a small foot.
+name: floor-candles
+description: A cluster of squat tallow candles on the floor, three still burning, in a crust of melted wax.
+cells: [1, 1]
+foot: [8, 13]
+box: [8, 4]
+shadow: {rx: 5, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  wax:    {ramp: church-wax, bands: [-0.2, 0.5]}
+  pool:   {ramp: church-oak, bands: [-0.3, 0.15, 0.6]}
+  flame:  {ramp: church-flame, bands: [-0.6, 0.2], priority: 4}
+
+groups:
+  pool: {k: 0.0}
+  candles: {k: 0.0, join: 0.0}
+  flames: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: pool, mat: pool, ellipsoid: {c: [0, 0.1, 0.0], r: [0.36, 0.22, 0.02]}, noise: {amp: 0.03, freq: 10}}
+  - {group: candles, mat: wax, cone: {a: [-0.17, 0.2, 0], b: [-0.17, 0.2, 0.3], r1: 0.07, r2: 0.065}}
+  - {group: candles, mat: wax, cone: {a: [0.08, 0.22, 0], b: [0.08, 0.22, 0.2], r1: 0.075, r2: 0.07}}
+  - {group: candles, mat: wax, cone: {a: [0.25, 0.08, 0], b: [0.25, 0.08, 0.12], r1: 0.06, r2: 0.055}}
+  - {group: candles, mat: wax, cone: {a: [-0.05, 0.02, 0], b: [-0.05, 0.02, 0.16], r1: 0.065, r2: 0.06}}
+  - {group: candles, mat: wax, cone: {a: [-0.27, -0.0, 0], b: [-0.27, 0.0, 0.08], r1: 0.05, r2: 0.05}}
+  - {group: flames, mat: flame, ellipsoid: {c: [-0.17, 0.2, 0.36], r: [0.03, 0.03, 0.06]}}
+  - {group: flames, mat: flame, ellipsoid: {c: [0.08, 0.22, 0.26], r: [0.03, 0.03, 0.06]}}
+  - {group: flames, mat: flame, ellipsoid: {c: [-0.05, 0.02, 0.22], r: [0.03, 0.03, 0.06]}}

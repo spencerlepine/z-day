@@ -1,0 +1,56 @@
+# The big rolling tool chest (2x2): a chipped red mechanic's roll cab on casters, a stack of drawers
+# with steel pull bars on its front, a top chest of shallow drawers on it, a few wrenches and a rag
+# left on the lid. A prop (the lootable container is the toolbox); collides on its footprint (bottom row).
+name: tool-chest-rolling
+description: A big chipped red rolling tool chest, drawers with steel pulls, a top chest, wrenches and a rag on the lid.
+cells: [2, 2]
+foot: [16, 29]
+box: [26, 8]
+shadow: {rx: 13, ry: 2, dy: -2}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  paint:  {ramp: fire-hydrant-red, bands: [-0.3, 0.2, 0.7]}
+  gap:    {ramp: cabin-iron, bands: [-0.3, 0.2, 0.7], priority: 2}
+  steel:  {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 3}
+  caster: {ramp: tire-single-rubber, bands: [-0.3, 0.2, 0.7], priority: 2}
+  rag:    {ramp: house-grime, bands: [-0.3, 0.2, 0.7], priority: 2}
+
+groups:
+  cab: {k: 0.0}
+  top: {k: 0.0, join: 0.0}
+  trim: {k: 0.0, join: 0.0}
+
+parts:
+  # casters, the roll cab with its drawer seams, the top chest
+  - {group: cab, mat: caster, box: {c: [-0.64, 0.12, 0.05], half: [0.05, 0.05, 0.05]}}
+  - {group: cab, mat: caster, box: {c: [0.64, 0.12, 0.05], half: [0.05, 0.05, 0.05]}}
+  - {group: cab, mat: caster, box: {c: [-0.64, 0.44, 0.05], half: [0.05, 0.05, 0.05]}}
+  - {group: cab, mat: caster, box: {c: [0.64, 0.44, 0.05], half: [0.05, 0.05, 0.05]}}
+  - group: cab
+    mat: paint
+    box: {c: [0, 0.29, 0.5], half: [0.72, 0.22, 0.4], radius: 0.02}
+    regions:
+      - {where: "(y < 0.1) & ((abs(z - 0.3) < 0.015) | (abs(z - 0.5) < 0.015) | (abs(z - 0.66) < 0.015) | (abs(z - 0.78) < 0.015) | (abs(x) < 0.012))", mat: gap}
+  - group: top
+    mat: paint
+    box: {c: [0, 0.31, 1.07], half: [0.66, 0.19, 0.17], radius: 0.02}
+    regions:
+      - {where: "(y < 0.14) & ((abs(z - 1.0) < 0.015) | (abs(z - 1.11) < 0.015))", mat: gap}
+  # steel pull bars, one per drawer
+  - {group: trim, mat: steel, box: {c: [-0.36, 0.06, 0.82], half: [0.26, 0.02, 0.012]}}
+  - {group: trim, mat: steel, box: {c: [0.36, 0.06, 0.82], half: [0.26, 0.02, 0.012]}}
+  - {group: trim, mat: steel, box: {c: [-0.36, 0.06, 0.7], half: [0.26, 0.02, 0.012]}}
+  - {group: trim, mat: steel, box: {c: [0.36, 0.06, 0.7], half: [0.26, 0.02, 0.012]}}
+  - {group: trim, mat: steel, box: {c: [-0.36, 0.06, 0.54], half: [0.26, 0.02, 0.012]}}
+  - {group: trim, mat: steel, box: {c: [0.36, 0.06, 0.54], half: [0.26, 0.02, 0.012]}}
+  - {group: trim, mat: steel, box: {c: [-0.36, 0.06, 0.34], half: [0.26, 0.02, 0.012]}}
+  - {group: trim, mat: steel, box: {c: [0.36, 0.06, 0.34], half: [0.26, 0.02, 0.012]}}
+  - {group: trim, mat: steel, box: {c: [0, 0.1, 1.15], half: [0.5, 0.02, 0.012]}}
+  - {group: trim, mat: steel, box: {c: [0, 0.1, 1.04], half: [0.5, 0.02, 0.012]}}
+  # side handle, wrenches and a rag on the lid
+  - {group: trim, mat: steel, cone: {a: [0.76, 0.18, 0.86], b: [0.76, 0.4, 0.86], r1: 0.025, r2: 0.025}}
+  - {group: trim, mat: steel, cone: {a: [-0.4, 0.26, 1.26], b: [-0.05, 0.34, 1.26], r1: 0.025, r2: 0.025}}
+  - {group: trim, mat: steel, cone: {a: [-0.35, 0.36, 1.26], b: [-0.02, 0.24, 1.26], r1: 0.022, r2: 0.022}}
+  - {group: trim, mat: rag, ellipsoid: {c: [0.36, 0.3, 1.26], r: [0.16, 0.1, 0.03]}, noise: {amp: 0.015, freq: 12}}

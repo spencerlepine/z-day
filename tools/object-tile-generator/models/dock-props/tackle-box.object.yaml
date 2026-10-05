@@ -1,0 +1,34 @@
+# A tackle box (1x1): a green steel cantilever fishing tackle box on the dock planks, latched, its
+# carry handle up, a rod's cork grip leaning beside it. Collides on its footprint. The lootable
+# tackle is the room's TOOLBOX containers; this is a prop.
+name: tackle-box
+description: A green steel tackle box, latched, a fishing rod's cork grip leaning against it.
+cells: [1, 1]
+foot: [8, 14]
+box: [10, 5]
+shadow: {rx: 5, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  case:  {ramp: dumpster-green, bands: [-0.3, 0.2, 0.7]}
+  steel: {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 2}
+  cork:  {ramp: cut_wood, bands: [-0.3, 0.3], priority: 2}
+  rod:   {ramp: tire-single-rubber, bands: [-0.3, 0.2, 0.7], priority: 3}
+
+groups:
+  box: {k: 0.0}
+  gear: {k: 0.0, join: 0.0}
+
+parts:
+  - group: box
+    mat: case
+    box: {c: [-0.04, 0.3, 0.13], half: [0.26, 0.13, 0.13], radius: 0.02}
+    regions:
+      - {where: "abs(z - 0.2) < 0.012", mat: steel}
+      - {where: "(abs(x + 0.04) < 0.035) & (y < 0.2)", mat: steel}
+  - {group: gear, mat: steel, box: {c: [-0.04, 0.3, 0.3], half: [0.1, 0.02, 0.02]}}
+  - {group: gear, mat: steel, box: {c: [-0.13, 0.3, 0.27], half: [0.015, 0.02, 0.03]}}
+  - {group: gear, mat: steel, box: {c: [0.05, 0.3, 0.27], half: [0.015, 0.02, 0.03]}}
+  - {group: gear, mat: cork, cone: {a: [0.3, 0.12, 0.02], b: [0.32, 0.3, 0.2], r1: 0.035, r2: 0.035}}
+  - {group: gear, mat: rod, cone: {a: [0.32, 0.3, 0.2], b: [0.34, 0.42, 0.42], r1: 0.02, r2: 0.015}}

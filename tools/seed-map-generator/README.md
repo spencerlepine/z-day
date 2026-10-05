@@ -61,8 +61,8 @@ scripts); everything else is in `lib/`, one module per phase, imported in a one-
 | `lib/river.mjs` | a RIVER chunk's own river: `riverCourse`, `layRiver`, `sealRiver` |
 | `lib/area-content.mjs` | a FOREST_PATH's trail (`planAreaTrail`) and a forest's groves (`planGroves`, `placeGroves`) |
 | `lib/interiors.mjs` | indoor `*_room` generation |
-| `lib/floors.mjs` | indoor floor sets (`CONFIG.floorSets`, `paintZoneFloors`): a floor material per named zone (`skinZones` per skin), an entry doormat by the front door, rugs, painted stall lines and stamps on `ground-overlay`, stain/debris decals on `ground-decor`, per skin |
-| `lib/furniture.mjs` | indoor furniture sets (`CONFIG.furnitureSets`, `placeZoneFurniture`): `house-furniture` / `trailer-furniture` / `cabin-furniture` / `motel-furniture` / `garage-props` / `retail-props` pieces per named zone on `objects` (a piece's `sheet` overrides the set's) — against the back or a side wall, beside or in front of another piece, or free-standing — the skin swapping in ransacked variants; never strands floor or a doorway |
+| `lib/floors.mjs` | indoor floor sets (`CONFIG.floorSets`, `paintZoneFloors`): a floor material per named zone (`skinZones` per skin), an entry doormat by the front door, rugs, painted stall lines (or one center line, either axis), an aisle carpet runner down the door's column and stamps on `ground-overlay`, stain/debris decals on `ground-decor`, per skin; `paintFrontingMats` lays `fronting` mats in front of named furniture after the furniture pass |
+| `lib/furniture.mjs` | indoor furniture sets (`CONFIG.furnitureSets`, `placeZoneFurniture`): `house-furniture` / `trailer-furniture` / `cabin-furniture` / `motel-furniture` / `station-furniture` / `garage-props` / `retail-props` / `diner-props` / `dock-props` / `church-props` / `police-props` pieces per named zone on `objects` (a piece's `sheet` overrides the set's) — against the back, a side or the south wall, beside, in front of or at the foot of another piece, or free-standing, optionally kept off or centred on the front door's column (`doorColumn`) — the skin swapping in ransacked variants; never strands floor or a doorway |
 | `lib/plateaus.mjs` | raised ground and holes: level maps (1–3 levels per area type, holes with dirt floors), vertical cliffs (`growCliff`: 2–3 rows with the rock bump at the foot, on the ground, on a slope hill or with a terrace on top), ledge pieces by key from `tools/ledge-tile-generator/ledges.keys.json` (cliff keys near a cliff), and a stair per step — a south stair takes a whole cliff face; stone, dirt or log, or a weighted roll of them per plateau (`CONFIG.plateaus`, `cliffs` and `stairStyle` per area type); each plateau's ground (`ground`: grass, or a patch of rock, gravel, dirt, dead grass, bog, snow or ash planned under it, drawn in that ledge material; `overgrownChance`; `rooms[].plateaus` per chunk), and `skinPlateaus` redraws pieces on forest floor or desert sand in their material |
 | `lib/sunken-water.mjs` | sunken water: a chunk's ponds of `minCells`+ drawn below the ground behind a half-height bank or a 2-3 row cliff (`CONFIG.sunkenWater`, `kinds` per area type), every cell the full water tile and the bank pieces by key from `tools/ledge-tile-generator/water-ledges.keys.json`; a pond that can't be drawn (shape, mixed shore, crowded, a key the sheet lacks) stays flat, as do the world's lakes and rivers and swamp water |
 | `lib/room.mjs` | `generateRoom`, center variants, biome object placement, boss |
@@ -430,9 +430,22 @@ bounds, so containers and props line its walls. A sheet's `interiorKind` (or per
 names the house kind behind its door — the detached garage, the two-box cabin's `cabin-shed` (the cabin
 plus its side `shed` zone, `CONFIG.cabinInteriors.kindFloorplans`), the gas station's `kiosk`
 (`CONFIG.kioskInteriors`; until that sheet ships, a Town Center interior rolls one `chance` of the time),
-the `buildings-ranger` sheet's `ranger-station` (`CONFIG.rangerInteriors`: office, bunk room, lookout storage).
+the `buildings-ranger` sheet's `ranger-station` (`CONFIG.rangerInteriors`: office, bunk room, lookout storage),
+the `buildings-shanties` sheet's `shanty` (`CONFIG.shantyInteriors`: one cramped dirt-floor room).
 A chunk's `rooms[].interiorKinds` (sheet -> kind) overrides it there: Southern Fields' homes lead into a
 `farmhouse` (`CONFIG.farmhouseInteriors` — the house floorplans with farm floor / wall / furniture sets).
+A sheet with `anchor: 'water-north'` (`buildings-boathouses`) is stood on a shore instead of a random spot:
+planned water (`plannedWaterMask`) right across the row north of its footprint, under the roof, the back of
+the footprint allowed out over it, inside a full `waterMinCore`² square of planned water, the door row and its
+approach dry, off fords (`plan.keepDry`); the water under the sprite and that core are laid as plan floor, and
+`eraseWaterWithoutCore` keeps any pond holding plan-floor water, so the clean-up keeps the shore. No shore in
+the chunk: nothing is placed.
+A sheet with `anchor: 'opening'` (`buildings-guardshacks`, a checkpoint booth) stands beside a way in
+(`openingSpots`): its sprite and `spacing` ring free, the ring clear of every road cell (each opening's trail
+inside the playable edge and its arrival, the two cells below a wall door) and the sprite at most two cells past
+it. No such spot: a random spot, as any sheet's.
+A sheet's `companions` (sheet -> chance) stand a small building beside or behind it (an outhouse by a cabin, a
+mausoleum by a church); an enterable companion's door joins the door cells after its anchor's own.
 
 **Wall compounds** (`placeWallCompounds`) are the large rectangular enclosures — parking
 lots, walled yards, and the alleys between a pair of them. They replaced free-floating

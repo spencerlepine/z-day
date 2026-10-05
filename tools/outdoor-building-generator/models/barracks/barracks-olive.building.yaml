@@ -1,0 +1,23 @@
+# Barracks family (military checkpoints): the same Cold War single-storey barracks in olive-drab paint with
+# white trim, a cinder-block furnace chimney, weathered galvanized tin gable, turbine vent row on the ridge.
+name: barracks-barracks-olive
+description: Army barracks, 8x3 h1, olive-drab clapboard, white trim, concrete footing + stoop, dull tin gable, turbine vent row, block chimney, vent pipes.
+footprint: [8, 3]
+heights: [1]
+entry: enter
+seed: 372
+materials: {wall: siding_olive, roof: roof_tin_dull, trim: trim_white, door: door_wood}
+roof: {type: gable, ridge: x, pitch: 0.3, overhang: 2}
+door: {x: 67, w: 10, h: 13, sill: 2}
+windows: {spacing: 14, w: 7, h: 7, z: 5, walls: [south, north, east, west]}
+parts:
+  - {box: [-1, -1, 0, 129, 49, 2], mat: block_base, decal: true, tag: footing}
+  - {box: [63, 0, 0, 81, 2, 2], mat: trim_concrete, tag: stoop}
+features:
+  - {type: turbine_vent, x: 21, y: 19}
+  - {type: turbine_vent, x: 53, y: 19}
+  - {type: turbine_vent, x: 101, y: 19}
+  - {type: chimney, x: 84, y: 30, w: 6, d: 5, h: 7, mat: cinder_block}
+  - {type: vent_pipe, x: 38, y: 32, h: 4}
+  - {type: vent_pipe, x: 116, y: 32, h: 4}
+  - {type: roof_scatter, kinds: [stain, moss_patch], count: 3, seed: 7, conditions: [abandoned]}

@@ -1,0 +1,38 @@
+# Auto shops family (industrial, downtown edge): a '90s independent repair garage. White-painted cinder
+# block, red stripe, office at the west end (steel door = the real door, storefront window), two roll-up
+# bays: the west one run up (dark bay, oil on the floor), the east one down. Sign board along the fascia over the bays.
+name: autoshops-block-white
+description: Auto repair shop, 6x3 h1, white-painted cinder block, flat tar, west office + 2 bays (west open).
+footprint: [6, 3]
+heights: [1]
+entry: enter
+seed: 321
+materials: {wall: block_white, roof: roof_tar, trim: trim_concrete, door: door_metal}
+roof: {type: flat, fascia: 3, parapet: 2, rim: 2}
+door: {x: 3, w: 9, h: 11}
+windows: {spacing: 22, w: 8, h: 5, z: 4, walls: [east, west, north]}
+parts:
+  - {box: [0, -1, 12.5, 96, 1, 15.9], mat: stripe_red, decal: true, tag: fascia-stripe}
+  - {box: [38, -1, 12.5, 92, 1, 15.9], mat: sign_blue_dark, decal: true, tag: sign-fascia}
+  - {box: [34, -1, 0, 64, 3, 12], mat: trim_galv, decal: true, tag: bay-frame-open}
+  - {box: [36, -1, 1, 62, 16, 8], mat: void, subtract: true, tag: bay-open}
+  - {box: [36, -1, 8, 62, 0.5, 11], mat: door_rollup, decal: true, tag: bay-door-up}
+  - {box: [40, 0.5, 0, 50, 5, 1.5], mat: oil_stain, decal: true, tag: oil}
+  - {box: [53, 2, 0, 58, 5, 1.5], mat: oil_stain, decal: true, tag: oil}
+  - {box: [36, 0, 0, 62, 16, 1.5], mat: bay_floor, decal: true, tag: bay-floor}
+  - {box: [66, -1, 0, 96, 3, 12], mat: trim_galv, decal: true, tag: bay-frame-shut}
+  - {box: [68, -1, 1, 94, 3, 11], mat: door_rollup, subtract: true, tag: bay-door-shut}
+features:
+  - {type: window, x: 16, z: 3, w: 14, h: 6, state: intact, conditions: [intact]}
+  - {type: window, x: 16, z: 3, w: 14, h: 6, state: broken, conditions: [abandoned-1]}
+  - {type: window, x: 16, z: 3, w: 14, h: 6, state: boarded, conditions: [abandoned-2]}
+  - {type: window, x: 16, z: 3, w: 14, h: 6, state: broken, conditions: [damaged]}
+  - {type: window, x: 16, z: 3, w: 14, h: 6, state: empty, conditions: [burnt]}
+  - {type: window, x: 16, z: 3, w: 14, h: 6, state: boarded, conditions: [collapsed]}
+  - {type: ac_unit, x: 8, y: 26}
+  - {type: vent_fan, x: 44, y: 30}
+  - {type: turbine_vent, x: 62, y: 32}
+  - {type: turbine_vent, x: 76, y: 32}
+  - {type: vent_pipe, x: 22, y: 16}
+  - {type: stain, x: 56, y: 10, w: 14, d: 8, conditions: [abandoned]}
+  - {type: puddle, x: 24, y: 34, w: 10, d: 6, conditions: [abandoned]}

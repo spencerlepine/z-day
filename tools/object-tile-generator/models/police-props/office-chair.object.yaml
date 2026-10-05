@@ -1,0 +1,38 @@
+# The office swivel chair (1x1): a 90s charcoal-blue fabric task chair on a black five-star base with
+# casters, a gas column, a padded seat and a tall back on the north side (facing south), short black
+# armrests. Its origin is the seat's centre, like the cabin chair. Collides on its footprint. Base for
+# office-chair-toppled.
+name: office-chair
+description: A charcoal-blue fabric office swivel chair on a black five-star caster base.
+cells: [1, 1]
+foot: [8, 13]
+box: [8, 5]
+shadow: {rx: 5, ry: 2, dy: 0}
+seed: 1
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  fabric: {ramp: house-bedding, bands: [-0.3, 0.15, 0.6]}
+  black:  {ramp: house-plastic, bands: [-0.3, 0.2, 0.7]}
+  chrome: {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 2}
+
+groups:
+  base: {k: 0.0}
+  seat: {k: 0.02, join: 0.0}
+  back: {k: 0.0, join: 0.0}
+
+parts:
+  # five-star base and casters
+  - {group: base, mat: black, cone: {a: [0, 0, 0.06], b: [0, 0.2, 0.04], r1: 0.025, r2: 0.022}}
+  - {group: base, mat: black, cone: {a: [0, 0, 0.06], b: [0.19, 0.06, 0.04], r1: 0.025, r2: 0.022}}
+  - {group: base, mat: black, cone: {a: [0, 0, 0.06], b: [-0.19, 0.06, 0.04], r1: 0.025, r2: 0.022}}
+  - {group: base, mat: black, cone: {a: [0, 0, 0.06], b: [0.12, -0.16, 0.04], r1: 0.025, r2: 0.022}}
+  - {group: base, mat: black, cone: {a: [0, 0, 0.06], b: [-0.12, -0.16, 0.04], r1: 0.025, r2: 0.022}}
+  - {group: base, mat: chrome, cone: {a: [0, 0, 0.06], b: [0, 0, 0.34], r1: 0.03, r2: 0.03}}
+  # padded seat and armrests
+  - {group: seat, mat: fabric, box: {c: [0, 0, 0.38], half: [0.18, 0.17, 0.04], radius: 0.03}}
+  - {group: seat, mat: black, box: {c: [-0.19, 0.02, 0.48], half: [0.025, 0.11, 0.02]}}
+  - {group: seat, mat: black, box: {c: [0.19, 0.02, 0.48], half: [0.025, 0.11, 0.02]}}
+  # the tall back on the north side
+  - {group: back, mat: black, box: {c: [0, 0.16, 0.46], half: [0.03, 0.02, 0.06]}}
+  - {group: back, mat: fabric, rot: [-8, 0, 0], box: {c: [0, 0.17, 0.61], half: [0.16, 0.04, 0.13], radius: 0.04}}

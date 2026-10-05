@@ -1,0 +1,40 @@
+# The flag on a pole stand (1x2): a faded national flag hanging limp in its folds from an indoor
+# brass-tipped pole on a weighted steel stand, the red and white stripes grimed, the navy canton at
+# the hoist. Generic: barracks CO office, command building, armory, police chief. Collides on its
+# foot. Base for flag-stand-toppled.
+name: flag-stand
+description: A faded flag hanging limp from a brass-tipped pole on a weighted steel floor stand.
+cells: [1, 2]
+foot: [8, 30]
+box: [8, 5]
+shadow: {rx: 4, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.08, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+materials:
+  pole:   {ramp: cabin-pine, bands: [-0.3, 0.3, 0.9]}
+  brass:  {ramp: church-brass, bands: [-0.3, 0.2, 0.7], priority: 3}
+  stand:  {ramp: cabin-iron, bands: [-0.3, 0.3, 0.8]}
+  red:    {ramp: mailbox-flag, bands: [-0.3, 0.15, 0.6]}
+  white:  {ramp: house-enamel, bands: [-0.3, 0.15, 0.6], priority: 2}
+  navy:   {ramp: military-flag-navy, bands: [-0.3, 0.15, 0.6], priority: 2}
+
+groups:
+  stand: {k: 0.0}
+  flag: {k: 0.03, join: 0.0}
+  top: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: stand, mat: stand, cone: {a: [0, 0.3, 0.0], b: [0, 0.3, 0.06], r1: 0.13, r2: 0.09}}
+  - {group: stand, mat: pole, cone: {a: [0, 0.3, 0.05], b: [0, 0.3, 1.72], r1: 0.03, r2: 0.03}}
+  - {group: top, mat: brass, ellipsoid: {c: [0, 0.3, 1.79], r: [0.04, 0.04, 0.07]}}
+  # the flag hanging limp in folds off the pole
+  - group: flag
+    mat: red
+    box: {c: [0.19, 0.28, 1.25], half: [0.17, 0.035, 0.42], radius: 0.02}
+    noise: {amp: 0.025, freq: 10, seed: 3}
+    regions:
+      - {where: "(z > 1.42) & (x < 0.22)", mat: navy}
+      - {where: "(np.floor(z * 11) % 2 == 0)", mat: white}
+  - {group: flag, mat: red, cone: {a: [0.1, 0.27, 1.6], b: [0.18, 0.25, 0.86], r1: 0.05, r2: 0.04}, noise: {amp: 0.02, freq: 12, seed: 4},
+     regions: [{where: "(z > 1.42) & (x < 0.22)", mat: navy}, {where: "(np.floor(z * 11) % 2 == 0)", mat: white}]}

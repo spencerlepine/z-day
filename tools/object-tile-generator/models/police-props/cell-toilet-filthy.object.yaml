@@ -1,0 +1,50 @@
+# The cell toilet filthy (1x1): cell-toilet left to rot, grime streaked down the stainless chase and a
+# crack split across its dented front, the bowl stained black-brown, a dried puddle of filth on the
+# floor at its foot. Same footprint and collider.
+name: cell-toilet-filthy
+description: The stainless cell toilet-sink combo filthy, grime-streaked, cracked, its bowl stained black.
+cells: [1, 1]
+foot: [8, 14]
+box: [10, 6]
+shadow: {rx: 5, ry: 2, dy: -2}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  steel:  {ramp: payphone-steel, bands: [-0.6, -0.2, 0.35]}
+  grime:  {ramp: house-grime, bands: [-0.3, 0.2, 0.7], priority: 2}
+  crack:  {ramp: oil_slick, bands: [0.9, 0.95, 0.99], priority: 3}
+  bowl:   {ramp: house-grime, bands: [0.3, 0.7, 1.1], priority: 2}
+  button: {ramp: radio-panel, bands: [-0.3, 0.2, 0.7], priority: 3}
+  puddle: {ramp: puddle_mud, priority: 1}
+
+groups:
+  floor: {k: 0.0}
+  unit: {k: 0.0, join: 0.0}
+  bowl: {k: 0.03, join: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: floor, mat: puddle, ellipsoid: {c: [-0.12, 0.06, 0.0], r: [0.2, 0.08, 0.012]}, noise: {amp: 0.02, freq: 10}}
+  # the chase unit, grime streaked down its front, a crack across it
+  - group: unit
+    mat: steel
+    box: {c: [0, 0.42, 0.27], half: [0.26, 0.1, 0.27], radius: 0.02}
+    regions:
+      - {where: "(z > 0.52) & (abs(x) < 0.15) & (abs(y - 0.4) < 0.06)", mat: bowl}
+      - {where: "(y < 0.34) & (((np.abs(np.sin(x * 47 + 1)) > 0.8) & (z > 0.18 + 0.25 * np.abs(np.sin(x * 13)))) | (z > 0.47))", mat: grime}
+      - {where: "(y < 0.34) & (np.abs(z - 0.38 + (x - 0.05) * 0.9) < 0.018) & (x > -0.2)", mat: crack}
+  - {group: bits, mat: button, box: {c: [0.18, 0.47, 0.55], half: [0.03, 0.03, 0.015]}}
+  - {group: bits, mat: steel, box: {c: [0, 0.48, 0.57], half: [0.025, 0.025, 0.025]}}
+  # the lidless bowl, stained, grime round its rim
+  - group: bowl
+    mat: steel
+    cone: {a: [0, 0.2, 0.0], b: [0, 0.2, 0.18], r1: 0.1, r2: 0.12}
+    regions:
+      - {where: "z < 0.06", mat: grime}
+  - group: bowl
+    mat: steel
+    ellipsoid: {c: [0, 0.2, 0.22], r: [0.18, 0.18, 0.06]}
+    regions:
+      - {where: "(z > 0.24) & (x**2 / 0.013 + (y - 0.18)**2 / 0.015 < 1)", mat: bowl}
+      - {where: "(z < 0.24) & (np.abs(np.sin(x * 40)) > 0.75)", mat: grime}

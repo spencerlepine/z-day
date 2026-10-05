@@ -239,8 +239,14 @@ export function generateRoom(roomConfig, allRooms, roomIdx, connections, interio
   // is what turns one into a walled yard rather than an empty lot.
   const buildingRects = [];
   const buildingSheets = new Set();
+  // The ways in, for an `anchor: 'opening'` sheet (a checkpoint booth): each opening's trail inside the
+  // playable edge and its arrival, the two cells punched below a wall door.
+  const roads = [
+    ...openings.flatMap((o) => [...o.trail.flat().filter((c) => interior.mask[idx(c.x, c.y, width)]), o.arrival]),
+    ...placedDoors.flatMap((d) => [{ x: d.x, y: d.y + 1 }, { x: d.x, y: d.y + 2 }]),
+  ];
   const buildingDoorCells = placeBuildings(structureLayer, width, height, occupancy, interior, plan,
-    { perRoom: roomConfig.buildings ?? profile.structures.buildings, storeys: profile.structures.storeys, art: roomConfig.art ?? profile.structures.art, lots: trail?.lot ? [trail.lot] : [],
+    { perRoom: roomConfig.buildings ?? profile.structures.buildings, storeys: profile.structures.storeys, art: roomConfig.art ?? profile.structures.art, lots: trail?.lot ? [trail.lot] : [], landmarks: roomConfig.landmarks ?? [], roads,
       // A water-edge sheet's shore (`anchor` in `CONFIG.buildings.sheets`): the planned water and the margin reserved round it.
       shore: { wet: plannedWaterMask(width, height, interior, biomeGround, plan), reserve: waterReserve } }, buildingRects, buildingSheets);
   // `rooms[].interiorKinds` (sheet -> house kind): this chunk's doors of that sheet lead into that kind

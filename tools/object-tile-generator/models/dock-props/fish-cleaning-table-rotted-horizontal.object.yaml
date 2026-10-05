@@ -1,0 +1,35 @@
+# The fish-cleaning table rotted (2x1): the east front leg rotted through, the top sagging down to
+# the planks at that corner (the whole table `tilt`ed about its west end), green-black mould across the old stains,
+# the bucket rusted on the shelf. Collides on its footprint.
+name: fish-cleaning-table-rotted-horizontal
+description: A rotted fish-cleaning table slumped on a broken leg, its mouldy top sagging to the planks.
+cells: [2, 1]
+foot: [16, 15]
+box: [28, 5]
+shadow: {rx: 14, ry: 2, dy: -1}
+seed: 1
+tilt: [-14, 0]
+pivot: [-0.9, 0.3]
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  top:    {ramp: swamp_dead_trees_wood, bands: [-0.5, -0.1, 0.4]}
+  leg:    {ramp: farm-fence-stake, bands: [-0.3, 0.2, 0.7]}
+  mould:  {ramp: diner-rot, bands: [-0.3, 0.2, 0.7], priority: 2}
+  pail:   {ramp: lamp_post_rust, bands: [-0.3, 0.2, 0.7], priority: 2}
+
+groups:
+  table: {k: 0.0}
+  gear: {k: 0.0, join: 0.0}
+
+parts:
+  - group: table
+    mat: top
+    box: {c: [0, 0.28, 0.5], half: [0.92, 0.26, 0.035]}
+    regions:
+      - {where: "abs(np.sin(y * 31.0)) < 0.12", mat: leg}
+      - {where: "np.sin(x * 7.0 + 1.0) * np.cos(y * 9.0) > 0.45", mat: mould}
+  - {group: table, mat: leg, box: {c: [-0.84, 0.08, 0.24], half: [0.04, 0.04, 0.24]}}
+  - {group: table, mat: leg, box: {c: [-0.84, 0.48, 0.24], half: [0.04, 0.04, 0.24]}}
+  - {group: table, mat: leg, box: {c: [0.84, 0.48, 0.24], half: [0.04, 0.04, 0.24]}}
+  - {group: gear, mat: pail, cone: {a: [-0.45, 0.3, 0.0], b: [-0.45, 0.3, 0.18], r1: 0.1, r2: 0.12}}

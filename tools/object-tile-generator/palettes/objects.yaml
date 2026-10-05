@@ -221,5 +221,39 @@ ramps:
   # --- station furniture (station-furniture sheet): government steel desks, bunks, cabinets, lockers
   station-steel:     [[38, 42, 38], [55, 61, 55], [76, 83, 74], [100, 106, 95]]               # chipped grey-green government-issue steel enamel
   station-mattress:  [[60, 58, 50], [86, 83, 72], [112, 108, 94], [134, 129, 112]]            # stained grey-buff ticking mattress
+  military-flag-navy: [[28, 32, 44], [38, 44, 60], [52, 60, 78], [70, 78, 96]]                # faded, dusty navy flag canton
+  # --- diner props (diner-props sheet): vinyl booths, the counter and stools, the grill line, pie case, freezer
+  diner-vinyl:       [[58, 28, 30], [84, 38, 40], [110, 52, 52], [134, 72, 68]]               # cracked, faded cherry-red booth vinyl
+  diner-formica:     [[48, 60, 58], [70, 86, 82], [96, 112, 104], [122, 136, 124]]            # faded seafoam boomerang formica
+  diner-stuffing:    [[84, 74, 52], [114, 102, 72], [142, 130, 96]]                           # yellowed foam stuffing from torn vinyl
+  diner-crust:       [[80, 58, 38], [108, 82, 52], [136, 108, 70], [156, 130, 90]]            # stale golden-brown pie crust
+  diner-frost:       [[68, 76, 80], [96, 104, 106], [126, 134, 132], [152, 158, 154]]         # rimed frost on freezer steel
+  diner-meat:        [[66, 42, 38], [94, 62, 54], [120, 86, 72], [142, 108, 92]]              # spoiled grey-pink meat in plastic
+  diner-rot:         [[42, 40, 30], [58, 56, 38], [78, 76, 50], [98, 94, 64]]                 # sickly olive mould and rot
+  # --- shanty props (shanty-props sheet): the lit burn barrel, a milk-crate seat, scavenged cans, a duffel bag
+  shanty-flame:      [[112, 48, 28], [142, 66, 32], [170, 92, 40], [196, 124, 54], [214, 150, 74], [228, 178, 106]]  # low orange flame and hot coals, the room's one light
+  shanty-crate:      [[32, 42, 54], [44, 58, 74], [60, 76, 92], [82, 98, 110]]                # sun-faded dairy-blue milk-crate plastic
+  shanty-duffel:     [[40, 42, 32], [56, 59, 43], [74, 77, 55], [96, 98, 70]]                 # grimy olive-drab canvas duffel
+  # --- greenhouse pieces (farmhouse-furniture sheet): planter beds, potting benches, clay pots, seed packets
+  greenhouse-soil:   [[28, 24, 20], [40, 33, 26], [54, 44, 33], [68, 56, 41]]                 # dark damp potting soil
+  greenhouse-clay:   [[66, 40, 30], [94, 56, 40], [120, 76, 54], [142, 98, 72]]               # dusty faded terracotta pots
+  # --- church props (church-props sheet): pews, altar, pulpit, candle stands, pipe organ, vestry wardrobe
+  church-oak:        [[34, 25, 21], [50, 37, 29], [70, 52, 39], [92, 70, 52]]                 # dark varnished church oak, worn
+  church-linen:      [[78, 74, 64], [108, 103, 89], [136, 130, 112], [158, 151, 130]]         # yellowed, dusty altar linen
+  church-velvet:     [[44, 22, 28], [64, 32, 38], [88, 46, 50], [110, 64, 64]]                # faded wine-red velvet frontal
+  church-brass:      [[62, 50, 30], [92, 76, 44], [122, 102, 60], [148, 128, 80]]             # tarnished candlestick / cross brass
+  church-wax:        [[96, 90, 74], [124, 117, 96], [150, 142, 116]]                          # yellowed tallow candle wax
+  church-flame:      [[150, 84, 36], [196, 132, 56], [228, 186, 108]]                         # small candle flame, the only warm light
+  church-pipe:       [[52, 54, 56], [78, 80, 80], [106, 107, 104], [134, 134, 128]]           # dull tarnished pewter organ pipes
+  church-blood:      [[40, 16, 16], [60, 22, 20], [82, 32, 28]]                               # dried black-red blood, desecration
+  # --- mausoleum / crypt pieces (church-props sheet): sarcophagi, funerary urns, a sprawled skeleton
+  crypt-limestone:   [[64, 61, 54], [92, 88, 77], [120, 115, 100], [146, 140, 122]]           # pale dust-grey limestone coffin
+  crypt-granite:     [[34, 35, 38], [50, 52, 55], [70, 72, 74], [92, 94, 94]]                 # dark polished granite, the family tomb
+  crypt-verdigris:   [[38, 44, 40], [54, 62, 54], [74, 82, 68], [96, 102, 84]]                # bronze funerary urn under dull green patina
+  crypt-ash:         [[50, 49, 47], [72, 70, 67], [96, 94, 89]]                               # spilt cremation ash and grave dust
+
+  comms-led-red:     [[96, 36, 30], [146, 52, 38], [186, 80, 56]]                             # a lit red indicator lamp on a comms rack
+  comms-led-green:   [[50, 86, 50], [72, 126, 66], [104, 160, 90]]                            # a lit green indicator lamp on a comms rack
+  comms-wire:        [[62, 30, 26], [92, 44, 34], [118, 62, 44]]                              # dull red pulled cable / wire loom
 singles:
   moss:          [70, 78, 52]

@@ -34,11 +34,15 @@ FIRSTGIDS = {'drywall': 60001, 'wood-panel': 61001, 'cinderblock': 62001, 'concr
              'cage': 69001, 'glass': 70001, 'wallpaper-floral': 71001, 'wallpaper-trellis': 72001,
              'drywall-painted': 73001, 'shored-earth': 74001,
              'wood-panel-dark': 75001, 'log': 76001, 'stud-plywood': 77001,
-             'drywall-commercial': 78001, 'cinderblock-painted': 79001}
+             'drywall-commercial': 78001, 'cinderblock-painted': 79001, 'diner-panel': 80001,
+             'corrugated': 81001, 'scrap-patchwork': 82001, 'glass-greenhouse': 83001,
+             'weathered-plank': 84001, 'military-block': 88001}
 
 # Decor overflow: the first 100 decor tiles sit at 100-199 (rows 10-19); the next 100 at 300-399
-# (rows 30-39), after the weathered rows, so no shipped gid moves.
+# (rows 30-39), after the weathered rows, so no shipped gid moves; past 399 they run on (rows 40+) up
+# to the material's 1000-gid block.
 DECOR_OVERFLOW = 300
+DECOR_END = 1000
 
 
 def decor_pieces(pieces):
@@ -56,9 +60,9 @@ def decor_pieces(pieces):
                                         f"same silhouette, connecting edges and collider as the base piece, which "
                                         f"its description explains. A fake window is a decal, not an opening."))
             k += 1
-    if len(out) > 2 * (WEATHERED - 100):
+    if out and out[-1]['index'] >= DECOR_END:
         raise SystemExit(f'{len(out)} decor tiles overflow the decor rows (100-{WEATHERED - 1}, '
-                         f'{DECOR_OVERFLOW}-{DECOR_OVERFLOW + WEATHERED - 101})')
+                         f'{DECOR_OVERFLOW}-{DECOR_END - 1})')
     return out
 
 
@@ -102,7 +106,7 @@ def build(mat, classes, tones, scales, pieces, decor, weathered, shadows):
     for w in weathered:
         cell = cells[w['base']['name']]
         base = images[w['base']['index']]
-        im = weather(base, cell, (mat['name'], w['index']))
+        im = weather(base, cell, (mat['name'], w['index']), mat.get('weather_tint'))
         check_weathered(cell, base, im, mat['name'])
         images[w['index']] = im
         sheet[w['cy'] * T:(w['cy'] + 1) * T, w['cx'] * T:(w['cx'] + 1) * T] = im
@@ -134,7 +138,7 @@ def sheet_json(mat, template, obj_name, obj, pieces, decor, weathered, firstgid,
                        f"Rows 0-9 are the template's layout, piece names, and colliders: firstgid + (indoor-rooms gid "
                        f"- {template['firstgid']}) is the same piece in this material. Rows 10+ are baked DECOR "
                        f"variants of face pieces (fake windows, posters, vents, grime) — same silhouette and collider "
-                       f"as their base piece, append-only (100-199, then 300-399 — rows 30+). Rows 20-29 are WEATHERED twins of the base: "
+                       f"as their base piece, append-only (100-199, then 300 on — rows 30+). Rows 20-29 are WEATHERED twins of the base: "
                        f"firstgid + 200 + k is piece k, grimier, joining exactly as the base does. Baked shadows "
                        f"{'on' if shadows else 'off'}.\n\n{template['description']}",
         'image': f"/sprites/tiles/objects/static/{T}x{T}-indoor-rooms-{mat['name']}.png",

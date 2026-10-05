@@ -1,0 +1,85 @@
+# booth-vertical ransacked (2x2): the same benches slashed open, yellowed foam stuffing bulging out
+# of both seats and the east back, the table wrenched askew on its pedestal, the condiments gone and a
+# broken plate on the floor. Same cells, instances and `bbox` collider.
+name: booth-ransacked-vertical
+description: A ransacked red vinyl diner booth against the wall, the benches slashed to the stuffing and the table wrenched askew.
+cells: [2, 2]
+collider: bbox
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  vinyl:  {ramp: diner-vinyl, bands: [-0.3, 0.2, 0.7]}
+  seam:   {ramp: diner-vinyl, bands: [0.9, 1.2, 1.5], priority: 2}
+  chrome: {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 2}
+  top:    {ramp: diner-formica, bands: [-0.3, 0.2, 0.7]}
+  red:    {ramp: fire-hydrant-red, bands: [-0.3, 0.2, 0.7], priority: 3}
+  yellow: {ramp: fire-hydrant-yellow, bands: [-0.3, 0.2, 0.7], priority: 3}
+  mug:    {ramp: house-porcelain, bands: [-0.3, 0.2, 0.7], priority: 3}
+  foam:   {ramp: diner-stuffing, bands: [-0.2, 0.5], priority: 3}
+
+instances:
+  # west bench, back to the west
+  - foot: [6, 30]
+    box: [10, 4]
+    shadow: {rx: 5, ry: 2, dy: -2}
+    seed: 1
+    groups:
+      bench: {k: 0.0}
+    parts:
+      - group: bench
+        mat: vinyl
+        box: {c: [0.06, 0.76, 0.22], half: [0.2, 0.7, 0.2], radius: 0.04}
+        regions:
+          - {where: "z < 0.05", mat: chrome}
+          - {where: "(z > 0.38) & ((((x - 0.06)**2 / 0.012) + ((y - 1.0)**2 / 0.04)) < 1)", mat: foam}
+      - group: bench
+        mat: vinyl
+        box: {c: [-0.2, 0.76, 0.5], half: [0.08, 0.7, 0.28], radius: 0.05}
+        regions:
+          - {where: "(abs(y % 0.3 - 0.15) < 0.015) & (z > 0.45)", mat: seam}
+  # east bench, back to the east
+  - foot: [26, 30]
+    box: [10, 4]
+    shadow: {rx: 5, ry: 2, dy: -2}
+    seed: 1
+    groups:
+      bench: {k: 0.0}
+    parts:
+      - group: bench
+        mat: vinyl
+        box: {c: [-0.06, 0.76, 0.22], half: [0.2, 0.7, 0.2], radius: 0.04}
+        regions:
+          - {where: "z < 0.05", mat: chrome}
+          - {where: "(z > 0.38) & ((((x + 0.02)**2 / 0.012) + ((y - 0.5)**2 / 0.06)) < 1)", mat: foam}
+      - group: bench
+        mat: vinyl
+        box: {c: [0.2, 0.76, 0.5], half: [0.08, 0.7, 0.28], radius: 0.05}
+        regions:
+          - {where: "(abs(y % 0.3 - 0.15) < 0.015) & (z > 0.45)", mat: seam}
+  # table on its pedestal, wrenched askew
+  - foot: [16, 29]
+    box: [10, 4]
+    shadow: {rx: 5, ry: 3, dy: -3}
+    seed: 1
+    turn: -9
+    pivot: [0, 0.8]
+    groups:
+      leg: {k: 0.02}
+      top: {k: 0.0, join: 0.0}
+    parts:
+      - {group: leg, mat: chrome, cone: {a: [0, 0.8, 0], b: [0, 0.8, 0.68], r1: 0.05, r2: 0.045}}
+      - {group: leg, mat: chrome, ellipsoid: {c: [0, 0.8, 0.02], r: [0.16, 0.22, 0.03]}}
+      - group: top
+        mat: top
+        box: {c: [0, 0.78, 0.72], half: [0.36, 0.68, 0.03], radius: 0.01}
+        regions:
+          - {where: "z < 0.735", mat: chrome}
+  # a broken plate on the floor
+  - foot: [16, 30]
+    box: null
+    seed: 1
+    groups:
+      things: {k: 0.0}
+    parts:
+      - {group: things, mat: mug, ellipsoid: {c: [0.04, 0.08, 0.012], r: [0.09, 0.06, 0.012]}}
+      - {group: things, mat: mug, ellipsoid: {c: [-0.14, 0.12, 0.012], r: [0.05, 0.035, 0.012]}}

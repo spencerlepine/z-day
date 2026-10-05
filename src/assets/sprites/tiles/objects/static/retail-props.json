@@ -6,7 +6,7 @@
   "tileHeight": 16,
   "size": {
     "x": 16,
-    "y": 8
+    "y": 10
   },
   "firstgid": 95001,
   "objects": {
@@ -2817,6 +2817,936 @@
             "y": 10,
             "width": 14,
             "height": 5
+          }
+        }
+      }
+    },
+    "gun-counter-horizontal": {
+      "description": "A glass gun shop display counter, handguns and hunting knives laid out on red felt under the glass.",
+      "position": {
+        "x": 8,
+        "y": 6
+      },
+      "size": {
+        "x": 3,
+        "y": 1
+      },
+      "footprint": [
+        {
+          "x": 2,
+          "y": 10,
+          "width": 44,
+          "height": 5
+        }
+      ],
+      "tiles": {
+        "retail-props-8-6": {
+          "name": "gun-counter-horizontal-0-0",
+          "gid": 95105,
+          "minimapColor": "#4a4a44",
+          "position": {
+            "x": 128,
+            "y": 96
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 2,
+            "y": 10,
+            "width": 44,
+            "height": 5
+          }
+        },
+        "retail-props-9-6": {
+          "name": "gun-counter-horizontal-1-0",
+          "gid": 95106,
+          "minimapColor": "#4a4a44",
+          "position": {
+            "x": 144,
+            "y": 96
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -14,
+            "y": 10,
+            "width": 44,
+            "height": 5
+          }
+        },
+        "retail-props-10-6": {
+          "name": "gun-counter-horizontal-2-0",
+          "gid": 95107,
+          "minimapColor": "#4a4a44",
+          "position": {
+            "x": 160,
+            "y": 96
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -30,
+            "y": 10,
+            "width": 44,
+            "height": 5
+          }
+        }
+      }
+    },
+    "gun-counter-smashed-horizontal": {
+      "description": "A smashed, emptied gun shop display counter, shards in the frame and broken glass on the floor.",
+      "position": {
+        "x": 7,
+        "y": 7
+      },
+      "size": {
+        "x": 3,
+        "y": 1
+      },
+      "footprint": [
+        {
+          "x": 2,
+          "y": 10,
+          "width": 44,
+          "height": 5
+        }
+      ],
+      "tiles": {
+        "retail-props-7-7": {
+          "name": "gun-counter-smashed-horizontal-0-0",
+          "gid": 95120,
+          "minimapColor": "#4a4a44",
+          "position": {
+            "x": 112,
+            "y": 112
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 2,
+            "y": 10,
+            "width": 44,
+            "height": 5
+          }
+        },
+        "retail-props-8-7": {
+          "name": "gun-counter-smashed-horizontal-1-0",
+          "gid": 95121,
+          "minimapColor": "#4a4a44",
+          "position": {
+            "x": 128,
+            "y": 112
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -14,
+            "y": 10,
+            "width": 44,
+            "height": 5
+          }
+        },
+        "retail-props-9-7": {
+          "name": "gun-counter-smashed-horizontal-2-0",
+          "gid": 95122,
+          "minimapColor": "#4a4a44",
+          "position": {
+            "x": 144,
+            "y": 112
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -30,
+            "y": 10,
+            "width": 44,
+            "height": 5
+          }
+        }
+      }
+    },
+    "ammo-shelf": {
+      "description": "A gun shop wall shelf of ammunition boxes, picked thin, ammo cans on the bottom shelf.",
+      "position": {
+        "x": 11,
+        "y": 6
+      },
+      "size": {
+        "x": 2,
+        "y": 2
+      },
+      "footprint": [
+        {
+          "x": 1,
+          "y": 21,
+          "width": 30,
+          "height": 8
+        }
+      ],
+      "tiles": {
+        "retail-props-11-6": {
+          "name": "ammo-shelf-0-0",
+          "gid": 95108,
+          "minimapColor": "#4a4a44",
+          "position": {
+            "x": 176,
+            "y": 96
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 1,
+            "y": 21,
+            "width": 30,
+            "height": 8
+          }
+        },
+        "retail-props-12-6": {
+          "name": "ammo-shelf-1-0",
+          "gid": 95109,
+          "minimapColor": "#4a4a44",
+          "position": {
+            "x": 192,
+            "y": 96
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -15,
+            "y": 21,
+            "width": 30,
+            "height": 8
+          }
+        },
+        "retail-props-11-7": {
+          "name": "ammo-shelf-0-1",
+          "gid": 95124,
+          "minimapColor": "#4a4a44",
+          "position": {
+            "x": 176,
+            "y": 112
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 1,
+            "y": 5,
+            "width": 30,
+            "height": 8
+          }
+        },
+        "retail-props-12-7": {
+          "name": "ammo-shelf-1-1",
+          "gid": 95125,
+          "minimapColor": "#4a4a44",
+          "position": {
+            "x": 192,
+            "y": 112
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -15,
+            "y": 5,
+            "width": 30,
+            "height": 8
+          }
+        }
+      }
+    },
+    "ammo-shelf-looted": {
+      "description": "A looted ammo wall shelf, a few boxes left, an ammo can tipped open, brass spilled on the floor.",
+      "position": {
+        "x": 2,
+        "y": 7
+      },
+      "size": {
+        "x": 2,
+        "y": 2
+      },
+      "footprint": [
+        {
+          "x": 1,
+          "y": 21,
+          "width": 30,
+          "height": 8
+        }
+      ],
+      "tiles": {
+        "retail-props-2-7": {
+          "name": "ammo-shelf-looted-0-0",
+          "gid": 95115,
+          "minimapColor": "#4a4a44",
+          "position": {
+            "x": 32,
+            "y": 112
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 1,
+            "y": 21,
+            "width": 30,
+            "height": 8
+          }
+        },
+        "retail-props-3-7": {
+          "name": "ammo-shelf-looted-1-0",
+          "gid": 95116,
+          "minimapColor": "#4a4a44",
+          "position": {
+            "x": 48,
+            "y": 112
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -15,
+            "y": 21,
+            "width": 30,
+            "height": 8
+          }
+        },
+        "retail-props-2-8": {
+          "name": "ammo-shelf-looted-0-1",
+          "gid": 95131,
+          "minimapColor": "#4a4a44",
+          "position": {
+            "x": 32,
+            "y": 128
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 1,
+            "y": 5,
+            "width": 30,
+            "height": 8
+          }
+        },
+        "retail-props-3-8": {
+          "name": "ammo-shelf-looted-1-1",
+          "gid": 95132,
+          "minimapColor": "#4a4a44",
+          "position": {
+            "x": 48,
+            "y": 128
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -15,
+            "y": 5,
+            "width": 30,
+            "height": 8
+          }
+        }
+      }
+    },
+    "ammo-rack": {
+      "description": "A short steel rack of cartridge boxes and olive ammo cans along the wall.",
+      "position": {
+        "x": 10,
+        "y": 7
+      },
+      "size": {
+        "x": 1,
+        "y": 2
+      },
+      "footprint": [
+        {
+          "x": 3,
+          "y": 8,
+          "width": 10,
+          "height": 22
+        }
+      ],
+      "tiles": {
+        "retail-props-10-7": {
+          "name": "ammo-rack-0-0",
+          "gid": 95123,
+          "minimapColor": "#4a4a44",
+          "position": {
+            "x": 160,
+            "y": 112
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": [
+            {
+              "x": 3,
+              "y": 8,
+              "width": 10,
+              "height": 9
+            },
+            {
+              "x": 3,
+              "y": 17,
+              "width": 10,
+              "height": 13
+            }
+          ]
+        },
+        "retail-props-10-8": {
+          "name": "ammo-rack-0-1",
+          "gid": 95139,
+          "minimapColor": "#4a4a44",
+          "position": {
+            "x": 160,
+            "y": 128
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": [
+            {
+              "x": 3,
+              "y": -8,
+              "width": 10,
+              "height": 9
+            },
+            {
+              "x": 3,
+              "y": 1,
+              "width": 10,
+              "height": 13
+            }
+          ]
+        }
+      }
+    },
+    "ammo-rack-looted": {
+      "description": "A looted steel ammo rack along the wall, one box and an empty can left, loose brass.",
+      "position": {
+        "x": 13,
+        "y": 7
+      },
+      "size": {
+        "x": 1,
+        "y": 2
+      },
+      "footprint": [
+        {
+          "x": 3,
+          "y": 8,
+          "width": 10,
+          "height": 22
+        }
+      ],
+      "tiles": {
+        "retail-props-13-7": {
+          "name": "ammo-rack-looted-0-0",
+          "gid": 95126,
+          "minimapColor": "#4a4a44",
+          "position": {
+            "x": 208,
+            "y": 112
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": [
+            {
+              "x": 3,
+              "y": 8,
+              "width": 10,
+              "height": 9
+            },
+            {
+              "x": 3,
+              "y": 17,
+              "width": 10,
+              "height": 13
+            }
+          ]
+        },
+        "retail-props-13-8": {
+          "name": "ammo-rack-looted-0-1",
+          "gid": 95142,
+          "minimapColor": "#4a4a44",
+          "position": {
+            "x": 208,
+            "y": 128
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": [
+            {
+              "x": 3,
+              "y": -8,
+              "width": 10,
+              "height": 9
+            },
+            {
+              "x": 3,
+              "y": 1,
+              "width": 10,
+              "height": 13
+            }
+          ]
+        }
+      }
+    },
+    "gun-safe": {
+      "description": "A heavy black-green gun safe, shut and locked, a brass combination dial and a spoked handle.",
+      "position": {
+        "x": 14,
+        "y": 7
+      },
+      "size": {
+        "x": 1,
+        "y": 2
+      },
+      "footprint": [
+        {
+          "x": 2,
+          "y": 21,
+          "width": 12,
+          "height": 9
+        }
+      ],
+      "tiles": {
+        "retail-props-14-7": {
+          "name": "gun-safe-0-0",
+          "gid": 95127,
+          "minimapColor": "#4a4a44",
+          "position": {
+            "x": 224,
+            "y": 112
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 2,
+            "y": 21,
+            "width": 12,
+            "height": 9
+          }
+        },
+        "retail-props-14-8": {
+          "name": "gun-safe-0-1",
+          "gid": 95143,
+          "minimapColor": "#4a4a44",
+          "position": {
+            "x": 224,
+            "y": 128
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 2,
+            "y": 5,
+            "width": 12,
+            "height": 9
+          }
+        }
+      }
+    },
+    "gun-safe-open": {
+      "description": "The gun safe pried open, its door hanging ajar and bent, the felt racks inside empty.",
+      "position": {
+        "x": 15,
+        "y": 7
+      },
+      "size": {
+        "x": 1,
+        "y": 2
+      },
+      "footprint": [
+        {
+          "x": 2,
+          "y": 21,
+          "width": 12,
+          "height": 9
+        }
+      ],
+      "tiles": {
+        "retail-props-15-7": {
+          "name": "gun-safe-open-0-0",
+          "gid": 95128,
+          "minimapColor": "#4a4a44",
+          "position": {
+            "x": 240,
+            "y": 112
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 2,
+            "y": 21,
+            "width": 12,
+            "height": 9
+          }
+        },
+        "retail-props-15-8": {
+          "name": "gun-safe-open-0-1",
+          "gid": 95144,
+          "minimapColor": "#4a4a44",
+          "position": {
+            "x": 240,
+            "y": 128
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 2,
+            "y": 5,
+            "width": 12,
+            "height": 9
+          }
+        }
+      }
+    },
+    "camping-shelf": {
+      "description": "A sporting goods shelf of rolled sleeping bags, boxed tents, camp lanterns and canteens.",
+      "position": {
+        "x": 0,
+        "y": 8
+      },
+      "size": {
+        "x": 2,
+        "y": 2
+      },
+      "footprint": [
+        {
+          "x": 1,
+          "y": 21,
+          "width": 30,
+          "height": 8
+        }
+      ],
+      "tiles": {
+        "retail-props-0-8": {
+          "name": "camping-shelf-0-0",
+          "gid": 95129,
+          "minimapColor": "#4a4a44",
+          "position": {
+            "x": 0,
+            "y": 128
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 1,
+            "y": 21,
+            "width": 30,
+            "height": 8
+          }
+        },
+        "retail-props-1-8": {
+          "name": "camping-shelf-1-0",
+          "gid": 95130,
+          "minimapColor": "#4a4a44",
+          "position": {
+            "x": 16,
+            "y": 128
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -15,
+            "y": 21,
+            "width": 30,
+            "height": 8
+          }
+        },
+        "retail-props-0-9": {
+          "name": "camping-shelf-0-1",
+          "gid": 95145,
+          "minimapColor": "#4a4a44",
+          "position": {
+            "x": 0,
+            "y": 144
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 1,
+            "y": 5,
+            "width": 30,
+            "height": 8
+          }
+        },
+        "retail-props-1-9": {
+          "name": "camping-shelf-1-1",
+          "gid": 95146,
+          "minimapColor": "#4a4a44",
+          "position": {
+            "x": 16,
+            "y": 144
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -15,
+            "y": 5,
+            "width": 30,
+            "height": 8
+          }
+        }
+      }
+    },
+    "camping-shelf-looted": {
+      "description": "A looted camping gear shelf, a sleeping bag half unrolled to the floor, a crushed box, a fallen lantern.",
+      "position": {
+        "x": 4,
+        "y": 8
+      },
+      "size": {
+        "x": 2,
+        "y": 2
+      },
+      "footprint": [
+        {
+          "x": 1,
+          "y": 21,
+          "width": 30,
+          "height": 8
+        }
+      ],
+      "tiles": {
+        "retail-props-4-8": {
+          "name": "camping-shelf-looted-0-0",
+          "gid": 95133,
+          "minimapColor": "#4a4a44",
+          "position": {
+            "x": 64,
+            "y": 128
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 1,
+            "y": 21,
+            "width": 30,
+            "height": 8
+          }
+        },
+        "retail-props-5-8": {
+          "name": "camping-shelf-looted-1-0",
+          "gid": 95134,
+          "minimapColor": "#4a4a44",
+          "position": {
+            "x": 80,
+            "y": 128
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -15,
+            "y": 21,
+            "width": 30,
+            "height": 8
+          }
+        },
+        "retail-props-4-9": {
+          "name": "camping-shelf-looted-0-1",
+          "gid": 95149,
+          "minimapColor": "#4a4a44",
+          "position": {
+            "x": 64,
+            "y": 144
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 1,
+            "y": 5,
+            "width": 30,
+            "height": 8
+          }
+        },
+        "retail-props-5-9": {
+          "name": "camping-shelf-looted-1-1",
+          "gid": 95150,
+          "minimapColor": "#4a4a44",
+          "position": {
+            "x": 80,
+            "y": 144
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -15,
+            "y": 5,
+            "width": 30,
+            "height": 8
+          }
+        }
+      }
+    },
+    "mannequin-hunting-vest": {
+      "description": "A faceless shop mannequin in a blaze-orange hunting vest, camo trousers and an orange cap.",
+      "position": {
+        "x": 6,
+        "y": 8
+      },
+      "size": {
+        "x": 1,
+        "y": 2
+      },
+      "footprint": [
+        {
+          "x": 4,
+          "y": 24,
+          "width": 8,
+          "height": 5
+        }
+      ],
+      "tiles": {
+        "retail-props-6-8": {
+          "name": "mannequin-hunting-vest-0-0",
+          "gid": 95135,
+          "minimapColor": "#4a4a44",
+          "position": {
+            "x": 96,
+            "y": 128
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 4,
+            "y": 24,
+            "width": 8,
+            "height": 5
+          }
+        },
+        "retail-props-6-9": {
+          "name": "mannequin-hunting-vest-0-1",
+          "gid": 95151,
+          "minimapColor": "#4a4a44",
+          "position": {
+            "x": 96,
+            "y": 144
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 4,
+            "y": 8,
+            "width": 8,
+            "height": 5
+          }
+        }
+      }
+    },
+    "mannequin-toppled-horizontal": {
+      "description": "The hunting-vest mannequin knocked over, lying on the floor still bolted to its stand.",
+      "position": {
+        "x": 7,
+        "y": 8
+      },
+      "size": {
+        "x": 2,
+        "y": 1
+      },
+      "footprint": [
+        {
+          "x": 1,
+          "y": 8,
+          "width": 25,
+          "height": 6
+        }
+      ],
+      "tiles": {
+        "retail-props-7-8": {
+          "name": "mannequin-toppled-horizontal-0-0",
+          "gid": 95136,
+          "minimapColor": "#4a4a44",
+          "position": {
+            "x": 112,
+            "y": 128
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 1,
+            "y": 8,
+            "width": 25,
+            "height": 6
+          }
+        },
+        "retail-props-8-8": {
+          "name": "mannequin-toppled-horizontal-1-0",
+          "gid": 95137,
+          "minimapColor": "#4a4a44",
+          "position": {
+            "x": 128,
+            "y": 128
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -15,
+            "y": 8,
+            "width": 25,
+            "height": 6
           }
         }
       }

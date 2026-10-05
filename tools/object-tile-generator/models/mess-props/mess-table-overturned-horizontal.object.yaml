@@ -1,0 +1,35 @@
+# The mess table overturned (4x2), for the ransacked skin: mess-table-horizontal's table knocked onto
+# its long side (`tilt` roll 90), its formica top turned to the room as a barricade and the frame
+# sticking out north, the south bench tipped over, the north bench shoved askew, trays and chow
+# strewn on the floor. Same cells and a `bbox` collider round what is left.
+name: mess-table-overturned-horizontal
+description: The mess table knocked onto its side like a barricade, a bench tipped over and trays strewn on the floor.
+cells: [4, 2]
+collider: bbox
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  tray:  {ramp: trash-can-steel, bands: [-0.3, 0.2, 0.7], priority: 2}
+  chow:  {ramp: diner-crust, bands: [-0.3, 0.2, 0.7], priority: 3}
+  rot:   {ramp: diner-rot, bands: [-0.3, 0.2, 0.7], priority: 3}
+
+instances:
+  - {include: mess-table-horizontal.object.yaml, instance: 0, foot: [30, 13], turn: 6, seed: 3}
+  - {include: mess-table-horizontal.object.yaml, instance: 1, foot: [32, 23], box: [60, 7], seed: 3, tilt: [0, -90], pivot: [0, 0.77], sink: -0.77}
+  - {include: mess-table-horizontal.object.yaml, instance: 3, foot: [34, 30], box: [52, 3], seed: 3, turn: -5, tilt: [0, 180], pivot: [0, 0.12], sink: -0.445}
+  - foot: [10, 27]
+    box: null
+    seed: 3
+    groups:
+      floor: {k: 0.0}
+    parts:
+      - {group: floor, mat: tray, rot: [0, 0, 20], box: {c: [0, 0, 0.012], half: [0.2, 0.14, 0.012], radius: 0.01}}
+      - {group: floor, mat: rot, ellipsoid: {c: [0.3, -0.05, 0.02], r: [0.12, 0.07, 0.015]}}
+  - foot: [50, 27]
+    box: null
+    seed: 3
+    groups:
+      floor: {k: 0.0}
+    parts:
+      - {group: floor, mat: tray, rot: [0, 0, -35], box: {c: [0, 0, 0.012], half: [0.2, 0.14, 0.012], radius: 0.01}}
+      - {group: floor, mat: chow, ellipsoid: {c: [-0.25, 0.02, 0.02], r: [0.09, 0.06, 0.015]}}

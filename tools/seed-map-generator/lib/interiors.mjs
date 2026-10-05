@@ -13,7 +13,7 @@ import { createLayer, idx } from './grid.mjs';
 import { planDoorApron } from './structures.mjs';
 import { hashString, placeRoomContainers } from './containers.mjs';
 import { weightedKey } from './biome-objects.mjs';
-import { paintZoneFloors } from './floors.mjs';
+import { isLiquidGid, paintFrontingMats, paintZoneFloors } from './floors.mjs';
 import {
   houseConfig, houseDecorWeights, houseWallMaterials, isHouseChunk, paintHouseFloors, paintHouseLayout, placeHouseFurniture,
   rollHouse, rollHouseKind,
@@ -106,7 +106,7 @@ export function attachBuildingInteriors(interactables, structureLayer, width, he
 
 /**
  * A house interior's spec keys: the rolled house (`rollHouse`) on `spec.house`, an AUTHORED room
- * of its floorplan's size with a 1-high north wall and no pier layout of its own (the floorplan is
+ * of its floorplan's size with a 1-high north wall (2-high for a kind with `northDepth` 1: a church) and no pier layout of its own (the floorplan is
  * its layout), and the living room's wall material as the room's.
  */
 function houseSpec(destId, kind) {
@@ -115,7 +115,7 @@ function houseSpec(destId, kind) {
     house,
     material: house.wallMaterials.living ?? Object.values(house.wallMaterials)[0],
     authored: {
-      width: house.width, height: house.height, northDepth: 0, layout: false, exitX: house.exitX,
+      width: house.width, height: house.height, northDepth: house.northDepth, layout: false, exitX: house.exitX,
       exitType: houseConfig(house).exitType,
       containers: houseConfig(house).containers, containerTypes: house.containerTypes ?? houseConfig(house).containerTypes,
     },
@@ -501,7 +501,8 @@ function openPerimeterPassage(baseLayer, structureLayer, width, height, doorXs, 
  */
 function findRoomSpawn(baseLayer, structureLayer, width, height, mapId, objectLayer = null) {
   const clear = (x, y) => x > 0 && y > 0 && x < width - 1 && y < height - 1
-    && baseLayer[y * width + x] !== 0 && structureLayer[y * width + x] === 0 && !objectLayer?.[y * width + x];
+    && baseLayer[y * width + x] !== 0 && structureLayer[y * width + x] === 0 && !objectLayer?.[y * width + x]
+    && !isLiquidGid(baseLayer[y * width + x]);
   const cx = Math.floor(width / 2);
   const cy = Math.floor(height / 2);
 
@@ -668,6 +669,9 @@ export function generateInteriorRoom(spec, budget) {
   if (house) {
     const ctx = { spec, house, width, height, baseLayer, overlayLayer, decorLayer, objectLayer, structureLayer, passages };
     furnitureSheets.push(...paintHouseFloors(ctx), ...placeHouseFurniture(ctx));
+    for (const name of paintFrontingMats({ ...ctx, setName: houseConfig(house).floorSet, skin: house.skin, mapId: spec.id })) {
+      if (!furnitureSheets.includes(name)) furnitureSheets.push(name);
+    }
   }
   // An authored room's floor set (`authored.floorSet`): the whole interior is one `floor` zone.
   if (authored?.floorSet) {
@@ -971,16 +975,25 @@ function skinInteriorWalls(baseLayer, structureLayer, width, height, material, m
   const quiet = lore.length > 0 && !house;
   // `doorTrim`: true for `door_trim`, or the decor to draw there instead (a garage's `rollup_track`),
   // or `{ front, partition }`: one for the north wall's doorway jambs, one for the inner doorways'.
+  // Under a tall wall (`northDepth`) the face row's cut ends carry the trim on down (the church's arch).
   const trimMap = (k) => (house && k
-    ? new Map([[INDOOR_WALLS.RUN_N_END_E, `wall_run_north_end_east_${k === true ? 'door_trim' : k}`], [INDOOR_WALLS.RUN_N_END_W, `wall_run_north_west_end_faced_${k === true ? 'door_trim' : k}`]])
+    ? new Map([[INDOOR_WALLS.RUN_N_END_E, `wall_run_north_end_east_${k === true ? 'door_trim' : k}`], [INDOOR_WALLS.RUN_N_END_W, `wall_run_north_west_end_faced_${k === true ? 'door_trim' : k}`],
+      ...(house.northDepth > 0 ? [[INDOOR_FACES.END_E, `face_end_east_${k === true ? 'door_trim' : k}`], [INDOOR_FACES.END_W, `face_end_west_${k === true ? 'door_trim' : k}`]] : [])])
     : new Map());
+  const tallRows = house?.northDepth ?? 0;
   const trimSpec = houseCfg?.doorTrim;
   const [frontTrims, trims] = trimSpec && typeof trimSpec === 'object'
     ? [trimMap(trimSpec.front), trimMap(trimSpec.partition)] : [trimMap(trimSpec), trimMap(trimSpec)];
+  // `doorTrim.pier`: the decor on a pier's end beside its gap (the diner's swinging kitchen door).
+  if (house && trimSpec?.pier) {
+    trims.set(INDOOR_PIERS.FACE_START, `pier_face_start_${trimSpec.pier}`);
+    trims.set(INDOOR_PIERS.FACE_END, `pier_face_end_${trimSpec.pier}`);
+  }
   // A house's `decor.zones[zone]` ({ chance, kinds: multipliers }) retunes the runs facing that zone.
   const zoneDecor = new Map();
   const decorFor = (i) => {
-    const zone = house && houseCfg.decor.zones ? house.zoneGrid[i + width] ?? null : null;
+    // A tall wall's run faces the floor under its face row.
+    const zone = house && houseCfg.decor.zones ? house.zoneGrid[i + width] ?? (tallRows ? house.zoneGrid[i + 2 * width] : null) ?? null : null;
     if (!zone) return { weights, kinds, chance: decorChance };
     if (!zoneDecor.has(zone)) {
       const w = houseDecorWeights(house, zone);
@@ -1008,13 +1021,15 @@ function skinInteriorWalls(baseLayer, structureLayer, width, height, material, m
         const x = i % width;
         const y = Math.floor(i / width);
         if (pinned.has(i)) kind = pinned.get(i);
-        else if ((y === 0 ? frontTrims : trims).has(gid)) kind = (y === 0 ? frontTrims : trims).get(gid);
+        else if ((y <= tallRows ? frontTrims : trims).has(gid)) kind = (y <= tallRows ? frontTrims : trims).get(gid);
         else if (gid === runN && !quiet && decorFor(i).kinds.length && roll() < decorFor(i).chance) {
           kind = `wall_run_north_${weightedKey(decorFor(i).weights, decorFor(i).kinds, roll())}`;
         } else if (gid === INDOOR_FACES.END && y > 0 && layer[i - width] !== undefined) {
           // Under a tall wall's run (already skinned — the row above came first).
           const above = decorAt.get(i - width);
-          if (above === 'wall_run_north_pipe') kind = 'face_end_pipe';
+          if (above?.startsWith('wall_run_north_') && cfg.decor.continueDown.includes(above.slice('wall_run_north_'.length))) {
+            kind = `face_end_${above.slice('wall_run_north_'.length)}`;
+          }
           else if (lowKinds.length && roll() < cfg.decor.lowChance) kind = `face_end_${weightedKey(cfg.decor.lowKinds, lowKinds, roll())}`;
         }
         if (kind && !target.gidByName.has(kind)) {

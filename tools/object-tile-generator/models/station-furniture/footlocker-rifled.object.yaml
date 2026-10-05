@@ -1,0 +1,40 @@
+# The footlocker rifled (1x1): footlocker with the hasp pried off and the lid flung back against the
+# bunk, the dark tray inside half emptied, a folded olive shirt and papers dumped on the floor in
+# front of it. Same footprint and collider.
+name: footlocker-rifled
+description: An olive footlocker pried open, the lid flung back, a shirt and papers dumped beside it.
+cells: [1, 1]
+foot: [8, 15]
+box: [12, 6]
+shadow: {rx: 7, ry: 2, dy: -1}
+seed: 2
+render: {margin: 1, depth_jump: 0.08, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  wood:    {ramp: shipping-container-olive, bands: [-0.3, 0.15, 0.6]}
+  lid:     {ramp: shipping-container-olive, bands: [-0.6, -0.1, 0.4], priority: 2}
+  hole:    {ramp: oil_slick, bands: [0.9, 0.95, 0.99], priority: 2}
+  stencil: {ramp: house-enamel, bands: [-0.6, -0.2, 0.3], priority: 2}
+  steel:   {ramp: payphone-steel, bands: [-0.5, 0.0, 0.5], priority: 3}
+  shirt:   {ramp: army-tent-flap, bands: [-0.3, 0.2, 0.7], priority: 3}
+  paper:   {ramp: sign-trailhead-paper, bands: [-0.6, -0.2, 0.3], priority: 3}
+
+groups:
+  body: {k: 0.0}
+  lid: {k: 0.0, join: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  - group: body
+    mat: wood
+    box: {c: [0, 0.27, 0.16], half: [0.4, 0.19, 0.16], radius: 0.02}
+    regions:
+      - {where: "(z > 0.28) & (abs(x) < 0.36) & (y > 0.12) & (y < 0.42)", mat: hole}
+      - {where: "(y < 0.1) & (abs(z - 0.15) < 0.035) & (abs(x) > 0.08) & (abs(x) < 0.3)", mat: stencil}
+  # the lid flung back upright behind the box
+  - {group: lid, mat: lid, rot: [0, 0, 75], box: {c: [0, 0.47, 0.48], half: [0.39, 0.17, 0.025]}}
+  - {group: bits, mat: steel, box: {c: [-0.37, 0.27, 0.03], half: [0.045, 0.2, 0.035]}}
+  - {group: bits, mat: steel, box: {c: [0.37, 0.27, 0.03], half: [0.045, 0.2, 0.035]}}
+  # a shirt hanging over the rim, papers on the floor
+  - {group: bits, mat: shirt, rot: [0, 8, 0], box: {c: [-0.12, 0.12, 0.3], half: [0.16, 0.08, 0.03], radius: 0.02}}
+  - {group: bits, mat: paper, rot: [0, 20, 0], box: {c: [0.28, 0.04, 0.008], half: [0.08, 0.04, 0.008]}}

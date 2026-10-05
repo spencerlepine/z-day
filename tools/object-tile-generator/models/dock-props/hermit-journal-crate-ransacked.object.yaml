@@ -1,0 +1,51 @@
+# The hermit's journal crate ransacked (1x1): hermit-journal-crate knocked askew on its corner, the
+# journal flung shut on the planks, its pages torn out and scattered beside it, the candle stub tipped
+# off the top. Same footprint and collider.
+name: hermit-journal-crate-ransacked
+description: The hermit's crate knocked askew, the journal flung down with its pages torn out and strewn about, the candle stub tipped.
+cells: [1, 1]
+foot: [8, 14]
+box: [12, 5]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  crate:  {ramp: farm-fence-plank, bands: [-0.3, 0.3, 0.92]}
+  gap:    {ramp: farm-fence-stake, bands: [0.5, 0.95, 0.97], priority: 2}
+  cover:  {ramp: house-upholstery, bands: [-0.3, 0.2, 0.7], priority: 2}
+  page:   {ramp: picket-fence-paint, bands: [-0.4, 0.1, 0.6], priority: 3}
+  ink:    {ramp: campfire-char, bands: [-0.3, 0.3, 0.9], priority: 4}
+  wax:    {ramp: church-wax, bands: [-0.2, 0.5], priority: 3}
+
+groups:
+  crate: {k: 0.0}
+  book: {k: 0.0, join: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  - group: crate
+    mat: crate
+    rot: [0, 10, 0]
+    box: {c: [-0.06, 0.36, 0.16], half: [0.32, 0.2, 0.16], radius: 0.01}
+    regions:
+      - {where: "(y < 0.2) & (abs(z - 0.16) < 0.025)", mat: gap}
+      - {where: "(y < 0.2) & (abs(z - 0.06) < 0.02)", mat: gap}
+  # the journal flung shut on the floor in front, torn pages strewn round it
+  - {group: book, mat: cover, rot: [0, -20, 0], box: {c: [0.24, 0.1, 0.025], half: [0.11, 0.08, 0.025], radius: 0.01}}
+  - group: bits
+    mat: page
+    rot: [0, 30, 0]
+    box: {c: [-0.24, 0.07, 0.008], half: [0.09, 0.06, 0.008]}
+    regions:
+      - {where: "(abs(((y - 0.07) * 18) % 2 - 1) < 0.3) & (abs(x + 0.24) < 0.06)", mat: ink}
+  - group: bits
+    mat: page
+    rot: [0, -25, 0]
+    box: {c: [0.0, 0.04, 0.008], half: [0.08, 0.05, 0.008]}
+    regions:
+      - {where: "(abs(((y - 0.04) * 18) % 2 - 1) < 0.3) & (abs(x) < 0.05)", mat: ink}
+  - {group: bits, mat: page, rot: [0, 10, 0], box: {c: [0.36, 0.3, 0.008], half: [0.06, 0.07, 0.008]}}
+  - {group: bits, mat: page, rot: [0, -12, 0], box: {c: [-0.12, 0.36, 0.33], half: [0.09, 0.08, 0.008]}}
+  # the candle stub on its side by the crate
+  - {group: bits, mat: wax, cone: {a: [0.3, 0.46, 0.04], b: [0.4, 0.5, 0.04], r1: 0.04, r2: 0.04}}

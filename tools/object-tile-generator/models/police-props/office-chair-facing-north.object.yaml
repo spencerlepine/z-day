@@ -1,0 +1,12 @@
+# The office swivel chair facing north (1x1): office-chair spun round in place (`turn`), its back to
+# the south and the camera, for a chair pulled up at the foot of a desk against the north wall. Same
+# cell and foot box.
+name: office-chair-facing-north
+description: The charcoal-blue office swivel chair turned to face north, pulled up to a desk.
+cells: [1, 1]
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+instances:
+  - include: office-chair.object.yaml
+    foot: [8, 13]
+    turn: 180

@@ -66,13 +66,22 @@ assembles them), and `output/mockups/compare-3x.png` (every material beside the 
   `ice_cold_sign` (blue ICE COLD drinks sign), and the farmhouse's `cross_stitch` / `cross_stitch_crooked`
   (a framed stitched-heart sampler; knocked askew, glass cracked), `shotgun_rack` / `shotgun_rack_empty`
   (a two-peg wall rack with its double-barrel, or bare) and `cellar_door` (the root cellar's padlocked
-  Z-braced plank door, decor only) — are drawn over a COPY of a face-bearing piece, on face
+  Z-braced plank door, decor only), and the ranger station's `corkboard` / `corkboard_torn` (a framed cork
+  notice board — trail closure notice, fire danger card, MISSING flyer; torn down to pin holes and unfaded
+  patches, the flyer hanging by one pin — reusable for police stations, offices, schools), and the diner's
+  `window_diner` / `window_diner_broken` (a full-width chrome-framed window, venetian blinds drawn — a run reads
+  as one long window; blinds torn out onto dark glass), `menu_board` (black letter-board menu), `swing_door`
+  (the kitchen's stainless swinging door on `pier_face_start` / `pier_face_end`, the pier end beside its gap)
+  and `freezer_door` (the walk-in's insulated jamb, strap hinges, frost, a thermometer; band ends, decor only), and the
+  survivor shanty's clue chain `scrawled_notes` (nailed-up scrawled scraps under a sprayed red arrow) / `scrawled_map`
+  (a torn map scrap, a route to a circled X, the scrawl under it struck out) and wall gaps `wall_gap` (a torn hole, the
+  dark outside showing through) / `wall_gap_tarp` (half-patched with a tarp) / `tarp_patch` (a blue tarp nailed flat), and the boathouse's `fishing_net` (a net with its floats hung from two nails), `fishing_rods` / `fishing_rods_empty` (two rods on wall pegs, or the pegs bare), `lantern_hook` (an oil lantern off an iron wall hook) and `life_ring` (a red-and-white ring buoy), and the greenhouse's `pane_cracked` (a star-cracked pane), `pane_shattered` (a pane smashed out onto the dark weeds outside, shards in the frame), `pane_misted` (condensation fog with drip trails), `vine_creep` (ivy climbing the wall) and `hose_hanging` (a coiled garden hose on a bracket), and the church's `stained_glass` / `stained_glass_shattered` (a jewel-tone lancet window; smashed onto the dark beyond), `stained_glass_tall` / `stained_glass_tall_shattered` (the same two cells tall — head on `wall_run_north`, lower lights and sill on the `face_end` under it, continued by the map generator's `decor.continueDown`), `candle_sconce` / `candle_sconce_out` (an iron two-arm sconce, lit or burnt out under soot) and `arch_trim` (an arched doorway's dressed-stone jamb on band ends and a tall wall's `face_end_east/west`), and the military set's `duty_roster` / `duty_roster_torn` (an olive-drab clipboard of names and ticked shift boxes; ripped off the clip), `propaganda_poster` / `propaganda_poster_torn` (a red / navy / khaki LOOSE LIPS-style star poster; torn half away) and `window_high` / `window_high_boarded` / `window_high_broken` (a small high slit window of wired glass under the ceiling; boarded, or knocked out), and the gun shop's `gun_rack` / `gun_rack_empty` (a long-gun wall rack, two rifles left standing in its rails; stripped to the unfaded outlines), `handgun_board` (a pegboard of handgun hooks, one pistol left), `deer_head` (a mounted deer head on its plaque), `guns_ammo_sign` and `cage_door` (the back cage's locked door on the partition's band ends — latch post, hasp, padlock, KEEP LOCKED tag; decor only), and the police station's `wanted_posters` / `wanted_posters_torn` (three pinned WANTED / MISSING bulletins with mugshot silhouettes; torn down to unfaded patches, one hanging askew), `precinct_map` (a framed street map, blocks tinted into patrol sectors, pushpins) and `armory_door` (the armory's riveted steel jamb with a hazard-striped edge, an ARMORY plate, a keypad and padlocked hasp, on band ends and a tall wall's `face_end_east/west`; decor only), and the stilt shack's `conspiracy_wall` / `conspiracy_wall_torn` (a hermit's yellowed newspaper clippings, a snapshot and a circled spot tacked to the boards, red string zig-zagging pin to pin; ripped down, scraps under the pins, the string snapped) and `dried_fish` (small fish hung by their tails from a cord to dry), and the auto repair shop's `tire_rack` / `tire_rack_empty` (two tires stood in a wall-bracket cradle rail; stripped to one, rubber scuffs left), `fan_belts` (V-belts and a radiator hose off a peg rail), `shop_calendar` (a parts-supplier calendar, a classic car photo over the month grid) and `oil_sign` (a vintage motor-oil tin sign), and the mausoleum's `crypt_niche` / `crypt_niche_robbed` (a burial loculus sealed by an inscribed marble name plate under bronze rosettes; smashed open, a skull and bone in the dark slot), `iron_gate` (a sealed wrought-iron gate over a dark ossuary bay, padlocked) and `cobweb` (a translucent web in the corner under the cap, a spider on a drop strand) — are drawn over a COPY of a face-bearing piece, on face
   pixels only, so the variant keeps its base piece's silhouette, collider and connecting edges and
   drops into any run the base can. 1-high walls use `wall_run_north_*`; tall walls use
   `mass_face_start_*` (streaks), `face_fill_*` (windows, posters, lore, pipes, cracks) and
   `face_end_*` (vents, pipes, cracks). A pipe runs off its face top and bottom, so stacked tall-wall
   cells continue it. They sit in rows 10+ of each material sheet, `firstgid + 100 + k`; past 100 tiles
-  they continue at `firstgid + 300` (rows 30-39, `DECOR_OVERFLOW`, after the weathered rows), and `DECOR`
+  they continue at `firstgid + 300` (rows 30+, `DECOR_OVERFLOW`, after the weathered rows, up to `DECOR_END` 1000), and `DECOR`
   is append-only: a new kind goes at the end so no shipped gid moves.
 - **See-through walls are materials, not new pieces.** `cage` (1px bars + crossbar over a fixed dim
   "beyond" tone) and `glass` (panes, mullions, a diagonal glint) re-skin the same template pieces,
@@ -86,14 +95,20 @@ assembles them), and `output/mockups/compare-3x.png` (every material beside the 
   (bare 2x4 studs and fire blocking over plywood sheathing — garages, auto shops, sheds, barns), drywall-commercial
   78001 (storefront mauve-taupe drywall; its face `ceiling_trim` bakes a drop-ceiling edge strip along every
   wall top, black vinyl cove base), cinderblock-painted 79001 (motel block under cheap cream-peach paint,
-  soft painted-over joints, brown rubber base) (50001-54xxx are the
+  soft painted-over joints, brown rubber base), diner-panel 80001 (diner mint enamel panels, chrome cap trim and
+  strip band, pink pinstripe, black-and-cream checker frieze; face kind `diner`), corrugated 81001 (galvanized corrugated
+  sheet metal, vertical ribs, screwed lap seams bleeding rust, concrete curb, slab floor; weathered twins rust via
+  `weather_tint` — warehouses, factories, auto shops, motor pools), scrap-patchwork 82001 (the `corrugated` ribs as
+  mismatched galvanized / rusted-out sheets and plywood boards, dirt banked at the foot, dirt floor — shanties, squats), glass-greenhouse 83001 (clear green-tinged panes in
+  white-painted glazing bars, a pane lap, a painted kickboard with algae over it, white ridge cap, gravelled earth floor;
+  face kind `greenhouse`, not in `noDecor`, weathered twins grow algae — greenhouses, conservatories), weathered-plank 84001 (sun-silvered grey-brown vertical boards, damp streaks and moss at the foot, grey dock planks; face kind `planks` — boathouses, stilt / fishing shacks, docks), military-block 88001 (THE shared military wall: painted block, light grey over an olive-drab lower band — `blocks` with a `dado` from face depth 5, a dark dividing line — black rubber base, sealed grey concrete; barracks, mess hall, armory, radio shack, command building, bunker level 1) (50001-54xxx are the
   outdoor wall materials).
   A new material takes the next free thousand. Piece k of a material is `firstgid + k`, with k the
   template gid minus 4201 — same layout, names, and colliders as the template.
 - **Weathered twins** (`weather.py`). Every named base piece again at `firstgid + 200 + k` (rows
   20-29), recoloured only — grime blotches, a water streak down a face, a chipped cap, floor dust —
   and nothing within 2px of a cell edge or on an outline, so a weathered piece meets a plain one
-  exactly. The build fails if a twin moves its silhouette or touches the margin. Decor keeps 100-199 and 300-399.
+  exactly. The build fails if a twin moves its silhouette or touches the margin. Decor keeps 100-199 and 300-999.
 - **`--ship-base` ships only the 10x10.** `trees` owns gid 4301+, so the canonical
   `16x16-indoor-rooms.*` can never grow; decor exists only in the per-material sheets. The game
   registers every `static/*.json` (`SpriteAtlas.ts` glob), so a shipped material sheet is live as

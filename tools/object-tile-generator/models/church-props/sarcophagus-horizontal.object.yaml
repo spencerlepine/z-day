@@ -1,0 +1,37 @@
+# The limestone sarcophagus (2x1): a plain dust-grey stone coffin lying east-west on a low plinth,
+# sunk panels down its long face, a heavy coped lid with a carved cross. The mausoleum's common
+# burial. Collides on its body. Base for sarcophagus-open-horizontal and sarcophagus-vertical.
+name: sarcophagus-horizontal
+description: A plain limestone sarcophagus on a low plinth, sunk panels on its face and a carved cross on its coped lid.
+cells: [2, 1]
+foot: [16, 15]
+box: [28, 8]
+shadow: {rx: 15, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  stone:  {ramp: crypt-limestone, bands: [-0.3, 0.15, 0.6]}
+  panel:  {ramp: crypt-limestone, bands: [-0.6, -0.1, 0.35], priority: 2}
+  carve:  {ramp: crypt-limestone, bands: [0.8, 1.1, 1.4], priority: 3}
+
+groups:
+  chest: {k: 0.0}
+  lid: {k: 0.0, join: 0.0}
+
+parts:
+  # the plinth and the chest, panels sunk in the long face
+  - {group: chest, mat: stone, box: {c: [0, 0.34, 0.04], half: [0.95, 0.28, 0.04], radius: 0.01}}
+  - group: chest
+    mat: stone
+    box: {c: [0, 0.34, 0.24], half: [0.88, 0.25, 0.18], radius: 0.01}
+    regions:
+      - {where: "(y < 0.11) & (abs(abs(x) - 0.42) < 0.3) & (z > 0.12) & (z < 0.36)", mat: panel}
+      - {where: "z > 0.39", mat: carve}
+  # the coped lid: an overhanging slab and a low ridge, the cross cut into it
+  - {group: lid, mat: stone, box: {c: [0, 0.34, 0.45], half: [0.94, 0.29, 0.035], radius: 0.01}}
+  - group: lid
+    mat: stone
+    box: {c: [0, 0.34, 0.5], half: [0.86, 0.19, 0.03], radius: 0.02}
+    regions:
+      - {where: "(z > 0.52) & (((abs(y - 0.34) < 0.03) & (abs(x + 0.05) < 0.55)) | ((abs(x + 0.32) < 0.045) & (abs(y - 0.34) < 0.15)))", mat: carve}

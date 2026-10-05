@@ -1,0 +1,48 @@
+# A seed shelf (1x2) running north-south along a side wall: a plank shelf on posts, a row of faded
+# seed packets propped on top, tied burlap seed bags on the bottom board. Collides on its footprint.
+# Base for seed-shelf-looted-vertical.
+name: seed-shelf-vertical
+description: A plank shelf along the wall, faded seed packets on top and tied burlap seed bags below.
+cells: [1, 2]
+foot: [8, 30]
+box: [10, 24]
+shadow: {rx: 5, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  wood:  {ramp: farm-fence-plank, bands: [-0.3, 0.15, 0.6]}
+  post:  {ramp: farm-fence-stake, bands: [-0.3, 0.15, 0.6]}
+  pa:    {ramp: cellar-jar-peach, bands: [-0.3, 0.2, 0.7], priority: 2}
+  pb:    {ramp: retail-goods-teal, bands: [-0.3, 0.2, 0.7], priority: 2}
+  pc:    {ramp: fire-hydrant-red, bands: [-0.3, 0.2, 0.7], priority: 2}
+  pd:    {ramp: picket-fence-paint, bands: [-0.3, 0.2, 0.7], priority: 2}
+  sack:  {ramp: cabin-burlap, bands: [-0.3, 0.3, 0.95]}
+  sack2: {ramp: loot-cardboard-kraft, bands: [-0.3, 0.3, 0.95]}
+  tie:   {ramp: farm-fence-stake, bands: [-0.3, 0.2, 0.7], priority: 3}
+  seed:  {ramp: cellar-potato, bands: [-0.3, 0.2, 0.7], priority: 3}
+
+groups:
+  shelf: {k: 0.0}
+  goods: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: shelf, mat: post, box: {c: [-0.18, 0.2, 0.3], half: [0.035, 0.035, 0.3]}}
+  - {group: shelf, mat: post, box: {c: [-0.18, 1.52, 0.3], half: [0.035, 0.035, 0.3]}}
+  - {group: shelf, mat: post, box: {c: [0.18, 0.2, 0.3], half: [0.035, 0.035, 0.3]}}
+  - {group: shelf, mat: post, box: {c: [0.18, 1.52, 0.3], half: [0.035, 0.035, 0.3]}}
+  - {group: shelf, mat: wood, box: {c: [0, 0.86, 0.58], half: [0.24, 0.74, 0.025]}}
+  - {group: shelf, mat: wood, box: {c: [0, 0.86, 0.06], half: [0.22, 0.7, 0.02]}}
+  - {group: goods, mat: pa, box: {c: [0.035, 0.32, 0.68], half: [0.12, 0.03, 0.08]}, rot: [-6, 0, 0]}
+  - {group: goods, mat: pb, box: {c: [-0.002, 0.52, 0.68], half: [0.12, 0.03, 0.08]}, rot: [0, 0, 0]}
+  - {group: goods, mat: pc, box: {c: [-0.056, 0.72, 0.68], half: [0.12, 0.03, 0.08]}, rot: [-4, 0, 0]}
+  - {group: goods, mat: pd, box: {c: [0.02, 0.92, 0.68], half: [0.12, 0.03, 0.08]}, rot: [7, 0, 0]}
+  - {group: goods, mat: pa, box: {c: [0.056, 1.12, 0.68], half: [0.12, 0.03, 0.08]}, rot: [3, 0, 0]}
+  - {group: goods, mat: pb, box: {c: [-0.022, 1.32, 0.68], half: [0.12, 0.03, 0.08]}, rot: [-8, 0, 0]}
+  - {group: goods, mat: pc, box: {c: [-0.027, 1.52, 0.68], half: [0.12, 0.03, 0.08]}, rot: [-2, 0, 0]}
+  - {group: goods, mat: sack, ellipsoid: {c: [0.018, 0.42, 0.2], r: [0.15, 0.17, 0.13]}, noise: {amp: 0.02, freq: 8, seed: 0}}
+  - {group: goods, mat: tie, cone: {a: [0, 0.42, 0.3], b: [0, 0.42, 0.36], r1: 0.05, r2: 0.035}}
+  - {group: goods, mat: sack2, ellipsoid: {c: [-0.007, 0.86, 0.2], r: [0.15, 0.17, 0.13]}, noise: {amp: 0.02, freq: 8, seed: 1}}
+  - {group: goods, mat: tie, cone: {a: [0, 0.86, 0.3], b: [0, 0.86, 0.36], r1: 0.05, r2: 0.035}}
+  - {group: goods, mat: sack, ellipsoid: {c: [0.003, 1.3, 0.2], r: [0.15, 0.17, 0.13]}, noise: {amp: 0.02, freq: 8, seed: 2}}
+  - {group: goods, mat: tie, cone: {a: [0, 1.3, 0.3], b: [0, 1.3, 0.36], r1: 0.05, r2: 0.035}}

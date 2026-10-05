@@ -1,0 +1,42 @@
+# Pumphouses family (industrial / swamp edge): a cinder-block lift-station pump house, 3x3, facade. A flat precast
+# slab roof (a `hip` at pitch 0, walls inset 4 px, `extend` -3 all round: a 2 px slab 1 px past the walls, tar on top, a low curb at the
+# edge) with an exhaust fan, two vent stacks and an access hatch. Louvred steel vents, a steel door (art), a
+# warning plate, and the rusted sludge main out of the east wall turning down into the ground.
+name: pumphouses-pumphouse-block
+description: Cinder-block pump house, 3x3, flat slab roof (tar, vent fan, vent pipes, roof hatch), louvred vents, steel door (art only), pipe stub out the east side.
+footprint: [3, 3]
+heights: [1]
+entry: facade
+seed: 352
+materials: {wall: cinder_block, roof: roof_tar, trim: trim_concrete, door: door_metal}
+roof: {type: hip, pitch: 0, overhang: 4, fascia: 2, extend: {north: -3, south: -3, east: -3, west: -3}}   # slab 1 px past the walls: every facing stays 3x4
+parts:
+  # a low curb round the slab's edge
+  - {box: [3, 3, 18, 45, 4.5, 19], mat: trim_concrete, tag: curb}
+  - {box: [3, 43.5, 18, 45, 45, 19], mat: trim_concrete, tag: curb}
+  - {box: [3, 3, 18, 4.5, 45, 19], mat: trim_concrete, tag: curb}
+  - {box: [43.5, 3, 18, 45, 45, 19], mat: trim_concrete, tag: curb}
+  # steel door, west of centre (the walls are inset 4 px: x 4..44)
+  - {box: [12, 3, 0, 24, 4.5, 15], mat: trim_galv, decal: true, tag: door-frame}
+  - {box: [13, 3, 1, 23, 6, 14], mat: door_metal, subtract: true, tag: door}
+  # louvred vent, east of the door; a second one on the back wall
+  - {box: [27, 3, 5, 39, 4.5, 14], mat: trim_galv, decal: true, tag: vent-frame}
+  - {box: [28, 3, 6, 38, 5, 13], mat: louvre, subtract: true, tag: vent-louvre}
+  - {box: [9, 43.5, 5, 21, 45, 14], mat: trim_galv, decal: true, tag: vent-frame}
+  - {box: [10, 43, 6, 20, 45, 13], mat: louvre, subtract: true, tag: vent-louvre}
+  # the main: out of the east wall, down into a concrete collar
+  - {box: [44, 1.5, 0, 48, 6.5, 11], mat: pipe_rust, tag: pipe}
+  - {box: [44, 0.5, 7, 45, 7.5, 10], mat: pipe_rust, tag: pipe-flange}
+  - {box: [44, 0.5, 0, 48, 7.5, 2], mat: trim_concrete, tag: pipe-collar}
+  # louvred vent on the west wall
+  - {box: [3.5, 18, 5, 5, 30, 14], mat: trim_galv, decal: true, tag: vent-frame}
+  - {box: [3, 19, 6, 5, 29, 13], mat: louvre, subtract: true, tag: vent-louvre}
+features:
+  - {type: sign, wall: south, x: 3, z: 8, w: 4, h: 4, mat: sign_warning}
+  - {type: vent_fan, x: 26, y: 26}
+  - {type: vent_pipe, x: 10, y: 34, h: 4}
+  - {type: vent_pipe, x: 16, y: 34, h: 3}
+  - {type: roof_hatch, x: 8, y: 12, conditions: [intact, damaged, burnt, collapsed]}
+  - {type: roof_hatch, x: 8, y: 12, open: true, conditions: [abandoned]}
+  - {type: puddle, x: 26, y: 10, w: 10, d: 6, conditions: [abandoned]}
+  - {type: weather, kind: rust_streaks, conditions: [abandoned]}

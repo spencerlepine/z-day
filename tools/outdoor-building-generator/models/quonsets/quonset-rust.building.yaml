@@ -1,0 +1,30 @@
+# Quonsets family (military): a weathered Quonset hut, the shell rusted through its paint, galvanized
+# corrugated end wall patched with plywood. Block 1 is a 2 px spine buried under the crown (vents stand on it).
+name: quonsets-quonset-rust
+description: Weathered Quonset hut, 4x6, rusted corrugated steel shell, galvanized end wall with a plywood patch, steel door, turbine vent and stovepipe on the crown.
+blocks:
+- {rect: [0, 0, 4, 6], roof: {type: quonset, ridge: y}}
+- {rect: [1.9375, 1, 2.0625, 5]}
+heights: [2]
+entry: enter
+seed: 335
+materials: {wall: metal_ribbed, roof: roof_tin_rust, trim: trim_galv, door: door_metal}
+roof: {type: flat, fascia: 1, parapet: 0, rim: 0}
+door: {block: 0, x: 21, w: 11, h: 15}
+parts:
+- {box: [20, -1, 0, 33, 0.5, 16], mat: trim_galv, decal: true, tag: door-frame}
+- {box: [38, -1, 14, 56, 0.5, 26], mat: plywood, decal: true, tag: ply-patch}
+features:
+- {type: window, wall: south, x: 9, z: 10, w: 7, h: 6, state: intact, conditions: [intact]}
+- {type: window, wall: south, x: 9, z: 10, w: 7, h: 6, state: boarded, conditions: [abandoned-1, abandoned-2]}
+- {type: window, wall: south, x: 9, z: 10, w: 7, h: 6, state: empty, conditions: [damaged, burnt]}
+- {type: window, wall: south, x: 50, z: 10, w: 6, h: 5, state: broken, conditions: [intact, abandoned-1, burnt]}
+- {type: window, wall: south, x: 50, z: 10, w: 6, h: 5, state: boarded, conditions: [abandoned-2]}
+- {type: window, wall: south, x: 50, z: 10, w: 6, h: 5, state: empty, conditions: [damaged]}
+- {type: window, wall: north, x: 28, z: 12, w: 8, h: 7, state: intact, conditions: [intact]}
+- {type: window, wall: north, x: 28, z: 12, w: 8, h: 7, state: boarded, conditions: [abandoned-1, abandoned-2]}
+- {type: window, wall: north, x: 28, z: 12, w: 8, h: 7, state: broken, conditions: [damaged]}
+- {type: window, wall: north, x: 28, z: 12, w: 8, h: 7, state: empty, conditions: [burnt]}
+- {type: turbine_vent, block: 1, x: -2, y: 10}
+- {type: vent_pipe, block: 1, x: 3, y: 40, h: 6}
+- {type: weather, kind: rust_streaks}

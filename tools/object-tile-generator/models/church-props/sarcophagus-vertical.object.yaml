@@ -1,0 +1,35 @@
+# The limestone sarcophagus along a side wall (1x2): sarcophagus-horizontal lying north-south, the
+# sunk panel on its south end, the cross on its coped lid with the crossbar at the head (north).
+# Collides on its body. Base for sarcophagus-open-vertical.
+name: sarcophagus-vertical
+description: A plain limestone sarcophagus lying north-south on a low plinth, a carved cross on its coped lid.
+cells: [1, 2]
+foot: [8, 30]
+box: [12, 24]
+shadow: {rx: 7, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  stone:  {ramp: crypt-limestone, bands: [-0.3, 0.15, 0.6]}
+  panel:  {ramp: crypt-limestone, bands: [-0.6, -0.1, 0.35], priority: 2}
+  carve:  {ramp: crypt-limestone, bands: [0.8, 1.1, 1.4], priority: 3}
+
+groups:
+  chest: {k: 0.0}
+  lid: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: chest, mat: stone, box: {c: [0, 0.98, 0.04], half: [0.4, 0.9, 0.04], radius: 0.01}}
+  - group: chest
+    mat: stone
+    box: {c: [0, 0.98, 0.24], half: [0.34, 0.86, 0.18], radius: 0.01}
+    regions:
+      - {where: "(y < 0.15) & (abs(x) < 0.22) & (z > 0.12) & (z < 0.36)", mat: panel}
+      - {where: "z > 0.39", mat: carve}
+  - {group: lid, mat: stone, box: {c: [0, 0.98, 0.45], half: [0.39, 0.89, 0.035], radius: 0.01}}
+  - group: lid
+    mat: stone
+    box: {c: [0, 0.98, 0.5], half: [0.27, 0.8, 0.03], radius: 0.02}
+    regions:
+      - {where: "(z > 0.52) & (((abs(x) < 0.035) & (abs(y - 1.0) < 0.6)) | ((abs(y - 1.38) < 0.04) & (abs(x) < 0.17)))", mat: carve}

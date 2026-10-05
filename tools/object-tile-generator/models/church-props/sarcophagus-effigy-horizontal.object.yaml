@@ -1,0 +1,49 @@
+# The family tomb (3x2): a dark polished granite sarcophagus on a stepped plinth, a blind gothic arcade
+# carved down its long face, and on the lid a pale limestone effigy of the founder lying in state —
+# head on a cushion at the west end, hands folded in prayer, robe falling to the feet. The mausoleum's
+# centrepiece, against the far wall. Collides on its body. Base for sarcophagus-effigy-robbed-horizontal.
+name: sarcophagus-effigy-horizontal
+description: A granite family sarcophagus with a carved gothic arcade and a limestone effigy lying in prayer on the lid.
+cells: [3, 2]
+foot: [24, 30]
+box: [44, 14]
+shadow: {rx: 22, ry: 3, dy: -4}
+seed: 1
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  granite: {ramp: crypt-granite, bands: [-0.3, 0.15, 0.6]}
+  arch:    {ramp: crypt-granite, bands: [0.8, 1.1, 1.4], priority: 2}
+  effigy:  {ramp: crypt-limestone, bands: [-0.3, 0.15, 0.6], priority: 2}
+  fold:    {ramp: crypt-limestone, bands: [0.2, 0.7, 1.2], priority: 3}
+
+groups:
+  tomb: {k: 0.0}
+  lid: {k: 0.0, join: 0.0}
+  effigy: {k: 0.03, join: 0.0}
+  head: {k: 0.0, join: 0.0}
+  hands: {k: 0.0, join: 0.0}
+
+parts:
+  # the stepped plinth
+  - {group: tomb, mat: granite, box: {c: [0, 0.58, 0.04], half: [1.42, 0.46, 0.04], radius: 0.01}}
+  - {group: tomb, mat: granite, box: {c: [0, 0.58, 0.11], half: [1.36, 0.42, 0.04], radius: 0.01}}
+  # the chest, a blind arcade of pointed arches down the long face
+  - group: tomb
+    mat: granite
+    box: {c: [0, 0.58, 0.41], half: [1.28, 0.38, 0.27], radius: 0.01}
+    regions:
+      - {where: "(y < 0.22) & (z > 0.2) & (z < 0.6) & (np.abs((x + 1.28) % 0.427 - 0.2135) < 0.12 - np.maximum(z - 0.48, 0) * 0.9)", mat: arch}
+  # the lid slab with a moulded edge
+  - {group: lid, mat: granite, box: {c: [0, 0.58, 0.72], half: [1.34, 0.43, 0.04], radius: 0.015}}
+  # the effigy: cushion, robed body, feet upright; head and praying hands drawn on their own
+  - {group: effigy, mat: effigy, box: {c: [-1.06, 0.58, 0.8], half: [0.14, 0.22, 0.04], radius: 0.02}}
+  - group: effigy
+    mat: effigy
+    ellipsoid: {c: [-0.15, 0.58, 0.8], r: [0.72, 0.21, 0.08]}
+    regions:
+      - {where: "(np.sin(y * 70) > 0.6) & (x > 0.05)", mat: fold}
+  - {group: effigy, mat: effigy, ellipsoid: {c: [0.62, 0.5, 0.86], r: [0.06, 0.06, 0.09]}}
+  - {group: effigy, mat: effigy, ellipsoid: {c: [0.62, 0.66, 0.86], r: [0.06, 0.06, 0.09]}}
+  - {group: head, mat: effigy, ellipsoid: {c: [-0.96, 0.58, 0.9], r: [0.11, 0.1, 0.1]}}
+  - {group: hands, mat: effigy, rot: [0, 0, 0], ellipsoid: {c: [-0.5, 0.56, 0.96], r: [0.06, 0.05, 0.1]}}

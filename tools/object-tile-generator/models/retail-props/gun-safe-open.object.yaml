@@ -1,0 +1,47 @@
+# The gun safe pried open (1x2): the safe of gun-safe with its door jemmied and hanging ajar on its east
+# hinges, the bolt edge bent and scarred bright, the grey felt racks inside stripped bare but for an
+# empty rifle rest and a top shelf; a crowbar-bent dial. Same footprint and collider.
+name: gun-safe-open
+description: The gun safe pried open, its door hanging ajar and bent, the felt racks inside empty.
+cells: [1, 2]
+foot: [8, 30]
+box: [12, 9]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  shell:  {ramp: radio-panel, bands: [-0.3, 0.15, 0.6]}
+  door:   {ramp: radio-panel, bands: [-0.5, 0.0, 0.45], priority: 2}
+  seam:   {ramp: oil_slick, bands: [0.9, 0.95, 0.99], priority: 2}
+  hole:   {ramp: oil_slick, bands: [0.5, 0.7, 0.9], priority: 2}
+  felt:   {ramp: station-mattress, bands: [0.3, 0.7, 1.1], priority: 3}
+  scar:   {ramp: payphone-steel, bands: [-0.9, -0.6, -0.3], priority: 3}
+  stripe: {ramp: church-brass, bands: [-0.3, 0.2, 0.7], priority: 3}
+  brass:  {ramp: church-brass, bands: [-0.5, 0.0, 0.5], priority: 3}
+
+groups:
+  body: {k: 0.0}
+  bits: {k: 0.0, join: 0.0}
+  door: {k: 0.0, join: 0.0}
+
+parts:
+  - group: body
+    mat: shell
+    box: {c: [0, 0.48, 0.82], half: [0.32, 0.24, 0.78], radius: 0.03}
+    regions:
+      - {where: "(y < 0.26) & (abs(x) < 0.26) & (z > 0.12) & (z < 1.52)", mat: hole}
+      - {where: "(y < 0.26) & (x < -0.24) & (x > -0.3) & (z > 0.7) & (z < 0.95)", mat: scar}
+  - {group: body, mat: seam, box: {c: [0, 0.48, 0.025], half: [0.3, 0.22, 0.025]}}
+  # bare felt racks: the rifle rest and the top shelf
+  - {group: bits, mat: felt, box: {c: [-0.03, 0.22, 0.34], half: [0.2, 0.04, 0.03]}}
+  - {group: bits, mat: felt, box: {c: [-0.03, 0.2, 1.22], half: [0.2, 0.05, 0.015]}}
+  - {group: bits, mat: felt, box: {c: [-0.03, 0.22, 0.78], half: [0.2, 0.015, 0.012]}}
+  # the door hanging ajar from its east hinges, swung out about sixty degrees
+  - group: door
+    mat: door
+    rot: [0, 60, 0]
+    box: {c: [0.2, 0.08, 0.82], half: [0.2, 0.04, 0.74]}
+    regions:
+      - {where: "(y < 0.0) & (z > 0.7) & (z < 0.95)", mat: scar}
+  - {group: door, mat: brass, cone: {a: [0.09, 0.04, 1.08], b: [0.05, 0.02, 1.08], r1: 0.05, r2: 0.045}}

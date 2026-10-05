@@ -16,7 +16,13 @@ Per class a material gives one colour per template tone (see template.TONES):
   outline: 1 tone.  cap: 2 (main, alt).  face: 3 (main, alt-dark, alt-mid).  floor: 2 (tile, grout).
 Face `kind`: 'flat' (paint + mottle), 'panel' (vertical seams), 'blocks' (4px running-bond courses),
 'stripes' (vertical wallpaper stripes), 'tile' (4px square grid), 'steel' (riveted panels),
-'shored' (timber lagging and posts over packed earth: `post`, `earth`, `grain`).
+'shored' (timber lagging and posts over packed earth: `post`, `earth`, `grain`),
+'corrugated' (ribbed sheet metal: `seam`, `screw`, `rust`, `rust_amount`), 'patchwork' (scrap sheets,
+and plywood over the corrugated ribs: + `rust_sheet`, `ply`, `grain`, `nail`), 'greenhouse' (glazing:
+`bar` (lit, shaded), `glint`, `algae`, `kick` (kickboard, its bar seam, its top rail)).
+Optional `dado` on 'blocks' (two-tone paint): from face depth `at` down the blocks take its `ramp` /
+`joint`, a `stripe` line along the top of it.
+Optional `weather_tint`: the weathered twins' face blotches stain toward it (rust) instead of darkening.
 Optional: `seam` colour + `seam_every` for panels/steel, `joint` for blocks/tile, `stripe` for
 stripes, `rivet` for steel, `baseboard` (2px skirting where a wall meets the floor), `mottle`
 strength (0..1).
@@ -241,6 +247,95 @@ MATERIALS = [
         face=dict(kind='blocks', ramp=[(200, 180, 156), (180, 160, 138), (190, 170, 147)],
                   joint=(176, 156, 134), baseboard=(92, 72, 58), mottle=0.45),
         floor=[(150, 138, 120), (164, 152, 134)],
+    ),
+    # The diner's dining room: pastel mint enamel panels under a chrome cap trim and a pink pinstripe,
+    # a chrome strip band over a black-and-cream checker frieze, a chrome kick plate at a tall wall's foot.
+    dict(
+        name='diner-panel',
+        label='Diner panel',
+        summary='50s diner enamel: faded mint panels, chrome trim and strip band, pink pinstripe, black-and-cream checker frieze',
+        outline=[(40, 40, 48)],
+        cap=dict(ramp=[(212, 210, 204), (220, 218, 212)], joints=[], joint=(186, 184, 178)),
+        face=dict(kind='diner', ramp=[(150, 186, 168), (132, 166, 150), (141, 176, 159)],
+                  seam=(130, 164, 148), seam_every=8, chrome=[(204, 208, 212), (140, 146, 156)],
+                  stripe=(200, 146, 152), check=[(46, 44, 50), (212, 206, 190)], mottle=0.3),
+        floor=[(150, 146, 136), (164, 160, 150)],
+    ),
+    # Corrugated sheet metal (warehouses, factories, auto shops, motor pools, shanties): galvanized ribs
+    # every 4px, a riveted lap seam every 16px of depth, rust bleeding from the screws; a steel top
+    # channel for the cap, a concrete curb at the foot, a slab floor. Weathered twins rust (`weather_tint`).
+    dict(
+        name='corrugated',
+        label='Corrugated metal',
+        summary='galvanized corrugated sheet metal, vertical ribs, screwed lap seams with rust streaks, a concrete curb, on a grey slab',
+        outline=[(34, 36, 40)],
+        cap=dict(ramp=[(146, 150, 150), (154, 158, 158)], joints=[7, 15], joint=(116, 120, 122)),
+        face=dict(kind='corrugated', ramp=[(136, 140, 140), (120, 124, 126), (128, 132, 134)],
+                  seam=(78, 80, 84), screw=(176, 178, 176), rust=(134, 82, 50), rust_amount=0.3,
+                  baseboard=(98, 98, 94), mottle=0.35),
+        floor=[(120, 122, 120), (132, 134, 132)],
+        weather_tint=(134, 82, 50),
+    ),
+    # Scrap patchwork (survivor shanties, squats, scavenger camps): the `corrugated` ribs in mismatched
+    # sheets — galvanized, a plywood board, a rusted-out sheet — dirt banked against the foot, a rough
+    # board for the cap; packed-dirt floor. The blue tarps are decor (`tarp_patch`, `wall_gap_tarp`).
+    dict(
+        name='scrap-patchwork',
+        label='Scrap patchwork',
+        summary='mismatched corrugated sheets — galvanized, rusted-out — and plywood boards patched together, dirt banked at the foot, on packed dirt',
+        outline=[(34, 30, 28)],
+        cap=dict(ramp=[(132, 118, 96), (140, 126, 104)], joints=[5, 11], joint=(100, 88, 70)),
+        face=dict(kind='patchwork', ramp=[(136, 140, 140), (120, 124, 126), (128, 132, 134)],
+                  seam=(70, 70, 74), screw=(170, 170, 166), rust=(134, 82, 50), rust_amount=0.35,
+                  rust_sheet=(112, 68, 46), ply=(164, 144, 110), grain=(138, 120, 90), nail=(62, 58, 54),
+                  baseboard=(84, 68, 52), mottle=0.3),
+        floor=[(104, 86, 66), (110, 91, 70)],
+        weather_tint=(134, 82, 50),
+    ),
+    # Greenhouse glazing: clear green-tinged panes in white-painted wooden glazing bars (a bar every
+    # 8px, a pane lap across), a low painted kickboard at the foot with algae creeping up the glass
+    # over it, a white ridge cap; gravel-and-earth floor. Weathered twins grow algae (`weather_tint`).
+    dict(
+        name='glass-greenhouse',
+        label='Greenhouse glass',
+        summary='clear green-tinged greenhouse panes in white-painted glazing bars, a low painted kickboard, algae at the sill, on gravelled earth',
+        outline=[(40, 46, 42)],
+        cap=dict(ramp=[(204, 206, 196), (212, 214, 204)], joints=[7, 15], joint=(168, 172, 162)),
+        face=dict(kind='greenhouse', ramp=[(118, 142, 124), (106, 128, 112), (112, 135, 118)],
+                  bar=[(206, 208, 198), (156, 160, 150)], glint=(170, 194, 178), algae=(92, 118, 74),
+                  kick=[(176, 174, 160), (146, 144, 132), (196, 196, 184)]),
+        floor=[(124, 112, 92), (136, 124, 102)],
+        weather_tint=(92, 118, 74),
+    ),
+    # Waterside plank (boathouses, stilt / fishing shacks, docks, swamp camps): sun-silvered grey-brown
+    # vertical boards, nail pairs and butt joints, damp wicking up from the foot, moss at the base; a
+    # grey dock-plank floor. Weathered twins stain toward the moss (`weather_tint`).
+    dict(
+        name='weathered-plank',
+        label='Weathered plank',
+        summary='sun-silvered grey-brown vertical boards, dark gaps, rusted nail pairs, damp streaks and moss at the foot, on grey dock planks',
+        outline=[(34, 32, 30)],
+        cap=dict(ramp=[(140, 132, 116), (148, 140, 124)], joints=[5, 11], joint=(100, 94, 84)),
+        face=dict(kind='planks', ramp=[(128, 120, 106), (110, 103, 91), (119, 111, 98)],
+                  seam=(62, 58, 52), grain=(104, 98, 88), nail=(92, 66, 48), damp=(78, 80, 70),
+                  moss=[(82, 102, 56), (66, 86, 46), (100, 120, 66)], mottle=0.45),
+        floor=[(118, 110, 96), (128, 120, 106)],
+        weather_tint=(80, 96, 62),
+    ),
+    # THE shared military wall (barracks, mess hall, armory, radio shack, command building, bunker
+    # level 1): painted cinder block, light grey upper over an olive-drab lower band (`dado`, from face
+    # depth `at` down, a dark painted line on top), black rubber base; sealed grey concrete floor.
+    dict(
+        name='military-block',
+        label='Military block',
+        summary='painted cinder block in two tones, light grey over an olive-drab lower band with a dark dividing line, black rubber base, on sealed grey concrete',
+        outline=[(34, 36, 34)],
+        cap=dict(ramp=[(156, 158, 152), (164, 166, 160)], joints=[7, 15], joint=(130, 132, 126)),
+        face=dict(kind='blocks', ramp=[(170, 172, 166), (152, 154, 148), (161, 163, 157)],
+                  joint=(146, 148, 142), baseboard=(42, 42, 42), mottle=0.3,
+                  dado=dict(at=5, ramp=[(104, 110, 76), (90, 96, 66), (97, 103, 71)], joint=(86, 92, 62),
+                            stripe=(54, 58, 44))),
+        floor=[(126, 128, 124), (138, 140, 136)],
     ),
 ]
 

@@ -1,0 +1,46 @@
+# The metal bunk bed stripped (1x2): bunk-bed with the blankets and pillows gone, the bare stained
+# mattresses left, the upper one dragged askew half off its rails, a blanket in a heap on the lower
+# tier. Same footprint and collider.
+name: bunk-bed-stripped-vertical
+description: The steel bunk bed stripped, bare stained mattresses, the top one dragged askew.
+cells: [1, 2]
+foot: [8, 30]
+box: [12, 24]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+materials:
+  frame:   {ramp: station-steel, bands: [-0.3, 0.2, 0.7]}
+  mattress: {ramp: station-mattress, bands: [0.0, 0.6, 0.95]}
+  stain:   {ramp: house-grime, bands: [-0.3, 0.2, 0.7], priority: 2}
+  blanket: {ramp: army-tent-canvas, bands: [-0.3, 0.15, 0.6], priority: 2}
+
+groups:
+  frame: {k: 0.0}
+  low: {k: 0.0, join: 0.0}
+  high: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: frame, mat: frame, box: {c: [-0.3, 0.16, 0.45], half: [0.03, 0.03, 0.45]}}
+  - {group: frame, mat: frame, box: {c: [0.3, 0.16, 0.45], half: [0.03, 0.03, 0.45]}}
+  - {group: frame, mat: frame, box: {c: [-0.3, 1.62, 0.45], half: [0.03, 0.03, 0.45]}}
+  - {group: frame, mat: frame, box: {c: [0.3, 1.62, 0.45], half: [0.03, 0.03, 0.45]}}
+  - {group: frame, mat: frame, box: {c: [0, 0.89, 0.18], half: [0.31, 0.74, 0.025]}}
+  - {group: frame, mat: frame, box: {c: [0, 0.89, 0.66], half: [0.31, 0.74, 0.025]}}
+  - {group: frame, mat: frame, box: {c: [0, 0.16, 0.86], half: [0.31, 0.03, 0.03]}}
+  - {group: frame, mat: frame, box: {c: [0, 1.62, 0.86], half: [0.31, 0.03, 0.03]}}
+  - {group: frame, mat: frame, box: {c: [0, 0.15, 0.36], half: [0.28, 0.02, 0.02]}}
+  - {group: frame, mat: frame, box: {c: [0, 0.15, 0.5], half: [0.28, 0.02, 0.02]}}
+  - group: low
+    mat: mattress
+    box: {c: [0, 0.89, 0.24], half: [0.27, 0.7, 0.04], radius: 0.02}
+    regions:
+      - {where: "(z > 0.25) & ((x - 0.08) ** 2 + (y - 0.7) ** 2 < 0.02)", mat: stain}
+  - {group: low, mat: blanket, ellipsoid: {c: [0.05, 0.5, 0.32], r: [0.2, 0.18, 0.07]}, noise: {amp: 0.02, freq: 12}}
+  - group: high
+    mat: mattress
+    rot: [0, 9, 0]
+    box: {c: [0.04, 0.95, 0.73], half: [0.27, 0.66, 0.04], radius: 0.02}
+    regions:
+      - {where: "(z > 0.74) & ((x + 0.05) ** 2 + (y - 1.15) ** 2 < 0.025)", mat: stain}

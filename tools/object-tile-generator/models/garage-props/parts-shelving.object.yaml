@@ -1,0 +1,62 @@
+# The auto shop's parts shelving (2x2), against the wall: a grey-green steel parts rack four shelves
+# high, packed with small boxed stock — orange and blue oil-filter boxes, kraft spark-plug and gasket
+# cartons, a row of air filters — and black fan belts hung in loops off the top shelf's lip. Collides
+# on its footprint (bottom row).
+name: parts-shelving
+description: A grey-green steel parts rack packed with boxed oil filters, spark plugs and gaskets, fan belts hanging off the top shelf.
+cells: [2, 2]
+foot: [16, 29]
+box: [30, 8]
+shadow: {rx: 14, ry: 2, dy: -2}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  frame:  {ramp: station-steel, bands: [-0.3, 0.2, 0.7]}
+  orange: {ramp: traffic-cone-orange, bands: [-0.3, 0.2, 0.7], priority: 2}
+  blue:   {ramp: dumpster-blue, bands: [-0.3, 0.2, 0.7], priority: 2}
+  card:   {ramp: loot-cardboard-kraft, bands: [-0.3, 0.15, 0.6], priority: 2}
+  white:  {ramp: picket-fence-paint, bands: [-0.3, 0.2, 0.7], priority: 2}
+  belt:   {ramp: tire-single-rubber, bands: [-0.3, 0.2, 0.7], priority: 3}
+
+groups:
+  shelf: {k: 0.0}
+  goods: {k: 0.0, join: 0.0}
+  belts: {k: 0.0, join: 0.0}
+
+parts:
+  # frame: four corner posts and four shelves
+  - {group: shelf, mat: frame, box: {c: [-0.88, 0.1, 0.7], half: [0.03, 0.03, 0.7]}}
+  - {group: shelf, mat: frame, box: {c: [0.88, 0.1, 0.7], half: [0.03, 0.03, 0.7]}}
+  - {group: shelf, mat: frame, box: {c: [-0.88, 0.48, 0.7], half: [0.03, 0.03, 0.7]}}
+  - {group: shelf, mat: frame, box: {c: [0.88, 0.48, 0.7], half: [0.03, 0.03, 0.7]}}
+  - {group: shelf, mat: frame, box: {c: [0, 0.29, 0.06], half: [0.9, 0.22, 0.02]}}
+  - {group: shelf, mat: frame, box: {c: [0, 0.29, 0.44], half: [0.9, 0.22, 0.02]}}
+  - {group: shelf, mat: frame, box: {c: [0, 0.29, 0.82], half: [0.9, 0.22, 0.02]}}
+  - {group: shelf, mat: frame, box: {c: [0, 0.29, 1.2], half: [0.9, 0.22, 0.02]}}
+  # bottom: big kraft cartons and white air-filter boxes
+  - {group: goods, mat: card, box: {c: [-0.5, 0.28, 0.22], half: [0.34, 0.16, 0.14]}}
+  - {group: goods, mat: white, box: {c: [0.2, 0.28, 0.18], half: [0.2, 0.15, 0.1]}}
+  - {group: goods, mat: white, box: {c: [0.62, 0.28, 0.18], half: [0.2, 0.15, 0.1]}}
+  # second: a row of orange and blue oil-filter boxes
+  - {group: goods, mat: orange, box: {c: [-0.72, 0.26, 0.55], half: [0.09, 0.1, 0.09]}}
+  - {group: goods, mat: orange, box: {c: [-0.52, 0.26, 0.55], half: [0.09, 0.1, 0.09]}}
+  - {group: goods, mat: orange, box: {c: [-0.32, 0.26, 0.55], half: [0.09, 0.1, 0.09]}}
+  - {group: goods, mat: blue, box: {c: [-0.08, 0.26, 0.56], half: [0.1, 0.1, 0.1]}}
+  - {group: goods, mat: blue, box: {c: [0.14, 0.26, 0.56], half: [0.1, 0.1, 0.1]}}
+  - {group: goods, mat: orange, box: {c: [0.38, 0.26, 0.55], half: [0.09, 0.1, 0.09]}}
+  - {group: goods, mat: blue, box: {c: [0.62, 0.26, 0.56], half: [0.1, 0.1, 0.1]}}
+  # third: small kraft spark-plug and gasket cartons
+  - {group: goods, mat: card, box: {c: [-0.62, 0.27, 0.9], half: [0.2, 0.12, 0.06]}}
+  - {group: goods, mat: card, box: {c: [-0.2, 0.27, 0.91], half: [0.16, 0.12, 0.07]}}
+  - {group: goods, mat: orange, box: {c: [0.14, 0.27, 0.89], half: [0.12, 0.1, 0.05]}}
+  - {group: goods, mat: card, box: {c: [0.52, 0.27, 0.92], half: [0.24, 0.13, 0.08]}}
+  # top: a few cartons, belts hung off the lip
+  - {group: goods, mat: card, box: {c: [-0.45, 0.29, 1.32], half: [0.3, 0.14, 0.1]}}
+  - {group: goods, mat: blue, box: {c: [0.35, 0.28, 1.29], half: [0.14, 0.11, 0.07]}}
+  - {group: belts, mat: belt, ellipsoid: {c: [-0.6, 0.06, 1.05], r: [0.1, 0.02, 0.14]}}
+  - {group: belts, mat: frame, op: subtract, ellipsoid: {c: [-0.6, 0.06, 1.05], r: [0.06, 0.05, 0.1]}}
+  - {group: belts, mat: belt, ellipsoid: {c: [-0.32, 0.06, 1.03], r: [0.09, 0.02, 0.16]}}
+  - {group: belts, mat: frame, op: subtract, ellipsoid: {c: [-0.32, 0.06, 1.03], r: [0.055, 0.05, 0.12]}}
+  - {group: belts, mat: belt, ellipsoid: {c: [0.3, 0.06, 1.06], r: [0.1, 0.02, 0.13]}}
+  - {group: belts, mat: frame, op: subtract, ellipsoid: {c: [0.3, 0.06, 1.06], r: [0.06, 0.05, 0.09]}}

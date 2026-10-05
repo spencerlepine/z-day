@@ -1,0 +1,35 @@
+# The parts shelving looted (1x2) along a side wall: parts-shelving-vertical picked over, a torn kraft
+# carton on the bottom shelf, one blue filter box and a tipped orange one in the middle, the top bare,
+# a crushed carton on the floor at its foot. Origin and collider as the base rack's.
+name: parts-shelving-looted-vertical
+description: A short grey-green steel parts rack along the side wall, picked nearly bare, a torn carton and a tipped filter box.
+cells: [1, 2]
+foot: [8, 30]
+box: [10, 22]
+shadow: {rx: 5, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  frame:  {ramp: station-steel, bands: [-0.3, 0.2, 0.7]}
+  orange: {ramp: traffic-cone-orange, bands: [-0.3, 0.2, 0.7], priority: 2}
+  blue:   {ramp: dumpster-blue, bands: [-0.3, 0.2, 0.7], priority: 2}
+  card:   {ramp: loot-cardboard-kraft, bands: [-0.3, 0.15, 0.6], priority: 2}
+
+groups:
+  shelf: {k: 0.0}
+  goods: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: shelf, mat: frame, box: {c: [-0.2, 0.2, 0.5], half: [0.03, 0.03, 0.5]}}
+  - {group: shelf, mat: frame, box: {c: [0.2, 0.2, 0.5], half: [0.03, 0.03, 0.5]}}
+  - {group: shelf, mat: frame, box: {c: [-0.2, 1.3, 0.5], half: [0.03, 0.03, 0.5]}}
+  - {group: shelf, mat: frame, box: {c: [0.2, 1.3, 0.5], half: [0.03, 0.03, 0.5]}}
+  - {group: shelf, mat: frame, box: {c: [0, 0.75, 0.06], half: [0.22, 0.57, 0.02]}}
+  - {group: shelf, mat: frame, box: {c: [0, 0.75, 0.42], half: [0.22, 0.57, 0.02]}}
+  - {group: shelf, mat: frame, box: {c: [0, 0.75, 0.78], half: [0.22, 0.57, 0.02]}}
+  - {group: goods, mat: card, box: {c: [0, 0.95, 0.17], half: [0.14, 0.2, 0.09]}, rot: [0, 0, 8]}
+  - {group: goods, mat: blue, box: {c: [0, 1.1, 0.52], half: [0.1, 0.09, 0.09]}}
+  - {group: goods, mat: orange, box: {c: [0, 0.6, 0.48], half: [0.1, 0.08, 0.05]}, rot: [0, 0, 60]}
+  - {group: goods, mat: card, box: {c: [0.02, 0.06, 0.03], half: [0.14, 0.07, 0.03]}, rot: [0, 0, -12]}
+  - {group: goods, mat: card, box: {c: [0, 0.9, 0.85], half: [0.12, 0.13, 0.05]}, rot: [0, 0, 20]}

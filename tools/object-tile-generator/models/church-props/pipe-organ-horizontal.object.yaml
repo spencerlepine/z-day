@@ -1,0 +1,102 @@
+# The pipe organ (3x2), the chapel's set piece: a tall dark-oak organ case against the north wall,
+# a rank of dull pewter pipes rising in a stepped crown above it, the console in front with its
+# yellowed keyboard under a music desk, stop knobs either side, a plain oak bench before it.
+# Collides on its case and bench. Base for pipe-organ-smashed-horizontal.
+name: pipe-organ-horizontal
+description: A dark-oak pipe organ against the wall, a stepped rank of pewter pipes, the yellowed keyboard and its bench.
+cells: [3, 2]
+foot: [24, 30]
+box: [44, 16]
+shadow: {rx: 22, ry: 3, dy: -6}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  oak:    {ramp: church-oak, bands: [-0.3, 0.15, 0.6]}
+  dark:   {ramp: church-oak, bands: [0.4, 0.9, 1.3], priority: 2}
+  pipe:   {ramp: church-pipe, bands: [-0.3, 0.15, 0.6], priority: 2}
+  mouth:  {ramp: oil_slick, bands: [0.9, 0.95, 0.99], priority: 3}
+  keys:   {ramp: church-linen, bands: [-0.3, 0.15, 0.6], priority: 3}
+  knob:   {ramp: church-brass, bands: [-0.3, 0.15, 0.6], priority: 3}
+
+groups:
+  case: {k: 0.0}
+  pipes: {k: 0.0, join: 0.0}
+  console: {k: 0.0, join: 0.0}
+  bench: {k: 0.0, join: 0.0}
+
+parts:
+  # the organ case against the wall
+  - group: case
+    mat: oak
+    box: {c: [0, 1.15, 0.36], half: [1.35, 0.3, 0.36], radius: 0.01}
+    regions:
+      - {where: "(y < 0.9) & (abs(abs(x) - 0.9) < 0.02)", mat: dark}
+  - {group: case, mat: oak, box: {c: [0, 1.15, 0.73], half: [1.4, 0.32, 0.03], radius: 0.01}}
+  # the stepped rank of pipes above it, tallest in the middle
+  - group: pipes
+    mat: pipe
+    cone: {a: [-1.15, 1.2, 0.74], b: [-1.15, 1.2, 0.95], r1: 0.07, r2: 0.07}
+    regions:
+      - {where: "(y < 1.17) & (abs(z - 0.86) < 0.03) & (abs(x - (-1.15)) < 0.04)", mat: mouth}
+  - group: pipes
+    mat: pipe
+    cone: {a: [-0.9, 1.2, 0.74], b: [-0.9, 1.2, 1.01], r1: 0.075, r2: 0.075}
+    regions:
+      - {where: "(y < 1.17) & (abs(z - 0.86) < 0.03) & (abs(x - (-0.9)) < 0.04)", mat: mouth}
+  - group: pipes
+    mat: pipe
+    cone: {a: [-0.65, 1.2, 0.74], b: [-0.65, 1.2, 1.08], r1: 0.08, r2: 0.08}
+    regions:
+      - {where: "(y < 1.17) & (abs(z - 0.86) < 0.03) & (abs(x - (-0.65)) < 0.04)", mat: mouth}
+  - group: pipes
+    mat: pipe
+    cone: {a: [-0.4, 1.2, 0.74], b: [-0.4, 1.2, 1.14], r1: 0.085, r2: 0.085}
+    regions:
+      - {where: "(y < 1.17) & (abs(z - 0.86) < 0.03) & (abs(x - (-0.4)) < 0.04)", mat: mouth}
+  - group: pipes
+    mat: pipe
+    cone: {a: [-0.13, 1.2, 0.74], b: [-0.13, 1.2, 1.2], r1: 0.09, r2: 0.09}
+    regions:
+      - {where: "(y < 1.17) & (abs(z - 0.86) < 0.03) & (abs(x - (-0.13)) < 0.04)", mat: mouth}
+  - group: pipes
+    mat: pipe
+    cone: {a: [0.13, 1.2, 0.74], b: [0.13, 1.2, 1.2], r1: 0.09, r2: 0.09}
+    regions:
+      - {where: "(y < 1.17) & (abs(z - 0.86) < 0.03) & (abs(x - (0.13)) < 0.04)", mat: mouth}
+  - group: pipes
+    mat: pipe
+    cone: {a: [0.4, 1.2, 0.74], b: [0.4, 1.2, 1.14], r1: 0.085, r2: 0.085}
+    regions:
+      - {where: "(y < 1.17) & (abs(z - 0.86) < 0.03) & (abs(x - (0.4)) < 0.04)", mat: mouth}
+  - group: pipes
+    mat: pipe
+    cone: {a: [0.65, 1.2, 0.74], b: [0.65, 1.2, 1.08], r1: 0.08, r2: 0.08}
+    regions:
+      - {where: "(y < 1.17) & (abs(z - 0.86) < 0.03) & (abs(x - (0.65)) < 0.04)", mat: mouth}
+  - group: pipes
+    mat: pipe
+    cone: {a: [0.9, 1.2, 0.74], b: [0.9, 1.2, 1.01], r1: 0.075, r2: 0.075}
+    regions:
+      - {where: "(y < 1.17) & (abs(z - 0.86) < 0.03) & (abs(x - (0.9)) < 0.04)", mat: mouth}
+  - group: pipes
+    mat: pipe
+    cone: {a: [1.15, 1.2, 0.74], b: [1.15, 1.2, 0.95], r1: 0.07, r2: 0.07}
+    regions:
+      - {where: "(y < 1.17) & (abs(z - 0.86) < 0.03) & (abs(x - (1.15)) < 0.04)", mat: mouth}
+  # the console: keyboard shelf, music desk, stop knobs
+  - {group: console, mat: oak, box: {c: [0, 0.72, 0.38], half: [0.8, 0.14, 0.38], radius: 0.01}}
+  - group: console
+    mat: keys
+    box: {c: [0, 0.6, 0.6], half: [0.62, 0.07, 0.025]}
+    regions:
+      - {where: "(z > 0.62) & (np.sin(x * 70) > 0.6)", mat: mouth}
+  - {group: console, mat: dark, rot: [0, 0, 15], box: {c: [0, 0.8, 0.85], half: [0.5, 0.02, 0.12]}}
+  - {group: console, mat: knob, ellipsoid: {c: [-0.7, 0.6, 0.72], r: [0.03, 0.03, 0.03]}}
+  - {group: console, mat: knob, ellipsoid: {c: [-0.7, 0.6, 0.82], r: [0.03, 0.03, 0.03]}}
+  - {group: console, mat: knob, ellipsoid: {c: [0.7, 0.6, 0.72], r: [0.03, 0.03, 0.03]}}
+  - {group: console, mat: knob, ellipsoid: {c: [0.7, 0.6, 0.82], r: [0.03, 0.03, 0.03]}}
+  # the bench
+  - {group: bench, mat: oak, box: {c: [0, 0.3, 0.4], half: [0.6, 0.12, 0.025], radius: 0.01}}
+  - {group: bench, mat: oak, box: {c: [-0.55, 0.3, 0.2], half: [0.03, 0.1, 0.2]}}
+  - {group: bench, mat: oak, box: {c: [0.55, 0.3, 0.2], half: [0.03, 0.1, 0.2]}}

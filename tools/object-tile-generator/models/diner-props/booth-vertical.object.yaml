@@ -1,0 +1,85 @@
+# The diner booth (2x2) run north-south off the back wall: booth-horizontal's cherry-red vinyl
+# benches turned to sit west and east, their tall tufted backs outward, the seafoam formica table on
+# its chrome pedestal between them with a napkin dispenser, ketchup and mustard and two coffee mugs.
+# Instances: west bench, east bench, table, the condiments and mugs. One collider round the whole set
+# (`collider: bbox`). Base for booth-ransacked-vertical.
+name: booth-vertical
+description: A red vinyl diner booth against the wall, two high-backed benches either side of a formica table with condiments and mugs.
+cells: [2, 2]
+collider: bbox
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  vinyl:  {ramp: diner-vinyl, bands: [-0.3, 0.2, 0.7]}
+  seam:   {ramp: diner-vinyl, bands: [0.9, 1.2, 1.5], priority: 2}
+  chrome: {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 2}
+  top:    {ramp: diner-formica, bands: [-0.3, 0.2, 0.7]}
+  red:    {ramp: fire-hydrant-red, bands: [-0.3, 0.2, 0.7], priority: 3}
+  yellow: {ramp: fire-hydrant-yellow, bands: [-0.3, 0.2, 0.7], priority: 3}
+  mug:    {ramp: house-porcelain, bands: [-0.3, 0.2, 0.7], priority: 3}
+
+instances:
+  # west bench, back to the west
+  - foot: [6, 30]
+    box: [10, 4]
+    shadow: {rx: 5, ry: 2, dy: -2}
+    seed: 1
+    groups:
+      bench: {k: 0.0}
+    parts:
+      - group: bench
+        mat: vinyl
+        box: {c: [0.06, 0.76, 0.22], half: [0.2, 0.7, 0.2], radius: 0.04}
+        regions:
+          - {where: "z < 0.05", mat: chrome}
+      - group: bench
+        mat: vinyl
+        box: {c: [-0.2, 0.76, 0.5], half: [0.08, 0.7, 0.28], radius: 0.05}
+        regions:
+          - {where: "(abs(y % 0.3 - 0.15) < 0.015) & (z > 0.45)", mat: seam}
+  # east bench, back to the east
+  - foot: [26, 30]
+    box: [10, 4]
+    shadow: {rx: 5, ry: 2, dy: -2}
+    seed: 1
+    groups:
+      bench: {k: 0.0}
+    parts:
+      - group: bench
+        mat: vinyl
+        box: {c: [-0.06, 0.76, 0.22], half: [0.2, 0.7, 0.2], radius: 0.04}
+        regions:
+          - {where: "z < 0.05", mat: chrome}
+      - group: bench
+        mat: vinyl
+        box: {c: [0.2, 0.76, 0.5], half: [0.08, 0.7, 0.28], radius: 0.05}
+        regions:
+          - {where: "(abs(y % 0.3 - 0.15) < 0.015) & (z > 0.45)", mat: seam}
+  # table on its pedestal
+  - foot: [16, 29]
+    box: [10, 4]
+    shadow: {rx: 5, ry: 3, dy: -3}
+    seed: 1
+    groups:
+      leg: {k: 0.02}
+      top: {k: 0.0, join: 0.0}
+    parts:
+      - {group: leg, mat: chrome, cone: {a: [0, 0.8, 0], b: [0, 0.8, 0.68], r1: 0.05, r2: 0.045}}
+      - {group: leg, mat: chrome, ellipsoid: {c: [0, 0.8, 0.02], r: [0.16, 0.22, 0.03]}}
+      - group: top
+        mat: top
+        box: {c: [0, 0.78, 0.72], half: [0.36, 0.68, 0.03], radius: 0.01}
+        regions:
+          - {where: "z < 0.735", mat: chrome}
+  # condiments at the wall end, the mugs
+  - foot: [16, 30]
+    box: null
+    seed: 1
+    groups:
+      things: {k: 0.0}
+    parts:
+      - {group: things, mat: chrome, box: {c: [0, 1.34, 0.84], half: [0.08, 0.05, 0.07], radius: 0.01}}
+      - {group: things, mat: red, cone: {a: [-0.16, 1.3, 0.77], b: [-0.16, 1.3, 0.93], r1: 0.035, r2: 0.025}}
+      - {group: things, mat: yellow, cone: {a: [0.16, 1.3, 0.77], b: [0.16, 1.3, 0.91], r1: 0.035, r2: 0.025}}
+      - {group: things, mat: mug, cone: {a: [-0.2, 0.62, 0.76], b: [-0.2, 0.62, 0.84], r1: 0.05, r2: 0.05}}
+      - {group: things, mat: mug, cone: {a: [0.22, 0.36, 0.76], b: [0.22, 0.36, 0.84], r1: 0.05, r2: 0.05}}

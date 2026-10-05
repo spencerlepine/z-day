@@ -1,0 +1,64 @@
+# Diners family (downtown roadside): the stainless diner with a projecting glass-block entry vestibule
+# (block 1, 2x1, carrying the real door), a faded turquoise enamel stripe and pinstripe, a long window row,
+# a dark sign board with dead teal neon tubes. Flat tar roof: two condensers, kitchen exhaust fan, vent stack.
+name: diners-diner-vestibule
+description: Roadside diner, 6x3 h1 (6x2 diner + 2x1 glass-block vestibule), stainless steel, turquoise stripe, window row, dead neon sign, flat tar roof.
+blocks:
+  - {rect: [0, 1, 6, 3]}
+  - {rect: [2, 0, 4, 1], materials: {wall: glass_block}}
+heights: [1]
+entry: enter
+seed: 392
+materials: {wall: diner_steel, roof: roof_tar, trim: trim_steel, door: door_diner}
+roof: {type: flat, fascia: 3, parapet: 2, rim: 2}
+door: {block: 1, x: 3, w: 10, h: 11}
+windows: {spacing: 11, w: 8, h: 4, z: 7, walls: [south, east, west]}
+parts:
+  # main block (block-local px, its south wall at y 0): fluted skirt (z 0-3), turquoise stripe (z 3-5),
+  # pinstripe on the fascia; kept off the back door
+  - {box: [-1, -1, 0, 97, 0.5, 3], mat: diner_fluted, decal: true, tag: skirt}
+  - {box: [-1, 31.5, 0, 75, 33, 3], mat: diner_fluted, decal: true, tag: skirt}
+  - {box: [87, 31.5, 0, 97, 33, 3], mat: diner_fluted, decal: true, tag: skirt}
+  - {box: [-1, -1, 0, 0.5, 33, 3], mat: diner_fluted, decal: true, tag: skirt}
+  - {box: [95.5, -1, 0, 97, 33, 3], mat: diner_fluted, decal: true, tag: skirt}
+  - {box: [-1, -1, 3, 97, 0.5, 5], mat: diner_teal, decal: true, tag: stripe}
+  - {box: [-1, 31.5, 3, 75, 33, 5], mat: diner_teal, decal: true, tag: stripe}
+  - {box: [87, 31.5, 3, 97, 33, 5], mat: diner_teal, decal: true, tag: stripe}
+  - {box: [-1, -1, 3, 0.5, 33, 5], mat: diner_teal, decal: true, tag: stripe}
+  - {box: [95.5, -1, 3, 97, 33, 5], mat: diner_teal, decal: true, tag: stripe}
+  - {box: [-1, -1, 14, 97, 0.5, 15], mat: diner_teal, decal: true, tag: fascia-pinstripe}
+  - {box: [-1, 31.5, 14, 97, 33, 15], mat: diner_teal, decal: true, tag: fascia-pinstripe}
+  - {box: [-1, -1, 14, 0.5, 33, 15], mat: diner_teal, decal: true, tag: fascia-pinstripe}
+  - {box: [95.5, -1, 14, 97, 33, 15], mat: diner_teal, decal: true, tag: fascia-pinstripe}
+  # sign board on the main front, east of the vestibule
+  - {box: [66, -1, 12, 94, 0.5, 16], mat: trim_steel, decal: true, tag: sign-frame}
+  - {box: [67, -1, 12.5, 93, 0.5, 15.9], mat: sign_neon_teal, decal: true, tag: sign}
+  # kitchen back door (art)
+  - {box: [75, 31.5, 0, 87, 33, 12], mat: trim_steel, decal: true, tag: back-door-frame}
+  - {box: [76, 30, 1, 86, 33, 11], mat: door_metal, subtract: true, tag: back-door}
+  # vestibule (block 1, local px): a fluted stainless base course, corner posts and head round the glass block
+  - {block: 1, box: [-1, -1, 0, 2, 17, 3], mat: diner_fluted, decal: true, tag: vest-base}
+  - {block: 1, box: [14, -1, 0, 33, 17, 3], mat: diner_fluted, decal: true, tag: vest-base}
+  - {block: 1, box: [-1, -1, 0, 1, 0.5, 13], mat: trim_steel, decal: true, tag: vest-post}
+  - {block: 1, box: [31, -1, 0, 33, 0.5, 13], mat: trim_steel, decal: true, tag: vest-post}
+  - {block: 1, box: [-1, -1, 12, 33, 0.5, 13], mat: trim_steel, decal: true, tag: vest-head}
+  - {block: 1, box: [5, -1, 6, 11, 2.5, 9], mat: glass, decal: true, tag: door-window}
+features:
+  - {type: window, block: 0, wall: north, x: 30, z: 7, w: 8, h: 4, state: intact, conditions: [intact]}
+  - {type: window, block: 0, wall: north, x: 30, z: 7, w: 8, h: 4, state: broken, conditions: [abandoned-1]}
+  - {type: window, block: 0, wall: north, x: 30, z: 7, w: 8, h: 4, state: boarded, conditions: [abandoned-2]}
+  - {type: window, block: 0, wall: north, x: 30, z: 7, w: 8, h: 4, state: empty, conditions: [damaged]}
+  - {type: window, block: 0, wall: north, x: 30, z: 7, w: 8, h: 4, state: broken, conditions: [burnt]}
+  - {type: window, block: 0, wall: north, x: 30, z: 7, w: 8, h: 4, state: boarded, conditions: [collapsed]}
+  - {type: window, block: 0, wall: north, x: 56, z: 7, w: 8, h: 4, state: intact, conditions: [intact]}
+  - {type: window, block: 0, wall: north, x: 56, z: 7, w: 8, h: 4, state: boarded, conditions: [abandoned-1]}
+  - {type: window, block: 0, wall: north, x: 56, z: 7, w: 8, h: 4, state: boarded, conditions: [abandoned-2]}
+  - {type: window, block: 0, wall: north, x: 56, z: 7, w: 8, h: 4, state: broken, conditions: [damaged]}
+  - {type: window, block: 0, wall: north, x: 56, z: 7, w: 8, h: 4, state: empty, conditions: [burnt]}
+  - {type: window, block: 0, wall: north, x: 56, z: 7, w: 8, h: 4, state: broken, conditions: [collapsed]}
+  - {type: ac_unit, block: 0, x: 10, y: 10}
+  - {type: ac_unit, block: 0, x: 58, y: 14}
+  - {type: vent_fan, block: 0, x: 78, y: 18, w: 10, d: 10, h: 4}
+  - {type: vent_pipe, block: 0, x: 44, y: 20}
+  - {type: stain, block: 0, x: 72, y: 8, w: 14, d: 8, conditions: [abandoned, burnt]}
+  - {type: roof_scatter, block: 0, kinds: [roof_rocks, puddle, moss_patch], count: 3, seed: 8, conditions: [abandoned]}

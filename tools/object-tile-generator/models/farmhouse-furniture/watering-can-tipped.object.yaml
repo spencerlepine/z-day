@@ -1,0 +1,28 @@
+# The watering can (1x1) knocked over on its side, spout up, a dark puddle
+# of spilled water round it. Collides on its footprint.
+name: watering-can-tipped
+description: A galvanized watering can knocked on its side in a puddle of spilled water.
+cells: [1, 1]
+foot: [8, 14]
+box: [10, 5]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  can:   {ramp: trash-can-steel, bands: [-0.3, 0.2, 0.7]}
+  rose:  {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 2}
+  rust:  {ramp: lamp_post_rust, bands: [-0.3, 0.2, 0.7], priority: 2}
+  water: {ramp: puddle_water, bands: [-0.3, 0.2, 0.7]}
+
+groups:
+  puddle: {k: 0.0}
+  can: {k: 0.02, join: 0.0}
+  fit: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: puddle, mat: water, ellipsoid: {c: [0.05, 0.2, 0], r: [0.34, 0.17, 0.012]}, noise: {amp: 0.03, freq: 9}}
+  - {group: can, mat: can, cone: {a: [-0.28, 0.3, 0.14], b: [-0.02, 0.24, 0.14], r1: 0.14, r2: 0.13}, regions: [{where: "x < -0.24", mat: rust}]}
+  - {group: fit, mat: can, cone: {a: [-0.1, 0.32, 0.28], b: [-0.1, 0.36, 0.38], r1: 0.03, r2: 0.03}}
+  - {group: fit, mat: can, cone: {a: [-0.03, 0.2, 0.12], b: [0.3, 0.08, 0.22], r1: 0.04, r2: 0.03}}
+  - {group: fit, mat: rose, cone: {a: [0.29, 0.08, 0.21], b: [0.35, 0.06, 0.24], r1: 0.05, r2: 0.065}}

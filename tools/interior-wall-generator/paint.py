@@ -11,8 +11,57 @@ column painted in two different pieces matches pixel for pixel where the pieces 
 import numpy as np
 
 from materials import ihash, periodic_noise, shade
-from template import CAP, EMPTY, FACE, FLOOR, OUTLINE, T, face_depth
+from template import CAP, EMPTY, FACE, FACE_CONTINUATION_PREFIXES, FLOOR, OUTLINE, T, face_depth
 
+
+def mix(a, b, t):
+    return tuple(int(round(p * (1 - t) + q * t)) for p, q in zip(a, b))
+
+
+RIB = (1.14, 1.0, 0.86, 0.68)  # corrugation across 4px: lit crest, body, shaded flank, groove
+
+
+def corrugated(face, base, x, d, tone, rust, key):
+    """Corrugated sheet metal: a vertical rib every 4px, a lap seam every 16px of depth (the upper
+    sheet's edge, its shadow, a screw on every other crest above it), rust bleeding down from the
+    screws, and from 0.5 up blotching the sheet — `rust` 0..1 sets how far it has gone. 16-periodic."""
+    dd = d % T
+    dim = 1.0 if tone == 0 else 0.92
+    if dd == 12:
+        return shade(face['seam'], dim)
+    if dd == 11 and x % 8 == 0:
+        return face['screw']
+    k = RIB[x % 4] * dim * (1.08 if dd == 13 else 1.0)
+    a = 0.0
+    if x % 8 == 0:
+        n = 3 + ihash(key, 'streak', x // 8) % (2 + int(rust * 12))
+        s = (dd - 13) % T
+        if s < n:
+            a = min(0.85, rust * 2) * (1 - s / (n + 1))
+    blot = periodic_noise((key, 'rust'), x, dd, 4)
+    if rust >= 0.5 and blot > 1 - rust * 0.6:
+        a = max(a, (blot - (1 - rust * 0.6)) / (rust * 0.6) * 0.8)
+    return shade(mix(base, face['rust'], min(1.0, a)), k)
+
+
+def patchwork(face, base, x, d, tone):
+    """Scrap patchwork, three sheets to a cell: galvanized corrugated, a plywood board nailed over the
+    middle, a rusted-out corrugated sheet. A tall wall's second cell turns the order around, so a stack
+    doesn't read as one tile. Tarps over the gaps are decor (`tarp_patch`, `wall_gap_tarp`)."""
+    dim = 1.0 if tone == 0 else 0.92
+    px = T - 1 - x if d >= 10 else x
+    if px <= 5:
+        return corrugated(face, base, px, d, tone, face['rust_amount'], 'patch-galv')
+    if px >= 11:
+        return corrugated(face, shade(face['rust_sheet'], 1 if tone == 0 else 0.92), px, d + 5, tone, 0.8, 'patch-rust')
+    dd = d % T
+    if px == 6:
+        return shade(face['ply'], 0.62 * dim)  # the board's edge shadow on the sheet under it
+    if px in (7, 9) and dd in (1, 8):
+        return face['nail']
+    if ihash('ply', px, dd // 2) % 4 == 0:
+        return shade(face['grain'], dim)
+    return shade(face['ply'], (1.06 if px == 7 else 1.0) * dim)
 
 def face_colour(mat, cell, x, y, shadows):
     face = mat['face']
@@ -29,6 +78,9 @@ def face_colour(mat, cell, x, y, shadows):
             base = face['joint']
         elif (x + (row % 2) * 4) % 8 == 7:
             base = face['joint']
+        dado = face.get('dado')
+        if dado and d >= dado['at']:
+            base = dado['stripe'] if d == dado['at'] else dado['joint'] if base == face['joint'] else dado['ramp'][tone]
     elif kind == 'tile':
         # A square 4px grid: wall tile, no bond offset.
         if d % 4 == 3 or x % 4 == 3:
@@ -112,6 +164,38 @@ def face_colour(mat, cell, x, y, shadows):
             base = shade(face['grain'], dim)
         if dd == (7 if bay == 0 else 8) and px not in (3, 4):
             base = shade(base, 0.82)  # the block's shadow on the sheathing under it
+    elif kind == 'planks':
+        # Weathered vertical boards, 5/5/6px wide per 16px: a dark gap between boards, a lit west edge,
+        # grain dashes, a nail pair near the top and a staggered butt joint per board; damp wicking up
+        # from the foot in streaks, moss in the bottom rows. 16-periodic in depth.
+        px = x % T
+        dd = d % T
+        dim = 1.0 if tone == 0 else 0.9
+        left, w = (0, 5) if px < 5 else (5, 5) if px < 10 else (10, 6)
+        r = px - left
+        board = left // 5
+        # The foot: the base outline, or (a 1-high run, its face running off the cell) the cell's bottom.
+        foot = next((k for k in range(8) if y + k < T and cell.is_face_base(x, y + k)), None)
+        if foot is None and not cell.name.startswith(FACE_CONTINUATION_PREFIXES) and T - 1 - y < 8 \
+                and all(cell.c[yy, x] == FACE for yy in range(y, T)):
+            foot = T - 1 - y
+        if r == w - 1:
+            base = shade(face['seam'], dim)
+        elif dd == (3, 11, 7)[board] and board != 1:
+            base = shade(face['seam'], 1.1 * dim)
+        elif r == 0:
+            base = shade(base, 1.1)
+        elif dd == (3, 11, 7)[board] - 2 and r == w // 2 - 1 and board != 1:
+            base = face['nail']
+        elif ihash('grain', board, r, dd // 3) % 4 == 0:
+            base = shade(face['grain'], dim)
+        if foot is not None and r != w - 1:
+            damp = 2 + ihash('damp', px) % 6 if ihash('wet', px) % 3 == 0 else 1
+            if foot < damp:
+                base = mix(base, face['damp'], 0.55 - 0.06 * foot)
+            moss = face['moss']
+            if foot == 0 or foot == 1 and ihash('moss', px) % 3 or foot == 2 and ihash('moss', px, 2) % 4 == 0:
+                base = shade(moss[ihash('tuft', px, foot) % len(moss)], dim)
     elif kind == 'bars':
         # A cage: 1px bars every 3px with a crossbar every 8 rows, over the shadowed space beyond.
         # The 'beyond' is a fixed dim tone rather than any floor, so a cage reads right whatever room
@@ -131,6 +215,53 @@ def face_colour(mat, cell, x, y, shadows):
         if bb and (cell.is_face_base(x, y) or cell.is_face_base(x, min(T - 1, y + 1))):
             base = bb
         return base
+    elif kind == 'greenhouse':
+        # Greenhouse glazing: a white glazing bar every 8px (lit west edge, shaded east), a pane lap
+        # every 8px of depth, a diagonal glint; a 3px painted kickboard at the foot (lit top rail),
+        # the row of glass over it greened with algae. No mottle: glass stays clear.
+        foot = next((k for k in range(3) if y + k < T and cell.is_face_base(x, y + k)), None)
+        bar, kick = face['bar'], face['kick']
+        if foot is not None:
+            base = kick[2] if foot == 2 else kick[1] if x % 8 == 7 and foot == 1 else kick[0]
+        elif x % 8 == 7:
+            base = bar[0]
+        elif x % 8 == 0:
+            base = bar[1]
+        elif d % 8 == 3:
+            base = shade(bar[0], 0.9)
+        elif y + 3 < T and cell.is_face_base(x, y + 3):
+            base = face['algae'] if ihash('algae', x) % 3 else mix(base, face['algae'], 0.5)
+        elif (x + d) % 11 in (0, 1):
+            base = face['glint']
+        if shadows and cell.is_under_cap(x, y):
+            base = shade(base, 0.84)
+        return base
+    elif kind == 'diner':
+        # Diner enamel, keyed to depth: a chrome cap trim and a pink pinstripe, mint panels with a seam
+        # every 8px, a chrome strip band, two rows of 2px checker; below that (a tall wall) plain panel
+        # down to a chrome kick plate at the foot.
+        dim = 1.0 if tone == 0 else 0.92
+        chrome = face['chrome']
+        if d == 0 or d == 5:
+            base = shade(chrome[0], dim)
+        elif d == 1:
+            base = shade(face['stripe'], dim)
+        elif 6 <= d <= 9:
+            base = shade(face['check'][(x // 2 + (d - 6) // 2) % 2], dim)
+        elif d >= 10 and (cell.is_face_base(x, y) or cell.is_face_base(x, min(T - 1, y + 1))):
+            base = shade(chrome[0] if cell.is_face_base(x, y) else chrome[1], dim)
+        else:
+            if x % face['seam_every'] == face['seam_every'] - 1:
+                base = shade(face['seam'], dim)
+            n = periodic_noise(('face', mat['name']), x, d % T, 4)
+            base = shade(base, 1 + (n - 0.5) * 0.18 * face['mottle'] * 2)
+        if shadows and cell.is_under_cap(x, y):
+            base = shade(base, 0.86)
+        return base
+    elif kind == 'corrugated':
+        base = corrugated(face, base, x, d, tone, face['rust_amount'], 'corr')
+    elif kind == 'patchwork':
+        base = patchwork(face, base, x, d, tone)
     elif kind in ('panel', 'steel'):
         if x % face['seam_every'] == face['seam_every'] - 1:
             base = face['seam'] if tone == 0 else shade(face['seam'], 0.92)
@@ -140,7 +271,7 @@ def face_colour(mat, cell, x, y, shadows):
     # Mottle: subtle 16-periodic grime, keyed to the main tone only so the alt tones keep reading
     # as the template's own shading.
     m = face.get('mottle', 0)
-    if m and base not in (face.get('joint'), face.get('seam')):
+    if m and base not in (face.get('joint'), face.get('seam'), *(face['dado'][k] for k in ('joint', 'stripe') if 'dado' in face)):
         n = periodic_noise(('face', mat['name']), x, d % T, 4)
         base = shade(base, 1 + (n - 0.5) * 0.18 * m * 2)
 

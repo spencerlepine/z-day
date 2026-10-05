@@ -1,0 +1,41 @@
+# Quonsets family (military): a Cold War Quonset hut in olive-drab paint, corrugated steel end wall, a small
+# gable-roofed entry vestibule carrying the door. Block 1 is a 2 px spine buried under the crown (vents stand on it).
+name: quonsets-quonset-olive
+description: Cold War Quonset hut, 4x6, olive-drab painted corrugated steel, steel end wall, small entry vestibule with the door, vent stacks and a turbine vent on the crown.
+blocks:
+- {rect: [0, 1, 4, 6], roof: {type: quonset, ridge: y}}
+- {rect: [1.9375, 2, 2.0625, 5.5]}
+- {rect: [1, 0, 3, 1], h: 1, roof: {type: gable, ridge: y, pitch: 0.5, overhang: 2}}
+heights: [2]
+entry: enter
+seed: 333
+materials: {wall: olive_ribbed, roof: quonset_olive, trim: trim_galv, door: door_metal}
+roof: {type: flat, fascia: 1, parapet: 0, rim: 0}
+door: {block: 2, x: 17, w: 10, h: 13}
+parts:
+- {block: 2, box: [16, -1, 0, 28, 0.5, 14], mat: trim_galv, decal: true, tag: door-frame}
+- {block: 0, box: [27, -1, 23, 37, 0.5, 27], mat: louvre, decal: true, tag: end-vent}
+- {block: 0, box: [27, 79.5, 23, 37, 81, 27], mat: louvre, decal: true, tag: end-vent}
+features:
+- {type: window, block: 0, wall: south, x: 7, z: 9, w: 6, h: 6, state: intact, conditions: [intact]}
+- {type: window, block: 0, wall: south, x: 7, z: 9, w: 6, h: 6, state: broken, conditions: [abandoned-1]}
+- {type: window, block: 0, wall: south, x: 7, z: 9, w: 6, h: 6, state: boarded, conditions: [abandoned-2]}
+- {type: window, block: 0, wall: south, x: 7, z: 9, w: 6, h: 6, state: empty, conditions: [damaged, burnt]}
+- {type: window, block: 0, wall: south, x: 51, z: 9, w: 6, h: 6, state: intact, conditions: [intact]}
+- {type: window, block: 0, wall: south, x: 51, z: 9, w: 6, h: 6, state: boarded, conditions: [abandoned-1, abandoned-2]}
+- {type: window, block: 0, wall: south, x: 51, z: 9, w: 6, h: 6, state: broken, conditions: [damaged, burnt]}
+- {type: window, block: 2, wall: south, x: 5, z: 6, w: 6, h: 5, state: intact, conditions: [intact]}
+- {type: window, block: 2, wall: south, x: 5, z: 6, w: 6, h: 5, state: broken, conditions: [abandoned-1, damaged]}
+- {type: window, block: 2, wall: south, x: 5, z: 6, w: 6, h: 5, state: boarded, conditions: [abandoned-2]}
+- {type: window, block: 2, wall: south, x: 5, z: 6, w: 6, h: 5, state: empty, conditions: [burnt]}
+- {type: window, block: 0, wall: north, x: 11, z: 11, w: 8, h: 7, state: intact, conditions: [intact, abandoned-1]}
+- {type: window, block: 0, wall: north, x: 11, z: 11, w: 8, h: 7, state: boarded, conditions: [abandoned-2]}
+- {type: window, block: 0, wall: north, x: 11, z: 11, w: 8, h: 7, state: broken, conditions: [damaged]}
+- {type: window, block: 0, wall: north, x: 11, z: 11, w: 8, h: 7, state: empty, conditions: [burnt]}
+- {type: window, block: 0, wall: north, x: 45, z: 11, w: 8, h: 7, state: intact, conditions: [intact]}
+- {type: window, block: 0, wall: north, x: 45, z: 11, w: 8, h: 7, state: broken, conditions: [abandoned-1, burnt]}
+- {type: window, block: 0, wall: north, x: 45, z: 11, w: 8, h: 7, state: boarded, conditions: [abandoned-2]}
+- {type: window, block: 0, wall: north, x: 45, z: 11, w: 8, h: 7, state: empty, conditions: [damaged]}
+- {type: vent_pipe, block: 1, x: 3, y: 6, h: 6}
+- {type: turbine_vent, block: 1, x: -2, y: 30}
+- {type: vent_pipe, block: 1, x: -3, y: 54, h: 4}

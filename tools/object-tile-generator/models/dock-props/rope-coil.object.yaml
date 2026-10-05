@@ -1,0 +1,29 @@
+# A rope coil (1x1): a flat coil of hairy mooring rope on the dock, three rings stacked, the bitter
+# end trailing off. Low; collides on its footprint.
+name: rope-coil
+description: A coil of weathered hemp mooring rope on the planks, its end trailing.
+cells: [1, 1]
+foot: [8, 14]
+box: [10, 5]
+shadow: {rx: 5, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.04, inner_lines: selout, ao: {strength: 0.8, threshold: 0.3}}
+
+materials:
+  rope: {ramp: cabin-burlap, bands: [-0.4, 0.1, 0.6]}
+  dark: {ramp: cattails_reeds_dry, bands: [-0.4, 0.1, 0.6], priority: 2}
+
+groups:
+  coil: {k: 0.01}
+
+parts:
+  - group: coil
+    mat: rope
+    ellipsoid: {c: [0, 0.3, 0.04], r: [0.32, 0.24, 0.05]}
+    noise: {amp: 0.01, freq: 20}
+    regions:
+      - {where: "np.abs(np.sqrt((x / 1.33)**2 + (y - 0.3)**2) % 0.055 - 0.0275) < 0.007", mat: dark}
+  - {group: coil, mat: rope, ellipsoid: {c: [0.01, 0.3, 0.1], r: [0.27, 0.2, 0.045]}, noise: {amp: 0.01, freq: 20}, regions: [{where: "np.abs(np.sqrt((x / 1.33)**2 + (y - 0.3)**2) % 0.055 - 0.0275) < 0.007", mat: dark}]}
+  - {group: coil, mat: rope, ellipsoid: {c: [0.0, 0.3, 0.15], r: [0.22, 0.16, 0.04]}, noise: {amp: 0.01, freq: 20}, regions: [{where: "np.abs(np.sqrt((x / 1.33)**2 + (y - 0.3)**2) % 0.055 - 0.0275) < 0.007", mat: dark}]}
+  - {group: coil, mat: dark, op: subtract, ellipsoid: {c: [0.0, 0.3, 0.16], r: [0.12, 0.085, 0.09]}}
+  - {group: coil, mat: dark, cone: {a: [0.18, 0.18, 0.04], b: [0.36, 0.04, 0.03], r1: 0.035, r2: 0.035}}

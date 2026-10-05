@@ -1,0 +1,45 @@
+# The metal bunk bed (1x2), running north-south against a wall: a grey-green steel tube frame, two
+# tiers of ticking mattresses with olive wool blankets tucked in, pillows at the north end, a short
+# ladder up the south end. Generic: ranger station, later barracks / police / military. Collides on
+# its footprint. Base for bunk-bed-stripped-vertical.
+name: bunk-bed-vertical
+description: A two-tier steel bunk bed, olive wool blankets tucked over both mattresses, pillows at the head.
+cells: [1, 2]
+foot: [8, 30]
+box: [12, 24]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+materials:
+  frame:   {ramp: station-steel, bands: [-0.3, 0.2, 0.7]}
+  mattress: {ramp: station-mattress, bands: [-0.3, 0.15, 0.6]}
+  blanket: {ramp: army-tent-canvas, bands: [-0.3, 0.15, 0.6], priority: 2}
+  pillow:  {ramp: station-mattress, bands: [-0.6, -0.2, 0.3], priority: 2}
+
+groups:
+  frame: {k: 0.0}
+  low: {k: 0.0, join: 0.0}
+  high: {k: 0.0, join: 0.0}
+
+parts:
+  # corner posts and the rails under each tier
+  - {group: frame, mat: frame, box: {c: [-0.3, 0.16, 0.45], half: [0.03, 0.03, 0.45]}}
+  - {group: frame, mat: frame, box: {c: [0.3, 0.16, 0.45], half: [0.03, 0.03, 0.45]}}
+  - {group: frame, mat: frame, box: {c: [-0.3, 1.62, 0.45], half: [0.03, 0.03, 0.45]}}
+  - {group: frame, mat: frame, box: {c: [0.3, 1.62, 0.45], half: [0.03, 0.03, 0.45]}}
+  - {group: frame, mat: frame, box: {c: [0, 0.89, 0.18], half: [0.31, 0.74, 0.025]}}
+  - {group: frame, mat: frame, box: {c: [0, 0.89, 0.66], half: [0.31, 0.74, 0.025]}}
+  - {group: frame, mat: frame, box: {c: [0, 0.16, 0.86], half: [0.31, 0.03, 0.03]}}
+  - {group: frame, mat: frame, box: {c: [0, 1.62, 0.86], half: [0.31, 0.03, 0.03]}}
+  # ladder rungs up the south end
+  - {group: frame, mat: frame, box: {c: [0, 0.15, 0.36], half: [0.28, 0.02, 0.02]}}
+  - {group: frame, mat: frame, box: {c: [0, 0.15, 0.5], half: [0.28, 0.02, 0.02]}}
+  # lower tier
+  - {group: low, mat: mattress, box: {c: [0, 0.89, 0.24], half: [0.27, 0.7, 0.04], radius: 0.02}}
+  - {group: low, mat: blanket, box: {c: [0, 0.72, 0.29], half: [0.28, 0.52, 0.03], radius: 0.02}}
+  - {group: low, mat: pillow, box: {c: [0, 1.45, 0.3], half: [0.2, 0.1, 0.04], radius: 0.03}}
+  # upper tier
+  - {group: high, mat: mattress, box: {c: [0, 0.89, 0.72], half: [0.27, 0.7, 0.04], radius: 0.02}}
+  - {group: high, mat: blanket, box: {c: [0, 0.72, 0.77], half: [0.28, 0.52, 0.03], radius: 0.02}}
+  - {group: high, mat: pillow, box: {c: [0, 1.45, 0.78], half: [0.2, 0.1, 0.04], radius: 0.03}}

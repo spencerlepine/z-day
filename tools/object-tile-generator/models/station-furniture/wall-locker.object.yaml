@@ -1,0 +1,34 @@
+# The steel wall locker (1x2): a tall grey-green two-door personal locker against the wall, louvred
+# vents top and bottom of each narrow door, a lift handle and a number tag on each. Generic metal
+# cabinet family: barracks, quonset, police, fire station, school gym. Collides on its foot. Base
+# for wall-locker-open; wall-locker-bank is four of them side by side.
+name: wall-locker
+description: A tall grey-green steel two-door wall locker, louvred vents, handles and number tags.
+cells: [1, 2]
+foot: [8, 30]
+box: [12, 9]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  shell:  {ramp: station-steel, bands: [-0.3, 0.15, 0.6]}
+  seam:   {ramp: station-steel, bands: [0.9, 1.2, 1.5], priority: 2}
+  steel:  {ramp: payphone-steel, bands: [-0.5, 0.0, 0.5], priority: 3}
+  tag:    {ramp: house-enamel, bands: [-0.4, 0.1, 0.6], priority: 3}
+
+groups:
+  body: {k: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  - group: body
+    mat: shell
+    box: {c: [0, 0.4, 0.82], half: [0.32, 0.2, 0.82], radius: 0.015}
+    regions:
+      - {where: "(y < 0.22) & ((abs(x) < 0.03) | (z < 0.05))", mat: seam}
+      - {where: "(y < 0.22) & (abs(x) > 0.06) & (abs(x) < 0.26) & (((z > 1.3) & (z < 1.5)) | ((z > 0.14) & (z < 0.3))) & (np.floor(z * 14) % 2 == 0)", mat: seam}
+  - {group: bits, mat: steel, box: {c: [-0.06, 0.185, 0.9], half: [0.02, 0.025, 0.08]}}
+  - {group: bits, mat: steel, box: {c: [0.06, 0.185, 0.9], half: [0.02, 0.025, 0.08]}}
+  - {group: bits, mat: tag, box: {c: [-0.16, 0.19, 1.2], half: [0.05, 0.01, 0.025]}}
+  - {group: bits, mat: tag, box: {c: [0.16, 0.19, 1.2], half: [0.05, 0.01, 0.025]}}

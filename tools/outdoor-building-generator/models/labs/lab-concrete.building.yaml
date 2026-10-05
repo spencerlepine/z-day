@@ -1,0 +1,63 @@
+# Labs family (military / government): the surface head-house over the underground lab, an unmarked '90s
+# government building in poured concrete. Formwork-panel walls, small high barred windows, a heavy steel double
+# door (the real 1-cell door) under a cast concrete hood with a wall-pack light over it, a yellow warning plate,
+# a security camera on the corner, conduit into a junction box. Flat concrete slab roof: two exhaust fans, an AC
+# condenser, a roof hatch, an antenna stub.
+name: labs-lab-concrete
+description: Lab surface entrance, 4x4 h2, poured concrete, steel double door under a concrete hood, high barred windows, camera, warning plate, flat roof with 2 vent fans, AC unit, roof hatch, antenna.
+footprint: [4, 4]
+heights: [2]
+entry: enter
+seed: 441
+materials: {wall: concrete, roof: lab_roof_concrete, trim: trim_concrete, door: door_metal}
+roof: {type: flat, fascia: 4, parapet: 2, rim: 2, storey_band: 0}
+# heavy steel stays shut in every condition (the sheet's open frame still swings it in)
+door: {x: 33, w: 14, h: 14, depth: 2, sill: 1, frame: 0, state: closed, force: true}
+parts:
+  # steel frame round the pair of leaves, the meeting stile, push plates
+  - {box: [32, -1, 0, 48, 0.5, 15], mat: blast_steel, decal: true, tag: door-frame}
+  - {box: [39.5, -1, 1, 40.5, 2.5, 14], mat: blast_steel, decal: true, tag: door-split}
+  - {box: [37, 1, 6, 38, 2.5, 8], mat: blast_steel, decal: true, tag: door-handle}
+  - {box: [42, 1, 6, 43, 2.5, 8], mat: blast_steel, decal: true, tag: door-handle}
+  # warning plate west of the door, keypad / card reader east of it
+  - {box: [22, -1, 6, 28, 0.5, 11], mat: sign_warning, decal: true, tag: warning-plate}
+  - {box: [50, -1, 6, 53, 0, 10], mat: equipment, tag: card-reader}
+  # conduit up the wall east of the door into a junction box
+  - {box: [57, -1, 0, 58, 0.5, 18], mat: cable_black, decal: true, tag: conduit}
+  - {box: [55, -1, 18, 61, 0, 23], mat: junction_box, tag: junction-box}
+  # security bars over the front window
+  - {box: [12, -1.5, 22, 13, 0.5, 26], mat: bars_iron, decal: true, tag: bars}
+  - {box: [15, -1.5, 22, 16, 0.5, 26], mat: bars_iron, decal: true, tag: bars}
+  # louvred intake on the west end, exhaust louvre on the back
+  - {box: [-1, 24, 4, 0.5, 40, 14], mat: trim_galv, decal: true, tag: vent-frame}
+  - {box: [-1, 25, 5, 1, 39, 13], mat: louvre, subtract: true, tag: vent-louvre}
+  - {box: [40, 63.5, 4, 54, 65, 14], mat: trim_galv, decal: true, tag: vent-frame}
+  - {box: [41, 63, 5, 53, 65, 13], mat: louvre, subtract: true, tag: vent-louvre}
+features:
+  # the cast hood over the doors and the wall-pack lamp above it
+  - {type: awning, x: 29, z: 15, w: 22, h: 2, depth: 3, mat: trim_concrete}
+  - {type: sign, x: 38, z: 19, w: 4, h: 2, mat: equipment}
+  # security camera high on the west corner of the front
+  - {type: awning, x: 3, z: 26, w: 2, h: 1, depth: 2, mat: blast_steel}
+  - {type: awning, x: 2, z: 24, w: 4, h: 2, depth: 3, mat: equipment}
+  # small high windows (barred), per condition
+  - {type: window, x: 10, z: 22, w: 8, h: 4, state: intact, conditions: [intact]}
+  - {type: window, x: 10, z: 22, w: 8, h: 4, state: broken, conditions: [abandoned-1, damaged]}
+  - {type: window, x: 10, z: 22, w: 8, h: 4, state: boarded, conditions: [abandoned-2]}
+  - {type: window, x: 10, z: 22, w: 8, h: 4, state: empty, conditions: [burnt]}
+  - {type: window, wall: east, x: 12, z: 22, w: 8, h: 4, state: intact, conditions: [intact, abandoned-1]}
+  - {type: window, wall: east, x: 12, z: 22, w: 8, h: 4, state: broken, conditions: [abandoned-2, damaged, burnt]}
+  - {type: window, wall: east, x: 44, z: 22, w: 8, h: 4, state: intact, conditions: [intact, abandoned-1]}
+  - {type: window, wall: east, x: 44, z: 22, w: 8, h: 4, state: broken, conditions: [abandoned-2, damaged, burnt]}
+  - {type: window, wall: north, x: 14, z: 22, w: 8, h: 4, state: intact, conditions: [intact, abandoned-1]}
+  - {type: window, wall: north, x: 14, z: 22, w: 8, h: 4, state: boarded, conditions: [abandoned-2]}
+  - {type: window, wall: north, x: 14, z: 22, w: 8, h: 4, state: broken, conditions: [damaged, burnt]}
+  # roof kit
+  - {type: vent_fan, x: 8, y: 10}
+  - {type: vent_fan, x: 22, y: 10}
+  - {type: ac_unit, x: 40, y: 12, w: 12, d: 9, h: 5}
+  - {type: roof_hatch, x: 10, y: 40, conditions: [intact, damaged, burnt]}
+  - {type: roof_hatch, x: 10, y: 40, open: true, conditions: [abandoned]}
+  - {type: antenna, x: 48, y: 44, h: 12, bars: 2, w: 6}
+  - {type: roof_scatter, kinds: [roof_rocks, puddle, stain], count: 2, seed: 7, conditions: [abandoned, damaged, burnt]}
+  - {type: weather, kind: grime, conditions: [abandoned]}

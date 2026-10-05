@@ -1,0 +1,40 @@
+# An engine block on the floor (1x1): a pulled V8, rusty cast iron, blue valve covers, the front
+# pulley and a stub of exhaust manifold, set on two wood blocks over an oil stain. Collides on its
+# footprint.
+name: engine-block
+description: A pulled, rusting V8 engine block with blue valve covers, set on wood blocks over an oil stain.
+cells: [1, 1]
+foot: [8, 14]
+box: [12, 7]
+shadow: {rx: 6, ry: 2, dy: -2}
+seed: 1
+render: {margin: 1, depth_jump: 0.06, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  block:  {ramp: cabin-iron, bands: [-0.3, 0.2, 0.7]}
+  rust:   {ramp: lamp_post_rust, bands: [-0.3, 0.2, 0.7], priority: 1.5}
+  cover:  {ramp: dumpster-blue, bands: [-0.3, 0.2, 0.7], priority: 2}
+  steel:  {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 2}
+  wood:   {ramp: garage-plywood, bands: [-0.3, 0.2, 0.7]}
+  slick:  {ramp: oil_slick, bands: [-0.3, 0.2, 0.7], priority: 1}
+
+groups:
+  floor: {k: 0.0}
+  engine: {k: 0.02, join: 0.0}
+  trim: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: floor, mat: slick, ellipsoid: {c: [0.05, 0.22, 0.0], r: [0.4, 0.2, 0.012]}, noise: {amp: 0.02, freq: 9}}
+  - {group: floor, mat: wood, box: {c: [0, 0.12, 0.04], half: [0.3, 0.05, 0.04]}}
+  - {group: floor, mat: wood, box: {c: [0, 0.38, 0.04], half: [0.3, 0.05, 0.04]}}
+  - name: block
+    group: engine
+    mat: block
+    box: {c: [0, 0.25, 0.22], half: [0.22, 0.2, 0.14], radius: 0.03}
+    regions:
+      - {where: "np.sin(x * 25.0 + 1.0) * np.sin(z * 21.0) > 0.4", mat: rust}
+  - {group: engine, mat: block, box: {c: [0, 0.25, 0.38], half: [0.1, 0.17, 0.04], radius: 0.02}}
+  - {group: trim, mat: cover, box: {c: [-0.15, 0.25, 0.39], half: [0.07, 0.17, 0.03], radius: 0.02}, rot: [0, 0, -20]}
+  - {group: trim, mat: cover, box: {c: [0.15, 0.25, 0.39], half: [0.07, 0.17, 0.03], radius: 0.02}, rot: [0, 0, 20]}
+  - {group: trim, mat: steel, cone: {a: [0, 0.03, 0.24], b: [0, 0.0, 0.24], r1: 0.08, r2: 0.08}}
+  - {group: trim, mat: rust, box: {c: [-0.25, 0.25, 0.2], half: [0.03, 0.14, 0.04]}}

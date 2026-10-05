@@ -1,0 +1,36 @@
+# prep-table-horizontal ransacked (2x1): the same stainless table stripped and shoved askew, the
+# cutting board gone, the stock pot knocked on its side with a mouldy black sludge spilled out of it,
+# the plate stack under it smashed to shards. Same cells and collider.
+name: prep-table-ransacked-horizontal
+description: A ransacked stainless prep table, the stock pot knocked over spilling mouldy sludge, plates smashed underneath.
+cells: [2, 1]
+foot: [16, 15]
+box: [30, 5]
+shadow: {rx: 15, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  steel:  {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7]}
+  plate:  {ramp: house-porcelain, bands: [-0.3, 0.2, 0.7], priority: 2}
+  pot:    {ramp: trash-can-steel, bands: [-0.3, 0.2, 0.7]}
+  dark:   {ramp: cabin-iron, bands: [-0.3, 0.2, 0.7], priority: 3}
+  rot:    {ramp: diner-rot, bands: [-0.3, 0.2, 0.7], priority: 3}
+
+groups:
+  table: {k: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: table, mat: steel, rot: [0, 4, 0], box: {c: [0, 0.25, 0.48], half: [0.9, 0.22, 0.02]}}
+  - {group: table, mat: steel, box: {c: [-0.86, 0.1, 0.24], half: [0.025, 0.025, 0.24]}}
+  - {group: table, mat: steel, box: {c: [0.86, 0.02, 0.24], half: [0.025, 0.025, 0.24]}}
+  - {group: table, mat: steel, box: {c: [-0.86, 0.46, 0.24], half: [0.025, 0.025, 0.24]}}
+  - {group: table, mat: steel, box: {c: [0.86, 0.4, 0.24], half: [0.025, 0.025, 0.24]}}
+  - {group: table, mat: steel, rot: [0, 4, 0], box: {c: [0, 0.25, 0.1], half: [0.86, 0.2, 0.012]}}
+  - {group: bits, mat: plate, ellipsoid: {c: [-0.45, 0.22, 0.125], r: [0.1, 0.07, 0.012]}}
+  - {group: bits, mat: plate, ellipsoid: {c: [-0.2, 0.3, 0.125], r: [0.06, 0.05, 0.012]}}
+  - {group: bits, mat: plate, ellipsoid: {c: [0.15, 0.2, 0.125], r: [0.08, 0.05, 0.012]}}
+  - {group: bits, mat: pot, rot: [0, 0, 90], box: {c: [0.3, 0.26, 0.65], half: [0.18, 0.17, 0.14], radius: 0.16}}
+  - {group: bits, mat: dark, ellipsoid: {c: [0.02, 0.26, 0.51], r: [0.2, 0.15, 0.015]}}
+  - {group: bits, mat: rot, ellipsoid: {c: [-0.12, 0.3, 0.515], r: [0.09, 0.07, 0.012]}}

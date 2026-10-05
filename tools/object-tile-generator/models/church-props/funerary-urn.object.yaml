@@ -1,0 +1,35 @@
+# The funerary urn (1x1): a bronze cinerary urn gone dull green with patina — round-bellied, a flared
+# neck, two ring handles and a domed lid with a knob — on a square limestone pedestal. Stands by the
+# crypt's sarcophagi and along its walls. Collides on its pedestal. Base for funerary-urn-smashed.
+name: funerary-urn
+description: A patinated bronze funerary urn with ring handles and a domed lid, on a square limestone pedestal.
+cells: [1, 1]
+foot: [8, 14]
+box: [8, 4]
+shadow: {rx: 5, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  stone:  {ramp: crypt-limestone, bands: [-0.3, 0.15, 0.6]}
+  bronze: {ramp: crypt-verdigris, bands: [-0.3, 0.15, 0.6]}
+  trim:   {ramp: church-brass, bands: [-0.3, 0.15, 0.6], priority: 2}
+
+groups:
+  base: {k: 0.0}
+  urn: {k: 0.03, join: 0.0}
+  handles: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: base, mat: stone, box: {c: [0, 0.2, 0.07], half: [0.18, 0.15, 0.07], radius: 0.01}}
+  - {group: urn, mat: bronze, cone: {a: [0, 0.2, 0.14], b: [0, 0.2, 0.21], r1: 0.09, r2: 0.05}}
+  - group: urn
+    mat: bronze
+    ellipsoid: {c: [0, 0.2, 0.32], r: [0.15, 0.13, 0.13]}
+    regions:
+      - {where: "abs(z - 0.36) < 0.015", mat: trim}
+  - {group: urn, mat: bronze, cone: {a: [0, 0.2, 0.41], b: [0, 0.2, 0.49], r1: 0.07, r2: 0.1}}
+  - {group: urn, mat: bronze, ellipsoid: {c: [0, 0.2, 0.51], r: [0.1, 0.09, 0.04]}}
+  - {group: urn, mat: trim, ellipsoid: {c: [0, 0.2, 0.57], r: [0.035, 0.035, 0.035]}}
+  - {group: handles, mat: bronze, ellipsoid: {c: [-0.16, 0.2, 0.41], r: [0.035, 0.03, 0.05]}}
+  - {group: handles, mat: bronze, ellipsoid: {c: [0.16, 0.2, 0.41], r: [0.035, 0.03, 0.05]}}

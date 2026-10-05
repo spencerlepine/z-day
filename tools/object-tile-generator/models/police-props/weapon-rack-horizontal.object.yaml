@@ -1,0 +1,82 @@
+# The armory weapon rack (2x1): a grey-green steel long-gun rack bolted to the armory wall, a butt tray
+# of cups along the floor and a notched barrel rail up top, eight long guns standing in it — pump
+# shotguns with walnut stocks and forends between black service rifles — a steel chain run through
+# every trigger guard and padlocked to the east upright. Collides on its footprint. Base for
+# weapon-rack-empty-horizontal.
+name: weapon-rack-horizontal
+description: A steel armory rack of pump shotguns and rifles standing in a row, chained in and padlocked.
+cells: [2, 1]
+foot: [16, 15]
+box: [28, 6]
+shadow: {rx: 13, ry: 2, dy: -2}
+seed: 1
+render: {margin: 1, depth_jump: 0.06, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  frame:  {ramp: station-steel, bands: [-0.3, 0.2, 0.7]}
+  back:   {ramp: retail-gondola, bands: [-0.3, 0.2, 0.7]}
+  hole:   {ramp: oil_slick, bands: [0.9, 0.95, 0.99], priority: 2}
+  gun:    {ramp: cabin-iron, bands: [-0.6, -0.2, 0.3], priority: 3}
+  wood:   {ramp: house-veneer, bands: [-0.4, 0.1, 0.6], priority: 3}
+  chain:  {ramp: payphone-steel, bands: [-0.6, -0.2, 0.3], priority: 4}
+  lock:   {ramp: church-brass, bands: [-0.3, 0.2, 0.7], priority: 4}
+
+groups:
+  frame: {k: 0.0}
+  guns: {k: 0.0, join: 0.0}
+  chain: {k: 0.0, join: 0.0}
+
+parts:
+  # backboard, uprights, butt tray with its cups, notched barrel rail
+  - {group: frame, mat: back, box: {c: [0, 0.44, 0.38], half: [0.84, 0.02, 0.34]}}
+  - {group: frame, mat: frame, box: {c: [-0.86, 0.34, 0.36], half: [0.04, 0.1, 0.36]}}
+  - {group: frame, mat: frame, box: {c: [0.86, 0.34, 0.36], half: [0.04, 0.1, 0.36]}}
+  - group: frame
+    mat: frame
+    box: {c: [0, 0.26, 0.05], half: [0.82, 0.1, 0.05], radius: 0.01}
+    regions:
+      - {where: "(z > 0.08) & (np.abs(((x + 0.7) % 0.2) - 0.1) < 0.05) & (abs(x) < 0.8) & (abs(y - 0.26) < 0.06)", mat: hole}
+  - group: frame
+    mat: frame
+    box: {c: [0, 0.38, 0.6], half: [0.82, 0.06, 0.025]}
+    regions:
+      - {where: "(z > 0.61) & (np.abs(((x + 0.7) % 0.2) - 0.1) < 0.035) & (abs(x) < 0.8)", mat: hole}
+  # pump shotguns: walnut stock, black receiver, walnut forend, black barrel to the rail
+  - {group: guns, mat: wood, box: {c: [-0.7, 0.26, 0.17], half: [0.055, 0.045, 0.1], radius: 0.01}}
+  - {group: guns, mat: gun, box: {c: [-0.7, 0.28, 0.33], half: [0.05, 0.04, 0.06]}}
+  - {group: guns, mat: wood, box: {c: [-0.7, 0.3, 0.46], half: [0.05, 0.04, 0.05]}}
+  - {group: guns, mat: gun, cone: {a: [-0.7, 0.3, 0.4], b: [-0.7, 0.37, 0.63], r1: 0.032, r2: 0.028}}
+  - {group: guns, mat: wood, box: {c: [-0.3, 0.26, 0.17], half: [0.055, 0.045, 0.1], radius: 0.01}}
+  - {group: guns, mat: gun, box: {c: [-0.3, 0.28, 0.33], half: [0.05, 0.04, 0.06]}}
+  - {group: guns, mat: wood, box: {c: [-0.3, 0.3, 0.46], half: [0.05, 0.04, 0.05]}}
+  - {group: guns, mat: gun, cone: {a: [-0.3, 0.3, 0.4], b: [-0.3, 0.37, 0.63], r1: 0.032, r2: 0.028}}
+  - {group: guns, mat: wood, box: {c: [0.1, 0.26, 0.17], half: [0.055, 0.045, 0.1], radius: 0.01}}
+  - {group: guns, mat: gun, box: {c: [0.1, 0.28, 0.33], half: [0.05, 0.04, 0.06]}}
+  - {group: guns, mat: wood, box: {c: [0.1, 0.3, 0.46], half: [0.05, 0.04, 0.05]}}
+  - {group: guns, mat: gun, cone: {a: [0.1, 0.3, 0.4], b: [0.1, 0.37, 0.63], r1: 0.032, r2: 0.028}}
+  - {group: guns, mat: wood, box: {c: [0.5, 0.26, 0.17], half: [0.055, 0.045, 0.1], radius: 0.01}}
+  - {group: guns, mat: gun, box: {c: [0.5, 0.28, 0.33], half: [0.05, 0.04, 0.06]}}
+  - {group: guns, mat: wood, box: {c: [0.5, 0.3, 0.46], half: [0.05, 0.04, 0.05]}}
+  - {group: guns, mat: gun, cone: {a: [0.5, 0.3, 0.4], b: [0.5, 0.37, 0.63], r1: 0.032, r2: 0.028}}
+  # black service rifles: stock, receiver with its magazine, barrel to the rail
+  - {group: guns, mat: gun, box: {c: [-0.5, 0.26, 0.17], half: [0.055, 0.045, 0.1], radius: 0.01}}
+  - {group: guns, mat: gun, box: {c: [-0.5, 0.28, 0.38], half: [0.05, 0.045, 0.11]}}
+  - {group: guns, mat: gun, box: {c: [-0.5, 0.21, 0.34], half: [0.025, 0.04, 0.04]}}
+  - {group: guns, mat: gun, cone: {a: [-0.5, 0.3, 0.45], b: [-0.5, 0.37, 0.63], r1: 0.032, r2: 0.028}}
+  - {group: guns, mat: gun, box: {c: [-0.1, 0.26, 0.17], half: [0.055, 0.045, 0.1], radius: 0.01}}
+  - {group: guns, mat: gun, box: {c: [-0.1, 0.28, 0.38], half: [0.05, 0.045, 0.11]}}
+  - {group: guns, mat: gun, box: {c: [-0.1, 0.21, 0.34], half: [0.025, 0.04, 0.04]}}
+  - {group: guns, mat: gun, cone: {a: [-0.1, 0.3, 0.45], b: [-0.1, 0.37, 0.63], r1: 0.032, r2: 0.028}}
+  - {group: guns, mat: gun, box: {c: [0.3, 0.26, 0.17], half: [0.055, 0.045, 0.1], radius: 0.01}}
+  - {group: guns, mat: gun, box: {c: [0.3, 0.28, 0.38], half: [0.05, 0.045, 0.11]}}
+  - {group: guns, mat: gun, box: {c: [0.3, 0.21, 0.34], half: [0.025, 0.04, 0.04]}}
+  - {group: guns, mat: gun, cone: {a: [0.3, 0.3, 0.45], b: [0.3, 0.37, 0.63], r1: 0.032, r2: 0.028}}
+  - {group: guns, mat: gun, box: {c: [0.7, 0.26, 0.17], half: [0.055, 0.045, 0.1], radius: 0.01}}
+  - {group: guns, mat: gun, box: {c: [0.7, 0.28, 0.38], half: [0.05, 0.045, 0.11]}}
+  - {group: guns, mat: gun, box: {c: [0.7, 0.21, 0.34], half: [0.025, 0.04, 0.04]}}
+  - {group: guns, mat: gun, cone: {a: [0.7, 0.3, 0.45], b: [0.7, 0.37, 0.63], r1: 0.032, r2: 0.028}}
+  # the chain through the trigger guards, padlocked to the east upright
+  - group: chain
+    mat: chain
+    box: {c: [0, 0.18, 0.27], half: [0.84, 0.015, 0.018]}
+  - {group: chain, mat: lock, box: {c: [0.82, 0.15, 0.22], half: [0.04, 0.02, 0.04], radius: 0.01}}

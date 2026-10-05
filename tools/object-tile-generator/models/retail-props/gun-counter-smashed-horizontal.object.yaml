@@ -1,0 +1,66 @@
+# The gun shop display counter (3x1), smashed and emptied: the counter of gun-counter-horizontal with
+# its glass case broken in, jagged shards left standing in the steel frame, the felt bare but for a
+# single knife and a price tag, the front glass of the west bay knocked out, broken glass on the
+# floor in front. Same footprint and collider.
+name: gun-counter-smashed-horizontal
+description: A smashed, emptied gun shop display counter, shards in the frame and broken glass on the floor.
+cells: [3, 1]
+foot: [24, 15]
+box: [44, 5]
+shadow: {rx: 21, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  wood:    {ramp: motel-walnut, bands: [-0.3, 0.15, 0.6]}
+  kick:    {ramp: trash-can-bag, bands: [-0.3, 0.2, 0.7], priority: 2}
+  glass:   {ramp: garage-glass, bands: [-0.3, 0.2, 0.7]}
+  hole:    {ramp: oil_slick, bands: [0.9, 0.95, 0.99], priority: 2}
+  felt:    {ramp: diner-vinyl, bands: [-0.9, -0.6, -0.3]}
+  frame:   {ramp: payphone-steel, bands: [-0.3, 0.3, 0.9], priority: 2}
+  grip:    {ramp: house-veneer, bands: [0.0, 0.5, 1.2], priority: 3}
+  blade:   {ramp: payphone-steel, bands: [-0.9, -0.6, -0.3], priority: 3}
+  shard:   {ramp: bench-bus-stop-glass, bands: [-0.3, 0.2, 0.7], priority: 4}
+  tag:     {ramp: sign-trailhead-paper, bands: [-0.9, -0.8, -0.7], priority: 4}
+
+groups:
+  base: {k: 0.0}
+  case: {k: 0.0, join: 0.0}
+  things: {k: 0.0, join: 0.0}
+
+parts:
+  - group: base
+    mat: wood
+    box: {c: [0, 0.44, 0.1], half: [1.38, 0.38, 0.1]}
+    regions:
+      - {where: "z < 0.035", mat: kick}
+  - group: case
+    mat: glass
+    box: {c: [0, 0.44, 0.28], half: [1.38, 0.38, 0.09]}
+    regions:
+      - {where: "(y < 0.1) & (x < -0.5) & (x > -1.34) & (z > 0.21) & (z < 0.36)", mat: hole}
+  - {group: case, mat: felt, box: {c: [0, 0.45, 0.375], half: [1.35, 0.35, 0.006]}}
+  - {group: case, mat: frame, box: {c: [0, 0.07, 0.375], half: [1.39, 0.012, 0.012]}}
+  - {group: case, mat: frame, box: {c: [0, 0.81, 0.375], half: [1.39, 0.012, 0.012]}}
+  - {group: case, mat: frame, box: {c: [-1.375, 0.44, 0.375], half: [0.012, 0.38, 0.012]}}
+  - {group: case, mat: frame, box: {c: [1.375, 0.44, 0.375], half: [0.012, 0.38, 0.012]}}
+  - {group: case, mat: frame, box: {c: [-0.46, 0.44, 0.375], half: [0.012, 0.38, 0.012]}}
+  - {group: case, mat: frame, box: {c: [0.46, 0.44, 0.375], half: [0.012, 0.38, 0.012]}}
+  # jagged shards left standing in the frame
+  - {group: things, mat: shard, box: {c: [-1.2, 0.79, 0.42], half: [0.07, 0.008, 0.05]}, rot: [20, 0, 0]}
+  - {group: things, mat: shard, box: {c: [-0.6, 0.09, 0.41], half: [0.06, 0.008, 0.04]}, rot: [-25, 0, 0]}
+  - {group: things, mat: shard, box: {c: [0.1, 0.79, 0.41], half: [0.05, 0.008, 0.04]}, rot: [25, 0, 0]}
+  - {group: things, mat: shard, box: {c: [0.48, 0.3, 0.41], half: [0.008, 0.06, 0.04]}}
+  - {group: things, mat: shard, box: {c: [1.0, 0.09, 0.41], half: [0.07, 0.008, 0.045]}, rot: [15, 0, 0]}
+  # what is left on the felt: one knife, a tag, a few shards
+  - {group: things, mat: blade, box: {c: [0.82, 0.5, 0.385], half: [0.17, 0.04, 0.006]}, rot: [0, 25, 0]}
+  - {group: things, mat: grip, box: {c: [1.06, 0.62, 0.385], half: [0.09, 0.045, 0.006]}, rot: [0, 25, 0]}
+  - {group: things, mat: tag, box: {c: [-0.9, 0.35, 0.385], half: [0.06, 0.04, 0.006]}, rot: [0, 30, 0]}
+  - {group: things, mat: shard, box: {c: [-0.2, 0.5, 0.385], half: [0.06, 0.03, 0.006]}, rot: [0, 40, 0]}
+  - {group: things, mat: shard, box: {c: [-1.1, 0.6, 0.385], half: [0.05, 0.03, 0.006]}, rot: [0, -30, 0]}
+  - {group: things, mat: shard, box: {c: [0.25, 0.3, 0.385], half: [0.05, 0.03, 0.006]}, rot: [0, 20, 0]}
+  # broken glass on the floor in front
+  - {group: things, mat: shard, box: {c: [-1.0, 0.03, 0.01], half: [0.06, 0.025, 0.01]}, rot: [0, 30, 0]}
+  - {group: things, mat: shard, box: {c: [-0.7, 0.04, 0.01], half: [0.05, 0.02, 0.01]}, rot: [0, -20, 0]}
+  - {group: things, mat: shard, box: {c: [-0.35, 0.03, 0.01], half: [0.04, 0.02, 0.01]}, rot: [0, 60, 0]}
+  - {group: things, mat: shard, box: {c: [0.3, 0.04, 0.01], half: [0.05, 0.02, 0.01]}, rot: [0, -40, 0]}

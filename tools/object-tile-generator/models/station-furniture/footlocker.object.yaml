@@ -1,0 +1,42 @@
+# The footlocker (1x1): an olive-drab plywood trunk on the floor at a bunk's end, steel corner caps,
+# a padlocked hasp, rope grab handles at the ends and a faded white stencil band. A prop, not a
+# container (a new container type needs atlas facings, registry, loot table, sounds). Generic:
+# barracks, quonset, bunker, armory. Collides on its footprint. Base for footlocker-rifled.
+name: footlocker
+description: An olive-drab footlocker trunk, steel corner caps, a padlocked hasp and a stencilled band.
+cells: [1, 1]
+foot: [8, 15]
+box: [12, 6]
+shadow: {rx: 7, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.08, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  wood:    {ramp: shipping-container-olive, bands: [-0.3, 0.15, 0.6]}
+  seam:    {ramp: shipping-container-olive, bands: [0.9, 1.2, 1.5], priority: 2}
+  stencil: {ramp: house-enamel, bands: [-0.6, -0.2, 0.3], priority: 2}
+  steel:   {ramp: payphone-steel, bands: [-0.5, 0.0, 0.5], priority: 3}
+  rope:    {ramp: loot-cardboard-kraft, bands: [-0.3, 0.2, 0.7], priority: 3}
+
+groups:
+  body: {k: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  - group: body
+    mat: wood
+    box: {c: [0, 0.3, 0.2], half: [0.4, 0.22, 0.2], radius: 0.02}
+    regions:
+      - {where: "abs(z - 0.3) < 0.012", mat: seam}
+      - {where: "(y < 0.1) & (abs(z - 0.17) < 0.035) & (abs(x) > 0.08) & (abs(x) < 0.3)", mat: stencil}
+  # steel corner caps
+  - {group: bits, mat: steel, box: {c: [-0.37, 0.3, 0.37], half: [0.045, 0.23, 0.04]}}
+  - {group: bits, mat: steel, box: {c: [0.37, 0.3, 0.37], half: [0.045, 0.23, 0.04]}}
+  - {group: bits, mat: steel, box: {c: [-0.37, 0.3, 0.03], half: [0.045, 0.23, 0.035]}}
+  - {group: bits, mat: steel, box: {c: [0.37, 0.3, 0.03], half: [0.045, 0.23, 0.035]}}
+  # hasp and padlock
+  - {group: bits, mat: steel, box: {c: [0, 0.075, 0.3], half: [0.04, 0.012, 0.06]}}
+  - {group: bits, mat: steel, box: {c: [0, 0.065, 0.22], half: [0.035, 0.015, 0.035], radius: 0.01}}
+  # rope grab handles on the ends
+  - {group: bits, mat: rope, cone: {a: [-0.42, 0.22, 0.27], b: [-0.42, 0.38, 0.27], r1: 0.025, r2: 0.025}}
+  - {group: bits, mat: rope, cone: {a: [0.42, 0.22, 0.27], b: [0.42, 0.38, 0.27], r1: 0.025, r2: 0.025}}

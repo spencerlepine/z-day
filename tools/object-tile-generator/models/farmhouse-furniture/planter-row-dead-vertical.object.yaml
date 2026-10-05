@@ -1,0 +1,68 @@
+# The raised planter bed (1x3), dead: dry soil, a row of brown wilted stalks bent over their
+# shrivelled leaves. Collides on its footprint.
+name: planter-row-dead-vertical
+description: A raised plank planter bed of dry soil, its row of plants dead to brown wilted stalks.
+cells: [1, 3]
+foot: [8, 46]
+box: [14, 40]
+shadow: {rx: 7, ry: 3, dy: -2}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  wood:  {ramp: farm-fence-plank, bands: [-0.3, 0.15, 0.6]}
+  post:  {ramp: farm-fence-stake, bands: [-0.3, 0.15, 0.6]}
+  soil:  {ramp: greenhouse-soil, bands: [-0.3, 0.2, 0.7]}
+  stalk: {ramp: tall_grass_dry, bands: [-0.3, 0.2, 0.7]}
+  dead:  {ramp: bush_dead_leaf}
+
+groups:
+  frame: {k: 0.0}
+  soil: {k: 0.0, join: 0.0}
+  plants: {k: 0.03, join: 0.0}
+
+parts:
+  - {group: frame, mat: wood, box: {c: [-0.36, 1.9, 0.15], half: [0.04, 1.8, 0.15]}}
+  - {group: frame, mat: wood, box: {c: [0.36, 1.9, 0.15], half: [0.04, 1.8, 0.15]}}
+  - {group: frame, mat: wood, box: {c: [0, 0.14, 0.15], half: [0.4, 0.04, 0.15]}}
+  - {group: frame, mat: wood, box: {c: [0, 3.66, 0.15], half: [0.4, 0.04, 0.15]}}
+  - {group: frame, mat: post, box: {c: [-0.35, 0.15, 0.18], half: [0.05, 0.05, 0.18]}}
+  - {group: frame, mat: post, box: {c: [-0.35, 3.65, 0.18], half: [0.05, 0.05, 0.18]}}
+  - {group: frame, mat: post, box: {c: [0.35, 0.15, 0.18], half: [0.05, 0.05, 0.18]}}
+  - {group: frame, mat: post, box: {c: [0.35, 3.65, 0.18], half: [0.05, 0.05, 0.18]}}
+  - {group: soil, mat: soil, box: {c: [0, 1.9, 0.12], half: [0.33, 1.73, 0.12]}, noise: {amp: 0.012, freq: 12}}
+  - {group: plants, mat: stalk, cone: {a: [0.034, 0.48, 0.22], b: [-0.06, 0.409, 0.45], r1: 0.05, r2: 0.045}}
+  - {group: plants, mat: stalk, cone: {a: [-0.06, 0.409, 0.45], b: [-0.143, 0.349, 0.33], r1: 0.045, r2: 0.045}}
+  - {group: plants, mat: stalk, cone: {a: [0.088, 0.48, 0.22], b: [0.238, 0.518, 0.52], r1: 0.05, r2: 0.045}}
+  - {group: plants, mat: stalk, cone: {a: [0.238, 0.518, 0.52], b: [0.28, 0.458, 0.4], r1: 0.045, r2: 0.045}}
+  - {group: plants, mat: dead, ellipsoid: {c: [0.055, 0.43, 0.27], r: [0.15, 0.1, 0.035]}, noise: {amp: 0.015, freq: 12}}
+  - {group: plants, mat: stalk, cone: {a: [-0.049, 0.94, 0.22], b: [-0.168, 0.957, 0.51], r1: 0.05, r2: 0.045}}
+  - {group: plants, mat: stalk, cone: {a: [-0.168, 0.957, 0.51], b: [-0.273, 0.897, 0.39], r1: 0.045, r2: 0.045}}
+  - {group: plants, mat: stalk, cone: {a: [-0, 0.94, 0.22], b: [0.101, 0.929, 0.487], r1: 0.05, r2: 0.045}}
+  - {group: plants, mat: stalk, cone: {a: [0.101, 0.929, 0.487], b: [0.191, 0.869, 0.367], r1: 0.045, r2: 0.045}}
+  - {group: plants, mat: dead, ellipsoid: {c: [-0.023, 0.89, 0.27], r: [0.15, 0.1, 0.035]}, noise: {amp: 0.015, freq: 12}}
+  - {group: plants, mat: stalk, cone: {a: [0.007, 1.4, 0.22], b: [-0.084, 1.472, 0.505], r1: 0.05, r2: 0.045}}
+  - {group: plants, mat: stalk, cone: {a: [-0.084, 1.472, 0.505], b: [-0.164, 1.412, 0.385], r1: 0.045, r2: 0.045}}
+  - {group: plants, mat: stalk, cone: {a: [0.054, 1.4, 0.22], b: [0.176, 1.363, 0.444], r1: 0.05, r2: 0.045}}
+  - {group: plants, mat: stalk, cone: {a: [0.176, 1.363, 0.444], b: [0.28, 1.303, 0.324], r1: 0.045, r2: 0.045}}
+  - {group: plants, mat: dead, ellipsoid: {c: [0.027, 1.35, 0.27], r: [0.15, 0.1, 0.035]}, noise: {amp: 0.015, freq: 12}}
+  - {group: plants, mat: stalk, cone: {a: [-0.085, 1.86, 0.22], b: [-0.214, 1.831, 0.486], r1: 0.05, r2: 0.045}}
+  - {group: plants, mat: stalk, cone: {a: [-0.214, 1.831, 0.486], b: [-0.28, 1.771, 0.366], r1: 0.045, r2: 0.045}}
+  - {group: plants, mat: stalk, cone: {a: [-0.022, 1.86, 0.22], b: [0.132, 1.864, 0.507], r1: 0.05, r2: 0.045}}
+  - {group: plants, mat: stalk, cone: {a: [0.132, 1.864, 0.507], b: [0.269, 1.804, 0.387], r1: 0.045, r2: 0.045}}
+  - {group: plants, mat: dead, ellipsoid: {c: [-0.057, 1.81, 0.27], r: [0.15, 0.1, 0.035]}, noise: {amp: 0.015, freq: 12}}
+  - {group: plants, mat: stalk, cone: {a: [-0.067, 2.32, 0.22], b: [-0.228, 2.292, 0.456], r1: 0.05, r2: 0.045}}
+  - {group: plants, mat: stalk, cone: {a: [-0.228, 2.292, 0.456], b: [-0.28, 2.232, 0.336], r1: 0.045, r2: 0.045}}
+  - {group: plants, mat: stalk, cone: {a: [-0.004, 2.32, 0.22], b: [0.123, 2.4, 0.521], r1: 0.05, r2: 0.045}}
+  - {group: plants, mat: stalk, cone: {a: [0.123, 2.4, 0.521], b: [0.236, 2.34, 0.401], r1: 0.045, r2: 0.045}}
+  - {group: plants, mat: dead, ellipsoid: {c: [-0.032, 2.27, 0.27], r: [0.15, 0.1, 0.035]}, noise: {amp: 0.015, freq: 12}}
+  - {group: plants, mat: stalk, cone: {a: [-0.06, 2.78, 0.22], b: [-0.158, 2.827, 0.528], r1: 0.05, r2: 0.045}}
+  - {group: plants, mat: stalk, cone: {a: [-0.158, 2.827, 0.528], b: [-0.244, 2.767, 0.408], r1: 0.045, r2: 0.045}}
+  - {group: plants, mat: stalk, cone: {a: [-0.004, 2.78, 0.22], b: [0.152, 2.822, 0.535], r1: 0.05, r2: 0.045}}
+  - {group: plants, mat: stalk, cone: {a: [0.152, 2.822, 0.535], b: [0.28, 2.762, 0.415], r1: 0.045, r2: 0.045}}
+  - {group: plants, mat: dead, ellipsoid: {c: [-0.038, 2.73, 0.27], r: [0.15, 0.1, 0.035]}, noise: {amp: 0.015, freq: 12}}
+  - {group: plants, mat: stalk, cone: {a: [-0.038, 3.24, 0.22], b: [-0.129, 3.314, 0.459], r1: 0.05, r2: 0.045}}
+  - {group: plants, mat: stalk, cone: {a: [-0.129, 3.314, 0.459], b: [-0.21, 3.254, 0.339], r1: 0.045, r2: 0.045}}
+  - {group: plants, mat: stalk, cone: {a: [0.015, 3.24, 0.22], b: [0.159, 3.274, 0.495], r1: 0.05, r2: 0.045}}
+  - {group: plants, mat: stalk, cone: {a: [0.159, 3.274, 0.495], b: [0.28, 3.214, 0.375], r1: 0.045, r2: 0.045}}
+  - {group: plants, mat: dead, ellipsoid: {c: [-0.018, 3.19, 0.27], r: [0.15, 0.1, 0.035]}, noise: {amp: 0.015, freq: 12}}

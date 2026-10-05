@@ -124,6 +124,128 @@ DECOR = [
     # patches and empty pin holes where notices hung, the flyer hanging by its last pin, scraps left.
     ('corkboard', ('wall_run_north', 'face_fill')),
     ('corkboard_torn', ('wall_run_north', 'face_fill')),
+    # Diner dressing: a full-width chrome-framed window with venetian blinds drawn (a run reads as one
+    # long diner window; and the blinds torn out onto dark glass), the black letter-board menu, the
+    # kitchen's stainless swinging door on the pier end beside its gap (porthole high, kick plate low),
+    # and the walk-in freezer's heavy insulated door jamb on a band end — strap hinges, the lever latch,
+    # frost round the seal. Decor only: the freezer door does not open.
+    ('window_diner', ('wall_run_north', 'face_fill')),
+    ('window_diner_broken', ('wall_run_north', 'face_fill')),
+    ('menu_board', ('wall_run_north', 'face_fill')),
+    ('swing_door', ('pier_face_start', 'pier_face_end')),
+    ('freezer_door', ('wall_run_north_end_east', 'wall_run_north_west_end_faced')),
+    # Survivor shanty dressing (shanties, squats, scavenger camps; any material): the "someone was here"
+    # clue chain — paper scraps nailed up and scrawled over under a sprayed arrow, and a torn map scrap
+    # with a route inked to a circled X, the scrawl under it struck out — and wall gaps: a torn hole
+    # with the dark outside showing through, the same hole half-patched with a nailed-up tarp, and a
+    # blue tarp nailed flat over a gap, creased and sagging.
+    ('scrawled_notes', ('wall_run_north', 'face_fill')),
+    ('scrawled_map', ('wall_run_north', 'face_fill')),
+    ('wall_gap', ('wall_run_north', 'face_fill')),
+    ('wall_gap_tarp', ('wall_run_north', 'face_fill')),
+    ('tarp_patch', ('wall_run_north', 'face_fill')),
+    # Greenhouse dressing (made for `glass-greenhouse`; reusable on any glazing): a pane cracked in a
+    # star, a pane smashed out onto the weeds outside (shards in the frame, grit on the kickboard), the
+    # glass fogged with condensation and drip trails, ivy creeping over the wall, a coiled garden hose
+    # on a bracket.
+    ('pane_cracked', ('wall_run_north',)),
+    ('pane_shattered', ('wall_run_north',)),
+    ('pane_misted', ('wall_run_north',)),
+    ('vine_creep', ('wall_run_north',)),
+    ('hose_hanging', ('wall_run_north',)),
+    # Boathouse dressing (made for `weathered-plank`; reusable for fishing shacks, bait shops, docks): a
+    # fishing net hung from two nails with its cork floats, rods racked on pegs (and the pegs bare), an
+    # oil lantern hanging off an iron wall hook, a red-and-white life ring on its peg.
+    ('fishing_net', ('wall_run_north', 'face_fill')),
+    ('fishing_rods', ('wall_run_north',)),
+    ('fishing_rods_empty', ('wall_run_north',)),
+    ('lantern_hook', ('wall_run_north', 'face_fill')),
+    ('life_ring', ('wall_run_north',)),
+    # Church dressing (made for `stone`; the mausoleum and crypt reuse the sconces): a lancet window of
+    # jewel-tone stained glass in its dressed-stone surround (and shattered, dark beyond, shards in the
+    # leading), the same window two cells tall — its pointed head on the run, its lower lights and sill
+    # on the face under it (`decor.continueDown`) — an iron two-arm candle sconce (lit, and burnt out to
+    # wax stubs under soot), and the arched doorway's dressed-stone jamb on the band ends beside a doorway.
+    ('stained_glass', ('wall_run_north', 'face_fill')),
+    ('stained_glass_shattered', ('wall_run_north', 'face_fill')),
+    ('stained_glass_tall', ('wall_run_north', 'face_end')),
+    ('stained_glass_tall_shattered', ('wall_run_north', 'face_end')),
+    ('candle_sconce', ('wall_run_north', 'face_fill')),
+    ('candle_sconce_out', ('wall_run_north', 'face_fill')),
+    ('arch_trim', ('wall_run_north_end_east', 'wall_run_north_west_end_faced', 'face_end_east', 'face_end_west')),
+    # Gun shop dressing (sporting goods, hunting lodges; the empty racks tell the looted story): a
+    # long-gun wall rack — rifles standing in its notched rails, two left (and stripped, only unfaded
+    # outlines) — a pegboard of handgun hooks picked almost bare, a mounted deer head on its plaque, a red
+    # GUNS / AMMO sign, and the back cage's locked door on the partition's cut end — the latch post, a
+    # strap hasp and a hanging padlock, a KEEP LOCKED tag. Decor only: the cage door does not open.
+    ('gun_rack', ('wall_run_north',)),
+    ('gun_rack_empty', ('wall_run_north',)),
+    ('handgun_board', ('wall_run_north',)),
+    ('deer_head', ('wall_run_north', 'face_fill')),
+    ('cage_door', ('wall_run_north_end_east', 'wall_run_north_west_end_faced')),
+    ('guns_ammo_sign', ('wall_run_north',)),
+    # Military dressing (made for `military-block`; barracks, mess hall, armory, radio shack, command
+    # building, bunker level 1): the duty roster on its clipboard (names and shift boxes; and ripped off
+    # the clip, a scrap left), a 90s "LOOSE LIPS" recruit-style poster (and torn half away, tape left),
+    # and the small high slit window under the ceiling — wired glass, boarded over, or knocked out.
+    ('duty_roster', ('wall_run_north', 'face_fill')),
+    ('duty_roster_torn', ('wall_run_north', 'face_fill')),
+    ('propaganda_poster', ('wall_run_north', 'face_fill')),
+    ('propaganda_poster_torn', ('wall_run_north', 'face_fill')),
+    ('window_high', ('wall_run_north', 'face_fill')),
+    ('window_high_boarded', ('wall_run_north', 'face_fill')),
+    ('window_high_broken', ('wall_run_north', 'face_fill')),
+    # Auto repair shop dressing (garages, motor pools, gas station service bays): a steel wall rack of
+    # tires stood on their treads (and stripped bare, rubber scuffs left), fan belts and a radiator hose
+    # hung off a peg rail, a parts-supplier calendar (a classic car photo over the month grid), and a
+    # vintage motor-oil tin sign. 1-high only: the overflow block is nearly full.
+    ('tire_rack', ('wall_run_north',)),
+    ('tire_rack_empty', ('wall_run_north',)),
+    ('fan_belts', ('wall_run_north',)),
+    ('shop_calendar', ('wall_run_north',)),
+    ('oil_sign', ('wall_run_north',)),
+    # Stilt / fishing shack dressing (the swamp hermit): his string-and-newspaper conspiracy wall (lore;
+    # torn down when ransacked) and small fish hung by their tails to dry on a cord. 1-high only.
+    ('conspiracy_wall', ('wall_run_north',)),
+    ('conspiracy_wall_torn', ('wall_run_north',)),
+    ('dried_fish', ('wall_run_north',)),
+    # Mausoleum / crypt dressing (made for `stone`): a burial niche — a loculus slot sealed by an inscribed
+    # marble name plate (and robbed: the plate smashed off, bones in the dark void) — a sealed wrought-iron
+    # gate over a dark ossuary bay, and a cobweb strung from under the cap. 1-high only.
+    ('crypt_niche', ('wall_run_north',)),
+    ('crypt_niche_robbed', ('wall_run_north',)),
+    ('iron_gate', ('wall_run_north',)),
+    ('cobweb', ('wall_run_north',)),
+    # Police station dressing: a cluster of pinned WANTED / MISSING posters with mugshot silhouettes (and
+    # torn down — unfaded patches, a scrap under a pin, one hanging askew), a framed precinct street map
+    # with tinted patrol sectors and pushpins, and the armory's reinforced steel door jamb on the band ends
+    # and a tall wall's `face_end_east/west` — riveted plate, hazard-striped edge, keypad, padlocked hasp,
+    # an ARMORY plate. Decor only: the armory door is not key-gated.
+    ('wanted_posters', ('wall_run_north', 'face_fill')),
+    ('wanted_posters_torn', ('wall_run_north', 'face_fill')),
+    ('precinct_map', ('wall_run_north',)),
+    ('armory_door', ('wall_run_north_end_east', 'wall_run_north_west_end_faced', 'face_end_east', 'face_end_west')),
+    # Mess hall dressing (military-block; any canteen): a 50s-60s "BASIC 7" chow-line nutrition chart —
+    # the food-group wheel under an olive header (and torn half away) — and the serving window, a
+    # pass-through hatch onto the dark kitchen behind a stainless sill / counter (and its roll-down steel
+    # shutter pulled shut and padlocked). Decor only: the hatch is not an opening.
+    ('nutrition_poster', ('wall_run_north', 'face_fill')),
+    ('nutrition_poster_torn', ('wall_run_north', 'face_fill')),
+    ('serving_window', ('wall_run_north',)),
+    ('serving_window_shuttered', ('wall_run_north',)),
+    # Radio shack / comms dressing (military-block; any comms room): a laminated frequency / call-sign
+    # chart (and ripped half away), a galvanized cable tray along the top of the face — a middle that
+    # tiles edge to edge, west / east ends where the bundle drops down the wall to the desks, a short
+    # single length, and a ransacked middle sagging off a torn-out bracket (`decor.runs` joins them) —
+    # and the last transmissions log on its clipboard (art only). 1-high only.
+    ('frequency_chart', ('wall_run_north',)),
+    ('frequency_chart_torn', ('wall_run_north',)),
+    ('cable_tray', ('wall_run_north',)),
+    ('cable_tray_sagging', ('wall_run_north',)),
+    ('cable_tray_west', ('wall_run_north',)),
+    ('cable_tray_east', ('wall_run_north',)),
+    ('cable_tray_single', ('wall_run_north',)),
+    ('transmission_log', ('wall_run_north',)),
 ]
 
 PIPE = [(92, 86, 78), (120, 112, 100), (68, 62, 56)]  # body, highlight, shadow
@@ -231,6 +353,22 @@ CLOSURE_RED = (172, 46, 38)
 DANGER = [(214, 150, 58), (70, 136, 64), (220, 196, 64), (180, 50, 38), (40, 36, 34)]  # card, green, yellow, red, the needle
 MUG = [(118, 112, 104), (82, 76, 70)]  # the flyer's grey photo, the face in it
 PINS = [(200, 52, 44), (60, 100, 176), (214, 186, 60)]  # red, blue, yellow push-pins
+CHROME = [(206, 210, 214), (150, 156, 164), (98, 102, 112)]  # lit chrome, its rail, the shadowed jamb
+MENU = [(36, 34, 38), (214, 210, 198), (196, 64, 56), (200, 176, 92)]  # felt board, letters, red header, prices
+STAINLESS = [(168, 172, 176), (140, 144, 150), (110, 114, 120), (190, 194, 198)]  # leaf, brushed streak, edge, glint
+FREEZER = [(176, 182, 186), (128, 134, 140), (84, 88, 96), (226, 236, 242)]  # insulated jamb, its bevel, gasket, frost
+SPRAY = [(158, 42, 36), (118, 32, 30)]  # sprayed red, its drip
+NIGHT = [(12, 14, 22), (24, 28, 40), (70, 78, 98)]  # the dark outside, its dim rim, a far glint
+TARP = [(54, 92, 150), (40, 70, 118), (82, 122, 178)]  # blue tarp, its fold shadow, the lit fold
+NET = [(74, 68, 58), (54, 50, 44)]  # tarred twine, the knot / shadow
+FLOAT = [(190, 118, 60), (214, 196, 148)]  # orange float, cream cork
+ROD = [(70, 56, 40), (164, 136, 92), (40, 40, 44), (176, 178, 182)]  # blank, cork grip, reel, line / guides
+LANTERN = [(62, 58, 54), (98, 92, 84), (150, 118, 62), (214, 196, 150), (118, 82, 50)]  # iron, lit iron, sooty globe, glint, tank
+RING = [(214, 208, 196), (176, 62, 48), (140, 134, 124)]  # white quarter, red quarter, the inner shadow
+FUR = [(134, 98, 64), (104, 74, 48), (72, 50, 32), (196, 182, 158)]  # hide, its shadow, the dark muzzle, the pale throat
+CAGE_STEEL = [(64, 66, 72), (150, 154, 162), (110, 114, 122)]  # latch post, its lit edge, a rail
+PADLOCK = [(186, 156, 70), (132, 108, 50), (170, 174, 180)]  # brass body, its shadow, the steel shackle
+GUN_SIGN = [(168, 40, 36), (124, 28, 26), (226, 220, 206), (36, 34, 32)]  # red board, its edge, white lettering, the crosshair
 
 
 def face_span(cell, x):
@@ -1361,10 +1499,1736 @@ def corkboard(img, cell, seed, torn):
         put(img, cell, x, y + (x - 10 + 1) // 2, c)
 
 
+def window_diner(img, cell, seed, broken):
+    """A full-width diner window in a chrome frame, venetian blinds drawn: headrail, slats with a shadow
+    line between each, now and then the pull cord past the sill; jambs lit west and shadowed east, so a run
+    reads as one long window. Broken: slats torn out of a stretch onto dark glass, one dangling across it."""
+    bx0, bx1, by0, by1 = face_box(cell)
+    y0 = by0 + 1
+    y1 = by1 - 2 if cell.name.startswith('wall_run_north') else by1 - 1
+    rect(img, cell, 0, y0, T - 1, y0, CHROME[1])
+    rect(img, cell, 0, y1, T - 1, y1, CHROME[0])
+    rect(img, cell, 0, y0, 0, y1, CHROME[0])
+    rect(img, cell, T - 1, y0, T - 1, y1, CHROME[2])
+    rect(img, cell, 1, y0 + 1, T - 2, y0 + 1, BLIND[2])
+    for y in range(y0 + 2, y1):
+        rect(img, cell, 1, y, T - 2, y, BLIND[(y - y0) % 2])
+    if not broken:
+        if ihash('cord', seed) % 2:
+            put(img, cell, 13, y1 + 1, BLIND[2])
+        return
+    hx = 3 + ihash('tear', seed) % 5
+    rect(img, cell, hx, y0 + 2, hx + 4, y1 - 1, GLASS_DARK)
+    put(img, cell, hx + 4, y0 + 2, GLASS_GLINT)
+    for d in range(5):
+        put(img, cell, hx + d, y0 + 2 + d * (y1 - y0 - 3) // 4, BLIND[0])
+    kx = 1 + ihash('kink', seed) % 2
+    put(img, cell, kx, y0 + 3, BLIND[1])
+    put(img, cell, kx + 1, y0 + 4, BLIND[0])
+    put(img, cell, hx + 1, y1 + 1, BLIND[0])  # a slat dropped below the sill
+    put(img, cell, hx + 2, y1 + 1, BLIND[1])
+
+
+def menu_board(img, cell, seed):
+    """The diner's black letter-board menu on two short chains: a chrome frame, a red header with pale
+    lettering, two rows of white letter strips each ending in a yellow price."""
+    bx0, bx1, by0, by1 = face_box(cell)
+    x0, x1 = 1, 14
+    y0 = by0 + 1
+    y1 = min(y0 + 7, by1 - 1)
+    rect(img, cell, x0, y0, x1, y1, CHROME[1])
+    rect(img, cell, x0, y0, x1, y0, CHROME[0])
+    rect(img, cell, x0 + 1, y0 + 1, x1 - 1, y1 - 1, MENU[0])
+    rect(img, cell, x0 + 1, y0 + 1, x1 - 1, y0 + 1, MENU[2])
+    for x in range(5, 11):
+        if x % 2:
+            put(img, cell, x, y0 + 1, MENU[1])
+    for y in range(y0 + 3, y1, 2):
+        rect(img, cell, x0 + 2, y, x1 - 4 - ihash('item', seed, y) % 3, y, MENU[1])
+        put(img, cell, x1 - 2, y, MENU[3])
+    for x in (3, 12):
+        put(img, cell, x, y0 - 1, CHROME[2])
+
+
+def swing_door(img, cell):
+    """The kitchen's stainless swinging door, standing on the pier end beside its gap: brushed leaf
+    between dark edges, a chrome-ringed porthole high (the face-start cell), a push plate and the kick
+    plate low (the face-end cell)."""
+    top = cell.name.startswith('pier_face_start')
+    bx0, bx1, by0, by1 = face_box(cell)
+    for y in range(by0, by1 + 1):
+        for x in (2, 13):
+            if cell.c[y, x] == FACE:
+                img[y, x] = (*shade(tuple(int(v) for v in img[y, x][:3]), 0.78), 255)
+        for x in range(3, 13):
+            c = STAINLESS[2] if x in (3, 12) else STAINLESS[1] if ihash('brush', x) % 4 == 0 else STAINLESS[0]
+            put(img, cell, x, y, c)
+    if top:
+        rect(img, cell, 3, by0 + 1, 12, by0 + 1, STAINLESS[2])
+        cx, cy = 7.5, by0 + 5.5
+        for y in range(by0 + 2, by0 + 10):
+            for x in range(4, 12):
+                r = ((x - cx) ** 2 + (y - cy) ** 2) ** 0.5
+                if r <= 1.6:
+                    put(img, cell, x, y, GLASS_DARK)
+                elif r <= 2.6:
+                    put(img, cell, x, y, CHROME[0] if y < cy else CHROME[1])
+        put(img, cell, 7, by0 + 5, GLASS_GLINT)
+    else:
+        rect(img, cell, 5, by0 + 2, 10, by0 + 3, STAINLESS[3])
+        rect(img, cell, 3, by1 - 4, 12, by1 - 4, STAINLESS[3])
+        rect(img, cell, 3, by1 - 3, 12, by1, STAINLESS[1])
+
+
+def freezer_door(img, cell, seed):
+    """The walk-in freezer's doorway: a heavy insulated jamb on the band end (black gasket at the opening,
+    the jamb's bevel, its shadow on the wall), two strap hinges, frost crusted round the top of the seal,
+    and a dial thermometer on the wall beside it, its needle in the red."""
+    east = 'east' in cell.name
+    cols = sorted([x for x in range(T) if face_span(cell, x)], reverse=east)
+    bx0, bx1, by0, by1 = face_box(cell)
+    for x, colour in zip(cols, (FREEZER[2], FREEZER[0], FREEZER[0], FREEZER[1])):
+        for y in range(by0, by1 + 1):
+            put(img, cell, x, y, colour)
+    for y in range(by0, by1 + 1):
+        if cell.c[y, cols[4]] == FACE:
+            img[y, cols[4]] = (*shade(tuple(int(v) for v in img[y, cols[4]][:3]), 0.72), 255)
+    for y in (by0 + 2, by1 - 3):
+        for x in cols[1:6]:
+            put(img, cell, x, y, CHROME[2])
+        put(img, cell, cols[5], y, CHROME[0])
+    for x in cols[:4]:
+        put(img, cell, x, by0, FREEZER[3])
+        if ihash('frost', seed, x) % 2:
+            put(img, cell, x, by0 + 1, FREEZER[3])
+    for y in range(by0 + 3, by1 - 3):
+        if ihash('rime', seed, y) % 3 == 0:
+            put(img, cell, cols[1], y, FREEZER[3])
+    dx = cols[8]
+    for x, y in ((dx - 1, by0 + 3), (dx, by0 + 3), (dx + 1, by0 + 3), (dx - 1, by0 + 5), (dx, by0 + 5), (dx + 1, by0 + 5),
+                 (dx - 2, by0 + 4), (dx + 2, by0 + 4)):
+        put(img, cell, x, y, CHROME[1])
+    rect(img, cell, dx - 1, by0 + 4, dx + 1, by0 + 4, FREEZER[3])
+    put(img, cell, dx + 1, by0 + 4, MENU[2])
+
+
+def scrap(img, cell, x0, y0, x1, y1, seed, skew=0):
+    """A paper scrap nailed up by its top, scrawled over in ink, `skew` hanging it askew."""
+    for y in range(y0, y1 + 1):
+        for x in range(x0, x1 + 1):
+            c = PAPER_EDGE if x == x1 or y == y1 else PAPER
+            if y in (y0 + 1, y0 + 3) and x0 < x < x1 and ihash('scrawl', seed, x, y) % 4:
+                c = INK
+            put(img, cell, x + ((y - y0) // 2) * skew, y, c)
+    put(img, cell, (x0 + x1) // 2, y0, NAIL)
+
+
+def scrawled_notes(img, cell, seed):
+    """Someone was here: two paper scraps nailed up and scrawled over, a third torn to a corner, and a
+    red arrow sprayed under them pointing on east — the next clue's way."""
+    bx0, bx1, by0, by1 = face_box(cell)
+    y0 = by0 + 1
+    scrap(img, cell, 2, y0, 6, min(y0 + 4, by1 - 3), seed)
+    scrap(img, cell, 8, y0 + 1, 12, min(y0 + 5, by1 - 3), seed + 1, skew=1)
+    put(img, cell, 13, y0, PAPER_EDGE)
+    put(img, cell, 14, y0, NAIL)
+    ya = min(y0 + 6, by1 - 1)
+    for x in range(3, 12):
+        put(img, cell, x, ya, SPRAY[0])
+    for x, y in ((10, ya - 1), (11, ya - 1), (12, ya), (10, ya + 1), (11, ya + 1)):
+        put(img, cell, x, y, SPRAY[0])
+    for x in (4, 7):
+        put(img, cell, x, ya + 1, SPRAY[1])
+
+
+def scrawled_map(img, cell, seed):
+    """A torn map scrap nailed up: land and a road, a route inked in red dashes to a circled X, and the
+    charcoal scrawl under it struck through — they changed their mind about where to go."""
+    bx0, bx1, by0, by1 = face_box(cell)
+    x0, x1 = 3, 12
+    y0 = by0 + 1
+    y1 = min(y0 + 5, by1 - 3)
+    for y in range(y0, y1 + 1):
+        for x in range(x0, x1 + 1):
+            if (x, y) in ((x1, y0), (x1, y0 + 1), (x0, y1)):
+                continue  # the torn corners
+            c = MAP_LAND if ihash('land', seed, x // 3, y // 2) % 3 == 0 else MAP_PAPER
+            if x == x1 or y == y1:
+                c = shade(c, 0.82)
+            put(img, cell, x, y, c)
+    for x in range(x0 + 1, x1):
+        put(img, cell, x, y0 + 2 + (x // 4) % 2, MAP_ROAD)
+    for x in range(x0 + 1, x1 - 3, 2):
+        put(img, cell, x, y1 - 1, CAL_MARK)
+    cx, cy = x1 - 2, y0 + 2
+    for dx, dy in ((-1, -1), (0, -1), (1, -1), (-1, 0), (1, 0), (-1, 1), (0, 1), (1, 1)):
+        put(img, cell, cx + dx, cy + dy, CAL_MARK)
+    put(img, cell, cx, cy, INK)
+    put(img, cell, (x0 + x1) // 2, y0, NAIL)
+    ys = min(y1 + 2, by1 - 1)
+    for x in range(x0, x1 - 1):
+        if ihash('word', seed, x) % 4:
+            put(img, cell, x, ys - ihash('jit', seed, x) % 2, CHARCOAL)
+    for x in range(x0 - 1, x1):
+        put(img, cell, x, ys - 1 + (x - x0) * 2 // (x1 - x0), SCRAWL)
+
+
+def wall_hole(cell, seed):
+    """A torn hole's pixels, kept off the joining columns: a jagged blob high-middle on the face."""
+    bx0, bx1, by0, by1 = face_box(cell)
+    cx = 7.5 + (ihash('hx', seed) % 3 - 1) * 0.5
+    cy = by0 + 4
+    hole = set()
+    for y in range(by0 + 1, min(by0 + 8, by1 - 1)):
+        for x in range(3, 13):
+            r = ((x - cx) / 4.2) ** 2 + ((y - cy) / 3.2) ** 2
+            if r <= 1 + (ihash('jag', seed, x, y) % 3 - 1) * 0.22:
+                hole.add((x, y))
+    return hole
+
+
+def wall_gap(img, cell, seed, patched):
+    """A torn hole in the wall, the dark outside showing through: bent-back lit edges where the sheet
+    tore, its shadowed lower lip, a sharp tab bent into the hole, a far glint out in the night.
+    Patched: a tarp nailed over its west half, sagging, the dark still showing east of it."""
+    hole = wall_hole(cell, seed)
+    for x, y in hole:
+        put(img, cell, x, y, NIGHT[1] if (x, y - 1) not in hole or (x - 1, y) not in hole else NIGHT[0])
+    for x, y in hole:
+        for dx, dy, k in ((0, -1, 1.32), (-1, 0, 1.2), (1, 0, 0.72), (0, 1, 0.62)):
+            n = (x + dx, y + dy)
+            if n not in hole and 0 <= n[0] < T and 0 <= n[1] < T and cell.c[n[1], n[0]] == FACE:
+                img[n[1], n[0]] = (*shade(tuple(int(v) for v in img[n[1], n[0]][:3]), k), 255)
+    xs = sorted({x for x, _ in hole})
+    top = min(y for _, y in hole)
+    tx = xs[len(xs) // 3]
+    put(img, cell, tx, top + 1, shade(tuple(int(v) for v in img[top - 1, tx][:3]), 1.0))
+    gx, gy = sorted(hole)[len(hole) * 2 // 3]
+    put(img, cell, gx, gy, NIGHT[2])
+    if not patched:
+        return
+    mid = xs[len(xs) // 2] + 1
+    ys = sorted({y for _, y in hole})
+    for y in range(ys[0] - 1, ys[-1] + 2):
+        for x in range(xs[0] - 1, mid + 1):
+            sag = (x - xs[0]) // 3
+            if y > ys[-1] + (1 if sag else 0):
+                continue
+            c = TARP[2] if (x + y) % 4 == 0 else TARP[1] if x == mid or y == ys[-1] + (1 if sag else 0) else TARP[0]
+            put(img, cell, x, y, c)
+    for x, y in ((xs[0] - 1, ys[0] - 1), (mid, ys[0] - 1), (xs[0] - 1, ys[-1])):
+        put(img, cell, x, y, NAIL)
+
+def tarp_patch(img, cell, seed):
+    """A blue tarp nailed flat over a gap in the wall: grommet-nailed corners, diagonal creases, its
+    lower edge sagging between the bottom nails, the shadow it casts under that edge."""
+    bx0, bx1, by0, by1 = face_box(cell)
+    x0 = 3 + ihash('tx', seed) % 2
+    x1 = x0 + 8
+    y0 = by0 + 1
+    y1 = min(y0 + 6, by1 - 2)
+    for x in range(x0, x1 + 1):
+        sag = 1 if x0 + 2 <= x <= x1 - 2 else 0
+        for y in range(y0, y1 + sag + 1):
+            c = TARP[1] if y == y1 + sag or x == x1 else TARP[2] if (x + y) % 5 == 0 else TARP[1] if (x + y) % 5 == 1 else TARP[0]
+            put(img, cell, x, y, c)
+        yb = y1 + sag + 1
+        if yb < T and cell.c[yb, x] == FACE:
+            img[yb, x] = (*shade(tuple(int(v) for v in img[yb, x][:3]), 0.72), 255)
+    for x, y in ((x0, y0), (x1, y0), (x0, y1), (x1, y1), ((x0 + x1) // 2, y0)):
+        put(img, cell, x, y, NAIL)
+
+GH_BEYOND = [(24, 30, 26), (40, 54, 36), (58, 76, 46)]  # the dark outside a broken pane, weeds, a lit leaf
+SHARD = (1.38, 0.66)  # a pane's broken edge: the lit fracture, its shadowed lip (shade factors)
+MIST = [(196, 206, 198), (214, 222, 214)]  # condensation fog, a bead of water
+IVY = [(56, 74, 40), (82, 114, 56), (62, 90, 44), (112, 142, 70)]  # stem, leaf, leaf shadow, lit leaf
+HOSE = [(68, 118, 58), (42, 76, 38), (96, 150, 78)]  # green garden hose, its underside, the lit coil
+BRACKET = [(96, 98, 100), (62, 64, 68)]
+NOZZLE = (184, 154, 76)
+
+
+def pane_shade(img, x, y, k):
+    img[y, x] = (*shade(tuple(int(v) for v in img[y, x][:3]), k), 255)
+
+
+def pane_blend(img, cell, x, y, colour, t):
+    if 0 <= x < T and 0 <= y < T and cell.c[y, x] == FACE:
+        c = tuple(int(v) for v in img[y, x][:3])
+        img[y, x] = (*(int(round(a * (1 - t) + b * t)) for a, b in zip(c, colour)), 255)
+
+
+def pane_cracked(img, cell, seed):
+    """A pane struck once: a star of fractures from a strike point — lit fracture lines with a shadowed
+    lip, a pale crush ring at the point. Kept off the joining columns."""
+    bx0, bx1, by0, by1 = face_box(cell)
+    cx = 3 + ihash('strike', seed) % 9
+    cy = by0 + 2 + ihash('strike-y', seed) % max(1, by1 - by0 - 4)
+    for ray in range(5):
+        dx, dy = [(1, 0), (-1, 0), (1, 1), (-1, 1), (0, -1), (1, -1), (-1, -1)][(ihash('ray', seed, ray) + ray) % 7]
+        x, y = cx, cy
+        for step in range(2 + ihash('len', seed, ray) % 5):
+            if ihash('wobble', seed, ray, step) % 3 == 0:
+                x, y = x + dx, y + (dy or (1 if step % 2 else -1))
+            else:
+                x, y = x + dx, y + dy
+            if not (2 <= x <= T - 3 and by0 <= y <= by1 - 1) or cell.c[y, x] != FACE:
+                break
+            pane_shade(img, x, y, SHARD[0])
+            if y + 1 <= by1 - 1 and cell.c[y + 1, x] == FACE:
+                pane_shade(img, x, y + 1, 0.86)
+    for x, y in ((cx, cy), (cx + 1, cy), (cx, cy + 1)):
+        put(img, cell, x, y, MIST[1])
+
+
+def pane_shattered(img, cell, seed):
+    """A pane smashed out: a jagged hole onto the dark weedy outside, shards still stuck in the frame
+    at its edges (their fractures lit, long ones hanging into the hole), the glazing bar at x7 left
+    standing, glass grit glinting along the foot. Kept off the joining columns."""
+    bx0, bx1, by0, by1 = face_box(cell)
+    for x in range(2, T - 2):
+        if x == 7:
+            continue
+        edge = 2 if x in (2, 13) else 1 if x in (3, 12) else 0
+        a = by0 + ihash('top', seed, x) % 2 + edge + (3 if ihash('spike', seed, x) % 4 == 0 else 0)
+        b = by1 - 1 - ihash('bot', seed, x) % 2 - edge - (3 if ihash('spike-b', seed, x) % 5 == 0 else 0)
+        for y in range(a, b + 1):
+            if cell.c[y, x] != FACE:
+                continue
+            if y == a or y == b:
+                pane_shade(img, x, y, SHARD[0])
+            else:
+                weed = ihash('weed', seed, x, y) % 7
+                low = y > (a + b) // 2
+                put(img, cell, x, y, GH_BEYOND[2] if weed == 0 and low else GH_BEYOND[1] if weed < 3 and low
+                    else GH_BEYOND[0])
+        for y in (a - 1, b + 1):
+            if by0 <= y <= by1 and cell.c[y, x] == FACE:
+                pane_shade(img, x, y, SHARD[1])
+        if ihash('grit', seed, x) % 3 == 0 and cell.c[by1, x] == FACE:
+            pane_shade(img, x, by1, 1.3)
+
+
+def pane_misted(img, cell, seed):
+    """Fogged glass: condensation clouding the panes (thicker high up, patchy), a few drip trails run
+    clear down through it ending in a water bead, over the glazing bars too."""
+    bx0, bx1, by0, by1 = face_box(cell)
+    bot = by1 - 1
+    drips = {2 + ihash('drip', seed, i) % 12 for i in range(3)}
+    for x in range(T):
+        run = 4 + ihash('run', seed, x) % 4
+        for y in range(by0, bot + 1):
+            if cell.c[y, x] != FACE:
+                continue
+            fog = 0.72 - 0.04 * (y - by0) + 0.14 * (ihash('fog', seed, x // 2, y // 2) % 3 - 1)
+            if x in drips and by0 + 1 <= y <= by0 + run:
+                fog *= 0.25
+            pane_blend(img, cell, x, y, MIST[0], max(0.0, min(0.8, fog)))
+            if x in drips and y == by0 + run + 1:
+                put(img, cell, x, y, MIST[1])
+
+
+def vine_creep(img, cell, seed):
+    """Ivy over the wall: a stem climbing in from the foot of the face, wandering up and across, with
+    leaf pairs (lit tip, shadowed underside) and a runner tip. Columns 0-1 / 14-15 stay clear."""
+    bx0, bx1, by0, by1 = face_box(cell)
+    x = 3 + ihash('root', seed) % 4
+    stem = []
+    for y in range(by1, by0 - 1, -1):
+        stem.append((x, y))
+        if ihash('turn', seed, y) % 2:
+            x = max(2, min(T - 3, x + (1 if ihash('dir', seed, y) % 3 else -1)))
+            stem.append((x, y))
+    for x, y in stem:
+        put(img, cell, x, y, IVY[0])
+    for n, (x, y) in enumerate(stem[2::3]):
+        side = 1 if n % 2 else -1
+        lx = x + side
+        put(img, cell, lx, y, IVY[1])
+        put(img, cell, lx + side, y, IVY[3] if ihash('lit', seed, n) % 2 else IVY[1])
+        put(img, cell, lx, y + 1, IVY[2])
+        if ihash('pair', seed, n) % 2:
+            put(img, cell, x - side, y - 1, IVY[1])
+            put(img, cell, x - side, y, IVY[2])
+
+
+def hose_hanging(img, cell, seed):
+    """A green garden hose coiled over a steel bracket: the bracket plate high on the face, the coil
+    looped under it (lit on top, shadowed beneath), the free end hanging down to a brass nozzle."""
+    bx0, bx1, by0, by1 = face_box(cell)
+    cx, cy = 7, by0 + 4
+    rect(img, cell, cx - 1, by0, cx + 1, by0 + 1, BRACKET[0])
+    put(img, cell, cx + 1, by0 + 1, BRACKET[1])
+    for y in range(cy - 3, cy + 4):
+        for x in range(cx - 4, cx + 5):
+            e = ((x - cx) / 4.2) ** 2 + ((y - cy) / 3.2) ** 2
+            if 0.45 <= e <= 1.05:
+                put(img, cell, x, y, HOSE[2] if y < cy - 1 else HOSE[1] if y > cy + 1 else HOSE[0])
+    x = cx + 3 + ihash('end', seed) % 2
+    for y in range(cy + 2, min(by1 - 1, cy + 7)):
+        put(img, cell, x, y, HOSE[0])
+        put(img, cell, x + 1, y, HOSE[1])
+    put(img, cell, x, min(by1 - 1, cy + 7), NOZZLE)
+
+
+def fishing_net(img, cell, seed):
+    """A fishing net hung from two nails: a head rope strung with orange floats and cream corks, the
+    diamond mesh sagging below it, deepest in the middle, a loose strand trailing off one side."""
+    bx0, bx1, by0, by1 = face_box(cell)
+    ry = by0 + 1
+    deep = min(by1 - 1, by0 + 7)
+    for x in range(3, 13):
+        for y in range(ry + 1, deep - int(abs(x - 7.5) // 2.5) + 1):
+            a, b = (x + y) % 3 == 0, (x - y) % 3 == 0
+            if a and b:
+                put(img, cell, x, y, NET[1])
+            elif a or b:
+                put(img, cell, x, y, NET[0])
+    rect(img, cell, 3, ry, 12, ry, ROPE[1])
+    for i, x in enumerate(range(4, 12, 3)):
+        put(img, cell, x, ry, FLOAT[i % 2])
+        put(img, cell, x + 1, ry, FLOAT[i % 2])
+    for x in (2, 13):
+        put(img, cell, x, ry, NAIL)
+    sx = 4 + ihash('strand', seed) % 7
+    for d in range(1, 3):
+        put(img, cell, sx, deep - int(abs(sx - 7.5) // 2.5) + d, NET[1])
+
+
+def fishing_rods(img, cell, empty):
+    """Two fishing rods racked level on four wall pegs: dark blanks, cork grips, a reel under each
+    butt, a line guide or two, the line looping off the tip. Empty: the pegs bare, paler unfaded
+    stripes where the rods lay."""
+    bx0, bx1, by0, by1 = face_box(cell)
+    rows = (by0 + 2, min(by1 - 3, by0 + 5))
+    for gy in rows:
+        for px in (4, 10):
+            put(img, cell, px, gy + 1, GUN_RACK[0])
+            put(img, cell, px, gy + 2, GUN_RACK[1])
+    if empty:
+        for gy in rows:
+            for x in range(1, 15):
+                if cell.c[gy, x] == FACE:
+                    img[gy, x] = (*shade(tuple(int(v) for v in img[gy, x][:3]), 1.1), 255)
+        return
+    for i, gy in enumerate(rows):
+        rect(img, cell, 1, gy, 14, gy, ROD[0])
+        rect(img, cell, 11 + i, gy, 13 + i, gy, ROD[1])
+        put(img, cell, 10 + i, gy + 1, ROD[2])
+        put(img, cell, 3 + i * 2, gy - 1, ROD[3])
+        put(img, cell, 1, gy + 1, ROD[3])
+        put(img, cell, 2, gy + 2, ROD[3])
+
+
+def lantern_hook(img, cell):
+    """An oil lantern hung off an iron wall hook: the hook's wall plate and arm, the lantern's bail
+    hooked over it, a vented cap, a sooty glass globe in its wire guard, the brass fuel tank."""
+    bx0, bx1, by0, by1 = face_box(cell)
+    y = by0
+    rect(img, cell, 5, y, 5, y + 1, LANTERN[0])
+    rect(img, cell, 6, y, 8, y, LANTERN[1])
+    put(img, cell, 8, y + 1, LANTERN[0])
+    put(img, cell, 7, y + 2, LANTERN[0])
+    put(img, cell, 9, y + 2, LANTERN[0])
+    rect(img, cell, 7, y + 3, 9, y + 3, LANTERN[1])
+    rect(img, cell, 6, y + 4, 10, y + 6, LANTERN[2])
+    rect(img, cell, 6, y + 4, 6, y + 6, LANTERN[0])
+    rect(img, cell, 10, y + 4, 10, y + 6, LANTERN[0])
+    rect(img, cell, 8, y + 4, 8, y + 6, shade(LANTERN[2], 0.8))
+    put(img, cell, 7, y + 4, LANTERN[3])
+    rect(img, cell, 6, y + 7, 10, y + 7, LANTERN[4])
+    if y + 8 <= by1:
+        rect(img, cell, 7, y + 8, 9, y + 8, shade(LANTERN[4], 0.7))
+
+
+def life_ring(img, cell):
+    """A ring buoy on a wall peg: white and red quarters, its hollow showing the wall, a shadowed
+    inner rim and the grab line's lashings where the quarters meet."""
+    bx0, bx1, by0, by1 = face_box(cell)
+    cx, cy = 7.5, by0 + min(4.5, (by1 - by0) / 2)
+    for y in range(by0, by1 + 1):
+        for x in range(2, 14):
+            r = ((x - cx) ** 2 + (y - cy) ** 2) ** 0.5
+            if 1.6 <= r <= 4.3:
+                if abs(x - cx) < 1 or abs(y - cy) < 1:
+                    c = ROPE[0] if r > 3.4 else RING[2]
+                else:
+                    c = RING[1] if (x > cx) == (y > cy) else RING[0]
+                    if r < 2.4 or (y > cy and r > 3.6):
+                        c = shade(c, 0.78)
+                put(img, cell, x, y, c)
+    put(img, cell, 7, by0, NAIL)
+    put(img, cell, 8, by0, NAIL)
+
+
+SG_JEWEL = [(164, 36, 46), (48, 78, 170), (52, 138, 84), (214, 166, 58), (118, 60, 140)]  # ruby, sapphire, emerald, amber, violet
+SG_LEAD = (28, 26, 32)
+SG_STONE = [(170, 166, 156), (140, 136, 128), (92, 90, 94)]  # dressed stone: lit, body, joint
+WAX = [(228, 218, 186), (194, 180, 144)]
+FLAME = [(252, 234, 156), (236, 146, 54)]  # core, outer
+CANDLE_GLOW = (255, 196, 110)
+
+
+def glow_tint(img, cell, x, y, colour, a):
+    if 0 <= x < T and 0 <= y < T and cell.c[y, x] == FACE:
+        c = img[y, x][:3].astype(float)
+        img[y, x] = (*(int(round(v * (1 - a) + w * a)) for v, w in zip(c, colour)), 255)
+
+
+def face_darken(img, cell, x, y, k):
+    if 0 <= x < T and 0 <= y < T and cell.c[y, x] == FACE:
+        img[y, x] = (*shade(tuple(int(v) for v in img[y, x][:3]), k), 255)
+
+
+def stained_glass(img, cell, shattered, tall):
+    """A lancet window of stained glass in a dressed-stone surround, pointed at the head: an amber head
+    under the apex, then jewel-tone lights (ruby, sapphire, emerald, amber, violet) in lead cames, a
+    centre came down the middle, each pane lit at its upper corner, a stone sill and its shadow under
+    it. Two cells tall (`stained_glass_tall*`): the head and upper lights on the run run off its foot,
+    the face under it carries them on to the sill. Shattered: most panes smashed out onto the dark
+    beyond, shards left in the cames, a came torn loose."""
+    tall_foot = cell.name.startswith('face_end')
+    off = 16 if tall_foot else 0  # rows in the stacked wall's coordinates, so a tall window's cells meet
+    if cell.name.startswith('wall_run_north'):
+        ya, yb = 6, (T - 1 if tall else 13)
+    elif tall_foot:
+        ya, yb = 6, 16 + 10
+    else:
+        ya, yb = 1, 12
+
+    def span(Y):
+        d = Y - ya
+        if d < 0:
+            return None
+        return [(6, 8, None), (5, 9, (6, 8)), (4, 10, (5, 9))][d] if d < 3 else (3, 11, (4, 10))
+
+    for y in range(T):
+        Y = y + off
+        if Y > yb:
+            break
+        s = span(Y)
+        if not s:
+            continue
+        x0, x1, glass = s
+        if not glass:
+            for x in range(x0, x1 + 1):
+                put(img, cell, x, y, SG_STONE[0] if x < 8 else SG_STONE[1])
+            face_darken(img, cell, x1 + 1, y, 0.72)
+            continue
+        put(img, cell, x0, y, SG_STONE[0])
+        put(img, cell, x1, y, SG_STONE[1])
+        face_darken(img, cell, x1 + 1, y, 0.72)
+        d = Y - ya
+        for x in range(glass[0], glass[1] + 1):
+            band = (d - 3) // 4 if d >= 3 else -1
+            side = int(x > 7)
+            came = (d >= 3 and (d - 3) % 4 == 3 and Y < yb) or (d >= 2 and x == 7)
+            if band < 0:
+                c = SG_JEWEL[3]
+            else:
+                c = SG_JEWEL[(band * 2 + side + 1) % len(SG_JEWEL)]
+            pane_top = d == 3 or (d > 3 and (d - 4) % 4 == 3) or d == 1
+            pane_left = x in (glass[0], 8)
+            if pane_top and pane_left:
+                c = shade(c, 1.35)
+            elif x in (6, glass[1]) and not came:
+                c = shade(c, 0.82)
+            if came:
+                c = SG_LEAD
+            if shattered and band >= 0 and ihash('smash', band, side) % 5 < 3:
+                edge = x in (glass[0], glass[1], 6, 8) or (d - 3) % 4 in (0, 2)
+                if came and ihash('came', x, Y) % 4 == 0:
+                    c = NIGHT[0]
+                elif not came and not (edge and ihash('shard', x, Y) % 3 == 0):
+                    c = NIGHT[2] if ihash('glint', x, Y) % 23 == 0 else NIGHT[1] if (x + Y) % 5 == 0 else NIGHT[0]
+            put(img, cell, x, y, c)
+    sill = yb + 1 - off
+    if not (tall and not tall_foot):
+        for x in range(2, 13):
+            put(img, cell, x, sill, SG_STONE[0] if x < 12 else SG_STONE[1])
+        for x in range(2, 13):
+            face_darken(img, cell, x, sill + 1, 0.7)
+
+
+def candle_sconce(img, cell, out):
+    """An iron two-arm candle sconce: a backplate with its finial, an arm curving out each side to a
+    drip pan and cup, a white candle in each, flames lit with a warm glow on the wall round them. Out:
+    burnt down to stubs, black wicks, wax run over the pans, soot climbing the wall above."""
+    t = 6 if cell.name.startswith('wall_run_north') else 3
+    flames = ((4, t), (11, t))
+    if not out:
+        for fx, fy in flames:
+            for y in range(fy - 3, fy + 5):
+                for x in range(fx - 4, fx + 5):
+                    r = ((x - fx) ** 2 + (y - fy - 0.5) ** 2) ** 0.5
+                    if r < 3.8:
+                        glow_tint(img, cell, x, y, CANDLE_GLOW, 0.32 * (1 - r / 3.8))
+    else:
+        for fx, fy in flames:
+            for y in range(fy - 4, fy + 2):
+                for x in (fx - 1, fx, fx + 1):
+                    face_darken(img, cell, x, y, 0.62 + 0.05 * (fy + 1 - y) if x == fx else 0.82)
+    for cx in (3, 11):
+        top = t + (3 if out else 2)
+        if out:
+            put(img, cell, cx + (cx == 3), t + 2, CHARCOAL)
+        else:
+            fx = cx + (cx == 3)
+            put(img, cell, fx, t, FLAME[1])
+            put(img, cell, fx, t + 1, FLAME[0])
+            put(img, cell, fx + (-1 if cx == 3 else 1), t + 1, FLAME[1])
+        for y in range(top, t + 5):
+            put(img, cell, cx, y, WAX[0])
+            put(img, cell, cx + 1, y, WAX[1])
+        for x in range(cx - 1, cx + 3):
+            put(img, cell, x, t + 5, IRON[1])
+        put(img, cell, cx, t + 6, IRON[0])
+        put(img, cell, cx + 1, t + 6, IRON[0])
+        if out:
+            put(img, cell, cx - 1 if cx == 3 else cx + 2, t + 6, WAX[1])
+            put(img, cell, cx + 1 if cx == 3 else cx, t + 5, WAX[0])
+    for x in range(5, 11):
+        put(img, cell, x, t + 7 if 6 <= x <= 9 else t + 6, IRON[0])
+    put(img, cell, 7, t + 3, IRON[1])
+    put(img, cell, 8, t + 3, IRON[0])
+    for y in range(t + 4, t + 9):
+        put(img, cell, 7, y, IRON[1])
+        put(img, cell, 8, y, IRON[0])
+    face_darken(img, cell, 9, t + 8, 0.75)
+
+
+def arch_trim(img, cell):
+    """The arched doorway's dressed-stone jamb on a band's cut end: quoins down the reveal, long and
+    short blocks by turns with their joints, a shadow on the wall inward of them; on the run the impost
+    moulding and the voussoirs above it springing toward the opening; on a tall wall's face under it
+    the jamb carries down to a plinth."""
+    east = 'east' in cell.name
+    cols = sorted([x for x in range(T) if face_span(cell, x)], reverse=east)
+    foot = cell.name.startswith('face_end')
+    off = 16 if foot else 0
+    bx0, bx1, by0, by1 = face_box(cell)
+    for y in range(by0, by1 + 1):
+        Y = y + off
+        if not foot and y <= 9:
+            w = {6: 6, 7: 5, 8: 4, 9: 5}[y] if y >= 6 else 0
+        elif foot and y >= by1 - 2:
+            w = 5
+        else:
+            w = 4 if ((Y - 10) // 4) % 2 == 0 else 3
+        for k, x in enumerate(cols[:w]):
+            c = SG_STONE[1] if k == 0 else SG_STONE[0]
+            if not foot and y <= 8 and k == 8 - y + 1:
+                c = SG_STONE[2]  # the voussoir joint, leaning to the opening
+            if not foot and y == 9:
+                c = SG_STONE[0] if k else SG_STONE[1]
+            elif foot and y == by1 - 2:
+                c = SG_STONE[0]
+            elif (not foot and y > 9 or foot and y < by1 - 2) and (Y - 10) % 4 == 3:
+                c = SG_STONE[2]
+            put(img, cell, x, y, c)
+        if w:
+            face_darken(img, cell, cols[w], y, 0.74)
+    if not foot:
+        for k in range(1, 5):
+            face_darken(img, cell, cols[k], 10, 0.8)  # under the impost
+
+
+def gun_rack(img, cell, empty):
+    """A gun shop's long-gun wall rack: a notched top rail and a cradle rail, four rifles' worth of slots,
+    two rifles left standing muzzle-up (steel barrel, receiver, walnut stock) and a price tag on a bare
+    slot. Empty: every slot bare, the unfaded outline of each rifle on the wall between the rails."""
+    bx0, bx1, by0, by1 = face_box(cell)
+    ya, yb = by0 + 1, by1 - 2
+    slots = (2, 5, 8, 11)
+    for y in range(ya + 2, yb):
+        for i, sx in enumerate(slots):
+            if empty or i in (1, 3):
+                for x in (sx, sx + 1) if y > ya + 3 else (sx + 1,):
+                    if cell.c[y, x] == FACE:
+                        img[y, x] = (*shade(tuple(int(v) for v in img[y, x][:3]), 1.12), 255)
+    for y, tone in ((ya, 0), (ya + 1, 1), (yb, 0), (yb + 1, 1)):
+        rect(img, cell, 1, y, 14, y, GUN_RACK[tone])
+    for sx in slots:
+        put(img, cell, sx + 1, ya, GUN_RACK[1])
+        put(img, cell, sx, yb, GUN_RACK[1])
+        put(img, cell, sx + 1, yb, GUN_RACK[1])
+    if empty:
+        return
+    for sx in (slots[0], slots[2]):
+        for y in range(by0, ya + 3):
+            put(img, cell, sx + 1, y, GUN_STEEL[0])
+        put(img, cell, sx + 1, by0, GUN_STEEL[2])
+        rect(img, cell, sx, ya + 3, sx + 1, ya + 3, GUN_STEEL[2])
+        put(img, cell, sx, ya + 4, GUN_STEEL[1])
+        for y in range(ya + 4, yb + 1):
+            put(img, cell, sx + 1, y, WALNUT[0])
+            if y > ya + 5:
+                put(img, cell, sx, y, WALNUT[1])
+        put(img, cell, sx, yb, WALNUT[2])
+        put(img, cell, sx + 1, yb, WALNUT[2])
+    put(img, cell, slots[3] + 1, ya + 2, NAIL)
+    rect(img, cell, slots[3], ya + 3, slots[3] + 2, ya + 4, PRICE_TAG)
+
+
+def handgun_board(img, cell, seed):
+    """The handgun wall behind the counter: a framed pegboard, two rows of hooks each with its pistol's
+    painted outline, all picked bare but one pistol (steel slide, dark grip) still hanging on its hook."""
+    bx0, bx1, by0, by1 = face_box(cell)
+    x0, x1, y0, y1 = 2, 13, by0 + 1, by1 - 2
+    for y in range(y0, y1 + 1):
+        for x in range(x0, x1 + 1):
+            edge = x in (x0, x1) or y in (y0, y1)
+            c = PEGBOARD[1] if edge else PEGBOARD[2] if x % 4 == 0 and y % 3 == 0 else PEGBOARD[0]
+            put(img, cell, x, y, c)
+    left = ihash('left', seed) % 6
+    for i, (hx, hy) in enumerate((hx, hy) for hy in (y0 + 2, y0 + 5) for hx in (x0 + 1, x0 + 5, x0 + 8)):
+        put(img, cell, hx + 1, hy - 1, GUN_STEEL[2])
+        if i == left:
+            rect(img, cell, hx, hy, hx + 2, hy, GUN_STEEL[0])
+            put(img, cell, hx + 2, hy, GUN_STEEL[2])
+            put(img, cell, hx, hy + 1, GUN_STEEL[1])
+        else:
+            rect(img, cell, hx, hy, hx + 2, hy, TOOL_MARK)
+            put(img, cell, hx, hy + 1, TOOL_MARK)
+
+
+def deer_head(img, cell):
+    """A mounted whitetail deer head on a shield-shaped wood plaque: antlers branching up off its crown,
+    ears out to the sides, dark eyes, the face tapering to a black nose."""
+    bx0, bx1, by0, by1 = face_box(cell)
+    y = by0 + (3 if by1 - by0 > 12 else 0)
+    rect(img, cell, 5, y + 6, 10, y + 8, PLAQUE[0])
+    rect(img, cell, 10, y + 6, 10, y + 8, PLAQUE[1])
+    rect(img, cell, 5, y + 8, 10, y + 8, PLAQUE[1])
+    rect(img, cell, 7, y + 9, 8, y + 9, PLAQUE[1])
+    tines = [((3, 0), 0), ((5, 0), 0), ((3, 1), 1), ((4, 1), 1), ((5, 1), 1), ((4, 2), 2), ((5, 2), 1), ((6, 2), 1)]
+    for (x, dy), tone in tines:
+        put(img, cell, x, y + dy, ANTLER[tone])
+        put(img, cell, T - 1 - x, y + dy, ANTLER[tone])
+    for x in (3, 4, 11, 12):
+        put(img, cell, x, y + 3, FUR[1] if x in (3, 12) else FUR[0])
+    rect(img, cell, 6, y + 3, 9, y + 5, FUR[0])
+    rect(img, cell, 9, y + 4, 9, y + 5, FUR[1])
+    put(img, cell, 6, y + 4, FUR[2])
+    put(img, cell, 9, y + 4, FUR[2])
+    rect(img, cell, 7, y + 6, 8, y + 6, FUR[0])
+    put(img, cell, 8, y + 6, FUR[1])
+    rect(img, cell, 7, y + 7, 8, y + 7, FUR[2])
+    put(img, cell, 7, y + 5, FUR[3])
+    put(img, cell, 8, y + 5, FUR[3])
+
+
+def guns_ammo_sign(img, cell):
+    """The shop's red GUNS / AMMO sign: a white crosshair at its west end, two lines of block lettering,
+    screwed to the wall at its corners."""
+    bx0, bx1, by0, by1 = face_box(cell)
+    x0, x1, y0, y1 = 2, 13, by0 + 1, by0 + 6
+    rect(img, cell, x0, y0, x1, y1, GUN_SIGN[0])
+    rect(img, cell, x0, y1, x1, y1, GUN_SIGN[1])
+    rect(img, cell, x1, y0, x1, y1, GUN_SIGN[1])
+    cx, cy = x0 + 2, y0 + 3
+    for dx, dy in ((-1, -2), (0, -2), (1, -2), (-2, -1), (2, -1), (-2, 0), (2, 0), (-2, 1), (2, 1), (-1, 2), (0, 2),
+                   (1, 2), (0, 0)):
+        put(img, cell, cx + dx, cy + dy, GUN_SIGN[2])
+    rect(img, cell, x0 + 6, y0 + 1, x1 - 1, y0 + 2, GUN_SIGN[2])
+    rect(img, cell, x0 + 6, y0 + 4, x1 - 2, y0 + 4, GUN_SIGN[2])
+    put(img, cell, x0 + 9, y0 + 1, GUN_SIGN[0])
+    put(img, cell, x0 + 9, y0 + 2, GUN_SIGN[0])
+    for x, y in ((x0, y0), (x1, y0), (x0, y1), (x1, y1)):
+        put(img, cell, x, y, NAIL)
+
+
+def cage_door(img, cell):
+    """The back cage's locked door on the partition's cut end: a heavy square-tube latch post beside the
+    opening, the door leaf's top and bottom rails and hinge stile, a strap hasp across to the post, a brass
+    padlock hanging shut through its staple, and a yellow KEEP LOCKED tag wired up beside it."""
+    east = 'east' in cell.name
+    cols = sorted([x for x in range(T) if face_span(cell, x)], reverse=east)
+    bx0, bx1, by0, by1 = face_box(cell)
+    for x, colour in ((cols[0], CAGE_STEEL[0]), (cols[1], CAGE_STEEL[1]), (cols[6], CAGE_STEEL[2])):
+        for y in range(by0, by1 + 1):
+            put(img, cell, x, y, colour)
+    for y in (by0, by1 - 1):
+        for x in cols[2:7]:
+            put(img, cell, x, y, CAGE_STEEL[2])
+    my = by0 + (by1 - by0) // 2 - 1
+    for x in cols[:5]:
+        put(img, cell, x, my, IRON[0])
+    put(img, cell, cols[4], my, IRON[1])
+    put(img, cell, cols[2], my - 1, IRON[1])
+    put(img, cell, cols[1], my + 1, PADLOCK[2])
+    put(img, cell, cols[3], my + 1, PADLOCK[2])
+    for y in range(my + 2, my + 5):
+        for x in cols[1:4]:
+            put(img, cell, x, y, PADLOCK[1] if y == my + 4 or x == cols[3] else PADLOCK[0])
+    put(img, cell, cols[2], my + 3, CAGE_STEEL[0])
+    tx = sorted(cols[8:12])
+    for y in range(by0 + 2, by0 + 5):
+        for x in tx:
+            put(img, cell, x, y, SIGN_YELLOW[1] if y == by0 + 4 else SIGN_BLACK if y == by0 + 3 and x in tx[1:3] else SIGN_YELLOW[0])
+    put(img, cell, cols[7], by0 + 2, IRON[1])
+
+
+WANTED_PAPER = [(222, 216, 200), (198, 186, 150), (164, 160, 152)]  # white bulletin, the yellowed one, the mugshot grey
+STREETS = [(206, 204, 194), (172, 168, 156), (226, 224, 216)]  # map paper, a city block, a street
+SECTORS = [(150, 172, 204), (162, 192, 152), (214, 200, 132)]  # blue, green, yellow patrol sectors
+PRECINCT_STAR = (214, 176, 60)
+ARMOR = [(86, 92, 102), (128, 134, 144), (40, 42, 48), (168, 174, 182)]  # steel plate, its lit edge, the seal, a rivet
+KEYPAD = [(38, 40, 44), (146, 150, 156), (200, 52, 42)]  # housing, buttons, red LED
+ARMORY_PLATE = [(226, 222, 210), (164, 40, 36), (36, 34, 32)]  # white plate, red band, black lettering
+
+
+def wanted_poster(x0, y0, header, paper):
+    """One 4x6 bulletin as {(x, y): colour}: a WANTED (black) or MISSING (red) header, a grey mugshot
+    with a dark head-and-shoulders silhouette, a line of text, the shadowed foot."""
+    px = {}
+    for x in range(x0, x0 + 4):
+        px[(x, y0)] = header
+        for y in range(y0 + 1, y0 + 5):
+            px[(x, y)] = paper
+        px[(x, y0 + 5)] = shade(paper, 0.82)
+    px[(x0 + 1, y0 + 1)] = px[(x0 + 2, y0 + 1)] = WANTED_PAPER[2]
+    px[(x0 + 1, y0 + 2)] = px[(x0 + 2, y0 + 2)] = MUG[1]
+    for x in range(x0, x0 + 4):
+        px[(x, y0 + 3)] = MUG[1]
+    px[(x0 + 1, y0 + 4)] = px[(x0 + 2, y0 + 4)] = INK
+    return px
+
+
+def wanted_posters(img, cell, seed, torn):
+    """Three bulletins pinned to the wall in a staggered row: WANTED, a yellowed WANTED a row lower,
+    MISSING; each with a push-pin and a drop shadow. Torn: the first ripped down to an unfaded patch and a
+    scrap under its pin, the middle hanging askew by its last pin, the last torn across, its foot left."""
+    bx0, bx1, by0, by1 = face_box(cell)
+    y0 = by0 + 1
+    posters = [(1, y0, INK, WANTED_PAPER[0], 0), (6, y0 + 1, INK, WANTED_PAPER[1], 1),
+               (11, y0, CLOSURE_RED, WANTED_PAPER[0], 2)]
+    for x0, py, header, paper, pin in posters:
+        px = wanted_poster(x0, py, header, paper)
+        pin_at = (x0 + 1 + ihash('pin', seed, x0) % 2, py)
+        if torn and x0 == 1:
+            for (x, y) in px:
+                face_darken(img, cell, x, y, 1.1)
+            put(img, cell, *pin_at, PINS[pin])
+            put(img, cell, pin_at[0] - 1, py, paper)
+            put(img, cell, pin_at[0], py + 1, shade(paper, 0.82))
+            continue
+        if torn and x0 == 6:
+            for (x, y) in px:
+                face_darken(img, cell, x, y, 1.1)
+            for (x, y), c in px.items():
+                put(img, cell, x, y + (x - x0 + 1) // 2, c)
+            for y in range(py + 1, py + 7):
+                face_darken(img, cell, x0 + 4, y, 0.8)
+            put(img, cell, x0, py, PINS[pin])
+            continue
+        if torn:
+            for (x, y), c in px.items():
+                if y >= py + 3 - (x + seed) % 2:
+                    put(img, cell, x, y, c)
+                else:
+                    face_darken(img, cell, x, y, 1.1)
+            put(img, cell, x0, py + 2, WANTED_PAPER[0])
+            continue
+        for (x, y), c in px.items():
+            put(img, cell, x, y, c)
+        for y in range(py + 1, py + 6):
+            face_darken(img, cell, x0 + 4, y, 0.8)
+        put(img, cell, *pin_at, PINS[pin])
+
+
+def precinct_map(img, cell, seed):
+    """A framed precinct street map: a black frame, pale paper ruled into city blocks by white streets,
+    the blocks tinted into three patrol sectors, a gold star on the precinct house and coloured pushpins."""
+    bx0, bx1, by0, by1 = face_box(cell)
+    x0, x1 = 1, 14
+    y0 = by0 + 1
+    y1 = min(y0 + 7, by1 - 1)
+    for y in range(y0, y1 + 1):
+        for x in range(x0, x1 + 1):
+            if x in (x0, x1) or y in (y0, y1):
+                c = SNAP_FRAME
+            elif (x - x0) % 3 == 0 or (y - y0) % 3 == 0:
+                c = STREETS[2]
+            else:
+                c = SECTORS[0 if x < 6 else 1 if x < 10 else 2] if (x + y) % 5 else STREETS[1]
+            put(img, cell, x, y, c)
+    for y in range(y0 + 1, y1):
+        put(img, cell, 6, y, shade(SECTORS[0], 0.7))
+        put(img, cell, 10, y, shade(SECTORS[1], 0.7))
+    put(img, cell, 8, y0 + 2, PRECINCT_STAR)
+    pins = ((3, y0 + 2), (4, y0 + 5), (12, y0 + 2), (11, y0 + 5), (8, y0 + 5))
+    for i, (x, y) in enumerate(pins):
+        put(img, cell, x, y, PINS[(i + ihash('ppin', seed)) % 3])
+    for x in range(x0 + 1, x1 + 1):
+        face_darken(img, cell, x, y1 + 1, 0.78)
+
+
+def armory_door(img, cell):
+    """The armory's reinforced doorway on a band's cut end: a black seal at the opening, a heavy riveted
+    steel jamb, a yellow-and-black hazard-striped edge, the jamb's shadow on the wall; on the run a header
+    plate and a red-banded ARMORY plate on the wall beside it; on a tall wall's face under it a keypad with
+    its red LED, a strap hasp padlocked across the jamb and a kick plate at the foot."""
+    east = 'east' in cell.name
+    cols = sorted([x for x in range(T) if face_span(cell, x)], reverse=east)
+    foot = cell.name.startswith('face_end')
+    off = 16 if foot else 0
+    bx0, bx1, by0, by1 = face_box(cell)
+    for y in range(by0, by1 + 1):
+        Y = y + off
+        header = not foot and y <= 7
+        w = 7 if header else 6
+        for k, x in enumerate(cols[:w]):
+            if k == 0:
+                c = ARMOR[2]
+            elif k == 1 or header and y == 7:
+                c = ARMOR[1]
+            elif k in (4, 5) and not header:
+                c = SIGN_YELLOW[0] if ((k + Y) // 2) % 2 else SIGN_BLACK
+            elif k == 6:
+                c = ARMOR[1]
+            else:
+                c = ARMOR[0]
+            if k == 3 and Y % 4 == 1 and not header:
+                c = ARMOR[3]
+            if foot and y >= by1 - 2 and k <= 5:
+                c = ARMOR[3] if (k + y) % 2 else ARMOR[1]
+            put(img, cell, x, y, c)
+        face_darken(img, cell, cols[w], y, 0.72)
+    if not foot:
+        px = sorted(cols[8:14])
+        py = by0 + 3
+        for y in range(py, py + 4):
+            for x in px:
+                c = ARMORY_PLATE[1] if y == py else ARMORY_PLATE[0]
+                if y == py + 2 and x not in (px[0], px[-1]) and (x - px[0]) % 3:
+                    c = ARMORY_PLATE[2]
+                if y == py + 3:
+                    c = shade(ARMORY_PLATE[0], 0.78)
+                put(img, cell, x, y, c)
+        for x in (px[0], px[-1]):
+            put(img, cell, x, py + 1, NAIL)
+        return
+    kx = sorted(cols[7:10])
+    for y in range(by0 + 1, by0 + 6):
+        for x in kx:
+            button = by0 + 2 <= y <= by0 + 4 and (x != kx[1] or y != by0 + 3)
+            put(img, cell, x, y, KEYPAD[1] if button else KEYPAD[0])
+    put(img, cell, kx[1], by0 + 1, KEYPAD[2])
+    for x in cols[6:10]:
+        face_darken(img, cell, x, by0 + 6, 0.8)
+    my = by0 + 7
+    for x in cols[:5]:
+        put(img, cell, x, my, IRON[0])
+    put(img, cell, cols[4], my, IRON[1])
+    put(img, cell, cols[2], my - 1, IRON[1])
+    put(img, cell, cols[1], my + 1, PADLOCK[2])
+    put(img, cell, cols[3], my + 1, PADLOCK[2])
+    for y in range(my + 2, my + 5):
+        for x in cols[1:4]:
+            put(img, cell, x, y, PADLOCK[1] if y == my + 4 or x == cols[3] else PADLOCK[0])
+    put(img, cell, cols[2], my + 3, ARMOR[2])
+
+
+OD_BOARD = [(92, 98, 66), (66, 72, 48)]  # olive-drab hardboard, its shadow edge
+ROSTER_MARK = [(64, 118, 60), (160, 44, 38)]  # green tick (on duty), red cross (AWOL)
+PROPAGANDA = [(196, 184, 146), (156, 42, 36), (46, 54, 84), (222, 214, 190), (36, 34, 32)]  # khaki, red, navy, cream, black
+SLIT_FRAME = [(84, 90, 86), (60, 64, 62), (118, 124, 120)]  # painted steel frame, its shadow, the lit sill
+WIRE = (58, 64, 74)
+
+
+def duty_roster(img, cell, seed, torn):
+    """The duty roster on an olive-drab clipboard: steel clip, a black DUTY ROSTER header, a column of
+    names (ink dashes) beside a ruled column of shift boxes, ticked green, one crossed red. Torn: the
+    sheet ripped off under the clip — a jagged strip left in it, the bare board, pin holes, one name."""
+    bx0, bx1, by0, by1 = face_box(cell)
+    x0, x1 = 4, 11
+    y0 = by0 + 1
+    y1 = min(y0 + 8, by1 - 1)
+    rect(img, cell, x0, y0, x1, y1, OD_BOARD[0])
+    rect(img, cell, x0, y1, x1, y1, OD_BOARD[1])
+    rect(img, cell, x1, y0, x1, y1, OD_BOARD[1])
+    rect(img, cell, x0 + 2, y0, x1 - 2, y0, VENT_METAL)
+    put(img, cell, (x0 + x1) // 2, y0 - 1, FRAME)  # the nail
+    if torn:
+        for x in range(x0 + 1, x1):
+            for y in range(y0 + 1, y0 + 2 + ihash('rip', seed, x) % 2):
+                put(img, cell, x, y, NOTICE[0])
+        put(img, cell, x0 + 2, y0 + 1, INK)
+        put(img, cell, x0 + 3, y0 + 1, INK)
+        for x, y in ((x0 + 2, y0 + 5), (x1 - 2, y0 + 6)):
+            put(img, cell, x, y, OD_BOARD[1])
+        if ihash('scrap', seed) % 2:
+            put(img, cell, x0 + 1, y1 - 1, NOTICE[1])
+            put(img, cell, x0 + 2, y1 - 1, NOTICE[1])
+        return
+    rect(img, cell, x0 + 1, y0 + 1, x1 - 1, y1 - 1, NOTICE[0])
+    rect(img, cell, x0 + 1, y0 + 1, x1 - 1, y0 + 1, INK)
+    for y in range(y0 + 3, y1, 2):
+        rect(img, cell, x0 + 1, y, x0 + 3 - ihash('name', seed, y) % 2, y, INK)
+        put(img, cell, x0 + 4, y, NOTICE[1])
+        put(img, cell, x0 + 5, y, ROSTER_MARK[1] if ihash('awol', seed, y) % 5 == 0 else ROSTER_MARK[0])
+    for y in range(y0 + 2, y1):
+        put(img, cell, x0 + 4, y, NOTICE[1])
+
+
+def propaganda_poster(img, cell, seed, torn):
+    """A 90s recruit-office / LOOSE LIPS style poster: a red header band with cream lettering, a navy
+    field with a white star over a black helmet silhouette, a khaki foot with the slogan in black.
+    Torn: ripped away from one lower corner in a jagged diagonal — the wall showing through, the flap
+    curled, the tape left at the top corners."""
+    bx0, bx1, by0, by1 = face_box(cell)
+    x0, x1 = 4, 11
+    y0 = by0 + 1
+    y1 = min(y0 + 8, by1 - 1)
+    khaki, red, navy, cream, black = PROPAGANDA
+    px = {}
+    for y in range(y0, y1 + 1):
+        for x in range(x0, x1 + 1):
+            px[(x, y)] = khaki
+    for x in range(x0, x1 + 1):
+        px[(x, y0)] = red
+        px[(x, y0 + 1)] = cream if x0 < x < x1 and (x + ihash('head', seed)) % 3 else red
+    for y in range(y0 + 2, y1 - 2):
+        for x in range(x0, x1 + 1):
+            px[(x, y)] = navy
+    sx, sy = (x0 + x1) // 2, y0 + 3
+    for dx, dy in ((0, -1), (-2, 0), (-1, 0), (0, 0), (1, 0), (2, 0), (-1, 1), (0, 1), (1, 1), (-1, 2), (1, 2)):
+        px[(sx + dx, sy + dy)] = cream  # the star
+    for x in range(x0 + 1, x1):
+        if (x - x0) % 4 != 3:
+            px[(x, y1 - 1)] = black  # the slogan
+    for x in range(x0 + 2, x1 - 1 - ihash('slogan', seed) % 2):
+        px[(x, y1)] = shade(khaki, 0.7)
+    torn_edge = {}
+    if torn:
+        flip = ihash('tear', seed) % 2
+        for (x, y) in list(px):
+            u = x1 - x if flip else x - x0
+            if y - y0 > 3 + u // 2 + ihash('jag', seed, x) % 2:
+                del px[(x, y)]
+            elif y - y0 == 3 + u // 2 + ihash('jag', seed, x) % 2:
+                torn_edge[(x, y)] = PAPER_EDGE
+    for (x, y), c in px.items():
+        put(img, cell, x, y, torn_edge.get((x, y), c))
+    for x in (x0, x1):
+        put(img, cell, x, y0, TAPE)
+    if torn:
+        put(img, cell, x0 + (x1 - x0) * (1 - ihash('tear', seed) % 2), y1, TAPE)  # the tape the foot tore off
+    else:
+        put(img, cell, x1, y1, shade(khaki, 0.6))  # the lifted corner
+
+
+def window_high(img, cell, seed, state):
+    """A small high slit window under the ceiling: a painted steel frame, two panes of wired glass over a
+    dark outside (the wire mesh, a glint), a lit sill with grime run down under it. Boarded: a plywood
+    board nailed over the frame. Broken: the panes knocked out to the night, shards left in the frame."""
+    bx0, bx1, by0, by1 = face_box(cell)
+    x0, x1 = 3, 12
+    y0 = by0 + 1
+    y1 = y0 + 4
+    rect(img, cell, x0, y0, x1, y1, SLIT_FRAME[0])
+    rect(img, cell, x0, y1, x1, y1, SLIT_FRAME[2])
+    for x in range(x0 + 1, x1):
+        face_darken(img, cell, x, y1 + 1, 0.8 if ihash('drip', seed, x) % 3 else 0.7)
+    gy0, gy1 = y0 + 1, y1 - 1
+    mx = (x0 + x1) // 2
+    for y in range(gy0, gy1 + 1):
+        for x in range(x0 + 1, x1):
+            if x == mx:
+                c = SLIT_FRAME[1]
+            elif state == 'broken':
+                edge = x in (x0 + 1, x1 - 1, mx - 1, mx + 1) and ihash('shard', seed, x, y) % 3 == 0
+                c = GLASS_DARK if edge else NIGHT[2] if ihash('star', seed, x, y) % 19 == 0 else NIGHT[0]
+            else:
+                c = WIRE if (x + y) % 3 == 0 else GLASS_DARK
+            put(img, cell, x, y, c)
+    if state == 'clear':
+        put(img, cell, x0 + 2, gy0, GLASS_GLINT)
+        put(img, cell, mx + 2, gy0, GLASS_GLINT)
+    elif state == 'boarded':
+        for y in range(y0 - 1, y1 + 1):
+            for x in range(x0 - 1, x1 + 2):
+                put(img, cell, x, y, PLYWOOD[1] if (x + ihash('grain', seed, y)) % 5 == 0 else PLYWOOD[0])
+        for x in range(x0 - 1, x1 + 2):
+            put(img, cell, x, y1 + 1, PLYWOOD[2])
+        for x, y in ((x0, y0), (x1, y0), (x0, y1), (x1, y1)):
+            put(img, cell, x, y, NAIL)
+
+
+RUBBER = [(40, 38, 38), (26, 24, 26), (64, 62, 60)]  # tread, groove / shadow, the lit shoulder
+RACK_STEEL = [(122, 128, 136), (84, 88, 96)]  # painted rack tube, its shadow
+BELT = [(30, 28, 30), (58, 56, 54)]  # V-belt, its lit edge
+HOSE = [(52, 62, 56), (96, 108, 100), (168, 172, 178)]  # radiator hose, its highlight, the clamp
+PART_TAG = (214, 196, 120)
+SHOP_CAL = [(226, 222, 210), (40, 72, 150), (230, 196, 60), (132, 124, 110)]  # page, supplier blue, yellow, grid
+CAL_PHOTO = [(132, 170, 196), (110, 108, 104), (178, 42, 36), (196, 220, 232), (30, 28, 30)]  # sky, road, car, glass / chrome glint, tyres
+OIL_TIN = [(54, 112, 70), (40, 84, 52), (222, 214, 190), (206, 170, 64), (34, 32, 30)]  # green field, rim, cream, gold can, black
+
+
+TIRE = ('.####.', '#@##@#', '##..##', '##..##', '#@##@#', '.####.')  # side-on tire: rubber, bead, the open middle
+
+
+def tire_rack(img, cell, seed, empty):
+    """A steel wall rack of tires: a cradle rail on two wall brackets, two tires stood side-on in it
+    (black rubber, a lit shoulder, the wall seen through the bead). Empty: the rail bare but for one tire,
+    rubber scuffs left on the wall where the other leaned."""
+    bx0, bx1, by0, by1 = face_box(cell)
+    y0 = by0 + 1
+    ry = y0 + len(TIRE)
+    rect(img, cell, 1, ry, 14, ry, RACK_STEEL[0])
+    for x in (3, 12):
+        put(img, cell, x, ry + 1, RACK_STEEL[1])
+    left = ihash('tire', seed) % 2
+    for i, tx in enumerate((2, 8)):
+        if empty and i != left:
+            for dx, dy in ((0, 2), (0, 3), (5, 2), (1, 5), (4, 5)):
+                face_darken(img, cell, tx + dx, y0 + dy, 0.7)
+            continue
+        for dy, row in enumerate(TIRE):
+            for dx, ch in enumerate(row):
+                x, y = tx + dx, y0 + dy
+                if ch == '#':
+                    put(img, cell, x, y, RUBBER[2] if dy == 0 or (dx == 0 and dy < 3) else RUBBER[0])
+                elif ch == '@':
+                    put(img, cell, x, y, RUBBER[1])
+                elif ch == '.' and 0 < dy < len(TIRE) - 1:
+                    face_darken(img, cell, x, y, 0.6)
+        put(img, cell, tx + 6, y0 + 4, RUBBER[1])  # its shadow on the wall
+
+
+def fan_belts(img, cell, seed):
+    """Fan belts and a radiator hose hung off a wooden peg rail: steel hooks, three black V-belt loops of
+    different lengths (a yellow parts tag on one), a moulded hose bent at the elbow with a clamp at its end."""
+    bx0, bx1, by0, by1 = face_box(cell)
+    y0, y1 = by0 + 1, by1 - 1
+    rect(img, cell, 1, y0, 14, y0, KEY_BOARD[0])
+    rect(img, cell, 1, y0 + 1, 14, y0 + 1, KEY_BOARD[1])
+    for i, hx in enumerate((3, 6, 9)):
+        put(img, cell, hx, y0 + 2, TOOL_STEEL[0])
+        drop = min(y0 + 4 + (i * 2 + ihash('belt', seed, i)) % 4, y1)
+        for y in range(y0 + 2, drop + 1):
+            put(img, cell, hx - 1, y, BELT[1] if y == y0 + 2 else BELT[0])
+            put(img, cell, hx + 1, y, BELT[0])
+        put(img, cell, hx, drop, BELT[0])
+        if i == 1:
+            rect(img, cell, hx - 1, y0 + 4, hx, y0 + 5, PART_TAG)
+    put(img, cell, 12, y0 + 2, TOOL_STEEL[0])
+    for y in range(y0 + 3, y0 + 6):
+        put(img, cell, 11, y, HOSE[1])
+        put(img, cell, 12, y, HOSE[0])
+    for x, y in ((12, y0 + 6), (13, y0 + 6), (13, y0 + 7)):
+        put(img, cell, x, y, HOSE[0])
+    put(img, cell, 11, y0 + 6, HOSE[0])
+    put(img, cell, 12, y0 + 7, HOSE[1])
+    rect(img, cell, 12, y0 + 8, 13, y0 + 8, HOSE[2])  # the clamp
+
+
+def shop_calendar(img, cell, seed):
+    """A parts-supplier wall calendar, the 90s shop staple kept clean: a blue supplier header with a
+    yellow logo stripe, a photo of a red classic car on a grey road under a blue sky, the month grid
+    below with a few days crossed off, hung on a nail."""
+    bx0, bx1, by0, by1 = face_box(cell)
+    x0, x1 = 4, 11
+    y0 = by0
+    y1 = by1 - 1
+    page, blue, yellow, grid = SHOP_CAL
+    sky, road, car, lit, tyre = CAL_PHOTO
+    rect(img, cell, x0, y0, x1, y1, page)
+    rect(img, cell, x0, y0, x1, y0, blue)
+    rect(img, cell, x0 + 2, y0, x1 - 2, y0, yellow)
+    rect(img, cell, x0 + 1, y0 + 1, x1 - 1, y0 + 2, sky)
+    rect(img, cell, x0 + 1, y0 + 3, x1 - 1, y0 + 3, road)
+    rect(img, cell, x0 + 2, y0 + 1, x0 + 4, y0 + 1, car)  # the cab
+    rect(img, cell, x0 + 1, y0 + 2, x1 - 1, y0 + 2, car)  # the body
+    put(img, cell, x0 + 4, y0 + 1, lit)  # the windscreen
+    put(img, cell, x1 - 1, y0 + 2, yellow)  # a headlight
+    put(img, cell, x0 + 2, y0 + 3, tyre)
+    put(img, cell, x1 - 2, y0 + 3, tyre)
+    for y in range(y0 + 5, y1 + 1, 2):
+        for x in range(x0 + 1, x1, 2):
+            put(img, cell, x, y, grid)
+    for n in range(2 + ihash('days', seed) % 3):
+        put(img, cell, x0 + 1 + 2 * n, y0 + 5, CAL_MARK)
+    rect(img, cell, x0, y1, x1, y1, PAPER_EDGE)
+    put(img, cell, (x0 + x1) // 2, y0 - 1, NAIL)
+
+
+def oil_sign(img, cell, seed):
+    """A vintage motor-oil tin sign: a green field in a darker rolled rim, a gold oil can pouring a drop,
+    cream lettering in two lines, rust bloomed at its corners and screwed to the wall."""
+    bx0, bx1, by0, by1 = face_box(cell)
+    x0, x1, y0, y1 = 2, 13, by0 + 1, by0 + 7
+    green, rim, cream, gold, black = OIL_TIN
+    rect(img, cell, x0, y0, x1, y1, green)
+    for x in range(x0, x1 + 1):
+        put(img, cell, x, y0, rim)
+        put(img, cell, x, y1, rim)
+    for y in range(y0, y1 + 1):
+        put(img, cell, x0, y, rim)
+        put(img, cell, x1, y, rim)
+    rect(img, cell, x0 + 2, y0 + 3, x0 + 4, y0 + 5, gold)  # the can
+    put(img, cell, x0 + 3, y0 + 2, gold)  # its spout
+    put(img, cell, x0 + 4, y0 + 2, black)
+    put(img, cell, x0 + 5, y0 + 3, black)  # the drop
+    for x in range(x0 + 6, x1 - 1):
+        if x != x0 + 8:
+            put(img, cell, x, y0 + 2, cream)
+    for x in range(x0 + 6, x1 - 1):
+        if (x - x0) % 3:
+            put(img, cell, x, y0 + 4, cream)
+    for x in range(x0 + 6, x1 - 2):
+        put(img, cell, x, y0 + 5, shade(cream, 0.8))
+    for x, y in ((x0, y0), (x1, y0), (x0, y1), (x1, y1)):
+        put(img, cell, x, y, NAIL)
+    for i, (x, y) in enumerate(((x0 + 1, y1), (x1 - 1, y0), (x1, y0 + 1), (x0, y1 - 1))):
+        if ihash('rust', seed, i) % 3:
+            put(img, cell, x, y, RUST)
+
+
+NEWSPRINT = [(214, 202, 156), (174, 160, 118), (62, 58, 52)]  # yellowed clipping, its edge, the print
+SNAPSHOT = [(226, 222, 210), (112, 110, 104), (64, 62, 60)]  # photo's white border, grey print, the figure
+RED_STRING = (176, 36, 32)
+FISH = [(156, 128, 84), (198, 192, 172), (96, 78, 54), (30, 26, 22)]  # dried flank, silver belly, dark back / tail, eye
+
+
+def string_line(img, cell, a, b, colour, upto=1.0):
+    """A taut string from pin `a` to pin `b` (or only the first `upto` of it — a snapped end)."""
+    (ax, ay), (bx, by) = a, b
+    n = max(abs(bx - ax), abs(by - ay))
+    for i in range(int(n * upto) + 1):
+        put(img, cell, round(ax + (bx - ax) * i / n), round(ay + (by - ay) * i / n), colour)
+
+
+def clipping(img, cell, x0, y0, x1, y1, seed):
+    """A yellowed newspaper clipping: a dark headline row, sparse print below, a shadowed edge."""
+    for y in range(y0, y1 + 1):
+        for x in range(x0, x1 + 1):
+            c = NEWSPRINT[1] if x == x1 or y == y1 else NEWSPRINT[0]
+            if y == y0 + 1 and x0 < x < x1:
+                c = NEWSPRINT[2]
+            elif y0 + 1 < y < y1 and x0 < x < x1 and ihash('print', seed, x, y) % 3 == 0:
+                c = NEWSPRINT[1]
+            put(img, cell, x, y, c)
+
+
+def conspiracy_wall(img, cell, seed, torn):
+    """A hermit's conspiracy wall tacked straight onto the boards: three yellowed newspaper clippings (a
+    dark headline, dotted print), a snapshot, a circled spot, red string zig-zagging pin to pin across
+    them, charcoal question marks. Torn: the clippings ripped off — paler unfaded patches, scraps left
+    under the pins, one clipping hanging askew by its last pin — the string snapped, its ends dangling."""
+    bx0, bx1, by0, by1 = face_box(cell)
+    y0 = by0 + 1
+    clips = [(1, y0, 4, y0 + 3), (10, y0, 14, y0 + 2), (2, y0 + 5, 5, y0 + 7)]
+    photo = (7, y0 + 1, 9, y0 + 3)
+    ring = (12, y0 + 5)
+    pins = [(2, y0), (8, y0 + 1), (12, y0), (3, y0 + 5), (ring[0], ring[1] - 1)]
+    ring_px = [(ring[0] + dx, ring[1] + dy) for dx, dy in ((-1, -1), (0, -1), (1, -1), (-1, 0), (1, 0),
+                                                           (-1, 1), (0, 1), (1, 1))]
+    if not torn:
+        for k, (x0, ya, x1, yb) in enumerate(clips):
+            clipping(img, cell, x0, ya, x1, yb, seed + k)
+        x0, ya, x1, yb = photo
+        rect(img, cell, x0, ya, x1, yb, SNAPSHOT[0])
+        put(img, cell, x0 + 1, ya + 1, SNAPSHOT[1])
+        put(img, cell, x0 + 1, yb - 1 + 1, SNAPSHOT[2])
+        for x, y in ring_px:
+            put(img, cell, x, y, CAL_MARK)
+        put(img, cell, ring[0], ring[1], CHARCOAL)
+        for a, b in ((0, 1), (1, 3), (1, 4), (2, 4)):
+            string_line(img, cell, pins[a], pins[b], RED_STRING)
+        for k, (px, py) in enumerate(pins):
+            put(img, cell, px, py, PINS[k % 3])
+        for x, y in ((14, y0 + 4), (14, y0 + 6), (7, y0 + 6), (8, y0 + 5)):
+            put(img, cell, x, y, CHARCOAL)
+        return
+    for x0, ya, x1, yb in clips[:2] + [photo]:
+        for y in range(ya, yb + 1):
+            for x in range(x0, x1 + 1):
+                if cell.c[y, x] == FACE:
+                    img[y, x] = (*shade(tuple(int(v) for v in img[y, x][:3]), 1.14), 255)
+    put(img, cell, 1, y0, NEWSPRINT[0])
+    put(img, cell, 3, y0, NEWSPRINT[1])
+    put(img, cell, 2, y0 + 1, NEWSPRINT[0])
+    put(img, cell, 11, y0, NEWSPRINT[1])
+    x0, ya, x1, yb = clips[2]
+    for y in range(ya, yb + 1):
+        for x in range(x0, x1 + 1):
+            if (x, y) in ((x1, yb), (x1 - 1, yb)):
+                continue  # the torn-off corner
+            c = NEWSPRINT[1] if x == x1 or y == yb else NEWSPRINT[2] if y == ya + 1 and x > x0 else NEWSPRINT[0]
+            put(img, cell, x + (y - ya + 1) // 2 - 1 + (x - x0 > 1), y + (x - x0) // 2, c)
+    for x, y in ring_px[:5]:
+        put(img, cell, x, y, CAL_MARK)
+    string_line(img, cell, pins[0], (4, y0 + 3), RED_STRING, upto=0.7)
+    string_line(img, cell, pins[2], (13, y0 + 3), RED_STRING)
+    string_line(img, cell, pins[4], (10, y0 + 6), RED_STRING, upto=0.8)
+    for k, (px, py) in enumerate(pins):
+        put(img, cell, px, py, PINS[k % 3] if k != 1 else CORK[3])
+
+
+def dried_fish(img, cell, seed):
+    """A cord strung between two nails, sagging a pixel mid-span, four small fish hung from it by their
+    tails to dry: the forked dark tail above the knot, a shrivelled brown flank over a silver belly, the
+    dark head hanging lowest with its eye — one shorter, one hung askew."""
+    bx0, bx1, by0, by1 = face_box(cell)
+    cy = by0 + 1
+    for x in range(1, 15):
+        put(img, cell, x, cy + (1 if 5 <= x <= 10 else 0), ROPE[1])
+    for x in (1, 14):
+        put(img, cell, x, cy, NAIL)
+    for i, fx in enumerate((2, 5, 8, 11)):
+        ky = cy + (1 if 5 <= fx <= 10 else 0)
+        size = 3 - (1 if ihash('fish', seed, i) % 3 == 0 else 0)
+        lean = 1 if ihash('lean', seed, i) % 4 == 0 else 0
+        put(img, cell, fx - 1, ky - 1, FISH[2])
+        put(img, cell, fx + 1, ky - 1, FISH[2])
+        put(img, cell, fx, ky, FISH[2])
+        put(img, cell, fx, ky + 1, FISH[0])
+        for d in range(2, size + 2):
+            x = fx + (lean if d > 2 else 0)
+            put(img, cell, x, ky + d, FISH[0])
+            put(img, cell, x + 1, ky + d, FISH[1])
+        x = fx + (lean if size > 1 else 0)
+        put(img, cell, x, ky + size + 2, FISH[2])
+        put(img, cell, x + 1, ky + size + 2, FISH[3])
+
+
+NICHE_VOID = [(16, 14, 18), (30, 28, 34)]  # the dark loculus, its dim inner lip
+MARBLE = [(204, 200, 190), (176, 172, 162), (150, 146, 138)]  # name plate, its veining / lower edge, a chip
+BRONZE = [(150, 116, 58), (104, 80, 42)]  # rosette bolt, its shadow
+BONE = [(214, 206, 184), (172, 164, 142), (96, 90, 78)]  # bone, its shaded side, the eye sockets
+GATE_IRON = [(36, 34, 38), (70, 68, 72), (112, 84, 62)]  # wrought bar, its lit edge, a rust bloom
+WEB = [(196, 194, 186), (156, 154, 150)]  # fresh strand, the dusty sag between them
+
+
+def crypt_niche_frame(img, cell):
+    """A burial niche's recess on the stone: a dressed-stone surround with its joints, the slot itself
+    sunk under a shadowed lintel, a sill below it. Returns the slot box (x0, x1, y0, y1)."""
+    x0, x1, y0, y1 = 3, 12, 8, 12
+    for x in range(x0 - 1, x1 + 2):
+        put(img, cell, x, y0 - 1, SG_STONE[0] if x < x1 + 1 else SG_STONE[1])
+        put(img, cell, x, y1 + 1, SG_STONE[0] if x < x1 + 1 else SG_STONE[1])
+        face_darken(img, cell, x, y1 + 2, 0.7)
+    for y in range(y0, y1 + 1):
+        put(img, cell, x0 - 1, y, SG_STONE[1])
+        put(img, cell, x1 + 1, y, SG_STONE[2])
+        face_darken(img, cell, x1 + 2, y, 0.78)
+    put(img, cell, 8, y0 - 1, SG_STONE[2])
+    return x0, x1, y0, y1
+
+
+def crypt_niche(img, cell, seed, robbed):
+    """A loculus in the crypt wall. Sealed: a marble name plate set in the slot, a bronze rosette at each
+    corner, two lines of inscription (a name, the dates) and a faint vein. Robbed: the plate smashed off,
+    a jagged corner left under its bolt, the dark slot showing a skull and a long bone, chips on the sill."""
+    x0, x1, y0, y1 = crypt_niche_frame(img, cell)
+    if not robbed:
+        rect(img, cell, x0, y0, x1, y1, MARBLE[0])
+        for x in range(x0, x1 + 1):
+            put(img, cell, x, y1, MARBLE[1])
+        for x, y in ((x0, y0), (x1, y0), (x0, y1), (x1, y1)):
+            put(img, cell, x, y, BRONZE[0] if y == y0 else BRONZE[1])
+        for x in range(x0 + 2, x1 - 1):
+            if ihash('name', seed, x) % 4:
+                put(img, cell, x, y0 + 1, INK)
+        for x in range(x0 + 3, x1 - 2):
+            if x != 7 + ihash('dash', seed) % 2:
+                put(img, cell, x, y0 + 3, MARBLE[2])
+        vx = x0 + 1 + ihash('vein', seed) % 3
+        for y in range(y0, y1):
+            put(img, cell, vx + (y - y0) // 2, y, MARBLE[1])
+        return
+    for y in range(y0, y1 + 1):
+        for x in range(x0, x1 + 1):
+            put(img, cell, x, y, NICHE_VOID[1] if y == y0 or x == x0 else NICHE_VOID[0])
+    for x, y, c in ((x0, y0, BRONZE[0]), (x0 + 1, y0, MARBLE[1]), (x0 + 2, y0, MARBLE[2]), (x0, y0 + 1, MARBLE[1]),
+                    (x0 + 1, y0 + 1, MARBLE[2]), (x0, y0 + 2, MARBLE[2]), (x1, y1, BRONZE[1]), (x1 - 1, y1, MARBLE[2])):
+        put(img, cell, x, y, c)
+    flip = ihash('skull', seed) % 2
+    sx = x1 - 4 if flip else x0 + 2
+    for dx, dy, c in ((0, 0, BONE[0]), (1, 0, BONE[0]), (2, 0, BONE[0]), (3, 0, BONE[1]),
+                      (0, 1, BONE[2]), (1, 1, BONE[0]), (2, 1, BONE[2]), (3, 1, BONE[1]),
+                      (1, 2, BONE[1]), (2, 2, BONE[1])):
+        put(img, cell, sx + dx, y1 - 2 + dy, c)
+    bx = list(range(x0 + 1, x1 - 4)) if flip else list(range(x0 + 7, x1))
+    for x in bx:
+        put(img, cell, x, y1, BONE[1])
+    put(img, cell, bx[0], y1 - 1, BONE[0])
+    put(img, cell, bx[-1], y1 - 1, BONE[0])
+    for x in (x0 + 2 + ihash('chip', seed) % 3, x1 - 3):
+        put(img, cell, x, y1 + 1, MARBLE[1])
+    put(img, cell, x1 - 1, y1 + 3, MARBLE[2])
+
+
+def iron_gate(img, cell, seed):
+    """A sealed wrought-iron gate over a dark ossuary bay: a stone round-headed opening, the dark beyond
+    with a far row of skulls just catching the light, iron bars with spear finials under the arch, a
+    lock rail and a padlock hanging off it, rust blooming at the bars' feet."""
+    x0, x1, y0, y1 = 3, 12, 8, 15
+    for y in range(y0 - 1, y1 + 1):
+        inset = 2 if y == y0 - 1 else 1 if y == y0 else 0
+        for x in range(x0 + inset, x1 - inset + 1):
+            put(img, cell, x, y, NICHE_VOID[0] if y > y0 or x in range(x0 + 2, x1 - 1) else NICHE_VOID[1])
+        put(img, cell, x0 - 1 + inset, y, SG_STONE[0])
+        put(img, cell, x1 + 1 - inset, y, SG_STONE[1])
+        face_darken(img, cell, x1 + 2 - inset, y, 0.76)
+    for x in range(x0 + 2, x1 - 1):
+        put(img, cell, x, y0 - 2, SG_STONE[0])
+    put(img, cell, 8, y0 - 2, SG_STONE[2])
+    for x in range(x0 + 1, x1, 3):
+        put(img, cell, x, y1 - 1, BONE[2])
+        put(img, cell, x + 1, y1 - 1, BONE[2])
+    for x in range(x0 + 1, x1 + 1, 2):
+        top = y0 + (1 if x in (x0 + 1, x1) else 0)
+        put(img, cell, x, top - 1, GATE_IRON[1])
+        for y in range(top, y1 + 1):
+            put(img, cell, x, y, GATE_IRON[2] if y >= y1 - ihash('rust', seed, x) % 2 else GATE_IRON[0])
+    for x in range(x0, x1 + 1):
+        put(img, cell, x, y0 + 3, GATE_IRON[0])
+        put(img, cell, x, y1 - 1, GATE_IRON[0] if x % 2 else GATE_IRON[1])
+    lx = 7
+    put(img, cell, lx, y0 + 4, IRON[1])
+    put(img, cell, lx + 1, y0 + 5, IRON[1])
+    for y in range(y0 + 6, y0 + 8):
+        for x in (lx, lx + 1):
+            put(img, cell, x, y, PADLOCK[1] if y == y0 + 7 else PADLOCK[0])
+
+
+def cobweb(img, cell, seed):
+    """A cobweb strung in the corner under the cap: thin translucent radials fanning from the corner,
+    sagging rings across them, a loose strand down the wall with a dust-grey spider at its end. Its
+    side by seed."""
+    east = ihash('web', seed) % 2
+    fx = (lambda x: T - 1 - x) if east else (lambda x: x)
+    by0 = 6
+    strands = {}
+    radials = ((1, 8), (4, 6), (6, 3), (8, 1))
+    for ex, ey in radials:
+        n = max(ex, ey)
+        for i in range(n + 1):
+            p = (round(ex * i / n), round(ey * i / n))
+            strands[p] = max(strands.get(p, 0), 0.62 - 0.03 * i)
+    for r in (3, 5, 7):
+        pts = [(round(ex * r / 8), round(ey * r / 8)) for ex, ey in radials]
+        for (ax, ay), (bx, by) in zip(pts, pts[1:]):
+            for i in range(1, 4):
+                t = i / 4
+                sag = 1 if i == 2 and r > 3 else 0
+                p = (round(ax + (bx - ax) * t + sag * 0.5), round(ay + (by - ay) * t + sag))
+                strands[p] = max(strands.get(p, 0), 0.4)
+    for (x, y), a in strands.items():
+        glow_tint(img, cell, fx(x), by0 + y, WEB[0], a)
+    sx = 10 + ihash('drop', seed) % 3
+    n = 4 + ihash('len', seed) % 3
+    for y in range(by0, by0 + n):
+        glow_tint(img, cell, fx(sx), y, WEB[1], 0.5)
+    put(img, cell, fx(sx), by0 + n, CHARCOAL)
+    put(img, cell, fx(sx - 1), by0 + n, GATE_IRON[1])
+    put(img, cell, fx(sx + 1), by0 + n, GATE_IRON[1])
+    put(img, cell, fx(sx), by0 + n + 1, CHARCOAL)
+
+
+CHOW_CHART = [(214, 204, 172), (92, 98, 66), (226, 218, 192), (36, 34, 32)]  # aged cream paper, olive header, its lettering, the slogan
+FOOD_GROUPS = {'G': (78, 132, 62), 'O': (210, 132, 50), 'R': (166, 48, 40), 'Y': (220, 192, 70), 'B': (150, 104, 62),
+               'W': (232, 230, 220), 'P': (122, 78, 120), '+': (60, 56, 50)}  # the BASIC 7: leafy, citrus, meat, butter, bread, milk, potato / fruit, the hub
+FOOD_WHEEL = ('.GGOO.', 'GGGOOR', 'YY+RRR', 'BBWWPP', '.BWWP.')
+KITCHEN_DARK = [(30, 28, 28), (46, 42, 40), (64, 60, 58)]  # the dark kitchen through the hatch, a far shelf, a pot's rim
+TRAY = [(138, 142, 146), (100, 104, 110)]  # a steel mess tray, its shadowed lip
+
+
+def nutrition_poster(img, cell, seed, torn):
+    """A 50s-60s military chow-line nutrition chart: an olive header with cream lettering, the BASIC 7
+    food-group wheel (leafy green, citrus orange, meat red, butter yellow, bread brown, milk white, potato
+    purple round a dark hub) on aged cream paper, a black slogan line under it, taped at the top. Torn:
+    ripped away from one lower corner in a jagged diagonal, the tape the foot tore off left behind."""
+    bx0, bx1, by0, by1 = face_box(cell)
+    x0, x1 = 4, 11
+    y0 = by0 + 1
+    y1 = min(y0 + 8, by1 - 1)
+    paper, olive, letter, black = CHOW_CHART
+    px = {(x, y): paper for y in range(y0, y1 + 1) for x in range(x0, x1 + 1)}
+    for x in range(x0, x1 + 1):
+        px[(x, y0)] = olive
+        px[(x, y0 + 1)] = letter if x0 < x < x1 and (x + ihash('head', seed)) % 3 else olive
+    for dy, row in enumerate(FOOD_WHEEL):
+        for dx, ch in enumerate(row):
+            if ch != '.' and y0 + 2 + dy <= y1:
+                px[(x0 + 1 + dx, y0 + 2 + dy)] = FOOD_GROUPS[ch]
+    if y0 + 7 <= y1:
+        for x in range(x0 + 1, x1):
+            if (x - x0) % 3 != 2:
+                px[(x, y0 + 7)] = black
+    for y in range(y0 + 8, y1 + 1):
+        for x in range(x0 + 2, x1 - 1 - ihash('foot', seed) % 2):
+            px[(x, y)] = shade(paper, 0.78)
+    torn_edge = {}
+    if torn:
+        flip = ihash('tear', seed) % 2
+        for (x, y) in list(px):
+            u = x1 - x if flip else x - x0
+            cut = 3 + u // 2 + ihash('jag', seed, x) % 2
+            if y - y0 > cut:
+                del px[(x, y)]
+            elif y - y0 == cut:
+                torn_edge[(x, y)] = PAPER_EDGE
+    for (x, y), c in px.items():
+        put(img, cell, x, y, torn_edge.get((x, y), c))
+    for x in (x0, x1):
+        put(img, cell, x, y0, TAPE)
+    if torn:
+        put(img, cell, x0 + (x1 - x0) * (1 - ihash('tear', seed) % 2), y1, TAPE)
+    else:
+        put(img, cell, x1, y1, shade(paper, 0.6))  # the lifted corner
+
+
+def serving_window(img, cell, seed, shuttered):
+    """The mess hall's serving window: a pass-through hatch in a stainless frame (lit west jamb, shadowed
+    east), the dark kitchen beyond it — a far shelf of pots, a ladle hung off the lintel — over a stainless
+    sill-counter with its lit top, front lip and shadow on the wall below, a steel tray or two left on it.
+    Shuttered: the roll-down steel shutter pulled shut over the hatch, its bottom rail padlocked to the sill."""
+    bx0, bx1, by0, by1 = face_box(cell)
+    top, sill = by0 + 1, by0 + 6
+    rect(img, cell, 1, top, 14, top, STAINLESS[0])
+    rect(img, cell, 1, top, 1, sill - 1, STAINLESS[3])
+    rect(img, cell, 14, top, 14, sill - 1, STAINLESS[2])
+    if shuttered:
+        for y in range(top + 1, sill):
+            rect(img, cell, 2, y, 13, y, ROLLUP[0] if (y - top) % 2 else ROLLUP[2])
+        rect(img, cell, 2, sill - 1, 13, sill - 1, ROLLUP[1])
+        put(img, cell, 7, sill - 1, PADLOCK[2])
+        put(img, cell, 8, sill - 1, PADLOCK[2])
+        put(img, cell, 3 + ihash('dent', seed) % 6, top + 2, ROLLUP[2])  # a dent in a slat
+    else:
+        rect(img, cell, 2, top + 1, 13, sill - 1, KITCHEN_DARK[0])
+        rect(img, cell, 2, top + 1, 13, top + 1, shade(STAINLESS[2], 0.6))  # the lintel's shadow inside
+        rect(img, cell, 3, top + 3, 12, top + 3, KITCHEN_DARK[1])  # the far shelf
+        for x in (4, 6, 10):
+            put(img, cell, x + ihash('pot', seed, x) % 2, top + 2, KITCHEN_DARK[2])
+        lx = 9 + ihash('ladle', seed) % 3
+        put(img, cell, lx, top + 1, STAINLESS[1])
+        put(img, cell, lx, top + 2, STAINLESS[1])
+        put(img, cell, lx, top + 3, STAINLESS[3])
+    rect(img, cell, 0, sill, 15, sill, STAINLESS[3])  # the counter's lit top
+    rect(img, cell, 0, sill + 1, 15, sill + 1, STAINLESS[1])  # its front lip
+    for x in range(0, 16):
+        face_darken(img, cell, x, sill + 2, 0.72)
+    if not shuttered:
+        tx = 3 + ihash('tray', seed) % 3
+        rect(img, cell, tx, sill - 1, tx + 3, sill - 1, TRAY[0])
+        put(img, cell, tx + 3, sill - 1, TRAY[1])
+        if ihash('stack', seed) % 2:
+            rect(img, cell, 10, sill - 1, 12, sill - 1, TRAY[1])
+    else:
+        put(img, cell, 7, sill, PADLOCK[0])
+        put(img, cell, 8, sill, PADLOCK[1])
+
+
+LAMINATE = [(226, 228, 220), (196, 198, 190), (244, 246, 240)]  # chart white, its ruling / edge, the laminate glare
+FREQ_HEAD = [(52, 74, 112), (214, 220, 230)]  # navy header band, its lettering
+CHANNEL = [(70, 138, 72), (214, 180, 58), (176, 52, 44)]  # green (primary), yellow (alternate), red (emergency) tabs
+TRAY_STEEL = [(150, 156, 160), (112, 118, 124), (78, 82, 88), (186, 192, 196)]  # galvanized rail, its body, the lower lip, a lit edge
+CABLE = [(32, 32, 36), (74, 76, 80), (156, 54, 44), (198, 170, 62), (62, 92, 142)]  # black, grey, red, yellow, blue jackets
+COPPER = (196, 128, 70)
+LOG_PAD = [(226, 212, 150), (196, 180, 120), (156, 54, 50)]  # yellow log form, its ruling, the red margin line
+ALU_BOARD = [(150, 154, 158), (110, 114, 120)]  # aluminium clipboard, its shadow edge
+PENCIL = [(206, 168, 62), (60, 56, 52)]
+
+
+def frequency_chart(img, cell, seed, torn):
+    """A laminated radio frequency / call-sign chart taped to the wall: a navy header band, a ruled grid
+    of call signs (ink dashes) against frequencies, each row's channel tab green / yellow / red, a glare
+    stripe across the laminate. Torn: ripped away from a lower corner, a jagged flap of laminate left
+    under the top tape, the rest gone but a torn-off scrap still taped at the opposite corner."""
+    bx0, bx1, by0, by1 = face_box(cell)
+    x0, x1 = 2, 13
+    y0 = by0 + 1
+    y1 = min(y0 + 7, by1 - 1)
+    px = {}
+    for y in range(y0, y1 + 1):
+        for x in range(x0, x1 + 1):
+            if y == y0:
+                c = FREQ_HEAD[1] if x0 + 1 < x < x1 - 1 and (x + ihash('head', seed)) % 3 == 0 else FREQ_HEAD[0]
+            elif x in (x0, x1) or y == y1:
+                c = LAMINATE[1]
+            elif x == x0 + 6 or x == x1 - 2:
+                c = LAMINATE[1]  # the column rules
+            elif x == x1 - 1:
+                c = CHANNEL[ihash('ch', seed, y) % 3 if (y - y0) % 2 else 0]
+            elif (y - y0) % 2 and x < x0 + 6 and x < x0 + 3 + ihash('sign', seed, y) % 3:
+                c = INK
+            elif (y - y0) % 2 and x0 + 6 < x < x1 - 2 and ihash('freq', seed, x, y) % 4:
+                c = shade(INK, 1.3)
+            else:
+                c = LAMINATE[0]
+            px[(x, y)] = c
+    for d in range(5):
+        if (x0 + 3 + d, y0 + 1 + d) in px:
+            px[(x0 + 3 + d, y0 + 1 + d)] = LAMINATE[2]  # the glare
+    edge = {}
+    if torn:
+        flip = ihash('tear', seed) % 2
+        for (x, y) in list(px):
+            u = x1 - x if flip else x - x0
+            lim = 2 + u // 3 + ihash('jag', seed, x) % 2
+            if y - y0 > lim:
+                del px[(x, y)]
+            elif y - y0 == lim:
+                edge[(x, y)] = PAPER_EDGE
+        sx = x0 if flip else x1 - 2
+        for x in range(sx, sx + 3):
+            px[(x, y1)] = LAMINATE[1]
+            edge.pop((x, y1), None)
+        for x, y in ((x0 + 3, y0 + 5), (x1 - 3, y0 + 4)):
+            face_darken(img, cell, x, y, 0.8)  # tape marks left on the paint
+    for (x, y), c in px.items():
+        put(img, cell, x, y, edge.get((x, y), c))
+    for x in (x0, x1):
+        put(img, cell, x, y0, TAPE)
+    if not torn:
+        for x in (x0, x1):
+            put(img, cell, x, y1, TAPE)
+    else:
+        put(img, cell, x0 + 1 if ihash('tear', seed) % 2 else x1 - 1, y1, TAPE)
+
+
+def tray_rail(img, cell, x, ty):
+    """One column of a galvanized cable tray seen face-on, top at `ty`: lit top lip, a rail body with a
+    slot every 4px, the lower lip, cables bulging over the top, a contact shadow on the wall under it."""
+    put(img, cell, x, ty - 1, CABLE[(0, 0, 1, 4, 0, 2, 0, 1)[x % 8]] if x % 8 not in (3, 7) else CABLE[0])
+    put(img, cell, x, ty, TRAY_STEEL[3])
+    put(img, cell, x, ty + 1, TRAY_STEEL[2] if x % 4 == 1 else TRAY_STEEL[1])
+    put(img, cell, x, ty + 2, TRAY_STEEL[2])
+    face_darken(img, cell, x, ty + 3, 0.78)
+
+
+def cable_droop(img, cell, xa, xb, ya, sag, colour):
+    """A cable slung from (xa, ya) to (xb, ya), sagging `sag` px at its middle."""
+    for x in range(xa, xb + 1):
+        u = (x - xa) / max(1, xb - xa)
+        y = ya + int(round(sag * 4 * u * (1 - u)))
+        put(img, cell, x, y, colour)
+        face_darken(img, cell, x, y + 1, 0.86)
+
+
+def cable_drop(img, cell, x, ty, side, seed):
+    """Where a tray ends: its end plate at column `x`, and the bundle spilling out the end and down the
+    wall to the floor (the radio desks under it), `side` the way the tray runs (-1 west, +1 east)."""
+    for y in range(ty - 1, ty + 3):
+        put(img, cell, x, y, TRAY_STEEL[2])
+    for k, col in enumerate((0, 2, 4)):
+        cx = x - side * (k + 1)
+        y0 = ty + k
+        for xx in range(x - side, cx, -side):
+            put(img, cell, xx, y0, CABLE[col])  # out of the tray end and over
+        sway = ihash('sway', seed, k) % 2
+        for y in range(y0, T):
+            put(img, cell, cx - side * (sway if y > ty + 5 else 0), y, CABLE[col])
+        face_darken(img, cell, cx - side * (2 if k == 2 else 1), T - 1, 0.84)
+    put(img, cell, x - side, ty - 1, CABLE[3])
+
+
+def cable_tray(img, cell, seed, part):
+    """A galvanized steel cable tray along the top of the wall face, packed with comms cable, a strut
+    bracket under it: `middle` runs edge to edge (a run of them is one long tray), cables slung in loops
+    under it; `west` / `east` the tray's ends, the bundle spilling out and dropping down the wall to the
+    desks; `single` a short length with a drop at each end; `sagging` a ransacked middle — a bracket torn
+    out, the tray bent down in the middle, the cables hanging loose in long loops, one cut, copper bared."""
+    bx0, bx1, by0, by1 = face_box(cell)
+    ty = by0 + 1
+    xs = {'middle': range(0, T), 'sagging': range(0, T), 'west': range(5, T), 'east': range(0, T - 5),
+          'single': range(5, T - 5)}[part]
+    if part == 'sagging':
+        bend = lambda x: int(round(3 * np.sin(np.pi * x / (T - 1))))
+        for x in xs:
+            tray_rail(img, cell, x, ty + bend(x))
+        cable_droop(img, cell, 3, 12, ty + 5, 4 + ihash('loop', seed) % 2, CABLE[0])
+        cable_droop(img, cell, 5, 10, ty + 5, 3, CABLE[2])
+        cx = 6 + ihash('cut', seed) % 4
+        for y in range(ty + 5, by1 - 1):
+            put(img, cell, cx, y, CABLE[1])
+        put(img, cell, cx, by1 - 1, COPPER)
+        put(img, cell, 3, ty + 3, NAIL)  # the torn-out bracket's bolt
+        face_darken(img, cell, 3, ty + 4, 0.8)
+        put(img, cell, 12, ty + 3, TRAY_STEEL[2])
+        put(img, cell, 12, ty + 4, TRAY_STEEL[2])
+        return
+    for x in xs:
+        tray_rail(img, cell, x, ty)
+    if part in ('middle', 'single'):
+        bx = 8 if part == 'middle' else 7
+        for y in range(ty + 3, ty + 5):
+            put(img, cell, bx, y, TRAY_STEEL[2])
+        put(img, cell, bx + 1, ty + 4, TRAY_STEEL[1])
+        put(img, cell, bx, ty + 5, NAIL)
+    if part == 'middle':
+        cable_droop(img, cell, 1, 6, ty + 3, 2 + ihash('loop', seed) % 2, CABLE[0])
+        cable_droop(img, cell, 10, 15, ty + 3, 1 + ihash('loop2', seed) % 2, CABLE[4])
+    if part in ('west', 'single'):
+        cable_drop(img, cell, 5, ty, 1, seed)
+    if part in ('east', 'single'):
+        cable_drop(img, cell, T - 6, ty, -1, seed + 1)
+
+
+def transmission_log(img, cell, seed):
+    """The last transmissions log: a yellow radio log form on an aluminium clipboard, a red margin line,
+    neat entries in ruled rows giving way to a hurried diagonal scrawl at the foot, a pencil hung off
+    the clip on its string."""
+    bx0, bx1, by0, by1 = face_box(cell)
+    x0, x1 = 5, 11
+    y0 = by0 + 1
+    y1 = min(y0 + 8, by1 - 1)
+    rect(img, cell, x0, y0, x1, y1, ALU_BOARD[0])
+    rect(img, cell, x0, y1, x1, y1, ALU_BOARD[1])
+    rect(img, cell, x1, y0, x1, y1, ALU_BOARD[1])
+    rect(img, cell, x0 + 1, y0 + 1, x1 - 1, y1 - 1, LOG_PAD[0])
+    rect(img, cell, x0 + 2, y0, x1 - 2, y0, FRAME)  # the clip
+    put(img, cell, (x0 + x1) // 2, y0 - 1, FRAME)
+    for y in range(y0 + 1, y1):
+        put(img, cell, x0 + 2, y, LOG_PAD[2])
+    for y in range(y0 + 2, y1 - 2, 2):
+        for x in range(x0 + 3, x1 - ihash('entry', seed, y) % 2):
+            put(img, cell, x, y, INK)
+    put(img, cell, x0 + 3, y1 - 2, INK)
+    put(img, cell, x0 + 4, y1 - 1, INK)
+    put(img, cell, x0 + 5, y1 - 2, SCRAWL)
+    put(img, cell, x0 + 1, y1 - 1, SCRAWL)
+    for y in range(y0 + 1, y0 + 5):
+        put(img, cell, x0 - 1, y, ROPE[1])  # the string
+    put(img, cell, x0 - 1, y0 + 5, PENCIL[0])
+    put(img, cell, x0 - 1, y0 + 6, PENCIL[0])
+    put(img, cell, x0 - 1, y0 + 7, PENCIL[1])
+
+
 def apply(name, base, cell, seed):
     """Decor `name` baked over a copy of the painted base piece."""
     img = np.array(base, copy=True)
-    if name in ('window_blinds', 'window_blinds_broken'):
+    if name in ('frequency_chart', 'frequency_chart_torn'):
+        frequency_chart(img, cell, seed, name.endswith('torn'))
+    elif name.startswith('cable_tray'):
+        cable_tray(img, cell, seed, name[len('cable_tray_'):] or 'middle')
+    elif name == 'transmission_log':
+        transmission_log(img, cell, seed)
+    elif name in ('wanted_posters', 'wanted_posters_torn'):
+        wanted_posters(img, cell, seed, name.endswith('torn'))
+    elif name == 'precinct_map':
+        precinct_map(img, cell, seed)
+    elif name == 'armory_door':
+        armory_door(img, cell)
+    elif name in ('duty_roster', 'duty_roster_torn'):
+        duty_roster(img, cell, seed, name.endswith('torn'))
+    elif name in ('propaganda_poster', 'propaganda_poster_torn'):
+        propaganda_poster(img, cell, seed, name.endswith('torn'))
+    elif name.startswith('window_high'):
+        window_high(img, cell, seed, name[len('window_high_'):] or 'clear')
+    elif name in ('window_diner', 'window_diner_broken'):
+        window_diner(img, cell, seed, name.endswith('broken'))
+    elif name == 'menu_board':
+        menu_board(img, cell, seed)
+    elif name == 'swing_door':
+        swing_door(img, cell)
+    elif name == 'freezer_door':
+        freezer_door(img, cell, seed)
+    elif name in ('window_blinds', 'window_blinds_broken'):
         window_blinds(img, cell, seed, name.endswith('broken'))
     elif name == 'window_curtain_heavy':
         window_curtain_heavy(img, cell, seed)
@@ -1458,6 +3322,70 @@ def apply(name, base, cell, seed):
         cellar_door(img, cell, seed)
     elif name in ('corkboard', 'corkboard_torn'):
         corkboard(img, cell, seed, name.endswith('torn'))
+    elif name == 'scrawled_notes':
+        scrawled_notes(img, cell, seed)
+    elif name == 'scrawled_map':
+        scrawled_map(img, cell, seed)
+    elif name in ('wall_gap', 'wall_gap_tarp'):
+        wall_gap(img, cell, seed, name.endswith('tarp'))
+    elif name == 'tarp_patch':
+        tarp_patch(img, cell, seed)
+    elif name == 'pane_cracked':
+        pane_cracked(img, cell, seed)
+    elif name == 'pane_shattered':
+        pane_shattered(img, cell, seed)
+    elif name == 'pane_misted':
+        pane_misted(img, cell, seed)
+    elif name == 'vine_creep':
+        vine_creep(img, cell, seed)
+    elif name == 'hose_hanging':
+        hose_hanging(img, cell, seed)
+    elif name == 'fishing_net':
+        fishing_net(img, cell, seed)
+    elif name in ('fishing_rods', 'fishing_rods_empty'):
+        fishing_rods(img, cell, name.endswith('empty'))
+    elif name == 'lantern_hook':
+        lantern_hook(img, cell)
+    elif name == 'life_ring':
+        life_ring(img, cell)
+    elif name.startswith('stained_glass'):
+        stained_glass(img, cell, name.endswith('shattered'), '_tall' in name)
+    elif name in ('candle_sconce', 'candle_sconce_out'):
+        candle_sconce(img, cell, name.endswith('out'))
+    elif name == 'arch_trim':
+        arch_trim(img, cell)
+    elif name in ('gun_rack', 'gun_rack_empty'):
+        gun_rack(img, cell, name.endswith('empty'))
+    elif name == 'handgun_board':
+        handgun_board(img, cell, seed)
+    elif name == 'deer_head':
+        deer_head(img, cell)
+    elif name == 'guns_ammo_sign':
+        guns_ammo_sign(img, cell)
+    elif name == 'cage_door':
+        cage_door(img, cell)
+    elif name in ('tire_rack', 'tire_rack_empty'):
+        tire_rack(img, cell, seed, name.endswith('empty'))
+    elif name == 'fan_belts':
+        fan_belts(img, cell, seed)
+    elif name == 'shop_calendar':
+        shop_calendar(img, cell, seed)
+    elif name == 'oil_sign':
+        oil_sign(img, cell, seed)
+    elif name in ('conspiracy_wall', 'conspiracy_wall_torn'):
+        conspiracy_wall(img, cell, seed, name.endswith('torn'))
+    elif name == 'dried_fish':
+        dried_fish(img, cell, seed)
+    elif name in ('crypt_niche', 'crypt_niche_robbed'):
+        crypt_niche(img, cell, seed, name.endswith('robbed'))
+    elif name == 'iron_gate':
+        iron_gate(img, cell, seed)
+    elif name == 'cobweb':
+        cobweb(img, cell, seed)
+    elif name in ('nutrition_poster', 'nutrition_poster_torn'):
+        nutrition_poster(img, cell, seed, name.endswith('torn'))
+    elif name in ('serving_window', 'serving_window_shuttered'):
+        serving_window(img, cell, seed, name.endswith('shuttered'))
     else:
         raise SystemExit(f'decor {name}: no painter')
     return img

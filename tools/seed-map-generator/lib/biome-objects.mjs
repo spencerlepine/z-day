@@ -102,7 +102,7 @@ export function loadObjectCatalogue() {
 
 /**
  * Every object of the self-describing sheet `<sheetName>.json`: `{ name, w, h, raw }`, `raw` its cells
- * as `{ cx, cy, gid, blocks, solid }` from the object's top-left — `blocks` true where the cell's own
+ * as `{ cx, cy, gid, blocks, solid, deck }` from the object's top-left — `blocks` true where the cell's own
  * collider covers part of it. Throws on a sheet whose `name` is not the file's, or a hole in an
  * object's rectangle.
  */
@@ -116,6 +116,7 @@ function readObjectSheet(sheetName) {
       gid: t.gid,
       blocks: solidCoversCell(t.solid),
       solid: t.solid,
+      deck: t.deck === true,
     }));
     const { x: w, y: h } = object.size;
     const seen = new Set(raw.map((c) => c.cy * w + c.cx));
@@ -152,7 +153,8 @@ function objectGeometry(sheetName, { name, w, h, raw }, footprint) {
  * and `footings` (the union of every taking entry's, which is what `verify-maps.mjs` checks). A prop
  * with no collider at all (a fence's broken gap) is `walkThrough`: its footprint is every cell and it
  * goes on `ground-decor` (a fence's gap, a flat pallet), standing on footed ground like a footprint;
- * `onWater` when its families are afloat (`footings: [Footing.WATER]`: a half-sunk boat). Throws on a name no family matches or a
+ * `onWater` when its families are afloat (`footings: [Footing.WATER]`: a half-sunk boat), `deck` when every cell is a walkable deck
+ * tile (a dock piece: the game walks the water under it). Throws on a name no family matches or a
  * family whose `sheet` is not listed — so new art can't be half-wired. Read by `placeChunkProps` and
  * by `verify-maps.mjs`.
  */
@@ -173,6 +175,7 @@ function loadPropCatalogue() {
       catalogue.push({
         ...objectGeometry(sheetName, object, walkThrough ? object.raw : object.raw.filter((c) => c.blocks)),
         family: takers[0].name, footings: [...new Set(takers.flatMap((f) => f.footings))], walkThrough, onWater: onWater[0],
+        deck: object.raw.every((c) => c.deck),
       });
     }
   }

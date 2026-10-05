@@ -1,0 +1,40 @@
+# The growing tube (1x1): the nursery's organism "babies". A short glass culture tube of murky green
+# fluid on a squat steel base, a curled pink-grey embryo floating in it, tethered by a cord to the
+# cap, a feed line off the back. Collides on its foot. Base for growing-tube-burst.
+name: growing-tube
+description: A short glass growing tube of murky green fluid on a steel base, a curled pink-grey embryo tethered inside.
+cells: [1, 1]
+foot: [8, 14]
+box: [10, 6]
+shadow: {rx: 5, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.08, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+materials:
+  base:   {ramp: payphone-steel, bands: [-0.5, 0.0, 0.5]}
+  fluid:  {ramp: lab-fluid, bands: [-0.4, 0.1, 0.6]}
+  flesh:  {ramp: lab-embryo, bands: [-0.4, 0.1, 0.6], priority: 2}
+  cord:   {ramp: church-blood, bands: [-0.2, 0.5], priority: 3}
+  glass:  {ramp: lab-glass, bands: [-0.2, 0.5], priority: 2}
+  cap:    {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7]}
+  hose:   {ramp: house-plastic, bands: [-0.3, 0.2, 0.7], priority: 2}
+
+groups:
+  base: {k: 0.0}
+  tube: {k: 0.0, join: 0.0}
+  cap: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: base, mat: base, box: {c: [0, 0.2, 0.06], half: [0.3, 0.2, 0.06], radius: 0.02}}
+  - group: tube
+    mat: fluid
+    cone: {a: [0, 0.2, 0.12], b: [0, 0.2, 0.5], r1: 0.22, r2: 0.22}
+    regions:
+      - {where: "((x - 0.03) ** 2 / 0.11 ** 2 + (z - 0.3) ** 2 / 0.085 ** 2) < 1", mat: flesh}
+      - {where: "((x + 0.07) ** 2 / 0.07 ** 2 + (z - 0.39) ** 2 / 0.065 ** 2) < 1", mat: flesh}
+      - {where: "(abs(x - 0.05) < 0.018) & (z > 0.36)", mat: cord}
+      - {where: "z > 0.47", mat: glass}
+      - {where: "(x > -0.18) & (x < -0.13) & (z > 0.18) & (z < 0.44)", mat: glass}
+  - {group: tube, mat: fluid, op: subtract, box: {c: [0, 0.2, 0.9], half: [0.4, 0.4, 0.38]}}
+  - {group: cap, mat: cap, ellipsoid: {c: [0, 0.2, 0.52], r: [0.25, 0.25, 0.05]}}
+  - {group: cap, mat: hose, cone: {a: [0.06, 0.3, 0.55], b: [0.2, 0.38, 0.3], r1: 0.035, r2: 0.035}}

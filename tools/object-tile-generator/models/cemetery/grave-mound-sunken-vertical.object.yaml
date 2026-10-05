@@ -1,0 +1,14 @@
+# Old grave mound (1x2): grave-mound-sunken-horizontal turned north-south. No collider.
+name: grave-mound-sunken-vertical
+description: An old grave, a low mound of earth sunk in the middle and grown over with moss and grass.
+cells: [1, 2]
+foot: [8, 29]
+box: null
+render: {margin: 1, depth_jump: 0.08, inner_lines: selout, ao: {strength: 0.8, threshold: 0.3}}
+instances:
+  - include: grave-mound-sunken-horizontal.object.yaml
+    foot: [8, 29]
+    turn: 90
+    pivot: [-0.23, 0.67]
+    box: null
+    shadow: {rx: 5, ry: 8, dy: -8}

@@ -1,0 +1,30 @@
+# The rocking horse toppled (1x1): rocking-horse knocked over onto its side, one rocker snapped off
+# and lying apart, the mane matted. Same footprint and collider.
+name: rocking-horse-toppled
+description: The red rocking horse knocked over onto its side, one rocker snapped off beside it.
+cells: [1, 1]
+foot: [8, 14]
+box: [12, 4]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  body:  {ramp: upstairs-toy-red, bands: [-0.3, 0.15, 0.6]}
+  rock:  {ramp: upstairs-kid-paint, bands: [-0.3, 0.15, 0.6]}
+  mane:  {ramp: upstairs-toy-yellow, bands: [-0.5, -0.1, 0.4], priority: 2}
+
+groups:
+  rockers: {k: 0.0}
+  horse: {k: 0.03, join: 0.0}
+  mane: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: rockers, mat: rock, rot: [0, 0, 18], box: {c: [0.02, 0.08, 0.03], half: [0.33, 0.03, 0.03], radius: 0.02}}
+  - {group: rockers, mat: rock, box: {c: [0, 0.48, 0.12], half: [0.34, 0.03, 0.03], radius: 0.02}}
+  - {group: horse, mat: body, ellipsoid: {c: [-0.02, 0.3, 0.09], r: [0.22, 0.09, 0.08]}}
+  - {group: horse, mat: body, cone: {a: [-0.15, 0.36, 0.09], b: [-0.15, 0.46, 0.1], r1: 0.04, r2: 0.04}}
+  - {group: horse, mat: body, cone: {a: [0.13, 0.36, 0.09], b: [0.13, 0.46, 0.1], r1: 0.04, r2: 0.04}}
+  - {group: horse, mat: body, cone: {a: [0.16, 0.28, 0.09], b: [0.28, 0.2, 0.08], r1: 0.05, r2: 0.04}}
+  - {group: horse, mat: body, ellipsoid: {c: [0.31, 0.17, 0.07], r: [0.06, 0.05, 0.06]}}
+  - {group: mane, mat: mane, ellipsoid: {c: [0.2, 0.22, 0.13], r: [0.06, 0.05, 0.03]}}

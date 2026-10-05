@@ -2,7 +2,7 @@
 /**
  * World Map Generator for Z-Day — V2 layered ground system.
  *
- * Generates 10 interconnected map chunks with organic circular shapes, scattered
+ * Generates 11 interconnected map chunks with organic circular shapes, scattered
  * across the world like towns rather than a grid, plus the indoor `*_room` maps behind their
  * building doors (see the "Indoor rooms" section).
  *
@@ -73,7 +73,7 @@ import { Footing, GENERATED_MAP_PATTERN } from './lib/vocabulary.mjs';
 import { CONFIG } from './lib/config.mjs';
 import { rngSeed } from './lib/rng.mjs';
 import { planWorld } from './lib/biome.mjs';
-import { generateInteriorRoom } from './lib/interiors.mjs';
+import { generateInteriorRoom, joinSharedLevels } from './lib/interiors.mjs';
 import { generateRoom } from './lib/room.mjs';
 
 // Re-exported so `verify-maps.mjs` and `gen-minimap.mjs` keep importing them from here.
@@ -126,6 +126,8 @@ function main() {
     interiorQueue.push(...interiorSpecs);
     outputs.push(mapData);
   }
+  // One level under several chunks (a sewer under every manhole): its hatches all lead into the first.
+  joinSharedLevels(generatedMaps, interiorQueue);
 
   // Interiors, breadth-first. A room can queue a deeper room, so this drains rather than iterates
   // a fixed list; `interiorBudget` is what terminates it.

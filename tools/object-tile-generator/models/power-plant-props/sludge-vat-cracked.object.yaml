@@ -1,0 +1,52 @@
+# The sludge vat cracked (2x2): sludge-vat split down a seam on its south-east side, the glowing green
+# sludge welling out of the crack, running down the tank and spreading over the plinth and floor, the
+# level sunk below the rim, the paddle gone, the inlet pipe snapped off above the rim and rust up the
+# shell. Same footprint and collider.
+name: sludge-vat-cracked
+description: The squat open sludge tank split down a seam, glowing green radioactive sludge welling out of the crack and spreading across the plinth and floor.
+cells: [2, 2]
+foot: [16, 29]
+box: [28, 10]
+shadow: {rx: 14, ry: 3, dy: -3}
+seed: 2
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  plinth: {ramp: jersey_barrier_concrete, bands: [-0.3, 0.2, 0.7]}
+  tank:   {ramp: power-turbine, bands: [-0.4, 0.05, 0.5]}
+  rivet:  {ramp: power-turbine, bands: [0.9, 1.2, 1.5], priority: 2}
+  rust:   {ramp: lamp_post_rust, bands: [-0.3, 0.2, 0.7], priority: 1.5}
+  band:   {ramp: power-drum-yellow, bands: [-0.3, 0.15, 0.6], priority: 2}
+  glow:   {ramp: power-sludge-glow, bands: [-0.6, -0.2, 0.2], priority: 4}
+  dregs:  {ramp: pipe-sludge, bands: [-0.6, -0.2, 0.2], priority: 3}
+  bubble: {ramp: power-sludge-glow, bands: [-0.9, -0.8, -0.7], priority: 5}
+  pipe:   {ramp: trash-can-steel, bands: [-0.3, 0.2, 0.7]}
+  flange: {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 2}
+
+groups:
+  floor: {k: 0.0}
+  base: {k: 0.0, join: 0.0}
+  tank: {k: 0.0, join: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: floor, mat: glow, ellipsoid: {c: [0.52, 0.14, 0.0], r: [0.34, 0.14, 0.012]}, noise: {amp: 0.03, freq: 7}}
+  - {group: base, mat: plinth, box: {c: [0, 0.55, 0.05], half: [0.82, 0.56, 0.05], radius: 0.01}}
+  - group: tank
+    mat: tank
+    cone: {a: [0, 0.55, -0.4], b: [0, 0.55, 0.9], r1: 0.66, r2: 0.66}
+    regions:
+      - {where: "z < 0.34 + 0.08 * np.sin(x * 9.0 + y * 4.0)", mat: rust}
+      - {where: "(np.floor(x * 9 + 0.5) % 2 == 0) & (abs(z - 0.14) < 0.025)", mat: rivet}
+      - {where: "(z > 0.44) & (z < 0.52)", mat: band}
+      - {where: "z > 0.6", mat: rivet}
+      - {where: "(z > 0.6) & ((x * x + (y - 0.55) ** 2) < 0.3)", mat: dregs}
+      - {where: "(z > 0.6) & ((x * x + (y - 0.6) ** 2) < 0.2)", mat: glow}
+      - {where: "(y < 0.2) & (abs(x - 0.28 - 0.04 * np.sin(z * 30.0)) < 0.035) & (z > 0.08)", mat: glow}
+      - {where: "(z > 0.6) & ((((x + 0.22) ** 2 + (y - 0.42) ** 2) < 0.006) | (((x - 0.2) ** 2 + (y - 0.7) ** 2) < 0.004))", mat: bubble}
+  - {group: tank, mat: tank, op: subtract, box: {c: [0, 0.55, 1.12], half: [1.2, 1.2, 0.5]}}
+  - {group: tank, mat: tank, op: subtract, box: {c: [0, 0.55, -0.5], half: [1.2, 1.2, 0.5]}}
+  # the inlet pipe snapped off above the rim, the spill over the plinth
+  - {group: bits, mat: pipe, cone: {a: [0.36, 1.12, 0.0], b: [0.36, 1.12, 0.74], r1: 0.07, r2: 0.07}}
+  - {group: bits, mat: flange, ellipsoid: {c: [0.36, 1.12, 0.74], r: [0.1, 0.1, 0.03]}}
+  - {group: bits, mat: glow, ellipsoid: {c: [0.4, 0.3, 0.11], r: [0.3, 0.2, 0.015]}, noise: {amp: 0.03, freq: 8}}

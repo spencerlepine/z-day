@@ -6,6 +6,7 @@ import { CONFIG } from './config.mjs';
 import { Material } from './tiles.mjs';
 import { randInt, rng } from './rng.mjs';
 import { CARDINAL_OFFSETS, idx, inBounds } from './grid.mjs';
+import { planStructureGround } from './ground-plan.mjs';
 import { buildingSheet, placeFenceEnclosure, placeSheetBuilding, stampWallCompound } from './structures.mjs';
 
 /** The `CONFIG.districts` entries hosted by `room` (`districts[*].rooms`), as `[name, spec]`, in config order. */
@@ -15,7 +16,7 @@ export function districtsFor(room) {
 
 /**
  * Lays the room's districts (`districtsFor`), in config order, and returns what they placed — `{ compounds,
- * buildings, sheets, doors, pens, placedPerSheet, maxInteriors }`, for `generateRoom` to merge into its own
+ * buildings, sheets, doors, pens, placedPerSheet, openYards, maxInteriors }`, for `generateRoom` to merge into its own
  * records — or null, drawing nothing, for a room with none.
  *
  * Each district takes a `size` rectangle (shrunk 2 at a time, height first, to its minimum where none fits) whose cells and a
@@ -25,14 +26,16 @@ export function districtsFor(room) {
  * where the lanes run out (`gates`), skinned in its own material; `yard: 'grass'` keeps its courtyard grass
  * rather than the compound's rolled floor. Its `lane` (`{ material, width }`) is laid on the ground plan and
  * reserved, and its buildings (`CONFIG.buildings.sheets` sheets, `placeSheetBuilding`) go where its `layout`
- * says. Afterwards the rectangle is occupied — but for the strip inside its wall, which the containers line —
- * so nothing of the chunk's own lands in it.
+ * says. A `fence` district is the same on a chain-link ring (`placeFenceRing`) instead of a wall. Afterwards
+ * the rectangle is occupied — but for the strip inside its wall, which the containers line — so nothing of the
+ * chunk's own lands in it; a fenced yard's free cells are listed in `openYards`, for `generateRoom` to free again
+ * once the chunk's structures are down, so the props and containers fill it.
  */
 export function placeDistricts(ctx) {
   const specs = districtsFor(ctx.room);
   if (!specs.length) return null;
   const out = {
-    compounds: [], buildings: [], sheets: new Set(), doors: [], pens: [], placedPerSheet: {},
+    compounds: [], buildings: [], sheets: new Set(), doors: [], pens: [], placedPerSheet: {}, openYards: [],
     maxInteriors: ctx.room.maxInteriors ?? CONFIG.interiors.maxPerMap,
   };
   const reach = reachedRegion(ctx);
@@ -78,7 +81,8 @@ function placeDistrict(ctx, name, spec, out, reach, edge) {
     rng.restore(start);
     return null;
   }
-  const walled = Boolean(spec.walls);
+  // A `fence` district is walled for its geometry like a `walls` one: its ring is the rectangle's edge.
+  const walled = Boolean(spec.walls || spec.fence);
   const x1 = rect.x + rect.w - 1;
   let y1 = rect.y + rect.h - 1;
   // Where a building's sprite may stand: inside the wall and its ring, or (open) the rectangle itself, its ring
@@ -129,8 +133,10 @@ function placeDistrict(ctx, name, spec, out, reach, edge) {
       gates.push(...cells.map((c) => idx(c.x, c.y, width)));
       sideGates.push({ side, cells });
     }
-    const shape = stampWallCompound(structureLayer, width, height, occupancy, plan, rect.x, rect.y, rect.w, rect.h, gates);
-    out.compounds.push({ x: rect.x, y: rect.y, width: rect.w, height: rect.h, ...shape, walls: spec.walls, district: name });
+    const shape = spec.fence
+      ? placeFenceRing(ctx, rect, gates, spec.fence)
+      : stampWallCompound(structureLayer, width, height, occupancy, plan, rect.x, rect.y, rect.w, rect.h, gates);
+    out.compounds.push({ x: rect.x, y: rect.y, width: rect.w, height: rect.h, ...shape, walls: spec.walls, district: name, containerTypes: spec.containerTypes });
     if (spec.yard === 'grass') {
       for (let y = rect.y; y <= y1; y++) {
         for (let x = rect.x; x <= x1; x++) {
@@ -191,6 +197,7 @@ function placeDistrict(ctx, name, spec, out, reach, edge) {
     out.placedPerSheet[entry.sheet] = (out.placedPerSheet[entry.sheet] ?? 0) + 1;
     bySheet[entry.sheet] = (bySheet[entry.sheet] ?? 0) + 1;
     if (door && walk) door.walk = walk(door);
+    if (door && entry.interiorKind) door.interiorKind = entry.interiorKind;
     for (const d of [door, ...extra]) {
       if (!d) continue;
       out.doors.push(d);
@@ -278,15 +285,57 @@ function placeDistrict(ctx, name, spec, out, reach, edge) {
     return inBounds(x, y, width, height) && !yard.has(idx(x, y, width)) && structureLayer[idx(x, y, width)] !== 0;
   });
   // Nor any of its paint: the chunk's patches and painted paths (its street lots' roads) stop at the block.
+  // A fenced yard's free ground is handed back once the chunk's structures are down (`openYards`), for its props.
   for (let y = rect.y; y <= y1; y++) {
     for (let x = rect.x; x <= x1; x++) {
       const i = idx(x, y, width);
+      if (spec.fence && yard.has(i) && !occupancy[i]) out.openYards.push(i);
       if (!strip(i)) occupancy[i] = true;
       if (plan.floor[i] === null) plan.blocked[i] = 1;
     }
   }
 
   return { rect, count: out.buildings.length - before, bySheet, doors, pens, gates: sideGates.length + (walled && rows.length && laneWidth ? (spec.gates ?? []).filter((s) => s === 'W' || s === 'E').length : 0) };
+}
+
+/**
+ * A `fence` district's chain-link ring: the `metal_fence_*` nine-slice (as a pen's, `placeFenceEnclosure`) round
+ * the rectangle's edge, open at its `gates`, the whole footprint floored in `fence.floor`. Returns the compound's
+ * shape, `{ yard, wall, gaps }`, as `stampWallCompound` does: the fence cells stand in for its wall.
+ */
+function placeFenceRing(ctx, rect, gates, fence) {
+  const { width, height, occupancy, plan, interactables, mapId, idCounter } = ctx;
+  const x1 = rect.x + rect.w - 1;
+  const y1 = rect.y + rect.h - 1;
+  const gaps = new Set(gates);
+  const yard = [];
+  const wall = [];
+  for (let y = rect.y; y <= y1; y++) {
+    for (let x = rect.x; x <= x1; x++) {
+      const i = idx(x, y, width);
+      const v = y === rect.y ? 't' : y === y1 ? 'b' : '';
+      const h = x === rect.x ? 'l' : x === x1 ? 'r' : '';
+      if (!v && !h) {
+        yard.push(i);
+        continue;
+      }
+      if (gaps.has(i)) continue;
+      interactables.push({ id: `${mapId}_${String(idCounter[0]++).padStart(3, '0')}`, type: `metal_fence_${v}${h}`, x, y });
+      occupancy[i] = true;
+      wall.push(i);
+    }
+  }
+  const bounds = { minX: rect.x, minY: rect.y, maxX: x1, maxY: y1 };
+  planStructureGround(plan, width, height, bounds, CONFIG.structureGround.apron, () => true, fence.floor, true);
+  // The gate mouths never wear to grass (as a wall compound's).
+  for (const i of gates) {
+    const gx = i % width;
+    const gy = (i - gx) / width;
+    for (let dy = -1; dy <= 1; dy++) {
+      for (let dx = -1; dx <= 1; dx++) if (inBounds(gx + dx, gy + dy, width, height)) plan.wearable[idx(gx + dx, gy + dy, width)] = 0;
+    }
+  }
+  return { yard, wall, gaps: [...gates] };
 }
 
 /**

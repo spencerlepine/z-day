@@ -36,3 +36,6 @@ objects:
   - {model: ../models/church-props/funerary-urn.object.yaml}
   - {model: ../models/church-props/funerary-urn-smashed.object.yaml}
   - {model: ../models/church-props/skeleton-sprawled-horizontal.object.yaml}
+  - {model: ../models/church-props/church-bell.object.yaml}
+  - {model: ../models/church-props/church-bell-fallen.object.yaml}
+  - {model: ../models/church-props/bell-rope-coil.object.yaml}

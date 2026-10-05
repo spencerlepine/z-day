@@ -1,0 +1,49 @@
+# The pawn shop TV stack (2x2), smashed: the shelf of tv-stack with two sets gone, the rest with their
+# screens kicked in, the boombox gone, glass on the bottom shelf. Same footprint and collider.
+name: tv-stack-smashed
+description: A ransacked shelf of pawned TVs, screens kicked in, half the sets gone.
+cells: [2, 2]
+foot: [16, 29]
+box: [30, 8]
+shadow: {rx: 14, ry: 2, dy: -2}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  post:    {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7]}
+  shelf:   {ramp: payphone-steel, bands: [-0.6, -0.2, 0.3]}
+  case:    {ramp: house-plastic, bands: [-0.3, 0.15, 0.6]}
+  screen:  {ramp: house-screen, bands: [-0.5, 0.0, 0.5], priority: 3}
+  hole:    {ramp: oil_slick, bands: [0.9, 0.95, 0.99], priority: 3}
+  vcr:     {ramp: trash-can-bag, bands: [-0.3, 0.2, 0.7], priority: 2}
+  boombox: {ramp: house-plastic, bands: [-0.6, -0.2, 0.3], priority: 2}
+  grill:   {ramp: trash-can-bag, bands: [-0.3, 0.2, 0.7], priority: 3}
+  shard:   {ramp: bench-bus-stop-glass, bands: [-0.3, 0.2, 0.7], priority: 4}
+  tag:     {ramp: sign-trailhead-paper, bands: [-0.9, -0.8, -0.7], priority: 5}
+
+groups:
+  body: {k: 0.0}
+  bits: {k: 0.0, join: 0.0}
+  top: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: body, mat: post, box: {c: [-0.86, 0.12, 0.75], half: [0.025, 0.025, 0.75]}}
+  - {group: body, mat: post, box: {c: [-0.86, 0.48, 0.75], half: [0.025, 0.025, 0.75]}}
+  - {group: body, mat: post, box: {c: [0.86, 0.12, 0.75], half: [0.025, 0.025, 0.75]}}
+  - {group: body, mat: post, box: {c: [0.86, 0.48, 0.75], half: [0.025, 0.025, 0.75]}}
+  - {group: body, mat: shelf, box: {c: [0, 0.3, 0.06], half: [0.86, 0.22, 0.02]}}
+  - {group: body, mat: shelf, box: {c: [0, 0.3, 0.62], half: [0.86, 0.22, 0.02]}}
+  - {group: body, mat: shelf, box: {c: [0, 0.3, 1.18], half: [0.86, 0.22, 0.02]}}
+  - group: top
+    mat: case
+    box: {c: [-0.5, 0.32, 0.858], half: [0.26, 0.17, 0.218], radius: 0.03}
+    regions:
+      - {where: "(y < 0.2) & (abs(x - -0.5) < 0.2) & (abs(z - 0.8584) < 0.1584)", mat: hole}
+  - group: top
+    mat: case
+    box: {c: [0.45, 0.32, 1.368], half: [0.2, 0.17, 0.168], radius: 0.03}
+    regions:
+      - {where: "(y < 0.2) & (abs(x - 0.45) < 0.14) & (abs(z - 1.368) < 0.108)", mat: hole}
+  - {group: bits, mat: vcr, box: {c: [-0.4, 0.3, 0.12], half: [0.3, 0.17, 0.04]}}
+  - {group: bits, mat: shard, box: {c: [0.3, 0.2, 0.09], half: [0.06, 0.012, 0.006]}, rot: [0, 0, 30]}
+  - {group: bits, mat: shard, box: {c: [0.5, 0.35, 0.09], half: [0.06, 0.012, 0.006]}, rot: [0, 0, -20]}

@@ -1,0 +1,38 @@
+# The dead office plant (1x1): a tall potted ficus in a beige plastic planter, long dead in the dark —
+# a bare grey-brown stem, the last few dry brown leaves hanging on, the rest shed round the pot. Office
+# corners, corridor lobbies. Collides on the pot. Twin office-plant-tipped.
+name: office-plant-dead
+description: A dead potted office ficus in a beige planter, a bare stem and a few dry brown leaves left, the rest shed round the pot.
+cells: [1, 1]
+foot: [8, 14]
+box: [8, 4]
+shadow: {rx: 5, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  pot:    {ramp: house-enamel, bands: [-0.3, 0.15, 0.6]}
+  soil:   {ramp: house-grime, bands: [-0.3, 0.15, 0.6], priority: 2}
+  stem:   {ramp: dead_wood}
+  leaf:   {ramp: bush_dead_leaf}
+
+groups:
+  pot: {k: 0.0}
+  tree: {k: 0.02, join: 0.0}
+  leaves: {k: 0.0, join: 0.0}
+
+parts:
+  - group: pot
+    mat: pot
+    cone: {a: [0, 0, 0], b: [0, 0, 0.22], r1: 0.13, r2: 0.16}
+    regions:
+      - {where: "z > 0.23", mat: soil}
+  - {group: tree, mat: stem, cone: {a: [0, 0, 0.2], b: [0.03, 0, 0.5], r1: 0.035, r2: 0.03}}
+  - {group: tree, mat: stem, cone: {a: [0.03, 0, 0.5], b: [-0.12, 0.02, 0.72], r1: 0.03, r2: 0.025}}
+  - {group: tree, mat: stem, cone: {a: [0.03, 0, 0.5], b: [0.14, -0.02, 0.68], r1: 0.028, r2: 0.025}}
+  - scatter: {count: 14, within: {c: [0, 0, 0.74], r: [0.24, 0.16, 0.14]}, shell: 0.7, size: [0.045, 0.06], squash: [1, 1, 0.6], seed: 3}
+    group: leaves
+    mat: leaf
+  # shed leaves on the floor round the pot
+  - {group: leaves, mat: leaf, ellipsoid: {c: [-0.26, -0.05, 0.01], r: [0.05, 0.03, 0.012]}}
+  - {group: leaves, mat: leaf, ellipsoid: {c: [0.27, 0.02, 0.01], r: [0.05, 0.03, 0.012]}}

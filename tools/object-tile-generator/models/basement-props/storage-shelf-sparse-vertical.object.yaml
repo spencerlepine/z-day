@@ -1,0 +1,37 @@
+# The side-wall basement shelf (1x2) picked over: one crushed carton and a paint can left. Collides on
+# its footprint.
+name: storage-shelf-sparse-vertical
+description: A low rough plank shelf along the basement side wall, all but bare, one crushed box and a can.
+cells: [1, 2]
+foot: [8, 30]
+box: [10, 24]
+shadow: {rx: 5, ry: 2, dy: -1}
+seed: 2
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  wood:   {ramp: farm-fence-plank, bands: [-0.3, 0.15, 0.6]}
+  post:   {ramp: farm-fence-stake, bands: [-0.3, 0.15, 0.6]}
+  card:   {ramp: loot-cardboard-kraft, bands: [-0.3, 0.15, 0.6], priority: 2}
+  tape:   {ramp: sign-trailhead-paper, bands: [-0.3, 0.15, 0.6], priority: 3}
+  tote:   {ramp: fire-hydrant-red, bands: [-0.3, 0.2, 0.7], priority: 2}
+  green:  {ramp: dumpster-green, bands: [-0.3, 0.2, 0.7], priority: 2}
+  can:    {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 2}
+  jar:    {ramp: cellar-jar-peach, bands: [-0.3, 0.2, 0.7], priority: 2}
+
+groups:
+  shelf: {k: 0.0}
+  goods: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: shelf, mat: post, box: {c: [-0.18, 0.22, 0.2], half: [0.035, 0.035, 0.2]}}
+  - {group: shelf, mat: post, box: {c: [-0.18, 1.5, 0.2], half: [0.035, 0.035, 0.2]}}
+  - {group: shelf, mat: post, box: {c: [0.18, 0.22, 0.2], half: [0.035, 0.035, 0.2]}}
+  - {group: shelf, mat: post, box: {c: [0.18, 1.5, 0.2], half: [0.035, 0.035, 0.2]}}
+  - {group: shelf, mat: wood, box: {c: [0, 0.86, 0.38], half: [0.24, 0.72, 0.025]}}
+  - {group: shelf, mat: wood, box: {c: [0, 0.86, 0.06], half: [0.22, 0.7, 0.02]}}
+  - group: goods
+    mat: card
+    box: {c: [0, 1.28, 0.5], half: [0.18, 0.16, 0.1], radius: 0.01}
+    rot: [0, 0, 14]
+  - {group: goods, mat: can, cone: {a: [0.06, 0.6, 0.405], b: [0.06, 0.6, 0.505], r1: 0.07, r2: 0.07}}

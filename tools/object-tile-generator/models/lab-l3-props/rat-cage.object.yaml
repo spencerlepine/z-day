@@ -1,0 +1,49 @@
+# The rat cage (1x1): THE lore piece — one small wire lab cage on a steel tray, a fat dingy-white lab rat
+# hunched inside it, pink tail curled round, red eyes, a water bottle clipped to the side and a stained
+# ear-tag card on the front. The wire is a `cutout` so the rat shows through it. Instances: the rat
+# (drawn first), the cage. Collides on the cage's foot. Base for rat-cage-open.
+name: rat-cage
+description: A small wire lab cage on a steel tray, a fat dingy-white lab rat hunched inside, a water bottle on the side and an ear-tag card.
+cells: [1, 1]
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+materials:
+  tray:  {ramp: payphone-steel, bands: [-0.5, 0.0, 0.5]}
+  wire:  {ramp: chain-link-steel, bands: [-0.3, 0.2, 0.7], cutout: "(px % 4 != 1) & (py % 4 != 1)"}
+  litter: {ramp: cabin-burlap, bands: [-0.3, 0.2, 0.7]}
+  fur:   {ramp: lab-rat, bands: [-0.3, 0.15, 0.6]}
+  pink:  {ramp: lab-embryo, bands: [-0.2, 0.3, 0.7], priority: 2}
+  eye:   {ramp: comms-led-red, bands: [-0.2, 0.5], priority: 3}
+  bottle: {ramp: lab-glass, bands: [-0.2, 0.5], priority: 2}
+  card:  {ramp: house-enamel, bands: [-0.3, 0.2, 0.7], priority: 2}
+
+instances:
+  # the tray, its litter and the rat
+  - foot: [8, 13]
+    box: null
+    seed: 1
+    groups:
+      tray: {k: 0.0}
+      rat: {k: 0.03, join: 0.0}
+    parts:
+      - {group: tray, mat: tray, box: {c: [0, 0.26, 0.04], half: [0.36, 0.22, 0.04], radius: 0.015}}
+      - {group: tray, mat: litter, box: {c: [0, 0.26, 0.085], half: [0.32, 0.19, 0.01]}}
+      - {group: rat, mat: fur, ellipsoid: {c: [0.02, 0.28, 0.17], r: [0.15, 0.09, 0.08]}}
+      - {group: rat, mat: fur, ellipsoid: {c: [-0.14, 0.24, 0.17], r: [0.07, 0.06, 0.06]}}
+      - {group: rat, mat: pink, ellipsoid: {c: [-0.2, 0.22, 0.16], r: [0.025, 0.025, 0.02]}}
+      - {group: rat, mat: pink, ellipsoid: {c: [-0.12, 0.24, 0.24], r: [0.025, 0.015, 0.025]}}
+      - {group: rat, mat: eye, ellipsoid: {c: [-0.17, 0.19, 0.19], r: [0.02, 0.015, 0.02]}}
+      - {group: rat, mat: pink, cone: {a: [0.16, 0.28, 0.12], b: [0.22, 0.14, 0.1], r1: 0.022, r2: 0.016}}
+      - {group: rat, mat: pink, cone: {a: [0.22, 0.14, 0.1], b: [0.08, 0.1, 0.1], r1: 0.016, r2: 0.014}}
+  # the wire cage, water bottle and card
+  - foot: [8, 14]
+    box: [12, 6]
+    shadow: {rx: 6, ry: 2, dy: -1}
+    seed: 1
+    groups:
+      cage: {k: 0.0}
+      bits: {k: 0.0, join: 0.0}
+    parts:
+      - {group: cage, mat: wire, box: {c: [0, 0.26, 0.24], half: [0.34, 0.2, 0.16], radius: 0.01}}
+      - {group: bits, mat: bottle, cone: {a: [0.38, 0.3, 0.2], b: [0.38, 0.3, 0.4], r1: 0.04, r2: 0.04}}
+      - {group: bits, mat: card, box: {c: [-0.18, 0.05, 0.3], half: [0.08, 0.008, 0.05]}}

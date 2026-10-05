@@ -1,0 +1,45 @@
+# The rolling whiteboard (2x2): a double-sided whiteboard on a steel A-frame stand with casters, scrawled
+# with the researchers' formulas — rows of blue marker equations, a red-circled result, a boxed diagram —
+# and a marker tray along its foot. Meeting room, office pools. Collides on its footprint row. Twin
+# whiteboard-stand-toppled-horizontal.
+name: whiteboard-stand
+description: A rolling whiteboard on a steel stand, scrawled with rows of blue marker formulas and a red-circled result.
+cells: [2, 2]
+foot: [16, 30]
+box: [28, 6]
+shadow: {rx: 14, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  frame:  {ramp: church-pipe, bands: [-0.3, 0.2, 0.7]}
+  board:  {ramp: house-porcelain, bands: [-0.6, -0.2, 0.3]}
+  blue:   {ramp: military-flag-navy, bands: [-0.3, 0.2, 0.7], priority: 2}
+  red:    {ramp: motel-luggage, bands: [-0.3, 0.2, 0.7], priority: 3}
+  caster: {ramp: radio-panel, bands: [-0.3, 0.2, 0.7], priority: 2}
+
+groups:
+  stand: {k: 0.0}
+  board: {k: 0.0, join: 0.0}
+
+parts:
+  # A-frame legs on casters
+  - {group: stand, mat: frame, box: {c: [-0.86, 0.3, 0.6], half: [0.025, 0.025, 0.6]}}
+  - {group: stand, mat: frame, box: {c: [0.86, 0.3, 0.6], half: [0.025, 0.025, 0.6]}}
+  - {group: stand, mat: frame, box: {c: [-0.86, 0.3, 0.05], half: [0.03, 0.18, 0.02]}}
+  - {group: stand, mat: frame, box: {c: [0.86, 0.3, 0.05], half: [0.03, 0.18, 0.02]}}
+  - {group: stand, mat: caster, ellipsoid: {c: [-0.86, 0.14, 0.03], r: [0.03, 0.03, 0.03]}}
+  - {group: stand, mat: caster, ellipsoid: {c: [0.86, 0.14, 0.03], r: [0.03, 0.03, 0.03]}}
+  # the board in its steel frame, formulas in blue marker, one result circled red, a boxed diagram
+  - group: board
+    mat: board
+    box: {c: [0, 0.3, 0.92], half: [0.82, 0.02, 0.42]}
+    regions:
+      - {where: "(abs(abs(x) - 0.81) < 0.02) | (abs(abs(z - 0.92) - 0.41) < 0.02)", mat: frame}
+      - {where: "(x > -0.7) & (x < 0.2) & ((abs(z - 1.2) < 0.028) | (abs(z - 1.06) < 0.028) | (abs(z - 0.92) < 0.028) | (abs(z - 0.78) < 0.028)) & (np.sin(x * 31 + z * 7) > -0.4)", mat: blue}
+      - {where: "(x > -0.55) & (x < -0.05) & (abs(z - 0.66) < 0.028)", mat: red}
+      - {where: "(x > -0.6) & (x < 0.0) & (abs(z - 0.66) < 0.07) & (abs(abs(x + 0.3) - 0.3) < 0.03)", mat: red}
+      - {where: "(x > 0.36) & (x < 0.72) & (z > 0.7) & (z < 1.2) & ((abs(abs(x - 0.54) - 0.17) < 0.025) | (abs(abs(z - 0.95) - 0.23) < 0.028) | (np.abs((x - 0.54) * 1.3 - (z - 0.95)) < 0.03))", mat: blue}
+  - {group: board, mat: frame, box: {c: [0, 0.26, 0.5], half: [0.78, 0.04, 0.015]}}
+  - {group: board, mat: red, box: {c: [0.3, 0.25, 0.52], half: [0.05, 0.012, 0.012]}}
+  - {group: board, mat: blue, box: {c: [0.45, 0.25, 0.52], half: [0.05, 0.012, 0.012]}}

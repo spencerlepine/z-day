@@ -1,0 +1,10 @@
+# A row of growing tubes, burst (2x1): growing-tube-row-horizontal after the breach — two tubes burst
+# open, their embryos slumped out, one still intact. One bbox collider round all three.
+name: growing-tube-row-burst-horizontal
+description: Three small growing tubes in a row, two burst open with their embryos slumped out, one intact.
+cells: [2, 1]
+collider: bbox
+instances:
+  - {include: growing-tube-burst.object.yaml, foot: [6, 13], box: [8, 5], scale: 0.72, shadow: {rx: 4, ry: 2, dy: -1}}
+  - {include: growing-tube.object.yaml, foot: [16, 14], box: [8, 5], scale: 0.72, mirror: true, shadow: {rx: 4, ry: 2, dy: -1}}
+  - {include: growing-tube-burst.object.yaml, foot: [26, 13], box: [8, 5], scale: 0.72, mirror: true, shadow: {rx: 4, ry: 2, dy: -1}}

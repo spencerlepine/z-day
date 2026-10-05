@@ -1,0 +1,48 @@
+# The corridor barricade (2x1): a grey-green steel desk tipped onto its side, its top turned south as a
+# shield and its drawer pedestal sticking up behind, and an olive wall locker laid flat across the east end
+# against it, louvres up, the desk top pocked with bullet holes — dragged together across a corridor strip. Collides on its footprint. Base for
+# desk-barricade-breached-horizontal.
+name: desk-barricade-horizontal
+description: A barricade of a steel desk tipped on its side, top turned south, and an olive wall locker laid flat against it.
+cells: [2, 1]
+foot: [16, 15]
+box: [28, 7]
+shadow: {rx: 14, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  top:    {ramp: house-formica, bands: [-0.3, 0.15, 0.6]}
+  steel:  {ramp: station-steel, bands: [-0.3, 0.2, 0.7]}
+  seam:   {ramp: station-steel, bands: [0.9, 1.2, 1.5], priority: 2}
+  pull:   {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 3}
+  locker: {ramp: shipping-container-olive, bands: [-0.3, 0.15, 0.6]}
+  slot:   {ramp: oil_slick, bands: [0.9, 0.95, 0.99], priority: 2}
+
+groups:
+  desk: {k: 0.0}
+  locker: {k: 0.0, join: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  # the desk on its side: the top a shield facing south, the pedestal and modesty panel behind it
+  - group: desk
+    mat: top
+    box: {c: [-0.25, 0.3, 0.34], half: [0.6, 0.03, 0.34], radius: 0.01}
+    regions:
+      - {where: "(abs(x + 0.25) > 0.55) | (abs(z - 0.34) > 0.29)", mat: steel}
+      - {where: "((x + 0.55) ** 2 + (z - 0.45) ** 2 < 0.0012) | ((x + 0.1) ** 2 + (z - 0.25) ** 2 < 0.0012) | ((x - 0.12) ** 2 + (z - 0.5) ** 2 < 0.0012) | ((x + 0.35) ** 2 + (z - 0.18) ** 2 < 0.0012)", mat: slot}
+  - group: desk
+    mat: steel
+    box: {c: [-0.25, 0.45, 0.54], half: [0.58, 0.13, 0.14], radius: 0.01}
+    regions:
+      - {where: "(z > 0.6) & ((abs(x + 0.45) < 0.012) | (abs(x + 0.05) < 0.012))", mat: seam}
+  - {group: desk, mat: steel, box: {c: [-0.25, 0.45, 0.1], half: [0.55, 0.13, 0.02]}}
+  # the wall locker laid flat across the east end, louvres up
+  - group: locker
+    mat: locker
+    box: {c: [0.5, 0.22, 0.18], half: [0.38, 0.2, 0.18], radius: 0.015}
+    regions:
+      - {where: "(z > 0.3) & (abs(x - 0.5) < 0.3) & (np.floor(x * 30) % 2 == 0) & (abs(y - 0.22) < 0.12)", mat: slot}
+      - {where: "(y < 0.04) & (abs(x - 0.5) < 0.012)", mat: seam}
+  - {group: bits, mat: pull, box: {c: [0.72, 0.02, 0.2], half: [0.012, 0.012, 0.06]}}

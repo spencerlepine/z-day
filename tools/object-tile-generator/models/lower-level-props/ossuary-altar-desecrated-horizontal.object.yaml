@@ -1,0 +1,49 @@
+# The ossuary altar desecrated (2x1): ossuary-altar-horizontal defiled — the top slab cracked across and
+# shoved half off, its broken end on the floor, the skull dragged out of its niche and smashed, the
+# candles knocked flat and cold, the coin dish tipped over, dried blood splashed down the front. Same
+# cells and collider.
+name: ossuary-altar-desecrated-horizontal
+description: A small limestone altar defiled, its slab cracked and shoved off, the niche skull smashed, the candles knocked flat, blood down its front.
+cells: [2, 1]
+foot: [16, 15]
+box: [26, 8]
+shadow: {rx: 13, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  stone:  {ramp: crypt-limestone, bands: [-0.3, 0.15, 0.6]}
+  carve:  {ramp: crypt-limestone, bands: [0.8, 1.1, 1.4], priority: 2}
+  niche:  {ramp: campfire-char, bands: [-0.3, 0.2, 0.7], priority: 2}
+  blood:  {ramp: church-blood, bands: [-0.3, 0.4], priority: 3}
+  bone:   {ramp: bone, bands: [-0.3, 0.2, 0.7], priority: 3}
+  wax:    {ramp: church-wax, bands: [-0.2, 0.5], priority: 3}
+  bronze: {ramp: crypt-verdigris, bands: [-0.3, 0.2, 0.7], priority: 3}
+  coin:   {ramp: church-brass, bands: [-0.3, 0.2, 0.7], priority: 4}
+
+groups:
+  altar: {k: 0.0}
+  slab: {k: 0.0, join: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  - group: altar
+    mat: stone
+    box: {c: [0, 0.3, 0.24], half: [0.7, 0.22, 0.24], radius: 0.01}
+    regions:
+      - {where: "(y < 0.1) & (abs(abs(x) - 0.48) < 0.012) & (z > 0.06)", mat: carve}
+      - {where: "(y < 0.1) & (np.sin(x * 17) + np.sin(z * 23 + x * 5) > 1.5) & (abs(x) > 0.18)", mat: blood}
+  - {group: altar, mat: niche, op: subtract, box: {c: [0, 0.12, 0.25], half: [0.2, 0.15, 0.17], radius: 0.05}}
+  # the slab cracked: the west piece still on, the east piece shoved off and tipped to the floor
+  - {group: slab, mat: stone, rot: [0, 3, 6], box: {c: [-0.38, 0.32, 0.52], half: [0.4, 0.25, 0.04], radius: 0.01}}
+  - {group: slab, mat: stone, rot: [0, -32, 0], box: {c: [0.58, 0.24, 0.24], half: [0.22, 0.18, 0.04], radius: 0.01}}
+  # the smashed skull before the niche, a fragment and the jaw; candles knocked flat, the dish tipped
+  - {group: bits, mat: bone, ellipsoid: {c: [0.0, 0.05, 0.04], r: [0.07, 0.05, 0.04]}, noise: {amp: 0.015, freq: 18}}
+  - {group: bits, mat: bone, ellipsoid: {c: [-0.18, 0.04, 0.02], r: [0.04, 0.03, 0.02]}}
+  - {group: bits, mat: bone, cone: {a: [0.14, 0.03, 0.02], b: [0.24, 0.06, 0.02], r1: 0.015, r2: 0.015}}
+  - {group: bits, mat: wax, cone: {a: [-0.62, 0.36, 0.6], b: [-0.48, 0.42, 0.6], r1: 0.04, r2: 0.04}}
+  - {group: bits, mat: wax, cone: {a: [-0.3, 0.2, 0.59], b: [-0.18, 0.14, 0.59], r1: 0.035, r2: 0.035}}
+  - {group: bits, mat: bronze, rot: [70, 0, 0], cone: {a: [-0.12, 0.38, 0.62], b: [-0.12, 0.42, 0.62], r1: 0.1, r2: 0.12}}
+  - {group: bits, mat: coin, ellipsoid: {c: [0.3, 0.06, 0.01], r: [0.03, 0.025, 0.01]}}
+  - {group: bits, mat: coin, ellipsoid: {c: [-0.42, 0.04, 0.01], r: [0.03, 0.025, 0.01]}}
+  - {group: bits, mat: blood, ellipsoid: {c: [-0.5, 0.06, 0.005], r: [0.12, 0.05, 0.008]}}

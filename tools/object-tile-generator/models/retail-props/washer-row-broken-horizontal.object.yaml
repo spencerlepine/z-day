@@ -1,0 +1,64 @@
+# The laundromat washer row (3x2), broken: the washers of washer-row-horizontal with two lids torn up
+# and the tubs dark, rotten laundry spilling over the rim of the third. Same footprint and collider.
+name: washer-row-broken-horizontal
+description: A row of broken coin washers, lids torn open, rotten laundry spilling out.
+cells: [3, 2]
+foot: [24, 30]
+box: [44, 11]
+shadow: {rx: 21, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  enamel:  {ramp: house-enamel, bands: [-0.3, 0.15, 0.6]}
+  kick:    {ramp: trash-can-bag, bands: [-0.3, 0.2, 0.7], priority: 2}
+  coin:    {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 3}
+  console: {ramp: house-enamel, bands: [-0.6, -0.3, 0.2], priority: 2}
+  dial:    {ramp: trash-can-bag, bands: [-0.3, 0.2, 0.7], priority: 3}
+  lid:     {ramp: house-enamel, bands: [-0.4, 0.05, 0.5], priority: 2}
+  seam:    {ramp: house-grime, bands: [-0.3, 0.15, 0.6], priority: 3}
+  hole:    {ramp: oil_slick, bands: [0.9, 0.95, 0.99], priority: 3}
+  cloth:   {ramp: house-bedding, bands: [-0.3, 0.2, 0.7], priority: 3}
+  cloth2:  {ramp: diner-vinyl, bands: [-0.3, 0.2, 0.7], priority: 3}
+  ring:    {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 2}
+  glass:   {ramp: garage-glass, bands: [-0.3, 0.2, 0.7], priority: 3}
+  door:    {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 3}
+
+groups:
+  body: {k: 0.0}
+  bits: {k: 0.0, join: 0.0}
+  top: {k: 0.0, join: 0.0}
+
+parts:
+  - group: body
+    mat: enamel
+    box: {c: [-0.93, 0.36, 0.42], half: [0.42, 0.32, 0.42], radius: 0.03}
+    regions:
+      - {where: "(y < 0.06) & (z < 0.06)", mat: kick}
+      - {where: "(y < 0.06) & (abs(x - -1.15) < 0.12) & (z > 0.62) & (z < 0.76)", mat: coin}
+  - {group: body, mat: console, box: {c: [-0.93, 0.66, 0.92], half: [0.42, 0.04, 0.09], radius: 0.01}}
+  - {group: bits, mat: dial, box: {c: [-0.73, 0.62, 0.92], half: [0.05, 0.012, 0.04]}}
+  - {group: bits, mat: hole, cone: {a: [-0.93, 0.34, 0.8], b: [-0.93, 0.34, 0.845], r1: 0.27, r2: 0.27}}
+  - {group: bits, mat: lid, box: {c: [-0.93, 0.6, 0.97], half: [0.36, 0.012, 0.22]}, rot: [-10, 0, 0]}
+  - group: body
+    mat: enamel
+    box: {c: [0, 0.36, 0.42], half: [0.42, 0.32, 0.42], radius: 0.03}
+    regions:
+      - {where: "(y < 0.06) & (z < 0.06)", mat: kick}
+      - {where: "(y < 0.06) & (abs(x - -0.22) < 0.12) & (z > 0.62) & (z < 0.76)", mat: coin}
+  - {group: body, mat: console, box: {c: [0, 0.66, 0.92], half: [0.42, 0.04, 0.09], radius: 0.01}}
+  - {group: bits, mat: dial, box: {c: [0.2, 0.62, 0.92], half: [0.05, 0.012, 0.04]}}
+  - {group: bits, mat: lid, box: {c: [0, 0.34, 0.845], half: [0.38, 0.26, 0.012], radius: 0.01}}
+  - {group: bits, mat: seam, box: {c: [0, 0.1, 0.855], half: [0.3, 0.012, 0.004]}}
+  - group: body
+    mat: enamel
+    box: {c: [0.93, 0.36, 0.42], half: [0.42, 0.32, 0.42], radius: 0.03}
+    regions:
+      - {where: "(y < 0.06) & (z < 0.06)", mat: kick}
+      - {where: "(y < 0.06) & (abs(x - 0.71) < 0.12) & (z > 0.62) & (z < 0.76)", mat: coin}
+  - {group: body, mat: console, box: {c: [0.93, 0.66, 0.92], half: [0.42, 0.04, 0.09], radius: 0.01}}
+  - {group: bits, mat: dial, box: {c: [1.13, 0.62, 0.92], half: [0.05, 0.012, 0.04]}}
+  - {group: bits, mat: hole, cone: {a: [0.93, 0.34, 0.8], b: [0.93, 0.34, 0.845], r1: 0.27, r2: 0.27}}
+  - {group: bits, mat: lid, box: {c: [0.93, 0.6, 0.97], half: [0.36, 0.012, 0.22]}, rot: [-10, 0, 0]}
+  - {group: bits, mat: cloth, ellipsoid: {c: [0.83, 0.12, 0.84], r: [0.15, 0.06, 0.05]}}
+  - {group: bits, mat: cloth2, ellipsoid: {c: [1.05, 0.2, 0.86], r: [0.1, 0.08, 0.04]}}

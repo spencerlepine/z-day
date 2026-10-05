@@ -324,7 +324,7 @@ export class InteractableSystem {
       const spritePath = this.frameFor(def, instance, objState);
 
       const sprite = new Sprite(Texture.WHITE);
-      sprite.width = TILE_SIZE;
+      sprite.width = TILE_SIZE * (def.tileWidth ?? 1);
       sprite.height = TILE_SIZE * def.tileHeight;
       sprite.tint = objState === MapObjectState.INTACT ? def.fallbackColor.intact : def.fallbackColor.damaged;
       sprite.x = instance.x * TILE_SIZE;
@@ -392,7 +392,7 @@ export class InteractableSystem {
     for (const entry of this.active) {
       const def = INTERACTABLE_DEFS[entry.instance.type];
       // Measure from the object's centre so tall objects aren't culled early.
-      const objCX = entry.instance.x * TILE_SIZE + TILE_SIZE / 2;
+      const objCX = entry.instance.x * TILE_SIZE + (def.tileWidth ?? 1) * TILE_SIZE / 2;
       const objCY = entry.instance.y * TILE_SIZE - (def.tileHeight - 1) * TILE_SIZE / 2;
       const visible = isNearPlayer(objCX, objCY, center);
       entry.sprite.visible = visible;

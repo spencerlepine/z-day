@@ -1,0 +1,37 @@
+# The chem-suit locker (1x2): a tall olive steel single-door locker for the airlock's protective gear,
+# riveted seams, louvred vents top and bottom, a lift handle with a padlock hasp and a yellow
+# biohazard placard on the door. Collides on its foot. Base for suit-locker-open.
+name: suit-locker
+description: A tall riveted olive steel chem-suit locker, louvred door, padlock hasp and a yellow biohazard placard.
+cells: [1, 2]
+foot: [8, 30]
+box: [12, 9]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  shell:  {ramp: shipping-container-olive, bands: [-0.3, 0.15, 0.6]}
+  seam:   {ramp: shipping-container-olive, bands: [0.9, 1.2, 1.5], priority: 2}
+  steel:  {ramp: payphone-steel, bands: [-0.5, 0.0, 0.5], priority: 3}
+  plate:  {ramp: fire-hydrant-yellow, bands: [-0.3, 0.2, 0.7], priority: 3}
+  mark:   {ramp: oil_slick, bands: [-0.3, 0.2, 0.9], priority: 4}
+
+groups:
+  body: {k: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  - group: body
+    mat: shell
+    box: {c: [0, 0.4, 0.82], half: [0.32, 0.2, 0.82], radius: 0.015}
+    regions:
+      - {where: "(y < 0.22) & ((abs(x) > 0.28) | (z < 0.05))", mat: seam}
+      - {where: "(y < 0.22) & (abs(x) < 0.22) & (((z > 1.36) & (z < 1.52)) | ((z > 0.14) & (z < 0.3))) & (np.floor(z * 14) % 2 == 0)", mat: seam}
+  - {group: bits, mat: steel, box: {c: [0.2, 0.185, 0.85], half: [0.025, 0.025, 0.09]}}
+  - {group: bits, mat: steel, box: {c: [0.2, 0.18, 0.72], half: [0.03, 0.02, 0.03]}}
+  - group: bits
+    mat: plate
+    box: {c: [-0.04, 0.19, 1.08], half: [0.13, 0.01, 0.13]}
+    regions:
+      - {where: "(y < 0.19) & ((x + 0.04) ** 2 + (z - 1.08) ** 2 < 0.0049) & ((x + 0.04) ** 2 + (z - 1.08) ** 2 > 0.0016)", mat: mark}

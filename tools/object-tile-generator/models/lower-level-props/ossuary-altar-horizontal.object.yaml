@@ -1,0 +1,57 @@
+# The catacomb's small ossuary altar (2x1): a squat dressed-limestone block under a thick top slab, a
+# round-arched niche in its front holding a skull, candle stubs burnt down on the slab, the
+# offerings left there — a verdigrised bronze dish of coins, dried flowers, a rosary of beads. The
+# catacomb chamber's lore spot. Collides on its footprint. Base for ossuary-altar-desecrated-horizontal.
+name: ossuary-altar-horizontal
+description: A small limestone altar with a skull in an arched niche, candle stubs, a dish of coins and dried flowers left on it.
+cells: [2, 1]
+foot: [16, 15]
+box: [26, 8]
+shadow: {rx: 13, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  stone:  {ramp: crypt-limestone, bands: [-0.3, 0.15, 0.6]}
+  carve:  {ramp: crypt-limestone, bands: [0.8, 1.1, 1.4], priority: 2}
+  niche:  {ramp: campfire-char, bands: [-0.3, 0.2, 0.7], priority: 2}
+  bone:   {ramp: bone, bands: [-0.3, 0.2, 0.7], priority: 3}
+  hollow: {ramp: campfire-char, bands: [0.6, 0.9, 1.2], priority: 5}
+  wax:    {ramp: church-wax, bands: [-0.2, 0.5], priority: 3}
+  flame:  {ramp: church-flame, bands: [-0.6, 0.2], priority: 4}
+  bronze: {ramp: crypt-verdigris, bands: [-0.3, 0.2, 0.7], priority: 3}
+  coin:   {ramp: church-brass, bands: [-0.3, 0.2, 0.7], priority: 4}
+  flower: {ramp: church-velvet, bands: [-0.3, 0.2, 0.7], priority: 4}
+  stem:   {ramp: bush_dead_leaf, priority: 3}
+
+groups:
+  altar: {k: 0.0}
+  skull: {k: 0.0, join: 0.0}
+  top: {k: 0.0, join: 0.0}
+
+parts:
+  - group: altar
+    mat: stone
+    box: {c: [0, 0.3, 0.24], half: [0.7, 0.22, 0.24], radius: 0.01}
+    regions:
+      - {where: "(y < 0.1) & (abs(abs(x) - 0.48) < 0.012) & (z > 0.06)", mat: carve}
+  # the arched skull niche cut into its front
+  - {group: altar, mat: niche, op: subtract, box: {c: [0, 0.12, 0.25], half: [0.2, 0.15, 0.17], radius: 0.05}}
+  - {group: altar, mat: stone, box: {c: [0, 0.3, 0.52], half: [0.78, 0.26, 0.04], radius: 0.01}, regions: [{where: "z < 0.5", mat: carve}]}
+  # the skull in its niche
+  - group: skull
+    mat: bone
+    ellipsoid: {c: [0, 0.16, 0.2], r: [0.12, 0.1, 0.11]}
+    regions: [{where: "(y < 0.1) & (abs(abs(x) - 0.05) < 0.03) & (z > 0.2) & (z < 0.26)", mat: hollow}]
+  # candle stubs, a bronze dish of coins, dried flowers, beads
+  - {group: top, mat: wax, cone: {a: [-0.6, 0.36, 0.56], b: [-0.6, 0.36, 0.66], r1: 0.05, r2: 0.045}}
+  - {group: top, mat: wax, cone: {a: [-0.46, 0.22, 0.56], b: [-0.46, 0.22, 0.62], r1: 0.045, r2: 0.04}}
+  - {group: top, mat: wax, cone: {a: [0.6, 0.34, 0.56], b: [0.6, 0.34, 0.7], r1: 0.05, r2: 0.045}}
+  - {group: top, mat: flame, ellipsoid: {c: [-0.6, 0.36, 0.71], r: [0.025, 0.025, 0.05]}}
+  - {group: top, mat: flame, ellipsoid: {c: [0.6, 0.34, 0.75], r: [0.025, 0.025, 0.05]}}
+  - {group: top, mat: bronze, cone: {a: [0.0, 0.32, 0.56], b: [0.0, 0.32, 0.6], r1: 0.1, r2: 0.13}}
+  - {group: top, mat: coin, ellipsoid: {c: [0.0, 0.32, 0.6], r: [0.09, 0.07, 0.015]}}
+  - {group: top, mat: stem, cone: {a: [0.2, 0.2, 0.57], b: [0.42, 0.3, 0.57], r1: 0.018, r2: 0.015}}
+  - {group: top, mat: flower, ellipsoid: {c: [0.42, 0.3, 0.58], r: [0.05, 0.05, 0.03]}}
+  - {group: top, mat: flower, ellipsoid: {c: [0.38, 0.38, 0.58], r: [0.04, 0.04, 0.03]}}
+  - {group: top, mat: coin, cone: {a: [-0.3, 0.16, 0.565], b: [-0.12, 0.2, 0.565], r1: 0.015, r2: 0.015}}

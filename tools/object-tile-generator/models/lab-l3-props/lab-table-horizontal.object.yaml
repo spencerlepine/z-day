@@ -1,0 +1,57 @@
+# The experiment lab table (2x1): an open stainless table on four legs with a lower shelf, a grimy white
+# top laid with the experiment — a rack of beakers and flasks of green fluid, a microscope, a Bunsen
+# burner on a tripod, a specimen dish and a clipboard. Collides on its footprint. Base for
+# lab-table-ransacked-horizontal. Pairs with medical-props' lab bench.
+name: lab-table-horizontal
+description: An open stainless lab table, beakers and flasks of green fluid, a microscope, a Bunsen burner, a specimen dish and a clipboard.
+cells: [2, 1]
+foot: [16, 15]
+box: [28, 5]
+shadow: {rx: 14, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  steel:  {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7]}
+  top:    {ramp: house-porcelain, bands: [-0.3, 0.15, 0.6]}
+  fluid:  {ramp: lab-fluid, bands: [-0.3, 0.15, 0.6], priority: 3}
+  glass:  {ramp: lab-glass, bands: [-0.2, 0.5], priority: 3}
+  amber:  {ramp: medical-glass-amber, bands: [-0.3, 0.15, 0.6], priority: 3}
+  scope:  {ramp: house-plastic, bands: [-0.3, 0.2, 0.7], priority: 3}
+  flesh:  {ramp: lab-embryo, bands: [-0.2, 0.3, 0.7], priority: 4}
+  paper:  {ramp: house-enamel, bands: [-0.3, 0.2, 0.7], priority: 3}
+
+groups:
+  table: {k: 0.0}
+  ware: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: table, mat: steel, box: {c: [-0.84, 0.1, 0.22], half: [0.03, 0.03, 0.22]}}
+  - {group: table, mat: steel, box: {c: [0.84, 0.1, 0.22], half: [0.03, 0.03, 0.22]}}
+  - {group: table, mat: steel, box: {c: [-0.84, 0.44, 0.22], half: [0.03, 0.03, 0.22]}}
+  - {group: table, mat: steel, box: {c: [0.84, 0.44, 0.22], half: [0.03, 0.03, 0.22]}}
+  - {group: table, mat: steel, box: {c: [0, 0.27, 0.1], half: [0.86, 0.19, 0.015]}}
+  - {group: table, mat: amber, box: {c: [-0.5, 0.3, 0.17], half: [0.08, 0.08, 0.06], radius: 0.02}}
+  - {group: table, mat: steel, box: {c: [0, 0.27, 0.45], half: [0.94, 0.23, 0.025], radius: 0.01}}
+  - {group: table, mat: top, box: {c: [0, 0.27, 0.48], half: [0.9, 0.2, 0.01]}}
+  # flasks and beakers of green fluid (glass rims above), a test-tube rack
+  - {group: ware, mat: fluid, cone: {a: [-0.74, 0.3, 0.5], b: [-0.74, 0.3, 0.62], r1: 0.1, r2: 0.035}}
+  - {group: ware, mat: glass, cone: {a: [-0.74, 0.3, 0.62], b: [-0.74, 0.3, 0.72], r1: 0.025, r2: 0.025}}
+  - {group: ware, mat: fluid, cone: {a: [-0.5, 0.36, 0.5], b: [-0.5, 0.36, 0.6], r1: 0.07, r2: 0.07}}
+  - {group: ware, mat: glass, cone: {a: [-0.5, 0.36, 0.6], b: [-0.5, 0.36, 0.64], r1: 0.072, r2: 0.072}}
+  - {group: ware, mat: amber, cone: {a: [-0.3, 0.24, 0.5], b: [-0.3, 0.24, 0.58], r1: 0.06, r2: 0.06}}
+  - {group: ware, mat: steel, box: {c: [-0.06, 0.34, 0.53], half: [0.13, 0.05, 0.03]}}
+  - {group: ware, mat: fluid, cone: {a: [-0.14, 0.34, 0.5], b: [-0.14, 0.34, 0.66], r1: 0.02, r2: 0.02}}
+  - {group: ware, mat: flesh, cone: {a: [-0.06, 0.34, 0.5], b: [-0.06, 0.34, 0.66], r1: 0.02, r2: 0.02}}
+  - {group: ware, mat: fluid, cone: {a: [0.02, 0.34, 0.5], b: [0.02, 0.34, 0.66], r1: 0.02, r2: 0.02}}
+  # the microscope: foot, arm, tube, stage
+  - {group: ware, mat: scope, box: {c: [0.28, 0.36, 0.52], half: [0.08, 0.07, 0.025], radius: 0.01}}
+  - {group: ware, mat: scope, cone: {a: [0.28, 0.42, 0.54], b: [0.28, 0.38, 0.76], r1: 0.035, r2: 0.03}}
+  - {group: ware, mat: steel, cone: {a: [0.28, 0.3, 0.6], b: [0.28, 0.32, 0.78], r1: 0.035, r2: 0.03}}
+  - {group: ware, mat: steel, box: {c: [0.28, 0.32, 0.6], half: [0.07, 0.05, 0.01]}}
+  # the specimen dish, the Bunsen burner on its tripod, the clipboard
+  - {group: ware, mat: glass, ellipsoid: {c: [0.5, 0.18, 0.51], r: [0.08, 0.06, 0.015]}}
+  - {group: ware, mat: flesh, ellipsoid: {c: [0.5, 0.18, 0.52], r: [0.04, 0.03, 0.012]}}
+  - {group: ware, mat: steel, cone: {a: [0.72, 0.36, 0.5], b: [0.72, 0.36, 0.62], r1: 0.025, r2: 0.02}}
+  - {group: ware, mat: steel, ellipsoid: {c: [0.72, 0.36, 0.66], r: [0.08, 0.08, 0.01]}}
+  - {group: ware, mat: paper, box: {c: [0.78, 0.16, 0.5], half: [0.1, 0.07, 0.008]}}

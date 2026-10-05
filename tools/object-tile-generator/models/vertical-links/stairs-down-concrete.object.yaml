@@ -1,0 +1,43 @@
+# The concrete stair well going down (the `stairs_down` interactable's `concrete` style: a police / clinic
+# basement), 1x2: stairs-down's well in a poured-concrete frame, concrete treads stepping down northward
+# into the dark, each a shade darker, a yellow hazard nosing on every edge, a steel pipe handrail on
+# posts along each side. Same cells, foot and `box: null` as stairs-down: walked onto, never blocks.
+name: stairs-down-concrete
+description: A stair well in a concrete floor, poured steps with yellow hazard nosing going down between steel pipe handrails.
+cells: [1, 2]
+foot: [8, 31]
+box: null
+shadow: null
+seed: 1
+render: {margin: 1, depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+materials:
+  frame:  {ramp: jersey_barrier_concrete}
+  rail:   {ramp: payphone-steel, priority: 2}
+  shaft:  {ramp: oil_slick, bands: [9, 9, 9]}
+  tread3: {ramp: jersey_barrier_concrete, bands: [-9, -9, -9]}
+  tread2: {ramp: jersey_barrier_concrete, bands: [-9, -9, 9]}
+  tread1: {ramp: jersey_barrier_concrete, bands: [-9, 9, 9]}
+  tread0: {ramp: jersey_barrier_grime, bands: [-9, 9, 9]}
+  nose:   {ramp: fire-hydrant-yellow, bands: [-9, -9, 9], priority: 3}
+  nose1:  {ramp: fire-hydrant-yellow, bands: [-9, 9, 9], priority: 3}
+
+groups:
+  frame: {k: 0.0}
+  well: {k: 0.0, join: 0.0}
+  rail: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: frame, mat: frame, box: {c: [0, 1.6, 0.012], half: [0.43, 1.5, 0.012], radius: 0.006}, regions: [{where: "y < 0.16", mat: nose}]}
+  - {group: well, mat: shaft, box: {c: [0, 1.62, 0.026], half: [0.3, 1.36, 0.003]}}
+  - {group: well, mat: tread3, box: {c: [0, 0.42, 0.03], half: [0.3, 0.16, 0.004]}, regions: [{where: "y < 0.32", mat: nose}]}
+  - {group: well, mat: tread2, box: {c: [0, 0.9, 0.03], half: [0.3, 0.16, 0.004]}, regions: [{where: "y < 0.8", mat: nose1}]}
+  - {group: well, mat: tread1, box: {c: [0, 1.38, 0.03], half: [0.3, 0.16, 0.004]}}
+  - {group: well, mat: tread0, box: {c: [0, 1.86, 0.03], half: [0.3, 0.16, 0.004]}}
+  # steel pipe handrails on short posts along each side
+  - {group: rail, mat: rail, cone: {a: [-0.38, 0.35, 0.14], b: [-0.38, 2.9, 0.14], r1: 0.03, r2: 0.03}}
+  - {group: rail, mat: rail, cone: {a: [0.38, 0.35, 0.14], b: [0.38, 2.9, 0.14], r1: 0.03, r2: 0.03}}
+  - {group: rail, mat: rail, cone: {a: [-0.38, 0.35, 0.0], b: [-0.38, 0.35, 0.14], r1: 0.028, r2: 0.028}}
+  - {group: rail, mat: rail, cone: {a: [0.38, 0.35, 0.0], b: [0.38, 0.35, 0.14], r1: 0.028, r2: 0.028}}
+  - {group: rail, mat: rail, cone: {a: [-0.38, 1.6, 0.0], b: [-0.38, 1.6, 0.14], r1: 0.028, r2: 0.028}}
+  - {group: rail, mat: rail, cone: {a: [0.38, 1.6, 0.0], b: [0.38, 1.6, 0.14], r1: 0.028, r2: 0.028}}

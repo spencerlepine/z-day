@@ -1,0 +1,35 @@
+# The hidden stash found (1x1): the trunk's lid wrenched back on one hinge, the hasp torn out, the inside
+# empty but for a few loose shells, the tarp pulled off and dumped beside it. Collides on its footprint.
+name: stash-chest-pried
+description: An iron-strapped wooden trunk with its lid wrenched back, emptied, the tarp pulled off beside it.
+cells: [1, 1]
+foot: [8, 14]
+box: [13, 6]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 2
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  wood:  {ramp: cabin-pine, bands: [-0.5, 0.0, 0.5]}
+  inner: {ramp: cabin-pine, bands: [0.6, 0.9, 1.2], priority: 2}
+  strap: {ramp: cabin-iron, bands: [-0.3, 0.2, 0.7], priority: 2}
+  shell: {ramp: church-brass, bands: [-0.3, 0.2, 0.7], priority: 3}
+  tarp:  {ramp: army-tent-canvas, bands: [-0.3, 0.15, 0.6], priority: 2}
+
+groups:
+  tarp: {k: 0.04}
+  chest: {k: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: tarp, mat: tarp, ellipsoid: {c: [-0.32, 0.06, 0.03], r: [0.14, 0.12, 0.04]}, noise: {amp: 0.03, freq: 10}}
+  - group: chest
+    mat: wood
+    box: {c: [0.04, 0.2, 0.18], half: [0.32, 0.18, 0.18], radius: 0.02}
+    regions:
+      - {where: "(abs(x + 0.16) < 0.035) | (abs(x - 0.24) < 0.035)", mat: strap}
+      - {where: "(z > 0.3) & (abs(x - 0.04) < 0.28) & (y > 0.05) & (y < 0.35)", mat: inner}
+  - {group: chest, mat: wood, op: subtract, box: {c: [0.04, 0.2, 0.3], half: [0.28, 0.14, 0.1]}, name: hollow}
+  - {group: bits, mat: wood, box: {c: [0.04, 0.42, 0.42], half: [0.32, 0.03, 0.2], radius: 0.01}, rot: [-14, 0, 8]}
+  - {group: bits, mat: shell, cone: {a: [-0.02, 0.18, 0.13], b: [0.06, 0.18, 0.14], r1: 0.02, r2: 0.02}}
+  - {group: bits, mat: shell, cone: {a: [0.12, 0.22, 0.13], b: [0.16, 0.16, 0.13], r1: 0.02, r2: 0.02}}

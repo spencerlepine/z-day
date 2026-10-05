@@ -1,0 +1,46 @@
+# The evidence intake counter ransacked (2x1): property-counter-horizontal turned over — the property
+# log flung open face down, torn pages and manila tags strewn across the top and the floor, the tag
+# dispenser knocked on its side with its red tape unspooled, the wire tray bent. Same cells and collider.
+name: property-counter-ransacked-horizontal
+description: The steel evidence intake counter ransacked, the log flung and torn, tags strewn, the tag dispenser knocked over.
+cells: [2, 1]
+foot: [16, 15]
+box: [28, 8]
+shadow: {rx: 14, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  steel:  {ramp: station-steel, bands: [-0.3, 0.15, 0.6]}
+  seam:   {ramp: station-steel, bands: [0.8, 1.1, 1.4], priority: 2}
+  void:   {ramp: radio-panel, bands: [0.6, 0.9, 1.2], priority: 2}
+  top:    {ramp: clinic-laminate, bands: [-0.3, 0.15, 0.6]}
+  cover:  {ramp: military-flag-navy, bands: [-0.3, 0.2, 0.7], priority: 2}
+  page:   {ramp: church-linen, bands: [-0.3, 0.1, 0.55], priority: 3}
+  red:    {ramp: mailbox-flag, bands: [-0.3, 0.2, 0.7], priority: 3}
+  wire:   {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 3}
+  tag:    {ramp: loot-cardboard-kraft, bands: [0.2, 0.6, 1.0], priority: 4}
+
+groups:
+  counter: {k: 0.0}
+  stuff: {k: 0.0, join: 0.0}
+  floor: {k: 0.0, join: 0.0}
+
+parts:
+  # the counter, a cabinet door torn off showing the dark inside
+  - group: counter
+    mat: steel
+    box: {c: [0, 0.28, 0.24], half: [0.9, 0.2, 0.24], radius: 0.015}
+    regions:
+      - {where: "(y < 0.1) & ((abs(x - 0.3) < 0.016) | (abs(z - 0.34) < 0.014) | (z < 0.035))", mat: seam}
+      - {where: "(y < 0.1) & (x > 0.34) & (x < 0.8) & (z > 0.06) & (z < 0.32)", mat: void}
+  - {group: counter, mat: top, box: {c: [0, 0.28, 0.5], half: [0.94, 0.24, 0.025]}}
+  # the log flung face down, a torn page, the dispenser on its side, its tape trailing
+  - {group: stuff, mat: cover, rot: [0, 0, 28], box: {c: [-0.2, 0.3, 0.54], half: [0.22, 0.15, 0.015]}}
+  - {group: stuff, mat: page, rot: [0, 0, -18], box: {c: [-0.66, 0.24, 0.535], half: [0.12, 0.09, 0.006]}}
+  - {group: stuff, mat: red, rot: [0, 90, 0], box: {c: [0.36, 0.3, 0.6], half: [0.07, 0.07, 0.08], radius: 0.015}}
+  - {group: stuff, mat: red, cone: {a: [0.44, 0.22, 0.54], b: [0.8, 0.14, 0.53], r1: 0.012, r2: 0.012}}
+  - {group: stuff, mat: wire, rot: [0, 18, 10], box: {c: [0.68, 0.34, 0.57], half: [0.12, 0.1, 0.025]}}
+  - {group: stuff, mat: tag, rot: [0, 0, 40], box: {c: [0.06, 0.18, 0.53], half: [0.04, 0.025, 0.006]}}
+  - {group: floor, mat: page, rot: [0, 0, 32], box: {c: [-0.5, 0.04, 0.01], half: [0.1, 0.035, 0.006]}}
+  - {group: floor, mat: tag, rot: [0, 0, -20], box: {c: [0.1, 0.03, 0.01], half: [0.04, 0.025, 0.006]}}

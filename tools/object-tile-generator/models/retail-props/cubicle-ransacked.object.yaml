@@ -1,0 +1,51 @@
+# The office cubicle (2x2), ransacked: the cubicle of cubicle with the CRT shoved over on its face,
+# papers strewn across the desk, the chair tipped over and the west panel knocked askew. Same
+# footprint and collider.
+name: cubicle-ransacked
+description: A ransacked office cubicle, the CRT knocked over, papers strewn, the chair tipped.
+cells: [2, 2]
+foot: [16, 29]
+box: [30, 8]
+shadow: {rx: 14, ry: 2, dy: -2}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  panel:  {ramp: retail-cubicle, bands: [-0.3, 0.15, 0.6]}
+  cap:    {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 2}
+  desk:   {ramp: house-formica, bands: [-0.3, 0.15, 0.6]}
+  case:   {ramp: house-enamel, bands: [-0.3, 0.15, 0.6], priority: 2}
+  screen: {ramp: house-screen, bands: [-0.5, 0.0, 0.5], priority: 3}
+  keys:   {ramp: house-enamel, bands: [-0.6, -0.2, 0.3], priority: 3}
+  tray:   {ramp: trash-can-bag, bands: [-0.3, 0.2, 0.7], priority: 2}
+  paper:  {ramp: sign-trailhead-paper, bands: [-0.4, 0.1, 0.6], priority: 4}
+  memo:   {ramp: fire-hydrant-yellow, bands: [-0.6, -0.2, 0.3], priority: 4}
+  chair:  {ramp: house-bedding, bands: [-0.6, -0.2, 0.3], priority: 3}
+  leg:    {ramp: trash-can-bag, bands: [-0.3, 0.2, 0.7], priority: 3}
+
+groups:
+  body: {k: 0.0}
+  bits: {k: 0.0, join: 0.0}
+  top: {k: 0.0, join: 0.0}
+
+parts:
+  - group: body
+    mat: panel
+    box: {c: [0, 0.56, 0.68], half: [0.88, 0.04, 0.68]}
+    regions:
+      - {where: "z > 1.32", mat: cap}
+  - group: body
+    mat: panel
+    box: {c: [-0.84, 0.3, 0.58], half: [0.04, 0.24, 0.58]}
+    rot: [0, -8, 0]
+    regions:
+      - {where: "z > 1.12", mat: cap}
+  - {group: top, mat: desk, box: {c: [0.05, 0.38, 0.5], half: [0.76, 0.14, 0.025]}}
+  - {group: top, mat: desk, box: {c: [0.72, 0.38, 0.25], half: [0.06, 0.13, 0.24]}}
+  - {group: bits, mat: case, box: {c: [-0.3, 0.4, 0.62], half: [0.2, 0.12, 0.1], radius: 0.02}, rot: [0, 18, 0]}
+  - {group: bits, mat: paper, box: {c: [0.1, 0.36, 0.53], half: [0.08, 0.06, 0.006]}, rot: [0, 0, 20]}
+  - {group: bits, mat: paper, box: {c: [0.4, 0.32, 0.53], half: [0.08, 0.06, 0.006]}, rot: [0, 0, -15]}
+  - {group: bits, mat: paper, box: {c: [-0.55, 0.12, 0.01], half: [0.08, 0.06, 0.006]}, rot: [0, 0, 40]}
+  - {group: bits, mat: paper, box: {c: [0.2, 0.08, 0.01], half: [0.08, 0.06, 0.006]}, rot: [0, 0, -60]}
+  - {group: bits, mat: chair, box: {c: [0.35, 0.1, 0.12], half: [0.2, 0.08, 0.1], radius: 0.02}, rot: [0, 0, 25]}
+  - {group: bits, mat: leg, cone: {a: [0.1, 0.1, 0.06], b: [-0.05, 0.05, 0.06], r1: 0.02, r2: 0.02}}

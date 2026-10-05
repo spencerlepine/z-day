@@ -1,0 +1,39 @@
+# The tank control console, smashed (1x1): tank-console beaten in — the CRT shattered dark, a gauge glass
+# broken, the panel cover torn off and hanging, wires spilling down its front, the valve wheel gone.
+# Collides on its foot.
+name: tank-console-smashed
+description: A smashed specimen-tank console, the vitals CRT shattered dark, a gauge broken, the cover torn off and wires spilling out.
+cells: [1, 1]
+foot: [8, 14]
+box: [12, 7]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.08, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+materials:
+  steel:  {ramp: station-steel, bands: [-0.3, 0.15, 0.6]}
+  panel:  {ramp: cabin-iron, bands: [-0.3, 0.2, 0.7], priority: 2}
+  screen: {ramp: house-screen, bands: [-0.3, 0.2, 0.7], priority: 3}
+  glass:  {ramp: lab-glass, bands: [-0.2, 0.5], priority: 4}
+  gauge:  {ramp: house-porcelain, bands: [-0.3, 0.2, 0.7], priority: 3}
+  wire:   {ramp: comms-wire, bands: [-0.2, 0.5], priority: 3}
+
+groups:
+  body: {k: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: body, mat: steel, box: {c: [0, 0.26, 0.2], half: [0.34, 0.22, 0.2], radius: 0.02}}
+  - group: body
+    mat: steel
+    box: {c: [0, 0.3, 0.44], half: [0.34, 0.18, 0.06], radius: 0.02}
+    regions:
+      - {where: "(z > 0.46) & (abs(x + 0.1) < 0.13) & (abs(y - 0.3) < 0.1)", mat: screen}
+      - {where: "(z > 0.46) & (abs((x + 0.1) - (y - 0.3) * 1.2) < 0.018) & (abs(x + 0.1) < 0.12)", mat: glass}
+      - {where: "(z > 0.46) & (((x - 0.2) ** 2 + (y - 0.36) ** 2) < 0.055 ** 2)", mat: gauge}
+      - {where: "(z > 0.46) & (((x - 0.2) ** 2 + (y - 0.2) ** 2) < 0.05 ** 2)", mat: panel}
+  - {group: bits, mat: panel, box: {c: [0, 0.03, 0.26], half: [0.3, 0.012, 0.1]}}
+  - {group: bits, mat: wire, cone: {a: [-0.12, 0.02, 0.32], b: [-0.16, -0.02, 0.06], r1: 0.025, r2: 0.025}}
+  - {group: bits, mat: wire, cone: {a: [0.04, 0.02, 0.3], b: [0.12, -0.02, 0.04], r1: 0.025, r2: 0.025}}
+  - {group: bits, mat: steel, box: {c: [0.38, 0.12, 0.02], half: [0.08, 0.14, 0.012]}}
+  - {group: bits, mat: glass, ellipsoid: {c: [-0.3, 0.0, 0.01], r: [0.04, 0.025, 0.012]}}

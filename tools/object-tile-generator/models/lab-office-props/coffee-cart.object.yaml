@@ -1,0 +1,54 @@
+# The coffee cart (1x1): 90s lab flavour — a steel utility cart against the wall, a beige drip coffee
+# maker with its glass pot of tar-black coffee on the hot plate, a stack of mugs, a can of grounds and a
+# jar of creamer on the shelf below. Office break nooks, corridor lobbies. Collides on its footprint.
+# Twin coffee-cart-smashed.
+name: coffee-cart
+description: A steel utility cart with a beige drip coffee maker, a glass pot of stale coffee, mugs and a can of grounds.
+cells: [1, 1]
+foot: [8, 15]
+box: [12, 5]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  steel:  {ramp: church-pipe, bands: [-0.3, 0.2, 0.7]}
+  wheel:  {ramp: radio-panel, bands: [-0.3, 0.2, 0.7], priority: 2}
+  brewer: {ramp: house-enamel, bands: [-0.3, 0.15, 0.6], priority: 2}
+  plate:  {ramp: house-plastic, bands: [-0.3, 0.15, 0.6], priority: 3}
+  glass:  {ramp: lamp_post_glass, bands: [-0.3, 0.2, 0.7], priority: 3}
+  coffee: {ramp: oil_rim, bands: [-0.2, 0.5], priority: 4}
+  mug:    {ramp: house-porcelain, bands: [-0.3, 0.2, 0.7], priority: 3}
+  mug2:   {ramp: military-flag-navy, bands: [-0.3, 0.2, 0.7], priority: 3}
+  can:    {ramp: motel-luggage, bands: [-0.3, 0.2, 0.7], priority: 3}
+  red:    {ramp: comms-led-red, bands: [-0.5, 0.0], priority: 5}
+
+groups:
+  cart: {k: 0.0}
+  things: {k: 0.0, join: 0.0}
+
+parts:
+  # the cart: two shelves on corner posts, casters
+  - {group: cart, mat: steel, box: {c: [0, 0.3, 0.42], half: [0.34, 0.2, 0.02], radius: 0.01}}
+  - {group: cart, mat: steel, box: {c: [0, 0.3, 0.1], half: [0.34, 0.2, 0.02], radius: 0.01}}
+  - {group: cart, mat: steel, box: {c: [-0.32, 0.12, 0.25], half: [0.02, 0.02, 0.2]}}
+  - {group: cart, mat: steel, box: {c: [0.32, 0.12, 0.25], half: [0.02, 0.02, 0.2]}}
+  - {group: cart, mat: steel, box: {c: [-0.32, 0.48, 0.25], half: [0.02, 0.02, 0.2]}}
+  - {group: cart, mat: steel, box: {c: [0.32, 0.48, 0.25], half: [0.02, 0.02, 0.2]}}
+  - {group: cart, mat: wheel, ellipsoid: {c: [-0.3, 0.12, 0.04], r: [0.035, 0.035, 0.04]}}
+  - {group: cart, mat: wheel, ellipsoid: {c: [0.3, 0.12, 0.04], r: [0.035, 0.035, 0.04]}}
+  # the drip coffee maker: base plate, back tower, head over the pot, power lamp
+  - {group: things, mat: plate, box: {c: [-0.1, 0.28, 0.46], half: [0.16, 0.14, 0.02]}}
+  - {group: things, mat: brewer, box: {c: [-0.1, 0.4, 0.58], half: [0.15, 0.06, 0.14], radius: 0.02}}
+  - {group: things, mat: brewer, box: {c: [-0.1, 0.29, 0.71], half: [0.15, 0.12, 0.03], radius: 0.02}}
+  - {group: things, mat: red, box: {c: [0.03, 0.16, 0.47], half: [0.02, 0.01, 0.015]}}
+  - group: things
+    mat: glass
+    ellipsoid: {c: [-0.1, 0.25, 0.55], r: [0.09, 0.08, 0.07]}
+    regions:
+      - {where: "z < 0.57", mat: coffee}
+  # mugs and the can of grounds; creamer jar and spare mugs below
+  - {group: things, mat: mug, cone: {a: [0.2, 0.36, 0.44], b: [0.2, 0.36, 0.53], r1: 0.05, r2: 0.05}}
+  - {group: things, mat: mug2, cone: {a: [0.22, 0.2, 0.44], b: [0.22, 0.2, 0.52], r1: 0.05, r2: 0.05}}
+  - {group: things, mat: can, cone: {a: [-0.1, 0.3, 0.12], b: [-0.1, 0.3, 0.27], r1: 0.08, r2: 0.08}}
+  - {group: things, mat: mug, cone: {a: [0.18, 0.3, 0.12], b: [0.18, 0.3, 0.2], r1: 0.05, r2: 0.05}}

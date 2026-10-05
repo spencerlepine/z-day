@@ -1,0 +1,30 @@
+# The foot of a stone staircase up (the `stairs_up` interactable's `stone` style: a crypt / catacomb):
+# stairs-up's flight in worn limestone, steps climbing northward into the slot through the north wall,
+# a dark stairwell above the top step, a dressed-stone cheek wall either side. Same cells, foot and
+# `box: null` as stairs-up: walked into, never blocks.
+name: stairs-up-stone
+description: The bottom of a worn limestone staircase climbing up into the dark between stone cheek walls.
+cells: [1, 1]
+foot: [8, 15]
+box: null
+shadow: null
+seed: 1
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+materials:
+  shaft:  {ramp: oil_slick, bands: [9, 9, 9]}
+  tread:  {ramp: crypt-limestone}
+  wear:   {ramp: stone_dark, bands: [-9, -9, 9], priority: 3}
+  cheek:  {ramp: stone_dark, priority: 2}
+
+groups:
+  shaft: {k: 0.0}
+  stairs: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: shaft, mat: shaft, box: {c: [0, 0.76, 0.32], half: [0.3, 0.02, 0.14]}}
+  - {group: stairs, mat: tread, box: {c: [0, 0.2, 0.045], half: [0.27, 0.09, 0.045]}, regions: [{where: "(abs(x) < 0.09) & (z > 0.08)", mat: wear}]}
+  - {group: stairs, mat: tread, box: {c: [0, 0.38, 0.135], half: [0.27, 0.09, 0.135]}}
+  - {group: stairs, mat: tread, box: {c: [0, 0.56, 0.225], half: [0.27, 0.09, 0.225]}}
+  - {group: stairs, mat: cheek, box: {c: [-0.32, 0.42, 0.18], half: [0.05, 0.32, 0.18], radius: 0.01}}
+  - {group: stairs, mat: cheek, box: {c: [0.32, 0.42, 0.18], half: [0.05, 0.32, 0.18], radius: 0.01}}

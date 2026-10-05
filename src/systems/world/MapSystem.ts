@@ -38,7 +38,8 @@
  *                     could not, being one box for all 15 tiles.
  *                     That collider is for WALKING ONLY: the sheet is flagged `liquid`, so
  *                     bullets, sight lines and thrown explosives pass over it — see
- *                     `getProjectileSolidGrid`.
+ *                     `getProjectileSolidGrid`. A `deck` tile (a dock) on any layer of the
+ *                     same cell clears it: that cell is neither water nor blocked by it.
  *   3 ground-decor    Non-collider cosmetics (rocks, pebbles). Entities draw over.
  *   4 objects         Non-destructible tile colliders. Destructibles are NOT here
  *                     — they live in `interactables`, whose colliders are dynamic.
@@ -271,11 +272,12 @@ export class MapSystem {
 
     const colliders: { x: number; y: number; width: number; height: number }[] = [];
     const { tileSize, width } = chunk;
+    const deck = this.deckCells(chunk);
 
     for (const layer of chunk.layers) {
       for (let i = 0; i < layer.data.length; i++) {
         const gid = layer.data[i];
-        if (!this.tilesets.isSolid(gid)) continue;
+        if (!this.tilesets.isSolid(gid) || (deck[i] === 1 && this.tilesets.isLiquid(gid))) continue;
         const col = i % width;
         const row = Math.floor(i / width);
         const boxes = this.tilesets.getTileColliders(gid);
@@ -321,9 +323,12 @@ export class MapSystem {
     // cell, regardless of which layer is visited first.
     const fullTile = new Set<number>();
     let solidCount = 0;
+    // A deck (a dock's planks) clears the water under it: walked on, and not water.
+    const deck = this.deckCells(chunk);
     for (const layer of chunk.layers) {
       for (let i = 0; i < layer.data.length; i++) {
         const gid = layer.data[i];
+        if (deck[i] === 1 && gid && this.tilesets.isLiquid(gid)) continue;
         if (gid && this.tilesets.isLiquid(gid)) liquidGrid[i] = 1;
         if (gid && this.tilesets.isSolid(gid)) {
           if (grid[i] !== 1) solidCount++;
@@ -349,6 +354,17 @@ export class MapSystem {
     this.subTileColliderCache.set(chunk.id, subTiles);
     setChunkColliderTotal(solidCount);
     return grid;
+  }
+
+  /** 1 for every cell holding a `deck` tile on any layer. Built only while deriving the cached grids. */
+  private deckCells(chunk: MapChunk): Uint8Array {
+    const deck = new Uint8Array(chunk.width * chunk.height);
+    for (const layer of chunk.layers) {
+      for (let i = 0; i < layer.data.length; i++) {
+        if (layer.data[i] && this.tilesets.isDeck(layer.data[i])) deck[i] = 1;
+      }
+    }
+    return deck;
   }
 
   /**

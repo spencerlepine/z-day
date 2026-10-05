@@ -1,0 +1,96 @@
+# The specimen-jar shelf (2x1): a low grey-green steel shelf against a wall, two rows of big glass jars
+# with black lids and paper labels, organs and small pickled things floating in murky green fluid.
+# Collides on its footprint. Base for specimen-jar-shelf-smashed-horizontal.
+name: specimen-jar-shelf-horizontal
+description: A low steel shelf of big specimen jars, organs and small pickled things floating in green fluid, labelled.
+cells: [2, 1]
+foot: [16, 15]
+box: [28, 5]
+shadow: {rx: 14, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  steel: {ramp: station-steel, bands: [-0.3, 0.15, 0.6]}
+  fluid: {ramp: lab-fluid, bands: [-0.3, 0.15, 0.6], priority: 2}
+  glass: {ramp: lab-glass, bands: [-0.2, 0.5], priority: 3}
+  flesh: {ramp: lab-embryo, bands: [-0.3, 0.15, 0.6], priority: 3}
+  body:  {ramp: lab-specimen, bands: [-0.3, 0.15, 0.6], priority: 3}
+  lid:   {ramp: cabin-iron, bands: [-0.3, 0.2, 0.7], priority: 2}
+  label: {ramp: house-enamel, bands: [-0.3, 0.2, 0.7], priority: 4}
+
+groups:
+  frame: {k: 0.0}
+  jars: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: frame, mat: steel, box: {c: [-0.88, 0.08, 0.17], half: [0.025, 0.025, 0.17]}}
+  - {group: frame, mat: steel, box: {c: [-0.88, 0.44, 0.17], half: [0.025, 0.025, 0.17]}}
+  - {group: frame, mat: steel, box: {c: [0.88, 0.08, 0.17], half: [0.025, 0.025, 0.17]}}
+  - {group: frame, mat: steel, box: {c: [0.88, 0.44, 0.17], half: [0.025, 0.025, 0.17]}}
+  - {group: frame, mat: steel, box: {c: [0, 0.26, 0.05], half: [0.9, 0.2, 0.016]}}
+  - {group: frame, mat: steel, box: {c: [0, 0.26, 0.31], half: [0.9, 0.2, 0.016]}}
+  - group: jars
+    mat: fluid
+    cone: {a: [-0.66, 0.26, 0.156], b: [-0.66, 0.26, 0.196], r1: 0.11, r2: 0.11}
+    regions:
+      - {where: "((x - -0.671) ** 2 / 0.06 ** 2 + (z - 0.161) ** 2 / 0.05 ** 2) < 1", mat: flesh}
+      - {where: "z > 0.256", mat: glass}
+  - {group: jars, mat: lid, ellipsoid: {c: [-0.66, 0.26, 0.306], r: [0.1, 0.1, 0.02]}}
+  - {group: jars, mat: label, box: {c: [-0.66, 0.155, 0.146], half: [0.05, 0.006, 0.025]}}
+  - group: jars
+    mat: fluid
+    cone: {a: [-0.22, 0.26, 0.156], b: [-0.22, 0.26, 0.196], r1: 0.11, r2: 0.11}
+    regions:
+      - {where: "((x - -0.211) ** 2 / 0.06 ** 2 + (z - 0.158) ** 2 / 0.05 ** 2) < 1", mat: body}
+      - {where: "z > 0.256", mat: glass}
+  - {group: jars, mat: lid, ellipsoid: {c: [-0.22, 0.26, 0.306], r: [0.1, 0.1, 0.02]}}
+  - {group: jars, mat: label, box: {c: [-0.22, 0.155, 0.146], half: [0.05, 0.006, 0.025]}}
+  - group: jars
+    mat: fluid
+    cone: {a: [0.22, 0.26, 0.156], b: [0.22, 0.26, 0.196], r1: 0.11, r2: 0.11}
+    regions:
+      - {where: "((x - 0.222) ** 2 / 0.06 ** 2 + (z - 0.167) ** 2 / 0.05 ** 2) < 1", mat: flesh}
+      - {where: "z > 0.256", mat: glass}
+  - {group: jars, mat: lid, ellipsoid: {c: [0.22, 0.26, 0.306], r: [0.1, 0.1, 0.02]}}
+  - {group: jars, mat: label, box: {c: [0.22, 0.155, 0.146], half: [0.05, 0.006, 0.025]}}
+  - group: jars
+    mat: fluid
+    cone: {a: [0.66, 0.26, 0.156], b: [0.66, 0.26, 0.196], r1: 0.11, r2: 0.11}
+    regions:
+      - {where: "((x - 0.633) ** 2 / 0.06 ** 2 + (z - 0.171) ** 2 / 0.05 ** 2) < 1", mat: flesh}
+      - {where: "z > 0.256", mat: glass}
+  - {group: jars, mat: lid, ellipsoid: {c: [0.66, 0.26, 0.306], r: [0.1, 0.1, 0.02]}}
+  - {group: jars, mat: label, box: {c: [0.66, 0.155, 0.146], half: [0.05, 0.006, 0.025]}}
+  - group: jars
+    mat: fluid
+    cone: {a: [-0.66, 0.26, 0.416], b: [-0.66, 0.26, 0.456], r1: 0.11, r2: 0.11}
+    regions:
+      - {where: "((x - -0.688) ** 2 / 0.06 ** 2 + (z - 0.429) ** 2 / 0.05 ** 2) < 1", mat: flesh}
+      - {where: "z > 0.516", mat: glass}
+  - {group: jars, mat: lid, ellipsoid: {c: [-0.66, 0.26, 0.566], r: [0.1, 0.1, 0.02]}}
+  - {group: jars, mat: label, box: {c: [-0.66, 0.155, 0.406], half: [0.05, 0.006, 0.025]}}
+  - group: jars
+    mat: fluid
+    cone: {a: [-0.22, 0.26, 0.416], b: [-0.22, 0.26, 0.456], r1: 0.11, r2: 0.11}
+    regions:
+      - {where: "((x - -0.246) ** 2 / 0.06 ** 2 + (z - 0.419) ** 2 / 0.05 ** 2) < 1", mat: body}
+      - {where: "z > 0.516", mat: glass}
+  - {group: jars, mat: lid, ellipsoid: {c: [-0.22, 0.26, 0.566], r: [0.1, 0.1, 0.02]}}
+  - {group: jars, mat: label, box: {c: [-0.22, 0.155, 0.406], half: [0.05, 0.006, 0.025]}}
+  - group: jars
+    mat: fluid
+    cone: {a: [0.22, 0.26, 0.416], b: [0.22, 0.26, 0.456], r1: 0.11, r2: 0.11}
+    regions:
+      - {where: "((x - 0.215) ** 2 / 0.06 ** 2 + (z - 0.441) ** 2 / 0.05 ** 2) < 1", mat: flesh}
+      - {where: "z > 0.516", mat: glass}
+  - {group: jars, mat: lid, ellipsoid: {c: [0.22, 0.26, 0.566], r: [0.1, 0.1, 0.02]}}
+  - {group: jars, mat: label, box: {c: [0.22, 0.155, 0.406], half: [0.05, 0.006, 0.025]}}
+  - group: jars
+    mat: fluid
+    cone: {a: [0.66, 0.26, 0.416], b: [0.66, 0.26, 0.456], r1: 0.11, r2: 0.11}
+    regions:
+      - {where: "((x - 0.637) ** 2 / 0.06 ** 2 + (z - 0.423) ** 2 / 0.05 ** 2) < 1", mat: body}
+      - {where: "z > 0.516", mat: glass}
+  - {group: jars, mat: lid, ellipsoid: {c: [0.66, 0.26, 0.566], r: [0.1, 0.1, 0.02]}}
+  - {group: jars, mat: label, box: {c: [0.66, 0.155, 0.406], half: [0.05, 0.006, 0.025]}}

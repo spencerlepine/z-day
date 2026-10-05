@@ -20,3 +20,7 @@ objects:
   - {model: ../models/decals/newspaper-litter-variation-1.object.yaml, minimap_color: "#66604e"}
   - {model: ../models/decals/newspaper-litter-variation-2.object.yaml, minimap_color: "#66604e"}
   - {model: ../models/decals/shell-casings.object.yaml, minimap_color: "#5c4c2c"}
+  - {model: ../models/manholes/manhole-closed.object.yaml, minimap_color: "#3a3a38"}
+  - {model: ../models/manholes/manhole-closed-rusted.object.yaml, minimap_color: "#4a3a2e"}
+  - {model: ../models/drain-grates/storm-drain-grate.object.yaml, minimap_color: "#3a3a38"}
+  - {model: ../models/drain-grates/storm-drain-grate-rusted.object.yaml, minimap_color: "#4a3a2e"}

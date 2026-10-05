@@ -1,0 +1,44 @@
+# The police evidence-room shelf turned to run north-south along a side wall (1x2): a short grey steel
+# rack, banker's boxes on the bottom shelf, sealed brown evidence bags with red tape in the middle, a
+# tagged handgun and a box on top. Collides on its footprint. Base for evidence-shelf-ransacked-vertical.
+name: evidence-shelf-vertical
+description: A grey steel evidence shelf along the side wall, banker's boxes, sealed brown evidence bags, a tagged handgun.
+cells: [1, 2]
+foot: [8, 30]
+box: [10, 22]
+shadow: {rx: 5, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  frame:  {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7]}
+  box:    {ramp: loot-cardboard-kraft, bands: [-0.3, 0.15, 0.6], priority: 2}
+  label:  {ramp: traffic-cone-band, bands: [-0.3, 0.2, 0.7], priority: 3}
+  bag:    {ramp: cabin-burlap, bands: [-0.3, 0.15, 0.6], priority: 2}
+  tape:   {ramp: mailbox-flag, bands: [-0.3, 0.2, 0.7], priority: 3}
+  gun:    {ramp: radio-panel, bands: [-0.3, 0.2, 0.7], priority: 3}
+
+groups:
+  shelf: {k: 0.0}
+  goods: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: shelf, mat: frame, box: {c: [-0.2, 0.2, 0.5], half: [0.03, 0.03, 0.5]}}
+  - {group: shelf, mat: frame, box: {c: [0.2, 0.2, 0.5], half: [0.03, 0.03, 0.5]}}
+  - {group: shelf, mat: frame, box: {c: [-0.2, 1.3, 0.5], half: [0.03, 0.03, 0.5]}}
+  - {group: shelf, mat: frame, box: {c: [0.2, 1.3, 0.5], half: [0.03, 0.03, 0.5]}}
+  - {group: shelf, mat: frame, box: {c: [0, 0.75, 0.06], half: [0.22, 0.57, 0.02]}}
+  - {group: shelf, mat: frame, box: {c: [0, 0.75, 0.42], half: [0.22, 0.57, 0.02]}}
+  - {group: shelf, mat: frame, box: {c: [0, 0.75, 0.78], half: [0.22, 0.57, 0.02]}}
+  # bottom: banker's boxes end-on, labels to the aisle
+  - {group: goods, mat: box, box: {c: [0, 1.06, 0.2], half: [0.16, 0.2, 0.12]}, regions: [{where: "(abs(y - 1.06) < 0.08) & (abs(z - 0.22) < 0.04)", mat: label}]}
+  - {group: goods, mat: box, box: {c: [0, 0.5, 0.2], half: [0.16, 0.2, 0.12]}, regions: [{where: "(y < 0.34) & (abs(z - 0.22) < 0.04) & (abs(x) < 0.08)", mat: label}]}
+  # middle: sealed evidence bags
+  - {group: goods, mat: bag, box: {c: [0, 1.15, 0.52], half: [0.1, 0.12, 0.08], radius: 0.02}, regions: [{where: "abs(z - 0.56) < 0.018", mat: tape}]}
+  - {group: goods, mat: bag, box: {c: [0, 0.84, 0.53], half: [0.1, 0.13, 0.09], radius: 0.02}, regions: [{where: "abs(z - 0.58) < 0.018", mat: tape}]}
+  - {group: goods, mat: bag, box: {c: [0, 0.5, 0.51], half: [0.1, 0.12, 0.07], radius: 0.02}, regions: [{where: "abs(z - 0.54) < 0.018", mat: tape}]}
+  # top: a box, a handgun with its tag
+  - {group: goods, mat: box, box: {c: [0, 1.04, 0.88], half: [0.15, 0.22, 0.08]}}
+  - {group: goods, mat: gun, box: {c: [0, 0.5, 0.81], half: [0.05, 0.15, 0.02]}}
+  - {group: goods, mat: gun, box: {c: [0, 0.4, 0.83], half: [0.05, 0.04, 0.04]}}
+  - {group: goods, mat: label, box: {c: [0.06, 0.32, 0.8], half: [0.04, 0.04, 0.01]}}

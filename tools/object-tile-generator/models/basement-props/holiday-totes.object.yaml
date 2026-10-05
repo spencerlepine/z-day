@@ -1,0 +1,39 @@
+# Holiday storage (1x1): a red and a green plastic tote stacked off-square in a basement corner, lids
+# clipped on, a strand of silver tinsel and a plastic candy cane poking out of the top one. Set dressing,
+# not a container. Collides on its footprint.
+name: holiday-totes
+description: A red and a green plastic storage tote stacked off-square, tinsel poking out from under the lid.
+cells: [1, 1]
+foot: [8, 14]
+box: [12, 5]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  red:    {ramp: fire-hydrant-red, bands: [-0.3, 0.2, 0.7]}
+  green:  {ramp: dumpster-green, bands: [-0.3, 0.2, 0.7]}
+  lid:    {ramp: dumpster-green, bands: [-0.6, -0.2, 0.3], priority: 2}
+  lidr:   {ramp: fire-hydrant-red, bands: [-0.6, -0.2, 0.3], priority: 2}
+  tinsel: {ramp: payphone-steel, bands: [-0.6, -0.2, 0.3], priority: 3}
+  cane:   {ramp: house-enamel, bands: [-0.6, -0.2, 0.3], priority: 3}
+
+groups:
+  a: {k: 0.0}
+  b: {k: 0.0, join: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  - group: a
+    mat: red
+    box: {c: [0, 0.22, 0.17], half: [0.38, 0.2, 0.17], radius: 0.02}
+    regions:
+      - {where: "z > 0.31", mat: lidr}
+  - group: b
+    mat: green
+    box: {c: [0.03, 0.24, 0.47], half: [0.33, 0.18, 0.13], radius: 0.02}
+    rot: [0, 0, 7]
+    regions:
+      - {where: "z > 0.57", mat: lid}
+  - {group: bits, mat: tinsel, ellipsoid: {c: [-0.2, 0.12, 0.6], r: [0.1, 0.04, 0.03]}, noise: {amp: 0.02, freq: 18}}
+  - {group: bits, mat: cane, cone: {a: [0.2, 0.3, 0.6], b: [0.22, 0.3, 0.78], r1: 0.025, r2: 0.025}}

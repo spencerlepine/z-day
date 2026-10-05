@@ -1,0 +1,14 @@
+# Fresh grave mound (1x2): grave-mound-fresh-horizontal turned north-south. No collider.
+name: grave-mound-fresh-vertical
+description: A newly filled grave, a long heaped mound of wet turned earth.
+cells: [1, 2]
+foot: [8, 29]
+box: null
+render: {margin: 1, depth_jump: 0.08, inner_lines: selout, ao: {strength: 0.8, threshold: 0.3}}
+instances:
+  - include: grave-mound-fresh-horizontal.object.yaml
+    foot: [8, 29]
+    turn: 90
+    pivot: [-0.23, 0.67]
+    box: null
+    shadow: {rx: 5, ry: 8, dy: -8}

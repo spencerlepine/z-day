@@ -1,0 +1,37 @@
+# Hayloft edge railing (3x1): the open south edge of the barn loft, two weathered grey-brown timber
+# rails on square posts over the loft floor's edge joist, and south of it a dark band where the floor
+# drops away to the barn below. Laid end to end along the loft edge. Collides on its footprint.
+# Base for loft-railing-broken-horizontal and loft-railing-short-horizontal.
+name: loft-railing-horizontal
+description: A weathered timber hayloft railing, two rails on square posts along the loft's edge over the drop to the barn floor.
+cells: [3, 1]
+foot: [24, 15]
+box: [46, 5]
+shadow: null
+seed: 1
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  rail:  {ramp: farm-fence-plank, bands: [-0.4, 0.1, 0.55]}
+  post:  {ramp: farm-fence-stake, bands: [-0.3, 0.15, 0.6]}
+  joist: {ramp: farm-fence-stake, bands: [0.2, 0.6, 0.9]}
+  drop:  {ramp: grave-pit, bands: [9, 9]}
+
+groups:
+  drop: {k: 0.0}
+  joist: {k: 0.0, join: 0.0}
+  posts: {k: 0.0, join: 0.0}
+  rails: {k: 0.0, join: 0.0}
+
+parts:
+  # the drop to the barn floor below the loft edge
+  - {group: drop, mat: drop, box: {c: [0, 0.15, 0.004], half: [1.39, 0.1, 0.004]}}
+  # the loft floor's edge joist
+  - {group: joist, mat: joist, box: {c: [0, 0.3, 0.04], half: [1.39, 0.06, 0.04]}}
+  # square posts
+  - {group: posts, mat: post, box: {c: [-1.33, 0.38, 0.33], half: [0.07, 0.07, 0.31]}}
+  - {group: posts, mat: post, box: {c: [0, 0.38, 0.33], half: [0.07, 0.07, 0.31]}}
+  - {group: posts, mat: post, box: {c: [1.33, 0.38, 0.33], half: [0.07, 0.07, 0.31]}}
+  # mid and top rails
+  - {group: rails, mat: rail, box: {c: [0, 0.38, 0.32], half: [1.4, 0.04, 0.05]}}
+  - {group: rails, mat: rail, box: {c: [0, 0.38, 0.6], half: [1.4, 0.06, 0.04]}}

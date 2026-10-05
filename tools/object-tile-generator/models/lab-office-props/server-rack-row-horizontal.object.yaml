@@ -1,0 +1,19 @@
+# The server rack row (3x2): three server cabinets bolted side by side into one computer-room row, two
+# still running (static green / amber activity lamps), the end one dark. Free-standing in the machine
+# room's rows (`aisle`) or against a wall. Each cabinet collides on its own footprint. Twins
+# server-rack-row-dead-horizontal, server-rack-row-gutted-horizontal.
+name: server-rack-row-horizontal
+description: A row of three charcoal server cabinets bolted together on the raised floor, two still blinking green and amber.
+cells: [3, 2]
+instances:
+  - include: server-rack.object.yaml
+    foot: [8, 30]
+    stretch: [1.35, 1, 1]
+  - include: server-rack.object.yaml
+    foot: [24, 30]
+    stretch: [1.35, 1, 1]
+    seed: 2
+  - include: server-rack-dead.object.yaml
+    foot: [40, 30]
+    stretch: [1.35, 1, 1]
+    seed: 3

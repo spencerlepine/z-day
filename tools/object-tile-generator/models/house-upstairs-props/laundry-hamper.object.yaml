@@ -1,0 +1,28 @@
+# The laundry hamper (1x1): a tall woven wicker laundry hamper with its lid on, a sleeve hanging out
+# from under it. Collides on its footprint. Base for laundry-hamper-tipped.
+name: laundry-hamper
+description: A tall woven wicker laundry hamper, lid on, a shirt sleeve hanging out from under it.
+cells: [1, 1]
+foot: [8, 14]
+box: [8, 4]
+shadow: {rx: 4, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  wicker: {ramp: cabin-burlap, bands: [-0.3, 0.15, 0.6]}
+  weave:  {ramp: cabin-burlap, bands: [0.6, 0.9, 1.2], priority: 2}
+  cloth:  {ramp: house-bedding, bands: [-0.3, 0.15, 0.6], priority: 3}
+
+groups:
+  body: {k: 0.0}
+  lid: {k: 0.0, join: 0.0}
+
+parts:
+  - group: body
+    mat: wicker
+    cone: {a: [0, 0.26, 0.0], b: [0, 0.26, 0.42], r1: 0.17, r2: 0.2}
+    regions:
+      - {where: "np.floor(z * 25) % 3 == 0", mat: weave}
+  - {group: lid, mat: wicker, cone: {a: [0, 0.26, 0.42], b: [0, 0.26, 0.47], r1: 0.22, r2: 0.2}}
+  - {group: lid, mat: cloth, cone: {a: [0.12, 0.1, 0.42], b: [0.16, 0.06, 0.25], r1: 0.035, r2: 0.03}}

@@ -1,7 +1,7 @@
 // Chunk generation: `generateRoom`, center variants, biome object placement and the boss.
 
 import {
-  applyWaterSkin, CENTER_VARIANT_TILES, gidFor, isMaterialGid, isWaterGid, LayerName, Material, PATH_SHEETS, PERIMETER_MARK, Tile,
+  applyWaterSkin, CENTER_VARIANT_TILES, gidFor, isMaterialGid, isWaterGid, LayerName, Material, PERIMETER_MARK, Tile,
 } from './tiles.mjs';
 import { BorderKind, Footing, InteriorFloor, INWARD_FACING, overworldMapId, Region } from './vocabulary.mjs';
 import { CONFIG } from './config.mjs';
@@ -37,7 +37,12 @@ import { planRail } from './rail.mjs';
 import { districtsFor, placeDistricts, remainingArt } from './districts.mjs';
 
 /** `plan.forestFloor`'s value inside the ring, per `InteriorFloor` (see `createGroundPlan`). */
-const FOREST_FLOOR_RULE = { [InteriorFloor.BIOME]: 0, [InteriorFloor.GRASS]: -1, [InteriorFloor.FOREST_FLOOR]: 1 };
+// The ground sheets every outdoor chunk lists; any other `Material` is listed only where the chunk draws it.
+const ALWAYS_LISTED_GROUND = [
+  Material.GRASS, Material.DIRT, Material.GRAVEL, Material.WATER, Material.SAND, Material.FOREST_FLOOR, Material.SIDEWALK,
+  Material.DIRT_ROAD, Material.DEAD_GRASS, Material.BOG, Material.SWAMP_WATER, Material.CONCRETE_FLOOR, Material.METAL_GRATE,
+];
+const FOREST_FLOOR_RULE ={ [InteriorFloor.BIOME]: 0, [InteriorFloor.GRASS]: -1, [InteriorFloor.FOREST_FLOOR]: 1 };
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Main generation
@@ -338,6 +343,8 @@ function buildRoom(roomConfig, allRooms, roomIdx, connections, interiorBudget, b
     const pen = placeFenceEnclosure(interactables, width, height, occupancy, structureLayer, mapId, idCounter, interior, plan);
     if (pen) pens.push(pen);
   }
+  // A fenced district's yard (the junkyard), kept clear of the structures above, is free again for its props and crates.
+  for (const i of districts?.openYards ?? []) occupancy[i] = false;
 
   // 8. Layer 2 — dirt / gravel / water blobs and paths, LAST of the ground passes.
   //
@@ -498,8 +505,9 @@ function buildRoom(roomConfig, allRooms, roomIdx, connections, interiorBudget, b
 
   // The authored bunkers, if CONFIG.bunkers names any — placed like the boss, and before the keep-clear
   // list is built so everything after keeps off their hatches and the tiles a player climbs out onto.
+  const groundAt = (x, y, material) => inBounds(x, y, width, height) && isMaterialGid(overlayLayer[idx(x, y, width)], material);
   for (const cfg of bunkersFor(roomIdx)) {
-    const bunker = placeBunker(cfg, mapId, spawnX, spawnY, isValidSpawn, interactables, idCounter, difficulty, interiorSpecs.length);
+    const bunker = placeBunker(cfg, mapId, spawnX, spawnY, isValidSpawn, interactables, idCounter, difficulty, interiorSpecs.length, groundAt);
     if (!bunker) continue;
     interactables.push(bunker.entrance);
     interiorSpecs.push(bunker.spec);
@@ -600,23 +608,10 @@ function buildRoom(roomConfig, allRooms, roomIdx, connections, interiorBudget, b
     spawnX,
     spawnY,
     tilesets: [
-      Material.GRASS,
-      Material.DIRT,
-      Material.GRAVEL,
-      Material.WATER,
-      Material.SAND,
-      Material.FOREST_FLOOR,
-      Material.SIDEWALK,
-      Material.DIRT_ROAD,
-      Material.DEAD_GRASS,
-      Material.BOG,
-      Material.SWAMP_WATER,
-      Material.CONCRETE_FLOOR,
-      Material.METAL_GRATE,
-      // The path sheets this chunk drew.
-      ...Object.keys(PATH_SHEETS).filter((m) => overlayLayer.some((gid) => isMaterialGid(gid, m))),
-      // The crop-row fields, where it ploughed one.
-      ...[Material.CROP_ROWS, Material.CROP_ROWS_DEAD].filter((m) => overlayLayer.some((gid) => isMaterialGid(gid, m))),
+      ...ALWAYS_LISTED_GROUND,
+      // Every other ground sheet this chunk drew (path sheets, crop rows, rock/snow/ash patches and plateau tops).
+      ...Object.values(Material).filter((m) => !ALWAYS_LISTED_GROUND.includes(m)
+        && [baseLayer, underlayLayer, overlayLayer].some((layer) => layer.some((gid) => isMaterialGid(gid, m)))),
       'rocks',
       // Nine-slice structure sheets. `walls` is the autotile a wall chunk's ring and the compounds are pieced from, and
       // `walls-<material>` the sheets `skinWalls` redrew them in; `building-and-door` draws the buildings. All are object

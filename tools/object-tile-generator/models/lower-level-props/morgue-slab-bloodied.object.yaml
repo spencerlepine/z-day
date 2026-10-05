@@ -1,0 +1,42 @@
+# The autopsy table bloodied (1x2): morgue-slab after something got up off it — the sheet dragged down
+# and crumpled at the foot, the slab smeared with dried blood, the gutter clotted black-red, a leather
+# restraint strap snapped and hanging over the side, a bone saw dropped by the head. Same cells and collider.
+name: morgue-slab-bloodied
+description: A stainless autopsy table smeared with dried blood, the sheet crumpled at its foot, a strap snapped, a bone saw dropped.
+cells: [1, 2]
+foot: [8, 30]
+box: [10, 24]
+shadow: {rx: 5, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+materials:
+  steel:  {ramp: payphone-steel, bands: [-0.6, -0.2, 0.3]}
+  gutter: {ramp: church-blood, bands: [0.2, 0.6], priority: 2}
+  blood:  {ramp: church-blood, bands: [-0.3, 0.4], priority: 3}
+  sheet:  {ramp: church-linen, bands: [-0.3, 0.1, 0.55], priority: 2}
+  strap:  {ramp: barn-leather, bands: [-0.3, 0.2, 0.7], priority: 3}
+  block:  {ramp: radio-panel, bands: [-0.3, 0.2, 0.7], priority: 2}
+
+groups:
+  base: {k: 0.0}
+  top: {k: 0.0, join: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: base, mat: steel, box: {c: [0, 0.95, 0.04], half: [0.16, 0.34, 0.04], radius: 0.01}}
+  - {group: base, mat: steel, box: {c: [0, 0.95, 0.3], half: [0.1, 0.24, 0.26], radius: 0.01}}
+  - group: top
+    mat: steel
+    box: {c: [0, 0.95, 0.6], half: [0.27, 0.8, 0.04], radius: 0.01}
+    regions:
+      - {where: "(z > 0.62) & (((abs(x) > 0.18) & (abs(x) < 0.23)) | ((abs(y - 0.95) > 0.69) & (abs(y - 0.95) < 0.74)))", mat: gutter}
+      - {where: "(z > 0.62) & (np.sin(x * 9 + y * 5) + np.sin(y * 13 - x * 4) > 0.7) & (abs(x) < 0.18) & (y > 0.5)", mat: blood}
+  - {group: bits, mat: steel, box: {c: [0, 0.16, 0.42], half: [0.15, 0.09, 0.06], radius: 0.01}, regions: [{where: "z > 0.46", mat: gutter}]}
+  - {group: bits, mat: block, box: {c: [0, 1.6, 0.68], half: [0.1, 0.06, 0.04], radius: 0.02}}
+  # the sheet dragged down into a heap over the foot end, blood soaked through
+  - {group: bits, mat: sheet, ellipsoid: {c: [0.04, 0.38, 0.68], r: [0.24, 0.15, 0.06]}, noise: {amp: 0.025, freq: 12}, regions: [{where: "np.sin(x * 30) * np.sin(y * 25) > 0.45", mat: blood}]}
+  # the snapped strap hanging over the east edge, the bone saw by the head block
+  - {group: bits, mat: strap, cone: {a: [0.2, 1.05, 0.65], b: [0.3, 1.0, 0.45], r1: 0.022, r2: 0.02}}
+  - {group: bits, mat: strap, cone: {a: [-0.2, 1.05, 0.65], b: [-0.08, 1.08, 0.65], r1: 0.022, r2: 0.02}}
+  - {group: bits, mat: steel, rot: [0, 0, 30], box: {c: [-0.1, 1.38, 0.65], half: [0.04, 0.12, 0.008]}}

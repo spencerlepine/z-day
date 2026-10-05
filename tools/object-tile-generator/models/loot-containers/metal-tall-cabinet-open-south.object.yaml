@@ -1,0 +1,36 @@
+# The steel tall cabinet pried open (1x2): metal-tall-cabinet-closed-south with the lock sprung, one
+# door wrenched wide and the other hanging ajar, the dark shelves inside emptied. Same footprint and
+# collider.
+name: metal-tall-cabinet-open-south
+description: The tall blue-grey steel storage cabinet pried open, doors wrenched wide, shelves emptied.
+cells: [1, 2]
+foot: [8, 31]
+box: [14, 12]
+shadow: {rx: 6.5, ry: 2, dy: -1}
+seed: 1
+render: {margin: 2, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  paint:  {ramp: shipping-container-bluegrey, bands: [-0.3, 0.1, 0.65]}
+  door:   {ramp: shipping-container-bluegrey, bands: [-0.6, -0.1, 0.4], priority: 2}
+  hole:   {ramp: oil_slick, bands: [0.9, 0.95, 0.99], priority: 2}
+  shelf:  {ramp: payphone-steel, bands: [0.0, 0.5, 0.9], priority: 3}
+  iron:   {ramp: stone_dark, bands: [-0.2, 0.3, 0.8], priority: 3}
+
+groups:
+  body: {k: 0.0}
+  bits: {k: 0.0, join: 0.0}
+  door: {k: 0.0, join: 0.0}
+
+parts:
+  - group: body
+    mat: paint
+    box: {c: [0, 0.4, 0.61], half: [0.34, 0.19, 0.61], radius: 0.015}
+    regions:
+      - {where: "z < 0.06", mat: iron}
+      - {where: "(y < 0.23) & (abs(x) < 0.3) & (z > 0.09) & (z < 1.18)", mat: hole}
+  - {group: bits, mat: shelf, box: {c: [0, 0.25, 0.8], half: [0.3, 0.05, 0.015]}}
+  - {group: bits, mat: shelf, box: {c: [0, 0.25, 0.45], half: [0.3, 0.05, 0.015]}}
+  # the west door wrenched wide, the east one hanging ajar
+  - {group: door, mat: door, rot: [0, 0, 115], box: {c: [-0.29, 0.11, 0.62], half: [0.11, 0.015, 0.56]}}
+  - {group: door, mat: door, rot: [0, 0, 65], box: {c: [0.29, 0.11, 0.62], half: [0.11, 0.015, 0.56]}}

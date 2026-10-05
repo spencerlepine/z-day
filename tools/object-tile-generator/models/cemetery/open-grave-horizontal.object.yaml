@@ -1,0 +1,44 @@
+# Open grave (2x1): a freshly dug grave east-west, a dark pit cut through a low rim of turned earth,
+# the spoil heaped along its north side with a shovel left standing in it. Collides on the pit and
+# heap. Base for open-grave-vertical.
+name: open-grave-horizontal
+description: A freshly dug grave, its dark pit open beside a heap of wet spoil with a rusted shovel left standing in it.
+cells: [2, 1]
+foot: [16, 14]
+box: [30, 9]
+shadow: {rx: 14, ry: 3, dy: -4}
+seed: 3
+render: {margin: 1, depth_jump: 0.08, inner_lines: selout, ao: {strength: 0.8, threshold: 0.3}}
+
+materials:
+  earth:  {ramp: grave-earth, bands: [-0.2, 0.2, 0.6]}
+  pit:    {ramp: grave-pit, bands: [-0.2, 0.4], priority: 2}
+  wood:   {ramp: dead_wood, bands: [-0.3, 0.2, 0.6], priority: 3}
+  blade:  {ramp: lamp_post_rust, bands: [-0.3, 0.2, 0.6], priority: 3}
+
+groups:
+  rim: {k: 0.0}
+  heap: {k: 0.06, join: 0.03}
+  shovel: {k: 0.0, join: 0.0}
+
+parts:
+  # the rim of trampled earth round the pit, the pit cut down into it to a dark floor
+  - group: rim
+    mat: earth
+    box: {c: [0, 0.34, 0.05], half: [0.86, 0.28, 0.05], radius: 0.03}
+    noise: {amp: 0.012, freq: 12, seed: 1}
+    regions:
+      - {where: "(abs(x) < 0.68) & (abs(y - 0.33) < 0.18)", mat: pit}
+  - {group: rim, mat: earth, op: subtract, box: {c: [0, 0.33, 0.11], half: [0.68, 0.18, 0.1]}}
+  # the spoil heap along the north side
+  - group: heap
+    mat: earth
+    ellipsoid: {c: [-0.1, 0.76, 0.02], r: [0.7, 0.18, 0.2]}
+    noise: {amp: 0.03, freq: 10, seed: 2}
+  - scatter: {count: 9, within: {c: [-0.1, 0.76, 0.08], r: [0.72, 0.16, 0.16]}, shell: 0.8, size: [0.07, 0.12], zmin: 0.0, seed: 4}
+    group: heap
+    mat: earth
+  # the shovel stuck in the heap, leaning east
+  - {group: shovel, mat: blade, rot: [0, 0, -18], box: {c: [0.58, 0.7, 0.16], half: [0.08, 0.02, 0.1], radius: 0.01}}
+  - {group: shovel, mat: wood, cone: {a: [0.61, 0.7, 0.24], b: [0.67, 0.7, 0.4], r1: 0.045, r2: 0.045}}
+  - {group: shovel, mat: wood, box: {c: [0.675, 0.7, 0.42], half: [0.07, 0.03, 0.03], radius: 0.01}}

@@ -1,0 +1,85 @@
+# The sandbag last-stand nest overrun (3x2): sandbag-nest-u after it fell, the front wall burst through in
+# the middle (two courses torn down, bags split open on the floor in drifts of sand), the west arm's top
+# course knocked in, the M60 knocked flat on its side in the nest with an empty belt, the cans tipped, brass
+# carpeting the floor, a dropped steel helmet and a dried bloodstain. Same footprint and collider.
+name: sandbag-nest-u-overrun-horizontal
+description: The sandbag nest overrun, the front wall burst, sand spilled, the M60 knocked flat, brass everywhere, a dropped helmet and dried blood.
+cells: [3, 2]
+foot: [24, 30]
+box: [44, 26]
+shadow: {rx: 22, ry: 6, dy: -9}
+seed: 23
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.9, threshold: 0.3}}
+
+materials:
+  burlap: {ramp: tall_grass_dry}
+  olive:  {ramp: shipping-container-olive}
+  sand:   {ramp: tall_grass_dry, bands: [-0.6, -0.2, 0.3], priority: 1.5}
+  brass:  {ramp: church-brass, bands: [-0.3, 0.2, 0.7], priority: 3}
+  can:    {ramp: shipping-container-olive, bands: [-0.5, -0.1, 0.45]}
+  gun:    {ramp: radio-panel, bands: [-0.3, 0.2, 0.7], priority: 3}
+  links:  {ramp: radio-panel, bands: [0.2, 0.5, 0.9], priority: 3}
+  helmet: {ramp: station-steel, bands: [-0.3, 0.15, 0.6], priority: 2}
+  blood:  {ramp: church-blood, priority: 1.5}
+
+groups:
+  floor: {k: 0.0}
+  bags: {k: 0.0, join: 0.0}
+  sand: {k: 0.05, join: 0.0}
+  gun: {k: 0.0, join: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  # the dried bloodstain on the nest floor
+  - {group: floor, mat: blood, ellipsoid: {c: [-0.25, 1.35, 0.0], r: [0.3, 0.2, 0.012]}, noise: {amp: 0.03, freq: 6}}
+  - {group: bags, mat: burlap, rot: [0, 0, 1.0], box: {c: [-1.100, 0.200, 0.090], half: [0.230, 0.200, 0.085], radius: 0.084}}
+  - {group: bags, mat: olive, rot: [0, 0, 3.0], box: {c: [-0.600, 0.200, 0.090], half: [0.230, 0.200, 0.085], radius: 0.084}}
+  - {group: bags, mat: burlap, rot: [0, 0, -1.0], box: {c: [-0.100, 0.200, 0.090], half: [0.230, 0.200, 0.085], radius: 0.084}}
+  - {group: bags, mat: burlap, rot: [0, 0, 2.0], box: {c: [0.400, 0.200, 0.090], half: [0.230, 0.200, 0.085], radius: 0.084}}
+  - {group: bags, mat: olive, rot: [0, 0, -2.0], box: {c: [0.900, 0.200, 0.090], half: [0.230, 0.200, 0.085], radius: 0.084}}
+  - {group: bags, mat: burlap, rot: [0, 0, -3.0], box: {c: [-0.850, 0.200, 0.230], half: [0.230, 0.190, 0.085], radius: 0.084}}
+  - {group: bags, mat: olive, rot: [0, 0, -1.0], box: {c: [0.650, 0.200, 0.230], half: [0.230, 0.190, 0.085], radius: 0.084}}
+  - {group: bags, mat: burlap, rot: [0, 0, 2.0], box: {c: [-1.100, 0.200, 0.370], half: [0.230, 0.190, 0.085], radius: 0.084}}
+  - {group: bags, mat: burlap, rot: [0, 0, 3.0], box: {c: [0.900, 0.200, 0.370], half: [0.230, 0.190, 0.085], radius: 0.084}}
+  - {group: bags, mat: burlap, rot: [0, 0, 2.0], box: {c: [-1.170, 0.750, 0.090], half: [0.180, 0.270, 0.085], radius: 0.084}}
+  - {group: bags, mat: olive, rot: [0, 0, -2.0], box: {c: [-1.170, 1.330, 0.090], half: [0.180, 0.270, 0.085], radius: 0.084}}
+  - {group: bags, mat: burlap, rot: [0, 0, -3.0], box: {c: [-1.170, 1.910, 0.090], half: [0.180, 0.270, 0.085], radius: 0.084}}
+  - {group: bags, mat: burlap, rot: [0, 0, 1.0], box: {c: [-1.170, 1.040, 0.230], half: [0.180, 0.270, 0.085], radius: 0.084}}
+  - {group: bags, mat: burlap, rot: [0, 0, 3.0], box: {c: [-1.170, 1.620, 0.230], half: [0.180, 0.270, 0.085], radius: 0.084}}
+  - {group: bags, mat: burlap, rot: [0, 0, -2.0], box: {c: [-1.170, 1.910, 0.370], half: [0.180, 0.270, 0.085], radius: 0.084}}
+  - {group: bags, mat: olive, rot: [0, 0, -3.0], box: {c: [1.170, 0.750, 0.090], half: [0.180, 0.270, 0.085], radius: 0.084}}
+  - {group: bags, mat: burlap, rot: [0, 0, 1.0], box: {c: [1.170, 1.330, 0.090], half: [0.180, 0.270, 0.085], radius: 0.084}}
+  - {group: bags, mat: burlap, rot: [0, 0, 3.0], box: {c: [1.170, 1.910, 0.090], half: [0.180, 0.270, 0.085], radius: 0.084}}
+  - {group: bags, mat: burlap, rot: [0, 0, -1.0], box: {c: [1.170, 1.040, 0.230], half: [0.180, 0.270, 0.085], radius: 0.084}}
+  - {group: bags, mat: olive, rot: [0, 0, 2.0], box: {c: [1.170, 1.620, 0.230], half: [0.180, 0.270, 0.085], radius: 0.084}}
+  - {group: bags, mat: burlap, rot: [0, 0, -2.0], box: {c: [1.170, 0.750, 0.370], half: [0.180, 0.270, 0.085], radius: 0.084}}
+  - {group: bags, mat: burlap, rot: [0, 0, -3.0], box: {c: [1.170, 1.330, 0.370], half: [0.180, 0.270, 0.085], radius: 0.084}}
+  - {group: bags, mat: olive, rot: [0, 0, 1.0], box: {c: [1.170, 1.910, 0.370], half: [0.180, 0.270, 0.085], radius: 0.084}}
+  # bags split open on the floor through the breach, sand drifted out
+  - {group: sand, mat: burlap, rot: [0, 20, 8], box: {c: [-0.35, -0.02, 0.06], half: [0.2, 0.12, 0.05], radius: 0.045}}
+  - {group: sand, mat: olive, rot: [0, -25, -6], box: {c: [0.3, 0.6, 0.06], half: [0.19, 0.13, 0.05], radius: 0.045}}
+  - {group: sand, mat: sand, ellipsoid: {c: [0.0, 0.2, 0.18], r: [0.32, 0.14, 0.1]}, noise: {amp: 0.015, freq: 14}}
+  - {group: sand, mat: sand, ellipsoid: {c: [-0.05, -0.06, 0.02], r: [0.38, 0.08, 0.06]}, noise: {amp: 0.015, freq: 14}}
+  - {group: sand, mat: burlap, rot: [0, 50, 0], box: {c: [-1.0, 1.25, 0.06], half: [0.18, 0.25, 0.05], radius: 0.045}}
+  # the M60 knocked flat on its side in the nest, an empty belt trailing
+  - {group: gun, mat: gun, cone: {a: [0.75, 1.75, 0.06], b: [0.55, 1.6, 0.06], r1: 0.05, r2: 0.045}}
+  - {group: gun, mat: gun, rot: [0, -35, 0], box: {c: [0.42, 1.48, 0.07], half: [0.13, 0.065, 0.065], radius: 0.015}}
+  - {group: gun, mat: gun, cone: {a: [0.3, 1.38, 0.06], b: [-0.2, 1.0, 0.05], r1: 0.04, r2: 0.034}}
+  - {group: bits, mat: links, cone: {a: [0.4, 1.5, 0.03], b: [0.05, 1.9, 0.03], r1: 0.03, r2: 0.03}}
+  # the cans tipped, the helmet dropped
+  - {group: bits, mat: can, rot: [80, 0, 0], box: {c: [0.65, 1.0, 0.08], half: [0.14, 0.08, 0.09], radius: 0.015}}
+  - {group: bits, mat: can, rot: [0, 30, 0], box: {c: [-0.55, 2.0, 0.09], half: [0.14, 0.08, 0.09], radius: 0.015}}
+  - {group: bits, mat: helmet, rot: [20, 0, 15], ellipsoid: {c: [-0.55, 0.9, 0.08], r: [0.15, 0.13, 0.1]}}
+  - {group: bits, mat: helmet, rot: [20, 0, 15], ellipsoid: {c: [-0.55, 0.9, 0.03], r: [0.17, 0.15, 0.025]}}
+  - {group: bits, mat: brass, rot: [0, 0, 80], cone: {a: [0.0, 0.9, 0.02], b: [0.06, 0.92, 0.02], r1: 0.018, r2: 0.018}}
+  - {group: bits, mat: brass, rot: [0, 0, 80], cone: {a: [-0.2, 1.1, 0.02], b: [-0.14, 1.12, 0.02], r1: 0.018, r2: 0.018}}
+  - {group: bits, mat: brass, rot: [0, 0, 80], cone: {a: [0.2, 1.2, 0.02], b: [0.26, 1.22, 0.02], r1: 0.018, r2: 0.018}}
+  - {group: bits, mat: brass, rot: [0, 0, 80], cone: {a: [-0.75, 1.6, 0.02], b: [-0.69, 1.62, 0.02], r1: 0.018, r2: 0.018}}
+  - {group: bits, mat: brass, rot: [0, 0, 80], cone: {a: [0.75, 0.8, 0.02], b: [0.81, 0.8200000000000001, 0.02], r1: 0.018, r2: 0.018}}
+  - {group: bits, mat: brass, rot: [0, 0, 80], cone: {a: [0.1, 1.75, 0.02], b: [0.16, 1.77, 0.02], r1: 0.018, r2: 0.018}}
+  - {group: bits, mat: brass, rot: [0, 0, 80], cone: {a: [-0.1, 2.1, 0.02], b: [-0.04000000000000001, 2.12, 0.02], r1: 0.018, r2: 0.018}}
+  - {group: bits, mat: brass, rot: [0, 0, 80], cone: {a: [0.5, 2.2, 0.02], b: [0.56, 2.22, 0.02], r1: 0.018, r2: 0.018}}
+  - {group: bits, mat: brass, rot: [0, 0, 80], cone: {a: [-0.9, 0.3, 0.47], b: [-0.8400000000000001, 0.32, 0.47], r1: 0.018, r2: 0.018}}
+  - {group: bits, mat: brass, rot: [0, 0, 80], cone: {a: [0.95, 0.25, 0.47], b: [1.01, 0.27, 0.47], r1: 0.018, r2: 0.018}}
+  - {group: bits, mat: brass, rot: [0, 0, 80], cone: {a: [0.6, -0.05, 0.02], b: [0.6599999999999999, -0.030000000000000002, 0.02], r1: 0.018, r2: 0.018}}
+  - {group: bits, mat: brass, rot: [0, 0, 80], cone: {a: [-0.75, -0.05, 0.02], b: [-0.69, -0.030000000000000002, 0.02], r1: 0.018, r2: 0.018}}

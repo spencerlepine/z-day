@@ -1,0 +1,13 @@
+# The road storm-drain grate gone to rust and choked with grit (flat street decor on the `decals`
+# sheet): storm-drain-grate with rust over the bars and old iron only at the south lip. Walk-over.
+name: storm-drain-grate-rusted
+description: A rust-eaten cast-iron storm-drain grate in a concrete frame.
+cells: [1, 1]
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+materials:
+  iron:  {ramp: lamp_post_rust, bands: [-0.3, 0.2, 0.7]}
+  rust:  {ramp: stone_dark, bands: [-0.3, 0.2, 0.7], priority: 3}
+instances:
+  - include: storm-drain-grate.object.yaml
+    foot: [8, 15]
+    mirror: true

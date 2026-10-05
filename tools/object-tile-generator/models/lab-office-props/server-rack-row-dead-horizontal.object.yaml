@@ -1,0 +1,17 @@
+# The server rack row gone dark (3x2): server-rack-row-horizontal with the power cut, all three cabinets
+# dark. Same cells and colliders.
+name: server-rack-row-dead-horizontal
+description: A row of three charcoal server cabinets bolted together, all gone dark.
+cells: [3, 2]
+instances:
+  - include: server-rack-dead.object.yaml
+    foot: [8, 30]
+    stretch: [1.35, 1, 1]
+  - include: server-rack-dead.object.yaml
+    foot: [24, 30]
+    stretch: [1.35, 1, 1]
+    seed: 2
+  - include: server-rack-dead.object.yaml
+    foot: [40, 30]
+    stretch: [1.35, 1, 1]
+    seed: 3

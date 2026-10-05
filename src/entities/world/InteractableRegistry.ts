@@ -56,6 +56,28 @@ export enum InteractableType {
   CELLAR_HATCH = 'cellar_hatch',
   /** The wooden ladder back up out of a cellar room. As BUNKER_LADDER. */
   CELLAR_LADDER = 'cellar_ladder',
+  /** A cast-iron street manhole, the way down into a storm drain (`hatchType`). As BUNKER_HATCH. */
+  MANHOLE = 'manhole',
+  /**
+   * MULTI-LEVEL vertical links between an interior and the level above or below it (`CONFIG.interiors.levels`
+   * in tools/seed-map-generator), each level its own nested map. TRAPDOOR is a plank hatch in an interior
+   * floor, opened by hand like CELLAR_HATCH; the rest are walked onto / into like BUNKER_LADDER.
+   */
+  TRAPDOOR = 'trapdoor',
+  /** A ragged hole in the floor: stepping in drops the player to the level below. */
+  FLOOR_HOLE = 'floor_hole',
+  /** A stair well going down, two cells tall: the top step on the link's cell, the flight north of it. */
+  STAIRS_DOWN = 'stairs_down',
+  /** The foot of a staircase up, in a slot through the north wall. */
+  STAIRS_UP = 'stairs_up',
+  /** A wooden ladder up, in a slot through the north wall. */
+  LADDER_UP = 'ladder_up',
+  /** A hole in the floor with a ladder going down: a loft's way back down. */
+  LADDER_HOLE = 'ladder_hole',
+  /** A dug hole in woods/grass with a rough wooden ladder going down. As LADDER_HOLE. */
+  LADDER_HOLE_DIRT = 'ladder_hole_dirt',
+  /** An open utility shaft in a concrete pad with a steel ladder going down. As LADDER_HOLE. */
+  LADDER_HOLE_GRATE = 'ladder_hole_grate',
   /**
    * An invisible area transition: the rectangle a forest border's trail opening hands the player on
    * to the next chunk through. Its size is instance data (`MapInteractable.width` / `height`), so a
@@ -71,6 +93,12 @@ export enum InteractableType {
   SUPPLY_CRATE_STACK = 'supply_crate_stack',
   TOOLBOX = 'toolbox',
   CARDBOARD_BOX_PILE = 'cardboard_box_pile',
+  /**
+   * A 1x2 cabinet against an indoor room's north wall (`tileHeight: 2`, collides on its own cell):
+   * the generator stands it only where a wall is to its north (`CONFIG.containers.northWallTypes`).
+   */
+  WOODEN_TALL_CABINET = 'wooden_tall_cabinet',
+  METAL_TALL_CABINET = 'metal_tall_cabinet',
   FENCE_GATE = 'fence_gate',
   METAL_FENCE_TL = 'metal_fence_tl',
   METAL_FENCE_T = 'metal_fence_t',
@@ -82,6 +110,12 @@ export enum InteractableType {
   METAL_FENCE_B = 'metal_fence_b',
   METAL_FENCE_BR = 'metal_fence_br',
   WOODEN_SIGN = 'wooden_sign',
+  /**
+   * A 2x2 diesel generator (`tileWidth` / `tileHeight` 2): broken while INTACT, running once DAMAGED —
+   * the state a repair would set. Non-functional for now: no repair mechanic exists, so nothing
+   * changes its state and it is a solid static object.
+   */
+  GENERATOR = 'generator',
 }
 
 /** What happens to the sprite once an object reaches DESTROYED. */
@@ -210,6 +244,8 @@ export interface InteractableDef {
   flat?: boolean;
   fallbackColor: { intact: number; damaged: number };
   tileHeight: number;
+  /** Cells wide, drawn east from the instance's cell (its colliders are the frame's `solid`); absent means 1. */
+  tileWidth?: number;
   interactSound: string;
   _migrationStatus?: string;
 }
@@ -424,6 +460,25 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     tileHeight: 1,
     interactSound: '/sfx/world/wood-break.ogg',
   },
+  /** The street manhole (models/manholes/): BUNKER_HATCH in cast iron, its cover levered aside. */
+  [InteractableType.MANHOLE]: {
+    type: InteractableType.MANHOLE,
+    durability: 1,
+    minState: MapObjectState.DAMAGED,
+    destroyedBehavior: DestroyedBehavior.PERSIST,
+    removesColliderOnDamage: true,
+    interactAction: InteractAction.ATTACK,
+    hintLabel: 'to open',
+    highlight: true,
+    flat: true,
+    sprites: {
+      [MapObjectState.INTACT]: 'manhole-closed',
+      [MapObjectState.DAMAGED]: 'manhole-open',
+    },
+    fallbackColor: { intact: 0x4c4c48, damaged: 0x16161c },
+    tileHeight: 1,
+    interactSound: '/sfx/world/door-metal.ogg',
+  },
   /** The wooden ladder up out of a cellar: BUNKER_LADDER in wood. */
   [InteractableType.CELLAR_LADDER]: {
     type: InteractableType.CELLAR_LADDER,
@@ -438,6 +493,130 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     fallbackColor: { intact: 0x6a5a44, damaged: 0x6a5a44 },
     tileHeight: 1,
     interactSound: '/sfx/world/wood-break.ogg',
+  },
+  /** The interior floor trapdoor (models/vertical-links/): CELLAR_HATCH set flush in the floorboards. */
+  [InteractableType.TRAPDOOR]: {
+    type: InteractableType.TRAPDOOR,
+    durability: 1,
+    minState: MapObjectState.DAMAGED,
+    destroyedBehavior: DestroyedBehavior.PERSIST,
+    removesColliderOnDamage: true,
+    interactAction: InteractAction.ATTACK,
+    hintLabel: 'to open',
+    highlight: true,
+    flat: true,
+    sprites: {
+      [MapObjectState.INTACT]: 'trapdoor-closed',
+      [MapObjectState.DAMAGED]: 'trapdoor-open',
+    },
+    fallbackColor: { intact: 0x6a5a44, damaged: 0x16161c },
+    tileHeight: 1,
+    interactSound: '/sfx/world/wood-break.ogg',
+  },
+  [InteractableType.FLOOR_HOLE]: {
+    type: InteractableType.FLOOR_HOLE,
+    durability: 1,
+    minState: MapObjectState.INTACT,
+    destroyedBehavior: DestroyedBehavior.PERSIST,
+    alwaysOpen: true,
+    flat: true,
+    sprites: {
+      [MapObjectState.INTACT]: 'floor-hole',
+      [MapObjectState.DAMAGED]: 'floor-hole',
+    },
+    fallbackColor: { intact: 0x16161c, damaged: 0x16161c },
+    tileHeight: 1,
+    interactSound: '/sfx/world/wood-break.ogg',
+  },
+  [InteractableType.STAIRS_DOWN]: {
+    type: InteractableType.STAIRS_DOWN,
+    durability: 1,
+    minState: MapObjectState.INTACT,
+    destroyedBehavior: DestroyedBehavior.PERSIST,
+    alwaysOpen: true,
+    flat: true,
+    sprites: {
+      [MapObjectState.INTACT]: 'stairs-down',
+      [MapObjectState.DAMAGED]: 'stairs-down',
+    },
+    fallbackColor: { intact: 0x4a3c2c, damaged: 0x4a3c2c },
+    tileHeight: 2,
+    interactSound: '/sfx/footsteps/dirt.ogg',
+  },
+  [InteractableType.STAIRS_UP]: {
+    type: InteractableType.STAIRS_UP,
+    durability: 1,
+    minState: MapObjectState.INTACT,
+    destroyedBehavior: DestroyedBehavior.PERSIST,
+    alwaysOpen: true,
+    sprites: {
+      [MapObjectState.INTACT]: 'stairs-up',
+      [MapObjectState.DAMAGED]: 'stairs-up',
+    },
+    fallbackColor: { intact: 0x6a5a44, damaged: 0x6a5a44 },
+    tileHeight: 1,
+    interactSound: '/sfx/footsteps/dirt.ogg',
+  },
+  [InteractableType.LADDER_UP]: {
+    type: InteractableType.LADDER_UP,
+    durability: 1,
+    minState: MapObjectState.INTACT,
+    destroyedBehavior: DestroyedBehavior.PERSIST,
+    alwaysOpen: true,
+    sprites: {
+      [MapObjectState.INTACT]: 'ladder-up',
+      [MapObjectState.DAMAGED]: 'ladder-up',
+    },
+    fallbackColor: { intact: 0x6a5a44, damaged: 0x6a5a44 },
+    tileHeight: 1,
+    interactSound: '/sfx/world/wood-break.ogg',
+  },
+  [InteractableType.LADDER_HOLE]: {
+    type: InteractableType.LADDER_HOLE,
+    durability: 1,
+    minState: MapObjectState.INTACT,
+    destroyedBehavior: DestroyedBehavior.PERSIST,
+    alwaysOpen: true,
+    flat: true,
+    sprites: {
+      [MapObjectState.INTACT]: 'ladder-hole',
+      [MapObjectState.DAMAGED]: 'ladder-hole',
+    },
+    fallbackColor: { intact: 0x16161c, damaged: 0x16161c },
+    tileHeight: 1,
+    interactSound: '/sfx/world/wood-break.ogg',
+  },
+  /** A dug hole in woods/grass with a rough ladder going down (models/ladder-holes/): LADDER_HOLE in dirt. */
+  [InteractableType.LADDER_HOLE_DIRT]: {
+    type: InteractableType.LADDER_HOLE_DIRT,
+    durability: 1,
+    minState: MapObjectState.INTACT,
+    destroyedBehavior: DestroyedBehavior.PERSIST,
+    alwaysOpen: true,
+    flat: true,
+    sprites: {
+      [MapObjectState.INTACT]: 'ladder-hole-dirt',
+      [MapObjectState.DAMAGED]: 'ladder-hole-dirt',
+    },
+    fallbackColor: { intact: 0x44341e, damaged: 0x44341e },
+    tileHeight: 1,
+    interactSound: '/sfx/world/wood-break.ogg',
+  },
+  /** An open utility shaft in a concrete pad (models/ladder-holes/): LADDER_HOLE in steel. */
+  [InteractableType.LADDER_HOLE_GRATE]: {
+    type: InteractableType.LADDER_HOLE_GRATE,
+    durability: 1,
+    minState: MapObjectState.INTACT,
+    destroyedBehavior: DestroyedBehavior.PERSIST,
+    alwaysOpen: true,
+    flat: true,
+    sprites: {
+      [MapObjectState.INTACT]: 'ladder-hole-grate',
+      [MapObjectState.DAMAGED]: 'ladder-hole-grate',
+    },
+    fallbackColor: { intact: 0x505050, damaged: 0x505050 },
+    tileHeight: 1,
+    interactSound: '/sfx/world/door-metal.ogg',
   },
   /**
    * A doorway threshold — the floor tile at the end of a passage that leads to another map.
@@ -747,6 +926,69 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     interactSound: '/sfx/world/cardboard-break.ogg',
 
   },
+  [InteractableType.WOODEN_TALL_CABINET]: {
+    type: InteractableType.WOODEN_TALL_CABINET,
+    durability: 100,
+    minState: MapObjectState.DAMAGED,
+    destroyedBehavior: DestroyedBehavior.PERSIST,
+    interactAction: InteractAction.ATTACK,
+    hintLabel: 'to open',
+    chestSlots: CHEST_SLOTS,
+    chestOpenHintLabel: 'to search',
+    chestSounds: {
+      open: '/sfx/world/container-open.ogg',
+      close: '/sfx/world/container-close.ogg',
+    },
+    lootTable: [
+      { itemId: ItemId.BEANS, chance: 0.5, minQuantity: 1, maxQuantity: 2 },
+      { itemId: ItemId.WATER_BOTTLE, chance: 0.4, minQuantity: 1, maxQuantity: 2 },
+      { itemId: ItemId.MATCHES, chance: 0.35, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.BANDAGE, chance: 0.4, minQuantity: 1, maxQuantity: 2 },
+      { itemId: ItemId.DUCT_TAPE, chance: 0.25, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.BATTERIES, chance: 0.3, minQuantity: 1, maxQuantity: 2 },
+    ],
+    highlight: true,
+    sprites: {
+      [MapObjectState.INTACT]: 'wooden-tall-cabinet-closed-south',
+      [MapObjectState.DAMAGED]: 'wooden-tall-cabinet-open-south',
+    },
+    fallbackColor: { intact: 0x5c4330, damaged: 0x3e2d20 },
+    tileHeight: 2,
+    interactSound: '/sfx/world/container-open.ogg',
+
+  },
+  [InteractableType.METAL_TALL_CABINET]: {
+    type: InteractableType.METAL_TALL_CABINET,
+    durability: 100,
+    minState: MapObjectState.DAMAGED,
+    destroyedBehavior: DestroyedBehavior.PERSIST,
+    requiresInventory: ItemId.CROWBAR,
+    interactAction: InteractAction.ATTACK,
+    hintLabel: 'to pry open',
+    chestSlots: CHEST_SLOTS,
+    chestOpenHintLabel: 'to search',
+    chestSounds: {
+      open: '/sfx/world/container-open.ogg',
+      close: '/sfx/world/container-close.ogg',
+    },
+    lootTable: [
+      { itemId: ItemId.AMMO_9MM, chance: 0.5, minQuantity: 8, maxQuantity: 20 },
+      { itemId: ItemId.BANDAGE, chance: 0.6, minQuantity: 1, maxQuantity: 3 },
+      { itemId: ItemId.MED_KIT, chance: 0.15, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.BATTERIES, chance: 0.4, minQuantity: 1, maxQuantity: 3 },
+      { itemId: ItemId.FLASHLIGHT, chance: 0.15, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.DUCT_TAPE, chance: 0.3, minQuantity: 1, maxQuantity: 2 },
+    ],
+    highlight: true,
+    sprites: {
+      [MapObjectState.INTACT]: 'metal-tall-cabinet-closed-south',
+      [MapObjectState.DAMAGED]: 'metal-tall-cabinet-open-south',
+    },
+    fallbackColor: { intact: 0x4c5559, damaged: 0x353c3f },
+    tileHeight: 2,
+    interactSound: '/sfx/world/container-open.ogg',
+
+  },
   [InteractableType.FENCE_GATE]: {
     type: InteractableType.FENCE_GATE,
     durability: 50,
@@ -799,6 +1041,21 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     // Reading, not opening: the page flip, not a door creak.
     interactSound: '/sfx/ui/page.ogg',
 
+  },
+  // `durability` 9999 so an explosion never knocks it into DAMAGED: that frame is the repaired one.
+  [InteractableType.GENERATOR]: {
+    type: InteractableType.GENERATOR,
+    durability: 9999,
+    minState: MapObjectState.INTACT,
+    destroyedBehavior: DestroyedBehavior.PERSIST,
+    sprites: {
+      [MapObjectState.INTACT]: 'generator-broken',
+      [MapObjectState.DAMAGED]: 'generator-running',
+    },
+    fallbackColor: { intact: 0x6b5a2e, damaged: 0x7a6a34 },
+    tileHeight: 2,
+    tileWidth: 2,
+    interactSound: '/sfx/world/door-metal.ogg',
   },
 };
 

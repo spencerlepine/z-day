@@ -1,0 +1,45 @@
+# Broken headstone (1x1): gravestone-rounded's limestone tablet snapped off on a slant a hand above
+# its plinth, the rounded head lying face-up in the grass beside it, moss over the stump. Bush / stump
+# size class; collides on its plinth.
+name: gravestone-broken
+description: A limestone headstone snapped off above its plinth, the rounded top lying in the grass beside it.
+cells: [1, 1]
+foot: [8, 14]
+box: [10, 4]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 2
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  stone: {ramp: crypt-limestone, bands: [-0.3, 0.15, 0.6]}
+  panel: {ramp: crypt-limestone, bands: [-0.6, -0.1, 0.35], priority: 2}
+  moss:  {ramp: mossy_rocks_moss_forest, bands: [-0.3, 0.15, 0.6], priority: 1}
+
+groups:
+  base: {k: 0.0}
+  stump: {k: 0.0, join: 0.0}
+  head: {k: 0.0, join: 0.0}
+
+parts:
+  - group: base
+    mat: stone
+    box: {c: [-0.06, 0.3, 0.04], half: [0.3, 0.12, 0.04], radius: 0.01}
+    regions:
+      - {where: "x < -0.15", mat: moss}
+  - group: stump
+    mat: stone
+    box: {c: [-0.06, 0.3, 0.3], half: [0.24, 0.06, 0.24], radius: 0.01}
+    noise: {amp: 0.008, freq: 14}
+    regions:
+      - {where: "(y < 0.26) & (abs(x + 0.06) < 0.14) & (z > 0.16)", mat: panel}
+      - {where: "(z < 0.12) & (x < -0.05)", mat: moss}
+  # the snap: a slab cut off on a slant, high on the west, low on the east
+  - {group: stump, mat: stone, op: subtract, rot: [0, 0, 32], box: {c: [-0.06, 0.3, 0.7], half: [0.5, 0.3, 0.26]}, noise: {amp: 0.015, freq: 12}}
+  # the fallen head: the rounded top lying face-up, south-east of the stump
+  - group: head
+    mat: stone
+    rot: [0, 0, 0]
+    ellipsoid: {c: [0.24, 0.02, 0.05], r: [0.2, 0.16, 0.055]}
+    noise: {amp: 0.006, freq: 14}
+    regions:
+      - {where: "(y < -0.1) & (x > 0.3)", mat: moss}

@@ -1,0 +1,21 @@
+# Scarecrow (2x1), fallen: scarecrow's cross post snapped at the ground and lying face-up in the
+# field east-west, the hat knocked off beside it. Collides on the footprint of the post and body.
+name: scarecrow-fallen-horizontal
+description: A field scarecrow fallen face-up in the dirt, its cross post snapped at the ground, the faded flannel and straw sodden.
+cells: [2, 1]
+render: {depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+materials:
+  post:  {ramp: dead_wood, bands: [-0.3, 0.2, 0.7]}
+instances:
+  - include: scarecrow.object.yaml
+    foot: [3, 9]
+    seed: 7
+    box: null
+    shadow: null
+    tilt: [0, 90]
+    turn: -90
+    scale: 0.85
+  # collider only: the length of the post and body on the ground
+  - foot: [16, 12]
+    box: [26, 5]
+    parts: [{name: collider, mat: post, ellipsoid: {c: [0, 0, -1], r: [0.01, 0.01, 0.01]}}]

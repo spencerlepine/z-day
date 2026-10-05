@@ -1,0 +1,49 @@
+# The evidence lockers pried open (1x2): evidence-locker crowbarred — the mesh doors wrenched open on
+# their hinges, two bent out across the floor of the aisle, one torn off and lying at the foot, the
+# lockers behind gaping empty and dark, a seal tag snapped and dropped. Same cells and collider.
+name: evidence-locker-pried
+description: The steel mesh-front evidence lockers crowbarred open, doors bent out or torn off, the lockers empty.
+cells: [1, 2]
+foot: [8, 30]
+box: [12, 9]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  shell:  {ramp: payphone-steel, bands: [-0.3, 0.15, 0.6]}
+  seam:   {ramp: payphone-steel, bands: [0.9, 1.2, 1.5], priority: 2}
+  void:   {ramp: oil_slick, bands: [9, 9, 9], priority: 2}
+  mesh:   {ramp: radio-panel, bands: [-0.3, 0.2, 0.7], priority: 2}
+  wire:   {ramp: chain-link-steel, bands: [-0.3, 0.2, 0.7], priority: 3}
+  tag:    {ramp: mailbox-flag, bands: [-0.3, 0.2, 0.7], priority: 4}
+
+groups:
+  body: {k: 0.0}
+  doors: {k: 0.0, join: 0.0}
+
+parts:
+  - group: body
+    mat: shell
+    box: {c: [0, 0.4, 0.8], half: [0.3, 0.2, 0.8], radius: 0.02}
+    regions:
+      - {where: "(y < 0.22) & (abs(abs(x) - 0.14) < 0.1) & (np.abs(((z - 0.08) % 0.5) - 0.24) < 0.19) & (z < 1.5)", mat: void}
+      - {where: "(y < 0.22) & (x > 0.04) & (np.abs(((z - 0.08) % 0.5) - 0.24) < 0.19) & (z > 0.58) & (z < 1.0)", mat: mesh}
+      - {where: "(y < 0.22) & (z < 0.04)", mat: seam}
+  # two doors wrenched open on their outer hinges, one torn off at the foot
+  - group: doors
+    mat: mesh
+    rot: [0, 0, -70]
+    box: {c: [-0.32, 0.08, 1.06], half: [0.1, 0.01, 0.19]}
+    regions: [{where: "(np.floor(z * 16) % 2 == 0)", mat: wire}]
+  - group: doors
+    mat: mesh
+    rot: [0, 0, 60]
+    box: {c: [0.31, 0.1, 0.32], half: [0.1, 0.01, 0.19]}
+    regions: [{where: "(np.floor(z * 16) % 2 == 0)", mat: wire}]
+  - group: doors
+    mat: mesh
+    rot: [0, 0, 18]
+    box: {c: [-0.06, 0.06, 0.012], half: [0.11, 0.19, 0.01]}
+    regions: [{where: "(np.floor(y * 16) % 2 == 0)", mat: wire}]
+  - {group: doors, mat: tag, rot: [0, 0, 30], box: {c: [0.2, 0.0, 0.01], half: [0.04, 0.02, 0.006]}}

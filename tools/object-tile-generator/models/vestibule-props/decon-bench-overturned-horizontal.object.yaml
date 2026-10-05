@@ -1,0 +1,31 @@
+# The decon bench overturned (2x1): decon-bench-horizontal kicked over on its back, the slatted seat
+# flat on the floor and its two welded legs sticking up north. Same footprint and collider.
+name: decon-bench-overturned-horizontal
+description: A long steel suit-up bench kicked over on its back, its welded legs sticking up.
+cells: [2, 1]
+foot: [16, 14]
+box: [28, 6]
+shadow: {rx: 13, ry: 2, dy: -1}
+seed: 2
+render: {margin: 1, depth_jump: 0.08, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+materials:
+  seat:  {ramp: shipping-container-olive, bands: [-0.3, 0.2, 0.7]}
+  slat:  {ramp: shipping-container-olive, bands: [0.9, 1.2, 1.5], priority: 2}
+  leg:   {ramp: station-steel, bands: [-0.3, 0.15, 0.6]}
+  chip:  {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 3}
+
+groups:
+  seat: {k: 0.0}
+  legs: {k: 0.0, join: 0.0}
+
+parts:
+  - group: seat
+    mat: seat
+    rot: [0, 0, 3]
+    box: {c: [0, 0.3, 0.04], half: [0.9, 0.2, 0.035], radius: 0.01}
+    regions:
+      - {where: "(np.floor(y * 22) % 3 == 0)", mat: slat}
+      - {where: "(abs(x) > 0.84) | ((y < 0.14) & (np.floor(x * 9) % 4 == 0))", mat: chip}
+  - {group: legs, mat: leg, box: {c: [-0.7, 0.32, 0.24], half: [0.04, 0.16, 0.18]}}
+  - {group: legs, mat: leg, box: {c: [0.7, 0.32, 0.24], half: [0.04, 0.16, 0.18]}}

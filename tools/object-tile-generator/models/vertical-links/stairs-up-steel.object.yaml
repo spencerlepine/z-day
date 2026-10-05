@@ -1,0 +1,40 @@
+# The foot of a bunker staircase up (the `stairs_up` link in the `steel` level style): riveted steel
+# treads with hazard-yellow nosings stepping up northward into the slot through the north wall, a dark
+# stairwell above the top step, an olive steel stringer either side. Walked into, never blocks: `box: null`.
+name: stairs-up-steel
+description: The bottom of a riveted steel bunker staircase, hazard-striped nosings, climbing up into the dark through the wall.
+cells: [1, 1]
+foot: [8, 15]
+box: null
+shadow: null
+seed: 1
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+materials:
+  shaft:    {ramp: oil_slick, bands: [9, 9, 9]}
+  tread:    {ramp: payphone-steel, bands: [-0.4, 0.1, 0.6]}
+  nose:     {ramp: fire-hydrant-yellow, bands: [-0.3, 0.2, 0.7], priority: 2}
+  stringer: {ramp: shipping-container-olive, bands: [-0.3, 0.2, 0.7], priority: 2}
+  rivet:    {ramp: payphone-steel, bands: [-0.9, -0.5, 0.0], priority: 3}
+
+groups:
+  shaft: {k: 0.0}
+  stairs: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: shaft, mat: shaft, box: {c: [0, 0.76, 0.32], half: [0.3, 0.02, 0.14]}}
+  - {group: stairs, mat: tread, box: {c: [0, 0.2, 0.045], half: [0.27, 0.09, 0.045]}}
+  - {group: stairs, mat: nose, box: {c: [0, 0.12, 0.088], half: [0.27, 0.025, 0.006]}}
+  - {group: stairs, mat: tread, box: {c: [0, 0.38, 0.135], half: [0.27, 0.09, 0.135]}}
+  - {group: stairs, mat: nose, box: {c: [0, 0.3, 0.268], half: [0.27, 0.025, 0.006]}}
+  - {group: stairs, mat: tread, box: {c: [0, 0.56, 0.225], half: [0.27, 0.09, 0.225]}}
+  - group: stairs
+    mat: stringer
+    box: {c: [-0.31, 0.42, 0.18], half: [0.04, 0.32, 0.18]}
+    regions:
+      - {where: "(x < -0.3) & (np.floor(z * 12) % 3 == 0) & (np.floor(y * 12) % 3 == 0)", mat: rivet}
+  - group: stairs
+    mat: stringer
+    box: {c: [0.31, 0.42, 0.18], half: [0.04, 0.32, 0.18]}
+    regions:
+      - {where: "(x > 0.3) & (np.floor(z * 12) % 3 == 0) & (np.floor(y * 12) % 3 == 0)", mat: rivet}

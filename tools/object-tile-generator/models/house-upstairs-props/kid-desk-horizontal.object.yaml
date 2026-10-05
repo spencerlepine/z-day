@@ -1,0 +1,45 @@
+# The kid desk (2x1): a small powder-blue painted child's desk against the wall, a crayon drawing
+# and a box of crayons on top, a little gooseneck lamp, a red chair tucked under it. Collides on
+# its footprint.
+name: kid-desk-horizontal
+description: A small powder-blue child's desk with a crayon drawing, crayons, a lamp and a red chair.
+cells: [2, 1]
+foot: [16, 14]
+box: [24, 5]
+shadow: {rx: 12, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  wood:   {ramp: upstairs-kid-paint, bands: [-0.3, 0.15, 0.6]}
+  seam:   {ramp: upstairs-kid-paint, bands: [0.8, 1.1, 1.4], priority: 2}
+  chair:  {ramp: upstairs-toy-red, bands: [-0.3, 0.15, 0.6]}
+  paper:  {ramp: sign-trailhead-paper, bands: [-0.3, 0.15, 0.6], priority: 2}
+  crayon: {ramp: upstairs-toy-yellow, bands: [-0.3, 0.15, 0.6], priority: 3}
+  scrawl: {ramp: upstairs-toy-red, bands: [-0.3, 0.15, 0.6], priority: 4}
+  lamp:   {ramp: cabin-iron, bands: [-0.3, 0.2, 0.7], priority: 2}
+
+groups:
+  desk: {k: 0.0}
+  top: {k: 0.0, join: 0.0}
+  chair: {k: 0.0, join: 0.0}
+
+parts:
+  - group: desk
+    mat: wood
+    box: {c: [0, 0.32, 0.3], half: [0.62, 0.16, 0.03], radius: 0.01}
+  - {group: desk, mat: wood, box: {c: [0.42, 0.32, 0.14], half: [0.18, 0.15, 0.14]}, regions: [{where: "(y < 0.18) & (abs(z - 0.18) < 0.012)", mat: seam}]}
+  - {group: desk, mat: wood, box: {c: [-0.57, 0.32, 0.14], half: [0.03, 0.14, 0.14]}}
+  - group: top
+    mat: paper
+    rot: [0, 0, 8]
+    box: {c: [-0.12, 0.3, 0.34], half: [0.16, 0.11, 0.008]}
+    regions:
+      - {where: "((x + 0.12)**2 + (y - 0.3)**2 < 0.004) | (abs(y - 0.24) < 0.012)", mat: scrawl}
+  - {group: top, mat: crayon, box: {c: [0.2, 0.28, 0.35], half: [0.08, 0.04, 0.02]}}
+  - {group: top, mat: lamp, cone: {a: [0.45, 0.4, 0.33], b: [0.45, 0.4, 0.55], r1: 0.025, r2: 0.02}}
+  - {group: top, mat: lamp, cone: {a: [0.45, 0.4, 0.55], b: [0.4, 0.3, 0.52], r1: 0.05, r2: 0.035}}
+  - {group: chair, mat: chair, box: {c: [-0.2, 0.06, 0.18], half: [0.14, 0.12, 0.025], radius: 0.01}}
+  - {group: chair, mat: chair, box: {c: [-0.2, 0.17, 0.28], half: [0.14, 0.02, 0.1], radius: 0.01}}
+  - {group: chair, mat: chair, box: {c: [-0.31, 0.0, 0.08], half: [0.02, 0.02, 0.08]}}
+  - {group: chair, mat: chair, box: {c: [-0.09, 0.0, 0.08], half: [0.02, 0.02, 0.08]}}

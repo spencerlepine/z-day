@@ -604,7 +604,9 @@ them like the chunk's own.
 | `trailer-park` | Residential South (edge) | 24-30 x 13-21, hedge / cinder wall, grass yard | 1-2 rows of trailers (sheds, a shanty) facing a gravel lane each, the lanes out through W + E gates |
 | `cemetery` | Residential South (edge) | 16-20 x 18-20, fieldstone / brick wall, gate S, grass yard | the church across the back, a gravel path up to its door, mausoleums round it |
 | `military-base` | Outskirts East, The Dead Zone | 22-30 x 16-26, concrete wall (heavy damage), gate S, the compound's floored yard | guard shack inside the gate, then yard rows of motor pool, barracks, Quonsets, radio shack, bunkers |
+| `army-post` | Fort Ridgeway | 26-36 x 18-28, concrete wall (heavy damage), gates W + E + S | the military base: guard shack inside the S gate, 2 rows facing a paved parade road out the W + E gates — HQ and mess hall (barracks with an entry `interiorKind`: `command` / `mess-hall`), barracks, motor pool, Quonsets, radio shack, blast bunker (armory), pillbox |
 | `downtown` | Warehouse District | 38-46 x 17, open | a 3-wide paved main street: police, fire station, clinic, gun shop, diner and storefronts facing it from the north, storefront facades (N facing) across it |
+| `junkyard` | Industrial Zone | 20-26 x 14-18, chain-link fence (`fence`), gate S, gravel yard | the scrap shanty office across the back, a gravel drive up from the gate, a shed; `district: 'junkyard'` prop families fill the yard (aisles of crushed car stacks, scrap, tires, burnt wrecks, drums, a burn barrel, oil stains) and its crates run to toolboxes / metal boxes (`containerTypes`) |
 
 - **The rectangle** is rolled from `size` and shrunk 2 at a time (height first) to its minimum until one fits:
   it and a 1-tile ring round it all free interior (unoccupied, no structure) in the region the chunk's ways in
@@ -614,6 +616,10 @@ them like the chunk's own.
 - **Walls**: a district with `walls` is a wall compound on the rectangle (`stampWallCompound` with fixed `gates`
   instead of rolled ones and no corner cut), skinned in its own material (`compound.walls`, which
   `pairCompoundWalls` leaves alone). `yard: 'grass'` clears the courtyard floor the compound plans.
+- **Fence**: a district with `fence` (`{ floor }`) is ringed in chain-link instead (`placeFenceRing`: the pens'
+  `metal_fence_*` interactables round the rectangle, open at its `gates`, the footprint floored in `floor`), recorded
+  as a compound whose `wall` is the fence cells — so the props' `COMPOUND` anchor and the compound crates line it.
+  Its free yard is handed back after the pens (`openYards`), for the props (`district` families keep to it) and crates.
 - **Lanes** (`lane: { material, width }`) are reserved before any building and floored on the plan (`plan.path`
   too, so path props line them); a gate's approach, inside and out, is reserved likewise.
 - **Buildings** are `CONFIG.buildings.sheets` sheets placed with `placeSheetBuilding` against a sub-interior (the
@@ -622,6 +628,7 @@ them like the chunk's own.
   (`back` entries: N facings across the lane); a yard with no lane opens its next row below the tallest building of
   the last. `cluster`: the `anchor` across the back of the yard (the lane is then laid up to its door), the rest
   anywhere in the yard. A `gate` entry (the guard shack) stands by the gate's approach first (`anchor: 'opening'`).
+  An entry's `interiorKind` sends its door into that house kind instead of the sheet's (the base's HQ barracks).
   Sheets a district fills to `perChunk` are dropped from the room's `art` (`remainingArt`), so there is one church.
 - **After**: the block is occupied (all but the strip inside its wall, which the containers line) and its unfloored
   ground blocked, so none of the chunk's structures, patches or painted paths (street lots' roads) run into it.
@@ -839,6 +846,7 @@ and a new one is a new profile:
 | 005 Town Center | DESERT | the desert town, `WALL` bordered (the profile's), keeps the wall pipeline exercised |
 | 007 Southern Fields | FIELD | a swamp field: the swamp's dead trees and logs |
 | 010 The Dead Zone | RIVER | a swamp crossed by a river |
+| 011 Fort Ridgeway | FIELD | the military base before the lab: the `army-post` district, military `art`, shelled concrete / gravel patches |
 
 **Groves** (`lib/area-content.mjs`) are the forest types' dense, uncrossable stands INSIDE the ring.
 The biome's own objects can't be that — inside a ring each footprint keeps a ring of walkable floor,

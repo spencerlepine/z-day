@@ -1,0 +1,49 @@
+# The hazmat-suit rack (2x2): a steel garment rack against the airlock wall, two uprights and a top rail
+# with a row of four EMPTY suit hooks (the chem suits are gone: foreshadows the chem suit), a stencilled
+# yellow CHEM SUITS plate on the rail, a slatted boot shelf at the foot with one pair of black rubber
+# boots left on it. Collides on its foot. Base for hazmat-rack-torn-horizontal and
+# hazmat-rack-toppled-horizontal.
+name: hazmat-rack-horizontal
+description: A steel hazmat-suit rack with four empty hooks, a CHEM SUITS plate and one pair of rubber boots on its shelf.
+cells: [2, 2]
+foot: [16, 30]
+box: [28, 7]
+shadow: {rx: 13, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.08, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+materials:
+  frame:  {ramp: station-steel, bands: [-0.3, 0.15, 0.6]}
+  hook:   {ramp: payphone-steel, bands: [-0.5, 0.0, 0.5], priority: 2}
+  plate:  {ramp: fire-hydrant-yellow, bands: [-0.3, 0.2, 0.7], priority: 3}
+  letter: {ramp: oil_slick, bands: [-0.3, 0.2, 0.9], priority: 4}
+  boot:   {ramp: tire-single-rubber, bands: [-0.3, 0.2, 0.7], priority: 2}
+
+groups:
+  frame: {k: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: frame, mat: frame, box: {c: [-0.85, 0.35, 0.75], half: [0.04, 0.04, 0.75]}}
+  - {group: frame, mat: frame, box: {c: [0.85, 0.35, 0.75], half: [0.04, 0.04, 0.75]}}
+  - {group: frame, mat: frame, box: {c: [0, 0.35, 1.46], half: [0.89, 0.04, 0.04]}}
+  - group: frame
+    mat: frame
+    box: {c: [0, 0.3, 0.16], half: [0.85, 0.16, 0.02]}
+    regions:
+      - {where: "(z > 0.17) & (np.floor(y * 30) % 2 == 0)", mat: hook}
+  - {group: frame, mat: frame, box: {c: [-0.85, 0.3, 0.08], half: [0.04, 0.16, 0.08]}}
+  - {group: frame, mat: frame, box: {c: [0.85, 0.3, 0.08], half: [0.04, 0.16, 0.08]}}
+  # four empty hooks off the top rail
+  - {group: bits, mat: hook, cone: {a: [-0.6, 0.3, 1.44], b: [-0.6, 0.22, 1.28], r1: 0.03, r2: 0.03}}
+  - {group: bits, mat: hook, cone: {a: [-0.2, 0.3, 1.44], b: [-0.2, 0.22, 1.28], r1: 0.03, r2: 0.03}}
+  - {group: bits, mat: hook, cone: {a: [0.2, 0.3, 1.44], b: [0.2, 0.22, 1.28], r1: 0.03, r2: 0.03}}
+  - {group: bits, mat: hook, cone: {a: [0.6, 0.3, 1.44], b: [0.6, 0.22, 1.28], r1: 0.03, r2: 0.03}}
+  - group: bits
+    mat: plate
+    box: {c: [0, 0.3, 1.46], half: [0.24, 0.01, 0.07]}
+    regions:
+      - {where: "(y < 0.3) & (abs(z - 1.46) < 0.02) & (abs(x) < 0.19) & (np.floor(x * 30) % 3 != 0)", mat: letter}
+  # the one pair of rubber boots left on the shelf
+  - {group: bits, mat: boot, box: {c: [0.38, 0.32, 0.3], half: [0.06, 0.08, 0.13], radius: 0.03}}
+  - {group: bits, mat: boot, box: {c: [0.52, 0.32, 0.3], half: [0.06, 0.08, 0.13], radius: 0.03}}

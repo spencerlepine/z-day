@@ -54,11 +54,11 @@ describe('tile gid blocks', () => {
     }
   });
 
-  // Ground terrain owns [1001, 3001): one 20-gid sheet per material (see "GID allocation" in
+  // Ground terrain owns [1001, 3201): one 20-gid sheet per material (see "GID allocation" in
   // generate-maps.mjs), so terrain can grow without ever running into an object sheet. `rocks` is
   // the legacy 64×64 decor sheet at 3205, not a terrain.
   it('keep ground terrain inside its reserved block, and everything else out of it', () => {
-    const GROUND = { first: 1001, end: 3001 };
+    const GROUND = { first: 1001, end: 3201 };
     for (const b of blocks()) {
       const isTerrain = b.name.startsWith('tilesets.json:') && b.name !== 'tilesets.json:rocks';
       const inside = b.first >= GROUND.first && b.first + b.count <= GROUND.end;

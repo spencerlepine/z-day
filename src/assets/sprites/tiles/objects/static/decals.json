@@ -289,6 +289,118 @@
           "solid": false
         }
       }
+    },
+    "manhole-closed": {
+      "description": "A round cast-iron manhole cover with raised bosses, flush in a ring of concrete.",
+      "position": {
+        "x": 10,
+        "y": 0
+      },
+      "size": {
+        "x": 1,
+        "y": 1
+      },
+      "footprint": [],
+      "tiles": {
+        "decals-10-0": {
+          "name": "manhole-closed-0-0",
+          "gid": 46411,
+          "minimapColor": "#3a3a38",
+          "position": {
+            "x": 160,
+            "y": 0
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": false
+        }
+      }
+    },
+    "manhole-closed-rusted": {
+      "description": "A rust-eaten cast-iron manhole cover in a ring of concrete.",
+      "position": {
+        "x": 11,
+        "y": 0
+      },
+      "size": {
+        "x": 1,
+        "y": 1
+      },
+      "footprint": [],
+      "tiles": {
+        "decals-11-0": {
+          "name": "manhole-closed-rusted-0-0",
+          "gid": 46412,
+          "minimapColor": "#4a3a2e",
+          "position": {
+            "x": 176,
+            "y": 0
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": false
+        }
+      }
+    },
+    "storm-drain-grate": {
+      "description": "A rectangular cast-iron storm-drain grate in a concrete frame, flush with the road.",
+      "position": {
+        "x": 12,
+        "y": 0
+      },
+      "size": {
+        "x": 1,
+        "y": 1
+      },
+      "footprint": [],
+      "tiles": {
+        "decals-12-0": {
+          "name": "storm-drain-grate-0-0",
+          "gid": 46413,
+          "minimapColor": "#3a3a38",
+          "position": {
+            "x": 192,
+            "y": 0
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": false
+        }
+      }
+    },
+    "storm-drain-grate-rusted": {
+      "description": "A rust-eaten cast-iron storm-drain grate in a concrete frame.",
+      "position": {
+        "x": 13,
+        "y": 0
+      },
+      "size": {
+        "x": 1,
+        "y": 1
+      },
+      "footprint": [],
+      "tiles": {
+        "decals-13-0": {
+          "name": "storm-drain-grate-rusted-0-0",
+          "gid": 46414,
+          "minimapColor": "#4a3a2e",
+          "position": {
+            "x": 208,
+            "y": 0
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": false
+        }
+      }
     }
   }
 }

@@ -1,0 +1,17 @@
+# The server rack row gutted (3x2): server-rack-row-horizontal stripped for parts — two cabinets gutted
+# (doors torn off, units pulled, cut cables hanging), the middle one left dark. Same cells and colliders.
+name: server-rack-row-gutted-horizontal
+description: A row of three server cabinets stripped for parts, doors torn off, cut cables hanging, one left dark.
+cells: [3, 2]
+instances:
+  - include: server-rack-gutted.object.yaml
+    foot: [8, 30]
+    stretch: [1.35, 1, 1]
+  - include: server-rack-dead.object.yaml
+    foot: [24, 30]
+    stretch: [1.35, 1, 1]
+    seed: 2
+  - include: server-rack-gutted.object.yaml
+    foot: [40, 30]
+    stretch: [1.35, 1, 1]
+    seed: 3

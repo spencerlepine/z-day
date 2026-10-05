@@ -195,6 +195,12 @@ ramps:
   trailer-plastic:   [[60, 61, 58], [86, 87, 82], [112, 112, 104], [136, 135, 124]]           # dusty yellowed-white storage-drawer plastic
   trailer-laminate:  [[54, 42, 30], [78, 62, 44], [104, 84, 60], [128, 106, 78]]              # pale faux-oak laminate, peeling
   trailer-blanket:   [[56, 46, 30], [80, 66, 42], [104, 88, 56], [126, 108, 72]]              # faded mustard-brown afghan blanket
+  # --- two-story house upstairs (house-upstairs-props sheet): kid bedroom, landing, attic ladder
+  upstairs-kid-paint:  [[42, 50, 58], [60, 70, 80], [82, 94, 102], [106, 116, 120]]           # chipped powder-blue painted kid furniture
+  upstairs-kid-quilt:  [[34, 48, 48], [46, 64, 62], [62, 84, 78], [84, 104, 94]]              # faded teal rocket-print comforter
+  upstairs-toy-red:    [[66, 34, 30], [94, 48, 40], [120, 66, 50], [140, 88, 66]]             # sun-faded toy red plastic / paint
+  upstairs-toy-yellow: [[72, 62, 34], [102, 88, 46], [128, 112, 62], [150, 134, 82]]          # dulled toy yellow plastic / paint
+  upstairs-hatch-dark: [[16, 15, 13], [22, 20, 18], [30, 27, 24]]                             # unlit attic void through the ceiling hatch
   # --- cabin furniture (cabin-furniture sheet): hand-built pine furniture, cast iron, wool and burlap
   cabin-pine:        [[52, 38, 26], [78, 57, 37], [104, 78, 51], [128, 99, 66]]               # smoke-darkened knotty pine
   cabin-iron:        [[28, 28, 28], [40, 39, 38], [55, 53, 50], [74, 71, 66]]                 # sooty cast-iron stove black
@@ -210,6 +216,11 @@ ramps:
   retail-rack:       [[66, 40, 28], [94, 58, 36], [120, 78, 48], [142, 100, 64]]              # chipped safety-orange pallet-rack uprights
   retail-goods-teal: [[30, 46, 46], [42, 64, 62], [58, 84, 80], [80, 106, 98]]                # faded teal / green packaging
   retail-goods-plum: [[46, 32, 42], [66, 44, 58], [88, 60, 76], [110, 82, 94]]                # faded purple-plum VHS / box art
+  retail-arcade-glow:    [[44, 42, 72], [62, 60, 100], [90, 88, 128]]                         # dim violet-blue attract-mode phosphor on backup power
+  retail-arcade-marquee: [[92, 76, 50], [124, 102, 64], [152, 128, 84]]                       # dim amber backlit arcade marquee / backglass
+  retail-plush:      [[76, 50, 58], [104, 70, 78], [130, 94, 98], [150, 118, 118]]            # faded dusty-pink prize plush / ticket stock
+  retail-detergent:  [[82, 50, 28], [112, 70, 36], [140, 94, 48], [160, 118, 64]]             # sun-faded detergent orange
+  retail-cubicle:    [[44, 48, 56], [62, 68, 76], [84, 90, 96], [106, 110, 112]]              # dusty grey-blue office partition fabric
   # --- motel furniture (motel-furniture sheet): cheap motel fittings, luggage, the office's desk and soda machine
   motel-walnut:      [[40, 30, 26], [58, 43, 35], [80, 60, 46], [100, 78, 60]]                # dark faux-walnut motel laminate
   motel-luggage:     [[50, 34, 36], [72, 48, 50], [96, 66, 64], [118, 86, 80]]                # scuffed oxblood hardshell suitcase
@@ -266,6 +277,9 @@ ramps:
   # --- medical props (medical-props sheet): hospital beds, gurneys, med cabinets, scale, biohazard bins, screens
   medical-curtain:   [[52, 62, 56], [74, 86, 76], [98, 110, 96], [122, 132, 116]]             # faded institutional sea-green privacy curtain
   medical-vinyl:     [[30, 40, 40], [42, 56, 56], [58, 74, 72], [78, 94, 90]]                 # cracked dark teal exam-table vinyl
+  medical-epoxy:     [[36, 38, 38], [52, 55, 54], [70, 74, 71], [92, 96, 90]]                 # scarred charcoal epoxy-resin lab bench top
+  medical-glass-green: [[44, 58, 48], [62, 82, 64], [86, 106, 82], [112, 130, 104]]          # dirty green lab glassware, murky reagent
+  medical-glass-amber: [[72, 52, 30], [100, 74, 40], [128, 98, 56], [152, 124, 80]]          # grimy amber reagent bottle glass
   # --- clinic props (clinic-props sheet): operating table + lamp, waiting chairs, reception desk, x-ray viewer
   clinic-seat:       [[58, 36, 26], [84, 52, 34], [110, 70, 46], [134, 92, 62]]               # faded burnt-orange 90s waiting-room vinyl
   clinic-drape:      [[32, 44, 54], [44, 60, 72], [60, 80, 92], [82, 102, 110]]               # dull surgical blue-green drape cloth
@@ -284,6 +298,10 @@ ramps:
   # --- factory props (factory-props sheet): stamping press, lathe, injection molder, drill press, conveyors, consoles
   factory-machine:   [[34, 42, 38], [50, 60, 54], [70, 82, 72], [94, 104, 92]]                # chipped grey-green machine-tool enamel
   factory-chips:     [[70, 72, 70], [104, 106, 102], [140, 140, 132]]                         # bright swarf / machined steel parts
+  # --- power plant props (power-plant-props sheet): turbines, reactor consoles, sludge vats, radioactive barrels, workstations
+  power-turbine:     [[34, 42, 46], [50, 61, 66], [70, 83, 86], [94, 106, 106]]               # chipped utility blue-grey turbine casing enamel
+  power-sludge-glow: [[50, 74, 28], [74, 108, 36], [106, 146, 50], [144, 180, 74]]            # the radioactive sludge's sickly glow (static, unlit art)
+  power-drum-yellow: [[68, 56, 26], [100, 84, 34], [132, 112, 46], [158, 138, 64]]            # chipped hazard-yellow waste drum paint
   # --- ruin props (ruin-props sheet): rubble, fallen slabs and beams, burnt / dusty furniture husks, sandbag nests
   ruin-brick:        [[52, 32, 27], [76, 46, 36], [100, 62, 46], [122, 82, 62]]               # soot-dulled red clay brick
   ruin-dust:         [[66, 63, 57], [92, 88, 79], [118, 113, 101], [140, 134, 120]]           # pale plaster / concrete dust over everything
@@ -293,6 +311,12 @@ ramps:
   lab-suitcase-tan:  [[60, 48, 36], [86, 70, 50], [112, 92, 66], [136, 116, 86]]              # scuffed tan vinyl suitcase
   lab-trunk:         [[30, 38, 34], [42, 52, 46], [56, 68, 58], [74, 86, 72]]                 # faded bottle-green canvas steamer trunk
   lab-belt:          [[48, 26, 28], [70, 36, 36], [92, 50, 46]]                               # dull maroon retractable queue belt
+  # --- Level 3 experiment lab props (lab-l3-props sheet): specimen tanks, growing tubes, cages, chemical stores
+  lab-fluid:         [[30, 48, 42], [42, 64, 54], [56, 84, 66], [76, 104, 80]]                # murky preservative fluid, sick grey-green
+  lab-specimen:      [[66, 68, 54], [92, 94, 74], [120, 118, 92], [144, 140, 110]]            # pallid bloated dead flesh seen through the fluid
+  lab-glass:         [[64, 80, 80], [94, 110, 108], [128, 142, 136]]                          # grimy tank glass edge and highlight
+  lab-embryo:        [[72, 44, 46], [102, 64, 62], [130, 88, 80], [152, 112, 98]]             # raw pink-grey fetal organism flesh
+  lab-rat:           [[70, 66, 58], [100, 95, 84], [130, 124, 110], [156, 150, 134]]          # dingy off-white albino lab rat fur
   # --- roadside signs (motel-sign-*, diner-sign-*): boards reuse picket-fence-paint / medical-vinyl / tank-wreck-char
   roadside-neon-dead-red:  [[66, 38, 36], [92, 54, 50], [116, 72, 64], [136, 92, 80]]          # unlit, dust-filmed red neon tube
   roadside-neon-dead-pink: [[78, 60, 58], [106, 84, 80], [132, 108, 100], [152, 128, 116]]     # unlit, sun-bleached pink-white neon tube
@@ -301,5 +325,12 @@ ramps:
   ambulance-stripe:  [[58, 32, 28], [84, 44, 36], [108, 58, 44], [128, 76, 58]]               # muted rust-red reflective side stripe
   # --- tarp lean-to (tarp-lean-to-*, woods-props sheet): poles reuse dead_wood, guy lines traffic-cone-band
   woods-tarp-blue:   [[30, 36, 42], [42, 51, 60], [56, 68, 78], [74, 87, 95]]                 # sun-faded, grimed blue poly tarp (the shanty's tarp_blue)
+  # --- open graves / grave mounds (open-grave-*, grave-mound-*, cemetery sheet): shovel reuses dead_wood / lamp_post_rust
+  grave-earth:       [[44, 34, 26], [64, 50, 37], [86, 68, 50], [108, 88, 66]]                # fresh-turned wet clay earth, warmer than the dirt ground
+  grave-pit:         [[26, 23, 20], [34, 30, 26], [44, 38, 32]]                               # the dark damp bottom of a dug grave
+
+  # --- wrought-iron fences (iron-fence-*, fences sheet): black-painted cemetery railings, chipped (rust from lamp_post_rust)
+  iron-fence-paint: [[38, 38, 40], [54, 54, 56], [74, 73, 72], [98, 96, 92]]                 # worn, rain-dulled black paint on iron
+
 singles:
   moss:          [70, 78, 52]

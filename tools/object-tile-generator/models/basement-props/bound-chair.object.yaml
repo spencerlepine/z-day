@@ -1,0 +1,35 @@
+# The creepy basement's chair (1x1): a plain wooden kitchen chair alone in the middle of the floor,
+# lengths of rope still knotted round its arms and legs, cut loose, a dark dried stain spread under it.
+# No figure, no gore beyond the stain. Collides on a small foot.
+name: bound-chair
+description: A lone wooden chair with cut ropes still knotted round its legs, a dark dried stain beneath it.
+cells: [1, 1]
+foot: [8, 13]
+box: [9, 4]
+shadow: {rx: 5, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  stain: {ramp: church-blood, bands: [-0.3, 0.2]}
+  wood:  {ramp: cabin-pine, bands: [-0.3, 0.15, 0.6]}
+  rope:  {ramp: barn-twine, bands: [-0.3, 0.2], priority: 3}
+
+groups:
+  stain: {k: 0.0}
+  chair: {k: 0.0}
+  rope: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: stain, mat: stain, ellipsoid: {c: [0.04, 0.14, 0.0], r: [0.26, 0.16, 0.012]}, noise: {amp: 0.04, freq: 9}}
+  - {group: chair, mat: wood, box: {c: [-0.18, 0.04, 0.2], half: [0.03, 0.03, 0.2]}}
+  - {group: chair, mat: wood, box: {c: [0.18, 0.04, 0.2], half: [0.03, 0.03, 0.2]}}
+  - {group: chair, mat: wood, box: {c: [-0.18, 0.32, 0.32], half: [0.03, 0.03, 0.32]}}
+  - {group: chair, mat: wood, box: {c: [0.18, 0.32, 0.32], half: [0.03, 0.03, 0.32]}}
+  - {group: chair, mat: wood, box: {c: [0, 0.2, 0.42], half: [0.22, 0.19, 0.025]}}
+  - {group: chair, mat: wood, box: {c: [0, 0.32, 0.57], half: [0.2, 0.025, 0.06]}}
+  - {group: rope, mat: rope, box: {c: [-0.18, 0.04, 0.14], half: [0.045, 0.045, 0.03]}}
+  - {group: rope, mat: rope, box: {c: [0.18, 0.04, 0.12], half: [0.045, 0.045, 0.03]}}
+  - {group: rope, mat: rope, box: {c: [0.18, 0.32, 0.5], half: [0.045, 0.045, 0.03]}}
+  - {group: rope, mat: rope, cone: {a: [0.18, 0.04, 0.1], b: [0.26, 0.02, 0.01], r1: 0.015, r2: 0.015}}
+  - {group: rope, mat: rope, cone: {a: [-0.18, 0.04, 0.12], b: [-0.25, 0.12, 0.01], r1: 0.015, r2: 0.015}}

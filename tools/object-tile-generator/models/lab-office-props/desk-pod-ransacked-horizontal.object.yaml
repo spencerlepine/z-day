@@ -1,0 +1,13 @@
+# The desk pod ransacked (2x2): desk-pod-horizontal gone through — both terminals smashed, drawers
+# yanked, printout and binders strewn round the pod. Same cells and colliders.
+name: desk-pod-ransacked-horizontal
+description: Two back-to-back lab office desks ransacked, both CRTs smashed, printout and binders strewn on the floor.
+cells: [2, 2]
+instances:
+  - include: research-desk-ransacked-horizontal.object.yaml
+    foot: [16, 15]
+    turn: 180
+    pivot: [0, 0.3]
+  - include: research-desk-ransacked-horizontal.object.yaml
+    foot: [16, 31]
+    seed: 2

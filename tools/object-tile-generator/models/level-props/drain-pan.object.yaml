@@ -1,0 +1,29 @@
+# An oil drain pan (1x1): a round, shallow galvanized drain pan left on the shop floor, brim-full of
+# black used motor oil, a drip run down its side. Low; collides on its footprint.
+name: drain-pan
+description: A round galvanized oil drain pan full of black used motor oil.
+cells: [1, 1]
+foot: [8, 14]
+box: [10, 5]
+shadow: {rx: 6, ry: 2, dy: -2}
+seed: 1
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  steel: {ramp: trash-can-steel, bands: [-0.3, 0.15, 0.6]}
+  oil:   {ramp: oil_slick, bands: [0.9, 0.95, 0.98], priority: 2}
+  sheen: {ramp: oil_slick, bands: [-0.9, -0.8, -0.7], priority: 3}
+  drip:  {ramp: oil_slick, bands: [9, 9, 9], priority: 3}
+
+groups:
+  pan: {k: 0.0}
+
+parts:
+  - group: pan
+    mat: steel
+    ellipsoid: {c: [0, 0.32, 0.03], r: [0.38, 0.36, 0.09]}
+    regions:
+      - {where: "(abs(x - 0.14) < 0.02) & (y < 0.05) & (z < 0.06)", mat: drip}
+      - {where: "((x / 0.31) ** 2 + ((y - 0.32) / 0.29) ** 2 < 1) & (z < 0.115)", mat: oil}
+      - {where: "((x / 0.31) ** 2 + ((y - 0.32) / 0.29) ** 2 < 1) & (z < 0.115) & (abs((x + 0.06) * 0.6 + (y - 0.4)) < 0.025)", mat: sheen}
+  - {group: pan, mat: steel, op: subtract, ellipsoid: {c: [0, 0.32, 0.16], r: [0.33, 0.31, 0.09]}}

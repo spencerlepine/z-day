@@ -1,0 +1,40 @@
+# The centrifuge, broken (1x1): centrifuge wrenched open — the domed lid torn off its hinge and lying
+# beside it, the rotor bared with smashed sample tubes, the control strip dead and a slick of green
+# sample fluid and blood run out under it. Collides on its foot.
+name: centrifuge-broken
+description: A broken enamel centrifuge, the lid torn off beside it, the rotor bared with smashed tubes, sample fluid and blood spilt.
+cells: [1, 1]
+foot: [8, 14]
+box: [12, 7]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.08, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+materials:
+  body:  {ramp: house-enamel, bands: [-0.3, 0.15, 0.6]}
+  lid:   {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7]}
+  panel: {ramp: cabin-iron, bands: [-0.3, 0.2, 0.7], priority: 2}
+  dial:  {ramp: house-porcelain, bands: [-0.3, 0.2, 0.7], priority: 3}
+  glass: {ramp: lab-glass, bands: [-0.2, 0.5], priority: 3}
+  fluid: {ramp: lab-fluid, bands: [-0.3, 0.15, 0.6], priority: 2}
+  blood: {ramp: church-blood, bands: [-0.2, 0.5], priority: 3}
+
+groups:
+  body: {k: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  - group: body
+    mat: body
+    box: {c: [-0.06, 0.26, 0.2], half: [0.32, 0.24, 0.2], radius: 0.05}
+    regions:
+      - {where: "(z > 0.36) & (((x + 0.06) ** 2 + (y - 0.26) ** 2) < 0.2 ** 2)", mat: panel}
+  - {group: bits, mat: lid, cone: {a: [-0.06, 0.26, 0.38], b: [-0.06, 0.26, 0.44], r1: 0.03, r2: 0.03}}
+  - {group: bits, mat: lid, box: {c: [-0.06, 0.26, 0.42], half: [0.16, 0.025, 0.012]}, rot: [0, 0, 30]}
+  - {group: bits, mat: glass, cone: {a: [0.06, 0.3, 0.42], b: [0.1, 0.34, 0.47], r1: 0.02, r2: 0.02}}
+  - {group: bits, mat: panel, box: {c: [-0.06, 0.0, 0.28], half: [0.24, 0.012, 0.07]}}
+  - {group: bits, mat: dial, ellipsoid: {c: [-0.16, -0.02, 0.29], r: [0.045, 0.015, 0.045]}}
+  - {group: bits, mat: lid, ellipsoid: {c: [0.33, 0.36, 0.05], r: [0.12, 0.2, 0.05]}, rot: [0, 0, 0]}
+  - {group: bits, mat: fluid, ellipsoid: {c: [0.1, 0.0, 0.0], r: [0.28, 0.06, 0.015]}}
+  - {group: bits, mat: blood, ellipsoid: {c: [-0.2, 0.0, 0.0], r: [0.12, 0.05, 0.016]}}
+  - {group: bits, mat: glass, ellipsoid: {c: [0.3, 0.04, 0.01], r: [0.03, 0.02, 0.012]}}

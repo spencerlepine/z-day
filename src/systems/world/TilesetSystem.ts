@@ -75,6 +75,8 @@
  *    too coarse: a nine-slice fence or wall is one tile thick, so its side runs block
  *    a 5px vertical strip and its top run a 6px strip at the base. A box whose `y` is
  *    above 0 is also what makes a tile walk-behind — see `getDepthBaseline`.
+ *  - `deck: true` on a tile makes it a walkable deck over water (a dock): the liquid tile
+ *    under it in the same cell stops blocking — see `isDeck` / `MapSystem.getSolidGrid`.
  *  - `name`/`description` on a tile or object are documentation for humans and agents.
  *    Nothing reads them at runtime.
  */
@@ -142,6 +144,8 @@ interface TilesetDef {
    * `liquid`, because a tree sheet is trees throughout. See `MapSystem.getStrongProjectileSolidGrid`.
    */
   strongBulletCanPenetrate?: boolean;
+  /** Gids of walkable decks (a dock) — see `ObjectTileDef.deck`. Object sheets only. */
+  decks?: number[];
   /**
    * Tiles that animate. `image` is a frames sheet in this tileset's tile size, sliced
    * left-to-right, top-to-bottom; each `tiles` entry maps a GLOBAL id to its frame indices
@@ -189,6 +193,11 @@ interface ObjectTileDef {
    * `ColliderRule`.
    */
   solid: boolean | TileCollider | TileCollider[];
+  /**
+   * A walkable deck over water (a dock plank): a liquid tile in the same cell stops blocking and
+   * stops reading as water. Only clears liquid — a wall or an object's collider still blocks.
+   */
+  deck?: boolean;
   /** Documentation only — never read at runtime. */
   name?: string;
   description?: string;
@@ -255,9 +264,11 @@ function isObjectSheet(sheet: unknown): sheet is ObjectSheetDef {
  */
 function objectSheetToTileset(sheet: ObjectSheetDef): TilesetDef {
   const colliders: Record<string, ColliderRule> = {};
+  const decks: number[] = [];
 
   for (const object of Object.values(sheet.objects)) {
     for (const tile of Object.values(object.tiles)) {
+      if (tile.deck) decks.push(tile.gid);
       if (tile.solid === true) {
         colliders[String(tile.gid)] = true;
       } else if (tile.solid) {
@@ -276,6 +287,7 @@ function objectSheetToTileset(sheet: ObjectSheetDef): TilesetDef {
     firstgid: sheet.firstgid,
     colliders,
     strongBulletCanPenetrate: sheet.strongBulletCanPenetrate,
+    decks,
   };
 }
 
@@ -288,6 +300,7 @@ interface LoadedTileset extends TilesetDef {
    * cannot disagree about whether a tile blocks.
    */
   colliderMap: Map<number, TileCollider[] | null>;
+  deckSet: Set<number>;
 }
 
 export class TilesetSystem {
@@ -406,6 +419,7 @@ export class TilesetSystem {
           rule === true ? null : Array.isArray(rule) ? rule : [rule],
         ])
       ),
+      deckSet: new Set(def.decks),
     });
     this.loading.delete(def.name);
   }
@@ -485,6 +499,11 @@ export class TilesetSystem {
    */
   isLiquid(gid: number): boolean {
     return this.gidToTileset(gid)?.liquid === true;
+  }
+
+  /** Whether a tile id is a walkable deck over water — see `ObjectTileDef.deck`. */
+  isDeck(gid: number): boolean {
+    return this.gidToTileset(gid)?.deckSet.has(gid) ?? false;
   }
 
   /** Whether a strong bullet passes through this tile — see `strongBulletCanPenetrate`. */

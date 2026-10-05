@@ -1,0 +1,50 @@
+# The basement storage shelf (2x2) picked over: the same plank unit, one taped carton, a paint can,
+# a jar and a crushed box left. Collides on its footprint (bottom row).
+name: storage-shelf-sparse
+description: A rough plank basement shelf picked nearly bare, one carton, a can, a jar and a flattened box left.
+cells: [2, 2]
+foot: [16, 29]
+box: [30, 8]
+shadow: {rx: 14, ry: 2, dy: -2}
+seed: 2
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  wood:   {ramp: farm-fence-plank, bands: [-0.3, 0.15, 0.6]}
+  post:   {ramp: farm-fence-stake, bands: [-0.3, 0.15, 0.6]}
+  card:   {ramp: loot-cardboard-kraft, bands: [-0.3, 0.15, 0.6], priority: 2}
+  tape:   {ramp: sign-trailhead-paper, bands: [-0.3, 0.15, 0.6], priority: 3}
+  tote:   {ramp: fire-hydrant-red, bands: [-0.3, 0.2, 0.7], priority: 2}
+  green:  {ramp: dumpster-green, bands: [-0.3, 0.2, 0.7], priority: 2}
+  can:    {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 2}
+  jar:    {ramp: cellar-jar-peach, bands: [-0.3, 0.2, 0.7], priority: 2}
+
+groups:
+  shelf: {k: 0.0}
+  goods: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: shelf, mat: post, box: {c: [-0.88, 0.1, 0.68], half: [0.04, 0.04, 0.68]}}
+  - {group: shelf, mat: post, box: {c: [-0.88, 0.48, 0.68], half: [0.04, 0.04, 0.68]}}
+  - {group: shelf, mat: post, box: {c: [0.88, 0.1, 0.68], half: [0.04, 0.04, 0.68]}}
+  - {group: shelf, mat: post, box: {c: [0.88, 0.48, 0.68], half: [0.04, 0.04, 0.68]}}
+  - {group: shelf, mat: wood, box: {c: [0, 0.29, 0.08], half: [0.9, 0.22, 0.025]}}
+  - {group: shelf, mat: wood, box: {c: [0, 0.29, 0.52], half: [0.9, 0.22, 0.025]}}
+  - {group: shelf, mat: wood, box: {c: [0, 0.29, 0.96], half: [0.9, 0.22, 0.025]}}
+  - group: goods
+    mat: card
+    box: {c: [-0.58, 0.28, 0.27], half: [0.26, 0.18, 0.16], radius: 0.01}
+    regions:
+      - {where: "abs(x - -0.58) < 0.025", mat: tape}
+  - {group: goods, mat: can, cone: {a: [0.5, 0.26, 0.105], b: [0.5, 0.26, 0.185], r1: 0.06, r2: 0.06}}
+  - {group: goods, mat: jar, cone: {a: [-0.24, 0.26, 0.545], b: [-0.24, 0.26, 0.665], r1: 0.06, r2: 0.06}}
+  - group: goods
+    mat: card
+    box: {c: [0.56, 0.24, 0.6], half: [0.2, 0.15, 0.06], radius: 0.01}
+    rot: [0, 0, 24]
+  - group: goods
+    mat: card
+    box: {c: [0.36, 0.28, 1.12], half: [0.22, 0.16, 0.11], radius: 0.01}
+    rot: [0, 0, -10]
+    regions:
+      - {where: "abs(x - 0.36) < 0.025", mat: tape}

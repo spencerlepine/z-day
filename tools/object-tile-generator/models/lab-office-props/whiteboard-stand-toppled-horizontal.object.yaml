@@ -1,0 +1,36 @@
+# The rolling whiteboard knocked over (2x1): whiteboard-stand toppled flat onto the floor, face up, its
+# formulas smeared half away by boots, the A-frame legs splayed and one caster snapped off. Collides on
+# its footprint.
+name: whiteboard-stand-toppled-horizontal
+description: A rolling whiteboard knocked flat on the floor, its marker formulas smeared by boots, the steel legs splayed.
+cells: [2, 1]
+foot: [16, 15]
+box: [28, 8]
+shadow: {rx: 14, ry: 2, dy: -2}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.15, threshold: 0.3}}
+
+materials:
+  frame:  {ramp: church-pipe, bands: [-0.3, 0.2, 0.7]}
+  board:  {ramp: house-porcelain, bands: [-0.3, 0.1, 0.5]}
+  blue:   {ramp: military-flag-navy, bands: [-0.3, 0.2, 0.7], priority: 2}
+  smear:  {ramp: house-grime, bands: [-0.3, 0.15, 0.6], priority: 3}
+  caster: {ramp: radio-panel, bands: [-0.3, 0.2, 0.7], priority: 2}
+
+groups:
+  stand: {k: 0.0}
+  board: {k: 0.0, join: 0.0}
+
+parts:
+  - group: board
+    mat: board
+    rot: [0, 0, -40]
+    box: {c: [0, 0.3, 0.14], half: [0.8, 0.24, 0.02]}
+    regions:
+      - {where: "(abs(abs(x) - 0.81) < 0.02) | (abs(abs(y - 0.3) - 0.23) < 0.02)", mat: frame}
+      - {where: "(x < 0.3) & (x > -0.7) & ((abs(y - 0.42) < 0.025) | (abs(y - 0.3) < 0.025) | (abs(y - 0.18) < 0.025)) & (np.abs(np.sin(x * 38)) > 0.35)", mat: blue}
+      - {where: "(np.abs(np.sin(x * 5 + y * 7)) < 0.12) & (x > -0.3) & (x < 0.5)", mat: smear}
+  # splayed legs and a caster rolled loose
+  - {group: stand, mat: frame, rot: [0, 30, 0], box: {c: [-0.8, 0.42, 0.04], half: [0.025, 0.16, 0.025]}}
+  - {group: stand, mat: frame, rot: [0, -20, 0], box: {c: [0.8, 0.22, 0.04], half: [0.025, 0.16, 0.025]}}
+  - {group: stand, mat: caster, ellipsoid: {c: [0.55, 0.06, 0.03], r: [0.03, 0.03, 0.03]}}

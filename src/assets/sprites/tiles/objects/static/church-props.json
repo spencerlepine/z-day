@@ -6,7 +6,7 @@
   "tileHeight": 16,
   "size": {
     "x": 16,
-    "y": 6
+    "y": 7
   },
   "firstgid": 99501,
   "objects": {
@@ -2222,6 +2222,240 @@
             "y": 16
           },
           "solid": false
+        }
+      }
+    },
+    "church-bell": {
+      "description": "A big verdigris-bronze church bell hung from a dark oak headstock in a heavy timber bell frame, the rope wheel at its side.",
+      "position": {
+        "x": 3,
+        "y": 5
+      },
+      "size": {
+        "x": 2,
+        "y": 2
+      },
+      "footprint": [
+        {
+          "x": 2,
+          "y": 19,
+          "width": 28,
+          "height": 10
+        }
+      ],
+      "tiles": {
+        "church-props-3-5": {
+          "name": "church-bell-0-0",
+          "gid": 99584,
+          "minimapColor": "#3a2a24",
+          "position": {
+            "x": 48,
+            "y": 80
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 2,
+            "y": 19,
+            "width": 28,
+            "height": 10
+          }
+        },
+        "church-props-4-5": {
+          "name": "church-bell-1-0",
+          "gid": 99585,
+          "minimapColor": "#3a2a24",
+          "position": {
+            "x": 64,
+            "y": 80
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -14,
+            "y": 19,
+            "width": 28,
+            "height": 10
+          }
+        },
+        "church-props-3-6": {
+          "name": "church-bell-0-1",
+          "gid": 99600,
+          "minimapColor": "#3a2a24",
+          "position": {
+            "x": 48,
+            "y": 96
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 2,
+            "y": 3,
+            "width": 28,
+            "height": 10
+          }
+        },
+        "church-props-4-6": {
+          "name": "church-bell-1-1",
+          "gid": 99601,
+          "minimapColor": "#3a2a24",
+          "position": {
+            "x": 64,
+            "y": 96
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -14,
+            "y": 3,
+            "width": 28,
+            "height": 10
+          }
+        }
+      }
+    },
+    "church-bell-fallen": {
+      "description": "A verdigris-bronze church bell fallen from its broken headstock, cracked and tipped on its side on the belfry planks.",
+      "position": {
+        "x": 5,
+        "y": 5
+      },
+      "size": {
+        "x": 2,
+        "y": 2
+      },
+      "footprint": [
+        {
+          "x": 2,
+          "y": 19,
+          "width": 28,
+          "height": 10
+        }
+      ],
+      "tiles": {
+        "church-props-5-5": {
+          "name": "church-bell-fallen-0-0",
+          "gid": 99586,
+          "minimapColor": "#3a2a24",
+          "position": {
+            "x": 80,
+            "y": 80
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 2,
+            "y": 19,
+            "width": 28,
+            "height": 10
+          }
+        },
+        "church-props-6-5": {
+          "name": "church-bell-fallen-1-0",
+          "gid": 99587,
+          "minimapColor": "#3a2a24",
+          "position": {
+            "x": 96,
+            "y": 80
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -14,
+            "y": 19,
+            "width": 28,
+            "height": 10
+          }
+        },
+        "church-props-5-6": {
+          "name": "church-bell-fallen-0-1",
+          "gid": 99602,
+          "minimapColor": "#3a2a24",
+          "position": {
+            "x": 80,
+            "y": 96
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 2,
+            "y": 3,
+            "width": 28,
+            "height": 10
+          }
+        },
+        "church-props-6-6": {
+          "name": "church-bell-fallen-1-1",
+          "gid": 99603,
+          "minimapColor": "#3a2a24",
+          "position": {
+            "x": 96,
+            "y": 96
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -14,
+            "y": 3,
+            "width": 28,
+            "height": 10
+          }
+        }
+      }
+    },
+    "bell-rope-coil": {
+      "description": "A coiled hemp bell rope on the planks, its striped red, cream and navy woollen sally lying across it.",
+      "position": {
+        "x": 0,
+        "y": 5
+      },
+      "size": {
+        "x": 1,
+        "y": 1
+      },
+      "footprint": [
+        {
+          "x": 3,
+          "y": 9,
+          "width": 10,
+          "height": 5
+        }
+      ],
+      "tiles": {
+        "church-props-0-5": {
+          "name": "bell-rope-coil-0-0",
+          "gid": 99581,
+          "minimapColor": "#3a2a24",
+          "position": {
+            "x": 0,
+            "y": 80
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 3,
+            "y": 9,
+            "width": 10,
+            "height": 5
+          }
         }
       }
     }

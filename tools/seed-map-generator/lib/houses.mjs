@@ -15,11 +15,15 @@ export const HOUSE_ZONES = ['living', 'kitchen', 'bedroom', 'bathroom'];
 const HOUSE_KINDS = { house: 'houseInteriors', trailer: 'trailerInteriors', cabin: 'cabinInteriors', garage: 'garageInteriors', storefront: 'storefrontInteriors',
   motel: 'motelInteriors', 'motel-office': 'motelOfficeInteriors', 'cabin-shed': 'cabinInteriors', kiosk: 'kioskInteriors',
   farmhouse: 'farmhouseInteriors', 'ranger-station': 'rangerInteriors', shanty: 'shantyInteriors', diner: 'dinerInteriors',
-  greenhouse: 'greenhouseInteriors', boathouse: 'boathouseInteriors', 'stilt-shack': 'stiltShackInteriors', church: 'churchInteriors', mausoleum: 'mausoleumInteriors', barracks: 'barracksInteriors', 'mess-hall': 'messHallInteriors', 'radio-shack': 'radioShackInteriors', 'pump-house': 'pumpHouseInteriors', quonset: 'quonsetInteriors',
-  'gun-shop': 'gunShopInteriors', 'auto-shop': 'autoShopInteriors', 'motor-pool': 'motorPoolInteriors', police: 'policeInteriors', command: 'commandInteriors',
-  barn: 'barnInteriors', 'fire-station': 'fireStationInteriors', warehouse: 'warehouseInteriors', factory: 'factoryInteriors', infirmary: 'infirmaryInteriors', clinic: 'clinicInteriors', armory: 'armoryInteriors',
-  'lab-entrance': 'labEntranceInteriors',
-  ruin: 'ruinInteriors' };
+  greenhouse: 'greenhouseInteriors', boathouse: 'boathouseInteriors', 'stilt-shack': 'stiltShackInteriors', church: 'churchInteriors', mausoleum: 'mausoleumInteriors', crypt: 'cryptInteriors', catacomb: 'catacombInteriors', barracks: 'barracksInteriors', 'mess-hall': 'messHallInteriors', 'radio-shack': 'radioShackInteriors', 'pump-house': 'pumpHouseInteriors', quonset: 'quonsetInteriors',
+  'gun-shop': 'gunShopInteriors', 'auto-shop': 'autoShopInteriors', 'motor-pool': 'motorPoolInteriors', police: 'policeInteriors', 'evidence-room': 'evidenceRoomInteriors', command: 'commandInteriors',
+  barn: 'barnInteriors', 'fire-station': 'fireStationInteriors', warehouse: 'warehouseInteriors', factory: 'factoryInteriors', infirmary: 'infirmaryInteriors', clinic: 'clinicInteriors', morgue: 'morgueInteriors', armory: 'armoryInteriors',
+  'lab-entrance': 'labEntranceInteriors', 'house-2story': 'house2StoryInteriors', 'house-upstairs': 'houseUpstairsInteriors',
+  'blast-vestibule': 'vestibuleInteriors', 'power-plant': 'powerPlantInteriors',
+  'lab-records': 'labRecordsInteriors', 'lab-servers': 'labServersInteriors', 'lab-meeting': 'labMeetingInteriors', 'lab-office': 'labOfficeInteriors',
+  'specimen-hall': 'labL3Interiors', vivisection: 'labL3Interiors', 'lab-cold-storage': 'labL3Interiors', 'animal-pens': 'labL3Interiors', 'growing-nursery': 'labL3Interiors',
+  'barn-loft': 'barnLoftInteriors', 'control-room': 'controlRoomInteriors', 'fire-dorm': 'fireDormInteriors',
+  ruin: 'ruinInteriors', basement: 'basementInteriors' };
 
 /** A rolled house's config block (`CONFIG.houseInteriors`, `CONFIG.trailerInteriors`, `CONFIG.cabinInteriors`). */
 export function houseConfig(house) {
@@ -75,14 +79,16 @@ export function rollHouseKind(mapId, chunkName, taken = new Set()) {
  *     lore: [{ decor, x }]                   north-run pins from `cfg.lore` (the cabin's fireplace)
  *     containerTypes? }                      the plan's own room-container weights (the cabin shed's toolbox)
  */
-export function rollHouse(mapId, kind = 'house') {
+export function rollHouse(mapId, kind = 'house', inheritSkin = null) {
   const cfg = CONFIG[HOUSE_KINDS[kind]];
   const roll = createRng(rngSeed ^ hashString(mapId) ^ cfg.seedSalt);
   // A kind sharing a config block may roll its own plans (`kindFloorplans`: the cabin with its side shed).
   const plans = cfg.kindFloorplans?.[kind] ?? cfg.floorplans;
   const plan = plans[Math.floor(roll() * plans.length)];
   const mirrored = roll() < (plan.mirrorChance ?? cfg.mirrorChance);
-  const skin = weightedKey(cfg.skins, Object.keys(cfg.skins), roll());
+  const rolledSkin = weightedKey(cfg.skins, Object.keys(cfg.skins), roll());
+  // A level up or down may keep its parent's skin (`levels[].inheritSkin`: a ransacked house is ransacked upstairs too).
+  const skin = inheritSkin && cfg.skins[inheritSkin] !== undefined ? inheritSkin : rolledSkin;
   const { width, height } = plan;
   const fx = (x) => (mirrored ? width - 1 - x : x);
 
@@ -140,6 +146,8 @@ export function rollHouse(mapId, kind = 'house') {
   return {
     kind, floorplan: plan.name, mirrored, skin, width, height, exitX, northDepth: cfg.northDepth ?? 0,
     zones, zoneGrid: zoneGridOf(zones, width, height), wallMaterials, piers, partitions, lore,
+    // A plan's named columns (`exitX`, the vestibule's `level1X`), unmirrored: a `levels[].x` may name one.
+    columns: Object.fromEntries(Object.entries(plan).filter(([k, v]) => k.endsWith('X') && typeof v === 'number')),
     ...(plan.containerTypes ? { containerTypes: plan.containerTypes } : {}),
   };
 }
@@ -265,13 +273,19 @@ export function houseDecorWeights(house, zone = null) {
  * — plank / carpet / linoleum / bath tile by zone, rugs, the skin's stains and debris — in ground-sheet
  * gids, so `skinInteriorWalls` leaves them alone. Returns the sheet names drawn from.
  */
-export function paintHouseFloors({ spec, house, width, height, baseLayer, overlayLayer, decorLayer, structureLayer, passages }) {
+export function paintHouseFloors({ spec, house, width, height, baseLayer, overlayLayer, decorLayer, structureLayer, passages, interactables = [] }) {
   return paintZoneFloors({
     setName: houseConfig(house).floorSet, skin: house.skin, mapId: spec.id, width, height,
     baseLayer, overlayLayer, decorLayer, structureLayer, passages,
-    zoneOf: (i) => house.zoneGrid[i] ?? null, zones: house.zones, start: { x: house.exitX, y: 1 },
+    zoneOf: (i) => house.zoneGrid[i] ?? null, zones: house.zones, start: hasFrontDoor(spec) ? { x: house.exitX, y: 1 } : null,
     doorways: partitionDoorways(structureLayer, width, house), lore: house.lore,
+    links: interactables.filter((it) => it.y === 0 && it.destination !== spec.parentId).map((it) => it.x),
   });
+}
+
+/** Whether the room leaves through a north-wall door (an upstairs leaves down its stair well: no doormat, no runner). */
+function hasFrontDoor(spec) {
+  return CONFIG.interiors.levels.floorTypes[spec.authored?.exitType] === undefined;
 }
 
 /** Each partition's doorway cells along its row, west to east: the open floor past its cut end. */
@@ -291,11 +305,11 @@ function partitionDoorways(structureLayer, width, house) {
  * `objectLayer`, its skin swapping in the ransacked pieces, keeping off `passages` and adding the cells
  * used to it, so containers keep off them too. Returns the sheet names drawn from.
  */
-export function placeHouseFurniture({ spec, house, width, height, baseLayer, objectLayer, structureLayer, passages }) {
+export function placeHouseFurniture({ spec, house, width, height, baseLayer, objectLayer, structureLayer, passages, linkCells = null, interactables = null, start = null }) {
   for (const pin of house.lore) if (pin.keepClear) passages.push((pin.y + 1) * width + pin.x);
   return placeZoneFurniture({
     setName: houseConfig(house).furnitureSet, skin: house.skin, mapId: spec.id, width, height,
     baseLayer, structureLayer, objectLayer, passages,
-    zoneOf: (i) => house.zoneGrid[i] ?? null, zones: house.zones, start: { x: house.exitX, y: 1 }, lore: house.lore,
+    zoneOf: (i) => house.zoneGrid[i] ?? null, zones: house.zones, start: start ?? { x: house.exitX, y: 1 }, lore: house.lore, closed: linkCells, interactables,
   });
 }

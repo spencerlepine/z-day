@@ -1,0 +1,52 @@
+# The laundromat soap vending machine (1x2): a tall faded-orange box dispenser against the wall, a glass
+# front of single-load detergent and softener boxes in rows, a column of push knobs, the coin slot and
+# the pickup tray. Collides on its foot. Damaged twin soap-vending-machine-smashed.
+name: soap-vending-machine
+description: A laundromat soap vending machine, rows of detergent boxes behind the glass.
+cells: [1, 2]
+foot: [8, 30]
+box: [14, 11]
+shadow: {rx: 7, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  shell: {ramp: retail-detergent, bands: [-0.3, 0.2, 0.7]}
+  glass: {ramp: garage-glass, bands: [-0.3, 0.2, 0.7], priority: 2}
+  hole:  {ramp: oil_slick, bands: [0.9, 0.95, 0.99], priority: 3}
+  box1:  {ramp: retail-detergent, bands: [-0.6, -0.2, 0.3], priority: 3}
+  box2:  {ramp: payphone-sign, bands: [-0.6, -0.2, 0.3], priority: 3}
+  box3:  {ramp: fire-hydrant-yellow, bands: [-0.6, -0.2, 0.3], priority: 3}
+  knob:  {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 3}
+  slot:  {ramp: trash-can-bag, bands: [-0.3, 0.2, 0.7], priority: 3}
+  shard: {ramp: bench-bus-stop-glass, bands: [-0.3, 0.2, 0.7], priority: 4}
+
+groups:
+  body: {k: 0.0}
+  bits: {k: 0.0, join: 0.0}
+  top: {k: 0.0, join: 0.0}
+
+parts:
+  - group: body
+    mat: shell
+    box: {c: [0, 0.38, 0.76], half: [0.4, 0.34, 0.76], radius: 0.02}
+    regions:
+      - {where: "(y < 0.06) & (x > -0.34) & (x < 0.14) & (z > 0.46) & (z < 1.4)", mat: glass}
+      - {where: "(y < 0.06) & (abs(x + 0.1) < 0.24) & (z > 0.12) & (z < 0.3)", mat: hole}
+  - {group: bits, mat: box1, box: {c: [-0.26, 0.03, 0.55], half: [0.06, 0.012, 0.08]}}
+  - {group: bits, mat: box2, box: {c: [-0.1, 0.03, 0.55], half: [0.06, 0.012, 0.08]}}
+  - {group: bits, mat: box3, box: {c: [0.06, 0.03, 0.55], half: [0.06, 0.012, 0.08]}}
+  - {group: bits, mat: box2, box: {c: [-0.26, 0.03, 0.8], half: [0.06, 0.012, 0.08]}}
+  - {group: bits, mat: box3, box: {c: [-0.1, 0.03, 0.8], half: [0.06, 0.012, 0.08]}}
+  - {group: bits, mat: box1, box: {c: [0.06, 0.03, 0.8], half: [0.06, 0.012, 0.08]}}
+  - {group: bits, mat: box3, box: {c: [-0.26, 0.03, 1.05], half: [0.06, 0.012, 0.08]}}
+  - {group: bits, mat: box1, box: {c: [-0.1, 0.03, 1.05], half: [0.06, 0.012, 0.08]}}
+  - {group: bits, mat: box2, box: {c: [0.06, 0.03, 1.05], half: [0.06, 0.012, 0.08]}}
+  - {group: bits, mat: box1, box: {c: [-0.26, 0.03, 1.28], half: [0.06, 0.012, 0.08]}}
+  - {group: bits, mat: box2, box: {c: [-0.1, 0.03, 1.28], half: [0.06, 0.012, 0.08]}}
+  - {group: bits, mat: box3, box: {c: [0.06, 0.03, 1.28], half: [0.06, 0.012, 0.08]}}
+  - {group: bits, mat: knob, box: {c: [0.27, 0.03, 0.6], half: [0.04, 0.03, 0.04]}}
+  - {group: bits, mat: knob, box: {c: [0.27, 0.03, 0.8], half: [0.04, 0.03, 0.04]}}
+  - {group: bits, mat: knob, box: {c: [0.27, 0.03, 1], half: [0.04, 0.03, 0.04]}}
+  - {group: bits, mat: knob, box: {c: [0.27, 0.03, 1.2], half: [0.04, 0.03, 0.04]}}
+  - {group: bits, mat: slot, box: {c: [0.27, 0.03, 1.38], half: [0.04, 0.012, 0.03]}}

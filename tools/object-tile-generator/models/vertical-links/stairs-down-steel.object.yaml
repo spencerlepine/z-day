@@ -1,0 +1,51 @@
+# The bunker stair well going down (the `stairs_down` link in the `steel` level style), 1x2: a riveted
+# olive steel frame round an opening in the deck, diamond-plate steel treads stepping down northward from
+# the top step on the lower cell (the link's own cell) into the dark on the upper one, each tread a shade
+# darker, a hazard-yellow nosing on the first two, a yellow-and-black striped lip at the south edge and a
+# low steel pipe railing either side. Walked onto, never blocks (`box: null`).
+name: stairs-down-steel
+description: A riveted steel bunker stair well in the floor, hazard-striped nosing, railed, stepping down into the dark.
+cells: [1, 2]
+foot: [8, 31]
+box: null
+shadow: null
+seed: 1
+render: {margin: 1, depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+materials:
+  frame:  {ramp: shipping-container-olive, bands: [-0.3, 0.2, 0.7]}
+  rivet:  {ramp: payphone-steel, bands: [-0.9, -0.5, 0.0], priority: 2}
+  stripe: {ramp: fire-hydrant-yellow, bands: [-0.3, 0.2, 0.7], priority: 3}
+  black:  {ramp: oil_slick, bands: [-0.3, 0.2, 0.9], priority: 3}
+  rail:   {ramp: fire-hydrant-yellow, bands: [-0.3, 0.2, 0.7], priority: 2}
+  shaft:  {ramp: oil_slick, bands: [9, 9, 9]}
+  tread3: {ramp: payphone-steel, bands: [-9, -9, 9]}
+  tread2: {ramp: payphone-steel, bands: [-9, 9, 9]}
+  tread1: {ramp: payphone-steel, bands: [9, 9, 9]}
+  tread0: {ramp: cabin-iron, bands: [9, 9, 9]}
+  nose3:  {ramp: fire-hydrant-yellow, bands: [-9, -9, 9], priority: 2}
+  nose2:  {ramp: fire-hydrant-yellow, bands: [-9, 9, 9], priority: 2}
+
+groups:
+  frame: {k: 0.0}
+  well: {k: 0.0, join: 0.0}
+  rail: {k: 0.0, join: 0.0}
+
+parts:
+  - group: frame
+    mat: frame
+    box: {c: [0, 1.6, 0.012], half: [0.43, 1.5, 0.012], radius: 0.006}
+    regions:
+      - {where: "(abs(x) > 0.34) & (np.floor(y * 6) % 2 == 0)", mat: rivet}
+      - {where: "(y < 0.2) & (np.floor((x + y) * 8) % 2 == 0)", mat: stripe}
+      - {where: "(y < 0.2) & (np.floor((x + y) * 8) % 2 == 1)", mat: black}
+  - {group: well, mat: shaft, box: {c: [0, 1.66, 0.026], half: [0.3, 1.32, 0.003]}}
+  - {group: well, mat: tread3, box: {c: [0, 0.46, 0.03], half: [0.3, 0.15, 0.004]}}
+  - {group: well, mat: nose3, box: {c: [0, 0.33, 0.036], half: [0.3, 0.03, 0.003]}}
+  - {group: well, mat: tread2, box: {c: [0, 0.94, 0.03], half: [0.3, 0.15, 0.004]}}
+  - {group: well, mat: nose2, box: {c: [0, 0.81, 0.036], half: [0.3, 0.03, 0.003]}}
+  - {group: well, mat: tread1, box: {c: [0, 1.42, 0.03], half: [0.3, 0.15, 0.004]}}
+  - {group: well, mat: tread0, box: {c: [0, 1.9, 0.03], half: [0.3, 0.15, 0.004]}}
+  # a low steel pipe rail along each side of the well, on stub posts
+  - {group: rail, mat: rail, box: {c: [-0.38, 1.7, 0.09], half: [0.035, 1.3, 0.03]}}
+  - {group: rail, mat: rail, box: {c: [0.38, 1.7, 0.09], half: [0.035, 1.3, 0.03]}}

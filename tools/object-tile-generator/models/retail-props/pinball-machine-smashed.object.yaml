@@ -1,0 +1,56 @@
+# The pinball machine (1x2), smashed: the playfield glass caved in to a black hole with shards on the
+# rails, the bumpers gone, the backglass dark and cracked, a lone steel ball on the frame. Same
+# footprint and collider.
+name: pinball-machine-smashed
+description: A smashed pinball machine, playfield glass caved in, the backglass dark and cracked.
+cells: [1, 2]
+foot: [8, 30]
+box: [14, 11]
+shadow: {rx: 7, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  leg:       {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7]}
+  cab:       {ramp: trash-can-bag, bands: [-0.3, 0.2, 0.7]}
+  rail:      {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 2}
+  field:     {ramp: retail-arcade-glow, bands: [-0.2, 0.5], priority: 2}
+  backglass: {ramp: retail-arcade-marquee, bands: [-0.2, 0.5], priority: 2}
+  art:       {ramp: fire-hydrant-red, bands: [-0.6, -0.2, 0.3], priority: 2}
+  dead:      {ramp: house-screen, bands: [-0.5, 0.0, 0.5], priority: 2}
+  hole:      {ramp: oil_slick, bands: [0.9, 0.95, 0.99], priority: 3}
+  bump1:     {ramp: fire-hydrant-red, bands: [-0.3, 0.2, 0.7], priority: 3}
+  bump2:     {ramp: fire-hydrant-yellow, bands: [-0.3, 0.2, 0.7], priority: 3}
+  flip:      {ramp: house-porcelain, bands: [-0.3, 0.2, 0.7], priority: 3}
+  ball:      {ramp: payphone-steel, bands: [-0.9, -0.6, -0.3], priority: 4}
+  spark:     {ramp: motel-glow, bands: [-0.2, 0.5], priority: 4}
+  shard:     {ramp: bench-bus-stop-glass, bands: [-0.3, 0.2, 0.7], priority: 4}
+
+groups:
+  body: {k: 0.0}
+  bits: {k: 0.0, join: 0.0}
+  top: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: body, mat: leg, cone: {a: [-0.26, 0.08, 0], b: [-0.26, 0.08, 0.6], r1: 0.028, r2: 0.028}}
+  - {group: body, mat: leg, cone: {a: [-0.26, 0.86, 0], b: [-0.26, 0.86, 0.6], r1: 0.028, r2: 0.028}}
+  - {group: body, mat: leg, cone: {a: [0.26, 0.08, 0], b: [0.26, 0.08, 0.6], r1: 0.028, r2: 0.028}}
+  - {group: body, mat: leg, cone: {a: [0.26, 0.86, 0], b: [0.26, 0.86, 0.6], r1: 0.028, r2: 0.028}}
+  - group: body
+    mat: cab
+    box: {c: [0, 0.47, 0.68], half: [0.3, 0.44, 0.09], radius: 0.015}
+    regions:
+      - {where: "(z > 0.74) & (abs(x) < 0.26) & (y > 0.08) & (y < 0.84)", mat: hole}
+      - {where: "(y < 0.06) & (z < 0.72) & (abs(x) < 0.24)", mat: art}
+  - group: top
+    mat: cab
+    box: {c: [0, 0.92, 1.1], half: [0.3, 0.07, 0.36], radius: 0.015}
+    regions:
+      - {where: "(y < 0.86) & (abs(x) < 0.25) & (z > 0.8) & (z < 1.4)", mat: dead}
+  - {group: bits, mat: rail, box: {c: [-0.29, 0.47, 0.775], half: [0.012, 0.44, 0.012]}}
+  - {group: bits, mat: rail, box: {c: [0.29, 0.47, 0.775], half: [0.012, 0.44, 0.012]}}
+  - {group: bits, mat: shard, box: {c: [-0.12, 0.3, 0.78], half: [0.1, 0.012, 0.006]}, rot: [0, 0, 40]}
+  - {group: bits, mat: shard, box: {c: [0.1, 0.6, 0.78], half: [0.09, 0.012, 0.006]}, rot: [0, 0, -30]}
+  - {group: bits, mat: shard, box: {c: [-0.1, 0.85, 1.2], half: [0.1, 0.006, 0.012]}, rot: [0, 40, 0]}
+  - {group: bits, mat: shard, box: {c: [0.12, 0.85, 1], half: [0.08, 0.006, 0.012]}, rot: [0, -30, 0]}
+  - {group: bits, mat: ball, ellipsoid: {c: [0.15, 0.2, 0.8], r: [0.03, 0.03, 0.03]}}

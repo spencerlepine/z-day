@@ -1,0 +1,48 @@
+# The office photocopier (2x2): a big beige floor-standing copier against the wall, a grey lid on the
+# glass, a control panel with a dim green readout, paper trays down the front, the output tray on the
+# east side with a stack of copies. Collides on its footprint (bottom row). Damaged twin copier-smashed.
+name: copier
+description: A big beige office photocopier, its lid down, copies stacked in the output tray.
+cells: [2, 2]
+foot: [16, 29]
+box: [30, 8]
+shadow: {rx: 14, ry: 2, dy: -2}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  case:    {ramp: house-enamel, bands: [-0.3, 0.15, 0.6]}
+  tray:    {ramp: house-enamel, bands: [-0.6, -0.3, 0.2], priority: 2}
+  seam:    {ramp: house-grime, bands: [-0.3, 0.15, 0.6], priority: 3}
+  panel:   {ramp: house-plastic, bands: [-0.3, 0.15, 0.6], priority: 2}
+  readout: {ramp: lab-crt-glow, bands: [-0.2, 0.5], priority: 3}
+  dead:    {ramp: house-screen, bands: [-0.5, 0.0, 0.5], priority: 3}
+  btn:     {ramp: house-plastic, bands: [-0.6, -0.2, 0.3], priority: 3}
+  lid:     {ramp: house-plastic, bands: [-0.3, 0.2, 0.7], priority: 2}
+  paper:   {ramp: sign-trailhead-paper, bands: [-0.4, 0.1, 0.6], priority: 4}
+  hole:    {ramp: oil_slick, bands: [0.9, 0.95, 0.99], priority: 3}
+  shard:   {ramp: bench-bus-stop-glass, bands: [-0.3, 0.2, 0.7], priority: 4}
+
+groups:
+  body: {k: 0.0}
+  bits: {k: 0.0, join: 0.0}
+  top: {k: 0.0, join: 0.0}
+
+parts:
+  - group: body
+    mat: case
+    box: {c: [-0.05, 0.36, 0.42], half: [0.62, 0.3, 0.42], radius: 0.03}
+    regions:
+      - {where: "(y < 0.08) & (abs(z - 0.13) < 0.07) & (abs(x + 0.05) < 0.56)", mat: tray}
+      - {where: "(y < 0.08) & (abs(z - 0.32) < 0.07) & (abs(x + 0.05) < 0.56)", mat: tray}
+      - {where: "(y < 0.08) & (z > 0.47) & (z < 0.49)", mat: seam}
+  - group: top
+    mat: case
+    box: {c: [-0.05, 0.36, 0.9], half: [0.62, 0.3, 0.06], radius: 0.02}
+    regions:
+      - {where: "(y < 0.2) & (z > 0.95)", mat: panel}
+  - {group: bits, mat: readout, box: {c: [-0.35, 0.13, 0.965], half: [0.1, 0.03, 0.006]}}
+  - {group: bits, mat: btn, box: {c: [-0.1, 0.12, 0.965], half: [0.12, 0.03, 0.006]}}
+  - {group: bits, mat: lid, box: {c: [0.05, 0.45, 0.98], half: [0.44, 0.2, 0.02]}}
+  - {group: bits, mat: tray, box: {c: [0.68, 0.36, 0.55], half: [0.1, 0.2, 0.012]}}
+  - {group: bits, mat: paper, box: {c: [0.68, 0.36, 0.58], half: [0.09, 0.15, 0.02]}}

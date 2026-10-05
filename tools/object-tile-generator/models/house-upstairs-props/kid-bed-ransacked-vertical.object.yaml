@@ -1,0 +1,43 @@
+# The kid bed ransacked (1x2): kid-bed-vertical tossed over, the stained mattress dragged askew off
+# the slats, the comforter balled up at the foot, the bear face down by the headboard. Same footprint
+# and collider.
+name: kid-bed-ransacked-vertical
+description: The child's bed tossed over, the stained mattress askew, the comforter balled up, the bear face down.
+cells: [1, 2]
+foot: [8, 30]
+box: [12, 15]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  wood:    {ramp: upstairs-kid-paint, bands: [-0.3, 0.15, 0.6]}
+  slat:    {ramp: upstairs-kid-paint, bands: [-0.6, -0.3, 0.1]}
+  ticking: {ramp: sign-trailhead-paper, bands: [-0.3, 0.15, 0.6]}
+  stain:   {ramp: house-grime, bands: [-0.3, 0.2, 0.7], priority: 3}
+  quilt:   {ramp: upstairs-kid-quilt, bands: [-0.5, -0.1, 0.35], priority: 2}
+  band:    {ramp: upstairs-toy-red, bands: [-0.5, 0.0, 0.5], priority: 3}
+  bear:    {ramp: cabin-burlap, bands: [-0.4, 0.1, 0.6], priority: 3}
+
+groups:
+  frame: {k: 0.0}
+  bedding: {k: 0.0, join: 0.0}
+  top: {k: 0.03, join: 0.0}
+
+parts:
+  - {group: frame, mat: slat, box: {c: [0, 0.9, 0.09], half: [0.33, 0.8, 0.08]}}
+  - {group: frame, mat: wood, box: {c: [0, 1.67, 0.27], half: [0.35, 0.05, 0.24], radius: 0.04}}
+  - {group: frame, mat: wood, rot: [0, 0, 8], box: {c: [0, 0.12, 0.15], half: [0.35, 0.04, 0.13], radius: 0.03}}
+  - group: bedding
+    mat: ticking
+    rot: [0, 8, 0]
+    box: {c: [-0.03, 1.0, 0.2], half: [0.27, 0.6, 0.05], radius: 0.04}
+    regions:
+      - {where: "((x + 0.05)**2 / 0.01 + (y - 1.1)**2 / 0.018) < 1", mat: stain}
+  - group: top
+    mat: quilt
+    ellipsoid: {c: [0.04, 0.35, 0.3], r: [0.3, 0.2, 0.1]}
+    noise: {amp: 0.03, freq: 9}
+    regions:
+      - {where: "abs(x - 0.02 + 0.3 * (y - 0.35)) < 0.035", mat: band}
+  - {group: top, mat: bear, ellipsoid: {c: [-0.15, 1.5, 0.3], r: [0.08, 0.06, 0.05]}}

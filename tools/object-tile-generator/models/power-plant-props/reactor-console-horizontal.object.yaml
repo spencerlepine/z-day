@@ -1,0 +1,59 @@
+# The reactor console (4x1): a long grey-green steel control-room desk for the north wall — a sloped
+# panel of toggle rows, push buttons and a red SCRAM button over a kick-plate cabinet, the tall back
+# riser an annunciator board of small lit amber / red / green alarm windows with two big round
+# meters, a green phosphor trend screen on the west end and a chained clipboard log. Lamps are static
+# art. Generic: power plant control room, later bunker / lab control rooms. Collides on its footprint.
+# Base for reactor-console-smashed-horizontal.
+name: reactor-console-horizontal
+description: A long steel control desk, a sloped switch panel with a red SCRAM button, its riser an annunciator board of lit alarm windows with two big meters and a green trend screen.
+cells: [4, 1]
+foot: [32, 15]
+box: [60, 7]
+shadow: {rx: 29, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  steel:  {ramp: station-steel, bands: [-0.5, 0.0, 0.5]}
+  seam:   {ramp: station-steel, bands: [0.9, 1.2, 1.5], priority: 2}
+  panel:  {ramp: radio-panel, bands: [-0.6, -0.2, 0.3], priority: 2}
+  switch: {ramp: payphone-steel, bands: [-0.6, -0.1, 0.4], priority: 3}
+  red:    {ramp: comms-led-red, bands: [-0.3, 0.3], priority: 4}
+  green:  {ramp: comms-led-green, bands: [-0.3, 0.3], priority: 4}
+  amber:  {ramp: dial-glow, bands: [-0.3, 0.3], priority: 4}
+  face:   {ramp: picket-fence-paint, bands: [-0.3, 0.2, 0.7], priority: 4}
+  screen: {ramp: lab-crt-glow, bands: [-0.3, 0.3], priority: 3}
+  paper:  {ramp: sign-trailhead-paper, bands: [-0.4, 0.1, 0.6], priority: 3}
+
+groups:
+  desk: {k: 0.0}
+  riser: {k: 0.0, join: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  - group: desk
+    mat: steel
+    box: {c: [0, 0.28, 0.2], half: [1.88, 0.2, 0.2], radius: 0.01}
+    regions:
+      - {where: "(y < 0.1) & ((abs(x + 0.94) < 0.012) | (abs(x) < 0.012) | (abs(x - 0.94) < 0.012))", mat: seam}
+  # the sloped switch panel, the SCRAM button
+  - group: desk
+    mat: panel
+    rot: [0, 0, -30]
+    box: {c: [0, 0.22, 0.43], half: [1.84, 0.14, 0.03]}
+    regions:
+      - {where: "(z > 0.43) & (np.floor(x * 9) % 2 == 0) & (np.floor(y * 18) % 2 == 0)", mat: switch}
+      - {where: "(z > 0.43) & (np.floor(x * 6 + 0.3) % 4 == 1) & (y > 0.28)", mat: green}
+  - {group: bits, mat: red, ellipsoid: {c: [0.3, 0.2, 0.5], r: [0.06, 0.05, 0.04]}}
+  # the annunciator riser: alarm windows, two meters, the trend screen
+  - group: riser
+    mat: steel
+    box: {c: [0, 0.44, 0.5], half: [1.88, 0.06, 0.2]}
+    regions:
+      - {where: "(y < 0.39) & (x > -1.0) & (z > 0.56) & (z < 0.66) & (abs(abs(x) - 0.45) > 0.12) & (np.floor(x * 10) % 2 == 0) & (np.floor(z * 25) % 2 == 0)", mat: amber}
+      - {where: "(y < 0.39) & (x > -1.0) & (z > 0.56) & (z < 0.66) & (abs(abs(x) - 0.45) > 0.12) & (np.floor(x * 10) % 2 == 0) & (np.floor(z * 25) % 2 == 0) & (np.floor(x * 10) % 7 == 2)", mat: red}
+      - {where: "(y < 0.39) & (x > -1.0) & (z > 0.56) & (z < 0.66) & (abs(abs(x) - 0.45) > 0.12) & (np.floor(x * 10) % 2 == 0) & (np.floor(z * 25) % 2 == 0) & (np.floor(x * 10) % 5 == 4)", mat: green}
+      - {where: "(y < 0.39) & (((x + 0.45) ** 2 + (z - 0.6) ** 2 < 0.006) | ((x - 0.45) ** 2 + (z - 0.6) ** 2 < 0.006))", mat: face}
+      - {where: "(y < 0.39) & (x < -1.2) & (x > -1.75) & (abs(z - 0.6) < 0.07)", mat: screen}
+  # the chained clipboard log on the east end
+  - {group: bits, mat: paper, rot: [0, 12, -30], box: {c: [1.5, 0.2, 0.47], half: [0.1, 0.07, 0.01]}}

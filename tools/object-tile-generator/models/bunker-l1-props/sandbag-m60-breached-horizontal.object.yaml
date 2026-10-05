@@ -1,0 +1,58 @@
+# The guard post's sandbag position breached (3x1): sandbag-m60 after the last stand, the top course torn
+# down in the middle and a bag of the second course gone, two bags burst open on the floor in front in
+# drifts of spilled sand, the M60 gone, a length of empty belt links, spent brass all over the floor and a
+# dropped olive helmet. Same footprint and collider.
+name: sandbag-m60-breached-horizontal
+description: The sandbag breastwork breached, bags burst and sand spilled, the M60 gone, brass everywhere and a dropped helmet.
+cells: [3, 1]
+foot: [24, 14]
+box: [44, 6]
+shadow: {rx: 22, ry: 2.2, dy: -2}
+seed: 21
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.9, threshold: 0.3}}
+
+materials:
+  burlap: {ramp: tall_grass_dry}
+  olive:  {ramp: shipping-container-olive}
+  sand:   {ramp: tall_grass_dry, bands: [-0.6, -0.2, 0.3], priority: 1.5}
+  brass:  {ramp: church-brass, bands: [-0.3, 0.2, 0.7], priority: 3}
+  links:  {ramp: radio-panel, bands: [-0.3, 0.2, 0.7], priority: 3}
+  helmet: {ramp: army-tent-canvas, bands: [-0.3, 0.15, 0.6], priority: 2}
+
+groups:
+  bags: {k: 0.0}
+  sand: {k: 0.05, join: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: bags, mat: burlap, rot: [0, 0, -3.0], box: {c: [-1.100, 0.200, 0.090], half: [0.230, 0.200, 0.085], radius: 0.084}}
+  - {group: bags, mat: olive, rot: [0, 0, -1.0], box: {c: [-0.600, 0.200, 0.090], half: [0.230, 0.200, 0.085], radius: 0.084}}
+  - {group: bags, mat: burlap, rot: [0, 0, 3.0], box: {c: [-0.100, 0.200, 0.090], half: [0.230, 0.200, 0.085], radius: 0.084}}
+  - {group: bags, mat: burlap, rot: [0, 0, 1.0], box: {c: [0.400, 0.200, 0.090], half: [0.230, 0.200, 0.085], radius: 0.084}}
+  - {group: bags, mat: olive, rot: [0, 0, -3.0], box: {c: [0.900, 0.200, 0.090], half: [0.230, 0.200, 0.085], radius: 0.084}}
+  - {group: bags, mat: burlap, rot: [0, 0, -1.0], box: {c: [1.250, 0.200, 0.090], half: [0.080, 0.200, 0.085], radius: 0.084}}
+  - {group: bags, mat: olive, rot: [0, 0, -1.0], box: {c: [-1.225, 0.200, 0.230], half: [0.105, 0.190, 0.085], radius: 0.084}}
+  - {group: bags, mat: burlap, rot: [0, 0, 3.0], box: {c: [-0.850, 0.200, 0.230], half: [0.230, 0.190, 0.085], radius: 0.084}}
+  - {group: bags, mat: burlap, rot: [0, 0, 1.0], box: {c: [-0.350, 0.200, 0.230], half: [0.230, 0.190, 0.085], radius: 0.084}}
+  - {group: bags, mat: burlap, rot: [0, 0, -1.0], box: {c: [0.650, 0.200, 0.230], half: [0.230, 0.190, 0.085], radius: 0.084}}
+  - {group: bags, mat: burlap, rot: [0, 0, 3.0], box: {c: [1.125, 0.200, 0.230], half: [0.205, 0.190, 0.085], radius: 0.084}}
+  - {group: bags, mat: burlap, rot: [0, 0, 3.0], box: {c: [-1.100, 0.210, 0.370], half: [0.230, 0.170, 0.085], radius: 0.084}}
+  - {group: bags, mat: burlap, rot: [0, 0, 3.0], box: {c: [0.900, 0.210, 0.370], half: [0.230, 0.170, 0.085], radius: 0.084}}
+  - {group: bags, mat: olive, rot: [0, 0, 1.0], box: {c: [1.250, 0.210, 0.370], half: [0.080, 0.170, 0.085], radius: 0.084}}
+  # two bags burst and slumped into the gap, sand spilling down the face to the floor
+  - {group: sand, mat: burlap, rot: [0, 20, 8], box: {c: [-0.42, 0.2, 0.34], half: [0.2, 0.15, 0.05], radius: 0.045}}
+  - {group: sand, mat: olive, rot: [0, -15, -6], box: {c: [0.38, 0.22, 0.34], half: [0.19, 0.15, 0.05], radius: 0.045}}
+  - {group: sand, mat: sand, ellipsoid: {c: [0.0, 0.18, 0.26], r: [0.3, 0.12, 0.12]}, noise: {amp: 0.015, freq: 14}}
+  - {group: sand, mat: sand, ellipsoid: {c: [-0.1, -0.06, 0.02], r: [0.34, 0.07, 0.06]}, noise: {amp: 0.015, freq: 14}}
+  # an empty belt of links slung over the gap
+  - {group: bits, mat: links, cone: {a: [-0.3, 0.12, 0.33], b: [0.1, 0.06, 0.22], r1: 0.025, r2: 0.025}}
+  # spent brass on the floor and the bags
+  - {group: bits, mat: brass, rot: [0, 0, 80], cone: {a: [-0.9, -0.05, 0.02], b: [-0.84, -0.04, 0.02], r1: 0.018, r2: 0.018}}
+  - {group: bits, mat: brass, rot: [0, 0, 80], cone: {a: [-0.7, -0.06, 0.02], b: [-0.66, -0.04, 0.02], r1: 0.018, r2: 0.018}}
+  - {group: bits, mat: brass, rot: [0, 0, 80], cone: {a: [0.5, -0.06, 0.02], b: [0.56, -0.05, 0.02], r1: 0.018, r2: 0.018}}
+  - {group: bits, mat: brass, rot: [0, 0, 80], cone: {a: [0.75, -0.06, 0.02], b: [0.8, -0.04, 0.02], r1: 0.018, r2: 0.018}}
+  - {group: bits, mat: brass, rot: [0, 0, 80], cone: {a: [1.1, 0.25, 0.47], b: [1.16, 0.27, 0.47], r1: 0.018, r2: 0.018}}
+  - {group: bits, mat: brass, rot: [0, 0, 80], cone: {a: [-1.05, 0.2, 0.47], b: [-1.0, 0.24, 0.47], r1: 0.018, r2: 0.018}}
+  # the dropped helmet upturned on the bags at the east end
+  - {group: bits, mat: helmet, rot: [15, 0, 10], ellipsoid: {c: [1.05, 0.2, 0.52], r: [0.15, 0.13, 0.09]}}
+  - {group: bits, mat: helmet, rot: [15, 0, 10], ellipsoid: {c: [1.05, 0.2, 0.47], r: [0.17, 0.15, 0.025]}}

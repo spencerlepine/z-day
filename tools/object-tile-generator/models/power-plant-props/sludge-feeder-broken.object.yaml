@@ -1,0 +1,52 @@
+# The sludge feeder broken (1x2): sludge-feeder wrecked — the crank wheel wrenched off its shaft and
+# lying on the floor, the handle snapped, the hopper's seam split and glowing green sludge slopped down
+# its front into a wide spill, the hose torn loose, rust through the pump body. Same footprint and
+# collider.
+name: sludge-feeder-broken
+description: The hand-crank sludge feeder broken, its crank wheel wrenched off onto the floor, the hopper split and glowing green sludge slopped down into a wide spill.
+cells: [1, 2]
+foot: [8, 30]
+box: [12, 8]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 2
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  iron:   {ramp: cabin-iron, bands: [-0.5, 0.0, 0.5]}
+  hopper: {ramp: power-turbine, bands: [-0.4, 0.05, 0.5]}
+  rivet:  {ramp: power-turbine, bands: [0.9, 1.2, 1.5], priority: 2}
+  rust:   {ramp: lamp_post_rust, bands: [-0.3, 0.2, 0.7], priority: 1.5}
+  glow:   {ramp: power-sludge-glow, bands: [-0.6, -0.2, 0.2], priority: 4}
+  slop:   {ramp: pipe-sludge, bands: [-0.6, -0.2, 0.2], priority: 3}
+  wheel:  {ramp: fire-hydrant-red, bands: [-0.3, 0.2, 0.7], priority: 3}
+  wood:   {ramp: dead_wood, bands: [-0.3, 0.2, 0.7], priority: 3}
+  hose:   {ramp: tire-single-rubber, bands: [-0.3, 0.2, 0.7], priority: 2}
+
+groups:
+  floor: {k: 0.0}
+  body: {k: 0.0, join: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: floor, mat: glow, ellipsoid: {c: [-0.04, 0.12, 0.0], r: [0.32, 0.12, 0.012]}, noise: {amp: 0.03, freq: 8}}
+  - group: body
+    mat: iron
+    box: {c: [0, 0.3, 0.22], half: [0.22, 0.2, 0.22], radius: 0.03}
+    regions:
+      - {where: "z < 0.3 + 0.06 * np.sin(x * 23.0)", mat: rust}
+  # the hopper, a flared box brimming with sludge
+  - group: body
+    mat: hopper
+    box: {c: [0, 0.32, 0.62], half: [0.3, 0.26, 0.2], radius: 0.02}
+    regions:
+      - {where: "(abs(z - 0.5) < 0.02) & (np.floor(x * 14) % 2 == 0)", mat: rivet}
+      - {where: "(y < 0.08) & (z > 0.66) & (abs(x + 0.04 + 0.03 * np.sin(z * 40)) < 0.12)", mat: glow}
+      - {where: "z > 0.8", mat: rivet}
+      - {where: "(z > 0.8) & (abs(x) < 0.25) & (abs(y - 0.32) < 0.21)", mat: glow}
+  - {group: body, mat: hopper, op: subtract, box: {c: [0, 0.32, 1.32], half: [0.6, 0.6, 0.5]}}
+  # the crank wheel on the floor, the bare shaft, the snapped handle; the hose torn loose
+  - {group: bits, mat: wheel, ellipsoid: {c: [0.16, 0.08, 0.03], r: [0.17, 0.09, 0.025]}}
+  - {group: bits, mat: wheel, op: subtract, ellipsoid: {c: [0.16, 0.08, 0.03], r: [0.1, 0.05, 0.1]}}
+  - {group: bits, mat: iron, cone: {a: [0.22, 0.28, 0.28], b: [0.3, 0.28, 0.28], r1: 0.03, r2: 0.03}}
+  - {group: bits, mat: wood, cone: {a: [-0.3, 0.1, 0.02], b: [-0.2, 0.06, 0.02], r1: 0.03, r2: 0.03}}
+  - {group: bits, mat: hose, cone: {a: [-0.22, 0.3, 0.2], b: [-0.34, 0.3, 0.04], r1: 0.04, r2: 0.04}}

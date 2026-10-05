@@ -1,0 +1,46 @@
+# The rat cage, open (1x1): rat-cage with its little front door swung up open and the cage EMPTY — the
+# rat is out; a gnawed hole in the litter, droppings, the water bottle knocked askew. Collides on the
+# cage's foot.
+name: rat-cage-open
+description: A small wire lab cage on a steel tray, its door swung open and the cage empty, gnawed litter and droppings, the bottle askew.
+cells: [1, 1]
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+materials:
+  tray:  {ramp: payphone-steel, bands: [-0.5, 0.0, 0.5]}
+  wire:  {ramp: chain-link-steel, bands: [-0.3, 0.2, 0.7], cutout: "(px % 4 != 1) & (py % 4 != 1)"}
+  litter: {ramp: cabin-burlap, bands: [-0.3, 0.2, 0.7]}
+  dark:  {ramp: cabin-iron, bands: [-0.3, 0.2, 0.7], priority: 2}
+  bottle: {ramp: lab-glass, bands: [-0.2, 0.5], priority: 2}
+  card:  {ramp: house-enamel, bands: [-0.3, 0.2, 0.7], priority: 2}
+
+instances:
+  # the tray and its gnawed litter
+  - foot: [8, 13]
+    box: null
+    seed: 1
+    groups:
+      tray: {k: 0.0}
+    parts:
+      - {group: tray, mat: tray, box: {c: [0, 0.26, 0.04], half: [0.36, 0.22, 0.04], radius: 0.015}}
+      - group: tray
+        mat: litter
+        box: {c: [0, 0.26, 0.085], half: [0.32, 0.19, 0.01]}
+        regions:
+          - {where: "((x - 0.08) ** 2 + (y - 0.3) ** 2) < 0.07 ** 2", mat: dark}
+          - {where: "(abs(x + 0.15) < 0.02) & (abs(y - 0.2) < 0.02)", mat: dark}
+          - {where: "(abs(x + 0.05) < 0.02) & (abs(y - 0.36) < 0.02)", mat: dark}
+  # the wire cage with its door swung up, the bottle askew, the card
+  - foot: [8, 14]
+    box: [12, 6]
+    shadow: {rx: 6, ry: 2, dy: -1}
+    seed: 1
+    groups:
+      cage: {k: 0.0}
+      bits: {k: 0.0, join: 0.0}
+    parts:
+      - {group: cage, mat: wire, box: {c: [0, 0.26, 0.24], half: [0.34, 0.2, 0.16], radius: 0.01}}
+      - {group: cage, mat: wire, op: subtract, box: {c: [-0.08, 0.06, 0.22], half: [0.13, 0.06, 0.1]}}
+      - {group: bits, mat: wire, box: {c: [-0.08, 0.04, 0.46], half: [0.13, 0.012, 0.09]}}
+      - {group: bits, mat: bottle, cone: {a: [0.38, 0.3, 0.16], b: [0.4, 0.22, 0.34], r1: 0.04, r2: 0.04}}
+      - {group: bits, mat: card, box: {c: [0.2, 0.05, 0.3], half: [0.07, 0.008, 0.045]}}

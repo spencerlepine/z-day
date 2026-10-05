@@ -1,0 +1,59 @@
+# The pawn shop tool shelf (2x2): a pegboard on the wall over a plank shelf of pawned power tools, a
+# yellow circular saw and drills, an orange chainsaw, a red toolbox, wrenches and a hammer on pegs.
+# Collides on its footprint (bottom row). Damaged twin pawn-tool-shelf-looted.
+name: pawn-tool-shelf
+description: A pawn shop pegboard and shelf of power tools, drills, a chainsaw and a toolbox.
+cells: [2, 2]
+foot: [16, 29]
+box: [30, 8]
+shadow: {rx: 14, ry: 2, dy: -2}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  peg:      {ramp: garage-plywood, bands: [-0.3, 0.15, 0.6]}
+  pegdot:   {ramp: garage-plywood, bands: [0.7, 1.0, 1.3], priority: 2}
+  shelf:    {ramp: garage-plywood, bands: [-0.6, -0.2, 0.3]}
+  saw:      {ramp: fire-hydrant-yellow, bands: [-0.3, 0.2, 0.7], priority: 3}
+  blade:    {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 3}
+  drill:    {ramp: fire-hydrant-yellow, bands: [-0.6, -0.2, 0.3], priority: 3}
+  chainsaw: {ramp: retail-rack, bands: [-0.3, 0.2, 0.7], priority: 3}
+  bar:      {ramp: payphone-steel, bands: [-0.6, -0.2, 0.3], priority: 3}
+  toolbox:  {ramp: fire-hydrant-red, bands: [-0.3, 0.2, 0.7], priority: 3}
+  case:     {ramp: trash-can-bag, bands: [-0.3, 0.2, 0.7], priority: 3}
+  handle:   {ramp: trash-can-bag, bands: [0.0, 0.4, 0.9], priority: 4}
+  wrench:   {ramp: payphone-steel, bands: [-0.9, -0.6, -0.3], priority: 4}
+  hole:     {ramp: oil_slick, bands: [0.9, 0.95, 0.99], priority: 3}
+
+groups:
+  body: {k: 0.0}
+  bits: {k: 0.0, join: 0.0}
+  top: {k: 0.0, join: 0.0}
+
+parts:
+  - group: body
+    mat: peg
+    box: {c: [0, 0.52, 0.82], half: [0.88, 0.03, 0.72]}
+    regions:
+      - {where: "(y < 0.5) & ((np.floor(x * 14) % 2) == 0) & ((np.floor(z * 14) % 2) == 0)", mat: pegdot}
+  - {group: body, mat: shelf, box: {c: [0, 0.3, 0.5], half: [0.88, 0.24, 0.025]}}
+  - {group: body, mat: shelf, box: {c: [-0.84, 0.3, 0.25], half: [0.03, 0.22, 0.25]}}
+  - {group: body, mat: shelf, box: {c: [0.84, 0.3, 0.25], half: [0.03, 0.22, 0.25]}}
+  - {group: body, mat: shelf, box: {c: [0, 0.3, 0.04], half: [0.86, 0.22, 0.02]}}
+  - {group: bits, mat: saw, box: {c: [-0.55, 0.3, 0.61], half: [0.13, 0.1, 0.08], radius: 0.02}}
+  - {group: bits, mat: blade, cone: {a: [-0.55, 0.18, 0.6], b: [-0.55, 0.2, 0.6], r1: 0.09, r2: 0.09}}
+  - {group: bits, mat: drill, box: {c: [-0.18, 0.28, 0.6], half: [0.1, 0.04, 0.05]}}
+  - {group: bits, mat: drill, box: {c: [-0.15, 0.28, 0.65], half: [0.03, 0.04, 0.09]}}
+  - {group: bits, mat: chainsaw, box: {c: [0.4, 0.3, 0.6], half: [0.16, 0.1, 0.08], radius: 0.02}}
+  - {group: bits, mat: bar, box: {c: [0.7, 0.28, 0.58], half: [0.15, 0.02, 0.035]}}
+  - {group: bits, mat: toolbox, box: {c: [-0.35, 0.3, 0.14], half: [0.26, 0.13, 0.08]}}
+  - {group: bits, mat: handle, box: {c: [-0.35, 0.3, 0.24], half: [0.12, 0.015, 0.015]}}
+  - {group: bits, mat: case, box: {c: [0.4, 0.3, 0.12], half: [0.24, 0.13, 0.06]}}
+  - {group: bits, mat: wrench, box: {c: [-0.6, 0.47, 1.2], half: [0.015, 0.008, 0.14]}}
+  - {group: bits, mat: wrench, box: {c: [-0.45, 0.47, 1.2], half: [0.015, 0.008, 0.12]}}
+  - {group: bits, mat: wrench, box: {c: [-0.3, 0.47, 1.2], half: [0.015, 0.008, 0.16]}}
+  - {group: bits, mat: wrench, box: {c: [0.15, 0.47, 1.2], half: [0.015, 0.008, 0.13]}}
+  - {group: bits, mat: wrench, box: {c: [0.3, 0.47, 1.2], half: [0.015, 0.008, 0.12]}}
+  - {group: bits, mat: wrench, box: {c: [0.5, 0.47, 1.2], half: [0.015, 0.008, 0.15]}}
+  - {group: bits, mat: handle, box: {c: [0.72, 0.47, 1.18], half: [0.02, 0.01, 0.15]}}
+  - {group: bits, mat: wrench, box: {c: [0.72, 0.46, 1.33], half: [0.06, 0.012, 0.025]}}

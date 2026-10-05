@@ -1,0 +1,60 @@
+# The chemical shelf along a side wall (1x2): chemical-shelf-horizontal's rack run north-south and a tier
+# taller, stocked with reagent bottles and white chemical jugs, a carton and the hazard placard on top.
+# Collides on its footprint. Base for chemical-shelf-looted-vertical.
+name: chemical-shelf-vertical
+description: A taller grey-green steel chemical shelf along a side wall, reagent bottles, white jugs and a hazard placard.
+cells: [1, 2]
+foot: [8, 30]
+box: [10, 22]
+shadow: {rx: 5, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  steel:   {ramp: station-steel, bands: [-0.3, 0.15, 0.6]}
+  bottle:  {ramp: lab-glass, bands: [-0.2, 0.5], priority: 2}
+  amber:   {ramp: medical-glass-amber, bands: [-0.3, 0.15, 0.6], priority: 2}
+  fluid:   {ramp: lab-fluid, bands: [-0.3, 0.15, 0.6], priority: 2}
+  jug:     {ramp: house-enamel, bands: [-0.3, 0.15, 0.6], priority: 2}
+  cap:     {ramp: cabin-iron, bands: [-0.3, 0.2, 0.7], priority: 3}
+  placard: {ramp: fire-hydrant-yellow, bands: [-0.3, 0.2, 0.7], priority: 2}
+  carton:  {ramp: loot-cardboard-kraft, bands: [-0.3, 0.2, 0.7], priority: 2}
+
+groups:
+  frame: {k: 0.0}
+  goods: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: frame, mat: steel, box: {c: [-0.18, 0.222, 0.410], half: [0.025, 0.015, 0.41]}}
+  - {group: frame, mat: steel, box: {c: [0.18, 0.222, 0.410], half: [0.025, 0.015, 0.41]}}
+  - {group: frame, mat: steel, box: {c: [-0.18, 1.278, 0.410], half: [0.025, 0.015, 0.41]}}
+  - {group: frame, mat: steel, box: {c: [0.18, 1.278, 0.410], half: [0.025, 0.015, 0.41]}}
+  - {group: frame, mat: steel, box: {c: [0.0, 0.75, 0.050], half: [0.2, 0.54, 0.016]}}
+  - {group: frame, mat: steel, box: {c: [0.0, 0.75, 0.420], half: [0.2, 0.54, 0.016]}}
+  - {group: frame, mat: steel, box: {c: [0.0, 0.75, 0.790], half: [0.2, 0.54, 0.016]}}
+  - {group: goods, mat: bottle, cone: {a: [0.02, 0.282, 0.106], b: [0.02, 0.282, 0.227], r1: 0.062, r2: 0.055}}
+  - {group: goods, mat: cap, cone: {a: [0.02, 0.282, 0.227], b: [0.02, 0.282, 0.267], r1: 0.03, r2: 0.03}}
+  - {group: goods, mat: jug, box: {c: [0.02, 0.512, 0.146], half: [0.1, 0.08, 0.08], radius: 0.02}}
+  - {group: goods, mat: cap, cone: {a: [0.02, 0.512, 0.226], b: [0.02, 0.512, 0.256], r1: 0.03, r2: 0.03}}
+  - {group: goods, mat: amber, cone: {a: [0.02, 0.652, 0.106], b: [0.02, 0.652, 0.285], r1: 0.062, r2: 0.055}}
+  - {group: goods, mat: cap, cone: {a: [0.02, 0.652, 0.285], b: [0.02, 0.652, 0.325], r1: 0.03, r2: 0.03}}
+  - {group: goods, mat: amber, cone: {a: [0.02, 0.822, 0.106], b: [0.02, 0.822, 0.261], r1: 0.062, r2: 0.055}}
+  - {group: goods, mat: cap, cone: {a: [0.02, 0.822, 0.261], b: [0.02, 0.822, 0.301], r1: 0.03, r2: 0.03}}
+  - {group: goods, mat: bottle, cone: {a: [0.02, 0.992, 0.106], b: [0.02, 0.992, 0.208], r1: 0.062, r2: 0.055}}
+  - {group: goods, mat: cap, cone: {a: [0.02, 0.992, 0.208], b: [0.02, 0.992, 0.248], r1: 0.03, r2: 0.03}}
+  - {group: goods, mat: fluid, cone: {a: [0.02, 1.162, 0.106], b: [0.02, 1.162, 0.271], r1: 0.062, r2: 0.055}}
+  - {group: goods, mat: cap, cone: {a: [0.02, 1.162, 0.271], b: [0.02, 1.162, 0.311], r1: 0.03, r2: 0.03}}
+  - {group: goods, mat: amber, cone: {a: [0.02, 0.282, 0.476], b: [0.02, 0.282, 0.631], r1: 0.062, r2: 0.055}}
+  - {group: goods, mat: cap, cone: {a: [0.02, 0.282, 0.631], b: [0.02, 0.282, 0.671], r1: 0.03, r2: 0.03}}
+  - {group: goods, mat: amber, cone: {a: [0.02, 0.452, 0.476], b: [0.02, 0.452, 0.586], r1: 0.062, r2: 0.055}}
+  - {group: goods, mat: cap, cone: {a: [0.02, 0.452, 0.586], b: [0.02, 0.452, 0.626], r1: 0.03, r2: 0.03}}
+  - {group: goods, mat: fluid, cone: {a: [0.02, 0.622, 0.476], b: [0.02, 0.622, 0.649], r1: 0.062, r2: 0.055}}
+  - {group: goods, mat: cap, cone: {a: [0.02, 0.622, 0.649], b: [0.02, 0.622, 0.689], r1: 0.03, r2: 0.03}}
+  - {group: goods, mat: fluid, cone: {a: [0.02, 0.792, 0.476], b: [0.02, 0.792, 0.622], r1: 0.062, r2: 0.055}}
+  - {group: goods, mat: cap, cone: {a: [0.02, 0.792, 0.622], b: [0.02, 0.792, 0.662], r1: 0.03, r2: 0.03}}
+  - {group: goods, mat: bottle, cone: {a: [0.02, 0.962, 0.476], b: [0.02, 0.962, 0.597], r1: 0.062, r2: 0.055}}
+  - {group: goods, mat: cap, cone: {a: [0.02, 0.962, 0.597], b: [0.02, 0.962, 0.637], r1: 0.03, r2: 0.03}}
+  - {group: goods, mat: amber, cone: {a: [0.02, 1.132, 0.476], b: [0.02, 1.132, 0.594], r1: 0.062, r2: 0.055}}
+  - {group: goods, mat: cap, cone: {a: [0.02, 1.132, 0.594], b: [0.02, 1.132, 0.634], r1: 0.03, r2: 0.03}}
+  - {group: goods, mat: placard, box: {c: [0.04, 1.05, 0.88], half: [0.015, 0.13, 0.07]}, regions: [{where: "(abs(y - 1.05) < 0.05) & (abs(z - 0.88) < 0.035)", mat: cap}]}
+  - {group: goods, mat: carton, box: {c: [0.02, 0.45, 0.860], half: [0.13, 0.108, 0.055], radius: 0.01}}

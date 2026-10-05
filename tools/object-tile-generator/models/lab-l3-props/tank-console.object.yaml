@@ -1,0 +1,39 @@
+# The tank control console (1x1): a squat steel console that runs a specimen tank, a sloped panel with
+# a small green CRT of the specimen's vitals, two round pressure gauges, a row of toggles, a red valve
+# wheel on its side and a cable bundle off the back. Collides on its foot. Base for tank-console-smashed.
+name: tank-console
+description: A squat steel specimen-tank console, a sloped panel with a green vitals CRT, two pressure gauges, toggles and a red valve wheel.
+cells: [1, 1]
+foot: [8, 14]
+box: [12, 7]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.08, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+materials:
+  steel:  {ramp: station-steel, bands: [-0.3, 0.15, 0.6]}
+  panel:  {ramp: cabin-iron, bands: [-0.3, 0.2, 0.7], priority: 2}
+  screen: {ramp: lab-crt-glow, bands: [-0.2, 0.5], priority: 3}
+  gauge:  {ramp: house-porcelain, bands: [-0.3, 0.2, 0.7], priority: 3}
+  valve:  {ramp: fire-hydrant-red, bands: [-0.3, 0.2, 0.7], priority: 3}
+  cable:  {ramp: house-plastic, bands: [-0.3, 0.2, 0.7], priority: 2}
+
+groups:
+  body: {k: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: body, mat: steel, box: {c: [0, 0.26, 0.2], half: [0.34, 0.22, 0.2], radius: 0.02}}
+  - group: body
+    mat: steel
+    box: {c: [0, 0.3, 0.44], half: [0.34, 0.18, 0.06], radius: 0.02}
+    regions:
+      - {where: "(z > 0.46) & (abs(x + 0.1) < 0.13) & (abs(y - 0.3) < 0.1)", mat: screen}
+      - {where: "(z > 0.46) & (((x - 0.2) ** 2 + (y - 0.36) ** 2) < 0.055 ** 2)", mat: gauge}
+      - {where: "(z > 0.46) & (((x - 0.2) ** 2 + (y - 0.2) ** 2) < 0.05 ** 2)", mat: gauge}
+  - {group: bits, mat: panel, box: {c: [0, 0.035, 0.3], half: [0.28, 0.012, 0.05]}}
+  - {group: bits, mat: gauge, box: {c: [-0.15, 0.02, 0.3], half: [0.02, 0.01, 0.025]}}
+  - {group: bits, mat: gauge, box: {c: [-0.03, 0.02, 0.3], half: [0.02, 0.01, 0.025]}}
+  - {group: bits, mat: valve, box: {c: [0.09, 0.02, 0.3], half: [0.02, 0.01, 0.025]}}
+  - {group: bits, mat: valve, rot: [0, 0, 90], cone: {a: [0.36, 0.24, 0.22], b: [0.38, 0.24, 0.22], r1: 0.08, r2: 0.08}}
+  - {group: bits, mat: cable, cone: {a: [-0.2, 0.46, 0.3], b: [-0.3, 0.5, 0.05], r1: 0.04, r2: 0.04}}

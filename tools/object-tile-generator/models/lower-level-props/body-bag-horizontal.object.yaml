@@ -1,0 +1,34 @@
+# A body bag on the floor (2x1): a zipped black vinyl bag lying east-west with a body in it, head to the
+# west, the steel zip running its length, carry handles along the side, a manila ID tag on the zip pull.
+# Generic: morgue cooler, later the hospital / the quarantine zones / a field triage tent. Lies flat:
+# walked over, no collider. Base for body-bag-torn-horizontal.
+name: body-bag-horizontal
+description: A zipped black vinyl body bag lying on the floor with someone in it, a tag on the zip pull.
+cells: [2, 1]
+foot: [16, 15]
+box: null
+shadow: null
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+materials:
+  vinyl:  {ramp: trash-bag-pile-black, bands: [-0.3, 0.2, 0.7]}
+  zip:    {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 3}
+  handle: {ramp: radio-panel, bands: [-0.6, -0.2, 0.3], priority: 2}
+  tag:    {ramp: loot-cardboard-kraft, bands: [0.2, 0.6, 1.0], priority: 4}
+
+groups:
+  bag: {k: 0.06}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  # the bag: head, shoulders and chest, hips, legs tapering to the feet
+  - {group: bag, mat: vinyl, ellipsoid: {c: [-0.68, 0.32, 0.08], r: [0.13, 0.12, 0.08]}}
+  - {group: bag, mat: vinyl, ellipsoid: {c: [-0.32, 0.32, 0.1], r: [0.26, 0.2, 0.1]}}
+  - {group: bag, mat: vinyl, ellipsoid: {c: [0.12, 0.32, 0.09], r: [0.22, 0.18, 0.09]}}
+  - {group: bag, mat: vinyl, ellipsoid: {c: [0.52, 0.32, 0.07], r: [0.3, 0.14, 0.07]}}
+  - {group: bag, mat: vinyl, ellipsoid: {c: [0.8, 0.32, 0.07], r: [0.08, 0.12, 0.07]}}
+  - {group: bits, mat: zip, cone: {a: [-0.72, 0.32, 0.165], b: [0.82, 0.32, 0.14], r1: 0.012, r2: 0.012}}
+  - {group: bits, mat: tag, box: {c: [-0.78, 0.26, 0.14], half: [0.035, 0.025, 0.008]}}
+  - {group: bits, mat: handle, box: {c: [-0.3, 0.12, 0.05], half: [0.08, 0.015, 0.02]}}
+  - {group: bits, mat: handle, box: {c: [0.4, 0.17, 0.04], half: [0.08, 0.015, 0.02]}}

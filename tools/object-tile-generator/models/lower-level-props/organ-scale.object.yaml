@@ -1,0 +1,39 @@
+# The morgue's organ scale (1x1): a hanging-pan spring scale on a chrome stand — a round white dial at
+# the top of a pole on a weighted base, a stainless pan hung under it on three short chains. Generic:
+# morgue, later the hospital lab, a butcher's. Collides on its base. Base for organ-scale-toppled.
+name: organ-scale
+description: A hanging-pan spring scale on a chrome stand, a round white dial, a stainless pan hung on chains.
+cells: [1, 1]
+foot: [8, 14]
+box: [8, 4]
+shadow: {rx: 5, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.08, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+materials:
+  chrome: {ramp: payphone-steel, bands: [-0.6, -0.2, 0.3]}
+  base:   {ramp: radio-panel, bands: [-0.3, 0.2, 0.7]}
+  face:   {ramp: house-porcelain, bands: [-0.3, 0.15, 0.6], priority: 2}
+  ink:    {ramp: radio-panel, bands: [-0.6, -0.3, 0.0], priority: 3}
+
+groups:
+  stand: {k: 0.0}
+  dial: {k: 0.0, join: 0.0}
+  pan: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: stand, mat: base, cone: {a: [0, 0.3, 0.0], b: [0, 0.3, 0.04], r1: 0.15, r2: 0.14}}
+  - {group: stand, mat: chrome, cone: {a: [0, 0.34, 0.04], b: [0, 0.34, 0.7], r1: 0.022, r2: 0.022}}
+  - {group: stand, mat: chrome, cone: {a: [0, 0.34, 0.7], b: [0, 0.14, 0.7], r1: 0.02, r2: 0.02}}
+  # the dial hung off the arm, face to the south
+  - group: dial
+    mat: chrome
+    ellipsoid: {c: [0, 0.14, 0.56], r: [0.12, 0.035, 0.12]}
+    regions:
+      - {where: "(y < 0.13) & (x * x + (z - 0.56) ** 2 < 0.0081)", mat: face}
+      - {where: "(y < 0.13) & (abs(x - (z - 0.56) * 0.6) < 0.015) & (z > 0.55) & (z < 0.63)", mat: ink}
+  # the pan on its chains under the dial
+  - {group: pan, mat: chrome, cone: {a: [0, 0.12, 0.44], b: [-0.12, 0.1, 0.22], r1: 0.008, r2: 0.008}}
+  - {group: pan, mat: chrome, cone: {a: [0, 0.12, 0.44], b: [0.12, 0.1, 0.22], r1: 0.008, r2: 0.008}}
+  - {group: pan, mat: chrome, ellipsoid: {c: [0, 0.1, 0.2], r: [0.16, 0.12, 0.04]}}
+  - {group: pan, mat: chrome, op: subtract, ellipsoid: {c: [0, 0.1, 0.24], r: [0.13, 0.1, 0.04]}}

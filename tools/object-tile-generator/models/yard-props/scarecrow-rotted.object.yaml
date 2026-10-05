@@ -1,0 +1,16 @@
+# Scarecrow (1x2), rotted and slumped: scarecrow's cross post leaning after seasons of rain, the
+# flannel faded to wet olive, the straw gone grey-olive with mould. Collides on the post's foot.
+name: scarecrow-rotted
+description: A rotted field scarecrow slumped on its leaning cross post, the flannel faded to wet olive, its straw grey with mould.
+cells: [1, 2]
+render: {depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+materials:
+  post:  {ramp: dead_wood, bands: [-0.3, 0.2, 0.7]}
+  shirt: {ramp: army-tent-flap, bands: [-0.5, 0.0, 0.55]}
+  straw: {ramp: barn-hay-moldy, bands: [-0.4, 0.1, 0.6], priority: 1.5}
+instances:
+  - include: scarecrow.object.yaml
+    foot: [7, 29]
+    seed: 4
+    tilt: [-8, 5]
+    stretch: [0.88, 1, 1]

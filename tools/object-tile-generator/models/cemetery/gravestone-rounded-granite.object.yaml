@@ -1,0 +1,10 @@
+# Granite twin of gravestone-rounded (same geometry): a dark polished granite family headstone. 1x1.
+name: gravestone-rounded-granite
+description: A dark granite headstone with a rounded top and a worn inscription panel, on a low plinth.
+cells: [1, 1]
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+materials:
+  stone: {ramp: crypt-granite, bands: [-0.3, 0.15, 0.6]}
+  panel: {ramp: crypt-granite, bands: [-0.6, -0.1, 0.35], priority: 2}
+instances:
+  - {include: gravestone-rounded.object.yaml, foot: [8, 14], seed: 4}

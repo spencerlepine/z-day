@@ -1,0 +1,36 @@
+# The toy chest ransacked (1x1): toy-chest kicked over onto its front, lid hanging open, blocks, a
+# ball and a doll tipped out across the floor. Same footprint and collider.
+name: toy-chest-ransacked
+description: The toy chest kicked over, lid hanging, blocks, a ball and a doll tipped out on the floor.
+cells: [1, 1]
+foot: [8, 14]
+box: [12, 5]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  wood:  {ramp: upstairs-kid-paint, bands: [-0.3, 0.15, 0.6]}
+  hole:  {ramp: oil_slick, bands: [0.9, 0.95, 0.99], priority: 2}
+  rim:   {ramp: upstairs-toy-yellow, bands: [-0.3, 0.15, 0.6], priority: 2}
+  red:   {ramp: upstairs-toy-red, bands: [-0.3, 0.15, 0.6], priority: 3}
+  doll:  {ramp: sign-trailhead-paper, bands: [-0.3, 0.15, 0.6], priority: 3}
+  hair:  {ramp: trailer-blanket, bands: [-0.3, 0.15, 0.6], priority: 4}
+
+groups:
+  box: {k: 0.0}
+  toys: {k: 0.0, join: 0.0}
+
+parts:
+  - group: box
+    mat: wood
+    rot: [0, 0, -8]
+    box: {c: [0.02, 0.36, 0.17], half: [0.34, 0.15, 0.17], radius: 0.02}
+    regions:
+      - {where: "(y < 0.24) & (abs(x) < 0.29) & (abs(z - 0.17) < 0.13)", mat: hole}
+  - {group: box, mat: rim, rot: [70, 0, -8], box: {c: [0.0, 0.19, 0.05], half: [0.36, 0.03, 0.05], radius: 0.01}}
+  - {group: toys, mat: red, ellipsoid: {c: [-0.24, 0.06, 0.07], r: [0.07, 0.07, 0.07]}}
+  - {group: toys, mat: rim, rot: [0, 0, 20], box: {c: [0.2, 0.06, 0.05], half: [0.05, 0.05, 0.05], radius: 0.01}}
+  - {group: toys, mat: red, rot: [0, 0, -15], box: {c: [0.06, 0.02, 0.04], half: [0.045, 0.045, 0.04], radius: 0.01}}
+  - {group: toys, mat: doll, cone: {a: [-0.08, 0.1, 0.04], b: [0.06, 0.12, 0.04], r1: 0.035, r2: 0.03}}
+  - {group: toys, mat: hair, ellipsoid: {c: [-0.12, 0.1, 0.05], r: [0.045, 0.045, 0.04]}}

@@ -1,0 +1,44 @@
+# The radioactive barrel leaking (1x1): radioactive-barrel rusted through low on its south-east
+# side, the lid buckled, glowing green sludge pouring from the hole and the bung and spreading in a
+# wide pool round its foot. Same footprint and collider.
+name: radioactive-barrel-leaking
+description: A rusted-through hazard-yellow waste drum with a black trefoil, glowing green sludge pouring from a hole near its foot into a wide pool.
+cells: [1, 1]
+foot: [8, 12]
+box: [8, 4]
+shadow: {rx: 5, ry: 2, dy: -1}
+seed: 4
+render: {depth_jump: 0.3, inner_lines: selout, ao: {strength: 0.8, threshold: 0.3}}
+
+materials:
+  paint:  {ramp: power-drum-yellow, bands: [-0.1, 0.35, 0.8]}
+  rust:   {ramp: lamp_post_rust, bands: [-0.1, 0.35, 0.75], priority: 1}
+  hoop:   {ramp: cabin-iron, bands: [-0.3, 0.2, 0.7], priority: 2}
+  ink:    {ramp: cabin-iron, bands: [-0.9, -0.6, -0.3], priority: 3}
+  top:    {ramp: power-drum-yellow, bands: [-0.9, -0.6, -0.3]}
+  chime:  {ramp: lamp_post_rust, bands: [0.2, 0.7, 0.95], priority: 3}
+  glow:   {ramp: power-sludge-glow, bands: [-0.6, -0.2, 0.2], priority: 4}
+
+groups:
+  floor: {k: 0.0}
+  drum: {k: 0.0, join: 0.0}
+  ooze: {k: 0.03, join: 0.0}
+
+parts:
+  - {group: floor, mat: glow, ellipsoid: {c: [0.06, -0.14, 0.0], r: [0.32, 0.12, 0.012]}, noise: {amp: 0.03, freq: 8}}
+  - group: drum
+    mat: paint
+    cone: {a: [0, 0, -0.3], b: [0, 0, 0.88], r1: 0.25, r2: 0.25}
+    regions:
+      - {where: "(np.sin(x * 23 + z * 9) + np.sin(y * 17 - x * 11 + z * 27)) > 0.7", mat: rust}
+      - {where: "((z > 0.16) & (z < 0.2)) | ((z > 0.5) & (z < 0.54))", mat: hoop}
+      - {where: "(y < -0.12) & (x < 0.08) & (((x * x + (z - 0.35) ** 2) < 0.0016) | ((x * x + (z - 0.35) ** 2 > 0.0045) & (x * x + (z - 0.35) ** 2 < 0.016) & (np.sin(3 * np.arctan2(z - 0.35, x) + 1.57) > 0.35)))", mat: ink}
+      - {where: "z > 0.6", mat: top}
+      - {where: "(z > 0.6) & ((x * x + y * y) > 0.034)", mat: chime}
+  # the buckled lid
+  - {group: drum, mat: paint, op: subtract, box: {c: [0, 0, 1.1], half: [0.5, 0.5, 0.5]}, rot: [6, 0, 4]}
+  # the hole low on the south-east side, the pour out of it, the ooze off the bung
+  - {group: ooze, mat: glow, ellipsoid: {c: [0.15, -0.19, 0.12], r: [0.07, 0.04, 0.06]}}
+  - {group: ooze, mat: glow, cone: {a: [0.16, -0.2, 0.12], b: [0.2, -0.3, 0.02], r1: 0.045, r2: 0.05}}
+  - {group: ooze, mat: glow, ellipsoid: {c: [-0.06, 0.04, 0.6], r: [0.1, 0.08, 0.02]}}
+  - {group: ooze, mat: glow, cone: {a: [-0.18, -0.12, 0.58], b: [-0.2, -0.15, 0.25], r1: 0.03, r2: 0.035}}

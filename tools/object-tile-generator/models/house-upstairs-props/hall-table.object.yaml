@@ -1,0 +1,33 @@
+# The hall table (1x1): a slim oak-veneer landing table against the wall with a rotary phone, a
+# small lamp and a dried-flower vase. Collides on its footprint. Base for hall-table-toppled.
+name: hall-table
+description: A slim veneer hall table with a rotary phone, a small lamp and a vase of dried flowers.
+cells: [1, 1]
+foot: [8, 14]
+box: [12, 4]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  wood:   {ramp: house-veneer, bands: [-0.3, 0.15, 0.6]}
+  phone:  {ramp: house-enamel, bands: [-0.3, 0.2, 0.7], priority: 2}
+  shade:  {ramp: sign-trailhead-paper, bands: [-0.3, 0.15, 0.6], priority: 2}
+  vase:   {ramp: greenhouse-clay, bands: [-0.3, 0.2, 0.7], priority: 2}
+  flower: {ramp: trailer-blanket, bands: [-0.3, 0.2, 0.7], priority: 3}
+
+groups:
+  table: {k: 0.0}
+  top: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: table, mat: wood, box: {c: [0, 0.3, 0.36], half: [0.38, 0.14, 0.025], radius: 0.01}}
+  - {group: table, mat: wood, box: {c: [-0.33, 0.2, 0.17], half: [0.025, 0.025, 0.17]}}
+  - {group: table, mat: wood, box: {c: [0.33, 0.2, 0.17], half: [0.025, 0.025, 0.17]}}
+  - {group: table, mat: wood, box: {c: [-0.33, 0.4, 0.17], half: [0.025, 0.025, 0.17]}}
+  - {group: table, mat: wood, box: {c: [0.33, 0.4, 0.17], half: [0.025, 0.025, 0.17]}}
+  - {group: top, mat: phone, box: {c: [-0.2, 0.27, 0.42], half: [0.1, 0.08, 0.04], radius: 0.02}}
+  - {group: top, mat: phone, cone: {a: [-0.28, 0.3, 0.47], b: [-0.12, 0.3, 0.47], r1: 0.025, r2: 0.025}}
+  - {group: top, mat: shade, cone: {a: [0.06, 0.34, 0.4], b: [0.06, 0.34, 0.6], r1: 0.1, r2: 0.07}}
+  - {group: top, mat: vase, cone: {a: [0.26, 0.28, 0.39], b: [0.26, 0.28, 0.5], r1: 0.045, r2: 0.035}}
+  - {group: top, mat: flower, ellipsoid: {c: [0.26, 0.28, 0.58], r: [0.07, 0.05, 0.07]}, noise: {amp: 0.02, freq: 12}}

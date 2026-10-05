@@ -68,8 +68,8 @@ export const Tile = {
 // ─────────────────────────────────────────────────────────────────────────────
 // GID allocation. Contiguous per sheet; must match tilesets.json.
 //
-// Ground terrain owns the block 1001-3000: one 20-gid sheet per material, in order, so a new
-// material takes the next free multiple of 20 (+1) — room for 100. Nothing else may allocate there.
+// Ground terrain owns the block 1001-3200: one 20-gid sheet per material, in order, so a new
+// material takes the next free multiple of 20 (+1) — room for 110. Nothing else may allocate there.
 //
 //   grass  1001-1020    dirt  1021-1040    gravel 1041-1060   water 1061-1080
 //   sand   1081-1100    forest-floor 1101-1120   (Layer 1b, `ground-underlay` — never overlay materials)
@@ -105,10 +105,21 @@ export const Tile = {
 //   armory-floor-decals 2641-2660 (decals, 20 used)    clinic-floor-decals 2661-2680 (decals, 20 used)
 //   crop-rows 2681-2700 (outdoor overlay; its dead twin crop-rows-dead is 2861-2880)
 //   concrete-shelled 2701-2720    ruin-floor-decals 2721-2740 (decals, 20 used)
-//   factory-floor-decals 2741-2760 (decals, 20 used)
+//   factory-floor-decals 2741-2760 (decals, 20 used)    stair-floor-decals 2761-2780 (decals, 20 used)
 //   rug-straw 2781-2800    barn-floor-decals 2801-2820 (decals, 20 used)
 //   bunker-plate 2821-2840    bunker-floor-decals 2841-2860 (decals, 20 used)
 //   crop-rows-dead 2861-2880 (outdoor overlay)
+//   shop-floor-decals 2881-2900 (decals, 20 used)
+//   basement-floor-decals 2901-2920 (decals, 20 used)
+//   lower-level-floor-decals 2921-2940 (decals, 20 used)
+//   level-floor-decals 2941-2960 (decals, 20 used)
+//   vestibule-floor-decals 2961-2980 (decals, 20 used)
+//
+// Past 3000, 20-gid sheets again, up to 3200 (3201-3204 unused; `rocks` 3205 stays outside the block):
+//
+//   bunker-wayfinding 3001-3020 (decals, 20 used)
+//   raised-floor 3021-3040    lab-floor-decals 3041-3060 (decals, 20 used)
+//   radioactive-sludge 3061-3080 (liquid, animated)    power-plant-floor-decals 3081-3100 (decals, 20 used)
 //
 //   rocks  3205  (V1 sheet, retained for ground-decor)
 // ─────────────────────────────────────────────────────────────────────────────

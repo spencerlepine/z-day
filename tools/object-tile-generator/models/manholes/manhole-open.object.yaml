@@ -1,0 +1,41 @@
+# The street manhole opened (the `manhole` interactable, DAMAGED — the cover levered off by hand):
+# the same concrete ring round a dark round shaft, the top rungs of a steel ladder going down, the
+# iron cover slid aside onto the ring's east edge. Walk-over (`box: null`): stepping into the shaft
+# is the transition down.
+name: manhole-open
+description: An open manhole, its iron cover slid aside, steel ladder rungs going down into the dark.
+cells: [1, 1]
+foot: [8, 15]
+box: null
+shadow: null
+seed: 1
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+materials:
+  ring:  {ramp: jersey_barrier_grime, bands: [-0.3, 0.2, 0.7]}
+  shaft: {ramp: oil_slick, bands: [9, 9, 9]}
+  rung:  {ramp: payphone-steel, bands: [-0.4, 0.1, 0.6], priority: 3}
+  iron:  {ramp: stone_dark, bands: [0.5, 0.8, 0.98]}
+  boss:  {ramp: stone_dark, bands: [-0.3, 0.2, 0.7], priority: 2}
+
+groups:
+  ring: {k: 0.0}
+  shaft: {k: 0.0, join: 0.0}
+  ladder: {k: 0.0, join: 0.0}
+  cover: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: ring, mat: ring, ellipsoid: {c: [0, 0.48, 0.02], r: [0.46, 0.42, 0.02]}, noise: {amp: 0.006, freq: 9}}
+  # the open shaft, west of centre
+  - {group: shaft, mat: shaft, ellipsoid: {c: [-0.16, 0.5, 0.04], r: [0.26, 0.3, 0.004]}}
+  # ladder: two stiles and two rungs showing at the top of the shaft
+  - {group: ladder, mat: rung, box: {c: [-0.27, 0.5, 0.045], half: [0.02, 0.24, 0.003]}}
+  - {group: ladder, mat: rung, box: {c: [-0.05, 0.5, 0.045], half: [0.02, 0.24, 0.003]}}
+  - {group: ladder, mat: rung, box: {c: [-0.16, 0.38, 0.046], half: [0.11, 0.018, 0.003]}}
+  - {group: ladder, mat: rung, box: {c: [-0.16, 0.62, 0.046], half: [0.11, 0.018, 0.003]}}
+  # the cover, slid off to the east, lying on the ring's edge
+  - group: cover
+    mat: iron
+    ellipsoid: {c: [0.27, 0.42, 0.06], r: [0.2, 0.3, 0.02]}
+    regions:
+      - {where: "((x - 0.27) / 0.2) ** 2 + ((y - 0.42) / 0.3) ** 2 > 0.65", mat: boss}

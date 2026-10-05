@@ -1,0 +1,42 @@
+# The decon shower broken (1x2): decon-shower with its gooseneck snapped off at the bend, the rose head
+# lying in the drain pan, the stub dripping into a dark puddle spreading off the pan's lip, the valve
+# wheel gone, the pull chain hanging loose. Same footprint and collider.
+name: decon-shower-broken
+description: A broken decon shower, its gooseneck snapped, the head lying in the pan, the stub dripping into a puddle.
+cells: [1, 2]
+foot: [8, 30]
+box: [12, 8]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 2
+render: {margin: 1, depth_jump: 0.08, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+materials:
+  pan:   {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7]}
+  grate: {ramp: cabin-iron, bands: [-0.3, 0.2, 0.7], priority: 2}
+  pipe:  {ramp: chain-link-steel, bands: [-0.4, 0.1, 0.6]}
+  head:  {ramp: payphone-steel, bands: [-0.5, 0.0, 0.5], priority: 2}
+  water: {ramp: utility-water, bands: [-0.2, 0.5], priority: 3}
+  chain: {ramp: cabin-iron, bands: [-0.6, -0.1, 0.4], priority: 3}
+
+groups:
+  pan: {k: 0.0}
+  riser: {k: 0.02, join: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  - group: pan
+    mat: pan
+    box: {c: [0, 0.3, 0.03], half: [0.4, 0.28, 0.03], radius: 0.01}
+    regions:
+      - {where: "(z > 0.05) & (abs(x) < 0.32) & (abs(y - 0.3) < 0.2) & (np.floor(x * 20) % 2 == 0)", mat: grate}
+  - {group: pan, mat: water, ellipsoid: {c: [-0.18, 0.12, 0.062], r: [0.2, 0.12, 0.004]}}
+  - {group: riser, mat: pipe, cone: {a: [0, 0.5, 0.05], b: [0, 0.5, 1.42], r1: 0.05, r2: 0.05}}
+  - {group: riser, mat: pipe, cone: {a: [0, 0.5, 1.42], b: [0.04, 0.42, 1.46], r1: 0.05, r2: 0.04}}
+  # the drips falling from the snapped stub
+  - {group: bits, mat: water, ellipsoid: {c: [0.04, 0.42, 1.22], r: [0.03, 0.03, 0.05]}}
+  - {group: bits, mat: water, ellipsoid: {c: [0.04, 0.42, 0.9], r: [0.03, 0.03, 0.05]}}
+  - {group: bits, mat: water, ellipsoid: {c: [0.04, 0.42, 0.56], r: [0.03, 0.03, 0.05]}}
+  # the head and its broken neck lying in the pan
+  - {group: bits, mat: head, ellipsoid: {c: [0.14, 0.22, 0.13], r: [0.17, 0.12, 0.06]}}
+  - {group: bits, mat: pipe, cone: {a: [0.16, 0.36, 0.08], b: [-0.12, 0.42, 0.08], r1: 0.045, r2: 0.045}}
+  - {group: bits, mat: chain, cone: {a: [0.06, 0.48, 1.1], b: [0.08, 0.46, 0.2], r1: 0.02, r2: 0.02}}

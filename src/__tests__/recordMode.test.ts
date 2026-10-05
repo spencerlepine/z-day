@@ -7,7 +7,7 @@ vi.mock('idb-keyval', () => ({
 }));
 
 import { parseRunMode, RunMode } from '../RunMode';
-import { freshDefaultState, freshEpisodeState } from '../state/gameStore';
+import { freshDefaultState } from '../state/gameStore';
 
 /** Lets zustand's async persist writes land. */
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
@@ -28,7 +28,9 @@ describe('run mode gating', () => {
 });
 
 describe('the fresh game a script-driven run starts', () => {
-  const episode = freshEpisodeState();
+  // DEBUG_MODE is false outside manual dev testing, so freshDefaultState() is already the
+  // contract's empty start — a script-driven run doesn't need a separate state constructor.
+  const episode = freshDefaultState();
 
   it('has an empty inventory, no weapons, no gear and no collectibles', () => {
     expect(episode.inventory.filter((slot) => slot !== null)).toEqual([]);
@@ -38,14 +40,6 @@ describe('the fresh game a script-driven run starts', () => {
     expect(episode.equippedShoes).toBeNull();
     expect(episode.equippedBackpack).toBeNull();
     expect(episode.collectedItems).toEqual({});
-  });
-
-  it('is otherwise the human new game', () => {
-    const human = freshDefaultState();
-    for (const key of ['currentMap', 'playerPosition', 'health', 'maxHealth', 'hunger', 'timeOfDay', 'worldClock'] as const) {
-      expect(episode[key]).toEqual(human[key]);
-    }
-    expect(episode.equippedSlots.length).toBe(human.equippedSlots.length);
   });
 });
 

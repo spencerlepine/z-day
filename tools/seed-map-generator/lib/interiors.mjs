@@ -82,8 +82,9 @@ export function attachBuildingInteriors(interactables, structureLayer, width, he
       x: cell.x,
       y: cell.y,
       destination: destId,
-      // Stepping back out of the building: on the floor below its door, facing away from it.
-      arrival: { x: cell.x, y: cell.y + 1 },
+      // Stepping back out of the building: two tiles below its door, facing away from it — a tile clear
+      // of the trigger, so a direction still held from the way in does not walk them straight back.
+      arrival: { x: cell.x, y: cell.y + 2 },
       arrivalFacing: Facing.DOWN,
       // A sheet building's door draws its own variant's frames (`placeSheetBuilding`).
       ...(cell.sprites ? { sprites: cell.sprites } : cell.lowerStorey ? { sprites: DOOR_LOWER_STOREY_SPRITES } : {}),
@@ -192,6 +193,8 @@ export function placeBunker(cfg, mapId, spawnX, spawnY, isValidSpawn, interactab
         const y = wantY + dy;
         if (!free(x, y) || (x === spawnX && y === spawnY)) continue;
         if (!free(x, y + 1) || (fits && !fits(x, y))) continue;
+        // A cell clear of the shaft when there is room for one; else the cell below, as tight spots always had.
+        const arrivalY = free(x, y + 2) && (!fits || fits(x, y + 1)) ? y + 2 : y + 1;
         const destId = childMapId(mapId, childIndex);
         console.log(`  ${mapId}: bunker "${cfg.name}" at (${x},${y})${r > 0 ? `, nudged ${r} from (${wantX},${wantY})` : ''}${fits ? ` on ${cfg.ground.join(' / ')}` : ''}`);
         return {
@@ -201,7 +204,7 @@ export function placeBunker(cfg, mapId, spawnX, spawnY, isValidSpawn, interactab
             x,
             y,
             destination: destId,
-            arrival: { x, y: y + 1 },
+            arrival: { x, y: arrivalY },
             arrivalFacing: Facing.DOWN,
           },
           spec: {
@@ -327,13 +330,13 @@ function levelWallColumn(spec, zone, interactables, width, northDepth, roll) {
   return xs.length ? xs[Math.floor(roll() * xs.length)] : null;
 }
 
-/** One vertical-link interactable at (x, y): a player coming through it lands on the floor below, facing south. */
+/** One vertical-link interactable at (x, y): a player coming through it lands two cells below, facing south, a cell clear of its trigger. */
 export function levelLink(spec, idCounter, type, x, y, destination, style) {
   const sprites = linkSprites(type, style);
   return {
     id: `${spec.id}_${String(idCounter[0]++).padStart(3, '0')}`,
     type, x, y, destination,
-    arrival: { x, y: y + 1 },
+    arrival: { x, y: y + 2 },
     arrivalFacing: Facing.DOWN,
     ...(sprites ? { sprites } : {}),
   };
@@ -363,7 +366,7 @@ export function placeFloorLink(ctx, type, zone, roll, def = null) {
   const near = (x, y, p) => Math.max(Math.abs(x - p.x), Math.abs(y - p.y)) < 2;
   const fits = (x, y, inZone, pinned = false) => {
     if (inZone && house && ![zone].flat().includes(house.zoneGrid[y * width + x])) return false;
-    for (let dy = 1 - rows; dy <= 1; dy++) if (!open(x, y + dy) || (!pinned && passage.has((y + dy) * width + x))) return false;
+    for (let dy = 1 - rows; dy <= 2; dy++) if (!open(x, y + dy) || (!pinned && passage.has((y + dy) * width + x))) return false;
     if (interactables.some((it) => near(x, y, it) || (it.arrival && near(x, y, it.arrival)))) return false;
     return linkKeepsFloorConnected(open, Array.from({ length: rows }, (_, k) => (y - k) * width + x), width, height);
   };
@@ -881,8 +884,8 @@ export function generateInteriorRoom(spec, budget) {
       x: exitX,
       y: doorY,
       destination: spec.parentId,
-      // Coming in from outside: the floor below this north-wall door, facing into the room (south).
-      arrival: { x: exitX, y: doorY + 1 },
+      // Coming in from outside: two cells below this north-wall door, facing into the room (south).
+      arrival: { x: exitX, y: doorY + 2 },
       arrivalFacing: Facing.DOWN,
       ...(linkSprites(exitType, authored?.exitStyle) ? { sprites: linkSprites(exitType, authored?.exitStyle) } : {}),
     });
@@ -912,7 +915,7 @@ export function generateInteriorRoom(spec, budget) {
   const house = spec.house ?? null;
   if (house) passages.push(...paintHouseLayout(structureLayer, width, height, house));
   // A door through a tall wall is reached up a slot; keep its mouth clear as well as the slot itself.
-  for (const x of doorXs) for (let y = 1; y <= northDepth + 1; y++) passages.push(y * width + x);
+  for (const x of doorXs) for (let y = 1; y <= northDepth + 2; y++) passages.push(y * width + x);
   if (withLayout && northDepth > 0) paintMasses(baseLayer, structureLayer, width, height, passages, spec.id);
   // An authored room's furniture, on the objects layer; its cells join the passages, so no container
   // lands on a desk.
@@ -930,7 +933,7 @@ export function generateInteriorRoom(spec, budget) {
       const at = placeFloorLink(linkCtx, type, zone, linkRoll, def);
       if (!at) return false;
       interactables.push(levelLink(spec, idCounter, type, at.x, at.y, destination, style));
-      for (let y = at.y + 1 - (CONFIG.interiors.levels.floorTypes[type] ?? 1); y <= at.y + 1; y++) {
+      for (let y = at.y + 1 - (CONFIG.interiors.levels.floorTypes[type] ?? 1); y <= at.y + 2; y++) {
         passages.push(y * width + at.x);
         if (y <= at.y) linkCells.add(y * width + at.x);
       }

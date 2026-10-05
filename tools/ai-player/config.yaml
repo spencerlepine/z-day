@@ -1,0 +1,45 @@
+# Z-Day AI player. Safe to edit between generations; training reads it on every start.
+
+run_name: main              # runs/<run_name>/
+
+game:
+  url: http://localhost:4173/?record=1
+  serve: true               # start `npx vite preview` on dist/ (npm run build:record) if the url is down
+  skip_intro: true          # tap B through the new-game cutscene before the first decision
+  chromium_flags: []        # e.g. [--use-angle=swiftshader]
+
+workers: 16                 # games in parallel; more than CPU cores just queues
+
+population:
+  size: 25                  # the parent unchanged + size-1 mutated copies
+  selection: copy_best      # copy_best | top_k (mean of the top_k members' weights)
+  top_k: 5
+  mutation_sigma: 0.02      # stddev of the noise added to every weight
+
+network:
+  hidden: [32, 32]
+
+episode:
+  action_repeat: 4          # ticks each decision is held
+  max_ticks: 216000         # 1 h of game time at 60 ticks/s; every tick counts, paused or not
+  max_frozen_ticks: 3600    # end early once the world has been frozen (menu, dialog) this long
+  auto_raise_cap:
+    enabled: true
+    fraction: 0.8           # share of a generation reaching the cap that raises it
+    factor: 1.5
+    max_ticks: 648000       # 3 h
+
+fitness:                    # minutes alive + w_rooms*rooms + w_kills*kills + w_items*items
+  w_rooms: 1.0
+  w_kills: 0.25
+  w_items: 0.1
+
+recording:
+  record_every: 10          # record every Nth generation (member weights are kept only for these)
+  videos_per_generation: 3  # the best + random others
+  video_max_minutes: 10
+  ticks_per_frame: 2        # 2 = normal speed at 30 fps; 4 = 2x timelapse
+  video_resolution: [1280, 720]
+  crf: 23
+
+promote_every: 0            # copy the parent into models/ every N generations; 0 = by hand only

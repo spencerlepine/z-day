@@ -23,3 +23,4 @@ objects:
   - {model: ../models/bunker-props/skeleton-slumped.object.yaml}
   - {model: ../models/bunker-props/ham-radio-desk-horizontal.object.yaml}
   - {model: ../models/bunker-props/gun-wall.object.yaml}
+  - {model: ../models/bunker-props/sleeping-bag-tan-vertical.object.yaml}

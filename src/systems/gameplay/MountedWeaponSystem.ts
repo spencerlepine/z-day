@@ -34,6 +34,10 @@
  * enemies path around it; the gunner stands inside it, which works because an anchored player
  * skips collision resolution (`PlayerSystem.setAnchored`). A manned gun's base drops out of the
  * colliders, so enemies reach and hit the gunner exactly as they would a player on foot.
+ *
+ * **A gun with a `hull` (the tank) is a turret on a still hull sprite.** The hull's box is its base,
+ * and it stays solid while manned: the gunner is shut inside, out of reach. Everything that measured
+ * from the axis — mount range, the dismount step, where rounds leave — measures from the hull's edge.
  */
 import { Assets, Container, Sprite, Texture } from 'pixi.js';
 import { Camera } from '../../components/Camera';
@@ -64,8 +68,9 @@ import { AnimationSystem } from '../render/AnimationSystem';
 import { createOutlineTexture } from '../render/SpriteOutline';
 import type { MapChunk } from '../world/MapSystem';
 import type { CombatSystem } from './CombatSystem';
+import { THROWABLE_HITBOX } from './ThrowableSystem';
 
-const CURSOR_TEXTURE_URL = resolveAssetPath('/sprites/hud/15x15-crosshair.png');
+const CURSOR_TEXTURE_URL = resolveAssetPath('/sprites/hud/15x11-crosshair.png');
 
 /**
  * The cursor is never let nearer the screen edge than this fraction of the view, each side —
@@ -153,6 +158,8 @@ interface MountedGun {
   sprite: Sprite;
   /** The deck under the gunner (`def.floor`), on the ground layer — or null for a gun without one. */
   floor: Sprite | null;
+  /** The hull the turret sits on (`def.hull`), y-sorted with entities — or null for a gun without one. */
+  hull: Sprite | null;
   /** The turret axis in world pixels — where the gunner's feet stand. */
   axisX: number;
   axisY: number;
@@ -162,7 +169,7 @@ interface MountedGun {
   /** The facing it is placed in, and a coned gun goes back to when left. */
   restFacing: GunFacing;
   heat: OverheatGauge;
-  /** Its solid base box (`def.baseBox` placed on the axis). */
+  /** Its solid base box (`def.baseBox` placed on the axis, or `def.hull`'s box). */
   base: AABB;
   /** Seconds into the muzzle flash now playing, or null when none is. */
   flashTime: number | null;
@@ -174,12 +181,24 @@ interface MountedGun {
 /** Sheet keys in AnimationSystem for a gun type: at rest, and firing (with the flash). */
 const idleKey = (def: MountedWeaponDef) => `mounted:${def.id}:idle`;
 const fireKey = (def: MountedWeaponDef) => `mounted:${def.id}:fire`;
+const mannedKey = (def: MountedWeaponDef) => `mounted:${def.id}:manned`;
+
+/** Pixels past a hull's edge that a round leaves from, so its own hull never stops it. */
+const HULL_ROUND_CLEARANCE_PX = THROWABLE_HITBOX / 2 + 2;
+
+/** How far a ray from (x, y), a point inside `box`, runs along unit (dx, dy) before leaving it. */
+function exitDistance(box: AABB, x: number, y: number, dx: number, dy: number): number {
+  const tx = dx > 1e-9 ? (box.x + box.width - x) / dx : dx < -1e-9 ? (box.x - x) / dx : Infinity;
+  const ty = dy > 1e-9 ? (box.y + box.height - y) / dy : dy < -1e-9 ? (box.y - y) / dy : Infinity;
+  return Math.max(0, Math.min(tx, ty));
+}
 
 export class MountedWeaponSystem {
   private entityLayer: Container;
   private groundLayer: Container;
-  /** Each `def.floor` gun type's deck texture, loaded in `init`. */
+  /** Each `def.floor` gun type's deck texture, and each `def.hull`'s, loaded in `init`. */
   private floorTextures = new Map<MountedWeaponId, Texture>();
+  private hullTextures = new Map<MountedWeaponId, Texture>();
   private camera: Camera | null = null;
   private input: Input;
   private animationSystem: AnimationSystem;
@@ -202,8 +221,9 @@ export class MountedWeaponSystem {
   private fireTimer = 0;
   /** The heat bar over the gunner's head — the shared one, see HeatBar.ts. */
   private heatBar: HeatBar;
-  /** The one outline sprite, behind whichever gun `findMountable` offers. */
+  /** The one outline sprite, behind whichever gun `findMountable` offers — and its hull's, if any. */
   private mountOutline = new Sprite(Texture.EMPTY);
+  private hullOutline = new Sprite(Texture.EMPTY);
   /** Per gun frame, its traced outline — or null where the pixels couldn't be read. */
   private outlineCache = new WeakMap<Texture, Texture | null>();
 
@@ -228,7 +248,8 @@ export class MountedWeaponSystem {
     this.soundSystem = soundSystem;
     this.collisionWorld = collisionWorld;
     this.mountOutline.visible = false;
-    entityLayer.addChild(this.mountOutline);
+    this.hullOutline.visible = false;
+    entityLayer.addChild(this.mountOutline, this.hullOutline);
     this.cursor = new Sprite(Texture.EMPTY);
     this.cursor.anchor.set(0.5);
     this.cursor.visible = false;
@@ -243,11 +264,18 @@ export class MountedWeaponSystem {
       ...Object.values(MOUNTED_WEAPON_DEFS).flatMap((def) => [
         this.animationSystem.load(idleKey(def), `${def.sprite}idle.json`),
         this.animationSystem.load(fireKey(def), `${def.sprite}fire.json`),
+        ...(def.mannedSheet ? [this.animationSystem.load(mannedKey(def), `${def.sprite}manned.json`)] : []),
       ]),
       ...Object.values(MOUNTED_WEAPON_DEFS).filter((def) => def.floor).map(async (def) => {
         const texture = await Assets.load<Texture>(resolveAssetPath(`${def.sprite}floor.png`));
         texture.source.scaleMode = 'nearest';
         this.floorTextures.set(def.id, texture);
+      }),
+      ...Object.values(MOUNTED_WEAPON_DEFS).map(async (def) => {
+        if (!def.hull) return;
+        const texture = await Assets.load<Texture>(resolveAssetPath(def.hull.sprite));
+        texture.source.scaleMode = 'nearest';
+        this.hullTextures.set(def.id, texture);
       }),
     ]);
     cursorTexture.source.scaleMode = 'nearest';
@@ -267,7 +295,7 @@ export class MountedWeaponSystem {
   }
 
   private syncColliders() {
-    this.colliders = this.guns.filter((g) => g !== this.mounted).map((g) => g.base);
+    this.colliders = this.guns.filter((g) => g.def.hull || g !== this.mounted).map((g) => g.base);
   }
 
   /** True while the player is on a gun. */
@@ -300,6 +328,14 @@ export class MountedWeaponSystem {
         floor.position.set(axisX - def.frameAnchor.x, axisY - def.frameAnchor.y);
         this.groundLayer.addChild(floor);
       }
+      const hullTexture = this.hullTextures.get(def.id);
+      const hull = def.hull && hullTexture ? new Sprite(hullTexture) : null;
+      const hullBox = def.hull ? { ...def.hull.box, x: axisX + def.hull.box.x, y: axisY + def.hull.box.y } : null;
+      if (hull && hullBox) {
+        hull.position.set(axisX - def.frameAnchor.x, axisY - def.frameAnchor.y);
+        hull.zIndex = hullBox.y + hullBox.height;
+        this.entityLayer.addChild(hull);
+      }
       const direction = placement.facing ?? def._directionFacing ?? Direction.DOWN;
       const cone = aimCone(def, direction);
       const restFacing = nearestFacing(def, angleFromDirection(direction), cone);
@@ -308,13 +344,14 @@ export class MountedWeaponSystem {
         def,
         sprite: new Sprite(Texture.EMPTY),
         floor,
+        hull,
         axisX,
         axisY,
         facing: restFacing,
         cone,
         restFacing,
         heat: new OverheatGauge(def.heat),
-        base: { x: axisX - box.width / 2, y: axisY + box.bottom - box.height, width: box.width, height: box.height },
+        base: hullBox ?? { x: axisX - box.width / 2, y: axisY + box.bottom - box.height, width: box.width, height: box.height },
         flashTime: null,
         overheatFlash: new HitFlash(HitFlashColor.ORANGE),
         overheatPulseTimer: 0,
@@ -332,10 +369,12 @@ export class MountedWeaponSystem {
     for (const gun of this.guns) {
       gun.sprite.destroy();
       gun.floor?.destroy();
+      gun.hull?.destroy();
     }
     this.guns = [];
     this.syncColliders();
     this.mountOutline.visible = false;
+    this.hullOutline.visible = false;
   }
 
   /**
@@ -444,7 +483,11 @@ export class MountedWeaponSystem {
     let best: MountedGun | null = null;
     let bestDist = Infinity;
     for (const gun of this.guns) {
-      const dist = Math.hypot(player.centerX - gun.axisX, player.centerY - gun.axisY);
+      // From the hull's edge for a gun that has one: a tank is mounted from beside it, any side.
+      const { base } = gun;
+      const fromX = gun.def.hull ? Math.max(base.x, Math.min(base.x + base.width, player.centerX)) : gun.axisX;
+      const fromY = gun.def.hull ? Math.max(base.y, Math.min(base.y + base.height, player.centerY)) : gun.axisY;
+      const dist = Math.hypot(player.centerX - fromX, player.centerY - fromY);
       if (dist <= gun.def.mountRangeTiles * TILE_SIZE && dist < bestDist) {
         best = gun;
         bestDist = dist;
@@ -507,8 +550,9 @@ export class MountedWeaponSystem {
   }
 
   /**
-   * Moves a just-dismounted player `dismountStepPx` off the axis: behind the gun first, then to
-   * either side, then in front — the first spot `isBoxClear` allows. Stays put if all are blocked.
+   * Moves a just-dismounted player `dismountStepPx` off the axis — past the hull's edge, for a gun
+   * with one: behind the gun first, then to either side, then in front — the first spot
+   * `isBoxClear` allows. Stays put if all are blocked.
    */
   private stepOff(gun: MountedGun) {
     const back = { x: Math.cos(gun.facing.angle), y: Math.sin(gun.facing.angle) };
@@ -518,9 +562,13 @@ export class MountedWeaponSystem {
       { x: back.y, y: -back.x },
       back,
     ];
+    // The hull grown by the player's half-size, so its edge is where their box stops touching it.
+    const { base } = gun;
+    const grown = { x: base.x - player.hitboxW / 2, y: base.y - player.hitboxH / 2, width: base.width + player.hitboxW, height: base.height + player.hitboxH };
     for (const dir of candidates) {
-      const x = player.x + dir.x * gun.def.dismountStepPx;
-      const y = player.y + dir.y * gun.def.dismountStepPx;
+      const clear = gun.def.hull ? exitDistance(grown, player.centerX, player.centerY, dir.x, dir.y) : 0;
+      const x = player.x + dir.x * (clear + gun.def.dismountStepPx);
+      const y = player.y + dir.y * (clear + gun.def.dismountStepPx);
       if (this.collisionWorld.isBoxClear({ x, y, width: player.hitboxW, height: player.hitboxH }, true)) {
         player.setPosition(x, y);
         return;
@@ -535,13 +583,20 @@ export class MountedWeaponSystem {
   private updateMountOutline() {
     const gun = this.findMountable();
     const outline = gun ? this.outlineFor(gun.sprite.texture) : null;
+    const hullOutline = gun?.hull ? this.outlineFor(gun.hull.texture) : null;
     this.mountOutline.visible = outline !== null;
+    this.hullOutline.visible = hullOutline !== null;
     if (!gun || !outline) return;
     this.mountOutline.texture = outline;
     this.mountOutline.position.copyFrom(gun.sprite.position);
     this.mountOutline.scale.x = gun.sprite.scale.x;
     this.mountOutline.anchor.x = gun.sprite.anchor.x;
-    this.mountOutline.zIndex = gun.sprite.zIndex + MOUNT_OUTLINE_DEPTH_BIAS;
+    // A tank's two rims both sit behind the hull, so together they trace the whole tank's outside.
+    this.mountOutline.zIndex = (gun.hull ?? gun.sprite).zIndex + MOUNT_OUTLINE_DEPTH_BIAS;
+    if (!gun.hull || !hullOutline) return;
+    this.hullOutline.texture = hullOutline;
+    this.hullOutline.position.copyFrom(gun.hull.position);
+    this.hullOutline.zIndex = gun.hull.zIndex + MOUNT_OUTLINE_DEPTH_BIAS;
   }
 
   /** A frame's outline, traced on first sight — one per idle row, so a handful per gun type. */
@@ -600,8 +655,11 @@ export class MountedWeaponSystem {
     const angle = this.aimAngle(gun) + (Math.random() - 0.5) * def.spreadRadians;
     const dirX = Math.cos(angle);
     const dirY = Math.sin(angle);
-    const muzzleX = gun.axisX + dirX * def.muzzleLength;
-    const muzzleY = gun.axisY + dirY * def.muzzleLength;
+    const muzzle = def.hull
+      ? Math.max(def.muzzleLength, exitDistance(gun.base, gun.axisX, gun.axisY, dirX, dirY) + HULL_ROUND_CLEARANCE_PX)
+      : def.muzzleLength;
+    const muzzleX = gun.axisX + dirX * muzzle;
+    const muzzleY = gun.axisY + dirY * muzzle;
     if (def.round) {
       const reach = Math.hypot(this.cursorX - muzzleX, this.cursorY - muzzleY);
       const count = def.round.count ?? 1;
@@ -656,9 +714,12 @@ export class MountedWeaponSystem {
   /** Frame, mirror, position and depth for a gun's current facing and flash. */
   private syncGunSprite(gun: MountedGun) {
     const flash = this.flashFrame(gun);
-    const texture = flash === null
-      ? this.animationSystem.getSet(idleKey(gun.def))?.textures[`idle_${gun.facing.row}_0`]
-      : this.animationSystem.getSet(fireKey(gun.def))?.textures[`fire_${gun.facing.row}_${flash}`];
+    const manned = gun.def.mannedSheet && gun === this.mounted;
+    const texture = flash !== null
+      ? this.animationSystem.getSet(fireKey(gun.def))?.textures[`fire_${gun.facing.row}_${flash}`]
+      : manned
+        ? this.animationSystem.getSet(mannedKey(gun.def))?.textures[`manned_${gun.facing.row}_0`]
+        : this.animationSystem.getSet(idleKey(gun.def))?.textures[`idle_${gun.facing.row}_0`];
     if (texture) gun.sprite.texture = texture;
     // The left half of the turn: the right-hand row, flipped about the frame's centre column,
     // which is where the axis sits (same trick as `applyDirectionalMirror`).
@@ -671,5 +732,7 @@ export class MountedWeaponSystem {
     // turn with the gun, so theirs follows the placed facing.
     const pointsAway = Math.sin((gun.def.gunnerOffset ? gun.restFacing : gun.facing).angle) < -1e-6;
     gun.sprite.zIndex = gun.axisY + (pointsAway ? 0 : 1);
+    // A turret always sits on its hull, which sorts at its own bottom edge.
+    if (gun.hull) gun.sprite.zIndex = gun.hull.zIndex + 0.5;
   }
 }

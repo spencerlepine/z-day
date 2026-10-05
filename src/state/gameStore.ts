@@ -24,7 +24,7 @@
  */
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { createStore } from 'zustand/vanilla';
-import { GAME_VERSION } from '../constants';
+import { DEBUG_MODE, GAME_VERSION } from '../constants';
 import { MAX_TAMED_DOGS } from '../entities/actors/DogTypes';
 import { type BuffRecord, playerBuffs } from '../entities/traits/Buffs';
 import { GROUND_ITEM_LIFETIME } from '../entities/items/GroundItem';
@@ -189,7 +189,9 @@ function isSlotBarItem(itemId: string): boolean {
 const DAMAGED_DURABILITY_THRESHOLD = 0.5;
 
 // --- DEV TESTING: initial game state ---
-// Edit this single block to change what a fresh game looks like.
+// Edit this single block to change what a fresh game looks like under DEBUG_MODE.
+// Applied only when DEBUG_MODE is true; a fresh game otherwise starts truly empty, so AI
+// training (which always runs with DEBUG_MODE off) and human play share one default.
 /**
  * DEV TESTING: a full stack of **every** non-collectible item, so all art, every stat card and
  * each rarity outline is visible in the inventory without scavenging for it first.
@@ -265,13 +267,13 @@ export function freshDefaultState() {
     timeOfDay: 0.32, // morning — see LIGHTING_CYCLE in LightingConfig.ts
     worldClock: 0,
     playerPosition: { x: 880, y: 768 }, // spawnX:55 * 16, spawnY:48 * 16 from 001_overworld.json
-    inventory: DEV_INITIAL_INVENTORY.map((s) => ({ ...s })) as InventoryGrid,
-    equippedSlots: [...DEV_INITIAL_EQUIPPED],
+    inventory: (DEBUG_MODE ? DEV_INITIAL_INVENTORY.map((s) => ({ ...s })) : []) as InventoryGrid,
+    equippedSlots: DEBUG_MODE ? [...DEV_INITIAL_EQUIPPED] : normalizeSlots([], 0).equippedSlots,
     activeSlotIndex: 0,
     equippedHeadgear: null as string | null,
     equippedArmor: null as string | null,
-    equippedShoes: ItemId.TACTICAL_CROCS as string | null,
-    equippedBackpack: ItemId.ASSAULT_PACK as string | null,
+    equippedShoes: (DEBUG_MODE ? ItemId.TACTICAL_CROCS : null) as string | null,
+    equippedBackpack: (DEBUG_MODE ? ItemId.ASSAULT_PACK : null) as string | null,
     lastSaveTimestamp: null as number | null,
     visitedLocations: {} as Record<string, boolean>,
     traversedPassages: {} as Record<string, boolean>,
@@ -288,7 +290,7 @@ export function freshDefaultState() {
     activeBuffs: [] as BuffRecord[],
     activeDebuffs: [] as DebuffRecord[],
     completedScenes: {} as Record<string, boolean>,
-    collectedItems: { ...DEV_INITIAL_COLLECTED } as Record<string, boolean>,
+    collectedItems: (DEBUG_MODE ? { ...DEV_INITIAL_COLLECTED } : {}) as Record<string, boolean>,
     pendingSceneId: null as string | null,
   };
 }
@@ -299,25 +301,6 @@ export function freshDefaultState() {
  * fresh copy from `freshDefaultState()` instead.
  */
 export const DEFAULT_GAME_STATE = freshDefaultState();
-
-/**
- * A new game as the AI contract defines one: the player's fresh start without the DEV TESTING
- * kit — no items, no weapons, no gear and no collectibles. Everything else (map, spawn, health,
- * hunger, hour) is the human new game's. Script-driven runs start here; see `RunMode.ts`.
- */
-export function freshEpisodeState() {
-  return {
-    ...freshDefaultState(),
-    inventory: [] as InventoryGrid,
-    equippedSlots: normalizeSlots([], 0).equippedSlots,
-    equippedShoes: null as string | null,
-    equippedBackpack: null as string | null,
-    collectedItems: {} as Record<string, boolean>,
-  };
-}
-
-/** What a new game starts as in this run mode. */
-const freshStartState = () => (scriptDriven ? freshEpisodeState() : freshDefaultState());
 
 /** The persisted half of the store — what an export writes and an import reads. */
 export type SaveSnapshot = typeof DEFAULT_GAME_STATE;
@@ -758,7 +741,7 @@ export const gameStore = createStore<GameState>()(
       };
 
       return {
-      ...freshStartState(),
+      ...freshDefaultState(),
 
       modifyHealth: (amount) =>
         set((state) => ({
@@ -1605,7 +1588,7 @@ export const gameStore = createStore<GameState>()(
 
       clearSave: () => {
         // freshDefaultState deep-copies everything mutable, so no per-field copies here.
-        set(freshStartState());
+        set(freshDefaultState());
         worldClockRuntime = 0;
         depositedToChests.clear();
         // The persisted `activeBuffs` is reset by the line above, but the *runtime* set is a

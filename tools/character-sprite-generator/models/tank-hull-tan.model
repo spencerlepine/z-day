@@ -1,0 +1,9 @@
+# TANK HULL, DESERT TAN: tank-hull.model repainted. Geometry, camera and frame come from the
+# include; only the paint changes.
+include: tank-hull.model
+name: tank-hull-tan
+description: A turretless desert-tan battle-tank hull, the tan mountable tank's base.
+
+materials:
+  paint: {ramp: tank_tan}
+  trim:  {ramp: tank_tan_trim, priority: 2}

@@ -63,6 +63,15 @@ ramps:
   copper:         [[88, 46, 30],   [128, 72, 44],   [168, 104, 64]]     # coil windings, pipe fittings: redder than brass
   hazard_yellow:  [[120, 96, 36],  [162, 132, 52],  [190, 162, 76]]     # worn warning paint
   sonic_pale:     [[118, 146, 164],[168, 196, 210], [208, 228, 234]]    # sonic-dish pulse rings: the one cold bluish white
+  # mountable tank (tank-hull, mounted-tank-turret): the object sheet's tank-wreck colours, as 3-step ramps
+  tank_olive:      [[60, 62, 44],   [80, 82, 57],    [104, 104, 74]]    # faded olive drab armour
+  tank_olive_trim: [[80, 82, 57],   [104, 104, 74],  [128, 126, 92]]    # edges, barrel: a step lighter
+  tank_tan:        [[110, 92, 62],  [146, 124, 86],  [178, 156, 112]]   # desert-tan armour
+  tank_tan_trim:   [[146, 124, 86], [178, 156, 112], [204, 184, 140]]
+  tank_track:      [[36, 35, 34],   [50, 49, 47],    [68, 66, 62]]      # worn black track rubber
+  tank_tread:      [[50, 49, 47],   [68, 66, 62],    [90, 87, 81]]      # the links over it
+  tank_wheel:      [[54, 54, 53],   [76, 75, 71],    [100, 98, 90]]
+  tank_rust:       [[66, 46, 34],   [90, 63, 44],    [114, 84, 60]]     # paint gone, rusted plate
 
   # --- horror
   blood:          [[64, 16, 18],   [100, 26, 26],   [132, 42, 38]]

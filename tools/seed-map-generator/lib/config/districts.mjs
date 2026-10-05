@@ -182,6 +182,8 @@ export const districts = {
 // the common machine guns most, the heavy guns (recoilless, twin AA) least. The gun needs a clear
 // (2 * `clearance` + 1)-square of open ground (its base, the gunner, room to step off) and keeps
 // `keepClearRadius` from the spawn, the boss, doors and crates; trees then keep clear of it.
+// `typeRules` narrows a kind: `rooms` (chunk names it may appear in; absent = any) and `clearance`
+// (`{ x, y }` half-extents in tiles, for a gun bigger than the square — the tanks' hulls).
 // Rolled from its own seeded stream (`seedSalt`), so turning this on or retuning it re-rolls
 // nothing else on the map.
 export const mountedWeapons = {
@@ -196,7 +198,19 @@ export const mountedWeapons = {
     mounted_cupola: 2,
     mounted_rocket_pods: 1,
     mounted_sonic_dish: 1,
+    mounted_tank_olive_horizontal: 1,
+    mounted_tank_olive_vertical: 1,
+    mounted_tank_tan_horizontal: 1,
+    mounted_tank_tan_vertical: 1,
   },
+  // The tanks: only where the army made its stand (the `tank-wreck` prop's rooms), and room for the
+  // 4x3 / 3x4 hull plus a tile to step off onto all round.
+  typeRules: Object.fromEntries([
+    ['mounted_tank_olive_horizontal', { x: 3, y: 2 }],
+    ['mounted_tank_olive_vertical', { x: 2, y: 3 }],
+    ['mounted_tank_tan_horizontal', { x: 3, y: 2 }],
+    ['mounted_tank_tan_vertical', { x: 2, y: 3 }],
+  ].map(([type, clearance]) => [type, { rooms: ['The Dead Zone', 'Outskirts East', 'Factory Grounds', 'Fort Ridgeway'], clearance }])),
   chancePerCompound: 0.06,
   maxPerRoom: 1,
   clearance: 1,

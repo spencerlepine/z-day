@@ -25,7 +25,8 @@ def rotz(deg):
 def raymarch(model, posed, yaw, elev, us, vs, max_steps=180):
     D, R, U = camera_basis(elev)
     Minv = rotz(yaw).T                     # world -> model (facing removed)
-    o = (us[:, None] * R + vs[:, None] * U - D * 2.5) @ Minv.T
+    reach = float(model.rnd.get("reach", 2.5))
+    o = (us[:, None] * R + vs[:, None] * U - D * reach) @ Minv.T
     d = Minv @ D
     t = np.zeros(len(us))
     alive = np.ones(len(us), bool)
@@ -39,7 +40,7 @@ def raymarch(model, posed, yaw, elev, us, vs, max_steps=180):
         hit[idx[h]] = True
         alive[idx[h]] = False
         t[idx] += np.maximum(dist, 2e-4) * 0.85
-        alive[idx[t[idx] > 5.0]] = False
+        alive[idx[t[idx] > 2 * reach]] = False
     return hit, t, o + t[:, None] * d
 
 

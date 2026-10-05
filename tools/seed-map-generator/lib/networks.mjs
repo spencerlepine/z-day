@@ -535,7 +535,7 @@ export function generateNetworkRoom(spec, budget) {
     const at = placeFloorLink(linkCtx, type, z, roll, def);
     if (!at) return false;
     interactables.push(levelLink(spec, idCounter, type, at.x, at.y, destination, style));
-    for (let y = at.y + 1 - (levelsCfg.floorTypes[type] ?? 1); y <= at.y + 1; y++) {
+    for (let y = at.y + 1 - (levelsCfg.floorTypes[type] ?? 1); y <= at.y + 2; y++) {
       passages.push(y * width + at.x);
       if (y <= at.y) linkCells.add(y * width + at.x);
     }

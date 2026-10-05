@@ -1,0 +1,9 @@
+# MOUNTED TANK TURRET, DESERT TAN: mounted-tank-turret.model repainted for the tan tank
+# (tank-hull-tan.model). Geometry, camera, frame and animations come from the include.
+include: mounted-tank-turret.model
+name: mounted-tank-turret-tan
+description: The mountable tank's turret in desert tan.
+
+materials:
+  paint: {ramp: tank_tan}
+  trim:  {ramp: tank_tan_trim, priority: 2}

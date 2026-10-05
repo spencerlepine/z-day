@@ -27,6 +27,7 @@ DEFAULTS = {
         "bands": [0.05, 0.72],   # N.L thresholds: below first = shadow, above second = highlight
         "ground_clip": True,     # nothing renders below z = 0 (used by sink-into-ground deaths)
         "far_shade": 0.03,       # parts flagged far_shade get one band darker when this much behind
+        "reach": 2.5,            # metres (after stylize) from the origin toward the camera that rays start at
     },
     "output": {
         "dir": "output/{name}",
@@ -48,6 +49,17 @@ CHANNELS = ("pitch", "yaw", "roll", "tx", "ty", "tz", "scale", "swell")
 CH = {c: i for i, c in enumerate(CHANNELS)}
 REST = np.array([0, 0, 0, 0, 0, 0, 1, 1], dtype=float)
 MIRROR_SIGN = np.array([1, -1, -1, 1, -1, 1, 1, 1], dtype=float)  # yaw, roll, ty flip on the right side
+
+
+def load_raw(path):
+    """A model file's YAML, with its `include:` (a model path relative to it) merged underneath:
+    the including file's keys win, dicts merging key by key (so `materials` can recolour a few)."""
+    with open(path) as fh:
+        raw = yaml.safe_load(fh)
+    inc = raw.pop("include", None)
+    if inc:
+        raw = deep_merge(load_raw(os.path.join(os.path.dirname(os.path.abspath(path)), inc)), raw)
+    return raw
 
 
 def deep_merge(base, over):
@@ -274,8 +286,7 @@ class Animation:
 class Model:
     def __init__(self, path):
         self.path = os.path.abspath(path)
-        with open(path) as fh:
-            raw = yaml.safe_load(fh)
+        raw = load_raw(path)
         self.raw = raw
         self.name = raw.get("name") or os.path.splitext(os.path.basename(path))[0]
         cfg = deep_merge(DEFAULTS, {k: raw[k] for k in ("frame", "stylize", "camera", "render", "output") if k in raw})

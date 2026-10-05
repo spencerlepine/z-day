@@ -1,7 +1,0 @@
-{
-  "image": "/sprites/hud/32x32-dog-paw-icons.png",
-  "size": { "w": 32, "h": 32 },
-  "frames": {
-    "map-marker-dog": { "x": 0, "y": 0, "w": 32, "h": 32 }
-  }
-}

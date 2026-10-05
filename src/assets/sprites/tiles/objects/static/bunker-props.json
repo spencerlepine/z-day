@@ -940,6 +940,48 @@
           }
         }
       }
+    },
+    "sleeping-bag-tan-vertical": {
+      "description": "A desert-tan army sleeping bag lying open on the floor, a rolled blanket for a pillow.",
+      "position": {
+        "x": 4,
+        "y": 1
+      },
+      "size": {
+        "x": 1,
+        "y": 2
+      },
+      "footprint": [],
+      "tiles": {
+        "bunker-props-4-1": {
+          "name": "sleeping-bag-tan-vertical-0-0",
+          "gid": 15421,
+          "minimapColor": "#4a4c3a",
+          "position": {
+            "x": 64,
+            "y": 16
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": false
+        },
+        "bunker-props-4-2": {
+          "name": "sleeping-bag-tan-vertical-0-1",
+          "gid": 15437,
+          "minimapColor": "#4a4c3a",
+          "position": {
+            "x": 64,
+            "y": 32
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": false
+        }
+      }
     }
   }
 }

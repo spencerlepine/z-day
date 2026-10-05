@@ -13,6 +13,7 @@ onto maps by `tools/seed-map-generator` (`CONFIG.mountedWeapons.types`).
 | `mounted-potato-cannon` | giant PVC spud gun on a 4x4 in a cinder block, hairspray fuel, crate of potatoes |
 | `mounted-scrap-ballista` | leaf-spring crossbow, rebar bolt, post in an old tyre, cable-spool deck |
 | `mounted-recoilless` | M40 106 mm recoilless rifle on a short tripod, spotting rifle, rounds crate |
+| `mounted-tank-turret` | a broken-down battle tank's pancake turret, long gun, commander's hatch; on `tank-hull` (see below) |
 
 ## Scripts (run from the generator root)
 
@@ -63,3 +64,23 @@ Each model draws its own `fire` effect as 3D parts, so it turns with the gun:
 .venv/bin/python scripts/mounted-weapons/make-fire-previews.py mounted-<name>   # fire-with-player.gif/.png, fire_strip.png
 .venv/bin/python scripts/mounted-weapons/make-sheets.py mounted-<name>          # fire sheet = 7 rows x n frames, fire_<row>_<n>
 ```
+
+## The tank (turret on a hull)
+
+`mounted-tank-turret.model` (+ `-tan`, materials only via `include:`) is a broken-down battle tank's
+turret; `tank-hull.model` (+ `-tan`) is its hull, the object sheet's `tank-wreck` geometry without the
+turret. Both share a 128x104 frame anchored at [64, 58.5] on the turret axis, so the hull still and the
+turret line up placed at the same point. The game draws the hull as a still (`MountedWeaponDef.hull`)
+and hides the gunner; the hatch says whether it's manned: `idle` has it open, `manned` and `fire` shut.
+
+```bash
+.venv/bin/python scripts/mounted-weapons/make-sheets.py mounted-tank-turret mounted-tank-turret-tan  # + 128x104-manned-sheet / manned.json
+.venv/bin/python scripts/mounted-weapons/make-tank.py          # hull-{horizontal,vertical}.png -> output/tank-hull[-tan]/game/,
+                                                               # rest-on-hull.png, turntable-on-hull-*.gif
+.venv/bin/python scripts/mounted-weapons/make-tank.py --fire   # fire-on-hull.gif, fire_strip.png
+```
+
+Copy `output/mounted-tank-turret/game/*` and `output/tank-hull/game/*` to
+`src/assets/sprites/mounted-weapons/mounted-tank-olive/` (the `-tan` pair to `mounted-tank-tan/`).
+The hull is rendered at yaw 0 (east-west) and -90 (north-south); the barrel reaches past the
+renderer's default ray start, hence `render.reach: 6` in both models.

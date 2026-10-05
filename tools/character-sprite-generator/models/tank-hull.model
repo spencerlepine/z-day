@@ -1,0 +1,109 @@
+# TANK HULL: the hull of the mountable tank (`mounted-tank-turret.model` is its turret). The
+# object sheet's olive tank wreck (tools/object-tile-generator/models/military/tank-wreck-*) with
+# the turret lifted off: same tracks, deck, upper block and glacis, at the same pixel size, so the
+# assembled tank reads as that wreck. Turretless, it shows the turret ring the turret sits on.
+#
+# ONE MODEL, TWO ORIENTATIONS: scripts/mounted-weapons/make-tank.py renders it at yaw 0 (east-west,
+# glacis east: the 4x3-cell hull) and yaw -90 (north-south, glacis toward the camera: 3x4). The game
+# draws it as a still under the turret sprite (`MountedWeaponDef.hull`); it never turns or drives.
+#
+# Scale, stylize and camera are the mounted guns' (10.2 px/m x 1.3 = 13.26 px/m), so the wreck's
+# 16 px/m geometry is written x1.207. Frame and anchor are the turret's: the origin is the turret
+# axis (the ring's centre) on the ground, so the two sprites line up placed at the same point. The
+# ring sits behind the hull's middle, as on the wreck: the hull's centre is 0.42 m ahead of the axis.
+#
+# Authoring space: +x = the glacis (front), +y = the tank's left, origin = the turret axis.
+
+name: tank-hull
+description: A turretless olive battle-tank hull, the mountable tank's base; the tank-wreck's geometry.
+palette: apocalypse
+frame: [128, 104]
+stylize: [1.3, 1.3, 1.3]
+
+camera:
+  elevation: 35
+  scale: 10.2
+  anchor: [64, 58.5]
+  fit: [idle]
+
+output:
+  sheet_name: "128x104-{anim}-sheet"
+  required: [idle]
+
+render:
+  depth_jump: 0.2
+  reach: 6           # the hull runs 3.2 m (stylized) ahead of the axis: past the default 2.5
+
+materials:
+  paint: {ramp: tank_olive}
+  trim:  {ramp: tank_olive_trim, priority: 2}
+  rust:  {ramp: tank_rust, priority: 1.5}
+  track: {ramp: tank_track}
+  tread: {ramp: tank_tread, priority: 2}
+  wheel: {ramp: tank_wheel, priority: 2}
+  ring:  {ramp: tactical_black, priority: 2}
+  hole:  {color: nose, priority: 3}
+  lamp:  {color: shine, priority: 3}
+
+groups:
+  tracks: {k: 0.0}
+  hull:   {k: 0.0, join: 0.0}
+  ring:   {k: 0.0, join: 0.0}
+  kit:    {k: 0.0, join: 0.0}
+
+bones:
+  - {name: root, pivot: [0, 0, 0]}
+
+parts:
+  # --- tracks: two long rounded runs either side, road wheels and tread links
+  - name: track
+    bone: root
+    group: tracks
+    mat: track
+    mirror: true
+    box: {c: [0.42, 1.0, 0.362], half: [2.17, 0.314, 0.362], radius: 0.17}
+    regions:
+      - {where: "(y > 1.24) & (np.cos(x * 5.8 - 2.45) > 0.35) & (z > 0.12) & (z < 0.56)", mat: wheel}
+      - {where: "(z > 0.63) & (np.sin(x * 21.5) > 0.4)", mat: tread}
+
+  # --- hull: lower body between the tracks, fender deck over them, upper block, sloped glacis
+  - {name: hull_low, bone: root, group: hull, mat: paint,
+     box: {c: [0.42, 0, 0.543], half: [2.05, 0.72, 0.24]}}
+  - name: deck
+    bone: root
+    group: hull
+    mat: paint
+    box: {c: [0.42, 0, 0.772], half: [2.08, 1.3, 0.06], radius: 0.024}
+    regions:
+      - {where: "abs(y) > 1.18", mat: trim}
+      - {where: "np.sin(x * 1.75 + 1.3) * np.sin(y * 2.7 + 4.0) > 0.8", mat: rust}
+  - name: hull_up
+    bone: root
+    group: hull
+    mat: paint
+    box: {c: [0.24, 0, 0.917], half: [1.75, 0.94, 0.12], radius: 0.072}
+    regions:
+      # engine deck grille behind the ring, rust patches
+      - {where: "(x < -0.95) & (x > -1.4) & (abs(y) < 0.62) & (np.sin(y * 30) > 0.2) & (z > 1.0)", mat: hole}
+      - {where: "np.sin(x * 2.4 + 2.7) * np.sin(y * 2.2 + 4.6) > 0.8", mat: rust}
+  - {name: glacis, bone: root, group: hull, mat: paint,
+     box: {c: [2.17, 0, 0.845], half: [0.3, 0.845, 0.072]}}
+
+  # --- turret ring: a dark collar on the upper deck, round the axis
+  - {name: ring, bone: root, group: ring, mat: ring,
+     cone: {a: [0, 0, 1.0], b: [0, 0, 1.06], r1: 0.82, r2: 0.82}}
+  - {name: ring_well, bone: root, group: ring, mat: hole,
+     cone: {a: [0, 0, 1.0], b: [0, 0, 1.07], r1: 0.66, r2: 0.66}}
+
+  # --- kit: headlights on the glacis, a stowage box on the rear deck
+  - {name: headlight, bone: root, group: kit, mat: lamp, mirror: true,
+     ellipsoid: {c: [2.42, 0.62, 0.9], r: [0.07, 0.1, 0.07]}}
+  - {name: stowage, bone: root, group: kit, mat: trim,
+     box: {c: [-1.62, 0, 1.0], half: [0.14, 0.62, 0.1], radius: 0.03}}
+
+animations:
+  idle:
+    fps: 1
+    loop: true
+    frames: 1
+    channels: {}

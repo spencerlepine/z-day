@@ -1,0 +1,19 @@
+File: tank-shell-explosion.ogg
+
+A mix of the following recordings.
+
+Title:   "Explosive.flac"
+Author:  qubodup
+License: CC0 1.0 Universal (Public Domain Dedication)
+         https://creativecommons.org/publicdomain/zero/1.0/
+Source:  https://freesound.org/people/qubodup/sounds/189778/
+Note:    third detonation only, pitched down (x0.85)
+
+Title:   "Bricks/Stones/Rocks/Gravel Falling"
+Author:  iwanPlays
+License: CC0 1.0 Universal (Public Domain Dedication)
+         https://creativecommons.org/publicdomain/zero/1.0/
+Source:  https://freesound.org/people/iwanPlays/sounds/567249/
+Note:    opening 2.9 s, low-passed, delayed under the blast as falling debris
+
+Changes: edited for Z-Day (trimmed, faded, level-adjusted, layered, pitched, limited) and converted to Ogg Vorbis, 44.1 kHz.

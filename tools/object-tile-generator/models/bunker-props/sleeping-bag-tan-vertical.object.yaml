@@ -1,0 +1,34 @@
+# Tan variant of the sleeping bag (1x2): a desert-tan army bag lying north-south on the
+# bunker floor, quilted in baffles, its top corner turned back where someone just climbed out, a grey
+# rolled-blanket pillow at the north end. Lies flat: walked over, no collider.
+name: sleeping-bag-tan-vertical
+description: A desert-tan army sleeping bag lying open on the floor, a rolled blanket for a pillow.
+cells: [1, 2]
+foot: [8, 30]
+box: null
+shadow: null
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+materials:
+  bag:    {ramp: sleeping-bag-tan, bands: [-0.3, 0.15, 0.6]}
+  lining: {ramp: sleeping-bag-tan-lining, bands: [-0.3, 0.15, 0.6], priority: 2}
+  pillow: {ramp: dead_wood, bands: [-0.3, 0.2, 0.7]}
+
+groups:
+  bag: {k: 0.03}
+  top: {k: 0.0, join: 0.0}
+
+parts:
+  - group: bag
+    mat: bag
+    box: {c: [0, 1.0, 0.06], half: [0.3, 0.85, 0.06], radius: 0.05}
+    noise: {amp: 0.008, freq: 8}
+    regions:
+      - {where: "abs(y - 0.45) < 0.025", mat: lining}
+      - {where: "abs(y - 0.8) < 0.025", mat: lining}
+      - {where: "abs(y - 1.15) < 0.025", mat: lining}
+  # the top corner turned back, lining up
+  - {group: top, mat: lining, box: {c: [0.12, 1.55, 0.13], half: [0.18, 0.22, 0.02], radius: 0.02}}
+  # rolled blanket pillow
+  - {group: top, mat: pillow, cone: {a: [-0.26, 1.88, 0.08], b: [0.26, 1.88, 0.08], r1: 0.08, r2: 0.08}}

@@ -1,0 +1,32 @@
+# Scattered bones (1x1): ribs, a pelvis half and finger bones strewn along the duct floor, dragged off
+# by rats from the crawler further in. Walked over (`box: null`).
+name: bones-scattered
+description: Ribs, a pelvis and finger bones strewn along the duct floor.
+cells: [1, 1]
+foot: [8, 15]
+box: null
+shadow: null
+seed: 1
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.4, threshold: 0.3}}
+
+materials:
+  bone: {ramp: bone, bands: [-0.3, 0.2, 0.7]}
+
+groups:
+  a: {k: 0.0}
+  b: {k: 0.0, join: 0.0}
+  c: {k: 0.0, join: 0.0}
+
+parts:
+  # two curved ribs
+  - {group: a, mat: bone, cone: {a: [-0.36, 0.7, 0.03], b: [-0.16, 0.8, 0.03], r1: 0.035, r2: 0.035}}
+  - {group: a, mat: bone, cone: {a: [-0.16, 0.8, 0.03], b: [0.02, 0.7, 0.03], r1: 0.035, r2: 0.03}}
+  - {group: b, mat: bone, cone: {a: [0.1, 0.36, 0.03], b: [0.28, 0.48, 0.03], r1: 0.035, r2: 0.035}}
+  - {group: b, mat: bone, cone: {a: [0.28, 0.48, 0.03], b: [0.38, 0.66, 0.03], r1: 0.035, r2: 0.03}}
+  # a pelvis half and a long bone
+  - {group: c, mat: bone, rot: [0, -20, 0], box: {c: [-0.2, 0.34, 0.04], half: [0.12, 0.08, 0.04], radius: 0.035}}
+  - {group: c, mat: bone, cone: {a: [-0.02, 0.18, 0.035], b: [0.36, 0.12, 0.035], r1: 0.045, r2: 0.04}}
+  # finger bones
+  - {group: a, mat: bone, ellipsoid: {c: [0.22, 0.86, 0.02], r: [0.04, 0.025, 0.02]}}
+  - {group: b, mat: bone, ellipsoid: {c: [-0.36, 0.1, 0.02], r: [0.04, 0.025, 0.02]}}
+  - {group: c, mat: bone, ellipsoid: {c: [0.04, 0.56, 0.02], r: [0.035, 0.025, 0.02]}}

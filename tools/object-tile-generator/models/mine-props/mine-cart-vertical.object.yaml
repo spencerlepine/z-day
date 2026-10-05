@@ -1,0 +1,14 @@
+# The ore cart (1x2) of `mine-cart-horizontal`, turned to stand north-south, along a tunnel's side
+# wall or down its middle. Collides on its footprint.
+name: mine-cart-vertical
+description: An old riveted steel ore cart on four iron wheels, empty, standing north-south.
+cells: [1, 2]
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.7, threshold: 0.3}}
+
+instances:
+  - include: mine-cart-horizontal.object.yaml
+    foot: [8, 28]
+    box: [9, 18]
+    turn: -90
+    pivot: [0, 0.3]
+    shadow: {rx: 5, ry: 8, dy: -8}

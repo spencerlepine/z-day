@@ -10,7 +10,7 @@ import { isLiquidGid } from './floors.mjs';
 
 /** A static object sheet's JSON by name, with each object's cells `{ gid, dx, dy }` and its size in cells. */
 const sheets = new Map();
-function furnitureSheet(name) {
+export function furnitureSheet(name) {
   if (!sheets.has(name)) {
     const sheet = JSON.parse(readFileSync(join(GAME_ROOT, 'src', 'assets', 'sprites', 'tiles', 'objects', 'static', `${name}.json`), 'utf-8'));
     sheet.cellsOf = new Map(Object.entries(sheet.objects).map(([object, o]) => {
@@ -55,6 +55,11 @@ const bySkin = (table, skin) => table[skin] ?? table.default;
  *   piece; both rows are its lanes (a store's gondola shelf runs).
  * - `water`: afloat — every cell on liquid floor (`isLiquidGid`: a rowboat moored in the boathouse slip).
  *   Liquid floor is never open floor for any other spot.
+ * - `shallows`: afloat like `water`, and some cell beside it is dry floor (an arm breaking the pool's surface at its edge).
+ * - `shore` / `{ shore: side }`: on open floor, the whole row or column on one side of it liquid — any side, or the
+ *   shore on that side of the pool (`'north'`: the liquid right below it: the brain stalk's root on the pool's north brink).
+ * - `across`: spanning a corridor wall to wall — walls at both ends of its long axis, open floor along both long
+ *   sides (a tripwire strung across a tunnel; give it `walkable` or it cuts the floor in two).
  *
  * `wall`, `side`, `open` and `aisle` scan rows north to south, or south to north for a piece with `southFirst`
  * (a car parked clear of the door); a piece with `scatter` tries its spots in random order instead (a factory's
@@ -76,11 +81,14 @@ const bySkin = (table, skin) => table[skin] ?? table.default;
  * `closed` (so later pieces, containers and the spawn keep off them) and it is appended to
  * `interactables`, at its bottom-left cell (the pump house's broken generator, a 2x2 `generator`).
  *
+ * A piece with `walkable` (art with no collider: a tripwire, papers on the floor) goes on `decorLayer` when the caller
+ * passes one, so it never counts against the floor's connectivity here or in later passes; its cells still join `passages`.
+ *
  * `closed` (a Set of cells: a MULTI-LEVEL floor link) counts as wall to the connectivity check, not to `isWall`.
  * `zoneOf(i)` names the zone of cell i; `zones` are the rects. Rolled from the room's own stream, so
  * the shared `rng` draws nothing here. Returns the sheet names drawn from.
  */
-export function placeZoneFurniture({ setName, skin, mapId, width, height, baseLayer, structureLayer, objectLayer, passages, zoneOf, zones, start, lore = [], closed = null, interactables = null }) {
+export function placeZoneFurniture({ setName, skin, mapId, width, height, baseLayer, structureLayer, objectLayer, passages, zoneOf, zones, start, lore = [], closed = null, interactables = null, decorLayer = null }) {
   const set = CONFIG.furnitureSets[setName];
   if (!set) throw new Error(`${mapId}: no furniture set "${setName}" in CONFIG.furnitureSets`);
   const roll = createRng(rngSeed ^ hashString(mapId) ^ set.seedSalt);
@@ -97,6 +105,8 @@ export function placeZoneFurniture({ setName, skin, mapId, width, height, baseLa
   const afloat = (x, y) => inMap(x, y) && isLiquidGid(baseLayer[y * width + x]) && structureLayer[y * width + x] === 0
     && objectLayer[y * width + x] === 0;
   const isWall = (x, y) => x >= 0 && y >= 0 && x < width && y < height && structureLayer[y * width + x] !== 0;
+  const liquid = (x, y) => inMap(x, y) && isLiquidGid(baseLayer[y * width + x]);
+  const dry = (x, y) => inMap(x, y) && baseLayer[y * width + x] !== 0 && structureLayer[y * width + x] === 0 && !isLiquidGid(baseLayer[y * width + x]);
   const placed = {};
   let count = 0;
 
@@ -138,16 +148,35 @@ export function placeZoneFurniture({ setName, skin, mapId, width, height, baseLa
         }
         return true;
       };
+      const all = (n, f) => Array.from({ length: n }, (_, k) => k).every(f);
+      const edgeFits = (x, y, edge) => {
+        if (!edge) return true;
+        if (edge.shallows) {
+          for (let dy = -1; dy <= h; dy++) for (let dx = -1; dx <= w; dx++) if ((dx < 0 || dx >= w) !== (dy < 0 || dy >= h) && dry(x + dx, y + dy)) return true;
+          return false;
+        }
+        if (edge.shore) {
+          const sides = {
+            north: () => all(w, (dx) => liquid(x + dx, y + h)), south: () => all(w, (dx) => liquid(x + dx, y - 1)),
+            west: () => all(h, (dy) => liquid(x + w, y + dy)), east: () => all(h, (dy) => liquid(x - 1, y + dy)),
+          };
+          return (edge.shore === true ? Object.keys(sides) : [edge.shore]).some((side) => sides[side]());
+        }
+        return w >= h
+          ? all(h, (dy) => isWall(x - 1, y + dy) && isWall(x + w, y + dy)) && all(w, (dx) => open(x + dx, y - 1) && open(x + dx, y + h))
+          : all(w, (dx) => isWall(x + dx, y - 1) && isWall(x + dx, y + h)) && all(h, (dy) => open(x - 1, y + dy) && open(x + w, y + dy));
+      };
 
       const spots = [];
       for (const at of [piece.at].flat()) {
         const rows = Array.from({ length: Math.max(0, rect.h - h + 1) }, (_, k) => rect.y + k);
         if (piece.southFirst) rows.reverse();
-        if (at === 'wall' || at === 'open' || at === 'aisle' || at === 'water' || at === 'south') {
+        if (at === 'wall' || at === 'open' || at === 'aisle' || at === 'water' || at === 'south' || at === 'shallows' || at === 'shore' || at === 'across' || at.shore) {
+          const edge = at === 'shallows' ? { shallows: true } : at === 'shore' ? { shore: true } : at.shore ? { shore: at.shore } : at === 'across' ? { across: true } : null;
           for (const y of rows) {
             const xs = [];
             for (let x = rect.x; x <= rect.x + rect.w - w; x++) xs.push(x);
-            for (const x of eastward ? xs : xs.reverse()) spots.push({ x, y, against: at === 'wall', ring: at === 'open', aisle: at === 'aisle', water: at === 'water', south: at === 'south' });
+            for (const x of eastward ? xs : xs.reverse()) spots.push({ x, y, against: at === 'wall', ring: at === 'open', aisle: at === 'aisle', water: at === 'water' || at === 'shallows', south: at === 'south', edge });
           }
         } else if (at === 'side') {
           for (const y of rows) {
@@ -180,13 +209,14 @@ export function placeZoneFurniture({ setName, skin, mapId, width, height, baseLa
           [spots[k], spots[r]] = [spots[r], spots[k]];
         }
       }
-      for (const { x, y, against, ring, side, aisle, water, south, foot, under } of spots) {
+      for (const { x, y, against, ring, side, aisle, water, south, foot, under, edge } of spots) {
         if (piece.doorColumn === 'off' && x <= start.x && start.x < x + w) continue;
         if (piece.doorColumn === 'on' && x !== start.x - Math.floor(w / 2)) continue;
-        if (!fits(x, y, against, ring, side, aisle, water, south, foot, under)) continue;
+        if (!fits(x, y, against, ring, side, aisle, water, south, foot, under) || !edgeFits(x, y, edge)) continue;
         const at = cells.map((c) => (y + c.dy) * width + x + c.dx);
-        cells.forEach((c, k) => { objectLayer[at[k]] = c.gid; });
-        if (!floorConnected(open, width, height, start)) {
+        const layer = piece.walkable && decorLayer ? decorLayer : objectLayer;
+        cells.forEach((c, k) => { layer[at[k]] = c.gid; });
+        if (layer === objectLayer && !floorConnected(open, width, height, start)) {
           for (const i of at) objectLayer[i] = 0;
           continue;
         }

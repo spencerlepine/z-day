@@ -1,0 +1,47 @@
+# The side-wall chemical shelf, half-swallowed by biomass (1x2): chemical-shelf-vertical (lab-l3-props) with flesh heaped over its southern half.
+# The source piece is included unchanged (same cells, foot and collider, so the seed-map generator's
+# infection swap drops it in place: CONFIG.infection.objects swallowed); the biomass is a second
+# instance with no collider.
+name: chemical-shelf-swallowed-vertical
+description: The side-wall chemical shelf half-swallowed by wet purple-red biomass, a tentacle arched over it, pustules in the flesh.
+cells: [1, 2]
+materials:
+  inf_flesh:    {ramp: infection-flesh, bands: [-0.3, 0.2, 0.65], priority: 2}
+  inf_tentacle: {ramp: infection-tentacle, bands: [-0.3, 0.15, 0.6], priority: 2}
+  inf_sucker:   {ramp: infection-sucker, bands: [-0.2, 0.45], priority: 4}
+  inf_vein:     {ramp: church-blood, bands: [-0.2, 0.5], priority: 3}
+  inf_pus:      {ramp: infection-pus, bands: [-0.3, 0.2, 0.62], priority: 3}
+
+render: {ao: {strength: 0.6, threshold: 0.3}, depth_jump: 0.05, inner_lines: selout, margin: 1}
+
+instances:
+  - include: ../lab-l3-props/chemical-shelf-vertical.object.yaml
+    foot: [8, 30]
+  - foot: [9, 30]
+    box: null
+    seed: 1
+    groups:
+      mass: {k: 0.06}
+      arm: {k: 0.05, join: 0.0}
+    parts:
+      - {group: mass, mat: inf_flesh, ellipsoid: {c: [-0.082, 0.75, 0.0], r: [0.123, 0.573, 0.712]}, noise: {amp: 0.04, freq: 7}, regions: [{where: "(abs(x * 3 + y * 5) % 0.5 < 0.05)", mat: inf_vein}]}
+      - {group: mass, mat: inf_flesh, ellipsoid: {c: [-0.082, 0.75, 0.902], r: [0.082, 0.434, 0.1]}, noise: {amp: 0.03, freq: 9}, regions: [{where: "(abs(x * 3 + y * 5) % 0.5 < 0.05)", mat: inf_vein}]}
+      - {group: mass, mat: inf_flesh, ellipsoid: {c: [-0.115, 0.227, 0.427], r: [0.09, 0.05, 0.399]}, noise: {amp: 0.03, freq: 9}, regions: [{where: "(abs(x * 3 + y * 5) % 0.5 < 0.05)", mat: inf_vein}]}
+      - {scatter: {count: 9, within: {c: [-0.082, 0.75, 0.665], r: [0.123, 0.489, 0.38]}, shell: 0.7, size: [0.05, 0.09], zmin: -0.2, seed: 3}, group: mass, mat: inf_flesh}
+      - {group: mass, mat: inf_pus, ellipsoid: {c: [0.038, 0.247, 0.285], r: [0.05, 0.045, 0.05]}}
+      - {group: mass, mat: inf_pus, ellipsoid: {c: [-0.182, 0.75, 1.01], r: [0.06, 0.05, 0.05]}}
+      - {group: arm, mat: inf_tentacle, cone: {a: [-0.082, 0.75, 0.665], b: [-0.069, 0.745, 0.812], r1: 0.075, r2: 0.07}}
+      - {group: arm, mat: inf_tentacle, cone: {a: [-0.069, 0.745, 0.812], b: [-0.049, 0.738, 1.012], r1: 0.07, r2: 0.065}}
+      - {group: arm, mat: inf_tentacle, cone: {a: [-0.049, 0.738, 1.012], b: [-0.021, 0.73, 1.15], r1: 0.065, r2: 0.062}}
+      - {group: arm, mat: inf_tentacle, cone: {a: [-0.021, 0.73, 1.15], b: [0.026, 0.736, 1.17], r1: 0.062, r2: 0.058}}
+      - {group: arm, mat: inf_tentacle, cone: {a: [0.026, 0.736, 1.17], b: [0.081, 0.742, 1.128], r1: 0.058, r2: 0.055}}
+      - {group: arm, mat: inf_tentacle, cone: {a: [0.081, 0.742, 1.128], b: [0.12, 0.7, 1.07], r1: 0.055, r2: 0.052}}
+      - {group: arm, mat: inf_tentacle, cone: {a: [0.12, 0.7, 1.07], b: [0.129, 0.565, 1.016], r1: 0.052, r2: 0.049}}
+      - {group: arm, mat: inf_tentacle, cone: {a: [0.129, 0.565, 1.016], b: [0.123, 0.383, 0.947], r1: 0.049, r2: 0.046}}
+      - {group: arm, mat: inf_tentacle, cone: {a: [0.123, 0.383, 0.947], b: [0.123, 0.247, 0.855], r1: 0.046, r2: 0.043}}
+      - {group: arm, mat: inf_tentacle, cone: {a: [0.123, 0.247, 0.855], b: [0.141, 0.202, 0.712], r1: 0.043, r2: 0.04}}
+      - {group: arm, mat: inf_tentacle, cone: {a: [0.141, 0.202, 0.712], b: [0.165, 0.202, 0.546], r1: 0.04, r2: 0.038}}
+      - {group: arm, mat: inf_tentacle, cone: {a: [0.165, 0.202, 0.546], b: [0.183, 0.207, 0.427], r1: 0.038, r2: 0.035}}
+      - {group: arm, mat: inf_sucker, ellipsoid: {c: [-0.016, 0.684, 1.15], r: [0.023, 0.023, 0.023]}}
+      - {group: arm, mat: inf_sucker, ellipsoid: {c: [0.128, 0.661, 1.07], r: [0.02, 0.02, 0.02]}}
+      - {group: arm, mat: inf_sucker, ellipsoid: {c: [0.131, 0.349, 0.947], r: [0.018, 0.018, 0.018]}}

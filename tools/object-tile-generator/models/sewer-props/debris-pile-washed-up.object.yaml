@@ -1,0 +1,33 @@
+# A washed-up debris pile (1x1): what the storm water left against a sewer wall — a silt-caked tangle of
+# sticks and twigs, a black trash bag snagged in it, a plastic bottle, a scrap of tyre. Collides on its
+# foot. Generic sewer / storm-drain junk; twin debris-pile-washed-up-horizontal.
+name: debris-pile-washed-up
+description: A silt-caked tangle of washed-up sticks, a snagged black trash bag, a bottle and a scrap of tyre.
+cells: [1, 1]
+foot: [8, 14]
+box: [12, 6]
+shadow: {rx: 6, ry: 2, dy: -2}
+seed: 3
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.8, threshold: 0.3}}
+
+materials:
+  silt:  {ramp: sewer-silt, bands: [-0.2, 0.25, 0.7]}
+  wood:  {ramp: dead_wood, bands: [-0.3, 0.2, 0.7], priority: 2}
+  bag:   {ramp: trash-bag-pile-black, bands: [-0.3, 0.2, 0.7], priority: 1.5}
+  rub:   {ramp: tire-single-rubber-worn, bands: [-0.3, 0.2, 0.7], priority: 2}
+  btl:   {ramp: medical-glass-green, bands: [-0.3, 0.2, 0.7], priority: 3}
+
+groups:
+  silt: {k: 0.05}
+  bag: {k: 0.04, join: 0.02}
+  sticks: {k: 0.0, join: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: silt, mat: silt, ellipsoid: {c: [0, 0.25, 0.0], r: [0.42, 0.26, 0.14]}, noise: {amp: 0.04, freq: 10, seed: 1}}
+  - {group: bag, mat: bag, ellipsoid: {c: [-0.12, 0.3, 0.15], r: [0.2, 0.15, 0.14]}, noise: {amp: 0.03, freq: 12, seed: 2}}
+  - {group: sticks, mat: wood, cone: {a: [-0.38, 0.12, 0.08], b: [0.3, 0.38, 0.2], r1: 0.035, r2: 0.025}}
+  - {group: sticks, mat: wood, cone: {a: [0.36, 0.1, 0.06], b: [-0.05, 0.42, 0.26], r1: 0.03, r2: 0.025}}
+  - {group: sticks, mat: wood, cone: {a: [-0.2, 0.42, 0.1], b: [0.15, 0.14, 0.18], r1: 0.028, r2: 0.022}}
+  - {group: bits, mat: rub, rot: [70, 0, 20], ellipsoid: {c: [0.22, 0.2, 0.1], r: [0.12, 0.12, 0.04]}}
+  - {group: bits, mat: btl, rot: [0, 0, -30], cone: {a: [0.0, 0.06, 0.05], b: [0.14, 0.02, 0.05], r1: 0.04, r2: 0.025}}

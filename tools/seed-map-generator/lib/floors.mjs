@@ -22,7 +22,7 @@ export function isLiquidGid(gid) {
   return LIQUID_GIDS.has(gid);
 }
 
-function groundSheet(name) {
+export function groundSheet(name) {
   const sheet = groundSheets.get(name);
   if (!sheet) throw new Error(`floor sheet "${name}" is not in tilesets.json`);
   return sheet;
@@ -40,7 +40,7 @@ function pickVariant(weights, roll) {
 }
 
 /** A multi-tile decal's local indices on a decal sheet, [row][col], from its `<kind>_<col>_<row>` names. */
-function stampCells(sheet, kind) {
+export function stampCells(sheet, kind) {
   const grid = [];
   (sheet.decals ?? []).forEach((name, local) => {
     const m = name.startsWith(`${kind}_`) && /^(\d+)_(\d+)$/.exec(name.slice(kind.length + 1));
@@ -111,8 +111,9 @@ const centreGid = (sheet, variant) => sheet.firstgid + (variant ? CENTER_VARIANT
  *   `wornKind` (either may be per skin); over passages (it is the walkway), capped at walls and rugs.
  * - **Stamps** (`ground-overlay`): a zone in the skin's `stamps.zones` rolls its chance for one
  *   multi-tile decal of `stamps.kinds` (a bear-skin rug) — the `<kind>_<col>_<row>` cells of
- *   `stamps.sheet`, laid whole on open floor inside the zone rect, off every passage and every rug.
+ *   `stamps.sheet`, laid whole on open floor of that zone, off every passage, rug and liquid.
  *   `keepClear` adds its cells to the passages (the lab's freight-lift deck: no furniture on it).
+ *   A one-cell decal of the sheet is laid as a 1x1 stamp (the boss lair's trap plates).
  *   A list of such passes draws from several sheets, a later stamp off an earlier one.
  * - **Decals** (`ground-decor`): each open floor cell rolls the skin's `decals.chance` for one decal
  *   of the sheet's named `decals` (tilesets.json), by the skin's `kinds` weights times the zone's
@@ -356,6 +357,8 @@ export function paintZoneFloors({ setName, skin, mapId, width, height, baseLayer
       const kinds = bySkin(stamps.kinds, skin);
       const kind = weightedKey(kinds, Object.keys(kinds), roll());
       const grid = stampCells(sheet, kind);
+      // A one-cell decal is laid as a 1x1 stamp (the boss lair's trap plates).
+      if (!grid.length && sheet.decals?.includes(kind)) grid.push([sheet.decals.indexOf(kind)]);
       if (!grid.length) throw new Error(`${mapId}: stamp "${kind}" has no cells on ${sheet.name}`);
       const h = grid.length;
       const w = grid[0].length;
@@ -366,7 +369,7 @@ export function paintZoneFloors({ setName, skin, mapId, width, height, baseLayer
           for (let dy = 0; dy < h && ok; dy++) {
             for (let dx = 0; dx < w && ok; dx++) {
               const i = (y0 + dy) * width + x0 + dx;
-              ok = open(i) && !blocked.has(i) && overlayLayer[i] === 0;
+              ok = open(i) && zoneOf(i) === zone && !isLiquidGid(baseLayer[i]) && !blocked.has(i) && overlayLayer[i] === 0;
             }
           }
           if (ok) spots.push({ x0, y0 });

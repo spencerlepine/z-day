@@ -1,0 +1,40 @@
+# The duct stash rifled (1x1): stash-tin's ammo can tipped open on its side, lid flung back, empty, the
+# blanket roll unstrapped and kicked loose, the tin's tape torn and it knocked over. Same footprint.
+name: stash-tin-rifled
+description: A dented ammo can stash tipped open and empty, its blanket unrolled and the tin knocked over.
+cells: [1, 1]
+foot: [8, 14]
+box: [12, 5]
+shadow: {rx: 7, ry: 2, dy: -1}
+seed: 2
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  can:     {ramp: shipping-container-olive, bands: [-0.3, 0.15, 0.6]}
+  inside:  {ramp: campfire-char, bands: [0.7, 0.95, 0.99], priority: 3}
+  blanket: {ramp: radio-panel, bands: [-0.3, 0.15, 0.6], priority: 2}
+  tin:     {ramp: cabin-tin, bands: [-0.3, 0.2, 0.7]}
+  tape:    {ramp: house-enamel, bands: [-0.3, 0.15, 0.6], priority: 3}
+
+groups:
+  blanket: {k: 0.02}
+  can: {k: 0.0, join: 0.0}
+  lid: {k: 0.0, join: 0.0}
+  tin: {k: 0.0, join: 0.0}
+
+parts:
+  # the blanket unrolled flat behind
+  - {group: blanket, mat: blanket, rot: [0, 10, 0], box: {c: [-0.02, 0.62, 0.02], half: [0.34, 0.16, 0.02], radius: 0.015}, noise: {amp: 0.01, freq: 9}}
+  # the can on its side, open mouth to the camera, empty
+  - group: can
+    mat: can
+    box: {c: [-0.12, 0.32, 0.12], half: [0.22, 0.14, 0.12], radius: 0.02}
+    regions:
+      - {where: "(y < 0.2) & (abs(x + 0.12) < 0.18) & (abs(z - 0.12) < 0.08)", mat: inside}
+  - {group: lid, mat: can, rot: [0, 0, 0], box: {c: [-0.12, 0.08, 0.015], half: [0.2, 0.08, 0.015], radius: 0.01}}
+  # the tin knocked over, rolled east
+  - group: tin
+    mat: tin
+    cone: {a: [0.18, 0.18, 0.075], b: [0.34, 0.24, 0.075], r1: 0.07, r2: 0.07}
+    regions:
+      - {where: "abs(x - 0.26) < 0.025", mat: tape}

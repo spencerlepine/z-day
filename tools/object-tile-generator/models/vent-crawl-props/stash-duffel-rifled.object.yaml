@@ -1,0 +1,9 @@
+# The duct duffel stash rifled (1x1): the shanty-props rifled duffel, a size smaller, unzipped, its
+# contents pulled out on the duct floor. Same footprint as stash-duffel.
+name: stash-duffel-rifled
+description: An olive duffel unzipped and gone slack in a dead-end duct, clothes pulled out beside it.
+cells: [1, 1]
+instances:
+  - include: ../shanty-props/duffel-bag-rifled.object.yaml
+    foot: [8, 14]
+    scale: 0.9

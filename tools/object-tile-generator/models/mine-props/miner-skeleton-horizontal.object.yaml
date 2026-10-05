@@ -1,0 +1,57 @@
+# A miner's skeleton (2x1) lying east-west on the tunnel floor where the cave-in caught him: skull to
+# the west in the rags of grimy canvas coveralls, a dented carbide-lamp helmet rolled off beside it and
+# his pickaxe by his hand. Collides on its footprint.
+name: miner-skeleton-horizontal
+description: A miner's skeleton in rotted coveralls on the tunnel floor, his dented helmet and pickaxe beside him.
+cells: [2, 1]
+foot: [16, 14]
+box: [26, 5]
+shadow: {rx: 13, ry: 2, dy: -2}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  bone:   {ramp: bone, bands: [-0.3, 0.2, 0.7], priority: 3}
+  hollow: {ramp: campfire-char, bands: [-0.3, 0.2, 0.7], priority: 4}
+  rag:    {ramp: shanty-duffel, bands: [-0.3, 0.15, 0.6], priority: 2}
+  helmet: {ramp: mine-cart-paint, bands: [-0.3, 0.2, 0.7], priority: 3}
+  lamp:   {ramp: church-brass, bands: [-0.3, 0.2, 0.7], priority: 4}
+  handle: {ramp: cut_wood, bands: [-0.2, 0.4], priority: 2}
+  iron:   {ramp: cabin-iron, bands: [-0.3, 0.2, 0.7], priority: 3}
+
+groups:
+  body: {k: 0.02}
+  head: {k: 0.0, join: 0.0}
+  hat: {k: 0.0, join: 0.0}
+  pick: {k: 0.0, join: 0.0}
+
+parts:
+  # ribcage, ribs bare through the rotted coveralls, and the pelvis
+  - group: body
+    mat: bone
+    ellipsoid: {c: [-0.3, 0.32, 0.07], r: [0.22, 0.14, 0.07]}
+    regions:
+      - {where: "np.sin(x * 60) > 0.3", mat: hollow}
+      - {where: "(abs(y - 0.32) > 0.1) | (x < -0.48)", mat: rag}
+  - {group: body, mat: bone, cone: {a: [-0.08, 0.32, 0.05], b: [0.0, 0.32, 0.05], r1: 0.03, r2: 0.03}}
+  - {group: body, mat: rag, ellipsoid: {c: [0.1, 0.32, 0.05], r: [0.11, 0.12, 0.05]}, noise: {amp: 0.01, freq: 10}}
+  # legs out to the east, bare shins, one bent
+  - {group: body, mat: rag, cone: {a: [0.14, 0.38, 0.04], b: [0.42, 0.42, 0.04], r1: 0.045, r2: 0.04}}
+  - {group: body, mat: bone, cone: {a: [0.42, 0.42, 0.04], b: [0.78, 0.4, 0.03], r1: 0.032, r2: 0.03}}
+  - {group: body, mat: rag, cone: {a: [0.14, 0.26, 0.04], b: [0.38, 0.14, 0.04], r1: 0.045, r2: 0.04}}
+  - {group: body, mat: bone, cone: {a: [0.38, 0.14, 0.04], b: [0.7, 0.2, 0.03], r1: 0.032, r2: 0.03}}
+  # arms: one flung out south toward the pickaxe, one up past the skull
+  - {group: body, mat: bone, cone: {a: [-0.4, 0.2, 0.05], b: [-0.3, 0.04, 0.03], r1: 0.032, r2: 0.03}}
+  - {group: body, mat: bone, cone: {a: [-0.4, 0.45, 0.05], b: [-0.62, 0.6, 0.03], r1: 0.032, r2: 0.03}}
+  - group: head
+    mat: bone
+    ellipsoid: {c: [-0.68, 0.32, 0.1], r: [0.12, 0.11, 0.1]}
+    regions:
+      - {where: "(y < 0.27) & (abs(abs(x + 0.68) - 0.045) < 0.03) & (z > 0.08) & (z < 0.15)", mat: hollow}
+  # the helmet rolled off to the north-east, its brass lamp on the front
+  - {group: hat, mat: helmet, ellipsoid: {c: [-0.2, 0.68, 0.08], r: [0.13, 0.12, 0.08]}}
+  - {group: hat, mat: helmet, ellipsoid: {c: [-0.2, 0.68, 0.02], r: [0.17, 0.16, 0.02]}}
+  - {group: hat, mat: lamp, box: {c: [-0.2, 0.55, 0.1], half: [0.035, 0.02, 0.04]}}
+  # the pickaxe by his hand
+  - {group: pick, mat: handle, cone: {a: [-0.28, 0.06, 0.03], b: [0.3, 0.06, 0.03], r1: 0.03, r2: 0.03}}
+  - {group: pick, mat: iron, rot: [0, 0, 80], box: {c: [-0.32, 0.06, 0.035], half: [0.17, 0.035, 0.035], radius: 0.02}}

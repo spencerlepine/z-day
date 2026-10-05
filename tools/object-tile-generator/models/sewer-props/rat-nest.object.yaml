@@ -1,0 +1,41 @@
+# A rat nest (1x1): a matted mound of shredded yellowed paper, rags and straw dragged into a dead-end
+# corner, gnawed bones poking out, three greasy sewer rats on and round it. Static art. Collides on a
+# small foot box. Twin rat-nest-disturbed.
+name: rat-nest
+description: A matted mound of shredded paper, rags and straw, gnawed bones, three sewer rats on it.
+cells: [1, 1]
+foot: [8, 14]
+box: [10, 5]
+shadow: {rx: 6, ry: 2, dy: -2}
+seed: 2
+render: {margin: 1, depth_jump: 0.08, inner_lines: selout, ao: {strength: 0.8, threshold: 0.3}}
+
+materials:
+  nest:  {ramp: sewer-nest, bands: [0.0, 0.45, 0.9]}
+  rag:   {ramp: sewer-silt, bands: [-0.3, 0.2, 0.7], priority: 1.5}
+  bone:  {ramp: bone, bands: [-0.3, 0.2, 0.7], priority: 2}
+  rat:   {ramp: sewer-rat, bands: [-0.3, 0.2, 0.7], priority: 3}
+  tail:  {ramp: lab-embryo, bands: [-0.3, 0.2, 0.7], priority: 3}
+
+groups:
+  nest: {k: 0.05}
+  bones: {k: 0.0, join: 0.0}
+  rats: {k: 0.02, join: 0.0}
+
+parts:
+  - {group: nest, mat: nest, ellipsoid: {c: [0, 0.22, 0.0], r: [0.4, 0.26, 0.2]}, noise: {amp: 0.04, freq: 14, seed: 1},
+     regions: [{where: "np.sin(x*31 + y*17) * np.sin(z*29 - x*13) > 0.25", mat: rag}]}
+  - scatter: {count: 9, within: {c: [0, 0.22, 0.08], r: [0.38, 0.24, 0.14]}, shell: 0.8, size: [0.05, 0.08], squash: [1.4, 0.8, 0.5], zmin: 0.0, seed: 3}
+    group: nest
+    mat: nest
+  - {group: bones, mat: bone, cone: {a: [-0.32, 0.12, 0.08], b: [-0.12, 0.3, 0.2], r1: 0.025, r2: 0.025}}
+  - {group: bones, mat: bone, cone: {a: [0.18, 0.36, 0.2], b: [0.36, 0.28, 0.1], r1: 0.022, r2: 0.022}}
+  # the rats: body, head, tail
+  - {group: rats, mat: rat, rot: [0, 0, 25], ellipsoid: {c: [0.05, 0.2, 0.27], r: [0.14, 0.075, 0.07]}}
+  - {group: rats, mat: rat, ellipsoid: {c: [0.18, 0.14, 0.28], r: [0.06, 0.05, 0.05]}}
+  - {group: rats, mat: tail, cone: {a: [-0.04, 0.24, 0.24], b: [-0.18, 0.32, 0.18], r1: 0.015, r2: 0.012}}
+  - {group: rats, mat: rat, rot: [0, 0, -15], ellipsoid: {c: [-0.3, 0.06, 0.05], r: [0.13, 0.07, 0.065]}}
+  - {group: rats, mat: rat, ellipsoid: {c: [-0.4, 0.02, 0.07], r: [0.055, 0.045, 0.045]}}
+  - {group: rats, mat: tail, cone: {a: [-0.22, 0.08, 0.04], b: [-0.08, 0.02, 0.02], r1: 0.015, r2: 0.012}}
+  - {group: rats, mat: rat, rot: [0, 0, 70], ellipsoid: {c: [0.33, 0.1, 0.05], r: [0.12, 0.065, 0.06]}}
+  - {group: rats, mat: rat, ellipsoid: {c: [0.37, 0.0, 0.07], r: [0.05, 0.045, 0.045]}}

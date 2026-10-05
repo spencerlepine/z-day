@@ -1,0 +1,39 @@
+# Small tentacle growth (1x1): a single bruised grey-purple tentacle bursting up out of a wet biomass
+# blister on the floor, tapering and curling over at the tip, pale suckers down its inner curve, dark veins
+# in the blister. Collides on its foot. Base for tentacle-growth-small-severed.
+name: tentacle-growth-small
+description: A single tentacle bursting from a wet blister of biomass on the floor, curling over at the tip, pale suckers along its inner curve.
+cells: [1, 1]
+foot: [8, 14]
+box: [6, 4]
+shadow: {rx: 5, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.7, threshold: 0.3}}
+
+materials:
+  flesh:    {ramp: infection-flesh, bands: [-0.3, 0.2, 0.65]}
+  tentacle: {ramp: infection-tentacle, bands: [-0.3, 0.15, 0.6]}
+  sucker:   {ramp: infection-sucker, bands: [-0.2, 0.45], priority: 3}
+  vein:     {ramp: church-blood, bands: [-0.2, 0.5], priority: 2}
+
+groups:
+  base: {k: 0.05}
+  arm: {k: 0.05, join: 0.04}
+
+parts:
+  - group: base
+    mat: flesh
+    ellipsoid: {c: [0, 0.12, 0.0], r: [0.27, 0.17, 0.09]}
+    noise: {amp: 0.025, freq: 9}
+    regions:
+      - {where: "(abs(x * 3 + y * 5) % 0.5 < 0.05) & (z < 0.06)", mat: vein}
+  - {group: base, mat: flesh, ellipsoid: {c: [-0.16, 0.02, 0.02], r: [0.08, 0.06, 0.05]}, noise: {amp: 0.015, freq: 10}}
+  - {group: arm, mat: tentacle, cone: {a: [0.02, 0.08, 0.04], b: [0.04, 0.08, 0.22], r1: 0.095, r2: 0.075}}
+  - {group: arm, mat: tentacle, cone: {a: [0.04, 0.08, 0.22], b: [0.1, 0.06, 0.4], r1: 0.075, r2: 0.06}}
+  - {group: arm, mat: tentacle, cone: {a: [0.1, 0.06, 0.4], b: [0.1, 0.03, 0.56], r1: 0.06, r2: 0.05}}
+  - {group: arm, mat: tentacle, cone: {a: [0.1, 0.03, 0.56], b: [0.02, 0.0, 0.68], r1: 0.05, r2: 0.045}}
+  - {group: arm, mat: tentacle, cone: {a: [0.02, 0.0, 0.68], b: [-0.09, 0.0, 0.66], r1: 0.045, r2: 0.045}}
+  - {group: arm, mat: tentacle, cone: {a: [-0.09, 0.0, 0.66], b: [-0.13, -0.01, 0.58], r1: 0.045, r2: 0.045}}
+  - {group: arm, mat: sucker, ellipsoid: {c: [-0.02, -0.02, 0.28], r: [0.028, 0.028, 0.028]}}
+  - {group: arm, mat: sucker, ellipsoid: {c: [0.04, -0.03, 0.46], r: [0.026, 0.026, 0.026]}}
+  - {group: arm, mat: sucker, ellipsoid: {c: [-0.06, -0.04, 0.62], r: [0.024, 0.024, 0.024]}}

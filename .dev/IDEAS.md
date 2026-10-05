@@ -11,6 +11,9 @@
   -> Array of attack animations, different types (slam, dodge, lunge.., slam sledge hammer..)
 
 **P1 (nice-to-have)**
+- Missing gameplay mechanics: radiation damage, the chem-suit item, keys or crowbars for grate gates, cave-ins blocking the way, usable turrets, traps, moving platforms and closing boss doors are all art only. The checklist's darkness and locked-door items cover part of this and are still [TODO].
+-> Some overworld areas can only be reached THROUGH indoor rooms
+-> Puzzles, for small rewards and secret areas..
 -> Outdoor wall thats 1.2 full height, with footing bevel -> military concrete barriers (with broken variations, rebar..)
 -> Graffiti decals
 -> Remove the "D" to cut fence feature? Need to create cut sprites maybe..

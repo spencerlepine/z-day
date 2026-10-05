@@ -1,0 +1,40 @@
+# A small stash tucked in a duct (1x1): a dented olive steel ammo can with its latch shut, a rolled
+# grey blanket strapped on top and a taped-up tin of something beside it, someone's hidden cache.
+# Collides on its footprint; static decor, not a container. Base for stash-tin-rifled.
+name: stash-tin
+description: A dented olive ammo can stash with a rolled blanket strapped on top and a taped tin beside it.
+cells: [1, 1]
+foot: [8, 14]
+box: [12, 5]
+shadow: {rx: 7, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  can:     {ramp: shipping-container-olive, bands: [-0.3, 0.15, 0.6]}
+  latch:   {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 3}
+  blanket: {ramp: radio-panel, bands: [-0.3, 0.15, 0.6], priority: 2}
+  strap:   {ramp: army-tent-flap, bands: [-0.3, 0.2, 0.7], priority: 3}
+  tin:     {ramp: cabin-tin, bands: [-0.3, 0.2, 0.7]}
+  tape:    {ramp: house-enamel, bands: [-0.3, 0.15, 0.6], priority: 3}
+
+groups:
+  can: {k: 0.0}
+  roll: {k: 0.0, join: 0.0}
+  tin: {k: 0.0, join: 0.0}
+
+parts:
+  - group: can
+    mat: can
+    box: {c: [-0.08, 0.3, 0.14], half: [0.24, 0.12, 0.14], radius: 0.02}
+    noise: {amp: 0.006, freq: 10}
+    regions:
+      - {where: "(abs(x + 0.08) < 0.05) & (y < 0.2) & (z > 0.18)", mat: latch}
+  - {group: roll, mat: blanket, cone: {a: [-0.3, 0.3, 0.33], b: [0.14, 0.3, 0.33], r1: 0.07, r2: 0.07}}
+  - {group: roll, mat: strap, cone: {a: [-0.18, 0.16, 0.3], b: [-0.18, 0.44, 0.3], r1: 0.078, r2: 0.078}, squash: [0.3, 1, 1]}
+  - {group: roll, mat: strap, cone: {a: [0.04, 0.16, 0.3], b: [0.04, 0.44, 0.3], r1: 0.078, r2: 0.078}, squash: [0.3, 1, 1]}
+  - group: tin
+    mat: tin
+    cone: {a: [0.3, 0.22, 0.0], b: [0.3, 0.22, 0.16], r1: 0.08, r2: 0.08}
+    regions:
+      - {where: "abs(z - 0.08) < 0.025", mat: tape}

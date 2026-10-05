@@ -1,0 +1,51 @@
+# The surface vent-shaft housing pried open (the `vent_shaft` interactable, DAMAGED): vent-shaft-closed's
+# louvred stack and rain cap wrenched off and thrown down on the pad's east side, leaving the cut-down
+# collar round a dark square shaft, the top rungs of a steel ladder going down into it. Walk-over
+# (`box: null`): stepping into the shaft is the transition down into the vent crawl network.
+name: vent-shaft-open
+description: A vent stack pried off its concrete pad, a dark shaft with steel ladder rungs going down.
+cells: [1, 1]
+foot: [8, 15]
+box: null
+shadow: null
+seed: 1
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+materials:
+  pad:   {ramp: jersey_barrier_concrete, bands: [-0.3, 0.2, 0.7]}
+  grime: {ramp: jersey_barrier_grime, bands: [-0.3, 0.2, 0.7], priority: 2}
+  steel: {ramp: chain-link-steel, bands: [-0.3, 0.15, 0.6]}
+  shaft: {ramp: oil_slick, bands: [9, 9, 9], priority: 2}
+  rung:  {ramp: payphone-steel, bands: [-0.4, 0.1, 0.6], priority: 3}
+  cap:   {ramp: payphone-steel, bands: [-0.3, 0.15, 0.6]}
+  rust:  {ramp: lamp_post_rust, bands: [-0.3, 0.2, 0.7], priority: 2}
+
+groups:
+  pad: {k: 0.0}
+  collar: {k: 0.0, join: 0.0}
+  shaft: {k: 0.0, join: 0.0}
+  ladder: {k: 0.0, join: 0.0}
+  cap: {k: 0.0, join: 0.0}
+
+parts:
+  - group: pad
+    mat: pad
+    box: {c: [0, 0.5, 0.03], half: [0.42, 0.4, 0.03], radius: 0.01}
+    regions:
+      - {where: "(y < 0.18) | (abs(x) > 0.36)", mat: grime}
+  # the cut-down collar, torn bolt tabs, round the open shaft
+  - group: collar
+    mat: steel
+    box: {c: [-0.08, 0.58, 0.07], half: [0.27, 0.3, 0.04], radius: 0.02}
+    regions:
+      - {where: "(abs(x + 0.08) < 0.22) & (abs(y - 0.58) < 0.25) & (z > 0.09)", mat: shaft}
+      - {where: "np.sin(x * 37 + y * 23) > 0.85", mat: rust}
+  # the top rung of the steel ladder going down
+  - {group: ladder, mat: rung, box: {c: [-0.08, 0.62, 0.115], half: [0.17, 0.02, 0.008]}}
+  # the wrenched-off rain cap, thrown down upside-down on the pad's east side
+  - group: cap
+    mat: cap
+    rot: [10, 0, 15]
+    ellipsoid: {c: [0.28, 0.2, 0.07], r: [0.13, 0.11, 0.05]}
+    regions:
+      - {where: "z > 0.09", mat: steel}

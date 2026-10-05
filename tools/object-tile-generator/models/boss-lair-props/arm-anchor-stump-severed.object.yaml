@@ -1,0 +1,38 @@
+# An octopus-arm anchor severed (1x1): arm-anchor-stump hacked off a hand-span above the sludge, the cut
+# face oozing yellow-green down its withered side. Afloat on the liquid.
+name: arm-anchor-stump-severed
+description: A withered octopus-arm stump hacked off just above the sludge, its cut face oozing.
+cells: [1, 1]
+foot: [8, 14]
+box: [6, 4]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 5
+render: {margin: 1, depth_jump: 0.1, inner_lines: "selout", ao: {"strength": 0.7, "threshold": 0.3}}
+
+materials:
+  flesh:  {ramp: "infection-flesh", bands: [-0.3, 0.2, 0.65]}
+  cable:  {ramp: "infection-tentacle", bands: [-0.3, 0.15, 0.6]}
+  sucker: {ramp: "infection-sucker", bands: [-0.2, 0.45], priority: 3}
+  vein:   {ramp: "church-blood", bands: [-0.2, 0.5], priority: 2}
+  pus:    {ramp: "infection-pus", bands: [-0.3, 0.2, 0.62], priority: 2}
+  sludge: {ramp: "power-sludge-glow", bands: [-0.3, 0.15, 0.6]}
+  ooze:   {ramp: "infection-ooze", bands: [-0.2, 0.5], priority: 2}
+  dead:   {ramp: "infection-dead", bands: [-0.3, 0.15, 0.6]}
+
+groups:
+  ring: {k: 0.04}
+  arm: {k: 0.05, join: 0.04}
+
+parts:
+  # the sludge ring the arm breaks the surface through
+  - {group: "ring", mat: "sludge", ellipsoid: {"c": [0.0, 0.22, 0.0], "r": [0.42, 0.3, 0.05]}, noise: {"amp": 0.02, "freq": 9}}
+  - {group: "ring", mat: "ooze", ellipsoid: {"c": [0.0, 0.22, 0.03], "r": [0.24, 0.17, 0.04]}}
+  # a thick arm stump hacked off a hand-span above the sludge, the cut face oozing
+  - {group: "arm", mat: "dead", cone: {"a": [0.0, 0.24, 0.0], "b": [0.014, 0.23, 0.096], "r1": 0.17, "r2": 0.165}}
+  - {group: "arm", mat: "dead", cone: {"a": [0.014, 0.23, 0.096], "b": [0.028, 0.22, 0.185], "r1": 0.165, "r2": 0.16}}
+  - {group: "arm", mat: "dead", cone: {"a": [0.028, 0.22, 0.185], "b": [0.039, 0.21, 0.266], "r1": 0.16, "r2": 0.155}}
+  - {group: "arm", mat: "dead", cone: {"a": [0.039, 0.21, 0.266], "b": [0.05, 0.2, 0.34], "r1": 0.155, "r2": 0.15}}
+  - {group: "arm", mat: "sucker", ellipsoid: {"c": [0.014, 0.106, 0.096], "r": [0.063, 0.063, 0.063]}}
+  - {group: "arm", mat: "sucker", ellipsoid: {"c": [0.039, 0.094, 0.266], "r": [0.059, 0.059, 0.059]}}
+  - {group: "arm", mat: "ooze", ellipsoid: {"c": [0.05, 0.19, 0.36], "r": [0.14, 0.12, 0.05]}}
+  - {group: "arm", mat: "ooze", cone: {"a": [0.13, 0.12, 0.33], "b": [0.17, 0.08, 0.06], "r1": 0.03, "r2": 0.02}}

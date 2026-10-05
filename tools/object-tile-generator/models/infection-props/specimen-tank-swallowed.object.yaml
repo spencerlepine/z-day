@@ -1,0 +1,56 @@
+# The specimen tank, half-swallowed by biomass (1x2): specimen-tank (lab-l3-props) with biomass heaped round its plinth and crawling up the glass, a tentacle coiled round it.
+# The source piece is included unchanged (same cells, foot and collider, so the seed-map generator's
+# infection swap drops it in place: CONFIG.infection.objects swallowed); the biomass is a second
+# instance with no collider.
+name: specimen-tank-swallowed
+description: The specimen tank half-swallowed by wet purple-red biomass, a tentacle arched over it, pustules in the flesh.
+cells: [1, 2]
+materials:
+  inf_flesh:    {ramp: infection-flesh, bands: [-0.3, 0.2, 0.65], priority: 2}
+  inf_tentacle: {ramp: infection-tentacle, bands: [-0.3, 0.15, 0.6], priority: 2}
+  inf_sucker:   {ramp: infection-sucker, bands: [-0.2, 0.45], priority: 4}
+  inf_vein:     {ramp: church-blood, bands: [-0.2, 0.5], priority: 3}
+  inf_pus:      {ramp: infection-pus, bands: [-0.3, 0.2, 0.62], priority: 3}
+
+render: {ao: {strength: 0.5, threshold: 0.3}, depth_jump: 0.08, inner_lines: selout, margin: 1}
+
+instances:
+  - include: ../lab-l3-props/specimen-tank.object.yaml
+    foot: [8, 30]
+  - foot: [9, 30]
+    box: null
+    seed: 1
+    groups:
+      mass: {k: 0.06}
+      arm: {k: 0.05, join: 0.0}
+    parts:
+      - {group: mass, mat: inf_flesh, ellipsoid: {c: [-0.22, 0.355, 0.0], r: [0.14, 0.345, 0.24]}, noise: {amp: 0.04, freq: 7}, regions: [{where: "(abs(x * 3 + y * 5) % 0.5 < 0.05)", mat: inf_vein}]}
+      - {group: mass, mat: inf_flesh, ellipsoid: {c: [-0.18, 0.05, 0.48], r: [0.13, 0.05, 0.45]}, noise: {amp: 0.03, freq: 9}, regions: [{where: "(abs(x * 3 + y * 5) % 0.5 < 0.05)", mat: inf_vein}]}
+      - {group: mass, mat: inf_flesh, ellipsoid: {c: [-0.2, 0.06, 0.93], r: [0.09, 0.05, 0.21]}, noise: {amp: 0.025, freq: 10}, regions: [{where: "(abs(x * 3 + y * 5) % 0.5 < 0.05)", mat: inf_vein}]}
+      - {scatter: {count: 8, within: {c: [-0.22, 0.355, 0.525], r: [0.16, 0.335, 0.525]}, shell: 0.7, size: [0.05, 0.08], zmin: -0.3, seed: 3}, group: mass, mat: inf_flesh}
+      - {group: mass, mat: inf_pus, ellipsoid: {c: [-0.12, 0.04, 0.22], r: [0.06, 0.05, 0.06]}}
+      - {group: arm, mat: inf_tentacle, cone: {a: [-0.22, 0.355, 0.15], b: [-0.216, 0.265, 0.231], r1: 0.07, r2: 0.067}}
+      - {group: arm, mat: inf_tentacle, cone: {a: [-0.216, 0.265, 0.231], b: [-0.207, 0.14, 0.344], r1: 0.067, r2: 0.065}}
+      - {group: arm, mat: inf_tentacle, cone: {a: [-0.207, 0.14, 0.344], b: [-0.17, 0.05, 0.45], r1: 0.065, r2: 0.063}}
+      - {group: arm, mat: inf_tentacle, cone: {a: [-0.17, 0.05, 0.45], b: [-0.08, 0.016, 0.533], r1: 0.063, r2: 0.061}}
+      - {group: arm, mat: inf_tentacle, cone: {a: [-0.08, 0.016, 0.533], b: [0.038, 0.016, 0.608], r1: 0.061, r2: 0.059}}
+      - {group: arm, mat: inf_tentacle, cone: {a: [0.038, 0.016, 0.608], b: [0.132, 0.05, 0.675], r1: 0.059, r2: 0.057}}
+      - {group: arm, mat: inf_tentacle, cone: {a: [0.132, 0.05, 0.675], b: [0.186, 0.129, 0.732], r1: 0.057, r2: 0.055}}
+      - {group: arm, mat: inf_tentacle, cone: {a: [0.186, 0.129, 0.732], b: [0.217, 0.241, 0.781], r1: 0.055, r2: 0.054}}
+      - {group: arm, mat: inf_tentacle, cone: {a: [0.217, 0.241, 0.781], b: [0.22, 0.355, 0.825], r1: 0.054, r2: 0.052}}
+      - {group: arm, mat: inf_tentacle, cone: {a: [0.22, 0.355, 0.825], b: [0.19, 0.483, 0.863], r1: 0.052, r2: 0.051}}
+      - {group: arm, mat: inf_tentacle, cone: {a: [0.19, 0.483, 0.863], b: [0.133, 0.611, 0.896], r1: 0.051, r2: 0.049}}
+      - {group: arm, mat: inf_tentacle, cone: {a: [0.133, 0.611, 0.896], b: [0.066, 0.67, 0.93], r1: 0.049, r2: 0.048}}
+      - {group: arm, mat: inf_tentacle, cone: {a: [0.066, 0.67, 0.93], b: [-0.02, 0.611, 0.968], r1: 0.048, r2: 0.046}}
+      - {group: arm, mat: inf_tentacle, cone: {a: [-0.02, 0.611, 0.968], b: [-0.117, 0.483, 1.007], r1: 0.046, r2: 0.045}}
+      - {group: arm, mat: inf_tentacle, cone: {a: [-0.117, 0.483, 1.007], b: [-0.176, 0.355, 1.05], r1: 0.045, r2: 0.043}}
+      - {group: arm, mat: inf_tentacle, cone: {a: [-0.176, 0.355, 1.05], b: [-0.175, 0.241, 1.099], r1: 0.043, r2: 0.042}}
+      - {group: arm, mat: inf_tentacle, cone: {a: [-0.175, 0.241, 1.099], b: [-0.138, 0.129, 1.151], r1: 0.042, r2: 0.04}}
+      - {group: arm, mat: inf_tentacle, cone: {a: [-0.138, 0.129, 1.151], b: [-0.088, 0.05, 1.2], r1: 0.04, r2: 0.039}}
+      - {group: arm, mat: inf_tentacle, cone: {a: [-0.088, 0.05, 1.2], b: [-0.023, 0.027, 1.247], r1: 0.039, r2: 0.038}}
+      - {group: arm, mat: inf_tentacle, cone: {a: [-0.023, 0.027, 1.247], b: [0.055, 0.039, 1.29], r1: 0.038, r2: 0.036}}
+      - {group: arm, mat: inf_tentacle, cone: {a: [0.055, 0.039, 1.29], b: [0.11, 0.05, 1.32], r1: 0.036, r2: 0.035}}
+      - {group: arm, mat: inf_sucker, ellipsoid: {c: [0.048, -0.028, 0.608], r: [0.022, 0.022, 0.022]}}
+      - {group: arm, mat: inf_sucker, ellipsoid: {c: [0.23, 0.316, 0.825], r: [0.02, 0.02, 0.02]}}
+      - {group: arm, mat: inf_sucker, ellipsoid: {c: [0.066, 0.634, 0.93], r: [0.018, 0.018, 0.018]}}
+      - {group: arm, mat: inf_sucker, ellipsoid: {c: [-0.181, 0.21, 1.099], r: [0.016, 0.016, 0.016]}}

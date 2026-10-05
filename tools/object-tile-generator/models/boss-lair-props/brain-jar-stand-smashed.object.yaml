@@ -1,0 +1,67 @@
+# The brain in a jar smashed (1x2): brain-jar-stand with the jar shattered to a ring of glass stubs, the brain
+# slumped out over the lip, ooze run down the pedestal and pooled on the floor, the panel lamp dead and a
+# lead torn loose. Collides on its foot.
+name: brain-jar-stand-smashed
+description: A shattered specimen jar on a steel pedestal, the brain slumped out over the lip in a pool of ooze.
+cells: [1, 2]
+foot: [8, 29]
+box: [10, 6]
+shadow: {rx: 6, ry: 2, dy: -2}
+seed: 3
+render: {margin: 1, depth_jump: 0.06, inner_lines: "selout", ao: {"strength": 0.6, "threshold": 0.3}}
+
+materials:
+  steel:  {ramp: "station-steel", bands: [-0.3, 0.15, 0.6]}
+  top:    {ramp: "medical-epoxy", bands: [-0.3, 0.15, 0.6]}
+  crt:    {ramp: "house-enamel", bands: [-0.3, 0.2, 0.7]}
+  screen: {ramp: "lab-crt-glow", bands: [-0.2, 0.5], priority: 3}
+  dead:   {ramp: "house-screen", bands: [-0.3, 0.2, 0.7], priority: 3}
+  fluid:  {ramp: "lab-fluid", bands: [-0.4, 0.1, 0.6]}
+  glass:  {ramp: "lab-glass", bands: [-0.2, 0.5], priority: 2}
+  brain:  {ramp: "lab-embryo", bands: [-0.4, 0.1, 0.6], priority: 2}
+  fold:   {ramp: "infection-flesh", bands: [-0.3, 0.2, 0.7], priority: 3}
+  cap:    {ramp: "payphone-steel", bands: [-0.3, 0.2, 0.7]}
+  wire:   {ramp: "comms-wire", bands: [-0.2, 0.5], priority: 3}
+  paper:  {ramp: "sign-trailhead-paper", bands: [-0.4, 0.0, 0.5], priority: 2}
+  folder: {ramp: "lab-suitcase-tan", bands: [-0.3, 0.2, 0.7], priority: 2}
+  stamp:  {ramp: "command-stamp", bands: [-0.2, 0.5], priority: 3}
+  film:   {ramp: "clinic-film", bands: [-0.2, 0.5], priority: 3}
+  ink:    {ramp: "military-flag-navy", bands: [-0.3, 0.2, 0.7], priority: 4}
+  mug:    {ramp: "house-porcelain", bands: [-0.3, 0.2, 0.7], priority: 3}
+  ooze:   {ramp: "infection-ooze", bands: [-0.2, 0.5], priority: 2}
+  char:   {ramp: "campfire-char", bands: [-0.3, 0.2, 0.7]}
+  slate:  {ramp: "lair-slate", bands: [-0.4, 0.1, 0.6]}
+  chalk:  {ramp: "house-porcelain", bands: [-0.6, -0.2, 0.3], priority: 3}
+  wood:   {ramp: "church-oak", bands: [-0.3, 0.2, 0.7]}
+  blood:  {ramp: "church-blood", bands: [-0.2, 0.5], priority: 3}
+
+groups:
+  base: {k: 0.0}
+  jar: {k: 0.0, join: 0.0}
+
+parts:
+  # a steel instrument pedestal, a dial panel and a lit lamp on its front
+  - group: "base"
+    mat: "steel"
+    box: {c: [0.0, 0.32, 0.3], half: [0.28, 0.24, 0.3], radius: 0.02}
+    regions:
+      - {where: "(y < 0.1) & (abs(x + 0.08) < 0.09) & (abs(z - 0.42) < 0.07)", mat: "dead"}
+      - {where: "(y < 0.1) & (abs(x - 0.14) < 0.035) & (abs(z - 0.42) < 0.035)", mat: "wire"}
+  - {group: "base", mat: "cap", box: {"c": [0.0, 0.32, 0.62], "half": [0.3, 0.26, 0.025], "radius": 0.01}}
+  # the jar shattered to a ring of stubs, the brain slumped out over the lip, ooze down the pedestal and pooled on the floor
+  - {group: "jar", mat: "glass", cone: {"a": [0.19, 0.389, 0.645], "b": [0.19, 0.389, 0.693], "r1": 0.04, "r2": 0.02}}
+  - {group: "jar", mat: "glass", cone: {"a": [0.064, 0.512, 0.645], "b": [0.064, 0.512, 0.741], "r1": 0.04, "r2": 0.02}}
+  - {group: "jar", mat: "glass", cone: {"a": [-0.11, 0.49, 0.645], "b": [-0.11, 0.49, 0.789], "r1": 0.04, "r2": 0.02}}
+  - {group: "jar", mat: "glass", cone: {"a": [-0.201, 0.34, 0.645], "b": [-0.201, 0.34, 0.693], "r1": 0.04, "r2": 0.02}}
+  - {group: "jar", mat: "glass", cone: {"a": [-0.141, 0.175, 0.645], "b": [-0.141, 0.175, 0.741], "r1": 0.04, "r2": 0.02}}
+  - {group: "jar", mat: "glass", cone: {"a": [0.025, 0.119, 0.645], "b": [0.025, 0.119, 0.789], "r1": 0.04, "r2": 0.02}}
+  - {group: "jar", mat: "glass", cone: {"a": [0.173, 0.214, 0.645], "b": [0.173, 0.214, 0.693], "r1": 0.04, "r2": 0.02}}
+  - group: "jar"
+    mat: "brain"
+    ellipsoid: {c: [0.198, 0.232, 0.695], r: [0.176, 0.154, 0.121]}
+    regions:
+      - {where: "(np.sin(x * 70 + np.sin(z * 50) * 1.5) > 0.55) | (np.sin(z * 64 + np.sin(x * 40) * 1.5) > 0.7)", mat: "fold"}
+  - {group: "jar", mat: "ooze", ellipsoid: {"c": [0.11, 0.188, 0.65], "r": [0.22, 0.132, 0.02]}}
+  - {group: "base", mat: "ooze", box: {"c": [0.12, 0.07, 0.4], "half": [0.07, 0.02, 0.2]}}
+  - {group: "base", mat: "ooze", ellipsoid: {"c": [0.12, 0.02, 0.0], "r": [0.2, 0.08, 0.02]}}
+  - {group: "base", mat: "wire", cone: {"a": [0.18, 0.5, 0.66], "b": [0.3, 0.1, 0.02], "r1": 0.022, "r2": 0.022}}

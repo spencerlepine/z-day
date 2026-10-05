@@ -39,13 +39,18 @@ FIRSTGIDS = {'drywall': 60001, 'wood-panel': 61001, 'cinderblock': 62001, 'concr
              'weathered-plank': 84001, 'military-block': 88001, 'quonset': 605001, 'quonset-olive': 606001,
              'barn-board': 610001,
              'concrete-shelled': 609001, 'concrete-scorched': 614001,
-             'bunker-steel': 611001, 'bunker-concrete': 612001}
+             'bunker-steel': 611001, 'bunker-concrete': 612001,
+             'mine-rock': 617001, 'duct-steel': 623001, 'tunnel-rock': 621001,
+             'sewer-brick-arch': 631001, 'bunker-infested': 641001}
 
 # Decor overflow: the first 100 decor tiles sit at 100-199 (rows 10-19); the next 100 at 300-399
 # (rows 30-39), after the weathered rows, so no shipped gid moves; past 399 they run on (rows 40+) up
-# to the material's 1000-gid block.
+# to the material's 1000-gid block. Slots 1000-1999 live in the material's EXTENSION sheet
+# (`indoor-rooms-<material>-ext`, firstgid EXT_OFFSET + the material's firstgid): slot k is its cell k - 1000.
 DECOR_OVERFLOW = 300
-DECOR_END = 1000
+DECOR_EXT = 1000
+DECOR_END = 2000
+EXT_OFFSET = 2_000_000
 
 
 def decor_pieces(pieces):
@@ -67,8 +72,9 @@ def decor_pieces(pieces):
                     k += 1
                     if index not in claimed:
                         break
-            out.append(dict(name=f'{pname}_{dname}', decor=dname, base=base, index=index,
-                            cx=index % 10, cy=index // 10, solid=base['solid'],
+            local = index - DECOR_EXT if index >= DECOR_EXT else index
+            out.append(dict(name=f'{pname}_{dname}', decor=dname, base=base, index=index, ext=index >= DECOR_EXT,
+                            cx=local % 10, cy=local // 10, solid=base['solid'],
                             description=f"{base['name']} with a baked {dname.replace('_', ' ')} decal on its face — "
                                         f"same silhouette, connecting edges and collider as the base piece, which "
                                         f"its description explains. A fake window is a decal, not an opening."))
@@ -76,7 +82,7 @@ def decor_pieces(pieces):
         raise SystemExit('two decor tiles share a slot (a pinned `at` range overlaps another entry)')
     if out and max(d['index'] for d in out) >= DECOR_END:
         raise SystemExit(f'{len(out)} decor tiles overflow the decor rows (100-{WEATHERED - 1}, '
-                         f'{DECOR_OVERFLOW}-{DECOR_END - 1})')
+                         f'{DECOR_OVERFLOW}-{DECOR_EXT - 1}, ext {DECOR_EXT}-{DECOR_END - 1})')
     return out
 
 
@@ -94,15 +100,21 @@ SHEET_ROWS = WEATHERED // 10 + 10
 
 
 def sheet_rows(decor):
-    return max([SHEET_ROWS] + [d['cy'] + 1 for d in decor])
+    return max([SHEET_ROWS] + [d['cy'] + 1 for d in decor if not d['ext']])
+
+
+def ext_rows(decor):
+    return max([0] + [d['cy'] + 1 for d in decor if d['ext']])
 
 
 def build(mat, classes, tones, scales, pieces, decor, weathered, shadows):
-    """The material's sheet image (base, decor rows, weathered rows) and each piece's image by index."""
+    """The material's sheet image (base, decor rows, weathered rows), its extension sheet image (decor
+    slots 1000+, or None) and each piece's image by index."""
     images = {}
     cells = {}
     rows = sheet_rows(decor)
     sheet = np.zeros((rows * T, 10 * T, 4), np.uint8)
+    ext = np.zeros((ext_rows(decor) * T, 10 * T, 4), np.uint8)
     for p in pieces:
         box = (slice(p['cy'] * T, (p['cy'] + 1) * T), slice(p['cx'] * T, (p['cx'] + 1) * T))
         cell = Cell(classes[box], tones[box], scales[box], p['name'])
@@ -116,7 +128,7 @@ def build(mat, classes, tones, scales, pieces, decor, weathered, shadows):
         im = apply_decor(d['decor'], images[d['base']['index']], cell, d['index'])
         check(cell, im, mat['name'])
         images[d['index']] = im
-        sheet[d['cy'] * T:(d['cy'] + 1) * T, d['cx'] * T:(d['cx'] + 1) * T] = im
+        (ext if d['ext'] else sheet)[d['cy'] * T:(d['cy'] + 1) * T, d['cx'] * T:(d['cx'] + 1) * T] = im
     for w in weathered:
         cell = cells[w['base']['name']]
         base = images[w['base']['index']]
@@ -124,7 +136,7 @@ def build(mat, classes, tones, scales, pieces, decor, weathered, shadows):
         check_weathered(cell, base, im, mat['name'])
         images[w['index']] = im
         sheet[w['cy'] * T:(w['cy'] + 1) * T, w['cx'] * T:(w['cx'] + 1) * T] = im
-    return Image.fromarray(sheet, 'RGBA'), images
+    return Image.fromarray(sheet, 'RGBA'), (Image.fromarray(ext, 'RGBA') if len(ext) else None), images
 
 
 def tile_entries(sheet_name, pieces, extras, firstgid):
@@ -133,7 +145,7 @@ def tile_entries(sheet_name, pieces, extras, firstgid):
         tiles[f"{sheet_name}-{p['cx']}-{p['cy']}"] = {
             'name': p['name'],
             'description': p['description'],
-            'gid': firstgid + p['index'],
+            'gid': firstgid + (p['index'] - DECOR_EXT if p.get('ext') else p['index']),
             'position': {'x': p['cx'] * T, 'y': p['cy'] * T},
             'size': {'x': T, 'y': T},
             'solid': copy.deepcopy(p['solid']),
@@ -162,7 +174,29 @@ def sheet_json(mat, template, obj_name, obj, pieces, decor, weathered, firstgid,
         'firstgid': firstgid,
         'objects': {f"{obj_name}-{mat['name']}": {**{k: copy.deepcopy(v) for k, v in obj.items() if k != 'tiles'},
                                                   'size': {'x': 10, 'y': rows},
-                                                  'tiles': tile_entries(name, pieces, decor + weathered, firstgid)}},
+                                                  'tiles': tile_entries(name, pieces, [d for d in decor if not d['ext']] + weathered, firstgid)}},
+    }
+
+
+def ext_sheet_json(mat, template, obj_name, obj, decor, firstgid):
+    """The material's extension sheet JSON: decor slots 1000+, slot k at cell k - 1000, gid firstgid + EXT_OFFSET + k - 1000."""
+    name = f"{template['name']}-{mat['name']}-ext"
+    rows = ext_rows(decor)
+    ext = [d for d in decor if d['ext']]
+    return {
+        'name': name,
+        'description': f"{mat['label']} interior walls, decor slots {DECOR_EXT}+ (the `{template['name']}-{mat['name']}` "
+                       f"sheet's 1000-gid block is full). Generated by tools/interior-wall-generator — never hand-edit. "
+                       f"Every tile is a baked DECOR variant of a face piece of `{template['name']}-{mat['name']}`: same "
+                       f"silhouette and collider as its base piece, append-only.",
+        'image': f"/sprites/tiles/objects/static/{T}x{T}-indoor-rooms-{mat['name']}-ext.png",
+        'tileWidth': T,
+        'tileHeight': T,
+        'size': {'x': 10, 'y': rows},
+        'firstgid': EXT_OFFSET + firstgid,
+        'objects': {f"{obj_name}-{mat['name']}-ext": {**{k: copy.deepcopy(v) for k, v in obj.items() if k != 'tiles'},
+                                                      'size': {'x': 10, 'y': rows},
+                                                      'tiles': tile_entries(name, [], ext, EXT_OFFSET + firstgid)}},
     }
 
 
@@ -214,11 +248,15 @@ def main():
         if mat['name'] not in FIRSTGIDS:
             raise SystemExit(f"{mat['name']}: no firstgid in FIRSTGIDS")
         firstgid = FIRSTGIDS[mat['name']]
-        sheet, images = build(mat, classes, tones, scales, pieces, decor, weathered, shadows)
+        sheet, ext, images = build(mat, classes, tones, scales, pieces, decor, weathered, shadows)
         data = sheet_json(mat, template, obj_name, obj, pieces, decor, weathered, firstgid, shadows)
         for dest in [OUTPUT] + ([STATIC] if ship else []):
             sheet.save(dest / f"{T}x{T}-indoor-rooms-{mat['name']}.png")
             (dest / f"indoor-rooms-{mat['name']}.json").write_text(json.dumps(data, separators=(',', ':')) + '\n')
+            if ext is not None:
+                ext.save(dest / f"{T}x{T}-indoor-rooms-{mat['name']}-ext.png")
+                ext_data = ext_sheet_json(mat, template, obj_name, obj, decor, firstgid)
+                (dest / f"indoor-rooms-{mat['name']}-ext.json").write_text(json.dumps(ext_data, separators=(',', ':')) + '\n')
         by_mat[mat['name']] = images
         sheet_preview(images, pieces, decor).save(MOCKUPS / f"{mat['name']}-sheet-4x.png")
         plans = PLANS + [('decor-demo', decor_plan([d['name'] for d in decor]))]
@@ -237,8 +275,10 @@ def main():
             sheet.crop((0, 0, 10 * T, 10 * T)).save(STATIC / f'{T}x{T}-indoor-rooms.png')
             (STATIC / '16x16-indoor-rooms.json').write_text(json.dumps(base, separators=(',', ':')) + '\n')
             print(f"shipped {mat['name']} as the base indoor-rooms sheet (gids {template['firstgid']}+)")
-        print(f"{mat['name']}: gids {firstgid}-{firstgid + max(p['index'] for p in decor + weathered)} "
-              f"({len(decor)} decor, {len(weathered)} weathered)")
+        n_ext = sum(d['ext'] for d in decor)
+        print(f"{mat['name']}: gids {firstgid}-{firstgid + max(p['index'] for p in decor + weathered if not p.get('ext'))} "
+              + (f"+ ext {EXT_OFFSET + firstgid}-{EXT_OFFSET + firstgid + max(d['index'] for d in decor) - DECOR_EXT} " if n_ext else '')
+              + f"({len(decor)} decor, {n_ext} in ext, {len(weathered)} weathered)")
 
     # Side-by-side: the template and every built material on the suite plan.
     cols = {'template': template_images, **by_mat}

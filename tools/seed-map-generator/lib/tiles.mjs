@@ -68,8 +68,8 @@ export const Tile = {
 // ─────────────────────────────────────────────────────────────────────────────
 // GID allocation. Contiguous per sheet; must match tilesets.json.
 //
-// Ground terrain owns the block 1001-3200: one 20-gid sheet per material, in order, so a new
-// material takes the next free multiple of 20 (+1) — room for 110. Nothing else may allocate there.
+// Ground terrain owns the block 1001-4160: one 20-gid sheet per material, in order, so a new
+// material takes the next free multiple of 20 (+1). Nothing else may allocate there.
 //
 //   grass  1001-1020    dirt  1021-1040    gravel 1041-1060   water 1061-1080
 //   sand   1081-1100    forest-floor 1101-1120   (Layer 1b, `ground-underlay` — never overlay materials)
@@ -80,8 +80,8 @@ export const Tile = {
 //   indoor floors (`CONFIG.floorSets`, read by name from tilesets.json — never overlay materials):
 //   wood-plank 1321-1340    carpet-beige 1341-1360    linoleum 1361-1380    bath-tile 1381-1400
 //   rug-red 1401-1420    rug-blue 1421-1440    floor-stains 1441-1460 (decals, 10 used)
-//   linoleum-faux-wood 1601-1620    carpet-thin 1621-1640    floor-rust 1641-1660 (decals, 10 used)
-//   packed-dirt 1701-1720    floor-litter 1721-1740 (decals, 6 used)
+//   linoleum-faux-wood 1601-1620    carpet-thin 1621-1640    floor-rust 1641-1660 (decals, 20 used)
+//   packed-dirt 1701-1720    floor-litter 1721-1740 (decals, 20 used)
 //   dock-plank 1761-1780    dock-floor-decals 1781-1800 (decals, 14 used)
 //   rustic-plank 1801-1820    rug-braided 1821-1840    cabin-floor-decals 1841-1860 (decals, 12 used)
 //   church-floor-decals 1861-1880 (decals, 20 used)
@@ -93,6 +93,12 @@ export const Tile = {
 // to 20-gid sheets. Their layout is the sheet's `pieces` list in tilesets.json (`PATH_SHEETS`).
 //
 //   dirt-path 2001-    gravel-path 2101-    paved-road 2201-    rail-road 2301-
+//
+// The ground block full, the path sheets' unused block tails take a 20-gid sheet each (the
+// path sheet may grow to 80 pieces):
+//
+//   vent-duct 2081-2100 (dirt-path's tail)    vent-floor-decals 2181-2200 (gravel-path's tail; decals, 20 used)
+//   catwalk-grating 2281-2300 (paved-road's tail)    boss-lair-floor-decals 2381-2400 (rail-road's tail; decals, 20 used)
 //
 // 20-gid sheets resume after the path blocks, from 2401 up to 3000:
 //
@@ -114,12 +120,18 @@ export const Tile = {
 //   lower-level-floor-decals 2921-2940 (decals, 20 used)
 //   level-floor-decals 2941-2960 (decals, 20 used)
 //   vestibule-floor-decals 2961-2980 (decals, 20 used)
+//   mine-floor-decals 2981-3000 (decals, 20 used)
 //
-// Past 3000, 20-gid sheets again, up to 3200 (3201-3204 unused; `rocks` 3205 stays outside the block):
+// Past 3000, 20-gid sheets again, up to 3200 (3201-3220 is `rocks`' slot: the legacy sheet at 3205):
 //
 //   bunker-wayfinding 3001-3020 (decals, 20 used)
 //   raised-floor 3021-3040    lab-floor-decals 3041-3060 (decals, 20 used)
 //   radioactive-sludge 3061-3080 (liquid, animated)    power-plant-floor-decals 3081-3100 (decals, 20 used)
+//   sludge-gallery-floor-decals 3101-3120 (decals, 20 used)    sewer-sludge 3121-3140 (liquid, animated)
+//   biomass-flesh 3141-3160 (animated)    infection-floor-decals 3161-3180 (decals, 20 used)
+//   mine-stone 3181-3200
+//
+// 20-gid sheets resume at 3221, up to 4160 (`building-and-door` owns 4161+). Next free: 3221.
 //
 //   rocks  3205  (V1 sheet, retained for ground-decor)
 // ─────────────────────────────────────────────────────────────────────────────

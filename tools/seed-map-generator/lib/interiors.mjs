@@ -4,7 +4,7 @@ import {
   BUILDING, DOOR_LOWER_STOREY_SPRITES, INDOOR_COLUMN, INDOOR_FACES, INDOOR_FLOOR, INDOOR_MASS, INDOOR_OPENINGS, INDOOR_PIERS,
   INDOOR_WALLS, LayerName,
 } from './tiles.mjs';
-import { readFileSync } from 'fs';
+import { existsSync, readFileSync } from 'fs';
 import { join } from 'path';
 import { childMapId, ContainerSite, Facing } from './vocabulary.mjs';
 import { CONFIG, GAME_ROOT } from './config.mjs';
@@ -19,6 +19,7 @@ import {
   rollHouse, rollHouseKind,
 } from './houses.mjs';
 import { generateNetworkRoom } from './networks.mjs';
+import { infectDecor, paintInfectionFloor, placeInfectionObjects } from './infection.mjs';
 
 // Indoor rooms
 //
@@ -280,7 +281,8 @@ function rollLevels(spec, budget, interactables, idCounter, width, northDepth, f
   const roll = createRng(rngSeed ^ hashString(spec.id) ^ cfg.seedSalt);
   const out = [];
   for (const def of defs) {
-    if (roll() >= (def.chance ?? 1) || spec.depth >= cfg.maxDepth || budget.remaining <= 0) continue;
+    // A `shared` level joins a network built once for all its parents, so it never draws on the budget.
+    if (roll() >= (def.chance ?? 1) || spec.depth >= cfg.maxDepth || (budget.remaining <= 0 && !def.shared)) continue;
     const link = cfg.links[def.link];
     if (!link) throw new Error(`${spec.id}: unknown level link "${def.link}" (CONFIG.interiors.levels.links)`);
     const level = { def, link, destId: childMapId(spec.id, firstChild + out.length) };
@@ -295,7 +297,7 @@ function rollLevels(spec, budget, interactables, idCounter, width, northDepth, f
       }
       interactables.push(levelLink(spec, idCounter, link.type, x, 0, level.destId, def.style ?? link.style));
     }
-    budget.remaining--;
+    if (!def.shared) budget.remaining--;
     out.push(level);
   }
   return out;
@@ -434,7 +436,7 @@ export function levelSpec(spec, { def, link, destId }) {
     return { ...base, material: cfg.material, authored: { ...templateAuthored(cfg), ...exit } };
   }
   // A COMPLEX-network level (`CONFIG.networks`, lib/networks.mjs) takes its way back as `spec.exit`.
-  if (def.network) return { ...base, network: def.network, exit };
+  if (def.network) return { ...base, network: def.network, exit, ...(def.shared ? { shared: def.shared } : {}) };
   const room = houseSpec(destId, def.kind, def.inheritSkin ? spec.house?.skin : null);
   // `windowless`: no fake windows on its walls whatever their material (a barracks underground).
   if (def.windowless) room.house.windowless = true;
@@ -941,7 +943,7 @@ export function generateInteriorRoom(spec, budget) {
       if (level.link.at === 'floor' && !put(level.link.type, level.def.zone, level.destId, level.def.style ?? level.link.style, level.def)) {
         // A pinned level whose stamp / pin never got laid is simply absent.
         if (!level.def.onStamp && !level.def.underLore) console.warn(`  ${spec.id}: WARNING no floor cell for the ${level.def.link} — level skipped`);
-        budget.remaining++;
+        if (!level.def.shared) budget.remaining++;
         continue;
       }
       childSpecs.push(levelSpec(spec, level));
@@ -956,11 +958,20 @@ export function generateInteriorRoom(spec, budget) {
     placeFloorLinks();
     // A room left down a floor link reaches its furniture from that link's arrival, not a front door.
     if (exitOnFloor) ctx.start = interactables.find((it) => it.destination === spec.parentId).arrival;
-    furnitureSheets.push(...placeHouseFurniture(ctx));
+    const placed = placeHouseFurniture(ctx);
+    furnitureSheets.push(...placed);
+    if (house.infection) {
+      for (const name of placeInfectionObjects({
+        ...ctx, level: house.infection, mapId: spec.id, start: ctx.start ?? { x: house.exitX, y: 1 }, closed: linkCells, sheets: placed,
+      })) if (!furnitureSheets.includes(name)) furnitureSheets.push(name);
+    }
     for (const name of paintLinkDecals({ ...ctx, linkDecals: houseConfig(house).linkDecals, skin: house.skin, mapId: spec.id })) {
       if (!furnitureSheets.includes(name)) furnitureSheets.push(name);
     }
     for (const name of paintFrontingMats({ ...ctx, setName: houseConfig(house).floorSet, skin: house.skin, mapId: spec.id })) {
+      if (!furnitureSheets.includes(name)) furnitureSheets.push(name);
+    }
+    for (const name of house.infection ? paintInfectionFloor({ ...ctx, level: house.infection, mapId: spec.id }) : []) {
       if (!furnitureSheets.includes(name)) furnitureSheets.push(name);
     }
   }
@@ -1056,7 +1067,7 @@ export function generateInteriorRoom(spec, budget) {
     indoor: true,
     spawnX,
     spawnY,
-    tilesets: [...skin.sheets, ...furnitureSheets],
+    tilesets: withExtSheets([...skin.sheets, ...furnitureSheets]),
     layers: [
       { name: LayerName.GROUND_BASE, data: baseLayer },
       { name: LayerName.GROUND_OVERLAY, data: overlayLayer },
@@ -1200,19 +1211,34 @@ function placeFurniture(objectLayer, baseLayer, structureLayer, width, height, f
   return [...sheets];
 }
 
-/** The `indoor-rooms` sheet JSON (or `indoor-rooms-<material>`), read once each. */
+/**
+ * The `indoor-rooms` sheet JSON (or `indoor-rooms-<material>`), read once each. A material's decor
+ * slots 1000+ live in its `indoor-rooms-<material>-ext` sheet: its tiles join `gidByName`, and
+ * `extName` names it for `withExtSheets`.
+ */
 const indoorSheets = new Map();
 export function indoorSheet(material) {
   const key = material ?? '';
   if (!indoorSheets.has(key)) {
-    const file = join(GAME_ROOT, 'src', 'assets', 'sprites', 'tiles', 'objects', 'static',
-      material ? `indoor-rooms-${material}.json` : '16x16-indoor-rooms.json');
-    const sheet = JSON.parse(readFileSync(file, 'utf-8'));
-    const tiles = Object.values(Object.values(sheet.objects)[0].tiles);
-    sheet.gidByName = new Map(tiles.map((t) => [t.name, t.gid]));
+    const dir = join(GAME_ROOT, 'src', 'assets', 'sprites', 'tiles', 'objects', 'static');
+    const read = (file) => JSON.parse(readFileSync(join(dir, file), 'utf-8'));
+    const tilesOf = (s) => Object.values(Object.values(s.objects)[0].tiles);
+    const sheet = read(material ? `indoor-rooms-${material}.json` : '16x16-indoor-rooms.json');
+    sheet.gidByName = new Map(tilesOf(sheet).map((t) => [t.name, t.gid]));
+    if (material && existsSync(join(dir, `indoor-rooms-${material}-ext.json`))) {
+      const ext = read(`indoor-rooms-${material}-ext.json`);
+      for (const t of tilesOf(ext)) sheet.gidByName.set(t.name, t.gid);
+      sheet.extName = ext.name;
+    }
     indoorSheets.set(key, sheet);
   }
   return indoorSheets.get(key);
+}
+
+/** `names` (a map's tileset list) with each material sheet's extension sheet after it. */
+export function withExtSheets(names) {
+  const extOf = new Map([...indoorSheets.values()].filter((s) => s.extName).map((s) => [s.name, s.extName]));
+  return [...new Set(names.flatMap((n) => (extOf.has(n) ? [n, extOf.get(n)] : [n])))];
 }
 
 /**
@@ -1249,7 +1275,9 @@ export function skinInteriorWalls(baseLayer, structureLayer, width, height, mate
   const roll = createRng(rngSeed ^ hashString(mapId) ^ cfg.seedSalt ^ 0x5EED);
   const runN = INDOOR_WALLS.RUN_N;
   const boost = cfg.decor.byMaterial[material] ?? {};
-  const weights = house ? houseDecorWeights(house)
+  // An infected house kind's walls take the infection's decor too (`infectDecor`, `house.infection`).
+  const infected = house?.infection ? infectDecor({ chance: houseConfig(house).decor.chance, kinds: houseDecorWeights(house) }, house.infection) : null;
+  const weights = infected ? infected.kinds : house ? houseDecorWeights(house)
     : Object.fromEntries(Object.entries(cfg.decor.kinds).map(([k, w]) => [k, w * (boost[k] ?? 1)]));
   const kinds = cfg.noDecor.includes(material) ? [] : Object.keys(weights)
     .filter((k) => !((cfg.windowless.includes(material) || house?.windowless) && k.startsWith('window_')))
@@ -1266,7 +1294,7 @@ export function skinInteriorWalls(baseLayer, structureLayer, width, height, mate
   }
   const floorSheet = (i) => (house?.zoneGrid[i] ? indoorSheet(house.wallMaterials[house.zoneGrid[i]]) : null);
   const houseCfg = houseConfig(house);
-  const decorChance = house ? houseCfg.decor.chance : cfg.decor.chance;
+  const decorChance = infected ? infected.chance : house ? houseCfg.decor.chance : cfg.decor.chance;
   const weatherChance = house ? houseCfg.weathered[house.skin] : cfg.weathered;
   const weatherFloorChance = house ? houseCfg.weatheredFloor[house.skin] : cfg.weatheredFloor;
   const quiet = lore.length > 0 && !house;
@@ -1308,8 +1336,8 @@ export function skinInteriorWalls(baseLayer, structureLayer, width, height, mate
     const zone = house && houseCfg.decor.zones ? house.zoneGrid[i + width] ?? (tallRows ? house.zoneGrid[i + 2 * width] : null) ?? null : null;
     if (!zone) return { weights, kinds, chance: decorChance };
     if (!zoneDecor.has(zone)) {
-      const w = houseDecorWeights(house, zone);
-      zoneDecor.set(zone, { weights: w, kinds: kinds.filter((k) => w[k] > 0), chance: houseCfg.decor.zones[zone]?.chance ?? decorChance });
+      const z = infectDecor({ chance: houseCfg.decor.zones[zone]?.chance ?? houseCfg.decor.chance, kinds: houseDecorWeights(house, zone) }, house.infection);
+      zoneDecor.set(zone, { weights: z.kinds, kinds: kinds.filter((k) => z.kinds[k] > 0), chance: z.chance });
     }
     return zoneDecor.get(zone);
   };

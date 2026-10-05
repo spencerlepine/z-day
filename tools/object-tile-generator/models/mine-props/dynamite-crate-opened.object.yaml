@@ -1,0 +1,40 @@
+# The old dynamite crate (1x1) of `dynamite-crate`, pried open: the lid levered off and leaning against
+# it, sweating red sticks of dynamite spilled out on the floor in front, a few still in the box. A prop,
+# not a container. Collides on its footprint.
+name: dynamite-crate-opened
+description: An old dynamite crate pried open, red sticks of dynamite spilled across the floor.
+cells: [1, 1]
+foot: [8, 14]
+box: [12, 6]
+shadow: {rx: 6, ry: 2, dy: -2}
+seed: 1
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  pine:  {ramp: cabin-pine, bands: [-0.3, 0.2, 0.7]}
+  dark:  {ramp: grave-pit, bands: [9, 9]}
+  band:  {ramp: mine-dynamite, bands: [-0.3, 0.2, 0.7], priority: 2}
+  stick: {ramp: mine-dynamite, bands: [-0.3, 0.15, 0.6], priority: 3}
+  fuse:  {ramp: dead_wood, bands: [-0.3, 0.2, 0.7], priority: 4}
+
+groups:
+  box: {k: 0.0}
+  lid: {k: 0.0, join: 0.0}
+  sticks: {k: 0.0, join: 0.0}
+
+parts:
+  - group: box
+    mat: pine
+    box: {c: [0, 0.38, 0.17], half: [0.3, 0.2, 0.17], radius: 0.015}
+    regions: [{where: "(abs(z - 0.21) < 0.05) & (z < 0.33)", mat: band}]
+  - {group: box, mat: dark, op: subtract, box: {c: [0, 0.38, 0.3], half: [0.26, 0.16, 0.1]}}
+  # sticks still in the box
+  - {group: sticks, mat: stick, cone: {a: [-0.2, 0.3, 0.24], b: [0.2, 0.32, 0.24], r1: 0.035, r2: 0.035}}
+  - {group: sticks, mat: stick, cone: {a: [-0.18, 0.44, 0.24], b: [0.22, 0.44, 0.24], r1: 0.035, r2: 0.035}}
+  # the lid leaning on the east side
+  - {group: lid, mat: pine, rot: [0, -60, 0], box: {c: [0.22, 0.42, 0.16], half: [0.14, 0.18, 0.012]}}
+  # spilled sticks in front, a fuse off one
+  - {group: sticks, mat: stick, cone: {a: [-0.32, 0.1, 0.035], b: [-0.02, 0.06, 0.035], r1: 0.035, r2: 0.035}}
+  - {group: sticks, mat: stick, cone: {a: [0.0, 0.14, 0.035], b: [0.26, 0.04, 0.035], r1: 0.035, r2: 0.035}}
+  - {group: sticks, mat: stick, cone: {a: [-0.14, 0.02, 0.035], b: [0.06, 0.18, 0.09], r1: 0.035, r2: 0.035}}
+  - {group: sticks, mat: fuse, cone: {a: [0.26, 0.04, 0.035], b: [0.38, 0.12, 0.02], r1: 0.015, r2: 0.015}}

@@ -75,6 +75,7 @@ import { rngSeed } from './lib/rng.mjs';
 import { planWorld } from './lib/biome.mjs';
 import { generateInteriorRoom, joinSharedLevels } from './lib/interiors.mjs';
 import { generateRoom } from './lib/room.mjs';
+import { joinSharedNetwork } from './lib/networks.mjs';
 
 // Re-exported so `verify-maps.mjs` and `gen-minimap.mjs` keep importing them from here.
 export { linkCrossesBarrier } from './lib/world-layout.mjs';
@@ -133,9 +134,14 @@ function main() {
   // a fixed list; `interiorBudget` is what terminates it.
   console.log(`\nGenerating interior rooms (budget ${CONFIG.interiors.maxTotal})...`);
   const generatedRooms = [];
+  // Shared networks built so far by `shared` key: a deeper level linking into one joins it instead (`joinSharedNetwork`).
+  const sharedNetworks = new Map();
   while (interiorQueue.length > 0) {
     const spec = interiorQueue.shift();
-    const { map, childSpecs } = generateInteriorRoom(spec, interiorBudget);
+    const owner = spec.shared && sharedNetworks.get(spec.shared);
+    if (owner && joinSharedNetwork(spec, owner, outputs)) continue;
+    const { map, childSpecs, joinSlots } = generateInteriorRoom(spec, interiorBudget);
+    if (spec.shared && !owner) sharedNetworks.set(spec.shared, { map, joinSlots: joinSlots ?? [] });
     generatedRooms.push(map);
     interiorQueue.push(...childSpecs);
     outputs.push(map);

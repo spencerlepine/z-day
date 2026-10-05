@@ -1,0 +1,34 @@
+# A skull and a few bones (1x1): a yellowed skull face-up on the duct floor, eye sockets to the camera,
+# a jawbone knocked off beside it and two long bones crossed under it, what the rats left of whoever
+# crawled in. Walked over (`box: null`).
+name: skull-bones
+description: A yellowed skull on the duct floor, its jaw knocked off beside it, two long bones under it.
+cells: [1, 1]
+foot: [8, 15]
+box: null
+shadow: null
+seed: 1
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+materials:
+  bone:   {ramp: bone, bands: [-0.3, 0.2, 0.7], priority: 2}
+  hollow: {ramp: oil_slick, bands: [9, 9, 9], priority: 4}
+
+groups:
+  long: {k: 0.0}
+  skull: {k: 0.02, join: 0.0}
+  jaw: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: long, mat: bone, cone: {a: [-0.36, 0.7, 0.035], b: [0.3, 0.42, 0.035], r1: 0.04, r2: 0.036}}
+  - {group: long, mat: bone, cone: {a: [-0.3, 0.3, 0.035], b: [0.34, 0.74, 0.035], r1: 0.04, r2: 0.036}}
+  - {group: long, mat: bone, ellipsoid: {c: [-0.36, 0.7, 0.04], r: [0.05, 0.05, 0.04]}}
+  - {group: long, mat: bone, ellipsoid: {c: [0.34, 0.74, 0.04], r: [0.05, 0.05, 0.04]}}
+  - group: skull
+    mat: bone
+    ellipsoid: {c: [-0.02, 0.52, 0.14], r: [0.16, 0.17, 0.14]}
+    regions:
+      - {where: "(y < 0.42) & (abs(abs(x + 0.02) - 0.07) < 0.04) & (z > 0.12) & (z < 0.2)", mat: hollow}
+      - {where: "(y < 0.4) & (abs(x + 0.02) < 0.018) & (z > 0.07) & (z < 0.11)", mat: hollow}
+  - {group: skull, mat: bone, box: {c: [-0.02, 0.4, 0.05], half: [0.09, 0.05, 0.04], radius: 0.02}}
+  - {group: jaw, mat: bone, rot: [0, 30, 0], box: {c: [0.28, 0.24, 0.025], half: [0.1, 0.045, 0.025], radius: 0.02}}

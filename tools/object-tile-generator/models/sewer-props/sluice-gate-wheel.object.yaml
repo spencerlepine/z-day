@@ -1,0 +1,48 @@
+# The storm-drain sluice gate wheel (1x2): the headstock that raises a sewer gate — a riveted cast-iron
+# pedestal on a concrete footing, a big yellow hand wheel flat on top, the threaded rising stem standing
+# up out of it (the gate is open), a chain and an ID tag off the pedestal. Junction / drain room wall piece.
+# Collides on its foot. Twin sluice-gate-wheel-seized.
+name: sluice-gate-wheel
+description: A cast-iron sluice gate headstock, a big yellow hand wheel and the threaded stem rising out of it.
+cells: [1, 2]
+foot: [8, 30]
+box: [10, 7]
+shadow: {rx: 6, ry: 2, dy: -2}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  conc:  {ramp: jersey_barrier_concrete, bands: [-0.3, 0.2, 0.7]}
+  iron:  {ramp: cabin-iron, bands: [-0.6, -0.1, 0.4]}
+  rust:  {ramp: lamp_post_rust, bands: [-0.3, 0.2, 0.7], priority: 1.5}
+  stem:  {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 2}
+  wheel: {ramp: power-drum-yellow, bands: [-0.3, 0.2, 0.7], priority: 3}
+  tag:   {ramp: house-enamel, bands: [-0.4, 0.1, 0.6], priority: 3}
+
+groups:
+  base: {k: 0.0}
+  ped: {k: 0.03, join: 0.0}
+  wheel: {k: 0.0, join: 0.0}
+  stem: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: base, mat: conc, box: {c: [0, 0.32, 0.05], half: [0.3, 0.24, 0.05], radius: 0.01}}
+  - group: ped
+    mat: iron
+    cone: {a: [0, 0.32, 0.1], b: [0, 0.32, 0.7], r1: 0.17, r2: 0.11}
+    regions:
+      - {where: "(z < 0.28 + 0.05 * np.sin(x * 25.0)) | (np.sin(x * 40 + z * 13) > 0.92)", mat: rust}
+  - {group: ped, mat: iron, ellipsoid: {c: [0, 0.32, 0.73], r: [0.15, 0.13, 0.06]}}
+  - {group: ped, mat: tag, box: {c: [0, 0.17, 0.42], half: [0.06, 0.01, 0.04]}}
+  # the hand wheel, flat on top
+  - {group: wheel, mat: wheel, ellipsoid: {c: [0, 0.32, 0.8], r: [0.32, 0.27, 0.035]}}
+  - {group: wheel, mat: wheel, op: subtract, ellipsoid: {c: [0, 0.32, 0.8], r: [0.23, 0.19, 0.1]}}
+  - {group: wheel, mat: wheel, box: {c: [0, 0.32, 0.8], half: [0.26, 0.022, 0.022]}}
+  - {group: wheel, mat: wheel, box: {c: [0, 0.32, 0.8], half: [0.022, 0.22, 0.022]}}
+  - {group: wheel, mat: iron, ellipsoid: {c: [0, 0.32, 0.81], r: [0.06, 0.05, 0.04]}}
+  # the threaded stem rising out of it
+  - group: stem
+    mat: stem
+    cone: {a: [0, 0.32, 0.8], b: [0, 0.32, 1.45], r1: 0.035, r2: 0.035}
+    regions:
+      - {where: "np.mod(z * 22, 1.0) < 0.35", mat: rust}

@@ -1,0 +1,43 @@
+# A rat nest in a duct (1x1): a heaped ring of shredded pink fibreglass insulation and chewed paper
+# scraps packed into the corner of a dead-end stub, a dark hollow in the middle, droppings round it.
+# Flat enough to walk over (`box: null`): a 1-wide duct can't be blocked. Base for rat-nest-abandoned.
+name: rat-nest
+description: A heaped nest of shredded insulation and chewed paper scraps, a dark hollow in the middle.
+cells: [1, 1]
+foot: [8, 15]
+box: null
+shadow: null
+seed: 1
+render: {margin: 1, depth_jump: 0.08, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  fluff:  {ramp: vent-insulation, bands: [-0.3, 0.15, 0.6]}
+  paper:  {ramp: house-enamel, bands: [-0.6, -0.2, 0.3], priority: 2}
+  hollow: {ramp: oil_slick, bands: [9, 9, 9], priority: 3}
+  drop:   {ramp: campfire-char, bands: [-0.3, 0.2, 0.7], priority: 3}
+
+groups:
+  nest:  {k: 0.04}
+  scrap: {k: 0.0, join: 0.0}
+
+parts:
+  # a ring of shredded insulation tufts round a dark hollow
+  - {group: nest, mat: fluff, ellipsoid: {c: [0.210, 0.556, 0.05], r: [0.090, 0.070, 0.056]}, noise: {amp: 0.015, freq: 14, seed: 1}}
+  - {group: nest, mat: fluff, ellipsoid: {c: [0.119, 0.660, 0.05], r: [0.103, 0.083, 0.066]}, noise: {amp: 0.015, freq: 14, seed: 2}}
+  - {group: nest, mat: fluff, ellipsoid: {c: [-0.028, 0.689, 0.05], r: [0.115, 0.095, 0.076]}, noise: {amp: 0.015, freq: 14, seed: 3}}
+  - {group: nest, mat: fluff, ellipsoid: {c: [-0.161, 0.629, 0.05], r: [0.090, 0.070, 0.056]}, noise: {amp: 0.015, freq: 14, seed: 4}}
+  - {group: nest, mat: fluff, ellipsoid: {c: [-0.220, 0.509, 0.05], r: [0.103, 0.083, 0.066]}, noise: {amp: 0.015, freq: 14, seed: 5}}
+  - {group: nest, mat: fluff, ellipsoid: {c: [-0.175, 0.385, 0.05], r: [0.115, 0.095, 0.076]}, noise: {amp: 0.015, freq: 14, seed: 6}}
+  - {group: nest, mat: fluff, ellipsoid: {c: [-0.049, 0.315, 0.05], r: [0.090, 0.070, 0.056]}, noise: {amp: 0.015, freq: 14, seed: 7}}
+  - {group: nest, mat: fluff, ellipsoid: {c: [0.101, 0.331, 0.05], r: [0.103, 0.083, 0.066]}, noise: {amp: 0.015, freq: 14, seed: 8}}
+  - {group: nest, mat: fluff, ellipsoid: {c: [0.203, 0.426, 0.05], r: [0.115, 0.095, 0.076]}, noise: {amp: 0.015, freq: 14, seed: 9}}
+  - {group: nest, mat: fluff, ellipsoid: {c: [0, 0.5, 0.01], r: [0.3, 0.26, 0.03]}}
+  - {group: scrap, mat: hollow, ellipsoid: {c: [0, 0.5, 0.04], r: [0.15, 0.11, 0.012]}}
+  # chewed paper scraps stuck in the heap
+  - {group: scrap, mat: paper, rot: [0, 25, 0], box: {c: [-0.24, 0.34, 0.1], half: [0.09, 0.06, 0.012], radius: 0.005}}
+  - {group: scrap, mat: paper, rot: [0, -30, 10], box: {c: [0.22, 0.66, 0.12], half: [0.08, 0.06, 0.012], radius: 0.005}}
+  - {group: scrap, mat: paper, rot: [0, 10, 0], box: {c: [0.2, 0.24, 0.08], half: [0.07, 0.05, 0.01], radius: 0.005}}
+  # droppings on the duct floor in front
+  - {group: scrap, mat: drop, ellipsoid: {c: [-0.34, 0.1, 0.015], r: [0.025, 0.018, 0.015]}}
+  - {group: scrap, mat: drop, ellipsoid: {c: [-0.2, 0.04, 0.015], r: [0.025, 0.018, 0.015]}}
+  - {group: scrap, mat: drop, ellipsoid: {c: [0.34, 0.08, 0.015], r: [0.025, 0.018, 0.015]}}

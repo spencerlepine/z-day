@@ -1,0 +1,31 @@
+# A miner's lantern post (1x2): a squared timber post stood by the tunnel wall, an iron hook arm near
+# its top and a hurricane oil lantern hung from it, gone out: its glass cold and sooted. Collides on its foot.
+name: miner-lantern-post-out
+description: A timber post with a miner's oil lantern hung from an iron hook, gone out, its glass sooted.
+cells: [1, 2]
+foot: [8, 29]
+box: [6, 4]
+shadow: {rx: 4, ry: 1.5}
+seed: 1
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+materials:
+  timber: {ramp: conifer_bark, bands: [-0.3, 0.2, 0.7]}
+  iron:   {ramp: cabin-iron, bands: [-0.3, 0.2, 0.7], priority: 3}
+  frame:  {ramp: lamp_post_rust, bands: [-0.3, 0.2, 0.7], priority: 3}
+  glass: {ramp: lamp_post_glass, bands: [-0.3, 0.2, 0.7], priority: 2}
+
+groups:
+  post: {k: 0.0}
+  arm: {k: 0.0, join: 0.0}
+  lamp: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: post, mat: timber, box: {c: [-0.06, 0.06, 0.8], half: [0.07, 0.07, 0.8]}, noise: {amp: 0.006, freq: 10}}
+  - {group: arm, mat: iron, box: {c: [0.1, 0.06, 1.42], half: [0.12, 0.02, 0.02]}}
+  - {group: arm, mat: iron, box: {c: [0.21, 0.06, 1.36], half: [0.015, 0.015, 0.06]}}
+  # the hurricane lantern: base, glass globe in a wire guard, cap and bail
+  - {group: lamp, mat: frame, box: {c: [0.21, 0.06, 1.0], half: [0.09, 0.08, 0.03], radius: 0.02}}
+  - {group: lamp, mat: glass, ellipsoid: {c: [0.21, 0.06, 1.12], r: [0.07, 0.065, 0.1]}}
+  - {group: lamp, mat: frame, box: {c: [0.21, 0.06, 1.24], half: [0.07, 0.06, 0.025], radius: 0.02}}
+  - {group: lamp, mat: frame, box: {c: [0.21, 0.06, 1.29], half: [0.02, 0.02, 0.03]}}

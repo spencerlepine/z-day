@@ -1,0 +1,45 @@
+# The surface vent-shaft housing shut (the `vent_shaft` interactable, INTACT): a squat galvanized
+# mushroom-cap vent stack on a small cast concrete pad in the open ground of the military base, a ring of
+# dark louvres under the rain cap, rust streaks down the stack. Stands, so it collides on its foot until
+# the grille is pried off (`removesColliderOnDamage`). Base for vent-shaft-open.
+name: vent-shaft-closed
+description: A squat galvanized mushroom-cap vent stack on a concrete pad, dark louvres under its rain cap.
+cells: [1, 1]
+foot: [8, 14]
+box: [10, 5]
+shadow: {rx: 7, ry: 2.5, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  pad:    {ramp: jersey_barrier_concrete, bands: [-0.3, 0.2, 0.7]}
+  grime:  {ramp: jersey_barrier_grime, bands: [-0.3, 0.2, 0.7], priority: 2}
+  steel:  {ramp: chain-link-steel, bands: [-0.3, 0.15, 0.6]}
+  rust:   {ramp: lamp_post_rust, bands: [-0.3, 0.2, 0.7], priority: 2}
+  louvre: {ramp: oil_slick, bands: [-0.2, 0.4, 0.95], priority: 3}
+  cap:    {ramp: payphone-steel, bands: [-0.3, 0.15, 0.6]}
+
+groups:
+  pad: {k: 0.0}
+  stack: {k: 0.0, join: 0.0}
+  cap: {k: 0.0, join: 0.0}
+
+parts:
+  - group: pad
+    mat: pad
+    box: {c: [0, 0.44, 0.04], half: [0.42, 0.36, 0.04], radius: 0.01}
+    regions:
+      - {where: "(y < 0.14) | (abs(x) > 0.36)", mat: grime}
+  # the stack, a short drum, its louvre band just under the cap
+  - group: stack
+    mat: steel
+    box: {c: [0, 0.44, 0.24], half: [0.21, 0.2, 0.18], radius: 0.06}
+    regions:
+      - {where: "(z > 0.29) & (np.sin(x * 55) > -0.1)", mat: louvre}
+      - {where: "(z < 0.29) & (np.sin(x * 31 + 1) > 0.8)", mat: rust}
+  # the mushroom rain cap
+  - group: cap
+    mat: cap
+    ellipsoid: {c: [0, 0.44, 0.46], r: [0.3, 0.28, 0.08]}
+    regions:
+      - {where: "z < 0.43", mat: steel}

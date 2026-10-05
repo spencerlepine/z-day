@@ -1,0 +1,34 @@
+# The ore cart (2x1) of `mine-cart-horizontal` knocked over on its side, its rusted underside and wheels
+# turned up, its load of ore spilled out across the floor in front. Collides on the cart; the spill is
+# walked over.
+name: mine-cart-tipped-horizontal
+description: An old steel ore cart knocked over on its side, its ore spilled across the floor.
+cells: [2, 1]
+collider: bbox
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.7, threshold: 0.3}}
+
+materials:
+  ore:   {ramp: mine-ore, bands: [-0.3, 0.2, 0.7]}
+  rock:  {ramp: stone_dark, bands: [-0.3, 0.2, 0.7]}
+
+instances:
+  - include: mine-cart-horizontal.object.yaml
+    foot: [16, 9]
+    box: [26, 4]
+    tilt: [0, -80]
+    pivot: [0, 0.3]
+    shadow: {rx: 12, ry: 1.5, dy: 0}
+  - foot: [16, 15]
+    box: null
+    shadow: null
+    seed: 3
+    groups:
+      spill: {k: 0.03}
+    parts:
+      - scatter: {count: 22, within: {c: [0.05, 0.12, 0.0], r: [0.7, 0.12, 0.08]}, shell: 0.2, size: [0.06, 0.1], squash: [1, 1, 0.7], zmin: 0, seed: 4}
+        group: spill
+        mat: ore
+        noise: {amp: 0.01, freq: 12}
+      - scatter: {count: 7, within: {c: [-0.1, 0.12, 0.02], r: [0.6, 0.1, 0.05]}, shell: 0.3, size: [0.05, 0.08], squash: [1, 1, 0.7], seed: 6}
+        group: spill
+        mat: rock

@@ -1,0 +1,64 @@
+# A research paper pile (1x1): two slumped stacks of the doctor's research papers and manila folders on
+# the floor, a red CLASSIFIED stamp on the top one, a few sheets slid off round them. Art only (no
+# readable notes). Walked over (`box: null`).
+name: research-paper-pile
+description: Two slumped stacks of research papers and red-stamped folders on the floor, sheets slid off round them.
+cells: [1, 1]
+foot: [8, 14]
+box: null
+shadow: null
+seed: 4
+render: {margin: 1, depth_jump: 0.15, inner_lines: "selout", ao: {"strength": 0.3, "threshold": 0.3}}
+
+materials:
+  steel:  {ramp: "station-steel", bands: [-0.3, 0.15, 0.6]}
+  top:    {ramp: "medical-epoxy", bands: [-0.3, 0.15, 0.6]}
+  crt:    {ramp: "house-enamel", bands: [-0.3, 0.2, 0.7]}
+  screen: {ramp: "lab-crt-glow", bands: [-0.2, 0.5], priority: 3}
+  dead:   {ramp: "house-screen", bands: [-0.3, 0.2, 0.7], priority: 3}
+  fluid:  {ramp: "lab-fluid", bands: [-0.4, 0.1, 0.6]}
+  glass:  {ramp: "lab-glass", bands: [-0.2, 0.5], priority: 2}
+  brain:  {ramp: "lab-embryo", bands: [-0.4, 0.1, 0.6], priority: 2}
+  fold:   {ramp: "infection-flesh", bands: [-0.3, 0.2, 0.7], priority: 3}
+  cap:    {ramp: "payphone-steel", bands: [-0.3, 0.2, 0.7]}
+  wire:   {ramp: "comms-wire", bands: [-0.2, 0.5], priority: 3}
+  paper:  {ramp: "sign-trailhead-paper", bands: [-0.4, 0.0, 0.5], priority: 2}
+  folder: {ramp: "lab-suitcase-tan", bands: [-0.3, 0.2, 0.7], priority: 2}
+  stamp:  {ramp: "command-stamp", bands: [-0.2, 0.5], priority: 3}
+  film:   {ramp: "clinic-film", bands: [-0.2, 0.5], priority: 3}
+  ink:    {ramp: "military-flag-navy", bands: [-0.3, 0.2, 0.7], priority: 4}
+  mug:    {ramp: "house-porcelain", bands: [-0.3, 0.2, 0.7], priority: 3}
+  ooze:   {ramp: "infection-ooze", bands: [-0.2, 0.5], priority: 2}
+  char:   {ramp: "campfire-char", bands: [-0.3, 0.2, 0.7]}
+  slate:  {ramp: "lair-slate", bands: [-0.4, 0.1, 0.6]}
+  chalk:  {ramp: "house-porcelain", bands: [-0.6, -0.2, 0.3], priority: 3}
+  wood:   {ramp: "church-oak", bands: [-0.3, 0.2, 0.7]}
+  blood:  {ramp: "church-blood", bands: [-0.2, 0.5], priority: 3}
+
+groups:
+  papers: {k: 0.0}
+
+parts:
+  # two slumped stacks of research papers and folders, red-stamped, a few sheets slid off
+  - {group: "papers", mat: "paper", rot: [0, 8.338409686493584, 0], box: {"c": [-0.135, 0.28, 0.02], "half": [0.17, 0.12, 0.014]}}
+  - {group: "papers", mat: "folder", rot: [0, -5.878343382253879, 0], box: {"c": [-0.109, 0.28, 0.05], "half": [0.17, 0.12, 0.014]}}
+  - {group: "papers", mat: "paper", rot: [0, -1.212214445070284, 0], box: {"c": [-0.12, 0.28, 0.08], "half": [0.17, 0.12, 0.014]}}
+  - {group: "papers", mat: "folder", rot: [0, 6.929360427252316, 0], box: {"c": [-0.114, 0.28, 0.11], "half": [0.17, 0.12, 0.014]}}
+  - {group: "papers", mat: "paper", rot: [0, -11.31966056347185, 0], box: {"c": [-0.136, 0.28, 0.14], "half": [0.17, 0.12, 0.014]}}
+  - {group: "papers", mat: "paper", rot: [0, 10.07295311759609, 0], box: {"c": [0.2, 0.15, 0.02], "half": [0.14, 0.1, 0.012]}}
+  - {group: "papers", mat: "paper", rot: [0, -2.0169879628483987, 0], box: {"c": [0.2, 0.15, 0.048], "half": [0.14, 0.1, 0.012]}}
+  - {group: "papers", mat: "paper", rot: [0, 7.868402473738261, 0], box: {"c": [0.2, 0.15, 0.076], "half": [0.14, 0.1, 0.012]}}
+  - {group: "papers", mat: "stamp", box: {"c": [-0.16, 0.24, 0.17], "half": [0.05, 0.03, 0.004]}}
+  - group: "papers"
+    mat: "folder"
+    rot: [0, -59.747273597866716, 0]
+    box: {c: [-0.25, 0.05, 0.008], half: [0.1, 0.075, 0.006]}
+    regions:
+      - {where: "abs(x - -0.250) < 0.04", mat: "stamp"}
+  - {group: "papers", mat: "film", rot: [0, 36.21916403957803, 0], box: {"c": [0.15, -0.0, 0.008], "half": [0.1, 0.075, 0.006]}}
+  - group: "papers"
+    mat: "paper"
+    rot: [0, 53.43248346647067, 0]
+    box: {c: [0.32, 0.36, 0.008], half: [0.1, 0.075, 0.006]}
+    regions:
+      - {where: "np.sin((x + y) * 110) > 0.7", mat: "ink"}

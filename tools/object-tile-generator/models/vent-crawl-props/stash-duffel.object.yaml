@@ -1,0 +1,9 @@
+# A duffel stash tucked in a duct (1x1): the shanty-props olive duffel, a size smaller, shoved into the
+# dead end of a duct and left. Collides on its footprint; static decor, not a container.
+name: stash-duffel
+description: A stuffed olive duffel bag shoved into a dead-end duct, zipped shut.
+cells: [1, 1]
+instances:
+  - include: ../shanty-props/duffel-bag.object.yaml
+    foot: [8, 14]
+    scale: 0.9

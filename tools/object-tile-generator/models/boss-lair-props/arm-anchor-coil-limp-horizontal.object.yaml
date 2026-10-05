@@ -1,0 +1,44 @@
+# An octopus-arm anchor coil gone limp (2x1): arm-anchor-coil-horizontal dead — the arm slumped withered
+# along the surface, half sunk, its cut end floating in a smear of ooze. Afloat on the liquid.
+name: arm-anchor-coil-limp-horizontal
+description: A dead octopus arm slumped withered along the sludge surface, its cut end floating.
+cells: [2, 1]
+foot: [16, 14]
+box: [24, 4]
+shadow: {rx: 14, ry: 2, dy: -1}
+seed: 6
+render: {margin: 1, depth_jump: 0.1, inner_lines: "selout", ao: {"strength": 0.7, "threshold": 0.3}}
+
+materials:
+  flesh:  {ramp: "infection-flesh", bands: [-0.3, 0.2, 0.65]}
+  cable:  {ramp: "infection-tentacle", bands: [-0.3, 0.15, 0.6]}
+  sucker: {ramp: "infection-sucker", bands: [-0.2, 0.45], priority: 3}
+  vein:   {ramp: "church-blood", bands: [-0.2, 0.5], priority: 2}
+  pus:    {ramp: "infection-pus", bands: [-0.3, 0.2, 0.62], priority: 2}
+  sludge: {ramp: "power-sludge-glow", bands: [-0.3, 0.15, 0.6]}
+  ooze:   {ramp: "infection-ooze", bands: [-0.2, 0.5], priority: 2}
+  dead:   {ramp: "infection-dead", bands: [-0.3, 0.15, 0.6]}
+
+groups:
+  ring: {k: 0.04}
+  arm: {k: 0.05, join: 0.04}
+
+parts:
+  # two sludge rings where the arm goes in and comes out
+  - {group: "ring", mat: "sludge", ellipsoid: {"c": [-0.55, 0.22, 0.0], "r": [0.36, 0.26, 0.05]}, noise: {"amp": 0.02, "freq": 9}}
+  - {group: "ring", mat: "sludge", ellipsoid: {"c": [0.55, 0.22, 0.0], "r": [0.36, 0.26, 0.05]}, noise: {"amp": 0.02, "freq": 9}}
+  # the arm slumped dead along the surface, half sunk, a cut end floating
+  - {group: "arm", mat: "dead", cone: {"a": [-0.75, 0.25, 0.0], "b": [-0.611, 0.259, 0.043], "r1": 0.13, "r2": 0.125}}
+  - {group: "arm", mat: "dead", cone: {"a": [-0.611, 0.259, 0.043], "b": [-0.464, 0.258, 0.075], "r1": 0.125, "r2": 0.12}}
+  - {group: "arm", mat: "dead", cone: {"a": [-0.464, 0.258, 0.075], "b": [-0.313, 0.25, 0.098], "r1": 0.12, "r2": 0.115}}
+  - {group: "arm", mat: "dead", cone: {"a": [-0.313, 0.25, 0.098], "b": [-0.157, 0.237, 0.111], "r1": 0.115, "r2": 0.11}}
+  - {group: "arm", mat: "dead", cone: {"a": [-0.157, 0.237, 0.111], "b": [0.0, 0.221, 0.115], "r1": 0.11, "r2": 0.105}}
+  - {group: "arm", mat: "dead", cone: {"a": [0.0, 0.221, 0.115], "b": [0.157, 0.206, 0.111], "r1": 0.105, "r2": 0.1}}
+  - {group: "arm", mat: "dead", cone: {"a": [0.157, 0.206, 0.111], "b": [0.313, 0.194, 0.099], "r1": 0.1, "r2": 0.095}}
+  - {group: "arm", mat: "dead", cone: {"a": [0.313, 0.194, 0.099], "b": [0.464, 0.187, 0.079], "r1": 0.095, "r2": 0.09}}
+  - {group: "arm", mat: "dead", cone: {"a": [0.464, 0.187, 0.079], "b": [0.611, 0.188, 0.053], "r1": 0.09, "r2": 0.085}}
+  - {group: "arm", mat: "dead", cone: {"a": [0.611, 0.188, 0.053], "b": [0.75, 0.2, 0.02], "r1": 0.085, "r2": 0.08}}
+  - {group: "arm", mat: "sucker", ellipsoid: {"c": [-0.611, 0.165, 0.043], "r": [0.048, 0.048, 0.048]}}
+  - {group: "arm", mat: "sucker", ellipsoid: {"c": [-0.157, 0.154, 0.111], "r": [0.042, 0.042, 0.042]}}
+  - {group: "arm", mat: "sucker", ellipsoid: {"c": [0.313, 0.123, 0.099], "r": [0.036, 0.036, 0.036]}}
+  - {group: "arm", mat: "ooze", ellipsoid: {"c": [0.78, 0.2, 0.05], "r": [0.09, 0.08, 0.04]}}

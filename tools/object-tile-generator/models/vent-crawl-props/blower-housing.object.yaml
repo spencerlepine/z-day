@@ -1,0 +1,38 @@
+# A loose blower housing (1x1 blocker): a squat galvanized squirrel-cage fan scroll on its side on the
+# floor of a junction chamber, its round intake grille to the camera, a stub of duct flange on top and a
+# cut power cord. Blocks its cell: keep it out of the 1-wide tunnels. Base for blower-housing-wrecked.
+name: blower-housing
+description: A loose galvanized blower housing standing on the duct floor, its round intake grille facing out.
+cells: [1, 1]
+foot: [8, 14]
+box: [12, 6]
+shadow: {rx: 7, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  shell:  {ramp: chain-link-steel, bands: [-0.3, 0.15, 0.6]}
+  grille: {ramp: oil_slick, bands: [-0.3, 0.3, 0.9], priority: 2}
+  ring:   {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 3}
+  motor:  {ramp: radio-panel, bands: [-0.3, 0.2, 0.7]}
+  cord:   {ramp: tire-single-rubber, bands: [-0.3, 0.2, 0.7], priority: 3}
+
+groups:
+  shell: {k: 0.02}
+  face: {k: 0.0, join: 0.0}
+  motor: {k: 0.0, join: 0.0}
+
+parts:
+  # the scroll housing, a squat rounded steel box
+  - {group: shell, mat: shell, box: {c: [-0.04, 0.4, 0.25], half: [0.25, 0.17, 0.25], radius: 0.07}}
+  # the square outlet flange on top
+  - {group: shell, mat: shell, box: {c: [0.1, 0.44, 0.52], half: [0.12, 0.11, 0.05], radius: 0.01}}
+  # the round intake grille on the south face
+  - group: face
+    mat: grille
+    ellipsoid: {c: [-0.04, 0.225, 0.25], r: [0.17, 0.015, 0.17]}
+    regions:
+      - {where: "np.sin(np.sqrt((x + 0.04) ** 2 + (z - 0.25) ** 2) * 50) > 0.55", mat: ring}
+  # the motor hung on its east side, a cut cord trailing
+  - {group: motor, mat: motor, cone: {a: [0.24, 0.42, 0.2], b: [0.32, 0.42, 0.2], r1: 0.09, r2: 0.09}}
+  - {group: motor, mat: cord, cone: {a: [0.34, 0.36, 0.12], b: [0.36, 0.14, 0.02], r1: 0.025, r2: 0.025}}

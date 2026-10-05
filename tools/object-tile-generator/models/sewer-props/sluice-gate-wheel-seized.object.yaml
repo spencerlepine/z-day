@@ -1,0 +1,53 @@
+# The sluice gate wheel seized (1x2): sluice-gate-wheel rusted solid — the yellow paint flaked off the
+# wheel, a spoke snapped and the rim cracked, a chain wound through the spokes padlocked to the pedestal,
+# the stem run down (gate shut) and scabbed with rust. Same footprint and collider.
+name: sluice-gate-wheel-seized
+description: The sluice gate headstock rusted solid, wheel cracked and chained, the stem run down shut.
+cells: [1, 2]
+foot: [8, 30]
+box: [10, 7]
+shadow: {rx: 6, ry: 2, dy: -2}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  conc:  {ramp: jersey_barrier_concrete, bands: [-0.3, 0.2, 0.7]}
+  iron:  {ramp: cabin-iron, bands: [-0.6, -0.1, 0.4]}
+  rust:  {ramp: lamp_post_rust, bands: [-0.3, 0.2, 0.7], priority: 1.5}
+  stem:  {ramp: lamp_post_rust, bands: [-0.5, 0.0, 0.5], priority: 2}
+  wheel: {ramp: power-drum-yellow, bands: [-0.3, 0.2, 0.7], priority: 3}
+  chain: {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 4}
+  lock:  {ramp: church-brass, bands: [-0.3, 0.2, 0.7], priority: 4}
+
+groups:
+  base: {k: 0.0}
+  ped: {k: 0.03, join: 0.0}
+  wheel: {k: 0.0, join: 0.0}
+  stem: {k: 0.0, join: 0.0}
+  chain: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: base, mat: conc, box: {c: [0, 0.32, 0.05], half: [0.3, 0.24, 0.05], radius: 0.01}}
+  - group: ped
+    mat: iron
+    cone: {a: [0, 0.32, 0.1], b: [0, 0.32, 0.7], r1: 0.17, r2: 0.11}
+    regions:
+      - {where: "(z < 0.4 + 0.06 * np.sin(x * 25.0)) | (np.sin(x * 40 + z * 13) > 0.7)", mat: rust}
+  - {group: ped, mat: iron, ellipsoid: {c: [0, 0.32, 0.73], r: [0.15, 0.13, 0.06]}}
+  # the hand wheel, flaked to rust, a spoke snapped and a gap cracked out of the rim
+  - group: wheel
+    mat: wheel
+    ellipsoid: {c: [0, 0.32, 0.8], r: [0.32, 0.27, 0.035]}
+    regions:
+      - {where: "np.sin(x * 37 + y * 23) > 0.1", mat: rust}
+  - {group: wheel, mat: wheel, op: subtract, ellipsoid: {c: [0, 0.32, 0.8], r: [0.23, 0.19, 0.1]}}
+  - {group: wheel, mat: wheel, op: subtract, box: {c: [0.27, 0.42, 0.8], half: [0.06, 0.06, 0.1]}}
+  - {group: wheel, mat: rust, box: {c: [0, 0.32, 0.8], half: [0.26, 0.022, 0.022]}}
+  - {group: wheel, mat: rust, box: {c: [0, 0.22, 0.8], half: [0.022, 0.11, 0.022]}}
+  - {group: wheel, mat: iron, ellipsoid: {c: [0, 0.32, 0.81], r: [0.06, 0.05, 0.04]}}
+  # the stem run down short
+  - {group: stem, mat: stem, cone: {a: [0, 0.32, 0.8], b: [0, 0.32, 0.98], r1: 0.035, r2: 0.035}}
+  # a chain through the spokes down to the pedestal, padlocked
+  - {group: chain, mat: chain, cone: {a: [-0.2, 0.2, 0.8], b: [-0.12, 0.18, 0.45], r1: 0.022, r2: 0.022}}
+  - {group: chain, mat: chain, cone: {a: [-0.12, 0.18, 0.45], b: [0.12, 0.18, 0.5], r1: 0.022, r2: 0.022}}
+  - {group: chain, mat: lock, box: {c: [0.12, 0.15, 0.44], half: [0.04, 0.02, 0.045], radius: 0.01}}

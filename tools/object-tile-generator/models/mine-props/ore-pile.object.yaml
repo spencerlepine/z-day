@@ -1,0 +1,27 @@
+# A heap of mined ore (1x1): rust-veined lumps and grey rock shovelled into a low pile on the tunnel
+# floor, waiting on a cart. Collides on its footprint.
+name: ore-pile
+description: A low heap of rust-veined ore lumps and grey rock shovelled up on the tunnel floor.
+cells: [1, 1]
+foot: [8, 14]
+box: [12, 7]
+shadow: {rx: 6, ry: 2, dy: -2}
+seed: 1
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.8, threshold: 0.3}}
+
+materials:
+  ore:  {ramp: mine-ore, bands: [-0.3, 0.2, 0.7]}
+  rock: {ramp: stone_dark, bands: [-0.3, 0.2, 0.7]}
+
+groups:
+  heap: {k: 0.04}
+  lumps: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: heap, mat: rock, ellipsoid: {c: [0, 0.32, 0.0], r: [0.38, 0.28, 0.18]}, noise: {amp: 0.04, freq: 9, seed: 1}}
+  - scatter: {count: 16, within: {c: [0, 0.32, 0.04], r: [0.38, 0.28, 0.17]}, shell: 0.9, size: [0.07, 0.11], zmin: 0, seed: 2}
+    group: lumps
+    mat: ore
+  - scatter: {count: 7, within: {c: [0, 0.3, 0.04], r: [0.38, 0.28, 0.17]}, shell: 0.9, size: [0.06, 0.09], zmin: 0, seed: 3}
+    group: lumps
+    mat: rock

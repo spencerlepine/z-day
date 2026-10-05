@@ -60,6 +60,8 @@ ramps:
   brass:          [[84, 64, 32],   [124, 96, 46],   [162, 130, 66]]     # cartridge brass: tarnished, the one warm metal (ammo belts)
   pvc:            [[118, 116, 106],[154, 152, 140], [184, 182, 168]]    # grimy white plastic pipe
   engine_red:     [[86, 30, 26],   [124, 44, 34],   [156, 66, 48]]      # faded fire-engine paint, brighter than blood
+  copper:         [[88, 46, 30],   [128, 72, 44],   [168, 104, 64]]     # coil windings, pipe fittings: redder than brass
+  hazard_yellow:  [[120, 96, 36],  [162, 132, 52],  [190, 162, 76]]     # worn warning paint
 
   # --- horror
   blood:          [[64, 16, 18],   [100, 26, 26],   [132, 42, 38]]

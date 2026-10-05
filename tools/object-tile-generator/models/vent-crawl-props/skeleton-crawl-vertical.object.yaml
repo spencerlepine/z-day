@@ -1,0 +1,46 @@
+# skeleton-crawl-horizontal lying along a north-south run (1x2), head to the north: the crawler seen from
+# behind, skull and reaching arms up the duct, boots toward the camera. Walked over (`box: null`).
+name: skeleton-crawl-vertical
+description: A skeleton face down along a duct, head to the north, both arms reaching up the shaft.
+cells: [1, 2]
+foot: [8, 31]
+box: null
+shadow: null
+seed: 1
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+materials:
+  bone:   {ramp: bone, bands: [-0.3, 0.2, 0.7], priority: 3}
+  hollow: {ramp: campfire-char, bands: [-0.3, 0.2, 0.7], priority: 4}
+  rag:    {ramp: army-tent-flap, bands: [-0.6, -0.2, 0.3], priority: 2}
+  boot:   {ramp: campfire-char, bands: [-0.3, 0.2, 0.7], priority: 2}
+
+groups:
+  torso: {k: 0.02}
+  legs: {k: 0.01, join: 0.0}
+  arms: {k: 0.01, join: 0.0}
+  head: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: legs, mat: bone, cone: {a: [-0.08, 0.85, 0.045], b: [-0.16, 0.51, 0.04], r1: 0.05, r2: 0.046}}
+  - {group: legs, mat: bone, cone: {a: [-0.16, 0.51, 0.04], b: [-0.2, 0.21, 0.035], r1: 0.046, r2: 0.042}}
+  - {group: legs, mat: bone, cone: {a: [0.08, 0.85, 0.045], b: [0.18, 0.55, 0.04], r1: 0.05, r2: 0.046}}
+  - {group: legs, mat: bone, cone: {a: [0.18, 0.55, 0.04], b: [0.24, 0.25, 0.035], r1: 0.046, r2: 0.042}}
+  - {group: legs, mat: boot, cone: {a: [-0.2, 0.19, 0.05], b: [-0.21, 0.07, 0.05], r1: 0.055, r2: 0.05}}
+  - {group: legs, mat: boot, cone: {a: [0.24, 0.23, 0.05], b: [0.26, 0.11, 0.05], r1: 0.055, r2: 0.05}}
+  - {group: arms, mat: bone, cone: {a: [-0.16, 1.29, 0.07], b: [-0.26, 1.53, 0.045], r1: 0.046, r2: 0.044}}
+  - {group: arms, mat: bone, cone: {a: [-0.26, 1.53, 0.045], b: [-0.26, 1.79, 0.035], r1: 0.044, r2: 0.04}}
+  - {group: arms, mat: bone, cone: {a: [0.16, 1.29, 0.07], b: [0.26, 1.49, 0.045], r1: 0.046, r2: 0.044}}
+  - {group: arms, mat: bone, cone: {a: [0.26, 1.49, 0.045], b: [0.3, 1.71, 0.035], r1: 0.044, r2: 0.04}}
+  - group: torso
+    mat: rag
+    ellipsoid: {c: [0, 1.11, 0.08], r: [0.2, 0.24, 0.08]}
+    noise: {amp: 0.015, freq: 10}
+    regions:
+      - {where: "(np.sin(y * 50) > 0.2) & (abs(x - 0) < 0.12)", mat: bone}
+  - group: torso
+    mat: bone
+    ellipsoid: {c: [0, 0.87, 0.055], r: [0.15, 0.1, 0.055]}
+  - group: head
+    mat: bone
+    ellipsoid: {c: [0, 1.57, 0.09], r: [0.11, 0.11, 0.09]}

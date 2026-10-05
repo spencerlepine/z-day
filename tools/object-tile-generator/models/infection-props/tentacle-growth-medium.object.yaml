@@ -1,0 +1,64 @@
+# Medium tentacle growth (1x2): a tall bruised grey-purple tentacle bursting up out of a biomass blister,
+# curling over at the head, pale suckers down its front, a shorter one beside it. Collides on its foot.
+# Base for tentacle-growth-medium-withered.
+name: tentacle-growth-medium
+description: A tall tentacle and a short one bursting from a biomass blister on the floor, the tall one curling over at the head.
+cells: [1, 2]
+foot: [8, 29]
+box: [6, 4]
+shadow: {rx: 5, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.7, threshold: 0.3}}
+
+materials:
+  flesh:    {ramp: infection-flesh, bands: [-0.3, 0.2, 0.65]}
+  tentacle: {ramp: infection-tentacle, bands: [-0.3, 0.15, 0.6]}
+  sucker:   {ramp: infection-sucker, bands: [-0.2, 0.45], priority: 3}
+  vein:     {ramp: church-blood, bands: [-0.2, 0.5], priority: 2}
+  pus:      {ramp: infection-pus, bands: [-0.3, 0.2, 0.62], priority: 2}
+  ooze:     {ramp: infection-ooze, bands: [-0.2, 0.5]}
+  dead:     {ramp: infection-dead, bands: [-0.3, 0.15, 0.6]}
+
+groups:
+  base: {k: 0.05}
+  arm: {k: 0.05, join: 0.04}
+  arm2: {k: 0.05, join: 0.04}
+  arm3: {k: 0.05, join: 0.04}
+
+parts:
+  - {group: base, mat: flesh, ellipsoid: {c: [0, 0.12, 0], r: [0.28, 0.17, 0.1]}, noise: {amp: 0.025, freq: 9}, regions: [{where: "(abs(x * 3 + y * 5) % 0.5 < 0.05) & (z < 0.07)", mat: vein}]}
+  - {group: base, mat: flesh, ellipsoid: {c: [0.17, 0.02, 0.02], r: [0.08, 0.06, 0.05]}, noise: {amp: 0.015, freq: 10}}
+  - {group: arm, mat: tentacle, cone: {a: [0.0, 0.1, 0.03], b: [0.012, 0.101, 0.125], r1: 0.11, r2: 0.103}}
+  - {group: arm, mat: tentacle, cone: {a: [0.012, 0.101, 0.125], b: [0.03, 0.103, 0.261], r1: 0.103, r2: 0.098}}
+  - {group: arm, mat: tentacle, cone: {a: [0.03, 0.103, 0.261], b: [0.05, 0.1, 0.4], r1: 0.098, r2: 0.093}}
+  - {group: arm, mat: tentacle, cone: {a: [0.05, 0.1, 0.4], b: [0.076, 0.09, 0.533], r1: 0.093, r2: 0.089}}
+  - {group: arm, mat: tentacle, cone: {a: [0.076, 0.09, 0.533], b: [0.104, 0.075, 0.669], r1: 0.089, r2: 0.085}}
+  - {group: arm, mat: tentacle, cone: {a: [0.104, 0.075, 0.669], b: [0.12, 0.06, 0.8], r1: 0.085, r2: 0.081}}
+  - {group: arm, mat: tentacle, cone: {a: [0.12, 0.06, 0.8], b: [0.119, 0.046, 0.926], r1: 0.081, r2: 0.077}}
+  - {group: arm, mat: tentacle, cone: {a: [0.119, 0.046, 0.926], b: [0.105, 0.032, 1.046], r1: 0.077, r2: 0.073}}
+  - {group: arm, mat: tentacle, cone: {a: [0.105, 0.032, 1.046], b: [0.08, 0.02, 1.15], r1: 0.073, r2: 0.07}}
+  - {group: arm, mat: tentacle, cone: {a: [0.08, 0.02, 1.15], b: [0.039, 0.011, 1.239], r1: 0.07, r2: 0.066}}
+  - {group: arm, mat: tentacle, cone: {a: [0.039, 0.011, 1.239], b: [-0.013, 0.004, 1.311], r1: 0.066, r2: 0.063}}
+  - {group: arm, mat: tentacle, cone: {a: [-0.013, 0.004, 1.311], b: [-0.06, 0.0, 1.35], r1: 0.063, r2: 0.059}}
+  - {group: arm, mat: tentacle, cone: {a: [-0.06, 0.0, 1.35], b: [-0.101, -0.001, 1.341], r1: 0.059, r2: 0.056}}
+  - {group: arm, mat: tentacle, cone: {a: [-0.101, -0.001, 1.341], b: [-0.139, 0.001, 1.298], r1: 0.056, r2: 0.053}}
+  - {group: arm, mat: tentacle, cone: {a: [-0.139, 0.001, 1.298], b: [-0.16, 0.0, 1.25], r1: 0.053, r2: 0.05}}
+  - {group: arm, mat: tentacle, cone: {a: [-0.16, 0.0, 1.25], b: [-0.156, -0.006, 1.198], r1: 0.05, r2: 0.046}}
+  - {group: arm, mat: tentacle, cone: {a: [-0.156, -0.006, 1.198], b: [-0.136, -0.014, 1.141], r1: 0.046, r2: 0.043}}
+  - {group: arm, mat: tentacle, cone: {a: [-0.136, -0.014, 1.141], b: [-0.12, -0.02, 1.1], r1: 0.043, r2: 0.04}}
+  - {group: arm, mat: sucker, ellipsoid: {c: [0.056, 0.023, 0.533], r: [0.034, 0.034, 0.034]}}
+  - {group: arm, mat: sucker, ellipsoid: {c: [0.135, -0.012, 0.926], r: [0.029, 0.029, 0.029]}}
+  - {group: arm, mat: sucker, ellipsoid: {c: [0.091, -0.032, 1.15], r: [0.027, 0.027, 0.027]}}
+  - {group: arm, mat: sucker, ellipsoid: {c: [-0.022, -0.043, 1.311], r: [0.024, 0.024, 0.024]}}
+  - {group: arm, mat: sucker, ellipsoid: {c: [-0.139, -0.039, 1.298], r: [0.02, 0.02, 0.02]}}
+  - {group: arm2, mat: tentacle, cone: {a: [-0.14, 0.04, 0.03], b: [-0.157, 0.03, 0.089], r1: 0.07, r2: 0.064}}
+  - {group: arm2, mat: tentacle, cone: {a: [-0.157, 0.03, 0.089], b: [-0.181, 0.015, 0.172], r1: 0.064, r2: 0.059}}
+  - {group: arm2, mat: tentacle, cone: {a: [-0.181, 0.015, 0.172], b: [-0.2, 0.0, 0.25], r1: 0.059, r2: 0.055}}
+  - {group: arm2, mat: tentacle, cone: {a: [-0.2, 0.0, 0.25], b: [-0.213, -0.014, 0.313], r1: 0.055, r2: 0.052}}
+  - {group: arm2, mat: tentacle, cone: {a: [-0.213, -0.014, 0.313], b: [-0.221, -0.028, 0.37], r1: 0.052, r2: 0.048}}
+  - {group: arm2, mat: tentacle, cone: {a: [-0.221, -0.028, 0.37], b: [-0.22, -0.04, 0.42], r1: 0.048, r2: 0.045}}
+  - {group: arm2, mat: tentacle, cone: {a: [-0.22, -0.04, 0.42], b: [-0.204, -0.049, 0.462], r1: 0.045, r2: 0.041}}
+  - {group: arm2, mat: tentacle, cone: {a: [-0.204, -0.049, 0.462], b: [-0.179, -0.056, 0.497], r1: 0.041, r2: 0.038}}
+  - {group: arm2, mat: tentacle, cone: {a: [-0.179, -0.056, 0.497], b: [-0.16, -0.06, 0.52], r1: 0.038, r2: 0.035}}
+  - {group: arm2, mat: sucker, ellipsoid: {c: [-0.185, -0.042, 0.25], r: [0.021, 0.021, 0.021]}}
+  - {group: arm2, mat: sucker, ellipsoid: {c: [-0.208, -0.074, 0.42], r: [0.017, 0.017, 0.017]}}

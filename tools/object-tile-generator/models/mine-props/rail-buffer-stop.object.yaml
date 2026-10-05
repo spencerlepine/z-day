@@ -1,0 +1,33 @@
+# A rail-end buffer stop (1x1): the end of a narrow-gauge mine track, the two rusted rails on their
+# ties running into a heavy timber bumper beam bolted across two squat posts. Collides on its footprint.
+name: rail-buffer-stop
+description: The end of a narrow-gauge mine track, its rails running into a heavy timber bumper beam.
+cells: [1, 1]
+foot: [8, 14]
+box: [14, 6]
+shadow: {rx: 7, ry: 1.5, dy: -4}
+seed: 1
+render: {margin: 1, depth_jump: 0.08, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  wood:  {ramp: conifer_bark, bands: [-0.3, 0.15, 0.6]}
+  tie:   {ramp: dead_wood, bands: [-0.3, 0.2, 0.7]}
+  rail:  {ramp: lamp_post_rust, bands: [-0.3, 0.2, 0.7], priority: 2}
+  bolt:  {ramp: cabin-iron, bands: [-0.3, 0.2, 0.7], priority: 3}
+
+groups:
+  track: {k: 0.0}
+  rails: {k: 0.0, join: 0.0}
+  stop: {k: 0.0, join: 0.0}
+  fit: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: track, mat: tie, box: {c: [0, 0.1, 0.015], half: [0.4, 0.06, 0.015]}}
+  - {group: track, mat: tie, box: {c: [0, 0.36, 0.015], half: [0.4, 0.06, 0.015]}}
+  - {group: rails, mat: rail, box: {c: [-0.22, 0.25, 0.05], half: [0.025, 0.3, 0.025]}}
+  - {group: rails, mat: rail, box: {c: [0.22, 0.25, 0.05], half: [0.025, 0.3, 0.025]}}
+  - {group: stop, mat: wood, box: {c: [-0.3, 0.62, 0.14], half: [0.09, 0.09, 0.14]}}
+  - {group: stop, mat: wood, box: {c: [0.3, 0.62, 0.14], half: [0.09, 0.09, 0.14]}}
+  - {group: stop, mat: wood, box: {c: [0, 0.56, 0.24], half: [0.44, 0.08, 0.08], radius: 0.01}}
+  - {group: fit, mat: bolt, box: {c: [-0.3, 0.48, 0.24], half: [0.025, 0.01, 0.025]}}
+  - {group: fit, mat: bolt, box: {c: [0.3, 0.48, 0.24], half: [0.025, 0.01, 0.025]}}

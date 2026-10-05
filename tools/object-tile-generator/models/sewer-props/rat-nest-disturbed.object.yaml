@@ -1,0 +1,31 @@
+# The rat nest disturbed (1x1): rat-nest kicked apart — the mound flattened and spread, shredded paper and
+# rags strewn round it, the gnawed bones scattered, the rats fled. Same footprint and collider.
+name: rat-nest-disturbed
+description: A rat nest kicked apart, shredded paper and rags strewn, gnawed bones scattered, the rats gone.
+cells: [1, 1]
+foot: [8, 14]
+box: [10, 5]
+shadow: {rx: 6, ry: 2, dy: -2}
+seed: 2
+render: {margin: 1, depth_jump: 0.08, inner_lines: selout, ao: {strength: 0.8, threshold: 0.3}}
+
+materials:
+  nest:  {ramp: sewer-nest, bands: [-0.2, 0.25, 0.7]}
+  rag:   {ramp: sewer-silt, bands: [-0.3, 0.2, 0.7], priority: 1.5}
+  bone:  {ramp: bone, bands: [-0.3, 0.2, 0.7], priority: 2}
+
+groups:
+  nest: {k: 0.04}
+  bits: {k: 0.0, join: 0.0}
+  bones: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: nest, mat: nest, ellipsoid: {c: [0.05, 0.24, 0.0], r: [0.34, 0.22, 0.09]}, noise: {amp: 0.03, freq: 14, seed: 4},
+     regions: [{where: "np.sin(x*31 + y*17) * np.sin(z*29 - x*13) > 0.25", mat: rag}]}
+  - scatter: {count: 10, within: {c: [0, 0.22, 0.02], r: [0.44, 0.3, 0.04]}, shell: 0.3, size: [0.04, 0.07], squash: [1.5, 0.9, 0.35], zmin: -0.2, seed: 5}
+    group: bits
+    mat: nest
+  - {group: bits, mat: rag, rot: [0, 0, 30], box: {c: [-0.3, 0.08, 0.015], half: [0.1, 0.06, 0.015], radius: 0.01}}
+  - {group: bones, mat: bone, cone: {a: [-0.36, 0.3, 0.02], b: [-0.18, 0.4, 0.02], r1: 0.025, r2: 0.025}}
+  - {group: bones, mat: bone, cone: {a: [0.22, 0.06, 0.02], b: [0.4, 0.16, 0.02], r1: 0.022, r2: 0.022}}
+  - {group: bones, mat: bone, cone: {a: [0.0, 0.05, 0.02], b: [0.1, -0.02, 0.02], r1: 0.02, r2: 0.02}}

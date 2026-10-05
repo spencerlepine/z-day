@@ -1,0 +1,47 @@
+# The blower housing wrecked (1x1 blocker): blower-housing knocked over onto its side, the scroll stove in,
+# the intake grille torn off and lying flat beside it, the bent squirrel cage showing. Same footprint.
+name: blower-housing-wrecked
+description: A blower housing knocked over and stove in, its intake grille torn off beside it.
+cells: [1, 1]
+foot: [8, 14]
+box: [12, 6]
+shadow: {rx: 7, ry: 2, dy: -1}
+seed: 2
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  shell:  {ramp: chain-link-steel, bands: [-0.3, 0.15, 0.6]}
+  rust:   {ramp: lamp_post_rust, bands: [-0.3, 0.2, 0.7], priority: 2}
+  dark:   {ramp: oil_slick, bands: [9, 9, 9], priority: 2}
+  cage:   {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 3}
+  grille: {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7]}
+  slot:   {ramp: oil_slick, bands: [9, 9, 9], priority: 2}
+
+groups:
+  shell: {k: 0.02}
+  cage: {k: 0.0, join: 0.0}
+  grille: {k: 0.0, join: 0.0}
+
+parts:
+  # the housing knocked over onto its back, stove in on top, a little rust at the seams
+  - group: shell
+    mat: shell
+    rot: [0, 18, 0]
+    box: {c: [-0.1, 0.44, 0.17], half: [0.24, 0.18, 0.17], radius: 0.05}
+    noise: {amp: 0.01, freq: 8}
+    regions:
+      - {where: "np.sin(x * 19 + y * 11) > 0.85", mat: rust}
+  - {group: shell, mat: shell, op: subtract, ellipsoid: {c: [-0.08, 0.4, 0.38], r: [0.14, 0.12, 0.09]}}
+  # the torn-open intake, the bent squirrel cage inside
+  - group: cage
+    mat: dark
+    rot: [0, 18, 0]
+    ellipsoid: {c: [-0.16, 0.262, 0.17], r: [0.14, 0.015, 0.14]}
+    regions:
+      - {where: "np.sin(x * 45) > 0.6", mat: cage}
+  # the round grille torn off, flat on the floor to the east
+  - group: grille
+    mat: grille
+    ellipsoid: {c: [0.28, 0.24, 0.012], r: [0.13, 0.12, 0.012]}
+    regions:
+      - {where: "np.sin(np.sqrt((x - 0.28) ** 2 + (y - 0.24) ** 2) * 50) > 0.3", mat: slot}

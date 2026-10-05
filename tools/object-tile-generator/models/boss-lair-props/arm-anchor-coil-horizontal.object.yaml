@@ -1,0 +1,49 @@
+# An octopus-arm anchor coil (2x1): a loop of the BigBrain's arm arching up out of the sludge at the pool
+# edge and diving back in, two rings of glowing sludge round where it breaks the surface, suckers along
+# its underside. Afloat on the liquid (`at: 'shallows'`). Base for arm-anchor-coil-limp-horizontal.
+name: arm-anchor-coil-horizontal
+description: A loop of octopus arm arching up out of the sludge at the pool edge and diving back in.
+cells: [2, 1]
+foot: [16, 14]
+box: [24, 4]
+shadow: {rx: 14, ry: 2, dy: -1}
+seed: 6
+render: {margin: 1, depth_jump: 0.1, inner_lines: "selout", ao: {"strength": 0.7, "threshold": 0.3}}
+
+materials:
+  flesh:  {ramp: "infection-flesh", bands: [-0.3, 0.2, 0.65]}
+  cable:  {ramp: "infection-tentacle", bands: [-0.3, 0.15, 0.6]}
+  sucker: {ramp: "infection-sucker", bands: [-0.2, 0.45], priority: 3}
+  vein:   {ramp: "church-blood", bands: [-0.2, 0.5], priority: 2}
+  pus:    {ramp: "infection-pus", bands: [-0.3, 0.2, 0.62], priority: 2}
+  sludge: {ramp: "power-sludge-glow", bands: [-0.3, 0.15, 0.6]}
+  ooze:   {ramp: "infection-ooze", bands: [-0.2, 0.5], priority: 2}
+  dead:   {ramp: "infection-dead", bands: [-0.3, 0.15, 0.6]}
+
+groups:
+  ring: {k: 0.04}
+  arm: {k: 0.05, join: 0.04}
+
+parts:
+  # two sludge rings where the arm goes in and comes out
+  - {group: "ring", mat: "sludge", ellipsoid: {"c": [-0.55, 0.22, 0.0], "r": [0.36, 0.26, 0.05]}, noise: {"amp": 0.02, "freq": 9}}
+  - {group: "ring", mat: "sludge", ellipsoid: {"c": [0.55, 0.22, 0.0], "r": [0.36, 0.26, 0.05]}, noise: {"amp": 0.02, "freq": 9}}
+  # a loop of octopus arm arching up out of the sludge and diving back in, suckers along its underside
+  - {group: "arm", mat: "cable", cone: {"a": [-0.6, 0.24, 0.0], "b": [-0.567, 0.235, 0.172], "r1": 0.15, "r2": 0.146}}
+  - {group: "arm", mat: "cable", cone: {"a": [-0.567, 0.235, 0.172], "b": [-0.497, 0.229, 0.312], "r1": 0.146, "r2": 0.142}}
+  - {group: "arm", mat: "cable", cone: {"a": [-0.497, 0.229, 0.312], "b": [-0.398, 0.223, 0.422], "r1": 0.142, "r2": 0.138}}
+  - {group: "arm", mat: "cable", cone: {"a": [-0.398, 0.223, 0.422], "b": [-0.278, 0.216, 0.5], "r1": 0.138, "r2": 0.133}}
+  - {group: "arm", mat: "cable", cone: {"a": [-0.278, 0.216, 0.5], "b": [-0.143, 0.21, 0.547], "r1": 0.133, "r2": 0.129}}
+  - {group: "arm", mat: "cable", cone: {"a": [-0.143, 0.21, 0.547], "b": [0.0, 0.205, 0.562], "r1": 0.129, "r2": 0.125}}
+  - {group: "arm", mat: "cable", cone: {"a": [0.0, 0.205, 0.562], "b": [0.143, 0.2, 0.547], "r1": 0.125, "r2": 0.121}}
+  - {group: "arm", mat: "cable", cone: {"a": [0.143, 0.2, 0.547], "b": [0.278, 0.197, 0.5], "r1": 0.121, "r2": 0.117}}
+  - {group: "arm", mat: "cable", cone: {"a": [0.278, 0.197, 0.5], "b": [0.398, 0.195, 0.422], "r1": 0.117, "r2": 0.113}}
+  - {group: "arm", mat: "cable", cone: {"a": [0.398, 0.195, 0.422], "b": [0.497, 0.195, 0.312], "r1": 0.113, "r2": 0.108}}
+  - {group: "arm", mat: "cable", cone: {"a": [0.497, 0.195, 0.312], "b": [0.567, 0.196, 0.172], "r1": 0.108, "r2": 0.104}}
+  - {group: "arm", mat: "cable", cone: {"a": [0.567, 0.196, 0.172], "b": [0.6, 0.2, 0.0], "r1": 0.104, "r2": 0.1}}
+  - {group: "arm", mat: "sucker", ellipsoid: {"c": [-0.567, 0.125, 0.15], "r": [0.055, 0.055, 0.055]}}
+  - {group: "arm", mat: "sucker", ellipsoid: {"c": [-0.398, 0.119, 0.401], "r": [0.052, 0.052, 0.052]}}
+  - {group: "arm", mat: "sucker", ellipsoid: {"c": [-0.143, 0.113, 0.527], "r": [0.049, 0.049, 0.049]}}
+  - {group: "arm", mat: "sucker", ellipsoid: {"c": [0.143, 0.11, 0.529], "r": [0.046, 0.046, 0.046]}}
+  - {group: "arm", mat: "sucker", ellipsoid: {"c": [0.398, 0.111, 0.405], "r": [0.043, 0.043, 0.043]}}
+  - {group: "arm", mat: "sucker", ellipsoid: {"c": [0.567, 0.118, 0.156], "r": [0.04, 0.04, 0.04]}}

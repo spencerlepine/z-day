@@ -1,0 +1,54 @@
+# The ore cart (2x1) of `mine-cart-horizontal`, heaped full with rust-veined ore lumps and grey rock, as it
+# was left when the shift ran. Collides on its footprint.
+name: mine-cart-ore-horizontal
+description: An old riveted steel ore cart on four iron wheels, heaped with rust-veined ore.
+cells: [2, 1]
+foot: [16, 14]
+box: [24, 7]
+shadow: {rx: 12, ry: 2.5, dy: -2}
+seed: 1
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.7, threshold: 0.3}}
+
+materials:
+  paint: {ramp: mine-cart-paint, bands: [-0.3, 0.2, 0.7]}
+  rust:  {ramp: lamp_post_rust, bands: [-0.3, 0.2, 0.7], priority: 2}
+  dark:  {ramp: grave-pit, bands: [9, 9]}
+  iron:  {ramp: cabin-iron, bands: [-0.3, 0.2, 0.7], priority: 3}
+  ore:   {ramp: mine-ore, bands: [-0.3, 0.2, 0.7]}
+  rock:  {ramp: stone_dark, bands: [-0.3, 0.2, 0.7]}
+
+groups:
+  chassis: {k: 0.0}
+  tub: {k: 0.02, join: 0.0}
+  inside: {k: 0.0, join: 0.0}
+  fit: {k: 0.0, join: 0.0}
+  ore: {k: 0.02, join: 0.0}
+
+parts:
+  # the axle frame and four wheels, the south pair in view
+  - {group: chassis, mat: iron, box: {c: [0, 0.3, 0.1], half: [0.6, 0.24, 0.04]}}
+  - {group: chassis, mat: iron, cone: {a: [-0.4, 0.03, 0.1], b: [-0.4, 0.1, 0.1], r1: 0.1, r2: 0.1}}
+  - {group: chassis, mat: iron, cone: {a: [0.4, 0.03, 0.1], b: [0.4, 0.1, 0.1], r1: 0.1, r2: 0.1}}
+  - {group: chassis, mat: iron, cone: {a: [-0.4, 0.5, 0.1], b: [-0.4, 0.57, 0.1], r1: 0.1, r2: 0.1}}
+  - {group: chassis, mat: iron, cone: {a: [0.4, 0.5, 0.1], b: [0.4, 0.57, 0.1], r1: 0.1, r2: 0.1}}
+  # the tub, flared toward the rim, rust down its bands and along the bottom
+  - group: tub
+    mat: paint
+    box: {c: [0, 0.3, 0.3], half: [0.62, 0.26, 0.15], radius: 0.04}
+    regions:
+      - {where: "(abs(abs(x) - 0.42) < 0.035) | (z < 0.2)", mat: rust}
+      - {where: "np.sin(x * 19 + z * 7) > 0.85", mat: rust}
+  - {group: tub, mat: paint, box: {c: [0, 0.3, 0.44], half: [0.68, 0.3, 0.05], radius: 0.02}, regions: [{where: "abs(abs(x) - 0.42) < 0.035", mat: rust}]}
+  - {group: tub, mat: dark, op: subtract, box: {c: [0, 0.3, 0.5], half: [0.6, 0.23, 0.16], radius: 0.02}}
+  - {group: inside, mat: dark, box: {c: [0, 0.3, 0.33], half: [0.6, 0.23, 0.01]}}
+  # coupling hooks at the ends
+  - {group: fit, mat: iron, box: {c: [-0.72, 0.3, 0.18], half: [0.06, 0.04, 0.03]}}
+  - {group: fit, mat: iron, box: {c: [0.72, 0.3, 0.18], half: [0.06, 0.04, 0.03]}}
+  # the ore heaped above the rim
+  - scatter: {count: 40, within: {c: [0, 0.3, 0.47], r: [0.56, 0.2, 0.12]}, shell: 0.5, size: [0.07, 0.11], squash: [1, 1, 0.8], zmin: -0.2, seed: 2}
+    group: ore
+    mat: ore
+    noise: {amp: 0.012, freq: 12}
+  - scatter: {count: 12, within: {c: [0, 0.3, 0.55], r: [0.45, 0.16, 0.08]}, shell: 0.4, size: [0.06, 0.09], squash: [1, 1, 0.8], seed: 5}
+    group: ore
+    mat: rock

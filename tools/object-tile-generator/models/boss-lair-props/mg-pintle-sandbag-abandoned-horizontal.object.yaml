@@ -1,0 +1,62 @@
+# The sandbagged pintle machine gun abandoned (2x1): mg-pintle-sandbag-horizontal swung west and tipped up,
+# the empty belt trailing to the floor, the ammo can knocked over, brass along the wall. Blocks its row.
+name: mg-pintle-sandbag-abandoned-horizontal
+description: An abandoned pintle machine gun swung askew over a sandbag wall, its belt empty and brass strewn.
+cells: [2, 1]
+foot: [16, 14]
+box: [28, 6]
+shadow: {rx: 15, ry: 2.2, dy: -2}
+seed: 12
+render: {margin: 1, depth_jump: 0.12, inner_lines: "selout", ao: {"strength": 0.9, "threshold": 0.3}}
+
+materials:
+  burlap: {ramp: "tall_grass_dry"}
+  olive:  {ramp: "shipping-container-olive"}
+  sand:   {ramp: "ruin-dust", bands: [-0.3, 0.2, 0.7]}
+  steel:  {ramp: "station-steel", bands: [-0.3, 0.15, 0.6]}
+  shield: {ramp: "mine-cart-paint", bands: [-0.3, 0.15, 0.6]}
+  gun:    {ramp: "radio-panel", bands: [-0.3, 0.2, 0.7], priority: 3}
+  can:    {ramp: "shipping-container-olive", bands: [-0.5, -0.1, 0.45]}
+  brass:  {ramp: "church-brass", bands: [-0.3, 0.2, 0.7], priority: 3}
+  links:  {ramp: "church-brass", bands: [-0.3, 0.2, 0.7], priority: 4}
+  char:   {ramp: "campfire-char", bands: [-0.3, 0.2, 0.7]}
+  rust:   {ramp: "lamp_post_rust"}
+
+groups:
+  bags: {k: 0.0}
+  post: {k: 0.0, join: 0.0}
+  gun: {k: 0.0, join: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  # a sandbag wall two courses high
+  - {group: "bags", mat: "burlap", rot: [0, 0, -1.0], box: {"c": [-0.72, 0.3, 0.09], "half": [0.22, 0.13, 0.085], "radius": 0.084}}
+  - {group: "bags", mat: "burlap", rot: [0, 0, -3.0], box: {"c": [-0.26, 0.3, 0.09], "half": [0.22, 0.13, 0.085], "radius": 0.084}}
+  - {group: "bags", mat: "burlap", rot: [0, 0, -3.0], box: {"c": [0.2, 0.3, 0.09], "half": [0.22, 0.13, 0.085], "radius": 0.084}}
+  - {group: "bags", mat: "burlap", rot: [0, 0, -3.0], box: {"c": [0.66, 0.3, 0.09], "half": [0.22, 0.13, 0.085], "radius": 0.084}}
+  - {group: "bags", mat: "olive", rot: [0, 0, -1.0], box: {"c": [0.92, 0.3, 0.09], "half": [0.02, 0.13, 0.085], "radius": 0.019999999999999914}}
+  - {group: "bags", mat: "burlap", rot: [0, 0, 1.0], box: {"c": [-0.72, 0.3, 0.23], "half": [0.22, 0.12, 0.085], "radius": 0.084}}
+  - {group: "bags", mat: "burlap", rot: [0, 0, -1.0], box: {"c": [-0.26, 0.3, 0.23], "half": [0.22, 0.12, 0.085], "radius": 0.084}}
+  - {group: "bags", mat: "burlap", rot: [0, 0, -3.0], box: {"c": [0.2, 0.3, 0.23], "half": [0.22, 0.12, 0.085], "radius": 0.084}}
+  - {group: "bags", mat: "burlap", rot: [0, 0, -1.0], box: {"c": [0.66, 0.3, 0.23], "half": [0.22, 0.12, 0.085], "radius": 0.084}}
+  - {group: "bags", mat: "burlap", rot: [0, 0, -1.0], box: {"c": [0.92, 0.3, 0.23], "half": [0.02, 0.12, 0.085], "radius": 0.019999999999999914}}
+  # the pintle post in front of the wall, the gun over it aimed north
+  - {group: "post", mat: "steel", cone: {"a": [0.0, 0.06, 0.0], "b": [0.0, 0.06, 0.38], "r1": 0.05, "r2": 0.04}}
+  - {group: "post", mat: "steel", ellipsoid: {"c": [0.0, 0.06, 0.02], "r": [0.14, 0.12, 0.03]}}
+  - {group: "gun", mat: "gun", cone: {"a": [0.107, -0.065, 0.427], "b": [-0.096, 0.157, 0.466], "r1": 0.06, "r2": 0.056}}
+  - {group: "gun", mat: "gun", cone: {"a": [0.118, -0.087, 0.48], "b": [-0.064, 0.112, 0.515], "r1": 0.04, "r2": 0.04}}
+  - {group: "gun", mat: "gun", cone: {"a": [-0.096, 0.156, 0.474], "b": [-0.257, 0.331, 0.505], "r1": 0.036, "r2": 0.034}}
+  - {group: "gun", mat: "gun", cone: {"a": [-0.257, 0.331, 0.505], "b": [-0.418, 0.507, 0.536], "r1": 0.027, "r2": 0.027}}
+  - {group: "gun", mat: "gun", cone: {"a": [-0.407, 0.495, 0.534], "b": [-0.45, 0.542, 0.542], "r1": 0.036, "r2": 0.036}}
+  - {group: "gun", mat: "gun", cone: {"a": [0.076, -0.117, 0.434], "b": [0.129, -0.193, 0.461], "r1": 0.022, "r2": 0.022}}
+  - {group: "gun", mat: "gun", cone: {"a": [0.159, -0.043, 0.447], "b": [0.224, -0.109, 0.476], "r1": 0.022, "r2": 0.022}}
+  - {group: "bits", mat: "links", cone: {"a": [0.05, 0.08, 0.42], "b": [0.3, -0.02, 0.03], "r1": 0.026, "r2": 0.026}}
+  - {group: "bits", mat: "can", rot: [0, -20, 80], box: {"c": [0.62, 0.04, 0.04], "half": [0.12, 0.06, 0.04], "radius": 0.012}}
+  - {group: "bits", mat: "brass", cone: {"a": [-0.299, -0.039, 0.02], "b": [-0.327, 0.014, 0.02], "r1": 0.018, "r2": 0.018}}
+  - {group: "bits", mat: "brass", cone: {"a": [-0.727, 0.015, 0.02], "b": [-0.702, 0.07, 0.02], "r1": 0.018, "r2": 0.018}}
+  - {group: "bits", mat: "brass", cone: {"a": [-0.751, 0.011, 0.02], "b": [-0.692, 0.018, 0.02], "r1": 0.018, "r2": 0.018}}
+  - {group: "bits", mat: "brass", cone: {"a": [-0.113, -0.05, 0.02], "b": [-0.055, -0.033, 0.02], "r1": 0.018, "r2": 0.018}}
+  - {group: "bits", mat: "brass", cone: {"a": [-0.128, 0.056, 0.02], "b": [-0.073, 0.079, 0.02], "r1": 0.018, "r2": 0.018}}
+  - {group: "bits", mat: "brass", cone: {"a": [-0.47, 0.028, 0.02], "b": [-0.53, 0.038, 0.02], "r1": 0.018, "r2": 0.018}}
+  - {group: "bits", mat: "brass", cone: {"a": [0.131, -0.004, 0.02], "b": [0.071, 0.0, 0.02], "r1": 0.018, "r2": 0.018}}
+  - {group: "bits", mat: "brass", cone: {"a": [-0.771, 0.06, 0.02], "b": [-0.734, 0.108, 0.02], "r1": 0.018, "r2": 0.018}}

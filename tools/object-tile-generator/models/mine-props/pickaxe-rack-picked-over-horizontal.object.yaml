@@ -1,0 +1,32 @@
+# The miners' tool rack (2x1) of `pickaxe-rack-horizontal`, picked over: one shovel still leaning on the
+# rail, a pickaxe with a snapped handle dropped on the floor in front. Collides on its footprint.
+name: pickaxe-rack-picked-over-horizontal
+description: A rough timber tool rack, picked over, one shovel left and a broken pickaxe on the floor.
+cells: [2, 1]
+foot: [16, 14]
+box: [28, 6]
+shadow: {rx: 14, ry: 2, dy: -2}
+seed: 1
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  timber: {ramp: conifer_bark, bands: [-0.3, 0.2, 0.7]}
+  handle: {ramp: cut_wood, bands: [-0.2, 0.4], priority: 2}
+  iron:   {ramp: cabin-iron, bands: [-0.3, 0.2, 0.7], priority: 3}
+  rust:   {ramp: lamp_post_rust, bands: [-0.3, 0.2, 0.7], priority: 3}
+
+groups:
+  rack: {k: 0.0}
+  t1: {k: 0.0, join: 0.0}
+  t2: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: rack, mat: timber, box: {c: [-0.82, 0.5, 0.26], half: [0.06, 0.06, 0.26]}}
+  - {group: rack, mat: timber, box: {c: [0.82, 0.5, 0.26], half: [0.06, 0.06, 0.26]}}
+  - {group: rack, mat: timber, rot: [0, 6, 0], box: {c: [0, 0.5, 0.42], half: [0.9, 0.05, 0.05]}}
+  - {group: t1, mat: handle, cone: {a: [0.44, 0.25, 0.14], b: [0.46, 0.45, 0.5], r1: 0.035, r2: 0.035}}
+  - {group: t1, mat: rust, rot: [-20, 0, 0], box: {c: [0.44, 0.2, 0.09], half: [0.1, 0.02, 0.1], radius: 0.03}}
+  # the broken pickaxe on the floor: head and a stub of handle, the rest of the handle beside it
+  - {group: t2, mat: iron, rot: [0, 0, 20], box: {c: [-0.4, 0.14, 0.035], half: [0.2, 0.035, 0.035], radius: 0.02}}
+  - {group: t2, mat: handle, cone: {a: [-0.4, 0.14, 0.04], b: [-0.2, 0.26, 0.04], r1: 0.035, r2: 0.035}}
+  - {group: t2, mat: handle, cone: {a: [-0.1, 0.12, 0.035], b: [0.2, 0.06, 0.035], r1: 0.035, r2: 0.035}}

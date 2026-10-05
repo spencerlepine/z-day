@@ -1,0 +1,50 @@
+# A jury-rigged shotgun trap fired (1x1): shotgun-trap gone off — the gun kicked askew on its block, muzzles
+# scorched, the cord slack on the floor, two spent red shells beside it. Collides on its foot.
+name: shotgun-trap-fired
+description: A fired shotgun trap kicked askew on its cinder block, muzzles scorched, cord slack and spent shells.
+cells: [1, 1]
+foot: [8, 14]
+box: [8, 4]
+shadow: {rx: 5, ry: 2, dy: -1}
+seed: 15
+render: {margin: 1, depth_jump: 0.12, inner_lines: "selout", ao: {"strength": 0.4, "threshold": 0.3}}
+
+materials:
+  stake:   {ramp: "lamp_post_rust"}
+  wire:    {ramp: "chain-link-steel", priority: 4}
+  grenade: {ramp: "shipping-container-olive", bands: [-0.5, -0.1, 0.45], priority: 3}
+  tape:    {ramp: "sign-trailhead-paper", bands: [-0.4, 0.0, 0.5], priority: 4}
+  can:     {ramp: "trash-can-steel"}
+  char:    {ramp: "campfire-char", bands: [-0.3, 0.2, 0.7]}
+  jaw:     {ramp: "cabin-iron", bands: [-0.3, 0.2, 0.7]}
+  rust:    {ramp: "lamp_post_rust"}
+  blood:   {ramp: "church-blood", bands: [-0.2, 0.5], priority: 3}
+  gun:     {ramp: "radio-panel", bands: [-0.3, 0.2, 0.7], priority: 2}
+  stock:   {ramp: "church-oak", bands: [-0.3, 0.2, 0.7], priority: 2}
+  block:   {ramp: "jersey_barrier_concrete"}
+  cord:    {ramp: "barn-twine", priority: 4}
+  shell:   {ramp: "fire-hydrant-red", priority: 3}
+
+groups:
+  stakes: {k: 0.0}
+  wire: {k: 0.0, join: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  # a cinder block with a sawn-off double-barrel shotgun lashed on top
+  - group: "stakes"
+    mat: "block"
+    box: {c: [0.0, 0.28, 0.1], half: [0.24, 0.13, 0.1], radius: 0.01}
+    regions:
+      - {where: "(abs(x) > 0.05) & (abs(x) < 0.18) & (y < 0.18) & (z > 0.04) & (z < 0.16)", mat: "char"}
+  - {group: "wire", mat: "gun", cone: {"a": [-0.054, 0.284, 0.24], "b": [0.336, 0.41, 0.24], "r1": 0.03, "r2": 0.03}}
+  - {group: "wire", mat: "gun", cone: {"a": [-0.038, 0.236, 0.24], "b": [0.352, 0.363, 0.24], "r1": 0.03, "r2": 0.03}}
+  - {group: "wire", mat: "stock", cone: {"a": [-0.304, 0.181, 0.22], "b": [-0.038, 0.268, 0.24], "r1": 0.04, "r2": 0.035}}
+  - {group: "bits", mat: "cord", box: {"c": [-0.114, 0.243, 0.22], "half": [0.02, 0.06, 0.04]}}
+  - {group: "bits", mat: "cord", box: {"c": [0.133, 0.323, 0.22], "half": [0.02, 0.06, 0.04]}}
+  # fired: kicked askew on the block, muzzles scorched, the cord slack, two spent red shells on the floor
+  - {group: "bits", mat: "char", ellipsoid: {"c": [0.342, 0.391, 0.24], "r": [0.04, 0.06, 0.04]}}
+  - {group: "bits", mat: "cord", cone: {"a": [-0.08, 0.3, 0.22], "b": [-0.26, 0.05, 0.01], "r1": 0.018, "r2": 0.018}}
+  - {group: "bits", mat: "cord", cone: {"a": [-0.26, 0.05, 0.01], "b": [-0.4, 0.1, 0.01], "r1": 0.018, "r2": 0.018}}
+  - {group: "bits", mat: "shell", cone: {"a": [0.22, 0.04, 0.025], "b": [0.3, 0.02, 0.025], "r1": 0.025, "r2": 0.025}}
+  - {group: "bits", mat: "shell", cone: {"a": [-0.25, 0.42, 0.025], "b": [-0.2, 0.48, 0.025], "r1": 0.025, "r2": 0.025}}

@@ -1,0 +1,40 @@
+# The pipe-repair kit (1x1): an open orange steel field case on the floor, its lid up behind — a big
+# pipe wrench across the top, two steel band clamps and a roll of grey repair tape in the tray, a
+# black rubber patch sheet folded on the side. Generic: sludge galleries, sewers, pump house.
+# Collides on its footprint. Base for pipe-repair-kit-scattered.
+name: pipe-repair-kit
+description: An open orange steel pipe-repair case, its lid up, a pipe wrench, band clamps, a roll of repair tape and a rubber patch inside.
+cells: [1, 1]
+foot: [8, 14]
+box: [12, 6]
+shadow: {rx: 6, ry: 2, dy: -2}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  case:   {ramp: traffic-cone-orange, bands: [-0.3, 0.15, 0.6]}
+  inside: {ramp: oil_slick, bands: [0.3, 0.7, 0.95], priority: 1.5}
+  steel:  {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 3}
+  tape:   {ramp: trash-can-steel, bands: [-0.1, 0.3, 0.7], priority: 3}
+  rubber: {ramp: tire-single-rubber, bands: [-0.3, 0.2, 0.7], priority: 3}
+  wrench: {ramp: fire-hydrant-red, bands: [-0.3, 0.2, 0.7], priority: 4}
+
+groups:
+  case: {k: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  - group: case
+    mat: case
+    box: {c: [0, 0.2, 0.09], half: [0.34, 0.16, 0.09], radius: 0.01}
+    regions:
+      - {where: "(z > 0.13) & (abs(x) < 0.31) & (abs(y - 0.2) < 0.13)", mat: inside}
+  - {group: case, mat: case, op: subtract, box: {c: [0, 0.2, 0.2], half: [0.31, 0.13, 0.08]}}
+  - {group: case, mat: case, rot: [-15, 0, 0], box: {c: [0, 0.42, 0.24], half: [0.34, 0.02, 0.14], radius: 0.01}}
+  - {group: bits, mat: tape, cone: {a: [-0.2, 0.18, 0.14], b: [-0.2, 0.18, 0.2], r1: 0.08, r2: 0.08}}
+  - {group: bits, mat: inside, cone: {a: [-0.2, 0.18, 0.18], b: [-0.2, 0.18, 0.22], r1: 0.03, r2: 0.03}}
+  - {group: bits, mat: steel, ellipsoid: {c: [0.08, 0.14, 0.16], r: [0.09, 0.06, 0.02]}}
+  - {group: bits, mat: steel, ellipsoid: {c: [0.16, 0.26, 0.16], r: [0.09, 0.06, 0.02]}}
+  - {group: bits, mat: wrench, cone: {a: [-0.26, 0.28, 0.21], b: [0.2, 0.08, 0.21], r1: 0.025, r2: 0.025}}
+  - {group: bits, mat: steel, box: {c: [0.24, 0.07, 0.21], half: [0.05, 0.035, 0.025]}}
+  - {group: bits, mat: rubber, box: {c: [0.38, 0.2, 0.1], half: [0.03, 0.12, 0.1]}}

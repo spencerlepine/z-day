@@ -1,0 +1,67 @@
+# A spring bear trap (1x1): a rusted leg-hold trap set open on the floor, its toothed jaws flat round the pan,
+# spring arms either side, chained to a stake — the doctor's tunnel traps. Static art (no damage trigger
+# yet). Walked over (`box: null`). Base for bear-trap-sprung.
+name: bear-trap
+description: A rusted bear trap set open on the floor, toothed jaws flat, chained to a stake.
+cells: [1, 1]
+foot: [8, 14]
+box: null
+shadow: null
+seed: 14
+render: {margin: 1, depth_jump: 0.12, inner_lines: "selout", ao: {"strength": 0.4, "threshold": 0.3}}
+
+materials:
+  stake:   {ramp: "lamp_post_rust"}
+  wire:    {ramp: "chain-link-steel", priority: 4}
+  grenade: {ramp: "shipping-container-olive", bands: [-0.5, -0.1, 0.45], priority: 3}
+  tape:    {ramp: "sign-trailhead-paper", bands: [-0.4, 0.0, 0.5], priority: 4}
+  can:     {ramp: "trash-can-steel"}
+  char:    {ramp: "campfire-char", bands: [-0.3, 0.2, 0.7]}
+  jaw:     {ramp: "cabin-iron", bands: [-0.3, 0.2, 0.7]}
+  rust:    {ramp: "lamp_post_rust"}
+  blood:   {ramp: "church-blood", bands: [-0.2, 0.5], priority: 3}
+  gun:     {ramp: "radio-panel", bands: [-0.3, 0.2, 0.7], priority: 2}
+  stock:   {ramp: "church-oak", bands: [-0.3, 0.2, 0.7], priority: 2}
+  block:   {ramp: "jersey_barrier_concrete"}
+  cord:    {ramp: "barn-twine", priority: 4}
+  shell:   {ramp: "fire-hydrant-red", priority: 3}
+
+groups:
+  stakes: {k: 0.0}
+  wire: {k: 0.0, join: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  # a rusted steel base plate with a spring arm either side, chained to a stake
+  - {group: "stakes", mat: "jaw", box: {"c": [0.0, 0.3, 0.015], "half": [0.08, 0.06, 0.015]}}
+  - {group: "stakes", mat: "rust", cone: {"a": [-0.12, 0.3, 0.03], "b": [-0.38, 0.3, 0.03], "r1": 0.03, "r2": 0.025}}
+  - {group: "stakes", mat: "rust", ellipsoid: {"c": [-0.38, 0.3, 0.03], "r": [0.04, 0.04, 0.03]}}
+  - {group: "stakes", mat: "rust", cone: {"a": [0.12, 0.3, 0.03], "b": [0.38, 0.3, 0.03], "r1": 0.03, "r2": 0.025}}
+  - {group: "stakes", mat: "rust", ellipsoid: {"c": [0.38, 0.3, 0.03], "r": [0.04, 0.04, 0.03]}}
+  - {group: "wire", mat: "jaw", cone: {"a": [0.0, 0.24, 0.02], "b": [0.116, 0.149, 0.02], "r1": 0.02, "r2": 0.02}}
+  - {group: "wire", mat: "jaw", cone: {"a": [0.116, 0.149, 0.02], "b": [0.222, 0.089, 0.02], "r1": 0.02, "r2": 0.02}}
+  - {group: "wire", mat: "jaw", cone: {"a": [0.222, 0.089, 0.02], "b": [0.32, 0.06, 0.02], "r1": 0.02, "r2": 0.02}}
+  - {group: "bits", mat: "stake", cone: {"a": [0.34, 0.05, 0.0], "b": [0.34, 0.05, 0.08], "r1": 0.03, "r2": 0.03}}
+  # the jaws set open flat, a ring of teeth round the pan
+  - {group: "wire", mat: "jaw", cone: {"a": [0.24, 0.3, 0.025], "b": [0.216, 0.387, 0.025], "r1": 0.025, "r2": 0.025}}
+  - {group: "wire", mat: "rust", cone: {"a": [0.24, 0.3, 0.025], "b": [0.18, 0.3, 0.06], "r1": 0.02, "r2": 0.012}}
+  - {group: "wire", mat: "jaw", cone: {"a": [0.216, 0.387, 0.025], "b": [0.15, 0.456, 0.025], "r1": 0.025, "r2": 0.025}}
+  - {group: "wire", mat: "jaw", cone: {"a": [0.15, 0.456, 0.025], "b": [0.053, 0.495, 0.025], "r1": 0.025, "r2": 0.025}}
+  - {group: "wire", mat: "rust", cone: {"a": [0.15, 0.456, 0.025], "b": [0.112, 0.417, 0.06], "r1": 0.02, "r2": 0.012}}
+  - {group: "wire", mat: "jaw", cone: {"a": [0.053, 0.495, 0.025], "b": [-0.053, 0.495, 0.025], "r1": 0.025, "r2": 0.025}}
+  - {group: "wire", mat: "jaw", cone: {"a": [-0.053, 0.495, 0.025], "b": [-0.15, 0.456, 0.025], "r1": 0.025, "r2": 0.025}}
+  - {group: "wire", mat: "rust", cone: {"a": [-0.053, 0.495, 0.025], "b": [-0.04, 0.446, 0.06], "r1": 0.02, "r2": 0.012}}
+  - {group: "wire", mat: "jaw", cone: {"a": [-0.15, 0.456, 0.025], "b": [-0.216, 0.387, 0.025], "r1": 0.025, "r2": 0.025}}
+  - {group: "wire", mat: "jaw", cone: {"a": [-0.216, 0.387, 0.025], "b": [-0.24, 0.3, 0.025], "r1": 0.025, "r2": 0.025}}
+  - {group: "wire", mat: "rust", cone: {"a": [-0.216, 0.387, 0.025], "b": [-0.162, 0.365, 0.06], "r1": 0.02, "r2": 0.012}}
+  - {group: "wire", mat: "jaw", cone: {"a": [-0.24, 0.3, 0.025], "b": [-0.216, 0.213, 0.025], "r1": 0.025, "r2": 0.025}}
+  - {group: "wire", mat: "jaw", cone: {"a": [-0.216, 0.213, 0.025], "b": [-0.15, 0.144, 0.025], "r1": 0.025, "r2": 0.025}}
+  - {group: "wire", mat: "rust", cone: {"a": [-0.216, 0.213, 0.025], "b": [-0.162, 0.235, 0.06], "r1": 0.02, "r2": 0.012}}
+  - {group: "wire", mat: "jaw", cone: {"a": [-0.15, 0.144, 0.025], "b": [-0.053, 0.105, 0.025], "r1": 0.025, "r2": 0.025}}
+  - {group: "wire", mat: "jaw", cone: {"a": [-0.053, 0.105, 0.025], "b": [0.053, 0.105, 0.025], "r1": 0.025, "r2": 0.025}}
+  - {group: "wire", mat: "rust", cone: {"a": [-0.053, 0.105, 0.025], "b": [-0.04, 0.154, 0.06], "r1": 0.02, "r2": 0.012}}
+  - {group: "wire", mat: "jaw", cone: {"a": [0.053, 0.105, 0.025], "b": [0.15, 0.144, 0.025], "r1": 0.025, "r2": 0.025}}
+  - {group: "wire", mat: "jaw", cone: {"a": [0.15, 0.144, 0.025], "b": [0.216, 0.213, 0.025], "r1": 0.025, "r2": 0.025}}
+  - {group: "wire", mat: "rust", cone: {"a": [0.15, 0.144, 0.025], "b": [0.112, 0.183, 0.06], "r1": 0.02, "r2": 0.012}}
+  - {group: "wire", mat: "jaw", cone: {"a": [0.216, 0.213, 0.025], "b": [0.24, 0.3, 0.025], "r1": 0.025, "r2": 0.025}}
+  - {group: "bits", mat: "rust", ellipsoid: {"c": [0.0, 0.3, 0.03], "r": [0.09, 0.07, 0.015]}}

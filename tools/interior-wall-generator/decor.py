@@ -650,6 +650,104 @@ DECOR = [
     ('decon_door', ('pier_face_start', 'pier_face_end'), 874),
     ('kennel_cages', ('wall_run_north',), 876),
     ('kennel_cages_open', ('wall_run_north',), 877),
+    # Sludge pipeline galleries (on `tunnel-rock` / `bunker-concrete` / `bunker-steel`; slots firstgid+960..979): the
+    # `pipe_run_sludge` family on a network's face START row (a network `strips` run with `west` / `east` / `single`
+    # ends and `inner` valve / leaking cells; the end drops on down the face END via `decor.continueDownMass`), a
+    # caged tunnel work lamp (+ dead) and a stencilled distance-marker plate pointing the way to the lab.
+    ('pipe_run_sludge', ('mass_face_start',), 960),
+    ('pipe_run_sludge_west', ('mass_face_start', 'mass_face_start_west', 'face_end_west'), 961),
+    ('pipe_run_sludge_east', ('mass_face_start', 'mass_face_start_east', 'face_end_east'), 964),
+    ('pipe_run_sludge_single', ('mass_face_start', 'mass_face_start_west', 'mass_face_start_east', 'face_end_west', 'face_end_east'), 967),
+    ('pipe_run_sludge_leaking', ('mass_face_start',), 972),
+    ('pipe_run_sludge_valve', ('mass_face_start',), 973),
+    ('tunnel_lamp', ('wall_run_north', 'mass_face_start'), 974),
+    ('tunnel_lamp_dead', ('wall_run_north', 'mass_face_start'), 976),
+    ('distance_marker', ('wall_run_north', 'mass_face_start'), 978),
+
+    # Mine / cave tunnel (`mine-rock`; slots firstgid+903..939), on a network's face START row (+ the face END under
+    # it via `decor.continueDownMass`) and the 1-high run: the timber post-and-lintel `timber_support` set against the
+    # rock (+ `_broken`: lintel cracked and sagging, a post snapped), the `timber_frame` jamb round every door / exit
+    # slot (a network `doorTrim`, like `bulkhead_frame`), quartz `ore_vein` seams (+ `_glint`, gold catching the
+    # light), a `water_seep` from a fissure, a plank DANGER / KEEP OUT `mine_warning_sign`; and mass face START twins
+    # of the root cellar's `root_tendrils` / `root_tendrils_hanging` and the boathouse's `lantern_hook`.
+    ('timber_support', ('mass_face_start', 'face_end', 'wall_run_north'), 903),
+    ('timber_support_broken', ('mass_face_start', 'face_end', 'wall_run_north'), 906),
+    ('timber_frame', ('mass_face_start_east', 'mass_face_start_west', 'face_end_east', 'face_end_west',
+                      'pier_face_start', 'pier_face_end', 'wall_run_north_end_east', 'wall_run_north_west_end_faced'), 909),
+    ('ore_vein', ('mass_face_start', 'mass_face_start_west', 'mass_face_start_east', 'wall_run_north'), 917),
+    ('ore_vein_glint', ('mass_face_start', 'mass_face_start_west', 'mass_face_start_east', 'wall_run_north'), 921),
+    ('water_seep', ('mass_face_start', 'mass_face_start_west', 'mass_face_start_east', 'wall_run_north'), 925),
+    ('mine_warning_sign', ('mass_face_start', 'wall_run_north'), 929),
+    ('root_tendrils', ('mass_face_start', 'mass_face_start_west', 'mass_face_start_east'), 931),
+    ('root_tendrils_hanging', ('mass_face_start', 'mass_face_start_west', 'mass_face_start_east'), 934),
+    ('lantern_hook', ('mass_face_start', 'mass_face_start_west', 'mass_face_start_east'), 937),
+    # Ventilation crawl network (on `duct-steel`; slots firstgid+940..957, all on a network's face START row): the
+    # inline duct fan behind its guard, spinning (+ dead: stopped, a blade snapped, the guard bent), a flanged duct
+    # joint band (its face END twin via `decor.continueDownMass`), a side louver, a crumpled panel, claw marks raked
+    # down the sheet, a screwed access hatch (+ open, hanging off its hinge) and lamplight leaking through a split
+    # seam from a room beside. And the bunker side's closed louvered wall-vent grille (slots 980..983), the dressing
+    # beside the real `wall_vent` interactable on `bunker-steel` / `bunker-concrete` / `clinical` walls.
+    ('fan_unit', ('mass_face_start', 'mass_face_start_west', 'mass_face_start_east'), 940),
+    ('fan_unit_dead', ('mass_face_start', 'mass_face_start_west', 'mass_face_start_east'), 943),
+    ('duct_seam', ('mass_face_start', 'face_end'), 946),
+    ('duct_louver', ('mass_face_start',), 948),
+    ('duct_dent', ('mass_face_start', 'mass_face_start_west', 'mass_face_start_east'), 949),
+    ('duct_scratches', ('mass_face_start', 'mass_face_start_west', 'mass_face_start_east'), 952),
+    ('duct_access_panel', ('mass_face_start',), 955),
+    ('duct_access_panel_open', ('mass_face_start',), 956),
+    ('duct_light_slot', ('mass_face_start',), 957),
+    ('wall_vent_cover', ('wall_run_north', 'mass_face_start', 'mass_face_start_west', 'mass_face_start_east'), 980),
+    # Tentacle infection (lab / bunker reskin, `CONFIG.infection.walls`; reused by the boss lair at level 3; slots
+    # firstgid+644..668): tentacles burst through the wall (`small` / `medium` / 2-cell `large`, `decor.continueDown`),
+    # biomass climbing a wall corner (`biomass_corner` on a network's face START ends + the face END under them;
+    # `_west` / `_east` twins on the 1-high run + `face_end`), mucus `ooze_drip` from under the cap, a `pustule_wall`
+    # cluster and pulsing `vein_spread` (tiles edge to edge along a run). Any material; at its worst on `bunker-infested`.
+    ('tentacle_burst_small', ('wall_run_north', 'mass_face_start'), 644),
+    ('tentacle_burst_medium', ('wall_run_north', 'mass_face_start'), 646),
+    ('tentacle_burst_large', ('wall_run_north', 'face_end', 'mass_face_start'), 648),
+    ('biomass_corner', ('mass_face_start_west', 'mass_face_start_east', 'face_end_west', 'face_end_east'), 651),
+    ('biomass_corner_west', ('wall_run_north', 'face_end'), 655),
+    ('biomass_corner_east', ('wall_run_north', 'face_end'), 657),
+    ('ooze_drip', ('wall_run_north', 'face_end', 'mass_face_start'), 659),
+    ('pustule_wall', ('wall_run_north', 'mass_face_start'), 662),
+    ('vein_spread', ('wall_run_north', 'face_end', 'mass_face_start', 'mass_face_start_west', 'mass_face_start_east'), 664),
+    # Level 4 — Boss lair ("brain hub"; on `bunker-infested` / `tunnel-rock`; slots firstgid+984..999 and 538..541,
+    # 576..579), on a network's face START row (+ the face END under it via `decor.continueDownMass`): the riveted,
+    # flesh-gripped `boss_door` shutter three cells wide and two tall (`_west` / middle / `_east`; sealed, the brain's
+    # eye lit red; `boss_door_half` stopped half down over the dark, the eye sludge-green), `boss_door_open` its jambs
+    # round a slot wound open (a network `doorTrim`), and the glowing `vein_radiate` trunks radiating along the arena
+    # walls from the pool (a network `strips` run; `_awakened` lit hot once the boss wakes).
+    ('boss_door_west', ('mass_face_start', 'face_end'), 984),
+    ('boss_door', ('mass_face_start', 'face_end'), 986),
+    ('boss_door_east', ('mass_face_start', 'face_end'), 988),
+    ('boss_door_half_west', ('mass_face_start', 'face_end'), 990),
+    ('boss_door_half', ('mass_face_start', 'face_end'), 992),
+    ('boss_door_half_east', ('mass_face_start', 'face_end'), 994),
+    ('boss_door_open', ('mass_face_start_east', 'mass_face_start_west', 'face_end_east', 'face_end_west'), 996),
+    ('vein_radiate', ('mass_face_start', 'mass_face_start_west', 'mass_face_start_east', 'face_end'), 576),
+    ('vein_radiate_awakened', ('mass_face_start', 'mass_face_start_west', 'mass_face_start_east', 'face_end'), 538),
+    # Sewer network (on `sewer-brick` / `sewer-brick-arch`; slots firstgid+726..736, 748..762 and 783..800), on a network's face
+    # START row (+ the face END under it via `decor.continueDownMass`) and the 1-high run: the barred `grate_gate` over a
+    # dark culvert (+ `_locked`: chained and padlocked; `_pried`: bars wrenched apart, the lock rail snapped), two cells
+    # tall; `grate_gate_open`, the gate swung back as the jamb of every tunnel slot (a network `doorTrim`); a dripping
+    # cast-iron `drip_pipe` stub, the storm drain's `outfall_pipe` mouth pouring into the tunnel, `rusted_rungs` up a
+    # wall; `slime_streaks` from the vault, the cast-iron `water_main` along the face top (a network `strips` run, `_west`
+    # / `_east` wall flanges; + `_leaking`), `sewer_stencil_storm` / `_main` section stencils (SD / ML) and a
+    # `void_breach` knocked through the brick onto the dark.
+    ('grate_gate', ('wall_run_north', 'mass_face_start', 'face_end'), 748),
+    ('grate_gate_locked', ('wall_run_north', 'mass_face_start', 'face_end'), 751),
+    ('grate_gate_pried', ('wall_run_north', 'mass_face_start', 'face_end'), 754),
+    ('grate_gate_open', ('mass_face_start_east', 'mass_face_start_west', 'face_end_east', 'face_end_west',
+                         'pier_face_start', 'pier_face_end'), 757),
+    ('drip_pipe', ('wall_run_north', 'mass_face_start', 'mass_face_start_west', 'mass_face_start_east', 'face_end'), 726),
+    ('outfall_pipe', ('wall_run_north', 'mass_face_start', 'face_end'), 731),
+    ('rusted_rungs', ('wall_run_north', 'mass_face_start', 'face_end'), 734),
+    ('slime_streaks', ('wall_run_north', 'mass_face_start', 'mass_face_start_west', 'mass_face_start_east'), 783),
+    ('water_main', ('mass_face_start', 'mass_face_start_west', 'mass_face_start_east'), 787),
+    ('water_main_leaking', ('mass_face_start', 'mass_face_start_west', 'mass_face_start_east'), 790),
+    ('sewer_stencil_storm', ('mass_face_start', 'mass_face_start_west', 'mass_face_start_east'), 793),
+    ('sewer_stencil_main', ('mass_face_start', 'mass_face_start_west', 'mass_face_start_east'), 796),
+    ('void_breach', ('wall_run_north', 'mass_face_start'), 799),
 ]
 
 PIPE = [(92, 86, 78), (120, 112, 100), (68, 62, 56)]  # body, highlight, shadow
@@ -9726,9 +9824,1432 @@ def level_stencil(img, cell, seed):
                 img[y, x] = (*_mix(tuple(int(v) for v in img[y, x][:3]), paint, 0.3), 255)
 
 
+def tunnel_lamp(img, cell, seed, dead):
+    """A caged tunnel work lamp off a riveted wall bracket: the plate, a short stem, the reflector rim and a wire
+    cage round the bulb, its warm light pooled on the rock. Dead: the bulb smashed to a dark socket and a shard,
+    the cage's foot bent down at one side, the feed wire cut and hanging, no light."""
+    bx0, bx1, by0, by1 = face_box(cell)
+    cx, cy = 8, by0 + 6
+    if not dead:
+        for y in range(by0, by1 + 1):
+            for x in range(T):
+                r = ((x - cx) ** 2 + ((y - cy) * 1.2) ** 2) ** 0.5
+                if r < 7:
+                    glow_tint(img, cell, x, y, STRIP_LAMP['lit'][2], 0.5 * (1 - r / 7))
+    rect(img, cell, 6, by0, 10, by0 + 1, CONDUIT[0])  # the bracket plate
+    rect(img, cell, 6, by0, 10, by0, CONDUIT[1])
+    put(img, cell, 6, by0 + 1, NAIL)
+    put(img, cell, 10, by0 + 1, NAIL)
+    put(img, cell, 8, by0 + 2, CONDUIT[2])  # the stem
+    put(img, cell, 8, by0 + 3, CONDUIT[2])
+    rect(img, cell, 6, by0 + 4, 10, by0 + 4, CONDUIT[1])  # the reflector rim
+    lens = STRIP_LAMP['lit']
+    for y in range(by0 + 5, by0 + 9):
+        for x in range(7, 10):
+            put(img, cell, x, y, LAMP_DARK[0] if dead else lens[1] if (x, y) == (8, by0 + 6) else lens[0])
+    if dead:
+        put(img, cell, 7 + ihash('shard', seed) % 3, by0 + 7, LAMP_DARK[1])
+    for y in range(by0 + 5, by0 + 10):  # the cage's side bars and its middle wire
+        put(img, cell, 6, y, IRON[0])
+        put(img, cell, 10, y + (1 if dead and y == by0 + 9 else 0), IRON[0])
+    for x in range(7, 10):
+        put(img, cell, x, by0 + 7, IRON[1])
+    for x in range(6, 11):
+        put(img, cell, x, by0 + 9 + (1 if dead and x >= 9 else 0), IRON[0])
+        face_darken(img, cell, x + 1, by0 + 10 + (1 if dead and x >= 9 else 0), 0.8)
+    for y in range(by0, by0 + 10):
+        face_darken(img, cell, 11, y, 0.82)
+    if dead:
+        for y in range(by0 + 2, by0 + 6 + ihash('wire', seed) % 3):
+            put(img, cell, 12, y, CONDUIT[2])
+
+
+def distance_marker(img, cell, seed):
+    """A stencilled tunnel distance-marker plate bolted to the wall: safety yellow, a black header strip (its
+    lettering broken dashes), a black arrow pointing on down the gallery, the distance stencilled under it in
+    black dashes, a bolt in each top corner."""
+    bx0, bx1, by0, by1 = face_box(cell)
+    x0, x1, y0, y1 = 3, 12, by0 + 1, by0 + 8
+    for y in range(y0, y1 + 1):
+        for x in range(x0, x1 + 1):
+            put(img, cell, x, y, SIGN_BLACK if y == y0 else SIGN_YELLOW[1] if x == x1 or y == y1 else SIGN_YELLOW[0])
+    for x in range(x0 + 2, x1 - 1, 2):
+        if ihash('letter', seed, x) % 4:
+            put(img, cell, x, y0, SIGN_YELLOW[1])
+    ay = y0 + 3
+    for x in range(x0 + 2, x1 - 1):
+        put(img, cell, x, ay, SIGN_BLACK)
+    for d in (1, 2):
+        put(img, cell, x1 - 2 - d, ay - d, SIGN_BLACK)
+        put(img, cell, x1 - 2 - d, ay + d, SIGN_BLACK)
+    for x in range(x0 + 2, x1 - 2):
+        if ihash('digit', seed, x) % 3:
+            put(img, cell, x, y1 - 1, SIGN_BLACK)
+    put(img, cell, x0, y0, NAIL)
+    put(img, cell, x1, y0, NAIL)
+    for y in range(y0 + 1, y1 + 2):
+        face_darken(img, cell, x1 + 1, y, 0.8)
+    for x in range(x0 + 1, x1 + 2):
+        face_darken(img, cell, x, y1 + 1, 0.8)
+
+
+TIMBER = [(122, 94, 64), (150, 120, 84), (82, 62, 42), (104, 80, 54), (48, 38, 28)]  # body, lit edge, shadow side, grain, end-grain / split
+ORE = [(186, 182, 168), (150, 146, 134), (120, 86, 58), (196, 162, 78), (238, 222, 150), (96, 120, 104)]  # quartz, its shade, rusty ore, gold fleck, glint, copper green
+SEEP = [(58, 56, 52), (122, 134, 132), (168, 172, 156), (44, 46, 46)]  # wet rock (shade factor colour), wet glint, mineral crust, the puddle at the foot
+DANGER_SIGN = [(140, 112, 80), (112, 88, 62), (70, 54, 38), (150, 52, 40), (206, 196, 170), (40, 34, 30)]  # plank, its grain, seam, faded red band, white paint, black paint
+
+
+def mine_depth(cell):
+    """The wall depth offset of a mine decor piece: 16 on a face END (it continues the START cell above)."""
+    return 16 if cell.name.startswith(('face_end', 'pier_face_end')) else 0
+
+
+def timber_post(img, cell, cols, y, seed, key):
+    """One row of a squared timber post across `cols` (west to east): lit west edge, body with grain, shadowed east."""
+    for i, x in enumerate(cols):
+        c = TIMBER[1] if i == 0 else TIMBER[2] if i == len(cols) - 1 else TIMBER[3] if ihash(key, seed, x, y // 3) % 4 == 0 else TIMBER[0]
+        put(img, cell, x, y, c)
+    face_darken(img, cell, cols[-1] + 1, y, 0.7)
+
+
+def timber_support(img, cell, seed, broken):
+    """A mine's post-and-lintel set against the rock: two squared posts, a lintel (cap) beam across their heads
+    under the wall top with wedges driven in over it, the posts' foot blocks on the floor of a face END
+    (`decor.continueDownMass` / `continueDown`). Broken: the lintel cracked through and sagging in the middle, its
+    split ends hanging, the east post snapped and kicked askew, splinters and rock spilled through the gap."""
+    off = mine_depth(cell)
+    sag = (lambda x: max(0, 2 - abs(x - 8) // 2)) if broken else (lambda x: 0)
+    for y in range(T):
+        Y = y + off
+        if Y < 6:
+            continue
+        if Y == 6 and off == 0:
+            # The lintel across the post heads (sagging on a broken set: split in the middle, a dark gap
+            # where it dropped away from the rock), its shadow under it.
+            for x in range(1, 15):
+                s = sag(x)
+                for yy in range(6, 6 + s):
+                    face_darken(img, cell, x, yy, 0.55)
+                for r in range(4):
+                    c = TIMBER[1] if r == 0 else TIMBER[2] if r == 3 else TIMBER[0]
+                    if broken and x in (8, 9) and (r + x) % 2 == 0:
+                        c = TIMBER[4]
+                    elif not broken and r == 0 and x in (3, 7, 11):
+                        c = TIMBER[4]  # a wedge driven in over the beam
+                    put(img, cell, x, 6 + s + r, c)
+                face_darken(img, cell, x, 10 + s, 0.68)
+        if Y <= 9 and off == 0:
+            continue
+        for side, cols in (('w', (1, 2, 3)), ('e', (12, 13, 14))):
+            if broken and side == 'e' and Y >= 18:
+                lean = (Y - 18) // 5
+                if Y in (18, 19):
+                    for x in cols:
+                        put(img, cell, x - (1 if Y == 19 and x == 12 else 0), y, TIMBER[4] if (x + Y) % 2 else TIMBER[1])
+                    continue
+                c = tuple(x + lean for x in cols)
+                timber_post(img, cell, [x for x in c if x <= 14], y, seed, 'tpost')
+                continue
+            timber_post(img, cell, list(cols), y, seed, 'tpost')
+        if Y >= 28:
+            for x in list(range(0, 5)) + list(range(11, 16)):
+                if Y == 28 and x in (0, 4, 11, 15):
+                    continue
+                put(img, cell, x, y, TIMBER[2] if Y == 30 else TIMBER[3])
+    if broken and off:
+        for x, Y in ((9, 27), (10, 28), (8, 29), (10, 30), (11, 30), (9, 30)):
+            put(img, cell, x, Y - off, TIMBER[ihash('splint', seed, x) % 2 * 3 + 1] if x % 2 else ORE[1])
+
+
+def timber_frame(img, cell, seed):
+    """The squared timber frame round a mine's door / exit slot, on the face START either side and the face END
+    under it (a network `doorTrim`, `decor.continueDownMass`): a heavy post along the opening's edge, the lintel's
+    end resting on it under the wall top with a wedge, the post's foot block on the floor; a rusted bolt plate.
+    A one-cell stub beside a slot (a pier's face) is framed as one post on both edges, the lintel across it."""
+    off = mine_depth(cell)
+    if cell.name.startswith('pier'):
+        cols = [x for x in range(T) if face_span(cell, x)]
+        for y in range(T):
+            Y = y + off
+            if Y < 6:
+                continue
+            if Y <= 9:
+                for x in cols:
+                    put(img, cell, x, y, TIMBER[1] if Y == 6 else TIMBER[2] if Y == 9 else TIMBER[0])
+                continue
+            timber_post(img, cell, cols[:4], y, seed, 'fpost')
+            post = cols[-4:]
+            for i, x in enumerate(post):
+                put(img, cell, x, y, TIMBER[1] if i == 0 else TIMBER[2] if i == 3 else TIMBER[0])
+            if Y == 10:
+                for x in cols[4:-4]:
+                    face_darken(img, cell, x, y, 0.7)
+        return
+    slot_east = 'east' in cell.name
+    cols = sorted([x for x in range(T) if face_span(cell, x)], reverse=slot_east)
+    for y in range(T):
+        Y = y + off
+        if Y < 6:
+            continue
+        for k, x in enumerate(cols):
+            if Y <= 9 and k <= 9:  # the lintel's end on the post
+                c = TIMBER[1] if Y == 6 else TIMBER[2] if Y == 9 else TIMBER[4] if k == 9 else TIMBER[0]
+                if Y == 6 and k == 6:
+                    c = TIMBER[4]
+                put(img, cell, x, y, c)
+            elif Y == 10 and 4 <= k <= 9:
+                face_darken(img, cell, x, y, 0.68)
+            elif Y >= 28 and k <= 5:
+                put(img, cell, x, y, TIMBER[2] if Y == 30 or k == 5 else TIMBER[3])
+            elif k <= 3:
+                # Post: the opening-side edge in shadow, the face lit, grain, shadow cast on the rock beside it.
+                c = TIMBER[2] if k == 0 else TIMBER[1] if k == 1 else TIMBER[3] if ihash('fgrain', seed, k, Y // 3) % 3 == 0 else TIMBER[0]
+                if (k, Y % 16) in ((2, 13), (2, 14)):
+                    c = IRON[0] if Y % 16 == 13 else IRON[1]  # a bolt through the post
+                put(img, cell, x, y, c)
+            elif k == 4:
+                face_darken(img, cell, x, y, 0.72)
+
+
+def ore_vein(img, cell, seed, glint):
+    """A mineral seam through the rock: a pale quartz band wandering across the face (kept off the joining
+    columns), rusty ore and a green copper stain along its edges, the odd fleck of gold. Glint: the seam rich
+    with gold flecks, a few catching the light in bright four-point sparkles."""
+    bx0, bx1, by0, by1 = face_box(cell)
+    y = by0 + 2 + ihash('vy', seed) % max(1, by1 - by0 - 5)
+    slope = 1 if ihash('slope', seed) % 2 else -1
+    pts = []
+    for x in range(2, 14):
+        if ihash('step', seed, x) % 3 == 0:
+            y = max(by0 + 1, min(by1 - 2, y + slope))
+        if ihash('turn', seed, x) % 7 == 0:
+            slope = -slope
+        pts.append((x, y))
+        put(img, cell, x, y, ORE[0])
+        put(img, cell, x, y + 1, ORE[1] if ihash('w', seed, x) % 3 else ORE[0])
+        put(img, cell, x, y - 1, ORE[2] if ihash('rust', seed, x) % 3 == 0 else ORE[5] if ihash('cu', seed, x) % 5 == 0 else tuple(int(v) for v in img[y - 1, x][:3]) if 0 <= y - 1 < T else ORE[1])
+        face_darken(img, cell, x, y + 2, 0.82)
+    bx, by = pts[ihash('branch', seed) % 6 + 3]
+    for k in range(1, 4):  # a thin branch off it
+        put(img, cell, bx + k, by + k * (1 if by < by1 - 4 else -1), ORE[1])
+    for i, (x, yy) in enumerate(pts):
+        if ihash('gold', seed, x) % (2 if glint else 5) == 0:
+            put(img, cell, x, yy, ORE[3])
+    if glint:
+        for i in (2, 6, 10):
+            if i < len(pts):
+                x, yy = pts[(i + ihash('spark', seed) % 2) % len(pts)]
+                put(img, cell, x, yy, ORE[4])
+                for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                    if 2 <= x + dx <= 13:
+                        glow_tint(img, cell, x + dx, yy + dy, ORE[4], 0.6)
+
+
+def water_seep(img, cell, seed):
+    """Groundwater seeping from a fissure under the wall top: a pale mineral crust along the crack, dark wet
+    streaks running down the rock from it with a glistening line in each, beaded drips, a dark puddle stain at
+    a face's foot. Columns 0-1 and 14-15 are left alone so the piece joins plain rock."""
+    bx0, bx1, by0, by1 = face_box(cell)
+    for x in range(3, 13):
+        put(img, cell, x, by0, SEEP[2] if ihash('crust', seed, x) % 3 else SEEP[0])
+    for x in range(3, 13):
+        if ihash('streak', seed, x) % 5 > 1:
+            continue
+        n = 4 + ihash('len', seed, x) % max(1, by1 - by0 - 3)
+        for y in range(by0 + 1, min(by1 + 1, by0 + 1 + n)):
+            face_darken(img, cell, x, y, 0.62)
+            face_darken(img, cell, x + 1, y, 0.82)
+            if (y + x + ihash('wet', seed, x)) % 7 == 0:
+                put(img, cell, x, y, SEEP[1])
+        put(img, cell, x, min(by1, by0 + n), SEEP[1])
+    if cell.name.startswith(('face_end', 'pier_face_end')) or cell.name == 'wall_run_north':
+        for x in range(3, 13):
+            if ihash('pool', seed, x) % 3:
+                face_darken(img, cell, x, by1, 0.6)
+
+
+def mine_warning_sign(img, cell, seed):
+    """A hand-painted warning board nailed to the rock: two weathered planks, a faded red band across the top with
+    broken white lettering (DANGER), black dashes under it on the bare wood (KEEP OUT), a nail at each corner and
+    a split down one plank."""
+    bx0, bx1, by0, by1 = face_box(cell)
+    plank, grain, seam, red, white, black = DANGER_SIGN
+    x0, x1 = 2, 13
+    y0 = by0 + 1
+    y1 = min(by1 - 1, y0 + 7)
+    for y in range(y0, y1 + 1):
+        for x in range(x0, x1 + 1):
+            c = seam if y == (y0 + y1) // 2 + 1 else grain if ihash('sgrain', seed, x // 3, y) % 4 == 0 else plank
+            if y0 + 1 <= y <= y0 + 3 and x0 + 1 <= x <= x1 - 1:
+                c = red
+                if y == y0 + 2 and x % 2 == 0 and ihash('letter', seed, x) % 4:
+                    c = white
+            put(img, cell, x, y, c)
+    for x in range(x0 + 2, x1 - 1):
+        if x % 3 != 1 and ihash('ink', seed, x) % 5:
+            put(img, cell, x, y1 - 1, black)
+    sx = x0 + 3 + ihash('split', seed) % 6
+    for y in range(y1 - 2, y1 + 1):
+        put(img, cell, sx + (y % 2), y, seam)
+    for x, y in ((x0, y0), (x1, y0), (x0, y1), (x1, y1)):
+        put(img, cell, x, y, NAIL)
+    for y in range(y0 + 1, y1 + 2):
+        face_darken(img, cell, x1 + 1, y, 0.75)
+    for x in range(x0 + 1, x1 + 2):
+        face_darken(img, cell, x, y1 + 1, 0.75)
+
+
+DUCT_DARK = [(16, 18, 22), (28, 31, 36), (46, 50, 56)]  # the dark down the duct, its dim rim, a far glint
+DUCT_FAN = [(86, 90, 96), (138, 144, 150), (52, 56, 62), (20, 22, 26), (150, 154, 160), (96, 100, 108), (186, 190, 194), (172, 176, 180)]  # housing, lit edge, shadow, throat, blade, blade blur, hub, guard wire
+DUCT_BARE = [(212, 216, 220), (62, 64, 70)]  # metal scraped bright, the groove's dark lip
+DUCT_LIGHT = [(242, 226, 172), (206, 182, 126), (236, 212, 150)]  # the slit's core, its edge, the glow it throws
+DUCT_GRILLE = [(150, 154, 158), (112, 116, 122), (70, 74, 80), (26, 28, 32)]  # frame lit, frame / slat, shadow, the dark behind
+
+
+def _px(img, x, y):
+    return tuple(int(v) for v in img[y, x][:3])
+
+
+def fan_unit(img, cell, seed, dead):
+    """An inline duct fan behind its guard, filling the face: a square steel housing ring with a bolt at each
+    corner, the dark round throat inside, the blades a spinning blur — a pale disc swept by four faint blade
+    streaks round a lit hub — the guard's wire ring and cross over it. Dead: stopped, three crisp blades (the
+    fourth snapped to a stub), the guard ring bent in, rust bleeding from the hub, a cobweb across a corner."""
+    housing, lit, dark, throat, blade, blur, hub, guard = DUCT_FAN
+    _, _, by0, by1 = face_box(cell)
+    x0, x1, y0 = 3, 12, max(by0, 6)
+    y1 = min(by1 - 1, y0 + 9)
+    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+    rect(img, cell, x0, y0, x1, y1, housing)
+    rect(img, cell, x0, y0, x1, y0, lit)
+    rect(img, cell, x0, y0, x0, y1, lit)
+    rect(img, cell, x1, y0 + 1, x1, y1, dark)
+    rect(img, cell, x0 + 1, y1, x1, y1, dark)
+    phase = ihash('fan', seed) % 8 / 8
+    broken = ihash('snap', seed) % 4
+    gap = ihash('bent', seed) % 4 * math.pi / 2
+    for y in range(y0 + 1, y1):
+        for x in range(x0 + 1, x1):
+            r = math.hypot(x - cx, y - cy)
+            if r > 4.1:
+                continue
+            a = math.atan2(y - cy, x - cx)
+            f = (a / (2 * math.pi) * 4 + phase) % 1
+            if r < 1.2:
+                c = hub
+            elif r > 3.5:
+                c = throat
+            elif dead:
+                k = int((a / (2 * math.pi) * 4 + phase) % 4)
+                c = shade(blade, 0.8 + 0.08 * (3.5 - r)) if f < 0.3 and (k != broken or r < 2) else throat
+            else:
+                c = _mix(_mix(throat, blur, 0.75 - 0.08 * r), blade, 0.45 if f < 0.16 else 0.0)
+            ring = 2.4 <= r <= 3.0
+            if ring and dead and abs((a - gap + math.pi) % (2 * math.pi) - math.pi) < 0.6:
+                ring = False
+            if ring or (not dead and 1.2 <= r <= 3.5 and (x == int(cx) or y == int(cy))):
+                c = guard if ring else shade(guard, 0.82)
+            put(img, cell, x, y, c)
+    if dead:
+        ga = gap
+        put(img, cell, int(round(cx + 1.9 * math.cos(ga))), int(round(cy + 1.9 * math.sin(ga))), shade(guard, 0.85))
+        for y in range(int(cy) + 1, y1 + 2):
+            glow_tint(img, cell, int(cx) + 1, y, RUST, 0.55 - 0.08 * (y - cy))
+        for k in range(3):
+            put(img, cell, x0 + 1 + k, y0 + 3 - k, COBWEB)
+        put(img, cell, x0 + 1, y0 + 1, COBWEB)
+        put(img, cell, x0 + 2, y0 + 2, shade(COBWEB, 0.85))
+    for bx, by in ((x0 + 1, y0 + 1), (x1 - 1, y0 + 1), (x0 + 1, y1 - 1), (x1 - 1, y1 - 1)):
+        if not (dead and (bx, by) == (x0 + 1, y0 + 1)):
+            put(img, cell, bx, by, lit)
+    for y in range(y0 + 1, y1 + 2):
+        face_darken(img, cell, x1 + 1, y, 0.78)
+    for x in range(x0 + 1, x1 + 2):
+        face_darken(img, cell, x, y1 + 1, 0.8)
+
+
+def duct_seam(img, cell, seed):
+    """A flanged duct joint: a raised bolted band down the whole face (lit west lip, the band, its dark east
+    edge and the shadow it casts), a bolt head every 3 rows. Runs off the face top and foot, so a face END
+    under it carries on (`decor.continueDownMass`)."""
+    for y in range(T):
+        if cell.c[y, 7] != FACE:
+            continue
+        put(img, cell, 6, y, shade(_px(img, 6, y), 1.24))
+        put(img, cell, 7, y, shade(_px(img, 7, y), 1.08))
+        put(img, cell, 8, y, shade(_px(img, 8, y), 1.02))
+        put(img, cell, 9, y, shade(_px(img, 9, y), 0.62))
+        face_darken(img, cell, 10, y, 0.84)
+        if y % 3 == 1:
+            put(img, cell, 7, y, shade(_px(img, 7, y), 1.25))
+            put(img, cell, 8, y, shade(_px(img, 8, y), 0.8))
+
+
+def duct_louver(img, cell, seed):
+    """A side louver let into the duct: a pressed steel frame, five angled blades (each a lit upper edge over its
+    shadowed underside), the dark of the next duct through the gaps, the frame's shadow on the sheet."""
+    lit, frame, shadow, behind = DUCT_GRILLE
+    _, _, by0, by1 = face_box(cell)
+    x0, x1, y0, y1 = 3, 12, by0 + 1, by1 - 2
+    rect(img, cell, x0, y0, x1, y1, frame)
+    rect(img, cell, x0, y0, x1, y0, lit)
+    rect(img, cell, x0, y0, x0, y1, lit)
+    rect(img, cell, x1, y0 + 1, x1, y1, shadow)
+    rect(img, cell, x0 + 1, y1, x1, y1, shadow)
+    for y in range(y0 + 1, y1):
+        for x in range(x0 + 1, x1):
+            row = (y - y0 - 1) % 2
+            put(img, cell, x, y, shade(lit, 0.92) if row == 0 else behind if x > x0 + 1 else shadow)
+    for y in range(y0 + 1, y1 + 2):
+        face_darken(img, cell, x1 + 1, y, 0.8)
+    for x in range(x0 + 1, x1 + 2):
+        face_darken(img, cell, x, y1 + 1, 0.8)
+
+
+def duct_dent(img, cell, seed):
+    """A crumpled panel: something heavy slammed the sheet in — a dished bowl shadowed on its upper-west side,
+    lit on its lower-east, a lit ridge round its upper rim, creases radiating out of its deepest point."""
+    _, _, by0, by1 = face_box(cell)
+    cx = 5.5 + ihash('dent', seed) % 5
+    cy = (by0 + by1) / 2 + ihash('denty', seed) % 3 - 1
+    rx, ry = 4.2, 3.4
+    for y in range(by0, by1 + 1):
+        for x in range(2, T - 2):
+            u, v = (x - cx) / rx, (y - cy) / ry
+            e = u * u + v * v + (ihash('rim', seed, x, y) % 3 - 1) * 0.08
+            if e > 1.1:
+                continue
+            if e > 0.82:
+                k = 1.18 if u + v < 0 else 0.9
+            else:
+                k = 1 + 0.32 * (u + v) / 1.4 * (1 - e * 0.4)
+            put(img, cell, x, y, shade(_px(img, x, y), k))
+    for n in range(3 + ihash('creases', seed) % 2):
+        a = ihash('crease', seed, n) % 360 * math.pi / 180
+        for t in range(1, 6):
+            x, y = int(round(cx + t * math.cos(a))), int(round(cy + t * 0.8 * math.sin(a)))
+            if 2 <= x < T - 2:
+                face_darken(img, cell, x, y, 0.7)
+                if 2 <= x + 1 < T - 2:
+                    face_lighten(img, cell, x + 1, y, 1.12)
+
+
+def duct_scratches(img, cell, seed):
+    """Claw marks raked down the sheet: four parallel gouges slanting down from the face top, each scraped
+    to bright bare metal over its dark groove, the lengths ragged; two short fingernail scratches by them,
+    and a rust-brown smear dried at the foot of the longest."""
+    bare, groove = DUCT_BARE
+    _, _, by0, by1 = face_box(cell)
+    west = ihash('rake', seed) % 2
+    sx = 6 + ihash('sx', seed) % 3
+    longest = None
+    for k in range(4):
+        x = sx + 3 * k - 2 if west else sx + 3 * k - 4
+        y = by0 + 1 + ihash('start', seed, k) % 2
+        n = 5 + ihash('len', seed, k) % (by1 - by0 - 5)
+        for t in range(n):
+            px, py = x - (t // 3 if west else -(t // 3)), y + t
+            if not (2 <= px < T - 2):
+                break
+            put(img, cell, px, py, bare if t < n - 1 else shade(bare, 0.82))
+            face_darken(img, cell, px + (1 if west else -1), py, 0.72)
+            longest = (px, py) if longest is None or py > longest[1] else longest
+    for k in range(2):
+        x = 3 + ihash('nail', seed, k) % 3 if west else 10 + ihash('nail', seed, k) % 3
+        y = by1 - 4 + k
+        for t in range(3):
+            face_lighten(img, cell, x + t * (1 if west else -1), y - t // 2 if k else y + t // 2, 1.16)
+    if longest:
+        glow_tint(img, cell, longest[0], longest[1], (78, 34, 28), 0.55)
+        glow_tint(img, cell, longest[0], longest[1] - 1, (78, 34, 28), 0.3)
+
+
+def duct_access_panel(img, cell, seed, open_):
+    """A screwed access hatch in the duct side: a square plate in its dark seam, a screw at each corner, a
+    pressed pull tab. Open: the hatch unscrewed and hanging down off its bottom hinge — its edge foreshortened
+    under the hole — the black of the duct behind, the empty screw holes round the rim."""
+    _, _, by0, by1 = face_box(cell)
+    x0, x1, y0, y1 = 4, 11, by0 + 1, by1 - 3
+    seam = (56, 60, 66)
+    under = {(x, y): _px(img, x, y) for y in range(y0, y1 + 1) for x in range(x0, x1 + 1)}
+    rect(img, cell, x0 - 1, y0 - 1, x1 + 1, y1 + 1, seam)
+    corners = ((x0 + 1, y0 + 1), (x1 - 1, y0 + 1), (x0 + 1, y1 - 1), (x1 - 1, y1 - 1))
+    if not open_:
+        for y in range(y0, y1 + 1):
+            for x in range(x0, x1 + 1):
+                c = shade(under[(x, y)], 1.06)
+                put(img, cell, x, y, shade(c, 1.12) if x == x0 or y == y0 else shade(c, 0.86) if x == x1 or y == y1 else c)
+        for x, y in corners:
+            put(img, cell, x, y, DUCT_GRILLE[0])
+            face_darken(img, cell, x + 1, y + 1, 0.8)
+        rect(img, cell, 7, (y0 + y1) // 2, 8, (y0 + y1) // 2, seam)
+        rect(img, cell, 7, (y0 + y1) // 2 + 1, 8, (y0 + y1) // 2 + 1, DUCT_GRILLE[0])
+        return
+    for y in range(y0, y1 + 1):
+        for x in range(x0, x1 + 1):
+            put(img, cell, x, y, DUCT_DARK[0] if y < y1 - 1 else DUCT_DARK[1])
+    rect(img, cell, x0, y1, x1, y1, DUCT_DARK[2])
+    for x, y in ((x0 - 1, y0 - 1), (x1 + 1, y0 - 1)):
+        put(img, cell, x, y, DUCT_DARK[1])
+    flap = shade(_px(img, 2, (y0 + y1) // 2), 1.08)
+    for y in range(y1 + 2, min(by1, y1 + 3) + 1):
+        for x in range(x0, x1 + 1):
+            put(img, cell, x, y, shade(flap, 1.1) if y == y1 + 2 else shade(flap, 0.84))
+    put(img, cell, x0 + 1, y1 + 2, DUCT_GRILLE[0])
+    put(img, cell, x1 - 1, y1 + 2, DUCT_GRILLE[0])
+    for x in range(x0, x1 + 2):
+        face_darken(img, cell, x, min(by1, y1 + 4), 0.82)
+
+
+def duct_light_slot(img, cell, seed):
+    """Light leaking in from a room beside: the sheet split along a ragged slit, its edges peeled (the upper lit,
+    the lower in shadow), the warm lamplight inside it, a glow thrown on the metal round it and a faint beam
+    slanting down the face under it, dust motes hanging in it."""
+    core, edge, glow = DUCT_LIGHT
+    _, _, by0, by1 = face_box(cell)
+    y = by0 + 3 + ihash('slot', seed) % 2
+    xs = range(3, 13)
+    for x in range(T):
+        for yy in range(by0, by1 + 1):
+            r = math.hypot((x - 7.5) / 1.6, yy - y)
+            if r < 4.5:
+                glow_tint(img, cell, x, yy, glow, 0.28 * (1 - r / 4.5))
+    for x in xs:
+        dy = ihash('jag', seed, x) % 3 - 1 if x not in (3, 12) else 0
+        put(img, cell, x, y + dy, core if 4 < x < 11 else edge)
+        if 5 < x < 10 and ihash('wide', seed, x) % 2:
+            put(img, cell, x, y + dy + 1, edge)
+        face_lighten(img, cell, x, y + dy - 1, 1.18)
+        face_darken(img, cell, x, y + dy + 2, 0.72)
+    for t in range(1, by1 - y):
+        for x in range(5 + t // 3, 10 + t // 3):
+            glow_tint(img, cell, x, y + 2 + t, glow, 0.16 * (1 - t / (by1 - y)))
+    for k in range(3):
+        put(img, cell, 6 + ihash('mote', seed, k) % 5, y + 3 + ihash('motey', seed, k) % 4, shade(core, 0.9))
+
+
+def wall_vent_cover(img, cell, seed):
+    """A wall vent's louvered grille, closed — the way into the crawl ducts: a heavy pressed-steel frame low on
+    the wall, a screw in each corner, angled louvre blades (lit upper edges over shadowed undersides) with the
+    dark of the duct behind them, a centre stiffener, its shadow cast on the wall."""
+    lit, frame, shadow, behind = DUCT_GRILLE
+    _, _, by0, by1 = face_box(cell)
+    x0, x1 = 2, 13
+    y1 = by1 - 1
+    y0 = max(by0 + 1, y1 - 7)
+    rect(img, cell, x0, y0, x1, y1, frame)
+    rect(img, cell, x0, y0, x1, y0, lit)
+    rect(img, cell, x0, y0, x0, y1, lit)
+    rect(img, cell, x1, y0 + 1, x1, y1, shadow)
+    rect(img, cell, x0 + 1, y1, x1, y1, shadow)
+    for y in range(y0 + 2, y1 - 1):
+        for x in range(x0 + 2, x1 - 1):
+            if x in (7, 8):
+                put(img, cell, x, y, frame if x == 7 else shadow)
+            else:
+                put(img, cell, x, y, shade(lit, 0.9) if (y - y0) % 2 == 0 else behind)
+    for x, y in ((x0 + 1, y0 + 1), (x1 - 1, y0 + 1), (x0 + 1, y1 - 1), (x1 - 1, y1 - 1)):
+        put(img, cell, x, y, (196, 198, 200))
+    for y in range(y0 + 1, y1 + 1):
+        face_darken(img, cell, x1 + 1, y, 0.78)
+    for x in range(x0 + 1, x1 + 2):
+        face_darken(img, cell, x, y1 + 1, 0.8)
+
+
+# Tentacle infection (`CONFIG.infection.walls` in tools/seed-map-generator; lab / bunker rooms, the boss lair at level 3).
+TENTACLE = [(118, 52, 80), (164, 98, 120), (64, 24, 44), (212, 166, 160)]  # flesh, its lit crest, the shadow side, a sucker
+WOUND = [(18, 8, 14), (52, 18, 32), (86, 34, 52)]  # the dark hole a tentacle broke out of, its wet lining, the torn rim
+OOZE = [(146, 160, 102), (208, 220, 168), (88, 100, 62)]  # greenish mucus, its wet glint, the dark drip
+PUS = [(198, 172, 118), (236, 222, 178), (138, 100, 82)]  # a pustule, its glint, its bruised base
+PULSE = [(184, 64, 82), (224, 120, 128)]  # a swollen vein node, its hot core
+
+
+def _curl(cx, cy, r, a0, turns, n=10):
+    """A tentacle tip's curl: points spiralling in round (cx, cy) from radius `r` at angle `a0`."""
+    return [(cx + r * (1 - k / (n + 2)) * math.cos(a0 + turns * 2 * math.pi * k / n),
+             cy + r * (1 - k / (n + 2)) * math.sin(a0 + turns * 2 * math.pi * k / n)) for k in range(n + 1)]
+
+
+def tentacle(img, cell, off, pts, w0, w1, key, dark=()):
+    """A tentacle along the polyline `pts` (a tall wall's stack rows, `_stacked`), `w0` thick at the root tapering to
+    `w1` at the tip: flesh lit along its upper / west side, shadowed under, pale suckers along its underside where
+    it is thick enough, its shadow cast on the wall; where it is still inside its hole (`dark`) it sinks into shadow."""
+    body = {}
+    segs = list(zip(pts, pts[1:]))
+    total = sum(math.dist(a, b) for a, b in segs) or 1
+    acc = 0.0
+    for (ax, ay), (bx, by) in segs:
+        length = math.dist((ax, ay), (bx, by))
+        n = max(1, int(length * 3))
+        for s in range(n + 1):
+            t = (acc + length * s / n) / total
+            x, y = ax + (bx - ax) * s / n, ay + (by - ay) * s / n
+            r = w0 + (w1 - w0) * t
+            for yy in range(int(y - r - 1), int(y + r + 2)):
+                for xx in range(int(x - r - 1), int(x + r + 2)):
+                    if (xx - x) ** 2 + (yy - y) ** 2 <= r * r + 0.25:
+                        body[(xx, yy)] = min(body.get((xx, yy), 1.0), t)
+        acc += length
+    rim = {(x + dx, y + dy) for (x, y) in body for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))} - set(body)
+    for (x, y) in rim - set(dark):
+        face_darken(img, cell, x, y - off, 0.6)
+    for (x, y) in body:
+        if (x + 1, y + 1) not in body and (x + 1, y + 1) not in rim:
+            face_darken(img, cell, x + 1, y + 1 - off, 0.75)
+    for (x, y), t in body.items():
+        if (x, y + 1) not in body:
+            c = TENTACLE[2]
+        elif (x, y - 1) not in body or (x - 1, y) not in body:
+            c = TENTACLE[1]
+        elif (x + 1, y) not in body:
+            c = TENTACLE[2]
+        else:
+            c = TENTACLE[0]
+            if (x, y + 2) not in body and (x, y - 2) in body and ihash(key, 'sucker', x, y) % 3 == 0:
+                c = TENTACLE[3]
+        if (x, y) in dark:
+            c = shade(c, 0.4 if dark[(x, y)] else 0.66)
+        put(img, cell, x, y - off, c)
+
+
+def wound(img, cell, off, cx, cy, rx, ry, key):
+    """A hole torn through the wall: a jagged dark void, its wet flesh lining, a torn rim, the broken face lit along
+    its lower lip and shadowed along the top, hairline cracks running off it. Returns the hole's cells (stack rows),
+    True for the void, False for its lining, for the tentacles coming out of it."""
+    hole = {}
+    for k in range(5):
+        a = 2 * math.pi * (k + ihash(key, 'ca', k) % 100 / 160) / 5
+        n = int(rx + 2 + ihash(key, 'cl', k) % 3)
+        for s in range(int(min(rx, ry)), n):
+            x = int(round(cx + math.cos(a) * s * rx / max(rx, ry) * 1.15))
+            y = int(round(cy + math.sin(a) * s * ry / max(rx, ry)))
+            face_darken(img, cell, x, y - off, CRACK[0])
+            face_lighten(img, cell, x, y + 1 - off, 1.12)
+    for y in range(int(cy - ry - 2), int(cy + ry + 3)):
+        for x in range(int(cx - rx - 2), int(cx + rx + 3)):
+            r = ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2
+            jag = 0.8 + 0.35 * (ihash(key, 'jag', x // 2, y) % 4) / 3
+            if r <= jag * 0.55:
+                put(img, cell, x, y - off, WOUND[0])
+                hole[(x, y)] = True
+            elif r <= jag * 0.8:
+                put(img, cell, x, y - off, WOUND[1])
+                hole[(x, y)] = False
+            elif r <= jag:
+                put(img, cell, x, y - off, WOUND[2])
+            elif r <= jag + 0.55:
+                if y > cy:
+                    face_lighten(img, cell, x, y - off, 1.22)
+                else:
+                    face_darken(img, cell, x, y - off, 0.72)
+    return hole
+
+
+def tentacle_burst(img, cell, size):
+    """A tentacle broken out through the wall: `small` a fist-sized hole, one arm curling out of it and down;
+    `medium` a wider rupture, three arms groping out over the face; `large` a gaping rupture high on the wall, thick
+    arms spilling out of it — two cells on a tall wall (`decor.continueDown`), the arms reaching on down the face
+    under it to curl on the floor line. The hole tears through whatever the wall is, so it reads on any material."""
+    off = _stacked(cell)
+    if size == 'small':
+        hole = wound(img, cell, off, 6.5, 10.5, 3.2, 2.5, 'tb-s')
+        tentacle(img, cell, off, [(7.5, 10.8), (9.5, 10.2), (11.5, 10.8)] + _curl(12, 12.8, 1.8, -1.6, 0.85, 8), 1.7, 0.5, 'tb-s1', hole)
+        tentacle(img, cell, off, [(5.5, 11.5), (4, 13), (3.2, 14.6)], 0.9, 0.4, 'tb-s2', hole)
+    elif size == 'medium':
+        hole = wound(img, cell, off, 7.5, 10.5, 4.6, 3.1, 'tb-m')
+        tentacle(img, cell, off, [(9, 10.5), (11.5, 9.4), (13.2, 9.8)] + _curl(13.2, 12, 1.7, -1.4, 0.9, 8), 2.0, 0.5, 'tb-m1', hole)
+        tentacle(img, cell, off, [(6.5, 11.5), (5, 13), (4.4, 14.4), (6.2, 14.8)], 1.8, 0.5, 'tb-m2', hole)
+        tentacle(img, cell, off, [(6.5, 9.8), (4, 8.2), (2.2, 8.6)] + _curl(2.2, 10.2, 1.2, -1.6, -0.8, 6), 1.3, 0.5, 'tb-m3', hole)
+    else:
+        hole = wound(img, cell, off, 8, 11, 6.2, 3.9, 'tb-l')
+        tentacle(img, cell, off, [(6.5, 12), (4.5, 15), (3.5, 19), (3.5, 25), (5, 28.5), (7.5, 29)] + _curl(8.2, 27.4, 1.4, 1.6, -0.8, 6), 2.7, 0.6, 'tb-l1', hole)
+        tentacle(img, cell, off, [(9.5, 12), (11.5, 14), (12.5, 17.5)] + _curl(11.2, 20, 2.4, -0.6, 0.9, 10), 2.3, 0.5, 'tb-l2', hole)
+        tentacle(img, cell, off, [(10.5, 9.8), (12.8, 8.3), (14.5, 8.8)] + _curl(14, 10.6, 1.2, -1.2, 0.7, 6), 1.5, 0.5, 'tb-l3', hole)
+        tentacle(img, cell, off, [(5.5, 9.8), (3.2, 8.6), (1.5, 9.6), (1.2, 12)], 1.4, 0.5, 'tb-l4', hole)
+
+
+def biomass_corner(img, cell, side):
+    """Biomass climbing a wall's corner: a lumpy column of wet flesh hugging the `west` / `east` edge, thin at the
+    wall top and swelling toward the floor, veins reaching out over the face from it, a bruised halo, glistening
+    nodules. On a tall wall the face cell under it carries the column on down, widest at the foot."""
+    off = _stacked(cell)
+    flesh, wet, vein, glint = BIOMASS
+
+    def at(x):
+        return x if side == 'west' else T - 1 - x
+
+    for Y in range(6, 31):
+        w = 2 + (Y - 6) * 0.45 if Y < 16 else 6.5 + (Y - 16) * 0.12
+        w += (ihash('bc-edge', Y // 2) % 3) - 1
+        for x in range(0, int(w) + 3):
+            if x < w - 1:
+                c = wet if (x == int(w) - 2 and ihash('bc-wet', Y) % 2) else vein if ihash('bc-fold', x, Y) % 9 == 0 else flesh
+                put(img, cell, at(x), Y - off, c)
+            elif x < w:
+                put(img, cell, at(x), Y - off, vein)
+            else:
+                glow_tint(img, cell, at(x), Y - off, vein, 0.32 - 0.1 * (x - w))
+    for k, (Y0, length) in enumerate(((8, 5), (12, 6), (19, 6), (25, 5))):
+        x = int(2 + (Y0 - 6) * 0.45 if Y0 < 16 else 6.5 + (Y0 - 16) * 0.12)
+        Y = Y0
+        for s in range(length):
+            x += 1
+            if ihash('bc-v', k, s) % 3 == 0:
+                Y += 1 if ihash('bc-d', k, s) % 2 else -1
+            put(img, cell, at(x), Y - off, vein)
+            glow_tint(img, cell, at(x), Y + 1 - off, vein, 0.25)
+        put(img, cell, at(x), Y - off, flesh)
+    for Y, x in ((9, 1), (14, 3), (21, 4), (28, 5)):
+        put(img, cell, at(x), Y - off, glint)
+
+
+def ooze_drip(img, cell):
+    """Mucus oozing from under the cap: wet beads of it clinging along the face top, translucent drips running down
+    from them, swelling to a bead at their ends, a damp dark streak beside each; on a tall wall two long drips run
+    on down the face under it."""
+    off = _stacked(cell)
+    drips = [(2, 3, 1), (4, 22, 2), (8, 6, 2), (11, 18, 1), (14, 4, 1)]
+    for x in range(T):
+        if ihash('oz-crust', x // 2) % 3:
+            glow_tint(img, cell, x, 6 - off, OOZE[0], 0.7)
+            if ihash('oz-c3', x) % 2:
+                glow_tint(img, cell, x, 7 - off, OOZE[2], 0.45)
+    for x, length, w in drips:
+        end = 6 + length
+        for Y in range(6, end + 1):
+            wob = w + (1 if ihash('oz-wob', x, Y // 3) % 4 == 0 else 0)
+            for dx in range(wob):
+                glow_tint(img, cell, x + dx, Y - off, OOZE[1] if dx == 0 and Y % 4 == 1 else OOZE[0], 0.55)
+            face_darken(img, cell, x + wob, Y - off, 0.84)
+        for dx in range(-1, w + 1):
+            glow_tint(img, cell, x + dx, end - off, OOZE[0], 0.7)
+            glow_tint(img, cell, x + dx, end + 1 - off, OOZE[2], 0.6 if 0 <= dx < w else 0.3)
+        put(img, cell, x, end - off, OOZE[1])
+
+
+def pustule_wall(img, cell):
+    """A cluster of swollen pustules on a patch of flesh grown over the wall: a lumpy membrane, seven blisters of
+    yellowed pus with a wet glint, their bruised bases, one burst and dribbling down the wall."""
+    flesh, wet, vein, glint = BIOMASS
+    cx, cy = 7.5, 11
+    for y in range(6, 16):
+        for x in range(T):
+            r = ((x - cx) / 6) ** 2 + ((y - cy) / 3.6) ** 2
+            edge = 0.75 + 0.4 * (ihash('pw-edge', x // 2, y) % 4) / 3
+            if r <= edge:
+                put(img, cell, x, y, vein if r > edge * 0.82 else wet if ihash('pw-w', x, y) % 6 == 0 else flesh)
+            elif r <= edge + 0.8:
+                glow_tint(img, cell, x, y, vein, 0.3)
+    for k, (px, py, pr) in enumerate(((4, 10, 1.5), (7, 9, 1.2), (10, 10.5, 1.7), (5.5, 13, 1.1), (9, 13, 1.3), (12.5, 12.5, 1), (2.5, 12, 0.8))):
+        for y in range(int(py - 2), int(py + 3)):
+            for x in range(int(px - 2), int(px + 3)):
+                d = (x - px) ** 2 + (y - py) ** 2
+                if d <= pr * pr + 0.3:
+                    c = PUS[1] if (x < px and y < py and d < 0.9) else PUS[2] if y > py + pr * 0.5 else PUS[0]
+                    if k == 2 and d < 0.8:
+                        c = WOUND[1]
+                    put(img, cell, x, y, c)
+                elif d <= (pr + 0.9) ** 2:
+                    put(img, cell, x, y, PUS[2])
+    for y in range(12, 16):
+        put(img, cell, 10, y, OOZE[0] if y < 15 else OOZE[2])
+
+
+def vein_spread(img, cell):
+    """Pulsing veins spread over the wall: a swollen trunk crossing the face from edge to edge (meeting its
+    neighbour's, so a run of them reads as one network radiating along the wall), branches forking off it up and
+    down, swollen pulse nodes glowing hot along them; on a tall wall the down branches run on to the floor."""
+    off = _stacked(cell)
+    flesh, wet, vein, glint = BIOMASS
+
+    def node(x, Y):
+        glow_tint(img, cell, x - 1, Y - off, PULSE[0], 0.35)
+        glow_tint(img, cell, x + 1, Y - off, PULSE[0], 0.35)
+        glow_tint(img, cell, x, Y - 1 - off, PULSE[0], 0.35)
+        put(img, cell, x, Y - off, PULSE[1])
+        put(img, cell, x, Y + 1 - off, PULSE[0])
+
+    trunk = {x: 9 + int(round(1.4 * math.sin(2 * math.pi * x / T))) for x in range(T)}
+    for x, Y in trunk.items():
+        put(img, cell, x, Y - off, vein)
+        put(img, cell, x, Y + 1 - off, vein)
+        put(img, cell, x, Y - 1 - off, wet if x % 3 else flesh)
+        glow_tint(img, cell, x, Y + 2 - off, PULSE[0], 0.18)
+    for k, (x0, dy, length) in enumerate(((3, 1, 21), (7, -1, 3), (9, 1, 5), (12, 1, 17), (14, -1, 3))):
+        x, Y = x0, trunk[x0] + (2 if dy > 0 else -2)
+        for s in range(length):
+            put(img, cell, x, Y - off, vein)
+            glow_tint(img, cell, x + 1, Y - off, PULSE[0], 0.2)
+            Y += dy
+            if ihash('vs-walk', k, s) % 3 == 0:
+                x = max(1, min(T - 2, x + (1 if ihash('vs-dir', k, s) % 2 else -1)))
+            if Y < 6:
+                break
+        if Y - dy > 15:
+            for dx in (-1, 1):
+                put(img, cell, x + dx, Y - dy - off, vein)
+    for x, Y in ((5, trunk[5]), (11, trunk[11]), (3, 17), (12, 24)):
+        node(x, Y)
+
+# Boss lair ("brain hub", Level 4): the boss-controlled shutter doors and the glowing veins radiating from the pool.
+BOSS_STEEL = [(74, 72, 70), (110, 106, 98), (42, 40, 42), (140, 134, 122), (22, 20, 24), (88, 84, 78)]  # plate, lit edge, shadow, rivet, the seal, slat body
+BOSS_RUST = [(118, 72, 50), (86, 52, 38)]  # rust bloom, its dark core
+BOSS_EYE = [(222, 52, 46), (255, 196, 164), (34, 12, 18), (196, 255, 140)]  # lit red iris, its hot core, the pupil slit, a sludge-green iris
+BOSS_DARK = [(10, 8, 12), (22, 18, 24), (40, 46, 40)]  # the dark under a half-closed shutter, its dim upper rim, the wet floor glint
+
+
+def _boss_flesh(gx, Y, key):
+    """Flesh gripping a boss door's jambs and lintel, in the door's own 48-wide stacked coordinates: a lumpy column
+    up each jamb (swelling toward the floor), a mass over the lintel's middle round the eye. Returns 0 (none),
+    1 (flesh), 2 (its rim)."""
+    w = 3.2 + (Y - 6) * 0.12 + 1.6 * math.sin(Y * 0.55 + (0 if gx < 24 else 2.1)) + (ihash(key, 'bf', gx < 24, Y // 2) % 3) * 0.5
+    d = gx - 1 if gx < 24 else 46 - gx
+    if 6 <= Y <= 30 and d < w:
+        return 2 if d >= w - 1 else 1
+    r = ((gx - 23.5) / 7.5) ** 2 + ((Y - 7.5) / 3.4) ** 2
+    jag = 0.85 + 0.3 * (ihash(key, 'bl', gx // 2) % 3) / 2
+    if 6 <= Y and r <= jag:
+        return 2 if r > jag * 0.72 else 1
+    return 0
+
+
+def boss_door(img, cell, part, seed, state):
+    """One third of the boss lair's riveted shutter door, three cells wide and two tall (a network face START and
+    the face END under it via `decor.continueDownMass`): a heavy corroded steel surround, the shutter of riveted
+    slats running in it, a rusted toothed bottom bar, and flesh gripping it — a lumpy column up each jamb, veins
+    reaching off it over the slats, a mass over the lintel round the lidded EYE that works the door (the brain's
+    own). `sealed`: the shutter down on its floor seal, the eye lit red. `half`: stopped half down, the dark of the
+    passage under its bar, strands of flesh hung off the teeth, the eye sludge-green. Art only — the open state is
+    the `boss_door_open` jambs round a slot (a network `doorTrim`)."""
+    off = stacked(cell)
+    g0 = {'west': 0, 'middle': 16, 'east': 32}[part]
+    half = state == 'half'
+    bar = 19 if half else 29
+    key = ('boss_door', state)
+
+    def colour(gx, Y):
+        if not (1 <= gx <= 46 and 6 <= Y <= 30):
+            return None
+        if Y == 30:
+            return BOSS_STEEL[4]
+        if Y == 6 or gx in (1, 46):
+            return BOSS_STEEL[2]
+        if Y <= 9 or gx <= 4 or gx >= 43:  # the surround
+            if Y == 9 or gx in (4, 43):
+                return BOSS_STEEL[2]
+            if (Y == 7 and gx % 4 == 2) or (gx in (2, 45) and Y % 4 == 0):
+                return BOSS_STEEL[3]
+            if ihash(key, 'rust', gx // 2, Y // 2) % 7 == 0:
+                return BOSS_RUST[0]
+            return BOSS_STEEL[1] if Y == 7 and gx % 4 == 3 else BOSS_STEEL[0]
+        # the shutter, gx 5..42, Y 10..bar
+        if Y > bar:
+            if Y == bar + 1:
+                return BOSS_DARK[1]
+            return BOSS_DARK[2] if Y == 29 and ihash(key, 'glint', gx) % 4 == 0 else BOSS_DARK[0]
+        if Y >= bar - 1:  # the toothed bottom bar
+            if Y == bar and gx % 3 == 1:
+                return BOSS_STEEL[2]
+            return BOSS_RUST[1] if ihash(key, 'barrust', gx // 3) % 3 == 0 else BOSS_STEEL[2] if Y == bar else BOSS_STEEL[1]
+        s = (Y - 10) % 3
+        if s == 0:
+            c = BOSS_STEEL[1]
+        elif s == 2:
+            c = BOSS_STEEL[2]
+        else:
+            c = BOSS_STEEL[3] if gx in (6, 41) or gx % 8 == 2 else BOSS_STEEL[5]
+        if s != 2 and ihash(key, 'srust', gx // 3, (Y - 10) // 3) % 9 == 0:
+            c = BOSS_RUST[0] if s == 1 else BOSS_RUST[1]
+        return c
+
+    canvas = {}
+    for Y in range(6, 31):
+        for gx in range(48):
+            c = colour(gx, Y)
+            if c is not None:
+                canvas[(gx, Y)] = c
+    # Veins reaching off the jamb flesh over the slats, a swollen node on each.
+    for k, (Y0, side, length) in enumerate(((12, 0, 9), (17, 1, 8), (23, 0, 7), (14, 1, 11), (26, 1, 6))):
+        if Y0 > bar - 2:
+            continue
+        gx = 8 if side == 0 else 39
+        Y = Y0
+        for s in range(length):
+            gx += 1 if side == 0 else -1
+            if ihash(key, 'vw', k, s) % 3 == 0:
+                Y = max(10, min(bar - 2, Y + (1 if ihash(key, 'vd', k, s) % 2 else -1)))
+            canvas[(gx, Y)] = BIOMASS[2]
+            if (gx, Y + 1) in canvas:
+                canvas[(gx, Y + 1)] = _mix(canvas[(gx, Y + 1)], PULSE[0], 0.3)
+        canvas[(gx, Y)] = PULSE[1]
+    # The flesh grip, its shadow cast on the steel down and east of it.
+    flesh = {p: f for p, f in ((p, _boss_flesh(p[0], p[1], key)) for p in list(canvas)) if f}
+    for (gx, Y) in flesh:
+        for n in ((gx + 1, Y + 1), (gx + 1, Y)):
+            if n in canvas and n not in flesh:
+                canvas[n] = shade(canvas[n], 0.62)
+    for (gx, Y), f in flesh.items():
+        if f == 2:
+            c = BIOMASS[2]
+        elif (gx, Y - 1) not in flesh or (gx - 1, Y) not in flesh:
+            c = BIOMASS[1]
+        else:
+            c = BIOMASS[3] if ihash(key, 'glint', gx, Y) % 23 == 0 else BIOMASS[2] if ihash(key, 'fold', gx, Y) % 11 == 0 else BIOMASS[0]
+        canvas[(gx, Y)] = c
+    # The eye in the lintel mass: lids, the iris lit by state, a slit pupil.
+    iris = SLUDGE[0] if half else BOSS_EYE[0]
+    for gx in range(19, 29):
+        for Y in range(6, 11):
+            r = ((gx - 23.5) / 4.6) ** 2 + ((Y - 8) / 2.2) ** 2
+            if r <= 1:
+                if r > 0.62:
+                    c = BIOMASS[2] if Y > 8 else BIOMASS[1]
+                elif gx in (23, 24):
+                    c = BOSS_EYE[2]
+                elif r < 0.25 and Y == 7:
+                    c = BOSS_EYE[1] if not half else SLUDGE[1]
+                else:
+                    c = iris
+                canvas[(gx, Y)] = c
+            elif r <= 2.2 and (gx, Y) in canvas:
+                canvas[(gx, Y)] = _mix(canvas[(gx, Y)], iris, 0.3 * (2.2 - r))
+    # Strands of flesh hung off the half-shut bar into the dark.
+    if half:
+        for gx, length in ((11, 4), (17, 7), (26, 3), (33, 6), (38, 4)):
+            for Y in range(bar + 1, bar + 1 + length):
+                canvas[(gx, Y)] = OOZE[0] if Y == bar + length else BIOMASS[2] if Y > bar + 2 else BIOMASS[0]
+    for y in range(T):
+        Y = y + off
+        for x in range(T):
+            c = canvas.get((g0 + x, Y))
+            if c is not None:
+                put(img, cell, x, y, c)
+
+
+def boss_door_open(img, cell, seed):
+    """The boss door wound open, as the jamb either side of a slot (a network `doorTrim`; the face END under it via
+    `decor.continueDownMass`): the dark gap at the opening's edge, the shutter's guide channel, a riveted corroded
+    jamb plate, the shutter's toothed bottom bar showing under the lintel where it rolled up, a diamond kick plate,
+    and flesh gripping the jamb — a lumpy column swelling toward the floor, a vein down it with pulse nodes. West of
+    the slot (`_east`) a small lidded eye watches the opening from the jamb flesh."""
+    off = _stacked(cell)
+    hinge_side = 'east' in cell.name
+    cols = sorted([x for x in range(T) if face_span(cell, x)], reverse=hinge_side)
+    key = ('boss_door_open', hinge_side)
+
+    def colour(k, Y):
+        if k == 0:
+            return BOSS_STEEL[4]
+        if Y <= 10 and k <= 11:  # the lintel and the rolled-up bar's teeth under it
+            if Y == 6:
+                return BOSS_STEEL[1]
+            if Y == 10:
+                return BOSS_STEEL[2] if k % 3 == 1 else 'dark'
+            if Y == 9:
+                return BOSS_RUST[1] if ihash(key, 'tr', k // 3) % 3 == 0 else BOSS_STEEL[2]
+            return BOSS_STEEL[3] if Y == 7 and k % 4 == 2 else BOSS_STEEL[0]
+        if Y >= 26 and k <= 8:  # the kick plate
+            if Y == 26:
+                return BOSS_STEEL[1]
+            if Y == 30:
+                return BOSS_STEEL[4]
+            return BOSS_STEEL[3] if (k + Y) % 3 == 0 else BOSS_STEEL[2] if (k - Y) % 3 == 0 else BOSS_STEEL[0]
+        if k in (1, 2):  # the guide channel
+            return BOSS_STEEL[2] if k == 1 else BOSS_STEEL[1] if Y % 6 else BOSS_STEEL[3]
+        if k <= 6:
+            if k == 5 and Y % 4 == 1:
+                return BOSS_STEEL[3]
+            if ihash(key, 'rust', k // 2, Y // 2) % 6 == 0:
+                return BOSS_RUST[0]
+            return BOSS_STEEL[1] if k == 3 else BOSS_STEEL[0]
+        if k == 7:
+            return 'dark'
+        return None
+
+    for y in range(T):
+        Y = y + off
+        if Y < 6:
+            continue
+        for k, x in enumerate(cols):
+            c = colour(k, Y)
+            if c == 'dark':
+                face_darken(img, cell, x, y, 0.7)
+            elif c:
+                put(img, cell, x, y, c)
+    # The flesh grip up the jamb plate, the vein down it.
+    for y in range(T):
+        Y = y + off
+        if Y < 8 or Y > 29:
+            continue
+        lo = 4 + int(1.2 * math.sin(Y * 0.6) + ihash(key, 'lo', Y // 3) % 2)
+        hi = 7 + int((Y - 8) * 0.12 + 1.4 * math.sin(Y * 0.45 + 1) + ihash(key, 'hi', Y // 2) % 2)
+        for k in range(lo, hi + 1):
+            if k >= len(cols):
+                continue
+            c = BIOMASS[2] if k in (lo, hi) else BIOMASS[1] if k == lo + 1 else BIOMASS[0]
+            put(img, cell, cols[k], y, c)
+        if hi + 1 < len(cols):
+            face_darken(img, cell, cols[hi + 1], y, 0.66)
+        vk = (lo + hi) // 2
+        if vk < len(cols):
+            put(img, cell, cols[vk], y, PULSE[1] if Y % 7 == 3 else BIOMASS[2])
+    if hinge_side and not off:
+        for k, Y, c in ((5, 13, BIOMASS[1]), (6, 13, BIOMASS[1]), (7, 13, BIOMASS[1]), (4, 14, BIOMASS[2]),
+                        (5, 14, BOSS_EYE[0]), (6, 14, BOSS_EYE[2]), (7, 14, BOSS_EYE[0]), (8, 14, BIOMASS[2]),
+                        (5, 15, BIOMASS[2]), (6, 15, BIOMASS[2]), (7, 15, BIOMASS[2])):
+            put(img, cell, cols[k], Y, c)
+
+
+def vein_radiate(img, cell, awakened):
+    """Heavy glowing veins radiating along a wall from the lair's sludge pool, heavier than `vein_spread`: two
+    swollen trunks crossing the face edge to edge at fixed rows (so a network `strips` run reads as one network
+    pulsing round the arena), each lit down its core with the pool's radioactive glow, thick branches forking off
+    up to the cap and down the face (on to the floor line on the face END under it, `decor.continueDownMass`),
+    glowing nodes along them haloed green on the wall. At a wall end (`_west` / `_east`) the trunks gather into a
+    knot of flesh hugging the corner. `awakened`: the boss roused — the cores lit hot, the halos wide, the nodes
+    swollen and bursting with light."""
+    off = _stacked(cell)
+    flesh, wet, vein, glint = BIOMASS
+    glow, hot, dim = SLUDGE[0], SLUDGE[1], SLUDGE[2]
+    halo = 0.5 if awakened else 0.28
+
+    def px(x, Y, c):
+        put(img, cell, x, Y - off, c)
+
+    def tint(x, Y, c, a):
+        glow_tint(img, cell, x, Y - off, c, a)
+
+    for x in range(-1, T + 1):
+        for Y in range(6, 31):
+            near = min(abs(Y - (9.5 + 1.5 * math.sin(2 * math.pi * x / T))), abs(Y - (13.5 + math.cos(2 * math.pi * x / T))))
+            if 2 < near < 4.5:
+                tint(x, Y, dim, (halo * 0.5) * (4.5 - near) / 2.5)
+    for k, (base, amp, fn, thick) in enumerate(((9.5, 1.5, math.sin, 3), (13.5, 1.0, math.cos, 2))):
+        for x in range(T):
+            Yc = int(round(base + amp * fn(2 * math.pi * x / T)))
+            for dy in range(thick):
+                Y = Yc + dy - thick // 2
+                if dy == 0:
+                    c = wet
+                elif dy == thick - 1:
+                    c = vein
+                else:
+                    c = hot if awakened and x % 4 else glow if awakened or x % 3 == 0 else flesh
+                px(x, Y, c)
+            px(x, Yc + thick - thick // 2, shade(vein, 0.7))
+            if thick == 2:
+                px(x, Yc, glow if awakened and x % 3 else wet)
+    for k, (x0, dy, length) in enumerate(((2, 1, 19), (5, -1, 3), (8, 1, 6), (11, 1, 18), (13, -1, 4), (6, 1, 12))):
+        x, Y = x0, (11 if dy > 0 else 8) + (4 if dy > 0 and k != 2 else 0)
+        for s in range(length):
+            px(x, Y, vein)
+            if s < length // 2:
+                px(x + 1, Y, flesh)
+            tint(x - 1, Y, glow, halo * 0.5)
+            Y += dy
+            if ihash('vr-walk', k, s) % 3 == 0:
+                x = max(1, min(T - 2, x + (1 if ihash('vr-dir', k, s) % 2 else -1)))
+            if Y < 6 or Y > 29:
+                break
+    nodes = ((4, 10), (12, 9), (8, 14), (3, 20), (12, 26), (6, 24))
+    for k, (x, Y) in enumerate(nodes):
+        r = 2 if awakened else 1
+        for dy in range(-r - 1, r + 2):
+            for dx in range(-r - 1, r + 2):
+                d = (dx * dx + dy * dy) ** 0.5
+                if d <= r:
+                    px(x + dx, Y + dy, hot if d < r * 0.6 else glow)
+                elif d <= r + 1.5:
+                    tint(x + dx, Y + dy, glow, halo)
+    for side in ('west', 'east'):
+        if not cell.name.endswith('_' + side) or cell.name.startswith('face_end'):
+            continue
+        at = (lambda x: x) if side == 'west' else (lambda x: T - 1 - x)
+        for Y in range(6, 16):
+            w = 3 + 1.5 * math.sin(Y * 0.8) + (2 if 8 <= Y <= 15 else 0)
+            for x in range(1, int(w) + 2):
+                c = vein if x >= w else wet if x == 1 else glint if ihash('vr-knot', side, x, Y) % 17 == 0 else flesh
+                px(at(x), Y, c)
+            tint(at(int(w) + 2), Y, glow, halo * 0.7)
+        px(at(3), 11, hot)
+        px(at(3), 12, glow)
+
+SEWER_GRATE = [(70, 68, 66), (118, 114, 106), (126, 82, 54), (20, 18, 20)]  # bar, its glint, rust, the frame's shadow gap
+CULVERT = [(9, 9, 11), (20, 20, 22), (40, 50, 46), (86, 106, 98)]  # pitch dark, its dim lip, the wet floor beyond, a glint
+ARCH_RING = [(132, 92, 70), (104, 70, 54), (56, 42, 36)]  # arch-ring brick lit, body, joint
+SEWER_WATER = [(84, 104, 98), (150, 172, 160), (52, 64, 58)]  # trickle, glint, wet dark
+SEWER_SLIME = [(78, 96, 50), (110, 132, 66), (50, 62, 34)]  # slime, its sheen, the dark crust
+OUTFALL = [(134, 132, 124), (106, 104, 98), (72, 70, 66)]  # concrete pipe rim lit, body, shadow
+RUNG = [(112, 72, 50), (152, 102, 68), (44, 32, 26)]  # rusted iron rung, its lit top, the socket
+WATER_MAIN = [(72, 74, 72), (112, 114, 108), (46, 46, 44), (32, 30, 28)]  # cast iron, lit top, shadow, strap
+SEWER_LETTERS = {**DIGITS, 'S': ('###', '#..', '###', '..#', '###'), 'D': ('##.', '#.#', '#.#', '#.#', '##.'),
+                 'M': ('#.#', '###', '#.#', '#.#', '#.#'), 'L': ('#..', '#..', '#..', '#..', '###')}
+
+
+def grate_gate(img, cell, seed, state):
+    """A barred iron grate gate over a dark culvert opening in the tunnel wall: a round-headed opening under a brick
+    arch ring and its stone keystone, the pitch dark of the drain beyond (its wet floor catching a glint at the foot),
+    a flat-bar frame and four bars on cross rails, rust blooming at their feet. Two cells tall on a tall wall
+    (`decor.continueDown` / `continueDownMass`: the head on the run / face START, the lower bars and the bottom rail
+    on the `face_end`); on a 1-high run the bars run down to the floor. `locked`: a chain wrapped through the bars, a
+    brass padlock hanging off it. `pried`: the middle bars wrenched apart into a crawl gap, scraped bright where the
+    crowbar bit, the lock rail snapped, a bar sheared off at its foot."""
+    off = _stacked(cell)
+    pried = state == 'pried'
+    foot = 30 if off else 15
+
+    def opening(Y):
+        return (5, 10) if Y == 7 else (4, 11) if Y == 8 else (3, 12)
+
+    def bend(Y):
+        return 2 if 14 <= Y <= 19 else 1 if 11 <= Y <= 22 else 0
+
+    for y in range(T):
+        Y = y + off
+        if Y < 6:
+            continue
+        if Y == 6:
+            for x in range(4, 12):
+                put(img, cell, x, y, SG_STONE[0] if x in (7, 8) else ARCH_RING[x % 2])
+            continue
+        a, b = opening(Y)
+        for x in range(a, b + 1):
+            put(img, cell, x, y, CULVERT[1] if Y == 7 or (Y == 8 and x in (a, b)) else CULVERT[0])
+            if off and Y in (foot - 2, foot - 1) or not off and cell.name.startswith('wall_run_north') and Y == foot:
+                put(img, cell, x, y, CULVERT[3] if ihash('glint', seed, x) % 5 == 0 else CULVERT[2])
+        for x in (a - 1, b + 1):
+            put(img, cell, x, y, ARCH_RING[2] if (Y + x) % 4 == 0 else ARCH_RING[0] if x < a else ARCH_RING[1])
+        if Y >= 8:
+            face_darken(img, cell, b + 2, y, 0.78)
+    bars = (4, 6, 9, 11)
+    for y in range(T):
+        Y = y + off
+        if Y < 8:
+            continue
+        for k, bx in enumerate(bars):
+            x = bx
+            if pried and k in (1, 2):
+                x += -bend(Y) if k == 1 else bend(Y)
+                if k == 2 and off and Y >= foot - 4:
+                    continue  # sheared off at its foot
+            c = SEWER_GRATE[2] if Y >= foot - 1 - ihash('rust', seed, bx) % 2 else SEWER_GRATE[1] if Y % 5 == 0 else SEWER_GRATE[0]
+            if pried and k in (1, 2) and bend(Y) == 2 and Y in (14, 19):
+                c = CHAIN[1]  # scraped bright where the bar bent
+            put(img, cell, x, y, c)
+        for fx in (3, 12):
+            if Y >= 9:
+                put(img, cell, fx, y, SEWER_GRATE[0])
+        for ry in ((11, 15) if not off else (22, foot)):
+            if Y == ry:
+                for x in range(3, 13):
+                    if pried and ry == 15 and x in (7, 8):
+                        continue
+                    put(img, cell, x, y, SEWER_GRATE[1] if x % 3 == 0 else SEWER_GRATE[0])
+    if state == 'locked' and not off:
+        for x in range(4, 12):
+            put(img, cell, x, 12 + x % 2, CHAIN[1] if x % 2 else CHAIN[0])
+        put(img, cell, 7, 13, CHAIN[1])
+        put(img, cell, 8, 13, CHAIN[1])
+        for y in (14, 15):
+            for x in (6, 7, 8, 9):
+                put(img, cell, x, y, PADLOCK[1] if y == 15 or x == 9 else PADLOCK[0])
+    if pried and not off:
+        put(img, cell, 6, 14, SEWER_GRATE[1])  # the snapped rail's bent ends
+        put(img, cell, 9, 14, SEWER_GRATE[1])
+
+
+def grate_gate_open(img, cell):
+    """The grate gate swung open, as the jamb either side of a tunnel slot (a network `doorTrim`, like
+    `bulkhead_frame`; the face END under it via `decor.continueDownMass`): a dark gap at the opening's edge, the
+    flat-bar iron frame, a dressed stone impost block under the face top where the slot's arch springs. West of the
+    slot (`_east`) the barred leaf folded back flat against the brick on two hinge knuckles, its shadow between the
+    bars; east of it (`_west`) the latch keeper and a loose chain hanging off it, the padlock gone. On a one-cell
+    wall stub (a pier's face) the stub is a frame post, edged both sides."""
+    off = _stacked(cell)
+    foot = 30 if off else 15
+    cols = [x for x in range(T) if face_span(cell, x)]
+    if cell.name.startswith('pier'):
+        for y in range(T):
+            Y = y + off
+            if Y < 6:
+                continue
+            for i, x in enumerate(cols):
+                k = min(i, len(cols) - 1 - i)
+                if Y in (6, 7) and k >= 1:
+                    put(img, cell, x, y, SG_STONE[0] if Y == 6 else SG_STONE[1])
+                elif k == 0:
+                    put(img, cell, x, y, SEWER_GRATE[3])
+                elif k in (1, 2):
+                    put(img, cell, x, y, SEWER_GRATE[1] if k == 1 and Y % 5 == 0 else SEWER_GRATE[0])
+                elif k == 3:
+                    face_darken(img, cell, x, y, 0.8)
+        return
+    hinge_side = 'east' in cell.name
+    cols = sorted(cols, reverse=hinge_side)
+    for y in range(T):
+        Y = y + off
+        if Y < 6:
+            continue
+        for k, x in enumerate(cols):
+            if k == 0:
+                put(img, cell, x, y, SEWER_GRATE[3])
+            elif Y in (6, 7) and k <= 5:
+                put(img, cell, x, y, SG_STONE[2] if k == 5 else SG_STONE[0] if Y == 6 else SG_STONE[1])
+            elif Y == 8 and k <= 5:
+                face_darken(img, cell, x, y, 0.72)
+            elif k in (1, 2):
+                put(img, cell, x, y, SEWER_GRATE[1] if k == 1 and Y % 5 == 0 else SEWER_GRATE[0])
+            elif k == 3:
+                face_darken(img, cell, x, y, 0.8)
+            elif hinge_side and 4 <= k <= 11 and 9 <= Y <= (foot - 1 if off else 15):
+                rail = Y in (9, 19) or off and Y == foot - 1
+                if rail or k in (4, 6, 8, 11):
+                    c = SEWER_GRATE[2] if off and Y >= foot - 2 else SEWER_GRATE[1] if rail and k % 3 == 0 else SEWER_GRATE[0]
+                    put(img, cell, x, y, c)
+                elif k in (5, 7, 9):
+                    face_darken(img, cell, x, y, 0.82)  # the bars' shadow on the brick
+    if hinge_side:
+        for Y0 in (11, 25):
+            for Y in (Y0, Y0 + 1):
+                if Y - off in range(T):
+                    for k in (2, 3, 4):
+                        put(img, cell, cols[k], Y - off, CHAIN[1] if Y == Y0 else CHAIN[2])
+    else:
+        for Y in range(12, 15):  # the latch keeper
+            if Y - off in range(T):
+                for k in (3, 4, 5):
+                    put(img, cell, cols[k], Y - off, CHAIN[1] if Y == 12 else SEWER_GRATE[0] if k == 5 else CHAIN[0])
+        for Y in range(15, 23):  # the loose chain hanging off it
+            if Y - off in range(T):
+                put(img, cell, cols[4 + (Y // 2) % 2 * (1 if Y > 19 else 0)], Y - off, CHAIN[1] if Y % 2 else CHAIN[2])
+
+
+def wet_trickle(img, cell, x, y, Y, seed):
+    """One row of a water trickle down the brick at column x: the thin bright stream, wet dark brick either side,
+    slime beading along its edges."""
+    for dx, k in ((-2, 0.88), (-1, 0.78), (1, 0.78), (2, 0.88)):
+        face_darken(img, cell, x + dx, y, k)
+        if abs(dx) == 1 and ihash('slick', seed, Y, dx) % 4 == 0:
+            put(img, cell, x + dx, y, SEWER_SLIME[0])
+    put(img, cell, x, y, SEWER_WATER[1] if Y % 5 == 0 else SEWER_WATER[0])
+
+
+def foot_splash(img, cell, x0, x1, seed):
+    """Slime and a wet sheen spread along the foot of a tall wall where the water lands."""
+    for x in range(x0, x1 + 1):
+        for y in range(T):
+            if cell.is_face_base(x, y):
+                put(img, cell, x, y, SEWER_WATER[1] if ihash('sheen', seed, x) % 4 == 0 else SEWER_SLIME[0])
+                if ihash('ooze', seed, x) % 2:
+                    put(img, cell, x, y - 1, SEWER_SLIME[2])
+
+
+def drip_pipe(img, cell, seed):
+    """An old cast-iron drain stub poking out of the brick under the vault, a rusted flange round its dark mouth,
+    dripping: a rust bloom spreading down from it, a thin trickle of water down the wall through a slick of slime,
+    the brick wet either side. On a tall wall the trickle runs on down the `face_end` (`decor.continueDownMass`) to
+    a splash of slime at the foot. Columns 0-1 and 14-15 are left alone so it joins its neighbours."""
+    off = _stacked(cell)
+    px = 7
+    if not off:
+        for Y in range(7, 11):
+            for x in range(5, 11):
+                if Y in (7, 10) and x in (5, 10):
+                    continue
+                if x in (7, 8) and Y in (8, 9):
+                    c = CULVERT[0]
+                elif Y == 7:
+                    c = PIPE[1]
+                elif Y == 10 or x == 10:
+                    c = PIPE[2]
+                else:
+                    c = PIPE[0]
+                put(img, cell, x, Y, c)
+        put(img, cell, 6, 8, RUST)
+        put(img, cell, 9, 9, RUST)
+        for x in range(6, 11):
+            face_darken(img, cell, x, 11, 0.72)
+    for y in range(T):
+        Y = y + off
+        if Y < 11:
+            continue
+        if Y < 17:
+            for x in range(px - 2, px + 3):
+                glow_tint(img, cell, x, y, RUST, 0.4 * (1 - (Y - 11) / 6))
+        wet_trickle(img, cell, px, y, Y, seed)
+    if off:
+        foot_splash(img, cell, 4, 11, seed)
+
+
+def outfall_pipe(img, cell, seed):
+    """A storm-drain outfall: a big concrete pipe mouth set in the brick, its rim lit along the top, the drain's
+    dark throat inside, a sheet of water spilling over the lip and down the wall through a beard of slime. On a tall
+    wall the fall runs on down the `face_end` (`decor.continueDown` / `continueDownMass`) to a slimed splash at the
+    foot; on a 1-high run it pours off onto the floor."""
+    off = _stacked(cell)
+    cx, cy = 7.5, 11.5
+    for y in range(T):
+        Y = y + off
+        for x in range(T):
+            r = ((x - cx) ** 2 + (Y - cy) ** 2) ** 0.5
+            if r < 3.4:
+                put(img, cell, x, y, CULVERT[1] if r > 2.6 and Y < cy else CULVERT[0])
+            elif r < 4.7:
+                put(img, cell, x, y, OUTFALL[0] if Y < cy - 1.5 else OUTFALL[2] if Y > cy + 1.5 else OUTFALL[1])
+            elif r < 5.6 and Y > cy:
+                face_darken(img, cell, x, y, 0.8)
+        if Y >= 14:
+            for x in range(6, 10):
+                put(img, cell, x, y, SEWER_WATER[1] if (x + Y) % 4 == 0 else SEWER_WATER[0] if x in (7, 8) else SEWER_WATER[2])
+            if Y >= 16:
+                for x in (4, 5, 10, 11):
+                    if ihash('beard', seed, x, Y // 2) % 3 or Y < 19:
+                        put(img, cell, x, y, SEWER_SLIME[2] if x in (4, 11) else SEWER_SLIME[0])
+    if off:
+        foot_splash(img, cell, 3, 12, seed)
+
+
+def rusted_rungs(img, cell):
+    """Rusted iron staple rungs set in the brick every five rows — a shaft's climb, its ladder long gone: each rung's
+    lit top and body, its two legs sunk in dark sockets, the shadow under it, rust bleeding down the wall from the
+    sockets. Two cells tall on a tall wall (`decor.continueDown` / `continueDownMass`)."""
+    off = _stacked(cell)
+    for Y0 in (9, 14, 19, 24, 29):
+        for Y in range(Y0, Y0 + 6):
+            y = Y - off
+            if y not in range(T):
+                continue
+            if Y == Y0:
+                for x in range(5, 11):
+                    put(img, cell, x, y, RUNG[1])
+            elif Y == Y0 + 1:
+                for x in range(5, 11):
+                    put(img, cell, x, y, RUNG[0])
+            elif Y == Y0 + 2:
+                for x in range(5, 11):
+                    if x in (5, 10):
+                        put(img, cell, x, y, RUNG[2])
+                    else:
+                        face_darken(img, cell, x, y, 0.74)
+            else:
+                for x in (5, 10):
+                    glow_tint(img, cell, x, y, RUST, 0.5 - 0.15 * (Y - Y0 - 3))
+
+
+def slime_streaks(img, cell, seed):
+    """Green-brown slime oozing out of the vault's joints under the cap: a dark crust along the face top, streaks of
+    slime of every length running down from it, a wet sheen on some, a bead at each tip. Columns 0-1 and 14-15 are
+    left alone so a slimed piece still joins its neighbours."""
+    bx0, bx1, by0, by1 = face_box(cell)
+    for x in range(2, T - 2):
+        if ihash('crust', seed, x) % 3:
+            put(img, cell, x, by0, SEWER_SLIME[2])
+        if ihash('ooze', seed, x) % 2:
+            continue
+        n = 4 + ihash('len', seed, x) % (by1 - by0 - 3)
+        for y in range(by0, min(by0 + n, by1) + 1):
+            tip = y == by0 + n
+            put(img, cell, x, y, SEWER_SLIME[2] if tip else SEWER_SLIME[1] if ihash('sheen', seed, x, y) % 5 == 0 else SEWER_SLIME[0])
+            if not tip:
+                face_darken(img, cell, x + 1, y, 0.86)
+
+
+def water_main(img, cell, leaking):
+    """An old cast-iron water main along the tunnel's face top on strap brackets, a bell joint mid-cell; the same
+    rows on both cell edges, so a run tiles edge to edge (a network `strips` run). A `_west` / `_east` wall end takes
+    the main into the brick through a wall flange. Leaking: the joint weeping a trickle down the wall, rust under it."""
+    west, east = cell.name.endswith('_west'), cell.name.endswith('_east')
+    x0 = 4 if west else 0
+    x1 = 11 if east else T - 1
+    for x in range(x0, x1 + 1):
+        put(img, cell, x, 8, WATER_MAIN[1])
+        put(img, cell, x, 9, WATER_MAIN[0])
+        put(img, cell, x, 10, WATER_MAIN[2])
+        face_darken(img, cell, x, 11, 0.72)
+    for sx in (2, 13):
+        if x0 <= sx <= x1:
+            for y in (7, 11):
+                put(img, cell, sx, y, WATER_MAIN[3])
+    for x in (7, 8):  # the bell joint
+        for y in range(7, 12):
+            put(img, cell, x, y, WATER_MAIN[1] if y == 7 else WATER_MAIN[2] if y == 11 else WATER_MAIN[0])
+    if west or east:
+        fx = (2, 3) if west else (12, 13)
+        for x in fx:
+            for y in range(6, 13):
+                put(img, cell, x, y, WATER_MAIN[1] if x == fx[0] and west or x == fx[1] and east else WATER_MAIN[2])
+    if leaking:
+        for y in range(12, T):
+            glow_tint(img, cell, 7, y, RUST, 0.35)
+            wet_trickle(img, cell, 8, y, y, 0)
+
+
+def sewer_stencil(img, cell, seed, line):
+    """The sewer department's section stencil painted on the brick in faded white — SD (storm drain, the upper level)
+    or ML (the main line under it) and a section number — a flow arrow under it, the paint flaked off the brick and
+    overspray dusting round it."""
+    paint = (198, 194, 174)
+    text = ('SD' if line == 'storm' else 'ML') + str(1 + ihash('section', seed) % 4)
+    for k, ch in enumerate(text):
+        for r, row in enumerate(SEWER_LETTERS[ch]):
+            for c, v in enumerate(row):
+                if v == '#' and ihash('flake', seed, k, r, c) % 9:
+                    put(img, cell, 2 + 4 * k + c, 7 + r, paint)
+    east = ihash('flow', seed) % 2
+    for x in range(3, 13):
+        put(img, cell, x, 13, paint)
+    tip = 13 if east else 2
+    put(img, cell, tip, 13, paint)
+    put(img, cell, tip - (1 if east else -1), 12, paint)
+    put(img, cell, tip - (1 if east else -1), 14, paint)
+    for y in range(6, 16):
+        for x in range(2, 14):
+            if cell.c[y, x] == FACE and ihash('spray', seed, x, y) % 11 == 0 and tuple(img[y, x][:3]) != paint:
+                glow_tint(img, cell, x, y, paint, 0.3)
+
+
+def void_breach(img, cell, seed):
+    """A hole knocked through the tunnel's brick onto the dark beyond the torchlight: a ragged opening of pitch
+    black, its lower rim catching the light, broken brick ends jutting round it, a shadow under it, crumbs of brick
+    fallen down the wall."""
+    cx, cy = 7.5, 11.0
+    for y in range(T):
+        for x in range(T):
+            a = math.atan2(y - cy, x - cx)
+            r = 3.0 + 0.9 * (ihash('rim', seed, int((a + math.pi) * 2)) % 3) / 2
+            d = ((x - cx) ** 2 + ((y - cy) * 1.15) ** 2) ** 0.5
+            if d < r - 0.7:
+                put(img, cell, x, y, CULVERT[0])
+            elif d < r:
+                put(img, cell, x, y, CULVERT[1] if y < cy else ARCH_RING[1])
+            elif d < r + 1.2:
+                if ihash('brick-end', seed, x, y) % 3 == 0:
+                    put(img, cell, x, y, ARCH_RING[0] if y <= cy else ARCH_RING[1])
+                elif y > cy:
+                    face_darken(img, cell, x, y, 0.78)
+    for x in range(4, 12):
+        if ihash('crumb', seed, x) % 3 == 0:
+            put(img, cell, x, 15, ARCH_RING[1])
+
+
 def apply(name, base, cell, seed):
     """Decor `name` baked over a copy of the painted base piece."""
     img = np.array(base, copy=True)
+    if name in ('timber_support', 'timber_support_broken'):
+        timber_support(img, cell, seed, name.endswith('broken'))
+        return img
+    if name == 'timber_frame':
+        timber_frame(img, cell, seed)
+        return img
+    if name in ('ore_vein', 'ore_vein_glint'):
+        ore_vein(img, cell, seed, name.endswith('glint'))
+        return img
+    if name == 'water_seep':
+        water_seep(img, cell, seed)
+        return img
+    if name == 'mine_warning_sign':
+        mine_warning_sign(img, cell, seed)
+        return img
     if name.startswith('zombie_design'):
         part = 'west' if name.endswith('_west') else 'east' if name.endswith('_east') else 'middle'
         zombie_design(img, cell, part, seed, '_torn' in name)
@@ -10226,6 +11747,61 @@ def apply(name, base, cell, seed):
         decon_door(img, cell)
     elif name in ('kennel_cages', 'kennel_cages_open'):
         kennel_cages(img, cell, seed, name.endswith('open'))
+    elif name in ('tunnel_lamp', 'tunnel_lamp_dead'):
+        tunnel_lamp(img, cell, seed, name.endswith('dead'))
+    elif name == 'distance_marker':
+        distance_marker(img, cell, seed)
+    elif name in ('fan_unit', 'fan_unit_dead'):
+        fan_unit(img, cell, seed, name.endswith('dead'))
+    elif name == 'duct_seam':
+        duct_seam(img, cell, seed)
+    elif name == 'duct_louver':
+        duct_louver(img, cell, seed)
+    elif name == 'duct_dent':
+        duct_dent(img, cell, seed)
+    elif name == 'duct_scratches':
+        duct_scratches(img, cell, seed)
+    elif name in ('duct_access_panel', 'duct_access_panel_open'):
+        duct_access_panel(img, cell, seed, name.endswith('open'))
+    elif name == 'duct_light_slot':
+        duct_light_slot(img, cell, seed)
+    elif name == 'wall_vent_cover':
+        wall_vent_cover(img, cell, seed)
+    elif name.startswith('tentacle_burst_'):
+        tentacle_burst(img, cell, name[len('tentacle_burst_'):])
+    elif name.startswith('biomass_corner'):
+        biomass_corner(img, cell, name.rsplit('_', 1)[1] if name != 'biomass_corner' else 'east' if cell.name.endswith('east') else 'west')
+    elif name == 'ooze_drip':
+        ooze_drip(img, cell)
+    elif name == 'pustule_wall':
+        pustule_wall(img, cell)
+    elif name == 'vein_spread':
+        vein_spread(img, cell)
+    elif name == 'boss_door_open':
+        boss_door_open(img, cell, seed)
+    elif name.startswith('boss_door'):
+        part = 'west' if name.endswith('_west') else 'east' if name.endswith('_east') else 'middle'
+        boss_door(img, cell, part, seed, 'half' if '_half' in name else 'sealed')
+    elif name in ('vein_radiate', 'vein_radiate_awakened'):
+        vein_radiate(img, cell, name.endswith('awakened'))
+    elif name.startswith('grate_gate') and name != 'grate_gate_open':
+        grate_gate(img, cell, seed, name[len('grate_gate_'):] or 'closed')
+    elif name == 'grate_gate_open':
+        grate_gate_open(img, cell)
+    elif name == 'drip_pipe':
+        drip_pipe(img, cell, seed)
+    elif name == 'outfall_pipe':
+        outfall_pipe(img, cell, seed)
+    elif name == 'rusted_rungs':
+        rusted_rungs(img, cell)
+    elif name == 'slime_streaks':
+        slime_streaks(img, cell, seed)
+    elif name in ('water_main', 'water_main_leaking'):
+        water_main(img, cell, name.endswith('leaking'))
+    elif name.startswith('sewer_stencil'):
+        sewer_stencil(img, cell, seed, name[len('sewer_stencil_'):])
+    elif name == 'void_breach':
+        void_breach(img, cell, seed)
     else:
         raise SystemExit(f'decor {name}: no painter')
     return img

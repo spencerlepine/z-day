@@ -1,0 +1,87 @@
+# The doctor's workstation (3x1): the lair's cluttered research desk — a long grey-green steel desk with an
+# epoxy top, a beige CRT left running (static green screen) wired by its leads to a brain floating in a
+# specimen jar beside it, stacked red-stamped research papers and a folder, an open notebook, a mug and a
+# gooseneck lamp. Art only (no readable notes). Collides on its foot. Base for doctor-workstation-wrecked-horizontal.
+name: doctor-workstation-horizontal
+description: The doctor's cluttered desk, a running CRT wired to a brain in a jar, stacked research papers, a notebook and a lamp.
+cells: [3, 1]
+foot: [24, 14]
+box: [44, 5]
+shadow: {rx: 22, ry: 2, dy: -2}
+seed: 2
+render: {margin: 1, depth_jump: 0.06, inner_lines: "selout", ao: {"strength": 0.6, "threshold": 0.3}}
+
+materials:
+  steel:  {ramp: "station-steel", bands: [-0.3, 0.15, 0.6]}
+  top:    {ramp: "medical-epoxy", bands: [-0.3, 0.15, 0.6]}
+  crt:    {ramp: "house-enamel", bands: [-0.3, 0.2, 0.7]}
+  screen: {ramp: "lab-crt-glow", bands: [-0.2, 0.5], priority: 3}
+  dead:   {ramp: "house-screen", bands: [-0.3, 0.2, 0.7], priority: 3}
+  fluid:  {ramp: "lab-fluid", bands: [-0.4, 0.1, 0.6]}
+  glass:  {ramp: "lab-glass", bands: [-0.2, 0.5], priority: 2}
+  brain:  {ramp: "lab-embryo", bands: [-0.4, 0.1, 0.6], priority: 2}
+  fold:   {ramp: "infection-flesh", bands: [-0.3, 0.2, 0.7], priority: 3}
+  cap:    {ramp: "payphone-steel", bands: [-0.3, 0.2, 0.7]}
+  wire:   {ramp: "comms-wire", bands: [-0.2, 0.5], priority: 3}
+  paper:  {ramp: "sign-trailhead-paper", bands: [-0.4, 0.0, 0.5], priority: 2}
+  folder: {ramp: "lab-suitcase-tan", bands: [-0.3, 0.2, 0.7], priority: 2}
+  stamp:  {ramp: "command-stamp", bands: [-0.2, 0.5], priority: 3}
+  film:   {ramp: "clinic-film", bands: [-0.2, 0.5], priority: 3}
+  ink:    {ramp: "military-flag-navy", bands: [-0.3, 0.2, 0.7], priority: 4}
+  mug:    {ramp: "house-porcelain", bands: [-0.3, 0.2, 0.7], priority: 3}
+  ooze:   {ramp: "infection-ooze", bands: [-0.2, 0.5], priority: 2}
+  char:   {ramp: "campfire-char", bands: [-0.3, 0.2, 0.7]}
+  slate:  {ramp: "lair-slate", bands: [-0.4, 0.1, 0.6]}
+  chalk:  {ramp: "house-porcelain", bands: [-0.6, -0.2, 0.3], priority: 3}
+  wood:   {ramp: "church-oak", bands: [-0.3, 0.2, 0.7]}
+  blood:  {ramp: "church-blood", bands: [-0.2, 0.5], priority: 3}
+
+groups:
+  desk: {k: 0.0}
+  top: {k: 0.0, join: 0.0}
+  jar: {k: 0.0, join: 0.0}
+
+parts:
+  # a long grey-green steel desk with an epoxy top
+  - {group: "desk", mat: "top", box: {"c": [0.0, 0.24, 0.36], "half": [1.38, 0.2, 0.025], "radius": 0.01}}
+  - {group: "desk", mat: "steel", box: {"c": [-1.32, 0.24, 0.18], "half": [0.04, 0.17, 0.18]}}
+  - {group: "desk", mat: "steel", box: {"c": [1.32, 0.24, 0.18], "half": [0.04, 0.17, 0.18]}}
+  - group: "desk"
+    mat: "steel"
+    box: {c: [-0.95, 0.27, 0.2], half: [0.3, 0.15, 0.14]}
+    regions:
+      - {where: "abs(z - 0.2) < 0.012", mat: "top"}
+  # a beige CRT left running, wired to the brain in a jar beside it, papers stacked, a notebook, a mug, a gooseneck lamp
+  - group: "top"
+    mat: "crt"
+    box: {c: [-0.95, 0.3, 0.51], half: [0.17, 0.14, 0.13], radius: 0.03}
+    regions:
+      - {where: "(y < 0.2) & (abs(x + 0.95) < 0.12) & (abs(z - 0.51) < 0.09)", mat: "screen"}
+  - group: "jar"
+    mat: "fluid"
+    cone: {a: [-0.3, 0.26, 0.385], b: [-0.3, 0.26, 0.665], r1: 0.13, r2: 0.13}
+    regions:
+      - {where: "((x - -0.3) ** 2 / 0.094 ** 2 + (z - 0.531) ** 2 / 0.084 ** 2) < 1", mat: "brain"}
+      - {where: "(((x - -0.3) ** 2 / 0.094 ** 2 + (z - 0.531) ** 2 / 0.084 ** 2) < 1) & ((np.sin(x * 70 + np.sin(z * 50) * 1.5) > 0.55) | (np.sin(z * 64 + np.sin(x * 40) * 1.5) > 0.7))", mat: "fold"}
+      - {where: "(x > -0.404) & (x < -0.371) & (z > 0.427) & (z < 0.623)", mat: "glass"}
+  - {group: "jar", mat: "cap", ellipsoid: {"c": [-0.3, 0.299, 0.685], "r": [0.059, 0.045, 0.035]}}
+  - {group: "top", mat: "wire", cone: {"a": [-0.3, 0.3, 0.69], "b": [-0.62, 0.34, 0.58], "r1": 0.02, "r2": 0.02}}
+  - {group: "top", mat: "wire", cone: {"a": [-0.25, 0.32, 0.69], "b": [-0.55, 0.38, 0.42], "r1": 0.02, "r2": 0.02}}
+  - group: "top"
+    mat: "paper"
+    rot: [0, 8, 0]
+    box: {c: [0.35, 0.24, 0.42], half: [0.16, 0.12, 0.04]}
+    regions:
+      - {where: "abs((z - 0.4) % 0.03) < 0.006", mat: "stamp"}
+  - {group: "top", mat: "folder", rot: [0, -10, 0], box: {"c": [0.38, 0.22, 0.47], "half": [0.15, 0.11, 0.012]}}
+  - group: "top"
+    mat: "paper"
+    rot: [0, 14, 0]
+    box: {c: [0.8, 0.18, 0.39], half: [0.17, 0.11, 0.008]}
+    regions:
+      - {where: "np.sin(y * 120) > 0.6", mat: "ink"}
+  - {group: "top", mat: "mug", cone: {"a": [0.62, 0.36, 0.38], "b": [0.62, 0.36, 0.46], "r1": 0.045, "r2": 0.045}}
+  - {group: "top", mat: "steel", cone: {"a": [1.15, 0.36, 0.38], "b": [1.15, 0.36, 0.66], "r1": 0.025, "r2": 0.025}}
+  - {group: "top", mat: "steel", cone: {"a": [1.15, 0.36, 0.66], "b": [1.0, 0.24, 0.68], "r1": 0.025, "r2": 0.025}}
+  - {group: "top", mat: "mug", ellipsoid: {"c": [0.98, 0.22, 0.65], "r": [0.07, 0.06, 0.045]}}
+  - {group: "top", mat: "steel", box: {"c": [1.15, 0.36, 0.38], "half": [0.08, 0.06, 0.012]}}

@@ -1,0 +1,54 @@
+# The lead-lined drum cluster breached (2x1): lead-drums-horizontal with the east drum knocked off the
+# pallet onto its side, its bolted lid sprung and glowing sludge pooled out across the floor, the
+# middle drum's lid cocked open and oozing. Same footprint and collider.
+name: lead-drums-breached-horizontal
+description: Lead-lined overpack drums on a spill pallet, one knocked over with its lid sprung and glowing sludge pooled out, another oozing.
+cells: [2, 1]
+foot: [16, 14]
+box: [28, 6]
+shadow: {rx: 14, ry: 2.5, dy: -2}
+seed: 2
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.8, threshold: 0.3}}
+
+materials:
+  lead:   {ramp: cabin-iron, bands: [-0.5, -0.1, 0.3]}
+  ring:   {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 2}
+  band:   {ramp: power-drum-yellow, bands: [-0.3, 0.15, 0.6], priority: 3}
+  pallet: {ramp: payphone-steel, bands: [0.0, 0.4, 0.8]}
+  inside: {ramp: oil_slick, bands: [0.3, 0.7, 0.95], priority: 3}
+  glow:   {ramp: power-sludge-glow, bands: [-0.6, -0.2, 0.2], priority: 5}
+
+groups:
+  floor: {k: 0.0}
+  pallet: {k: 0.0, join: 0.0}
+  drums: {k: 0.0, join: 0.0}
+  lid: {k: 0.0, join: 0.0}
+  ooze: {k: 0.03, join: 0.0}
+
+parts:
+  - {group: floor, mat: glow, ellipsoid: {c: [0.68, 0.14, 0.0], r: [0.17, 0.1, 0.012]}, noise: {amp: 0.03, freq: 8}}
+  - {group: pallet, mat: pallet, box: {c: [-0.2, 0.24, 0.03], half: [0.7, 0.2, 0.03], radius: 0.01}}
+  - group: drums
+    mat: lead
+    cone: {a: [-0.56, 0.24, -0.3], b: [-0.56, 0.24, 0.8], r1: 0.25, r2: 0.25}
+    regions:
+      - {where: "(abs(z - 0.24) < 0.05)", mat: band}
+      - {where: "z > 0.42", mat: ring}
+  - group: drums
+    mat: lead
+    cone: {a: [0.0, 0.26, -0.3], b: [0.0, 0.26, 0.8], r1: 0.25, r2: 0.25}
+    regions:
+      - {where: "(abs(z - 0.24) < 0.05)", mat: band}
+      - {where: "z > 0.42", mat: inside}
+  - {group: drums, mat: lead, op: subtract, box: {c: [0, 0.24, 0.94], half: [1.2, 0.6, 0.5]}}
+  - {group: lid, mat: ring, rot: [0, 25, 0], ellipsoid: {c: [-0.06, 0.26, 0.5], r: [0.24, 0.22, 0.025]}}
+  - {group: ooze, mat: glow, ellipsoid: {c: [0.18, 0.18, 0.4], r: [0.06, 0.06, 0.08]}}
+  # the east drum on its side, lid end to the east
+  - group: drums
+    mat: lead
+    cone: {a: [0.34, 0.3, 0.2], b: [0.72, 0.3, 0.2], r1: 0.19, r2: 0.19}
+    regions:
+      - {where: "(abs(x - 0.53) < 0.04)", mat: band}
+      - {where: "x > 0.86", mat: inside}
+  - {group: drums, mat: lead, op: subtract, box: {c: [1.38, 0.3, 0.2], half: [0.5, 0.5, 0.5]}}
+  - {group: ooze, mat: glow, ellipsoid: {c: [0.86, 0.26, 0.08], r: [0.03, 0.12, 0.07]}}

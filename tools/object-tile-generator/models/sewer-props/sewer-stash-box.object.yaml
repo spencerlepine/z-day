@@ -1,0 +1,38 @@
+# A survivor's stash in a dead-end alcove (1x1): a rusted steel job-site gang box shoved against the wall,
+# padlocked, a black trash-bag tarp thrown over it and weighed down with two loose sewer bricks. A prop,
+# not a container (the loot is the network's alcove containers). Collides on its footprint. Twin
+# sewer-stash-box-opened.
+name: sewer-stash-box
+description: A padlocked rusted steel gang box under a black trash-bag tarp weighed down with two sewer bricks.
+cells: [1, 1]
+foot: [8, 14]
+box: [13, 6]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  box:   {ramp: shipping-container-rust, bands: [-0.4, 0.1, 0.6]}
+  edge:  {ramp: cabin-iron, bands: [-0.3, 0.2, 0.7], priority: 2}
+  lock:  {ramp: church-brass, bands: [-0.3, 0.2, 0.7], priority: 3}
+  tarp:  {ramp: trash-bag-pile-black, bands: [-0.3, 0.15, 0.6], priority: 2}
+  brick: {ramp: sewer-brick, bands: [-0.3, 0.2, 0.7], priority: 3}
+
+groups:
+  chest: {k: 0.0}
+  bits: {k: 0.0, join: 0.0}
+  tarp: {k: 0.04, join: 0.0}
+  bricks: {k: 0.0, join: 0.0}
+
+parts:
+  - group: chest
+    mat: box
+    box: {c: [0, 0.26, 0.2], half: [0.38, 0.22, 0.2], radius: 0.015}
+    regions:
+      - {where: "(abs(z - 0.36) < 0.025) | (z < 0.03)", mat: edge}
+  - {group: bits, mat: edge, box: {c: [0, 0.03, 0.34], half: [0.06, 0.02, 0.04]}}
+  - {group: bits, mat: lock, box: {c: [0, 0.015, 0.27], half: [0.045, 0.02, 0.05], radius: 0.01}}
+  - {group: tarp, mat: tarp, ellipsoid: {c: [-0.06, 0.3, 0.42], r: [0.3, 0.22, 0.05]}, noise: {amp: 0.025, freq: 12}}
+  - {group: tarp, mat: tarp, box: {c: [-0.3, 0.26, 0.26], half: [0.06, 0.21, 0.18], radius: 0.03}, noise: {amp: 0.02, freq: 12}}
+  - {group: bricks, mat: brick, rot: [0, 0, 15], box: {c: [-0.1, 0.32, 0.5], half: [0.12, 0.06, 0.045], radius: 0.01}}
+  - {group: bricks, mat: brick, rot: [0, 0, -35], box: {c: [0.2, 0.26, 0.48], half: [0.12, 0.06, 0.045], radius: 0.01}}

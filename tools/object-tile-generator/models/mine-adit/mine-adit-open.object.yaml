@@ -1,0 +1,43 @@
+# The old mine adit with its boards smashed off (the `mine_adit` interactable, DAMAGED — opened by
+# hand): the same squared-timber collar round the dark shaft, the top of a timber-tread ramp going down
+# into it, splintered board stubs still nailed at the sides and one broken plank fallen across the
+# collar. Walk-over (`box: null`): stepping onto the open shaft is the transition down.
+name: mine-adit-open
+description: The old mine adit's boards smashed off, a dark shaft sloping down into the hill.
+cells: [1, 1]
+foot: [8, 15]
+box: null
+shadow: null
+seed: 1
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+materials:
+  timber: {ramp: conifer_bark, bands: [-0.3, 0.15, 0.6]}
+  end:    {ramp: cut_wood, bands: [-5, 0.5], priority: 2}
+  shaft:  {ramp: oil_slick, bands: [9, 9, 9]}
+  tread:  {ramp: farm-fence-stake, bands: [-0.3, 0.2, 0.7], priority: 3}
+  plank:  {ramp: dead_wood, bands: [-0.2, 0.3, 0.8], priority: 2}
+  split:  {ramp: cut_wood, bands: [-5, 0.5], priority: 3}
+
+groups:
+  collar: {k: 0.0}
+  shaft: {k: 0.0, join: 0.0}
+  treads: {k: 0.0, join: 0.0}
+  stubs: {k: 0.0, join: 0.0}
+  fallen: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: collar, mat: timber, box: {c: [0, 0.82, 0.05], half: [0.42, 0.07, 0.05]}, regions: [{where: "abs(x) > 0.39", mat: end}]}
+  - {group: collar, mat: timber, box: {c: [0, 0.14, 0.05], half: [0.42, 0.07, 0.05]}, regions: [{where: "abs(x) > 0.39", mat: end}]}
+  - {group: collar, mat: timber, box: {c: [-0.34, 0.48, 0.04], half: [0.07, 0.3, 0.04]}}
+  - {group: collar, mat: timber, box: {c: [0.34, 0.48, 0.04], half: [0.07, 0.3, 0.04]}}
+  - {group: shaft, mat: shaft, box: {c: [0, 0.48, 0.03], half: [0.27, 0.27, 0.01]}}
+  # the top treads of the ramp going down, catching the light
+  - {group: treads, mat: tread, box: {c: [0, 0.3, 0.045], half: [0.22, 0.03, 0.006]}}
+  - {group: treads, mat: tread, box: {c: [0, 0.46, 0.045], half: [0.22, 0.03, 0.006]}}
+  # splintered board stubs left at the sides
+  - {group: stubs, mat: plank, box: {c: [-0.34, 0.66, 0.1], half: [0.08, 0.07, 0.014]}, regions: [{where: "x > -0.3", mat: split}]}
+  - {group: stubs, mat: plank, box: {c: [0.34, 0.48, 0.1], half: [0.08, 0.07, 0.014]}, regions: [{where: "x < 0.3", mat: split}]}
+  - {group: stubs, mat: plank, box: {c: [0.34, 0.68, 0.1], half: [0.06, 0.07, 0.014]}, regions: [{where: "x < 0.31", mat: split}]}
+  # one broken plank fallen across the south collar
+  - {group: fallen, mat: plank, rot: [0, 0, 25], box: {c: [-0.05, 0.12, 0.115], half: [0.26, 0.06, 0.014]}, regions: [{where: "x > 0.16", mat: split}]}

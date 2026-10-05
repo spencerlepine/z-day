@@ -1,0 +1,31 @@
+# Ore sacks (1x1): two lumpy burlap sacks of ore tied off at the neck stood together, a third slumped
+# on its side in front, a few lumps spilled. Collides on its footprint.
+name: ore-sacks
+description: Lumpy burlap sacks of ore, two stood together and one slumped, a few lumps spilled.
+cells: [1, 1]
+foot: [8, 14]
+box: [12, 6]
+shadow: {rx: 6, ry: 2, dy: -2}
+seed: 1
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.7, threshold: 0.3}}
+
+materials:
+  sack: {ramp: cabin-burlap, bands: [-0.3, 0.2, 0.7]}
+  tie:  {ramp: farm-fence-stake, bands: [-0.3, 0.2, 0.7], priority: 2}
+  ore:  {ramp: mine-ore, bands: [-0.3, 0.2, 0.7]}
+
+groups:
+  s1: {k: 0.03}
+  s2: {k: 0.03, join: 0.0}
+  s3: {k: 0.03, join: 0.0}
+  lumps: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: s1, mat: sack, ellipsoid: {c: [-0.16, 0.45, 0.2], r: [0.17, 0.15, 0.2]}, noise: {amp: 0.03, freq: 10, seed: 1}}
+  - {group: s1, mat: tie, cone: {a: [-0.16, 0.45, 0.38], b: [-0.16, 0.45, 0.46], r1: 0.04, r2: 0.05}}
+  - {group: s2, mat: sack, ellipsoid: {c: [0.18, 0.42, 0.18], r: [0.16, 0.15, 0.18]}, noise: {amp: 0.03, freq: 10, seed: 2}}
+  - {group: s2, mat: tie, cone: {a: [0.18, 0.42, 0.34], b: [0.18, 0.42, 0.41], r1: 0.04, r2: 0.05}}
+  - {group: s3, mat: sack, rot: [0, 0, 15], ellipsoid: {c: [0.0, 0.17, 0.11], r: [0.24, 0.13, 0.11]}, noise: {amp: 0.03, freq: 10, seed: 3}}
+  - {group: s3, mat: tie, cone: {a: [0.22, 0.12, 0.1], b: [0.3, 0.1, 0.08], r1: 0.035, r2: 0.04}}
+  - {group: lumps, mat: ore, ellipsoid: {c: [0.36, 0.06, 0.04], r: [0.05, 0.04, 0.04]}}
+  - {group: lumps, mat: ore, ellipsoid: {c: [-0.32, 0.08, 0.04], r: [0.05, 0.04, 0.04]}}

@@ -1,0 +1,16 @@
+# The collapsed tunnel north-south (2x3): cave-in-horizontal turned to choke a north-south dead end — the
+# same slumped mound of sewer brick and silt, tipped arch slab, snapped clay pipe and shoring post. Blocks its
+# whole footprint.
+name: cave-in-vertical
+description: A sewer cave-in choking a north-south tunnel, a mound of sewer brick and silt, a tipped arch slab.
+cells: [2, 3]
+foot: [16, 46]
+box: [28, 42]
+instances:
+  - include: cave-in-horizontal.object.yaml
+    foot: [16, 46]
+    box: [28, 42]
+    shadow: {rx: 13, ry: 8, dy: -16}
+    turn: 90
+    pivot: [-0.5, 1.35]
+    stretch: [1.35, 1.05, 1.1]

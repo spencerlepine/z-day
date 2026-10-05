@@ -1,0 +1,45 @@
+# A booby-trap tripwire (3x1): a wire strung east-west at ankle height across a 3-wide tunnel between two rebar
+# stakes, a frag grenade taped to the first stake with its pin on the wire, ration cans hung along it to rattle.
+# Static art (no damage trigger yet). Walked over (`box: null`); placed across the tunnel (`at: 'across'`, `walkable`).
+# Base for tripwire-wide-triggered-horizontal.
+name: tripwire-wide-horizontal
+description: A tripwire strung at ankle height across the tunnel, a grenade taped to one stake, cans hung on the wire.
+cells: [3, 1]
+foot: [24, 14]
+box: null
+shadow: null
+seed: 13
+render: {margin: 1, depth_jump: 0.12, inner_lines: "selout", ao: {"strength": 0.4, "threshold": 0.3}}
+
+materials:
+  stake:   {ramp: "lamp_post_rust"}
+  wire:    {ramp: "chain-link-steel", priority: 4}
+  grenade: {ramp: "shipping-container-olive", bands: [-0.5, -0.1, 0.45], priority: 3}
+  tape:    {ramp: "sign-trailhead-paper", bands: [-0.4, 0.0, 0.5], priority: 4}
+  can:     {ramp: "trash-can-steel"}
+  char:    {ramp: "campfire-char", bands: [-0.3, 0.2, 0.7]}
+  jaw:     {ramp: "cabin-iron", bands: [-0.3, 0.2, 0.7]}
+  rust:    {ramp: "lamp_post_rust"}
+  blood:   {ramp: "church-blood", bands: [-0.2, 0.5], priority: 3}
+  gun:     {ramp: "radio-panel", bands: [-0.3, 0.2, 0.7], priority: 2}
+  stock:   {ramp: "church-oak", bands: [-0.3, 0.2, 0.7], priority: 2}
+  block:   {ramp: "jersey_barrier_concrete"}
+  cord:    {ramp: "barn-twine", priority: 4}
+  shell:   {ramp: "fire-hydrant-red", priority: 3}
+
+groups:
+  stakes: {k: 0.0}
+  wire: {k: 0.0, join: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  # a rebar stake hammered into the floor at each end of the run
+  - {group: "stakes", mat: "stake", cone: {"a": [-1.36, 0.2, 0.0], "b": [-1.36, 0.2, 0.22], "r1": 0.03, "r2": 0.025}}
+  - {group: "stakes", mat: "stake", cone: {"a": [1.36, 0.2, 0.0], "b": [1.36, 0.2, 0.22], "r1": 0.03, "r2": 0.025}}
+  # the wire strung taut at ankle height, a frag grenade taped to the first stake with its pin on the wire, ration cans hung along it
+  - {group: "wire", mat: "wire", cone: {"a": [-1.36, 0.2, 0.12], "b": [1.36, 0.2, 0.12], "r1": 0.014, "r2": 0.014}}
+  - {group: "bits", mat: "grenade", ellipsoid: {"c": [-1.3, 0.2, 0.15], "r": [0.055, 0.055, 0.07]}}
+  - {group: "bits", mat: "tape", box: {"c": [-1.3, 0.2, 0.15], "half": [0.06, 0.06, 0.015]}}
+  - {group: "bits", mat: "can", cone: {"a": [-0.544, 0.2, 0.02], "b": [-0.544, 0.2, 0.1], "r1": 0.045, "r2": 0.045}}
+  - {group: "bits", mat: "can", cone: {"a": [0.136, 0.2, 0.02], "b": [0.136, 0.2, 0.1], "r1": 0.045, "r2": 0.045}}
+  - {group: "bits", mat: "can", cone: {"a": [0.816, 0.2, 0.02], "b": [0.816, 0.2, 0.1], "r1": 0.045, "r2": 0.045}}

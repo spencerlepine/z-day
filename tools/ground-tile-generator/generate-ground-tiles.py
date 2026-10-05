@@ -188,6 +188,12 @@ REPLACEMENTS = {
     # control rooms): grey anti-static access-floor panels, one per tile, a dark edge trim; variants a perforated
     # airflow panel, a cable cut-out panel, a scuffed panel, and a lifted-out panel showing the cable void below.
     "raised-floor": "#8a8c88",
+    # The ventilation crawl network (`CONFIG.floorSets['vent-crawl']`): galvanised sheet-metal duct floor, one duct
+    # section per tile — spangled zinc, a cross-break X, a standing seam and rivet line; variants a dented noisy panel,
+    # settled dust, seam rust, a riveted patch — and the duct decals: the louvered see-through `vent_grate` (+ bent,
+    # 2x1 / 1x2) over the lit room far below, dust bunnies and drifts, crawl scuffs, handprints, drag trails, grime.
+    "vent-duct": "#8c9498",
+    "vent-floor-decals": "#4a3c2c",
     # Level 3 experiment labs' decals (`CONFIG.floorSets['lab-l3']` / `['lab-l3-rooms']`, over `medical-tile`): the 2x2
     # shattered-tank specimen spill, the decon corridor's N-S grating, reagent spills, dried blood, biomass, pen straw.
     "lab-floor-decals": "#4a3c2c",
@@ -229,6 +235,29 @@ REPLACEMENTS = {
     # hazard-striped lip laid by `liquidEdge`, the 2x2 radiation trefoil and turbine plinth, a 3x1 cable trench,
     # glowing sludge splashes, prints and drips, an irradiated scorch, dried crust, a dropped dosimeter.
     "power-plant-floor-decals": "#4a3c2c",
+    # Sewer sludge (`liquid`, animated; both sewer levels' channels — `CONFIG.floorSets.sewers` / `['sewers-main']`):
+    # thick brown-green murk — a greasy skin, a raft of scum and floating litter, scum drifting, gas bubbles popping.
+    "sewer-sludge": "#4a4628",
+    # The tentacle-infection reskin (`CONFIG.infection.floor`, lib/infection.mjs; lab / bunker levels, boss lair): the
+    # walkable biomass floor laid over the base floor in blobs (ragged edges, a lumpy veined flesh, pustules, a slow
+    # pulse) and its decals by intensity — spores and thin tendrils, creep patches, pustules, vein runs, a 2x2 mound.
+    "biomass-flesh": "#6e3040",
+    "infection-floor-decals": "#4a3c2c",
+    # The sludge pipeline galleries' decals (`CONFIG.floorSets['sludge-galleries']`, over `metal-grate` / concrete):
+    # glowing leak puddles and the 2x2 leak pool off the wall pipe, drip trails, seeping cracks, corroded and holed
+    # grating, a sheared handrail foot, the 2x1 pipe-support footing; the flooded skin's tide marks and sludge wash.
+    "sludge-gallery-floor-decals": "#4a3c2c",
+    # The mine / cave tunnel (`CONFIG.floorSets.mine` / `['mine-deep']`): rough grey-brown natural stone floor —
+    # faceted bedrock with fissures; variants cracked, gravelly, damp, a pale quartz vein — and the mine decals:
+    # the mine-cart rails laid by `paintWayfinding`, plank bridges over a fissure, drip puddles, gravel, ore, coal.
+    "mine-stone": "#6a6258",
+    "mine-floor-decals": "#4a3c2c",
+    # Level 4, the boss lair (`CONFIG.floorSets['boss-lair']` / `['boss-lair-catwalk']`): the catwalk ring's see-through
+    # steel grating, the radioactive sludge glowing far below through its holes (variants a corroded panel, a bent panel,
+    # dried sludge splash, grime), and the lair decals — the 2x2 shifting platforms (level / raised / sunk and tilted),
+    # the catwalk's 2x1 railing lip over the pool, pressure-plate traps (armed / sprung), a flame-trap plate, brain-vine.
+    "catwalk-grating": "#5a5f5e",
+    "boss-lair-floor-decals": "#4a3c2c",
 }
 # Grayscale (fully desaturated) equivalents using luminance (0.299r+0.587g+0.114b):
 # REPLACEMENTS = {
@@ -2351,6 +2380,266 @@ RAISED_HOLE, RAISED_RIM, RAISED_LIT = "#262826", "#62645f", "#a2a49f"
 VOID, VOID_DUST, VOID_SHADOW = "#141614", "#2a2c28", "#0a0b0a"
 
 
+# Tentacle-infection floor decals (`CONFIG.infection.floor`, lib/infection.mjs; lab / bunker levels, boss lair), by the
+# intensity they're laid at: 1 spores, thin tendrils, flecks, slime; 2 creep patches, pustules, ooze, vein runs, the 2x2
+# pustule mound; 3 (over `biomass-flesh`) half-digested remains, breathing pores. The lab's FLESH palette throughout.
+PUS, PUS_LIT, PUS_DARK = "#c8a83e", "#f0e08a", "#6a5418"
+OOZE, OOZE_LIT, OOZE_DEEP = "#8a9a34", "#c8d870", "#4a5418"
+SPORE = "#e0d4b8"
+
+
+def seg_dist(x, y, ax, ay, bx, by):
+    dx, dy = bx - ax, by - ay
+    t = max(0.0, min(1.0, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy or 1)))
+    return math.hypot(x - ax - t * dx, y - ay - t * dy)
+
+
+def path_dist(x, y, points):
+    return min(seg_dist(x, y, *a, *b) for a, b in zip(points, points[1:]))
+
+
+def flesh_nodule(x, y, cx, cy, r, n):
+    # A wet fleshy nodule: lit on its north-west, a dark rim, a glint.
+    d = math.hypot(x - cx, y - cy)
+    if d > r:
+        return None
+    if d <= r - 0.8 and x - cx + y - cy < -0.5:
+        return "#d8a0a0" if n < 0.15 else FLESH_LIT
+    return FLESH if d < r - 0.5 else FLESH_DARK
+
+
+def pustule(x, y, cx, cy, r):
+    # A swollen yellow pustule: glossy pale cap to the north-west, a dark sagging rim.
+    d = math.hypot(x - cx, y - cy)
+    if d > r:
+        return None
+    if d <= r - 0.7 and x - cx + y - cy < -0.6:
+        return "#fff8d0" if d < 0.6 else PUS_LIT
+    return PUS if d <= r - 0.6 else PUS_DARK
+
+
+def infect_spore_specks(x, y):
+    # Level 1: pale spores dusted over the floor, a few pinhead flesh buds.
+    n = pixel_hash(x, y, 3161)
+    for cx, cy in ((4, 5), (10, 4), (7, 10), (12, 11)):
+        c = flesh_nodule(x, y, cx, cy, 1.1, n)
+        if c:
+            return c
+    if n < 0.05:
+        return (SPORE, 0.85)
+    return (FLESH, 0.55) if n < 0.075 else None
+
+
+INFECT_TENDRIL = [(2, 13), (4, 11), (6, 10), (8, 8), (10, 7), (11, 5), (12, 3)]
+INFECT_TENDRIL_FORK = [(8, 8), (9, 10), (11, 12)]
+
+
+def infect_vein_tendril(x, y):
+    # Level 1: one thin dark vein feeling its way across the tile, a fork, a bud at its tip.
+    c = flesh_nodule(x, y, 12.5, 2.5, 1.3, pixel_hash(x, y, 3162))
+    if c:
+        return c
+    if path_dist(x, y, INFECT_TENDRIL) <= 0.55:
+        return (FLESH_DARK, 0.95)
+    if path_dist(x, y, INFECT_TENDRIL_FORK) <= 0.5:
+        return (FLESH_VEIN, 0.8)
+    return None
+
+
+def infect_creep_flecks(x, y):
+    # Level 1: small flecks of creep taking hold, a vein thread between two, dark seepage round them.
+    n = pixel_hash(x, y, 3163)
+    for cx, cy, r in ((5, 6, 1.6), (10, 9, 1.8), (4, 12, 1.2), (12, 4, 1.1)):
+        c = flesh_nodule(x, y, cx, cy, r, n)
+        if c:
+            return c
+    if seg_dist(x, y, 5, 6, 10, 9) <= 0.5:
+        return (FLESH_VEIN, 0.8)
+    return (FLESH_DARK, 0.45) if n < 0.06 else None
+
+
+def infect_slime_smear(x, y):
+    # Level 1: a glossy slime trail dragged across the tile, glints on it, droplets flung off its end.
+    u = (x - 7.5) * 0.87 + (y - 7.5) * 0.5
+    v = -(x - 7.5) * 0.5 + (y - 7.5) * 0.87
+    n = pixel_hash(x, y, 3164)
+    w = 1.9 - 0.18 * abs(u)
+    if abs(u) <= 6.2 and abs(v + 0.4 * math.sin(u * 0.8)) <= max(0.6, w):
+        return ("#f4e8e8", 0.7) if n < 0.1 else ("#b88a92", 0.42)
+    if (x, y) in ((13, 11), (12, 13), (2, 4), (1, 6)):
+        return ("#b88a92", 0.55)
+    return None
+
+
+def infect_creep_patch(x, y):
+    # Level 2: a lobed patch of creep, lumpy and veined, thin veins reaching out past its rim.
+    n = pixel_hash(x, y, 3165)
+    a = math.atan2(y - 7.5, x - 7.5)
+    d = math.hypot(x - 7.5, y - 7.5)
+    r = 4.6 + 1.2 * math.sin(a * 3 + 0.7) + 0.6 * math.sin(a * 5 + 2.1)
+    if d <= r:
+        for cx, cy, lr in ((6, 6, 1.6), (9.5, 8.5, 1.5), (6.5, 10, 1.1)):
+            c = flesh_nodule(x, y, cx, cy, lr, n)
+            if c:
+                return c
+        if d > r - 1:
+            return FLESH_DARK
+        return FLESH_VEIN if (x * 3 + y * 5) % 11 == 0 else FLESH
+    for k in range(5):
+        ang = k * 1.26 + 0.4
+        t = (d - r) / 3.2
+        if 0 < t <= 1 and abs((a - ang + math.pi) % (2 * math.pi) - math.pi) <= 0.16 / (t + 0.2):
+            return (FLESH_VEIN, 0.85 - 0.4 * t)
+    return None
+
+
+def infect_flesh_pad(x, y, salt):
+    # The flesh a pustule cluster grows from: lobed, a darker rim.
+    a = math.atan2(y - 8, x - 7.5)
+    d = math.hypot(x - 7.5, y - 8)
+    r = 5.0 + 0.9 * math.sin(a * 4 + salt % 7) + 0.5 * math.sin(a * 7)
+    if d > r:
+        return None
+    return (FLESH_DARK, 0.95) if d > r - 1 else (FLESH, 0.92)
+
+
+def infect_pustule_cluster(x, y):
+    # Level 2: a cluster of swollen yellow pustules on a pad of flesh.
+    for cx, cy, r in ((6, 6, 2.3), (10, 7, 1.9), (7, 10.5, 1.7), (10.5, 11, 1.3), (3.8, 9, 1.1)):
+        c = pustule(x, y, cx, cy, r)
+        if c:
+            return c
+    return infect_flesh_pad(x, y, 3166)
+
+
+def infect_pustule_burst(x, y):
+    # Level 2: pustules burst open — torn rims round dark craters, ooze splashed out over the floor.
+    for cx, cy, r in ((6, 6.5, 2.4), (10, 9.5, 2.0)):
+        d = math.hypot(x - cx, y - cy)
+        if d <= r:
+            return FLESH_VEIN if d < r - 1 else (PUS_DARK if (x + y) % 3 else PUS)
+    c = pustule(x, y, 10.5, 4.5, 1.2)
+    if c:
+        return c
+    pad = infect_flesh_pad(x, y, 3167)
+    if pad and math.hypot(x - 7.5, y - 8) < 3.5:
+        return pad
+    return lab3_spill(x, y, 3167, (OOZE, OOZE_LIT, OOZE_DEEP))
+
+
+def infect_ooze_puddle(x, y):
+    # Level 2: a puddle of yellow-green infected ooze, bubbles, flecks of tissue floating in it.
+    if (x, y) in ((6, 7), (9, 10), (10, 6)):
+        return (OOZE_LIT, 0.9)
+    if (x, y) in ((8, 8), (5, 10)):
+        return FLESH_DARK
+    return lab3_spill(x, y, 3168, (OOZE, OOZE_LIT, OOZE_DEEP))
+
+
+def infect_digested_remains(x, y):
+    # Level 3: bones half sunk into the flesh — a femur and ribs showing through lumps grown over them.
+    n = pixel_hash(x, y, 3169)
+    for cx, cy, r in ((7, 7, 1.8), (11, 10, 1.5), (4, 11, 1.3)):
+        c = flesh_nodule(x, y, cx, cy, r, n)
+        if c:
+            return c
+    if seg_dist(x, y, 2, 4, 12, 6) <= 0.9 or math.hypot(x - 2, y - 4) <= 1.3 or math.hypot(x - 12.5, y - 6) <= 1.3:
+        return "#e8dcc0" if y < 5 + (x - 2) * 0.2 else "#b8aa88"
+    for k in range(3):
+        if abs(seg_dist(x, y, 5 + 3 * k, 9, 4 + 3 * k, 13)) <= 0.5:
+            return "#d8ccb0"
+    return (FLESH_DARK, 0.5) if n < 0.1 else None
+
+
+def infect_pore_vent(x, y):
+    # Level 3: a puckered breathing pore in the flesh, folds drawn in to a dark throat, spores puffed out round it.
+    d = math.hypot(x - 7.5, y - 7.5)
+    a = math.atan2(y - 7.5, x - 7.5)
+    n = pixel_hash(x, y, 3170)
+    if d <= 1.4:
+        return "#12060a"
+    if d <= 4.4:
+        if math.sin(a * 7 + d * 0.6) > 0.55:
+            return FLESH_VEIN
+        return FLESH_LIT if (x + y < 15 and d > 3.2) else FLESH if d > 2.4 else FLESH_DARK
+    if d <= 5.4:
+        return FLESH_DARK
+    return (SPORE, 0.8) if d <= 7 and n < 0.12 else None
+
+
+def draw_vein_run(w, h, tip=None):
+    """A thick vein running north-south down the cell, edge to edge so it carries on along a run, a slow wobble that
+    comes back to the middle at both ends; a knot, two capillaries feeling off sideways. `tip` 'n' / 's' is the run's
+    north / south end: the vein comes in from the far edge and tapers off to a hooked point inside the cell."""
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    px = img.load()
+    for y in range(h):
+        for x in range(w):
+            t = y if tip != "s" else h - 1 - y
+            if tip and t < 3:
+                continue
+            width = 1.6 if not tip else min(1.6, 0.35 + (t - 3) * 0.16)
+            mid = (w - 1) / 2 + 1.2 * math.sin(2 * math.pi * y / h)
+            if tip:
+                mid += 0.8 * max(0, 6 - t) / 3
+            knot = math.hypot(x - mid, y - 5) <= 2.3 and not tip
+            d = abs(x - mid)
+            n = pixel_hash(x, y, 3171 + (tip == "s"))
+            c = None
+            if d <= width or knot:
+                c = FLESH_LIT if x < mid - 0.4 and n > 0.35 else FLESH if d <= width - 0.6 or knot and d < 1.5 else FLESH_DARK
+            elif 1 <= x < w - 1 and 1 <= y < h - 1 and not tip and (
+                    seg_dist(x, y, mid + 1, 4, w - 3, 1.5) <= 0.5 or seg_dist(x, y, mid - 1, 11, 2, 13.5) <= 0.5):
+                c = (FLESH_VEIN, 0.85)
+            elif d <= width + 1 and n < 0.25:
+                c = (FLESH_VEIN, 0.5)
+            if c:
+                color, alpha = (c, 1.0) if isinstance(c, str) else c
+                px[x, y] = (*hex_to_rgb(color), round(255 * alpha))
+    return img
+
+
+def draw_pustule_mound(w, h):
+    """A 2x2 mound of biomass seen from above: lobed flesh heaped up, lit to the north-west and shaded to the
+    south-east, lumpy, a crop of pustules (two burst, oozing), veins reaching out across the floor. 1px clear margin."""
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    px = img.load()
+    cx, cy = (w - 1) / 2, (h - 1) / 2
+    pus = [(cx - 4, cy - 5, 2.6), (cx + 4, cy - 3, 2.2), (cx - 1, cy + 1, 3.0), (cx + 5, cy + 5, 1.8), (cx - 6, cy + 4, 2.0),
+           (cx + 1, cy - 8, 1.4), (cx - 8, cy - 1, 1.4)]
+    burst = [(cx + 1, cy + 7, 2.0), (cx + 8, cy, 1.6)]
+    for y in range(1, h - 1):
+        for x in range(1, w - 1):
+            n = pixel_hash(x, y, 3173)
+            a = math.atan2(y - cy, x - cx)
+            d = math.hypot(x - cx, y - cy)
+            r = 11.2 + 1.6 * math.sin(a * 3 + 0.5) + 0.9 * math.sin(a * 7 + 1.3)
+            c = None
+            if d <= r:
+                shade = (x - cx + y - cy) / (2 * r)
+                c = FLESH_LIT if shade < -0.25 and n > 0.4 else FLESH_DARK if shade > 0.3 or d > r - 1 else FLESH
+                if (x * 5 + y * 3) % 13 == 0:
+                    c = FLESH_VEIN
+                for bx, by, br in burst:
+                    bd = math.hypot(x - bx, y - by)
+                    if bd <= br:
+                        c = FLESH_VEIN if bd < br - 1 else PUS_DARK
+                for px_, py_, pr in pus:
+                    c = pustule(x, y, px_, py_, pr) or c
+            else:
+                for k in range(7):
+                    ang = k * 0.9 + 0.3
+                    t = (d - r) / 4.5
+                    if 0 < t <= 1 and abs((a - ang + math.pi) % (2 * math.pi) - math.pi) <= 0.12 / (t + 0.25):
+                        c = (FLESH_VEIN, 0.85 - 0.4 * t)
+                if not c and d <= r + 2.2 and n < 0.12:
+                    c = (OOZE, 0.5)
+            if c:
+                color, alpha = (c, 1.0) if isinstance(c, str) else c
+                px[x, y] = (*hex_to_rgb(color), round(255 * alpha))
+    return img
+
+
 def raised_perforated(x, y):
     # A perforated airflow panel: a recessed field of round holes in rows, each hole's far lip lit.
     if not (2 <= x <= 13 and 2 <= y <= 13):
@@ -2404,6 +2693,376 @@ def raised_void(x, y):
     if y == 2:
         return VOID_SHADOW
     return VOID_DUST if pixel_hash(x, y, 3025) < 0.09 else VOID
+
+
+# Ventilation crawl network (`CONFIG.floorSets['vent-crawl']`): the galvanised duct floor's dent and patch variants,
+# and the duct decals — louvered see-through grates over a lit room far below, dust, grime, crawl and drag marks.
+VENT_EDGE, VENT_FRAME, VENT_FRAME_LIT, VENT_FRAME_SHADE = "#2a2e30", "#8c9498", "#c4ccd0", "#5a6266"
+VENT_SLAT, VENT_SLAT_LIT = "#6a7276", "#b0b8bc"
+VENT_DUST, VENT_DUST_LIT, VENT_DUST_DARK = "#a0988a", "#c8c0b0", "#6a6458"
+VENT_ROOM, VENT_ROOM_DARK, VENT_ROOM_LAMP, VENT_DEEP = "#8a7650", "#5a4c34", "#e8d090", "#0c0d0e"
+VENT_BLOOD, VENT_BLOOD_DARK = "#6a1410", "#3a0a08"
+VENT_HAND = (".X.X.X..", ".X.X.X..", ".XXXXX.X", ".XXXXXXX", ".XXXXX..", "..XXXX..")
+
+
+def vent_blend(a, b, t):
+    return tuple(round(p + (q - p) * t) for p, q in zip(a, b))
+
+
+def vent_dent(x, y):
+    # An oil-canned panel bowed in under knees and elbows: the dent's north-west slope in shadow, its south-east
+    # slope catching the light, strongest midway down the slope, a pale buckle crease across it.
+    cx, cy, r = 7.5, 8, 5.2
+    d = math.hypot(x - cx, y - cy)
+    if d > r:
+        return None
+    if abs(x - cx) < 3.5 and y == round(cy + (x - cx) * 0.45):
+        return ("#eef4f6", 0.3)
+    s = ((x - cx) + (y - cy)) / r
+    w = math.sin(math.pi * d / r) * min(1.0, abs(s) * 1.6)
+    if s < -0.1:
+        return ("#14181a", 0.55 * w)
+    if s > 0.1:
+        return ("#eef4f6", 0.45 * w)
+    return None
+
+
+def vent_patch(x, y):
+    # A patch plate pop-riveted over a rusted-through hole: duller steel, a lit north / west lip, six rivets,
+    # its shadow south-east, rust bleeding out from under it.
+    x0, y0, x1, y1 = 4, 4, 11, 11
+    if x0 <= x <= x1 and y0 <= y <= y1:
+        if (x, y) in ((5, 5), (8, 5), (10, 5), (5, 10), (8, 10), (10, 10)):
+            return "#dce2e4"
+        if y == y0 or x == x0:
+            return "#a8b0b4"
+        if y == y1 or x == x1:
+            return "#4a5054"
+        return "#7a8286" if pixel_hash(x, y, 3171) > 0.15 else "#6a7276"
+    if (x == x1 + 1 and y0 + 1 <= y <= y1 + 1) or (y == y1 + 1 and x0 + 1 <= x <= x1 + 1):
+        return SHADOW
+    if x0 - 2 <= x <= x1 + 2 and y0 - 2 <= y <= y1 + 2 and pixel_hash(x, y, 3172) < 0.12:
+        return (RUST, 0.6)
+    return None
+
+
+def vent_below(x, y, w, h):
+    """The room far below through a grate's slots: its floor tiles small with the drop, a lamp's warm pool in
+    the middle, dark round the edge."""
+    d = math.hypot((x - (w - 1) / 2) / (w / 2), (y - (h - 1) / 2) / (h / 2))
+    glow = max(0.0, 1 - d * 1.15)
+    floor = hex_to_rgb(VENT_ROOM if ((x // 3) + (y // 3)) % 2 else VENT_ROOM_DARK)
+    if glow > 0.7:
+        floor = vent_blend(floor, hex_to_rgb(VENT_ROOM_LAMP), (glow - 0.7) * 2.2)
+    return vent_blend(hex_to_rgb(VENT_DEEP), floor, glow)
+
+
+def draw_vent_grate(w: int, h: int, bent: bool = False) -> Image.Image:
+    """A louvered steel floor grate in the duct — 1x1, or 2x1 east-west (the 1x2 is it turned): a dark outline 1px
+    in, a 2px frame lit north / west with a screw in each corner, slats every 3px — the lit slat top, then the slot
+    with the slat's shadow over its first row — and through every slot the lit room far below (the spy hole). A 2x1
+    has a mullion down its middle. `bent`: kicked in — the north-east corner wrenched up, two slats gone and the
+    ones beside them twisted, a screw missing, rust at the break."""
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    px = img.load()
+    edge, frame, lit, shade = (hex_to_rgb(c) for c in (VENT_EDGE, VENT_FRAME, VENT_FRAME_LIT, VENT_FRAME_SHADE))
+    slat, slat_lit, dust, rust = (hex_to_rgb(c) for c in (VENT_SLAT, VENT_SLAT_LIT, VENT_DUST, RUST))
+    screws = {(3, 3), (w - 4, 3), (3, h - 4), (w - 4, h - 4)}
+    mid = w // 2 if w > TILE else None
+    gone = (round(w * 0.45), round(w * 0.8))
+    for y in range(1, h - 1):
+        for x in range(1, w - 1):
+            n = pixel_hash(x, y, 3181)
+            torn = bent and x >= w - 5 and y <= 4 and (x - (w - 5)) + (4 - y) >= 3
+            if torn:
+                color = lit if (x + y) % 2 else frame
+            elif x in (1, w - 2) or y in (1, h - 2):
+                color = edge
+            elif (x, y) in screws:
+                color = edge if bent and (x, y) == (w - 4, 3) else hex_to_rgb("#3a3e42")
+            elif x == 2 or y == 2:
+                color = lit
+            elif x == w - 3 or y == h - 3:
+                color = shade
+            elif x in (3, w - 4) or y in (3, h - 4):
+                color = frame
+            elif mid and x in (mid - 1, mid):
+                color = lit if x == mid - 1 else shade
+            else:
+                r = (y - 4) % 3
+                missing = bent and gone[0] <= x <= gone[1] and 4 <= y <= 9
+                twisted = bent and gone[0] - 2 <= x <= gone[1] + 2 and not missing and r == 0 and x % 2
+                if r == 0 and not missing:
+                    color = slat if twisted else (dust if n < 0.1 else slat_lit)
+                else:
+                    below = vent_below(x, y, w, h)
+                    color = darken(below, 0.45) if r == 1 and not missing else below
+            if bent and not torn and pixel_hash(x, y, 3182) < 0.22 and math.hypot(x - gone[1], y - 4) < 4:
+                color = rust
+            px[x, y] = (*color, 255)
+    if bent:
+        for x in range(w - 6, w - 1):
+            if px[x, 5][3]:
+                px[x, 5] = (*darken(px[x, 5][:3], 0.5), 255)
+    return img
+
+
+def vent_dust_ball(x, y, cx, cy, r, salt):
+    # A fuzzy dust bunny: a lit north-west crown, a dark underside, fluff wisps round it.
+    d = math.hypot(x - cx, y - cy)
+    rr = r + 0.6 * math.sin(math.atan2(y - cy, x - cx) * 5 + salt)
+    if d <= rr:
+        if d <= rr - 0.8 and (x - cx) + (y - cy) < -0.6:
+            return VENT_DUST_LIT
+        if (x - cx) + (y - cy) > 0.8 and d > rr * 0.5:
+            return VENT_DUST_DARK
+        return VENT_DUST
+    if d <= rr + 1.4 and pixel_hash(x, y, salt) < 0.3:
+        return (VENT_DUST, 0.55)
+    return None
+
+
+def vent_dust_balls(x, y, balls, salt):
+    for cx, cy, r in balls:
+        v = vent_dust_ball(x, y, cx, cy, r, salt)
+        if isinstance(v, str):
+            return v
+    for cx, cy, r in balls:
+        if isinstance(vent_dust_ball(x - 1, y - 1, cx, cy, r, salt), str):
+            return ("#0e0e0c", 0.25)
+    for cx, cy, r in balls:
+        v = vent_dust_ball(x, y, cx, cy, r, salt)
+        if v:
+            return v
+    return None
+
+
+def vent_dust_bunny(x, y):
+    # One big dust bunny rolled into the duct, a hair curled through it.
+    if (x, y) in ((4, 4), (5, 3), (6, 3), (3, 5)):
+        return ("#3a3632", 0.8)
+    return vent_dust_balls(x, y, ((7.5, 7.5, 3.2),), 3191)
+
+
+def vent_dust_bunnies(x, y):
+    # Three small dust bunnies drifted together.
+    return vent_dust_balls(x, y, ((4, 5, 1.8), (10, 7, 2.2), (6, 11, 1.5)), 3192)
+
+
+def vent_dust_drift(x, y):
+    # Dust banked into a drift by the airflow: a soft ridge across the south of the tile, lit along its crest,
+    # tapering off at both ends, a sprinkle blown ahead of it.
+    taper = 3 * (1 - min(1.0, min(x - 1, 14 - x) / 4))
+    top = 8.5 + 1.4 * math.sin(x * 0.7) + 0.6 * math.sin(x * 1.9 + 1) + taper
+    if y >= top:
+        if y - top < 1:
+            return (VENT_DUST_LIT, 0.75)
+        return (VENT_DUST_DARK if pixel_hash(x, y, 3193) < 0.12 else VENT_DUST, min(0.8, 0.5 + 0.08 * (y - top)))
+    return (VENT_DUST, 0.5) if y >= top - 3 and pixel_hash(x, y, 3194) < 0.14 else None
+
+
+def vent_grime_streaks(x, y):
+    # Grime combed east-west by the airflow: dark wavering streaks, thinning out downwind.
+    for ly, x0, x1 in ((4, 1, 13), (7, 3, 14), (11, 1, 11)):
+        if x0 <= x <= x1 and abs(y - (ly + 0.6 * math.sin(x * 0.5 + ly))) < 0.6 and pixel_hash(x, y, 3195) > 0.2:
+            return ("#2a2620", 0.5 - 0.25 * (x - x0) / (x1 - x0))
+    return None
+
+
+def vent_dust_film(x, y, salt, radius=6.8, alpha=0.55):
+    # A ragged-edged film of settled dust, flecked, thinning out toward its edge.
+    a = math.atan2(y - 7.5, x - 7.5)
+    r = radius + 0.9 * math.sin(a * 3 + salt) + 0.5 * math.sin(a * 7)
+    d = math.hypot(x - 7.5, y - 7.5)
+    if d > r:
+        return None
+    n = pixel_hash(x, y, salt)
+    color = VENT_DUST_DARK if n < 0.08 else VENT_DUST_LIT if n > 0.94 else VENT_DUST
+    return (color, alpha * min(1.0, (r - d) / 2 + 0.3))
+
+
+def vent_crawl_scuffs(x, y):
+    # Someone crawled through: knee and elbow wipes down two lanes in the dust, clean steel in each, dust shoved up lit at its rim.
+    for cx, cy in ((3, 5), (8, 5), (13, 5), (5.5, 10), (10.5, 10)):
+        e = math.hypot((x - cx) / 2, (y - cy) / 1.2)
+        if e < 1:
+            return None
+        if e < 1.35 and x < cx:
+            return (VENT_DUST_LIT, 0.65)
+    return vent_dust_film(x, y, 3196)
+
+
+def vent_drag_trail(x, y):
+    # Something dragged east-west through the dust: a wavering clean lane, ridges of dust piled lit along it, grime smeared down it.
+    top = 5 + 0.7 * math.sin(x * 0.6)
+    bottom = 10 + 0.7 * math.sin(x * 0.6 + 1.2)
+    if top <= y <= bottom:
+        if y == 7 and pixel_hash(x, y, 3197) > 0.3:
+            return ("#2a2620", 0.35)
+        return None
+    if top - 1 <= y < top or bottom < y <= bottom + 1:
+        return (VENT_DUST_LIT, 0.7)
+    return vent_dust_film(x, y, 3198, radius=7.4)
+
+
+def vent_handprints(x, y):
+    # Two handprints pressed into the dust, one each way, crawling past.
+    for hx, hy, flip in ((2, 2, False), (7, 8, True)):
+        gx, gy = x - hx, y - hy
+        if 0 <= gy < len(VENT_HAND) and 0 <= gx < 8:
+            row = VENT_HAND[len(VENT_HAND) - 1 - gy] if flip else VENT_HAND[gy]
+            if row[7 - gx if flip else gx] == "X":
+                return None
+    return vent_dust_film(x, y, 3199, radius=8)
+
+
+def vent_rat_droppings(x, y):
+    # Rat droppings along the duct seam, a trail of tiny prints through the dust beside them.
+    for cx, cy in ((3, 11), (5, 12), (4, 13), (7, 12), (9, 13), (11, 12)):
+        if (x, y) in ((cx, cy), (cx + 1, cy)):
+            return "#1e1410" if x == cx else "#3a2a20"
+    for k in range(5):
+        px_, py = 2 + k * 2.6, 8 - k * 1.3
+        if (x, y) in ((round(px_), round(py)), (round(px_) + 1, round(py) - 2)):
+            return ("#2a2420", 0.6)
+    return (VENT_DUST, 0.35) if y >= 9 and pixel_hash(x, y, 3200) < 0.2 else None
+
+
+def vent_rust_spots(x, y):
+    # Rust spots bloomed through the galvanising, one weeping a rust run south.
+    n = pixel_hash(x, y, 3201)
+    for cx, cy, r in ((4, 4, 1.6), (10, 6, 2.2), (5, 11, 1.3), (12, 12, 1.0)):
+        d = math.hypot(x - cx, y - cy)
+        if d <= r:
+            return (RUST, 0.85) if d <= r * 0.55 else (RUST_LIT, 0.65) if n > 0.2 else None
+        if d <= r + 1 and n < 0.4:
+            return (RUST, 0.35)
+    if x == 10 and 9 <= y <= 13:
+        return (RUST, 0.4 - 0.05 * (y - 9))
+    return None
+
+
+def vent_filth_smear(x, y):
+    # A brown-black smear of filth wiped along the duct, glossy, a tail running east.
+    a = math.atan2(y - 8, x - 6)
+    r = 1 + 0.15 * math.sin(a * 3 + 1)
+    e = math.hypot((x - 6) / 4.4, (y - 8) / 2.6)
+    if e <= r:
+        if (x, y) in ((4, 7), (5, 6), (7, 7)):
+            return ("#8a7a5a", 0.65)
+        return ("#1e1810", 0.8) if e < r * 0.5 else ("#3a2e1e", 0.7)
+    if 10 <= x <= 14 and abs(y - 8.5 + (x - 10) * 0.15) < 0.8 and pixel_hash(x, y, 3202) > 0.3:
+        return ("#3a2e1e", 0.5)
+    return None
+
+
+def vent_mold_bloom(x, y):
+    # Black mould blooming in the damp duct: dark cores, green rings, a grey-green fuzz round them.
+    n = pixel_hash(x, y, 3203)
+    for cx, cy, r in ((5, 5, 2.2), (10, 8, 2.8), (5, 11, 1.6), (12, 3, 1.1)):
+        d = math.hypot(x - cx, y - cy)
+        if d <= r * 0.5:
+            return ("#1e2a1a", 0.9)
+        if d <= r:
+            return ("#3e5a2a", 0.8) if n > 0.15 else ("#1e2a1a", 0.8)
+        if d <= r + 1.3 and n < 0.45:
+            return ("#7a8a6a", 0.4)
+    return None
+
+
+def vent_blood_smear(x, y):
+    # A bloody hand dragged along the duct: a palm smear at the west end, four finger streaks thinning east.
+    if math.hypot((x - 3.5) / 1.6, (y - 8) / 2.6) <= 1:
+        return (VENT_BLOOD_DARK, 0.85) if pixel_hash(x, y, 3204) < 0.4 else (VENT_BLOOD, 0.8)
+    for k, ly in enumerate((5.5, 7.2, 8.8, 10.4)):
+        end = 13 - abs(k - 1.5) * 2
+        if 4 <= x <= end and abs(y - ly - 0.3 * math.sin(x * 0.4)) < 0.55 and pixel_hash(x, y, 3205 + k) > (x - 4) / 14:
+            return (VENT_BLOOD, 0.8 - 0.4 * (x - 4) / (end - 4))
+    return None
+
+
+def vent_claw_scratches(x, y):
+    # Claw gouges raked through the galvanising: four parallel bright scratches of uneven length, skipping where
+    # the claw lifted, each with a dark burr beside it.
+    for c, y0, y1 in ((2, 4, 10), (5, 2, 13), (8, 3, 12), (11, 6, 11)):
+        if y0 <= y <= y1 and pixel_hash(c, y, 3210) > 0.15:
+            gx = round(c + 0.3 * (y - 2))
+            if x == gx:
+                return ("#d4dcdf", 0.8)
+            if x == gx + 1:
+                return ("#2a2e30", 0.45)
+    return None
+
+
+def vent_cloth_scrap(x, y):
+    # A scrap of denim snagged off someone on a seam, frayed threads trailing.
+    n = pixel_hash(x, y, 3209)
+    u, v = (x - 7.5) * 0.9 + (y - 7.5) * 0.4, (y - 7.5) * 0.9 - (x - 7.5) * 0.4
+    e = math.hypot(u / 4.6, v / 2.8) + 0.18 * (n - 0.5)
+    if e <= 1:
+        if (x + y) % 3 == 0:
+            return "#5a6e8e"
+        return "#2a3a52" if v > 1.2 else "#3a4e6e"
+    if (x, y) in ((12, 11), (13, 12), (13, 13), (2, 4), (1, 3), (11, 12)):
+        return "#8a9ab0"
+    if e <= 1.15 and x + y > 15:
+        return SHADOW
+    return None
+
+# The boss lair's catwalk grating (`catwalk-grating`): the PATTERN's 2x2 holes sit on a 4px lattice from (1, 1).
+CATWALK_HOLE, CATWALK_GLOW = "#121a0c", "#3c6a16"
+
+
+def catwalk_hole(x, y):
+    return x % 4 in (1, 2) and y % 4 in (1, 2)
+
+
+def catwalk_corroded(x, y):
+    # Rust bloomed over the bars, two holes rusted together into one ragged gap, the sludge brighter through it.
+    d = math.hypot(x - 7.5, y - 6.5) * (0.8 + 0.4 * pixel_hash(x // 3, y // 3, 2281))
+    if d > 6.2:
+        return None
+    n = pixel_hash(x, y, 2282)
+    if 5 <= x <= 10 and 5 <= y <= 6:
+        return SLUDGE if y == 6 and n < 0.6 else CATWALK_HOLE
+    if catwalk_hole(x, y):
+        return None
+    if d > 5.0:
+        return (RUST, 0.4)
+    return (RUST_LIT, 0.8) if n < 0.3 else (RUST, 0.75) if n < 0.85 else ("#3a2414", 0.8)
+
+
+def catwalk_bent(x, y):
+    # A panel stamped in and bent: a crease across it, the bars lit on its near side and shadowed past it, the holes
+    # along it squeezed shut, the far half dipped into shadow.
+    s = y - (0.45 * x + 3.5)
+    if abs(s) <= 0.6:
+        return "#a4aaa8"
+    if 0.6 < s <= 1.7:
+        return ("#0e100e", 0.7)
+    if -1.7 <= s < -0.6:
+        return ("#8a908e", 0.55)
+    if catwalk_hole(x, y) and abs(s) < 2.8:
+        return "#2a2e2c"
+    if s > 1.7:
+        return ("#0e0e0c", 0.2)
+    return None
+
+
+def catwalk_splashed(x, y):
+    # Sludge slopped up through the grating and dried glowing on the bars round the splash, drops flung out.
+    d = math.hypot(x - 8, y - 7.5) * (0.75 + 0.5 * pixel_hash(x // 2, y // 2, 2284))
+    n = pixel_hash(x, y, 2285)
+    if catwalk_hole(x, y):
+        return (SLUDGE_GLOW, 0.5) if d < 3.5 else None
+    if d < 3.0:
+        return (SLUDGE_GLOW, 0.9) if n < 0.4 else (SLUDGE, 0.9)
+    if d < 5.0:
+        return (SLUDGE, 0.7) if n < 0.55 else None
+    if d < 6.5 and n < 0.12:
+        return (SLUDGE_GLOW, 0.8)
+    return None
+
 
 # Outdoor crop rows (`crop-rows` growing, `crop-rows-dead`): the `crop-rows` PATTERN ploughs two east-west
 # ridges per tile (lit crest on rows 2 / 10, furrows on 6-8 / 14-0) that run on across tile edges; each
@@ -2506,6 +3165,23 @@ VARIANTS = {
         ],
         # 4 — the panel lifted out (ransacked): the cable void under the floor showing
         pixel_ops(raised_void),
+    ],
+    "vent-duct": [
+        # 1 — the noisy panel: oil-canned in under knees, a buckle crease across the dent
+        pixel_ops(vent_dent),
+        # 2 — a film of dust settled in the duct
+        [
+            {"op": "blotch", "color": VENT_DUST, "alpha": 0.38, "count": 2, "radius": (3, 5)},
+            {"op": "specks", "color": VENT_DUST_LIT, "alpha": 0.7, "count": 3, "stamps": [DOT, DASH_H]},
+        ],
+        # 3 — grime and rust bloomed out of a seam, condensation's work
+        [
+            {"op": "blotch", "color": "#2a2620", "alpha": 0.3, "count": 1, "radius": (2, 4)},
+            {"op": "blotch", "color": RUST, "alpha": 0.3, "count": 1, "radius": (1, 3)},
+            {"op": "specks", "color": RUST_LIT, "alpha": 0.6, "count": 3, "stamps": [DOT, DASH_V]},
+        ],
+        # 4 — a patch plate pop-riveted over a rusted-through hole
+        pixel_ops(vent_patch),
     ],
     # Shelled concrete: the slab under an aggregate speckle (PATTERNS); variants are part-transparent damage.
     "concrete-shelled": [
@@ -2671,6 +3347,30 @@ VARIANTS = {
              "stamps": [DOT]},
         ]},
     ],
+    "biomass-flesh": [
+        # 1 — a crop of pustules swollen on the flesh
+        [
+            {"op": "blotch", "color": ("shade", 0.82), "count": 1, "radius": (2, 3)},
+            {"op": "pebbles", "fill": PUS, "light": PUS_LIT, "shadow": FLESH_VEIN, "count": 3, "size": [(2, 2), (3, 2), (3, 3)]},
+        ],
+        # 2 — a knot of dark veins under the skin
+        [
+            {"op": "crack", "color": FLESH_VEIN, "count": 2, "length": (6, 9), "branches": (1, 2), "branch_length": (2, 3)},
+            {"op": "blotch", "color": ("shade", 0.78), "alpha": 0.5, "count": 1, "radius": (1, 2)},
+        ],
+        # 3 — ANIMATED: the flesh pulsing, flushed patches throbbing up and fading in turn along its veins
+        {"frames": 4, "ops": [
+            {"op": "crack", "color": ("shade", 0.6), "count": 1, "length": (5, 8), "branches": (1, 1), "branch_length": (2, 3)},
+            {"op": "twinkle", "count": 3, "levels": [None, ("mix", "#b8505a", 0.35), ("mix", "#d8707a", 0.55), ("mix", "#b8505a", 0.35)],
+             "stamps": [[(1, 0), (0, 1), (1, 1), (2, 1), (1, 2)], [(0, 0), (1, 0), (0, 1), (1, 1)]]},
+        ]},
+        # 4 — ANIMATED: pustules swelling and going down in turn, a wet glint on each
+        {"frames": 4, "ops": [
+            {"op": "blotch", "color": ("shade", 0.84), "count": 1, "radius": (2, 3)},
+            {"op": "twinkle", "count": 3, "levels": [None, PUS_DARK, PUS, PUS_LIT], "stamps": [[(0, 0), (1, 0), (0, 1), (1, 1)], CROSS]},
+            {"op": "specks", "color": OOZE_LIT, "alpha": 0.6, "count": 2, "stamps": [DOT]},
+        ]},
+    ],
     "radioactive-sludge": [
         # 1 — a thick skin: darker folds, pale glowing streaks set in the ooze
         [
@@ -2694,6 +3394,31 @@ VARIANTS = {
         {"frames": 4, "ops": [
             {"op": "blotch", "color": ("shade", 0.84), "count": 1, "radius": (2, 4)},
             {"op": "twinkle", "count": 4, "levels": [None, ("mix", "#a8e848", 0.45), ("mix", "#e0ff8a", 0.65), ("mix", "#7aa830", 0.4)],
+             "stamps": [DOT, [(0, 0), (1, 0), (0, 1), (1, 1)]]},
+        ]},
+    ],
+    "sewer-sludge": [
+        # 1 — a greasy skin: darker folds, dull olive grease streaks set in the murk
+        [
+            {"op": "blotch", "color": ("shade", 0.8), "count": 2, "radius": (2, 3)},
+            {"op": "specks", "color": ("mix", "#6e6a3c", 0.5), "count": 4, "stamps": [DASH_H, [(0, 0), (1, 0), (2, 0)]]},
+            {"op": "specks", "color": ("shade", 0.7), "count": 2, "stamps": [DASH_H]},
+        ],
+        # 2 — a raft of pale scum with floating litter caught in it
+        [
+            {"op": "blotch", "color": ("mix", "#7a7448", 0.5), "count": 1, "radius": (2, 4)},
+            {"op": "specks", "color": ("mix", "#a09a6a", 0.55), "count": 4, "stamps": [DOT, DASH_H, CROSS]},
+            {"op": "pebbles", "fill": "#3a2e1e", "light": "#5a4a32", "shadow": ("shade", 0.65), "count": 1, "size": [(2, 1), (3, 1)]},
+        ],
+        # 3 — ANIMATED: scum streaks drifting slowly down the channel
+        {"frames": 4, "ops": [
+            {"op": "ripples", "color": ("mix", "#6e6a40", 0.45), "count": 3, "length": (2, 4), "drift": 1},
+            {"op": "ripples", "color": ("shade", 0.78), "count": 2, "length": (2, 3), "drift": -1},
+        ]},
+        # 4 — ANIMATED: sewer-gas bubbles swelling and popping in turn
+        {"frames": 4, "ops": [
+            {"op": "blotch", "color": ("shade", 0.84), "count": 1, "radius": (2, 4)},
+            {"op": "twinkle", "count": 4, "levels": [None, ("mix", "#6e6a44", 0.45), ("mix", "#8a845a", 0.6), ("mix", "#5e5a36", 0.3)],
              "stamps": [DOT, [(0, 0), (1, 0), (0, 1), (1, 1)]]},
         ]},
     ],
@@ -3555,6 +4280,43 @@ VARIANTS = {
             {"op": "specks", "color": ("shade", 0.66), "count": 2, "stamps": [DOT]},
         ],
     ],
+    "mine-stone": [
+        # 1 — cracked: a branching fissure through the bedrock, a few pale grains
+        [
+            {"op": "crack", "color": ("shade", 0.5), "count": 1, "length": (9, 12), "branches": (1, 2), "branch_length": (2, 4)},
+            {"op": "specks", "color": ("shade", 1.16), "count": 2, "stamps": [DOT]},
+        ],
+        # 2 — gravelly: loose stones knocked off the walls and trodden in
+        [
+            {"op": "pebbles", "fill": ("shade", 1.2), "light": ("shade", 1.36), "shadow": ("shade", 0.6),
+             "count": 5, "size": [(1, 1), (2, 1), (2, 2)]},
+            {"op": "specks", "color": ("shade", 0.78), "count": 3, "stamps": [DOT]},
+        ],
+        # 3 — damp: seep water darkening the stone, a wet glint
+        [
+            {"op": "blotch", "color": "#121210", "alpha": 0.32, "count": 1, "radius": (3, 5)},
+            {"op": "specks", "color": "#8aa0a8", "alpha": 0.55, "count": 2, "stamps": [DOT]},
+        ],
+        # 4 — a pale quartz vein through the rock, a glint of ore in it
+        [
+            {"op": "crack", "color": ("mix", "#d8d0c0", 0.42), "count": 1, "length": (7, 10), "branches": (0, 1), "branch_length": (2, 3)},
+            {"op": "specks", "color": "#c8a850", "alpha": 0.8, "count": 2, "stamps": [DOT]},
+        ],
+    ],
+    # Catwalk grating (the boss lair's catwalk ring): the holes and their glow are the PATTERN; variants are wear on it.
+    "catwalk-grating": [
+        # 1 — a corroded panel: rust bloomed over the bars, two holes rusted through into one
+        pixel_ops(catwalk_corroded),
+        # 2 — a bent panel, stamped in across a crease
+        pixel_ops(catwalk_bent),
+        # 3 — sludge slopped up through the holes and dried glowing on the bars
+        pixel_ops(catwalk_splashed),
+        # 4 — grime caked on the bars, a shed bolt or two lying on the grating
+        [
+            {"op": "blotch", "color": "#1a1c18", "alpha": 0.32, "count": 1, "radius": (3, 5)},
+            {"op": "pebbles", "fill": "#7a7e7c", "light": "#a4a8a6", "shadow": "#1a1c1a", "count": 2, "size": [(2, 1), (1, 1)]},
+        ],
+    ],
 }
 
 # Indoor floors are not flat: a PATTERN is laid over every pixel of the terrain colour on the whole
@@ -3601,6 +4363,26 @@ PATTERNS = {
         {"op": "weave", "color": ("mix", "#6e7a8a", 0.3), "chance": 0.05, "salt": 3022},
         {"op": "weave", "color": ("shade", 1.08), "chance": 0.05, "salt": 3023},
         {"op": "grid", "size": 16, "color": ("mix", "#1e201e", 0.7), "light": ("shade", 1.16)},
+    ],
+    # Galvanised sheet-metal duct floor: one duct section per tile — a spangled zinc mottle, a faint sheen band, the
+    # duct's diagonal cross-break X pressed into the sheet, a standing seam on its south edge (lit lip over a dark
+    # joint), and a tight row of small rivets along its north edge.
+    "vent-duct": [
+        {"op": "weave", "color": ("shade", 0.9), "chance": 0.1, "salt": 3161},
+        {"op": "weave", "color": ("shade", 1.1), "chance": 0.08, "salt": 3162},
+        {"op": "weave", "color": ("mix", "#b4c4d0", 0.35), "chance": 0.04, "salt": 3163},
+        {"op": "motif", "color": ("shade", 1.06), "spacing": (16, 16), "offset": (0, 0),
+         "stamp": [(x, y) for x in range(16) for y in range(16) if 7 <= x + y <= 9 and 0 < x and 0 < y]},
+        {"op": "motif", "color": ("shade", 1.07), "spacing": (16, 16), "offset": (0, 0),
+         "stamp": [(k, k) for k in range(2, 14)] + [(k, 15 - k) for k in range(2, 14)]},
+        {"op": "motif", "color": ("shade", 0.93), "spacing": (16, 16), "offset": (0, 0),
+         "stamp": [(k + 1, k) for k in range(2, 13)] + [(k + 1, 15 - k) for k in range(2, 13) if k != 7]},
+        {"op": "grid", "size": 16, "color": ("shade", 0.56), "light": ("shade", 1.12)},
+        {"op": "motif", "color": ("shade", 1.24), "spacing": (16, 16), "offset": (0, 0), "stamp": [(x, 14) for x in range(15)]},
+        {"op": "motif", "color": ("shade", 1.36), "spacing": (16, 16), "offset": (0, 0),
+         "stamp": [(x, 2) for x in (2, 5, 8, 11, 14)]},
+        {"op": "motif", "color": ("shade", 0.7), "spacing": (16, 16), "offset": (0, 0),
+         "stamp": [(x, 3) for x in (2, 5, 8, 11, 14)]},
     ],
     # Shelled concrete: a coarse aggregate speckle under drifted dust.
     "concrete-shelled": [
@@ -3791,11 +4573,39 @@ PATTERNS = {
     ],
     # Irregular flagstones: five slabs per tile (`flags`), each its own tone, sunk mortar joints, a
     # lit upper-left lip; a fine hashed grain over the stone.
+    # Biomass flesh: lumpy wet flesh, nearest-seed lumps (the `flags` op) creased dark between them and lit on their
+    # north-west, flecked darker and pinker, sampled per tile so it runs on across tile edges.
+    "biomass-flesh": [
+        {"op": "flags", "seeds": [(3, 2), (10, 1), (14, 6), (6, 8), (1, 10), (10, 11), (5, 14)],
+         "tones": [1.0, 0.9, 1.08, 0.95, 1.03, 0.92, 1.06], "mortar": ("shade", 0.62), "light": ("shade", 1.14)},
+        {"op": "weave", "color": ("shade", 0.82), "chance": 0.12, "salt": 3141},
+        {"op": "weave", "color": ("mix", "#c87a80", 0.35), "chance": 0.07, "salt": 3142},
+        {"op": "weave", "color": ("shade", 0.62), "chance": 0.03, "salt": 3143},
+    ],
     "stone-flag": [
         {"op": "flags", "seeds": [(2, 3), (10, 2), (6, 10), (13, 11), (1, 14)],
          "tones": [1.0, 0.9, 1.06, 0.94, 1.02], "mortar": ("shade", 0.56), "light": ("shade", 1.1)},
         {"op": "weave", "color": ("shade", 0.9), "chance": 0.1, "salt": 181},
         {"op": "weave", "color": ("shade", 1.08), "chance": 0.05, "salt": 182},
+    ],
+    # Rough mine floor: faceted bedrock in near tones, shallow fissures where the facets meet, coarse grit and
+    # brown rock dust speckled over it.
+    "mine-stone": [
+        {"op": "flags", "seeds": [(3, 4), (11, 2), (7, 11), (14, 9), (1, 13), (9, 6)],
+         "tones": [1.0, 0.92, 1.05, 0.95, 1.02, 0.97], "mortar": ("shade", 0.86), "light": ("shade", 1.04)},
+        {"op": "weave", "color": ("shade", 0.84), "chance": 0.14, "salt": 3181},
+        {"op": "weave", "color": ("shade", 1.13), "chance": 0.06, "salt": 3182},
+        {"op": "weave", "color": ("mix", "#7a6a50", 0.35), "chance": 0.06, "salt": 3183},
+    ],
+    # Catwalk grating: a 4px lattice of 2x2 holes between 2px bars, each hole dark at its far lip and lit at its near
+    # one by the radioactive sludge glowing far below, the bar under it catching the light; one panel per tile, a dark
+    # seam and a lit edge round it.
+    "catwalk-grating": [
+        {"op": "weave", "color": ("shade", 0.9), "chance": 0.08, "salt": 2281},
+        {"op": "motif", "color": CATWALK_HOLE, "spacing": (4, 4), "offset": (1, 1), "stamp": DASH_H},
+        {"op": "motif", "color": CATWALK_GLOW, "spacing": (4, 4), "offset": (1, 2), "stamp": DASH_H},
+        {"op": "motif", "color": ("shade", 1.18), "spacing": (4, 4), "offset": (1, 3), "stamp": DASH_H},
+        {"op": "grid", "size": 16, "color": ("shade", 0.55), "light": ("shade", 1.14)},
     ],
 }
 
@@ -4700,11 +5510,904 @@ def draw_cable_trench(w: int, h: int) -> Image.Image:
     return img
 
 
+# Sludge pipeline gallery decals (`CONFIG.floorSets['sludge-galleries']`, over `metal-grate` / concrete; shared:
+# boss lair): glowing leak puddles off the wall pipe, drip trails, seeping cracks, corroded and holed grating.
+SLUDGE_CRUST = "#7a8a2a"
+
+
+def sludge_puddle(lobes, salt, crust=False):
+    """A glowing sludge puddle from (cx, cy, rx, ry) lobes: a hot core, the glowing body, a dark wet rim and a
+    few bubbles; `crust`: drying, a cracked crust ring round a faint core."""
+    def fn(x, y):
+        d = min(math.hypot((x - cx) / rx, (y - cy) / ry) for cx, cy, rx, ry in lobes)
+        d *= 0.9 + 0.2 * pixel_hash(x // 2, y // 2, salt)
+        n = pixel_hash(x, y, salt + 1)
+        if d > 1.15:
+            return None
+        if crust:
+            if d > 0.95:
+                return ("#2a2a1a", 0.4)
+            if d > 0.6:
+                return ("#3a4416", 0.85) if (x + 2 * y) % 5 == 0 else ("#a4b44a" if x + y < 15 else SLUDGE_CRUST, 0.8)
+            return (SLUDGE_GLOW, 0.4) if n < 0.3 else (SLUDGE, 0.5)
+        if d > 0.95:
+            return (SLUDGE_DARK, 0.5)
+        if n < 0.05 and d < 0.8:
+            return SLUDGE_HOT
+        if d <= 0.35:
+            return (SLUDGE_HOT, 0.9)
+        if d <= 0.7:
+            return (SLUDGE_GLOW, 0.85)
+        return (SLUDGE, 0.8)
+    return fn
+
+
+GALLERY_DRIPS = [(5, 2, 0.8), (6, 4, 0.9), (6, 7, 1.0), (7, 9, 1.2), (7, 12, 1.6)]
+
+
+def gallery_drip_trail(rust=False):
+    """A line of drops fallen from the pipe overhead, running down the tunnel: each a splat with its stain
+    ring, older and fainter to the north, the freshest a wet splash at the south end."""
+    body, lit, stain = (RUST, RUST_LIT, "#3a2414") if rust else (SLUDGE, SLUDGE_GLOW, SLUDGE_DARK)
+
+    def fn(x, y):
+        for k, (cx, cy, r) in enumerate(GALLERY_DRIPS):
+            d = math.hypot(x - cx, y - cy)
+            fade = 0.45 + 0.11 * k
+            if d <= r * 0.55 and k >= 3:
+                return (SLUDGE_HOT if not rust else RUST_LIT, fade)
+            if d <= r:
+                return (lit if k >= 2 else body, fade)
+            if d <= r + 0.9 and pixel_hash(x, y, 4101) < 0.6:
+                return (stain, 0.4 * fade)
+        if 10 <= y <= 14 and abs(x - 7) <= 4 and pixel_hash(x, y, 4102) < 0.08:
+            return (lit, 0.7)
+        return None
+    return fn
+
+
+def gallery_seep_crack(x, y):
+    # A slab crack wandering north-east, sludge seeping up it: glowing in the crack, a dark wet halo beside it.
+    t = (x - 2) / 11
+    cy = 12 - 9 * t + 1.4 * math.sin(t * 7)
+    d = abs(y - cy)
+    if not 2 <= x <= 13:
+        return None
+    if d <= 0.5:
+        return SLUDGE_GLOW if pixel_hash(x, y, 4103) < 0.7 else SLUDGE_HOT
+    if d <= 1.4:
+        return ("#141410", 0.6) if pixel_hash(x, y, 4104) < 0.5 else (SLUDGE, 0.6)
+    if d <= 2.6 and pixel_hash(x, y, 4105) < 0.5:
+        return (SLUDGE_DARK, 0.35)
+    return None
+
+
+def gallery_grate_corroded(x, y):
+    # Rust bloomed over the grating's bars on the metal-grate's 4px lattice, sludge pooled in its holes.
+    d = math.hypot(x - 7.5, y - 7.5) * (0.8 + 0.4 * pixel_hash(x // 3, y // 3, 4106))
+    if d > 6.4:
+        return None
+    hole = x % 4 in (1, 2) and y % 4 in (1, 2)
+    n = pixel_hash(x, y, 4107)
+    if hole:
+        return (SLUDGE_GLOW, 0.55) if n < 0.25 else (SLUDGE_DARK, 0.6)
+    if d > 5.2:
+        return (RUST, 0.4)
+    return (RUST_LIT, 0.8) if n < 0.3 else (RUST, 0.75) if n < 0.85 else ("#3a2414", 0.8)
+
+
+def gallery_grate_holed(x, y):
+    # A rusted-through hole in the grating: bent bar stubs round a dark void, the sludge glowing far below.
+    d = math.hypot(x - 7.5, (y - 7.5) * 1.15) * (0.9 + 0.2 * pixel_hash(x, y, 4108))
+    if d <= 2.2:
+        return (SLUDGE_GLOW, 0.5) if pixel_hash(x, y, 4109) < 0.4 else "#0e140a"
+    if d <= 4.0:
+        return "#0a0c08" if (x + y) % 4 else (RUST, 1.0)
+    if d <= 5.0:
+        return (RUST_LIT if y < 8 else RUST, 1.0)
+    if d <= 6.2 and pixel_hash(x, y, 4110) < 0.55:
+        return (RUST, 0.45)
+    return None
+
+
+def gallery_handrail_foot(x, y):
+    # A walkway handrail stanchion's foot, the post sheared off: a bolted square base plate, the tube's stub
+    # (lit rim, dark bore), rust bled out round the plate.
+    if 4 <= x <= 11 and 4 <= y <= 11:
+        if (x, y) in ((5, 5), (10, 5), (5, 10), (10, 10)):
+            return STEEL_LIT
+        d = math.hypot(x - 7.5, y - 7.5)
+        if d <= 1.2:
+            return "#141618"
+        if d <= 2.4:
+            return STEEL_LIT if x + y < 15 else STEEL_SHADE
+        if x == 11 or y == 11:
+            return STEEL_SHADE
+        return RUST if pixel_hash(x, y, 4111) < 0.12 else STEEL
+    if 3 <= x <= 12 and 3 <= y <= 13 and pixel_hash(x, y, 4112) < 0.35:
+        return (RUST, 0.5)
+    if (x == 12 and 5 <= y <= 12) or (y == 12 and 5 <= x <= 12):
+        return ("#0e0e0c", 0.35)
+    return None
+
+
+def gallery_valve_wheel(x, y):
+    # A red valve handwheel knocked off its stem: the rim, five spokes, the hub's square bore, its shadow.
+    d = math.hypot(x - 7, y - 7)
+    a = math.degrees(math.atan2(y - 7, x - 7)) % 72
+    if 4.4 <= d <= 5.6:
+        return "#b8382a" if x + y < 13 else "#7a2018"
+    if d <= 1.0:
+        return "#1a1414"
+    if d <= 2.0:
+        return "#9a2a20"
+    if d < 4.4 and (a < 9 or a > 63):
+        return "#9a2a20"
+    if 4.4 <= math.hypot(x - 8, y - 8) <= 5.6:
+        return ("#0e0e0c", 0.35)
+    return None
+
+
+def gallery_sample_jar(x, y):
+    # A sample jar smashed on the walkway: the glass base ring and shards, its glowing contents splashed out.
+    d = math.hypot(x - 8, y - 9)
+    if (x, y) in ((3, 4), (4, 4), (12, 3), (13, 4), (11, 13), (2, 11), (3, 12)):
+        return ("#d8e8d0", 0.7)
+    if 2.4 <= d <= 3.2 and pixel_hash(x, y, 4113) < 0.75:
+        return ("#c8d8c0", 0.75)
+    if d <= 2.4:
+        return (SLUDGE_HOT, 0.85) if pixel_hash(x, y, 4114) < 0.3 else (SLUDGE_GLOW, 0.8)
+    if d <= 5.6 * (0.7 + 0.5 * pixel_hash(x // 2, y // 2, 4115)):
+        return (SLUDGE, 0.6)
+    return None
+
+
+def gallery_tide_mark(x, y):
+    # A flooded gallery's tide line: a band of dried scum crossing the cell, crusted on its upper edge.
+    cy = 7 + 1.6 * math.sin(x / 2.6)
+    d = y - cy
+    n = pixel_hash(x, y, 4116)
+    if -1 <= d < 0:
+        return ("#a4b44a", 0.75) if n < 0.7 else None
+    if 0 <= d <= 2:
+        return (SLUDGE_CRUST, 0.6) if n < 0.85 else (SLUDGE_GLOW, 0.6)
+    if 2 < d <= 5 and n < 0.35:
+        return (SLUDGE_DARK, 0.3)
+    return None
+
+
+def gallery_sludge_wash(x, y):
+    # A thin film of sludge left on the floor where the flood drained off: a faint green wash, glowing flecks.
+    d = math.hypot(x - 7.5, (y - 7.5) * 1.3) * (0.8 + 0.4 * pixel_hash(x // 3, y // 3, 4117))
+    if d > 6.6:
+        return None
+    n = pixel_hash(x, y, 4118)
+    if n < 0.06:
+        return (SLUDGE_GLOW, 0.7)
+    return (SLUDGE, 0.28) if d < 5.2 else (SLUDGE_DARK, 0.22)
+
+
+def gallery_warning_tag(x, y):
+    # A yellow DANGER lockout tag torn off a valve: black header band, its wire loop trailing, a dark shadow.
+    if 4 <= x <= 9 and 3 <= y <= 11:
+        if y <= 5:
+            return HAZARD_BLACK if not (y == 4 and x in (6, 7)) else "#c8c4b8"
+        return "#e0c050" if x == 4 else HAZARD_YELLOW if (x + y) % 6 else "#8a7428"
+    if (x, y) in ((10, 3), (11, 2), (12, 3), (12, 4), (11, 5), (12, 6), (13, 7)):
+        return STEEL_LIT
+    if (x == 10 and 4 <= y <= 12) or (y == 12 and 5 <= x <= 10):
+        return ("#0e0e0c", 0.35)
+    return None
+
+
+def draw_leak_pool(w: int, h: int) -> Image.Image:
+    """A wide pool of sludge leaked off the wall pipe, seen from above (the gallery's damage floor): lobed, a
+    hot white-green core, the glowing body, bubbles, a dark wet rim and a halo of irradiated grime. 1px clear margin."""
+    fn = sludge_puddle([(w * 0.5, h * 0.52, w * 0.38, h * 0.3), (w * 0.3, h * 0.36, w * 0.2, h * 0.2),
+                        (w * 0.7, h * 0.68, w * 0.22, h * 0.2), (w * 0.64, h * 0.3, w * 0.14, h * 0.13)], 4119)
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    px = img.load()
+    for y in range(1, h - 1):
+        for x in range(1, w - 1):
+            c = fn(x, y)
+            if c is None and pixel_hash(x, y, 4121) < 0.04:
+                c = (SLUDGE_GLOW, 0.6)
+            if c:
+                color, alpha = (c, 1.0) if isinstance(c, str) else c
+                px[x, y] = (*hex_to_rgb(color), round(255 * alpha))
+    for k in range(7):
+        bx = round(w * 0.3 + pixel_hash(k, 0, 4122) * w * 0.4)
+        by = round(h * 0.35 + pixel_hash(k, 1, 4122) * h * 0.3)
+        px[bx, by] = (*hex_to_rgb("#f0ffc0"), 230)
+        if k % 2:
+            px[bx + 1, by] = (*hex_to_rgb(SLUDGE_DARK), 200)
+    return img
+
+
+def draw_pipe_footing(w: int, h: int) -> Image.Image:
+    """Where a pipe support stood, seen from above, east-west: a grouted concrete pad, two steel saddle base
+    plates with anchor bolts (one plate's bolts sheared), rust bled round them, sludge dripped between. 1px clear margin."""
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    px = img.load()
+    plates = [(5, 11), (w - 12, w - 6)]
+    for y in range(3, h - 2):
+        for x in range(2, w - 2):
+            n = pixel_hash(x, y, 4123)
+            edge = x in (2, w - 3) or y in (3, h - 3)
+            color = ("#2a2824", 0.4) if edge and n > 0.3 else None if edge else ("#9a968a", 0.28)
+            for k, (x0, x1) in enumerate(plates):
+                if x0 <= x <= x1 and 5 <= y <= h - 5:
+                    bolt = (x in (x0 + 1, x1 - 1)) and (y in (6, h - 6))
+                    if bolt:
+                        color = ("#3a3c3e", 1.0) if k else (STEEL_LIT, 1.0)
+                    elif x == x1 or y == h - 5:
+                        color = (STEEL_SHADE, 1.0)
+                    elif x == x0 or y == 5:
+                        color = (STEEL_LIT, 1.0)
+                    else:
+                        color = (RUST if n < 0.15 else STEEL, 1.0)
+                elif x0 - 2 <= x <= x1 + 2 and 3 <= y <= h - 3 and n < 0.3:
+                    color = (RUST, 0.5)
+            if 13 <= x <= w - 14 and abs(y - h / 2) <= 1.5 and pixel_hash(x // 2, y, 4124) < 0.5:
+                color = (SLUDGE_GLOW if n < 0.3 else SLUDGE, 0.75)
+            if color:
+                c, a = color
+                px[x, y] = (*hex_to_rgb(c), round(255 * a))
+    return img
+
+
+# Mine / cave tunnel decals (`CONFIG.floorSets.mine` / `['mine-deep']`): the mine-cart rails laid one per tunnel cell
+# by `paintWayfinding`, plank bridges over a fissure, drip puddles, gravel, ore, coal, a broken sleeper, a candle stub.
+IRON, IRON_LIT, IRON_SHADE = "#4e4e4c", "#8a8a84", "#262624"
+SLEEPER, SLEEPER_LIT, SLEEPER_SHADE, SLEEPER_ROT = "#4a3626", "#6a5038", "#2a1e14", "#33281e"
+TIMBER, TIMBER_LIT, TIMBER_SHADE = "#6a5238", "#8a6c4a", "#3e2e1e"
+FISSURE, FISSURE_RIM = "#0c0a08", "#2a241c"
+
+
+def draw_rail(w: int, h: int, worn: bool = False) -> Image.Image:
+    """A mine-cart track running north-south, edge to edge so it repeats along its axis: two iron rails (lit west
+    edge, a shadow east of each) on wooden sleepers every 8px with their spikes, ballast grit between. `worn`
+    rusts the rails, rots one sleeper and leaves the other gone (a dark ghost where it lay), but keeps the rails'
+    end rows whole so a worn cell meets a clean one."""
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    px = img.load()
+    rails = (3, 11)
+    for y in range(h):
+        for x in range(w):
+            n = pixel_hash(x, y, 3101 + worn)
+            sy = y % 8
+            color = None
+            if 5 <= x <= 10 and n < 0.07:
+                color = ("#7a746a", 0.6)
+            if 1 <= x <= w - 2 and 1 <= sy <= 3:
+                gone = worn and y // 8 % 2 == 1
+                if gone:
+                    color = ("#141210", 0.22) if n < 0.6 else None
+                elif worn and n < 0.18:
+                    color = None
+                else:
+                    tone = SLEEPER_ROT if worn else SLEEPER
+                    color = (SLEEPER_LIT if sy == 1 and not worn else SLEEPER_SHADE if n < 0.12 else tone, 1.0)
+                    if sy == 2 and x in (2, 5, 10, 13):
+                        color = ("#1a1a18", 1.0)
+            elif 1 <= x <= w - 2 and sy == 4 and not (worn and y // 8 % 2 == 1):
+                color = ("#0e0c0a", 0.32)
+            for rx in rails:
+                if x in (rx, rx + 1):
+                    c = IRON_LIT if x == rx else IRON
+                    if worn and y not in (0, h - 1):
+                        c = RUST_LIT if n < 0.3 else RUST if n < 0.62 else c
+                    color = (c, 1.0)
+                elif x == rx + 2 and not (color and color[1] == 1.0):
+                    color = (IRON_SHADE, 0.45)
+            if color:
+                px[x, y] = (*hex_to_rgb(color[0]), round(255 * color[1]))
+    return img
+
+
+def draw_plank_bridge(w: int, h: int) -> Image.Image:
+    """Two timber planks laid east-west over a north-south fissure in the floor, seen from above: the black
+    crack ragged under them and showing between and past the boards, its dusty rim, nailed ends, a shadow
+    under each plank. 1px clear margin. Visual only."""
+    cx = (w - 1) / 2
+    boards = ((4, 6), (9, 11))
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    px = img.load()
+    for y in range(1, h - 1):
+        half = 3.4 + 1.2 * math.sin(y / 2.3) - (1.2 if y in (1, h - 2) else 0)
+        for x in range(1, w - 1):
+            n = pixel_hash(x, y, 3121)
+            d = abs(x - cx - 0.8 * math.sin(y / 1.7))
+            color = (FISSURE, 0.92) if d <= half else (FISSURE_RIM, 0.45) if d <= half + 1.2 and n < 0.7 else None
+            for k, (y0, y1) in enumerate(boards):
+                x0 = 3 + round(pixel_hash(k, 0, 3122) * 2)
+                x1 = w - 4 - round(pixel_hash(k, 1, 3122) * 2)
+                if y0 <= y <= y1 and x0 <= x <= x1:
+                    c = TIMBER_LIT if y == y0 else TIMBER_SHADE if y == y1 or n < 0.1 else TIMBER
+                    if y == y0 + 1 and x in (x0 + 1, x1 - 1):
+                        c = "#9a9a92"
+                    color = (c, 1.0)
+                elif y == y1 + 1 and x0 <= x <= x1 and not (color and color[0] == FISSURE):
+                    color = ("#0e0c0a", 0.38)
+            if color:
+                px[x, y] = (*hex_to_rgb(color[0]), round(255 * color[1]))
+    return img
+
+
+def mine_drip_puddle(x, y):
+    d = math.hypot(x - 7.5, y - 8)
+    if d <= 1.6:
+        return (WATER_DEEP, 0.6)
+    if (x, y) == (6, 7):
+        return (WATER_GLINT, 0.8)
+    if d <= 3.4:
+        return (WATER, 0.5)
+    if 4.6 <= d <= 5.3 and pixel_hash(x, y, 3131) < 0.6:
+        return ("#5a7484", 0.42)
+    if (x, y) in ((2, 3), (12, 4), (11, 12), (3, 12)):
+        return (WATER, 0.5)
+    return None
+
+
+MINE_PUDDLE = [(6.5, 7.5, 5.0, 3.6), (9.5, 9.5, 3.6, 3.4), (4.5, 10, 2.4, 2.2)]
+
+
+def mine_water_puddle(x, y):
+    d = min(((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 for cx, cy, rx, ry in MINE_PUDDLE)
+    n = pixel_hash(x, y, 3132)
+    if d <= 0.35:
+        return (WATER_DEEP, 0.55)
+    if (x, y) in ((5, 6), (6, 6), (10, 9)):
+        return (WATER_GLINT, 0.7)
+    if d <= 0.9:
+        return (WATER, 0.45)
+    if d <= 1.25 and n < 0.75:
+        return ("#2a2218", 0.32)
+    return None
+
+
+def mine_boot_prints(x, y):
+    # Two muddy boot prints heading north, cleated gaps, the second fainter.
+    for k, (px_, py_) in enumerate(((5, 10), (10, 4.5))):
+        sole = ((x - px_) / 1.8) ** 2 + ((y - py_ + 1.2) / 2.4) ** 2 <= 1
+        heel = ((x - px_) / 1.5) ** 2 + ((y - py_ - 2.6) / 1.2) ** 2 <= 1
+        if (sole or heel) and pixel_hash(x, y, 3133) > 0.18 and y != round(py_ - 1):
+            return ("#1e1810", 0.5 - 0.15 * k)
+    return None
+
+
+def mine_broken_sleeper(x, y):
+    # A loose sleeper snapped in two, the halves knocked askew, splinters and a bent spike beside it.
+    n = pixel_hash(x, y, 3134)
+    for x0, x1, y0 in ((2, 7, 5), (9, 13, 7)):
+        if x0 <= x <= x1 and y0 <= y <= y0 + 2:
+            if (x, y) in ((3, 6), (12, 8)):
+                return "#1a1a18"
+            return SLEEPER_LIT if y == y0 else SLEEPER_SHADE if y == y0 + 2 or n < 0.12 else SLEEPER
+        if x0 <= x <= x1 and y == y0 + 3:
+            return ("#0e0c0a", 0.35)
+    if (x, y) in ((8, 6), (8, 7), (7, 8), (9, 5)):
+        return SLEEPER_LIT
+    if (x, y) in ((5, 11), (6, 11), (7, 12)):
+        return IRON_LIT if x == 5 else IRON
+    return None
+
+
+def mine_candle_stub(x, y):
+    d = math.hypot(x - 7.5, y - 7.5)
+    if (x, y) == (7, 7):
+        return "#1a1410"
+    if d <= 1.3:
+        return "#ece6d0"
+    if d <= 2.6 or (x, y) in ((10, 9), (11, 10), (4, 9)):
+        return ("#d8d0b4", 0.9)
+    if d <= 5.2 and pixel_hash(x, y, 3135) < 0.7:
+        return ("#141210", 0.2)
+    return None
+
+
+LAMP_WICK = [(3, 9), (4, 8), (5, 8), (6, 7), (7, 7), (8, 8), (9, 9), (10, 9), (11, 8)]
+
+
+def mine_lamp_wick(x, y):
+    # A spent lamp wick dropped on the floor: the charred braid, its unburnt cotton end, a lamp-oil stain.
+    if (x, y) in LAMP_WICK:
+        return "#0e0c0a" if x <= 4 else "#2a2420"
+    if (x, y) in ((12, 8), (12, 7), (13, 7)):
+        return "#8a7a5a"
+    if math.hypot(x - 7.5, (y - 8) * 1.3) <= 4.6 and pixel_hash(x, y, 3136) < 0.85:
+        return ("#1e1a12", 0.32)
+    return None
+
+
 # Decal sheets: transparent, not terrain. Every cell is one stand-alone overlay, a (name, ops) pair,
 # for the `ground-decor` layer over any floor (a ransacked room's stains and debris). Their colours
 # are fixed hexes, most part-transparent (`alpha`), so a stain darkens whatever it lies on. The
 # names, in cell order, are written to the sheet's tilesets.json entry as `decals` — what the map
 # generator picks them by. Append-only: a map stores the gid.
+# Sewer decals (`CONFIG.floorSets.sewers` / `['sewers-main']`; cells on floor-litter and floor-rust): the channel's
+# brick kerb, the 2x2 cave-in rubble spill, slime, drips, silt, rats, washed-up junk, the ladder shafts' marks.
+SEWER_SLUDGE, SEWER_SLUDGE_LIT, SEWER_SLUDGE_DARK = "#4a4628", "#6e6a3c", "#26240f"
+SEWER_SLIME, SEWER_SLIME_LIT = "#4e6a2a", "#7a9a40"
+SEWER_BRICK, SEWER_BRICK_LIT, SEWER_BRICK_SHADE = "#6a4a3a", "#8a6450", "#3e2a20"
+SEWER_MORTAR, SEWER_SILT = "#3a362c", "#6a5e40"
+
+
+def sewer_slime_sheen(x, y):
+    # An oily sheen on the wet floor: concentric bands of dull green, violet and amber, faint at the rim.
+    d = math.hypot(x - 7.5, (y - 8) * 1.25) * (0.85 + 0.3 * pixel_hash(x // 2, y // 2, 1311))
+    if d > 6.0:
+        return None
+    color = ("#5a7a4a", "#6a628a", "#7a6a3e", "#4a6a6a")[int(d * 1.4) % 4]
+    return (color, 0.2 if d > 5.0 else 0.32)
+
+
+def sewer_slime_trail(x, y):
+    # Green slime run down off the wall, banked where it pooled at the bottom, a few droplets beside it.
+    cx = 6.5 + 2.2 * math.sin(y / 3.4)
+    width = 1.2 + 0.7 * math.sin(y * 0.9) + (1.6 if y >= 11 else 0)
+    if 1 <= y <= 13 and abs(x - cx) <= width:
+        return (SEWER_SLIME_LIT, 0.8) if x - cx < -0.4 * width else (SEWER_SLIME, 0.78)
+    if (x, y) in ((10, 4), (3, 8), (11, 10), (12, 13)):
+        return (SEWER_SLIME, 0.7)
+    return None
+
+
+SEWER_DRIPS = [(4, 4, 1.7), (10, 5, 1.2), (6, 10, 1.4), (12, 11, 0.9), (2, 9, 0.7), (13, 2, 0.7), (8, 13, 0.6)]
+
+
+def sewer_drip_stain(x, y):
+    # Drip marks off the vault: dark wet rings, a lit glint in the bigger ones.
+    for cx, cy, r in SEWER_DRIPS:
+        d = math.hypot(x - cx, y - cy)
+        if r > 1 and (x, y) == (round(cx - 0.4), round(cy - 0.4)):
+            return ("#9aa498", 0.6)
+        if d <= r * 0.6:
+            return ("#1e1c12", 0.32)
+        if d <= r:
+            return ("#1e1c12", 0.52)
+    return None
+
+
+def sewer_brick_bit(px, x0, y0, w, h, tone):
+    hi, mid, lo = tone
+    cells = box(x0, y0, x0 + w - 1, y0 + h - 1)
+    for x, y in cells:
+        px[(x, y)] = hi if x == x0 or y == y0 else lo if x == x0 + w - 1 or y == y0 + h - 1 else mid
+    return px
+
+
+SEWER_TONES = {
+    "brick": (SEWER_BRICK_LIT, SEWER_BRICK, SEWER_BRICK_SHADE),
+    "dark": ("#6a4a3a", "#523a2e", "#2e2018"),
+    "mortar": ("#7a7266", "#5e584c", "#3a362c"),
+}
+
+
+def sewer_rubble_floor_px():
+    # Collapsed-tunnel floor: broken brick bits, mortar lumps and grit spread thin over the walkway.
+    px = {}
+    for x in range(1, 15):
+        for y in range(1, 15):
+            n = pixel_hash(x, y, 1321)
+            if n < 0.08:
+                px[(x, y)] = ("#4a4238", 0.85)
+            elif n < 0.13:
+                px[(x, y)] = ("#6a6054", 0.75)
+    for x0, y0, w, h, tone in ((3, 3, 3, 2, "brick"), (9, 2, 2, 2, "mortar"), (6, 8, 3, 2, "dark"),
+                               (11, 9, 2, 2, "brick"), (2, 11, 2, 1, "mortar"), (8, 12, 2, 1, "brick")):
+        sewer_brick_bit(px, x0, y0, w, h, SEWER_TONES[tone])
+    return shadowed(px)
+
+
+def sewer_brick_chunks_px():
+    # Three bricks fallen out of the vault: one whole, one on end, one snapped in half; mortar crumbs.
+    px = {}
+    sewer_brick_bit(px, 2, 2, 7, 3, SEWER_TONES["brick"])
+    sewer_brick_bit(px, 11, 4, 3, 7, SEWER_TONES["dark"])
+    sewer_brick_bit(px, 3, 10, 4, 3, SEWER_TONES["brick"])
+    for x, y in ((8, 9), (9, 11), (2, 7), (7, 6), (12, 13)):
+        px[(x, y)] = "#6a6256"
+    return shadowed(px)
+
+
+def sewer_silt_drift(x, y):
+    # Washed-up silt fanned out where a flood ebbed: tide ripples, a pale dried crest at its edge.
+    if y < 3:
+        return None
+    d = math.hypot(x - 7.5, (y - 4) * 0.9) * (0.9 + 0.2 * pixel_hash(x // 2, y // 2, 1331))
+    if d > 6.6:
+        return None
+    if d > 5.8:
+        return ("#8a7c58", 0.55)
+    return ("#4a4028", 0.55) if int(d * 1.1) % 3 == 0 else (SEWER_SILT, 0.5)
+
+
+SEWER_PRINTS = [(5.0, 11.0), (10.0, 5.0)]
+
+
+def sewer_sludge_prints(x, y):
+    # Two boot prints tracked up out of the channel, sludge-brown, the older one fainter.
+    for k, (px_, py_) in enumerate(SEWER_PRINTS):
+        sole = ((x - px_) / 1.8) ** 2 + ((y - py_ + 1.2) / 2.4) ** 2 <= 1
+        heel = ((x - px_) / 1.5) ** 2 + ((y - py_ - 2.6) / 1.2) ** 2 <= 1
+        if (sole or heel) and pixel_hash(x, y, 1341) > 0.18 and y != round(py_ - 1):
+            return ("#3a3418", 0.78 - 0.26 * k)
+    return None
+
+
+SEWER_PELLETS = [(3, 4), (5, 3), (7, 5), (4, 7), (9, 8), (11, 6), (6, 10), (10, 11), (12, 9), (8, 13), (3, 12)]
+
+
+def sewer_rat_droppings(x, y):
+    # Rat droppings along the dry edge of the walkway: dark pellets, each lit at one end.
+    for k, (px_, py_) in enumerate(SEWER_PELLETS):
+        if (x, y) == (px_, py_):
+            return "#3a3222"
+        if (x, y) == (px_ + 1, py_ + (k % 2)):
+            return "#1e1a12"
+    return None
+
+
+def sewer_shaft_grime(x, y):
+    # The grime ring under a ladder shaft: wet dark splash where it drips down the rungs, rust flakes off them.
+    d = math.hypot(x - 7.5, y - 7.5) * (0.88 + 0.24 * pixel_hash(x // 2, y // 2, 1351))
+    n = pixel_hash(x, y, 1352)
+    if d > 6.4:
+        return None
+    if d > 4.6:
+        return ("#1a1810", 0.5) if n < 0.8 else None
+    if n < 0.14:
+        return (RUST_LIT if n < 0.05 else RUST, 0.8)
+    return ("#1a1810", 0.24)
+
+
+def sewer_grate_light(x, y):
+    # Daylight from a street grate overhead: pale bars across the floor, the grate's shadow between, dust in it.
+    if not (2 <= x <= 13 and 3 <= y <= 12):
+        return None
+    edge = x in (2, 13) or y in (3, 12)
+    if (x - 2) % 3 == 2:
+        return ("#0e0e0c", 0.18)
+    if pixel_hash(x, y, 1361) < 0.06:
+        return ("#e8e4c8", 0.5)
+    return ("#d8d2b0", 0.13 if edge else 0.24)
+
+
+def sewer_washed_junk_px():
+    # Junk washed up out of the channel: a crushed red can, a torn wrapper, a bottle cap, a stick.
+    px = {}
+    for x, y in box(2, 3, 6, 4):
+        px[(x, y)] = "#a8a8a0" if x in (2, 6) else "#e0dcd0" if y == 3 and x == 4 else "#9a2a22"
+    for x, y in box(8, 8, 12, 10):
+        if (x, y) not in ((12, 8), (8, 10)):
+            px[(x, y)] = "#c8d8e0" if (x + y) % 3 else "#8aa0ac"
+    px[(4, 11)] = px[(5, 11)] = "#b89a3a"
+    px[(4, 12)] = px[(5, 12)] = "#7a6424"
+    for k in range(6):
+        px[(9 + k // 2, 2 + k)] = "#5a4630"
+    return shadowed(px)
+
+
+def sewer_dead_rat_px():
+    # A drowned rat on the walkway: wet grey-brown body, a lit back, the bare pink tail curling off, a stain under it.
+    px = {}
+    for x in range(1, 15):
+        for y in range(1, 15):
+            if math.hypot(x - 7, (y - 8) * 1.4) <= 4.8:
+                px[(x, y)] = ("#1e1c12", 0.35)
+    for x in range(3, 11):
+        for y in range(5, 11):
+            e = ((x - 6.5) / 3.4) ** 2 + ((y - 7.5) / 2.1) ** 2
+            if e <= 1:
+                px[(x, y)] = "#6a5e52" if y <= 6 and e < 0.7 else "#4a4038"
+    px[(2, 7)] = px[(2, 8)] = "#4a4038"
+    px[(1, 7)] = "#8a6a64"
+    px[(3, 6)] = "#1a1410"
+    for x, y in ((10, 9), (11, 10), (12, 10), (13, 11), (13, 12), (12, 13)):
+        px[(x, y)] = "#8a6a64"
+    for x, y in ((4, 10), (8, 10), (5, 11), (9, 11)):
+        px[(x, y)] = "#8a6a64"
+    return px
+
+
+SEWER_CAPS = [(5, 5, 1.8), (9, 4, 1.4), (7, 9, 2.0), (11, 9, 1.2), (4, 11, 1.1)]
+
+
+def sewer_fungus(x, y):
+    # A clump of pale fungus on the damp brick: domed caps lit north-west, a slimy base round them.
+    for cx, cy, r in SEWER_CAPS:
+        d = math.hypot(x - cx, y - cy)
+        if d <= r:
+            return "#e0d6b4" if x + y < cx + cy - 0.5 else "#8a7e60" if x + y > cx + cy + r * 0.6 else "#c8bc98"
+    for cx, cy, r in SEWER_CAPS:
+        if math.hypot(x - cx - 0.6, y - cy - 0.8) <= r + 1.0:
+            return ("#2e3a1a", 0.55)
+    return None
+
+
+def sewer_sludge_foam(x, y):
+    # Scummy foam left on the walkway when the channel last ran high: bubble clumps, a grey-brown crust.
+    d = math.hypot(x - 7.5, (y - 7.5) * 1.3) * (0.8 + 0.4 * pixel_hash(x // 3, y // 3, 1371))
+    if d > 6.2:
+        return None
+    n = pixel_hash(x, y, 1372)
+    if n < 0.18:
+        return "#c0bca0"
+    if n < 0.55:
+        return ("#9a9478", 0.82)
+    return ("#6a6448", 0.65) if d > 4.4 else ("#7a7458", 0.75)
+
+
+def draw_channel_kerb(w: int, h: int) -> Image.Image:
+    """The sludge channel's south-facing brick kerb, edge to edge so it runs on along a row: damp and slime banked
+    on the walkway, a slime line on the lit coping, two staggered courses of grimy brick face with slime runs, the
+    sludge lapping its bottom row. Patterns repeat every 8px / on `x % TILE` so the cells meet seamlessly."""
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    px = img.load()
+    for x in range(w):
+        tx = x % TILE
+        px[x, h - 8] = (*hex_to_rgb("#1a1a10"), round(255 * 0.18))
+        damp = pixel_hash(tx, 0, 1301) < 0.45
+        px[x, h - 7] = (*hex_to_rgb(SEWER_SLIME if damp else "#1a1a10"), round(255 * (0.35 if damp else 0.25)))
+        lit = pixel_hash(tx, 1, 1302) < 0.3
+        px[x, h - 6] = (*hex_to_rgb(SEWER_SLIME_LIT if lit else SEWER_SLIME), round(255 * 0.9))
+        chip = pixel_hash(tx, 2, 1303) < 0.1
+        px[x, h - 5] = (*hex_to_rgb("#5e584c" if chip else "#8a8274"), 255)
+        run = pixel_hash(tx, 3, 1304) < 0.14
+        for k, y in enumerate((h - 4, h - 3, h - 2)):
+            if run and k < 2:
+                color = SEWER_SLIME
+            elif k == 1 or (x + (4 if k == 2 else 0)) % 8 == 0:
+                color = SEWER_MORTAR
+            else:
+                color = SEWER_BRICK if (x // 8 + k) % 2 else "#5a3e30"
+            px[x, y] = (*hex_to_rgb(color), 255)
+        glint = pixel_hash(tx, 4, 1305) < 0.35
+        px[x, h - 1] = (*hex_to_rgb(SEWER_SLUDGE_LIT if glint else SEWER_SLUDGE_DARK), round(255 * (0.7 if glint else 0.85)))
+    return img
+
+
+def draw_rubble_spill(w: int, h: int) -> Image.Image:
+    """A cave-in's spill across the walkway, seen from above: a ragged heap of fallen vault brick, mortar lumps
+    and broken slab on a bed of grit, a fan of dust and brick fragments thrown out round it. 1px clear margin."""
+    cx, cy = (w - 1) / 2, (h - 1) / 2
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    px = img.load()
+
+    def heap(x, y):
+        a = math.atan2(y - cy, x - cx)
+        return math.hypot(x - cx, (y - cy) * 1.1) / (12.0 + 1.5 * math.sin(3 * a + 0.4) + 0.8 * math.sin(5 * a + 1.3))
+
+    for y in range(1, h - 1):
+        for x in range(1, w - 1):
+            n, hp = pixel_hash(x, y, 1381), heap(x, y)
+            if hp <= 1.0:
+                c = "#5a5248" if n < 0.35 else "#4a4238" if n < 0.75 else "#6a6054"
+                if hp < 0.85 or n < 0.6:
+                    px[x, y] = (*hex_to_rgb(c), 255)
+            elif hp <= 1.5 and n < 0.5 - 0.3 * hp:
+                px[x, y] = (*hex_to_rgb("#6a6050"), 150)
+            elif hp <= 1.8 and n < 0.07:
+                px[x, y] = (*hex_to_rgb(SEWER_BRICK), 220)
+    rnd = random.Random("rubble_spill")
+    tones = {**SEWER_TONES, "slab": (RUIN_CONCRETE_LIT, RUIN_CONCRETE, RUIN_CONCRETE_SHADE)}
+    shade = set()
+    painted = set()
+    for _ in range(34):
+        x0, y0 = rnd.randint(3, w - 8), rnd.randint(3, h - 7)
+        if heap(x0, y0) > 1.05:
+            continue
+        cw, ch = rnd.choice(((4, 2), (3, 2), (2, 2), (5, 3), (3, 3), (2, 1), (6, 3)))
+        hi, mid, lo = tones[rnd.choice(("brick", "brick", "brick", "dark", "mortar", "slab"))]
+        cells = box(x0, y0, x0 + cw - 1, y0 + ch - 1)
+        for x, y in cells:
+            c = hi if x == x0 or y == y0 else lo if x == x0 + cw - 1 or y == y0 + ch - 1 else mid
+            px[x, y] = (*hex_to_rgb(c), 255)
+            painted.add((x, y))
+        shade |= {(x + 1, y + 1) for x, y in cells}
+    for x, y in shade - painted:
+        if 1 <= x < w - 1 and 1 <= y < h - 1:
+            r, g, b, a = px[x, y]
+            dark = hex_to_rgb("#14120e")
+            px[x, y] = (*dark, max(a, 150)) if a == 0 else (*darken((r, g, b), 0.6), a)
+    return img
+
+
+# Boss lair decals (`CONFIG.floorSets['boss-lair']` / `['boss-lair-catwalk']`): the shifting platforms, the catwalk's
+# railing lip, the pressure-plate and flame traps, the brain-vine creeping out of the pool.
+BRAIN, BRAIN_LIT, BRAIN_FOLD, BRAIN_DARK = "#b08690", "#d8b0b6", "#74465a", "#46222e"
+SHAFT = "#0a0c08"
+
+
+def lair_hex(color):
+    return "#%02x%02x%02x" % color
+
+
+def draw_shifting_platform(w: int, h: int, state: str = "level") -> Image.Image:
+    """A boss-moved floor platform seen from above, in its recessed shaft: a heavy tread-plate slab inside a
+    hazard-striped border, a rivet at each corner, the hydraulic ram's cap at its middle. `level` sits flush in a
+    thin dark gap; `raised` is jacked up — drawn north, its side face and shadow below it, the open shaft round it;
+    `sunk` has dropped and tipped south-east — darkening down the slope, the gap gaping on its north-west, glowing
+    sludge welling up over its low corner. Static art (visual only). 1px clear margin."""
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    px = img.load()
+    x0, y0, x1, y1 = {"level": (3, 3, w - 4, h - 4), "raised": (2, 1, w - 3, h - 6), "sunk": (5, 5, w - 3, h - 3)}[state]
+    mx, my = (x0 + x1) / 2, (y0 + y1) / 2
+    for y in range(1, h - 1):
+        for x in range(1, w - 1):
+            n = pixel_hash(x, y, 2391)
+            c = None
+            if x0 <= x <= x1 and y0 <= y <= y1:
+                e = min(x - x0, x1 - x, y - y0, y1 - y)
+                d = math.hypot(x - mx, y - my)
+                if e == 0:
+                    c = STEEL_LIT if x == x0 or y == y0 else STEEL_SHADE
+                elif e <= 2:
+                    c = hazard(x, y, 3)
+                elif d <= 3.4:
+                    c = "#24272a" if d <= 1.4 else STEEL_LIT if d <= 2.4 else STEEL_SHADE
+                elif e == 4 and (x - x0 == 4 or x1 - x == 4) and (y - y0 == 4 or y1 - y == 4):
+                    c = "#a4a8a6"
+                else:
+                    c = tread(x, y)
+                rgb = hex_to_rgb(c)
+                if state == "raised":
+                    rgb = darken(rgb, 1.12)
+                elif state == "sunk":
+                    rgb = darken(rgb, 1.08 - 0.55 * ((x - x0) + (y - y0)) / ((x1 - x0) + (y1 - y0)))
+                    glow = math.hypot(x - x1, y - y1)
+                    if glow <= 4.2 + 1.2 * pixel_hash(x // 2, y // 2, 2392):
+                        rgb = hex_to_rgb(SLUDGE_GLOW if glow <= 2.2 and n < 0.5 else SLUDGE)
+                c = lair_hex(rgb)
+            elif state == "raised" and x0 <= x <= x1 and y1 < y <= y1 + 3:
+                c = "#2a2d2e" if y <= y1 + 2 else "#14160f"
+            elif x in (1, w - 2) or y in (1, h - 2):
+                c = STEEL_SHADE if state != "raised" or y != h - 2 else "#14160f"
+            else:
+                c = SHAFT
+                if state == "sunk" and n < 0.35:
+                    c = SLUDGE_DARK if n > 0.12 else SLUDGE
+                elif n < 0.08:
+                    c = SLUDGE_DARK
+            px[x, y] = (*hex_to_rgb(c), 255)
+    return img
+
+
+def draw_catwalk_rail(w: int, h: int) -> Image.Image:
+    """The catwalk's railing along its south edge over the pool, edge to edge so it runs on along a row: the rail's
+    shadow on the grating, the safety-yellow top rail seen from above (lit crown, a stanchion cap every 8px), the steel
+    toe board, the drop past it and the sludge's glow far below on the bottom row."""
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    px = img.load()
+    for x in range(w):
+        post = x % 8 in (3, 4)
+        px[x, h - 9] = (*hex_to_rgb("#0e0e0c"), round(255 * (0.5 if post else 0.28)))
+        px[x, h - 8] = (*hex_to_rgb("#f0d070" if post else "#e0c060"), 255)
+        px[x, h - 7] = (*hex_to_rgb("#c8a43a"), 255)
+        px[x, h - 6] = (*hex_to_rgb("#7a6424" if not post else "#5a4a1c"), 255)
+        px[x, h - 5] = (*hex_to_rgb("#9a9e9c" if x % 8 == 6 else STEEL_LIT), 255)
+        px[x, h - 4] = (*hex_to_rgb(STEEL), 255)
+        px[x, h - 3] = (*hex_to_rgb(STEEL_SHADE), 255)
+        px[x, h - 2] = (*hex_to_rgb(SHAFT), 255)
+        glow = pixel_hash(x % TILE, 3, 2393) < 0.4
+        px[x, h - 1] = (*hex_to_rgb(SLUDGE if glow else SLUDGE_DARK), round(255 * (0.7 if glow else 0.9)))
+    return img
+
+
+def lair_trap_plate(sprung=False):
+    """A pressure plate let into the floor: a hazard-striped collar round a dark seam and a diamond-tread pad, a red
+    arming lamp lit in its middle; `sprung`, the pad stamped down in its seat (shadow on its north-west rim, lit on its
+    south-east), the lamp dead and soot blown out round the collar."""
+    def draw(x, y):
+        d = max(abs(x - 7.5), abs(y - 7.5))
+        n = pixel_hash(x, y, 2394)
+        if d >= 5.5:
+            if sprung and n < 0.3:
+                return ("#141210", 0.85)
+            return hazard(x, y, 2)
+        if d >= 4.5:
+            return "#0e0e0c"
+        if 7 <= x <= 8 and 7 <= y <= 8:
+            if sprung:
+                return "#3a1a16" if (x, y) != (8, 8) else "#140c0a"
+            return "#ff8a6a" if (x, y) == (7, 7) else "#d8342a"
+        if sprung:
+            if x == 4 or y == 4:
+                return "#16181a"
+            if x == 11 or y == 11:
+                return STEEL_LIT
+            return lair_hex(darken(hex_to_rgb(tread(x, y)), 0.72))
+        return tread(x, y)
+    return draw
+
+
+FLAME_JETS = [(7.5 + 3.8 * math.cos(k * math.pi / 4), 7.5 + 3.8 * math.sin(k * math.pi / 4)) for k in range(8)]
+
+
+def lair_flame_plate(x, y):
+    # A flame-trap floor plate: a bolted steel plate pierced by a ring of burner jets, heat-blued round them and
+    # soot-black at its middle, straw-tempered at its rim.
+    d = max(abs(x - 7.5), abs(y - 7.5))
+    r = math.hypot(x - 7.5, y - 7.5)
+    n = pixel_hash(x, y, 2395)
+    if d >= 6.5:
+        return STEEL_SHADE
+    if (x, y) in ((2, 2), (13, 2), (2, 13), (13, 13)):
+        return "#9a9e9c"
+    for jx, jy in FLAME_JETS:
+        j = math.hypot(x - jx, y - jy)
+        if j <= 0.8:
+            return "#0a0a08"
+        if j <= 1.4:
+            return "#c86a24" if n < 0.4 else "#3a2a1e"
+    if r <= 2.4:
+        return "#1a1a1c" if n < 0.8 else "#3a3a3a"
+    if r <= 5.0:
+        return "#4a4e6a" if n < 0.55 else "#3a3c52" if n < 0.85 else "#1a1a1c"
+    return "#6a5e48" if n < 0.4 else "#5a564e"
+
+
+BRAIN_VINE = [(1.5, 13), (4.5, 10.5), (8, 9), (10.5, 6), (13.5, 2)]
+
+
+def lair_brain_vine(x, y):
+    # A thick root of brain-vine crawled out of the pool across the floor: a grey-pink cord folded like brain matter,
+    # swelling in its middle and tapering off at both ends, a dark vessel threading along it, its shadow on the floor.
+    t = min(1.0, max(0.0, (x - 1) / 13))
+    width = 0.9 + 2.0 * math.sin(math.pi * t)
+    d = path_dist(x, y, BRAIN_VINE)
+    side = path_dist(x - 1, y - 1, BRAIN_VINE)
+    n = pixel_hash(x, y, 2396)
+    if d <= width:
+        if abs(d - 0.4) < 0.5 and (x + y) % 3 == 0:
+            return FLESH_VEIN
+        if (x * 3 + y * 2) % 5 == 0:
+            return BRAIN_FOLD
+        return BRAIN_LIT if side > d and n < 0.6 else BRAIN if d < width - 0.6 else BRAIN_FOLD
+    if side <= width:
+        return ("#0e0e0c", 0.4)
+    if d <= width + 1.2 and n < 0.15:
+        return (OOZE, 0.5)
+    return None
+
+
+def lair_brain_knot(x, y):
+    # A knot of brain-vine swollen where it roots in the floor: lobes of grey-pink matter, folded and lit to the
+    # north-west, thin tendrils feeling out from it.
+    a = math.atan2(y - 7.5, x - 7.5)
+    r = math.hypot(x - 7.5, y - 7.5)
+    edge = 4.6 + 0.9 * math.sin(a * 3 + 0.4) + 0.5 * math.sin(a * 5 + 1.1)
+    n = pixel_hash(x, y, 2397)
+    if r <= edge:
+        if (x * 2 + y * 3 + round(1.5 * math.sin(x * 0.9))) % 5 == 0:
+            return BRAIN_FOLD
+        shade = (x - 7.5 + y - 7.5) / (2 * edge)
+        return BRAIN_LIT if shade < -0.2 and n < 0.7 else BRAIN_DARK if r > edge - 0.8 and shade > 0 else BRAIN
+    for k in range(4):
+        ang = k * 1.6 + 0.5
+        if r <= 6.6 and abs((a - ang + math.pi) % (2 * math.pi) - math.pi) <= 0.1 + 0.5 / r:
+            return (FLESH_VEIN, 0.8)
+    if r <= edge + 1 and x + y > 15:
+        return ("#0e0e0c", 0.4)
+    return None
+
+
+def lair_brain_spatter(x, y):
+    # Grey-pink brain matter splattered on the floor, gobbets flung out, a wet glint on each.
+    blobs = [(6.5, 7, 3.0), (10, 9.5, 1.8), (4, 11, 1.2), (11.5, 4, 1.3), (2.5, 4.5, 0.9), (12.5, 12.5, 0.9)]
+    n = pixel_hash(x, y, 2398)
+    for bx, by, br in blobs:
+        d = math.hypot(x - bx, y - by) * (0.85 + 0.3 * n)
+        if d <= br:
+            if d <= 0.6 and br > 1:
+                return "#f0d8dc"
+            return BRAIN_FOLD if d > br - 0.6 else BRAIN if n < 0.6 else BRAIN_LIT
+        if d <= br + 1.2 and n < 0.2:
+            return ("#5a2a30", 0.5)
+    return None
+
+
 DECALS = {
     # Lab surface-entrance decals (shared: bunker levels). The blast door's sill and the queue line are 3x1
     # east-west SPANs (west end, repeating middle, east end) — the sill laid under the blast door by `sills`,
@@ -4810,6 +6513,80 @@ DECALS = {
         ("nursery_fluid", pixel_ops(lab3_nursery_fluid)),
         # 19 — a round lab floor drain choked with green-brown residue
         ("drain_fouled", pixel_ops(lab3_drain_fouled)),
+    ]},
+    # Ventilation crawl network decals (over `vent-duct`). The grates are spans — the 1x1 `vent_grate` / `vent_grate_bent`
+    # whole cells, the 2x1 east-west and 1x2 north-south laid by `stamps`; all visual only. The rest single cells.
+    "vent-floor-decals": {"columns": 5, "cells": [
+        # 0 — a louvered floor grate, the lit room far below showing through the slots
+        ("vent_grate", {"span": (1, 1), "draw": "vent_grate"}),
+        # 1 — the same kicked in: a corner wrenched up, slats gone, a screw missing, rust at the break
+        ("vent_grate_bent", {"span": (1, 1), "draw": "vent_grate_bent"}),
+        # 2-3 — 2x1 east-west: a long grate, a mullion down its middle
+        ("vent_grate_ew", {"span": (2, 1), "draw": "vent_grate_ew"}),
+        # 4-5 — 1x2 north-south: the long grate turned
+        ("vent_grate_ns", {"span": (1, 2), "draw": "vent_grate_ns"}),
+        # 6 — one big dust bunny, a hair curled through it
+        ("dust_bunny", pixel_ops(vent_dust_bunny)),
+        # 7 — three small dust bunnies drifted together
+        ("dust_bunnies", pixel_ops(vent_dust_bunnies)),
+        # 8 — a dust drift banked up by the airflow
+        ("dust_drift", pixel_ops(vent_dust_drift)),
+        # 9 — grime combed east-west by the airflow
+        ("grime_streaks", pixel_ops(vent_grime_streaks)),
+        # 10 — knee and elbow wipes through the dust, someone crawled through
+        ("crawl_scuffs", pixel_ops(vent_crawl_scuffs)),
+        # 11 — a clean lane dragged through the dust, ridges piled along it
+        ("drag_trail", pixel_ops(vent_drag_trail)),
+        # 12 — two handprints pressed into the dust
+        ("handprints", pixel_ops(vent_handprints)),
+        # 13 — rat droppings along a seam, tiny prints in the dust
+        ("rat_droppings", pixel_ops(vent_rat_droppings)),
+        # 14 — rust spots through the galvanising, a rust run
+        ("rust_spots", pixel_ops(vent_rust_spots)),
+        # 15 — a glossy brown-black filth smear
+        ("filth_smear", pixel_ops(vent_filth_smear)),
+        # 16 — black mould blooming in the damp
+        ("mold_bloom", pixel_ops(vent_mold_bloom)),
+        # 17 — a bloody hand dragged along the duct
+        ("blood_smear", pixel_ops(vent_blood_smear)),
+        # 18 — four claw gouges raked through the zinc
+        ("claw_scratches", pixel_ops(vent_claw_scratches)),
+        # 19 — a denim scrap snagged on a seam
+        ("cloth_scrap", pixel_ops(vent_cloth_scrap)),
+    ]},
+    # Tentacle-infection decals (`CONFIG.infection.floor`; lab / bunker levels, boss lair), by intensity. The vein run's
+    # whole-cell 1x1 spans (edge to edge, tips at its ends) laid one per cell by `paintInfectionFloor`'s `veins`; the
+    # 2x2 pustule mound by its `stamps`; the rest single cells.
+    "infection-floor-decals": {"columns": 5, "cells": [
+        # 0 — level 1: pale spores dusted over the floor, pinhead flesh buds
+        ("spore_specks", pixel_ops(infect_spore_specks)),
+        # 1 — level 1: a thin vein feeling its way across, a fork, a bud at its tip
+        ("vein_tendril", pixel_ops(infect_vein_tendril)),
+        # 2 — level 1: small flecks of creep taking hold, a thread of vein between
+        ("creep_flecks", pixel_ops(infect_creep_flecks)),
+        # 3 — level 1: a glossy slime trail, droplets flung off it
+        ("slime_smear", pixel_ops(infect_slime_smear)),
+        # 4 — level 2: a lobed creep patch, lumpy and veined, veins reaching out past it
+        ("creep_patch", pixel_ops(infect_creep_patch)),
+        # 5 — level 2: swollen yellow pustules on a pad of flesh
+        ("pustule_cluster", pixel_ops(infect_pustule_cluster)),
+        # 6 — level 2: pustules burst open, ooze splashed out round the craters
+        ("pustule_burst", pixel_ops(infect_pustule_burst)),
+        # 7 — level 2: a yellow-green ooze puddle, bubbles, floating tissue
+        ("ooze_puddle", pixel_ops(infect_ooze_puddle)),
+        # 8-13 — a thick vein run: N-S and E-W middles, its north / south / west / east tapered ends
+        ("vein_ns", {"span": (1, 1), "draw": "vein_ns"}),
+        ("vein_ew", {"span": (1, 1), "draw": "vein_ew"}),
+        ("vein_tip_n", {"span": (1, 1), "draw": "vein_tip_n"}),
+        ("vein_tip_s", {"span": (1, 1), "draw": "vein_tip_s"}),
+        ("vein_tip_w", {"span": (1, 1), "draw": "vein_tip_w"}),
+        ("vein_tip_e", {"span": (1, 1), "draw": "vein_tip_e"}),
+        # 14-17 — 2x2: a heaped mound of biomass, a crop of pustules, two burst and oozing, veins spreading off it
+        ("pustule_mound", {"span": (2, 2), "draw": "pustule_mound"}),
+        # 18 — level 3: bones half sunk into the flesh, lumps grown over them
+        ("digested_remains", pixel_ops(infect_digested_remains)),
+        # 19 — level 3: a puckered breathing pore, spores puffed out round it
+        ("pore_vent", pixel_ops(infect_pore_vent)),
     ]},
     # Wet-dock decals (boathouse; shared: stilt shack, fishing shack, piers). Holes are visual only. The
     # 2x1 `dock_edge` span is the worn plank end and timber fascia the map generator lays along every
@@ -4996,6 +6773,19 @@ DECALS = {
             {"op": "pebbles", "fill": "#5a5e48", "light": "#7a7e62", "shadow": "#22241a", "count": 1, "size": [(4, 3), (3, 3)]},
             {"op": "specks", "color": "#6a6e56", "count": 3, "stamps": [DIAG, ANTI, [(0, 0), (1, 1), (2, 1)]]},
         ]),
+        # 10-15 — the sewers (`CONFIG.floorSets.sewers` / `['sewers-main']`): the channel's 2x1 brick kerb (lit coping,
+        # slime line, grimy brick face, sludge lapping it) laid by `liquidEdge`, and the 2x2 cave-in `rubble_spill`
+        # of vault brick, mortar and slab across the walkway laid by `stamps`
+        ("channel_kerb", {"span": (2, 1), "draw": "channel_kerb"}),
+        ("rubble_spill", {"span": (2, 2), "draw": "rubble_spill"}),
+        # 16 — collapsed-tunnel floor: broken brick bits, mortar lumps, grit
+        ("rubble_floor", pixel_ops(drawn_px(sewer_rubble_floor_px))),
+        # 17 — bricks fallen out of the sewer vault, one snapped
+        ("brick_chunks", pixel_ops(drawn_px(sewer_brick_chunks_px))),
+        # 18 — washed-up silt fanned out where a flood ebbed
+        ("silt_drift", pixel_ops(sewer_silt_drift)),
+        # 19 — rat droppings
+        ("rat_droppings", pixel_ops(sewer_rat_droppings)),
     ]},
     # Trailer floor damage: rusted-through holes (visual only — no fall), rust, and the stains the
     # trailer set shares names with on floor-stains.
@@ -5050,6 +6840,27 @@ DECALS = {
             {"op": "pebbles", "fill": "#c8c0b0", "light": "#dcd6c8", "shadow": "#4a4438", "count": 2, "size": [(2, 1), (2, 2)]},
             {"op": "specks", "color": "#c8909a", "alpha": 0.8, "count": 3, "stamps": [DOT, DASH_H]},
         ]),
+        # 10-19 — the sewers' damp (`CONFIG.floorSets.sewers` / `['sewers-main']`)
+        # 10 — an oily slime sheen on the wet floor
+        ("slime_sheen", pixel_ops(sewer_slime_sheen)),
+        # 11 — green slime run down off the wall, pooled at its foot
+        ("slime_trail", pixel_ops(sewer_slime_trail)),
+        # 12 — dark drip rings off the vault
+        ("drip_stain", pixel_ops(sewer_drip_stain)),
+        # 13 — sludge-brown boot prints tracked up out of the channel
+        ("sludge_prints", pixel_ops(sewer_sludge_prints)),
+        # 14 — the grime ring under a ladder shaft: drip splash, rust flakes off the rungs
+        ("shaft_grime", pixel_ops(sewer_shaft_grime)),
+        # 15 — daylight barred by a street grate overhead
+        ("grate_light", pixel_ops(sewer_grate_light)),
+        # 16 — junk washed up out of the channel: a crushed can, a wrapper, a cap, a stick
+        ("washed_junk", pixel_ops(drawn_px(sewer_washed_junk_px))),
+        # 17 — a drowned rat
+        ("dead_rat", pixel_ops(drawn_px(sewer_dead_rat_px))),
+        # 18 — a clump of pale fungus on the damp brick
+        ("fungus", pixel_ops(sewer_fungus)),
+        # 19 — scummy foam left when the channel last ran high
+        ("sludge_foam", pixel_ops(sewer_sludge_foam)),
     ]},
     # Rustic-floor decals (cabins, sheds, ranger station). A cell may be a SPAN — (name,
     # {"span": (w, h), "draw": art}) — one w x h-tile picture from SPAN_ART cut into cells named
@@ -6409,6 +8220,124 @@ DECALS = {
         ("dosimeter", pixel_ops(plant_dosimeter)),
         # 19 — a small yellow trefoil stenciled on the floor
         ("rad_stencil", pixel_ops(plant_rad_stencil)),
+    ]},
+    # Mine / cave tunnel decals (`CONFIG.floorSets.mine` / `['mine-deep']`). Cells 0-3 are the mine-cart track, a 1x1
+    # span each (whole cell, edge to edge so it runs on along its axis), laid one per tunnel cell by `paintWayfinding`
+    # (prefix `rail`, colour `iron`); the 2x1 / 1x2 plank bridges over a fissure by `stamps` (visual only).
+    "mine-floor-decals": {"columns": 5, "cells": [
+        # 0-3 — rail_iron_<ns|ew>[_worn]
+        *[(f"rail_iron_{v}", {"span": (1, 1), "draw": f"rail_iron_{v}"}) for v in ("ns", "ew", "ns_worn", "ew_worn")],
+        # 4-5 — 2x1: planks laid east-west over a north-south fissure
+        ("plank_bridge_ew", {"span": (2, 1), "draw": "plank_bridge_ew"}),
+        # 6-7 — 1x2: planks laid north-south over an east-west fissure
+        ("plank_bridge_ns", {"span": (1, 2), "draw": "plank_bridge_ns"}),
+        # 8 — a drip puddle under a seep in the roof, its ring and splashes
+        ("drip_puddle", pixel_ops(mine_drip_puddle)),
+        # 9 — a wider puddle of standing seep water, a muddy rim
+        ("water_puddle", pixel_ops(mine_water_puddle)),
+        # 10 — loose gravel scattered on the stone
+        ("gravel_scatter", [
+            {"op": "pebbles", "fill": "#7e786c", "light": "#a09a8c", "shadow": "#2a2620", "count": 6, "size": [(1, 1), (2, 1)]},
+            {"op": "specks", "color": "#5a554c", "count": 5, "stamps": [DOT]},
+        ]),
+        # 11 — angular rock chips knocked off the face
+        ("rock_chips", [
+            {"op": "pebbles", "fill": "#6a645a", "light": "#8e887c", "shadow": "#22201c", "count": 3, "size": [(3, 2), (2, 2), (3, 1)]},
+            {"op": "specks", "color": "#55504a", "count": 2, "stamps": [SHARD, SHARD_FLIP]},
+        ]),
+        # 12 — ore chips glinting gold and copper in the grit
+        ("ore_chips", [
+            {"op": "pebbles", "fill": "#5a5046", "light": "#d8b850", "shadow": "#1e1a16", "count": 3, "size": [(2, 2), (2, 1)]},
+            {"op": "specks", "color": "#e8d070", "count": 3, "stamps": [DOT]},
+            {"op": "specks", "color": "#a87a3a", "count": 2, "stamps": [DOT]},
+            {"op": "specks", "color": "#f4ecc0", "count": 1, "stamps": [DOT]},
+        ]),
+        # 13 — coal spilled off a cart, black dust round the lumps
+        ("coal_spill", [
+            {"op": "blotch", "color": "#121010", "alpha": 0.45, "count": 1, "radius": (3, 4)},
+            {"op": "pebbles", "fill": "#1c1a1a", "light": "#4a4a52", "shadow": "#060606", "count": 5, "size": [(2, 1), (2, 2), (1, 1)]},
+            {"op": "specks", "color": "#2a2a2e", "count": 4, "stamps": [DOT]},
+        ]),
+        # 14 — muddy boot prints
+        ("boot_prints", pixel_ops(mine_boot_prints)),
+        # 15 — a loose sleeper snapped in two, a bent spike
+        ("broken_sleeper", pixel_ops(mine_broken_sleeper)),
+        # 16 — a burnt-down candle stub in its wax puddle, soot round it
+        ("candle_stub", pixel_ops(mine_candle_stub)),
+        # 17 — a spent lamp wick and its oil stain
+        ("lamp_wick", pixel_ops(mine_lamp_wick)),
+        # 18 — a small rockfall: a heap of fallen stones in a fan of dust
+        ("rockfall", [
+            {"op": "blotch", "color": "#8a8478", "alpha": 0.2, "count": 1, "radius": (4, 5)},
+            {"op": "pebbles", "fill": "#6e685e", "light": "#948e80", "shadow": "#1e1c18", "count": 5, "size": [(3, 2), (2, 2), (3, 3)]},
+        ]),
+        # 19 — an iron-orange mineral seep stain
+        ("mineral_seep", [
+            {"op": "blotch", "color": "#8a4e28", "alpha": 0.3, "count": 1, "radius": (3, 5)},
+            {"op": "blotch", "color": "#6a3a1e", "alpha": 0.3, "count": 1, "radius": (2, 3)},
+            {"op": "specks", "color": "#b07a3a", "alpha": 0.6, "count": 3, "stamps": [DOT]},
+        ]),
+    ]},
+    # Sludge pipeline gallery decals (shared: boss lair). The leak puddles are the gallery's damage-floor look
+    # (visual only — no hazard floor in the game yet); the 2x2 leak pool and 2x1 pipe footing laid by `stamps`.
+    "sludge-gallery-floor-decals": {"columns": 5, "cells": [
+        # 0-3 — 2x2: a wide pool of glowing sludge leaked off the wall pipe, bubbling
+        ("leak_pool", {"span": (2, 2), "draw": "leak_pool"}),
+        # 4-5 — 2x1: a pipe support's footing, two bolted saddle plates on a grouted pad, sludge dripped between
+        ("pipe_footing_ew", {"span": (2, 1), "draw": "pipe_footing_ew"}),
+        # 6 — a glowing sludge leak puddle
+        ("leak_puddle", pixel_ops(sludge_puddle([(7.5, 8, 5.2, 4.2), (5, 5.5, 2.8, 2.4)], 4125))),
+        # 7 — a small one, fresh off a drip
+        ("leak_puddle_small", pixel_ops(sludge_puddle([(8, 8, 3.2, 2.6)], 4127))),
+        # 8 — a drying puddle, a cracked crust ring round its faint glow
+        ("leak_puddle_drying", pixel_ops(sludge_puddle([(7.5, 7.5, 5.4, 4.6)], 4129, crust=True))),
+        # 9 — a trail of glowing drips fallen from the pipe overhead, freshest at its south end
+        ("drip_trail", pixel_ops(gallery_drip_trail())),
+        # 10 — the same in rust, off a weeping flange
+        ("drip_trail_rust", pixel_ops(gallery_drip_trail(rust=True))),
+        # 11 — a slab crack, sludge seeping up it
+        ("seep_crack", pixel_ops(gallery_seep_crack)),
+        # 12 — corroded grating: rust bloomed over the bars, sludge in the holes
+        ("grate_corroded", pixel_ops(gallery_grate_corroded)),
+        # 13 — a rusted-through hole in the grating, the sludge glowing far below (visual only)
+        ("grate_holed", pixel_ops(gallery_grate_holed)),
+        # 14 — a walkway handrail stanchion's bolted foot, the post sheared off
+        ("handrail_foot", pixel_ops(gallery_handrail_foot)),
+        # 15 — a red valve handwheel knocked off its stem
+        ("valve_wheel", pixel_ops(gallery_valve_wheel)),
+        # 16 — a smashed sample jar, its glowing contents splashed out
+        ("sample_jar", pixel_ops(gallery_sample_jar)),
+        # 17 — the flooded skin's tide line of dried scum
+        ("tide_mark", pixel_ops(gallery_tide_mark)),
+        # 18 — a thin sludge film left where the flood drained off
+        ("sludge_wash", pixel_ops(gallery_sludge_wash)),
+        # 19 — a yellow DANGER lockout tag torn off a valve
+        ("warning_tag", pixel_ops(gallery_warning_tag)),
+    ]},
+    # Boss lair decals (`CONFIG.floorSets['boss-lair']` / `['boss-lair-catwalk']`). The 2x2 shifting platforms (one
+    # per state — the boss mechanic's art only) and the trap plates by `stamps`; the catwalk's 2x1 railing lip along
+    # the pool by `liquidEdge`; the flame-trap plate, brain-vine roots, knots and spatter by `decals`.
+    "boss-lair-floor-decals": {"columns": 5, "cells": [
+        # 0-3 — 2x2: a shifting platform sitting level, flush in its shaft
+        ("shifting_platform", {"span": (2, 2), "draw": "shifting_platform"}),
+        # 4-7 — 2x2: the same platform jacked up out of its shaft
+        ("shifting_platform_raised", {"span": (2, 2), "draw": "shifting_platform_raised"}),
+        # 8-11 — 2x2: dropped and tipped, glowing sludge welling over its low corner
+        ("shifting_platform_sunk", {"span": (2, 2), "draw": "shifting_platform_sunk"}),
+        # 12-13 — 2x1: the catwalk's safety-yellow railing and toe board along the pool, the glow far below
+        ("catwalk_rail", {"span": (2, 1), "draw": "catwalk_rail"}),
+        # 14 — a pressure-plate trap, armed: hazard collar, tread pad, red lamp lit
+        ("trap_plate", pixel_ops(lair_trap_plate())),
+        # 15 — the same, sprung: pad stamped down, lamp dead, soot round it
+        ("trap_plate_sprung", pixel_ops(lair_trap_plate(sprung=True))),
+        # 16 — a flame-trap plate: a ring of burner jets, heat-blued and sooted
+        ("flame_plate", pixel_ops(lair_flame_plate)),
+        # 17 — a thick brain-vine root crawling across the floor
+        ("brain_vine", pixel_ops(lair_brain_vine)),
+        # 18 — a brain-vine knot swollen where it roots, tendrils feeling out
+        ("brain_vine_knot", pixel_ops(lair_brain_knot)),
+        # 19 — grey-pink brain matter splattered on the floor
+        ("brain_spatter", pixel_ops(lair_brain_spatter)),
     ]},
 }
 
@@ -8384,6 +10313,19 @@ def draw_decon_grating(w: int, h: int) -> Image.Image:
 SPAN_ART = {
     "specimen_spill": draw_specimen_spill,
     "decon_grating": draw_decon_grating,
+    "vent_grate": draw_vent_grate,
+    "vent_grate_bent": lambda w, h: draw_vent_grate(w, h, bent=True),
+    "vent_grate_ew": draw_vent_grate,
+    # North-south: the east-west grate drawn on the transposed span, turned back.
+    "vent_grate_ns": lambda w, h: draw_vent_grate(h, w).transpose(Image.Transpose.TRANSPOSE),
+    "vein_ns": draw_vein_run,
+    "vein_tip_n": lambda w, h: draw_vein_run(w, h, tip="n"),
+    "vein_tip_s": lambda w, h: draw_vein_run(w, h, tip="s"),
+    # East-west: the north-south run drawn on the transposed span, turned back (its north end becomes the west).
+    "vein_ew": lambda w, h: draw_vein_run(h, w).transpose(Image.Transpose.TRANSPOSE),
+    "vein_tip_w": lambda w, h: draw_vein_run(h, w, tip="n").transpose(Image.Transpose.TRANSPOSE),
+    "vein_tip_e": lambda w, h: draw_vein_run(h, w, tip="s").transpose(Image.Transpose.TRANSPOSE),
+    "pustule_mound": draw_pustule_mound,
     "stair_bottom_steps": stair_picture(stair_steps_px),
     "stair_bottom_steps_runner": stair_picture(lambda: stair_steps_px(runner=True)),
     "stair_bottom_steps_broken": stair_picture(lambda: stair_steps_px(runner=True, broken=True)),
@@ -8399,6 +10341,10 @@ SPAN_ART = {
     "radiation_trefoil": draw_radiation_trefoil,
     "turbine_plinth": draw_turbine_plinth,
     "cable_trench_ew": draw_cable_trench,
+    "channel_kerb": draw_channel_kerb,
+    "rubble_spill": draw_rubble_spill,
+    "leak_pool": draw_leak_pool,
+    "pipe_footing_ew": draw_pipe_footing,
     "blast_threshold_ew": draw_blast_threshold,
     "blast_threshold_ew_worn": lambda w, h: draw_blast_threshold(w, h, worn=True),
     "decon_drain": draw_decon_drain,
@@ -8469,6 +10415,17 @@ SPAN_ART = {
        for c in WAYLINE for w in ("", "_worn")},
     **{f"wayline_{c}_ew{w}": (lambda c, w: lambda iw, ih: draw_wayline(ih, iw, c, worn=bool(w)).transpose(Image.Transpose.TRANSPOSE))(c, w)
        for c in WAYLINE for w in ("", "_worn")},
+    "rail_iron_ns": draw_rail,
+    "rail_iron_ns_worn": lambda w, h: draw_rail(w, h, worn=True),
+    # East-west: the north-south track drawn on the transposed span, turned back.
+    "rail_iron_ew": lambda w, h: draw_rail(h, w).transpose(Image.Transpose.TRANSPOSE),
+    "rail_iron_ew_worn": lambda w, h: draw_rail(h, w, worn=True).transpose(Image.Transpose.TRANSPOSE),
+    "plank_bridge_ew": draw_plank_bridge,
+    "plank_bridge_ns": lambda w, h: draw_plank_bridge(h, w).transpose(Image.Transpose.TRANSPOSE),
+    "shifting_platform": draw_shifting_platform,
+    "shifting_platform_raised": lambda w, h: draw_shifting_platform(w, h, state="raised"),
+    "shifting_platform_sunk": lambda w, h: draw_shifting_platform(w, h, state="sunk"),
+    "catwalk_rail": draw_catwalk_rail,
 }
 
 

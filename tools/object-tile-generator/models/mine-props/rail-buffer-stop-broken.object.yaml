@@ -1,0 +1,35 @@
+# The rail-end buffer stop (1x1) of `rail-buffer-stop`, smashed by a runaway cart: the bumper beam
+# snapped in the middle and its halves knocked askew, one post leaning, a rail bent up. Collides on
+# its footprint.
+name: rail-buffer-stop-broken
+description: A smashed rail-end buffer stop, its bumper beam snapped and a rail bent up.
+cells: [1, 1]
+foot: [8, 14]
+box: [14, 6]
+shadow: {rx: 7, ry: 1.5, dy: -4}
+seed: 1
+render: {margin: 1, depth_jump: 0.08, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  wood:  {ramp: conifer_bark, bands: [-0.3, 0.15, 0.6]}
+  split: {ramp: cut_wood, bands: [-5, 0.5], priority: 2}
+  tie:   {ramp: dead_wood, bands: [-0.3, 0.2, 0.7]}
+  rail:  {ramp: lamp_post_rust, bands: [-0.3, 0.2, 0.7], priority: 2}
+
+groups:
+  track: {k: 0.0}
+  rails: {k: 0.0, join: 0.0}
+  p1: {k: 0.0, join: 0.0}
+  p2: {k: 0.0, join: 0.0}
+  b1: {k: 0.0, join: 0.0}
+  b2: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: track, mat: tie, box: {c: [0, 0.1, 0.015], half: [0.4, 0.06, 0.015]}}
+  - {group: track, mat: tie, rot: [0, 0, 8], box: {c: [0, 0.36, 0.015], half: [0.4, 0.06, 0.015]}}
+  - {group: rails, mat: rail, box: {c: [-0.22, 0.25, 0.05], half: [0.025, 0.3, 0.025]}}
+  - {group: rails, mat: rail, rot: [-18, 0, 0], box: {c: [0.22, 0.27, 0.1], half: [0.025, 0.3, 0.025]}}
+  - {group: p1, mat: wood, box: {c: [-0.3, 0.62, 0.14], half: [0.09, 0.09, 0.14]}}
+  - {group: p2, mat: wood, rot: [-20, 15, 0], box: {c: [0.28, 0.66, 0.13], half: [0.09, 0.09, 0.14]}}
+  - {group: b1, mat: wood, rot: [0, -12, 10], box: {c: [-0.2, 0.5, 0.14], half: [0.22, 0.08, 0.08], radius: 0.01}, regions: [{where: "x > -0.02", mat: split}]}
+  - {group: b2, mat: wood, rot: [0, 20, -25], box: {c: [0.16, 0.42, 0.08], half: [0.18, 0.08, 0.08], radius: 0.01}, regions: [{where: "x < 0.04", mat: split}]}

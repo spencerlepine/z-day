@@ -7,6 +7,7 @@ import { hashString } from './containers.mjs';
 import { weightedKey } from './biome-objects.mjs';
 import { paintZoneFloors } from './floors.mjs';
 import { placeZoneFurniture } from './furniture.mjs';
+import { rollInfection, infectCorners, infectedMaterial } from './infection.mjs';
 
 /** The zones every house floorplan names. A plan may add `hall`; downstream passes treat it as optional. */
 export const HOUSE_ZONES = ['living', 'kitchen', 'bedroom', 'bathroom'];
@@ -105,6 +106,10 @@ export function rollHouse(mapId, kind = 'house', inheritSkin = null) {
   const wallsOf = (z) => cfg.wallsBySkin?.[skin]?.[z] ?? cfg.walls[z];
   const wallMaterials = Object.fromEntries(Object.keys(zones)
     .map((z) => [z, weightedKey(wallsOf(z), Object.keys(wallsOf(z)), roll())]));
+  // The tentacle-infection level (0-3, the kind's `infection`, lib/infection.mjs); its walls may swap each zone's
+  // material to the infested one (`CONFIG.infection.walls[level].material`, own stream).
+  const infection = rollInfection(mapId, cfg.infection, skin);
+  for (const z of Object.keys(wallMaterials)) wallMaterials[z] = infectedMaterial(wallMaterials[z], infection, `${mapId}:${z}`);
   const exitX = fx(plan.exitX);
   // `cfg.lore` zone pins -> north-run pins (`resolveLorePins`): a column of the zone clear of the front door.
   // A plan's own `lore` may pin `{ decor, x }` at a column (a closed roll-up door's three pieces), its
@@ -145,7 +150,10 @@ export function rollHouse(mapId, kind = 'house', inheritSkin = null) {
 
   return {
     kind, floorplan: plan.name, mirrored, skin, width, height, exitX, northDepth: cfg.northDepth ?? 0,
-    zones, zoneGrid: zoneGridOf(zones, width, height), wallMaterials, piers, partitions, lore,
+    infection,
+    zones, zoneGrid: zoneGridOf(zones, width, height), wallMaterials, piers, partitions,
+    // An infected room's biomass climbs its north-run corners (`infectCorners`, optional pins after the room's own).
+    lore: [...lore, ...infectCorners(mapId, infection, [{ decor: 'biomass_corner_west', x: 1 }, { decor: 'biomass_corner_east', x: width - 2 }])],
     // A plan's named columns (`exitX`, the vestibule's `level1X`), unmirrored: a `levels[].x` may name one.
     columns: Object.fromEntries(Object.entries(plan).filter(([k, v]) => k.endsWith('X') && typeof v === 'number')),
     ...(plan.containerTypes ? { containerTypes: plan.containerTypes } : {}),

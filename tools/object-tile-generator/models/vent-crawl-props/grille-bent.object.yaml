@@ -1,0 +1,37 @@
+# Duct debris (1x1): a kicked-out louvered vent grille lying on the duct floor, one corner bent up where
+# someone forced it from inside, two loose screws beside it. Walked over (`box: null`).
+name: grille-bent
+description: A bent louvered vent grille kicked out onto the duct floor, loose screws beside it.
+cells: [1, 1]
+foot: [8, 15]
+box: null
+shadow: null
+seed: 1
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.4, threshold: 0.3}}
+
+materials:
+  frame: {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7]}
+  slot:  {ramp: oil_slick, bands: [9, 9, 9], priority: 2}
+  screw: {ramp: chain-link-steel, bands: [-0.3, 0.2, 0.7], priority: 3}
+
+groups:
+  flat: {k: 0.0}
+  bent: {k: 0.0, join: 0.0}
+  screws: {k: 0.0, join: 0.0}
+
+parts:
+  - group: flat
+    mat: frame
+    rot: [0, 8, 0]
+    box: {c: [-0.06, 0.56, 0.015], half: [0.3, 0.26, 0.015], radius: 0.005}
+    regions:
+      - {where: "(abs(x + 0.06) < 0.24) & (abs(y - 0.56) < 0.2) & (np.sin(x * 40) > 0.2) & (z > 0.02)", mat: slot}
+  # the bent-up corner
+  - group: bent
+    mat: frame
+    rot: [-35, 8, 0]
+    box: {c: [0.16, 0.26, 0.08], half: [0.12, 0.08, 0.012], radius: 0.005}
+    regions:
+      - {where: "np.sin(x * 60) > 0.35", mat: slot}
+  - {group: screws, mat: screw, ellipsoid: {c: [-0.3, 0.16, 0.015], r: [0.03, 0.025, 0.015]}}
+  - {group: screws, mat: screw, ellipsoid: {c: [0.36, 0.64, 0.015], r: [0.03, 0.025, 0.015]}}

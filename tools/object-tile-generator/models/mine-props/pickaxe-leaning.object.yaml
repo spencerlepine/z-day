@@ -1,0 +1,29 @@
+# A pickaxe and a shovel (1x1) leaning together against the tunnel wall, a coil of fuse wire at their
+# foot. Collides on its foot.
+name: pickaxe-leaning
+description: A pickaxe and a shovel leaning against the wall, a coil of fuse wire at their foot.
+cells: [1, 1]
+foot: [8, 14]
+box: [10, 4]
+shadow: {rx: 5, ry: 1.5, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  handle: {ramp: cut_wood, bands: [-0.2, 0.4], priority: 2}
+  iron:   {ramp: cabin-iron, bands: [-0.3, 0.2, 0.7], priority: 3}
+  rust:   {ramp: lamp_post_rust, bands: [-0.3, 0.2, 0.7], priority: 3}
+  fuse:   {ramp: shanty-duffel, bands: [-0.3, 0.2, 0.7]}
+
+groups:
+  t1: {k: 0.0}
+  t2: {k: 0.0, join: 0.0}
+  coil: {k: 0.0, join: 0.0}
+
+parts:
+  # the pickaxe, handle foot on the floor and the head propped up against the wall
+  - {group: t1, mat: handle, cone: {a: [-0.14, 0.12, 0.02], b: [-0.08, 0.42, 0.44], r1: 0.035, r2: 0.035}}
+  - {group: t1, mat: iron, rot: [0, 10, 0], box: {c: [-0.08, 0.44, 0.46], half: [0.2, 0.035, 0.035], radius: 0.02}}
+  - {group: t2, mat: handle, cone: {a: [0.16, 0.18, 0.12], b: [0.1, 0.44, 0.52], r1: 0.035, r2: 0.035}}
+  - {group: t2, mat: rust, rot: [-20, 0, 0], box: {c: [0.17, 0.12, 0.09], half: [0.1, 0.02, 0.1], radius: 0.03}}
+  - {group: coil, mat: fuse, ellipsoid: {c: [0.3, 0.3, 0.03], r: [0.08, 0.07, 0.03]}}

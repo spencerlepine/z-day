@@ -1,0 +1,43 @@
+# An old mine adit in the woods, boarded up (the `mine_adit` interactable, INTACT): a square collar of
+# heavy squared timbers set flush in the ground round a dark shaft sloping down into the hill, three
+# weathered planks nailed across it. Walk-over: `box: null`, so it blocks nothing while shut — prying
+# the boards off by hand is what makes it a way down.
+name: mine-adit-boarded
+description: A timber-framed old mine adit sunk in the ground, boarded over with weathered planks.
+cells: [1, 1]
+foot: [8, 15]
+box: null
+shadow: null
+seed: 1
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+materials:
+  timber: {ramp: conifer_bark, bands: [-0.3, 0.15, 0.6]}
+  end:    {ramp: cut_wood, bands: [-5, 0.5], priority: 2}
+  shaft:  {ramp: oil_slick, bands: [9, 9, 9]}
+  plank:  {ramp: farm-fence-plank, bands: [-0.2, 0.3, 0.8], priority: 2}
+  nail:   {ramp: lamp_post_rust, bands: [-0.3, 0.2, 0.7], priority: 4}
+
+groups:
+  collar: {k: 0.0}
+  shaft: {k: 0.0, join: 0.0}
+  boards: {k: 0.0, join: 0.0}
+  nails: {k: 0.0, join: 0.0}
+
+parts:
+  # the collar: four squared timbers, the north and south ones lapped over the side ones
+  - {group: collar, mat: timber, box: {c: [0, 0.82, 0.05], half: [0.42, 0.07, 0.05]}, regions: [{where: "abs(x) > 0.39", mat: end}]}
+  - {group: collar, mat: timber, box: {c: [0, 0.14, 0.05], half: [0.42, 0.07, 0.05]}, regions: [{where: "abs(x) > 0.39", mat: end}]}
+  - {group: collar, mat: timber, box: {c: [-0.34, 0.48, 0.04], half: [0.07, 0.3, 0.04]}}
+  - {group: collar, mat: timber, box: {c: [0.34, 0.48, 0.04], half: [0.07, 0.3, 0.04]}}
+  - {group: shaft, mat: shaft, box: {c: [0, 0.48, 0.03], half: [0.27, 0.27, 0.01]}}
+  # the boards across it, east-west, slightly askew
+  - {group: boards, mat: plank, rot: [0, 0, 4], box: {c: [0, 0.7, 0.115], half: [0.4, 0.05, 0.014]}}
+  - {group: boards, mat: plank, rot: [0, 0, -3], box: {c: [0.01, 0.47, 0.115], half: [0.4, 0.05, 0.014]}}
+  - {group: boards, mat: plank, rot: [0, 0, 6], box: {c: [-0.01, 0.25, 0.115], half: [0.4, 0.05, 0.014]}}
+  - {group: nails, mat: nail, box: {c: [-0.33, 0.68, 0.13], half: [0.03, 0.03, 0.008]}}
+  - {group: nails, mat: nail, box: {c: [0.33, 0.72, 0.13], half: [0.03, 0.03, 0.008]}}
+  - {group: nails, mat: nail, box: {c: [-0.33, 0.48, 0.13], half: [0.03, 0.03, 0.008]}}
+  - {group: nails, mat: nail, box: {c: [0.33, 0.45, 0.13], half: [0.03, 0.03, 0.008]}}
+  - {group: nails, mat: nail, box: {c: [-0.33, 0.23, 0.13], half: [0.03, 0.03, 0.008]}}
+  - {group: nails, mat: nail, box: {c: [0.33, 0.27, 0.13], half: [0.03, 0.03, 0.008]}}

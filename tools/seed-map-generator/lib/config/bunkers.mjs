@@ -1,0 +1,324 @@
+// Bosses, cutscenes and the bunkers: hatches, placement and templates.
+
+import { Material } from '../tiles.mjs';
+import { ContainerSite, ContainerType } from '../vocabulary.mjs';
+
+// ───────────────────────────────────────────────────────────────────────────
+// BOSSES — authored placements, keyed by chunk index (0-based; chunk 0 is `001_overworld`).
+//
+// A boss is hand-assigned, not rolled: at most one per map, on a chosen tile, and it must
+// live HERE rather than in the map JSON, because the generator deletes and rewrites every
+// generated map file. Editing a placement into a generated file loses it on the
+// next run — this config is the only durable home for one.
+//
+// `type` is an `EnemyType` whose definition carries a `boss` block (see EnemyTypes.ts).
+// `offsetX` / `offsetY` are tiles from the map's own spawn point, so a boss sits a fixed
+// distance from where the player arrives however the terrain scattered this seed. The
+// generator searches outward from that tile for a valid one, and warns if it finds none.
+// ───────────────────────────────────────────────────────────────────────────
+export const bosses = {
+  // TODO-DEV-TESTING: the Brute is pinned to the starting chunk so the fight is reachable
+  // without crossing the map. Move or remove this once boss rooms are placed properly.
+  0: { type: 'brute', offsetX: 8, offsetY: -6 },
+};
+
+// Optional cutscenes keyed by overworld map index. The scene plays once when that map is
+// entered, before its location card appears.
+export const cutscenes = {
+  0: 'intro',
+};
+
+// Rings (in tiles) searched outward from a boss's requested tile for a valid placement.
+export const bossPlacementSearchRadius = 12;
+
+// BUNKERS — authored underground rooms, keyed by chunk index like `bosses`, entered through a hatch
+// on open ground (`placeBunker`, the `bunkerHatchType` interactable: opened by hand, then stepped onto). `offsetX` / `offsetY`
+// are tiles from the chunk's spawn, searched outward like a boss's. The room is fixed: `width` x
+// `height` including its ring, `northDepth` 1 for a 2-high north wall, no pier layout, no room
+// deeper in, in `material`. `lore` pins decor on the north run by column — `{ decor, x }`, a decor
+// kind from tools/interior-wall-generator's `DECOR`, kept off the exit door's column and the two
+// beside it.
+//
+// A chunk may list several (an array); each is placed in turn, keeping off the hatches before it.
+//
+// Chunk 0's is the player's own, from the intro: the "Day 20" calendar on the wall.
+export const bunkerHatchType = 'bunker_hatch';
+
+export const bunkers = {
+  0: {
+    name: 'The Bunker', offsetX: -4, offsetY: 3, material: 'concrete',
+    width: 9, height: 9, northDepth: 1,
+    lore: [{ decor: 'calendar', x: 6 }],
+    // The way back out: the ladder up to the hatch, at the end of the door slot.
+    exitType: 'bunker_ladder',
+    // The intro's furniture, `{ sheet, object, x, y }` by top-left cell (tools/object-tile-generator
+    // sheets/bunker-props): the desk under the calendar, the bag along the east wall, the tool shelf
+    // in the south-west corner. The exit slot is column 2.
+    furniture: [
+      { sheet: 'bunker-props', object: 'desk-bean-can-horizontal', x: 5, y: 2 },
+      { sheet: 'bunker-props', object: 'sleeping-bag-vertical', x: 7, y: 4 },
+      { sheet: 'bunker-props', object: 'tool-rack-horizontal', x: 1, y: 7 },
+    ],
+  },
+  // The hidden veteran bunkers (plot: a suburb full of veterans with hidden bunkers), from
+  // `bunkerTemplates`. Residential South (7) has two, Pinewood Trail (3) one.
+  // Pinewood Trail also hides a survivor's dug cache off the trail (`survivor-cache`, a dirt ladder hole), and
+  // the old mine's boarded-up shaft in the trees (`mine`).
+  3: [
+    { template: 'veteran-dead', name: 'Hidden Bunker', offsetX: 14, offsetY: -10 },
+    { template: 'survivor-cache', name: 'Dug Cache', offsetX: -18, offsetY: 6 },
+    { template: 'mine', name: 'Old Mine', offsetX: -12, offsetY: -16 },
+  ],
+  7: [
+    { template: 'veteran-pristine', name: 'Hidden Bunker', offsetX: -16, offsetY: 12 },
+    { template: 'veteran-raided', name: 'Hidden Bunker', offsetX: 18, offsetY: 14 },
+  ],
+  // Outskirts East's farm fields: the root cellar.
+  1: [{ template: 'root-cellar', name: 'Root Cellar', offsetX: -12, offsetY: 10 }],
+  // Southern Fields' farm: the storm cellar.
+  // Southern Fields' farm: the storm cellar; out in the swamp grass, a survivor's dug cache.
+  6: [
+    { template: 'storm-cellar', name: 'Storm Cellar', offsetX: 10, offsetY: 8 },
+    { template: 'survivor-cache', name: 'Dug Cache', offsetX: -16, offsetY: -12 },
+  ],
+  // The sewers (`bunkerTemplates.sewers`): ONE level under downtown, a street manhole into it in Industrial
+  // Zone (its owner, the lowest chunk), Factory Grounds and Warehouse District — each a way in and out, so
+  // the tunnels join them. Another hatch joins it with `template: 'sewers'` (or `shared: 'sewers'` + `network`).
+  2: [{ template: 'sewers', name: 'Sewers', offsetX: 12, offsetY: 6 }],
+  5: [{ template: 'sewers', name: 'Sewers', offsetX: -10, offsetY: 10 }],
+  8: [{ template: 'sewers', name: 'Sewers', offsetX: -12, offsetY: 8 }],
+  // Town Center: an open utility shaft (a grate ladder hole) on a concrete pad or the pavement, into the same
+  // sewers. One hatch per chunk into a shared level: its way back up lands at the chunk's first hatch on it.
+  4: [{ template: 'sewers', hatchType: 'ladder_hole_grate', name: 'Sewers', offsetX: 10, offsetY: -8,
+    ground: [Material.CONCRETE_FLOOR, Material.METAL_GRATE, Material.SIDEWALK, Material.PAVED_ROAD] }],
+  // Fort Ridgeway: a vent-shaft housing on the base's open concrete / gravel (`bunkerTemplates['vent-crawl']`), the
+  // way into the ventilation crawl network behind the bunker levels.
+  10: [{ template: 'vent-crawl', name: 'Ventilation Ducts', offsetX: 14, offsetY: -9 }],
+};
+
+// How far `placeBunker` looks from the requested tile for a hatch on its template's `ground`.
+export const bunkerGroundSearchRadius = 30;
+
+// Reusable bunker rooms: a `bunkers` entry naming one with `template` takes its keys, its own on
+// top. The veteran bunkers are the smallest an authored room may be (8 x 8 with its ring, a 1-high
+// north wall, the exit slot at column 2), one per variant: a pristine prepper stash, a long-dead
+// occupant, and one already emptied and raided. `containers` / `containerTypes` tune its room containers
+// as an area type's `containers` and a room's `containerTypes` do (the loot tier).
+export const bunkerTemplates = {
+  'veteran-pristine': {
+    material: 'concrete', width: 8, height: 8, northDepth: 0, exitType: 'bunker_ladder',
+    lore: [{ decor: 'checklist', x: 4 }, { decor: 'wall_map', x: 6 }],
+    // The jackpot: the gun wall and a stocked shelf along the north wall, a made cot, the radio.
+    furniture: [
+      { sheet: 'bunker-props', object: 'gun-wall', x: 3, y: 1 },
+      { sheet: 'bunker-props', object: 'prepper-shelf-stocked', x: 5, y: 1 },
+      { sheet: 'bunker-props', object: 'cot-vertical', x: 1, y: 4 },
+      { sheet: 'bunker-props', object: 'ham-radio-desk-horizontal', x: 5, y: 6 },
+    ],
+    // Loot tier: ammo and supply crate stacks crowd out the usual room containers.
+    containerTypes: { [ContainerSite.INTERIOR_WALL]: { [ContainerType.AMMO_CRATE_STACK]: 1.2, [ContainerType.SUPPLY_CRATE_STACK]: 1.2 } },
+  },
+  'veteran-dead': {
+    material: 'concrete', width: 8, height: 8, northDepth: 0, exitType: 'bunker_ladder',
+    lore: [{ decor: 'tally_marks', x: 4 }, { decor: 'last_words', x: 6 }],
+    // The occupant on his cot by the east wall, the radio under his last words, a shelf run dry.
+    furniture: [
+      { sheet: 'bunker-props', object: 'prepper-shelf-sparse', x: 3, y: 1 },
+      { sheet: 'bunker-props', object: 'ham-radio-desk-horizontal', x: 5, y: 1 },
+      { sheet: 'bunker-props', object: 'cot-skeleton-vertical', x: 6, y: 3 },
+    ],
+    containerTypes: { [ContainerSite.INTERIOR_WALL]: { [ContainerType.SUPPLY_CRATE_STACK]: 0.6 } },
+  },
+  'veteran-raided': {
+    material: 'concrete', width: 8, height: 8, northDepth: 0, exitType: 'bunker_ladder',
+    lore: [{ decor: 'bare_outline', x: 4 }, { decor: 'empty_brackets', x: 6 }],
+    // Picked clean: a stripped shelf, one pulled over, the cot slashed, its owner in the corner.
+    furniture: [
+      { sheet: 'bunker-props', object: 'prepper-shelf-empty', x: 3, y: 1 },
+      { sheet: 'bunker-props', object: 'skeleton-slumped', x: 6, y: 1 },
+      { sheet: 'bunker-props', object: 'cot-bare-vertical', x: 1, y: 4 },
+      { sheet: 'bunker-props', object: 'prepper-shelf-toppled-horizontal', x: 4, y: 5 },
+    ],
+    // Fewer containers, mostly picked-over cardboard.
+    containers: { [ContainerSite.INTERIOR_WALL]: 0.5 },
+    containerTypes: { [ContainerSite.INTERIOR_WALL]: { [ContainerType.CARDBOARD_BOX_PILE]: 2 } },
+  },
+  // A farm's storm cellar (tornado country): the same bones, hatch-entered. `hatchType` overrides
+  // `bunkerHatchType`; `floorSet` lays its floor from `CONFIG.floorSets` as one `floor` zone.
+  'storm-cellar': {
+    material: 'shored-earth', width: 8, height: 8, northDepth: 0, exitType: 'cellar_ladder',
+    hatchType: 'cellar_hatch', floorSet: 'cellar',
+    lore: [{ decor: 'emergency_poster', x: 4 }, { decor: 'shelter_sign', x: 6 }],
+    // Sitting out the storm (sheets/cellar-props): benches along the north and both side walls, the
+    // lantern between them, the water and the kits by the walls, the radio in the corner; the
+    // south-west corner is left for the supplies.
+    furniture: [
+      { sheet: 'cellar-props', object: 'emergency-kit', x: 1, y: 1 },
+      { sheet: 'cellar-props', object: 'bench-horizontal', x: 3, y: 1 },
+      { sheet: 'cellar-props', object: 'water-jug-crate-horizontal', x: 5, y: 1 },
+      { sheet: 'cellar-props', object: 'bench-vertical', x: 1, y: 3 },
+      { sheet: 'cellar-props', object: 'bench-vertical', x: 6, y: 3 },
+      { sheet: 'cellar-props', object: 'battery-lantern', x: 3, y: 4 },
+      { sheet: 'cellar-props', object: 'water-jugs', x: 6, y: 5 },
+      { sheet: 'cellar-props', object: 'emergency-kit-stack-horizontal', x: 4, y: 6 },
+      { sheet: 'cellar-props', object: 'weather-radio-crate', x: 6, y: 6 },
+    ],
+    // Loot tier: a few supply boxes, mostly cardboard.
+    containerTypes: { [ContainerSite.INTERIOR_WALL]: { [ContainerType.CARDBOARD_BOX_PILE]: 1.5, [ContainerType.SUPPLY_CRATE_STACK]: 0.5 } },
+  },
+  // The sewers under downtown (`CONFIG.bunkers` 2 / 5 / 8): a street manhole (sheets/manholes) on the road or
+  // sidewalk straight into the `networks.sewers` tunnels, the bunker's steel ladder back up. `shared` joins
+  // every chunk's manhole into one level (`joinSharedLevels`), each chunk's ladder a way out to it.
+  sewers: {
+    network: 'sewers', shared: 'sewers', material: 'sewer-brick', exitType: 'bunker_ladder', hatchType: 'manhole',
+    ground: [Material.PAVED_ROAD, Material.SIDEWALK], difficulty: 'hostile',
+  },
+  // The old mine (`CONFIG.bunkers` 3): a boarded-up `mine_adit` shaft on the forest floor straight into the
+  // `networks.mine` galleries, the wooden ladder back up.
+  mine: {
+    network: 'mine', material: 'mine-rock', exitType: 'cellar_ladder', hatchType: 'mine_adit',
+    ground: [Material.FOREST_FLOOR, Material.DIRT, Material.ROCK, Material.GRASS], difficulty: 'dangerous',
+  },
+  // The mine's powder magazine (`networks.mine.rooms`), behind a wooden door off a gallery: a rock-cut room of
+  // old dynamite crates, a picked-over pickaxe rack, a timber pile and the foreman's lantern.
+  'mine-powder-magazine': {
+    material: 'mine-rock', width: 8, height: 8, northDepth: 0, exitType: 'wooden_door', floorSet: 'cellar',
+    lore: [{ decor: 'mine_warning_sign', x: 5 }],
+    furniture: [
+      { sheet: 'mine-props', object: 'dynamite-crate', x: 5, y: 1 },
+      { sheet: 'mine-props', object: 'dynamite-crate-opened', x: 6, y: 1 },
+      { sheet: 'mine-props', object: 'pickaxe-rack-picked-over-horizontal', x: 5, y: 3 },
+      { sheet: 'mine-props', object: 'miner-lantern-post', x: 1, y: 4 },
+      { sheet: 'mine-props', object: 'timber-pile-horizontal', x: 4, y: 6 },
+      { sheet: 'mine-props', object: 'ore-sacks', x: 6, y: 6 },
+    ],
+    // Loot tier: the mine company's stores, wooden crates and toolboxes.
+    containerTypes: { [ContainerSite.INTERIOR_WALL]: { [ContainerType.WOODEN_CRATE]: 1.5, [ContainerType.TOOLBOX]: 0.8, [ContainerType.CARDBOARD_BOX_PILE]: 0, [ContainerType.METAL_BOX]: 0, [ContainerType.METAL_BARREL]: 0 } },
+  },
+  // The ventilation crawl network (`CONFIG.bunkers` 10): a pried-open vent-shaft housing (sheets/vent-links) straight
+  // into the `networks['vent-crawl']` ducts, the steel ladder back up. `shared` so the bunker levels' wall vents join it.
+  'vent-crawl': {
+    network: 'vent-crawl', shared: 'vent-crawl', material: 'duct-steel', exitType: 'bunker_ladder', hatchType: 'vent_shaft',
+    ground: [Material.CONCRETE_FLOOR, Material.GRAVEL], difficulty: 'nightmare',
+  },
+  // The sewers' drain valve room (`networks.sewers.rooms`), behind a metal door off a tunnel: sewer brick,
+  // the city's drain valves and gauges on the north wall, a wrecked sump pump, a pipe stub dripping by the door.
+  'storm-drain': {
+    material: 'sewer-brick', width: 8, height: 8, northDepth: 0, exitType: 'metal_door',
+    lore: [{ decor: 'pipe', x: 5 }, { decor: 'drip_pipe', x: 2 }],
+    furniture: [
+      { sheet: 'utility-props', object: 'gauge-panel', x: 4, y: 1 },
+      { sheet: 'utility-props', object: 'valve-station', x: 6, y: 1 },
+      { sheet: 'utility-props', object: 'pump-machinery-wrecked', x: 5, y: 5 },
+      { sheet: 'utility-props', object: 'spare-parts-crate-rifled', x: 1, y: 6 },
+    ],
+    // Loot tier: a few metal boxes and toolboxes left by the city crews.
+    containerTypes: { [ContainerSite.INTERIOR_WALL]: { [ContainerType.METAL_BOX]: 1.2, [ContainerType.TOOLBOX]: 1, [ContainerType.CARDBOARD_BOX_PILE]: 0 } },
+  },
+  // The sewers' maintenance room (`networks.sewers` / `networks['sewers-main']` `rooms`), behind a metal door off a
+  // tunnel: sewer brick, the crew's steel lockers along the north wall (one open, one looted on the west wall), a
+  // valve station and a sluice gate wheel, a gauge panel on the east wall, the dead diesel generator in the corner
+  // (`utility-props`, static: no interactable in an authored room), a crate of spare parts.
+  'sewer-maintenance': {
+    material: 'sewer-brick', width: 9, height: 8, northDepth: 0, exitType: 'metal_door',
+    lore: [{ decor: 'hard_hat_hooks', x: 3 }, { decor: 'breaker_panel', x: 6 }],
+    furniture: [
+      { sheet: 'utility-props', object: 'valve-station', x: 1, y: 1 },
+      { sheet: 'sewer-props', object: 'maintenance-locker', x: 4, y: 1 },
+      { sheet: 'sewer-props', object: 'maintenance-locker-open', x: 5, y: 1 },
+      { sheet: 'sewer-props', object: 'sluice-gate-wheel', x: 7, y: 1 },
+      { sheet: 'sewer-props', object: 'maintenance-locker-looted', x: 1, y: 3 },
+      { sheet: 'utility-props', object: 'gauge-panel', x: 7, y: 3 },
+      { sheet: 'utility-props', object: 'generator-broken', x: 6, y: 5 },
+      { sheet: 'utility-props', object: 'spare-parts-crate', x: 1, y: 6 },
+    ],
+    // Loot tier: the crew's tall steel cabinets, metal boxes and toolboxes.
+    containerTypes: {
+      [ContainerSite.INTERIOR_WALL]: {
+        [ContainerType.METAL_TALL_CABINET]: 1.2, [ContainerType.METAL_BOX]: 1, [ContainerType.TOOLBOX]: 1, [ContainerType.CARDBOARD_BOX_PILE]: 0,
+      },
+    },
+  },
+  // MULTI-LEVEL levels reached from house kinds (`levels` `template`); each leaves by its link's way back.
+  // The church bell tower's platform (`churchInteriors.levels`): a tiny plank deck in the stone belfry,
+  // louvred openings in its north wall, the bell hung in its frame in the middle, a coil of bell rope;
+  // the ladder hole back down lands on a free floor cell.
+  'bell-platform': {
+    material: 'stone', width: 7, height: 7, minWidth: 7, northDepth: 0, exitType: 'ladder_hole', floorSet: 'belfry',
+    lore: [{ decor: 'belfry_louver', x: 2 }, { decor: 'belfry_louver_broken', x: 4 }],
+    furniture: [
+      { sheet: 'church-props', object: 'church-bell', x: 2, y: 2 },
+      { sheet: 'church-props', object: 'bell-rope-coil', x: 5, y: 1 },
+    ],
+    containers: { [ContainerSite.INTERIOR_WALL]: 0.4 },
+    containerTypes: { [ContainerSite.INTERIOR_WALL]: { [ContainerType.WOODEN_CRATE]: 1, [ContainerType.CARDBOARD_BOX_PILE]: 0.5, [ContainerType.METAL_BOX]: 0, [ContainerType.METAL_BARREL]: 0 } },
+  },
+  // The auto shop's service pit (`autoShopInteriors.levels`): a one-wide concrete trench (`minHeight` 3),
+  // the steel ladder back up in its north wall, the trouble light, tool strip and oil streaks along it,
+  // a drain pan and a work lamp at its ends. A toolbox at most.
+  'service-pit': {
+    material: 'concrete', width: 8, height: 3, minHeight: 3, northDepth: 0, exitType: 'ladder_up', floorSet: 'service-pit',
+    lore: [{ decor: 'pit_lamp', x: 4 }, { decor: 'pit_tool_tray', x: 5 }, { decor: 'oil_streaks', x: 6 }],
+    furniture: [
+      { sheet: 'level-props', object: 'drain-pan', x: 1, y: 1 },
+      { sheet: 'level-props', object: 'trouble-light', x: 6, y: 1 },
+    ],
+    containers: { [ContainerSite.INTERIOR_WALL]: 0.4 },
+    containerTypes: { [ContainerSite.INTERIOR_WALL]: { [ContainerType.TOOLBOX]: 2, [ContainerType.METAL_BOX]: 0.5, [ContainerType.WOODEN_BARREL]: 0, [ContainerType.WOODEN_CRATE]: 0 } },
+  },
+  // The concrete ruin's rubble basement (`ruinInteriors.levels`): shelled concrete, the heap of the
+  // collapsed floor under the hole it fell through, a fallen slab, dusty wreckage; the ladder back up.
+  'rubble-basement': {
+    material: 'concrete-shelled', width: 9, height: 8, northDepth: 0, exitType: 'ladder_up', floorSet: 'ruin-basement',
+    lore: [{ decor: 'pipe_snapped', x: 4 }, { decor: 'wall_breach_rubble', x: 6 }],
+    furniture: [
+      { sheet: 'level-props', object: 'collapse-debris-cone', x: 4, y: 3 },
+      { sheet: 'level-props', object: 'collapse-debris-cone-small', x: 2, y: 5 },
+      { sheet: 'ruin-props', object: 'rubble-pile-small', x: 7, y: 1 },
+      { sheet: 'ruin-props', object: 'concrete-slab-fallen-horizontal', x: 5, y: 6 },
+      { sheet: 'ruin-props', object: 'chair-dusty', x: 1, y: 3 },
+    ],
+    containers: { [ContainerSite.INTERIOR_WALL]: 0.6 },
+    containerTypes: {
+      [ContainerSite.INTERIOR_WALL]: {
+        [ContainerType.CARDBOARD_BOX_PILE]: 1, [ContainerType.WOODEN_CRATE]: 0.6, [ContainerType.METAL_BOX]: 0.5,
+        [ContainerType.AMMO_CRATE_STACK]: 0.15, [ContainerType.WOODEN_BARREL]: 0,
+      },
+    },
+  },
+  // A farm's root cellar (also the cabin cellar): the storm cellar's bones and hatch, lined with food stores.
+  'root-cellar': {
+    material: 'shored-earth', width: 8, height: 8, northDepth: 0, exitType: 'cellar_ladder',
+    hatchType: 'cellar_hatch', floorSet: 'cellar',
+    lore: [{ decor: 'root_tendrils', x: 4 }, { decor: 'root_tendrils_hanging', x: 6 }],
+    // The food stash (sheets/cellar-props): preserve-jar shelves along the north and both side walls,
+    // a potato crate by the ladder, the cider barrel in the north-east corner, the herb rack standing
+    // free in the middle; the south wall is left for the containers.
+    furniture: [
+      { sheet: 'cellar-props', object: 'potato-crate', x: 1, y: 1 },
+      { sheet: 'cellar-props', object: 'preserve-shelf-full', x: 3, y: 1 },
+      { sheet: 'cellar-props', object: 'cider-barrel-crock-horizontal', x: 5, y: 1 },
+      { sheet: 'cellar-props', object: 'preserve-shelf-vertical', x: 1, y: 3 },
+      { sheet: 'cellar-props', object: 'herb-drying-rack-horizontal', x: 3, y: 3 },
+      { sheet: 'cellar-props', object: 'preserve-shelf-vertical', x: 6, y: 3 },
+    ],
+    // Loot tier: farm food stores, cardboard and wooden crates, no metal.
+    containerTypes: { [ContainerSite.INTERIOR_WALL]: { [ContainerType.CARDBOARD_BOX_PILE]: 1.2, [ContainerType.WOODEN_CRATE]: 0.8, [ContainerType.METAL_BOX]: 0, [ContainerType.METAL_CRATE]: 0, [ContainerType.METAL_BARREL]: 0 } },
+  },
+  // A survivor's hidden cache (`CONFIG.bunkers` 3 / 6): a dirt ladder hole in the woods or the swamp grass down
+  // into a 5 x 5 dug pit, shored earth, the ladder back up. Someone holed up here: scrawled notes and tally
+  // marks on the lagging, a sleeping bag and the lantern by it, water and a kit in the corners.
+  'survivor-cache': {
+    material: 'shored-earth', width: 7, height: 7, minWidth: 7, northDepth: 0, exitType: 'ladder_up',
+    hatchType: 'ladder_hole_dirt', floorSet: 'cellar',
+    lore: [{ decor: 'scrawled_notes', x: 3 }, { decor: 'tally_marks', x: 5 }],
+    furniture: [
+      { sheet: 'cellar-props', object: 'emergency-kit', x: 5, y: 1 },
+      { sheet: 'cellar-props', object: 'battery-lantern', x: 4, y: 3 },
+      { sheet: 'bunker-props', object: 'sleeping-bag-vertical', x: 5, y: 3 },
+      { sheet: 'cellar-props', object: 'water-jugs', x: 1, y: 5 },
+    ],
+    // Loot tier: a scavenger's stash, supply crates and cardboard, no metal.
+    containerTypes: { [ContainerSite.INTERIOR_WALL]: { [ContainerType.SUPPLY_CRATE_STACK]: 1, [ContainerType.CARDBOARD_BOX_PILE]: 1, [ContainerType.WOODEN_CRATE]: 0.6, [ContainerType.METAL_BOX]: 0, [ContainerType.METAL_CRATE]: 0, [ContainerType.METAL_BARREL]: 0 } },
+  },
+};

@@ -1,0 +1,69 @@
+# A big cave-in (3x2): a long slide of fallen rock and earth across the tunnel, boulders heaped on it,
+# a whole timber set brought down — the cap beam broken in two and slanting down out of the heap, two
+# posts snapped off, splinters pale. Blocks both rows: seals a dead-end alcove, or narrows a wide tunnel.
+name: cave-in-large-horizontal
+description: A long slide of fallen rock and earth from a collapsed tunnel roof, a broken timber set in it.
+cells: [3, 2]
+foot: [24, 29]
+box: [44, 18]
+shadow: {rx: 22, ry: 4, dy: -6}
+seed: 4
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.9, threshold: 0.3}}
+
+materials:
+  earth: {ramp: grave-earth, bands: [-0.3, 0.2, 0.7]}
+  rock:  {ramp: stone, bands: [-0.3, 0.2, 0.7]}
+  rock2: {ramp: stone_dark, bands: [-0.3, 0.2, 0.7]}
+  wood:  {ramp: conifer_bark, bands: [-0.3, 0.15, 0.6]}
+  split: {ramp: cut_wood, bands: [-5, 0.5], priority: 2}
+
+groups:
+  mound: {k: 0.08}
+  r1: {k: 0.0, join: 0.0}
+  r2: {k: 0.0, join: 0.0}
+  r3: {k: 0.0, join: 0.0}
+  r4: {k: 0.0, join: 0.0}
+  r5: {k: 0.0, join: 0.0}
+  r6: {k: 0.0, join: 0.0}
+  r7: {k: 0.0, join: 0.0}
+  beam1: {k: 0.0, join: 0.0}
+  beam2: {k: 0.0, join: 0.0}
+  post1: {k: 0.0, join: 0.0}
+  post2: {k: 0.0, join: 0.0}
+  grit: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: mound, mat: earth, ellipsoid: {c: [0, 0.8, 0.0], r: [1.4, 0.72, 0.38]}, noise: {amp: 0.07, freq: 7, seed: 1}}
+  - {group: mound, mat: earth, ellipsoid: {c: [-0.4, 1.1, 0.18], r: [0.7, 0.42, 0.4]}, noise: {amp: 0.07, freq: 7, seed: 2}}
+  - {group: mound, mat: earth, ellipsoid: {c: [0.6, 1.05, 0.12], r: [0.6, 0.45, 0.36]}, noise: {amp: 0.07, freq: 7, seed: 3}}
+  # the cap beam broken in two, both halves slanting down into the heap
+  - group: beam1
+    mat: wood
+    rot: [0, -16, 6]
+    box: {c: [-0.6, 1.05, 0.55], half: [0.6, 0.09, 0.09], radius: 0.01}
+    regions: [{where: "x > -0.05", mat: split}]
+  - group: beam2
+    mat: wood
+    rot: [0, 22, -8]
+    box: {c: [0.45, 1.0, 0.45], half: [0.5, 0.09, 0.09], radius: 0.01}
+    regions: [{where: "x < -0.02", mat: split}]
+  - group: post1
+    mat: wood
+    rot: [14, 0, 6]
+    box: {c: [-1.15, 0.55, 0.3], half: [0.08, 0.08, 0.3], radius: 0.01}
+    regions: [{where: "z > 0.52", mat: split}]
+  - group: post2
+    mat: wood
+    rot: [-10, 0, -8]
+    box: {c: [1.15, 0.7, 0.22], half: [0.08, 0.08, 0.22], radius: 0.01}
+    regions: [{where: "z > 0.38", mat: split}]
+  - {group: r1, mat: rock, ellipsoid: {c: [0.1, 0.62, 0.36], r: [0.36, 0.28, 0.28]}, noise: {amp: 0.04, freq: 6, seed: 4}}
+  - {group: r2, mat: rock2, ellipsoid: {c: [-0.55, 0.8, 0.5], r: [0.32, 0.25, 0.25]}, noise: {amp: 0.04, freq: 6, seed: 5}}
+  - {group: r3, mat: rock, ellipsoid: {c: [0.75, 0.6, 0.3], r: [0.28, 0.22, 0.22]}, noise: {amp: 0.04, freq: 6, seed: 6}}
+  - {group: r4, mat: rock2, ellipsoid: {c: [-0.75, 0.28, 0.13], r: [0.2, 0.15, 0.13]}, noise: {amp: 0.03, freq: 7, seed: 7}}
+  - {group: r5, mat: rock, ellipsoid: {c: [0.4, 0.22, 0.1], r: [0.17, 0.14, 0.11]}, noise: {amp: 0.03, freq: 7, seed: 8}}
+  - {group: r6, mat: rock, ellipsoid: {c: [-0.2, 1.22, 0.62], r: [0.28, 0.2, 0.22]}, noise: {amp: 0.04, freq: 6, seed: 9}}
+  - {group: r7, mat: rock2, ellipsoid: {c: [1.0, 1.15, 0.45], r: [0.22, 0.18, 0.2]}, noise: {amp: 0.04, freq: 6, seed: 10}}
+  - scatter: {count: 20, within: {c: [0, 0.6, 0.1], r: [1.35, 0.55, 0.2]}, shell: 0.7, size: [0.04, 0.07], zmin: 0, seed: 11}
+    group: grit
+    mat: rock2

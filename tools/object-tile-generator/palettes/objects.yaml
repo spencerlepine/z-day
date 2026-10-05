@@ -317,6 +317,13 @@ ramps:
   lab-glass:         [[64, 80, 80], [94, 110, 108], [128, 142, 136]]                          # grimy tank glass edge and highlight
   lab-embryo:        [[72, 44, 46], [102, 64, 62], [130, 88, 80], [152, 112, 98]]             # raw pink-grey fetal organism flesh
   lab-rat:           [[70, 66, 58], [100, 95, 84], [130, 124, 110], [156, 150, 134]]          # dingy off-white albino lab rat fur
+  # --- tentacle-infection props (infection-props sheet): growths, pustule sacs, flesh mounds, half-swallowed furniture
+  infection-flesh:    [[52, 20, 34], [78, 32, 48], [106, 48, 64], [140, 74, 88]]               # wet purple-red biomass (matches the ground / wall biomass)
+  infection-tentacle: [[44, 26, 38], [68, 40, 56], [96, 60, 76], [126, 88, 102]]               # bruised grey-purple tentacle skin
+  infection-sucker:   [[104, 64, 70], [142, 100, 100], [178, 138, 128]]                        # pale pink tentacle underside and suckers
+  infection-pus:      [[72, 64, 36], [104, 96, 52], [136, 128, 74], [166, 156, 104]]           # sickly yellow-cream pustule sac
+  infection-ooze:     [[56, 58, 28], [82, 84, 40], [112, 112, 58]]                             # yellow-green ooze from a burst sac
+  infection-dead:     [[40, 34, 34], [58, 50, 48], [78, 68, 64], [100, 90, 82]]                # withered grey-brown dead tentacle
   # --- roadside signs (motel-sign-*, diner-sign-*): boards reuse picket-fence-paint / medical-vinyl / tank-wreck-char
   roadside-neon-dead-red:  [[66, 38, 36], [92, 54, 50], [116, 72, 64], [136, 92, 80]]          # unlit, dust-filmed red neon tube
   roadside-neon-dead-pink: [[78, 60, 58], [106, 84, 80], [132, 108, 100], [152, 128, 116]]     # unlit, sun-bleached pink-white neon tube
@@ -331,6 +338,25 @@ ramps:
 
   # --- wrought-iron fences (iron-fence-*, fences sheet): black-painted cemetery railings, chipped (rust from lamp_post_rust)
   iron-fence-paint: [[38, 38, 40], [54, 54, 56], [74, 73, 72], [98, 96, 92]]                 # worn, rain-dulled black paint on iron
+
+  # --- ventilation crawl network (vent-crawl-props sheet, vent-links atlas): duct steel from payphone-steel / chain-link-steel
+  vent-insulation:   [[78, 60, 58], [104, 82, 76], [132, 106, 96], [154, 128, 114]]           # shredded, dust-greyed pink fibreglass insulation
+  vent-beam:         [[118, 110, 78], [158, 148, 102], [194, 184, 132], [222, 212, 164]]         # a dropped flashlight's pale warm beam pooled on the duct floor
+  vent-filter:       [[70, 66, 52], [96, 90, 70], [122, 114, 88]]                             # clogged grey-buff furnace filter pad
+  # --- mine props (mine-props sheet, mine_adit interactable): timbers reuse conifer_bark / dead_wood / cut_wood, iron cabin-iron / lamp_post_rust, rock stone / stone_dark, sacks cabin-burlap, flame shanty-flame
+  mine-ore:          [[46, 38, 34], [66, 52, 42], [88, 68, 50], [110, 88, 62]]                # rust-veined iron ore lumps, warmer than the cave rock
+  mine-dynamite:     [[62, 30, 26], [88, 42, 34], [112, 58, 42], [134, 78, 58]]               # sun-faded, sweating red dynamite paper
+  mine-cart-paint:   [[38, 40, 36], [52, 55, 48], [68, 72, 60], [88, 92, 76]]                 # chipped olive-grey ore-cart paint over rust
+
+  # --- sewer props (sewer-props sheet): cave-ins, rat nests, washed-up debris, maintenance lockers, sluice wheels; iron cabin-iron / lamp_post_rust, wheels fire-hydrant-red / power-drum-yellow
+  sewer-brick:       [[44, 50, 44], [60, 68, 58], [76, 84, 72], [94, 100, 88]]                # moss-slicked sewer brick, the sewer-brick walls' tone
+  sewer-silt:        [[34, 32, 26], [48, 45, 36], [64, 60, 46], [82, 77, 60]]                 # wet grey-brown silt and sludge muck
+  sewer-rat:         [[30, 26, 24], [44, 38, 34], [60, 52, 46], [78, 70, 60]]                 # greasy dark brown-grey sewer rat fur
+  sewer-nest:        [[56, 52, 42], [80, 74, 60], [106, 98, 80], [128, 120, 98]]              # shredded yellowed paper, rags and straw of a rat nest
+  sewer-locker:      [[32, 38, 42], [46, 54, 58], [64, 74, 76], [86, 94, 94]]                 # chipped municipal blue-grey locker enamel
+
+  # --- boss lair props (boss-lair-props sheet): brain-stalk roots / arm stumps reuse infection-*, guns radio-panel, bags tall_grass_dry / shipping-container-olive
+  lair-slate:        [[26, 32, 30], [34, 42, 39], [44, 54, 50], [58, 68, 62]]                 # chalk-dusted dark green-black slate of the doctor's chalkboard
 
 singles:
   moss:          [70, 78, 52]

@@ -8,6 +8,8 @@ build fails if a painted piece's silhouette differs from the template's by one p
 Everything is a pure function of (material, class, tone, local x/y, face depth), so the same wall
 column painted in two different pieces matches pixel for pixel where the pieces are meant to join.
 """
+import math
+
 import numpy as np
 
 from materials import ihash, periodic_noise, shade
@@ -148,6 +150,36 @@ def bunker_steel(face, base, x, d, tone):
     return base
 
 
+def duct(face, base, x, d, tone, cell, y):
+    """Galvanised ductwork: 16px sheets, a standing flanged seam down each cell's east edge (the dark joint, a
+    lit lip either side, a rivet every 4 rows on the west lip), a lap seam across every 16px of depth (dd 12,
+    its lit lip under, rivets over), each sheet banded like a round duct catching the light — dim at its top, a
+    lit sheen band through its middle, darkening to its foot — the sheet's faint cross-break crease, spangle
+    mottle, and grey dust banked unevenly along the foot. 16-periodic."""
+    dd = d % T
+    dim = 1.0 if tone == 0 else 0.92
+    s = (dd - 13) % T
+    k = (0.82 + 0.26 * math.sin(math.pi * (s + 0.5) / T)) * (1.07 if s in (8, 9) else 1.0) * dim
+    if x == 15 or dd == 12:
+        c = shade(face['seam'], dim)
+    elif x == 14 or x == 0:
+        c = face['rivet'] if x == 0 and dd % 4 == 1 and dd != 13 else shade(face['lip'], k * (1.0 if x == 0 else 0.9))
+    elif dd == 13:
+        c = shade(face['lip'], dim)
+    elif dd == 11 and x % 4 == 2:
+        c = face['rivet']
+    else:
+        if x == s or x == T - 1 - s:
+            k *= 1.05 if x == s else 0.95
+        n = periodic_noise('spangle', x, dd, 8)
+        k *= 1.04 if n > 0.72 else 0.97 if n < 0.28 else 1.0
+        c = shade(base, k)
+    foot = next((j for j in range(3) if y + j < T and cell.is_face_base(x, y + j)), None)
+    if foot is not None and foot <= ihash('ductdust', x) % 3:
+        c = mix(c, face['dust'], 0.7 - 0.15 * foot)
+    return c
+
+
 def bunker_concrete(face, base, x, d, tone):
     """Bunker concrete: smooth reinforced pour in 16px formwork panels (a faint joint down the east edge
     and across at dd 7), a tie hole in each panel quarter with its lit lower lip, aggregate speckle; from
@@ -168,6 +200,151 @@ def bunker_concrete(face, base, x, d, tone):
         return shade(base, 1.1)
     h = ihash('agg', x, dd) % 13
     return shade(base, 0.9) if h == 0 else shade(base, 1.06) if h == 1 else base
+
+
+def tunnel_rock(face, base, x, d, tone, key):
+    """Rock-and-concrete tunnel wall: the `rock` face (blasted blocks, fissures) under a crown of sprayed shotcrete
+    along the wall top — smooth grey, fine speckle, its ragged lower edge feathering out onto the rock in a dark
+    rim — pinned by square rock-bolt plates, and a drill hole's half-barrel trace down the bare rock. 16-periodic."""
+    dd = d % T
+    dim = 1.0 if tone == 0 else 0.92
+    edge = 3 + int(5 * periodic_noise((key, 'crown'), x, 0, 4))
+    if d < edge:
+        if d == edge - 1:
+            return shade(face['shotcrete'], 0.76 * dim)
+        if x % 8 in (4, 5) and d in (1, 2) and d < edge - 1:
+            return shade(face['bolt'], (1.0 if (x % 8, d) == (4, 1) else 0.78) * dim)
+        h = ihash('spray', x, d) % 9
+        return shade(face['shotcrete'], dim * (0.9 if h == 0 else 1.05 if h == 1 else 1.0))
+    if d == edge:
+        return shade(base, 0.7 * dim)  # the crown's shadow on the rock
+    if x in (10, 11) and 4 <= dd <= 13 and d > edge + 1:
+        return shade(base, (0.66 if x == 10 else 1.1) * dim)
+    return rock(face, base, x, d, tone, key)
+
+
+def rock_facets(key, x, y, step, warp=0.0):
+    """A 16-periodic cellular pattern: a jittered seed per `step`-px lattice cell, nearest wins, the lookup point
+    pushed about by periodic noise (`warp` px) so the borders wobble. Returns (facet id, distance to its seed, gap
+    to the second nearest, the seed's offset (dx, dy) from the pixel, the second nearest facet's id)."""
+    if warp:
+        x = x + (periodic_noise((key, 'wx'), x, y, 4) - 0.5) * 2 * warp
+        y = y + (periodic_noise((key, 'wy'), x, y, 4) - 0.5) * 2 * warp
+    n = T // step
+    best = []
+    for jj in range(n):
+        for ii in range(n):
+            sx = ii * step + ihash(key, 'sx', ii, jj) % step
+            sy = jj * step + ihash(key, 'sy', ii, jj) % step
+            for ox in (-T, 0, T):
+                for oy in (-T, 0, T):
+                    dx, dy = sx + ox - x, sy + oy - y
+                    best.append((dx * dx + dy * dy, (ii, jj), dx, dy))
+    best.sort()
+    (d0, fid, dx, dy), (d1, fid2, *_) = best[0], best[1]
+    return fid, d0 ** 0.5, d1 ** 0.5 - d0 ** 0.5, (dx, dy), fid2
+
+
+def rock(face, base, x, d, tone, key):
+    """Raw mine rock: big irregular fractured masses (wobbly 8px cells, only some borders split open into dark
+    fissures, the rest a faint crease, so blocks merge into larger lumps), each a boss lit from above and
+    shadowed under, broken into smaller knobs; faint banded strata, mineral speck. 16-periodic in x and depth."""
+    dd = d % T
+    dim = 1.0 if tone == 0 else 0.9
+    fid, dist, gap, (sx, sy), fid2 = rock_facets((key, 'block'), x, dd, 8, 2.5)
+    split = ihash(key, 'split', *sorted((fid, fid2))) % 3
+    if gap < 0.8 and split:
+        return shade(face['fissure'], dim * (1.0 if ihash('fis', x, dd) % 3 else 1.2))
+    k = 0.92 + (ihash(key, 'tone', *fid) % 4) * 0.05
+    k *= 1 + max(-4.0, min(4.0, sy + 0.5 * sx)) * 0.035  # the boss's lit top, shadowed underside
+    if gap < 0.8:
+        k *= 0.88
+    elif gap < 1.8 and split and sy < 0:
+        k *= 1.12  # the lit lip over the fissure under a block
+    elif gap < 1.8 and split:
+        k *= 0.84
+    kfid, kdist, kgap, (ksx, ksy), _ = rock_facets((key, 'knob'), x, dd, 4, 1.5)
+    if kgap < 0.6 and ihash(key, 'crease', *kfid) % 3 == 0:
+        k *= 0.88
+    elif ksy > 1.2:
+        k *= 1.05
+    c = shade(base, k * dim)
+    if (dd + ihash(key, 'strata', x // 4) % 2) % 7 == 0 and ihash(key, 'band', *fid) % 3 == 0:
+        c = mix(c, face['strata'], 0.4)
+    h = ihash(key, 'speck', x, dd) % 29
+    if h == 0:
+        c = shade(face['speck'], dim)
+    elif h == 1:
+        c = shade(c, 0.8)
+    return c
+
+
+def bunker_infested(face, base, x, d, tone):
+    """Bunker plate (`bunker_steel`) overgrown with flesh: membrane sheets of it grown down from the ceiling and up
+    from the foot, a dark vein rim round each, a wet lit lip along its top edge, veins following the plate seams out
+    of it, the odd glistening pustule. 16-periodic in x; the growth follows true depth."""
+    flesh, wet, vein, glint = face['flesh']
+    c = bunker_steel(face, base, x, d, tone)
+    dd = d % T
+    dim = 1.0 if tone == 0 else 0.92
+
+    def cover(y):
+        return (0.65 * periodic_noise('infest', x, y % T, 2) + 0.35 * periodic_noise('infest-fine', x, y % T, 4)
+                + 0.12 * max(0.0, 1 - y / 4) + 0.14 * max(0.0, (y - 20) / 8))
+
+    t = cover(d)
+    if t > 0.44:
+        if ihash('pustule', x // 4, dd // 4) % 7 == 0 and (x % 4, dd % 4) == (2, 1):
+            return glint
+        if ihash('pustule', x // 4, dd // 4) % 7 == 0 and (x % 4, dd % 4) in ((1, 1), (2, 2), (3, 1)):
+            return shade(wet, dim)
+        return shade(wet if cover(d - 1) <= 0.44 else vein if ihash('fold', x, dd) % 9 == 0 else flesh, dim)
+    if t > 0.42:
+        return shade(vein, dim)
+    if (x == 15 or dd == 12) and periodic_noise('seamvein', x, dd, 2) > 0.5:
+        return shade(vein, dim * 1.1)
+    if t > 0.395:
+        return mix(c, vein, 0.35)
+    return c
+
+
+def sewer_arch(face, base, x, d, tone, cell, y):
+    """A barrel-vaulted sewer's brick: along the face top the vault springing overhead, a rowlock ring of header
+    bricks on end (3px and a joint) darkening as the curve turns away from the light; a dressed stone impost
+    course under it and its shadow line; then running-bond stretcher courses from depth 8 that bow a pixel down
+    mid-cell, like the courses of a curved wall, slime furring the odd joint. Below the tide line (depth 19 and
+    on, a tall wall's lower face) the brick is wet and greened, and the foot is slimed over. 16-periodic."""
+    dim = 1.0 if tone == 0 else 0.92
+    slime = face['slime']
+    if d <= 4:
+        arc = (0.5 + 0.5 * d / 4) * dim
+        if d == 4 or x % 4 == 3:
+            return shade(face['joint'], arc)
+        return shade(base, arc * (0.92, 1.0, 1.07)[ihash('header', x // 4) % 3])
+    if d in (5, 6):
+        if x % 8 == 7:
+            return shade(face['joint'], dim)
+        return shade(face['impost'][d - 5], dim * (1.05 if ihash('impost', x // 8) % 2 else 1.0))
+    if d == 7:
+        return shade(face['joint'], 0.8 * dim)
+    r = d - 8 - (1 if 3 <= x <= 12 else 0)
+    row = r // 4
+    if r % 4 == 3 or (x + (row % 2) * 4) % 8 == 7:
+        c = shade(slime[2], dim) if ihash('joint-slime', x, r) % 9 == 0 else shade(face['joint'], dim)
+    else:
+        c = shade(base, (0.9, 1.0, 1.0, 1.07)[ihash('brick', row, (x + (row % 2) * 4) // 8) % 4])
+    tide = 19 + (1 if ihash('tide', x // 3) % 3 == 0 else 0)
+    if d == tide:
+        return shade(face['tide'], dim)
+    if d > tide:
+        c = shade(mix(c, slime[0], 0.18), 0.86)
+    foot = next((k for k in range(5) if y + k < T and cell.is_face_base(x, y + k)), None)
+    if foot is not None:
+        if foot <= 1 or foot == 2 and ihash('ooze', x) % 2 or foot == 3 and ihash('ooze', x) % 4 == 0:
+            c = shade(slime[1] if (foot, ihash('sheen', x) % 5) == (1, 0) else slime[0], dim * (0.9 if foot == 0 else 1.0))
+        else:
+            c = mix(c, slime[2], 0.35)
+    return c
 
 
 def face_colour(mat, cell, x, y, shadows):
@@ -407,8 +584,23 @@ def face_colour(mat, cell, x, y, shadows):
         base = bunker_steel(face, base, x, d, tone)
     elif kind == 'bunker_concrete':
         base = bunker_concrete(face, base, x, d, tone)
+    elif kind == 'bunker_infested':
+        base = bunker_infested(face, base, x, d, tone)
+    elif kind == 'duct':
+        base = duct(face, base, x, d, tone, cell, y)
+    elif kind == 'tunnel_rock':
+        base = tunnel_rock(face, base, x, d, tone, mat['name'])
     elif kind == 'shelled':
         base = shelled(face, base, x, d, tone)
+    elif kind == 'rock':
+        base = rock(face, base, x, d, tone, mat['name'])
+        # Scree banked at the foot instead of a skirting: loose chips and dirt, ragged on top.
+        foot = next((k for k in range(4) if y + k < T and cell.is_face_base(x, y + k)), None)
+        if foot is not None and foot <= 1 + ihash('scree', x) % 3:
+            scree = face['scree']
+            base = shade(scree[ihash('chip', x, foot) % len(scree)], 1.0 if tone == 0 else 0.9)
+    elif kind == 'sewer_arch':
+        base = sewer_arch(face, base, x, d, tone, cell, y)
     elif kind in ('panel', 'steel'):
         if x % face['seam_every'] == face['seam_every'] - 1:
             base = face['seam'] if tone == 0 else shade(face['seam'], 0.92)
@@ -486,6 +678,12 @@ def cap_colour(mat, cell, x, y, shadows):
             along, across = (x, y) if o == 0 else (y, x)
             if across % 2 == 1 and ihash('capgrain', across, along // 3) % 3 == 0:
                 base = cap['grain']
+    flesh = cap.get('flesh')
+    if flesh:
+        # An infested wall's top, crusted with flesh: membrane patches over the plate, a dark vein rim round each.
+        n = 0.5 * periodic_noise(('capflesh', mat['name']), x, y, 2) + 0.5 * periodic_noise(('capflesh2', mat['name']), x, y, 4)
+        if n > 1 - flesh['amount'] * 0.9:
+            base = flesh['ramp'][cell.t[y, x]] if n > 1 - flesh['amount'] * 0.87 else flesh['vein']
     broken = cap.get('broken')
     if broken:
         # A shelled wall's broken-down top: exposed aggregate, fractured pockets where it crumbled away,
@@ -496,6 +694,22 @@ def cap_colour(mat, cell, x, y, shadows):
             base = shade(base, 0.7)
         if ihash('rebar', x // 4, y // 4) % 4 == 0 and (x % 4, y % 4) in ((1, 1), (2, 1)):
             base = broken['rebar'] if x % 4 == 1 else shade(broken['rebar'], 1.25)
+    rough = cap.get('rough')
+    if rough:
+        # Raw rock seen from above: lumpy knobs (lit north-west, shaded south-east) split by dark crevices,
+        # and a ragged, organic edge — the rim crumbles darker in uneven bites wherever it meets the outline.
+        fid, dist, gap, (sx, sy), fid2 = rock_facets(('cap', mat['name']), x, y, 8, 2.5)
+        kfid, kdist, kgap, (ksx, ksy), _ = rock_facets(('capknob', mat['name']), x, y, 4, 1.5)
+        if gap < 0.8 and ihash('crevice', *sorted((fid, fid2))) % 3 == 0:
+            base = rough['crevice']
+        else:
+            k = (0.92 + (ihash('lump', *fid) % 4) * 0.04) * (1 + max(-4.0, min(4.0, sx + sy)) * 0.025)
+            base = shade(base, k * (0.9 if kgap < 0.6 and ihash('knobc', *kfid) % 2 else 1.04 if ksx + ksy > 1.5 else 1.0))
+        rim = min((abs(dx) + abs(dy) for dx in range(-3, 4) for dy in range(-3, 4)
+                   if abs(dx) + abs(dy) <= 3 and cell.at(x + dx, y + dy) == OUTLINE), default=9)
+        bite = 1 + ihash('bite', x // 2, y // 2) % 3
+        if rim <= bite:
+            base = rough['rim'] if rim == 1 else mix(base, rough['rim'], 0.5)
     n = periodic_noise(('cap', mat['name']), x, y, 4)
     base = shade(base, 1 + (n - 0.5) * 0.08)
     if shadows and cell.at(x, y + 1) == OUTLINE and cell.at(x, y + 2) == FACE:

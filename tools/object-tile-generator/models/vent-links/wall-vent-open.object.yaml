@@ -1,0 +1,38 @@
+# A wall vent pried open (the `wall_vent` interactable, DAMAGED): wall-vent-closed's louvred cover torn off
+# its top screws and hanging askew by one corner, its foot on the floor in front, the dark square duct
+# mouth beyond. Walked into (`box: null`): the transition into, or back out of, the vent crawl network.
+name: wall-vent-open
+description: A louvred vent cover hanging off by one corner in front of a dark duct mouth in the wall.
+cells: [1, 1]
+foot: [8, 15]
+box: null
+shadow: null
+seed: 1
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+materials:
+  shaft:  {ramp: oil_slick, bands: [9, 9, 9]}
+  inner:  {ramp: payphone-steel, bands: [0.6, 0.85, 0.99]}
+  frame:  {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7]}
+  cover:  {ramp: chain-link-steel, bands: [-0.3, 0.15, 0.6]}
+  louvre: {ramp: oil_slick, bands: [-0.2, 0.4, 0.95], priority: 2}
+
+groups:
+  shaft: {k: 0.0}
+  frame: {k: 0.0, join: 0.0}
+  cover: {k: 0.0, join: 0.0}
+
+parts:
+  # the open duct mouth, its steel floor lip catching a little light
+  - {group: shaft, mat: shaft, box: {c: [0, 0.58, 0.32], half: [0.34, 0.02, 0.3]}}
+  - {group: shaft, mat: inner, box: {c: [0, 0.52, 0.02], half: [0.32, 0.06, 0.02]}}
+  - {group: frame, mat: frame, box: {c: [-0.36, 0.5, 0.32], half: [0.04, 0.05, 0.32]}}
+  - {group: frame, mat: frame, box: {c: [0.36, 0.5, 0.32], half: [0.04, 0.05, 0.32]}}
+  - {group: frame, mat: frame, box: {c: [0, 0.5, 0.62], half: [0.4, 0.05, 0.04]}}
+  # the cover hanging off its east bottom corner, swung out and down toward the camera
+  - group: cover
+    mat: cover
+    rot: [-20, 25, -38]
+    box: {c: [0.16, 0.3, 0.2], half: [0.2, 0.02, 0.18]}
+    regions:
+      - {where: "np.sin(z * 50 + x * 30) > 0.3", mat: louvre}

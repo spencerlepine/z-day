@@ -1,0 +1,50 @@
+# Medium tentacle growth, withered (1x2): tentacle-growth-medium dead — the tall tentacle grey-brown and slumped
+# over, the short one flopped on the floor, the blister dried. Collides on its foot.
+name: tentacle-growth-medium-withered
+description: A withered tentacle growth, the tall tentacle grey-brown and slumped over, the short one flopped on the floor.
+cells: [1, 2]
+foot: [8, 29]
+box: [6, 4]
+shadow: {rx: 5, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.7, threshold: 0.3}}
+
+materials:
+  flesh:    {ramp: infection-flesh, bands: [-0.3, 0.2, 0.65]}
+  tentacle: {ramp: infection-tentacle, bands: [-0.3, 0.15, 0.6]}
+  sucker:   {ramp: infection-sucker, bands: [-0.2, 0.45], priority: 3}
+  vein:     {ramp: church-blood, bands: [-0.2, 0.5], priority: 2}
+  pus:      {ramp: infection-pus, bands: [-0.3, 0.2, 0.62], priority: 2}
+  ooze:     {ramp: infection-ooze, bands: [-0.2, 0.5]}
+  dead:     {ramp: infection-dead, bands: [-0.3, 0.15, 0.6]}
+
+groups:
+  base: {k: 0.05}
+  arm: {k: 0.05, join: 0.04}
+  arm2: {k: 0.05, join: 0.04}
+  arm3: {k: 0.05, join: 0.04}
+
+parts:
+  - {group: base, mat: dead, ellipsoid: {c: [0, 0.12, 0], r: [0.28, 0.17, 0.1]}, noise: {amp: 0.025, freq: 9}, regions: [{where: "(abs(x * 3 + y * 5) % 0.5 < 0.05) & (z < 0.07)", mat: vein}]}
+  - {group: base, mat: dead, ellipsoid: {c: [0.17, 0.02, 0.02], r: [0.08, 0.06, 0.05]}, noise: {amp: 0.015, freq: 10}}
+  - {group: arm, mat: dead, cone: {a: [0.0, 0.1, 0.03], b: [0.014, 0.102, 0.115], r1: 0.11, r2: 0.1}}
+  - {group: arm, mat: dead, cone: {a: [0.014, 0.102, 0.115], b: [0.035, 0.104, 0.235], r1: 0.1, r2: 0.093}}
+  - {group: arm, mat: dead, cone: {a: [0.035, 0.104, 0.235], b: [0.06, 0.1, 0.35], r1: 0.093, r2: 0.087}}
+  - {group: arm, mat: dead, cone: {a: [0.06, 0.1, 0.35], b: [0.091, 0.084, 0.454], r1: 0.087, r2: 0.081}}
+  - {group: arm, mat: dead, cone: {a: [0.091, 0.084, 0.454], b: [0.127, 0.062, 0.552], r1: 0.081, r2: 0.075}}
+  - {group: arm, mat: dead, cone: {a: [0.127, 0.062, 0.552], b: [0.16, 0.04, 0.62], r1: 0.075, r2: 0.07}}
+  - {group: arm, mat: dead, cone: {a: [0.16, 0.04, 0.62], b: [0.19, 0.019, 0.646], r1: 0.07, r2: 0.065}}
+  - {group: arm, mat: dead, cone: {a: [0.19, 0.019, 0.646], b: [0.217, -0.001, 0.643], r1: 0.065, r2: 0.059}}
+  - {group: arm, mat: dead, cone: {a: [0.217, -0.001, 0.643], b: [0.24, -0.02, 0.62], r1: 0.059, r2: 0.054}}
+  - {group: arm, mat: dead, cone: {a: [0.24, -0.02, 0.62], b: [0.258, -0.036, 0.57], r1: 0.054, r2: 0.05}}
+  - {group: arm, mat: dead, cone: {a: [0.258, -0.036, 0.57], b: [0.271, -0.05, 0.5], r1: 0.05, r2: 0.045}}
+  - {group: arm, mat: dead, cone: {a: [0.271, -0.05, 0.5], b: [0.28, -0.06, 0.45], r1: 0.045, r2: 0.04}}
+  - {group: arm2, mat: dead, cone: {a: [-0.14, 0.04, 0.03], b: [-0.155, 0.03, 0.077], r1: 0.07, r2: 0.064}}
+  - {group: arm2, mat: dead, cone: {a: [-0.155, 0.03, 0.077], b: [-0.177, 0.016, 0.14], r1: 0.064, r2: 0.059}}
+  - {group: arm2, mat: dead, cone: {a: [-0.177, 0.016, 0.14], b: [-0.2, 0.0, 0.18], r1: 0.059, r2: 0.055}}
+  - {group: arm2, mat: dead, cone: {a: [-0.2, 0.0, 0.18], b: [-0.224, -0.019, 0.177], r1: 0.055, r2: 0.052}}
+  - {group: arm2, mat: dead, cone: {a: [-0.224, -0.019, 0.177], b: [-0.249, -0.041, 0.15], r1: 0.052, r2: 0.048}}
+  - {group: arm2, mat: dead, cone: {a: [-0.249, -0.041, 0.15], b: [-0.27, -0.06, 0.12], r1: 0.048, r2: 0.045}}
+  - {group: arm2, mat: dead, cone: {a: [-0.27, -0.06, 0.12], b: [-0.284, -0.076, 0.089], r1: 0.045, r2: 0.041}}
+  - {group: arm2, mat: dead, cone: {a: [-0.284, -0.076, 0.089], b: [-0.294, -0.09, 0.054], r1: 0.041, r2: 0.038}}
+  - {group: arm2, mat: dead, cone: {a: [-0.294, -0.09, 0.054], b: [-0.3, -0.1, 0.03], r1: 0.038, r2: 0.035}}

@@ -1,0 +1,30 @@
+# Flesh mound (1x1): a lumpy knee-high heap of wet purple-red biomass, veined, a pustule bud on its flank.
+# Collides on its foot.
+name: flesh-mound
+description: A lumpy heap of wet purple-red biomass, veined, a pustule bud on its flank.
+cells: [1, 1]
+foot: [8, 14]
+box: [10, 5]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  flesh:    {ramp: infection-flesh, bands: [-0.3, 0.2, 0.65]}
+  tentacle: {ramp: infection-tentacle, bands: [-0.3, 0.15, 0.6]}
+  sucker:   {ramp: infection-sucker, bands: [-0.2, 0.45], priority: 3}
+  vein:     {ramp: church-blood, bands: [-0.2, 0.5], priority: 2}
+  pus:      {ramp: infection-pus, bands: [-0.3, 0.2, 0.62], priority: 2}
+  ooze:     {ramp: infection-ooze, bands: [-0.2, 0.5]}
+  dead:     {ramp: infection-dead, bands: [-0.3, 0.15, 0.6]}
+
+groups:
+  base: {k: 0.05}
+  sac: {k: 0.04, join: 0.03}
+  arm: {k: 0.05, join: 0.04}
+  arm2: {k: 0.05, join: 0.04}
+
+parts:
+  - {group: base, mat: flesh, ellipsoid: {c: [0, 0.12, 0.0], r: [0.3, 0.2, 0.2]}, noise: {amp: 0.04, freq: 7}, regions: [{where: "(abs(x * 3 + y * 5) % 0.5 < 0.05)", mat: vein}]}
+  - {group: base, mat: flesh, ellipsoid: {c: [-0.12, 0.06, 0.2], r: [0.12, 0.1, 0.1]}, noise: {amp: 0.02, freq: 10}}
+  - {group: base, mat: pus, ellipsoid: {c: [0.14, 0.02, 0.12], r: [0.06, 0.05, 0.05]}}

@@ -9,7 +9,8 @@ import { hashString, placeRoomContainers } from './containers.mjs';
 import { weightedKey } from './biome-objects.mjs';
 import { decalGid, isLiquidGid, paintZoneFloors } from './floors.mjs';
 import { placeZoneFurniture } from './furniture.mjs';
-import { indoorSheet, levelLink, levelSpec, placeFloorLink, skinInteriorWalls } from './interiors.mjs';
+import { indoorSheet, levelLink, levelSpec, placeFloorLink, skinInteriorWalls, withExtSheets } from './interiors.mjs';
+import { paintInfectionFloor, placeInfectionObjects, rollInfection, infectCorners, infectDecor, infectedMaterial } from './infection.mjs';
 
 const DIRS = { n: [0, -1], s: [0, 1], w: [-1, 0], e: [1, 0] };
 const OPPOSITE = { n: 's', s: 'n', w: 'e', e: 'w' };
@@ -114,7 +115,8 @@ function carveNetwork(cfg, roll, { nodes, start }, landings = 0) {
   const S = Math.max(cfg.spacing ?? 8, w + 4);
   const maxExt = Math.max(0, Math.floor((S - w - 3) / 2));
   const deepest = cfg.alcoves ? cfg.alcoves.depth?.max ?? cfg.alcoves.depth ?? 2 : 0;
-  const pad = 4 + maxExt + deepest;
+  const arenaMax = cfg.arena ? Math.max(cfg.arena.size.w.max ?? cfg.arena.size.w, cfg.arena.size.h.max ?? cfg.arena.size.h) : 0;
+  const pad = Math.max(4 + maxExt + deepest, 4 + Math.ceil(arenaMax / 2));
   const W0 = 2 * pad + (cfg.grid.cols - 1) * S + w;
   const H0 = 2 * pad + (cfg.grid.rows - 1) * S + w;
   const floor = new Uint8Array(W0 * H0);
@@ -129,6 +131,7 @@ function carveNetwork(cfg, roll, { nodes, start }, landings = 0) {
     }
   };
   const origin = (n) => ({ x: pad + n.i * S, y: pad + n.j * S });
+  let arenaRect = null;
   const segments = [];
   for (const n of nodes.values()) {
     const o = origin(n);
@@ -156,6 +159,44 @@ function carveNetwork(cfg, roll, { nodes, start }, landings = 0) {
       const e = Math.min(maxExt, Math.max(landing.has(n) ? 1 : 0, Math.floor((size - w) / 2)));
       rect(o.x - e, o.y - e, w + 2 * e, w + 2 * e, size && z !== (entry?.zone ?? 'entry') ? 'junction' : z);
     } else rect(o.x, o.y, w, w, z);
+  }
+  // `arena` ({ size: { w, h }, node?: 'far' | 'start', bands: [{ zone, depth }], core, round? }): one node — the
+  // farthest from the start by default — blown out into one big room in nested rectangular bands, outermost first,
+  // the rest its `core` zone (the boss lair's sludge pool under its brink, arena floor and lab ring); `round`
+  // gives the core's corners to the band round it. Carved over whatever it swallows; tunnels still run into it.
+  const arena = cfg.arena;
+  if (arena) {
+    const dist = new Map([[start, 0]]);
+    for (const queue = [start]; queue.length;) {
+      const n = queue.shift();
+      for (const d of n.links) {
+        const m = nodes.get((n.j + DIRS[d][1]) * cfg.grid.cols + n.i + DIRS[d][0]);
+        if (m && !dist.has(m)) { dist.set(m, dist.get(n) + 1); queue.push(m); }
+      }
+    }
+    const node = arena.node === 'start' ? start : [...dist.keys()].reduce((a, b) => (dist.get(b) > dist.get(a) ? b : a));
+    const aw = rollRange(arena.size.w, roll);
+    const ah = rollRange(arena.size.h, roll);
+    const o = origin(node);
+    const ax = o.x + Math.floor(w / 2) - Math.floor(aw / 2);
+    const ay = o.y + Math.floor(w / 2) - Math.floor(ah / 2);
+    const bands = arena.bands ?? [];
+    const ring = bands.reduce((s, b) => s + b.depth, 0);
+    for (let y = ay; y < ay + ah; y++) {
+      for (let x = ax; x < ax + aw; x++) {
+        const d = Math.min(x - ax, ax + aw - 1 - x, y - ay, ay + ah - 1 - y);
+        let z = arena.core ?? 'arena';
+        for (let k = 0, s = 0; k < bands.length; k++) {
+          s += bands[k].depth;
+          if (d < s) { z = bands[k].zone; break; }
+        }
+        const cornerX = x === ax + ring || x === ax + aw - 1 - ring;
+        const cornerY = y === ay + ring || y === ay + ah - 1 - ring;
+        if (arena.round && bands.length && d >= ring && cornerX && cornerY) z = bands[bands.length - 1].zone;
+        rect(x, y, 1, 1, z);
+      }
+    }
+    arenaRect = { x: ax, y: ay, w: aw, h: ah };
   }
   // Stubs: perpendicular dead ends off a tunnel's side, every cell round them (3 rows above and below,
   // 2 columns either side) still rock, so their walls draw like any other.
@@ -217,6 +258,7 @@ function carveNetwork(cfg, roll, { nodes, start }, landings = 0) {
   return {
     width, height, floor: cropped, zone: zones, corridorWidth: w, start: { x: so.x - cx + Math.floor(w / 2), y: so.y - cy },
     startNode: start, segments: segments.map((s) => ({ ...s, x: s.x - cx, y: s.y - cy })), squares,
+    arena: arenaRect && { ...arenaRect, x: arenaRect.x - cx, y: arenaRect.y - cy },
   };
 }
 
@@ -344,7 +386,8 @@ export function generateNetworkRoom(spec, budget) {
   const rolledExits = [...(cfg.exits ?? []), ...(cfg.levels ?? [])].filter((def) => roll() < (def.chance ?? 1));
   const landings = (exitOnFloor ? 1 : 0) + rolledExits.filter((def) => levelsCfg.links[def.link]?.at === 'floor').length;
   // A layout whose ways out need wall slots is re-rolled until it has enough.
-  const wallSlots = [exitType, ...(spec.surfaceExits ?? []).map((o) => o.exitType ?? exitType)]
+  const joinType = cfg.joins?.type ?? exitType;
+  const wallSlots = [exitType, ...(spec.surfaceExits ?? []).map((o) => o.exitType ?? exitType), ...Array(cfg.joins?.count ?? 0).fill(joinType)]
     .filter((t) => levelsCfg.floorTypes[t] === undefined).length;
   let net;
   let cls;
@@ -394,21 +437,36 @@ export function generateNetworkRoom(spec, budget) {
   // type in the north-wall slot farthest from every slot cut so far (so they spread along the network), a
   // floor type on a free floor cell once the floors are down.
   const floorExits = [];
-  for (const out of spec.surfaceExits ?? []) {
-    const type = out.exitType ?? exitType;
-    if (levelsCfg.floorTypes[type] !== undefined) { floorExits.push({ ...out, type }); continue; }
+  const farSlot = () => {
     const pool = candidates.filter(freeSlot);
     const zoned = pool.filter((c) => c.zone === (cfg.entrance?.zone ?? c.zone));
     const far = (c) => Math.min(...taken.map((t) => Math.abs(t.x - c.x) + Math.abs(t.y - c.y)), Infinity);
-    const c = (zoned.length ? zoned : pool).reduce((a, b) => (a && far(a) >= far(b) ? a : b), null);
+    return (zoned.length ? zoned : pool).reduce((a, b) => (a && far(a) >= far(b) ? a : b), null);
+  };
+  for (const out of spec.surfaceExits ?? []) {
+    const type = out.exitType ?? exitType;
+    if (levelsCfg.floorTypes[type] !== undefined) { floorExits.push({ ...out, type }); continue; }
+    const c = farSlot();
     if (!c) throw new Error(`${spec.id}: network "${spec.network}" has no north-wall slot left for its ${type} up to ${out.destination}`);
     cut(c);
     interactables.push(levelLink(spec, idCounter, type, c.x, c.y, out.destination));
   }
+  // `joins` ({ count, type }): spare wall slots, spread like the ways up, that a deeper level's link into this
+  // shared network claims (`joinSharedNetwork`); one left unclaimed is one more way back to the parent.
+  const joinSlots = [];
+  for (let k = 0; k < (cfg.joins?.count ?? 0); k++) {
+    const c = farSlot();
+    if (!c) break;
+    cut(c);
+    const it = levelLink(spec, idCounter, joinType, c.x, c.y, spec.parentId);
+    interactables.push(it);
+    joinSlots.push(it);
+  }
 
   // Rooms off the tunnels, then the levels: each a nested room one depth deeper, drawing on the budget.
   const children = [];
-  const canNest = () => spec.depth < levelsCfg.maxDepth && budget.remaining > 0;
+  // A `shared` level joins a network built once for all its parents, so it never draws on the budget.
+  const canNest = (def) => spec.depth < levelsCfg.maxDepth && (def?.shared || budget.remaining > 0);
   for (const room of cfg.rooms ?? []) {
     if (roll() >= (room.chance ?? 1) || !canNest()) continue;
     const c = pickSlot(room.zone ?? 'tunnel');
@@ -423,7 +481,7 @@ export function generateNetworkRoom(spec, budget) {
   }
   const floorLevels = [];
   for (const def of rolledExits) {
-    if (!canNest()) continue;
+    if (!canNest(def)) continue;
     const link = levelsCfg.links[def.link];
     if (!link) throw new Error(`${spec.id}: unknown level link "${def.link}" (CONFIG.interiors.levels.links)`);
     const level = { def, link, destId: childMapId(spec.id, children.length) };
@@ -434,7 +492,7 @@ export function generateNetworkRoom(spec, budget) {
       if (def.sign) signs.push({ c, decor: def.sign });
       interactables.push(levelLink(spec, idCounter, link.type, c.x, c.y, level.destId, def.style ?? link.style));
     } else floorLevels.push(level);
-    budget.remaining--;
+    if (!def.shared) budget.remaining--;
     children.push(level);
   }
 
@@ -459,6 +517,8 @@ export function generateNetworkRoom(spec, budget) {
   }
   for (const r of Object.values(zones)) { r.w = r.x1 - r.x + 1; r.h = r.y1 - r.y + 1; delete r.x1; delete r.y1; }
   const skin = cfg.skins ? weightedKey(cfg.skins, Object.keys(cfg.skins), roll()) : 'default';
+  // The tentacle-infection level (0-3, `cfg.infection`, lib/infection.mjs), from its own stream.
+  const infection = rollInfection(spec.id, cfg.infection, skin);
   const sheets = [];
   const addSheets = (names) => { for (const n of names) if (!sheets.includes(n)) sheets.push(n); };
   if (cfg.wayfinding) addSheets(paintWayfinding(cfg.wayfinding, net, skin, width, overlayLayer, passages, roll));
@@ -490,9 +550,14 @@ export function generateNetworkRoom(spec, budget) {
   for (const level of floorLevels) {
     if (!putFloor(level.link.type, level.def.zone, level.destId, level.def.style ?? level.link.style, level.def)) {
       console.warn(`  ${spec.id}: WARNING no floor cell for the ${level.def.link} — level skipped`);
-      budget.remaining++;
+      if (!level.def.shared) budget.remaining++;
       children.splice(children.indexOf(level), 1);
     }
+  }
+  if (infection) {
+    addSheets(paintInfectionFloor({
+      level: infection, mapId: spec.id, width, height, baseLayer, overlayLayer, decorLayer, structureLayer, passages, interactables, linkCells,
+    }));
   }
   for (const child of children) {
     childSpecs.push(levelSpec(spec, child));
@@ -501,10 +566,15 @@ export function generateNetworkRoom(spec, budget) {
 
   const back = interactables.find((it) => it.destination === spec.parentId);
   const spawn = back.arrival;
-  if (cfg.furnitureSet) {
-    addSheets(placeZoneFurniture({
-      setName: cfg.furnitureSet, skin, mapId: spec.id, width, height, baseLayer, structureLayer, objectLayer, passages,
-      zoneOf, zones, start: spawn, closed: linkCells, interactables,
+  const furnitureSheets = cfg.furnitureSet ? placeZoneFurniture({
+    setName: cfg.furnitureSet, skin, mapId: spec.id, width, height, baseLayer, structureLayer, objectLayer, passages,
+    zoneOf, zones, start: spawn, closed: linkCells, interactables, decorLayer,
+  }) : [];
+  addSheets(furnitureSheets);
+  if (infection) {
+    addSheets(placeInfectionObjects({
+      level: infection, mapId: spec.id, width, height, baseLayer, structureLayer, objectLayer, passages,
+      start: spawn, closed: linkCells, interactables, sheets: furnitureSheets,
     }));
   }
   const containers = placeRoomContainers({
@@ -516,15 +586,20 @@ export function generateNetworkRoom(spec, budget) {
   assertNetworkConnected({ baseLayer, structureLayer, objectLayer, width, height, interactables, spawn, mapId: spec.id });
 
   // Wall decor on the face START row (`mass_face_start_<kind>`), as lore pins, plus the config's own pins.
-  const material = typeof cfg.material === 'string' ? cfg.material : weightedKey(cfg.material, Object.keys(cfg.material), roll());
-  const own = facePins(cfg, skin, structureLayer, slots, taken, signs, width, material, roll);
+  // An infected level's walls may swap to the infested material (`CONFIG.infection.walls[level].material`, own stream).
+  const material = infectedMaterial(typeof cfg.material === 'string' ? cfg.material : weightedKey(cfg.material, Object.keys(cfg.material), roll()), infection, spec.id);
+  const own = facePins(cfg, skin, structureLayer, slots, taken, signs, width, material, roll, zoneOf);
   // `skinDecor[skin]` ({ <kind>: multiplier }) retunes `decor.kinds` per skin, as a house kind's does.
   const boost = cfg.skinDecor?.[skin];
   const decor = cfg.decor && boost ? { ...cfg.decor, kinds: Object.fromEntries(Object.entries(cfg.decor.kinds).map(([k, w]) => [k, w * (boost[k] ?? 1)])) } : cfg.decor;
-  const lore = [...own, ...(cfg.lore ?? []), ...rollFaceDecor(decor, structureLayer, slots, width, material, roll, new Set(own.map((p) => p.y * width + p.x)))];
+  // The infection's wall decor merged in (`infectDecor`), then biomass up the face START ends clear of a slot (`infectCorners`).
+  const corners = infection ? structureLayer.flatMap((g, i) => ((g === INDOOR_MASS.FACE_START_W || g === INDOOR_MASS.FACE_START_E) && !slots.has(i - 1) && !slots.has(i + 1)
+    ? [{ decor: 'biomass_corner', x: i % width, y: Math.floor(i / width) }] : [])) : [];
+  const lore = [...own, ...(cfg.lore ?? []), ...rollFaceDecor(infectDecor(decor, infection), structureLayer, slots, width, material, roll, new Set(own.map((p) => p.y * width + p.x))),
+    ...infectCorners(spec.id, infection, corners)];
   const skinned = skinInteriorWalls(baseLayer, structureLayer, width, height, material, spec.id, lore, null, []);
   console.log(`  ${spec.id}: network "${spec.network}" ${width}x${height}, ${net.corridorWidth}-wide tunnels, `
-    + `${children.length} nested, ${containers[ContainerSite.INTERIOR_WALL]} containers, ${skinned.decor} decor (${skin})`);
+    + `${children.length} nested, ${containers[ContainerSite.INTERIOR_WALL]} containers, ${skinned.decor} decor (${skin}${infection ? `, infection ${infection}` : ''})`);
 
   const map = {
     id: spec.id,
@@ -537,7 +612,7 @@ export function generateNetworkRoom(spec, budget) {
     indoor: true,
     spawnX: spawn.x,
     spawnY: spawn.y,
-    tilesets: [...skinned.sheets, ...sheets],
+    tilesets: withExtSheets([...skinned.sheets, ...sheets]),
     layers: [
       { name: LayerName.GROUND_BASE, data: baseLayer },
       { name: LayerName.GROUND_OVERLAY, data: overlayLayer },
@@ -548,7 +623,24 @@ export function generateNetworkRoom(spec, budget) {
     interactables,
     ...CONFIG.interiorAmbience,
   };
-  return { map, childSpecs };
+  return { map, childSpecs, joinSlots };
+}
+
+/**
+ * A level link into a shared network already built (`spec.shared`, a `levels` def's `shared`, e.g. the bunker
+ * levels' wall vents into the one vent crawl): the parent's link is repointed at `owner.map` and one of its spare
+ * `joins` slots (`owner.joinSlots`) made the way back, so several levels open on to one network. `maps` the maps
+ * built so far. Returns false when the owner has no slot left (the level is then built on its own).
+ */
+export function joinSharedNetwork(spec, owner, maps) {
+  const parent = maps.find((m) => m.id === spec.parentId);
+  const link = parent?.interactables.find((it) => it.destination === spec.id);
+  if (!link || !owner.joinSlots.length) return false;
+  const slot = owner.joinSlots.shift();
+  link.destination = owner.map.id;
+  slot.destination = parent.id;
+  console.log(`  ${parent.id}: ${link.type} joins shared network "${spec.shared}" (${owner.map.id})`);
+  return true;
 }
 
 /** `decor` ({ chance, kinds }) rolled over the plain face START cells clear of a slot, as `{ decor, x, y }` lore pins the material draws. */
@@ -572,8 +664,13 @@ function rollFaceDecor(decor, structureLayer, slots, width, material, roll, take
  * bunker wing's bulkhead frames; the face row under it via `interiorMaterials.decor.continueDownMass`); a room's or
  * wall exit's `sign` two cells beside its slot (east first); `strips` ({ chance, kinds: per skin, minRun }) one kind
  * along each whole run of plain face START cells it rolls (the corridor's emergency-lighting strip), stopped at jambs.
+ * `strips.runs[kind]` ({ west, east, single, inner?: { chance, kinds: per skin } }) gives a kind its end pieces and
+ * middle variants, as a house's `decor.runs` (the sludge galleries' pipe: elbows down at the ends, valves, leaks).
+ * `strips` may be a list, and `gates` ({ count, kinds: per skin } or a list) pins `count` three-cell runs
+ * (`<kind>_west`, `<kind>`, `<kind>_east`: the boss lair's shutter doors) ahead of the strips; either's `zone`
+ * (a zone or a list) keeps it to faces over that zone (the zone of the face cell, else of the floor under it).
  */
-function facePins(cfg, skin, structureLayer, slots, taken, signs, width, material, roll) {
+function facePins(cfg, skin, structureLayer, slots, taken, signs, width, material, roll, zoneOf = () => null) {
   const sheet = indoorSheet(material);
   const names = { [INDOOR_MASS.FACE_START]: 'mass_face_start', [INDOOR_MASS.FACE_START_W]: 'mass_face_start_west', [INDOOR_MASS.FACE_START_E]: 'mass_face_start_east' };
   const pins = [];
@@ -594,11 +691,26 @@ function facePins(cfg, skin, structureLayer, slots, taken, signs, width, materia
     const d = typeof decor === 'string' ? decor : decor[skin] ?? decor.default;
     if (d) [2, -2, 3, -3].some((dx) => pin(c.x + dx, c.y, d));
   }
-  const strips = cfg.strips;
-  const kinds = strips && (strips.kinds[skin] ?? strips.kinds.default);
-  if (kinds) {
+  const inZone = (zone, i) => !zone || [zone].flat().includes(zoneOf(i) ?? zoneOf(i + width) ?? zoneOf(i + 2 * width));
+  for (const gates of [cfg.gates ?? []].flat()) {
+    const kinds = gates.kinds[skin] ?? gates.kinds.default;
+    if (!kinds) continue;
+    const open = (i) => structureLayer[i] === INDOOR_MASS.FACE_START && !used.has(i) && !slots.has(i) && !slots.has(i - 1) && !slots.has(i + 1) && inZone(gates.zone, i);
+    const starts = [];
+    for (let i = 1; i < structureLayer.length - 3; i++) if (i % width < width - 3 && open(i) && open(i + 1) && open(i + 2)) starts.push(i);
+    for (let n = rollRange(gates.count, roll); n > 0 && starts.length; n--) {
+      const i = starts.splice(Math.floor(roll() * starts.length), 1)[0];
+      const kind = weightedKey(kinds, Object.keys(kinds), roll());
+      const parts = [`${kind}_west`, kind, `${kind}_east`];
+      if (![i, i + 1, i + 2].every(open) || !parts.every((d) => sheet.gidByName.has(`mass_face_start_${d}`))) { n++; continue; }
+      parts.forEach((d, k) => pin((i + k) % width, Math.floor(i / width), d));
+    }
+  }
+  for (const strips of [cfg.strips ?? []].flat()) {
+    const kinds = strips.kinds[skin] ?? strips.kinds.default;
+    if (!kinds) continue;
     const plain = (x, y) => x > 0 && x < width - 1 && names[structureLayer[y * width + x]] && !used.has(y * width + x)
-      && !slots.has(y * width + x - 1) && !slots.has(y * width + x + 1);
+      && !slots.has(y * width + x - 1) && !slots.has(y * width + x + 1) && inZone(strips.zone, y * width + x);
     for (let i = 0; i < structureLayer.length; i++) {
       const x = i % width;
       const y = Math.floor(i / width);
@@ -607,7 +719,12 @@ function facePins(cfg, skin, structureLayer, slots, taken, signs, width, materia
       while (plain(x + n, y)) n++;
       if (n < (strips.minRun ?? 2) || roll() >= strips.chance) continue;
       const kind = weightedKey(kinds, Object.keys(kinds), roll());
-      for (let k = 0; k < n; k++) pin(x + k, y, kind);
+      const run = strips.runs?.[kind];
+      const inner = run?.inner && (run.inner.kinds[skin] ?? run.inner.kinds.default);
+      for (let k = 0; k < n; k++) {
+        const end = run && (n === 1 ? run.single : k === 0 ? run.west : k === n - 1 ? run.east : null);
+        pin(x + k, y, end ?? (inner && roll() < run.inner.chance ? weightedKey(inner, Object.keys(inner), roll()) : kind));
+      }
     }
   }
   return pins;

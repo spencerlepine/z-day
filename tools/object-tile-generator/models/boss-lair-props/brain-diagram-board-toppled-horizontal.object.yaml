@@ -1,0 +1,54 @@
+# The doctor's chalkboard toppled (2x1): brain-diagram-board knocked flat onto its back, the oak frame
+# cracked, its brain outline and formulas smeared, the stand's legs sticking up and one snapped off on
+# the floor. Collides on its footprint.
+name: brain-diagram-board-toppled-horizontal
+description: The doctor's chalkboard knocked flat, smeared brain diagrams and formulas, the stand's legs sticking up.
+cells: [2, 1]
+foot: [16, 15]
+box: [28, 5]
+shadow: {rx: 14, ry: 2, dy: -1}
+seed: 5
+render: {margin: 1, depth_jump: 0.05, inner_lines: "selout", ao: {"strength": 0.6, "threshold": 0.3}}
+
+materials:
+  steel:  {ramp: "station-steel", bands: [-0.3, 0.15, 0.6]}
+  top:    {ramp: "medical-epoxy", bands: [-0.3, 0.15, 0.6]}
+  crt:    {ramp: "house-enamel", bands: [-0.3, 0.2, 0.7]}
+  screen: {ramp: "lab-crt-glow", bands: [-0.2, 0.5], priority: 3}
+  dead:   {ramp: "house-screen", bands: [-0.3, 0.2, 0.7], priority: 3}
+  fluid:  {ramp: "lab-fluid", bands: [-0.4, 0.1, 0.6]}
+  glass:  {ramp: "lab-glass", bands: [-0.2, 0.5], priority: 2}
+  brain:  {ramp: "lab-embryo", bands: [-0.4, 0.1, 0.6], priority: 2}
+  fold:   {ramp: "infection-flesh", bands: [-0.3, 0.2, 0.7], priority: 3}
+  cap:    {ramp: "payphone-steel", bands: [-0.3, 0.2, 0.7]}
+  wire:   {ramp: "comms-wire", bands: [-0.2, 0.5], priority: 3}
+  paper:  {ramp: "sign-trailhead-paper", bands: [-0.4, 0.0, 0.5], priority: 2}
+  folder: {ramp: "lab-suitcase-tan", bands: [-0.3, 0.2, 0.7], priority: 2}
+  stamp:  {ramp: "command-stamp", bands: [-0.2, 0.5], priority: 3}
+  film:   {ramp: "clinic-film", bands: [-0.2, 0.5], priority: 3}
+  ink:    {ramp: "military-flag-navy", bands: [-0.3, 0.2, 0.7], priority: 4}
+  mug:    {ramp: "house-porcelain", bands: [-0.3, 0.2, 0.7], priority: 3}
+  ooze:   {ramp: "infection-ooze", bands: [-0.2, 0.5], priority: 2}
+  char:   {ramp: "campfire-char", bands: [-0.3, 0.2, 0.7]}
+  slate:  {ramp: "lair-slate", bands: [-0.4, 0.1, 0.6]}
+  chalk:  {ramp: "house-porcelain", bands: [-0.6, -0.2, 0.3], priority: 3}
+  wood:   {ramp: "church-oak", bands: [-0.3, 0.2, 0.7]}
+  blood:  {ramp: "church-blood", bands: [-0.2, 0.5], priority: 3}
+
+groups:
+  stand: {k: 0.0}
+  board: {k: 0.0, join: 0.0}
+
+parts:
+  # the chalkboard knocked flat on its face-up back, its frame cracked, a leg snapped off beside it
+  - group: "board"
+    mat: "slate"
+    box: {c: [0.0, 0.26, 0.06], half: [0.84, 0.24, 0.025]}
+    regions:
+      - {where: "(abs(abs(x) - 0.82) < 0.025) | (abs(abs(y - 0.26) - 0.22) < 0.025)", mat: "wood"}
+      - {where: "(((x + 0.4) ** 2 / 0.26 ** 2 + (y - 0.27) ** 2 / 0.14 ** 2) > 0.75) & (((x + 0.4) ** 2 / 0.26 ** 2 + (y - 0.27) ** 2 / 0.14 ** 2) < 1)", mat: "chalk"}
+      - {where: "(x > 0.0) & (x < 0.65) & ((abs(y - 0.18) < 0.02) | (abs(y - 0.32) < 0.02)) & (np.sin(x * 31) > -0.3)", mat: "chalk"}
+  - {group: "stand", mat: "steel", cone: {"a": [-0.7, 0.42, 0.1], "b": [-0.6, 0.48, 0.42], "r1": 0.025, "r2": 0.025}}
+  - {group: "stand", mat: "steel", cone: {"a": [0.7, 0.42, 0.1], "b": [0.62, 0.48, 0.4], "r1": 0.025, "r2": 0.025}}
+  - {group: "stand", mat: "steel", cone: {"a": [0.3, 0.0, 0.025], "b": [0.75, -0.02, 0.025], "r1": 0.025, "r2": 0.025}}
+  - {group: "stand", mat: "chalk", ellipsoid: {"c": [-0.9, 0.04, 0.015], "r": [0.03, 0.02, 0.015]}}

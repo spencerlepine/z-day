@@ -692,7 +692,7 @@
       "tileWidth": 16,
       "tileHeight": 16,
       "columns": 5,
-      "rows": 2,
+      "rows": 4,
       "firstgid": 1721,
       "decals": [
         "straw",
@@ -704,7 +704,17 @@
         "tin_cans",
         "burnt_paper",
         "cigarette_butts",
-        "blanket_scrap"
+        "blanket_scrap",
+        "channel_kerb_0_0",
+        "channel_kerb_1_0",
+        "rubble_spill_0_0",
+        "rubble_spill_1_0",
+        "rubble_spill_0_1",
+        "rubble_spill_1_1",
+        "rubble_floor",
+        "brick_chunks",
+        "silt_drift",
+        "rat_droppings"
       ]
     },
     {
@@ -740,7 +750,7 @@
       "tileWidth": 16,
       "tileHeight": 16,
       "columns": 5,
-      "rows": 2,
+      "rows": 4,
       "firstgid": 1641,
       "decals": [
         "rust_hole_large",
@@ -752,7 +762,17 @@
         "water_stain_large",
         "grime",
         "crumbs",
-        "plaster"
+        "plaster",
+        "slime_sheen",
+        "slime_trail",
+        "drip_stain",
+        "sludge_prints",
+        "shaft_grime",
+        "grate_light",
+        "washed_junk",
+        "dead_rat",
+        "fungus",
+        "sludge_foam"
       ]
     },
     {
@@ -1635,6 +1655,46 @@
       "firstgid": 3021
     },
     {
+      "name": "vent-duct",
+      "image": "/sprites/tiles/ground/16x16-vent-duct.png",
+      "tileWidth": 16,
+      "tileHeight": 16,
+      "columns": 5,
+      "rows": 4,
+      "firstgid": 2081
+    },
+    {
+      "name": "vent-floor-decals",
+      "image": "/sprites/tiles/ground/16x16-vent-floor-decals.png",
+      "tileWidth": 16,
+      "tileHeight": 16,
+      "columns": 5,
+      "rows": 4,
+      "firstgid": 2181,
+      "decals": [
+        "vent_grate",
+        "vent_grate_bent",
+        "vent_grate_ew_0_0",
+        "vent_grate_ew_1_0",
+        "vent_grate_ns_0_0",
+        "vent_grate_ns_0_1",
+        "dust_bunny",
+        "dust_bunnies",
+        "dust_drift",
+        "grime_streaks",
+        "crawl_scuffs",
+        "drag_trail",
+        "handprints",
+        "rat_droppings",
+        "rust_spots",
+        "filth_smear",
+        "mold_bloom",
+        "blood_smear",
+        "claw_scratches",
+        "cloth_scrap"
+      ]
+    },
+    {
       "name": "lab-floor-decals",
       "image": "/sprites/tiles/ground/16x16-lab-floor-decals.png",
       "tileWidth": 16,
@@ -1925,6 +1985,264 @@
         "sludge_crust",
         "dosimeter",
         "rad_stencil"
+      ]
+    },
+    {
+      "name": "sludge-gallery-floor-decals",
+      "image": "/sprites/tiles/ground/16x16-sludge-gallery-floor-decals.png",
+      "tileWidth": 16,
+      "tileHeight": 16,
+      "columns": 5,
+      "rows": 4,
+      "firstgid": 3101,
+      "decals": [
+        "leak_pool_0_0",
+        "leak_pool_1_0",
+        "leak_pool_0_1",
+        "leak_pool_1_1",
+        "pipe_footing_ew_0_0",
+        "pipe_footing_ew_1_0",
+        "leak_puddle",
+        "leak_puddle_small",
+        "leak_puddle_drying",
+        "drip_trail",
+        "drip_trail_rust",
+        "seep_crack",
+        "grate_corroded",
+        "grate_holed",
+        "handrail_foot",
+        "valve_wheel",
+        "sample_jar",
+        "tide_mark",
+        "sludge_wash",
+        "warning_tag"
+      ]
+    },
+    {
+      "name": "mine-stone",
+      "image": "/sprites/tiles/ground/16x16-mine-stone.png",
+      "tileWidth": 16,
+      "tileHeight": 16,
+      "columns": 5,
+      "rows": 4,
+      "firstgid": 3181
+    },
+    {
+      "name": "biomass-flesh",
+      "firstgid": 3141,
+      "image": "/sprites/tiles/ground/16x16-biomass-flesh.png",
+      "tileWidth": 16,
+      "tileHeight": 16,
+      "columns": 5,
+      "rows": 4,
+      "animations": {
+        "image": "/sprites/tiles/ground/16x16-biomass-flesh-frames.png",
+        "frameDuration": 0.4,
+        "tiles": {
+          "3158": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "3159": [
+            4,
+            5,
+            6,
+            7
+          ]
+        }
+      }
+    },
+    {
+      "name": "infection-floor-decals",
+      "firstgid": 3161,
+      "image": "/sprites/tiles/ground/16x16-infection-floor-decals.png",
+      "tileWidth": 16,
+      "tileHeight": 16,
+      "columns": 5,
+      "rows": 4,
+      "decals": [
+        "spore_specks",
+        "vein_tendril",
+        "creep_flecks",
+        "slime_smear",
+        "creep_patch",
+        "pustule_cluster",
+        "pustule_burst",
+        "ooze_puddle",
+        "vein_ns",
+        "vein_ew",
+        "vein_tip_n",
+        "vein_tip_s",
+        "vein_tip_w",
+        "vein_tip_e",
+        "pustule_mound_0_0",
+        "pustule_mound_1_0",
+        "pustule_mound_0_1",
+        "pustule_mound_1_1",
+        "digested_remains",
+        "pore_vent"
+      ]
+    },
+    {
+      "name": "mine-floor-decals",
+      "image": "/sprites/tiles/ground/16x16-mine-floor-decals.png",
+      "tileWidth": 16,
+      "tileHeight": 16,
+      "columns": 5,
+      "rows": 4,
+      "firstgid": 2981,
+      "decals": [
+        "rail_iron_ns",
+        "rail_iron_ew",
+        "rail_iron_ns_worn",
+        "rail_iron_ew_worn",
+        "plank_bridge_ew_0_0",
+        "plank_bridge_ew_1_0",
+        "plank_bridge_ns_0_0",
+        "plank_bridge_ns_0_1",
+        "drip_puddle",
+        "water_puddle",
+        "gravel_scatter",
+        "rock_chips",
+        "ore_chips",
+        "coal_spill",
+        "boot_prints",
+        "broken_sleeper",
+        "candle_stub",
+        "lamp_wick",
+        "rockfall",
+        "mineral_seep"
+      ]
+    },
+    {
+      "name": "sewer-sludge",
+      "image": "/sprites/tiles/ground/16x16-sewer-sludge.png",
+      "tileWidth": 16,
+      "tileHeight": 16,
+      "columns": 5,
+      "rows": 4,
+      "firstgid": 3121,
+      "liquid": true,
+      "colliders": {
+        "3121": {
+          "x": 8,
+          "y": 8,
+          "width": 8,
+          "height": 8
+        },
+        "3122": {
+          "x": 0,
+          "y": 8,
+          "width": 16,
+          "height": 8
+        },
+        "3123": {
+          "x": 0,
+          "y": 8,
+          "width": 8,
+          "height": 8
+        },
+        "3124": true,
+        "3125": true,
+        "3126": {
+          "x": 8,
+          "y": 0,
+          "width": 8,
+          "height": 16
+        },
+        "3127": true,
+        "3128": {
+          "x": 0,
+          "y": 0,
+          "width": 8,
+          "height": 16
+        },
+        "3129": true,
+        "3130": true,
+        "3131": {
+          "x": 8,
+          "y": 0,
+          "width": 8,
+          "height": 8
+        },
+        "3132": {
+          "x": 0,
+          "y": 0,
+          "width": 16,
+          "height": 8
+        },
+        "3133": {
+          "x": 0,
+          "y": 0,
+          "width": 8,
+          "height": 8
+        },
+        "3134": true,
+        "3135": true,
+        "3136": true,
+        "3137": true,
+        "3138": true,
+        "3139": true
+      },
+      "animations": {
+        "image": "/sprites/tiles/ground/16x16-sewer-sludge-frames.png",
+        "frameDuration": 0.4,
+        "tiles": {
+          "3138": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "3139": [
+            4,
+            5,
+            6,
+            7
+          ]
+        }
+      }
+    },
+    {
+      "name": "catwalk-grating",
+      "image": "/sprites/tiles/ground/16x16-catwalk-grating.png",
+      "tileWidth": 16,
+      "tileHeight": 16,
+      "columns": 5,
+      "rows": 4,
+      "firstgid": 2281
+    },
+    {
+      "name": "boss-lair-floor-decals",
+      "image": "/sprites/tiles/ground/16x16-boss-lair-floor-decals.png",
+      "tileWidth": 16,
+      "tileHeight": 16,
+      "columns": 5,
+      "rows": 4,
+      "firstgid": 2381,
+      "decals": [
+        "shifting_platform_0_0",
+        "shifting_platform_1_0",
+        "shifting_platform_0_1",
+        "shifting_platform_1_1",
+        "shifting_platform_raised_0_0",
+        "shifting_platform_raised_1_0",
+        "shifting_platform_raised_0_1",
+        "shifting_platform_raised_1_1",
+        "shifting_platform_sunk_0_0",
+        "shifting_platform_sunk_1_0",
+        "shifting_platform_sunk_0_1",
+        "shifting_platform_sunk_1_1",
+        "catwalk_rail_0_0",
+        "catwalk_rail_1_0",
+        "trap_plate",
+        "trap_plate_sprung",
+        "flame_plate",
+        "brain_vine",
+        "brain_vine_knot",
+        "brain_spatter"
       ]
     }
   ]

@@ -1,0 +1,34 @@
+# The pipe-repair kit scattered (1x1): pipe-repair-kit kicked over onto its back, the lid flat on the
+# floor and its tray emptied — the wrench, a band clamp and the tape roll strewn round it, the rubber
+# patch sheet trodden flat. Same footprint and collider.
+name: pipe-repair-kit-scattered
+description: The orange pipe-repair case kicked over and emptied, its wrench, a band clamp and the tape roll strewn across the floor.
+cells: [1, 1]
+foot: [8, 14]
+box: [12, 6]
+shadow: {rx: 6, ry: 2, dy: -2}
+seed: 2
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  case:   {ramp: traffic-cone-orange, bands: [-0.3, 0.15, 0.6]}
+  inside: {ramp: oil_slick, bands: [0.3, 0.7, 0.95], priority: 1.5}
+  steel:  {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 3}
+  tape:   {ramp: trash-can-steel, bands: [-0.1, 0.3, 0.7], priority: 3}
+  rubber: {ramp: tire-single-rubber, bands: [-0.3, 0.2, 0.7], priority: 2}
+  wrench: {ramp: fire-hydrant-red, bands: [-0.3, 0.2, 0.7], priority: 4}
+
+groups:
+  floor: {k: 0.0}
+  case: {k: 0.0, join: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: floor, mat: rubber, box: {c: [-0.26, 0.3, 0.01], half: [0.1, 0.1, 0.01]}}
+  - {group: case, mat: case, rot: [0, 20, 0], box: {c: [0.04, 0.34, 0.07], half: [0.24, 0.11, 0.07], radius: 0.01}}
+  - {group: case, mat: case, rot: [0, -15, 0], box: {c: [0.2, 0.12, 0.015], half: [0.18, 0.08, 0.015], radius: 0.01}}
+  - {group: bits, mat: wrench, cone: {a: [-0.38, 0.1, 0.03], b: [-0.1, -0.02, 0.03], r1: 0.025, r2: 0.025}}
+  - {group: bits, mat: steel, box: {c: [-0.08, -0.03, 0.03], half: [0.04, 0.03, 0.025]}}
+  - {group: bits, mat: tape, cone: {a: [0.3, -0.02, 0.0], b: [0.3, -0.02, 0.05], r1: 0.06, r2: 0.07}}
+  - {group: bits, mat: inside, cone: {a: [0.3, -0.02, 0.04], b: [0.3, -0.02, 0.07], r1: 0.025, r2: 0.025}}
+  - {group: bits, mat: steel, ellipsoid: {c: [-0.08, 0.12, 0.03], r: [0.08, 0.05, 0.02]}}

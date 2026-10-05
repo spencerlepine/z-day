@@ -1,0 +1,27 @@
+# Spare mine timbers (2x1) of `timber-pile-horizontal`, knocked down and scattered: three squared beams
+# lying askew across each other, one snapped. Collides on its footprint.
+name: timber-pile-scattered-horizontal
+description: Squared pine mine timbers knocked down and scattered askew, one snapped.
+cells: [2, 1]
+foot: [16, 14]
+box: [28, 6]
+shadow: {rx: 14, ry: 2, dy: -2}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.7, threshold: 0.3}}
+
+materials:
+  wood:  {ramp: conifer_bark, bands: [-0.4, 0.05, 0.6]}
+  wood2: {ramp: dead_wood, bands: [-0.4, 0.05, 0.6]}
+  end:   {ramp: cut_wood, bands: [-5, 0.5], priority: 1.5}
+
+groups:
+  a: {k: 0.0}
+  b: {k: 0.0, join: 0.0}
+  c: {k: 0.0, join: 0.0}
+  d: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: a, mat: wood, rot: [0, 0, 8], box: {c: [-0.1, 0.3, 0.08], half: [0.78, 0.08, 0.08], radius: 0.01}, regions: [{where: "abs(x + 0.1) > 0.74", mat: end}]}
+  - {group: b, mat: wood2, rot: [0, 0, -14], box: {c: [0.12, 0.2, 0.16], half: [0.74, 0.08, 0.08], radius: 0.01}, regions: [{where: "abs(x - 0.12) > 0.7", mat: end}]}
+  - {group: c, mat: wood, rot: [0, 6, 22], box: {c: [-0.45, 0.5, 0.1], half: [0.38, 0.08, 0.08], radius: 0.01}, regions: [{where: "x > -0.13", mat: end}]}
+  - {group: d, mat: wood2, rot: [0, -8, -30], box: {c: [0.55, 0.5, 0.12], half: [0.3, 0.08, 0.08], radius: 0.01}, regions: [{where: "x < 0.3", mat: end}]}

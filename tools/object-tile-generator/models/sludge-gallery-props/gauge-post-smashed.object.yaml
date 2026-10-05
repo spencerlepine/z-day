@@ -1,0 +1,38 @@
+# The pressure gauge post smashed (1x2): gauge-post with the standpipe bent over to the east, the
+# gauge's glass and dial punched out (a dark empty bezel), the bleed valve snapped off and a dribble of
+# glowing sludge weeping from the broken tap onto the floor. Same footprint and collider.
+name: gauge-post-smashed
+description: A bent steel standpipe, its pressure gauge's dial smashed out and the bleed valve snapped off, weeping glowing sludge.
+cells: [1, 2]
+foot: [8, 29]
+box: [8, 5]
+shadow: {rx: 5, ry: 2, dy: -1}
+seed: 2
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  pipe:   {ramp: trash-can-steel, bands: [-0.3, 0.2, 0.7]}
+  flange: {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 2}
+  rust:   {ramp: lamp_post_rust, bands: [-0.3, 0.2, 0.7], priority: 1.5}
+  hole:   {ramp: cabin-iron, bands: [0.8, 0.9, 0.95], priority: 4}
+  glow:   {ramp: power-sludge-glow, bands: [-0.6, -0.2, 0.2], priority: 5}
+
+groups:
+  floor: {k: 0.0}
+  pipe: {k: 0.0, join: 0.0}
+  gauge: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: floor, mat: glow, ellipsoid: {c: [0.06, 0.02, 0.0], r: [0.16, 0.06, 0.012]}, noise: {amp: 0.02, freq: 9}}
+  - {group: pipe, mat: flange, ellipsoid: {c: [0, 0.12, 0.03], r: [0.18, 0.14, 0.03]}}
+  - group: pipe
+    mat: pipe
+    cone: {a: [0, 0.12, 0.0], b: [0, 0.12, 0.7], r1: 0.06, r2: 0.055}
+    regions:
+      - {where: "z < 0.2 + 0.04 * np.sin(x * 30.0)", mat: rust}
+  - {group: pipe, mat: pipe, cone: {a: [0, 0.12, 0.7], b: [0.16, 0.12, 1.0], r1: 0.055, r2: 0.05}}
+  - {group: pipe, mat: rust, ellipsoid: {c: [0.07, 0.07, 0.55], r: [0.04, 0.03, 0.04]}}
+  - {group: pipe, mat: glow, cone: {a: [0.08, 0.06, 0.53], b: [0.08, 0.03, 0.1], r1: 0.012, r2: 0.016}}
+  # the gauge, its face punched out
+  - {group: gauge, mat: flange, ellipsoid: {c: [0.2, 0.1, 1.12], r: [0.19, 0.05, 0.19]}}
+  - {group: gauge, mat: hole, ellipsoid: {c: [0.2, 0.06, 1.12], r: [0.14, 0.02, 0.14]}}

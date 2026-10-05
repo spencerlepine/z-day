@@ -1,0 +1,35 @@
+# Duct debris (1x1): a clogged grey-buff furnace filter pad in a bent cardboard frame, dropped where it was
+# torn out of a plenum, a scatter of loose screws and a dust drift round it. Walked over (`box: null`).
+name: filter-pad
+description: A clogged filter pad torn out of a plenum lying on the duct floor, loose screws round it.
+cells: [1, 1]
+foot: [8, 15]
+box: null
+shadow: null
+seed: 1
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.4, threshold: 0.3}}
+
+materials:
+  pad:   {ramp: vent-filter, bands: [-0.3, 0.3]}
+  edge:  {ramp: loot-cardboard-kraft, bands: [-0.3, 0.2, 0.7], priority: 2}
+  grime: {ramp: house-grime, bands: [-0.3, 0.2, 0.7], priority: 2}
+  dust:  {ramp: ruin-dust, bands: [-0.6, -0.2, 0.3]}
+  screw: {ramp: chain-link-steel, bands: [-0.3, 0.2, 0.7], priority: 3}
+
+groups:
+  dust: {k: 0.0}
+  pad: {k: 0.0, join: 0.0}
+  screws: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: dust, mat: dust, ellipsoid: {c: [0.12, 0.3, 0.004], r: [0.3, 0.16, 0.006]}, noise: {amp: 0.01, freq: 12}}
+  - group: pad
+    mat: pad
+    rot: [0, -14, 4]
+    box: {c: [-0.06, 0.58, 0.03], half: [0.3, 0.22, 0.03], radius: 0.01}
+    regions:
+      - {where: "(abs(x + 0.06) > 0.24) | (abs(y - 0.58) > 0.17)", mat: edge}
+      - {where: "np.sin(x * 23 + y * 17) > 0.55", mat: grime}
+  - {group: screws, mat: screw, ellipsoid: {c: [-0.32, 0.2, 0.015], r: [0.03, 0.025, 0.015]}}
+  - {group: screws, mat: screw, ellipsoid: {c: [-0.16, 0.12, 0.015], r: [0.03, 0.025, 0.015]}}
+  - {group: screws, mat: screw, ellipsoid: {c: [0.34, 0.74, 0.015], r: [0.03, 0.025, 0.015]}}

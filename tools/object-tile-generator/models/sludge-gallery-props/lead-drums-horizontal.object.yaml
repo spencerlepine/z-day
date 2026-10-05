@@ -1,0 +1,47 @@
+# The lead-lined drum cluster (2x1): three squat dull-grey lead-lined overpack drums for the hottest
+# sludge, bolted ring lids, a yellow trefoil stencil band round each, huddled on a steel spill pallet.
+# Collides on its footprint. Base for lead-drums-breached-horizontal.
+name: lead-drums-horizontal
+description: Three squat dull-grey lead-lined overpack drums with bolted lids and yellow trefoil bands, on a steel spill pallet.
+cells: [2, 1]
+foot: [16, 14]
+box: [28, 6]
+shadow: {rx: 14, ry: 2.5, dy: -2}
+seed: 1
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.8, threshold: 0.3}}
+
+materials:
+  lead:   {ramp: cabin-iron, bands: [-0.5, -0.1, 0.3]}
+  ring:   {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 2}
+  band:   {ramp: power-drum-yellow, bands: [-0.3, 0.15, 0.6], priority: 3}
+  mark:   {ramp: oil_slick, bands: [-0.3, 0.2, 0.9], priority: 4}
+  pallet: {ramp: payphone-steel, bands: [0.0, 0.4, 0.8]}
+
+groups:
+  pallet: {k: 0.0}
+  drums: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: pallet, mat: pallet, box: {c: [0, 0.24, 0.03], half: [0.9, 0.2, 0.03], radius: 0.01}}
+  - group: drums
+    mat: lead
+    cone: {a: [-0.56, 0.24, -0.3], b: [-0.56, 0.24, 0.8], r1: 0.25, r2: 0.25}
+    regions:
+      - {where: "(abs(z - 0.24) < 0.05)", mat: band}
+      - {where: "(abs(z - 0.24) < 0.03) & (abs(x + 0.56) < 0.04) & (y < 0.1)", mat: mark}
+      - {where: "z > 0.42", mat: ring}
+  - group: drums
+    mat: lead
+    cone: {a: [0.0, 0.26, -0.3], b: [0.0, 0.26, 0.8], r1: 0.25, r2: 0.25}
+    regions:
+      - {where: "(abs(z - 0.24) < 0.05)", mat: band}
+      - {where: "(abs(z - 0.24) < 0.03) & (abs(x) < 0.04) & (y < 0.1)", mat: mark}
+      - {where: "z > 0.42", mat: ring}
+  - group: drums
+    mat: lead
+    cone: {a: [0.56, 0.22, -0.3], b: [0.56, 0.22, 0.8], r1: 0.25, r2: 0.25}
+    regions:
+      - {where: "(abs(z - 0.24) < 0.05)", mat: band}
+      - {where: "(abs(z - 0.24) < 0.03) & (abs(x - 0.56) < 0.04) & (y < 0.08)", mat: mark}
+      - {where: "z > 0.42", mat: ring}
+  - {group: drums, mat: lead, op: subtract, box: {c: [0, 0.24, 0.94], half: [1.2, 0.6, 0.5]}}

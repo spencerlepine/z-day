@@ -58,6 +58,8 @@ export enum InteractableType {
   CELLAR_LADDER = 'cellar_ladder',
   /** A cast-iron street manhole, the way down into a storm drain (`hatchType`). As BUNKER_HATCH. */
   MANHOLE = 'manhole',
+  /** A boarded-up old mine adit in the woods, the way down into the mine (`hatchType`). As CELLAR_HATCH. */
+  MINE_ADIT = 'mine_adit',
   /**
    * MULTI-LEVEL vertical links between an interior and the level above or below it (`CONFIG.interiors.levels`
    * in tools/seed-map-generator), each level its own nested map. TRAPDOOR is a plank hatch in an interior
@@ -78,6 +80,10 @@ export enum InteractableType {
   LADDER_HOLE_DIRT = 'ladder_hole_dirt',
   /** An open utility shaft in a concrete pad with a steel ladder going down. As LADDER_HOLE. */
   LADDER_HOLE_GRATE = 'ladder_hole_grate',
+  /** A surface vent-shaft housing, the way down into the vent crawl network (`hatchType`). As MANHOLE, but standing. */
+  VENT_SHAFT = 'vent_shaft',
+  /** A louvred wall-vent cover in a slot through the north wall, into or out of the vent crawl network. Pried open, then walked into. */
+  WALL_VENT = 'wall_vent',
   /**
    * An invisible area transition: the rectangle a forest border's trail opening hands the player on
    * to the next chunk through. Its size is instance data (`MapInteractable.width` / `height`), so a
@@ -479,6 +485,25 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     tileHeight: 1,
     interactSound: '/sfx/world/door-metal.ogg',
   },
+  /** The woods' old mine adit (models/mine-adit/): CELLAR_HATCH as a timber collar, its boards pried off. */
+  [InteractableType.MINE_ADIT]: {
+    type: InteractableType.MINE_ADIT,
+    durability: 1,
+    minState: MapObjectState.DAMAGED,
+    destroyedBehavior: DestroyedBehavior.PERSIST,
+    removesColliderOnDamage: true,
+    interactAction: InteractAction.ATTACK,
+    hintLabel: 'to open',
+    highlight: true,
+    flat: true,
+    sprites: {
+      [MapObjectState.INTACT]: 'mine-adit-boarded',
+      [MapObjectState.DAMAGED]: 'mine-adit-open',
+    },
+    fallbackColor: { intact: 0x5a4a3a, damaged: 0x16161c },
+    tileHeight: 1,
+    interactSound: '/sfx/world/wood-break.ogg',
+  },
   /** The wooden ladder up out of a cellar: BUNKER_LADDER in wood. */
   [InteractableType.CELLAR_LADDER]: {
     type: InteractableType.CELLAR_LADDER,
@@ -615,6 +640,48 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
       [MapObjectState.DAMAGED]: 'ladder-hole-grate',
     },
     fallbackColor: { intact: 0x505050, damaged: 0x505050 },
+    tileHeight: 1,
+    interactSound: '/sfx/world/door-metal.ogg',
+  },
+  /**
+   * The surface vent-shaft housing (models/vent-links/): MANHOLE as a standing vent stack. Not `flat`, and
+   * its shut frame collides on its foot until the stack is pried off, leaving the open shaft to step into.
+   */
+  [InteractableType.VENT_SHAFT]: {
+    type: InteractableType.VENT_SHAFT,
+    durability: 1,
+    minState: MapObjectState.DAMAGED,
+    destroyedBehavior: DestroyedBehavior.PERSIST,
+    removesColliderOnDamage: true,
+    interactAction: InteractAction.ATTACK,
+    hintLabel: 'to pry open',
+    highlight: true,
+    sprites: {
+      [MapObjectState.INTACT]: 'vent-shaft-closed',
+      [MapObjectState.DAMAGED]: 'vent-shaft-open',
+    },
+    fallbackColor: { intact: 0x666a68, damaged: 0x16161c },
+    tileHeight: 1,
+    interactSound: '/sfx/world/door-metal.ogg',
+  },
+  /**
+   * A wall vent (models/vent-links/) in a north-wall slot, as a level link (`wall-vent`) both ways: the
+   * cover blocks the slot like a shut door until pried off, then the duct mouth is walked into.
+   */
+  [InteractableType.WALL_VENT]: {
+    type: InteractableType.WALL_VENT,
+    durability: 1,
+    minState: MapObjectState.DAMAGED,
+    destroyedBehavior: DestroyedBehavior.PERSIST,
+    removesColliderOnDamage: true,
+    interactAction: InteractAction.ATTACK,
+    hintLabel: 'to pry open',
+    highlight: true,
+    sprites: {
+      [MapObjectState.INTACT]: 'wall-vent-closed',
+      [MapObjectState.DAMAGED]: 'wall-vent-open',
+    },
+    fallbackColor: { intact: 0x666a68, damaged: 0x16161c },
     tileHeight: 1,
     interactSound: '/sfx/world/door-metal.ogg',
   },

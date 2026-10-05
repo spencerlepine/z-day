@@ -20,6 +20,10 @@ Face `kind`: 'flat' (paint + mottle), 'panel' (vertical seams), 'blocks' (4px ru
 'corrugated' (ribbed sheet metal: `seam`, `screw`, `rust`, `rust_amount`), 'patchwork' (scrap sheets,
 and plywood over the corrugated ribs: + `rust_sheet`, `ply`, `grain`, `nail`), 'greenhouse' (glazing:
 `bar` (lit, shaded), `glint`, `algae`, `kick` (kickboard, its bar seam, its top rail)).
+'duct' (galvanised ductwork: `seam`, `lip`, `rivet`, `dust` banked at the foot).
+'rock' (raw cave rock: fractured blocks, fissures, strata, scree at the foot: `fissure`, `strata`, `speck`,
+`scree`); optional cap `rough` (`crevice`, `rim`): lumpy knobs and a ragged crumbling rim.
+'sewer_arch' (a brick barrel vault: a rowlock ring, an `impost` stone course, bowed courses, `slime`, a `tide` line).
 'shelled' (raw concrete under chipped plaster, bullet pocks: `plaster`, `tie`, `pock`; optional `soot` +
 `soot_amount` blackening it toward the top). Optional cap `broken` (`rubble`, `rebar`): a crumbled, rebar-studded top.
 Optional `dado` on 'blocks' (two-tone paint): from face depth `at` down the blocks take its `ramp` /
@@ -442,6 +446,91 @@ MATERIALS = [
                   baseboard=(46, 48, 46), mottle=0.4),
         floor=[(124, 124, 118), (136, 136, 130)],
         weather_spall=(126, 76, 48),
+    ),
+    # Mine / cave rock (mine galleries, caves, collapsed tunnels): raw grey-brown rock hacked out of the hill,
+    # big fractured blocks split by dark fissures, each a lumpy boss lit from above, faint banded strata,
+    # mineral speck, scree banked at the foot; a cap of lumpy knobs and crevices with a ragged, crumbling rim;
+    # a packed dirt-and-gravel floor. Face kind `rock`, cap `rough`. Timber shoring, ore and seeps are decor.
+    dict(
+        name='mine-rock',
+        label='Mine rock',
+        summary='raw grey-brown cave rock in fractured, lumpy blocks split by dark fissures, faint strata, scree at the foot, a crumbling ragged cap, on packed dirt and gravel',
+        outline=[(28, 25, 24)],
+        cap=dict(ramp=[(118, 110, 100), (126, 118, 108)], joints=[], joint=(88, 82, 74),
+                 rough=dict(crevice=(62, 56, 50), rim=(78, 72, 64))),
+        face=dict(kind='rock', ramp=[(110, 102, 92), (94, 87, 79), (102, 95, 85)],
+                  fissure=(46, 41, 38), strata=(126, 112, 92), speck=(150, 144, 132),
+                  scree=[(84, 76, 66), (112, 104, 92), (70, 62, 54), (98, 88, 74)], mottle=0.45),
+        floor=[(92, 80, 66), (100, 88, 72)],
+        weather_tint=(76, 70, 56),
+    ),
+    # Rock-and-concrete tunnel (sludge pipeline galleries, service tunnels, the lab's deep approaches): the
+    # `rock` face, darker and greyer, patched with sprayed shotcrete and rock-bolt plates, drill-hole traces
+    # down the bare rock; a `rough` cap; a gritty grey slab. Face kind `tunnel_rock`.
+    dict(
+        name='tunnel-rock',
+        label='Tunnel rock',
+        summary='blasted dark grey-brown tunnel rock patched with sprayed shotcrete, rock-bolt plates, drill-hole half-barrels, a rough rubbly cap, on a gritty slab',
+        outline=[(26, 25, 24)],
+        cap=dict(ramp=[(108, 104, 98), (116, 112, 106)], joints=[], joint=(82, 78, 74),
+                 rough=dict(crevice=(56, 53, 50), rim=(72, 68, 64))),
+        face=dict(kind='tunnel_rock', ramp=[(96, 90, 82), (82, 77, 70), (89, 83, 76)],
+                  fissure=(42, 39, 37), strata=(110, 102, 90), speck=(140, 136, 128),
+                  shotcrete=(118, 117, 112), bolt=(146, 142, 132), mottle=0.4),
+        floor=[(96, 94, 88), (106, 104, 98)],
+        weather_tint=(70, 66, 58),
+    ),
+    # Ventilation ductwork (the bunker's vent crawl network, 1-tile crawl tunnels): galvanised sheet metal, a
+    # standing flanged seam down each cell's edge with rivets along it, a riveted lap seam across every 16px of
+    # depth, the panel's cross-break crease, banded like a round duct catching the light — dim at the top, a lit
+    # sheen, darkening to the foot — spangle mottle, grey dust banked at the foot. Face kind `duct`. Weathered
+    # twins stain toward oily dust (`weather_tint`).
+    dict(
+        name='duct-steel',
+        label='Duct steel',
+        summary='galvanised sheet-metal ductwork, riveted standing seams and lap joints, a cross-break crease, a cylindrical sheen, dust at the foot, on a sheet-metal duct floor',
+        outline=[(30, 33, 38)],
+        cap=dict(ramp=[(146, 152, 156), (154, 160, 164)], joints=[7, 15], joint=(110, 116, 122)),
+        face=dict(kind='duct', ramp=[(128, 134, 140), (112, 118, 124), (120, 126, 132)],
+                  seam=(62, 66, 74), lip=(166, 172, 178), rivet=(182, 186, 190), dust=(106, 100, 90),
+                  mottle=0.3),
+        floor=[(112, 116, 120), (124, 128, 132)],
+        weather_tint=(104, 92, 74),
+    ),
+    # The sewers' barrel-vaulted brick tunnels (storm drains, the old main line; any culvert, cistern, vaulted
+    # cellar): older red-brown brick under the sewer's grime, the vault springing overhead along the face top —
+    # a rowlock ring of headers on end, darkening as the curve turns away — a dressed stone impost course, then
+    # stretcher courses that bow a pixel mid-cell; slime in the joints, a tide line and a slimed wet foot on a
+    # tall wall. Face kind `sewer_arch`; weathered twins slime over (`weather_tint`). Pairs with `sewer-brick`.
+    dict(
+        name='sewer-brick-arch',
+        label='Sewer brick vault',
+        summary='old red-brown sewer brick springing into a barrel vault, a rowlock arch ring, a stone impost course, bowed courses, slime in the joints, a tide line and slimed foot, on wet stone',
+        outline=[(28, 24, 22)],
+        cap=dict(ramp=[(86, 66, 56), (92, 72, 61)], joints=[3, 7, 11, 15], joint=(58, 46, 40)),
+        face=dict(kind='sewer_arch', ramp=[(106, 74, 60), (90, 62, 50), (98, 68, 55)],
+                  joint=(48, 44, 38), impost=[(126, 120, 106), (104, 98, 86)],
+                  slime=[(74, 92, 48), (104, 126, 64), (52, 64, 36)], tide=(58, 62, 42), mottle=0.45),
+        floor=[(80, 82, 76), (90, 92, 86)],
+        weather_tint=(72, 92, 54),
+    ),
+    # Infested bunker plate (tentacle infection level 3, `CONFIG.infection.walls`; the boss lair's cavern wall): the
+    # `bunker-steel` riveted plate, its welds and seams, overgrown by wet purple-red flesh — membrane sheets grown
+    # down from the ceiling and up from the foot, veins following the plate seams, glistening pustules — the cap
+    # crusted with it; a stained steel deck. Face kind `bunker_infested`, cap `flesh`. Weathered twins bruise.
+    dict(
+        name='bunker-infested',
+        label='Infested bunker plate',
+        summary='riveted olive-grey bunker plate overgrown with wet purple-red flesh, veins along the welded seams, pustules, a flesh-crusted cap, on a stained steel deck',
+        outline=[(30, 20, 26)],
+        cap=dict(ramp=[(104, 100, 94), (112, 106, 100)], joints=[7], joint=(80, 74, 72),
+                 flesh=dict(ramp=[(112, 50, 70), (146, 80, 96)], vein=(62, 24, 40), amount=0.5)),
+        face=dict(kind='bunker_infested', ramp=[(96, 98, 86), (82, 84, 74), (89, 91, 80)],
+                  seam=(50, 50, 46), weld=(118, 116, 108), rivet=(132, 132, 120), bare=(124, 126, 128),
+                  plinth=(72, 72, 64), baseboard=(48, 44, 44), mottle=0.35,
+                  flesh=[(104, 44, 62), (142, 74, 88), (58, 22, 36), (204, 168, 140)]),
+        floor=[(96, 92, 90), (106, 100, 98)],
+        weather_tint=(92, 40, 58),
     ),
 ]
 

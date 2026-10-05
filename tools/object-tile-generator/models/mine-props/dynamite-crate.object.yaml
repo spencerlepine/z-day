@@ -1,0 +1,34 @@
+# An old dynamite crate (1x1): a nailed pine box with rope handles, a faded red warning band round it,
+# its lid nailed shut. A prop, not a container. Collides on its footprint.
+name: dynamite-crate
+description: An old nailed pine dynamite crate with rope handles and a faded red warning band.
+cells: [1, 1]
+foot: [8, 14]
+box: [12, 7]
+shadow: {rx: 6, ry: 2, dy: -2}
+seed: 1
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  pine:  {ramp: cabin-pine, bands: [-0.3, 0.2, 0.7]}
+  seam:  {ramp: farm-fence-stake, bands: [9, 9, 9], priority: 2}
+  band:  {ramp: mine-dynamite, bands: [-0.3, 0.2, 0.7], priority: 2}
+  rope:  {ramp: cabin-burlap, bands: [-0.3, 0.2, 0.7], priority: 3}
+
+groups:
+  box: {k: 0.0}
+  fit: {k: 0.0, join: 0.0}
+
+parts:
+  - group: box
+    mat: pine
+    box: {c: [0, 0.3, 0.18], half: [0.36, 0.24, 0.18], radius: 0.015}
+    regions:
+      - {where: "(abs(z - 0.22) < 0.05) & (z < 0.355)", mat: band}
+      - {where: "(abs(x) < 0.012) & (z > 0.355)", mat: seam}
+      - {where: "(abs(z - 0.12) < 0.008) & (y < 0.07)", mat: seam}
+  # two battens across the lid
+  - {group: fit, mat: pine, box: {c: [-0.22, 0.3, 0.37], half: [0.04, 0.24, 0.015]}}
+  - {group: fit, mat: pine, box: {c: [0.22, 0.3, 0.37], half: [0.04, 0.24, 0.015]}}
+  - {group: fit, mat: rope, box: {c: [-0.375, 0.3, 0.26], half: [0.02, 0.08, 0.02]}}
+  - {group: fit, mat: rope, box: {c: [0.375, 0.3, 0.26], half: [0.02, 0.08, 0.02]}}

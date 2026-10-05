@@ -1,0 +1,72 @@
+# The mounted machine-gun emplacement wrecked (2x2): mg-emplacement-shielded shelled — the top course
+# blown off the front and east side and the sand spilled, the gun knocked off its scorched pintle onto
+# the bags with its barrel bent, one shield wing torn off on the floor. Collides on its footprint.
+name: mg-emplacement-shielded-wrecked
+description: A shelled machine-gun nest, bags burst, the gun knocked off its scorched pintle with a bent barrel, a shield wing torn off.
+cells: [2, 2]
+foot: [16, 30]
+box: [28, 22]
+shadow: {rx: 15, ry: 6, dy: -8}
+seed: 11
+render: {margin: 1, depth_jump: 0.12, inner_lines: "selout", ao: {"strength": 0.9, "threshold": 0.3}}
+
+materials:
+  burlap: {ramp: "tall_grass_dry"}
+  olive:  {ramp: "shipping-container-olive"}
+  sand:   {ramp: "ruin-dust", bands: [-0.3, 0.2, 0.7]}
+  steel:  {ramp: "station-steel", bands: [-0.3, 0.15, 0.6]}
+  shield: {ramp: "mine-cart-paint", bands: [-0.3, 0.15, 0.6]}
+  gun:    {ramp: "radio-panel", bands: [-0.3, 0.2, 0.7], priority: 3}
+  can:    {ramp: "shipping-container-olive", bands: [-0.5, -0.1, 0.45]}
+  brass:  {ramp: "church-brass", bands: [-0.3, 0.2, 0.7], priority: 3}
+  links:  {ramp: "church-brass", bands: [-0.3, 0.2, 0.7], priority: 4}
+  char:   {ramp: "campfire-char", bands: [-0.3, 0.2, 0.7]}
+  rust:   {ramp: "lamp_post_rust"}
+
+groups:
+  bags: {k: 0.0}
+  post: {k: 0.0, join: 0.0}
+  gun: {k: 0.0, join: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  # a horseshoe of khaki and olive sandbags two courses high, open to the south behind the gunner
+  - {group: "bags", mat: "burlap", rot: [0, 0, -3.0], box: {"c": [-0.69, 1.28, 0.09], "half": [0.22, 0.16, 0.085], "radius": 0.084}}
+  - {group: "bags", mat: "burlap", rot: [0, 0, -3.0], box: {"c": [-0.23, 1.28, 0.09], "half": [0.22, 0.16, 0.085], "radius": 0.084}}
+  - {group: "bags", mat: "burlap", rot: [0, 0, 3.0], box: {"c": [0.23, 1.28, 0.09], "half": [0.22, 0.16, 0.085], "radius": 0.084}}
+  - {group: "bags", mat: "burlap", rot: [0, 0, 3.0], box: {"c": [0.69, 1.28, 0.09], "half": [0.22, 0.16, 0.085], "radius": 0.084}}
+  - {group: "bags", mat: "burlap", rot: [0, 0, -3.0], box: {"c": [-0.76, 0.48, 0.09], "half": [0.16, 0.19, 0.085], "radius": 0.084}}
+  - {group: "bags", mat: "burlap", rot: [0, 0, 1.0], box: {"c": [-0.76, 0.88, 0.09], "half": [0.16, 0.19, 0.085], "radius": 0.084}}
+  - {group: "bags", mat: "burlap", rot: [0, 0, -1.0], box: {"c": [0.76, 0.48, 0.09], "half": [0.16, 0.19, 0.085], "radius": 0.084}}
+  - {group: "bags", mat: "burlap", rot: [0, 0, 3.0], box: {"c": [0.76, 0.88, 0.09], "half": [0.16, 0.19, 0.085], "radius": 0.084}}
+  - {group: "bags", mat: "burlap", rot: [0, 0, 1.0], box: {"c": [-0.69, 1.28, 0.23], "half": [0.22, 0.15, 0.085], "radius": 0.084}}
+  - {group: "bags", mat: "burlap", rot: [0, 0, 3.0], box: {"c": [-0.255, 1.28, 0.23], "half": [0.195, 0.15, 0.085], "radius": 0.084}}
+  - {group: "bags", mat: "olive", rot: [0, 0, 1.0], box: {"c": [-0.76, 0.48, 0.23], "half": [0.15, 0.19, 0.085], "radius": 0.084}}
+  - {group: "bags", mat: "olive", rot: [0, 0, 1.0], box: {"c": [-0.76, 0.88, 0.23], "half": [0.15, 0.19, 0.085], "radius": 0.084}}
+  - {group: "bags", mat: "sand", ellipsoid: {"c": [0.45, 1.0, 0.02], "r": [0.32, 0.2, 0.05]}, noise: {"amp": 0.02, "freq": 9}}
+  - {group: "bags", mat: "sand", ellipsoid: {"c": [0.62, 0.45, 0.02], "r": [0.14, 0.24, 0.05]}, noise: {"amp": 0.02, "freq": 9}}
+  # the steel pintle post and its base plate
+  - {group: "post", mat: "char", cone: {"a": [0.0, 0.78, 0.0], "b": [0.0, 0.78, 0.44], "r1": 0.05, "r2": 0.04}}
+  - {group: "post", mat: "char", ellipsoid: {"c": [0.0, 0.78, 0.02], "r": [0.14, 0.12, 0.03]}}
+  # shelled: the top course blown off, sand spilled, the gun knocked off the pintle onto the bags, barrel bent, a shield wing torn off on the floor, scorched
+  - {group: "bits", mat: "char", ellipsoid: {"c": [0.1, 0.62, 0.0], "r": [0.5, 0.36, 0.02]}}
+  - group: "post"
+    mat: "shield"
+    rot: [0, -15, 14]
+    box: {c: [-0.277, 1.022, 0.58], half: [0.17, 0.018, 0.22], radius: 0.01}
+    regions:
+      - {where: "z > 0.76", mat: "steel"}
+  - {group: "bits", mat: "shield", rot: [0, 30, 0], box: {"c": [0.38, 0.28, 0.025], "half": [0.17, 0.2, 0.018], "radius": 0.01}}
+  - {group: "gun", mat: "gun", cone: {"a": [-0.13, 0.801, 0.391], "b": [-0.453, 1.001, 0.37], "r1": 0.075, "r2": 0.07}}
+  - {group: "gun", mat: "gun", cone: {"a": [-0.113, 0.798, 0.461], "b": [-0.402, 0.977, 0.443], "r1": 0.05, "r2": 0.05}}
+  - {group: "gun", mat: "gun", cone: {"a": [-0.453, 1.002, 0.38], "b": [-0.708, 1.196, 0.359], "r1": 0.045, "r2": 0.04}}
+  - {group: "gun", mat: "gun", cone: {"a": [-0.708, 1.196, 0.359], "b": [-0.805, 1.448, 0.262], "r1": 0.04, "r2": 0.035}}
+  - {group: "gun", mat: "gun", cone: {"a": [-0.151, 0.733, 0.418], "b": [-0.063, 0.672, 0.475], "r1": 0.028, "r2": 0.028}}
+  - {group: "gun", mat: "gun", cone: {"a": [-0.076, 0.851, 0.406], "b": [0.022, 0.807, 0.46], "r1": 0.028, "r2": 0.028}}
+  - {group: "bits", mat: "brass", cone: {"a": [0.123, 0.445, 0.02], "b": [0.075, 0.481, 0.02], "r1": 0.018, "r2": 0.018}}
+  - {group: "bits", mat: "brass", cone: {"a": [0.442, 0.444, 0.02], "b": [0.384, 0.458, 0.02], "r1": 0.018, "r2": 0.018}}
+  - {group: "bits", mat: "brass", cone: {"a": [-0.471, 0.279, 0.02], "b": [-0.53, 0.29, 0.02], "r1": 0.018, "r2": 0.018}}
+  - {group: "bits", mat: "brass", cone: {"a": [0.149, 0.541, 0.02], "b": [0.205, 0.561, 0.02], "r1": 0.018, "r2": 0.018}}
+  - {group: "bits", mat: "brass", cone: {"a": [-0.031, 0.148, 0.02], "b": [-0.039, 0.207, 0.02], "r1": 0.018, "r2": 0.018}}
+  - {group: "bits", mat: "brass", cone: {"a": [0.074, 0.008, 0.02], "b": [0.121, 0.046, 0.02], "r1": 0.018, "r2": 0.018}}
+  - {group: "bits", mat: "brass", cone: {"a": [-0.221, 0.55, 0.02], "b": [-0.265, 0.59, 0.02], "r1": 0.018, "r2": 0.018}}

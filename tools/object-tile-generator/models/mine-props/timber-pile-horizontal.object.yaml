@@ -1,0 +1,31 @@
+# A pile of spare mine timbers (2x1): squared pine support beams stacked north-south in two courses,
+# their pale sawn ends facing out so each timber reads. Collides on its footprint.
+name: timber-pile-horizontal
+description: A stack of squared pine mine timbers, spare supports for the tunnel, sawn ends facing out.
+cells: [2, 1]
+foot: [16, 14]
+box: [28, 7]
+shadow: {rx: 14, ry: 2.5, dy: -2}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.7, threshold: 0.3}}
+
+materials:
+  wood:  {ramp: conifer_bark, bands: [-0.4, 0.05, 0.6]}
+  wood2: {ramp: dead_wood, bands: [-0.4, 0.05, 0.6]}
+  end:   {ramp: cut_wood, bands: [-5, 0.5], priority: 1.5}
+
+groups:
+  a: {k: 0.0}
+
+parts:
+  - {group: a, mat: wood2, box: {c: [-0.725, 0.340, 0.120], half: [0.125, 0.26, 0.115], radius: 0.015}, regions: [{where: "y < 0.105", mat: end}]}
+  - {group: a, mat: wood, box: {c: [-0.435, 0.440, 0.120], half: [0.125, 0.26, 0.115], radius: 0.015}, regions: [{where: "y < 0.205", mat: end}]}
+  - {group: a, mat: wood2, box: {c: [-0.145, 0.340, 0.120], half: [0.125, 0.26, 0.115], radius: 0.015}, regions: [{where: "y < 0.105", mat: end}]}
+  - {group: a, mat: wood, box: {c: [0.145, 0.440, 0.120], half: [0.125, 0.26, 0.115], radius: 0.015}, regions: [{where: "y < 0.205", mat: end}]}
+  - {group: a, mat: wood2, box: {c: [0.435, 0.340, 0.120], half: [0.125, 0.26, 0.115], radius: 0.015}, regions: [{where: "y < 0.105", mat: end}]}
+  - {group: a, mat: wood, box: {c: [0.725, 0.440, 0.120], half: [0.125, 0.26, 0.115], radius: 0.015}, regions: [{where: "y < 0.205", mat: end}]}
+  - {group: a, mat: wood, box: {c: [-0.580, 0.440, 0.355], half: [0.125, 0.26, 0.115], radius: 0.015}, regions: [{where: "y < 0.205", mat: end}]}
+  - {group: a, mat: wood2, box: {c: [-0.290, 0.340, 0.355], half: [0.125, 0.26, 0.115], radius: 0.015}, regions: [{where: "y < 0.105", mat: end}]}
+  - {group: a, mat: wood, box: {c: [0.000, 0.440, 0.355], half: [0.125, 0.26, 0.115], radius: 0.015}, regions: [{where: "y < 0.205", mat: end}]}
+  - {group: a, mat: wood2, box: {c: [0.290, 0.340, 0.355], half: [0.125, 0.26, 0.115], radius: 0.015}, regions: [{where: "y < 0.105", mat: end}]}
+  - {group: a, mat: wood, box: {c: [0.580, 0.440, 0.355], half: [0.125, 0.26, 0.115], radius: 0.015}, regions: [{where: "y < 0.205", mat: end}]}

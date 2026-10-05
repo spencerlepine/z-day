@@ -1,0 +1,86 @@
+# The doctor's workstation wrecked (3x1): doctor-workstation-horizontal ransacked — the CRT knocked onto its back
+# with the screen smashed black, the jar shattered and the brain slumped out in a pool of ooze, research
+# papers flung across the desk and the floor, the lamp and mug knocked over. Collides on its foot.
+name: doctor-workstation-wrecked-horizontal
+description: The doctor's desk ransacked, CRT smashed, the brain jar shattered in ooze and papers flung everywhere.
+cells: [3, 1]
+foot: [24, 14]
+box: [44, 5]
+shadow: {rx: 22, ry: 2, dy: -2}
+seed: 2
+render: {margin: 1, depth_jump: 0.06, inner_lines: "selout", ao: {"strength": 0.6, "threshold": 0.3}}
+
+materials:
+  steel:  {ramp: "station-steel", bands: [-0.3, 0.15, 0.6]}
+  top:    {ramp: "medical-epoxy", bands: [-0.3, 0.15, 0.6]}
+  crt:    {ramp: "house-enamel", bands: [-0.3, 0.2, 0.7]}
+  screen: {ramp: "lab-crt-glow", bands: [-0.2, 0.5], priority: 3}
+  dead:   {ramp: "house-screen", bands: [-0.3, 0.2, 0.7], priority: 3}
+  fluid:  {ramp: "lab-fluid", bands: [-0.4, 0.1, 0.6]}
+  glass:  {ramp: "lab-glass", bands: [-0.2, 0.5], priority: 2}
+  brain:  {ramp: "lab-embryo", bands: [-0.4, 0.1, 0.6], priority: 2}
+  fold:   {ramp: "infection-flesh", bands: [-0.3, 0.2, 0.7], priority: 3}
+  cap:    {ramp: "payphone-steel", bands: [-0.3, 0.2, 0.7]}
+  wire:   {ramp: "comms-wire", bands: [-0.2, 0.5], priority: 3}
+  paper:  {ramp: "sign-trailhead-paper", bands: [-0.4, 0.0, 0.5], priority: 2}
+  folder: {ramp: "lab-suitcase-tan", bands: [-0.3, 0.2, 0.7], priority: 2}
+  stamp:  {ramp: "command-stamp", bands: [-0.2, 0.5], priority: 3}
+  film:   {ramp: "clinic-film", bands: [-0.2, 0.5], priority: 3}
+  ink:    {ramp: "military-flag-navy", bands: [-0.3, 0.2, 0.7], priority: 4}
+  mug:    {ramp: "house-porcelain", bands: [-0.3, 0.2, 0.7], priority: 3}
+  ooze:   {ramp: "infection-ooze", bands: [-0.2, 0.5], priority: 2}
+  char:   {ramp: "campfire-char", bands: [-0.3, 0.2, 0.7]}
+  slate:  {ramp: "lair-slate", bands: [-0.4, 0.1, 0.6]}
+  chalk:  {ramp: "house-porcelain", bands: [-0.6, -0.2, 0.3], priority: 3}
+  wood:   {ramp: "church-oak", bands: [-0.3, 0.2, 0.7]}
+  blood:  {ramp: "church-blood", bands: [-0.2, 0.5], priority: 3}
+
+groups:
+  desk: {k: 0.0}
+  top: {k: 0.0, join: 0.0}
+  jar: {k: 0.0, join: 0.0}
+
+parts:
+  # a long grey-green steel desk with an epoxy top
+  - {group: "desk", mat: "top", box: {"c": [0.0, 0.24, 0.36], "half": [1.38, 0.2, 0.025], "radius": 0.01}}
+  - {group: "desk", mat: "steel", box: {"c": [-1.32, 0.24, 0.18], "half": [0.04, 0.17, 0.18]}}
+  - {group: "desk", mat: "steel", box: {"c": [1.32, 0.24, 0.18], "half": [0.04, 0.17, 0.18]}}
+  - group: "desk"
+    mat: "steel"
+    box: {c: [-0.95, 0.27, 0.2], half: [0.3, 0.15, 0.14]}
+    regions:
+      - {where: "abs(z - 0.2) < 0.012", mat: "top"}
+  # ransacked: the CRT knocked on its back with the screen smashed, the jar shattered and the brain slumped in ooze, papers flung, the lamp over
+  - group: "top"
+    mat: "crt"
+    rot: [60, 0, 0]
+    box: {c: [-0.95, 0.27, 0.48], half: [0.17, 0.13, 0.1], radius: 0.03}
+    regions:
+      - {where: "(z > 0.55)", mat: "char"}
+  - {group: "jar", mat: "glass", cone: {"a": [-0.188, 0.301, 0.385], "b": [-0.188, 0.301, 0.419], "r1": 0.04, "r2": 0.02}}
+  - {group: "jar", mat: "glass", cone: {"a": [-0.262, 0.373, 0.385], "b": [-0.262, 0.373, 0.452], "r1": 0.04, "r2": 0.02}}
+  - {group: "jar", mat: "glass", cone: {"a": [-0.365, 0.36, 0.385], "b": [-0.365, 0.36, 0.486], "r1": 0.04, "r2": 0.02}}
+  - {group: "jar", mat: "glass", cone: {"a": [-0.419, 0.272, 0.385], "b": [-0.419, 0.272, 0.419], "r1": 0.04, "r2": 0.02}}
+  - {group: "jar", mat: "glass", cone: {"a": [-0.384, 0.174, 0.385], "b": [-0.384, 0.174, 0.452], "r1": 0.04, "r2": 0.02}}
+  - {group: "jar", mat: "glass", cone: {"a": [-0.285, 0.141, 0.385], "b": [-0.285, 0.141, 0.486], "r1": 0.04, "r2": 0.02}}
+  - {group: "jar", mat: "glass", cone: {"a": [-0.198, 0.198, 0.385], "b": [-0.198, 0.198, 0.419], "r1": 0.04, "r2": 0.02}}
+  - group: "jar"
+    mat: "brain"
+    ellipsoid: {c: [-0.183, 0.208, 0.435], r: [0.104, 0.091, 0.072]}
+    regions:
+      - {where: "(np.sin(x * 70 + np.sin(z * 50) * 1.5) > 0.55) | (np.sin(z * 64 + np.sin(x * 40) * 1.5) > 0.7)", mat: "fold"}
+  - {group: "jar", mat: "ooze", ellipsoid: {"c": [-0.235, 0.182, 0.39], "r": [0.13, 0.078, 0.02]}}
+  - {group: "top", mat: "wire", cone: {"a": [-0.6, 0.34, 0.48], "b": [-0.15, 0.1, 0.39], "r1": 0.02, "r2": 0.02}}
+  - {group: "top", mat: "paper", rot: [0, -8.315340591145521, 0], box: {"c": [0.398, 0.145, 0.39], "half": [0.1, 0.075, 0.006]}}
+  - {group: "top", mat: "paper", rot: [0, -7.872718841194015, 0], box: {"c": [0.313, 0.136, 0.39], "half": [0.1, 0.075, 0.006]}}
+  - {group: "top", mat: "paper", rot: [0, 21.213008200435077, 0], box: {"c": [1.114, 0.312, 0.39], "half": [0.1, 0.075, 0.006]}}
+  - {group: "top", mat: "paper", rot: [0, -17.865388524683983, 0], box: {"c": [0.383, 0.249, 0.39], "half": [0.1, 0.075, 0.006]}}
+  - {group: "top", mat: "paper", rot: [0, -22.84796539368668, 0], box: {"c": [0.331, 0.145, 0.39], "half": [0.1, 0.075, 0.006]}}
+  - {group: "top", mat: "paper", rot: [0, 24.532187736185875, 0], box: {"c": [1.124, 0.319, 0.39], "half": [0.1, 0.075, 0.006]}}
+  - {group: "top", mat: "steel", cone: {"a": [1.0, 0.3, 0.4], "b": [1.28, 0.36, 0.4], "r1": 0.025, "r2": 0.025}}
+  - {group: "top", mat: "mug", cone: {"a": [0.66, 0.36, 0.4], "b": [0.74, 0.3, 0.4], "r1": 0.045, "r2": 0.045}}
+  - {group: "top", mat: "paper", rot: [0, -15.212003416037156, 0], box: {"c": [0.781, -0.021, 0.01], "half": [0.1, 0.06, 0.006]}}
+  - {group: "top", mat: "paper", rot: [0, 28.371868639307777, 0], box: {"c": [0.33, 0.033, 0.01], "half": [0.1, 0.06, 0.006]}}
+  - {group: "top", mat: "paper", rot: [0, 8.468150697590389, 0], box: {"c": [0.988, -0.031, 0.01], "half": [0.1, 0.06, 0.006]}}
+  - {group: "top", mat: "paper", rot: [0, -25.776786060737244, 0], box: {"c": [0.446, 0.011, 0.01], "half": [0.1, 0.06, 0.006]}}
+  - {group: "top", mat: "paper", rot: [0, 34.76706911199264, 0], box: {"c": [-0.069, -0.031, 0.01], "half": [0.1, 0.06, 0.006]}}

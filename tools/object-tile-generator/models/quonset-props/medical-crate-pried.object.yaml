@@ -1,0 +1,35 @@
+# The medical supply crate looted (1x1): medical-crate with its lid wrenched back and the chest
+# emptied but for a few bandage rolls, the rest strewn on the floor in front. Same cell and collider.
+name: medical-crate-pried
+description: The olive medical chest wrenched open and emptied, a few bandage rolls strewn on the floor.
+cells: [1, 1]
+foot: [8, 14]
+box: [14, 7]
+shadow: {rx: 7.5, ry: 2.5, dy: -3}
+seed: 1
+render: {depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  olive:   {ramp: shipping-container-olive, bands: [-0.3, 0.05, 0.6]}
+  inside:  {ramp: shipping-container-olive, bands: [0.5, 0.9, 0.98], priority: 3}
+  panel:   {ramp: church-linen, bands: [-0.3, 0.2, 0.7], priority: 2}
+  cross:   {ramp: fire-hydrant-red, bands: [-0.3, 0.2, 0.7], priority: 3}
+  bandage: {ramp: church-linen, bands: [-0.3, 0.2, 0.7], priority: 4}
+
+groups:
+  box: {k: 0.0}
+  lid: {k: 0.0, join: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  - group: box
+    mat: olive
+    box: {c: [0, 0.3, 0.17], half: [0.42, 0.2, 0.17], radius: 0.02}
+    regions:
+      - {where: "(y < 0.12) & (abs(x) < 0.15) & (abs(z - 0.17) < 0.11)", mat: panel}
+      - {where: "(y < 0.12) & (((abs(x) < 0.035) & (abs(z - 0.17) < 0.08)) | ((abs(x) < 0.1) & (abs(z - 0.17) < 0.03)))", mat: cross}
+  - {group: box, mat: inside, op: subtract, box: {c: [0, 0.3, 0.3], half: [0.38, 0.16, 0.1]}}
+  # lid flung back, standing up against the north edge
+  - {group: lid, mat: olive, box: {c: [0, 0.52, 0.42], half: [0.42, 0.025, 0.2], radius: 0.015}}
+  - {group: bits, mat: bandage, cone: {a: [-0.2, 0.28, 0.24], b: [-0.06, 0.28, 0.24], r1: 0.05, r2: 0.05}}
+  - {group: bits, mat: bandage, cone: {a: [0.2, 0.0, 0.05], b: [0.32, 0.04, 0.05], r1: 0.05, r2: 0.05}}

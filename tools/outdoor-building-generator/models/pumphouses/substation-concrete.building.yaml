@@ -1,25 +1,22 @@
-# Pumphouses family (industrial): a small poured-concrete substation / switch house, 3x3, facade. Formwork-panel
-# walls, a flat gravel roof behind a low parapet with an exhaust fan, a vent stack and an access hatch. Double
-# steel doors (art) with a warning plate on each leaf, louvred steel vents on every wall.
+# Pumphouses family (industrial): a small poured-concrete substation / switch house, 3x3, enterable (south door cell). Formwork-panel
+# walls, a flat gravel roof behind a low parapet with an exhaust fan, a vent stack and an access hatch. A wide
+# steel door with a warning plate, louvred steel vents on every wall.
 name: pumphouses-substation-concrete
-description: Concrete substation house, 3x3, flat gravel roof (vent fan, vent pipe, roof hatch), double steel doors (art only), warning plates, louvred vents.
+description: Concrete substation house, 3x3, flat gravel roof (vent fan, vent pipe, roof hatch), wide steel door, warning plate, louvred vents.
 footprint: [3, 3]
 heights: [1]
-entry: facade
+entry: enter
 seed: 353
 materials: {wall: concrete, roof: roof_gravel, trim: trim_concrete, door: door_metal}
 roof: {type: flat, fascia: 3, parapet: 2, rim: 2}
+door: {x: 17, w: 14, h: 12}
 parts:
-  # double steel doors, west of centre
-  - {box: [7, -1, 0, 27, 1, 14], mat: trim_galv, decal: true, tag: door-frame}
-  - {box: [8, -1, 1, 26, 2, 13], mat: door_metal, subtract: true, tag: door}
-  - {box: [16.5, -1, 1, 17.5, 2.5, 13], mat: trim_galv, decal: true, tag: door-split}
-  # a warning plate on each leaf
-  - {box: [10, 1, 7, 14, 2.5, 10], mat: sign_warning, decal: true, tag: warning-plate}
-  - {box: [20, 1, 7, 24, 2.5, 10], mat: sign_warning, decal: true, tag: warning-plate}
+  # wide steel door frame, a warning plate beside it
+  - {box: [16, -1, 0, 32, 1, 14], mat: trim_galv, decal: true, tag: door-frame}
+  - {box: [8, -1, 6, 13, 0.5, 11], mat: sign_warning, decal: true, tag: warning-plate}
   # louvred vents: front (east of the doors), both ends, back
-  - {box: [31, -1, 4, 43, 0.5, 12], mat: trim_galv, decal: true, tag: vent-frame}
-  - {box: [32, -1, 5, 42, 1, 11], mat: louvre, subtract: true, tag: vent-louvre}
+  - {box: [35, -1, 4, 46, 0.5, 12], mat: trim_galv, decal: true, tag: vent-frame}
+  - {box: [36, -1, 5, 45, 1, 11], mat: louvre, subtract: true, tag: vent-louvre}
   - {box: [47.5, 16, 4, 49, 30, 12], mat: trim_galv, decal: true, tag: vent-frame}
   - {box: [47, 17, 5, 49, 29, 11], mat: louvre, subtract: true, tag: vent-louvre}
   - {box: [-1, 16, 4, 0.5, 30, 12], mat: trim_galv, decal: true, tag: vent-frame}

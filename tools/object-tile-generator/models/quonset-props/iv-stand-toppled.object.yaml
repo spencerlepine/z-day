@@ -1,0 +1,40 @@
+# The IV drip stand knocked over (1x2): iv-stand on its back along the cell, the star base to the south
+# and the hook to the north, the saline bag burst on the floor in a pale puddle. Same cells; the base
+# still collides.
+name: iv-stand-toppled
+description: The IV drip stand knocked over on the floor, its saline bag burst in a pale puddle.
+cells: [1, 2]
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.4, threshold: 0.3}}
+
+materials:
+  chrome: {ramp: payphone-steel, bands: [-0.4, 0.1, 0.6]}
+  wheel:  {ramp: house-plastic, bands: [-0.3, 0.2, 0.7]}
+  bag:    {ramp: cellar-jug-blue, bands: [-0.5, 0.0, 0.5], priority: 3}
+  spill:  {ramp: cellar-jug-blue, bands: [-0.5, -0.1, 0.4], priority: 1}
+
+instances:
+  - foot: [8, 29]
+    box: null
+    seed: 2
+    groups:
+      floor: {k: 0.0}
+    parts:
+      - {group: floor, mat: spill, ellipsoid: {c: [0.2, 1.0, 0.006], r: [0.14, 0.12, 0.006]}, noise: {amp: 0.03, freq: 9, seed: 3}}
+      - {group: floor, mat: bag, rot: [0, 0, 30], box: {c: [0.22, 1.08, 0.025], half: [0.07, 0.1, 0.022], radius: 0.02}}
+  - foot: [8, 28]
+    box: [8, 4]
+    shadow: {rx: 4, ry: 1.5, dy: 0}
+    seed: 1
+    groups:
+      base: {k: 0.0}
+      pole: {k: 0.0, join: 0.0}
+    parts:
+      # star base tipped up on two wheels, the pole lying north
+      - {group: base, mat: chrome, cone: {a: [0, 0, 0.05], b: [0.2, 0.0, 0.05], r1: 0.025, r2: 0.02}}
+      - {group: base, mat: chrome, cone: {a: [0, 0, 0.05], b: [-0.2, 0.0, 0.05], r1: 0.025, r2: 0.02}}
+      - {group: base, mat: chrome, cone: {a: [0, 0, 0.05], b: [0.08, -0.04, 0.24], r1: 0.025, r2: 0.02}}
+      - {group: base, mat: chrome, cone: {a: [0, 0, 0.05], b: [-0.08, -0.04, 0.24], r1: 0.025, r2: 0.02}}
+      - {group: base, mat: wheel, ellipsoid: {c: [0.2, 0.0, 0.03], r: [0.03, 0.03, 0.03]}}
+      - {group: base, mat: wheel, ellipsoid: {c: [-0.2, 0.0, 0.03], r: [0.03, 0.03, 0.03]}}
+      - {group: pole, mat: chrome, cone: {a: [0, 0.02, 0.05], b: [-0.04, 1.5, 0.03], r1: 0.028, r2: 0.025}}
+      - {group: pole, mat: chrome, cone: {a: [-0.19, 1.5, 0.03], b: [0.11, 1.5, 0.03], r1: 0.025, r2: 0.025}}

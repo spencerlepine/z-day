@@ -1,0 +1,42 @@
+# The serving line's tray stack (1x1): a tall stack of stainless compartment mess trays on a low steel
+# dolly, a couple of steel cups on top. Stands at the head of the serving line. Collides on its
+# footprint. Base for tray-stack-scattered.
+name: tray-stack
+description: A stack of stainless compartment mess trays on a low steel dolly, steel cups on top.
+cells: [1, 1]
+foot: [8, 15]
+box: [12, 5]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  frame:  {ramp: station-steel, bands: [-0.5, -0.1, 0.4]}
+  wheel:  {ramp: trash-can-bag, bands: [-0.3, 0.2, 0.7]}
+  tray:   {ramp: trash-can-steel, bands: [-0.3, 0.2, 0.7]}
+  cup:    {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 2}
+
+groups:
+  dolly: {k: 0.0}
+  trays: {k: 0.0, join: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: dolly, mat: wheel, ellipsoid: {c: [-0.24, 0.1, 0.05], r: [0.03, 0.05, 0.05]}}
+  - {group: dolly, mat: wheel, ellipsoid: {c: [0.24, 0.1, 0.05], r: [0.03, 0.05, 0.05]}}
+  - {group: dolly, mat: wheel, ellipsoid: {c: [-0.24, 0.42, 0.05], r: [0.03, 0.05, 0.05]}}
+  - {group: dolly, mat: wheel, ellipsoid: {c: [0.24, 0.42, 0.05], r: [0.03, 0.05, 0.05]}}
+  - {group: dolly, mat: frame, box: {c: [0, 0.26, 0.13], half: [0.32, 0.22, 0.03]}}
+  - {group: dolly, mat: frame, box: {c: [-0.3, 0.26, 0.22], half: [0.02, 0.2, 0.08]}}
+  - {group: dolly, mat: frame, box: {c: [0.3, 0.26, 0.22], half: [0.02, 0.2, 0.08]}}
+  - {group: trays, mat: tray, box: {c: [0, 0.26, 0.300], half: [0.3, 0.2, 0.012], radius: 0.01}}
+  - {group: trays, mat: tray, box: {c: [0, 0.26, 0.335], half: [0.3, 0.2, 0.012], radius: 0.01}}
+  - {group: trays, mat: tray, box: {c: [0, 0.26, 0.370], half: [0.3, 0.2, 0.012], radius: 0.01}}
+  - {group: trays, mat: tray, box: {c: [0, 0.26, 0.405], half: [0.3, 0.2, 0.012], radius: 0.01}}
+  - {group: trays, mat: tray, box: {c: [0, 0.26, 0.440], half: [0.3, 0.2, 0.012], radius: 0.01}}
+  - {group: trays, mat: tray, box: {c: [0, 0.26, 0.475], half: [0.3, 0.2, 0.012], radius: 0.01}}
+  - {group: trays, mat: tray, box: {c: [0, 0.26, 0.510], half: [0.3, 0.2, 0.012], radius: 0.01}}
+  - {group: trays, mat: tray, box: {c: [0, 0.26, 0.545], half: [0.3, 0.2, 0.012], radius: 0.01}}
+  - {group: trays, mat: tray, box: {c: [0, 0.26, 0.580], half: [0.3, 0.2, 0.012], radius: 0.01}}
+  - {group: bits, mat: cup, cone: {a: [-0.1, 0.3, 0.6], b: [-0.1, 0.3, 0.7], r1: 0.045, r2: 0.05}}
+  - {group: bits, mat: cup, cone: {a: [0.12, 0.2, 0.6], b: [0.12, 0.2, 0.7], r1: 0.045, r2: 0.05}}

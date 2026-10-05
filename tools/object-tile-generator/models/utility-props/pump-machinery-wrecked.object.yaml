@@ -1,0 +1,82 @@
+# The pump machinery wrecked (2x2): pump-machinery smashed and leaking — the discharge riser snapped off
+# above the valve (the broken length dropped behind), the valve wheel broken off on the floor, the
+# coupling guard torn off and the shaft bare, the motor's terminal box lid wrenched open, rust up the
+# fins, and grey water spread round the plinth. Same footprint and collider.
+name: pump-machinery-wrecked
+description: The pump machinery wrecked and leaking, the discharge riser snapped off, the valve wheel on the floor, a puddle of grey water spreading round the plinth.
+cells: [2, 2]
+foot: [16, 29]
+box: [28, 10]
+shadow: {rx: 14, ry: 3, dy: -3}
+seed: 1
+render: {margin: 1, depth_jump: 0.06, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  plinth: {ramp: jersey_barrier_concrete, bands: [-0.3, 0.2, 0.7]}
+  grime:  {ramp: jersey_barrier_grime, bands: [-0.3, 0.2, 0.7], priority: 1}
+  motor:  {ramp: utility-pump, bands: [-0.3, 0.15, 0.6]}
+  fin:    {ramp: utility-pump, bands: [0.4, 0.9, 1.3], priority: 2}
+  iron:   {ramp: cabin-iron, bands: [-0.7, -0.2, 0.3]}
+  guard:  {ramp: fire-hydrant-yellow, bands: [-0.3, 0.15, 0.6], priority: 2}
+  pipe:   {ramp: trash-can-steel, bands: [-0.3, 0.2, 0.7]}
+  flange: {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 2}
+  wheel:  {ramp: fire-hydrant-red, bands: [-0.3, 0.2, 0.7], priority: 3}
+  rust:   {ramp: lamp_post_rust, bands: [-0.3, 0.2, 0.7], priority: 1.5}
+  water:  {ramp: utility-water, bands: [-0.3, 0.2], priority: 1}
+  hole:   {ramp: oil_slick, bands: [0.9, 0.95, 0.99], priority: 3}
+
+groups:
+  floor: {k: 0.0}
+  base: {k: 0.0}
+  body: {k: 0.0, join: 0.0}
+  pipes: {k: 0.0, join: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: floor, mat: water, ellipsoid: {c: [0.18, 0.16, 0.0], r: [0.5, 0.16, 0.012]}, noise: {amp: 0.04, freq: 6}}
+  - group: base
+    mat: plinth
+    box: {c: [-0.05, 0.3, 0.07], half: [0.82, 0.3, 0.07], radius: 0.01}
+    regions:
+      - {where: "np.sin(x * 5.3 + 0.7) * np.sin(y * 6.1 + 0.2) > 0.5", mat: grime}
+  # the motor: a finned drum on feet, a terminal box on top, a fan cowl at the west end
+  - group: body
+    mat: motor
+    cone: {a: [-0.62, 0.3, 0.42], b: [-0.34, 0.3, 0.42], r1: 0.26, r2: 0.26}
+    regions:
+      - {where: "(x > -0.56) & (np.floor(x * 20) % 2 == 0)", mat: fin}
+      - {where: "z < 0.3 + 0.08 * np.sin(x * 13.0)", mat: rust}
+  - {group: body, mat: motor, box: {c: [-0.46, 0.3, 0.2], half: [0.24, 0.2, 0.06]}}
+  - group: bits
+    mat: motor
+    box: {c: [-0.46, 0.3, 0.72], half: [0.1, 0.1, 0.06], radius: 0.02}
+    regions:
+      - {where: "z > 0.74", mat: hole}
+  - {group: bits, mat: motor, box: {c: [-0.6, 0.3, 0.82], half: [0.02, 0.1, 0.08]}, rot: [0, 0, 0]}
+  - {group: bits, mat: iron, ellipsoid: {c: [-0.7, 0.3, 0.42], r: [0.06, 0.24, 0.24]}}
+  # the coupling guard
+  - {group: body, mat: flange, cone: {a: [-0.2, 0.3, 0.42], b: [0.1, 0.3, 0.42], r1: 0.04, r2: 0.04}}
+  - {group: floor, mat: guard, box: {c: [-0.28, 0.02, 0.04], half: [0.12, 0.08, 0.04], radius: 0.02}, rot: [0, 0, 20]}
+  # the pump volute: a cast-iron snail on its foot, the suction pipe out its east face
+  - group: body
+    mat: iron
+    ellipsoid: {c: [0.25, 0.3, 0.46], r: [0.16, 0.24, 0.32]}
+    regions:
+      - {where: "z < 0.24 + 0.04 * np.sin(x * 20.0)", mat: rust}
+  - {group: body, mat: iron, box: {c: [0.25, 0.3, 0.2], half: [0.12, 0.2, 0.06]}}
+  - {group: pipes, mat: flange, ellipsoid: {c: [0.42, 0.3, 0.42], r: [0.04, 0.15, 0.15]}}
+  - {group: pipes, mat: pipe, cone: {a: [0.44, 0.3, 0.42], b: [0.74, 0.3, 0.42], r1: 0.11, r2: 0.11}}
+  - {group: pipes, mat: flange, ellipsoid: {c: [0.74, 0.3, 0.42], r: [0.04, 0.15, 0.15]}}
+  # the discharge snapped off above the valve, the wheel broken off and lying on the floor
+  - group: pipes
+    mat: pipe
+    cone: {a: [0.25, 0.3, 0.7], b: [0.25, 0.3, 0.96], r1: 0.09, r2: 0.09}
+    regions:
+      - {where: "z > 0.93", mat: hole}
+  - {group: pipes, mat: flange, ellipsoid: {c: [0.25, 0.3, 0.88], r: [0.15, 0.15, 0.06]}}
+  - {group: bits, mat: rust, cone: {a: [0.25, 0.25, 0.86], b: [0.25, 0.14, 0.86], r1: 0.025, r2: 0.025}}
+  - {group: floor, mat: wheel, ellipsoid: {c: [0.6, 0.02, 0.03], r: [0.18, 0.1, 0.025]}}
+  - {group: floor, mat: wheel, op: subtract, ellipsoid: {c: [0.6, 0.02, 0.03], r: [0.11, 0.06, 0.1]}}
+  - {group: floor, mat: wheel, box: {c: [0.6, 0.02, 0.03], half: [0.15, 0.015, 0.02]}}
+  # the broken-off riser on the floor behind
+  - {group: floor, mat: pipe, cone: {a: [-0.1, 0.66, 0.08], b: [0.4, 0.74, 0.08], r1: 0.08, r2: 0.08}}

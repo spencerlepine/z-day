@@ -1,0 +1,10 @@
+{
+  "name": "buildings-kiosks-doors",
+  "description": "Door frames for the buildings-kiosks sheet: per south-facing variant its door cell closed, open and highlighted, for the door interactable.",
+  "image": "/sprites/tiles/objects/interactable/16x16-buildings-kiosks-doors.png",
+  "size": {
+    "w": 16,
+    "h": 16
+  },
+  "frames": {}
+}

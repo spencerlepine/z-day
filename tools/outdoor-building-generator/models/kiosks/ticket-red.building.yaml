@@ -1,0 +1,29 @@
+# Kiosks family (downtown sidewalks): a '90s ticket / token booth, 1x1, facade. Red-enamelled steel panels under a
+# galvanized ribbed-tin lid overhanging 2 px all round (a `hip` at pitch 0, walls inset 3 px, `extend: -1`, fascia 1:
+# every facing stays a 1x2 sprite). A glazed sales window with a steel pass-through tray, a black sign board above
+# it, small windows in both sides, a steel door in the back.
+name: kiosks-ticket-red
+description: Ticket booth, 1x1 h1, red-painted steel, glazed sales window with a pass tray, black sign board, galvanized tin lid.
+footprint: [1, 1]
+heights: [1]
+entry: facade
+seed: 503
+materials: {wall: kiosk_panel_red, roof: roof_tin_dull, trim: kiosk_trim_red, door: door_metal}
+roof: {type: hip, pitch: 0, overhang: 3, fascia: 1, extend: {north: -1, south: -1, east: -1, west: -1}}
+parts:
+  # steel door in the back wall (walls x 3..13, y 3..13)
+  - {box: [4, 12.5, 0, 12, 14, 14], mat: kiosk_trim_red, decal: true, tag: back-door-frame}
+  - {box: [5, 11, 1, 11, 14, 13], mat: door_metal, subtract: true, tag: back-door}
+features:
+  - {type: window, x: 2, z: 5, w: 6, h: 6, state: intact, conditions: [intact]}
+  - {type: window, x: 2, z: 5, w: 6, h: 6, state: broken, conditions: [abandoned-1, damaged]}
+  - {type: window, x: 2, z: 5, w: 6, h: 6, state: boarded, conditions: [abandoned-2]}
+  - {type: window, x: 2, z: 5, w: 6, h: 6, state: empty, conditions: [burnt]}
+  - {type: awning, x: 3, z: 3, w: 4, depth: 1, h: 1, mat: trim_steel, conditions: [intact, abandoned, damaged]}
+  - {type: sign, x: 1, z: 12, w: 8, h: 2, mat: sign_dark}
+  - {type: window, wall: east, x: center, z: 6, w: 4, h: 5, state: intact, conditions: [intact, abandoned-1]}
+  - {type: window, wall: east, x: center, z: 6, w: 4, h: 5, state: broken, conditions: [abandoned-2, damaged, burnt]}
+  - {type: window, wall: west, x: center, z: 6, w: 4, h: 5, state: intact, conditions: [intact]}
+  - {type: window, wall: west, x: center, z: 6, w: 4, h: 5, state: boarded, conditions: [abandoned]}
+  - {type: window, wall: west, x: center, z: 6, w: 4, h: 5, state: empty, conditions: [damaged, burnt]}
+  - {type: stain, x: 4, y: 4, w: 7, d: 6, conditions: [abandoned, damaged]}

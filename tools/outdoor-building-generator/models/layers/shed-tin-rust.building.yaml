@@ -1,0 +1,17 @@
+# Cross-cutting layers demo: a corrugated tin shed with rust running off the metal under its window
+# bars and sills, an arrow painted on it, moss on the north side of its flat roof.
+name: layers-shed-tin-rust
+description: Tin shed, 3x2, flat roof; rust drips, a painted arrow, north moss.
+footprint: [3, 2]
+heights: [1]
+entry: facade
+seed: 56
+materials: {wall: metal_ribbed, roof: roof_tar, trim: trim_concrete, door: door_metal}
+roof: {type: flat, fascia: 3, parapet: 2, rim: 2}
+door: {x: 6, w: 9, h: 13}
+features:
+  - {type: window, x: 30, z: 4, w: 8, h: 6}
+  - {type: drips, kind: rust, length: 9}
+  - {type: weather, kind: rust_streaks, u0: 18, u1: 28}
+  - {type: paint, glyph: arrow_l, x: 19, z: 4, mat: layer_paint_white}
+  - {type: north_moss}

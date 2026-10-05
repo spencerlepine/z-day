@@ -1,0 +1,41 @@
+# Kiosks family (downtown sidewalks): a '90s street newsstand, 2x1, facade. Green-enamelled steel panels under a
+# green ribbed-tin lid that overhangs the booth 2 px all round (a `hip` at pitch 0, walls inset 3 px, `extend: -1`,
+# fascia 1: every facing stays a 2x2 sprite). The front opens: the top flap propped out over the sales opening,
+# the bottom flap folded down as a counter stacked with papers, magazines clipped up the panels either side.
+# Abandoned: the front let down and padlocked. A steel service door in the back. S / N only (2x2 sprites).
+name: kiosks-newsstand-green
+description: Street newsstand, 2x1 h1, green-painted steel, open sales front (flap up, papers on the counter, magazine racks), green tin lid; shuttered when abandoned.
+footprint: [2, 1]
+heights: [1]
+facings: [S, N]
+entry: facade
+seed: 501
+materials: {wall: kiosk_panel_green, roof: kiosk_roof_green, trim: kiosk_trim_green, door: door_metal}
+roof: {type: hip, pitch: 0, overhang: 3, fascia: 1, extend: {north: -1, south: -1, east: -1, west: -1}}
+parts:
+  # steel service door in the back wall (walls x 3..29, y 3..13)
+  - {box: [17, 12.5, 0, 25, 14, 14], mat: kiosk_trim_green, decal: true, tag: back-door-frame}
+  - {box: [18, 11, 1, 24, 14, 13], mat: door_metal, subtract: true, tag: back-door}
+features:
+  # the sales opening (dark inside); let down in abandoned
+  - {type: window, x: 8, z: 5, w: 10, h: 8, depth: 2, state: empty, conditions: [intact, damaged, burnt]}
+  - {type: sign, x: 7, z: 4, w: 12, h: 10, mat: door_rollup, conditions: [abandoned]}
+  - {type: sign, x: 12, z: 7, w: 2, h: 3, mat: junction_box, conditions: [abandoned]}
+  # flaps: propped up over the opening, folded down as a counter (papers on it when trading)
+  - {type: awning, x: 7, z: 13, w: 12, depth: 2, h: 1, mat: kiosk_flap_green, conditions: [intact, damaged]}
+  - {type: awning, x: 7, z: 4, w: 12, depth: 2, h: 1, mat: kiosk_newsprint, conditions: [intact]}
+  - {type: awning, x: 7, z: 4, w: 12, depth: 2, h: 1, mat: kiosk_flap_green, conditions: [damaged]}
+  # magazine racks clipped up the side panels (two columns either side of the opening)
+  - {type: sign, x: 1, z: 10, w: 2, h: 3, mat: sign_red, conditions: [intact]}
+  - {type: sign, x: 4, z: 10, w: 2, h: 3, mat: sign_mustard, conditions: [intact]}
+  - {type: sign, x: 1, z: 6, w: 2, h: 3, mat: sign_blue, conditions: [intact]}
+  - {type: sign, x: 4, z: 6, w: 2, h: 3, mat: sign_plum, conditions: [intact, damaged]}
+  - {type: sign, x: 1, z: 2, w: 2, h: 3, mat: kiosk_newsprint, conditions: [intact]}
+  - {type: sign, x: 4, z: 2, w: 2, h: 3, mat: sign_green, conditions: [intact]}
+  - {type: sign, x: 20, z: 10, w: 2, h: 3, mat: sign_blue, conditions: [intact, damaged]}
+  - {type: sign, x: 23, z: 10, w: 2, h: 3, mat: sign_red, conditions: [intact]}
+  - {type: sign, x: 20, z: 6, w: 2, h: 3, mat: sign_mustard, conditions: [intact]}
+  - {type: sign, x: 23, z: 6, w: 2, h: 3, mat: kiosk_newsprint, conditions: [intact]}
+  - {type: sign, x: 20, z: 2, w: 2, h: 3, mat: sign_plum, conditions: [intact]}
+  - {type: sign, x: 23, z: 2, w: 2, h: 3, mat: sign_red, conditions: [intact]}
+  - {type: roof_scatter, kinds: [stain, puddle], count: 2, seed: 5, conditions: [abandoned, damaged, burnt]}

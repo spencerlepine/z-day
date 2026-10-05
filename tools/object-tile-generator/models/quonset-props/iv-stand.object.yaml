@@ -1,0 +1,42 @@
+# An IV drip stand (1x2): a tall chrome pole on a five-wheel star base, a T-hook at the top with a
+# half-empty saline bag and its tube hanging down, a clamp halfway. Generic: quonset triage ward,
+# infirmary, clinic, hospital, lab. Only the base collides. Base for iv-stand-toppled.
+name: iv-stand
+description: A chrome IV drip stand on a wheeled star base, a half-empty saline bag hung from its hook.
+cells: [1, 2]
+foot: [8, 28]
+box: [8, 4]
+shadow: {rx: 4, ry: 1.5, dy: 0}
+seed: 1
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.4, threshold: 0.3}}
+
+materials:
+  chrome: {ramp: payphone-steel, bands: [-0.4, 0.1, 0.6]}
+  wheel:  {ramp: house-plastic, bands: [-0.3, 0.2, 0.7]}
+  bag:    {ramp: cellar-jug-blue, bands: [-0.5, 0.0, 0.5], priority: 3}
+  fluid:  {ramp: house-porcelain, bands: [-0.3, 0.2, 0.7], priority: 3}
+  tube:   {ramp: house-porcelain, bands: [-0.3, 0.3, 0.8], priority: 2}
+
+groups:
+  base: {k: 0.0}
+  pole: {k: 0.0, join: 0.0}
+  bag: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: base, mat: chrome, cone: {a: [0, 0, 0.06], b: [0.2, 0.0, 0.03], r1: 0.025, r2: 0.02}}
+  - {group: base, mat: chrome, cone: {a: [0, 0, 0.06], b: [-0.2, 0.0, 0.03], r1: 0.025, r2: 0.02}}
+  - {group: base, mat: chrome, cone: {a: [0, 0, 0.06], b: [0.08, 0.2, 0.03], r1: 0.025, r2: 0.02}}
+  - {group: base, mat: chrome, cone: {a: [0, 0, 0.06], b: [-0.08, 0.2, 0.03], r1: 0.025, r2: 0.02}}
+  - {group: base, mat: chrome, cone: {a: [0, 0, 0.06], b: [0, -0.16, 0.03], r1: 0.025, r2: 0.02}}
+  - {group: base, mat: wheel, ellipsoid: {c: [0.2, 0.0, 0.025], r: [0.03, 0.03, 0.025]}}
+  - {group: base, mat: wheel, ellipsoid: {c: [-0.2, 0.0, 0.025], r: [0.03, 0.03, 0.025]}}
+  - {group: base, mat: wheel, ellipsoid: {c: [0, -0.16, 0.025], r: [0.03, 0.03, 0.025]}}
+  - {group: pole, mat: chrome, cone: {a: [0, 0, 0.05], b: [0, 0, 1.5], r1: 0.028, r2: 0.025}}
+  - {group: pole, mat: chrome, cone: {a: [-0.17, 0, 1.5], b: [0.17, 0, 1.5], r1: 0.025, r2: 0.025}}
+  - {group: pole, mat: chrome, box: {c: [0, 0, 0.8], half: [0.04, 0.04, 0.03], radius: 0.01}}
+  - group: bag
+    mat: bag
+    box: {c: [0.15, -0.03, 1.34], half: [0.075, 0.025, 0.11], radius: 0.03}
+    regions:
+      - {where: "z < 1.3", mat: fluid}
+  - {group: bag, mat: tube, cone: {a: [0.15, -0.03, 1.22], b: [0.15, -0.03, 1.12], r1: 0.03, r2: 0.025}}

@@ -1,0 +1,20 @@
+# Gas station family ('90s independent roadside station). The pump canopy: a flat white slab on four square
+# columns, open underneath, a faded blue brand stripe round the fascia (no readable brand). Conditions are
+# authored per feature (the condition recipes have no walls or parapet to work on).
+name: gas-canopy-blue
+description: Gas station pump canopy, 6x4, white slab on four white columns, faded blue stripe round the fascia.
+blocks:
+  - {rect: [0, 0, 6, 4], kind: canopy, h: 2, thick: 8, inset: 16, post: 5, posts_x: 2, top: gas_canopy_top, fascia: gas_canopy_fascia, stripe: gas_stripe_blue, post_mat: gas_post_white}
+heights: [2]
+entry: facade
+seed: 5102
+materials: {wall: cinder_block, roof: gas_canopy_top, trim: trim_concrete, door: door_metal}
+roof: {type: flat}
+features:
+  - {type: stain, x: 14, y: 30, w: 18, d: 12, conditions: [abandoned, damaged, burnt]}
+  - {type: moss_patch, x: 72, y: 40, w: 14, d: 12, conditions: [abandoned]}
+  - {type: moss_patch, x: 10, y: 8, w: 14, d: 10, conditions: [abandoned-1]}
+  - {type: roof_rocks, x: 66, y: 16, count: 5, conditions: [abandoned-2, damaged]}
+  - {type: puddle, x: 20, y: 12, w: 16, d: 10, conditions: [abandoned-2]}
+  - {type: scrap_sheet, x: 30, y: 34, w: 18, d: 10, mat: scrap_tin, conditions: [damaged]}
+  - {type: char, conditions: [burnt]}

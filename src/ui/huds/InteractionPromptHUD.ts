@@ -21,6 +21,7 @@ import { InteractableSystem } from '../../systems/gameplay/InteractableSystem';
 import { ItemSystem } from '../../systems/gameplay/ItemSystem';
 import { PlacingSystem } from '../../systems/gameplay/PlacingSystem';
 import type { MountedWeaponSystem } from '../../systems/gameplay/MountedWeaponSystem';
+import type { SleepSystem } from '../../systems/gameplay/SleepSystem';
 import { playerHeadAnchor, type TooltipPrompt, worldTooltipSystem } from '../../systems/feedback/WorldTooltipSystem';
 import { menuKeyHint, HintSource, type KeyHint } from '../MenuKeyHintHUD';
 
@@ -42,6 +43,7 @@ export class InteractionPromptHUD {
   private placingSystem: PlacingSystem | null = null;
   private dogSystem: DogSystem | null = null;
   private mountedWeaponSystem: MountedWeaponSystem | null = null;
+  private sleepSystem: SleepSystem | null = null;
   /** This frame's winning prompt, kept so `GameKeyHintHUD` can light its hand from it. */
   private activePrompt: TooltipPrompt | null = null;
 
@@ -60,6 +62,10 @@ export class InteractionPromptHUD {
 
   setMountedWeaponSystem(mountedWeaponSystem: MountedWeaponSystem) {
     this.mountedWeaponSystem = mountedWeaponSystem;
+  }
+
+  setSleepSystem(sleepSystem: SleepSystem) {
+    this.sleepSystem = sleepSystem;
   }
 
   update() {
@@ -119,6 +125,13 @@ export class InteractionPromptHUD {
     const gun = this.mountedWeaponSystem?.getMountableInRange();
     if (gun) {
       return { action: Action.CONSUME, label: '', anchor: gun.anchor };
+    }
+
+    // A bed or sleeping bag in reach. Offered even when the press would be refused (combat,
+    // daylight) — the press then swaps it for the warning.
+    const bed = this.sleepSystem?.getSleepSpotInRange();
+    if (bed) {
+      return { action: Action.ATTACK, label: 'to sleep', anchor: bed.anchor };
     }
 
     // Interactable proximity hint — label comes directly from the def

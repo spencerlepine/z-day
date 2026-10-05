@@ -150,6 +150,25 @@ REPLACEMENTS = {
     # The mausoleum / crypt's own decals (`CONFIG.floorSets.mausoleum`, over the church's `stone-flag`):
     # cobwebs, dust, dried flowers and a wreath; bones, a skull, lid chips and coffin splinters once robbed.
     "crypt-floor-decals": "#4a3c2c",
+    # The field hospital's decals (quonset triage skin; shared: military infirmary, clinic): chalked
+    # triage marks and cot bays, bloody gauze, wrappers, a syringe, an IV bag, an aid-kit lid, blood.
+    "triage-floor-decals": "#4a3c2c",
+    # The warehouse's decals (`CONFIG.floorSets.warehouse`, over `concrete-floor`): painted E-W aisle lines and
+    # hazard stripes, pallet ghosts where stock stood, forklift tracks, shrink wrap, broken pallet boards.
+    "warehouse-floor-decals": "#4a3c2c",
+    # The utility decals (`CONFIG.floorSets['pump-house']`, over concrete; shared: power plant, sewer maintenance
+    # room, bunker generator room): sealed hatches, pipe stubs, a sump, leaks and puddles, scorch marks, tools.
+    "utility-floor-decals": "#4a3c2c",
+    # THE shared medical floors (`CONFIG.floorSets.infirmary`; shared: clinic / small hospital, lab levels): dirty
+    # off-white tile with a grey 8px checker, the same tile checkered olive-drab (the military infirmary), and the
+    # medical decals — painted wayfinding stripes, a blood drag trail, quarantine tape, chemical spills, a floor drain.
+    "medical-tile": "#bcbab0",
+    "medical-tile-olive": "#bcbab0",
+    "medical-floor-decals": "#4a3c2c",
+    # The armory's decals (`CONFIG.floorSets.armory`, over the military concrete): the painted AUTHORIZED
+    # PERSONNEL threshold stripe inside the door, the cage doorway's hazard-striped steel threshold, a
+    # NO SMOKING stencil, a floor arrow, spilled live rounds, stripper clips, grenade pins, an oily rag.
+    "armory-floor-decals": "#4a3c2c",
 }
 # Grayscale (fully desaturated) equivalents using luminance (0.299r+0.587g+0.114b):
 # REPLACEMENTS = {
@@ -191,6 +210,7 @@ VARIANT_COUNT = 4
 #   hole    — a ragged hole of `radius` (min, max): `void` inside, a torn `rim`, `flake` rust round it
 #             (floor-rust decals — see op_hole)
 #   grate   — a square floor drain of `size` px: `rim` collar (`rim_light` upper-left), `slot` rows
+#   pixels  — `draw(x, y)` returns each inner pixel's hex / (hex, alpha) / None (decals; see pixel_ops)
 #   ripples — (animated) `count` short horizontal dashes in `color`, swaying `drift` pixels per
 #             frame along their row and back again (0, 1, 2, 1 for four frames) — a triangle wave,
 #             so the loop has no jump where the last frame meets the first
@@ -290,18 +310,427 @@ CABLE_COIL = cable_parts(cable_ring(6.5, 6.5, 4.1, 5.3) + cable_ring(6.5, 6.5, 1
                          + [(11, 10), (12, 10), (12, 11), (13, 11), (13, 12), (12, 13), (13, 13)],
                          lambda x, y: x + y < 10 and math.hypot(x - 6.5, y - 6.5) > 3.6 or x + y < 12 and math.hypot(x - 6.5, y - 6.5) < 3)
 CABLE_BEND_BLACK = cable_parts(
-    [p for p in cable_ring(0, 13, 7.6, 9.2) if p[1] < 13 and p[0] > 0], lambda x, y: math.hypot(x, y - 13) < 8.3)
+    [p for p in cable_ring(7, 7, 4.0, 5.4) if p[0] >= 7] + [(x, y) for x in range(2, 7) for y in (2, 3, 11, 12)],
+    lambda x, y: y in (2, 11) or x >= 7 and y < 7 and math.hypot(x - 7, y - 7) > 4.7)
 CABLE_BEND_GREY = cable_parts(
-    [p for p in cable_ring(0, 13, 10.2, 11.4) if p[1] < 13 and p[0] > 0], lambda x, y: math.hypot(x, y - 13) < 10.8)
+    [p for p in cable_ring(7, 7, 1.6, 2.6) if p[0] >= 7] + [(x, y) for x in range(1, 7) for y in (5, 9)], lambda x, y: False)
 CABLE_TAPE = [(x, y) for x in range(5, 9) for y in range(3, 12) if not (x == 8 and y in (4, 9))]
 CABLE_TAPED_BLACK = cable_parts([p for p in cable_row(5, range(14), 0.6) if p not in CABLE_TAPE], lambda x, y: (x, y - 1) not in cable_row(5, range(14), 0.6))
 CABLE_TAPED_GREY = cable_parts([p for p in cable_row(10, range(14), 0.6, width=1) if p not in CABLE_TAPE], lambda x, y: False)
 CABLE_JUNCTION_PLATE = [(x, y) for x in range(4, 12) for y in range(3, 10)]
 CABLE_JUNCTION_BLACK = cable_parts(cable_row(5, range(0, 4)), lambda x, y: y == 5)
 CABLE_JUNCTION_GREY = cable_parts(cable_row(8, range(0, 4), width=1), lambda x, y: False)
-CABLE_CUT_BLACK = cable_parts(cable_row(6, list(range(0, 5)) + list(range(9, 14)), 0.5),
+CABLE_CUT_BLACK = cable_parts(cable_row(6, list(range(0, 4)) + list(range(10, 14)), 0.5),
                               lambda x, y: (x, y - 1) not in cable_row(6, range(14), 0.5))
 CABLE_CUT_GREY = cable_parts(cable_row(10, range(14), 0.5, width=1), lambda x, y: False)
+
+# Triage chalk: priority letters, an X, an arrow, scrawled on the slab at (x0, y0) of the cell.
+CHALK_T1 = ("XXXXX..X.", "..X...XX.", "..X....X.", "..X....X.", "..X....X.", "..X....X.", "..X...XXX")
+CHALK_T2 = ("XXXXX.XXX.", "..X......X", "..X......X", "..X....XX.", "..X...X...", "..X...X...", "..X...XXXX")
+CHALK_T3 = ("XXXXX.XXX.", "..X......X", "..X......X", "..X....XX.", "..X......X", "..X......X", "..X...XXX.")
+CHALK_T1_SMALL = ("XXX..X.", ".X..XX.", ".X...X.", ".X...X.", ".X..XXX")
+
+
+def chalk_at(rows, x0, y0):
+    return [(x0 + x, y0 + y) for x, y in glyph(rows, "X")]
+
+
+def chalk_ops(points, alpha=0.82):
+    """A chalk stroke: most pixels firm, every few rubbed faint, so it reads hand-drawn."""
+    faint = [(x, y) for x, y in points if (x * 7 + y * 13) % 5 == 0]
+    return [
+        {"op": "lattice", "color": "#e2e0d6", "alpha": alpha, "spacing": (16, 16), "offset": (0, 0), "stamp": [p for p in points if p not in faint]},
+        {"op": "lattice", "color": "#d4d2c8", "alpha": alpha * 0.5, "spacing": (16, 16), "offset": (0, 0), "stamp": faint},
+    ]
+
+
+CHALK_UNDERLINE = [(x, 12) for x in range(3, 13) if x != 9] + [(2, 13), (13, 11)]
+CHALK_X = sorted({(3 + i, 3 + i) for i in range(10)} | {(12 - i, 3 + i) for i in range(10)} | {(4 + i, 3 + i) for i in range(0, 9, 3)})
+CHALK_ARROW = [(x, 8) for x in range(2, 13)] + [(9, 5), (10, 6), (11, 7), (10, 9), (9, 10), (8, 4), (8, 11)] + [(3, 9), (2, 7)]
+GAUZE = [(x, y) for x in range(4, 11) for y in range(5, 11) if (x, y) not in ((4, 5), (10, 10), (10, 5))] + [(11, 7), (12, 8), (13, 8), (13, 9)]
+GAUZE_BLOOD = [p for p in GAUZE if (p[0] - 7) ** 2 + (p[1] - 7.5) ** 2 <= 4.5 or p in ((9, 9), (10, 9), (5, 6))]
+GAUZE_WEAVE = [p for p in GAUZE if p not in GAUZE_BLOOD and (p[0] + p[1]) % 3 == 0]
+GAUZE_CLOTH = [p for p in GAUZE if p not in GAUZE_BLOOD and p not in GAUZE_WEAVE]
+SYRINGE_BARREL = [(x, y) for x in range(5, 10) for y in (6, 8)] + [(5, 7), (9, 7)]
+SYRINGE_FLUID = [(x, 7) for x in range(6, 9)]
+SYRINGE_STEEL = [(1 + x, 7) for x in range(1, 3)] + [(3, 5), (3, 6), (3, 8), (3, 9), (4, 7)] + [(10, 7), (11, 7), (12, 7), (13, 7)]
+IV_BAG = [(x, y) for x in range(3, 9) for y in range(2, 9) if (x, y) not in ((3, 2), (8, 2), (3, 8), (8, 8))]
+IV_LABEL = [(x, y) for x in range(4, 8) for y in range(4, 6)]
+IV_TUBE = [(6, 9), (6, 10), (7, 11), (8, 12), (9, 12), (10, 11), (11, 10), (12, 10), (13, 11), (13, 12), (12, 13)]
+KIT_LID = [(x, y) for x in range(3, 13) for y in range(4, 11)]
+KIT_CROSS = [(x, 7) for x in range(6, 11)] + [(8, y) for y in range(5, 10)] + [(x, y) for x in (7, 9) for y in (6, 8)]
+KIT_RIM = [(x, y) for x, y in KIT_LID if (x in (3, 12) or y in (4, 10)) and (x, y) not in KIT_CROSS]
+KIT_FACE = [p for p in KIT_LID if p not in KIT_CROSS and p not in KIT_RIM]
+KIT_SHADOW = [(x, 11) for x in range(4, 14)] + [(13, y) for y in range(5, 11)]
+GLOVE = ("..X.X.X..", ".XX.X.X.X", ".XXXXXXX.", "XXXXXXXX.", ".XXXXXX..", "..XXXXX..", "..XXXXX..", "...XXX...")
+SHEARS_BLADE = [(3 + i, 3 + i) for i in range(5)] + [(4 + i, 3 + i) for i in range(4)] + [(12 - i, 3 + i) for i in range(5)]
+SHEARS_HANDLE = [(x, y) for x, y in [(8, 9), (7, 10), (6, 11), (5, 11), (5, 12), (4, 12), (6, 12), (9, 10), (10, 11), (10, 12), (11, 12), (11, 11)]]
+
+# Medical decals: a dropped clipboard and chart, scattered swabs and needle caps, a round floor drain, bloody
+# boot prints, a torn red biohazard bag, a spilled lab reagent.
+CLIPBOARD_CLIP = [(x, y) for x in range(6, 10) for y in (2, 3)]
+CLIPBOARD_LINES = [(x, y) for y in (6, 8, 10) for x in range(6, 10 - (y == 10) * 2)]
+CLIPBOARD_PAPER = [(x, y) for x in range(5, 11) for y in range(5, 12) if (x, y) not in CLIPBOARD_LINES]
+CLIPBOARD = [(x, y) for x in range(4, 12) for y in range(3, 13) if (x, y) not in CLIPBOARD_PAPER + CLIPBOARD_LINES + CLIPBOARD_CLIP]
+CLIPBOARD_SHADOW = [(x, 13) for x in range(5, 13)] + [(12, y) for y in range(4, 13)]
+SWAB_STICKS = [(3, 4), (4, 4), (5, 4), (8, 9), (9, 10), (10, 11), (11, 5), (11, 6), (11, 7), (4, 11), (5, 11), (6, 11)]
+SWAB_TIPS = [(2, 4), (6, 4), (7, 8), (11, 12), (11, 4), (11, 8), (3, 11), (7, 11)]
+NEEDLE_CAPS = [(8, 3), (9, 3), (6, 7), (6, 8), (13, 9), (13, 10), (9, 13), (10, 13)]
+DRAIN = [(x, y) for y in range(16) for x in range(16) if math.hypot(x - 7.5, y - 7.5) <= 4.6]
+DRAIN_RIM = [(x, y) for x, y in DRAIN if math.hypot(x - 7.5, y - 7.5) > 3.4]
+DRAIN_RIM_LIT = [(x, y) for x, y in DRAIN_RIM if x + y < 15]
+DRAIN_RIM = [p for p in DRAIN_RIM if p not in DRAIN_RIM_LIT]
+DRAIN_SLOTS = [(x, y) for x, y in DRAIN if (x, y) not in DRAIN_RIM and y % 2 == 1]
+DRAIN_BARS = [p for p in DRAIN if p not in DRAIN_RIM and p not in DRAIN_SLOTS]
+DRAIN_STAIN = [(x, y) for y in range(16) for x in range(16) if 4.6 < math.hypot(x - 7.5, y - 8.5) <= 6.4 and (x * 7 + y * 3) % 5 and (x, y) not in DRAIN]
+BOOT_PRINT = [(0, 0), (1, 0), (0, 1), (1, 1), (0, 2), (1, 2), (0, 4), (1, 4)]
+BIO_BAG = [(x, y) for y in range(3, 13) for x in range(3, 13) if math.hypot(x - 7.5, (y - 8) * 1.15) <= 5.2]
+BIO_TEAR = [(x, y) for x, y in BIO_BAG if x > 8 and y < 7 and (x + y) % 3]
+BIO_FOLD = [(x, y) for x, y in BIO_BAG if (x, y) not in BIO_TEAR and (x - y) % 5 == 0]
+BIO_SYMBOL = [(7, 6), (8, 6), (6, 8), (6, 9), (9, 8), (9, 9), (7, 8), (8, 8)]
+BIO_FOLD = [p for p in BIO_FOLD if p not in BIO_SYMBOL]
+BIO_BODY = [p for p in BIO_BAG if p not in BIO_TEAR + BIO_FOLD + BIO_SYMBOL]
+BIO_SHADOW = [(x + 1, y + 1) for x, y in BIO_BAG if (x + 1, y + 1) not in BIO_BAG]
+
+# Warehouse decals: a pallet's footprint (three bottom deck boards printed in the dust, a dust ring), forklift
+# tyre lines, a crumpled stretch-wrap sheet, two snapped deck boards.
+PALLET_RECT = [(x, y) for x in range(2, 14) for y in range(3, 13)]
+PALLET_BOARDS = [(x, y) for x, y in PALLET_RECT if y in (3, 4, 7, 8, 11, 12)]
+PALLET_FIELD = [p for p in PALLET_RECT if p not in PALLET_BOARDS]
+PALLET_RING = [(x, y) for x in range(1, 15) for y in range(2, 14)
+               if (x in (1, 14) or y in (2, 13)) and (x * 7 + y * 3) % 5]
+FORKLIFT_TRACKS = [(x, 4 + round(1.4 * math.sin(x / 4.0)) + dy) for x in range(1, 15) for dy in (0, 6)]
+FORKLIFT_SCUFF = [(x, y + 1) for x, y in FORKLIFT_TRACKS if x % 2 == 0]
+WRAP_FILM = [(x, y) for x in range(2, 14) for y in range(4, 13)
+             if ((x - 7.5) ** 2 / 30 + (y - 8) ** 2 / 12) * (0.8 + 0.1 * ((x * 7 + y * 13) % 5)) <= 1] + [(12, 4), (13, 3)]
+WRAP_GLINT = [p for p in WRAP_FILM if (p[0] + 2 * p[1]) % 7 == 0]
+WRAP_FILM = [p for p in WRAP_FILM if p not in WRAP_GLINT]
+WRAP_SHADOW = [(x + 1, y + 1) for x, y in WRAP_FILM + WRAP_GLINT
+               if (x + 1, y + 1) not in WRAP_FILM + WRAP_GLINT and x + 1 < 15 and y + 1 < 15]
+BOARD_A = [(x, 4) for x in range(2, 11)] + [(x, 5) for x in range(2, 12)] + [(x, 6) for x in range(2, 10)]
+BOARD_B = [(x, 9) for x in range(6, 14)] + [(x, 10) for x in range(4, 14)] + [(x, 11) for x in range(5, 14)]
+BOARD_NAILS = [(3, 5), (12, 10), (11, 3)]
+BOARD_LIT = [p for p in BOARD_A + BOARD_B if p[1] in (4, 9) and p not in BOARD_NAILS]
+BOARD_BODY = [p for p in BOARD_A + BOARD_B if p not in BOARD_LIT and p not in BOARD_NAILS]
+BOARD_SHADOW = [(x, y + 1) for x, y in BOARD_A + BOARD_B if (x, y + 1) not in BOARD_A + BOARD_B and y + 1 < 15]
+
+
+def pixel_ops(fn):
+    """One `pixels` op painting a cell pixel by pixel: `fn(x, y)` gives a hex color, a (hex, alpha) pair or
+    None over the cell's inner 14x14 — for the utility decals' machined steel, drawn rather than scattered."""
+    return [{"op": "pixels", "draw": fn}]
+
+
+# Utility decals (pump house, substation; shared: power plant, sewer maintenance room, bunker generator room).
+HAZARD_YELLOW, HAZARD_BLACK = "#c8a43a", "#1c1a18"
+STEEL, STEEL_LIT, STEEL_SHADE, STEEL_RAISED = "#5c6062", "#8a8e8c", "#34373a", "#767a7a"
+RUST, RUST_LIT = "#6a3a1e", "#8a4e28"
+WATER, WATER_DEEP, WATER_GLINT = "#34444c", "#24323a", "#a8c0c8"
+
+
+def tread(x, y):
+    """Diamond tread plate: a raised lit nub on a 4px diagonal grid, its shadow beside it."""
+    if (x + y) % 4 == 0 and (x - y) % 4 == 0 or (x + y) % 4 == 2 and (x - y) % 4 == 2:
+        return STEEL_RAISED
+    if (x + y) % 4 == 1 and (x - y) % 4 == 3 or (x + y) % 4 == 3 and (x - y) % 4 == 1:
+        return "#4c5052"
+    return STEEL
+
+
+def hazard(x, y, step=2):
+    return HAZARD_YELLOW if (x + y) // step % 2 else HAZARD_BLACK
+
+
+def utility_hatch_round(x, y):
+    # A round manhole cover, tread plate, two pry slots, rimmed in a painted hazard ring.
+    d = math.hypot(x - 7.5, y - 7.5)
+    if d > 6.6:
+        return ("#0e0e0c", 0.35) if d <= 7.4 and x + y > 15 else None
+    if d > 5.6:
+        if pixel_hash(x, y, 501) < 0.12:
+            return "#57534c"
+        return HAZARD_YELLOW if int((math.atan2(y - 7.5, x - 7.5) + math.pi) / (math.pi / 6)) % 2 else HAZARD_BLACK
+    if d > 4.6:
+        return STEEL_LIT if x + y < 15 else STEEL_SHADE
+    if y == 7 and x in (4, 5, 10, 11):
+        return "#121212"
+    if pixel_hash(x, y, 502) < 0.03:
+        return RUST
+    return tread(x, y)
+
+
+def utility_hatch_square(x, y):
+    # A square steel hatch on two hinges, tread plate, a handle recess, a hazard-striped border.
+    if x == 14 and 3 <= y <= 14 or y == 14 and 3 <= x <= 14:
+        return ("#0e0e0c", 0.35)
+    if not (1 <= x <= 13 and 1 <= y <= 13):
+        return None
+    if x in (1, 13) or y in (1, 13):
+        return "#57534c" if pixel_hash(x, y, 503) < 0.1 else hazard(x, y)
+    if x in (2, 12) or y in (2, 12):
+        return STEEL_LIT if x == 2 or y == 2 else STEEL_SHADE
+    if y == 3 and x in (4, 5, 9, 10):
+        return "#2a2a2a"
+    if y == 10 and 5 <= x <= 9:
+        return "#121212"
+    if y == 11 and 5 <= x <= 9:
+        return STEEL_RAISED
+    return RUST if pixel_hash(x, y, 504) < 0.03 else tread(x, y)
+
+
+def utility_pipe_stub(x, y, open_=False):
+    # A pipe up through the slab: a bolted flange collar, rust bled into the concrete round it; capped
+    # with a blind flange, or `open_` — cut off, the dark bore weeping water across the floor.
+    cx, cy = 7.0, 7.0
+    d = math.hypot(x - cx, y - cy)
+    n = pixel_hash(x, y, 505 + open_)
+    if open_ and d > 4.8 and x + y > 13 and math.hypot(x - 9, y - 9.5) <= 5.4:
+        return (WATER_GLINT, 0.6) if n < 0.05 else (WATER, 0.5)
+    if d > 4.8:
+        return (RUST, 0.38) if d <= 6.4 and n < 0.4 else ("#0e0e0c", 0.35) if d <= 5.8 and x + y > 15 else None
+    bolt = any(round(cx + 4 * math.cos(a)) == x and round(cy + 4 * math.sin(a)) == y for a in (0.79, 2.36, 3.93, 5.5))
+    if d > 3.2:
+        if bolt:
+            return "#2e3032"
+        return ("#7c807e" if x + y < 14 else "#4a4e50") if n > 0.1 else RUST
+    if open_:
+        if d > 2.2:
+            return STEEL_LIT if x + y < 14 else "#4a4e50"
+        return WATER_GLINT if (x, y) == (6, 6) else "#0a0a0a"
+    if d > 2.4:
+        return "#3e5a6a" if x + y < 14 else "#2a3e4a"
+    return "#4e6e7e" if (x, y) != (7, 7) else "#2a2c2e"
+
+
+CONDUIT_PATH = [(round(2 + 7.5 * t + 1.5 * math.sin(t * 5)), round(13 - 8.5 * t)) for t in (i / 24 for i in range(25))]
+
+
+def utility_cable_floor(x, y):
+    # A cable bundle rising out of a floor conduit collar, the leads curling off south-west.
+    d = math.hypot(x - 10.5, y - 4.5)
+    if d <= 3.4:
+        if d > 2.4:
+            return "#7c807e" if x + y < 15 else "#4a4e50"
+        return "#0a0a0a" if d > 1.4 else "#1c1c1e"
+    near = min(math.hypot(x - px, y - py) for px, py in CONDUIT_PATH)
+    grey = min(math.hypot(x - px - 1.6, y - py - 0.6) for px, py in CONDUIT_PATH if px < 9)
+    if near <= 1.1:
+        return "#3c3c42" if pixel_hash(x, y, 507) < 0.3 else "#1c1c1e"
+    if grey <= 0.75 and x > 2:
+        return "#70726f"
+    if near <= 1.8 and y > 2:
+        return ("#0e0e0c", 0.35)
+    return None
+
+
+def utility_sump(x, y):
+    # A round sump pit, a steel grate over standing water, wet slab round it.
+    d = math.hypot(x - 7.5, y - 7.5)
+    n = pixel_hash(x, y, 508)
+    if d > 5.8:
+        return (WATER_DEEP, 0.3) if d <= 7.2 and n < 0.55 else None
+    if d > 4.8:
+        return STEEL_LIT if x + y < 15 else STEEL_SHADE
+    if y % 2 == 0:
+        return "#4c4e4c" if n > 0.12 else RUST
+    return WATER_GLINT if n < 0.08 else WATER_DEEP if n < 0.5 else "#1a262c"
+
+
+def utility_drip_puddle(x, y):
+    # A puddle under a dripping pipe: a wet centre and the rings a fresh drip sends out.
+    d = math.hypot(x - 7.5, y - 8)
+    if d <= 2.2:
+        return (WATER_GLINT, 0.7) if (x, y) == (7, 7) else (WATER, 0.6)
+    if 3.4 <= d <= 4.1 or 5.6 <= d <= 6.2 and pixel_hash(x, y, 509) < 0.6:
+        return (WATER_GLINT, 0.32) if x + y < 15 else (WATER, 0.4)
+    if d <= 5.4:
+        return (WATER, 0.26)
+    return None
+
+
+def utility_scorch(x, y):
+    # An electrical burn: a black core, scorch spokes flung outward, a melted copper bead.
+    d = math.hypot(x - 7.5, y - 7.5)
+    n = pixel_hash(x, y, 510)
+    if (x, y) in ((8, 7), (7, 9)):
+        return "#c07a3a"
+    if d <= 2.2:
+        return ("#0a0808", 0.88)
+    if d <= 4.2 * (0.8 + 0.4 * n):
+        return ("#14110e", 0.62)
+    a = (math.atan2(y - 7.5, x - 7.5) + math.pi) / (2 * math.pi) * 9
+    if d <= 6.6 and abs(a - round(a)) < 0.1 + 0.08 * n:
+        return ("#14110e", 0.42)
+    if d <= 6.6 and n < 0.06:
+        return ("#8a8680", 0.6)
+    return None
+
+
+HOSE = cable_parts(cable_ring(6.5, 6.5, 3.9, 5.4) + cable_ring(6.5, 6.5, 1.4, 2.6)
+                   + [(11, 9), (12, 9), (11, 10), (12, 10), (12, 11), (13, 11)],
+                   lambda x, y: x + y < 10 and math.hypot(x - 6.5, y - 6.5) > 3.6 or x + y < 12 and math.hypot(x - 6.5, y - 6.5) < 3)
+
+
+def utility_wrench(x, y):
+    # A dropped open-end spanner lying corner to corner.
+    handle = 0 <= x - 4 <= 6 and (x + y) in (14, 15)
+    jaw = 1.8 <= math.hypot(x - 11.5, y - 3.5) <= 3.0 and not (x - 11.5 > 0 and y - 3.5 < 0 and abs((x - 11.5) + (y - 3.5)) < 1.6)
+    ring = 1.0 <= math.hypot(x - 3.4, y - 11.6) <= 2.2
+    if handle or jaw or ring:
+        return "#d4d8dc" if x + y < 14 and not ring or (x, y) == (2, 11) else "#a0a4a8"
+    if 5 <= x <= 11 and x + y == 16:
+        return ("#0e0e0c", 0.35)
+    return None
+
+
+# Armory decals (`CONFIG.floorSets.armory`; shared: police armory, bunker armory, gun shop back room).
+BRASS, BRASS_LIT, BRASS_SHADE, COPPER = "#b8903a", "#dcb860", "#86662a", "#b0683a"
+STENCIL_RED, STENCIL_YELLOW = "#a8261e", "#d4a822"
+# A 3x5 stencil font (N 4 wide) for the AUTHORIZED PERSONNEL stripe.
+STENCIL_FONT = {
+    "A": (".X.", "X.X", "XXX", "X.X", "X.X"), "U": ("X.X", "X.X", "X.X", "X.X", "XXX"),
+    "T": ("XXX", ".X.", ".X.", ".X.", ".X."), "H": ("X.X", "X.X", "XXX", "X.X", "X.X"),
+    "O": ("XXX", "X.X", "X.X", "X.X", "XXX"), "R": ("XX.", "X.X", "XX.", "X.X", "X.X"),
+    "I": ("XXX", ".X.", ".X.", ".X.", "XXX"), "Z": ("XXX", "..X", ".X.", "X..", "XXX"),
+    "E": ("XXX", "X..", "XX.", "X..", "XXX"), "D": ("XX.", "X.X", "X.X", "X.X", "XX."),
+    "P": ("XX.", "X.X", "XX.", "X..", "X.."), "S": (".XX", "X..", ".X.", "..X", "XX."),
+    "N": ("X..X", "XX.X", "X.XX", "X..X", "X..X"), "L": ("X..", "X..", "X..", "X..", "XXX"),
+}
+
+
+def stencil_text(text, x0, y0):
+    """The pixels of `text` in STENCIL_FONT from (x0, y0), one blank column between letters."""
+    pts = []
+    for ch in text:
+        rows = STENCIL_FONT[ch]
+        pts += [(x0 + x, y0 + y) for x, y in glyph(rows, "X")]
+        x0 += len(rows[0]) + 1
+    return pts
+
+
+def stencil_width(text):
+    return sum(len(STENCIL_FONT[ch][0]) + 1 for ch in text) - 1
+
+
+def round_at(x0, y0, vertical=False):
+    """One live cartridge 5px long, 2px thick (brass case, copper tip east / north), its shadow below."""
+    px = {}
+    for k in range(5):
+        for t in range(2):
+            x, y = (x0 + t, y0 + k) if vertical else (x0 + k, y0 + t)
+            tip = k == 0 if vertical else k == 4
+            px[(x, y)] = COPPER if tip else BRASS_LIT if t == 0 else BRASS_SHADE if k == (4 if vertical else 0) else BRASS
+    for (x, y) in list(px):
+        if (x, y + 1) not in px:
+            px.setdefault((x, y + 1), ("#0e0e0c", 0.35))
+    return px
+
+
+LOOSE_ROUNDS = {}
+for _x, _y, _v in ((2, 3, False), (9, 2, True), (5, 8, False), (11, 8, True), (2, 12, False)):
+    LOOSE_ROUNDS.update(round_at(_x, _y, _v))
+
+
+def armory_loose_rounds(x, y):
+    # Live rifle rounds spilled from a split carton (not spent brass: copper tips on).
+    return LOOSE_ROUNDS.get((x, y))
+
+
+def armory_stripper_clip(x, y):
+    # A stripper clip of five rounds dropped on its side, the steel clip across their bases.
+    if 3 <= x <= 11 and x % 2 == 1 and 3 <= y <= 9:
+        return COPPER if y <= 4 else BRASS_LIT if x == 3 or y == 5 else BRASS
+    if 2 <= x <= 12 and 10 <= y <= 11:
+        return STEEL_LIT if y == 10 else STEEL_SHADE
+    if 3 <= x <= 13 and y == 12 or x == 12 and 4 <= y <= 9 and x % 2 == 0:
+        return ("#0e0e0c", 0.35)
+    return None
+
+
+def armory_grenade_pins(x, y):
+    # Two pulled grenade pins (ring + split pin) and a thrown spoon — someone used them in here.
+    for cx, cy, px0, px1, py in ((4.0, 4.0, 6, 10, 4), (10.5, 9.0, 4, 8, 9)):
+        if 1.2 <= math.hypot(x - cx, y - cy) <= 2.3:
+            return "#c4c8cc" if y < cy else "#8a8e92"
+        if px0 <= x <= px1 and y == py and abs(x - cx) > 2:
+            return "#a0a4a8"
+    if 3 <= x <= 11 and y == 12 + (1 if x >= 9 else 0):
+        return "#7a8050" if x < 6 else "#5e6340"
+    if 3 <= x <= 11 and y == 13 + (1 if x >= 9 else 0) and y <= 14:
+        return ("#0e0e0c", 0.3)
+    return None
+
+
+def armory_oil_rag(x, y):
+    # A rifle-cleaning rag balled up in a pool of gun oil, a glint on the oil.
+    n = pixel_hash(x, y, 530)
+    rag = math.hypot((x - 9.5) / 1.2, y - 8.5) <= 3.4 + 0.8 * n
+    if rag:
+        return "#5a5040" if n < 0.22 else "#d0c8b6" if x + y < 17 else "#a8a090"
+    d = math.hypot(x - 6, y - 7)
+    if (x, y) == (4, 5):
+        return ("#a8b0b0", 0.6)
+    if d <= 5.4 * (0.82 + 0.3 * n):
+        return ("#141008", 0.55 if d < 3.5 else 0.38)
+    return None
+
+
+def armory_anchor_bolts(x, y):
+    # Where a weapon rack was unbolted and dragged off: four sheared anchor bolts, rust bled round them,
+    # its paler footprint and two drag scrapes.
+    n = pixel_hash(x, y, 531)
+    for bx, by in ((3, 4), (11, 4), (3, 10), (11, 10)):
+        if bx <= x <= bx + 1 and by <= y <= by + 1:
+            return STEEL_LIT if (x, y) == (bx, by) else STEEL_SHADE
+        if bx - 1 <= x <= bx + 2 and by - 1 <= y <= by + 2 and n < 0.6:
+            return (RUST, 0.5)
+    if y in (12, 13) and 4 <= x <= 13 and n > 0.3 and (x + y) % 3:
+        return ("#141210", 0.3)
+    if 2 <= x <= 13 and 3 <= y <= 12:
+        return ("#b8b2a2", 0.13)
+    return None
+
+
+def armory_ammo_carton(x, y):
+    # A flattened, torn olive ammo carton, its stencil lines, a corner ripped off.
+    if 2 <= x <= 12 and 3 <= y <= 11 and not (x + (11 - y) >= 18):
+        if y == 3 or x == 2:
+            return "#7e8050"
+        if y == 11 or x == 12:
+            return "#4a4c30"
+        if y in (5, 6) and 4 <= x <= 10 and (x - 4) % 4 != 3:
+            return "#1c1a18"
+        if y == 8 and 4 <= x <= 8:
+            return "#d4a822"
+        return "#62643e"
+    if 3 <= x <= 13 and y == 12 and x + 0 < 13:
+        return ("#0e0e0c", 0.32)
+    if (x, y) in ((12, 12), (13, 11)):
+        return "#7e8050"
+    return None
+
+
+def armory_no_smoking(x, y):
+    # A NO SMOKING roundel stenciled on the slab: red ring and bar over a white cigarette, paint scuffed.
+    d = math.hypot(x - 7.5, y - 7.5)
+    n = pixel_hash(x, y, 532)
+    if n < 0.07:
+        return None
+    if 5.2 <= d <= 6.6 or d < 5.2 and abs((x - 7.5) - (y - 7.5)) <= 0.8:
+        return (STENCIL_RED, 0.82)
+    if 3 <= x <= 12 and 7 <= y <= 8:
+        return ("#c07a3a", 0.85) if x <= 4 else ("#d04a20", 0.85) if x == 12 else ("#e0dcd0", 0.85)
+    return None
+
+
+def armory_floor_arrow(x, y):
+    # A yellow stencil arrow painted on the slab, pointing north to the way out.
+    n = pixel_hash(x, y, 533)
+    head = 2 <= y <= 7 and abs(x - 7.5) <= (y - 2) + 0.5
+    shaft = 8 <= y <= 13 and 6 <= x <= 9
+    if (head or shaft) and n > 0.08:
+        return (STENCIL_YELLOW, 0.8 if n > 0.3 else 0.55)
+    return None
 
 VARIANTS = {
     # Dock planks: board rows 0-2 / 4-6 / 8-10 / 12-14, the water-dark gaps on rows 3, 7, 11, 15 (PATTERNS).
@@ -847,6 +1276,51 @@ VARIANTS = {
             {"op": "specks", "color": "#2e2a1a", "alpha": 0.4, "count": 3, "stamps": [DOT]},
         ],
     ],
+    "medical-tile": [
+        # 1 — black gurney-wheel and heel scuffs
+        [
+            {"op": "specks", "color": "#1e1e1c", "alpha": 0.45, "count": 3, "stamps": [DASH_H, [(0, 0), (1, 0), (2, 0)], ANTI]},
+            {"op": "specks", "color": "#5a5a54", "alpha": 0.5, "count": 2, "stamps": [DIAG, DASH_H]},
+        ],
+        # 2 — a cracked tile, grime worked into the crack
+        [
+            {"op": "crack", "color": "#5e5c54", "count": 1, "length": (7, 10), "branches": (1, 1), "branch_length": (2, 3)},
+            {"op": "specks", "color": "#2a2622", "alpha": 0.35, "count": 2, "stamps": [DOT]},
+        ],
+        # 3 — floor wax and mop water gone yellow
+        [
+            {"op": "blotch", "color": "#8a7a3a", "alpha": 0.24, "count": 1, "radius": (3, 5)},
+            {"op": "specks", "color": "#6a5a28", "alpha": 0.35, "count": 3, "stamps": [DOT]},
+        ],
+        # 4 — an old brown stain mopped round, never out
+        [
+            {"op": "blotch", "color": "#4a2a1a", "alpha": 0.26, "count": 1, "radius": (3, 5)},
+            {"op": "blotch", "color": "#3a1a10", "alpha": 0.2, "count": 1, "radius": (1, 2)},
+            {"op": "pebbles", "fill": "#4a4a44", "light": "#6a6a62", "shadow": "#1e1e1a", "count": 1, "size": [(2, 1)]},
+        ],
+    ],
+    "medical-tile-olive": [
+        # 1 — black heel scuffs and boot mud
+        [
+            {"op": "specks", "color": "#1e1e18", "alpha": 0.5, "count": 3, "stamps": [DASH_H, [(0, 0), (1, 0), (2, 0)], ANTI]},
+            {"op": "specks", "color": "#3a2e1e", "alpha": 0.4, "count": 2, "stamps": [DOT, DASH_H]},
+        ],
+        # 2 — a chipped tile corner showing the black mastic
+        [
+            {"op": "pebbles", "fill": "#2a2a22", "light": "#3a3a2e", "shadow": "#1a1a14", "count": 1, "size": [(2, 1), (3, 2)]},
+            {"op": "crack", "color": "#5a5a4a", "count": 1, "length": (4, 6), "branches": (0, 1), "branch_length": (2, 2)},
+        ],
+        # 3 — grime-yellowed traffic patch
+        [
+            {"op": "blotch", "color": "#7a6a2a", "alpha": 0.26, "count": 1, "radius": (3, 5)},
+            {"op": "specks", "color": "#3a3420", "alpha": 0.4, "count": 3, "stamps": [DOT]},
+        ],
+        # 4 — a dried rust-brown stain, iodine or worse
+        [
+            {"op": "blotch", "color": "#5a2a14", "alpha": 0.28, "count": 1, "radius": (3, 5)},
+            {"op": "specks", "color": "#3a1408", "alpha": 0.5, "count": 3, "stamps": [DOT, DASH_V]},
+        ],
+    ],
     "bath-tile": [
         # 1 — a cracked tile
         [
@@ -1291,6 +1765,21 @@ PATTERNS = {
         {"op": "weave", "color": ("shade", 0.88), "chance": 0.08, "salt": 201},
         {"op": "weave", "color": ("mix", "#8a8a5a", 0.35), "chance": 0.04, "salt": 202},
         {"op": "grid", "size": 8, "color": ("shade", 0.76), "light": ("shade", 1.05)},
+    ],
+    # Institutional medical tile: dirty off-white 8px tiles checkered with grey, grimy dark grout, a
+    # yellowed grime speckle.
+    "medical-tile": [
+        {"op": "checker", "size": 8, "color": ("mix", "#7e807a", 0.5)},
+        {"op": "weave", "color": ("shade", 0.92), "chance": 0.07, "salt": 211},
+        {"op": "weave", "color": ("mix", "#8a7a48", 0.3), "chance": 0.05, "salt": 212},
+        {"op": "grid", "size": 8, "color": ("mix", "#3e3a30", 0.6), "light": ("shade", 1.04)},
+    ],
+    # The same dirty white tile checkered olive-drab — the military infirmary's trim.
+    "medical-tile-olive": [
+        {"op": "checker", "size": 8, "color": ("mix", "#5e6340", 0.78)},
+        {"op": "weave", "color": ("shade", 0.9), "chance": 0.08, "salt": 213},
+        {"op": "weave", "color": ("mix", "#7a6a38", 0.3), "chance": 0.06, "salt": 214},
+        {"op": "grid", "size": 8, "color": ("mix", "#2e2e22", 0.6), "light": ("shade", 1.04)},
     ],
     "bath-tile": [
         {"op": "grid", "size": 4, "color": ("shade", 0.84), "light": ("shade", 1.03)},
@@ -1786,12 +2275,16 @@ DECALS = {
         ("oil_slick", {"span": (2, 2), "draw": "oil_slick"}),
     ]},
     # Auto repair shop service pit (floor-garage is full): a covered 1x3 north-south pit laid whole by
-    # `stamps` — visual only, no fall or collision (no MULTI-LEVEL yet).
+    # `stamps` — visual only, no fall or collision (no MULTI-LEVEL yet). Then the motor pool's trench drain.
     "floor-garage-pit": {"columns": 3, "cells": [
         # 0-2 — steel grate panels over the pit, a hazard-striped lip round it
         ("service_pit", {"span": (1, 3), "draw": "service_pit"}),
         # 3-5 — the top panel slid off onto the middle one: the dark pit and the ladder's top rungs
         ("service_pit_open", {"span": (1, 3), "draw": "service_pit_open"}),
+        # 6-8 — an east-west trench drain, west cap / repeating middle / east cap, laid by `lines`
+        ("trench_drain_ew", {"span": (3, 1), "draw": "trench_drain_ew"}),
+        # 9-11 — the same drain silted up, leaves and sludge in the slots, a bar bent loose
+        ("trench_drain_ew_clogged", {"span": (3, 1), "draw": "trench_drain_ew_clogged"}),
     ]},
     # Storefront floor decals (retail floors, stock rooms; reused by kiosk, gun shop, diner): the
     # entry doormats (3x1 spans laid inside the front door by `doormat` in CONFIG.floorSets), shop
@@ -2298,8 +2791,11 @@ DECALS = {
         ("cable_run_ew_taped", {"span": (3, 1), "draw": "cable_run_ew_taped"}),
         # 35 — a coiled black lead, its tail trailing off
         ("cable_coil", cable_ops(CABLE_COIL, "#1c1c1e", "#3c3c42")),
-        # 36 — a black and a grey cable bending round a corner
-        ("cable_bend", cable_ops(CABLE_BEND_GREY, "#4c4e50", "#70726f") + cable_ops(CABLE_BEND_BLACK, "#1c1c1e", "#3c3c42")),
+        # 36 — slack black and grey leads doubled back on themselves, plugs on the black one's ends
+        ("cable_bend", cable_ops(CABLE_BEND_GREY, "#4c4e50", "#70726f") + cable_ops(CABLE_BEND_BLACK, "#1c1c1e", "#3c3c42") + [
+            {"op": "lattice", "color": "#8a8c88", "spacing": (16, 16), "offset": (1, 1), "stamp": [(0, 3), (1, 3), (0, 12), (1, 12)]},
+            {"op": "lattice", "color": "#b0b2ae", "spacing": (16, 16), "offset": (1, 1), "stamp": [(0, 2), (1, 2), (0, 11), (1, 11)]},
+        ]),
         # 37 — a short run taped down with a strip of silver tape
         ("cable_taped", cable_ops(CABLE_TAPED_BLACK, "#1c1c1e", "#3c3c42") + cable_ops(CABLE_TAPED_GREY, "#4c4e50", "#70726f") + [
             {"op": "lattice", "color": "#9a9c96", "spacing": (16, 16), "offset": (1, 1), "stamp": [(x, y) for x, y in CABLE_TAPE if y not in (3, 11)]},
@@ -2317,9 +2813,287 @@ DECALS = {
         ]),
         # 39 — a severed lead, copper frayed out of both ends
         ("cable_cut", cable_ops(CABLE_CUT_BLACK, "#1c1c1e", "#3c3c42") + cable_ops(CABLE_CUT_GREY, "#4c4e50", "#70726f") + [
-            {"op": "lattice", "color": "#c07a3a", "spacing": (16, 16), "offset": (1, 1), "stamp": [(5, 6), (6, 5), (5, 7), (8, 6), (7, 8), (8, 7)]},
-            {"op": "lattice", "color": "#e0a060", "spacing": (16, 16), "offset": (1, 1), "stamp": [(6, 7), (7, 5)]},
+            {"op": "lattice", "color": "#c07a3a", "spacing": (16, 16), "offset": (1, 1), "stamp": [(4, 6), (5, 5), (4, 7), (9, 6), (9, 7), (8, 8)]},
+            {"op": "lattice", "color": "#e0a060", "spacing": (16, 16), "offset": (1, 1), "stamp": [(6, 4), (5, 7), (8, 6), (7, 9)]},
         ]),
+    ]},
+    # Triage floor decals (quonset field hospital; shared: military infirmary, clinic): chalked
+    # priority marks, an X, an arrow, the 2x1 / 1x2 chalked cot bay laid by `stamps`; bloody gauze,
+    # wrappers, a syringe, an empty IV bag, a red-cross kit lid, iodine, blood, pills, gloves, shears.
+    "triage-floor-decals": {"columns": 5, "cells": [
+        # 0-2 — chalked triage priority, T1 / T2 / T3, underlined
+        ("chalk_t1", chalk_ops(chalk_at(CHALK_T1, 3, 3) + CHALK_UNDERLINE)),
+        ("chalk_t2", chalk_ops(chalk_at(CHALK_T2, 3, 3) + CHALK_UNDERLINE)),
+        ("chalk_t3", chalk_ops(chalk_at(CHALK_T3, 3, 3) + CHALK_UNDERLINE)),
+        # 3 — a big chalk X, someone past saving
+        ("chalk_x", chalk_ops(CHALK_X)),
+        # 4 — a chalk arrow pointing east, the way to the next bay
+        ("chalk_arrow", chalk_ops(CHALK_ARROW)),
+        # 5 — a wad of blood-soaked gauze
+        ("bloody_gauze", [
+            {"op": "lattice", "color": "#7a1410", "spacing": (16, 16), "offset": (0, 0), "stamp": GAUZE_BLOOD},
+            {"op": "lattice", "color": "#e6e2d6", "spacing": (16, 16), "offset": (0, 0), "stamp": GAUZE_CLOTH},
+            {"op": "lattice", "color": "#c8c2b4", "spacing": (16, 16), "offset": (0, 0), "stamp": GAUZE_WEAVE},
+            {"op": "specks", "color": "#4a0c0a", "alpha": 0.7, "count": 2, "stamps": [DOT]},
+        ]),
+        # 6 — torn bandage wrappers, white paper with a red stripe
+        ("bandage_wrappers", [
+            {"op": "pebbles", "fill": "#e4e0d6", "light": "#f4f2ec", "shadow": "#3a3830", "count": 3, "size": [(3, 2), (4, 2), (2, 3)]},
+            {"op": "specks", "color": "#b02a24", "count": 3, "stamps": [DASH_H, DOT]},
+        ]),
+        # 7 — a used syringe, a drop of blood still in the barrel
+        ("syringe", [
+            {"op": "lattice", "color": "#0e0e0c", "alpha": 0.35, "spacing": (16, 16), "offset": (0, 0), "stamp": [(x, 9) for x in range(5, 11)]},
+            {"op": "lattice", "color": "#c8d4d8", "alpha": 0.85, "spacing": (16, 16), "offset": (0, 0), "stamp": SYRINGE_BARREL},
+            {"op": "lattice", "color": "#8a1a14", "spacing": (16, 16), "offset": (0, 0), "stamp": SYRINGE_FLUID},
+            {"op": "lattice", "color": "#9a9c9e", "spacing": (16, 16), "offset": (0, 0), "stamp": SYRINGE_STEEL},
+            {"op": "specks", "color": "#d8782a", "count": 1, "stamps": [DASH_H]},
+        ]),
+        # 8 — an empty IV bag, its tubing trailing off
+        ("iv_bag", [
+            {"op": "lattice", "color": "#c4ccd0", "alpha": 0.7, "spacing": (16, 16), "offset": (0, 0), "stamp": [p for p in IV_BAG if p not in IV_LABEL]},
+            {"op": "lattice", "color": "#eceae4", "spacing": (16, 16), "offset": (0, 0), "stamp": IV_LABEL},
+            {"op": "lattice", "color": "#b8c4c8", "alpha": 0.85, "spacing": (16, 16), "offset": (0, 0), "stamp": IV_TUBE},
+        ]),
+        # 9 — the lid off an aid kit, a red cross on white
+        ("aid_kit_lid", [
+            {"op": "lattice", "color": "#0e0e0c", "alpha": 0.4, "spacing": (16, 16), "offset": (0, 0), "stamp": KIT_SHADOW},
+            {"op": "lattice", "color": "#e8e6de", "spacing": (16, 16), "offset": (0, 0), "stamp": KIT_FACE},
+            {"op": "lattice", "color": "#a8a69e", "spacing": (16, 16), "offset": (0, 0), "stamp": KIT_RIM},
+            {"op": "lattice", "color": "#b8221c", "spacing": (16, 16), "offset": (0, 0), "stamp": KIT_CROSS},
+        ]),
+        # 10 — a spilled iodine stain, orange-brown
+        ("iodine_stain", [
+            {"op": "blotch", "color": "#8a3e10", "alpha": 0.5, "count": 1, "radius": (3, 4)},
+            {"op": "specks", "color": "#6a2c0a", "alpha": 0.65, "count": 3, "stamps": [DOT, DASH_H]},
+        ]),
+        # 11 — a dark pool of blood where someone lay
+        ("blood_pool", [
+            {"op": "blotch", "color": "#5a0c0a", "alpha": 0.65, "count": 1, "radius": (4, 5)},
+            {"op": "specks", "color": "#3a0806", "alpha": 0.75, "count": 3, "stamps": [DOT, DASH_V, DASH_H]},
+        ]),
+        # 12 — blood spatter
+        ("blood_spatter", [
+            {"op": "specks", "color": "#5a0c0a", "alpha": 0.8, "count": 8, "stamps": [DOT, DOT, DASH_H, DIAG]},
+            {"op": "specks", "color": "#7a1a14", "alpha": 0.7, "count": 3, "stamps": [DOT]},
+        ]),
+        # 13 — spilled pills and a tipped orange bottle
+        ("pills", [
+            {"op": "pebbles", "fill": "#c8701e", "light": "#e8a050", "shadow": "#2a1a0a", "count": 1, "size": [(2, 3), (3, 2)]},
+            {"op": "specks", "color": "#eceae2", "count": 5, "stamps": [DOT]},
+            {"op": "specks", "color": "#d8c860", "count": 2, "stamps": [DOT]},
+        ]),
+        # 14 — a discarded blue nitrile glove
+        ("glove", [
+            {"op": "lattice", "color": "#0e0e0c", "alpha": 0.3, "spacing": (16, 16), "offset": (0, 0), "stamp": [(4 + x, 12) for x in range(3, 6)]},
+            {"op": "lattice", "color": "#6a90bc", "spacing": (16, 16), "offset": (0, 0), "stamp": [(4 + x, 4 + y) for x, y in glyph(GLOVE, "X")]},
+            {"op": "specks", "color": "#7a1410", "alpha": 0.6, "count": 1, "stamps": [DOT]},
+        ]),
+        # 15 — trauma shears dropped open
+        ("shears", [
+            {"op": "lattice", "color": "#b4b8bc", "spacing": (16, 16), "offset": (0, 0), "stamp": SHEARS_BLADE},
+            {"op": "lattice", "color": "#2a2a2c", "spacing": (16, 16), "offset": (0, 0), "stamp": SHEARS_HANDLE},
+        ]),
+        # 16-17 — 2x1: a cot bay outlined in chalk, T1 chalked in its corner
+        ("chalk_zone", {"span": (2, 1), "draw": "chalk_zone"}),
+        # 18-19 — 1x2: the same bay north-south
+        ("chalk_zone_ns", {"span": (1, 2), "draw": "chalk_zone"}),
+    ]},
+    # Medical floor decals (military infirmary; shared: clinic / small hospital, lab levels): the painted blue
+    # wayfinding stripe 1x3 / 3x1 laid by `lines`, a 2x1 blood drag trail by `stamps`, red-and-white quarantine
+    # floor tape 3x1 by `lines` (`first`: across the room's north row), a spilled reagent, bloody boot prints,
+    # a dropped clipboard, swabs and needle caps, a torn biohazard bag, a round floor drain. Gauze, syringes,
+    # pills, gloves and blood pools stay on `triage-floor-decals`.
+    "medical-floor-decals": {"columns": 5, "cells": [
+        # 0-2 — a blue painted wayfinding stripe, north end / middle / south end
+        ("direction_stripe", {"span": (1, 3), "draw": "direction_stripe"}),
+        # 3-5 — the stripe east-west, west end / middle / east end
+        ("direction_stripe_ew", {"span": (3, 1), "draw": "direction_stripe_ew"}),
+        # 6-8 — east-west, scuffed by gurney wheels and boots
+        ("direction_stripe_ew_worn", {"span": (3, 1), "draw": "direction_stripe_ew_worn"}),
+        # 9-11 — red-and-white quarantine tape stuck across the floor, peeling, west end / middle / east end
+        ("quarantine_tape_ew", {"span": (3, 1), "draw": "quarantine_tape_ew"}),
+        # 12-13 — 2x1: a long smeared blood trail where someone was dragged, handprint smudges at the west end
+        ("blood_trail", {"span": (2, 1), "draw": "blood_trail"}),
+        # 14 — a spilled lab reagent, a sickly green-yellow sheen and an etched rim (lab breadcrumb)
+        ("chemical_spill", [
+            {"op": "blotch", "color": "#3a3e14", "alpha": 0.4, "count": 1, "radius": (4, 5)},
+            {"op": "blotch", "color": "#8a9a2a", "alpha": 0.45, "count": 1, "radius": (2, 3)},
+            {"op": "specks", "color": "#c8dc5a", "alpha": 0.8, "count": 3, "stamps": [DOT, DASH_H]},
+            {"op": "specks", "color": "#1e2008", "alpha": 0.5, "count": 3, "stamps": [DOT]},
+        ]),
+        # 15 — bloody boot prints
+        ("bloody_footprints", [
+            {"op": "specks", "color": "#5a0c0a", "alpha": 0.7, "count": 3, "stamps": [BOOT_PRINT]},
+            {"op": "specks", "color": "#4a0c0a", "alpha": 0.4, "count": 3, "stamps": [BOOT_PRINT, DOT]},
+        ]),
+        # 16 — a dropped clipboard, a patient chart still clipped to it
+        ("clipboard", [
+            {"op": "lattice", "color": "#0e0e0c", "alpha": 0.35, "spacing": (16, 16), "offset": (0, 0), "stamp": CLIPBOARD_SHADOW},
+            {"op": "lattice", "color": "#7a5a34", "spacing": (16, 16), "offset": (0, 0), "stamp": CLIPBOARD},
+            {"op": "lattice", "color": "#e6e2d4", "spacing": (16, 16), "offset": (0, 0), "stamp": CLIPBOARD_PAPER},
+            {"op": "lattice", "color": "#6a6a66", "spacing": (16, 16), "offset": (0, 0), "stamp": CLIPBOARD_LINES},
+            {"op": "lattice", "color": "#b4b8bc", "spacing": (16, 16), "offset": (0, 0), "stamp": CLIPBOARD_CLIP},
+        ]),
+        # 17 — scattered cotton swabs and orange needle caps
+        ("swabs_caps", [
+            {"op": "lattice", "color": "#d8d4c8", "spacing": (16, 16), "offset": (0, 0), "stamp": SWAB_STICKS},
+            {"op": "lattice", "color": "#f4f2ec", "spacing": (16, 16), "offset": (0, 0), "stamp": SWAB_TIPS},
+            {"op": "lattice", "color": "#d8782a", "spacing": (16, 16), "offset": (0, 0), "stamp": NEEDLE_CAPS},
+            {"op": "specks", "color": "#7a1410", "alpha": 0.6, "count": 1, "stamps": [DOT]},
+        ]),
+        # 18 — a torn red biohazard bag, its trefoil half rubbed off
+        ("biohazard_bag", [
+            {"op": "lattice", "color": "#0e0e0c", "alpha": 0.35, "spacing": (16, 16), "offset": (0, 0), "stamp": BIO_SHADOW},
+            {"op": "lattice", "color": "#a82a20", "spacing": (16, 16), "offset": (0, 0), "stamp": BIO_BODY},
+            {"op": "lattice", "color": "#7a1a14", "spacing": (16, 16), "offset": (0, 0), "stamp": BIO_FOLD},
+            {"op": "lattice", "color": "#1e1a18", "spacing": (16, 16), "offset": (0, 0), "stamp": BIO_SYMBOL},
+            {"op": "lattice", "color": "#2a1410", "alpha": 0.7, "spacing": (16, 16), "offset": (0, 0), "stamp": BIO_TEAR},
+        ]),
+        # 19 — a round floor drain, a dark stain ring round it
+        ("floor_drain", [
+            {"op": "lattice", "color": "#2a2418", "alpha": 0.3, "spacing": (16, 16), "offset": (0, 0), "stamp": DRAIN_STAIN},
+            {"op": "lattice", "color": "#5a5c5a", "spacing": (16, 16), "offset": (0, 0), "stamp": DRAIN_RIM},
+            {"op": "lattice", "color": "#9a9c98", "spacing": (16, 16), "offset": (0, 0), "stamp": DRAIN_RIM_LIT},
+            {"op": "lattice", "color": "#0e0c0a", "spacing": (16, 16), "offset": (0, 0), "stamp": DRAIN_SLOTS},
+            {"op": "lattice", "color": "#4a4c4a", "spacing": (16, 16), "offset": (0, 0), "stamp": DRAIN_BARS},
+        ]),
+    ]},
+    # Utility floor decals (pump house / substation; shared: power plant, sewer maintenance room, bunker
+    # generator room). The hatches are sealed, visual only (no MULTI-LEVEL ladder down); the 2x2 by `stamps`.
+    "utility-floor-decals": {"columns": 5, "cells": [
+        # 0 — a round manhole cover, tread plate, in a painted hazard ring
+        ("hatch_round", pixel_ops(utility_hatch_round)),
+        # 1 — a square hinged steel hatch, hazard-striped border
+        ("hatch_square", pixel_ops(utility_hatch_square)),
+        # 2 — a pipe up through the slab, capped with a blind flange, rust bled round its collar
+        ("pipe_stub", pixel_ops(utility_pipe_stub)),
+        # 3 — the same pipe cut off, its open bore weeping water
+        ("pipe_stub_open", pixel_ops(lambda x, y: utility_pipe_stub(x, y, open_=True))),
+        # 4 — cables rising out of a floor conduit collar
+        ("cable_floor", pixel_ops(utility_cable_floor)),
+        # 5 — a sump pit: a steel grate over standing water
+        ("sump_grate", pixel_ops(utility_sump)),
+        # 6 — a puddle of leaked water, a glint on it
+        ("water_puddle", [
+            {"op": "blotch", "color": WATER, "alpha": 0.45, "count": 1, "radius": (4, 5)},
+            {"op": "blotch", "color": WATER_DEEP, "alpha": 0.35, "count": 1, "radius": (2, 3)},
+            {"op": "specks", "color": WATER_GLINT, "alpha": 0.6, "count": 2, "stamps": [DASH_H, DOT]},
+        ]),
+        # 7 — a drip puddle, rings spreading from a fresh drop
+        ("drip_puddle", pixel_ops(utility_drip_puddle)),
+        # 8 — rust streaks run off a leaking fitting
+        ("rust_stain", [
+            {"op": "blotch", "color": RUST, "alpha": 0.3, "count": 1, "radius": (2, 3)},
+            {"op": "specks", "color": RUST, "alpha": 0.5, "count": 3,
+             "stamps": [[(0, y) for y in range(5)], [(0, y) for y in range(4)] + [(1, 4), (1, 5)], [(0, y) for y in range(6)]]},
+            {"op": "specks", "color": RUST_LIT, "alpha": 0.6, "count": 3, "stamps": [DOT, DASH_V]},
+        ]),
+        # 9 — a green coolant spill
+        ("coolant_spill", [
+            {"op": "blotch", "color": "#2e7a5e", "alpha": 0.45, "count": 1, "radius": (3, 5)},
+            {"op": "blotch", "color": "#3a9a74", "alpha": 0.35, "count": 1, "radius": (1, 2)},
+            {"op": "specks", "color": "#8ad0b0", "alpha": 0.6, "count": 2, "stamps": [DOT, DASH_H]},
+        ]),
+        # 10 — a green-brown sludge leak, bubbles on it
+        ("sludge_leak", [
+            {"op": "blotch", "color": "#3e3a1e", "alpha": 0.55, "count": 1, "radius": (3, 5)},
+            {"op": "blotch", "color": "#4e5224", "alpha": 0.45, "count": 1, "radius": (2, 3)},
+            {"op": "specks", "color": "#2a2612", "alpha": 0.7, "count": 3, "stamps": [DOT, DASH_H]},
+            {"op": "specks", "color": "#6a6e34", "alpha": 0.8, "count": 3, "stamps": [DOT]},
+        ]),
+        # 11 — an electrical burn: black core, scorch spokes, a melted copper bead
+        ("scorch_mark", pixel_ops(utility_scorch)),
+        # 12 — a coiled green rubber hose, its brass nozzle
+        ("coiled_hose", cable_ops(HOSE, "#34442e", "#566a4a") + [
+            {"op": "lattice", "color": "#b8903a", "spacing": (16, 16), "offset": (1, 1), "stamp": [(13, 12), (14, 12), (13, 13)]},
+        ]),
+        # 13 — loose bolts, nuts and washers
+        ("bolts_washers", [
+            {"op": "specks", "color": "#9a9a94", "count": 2, "stamps": [[(0, 0), (1, 0), (2, 0), (0, 1), (2, 1), (0, 2), (1, 2), (2, 2)]]},
+            {"op": "pebbles", "fill": "#6a6a68", "light": "#a8a8a2", "shadow": "#1a1814", "count": 3, "size": [(1, 1), (2, 1), (1, 2)]},
+            {"op": "specks", "color": "#5a5a58", "count": 2, "stamps": [[(0, 0), (1, 0), (0, 1), (1, 1)]]},
+        ]),
+        # 14 — a dropped open-end spanner
+        ("wrench", pixel_ops(utility_wrench)),
+        # 15 — concrete grit and dust
+        ("grit", [
+            {"op": "blotch", "color": "#8a8478", "alpha": 0.2, "count": 2, "radius": (3, 5)},
+            {"op": "specks", "color": "#a49e92", "alpha": 0.7, "count": 8, "stamps": [DOT, DOT, DASH_H]},
+            {"op": "pebbles", "fill": "#7e7a72", "light": "#9a968e", "shadow": "#2a2824", "count": 2, "size": [(1, 1), (2, 1)]},
+        ]),
+        # 16-19 — 2x2: a big sealed maintenance hatch, locking wheel, weld beads, a keep-clear hazard ring
+        ("maintenance_hatch", {"span": (2, 2), "draw": "maintenance_hatch"}),
+    ]},
+    # Warehouse floor decals (shared: factory floor, loading docks, big-box stock rooms). The painted aisle
+    # line and hazard stripe are 3x1 east-west SPANs (west end, repeating middle, east end) laid by `lines`
+    # (`axis: 'ew'`); the 2x2 pallet ghost by `stamps`.
+    "warehouse-floor-decals": {"columns": 5, "cells": [
+        # 0-2 — a wide safety-yellow aisle line, west end / middle / east end
+        ("aisle_line_ew", {"span": (3, 1), "draw": "aisle_line_ew"}),
+        # 3-5 — the same, ground down by forklift tyres
+        ("aisle_line_ew_worn", {"span": (3, 1), "draw": "aisle_line_ew_worn"}),
+        # 6-8 — a yellow-and-black diagonal hazard stripe (dock edge, keep-clear lane)
+        ("hazard_stripe_ew", {"span": (3, 1), "draw": "hazard_stripe_ew"}),
+        # 9-11 — the same, chipped and faded
+        ("hazard_stripe_ew_worn", {"span": (3, 1), "draw": "hazard_stripe_ew_worn"}),
+        # 12-15 — 2x2: the pale clean ghost of a pallet that stood there for years, a dust ring round it
+        ("pallet_ghost", {"span": (2, 2), "draw": "pallet_ghost"}),
+        # 16 — a single pallet's shadow, its deck boards printed in the dust
+        ("pallet_shadow", [
+            {"op": "lattice", "color": "#24221c", "alpha": 0.32, "spacing": (16, 16), "offset": (0, 0), "stamp": PALLET_RING},
+            {"op": "lattice", "color": "#b4ae9e", "alpha": 0.2, "spacing": (16, 16), "offset": (0, 0), "stamp": PALLET_FIELD},
+            {"op": "lattice", "color": "#c8c2b2", "alpha": 0.24, "spacing": (16, 16), "offset": (0, 0), "stamp": PALLET_BOARDS},
+            {"op": "specks", "color": "#24221c", "alpha": 0.3, "count": 2, "stamps": [DOT]},
+        ]),
+        # 17 — forklift tracks: two narrow solid-rubber tyre lines swinging through
+        ("forklift_tracks", [
+            {"op": "lattice", "color": "#141210", "alpha": 0.34, "spacing": (16, 16), "offset": (0, 0), "stamp": FORKLIFT_TRACKS},
+            {"op": "lattice", "color": "#141210", "alpha": 0.18, "spacing": (16, 16), "offset": (0, 0), "stamp": FORKLIFT_SCUFF},
+        ]),
+        # 18 — a crumpled sheet of stretch wrap, glinting
+        ("shrink_wrap", [
+            {"op": "lattice", "color": "#0e0e0c", "alpha": 0.18, "spacing": (16, 16), "offset": (0, 0), "stamp": WRAP_SHADOW},
+            {"op": "lattice", "color": "#d6dcde", "alpha": 0.42, "spacing": (16, 16), "offset": (0, 0), "stamp": WRAP_FILM},
+            {"op": "lattice", "color": "#f2f6f6", "alpha": 0.75, "spacing": (16, 16), "offset": (0, 0), "stamp": WRAP_GLINT},
+        ]),
+        # 19 — a pallet stomped apart: two snapped deck boards, nails, splinters
+        ("pallet_boards", [
+            {"op": "lattice", "color": "#0e0e0c", "alpha": 0.35, "spacing": (16, 16), "offset": (0, 0), "stamp": BOARD_SHADOW},
+            {"op": "lattice", "color": "#9a7e56", "spacing": (16, 16), "offset": (0, 0), "stamp": BOARD_BODY},
+            {"op": "lattice", "color": "#b89a6c", "spacing": (16, 16), "offset": (0, 0), "stamp": BOARD_LIT},
+            {"op": "lattice", "color": "#5a5a58", "spacing": (16, 16), "offset": (0, 0), "stamp": BOARD_NAILS},
+            {"op": "specks", "color": "#8a6e48", "count": 3, "stamps": [DIAG, DASH_H, ANTI]},
+        ]),
+    ]},
+    # Armory floor decals (shared: police armory, bunker armory, gun shop back room). The AUTHORIZED
+    # PERSONNEL stripe is a 3x1 east-west SPAN laid inside the front door by `doormat`; the cage threshold a
+    # 3x1 (west end, repeating middle, east end) laid across a partition doorway by `thresholds`.
+    "armory-floor-decals": {"columns": 5, "cells": [
+        # 0-2 — a yellow AUTHORIZED PERSONNEL stripe stenciled in black, hazard-ticked ends
+        ("authorized_stripe_ew", {"span": (3, 1), "draw": "authorized_stripe_ew"}),
+        # 3-5 — the same, boot-worn through in the middle, chipped and grimed
+        ("authorized_stripe_ew_worn", {"span": (3, 1), "draw": "authorized_stripe_ew_worn"}),
+        # 6-8 — a riveted steel threshold strip painted in yellow-and-black hazard bands
+        ("cage_threshold_ew", {"span": (3, 1), "draw": "cage_threshold_ew"}),
+        # 9-11 — the same, the paint chipped to bare steel
+        ("cage_threshold_ew_worn", {"span": (3, 1), "draw": "cage_threshold_ew_worn"}),
+        # 12 — a stenciled NO SMOKING roundel
+        ("no_smoking", pixel_ops(armory_no_smoking)),
+        # 13 — a yellow stencil arrow pointing north, to the way out
+        ("floor_arrow", pixel_ops(armory_floor_arrow)),
+        # 14 — live rifle rounds spilled loose
+        ("loose_rounds", pixel_ops(armory_loose_rounds)),
+        # 15 — a stripper clip of five rounds
+        ("stripper_clip", pixel_ops(armory_stripper_clip)),
+        # 16 — two pulled grenade pins and a spoon
+        ("grenade_pins", pixel_ops(armory_grenade_pins)),
+        # 17 — an oily rifle-cleaning rag in a pool of gun oil
+        ("oil_rag", pixel_ops(armory_oil_rag)),
+        # 18 — sheared anchor bolts where a rack was torn out
+        ("anchor_bolts", pixel_ops(armory_anchor_bolts)),
+        # 19 — a flattened, torn ammo carton
+        ("ammo_carton", pixel_ops(armory_ammo_carton)),
     ]},
 }
 
@@ -2619,7 +3393,17 @@ def op_twinkle(canvas: Canvas, rnd: random.Random, op, frame: int = 0) -> None:
 
 # Ops that take the frame index. The rest ignore it, so they hold still in an animated variant.
 ANIMATED_OPS = {"ripples": op_ripples, "twinkle": op_twinkle}
-OPS = {"blotch": op_blotch, "specks": op_specks, "pebbles": op_pebbles, "hashed": op_hashed, "seam": op_seam, "crack": op_crack, "lattice": op_lattice, "hole": op_hole, "grate": op_grate, **ANIMATED_OPS}
+def op_pixels(canvas: Canvas, _rnd: random.Random, op) -> None:
+    # `draw(x, y)` -> hex, (hex, alpha) or None for each inner pixel (see pixel_ops).
+    for y in range(1, TILE - 1):
+        for x in range(1, TILE - 1):
+            c = op["draw"](x, y)
+            if c:
+                color, alpha = (c, 1.0) if isinstance(c, str) else c
+                canvas.paint([(x, y)], hex_to_rgb(color), alpha=alpha)
+
+
+OPS = {"blotch": op_blotch, "specks": op_specks, "pebbles": op_pebbles, "hashed": op_hashed, "seam": op_seam, "crack": op_crack, "lattice": op_lattice, "hole": op_hole, "grate": op_grate, "pixels": op_pixels, **ANIMATED_OPS}
 
 
 def variant_ops(variant) -> tuple[list, int]:
@@ -2942,6 +3726,63 @@ def draw_service_pit(w: int, h: int, open_: bool = False) -> Image.Image:
                 else:
                     color = grate(x - 2, y, 262)
                 px[x, y] = (*color, 255)
+    return img
+
+
+def draw_trench_drain(w: int, h: int, clogged: bool = False) -> Image.Image:
+    """A trench drain running east-west, seen from above: a 6px channel set in a pale concrete
+    collar, a steel angle frame (lit north, shaded south) and a cast slot grate — one bar every
+    other column over the dark channel, grime ground in. End caps close 2px inside the first and last
+    cell; the middle cell runs edge to edge so it repeats. `clogged` silts the slots up, drops leaves
+    and oil sludge in, rusts the bars and bends one in the east cap."""
+    collar, collar_lit, collar_shade = (hex_to_rgb(c) for c in ("#7e7a72", "#96928a", "#5a5650"))
+    frame, frame_lit, frame_shade = (hex_to_rgb(c) for c in ("#5a5a56", "#8e8e88", "#36363a"))
+    bar, bar_lit, slot = (hex_to_rgb(c) for c in ("#6a6a64", "#9a9a92", "#0a0908"))
+    grime, oil = hex_to_rgb("#2a2620"), hex_to_rgb("#141210")
+    silt, silt_lit, leaf, leaf_dry, sludge, sheen = (hex_to_rgb(c) for c in (
+        "#4e4232", "#6a5a44", "#5e5a24", "#7a4c1e", "#0e0c0a", "#3e4256"))
+    rust, rust_lit = hex_to_rgb("#6a3a1e"), hex_to_rgb("#8a4e28")
+    x0, x1, y0, y1 = 2, w - 3, h // 2 - 4, h // 2 + 3
+    bent = w - TILE + 6 if clogged else -1
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    px = img.load()
+    for y in range(y0, y1 + 1):
+        for x in range(x0, x1 + 1):
+            d = min(x - x0, x1 - x, y - y0, y1 - y)
+            n = pixel_hash(x, y, 270 + clogged)
+            alpha = 255
+            if d == 0:
+                color = collar_lit if y == y0 else collar_shade if y == y1 else collar
+                alpha = 200
+            elif d == 1:
+                color = frame_lit if y == y0 + 1 or x == x0 + 1 else frame_shade
+            elif (x - x0) % 2 == 0 and x != bent:
+                color = bar_lit if y == y0 + 2 else bar
+                if n > 0.9:
+                    color = grime
+                if clogged and n < 0.14:
+                    color = rust_lit if n < 0.04 else rust
+            else:
+                color = darken(slot, 2.4) if y == y0 + 2 else slot
+                if n < 0.08:
+                    color = oil
+            if clogged and d >= 2:
+                # Silt banked in the slots (deeper toward the low middle rows), leaves and sludge on top.
+                m = pixel_hash(x // 2, y, 272)
+                if (x - x0) % 2 or x == bent:
+                    if m < (0.55 if y in (y0 + 3, y0 + 4) else 0.3):
+                        color = silt_lit if n > 0.85 else silt
+                if m > 0.94:
+                    color = leaf_dry if n < 0.5 else leaf
+                elif 0.84 < m <= 0.94 and pixel_hash(x // 4, 0, 273) < 0.5:
+                    color = sheen if n > 0.88 else sludge
+            px[x, y] = (*color, alpha)
+    if clogged:
+        # The bent bar: knocked loose, lying skewed across the next slots, its shadow beside it.
+        for k, y in enumerate(range(y0 + 2, y1 - 1)):
+            x = bent + (k + 1) // 2
+            px[x + 1, y] = (*darken(px[x + 1, y][:3], 0.5), 255)
+            px[x, y] = (*(bar_lit if k == 0 else rust if k % 2 else bar), 255)
     return img
 
 
@@ -3331,8 +4172,255 @@ def draw_cable_run(w: int, h: int, taped: bool = False) -> Image.Image:
     return img
 
 
+def draw_chalk_zone(w: int, h: int) -> Image.Image:
+    """A cot bay outlined in chalk on the slab: a wobbly rectangle 2px in, its corners overshot, the
+    stroke rubbed thin in places, a small T1 chalked inside the north-west corner. 2px clear margin."""
+    chalk, faint = hex_to_rgb("#e2e0d6"), hex_to_rgb("#d4d2c8")
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    px = img.load()
+    x0, y0, x1, y1 = 2, 2, w - 3, h - 3
+    pts = set()
+    for x in range(x0, x1 + 1):
+        pts.add((x, y0 + (1 if pixel_hash(x, 0, 260) < 0.12 and x0 < x < x1 else 0)))
+        pts.add((x, y1 - (1 if pixel_hash(x, 1, 260) < 0.12 and x0 < x < x1 else 0)))
+    for y in range(y0, y1 + 1):
+        pts.add((x0 + (1 if pixel_hash(0, y, 261) < 0.12 and y0 < y < y1 else 0), y))
+        pts.add((x1 - (1 if pixel_hash(1, y, 261) < 0.12 and y0 < y < y1 else 0), y))
+    pts |= {(x0 + 1, y0 - 1), (x1 + 1, y1 - 1), (x1 - 1, y0 + 1 - 2), (x0 - 1, y1 - 1)}
+    pts |= set(chalk_at(CHALK_T1_SMALL, x0 + 2, y0 + 2))
+    for x, y in pts:
+        if not (1 <= x < w - 1 and 1 <= y < h - 1):
+            continue
+        n = pixel_hash(x, y, 262)
+        if n < 0.08:
+            continue
+        px[x, y] = (*(faint if n < 0.3 else chalk), round(255 * (0.45 if n < 0.3 else 0.82)))
+    return img
+
+
+def draw_aisle_line(w: int, h: int, worn: bool = False) -> Image.Image:
+    """A 4px safety-yellow warehouse aisle line running east-west across the middle rows: square ends
+    3px inside the first and last cell, the middle cell edge to edge so it repeats (hashed per tile column).
+    `worn` grinds it down — tyre-width bald patches, chips, black rubber smeared over it."""
+    paint, lit, shade, grime = (hex_to_rgb(c) for c in ("#d8ac24", "#ecc44a", "#b08a1e", "#2a2620"))
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    px = img.load()
+    y0 = h // 2 - 2
+    for x in range(3, w - 3):
+        for y in range(y0, y0 + 4):
+            n = pixel_hash(x % TILE, y, 290 + worn)
+            color = lit if y == y0 else shade if y == y0 + 3 else paint
+            alpha = 0.86
+            if worn:
+                if pixel_hash((x % TILE) // 2, 0, 292) < 0.1 or n < 0.06:
+                    continue
+                color, alpha = (grime, 0.45) if n < 0.2 else (color, 0.55 if n < 0.45 else 0.76)
+            px[x, y] = (*color, round(255 * alpha))
+    return img
+
+
+def draw_hazard_stripe(w: int, h: int, worn: bool = False) -> Image.Image:
+    """An 8px yellow-and-black diagonal hazard stripe running east-west: 4px bands on an 8px period
+    (divides the tile, so the middle cell repeats), square ends 2px inside the first and last cell.
+    `worn` chips the yellow through to the slab, fades the black, grinds tyre grime across it."""
+    yellow, lit, black, grime = (hex_to_rgb(c) for c in ("#d4a822", "#e8c046", "#1c1a18", "#2a2620"))
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    px = img.load()
+    y0, y1 = h // 2 - 4, h // 2 + 3
+    for x in range(2, w - 2):
+        for y in range(y0, y1 + 1):
+            n = pixel_hash(x % TILE, y, 294 + worn)
+            band = ((x + y) // 4) % 2 == 0
+            color = (lit if y == y0 else yellow) if band else black
+            alpha = 0.9 if band else 0.82
+            if worn:
+                if n < 0.08 or (band and pixel_hash((x % TILE) // 2, y // 2, 296) < 0.12):
+                    continue
+                if n < 0.16:
+                    color, alpha = grime, 0.5
+                else:
+                    alpha *= 0.6 if n < 0.55 else 0.8
+            px[x, y] = (*color, round(255 * alpha))
+    return img
+
+
+def draw_pallet_ghost(w: int, h: int) -> Image.Image:
+    """Where a loaded pallet stood for years, seen from above: a pale, cleaner footprint with its three
+    bottom deck boards printed paler still, a ragged ring of dust banked round it, and two fork-tine
+    scrapes dragged out its south side. 1px clear margin."""
+    field, board, dust, scrape = (hex_to_rgb(c) for c in ("#b8b2a2", "#ccc6b6", "#24221c", "#141210"))
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    px = img.load()
+    x0, y0, x1, y1 = 3, 3, w - 4, h - 5
+    third = (y1 - y0 + 1) // 3
+    boards = {y for k in range(3) for y in range(y0 + k * third + (third - 4) // 2, y0 + k * third + (third - 4) // 2 + 4)}
+    for y in range(1, h - 1):
+        for x in range(1, w - 1):
+            n = pixel_hash(x, y, 298)
+            d = max(x0 - x, x - x1, y0 - y, y - y1)
+            if d <= 0:
+                px[x, y] = (*(board if y in boards else field), round(255 * (0.22 if y in boards else 0.15)))
+            elif d == 1 and n > 0.12:
+                px[x, y] = (*dust, round(255 * 0.36))
+            elif d == 2 and n > 0.45:
+                px[x, y] = (*dust, round(255 * 0.2))
+    for sx in (x0 + 6, x1 - 7):
+        for y in range(y1 - 6, h - 2):
+            if pixel_hash(sx, y, 299) > 0.2:
+                px[sx, y] = (*scrape, round(255 * 0.32))
+    return img
+
+
+def draw_maintenance_hatch(w: int, h: int) -> Image.Image:
+    """A big round maintenance hatch seen from above (the sealed way down to the tunnels — visual only):
+    a scuffed hazard-striped keep-clear ring painted on the slab, a lit / shaded steel rim, a tread-plate
+    cover with a red locking hand wheel at its middle, a hinge block on its north edge and weld beads
+    tacked across the seam where someone sealed it. 1px clear margin."""
+    cx, cy = (w - 1) / 2, (h - 1) / 2
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    px = img.load()
+    welds = [(cx + 10.6 * math.cos(a), cy + 10.6 * math.sin(a)) for a in (0.6, 2.3, 3.8, 5.3)]
+    for y in range(1, h - 1):
+        for x in range(1, w - 1):
+            d = math.hypot(x - cx, y - cy)
+            n = pixel_hash(x, y, 520)
+            color, alpha = None, 255
+            if d <= 14.5 and d > 12.5:
+                color = hex_to_rgb(hazard(x, y, 3))
+                if n < 0.16:
+                    color = hex_to_rgb("#57534c")
+                alpha = 220
+            elif 12.5 >= d > 11.2:
+                color = hex_to_rgb(STEEL_LIT if x + y < w - 1 else STEEL_SHADE)
+            elif 11.2 >= d > 10.4:
+                color = hex_to_rgb("#202224")
+            elif d <= 10.4:
+                color = hex_to_rgb(RUST if n < 0.025 else tread(x, y))
+                if abs(y - (cy - 9.5)) <= 1 and abs(x - cx) <= 3:
+                    color = hex_to_rgb("#3a3c3e" if y < cy - 9.5 else "#6e7270")
+                if 3.0 <= d <= 4.2 or d <= 4.2 and (abs(x - cx) < 0.6 or abs(y - cy) < 0.6):
+                    color = hex_to_rgb("#9a2a20" if x + y < w - 2 else "#6a1c16")
+                if d <= 1.0:
+                    color = hex_to_rgb("#3a3c3e")
+                elif 4.2 < d <= 5.0 and x + y > w - 1:
+                    color = darken(color, 0.6)
+            elif d <= 15.4 and x + y > w:
+                color, alpha = hex_to_rgb("#0e0e0c"), 90
+            if any(math.hypot(x - wx, y - wy) <= 1.3 for wx, wy in welds):
+                color, alpha = hex_to_rgb("#8a5a2a" if n < 0.5 else "#b07a3a"), 255
+            if color:
+                px[x, y] = (*color, alpha)
+    return img
+
+
+def draw_floor_tape(w: int, h: int) -> Image.Image:
+    """Red-and-white quarantine tape stuck east-west across the floor: a 4px band across the middle rows,
+    diagonal 4px stripes on an 8px period, hashed per tile column so the middle cell repeats; torn square
+    ends 2px inside the first and last cell, its edges peeling up (paler, a shadow under) here and there."""
+    red, white, lit, shadow = (hex_to_rgb(c) for c in ("#b0261e", "#e8e4da", "#f6f4ee", "#0e0e0c"))
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    px = img.load()
+    y0 = h // 2 - 2
+    for x in range(2, w - 2):
+        lift = pixel_hash(x % TILE, 0, 301) < 0.18
+        for y in range(y0, y0 + 4):
+            if (x < 4 or x >= w - 4) and pixel_hash(x, y, 302) < 0.4:
+                continue
+            band = ((x % TILE) + y) % 8 < 4
+            color = (lit if lift else white) if band else red
+            px[x, y] = (*color, 235)
+        if lift:
+            px[x, y0 + 4] = (*shadow, 80)
+    return img
+
+
+def draw_blood_trail(w: int, h: int) -> Image.Image:
+    """A long blood smear dragged east-west: a wobbling band thick and wet at the west end where the body lay,
+    thinning and streaking east (drag lines along it), smudged handprints at the start, drips flung off the edges.
+    2px clear margin."""
+    wet, dark, streak = (hex_to_rgb(c) for c in ("#6a0e0c", "#3a0806", "#4a0a08"))
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    px = img.load()
+    for x in range(3, w - 3):
+        t = (x - 3) / (w - 6)
+        mid = h / 2 + 1.4 * math.sin(x / 5.0)
+        half = 3.4 - 2.2 * t
+        for y in range(2, h - 2):
+            d = abs(y - mid)
+            if d > half or (t > 0.55 and pixel_hash(x, y, 311) < t - 0.45):
+                continue
+            color = streak if (y + round(mid)) % 3 == 0 else wet
+            alpha = 0.75 - 0.35 * t - (0.15 if d > half - 1 else 0)
+            px[x, y] = (*color, round(255 * alpha))
+    for dx, dy in ((0, 0), (1, 0), (2, 0), (0, 1), (1, 1), (2, 1), (3, 1), (1, 2), (2, 2), (3, 2), (-1, -1), (1, -1), (3, -1)):
+        for x0, y0 in ((4, 3), (7, 11)):
+            px[x0 + dx, y0 + dy] = (*dark, 200)
+    for x, y in ((12, 2), (18, 12), (24, 3), (9, 13), (27, 11)):
+        px[x, y] = (*dark, 170)
+    return img
+
+
+def draw_authorized_stripe(w: int, h: int, worn: bool = False) -> Image.Image:
+    """The painted threshold stripe inside an armory door: a safety-yellow band 1px in all round, lit top
+    row, shaded bottom row, 2px yellow-and-black hazard ticks at each end, AUTHORIZED over PERSONNEL
+    stenciled in black (STENCIL_FONT). `worn` scuffs it bald down the middle cell where boots cross,
+    chips it all over, fades the lettering and smears grime across it."""
+    yellow, lit, shade, black, grime = (hex_to_rgb(c) for c in ("#d4a822", "#e8c046", "#a8841a", "#1c1a18", "#2a2620"))
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    px = img.load()
+    text = set(stencil_text("AUTHORIZED", (w - stencil_width("AUTHORIZED")) // 2, 3))
+    text |= set(stencil_text("PERSONNEL", (w - stencil_width("PERSONNEL")) // 2, 9))
+    for y in range(1, h - 1):
+        for x in range(1, w - 1):
+            n = pixel_hash(x, y, 540 + worn)
+            if x <= 2 or x >= w - 3:
+                color = hex_to_rgb(hazard(x, y, 2))
+            elif (x, y) in text:
+                color = black
+            else:
+                color = lit if y == 1 else shade if y == h - 2 else yellow
+            alpha = 0.9
+            if worn:
+                walk = abs(x - w / 2) < TILE / 2 - 2 and pixel_hash(x // 3, y // 4, 542) < 0.3
+                if n < 0.05 or walk and n < 0.7:
+                    continue
+                if n < 0.12:
+                    color, alpha = grime, 0.45
+                else:
+                    alpha = 0.62 if n < 0.4 else 0.8
+            px[x, y] = (*color, round(255 * alpha))
+    return img
+
+
+def draw_cage_threshold(w: int, h: int, worn: bool = False) -> Image.Image:
+    """A steel threshold strip across a cage doorway: lit / shaded steel edges with a rivet every 8px,
+    yellow-and-black 4px diagonal bands between (8px period, so the middle cell repeats), square ends
+    1px inside the first and last cell. `worn` chips the paint through to bare steel and grimes it."""
+    yellow, black, steel, grime = (hex_to_rgb(c) for c in (HAZARD_YELLOW, HAZARD_BLACK, STEEL, "#2a2620"))
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    px = img.load()
+    for y in range(1, h - 1):
+        for x in range(1, w - 1):
+            n = pixel_hash(x % TILE, y, 544 + worn)
+            if y in (1, h - 2):
+                color = hex_to_rgb("#2e3032") if x % 8 == 4 else hex_to_rgb(STEEL_LIT if y == 1 else STEEL_SHADE)
+                px[x, y] = (*color, 255)
+                continue
+            band = ((x + y) // 4) % 2 == 0
+            color = yellow if band else black
+            if worn:
+                if n < 0.14 or (band and pixel_hash((x % TILE) // 2, y // 2, 546) < 0.16):
+                    color = steel
+                elif n < 0.22:
+                    color = grime
+            px[x, y] = (*color, 255)
+    return img
+
+
 # The military center line's (paint, lit edge, grime): a deeper safety yellow than the garage's.
 MILITARY_LINE = ("#d0a028", "#e4bc44", "#2e2c24")
+# The medical wayfinding stripe's (paint, lit edge, grime): hospital blue.
+MEDICAL_LINE = ("#3a6a9c", "#5a8abc", "#2a2c2e")
 
 # Multi-tile decal pictures by `draw` name (a DECALS cell's {"span": (w, h), "draw": ...}).
 SPAN_ART = {
@@ -3350,11 +4438,14 @@ SPAN_ART = {
     "oil_slick": draw_oil_slick,
     "service_pit": draw_service_pit,
     "service_pit_open": lambda w, h: draw_service_pit(w, h, open_=True),
+    "trench_drain_ew": draw_trench_drain,
+    "trench_drain_ew_clogged": lambda w, h: draw_trench_drain(w, h, clogged=True),
     "center_line": lambda w, h: draw_paint_line(w, h, colors=MILITARY_LINE, salt=210),
     "center_line_worn": lambda w, h: draw_paint_line(w, h, worn=True, colors=MILITARY_LINE, salt=210),
     # East-west: the north-south line drawn on the transposed span, turned back.
     "center_line_ew": lambda w, h: draw_paint_line(h, w, colors=MILITARY_LINE, salt=210).transpose(Image.Transpose.TRANSPOSE),
     "center_line_ew_worn": lambda w, h: draw_paint_line(h, w, worn=True, colors=MILITARY_LINE, salt=210).transpose(Image.Transpose.TRANSPOSE),
+    "chalk_zone": draw_chalk_zone,
     "cable_run": draw_cable_run,
     "cable_run_ew": lambda w, h: draw_cable_run(h, w).transpose(Image.Transpose.TRANSPOSE),
     "cable_run_ew_taped": lambda w, h: draw_cable_run(h, w, taped=True).transpose(Image.Transpose.TRANSPOSE),
@@ -3363,6 +4454,21 @@ SPAN_ART = {
     "doormat_red": lambda w, h: draw_doormat(w, h, field="#6a2c28", border="#2a2626", rib=0.86),
     "counter_mat": draw_counter_mat,
     "counter_mat_worn": lambda w, h: draw_counter_mat(w, h, worn=True),
+    "aisle_line_ew": draw_aisle_line,
+    "aisle_line_ew_worn": lambda w, h: draw_aisle_line(w, h, worn=True),
+    "hazard_stripe_ew": draw_hazard_stripe,
+    "hazard_stripe_ew_worn": lambda w, h: draw_hazard_stripe(w, h, worn=True),
+    "pallet_ghost": draw_pallet_ghost,
+    "maintenance_hatch": draw_maintenance_hatch,
+    "direction_stripe": lambda w, h: draw_paint_line(w, h, colors=MEDICAL_LINE, salt=320),
+    "direction_stripe_ew": lambda w, h: draw_paint_line(h, w, colors=MEDICAL_LINE, salt=320).transpose(Image.Transpose.TRANSPOSE),
+    "direction_stripe_ew_worn": lambda w, h: draw_paint_line(h, w, worn=True, colors=MEDICAL_LINE, salt=320).transpose(Image.Transpose.TRANSPOSE),
+    "quarantine_tape_ew": draw_floor_tape,
+    "blood_trail": draw_blood_trail,
+    "authorized_stripe_ew": draw_authorized_stripe,
+    "authorized_stripe_ew_worn": lambda w, h: draw_authorized_stripe(w, h, worn=True),
+    "cage_threshold_ew": draw_cage_threshold,
+    "cage_threshold_ew_worn": lambda w, h: draw_cage_threshold(w, h, worn=True),
 }
 
 

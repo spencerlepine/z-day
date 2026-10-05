@@ -1,0 +1,73 @@
+# The records filing cabinet bank ransacked (2x1): filing-cabinet-bank-horizontal broken into, the
+# west locking bar cut and hanging, drawers yanked open with folders sticking up, the research files
+# (white sheets with red classified stamps; art only, there is no readable interaction) spilling onto
+# the floor at its foot. Same footprint and collider.
+name: filing-cabinet-bank-ransacked-horizontal
+description: The security filing cabinets broken into, a lock bar cut, drawers yanked open, research files spilling on the floor.
+cells: [2, 1]
+foot: [16, 15]
+box: [28, 5]
+shadow: {rx: 13, ry: 2, dy: -1}
+seed: 2
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  steel:  {ramp: station-steel, bands: [-0.3, 0.2, 0.7]}
+  seam:   {ramp: station-steel, bands: [0.9, 1.2, 1.5], priority: 2}
+  hole:   {ramp: oil_slick, bands: [0.9, 0.95, 0.99], priority: 2}
+  pull:   {ramp: payphone-steel, bands: [-0.5, 0.0, 0.5], priority: 3}
+  tab:    {ramp: command-stamp, bands: [-0.2, 0.4], priority: 4}
+  folder: {ramp: loot-cardboard-kraft, bands: [-0.6, -0.2, 0.3], priority: 3}
+  paper:  {ramp: command-screen, bands: [-0.5, 0.0, 0.5], priority: 3}
+
+groups:
+  body: {k: 0.0}
+  drawers: {k: 0.0, join: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  - group: body
+    mat: steel
+    box: {c: [-0.46, 0.33, 0.34], half: [0.4, 0.15, 0.34], radius: 0.015}
+    regions:
+      - {where: "(y < 0.2) & (abs(z - 0.36) > 0.1) & (abs(z - 0.36) < 0.33) & (abs(x + 0.46) < 0.38)", mat: hole}
+  - group: body
+    mat: steel
+    box: {c: [0.46, 0.33, 0.34], half: [0.4, 0.15, 0.34], radius: 0.015}
+    regions:
+      - {where: "(y < 0.2) & (abs(z - 0.45) < 0.014)", mat: seam}
+      - {where: "(y < 0.2) & (z > 0.46) & (z < 0.66) & (abs(x - 0.46) < 0.38)", mat: hole}
+  # west cabinet: top and bottom drawers yanked out, folders standing up in them
+  - group: drawers
+    mat: steel
+    box: {c: [-0.46, 0.15, 0.57], half: [0.39, 0.11, 0.09]}
+    regions:
+      - {where: "(z > 0.63) & (abs(x + 0.46) < 0.35) & (y > 0.06)", mat: hole}
+  - {group: bits, mat: folder, rot: [10, 0, 0], box: {c: [-0.55, 0.17, 0.65], half: [0.22, 0.012, 0.04]}}
+  - {group: bits, mat: paper, rot: [-15, 0, 0], box: {c: [-0.32, 0.12, 0.65], half: [0.14, 0.01, 0.04]}}
+  - {group: bits, mat: pull, box: {c: [-0.46, 0.035, 0.59], half: [0.09, 0.015, 0.015]}}
+  - group: drawers
+    mat: steel
+    box: {c: [-0.46, 0.13, 0.14], half: [0.39, 0.1, 0.1]}
+    regions:
+      - {where: "(z > 0.21) & (abs(x + 0.46) < 0.35) & (y > 0.05)", mat: hole}
+  - {group: bits, mat: folder, box: {c: [-0.46, 0.14, 0.23], half: [0.3, 0.06, 0.02]}}
+  # east cabinet: still shut but the top drawer jemmied open, lock bar cut and hanging askew
+  - group: drawers
+    mat: steel
+    box: {c: [0.46, 0.17, 0.57], half: [0.39, 0.06, 0.09]}
+  - {group: bits, mat: paper, rot: [10, 0, 0], box: {c: [0.46, 0.19, 0.66], half: [0.3, 0.01, 0.025]}}
+  - {group: bits, mat: pull, box: {c: [0.4, 0.105, 0.59], half: [0.09, 0.015, 0.015]}}
+  - {group: bits, mat: pull, box: {c: [0.4, 0.17, 0.36], half: [0.09, 0.015, 0.015]}}
+  - {group: bits, mat: pull, box: {c: [0.4, 0.17, 0.12], half: [0.09, 0.015, 0.015]}}
+  - {group: bits, mat: pull, rot: [0, 0, 0], cone: {a: [0.72, 0.15, 0.64], b: [0.8, 0.07, 0.1], r1: 0.022, r2: 0.022}}
+  # research files spilt across the floor, red stamps on the sheets
+  - group: bits
+    mat: paper
+    rot: [0, 25, 0]
+    box: {c: [-0.66, 0.12, 0.008], half: [0.1, 0.06, 0.008]}
+    regions:
+      - {where: "z > 0.012", mat: tab}
+  - {group: bits, mat: paper, rot: [0, -20, 0], box: {c: [-0.15, 0.11, 0.008], half: [0.1, 0.06, 0.008]}}
+  - {group: bits, mat: folder, rot: [0, 40, 0], box: {c: [0.15, 0.12, 0.012], half: [0.12, 0.07, 0.01]}}
+  - {group: bits, mat: paper, rot: [0, 10, 0], box: {c: [0.6, 0.11, 0.008], half: [0.1, 0.06, 0.008]}}

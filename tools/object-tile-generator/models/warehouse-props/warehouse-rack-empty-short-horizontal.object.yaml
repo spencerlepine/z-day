@@ -1,0 +1,40 @@
+# A warehouse pallet-rack run (3x2, 2 bays): chipped safety-orange uprights, grey steel beams
+# and decks, stripped bare: an empty pallet on the floor, a flattened carton. THE shared warehouse rack (warehouse aisles,
+# later factory / power plant stores): free-standing, laid end to end as an aisle wall
+# (`at: 'aisle'`). Set dressing; the loot is in the room's containers. Collides on its footprint (bottom row).
+name: warehouse-rack-empty-short-horizontal
+description: A 3-wide warehouse pallet rack stripped bare, an empty pallet and a flattened carton.
+cells: [3, 2]
+foot: [24, 29]
+box: [46, 8]
+shadow: {rx: 22, ry: 2, dy: -2}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  upright: {ramp: retail-rack, bands: [-0.3, 0.2, 0.7]}
+  beam:    {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7]}
+  pallet:  {ramp: farm-fence-plank, bands: [-0.3, 0.15, 0.6], priority: 2}
+  card:    {ramp: loot-cardboard-kraft, bands: [-0.3, 0.15, 0.6], priority: 2}
+  tape:    {ramp: sign-trailhead-paper, bands: [-0.3, 0.15, 0.6], priority: 3}
+  wrap:    {ramp: bench-bus-stop-glass, bands: [-0.3, 0.2, 0.7], priority: 3}
+  drum:    {ramp: dumpster-blue, bands: [-0.3, 0.2, 0.7], priority: 2}
+  tote:    {ramp: retail-goods-teal, bands: [-0.3, 0.2, 0.7], priority: 2}
+
+groups:
+  rack: {k: 0.0}
+  goods: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: rack, mat: upright, box: {c: [-1.380, 0.1, 0.72], half: [0.04, 0.035, 0.72]}}
+  - {group: rack, mat: upright, box: {c: [-1.380, 0.5, 0.72], half: [0.04, 0.035, 0.72]}}
+  - {group: rack, mat: upright, box: {c: [0.000, 0.1, 0.72], half: [0.04, 0.035, 0.72]}}
+  - {group: rack, mat: upright, box: {c: [0.000, 0.5, 0.72], half: [0.04, 0.035, 0.72]}}
+  - {group: rack, mat: upright, box: {c: [1.380, 0.1, 0.72], half: [0.04, 0.035, 0.72]}}
+  - {group: rack, mat: upright, box: {c: [1.380, 0.5, 0.72], half: [0.04, 0.035, 0.72]}}
+  - {group: rack, mat: beam, box: {c: [0, 0.1, 0.06], half: [1.360, 0.03, 0.03]}}
+  - {group: rack, mat: beam, box: {c: [0, 0.3, 0.52], half: [1.360, 0.22, 0.025]}}
+  - {group: rack, mat: beam, box: {c: [0, 0.3, 1.0], half: [1.360, 0.22, 0.025]}}
+  - {group: rack, mat: beam, box: {c: [0, 0.3, 1.42], half: [1.360, 0.22, 0.02]}}
+  - {group: goods, mat: pallet, box: {c: [-0.690, 0.3, 0.050], half: [0.5, 0.18, 0.05]}}
+  - {group: goods, mat: card, box: {c: [0.690, 0.3, 0.565], half: [0.36, 0.16, 0.015]}, rot: [0, 0, 7]}

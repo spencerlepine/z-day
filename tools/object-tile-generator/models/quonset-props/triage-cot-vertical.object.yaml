@@ -1,0 +1,39 @@
+# A field-hospital triage cot (1x2): an olive canvas stretcher-cot slung between two wooden side poles
+# on folding steel X legs at the head, middle and foot, running north-south, a rolled olive wool
+# blanket at its foot and a folded white sheet at the head. Generic: quonset triage ward, infirmary,
+# field hospital, aid station. Collides on its footprint. Base for the bloodied and collapsed twins.
+name: triage-cot-vertical
+description: An olive canvas field stretcher-cot on folding X legs, a rolled wool blanket at its foot.
+cells: [1, 2]
+foot: [8, 30]
+box: [12, 24]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+materials:
+  canvas:  {ramp: army-tent-canvas, bands: [-0.3, 0.15, 0.6]}
+  pole:    {ramp: bench-bus-stop-wood, bands: [-0.3, 0.2, 0.7], priority: 2}
+  leg:     {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7]}
+  blanket: {ramp: shanty-duffel, bands: [-0.3, 0.2, 0.7], priority: 2}
+  sheet:   {ramp: church-linen, bands: [-0.4, 0.0, 0.5], priority: 2}
+
+groups:
+  legs: {k: 0.0}
+  cot: {k: 0.0, join: 0.0}
+  bedding: {k: 0.0, join: 0.0}
+
+parts:
+  # X legs across the cot at the foot, middle and head
+  - {group: legs, mat: leg, cone: {a: [-0.24, 0.18, 0.0], b: [0.24, 0.18, 0.3], r1: 0.025, r2: 0.025}}
+  - {group: legs, mat: leg, cone: {a: [0.24, 0.18, 0.0], b: [-0.24, 0.18, 0.3], r1: 0.025, r2: 0.025}}
+  - {group: legs, mat: leg, cone: {a: [-0.24, 0.95, 0.0], b: [0.24, 0.95, 0.3], r1: 0.025, r2: 0.025}}
+  - {group: legs, mat: leg, cone: {a: [0.24, 0.95, 0.0], b: [-0.24, 0.95, 0.3], r1: 0.025, r2: 0.025}}
+  - {group: legs, mat: leg, cone: {a: [-0.24, 1.72, 0.0], b: [0.24, 1.72, 0.3], r1: 0.025, r2: 0.025}}
+  - {group: legs, mat: leg, cone: {a: [0.24, 1.72, 0.0], b: [-0.24, 1.72, 0.3], r1: 0.025, r2: 0.025}}
+  # the side poles and the canvas sling between them
+  - {group: cot, mat: pole, cone: {a: [-0.27, 0.1, 0.32], b: [-0.27, 1.8, 0.32], r1: 0.035, r2: 0.035}}
+  - {group: cot, mat: pole, cone: {a: [0.27, 0.1, 0.32], b: [0.27, 1.8, 0.32], r1: 0.035, r2: 0.035}}
+  - {group: cot, mat: canvas, box: {c: [0, 0.95, 0.3], half: [0.25, 0.78, 0.025], radius: 0.01}}
+  - {group: bedding, mat: blanket, cone: {a: [-0.22, 0.36, 0.38], b: [0.22, 0.36, 0.38], r1: 0.08, r2: 0.08}}
+  - {group: bedding, mat: sheet, box: {c: [0, 1.55, 0.35], half: [0.2, 0.16, 0.03], radius: 0.02}}

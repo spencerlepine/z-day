@@ -22,6 +22,7 @@ import { CrowSystem } from './systems/actors/CrowSystem';
 import { DeerSystem } from './systems/actors/DeerSystem';
 import { CombatSystem } from './systems/gameplay/CombatSystem';
 import { MountedWeaponSystem } from './systems/gameplay/MountedWeaponSystem';
+import { SleepSystem } from './systems/gameplay/SleepSystem';
 import { WorldEffectSystem } from './systems/gameplay/WorldEffectSystem';
 import { ItemSystem } from './systems/gameplay/ItemSystem';
 import { InteractableSystem } from './systems/gameplay/InteractableSystem';
@@ -436,7 +437,7 @@ async function bootGame() {
   const interactableSystem = new InteractableSystem(worldContainer, input, soundSystem, itemSystem, entityLayer);
   interactableSystem.setFacingGetter(() => playerSystem.getFacingDirection());
   interactableSystem.setPlayerSystem(playerSystem);
-  const placingSystem = new PlacingSystem(worldContainer, input, mapSystem, interactableSystem, soundSystem);
+  const placingSystem = new PlacingSystem(worldContainer, input, mapSystem, tilesetSystem, interactableSystem, soundSystem);
   const transitionSystem = new TransitionSystem();
 
   if (chunk?.interactables) {
@@ -501,6 +502,7 @@ async function bootGame() {
     }
   }, worldContainer, entityLayer);
   combatSystem.setPlayerSystem(playerSystem);
+  playerSystem.setMoveSpeedScale(() => combatSystem.moveSpeedScale);
   combatSystem.setDeerSystem(deerSystem);
   combatSystem.setInteractableSystem(interactableSystem);
   // The overheat bar for `_overheat` hand weapons; on the aim layer, like the mounted gun's own.
@@ -516,6 +518,11 @@ async function bootGame() {
   if (chunk) mountedWeaponSystem.spawnForChunk(chunk);
   collisionWorld.registerColliderProvider('mountedWeapons', () => mountedWeaponSystem.getColliders());
   (window as unknown as { __mountedWeaponSystem: MountedWeaponSystem }).__mountedWeaponSystem = mountedWeaponSystem;
+
+  // Beds and sleeping bags. Its rim draws in the decorations layer, under the bed's own tiles.
+  const sleepSystem = new SleepSystem(decorationsLayer, input, tilesetSystem, soundSystem, transitionSystem, playerSystem, enemySystem);
+  if (chunk) sleepSystem.spawnForChunk(chunk);
+  combatSystem.setSleepSystem(sleepSystem);
 
   // Ambient world effects: the map's smoulders and steam. Purely visual and never saved;
   // populated per chunk at the same three sites as the guns. Its sheets load with the other
@@ -671,6 +678,7 @@ async function bootGame() {
   interactionPrompt.setPlacingSystem(placingSystem);
   interactionPrompt.setDogSystem(dogSystem);
   interactionPrompt.setMountedWeaponSystem(mountedWeaponSystem);
+  interactionPrompt.setSleepSystem(sleepSystem);
   const gameKeyHint = new GameKeyHintHUD();
   gameKeyHint.setPlacingSystem(placingSystem);
   const pickupLog = new PickupLogHUD();
@@ -866,6 +874,7 @@ async function bootGame() {
     deerSystem.clearAll();
     combatSystem.clearAll();
     mountedWeaponSystem.clearAll();
+    sleepSystem.clearAll();
     worldEffectSystem.clearAll();
     itemSystem.clearAll();
     placingSystem.clearAll();
@@ -901,6 +910,7 @@ async function bootGame() {
       crowSystem.spawnForChunk(newChunk);
       deerSystem.spawnForChunk(newChunk);
       mountedWeaponSystem.spawnForChunk(newChunk);
+      sleepSystem.spawnForChunk(newChunk);
       worldEffectSystem.spawnForChunk(newChunk);
       playerSystem.setIndoor(newChunk.indoor === true);
       musicSystem.setAmbience(newChunk);
@@ -931,6 +941,7 @@ async function bootGame() {
         deerSystem.clearAll();
         combatSystem.clearAll();
         mountedWeaponSystem.clearAll();
+        sleepSystem.clearAll();
         itemSystem.clearAll();
         placingSystem.clearAll();
         throwableSystem.clearAll();
@@ -977,6 +988,7 @@ async function bootGame() {
         crowSystem.spawnForChunk(newChunk);
         deerSystem.spawnForChunk(newChunk);
         mountedWeaponSystem.spawnForChunk(newChunk);
+        sleepSystem.spawnForChunk(newChunk);
         worldEffectSystem.spawnForChunk(newChunk);
         playerSystem.setIndoor(newChunk.indoor === true);
         musicSystem.setAmbience(newChunk);
@@ -996,7 +1008,7 @@ async function bootGame() {
         // draw at the OLD camera offset for the whole fade-in and then snap.
         syncCameraTransform();
         tileCulling.update(camera);
-        return { name: newChunk.name, difficulty: newChunk.difficulty, cutscene: newChunk.cutscene };
+        return { name: newChunk.name, difficulty: newChunk.difficulty, cutscene: newChunk.cutscene, indoor: newChunk.indoor === true };
       },
       async (info) => {
         if (info?.cutscene) await storyDirector.playCutsceneAndWait(info.cutscene);
@@ -1285,6 +1297,11 @@ async function bootGame() {
         requestAnimationFrame(gameLoop);
         return;
       }
+      if (sleepSystem.trySleep()) {
+        input.clearJustPressed();
+        requestAnimationFrame(gameLoop);
+        return;
+      }
       combatSystem.update(rawDt);
       throwableSystem.update(rawDt);
       damageNumbers.update(rawDt);
@@ -1297,6 +1314,7 @@ async function bootGame() {
       const t2 = stamp();
       // Before the player: a mounted gun sets the gunner's facing for this frame's sprite.
       mountedWeaponSystem.update(rawDt);
+      sleepSystem.update();
       playerSystem.setAttacking(combatSystem.playerIsAttacking);
       playerSystem.update(rawDt);
       const t3 = stamp();

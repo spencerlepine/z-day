@@ -1,0 +1,36 @@
+# steam-kettle wrecked (1x1): the kettle wrenched off its tilt pivot and tipped forward on the stand,
+# its mouldy stew sloshed out in a crust down the front and across the floor, the hand-wheel gone.
+# Same cells and collider.
+name: steam-kettle-wrecked
+description: A wrecked steam kettle tipped forward off its pivot, mouldy stew spilled across the floor.
+cells: [1, 1]
+foot: [8, 15]
+box: [14, 5]
+shadow: {rx: 7, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  steel:  {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7]}
+  tube:   {ramp: trash-can-steel, bands: [-0.3, 0.2, 0.7]}
+  stew:   {ramp: house-enamel, bands: [-0.6, -0.2, 0.2], priority: 3}
+  rot:    {ramp: diner-rot, bands: [-0.3, 0.2, 0.7], priority: 3}
+
+groups:
+  stand: {k: 0.0}
+  kettle: {k: 0.03, join: 0.0}
+  spill: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: stand, mat: tube, cone: {a: [-0.3, 0.12, 0], b: [-0.3, 0.12, 0.3], r1: 0.03, r2: 0.03}}
+  - {group: stand, mat: tube, cone: {a: [0.3, 0.12, 0], b: [0.3, 0.12, 0.3], r1: 0.03, r2: 0.03}}
+  - {group: stand, mat: tube, cone: {a: [-0.3, 0.4, 0], b: [-0.3, 0.4, 0.3], r1: 0.03, r2: 0.03}}
+  - {group: stand, mat: tube, cone: {a: [0.3, 0.4, 0], b: [0.3, 0.4, 0.3], r1: 0.03, r2: 0.03}}
+  - group: kettle
+    mat: steel
+    rot: [50, 0, 0]
+    ellipsoid: {c: [0, 0.3, 0.38], r: [0.3, 0.22, 0.18]}
+    regions:
+      - {where: "(y < 0.2) & (z > 0.4)", mat: rot}
+  - {group: spill, mat: stew, ellipsoid: {c: [0.02, 0.08, 0.01], r: [0.3, 0.07, 0.012]}}
+  - {group: spill, mat: rot, ellipsoid: {c: [-0.12, 0.06, 0.02], r: [0.1, 0.04, 0.012]}}

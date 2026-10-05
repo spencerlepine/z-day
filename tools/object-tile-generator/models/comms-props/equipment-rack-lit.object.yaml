@@ -1,0 +1,74 @@
+# The equipment rack still lit (1x2): equipment-rack with the gear left running on the last of the
+# generator: the receiver's dial a dim amber and rows of static red / green indicator lamps (static art,
+# no animation). Same footprint and collider.
+name: equipment-rack-lit
+description: The steel equipment rack still running, its dial lit amber and rows of red and green indicator lamps.
+cells: [1, 2]
+foot: [8, 30]
+box: [12, 9]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  shell:  {ramp: station-steel, bands: [-0.3, 0.15, 0.6]}
+  bay:    {ramp: oil_slick, bands: [0.9, 0.95, 0.99], priority: 2}
+  olive:  {ramp: shipping-container-olive, bands: [-0.3, 0.15, 0.6], priority: 3}
+  black:  {ramp: radio-panel, bands: [-0.3, 0.2, 0.7], priority: 3}
+  vent:   {ramp: radio-panel, bands: [0.9, 1.2, 1.5], priority: 4}
+  dial:   {ramp: dial-glow, bands: [-0.3, 0.2], priority: 4}
+  red:    {ramp: comms-led-red, bands: [-0.5, 0.0], priority: 5}
+  green:  {ramp: comms-led-green, bands: [-0.5, 0.0], priority: 5}
+  knob:   {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 4}
+
+groups:
+  body: {k: 0.0}
+  units: {k: 0.0, join: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  - group: body
+    mat: shell
+    box: {c: [0, 0.4, 0.8], half: [0.3, 0.2, 0.8], radius: 0.02}
+    regions:
+      - {where: "(y < 0.22) & (abs(x) < 0.24) & (z > 0.06) & (z < 1.52)", mat: bay}
+  # vent panel
+  - group: units
+    mat: black
+    box: {c: [0, 0.24, 1.42], half: [0.23, 0.05, 0.08]}
+    regions:
+      - {where: "(y < 0.2) & (abs(x) < 0.19) & (np.floor(z * 24) % 2 == 0)", mat: vent}
+  # receiver with its dial window
+  - group: units
+    mat: olive
+    box: {c: [0, 0.24, 1.17], half: [0.23, 0.05, 0.13]}
+    regions:
+      - {where: "(y < 0.2) & (abs(x + 0.04) < 0.13) & (abs(z - 1.21) < 0.04)", mat: dial}
+  - {group: bits, mat: knob, cone: {a: [0.15, 0.19, 1.1], b: [0.15, 0.17, 1.1], r1: 0.03, r2: 0.03}}
+  # black unit with a knob row
+  - {group: units, mat: black, box: {c: [0, 0.24, 0.9], half: [0.23, 0.05, 0.1]}}
+  - {group: bits, mat: knob, cone: {a: [-0.12, 0.19, 0.9], b: [-0.12, 0.17, 0.9], r1: 0.03, r2: 0.03}}
+  - {group: bits, mat: knob, cone: {a: [0.0, 0.19, 0.9], b: [0.0, 0.17, 0.9], r1: 0.03, r2: 0.03}}
+  - {group: bits, mat: knob, cone: {a: [0.12, 0.19, 0.9], b: [0.12, 0.17, 0.9], r1: 0.03, r2: 0.03}}
+  # olive crypto box with a keypad
+  - group: units
+    mat: olive
+    box: {c: [0, 0.24, 0.6], half: [0.23, 0.05, 0.14]}
+    regions:
+      - {where: "(y < 0.2) & (abs(x + 0.06) < 0.12) & (abs(z - 0.6) < 0.09) & ((np.floor(x * 20) + np.floor(z * 20)) % 2 == 0)", mat: black}
+  # power supply at the bottom, a grille and a heavy switch
+  - group: units
+    mat: black
+    box: {c: [0, 0.24, 0.25], half: [0.23, 0.05, 0.15]}
+    regions:
+      - {where: "(y < 0.2) & (abs(x + 0.06) < 0.13) & (abs(z - 0.25) < 0.1) & (np.floor(x * 20) % 2 == 0)", mat: vent}
+  - {group: bits, mat: knob, box: {c: [0.15, 0.18, 0.3], half: [0.03, 0.02, 0.05]}}
+  # indicator lamps
+  - {group: bits, mat: green, box: {c: [-0.15, 0.18, 1.3], half: [0.03, 0.015, 0.025]}}
+  - {group: bits, mat: green, box: {c: [-0.05, 0.18, 1.3], half: [0.03, 0.015, 0.025]}}
+  - {group: bits, mat: red, box: {c: [0.15, 0.18, 1.3], half: [0.03, 0.015, 0.025]}}
+  - {group: bits, mat: red, box: {c: [-0.15, 0.18, 1.0], half: [0.03, 0.015, 0.025]}}
+  - {group: bits, mat: green, box: {c: [0.15, 0.18, 1.0], half: [0.03, 0.015, 0.025]}}
+  - {group: bits, mat: green, box: {c: [0.15, 0.18, 0.68], half: [0.03, 0.015, 0.025]}}
+  - {group: bits, mat: red, box: {c: [0.15, 0.18, 0.56], half: [0.03, 0.015, 0.025]}}
+  - {group: bits, mat: green, box: {c: [0.15, 0.18, 0.2], half: [0.03, 0.015, 0.025]}}

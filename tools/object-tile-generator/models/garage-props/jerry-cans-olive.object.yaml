@@ -1,0 +1,41 @@
+# Military jerry cans (1x1): two olive-drab NATO 20 l steel cans standing side by side, the embossed X
+# on their faces, triple handles on top, one with its cap chained open, an oil stain under them. The
+# red civilian `gas-can` is its own piece. Collides on its footprint.
+name: jerry-cans-olive
+description: Two olive-drab NATO steel jerry cans standing side by side, one with its cap chained open.
+cells: [1, 1]
+foot: [8, 14]
+box: [12, 6]
+shadow: {rx: 6, ry: 2, dy: -2}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  can:   {ramp: shipping-container-olive, bands: [-0.3, 0.1, 0.6]}
+  rib:   {ramp: shipping-container-olive, bands: [0.3, 0.95, 0.99], priority: 2}
+  cap:   {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 2}
+  rust:  {ramp: lamp_post_rust, bands: [-0.3, 0.1, 0.6], priority: 1.5}
+  slick: {ramp: oil_slick, bands: [-0.3, 0.2, 0.7], priority: 1}
+
+groups:
+  floor: {k: 0.0}
+  west: {k: 0.0, join: 0.0}
+  east: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: floor, mat: slick, ellipsoid: {c: [0.0, 0.2, 0.0], r: [0.36, 0.14, 0.015]}, noise: {amp: 0.03, freq: 9}}
+  - group: west
+    mat: can
+    box: {c: [-0.18, 0.24, 0.24], half: [0.16, 0.09, 0.24], radius: 0.03}
+    regions:
+      - {where: "(y < 0.17) & ((abs((x + 0.18) - (z - 0.24) * 0.6) < 0.025) | (abs((x + 0.18) + (z - 0.24) * 0.6) < 0.025))", mat: rib}
+      - {where: "(z < 0.08) & (x < -0.26)", mat: rust}
+  - {group: west, mat: rib, box: {c: [-0.18, 0.24, 0.5], half: [0.11, 0.03, 0.025]}}
+  - {group: west, mat: cap, cone: {a: [-0.08, 0.24, 0.47], b: [-0.05, 0.24, 0.53], r1: 0.035, r2: 0.035}}
+  - group: east
+    mat: can
+    box: {c: [0.18, 0.3, 0.24], half: [0.16, 0.09, 0.24], radius: 0.03}
+    regions:
+      - {where: "(y < 0.23) & ((abs((x - 0.18) - (z - 0.24) * 0.6) < 0.025) | (abs((x - 0.18) + (z - 0.24) * 0.6) < 0.025))", mat: rib}
+  - {group: east, mat: rib, box: {c: [0.18, 0.3, 0.5], half: [0.11, 0.03, 0.025]}}
+  - {group: east, mat: cap, cone: {a: [0.3, 0.26, 0.5], b: [0.33, 0.18, 0.52], r1: 0.035, r2: 0.035}}

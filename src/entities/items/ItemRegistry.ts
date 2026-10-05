@@ -283,6 +283,11 @@ export interface ItemMetadata {
    * place while it lies there, replacing the projectile sprite.
    */
   _groundEffect?: VfxEffect;
+  /**
+   * Walk-speed scale (0..1) applied while this weapon is being fired — held through each attack's
+   * cooldown, so a held trigger keeps the slowdown. Absent = full speed.
+   */
+  _firingMoveMultiplier?: number;
   _critChance?: number;
   _critMultiplier?: number;
   /**
@@ -391,6 +396,14 @@ export interface ItemMetadata {
    * player can walk clear of their own charge. Absent means it is live immediately.
    */
   _armDelay?: number;
+  /**
+   * An object-sheet object (`TilesetSystem.getObjectByName`) drawn for a placed instance instead
+   * of the inventory icon, at its own size from the placed tile down — the sleeping bag lies
+   * open across two tiles. Absent means the icon, one tile square.
+   */
+  _placedObject?: string;
+  /** A placed instance can be slept in, like a bed (`SleepSystem`). */
+  _sleepSpot?: boolean;
   _fuelCost?: number;
 }
 
@@ -477,6 +490,7 @@ const WEAPON_BASE = {
     _sprite: 'glock',
     _ammoType: ItemId.AMMO_9MM,
     _weaponType: WeaponType.RANGED,
+    _firingMoveMultiplier: 0.5,
     _ammoCost: 1,
     _maxRange: Infinity,
     _impactRadius: 0.2,
@@ -488,6 +502,7 @@ const WEAPON_BASE = {
     _sprite: 'shotgun',
     _ammoType: ItemId.AMMO_12G,
     _weaponType: WeaponType.RANGED,
+    _firingMoveMultiplier: 0.5,
     _ammoCost: 2,
     _maxRange: 4,
     _impactRadius: 0.5,
@@ -499,6 +514,7 @@ const WEAPON_BASE = {
     _sprite: 'm4a4',
     _ammoType: ItemId.AMMO_556,
     _weaponType: WeaponType.RANGED,
+    _firingMoveMultiplier: 0.5,
     _ammoCost: 1,
     _maxRange: Infinity,
     _impactRadius: 0.2,
@@ -510,6 +526,7 @@ const WEAPON_BASE = {
     _sprite: 'deagle',
     _ammoType: ItemId.AMMO_44MAG,
     _weaponType: WeaponType.RANGED,
+    _firingMoveMultiplier: 0.5,
     _ammoCost: 1,
     _maxRange: Infinity,
     _impactRadius: 0.4,
@@ -524,6 +541,7 @@ const WEAPON_BASE = {
     _migrationStatus: 'imageCreated',
     _ammoType: ItemId.AMMO_556,
     _weaponType: WeaponType.RANGED,
+    _firingMoveMultiplier: 0.5,
     _ammoCost: 1,
     _maxRange: Infinity,
     _impactRadius: 0.25,
@@ -537,6 +555,7 @@ const WEAPON_BASE = {
     _migrationStatus: 'imageCreated',
     _ammoType: ItemId.AMMO_556,
     _weaponType: WeaponType.RANGED,
+    _firingMoveMultiplier: 0.5,
     _ammoCost: 1,
     _maxRange: Infinity,
     _impactRadius: 0.25,
@@ -548,6 +567,7 @@ const WEAPON_BASE = {
     _migrationStatus: 'imageCreated',
     _ammoType: ItemId.AMMO_9MM,
     _weaponType: WeaponType.RANGED,
+    _firingMoveMultiplier: 0.5,
     _ammoCost: 1,
     _maxRange: Infinity,
     _impactRadius: 0.2,
@@ -559,6 +579,7 @@ const WEAPON_BASE = {
     _migrationStatus: 'imageCreated',
     _ammoType: ItemId.AMMO_44MAG,
     _weaponType: WeaponType.RANGED,
+    _firingMoveMultiplier: 0.5,
     _ammoCost: 1,
     _maxRange: Infinity,
     _impactRadius: 0.4,
@@ -572,6 +593,7 @@ const WEAPON_BASE = {
     _migrationStatus: 'imageCreated',
     _ammoType: ItemId.AMMO_22LR,
     _weaponType: WeaponType.RANGED,
+    _firingMoveMultiplier: 0.5,
     _ammoCost: 1,
     _maxRange: Infinity,
     _impactRadius: 0.3,
@@ -583,6 +605,7 @@ const WEAPON_BASE = {
     _migrationStatus: 'imageCreated',
     _ammoType: ItemId.AMMO_22LR,
     _weaponType: WeaponType.RANGED,
+    _firingMoveMultiplier: 0.5,
     _ammoCost: 1,
     _maxRange: Infinity,
     _impactRadius: 0.2,
@@ -1061,6 +1084,24 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
       _shootable: true,
       _chainBlastRadius: 5.0, _chainBlastDamage: 150,
       _migrationStatus: 'imageCreated',
+    },
+  },
+  [ItemId.SLEEPING_BAG]: {
+    id: ItemId.SLEEPING_BAG,
+    category: ItemCategory.PLACEABLE,
+    name: 'Sleeping Bag',
+    description: 'An olive army sleeping bag. Roll it out anywhere and sleep through the night.',
+    sprite: 'sleeping-bag',
+    droppable: true,
+    consumable: false,
+    stackable: false,
+    maxStack: 1,
+    metadata: {
+      _rarity: Rarity.RARE,
+      // Walked over like the bunker's own bag, so no collider.
+      _placeable: true, _retrievable: true,
+      _placedObject: 'sleeping-bag-vertical',
+      _sleepSpot: true,
     },
   },
   [ItemId.SYRINGE]: {
@@ -1669,7 +1710,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     // RANGED and MELEE and a spray sits outside them.
     // TODO-FEATURE: dousing a molotov's fire zone (the slow is its `_debuff`, below).
     metadata: {
-      _rarity: Rarity.RARE, _weaponType: WeaponType.SPRAY, attackStat: 1, attackCooldown: 0.2,
+      _rarity: Rarity.RARE, _weaponType: WeaponType.SPRAY, _firingMoveMultiplier: 0.5, attackStat: 1, attackCooldown: 0.2,
       _maxRange: 1.5, _impactRadius: 0.5, _detectionRange: 2.5,
       // A wide, breathing cloud: ±13 degrees, the tip pulled in by up to a quarter.
       _sprayConeDegrees: 13, _sprayLengthJitter: 0.25, _sprayParticle: VfxEffect.EXTINGUISHER_PUFF,
@@ -1726,7 +1767,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     // RANGED/MELEE bands `rarity.test.ts` checks (see the extinguisher).
     // TODO-FEATURE: a fuel drain, the BURN debuff on what it hits, and fire zones left behind.
     metadata: {
-      _rarity: Rarity.EPIC, _weaponType: WeaponType.SPRAY, attackStat: 6, attackCooldown: 0.15,
+      _rarity: Rarity.EPIC, _weaponType: WeaponType.SPRAY, _firingMoveMultiplier: 0.5, attackStat: 6, attackCooldown: 0.15,
       _maxRange: 3, _impactRadius: 0.6, _detectionRange: 4,
       // A tight stream: ±7 degrees of waver, the tip flickering in by up to 15%.
       _sprayConeDegrees: 7, _sprayLengthJitter: 0.15, _sprayParticle: VfxEffect.FLAME_PARTICLE,

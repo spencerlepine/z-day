@@ -47,6 +47,9 @@ const bySkin = (table, skin) => table[skin] ?? table.default;
  * - `{ front: id, gap }`: free-standing, `gap` rows south of `id`, centred under it (a coffee table).
  * - `{ foot: id }`: in the lane of the wall or south piece `id`, centred on it, its own lane the row
  *   beyond (a footlocker at a bunk's end, a chair at a desk).
+ * - `{ lore: decor }`: covering the floor cell right below a `lore` wall pin of that decor (a name or a
+ *   list), back to the side wall beside it or to the wall it hangs on (the mess hall's serving line
+ *   under its serving window).
  * - `open`: free-standing, every cell round it open floor (a smashed TV kicked into the room).
  * - `aisle`: free-standing, the rows above and below it open, its ends may touch a wall or another
  *   piece; both rows are its lanes (a store's gondola shelf runs).
@@ -56,7 +59,8 @@ const bySkin = (table, skin) => table[skin] ?? table.default;
  * `wall`, `side`, `open` and `aisle` scan rows north to south, or south to north for a piece with `southFirst`
  * (a car parked clear of the door). `doorColumn: 'off'` keeps a piece off the front door's column
  * (`start.x`: the church's pews either side of the aisle), `doorColumn: 'on'` only takes spots centred
- * on it (the altar at the aisle's end).
+ * on it (the altar at the aisle's end). A set with `clearDoorways` also keeps every piece off the cells
+ * round the room's passages at the start (a doorway, the front door's approach: the armory's cage door).
  *
  * A piece goes down whole or not at all: every cell inside its zone's rect, open floor, off every
  * passage and every lane. A wall piece also needs its LANE — the row in front of it — open, and keeps
@@ -67,12 +71,15 @@ const bySkin = (table, skin) => table[skin] ?? table.default;
  * `zoneOf(i)` names the zone of cell i; `zones` are the rects. Rolled from the room's own stream, so
  * the shared `rng` draws nothing here. Returns the sheet names drawn from.
  */
-export function placeZoneFurniture({ setName, skin, mapId, width, height, baseLayer, structureLayer, objectLayer, passages, zoneOf, zones, start }) {
+export function placeZoneFurniture({ setName, skin, mapId, width, height, baseLayer, structureLayer, objectLayer, passages, zoneOf, zones, start, lore = [] }) {
   const set = CONFIG.furnitureSets[setName];
   if (!set) throw new Error(`${mapId}: no furniture set "${setName}" in CONFIG.furnitureSets`);
   const roll = createRng(rngSeed ^ hashString(mapId) ^ set.seedSalt);
   const drawn = new Set();
   const blocked = new Set(passages);
+  if (set.clearDoorways) {
+    for (const i of passages) for (const j of [i - width, i + width, i - 1, i + 1]) if (structureLayer[j] === 0) blocked.add(j);
+  }
   const inMap = (x, y) => x > 0 && y > 0 && x < width - 1 && y < height - 1;
   const open = (x, y) => inMap(x, y) && baseLayer[y * width + x] !== 0 && structureLayer[y * width + x] === 0
     && objectLayer[y * width + x] === 0 && !isLiquidGid(baseLayer[y * width + x]);
@@ -147,6 +154,12 @@ export function placeZoneFurniture({ setName, skin, mapId, width, height, baseLa
         } else if (at.foot && placed[at.foot]?.lane) {
           const p = placed[at.foot];
           spots.push({ x: p.x + Math.floor((p.w - w) / 2), y: p.south ? p.y - h : p.y + p.h, foot: p.south ? -1 : 1, under: p.lane });
+        } else if (at.lore) {
+          for (const pin of lore.filter((pin) => [at.lore].flat().includes(pin.decor))) {
+            const y = (pin.y ?? 0) + 1;
+            for (const side of [1, -1]) spots.push({ x: pin.x, y, side });
+            for (let x = pin.x - w + 1; x <= pin.x; x++) spots.push({ x, y, against: true });
+          }
         }
       }
 

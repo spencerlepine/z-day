@@ -244,6 +244,10 @@ def blotch(u, w, seed, cov, bounds, q):
     if cov.get("rise"):
         frac = (w - np.floor(lo[2])) / max(hi[2] - lo[2], 1)
         v = v - frac * cov["rise"]
+    if cov.get("north"):
+        # thinning towards the south in world (sprite) space, whatever the facing: the shaded north side
+        fy = (q[:, 1] - lo[1]) / max(hi[1] - lo[1], 1)
+        v = v - (1 - fy) * cov["north"]
     return v > 1 - cov.get("density", 0.5)
 
 

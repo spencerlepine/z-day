@@ -153,6 +153,7 @@ export class PlayerSystem {
    * Deliberately not persisted: sprinting is transient presentation-adjacent state.
    */
   private sprinting = false;
+  private moveSpeedScale: () => number = () => 1;
   private miscHeldTime = 0;
   /**
    * Hunger owed by *discrete* efforts since the last frame — a dash, today.
@@ -226,6 +227,10 @@ export class PlayerSystem {
   }
 
   /** Optional — used only to kick up a dust puff where a roll starts. */
+  setMoveSpeedScale(provider: () => number) {
+    this.moveSpeedScale = provider;
+  }
+
   setDustSystem(system: DustSystem) {
     this.dustSystem = system;
   }
@@ -394,6 +399,11 @@ export class PlayerSystem {
     this.anchored = anchored;
   }
 
+  /** Redraws the sprite at the player's position now, for a move made while the loop is held. */
+  syncSprite() {
+    this.syncSpritePosition(player.x, player.y);
+  }
+
   update(dt: number) {
     const state = gameStore.getState();
 
@@ -469,7 +479,7 @@ export class PlayerSystem {
 
     // Read per frame, never cached: equipment can change between frames and the store is
     // the authority on both figures.
-    const moveSpeed = this.sprinting ? state.getPlayerSprintSpeed() : state.getPlayerSpeed();
+    const moveSpeed = (this.sprinting ? state.getPlayerSprintSpeed() : state.getPlayerSpeed()) * this.moveSpeedScale();
 
     const velocity = this.rolling
       ? {

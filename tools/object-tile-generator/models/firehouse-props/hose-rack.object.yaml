@@ -1,0 +1,39 @@
+# The hose rack (1x2): a galvanized steel rack against the bay wall, two shelves of rolled-up
+# off-white fire hose in big donut rolls, brass couplings at their ends, a brass nozzle hung on a hook at
+# the side. Collides on its foot. Base for hose-rack-empty.
+name: hose-rack
+description: A steel rack of rolled fire hose, brass couplings, a brass nozzle on a hook.
+cells: [1, 2]
+foot: [8, 30]
+box: [12, 9]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  frame:  {ramp: trash-can-steel, bands: [-0.3, 0.15, 0.6]}
+  back:   {ramp: trash-can-steel, bands: [0.5, 0.9, 0.99]}
+  hose:   {ramp: church-linen, bands: [-0.9, -0.6, -0.2]}
+  brass:  {ramp: church-brass, bands: [-0.3, 0.2, 0.7], priority: 3}
+  tag:    {ramp: fire-hydrant-red, bands: [-0.3, 0.2, 0.7], priority: 3}
+
+groups:
+  frame: {k: 0.0}
+  hose: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: frame, mat: back, box: {c: [0, 0.58, 0.72], half: [0.36, 0.02, 0.62]}, regions: [{where: "(z > 1.2) & (abs(x) < 0.2)", mat: tag}]}
+  - {group: frame, mat: frame, box: {c: [-0.35, 0.4, 0.68], half: [0.025, 0.2, 0.68]}}
+  - {group: frame, mat: frame, box: {c: [0.35, 0.4, 0.68], half: [0.025, 0.2, 0.68]}}
+  - {group: frame, mat: frame, box: {c: [0, 0.4, 0.12], half: [0.34, 0.2, 0.02]}}
+  - {group: frame, mat: frame, box: {c: [0, 0.4, 0.66], half: [0.34, 0.2, 0.02]}}
+  - {group: frame, mat: frame, box: {c: [0, 0.4, 1.34], half: [0.36, 0.2, 0.02]}}
+  # rolled hose: one big donut roll a shelf, the dark hub and its brass coupling
+  - {group: hose, mat: hose, ellipsoid: {c: [0, 0.34, 0.4], r: [0.25, 0.13, 0.25]}}
+  - {group: hose, mat: hose, ellipsoid: {c: [0, 0.34, 0.96], r: [0.25, 0.13, 0.25]}}
+  - {group: hose, mat: back, box: {c: [0, 0.2, 0.4], half: [0.06, 0.02, 0.06], radius: 0.03}}
+  - {group: hose, mat: back, box: {c: [0, 0.2, 0.96], half: [0.06, 0.02, 0.06], radius: 0.03}}
+  - {group: hose, mat: brass, box: {c: [0.12, 0.2, 0.3], half: [0.05, 0.02, 0.05], radius: 0.02}}
+  - {group: hose, mat: brass, box: {c: [-0.12, 0.2, 1.06], half: [0.05, 0.02, 0.05], radius: 0.02}}
+  # the nozzle hung on the top shelf's front
+  - {group: hose, mat: brass, cone: {a: [0.29, 0.2, 1.3], b: [0.29, 0.2, 1.08], r1: 0.045, r2: 0.03}}

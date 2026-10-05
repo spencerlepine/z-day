@@ -1,0 +1,38 @@
+# A pair of jerry cans (1x1): two olive-drab steel fuel cans standing side by side, the stamped X
+# ribs on their flanks, triple carry handles and a spout cap on top. Generic: quonset supply depot,
+# motor pool, garage, outposts. Base for jerry-cans-tipped.
+name: jerry-cans
+description: Two olive-drab steel jerry cans standing side by side, stamped X ribs, triple carry handles.
+cells: [1, 1]
+foot: [8, 14]
+box: [12, 5]
+shadow: {rx: 6.5, ry: 2, dy: -2}
+seed: 1
+render: {depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  can:     {ramp: shipping-container-olive, bands: [-0.3, 0.05, 0.6]}
+  rib:     {ramp: shipping-container-olive, bands: [0.3, 0.8, 0.95], priority: 2}
+  handle:  {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 2}
+  stencil: {ramp: fire-hydrant-yellow, bands: [-0.2, 0.3, 0.9], priority: 3}
+
+groups:
+  c0: {k: 0.0}
+  c1: {k: 0.0, join: 0.0}
+  h: {k: 0.0, join: 0.0}
+
+parts:
+  - group: c0
+    mat: can
+    box: {c: [-0.2, 0.2, 0.27], half: [0.17, 0.09, 0.25], radius: 0.025}
+    regions:
+      - {where: "(y < 0.13) & (abs(abs(x + 0.2) - (z - 0.25) * 0.55) < 0.025) & (abs(z - 0.25) < 0.17)", mat: rib}
+  - group: c1
+    mat: can
+    box: {c: [0.19, 0.22, 0.27], half: [0.17, 0.09, 0.25], radius: 0.025}
+    regions:
+      - {where: "(y < 0.15) & (abs(abs(x - 0.19) - (z - 0.25) * 0.55) < 0.025) & (abs(z - 0.25) < 0.17)", mat: rib}
+      - {where: "(y < 0.15) & (z > 0.42) & (z < 0.46)", mat: stencil}
+  - {group: h, mat: handle, cone: {a: [-0.32, 0.2, 0.55], b: [-0.12, 0.2, 0.55], r1: 0.025, r2: 0.025}}
+  - {group: h, mat: handle, cone: {a: [0.07, 0.22, 0.55], b: [0.27, 0.22, 0.55], r1: 0.025, r2: 0.025}}
+  - {group: h, mat: handle, cone: {a: [0.3, 0.22, 0.5], b: [0.32, 0.22, 0.56], r1: 0.035, r2: 0.03}}

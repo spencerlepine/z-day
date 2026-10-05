@@ -26,8 +26,10 @@ export interface CrosshairTarget {
 }
 
 /** Fixed-size sprite crosshair, all drawn at one consistent size. */
-const CROSSHAIR_SIZE_PX = 15;
-const CROSSHAIR_TEXTURE_URL = resolveAssetPath('/sprites/hud/15x15-crosshair.png');
+const CROSSHAIR_WIDTH_PX = 15;
+/** Squashed to 0.75 for the 3/4 view, like the ground rings. */
+const CROSSHAIR_HEIGHT_PX = 11;
+const CROSSHAIR_TEXTURE_URL = resolveAssetPath('/sprites/hud/15x11-crosshair.png');
 
 const MAX_SCALE = 1;
 /**
@@ -82,15 +84,15 @@ export class CrosshairIndicator {
     this.sprite.anchor.set(0.5);
     this.sprite.visible = false;
     this.sprite.scale.set(MAX_SCALE);
-    this.sprite.width = CROSSHAIR_SIZE_PX;
-    this.sprite.height = CROSSHAIR_SIZE_PX;
+    this.sprite.width = CROSSHAIR_WIDTH_PX;
+    this.sprite.height = CROSSHAIR_HEIGHT_PX;
     entityLayer.addChild(this.sprite);
 
     void Assets.load(CROSSHAIR_TEXTURE_URL).then((texture) => {
       texture.source.scaleMode = 'nearest';
       this.sprite.texture = texture;
-      this.sprite.width = CROSSHAIR_SIZE_PX;
-      this.sprite.height = CROSSHAIR_SIZE_PX;
+      this.sprite.width = CROSSHAIR_WIDTH_PX;
+      this.sprite.height = CROSSHAIR_HEIGHT_PX;
     });
   }
 

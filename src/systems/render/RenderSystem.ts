@@ -4,13 +4,13 @@
  * Canvas Setup:
  *  - Resolution fixed at 1 (no devicePixelRatio scaling) for pixel-art rendering
  *  - Auto-resizes to fill the canvas's parent container via resizeTo
- *  - Background color: 0x1a1a2e (dark navy)
+ *  - Background color: 0x0d0d0d (near-black)
  *  - Antialias disabled and canvas flagged `pixelated` so sprites stay crisp
  */
 import { Application, Container } from 'pixi.js';
 
-/** Backdrop shown where no tile is drawn (dark navy). */
-const BACKGROUND_COLOR = 0x1a1a2e;
+/** Backdrop shown where no tile is drawn (near-black). */
+const BACKGROUND_COLOR = 0x0d0d0d;
 
 export class RenderSystem {
   app: Application;

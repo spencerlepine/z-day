@@ -36,7 +36,7 @@ FIRSTGIDS = {'drywall': 60001, 'wood-panel': 61001, 'cinderblock': 62001, 'concr
              'wood-panel-dark': 75001, 'log': 76001, 'stud-plywood': 77001,
              'drywall-commercial': 78001, 'cinderblock-painted': 79001, 'diner-panel': 80001,
              'corrugated': 81001, 'scrap-patchwork': 82001, 'glass-greenhouse': 83001,
-             'weathered-plank': 84001, 'military-block': 88001}
+             'weathered-plank': 84001, 'military-block': 88001, 'quonset': 605001, 'quonset-olive': 606001}
 
 # Decor overflow: the first 100 decor tiles sit at 100-199 (rows 10-19); the next 100 at 300-399
 # (rows 30-39), after the weathered rows, so no shipped gid moves; past 399 they run on (rows 40+) up

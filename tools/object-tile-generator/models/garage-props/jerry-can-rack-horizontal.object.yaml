@@ -1,0 +1,47 @@
+# A jerry can rack (2x1) against a wall: a grey steel angle-iron frame holding four olive-drab NATO
+# jerry cans upright in a row, a webbing strap across their fronts. Collides on its footprint.
+name: jerry-can-rack-horizontal
+description: A grey steel rack holding a row of olive-drab NATO jerry cans, a strap across their fronts.
+cells: [2, 1]
+foot: [16, 14]
+box: [28, 7]
+shadow: {rx: 13, ry: 2, dy: -2}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  can:   {ramp: shipping-container-olive, bands: [-0.3, 0.1, 0.6]}
+  rib:   {ramp: shipping-container-olive, bands: [0.3, 0.95, 0.99], priority: 2}
+  cap:   {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 2}
+  frame: {ramp: station-steel, bands: [-0.3, 0.2, 0.7], priority: 2.5}
+  strap: {ramp: army-tent-flap, bands: [-0.3, 0.2, 0.7], priority: 3}
+  rust:  {ramp: lamp_post_rust, bands: [-0.3, 0.1, 0.6], priority: 1.5}
+
+groups:
+  frame: {k: 0.0}
+  cans: {k: 0.0, join: 0.0}
+  front: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: frame, mat: frame, box: {c: [0, 0.3, 0.03], half: [0.84, 0.13, 0.03]}}
+  - {group: frame, mat: frame, box: {c: [-0.84, 0.3, 0.3], half: [0.03, 0.13, 0.3]}}
+  - {group: frame, mat: frame, box: {c: [0.84, 0.3, 0.3], half: [0.03, 0.13, 0.3]}}
+  - {group: frame, mat: frame, box: {c: [0, 0.42, 0.58], half: [0.86, 0.025, 0.025]}}
+  - group: cans
+    mat: can
+    box: {c: [-0.6, 0.3, 0.27], half: [0.17, 0.09, 0.24], radius: 0.03}
+    regions:
+      - {where: "np.sin(x * 9.0) * np.sin(z * 11.0) > 0.8", mat: rust}
+  - {group: cans, mat: can, box: {c: [-0.2, 0.3, 0.27], half: [0.17, 0.09, 0.24], radius: 0.03}}
+  - {group: cans, mat: can, box: {c: [0.2, 0.3, 0.27], half: [0.17, 0.09, 0.24], radius: 0.03}}
+  - {group: cans, mat: can, box: {c: [0.6, 0.3, 0.27], half: [0.17, 0.09, 0.24], radius: 0.03}}
+  - {group: cans, mat: rib, box: {c: [-0.6, 0.3, 0.53], half: [0.11, 0.03, 0.025]}}
+  - {group: cans, mat: rib, box: {c: [-0.2, 0.3, 0.53], half: [0.11, 0.03, 0.025]}}
+  - {group: cans, mat: rib, box: {c: [0.2, 0.3, 0.53], half: [0.11, 0.03, 0.025]}}
+  - {group: cans, mat: rib, box: {c: [0.6, 0.3, 0.53], half: [0.11, 0.03, 0.025]}}
+  - {group: cans, mat: cap, cone: {a: [-0.48, 0.3, 0.5], b: [-0.45, 0.3, 0.56], r1: 0.035, r2: 0.035}}
+  - {group: cans, mat: cap, cone: {a: [-0.08, 0.3, 0.5], b: [-0.05, 0.3, 0.56], r1: 0.035, r2: 0.035}}
+  - {group: cans, mat: cap, cone: {a: [0.32, 0.3, 0.5], b: [0.35, 0.3, 0.56], r1: 0.035, r2: 0.035}}
+  - {group: cans, mat: cap, cone: {a: [0.72, 0.3, 0.5], b: [0.75, 0.3, 0.56], r1: 0.035, r2: 0.035}}
+  - {group: front, mat: strap, box: {c: [0, 0.2, 0.3], half: [0.82, 0.02, 0.035]}}
+  - {group: front, mat: frame, box: {c: [0, 0.18, 0.05], half: [0.84, 0.02, 0.03]}}

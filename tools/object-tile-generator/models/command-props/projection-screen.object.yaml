@@ -1,0 +1,37 @@
+# The projection screen on its tripod (2x2): a pull-down grey-white beaded screen hung from a black
+# roller case at the top of a steel tripod stand, its pull bar at the bottom, the three legs splayed
+# on the floor, stood against the briefing room's north wall. Generic for any school / office / lab
+# lecture room. Collides on its tripod foot. Base for projection-screen-torn.
+name: projection-screen
+description: A grey-white pull-down projection screen hung from a black roller case on a steel tripod.
+cells: [2, 2]
+foot: [16, 29]
+box: [20, 5]
+shadow: {rx: 10, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+materials:
+  screen: {ramp: command-screen, bands: [-0.6, -0.1, 0.4]}
+  edge:   {ramp: cabin-iron, bands: [-0.3, 0.3, 0.8], priority: 2}
+  tube:   {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 2}
+
+groups:
+  stand: {k: 0.0}
+  screen: {k: 0.0, join: 0.0}
+
+parts:
+  # the tripod: centre post, three splayed legs
+  - {group: stand, mat: tube, cone: {a: [0, 0.3, 0.3], b: [0, 0.3, 1.72], r1: 0.025, r2: 0.022}}
+  - {group: stand, mat: tube, cone: {a: [0, 0.3, 0.32], b: [-0.42, 0.1, 0.0], r1: 0.022, r2: 0.022}}
+  - {group: stand, mat: tube, cone: {a: [0, 0.3, 0.32], b: [0.42, 0.1, 0.0], r1: 0.022, r2: 0.022}}
+  - {group: stand, mat: tube, cone: {a: [0, 0.3, 0.32], b: [0, 0.6, 0.0], r1: 0.022, r2: 0.022}}
+  # the roller case at the top, the screen pulled down in front of the post, its weighted bottom bar
+  - {group: screen, mat: edge, cone: {a: [-0.86, 0.24, 1.74], b: [0.86, 0.24, 1.74], r1: 0.045, r2: 0.045}}
+  - group: screen
+    mat: screen
+    box: {c: [0, 0.24, 1.2], half: [0.8, 0.008, 0.52]}
+    regions:
+      - {where: "(np.abs(x) > 0.77) | (z > 1.69)", mat: edge}
+  - {group: screen, mat: edge, box: {c: [0, 0.24, 0.68], half: [0.82, 0.018, 0.018]}}
+  - {group: screen, mat: tube, box: {c: [0, 0.22, 0.64], half: [0.025, 0.01, 0.03]}}

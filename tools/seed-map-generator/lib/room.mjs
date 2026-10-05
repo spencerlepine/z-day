@@ -6,7 +6,7 @@ import {
 import { BorderKind, Footing, InteriorFloor, INWARD_FACING, overworldMapId, Region } from './vocabulary.mjs';
 import { CONFIG } from './config.mjs';
 import { areaProfile } from './area-profile.mjs';
-import { randInt } from './rng.mjs';
+import { randInt, rng } from './rng.mjs';
 import { CELL_PX, cellFooting, OBJECT_GRIDS, weightedKey } from './biome-objects.mjs';
 import { biomeCellAt, biomeObjectCandidates, cellHash, clearOfOthers, isDesert } from './biome.mjs';
 import { CARDINAL_OFFSETS, createLayer, idx, inBounds, isPlayable } from './grid.mjs';
@@ -16,12 +16,12 @@ import {
 import { borderRuns, borderZones, capCanopy } from './forest-border.mjs';
 import { dressOpenings, placeForestOpenings, planBorderGround, planTrail } from './openings.mjs';
 import { createGroundPlan } from './ground-plan.mjs';
-import { generateGroundOverlay } from './ground-overlay.mjs';
+import { generateGroundOverlay, pathCells, planPaths } from './ground-overlay.mjs';
 import {
   generateGroundUnderlay, isDryLand, markPlannedWaterOccupied, markWaterOccupied, plannedWaterMask,
 } from './ground-underlay.mjs';
 import {
-  doorwayRingCells, markUnreachableOccupied, placeBuildings, placeConnectionDoor,
+  doorwayRingCells, markUnreachableOccupied, pairCompoundWalls, placeBuildings, placeConnectionDoor,
   placeFenceEnclosure, placeMountedWeapons, placeWallCompounds, skinWalls, squareDoorwayFlanks,
 } from './structures.mjs';
 import { attachBuildingInteriors, bunkersFor, placeBunker } from './interiors.mjs';
@@ -42,7 +42,44 @@ const FOREST_FLOOR_RULE = { [InteriorFloor.BIOME]: 0, [InteriorFloor.GRASS]: -1,
 // Main generation
 // ─────────────────────────────────────────────────────────────────────────────
 
+/**
+ * One overworld chunk. A street-lot chunk (`rooms[].lots`, else its area type's `structures.lots`) is
+ * generated twice: first as it would be without street lots, silently, only to learn where that leaves the
+ * shared `rng()` stream and the interior budget; then for real from the same start, after which both are put
+ * back where the plain chunk left them. So opting a chunk in re-rolls that chunk alone, never the ones after it
+ * (its interiors may then run the world's `interiors.maxTotal` over by the few more doors it opened). Should the
+ * street-lot pass throw, the plain chunk is kept.
+ */
 export function generateRoom(roomConfig, allRooms, roomIdx, connections, interiorBudget, biome) {
+  const lots = roomConfig.lots ?? areaProfile(roomConfig).structures.lots ?? null;
+  if (!lots) return buildRoom(roomConfig, allRooms, roomIdx, connections, interiorBudget, biome, null);
+  const start = rng.state();
+  const plainBudget = { ...interiorBudget };
+  const { log, warn } = console;
+  console.log = console.warn = () => {};
+  let plain;
+  try {
+    plain = buildRoom(roomConfig, allRooms, roomIdx, connections, plainBudget, biome, null);
+  } finally {
+    console.log = log;
+    console.warn = warn;
+  }
+  const end = rng.state();
+  rng.restore(start);
+  let map;
+  try {
+    map = buildRoom(roomConfig, allRooms, roomIdx, connections, interiorBudget, biome, lots);
+  } catch (error) {
+    console.warn(`  ${plain.id}: WARNING street lots failed (${error.message}) — kept the chunk without them`);
+    map = plain;
+  }
+  Object.assign(interiorBudget, plainBudget);
+  rng.restore(end);
+  return map;
+}
+
+/** `generateRoom`'s chunk, its street lots (`lots`, null for none) on. */
+function buildRoom(roomConfig, allRooms, roomIdx, connections, interiorBudget, biome, lots) {
   const { width, height, difficulty, name, globalX, globalY } = roomConfig;
   const mapId = overworldMapId(roomIdx);
 
@@ -245,8 +282,20 @@ export function generateRoom(roomConfig, allRooms, roomIdx, connections, interio
     ...openings.flatMap((o) => [...o.trail.flat().filter((c) => interior.mask[idx(c.x, c.y, width)]), o.arrival]),
     ...placedDoors.flatMap((d) => [{ x: d.x, y: d.y + 1 }, { x: d.x, y: d.y + 2 }]),
   ];
+  // Street lots (`rooms[].lots`): the paths drawn now rather than with Layer 2 (`planPaths`), so the buildings
+  // know where the roads will run — every brushed cell nothing has claimed yet, plus the `roads` above.
+  let street = null;
+  if (lots) {
+    plan.pathSpecs = planPaths(plan, width, height);
+    const cells = new Map();
+    for (const [i, material] of pathCells(plan.pathSpecs, width, height, interior, plan.desert)) {
+      if (structureLayer[i] === 0 && plan.floor[i] === null && !plan.blocked[i] && biomeGround[i] !== Material.WATER) cells.set(i, material);
+    }
+    for (const c of roads) cells.set(idx(c.x, c.y, width), plan.floor[idx(c.x, c.y, width)]);
+    street = { cells, sheets: lots === 'street' ? null : new Set(lots) };
+  }
   const buildingDoorCells = placeBuildings(structureLayer, width, height, occupancy, interior, plan,
-    { perRoom: roomConfig.buildings ?? profile.structures.buildings, storeys: profile.structures.storeys, art: roomConfig.art ?? profile.structures.art, lots: trail?.lot ? [trail.lot] : [], landmarks: roomConfig.landmarks ?? [], roads,
+    { perRoom: roomConfig.buildings ?? profile.structures.buildings, storeys: profile.structures.storeys, art: roomConfig.art ?? profile.structures.art, lots: trail?.lot ? [trail.lot] : [], landmarks: roomConfig.landmarks ?? [], roads, street,
       // A water-edge sheet's shore (`anchor` in `CONFIG.buildings.sheets`): the planned water and the margin reserved round it.
       shore: { wet: plannedWaterMask(width, height, interior, biomeGround, plan), reserve: waterReserve } }, buildingRects, buildingSheets);
   // `rooms[].interiorKinds` (sheet -> house kind): this chunk's doors of that sheet lead into that kind
@@ -261,9 +310,10 @@ export function generateRoom(roomConfig, allRooms, roomIdx, connections, interio
   // reachability sweep read the final structure layer.
   const interiorSpecs = attachBuildingInteriors(interactables, structureLayer, width, height, plan,
     buildingDoorCells, mapId, roomIdx, difficulty, name, idCounter, interiorBudget,
-    roomConfig.interiorWalls ?? CONFIG.interiorMaterials.byRegion[roomConfig.region], roomConfig.interiorLore);
+    roomConfig.interiorWalls ?? CONFIG.interiorMaterials.byRegion[roomConfig.region], roomConfig.interiorLore, roomConfig.maxInteriors);
   console.log(`  ${mapId}: ${buildingDoorCells.length} building doors — ${interiorSpecs.length} lead to interiors, `
     + `${buildingDoorCells.length - interiorSpecs.length} sealed`);
+  if (street) console.log(`  ${mapId}: ${buildingRects.filter((b) => b.street).length} of ${buildingRects.length} buildings on street lots`);
 
   // 7. Fence enclosures. Last of the structural passes, and the last thing to write to the ground
   // plan — a pen is the only one small enough to pitch inside a compound's courtyard AND outside
@@ -500,6 +550,9 @@ export function generateRoom(roomConfig, allRooms, roomIdx, connections, interio
 
   // Wall materials, once every pass that reads the structure layer is done (`CONFIG.wallMaterials`).
   const wallSheets = new Set();
+  // A compound's wall after the building in its courtyard (`CONFIG.buildings.yardWalls`, `rooms[].yardWalls`).
+  const pairedWalls = pairCompoundWalls(compoundRects, buildingRects, width, roomConfig.yardWalls);
+  if (pairedWalls) console.log(`  ${mapId}: ${pairedWalls} compound wall(s) paired with the building inside`);
   const skinned = skinWalls(structureLayer, compoundRects, roomConfig.walls ?? profile.structures.walls, mapId, wallSheets);
   console.log(`  ${mapId}: ${skinned} wall cells drawn in ${[...wallSheets].join(', ') || 'no material'}`);
 

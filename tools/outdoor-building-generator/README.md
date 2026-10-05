@@ -5,7 +5,8 @@ the game's projection: every facing (S, E, W, N) and wall height (h1-h3), plus m
 Exteriors only. Status: **prerequisite tool, phases 1-6** — box shapes, rotations, heights, flat roofs,
 wall materials; multi-block shapes (L, T, main + side shed / back wing / attached garage); overlays
 (windows, door states, boarding, holes, signs, awnings, chimneys, porches, moss / grime / rust);
-condition variants (abandoned x2, damaged, burnt, collapsed roof); pitched roofs (gable, hip, shed,
+condition variants (abandoned x2, damaged, burnt, collapsed roof, opt-in fortified x2); cross-cutting layers
+(graffiti, painted messages and symbols, blood, barricades, rust / water drips, north-side moss); pitched roofs (gable, hip, shed,
 quonset, saltbox, gambrel, mansard, barrel, spire) in shingle, shake, tin, sod and split logs, valley
 joins and dormers; roof equipment and clutter (AC units, fans, vents, hatches, skylights, dishes, tanks,
 solar panels, rocks, puddles, moss, scrap); canopies on posts; shelled concrete ruins; game sheets +
@@ -117,14 +118,14 @@ brings each wall to the camera. Features on a wall that is edge-on in a facing a
 would only notch the outline).
 
 ```yaml
-door: {x: 34, w: 9, h: 13, state: closed}   # closed | open | broken | boarded; wall/block as below
+door: {x: 34, w: 9, h: 13, state: closed}   # closed | open | broken | boarded | barricaded; wall/block as below
 windows:                                    # auto rows: every storey of every listed wall, spaced,
   spacing: 20                               #   skipping the door and wall another block covers
   w: 8                                      # opening px (h: 7, z: 4 above each storey's floor)
   walls: [south, east, north, west]
   state: intact                             # or weights: {intact: 3, broken: 1, boarded: 1, shuttered: 1}
 features:
-  - {type: window, wall: east, x: 10, z: 20, state: shuttered}   # intact | broken | boarded | shuttered | empty
+  - {type: window, wall: east, x: 10, z: 20, state: shuttered}   # intact | broken | boarded | shuttered | empty | scrap
   - {type: hole, size: medium, x: 52, z: 20}                     # small | medium | large, or w/h; ragged
   - {type: sign, x: 28, z: 18, w: 24, h: 6}
   - {type: awning, x: 30, z: 14, w: 17, depth: 5}
@@ -244,7 +245,12 @@ A block with `kind: canopy` is a flat slab on posts with nothing under it (gas s
 carport): `thick` (fascia px, 5), `post` (px, 3), `inset` (posts from the edge, 6), `posts_x` (2),
 `top` / `fascia` / `stripe` materials (canopy_top / canopy_fascia / canopy_stripe). The ground under
 it stays open and takes its shadow; roof features stand on it. Its collider is still the block's
-rect (posts-only collision is sheet metadata, a follow-up).
+rect (posts-only collision is sheet metadata, a follow-up). The condition recipes skip a canopy (no walls, no parapet), so
+author its clutter per condition (`models/gas/canopy-*`). Walk-under (posts-only collider, slab drawn
+over entities) is blocked on the game side, not here: a sheet cell can only sort over an entity by
+carrying a collider box, and any collider marks the cell solid in `MapSystem.getSolidGrid`, which
+paths, bullets and sight lines read, so a canopy would become a no-path / no-shoot zone. It needs a
+sort-only tile rule in `TilesetSystem` first.
 
 ### Ruins
 
@@ -270,6 +276,12 @@ same in every facing and height:
 | `damaged` | broken / empty | broken or open | 2-4 wall holes, parapet bites, a hole in the roof |
 | `burnt` | empty / broken | open or broken | soot over the walls, a charred roof, roof holes with a beam |
 | `collapsed` | broken / empty / boarded | broken or boarded | most of the roof down: a ragged hole off-centre, a fallen slab, broken beams, rubble; moss |
+| `fortified-1` (opt-in) | boarded / scrap | barricaded | survivors holed up: `barricade` round every wall, SOS on the roof, HELP on the front wall if it fits, grime |
+| `fortified-2` (opt-in) | boarded / scrap / broken | boarded | the same place overrun: barricades, DEAD INSIDE (or DEAD) on the roof, blood smears and a red X on the front wall, rust runs |
+
+`fortified` is opt-in: it is not in the default `conditions-3x.png` columns (a family shows it when a
+model lists `mockup_conditions: [fortified-1, fortified-2]`) and no shipped sheet bakes it; append
+entries with `conditions: [fortified-1, fortified-2]` to use it in the game.
 
 New pieces they use, available to any model as features too: `{type: roof_hole, block, x, y, w, d,
 beams, slabs, debris}`, `{type: rim_bite, block, count}`, `{type: char, block}`, and the `soot`
@@ -283,6 +295,51 @@ shows up once a building is abandoned, without touching the recipes:
 features:
   - {type: roof_scatter, count: 4, seed: 3, conditions: [abandoned, damaged, collapsed]}
 ```
+
+## Layers (cross-cutting, `bldgen/features.py` "cross-cutting layers")
+
+Opt-in features built once for any building (demos: `models/layers/`, `output/mockups/overlays/layers-3x.png`).
+They are laid after the door, windows, signs and awnings, and know where those are, so marks with no
+`x` find a blank stretch of wall (seeded, the same in every facing) and are left out if there is none.
+
+```yaml
+features:
+  - {type: graffiti, count: 3, seed: 2}                       # tags on blank wall, random walls (or `wall` / `walls`)
+  - {type: graffiti, style: throwup, wall: south, x: 6, z: 20} # bubble letters, fill + outline; `letters`, `mat`, `outline`
+  - {type: paint, text: HELP, wall: south, drips: true}       # painted words: 3x5 px letters A-Z, ! - 1-4, `scale`
+  - {type: paint, glyph: arrow_r, x: 20, z: 20}                # symbols: x cross arrow_l arrow_r arrow_u arrow_d circle_x
+  - {type: paint, surface: roof, text: SOS, scale: 2}          # on a roof: square to the camera on any roof, any facing
+  - {type: smear, x: 46, z: 4}                                # blood: a ragged stain with runs off it (w h, default 8 x 5)
+  - {type: barricade}                                         # scrap sheets + a plank against the wall feet, between openings
+  - {type: drips, kind: rust, under: [sign, awning]}          # streaks run down under sills (window), signs, awnings
+  - {type: drips, kind: water}                                #   water (dark rain run-off, default) or rust
+  - {type: north_moss}                                        # roof moss thick on the world-north side, thinning south
+```
+
+- **Paint** materials (`layer_paint_white|red|black|blue|yellow`, `layer_blood`) are flat so 1 px letters
+  read at 1x; `mat` picks one, `drips: true` adds runs (`layer_*_drip`, streak coverage) under white, red
+  or blood. Letters are pixel masks (`PAINT_GLYPHS`, `PAINT_SYMBOLS`) laid as 1 px decal runs — no fonts.
+  On a wall the mark is in the wall frame; `x`, `z` (bottom) as other wall features, `zs: [..]` the
+  heights an unplaced mark tries. `surface: roof` builds each run as a prism aligned with the screen (world
+  x across, y + z down), so letters stay square on a slope, across a ridge, and when the building is
+  turned; on a pitched roof it centres off the ridge on the slope facing the camera (`x`, `y` block-local
+  to place it). YAML note: the key is `surface`, not `on` (YAML reads `on` as true).
+- **Graffiti** tags are 3-4 italic letters run together over a swoosh, in black / red / blue / white;
+  throw-ups are scale-2 letters with an outline. Graffiti stays off openings; limit it with `conditions`
+  (e.g. `[abandoned, damaged]`).
+- **Smear** uses `layer_blood_smear`, the one material with `over: true`: a decal that keeps the surface's
+  pattern under it (lap lines, mortar) while taking its own ramp (`render.py`).
+- **Barricade**: sheets of `layer_scrap_tin`, `plate_rust`, `layer_scrap_ply`, `layer_scrap_galv`, 1 px
+  proud at the foot of the wall (h default 9, `u0`/`u1`), between the ground-floor openings, alternate
+  sheets half a pixel further out so overlaps are clean. Window state `scrap` bolts one such sheet over an
+  opening; door state `barricaded` is a sheet over the doorway with two planks across it.
+- **Drips** (`layer_water_streaks` darkens the wall a tone; `layer_rust_drips` repaints it rust) run
+  `length` px (default 8) down from each sill / sign / awning on the visible walls; `walls`, `block`
+  narrow it. Rust under a metal sign or awning frame, water under sills; a wall-wide rain band is still
+  `weather` `grime` / `rust_streaks`.
+- **North moss** (`layer_moss_north`): `blotch` coverage with `north: k`, which thins the moss towards the
+  world south in sprite space, so it stays on the north side (the back slope of a gable, the north end of
+  a turned roof) in every facing. North walls are never visible in this projection, so it is roof-only.
 
 ## Sheets (`bldgen/sheet.py`, `sheets/*.sheet.yaml`)
 
@@ -340,7 +397,7 @@ wall materials, 50001-54160):
 | `buildings-autoshops` | 320001 | 72 | 1872 (shipped; Industrial Zone, Warehouse District `rooms[].art`; S office door enterable, bays art) |
 | `buildings-quonsets` | 330001 | 60 | 2304 (shipped; Outskirts East, Factory Grounds, The Dead Zone `rooms[].art`; S end-wall door enterable) |
 | `buildings-shops` | 340001 | 384 | 8496 (shipped; Town Center `rooms[].art`; S front door enterable) |
-| `buildings-pumphouses` | 350001 | 64 | 864 (shipped; Industrial Zone, Factory Grounds, Southern Fields `rooms[].art`, companion of warehouses; facades) |
+| `buildings-pumphouses` | 350001 | 64 | 864 (shipped; Industrial Zone, Factory Grounds, Southern Fields `rooms[].art`, companion of warehouses; S steel door enterable, `pumpHouseInteriors`) |
 | `buildings-barracks` | 370001 | 72 | 2736 (shipped; Outskirts East, The Dead Zone `rooms[].art` 0.5; S entry door enterable, `barracksInteriors`) |
 | `buildings-radio` | 380001 | 60 | 768 (shipped; Outskirts East, The Dead Zone `rooms[].art` 0.4, `perChunk: 1`; S steel door enterable) |
 | `buildings-diners` | 390001 | 68 | 1776 (shipped; Town Center `rooms[].art` 0.6, `perChunk: 1`; S front door enterable, `dinerInteriors`) |
@@ -350,6 +407,13 @@ wall materials, 50001-54160):
 | `buildings-guardshacks` | 430001 | 60 | 432 (shipped; Outskirts East, Factory Grounds, The Dead Zone `rooms[].art` 0.5, `perChunk: 2`, `anchor: opening`: beside a link's road; facades) |
 | `buildings-lab` | 440001 | 60 | 1440 (shipped; The Dead Zone `rooms[].landmarks`, one per world; S steel double door enterable, TODO(lab) destination) |
 | `buildings-firestations` | 450001 | 72 | 2928 (shipped; Town Center `rooms[].art` 0.5, `perChunk: 1`; S person door enterable, bays art) |
+| `buildings-vents` | 490001 | 60 | 432 (shipped; companion of `buildings-lab` 0.9, The Dead Zone / Outskirts East `rooms[].art` 0.3; facades) |
+| `buildings-clinics` | 460001 | 96 | 3312 (shipped; Town Center `rooms[].art` 0.5, `perChunk: 1`; S glass front door enterable) |
+| `buildings-motels` | 470001 | 72 | 2640 (shipped; motel room rows, Town Center `rooms[].art` 0.5, `perChunk: 1`; S middle room door enterable, the rest art, `motelInteriors`) |
+| `buildings-motel-offices` | 480001 | 48 | 672 (shipped; motel offices, companion of `buildings-motels` 0.9; S glass door enterable, `motelOfficeInteriors`) |
+| `buildings-kiosks` | 500001 | 60 | 192 (shipped; companion of `buildings-shops` 0.3, Town Center `rooms[].art` 0.3, `perChunk: 2`, `anchor: opening`; facades) |
+| `buildings-gas` | 510001 | 72 | 1296 (shipped; gas station kiosks, companion of `buildings-gas-canopies` 1; S glass front door enterable, `kioskInteriors`) |
+| `buildings-gas-canopies` | 520001 | 40 | 1632 (shipped; gas pump canopies, Town Center `rooms[].art` 0.5, `perChunk: 1`, `anchor: opening`; facades, solid throughout) |
 
 Shipping: `--ship` writes `16x16-<sheet>.png` + `<sheet>.json` into
 `src/assets/sprites/tiles/objects/static/` and the door atlas into `.../interactable/`. Don't ship a
@@ -371,6 +435,7 @@ asset nothing references.
 | `<name>/preview.png` | that model's facing x height table and a 6x grid overlay |
 | `mockups/overlays/windows-doors-3x.png` | each window state, each door state |
 | `mockups/overlays/features-3x.png` | holes, sign + awning, moss, grime + rust, chimney, porch, a mixed house in S/E/N |
+| `mockups/overlays/layers-3x.png` | the cross-cutting layers one by one (graffiti, paint, smear, drips, north moss, scrap, barricades) and `fortified-1` / `-2` |
 
 Demo families for the roof work: `models/roof-accessories/` (equipment, clutter, kit),
 `models/roofs2/` (saltbox, gambrel, mansard, barrel, steep / shallow, valley joins, dormers, church,
@@ -383,7 +448,8 @@ spire stub), `models/canopies/` (gas canopy, gas station, carport), `models/ruin
    attached garage (roll-up door). Porch and chimney add-ons come with the overlay phase.
 3. **Overlays** (done): windows, door states, scrappy boarding, holes, signs, awnings, chimneys,
    porches, moss / grime / rust. The box and shapes families now carry auto windows.
-4. **Conditions** (done): abandoned x2, damaged, burnt, collapsed roof.
+4. **Conditions** (done): abandoned x2, damaged, burnt, collapsed roof. **Layers** (done): fortified x2
+   (opt-in), graffiti, paint, smear, barricade, drips, north moss (README "Layers"; `models/layers/`).
 5. **Roofs** (done): `models/roofs/` — side gable, front gable, hip, lean-to, quonset, log cabin (sod).
    Mossy = `roof_moss` / `abandoned-1`.
    **Roofs 2** (done): saltbox, gambrel, mansard, barrel, spire, valley joins (`extend`), dormers, roof

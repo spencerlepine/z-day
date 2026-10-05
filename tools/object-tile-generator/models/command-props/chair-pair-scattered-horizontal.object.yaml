@@ -1,0 +1,11 @@
+# The chair pair scattered (2x1), for the ransacked skin: chair-pair-north-horizontal with one chair
+# knocked over onto its back and the other turned askew. Same cells and a `bbox` collider.
+name: chair-pair-scattered-horizontal
+description: Two steel folding chairs shoved about, one knocked over onto its back, one turned askew.
+cells: [2, 1]
+collider: bbox
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+instances:
+  - {include: ../station-furniture/folding-chair-steel-toppled.object.yaml, foot: [8, 15], turn: -15, pivot: [0, 0.35], seed: 2}
+  - {include: ../station-furniture/folding-chair-steel.object.yaml, foot: [24, 15], turn: 210, pivot: [0, 0.27], seed: 2}

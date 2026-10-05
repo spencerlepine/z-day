@@ -1,0 +1,24 @@
+# The fireman pole (1x2): the brass slide pole standing from a round black rubber landing pad up through
+# its hole in the ceiling; flavor only (a 2-level station would drop through it).
+# Origin = the pole's foot in the middle of the pad; collides on the pole.
+name: fireman-pole
+description: A brass fireman pole rising from a round rubber landing pad up through the ceiling.
+cells: [1, 2]
+foot: [8, 26]
+box: [4, 3]
+shadow: {rx: 2, ry: 1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  pad:    {ramp: tire-single-rubber, bands: [-0.3, 0.2, 0.7]}
+  ring:   {ramp: fire-hydrant-yellow, bands: [-0.3, 0.2, 0.7], priority: 2}
+  brass:  {ramp: church-brass, bands: [-0.5, 0.0, 0.5], priority: 3}
+
+groups:
+  pad: {k: 0.0}
+  pole: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: pad, mat: pad, ellipsoid: {c: [0, 0, 0], r: [0.4, 0.4, 0.05]}, regions: [{where: "abs(np.sqrt(x ** 2 + y ** 2) - 0.3) < 0.035", mat: ring}]}
+  - {group: pole, mat: brass, cone: {a: [0, 0, 0.04], b: [0, 0, 1.8], r1: 0.05, r2: 0.05}}

@@ -123,6 +123,95 @@ def _flat_roofs(blocks, W, D, roof, mats):
 EDGE_ON = {"S": {"east", "west"}, "N": {"east", "west"}, "E": {"south", "north"}, "W": {"south", "north"}}
 
 
+DRIP_KINDS = {"water": "layer_water_streaks", "rust": "layer_rust_drips"}
+
+
+def _layer(f, k, model, shell, flat, hidden, blocks, wall_rects, wall_tops, decks, tops, surfaces, roof_env,
+           blocked, drip_lines, walls_free, rot, doors=None, painted=None):
+    """One cross-cutting layer feature (graffiti, paint, smear, barricade, drips) -> (solids, decals)."""
+    t, seed = f["type"], int(model["seed"])
+    S, Dc = [], []
+    if t == "drips":
+        mat = DRIP_KINDS.get(f.get("kind", "water"), f.get("kind"))
+        for (i, wall), lines in sorted(drip_lines.items()):
+            if wall in hidden or i not in shell or ("block" in f and f["block"] != i) or wall not in f.get("walls", ft.WALLS):
+                continue
+            wl = ft.Wall(wall_rects[i], wall)
+            for kind, a, b, z in lines:
+                if kind in f.get("under", ["window", "sign", "awning"]):
+                    wl.decal(ft.drip_box(a, b, z, f.get("length", 8)), mat, "drips")
+            Dc += wl.decals
+        return S, Dc
+    if t == "paint" and f.get("surface") == "roof":
+        i = f.get("block", 0)
+        mask = ft.text_mask(f.get("text"), f.get("glyph"), f.get("scale", 1))
+        x0, y0, x1, y1 = blocks[i][0]
+        cx, cy = (x0 + f["x"], y0 + f["y"]) if "x" in f else ((x0 + x1) / 2, (y0 + y1) / 2)
+        if "x" not in f and i not in flat:
+            # off the ridge, down the slope towards the camera (world south, whatever the facing)
+            ext = abs(rot[1, 0]) * (x1 - x0) + abs(rot[1, 1]) * (y1 - y0)
+            cx, cy = cx - rot[1, 0] * 0.2 * ext, cy - rot[1, 1] * 0.2 * ext
+        if i in flat:
+            ins = roof_env["rim"]
+            clip = (x0 + ins, y0 + ins, x1 - ins, y1 - ins, decks[i] - 1, decks[i] + 1)
+        else:
+            clip = (x0 - 4, y0 - 4, x1 + 4, y1 + 4, wall_tops[i] + 1, tops[i] + 2)
+        Dc += ft.mask_on_roof(mask, (cx, cy), surfaces[i](cx, cy), rot[0, :2], rot[1, :2], clip,
+                              f.get("mat", "layer_paint_white"), "paint")
+        return S, Dc
+    if t == "barricade":
+        for i in ([f["block"]] if "block" in f else shell):
+            for wall in f.get("walls", ft.WALLS):
+                if wall in hidden:
+                    continue
+                rect = wall_rects[i]
+                wl = ft.Wall(rect, wall)
+                ft.barricade(wl, f, ft.wall_length(rect, wall), wall_tops[i], blocked.get((i, wall), []),
+                             lambda uu, zz, i=i, wall=wall: walls_free(i, wall, uu, zz),
+                             seed * 131 + int(f.get("seed", 0)) * 17 + i * 4 + ft.WALLS.index(wall))
+                S += wl.solids
+        return S, Dc
+    # marks: one each, or `count` graffiti scattered over the walls (picked the same in every facing)
+    for j in range(f.get("count", 1)):
+        rng = np.random.default_rng([seed, 71, k, j, int(f.get("seed", 0))])
+        walls = f.get("walls", ft.WALLS)
+        wall = f.get("wall", walls[rng.integers(len(walls))] if t == "graffiti" else "south")
+        i = f.get("block", shell[rng.integers(len(shell))] if t == "graffiti" else 0)
+        if t == "graffiti":
+            marks, (w, h) = ft.graffiti_marks({**f, "seed": int(f.get("seed", 0)) * 31 + j}, seed)
+        elif t == "paint":
+            m = ft.text_mask(f.get("text"), f.get("glyph"), f.get("scale", 1))
+            marks, (w, h) = [(m, f.get("mat", "layer_paint_white"))], m.shape[::-1]
+        else:
+            marks, (w, h) = [], (f.get("w", 8), f.get("h", 5))
+        if wall in hidden:
+            continue
+        rect = wall_rects[i]
+        L, top = ft.wall_length(rect, wall), wall_tops[i]
+        lst = blocked.setdefault((i, wall), [])
+        # `over_openings` graffiti may run across windows, boards, signs (painted 3 px proud); never a door
+        over = t == "graffiti" and f.get("over_openings")
+        mine = painted.setdefault((i, wall), []) if painted is not None else []
+        if "x" in f and f.get("count", 1) == 1:
+            u, z = ft.resolve_u(f, L, w), f.get("z", 3)
+        else:
+            spot = ft.free_spot(L, top, w, h, (doors or {}).get((i, wall), []) + mine if over else lst, rng, f.get("zs"))
+            if spot is None:
+                continue
+            u, z = spot
+        lst.append((u, z, u + w, z + h))
+        mine.append((u, z, u + w, z + h))
+        wl = ft.Wall(rect, wall)
+        if t == "smear":
+            ft.smear(wl, u, z, f, seed)
+        for m, mat in marks:
+            ft.mask_on_wall(wl, m, u, z, mat, t, v0=-3 if over else -1)
+            if f.get("drips") and mat in ft.PAINT_DRIPS:
+                wl.decal(ft.drip_box(u, u + w, z, f.get("drip_len", 4)), ft.PAINT_DRIPS[mat], "paint-drip")
+        Dc += wl.decals
+    return S, Dc
+
+
 def local_solids(model, height, facing="S", condition=None):
     """The south-facing model's solids and decals, px, and each block's rect and height (px)."""
     W, D = model["footprint"][0] * TILE, model["footprint"][1] * TILE
@@ -187,9 +276,10 @@ def local_solids(model, height, facing="S", condition=None):
                                                          roof_env["parapet"], fascia, flat)
     all_feats = model.get("features", []) + cond_feats
     # a feature may be limited to some conditions (`conditions: [abandoned, burnt-1]`: a kind or kind-n)
-    ckind, cn = conditions.parse(cond)
+    # (an opt-in condition also takes the features of the one it is LIKE, layers aside)
+    ckeys, lkeys = conditions.keys(cond)
     all_feats = [f for f in all_feats if "conditions" not in f
-                 or any(c in (ckind, f"{ckind}-{cn}") for c in f["conditions"])]
+                 or any(c in (lkeys if f["type"] in ft.LAYER_FEATURES + ("north_moss",) else ckeys) for c in f["conditions"])]
     scattered = []
     for f in all_feats:
         if f["type"] == "roof_scatter":
@@ -201,6 +291,22 @@ def local_solids(model, height, facing="S", condition=None):
     # wall features: the door, explicit features, then auto windows round what is left
     wall_feats = []
     door_spans = {}
+    # what is on each wall (block, wall) -> [(u0, z0, u1, z1)], and the drip lines under sills, signs and
+    # awnings -> [(kind, u0, u1, z)]: the cross-cutting layers (graffiti, paint, barricades, drips) use them
+    blocked, drip_lines, doors_on, painted = {}, {}, {}, {}
+
+    def on_wall(i, wall, kind, u, z, w, h, fr=1):
+        b = blocked.setdefault((i, wall), [])
+        if kind == "door":
+            b.append((u - 3, 0, u + w + 3, h + 2))
+            doors_on.setdefault((i, wall), []).append((u - 3, 0, u + w + 3, h + 2))
+        elif kind == "window":
+            b.append((u - 4, z - fr - 2, u + w + 4, z + h + fr + 1))
+            drip_lines.setdefault((i, wall), []).append(("window", u - fr - 1, u + w + fr + 1, z - fr - 1))
+        else:
+            b.append((u - 1, z - 1, u + w + 1, z + h + 1))
+            if kind in ("sign", "awning"):
+                drip_lines.setdefault((i, wall), []).append((kind, u, u + w, z))
     door = model.get("door")
     if door:
         wall_feats.append({"type": "door", **door, **({"state": door_state} if cond and not door.get("force") else {})})
@@ -228,11 +334,18 @@ def local_solids(model, height, facing="S", condition=None):
                     col = int((x + width / 2) // TILE)
                     u = col * TILE + (TILE - width) // 2 - rect[0]
                 door_spans.setdefault(i, []).append((wall, u - 7, u + width + 7))   # boards reach 3 px past
+                on_wall(i, wall, "door", u, 0, width, f.get("h", 12))
                 if wall not in hidden:      # edge-on, it would only notch the outline
                     ft.door(wl, bmats[i], u, f, model["seed"])
             else:
                 z = f.get("z", 4)
                 ft.WALL_FEATURES[f["type"]](wl, bmats[i], u, z, f, model["seed"])
+                if f["type"] == "hole":
+                    hw, hh = (f["w"], f["h"]) if "w" in f else ft.HOLE_SIZES[f.get("size", "small")]
+                else:
+                    hw = f.get("w", {"sign": 16, "awning": 14}.get(f["type"], width))
+                    hh = f.get("h", {"window": 7, "sign": 5, "awning": 2}[f["type"]])
+                on_wall(i, wall, f["type"], u, z, hw, hh, f.get("frame", 1))
         solids += wl.solids
         decals += wl.decals
 
@@ -251,8 +364,18 @@ def local_solids(model, height, facing="S", condition=None):
                                              door_spans.get(i, []), model["seed"] + i):
             wl = ft.Wall(rect, wall)
             ft.window(wl, bmats[i], u, z, f, model["seed"])
+            on_wall(i, wall, "window", u, z, f.get("w", 8), f.get("h", 7), f.get("frame", 1))
             solids += wl.solids
             decals += wl.decals
+
+    # cross-cutting layers laid round what is on the walls now (features.py, after `roof_scatter`)
+    rot = facing_transform(facing, W, D)[0]
+    for k, f in enumerate(all_feats):
+        if f["type"] in ft.LAYER_FEATURES:
+            ls, ld = _layer(f, k, model, shell, flat, hidden, blocks, wall_rects, wall_tops, decks, tops, surfaces,
+                            roof_env, blocked, drip_lines, walls_free, rot, doors_on, painted)
+            solids += ls
+            decals += ld
 
     for f in all_feats:
         i = f.get("block", 0)
@@ -287,6 +410,11 @@ def local_solids(model, height, facing="S", condition=None):
             x0, y0, x1, y1 = rect
             decals.append(Solid.box(x0 - 3, y0 - 3, wall_tops[i] - 1, x1 + 3, y1 + 3, tops[i] + 8, "roof_moss",
                                     tag="roof-moss"))
+        elif f["type"] == "north_moss":
+            # moss where the roof stays damp: thick on the world-north side, thinning south (any facing)
+            x0, y0, x1, y1 = rect
+            decals.append(Solid.box(x0 - 3, y0 - 3, wall_tops[i] - 1, x1 + 3, y1 + 3, tops[i] + 8,
+                                    f.get("mat", "layer_moss_north"), tag="north-moss"))
 
     # a trim line where each upper storey's floor meets the wall, all the way round, so a tall
     # facade reads as storeys in every facing

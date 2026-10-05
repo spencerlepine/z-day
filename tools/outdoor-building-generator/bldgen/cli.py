@@ -21,6 +21,9 @@ SETTINGS = {"shadows": True}   # set once from the command line (--shadow-enable
 
 
 CONDITIONS = ["intact", "abandoned-1", "abandoned-2", "damaged", "burnt", "collapsed"]
+# opt-in conditions: on `render --condition`, and in a family's conditions-3x.png only when one of its
+# models lists them in `mockup_conditions`
+EXTRA_CONDITIONS = ["fortified-1", "fortified-2", "tagged-1", "tagged-2", "mossy-1", "mossy-2"]
 
 
 def render_one(model, palette, facing="S", height=None, condition=None):
@@ -112,9 +115,10 @@ def cmd_mockups(folder):
     mk.save(mk.table([grids], [short(m) for m in models], ["4x"]), dest / "grid-4x.png")
 
     # 6. conditions: every model in every condition variant (south facing)
-    rows = [[mk.label(mk.scene_tile(render_one(m, pal, "S", None, c)[0], people=False), c, 3) for c in CONDITIONS]
+    conds = CONDITIONS + [c for c in EXTRA_CONDITIONS if any(c in m.get("mockup_conditions", []) for m in models)]
+    rows = [[mk.label(mk.scene_tile(render_one(m, pal, "S", None, c)[0], people=False), c, 3) for c in conds]
             for m in models]
-    mk.save(mk.table(rows, CONDITIONS, [short(m) for m in models]), dest / "conditions-3x.png")
+    mk.save(mk.table(rows, conds, [short(m) for m in models]), dest / "conditions-3x.png")
 
     # 7. street: the family on a block, mixed facings and heights, players for scale
     street(models, pal, dest)
@@ -210,6 +214,43 @@ def cmd_overlays():
                  cell(lived, "mixed N", "N"), None])
     mk.save(mk.table(rows, [""] * 5, ["", ""]), dest / "features-3x.png")
 
+    # cross-cutting layers (README "Layers"): one per building, then the fortified condition
+    flat_moss = variant(features=[{"type": "north_moss"}])
+    gable = variant(roof={"type": "gable", "ridge": "x", "pitch": 0.6, "overhang": 2},
+                    materials={**base["materials"], "roof": "roof_shingle", "trim": "trim_wood"})
+    sill_house = variant(windows={"walls": ["south"], "spacing": 20})
+    layers = [
+        ("graffiti tag x3", variant(features=[{"type": "graffiti", "count": 3, "seed": 2}])),
+        ("graffiti throwup", variant(features=[{"type": "graffiti", "style": "throwup", "wall": "south", "x": 4,
+                                                "z": 3, "seed": 5}])),
+        ("paint SOS roof", variant(features=[{"type": "paint", "surface": "roof", "text": "SOS", "scale": 2}])),
+        ("paint HELP + arrow", variant(features=[{"type": "paint", "text": "HELP", "x": 3, "z": 20, "drips": True},
+                                                 {"type": "paint", "glyph": "arrow_r", "x": 20, "z": 20}])),
+        ("blood smear + X", variant(features=[{"type": "smear", "x": 46, "z": 4},
+                                              {"type": "paint", "glyph": "x", "scale": 2, "x": 58, "z": 3,
+                                               "mat": "layer_blood", "drips": True}])),
+    ]
+    layers2 = [
+        ("drips water", variant(windows={"walls": ["south"], "spacing": 20}, features=[{"type": "drips"}])),
+        ("drips rust (sign)", variant(features=[{"type": "sign", "x": 4, "z": 20, "w": 26, "h": 6, "mat": "sign_panel"},
+                                                {"type": "drips", "kind": "rust", "under": ["sign"], "length": 12}])),
+        ("north moss flat", flat_moss),
+        ("north moss gable", {**gable, "features": [{"type": "north_moss"}]}),
+        ("north moss gable E", {**gable, "features": [{"type": "north_moss"}]}),
+    ]
+    layers3 = [
+        ("windows scrap", variant(windows={"walls": ["south"], "spacing": 20, "state": "scrap"})),
+        ("door barricaded", variant(door={"state": "barricaded"})),
+        ("barricade", variant(windows={"walls": ["south"], "spacing": 20, "state": "boarded"},
+                              features=[{"type": "barricade"}])),
+        ("fortified-1", {**sill_house, "windows": {"spacing": 20}, "condition": "fortified-1"}),
+        ("fortified-2", {**sill_house, "windows": {"spacing": 20}, "condition": "fortified-2"}),
+    ]
+    rows = [[cell(m, t) for t, m in layers],
+            [cell(m, t, "E" if t.endswith(" E") else "S") for t, m in layers2],
+            [cell(m, t) for t, m in layers3]]
+    mk.save(mk.table(rows, [""] * 5, ["marks", "weather", "fortified"]), dest / "layers-3x.png")
+
 
 def maptest(js, sheet, doors_json, k=3):
     """Lay a few variants on the ground FROM THE SHEET JSON ALONE, as the game would: the door cell
@@ -303,7 +344,7 @@ def main():
     sub = ap.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("render", parents=[common])
     r.add_argument("models", nargs="+")
-    r.add_argument("--condition", choices=CONDITIONS, help="render this condition variant (name gets a suffix)")
+    r.add_argument("--condition", choices=CONDITIONS + EXTRA_CONDITIONS, help="render this condition variant (name gets a suffix)")
     sub.add_parser("overlays", parents=[common])
     sh = sub.add_parser("sheet", parents=[common])
     sh.add_argument("sheets", nargs="+")

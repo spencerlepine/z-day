@@ -1,0 +1,45 @@
+# A wheeled gurney / ambulance stretcher (1x2): a narrow chrome frame on an X-braced undercarriage and
+# four casters, a thin black vinyl pad, a folded sheet and a pillow at the head (north), a fold-down
+# rail along each side and push handles at the foot. Generic: infirmary, clinic ER, hospital, lab,
+# morgue. Collides on its footprint. Base for gurney-overturned-vertical.
+name: gurney-vertical
+description: A wheeled chrome gurney with a thin black vinyl pad, a folded sheet and pillow, push handles at the foot.
+cells: [1, 2]
+foot: [8, 30]
+box: [10, 24]
+shadow: {rx: 5, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+materials:
+  chrome: {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7]}
+  wheel:  {ramp: house-plastic, bands: [-0.3, 0.2, 0.7]}
+  pad:    {ramp: radio-panel, bands: [-0.3, 0.2, 0.7]}
+  sheet:  {ramp: church-linen, bands: [-0.3, 0.1, 0.55], priority: 2}
+
+groups:
+  frame: {k: 0.0}
+  top: {k: 0.0, join: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: frame, mat: wheel, ellipsoid: {c: [-0.22, 0.25, 0.04], r: [0.03, 0.04, 0.04]}}
+  - {group: frame, mat: wheel, ellipsoid: {c: [0.22, 0.25, 0.04], r: [0.03, 0.04, 0.04]}}
+  - {group: frame, mat: wheel, ellipsoid: {c: [-0.22, 1.6, 0.04], r: [0.03, 0.04, 0.04]}}
+  - {group: frame, mat: wheel, ellipsoid: {c: [0.22, 1.6, 0.04], r: [0.03, 0.04, 0.04]}}
+  # X-braced scissor legs under each side
+  - {group: frame, mat: chrome, cone: {a: [-0.22, 0.25, 0.07], b: [-0.22, 1.6, 0.5], r1: 0.022, r2: 0.022}}
+  - {group: frame, mat: chrome, cone: {a: [-0.22, 1.6, 0.07], b: [-0.22, 0.25, 0.5], r1: 0.022, r2: 0.022}}
+  - {group: frame, mat: chrome, cone: {a: [0.22, 0.25, 0.07], b: [0.22, 1.6, 0.5], r1: 0.022, r2: 0.022}}
+  - {group: frame, mat: chrome, cone: {a: [0.22, 1.6, 0.07], b: [0.22, 0.25, 0.5], r1: 0.022, r2: 0.022}}
+  - {group: frame, mat: chrome, cone: {a: [-0.22, 0.25, 0.07], b: [0.22, 0.25, 0.07], r1: 0.02, r2: 0.02}}
+  - {group: frame, mat: chrome, cone: {a: [-0.22, 1.6, 0.07], b: [0.22, 1.6, 0.07], r1: 0.02, r2: 0.02}}
+  - {group: frame, mat: chrome, box: {c: [0, 0.93, 0.52], half: [0.27, 0.78, 0.025]}}
+  - {group: top, mat: pad, box: {c: [0, 0.93, 0.57], half: [0.25, 0.76, 0.035], radius: 0.025}}
+  # side rails folded up, push handles off the foot
+  - {group: bits, mat: chrome, cone: {a: [-0.29, 0.5, 0.66], b: [-0.29, 1.4, 0.66], r1: 0.02, r2: 0.02}}
+  - {group: bits, mat: chrome, cone: {a: [0.29, 0.5, 0.66], b: [0.29, 1.4, 0.66], r1: 0.02, r2: 0.02}}
+  - {group: bits, mat: chrome, cone: {a: [-0.2, 0.15, 0.6], b: [-0.2, 0.05, 0.7], r1: 0.022, r2: 0.022}}
+  - {group: bits, mat: chrome, cone: {a: [0.2, 0.15, 0.6], b: [0.2, 0.05, 0.7], r1: 0.022, r2: 0.022}}
+  - {group: bits, mat: sheet, box: {c: [0, 0.55, 0.62], half: [0.22, 0.2, 0.025], radius: 0.015}}
+  - {group: bits, mat: sheet, box: {c: [0, 1.5, 0.63], half: [0.18, 0.11, 0.04], radius: 0.03}}

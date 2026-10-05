@@ -1,0 +1,62 @@
+# pantry-shelf looted (2x2): the same shelving stripped to a few stray cans and a case, a can rolled onto the
+# floor and a torn, mouldy carton dumped in front. Same cells and collider.
+name: pantry-shelf-looted
+description: Looted pantry shelving, picked down to a few cans, a torn carton on the floor.
+cells: [2, 2]
+foot: [16, 29]
+box: [30, 8]
+shadow: {rx: 14, ry: 2, dy: -2}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  frame:  {ramp: station-steel, bands: [-0.5, -0.1, 0.4]}
+  post:   {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7]}
+  tin:    {ramp: cabin-tin, bands: [-0.3, 0.2, 0.7], priority: 2}
+  label:  {ramp: cellar-jar-peach, bands: [-0.5, -0.1, 0.4], priority: 3}
+  label2: {ramp: fire-hydrant-red, bands: [-0.9, -0.6, -0.2], priority: 3}
+  box:    {ramp: loot-cardboard-kraft, bands: [-0.3, 0.15, 0.6], priority: 2}
+  ration: {ramp: army-tent-canvas, bands: [-0.3, 0.2, 0.7], priority: 2}
+  stencil: {ramp: army-tent-flap, bands: [-0.9, -0.6, -0.2], priority: 3}
+  rot:    {ramp: diner-rot, bands: [-0.3, 0.2, 0.7], priority: 3}
+
+groups:
+  shelf: {k: 0.0}
+  goods: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: shelf, mat: post, box: {c: [-0.86, 0.1, 0.72], half: [0.025, 0.025, 0.72]}}
+  - {group: shelf, mat: post, box: {c: [-0.86, 0.5, 0.72], half: [0.025, 0.025, 0.72]}}
+  - {group: shelf, mat: post, box: {c: [0.86, 0.1, 0.72], half: [0.025, 0.025, 0.72]}}
+  - {group: shelf, mat: post, box: {c: [0.86, 0.5, 0.72], half: [0.025, 0.025, 0.72]}}
+  - {group: shelf, mat: frame, box: {c: [0, 0.3, 0.06], half: [0.88, 0.22, 0.015]}}
+  - {group: shelf, mat: frame, box: {c: [0, 0.3, 0.5], half: [0.88, 0.22, 0.015]}}
+  - {group: shelf, mat: frame, box: {c: [0, 0.3, 0.94], half: [0.88, 0.22, 0.015]}}
+  - {group: shelf, mat: frame, box: {c: [0, 0.3, 1.38], half: [0.88, 0.22, 0.015]}}
+  - group: goods
+    mat: ration
+    box: {c: [-0.300, 0.300, 0.195], half: [0.145, 0.180, 0.120], radius: 0.01}
+    regions: [{where: "(abs(z - 0.195) < 0.02) & (abs(x - -0.300) < 0.087)", mat: stencil}]
+  - group: goods
+    mat: ration
+    box: {c: [-0.640, 0.300, 0.635], half: [0.145, 0.180, 0.120], radius: 0.01}
+    regions: [{where: "(abs(z - 0.635) < 0.02) & (abs(x - -0.640) < 0.087)", mat: stencil}]
+  - group: goods
+    mat: ration
+    box: {c: [0.230, 0.300, 0.635], half: [0.145, 0.180, 0.120], radius: 0.01}
+    regions: [{where: "(abs(z - 0.635) < 0.02) & (abs(x - 0.230) < 0.087)", mat: stencil}]
+  - group: goods
+    mat: tin
+    cone: {a: [-0.735, 0.180, 1.395], b: [-0.735, 0.180, 1.515], r1: 0.055, r2: 0.055}
+    regions: [{where: "abs(z - 1.455) < 0.034", mat: label}]
+  - group: goods
+    mat: tin
+    cone: {a: [-0.735, 0.400, 1.395], b: [-0.735, 0.400, 1.515], r1: 0.055, r2: 0.055}
+    regions: [{where: "abs(z - 1.455) < 0.034", mat: label2}]
+  - group: goods
+    mat: tin
+    cone: {a: [-0.360, 0.120, 0.055], b: [-0.240, 0.120, 0.055], r1: 0.055, r2: 0.055}
+  - group: goods
+    mat: box
+    box: {c: [0.400, 0.180, 0.040], half: [0.140, 0.120, 0.040], radius: 0.01}
+    regions: [{where: "(z > 0.040) & (np.sin(x * 41 + y * 17) > 0.3)", mat: rot}]

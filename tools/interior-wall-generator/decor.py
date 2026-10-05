@@ -236,7 +236,7 @@ DECOR = [
     # Radio shack / comms dressing (military-block; any comms room): a laminated frequency / call-sign
     # chart (and ripped half away), a galvanized cable tray along the top of the face — a middle that
     # tiles edge to edge, west / east ends where the bundle drops down the wall to the desks, a short
-    # single length, and a ransacked middle sagging off a torn-out bracket (`decor.runs` joins them) —
+    # single length (`decor.runs` joins them), and a ransacked length torn down, hanging off one bracket —
     # and the last transmissions log on its clipboard (art only). 1-high only.
     ('frequency_chart', ('wall_run_north',)),
     ('frequency_chart_torn', ('wall_run_north',)),
@@ -246,6 +246,119 @@ DECOR = [
     ('cable_tray_east', ('wall_run_north',)),
     ('cable_tray_single', ('wall_run_north',)),
     ('transmission_log', ('wall_run_north',)),
+    # Quonset hut dressing (made for `quonset`; field hospitals, motor pool sheds, any steel hut): a louvred
+    # vent high in the end wall (angled steel slats, rust run down under it), the end wall's door leaf
+    # swung open flat beside the doorway on the band ends and a tall wall's `face_end_east/west` (steel
+    # frame, olive plywood, cross brace, strap hinges, a drop bolt; decor only), and a steel arch rib, a
+    # bolted T-rib from the floor curving away overhead (run + the face under it, `decor.continueDown`).
+    ('louvre_vent', ('wall_run_north', 'face_fill')),
+    ('end_door', ('wall_run_north_end_east', 'wall_run_north_west_end_faced', 'face_end_east', 'face_end_west')),
+    ('arch_rib', ('wall_run_north', 'face_end')),
+    # Motor pool dressing (motor pools, warehouses, factories, auto shops): a chain hoist off an I-beam stub
+    # under the ceiling — trolley, safety-yellow chain-fall block, load chain to a hook, the hand-chain loop
+    # — one cell on a 1-high run and two cells tall on a 2-high wall (`decor.continueDown`), and the tall
+    # wall's bare chain and hook off an eye bolt; then the closed roll-up bay door two cells tall (west,
+    # middle, east, the run and the face under it) for 2-high walls — the 1-high `rollup_door*` stay as they are.
+    ('hoist_chain', ('wall_run_north',)),
+    ('hoist_chain_tall', ('wall_run_north', 'face_end')),
+    ('hoist_chain_tall_hook', ('wall_run_north', 'face_end')),
+    ('rollup_door_tall_west', ('wall_run_north', 'face_end')),
+    ('rollup_door_tall', ('wall_run_north', 'face_end')),
+    ('rollup_door_tall_east', ('wall_run_north', 'face_end')),
+    # Fire station dressing (made for the station's block / drywall; any firehouse): the duty roster chalked on
+    # a wood-framed slate board — ENGINE 1 / LADDER shift columns, chalk names, a chalk tray (and wiped to a
+    # smear, scrawled over) — the turnout gear wall: a steel shelf of helmets over a row of hooks, tan coats
+    # with reflective stripes hung on them, one cell on a 1-high run and the bunker pants and boots stood
+    # under them on a 2-high wall's face (`decor.continueDown`; and stripped: bare hooks, one helmet left) —
+    # the red Maltese cross station emblem and a wall-bracketed fire extinguisher.
+    ('chalkboard_roster', ('wall_run_north', 'face_fill')),
+    ('chalkboard_roster_smudged', ('wall_run_north', 'face_fill')),
+    ('turnout_hooks', ('wall_run_north', 'face_end')),
+    ('turnout_hooks_empty', ('wall_run_north', 'face_end')),
+    ('maltese_cross', ('wall_run_north',)),
+    ('extinguisher', ('wall_run_north',)),
+    # Warehouse dressing (made for `corrugated`; factories, depots, any big shed): a clerestory strip of grimy
+    # wired glass high on the run — mullions on the cell edges, so a run of them (`decor.runs`) reads as one
+    # long band of dirty daylight; and its panes knocked out, shards left, a pigeon streak — the green-and-white
+    # SAFETY FIRST placard with its DAYS WITHOUT AN ACCIDENT counter stuck at 0 (and sun-faded, torn half
+    # away), a stenciled dock number on a yellow board, and a yellow FORKLIFT TRAFFIC caution sign. 1-high only.
+    ('window_clerestory', ('wall_run_north',)),
+    ('window_clerestory_broken', ('wall_run_north',)),
+    ('safety_first', ('wall_run_north',)),
+    ('safety_first_torn', ('wall_run_north',)),
+    ('dock_number', ('wall_run_north',)),
+    ('forklift_sign', ('wall_run_north',)),
+    # Pump house / substation dressing (shared: power plant, lab, sewers, bunker generator room, factory): a
+    # horizontal service pipe along the face top over a thin conduit, on strap hangers — a middle that tiles
+    # edge to edge, west / east ends elbowing down the wall into the floor, a short single length (`decor.runs`
+    # joins them), a run cell with a gate valve's red hand wheel and a ransacked one weeping rust and water at
+    # a joint — then a riser with a big hand wheel, a gauge cluster on a manifold, the yellow-and-black DANGER
+    # HIGH VOLTAGE sign (iconography, no lettering), a grey breaker panel (and its door hanging open, breakers
+    # bared), and a wall-mounted transformer behind its mesh guard, bus bars up into the ceiling. 1-high only.
+    ('pipe_run', ('wall_run_north',)),
+    ('pipe_run_west', ('wall_run_north',)),
+    ('pipe_run_east', ('wall_run_north',)),
+    ('pipe_run_single', ('wall_run_north',)),
+    ('pipe_run_valve', ('wall_run_north',)),
+    ('pipe_run_leaking', ('wall_run_north',)),
+    ('valve_wheel', ('wall_run_north',)),
+    ('pressure_gauges', ('wall_run_north',)),
+    ('high_voltage_sign', ('wall_run_north',)),
+    ('breaker_panel', ('wall_run_north',)),
+    ('breaker_panel_open', ('wall_run_north',)),
+    ('transformer_cage', ('wall_run_north',)),
+    # Infirmary / medical dressing (made for `clinical`; shared: medical clinic, hospital, lab levels): a white
+    # wall-mounted first-aid cabinet with its red cross (and looted: door wrenched open, stripped, gauze
+    # trailing), the stenciled QUARANTINE bulletin with its biohazard trefoil and hazard stripe (the lab
+    # experiment's breadcrumb; and torn half away), a small yellow biohazard sign, a Snellen eye chart, an
+    # anatomy chart, and the privacy curtain on its ceiling rail — a middle that tiles edge to edge, west / east
+    # ends with the end stop and hemmed leading edge, a short single length (`decor.runs` joins them), the
+    # curtain pushed open into a bunch at one end, and torn half off its hooks. Posters also on `face_fill`.
+    ('first_aid_station', ('wall_run_north', 'face_fill')),
+    ('first_aid_station_looted', ('wall_run_north', 'face_fill')),
+    ('quarantine_notice', ('wall_run_north', 'face_fill')),
+    ('quarantine_notice_torn', ('wall_run_north', 'face_fill')),
+    ('biohazard_sign', ('wall_run_north',)),
+    ('eye_chart', ('wall_run_north', 'face_fill')),
+    ('anatomy_poster', ('wall_run_north', 'face_fill')),
+    ('curtain_rail', ('wall_run_north',)),
+    ('curtain_rail_west', ('wall_run_north',)),
+    ('curtain_rail_east', ('wall_run_north',)),
+    ('curtain_rail_single', ('wall_run_north',)),
+    ('curtain_rail_open', ('wall_run_north',)),
+    ('curtain_rail_torn', ('wall_run_north',)),
+    # Command building dressing (made for `military-block`; any HQ / bunker briefing room): the briefing room's
+    # regional operations map three cells wide and two tall (west / middle / east, run + the face under it,
+    # `decor.continueDown`; west + east alone also join) — the town in its red QUARANTINE cordon, blue
+    # evacuation arrows to a helipad, the skull site ringed in red, pinned notes — and its ransacked twin
+    # (slashed, a corner ripped away, a flap hanging, a bloody drag); a time-zone clock row on a walnut rail
+    # (one clock per cell, west / middle / east, and a stopped one with starred glass); the records room's locked
+    # door (olive steel jamb, RECORDS / AUTHORIZED PERSONNEL plate, card reader, padlocked hasp; band ends + a
+    # tall wall's `face_end_east/west`, decor only); and a two-cell CLASSIFIED research board (memos, a virus
+    # blueprint, a test-subject photo, an EYES ONLY folder; and torn down).
+    ('briefing_map_west', ('wall_run_north', 'face_end')),
+    ('briefing_map', ('wall_run_north', 'face_end')),
+    ('briefing_map_east', ('wall_run_north', 'face_end')),
+    ('briefing_map_torn_west', ('wall_run_north', 'face_end')),
+    ('briefing_map_torn', ('wall_run_north', 'face_end')),
+    ('briefing_map_torn_east', ('wall_run_north', 'face_end')),
+    ('clocks_row_west', ('wall_run_north',)),
+    ('clocks_row', ('wall_run_north',)),
+    ('clocks_row_east', ('wall_run_north',)),
+    ('clocks_row_stopped', ('wall_run_north',)),
+    ('records_door', ('wall_run_north_end_east', 'wall_run_north_west_end_faced', 'face_end_east', 'face_end_west')),
+    ('classified_board', ('wall_run_north', 'face_end')),
+    ('classified_board_torn', ('wall_run_north', 'face_end')),
+    # Armory dressing (made for `military-block` / `concrete`; police armory, bunker armory, ammo dumps): the
+    # AMMUNITION HANDLING placard — red header, the orange explosives hazard diamond, NO SMOKING / NO OPEN
+    # FLAME print (and sun-faded, torn half away) — the outer door's heavier `armory_door` (wider riveted jamb,
+    # a lintel bolted across the run, an ARMORY / AUTHORIZED PERSONNEL ONLY plate; band ends + a tall wall's
+    # `face_end_east/west`, decor only — not key-gated), and the weapons sign-out board (a log sheet under a
+    # rifle silhouette, the last entries never signed back in).
+    ('ammo_sign', ('wall_run_north', 'face_fill')),
+    ('ammo_sign_torn', ('wall_run_north', 'face_fill')),
+    ('armory_door_front', ('wall_run_north_end_east', 'wall_run_north_west_end_faced', 'face_end_east', 'face_end_west')),
+    ('sign_out_board', ('wall_run_north', 'face_fill')),
 ]
 
 PIPE = [(92, 86, 78), (120, 112, 100), (68, 62, 56)]  # body, highlight, shadow
@@ -2363,37 +2476,61 @@ def precinct_map(img, cell, seed):
         face_darken(img, cell, x, y1 + 1, 0.78)
 
 
-def armory_door(img, cell):
+def armory_door(img, cell, front=False):
     """The armory's reinforced doorway on a band's cut end: a black seal at the opening, a heavy riveted
     steel jamb, a yellow-and-black hazard-striped edge, the jamb's shadow on the wall; on the run a header
     plate and a red-banded ARMORY plate on the wall beside it; on a tall wall's face under it a keypad with
-    its red LED, a strap hasp padlocked across the jamb and a kick plate at the foot."""
+    its red LED, a strap hasp padlocked across the jamb and a kick plate at the foot. Front: the military
+    armory's outer door — a wider jamb, a lintel bolted across the run's top, a second rivet column, and a
+    bigger ARMORY / AUTHORIZED PERSONNEL ONLY plate."""
     east = 'east' in cell.name
     cols = sorted([x for x in range(T) if face_span(cell, x)], reverse=east)
     foot = cell.name.startswith('face_end')
     off = 16 if foot else 0
+    hazard, lit = ((5, 6), 7) if front else ((4, 5), 6)
     bx0, bx1, by0, by1 = face_box(cell)
     for y in range(by0, by1 + 1):
         Y = y + off
         header = not foot and y <= 7
-        w = 7 if header else 6
+        w = (len(cols) if header else 7) if front else 7 if header else 6
         for k, x in enumerate(cols[:w]):
             if k == 0:
                 c = ARMOR[2]
             elif k == 1 or header and y == 7:
                 c = ARMOR[1]
-            elif k in (4, 5) and not header:
+            elif k in hazard and not header:
                 c = SIGN_YELLOW[0] if ((k + Y) // 2) % 2 else SIGN_BLACK
-            elif k == 6:
+            elif k == lit:
                 c = ARMOR[1]
             else:
                 c = ARMOR[0]
-            if k == 3 and Y % 4 == 1 and not header:
+            if not header and (k == 3 and Y % 4 == 1 or front and k == 2 and Y % 4 == 3):
                 c = ARMOR[3]
-            if foot and y >= by1 - 2 and k <= 5:
+            if front and header and y == 6 and k % 4 == 2:
+                c = ARMOR[3]
+            if foot and y >= by1 - 2 and k <= hazard[1]:
                 c = ARMOR[3] if (k + y) % 2 else ARMOR[1]
             put(img, cell, x, y, c)
-        face_darken(img, cell, cols[w], y, 0.72)
+        if w < len(cols):
+            face_darken(img, cell, cols[w], y, 0.72)
+    if front and not foot:
+        px = sorted(cols[9:15])
+        py = by0 + 2
+        for y in range(py, py + 7):
+            for x in px:
+                c = ARMORY_PLATE[0]
+                if y in (py, py + 1):
+                    c = ARMORY_PLATE[0] if y == py + 1 and x not in (px[0], px[-1]) and (x - px[0]) % 3 else ARMORY_PLATE[1]
+                elif y == py + 3 and x not in (px[0], px[-1]) and x - px[0] != 3:
+                    c = ARMORY_PLATE[2]
+                elif y == py + 4 and x not in (px[0], px[-1]) and (x - px[0]) % 2:
+                    c = shade(ARMORY_PLATE[2], 2.4)
+                elif y == py + 6:
+                    c = shade(ARMORY_PLATE[0], 0.78)
+                put(img, cell, x, y, c)
+        for x in (px[0], px[-1]):
+            put(img, cell, x, py + 5, NAIL)
+        return
     if not foot:
         px = sorted(cols[8:14])
         py = by0 + 3
@@ -3131,26 +3268,32 @@ def cable_tray(img, cell, seed, part):
     """A galvanized steel cable tray along the top of the wall face, packed with comms cable, a strut
     bracket under it: `middle` runs edge to edge (a run of them is one long tray), cables slung in loops
     under it; `west` / `east` the tray's ends, the bundle spilling out and dropping down the wall to the
-    desks; `single` a short length with a drop at each end; `sagging` a ransacked middle — a bracket torn
-    out, the tray bent down in the middle, the cables hanging loose in long loops, one cut, copper bared."""
+    desks; `single` a short length with a drop at each end; `sagging` a ransacked length on its own — torn
+    off one bracket, hanging at a slant off the other, its cables spilling to the floor, one cut, copper bared."""
     bx0, bx1, by0, by1 = face_box(cell)
     ty = by0 + 1
-    xs = {'middle': range(0, T), 'sagging': range(0, T), 'west': range(5, T), 'east': range(0, T - 5),
+    xs = {'middle': range(0, T), 'sagging': (), 'west': range(5, T), 'east': range(0, T - 5),
           'single': range(5, T - 5)}[part]
     if part == 'sagging':
-        bend = lambda x: int(round(3 * np.sin(np.pi * x / (T - 1))))
-        for x in xs:
-            tray_rail(img, cell, x, ty + bend(x))
-        cable_droop(img, cell, 3, 12, ty + 5, 4 + ihash('loop', seed) % 2, CABLE[0])
-        cable_droop(img, cell, 5, 10, ty + 5, 3, CABLE[2])
-        cx = 6 + ihash('cut', seed) % 4
-        for y in range(ty + 5, by1 - 1):
-            put(img, cell, cx, y, CABLE[1])
-        put(img, cell, cx, by1 - 1, COPPER)
-        put(img, cell, 3, ty + 3, NAIL)  # the torn-out bracket's bolt
-        face_darken(img, cell, 3, ty + 4, 0.8)
-        put(img, cell, 12, ty + 3, TRAY_STEEL[2])
-        put(img, cell, 12, ty + 4, TRAY_STEEL[2])
+        # Torn down: one bracket left, the length hanging off it at a slant, its low end spilling cable.
+        flip = ihash('hang', seed) % 2
+        fx = (lambda x: T - 1 - x) if flip else (lambda x: x)
+        for x in range(1, 12):
+            tray_rail(img, cell, fx(x), ty + (x - 1) // 2)
+        put(img, cell, fx(2), ty + 3, NAIL)  # the bracket it still hangs from
+        face_darken(img, cell, fx(2), ty + 4, 0.8)
+        put(img, cell, fx(11), ty - 1, NAIL)  # the torn-out bracket's bolt, a scar under it
+        face_darken(img, cell, fx(11), ty, 0.82)
+        face_darken(img, cell, fx(12), ty, 0.82)
+        for k, col in enumerate((0, 2, 4)):
+            cx = 12 + k // 2 + k % 2
+            for y in range(ty + 5 + k, T):
+                put(img, cell, fx(cx - (1 if y > ty + 7 + k else 0)), y, CABLE[col])
+        cable_droop(img, cell, 3, 10, ty + 6, 2 + ihash('loop', seed) % 2, CABLE[0])
+        cx = 6 + ihash('cut', seed) % 3
+        for y in range(ty + 6, by1 - 1):
+            put(img, cell, fx(cx), y, CABLE[1])
+        put(img, cell, fx(cx), by1 - 1, COPPER)
         return
     for x in xs:
         tray_rail(img, cell, x, ty)
@@ -3199,10 +3342,1613 @@ def transmission_log(img, cell, seed):
     put(img, cell, x0 - 1, y0 + 7, PENCIL[1])
 
 
+LOUVRE = [(112, 116, 118), (150, 154, 156), (38, 40, 44), (84, 88, 92)]  # frame, lit slat, the dark between, slat underside
+LEAF = [(100, 106, 72), (84, 90, 60), (122, 128, 90)]  # olive-drab plywood leaf, its grain / shadow, the lit edge
+DOOR_STEEL = [(92, 96, 100), (136, 140, 144), (36, 36, 40)]  # steel door frame, its lit edge, the seal at the opening
+RIB_STEEL = [(90, 94, 100), (160, 164, 168), (54, 58, 64), (190, 190, 184)]  # arch rib web, lit flange, shadow, bolt
+
+
+def rust_run(img, cell, x, y, n, k=0.82):
+    for i in range(n):
+        if 0 <= x < T and 0 <= y + i < T and cell.c[y + i, x] == FACE:
+            px = tuple(int(v) for v in img[y + i, x][:3])
+            img[y + i, x] = (*shade(tuple(int(p * 0.55 + r * 0.45) for p, r in zip(px, RUST)), k + 0.04 * i), 255)
+
+
+def louvre_vent(img, cell, seed):
+    """A louvred vent high in the end wall: a bolted steel frame, four angled slats (lit top edge, the dark
+    gap under each), rust run down the wall from its sill."""
+    bx0, bx1, by0, by1 = face_box(cell)
+    x0, x1 = 4, 11
+    y0 = by0 + 1
+    y1 = y0 + 6
+    rect(img, cell, x0, y0, x1, y1, LOUVRE[0])
+    for i, y in enumerate(range(y0 + 1, y1)):
+        for x in range(x0 + 1, x1):
+            c = LOUVRE[1] if i % 2 == 0 else LOUVRE[2]
+            if i % 2 == 0 and x == x1 - 1:
+                c = LOUVRE[3]
+            put(img, cell, x, y, c)
+    for x, y in ((x0, y0), (x1, y0), (x0, y1), (x1, y1)):
+        put(img, cell, x, y, LOUVRE[1])
+    rect(img, cell, x0, y1, x1, y1, LOUVRE[3])
+    for x in range(x0 + 1, x1 + 1):
+        face_darken(img, cell, x, y1 + 1, 0.8)
+    for x in (x0 + 2, x1 - 2):
+        rust_run(img, cell, x, y1 + 1, 2 + ihash('louvre', seed, x) % 3)
+
+
+def end_door(img, cell):
+    """The end wall's door on a band's cut end: a steel frame at the opening, the door leaf swung open
+    flat against the wall beside it — olive plywood in a steel edge, a cross brace, strap hinges at the
+    frame; on the run a steel header channel over it, on a tall wall's face under it the leaf carries on
+    to a drop bolt over the floor."""
+    east = 'east' in cell.name
+    cols = sorted([x for x in range(T) if face_span(cell, x)], reverse=east)
+    foot = cell.name.startswith('face_end')
+    off = 16 if foot else 0
+    bx0, bx1, by0, by1 = face_box(cell)
+    top = 6 + 3  # the leaf's top row, in stacked-wall coordinates
+    bottom = 16 + 12
+    for y in range(by0, by1 + 1):
+        Y = y + off
+        header = not foot and y <= by0 + 1
+        w = 11 if header else 10
+        for k, x in enumerate(cols[:w]):
+            if k == 0:
+                c = DOOR_STEEL[2]
+            elif header:
+                c = DOOR_STEEL[1] if y == by0 else DOOR_STEEL[0]
+            elif k in (1, 2):
+                c = DOOR_STEEL[1] if k == 1 else DOOR_STEEL[0]
+            elif Y < top or Y > bottom:
+                continue
+            elif k in (3, 9) or Y in (top, bottom):
+                c = LEAF[2] if k == 3 or Y == top else LEAF[1]
+            else:
+                brace = 4 + (Y - top) * 5 // (bottom - top)
+                c = LEAF[2] if k == brace else LEAF[1] if k == brace + 1 or ihash('leaf', k, Y // 3) % 7 == 0 else LEAF[0]
+            if k in (3, 4, 5) and Y in (top + 2, bottom - 2):
+                c = IRON[1] if k == 3 else IRON[0]
+            put(img, cell, x, y, c)
+        if not header and top <= Y <= bottom:
+            face_darken(img, cell, cols[10], y, 0.72)
+        elif header:
+            face_darken(img, cell, cols[w], y, 0.72)
+    if foot:
+        bx = cols[8]
+        for y in range(bottom - 16 - 3, bottom - 16 + 1):
+            put(img, cell, bx, y, IRON[1] if y == bottom - 16 - 3 else IRON[0])
+    else:
+        for k in range(1, 10):
+            face_darken(img, cell, cols[k], by0 + 2, 0.78)  # under the header
+
+
+def arch_rib(img, cell, seed):
+    """A steel arch rib: a bolted T-rib up the wall, its flange lit and its cast shadow on the shell, a bolt
+    every 8 rows bleeding rust; on the run it widens and darkens at the top as it curves away overhead,
+    on the face under it a bolted base plate at the floor."""
+    foot = cell.name.startswith('face_end')
+    off = 16 if foot else 0
+    bx0, bx1, by0, by1 = face_box(cell)
+    for y in range(by0, by1 + 1):
+        Y = y + off
+        spread = 0 if foot else max(0, 2 - (y - by0))
+        if foot and y >= by1 - 1:
+            spread = 1
+        x0, x1 = 5 - spread, 9 + spread
+        dim = 0.7 + 0.1 * (2 - spread) if not foot and spread else 1.0
+        for x in range(x0, x1 + 1):
+            c = RIB_STEEL[1] if x == x0 else RIB_STEEL[2] if x == x1 else RIB_STEEL[0]
+            if x == x0 + 2 and not spread:
+                c = shade(RIB_STEEL[1], 0.86)  # the web standing out of the flange
+            if Y % 8 == 2 and x in (x0 + 1, x1 - 1) and not spread:
+                c = RIB_STEEL[3]
+            put(img, cell, x, y, shade(c, dim))
+        face_darken(img, cell, x1 + 1, y, 0.74)
+        if Y % 8 == 3 and not spread:
+            rust_run(img, cell, x0 + 1, y, 2 + ihash('rib', seed, Y) % 3)
+    if foot:
+        for x in (5, 10):
+            put(img, cell, x, by1 - 1, RIB_STEEL[3])
+
+
+BEAM = [(70, 74, 80), (112, 116, 122), (46, 48, 52)]  # I-beam web, its lit flange, the underside
+HOIST = [(196, 160, 52), (226, 196, 96), (146, 114, 38), (92, 72, 30)]  # safety-yellow block, lit edge, shade, the wheel cover
+CHAIN = [(98, 100, 106), (154, 156, 162), (62, 64, 68)]  # link, its lit face, the dark link
+HOOK = [(190, 150, 50), (128, 98, 34)]  # painted forged hook, its shadowed side
+
+
+def stacked(cell):
+    """A tall decor's cell offset in the stacked wall's rows: the run's face is rows 6-15, the face_end
+    under it rows 16-30 (its outline at 31)."""
+    return 16 if cell.name.startswith('face_end') else 0
+
+
+def hoist_chain(img, cell, seed, tall, hook_only):
+    """A chain hoist off a steel I-beam stub bolted under the ceiling: a trolley on the flange, the
+    safety-yellow chain-fall block, its load chain down to a painted hook and the hand-chain loop beside
+    it. Tall: two cells — beam, block and the top of the chains on the run, the chains and hook on the
+    face under it (`decor.continueDown`). Hook only: the block gone, a bare chain hung off an eye bolt
+    under the beam, the hook at its end."""
+    off = stacked(cell)
+
+    def px(x, Y, c):
+        put(img, cell, x, Y - off, c)
+
+    def dark(x, Y, k):
+        if 0 <= Y - off < T:
+            face_darken(img, cell, x, Y - off, k)
+
+    def chain(x, Y0, Y1):
+        for Y in range(Y0, Y1 + 1):
+            px(x, Y, CHAIN[1] if Y % 2 == 0 else CHAIN[0] if Y % 4 == 1 else CHAIN[2])
+            dark(x + 1, Y, 0.8)
+
+    def hook(x, Y, short=False):
+        for dx in (-1, 0, 1):
+            px(x + dx, Y, HOOK[0] if dx < 1 else HOOK[1])  # the hook block
+        s = 1 if short else 2
+        for k in range(1, s + 1):
+            px(x, Y + k, HOOK[k % 2])
+            dark(x + 1, Y + k, 0.78)
+        px(x, Y + s + 1, HOOK[1])
+        px(x - 1, Y + s + 2, HOOK[1])
+        px(x - 2, Y + s + 1, HOOK[0])
+        if not short:
+            px(x - 2, Y + s, HOOK[0])  # the tip
+        dark(x, Y + s + 2, 0.78)
+
+    bx0, bx1 = (2, 13) if tall else (3, 12)
+    for x in range(bx0, bx1 + 1):
+        px(x, 6, RUST if ihash('beam', seed, x) % 13 == 0 else BEAM[1])
+        px(x, 7, BEAM[2])
+        dark(x, 8, 0.8)
+    px(bx0 + 1, 7, NAIL)
+    px(bx1 - 1, 7, NAIL)
+    if hook_only:
+        px(7, 8, CHAIN[2])
+        px(9, 8, CHAIN[2])
+        px(8, 8, CHAIN[1])
+        if tall:
+            chain(8, 9, 15)
+            chain(9, 16, 22)
+            hook(9, 23)
+        else:
+            chain(8, 9, 10)
+            hook(8, 11)
+        return
+    if tall:
+        trolley, (k0, k1), load, hand = 8, (10, 14), (15, 23), (15, 27)
+    else:
+        trolley, (k0, k1), load, hand = 8, (9, 11), None, (12, 14)
+    for x in range(6, 10):
+        px(x, trolley, BEAM[0])
+    px(6, trolley - 1, CHAIN[2])  # wheels on the flange
+    px(9, trolley - 1, CHAIN[2])
+    if tall:
+        px(7, 9, BEAM[0])
+        px(8, 9, BEAM[2])
+    kx0, kx1 = (5, 10) if tall else (6, 9)
+    for Y in range(k0, k1 + 1):
+        for x in range(kx0, kx1 + 1):
+            c = HOIST[1] if x == kx0 or Y == k0 else HOIST[2] if x == kx1 or Y == k1 else HOIST[0]
+            px(x, Y, c)
+        dark(kx1 + 1, Y, 0.72)
+    px(kx0 + 2, k0 + 1, HOIST[3])
+    px(kx0 + 2 + tall, k0 + 1 + tall, HOIST[3])
+    if tall:
+        chain(9, *load)
+        hook(9, load[1] + 1)
+        chain(5, hand[0], hand[1])
+        chain(7, hand[0], hand[1])
+        px(6, hand[1] + 1, CHAIN[1])
+    else:
+        hook(9, 12, short=True)
+        chain(6, *hand)
+        px(7, hand[1] + 1, CHAIN[0])
+
+
+def rollup_door_tall(img, cell, part, seed):
+    """One third of a closed sectional roll-up door two cells tall — the vehicle bay door of a 2-high
+    wall: the header bar under the cap, steel slats in four ribbed sections down the run and the face
+    under it (`decor.continueDown`), a row of small dark lights across the top section, a steel track
+    down each outer end, the lift handle and rubber seal at the floor, the odd rust speck."""
+    off = stacked(cell)
+    lo = 5 if part == 'west' else 0
+    hi = 10 if part == 'east' else T - 1
+    panes = [(a, b) for a, b in ((2, 6), (9, 13)) if max(a, lo + 1) + 2 <= min(b, hi - 1)]
+    for y in range(T):
+        Y = y + off
+        if Y < 6 or Y > 30:
+            continue
+        r = (Y - 7) % 3
+        for x in range(lo, hi + 1):
+            if Y == 6:
+                c = TRACK[0]
+            elif Y == 30:
+                c = SEAL
+            elif Y in (14, 22):
+                c = shade(ROLLUP[2], 0.8)  # the joint between two sections
+            elif 9 <= Y <= 11 and any(a <= x <= b for a, b in panes):
+                c = GLASS_GLINT if Y == 9 and any(x == a for a, _ in panes) else GLASS_DARK
+            else:
+                c = ROLLUP[1] if r == 0 else ROLLUP[2] if r == 2 else ROLLUP[0]
+                if ihash('rust', seed, x, Y) % 41 == 0:
+                    c = RUST
+            put(img, cell, x, y, c)
+        if part == 'west':
+            put(img, cell, 3, y, TRACK[0])
+            put(img, cell, 4, y, TRACK[1])
+        elif part == 'east':
+            put(img, cell, 11, y, TRACK[1])
+            put(img, cell, 12, y, TRACK[0])
+        elif Y == 27:
+            rect(img, cell, 6, y, 9, y, TRACK[0])  # the lift handle
+        elif Y == 26:
+            put(img, cell, 6, y, TRACK[0])
+            put(img, cell, 9, y, TRACK[0])
+
+
+SLATE = [(44, 56, 52), (34, 44, 42), (80, 94, 88)]  # slate, its shadowed foot, a wiped chalk haze
+CHALK = [(222, 222, 210), (164, 170, 162), (214, 196, 104), (206, 112, 96)]  # white chalk, a faint ghost, yellow, red
+ERASER = (64, 70, 92)
+TURNOUT = [(164, 140, 86), (126, 106, 64), (190, 168, 112), (54, 50, 46)]  # tan shell, its fold, lit shoulder, collar / cuffs
+REFLECT = [(206, 220, 80), (204, 206, 198)]  # lime trim, its silver centre
+HELMETS = [((36, 34, 36), (82, 80, 80)), ((200, 164, 50), (232, 204, 104)), ((168, 40, 36), (206, 80, 66))]  # (body, lit edge)
+BOOT = [(30, 28, 30), (62, 60, 58)]
+CROSS = [(180, 40, 34), (214, 76, 60), (210, 176, 76)]  # red arm, its lit edge, the gilt centre
+EXTINGUISHER = [(184, 36, 32), (222, 84, 70), (122, 24, 22), (40, 38, 40), (222, 218, 206)]  # can, lit edge, shadow, valve / hose, label
+
+
+def chalkboard_roster(img, cell, seed, smudged):
+    """The firehouse duty roster chalked on a slate board in a wood frame: ENGINE 1 (yellow) and LADDER
+    (red) column heads over a chalk divider, chalk names down both shifts, a tray with a chalk stub and a
+    felt eraser. Smudged: wiped to a swirl of haze, a ghost of one name, a big chalk X scrawled over the
+    ladder shift and tally strokes over the engine's; the tray bare."""
+    bx0, bx1, by0, by1 = face_box(cell)
+    x0, x1 = 1, 14
+    y0 = by0 + 1 if by0 else 3
+    y1 = y0 + 6
+    rect(img, cell, x0, y0, x1, y1, CORK_FRAME[0])
+    rect(img, cell, x0, y1, x1, y1, CORK_FRAME[1])
+    rect(img, cell, x1, y0, x1, y1, CORK_FRAME[1])
+    rect(img, cell, x0 + 1, y0 + 1, x1 - 1, y1 - 1, SLATE[0])
+    rect(img, cell, x0 + 1, y1 - 1, x1 - 1, y1 - 1, SLATE[1])
+    rect(img, cell, x0 + 1, y1 + 1, x1 - 1, y1 + 1, CORK_FRAME[1])  # the chalk tray
+    for x in range(x0 + 1, x1):
+        face_darken(img, cell, x, y1 + 2, 0.8)
+    if smudged:
+        for y in range(y0 + 1, y1):
+            for x in range(x0 + 1, x1):
+                if (x + 2 * y + ihash('wipe', seed, y)) % 7 < 2:
+                    put(img, cell, x, y, SLATE[2])
+        rect(img, cell, 3, y0 + 3, 5, y0 + 3, CHALK[1])
+        for i in range(y1 - y0 - 1):
+            put(img, cell, 9 + i, y0 + 1 + i, CHALK[0])
+            put(img, cell, 13 - i, y0 + 1 + i, CHALK[0])
+        for x in (3, 5, 7):
+            rect(img, cell, x, y0 + 1 + ihash('tally', seed, x) % 2, x, y1 - 2, CHALK[0])
+        return
+    rect(img, cell, 3, y0 + 1, 5, y0 + 1, CHALK[2])  # ENGINE 1
+    put(img, cell, 6, y0 + 1, CHALK[0])
+    rect(img, cell, 10, y0 + 1, 12, y0 + 1, CHALK[3])  # LADDER
+    rect(img, cell, 8, y0 + 1, 8, y1 - 1, CHALK[1])
+    for y in (y0 + 3, y0 + 4):
+        rect(img, cell, 3, y, 4 + ihash('name', seed, y) % 3, y, CHALK[0])
+        rect(img, cell, 10, y, 11 + ihash('name', seed, y, 1) % 3, y, CHALK[0])
+    put(img, cell, 4, y1 + 1, CHALK[0])
+    rect(img, cell, 10, y1 + 1, 12, y1 + 1, ERASER)
+
+
+def turnout_hooks(img, cell, seed, empty):
+    """The turnout gear wall: a steel shelf of fire helmets over a row of brass hooks, a tan turnout coat
+    on each (dark collar, lime-and-silver reflective stripes, cuffs). On a 2-high wall it carries on down
+    the face under the run (`decor.continueDown`): the coat hems, and the bunker pants folded down round
+    their boots, stood ready on the floor. Empty: the hooks bare, one helmet left on the shelf, a boot
+    knocked over under them."""
+    off = stacked(cell)
+
+    def px(x, Y, c):
+        put(img, cell, x, Y - off, c)
+
+    def dark(x, Y, k):
+        if 0 <= Y - off < T:
+            face_darken(img, cell, x, Y - off, k)
+
+    for x in range(1, 15):
+        px(x, 9, RACK_STEEL[0])
+        dark(x, 10, 0.8)
+    px(2, 10, RACK_STEEL[1])
+    px(13, 10, RACK_STEEL[1])
+    keep = ihash('helmet', seed) % 2
+    for i, cx in enumerate((4, 11)):
+        if not empty or i == keep:
+            body, lit = HELMETS[(ihash('hue', seed) + i) % len(HELMETS)]
+            for x in range(cx - 1, cx + 2):
+                px(x, 7, body)
+            for x in range(cx - 2, cx + 4):
+                px(x, 8, body)
+            px(cx - 1, 7, lit)
+            px(cx - 2, 8, lit)
+        px(cx, 10, BRASS[0])
+        if empty:
+            px(cx, 11, BRASS[0])
+            px(cx + 1, 11, BRASS[1])
+            if i != keep:
+                for x in range(cx - 1, cx + 3):
+                    px(x, 30, BOOT[0])
+                px(cx - 1, 29, BOOT[1])
+                px(cx, 29, BOOT[0])
+            continue
+        for x in range(cx - 2, cx + 3):
+            px(x, 11, TURNOUT[3] if abs(x - cx) <= 1 else TURNOUT[2])
+        for Y in range(12, 22):
+            for x in range(cx - 2, cx + 3):
+                c = TURNOUT[1] if x == cx or Y == 21 else TURNOUT[0]
+                if Y in (14, 19):
+                    c = REFLECT[(x + Y) % 2]
+                px(x, Y, c)
+            dark(cx + 4, Y, 0.85)
+        for Y in range(12, 21):
+            for x in (cx - 3, cx + 3):
+                px(x, Y, TURNOUT[3] if Y >= 19 else REFLECT[0] if Y == 17 else TURNOUT[1])
+        for Y in range(23, 28):
+            for x in range(cx - 2, cx + 3):
+                px(x, Y, REFLECT[0] if Y == 25 else TURNOUT[1] if x == cx and Y >= 26 else TURNOUT[0])
+        for Y in range(28, 31):
+            for x in (cx - 2, cx - 1, cx + 1, cx + 2):
+                px(x, Y, BOOT[1] if Y == 28 else BOOT[0])
+        dark(cx + 3, 30, 0.75)
+
+
+def maltese_cross(img, cell):
+    """The fire service's red Maltese cross station emblem: four arms flaring out to notched tips round a
+    gilt centre, lit along its upper edges, a drop shadow down the wall."""
+    bx0, bx1, by0, by1 = face_box(cell)
+    cx, cy = 7, by0 + 4 if by0 else 7
+    pts = set()
+    for dy in range(-4, 5):
+        for dx in range(-4, 5):
+            a, b = abs(dx), abs(dy)
+            if (a == 0 and b == 0) or (a < b and a <= 3 and not (a == 0 and b == 4)) \
+                    or (b < a and b <= 3 and not (b == 0 and a == 4)):
+                pts.add((cx + dx, cy + dy))
+    for x, y in pts:
+        if (x + 1, y + 1) not in pts:
+            face_darken(img, cell, x + 1, y + 1, 0.75)
+    for x, y in pts:
+        a, b = abs(x - cx), abs(y - cy)
+        c = CROSS[2] if a + b <= 1 else CROSS[1] if (x - 1, y) not in pts and (x, y - 1) not in pts else CROSS[0]
+        put(img, cell, x, y, c)
+
+
+def extinguisher(img, cell):
+    """A red fire extinguisher on its wall bracket: the steel strap round the can, a white label, the black
+    valve and lever on top and the hose hooked down its side; the red arrow sign above it."""
+    bx0, bx1, by0, by1 = face_box(cell)
+    y0 = by0 + 2 if by0 else 4
+    rect(img, cell, 7, y0 - 2, 9, y0 - 2, EXTINGUISHER[3])  # the lever
+    rect(img, cell, 7, y0 - 1, 8, y0 - 1, EXTINGUISHER[3])
+    rect(img, cell, 7, y0, 8, y0, EXTINGUISHER[0])
+    for y in range(y0 + 1, y0 + 7):
+        rect(img, cell, 6, y, 9, y, EXTINGUISHER[0])
+        put(img, cell, 6, y, EXTINGUISHER[1])
+        put(img, cell, 9, y, EXTINGUISHER[2])
+        face_darken(img, cell, 11, y, 0.8)
+    put(img, cell, 7, y0, EXTINGUISHER[1])
+    rect(img, cell, 7, y0 + 4, 8, y0 + 4, EXTINGUISHER[4])
+    rect(img, cell, 5, y0 + 2, 10, y0 + 2, RACK_STEEL[0])
+    put(img, cell, 9, y0 - 1, EXTINGUISHER[3])
+    for y in range(y0, y0 + 5):
+        put(img, cell, 10, y, EXTINGUISHER[3])
+    put(img, cell, 10, y0 + 5, RACK_STEEL[1])  # the nozzle
+    rect(img, cell, 12, by0, 14, by0 + 2, EXTINGUISHER[0])
+    rect(img, cell, 12, by0, 14, by0, EXTINGUISHER[4])  # the arrow, pointing down at the can
+    put(img, cell, 13, by0 + 1, EXTINGUISHER[4])
+
+
+CLERESTORY = [(176, 170, 128), (150, 144, 108), (122, 118, 90), (200, 194, 150)]  # lit top, grimy glass, its dirty foot, a bright smear
+CLERESTORY_STEEL = [(102, 106, 108), (70, 74, 78), (132, 136, 136)]  # mullion, its shadow side, the lit sill
+SKY = [(184, 192, 196), (156, 166, 172)]  # the pale overcast through a knocked-out pane, its lower edge
+GUANO = (214, 212, 200)
+SAFETY = [(46, 122, 70), (226, 226, 216), (32, 30, 30), (184, 40, 34)]  # safety green, the white field, black lettering, the red digit
+SAFETY_FADED = [(122, 160, 128), (206, 204, 190), (98, 96, 92), (168, 120, 110)]
+HAZARD = [(214, 178, 48), (172, 140, 38), (30, 28, 28)]  # safety yellow, its shadowed edge, stencil black
+DIGITS = {'1': ('.#.', '##.', '.#.', '.#.', '###'), '2': ('##.', '..#', '.#.', '#..', '###'),
+          '3': ('##.', '..#', '.#.', '..#', '##.'), '4': ('#.#', '#.#', '###', '..#', '..#')}
+
+
+def window_clerestory(img, cell, seed, broken):
+    """A clerestory strip high on the run: a steel head rail and lit sill the full cell wide, a mullion on
+    each cell edge and one mid-cell, two panes of grimy wired glass letting in a dirty yellowed daylight —
+    lit at the head, filthy at the foot, a wiped smear — and grime run down the wall under the sill.
+    Broken: panes knocked out to the pale sky, shards left in the frame, a pigeon streak down from the sill."""
+    y0, y1 = 7, 12
+    rect(img, cell, 0, y0, T - 1, y0, CLERESTORY_STEEL[0])
+    rect(img, cell, 0, y1, T - 1, y1, CLERESTORY_STEEL[2])
+    for x in (0, 8):
+        rect(img, cell, x, y0, x, y1 - 1, CLERESTORY_STEEL[0])
+    for x in (7, 15):
+        rect(img, cell, x, y0 + 1, x, y1 - 1, CLERESTORY_STEEL[1])
+    out = {p for p in (0, 1) if ihash('pane', seed, p) % 3 != 0} if broken else set()
+    if broken and not out:
+        out = {1}
+    for p, (a, b) in enumerate(((1, 6), (9, 14))):
+        for y in range(y0 + 1, y1):
+            for x in range(a, b + 1):
+                if p in out:
+                    edge = (x in (a, b) or y in (y0 + 1, y1 - 1)) and ihash('shard', seed, x, y) % 3 == 0
+                    c = CLERESTORY[2] if edge else SKY[1] if y == y1 - 1 else SKY[0]
+                else:
+                    c = CLERESTORY[0] if y == y0 + 1 else CLERESTORY[2] if y == y1 - 1 else CLERESTORY[1]
+                    if (x + y) % 3 == 0:
+                        c = shade(c, 0.82)  # the wire mesh
+                    elif (x - a) + (y - y0) == 3 + p:
+                        c = CLERESTORY[3]
+                    elif ihash('grime', seed, x // 2, y) % 7 == 0:
+                        c = shade(c, 0.86)
+                put(img, cell, x, y, c)
+    for x in range(T):
+        face_darken(img, cell, x, y1 + 1, 0.9)
+        if ihash('drip', seed, x) % 4 == 0:
+            face_darken(img, cell, x, y1 + 1, 0.82)
+            face_darken(img, cell, x, y1 + 2, 0.84)
+    if broken:
+        gx = 3 + 8 * min(out)
+        for y in range(y1 + 1, y1 + 4):
+            put(img, cell, gx + (y - y1) // 2, y, GUANO)
+
+
+def safety_first(img, cell, seed, torn):
+    """The industrial SAFETY FIRST placard screwed to the wall: a white board, a safety-green header with a
+    white cross and lettering, black lettering under it and the DAYS WITHOUT AN ACCIDENT counter — a black
+    box, its red digit stuck at 0. Torn: the colours sun-faded and the board's lower corner ripped away,
+    one screw left in the wall where it hung."""
+    green, white, black, red = SAFETY_FADED if torn else SAFETY
+    x0, x1, y0, y1 = 2, 13, 7, 14
+    px = {}
+    for y in range(y0, y1 + 1):
+        for x in range(x0, x1 + 1):
+            px[(x, y)] = green if y <= y0 + 2 else white
+    for x in range(x0, x1 + 1):
+        px[(x, y1)] = shade(white, 0.8)
+    for y in range(y0, y1 + 1):
+        px[(x1, y)] = shade(px[(x1, y)], 0.82)
+    for x, y in ((x0 + 2, y0 + 1), (x0 + 1, y0 + 1), (x0 + 3, y0 + 1), (x0 + 2, y0), (x0 + 2, y0 + 2)):
+        px[(x, y)] = white  # the cross
+    for x in range(x0 + 5, x1 - 1):
+        if (x - x0) % 4 != 0:
+            px[(x, y0 + 1)] = white  # SAFETY FIRST
+    for x in range(x0 + 1, x1 - 5):
+        if (x - x0) % 3 != 0:
+            px[(x, y0 + 4)] = black  # DAYS WITHOUT
+    for x in range(x0 + 1, x1 - 6):
+        if (x - x0) % 4 != 2:
+            px[(x, y0 + 5)] = shade(black, 1.6)  # AN ACCIDENT
+    for y in range(y0 + 3, y0 + 7):
+        for x in range(x1 - 5, x1):
+            px[(x, y)] = black
+    for y in range(y0 + 4, y0 + 7):
+        for x in range(x1 - 4, x1 - 1):
+            if (x, y) != (x1 - 3, y0 + 5):
+                px[(x, y)] = red  # the 0
+    screws = [(x0, y0), (x1, y0), (x0, y1), (x1, y1)]
+    if torn:
+        cut = ihash('tear', seed) % 2
+        for (x, y) in list(px):
+            u = (x - x0) if cut else (x1 - x)
+            if (y - y0) + u // 2 + ihash('jag', seed, x) % 2 > 7:
+                del px[(x, y)]
+        screws = [s for s in screws if s in px][:2]
+        lost = (x1, y1) if cut else (x0, y1)
+        put(img, cell, *lost, NAIL)
+    for x, y in [(x1 + 1, y) for y in range(y0 + 1, y1 + 1)] + [(x, y1 + 1) for x in range(x0 + 1, x1 + 2)]:
+        if (x - 1, y) in px or (x, y - 1) in px:
+            face_darken(img, cell, x, y, 0.8)
+    for (x, y), c in px.items():
+        put(img, cell, x, y, c)
+    for x, y in screws:
+        put(img, cell, x, y, NAIL)
+
+
+def dock_number(img, cell, seed):
+    """A stenciled dock number over the bay: a safety-yellow painted board, hazard chevrons along its foot,
+    a big black stencilled digit (stencil bridges cut through it), paint runs and scuffs."""
+    yellow, edge, black = HAZARD
+    x0, x1, y0, y1 = 4, 11, 7, 15
+    rect(img, cell, x0, y0, x1, y1, yellow)
+    rect(img, cell, x1, y0, x1, y1, edge)
+    for x in range(x0, x1 + 1):
+        if (x + 1) % 4 < 2:
+            put(img, cell, x, y1, black)
+            put(img, cell, x + 1, y1 - 1, black)
+    glyph = DIGITS[sorted(DIGITS)[ihash('dock', seed) % len(DIGITS)]]
+    gx, gy = x0 + 2, y0 + 1
+    for j, row in enumerate(glyph):
+        for i, ch in enumerate(row):
+            if ch == '#' and not (j == 2 and i == 1 and row == '###'):
+                put(img, cell, gx + i, gy + j, black)
+    for x in range(x0 + 1, x1):
+        if ihash('run', seed, x) % 5 == 0:
+            put(img, cell, x, y0 + 7, edge)
+    for y in range(y0 + 1, y1 + 1):
+        face_darken(img, cell, x1 + 1, y, 0.8)
+
+
+FORKLIFT = ('.###..#..', '.#.#..#..', '#####.#..', '#####.#..', '##.##.###')  # guard, cab post and seat, body and mast, wheels and forks
+
+
+def forklift_sign(img, cell):
+    """A yellow FORKLIFT TRAFFIC caution sign: a black-bordered safety-yellow board, a black side-on forklift
+    pictogram — overhead guard, cab, mast, forks, two wheels — over a black CAUTION band, yellow lettering."""
+    yellow, edge, black = HAZARD
+    x0, x1, y0, y1 = 2, 13, 7, 14
+    rect(img, cell, x0, y0, x1, y1, black)
+    rect(img, cell, x0 + 1, y0 + 1, x1 - 1, y1 - 2, yellow)
+    for x in range(x0 + 2, x1 - 1):
+        if x % 3:
+            put(img, cell, x, y1 - 1, yellow)  # CAUTION
+    for j, row in enumerate(FORKLIFT):
+        for i, ch in enumerate(row):
+            if ch == '#':
+                put(img, cell, x0 + 2 + i, y0 + 1 + j, black)
+    for y in range(y0 + 1, y1 + 1):
+        face_darken(img, cell, x1 + 1, y, 0.8)
+    for x in range(x0 + 1, x1 + 2):
+        face_darken(img, cell, x, y1 + 1, 0.8)
+
+
+PIPE_RUN = [(78, 98, 104), (124, 146, 150), (48, 60, 66)]  # painted blue-grey service pipe: body, lit top, shadowed belly
+WHEEL = [(176, 44, 36), (220, 92, 72), (112, 28, 24), (206, 170, 60)]  # red hand wheel, its lit rim, the shadowed rim, yellow hub
+LEAK = [(96, 116, 128), (138, 160, 172)]  # a water drip, its glint
+GAUGE = [(222, 220, 210), (60, 60, 64), (196, 46, 36), (150, 152, 156)]  # dial face, bezel, needle, the brass-chrome stem
+HV_SIGN = [(222, 186, 44), (170, 140, 32), (30, 28, 28), (186, 40, 34), (226, 222, 210)]  # yellow, its edge, black, red, white
+PANEL = [(140, 146, 148), (176, 182, 184), (96, 100, 104), (46, 48, 52)]  # grey enamel door, its lit edge, the seam, the dark inside
+BREAKER = [(36, 36, 40), (196, 194, 186), (150, 46, 38)]  # breaker body, its white toggle, a tripped red flag
+TANK = [(98, 110, 100), (128, 140, 128), (70, 80, 72)]  # grey-green transformer tank, a lit fin, the fin's shadow
+BUSHING = [(150, 98, 62), (192, 140, 96), (226, 214, 194)]  # brown porcelain insulator, its glaze, a white skirt
+COPPER_BAR = [(184, 116, 64), (222, 160, 104)]
+MESH = [(52, 54, 58), (124, 128, 134)]  # cage wire, its lit strand
+
+
+def pipe_seg(img, cell, x, ty, coupling=False):
+    """One column of a horizontal pipe seen face-on, its top at `ty`: lit top, body, the shadowed belly,
+    a contact shadow on the wall under it; a coupling collar stands a pixel proud."""
+    if coupling:
+        put(img, cell, x, ty - 1, PIPE_RUN[2])
+        put(img, cell, x, ty + 3, PIPE_RUN[2])
+    put(img, cell, x, ty, PIPE_RUN[1])
+    put(img, cell, x, ty + 1, PIPE_RUN[0])
+    put(img, cell, x, ty + 2, PIPE_RUN[2])
+    face_darken(img, cell, x, ty + (4 if coupling else 3), 0.76)
+
+
+def pipe_drop(img, cell, x, ty, side):
+    """Where a run ends: an elbow turning the pipe down the wall into the floor at columns x..x+2 (`side`
+    the way the run goes, -1 west / +1 east), a flange at the floor."""
+    cols = (x, x + 1, x + 2)
+    near, far = (cols[2], cols[0]) if side > 0 else (cols[0], cols[2])
+    for y in range(ty, T):
+        put(img, cell, cols[0], y, PIPE_RUN[1])
+        put(img, cell, cols[1], y, PIPE_RUN[0])
+        put(img, cell, cols[2], y, PIPE_RUN[2])
+        face_darken(img, cell, cols[2] + 1, y, 0.78)
+    put(img, cell, far, ty, PIPE_RUN[1])
+    put(img, cell, near, ty, PIPE_RUN[1])
+    put(img, cell, far, ty + 1 if side > 0 else ty, PIPE_RUN[1])
+    for xx in range(x - 1, x + 4):
+        put(img, cell, xx, T - 3, PIPE_RUN[2] if xx in (x - 1, x + 3) else PIPE_RUN[1])  # the floor flange
+
+
+def thin_line(img, cell, xs, y, colour):
+    for x in xs:
+        put(img, cell, x, y, colour)
+        face_darken(img, cell, x, y + 1, 0.84)
+
+
+def pipe_run(img, cell, seed, part):
+    """A horizontal service pipe along the top of the face with a thin conduit under it, on strap hangers:
+    `middle` runs edge to edge (a run of them is one long pipe gallery), a coupling collar mid-cell; `west` /
+    `east` the run's ends, the pipe elbowing down the wall into the floor; `single` a short length elbowing
+    down at both ends; `valve` a middle cell with a gate valve's red hand wheel on it; `leaking` a middle cell
+    weeping at a rusted joint — rust bloom, a drip trail down the wall, a wet stain at the foot."""
+    bx0, bx1, by0, by1 = face_box(cell)
+    ty = by0 + 1
+    xs = {'middle': range(0, T), 'valve': range(0, T), 'leaking': range(0, T), 'west': range(4, T),
+          'east': range(0, T - 4), 'single': range(4, T - 4)}[part]
+    for x in xs:
+        pipe_seg(img, cell, x, ty, coupling=part in ('middle', 'leaking') and x in (7, 8))
+    lo = {'west': 7, 'single': 7}.get(part, 0)
+    hi = {'east': T - 8, 'single': T - 8}.get(part, T - 1)
+    thin_line(img, cell, range(lo, hi + 1), ty + 5, PIPE_RUN[1])
+    if part in ('west', 'single'):
+        put(img, cell, lo, ty + 5, PIPE_RUN[2])
+    if part in ('east', 'single'):
+        put(img, cell, hi, ty + 5, PIPE_RUN[2])
+    for hx in ((3, 12) if part in ('middle', 'leaking') else (11,) if part == 'west' else (4,) if part == 'east' else ()):
+        put(img, cell, hx, ty + 3, NAIL)  # strap hanger
+        put(img, cell, hx, ty + 4, NAIL)
+    if part in ('west', 'single'):
+        pipe_drop(img, cell, 2, ty, 1)
+    if part in ('east', 'single'):
+        pipe_drop(img, cell, T - 5, ty, -1)
+    if part == 'valve':
+        cx, cy = 8, ty + 1
+        for x in range(cx - 1, cx + 2):
+            put(img, cell, x, cy - 3, PIPE_RUN[2])  # the bonnet stem behind the wheel
+        for dx in range(-3, 4):
+            for dy in range(-3, 4):
+                r = dx * dx + dy * dy
+                if 6 <= r <= 10:
+                    put(img, cell, cx + dx, cy + dy, WHEEL[1] if dy < 0 and dx <= 0 else WHEEL[2] if dy > 0 and dx >= 0 else WHEEL[0])
+                    face_darken(img, cell, cx + dx + 1, cy + dy + 1, 0.8)
+        for dx, dy in ((0, -1), (0, 1), (-1, 0), (1, 0), (-2, 0), (2, 0), (0, -2), (0, 2)):
+            put(img, cell, cx + dx, cy + dy, WHEEL[0])
+        put(img, cell, cx, cy, WHEEL[3])
+    if part == 'leaking':
+        for x in range(5, 11):
+            for y in range(ty - 1, ty + 4):
+                if ihash('rust', seed, x, y) % 3:
+                    rust_run(img, cell, x, y, 1, 0.9)
+        dx = 7 + ihash('drip', seed) % 2
+        for y in range(ty + 3, T - 1):
+            put(img, cell, dx, y, LEAK[0] if y % 3 else LEAK[1])
+            rust_run(img, cell, dx + 1, y, 1, 0.92)
+        for x in range(dx - 3, dx + 4):
+            face_darken(img, cell, x, T - 1, 0.7)
+            face_darken(img, cell, x, T - 2, 0.82 if abs(x - dx) < 3 else 0.92)
+
+
+def valve_wheel(img, cell, seed):
+    """A riser pipe the full height of the face with a big red gate-valve hand wheel on it: spoked rim,
+    yellow hub, the valve body's flanges above and below, a stencilled flow arrow."""
+    bx0, bx1, by0, by1 = face_box(cell)
+    x = 6
+    for y in range(by0, by1 + 1):
+        put(img, cell, x, y, PIPE_RUN[1])
+        put(img, cell, x + 1, y, PIPE_RUN[0])
+        put(img, cell, x + 2, y, PIPE_RUN[2])
+        face_darken(img, cell, x + 3, y, 0.78)
+    cx, cy = 7, by0 + 4
+    for y in (cy - 4, cy + 4):
+        for dx in range(-2, 3):
+            put(img, cell, cx + dx, y, PIPE_RUN[2] if abs(dx) == 2 else PIPE_RUN[1])
+    for dx in range(-4, 5):
+        for dy in range(-4, 5):
+            r = dx * dx + dy * dy
+            if 10 <= r <= 17:
+                put(img, cell, cx + dx, cy + dy, WHEEL[1] if dy < 0 and dx <= 0 else WHEEL[2] if dy > 0 and dx >= 0 else WHEEL[0])
+                face_darken(img, cell, cx + dx + 1, cy + dy + 1, 0.78)
+    for k in range(1, 3):
+        for dx, dy in ((k, 0), (-k, 0), (0, k), (0, -k)):
+            put(img, cell, cx + dx, cy + dy, WHEEL[0])
+    put(img, cell, cx, cy, WHEEL[3])
+    for y in range(by0 + 2, by0 + 6):
+        put(img, cell, 13, y, SIGN_YELLOW[0])  # the flow arrow
+    put(img, cell, 12, by0 + 4, SIGN_YELLOW[0])
+    put(img, cell, 14, by0 + 4, SIGN_YELLOW[0])
+    put(img, cell, 13, by0 + 6, SIGN_YELLOW[1])
+
+
+def pressure_gauges(img, cell, seed):
+    """A gauge cluster on a short pipe manifold: the manifold across the lower face on two wall brackets,
+    three risers up off it to round pressure gauges — white dials in black bezels, red needles at odd
+    angles, one pinned in the red."""
+    bx0, bx1, by0, by1 = face_box(cell)
+    my = by0 + 6
+    for x in range(1, 15):
+        pipe_seg(img, cell, x, my, coupling=x in (1, 14))
+    for gx in (3, 8, 13):
+        for y in range(by0 + 4, my):
+            put(img, cell, gx, y, GAUGE[3])
+        for dx in (-1, 0, 1):
+            for dy in (-1, 0, 1):
+                put(img, cell, gx + dx, by0 + 2 + dy, GAUGE[0])
+        for dx, dy in ((-2, -1), (-2, 0), (-2, 1), (2, -1), (2, 0), (2, 1), (-1, -2), (0, -2), (1, -2), (-1, 2), (0, 2), (1, 2)):
+            put(img, cell, gx + dx, by0 + 2 + dy, GAUGE[1])
+        for dx in range(-1, 3):
+            face_darken(img, cell, gx + dx, by0 + 5, 0.8)
+        nx, ny = [(-1, -1), (1, -1), (1, 0), (-1, 0)][ihash('needle', seed, gx) % 4]
+        put(img, cell, gx, by0 + 2, GAUGE[2])
+        put(img, cell, gx + nx, by0 + 2 + ny, GAUGE[2])
+    for bx in (5, 11):
+        put(img, cell, bx, my + 3, NAIL)
+        put(img, cell, bx, my + 4, NAIL)
+
+
+def high_voltage_sign(img, cell):
+    """The DANGER HIGH VOLTAGE sign: a black header band with the red DANGER lozenge, a yellow board under
+    it with a black lightning bolt, screwed to the wall at its corners. Iconography only, no lettering."""
+    bx0, bx1, by0, by1 = face_box(cell)
+    x0, x1 = 3, 12
+    y0 = by0 + 1
+    y1 = min(y0 + 7, by1 - 1)
+    rect(img, cell, x0, y0, x1, y1, HV_SIGN[0])
+    rect(img, cell, x0, y0, x1, y0 + 1, HV_SIGN[2])
+    rect(img, cell, x0 + 2, y0, x1 - 2, y0 + 1, HV_SIGN[3])
+    for x in range(x0 + 3, x1 - 2, 2):
+        put(img, cell, x, y0, HV_SIGN[4])  # the illegible DANGER letters
+    put(img, cell, x0 + 2, y0, HV_SIGN[2])
+    rect(img, cell, x0, y1, x1, y1, HV_SIGN[1])
+    rect(img, cell, x1, y0 + 2, x1, y1, HV_SIGN[1])
+    for x, y in ((9, y0 + 2), (8, y0 + 3), (7, y0 + 3), (8, y0 + 4), (7, y0 + 4), (6, y0 + 4), (7, y0 + 5), (6, y0 + 6), (5, y0 + 6)):
+        put(img, cell, x, y, HV_SIGN[2])  # the bolt
+    for x in range(x0 + 1, x1 + 2):
+        face_darken(img, cell, x, y1 + 1, 0.8)
+    for x, y in ((x0, y0 + 2), (x1, y0 + 2), (x0, y1), (x1, y1)):
+        put(img, cell, x, y, NAIL)
+
+
+def breaker_panel(img, cell, seed, open_):
+    """A grey enamel electrical panel on the wall, a conduit running up from it into the ceiling: closed,
+    its door shut with a slot latch and a white circuit card; open (ransacked), the door hanging off its
+    top hinge, the inside showing — two columns of black breakers, one tripped red, a cut wire dangling."""
+    bx0, bx1, by0, by1 = face_box(cell)
+    x0, x1 = 3, 12
+    y0 = by0 + 1
+    y1 = by1 - 1
+    for y in range(by0, y0):
+        put(img, cell, 7, y, PIPE_RUN[1])
+        put(img, cell, 8, y, PIPE_RUN[2])
+    rect(img, cell, x0, y0, x1, y1, PANEL[0])
+    rect(img, cell, x0, y0, x1, y0, PANEL[1])
+    rect(img, cell, x0, y0, x0, y1, PANEL[1])
+    rect(img, cell, x1, y0, x1, y1, PANEL[2])
+    rect(img, cell, x0, y1, x1, y1, PANEL[2])
+    for y in range(y0 + 1, y1 + 1):
+        face_darken(img, cell, x1 + 1, y, 0.72)
+    for x in range(x0 + 1, x1 + 2):
+        face_darken(img, cell, x, y1 + 1, 0.78)
+    if not open_:
+        rect(img, cell, x0 + 1, y0 + 1, x1 - 1, y0 + 1, PANEL[2])  # the door seam
+        put(img, cell, x1 - 2, y0 + 4, PANEL[3])  # latch
+        put(img, cell, x1 - 2, y0 + 5, PANEL[2])
+        rect(img, cell, x0 + 2, y0 + 3, x0 + 3, y0 + 5, SWITCH_PLATE[0])  # circuit card
+        put(img, cell, x0 + 2, y0 + 4, INK)
+        return
+    rect(img, cell, x0 + 1, y0 + 1, x1 - 1, y1 - 1, PANEL[3])
+    trip = ihash('trip', seed) % 4
+    for i, y in enumerate(range(y0 + 2, y1 - 1, 2)):
+        for j, x in enumerate((x0 + 2, x1 - 2)):
+            put(img, cell, x - 1 + 2 * j, y, BREAKER[0])
+            put(img, cell, x, y, BREAKER[2] if i * 2 + j == trip else BREAKER[1])
+    for y in range(y0 + 1, y1):
+        put(img, cell, 7, y, CABLE[1] if y % 3 else CABLE[0])  # the bus wire
+    wx = x0 + 2 + ihash('cut', seed) % 3
+    for y in range(y1, min(by1 + 1, y1 + 3)):
+        put(img, cell, wx, y, CABLE[2])
+    put(img, cell, wx, min(by1, y1 + 2), COPPER)
+    # The door: swung open off its hinge side, hanging askew beside the box.
+    flip = ihash('door', seed) % 2
+    dx = (lambda k: x0 - 1 - k) if flip else (lambda k: x1 + 1 + k)
+    for k in range(3):
+        for y in range(y0 + k, y1 + 1 - (2 - k)):
+            put(img, cell, dx(k), y, PANEL[1] if k == 0 else PANEL[0] if k == 1 else PANEL[2])
+    face_darken(img, cell, dx(3), y1, 0.75)
+
+
+def transformer_cage(img, cell, seed):
+    """A wall-mounted transformer behind its mesh guard: a grey-green tank with vertical cooling fins,
+    three brown porcelain bushings on top with copper bus bars running up into the ceiling, a yellow HV
+    tag, all seen through the expanded-steel mesh of its cage — a diagonal wire grid in a steel frame."""
+    bx0, bx1, by0, by1 = face_box(cell)
+    tx0, tx1 = 3, 12
+    ty0 = by0 + 4
+    for x in range(tx0, tx1 + 1):
+        for y in range(ty0, by1):
+            c = TANK[1] if (x - tx0) % 2 == 0 else TANK[2]
+            if y == ty0:
+                c = TANK[1]
+            if x in (tx0, tx1):
+                c = TANK[0]
+            put(img, cell, x, y, c)
+    for x in range(tx0, tx1 + 2):
+        face_darken(img, cell, x, by1, 0.7)
+    for bx in (5, 8, 11):
+        put(img, cell, bx, ty0 - 1, BUSHING[2])
+        put(img, cell, bx, ty0 - 2, BUSHING[1])
+        put(img, cell, bx, ty0 - 3, BUSHING[0])
+        for y in range(by0, ty0 - 3):
+            put(img, cell, bx, y, COPPER_BAR[(bx + y) % 2])
+    rect(img, cell, 6, ty0 + 2, 7, ty0 + 3, HV_SIGN[0])
+    put(img, cell, 7, ty0 + 2, HV_SIGN[2])
+    # The mesh guard over it all, its frame on the cell edges so a run of them is one long cage.
+    for y in range(by0, by1 + 1):
+        for x in range(T):
+            if (x + y) % 4 == 0 and (x - y) % 4 == 0:
+                put(img, cell, x, y, MESH[1])
+            elif (x + y) % 4 == 0 or (x - y) % 4 == 0:
+                face_darken(img, cell, x, y, 0.72)
+    for x in range(T):
+        put(img, cell, x, by0, CAGE_STEEL[2])
+        put(img, cell, x, by1, CAGE_STEEL[0])
+    for y in range(by0, by1 + 1):
+        put(img, cell, 0, y, CAGE_STEEL[1])
+        put(img, cell, T - 1, y, CAGE_STEEL[0])
+
+
+MED_ENAMEL = [(226, 228, 222), (196, 200, 194), (150, 156, 152), (244, 246, 240)]  # white cabinet, its shade, the edge, a glint
+MED_RED = [(184, 40, 36), (140, 28, 26), (214, 82, 70)]  # red cross, its shadow, the lit arm
+CABINET_DARK = [(46, 48, 50), (70, 72, 74)]  # the empty cabinet's inside, a bare shelf
+GAUZE = [(232, 228, 214), (198, 192, 176)]  # a bandage roll, its wound edge
+BIOHAZARD = ('..#.#..', '.##.##.', '##.#.##', '...#...', '..#.#..', '..###..')  # three lobes round a hub
+QUARANTINE = [(222, 214, 190), (186, 178, 154), (176, 44, 38), (32, 30, 30)]  # bulletin paper, its edge, red header, stencil black
+EYE_CARD = [(230, 230, 224), (196, 196, 188), (30, 30, 32), (176, 46, 40)]  # chart card, its edge, black letters, the red line
+ANATOMY = [(206, 196, 168), (172, 162, 136), (200, 150, 122), (170, 52, 46), (64, 92, 150), (150, 116, 92)]  # paper, edge, skin, artery, vein, organ
+CURTAIN_MED = [(150, 178, 170), (122, 150, 144), (176, 200, 192), (98, 122, 118)]  # pale hospital green, fold shadow, lit fold, hem
+RAIL = [(176, 180, 184), (118, 122, 128), (84, 88, 94)]  # chrome rail, its underside, the hanger rod / end stop
+DRIED_BLOOD = [(104, 26, 24), (82, 20, 20)]
+
+
+def first_aid_station(img, cell, seed, looted):
+    """A wall-mounted first-aid cabinet: a white enamel box, a red cross on its door, a latch and the hinge
+    edge, a contact shadow under it. Looted: the door wrenched open and hanging off its hinge to one side,
+    the dark inside stripped — two bare shelves, one bandage roll left — gauze trailing out over the lip."""
+    bx0, bx1, by0, by1 = face_box(cell)
+    x0, x1 = 4, 11
+    y0 = by0 + 1
+    y1 = min(y0 + 7, by1 - 2)
+    for x in range(x0 + 1, x1 + 2):
+        face_darken(img, cell, x, y1 + 1, 0.78)
+    for y in range(y0 + 1, y1 + 1):
+        face_darken(img, cell, x1 + 1, y, 0.82)
+    rect(img, cell, x0, y0, x1, y1, MED_ENAMEL[0])
+    rect(img, cell, x0, y1, x1, y1, MED_ENAMEL[2])
+    rect(img, cell, x1, y0, x1, y1, MED_ENAMEL[1])
+    put(img, cell, x0, y0, MED_ENAMEL[3])
+    if not looted:
+        cx, cy = (x0 + x1) // 2, (y0 + y1) // 2
+        rect(img, cell, cx, cy - 2, cx + 1, cy + 2, MED_RED[0])
+        rect(img, cell, cx - 2, cy, cx + 3, cy + 1, MED_RED[0])
+        put(img, cell, cx, cy - 2, MED_RED[2])
+        put(img, cell, cx - 2, cy, MED_RED[2])
+        put(img, cell, cx + 1, cy + 2, MED_RED[1])
+        put(img, cell, cx + 3, cy + 1, MED_RED[1])
+        put(img, cell, x1 - 1, cy, MED_ENAMEL[2])  # the latch
+        for y in (y0 + 1, y1 - 1):
+            put(img, cell, x0, y, MED_ENAMEL[2])  # hinges
+        return
+    flip = ihash('door', seed) % 2
+    fx = (lambda x: x0 + x1 - x) if flip else (lambda x: x)
+    rect(img, cell, x0 + 1, y0 + 1, x1 - 1, y1 - 1, CABINET_DARK[0])
+    for sy in (y0 + 3, y0 + 5):
+        if sy < y1:
+            rect(img, cell, x0 + 1, sy, x1 - 1, sy, CABINET_DARK[1])
+    gx = fx(x0 + 2 + ihash('roll', seed) % 3)
+    put(img, cell, gx, y0 + 2, GAUZE[0])
+    put(img, cell, gx + 1, y0 + 2, GAUZE[1])
+    for k, y in enumerate(range(y1 - 1, min(y1 + 3, by1))):
+        put(img, cell, fx(x1 - 2 - k // 2), y, GAUZE[0 if k % 2 else 1])  # gauze trailing out over the lip
+    # The door, swung open past the hinge: a narrow white leaf beside the box, a slice of the red cross.
+    for y in range(y0 + 1, y1 + 2):
+        for x in (x0 - 3, x0 - 2, x0 - 1):
+            put(img, cell, fx(x), y + (1 if x == x0 - 3 and y > y0 + 1 else 0), MED_ENAMEL[1] if x == x0 - 3 else MED_ENAMEL[0])
+    my = (y0 + y1) // 2
+    put(img, cell, fx(x0 - 2), my, MED_RED[0])
+    put(img, cell, fx(x0 - 2), my + 1, MED_RED[1])
+    put(img, cell, fx(x0 - 1), my, MED_RED[0])
+    for y in range(y0 + 2, y1 + 3):
+        face_darken(img, cell, fx(x0 - 4), y, 0.82)
+
+
+def biohazard_mark(img, cell, x0, y0, colour):
+    for dy, row in enumerate(BIOHAZARD):
+        for dx, ch in enumerate(row):
+            if ch == '#':
+                put(img, cell, x0 + dx, y0 + dy, colour)
+
+
+def quarantine_notice(img, cell, seed, torn):
+    """A stenciled QUARANTINE bulletin taped up by the door — a red header band (lettering as broken white
+    dashes), the black biohazard trefoil on a yellow square, the AUTHORIZED PERSONNEL ONLY small print under
+    it, a yellow-and-black hazard stripe along its foot. The lab experiment's first breadcrumb. Torn:
+    ripped away down one side in a jagged diagonal, the tape the lost corner hung from left behind."""
+    paper, edge, red, black = QUARANTINE
+    bx0, bx1, by0, by1 = face_box(cell)
+    x0, x1 = 3, 12
+    y0 = by0 + 1
+    y1 = min(y0 + 8, by1 - 1)
+    px = {(x, y): paper for y in range(y0, y1 + 1) for x in range(x0, x1 + 1)}
+    for x in range(x0, x1 + 1):
+        px[(x, y0)] = red
+        px[(x, y0 + 1)] = paper if x0 < x < x1 and (x + ihash('head', seed)) % 4 else red
+        px[(x, y1)] = HAZARD[0] if (x + y1) % 4 < 2 else HAZARD[2]
+    for y in range(y0 + 2, y0 + 8):
+        for x in range(x0 + 1, x0 + 8):
+            px[(x, y)] = HAZARD[0]
+    for dy, row in enumerate(BIOHAZARD):
+        for dx, ch in enumerate(row):
+            if ch == '#' and y0 + 2 + dy < y1:
+                px[(x0 + 1 + dx, y0 + 2 + dy)] = black
+    for y in range(y0 + 3, y1 - 1, 2):
+        for x in range(x0 + 9, x1):
+            if ihash('print', seed, x, y) % 3:
+                px[(x, y)] = shade(black, 2.2)
+    for y in range(y0, y1 + 1):
+        px[(x1, y)] = shade(px[(x1, y)], 0.84)
+    torn_edge = {}
+    if torn:
+        flip = ihash('tear', seed) % 2
+        for (x, y) in list(px):
+            u = x1 - x if flip else x - x0
+            cut = 2 + u // 2 + ihash('jag', seed, x) % 2
+            if y - y0 > cut:
+                del px[(x, y)]
+            elif y - y0 == cut:
+                torn_edge[(x, y)] = edge
+    for (x, y), c in px.items():
+        put(img, cell, x, y, torn_edge.get((x, y), c))
+    for x in (x0, x1):
+        put(img, cell, x, y0, TAPE)
+    if torn:
+        put(img, cell, x0 + (x1 - x0) * (1 - ihash('tear', seed) % 2), y1, TAPE)
+    else:
+        put(img, cell, x1, y1, shade(paper, 0.6))  # the lifted corner
+
+
+def biohazard_sign(img, cell):
+    """A small enamel biohazard sign screwed to the wall: the black trefoil on safety yellow, a black
+    border, a screw at each top corner."""
+    bx0, bx1, by0, by1 = face_box(cell)
+    x0, x1 = 4, 12
+    y0 = by0 + 1
+    y1 = min(y0 + 7, by1 - 2)
+    rect(img, cell, x0, y0, x1, y1, HAZARD[2])
+    rect(img, cell, x0 + 1, y0 + 1, x1 - 1, y1 - 1, HAZARD[0])
+    rect(img, cell, x1 - 1, y0 + 1, x1 - 1, y1 - 1, HAZARD[1])
+    biohazard_mark(img, cell, x0 + 1, y0 + 1, HAZARD[2])
+    put(img, cell, x0, y0, NAIL)
+    put(img, cell, x1, y0, NAIL)
+    for x in range(x0 + 1, x1 + 2):
+        face_darken(img, cell, x, y1 + 1, 0.8)
+
+
+def eye_chart(img, cell, seed):
+    """A Snellen eye chart: a tall white card, the big E at the top, rows of letters shrinking to specks
+    down it, the red 20/20 line, a lifted corner."""
+    paper, edge, black, red = EYE_CARD
+    bx0, bx1, by0, by1 = face_box(cell)
+    x0, x1 = 5, 10
+    y0 = by0
+    y1 = by1 - 1
+    rect(img, cell, x0, y0, x1, y1, paper)
+    rect(img, cell, x1, y0, x1, y1, edge)
+    rect(img, cell, x0, y1, x1, y1, edge)
+    for x, y in ((6, 1), (7, 1), (8, 1), (6, 2), (7, 2), (6, 3), (7, 3), (8, 3)):
+        put(img, cell, x, y0 + y, black)  # the big E
+    rows = [(5, (6, 8)), (7, (6, 7, 9)), (8, (6, 7, 8, 9))]
+    for dy, xs in rows:
+        if y0 + dy < y1:
+            for x in xs:
+                if ihash('letter', seed, x, dy) % 5:
+                    put(img, cell, x, y0 + dy, black if dy < 8 else shade(black, 2.4))
+    if y0 + 6 < y1:
+        rect(img, cell, x0 + 1, y0 + 6, x1 - 1, y0 + 6, red)
+    for x in range(x0 + 1, x1 + 2):
+        face_darken(img, cell, x, y1 + 1, 0.82)
+    put(img, cell, x1, y1, shade(paper, 0.6))
+
+
+def anatomy_poster(img, cell, seed):
+    """An anatomy wall chart: a human figure on aged cream paper, its arteries red and veins blue down the
+    limbs, the heart and lungs in the chest, call-out lines to small print either side, taped at the top."""
+    paper, edge, skin, artery, vein, organ = ANATOMY
+    bx0, bx1, by0, by1 = face_box(cell)
+    x0, x1 = 2, 13
+    y0 = by0 + 1
+    y1 = min(y0 + 8, by1 - 1)
+    rect(img, cell, x0, y0, x1, y1, paper)
+    rect(img, cell, x0, y1, x1, y1, edge)
+    rect(img, cell, x1, y0, x1, y1, edge)
+    cx = 7
+    figure = {(cx, y0 + 1), (cx + 1, y0 + 1), (cx, y0 + 2), (cx + 1, y0 + 2)}  # head
+    for y in range(y0 + 3, y0 + 6):
+        figure |= {(cx - 1, y), (cx, y), (cx + 1, y), (cx + 2, y)}  # torso
+    figure |= {(cx - 2, y0 + 3), (cx + 3, y0 + 3), (cx - 2, y0 + 4), (cx + 3, y0 + 4), (cx - 3, y0 + 5), (cx + 4, y0 + 5)}  # arms
+    for y in range(y0 + 6, y1):
+        figure |= {(cx - 1 + (y > y0 + 7 and 0), y), (cx + 2, y)}  # legs
+    for x, y in figure:
+        put(img, cell, x, y, skin)
+    put(img, cell, cx, y0 + 3, organ)
+    put(img, cell, cx + 1, y0 + 3, artery)  # the heart
+    put(img, cell, cx, y0 + 4, organ)
+    put(img, cell, cx + 1, y0 + 4, organ)
+    for y in range(y0 + 5, y1):
+        put(img, cell, cx - 1, y, artery if y % 2 else skin)
+        put(img, cell, cx + 2, y, vein if y % 2 == 0 else skin)
+    put(img, cell, cx - 2, y0 + 4, artery)
+    put(img, cell, cx + 3, y0 + 4, vein)
+    for y in (y0 + 2, y0 + 5):
+        for x in range(x0 + 1, x0 + 3):
+            put(img, cell, x, y, INK if ihash('note', seed, x, y) % 3 else paper)
+        for x in range(x1 - 3, x1 - 1):
+            put(img, cell, x, y + 1, INK if ihash('note', seed, x, y) % 3 else paper)
+    for x in (x0, x1):
+        put(img, cell, x, y0, TAPE)
+
+
+def curtain_fold(img, cell, x, ty, by1, seed, hook=True):
+    """One column of a privacy curtain hung off the rail at `ty`: pleats every 3px (lit, body, shadow), a
+    darker hem a pixel above the floor, the curtain stopping short of the baseboard."""
+    put(img, cell, x, ty, RAIL[0])
+    put(img, cell, x, ty + 1, RAIL[1])
+    if hook and x % 3 == 1:
+        put(img, cell, x, ty + 2, RAIL[2])
+    c = (CURTAIN_MED[2], CURTAIN_MED[0], CURTAIN_MED[1])[x % 3]
+    bottom = by1 - 2 - (ihash('hem', seed, x) % 3 == 0)
+    for y in range(ty + 2 + (hook and x % 3 == 1), bottom + 1):
+        put(img, cell, x, y, CURTAIN_MED[3] if y == bottom else c)
+    face_darken(img, cell, x, bottom + 1, 0.86)
+
+
+def curtain_rail(img, cell, seed, part):
+    """A privacy curtain on a ceiling rail along the wall: the chrome rail under the cap, pleated pale
+    hospital-green curtain on its hooks, stopping short of the floor. `middle` tiles edge to edge (a run is
+    one long drawn curtain), `west` / `east` the rail's ends — an end stop and the hanger rod up to the
+    ceiling, the curtain's leading edge pulled straight — `single` a short length with both. `open` the
+    curtain pushed back into a tight bunch at one end, bare hooks along the rail; `torn` ripped half off its
+    hooks, the loose end slumped to the floor, a tear and a dried blood smear down it."""
+    bx0, bx1, by0, by1 = face_box(cell)
+    ty = by0
+    if part in ('middle', 'west', 'east', 'single'):
+        xa = 2 if part in ('west', 'single') else 0
+        xb = T - 3 if part in ('east', 'single') else T - 1
+        for x in range(xa, xb + 1):
+            curtain_fold(img, cell, x, ty, by1, seed)
+        for x in [xa] * (part in ('west', 'single')) + [xb] * (part in ('east', 'single')):
+            put(img, cell, x, ty, RAIL[2])
+            put(img, cell, x, ty + 1, RAIL[2])
+            for y in range(ty + 2, by1 - 2):
+                put(img, cell, x, y, CURTAIN_MED[3] if y % 2 else CURTAIN_MED[1])  # the hemmed leading edge
+        return
+    flip = ihash('side', seed) % 2
+    fx = (lambda x: T - 1 - x) if flip else (lambda x: x)
+    for x in range(0, T):
+        put(img, cell, x, ty, RAIL[0])
+        put(img, cell, x, ty + 1, RAIL[1])
+        if x % 3 == 1:
+            put(img, cell, x, ty + 2, RAIL[2])  # bare hooks
+    if part == 'open':
+        for x in range(0, 5):
+            c = (CURTAIN_MED[2], CURTAIN_MED[1], CURTAIN_MED[0], CURTAIN_MED[1], CURTAIN_MED[3])[x]
+            for y in range(ty + 2, by1 - 1):
+                put(img, cell, fx(x), y, CURTAIN_MED[3] if y == by1 - 2 else c)
+            face_darken(img, cell, fx(x), by1 - 1, 0.84)
+        for y in range(ty + 2, by1 - 1):
+            face_darken(img, cell, fx(5), y, 0.86)
+        return
+    # Torn: still hooked on the first stretch, then ripped free and slumped toward the floor.
+    for x in range(0, 9):
+        drop = 0 if x < 5 else (x - 4) * 2
+        c = (CURTAIN_MED[2], CURTAIN_MED[0], CURTAIN_MED[1])[x % 3]
+        top = ty + 2 + drop
+        for y in range(top, by1 - 1):
+            put(img, cell, fx(x), y, CURTAIN_MED[3] if y == by1 - 2 or y == top and drop else c)
+        face_darken(img, cell, fx(x), by1 - 1, 0.84)
+    for y in range(ty + 4, by1 - 3):
+        put(img, cell, fx(3), y, shade(CURTAIN_MED[3], 0.7) if y % 3 else CURTAIN_MED[1])  # the tear
+    for k, y in enumerate(range(ty + 3, by1 - 2)):
+        if ihash('blood', seed, k) % 4:
+            put(img, cell, fx(1 + (k > 3)), y, DRIED_BLOOD[k % 2])
+    put(img, cell, fx(11), ty + 2, NAIL)  # a hook bent open
+    put(img, cell, fx(13), ty + 3, CURTAIN_MED[3])  # a shred left on its hook
+
+
+OPS_MAP = [(204, 196, 160), (186, 178, 142), (166, 176, 128), (96, 116, 70)]  # map paper, its grid, lowland, forest
+OPS_FRAME = [(40, 38, 36), (70, 66, 60)]  # black frame, its lit top
+OPS_HEAD = [(78, 86, 56), (220, 212, 180), (176, 40, 34)]  # olive header band, cream lettering, the TOP SECRET stamp
+WATER = [(78, 116, 150), (118, 152, 178)]  # river, its lit bank
+OPS_ROAD = (118, 94, 70)
+TOWN = [(84, 80, 78), (124, 58, 50)]  # a block, an overrun block
+CORDON = [(196, 34, 28), (214, 156, 132)]  # quarantine marker red, its pale hatch
+EVAC = [(36, 72, 160), (230, 230, 222)]  # evacuation blue, the helipad white
+BUNKER = [(28, 28, 32), (226, 220, 200)]  # the site's black square, the bone-white skull
+NOTE = [(226, 204, 92), (232, 228, 214), (60, 56, 70)]  # yellow sticky, white index card, pencil
+SKULL = ('.###.', '#####', '#.#.#', '#####', '.#.#.')
+
+
+def briefing_map(img, cell, part, seed, torn):
+    """One third of the briefing room's regional operations map, two cells tall (the run and the face under
+    it, `decor.continueDown`), framed in black under an olive header band: west — the town's blocks inside a
+    red dashed QUARANTINE cordon (hatched red, one block overrun), a roadblock where the main road leaves it;
+    middle — blue evacuation arrows up a side road to a white helipad; east — under a red TOP SECRET stamp, the
+    road running into the woods to a black site square with a skull, ringed in red marker; pencilled notes
+    pinned over it, a river along the foot. Features cross the seams at fixed rows so west + east also join.
+    Torn: slashed across, a corner ripped away to the unfaded wall, a flap hanging, a bloody drag, notes gone."""
+    off = stacked(cell)
+    gx = {'west': 0, 'middle': 16, 'east': 32}[part]
+    lo = 1 if part == 'west' else 0
+    hi = 14 if part == 'east' else T - 1
+    px = {}
+    for Y in range(7, 29):
+        for x in range(lo, hi + 1):
+            if Y in (7, 28) or x in (1, 14) and x in (lo, hi):
+                c = OPS_FRAME[1] if Y == 7 else OPS_FRAME[0]
+            elif Y <= 10:
+                c = OPS_HEAD[0]
+            else:
+                c = OPS_MAP[1] if x % 8 == 0 or Y % 8 == 3 else OPS_MAP[0]
+                if ihash('low', part, x // 3, Y // 3) % 4 == 0:
+                    c = OPS_MAP[2]
+            px[(x, Y)] = c
+    # header lettering: OPERATION <name> // DAY n
+    for x in range(lo + 2, hi - 1):
+        if part != 'east' and (x + gx) % 4 != 3 and ihash('word', part, x // 4) % 5:
+            px[(x, 9)] = OPS_HEAD[1]
+    bend = -1 if part == 'west' else 1
+    for x in range(lo + 1 if lo else 0, hi):
+        Y = 25 + (bend if 4 <= x <= 11 else 0)
+        px[(x, Y)] = WATER[1]
+        px[(x, Y + 1)] = WATER[0]
+    road_x = range(2, hi) if part == 'west' else range(0, 3) if part == 'east' else range(0, T)
+    for x in road_x:
+        px[(x, 18)] = OPS_ROAD
+    if part == 'west':
+        ring = lambda x, Y: (x in (2, 13) and 13 <= Y <= 23) or (Y in (12, 24) and 3 <= x <= 12)
+        for Y in range(13, 24):
+            for x in range(3, 13):
+                if (x + Y) % 4 == 0:
+                    px[(x, Y)] = shade(px[(x, Y)], 0.82) if px[(x, Y)] == OPS_ROAD else CORDON[1]
+        for Y in (14, 15, 20, 21):
+            for x in (4, 5, 7, 8, 10, 11):
+                px[(x, Y)] = TOWN[1] if x >= 10 and Y >= 20 else TOWN[0]
+        k = 0
+        for Y in range(12, 25):
+            for x in range(2, 14):
+                if ring(x, Y):
+                    if k % 3 != 2:
+                        px[(x, Y)] = CORDON[0]
+                    k += 1
+        for Y in (17, 18, 19):
+            px[(13, Y)] = BUNKER[0]  # the roadblock
+        px[(6, 17)] = PINS[0]
+    elif part == 'middle':
+        for Y in range(14, 18):
+            px[(4, Y)] = OPS_ROAD
+        for x in range(2, 7):
+            for Y in range(11, 14):
+                px[(x, Y)] = EVAC[1]
+        for Y in (11, 12, 13):
+            px[(3, Y)] = px[(5, Y)] = EVAC[0]
+        px[(4, 12)] = EVAC[0]
+        for x in range(0, 7):
+            px[(x, 16)] = EVAC[0]
+        for Y in range(15, 17):
+            px[(7, Y)] = EVAC[0]
+        px[(7, 14)] = EVAC[0]
+        px[(6, 15)] = px[(8, 15)] = EVAC[0]
+        for x in range(8, 14):
+            for Y in range(21, 27):
+                px[(x, Y)] = NOTE[0] if Y < 26 else shade(NOTE[0], 0.8)
+        for x in range(9, 13):
+            px[(x, 22)] = NOTE[2]
+        for x in range(9, 12):
+            px[(x, 24)] = NOTE[2]
+        px[(10, 21)] = PINS[1]
+        px[(1, 11)] = PINS[2]
+        for d in range(3):
+            px[(10 + d, 12 + d)] = CORDON[0]
+            px[(12 - d, 12 + d)] = CORDON[0]
+    else:
+        for Y in range(11, 28):
+            for x in range(0, 14):
+                if ihash('wood', x, Y) % 5 == 0 and (x - 7) ** 2 + (Y - 18) ** 2 > 42:
+                    px[(x, Y)] = OPS_MAP[3]
+        for x in range(4, 11):
+            for Y in range(15, 22):
+                px[(x, Y)] = BUNKER[0]
+        for r, row in enumerate(SKULL):
+            for c, ch in enumerate(row):
+                if ch == '#':
+                    px[(5 + c, 16 + r)] = BUNKER[1]
+        for Y in range(11, 28):
+            for x in range(0, 14):
+                d = ((x - 7) ** 2 + (Y - 18) ** 2) ** 0.5
+                if 5.5 <= d < 6.5:
+                    px[(x, Y)] = CORDON[0]
+        for x in range(4, 12):
+            for Y in (8, 9, 10):
+                px[(x, Y)] = OPS_HEAD[2] if Y != 9 or x in (4, 11) or (x + seed) % 3 == 0 else OPS_HEAD[1]
+        for x in range(9, 14):
+            for Y in range(23, 28):
+                px[(x, Y)] = NOTE[1] if Y < 27 else shade(NOTE[1], 0.8)
+        for x in range(10, 13):
+            px[(x, 24)] = NOTE[2]
+            px[(x, 26)] = CORDON[0]
+        px[(11, 23)] = PINS[0]
+        px[(2, 12)] = PINS[1]
+    keep = {}
+    if torn:
+        if part == 'west':
+            for Y in range(20, 28):
+                for x in range(3, 7):
+                    if ihash('drag', x, Y // 2) % 3 and (x - 3) + (Y - 20) // 3 < 4:
+                        keep[(x, Y)] = BLOOD[(x + Y) % 2]
+            for Y in range(11, 28):
+                x = 2 + (Y - 11) * 10 // 17
+                for dx, c in ((0, CHARCOAL), (1, CHARCOAL), (2, shade(OPS_MAP[0], 1.12))):
+                    if (x + dx, Y) in px:
+                        keep[(x + dx, Y)] = c
+        elif part == 'middle':
+            for (x, Y) in list(px):
+                if x >= 7 and Y < 17 - (x - 7) // 3 + ihash('rip', x) % 2:
+                    del px[(x, Y)]
+                    keep[(x, Y)] = None  # the unfaded wall
+            for x in range(7, T):
+                Y = 17 - (x - 7) // 3 + ihash('rip', x) % 2
+                if (x, Y) in px:
+                    keep[(x, Y)] = shade(OPS_MAP[0], 1.1)
+            for x in range(8, 14):
+                for Y in range(21, 27):
+                    if (x, Y) != (10, 21):
+                        px[(x, Y)] = WATER[1] if Y == 25 + (x <= 11) else WATER[0] if Y == 26 else OPS_MAP[0]
+            px[(9, 22)] = NOTE[0]
+        else:
+            for x in range(9, 14):
+                for Y in range(23, 28):
+                    if (x, Y) != (11, 23):
+                        px[(x, Y)] = OPS_MAP[0] if (x + Y) % 9 else OPS_MAP[1]
+            for (x, Y) in list(px):
+                if Y >= 22 and x >= 10 + (27 - Y) // 2 and x <= 14:
+                    del px[(x, Y)]
+                    keep[(x, Y)] = None
+            for k in range(4):  # the flap curled down under the frame
+                for x in range(10 + k, 15):
+                    px[(x, 29 + k // 2)] = shade(OPS_MAP[1], 0.92 - 0.06 * k)
+            for Y in range(11, 26):
+                for s in (0, 3):
+                    x = 1 + s + (Y - 11) * 9 // 15
+                    if (x, Y) in px:
+                        keep[(x, Y)] = CHARCOAL
+                        if (x + 1, Y) in px:
+                            keep[(x + 1, Y)] = shade(px[(x + 1, Y)], 1.12)
+    for (x, Y), c in px.items():
+        if 0 <= Y - off < T:
+            put(img, cell, x, Y - off, keep.get((x, Y)) or c)
+    for (x, Y), c in keep.items():
+        if c is None and 0 <= Y - off < T:
+            face_darken(img, cell, x, Y - off, 1.08)
+    if off:
+        for x in range(lo + 1, hi + 2):
+            if (x, 28) in px or x == hi + 1:
+                face_darken(img, cell, x, 29 - off, 0.76)
+    if part == 'east':
+        for Y in range(8, 30):
+            if 0 <= Y - off < T:
+                face_darken(img, cell, 15, Y - off, 0.76)
+
+
+CLOCK_BOARD = [(86, 60, 40), (62, 42, 28), (112, 82, 56)]  # walnut rail, its shadowed foot, the lit top
+CLOCK = [(36, 36, 40), (232, 228, 214), (30, 30, 34), (190, 44, 38), (212, 214, 216)]  # rim, dial, hand, red second, glint
+CLOCK_PLATE = [(196, 168, 82), (52, 46, 30)]  # brass label plate, its engraving
+CLOCK_FACE = ('..###..', '.#ooo#.', '#ooooo#', '#ooooo#', '#ooooo#', '.#ooo#.', '..###..')
+CLOCK_HANDS = {'west': ((0, -1), (0, -2), (-1, 0)), 'middle': ((1, 0), (2, 0), (0, 1)),
+               'east': ((0, 1), (0, 2), (1, -1)), 'stopped': ((0, 1), (0, 2), (-1, 1))}
+
+
+def clocks_row(img, cell, part, seed):
+    """A time-zone clock row, one clock per cell on a walnut rail (west / middle / east, the rail capped at
+    the ends): a black-rimmed dial with quarter ticks and hands at its own zone's hour, a brass plate under
+    it engraved with the city. Stopped: the glass starred, both hands dropped to half past, the plate gone."""
+    lo = 1 if part == 'west' else 0
+    hi = 14 if part == 'east' else T - 1
+    for x in range(lo, hi + 1):
+        put(img, cell, x, 7, CLOCK_BOARD[2])
+        put(img, cell, x, 8, CLOCK_BOARD[0])
+        put(img, cell, x, 9, CLOCK_BOARD[1])
+        face_darken(img, cell, x, 10, 0.82)
+    for x in (lo, hi):
+        put(img, cell, x, 7, CLOCK_BOARD[1])
+    cx, cy = 7, 10
+    for r, row in enumerate(CLOCK_FACE):
+        for c, ch in enumerate(row):
+            if ch != '.':
+                put(img, cell, cx - 3 + c, cy - 3 + r, CLOCK[0] if ch == '#' else CLOCK[1])
+    for dx, dy in ((0, -2), (2, 0), (0, 2), (-2, 0)):
+        put(img, cell, cx + dx, cy + dy, shade(CLOCK[1], 0.72))
+    for x in range(cx - 1, cx + 3):
+        face_darken(img, cell, x + 1, cy + 4, 0.8)
+    for y in range(cy - 1, cy + 3):
+        face_darken(img, cell, cx + 4, y, 0.8)
+    stopped = part == 'stopped'
+    for dx, dy in CLOCK_HANDS[part]:
+        put(img, cell, cx + dx, cy + dy, CLOCK[2])
+    put(img, cell, cx, cy, CLOCK[3] if not stopped else CLOCK[2])
+    if stopped:
+        for dx, dy in ((1, -2), (2, -1), (1, -1), (-1, -2)):
+            put(img, cell, cx + dx, cy + dy, CLOCK[4])
+        put(img, cell, cx - 2, cy + 1, CLOCK[4])
+        for x in range(cx - 2, cx + 3):
+            face_darken(img, cell, x, 15, 1.08)
+        put(img, cell, cx - 2, 15, NAIL)
+        put(img, cell, cx + 2, 15, NAIL)
+        return
+    put(img, cell, cx - 1, cy - 2, CLOCK[4])
+    for x in range(cx - 2, cx + 3):
+        put(img, cell, x, 15, CLOCK_PLATE[1] if x not in (cx - 2, cx + 2) and (x + ihash('city', part)) % 3 else CLOCK_PLATE[0])
+
+
+RECORDS_STEEL = [(86, 94, 84), (128, 136, 122), (36, 38, 36), (156, 162, 150)]  # olive steel jamb, its lit edge, the seal, a rivet
+RECORDS_PLATE = [(36, 36, 38), (222, 220, 210), (176, 42, 36), (234, 230, 220)]  # black plate, white lettering, the red band, its lettering
+CARD_READER = [(30, 30, 34), (70, 72, 78), (200, 50, 40), (88, 170, 92)]  # housing, the card slot, red LED, its unlit green
+
+
+def records_door(img, cell):
+    """The records room's locked door on a band's cut end: a black seal at the opening, a riveted olive steel
+    jamb, its shadow on the wall; on the run a header channel and beside it a black RECORDS plate over a red
+    AUTHORIZED PERSONNEL ONLY band; on a tall wall's face under it a card reader with its red LED lit and the
+    green dark, a strap hasp padlocked across the jamb, a kick plate at the foot. Decor only."""
+    east = 'east' in cell.name
+    cols = sorted([x for x in range(T) if face_span(cell, x)], reverse=east)
+    foot = cell.name.startswith('face_end')
+    off = 16 if foot else 0
+    bx0, bx1, by0, by1 = face_box(cell)
+    for y in range(by0, by1 + 1):
+        Y = y + off
+        header = not foot and y <= by0 + 1
+        w = 6 if header else 5
+        for k, x in enumerate(cols[:w]):
+            if k == 0:
+                c = RECORDS_STEEL[2]
+            elif k == 1 or header and y == by0:
+                c = RECORDS_STEEL[1]
+            else:
+                c = RECORDS_STEEL[0]
+            if k == 3 and Y % 5 == 2 and not header:
+                c = RECORDS_STEEL[3]
+            if foot and y >= by1 - 2 and k <= 4:
+                c = RECORDS_STEEL[3] if (k + y) % 2 else RECORDS_STEEL[1]
+            put(img, cell, x, y, c)
+        face_darken(img, cell, cols[w], y, 0.72)
+    if not foot:
+        px = sorted(cols[7:15])
+        py = by0 + 2
+        for y in range(py, py + 6):
+            for x in px:
+                if y < py + 3:
+                    c = RECORDS_PLATE[0]
+                    if y == py + 1 and x not in (px[0], px[-1]) and (x - px[0]) % 4 != 3:
+                        c = RECORDS_PLATE[1]
+                elif y < py + 5:
+                    c = RECORDS_PLATE[2]
+                    if y == py + 3 and x not in (px[0], px[-1]) and (x - px[0]) % 2:
+                        c = RECORDS_PLATE[3]
+                else:
+                    c = None
+                    face_darken(img, cell, x, y, 0.8)
+                if c:
+                    put(img, cell, x, y, c)
+        return
+    kx = sorted(cols[6:9])
+    for y in range(by0 + 1, by0 + 6):
+        for x in kx:
+            put(img, cell, x, y, CARD_READER[1] if x == kx[1] and by0 + 3 <= y <= by0 + 4 else CARD_READER[0])
+    put(img, cell, kx[0], by0 + 1, CARD_READER[2])
+    put(img, cell, kx[2], by0 + 1, CARD_READER[3])
+    for x in cols[5:9]:
+        face_darken(img, cell, x, by0 + 6, 0.8)
+    my = by0 + 7
+    for x in cols[:5]:
+        put(img, cell, x, my, IRON[0])
+    put(img, cell, cols[4], my, IRON[1])
+    put(img, cell, cols[1], my + 1, PADLOCK[2])
+    put(img, cell, cols[3], my + 1, PADLOCK[2])
+    for y in range(my + 2, my + 5):
+        for x in cols[1:4]:
+            put(img, cell, x, y, PADLOCK[1] if y == my + 4 or x == cols[3] else PADLOCK[0])
+    put(img, cell, cols[2], my + 3, RECORDS_STEEL[2])
+
+
+BOARD_FELT = [(70, 84, 76), (54, 66, 58)]  # green felt board, its shade
+BLUEPRINT = [(52, 84, 140), (176, 200, 226), (40, 64, 112)]  # cyanotype sheet, its white linework, the shadowed edge
+MANILA = [(206, 176, 110), (176, 146, 86)]  # folder, its tab / edge
+PHOTO_GREY = [(150, 148, 142), (78, 76, 74), (210, 208, 200)]  # print, the figure, its white border
+
+
+def classified_board(img, cell, seed, torn):
+    """The records room's research board, two cells tall (`decor.continueDown`): a steel-framed green felt
+    board of typed memos stamped red CLASSIFIED, a blueprint of a spiked virus particle, a paper-clipped photo
+    of a test subject strapped to a gurney and a manila EYES ONLY folder, all pinned. Torn: the memos ripped
+    down to corners under their pins, the blueprint slashed, the photo gone to an unfaded square."""
+    off = stacked(cell)
+    px = {}
+    for Y in range(7, 29):
+        for x in range(1, 15):
+            if Y in (7, 28) or x in (1, 14):
+                c = TRACK[1] if Y == 7 else TRACK[0]
+            else:
+                c = BOARD_FELT[0] if (x * 3 + Y) % 7 else BOARD_FELT[1]
+            px[(x, Y)] = c
+    papers = []
+    memo = {(x, Y): NOTICE[0] for x in range(2, 8) for Y in range(9, 18)}
+    for Y in (10, 12, 13, 15, 16):
+        for x in range(3, 7):
+            if ihash('type', x, Y) % 4:
+                memo[(x, Y)] = INK
+    for x in range(3, 7):
+        memo[(x, 14)] = CORDON[0]  # the CLASSIFIED stamp
+    memo[(2, 14)] = memo[(7, 14)] = shade(CORDON[0], 1.1)
+    papers.append(('memo', memo, (4, 9)))
+    bp = {(x, Y): BLUEPRINT[0] for x in range(8, 14) for Y in range(9, 17)}
+    for x, Y in ((10, 11), (11, 11), (9, 12), (12, 12), (9, 13), (12, 13), (10, 14), (11, 14),
+                 (10, 10), (8, 12), (13, 13), (11, 15), (10, 12), (11, 13)):
+        bp[(x, Y)] = BLUEPRINT[1]
+    for x in range(8, 14):
+        bp[(x, 16)] = BLUEPRINT[2]
+    papers.append(('blueprint', bp, (11, 9)))
+    ph = {(x, Y): PHOTO_GREY[2] for x in range(2, 8) for Y in range(19, 25)}
+    for x in range(3, 7):
+        for Y in range(20, 24):
+            ph[(x, Y)] = PHOTO_GREY[0]
+    for x, Y in ((4, 21), (5, 21), (3, 22), (4, 22), (5, 22), (6, 22)):
+        ph[(x, Y)] = PHOTO_GREY[1]
+    ph[(6, 19)] = ph[(6, 20)] = TOOL_STEEL[0]  # paper clip
+    papers.append(('photo', ph, None))
+    fo = {(x, Y): MANILA[0] for x in range(8, 14) for Y in range(19, 27)}
+    for x in range(8, 11):
+        fo[(x, 18)] = MANILA[1]
+    for x in range(9, 13):
+        fo[(x, 21)] = CORDON[0]
+    for Y in range(19, 27):
+        fo[(13, Y)] = MANILA[1]
+    for x in (9, 10, 12):
+        fo[(x, 23)] = INK
+    papers.append(('folder', fo, (10, 18)))
+    for name, sheet, pin in papers:
+        if torn and name == 'memo':
+            sheet = {(x, Y): c for (x, Y), c in sheet.items() if Y <= 10 + (x % 2) and x <= 4 + (Y % 2)}
+        elif torn and name == 'photo':
+            sheet = {(x, Y): shade(BOARD_FELT[0], 1.18) for (x, Y) in sheet}
+        elif torn and name == 'blueprint':
+            sheet = dict(sheet)
+            for Y in range(9, 17):
+                x = 13 - (Y - 9) * 5 // 7
+                sheet[(x, Y)] = BOARD_FELT[1]
+                sheet[(x - 1, Y)] = BLUEPRINT[2]
+        elif torn and name == 'folder':
+            sheet = {(x, Y): c for (x, Y), c in sheet.items() if Y >= 23 - (x - 8) // 2} | {(10, 18): MANILA[1]}
+            for x in range(8, 14):
+                sheet[(x, 27)] = MANILA[1]
+        px.update(sheet)
+        if pin:
+            px[pin] = PINS[ihash('cpin', name) % 3]
+        if not (torn and name == 'photo'):
+            for (x, Y) in sheet:
+                if (x + 1, Y) not in sheet and (x + 1, Y) in px and px[(x + 1, Y)] in BOARD_FELT:
+                    px[(x + 1, Y)] = shade(px[(x + 1, Y)], 0.8)
+    for (x, Y), c in px.items():
+        if 0 <= Y - off < T:
+            put(img, cell, x, Y - off, c)
+    if off:
+        for x in range(2, 16):
+            face_darken(img, cell, x, 29 - off, 0.78)
+    for Y in range(8, 30):
+        if 0 <= Y - off < T:
+            face_darken(img, cell, 15, Y - off, 0.78)
+
+
+AMMO_SIGN = [(226, 222, 210), (164, 40, 36), (36, 34, 32), (222, 120, 44), (176, 90, 34)]  # white enamel, red band, black print, explosives orange, its edge
+AMMO_SIGN_FADED = [(208, 202, 186), (156, 86, 74), (84, 80, 72), (204, 146, 98), (168, 116, 76)]
+SIGN_OUT = [(150, 154, 150), (104, 108, 106), (92, 98, 66), (222, 216, 200), (190, 182, 164)]  # steel frame, its shadow, olive header, log sheet, ruling
+
+
+def ammo_sign(img, cell, seed, torn):
+    """The arms room's AMMUNITION HANDLING placard: a white enamel board under a red header band (its lettering
+    broken white dashes), the orange explosives hazard diamond with a black division mark, black NO SMOKING
+    print and red NO OPEN FLAME under it, a screw at each corner. Torn: sun-faded, ripped away from one lower
+    corner in a jagged diagonal, a screw left in the wall where it hung."""
+    white, red, black, orange, edge = AMMO_SIGN_FADED if torn else AMMO_SIGN
+    bx0, bx1, by0, by1 = face_box(cell)
+    x0, x1 = 2, 13
+    y0 = by0 + 1
+    y1 = min(y0 + 8, by1 - 1)
+    px = {(x, y): white for y in range(y0, y1 + 1) for x in range(x0, x1 + 1)}
+    for x in range(x0, x1 + 1):
+        px[(x, y0)] = red
+        px[(x, y0 + 1)] = white if x0 < x < x1 and (x - x0) % 4 else red
+    cx, cy = x0 + 3, y0 + 4
+    for dy in range(-2, 3):
+        for dx in range(-2, 3):
+            if abs(dx) + abs(dy) <= 2:
+                px[(cx + dx, cy + dy)] = edge if abs(dx) + abs(dy) == 2 else orange
+    px[(cx, cy)] = black
+    px[(cx, cy - 1)] = black
+    for x in range(x0 + 7, x1):
+        if (x - x0) % 3:
+            px[(x, y0 + 3)] = black  # NO SMOKING
+        if (x - x0) % 4 != 1:
+            px[(x, y0 + 5)] = red  # NO OPEN FLAME
+    for x in range(x0 + 7, x1 - 2):
+        px[(x, y0 + 4)] = shade(black, 2.2)
+    for x in range(x0, x1 + 1):
+        px[(x, y1)] = shade(white, 0.8)
+    for y in range(y0, y1 + 1):
+        px[(x1, y)] = shade(px[(x1, y)], 0.84)
+    screws = [(x0, y0), (x1, y0), (x0, y1), (x1, y1)]
+    if torn:
+        cut = ihash('tear', seed) % 2
+        for (x, y) in list(px):
+            u = (x - x0) if cut else (x1 - x)
+            if (y - y0) + u // 2 + ihash('jag', seed, x) % 2 > 7:
+                del px[(x, y)]
+        screws = [s for s in screws if s in px][:2]
+        put(img, cell, *((x1, y1) if cut else (x0, y1)), NAIL)
+    for x, y in [(x1 + 1, y) for y in range(y0 + 1, y1 + 1)] + [(x, y1 + 1) for x in range(x0 + 1, x1 + 2)]:
+        if (x - 1, y) in px or (x, y - 1) in px:
+            face_darken(img, cell, x, y, 0.8)
+    for (x, y), c in px.items():
+        put(img, cell, x, y, c)
+    for x, y in screws:
+        put(img, cell, x, y, NAIL)
+
+
+def sign_out_board(img, cell, seed):
+    """The arms room's weapons sign-out board: a grey steel-framed board hung on a nail, an olive header with
+    a black rifle silhouette, a ruled log sheet — a serial and a name in ink dashes per row, returned rows
+    ticked green, the last one signed out and never signed back in, crossed red."""
+    bx0, bx1, by0, by1 = face_box(cell)
+    x0, x1 = 3, 12
+    y0 = by0 + 1
+    y1 = min(y0 + 8, by1 - 1)
+    rect(img, cell, x0, y0, x1, y1, SIGN_OUT[0])
+    rect(img, cell, x0 + 1, y0 + 1, x1 - 1, y0 + 2, SIGN_OUT[2])
+    rect(img, cell, x0 + 3, y0 + 1, x1 - 2, y0 + 1, SIGN_BLACK)  # barrel and receiver
+    rect(img, cell, x0 + 1, y0 + 2, x0 + 3, y0 + 2, SIGN_BLACK)  # the stock
+    put(img, cell, x0 + 6, y0 + 2, SIGN_BLACK)  # the magazine
+    rect(img, cell, x0 + 1, y0 + 3, x1 - 1, y1 - 1, SIGN_OUT[3])
+    rows = list(range(y0 + 4, y1, 2))
+    for y in range(y0 + 3, y1, 2):
+        rect(img, cell, x0 + 1, y, x1 - 1, y, SIGN_OUT[4])
+    for y in rows:
+        rect(img, cell, x0 + 1, y, x0 + 2, y, INK)
+        rect(img, cell, x0 + 4, y, x0 + 6 - ihash('name', seed, y) % 2, y, INK)
+        put(img, cell, x1 - 2, y, ROSTER_MARK[1] if y == rows[-1] else ROSTER_MARK[0])
+    rect(img, cell, x1, y0, x1, y1, SIGN_OUT[1])
+    rect(img, cell, x0, y1, x1, y1, SIGN_OUT[1])
+    put(img, cell, (x0 + x1) // 2, y0 - 1, FRAME)  # the nail
+    for x in range(x0 + 1, x1 + 2):
+        face_darken(img, cell, x, y1 + 1, 0.8)
+
+
 def apply(name, base, cell, seed):
     """Decor `name` baked over a copy of the painted base piece."""
     img = np.array(base, copy=True)
-    if name in ('frequency_chart', 'frequency_chart_torn'):
+    if name.startswith('pipe_run'):
+        pipe_run(img, cell, seed, name[len('pipe_run_'):] or 'middle')
+    elif name == 'valve_wheel':
+        valve_wheel(img, cell, seed)
+    elif name == 'pressure_gauges':
+        pressure_gauges(img, cell, seed)
+    elif name == 'high_voltage_sign':
+        high_voltage_sign(img, cell)
+    elif name in ('breaker_panel', 'breaker_panel_open'):
+        breaker_panel(img, cell, seed, name.endswith('open'))
+    elif name == 'transformer_cage':
+        transformer_cage(img, cell, seed)
+    elif name in ('window_clerestory', 'window_clerestory_broken'):
+        window_clerestory(img, cell, seed, name.endswith('broken'))
+    elif name in ('safety_first', 'safety_first_torn'):
+        safety_first(img, cell, seed, name.endswith('torn'))
+    elif name == 'dock_number':
+        dock_number(img, cell, seed)
+    elif name == 'forklift_sign':
+        forklift_sign(img, cell)
+    elif name in ('chalkboard_roster', 'chalkboard_roster_smudged'):
+        chalkboard_roster(img, cell, seed, name.endswith('smudged'))
+    elif name in ('turnout_hooks', 'turnout_hooks_empty'):
+        turnout_hooks(img, cell, seed, name.endswith('empty'))
+    elif name == 'maltese_cross':
+        maltese_cross(img, cell)
+    elif name == 'extinguisher':
+        extinguisher(img, cell)
+    elif name == 'louvre_vent':
+        louvre_vent(img, cell, seed)
+    elif name == 'end_door':
+        end_door(img, cell)
+    elif name == 'arch_rib':
+        arch_rib(img, cell, seed)
+    elif name in ('frequency_chart', 'frequency_chart_torn'):
         frequency_chart(img, cell, seed, name.endswith('torn'))
     elif name.startswith('cable_tray'):
         cable_tray(img, cell, seed, name[len('cable_tray_'):] or 'middle')
@@ -3288,8 +5034,12 @@ def apply(name, base, cell, seed):
         fireplace(img, cell, seed)
     elif name in ('pegboard', 'pegboard_empty'):
         pegboard(img, cell, name.endswith('empty'))
+    elif name.startswith('rollup_door_tall'):
+        rollup_door_tall(img, cell, name[len('rollup_door_tall_'):] or 'middle', seed)
     elif name.startswith('rollup_door'):
         rollup_door(img, cell, name[len('rollup_door_'):] or 'middle', seed)
+    elif name.startswith('hoist_chain'):
+        hoist_chain(img, cell, seed, '_tall' in name, name.endswith('_hook'))
     elif name == 'rollup_track':
         rollup_track(img, cell)
     elif name == 'movie_posters':
@@ -3386,6 +5136,33 @@ def apply(name, base, cell, seed):
         nutrition_poster(img, cell, seed, name.endswith('torn'))
     elif name in ('serving_window', 'serving_window_shuttered'):
         serving_window(img, cell, seed, name.endswith('shuttered'))
+    elif name in ('first_aid_station', 'first_aid_station_looted'):
+        first_aid_station(img, cell, seed, name.endswith('looted'))
+    elif name in ('quarantine_notice', 'quarantine_notice_torn'):
+        quarantine_notice(img, cell, seed, name.endswith('torn'))
+    elif name == 'biohazard_sign':
+        biohazard_sign(img, cell)
+    elif name == 'eye_chart':
+        eye_chart(img, cell, seed)
+    elif name == 'anatomy_poster':
+        anatomy_poster(img, cell, seed)
+    elif name.startswith('curtain_rail'):
+        curtain_rail(img, cell, seed, name[len('curtain_rail_'):] or 'middle')
+    elif name.startswith('briefing_map'):
+        part = 'west' if name.endswith('_west') else 'east' if name.endswith('_east') else 'middle'
+        briefing_map(img, cell, part, seed, '_torn' in name)
+    elif name.startswith('clocks_row'):
+        clocks_row(img, cell, name[len('clocks_row_'):] or 'middle', seed)
+    elif name == 'records_door':
+        records_door(img, cell)
+    elif name in ('classified_board', 'classified_board_torn'):
+        classified_board(img, cell, seed, name.endswith('torn'))
+    elif name in ('ammo_sign', 'ammo_sign_torn'):
+        ammo_sign(img, cell, seed, name.endswith('torn'))
+    elif name == 'armory_door_front':
+        armory_door(img, cell, front=True)
+    elif name == 'sign_out_board':
+        sign_out_board(img, cell, seed)
     else:
         raise SystemExit(f'decor {name}: no painter')
     return img

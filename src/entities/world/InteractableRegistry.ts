@@ -202,6 +202,12 @@ export interface InteractableDef {
    * never painted into the art; omitted means no highlight.
    */
   highlight?: boolean;
+  /**
+   * Lies flat in the ground, so it draws in the depth layer at the top of its cell — under
+   * every entity that stands in it — rather than loose in the world container, where its
+   * highlight rim ends up hidden.
+   */
+  flat?: boolean;
   fallbackColor: { intact: number; damaged: number };
   tileHeight: number;
   interactSound: string;
@@ -367,6 +373,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     interactAction: InteractAction.ATTACK,
     hintLabel: 'to open',
     highlight: true,
+    flat: true,
     sprites: {
       [MapObjectState.INTACT]: 'bunker-hatch-closed',
       [MapObjectState.DAMAGED]: 'bunker-hatch-open',
@@ -408,6 +415,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     interactAction: InteractAction.ATTACK,
     hintLabel: 'to open',
     highlight: true,
+    flat: true,
     sprites: {
       [MapObjectState.INTACT]: 'cellar-hatch-closed',
       [MapObjectState.DAMAGED]: 'cellar-hatch-open',

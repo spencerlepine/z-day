@@ -1,0 +1,41 @@
+# The mess kitchen's steam kettle (1x1): a big round-bottomed stainless jacketed kettle on a tubular
+# stand, a tilt hand-wheel on its east side, a pour lip at the front and a ladle hung over the rim,
+# grey stew inside. Generic: any institutional kitchen. Collides on its footprint. Base for
+# steam-kettle-wrecked.
+name: steam-kettle
+description: A stainless tilting steam kettle on its stand, a hand-wheel at the side and grey stew inside.
+cells: [1, 1]
+foot: [8, 15]
+box: [14, 5]
+shadow: {rx: 7, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  steel:  {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7]}
+  tube:   {ramp: trash-can-steel, bands: [-0.3, 0.2, 0.7]}
+  stew:   {ramp: house-enamel, bands: [-0.6, -0.2, 0.2], priority: 3}
+  wheel:  {ramp: trash-can-bag, bands: [-0.3, 0.2, 0.7], priority: 2}
+
+groups:
+  stand: {k: 0.0}
+  kettle: {k: 0.03, join: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: stand, mat: tube, cone: {a: [-0.3, 0.12, 0], b: [-0.3, 0.12, 0.3], r1: 0.03, r2: 0.03}}
+  - {group: stand, mat: tube, cone: {a: [0.3, 0.12, 0], b: [0.3, 0.12, 0.3], r1: 0.03, r2: 0.03}}
+  - {group: stand, mat: tube, cone: {a: [-0.3, 0.4, 0], b: [-0.3, 0.4, 0.3], r1: 0.03, r2: 0.03}}
+  - {group: stand, mat: tube, cone: {a: [0.3, 0.4, 0], b: [0.3, 0.4, 0.3], r1: 0.03, r2: 0.03}}
+  - {group: stand, mat: tube, cone: {a: [-0.36, 0.26, 0.4], b: [0.36, 0.26, 0.4], r1: 0.03, r2: 0.03}}
+  - group: kettle
+    mat: steel
+    ellipsoid: {c: [0, 0.26, 0.38], r: [0.3, 0.22, 0.2]}
+  - group: kettle
+    mat: steel
+    cone: {a: [0, 0.26, 0.5], b: [0, 0.26, 0.56], r1: 0.27, r2: 0.28}
+    regions:
+      - {where: "(z > 0.55) & ((x / 0.22) ** 2 + ((y - 0.26) / 0.17) ** 2 < 1)", mat: stew}
+  - {group: kettle, mat: steel, box: {c: [0, 0.05, 0.55], half: [0.08, 0.04, 0.015]}}
+  - {group: bits, mat: wheel, ellipsoid: {c: [0.34, 0.26, 0.36], r: [0.025, 0.1, 0.1]}}
+  - {group: bits, mat: tube, cone: {a: [-0.12, 0.3, 0.54], b: [-0.2, 0.18, 0.68], r1: 0.018, r2: 0.018}}

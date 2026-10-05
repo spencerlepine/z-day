@@ -1,0 +1,35 @@
+# The privacy screen knocked over (1x2), for the ransacked skin: privacy-screen-vertical fallen flat on
+# the floor, a frame bent, the curtain torn half off one panel and trailing. Same footprint; only
+# the near end collides.
+name: privacy-screen-toppled-vertical
+description: The folding ward screen knocked flat on the floor, a frame bent and its sea-green curtain torn half off.
+cells: [1, 2]
+foot: [8, 30]
+box: [6, 4]
+shadow: {rx: 3, ry: 1, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.4, threshold: 0.3}}
+
+materials:
+  chrome:  {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 2}
+  curtain: {ramp: medical-curtain, bands: [-0.3, 0.15, 0.6]}
+  fold:    {ramp: medical-curtain, bands: [0.2, 0.6, 0.9], priority: 1}
+
+groups:
+  cloth: {k: 0.0}
+  frame: {k: 0.0, join: 0.0}
+
+parts:
+  - group: cloth
+    mat: curtain
+    rot: [0, 4, 0]
+    box: {c: [-0.06, 0.55, 0.03], half: [0.3, 0.4, 0.012]}
+    regions:
+      - {where: "(np.floor(x * 14) % 3 == 0)", mat: fold}
+  - {group: cloth, mat: curtain, ellipsoid: {c: [0.05, 1.3, 0.05], r: [0.2, 0.28, 0.05]}, noise: {amp: 0.03, freq: 8}}
+  - {group: frame, mat: chrome, cone: {a: [-0.36, 0.14, 0.03], b: [-0.36, 0.95, 0.03], r1: 0.018, r2: 0.018}}
+  - {group: frame, mat: chrome, cone: {a: [0.24, 0.14, 0.03], b: [0.24, 0.95, 0.03], r1: 0.018, r2: 0.018}}
+  - {group: frame, mat: chrome, cone: {a: [-0.36, 0.95, 0.03], b: [0.24, 0.95, 0.03], r1: 0.018, r2: 0.018}}
+  - {group: frame, mat: chrome, cone: {a: [-0.36, 0.14, 0.03], b: [0.24, 0.14, 0.03], r1: 0.018, r2: 0.018}}
+  - {group: frame, mat: chrome, cone: {a: [0.24, 0.95, 0.03], b: [0.3, 1.72, 0.03], r1: 0.018, r2: 0.018}}
+  - {group: frame, mat: chrome, cone: {a: [-0.36, 0.95, 0.03], b: [-0.2, 1.7, 0.08], r1: 0.018, r2: 0.018}}

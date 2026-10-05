@@ -1,0 +1,42 @@
+# The slide projector smashed (1x1), for the ransacked skin: projector-cart's AV cart knocked over onto
+# its side, the projector cracked open on the floor beside it, the carousel tray flung off and slides
+# scattered. Same footprint and collider.
+name: projector-cart-smashed
+description: The AV cart knocked over, the slide projector cracked open on the floor, slides scattered.
+cells: [1, 1]
+foot: [8, 15]
+box: [10, 5]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 2
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  steel:  {ramp: station-steel, bands: [-0.3, 0.2, 0.7]}
+  tube:   {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7]}
+  case:   {ramp: house-enamel, bands: [-0.6, -0.2, 0.3], priority: 2}
+  hole:   {ramp: oil_slick, bands: [0.9, 0.95, 0.99], priority: 3}
+  tray:   {ramp: cabin-iron, bands: [-0.3, 0.3, 0.8], priority: 3}
+  slide:  {ramp: sign-trailhead-paper, bands: [-0.4, 0.1, 0.6], priority: 3}
+
+groups:
+  cart: {k: 0.0}
+  set: {k: 0.0, join: 0.0}
+  floor: {k: 0.0, join: 0.0}
+
+parts:
+  # the cart on its side: both shelves standing on edge, posts lying east-west
+  - {group: cart, mat: steel, box: {c: [0.04, 0.5, 0.2], half: [0.24, 0.02, 0.19], radius: 0.01}}
+  - {group: cart, mat: steel, box: {c: [0.04, 0.26, 0.2], half: [0.24, 0.02, 0.19], radius: 0.01}}
+  - {group: cart, mat: tube, cone: {a: [0.04, 0.26, 0.38], b: [0.04, 0.5, 0.38], r1: 0.018, r2: 0.018}}
+  - {group: cart, mat: tube, cone: {a: [0.04, 0.26, 0.03], b: [0.04, 0.5, 0.03], r1: 0.018, r2: 0.018}}
+  # the projector cracked on the floor to the west, its tray flung
+  - group: set
+    mat: case
+    rot: [0, 30, 0]
+    box: {c: [-0.16, 0.1, 0.07], half: [0.16, 0.1, 0.07], radius: 0.02}
+    regions:
+      - {where: "(z > 0.1) & (x > -0.2) & (x < -0.06)", mat: hole}
+  - {group: floor, mat: tray, cone: {a: [0.3, 0.1, 0.01], b: [0.3, 0.1, 0.04], r1: 0.09, r2: 0.09}}
+  - {group: floor, mat: slide, rot: [0, 20, 0], box: {c: [-0.18, 0.06, 0.006], half: [0.04, 0.04, 0.005]}}
+  - {group: floor, mat: slide, rot: [0, -35, 0], box: {c: [-0.02, 0.04, 0.006], half: [0.04, 0.04, 0.005]}}
+  - {group: floor, mat: slide, rot: [0, 10, 0], box: {c: [0.38, 0.3, 0.006], half: [0.04, 0.04, 0.005]}}

@@ -1,0 +1,52 @@
+# The adjutant's typewriter desk ransacked (2x1): typewriter-desk-horizontal gone through, the
+# typewriter knocked off onto the floor at its foot, the lamp toppled across the top, the pedestal's
+# drawers yanked out and typed orders strewn about. Same footprint and collider.
+name: typewriter-desk-ransacked-horizontal
+description: The typewriter desk ransacked, the typewriter knocked to the floor, lamp toppled, drawers yanked, orders strewn.
+cells: [2, 1]
+foot: [16, 15]
+box: [28, 7]
+shadow: {rx: 13, ry: 2, dy: -1}
+seed: 2
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  top:     {ramp: station-steel, bands: [-0.7, -0.35, 0.1]}
+  steel:   {ramp: station-steel, bands: [-0.3, 0.2, 0.7]}
+  hole:    {ramp: oil_slick, bands: [0.9, 0.95, 0.99], priority: 2}
+  pull:    {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 3}
+  type:    {ramp: shipping-container-olive, bands: [-0.5, -0.1, 0.4], priority: 2}
+  keys:    {ramp: cabin-iron, bands: [-0.3, 0.3, 0.8], priority: 3}
+  paper:   {ramp: command-screen, bands: [-0.5, 0.0, 0.5], priority: 3}
+  lamp:    {ramp: cabin-iron, bands: [-0.3, 0.3, 0.8], priority: 3}
+
+groups:
+  desk: {k: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: desk, mat: top, box: {c: [0, 0.32, 0.45], half: [0.9, 0.22, 0.03], radius: 0.01}}
+  - group: desk
+    mat: steel
+    box: {c: [0.6, 0.34, 0.21], half: [0.26, 0.16, 0.21], radius: 0.01}
+    regions:
+      - {where: "(y < 0.2) & (z > 0.04) & (z < 0.4) & (abs(x - 0.6) < 0.22)", mat: hole}
+  - {group: desk, mat: steel, box: {c: [-0.84, 0.32, 0.21], half: [0.03, 0.2, 0.21]}}
+  - {group: desk, mat: steel, box: {c: [-0.1, 0.5, 0.25], half: [0.7, 0.02, 0.17]}}
+  # a drawer yanked out and dropped at the pedestal's foot
+  - group: desk
+    mat: steel
+    rot: [0, 12, 0]
+    box: {c: [0.6, 0.12, 0.06], half: [0.22, 0.09, 0.06]}
+    regions:
+      - {where: "(z > 0.09) & (abs(x - 0.6) < 0.18)", mat: hole}
+  # the lamp toppled over across the top, orders strewn over it
+  - {group: bits, mat: lamp, cone: {a: [-0.7, 0.4, 0.5], b: [-0.42, 0.3, 0.52], r1: 0.06, r2: 0.05}}
+  - {group: bits, mat: lamp, cone: {a: [-0.42, 0.3, 0.52], b: [-0.22, 0.26, 0.5], r1: 0.015, r2: 0.015}}
+  - {group: bits, mat: paper, rot: [0, 20, 0], box: {c: [0.1, 0.34, 0.485], half: [0.12, 0.09, 0.006]}}
+  - {group: bits, mat: paper, rot: [0, -15, 0], box: {c: [-0.15, 0.4, 0.485], half: [0.1, 0.08, 0.006]}}
+  # the typewriter on the floor at the west end, papers on the floor
+  - {group: bits, mat: type, rot: [0, -25, 0], box: {c: [-0.5, 0.14, 0.06], half: [0.19, 0.12, 0.05], radius: 0.03}}
+  - {group: bits, mat: keys, rot: [0, -25, 0], box: {c: [-0.55, 0.05, 0.05], half: [0.14, 0.03, 0.02]}}
+  - {group: bits, mat: paper, rot: [0, 30, 0], box: {c: [-0.05, 0.1, 0.006], half: [0.1, 0.07, 0.005]}}
+  - {group: bits, mat: paper, rot: [0, -40, 0], box: {c: [0.2, 0.08, 0.006], half: [0.09, 0.06, 0.005]}}

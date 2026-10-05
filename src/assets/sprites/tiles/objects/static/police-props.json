@@ -8,7 +8,7 @@
     "x": 16,
     "y": 2
   },
-  "firstgid": 117001,
+  "firstgid": 700001,
   "objects": {
     "bullpen-desk-terminal-horizontal": {
       "description": "A grey steel office desk with a beige CRT terminal and keyboard, an in-box tray of forms and a coffee mug.",
@@ -31,7 +31,7 @@
       "tiles": {
         "police-props-0-0": {
           "name": "bullpen-desk-terminal-horizontal-0-0",
-          "gid": 117001,
+          "gid": 700001,
           "minimapColor": "#3e4339",
           "position": {
             "x": 0,
@@ -50,7 +50,7 @@
         },
         "police-props-1-0": {
           "name": "bullpen-desk-terminal-horizontal-1-0",
-          "gid": 117002,
+          "gid": 700002,
           "minimapColor": "#3e4339",
           "position": {
             "x": 16,
@@ -90,7 +90,7 @@
       "tiles": {
         "police-props-2-0": {
           "name": "bullpen-desk-terminal-ransacked-horizontal-0-0",
-          "gid": 117003,
+          "gid": 700003,
           "minimapColor": "#3e4339",
           "position": {
             "x": 32,
@@ -109,7 +109,7 @@
         },
         "police-props-3-0": {
           "name": "bullpen-desk-terminal-ransacked-horizontal-1-0",
-          "gid": 117004,
+          "gid": 700004,
           "minimapColor": "#3e4339",
           "position": {
             "x": 48,
@@ -149,7 +149,7 @@
       "tiles": {
         "police-props-4-0": {
           "name": "office-chair-0-0",
-          "gid": 117005,
+          "gid": 700005,
           "minimapColor": "#3e4339",
           "position": {
             "x": 64,
@@ -189,7 +189,7 @@
       "tiles": {
         "police-props-5-0": {
           "name": "office-chair-toppled-0-0",
-          "gid": 117006,
+          "gid": 700006,
           "minimapColor": "#3e4339",
           "position": {
             "x": 80,
@@ -229,7 +229,7 @@
       "tiles": {
         "police-props-6-0": {
           "name": "cell-bunk-vertical-0-0",
-          "gid": 117007,
+          "gid": 700007,
           "minimapColor": "#3e4339",
           "position": {
             "x": 96,
@@ -256,7 +256,7 @@
         },
         "police-props-6-1": {
           "name": "cell-bunk-vertical-0-1",
-          "gid": 117023,
+          "gid": 700023,
           "minimapColor": "#3e4339",
           "position": {
             "x": 96,
@@ -304,7 +304,7 @@
       "tiles": {
         "police-props-7-0": {
           "name": "cell-bunk-stripped-vertical-0-0",
-          "gid": 117008,
+          "gid": 700008,
           "minimapColor": "#3e4339",
           "position": {
             "x": 112,
@@ -331,7 +331,7 @@
         },
         "police-props-7-1": {
           "name": "cell-bunk-stripped-vertical-0-1",
-          "gid": 117024,
+          "gid": 700024,
           "minimapColor": "#3e4339",
           "position": {
             "x": 112,
@@ -379,7 +379,7 @@
       "tiles": {
         "police-props-8-0": {
           "name": "cell-toilet-0-0",
-          "gid": 117009,
+          "gid": 700009,
           "minimapColor": "#3e4339",
           "position": {
             "x": 128,
@@ -419,7 +419,7 @@
       "tiles": {
         "police-props-9-0": {
           "name": "cell-toilet-filthy-0-0",
-          "gid": 117010,
+          "gid": 700010,
           "minimapColor": "#3e4339",
           "position": {
             "x": 144,
@@ -459,7 +459,7 @@
       "tiles": {
         "police-props-10-0": {
           "name": "weapon-rack-horizontal-0-0",
-          "gid": 117011,
+          "gid": 700011,
           "minimapColor": "#3e4339",
           "position": {
             "x": 160,
@@ -478,7 +478,7 @@
         },
         "police-props-11-0": {
           "name": "weapon-rack-horizontal-1-0",
-          "gid": 117012,
+          "gid": 700012,
           "minimapColor": "#3e4339",
           "position": {
             "x": 176,
@@ -518,7 +518,7 @@
       "tiles": {
         "police-props-12-0": {
           "name": "weapon-rack-empty-horizontal-0-0",
-          "gid": 117013,
+          "gid": 700013,
           "minimapColor": "#3e4339",
           "position": {
             "x": 192,
@@ -537,7 +537,7 @@
         },
         "police-props-13-0": {
           "name": "weapon-rack-empty-horizontal-1-0",
-          "gid": 117014,
+          "gid": 700014,
           "minimapColor": "#3e4339",
           "position": {
             "x": 208,
@@ -577,7 +577,7 @@
       "tiles": {
         "police-props-14-0": {
           "name": "office-chair-facing-north-0-0",
-          "gid": 117015,
+          "gid": 700015,
           "minimapColor": "#3e4339",
           "position": {
             "x": 224,

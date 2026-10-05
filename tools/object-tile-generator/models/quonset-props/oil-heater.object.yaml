@@ -1,0 +1,37 @@
+# A kerosene oil heater (1x1): a round olive-drab drum heater on short feet, a lit mica window glowing
+# orange round its middle, a perforated chimney cap and a wire carry handle. Generic: quonset hut,
+# barracks, radio shack, field tents, cabins. Collides on its round foot. Base for oil-heater-tipped.
+name: oil-heater
+description: A round olive kerosene heater, its mica window glowing orange, a wire handle over the cap.
+cells: [1, 1]
+foot: [8, 13]
+box: [8, 4]
+shadow: {rx: 5, ry: 2, dy: -1}
+seed: 1
+render: {depth_jump: 0.3, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  body:   {ramp: shipping-container-olive, bands: [-0.3, 0.1, 0.6]}
+  trim:   {ramp: radio-panel, bands: [-0.3, 0.2, 0.7], priority: 2}
+  glow:   {ramp: shanty-flame, bands: [-1.2, -0.6, -0.2, 0.2, 0.6], priority: 3}
+  cap:    {ramp: trash-can-steel, bands: [-0.3, 0.2, 0.7], priority: 2}
+  handle: {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7]}
+
+groups:
+  heater: {k: 0.0}
+  cap: {k: 0.0, join: 0.0}
+  handle: {k: 0.0, join: 0.0}
+
+parts:
+  - group: heater
+    mat: body
+    cone: {a: [0, 0, 0.04], b: [0, 0, 0.42], r1: 0.21, r2: 0.21}
+    regions:
+      - {where: "z < 0.09", mat: trim}
+      - {where: "(z > 0.2) & (z < 0.31)", mat: glow}
+      - {where: "(z > 0.2) & (z < 0.31) & (np.sin(np.arctan2(y, x) * 9) > 0.75)", mat: trim}
+  - {group: cap, mat: cap, cone: {a: [0, 0, 0.42], b: [0, 0, 0.5], r1: 0.14, r2: 0.1}}
+  - {group: cap, mat: trim, ellipsoid: {c: [0, 0, 0.51], r: [0.07, 0.07, 0.03]}}
+  - {group: handle, mat: handle, cone: {a: [-0.17, 0, 0.42], b: [-0.08, 0, 0.62], r1: 0.022, r2: 0.022}}
+  - {group: handle, mat: handle, cone: {a: [0.17, 0, 0.42], b: [0.08, 0, 0.62], r1: 0.022, r2: 0.022}}
+  - {group: handle, mat: handle, cone: {a: [-0.08, 0, 0.62], b: [0.08, 0, 0.62], r1: 0.022, r2: 0.022}}

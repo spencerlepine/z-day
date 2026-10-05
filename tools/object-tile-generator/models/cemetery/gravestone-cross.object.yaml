@@ -1,0 +1,29 @@
+# Cross headstone (1x1): a plain Latin cross of pale limestone on a two-step plinth, moss creeping up
+# the lower step. Bush / stump size class; collides on its plinth. Base for gravestone-cross-granite.
+name: gravestone-cross
+description: A weathered limestone cross grave marker on a stepped plinth.
+cells: [1, 1]
+foot: [8, 14]
+box: [10, 4]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  stone: {ramp: crypt-limestone, bands: [-0.3, 0.15, 0.6]}
+  moss:  {ramp: mossy_rocks_moss_forest, bands: [-0.3, 0.15, 0.6], priority: 1}
+
+groups:
+  base: {k: 0.0}
+  step: {k: 0.0, join: 0.0}
+  cross: {k: 0.0, join: 0.0}
+
+parts:
+  - group: base
+    mat: stone
+    box: {c: [0, 0.2, 0.04], half: [0.3, 0.13, 0.04], radius: 0.01}
+    regions:
+      - {where: "x > 0.08", mat: moss}
+  - {group: step, mat: stone, box: {c: [0, 0.2, 0.12], half: [0.17, 0.09, 0.05], radius: 0.01}}
+  - {group: cross, mat: stone, box: {c: [0, 0.2, 0.47], half: [0.07, 0.055, 0.31], radius: 0.01}, noise: {amp: 0.005, freq: 14}}
+  - {group: cross, mat: stone, box: {c: [0, 0.2, 0.6], half: [0.26, 0.055, 0.075], radius: 0.01}, noise: {amp: 0.005, freq: 14}}

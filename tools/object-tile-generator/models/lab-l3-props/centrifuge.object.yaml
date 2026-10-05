@@ -1,0 +1,31 @@
+# The centrifuge (1x1): a squat floor-standing lab centrifuge, a yellowed enamel cabinet with a round
+# domed steel lid, a sloped control strip on its front with a timer dial and a dim green lamp. Collides
+# on its foot. Base for centrifuge-broken.
+name: centrifuge
+description: A squat enamel floor centrifuge, a round domed steel lid, a sloped control strip with a timer dial and a dim green lamp.
+cells: [1, 1]
+foot: [8, 14]
+box: [12, 7]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.08, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+materials:
+  body:  {ramp: house-enamel, bands: [-0.3, 0.15, 0.6]}
+  lid:   {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7]}
+  panel: {ramp: cabin-iron, bands: [-0.3, 0.2, 0.7], priority: 2}
+  lamp:  {ramp: lab-crt-glow, bands: [-0.2, 0.5], priority: 3}
+  dial:  {ramp: house-porcelain, bands: [-0.3, 0.2, 0.7], priority: 3}
+
+groups:
+  body: {k: 0.0}
+  lid: {k: 0.0, join: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: body, mat: body, box: {c: [0, 0.24, 0.2], half: [0.36, 0.26, 0.2], radius: 0.05}}
+  - {group: lid, mat: lid, ellipsoid: {c: [0, 0.26, 0.4], r: [0.27, 0.22, 0.09]}}
+  - {group: lid, mat: panel, cone: {a: [0, 0.26, 0.47], b: [0, 0.26, 0.5], r1: 0.04, r2: 0.04}}
+  - {group: bits, mat: panel, box: {c: [0, -0.02, 0.28], half: [0.28, 0.012, 0.07]}}
+  - {group: bits, mat: dial, ellipsoid: {c: [-0.12, -0.04, 0.29], r: [0.05, 0.015, 0.05]}}
+  - {group: bits, mat: lamp, ellipsoid: {c: [0.14, -0.04, 0.29], r: [0.04, 0.015, 0.04]}}

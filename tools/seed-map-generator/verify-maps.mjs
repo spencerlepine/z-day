@@ -355,10 +355,11 @@ if (CONFIG.border.forest.player.w !== PLAYER_W || CONFIG.border.forest.player.h 
 
 /**
  * Transitions that are walked INTO rather than opened, and so draw no door: `doorway` (a threshold
- * tile) and `area_exit` (a forest opening's invisible trigger, sized by its own `width`/`height`).
+ * tile), `area_exit` (a forest opening's invisible trigger, sized by its own `width`/`height`) and the
+ * MULTI-LEVEL floor links (`CONFIG.interiors.levels`: a hole, a stair well, a ladder hole).
  * Neither blocks, neither faces anywhere. `alwaysOpen` in InteractableRegistry.ts, restated here.
  */
-const THRESHOLD_TYPES = new Set(['doorway', 'area_exit']);
+const THRESHOLD_TYPES = new Set(['doorway', 'area_exit', 'floor_hole', 'stairs_down', 'ladder_hole', 'ladder_hole_dirt', 'ladder_hole_grate']);
 /** The tile rectangle an interactable covers: `width`×`height` from (x, y), one tile when unsized. */
 const rectOf = (it) => ({ x: it.x, y: it.y, w: it.width ?? 1, h: it.height ?? 1 });
 /** Positions are sampled every 2px. Finer only slows it down; the gaps that matter are >= 8px. */
@@ -403,9 +404,21 @@ const INTERACTABLE_FRAMES = {
   bunker_hatch: 'bunker-hatch-closed',
   bunker_ladder: 'bunker-ladder-up',
   cellar_hatch: 'cellar-hatch-closed',
+  manhole: 'manhole-closed',
   cellar_ladder: 'cellar-ladder-up',
+  trapdoor: 'trapdoor-closed',
+  floor_hole: 'floor-hole',
+  stairs_down: 'stairs-down',
+  stairs_up: 'stairs-up',
+  ladder_up: 'ladder-up',
+  ladder_hole: 'ladder-hole',
+  ladder_hole_dirt: 'ladder-hole-dirt',
+  ladder_hole_grate: 'ladder-hole-grate',
   cardboard_box_pile: 'cardboard-box-pile-closed-south',
+  wooden_tall_cabinet: 'wooden-tall-cabinet-closed-south',
+  metal_tall_cabinet: 'metal-tall-cabinet-closed-south',
   wooden_sign: 'sign-wooden',
+  generator: 'generator-broken',
   ...Object.fromEntries(
     ['tl', 't', 'tr', 'l', 'c', 'r', 'bl', 'b', 'br'].map((v) => [
       `metal_fence_${v}`,
@@ -450,6 +463,17 @@ function loadColliderRules() {
   return rules;
 }
 
+/**
+ * Gids of liquid ground (`liquid` sheets in tilesets.json) and of walkable decks (an object sheet
+ * tile's `deck`): a cell holding a deck tile drops its liquid colliders, as `MapSystem.getSolidGrid` does.
+ */
+const LIQUID_GIDS = new Set(JSON.parse(readFileSync(join(GROUND_DIR, 'tilesets.json'), 'utf-8')).tilesets
+  .filter((ts) => ts.liquid).flatMap((ts) => Object.keys(ts.colliders ?? {}).map(Number)));
+const DECK_GIDS = new Set(readdirSync(OBJECTS_DIR, { recursive: true }).filter((e) => e.endsWith('.json'))
+  .map((e) => JSON.parse(readFileSync(join(OBJECTS_DIR, e), 'utf-8')))
+  .flatMap((sheet) => (sheet.objects && sheet.firstgid ? Object.values(sheet.objects).flatMap((o) => Object.values(o.tiles)) : []))
+  .filter((tile) => tile.deck).map((tile) => tile.gid));
+
 function checkContainment(file, map, rules) {
   const { width: W, height: H, tileSize: TS } = map;
   const pxW = W * TS;
@@ -462,10 +486,11 @@ function checkContainment(file, map, rules) {
     }
   };
 
+  const onDeck = (i) => map.layers.some((l) => DECK_GIDS.has(l.data[i]));
   for (const layer of map.layers) {
     for (let i = 0; i < layer.data.length; i++) {
       const rule = rules.get(layer.data[i]);
-      if (!rule) continue;
+      if (!rule || (LIQUID_GIDS.has(layer.data[i]) && onDeck(i))) continue;
       const tx = (i % W) * TS;
       const ty = Math.floor(i / W) * TS;
       if (rule === true) mark(tx, ty, TS, TS);
@@ -935,6 +960,43 @@ if (misfacing > 0) {
 console.log('Every door has walkable floor below it.');
 
 // ─────────────────────────────────────────────────────────────────────────────
+// Listed tilesets — does every gid a map draws belong to a sheet it lists?
+//
+// TilesetSystem loads only the sheets a map's `tilesets` names (MapSystem.loadChunk), so a gid from
+// an unlisted sheet draws nothing in game, while the minimap and render-chunk read the whole registry
+// and show it fine.
+// ─────────────────────────────────────────────────────────────────────────────
+{
+  const sheets = JSON.parse(readFileSync(join(GROUND_DIR, 'tilesets.json'), 'utf-8')).tilesets
+    .map((ts) => ({ name: ts.name, firstgid: ts.firstgid, count: ts.columns * ts.rows }));
+  for (const entry of readdirSync(OBJECTS_DIR, { recursive: true })) {
+    if (!entry.endsWith('.json')) continue;
+    const sheet = JSON.parse(readFileSync(join(OBJECTS_DIR, entry), 'utf-8'));
+    if (sheet.objects && sheet.firstgid) sheets.push({ name: sheet.name, firstgid: sheet.firstgid, count: sheet.size.x * sheet.size.y });
+  }
+  const sheetOf = (gid) => sheets.find((s) => gid >= s.firstgid && gid < s.firstgid + s.count)?.name ?? null;
+  let unlisted = 0;
+  for (const file of readdirSync(MAPS_DIR).filter((f) => f.endsWith('.json') && !f.startsWith('world-minimap'))) {
+    const map = JSON.parse(readFileSync(join(MAPS_DIR, file), 'utf-8'));
+    const listed = new Set(map.tilesets ?? []);
+    const missing = new Map();
+    for (const layer of map.layers) {
+      for (const gid of layer.data) {
+        if (gid <= 0) continue;
+        const name = sheetOf(gid) ?? `no sheet (gid ${gid})`;
+        if (!listed.has(name)) missing.set(name, (missing.get(name) ?? 0) + 1);
+      }
+    }
+    for (const [name, n] of missing) { console.log(`${file}: ${n} tile(s) from ${name}, not in its tilesets`); unlisted++; }
+  }
+  if (unlisted > 0) {
+    console.log(`\n${unlisted} unlisted tileset(s) drawn.`);
+    process.exit(1);
+  }
+  console.log('Every gid a map draws belongs to a tileset it lists.');
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
 // Door links — does every `destination` name a map that exists?
 //
 // Covers indoor rooms too, unlike every check above, because this is the one class of bug the
@@ -1381,10 +1443,11 @@ for (const file of readdirSync(MAPS_DIR).filter((f) => OVERWORLD_PATTERN.test(f)
         if (object.role === ObjectRole.SHORE && !object.cells.some((c) => c.foot && besideWater(footX + c.dx, footY + c.dy))) {
           report(footX, footY, `${object.name} is a shore kind with no water beside its footprint`);
         }
-        // An afloat prop (its families' footing is water) lies at the bank: some cell beside dry land.
+        // An afloat prop (its families' footing is water) lies at the bank: some cell beside dry land
+        // — or, a dock piece (`deck`), beside another piece of its run.
         const besideLand = (x0, y0) => [[0, -1], [1, 0], [0, 1], [-1, 0]].some(([dx, dy]) => {
           const j = at(x0 + dx, y0 + dy);
-          return j >= 0 && materialOf(overlay[j]) !== 'water';
+          return j >= 0 && (materialOf(overlay[j]) !== 'water' || (object.deck && objectCellOf.get(objects[j])?.object.deck));
         });
         if (object.onWater && object.role !== ObjectRole.FLOATING && !object.cells.some((c) => besideLand(footX + c.dx, footY + c.dy))) {
           report(footX, footY, `${object.name} is afloat with no dry land beside it`);

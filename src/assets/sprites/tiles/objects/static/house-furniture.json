@@ -6,7 +6,7 @@
   "tileHeight": 16,
   "size": {
     "x": 16,
-    "y": 3
+    "y": 4
   },
   "firstgid": 15601,
   "objects": {
@@ -1348,6 +1348,183 @@
             "x": 4,
             "y": 8,
             "width": 8,
+            "height": 6
+          }
+        }
+      }
+    },
+    "bookshelf": {
+      "description": "A tall veneer bookcase against the wall, four shelves packed with faded book spines.",
+      "position": {
+        "x": 11,
+        "y": 2
+      },
+      "size": {
+        "x": 1,
+        "y": 2
+      },
+      "footprint": [
+        {
+          "x": 1,
+          "y": 23,
+          "width": 14,
+          "height": 8
+        }
+      ],
+      "tiles": {
+        "house-furniture-11-2": {
+          "name": "bookshelf-0-0",
+          "gid": 15644,
+          "minimapColor": "#4a3a2e",
+          "position": {
+            "x": 176,
+            "y": 32
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 1,
+            "y": 23,
+            "width": 14,
+            "height": 8
+          }
+        },
+        "house-furniture-11-3": {
+          "name": "bookshelf-0-1",
+          "gid": 15660,
+          "minimapColor": "#4a3a2e",
+          "position": {
+            "x": 176,
+            "y": 48
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 1,
+            "y": 7,
+            "width": 14,
+            "height": 8
+          }
+        }
+      }
+    },
+    "bookshelf-sparse": {
+      "description": "The veneer bookcase picked over, a few books leaning on bare shelves and two dropped in front.",
+      "position": {
+        "x": 12,
+        "y": 2
+      },
+      "size": {
+        "x": 1,
+        "y": 2
+      },
+      "footprint": [
+        {
+          "x": 1,
+          "y": 23,
+          "width": 14,
+          "height": 8
+        }
+      ],
+      "tiles": {
+        "house-furniture-12-2": {
+          "name": "bookshelf-sparse-0-0",
+          "gid": 15645,
+          "minimapColor": "#4a3a2e",
+          "position": {
+            "x": 192,
+            "y": 32
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 1,
+            "y": 23,
+            "width": 14,
+            "height": 8
+          }
+        },
+        "house-furniture-12-3": {
+          "name": "bookshelf-sparse-0-1",
+          "gid": 15661,
+          "minimapColor": "#4a3a2e",
+          "position": {
+            "x": 192,
+            "y": 48
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 1,
+            "y": 7,
+            "width": 14,
+            "height": 8
+          }
+        }
+      }
+    },
+    "bookshelf-toppled-horizontal": {
+      "description": "The veneer bookcase pulled over face-down, books spilled across the floor in front.",
+      "position": {
+        "x": 13,
+        "y": 2
+      },
+      "size": {
+        "x": 2,
+        "y": 1
+      },
+      "footprint": [
+        {
+          "x": 5,
+          "y": 8,
+          "width": 22,
+          "height": 6
+        }
+      ],
+      "tiles": {
+        "house-furniture-13-2": {
+          "name": "bookshelf-toppled-horizontal-0-0",
+          "gid": 15646,
+          "minimapColor": "#4a3a2e",
+          "position": {
+            "x": 208,
+            "y": 32
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 5,
+            "y": 8,
+            "width": 22,
+            "height": 6
+          }
+        },
+        "house-furniture-14-2": {
+          "name": "bookshelf-toppled-horizontal-1-0",
+          "gid": 15647,
+          "minimapColor": "#4a3a2e",
+          "position": {
+            "x": 224,
+            "y": 32
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -11,
+            "y": 8,
+            "width": 22,
             "height": 6
           }
         }

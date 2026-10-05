@@ -1,0 +1,39 @@
+# The decon shower (1x2): a free-standing steel decontamination shower in the airlock, a grated drain
+# pan on the floor, a galvanised riser pipe at its back climbing to a gooseneck arm over the pan, a big
+# rose head pointing down, a yellow valve wheel on the riser and a pull chain with a ring. Collides on
+# its foot (the riser and the pan's back). Base for decon-shower-broken.
+name: decon-shower
+description: A free-standing steel decon shower, gooseneck riser over a grated drain pan, valve wheel and pull chain.
+cells: [1, 2]
+foot: [8, 30]
+box: [12, 8]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.08, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+materials:
+  pan:   {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7]}
+  grate: {ramp: cabin-iron, bands: [-0.3, 0.2, 0.7], priority: 2}
+  pipe:  {ramp: chain-link-steel, bands: [-0.4, 0.1, 0.6]}
+  head:  {ramp: payphone-steel, bands: [-0.5, 0.0, 0.5], priority: 2}
+  valve: {ramp: fire-hydrant-yellow, bands: [-0.3, 0.2, 0.7], priority: 3}
+  chain: {ramp: cabin-iron, bands: [-0.6, -0.1, 0.4], priority: 3}
+
+groups:
+  pan: {k: 0.0}
+  riser: {k: 0.02, join: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  - group: pan
+    mat: pan
+    box: {c: [0, 0.3, 0.03], half: [0.4, 0.28, 0.03], radius: 0.01}
+    regions:
+      - {where: "(z > 0.05) & (abs(x) < 0.32) & (abs(y - 0.3) < 0.2) & (np.floor(x * 20) % 2 == 0)", mat: grate}
+  - {group: riser, mat: pipe, cone: {a: [0, 0.5, 0.05], b: [0, 0.5, 1.45], r1: 0.05, r2: 0.05}}
+  - {group: riser, mat: pipe, cone: {a: [0, 0.5, 1.45], b: [0, 0.3, 1.5], r1: 0.05, r2: 0.05}}
+  - {group: riser, mat: pipe, cone: {a: [0, 0.3, 1.5], b: [0, 0.22, 1.4], r1: 0.05, r2: 0.05}}
+  - {group: bits, mat: head, ellipsoid: {c: [0, 0.2, 1.34], r: [0.2, 0.16, 0.035]}}
+  - {group: bits, mat: valve, rot: [90, 0, 0], cone: {a: [0, 0.42, 0.8], b: [0, 0.4, 0.8], r1: 0.08, r2: 0.08}}
+  - {group: bits, mat: chain, cone: {a: [0.12, 0.28, 1.3], b: [0.12, 0.28, 0.75], r1: 0.02, r2: 0.02}}
+  - {group: bits, mat: valve, ellipsoid: {c: [0.12, 0.28, 0.7], r: [0.05, 0.03, 0.05]}}

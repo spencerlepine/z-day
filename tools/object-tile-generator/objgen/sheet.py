@@ -149,6 +149,9 @@ def build_sheet(sheet_path, workers=None):
                     "size": {"x": 16, "y": 16},
                     "solid": solid,
                 }
+                # Game flag: a walkable deck (a dock) — liquid under this cell stops blocking.
+                if obj.raw.get("deck"):
+                    tile["deck"] = True
                 tdefs[f"{spec['name']}-{col}-{row}"] = tile
                 cell_img = img.crop((cx * 16, cy * 16, cx * 16 + 16, cy * 16 + 16))
                 tiles[gid] = (cell_img, _baseline(solid))
@@ -204,7 +207,10 @@ def build_atlas(sheet_path, workers=None):
     for e, obj, path in zip(entries, objs, paths):
         img, warns = rendered[path]
         warnings += warns
-        boxes = [{"x": x, "y": y, "width": w, "height": h} for x, y, w, h in obj.foot_boxes()]
+        # In the BOTTOM cell's pixels: the game draws a taller frame (`tileHeight`) up from the
+        # instance's cell and places its colliders and depth baseline on that cell.
+        lift = img.height - 16
+        boxes = [{"x": x, "y": y - lift, "width": w, "height": h} for x, y, w, h in obj.foot_boxes()]
         frames.append((obj.name, img, boxes, (e.get("description") or "").strip()))
         if spec.get("highlight"):
             al = np.asarray(img)[..., 3] == 255

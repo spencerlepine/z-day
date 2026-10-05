@@ -49,6 +49,21 @@ function stampCells(sheet, kind) {
   return grid;
 }
 
+/** The gid of cell (col, row) of the multi-tile decal `kind` on the ground sheet `sheetName`. */
+export function stampGid(sheetName, kind, col, row) {
+  const sheet = groundSheet(sheetName);
+  const local = stampCells(sheet, kind)[row]?.[col];
+  if (local === undefined) throw new Error(`stamp "${kind}" has no cell ${col},${row} on ${sheetName}`);
+  return sheet.firstgid + local;
+}
+
+/** The gid of the one-cell decal `name` on the ground sheet `sheetName` (the bunker wing's wayfinding lines). */
+export function decalGid(sheetName, name) {
+  const local = (groundSheet(sheetName).decals ?? []).indexOf(name);
+  if (local < 0) throw new Error(`decal "${name}" is not on ${sheetName}`);
+  return groundSheet(sheetName).firstgid + local;
+}
+
 /** A floor or rug sheet's full centre gid, plain (0) or variant 1-4. */
 const centreGid = (sheet, variant) => sheet.firstgid + (variant ? CENTER_VARIANT_TILES[variant - 1] : Tile.CENTER);
 
@@ -59,7 +74,8 @@ const centreGid = (sheet, variant) => sheet.firstgid + (variant ? CENTER_VARIANT
  * - **Floor** (`ground-base`): every cell that already carries floor takes its zone's material,
  *   rolled once per zone from `zones[zone]` (the skin's `skinZones[skin][zone]` first; else `fallback`), and per cell a centre variant by the
  *   skin's `variants` weights. A cell outside every zone — the front door's slot in the north wall —
- *   takes the zone of the cell below it.
+ *   takes the zone of the cell below it. `materialVariants[material]` (per skin) gives one material its own
+ *   variant weights (the raised floor's perforated / lifted panels, kept off the carpet beside it).
  * - **Liquid edge** (`ground-overlay`): given `liquidEdge`, every open non-liquid floor cell whose south
  *   neighbour is liquid takes the `<kind>_<col>_0` cells of `liquidEdge.sheet` in turn along the row —
  *   the dock's lip over the boathouse slip. Rugs, lines and stamps keep off it.
@@ -74,7 +90,9 @@ const centreGid = (sheet, variant) => sheet.firstgid + (variant ? CENTER_VARIANT
  * - **Sills** (`ground-overlay`): a set with `sills` rolls the skin's `chance` for a strip of the skin's
  *   `kinds` (3x1 `<kind>_<col>_0` cells on `sills.sheet`: west end, middle, east end) on the first floor row
  *   under each run of `lore` pins whose decor starts with `sills.decor` (the lab's blast door); with no such
- *   pin, `width` cells centred on `sills.zone`'s top row. Its cells join the passages; rugs and stamps keep off it.
+ *   pin, `width` cells centred on `sills.zone`'s top row. `links` adds the columns round each north-wall level
+ *   slot (`links`: the vestibule's way on to Level 1), `row` the first row searched (under a 2-high wall: 2).
+ *   Its cells join the passages; rugs and stamps keep off it.
  * - **Rugs** (`ground-overlay`): a zone in `rugs.zones` rolls its chance for one straight-edged rug
  *   (`rugs.sheets`, the RECTS sheets), the largest that fits on open floor inside the zone rect, off
  *   every passage, nearest the zone's middle. Corner, edge and centre pieces from the 15-tile layout.
@@ -100,11 +118,12 @@ const centreGid = (sheet, variant) => sheet.firstgid + (variant ? CENTER_VARIANT
  *   of the sheet's named `decals` (tilesets.json), by the skin's `kinds` weights times the zone's
  *   `byZone` multipliers — a ransacked house's stains, glass and paper.
  *   A list of such passes draws from several sheets, a later pass over an earlier one.
+ *   `clearOverlay` keeps a pass off overlaid cells (the vestibule's drain stamp and blast-door sills).
  *
  * `zoneOf(i)` names the zone of cell i (or null); `zones` are the rects rugs go in. Rolled from the
  * room's own stream, so the shared `rng` draws nothing here. Returns the sheet names drawn from.
  */
-export function paintZoneFloors({ setName, skin, mapId, width, height, baseLayer, overlayLayer, decorLayer, structureLayer, passages, zoneOf, zones, start, doorways = [], lore = [] }) {
+export function paintZoneFloors({ setName, skin, mapId, width, height, baseLayer, overlayLayer, decorLayer, structureLayer, passages, zoneOf, zones, start, doorways = [], lore = [], links = [] }) {
   const set = CONFIG.floorSets[setName];
   if (!set) throw new Error(`${mapId}: no floor set "${setName}" in CONFIG.floorSets`);
   const roll = createRng(rngSeed ^ hashString(mapId) ^ set.seedSalt);
@@ -129,8 +148,10 @@ export function paintZoneFloors({ setName, skin, mapId, width, height, baseLayer
     // A zone of a `liquid` sheet (indoor water) takes its full centre tiles by `liquidVariants`, and its
     // cells join the passages: no rug, decal, furniture or container lands on the water.
     const liquid = sheet.liquid && open(i);
+    // `materialVariants[material]` (per skin) overrides `variants` on that material's cells (the raised floor's panels).
+    const own = set.materialVariants?.[sheet.name];
     baseLayer[i] = centreGid(sheet, liquid ? pickVariant(set.liquidVariants ?? [1, 0, 0, 0, 0], roll())
-      : open(i) ? pickVariant(variants, roll()) : 0);
+      : open(i) ? pickVariant(own ? bySkin(own, skin) : variants, roll()) : 0);
     if (liquid) { blocked.add(i); passages.push(i); }
     sheets.add(sheet.name);
   }
@@ -199,7 +220,8 @@ export function paintZoneFloors({ setName, skin, mapId, width, height, baseLayer
     const kinds = bySkin(sills.kinds, skin);
     const [cells] = stampCells(sheet, weightedKey(kinds, Object.keys(kinds), roll()));
     if (cells?.length !== 3) throw new Error(`${mapId}: sill needs 3 cells on ${sheet.name}`);
-    const xs = [...new Set(lore.filter((p) => p.decor.startsWith(sills.decor)).map((p) => p.x))].sort((a, b) => a - b);
+    const xs = [...new Set([...lore.filter((p) => p.decor.startsWith(sills.decor)).map((p) => p.x),
+      ...(sills.links ? links.flatMap((x) => [x - 1, x, x + 1]) : [])])].sort((a, b) => a - b);
     const rect = zones?.[sills.zone];
     if (!xs.length && rect) {
       const w = Math.min(sills.width ?? 3, rect.w);
@@ -208,7 +230,7 @@ export function paintZoneFloors({ setName, skin, mapId, width, height, baseLayer
     // The first open floor cell down each pinned column, in runs of adjacent columns.
     const runs = [];
     for (const x of xs) {
-      let y = 0;
+      let y = sills.row ?? 0;
       while (y < height && !open(y * width + x)) y++;
       const last = runs.at(-1)?.at(-1);
       const i = y * width + x;
@@ -369,7 +391,7 @@ export function paintZoneFloors({ setName, skin, mapId, width, height, baseLayer
     const chance = bySkin(decals.chance, skin);
     const kinds = bySkin(decals.kinds, skin);
     for (let i = 0; i < baseLayer.length; i++) {
-      if (!open(i) || isLiquidGid(baseLayer[i]) || roll() >= chance) continue;
+      if (!open(i) || isLiquidGid(baseLayer[i]) || (decals.clearOverlay && overlayLayer[i] !== 0) || roll() >= chance) continue;
       const boost = decals.byZone?.[zoneOf(i)] ?? {};
       const weights = Object.fromEntries(Object.entries(kinds).map(([k, w]) => [k, w * (boost[k] ?? 1)]));
       const kind = weightedKey(weights, Object.keys(weights), roll());
@@ -432,4 +454,35 @@ export function paintFrontingMats({ setName, skin, mapId, width, baseLayer, over
     if (drawn) break;
   }
   return drawn ? [sheet.name] : [];
+}
+
+/**
+ * Lays a house kind's `linkDecals` (`{ <interactable type>: [{ dx, dy, sheet, kind, layer? }] }`) round
+ * its level links once the furniture is in: for every interactable of that type, the decal `kind` (a
+ * name, or per-skin weights `{ <skin> | default: { name: w } }`) on `sheet` at (x + dx, y + dy) when that
+ * cell is open floor — the stair's bottom steps in its wall slot, the landing's banister beside the well.
+ * `layer` 'decor' (default, ground-decor) or 'overlay'. Its own stream. Returns the sheet names drawn from.
+ */
+export function paintLinkDecals({ linkDecals, skin, mapId, width, height, interactables, baseLayer, overlayLayer, decorLayer, structureLayer, objectLayer }) {
+  if (!linkDecals) return [];
+  const roll = createRng(rngSeed ^ hashString(mapId) ^ 0x51A1D);
+  const sheets = new Set();
+  for (const link of interactables) {
+    for (const { dx, dy, sheet: sheetName, kind, layer = 'decor' } of linkDecals[link.type] ?? []) {
+      const x = link.x + dx;
+      const y = link.y + dy;
+      if (x < 0 || y < 0 || x >= width || y >= height) continue;
+      const i = y * width + x;
+      if (baseLayer[i] === 0 || structureLayer[i] !== 0 || objectLayer[i] !== 0 || isLiquidGid(baseLayer[i])) continue;
+      const table = typeof kind === 'string' ? null : bySkin(kind, skin);
+      const name = table ? weightedKey(table, Object.keys(table), roll()) : kind;
+      if (!name) continue;
+      const sheet = groundSheet(sheetName);
+      const local = (sheet.decals ?? []).indexOf(name);
+      if (local < 0) throw new Error(`${mapId}: link decal "${name}" is not on ${sheet.name}`);
+      (layer === 'overlay' ? overlayLayer : decorLayer)[i] = sheet.firstgid + local;
+      sheets.add(sheet.name);
+    }
+  }
+  return [...sheets];
 }

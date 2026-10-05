@@ -1,0 +1,15 @@
+# The radioactive barrel pair (2x1): two hazard-yellow waste drums side by side, the west one sound,
+# the east one leaking its glowing green sludge — a stored waste row. One `bbox` collider over both
+# feet, so nobody slips between them.
+name: radioactive-barrels-horizontal
+description: Two hazard-yellow radioactive waste drums side by side, the east one rusted through and leaking glowing green sludge.
+cells: [2, 1]
+collider: bbox
+instances:
+  - include: radioactive-barrel.object.yaml
+    foot: [9, 12]
+    seed: 7
+  - include: radioactive-barrel-leaking.object.yaml
+    foot: [23, 12]
+    mirror: true
+    seed: 8

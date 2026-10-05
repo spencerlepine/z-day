@@ -1,0 +1,38 @@
+# The steel tall cabinet (the `metal_tall_cabinet` interactable, 1x2): a blue-grey steel storage
+# cabinet standing against a room's north wall, two full-height doors with a chrome T-handle lock, a
+# mustard stencil label and scuffed bare-steel edges — the metal box's paint, so it reads as the same
+# crowbar-gated family. 0.8 m wide x 0.4 m deep x 1.2 m tall: the art fills about the lower 1.5
+# cells. Collides on its foot cell with the loot-containers box. Only faces south (see the wooden one).
+name: metal-tall-cabinet-closed-south
+description: A tall blue-grey steel storage cabinet against the wall, doors locked by a T-handle.
+cells: [1, 2]
+foot: [8, 31]
+box: [14, 12]
+shadow: {rx: 6.5, ry: 2, dy: -1}
+seed: 1
+render: {margin: 2, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  paint:  {ramp: shipping-container-bluegrey, bands: [-0.3, 0.1, 0.65]}
+  seam:   {ramp: shipping-container-bluegrey, bands: [0.9, 1.2, 1.5], priority: 2}
+  scuff:  {ramp: payphone-steel, bands: [-0.6, -0.2, 0.3], priority: 2}
+  iron:   {ramp: stone_dark, bands: [-0.2, 0.3, 0.8], priority: 3}
+  handle: {ramp: payphone-steel, bands: [-0.3, 0.2, 0.75], priority: 4}
+  label:  {ramp: fire-hydrant-yellow, bands: [-0.9, -0.5, 0.2], priority: 4}
+
+groups:
+  body: {k: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  - group: body
+    mat: paint
+    box: {c: [0, 0.4, 0.61], half: [0.34, 0.19, 0.61], radius: 0.015}
+    regions:
+      - {where: "z < 0.06", mat: iron}
+      - {where: "(y < 0.23) & (abs(x) < 0.012) & (z > 0.06)", mat: seam}
+      - {where: "(abs(x) > 0.315) & (y < 0.3)", mat: scuff}
+      - {where: "(y < 0.23) & (abs(x) > 0.06) & (abs(x) < 0.27) & (z > 0.98) & (z < 1.14) & (np.floor(z * 40) % 2 == 0)", mat: seam}
+  - {group: bits, mat: handle, box: {c: [0.06, 0.195, 0.62], half: [0.02, 0.025, 0.1]}}
+  - {group: bits, mat: handle, box: {c: [0.06, 0.19, 0.7], half: [0.06, 0.02, 0.02]}}
+  - {group: bits, mat: label, box: {c: [-0.17, 0.205, 0.8], half: [0.09, 0.01, 0.05]}}

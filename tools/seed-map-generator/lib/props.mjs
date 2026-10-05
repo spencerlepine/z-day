@@ -2,7 +2,7 @@
 // them), placed against the structures a chunk has and beside its paths. Data in `CONFIG.props`.
 
 import { isWaterGid } from './tiles.mjs';
-import { EmplacementShape, FencePiece, Footing, PropAnchor, WallGapPiece, WallPiece } from './vocabulary.mjs';
+import { DeckPiece, EmplacementShape, FencePiece, Footing, PropAnchor, WallGapPiece, WallPiece } from './vocabulary.mjs';
 import { CONFIG } from './config.mjs';
 import { createRng, rngSeed } from './rng.mjs';
 import { CARDINAL_OFFSETS, idx, inBounds } from './grid.mjs';
@@ -48,7 +48,8 @@ import { floodReach, hashString, markAround, markApproaches } from './containers
  * A `yard` family places a RUN of 1x1 fence pieces rather than one object: a U from beside a
  * building's south-west corner down `depth` rows, east along a row below its door approach and back
  * up beside its south-east corner, closed by the building's own wall. The gate is a broken gap in
- * line with the door (mid-run for a house with no door); `brokenChance` of the other straights are
+ * line with the door (mid-run for a house with no door; the family's `yard.gate` piece, if it names
+ * one, else a broken gap); `brokenChance` of the other straights are
  * broken gaps too. The run keeps the rules above bar the ring (a 20-cell run may touch a bin) —
  * dry, free, footed ground, off every approach and path (the gate excepted), and the route: the yard
  * stays reached through its gate, whose step in and out must be open — and every cell of it, and the
@@ -69,8 +70,24 @@ import { floodReach, hashString, markAround, markApproaches } from './containers
  *
  * Both run kinds share one check-and-commit (`tryRun`): only how the cells are laid out differs.
  *
+ * ── Docks (`deck` block) ────────────────────────────────────────────────────
+ * An afloat family with a `deck` block lays, per group, a RUN of 1x1 `DeckPiece`s straight out from a
+ * `PropAnchor.WATER_EDGE` candidate (bare water flush against reached dry land) along its normal, into
+ * the water: `length` cells, straights (`brokenChance` of the inner ones broken), an end cap at the
+ * tip. With `turn`, `chance` of the docks are an L instead: `first` cells out, a corner turning to a
+ * rolled side (the other side, then the straight run, where it doesn't fit), then `second` cells on to
+ * the end cap. Each cell's piece follows from its run neighbours, the shore counting as one
+ * (`DECK_PIECE_BY_JOIN`). Deck pieces are walkable over water in the game (`deck` tiles), so the run must change no
+ * connectivity: every cell round it is the reached route already, or water whose every dry neighbour
+ * is — so the player walks onto it from the shore and reaches nothing new from it (no crossing to an
+ * unreached bank, no shortcut past a seal). It goes on `ground-decor`, and later passes keep off it
+ * (`occupancy`); they never stand anything on it, so it is a spur, never the route.
+ *
  * Each family rolls its own seeded stream per chunk (`seedSalt`, the room index and its `name`), so a
- * new family moves no earlier one's rolls (only, possibly, the spots it then finds taken). Everything
+ * new family moves no earlier one's rolls (only, possibly, the spots it then finds taken). A family's
+ * `chance` is that stream's first roll, so it gates the whole family per chunk; `orientByPath` keeps,
+ * at a candidate beside a path, only the objects suffixed for that path's heading; `district` keeps
+ * every anchor's candidates to that `CONFIG.districts` block's yard (the junkyard's aisles). Everything
  * after this pass — containers, signs, spawn, boss, biome objects — keeps off what it places through
  * `occupancy`, and the containers also never stand under a crown (`PROP_GIDS` in `containers.mjs`).
  */
@@ -87,6 +104,13 @@ const WALL_PIECE_BY_JOIN = {
   3: WallPiece.CORNER_NE, 9: WallPiece.CORNER_NW, 6: WallPiece.CORNER_SE, 12: WallPiece.CORNER_SW,
   2: WallPiece.END_WEST, 8: WallPiece.END_EAST, 4: WallPiece.END_NORTH, 1: WallPiece.END_SOUTH,
 };
+// A dock cell's piece by which of its four neighbours are run cells or its shore (bits as above).
+const DECK_PIECE_BY_JOIN = {
+  10: DeckPiece.HORIZONTAL, 5: DeckPiece.VERTICAL,
+  3: DeckPiece.CORNER_NE, 9: DeckPiece.CORNER_NW, 6: DeckPiece.CORNER_SE, 12: DeckPiece.CORNER_SW,
+  2: DeckPiece.END_WEST, 8: DeckPiece.END_EAST, 4: DeckPiece.END_NORTH, 1: DeckPiece.END_SOUTH,
+};
+const DECK_BROKEN = { [DeckPiece.VERTICAL]: DeckPiece.BROKEN_VERTICAL, [DeckPiece.HORIZONTAL]: DeckPiece.BROKEN_HORIZONTAL };
 const JOIN_OFFSETS = [{ dx: 0, dy: -1, bit: 1 }, { dx: 1, dy: 0, bit: 2 }, { dx: 0, dy: 1, bit: 4 }, { dx: -1, dy: 0, bit: 8 }];
 // By `match`, not `o.family`: several families may draw the same objects, one per context (`where`).
 const PROPS_BY_FAMILY = Object.fromEntries(CONFIG.props.families.map((f) => [f.name, PROP_CATALOGUE.filter((o) => o.sheet === f.sheet && f.match.test(o.name))]));
@@ -100,6 +124,7 @@ const PROPS_BY_FAMILY = Object.fromEntries(CONFIG.props.families.map((f) => [f.n
     if (PROPS_BY_FAMILY[f.name].length === 0) throw new Error(`props.families.${f.name}: no object of ${f.sheet} matches ${f.match}`);
     for (const room of f.where.rooms ?? []) if (!roomNames.has(room)) throw new Error(`props.families.${f.name}: no room named "${room}"`);
     for (const sheet of f.buildings ?? []) if (!CONFIG.buildings.sheets[sheet]) throw new Error(`props.families.${f.name}: no building sheet "${sheet}"`);
+    if (f.district && !CONFIG.districts[f.district]) throw new Error(`props.families.${f.name}: no district "${f.district}"`);
     for (const a of Object.keys(f.anchors)) if (!anchors.has(a)) throw new Error(`props.families.${f.name}: "${a}" is not a PropAnchor`);
     for (const ft of f.footings) if (!footings.has(ft)) throw new Error(`props.families.${f.name}: "${ft}" is not a Footing`);
     if (f.footings.includes(Footing.WATER) && (f.footings.length !== 1 || Object.keys(f.anchors).some((a) => a !== PropAnchor.WATER_EDGE) || f.emplacement)) {
@@ -108,7 +133,7 @@ const PROPS_BY_FAMILY = Object.fromEntries(CONFIG.props.families.map((f) => [f.n
     if (f.footings.includes(Footing.WATER) && PROPS_BY_FAMILY[f.name].some((o) => !o.walkThrough)) throw new Error(`props.families.${f.name}: an afloat family's objects have no collider`);
     if ((PropAnchor.YARD in f.anchors) !== Boolean(f.yard)) throw new Error(`props.families.${f.name}: a \`yard\` block goes with PropAnchor.YARD, and only with it`);
     if (f.yard && Object.keys(f.anchors).length !== 1) throw new Error(`props.families.${f.name}: PropAnchor.YARD is a yard family's only anchor`);
-    for (const piece of f.yard ? Object.values(FencePiece) : []) {
+    for (const piece of f.yard ? [...Object.values(FencePiece), ...(f.yard.gate ? [f.yard.gate] : [])] : []) {
       if (!PROPS_BY_FAMILY[f.name].some((o) => o.name === `${f.yard.style}-${piece}`)) throw new Error(`props.families.${f.name}: no "${f.yard.style}-${piece}" in ${f.sheet}`);
     }
     if ((PropAnchor.KIN in f.anchors) !== Boolean(f.kin?.length)) throw new Error(`props.families.${f.name}: a \`kin\` list goes with PropAnchor.KIN, and only with it`);
@@ -124,7 +149,50 @@ const PROPS_BY_FAMILY = Object.fromEntries(CONFIG.props.families.map((f) => [f.n
     if (f.emplacement && f.emplacement.depth.min < 2 && Object.keys(f.emplacement.shapes).some((k) => k !== EmplacementShape.LINE)) throw new Error(`props.families.${f.name}: an L or U emplacement is at least 2 deep`);
     const earlier = CONFIG.props.families.slice(0, CONFIG.props.families.indexOf(f)).map((e) => e.name);
     for (const k of f.kin ?? []) if (!earlier.includes(k)) throw new Error(`props.families.${f.name}: kin "${k}" is not an earlier family`);
+    if (f.deck && (!f.footings.includes(Footing.WATER) || f.yard || f.emplacement || f.deck.length.min < 2)) throw new Error(`props.families.${f.name}: a \`deck\` is an afloat family's, at least 2 long, with no yard or emplacement`);
+    if (f.deck?.turn && (f.deck.turn.first.min < 1 || f.deck.turn.second.min < 1)) throw new Error(`props.families.${f.name}: a deck turn's legs are at least 1 long`);
+    for (const piece of f.deck ? Object.values(DeckPiece) : []) {
+      if (!PROPS_BY_FAMILY[f.name].some((o) => o.name === `${f.deck.style}-${piece}` && o.deck)) throw new Error(`props.families.${f.name}: no deck "${f.deck.style}-${piece}" in ${f.sheet}`);
+    }
+    if (f.chance !== undefined && !(f.chance >= 0 && f.chance <= 1)) throw new Error(`props.families.${f.name}: chance ${f.chance} is not in 0..1`);
+    for (const [heading, suffix] of Object.entries(f.orientByPath ?? {})) {
+      if (heading !== 'ns' && heading !== 'ew') throw new Error(`props.families.${f.name}: orientByPath key "${heading}" is not 'ns' or 'ew'`);
+      if (!PROPS_BY_FAMILY[f.name].some((o) => o.name.endsWith(`-${suffix}`))) throw new Error(`props.families.${f.name}: orientByPath "${suffix}" names no object of ${f.sheet}`);
+    }
   }
+}
+
+/** Whether a family with a `chance` places anything in this chunk: one roll of its own stream, before any other. */
+export function familyRollsIn(family, roll) {
+  return family.chance === undefined || roll() < family.chance;
+}
+
+/**
+ * 'ns', 'ew' or null: the axis the path `mask` runs along through cell (x, y) — the one whose
+ * unbroken run of path cells through it is at least twice the other's (as `roadHeading`).
+ */
+export function pathHeading(mask, width, height, x, y) {
+  const run = (dx, dy) => {
+    let k = 1;
+    for (const sign of [1, -1]) {
+      for (let cx = x + sign * dx, cy = y + sign * dy; inBounds(cx, cy, width, height) && mask[idx(cx, cy, width)]; cx += sign * dx, cy += sign * dy) k++;
+    }
+    return k;
+  };
+  const ns = run(0, 1), ew = run(1, 0);
+  if (ns >= 2 * ew) return 'ns';
+  if (ew >= 2 * ns) return 'ew';
+  return null;
+}
+
+/**
+ * A family's objects for a path `heading` (`orientByPath`): an object named with any of its
+ * suffixes stays only if it is the heading's; the rest (unsuffixed, or no heading) all stay.
+ */
+export function orientedObjects(family, objects, heading) {
+  if (!family.orientByPath || !heading) return objects;
+  const suffixes = Object.values(family.orientByPath);
+  return objects.filter((o) => !suffixes.some((s) => o.name.endsWith(`-${s}`)) || o.name.endsWith(`-${family.orientByPath[heading]}`));
 }
 
 /** Whether a family's `where` takes this chunk: every key it gives must list the room's value. */
@@ -322,6 +390,15 @@ export function placeChunkProps({ mapId, roomIdx, room, width, height, interior,
       return out;
     },
   };
+  // A `district` family keeps to that district's yard (`CONFIG.districts`; its compound record's `yard`).
+  for (const [anchor, candidates] of Object.entries(anchorCandidates)) {
+    anchorCandidates[anchor] = (family) => {
+      const out = candidates(family);
+      if (!family?.district) return out;
+      const yard = new Set(compounds.filter((c) => c.district === family.district).flatMap((c) => c.yard));
+      return out.filter((c) => yard.has(idx(c.x, c.y, width)));
+    };
+  }
 
   /**
    * Places `object` with its footprint flush against `cand` (see the docblock) if every rule holds,
@@ -473,7 +550,8 @@ export function placeChunkProps({ mapId, roomIdx, room, width, height, interior,
     run.push({ x: left, y: south, piece: FencePiece.CORNER_EAST_NORTH }, { x: right, y: south, piece: FencePiece.CORNER_WEST_NORTH });
     for (let x = left + 1; x < right; x++) {
       const broken = x === gateX || roll() < family.yard.brokenChance;
-      run.push({ x, y: south, piece: broken ? FencePiece.BROKEN_HORIZONTAL : FencePiece.HORIZONTAL, gate: x === gateX });
+      const gap = x === gateX ? family.yard.gate ?? FencePiece.BROKEN_HORIZONTAL : FencePiece.BROKEN_HORIZONTAL;
+      run.push({ x, y: south, piece: broken ? gap : FencePiece.HORIZONTAL, gate: x === gateX });
     }
     const cells = run.map((c) => ({ ...c, object: piece(c.piece) }));
     const group = tryRun(family, cells, {
@@ -525,9 +603,67 @@ export function placeChunkProps({ mapId, roomIdx, room, width, height, interior,
     return true;
   };
 
+  /**
+   * Lays a dock of `family`'s `DeckPiece`s from the shore cell `cand` (see the docblock) if every rule
+   * holds; returns whether it did: `first` cells out along its normal, then, with a `side` (a
+   * perpendicular offset), a corner and `second` cells on that way.
+   */
+  const tryDeck = (family, cand, first, side, second, roll) => {
+    const { dx, dy } = cand.normal;
+    const local = [];
+    for (let k = 0; k < first; k++) local.push({ x: cand.x + dx * k, y: cand.y + dy * k });
+    for (let k = 1; side && k <= second; k++) local.push({ x: cand.x + dx * (first - 1) + side.dx * k, y: cand.y + dy * (first - 1) + side.dy * k });
+    // The shore behind the first cell joins it as a run neighbour, so it is a straight, not an end cap.
+    const joined = new Set([...local, { x: cand.x - dx, y: cand.y - dy }].map((c) => `${c.x},${c.y}`));
+    const cells = [];
+    for (const [k, { x, y }] of local.entries()) {
+      if (!inBounds(x, y, width, height)) return false;
+      const i = idx(x, y, width);
+      if (!wetFree(i) || interactableAt[i] || keepOut[i] || propAt[i] || !family.footings.includes(cellFooting(baseLayer[i], overlayLayer[i], underlayLayer[i]))) return false;
+      const piece = DECK_PIECE_BY_JOIN[JOIN_OFFSETS.reduce((bits, o) => bits | (joined.has(`${x + o.dx},${y + o.dy}`) ? o.bit : 0), 0)];
+      const broken = k > 0 && DECK_BROKEN[piece] && roll() < family.deck.brokenChance;
+      cells.push({ i, x, y, object: PROPS_BY_FAMILY[family.name].find((o) => o.name === `${family.deck.style}-${broken ? DECK_BROKEN[piece] : piece}`) });
+    }
+    const inRun = new Set(cells.map((c) => c.i));
+    const onRoute = (j) => walk[j] === 1 && reach[j] === 1;
+    const around = (x, y, fn) => {
+      for (let ey = -1; ey <= 1; ey++) for (let ex = -1; ex <= 1; ex++) if ((ex || ey) && !fn(x + ex, y + ey)) return false;
+      return true;
+    };
+    // What the deck touches: the route, or bare water whose dry neighbours are all the route.
+    const touchesRouteOnly = (x, y) => {
+      if (!inBounds(x, y, width, height)) return false;
+      const j = idx(x, y, width);
+      if (inRun.has(j) || onRoute(j)) return true;
+      if (!openWater(j) || interactableAt[j]) return false;
+      return around(x, y, (mx, my) => inBounds(mx, my, width, height) && (isWaterGid(overlayLayer[idx(mx, my, width)]) || onRoute(idx(mx, my, width))));
+    };
+    if (!cells.every((c) => around(c.x, c.y, touchesRouteOnly))) return false;
+    const { spacing } = family;
+    for (const c of cells) {
+      for (let ey = -spacing; ey <= spacing; ey++) {
+        for (let ex = -spacing; ex <= spacing; ex++) if (inBounds(c.x + ex, c.y + ey, width, height) && propAt[idx(c.x + ex, c.y + ey, width)]) return false;
+      }
+    }
+    const group = ++groupSerial;
+    groupFamily[group] = family.name;
+    for (const c of cells) {
+      decorLayer[c.i] = c.object.cells[0].gid;
+      occupancy[c.i] = true;
+      propAt[c.i] = group;
+    }
+    placed[family.name] = (placed[family.name] ?? 0) + 1;
+    sheets.add(family.sheet);
+    return true;
+  };
+
+  // A candidate's objects, by the heading of the path it stands beside (`orientByPath`).
+  const orientedAt = (family, objects, cand) => orientedObjects(family, objects, cand.toward ? pathHeading(pathCells, width, height, cand.x + cand.toward.dx, cand.y + cand.toward.dy) : null);
+
   for (const family of families) {
     const roll = createRng(rngSeed ^ Math.imul(roomIdx + 1, 0x85EBCA77) ^ CONFIG.props.seedSalt ^ hashString(family.name));
     const objects = PROPS_BY_FAMILY[family.name];
+    if (!familyRollsIn(family, roll)) continue;
     if (family.yard) {
       const groups = family.groups.min + Math.floor(roll() * (family.groups.max - family.groups.min + 1));
       const depths = [];
@@ -535,7 +671,7 @@ export function placeChunkProps({ mapId, roomIdx, room, width, height, interior,
       const insets = [];
       for (let k = 0; k <= (family.yard.inset ?? 0); k++) insets.push(k);
       let left = groups;
-      for (const b of shuffled(roll, buildings)) {
+      for (const b of shuffled(roll, buildingsOf(family))) {
         if (left === 0) break;
         // The full yard first; a side arm stopped short of the wall only where none fits.
         const order = shuffled(roll, depths);
@@ -544,6 +680,33 @@ export function placeChunkProps({ mapId, roomIdx, room, width, height, interior,
       continue;
     }
     const candidatesOf = {};
+    if (family.deck) {
+      const { length, turn } = family.deck;
+      const groups = family.groups.min + Math.floor(roll() * (family.groups.max - family.groups.min + 1));
+      const span = (r) => r.min + Math.floor(roll() * (r.max - r.min + 1));
+      for (let g = 0; g < groups; g++) {
+        // The rolled length first, then shorter where it doesn't fit.
+        const len = span(length);
+        // An L: its legs and the side it turns to first (`flip`: anticlockwise of the normal).
+        const l = turn && roll() < turn.chance ? { first: span(turn.first), second: span(turn.second), flip: roll() < 0.5 } : null;
+        let done = false;
+        for (const anchor of weightedOrder(roll, family.anchors)) {
+          candidatesOf[anchor] ??= shuffled(roll, anchorCandidates[anchor](family));
+          done = candidatesOf[anchor].some((cand) => {
+            if (l) {
+              const { dx, dy } = cand.normal;
+              const sides = [{ dx: -dy, dy: dx }, { dx: dy, dy: -dx }];
+              if ((l.flip ? sides.reverse() : sides).some((side) => tryDeck(family, cand, l.first, side, l.second, roll))) return true;
+            }
+            for (let n = len; n >= length.min; n--) if (tryDeck(family, cand, n, null, 0, roll)) return true;
+            return false;
+          });
+          if (done) break;
+        }
+        if (!done) break;
+      }
+      continue;
+    }
     if (family.emplacement) {
       const { shapes, length, depth } = family.emplacement;
       const groups = family.groups.min + Math.floor(roll() * (family.groups.max - family.groups.min + 1));
@@ -571,7 +734,7 @@ export function placeChunkProps({ mapId, roomIdx, room, width, height, interior,
       for (const anchor of weightedOrder(roll, family.anchors)) {
         candidatesOf[anchor] ??= shuffled(roll, anchorCandidates[anchor](family));
         for (const cand of candidatesOf[anchor]) {
-          for (const object of shuffled(roll, objects)) {
+          for (const object of shuffled(roll, orientedAt(family, objects, cand))) {
             const box = tryPlace(family, object, cand, group);
             if (box) { first = { cand, box }; break; }
           }
@@ -587,7 +750,7 @@ export function placeChunkProps({ mapId, roomIdx, room, width, height, interior,
           ? { ...cand, y: box.y + box.h + family.groupGap }
           : { ...cand, x: box.x + box.w + family.groupGap };
         let kin = null;
-        for (const object of shuffled(roll, objects)) {
+        for (const object of shuffled(roll, orientedAt(family, objects, next))) {
           kin = tryPlace(family, object, next, group);
           if (kin) break;
         }

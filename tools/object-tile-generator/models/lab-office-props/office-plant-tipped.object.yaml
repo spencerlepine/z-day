@@ -1,0 +1,33 @@
+# The office plant knocked over (1x1): office-plant-dead tipped onto its side, the planter cracked,
+# dry soil and dead leaves spilt across the floor. Same cell and collider.
+name: office-plant-tipped
+description: A dead potted office ficus knocked over, its beige planter cracked, dry soil and dead leaves spilt across the floor.
+cells: [1, 1]
+foot: [8, 14]
+box: [8, 4]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  pot:    {ramp: house-enamel, bands: [-0.3, 0.15, 0.6]}
+  soil:   {ramp: house-grime, bands: [-0.3, 0.15, 0.6], priority: 2}
+  stem:   {ramp: dead_wood}
+  leaf:   {ramp: bush_dead_leaf}
+
+groups:
+  pot: {k: 0.0}
+  tree: {k: 0.02, join: 0.0}
+  leaves: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: pot, mat: soil, ellipsoid: {c: [0.05, 0.0, 0.01], r: [0.24, 0.12, 0.03]}, noise: {amp: 0.015, freq: 12}}
+  - {group: pot, mat: pot, cone: {a: [-0.3, 0.06, 0.13], b: [-0.1, 0.04, 0.13], r1: 0.11, r2: 0.13}}
+  - {group: tree, mat: stem, cone: {a: [-0.05, 0.04, 0.12], b: [0.25, 0.1, 0.08], r1: 0.03, r2: 0.025}}
+  - {group: tree, mat: stem, cone: {a: [0.25, 0.1, 0.08], b: [0.36, 0.24, 0.06], r1: 0.025, r2: 0.022}}
+  - scatter: {count: 9, within: {c: [0.3, 0.2, 0.08], r: [0.14, 0.12, 0.07]}, shell: 0.6, size: [0.045, 0.06], squash: [1, 1, 0.5], seed: 4}
+    group: leaves
+    mat: leaf
+  - {group: leaves, mat: leaf, ellipsoid: {c: [0.2, -0.05, 0.01], r: [0.05, 0.03, 0.012]}}
+  - {group: leaves, mat: leaf, ellipsoid: {c: [-0.05, -0.08, 0.01], r: [0.05, 0.03, 0.012]}}
+  - {group: leaves, mat: leaf, ellipsoid: {c: [0.36, 0.0, 0.01], r: [0.04, 0.03, 0.012]}}

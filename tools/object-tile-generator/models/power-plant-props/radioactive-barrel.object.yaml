@@ -1,0 +1,43 @@
+# The radioactive barrel (1x1): a 55-gallon steel waste drum in chipped hazard yellow, a black
+# trefoil stencilled on its south face between two dark rolling hoops, the lid's bung weeping a
+# glowing green sludge that runs down the side and pools at its foot. Glow is static art. Generic:
+# power plant, pipe galleries, later the boss lair and sewers. Collides on its round footprint.
+# Base for radioactive-barrel-leaking and the toppled / cluster pieces.
+name: radioactive-barrel
+description: A hazard-yellow steel waste drum with a black radiation trefoil, glowing green sludge oozing from its bung down the side.
+cells: [1, 1]
+foot: [8, 12]
+box: [8, 4]
+shadow: {rx: 5, ry: 2, dy: -1}
+seed: 3
+render: {depth_jump: 0.3, inner_lines: selout, ao: {strength: 0.8, threshold: 0.3}}
+
+materials:
+  paint:  {ramp: power-drum-yellow, bands: [-0.3, 0.15, 0.6]}
+  rust:   {ramp: lamp_post_rust, bands: [-0.1, 0.35, 0.75], priority: 1}
+  hoop:   {ramp: cabin-iron, bands: [-0.3, 0.2, 0.7], priority: 2}
+  ink:    {ramp: cabin-iron, bands: [-0.9, -0.6, -0.3], priority: 3}
+  top:    {ramp: power-drum-yellow, bands: [-0.9, -0.6, -0.3]}
+  chime:  {ramp: lamp_post_rust, bands: [0.2, 0.7, 0.95], priority: 3}
+  glow:   {ramp: power-sludge-glow, bands: [-0.6, -0.2, 0.2], priority: 4}
+
+groups:
+  floor: {k: 0.0}
+  drum: {k: 0.0, join: 0.0}
+  ooze: {k: 0.03, join: 0.0}
+
+parts:
+  - {group: floor, mat: glow, ellipsoid: {c: [0.16, -0.12, 0.0], r: [0.2, 0.1, 0.01]}, noise: {amp: 0.02, freq: 9}}
+  - group: drum
+    mat: paint
+    cone: {a: [0, 0, -0.3], b: [0, 0, 0.9], r1: 0.25, r2: 0.25}
+    regions:
+      - {where: "(np.sin(x * 31 + z * 7) + np.sin(y * 19 - x * 13 + z * 29)) > 1.4", mat: rust}
+      - {where: "((z > 0.16) & (z < 0.2)) | ((z > 0.5) & (z < 0.54))", mat: hoop}
+      - {where: "(y < -0.12) & (((x * x + (z - 0.35) ** 2) < 0.0016) | ((x * x + (z - 0.35) ** 2 > 0.0045) & (x * x + (z - 0.35) ** 2 < 0.016) & (np.sin(3 * np.arctan2(z - 0.35, x) + 1.57) > 0.35)))", mat: ink}
+      - {where: "z > 0.6", mat: top}
+      - {where: "(z > 0.6) & ((x * x + y * y) > 0.034)", mat: chime}
+  - {group: drum, mat: paint, op: subtract, box: {c: [0, 0, 1.12], half: [0.5, 0.5, 0.5]}}
+  # the ooze: a puddle round the bung, a run down the south-east side
+  - {group: ooze, mat: glow, ellipsoid: {c: [0.09, 0.02, 0.62], r: [0.08, 0.07, 0.02]}}
+  - {group: ooze, mat: glow, cone: {a: [0.17, -0.12, 0.6], b: [0.19, -0.16, 0.05], r1: 0.035, r2: 0.04}}

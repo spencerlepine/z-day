@@ -13,11 +13,12 @@ import { createLayer, idx } from './grid.mjs';
 import { planDoorApron, planDoorWalk } from './structures.mjs';
 import { hashString, placeRoomContainers } from './containers.mjs';
 import { weightedKey } from './biome-objects.mjs';
-import { isLiquidGid, paintFrontingMats, paintZoneFloors } from './floors.mjs';
+import { isLiquidGid, paintFrontingMats, paintLinkDecals, paintZoneFloors, stampGid } from './floors.mjs';
 import {
   houseConfig, houseDecorWeights, houseWallMaterials, isHouseChunk, paintHouseFloors, paintHouseLayout, placeHouseFurniture,
   rollHouse, rollHouseKind,
 } from './houses.mjs';
+import { generateNetworkRoom } from './networks.mjs';
 
 // Indoor rooms
 //
@@ -122,8 +123,8 @@ function takeKind(taken, kind) {
  * of its floorplan's size with a 1-high north wall (2-high for a kind with `northDepth` 1: a church) and no pier layout of its own (the floorplan is
  * its layout), and the living room's wall material as the room's.
  */
-function houseSpec(destId, kind) {
-  const house = rollHouse(destId, kind);
+function houseSpec(destId, kind, inheritSkin = null) {
+  const house = rollHouse(destId, kind, inheritSkin);
   return {
     house,
     material: house.wallMaterials.living ?? Object.values(house.wallMaterials)[0],
@@ -161,24 +162,37 @@ export function bunkersFor(roomIdx) {
  * what makes it a way down. The room is AUTHORED (`spec.authored`):
  * fixed size, tall walls, no pier layout, no room deeper in, and its lore pinned rather than rolled.
  * It does not draw on the interior budget — like a boss, it is placed, not rolled.
+ *
+ * `ground` (a list of `Material`s, read through `groundAt(x, y, material)`): the hatch and the cell
+ * below it must stand on one of them (a street manhole on the road or the sidewalk), searched out to
+ * `groundRadius` (default `CONFIG.bunkerGroundSearchRadius`) and kept 2 cells from every door, opening
+ * and arrival so it never sits on an apron; with none in reach it falls back to any open ground.
+ * `difficulty` overrides the chunk's for the room below; `network` leads straight into a COMPLEX
+ * network; `shared` joins every entry of that key into one level (`joinSharedLevels`).
  */
-export function placeBunker(cfg, mapId, spawnX, spawnY, isValidSpawn, interactables, idCounter, difficulty, childIndex) {
+export function placeBunker(cfg, mapId, spawnX, spawnY, isValidSpawn, interactables, idCounter, difficulty, childIndex, groundAt = null) {
   if (!cfg) return null;
   const taken = (x, y) => interactables.some((it) => !it.width && it.x === x && it.y === y);
   const free = (x, y) => isValidSpawn(x, y) && !taken(x, y);
   const wantX = spawnX + cfg.offsetX;
   const wantY = spawnY + cfg.offsetY;
+  const near = (x, y, p) => p && Math.max(Math.abs(x - p.x), Math.abs(y - p.y)) <= 2;
+  const offApron = (x, y) => !interactables.some((it) => it.destination && (near(x, y, it) || near(x, y, it.arrival)));
+  const onGround = (x, y) => cfg.ground.some((m) => groundAt(x, y, m)) && cfg.ground.some((m) => groundAt(x, y + 1, m)) && offApron(x, y) && offApron(x, y + 1);
+  const passes = cfg.ground && groundAt
+    ? [{ radius: cfg.groundRadius ?? CONFIG.bunkerGroundSearchRadius, fits: onGround }, { radius: CONFIG.bossPlacementSearchRadius, fits: null }]
+    : [{ radius: CONFIG.bossPlacementSearchRadius, fits: null }];
 
-  for (let r = 0; r <= CONFIG.bossPlacementSearchRadius; r++) {
+  for (const { radius, fits } of passes) for (let r = 0; r <= radius; r++) {
     for (let dy = -r; dy <= r; dy++) {
       for (let dx = -r; dx <= r; dx++) {
         if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
         const x = wantX + dx;
         const y = wantY + dy;
         if (!free(x, y) || (x === spawnX && y === spawnY)) continue;
-        if (!free(x, y + 1)) continue;
+        if (!free(x, y + 1) || (fits && !fits(x, y))) continue;
         const destId = childMapId(mapId, childIndex);
-        console.log(`  ${mapId}: bunker "${cfg.name}" at (${x},${y})${r > 0 ? `, nudged ${r} from (${wantX},${wantY})` : ''}`);
+        console.log(`  ${mapId}: bunker "${cfg.name}" at (${x},${y})${r > 0 ? `, nudged ${r} from (${wantX},${wantY})` : ''}${fits ? ` on ${cfg.ground.join(' / ')}` : ''}`);
         return {
           entrance: {
             id: `${mapId}_${String(idCounter[0]++).padStart(3, '0')}`,
@@ -193,14 +207,12 @@ export function placeBunker(cfg, mapId, spawnX, spawnY, isValidSpawn, interactab
             id: destId,
             parentId: mapId,
             depth: 1,
-            difficulty,
+            difficulty: cfg.difficulty ?? difficulty,
             name: cfg.name,
             material: cfg.material,
-            authored: {
-              width: cfg.width, height: cfg.height, northDepth: cfg.northDepth, layout: false,
-              lore: cfg.lore ?? [], exitType: cfg.exitType, furniture: cfg.furniture ?? [],
-              containers: cfg.containers, containerTypes: cfg.containerTypes, floorSet: cfg.floorSet,
-            },
+            // `network`: the hatch leads straight into a COMPLEX-network (`CONFIG.networks`), its ladder back `exitType`.
+            ...(cfg.network ? { network: cfg.network, exit: { exitType: cfg.exitType } } : { authored: templateAuthored(cfg) }),
+            ...(cfg.shared ? { shared: cfg.shared } : {}),
             globalX: 0,
             globalY: 0,
           },
@@ -210,6 +222,223 @@ export function placeBunker(cfg, mapId, spawnX, spawnY, isValidSpawn, interactab
   }
   console.warn(`  ${mapId}: WARNING no valid bunker tile within ${CONFIG.bossPlacementSearchRadius} of (${wantX},${wantY}) — no bunker placed`);
   return null;
+}
+
+/**
+ * Joins the queued bunker levels that share a `shared` key (`CONFIG.bunkers` entries, or their template,
+ * naming one) into ONE level under several chunks: the first queued (the lowest chunk) is built; every
+ * other is dropped, its chunk's hatch repointed at the first, and that chunk added as one more way out
+ * of it (`spec.surfaceExits`: `{ destination, exitType }`, placed by `generateNetworkRoom` like its way
+ * back). Any hatch type joins the same way (a manhole, a grate ladder hole). Run once every chunk is
+ * final, before the interiors; mutates `chunkMaps`' hatches and `queue`.
+ */
+export function joinSharedLevels(chunkMaps, queue) {
+  const owners = new Map();
+  for (let k = 0; k < queue.length; k++) {
+    const spec = queue[k];
+    if (!spec.shared) continue;
+    const owner = owners.get(spec.shared);
+    if (!owner) {
+      if (!spec.network) throw new Error(`${spec.id}: shared level "${spec.shared}" must be a network (CONFIG.networks)`);
+      owners.set(spec.shared, spec);
+      spec.surfaceExits = [];
+      continue;
+    }
+    const chunk = chunkMaps.find((m) => m.id === spec.parentId);
+    const hatch = chunk?.interactables.find((it) => it.destination === spec.id);
+    if (!hatch) throw new Error(`${spec.id}: no hatch on ${spec.parentId} for shared level "${spec.shared}"`);
+    hatch.destination = owner.id;
+    owner.surfaceExits.push({ destination: chunk.id, exitType: spec.exit?.exitType });
+    queue.splice(k--, 1);
+    console.log(`  ${chunk.id}: ${hatch.type} joins shared level "${spec.shared}" (${owner.id})`);
+  }
+}
+
+/** A `CONFIG.bunkerTemplates`-shaped entry as a room's `spec.authored` (its `levels` lead deeper still). */
+function templateAuthored(cfg) {
+  return {
+    width: cfg.width, height: cfg.height, northDepth: cfg.northDepth, layout: false,
+    lore: cfg.lore ?? [], exitType: cfg.exitType, furniture: cfg.furniture ?? [],
+    containers: cfg.containers, containerTypes: cfg.containerTypes, floorSet: cfg.floorSet,
+    ...(cfg.minWidth ? { minWidth: cfg.minWidth } : {}), ...(cfg.minHeight ? { minHeight: cfg.minHeight } : {}),
+    ...(cfg.levels ? { levels: cfg.levels } : {}),
+  };
+}
+
+/**
+ * MULTI-LEVEL: the levels this room links to (`CONFIG.interiors.levels`) — its house kind's `levels`
+ * (`houseConfig`), else its authored room's (a bunker template's). Each is rolled on its own stream
+ * (`chance`, default 1), needs `levels.maxDepth` headroom and draws one room from the budget. A
+ * `wall` link (a staircase / ladder up) is placed now, as a slot in its zone's north run, so the
+ * perimeter is painted round it; a `floor` link waits for the spawn (`placeFloorLink`).
+ */
+function rollLevels(spec, budget, interactables, idCounter, width, northDepth, firstChild) {
+  const cfg = CONFIG.interiors.levels;
+  const house = spec.house ?? null;
+  const defs = (house ? houseConfig(house).levels : spec.authored?.levels) ?? [];
+  if (!defs.length) return [];
+  const roll = createRng(rngSeed ^ hashString(spec.id) ^ cfg.seedSalt);
+  const out = [];
+  for (const def of defs) {
+    if (roll() >= (def.chance ?? 1) || spec.depth >= cfg.maxDepth || budget.remaining <= 0) continue;
+    const link = cfg.links[def.link];
+    if (!link) throw new Error(`${spec.id}: unknown level link "${def.link}" (CONFIG.interiors.levels.links)`);
+    const level = { def, link, destId: childMapId(spec.id, firstChild + out.length) };
+    if (link.at === 'wall') {
+      // `x` pins the column (a floorplan column, mirrored with the plan; or a plan key: the vestibule's `level1X`).
+      const px = typeof def.x === 'string' ? house?.columns?.[def.x] : def.x;
+      const x = px !== undefined ? (house?.mirrored ? width - 1 - px : px)
+        : levelWallColumn(spec, def.zone, interactables, width, northDepth, roll);
+      if (x === null) {
+        console.warn(`  ${spec.id}: WARNING no north-run column for the ${def.link} in "${def.zone ?? 'any'}" — level skipped`);
+        continue;
+      }
+      interactables.push(levelLink(spec, idCounter, link.type, x, 0, level.destId, def.style ?? link.style));
+    }
+    budget.remaining--;
+    out.push(level);
+  }
+  return out;
+}
+
+/** A column of `zone`'s north run (any, unzoned) a slot can be cut through: clear of the other slots, piers and pinned decor. */
+function levelWallColumn(spec, zone, interactables, width, northDepth, roll) {
+  // A list of zones is tried in order (the fire station's bay, else its bunk room).
+  if (Array.isArray(zone)) {
+    for (const z of zone) {
+      const x = levelWallColumn(spec, z, interactables, width, northDepth, roll);
+      if (x !== null) return x;
+    }
+    return null;
+  }
+  const house = spec.house ?? null;
+  const r = house && zone ? house.zones[zone] : { x: 1, y: 1 + northDepth, w: width - 2 };
+  if (!r || r.y !== 1 + northDepth) return null;
+  const slots = interactables.filter((it) => it.y === 0).map((it) => it.x);
+  const blocked = [...(house?.piers ?? []).map((p) => p.x), ...(house?.lore ?? []).filter((p) => p.y === undefined).map((p) => p.x),
+    ...(spec.authored?.lore ?? []).map((p) => p.x)];
+  const xs = [];
+  for (let x = Math.max(2, r.x); x <= Math.min(width - 3, r.x + r.w - 1); x++) {
+    if (slots.some((s) => Math.abs(s - x) < 3) || blocked.some((b) => Math.abs(b - x) < 2)) continue;
+    xs.push(x);
+  }
+  return xs.length ? xs[Math.floor(roll() * xs.length)] : null;
+}
+
+/** One vertical-link interactable at (x, y): a player coming through it lands on the floor below, facing south. */
+export function levelLink(spec, idCounter, type, x, y, destination, style) {
+  const sprites = linkSprites(type, style);
+  return {
+    id: `${spec.id}_${String(idCounter[0]++).padStart(3, '0')}`,
+    type, x, y, destination,
+    arrival: { x, y: y + 1 },
+    arrivalFacing: Facing.DOWN,
+    ...(sprites ? { sprites } : {}),
+  };
+}
+
+/** A level `style`'s frame for a link type (`CONFIG.interiors.levels.styles`: stone / concrete stairs), as a `sprites` override. */
+function linkSprites(type, style) {
+  if (!style) return undefined;
+  const styles = CONFIG.interiors.levels.styles[style];
+  if (!styles) throw new Error(`unknown level style "${style}" (CONFIG.interiors.levels.styles)`);
+  return styles[type] ? { intact: styles[type], damaged: styles[type] } : undefined;
+}
+
+/**
+ * A free floor cell for a floor link (trapdoor, hole, stair well, ladder hole) in `zone` (else
+ * anywhere): open floor with nothing on it, the arrival cell below it and — for a tall piece
+ * (`floorTypes` rows 2, the stair well) — the cell above too; off the passages, two cells from every
+ * other link and its arrival; and not cutting the floor in two once it is a transition.
+ */
+export function placeFloorLink(ctx, type, zone, roll, def = null) {
+  const { spec, width, height, baseLayer, structureLayer, objectLayer, passages, interactables } = ctx;
+  const rows = CONFIG.interiors.levels.floorTypes[type] ?? 1;
+  const house = spec.house ?? null;
+  const passage = new Set(passages);
+  const open = (x, y) => x > 0 && y > 0 && x < width - 1 && y < height - 1 && baseLayer[y * width + x] !== 0
+    && structureLayer[y * width + x] === 0 && !objectLayer[y * width + x] && !isLiquidGid(baseLayer[y * width + x]);
+  const near = (x, y, p) => Math.max(Math.abs(x - p.x), Math.abs(y - p.y)) < 2;
+  const fits = (x, y, inZone, pinned = false) => {
+    if (inZone && house && ![zone].flat().includes(house.zoneGrid[y * width + x])) return false;
+    for (let dy = 1 - rows; dy <= 1; dy++) if (!open(x, y + dy) || (!pinned && passage.has((y + dy) * width + x))) return false;
+    if (interactables.some((it) => near(x, y, it) || (it.arrival && near(x, y, it.arrival)))) return false;
+    return linkKeepsFloorConnected(open, Array.from({ length: rows }, (_, k) => (y - k) * width + x), width, height);
+  };
+  // A level pinned to a spot goes there or nowhere (`pinnedLinkCells`); a stamp's own cells may be passages.
+  const pinned = pinnedLinkCells(ctx, def);
+  if (pinned) {
+    const cells = pinned.filter(({ x, y }) => fits(x, y, false, true));
+    return cells.length ? cells[Math.floor(roll() * cells.length)] : null;
+  }
+  for (const inZone of zone && house ? [true, false] : [false]) {
+    const cells = [];
+    for (let y = 1; y < height - 1; y++) for (let x = 1; x < width - 1; x++) if (fits(x, y, inZone)) cells.push({ x, y });
+    if (cells.length) return cells[Math.floor(roll() * cells.length)];
+  }
+  return null;
+}
+
+/**
+ * The cells a pinned floor link may take, else null: `underLore` the floor cell below a partition pin of
+ * that decor (the farmhouse kitchen's cellar door), `onStamp: { sheet, kind, cell: [col, row] }` that cell
+ * of a floor stamp wherever it was laid (the auto shop's open service pit, the ruin's collapsed floor).
+ */
+function pinnedLinkCells({ spec, width, height, overlayLayer }, def) {
+  if (def?.underLore) {
+    return (spec.house?.lore ?? []).filter((p) => p.y !== undefined && [def.underLore].flat().includes(p.decor))
+      .map((p) => ({ x: p.x, y: p.y + 1 }));
+  }
+  if (!def?.onStamp) return null;
+  const gid = stampGid(def.onStamp.sheet, def.onStamp.kind, ...(def.onStamp.cell ?? [0, 0]));
+  const cells = [];
+  for (let i = 0; i < width * height; i++) if (overlayLayer[i] === gid) cells.push({ x: i % width, y: Math.floor(i / width) });
+  return cells;
+}
+
+/** Whether every `open` cell but `cut` (a cell or a list: a stair well's two) is still one 4-connected region once `cut` is a wall. */
+function linkKeepsFloorConnected(open, cut, width, height) {
+  const cuts = new Set([cut].flat());
+  const isOpen = (i) => !cuts.has(i) && open(i % width, Math.floor(i / width));
+  let start = -1;
+  let total = 0;
+  for (let i = 0; i < width * height; i++) if (isOpen(i)) { total++; if (start < 0) start = i; }
+  const seen = new Uint8Array(width * height);
+  const stack = [start];
+  seen[start] = 1;
+  let reached = 0;
+  while (stack.length) {
+    const i = stack.pop();
+    reached++;
+    for (const j of [i - width, i + width, i % width > 0 ? i - 1 : -1, i % width < width - 1 ? i + 1 : -1]) {
+      if (j >= 0 && j < width * height && !seen[j] && isOpen(j)) { seen[j] = 1; stack.push(j); }
+    }
+  }
+  return reached === total;
+}
+
+/**
+ * The room a level link leads to, one depth deeper: a `CONFIG.bunkerTemplates` entry (`template`) or
+ * a house kind (`kind`), whose exit is the link's way back (`back`, or the level's own `exitType`) —
+ * a wall type in its north-wall exit slot, a floor type on a free floor cell of `backZone`.
+ */
+export function levelSpec(spec, { def, link, destId }) {
+  const base = {
+    id: destId, parentId: spec.id, depth: spec.depth + 1, difficulty: def.difficulty ?? spec.difficulty,
+    name: `${spec.name} — ${def.name ?? link.name}`, globalX: spec.globalX, globalY: spec.globalY,
+  };
+  const exit = { exitType: def.exitType ?? link.back, ...(def.backZone ? { exitZone: def.backZone } : {}), ...((def.style ?? link.style) ? { exitStyle: def.style ?? link.style } : {}) };
+  if (def.template) {
+    const cfg = CONFIG.bunkerTemplates[def.template];
+    if (!cfg) throw new Error(`${spec.id}: unknown level template "${def.template}" (CONFIG.bunkerTemplates)`);
+    return { ...base, material: cfg.material, authored: { ...templateAuthored(cfg), ...exit } };
+  }
+  // A COMPLEX-network level (`CONFIG.networks`, lib/networks.mjs) takes its way back as `spec.exit`.
+  if (def.network) return { ...base, network: def.network, exit };
+  const room = houseSpec(destId, def.kind, def.inheritSkin ? spec.house?.skin : null);
+  // `windowless`: no fake windows on its walls whatever their material (a barracks underground).
+  if (def.windowless) room.house.windowless = true;
+  return { ...base, ...room, authored: { ...room.authored, ...exit } };
 }
 
 /**
@@ -512,9 +741,9 @@ function openPerimeterPassage(baseLayer, structureLayer, width, height, doorXs, 
  * nothing on `structures` (or on `objects`: furniture). Read off the painted layers rather than computed, because a pier can land
  * on the midpoint and a spawn inside a collider wedges the player.
  */
-function findRoomSpawn(baseLayer, structureLayer, width, height, mapId, objectLayer = null) {
+function findRoomSpawn(baseLayer, structureLayer, width, height, mapId, objectLayer = null, taken = null) {
   const clear = (x, y) => x > 0 && y > 0 && x < width - 1 && y < height - 1
-    && baseLayer[y * width + x] !== 0 && structureLayer[y * width + x] === 0 && !objectLayer?.[y * width + x]
+    && baseLayer[y * width + x] !== 0 && structureLayer[y * width + x] === 0 && !objectLayer?.[y * width + x] && !taken?.has(y * width + x)
     && !isLiquidGid(baseLayer[y * width + x]);
   const cx = Math.floor(width / 2);
   const cy = Math.floor(height / 2);
@@ -602,6 +831,7 @@ function assertRoomConnected(baseLayer, structureLayer, width, height, spawnX, s
  * Returns the map plus the specs for any deeper room it just linked to.
  */
 export function generateInteriorRoom(spec, budget) {
+  if (spec.network) return generateNetworkRoom(spec, budget);
   const { size, nestedChance, maxDepth, doorType, doorSpacing, perimeter } = CONFIG.interiors;
   // An AUTHORED room (`spec.authored`, e.g. a bunker from `CONFIG.bunkers`) fixes its own size, wall
   // depth and lore, takes no pier layout when `layout` is false, and never leads deeper.
@@ -613,13 +843,14 @@ export function generateInteriorRoom(spec, budget) {
   // Raise a small roll rather than let the interior shrink below what the doors need. Height needs
   // more headroom than width, because the north wall can be several rows deep and eats them off the
   // top — so it is bounded by the deepest that wall can get plus the floor rows that must survive.
-  const minWidth = perimeter.minInteriorSpan + 2;
+  // A template may go narrower (`minWidth` / `minHeight`: the auto shop's one-wide service pit).
+  const minWidth = authored?.minWidth ?? perimeter.minInteriorSpan + 2;
   // Height is bounded by what a pier needs to split into two segments with a gap between them: three
   // rows for the upper, two for the lower, and the widest gap on top of that.
   // A tall north wall eats its extra row off the top on top of that.
   // An authored room with no pier layout of its own (a trailer's long thin strip) sets its own height.
-  const minHeight = authored?.layout === false ? 5 + northDepth
-    : Math.max(minWidth, 3 + CONFIG.interiors.layout.gapSize.max + 2) + northDepth;
+  const minHeight = authored?.minHeight ?? (authored?.layout === false ? 5 + northDepth
+    : Math.max(minWidth, 3 + CONFIG.interiors.layout.gapSize.max + 2) + northDepth);
   const width = Math.max(minWidth, authored?.width ?? randInt(size.min, size.max));
   const height = Math.max(minHeight, authored?.height ?? randInt(size.min, size.max));
 
@@ -636,17 +867,24 @@ export function generateInteriorRoom(spec, budget) {
 
   // The way back out. Always present — a room with no exit is a trap.
   const exitX = authored?.exitX ?? Math.max(1, centerX - Math.floor(doorSpacing / 2));
-  interactables.push({
-    id: `${spec.id}_${String(idCounter[0]++).padStart(3, '0')}`,
-    // An authored room may leave some other way — a bunker climbs out by its ladder.
-    type: authored?.exitType ?? doorType,
-    x: exitX,
-    y: doorY,
-    destination: spec.parentId,
-    // Coming in from outside: the floor below this north-wall door, facing into the room (south).
-    arrival: { x: exitX, y: doorY + 1 },
-    arrivalFacing: Facing.DOWN,
-  });
+  // A level above its parent leaves DOWN, through a floor link (`CONFIG.interiors.levels.floorTypes`),
+  // placed once the spawn is known instead of in the north wall.
+  const exitType = authored?.exitType ?? doorType;
+  const exitOnFloor = CONFIG.interiors.levels.floorTypes[exitType] !== undefined;
+  if (!exitOnFloor) {
+    interactables.push({
+      id: `${spec.id}_${String(idCounter[0]++).padStart(3, '0')}`,
+      // An authored room may leave some other way — a bunker climbs out by its ladder.
+      type: exitType,
+      x: exitX,
+      y: doorY,
+      destination: spec.parentId,
+      // Coming in from outside: the floor below this north-wall door, facing into the room (south).
+      arrival: { x: exitX, y: doorY + 1 },
+      arrivalFacing: Facing.DOWN,
+      ...(linkSprites(exitType, authored?.exitStyle) ? { sprites: linkSprites(exitType, authored?.exitStyle) } : {}),
+    });
+  }
 
   // Is there a room deeper in? Decided BEFORE anything is painted, because the passage to it is cut
   // through the perimeter and the walls have to be drawn around it.
@@ -656,6 +894,8 @@ export function generateInteriorRoom(spec, budget) {
     budget.remaining--;
     childId = childMapId(spec.id, 0);
   }
+  // MULTI-LEVEL links (`rollLevels`): a wall one joins the door columns below, a floor one waits for the spawn.
+  const levels = rollLevels(spec, budget, interactables, idCounter, width, northDepth, childId ? 1 : 0);
 
   // Painted last, so every door column on row 0 is known and can be left open.
   const structureLayer = createLayer(width, height, 0);
@@ -677,15 +917,54 @@ export function generateInteriorRoom(spec, budget) {
   const objectLayer = createLayer(width, height, 0);
   const overlayLayer = createLayer(width, height, 0);
   const decorLayer = createLayer(width, height, 0);
+  // The floor links — a level's trapdoor / hole / stair well, and a level's own floor exit — once the
+  // floor is laid and before furniture, on cells `placeFloorLink` finds; their cells and arrivals join
+  // the passages, so furniture, containers and the spawn keep off them.
+  const linkCells = new Set();
+  const placeFloorLinks = () => {
+    const linkRoll = createRng(rngSeed ^ hashString(spec.id) ^ CONFIG.interiors.levels.seedSalt ^ 0xF100);
+    const linkCtx = { spec, width, height, baseLayer, structureLayer, objectLayer, overlayLayer, passages, interactables };
+    const put = (type, zone, destination, style, def = null) => {
+      const at = placeFloorLink(linkCtx, type, zone, linkRoll, def);
+      if (!at) return false;
+      interactables.push(levelLink(spec, idCounter, type, at.x, at.y, destination, style));
+      for (let y = at.y + 1 - (CONFIG.interiors.levels.floorTypes[type] ?? 1); y <= at.y + 1; y++) {
+        passages.push(y * width + at.x);
+        if (y <= at.y) linkCells.add(y * width + at.x);
+      }
+      return true;
+    };
+    if (exitOnFloor && !put(exitType, authored?.exitZone, spec.parentId, authored?.exitStyle)) {
+      throw new Error(`${spec.id}: no floor cell for its ${exitType} back to ${spec.parentId}`);
+    }
+    for (const level of levels) {
+      if (level.link.at === 'floor' && !put(level.link.type, level.def.zone, level.destId, level.def.style ?? level.link.style, level.def)) {
+        // A pinned level whose stamp / pin never got laid is simply absent.
+        if (!level.def.onStamp && !level.def.underLore) console.warn(`  ${spec.id}: WARNING no floor cell for the ${level.def.link} — level skipped`);
+        budget.remaining++;
+        continue;
+      }
+      childSpecs.push(levelSpec(spec, level));
+      console.log(`  ${spec.id}: ${level.def.link} -> ${level.destId} (${level.def.template ?? level.def.kind})`);
+    }
+  };
   const furnitureSheets = placeFurniture(objectLayer, baseLayer, structureLayer, width, height, authored?.furniture ?? [], passages, spec.id);
   // A house's per-zone floors and furniture (`spec.house.zones` / `zoneGrid`), before anything is skinned.
   if (house) {
-    const ctx = { spec, house, width, height, baseLayer, overlayLayer, decorLayer, objectLayer, structureLayer, passages };
-    furnitureSheets.push(...paintHouseFloors(ctx), ...placeHouseFurniture(ctx));
+    const ctx = { spec, house, width, height, baseLayer, overlayLayer, decorLayer, objectLayer, structureLayer, passages, linkCells, interactables };
+    furnitureSheets.push(...paintHouseFloors(ctx));
+    placeFloorLinks();
+    // A room left down a floor link reaches its furniture from that link's arrival, not a front door.
+    if (exitOnFloor) ctx.start = interactables.find((it) => it.destination === spec.parentId).arrival;
+    furnitureSheets.push(...placeHouseFurniture(ctx));
+    for (const name of paintLinkDecals({ ...ctx, linkDecals: houseConfig(house).linkDecals, skin: house.skin, mapId: spec.id })) {
+      if (!furnitureSheets.includes(name)) furnitureSheets.push(name);
+    }
     for (const name of paintFrontingMats({ ...ctx, setName: houseConfig(house).floorSet, skin: house.skin, mapId: spec.id })) {
       if (!furnitureSheets.includes(name)) furnitureSheets.push(name);
     }
   }
+  if (!house) placeFloorLinks();
   // An authored room's floor set (`authored.floorSet`): the whole interior is one `floor` zone.
   if (authored?.floorSet) {
     const zone = { x: 1, y: 1 + northDepth, w: width - 2, h: height - 2 - northDepth };
@@ -731,7 +1010,7 @@ export function generateInteriorRoom(spec, budget) {
 
   // The spawn is READ BACK off the painted layers rather than computed as the room's midpoint,
   // because a pier can land on that midpoint. Walk out from the middle to the nearest clear floor.
-  const { x: spawnX, y: spawnY } = findRoomSpawn(baseLayer, structureLayer, width, height, spec.id, objectLayer);
+  const { x: spawnX, y: spawnY } = findRoomSpawn(baseLayer, structureLayer, width, height, spec.id, objectLayer, linkCells);
 
   // Containers against the walls, once the layout, the doors and the spawn are fixed. A free-standing
   // column is not a wall: a crate against one reads as a lump, and would pinch the ring round it.
@@ -741,6 +1020,10 @@ export function generateInteriorRoom(spec, budget) {
     spawn: { x: spawnX, y: spawnY },
     isWall: (x, y) => structureLayer[y * width + x] !== 0 && !isColumn(structureLayer[y * width + x]),
     siteScale: authored?.containers, siteTypes: authored?.containerTypes,
+    ...(house && {
+      zoneOf: (i) => house.zoneGrid[i] ?? null,
+      zoneWeights: houseConfig(house).containerZones, zoneTypes: houseConfig(house).containerZoneTypes,
+    }),
   });
   console.log(`  ${spec.id}: ${containers[ContainerSite.INTERIOR_WALL]} containers against the walls`);
 
@@ -752,7 +1035,8 @@ export function generateInteriorRoom(spec, budget) {
 
   // Material and decor LAST, once every pass that compares against the template gids is done.
   const lore = [...(authored?.lore ?? []), ...(spec.lore ?? []), ...(house?.lore ?? [])];
-  const skin = skinInteriorWalls(baseLayer, structureLayer, width, height, spec.material, spec.id, lore, house);
+  const linkXs = interactables.filter((it) => it.y === 0 && it.destination !== spec.parentId).map((it) => it.x);
+  const skin = skinInteriorWalls(baseLayer, structureLayer, width, height, spec.material, spec.id, lore, house, linkXs);
   if (house) console.log(`  ${spec.id}: ${house.kind} "${house.floorplan}"${house.mirrored ? ' (mirrored)' : ''}, ${house.skin}`);
   console.log(`  ${spec.id}: ${skin.cells} cells drawn in ${skin.sheets.join(' + ')} (north wall ${northDepth + 1} high), `
     + `${skin.decor} decor, ${skin.weathered} weathered`
@@ -918,7 +1202,7 @@ function placeFurniture(objectLayer, baseLayer, structureLayer, width, height, f
 
 /** The `indoor-rooms` sheet JSON (or `indoor-rooms-<material>`), read once each. */
 const indoorSheets = new Map();
-function indoorSheet(material) {
+export function indoorSheet(material) {
   const key = material ?? '';
   if (!indoorSheets.has(key)) {
     const file = join(GAME_ROOT, 'src', 'assets', 'sprites', 'tiles', 'objects', 'static',
@@ -955,7 +1239,7 @@ function rollInteriorMaterial(weights, roll) {
  * Rolled from the room's own stream, so the shared `rng` draws nothing here. A room with no material
  * stays on the base sheet. Returns `{ sheets, cells, decor, weathered, partitions }`.
  */
-function skinInteriorWalls(baseLayer, structureLayer, width, height, material, mapId, lore = [], house = null) {
+export function skinInteriorWalls(baseLayer, structureLayer, width, height, material, mapId, lore = [], house = null, linkXs = []) {
   const cfg = CONFIG.interiorMaterials;
   const base = indoorSheet(null);
   if (!material) return { sheets: [base.name], cells: 0, decor: 0, partitions: [] };
@@ -968,7 +1252,7 @@ function skinInteriorWalls(baseLayer, structureLayer, width, height, material, m
   const weights = house ? houseDecorWeights(house)
     : Object.fromEntries(Object.entries(cfg.decor.kinds).map(([k, w]) => [k, w * (boost[k] ?? 1)]));
   const kinds = cfg.noDecor.includes(material) ? [] : Object.keys(weights)
-    .filter((k) => !(cfg.windowless.includes(material) && k.startsWith('window_')))
+    .filter((k) => !((cfg.windowless.includes(material) || house?.windowless) && k.startsWith('window_')))
     .filter((k) => sheet.gidByName.has(`wall_run_north_${k}`));
   const lowKinds = kinds.length === 0 ? [] : Object.keys(cfg.decor.lowKinds)
     .filter((k) => sheet.gidByName.has(`face_end_${k}`));
@@ -997,6 +1281,9 @@ function skinInteriorWalls(baseLayer, structureLayer, width, height, material, m
   const trimSpec = houseCfg?.doorTrim;
   const [frontTrims, trims] = trimSpec && typeof trimSpec === 'object'
     ? [trimMap(trimSpec.front), trimMap(trimSpec.partition)] : [trimMap(trimSpec), trimMap(trimSpec)];
+  // `doorTrim.link`: the jambs of a level link's north-wall slot (a staircase up) instead of the front door's.
+  const linkTrims = trimSpec?.link ? trimMap(trimSpec.link) : null;
+  const tallTrims = (x) => (linkTrims && linkXs.some((lx) => Math.abs(lx - x) === 1) ? linkTrims : frontTrims);
   // `doorTrim.pier`: the decor on a pier's end beside its gap (the diner's swinging kitchen door).
   if (house && trimSpec?.pier) {
     trims.set(INDOOR_PIERS.FACE_START, `pier_face_start_${trimSpec.pier}`);
@@ -1039,6 +1326,13 @@ function skinInteriorWalls(baseLayer, structureLayer, width, height, material, m
   let cells = 0;
   let decor = 0;
   let weathered = 0;
+  // A network face START decor in `decor.continueDownMass` carries on down the face END cell under it (a bulkhead's jamb).
+  const ends = new Set([INDOOR_FACES.END, INDOOR_FACES.END_E, INDOOR_FACES.END_W, INDOOR_PIERS.FACE_END]);
+  const massDown = (i, gid, target) => {
+    const m = ends.has(gid) && /^(?:mass_face_start(?:_west|_east)?|pier_face_start)_(.+)$/.exec(decorAt.get(i - width) ?? '');
+    const name = m && cfg.decor.continueDownMass?.includes(m[1]) && `${pieceName(base, gid)}_${m[1]}`;
+    return name && target.gidByName.has(name) ? name : null;
+  };
 
   for (const layer of [baseLayer, structureLayer]) {
     const onStructures = layer === structureLayer;
@@ -1054,8 +1348,9 @@ function skinInteriorWalls(baseLayer, structureLayer, width, height, material, m
         const x = i % width;
         const y = Math.floor(i / width);
         if (pinned.has(i)) kind = pinned.get(i);
+        else if (massDown(i, gid, target)) kind = massDown(i, gid, target);
         else if (y > tallRows && zoneTrim(i, gid)) kind = zoneTrim(i, gid);
-        else if ((y <= tallRows ? frontTrims : trims).has(gid)) kind = (y <= tallRows ? frontTrims : trims).get(gid);
+        else if ((y <= tallRows ? tallTrims(x) : trims).has(gid)) kind = (y <= tallRows ? tallTrims(x) : trims).get(gid);
         else if (gid === runN && runCells.has(i - 1) && roll() < runCells.get(i - 1).spec.extend) kind = decorAt.get(i - 1);
         else if (gid === runN && !quiet && decorFor(i).kinds.length && roll() < decorFor(i).chance) {
           kind = `wall_run_north_${weightedKey(decorFor(i).weights, decorFor(i).kinds, roll())}`;
@@ -1129,7 +1424,7 @@ function resolveLorePins(lore, structureLayer, width, sheet, base, cellSheet, ma
   const pins = new Map();
   if (!lore.length) return pins;
   const roll = createRng(rngSeed ^ hashString(mapId) ^ CONFIG.interiorMaterials.seedSalt ^ 0x10E5);
-  const massFace = new Set([INDOOR_MASS.FACE_START_W, INDOOR_MASS.FACE_START, INDOOR_MASS.FACE_START_E]);
+  const massFace = new Set([INDOOR_MASS.FACE_START_W, INDOOR_MASS.FACE_START, INDOOR_MASS.FACE_START_E, INDOOR_PIERS.FACE_START]);
   const kindOf = (i) => {
     const gid = structureLayer[i];
     if (gid === INDOOR_WALLS.RUN_N) return i < width ? 'north' : 'partition';
@@ -1156,6 +1451,7 @@ function resolveLorePins(lore, structureLayer, width, sheet, base, cellSheet, ma
       if (tileAt(i, pin.decor)) at = i;
     }
     if (at === null) {
+      if (pin.optional) continue;
       const where = pin.on ? `on ${[pin.on].flat().join(' / ')}` : `at (${pin.x},${pin.y ?? 0})`;
       console.warn(`  ${mapId}: WARNING lore "${pin.decor}" ${where} has no plain wall to go on — not placed`);
       continue;

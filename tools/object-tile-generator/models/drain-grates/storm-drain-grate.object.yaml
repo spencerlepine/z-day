@@ -1,0 +1,32 @@
+# A '90s road storm-drain grate (flat street decor on the `decals` sheet): a rectangular cast-iron
+# grate of parallel bars over the dark drain, seated in a grimy concrete curb frame, flush with the
+# road. Walk-over: `box: null`.
+name: storm-drain-grate
+description: A rectangular cast-iron storm-drain grate in a concrete frame, flush with the road.
+cells: [1, 1]
+foot: [8, 15]
+box: null
+shadow: null    # flush with the ground
+seed: 1
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+materials:
+  frame: {ramp: jersey_barrier_grime, bands: [-0.3, 0.2, 0.7]}
+  iron:  {ramp: stone_dark, bands: [-0.3, 0.2, 0.7]}
+  slot:  {ramp: oil_slick, bands: [9, 9, 9], priority: 2}
+  rust:  {ramp: lamp_post_rust, bands: [-0.3, 0.2, 0.7], priority: 3}
+
+groups:
+  frame: {k: 0.0}
+  grate: {k: 0.0, join: 0.0}
+
+parts:
+  # the concrete frame the grate is set in
+  - {group: frame, mat: frame, box: {c: [0, 0.5, 0.02], half: [0.44, 0.32, 0.02], radius: 0.01}, noise: {amp: 0.005, freq: 9}}
+  # the iron grate: north-south bars over the dark drain, rust along its south lip
+  - group: grate
+    mat: iron
+    box: {c: [0, 0.5, 0.04], half: [0.36, 0.24, 0.02], radius: 0.0}
+    regions:
+      - {where: "(abs(x) < 0.31) & (abs(y - 0.5) < 0.19) & (abs(((x + 1.0) % 0.12) - 0.06) < 0.03)", mat: slot}
+      - {where: "(y < 0.31) & (abs(x) < 0.34)", mat: rust}

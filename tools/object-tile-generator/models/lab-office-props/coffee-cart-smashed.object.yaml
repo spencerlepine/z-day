@@ -1,0 +1,48 @@
+# The coffee cart smashed (1x1): coffee-cart knocked about — the coffee maker toppled on its side, the
+# glass pot shattered in a dried black puddle on the floor, mugs broken, the can of grounds spilt.
+# Same cell and collider.
+name: coffee-cart-smashed
+description: A steel coffee cart knocked about, the drip coffee maker on its side, the glass pot shattered in a dried puddle, mugs broken.
+cells: [1, 1]
+foot: [8, 15]
+box: [12, 5]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  steel:  {ramp: church-pipe, bands: [-0.3, 0.2, 0.7]}
+  wheel:  {ramp: radio-panel, bands: [-0.3, 0.2, 0.7], priority: 2}
+  brewer: {ramp: house-enamel, bands: [-0.3, 0.15, 0.6], priority: 2}
+  plate:  {ramp: house-plastic, bands: [-0.3, 0.15, 0.6], priority: 3}
+  shard:  {ramp: lamp_post_glass, bands: [-0.3, 0.2, 0.7], priority: 5}
+  coffee: {ramp: oil_rim, bands: [-0.2, 0.5], priority: 4}
+  mug:    {ramp: house-porcelain, bands: [-0.3, 0.2, 0.7], priority: 4}
+  grounds: {ramp: house-grime, bands: [-0.3, 0.15, 0.6], priority: 3}
+  can:    {ramp: motel-luggage, bands: [-0.3, 0.2, 0.7], priority: 3}
+
+groups:
+  cart: {k: 0.0}
+  things: {k: 0.0, join: 0.0}
+  floor: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: cart, mat: steel, box: {c: [0, 0.32, 0.42], half: [0.34, 0.18, 0.02], radius: 0.01}}
+  - {group: cart, mat: steel, box: {c: [0, 0.32, 0.1], half: [0.34, 0.18, 0.02], radius: 0.01}}
+  - {group: cart, mat: steel, box: {c: [-0.32, 0.16, 0.25], half: [0.02, 0.02, 0.2]}}
+  - {group: cart, mat: steel, box: {c: [0.32, 0.16, 0.25], half: [0.02, 0.02, 0.2]}}
+  - {group: cart, mat: steel, box: {c: [-0.32, 0.48, 0.25], half: [0.02, 0.02, 0.2]}}
+  - {group: cart, mat: steel, box: {c: [0.32, 0.48, 0.25], half: [0.02, 0.02, 0.2]}}
+  - {group: cart, mat: wheel, ellipsoid: {c: [-0.3, 0.16, 0.04], r: [0.035, 0.035, 0.04]}}
+  - {group: cart, mat: wheel, ellipsoid: {c: [0.3, 0.16, 0.04], r: [0.035, 0.035, 0.04]}}
+  # the coffee maker toppled onto its side across the top shelf
+  - {group: things, mat: brewer, rot: [0, 0, 80], box: {c: [-0.05, 0.34, 0.54], half: [0.15, 0.1, 0.14], radius: 0.02}}
+  - {group: things, mat: plate, box: {c: [0.2, 0.36, 0.46], half: [0.1, 0.1, 0.02]}}
+  # the spilt grounds can on the bottom shelf
+  - {group: things, mat: can, rot: [0, 0, 90], cone: {a: [-0.2, 0.32, 0.17], b: [0.0, 0.32, 0.17], r1: 0.07, r2: 0.07}}
+  - {group: things, mat: grounds, ellipsoid: {c: [0.12, 0.3, 0.12], r: [0.12, 0.08, 0.025]}}
+  # the dried coffee puddle, pot shards and a broken mug on the floor in front
+  - {group: floor, mat: coffee, ellipsoid: {c: [0.05, 0.1, 0.0], r: [0.3, 0.07, 0.01]}, noise: {amp: 0.015, freq: 12}}
+  - {group: floor, mat: shard, box: {c: [-0.12, 0.09, 0.015], half: [0.04, 0.03, 0.012]}}
+  - {group: floor, mat: shard, rot: [0, 40, 0], box: {c: [0.2, 0.1, 0.015], half: [0.035, 0.025, 0.012]}}
+  - {group: floor, mat: mug, ellipsoid: {c: [-0.28, 0.1, 0.03], r: [0.05, 0.04, 0.03]}}

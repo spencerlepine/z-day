@@ -1,0 +1,36 @@
+# The radioactive barrel toppled (1x1): the hazard-yellow waste drum knocked over and lying east-west,
+# the lid end burst open on the east and glowing green sludge spilled out of it
+# across the floor. Same footprint and collider as the standing drum.
+name: radioactive-barrel-toppled
+description: A hazard-yellow radioactive waste drum knocked over on its side, the lid burst and glowing green sludge spilled across the floor.
+cells: [1, 1]
+foot: [8, 12]
+box: [12, 5]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 5
+render: {depth_jump: 0.3, inner_lines: selout, ao: {strength: 0.8, threshold: 0.3}}
+
+materials:
+  paint:  {ramp: power-drum-yellow, bands: [-0.3, 0.15, 0.6]}
+  rust:   {ramp: lamp_post_rust, bands: [-0.1, 0.35, 0.75], priority: 1}
+  hoop:   {ramp: cabin-iron, bands: [-0.3, 0.2, 0.7], priority: 2}
+  inside: {ramp: cabin-iron, bands: [0.8, 0.9, 0.95], priority: 3}
+  glow:   {ramp: power-sludge-glow, bands: [-0.6, -0.2, 0.2], priority: 4}
+
+groups:
+  floor: {k: 0.0}
+  drum: {k: 0.0, join: 0.0}
+  ooze: {k: 0.03, join: 0.0}
+
+parts:
+  - {group: floor, mat: glow, ellipsoid: {c: [0.26, 0.0, 0.0], r: [0.12, 0.14, 0.012]}, noise: {amp: 0.03, freq: 8}}
+  - group: drum
+    mat: paint
+    cone: {a: [-0.44, 0.06, 0.21], b: [0.24, 0.06, 0.21], r1: 0.21, r2: 0.21}
+    regions:
+      - {where: "(np.sin(x * 31 + z * 7) + np.sin(y * 19 - x * 13 + z * 29)) > 1.4", mat: rust}
+      - {where: "(abs(x + 0.22) < 0.025) | (abs(x - 0.06) < 0.025)", mat: hoop}
+      - {where: "x > 0.2", mat: inside}
+  - {group: drum, mat: paint, op: subtract, box: {c: [0.72, 0.06, 0.21], half: [0.5, 0.5, 0.5]}}
+  - {group: drum, mat: paint, op: subtract, box: {c: [-0.92, 0.06, 0.21], half: [0.5, 0.5, 0.5]}}
+  - {group: ooze, mat: glow, ellipsoid: {c: [0.23, 0.04, 0.08], r: [0.04, 0.14, 0.07]}}

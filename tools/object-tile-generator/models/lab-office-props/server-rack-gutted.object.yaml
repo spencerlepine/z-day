@@ -1,0 +1,49 @@
+# The server rack gutted (1x2): server-rack stripped for parts — the glass door torn off its hinges and
+# leaning against the cabinet's foot, half the rack units pulled out leaving empty rails, cut ribbon
+# cables and wires hanging, one drive dropped on the floor. Same footprint and collider.
+name: server-rack-gutted
+description: A computer-room server cabinet gutted for parts, its door torn off, rack units pulled, cut cables hanging.
+cells: [1, 2]
+foot: [8, 30]
+box: [12, 9]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  shell:  {ramp: house-plastic, bands: [-0.3, 0.15, 0.6]}
+  trim:   {ramp: church-pipe, bands: [-0.3, 0.2, 0.7], priority: 2}
+  hollow: {ramp: oil_slick, bands: [0.9, 0.95, 0.99], priority: 2}
+  rail:   {ramp: church-pipe, bands: [-0.3, 0.2, 0.7], priority: 3}
+  unit:   {ramp: radio-panel, bands: [-0.3, 0.2, 0.7], priority: 3}
+  slot:   {ramp: oil_slick, bands: [0.9, 0.95, 0.99], priority: 4}
+  wire:   {ramp: comms-wire, bands: [-0.3, 0.2], priority: 4}
+  ribbon: {ramp: church-linen, bands: [-0.3, 0.1, 0.55], priority: 4}
+  glass:  {ramp: house-screen, bands: [-0.6, -0.2, 0.3], priority: 2}
+
+groups:
+  body: {k: 0.0}
+  units: {k: 0.0, join: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  - group: body
+    mat: shell
+    box: {c: [0, 0.4, 0.82], half: [0.32, 0.22, 0.82], radius: 0.02}
+    regions:
+      - {where: "(y < 0.2) & (abs(x) < 0.26) & (z > 0.1) & (z < 1.56)", mat: hollow}
+      - {where: "(y < 0.2) & (abs(abs(x) - 0.23) < 0.025) & (z > 0.1) & (z < 1.56)", mat: rail}
+  - {group: body, mat: trim, box: {c: [0, 0.4, 0.04], half: [0.3, 0.2, 0.04]}}
+  # two units left in, one hanging half out
+  - group: units
+    mat: unit
+    box: {c: [0, 0.175, 1.38], half: [0.22, 0.015, 0.08]}
+    regions:
+      - {where: "(y < 0.17) & (np.floor(z * 30) % 2 == 0) & (abs(x) < 0.18)", mat: slot}
+  - {group: units, mat: unit, rot: [0, 0, 8], box: {c: [0.03, 0.12, 0.8], half: [0.21, 0.07, 0.06]}}
+  - {group: units, mat: unit, box: {c: [0, 0.175, 0.24], half: [0.22, 0.015, 0.07]}}
+  # cut cables and a ribbon hanging out of the empty bays
+  - {group: bits, mat: wire, cone: {a: [-0.12, 0.17, 1.18], b: [-0.08, 0.15, 0.95], r1: 0.018, r2: 0.018}}
+  - {group: bits, mat: wire, cone: {a: [0.1, 0.17, 1.2], b: [0.15, 0.15, 1.02], r1: 0.018, r2: 0.018}}
+  - {group: bits, mat: ribbon, box: {c: [-0.05, 0.16, 0.55], half: [0.05, 0.008, 0.14]}}
+  - {group: bits, mat: wire, cone: {a: [0.12, 0.17, 0.62], b: [0.16, 0.15, 0.4], r1: 0.018, r2: 0.018}}

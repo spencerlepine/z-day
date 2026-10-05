@@ -1,0 +1,64 @@
+# A trouble light (1x1): a mechanic's caged work lamp dropped on the shop floor — a black rubber
+# handle with its hook, a wire cage round the dead bulb — and its orange extension cord in a loose
+# coil beside it. Low; collides on its footprint.
+name: trouble-light
+description: A caged mechanic's work lamp lying on the floor, its orange cord in a loose coil.
+cells: [1, 1]
+foot: [8, 14]
+box: [10, 5]
+shadow: {rx: 6, ry: 2, dy: -2}
+seed: 1
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.7, threshold: 0.3}}
+
+materials:
+  cord:   {ramp: traffic-cone-orange, bands: [-0.3, 0.15, 0.6]}
+  handle: {ramp: tire-single-rubber, bands: [-0.3, 0.15, 0.6]}
+  cage:   {ramp: trash-can-steel, bands: [-0.3, 0.15, 0.6], priority: 3}
+  glass:  {ramp: lamp_post_glass, bands: [-0.2, 0.3, 0.7], priority: 2}
+
+groups:
+  cord: {k: 0.0}
+  lamp: {k: 0.0, join: 0.0}
+  cage: {k: 0.0, join: 0.0}
+
+parts:
+  # the cord: a loose coil of orange loops, the tail running to the handle
+  - {group: cord, mat: cord, cone: {a: [0.420, 0.520, 0.026], b: [0.396, 0.604, 0.026], r1: 0.026, r2: 0.026}}
+  - {group: cord, mat: cord, cone: {a: [0.396, 0.604, 0.026], b: [0.326, 0.676, 0.026], r1: 0.026, r2: 0.026}}
+  - {group: cord, mat: cord, cone: {a: [0.326, 0.676, 0.026], b: [0.222, 0.723, 0.026], r1: 0.026, r2: 0.026}}
+  - {group: cord, mat: cord, cone: {a: [0.222, 0.723, 0.026], b: [0.100, 0.740, 0.026], r1: 0.026, r2: 0.026}}
+  - {group: cord, mat: cord, cone: {a: [0.100, 0.740, 0.026], b: [-0.022, 0.723, 0.026], r1: 0.026, r2: 0.026}}
+  - {group: cord, mat: cord, cone: {a: [-0.022, 0.723, 0.026], b: [-0.126, 0.676, 0.026], r1: 0.026, r2: 0.026}}
+  - {group: cord, mat: cord, cone: {a: [-0.126, 0.676, 0.026], b: [-0.196, 0.604, 0.026], r1: 0.026, r2: 0.026}}
+  - {group: cord, mat: cord, cone: {a: [-0.196, 0.604, 0.026], b: [-0.220, 0.520, 0.026], r1: 0.026, r2: 0.026}}
+  - {group: cord, mat: cord, cone: {a: [-0.220, 0.520, 0.026], b: [-0.196, 0.436, 0.026], r1: 0.026, r2: 0.026}}
+  - {group: cord, mat: cord, cone: {a: [-0.196, 0.436, 0.026], b: [-0.126, 0.364, 0.026], r1: 0.026, r2: 0.026}}
+  - {group: cord, mat: cord, cone: {a: [-0.126, 0.364, 0.026], b: [-0.022, 0.317, 0.026], r1: 0.026, r2: 0.026}}
+  - {group: cord, mat: cord, cone: {a: [-0.022, 0.317, 0.026], b: [0.100, 0.300, 0.026], r1: 0.026, r2: 0.026}}
+  - {group: cord, mat: cord, cone: {a: [0.100, 0.300, 0.026], b: [0.222, 0.317, 0.026], r1: 0.026, r2: 0.026}}
+  - {group: cord, mat: cord, cone: {a: [0.222, 0.317, 0.026], b: [0.326, 0.364, 0.026], r1: 0.026, r2: 0.026}}
+  - {group: cord, mat: cord, cone: {a: [0.326, 0.364, 0.026], b: [0.396, 0.436, 0.026], r1: 0.026, r2: 0.026}}
+  - {group: cord, mat: cord, cone: {a: [0.396, 0.436, 0.026], b: [0.420, 0.520, 0.026], r1: 0.026, r2: 0.026}}
+  - {group: cord, mat: cord, cone: {a: [0.363, 0.602, 0.050], b: [0.288, 0.651, 0.050], r1: 0.026, r2: 0.026}}
+  - {group: cord, mat: cord, cone: {a: [0.288, 0.651, 0.050], b: [0.190, 0.677, 0.050], r1: 0.026, r2: 0.026}}
+  - {group: cord, mat: cord, cone: {a: [0.190, 0.677, 0.050], b: [0.084, 0.676, 0.050], r1: 0.026, r2: 0.026}}
+  - {group: cord, mat: cord, cone: {a: [0.084, 0.676, 0.050], b: [-0.012, 0.649, 0.050], r1: 0.026, r2: 0.026}}
+  - {group: cord, mat: cord, cone: {a: [-0.012, 0.649, 0.050], b: [-0.086, 0.598, 0.050], r1: 0.026, r2: 0.026}}
+  - {group: cord, mat: cord, cone: {a: [-0.086, 0.598, 0.050], b: [-0.125, 0.533, 0.050], r1: 0.026, r2: 0.026}}
+  - {group: cord, mat: cord, cone: {a: [-0.125, 0.533, 0.050], b: [-0.124, 0.463, 0.050], r1: 0.026, r2: 0.026}}
+  - {group: cord, mat: cord, cone: {a: [-0.124, 0.463, 0.050], b: [-0.083, 0.398, 0.050], r1: 0.026, r2: 0.026}}
+  - {group: cord, mat: cord, cone: {a: [-0.083, 0.398, 0.050], b: [-0.008, 0.349, 0.050], r1: 0.026, r2: 0.026}}
+  - {group: cord, mat: cord, cone: {a: [-0.008, 0.349, 0.050], b: [0.090, 0.323, 0.050], r1: 0.026, r2: 0.026}}
+  - {group: cord, mat: cord, cone: {a: [0.090, 0.323, 0.050], b: [0.196, 0.324, 0.050], r1: 0.026, r2: 0.026}}
+  - {group: cord, mat: cord, cone: {a: [0.196, 0.324, 0.050], b: [0.292, 0.351, 0.050], r1: 0.026, r2: 0.026}}
+  - {group: cord, mat: cord, cone: {a: [0.292, 0.351, 0.050], b: [0.366, 0.402, 0.050], r1: 0.026, r2: 0.026}}
+  - {group: cord, mat: cord, cone: {a: [0.366, 0.402, 0.050], b: [0.405, 0.467, 0.050], r1: 0.026, r2: 0.026}}
+  - {group: cord, mat: cord, cone: {a: [0.405, 0.467, 0.050], b: [0.404, 0.537, 0.050], r1: 0.026, r2: 0.026}}
+  - {group: cord, mat: cord, cone: {a: [0.404, 0.537, 0.050], b: [0.363, 0.602, 0.050], r1: 0.026, r2: 0.026}}
+  - {group: cord, mat: cord, cone: {a: [-0.2, 0.42, 0.03], b: [-0.3, 0.24, 0.04], r1: 0.026, r2: 0.026}}
+  # the handle and its hook
+  - {group: lamp, mat: handle, cone: {a: [-0.32, 0.2, 0.05], b: [-0.12, 0.12, 0.05], r1: 0.045, r2: 0.05}}
+  - {group: lamp, mat: cage, cone: {a: [-0.32, 0.2, 0.05], b: [-0.38, 0.28, 0.09], r1: 0.015, r2: 0.015}}
+  # the bulb inside its wire cage
+  - {group: lamp, mat: glass, ellipsoid: {c: [0.02, 0.07, 0.07], r: [0.1, 0.07, 0.065]}}
+  - {group: cage, mat: cage, cone: {a: [-0.1, 0.12, 0.07], b: [0.15, 0.02, 0.07], r1: 0.072, r2: 0.072}, regions: [{where: "np.sin((x * 0.93 - y * 0.37) * 60) < 0.2", mat: glass}]}

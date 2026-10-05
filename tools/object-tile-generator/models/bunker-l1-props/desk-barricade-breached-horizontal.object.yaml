@@ -1,0 +1,42 @@
+# The corridor barricade breached (2x1): desk-barricade shoved apart, the desk knocked over flat onto its
+# back, legs and pedestal up, the wall locker skewed off it with its door sprung open, spent brass on the
+# floor. Same footprint and collider.
+name: desk-barricade-breached-horizontal
+description: The desk barricade shoved apart, the desk knocked flat, the locker skewed with its door sprung, brass on the floor.
+cells: [2, 1]
+foot: [16, 15]
+box: [28, 7]
+shadow: {rx: 14, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  top:    {ramp: house-formica, bands: [-0.3, 0.15, 0.6]}
+  steel:  {ramp: station-steel, bands: [-0.3, 0.2, 0.7]}
+  locker: {ramp: shipping-container-olive, bands: [-0.3, 0.15, 0.6]}
+  hole:   {ramp: oil_slick, bands: [0.9, 0.95, 0.99], priority: 2}
+  brass:  {ramp: church-brass, bands: [-0.3, 0.2, 0.7], priority: 3}
+
+groups:
+  desk: {k: 0.0}
+  locker: {k: 0.0, join: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  # the desk flat on its back: the top on the floor, the pedestal and a leg standing up from it
+  - {group: desk, mat: top, rot: [0, -8, 0], box: {c: [-0.35, 0.3, 0.03], half: [0.55, 0.22, 0.03], radius: 0.01}}
+  - {group: desk, mat: steel, rot: [0, -8, 0], box: {c: [-0.6, 0.32, 0.2], half: [0.26, 0.19, 0.16], radius: 0.01}}
+  - {group: desk, mat: steel, cone: {a: [0.05, 0.4, 0.05], b: [0.05, 0.4, 0.36], r1: 0.035, r2: 0.035}}
+  - {group: desk, mat: steel, cone: {a: [0.08, 0.18, 0.05], b: [0.08, 0.18, 0.36], r1: 0.035, r2: 0.035}}
+  # the locker skewed off it, its door sprung open showing the dark inside
+  - group: locker
+    mat: locker
+    rot: [0, 22, 0]
+    box: {c: [0.48, 0.25, 0.17], half: [0.34, 0.19, 0.17], radius: 0.015}
+    regions:
+      - {where: "(z > 0.3) & (abs(x - 0.48) < 0.26) & (abs(y - 0.25) < 0.12)", mat: hole}
+  - {group: locker, mat: locker, rot: [-70, 22, 0], box: {c: [0.44, 0.04, 0.3], half: [0.3, 0.14, 0.015]}}
+  # spent brass on the floor
+  - {group: bits, mat: brass, rot: [0, 0, 80], cone: {a: [-0.7, 0.0, 0.02], b: [-0.64, 0.02, 0.02], r1: 0.018, r2: 0.018}}
+  - {group: bits, mat: brass, rot: [0, 0, 80], cone: {a: [-0.2, -0.02, 0.02], b: [-0.15, 0.0, 0.02], r1: 0.018, r2: 0.018}}
+  - {group: bits, mat: brass, rot: [0, 0, 80], cone: {a: [0.15, 0.0, 0.02], b: [0.2, 0.03, 0.02], r1: 0.018, r2: 0.018}}

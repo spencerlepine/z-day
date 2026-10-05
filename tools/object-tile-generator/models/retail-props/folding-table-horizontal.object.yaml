@@ -1,0 +1,45 @@
+# The laundromat folding table (2x1): a long beige laminate table on chrome legs, a neat pile of folded
+# towels, a laundry basket and a detergent jug on it. Free-standing. Collides on its footprint.
+# Damaged twin folding-table-strewn-horizontal.
+name: folding-table-horizontal
+description: A laundromat folding table, folded towels, a laundry basket and a detergent jug.
+cells: [2, 1]
+foot: [16, 15]
+box: [28, 5]
+shadow: {rx: 13, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  top:    {ramp: house-formica, bands: [-0.3, 0.15, 0.6]}
+  leg:    {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7]}
+  cloth:  {ramp: house-bedding, bands: [-0.3, 0.2, 0.7], priority: 2}
+  cloth2: {ramp: diner-vinyl, bands: [-0.3, 0.1, 0.5], priority: 2}
+  cloth3: {ramp: trailer-plastic, bands: [-0.3, 0.2, 0.7], priority: 2}
+  basket: {ramp: cellar-jug-blue, bands: [-0.3, 0.2, 0.7], priority: 3}
+  jug:    {ramp: retail-detergent, bands: [-0.3, 0.2, 0.7], priority: 3}
+  cap:    {ramp: payphone-sign, bands: [-0.3, 0.2, 0.7], priority: 4}
+
+groups:
+  body: {k: 0.0}
+  bits: {k: 0.0, join: 0.0}
+  top: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: body, mat: top, box: {c: [0, 0.32, 0.44], half: [0.86, 0.26, 0.03], radius: 0.01}}
+  - {group: body, mat: leg, cone: {a: [-0.78, 0.12, 0], b: [-0.78, 0.12, 0.42], r1: 0.02, r2: 0.02}}
+  - {group: body, mat: leg, cone: {a: [-0.78, 0.52, 0], b: [-0.78, 0.52, 0.42], r1: 0.02, r2: 0.02}}
+  - {group: body, mat: leg, cone: {a: [0.78, 0.12, 0], b: [0.78, 0.12, 0.42], r1: 0.02, r2: 0.02}}
+  - {group: body, mat: leg, cone: {a: [0.78, 0.52, 0], b: [0.78, 0.52, 0.42], r1: 0.02, r2: 0.02}}
+  - {group: bits, mat: cloth, box: {c: [-0.5, 0.32, 0.5], half: [0.18, 0.13, 0.03], radius: 0.01}}
+  - {group: bits, mat: cloth, box: {c: [-0.5, 0.32, 0.56], half: [0.18, 0.13, 0.03], radius: 0.01}}
+  - {group: bits, mat: cloth, box: {c: [-0.5, 0.32, 0.62], half: [0.18, 0.13, 0.03], radius: 0.01}}
+  - {group: bits, mat: cloth3, box: {c: [-0.12, 0.32, 0.5], half: [0.15, 0.12, 0.03], radius: 0.01}}
+  - {group: bits, mat: cloth3, box: {c: [-0.12, 0.32, 0.56], half: [0.15, 0.12, 0.03], radius: 0.01}}
+  - group: bits
+    mat: basket
+    box: {c: [0.35, 0.32, 0.56], half: [0.2, 0.15, 0.09]}
+    regions:
+      - {where: "z > 0.6", mat: cloth2}
+  - {group: bits, mat: jug, cone: {a: [0.72, 0.34, 0.47], b: [0.72, 0.34, 0.65], r1: 0.07, r2: 0.07}}
+  - {group: bits, mat: cap, box: {c: [0.72, 0.34, 0.67], half: [0.03, 0.03, 0.02]}}

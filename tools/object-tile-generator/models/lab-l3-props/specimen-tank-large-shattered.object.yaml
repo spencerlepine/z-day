@@ -1,0 +1,12 @@
+# The large specimen tank, shattered (2x2): specimen-tank-shattered stretched to the large tank's plinth —
+# the brute is out. Collides on its footprint (the plinth).
+name: specimen-tank-large-shattered
+description: A large shattered specimen tank, jagged glass stubs round an empty wide plinth, the brute gone, fluid and glass spilt.
+cells: [2, 2]
+collider: bbox
+instances:
+  - include: specimen-tank-shattered.object.yaml
+    foot: [16, 30]
+    box: [26, 8]
+    shadow: {rx: 13, ry: 2, dy: -1}
+    stretch: [1.85, 1.3, 0.94]

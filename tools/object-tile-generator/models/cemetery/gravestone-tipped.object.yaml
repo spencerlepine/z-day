@@ -1,0 +1,8 @@
+# Tipped headstone: gravestone-rounded (same tablet, plinth and collider) heaved over by frost and
+# sinking ground, leaning hard east and settled into the earth. 1x1.
+name: gravestone-tipped
+description: A rounded limestone headstone leaning hard to one side, half sunk into the settling ground.
+cells: [1, 1]
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+instances:
+  - {include: gravestone-rounded.object.yaml, foot: [7, 14], seed: 3, tilt: [12, 32], pivot: [0, 0.2], sink: 0.04}

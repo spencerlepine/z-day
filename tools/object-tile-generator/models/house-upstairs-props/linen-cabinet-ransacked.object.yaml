@@ -1,0 +1,35 @@
+# The linen cabinet ransacked (1x2): linen-cabinet with a door torn off its hinges, the shelves
+# emptied, towels and sheets pulled out onto the floor in front. Same footprint and collider.
+name: linen-cabinet-ransacked
+description: The linen cupboard ransacked, a door torn off, shelves emptied, towels and sheets on the floor.
+cells: [1, 2]
+foot: [8, 30]
+box: [12, 8]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  paint:  {ramp: house-enamel, bands: [-0.3, 0.15, 0.6]}
+  seam:   {ramp: house-enamel, bands: [0.8, 1.1, 1.4], priority: 2}
+  hole:   {ramp: oil_slick, bands: [0.9, 0.95, 0.99], priority: 2}
+  door:   {ramp: house-enamel, bands: [-0.1, 0.35, 0.8], priority: 2}
+  towel:  {ramp: house-bedding, bands: [-0.3, 0.15, 0.6], priority: 3}
+  sheet:  {ramp: sign-trailhead-paper, bands: [-0.3, 0.15, 0.6], priority: 3}
+
+groups:
+  body: {k: 0.0}
+  door: {k: 0.0, join: 0.0}
+  floor: {k: 0.03, join: 0.0}
+
+parts:
+  - group: body
+    mat: paint
+    box: {c: [0, 0.4, 0.7], half: [0.34, 0.18, 0.7], radius: 0.02}
+    regions:
+      - {where: "(y < 0.24) & (x < -0.01) & (x > -0.31) & (z > 0.06) & (z < 1.36)", mat: hole}
+      - {where: "(y < 0.24) & (abs(x) < 0.3) & (z > 1.1) & (z < 1.36)", mat: hole}
+      - {where: "(y < 0.24) & ((z < 0.04) | (abs(z - 1.07) < 0.015))", mat: seam}
+  - {group: door, mat: door, rot: [0, 0, 25], box: {c: [0.36, 0.1, 0.5], half: [0.02, 0.15, 0.48]}}
+  - {group: floor, mat: sheet, ellipsoid: {c: [-0.12, 0.08, 0.06], r: [0.22, 0.12, 0.06]}, noise: {amp: 0.02, freq: 10}}
+  - {group: floor, mat: towel, ellipsoid: {c: [0.1, 0.04, 0.05], r: [0.14, 0.08, 0.05]}, noise: {amp: 0.02, freq: 10, seed: 2}}

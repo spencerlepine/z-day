@@ -1,0 +1,42 @@
+# The office water cooler (1x2): a yellowed-white floor-standing cooler cabinet with red and blue taps,
+# a half-full blue five-gallon jug upturned on top, a paper-cone dispenser on its side. Stands against
+# a wall. Collides on its foot. Damaged twin water-cooler-tipped.
+name: water-cooler
+description: An office water cooler, a half-full blue jug upturned on top, red and blue taps.
+cells: [1, 2]
+foot: [8, 30]
+box: [12, 11]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  cab:   {ramp: house-enamel, bands: [-0.3, 0.15, 0.6]}
+  panel: {ramp: house-enamel, bands: [-0.6, -0.3, 0.2], priority: 2}
+  tapr:  {ramp: fire-hydrant-red, bands: [-0.3, 0.2, 0.7], priority: 3}
+  tapb:  {ramp: payphone-sign, bands: [-0.3, 0.2, 0.7], priority: 3}
+  drip:  {ramp: trash-can-bag, bands: [-0.3, 0.2, 0.7], priority: 3}
+  jug:   {ramp: cellar-jug-blue, bands: [-0.3, 0.2, 0.7], priority: 2}
+  water: {ramp: cellar-jug-blue, bands: [-0.7, -0.4, 0.1], priority: 3}
+  cups:  {ramp: house-porcelain, bands: [-0.3, 0.2, 0.7], priority: 3}
+  crack: {ramp: trash-can-bag, bands: [-0.3, 0.2, 0.7], priority: 4}
+  stain: {ramp: utility-water, bands: [-0.4, 0.3], priority: 1}
+
+groups:
+  body: {k: 0.0}
+  bits: {k: 0.0, join: 0.0}
+  top: {k: 0.0, join: 0.0}
+
+parts:
+  - group: body
+    mat: cab
+    box: {c: [0, 0.36, 0.48], half: [0.22, 0.22, 0.48], radius: 0.02}
+    regions:
+      - {where: "(y < 0.15) & (z > 0.62) & (z < 0.86)", mat: panel}
+  - {group: bits, mat: tapr, box: {c: [-0.08, 0.13, 0.76], half: [0.03, 0.03, 0.03]}}
+  - {group: bits, mat: tapb, box: {c: [0.08, 0.13, 0.76], half: [0.03, 0.03, 0.03]}}
+  - {group: bits, mat: drip, box: {c: [0, 0.12, 0.64], half: [0.15, 0.04, 0.012]}}
+  - {group: bits, mat: jug, cone: {a: [0, 0.36, 0.98], b: [0, 0.36, 1.32], r1: 0.17, r2: 0.17}}
+  - {group: bits, mat: jug, cone: {a: [0, 0.36, 0.96], b: [0, 0.36, 0.99], r1: 0.06, r2: 0.17}}
+  - {group: bits, mat: water, cone: {a: [0, 0.36, 0.98], b: [0, 0.36, 1.14], r1: 0.168, r2: 0.168}}
+  - {group: bits, mat: cups, cone: {a: [0.24, 0.3, 0.6], b: [0.24, 0.3, 0.86], r1: 0.03, r2: 0.03}}

@@ -1,0 +1,57 @@
+# The tape drive smashed (1x2): tape-drive with its window kicked in, the top reel torn off its spindle,
+# the bottom one unspooled — a long loop of magnetic tape spilling down the front into a tangle on the
+# floor — and the control panel dead. Same footprint and collider.
+name: tape-drive-smashed
+description: A beige mainframe tape drive smashed, its window kicked in, one reel gone, tape spilling down into a tangle on the floor.
+cells: [1, 2]
+foot: [8, 30]
+box: [12, 9]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  case:   {ramp: house-enamel, bands: [-0.3, 0.15, 0.6]}
+  seam:   {ramp: house-grime, bands: [-0.3, 0.15, 0.6], priority: 2}
+  hollow: {ramp: oil_slick, bands: [0.9, 0.95, 0.99], priority: 2}
+  shard:  {ramp: bench-bus-stop-glass, bands: [-0.3, 0.2, 0.7], priority: 3}
+  reel:   {ramp: church-pipe, bands: [-0.5, -0.1, 0.4], priority: 3}
+  tape:   {ramp: oil_rim, bands: [-0.2, 0.5], priority: 4}
+  hub:    {ramp: radio-panel, bands: [-0.3, 0.2, 0.7], priority: 5}
+  panel:  {ramp: house-plastic, bands: [-0.3, 0.15, 0.6], priority: 2}
+  dead:   {ramp: house-screen, bands: [-0.5, 0.0, 0.5], priority: 4}
+
+groups:
+  body: {k: 0.0}
+  reels: {k: 0.0, join: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  - group: body
+    mat: case
+    box: {c: [0, 0.4, 0.82], half: [0.32, 0.22, 0.82], radius: 0.02}
+    regions:
+      - {where: "(y < 0.2) & (abs(x) < 0.27) & (z > 0.92) & (z < 1.56)", mat: hollow}
+      - {where: "(y < 0.2) & (abs(x) < 0.27) & (z > 0.92) & (z < 1.56) & (np.abs(np.sin(x * 37) + np.cos(z * 29)) > 1.45)", mat: shard}
+      - {where: "(y < 0.2) & (z < 0.2) & (np.floor(z * 40) % 2 == 0) & (abs(x) < 0.24)", mat: seam}
+      - {where: "(y < 0.2) & (abs(z - 0.86) < 0.012)", mat: seam}
+  # bare top spindle, the bottom reel left nearly empty
+  - {group: reels, mat: hub, ellipsoid: {c: [0, 0.18, 1.39], r: [0.04, 0.02, 0.04]}}
+  - group: reels
+    mat: reel
+    ellipsoid: {c: [0.02, 0.175, 1.09], r: [0.16, 0.02, 0.15]}
+    regions:
+      - {where: "((x - 0.02) ** 2 + (z - 1.09) ** 2) < 0.0012", mat: hub}
+  # loops of tape spilling down the front to the floor
+  - {group: bits, mat: tape, cone: {a: [0.06, 0.15, 1.0], b: [0.16, 0.14, 0.62], r1: 0.016, r2: 0.016}}
+  - {group: bits, mat: tape, cone: {a: [0.16, 0.14, 0.62], b: [0.04, 0.12, 0.3], r1: 0.016, r2: 0.016}}
+  - {group: bits, mat: tape, cone: {a: [0.04, 0.12, 0.3], b: [0.14, 0.08, 0.03], r1: 0.016, r2: 0.016}}
+  - {group: bits, mat: tape, cone: {a: [-0.08, 0.15, 0.98], b: [-0.18, 0.12, 0.5], r1: 0.014, r2: 0.014}}
+  - {group: bits, mat: tape, cone: {a: [-0.18, 0.12, 0.5], b: [-0.12, 0.08, 0.03], r1: 0.014, r2: 0.014}}
+  - {group: bits, mat: tape, ellipsoid: {c: [0.0, 0.08, 0.03], r: [0.24, 0.06, 0.025]}, noise: {amp: 0.012, freq: 18}}
+  # dead control panel
+  - group: bits
+    mat: panel
+    box: {c: [0, 0.17, 0.62], half: [0.24, 0.015, 0.14]}
+    regions:
+      - {where: "(y < 0.17) & (abs(x + 0.06) < 0.13) & (abs(z - 0.68) < 0.04)", mat: dead}

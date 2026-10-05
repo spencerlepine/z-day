@@ -1,0 +1,42 @@
+# The decon shower gantry (2x2): the airlock's walk-through decontamination station, two galvanised
+# posts carrying an overhead spray bar across a long grated drain pan, three rose heads hanging off the
+# bar, a yellow valve wheel on the west post and a hazard-striped kick plate along the pan's south lip.
+# Collides on the pan. Base for decon-gantry-broken-horizontal.
+name: decon-gantry-horizontal
+description: An overhead decon shower gantry, three spray heads on a bar between two posts over a long grated drain pan.
+cells: [2, 2]
+foot: [16, 30]
+box: [28, 8]
+shadow: {rx: 13, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.08, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+materials:
+  pan:    {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7]}
+  grate:  {ramp: cabin-iron, bands: [-0.3, 0.2, 0.7], priority: 2}
+  stripe: {ramp: fire-hydrant-yellow, bands: [-0.3, 0.2, 0.7], priority: 3}
+  black:  {ramp: oil_slick, bands: [-0.3, 0.2, 0.9], priority: 3}
+  pipe:   {ramp: chain-link-steel, bands: [-0.4, 0.1, 0.6]}
+  head:   {ramp: payphone-steel, bands: [-0.5, 0.0, 0.5], priority: 2}
+  valve:  {ramp: fire-hydrant-yellow, bands: [-0.3, 0.2, 0.7], priority: 3}
+
+groups:
+  pan: {k: 0.0}
+  frame: {k: 0.02, join: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  - group: pan
+    mat: pan
+    box: {c: [0, 0.3, 0.03], half: [0.92, 0.28, 0.03], radius: 0.01}
+    regions:
+      - {where: "(z > 0.05) & (abs(x) < 0.84) & (abs(y - 0.32) < 0.18) & (np.floor(x * 20) % 2 == 0)", mat: grate}
+      - {where: "(y < 0.06) & (np.floor((x + z) * 8) % 2 == 0)", mat: stripe}
+      - {where: "(y < 0.06) & (np.floor((x + z) * 8) % 2 == 1)", mat: black}
+  - {group: frame, mat: pipe, cone: {a: [-0.82, 0.48, 0.05], b: [-0.82, 0.48, 1.45], r1: 0.05, r2: 0.05}}
+  - {group: frame, mat: pipe, cone: {a: [0.82, 0.48, 0.05], b: [0.82, 0.48, 1.45], r1: 0.05, r2: 0.05}}
+  - {group: frame, mat: pipe, cone: {a: [-0.82, 0.48, 1.45], b: [0.82, 0.48, 1.45], r1: 0.05, r2: 0.05}}
+  - {group: bits, mat: head, cone: {a: [-0.5, 0.42, 1.42], b: [-0.5, 0.32, 1.32], r1: 0.04, r2: 0.1}}
+  - {group: bits, mat: head, cone: {a: [0, 0.42, 1.42], b: [0, 0.32, 1.32], r1: 0.04, r2: 0.1}}
+  - {group: bits, mat: head, cone: {a: [0.5, 0.42, 1.42], b: [0.5, 0.32, 1.32], r1: 0.04, r2: 0.1}}
+  - {group: bits, mat: valve, rot: [90, 0, 0], cone: {a: [-0.82, 0.4, 0.8], b: [-0.82, 0.38, 0.8], r1: 0.12, r2: 0.12}}

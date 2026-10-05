@@ -1,0 +1,37 @@
+# An interior floor trapdoor, shut (the `trapdoor` interactable, INTACT): a square plank lid set flush in
+# the floor inside a dark timber frame, iron strap hinges along its north edge and a rusted pull ring.
+# MULTI-LEVEL link to the level below (`CONFIG.interiors.levels` in tools/seed-map-generator).
+# Walk-over: `box: null`, so it blocks nothing while shut — opening it is what makes it a way down.
+name: trapdoor-closed
+description: A plank trapdoor set flush in the floor, iron hinges and a pull ring, shut.
+cells: [1, 1]
+foot: [8, 15]
+box: null
+shadow: null
+seed: 1
+render: {margin: 1, depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+materials:
+  frame: {ramp: telephone-pole-creosote}
+  plank: {ramp: cabin-pine}
+  seam:  {ramp: campfire-char, bands: [9, 9, 9], priority: 2}
+  iron:  {ramp: cabin-iron, bands: [-0.2, 0.3, 0.8], priority: 3}
+  rust:  {ramp: lamp_post_rust, bands: [-0.3, 0.2, 0.7], priority: 4}
+
+groups:
+  frame: {k: 0.0}
+  lid: {k: 0.0, join: 0.0}
+  fit: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: frame, mat: frame, box: {c: [0, 0.72, 0.012], half: [0.43, 0.64, 0.012], radius: 0.006}}
+  - group: lid
+    mat: plank
+    box: {c: [0, 0.72, 0.03], half: [0.35, 0.54, 0.012], radius: 0.004}
+    noise: {amp: 0.003, freq: 11}
+    regions:
+      - {where: "abs(abs(x) - 0.12) < 0.022", mat: seam}
+  - {group: fit, mat: iron, box: {c: [-0.2, 1.1, 0.045], half: [0.06, 0.14, 0.006]}}
+  - {group: fit, mat: iron, box: {c: [0.2, 1.1, 0.045], half: [0.06, 0.14, 0.006]}}
+  - {group: fit, mat: iron, ellipsoid: {c: [0, 0.36, 0.046], r: [0.09, 0.07, 0.012]}}
+  - {group: fit, mat: rust, ellipsoid: {c: [0, 0.36, 0.05], r: [0.045, 0.035, 0.012]}}

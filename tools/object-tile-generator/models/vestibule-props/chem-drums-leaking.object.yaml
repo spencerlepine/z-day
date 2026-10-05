@@ -1,0 +1,37 @@
+# The decon chemical drums leaking (1x1): chem-drums with the east drum tipped over on its side, its
+# bung knocked out and a sickly olive chemical slick spreading across the floor; the west drum dented.
+# Same footprint and collider.
+name: chem-drums-leaking
+description: Two decon solution drums, one tipped over and leaking a sickly olive chemical slick across the floor.
+cells: [1, 1]
+foot: [8, 14]
+box: [14, 7]
+shadow: {rx: 7, ry: 2, dy: -1}
+seed: 2
+render: {margin: 1, depth_jump: 0.08, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+materials:
+  drum:  {ramp: fire-hydrant-yellow, bands: [-0.3, 0.2, 0.7]}
+  band:  {ramp: oil_slick, bands: [-0.3, 0.2, 0.9], priority: 2}
+  cap:   {ramp: payphone-steel, bands: [-0.5, 0.0, 0.5], priority: 3}
+  slick: {ramp: pipe-sludge, bands: [-0.3, 0.3, 0.9]}
+
+groups:
+  slick: {k: 0.0}
+  a: {k: 0.0, join: 0.0}
+  b: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: slick, mat: slick, ellipsoid: {c: [0.04, 0.16, 0.0], r: [0.26, 0.11, 0.012]}, noise: {amp: 0.03, freq: 9, seed: 4}}
+  - group: a
+    mat: drum
+    cone: {a: [-0.2, 0.32, 0.0], b: [-0.2, 0.32, 0.42], r1: 0.17, r2: 0.17}
+    noise: {amp: 0.015, freq: 8, seed: 2}
+    regions:
+      - {where: "abs(z - 0.22) < 0.05", mat: band}
+  - {group: a, mat: cap, cone: {a: [-0.25, 0.32, 0.42], b: [-0.25, 0.32, 0.46], r1: 0.04, r2: 0.04}}
+  - group: b
+    mat: drum
+    cone: {a: [-0.02, 0.36, 0.13], b: [0.18, 0.32, 0.13], r1: 0.13, r2: 0.13}
+    regions:
+      - {where: "abs(x - 0.1) < 0.035", mat: band}

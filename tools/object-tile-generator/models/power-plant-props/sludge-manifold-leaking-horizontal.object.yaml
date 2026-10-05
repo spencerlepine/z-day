@@ -1,0 +1,50 @@
+# The sludge pipe manifold leaking (2x1): sludge-manifold-horizontal rusted through — a riser snapped
+# off and its wheel on the floor, the sight tube shattered, glowing green sludge weeping from a split
+# in the header and pooling under it. Same footprint and collider.
+name: sludge-manifold-leaking-horizontal
+description: The sludge header rusted through, a riser snapped off, the sight tube shattered and glowing green sludge weeping from a split into a pool beneath.
+cells: [2, 1]
+foot: [16, 14]
+box: [28, 6]
+shadow: {rx: 13, ry: 2, dy: -1}
+seed: 2
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  pipe:   {ramp: trash-can-steel, bands: [-0.3, 0.2, 0.7]}
+  flange: {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 2}
+  iron:   {ramp: cabin-iron, bands: [-0.5, 0.0, 0.5]}
+  band:   {ramp: power-drum-yellow, bands: [-0.3, 0.15, 0.6], priority: 2}
+  wheel:  {ramp: fire-hydrant-red, bands: [-0.3, 0.2, 0.7], priority: 3}
+  glow:   {ramp: power-sludge-glow, bands: [-0.6, -0.2, 0.2], priority: 4}
+  rust:   {ramp: lamp_post_rust, bands: [-0.3, 0.2, 0.7], priority: 1.5}
+
+groups:
+  floor: {k: 0.0}
+  base: {k: 0.0, join: 0.0}
+  pipe: {k: 0.0, join: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: floor, mat: glow, ellipsoid: {c: [0.0, 0.14, 0.0], r: [0.5, 0.12, 0.012]}, noise: {amp: 0.03, freq: 8}}
+  - {group: base, mat: iron, box: {c: [-0.55, 0.24, 0.08], half: [0.06, 0.16, 0.08]}}
+  - {group: base, mat: iron, box: {c: [0.45, 0.24, 0.08], half: [0.06, 0.16, 0.08]}}
+  - group: pipe
+    mat: pipe
+    cone: {a: [-0.78, 0.24, 0.26], b: [0.62, 0.24, 0.26], r1: 0.12, r2: 0.12}
+    regions:
+      - {where: "abs(x + 0.2) < 0.05", mat: band}
+      - {where: "z < 0.24 + 0.05 * np.sin(x * 19.0)", mat: rust}
+      - {where: "(abs(x - 0.05) < 0.1) & (y < 0.16) & (abs(z - 0.26 - 0.03 * np.sin(x * 60)) < 0.025)", mat: glow}
+  - {group: pipe, mat: flange, ellipsoid: {c: [-0.8, 0.24, 0.26], r: [0.03, 0.16, 0.16]}}
+  # three risers with valve wheels
+  - {group: pipe, mat: pipe, cone: {a: [-0.6, 0.26, 0.3], b: [-0.6, 0.26, 0.56], r1: 0.06, r2: 0.06}}
+  - {group: pipe, mat: pipe, cone: {a: [-0.15, 0.26, 0.3], b: [-0.15, 0.26, 0.4], r1: 0.06, r2: 0.06}}
+  - {group: pipe, mat: pipe, cone: {a: [0.3, 0.26, 0.3], b: [0.3, 0.26, 0.56], r1: 0.06, r2: 0.06}}
+  - {group: bits, mat: wheel, ellipsoid: {c: [-0.6, 0.26, 0.6], r: [0.13, 0.11, 0.025]}}
+  - {group: bits, mat: wheel, rot: [0, 0, 20], ellipsoid: {c: [-0.4, 0.06, 0.04], r: [0.13, 0.08, 0.025]}}
+  - {group: bits, mat: wheel, ellipsoid: {c: [0.3, 0.26, 0.6], r: [0.13, 0.11, 0.025]}}
+  # the sight tube on the east end
+  - {group: pipe, mat: flange, box: {c: [0.72, 0.24, 0.26], half: [0.1, 0.1, 0.1], radius: 0.02}}
+  - {group: bits, mat: glow, cone: {a: [0.76, 0.2, 0.3], b: [0.76, 0.2, 0.4], r1: 0.035, r2: 0.035}}
+  - {group: bits, mat: glow, cone: {a: [0.8, 0.16, 0.34], b: [0.84, 0.1, 0.04], r1: 0.025, r2: 0.03}}

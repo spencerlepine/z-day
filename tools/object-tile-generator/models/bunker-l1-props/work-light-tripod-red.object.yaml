@@ -1,0 +1,39 @@
+# The jerry-rigged corridor emergency light on battery (1x2, 1x1 footprint): work-light-tripod with a red gel
+# taped over the lens, glowing dim red (static glow). Same footprint and collider.
+name: work-light-tripod-red
+description: The jerry-rigged tripod work light glowing dim red through a gel taped over its lens.
+cells: [1, 2]
+foot: [8, 29]
+box: [6, 4]
+shadow: {rx: 6, ry: 2.5, dy: -1}
+seed: 1
+render: {depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  leg:   {ramp: station-steel, bands: [-0.3, 0.2, 0.7]}
+  head:  {ramp: fire-hydrant-yellow, bands: [-0.4, 0.05, 0.55]}
+  rim:   {ramp: radio-panel, bands: [-0.3, 0.2, 0.7], priority: 2}
+  lens:  {ramp: comms-led-red, bands: [-0.5, 0.2], priority: 3}
+  cable: {ramp: tire-single-rubber, bands: [-0.2, 0.3, 0.8]}
+  tape:  {ramp: house-enamel, bands: [-0.3, 0.15, 0.6], priority: 3}
+
+groups:
+  legs: {k: 0.0}
+  head: {k: 0.0, join: 0.0}
+  lens: {k: 0.0, join: 0.0}
+
+parts:
+  # splayed steel tripod, a telescoping mast taped at the joint
+  - {group: legs, mat: leg, cone: {a: [0, 0.02, 0.45], b: [-0.3, 0.16, 0.0], r1: 0.045, r2: 0.045}}
+  - {group: legs, mat: leg, cone: {a: [0, 0.02, 0.45], b: [0.3, 0.16, 0.0], r1: 0.045, r2: 0.045}}
+  - {group: legs, mat: leg, cone: {a: [0, 0.02, 0.45], b: [0, -0.16, 0.0], r1: 0.045, r2: 0.045}}
+  - {group: legs, mat: leg, cone: {a: [0, 0.02, 0.4], b: [0, 0.02, 1.02], r1: 0.05, r2: 0.045}}
+  - {group: legs, mat: tape, cone: {a: [0, 0.02, 0.62], b: [0, 0.02, 0.7], r1: 0.06, r2: 0.06}}
+  # the boxy yellow work-light head on its yoke, lens facing south
+  - {group: head, mat: head, rot: [-15, 0, 0], box: {c: [0, 0.04, 1.12], half: [0.2, 0.12, 0.15], radius: 0.03}}
+  - {group: head, mat: rim, rot: [-15, 0, 0], box: {c: [0, -0.08, 1.12], half: [0.21, 0.03, 0.16], radius: 0.02}}
+  - {group: lens, mat: lens, rot: [-15, 0, 0], box: {c: [0, -0.1, 1.12], half: [0.16, 0.025, 0.11], radius: 0.015}}
+  # the cable taped down the mast to a splice on the floor
+  - {group: legs, mat: cable, cone: {a: [0.08, 0.14, 1.02], b: [0.08, 0.1, 0.5], r1: 0.028, r2: 0.028}}
+  - {group: legs, mat: cable, cone: {a: [0.08, 0.1, 0.5], b: [0.32, 0.36, 0.02], r1: 0.028, r2: 0.028}}
+  - {group: legs, mat: tape, box: {c: [0.34, 0.38, 0.03], half: [0.06, 0.04, 0.03], radius: 0.01}}

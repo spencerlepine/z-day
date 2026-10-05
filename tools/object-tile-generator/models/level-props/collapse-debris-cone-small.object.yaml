@@ -1,0 +1,36 @@
+# A small collapse debris cone (1x1): collapse-debris-cone's little sibling, a steep drift of pale
+# plaster dust under a couple of broken floor-slab chunks and a rebar stub, where a patch of ceiling
+# came through. Blocks its cell. Generic.
+name: collapse-debris-cone-small
+description: A small steep heap of fallen floor-slab chunks and pale plaster dust, a stub of rebar sticking out.
+cells: [1, 1]
+foot: [8, 14]
+box: [13, 6]
+shadow: {rx: 7, ry: 2, dy: -2}
+seed: 7
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.9, threshold: 0.3}}
+
+materials:
+  dust:  {ramp: ruin-dust, bands: [-0.3, 0.1, 0.5]}
+  grit:  {ramp: jersey_barrier_grime, bands: [-0.3, 0.2, 0.7]}
+  conc:  {ramp: jersey_barrier_concrete, bands: [-0.2, 0.25, 0.7]}
+  brk:   {ramp: ruin-break, bands: [0.0, 0.5], priority: 2}
+  rebar: {ramp: lamp_post_rust, bands: [-0.3, 0.2, 0.7], priority: 3}
+
+groups:
+  mound: {k: 0.06}
+  a: {k: 0.0, join: 0.0}
+  b: {k: 0.0, join: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: mound, mat: dust, cone: {a: [0, 0.3, -0.12], b: [0.02, 0.32, 0.26], r1: 0.38, r2: 0.06}, noise: {amp: 0.035, freq: 9, seed: 1},
+     regions: [{where: "np.sin(x*14 + y*8) * np.sin(y*12 - x*6) > 0.45", mat: grit}]}
+  - group: a
+    mat: conc
+    rot: [25, 20, -25]
+    box: {c: [-0.1, 0.36, 0.24], half: [0.17, 0.06, 0.12], radius: 0.02}
+    noise: {amp: 0.015, freq: 9, seed: 2}
+    regions: [{where: "z > 0.31", mat: brk}]
+  - {group: b, mat: conc, rot: [-15, 30, 15], box: {c: [0.22, 0.15, 0.07], half: [0.11, 0.09, 0.07], radius: 0.02}, regions: [{where: "x > 0.28", mat: brk}]}
+  - {group: bits, mat: rebar, cone: {a: [0.06, 0.34, 0.3], b: [0.2, 0.42, 0.5], r1: 0.035, r2: 0.035}}

@@ -1,0 +1,16 @@
+# Open grave (1x2): open-grave-horizontal turned north-south, the spoil heap down its side.
+# Collides on the pit and heap.
+name: open-grave-vertical
+description: A freshly dug grave, its dark pit open beside a heap of wet spoil with a rusted shovel left standing in it.
+cells: [1, 2]
+foot: [8, 29]
+box: [14, 17]
+render: {margin: 1, depth_jump: 0.08, inner_lines: selout, ao: {strength: 0.8, threshold: 0.3}}
+instances:
+  - include: open-grave-horizontal.object.yaml
+    foot: [8, 29]
+    turn: 90
+    pivot: [-0.21, 0.71]
+    scale: 0.88
+    box: [14, 17]
+    shadow: {rx: 7, ry: 8, dy: -8}

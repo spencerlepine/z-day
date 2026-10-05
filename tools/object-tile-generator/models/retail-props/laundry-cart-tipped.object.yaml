@@ -1,0 +1,33 @@
+# The laundromat laundry cart (1x1), tipped: the cart of laundry-cart knocked onto its side, its clothes
+# spilled across the floor. Same footprint and collider.
+name: laundry-cart-tipped
+description: A tipped-over wire laundry cart, clothes spilled on the floor.
+cells: [1, 1]
+foot: [8, 15]
+box: [12, 5]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  wire:   {ramp: payphone-steel, bands: [-0.3, 0.3, 0.9]}
+  hole:   {ramp: trash-can-bag, bands: [-0.6, -0.2, 0.3], priority: 2}
+  wheel:  {ramp: trash-can-bag, bands: [-0.3, 0.2, 0.7], priority: 3}
+  cloth:  {ramp: house-bedding, bands: [-0.3, 0.2, 0.7], priority: 3}
+  cloth2: {ramp: diner-vinyl, bands: [-0.3, 0.1, 0.5], priority: 3}
+
+groups:
+  body: {k: 0.0}
+  bits: {k: 0.0, join: 0.0}
+  top: {k: 0.0, join: 0.0}
+
+parts:
+  - group: body
+    mat: wire
+    box: {c: [0, 0.35, 0.16], half: [0.3, 0.2, 0.16]}
+    regions:
+      - {where: "(z > 0.04) & (z < 0.28) & (y < 0.18)", mat: hole}
+  - {group: bits, mat: wire, cone: {a: [-0.3, 0.6, 0.06], b: [0.3, 0.6, 0.06], r1: 0.015, r2: 0.015}}
+  - {group: bits, mat: cloth, ellipsoid: {c: [-0.12, 0.1, 0.04], r: [0.2, 0.08, 0.04]}}
+  - {group: bits, mat: cloth2, ellipsoid: {c: [0.18, 0.12, 0.04], r: [0.14, 0.07, 0.04]}}
+  - {group: bits, mat: wheel, ellipsoid: {c: [0.32, 0.6, 0.06], r: [0.03, 0.03, 0.03]}}

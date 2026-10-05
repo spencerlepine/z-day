@@ -1,0 +1,43 @@
+# The bookshelf picked over (1x2): bookshelf with most books gone, a few left standing or leaning,
+# one lying flat, two dropped on the floor in front. Same footprint and collider.
+name: bookshelf-sparse
+description: The veneer bookcase picked over, a few books leaning on bare shelves and two dropped in front.
+cells: [1, 2]
+foot: [8, 31]
+box: [14, 8]
+shadow: {rx: 6.5, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  wood:   {ramp: house-veneer, bands: [-0.3, 0.2, 0.8]}
+  back:   {ramp: house-veneer, bands: [0.9, 1.2, 1.5]}
+  trim:   {ramp: church-oak, bands: [-0.3, 0.2, 0.7], priority: 2}
+  red:    {ramp: motel-luggage, bands: [-0.3, 0.2, 0.7], priority: 3}
+  olive:  {ramp: shipping-container-olive, bands: [-0.3, 0.2, 0.7], priority: 3}
+  tan:    {ramp: humvee-tan, bands: [-0.3, 0.2, 0.7], priority: 3}
+  navy:   {ramp: military-flag-navy, bands: [-0.3, 0.2, 0.7], priority: 3}
+  paper:  {ramp: sign-trailhead-paper, bands: [-0.3, 0.2, 0.7], priority: 4}
+
+groups:
+  frame: {k: 0.0}
+  books: {k: 0.0, join: 0.0}
+  spill: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: frame, mat: back, box: {c: [0, 0.56, 0.62], half: [0.36, 0.02, 0.6]}}
+  - {group: frame, mat: wood, box: {c: [-0.375, 0.41, 0.62], half: [0.025, 0.17, 0.62]}}
+  - {group: frame, mat: wood, box: {c: [0.375, 0.41, 0.62], half: [0.025, 0.17, 0.62]}}
+  - {group: frame, mat: trim, box: {c: [0, 0.41, 0.035], half: [0.36, 0.17, 0.035]}}
+  - {group: frame, mat: wood, box: {c: [0, 0.41, 0.36], half: [0.36, 0.17, 0.03]}}
+  - {group: frame, mat: wood, box: {c: [0, 0.41, 0.66], half: [0.36, 0.17, 0.03]}}
+  - {group: frame, mat: wood, box: {c: [0, 0.41, 0.96], half: [0.36, 0.17, 0.03]}}
+  - {group: frame, mat: wood, box: {c: [0, 0.4, 1.25], half: [0.4, 0.19, 0.03], radius: 0.01}}
+  - {group: books, mat: red, box: {c: [-0.29, 0.4, 0.18], half: [0.05, 0.12, 0.11]}}
+  - {group: books, mat: olive, rot: [0, 25, 0], box: {c: [-0.17, 0.4, 0.17], half: [0.04, 0.12, 0.1]}}
+  - {group: books, mat: tan, box: {c: [0.22, 0.4, 0.4], half: [0.11, 0.1, 0.03]}}
+  - {group: books, mat: navy, box: {c: [0.28, 0.4, 0.80], half: [0.05, 0.12, 0.12]}}
+  - {group: books, mat: red, rot: [0, -20, 0], box: {c: [0.16, 0.4, 0.79], half: [0.04, 0.12, 0.11]}}
+  - {group: books, mat: tan, box: {c: [-0.25, 0.4, 1.08], half: [0.08, 0.12, 0.10]}}
+  - {group: spill, mat: olive, rot: [0, 0, 20], box: {c: [0.1, 0.12, 0.025], half: [0.09, 0.07, 0.025]}}
+  - {group: spill, mat: paper, rot: [0, 0, -15], box: {c: [-0.15, 0.1, 0.012], half: [0.11, 0.07, 0.012]}}

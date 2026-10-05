@@ -1,0 +1,60 @@
+# The church bell, fallen (2x2): church-bell's frame still standing, but the oak headstock snapped in
+# two (one half hanging off the west trestle's top beam, the other on the planks) and the bell down
+# on its side between the sills, mouth to the east, a crack running up its waist. Collides on the
+# frame's footprint.
+name: church-bell-fallen
+description: A verdigris-bronze church bell fallen from its broken headstock, cracked and tipped on its side on the belfry planks.
+cells: [2, 2]
+foot: [16, 29]
+box: [28, 10]
+shadow: {rx: 12, ry: 3, dy: -5}
+seed: 1
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  frame:  {ramp: farm-fence-stake, bands: [-0.3, 0.15, 0.6]}
+  oak:    {ramp: church-oak, bands: [-0.3, 0.15, 0.6]}
+  split:  {ramp: cut_wood, bands: [-0.3, 0.4], priority: 2}
+  bell:   {ramp: crypt-verdigris, bands: [-0.3, 0.15, 0.6]}
+  bronze: {ramp: church-brass, bands: [-0.3, 0.15, 0.6], priority: 2}
+  iron:   {ramp: cabin-iron, bands: [-0.3, 0.15, 0.6], priority: 3}
+  dark:   {ramp: grave-pit, bands: [9, 9], priority: 4}
+
+groups:
+  frame: {k: 0.0}
+  stock: {k: 0.0, join: 0.0}
+  bell: {k: 0.03, join: 0.0}
+  mouth: {k: 0.0, join: 0.0}
+  wheel: {k: 0.0, join: 0.0}
+
+parts:
+  # the frame, as church-bell's
+  - {group: frame, mat: frame, box: {c: [-0.84, 0.5, 0.06], half: [0.09, 0.42, 0.06]}}
+  - {group: frame, mat: frame, box: {c: [0.84, 0.5, 0.06], half: [0.09, 0.42, 0.06]}}
+  - {group: frame, mat: frame, box: {c: [-0.84, 0.5, 0.78], half: [0.08, 0.08, 0.72]}}
+  - {group: frame, mat: frame, box: {c: [0.84, 0.5, 0.78], half: [0.08, 0.08, 0.72]}}
+  - {group: frame, mat: frame, cone: {a: [-0.84, 0.14, 0.12], b: [-0.84, 0.46, 0.9], r1: 0.05, r2: 0.05}}
+  - {group: frame, mat: frame, cone: {a: [-0.84, 0.86, 0.12], b: [-0.84, 0.54, 0.9], r1: 0.05, r2: 0.05}}
+  - {group: frame, mat: frame, cone: {a: [0.84, 0.14, 0.12], b: [0.84, 0.46, 0.9], r1: 0.05, r2: 0.05}}
+  - {group: frame, mat: frame, cone: {a: [0.84, 0.86, 0.12], b: [0.84, 0.54, 0.9], r1: 0.05, r2: 0.05}}
+  - {group: frame, mat: frame, box: {c: [-0.84, 0.5, 1.52], half: [0.1, 0.3, 0.07]}}
+  - {group: frame, mat: frame, box: {c: [0.84, 0.5, 1.52], half: [0.1, 0.3, 0.07]}}
+  # the snapped headstock: the west half hanging off its bearing, the east half on the floor
+  - {group: stock, mat: oak, rot: [-48, 0, 0], box: {c: [-0.52, 0.6, 1.14], half: [0.4, 0.11, 0.08], radius: 0.01}, regions: [{where: "x > -0.25", mat: split}]}
+  - {group: stock, mat: oak, rot: [0, 18, 0], box: {c: [0.36, 0.78, 0.08], half: [0.36, 0.11, 0.08], radius: 0.01}, regions: [{where: "x < 0.06", mat: split}]}
+  - {group: stock, mat: iron, rot: [0, 18, 0], box: {c: [0.2, 0.78, 0.12], half: [0.025, 0.12, 0.09]}}
+  # the bell on its side, mouth east, cracked up the waist
+  - group: bell
+    mat: bell
+    cone: {a: [0.26, 0.27, 0.42], b: [-0.26, 0.63, 0.36], r1: 0.38, r2: 0.25}
+    regions:
+      - {where: "abs(x * 0.82 - (y - 0.45) * 0.57 + 0.15) < 0.025", mat: bronze}
+      - {where: "(x * 0.82 - (y - 0.45) * 0.57 > 0.33) & ((x * 0.57 + (y - 0.45) * 0.82) ** 2 + (z - 0.42) ** 2 < 0.1)", mat: dark}
+      - {where: "(abs(x * 0.57 + (y - 0.45) * 0.82 - 0.04 * np.sin((x * 0.82 - (y - 0.45) * 0.57) * 30)) < 0.022) & (x * 0.82 - (y - 0.45) * 0.57 > -0.08) & (z > 0.5)", mat: dark}
+  - {group: bell, mat: bell, rot: [0, -35, 0], ellipsoid: {c: [0.29, 0.25, 0.44], r: [0.08, 0.47, 0.43]}, regions: [{where: "(x * 0.82 - (y - 0.45) * 0.57 > 0.33) & ((x * 0.57 + (y - 0.45) * 0.82) ** 2 + (z - 0.42) ** 2 < 0.1)", mat: dark}]}
+  - {group: bell, mat: bell, op: subtract, rot: [0, -35, 0], box: {c: [0.66, -0.01, 0.44], half: [0.3, 0.6, 0.6]}}
+  - {group: mouth, mat: dark, rot: [0, -35, 0], ellipsoid: {c: [0.31, 0.23, 0.44], r: [0.03, 0.38, 0.35]}}
+  - {group: bell, mat: bell, rot: [0, -35, 0], ellipsoid: {c: [-0.29, 0.65, 0.36], r: [0.12, 0.25, 0.25]}}
+  # the rope wheel fallen flat against the east trestle
+  - {group: wheel, mat: oak, rot: [0, 0, 70], ellipsoid: {c: [0.56, 0.84, 0.2], r: [0.3, 0.05, 0.3]}}
+  - {group: wheel, mat: oak, op: subtract, rot: [0, 0, 70], ellipsoid: {c: [0.56, 0.84, 0.2], r: [0.2, 0.12, 0.2]}}

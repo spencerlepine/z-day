@@ -1,0 +1,39 @@
+# A '90s cast-iron street manhole, shut (the `manhole` interactable, INTACT; also placed as flat
+# street decor on the `decals` sheet). A round dark iron cover with a grid of raised bosses, a
+# raised rim and two pick holes, seated in a ring of grimy concrete, flush with the road.
+# Walk-over: `box: null`.
+name: manhole-closed
+description: A round cast-iron manhole cover with raised bosses, flush in a ring of concrete.
+cells: [1, 1]
+foot: [8, 15]
+box: null
+shadow: null    # flush with the ground
+seed: 1
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+materials:
+  ring:  {ramp: jersey_barrier_grime, bands: [-0.3, 0.2, 0.7]}
+  iron:  {ramp: stone_dark, bands: [0.5, 0.8, 0.98]}
+  boss:  {ramp: stone_dark, bands: [-0.3, 0.2, 0.7], priority: 2}
+  slot:  {ramp: oil_slick, bands: [9, 9, 9], priority: 2}
+  rust:  {ramp: lamp_post_rust, bands: [-0.3, 0.2, 0.7], priority: 3}
+
+groups:
+  ring: {k: 0.0}
+  cover: {k: 0.0, join: 0.0}
+  fit: {k: 0.0, join: 0.0}
+
+parts:
+  # the concrete ring the frame is set in
+  - {group: ring, mat: ring, ellipsoid: {c: [0, 0.48, 0.02], r: [0.46, 0.42, 0.02]}, noise: {amp: 0.006, freq: 9}}
+  # the iron cover: a raised rim, a grid of bosses, rust at the south-west lip
+  - group: cover
+    mat: iron
+    ellipsoid: {c: [0, 0.48, 0.04], r: [0.4, 0.37, 0.02]}
+    regions:
+      - {where: "((x / 0.4) ** 2 + ((y - 0.48) / 0.37) ** 2 < 0.6) & (abs(((x + 1.03) % 0.13) - 0.065) < 0.03) & (abs(((y + 1.0) % 0.13) - 0.065) < 0.03)", mat: boss}
+      - {where: "((x / 0.4) ** 2 + ((y - 0.48) / 0.37) ** 2 > 0.78) & ((y > 0.3) | (x > 0.1))", mat: boss}
+      - {where: "((x / 0.4) ** 2 + ((y - 0.48) / 0.37) ** 2 > 0.78) & (y <= 0.3) & (x <= 0.1)", mat: rust}
+  # two pick holes
+  - {group: fit, mat: slot, ellipsoid: {c: [-0.3, 0.48, 0.061], r: [0.025, 0.025, 0.004]}}
+  - {group: fit, mat: slot, ellipsoid: {c: [0.3, 0.48, 0.061], r: [0.025, 0.025, 0.004]}}

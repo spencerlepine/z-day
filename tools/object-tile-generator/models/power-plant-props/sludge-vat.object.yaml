@@ -1,0 +1,50 @@
+# The sludge vat (2x2): a squat open-topped riveted steel tank on a concrete plinth, brimming with the
+# glowing green radioactive sludge the worker zombies keep feeding, an inlet pipe hooked over the rim
+# from the north, a stirring paddle shaft standing in it, a hazard band round the rim. Glow is static
+# art. Generic: power plant turbine hall, pipe galleries, later the boss lair. Collides on its
+# footprint (bottom row). Base for sludge-vat-cracked.
+name: sludge-vat
+description: A squat open riveted steel tank brimming with glowing green radioactive sludge, an inlet pipe over the rim and a paddle shaft standing in it.
+cells: [2, 2]
+foot: [16, 29]
+box: [28, 10]
+shadow: {rx: 14, ry: 3, dy: -3}
+seed: 1
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  plinth: {ramp: jersey_barrier_concrete, bands: [-0.3, 0.2, 0.7]}
+  tank:   {ramp: power-turbine, bands: [-0.4, 0.05, 0.5]}
+  rivet:  {ramp: power-turbine, bands: [0.9, 1.2, 1.5], priority: 2}
+  rust:   {ramp: lamp_post_rust, bands: [-0.3, 0.2, 0.7], priority: 1.5}
+  band:   {ramp: power-drum-yellow, bands: [-0.3, 0.15, 0.6], priority: 2}
+  glow:   {ramp: power-sludge-glow, bands: [-0.6, -0.2, 0.2], priority: 4}
+  bubble: {ramp: power-sludge-glow, bands: [-0.9, -0.8, -0.7], priority: 5}
+  pipe:   {ramp: trash-can-steel, bands: [-0.3, 0.2, 0.7]}
+  flange: {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 2}
+
+groups:
+  base: {k: 0.0}
+  tank: {k: 0.0, join: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: base, mat: plinth, box: {c: [0, 0.55, 0.05], half: [0.82, 0.56, 0.05], radius: 0.01}}
+  - group: tank
+    mat: tank
+    cone: {a: [0, 0.55, -0.4], b: [0, 0.55, 0.9], r1: 0.66, r2: 0.66}
+    regions:
+      - {where: "z < 0.22 + 0.06 * np.sin(x * 11.0)", mat: rust}
+      - {where: "(np.floor(x * 9 + 0.5) % 2 == 0) & (abs(z - 0.14) < 0.025)", mat: rivet}
+      - {where: "(z > 0.44) & (z < 0.52)", mat: band}
+      - {where: "z > 0.6", mat: rivet}
+      - {where: "(z > 0.6) & ((x * x + (y - 0.55) ** 2) < 0.3)", mat: glow}
+      - {where: "(z > 0.6) & ((((x + 0.22) ** 2 + (y - 0.42) ** 2) < 0.006) | (((x - 0.2) ** 2 + (y - 0.7) ** 2) < 0.004))", mat: bubble}
+  - {group: tank, mat: tank, op: subtract, box: {c: [0, 0.55, 1.12], half: [1.2, 1.2, 0.5]}}
+  - {group: tank, mat: tank, op: subtract, box: {c: [0, 0.55, -0.5], half: [1.2, 1.2, 0.5]}}
+  # the inlet pipe over the north rim, the paddle shaft
+  - {group: bits, mat: pipe, cone: {a: [0.36, 1.12, 0.0], b: [0.36, 1.12, 0.9], r1: 0.07, r2: 0.07}}
+  - {group: bits, mat: pipe, cone: {a: [0.36, 1.12, 0.9], b: [0.36, 0.86, 0.82], r1: 0.07, r2: 0.07}}
+  - {group: bits, mat: flange, ellipsoid: {c: [0.36, 0.84, 0.8], r: [0.1, 0.03, 0.1]}}
+  - {group: bits, mat: pipe, cone: {a: [-0.26, 0.6, 0.6], b: [-0.34, 0.6, 1.05], r1: 0.03, r2: 0.03}}
+  - {group: bits, mat: flange, box: {c: [-0.34, 0.6, 1.08], half: [0.1, 0.03, 0.03]}}

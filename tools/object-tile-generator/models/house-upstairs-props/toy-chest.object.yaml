@@ -1,0 +1,28 @@
+# The toy chest (1x1): a powder-blue painted wooden toy box against the wall, lid shut, a mustard
+# yellow lid rim and a red painted star on the front. Collides on its footprint. Base for
+# toy-chest-open and toy-chest-ransacked.
+name: toy-chest
+description: A powder-blue wooden toy chest, lid shut, a yellow rim and a red star on the front.
+cells: [1, 1]
+foot: [8, 14]
+box: [12, 5]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  wood:  {ramp: upstairs-kid-paint, bands: [-0.3, 0.15, 0.6]}
+  rim:   {ramp: upstairs-toy-yellow, bands: [-0.3, 0.15, 0.6], priority: 2}
+  star:  {ramp: upstairs-toy-red, bands: [-0.3, 0.15, 0.6], priority: 3}
+
+groups:
+  box: {k: 0.0}
+  lid: {k: 0.0, join: 0.0}
+
+parts:
+  - group: box
+    mat: wood
+    box: {c: [0, 0.24, 0.17], half: [0.36, 0.2, 0.17], radius: 0.02}
+    regions:
+      - {where: "(y < 0.06) & (abs(x) < 0.07) & (abs(z - 0.18) < 0.07)", mat: star}
+  - {group: lid, mat: rim, box: {c: [0, 0.24, 0.36], half: [0.38, 0.22, 0.035], radius: 0.02}}

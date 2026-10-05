@@ -1,0 +1,37 @@
+# The kid desk ransacked (2x1): kid-desk-horizontal with its drawer yanked out, the lamp knocked
+# flat, crayons and drawings strewn over the floor, the red chair tipped over. Same footprint and
+# collider.
+name: kid-desk-ransacked-horizontal
+description: The child's desk ransacked, drawer yanked out, lamp knocked over, drawings strewn, chair tipped.
+cells: [2, 1]
+foot: [16, 14]
+box: [24, 5]
+shadow: {rx: 12, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  wood:   {ramp: upstairs-kid-paint, bands: [-0.3, 0.15, 0.6]}
+  hole:   {ramp: oil_slick, bands: [0.9, 0.95, 0.99], priority: 2}
+  drawer: {ramp: upstairs-kid-paint, bands: [-0.1, 0.35, 0.8], priority: 2}
+  chair:  {ramp: upstairs-toy-red, bands: [-0.3, 0.15, 0.6]}
+  paper:  {ramp: sign-trailhead-paper, bands: [-0.3, 0.15, 0.6], priority: 2}
+  crayon: {ramp: upstairs-toy-yellow, bands: [-0.3, 0.15, 0.6], priority: 3}
+  lamp:   {ramp: cabin-iron, bands: [-0.3, 0.2, 0.7], priority: 2}
+
+groups:
+  desk: {k: 0.0}
+  top: {k: 0.0, join: 0.0}
+  floor: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: desk, mat: wood, box: {c: [0, 0.32, 0.3], half: [0.62, 0.16, 0.03], radius: 0.01}}
+  - {group: desk, mat: wood, box: {c: [0.42, 0.32, 0.14], half: [0.18, 0.15, 0.14]}, regions: [{where: "(y < 0.18) & (z > 0.18)", mat: hole}]}
+  - {group: desk, mat: wood, box: {c: [-0.57, 0.32, 0.14], half: [0.03, 0.14, 0.14]}}
+  - {group: desk, mat: drawer, rot: [0, 0, -12], box: {c: [0.36, 0.05, 0.04], half: [0.15, 0.1, 0.04]}}
+  - {group: top, mat: lamp, rot: [0, 0, 30], cone: {a: [0.3, 0.38, 0.35], b: [0.05, 0.4, 0.36], r1: 0.025, r2: 0.04}}
+  - {group: floor, mat: paper, rot: [0, 0, -20], box: {c: [-0.05, 0.06, 0.01], half: [0.12, 0.08, 0.008]}}
+  - {group: floor, mat: paper, rot: [0, 0, 25], box: {c: [0.12, 0.1, 0.012], half: [0.1, 0.07, 0.008]}}
+  - {group: floor, mat: crayon, rot: [0, 0, 40], box: {c: [0.02, 0.16, 0.02], half: [0.05, 0.012, 0.012]}}
+  - {group: floor, mat: chair, rot: [0, -80, 0], box: {c: [-0.36, 0.12, 0.12], half: [0.14, 0.12, 0.025], radius: 0.01}}
+  - {group: floor, mat: chair, box: {c: [-0.36, 0.25, 0.03], half: [0.14, 0.1, 0.02], radius: 0.01}}

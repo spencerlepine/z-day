@@ -1,0 +1,39 @@
+# A bell rope coil (1x1): the bell tower's hemp bell rope let down and coiled flat on the ringing
+# chamber planks, its striped woollen sally grip (red, cream and navy bands) lying across the coil.
+# Low; collides on its footprint.
+name: bell-rope-coil
+description: A coiled hemp bell rope on the planks, its striped red, cream and navy woollen sally lying across it.
+cells: [1, 1]
+foot: [8, 14]
+box: [10, 5]
+shadow: {rx: 5, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.8, threshold: 0.3}}
+
+materials:
+  rope:  {ramp: cabin-burlap, bands: [-0.4, 0.1, 0.6]}
+  dark:  {ramp: cattails_reeds_dry, bands: [-0.4, 0.1, 0.6], priority: 2}
+  red:   {ramp: cabin-plaid, bands: [-0.3, 0.15, 0.6]}
+  cream: {ramp: church-linen, bands: [-0.3, 0.15, 0.6], priority: 2}
+  navy:  {ramp: military-flag-navy, bands: [-0.3, 0.15, 0.6], priority: 3}
+
+groups:
+  coil: {k: 0.01}
+  sally: {k: 0.0, join: 0.0}
+
+parts:
+  - group: coil
+    mat: rope
+    ellipsoid: {c: [0, 0.3, 0.04], r: [0.32, 0.24, 0.05]}
+    noise: {amp: 0.01, freq: 20}
+    regions:
+      - {where: "np.abs(np.sqrt((x / 1.33)**2 + (y - 0.3)**2) % 0.055 - 0.0275) < 0.007", mat: dark}
+  - {group: coil, mat: rope, ellipsoid: {c: [0.01, 0.3, 0.1], r: [0.27, 0.2, 0.045]}, noise: {amp: 0.01, freq: 20}, regions: [{where: "np.abs(np.sqrt((x / 1.33)**2 + (y - 0.3)**2) % 0.055 - 0.0275) < 0.007", mat: dark}]}
+  - {group: coil, mat: dark, op: subtract, ellipsoid: {c: [0.0, 0.3, 0.12], r: [0.13, 0.09, 0.09]}}
+  # the sally: a fat striped woollen grip across the coil, the rope running on from it
+  - group: sally
+    mat: red
+    cone: {a: [-0.3, 0.16, 0.11], b: [0.26, 0.36, 0.16], r1: 0.065, r2: 0.065}
+    regions:
+      - {where: "np.sin((x * 0.94 + y * 0.34) * 34) > 0.45", mat: cream}
+      - {where: "np.sin((x * 0.94 + y * 0.34) * 34 + 2.1) > 0.75", mat: navy}

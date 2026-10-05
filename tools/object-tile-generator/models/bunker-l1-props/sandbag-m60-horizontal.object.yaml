@@ -1,0 +1,63 @@
+# The guard post's sandbag position (3x1): a three-course khaki and olive sandbag breastwork laid across
+# the bunker wing's entry chamber, an M60 machine gun on its bipod on the top course aimed north at the
+# blast door, a belt of brass-linked rounds hanging off its feed down the near face, an olive ammo can on
+# the east end and spent brass on the bags — the last stand. Same bags as ruin-props' sandbag-nest-*. Blocks
+# its row. Base for sandbag-m60-breached-horizontal.
+name: sandbag-m60-horizontal
+description: A three-course sandbag breastwork with an M60 on its bipod aimed north, a hanging ammo belt, an ammo can and spent brass.
+cells: [3, 1]
+foot: [24, 14]
+box: [44, 6]
+shadow: {rx: 22, ry: 2.2, dy: -2}
+seed: 21
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.9, threshold: 0.3}}
+
+materials:
+  burlap: {ramp: tall_grass_dry}
+  olive:  {ramp: shipping-container-olive}
+  brass:  {ramp: church-brass, bands: [-0.3, 0.2, 0.7], priority: 3}
+  can:    {ramp: shipping-container-olive, bands: [-0.5, -0.1, 0.45]}
+  gun:    {ramp: radio-panel, bands: [-0.3, 0.2, 0.7], priority: 3}
+  links:  {ramp: church-brass, bands: [-0.3, 0.2, 0.7], priority: 4}
+
+groups:
+  bags: {k: 0.0}
+  gun: {k: 0.0, join: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: bags, mat: burlap, rot: [0, 0, -3.0], box: {c: [-1.100, 0.200, 0.090], half: [0.230, 0.200, 0.085], radius: 0.084}}
+  - {group: bags, mat: olive, rot: [0, 0, -1.0], box: {c: [-0.600, 0.200, 0.090], half: [0.230, 0.200, 0.085], radius: 0.084}}
+  - {group: bags, mat: burlap, rot: [0, 0, 3.0], box: {c: [-0.100, 0.200, 0.090], half: [0.230, 0.200, 0.085], radius: 0.084}}
+  - {group: bags, mat: burlap, rot: [0, 0, 1.0], box: {c: [0.400, 0.200, 0.090], half: [0.230, 0.200, 0.085], radius: 0.084}}
+  - {group: bags, mat: olive, rot: [0, 0, -3.0], box: {c: [0.900, 0.200, 0.090], half: [0.230, 0.200, 0.085], radius: 0.084}}
+  - {group: bags, mat: burlap, rot: [0, 0, -1.0], box: {c: [1.250, 0.200, 0.090], half: [0.080, 0.200, 0.085], radius: 0.084}}
+  - {group: bags, mat: olive, rot: [0, 0, -1.0], box: {c: [-1.225, 0.200, 0.230], half: [0.105, 0.190, 0.085], radius: 0.084}}
+  - {group: bags, mat: burlap, rot: [0, 0, 3.0], box: {c: [-0.850, 0.200, 0.230], half: [0.230, 0.190, 0.085], radius: 0.084}}
+  - {group: bags, mat: burlap, rot: [0, 0, 1.0], box: {c: [-0.350, 0.200, 0.230], half: [0.230, 0.190, 0.085], radius: 0.084}}
+  - {group: bags, mat: olive, rot: [0, 0, -3.0], box: {c: [0.150, 0.200, 0.230], half: [0.230, 0.190, 0.085], radius: 0.084}}
+  - {group: bags, mat: burlap, rot: [0, 0, -1.0], box: {c: [0.650, 0.200, 0.230], half: [0.230, 0.190, 0.085], radius: 0.084}}
+  - {group: bags, mat: burlap, rot: [0, 0, 3.0], box: {c: [1.125, 0.200, 0.230], half: [0.205, 0.190, 0.085], radius: 0.084}}
+  - {group: bags, mat: burlap, rot: [0, 0, 3.0], box: {c: [-1.100, 0.210, 0.370], half: [0.230, 0.170, 0.085], radius: 0.084}}
+  - {group: bags, mat: burlap, rot: [0, 0, 1.0], box: {c: [-0.600, 0.210, 0.370], half: [0.230, 0.170, 0.085], radius: 0.084}}
+  - {group: bags, mat: olive, rot: [0, 0, -3.0], box: {c: [-0.100, 0.210, 0.370], half: [0.230, 0.170, 0.085], radius: 0.084}}
+  - {group: bags, mat: burlap, rot: [0, 0, -1.0], box: {c: [0.400, 0.210, 0.370], half: [0.230, 0.170, 0.085], radius: 0.084}}
+  - {group: bags, mat: burlap, rot: [0, 0, 3.0], box: {c: [0.900, 0.210, 0.370], half: [0.230, 0.170, 0.085], radius: 0.084}}
+  - {group: bags, mat: olive, rot: [0, 0, 1.0], box: {c: [1.250, 0.210, 0.370], half: [0.080, 0.170, 0.085], radius: 0.084}}
+  # the M60 on top of the wall, muzzle north-east: butt stock, receiver and feed cover, barrel, bipod on the bags
+  - {group: gun, mat: gun, cone: {a: [-0.42, 0.02, 0.52], b: [-0.24, 0.12, 0.54], r1: 0.05, r2: 0.045}}
+  - {group: gun, mat: gun, rot: [0, -32, 0], box: {c: [-0.12, 0.2, 0.55], half: [0.13, 0.065, 0.065], radius: 0.015}}
+  - {group: gun, mat: gun, cone: {a: [0.0, 0.27, 0.55], b: [0.5, 0.58, 0.56], r1: 0.04, r2: 0.034}}
+  - {group: gun, mat: gun, cone: {a: [0.36, 0.5, 0.55], b: [0.3, 0.42, 0.44], r1: 0.024, r2: 0.024}}
+  - {group: gun, mat: gun, cone: {a: [0.36, 0.5, 0.55], b: [0.44, 0.44, 0.44], r1: 0.024, r2: 0.024}}
+  # the belt hanging off the feed down the near face
+  - group: bits
+    mat: links
+    cone: {a: [-0.14, 0.14, 0.54], b: [-0.22, 0.0, 0.3], r1: 0.035, r2: 0.035}
+  - {group: bits, mat: links, cone: {a: [-0.22, 0.0, 0.3], b: [-0.3, -0.02, 0.05], r1: 0.035, r2: 0.035}}
+  # ammo can on the east end, spent brass on the bags
+  - {group: bits, mat: can, box: {c: [1.0, 0.22, 0.55], half: [0.14, 0.08, 0.09], radius: 0.015}}
+  - {group: bits, mat: brass, rot: [0, 0, 80], cone: {a: [-0.5, 0.15, 0.47], b: [-0.42, 0.17, 0.47], r1: 0.018, r2: 0.018}}
+  - {group: bits, mat: brass, rot: [0, 0, 80], cone: {a: [0.42, 0.12, 0.47], b: [0.5, 0.1, 0.47], r1: 0.018, r2: 0.018}}
+  - {group: bits, mat: brass, rot: [0, 0, 80], cone: {a: [-0.75, 0.25, 0.47], b: [-0.7, 0.3, 0.47], r1: 0.018, r2: 0.018}}
+  - {group: bits, mat: brass, rot: [0, 0, 80], cone: {a: [0.3, 0.28, 0.47], b: [0.36, 0.3, 0.47], r1: 0.018, r2: 0.018}}

@@ -1,0 +1,9 @@
+# Granite twin of gravestone-cross (same geometry): a dark granite cross on its stepped plinth. 1x1.
+name: gravestone-cross-granite
+description: A dark granite cross grave marker on a stepped plinth.
+cells: [1, 1]
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+materials:
+  stone: {ramp: crypt-granite, bands: [-0.3, 0.15, 0.6]}
+instances:
+  - {include: gravestone-cross.object.yaml, foot: [8, 14], seed: 4}

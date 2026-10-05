@@ -249,6 +249,9 @@ export const ContainerType = {
   SUPPLY_CRATE_STACK: 'supply_crate_stack',
   TOOLBOX: 'toolbox',
   CARDBOARD_BOX_PILE: 'cardboard_box_pile',
+  /** 1x2, standing only against a wall to its north (`CONFIG.containers.northWallTypes`). */
+  WOODEN_TALL_CABINET: 'wooden_tall_cabinet',
+  METAL_TALL_CABINET: 'metal_tall_cabinet',
 };
 
 /**
@@ -360,6 +363,27 @@ export const WallPiece = {
 export const WallGapPiece = {
   HORIZONTAL: 'gap-horizontal',
   VERTICAL: 'gap-vertical',
+};
+
+/**
+ * The pieces of a tiling dock style (a `CONFIG.props` family's `deck` block), by object-name suffix:
+ * `<style>-<piece>` (`dock-planks-end-north`: the north tip of a north-south run; a corner is named for
+ * its two arms, as a `WallPiece`'s). Every piece is 1x1,
+ * shares one origin, has no collider and is a `deck` tile — the game walks the water under it.
+ */
+export const DeckPiece = {
+  VERTICAL: 'vertical',
+  HORIZONTAL: 'horizontal',
+  END_NORTH: 'end-north',
+  END_SOUTH: 'end-south',
+  END_EAST: 'end-east',
+  END_WEST: 'end-west',
+  CORNER_NE: 'corner-ne',
+  CORNER_NW: 'corner-nw',
+  CORNER_SE: 'corner-se',
+  CORNER_SW: 'corner-sw',
+  BROKEN_VERTICAL: 'broken-vertical',
+  BROKEN_HORIZONTAL: 'broken-horizontal',
 };
 
 /**

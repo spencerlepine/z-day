@@ -1,0 +1,34 @@
+# The blast-door control console smashed (1x1): door-console with its panel caved in and torn half off,
+# the lamp broken out, a loom of red wires spilling down the front. Same footprint and collider.
+name: door-console-smashed
+description: A steel blast-door control console smashed in, its panel torn half off, wires spilling down the front.
+cells: [1, 1]
+foot: [8, 14]
+box: [12, 7]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 2
+render: {margin: 1, depth_jump: 0.08, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+materials:
+  body:   {ramp: station-steel, bands: [-0.3, 0.15, 0.6]}
+  panel:  {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 2}
+  stripe: {ramp: fire-hydrant-yellow, bands: [-0.3, 0.2, 0.7], priority: 2}
+  black:  {ramp: oil_slick, bands: [-0.3, 0.2, 0.9], priority: 2}
+  wire:   {ramp: comms-wire, bands: [-0.3, 0.3], priority: 3}
+
+groups:
+  body: {k: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  - group: body
+    mat: body
+    box: {c: [0, 0.34, 0.25], half: [0.28, 0.18, 0.25], radius: 0.015}
+    noise: {amp: 0.012, freq: 10, seed: 3}
+    regions:
+      - {where: "(z < 0.1) & (np.floor((x + z) * 10) % 2 == 0)", mat: stripe}
+      - {where: "(z < 0.1) & (np.floor((x + z) * 10) % 2 == 1)", mat: black}
+      - {where: "(z > 0.42) & (abs(x) < 0.2) & (y < 0.5)", mat: black}
+  - {group: bits, mat: panel, rot: [-70, 0, 20], box: {c: [0.12, 0.22, 0.4], half: [0.14, 0.16, 0.02], radius: 0.01}}
+  - {group: bits, mat: wire, cone: {a: [-0.06, 0.22, 0.5], b: [-0.12, 0.16, 0.18], r1: 0.025, r2: 0.025}}
+  - {group: bits, mat: wire, cone: {a: [0.0, 0.22, 0.48], b: [0.04, 0.16, 0.08], r1: 0.025, r2: 0.025}}

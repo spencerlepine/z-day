@@ -1,0 +1,50 @@
+# The pawn shop tool shelf (2x2), looted: the pegboard of pawn-tool-shelf stripped to its bare pegs,
+# one wrench left, the shelf empty but for a dropped drill and the toolbox thrown open. Same footprint
+# and collider.
+name: pawn-tool-shelf-looted
+description: A stripped pawn shop tool shelf, bare pegs, a dropped drill and an open toolbox.
+cells: [2, 2]
+foot: [16, 29]
+box: [30, 8]
+shadow: {rx: 14, ry: 2, dy: -2}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  peg:      {ramp: garage-plywood, bands: [-0.3, 0.15, 0.6]}
+  pegdot:   {ramp: garage-plywood, bands: [0.7, 1.0, 1.3], priority: 2}
+  shelf:    {ramp: garage-plywood, bands: [-0.6, -0.2, 0.3]}
+  saw:      {ramp: fire-hydrant-yellow, bands: [-0.3, 0.2, 0.7], priority: 3}
+  blade:    {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 3}
+  drill:    {ramp: fire-hydrant-yellow, bands: [-0.6, -0.2, 0.3], priority: 3}
+  chainsaw: {ramp: retail-rack, bands: [-0.3, 0.2, 0.7], priority: 3}
+  bar:      {ramp: payphone-steel, bands: [-0.6, -0.2, 0.3], priority: 3}
+  toolbox:  {ramp: fire-hydrant-red, bands: [-0.3, 0.2, 0.7], priority: 3}
+  case:     {ramp: trash-can-bag, bands: [-0.3, 0.2, 0.7], priority: 3}
+  handle:   {ramp: trash-can-bag, bands: [0.0, 0.4, 0.9], priority: 4}
+  wrench:   {ramp: payphone-steel, bands: [-0.9, -0.6, -0.3], priority: 4}
+  hole:     {ramp: oil_slick, bands: [0.9, 0.95, 0.99], priority: 3}
+
+groups:
+  body: {k: 0.0}
+  bits: {k: 0.0, join: 0.0}
+  top: {k: 0.0, join: 0.0}
+
+parts:
+  - group: body
+    mat: peg
+    box: {c: [0, 0.52, 0.82], half: [0.88, 0.03, 0.72]}
+    regions:
+      - {where: "(y < 0.5) & ((np.floor(x * 14) % 2) == 0) & ((np.floor(z * 14) % 2) == 0)", mat: pegdot}
+  - {group: body, mat: shelf, box: {c: [0, 0.3, 0.5], half: [0.88, 0.24, 0.025]}}
+  - {group: body, mat: shelf, box: {c: [-0.84, 0.3, 0.25], half: [0.03, 0.22, 0.25]}}
+  - {group: body, mat: shelf, box: {c: [0.84, 0.3, 0.25], half: [0.03, 0.22, 0.25]}}
+  - {group: body, mat: shelf, box: {c: [0, 0.3, 0.04], half: [0.86, 0.22, 0.02]}}
+  - {group: bits, mat: wrench, box: {c: [0.5, 0.47, 1.2], half: [0.015, 0.008, 0.14]}}
+  - {group: bits, mat: drill, box: {c: [-0.3, 0.3, 0.56], half: [0.12, 0.04, 0.04]}, rot: [0, 0, 30]}
+  - group: bits
+    mat: toolbox
+    box: {c: [0.35, 0.3, 0.12], half: [0.24, 0.12, 0.06]}
+    regions:
+      - {where: "z > 0.15", mat: hole}
+  - {group: bits, mat: toolbox, box: {c: [0.35, 0.44, 0.24], half: [0.24, 0.012, 0.08]}, rot: [-30, 0, 0]}

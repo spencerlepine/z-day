@@ -1,0 +1,31 @@
+# The laundry hamper tipped (1x1): laundry-hamper knocked over on its side, the lid rolled off, dirty
+# clothes spilled out across the floor. Same footprint and collider.
+name: laundry-hamper-tipped
+description: The wicker hamper knocked over, lid rolled off, dirty clothes spilled across the floor.
+cells: [1, 1]
+foot: [8, 14]
+box: [8, 4]
+shadow: {rx: 5, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  wicker: {ramp: cabin-burlap, bands: [-0.3, 0.15, 0.6]}
+  weave:  {ramp: cabin-burlap, bands: [0.6, 0.9, 1.2], priority: 2}
+  hole:   {ramp: oil_slick, bands: [0.9, 0.95, 0.99], priority: 2}
+  cloth:  {ramp: house-bedding, bands: [-0.3, 0.15, 0.6], priority: 3}
+  cloth2: {ramp: upstairs-toy-red, bands: [-0.4, 0.05, 0.5], priority: 3}
+
+groups:
+  body: {k: 0.0}
+  clothes: {k: 0.03, join: 0.0}
+
+parts:
+  - group: body
+    mat: wicker
+    cone: {a: [-0.28, 0.38, 0.17], b: [0.08, 0.38, 0.17], r1: 0.16, r2: 0.17}
+    regions:
+      - {where: "np.floor(x * 25) % 3 == 0", mat: weave}
+      - {where: "x > 0.1", mat: hole}
+  - {group: clothes, mat: cloth, ellipsoid: {c: [0.22, 0.25, 0.05], r: [0.14, 0.12, 0.05]}, noise: {amp: 0.02, freq: 10}}
+  - {group: clothes, mat: cloth2, ellipsoid: {c: [0.05, 0.08, 0.04], r: [0.16, 0.07, 0.04]}, noise: {amp: 0.02, freq: 10, seed: 3}}

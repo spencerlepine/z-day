@@ -1,0 +1,31 @@
+# The hall table toppled (1x1): hall-table knocked over onto its back, legs out, the phone yanked off
+# on its cord, the vase smashed and the dried flowers strewn. Same footprint and collider.
+name: hall-table-toppled
+description: The hall table knocked over, legs out, the phone on the floor and the vase smashed.
+cells: [1, 1]
+foot: [8, 14]
+box: [12, 4]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  wood:   {ramp: house-veneer, bands: [-0.3, 0.15, 0.6]}
+  phone:  {ramp: house-enamel, bands: [-0.3, 0.2, 0.7], priority: 2}
+  vase:   {ramp: greenhouse-clay, bands: [-0.3, 0.2, 0.7], priority: 2}
+  flower: {ramp: trailer-blanket, bands: [-0.3, 0.2, 0.7], priority: 3}
+
+groups:
+  table: {k: 0.0}
+  floor: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: table, mat: wood, box: {c: [0, 0.38, 0.13], half: [0.38, 0.025, 0.14], radius: 0.01}}
+  - {group: table, mat: wood, box: {c: [-0.33, 0.22, 0.04], half: [0.025, 0.16, 0.025]}}
+  - {group: table, mat: wood, box: {c: [0.33, 0.22, 0.04], half: [0.025, 0.16, 0.025]}}
+  - {group: table, mat: wood, box: {c: [-0.33, 0.22, 0.23], half: [0.025, 0.16, 0.025]}}
+  - {group: table, mat: wood, box: {c: [0.33, 0.22, 0.23], half: [0.025, 0.16, 0.025]}}
+  - {group: floor, mat: phone, rot: [0, 0, 30], box: {c: [-0.15, 0.06, 0.04], half: [0.1, 0.08, 0.04], radius: 0.02}}
+  - {group: floor, mat: vase, rot: [0, 0, 20], box: {c: [0.2, 0.06, 0.02], half: [0.04, 0.03, 0.02]}}
+  - {group: floor, mat: vase, rot: [0, 0, -30], box: {c: [0.28, 0.12, 0.02], half: [0.03, 0.025, 0.02]}}
+  - {group: floor, mat: flower, ellipsoid: {c: [0.08, 0.14, 0.03], r: [0.08, 0.04, 0.03]}, noise: {amp: 0.02, freq: 12}}

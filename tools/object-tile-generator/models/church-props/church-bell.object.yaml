@@ -1,0 +1,55 @@
+# The church bell (2x2): a big bronze bell gone verdigris green, hung mouth-down from a dark oak
+# headstock whose gudgeons sit on the top beams of a heavy timber bell frame (two braced trestles on
+# floor sills), the rope wheel on its east side. The bell tower's belfry floor. Collides on the
+# frame's footprint. Base for church-bell-fallen.
+name: church-bell
+description: A big verdigris-bronze church bell hung from a dark oak headstock in a heavy timber bell frame, the rope wheel at its side.
+cells: [2, 2]
+foot: [16, 29]
+box: [28, 10]
+shadow: {rx: 12, ry: 3, dy: -5}
+seed: 1
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  frame:  {ramp: farm-fence-stake, bands: [-0.3, 0.15, 0.6]}
+  oak:    {ramp: church-oak, bands: [-0.3, 0.15, 0.6]}
+  bell:   {ramp: crypt-verdigris, bands: [-0.3, 0.15, 0.6]}
+  bronze: {ramp: church-brass, bands: [-0.3, 0.15, 0.6], priority: 2}
+  iron:   {ramp: cabin-iron, bands: [-0.3, 0.15, 0.6], priority: 3}
+  dark:   {ramp: grave-pit, bands: [9, 9]}
+
+groups:
+  frame: {k: 0.0}
+  bell: {k: 0.03, join: 0.0}
+  stock: {k: 0.0, join: 0.0}
+  wheel: {k: 0.0, join: 0.0}
+
+parts:
+  # floor sills and the two trestles: posts, a brace each side, the top beam the gudgeons ride on
+  - {group: frame, mat: frame, box: {c: [-0.84, 0.5, 0.06], half: [0.09, 0.42, 0.06]}}
+  - {group: frame, mat: frame, box: {c: [0.84, 0.5, 0.06], half: [0.09, 0.42, 0.06]}}
+  - {group: frame, mat: frame, box: {c: [-0.84, 0.5, 0.78], half: [0.08, 0.08, 0.72]}}
+  - {group: frame, mat: frame, box: {c: [0.84, 0.5, 0.78], half: [0.08, 0.08, 0.72]}}
+  - {group: frame, mat: frame, cone: {a: [-0.84, 0.14, 0.12], b: [-0.84, 0.46, 0.9], r1: 0.05, r2: 0.05}}
+  - {group: frame, mat: frame, cone: {a: [-0.84, 0.86, 0.12], b: [-0.84, 0.54, 0.9], r1: 0.05, r2: 0.05}}
+  - {group: frame, mat: frame, cone: {a: [0.84, 0.14, 0.12], b: [0.84, 0.46, 0.9], r1: 0.05, r2: 0.05}}
+  - {group: frame, mat: frame, cone: {a: [0.84, 0.86, 0.12], b: [0.84, 0.54, 0.9], r1: 0.05, r2: 0.05}}
+  - {group: frame, mat: frame, box: {c: [-0.84, 0.5, 1.52], half: [0.1, 0.3, 0.07]}}
+  - {group: frame, mat: frame, box: {c: [0.84, 0.5, 1.52], half: [0.1, 0.3, 0.07]}}
+  # the bell: flared waist, sound bow lip, rounded shoulder and crown
+  - group: bell
+    mat: bell
+    cone: {a: [-0.08, 0.5, 0.48], b: [-0.08, 0.5, 1.08], r1: 0.4, r2: 0.26}
+    regions: [{where: "abs(z - 0.95) < 0.025", mat: bronze}, {where: "(z < 0.62) & (np.sin(x * 9 + z * 7) > 0.85)", mat: bronze}]
+  - {group: bell, mat: bell, ellipsoid: {c: [-0.08, 0.5, 0.46], r: [0.5, 0.5, 0.08]}, regions: [{where: "z < 0.46", mat: dark}]}
+  - {group: bell, mat: bell, ellipsoid: {c: [-0.08, 0.5, 1.1], r: [0.27, 0.27, 0.13]}}
+  # the headstock across the frame, iron straps over the crown
+  - {group: stock, mat: oak, box: {c: [0, 0.5, 1.32], half: [0.82, 0.12, 0.09], radius: 0.01}}
+  - {group: stock, mat: iron, box: {c: [-0.24, 0.5, 1.26], half: [0.025, 0.13, 0.1]}}
+  - {group: stock, mat: iron, box: {c: [0.08, 0.5, 1.26], half: [0.025, 0.13, 0.1]}}
+  # the rope wheel on the east end of the headstock
+  - {group: wheel, mat: oak, rot: [0, 55, 0], ellipsoid: {c: [0.6, 0.42, 1.12], r: [0.05, 0.36, 0.36]}}
+  - {group: wheel, mat: oak, op: subtract, rot: [0, 55, 0], ellipsoid: {c: [0.6, 0.42, 1.12], r: [0.12, 0.23, 0.23]}}
+  - {group: wheel, mat: oak, rot: [0, 55, 0], cone: {a: [0.6, 0.42, 0.8], b: [0.6, 0.42, 1.44], r1: 0.03, r2: 0.03}}
+  - {group: wheel, mat: oak, rot: [0, 55, 0], cone: {a: [0.6, 0.1, 1.12], b: [0.6, 0.74, 1.12], r1: 0.03, r2: 0.03}}

@@ -1,0 +1,38 @@
+# The morgue's autopsy table (1x2): a stainless steel slab on a square pedestal, a raised lip round its
+# edge, a drain gutter running round the top into a drain hole at the foot (south) end over a sink
+# basin, a black rubber head block at the north end. Generic: morgue, later the hospital / lab levels.
+# Collides on its footprint. Base for morgue-slab-occupied and morgue-slab-bloodied.
+name: morgue-slab
+description: A stainless steel autopsy table on a pedestal, a drain gutter round its top, a rubber head block, a sink at the foot.
+cells: [1, 2]
+foot: [8, 30]
+box: [10, 24]
+shadow: {rx: 5, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+materials:
+  steel:  {ramp: payphone-steel, bands: [-0.6, -0.2, 0.3]}
+  gutter: {ramp: payphone-steel, bands: [0.8, 1.1, 1.4], priority: 2}
+  drain:  {ramp: oil_slick, bands: [9, 9, 9], priority: 3}
+  block:  {ramp: radio-panel, bands: [-0.3, 0.2, 0.7], priority: 2}
+
+groups:
+  base: {k: 0.0}
+  top: {k: 0.0, join: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: base, mat: steel, box: {c: [0, 0.95, 0.04], half: [0.16, 0.34, 0.04], radius: 0.01}}
+  - {group: base, mat: steel, box: {c: [0, 0.95, 0.3], half: [0.1, 0.24, 0.26], radius: 0.01}}
+  # the slab with its lip; the gutter is a dark channel just inside it
+  - group: top
+    mat: steel
+    box: {c: [0, 0.95, 0.6], half: [0.27, 0.8, 0.04], radius: 0.01}
+    regions:
+      - {where: "(z > 0.62) & (((abs(x) > 0.18) & (abs(x) < 0.23)) | ((abs(y - 0.95) > 0.69) & (abs(y - 0.95) < 0.74)))", mat: gutter}
+      - {where: "(z > 0.62) & (abs(x) < 0.04) & (abs(y - 0.24) < 0.04)", mat: drain}
+  # the sink basin under the foot end, the drain pipe down into it
+  - {group: bits, mat: steel, box: {c: [0, 0.16, 0.42], half: [0.15, 0.09, 0.06], radius: 0.01}, regions: [{where: "z > 0.46", mat: gutter}]}
+  - {group: bits, mat: steel, cone: {a: [0, 0.22, 0.56], b: [0, 0.22, 0.48], r1: 0.02, r2: 0.02}}
+  - {group: bits, mat: block, box: {c: [0, 1.6, 0.68], half: [0.1, 0.06, 0.04], radius: 0.02}}

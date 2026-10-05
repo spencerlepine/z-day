@@ -1,0 +1,63 @@
+# The server rack gone dark (1x2): server-rack with the power cut, every activity lamp dead behind the
+# smoked glass. Same footprint and collider.
+name: server-rack-dead
+description: A tall charcoal computer-room server cabinet gone dark, every lamp dead behind the smoked glass.
+cells: [1, 2]
+foot: [8, 30]
+box: [12, 9]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  shell:  {ramp: house-plastic, bands: [-0.3, 0.15, 0.6]}
+  trim:   {ramp: church-pipe, bands: [-0.3, 0.2, 0.7], priority: 2}
+  glass:  {ramp: house-screen, bands: [-0.6, -0.2, 0.3], priority: 2}
+  unit:   {ramp: radio-panel, bands: [-0.3, 0.2, 0.7], priority: 3}
+  bay:    {ramp: house-enamel, bands: [-0.6, -0.2, 0.3], priority: 3}
+  slot:   {ramp: oil_slick, bands: [0.9, 0.95, 0.99], priority: 4}
+  offg:   {ramp: radio-panel, bands: [0.2, 0.7, 1.2], priority: 5}
+  offa:   {ramp: radio-panel, bands: [0.2, 0.7, 1.2], priority: 5}
+
+groups:
+  body: {k: 0.0}
+  units: {k: 0.0, join: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  - group: body
+    mat: shell
+    box: {c: [0, 0.4, 0.82], half: [0.32, 0.22, 0.82], radius: 0.02}
+    regions:
+      - {where: "(y < 0.2) & (abs(x) < 0.26) & (z > 0.1) & (z < 1.56)", mat: glass}
+  # vented top cap and plinth
+  - {group: body, mat: trim, box: {c: [0, 0.4, 0.04], half: [0.3, 0.2, 0.04]}}
+  # rack units seen through the glass
+  - group: units
+    mat: unit
+    box: {c: [0, 0.175, 1.38], half: [0.22, 0.015, 0.1]}
+    regions:
+      - {where: "(y < 0.17) & (np.floor(z * 30) % 2 == 0) & (abs(x) < 0.18)", mat: slot}
+  - group: units
+    mat: bay
+    box: {c: [0, 0.175, 1.08], half: [0.22, 0.015, 0.14]}
+    regions:
+      - {where: "(y < 0.17) & ((np.floor(x * 14) % 2 == 0) & (abs(z - 1.08) < 0.11))", mat: slot}
+  - {group: units, mat: unit, box: {c: [0, 0.175, 0.78], half: [0.22, 0.015, 0.1]}}
+  - group: units
+    mat: unit
+    box: {c: [0, 0.175, 0.46], half: [0.22, 0.015, 0.16]}
+    regions:
+      - {where: "(y < 0.17) & (np.floor(z * 24) % 2 == 0) & (abs(x) < 0.19) & (x < 0.08)", mat: slot}
+  - {group: units, mat: unit, box: {c: [0, 0.175, 0.2], half: [0.22, 0.015, 0.06]}}
+  # activity lamps
+  - {group: bits, mat: offg, box: {c: [-0.14, 0.155, 1.3], half: [0.03, 0.01, 0.02]}}
+  - {group: bits, mat: offa, box: {c: [-0.06, 0.155, 1.3], half: [0.03, 0.01, 0.02]}}
+  - {group: bits, mat: offg, box: {c: [0.14, 0.155, 1.0], half: [0.03, 0.01, 0.02]}}
+  - {group: bits, mat: offg, box: {c: [0.06, 0.155, 0.95], half: [0.03, 0.01, 0.02]}}
+  - {group: bits, mat: offg, box: {c: [-0.14, 0.155, 0.78], half: [0.03, 0.01, 0.02]}}
+  - {group: bits, mat: offg, box: {c: [-0.06, 0.155, 0.78], half: [0.03, 0.01, 0.02]}}
+  - {group: bits, mat: offa, box: {c: [0.14, 0.155, 0.78], half: [0.03, 0.01, 0.02]}}
+  - {group: bits, mat: offg, box: {c: [0.12, 0.155, 0.5], half: [0.03, 0.01, 0.02]}}
+  - {group: bits, mat: offa, box: {c: [0.12, 0.155, 0.38], half: [0.03, 0.01, 0.02]}}
+  - {group: bits, mat: offg, box: {c: [-0.14, 0.155, 0.2], half: [0.03, 0.01, 0.02]}}

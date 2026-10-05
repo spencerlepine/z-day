@@ -1,0 +1,49 @@
+# An open service shaft in an outdoor concrete pad (the `ladder_hole_grate`
+# interactable): a steel grate collar round a dark square shaft, its cover long gone, the steel
+# ladder's grab rails curling up out of it, rust weeping from the bolts. No lid, so it is walked
+# onto like a threshold (`alwaysOpen`); walk-over, `box: null`.
+name: ladder-hole-grate
+description: An open steel-grated shaft in a concrete pad, a steel ladder's grab rails rising out of the dark.
+cells: [1, 1]
+foot: [8, 15]
+box: null
+shadow: null
+seed: 1
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+materials:
+  pad:   {ramp: jersey_barrier_concrete, bands: [-0.3, 0.2, 0.7]}
+  grate: {ramp: station-steel, bands: [-0.3, 0.2, 0.7]}
+  slot:  {ramp: oil_slick, bands: [9, 9, 9], priority: 2}
+  shaft: {ramp: oil_slick, bands: [9, 9, 9]}
+  rung:  {ramp: payphone-steel, bands: [-0.4, 0.1, 0.6], priority: 3}
+  rust:  {ramp: lamp_post_rust, bands: [-0.3, 0.2, 0.7], priority: 4}
+
+groups:
+  pad: {k: 0.0}
+  grate: {k: 0.0, join: 0.0}
+  shaft: {k: 0.0, join: 0.0}
+  ladder: {k: 0.0, join: 0.0}
+  fit: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: pad, mat: pad, box: {c: [0, 0.46, 0.03], half: [0.44, 0.4, 0.03], radius: 0.01}, noise: {amp: 0.006, freq: 9}}
+  # the steel grate collar, its bars showing as dark slots
+  - group: grate
+    mat: grate
+    box: {c: [0, 0.46, 0.066], half: [0.35, 0.31, 0.008]}
+    regions:
+      - {where: "(abs(y - 0.46) > 0.23) & (abs(((x + 0.35) % 0.14) - 0.07) < 0.025)", mat: slot}
+      - {where: "(abs(x) > 0.27) & (abs(((y - 0.15) % 0.14) - 0.07) < 0.025)", mat: slot}
+  # the open shaft
+  - {group: shaft, mat: shaft, box: {c: [0, 0.46, 0.076], half: [0.23, 0.2, 0.004]}}
+  # the ladder: stiles and a rung in the shaft, grab rails standing up over the lip
+  - {group: ladder, mat: rung, box: {c: [-0.13, 0.46, 0.08], half: [0.02, 0.2, 0.003]}}
+  - {group: ladder, mat: rung, box: {c: [0.13, 0.46, 0.08], half: [0.02, 0.2, 0.003]}}
+  - {group: ladder, mat: rung, box: {c: [0, 0.38, 0.081], half: [0.13, 0.018, 0.003]}}
+  - {group: ladder, mat: rung, box: {c: [0, 0.54, 0.081], half: [0.13, 0.018, 0.003]}}
+  - {group: ladder, mat: rung, box: {c: [-0.13, 0.64, 0.13], half: [0.025, 0.025, 0.07]}}
+  - {group: ladder, mat: rung, box: {c: [0.13, 0.64, 0.13], half: [0.025, 0.025, 0.07]}}
+  # rust at the grate's corner bolts
+  - {group: fit, mat: rust, ellipsoid: {c: [-0.31, 0.2, 0.075], r: [0.03, 0.03, 0.01]}}
+  - {group: fit, mat: rust, ellipsoid: {c: [0.31, 0.72, 0.075], r: [0.03, 0.03, 0.01]}}

@@ -1,0 +1,35 @@
+# The organ scale toppled (1x1): organ-scale knocked over, the pole lying across the floor, the dial
+# face up and cracked, the pan torn off its chains and rolled away upside down. Same cell; only the
+# base collides.
+name: organ-scale-toppled
+description: The hanging-pan scale knocked over, the pole across the floor, the dial cracked, the pan rolled off.
+cells: [1, 1]
+foot: [8, 14]
+box: [8, 4]
+shadow: {rx: 5, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.08, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+materials:
+  chrome: {ramp: payphone-steel, bands: [-0.6, -0.2, 0.3]}
+  base:   {ramp: radio-panel, bands: [-0.3, 0.2, 0.7]}
+  face:   {ramp: house-porcelain, bands: [-0.3, 0.15, 0.6], priority: 2}
+  ink:    {ramp: radio-panel, bands: [-0.6, -0.3, 0.0], priority: 3}
+
+groups:
+  stand: {k: 0.0}
+  dial: {k: 0.0, join: 0.0}
+  pan: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: stand, mat: base, rot: [0, 75, 0], cone: {a: [-0.28, 0.28, 0.14], b: [-0.24, 0.28, 0.14], r1: 0.14, r2: 0.13}}
+  - {group: stand, mat: chrome, cone: {a: [-0.24, 0.3, 0.06], b: [0.24, 0.42, 0.03], r1: 0.022, r2: 0.022}}
+  # the dial lying face up, a crack across it
+  - group: dial
+    mat: chrome
+    cone: {a: [0.28, 0.46, 0.0], b: [0.28, 0.46, 0.04], r1: 0.12, r2: 0.12}
+    regions:
+      - {where: "z > 0.035", mat: face}
+      - {where: "(z > 0.035) & (abs((y - 0.46) - (x - 0.28) * 0.8) < 0.012)", mat: ink}
+  # the pan upside down where it rolled
+  - {group: pan, mat: chrome, ellipsoid: {c: [0.06, 0.14, 0.0], r: [0.15, 0.11, 0.06]}}

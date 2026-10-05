@@ -1,0 +1,55 @@
+# The evidence shelf ransacked (2x1): evidence-shelf-horizontal rifled — the banker's boxes dragged out,
+# one tipped on its side with its lid off and files spilling, the bags torn open and empty, the
+# handgun gone, a box crushed on the floor. Same cells and collider.
+name: evidence-shelf-ransacked-horizontal
+description: A grey steel evidence shelf rifled, banker's boxes tipped and spilling files, evidence bags torn open, the gun gone.
+cells: [2, 1]
+foot: [16, 15]
+box: [30, 8]
+shadow: {rx: 15, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  frame:  {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7]}
+  box:    {ramp: loot-cardboard-kraft, bands: [-0.3, 0.15, 0.6], priority: 2}
+  inside: {ramp: loot-cardboard-kraft, bands: [0.6, 0.9, 1.2], priority: 3}
+  label:  {ramp: traffic-cone-band, bands: [-0.3, 0.2, 0.7], priority: 3}
+  paper:  {ramp: church-linen, bands: [-0.3, 0.1, 0.55], priority: 4}
+  bag:    {ramp: cabin-burlap, bands: [-0.3, 0.15, 0.6], priority: 2}
+  tape:   {ramp: mailbox-flag, bands: [-0.3, 0.2, 0.7], priority: 3}
+
+groups:
+  shelf: {k: 0.0}
+  goods: {k: 0.0, join: 0.0}
+  floor: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: shelf, mat: frame, box: {c: [-0.85, 0.14, 0.34], half: [0.03, 0.03, 0.34]}}
+  - {group: shelf, mat: frame, box: {c: [0.85, 0.14, 0.34], half: [0.03, 0.03, 0.34]}}
+  - {group: shelf, mat: frame, box: {c: [-0.85, 0.42, 0.34], half: [0.03, 0.03, 0.34]}}
+  - {group: shelf, mat: frame, box: {c: [0.85, 0.42, 0.34], half: [0.03, 0.03, 0.34]}}
+  - {group: shelf, mat: frame, box: {c: [0, 0.28, 0.05], half: [0.87, 0.17, 0.015]}}
+  - {group: shelf, mat: frame, box: {c: [0, 0.28, 0.36], half: [0.87, 0.17, 0.015]}}
+  - {group: shelf, mat: frame, rot: [0, 0, 4], box: {c: [0, 0.28, 0.59], half: [0.87, 0.17, 0.015]}}
+  # bottom: one box left, one dragged half out and tipped on its side, open, files spilling
+  - group: goods
+    mat: box
+    box: {c: [-0.6, 0.27, 0.17], half: [0.24, 0.14, 0.11]}
+    regions:
+      - {where: "(y < 0.15) & (abs(x + 0.6) < 0.1) & (abs(z - 0.18) < 0.045)", mat: label}
+  - group: goods
+    mat: box
+    rot: [0, 0, 12]
+    box: {c: [0.3, 0.2, 0.13], half: [0.24, 0.11, 0.14]}
+    regions:
+      - {where: "(y < 0.11) & (abs(x - 0.3) < 0.2) & (abs(z - 0.13) < 0.1)", mat: inside}
+  - {group: floor, mat: paper, rot: [0, 0, 20], box: {c: [-0.18, 0.1, 0.01], half: [0.12, 0.08, 0.006]}}
+  - {group: floor, mat: paper, rot: [0, 0, -30], box: {c: [0.66, 0.08, 0.01], half: [0.1, 0.07, 0.006]}}
+  - {group: floor, mat: paper, rot: [0, 0, 8], box: {c: [0.28, 0.06, 0.03], half: [0.11, 0.07, 0.008]}}
+  # middle: torn, emptied bags slumped flat, one hanging off the edge
+  - {group: goods, mat: bag, box: {c: [-0.6, 0.27, 0.4], half: [0.16, 0.1, 0.03], radius: 0.02}, noise: {amp: 0.012, freq: 14}, regions: [{where: "abs(x + 0.66) < 0.02", mat: tape}]}
+  - {group: goods, mat: bag, rot: [0, 0, 25], box: {c: [-0.1, 0.26, 0.4], half: [0.14, 0.09, 0.03], radius: 0.02}, noise: {amp: 0.012, freq: 14}}
+  - {group: goods, mat: bag, rot: [-40, 0, 0], box: {c: [0.5, 0.13, 0.33], half: [0.13, 0.03, 0.09], radius: 0.02}, regions: [{where: "abs(z - 0.36) < 0.018", mat: tape}]}
+  # top: a crushed box, empty
+  - {group: goods, mat: box, rot: [0, 0, -10], box: {c: [-0.4, 0.27, 0.67], half: [0.22, 0.13, 0.06]}, noise: {amp: 0.015, freq: 10}}

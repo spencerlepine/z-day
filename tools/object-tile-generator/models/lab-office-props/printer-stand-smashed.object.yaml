@@ -1,0 +1,38 @@
+# The printer stand knocked over (1x1): printer-stand kicked — the printer upended on the floor beside
+# its stand, its lid cracked off, the tractor-feed printout unfolded in a long torn ribbon. Same cell and
+# collider.
+name: printer-stand-smashed
+description: A dot-matrix printer kicked off its steel stand onto the floor, lid cracked off, printout torn and strewn.
+cells: [1, 1]
+foot: [8, 15]
+box: [12, 5]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  steel:  {ramp: church-pipe, bands: [-0.3, 0.2, 0.7]}
+  case:   {ramp: house-enamel, bands: [-0.3, 0.15, 0.6], priority: 2}
+  slot:   {ramp: oil_slick, bands: [0.9, 0.95, 0.99], priority: 3}
+  paper:  {ramp: church-linen, bands: [-0.3, 0.1, 0.55], priority: 4}
+  bar:    {ramp: lab-crt-glow, bands: [0.2, 0.7], priority: 5}
+
+groups:
+  stand: {k: 0.0}
+  set: {k: 0.0, join: 0.0}
+
+parts:
+  # the empty stand at the back
+  - {group: stand, mat: steel, box: {c: [0.05, 0.38, 0.38], half: [0.3, 0.12, 0.02]}}
+  - {group: stand, mat: steel, box: {c: [-0.22, 0.38, 0.19], half: [0.025, 0.1, 0.19]}}
+  - {group: stand, mat: steel, box: {c: [0.32, 0.38, 0.19], half: [0.025, 0.1, 0.19]}}
+  # the printer upended on the floor in front, belly up
+  - group: set
+    mat: case
+    rot: [0, 20, 0]
+    box: {c: [-0.08, 0.16, 0.08], half: [0.26, 0.11, 0.08], radius: 0.02}
+    regions:
+      - {where: "(z > 0.12) & (abs(x + 0.08) < 0.15)", mat: slot}
+  # torn printout ribbon across the floor
+  - {group: set, mat: paper, rot: [0, -30, 0], box: {c: [0.22, 0.12, 0.01], half: [0.14, 0.06, 0.006]}, regions: [{where: "np.floor(x * 40) % 2 == 0", mat: bar}]}
+  - {group: set, mat: paper, rot: [0, 15, 0], box: {c: [0.1, 0.36, 0.08], half: [0.14, 0.08, 0.05]}, regions: [{where: "np.floor(z * 60) % 2 == 0", mat: bar}]}

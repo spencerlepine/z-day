@@ -1,0 +1,42 @@
+# A hole in an indoor floor with a ladder going down (the `ladder_hole_floor` interactable): jagged
+# planks round a dark opening, its splintered edge rough, the wooden ladder's rails rising over the
+# lip. No lid, so it is walked onto like a threshold (`alwaysOpen`); walk-over, `box: null`.
+name: ladder-hole
+description: A jagged hole in the plank floor, a wooden ladder going down into the dark.
+cells: [1, 1]
+foot: [8, 15]
+box: null
+shadow: null
+seed: 1
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+materials:
+  plank: {ramp: farm-fence-plank, bands: [-0.3, 0.2, 0.7]}
+  shaft: {ramp: oil_slick, bands: [9, 9, 9]}
+  edge:  {ramp: dead_wood, bands: [-0.5, -0.15, 0.2], priority: 2}
+  rail:  {ramp: dead_wood, bands: [-0.6, -0.2, 0.3], priority: 3}
+
+groups:
+  floor: {k: 0.0}
+  shaft: {k: 0.0, join: 0.0}
+  edge: {k: 0.0, join: 0.0}
+  ladder: {k: 0.0, join: 0.0}
+
+parts:
+  # the floor surrounding the hole
+  - {group: floor, mat: plank, box: {c: [0, 0.46, 0.03], half: [0.44, 0.4, 0.03], radius: 0.01}, noise: {amp: 0.005, freq: 8}}
+  # the dark shaft
+  - {group: shaft, mat: shaft, box: {c: [0, 0.46, 0.062], half: [0.24, 0.22, 0.004]}}
+  # jagged edge of broken planks round the hole
+  - {group: edge, mat: edge, box: {c: [0, 0.23, 0.065], half: [0.26, 0.025, 0.006]}, noise: {amp: 0.02, freq: 12}}
+  - {group: edge, mat: edge, box: {c: [0, 0.69, 0.065], half: [0.26, 0.025, 0.006]}, noise: {amp: 0.02, freq: 12}}
+  - {group: edge, mat: edge, box: {c: [-0.25, 0.46, 0.065], half: [0.025, 0.24, 0.006]}, noise: {amp: 0.02, freq: 12}}
+  - {group: edge, mat: edge, box: {c: [0.25, 0.46, 0.065], half: [0.025, 0.24, 0.006]}, noise: {amp: 0.02, freq: 12}}
+  # the ladder visible inside: rails and rungs
+  - {group: ladder, mat: rail, box: {c: [-0.14, 0.45, 0.065], half: [0.025, 0.23, 0.004]}}
+  - {group: ladder, mat: rail, box: {c: [0.14, 0.45, 0.065], half: [0.025, 0.23, 0.004]}}
+  - {group: ladder, mat: rail, box: {c: [0, 0.34, 0.066], half: [0.14, 0.022, 0.004]}}
+  - {group: ladder, mat: rail, box: {c: [0, 0.56, 0.066], half: [0.14, 0.022, 0.004]}}
+  # the rail tops sticking up over the north lip
+  - {group: ladder, mat: rail, box: {c: [-0.14, 0.66, 0.12], half: [0.03, 0.03, 0.06]}}
+  - {group: ladder, mat: rail, box: {c: [0.14, 0.66, 0.12], half: [0.03, 0.03, 0.06]}}

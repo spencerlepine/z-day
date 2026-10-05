@@ -1,0 +1,36 @@
+# A mechanic's creeper (1x2): the low roller board a mechanic lies on to slide under a car, laid
+# north-south on the shop floor — a steel frame, a padded red vinyl deck with a raised headrest at
+# the north end, a castor at each corner and two midway. Collides on its footprint.
+name: mechanic-creeper-vertical
+description: A mechanic's roller creeper board, a padded red vinyl deck with a headrest on a steel frame and castors.
+cells: [1, 2]
+foot: [8, 29]
+box: [10, 5]
+shadow: {rx: 5, ry: 2, dy: -6}
+seed: 1
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  frame:  {ramp: station-steel, bands: [-0.3, 0.15, 0.6]}
+  pad:    {ramp: diner-vinyl, bands: [-0.4, 0.1, 0.55]}
+  seam:   {ramp: diner-vinyl, bands: [9, 9, 9], priority: 2}
+  wheel:  {ramp: cabin-iron, bands: [-0.3, 0.15, 0.6], priority: 3}
+
+groups:
+  wheels: {k: 0.0}
+  frame: {k: 0.0, join: 0.0}
+  pad: {k: 0.02, join: 0.0}
+
+parts:
+  - {group: wheels, mat: wheel, ellipsoid: {c: [-0.22, 0.14, 0.04], r: [0.04, 0.05, 0.04]}}
+  - {group: wheels, mat: wheel, ellipsoid: {c: [0.22, 0.14, 0.04], r: [0.04, 0.05, 0.04]}}
+  - {group: wheels, mat: wheel, ellipsoid: {c: [-0.22, 0.62, 0.04], r: [0.04, 0.05, 0.04]}}
+  - {group: wheels, mat: wheel, ellipsoid: {c: [0.22, 0.62, 0.04], r: [0.04, 0.05, 0.04]}}
+  - {group: wheels, mat: wheel, ellipsoid: {c: [-0.22, 1.1, 0.04], r: [0.04, 0.05, 0.04]}}
+  - {group: wheels, mat: wheel, ellipsoid: {c: [0.22, 1.1, 0.04], r: [0.04, 0.05, 0.04]}}
+  # the steel frame rails
+  - {group: frame, mat: frame, box: {c: [-0.24, 0.62, 0.1], half: [0.03, 0.54, 0.025], radius: 0.01}}
+  - {group: frame, mat: frame, box: {c: [0.24, 0.62, 0.1], half: [0.03, 0.54, 0.025], radius: 0.01}}
+  # the padded deck, quilted, and the headrest
+  - {group: pad, mat: pad, box: {c: [0, 0.58, 0.14], half: [0.25, 0.44, 0.035], radius: 0.03}, regions: [{where: "abs(((y - 0.14) % 0.2) - 0.1) > 0.07", mat: seam}]}
+  - {group: pad, mat: pad, box: {c: [0, 1.03, 0.21], half: [0.19, 0.07, 0.05], radius: 0.03}}

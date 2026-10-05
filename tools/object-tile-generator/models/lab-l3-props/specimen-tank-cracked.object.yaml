@@ -1,0 +1,55 @@
+# The specimen tank, cracked (1x2): specimen-tank with its glass star-cracked, the fluid level dropped
+# below the zombie's lolled head, a hose torn off the cap and a slick of fluid leaking out beside the
+# plinth. Collides on its footprint (the plinth).
+name: specimen-tank-cracked
+description: A specimen tank with star-cracked glass, the fluid dropped below the zombie's head, a hose torn loose, fluid leaking out.
+cells: [1, 2]
+foot: [8, 30]
+box: [12, 8]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.08, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+materials:
+  plinth: {ramp: payphone-steel, bands: [-0.5, 0.0, 0.5]}
+  rivet:  {ramp: cabin-iron, bands: [-0.3, 0.2, 0.7], priority: 2}
+  fluid:  {ramp: lab-fluid, bands: [-0.4, 0.1, 0.6]}
+  body:   {ramp: lab-specimen, bands: [-0.4, 0.1, 0.6], priority: 2}
+  dark:   {ramp: cabin-iron, bands: [-0.3, 0.2, 0.7], priority: 3}
+  glass:  {ramp: lab-glass, bands: [-0.2, 0.5], priority: 2}
+  cap:    {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7]}
+  hose:   {ramp: house-plastic, bands: [-0.3, 0.2, 0.7], priority: 2}
+
+groups:
+  plinth: {k: 0.0}
+  tube: {k: 0.0, join: 0.0}
+  cap: {k: 0.0, join: 0.0}
+
+parts:
+  - group: plinth
+    mat: plinth
+    box: {c: [0, 0.32, 0.1], half: [0.42, 0.34, 0.1], radius: 0.02}
+    regions:
+      - {where: "(y < 0.0) & (abs(z - 0.1) < 0.03) & (np.floor(x * 10) % 3 == 0)", mat: rivet}
+  # the fluid column with the body painted through it; glass above the fluid line and a highlight stripe
+  - group: tube
+    mat: fluid
+    cone: {a: [0, 0.32, 0.2], b: [0, 0.32, 1.5], r1: 0.32, r2: 0.32}
+    regions:
+      - {where: "(abs(x) < 0.11) & (z > 0.7) & (z < 0.98)", mat: body}
+      - {where: "(abs(x) < 0.15) & (z > 0.88) & (z < 0.98)", mat: body}
+      - {where: "(abs(abs(x) - 0.2) < 0.035) & (z > 0.56) & (z < 0.96)", mat: body}
+      - {where: "(abs(abs(x) - 0.065) < 0.035) & (z > 0.3) & (z < 0.72)", mat: body}
+      - {where: "z > 1.12", mat: glass}
+      - {where: "((x - 0.04) ** 2 / 0.085 ** 2 + (z - 1.14) ** 2 / 0.085 ** 2) < 1", mat: body}
+      - {where: "(abs(x - 0.04) < 0.05) & (abs(z - 1.15) < 0.018)", mat: dark}
+      - {where: "(abs((x + 0.1) - (z - 0.95) * 0.7) < 0.022) & (abs(z - 0.95) < 0.3)", mat: glass}
+      - {where: "(abs((x + 0.1) + (z - 0.95) * 0.9) < 0.022) & (abs(z - 0.95) < 0.22)", mat: glass}
+      - {where: "(abs(z - 0.95 - (x + 0.1) * 0.15) < 0.02) & (abs(x + 0.1) < 0.16)", mat: glass}
+      - {where: "(x > -0.25) & (x < -0.19) & (z > 0.3) & (z < 1.28)", mat: glass}
+  - {group: tube, mat: fluid, op: subtract, box: {c: [0, 0.32, 1.9], half: [0.5, 0.5, 0.4]}}
+  - {group: cap, mat: cap, ellipsoid: {c: [0, 0.32, 1.5], r: [0.37, 0.37, 0.07]}}
+  - {group: cap, mat: rivet, ellipsoid: {c: [0, 0.34, 1.56], r: [0.13, 0.13, 0.05]}}
+  - {group: cap, mat: hose, cone: {a: [0.14, 0.42, 1.55], b: [0.28, 0.62, 1.2], r1: 0.04, r2: 0.04}}
+  - {group: cap, mat: hose, cone: {a: [-0.12, 0.44, 1.56], b: [-0.2, 0.36, 1.66], r1: 0.035, r2: 0.035}}
+  - {group: plinth, mat: fluid, ellipsoid: {c: [0.3, 0.02, 0.0], r: [0.16, 0.12, 0.02]}}

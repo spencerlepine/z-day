@@ -1,0 +1,40 @@
+# The chemical shelf, toppled (2x1): chemical-shelf-horizontal pulled over onto its back, its three tiers
+# standing on edge, the hazard placard bent under it, reagent bottles rolled out and smashed across the
+# floor in amber and green spills. Collides on its footprint.
+name: chemical-shelf-toppled-horizontal
+description: A steel chemical shelf pulled over onto its back, reagent bottles rolled out and smashed in amber and green spills.
+cells: [2, 1]
+foot: [16, 15]
+box: [28, 5]
+shadow: {rx: 14, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  steel:   {ramp: station-steel, bands: [-0.3, 0.15, 0.6]}
+  bottle:  {ramp: lab-glass, bands: [-0.2, 0.5], priority: 2}
+  amber:   {ramp: medical-glass-amber, bands: [-0.3, 0.15, 0.6], priority: 2}
+  fluid:   {ramp: lab-fluid, bands: [-0.3, 0.15, 0.6], priority: 2}
+  jug:     {ramp: house-enamel, bands: [-0.3, 0.15, 0.6], priority: 2}
+  placard: {ramp: fire-hydrant-yellow, bands: [-0.3, 0.2, 0.7], priority: 2}
+
+groups:
+  frame: {k: 0.0}
+  goods: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: frame, mat: steel, box: {c: [-0.88, 0.32, 0.03], half: [0.025, 0.28, 0.025]}}
+  - {group: frame, mat: steel, box: {c: [0.88, 0.32, 0.03], half: [0.025, 0.28, 0.025]}}
+  - {group: frame, mat: steel, box: {c: [-0.88, 0.32, 0.37], half: [0.025, 0.28, 0.025]}}
+  - {group: frame, mat: steel, box: {c: [0.88, 0.32, 0.37], half: [0.025, 0.28, 0.025]}}
+  - {group: frame, mat: steel, box: {c: [0, 0.06, 0.05], half: [0.9, 0.016, 0.05]}, rot: [-50, 0, 0]}
+  - {group: frame, mat: steel, box: {c: [0, 0.32, 0.12], half: [0.9, 0.016, 0.12]}}
+  - {group: frame, mat: steel, box: {c: [0, 0.58, 0.2], half: [0.9, 0.016, 0.2]}}
+  - {group: goods, mat: placard, box: {c: [0.55, 0.62, 0.06], half: [0.13, 0.03, 0.06]}, rot: [0, 0, 20]}
+  - {group: goods, mat: jug, box: {c: [-0.45, 0.19, 0.08], half: [0.1, 0.08, 0.08], radius: 0.02}, rot: [0, 30, 0]}
+  - {group: goods, mat: amber, cone: {a: [0.1, 0.2, 0.05], b: [0.26, 0.16, 0.05], r1: 0.055, r2: 0.05}}
+  - {group: goods, mat: bottle, cone: {a: [0.5, 0.18, 0.05], b: [0.64, 0.24, 0.05], r1: 0.055, r2: 0.05}}
+  - {group: goods, mat: fluid, ellipsoid: {c: [-0.2, 0.08, 0.0], r: [0.3, 0.06, 0.015]}}
+  - {group: goods, mat: amber, ellipsoid: {c: [0.36, 0.08, 0.0], r: [0.18, 0.05, 0.015]}}
+  - {group: goods, mat: bottle, ellipsoid: {c: [0.72, 0.08, 0.01], r: [0.04, 0.03, 0.012]}}
+  - {group: goods, mat: bottle, ellipsoid: {c: [-0.7, 0.1, 0.01], r: [0.03, 0.025, 0.012]}}

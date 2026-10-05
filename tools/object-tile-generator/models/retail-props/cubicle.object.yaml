@@ -1,0 +1,61 @@
+# The office cubicle (2x2): an L of dusty grey-blue fabric partition panels with steel caps along the
+# back and the west side, a laminate work surface along the back panel with a beige CRT, keyboard and
+# a paper tray, a charcoal swivel chair pulled up, a memo pinned to the panel. Free-standing in rows
+# (`at: 'aisle'`) or against a wall. Collides on its footprint (bottom row). Damaged twin cubicle-ransacked.
+name: cubicle
+description: An office cubicle, fabric partition panels round a desk with a beige CRT and a swivel chair.
+cells: [2, 2]
+foot: [16, 29]
+box: [30, 8]
+shadow: {rx: 14, ry: 2, dy: -2}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  panel:  {ramp: retail-cubicle, bands: [-0.3, 0.15, 0.6]}
+  cap:    {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 2}
+  desk:   {ramp: house-formica, bands: [-0.3, 0.15, 0.6]}
+  case:   {ramp: house-enamel, bands: [-0.3, 0.15, 0.6], priority: 2}
+  screen: {ramp: house-screen, bands: [-0.5, 0.0, 0.5], priority: 3}
+  keys:   {ramp: house-enamel, bands: [-0.6, -0.2, 0.3], priority: 3}
+  tray:   {ramp: trash-can-bag, bands: [-0.3, 0.2, 0.7], priority: 2}
+  paper:  {ramp: sign-trailhead-paper, bands: [-0.4, 0.1, 0.6], priority: 4}
+  memo:   {ramp: fire-hydrant-yellow, bands: [-0.6, -0.2, 0.3], priority: 4}
+  chair:  {ramp: house-bedding, bands: [-0.6, -0.2, 0.3], priority: 3}
+  leg:    {ramp: trash-can-bag, bands: [-0.3, 0.2, 0.7], priority: 3}
+
+groups:
+  body: {k: 0.0}
+  bits: {k: 0.0, join: 0.0}
+  top: {k: 0.0, join: 0.0}
+
+parts:
+  - group: body
+    mat: panel
+    box: {c: [0, 0.56, 0.68], half: [0.88, 0.04, 0.68]}
+    regions:
+      - {where: "z > 1.32", mat: cap}
+  - group: body
+    mat: panel
+    box: {c: [-0.84, 0.3, 0.68], half: [0.04, 0.26, 0.68]}
+    regions:
+      - {where: "z > 1.32", mat: cap}
+  - {group: top, mat: desk, box: {c: [0.05, 0.38, 0.5], half: [0.76, 0.14, 0.025]}}
+  - {group: top, mat: desk, box: {c: [0.72, 0.38, 0.25], half: [0.06, 0.13, 0.24]}}
+  - group: bits
+    mat: case
+    box: {c: [-0.3, 0.4, 0.68], half: [0.2, 0.12, 0.16], radius: 0.03}
+    regions:
+      - {where: "(y < 0.29) & (abs(x + 0.3) < 0.14) & (abs(z - 0.7) < 0.1)", mat: screen}
+  - group: bits
+    mat: case
+    box: {c: [-0.3, 0.27, 0.535], half: [0.18, 0.04, 0.01]}
+    regions:
+      - {where: "(z > 0.54) & (np.floor(x * 24) % 2 == 0)", mat: keys}
+  - {group: bits, mat: tray, box: {c: [0.35, 0.4, 0.55], half: [0.13, 0.1, 0.025]}}
+  - {group: bits, mat: paper, box: {c: [0.35, 0.4, 0.58], half: [0.11, 0.08, 0.008]}}
+  - {group: bits, mat: memo, box: {c: [0.2, 0.51, 0.95], half: [0.08, 0.005, 0.06]}}
+  - {group: bits, mat: chair, box: {c: [-0.25, 0.1, 0.32], half: [0.17, 0.14, 0.04], radius: 0.02}}
+  - {group: bits, mat: chair, box: {c: [-0.25, 0, 0.5], half: [0.15, 0.03, 0.16], radius: 0.02}}
+  - {group: bits, mat: leg, cone: {a: [-0.25, 0.1, 0.03], b: [-0.25, 0.1, 0.3], r1: 0.025, r2: 0.025}}
+  - {group: bits, mat: leg, box: {c: [-0.25, 0.1, 0.02], half: [0.14, 0.14, 0.015]}}

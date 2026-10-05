@@ -1,0 +1,61 @@
+# The bookshelf (1x2): a tall oak-veneer bookcase against a room's north wall, four shelves packed
+# with books in faded oxblood, olive, tan and navy spines, a dark plinth and moulded top. 0.8 m wide x
+# 0.35 m deep x 1.25 m tall, so the art fills the lower ~1.5 cells. Collides on its foot. Base for
+# bookshelf-sparse; toppled twin bookshelf-toppled-horizontal. Generic: houses, cabins, offices.
+name: bookshelf
+description: A tall veneer bookcase against the wall, four shelves packed with faded book spines.
+cells: [1, 2]
+foot: [8, 31]
+box: [14, 8]
+shadow: {rx: 6.5, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  wood:   {ramp: house-veneer, bands: [-0.3, 0.2, 0.8]}
+  back:   {ramp: house-veneer, bands: [0.9, 1.2, 1.5]}
+  trim:   {ramp: church-oak, bands: [-0.3, 0.2, 0.7], priority: 2}
+  red:    {ramp: motel-luggage, bands: [-0.3, 0.2, 0.7], priority: 3}
+  olive:  {ramp: shipping-container-olive, bands: [-0.3, 0.2, 0.7], priority: 3}
+  tan:    {ramp: humvee-tan, bands: [-0.3, 0.2, 0.7], priority: 3}
+  navy:   {ramp: military-flag-navy, bands: [-0.3, 0.2, 0.7], priority: 3}
+  paper:  {ramp: sign-trailhead-paper, bands: [-0.3, 0.2, 0.7], priority: 4}
+
+groups:
+  frame: {k: 0.0}
+  books: {k: 0.0, join: 0.0}
+  spill: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: frame, mat: back, box: {c: [0, 0.56, 0.62], half: [0.36, 0.02, 0.6]}}
+  - {group: frame, mat: wood, box: {c: [-0.375, 0.41, 0.62], half: [0.025, 0.17, 0.62]}}
+  - {group: frame, mat: wood, box: {c: [0.375, 0.41, 0.62], half: [0.025, 0.17, 0.62]}}
+  - {group: frame, mat: trim, box: {c: [0, 0.41, 0.035], half: [0.36, 0.17, 0.035]}}
+  - {group: frame, mat: wood, box: {c: [0, 0.41, 0.36], half: [0.36, 0.17, 0.03]}}
+  - {group: frame, mat: wood, box: {c: [0, 0.41, 0.66], half: [0.36, 0.17, 0.03]}}
+  - {group: frame, mat: wood, box: {c: [0, 0.41, 0.96], half: [0.36, 0.17, 0.03]}}
+  - {group: frame, mat: wood, box: {c: [0, 0.4, 1.25], half: [0.4, 0.19, 0.03], radius: 0.01}}
+  - {group: books, mat: red, box: {c: [-0.303, 0.43, 0.163], half: [0.042, 0.11, 0.093]}}
+  - {group: books, mat: tan, box: {c: [-0.197, 0.43, 0.171], half: [0.049, 0.11, 0.101]}}
+  - {group: books, mat: red, box: {c: [-0.089, 0.43, 0.185], half: [0.043, 0.11, 0.115]}}
+  - {group: books, mat: tan, box: {c: [0.020, 0.43, 0.164], half: [0.051, 0.11, 0.094]}}
+  - {group: books, mat: red, box: {c: [0.128, 0.43, 0.182], half: [0.042, 0.11, 0.112]}}
+  - {group: books, mat: olive, box: {c: [0.242, 0.43, 0.152], half: [0.057, 0.11, 0.082]}}
+  - {group: books, mat: tan, box: {c: [-0.309, 0.43, 0.487], half: [0.036, 0.11, 0.097]}}
+  - {group: books, mat: red, box: {c: [-0.196, 0.43, 0.498], half: [0.063, 0.11, 0.108]}}
+  - {group: books, mat: tan, box: {c: [-0.071, 0.43, 0.486], half: [0.047, 0.11, 0.096]}}
+  - {group: books, mat: olive, box: {c: [0.052, 0.43, 0.475], half: [0.061, 0.11, 0.085]}}
+  - {group: books, mat: navy, box: {c: [0.171, 0.43, 0.497], half: [0.043, 0.11, 0.107]}}
+  - {group: books, mat: tan, box: {c: [0.277, 0.43, 0.490], half: [0.048, 0.11, 0.100]}}
+  - {group: books, mat: tan, box: {c: [-0.292, 0.43, 0.802], half: [0.053, 0.11, 0.112]}}
+  - {group: books, mat: olive, box: {c: [-0.162, 0.43, 0.780], half: [0.062, 0.11, 0.090]}}
+  - {group: books, mat: tan, box: {c: [-0.029, 0.43, 0.789], half: [0.056, 0.11, 0.099]}}
+  - {group: books, mat: navy, box: {c: [0.094, 0.43, 0.777], half: [0.052, 0.11, 0.087]}}
+  - {group: books, mat: red, box: {c: [0.205, 0.43, 0.800], half: [0.044, 0.11, 0.110]}}
+  - {group: books, mat: tan, box: {c: [0.301, 0.43, 0.784], half: [0.038, 0.11, 0.094]}}
+  - {group: books, mat: red, box: {c: [-0.309, 0.43, 1.085], half: [0.036, 0.11, 0.095]}}
+  - {group: books, mat: navy, box: {c: [-0.222, 0.43, 1.072], half: [0.036, 0.11, 0.082]}}
+  - {group: books, mat: red, box: {c: [-0.010, 0.43, 1.071], half: [0.043, 0.11, 0.081]}}
+  - {group: books, mat: tan, box: {c: [0.086, 0.43, 1.071], half: [0.037, 0.11, 0.081]}}
+  - {group: books, mat: red, box: {c: [0.202, 0.43, 1.079], half: [0.064, 0.11, 0.089]}}
+  - {group: books, mat: tan, box: {c: [0.313, 0.43, 1.083], half: [0.032, 0.11, 0.093]}}

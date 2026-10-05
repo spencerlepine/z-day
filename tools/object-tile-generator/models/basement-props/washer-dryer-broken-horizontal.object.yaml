@@ -1,0 +1,49 @@
+# The laundry pair wrecked (2x2), for the flooded basement: the washer's lid torn up and back, rust
+# eating its base, the dryer's door hanging open on its hinge, a sodden heap of laundry spilled out in
+# front. Collides on its footprint (bottom row).
+name: washer-dryer-broken-horizontal
+description: A rusted washer with its lid wrenched up and a dryer with its door hanging open, sodden laundry spilled out.
+cells: [2, 2]
+foot: [16, 30]
+box: [28, 10]
+shadow: {rx: 14, ry: 2, dy: -1}
+seed: 2
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  enamel:  {ramp: house-enamel, bands: [-0.1, 0.35, 0.8]}
+  console: {ramp: house-enamel, bands: [-0.4, -0.1, 0.4], priority: 2}
+  rust:    {ramp: shipping-container-rust, bands: [-0.3, 0.15, 0.6], priority: 2}
+  dial:    {ramp: trash-can-bag, bands: [-0.3, 0.2, 0.7], priority: 3}
+  lid:     {ramp: house-enamel, bands: [-0.2, 0.25, 0.7], priority: 2}
+  hole:    {ramp: oil_slick, bands: [0.9, 0.95, 0.99], priority: 3}
+  ring:    {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 2}
+  cloth:   {ramp: house-bedding, bands: [0.0, 0.4, 0.8], priority: 3}
+  cloth2:  {ramp: diner-vinyl, bands: [-0.1, 0.4, 0.8], priority: 3}
+
+groups:
+  body: {k: 0.0}
+  bits: {k: 0.0, join: 0.0}
+  heap: {k: 0.03}
+
+parts:
+  - group: body
+    mat: enamel
+    box: {c: [-0.46, 0.34, 0.4], half: [0.42, 0.3, 0.4], radius: 0.03}
+    regions:
+      - {where: "(z < 0.12) | ((np.sin(x * 31) + np.sin(z * 17 + x * 7)) > 1.4 - z)", mat: rust}
+      - {where: "(z > 0.78) & (abs(x + 0.46) < 0.3) & (y > 0.1) & (y < 0.5)", mat: hole}
+  - {group: body, mat: console, box: {c: [-0.46, 0.62, 0.88], half: [0.42, 0.04, 0.09], radius: 0.01}}
+  - {group: bits, mat: lid, box: {c: [-0.46, 0.56, 1.02], half: [0.36, 0.012, 0.2], radius: 0.01}, rot: [-12, 0, 6]}
+  - group: body
+    mat: enamel
+    box: {c: [0.46, 0.34, 0.4], half: [0.42, 0.3, 0.4], radius: 0.03}
+    regions:
+      - {where: "(z < 0.1) | ((np.sin(x * 27 + 3) + np.sin(z * 19 - x * 5)) > 1.5 - z)", mat: rust}
+      - {where: "(y < 0.06) & (((x - 0.46) ** 2 + (z - 0.42) ** 2) < 0.075)", mat: ring}
+      - {where: "(y < 0.06) & (((x - 0.46) ** 2 + (z - 0.42) ** 2) < 0.04)", mat: hole}
+  - {group: body, mat: console, box: {c: [0.46, 0.62, 0.88], half: [0.42, 0.04, 0.09], radius: 0.01}}
+  - {group: bits, mat: dial, box: {c: [0.66, 0.58, 0.88], half: [0.05, 0.012, 0.04]}}
+  - {group: bits, mat: ring, cone: {a: [0.2, -0.02, 0.42], b: [0.2, -0.24, 0.42], r1: 0.2, r2: 0.2}, rot: [0, 0, 0]}
+  - {group: heap, mat: cloth, ellipsoid: {c: [0.5, -0.04, 0.06], r: [0.22, 0.1, 0.07]}, noise: {amp: 0.03, freq: 12}}
+  - {group: heap, mat: cloth2, ellipsoid: {c: [0.66, -0.06, 0.09], r: [0.1, 0.08, 0.06]}, noise: {amp: 0.02, freq: 12}}

@@ -1,0 +1,49 @@
+# The chem-suit stand (1x2): a steel post on a weighted base, its hooks empty where the hazmat suits
+# hung, a rubber respirator mask and a pair of gloves left on the hooks, a dosimeter badge board
+# bolted to the post — a few film badges still clipped on. Story dressing for the radiation zones
+# (no gating). Generic: power plant workshop / control room, later the lab. Collides on its foot.
+# Base for chem-suit-stand-toppled.
+name: chem-suit-stand
+description: An empty chem-suit hook stand, a respirator and gloves left on its hooks, a dosimeter badge board with a few film badges bolted to the post.
+cells: [1, 2]
+foot: [8, 29]
+box: [10, 5]
+shadow: {rx: 5, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  steel:  {ramp: station-steel, bands: [-0.5, 0.0, 0.5]}
+  iron:   {ramp: cabin-iron, bands: [-0.5, 0.0, 0.5]}
+  rubber: {ramp: tire-single-rubber, bands: [-0.3, 0.2, 0.7], priority: 2}
+  lens:   {ramp: garage-glass, bands: [-0.3, 0.2, 0.7], priority: 3}
+  glove:  {ramp: power-drum-yellow, bands: [-0.3, 0.15, 0.6], priority: 2}
+  board:  {ramp: picket-fence-paint, bands: [-0.3, 0.2, 0.7], priority: 2}
+  badge:  {ramp: traffic-cone-orange, bands: [-0.3, 0.2, 0.7], priority: 3}
+
+groups:
+  base: {k: 0.0}
+  post: {k: 0.0, join: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: base, mat: iron, ellipsoid: {c: [0, 0.1, 0.03], r: [0.24, 0.16, 0.04]}}
+  - {group: post, mat: steel, cone: {a: [0, 0.1, 0.0], b: [0, 0.1, 1.5], r1: 0.035, r2: 0.035}}
+  - {group: post, mat: steel, cone: {a: [-0.26, 0.1, 1.4], b: [0.26, 0.1, 1.4], r1: 0.025, r2: 0.025}}
+  - {group: post, mat: steel, cone: {a: [-0.26, 0.1, 1.4], b: [-0.26, 0.04, 1.32], r1: 0.02, r2: 0.02}}
+  - {group: post, mat: steel, cone: {a: [0.26, 0.1, 1.4], b: [0.26, 0.04, 1.32], r1: 0.02, r2: 0.02}}
+  # the respirator on the west hook, gloves on the east
+  - group: bits
+    mat: rubber
+    ellipsoid: {c: [-0.26, 0.02, 1.2], r: [0.1, 0.06, 0.11]}
+    regions:
+      - {where: "(y < -0.01) & (abs(abs(x + 0.26) - 0.05) < 0.03) & (abs(z - 1.24) < 0.03)", mat: lens}
+  - {group: bits, mat: rubber, cone: {a: [-0.26, -0.02, 1.12], b: [-0.26, -0.04, 1.02], r1: 0.05, r2: 0.04}}
+  - {group: bits, mat: glove, cone: {a: [0.24, 0.04, 1.3], b: [0.22, 0.02, 1.08], r1: 0.04, r2: 0.05}}
+  - {group: bits, mat: glove, cone: {a: [0.3, 0.06, 1.3], b: [0.32, 0.04, 1.1], r1: 0.04, r2: 0.05}}
+  # the dosimeter badge board on the post
+  - group: bits
+    mat: board
+    box: {c: [0, 0.05, 0.72], half: [0.17, 0.02, 0.2]}
+    regions:
+      - {where: "(y < 0.04) & (np.floor(x * 18 + 0.5) % 2 == 0) & (np.floor(z * 12) % 2 == 0) & (np.sin(x * 37 + z * 11) > -0.2)", mat: badge}

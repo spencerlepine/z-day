@@ -177,6 +177,20 @@ REPLACEMENTS = {
     # the sealed freight-lift deck, the checkpoint's queue line, evacuee litter (ID badges, tags, papers).
     "bunker-plate": "#585c52",
     "bunker-floor-decals": "#4a3c2c",
+    # The blast-door vestibule's decals (`CONFIG.floorSets['blast-vestibule']`, over `bunker-plate`): the 2x2 decon
+    # drain, small drain grates, decon puddles, wet prints, foam, chemical crust, hazmat gear, a blood wash, sealant.
+    "vestibule-floor-decals": "#4a3c2c",
+    # Level 1 bunker wing's decals (`CONFIG.floorSets['bunker-l1']`, over `bunker-plate`): the painted wayfinding line
+    # per wing (red / blue / yellow / green, N-S and E-W, + boot-worn) laid by `paintWayfinding`, a burst sandbag,
+    # a spent road flare, a dropped gas mask, a smashed emergency-lamp lens.
+    "bunker-wayfinding": "#4a3c2c",
+    # Level 2's computer-room raised floor (`CONFIG.floorSets['lab-servers']`; shared: lab levels, bunker comms /
+    # control rooms): grey anti-static access-floor panels, one per tile, a dark edge trim; variants a perforated
+    # airflow panel, a cable cut-out panel, a scuffed panel, and a lifted-out panel showing the cable void below.
+    "raised-floor": "#8a8c88",
+    # Level 3 experiment labs' decals (`CONFIG.floorSets['lab-l3']` / `['lab-l3-rooms']`, over `medical-tile`): the 2x2
+    # shattered-tank specimen spill, the decon corridor's N-S grating, reagent spills, dried blood, biomass, pen straw.
+    "lab-floor-decals": "#4a3c2c",
     # The clinic's decals (`CONFIG.floorSets.clinic`, over `medical-tile`; shared: pharmacy, lab levels): the worn
     # N-S wayfinding stripe, a N-S blood drag, the operating room's 2x2 blood pool, pharmacy stock, instruments.
     "clinic-floor-decals": "#4a3c2c",
@@ -193,6 +207,28 @@ REPLACEMENTS = {
     # the ruin decals: rubble, brick, plaster, rebar, glass, scorch, ash, soot, brass, blood, the 2x2 `floor_hole`.
     "concrete-shelled": "#74706a",
     "ruin-floor-decals": "#4a3c2c",
+    # The storefront's arcade / laundromat / pawn-shop / office decals (`CONFIG.floorSets.storefront`, a second
+    # pass): tokens, tickets, soda; lint, detergent, socks, quarters; price tags, CRT glass; paper, toner, floppies.
+    "shop-floor-decals": "#4a3c2c",
+    # The MULTI-LEVEL basements' decals (crypt, catacomb, evidence room, morgue; over `stone-flag`, concrete,
+    # `medical-tile`): toe tags, formalin, evidence markers and bags, the 2x2 chalk outline, coins, a rosary.
+    "lower-level-floor-decals": "#4a3c2c",
+    # The house basement's decals (`CONFIG.floorSets.basement`): floor drains, standing water, tide lines, mineral
+    # bloom, mildew, a heater's rust ring, mice, a smashed jar, tinsel; the creepy skin's chalk, candles, salt, gouges.
+    "basement-floor-decals": "#4a3c2c",
+    # The two-story house's stair decals (`CONFIG.floorSets['house-upstairs']`, the house kinds' `linkDecals`): the
+    # bottom steps in the stairs-up slot, a stair mat, the landing banister round the well; kids' room toys and rug.
+    "stair-floor-decals": "#4a3c2c",
+    # The MULTI-LEVEL rooms' level decals (hayloft, bell platform, service pit room, rubble basement, dorm /
+    # control room): roost mess, the bell rope's hole, plank gaps, pit oil and sludge, slab chunks, light from above.
+    "level-floor-decals": "#4a3c2c",
+    # Radioactive sludge (`liquid`, animated; the power plant's trough and pipe-gallery channels; shared: sewers,
+    # sludge pipeline galleries, boss lair): thick glowing toxic green — a crusted skin, slow glow pulses, bubbles.
+    "radioactive-sludge": "#4c7a1e",
+    # The power plant's decals (`CONFIG.floorSets['power-plant']`, over concrete / bunker plate): the trough's
+    # hazard-striped lip laid by `liquidEdge`, the 2x2 radiation trefoil and turbine plinth, a 3x1 cable trench,
+    # glowing sludge splashes, prints and drips, an irradiated scorch, dried crust, a dropped dosimeter.
+    "power-plant-floor-decals": "#4a3c2c",
 }
 # Grayscale (fully desaturated) equivalents using luminance (0.299r+0.587g+0.114b):
 # REPLACEMENTS = {
@@ -952,6 +988,513 @@ def drawn_px(build):
         return picture[0].get((x, y))
     return draw
 
+# Lower-level floor decals (the MULTI-LEVEL basements: the church's crypt, the mausoleum's catacomb, the police
+# evidence room, the clinic morgue): toe tags, formalin, autopsy tools, a dropped sheet; evidence markers, bags,
+# case files, tape and photos, the 2x2 chalk outline; bone dust, offering coins, a rosary, a seep, a torch stub.
+MANILA, MANILA_LIT, MANILA_SHADE = "#c8a870", "#e0c890", "#8a7048"
+EVIDENCE_RED = "#b02a22"
+MARKER_YELLOW, MARKER_SHADE = "#e0b020", "#9a7612"
+INK = "#2a2a30"
+
+
+def lower_toe_tag_px():
+    px = {}
+    # A manila toe tag, its corners clipped, a brass eyelet, a scrawled name and number, the string looped off it.
+    for x, y in box(4, 6, 11, 10):
+        if (x, y) not in ((11, 6), (11, 10)):
+            px[(x, y)] = MANILA_LIT if y == 6 else MANILA_SHADE if y == 10 else MANILA
+    px[(10, 8)] = "#6e5420"
+    px[(9, 8)] = BRASS_LIT
+    for x in range(5, 9):
+        if pixel_hash(x, 7, 600) > 0.25:
+            px[(x, 8)] = INK
+    px[(5, 9)], px[(6, 9)], px[(8, 9)] = INK, INK, INK
+    for x, y in ((12, 8), (13, 7), (13, 6), (12, 5), (11, 4), (10, 4), (9, 3), (12, 9), (13, 10), (13, 11), (12, 12)):
+        px[(x, y)] = "#e4e0d4"
+    return shadowed(px)
+
+
+def lower_drag_smear(x, y):
+    # A long dried smear where a body was dragged east-west off a slab, heel scuffs either side of it.
+    mid = 8 + round(1.2 * math.sin(x / 2.6))
+    d = abs(y - mid)
+    n = pixel_hash(x, y, 601)
+    if d <= 1 and n > 0.12:
+        return ("#4a1610", 0.62) if d == 0 else ("#5a2016", 0.45)
+    if d == 2 and n > 0.55:
+        return ("#5a2016", 0.3)
+    if abs(y - (mid - 4)) == 0 and x % 4 in (1, 2) or abs(y - (mid + 4)) == 0 and x % 4 in (2, 3):
+        return ("#141210", 0.3)
+    return None
+
+
+def lower_formalin_spill(x, y):
+    # Formalin slopped from a dropped specimen jar: a pale yellow-green puddle, brown glass shards, a lid.
+    if (x, y) in ((4, 4), (5, 4), (5, 5), (10, 10), (11, 11), (11, 10), (3, 11), (12, 4)):
+        return ("#6a4a22", 0.9)
+    if (x, y) in ((5, 3), (11, 9)):
+        return ("#c8a060", 0.8)
+    if (x, y) in ((8, 12), (9, 12), (8, 13), (9, 13)):
+        return "#d4d0c4" if y == 12 else "#a8a498"
+    if (x, y) in ((6, 7), (9, 6)):
+        return ("#f4f6e4", 0.7)
+    if math.hypot((x - 7.5) / 1.25, y - 7.5) <= 4.8 + 1.1 * pixel_hash(x // 2, y // 2, 602):
+        return ("#c8cc8a", 0.36)
+    return None
+
+
+def lower_autopsy_tools_px():
+    px = {}
+    # A bone saw (toothed blade, black handle) and a hooked skull chisel kicked off the trolley.
+    for x in range(2, 10):
+        px[(x, 4)] = STEEL_BRIGHT
+        px[(x, 5)] = STEEL_LIT
+        if x % 2 == 0:
+            px[(x, 6)] = STEEL_LIT
+    for x, y in box(10, 3, 12, 6):
+        px[(x, y)] = "#2a2826" if (x, y) != (11, 4) else "#4a4846"
+    for k in range(7):
+        px[(4 + k, 13 - k)] = STEEL_BRIGHT if k < 5 else "#3a3028"
+    px[(11, 6)] = "#3a3028"
+    px[(3, 13)], px[(3, 12)] = STEEL_LIT, STEEL_BRIGHT
+    px.update({p: ("#5a1410", 0.6) for p in ((3, 6), (5, 6), (6, 11))})
+    return shadowed(px)
+
+
+def lower_sheet_dropped(x, y):
+    # A body sheet pulled off a slab and dropped in a heap: grubby white folds, a stain soaked through.
+    d = math.hypot((x - 7.5) / 1.15, (y - 7.5) * 1.05)
+    r = 5.6 + 1.0 * math.sin(math.atan2(y - 7.5, x - 7.5) * 4 + 0.8) + 0.5 * pixel_hash(x, y, 603)
+    if d > r:
+        return None
+    if math.hypot(x - 9, y - 9) <= 1.8:
+        return "#8a5a4a"
+    fold = (x + 2 * y) % 6 == 0 or (2 * x - y) % 7 == 0
+    if r - d < 1:
+        return "#b4b2a8"
+    return "#c8c6bc" if fold else "#e2e0d6"
+
+
+def lower_evidence_marker_px():
+    px = {}
+    # A yellow numbered A-frame evidence tent, a black 3 on its face, another knocked flat beside it.
+    for x, y in box(3, 4, 8, 10):
+        if not (y == 4 and x in (3, 8)):
+            px[(x, y)] = MARKER_SHADE if y >= 9 else MARKER_YELLOW
+    for x, y in ((4, 5), (5, 5), (6, 5), (6, 6), (5, 7), (6, 7), (6, 8), (4, 9), (5, 9), (6, 9)):
+        px[(x, y)] = INK
+    px[(4, 5)] = MARKER_YELLOW
+    for x, y in box(9, 11, 13, 13):
+        px[(x, y)] = MARKER_YELLOW if y < 13 else MARKER_SHADE
+    px[(11, 12)] = INK
+    return shadowed(px)
+
+
+def lower_evidence_bag_px():
+    px = {}
+    # A torn clear evidence bag, its red EVIDENCE band across the top, a bloody blade still inside.
+    for x, y in box(3, 3, 12, 12):
+        if x + y < 22 or pixel_hash(x, y, 604) < 0.3:
+            px[(x, y)] = ("#d4dce0", 0.42) if (x + y) % 5 else ("#f0f4f4", 0.6)
+    for x in range(3, 13):
+        px[(x, 3)] = EVIDENCE_RED
+        px[(x, 4)] = EVIDENCE_RED if x % 3 else "#f0ece4"
+    for k in range(5):
+        px[(5 + k, 7 + k // 2)] = STEEL_BRIGHT
+    px[(10, 9)], px[(11, 10)] = "#2a2826", "#2a2826"
+    px[(7, 8)] = ("#6a0e0c", 0.7)
+    return px
+
+
+def lower_case_files_px():
+    px = {}
+    # Manila case folders spilled open, typed sheets sliding out, a paper clip.
+    for x0, y0 in ((2, 3), (7, 8)):
+        for x, y in box(x0, y0, x0 + 6, y0 + 4):
+            px[(x, y)] = MANILA if y > y0 else MANILA_LIT
+        px[(x0 + 1, y0 - 1)], px[(x0 + 2, y0 - 1)] = MANILA_LIT, MANILA_LIT
+    for x, y in box(5, 6, 10, 9):
+        px[(x, y)] = "#ecebe4"
+    for y in (7, 8):
+        for x in range(6, 10):
+            if pixel_hash(x, y, 605) > 0.3:
+                px[(x, y)] = "#7a7a80"
+    px[(12, 10)], px[(12, 11)], px[(13, 11)] = STEEL_BRIGHT, STEEL_BRIGHT, STEEL_LIT
+    return shadowed(px)
+
+
+def lower_evidence_tag_px():
+    px = {}
+    # A red-bordered white property tag, a case number scrawled on it, its wire tie snipped.
+    for x, y in box(4, 5, 10, 11):
+        edge = x in (4, 10) or y in (5, 11)
+        px[(x, y)] = EVIDENCE_RED if edge else "#f0ece4"
+    for x in range(5, 10):
+        px[(x, 7)] = INK if pixel_hash(x, 7, 606) > 0.2 else "#f0ece4"
+        px[(x, 9)] = INK if pixel_hash(x, 9, 607) > 0.45 else "#f0ece4"
+    for x, y in ((11, 6), (12, 5), (13, 5), (11, 8), (12, 9)):
+        px[(x, y)] = STEEL_LIT
+    return shadowed(px)
+
+
+def lower_broken_seal(x, y):
+    # Torn scraps of red evidence tape off a broken seal, white lettering dashed along them.
+    for x0, y0, x1, salt in ((2, 4, 9, 608), (6, 10, 13, 609)):
+        if x0 <= x <= x1 and y in (y0, y0 + 1):
+            if pixel_hash(x, y, salt) < 0.1 and x in (x0, x1):
+                return None
+            return "#f0ece4" if y == y0 and x % 3 == 1 else EVIDENCE_RED if y == y0 else "#8a1a14"
+    if (x, y) in ((11, 3), (12, 3), (12, 4), (3, 12), (4, 13)):
+        return EVIDENCE_RED
+    return None
+
+
+def lower_polaroids_px():
+    px = {}
+    # Scene photographs spilled face up, white instant-film borders round dark prints.
+    for x0, y0, art in ((2, 2, "#3a4a4a"), (8, 5, "#4a3a34"), (4, 9, "#2e3438")):
+        for x, y in box(x0, y0, x0 + 5, y0 + 5):
+            inner = x0 < x < x0 + 5 and y0 < y < y0 + 4
+            px[(x, y)] = art if inner else "#ecebe4"
+        px[(x0 + 2, y0 + 2)] = "#6a1e18"
+    return shadowed(px)
+
+
+def lower_offering_coins_px():
+    px = {}
+    # Tarnished coins left on the flags as offerings, copper and silver, one standing on its rim.
+    for cx, cy, (fill, lit, shade) in ((4, 4, (BRASS, BRASS_LIT, BRASS_SHADE)), (9, 5, (SILVER, SILVER_LIT, SILVER_SHADE)),
+                                       (6, 10, ("#9a5a34", "#c07a4a", "#5a3420")), (11, 11, (BRASS, BRASS_LIT, BRASS_SHADE))):
+        for x, y in box(cx - 1, cy - 1, cx + 1, cy + 1):
+            if (x - cx) ** 2 + (y - cy) ** 2 <= 1.5:
+                px[(x, y)] = lit if y < cy else shade if y > cy else fill
+    for y in range(7, 10):
+        px[(13, y)] = SILVER_LIT if y == 7 else SILVER
+    px[(3, 13)], px[(2, 8)] = ("#5a7a5a", 0.8), ("#5a7a5a", 0.8)
+    return shadowed(px)
+
+
+def lower_rosary_px():
+    px = {}
+    # A dropped rosary: a loop of dark beads, the tail running to a small brass cross.
+    for k in range(18):
+        a = k * math.tau / 18
+        x, y = round(6.5 + 4 * math.cos(a)), round(6 + 3.4 * math.sin(a))
+        px[(x, y)] = "#2a1a14" if k % 2 else "#5a3a2a"
+    for x, y in ((9, 9), (10, 10), (10, 11)):
+        px[(x, y)] = "#5a3a2a"
+    for x, y in ((11, 11), (11, 12), (11, 13), (10, 12), (12, 12)):
+        px[(x, y)] = BRASS_LIT if (x, y) == (11, 11) else BRASS
+    return shadowed(px)
+
+
+def lower_damp_puddle(x, y):
+    # Ground water seeped up between the flags, dark and still, a black-green slime rim, a drip ring.
+    d = math.hypot((x - 7.5) / 1.3, y - 7.5)
+    r = 4.6 + 1.2 * pixel_hash(x // 2, y // 2, 610)
+    if d > r + 1:
+        return None
+    if d > r:
+        return ("#2a3a1e", 0.55) if pixel_hash(x, y, 611) < 0.6 else None
+    if abs(math.hypot(x - 9, y - 6) - 2) < 0.5:
+        return ("#a8b8b4", 0.45)
+    return ("#1a2220", 0.55) if d < r * 0.6 else ("#24302a", 0.45)
+
+
+def lower_torch_stub(x, y):
+    # A burnt-out torch dropped on the floor: a charred stub, its pitch-black head, soot flung round it.
+    if 4 <= x <= 10 and y in (9, 10) and not (x == 10 and y == 10):
+        return "#3a2a1c" if y == 9 else "#24180e"
+    if 10 <= x <= 12 and 7 <= y <= 10:
+        return "#141210" if (x + y) % 3 else "#3a3028"
+    if (x, y) in ((12, 6), (13, 8)):
+        return ("#c86a2a", 0.6)
+    d = math.hypot(x - 11, y - 8.5)
+    if d <= 5.5 and pixel_hash(x, y, 612) < 0.75 - d / 8:
+        return ("#141210", 0.35)
+    return None
+
+
+# Shop floor decals (`CONFIG.floorSets.storefront`'s arcade / laundromat / pawn-shop / office skins, a second pass
+# over the storefront decals): tokens and tickets, lint and detergent, price tags and CRT glass, paper and toner.
+BRASS, BRASS_LIT, BRASS_SHADE = "#b8963a", "#e0c060", "#6e5420"
+SILVER, SILVER_LIT, SILVER_SHADE = "#a8acb0", "#dcdee0", "#686c70"
+
+
+def coin_at(px, cx, cy, fill, lit, shade):
+    # A 4x4 coin with its corners off: lit north-west, shaded south-east, a struck centre.
+    for x, y in box(cx - 1, cy - 1, cx + 2, cy + 2):
+        if x in (cx - 1, cx + 2) and y in (cy - 1, cy + 2):
+            continue
+        px[(x, y)] = lit if x == cx - 1 or y == cy - 1 else shade if x == cx + 2 or y == cy + 2 else fill
+    px[(cx + 1, cy + 1)] = shade
+
+
+def coins_px(spots, fill, lit, shade):
+    px = {}
+    for cx, cy in spots:
+        coin_at(px, cx, cy, fill, lit, shade)
+    return shadowed({p: c for p, c in px.items() if c})
+
+
+def shop_arcade_tokens_px():
+    # Brass game tokens dropped from a cup by the change machine.
+    return coins_px(((3, 3), (9, 2), (6, 7), (11, 8), (3, 11), (8, 12)), BRASS, BRASS_LIT, BRASS_SHADE)
+
+
+def shop_prize_tickets_px():
+    px = {}
+    # A long strip of orange prize tickets folded back and forth, perforations between them, a torn-off pair.
+    path = [(x, 3) for x in range(2, 13)] + [(12, 4), (12, 5)] + [(x, 6) for x in range(12, 2, -1)] + [(3, 7), (3, 8)] + [(x, 9) for x in range(3, 11)]
+    for k, (x, y) in enumerate(path):
+        px[(x, y)] = "#7a3a12" if k % 4 == 3 else "#e07a28" if y in (3, 9) else "#c8641e"
+    for x, y in box(9, 12, 13, 13):
+        px[(x, y)] = "#e8b028" if x != 11 else "#8a6214"
+    return shadowed(px)
+
+
+def shop_soda_spill(x, y):
+    # A big paper soda cup knocked over, lid popped, a sticky brown puddle with ice cubes in it.
+    if 2 <= x <= 6 and 3 <= y <= 6:
+        return "#c82a26" if x in (3, 5) else "#ece8e0" if y < 6 else "#bcb8b0"
+    if x == 7 and 3 <= y <= 6:
+        return "#4a1c0c"
+    if (x, y) in ((4, 1), (4, 2)):
+        return "#e8e4dc"
+    if (x, y) in ((9, 8), (10, 8), (12, 11), (8, 11)):
+        return ("#e4eef0", 0.75)
+    if math.hypot((x - 9.5) / 1.3, y - 9.0) <= 3.9 + 0.9 * pixel_hash(x, y, 801):
+        return ("#3a1a0c", 0.5)
+    return None
+
+
+def shop_popcorn_px():
+    px = {}
+    # A striped popcorn box on its side, kernels spilt and trodden.
+    for x, y in box(2, 2, 6, 6):
+        px[(x, y)] = "#c42c28" if (x - 2) % 2 == 0 else "#f0ece2"
+    for x, y in ((7, 3), (7, 4), (7, 5)):
+        px[(x, y)] = "#2a1a10"
+    for x, y in ((8, 4), (9, 5), (10, 3), (11, 6), (8, 8), (10, 9), (12, 8), (6, 9), (4, 11), (9, 12), (12, 12), (13, 10), (7, 13)):
+        px[(x, y)] = "#f4ecc8" if pixel_hash(x, y, 802) < 0.6 else "#e0c060"
+        if pixel_hash(x, y, 803) < 0.5:
+            px[(x + 1, y)] = "#e8dcae"
+    return shadowed(px)
+
+
+def shop_prize_trinkets_px():
+    px = {}
+    # Cheap prize-counter junk: a black spider ring, a pink bouncy ball, wrapped candy, a plastic whistle.
+    for x, y in ((3, 3), (4, 4), (5, 3), (2, 5), (6, 5), (3, 6), (5, 6)):
+        px[(x, y)] = "#1c1c20"
+    px[(4, 5)] = "#3a3a42"
+    for x, y in box(10, 2, 12, 4):
+        if (x, y) not in ((10, 2), (12, 4)):
+            px[(x, y)] = "#e85aa0" if (x, y) != (10, 3) else "#f8a8d0"
+    for x, y in ((3, 10), (4, 10), (5, 10), (2, 9), (2, 11), (6, 9), (6, 11)):
+        px[(x, y)] = "#3aa8d8" if x in (3, 4, 5) else "#a8e0f0"
+    for x, y in box(9, 10, 12, 11):
+        px[(x, y)] = "#e8c828" if x < 12 else "#a88a14"
+    px[(13, 10)] = "#e8c828"
+    return shadowed(px)
+
+
+def shop_lint_clumps(x, y):
+    # Grey dryer lint in fluffy clumps, wisps between them.
+    for cx, cy, r in ((4.5, 4.5, 2.6), (10.5, 8.0, 2.2), (5.5, 11.0, 1.8)):
+        d = math.hypot(x - cx, y - cy)
+        if d <= r + 0.8 * pixel_hash(x, y, 804):
+            return ("#b4b0ac", 0.85) if pixel_hash(x, y, 805) < 0.55 else ("#8e8a88", 0.8)
+    if (x, y) in ((7, 6), (8, 7), (8, 9), (7, 10), (12, 11), (13, 12)):
+        return ("#a8a4a0", 0.55)
+    return None
+
+
+def shop_detergent_spill(x, y):
+    # A tipped orange detergent box, blue-speckled powder fanned out across the floor.
+    if 2 <= x <= 5 and 2 <= y <= 6:
+        return "#e07a1e" if y != 4 else "#f0d040" if x in (3, 4) else "#c8641a"
+    if x == 6 and 2 <= y <= 6:
+        return SHADOW
+    d = math.hypot((x - 8.5) / 1.4, y - 8.5)
+    if 5 < x and d <= 4.6 + 0.8 * pixel_hash(x, y, 806):
+        n = pixel_hash(x, y, 807)
+        return "#2a6ad0" if n < 0.15 else ("#f2f2f4", 0.8) if n < 0.6 else ("#d8dcec", 0.5)
+    return None
+
+
+def shop_water_puddle(x, y):
+    # Leaked washer water: a wide shallow puddle, a lighter rim and two glints.
+    d = math.hypot((x - 7.5) / 1.25, (y - 7.5) / 0.95)
+    r = 5.4 + 1.0 * pixel_hash(x // 2, y // 2, 808)
+    if d > r:
+        return None
+    if (x, y) in ((5, 5), (6, 5), (10, 9)):
+        return ("#e4f0f4", 0.7)
+    return ("#5a7484", 0.32) if r - d < 1.0 else ("#34505e", 0.3)
+
+
+def shop_dropped_socks_px():
+    px = {}
+    # Two odd socks dropped from a laundry basket: a white tube sock with red bands, a black dress sock.
+    for x, y in [(x, 3) for x in range(2, 8)] + [(x, 4) for x in range(2, 8)] + [(8, 4), (8, 5), (7, 5), (8, 6), (7, 6)]:
+        px[(x, y)] = "#c42c28" if x in (3, 4) else "#e8e6e0" if y == 3 else "#c8c6c0"
+    for x, y in [(10, y) for y in range(7, 12)] + [(11, y) for y in range(7, 12)] + [(9, 12), (10, 12), (8, 12), (8, 13), (9, 13)]:
+        px[(x, y)] = "#2a2a30" if x != 11 else "#1a1a1e"
+    px[(10, 7)] = "#4a4a52"
+    return shadowed(px)
+
+
+def shop_quarters_px():
+    px = {}
+    # Quarters spilled from a split coin roll, its red paper wrapper torn.
+    for x, y in box(3, 3, 8, 4):
+        px[(x, y)] = "#c83a2a" if x != 6 else "#e8e4dc"
+    px[(9, 3)] = SILVER_LIT
+    for cx, cy in ((11, 4), (5, 8), (10, 9), (3, 12), (8, 12)):
+        coin_at(px, cx, cy, SILVER, SILVER_LIT, SILVER_SHADE)
+    return shadowed({p: c for p, c in px.items() if c})
+
+
+def shop_price_tags_px():
+    px = {}
+    # Torn-off string price tags, white and fluorescent orange, prices scrawled, strings trailing.
+    for x0, y0, paper in ((2, 2, "#ece8dc"), (8, 5, "#f08a3a"), (3, 9, "#e8e4d8")):
+        for x, y in box(x0, y0, x0 + 3, y0 + 2):
+            px[(x, y)] = paper
+        px[(x0 + 1, y0 + 1)], px[(x0 + 2, y0 + 1)] = "#2a2a30", "#2a2a30"
+        px[(x0 + 4, y0 + 1)] = "#a8a090"
+        px[(x0 + 5, y0 + 2)] = "#a8a090"
+    for x, y in ((13, 7), (13, 8), (12, 9), (8, 11), (9, 12), (10, 12)):
+        px[(x, y)] = "#a8a090"
+    return shadowed(px)
+
+
+def shop_tv_glass(x, y):
+    # A smashed CRT screen: curved grey-green shards, black phosphor-backed pieces, glints.
+    shards = {(3, 3), (4, 3), (4, 4), (5, 4), (9, 2), (10, 2), (10, 3), (11, 3), (6, 7), (7, 7), (7, 8),
+              (12, 7), (12, 8), (13, 8), (3, 10), (4, 10), (4, 11), (9, 11), (10, 11), (10, 12), (11, 12), (7, 13)}
+    dark = {(5, 3), (11, 2), (8, 8), (13, 7), (5, 11), (11, 11)}
+    if (x, y) in dark:
+        return "#1a1e1c"
+    if (x, y) in shards:
+        return ("#e8f2ee", 0.9) if (x * 3 + y) % 4 == 0 else ("#7a8e88", 0.85)
+    if pixel_hash(x, y, 809) < 0.05:
+        return ("#c8d8d4", 0.7)
+    return None
+
+
+def shop_guitar_strings_px():
+    px = {}
+    # A coiled set of steel guitar strings sprung loose from a torn packet, a red pick beside them.
+    for a in range(0, 360, 20):
+        for r in (3.4, 4.6):
+            x, y = round(6.5 + r * math.cos(math.radians(a))), round(6.5 + r * 0.8 * math.sin(math.radians(a)))
+            px[(x, y)] = STEEL_BRIGHT if r < 4 else "#b8963a"
+    for k in range(5):
+        px[(10 + k, 6 + k // 2)] = STEEL_LIT
+    for x, y in box(3, 11, 6, 13):
+        px[(x, y)] = "#d8cca8" if y != 12 else "#3a5a8a"
+    for x, y in ((11, 11), (12, 11), (13, 11), (11, 12), (12, 12), (12, 13)):
+        px[(x, y)] = "#c42c28" if (x, y) != (11, 11) else "#e85a50"
+    return shadowed(px)
+
+
+def shop_pawn_tickets_px():
+    px = {}
+    # Yellow numbered pawn claim tickets, a red stamp, a tear down one.
+    for x0, y0 in ((2, 3), (7, 7), (3, 10)):
+        for x, y in box(x0, y0, x0 + 5, y0 + 2):
+            px[(x, y)] = "#e0c450" if (x + y) % 5 else "#c8aa38"
+        for x in range(x0 + 1, x0 + 4):
+            px[(x, y0 + 1)] = "#3a2e1a" if pixel_hash(x, y0, 810) > 0.3 else "#e0c450"
+        px[(x0 + 4, y0 + 1)] = "#a82a24"
+    return shadowed(px)
+
+
+def shop_jewelry_spill_px():
+    px = {}
+    # A knocked-over tray of pawned jewelry: gold chains in loops, a ring, a watch face, glints.
+    chain = [(2, 4), (3, 3), (4, 3), (5, 4), (6, 5), (7, 5), (8, 4), (9, 4), (10, 5), (10, 6), (9, 7), (8, 8), (7, 8)]
+    for k, p in enumerate(chain):
+        px[p] = "#f0d070" if k % 3 == 0 else "#c8a038"
+    for x, y in ((4, 9), (5, 9), (3, 10), (6, 10), (4, 11), (5, 11)):
+        px[(x, y)] = "#e0c060"
+    for x, y in box(10, 10, 12, 12):
+        px[(x, y)] = "#e8ecec" if (x, y) != (11, 11) else "#2a2a30"
+    for x, y in ((9, 11), (13, 11), (11, 9), (11, 13)):
+        px[(x, y)] = SILVER_SHADE
+    px[(12, 3)], px[(6, 13)] = "#f8f8f4", "#f8f8f4"
+    return shadowed(px)
+
+
+def shop_paper_sheaf_px():
+    px = {}
+    # A dropped ream: white sheets skidded apart, printed lines on the top ones.
+    for x0, y0, x1, y1 in ((2, 2, 8, 9), (6, 5, 12, 12), (9, 1, 13, 5)):
+        for x, y in box(x0, y0, x1, y1):
+            px[(x, y)] = "#f0eee8" if (x + y) % 6 else "#dcdad4"
+    for x0, y0, x1, y1 in ((7, 6, 11, 11),):
+        for y in range(y0, y1 + 1, 2):
+            for x in range(x0, x1):
+                if pixel_hash(x, y, 811) > 0.25:
+                    px[(x, y)] = "#7a7e88"
+    return shadowed(px)
+
+
+def shop_toner_spill(x, y):
+    # A cracked toner cartridge, fine black powder blown out across the floor.
+    if 2 <= x <= 7 and 2 <= y <= 4:
+        return "#2a2a2e" if y != 3 else "#4a4a50" if x < 7 else "#1a1a1c"
+    if 2 <= x <= 7 and y == 5:
+        return SHADOW
+    d = math.hypot((x - 9.0) / 1.2, y - 9.0)
+    r = 4.2 + 1.0 * pixel_hash(x // 2, y // 2, 812)
+    if d <= r:
+        return ("#0c0c0e", 0.62 if d < r * 0.5 else 0.38)
+    if pixel_hash(x, y, 813) < 0.08:
+        return ("#0c0c0e", 0.45)
+    return None
+
+
+def shop_coffee_mug(x, y):
+    # A ceramic office mug smashed, its handle off, the coffee run out.
+    shards = {(3, 3), (4, 3), (5, 3), (3, 4), (4, 4), (8, 4), (9, 4), (9, 5), (5, 7), (6, 7)}
+    if (x, y) in shards:
+        return "#2a5aa0" if y == 3 or x == 9 else "#e8e6e0"
+    if (x, y) in ((11, 2), (12, 2), (12, 3), (12, 4), (11, 4)):
+        return "#e8e6e0"
+    if math.hypot((x - 7.5) / 1.4, y - 9.5) <= 3.8 + 0.8 * pixel_hash(x, y, 814):
+        return ("#4a2e18", 0.5)
+    return None
+
+
+def shop_floppy_disks_px():
+    px = {}
+    # Two 3.5" floppy disks kicked across the floor, sliding shutter and label, one cracked open.
+    for x0, y0, body in ((2, 2, "#2a3a6a"), (8, 8, "#2a2a2e")):
+        for x, y in box(x0, y0, x0 + 4, y0 + 4):
+            px[(x, y)] = body
+        for x in range(x0 + 1, x0 + 4):
+            px[(x, y0)] = SILVER_LIT if x != x0 + 2 else SILVER_SHADE
+        for x, y in box(x0 + 1, y0 + 3, x0 + 3, y0 + 4):
+            px[(x, y)] = "#e8e4d8"
+    px[(12, 8)] = None
+    px[(9, 12)] = "#8a6a3a"
+    return shadowed({p: c for p, c in px.items() if c})
+
+
+def shop_staples_clips(x, y):
+    # Spilled staples and bent paperclips glinting on the floor.
+    clips = {(3, 3), (4, 3), (5, 3), (5, 4), (5, 5), (4, 5), (3, 5), (3, 4), (10, 9), (11, 9), (12, 9), (12, 10), (12, 11), (11, 11)}
+    if (x, y) in clips:
+        return SILVER_LIT if (x + y) % 2 else SILVER
+    staples = {(9, 3), (10, 3), (8, 6), (8, 7), (12, 5), (13, 5), (3, 9), (4, 9), (6, 12), (6, 13), (10, 13), (11, 13), (2, 12)}
+    if (x, y) in staples:
+        return STEEL_BRIGHT
+    return None
+
+
 # Factory floor decals (`CONFIG.floorSets.factory`; shared: machine shops, assembly halls).
 SWARF_CURLS = [(4.5, 4.5, 2.4, 0.0, 4.6), (10.5, 6.0, 2.0, 1.2, 5.8), (6.0, 10.5, 2.8, 2.6, 6.4), (11.0, 11.0, 1.6, 0.4, 4.2)]
 
@@ -1329,6 +1872,539 @@ def lab_stand_here(x, y):
             return (STENCIL_YELLOW, 0.82 if n > 0.35 else 0.55)
     return None
 
+# Blast-door vestibule decals (`CONFIG.floorSets['blast-vestibule']`; shared: bunker decon rooms, lab levels): the
+# airlock's small drain grates, decon-solution puddles and wet boot prints, foam and chemical crust, the hazmat gear
+# stripped off on the way through (respirator filters, a glove, suit scraps), a blood wash, a lockdown sealant spill.
+DECON, DECON_DEEP = "#3a5a58", "#24403e"
+SUIT_YELLOW, SUIT_LIT, SUIT_SHADE = "#c8a83a", "#e0c45a", "#8a7228"
+SEALANT, SEALANT_LIT, SEALANT_SHADE = "#c08a48", "#d8a868", "#7a5428"
+
+
+def vestibule_drain_grate(x, y, rusted=False):
+    # A small square floor drain: a sunk lit / shaded steel frame, parallel slots over the dark below, four
+    # screws, a wet ring; `rusted`: rust bloomed over the bars, sludge in the slots, a rust bleed off it.
+    n = pixel_hash(x, y, 941 + rusted)
+    dx, dy = abs(x - 7.5), abs(y - 7.5)
+    m = max(dx, dy)
+    if rusted and m > 4.5 and math.hypot(x - 9, y - 10) <= 6.2 and n < 0.5:
+        return (RUST, 0.4)
+    if m > 5.5:
+        return (WATER_DEEP, 0.3) if m <= 6.5 and n < 0.6 else None
+    if m > 4.5:
+        if dx == dy:
+            return "#2e3032"
+        return STEEL_SHADE if x + y < 15 else STEEL_LIT
+    if y % 2 == 1 and dx <= 3.5:
+        if rusted and n < 0.45:
+            return "#4e483e" if n < 0.25 else "#2e2a24"
+        return "#0a0a0a"
+    if rusted and n < 0.35:
+        return RUST if n < 0.2 else RUST_LIT
+    return "#7c807e" if y % 2 == 0 and y < 8 else "#5c6062"
+
+
+def vestibule_decon_puddle(x, y):
+    # A puddle of blue-green decon solution left by the showers: a deeper middle, a lighter rim, glints.
+    d = math.hypot((x - 7.5) / 1.15, y - 8)
+    n = pixel_hash(x, y, 943)
+    wob = 5.2 + 1.2 * math.sin(math.atan2(y - 8, x - 7.5) * 3 + 0.7)
+    if d > wob:
+        return (DECON, 0.3) if d <= wob + 1.2 and n < 0.15 else None
+    if (x, y) in ((6, 6), (7, 6), (10, 9)):
+        return (WATER_GLINT, 0.7)
+    if d <= 2.4:
+        return (DECON_DEEP, 0.55)
+    if d > wob - 1:
+        return ("#6a8a86", 0.42)
+    return (DECON, 0.45)
+
+
+def vestibule_wet_footprints(x, y):
+    # Wet boot prints walked out of the decon showers: two lug-soled prints, toe and heel, drying at the edges.
+    n = pixel_hash(x, y, 944)
+    for bx, by in ((5, 5), (10, 10)):
+        toe = math.hypot((x - bx) / 1.7, (y - by + 1.6) / 2.2) <= 1.0
+        heel = math.hypot((x - bx) / 1.4, (y - by - 2.8) / 1.3) <= 1.0
+        if toe or heel:
+            if (x + y) % 3 == 0:
+                return ("#0e1614", 0.62)
+            return ("#141c18", 0.48 if n > 0.2 else 0.3)
+    return None
+
+
+def vestibule_decon_foam(x, y):
+    # A drift of decon foam drying on the deck: white bubbly clumps, grey shading under, popped bubbles.
+    n = pixel_hash(x, y, 945)
+    for cx, cy, r in ((6, 6, 3.6), (10, 9, 3.0), (5, 11, 2.2), (11, 4, 1.6)):
+        d = math.hypot(x - cx, y - cy)
+        if d <= r:
+            if n < 0.12:
+                return ("#8a948e", 0.8)
+            return ("#e4e8e0", 0.92) if x - cx + y - cy < 0 else ("#b8c0b8", 0.88)
+        if d <= r + 0.9 and x - cx + y - cy > 0:
+            return ("#0e0e0c", 0.25)
+    return ("#d0d6ce", 0.4) if n < 0.04 else None
+
+
+def vestibule_chemical_residue(x, y):
+    # A dried chemical spill: a yellow-green crust ring round a stained middle, crystals glinting in it.
+    d = math.hypot(x - 7.5, (y - 7.5) * 1.2)
+    n = pixel_hash(x, y, 946)
+    wob = 5.6 + 0.9 * math.sin(math.atan2(y - 7.5, x - 7.5) * 4 + 1.3)
+    if d > wob + 0.6:
+        return None
+    if d > wob - 0.8:
+        return ("#b4b84a", 0.8) if n < 0.7 else ("#e0e48a", 0.9)
+    if n < 0.06:
+        return ("#f0f2c0", 0.85)
+    return ("#7a7e2a", 0.32 + 0.12 * (n > 0.6))
+
+
+def vestibule_respirator_filters(x, y):
+    # Two spent respirator filter canisters tossed off a mask: olive cans, perforated faces, threaded collars.
+    for cx, cy, r in ((5.5, 6, 3.6), (10.5, 10.5, 3.2)):
+        d = math.hypot(x - cx, y - cy)
+        if d <= r:
+            if d > r - 1:
+                return "#3a4228" if x + y > cx + cy else "#7a8458"
+            if d <= r - 2 and (x + y) % 2 == 0 and (x - y) % 2 == 0:
+                return "#14160e"
+            return "#5e6a40" if d > 1 else "#c8a43a"
+    for cx, cy, r in ((5.5, 6, 3.6), (10.5, 10.5, 3.2)):
+        if math.hypot(x - cx - 0.8, y - cy - 0.8) <= r + 0.4:
+            return SHADOW
+    return None
+
+
+GLOVE_FINGERS = [((4.0, 4.2), (5.0, 7.6)), ((6.2, 3.0), (6.8, 7.0)), ((8.4, 3.2), (8.4, 7.0)), ((10.4, 4.4), (9.8, 7.4))]
+
+
+def vestibule_hazmat_glove(x, y):
+    # A heavy black butyl hazmat glove peeled off inside out at the cuff, fingers splayed, its shadow.
+    def body(px, py):
+        if math.hypot((px - 7.4) / 3.4, (py - 9.6) / 2.8) <= 1.0:
+            return True
+        if math.hypot(px - 11.6 + (py - 9) * 0.6, (py - 9) / 1.4) <= 1.2 and 8 <= py <= 11:
+            return True
+        for (ax, ay), (bx, by) in GLOVE_FINGERS:
+            t = max(0.0, min(1.0, ((px - ax) * (bx - ax) + (py - ay) * (by - ay)) / ((bx - ax) ** 2 + (by - ay) ** 2)))
+            if math.hypot(px - ax - t * (bx - ax), py - ay - t * (by - ay)) <= 1.05:
+                return True
+        return False
+    if 5 <= x <= 10 and 12 <= y <= 14:
+        return "#c8a83a" if y == 12 else "#a88a2a" if y == 13 else "#6a5a1a"
+    if body(x, y):
+        if body(x - 1, y - 1) and not body(x + 1, y + 1):
+            return "#141614"
+        return "#3a3e3a" if not body(x - 1, y - 1) else "#262a26"
+    if body(x - 1, y - 1):
+        return SHADOW
+    return None
+
+
+def vestibule_suit_scraps(x, y):
+    # Torn scraps of a yellow hazmat suit: two ragged panels, one with its grey zipper run, stitched seams.
+    n = pixel_hash(x, y, 947)
+    a = 2 <= x <= 9 and 2 <= y <= 8 and x + y >= 5 + (n < 0.3) and x - y <= 6
+    b = 6 <= x <= 13 and 8 <= y <= 13 and x + y <= 24 - (n < 0.3) and y - x <= 4
+    if a or b:
+        if b and x == 9:
+            return "#8a8e8c" if y % 2 else "#4a4e50"
+        if a and y == 5 and x % 2 == 0:
+            return SUIT_SHADE
+        if (a and (x == 2 or y == 2)) or (b and y == 8):
+            return SUIT_LIT
+        return SUIT_YELLOW if n > 0.08 else SUIT_SHADE
+    if (2 <= x - 1 <= 9 and 2 <= y - 1 <= 8 and x - 1 + y - 1 >= 5 and x - y <= 6) or (6 <= x - 1 <= 13 and 8 <= y - 1 <= 13 and x + y - 2 <= 24):
+        return SHADOW
+    return None
+
+
+def vestibule_blood_wash(x, y):
+    # Blood hosed thin across the wet deck: a pink-brown wash streaked one way, a darker clot where it started.
+    n = pixel_hash(x, y, 948)
+    if math.hypot(x - 4, y - 4) <= 1.8:
+        return ("#4a0e0c", 0.85)
+    t = (x + y - 8) / 16
+    if -0.1 <= t <= 1.0:
+        off = abs(x - y + 2 * math.sin(t * 6))
+        if off <= 3.2 - 1.6 * t and (n > 0.2 or off < 1):
+            return ("#6a1a16", 0.5 - 0.25 * t) if off < 1.2 else ("#8a3a32", 0.3 - 0.12 * t)
+    return None
+
+
+def vestibule_sealant_spill(x, y):
+    # Lockdown: emergency expanding-foam sealant spilled and set on the deck, lumpy orange-tan, a dropped nozzle.
+    n = pixel_hash(x, y, 949)
+    if 11 <= x <= 13 and 2 <= y <= 4:
+        return "#2e3032" if (x, y) != (11, 4) else "#c8a43a"
+    for cx, cy, r in ((7, 8, 3.8), (4, 11, 2.4), (10, 11, 2.6), (8, 4.5, 1.8)):
+        d = math.hypot(x - cx, y - cy)
+        if d <= r:
+            if n < 0.1:
+                return SEALANT_SHADE
+            return SEALANT_LIT if x - cx + y - cy < -1 else SEALANT if x - cx + y - cy < 1.5 else SEALANT_SHADE
+    for cx, cy, r in ((7, 8, 3.8), (4, 11, 2.4), (10, 11, 2.6)):
+        if math.hypot(x - cx - 0.8, y - cy - 0.8) <= r + 0.3:
+            return SHADOW
+    return None
+
+
+def vestibule_squeegee_streaks(x, y):
+    # Squeegee arcs swept across the wet deck toward the drain, water beaded along each stroke's edge.
+    n = pixel_hash(x, y, 950)
+    for r in (5.0, 8.0, 11.0):
+        d = math.hypot(x - 15, y - 15)
+        if abs(d - r) <= 0.6:
+            return (WATER_GLINT, 0.4) if n < 0.15 else (WATER, 0.42)
+        if r - 1.8 <= d < r - 0.6 and n < 0.5:
+            return (WATER, 0.18)
+    return None
+
+
+# Level 1 bunker wing decals (`CONFIG.floorSets['bunker-l1']`; shared: bunker levels): each wing's wayfinding line
+# colour as (paint, lit edge, grime), and the corridor litter — a burst sandbag, a spent road flare, a gas mask, a
+# smashed red emergency-lamp lens.
+WAYLINE = {
+    "red": ("#9c2e24", "#b8483a", "#2a2420"),
+    "blue": ("#3a5e8e", "#5a7eae", "#22262a"),
+    "yellow": ("#c8a43a", "#dcbc54", "#3a3428"),
+    "green": ("#5e7a34", "#7a9648", "#262a20"),
+}
+BURLAP, BURLAP_LIT, BURLAP_SHADE = "#7a6e4a", "#968a5e", "#544a30"
+SAND, SAND_LIT = "#b49a68", "#cab084"
+LAMP_RED, LAMP_RED_LIT, LAMP_RED_DEEP = "#b02a22", "#e06050", "#6a1410"
+
+
+def bunker_sandbag_spill(x, y):
+    # A burst sandbag: the olive burlap sack slumped, woven, split along its seam, sand fanned out of the tear.
+    n = pixel_hash(x, y, 3001)
+    sack = math.hypot((x - 5.5) / 4.2, (y - 6) / 3.4) <= 1.0
+    if sack:
+        if 6 <= x <= 9 and 7 <= y <= 9 and x - y >= -2:
+            return "#2e2818"
+        if (x + y) % 2 == 0 and n < 0.5:
+            return BURLAP_SHADE
+        return BURLAP_LIT if x + y < 9 else BURLAP
+    fan = math.hypot(x - 8, y - 8.5)
+    if x >= 7 and y >= 7 and fan <= 6.4 - 1.6 * (n < 0.3):
+        if n < 0.08:
+            return "#8a7448"
+        return (SAND_LIT, 0.9) if fan < 3.2 else (SAND, 0.85 - 0.06 * fan)
+    if math.hypot((x - 6.3) / 4.2, (y - 6.8) / 3.4) <= 1.0:
+        return SHADOW
+    if fan <= 7.6 and x >= 6 and y >= 6 and n < 0.18:
+        return (SAND, 0.6)
+    return None
+
+
+def bunker_road_flare(x, y):
+    # A spent road flare: red paper tube, black striker cap, the burnt end, a crust of pink-red slag and a soot ring.
+    n = pixel_hash(x, y, 3002)
+    t = (x - y) / 2
+    off = abs(x + y - 15)
+    if off <= 1 and -4 <= t <= 3:
+        if t >= 2:
+            return "#1c1c1e"
+        if t <= -3.5:
+            return "#3a3432"
+        return "#d04838" if x + y < 15 else "#a02a22"
+    if off <= 2 and -4 <= t <= 3 and x + y > 15:
+        return SHADOW
+    d = math.hypot(x - 3.5, y - 11.5)
+    if d <= 2.2:
+        return ("#e87a6a", 0.9) if n < 0.4 else ("#c03a2e", 0.85)
+    if d <= 3.6 and n < 0.7:
+        return ("#a82a22", 0.55) if n < 0.3 else ("#2a1e1a", 0.45)
+    if d <= 5.0 and n < 0.35:
+        return ("#141210", 0.3)
+    return None
+
+
+def bunker_gas_mask(x, y):
+    # A dropped olive rubber gas mask: the face piece, two round glass eyepieces, the side filter, a slack strap.
+    n = pixel_hash(x, y, 3003)
+    face = math.hypot((x - 7) / 4.6, (y - 7) / 5.2) <= 1.0
+    for ex in (5, 9):
+        if math.hypot(x - ex, y - 5.5) <= 1.6:
+            if (x, y) == (ex - 1, 5):
+                return "#c8dcd8"
+            return "#2a3a3a" if math.hypot(x - ex, y - 5.5) <= 0.9 else "#1a1c18"
+    if math.hypot(x - 10.5, y - 11) <= 2.2:
+        return "#14160e" if (x + y) % 2 == 0 and math.hypot(x - 10.5, y - 11) <= 1.2 else "#4a5232"
+    if face:
+        if 6 <= x <= 8 and 9 <= y <= 10:
+            return "#262a1a"
+        return "#6a7446" if x + y < 12 else "#4e5634" if n > 0.1 else "#3e4428"
+    if y in (2, 3) and 1 <= x <= 13 and (x < 3 or x > 11) or x == 13 and 3 <= y <= 9:
+        return "#2a2c22"
+    if math.hypot((x - 8) / 4.6, (y - 8) / 5.2) <= 1.0:
+        return SHADOW
+    return None
+
+
+def bunker_emergency_lens(x, y):
+    # A red emergency lamp's dome lens smashed on the deck: curved red shards, glinting edges, a bent wire guard ring.
+    n = pixel_hash(x, y, 3004)
+    d = math.hypot(x - 7.5, y - 7.5)
+    if abs(d - 5.6) <= 0.5 and (math.atan2(y - 7.5, x - 7.5) % 1.2) < 0.85:
+        return "#4a4c48" if x + y < 15 else "#2a2c2a"
+    for cx, cy, r in ((6, 6, 2.6), (10, 8, 2.0), (6.5, 10.5, 1.6), (11, 4, 1.1), (3, 9, 1.0)):
+        e = math.hypot(x - cx, y - cy)
+        if e <= r and (x - cx) * 0.7 + (y - cy) < r * 0.8:
+            if e > r - 0.8 and x - cx + y - cy < 0:
+                return LAMP_RED_LIT
+            return (LAMP_RED, 0.88) if n > 0.15 else (LAMP_RED_DEEP, 0.9)
+    if d <= 6.6 and n < 0.06:
+        return (LAMP_RED_LIT, 0.8)
+    return None
+
+
+# Level 3 experiment-lab decals (`CONFIG.floorSets['lab-l3']` / `['lab-l3-rooms']`, over `medical-tile`; shared: lab
+# levels, boss lair): reagent spills, dried blood, shattered tank glass, early biomass, pen straw, nursery fluid.
+REAGENT_GREEN, REAGENT_GREEN_LIT, REAGENT_GREEN_DEEP = "#5a9a2a", "#a8d85a", "#2e5a14"
+REAGENT_AMBER, REAGENT_AMBER_LIT, REAGENT_AMBER_DEEP = "#b8761e", "#e0a84a", "#6a3a0c"
+DRIED_BLOOD, DRIED_BLOOD_DARK, DRIED_BLOOD_FLAKE = "#4a1410", "#2a0a08", "#6a2a22"
+FLESH, FLESH_LIT, FLESH_DARK, FLESH_VEIN = "#7a3a4a", "#a8606a", "#4a1a2a", "#3a0e1e"
+TANK_GLASS, TANK_GLASS_EDGE, TANK_GLASS_GLINT = "#9ac0b8", "#5a8a80", "#e8f4f0"
+
+
+def lab3_spill(x, y, salt, colors, crust=False):
+    # A lobed spill: a deeper middle, a glossy lit rim on its north-west side; `crust` dries the edge to a crystal ring.
+    body, lit, deep = colors
+    n = pixel_hash(x, y, salt)
+    a = math.atan2(y - 8, x - 7.5)
+    r = 5.4 + 1.1 * math.sin(a * 3 + salt % 5) + 0.6 * math.sin(a * 5 + 1.7)
+    d = math.hypot(x - 7.5, (y - 8) * 1.1)
+    if d > r:
+        return (body, 0.4) if d <= r + 1 and n < 0.12 else None
+    if crust and d > r - 1.1:
+        return (lit, 0.9) if n < 0.6 else ("#f0e0b0", 0.9)
+    if (x, y) in ((5, 6), (6, 6), (9, 9)):
+        return ("#f4f8e8", 0.75)
+    if d <= r * 0.4:
+        return (deep, 0.7)
+    if d > r - 1.2 and x + y < 16:
+        return (lit, 0.7)
+    return (body, 0.62)
+
+
+def lab3_reagent_green(x, y):
+    # A spilled green reagent, glossy, the snapped neck of its flask lying in it.
+    if 10 <= x <= 12 and 3 <= y <= 5:
+        return TANK_GLASS_GLINT if (x, y) == (10, 3) else TANK_GLASS_EDGE
+    return lab3_spill(x, y, 961, (REAGENT_GREEN, REAGENT_GREEN_LIT, REAGENT_GREEN_DEEP))
+
+
+def lab3_reagent_amber(x, y):
+    # An amber reagent dried to a crust: an orange-brown stain, crystalline rim.
+    return lab3_spill(x, y, 962, (REAGENT_AMBER, REAGENT_AMBER_LIT, REAGENT_AMBER_DEEP), crust=True)
+
+
+def lab3_dried_blood(x, y):
+    # An old dried blood pool gone brown-black, cracked into flakes at the edge.
+    n = pixel_hash(x, y, 963)
+    a = math.atan2(y - 7.5, x - 7)
+    r = 5.6 + 1.4 * math.sin(a * 2 + 0.4) + 0.7 * math.sin(a * 6)
+    d = math.hypot(x - 7, y - 7.5)
+    if d > r:
+        return (DRIED_BLOOD, 0.75) if d <= r + 1.4 and n < 0.14 else None
+    if d > r - 1.5 and (x * 3 + y * 5) % 7 == 0:
+        return (DRIED_BLOOD_FLAKE, 0.85)
+    if d > r - 1.5 and n < 0.18:
+        return None
+    return (DRIED_BLOOD_DARK, 0.85) if d < r * 0.5 else (DRIED_BLOOD, 0.8)
+
+
+def lab3_blood_spatter(x, y):
+    # Dried blood flung across the tile in one direction: tailed drops getting smaller, a few specks.
+    for cx, cy, r in ((4, 4, 1.8), (7, 6.5, 1.4), (10, 9, 1.1), (12.5, 11.5, 0.8), (5, 10, 1.0), (11, 4, 0.9)):
+        d = math.hypot(x - cx, y - cy)
+        tail = 0 < (x - cx) + (y - cy) <= 3.2 and abs((x - cx) - (y - cy)) <= 0.8
+        if d <= r or (tail and r > 1):
+            return (DRIED_BLOOD_DARK, 0.85) if d <= r * 0.5 else (DRIED_BLOOD, 0.78)
+    return (DRIED_BLOOD, 0.7) if pixel_hash(x, y, 964) < 0.03 else None
+
+
+BEAKER_SHARDS = [((3, 9), (6, 7), (5, 11)), ((9, 3), (12, 4), (10, 7)), ((8, 10), (12, 9), (11, 13))]
+
+
+def lab3_in_tri(x, y, tri):
+    (ax, ay), (bx, by), (cx, cy) = tri
+    s = [(bx - ax) * (y - ay) - (by - ay) * (x - ax), (cx - bx) * (y - by) - (cy - by) * (x - bx),
+         (ax - cx) * (y - cy) - (ay - cy) * (x - cx)]
+    return all(v >= 0 for v in s) or all(v <= 0 for v in s)
+
+
+def lab3_broken_beakers(x, y):
+    # Smashed beakers: the round foot of one still whole with its graduation ticks, thin shards, a drip of reagent.
+    d = math.hypot(x - 5, y - 4.5)
+    if d <= 2.8:
+        if d > 1.9:
+            return TANK_GLASS_GLINT if x + y < 9 else "#8aa8a4"
+        if x == 5 and y in (3, 5):
+            return "#5a7a78"
+        return ("#c8e0dc", 0.45)
+    for k, tri in enumerate(BEAKER_SHARDS):
+        if lab3_in_tri(x, y, tri):
+            return TANK_GLASS_GLINT if (x + y + k) % 4 == 0 else ("#b8d4d0", 0.7)
+    if math.hypot(x - 7, y - 12) <= 1.6:
+        return (REAGENT_GREEN, 0.6)
+    for tri in BEAKER_SHARDS:
+        if lab3_in_tri(x - 1, y - 1, tri):
+            return SHADOW
+    return None
+
+
+def lab3_tank_glass(x, y):
+    # Thick curved shards of specimen-tank glass, green at their broken edges, fluid beaded round them.
+    n = pixel_hash(x, y, 966)
+    for cx, cy, r0, r1, a0, a1 in ((14, 15, 8, 11, 3.3, 4.4), (0, 2, 6, 8.5, 0.2, 1.2), (12, 0, 4, 6, 1.9, 2.8)):
+        d = math.hypot(x - cx, y - cy)
+        a = math.atan2(y - cy, x - cx) % (2 * math.pi)
+        if r0 <= d <= r1 and a0 <= a <= a1:
+            if d < r0 + 1 or d > r1 - 1:
+                return TANK_GLASS_EDGE
+            return TANK_GLASS_GLINT if n < 0.18 else (TANK_GLASS, 0.85)
+    return (REAGENT_GREEN, 0.35) if n < 0.05 else None
+
+
+def lab3_biomass(x, y, heavy=False):
+    # Early biomass: fleshy purple-red nodules on the tile, wet highlights, dark veins threading out between them.
+    n = pixel_hash(x, y, 967 + heavy)
+    nodes = ((5, 5, 2.2), (10, 8, 1.8), (6, 11, 1.5)) + (((9, 3, 1.6), (12, 12, 2.0), (3, 8, 1.4), (8, 8, 2.6)) if heavy else ())
+    for cx, cy, r in nodes:
+        d = math.hypot(x - cx, y - cy)
+        if d <= r:
+            if d <= r - 0.9 and x - cx + y - cy < -0.5:
+                return FLESH_LIT if n > 0.3 else "#d8a0a0"
+            return FLESH if d < r - 0.5 else FLESH_DARK
+    for (ax, ay, _), (bx, by, _) in zip(nodes, nodes[1:]):
+        t = max(0.0, min(1.0, ((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / ((bx - ax) ** 2 + (by - ay) ** 2)))
+        wob = math.sin(t * 7 + ax) * 0.8
+        if math.hypot(x - ax - t * (bx - ax), y - ay - t * (by - ay) - wob) <= (0.7 if heavy else 0.5):
+            return (FLESH_VEIN, 0.85)
+    if heavy and n < 0.1:
+        return (FLESH_DARK, 0.5)
+    return (FLESH, 0.7) if n < 0.03 else None
+
+
+def lab3_drag_marks(x, y):
+    # Something dragged diagonally toward the drain: two smeared streaks of blood and fluid, fading as they go.
+    t = (x + y) / 28
+    for off in (-2.2, 2.0):
+        dd = abs((x - y) - off + math.sin((x + y) * 0.5) * 0.6)
+        if dd <= 1.0 and pixel_hash(x, y, 968) > 0.15 + 0.4 * t:
+            return (DRIED_BLOOD if dd < 0.6 else "#7a2a22", 0.75 - 0.35 * t)
+    if abs(x - y) <= 0.5 and pixel_hash(x, y, 969) < 0.3:
+        return ("#5a4a2a", 0.3)
+    return None
+
+
+def lab3_cage_straw(x, y):
+    # Cage bedding: yellow straw stalks scattered at angles over a sprinkle of pale sawdust.
+    n = pixel_hash(x, y, 970)
+    for ax, ay, dx, dy, ln in ((2, 4, 1, 0.3, 8), (4, 10, 1, -0.5, 7), (8, 2, 0.4, 1, 7), (6, 7, 1, 0.9, 6), (9, 12, 1, -0.2, 5)):
+        for k in range(ln):
+            if round(ax + dx * k) == x and round(ay + dy * k) == y:
+                return "#d8c06a" if k % 3 else "#a88a3a"
+    return ("#c8b88a", 0.75) if n < 0.12 else None
+
+
+def lab3_rat_droppings(x, y):
+    # Rat droppings: dark oblong pellets clustered along a run, tiny clawed prints, a shred of gnawed paper.
+    if 10 <= x <= 13 and 2 <= y <= 5 and (x + y) % 5:
+        return "#d8d4c4" if y > 2 else "#b8b4a4"
+    for cx, cy in ((3, 9), (5, 10), (4, 12), (7, 11), (6, 13), (9, 12), (2, 11)):
+        if (x, y) == (cx, cy) or (x, y) == (cx + 1, cy):
+            return "#1e1410" if x == cx else "#3a2a20"
+    if (x, y) in ((8, 5), (9, 7), (7, 7), (6, 4), (5, 6)):
+        return ("#2a2420", 0.6)
+    return None
+
+
+def lab3_nursery_fluid(x, y):
+    # A puddle of viscous pink-amber growth medium drained from a tube, a dark hose end trailing into it.
+    if y == 3 and 2 <= x <= 8 or x == 8 and 3 <= y <= 6:
+        return "#2e3032" if (x + y) % 3 else "#5a5e60"
+    v = lab3_spill(x, y + 1, 971, ("#b8706a", "#e0a898", "#7a3a3a"))
+    return v
+
+
+def lab3_drain_fouled(x, y):
+    # A round lab floor drain gone foul: a steel ring, cross-bar grate choked with green-brown residue, a stain round it.
+    d = math.hypot(x - 7.5, y - 7.5)
+    n = pixel_hash(x, y, 972)
+    if d > 6.5:
+        return None
+    if d > 5.2:
+        return ("#4a5a2a", 0.4) if n < 0.6 else None
+    if d > 4.2:
+        return STEEL_LIT if x + y < 15 else STEEL_SHADE
+    if (abs(x - 7.5) < 1 or abs(y - 7.5) < 1 or (x + y) % 3 == 0) and n > 0.35:
+        return "#6a6e6c"
+    return "#3e4a1e" if n < 0.4 else "#0e0e0a"
+
+
+# Raised access floor (Level 2's computer room): grey anti-static panels; the variants' machined pieces.
+RAISED_HOLE, RAISED_RIM, RAISED_LIT = "#262826", "#62645f", "#a2a49f"
+VOID, VOID_DUST, VOID_SHADOW = "#141614", "#2a2c28", "#0a0b0a"
+
+
+def raised_perforated(x, y):
+    # A perforated airflow panel: a recessed field of round holes in rows, each hole's far lip lit.
+    if not (2 <= x <= 13 and 2 <= y <= 13):
+        return None
+    if x in (2, 13) or y in (2, 13):
+        return (RAISED_RIM, 0.6)
+    if x % 2 == 0 and y % 2 == 0 and 4 <= x <= 12 and 4 <= y <= 12:
+        return RAISED_HOLE
+    if x % 2 == 1 and y % 2 == 1 and 5 <= x <= 13 and 5 <= y <= 13:
+        return (RAISED_LIT, 0.5)
+    return None
+
+
+def raised_cable_cutout_px():
+    px = {}
+    # A grey patch cable and a blue one up out of the panel's brush-grommet slot, lying loose, plugs on the ends.
+    grey = [(6, 8), (6, 7), (5, 6), (4, 5), (4, 4), (5, 3), (6, 3), (7, 3)]
+    blue = [(9, 8), (10, 7), (11, 6), (12, 5), (12, 4), (11, 3)]
+    for p in grey:
+        px[p] = "#4a4c4e" if p[1] < 6 or p[0] < 5 else "#323436"
+    for p in blue:
+        px[p] = "#4868a0" if p[0] < 12 else "#2e4a78"
+    for p in [(8, 2), (9, 2), (8, 3), (9, 3), (11, 1), (11, 2), (10, 2)]:
+        px[p] = "#c8a43a" if p in ((9, 2), (11, 1)) else "#2a2a2a"
+    px = shadowed(px)
+    for x in range(4, 12):
+        for y in range(9, 13):
+            edge = x in (4, 11) or y in (9, 12)
+            px[(x, y)] = "#1a1a1a" if edge else ("#3a3a38" if y == 10 and pixel_hash(x, y, 3024) < 0.6 else "#0e0f0e")
+    return px
+
+
+def raised_void(x, y):
+    # The panel lifted out: the steel stringer frame round the hole, a pedestal head in each corner, and the
+    # cable void below — a grey power bundle, a blue data run and a yellow fibre duct over the dusty subfloor.
+    if x in (1, 14) or y in (1, 14):
+        return "#7e8280" if x == 1 or y == 1 else "#4a4e50"
+    sway = 1 if 5 <= x <= 9 else 0
+    if y == 5 + sway:
+        return "#7a7c7e"
+    if y == 6 + sway:
+        return "#4e5052"
+    if y == 9 + (x > 8):
+        return "#4868a0" if x % 4 else "#2e4a78"
+    if y == 11 and 3 <= x <= 13:
+        return "#c8a43a" if x % 3 else "#8a7028"
+    if y == 12 and 3 <= x <= 13:
+        return VOID_SHADOW
+    if (x in (2, 3) or x in (12, 13)) and (y in (2, 3) or y in (12, 13)):
+        return "#8a8e8c" if (x, y) in ((2, 2), (12, 2), (2, 12), (12, 12)) else "#5e6262"
+    if y == 2:
+        return VOID_SHADOW
+    return VOID_DUST if pixel_hash(x, y, 3025) < 0.09 else VOID
+
 # Outdoor crop rows (`crop-rows` growing, `crop-rows-dead`): the `crop-rows` PATTERN ploughs two east-west
 # ridges per tile (lit crest on rows 2 / 10, furrows on 6-8 / 14-0) that run on across tile edges; each
 # variant plants one crop along both ridge crests, rooted on rows 4 and 12 so it stands in 3/4 view.
@@ -1417,6 +2493,19 @@ VARIANTS = {
             {"op": "blotch", "color": "#1a1c18", "alpha": 0.32, "count": 1, "radius": (3, 5)},
             {"op": "blotch", "color": "#121410", "alpha": 0.22, "count": 1, "radius": (1, 2)},
         ],
+    ],
+    "raised-floor": [
+        # 1 — a perforated airflow panel (the cold aisle in front of the racks)
+        pixel_ops(raised_perforated),
+        # 2 — a cable cut-out panel: patch cables up through its brush grommet, lying loose
+        [{"op": "pixels", "draw": drawn_px(raised_cable_cutout_px)}],
+        # 3 — scuffed by chair casters and boots, grime worked into the laminate
+        [
+            {"op": "blotch", "color": ("shade", 0.82), "alpha": 0.3, "count": 2, "radius": (2, 4)},
+            {"op": "specks", "color": ("shade", 0.68), "alpha": 0.6, "count": 4, "stamps": [DASH_H, DIAG, ANTI]},
+        ],
+        # 4 — the panel lifted out (ransacked): the cable void under the floor showing
+        pixel_ops(raised_void),
     ],
     # Shelled concrete: the slab under an aggregate speckle (PATTERNS); variants are part-transparent damage.
     "concrete-shelled": [
@@ -1580,6 +2669,32 @@ VARIANTS = {
             {"op": "blotch", "color": ("shade", 0.92), "count": 1, "radius": (2, 4)},
             {"op": "twinkle", "count": 4, "levels": [None, ("mix", "#6e7460", 0.45), ("mix", "#82866e", 0.6), ("mix", "#6e7460", 0.3)],
              "stamps": [DOT]},
+        ]},
+    ],
+    "radioactive-sludge": [
+        # 1 — a thick skin: darker folds, pale glowing streaks set in the ooze
+        [
+            {"op": "blotch", "color": ("shade", 0.78), "count": 2, "radius": (2, 3)},
+            {"op": "specks", "color": ("mix", "#a8e83c", 0.45), "count": 4, "stamps": [DASH_H, [(0, 0), (1, 0), (2, 0)]]},
+            {"op": "specks", "color": ("shade", 0.75), "count": 2, "stamps": [DASH_H]},
+        ],
+        # 2 — a raft of dull yellow-green crust, dark gaps round it
+        [
+            {"op": "blotch", "color": ("mix", "#8a9a2a", 0.55), "count": 1, "radius": (3, 4)},
+            {"op": "specks", "color": ("mix", "#c4d24a", 0.5), "count": 4, "stamps": [DOT, DASH_H, CROSS]},
+            {"op": "specks", "color": ("shade", 0.68), "count": 3, "stamps": [DOT]},
+        ],
+        # 3 — ANIMATED: the glow pulsing up through the ooze in slow patches, a streak creeping with it
+        {"frames": 4, "ops": [
+            {"op": "twinkle", "count": 3, "levels": [None, ("mix", "#9ee03c", 0.3), ("mix", "#d4ff7a", 0.5), ("mix", "#9ee03c", 0.3)],
+             "stamps": [[(1, 0), (0, 1), (1, 1), (2, 1), (1, 2)], [(0, 0), (1, 0), (2, 0), (1, 1)]]},
+            {"op": "ripples", "color": ("mix", "#a8e83c", 0.35), "count": 2, "length": (2, 4), "drift": 1},
+        ]},
+        # 4 — ANIMATED: fat bubbles swelling bright and popping in turn
+        {"frames": 4, "ops": [
+            {"op": "blotch", "color": ("shade", 0.84), "count": 1, "radius": (2, 4)},
+            {"op": "twinkle", "count": 4, "levels": [None, ("mix", "#a8e848", 0.45), ("mix", "#e0ff8a", 0.65), ("mix", "#7aa830", 0.4)],
+             "stamps": [DOT, [(0, 0), (1, 0), (0, 1), (1, 1)]]},
         ]},
     ],
     "dead-grass": [
@@ -2479,6 +3594,14 @@ PATTERNS = {
         {"op": "motif", "color": ("shade", 0.66), "spacing": (16, 16), "offset": (0, 0),
          "stamp": [(3, 3), (7, 3), (11, 3), (3, 13), (7, 13), (11, 13), (2, 8), (12, 8)]},
     ],
+    # Raised access floor: one grey anti-static laminate panel per tile — chip flecks, a blue-grey static fleck —
+    # framed by the dark edge trim, a lit bevel on its north / west edge.
+    "raised-floor": [
+        {"op": "weave", "color": ("shade", 0.9), "chance": 0.1, "salt": 3021},
+        {"op": "weave", "color": ("mix", "#6e7a8a", 0.3), "chance": 0.05, "salt": 3022},
+        {"op": "weave", "color": ("shade", 1.08), "chance": 0.05, "salt": 3023},
+        {"op": "grid", "size": 16, "color": ("mix", "#1e201e", 0.7), "light": ("shade", 1.16)},
+    ],
     # Shelled concrete: a coarse aggregate speckle under drifted dust.
     "concrete-shelled": [
         {"op": "weave", "color": ("shade", 0.9), "chance": 0.12, "salt": 701},
@@ -2694,6 +3817,889 @@ RECTS = {
     "rug-straw": {"inset": 0, "outline": ("shade", 0.7), "round": 3, "bands": ["#8e7840"], "fray": 0.85},
 }
 
+# Basement floor decals (`CONFIG.floorSets.basement`; shared: any damp cellar / utility basement): the cast-iron
+# floor drain, flood silt and tide lines, mineral bloom and mildew, the water heater's rust ring, mice, smashed
+# canning jars, decorations spilled from storage boxes, and the creepy skin's chalk sigil, black candles, salt.
+IRON, IRON_LIT, IRON_SHADE = "#3a3a38", "#5e5c58", "#1e1e1c"
+SILT, SILT_DARK = "#5e5444", "#463e32"
+CHALK = "#dcd8cc"
+
+
+def basement_floor_drain(x, y, clogged=False):
+    # A round cast-iron drain in a sunk cone of slab: a grate of parallel slots, the dark below; `clogged`: lint,
+    # hair and silt matted over the slots and grey water backed up round it.
+    d = math.hypot(x - 7.5, y - 7.5)
+    n = pixel_hash(x, y, 901 + clogged)
+    if clogged and 4.2 < d <= 6.6 + 0.6 * n:
+        return ("#a8c0c8", 0.5) if n < 0.05 else (WATER, 0.42 if d < 5.6 else 0.28)
+    if d > 4.2:
+        return ("#0e0e0c", 0.3) if d <= 5.4 and n < 0.7 else None
+    if d > 3.3:
+        return IRON_LIT if x + y < 15 else IRON_SHADE
+    if clogged and n < 0.55:
+        return "#6a6458" if n < 0.2 else "#4e483e" if n < 0.4 else "#2e2a24"
+    if y % 2 == 0 and abs(x - 7.5) <= 2.6:
+        return "#0a0a0a"
+    return IRON
+
+
+def basement_tide_line(x, y):
+    # The mark a flood left: a wavy crust of grey-white mineral along where the water stood, damp darker below it.
+    edge = 6.5 + 1.6 * math.sin(x * 0.7) + 0.8 * math.sin(x * 1.9 + 1)
+    n = pixel_hash(x, y, 903)
+    if abs(y - edge) <= 0.6 + 0.3 * n:
+        return ("#c8c4b8", 0.72) if n > 0.2 else ("#a8a498", 0.6)
+    if edge < y <= edge + 5 and n < 0.7:
+        return ("#24201a", 0.22 if y > edge + 2.5 else 0.3)
+    return None
+
+
+def basement_efflorescence(x, y):
+    # White salts bloomed out of damp concrete: a fuzzy patch, crystal flecks round its edge.
+    d = math.hypot((x - 7.5) / 1.15, y - 7.5)
+    n = pixel_hash(x, y, 904)
+    r = 4.4 + 1.4 * pixel_hash(x // 3, y // 3, 905)
+    if d <= r - 1.5:
+        return ("#e8e6de", 0.42 if n > 0.3 else 0.6)
+    if d <= r and n < 0.55:
+        return ("#f0eee8", 0.5)
+    if d <= r + 1.6 and n < 0.1:
+        return ("#f4f2ec", 0.7)
+    return None
+
+
+def basement_mildew(x, y):
+    # Black-green mildew in spotted colonies, a dark damp halo round each.
+    for cx, cy, r in ((5.0, 5.0, 2.8), (10.0, 9.0, 2.4), (4.5, 11.0, 1.6), (11.0, 3.5, 1.2)):
+        d = math.hypot(x - cx, y - cy)
+        n = pixel_hash(x, y, 906)
+        if d <= r and n < 0.75:
+            return ("#1e2a1a", 0.75) if n < 0.35 else ("#34442a", 0.65)
+        if d <= r + 1.2 and n < 0.4:
+            return ("#141a10", 0.3)
+    return None
+
+
+def basement_rust_ring(x, y):
+    # The ring a leaking water heater left on the slab: a crusty orange circle, rust run off one side.
+    d = math.hypot(x - 7.5, y - 7.0)
+    n = pixel_hash(x, y, 907)
+    if 4.6 <= d <= 5.8:
+        return (RUST_LIT, 0.7) if n < 0.3 else (RUST, 0.62) if n < 0.9 else None
+    if d < 4.6 and n < 0.12:
+        return (RUST, 0.35)
+    if x >= 9 and 11 <= y <= 14 and abs(x - 10 - (y - 11) * 0.8) < 1.2 + 0.3 * n:
+        return (RUST, 0.45)
+    return None
+
+
+def basement_mouse_droppings(x, y):
+    # Scattered mouse droppings along a run, a chewed paper scrap.
+    if (x, y) in ((3, 3), (5, 4), (4, 6), (7, 5), (6, 8), (9, 7), (8, 10), (11, 9), (10, 12), (12, 11), (13, 13)):
+        return "#1c140e"
+    if (x, y) in ((4, 3), (8, 5), (7, 8), (12, 9)):
+        return "#2e2218"
+    if 9 <= x <= 12 and 2 <= y <= 4 and pixel_hash(x, y, 908) < 0.7:
+        return ("#c8bc9c", 0.85)
+    return None
+
+
+def basement_silt(x, y):
+    # Flood silt dried on the floor: a brown film, crazed into flakes curling at the edges.
+    d = math.hypot((x - 7.5) / 1.2, (y - 7.5) / 0.95)
+    n = pixel_hash(x, y, 909)
+    r = 5.2 + 1.2 * pixel_hash(x // 2, y // 2, 910)
+    if d > r:
+        return None
+    if (x * 3 + y * 5) % 11 == 0 or (x * 7 - y * 2) % 13 == 0:
+        return (SILT_DARK, 0.7)
+    return (SILT, 0.55) if n > 0.15 else ("#7a6e5a", 0.6)
+
+
+def basement_wet_cardboard(x, y):
+    # A box that sat in the flood: soggy collapsed cardboard, its print run, water-darkened edge.
+    if not (2 <= x <= 12 and 3 <= y <= 12) or (x + y < 6) or (x > 10 and y > 10):
+        return None
+    n = pixel_hash(x, y, 911)
+    if x in (2, 12) or y in (3, 12):
+        return ("#5a4630", 0.85)
+    if 5 <= x <= 9 and y == 7 and n > 0.3:
+        return ("#3e3428", 0.7)
+    return ("#8a7050", 0.9) if n > 0.25 else ("#6e5a40", 0.9)
+
+
+def basement_smashed_jar(x, y):
+    # A canning jar knocked off a shelf: glass shards, a bent lid, peaches splattered in their syrup.
+    if (x, y) in ((4, 4), (5, 4), (4, 5), (11, 3), (12, 4), (3, 10), (12, 12), (9, 11)):
+        return ("#d8e8e4", 0.8)
+    if math.hypot(x - 4.5, y - 11.5) <= 1.6:
+        return "#b0aca0" if x + y < 16 else "#6e6a62"
+    d = math.hypot((x - 8.5) / 1.3, y - 7.5)
+    n = pixel_hash(x, y, 912)
+    if d <= 1.6 or (d <= 2.6 and n < 0.4):
+        return "#e09040" if n < 0.6 else "#c06e28"
+    if d <= 4.4 + 0.8 * n:
+        return ("#b8862a", 0.4)
+    return None
+
+
+def basement_tinsel_px():
+    px = {}
+    # Christmas decorations out of a split storage box: a strand of silver tinsel, a red bauble, a green one smashed.
+    for k in range(24):
+        t = k / 23
+        x, y = round(2 + 11 * t), round(4 + 3 * math.sin(t * 6))
+        px[(x, y)] = SILVER_LIT if k % 3 else SILVER_SHADE
+        if k % 2:
+            px[(x, y + 1)] = SILVER
+    for x, y in box(4, 9, 6, 11):
+        if (x, y) not in ((4, 9), (6, 11)):
+            px[(x, y)] = "#d8343a" if (x, y) != (4, 10) else "#f07070"
+    px[(5, 8)] = BRASS
+    for x, y in ((10, 10), (11, 11), (12, 10), (10, 12), (12, 12)):
+        px[(x, y)] = "#3a8a3a"
+    return shadowed(px)
+
+
+def basement_chalk_sigil(x, y):
+    # A chalk circle drawn on the slab, a star scratched inside it, half scuffed out by feet.
+    d = math.hypot(x - 7.5, y - 7.5)
+    n = pixel_hash(x, y, 913)
+    if n < 0.25:
+        return None
+    if abs(d - 5.6) <= 0.5:
+        return (CHALK, 0.75)
+    pts = [(7.5 + 5.4 * math.cos(-math.pi / 2 + k * 4 * math.pi / 5), 7.5 + 5.4 * math.sin(-math.pi / 2 + k * 4 * math.pi / 5)) for k in range(6)]
+    for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+        dx, dy = x1 - x0, y1 - y0
+        t = max(0, min(1, ((x - x0) * dx + (y - y0) * dy) / (dx * dx + dy * dy)))
+        if math.hypot(x - x0 - t * dx, y - y0 - t * dy) <= 0.45:
+            return (CHALK, 0.6)
+    return None
+
+
+def basement_black_candles_px():
+    px = {}
+    # Three black candle stubs burnt down in puddles of their own wax, a spent match.
+    for cx, cy in ((4, 4), (10, 5), (6, 11)):
+        for x, y in box(cx - 2, cy - 1, cx + 2, cy + 2):
+            if abs(x - cx) + abs(y - cy - 0.5) <= 2.5:
+                px[(x, y)] = "#2a2628"
+        for x, y in box(cx - 1, cy - 1, cx, cy + 1):
+            px[(x, y)] = "#141214" if x == cx else "#3a3638"
+        px[(cx - 1, cy - 2)] = "#e8b040" if cx != 6 else "#1a1a1a"
+    for x in range(10, 14):
+        px[(x, 11)] = "#c8a878" if x < 13 else "#1a1412"
+    return shadowed(px)
+
+
+def basement_salt_ring(x, y):
+    # A ring of poured salt, broken where someone stepped through it, grains strewn off it.
+    d = math.hypot(x - 7.5, y - 7.5)
+    a = math.atan2(y - 7.5, x - 7.5)
+    n = pixel_hash(x, y, 914)
+    if abs(d - 5.2) <= 0.9 and not (0.2 < a < 0.9):
+        return ("#f4f2ee", 0.85) if n > 0.3 else ("#d4d0c8", 0.75)
+    if abs(d - 5.2) <= 2.4 and n < 0.06:
+        return ("#f4f2ee", 0.7)
+    return None
+
+
+def basement_scratch_marks(x, y):
+    # Four ragged gouges dragged across the slab — fingernails, or something's claws — dust pale in them.
+    for k in range(4):
+        x0 = 3 + k * 2.6
+        cx = x0 + (y - 2) * 0.35
+        if 2 <= y <= 13 - k and abs(x - cx) <= 0.5:
+            return "#1a1814" if pixel_hash(x, y, 915) > 0.2 else ("#9a968c", 0.7)
+        if 2 <= y <= 13 - k and abs(x - cx - 1) <= 0.5 and pixel_hash(x, y, 916) < 0.5:
+            return ("#a8a498", 0.45)
+    return None
+
+
+# Level decals (the MULTI-LEVEL rooms: barn hayloft, church bell platform, auto-shop service pit room, ruin
+# rubble basement, fire station dorm / factory control room): roost mess, the bell rope's hole, loft plank gaps,
+# pit oil and sludge, plaster and slab chunks, light falling through a hole above, shift logs, a dragged sheet.
+ROPE, ROPE_LIT, ROPE_SHADE = "#b89a62", "#d8bc80", "#7a6238"
+PLANK_DARK = "#140e08"
+
+
+def level_pigeon_droppings(x, y):
+    # Pigeon droppings under a roost: chalky white splats with grey-green centres, a few older smears.
+    n = pixel_hash(x, y, 940)
+    for cx, cy, r in ((4, 4, 1.6), (10, 3, 1.2), (7, 8, 1.9), (12, 10, 1.4), (3, 11, 1.2), (9, 13, 1.0)):
+        d = math.hypot(x - cx, y - cy)
+        if d <= 0.6:
+            return "#5e6250"
+        if d <= r * (0.8 + 0.4 * n):
+            return "#e4e2d8" if n < 0.6 else "#c8c6ba"
+    if n < 0.05:
+        return ("#d8d6cc", 0.7)
+    return None
+
+
+NEST = [(x, y) for y in range(16) for x in range(16) if 2.6 <= math.hypot(x - 7.5, (y - 7.5) * 1.1) <= 5.6]
+NEST_HOLLOW = [(x, y) for y in range(16) for x in range(16) if math.hypot(x - 7.5, (y - 7.5) * 1.1) < 2.6]
+
+
+def level_bird_nest(x, y):
+    # A pigeon's nest of twigs and straw on the boards, its hollow lined with down, one pale egg in it.
+    n = pixel_hash(x, y, 941)
+    if (x, y) in ((7, 7), (8, 7), (7, 8), (8, 8)):
+        return "#e8e4d8" if (x, y) == (7, 7) else "#cac4b4"
+    if (x, y) in NEST_HOLLOW:
+        return "#4a3a26" if n < 0.6 else "#8a8478"
+    if (x, y) in NEST:
+        if (x - 1, y - 1) not in NEST and (x - 1, y - 1) not in NEST_HOLLOW and n < 0.8:
+            return "#a08454"
+        return "#6a5032" if n < 0.4 else "#8a6a3e" if n < 0.75 else "#b89c5e"
+    d = math.hypot(x - 7.5, (y - 7.5) * 1.1)
+    if d <= 6.8 and n < 0.12:
+        return "#7a5e38"
+    if (x - 1, y - 1) in NEST and d > 5.6:
+        return ("#140e08", 0.35)
+    return None
+
+
+ROPE_HOLE = [(x, y) for y in range(16) for x in range(16) if math.hypot(x - 9.5, y - 9.5) <= 2.7]
+ROPE_DOWN = {(9, 9), (10, 9), (9, 10), (10, 10)}
+ROPE_SLACK = set(ruin_line([(2, 2), (4, 3), (6, 5), (7, 7), (9, 9)]))
+
+
+def level_bell_rope_hole(x, y):
+    # The bell rope dropping through a small hole cut in the platform boards: black below, the rope's slack
+    # coming over the boards into it, the lip of the hole worn pale by years of the rope chafing.
+    d = math.hypot(x - 9.5, y - 9.5)
+    if (x, y) in ROPE_DOWN:
+        return ROPE_LIT if (x, y) == (9, 9) else ROPE_SHADE if (x, y) == (10, 10) else ROPE
+    if (x, y) in ROPE_SLACK or (x + 1, y) in ROPE_SLACK and d > 2.7:
+        return ROPE_SHADE if (x + y) % 3 == 0 else ROPE_LIT if (x, y) in ROPE_SLACK else ROPE
+    if (x, y) in ROPE_HOLE:
+        return "#0a0806" if d < 2.0 else "#1e140c"
+    if d <= 3.8:
+        return "#a08458" if x + y < 19 else "#4a3422"
+    if (x - 1, y - 1) in ROPE_SLACK:
+        return ("#140e08", 0.35)
+    return None
+
+
+ROPE_LEN = set(ruin_line([(2, 12), (6, 10), (9, 8)]))
+ROPE_LEN |= {(x, y + 1) for x, y in ROPE_LEN}
+FRAY = set(ruin_line([(9, 8), (12, 4)]) + ruin_line([(9, 8), (13, 6)]) + ruin_line([(10, 8), (14, 8)])
+           + ruin_line([(10, 9), (13, 10)]) + ruin_line([(9, 7), (10, 3)]))
+
+
+def level_rope_frayed(x, y):
+    # A cut length of bell rope, its twist showing, its end frayed out into loose strands.
+    if (x, y) in ROPE_LEN:
+        return ROPE_SHADE if (x + 2 * y) % 4 == 0 else ROPE_LIT if (x, y - 1) not in ROPE_LEN else ROPE
+    if (x, y) in FRAY:
+        return "#c8ae76" if pixel_hash(x, y, 942) < 0.6 else ROPE
+    if (x - 1, y - 1) in ROPE_LEN:
+        return ("#140e08", 0.35)
+    return None
+
+
+def level_plank_gap(x, y):
+    # A gap between two loft planks where one has shrunk away: darkness below, splintered board edges.
+    n = pixel_hash(x, y, 943)
+    widen = 1 if 4 <= x <= 11 else 0
+    top, bottom = 7 - widen, 8 + (1 if 6 <= x <= 9 else 0)
+    if top <= y <= bottom:
+        return "#0a0806" if top < y < bottom or n < 0.5 else "#1e140c"
+    if y == top - 1 and n < 0.7:
+        return ("#a08458", 0.55)
+    if y == bottom + 1:
+        return (PLANK_DARK, 0.5 if n < 0.6 else 0.3)
+    if y == top - 2 and 5 <= x <= 10 and n < 0.25:
+        return ("#3a2a1a", 0.6)
+    return None
+
+
+def level_oil_pool(x, y):
+    # Old engine oil pooled in the pit's low spot: black and glossy, a rainbow sheen and glints on it.
+    n = pixel_hash(x, y, 944)
+    d = math.hypot(x - 7.5, (y - 8) * 1.25) / (5.6 + 0.9 * math.sin(math.atan2(y - 8, x - 7.5) * 3 + 1))
+    if d <= 0.9:
+        if (x, y) in ((5, 6), (6, 6), (9, 10)):
+            return ("#c8ccd0", 0.75)
+        if abs(math.hypot(x - 6, y - 7) - 2.6) < 0.5:
+            return ("#4a3a5a", 0.7) if x < 6 else ("#3a5048", 0.7)
+        return ("#0a0a08", 0.85)
+    if d <= 1.05 and n < 0.6:
+        return ("#141210", 0.55)
+    if d <= 1.4 and n < 0.06:
+        return ("#0a0a08", 0.7)
+    return None
+
+
+def level_sludge_puddle(x, y):
+    # Sludge left in the bottom of the pit: brown-green muck, a darker wet middle, a skin of bubbles.
+    n = pixel_hash(x, y, 945)
+    d = math.hypot(x - 8, (y - 7.5) * 1.15) / (5.2 + 0.8 * math.sin(math.atan2(y - 7.5, x - 8) * 4))
+    if (x, y) in ((6, 6), (9, 9), (10, 6)):
+        return "#7a7448"
+    if (x, y) in ((7, 6), (10, 9), (11, 6)):
+        return "#2a2618"
+    if d <= 0.45:
+        return ("#2a2a16", 0.85)
+    if d <= 0.9:
+        return ("#4a4626", 0.8) if n < 0.7 else ("#5e5830", 0.8)
+    if d <= 1.05 and n < 0.6:
+        return ("#3a3420", 0.55)
+    return None
+
+
+SOCKET_SIDE = box(3, 4, 8, 7)
+SOCKET_END = [(x, y) for y in range(16) for x in range(16) if math.hypot(x - 11, y - 11) <= 2.6]
+
+
+def level_dropped_socket(x, y):
+    # Two sockets dropped off a ratchet: one on its side, its square drive end dark; one upright, the
+    # hex bore looking up.
+    if (x, y) in SOCKET_SIDE:
+        if x == 3:
+            return "#2a2c2e" if 5 <= y <= 6 else STEEL_SHADE
+        if x == 6:
+            return STEEL_SHADE
+        return STEEL_BRIGHT if y == 4 else STEEL_LIT if y == 5 else "#8a8e90" if y == 6 else STEEL_SHADE
+    if (x, y) in SOCKET_END:
+        r = math.hypot(x - 11, y - 11)
+        if r <= 1.2:
+            return "#1a1c1e"
+        return STEEL_BRIGHT if x + y < 22 else STEEL_SHADE
+    if (x - 1, y - 1) in SOCKET_SIDE or (x - 1, y - 1) in SOCKET_END:
+        return SHADOW
+    return None
+
+
+def level_oily_rag(x, y):
+    # A red shop rag dropped in the pit, crumpled into folds, black with oil at one end.
+    n = pixel_hash(x, y, 946)
+    u, v = (x - 7.5) * 0.9 + (y - 7.5) * 0.45, -(x - 7.5) * 0.45 + (y - 7.5) * 0.9
+    rag = abs(u) <= 5.2 + 0.8 * n and abs(v) <= 3.4 + 0.8 * n and not (abs(u) > 4.4 and abs(v) > 2.6)
+    if rag:
+        if u > 1.8 and n < 0.8:
+            return "#2a1a16" if n < 0.4 else "#3e1e1a"
+        if (round(u * 1.5) + round(v)) % 4 == 0:
+            return "#6a1e18"
+        return "#b0342a" if v < -1.5 else "#8a2820"
+    d = math.hypot(x - 11, y - 10)
+    if d <= 4.2 and n < 0.55:
+        return ("#0e0c08", 0.45)
+    return None
+
+
+def level_light_shaft(x, y):
+    # Pale daylight falling through a hole in the ceiling above: a ragged patch of light, brightest in its
+    # middle, dust motes hanging in it.
+    n = pixel_hash(x, y, 947)
+    a = math.atan2(y - 7.5, x - 7.5)
+    d = math.hypot(x - 7.5, y - 7.5) / (5.4 + 0.9 * math.sin(3 * a + 0.4) + 0.5 * math.sin(7 * a))
+    if d <= 1.0 and n > 0.965:
+        return ("#fffaea", 0.7)
+    if d <= 0.55:
+        return ("#f6f0dc", 0.38)
+    if d <= 0.85:
+        return ("#f2eacc", 0.28)
+    if d <= 1.0 and n < 0.7:
+        return ("#f0e6c8", 0.16)
+    return None
+
+
+SLAB_A = [(x, y) for y in range(16) for x in range(16) if 2 <= x <= 8 and 2 <= y <= 7 and x + y >= 6 and x - y <= 5]
+SLAB_B = [(x, y) for y in range(16) for x in range(16) if 7 <= x <= 13 and 9 <= y <= 13 and x + y <= 25 and y - x <= 3]
+SLAB_STUB = [(9, 4), (10, 4), (11, 3)]
+
+
+def level_slab_chunks(x, y):
+    # Two broken chunks of floor slab dropped from the level above, a rebar stub out of one, grit round them.
+    for slab in (SLAB_A, SLAB_B):
+        if (x, y) in slab:
+            if (x - 1, y) not in slab or (x, y - 1) not in slab:
+                return RUIN_CONCRETE_LIT
+            if (x + 1, y) not in slab or (x, y + 1) not in slab:
+                return RUIN_CONCRETE_SHADE
+            return "#7e796f" if pixel_hash(x, y, 948) < 0.2 else RUIN_CONCRETE
+    if (x, y) in SLAB_STUB:
+        return RUIN_RUST_LIT if x < 11 else RUIN_RUST
+    if (x - 1, y - 1) in SLAB_A or (x - 1, y - 1) in SLAB_B:
+        return ("#0e0c0a", 0.45)
+    return (RUIN_CONCRETE, 0.85) if pixel_hash(x, y, 949) < 0.05 else None
+
+
+LOG_SHEETS = [((2, 2, 8, 9), 0), ((8, 5, 14, 12), 1), ((3, 10, 8, 14), 2)]
+
+
+def level_paper_logs(x, y):
+    # Shift log sheets scattered off a clipboard: ruled columns, pencilled entries, one sheet curled.
+    for (x0, y0, x1, y1), k in reversed(LOG_SHEETS):
+        if x0 <= x <= x1 and y0 <= y <= y1:
+            if y == y0 + 1 and x0 + 1 <= x <= x1 - 1:
+                return "#6a7a9a"
+            if x == x0 + 2 and y > y0 + 1:
+                return "#c8a0a0"
+            if (y - y0) % 2 == 1 and y > y0 + 2 and x0 + 3 <= x <= x1 - 1 and pixel_hash(x, y, 950 + k) < 0.7:
+                return "#5a5a56"
+            return "#cac8be" if x == x1 or y == y1 else "#eceae0" if k != 1 else "#e4e0cc"
+    for (x0, y0, x1, y1), _ in LOG_SHEETS:
+        if (x == x1 + 1 and y0 < y <= y1 + 1 or y == y1 + 1 and x0 < x <= x1 + 1) and x <= 14 and y <= 14:
+            return SHADOW
+    return None
+
+
+def level_sheet_tangle(x, y):
+    # A bedsheet dragged off a bunk across the floor: a twisted grey-white band, fold creases across it,
+    # its dragged tail dirtied, a loose corner flopped out below it.
+    n = pixel_hash(x, y, 951)
+    c = 6.5 + 2.6 * math.sin(x / 2.6)
+    half = 2.4 + 1.1 * math.sin(x * 0.8 + 1.0)
+    flap = 3 <= x <= 7 and c + half <= y <= c + half + 3 - abs(x - 5)
+    if abs(y - c) <= half or flap:
+        if x >= 11 and n < 0.45:
+            return "#8a8274"
+        if (x * 2 + round(c)) % 7 == 0 and not flap:
+            return "#a8a69e"
+        if y - c > half - 1.2 or flap and y > c + half + 1:
+            return "#bcbab0"
+        return "#e8e6de" if y - c < -half + 1.2 else "#d8d6cc"
+    if 0 < y - c - half <= 1.4 or 0 < y - c - half - 3 + abs(x - 5) <= 1 and 3 <= x <= 7:
+        return SHADOW
+    return None
+
+
+# Two-story house stair decals (`CONFIG.floorSets['house-upstairs']` and the house kinds' `linkDecals`): matched
+# to the vertical-links stairs' pine treads, creosote stringers and the dark well; the kids' room's toys.
+STAIR_TREAD, STAIR_TREAD_LIT, STAIR_TREAD_SHADE = "#806342", "#9a7a52", "#684e33"
+STAIR_RISER, STAIR_FRAME, STAIR_STRINGER, STAIR_VOID = "#342921", "#1f1c18", "#5e4d3b", "#09090b"
+RUNNER_RED, RUNNER_DARK, RUNNER_EDGE, RUNNER_FRINGE = "#6e2a28", "#4a1c1a", "#a88a52", "#d0c4a4"
+BRASS_ROD, BRASS_ROD_LIT = "#a8863a", "#d8b860"
+
+
+def stair_picture(build):
+    """A whole-cell SPAN_ART picture from a {(x, y): hex | (hex, alpha)} dict — edge pixels included, so a
+    stair piece meets the stair art or the well beside it."""
+    def draw(w, h):
+        img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+        p = img.load()
+        for (x, y), c in build().items():
+            color, alpha = (c, 1.0) if isinstance(c, str) else c
+            if 0 <= x < w and 0 <= y < h:
+                p[x, y] = (*hex_to_rgb(color), round(255 * alpha))
+        return img
+    return draw
+
+
+def stair_steps_px(runner=False, broken=False):
+    """The bottom two treads of a staircase climbing north into the wall slot (the cell under `stairs-up`):
+    stringers either side, each tread's lit nosing over its riser, the last riser meeting the floor."""
+    px = {}
+    for y in range(16):
+        px[(0, y)] = px[(15, y)] = STAIR_FRAME
+        px[(1, y)] = px[(14, y)] = STAIR_STRINGER
+        px[(2, y)] = px[(13, y)] = "#4a3c2e"
+        for x in range(3, 13):
+            n = pixel_hash(x, y, 2761)
+            if y in (5, 13):
+                color = STAIR_TREAD_LIT
+            elif y in (6, 14):
+                color = STAIR_TREAD_SHADE
+            elif y in (7, 15):
+                color = STAIR_RISER
+            else:
+                color = STAIR_TREAD_SHADE if n < 0.14 else "#8a6c48" if n > 0.9 else STAIR_TREAD
+            px[(x, y)] = color
+    if runner:
+        for y in range(16):
+            for x in range(5, 11):
+                n = pixel_hash(x, y, 2762)
+                if y in (6, 14):
+                    px[(x, y)] = BRASS_ROD_LIT if x == 6 else BRASS_ROD
+                elif y in (7, 15):
+                    px[(x, y)] = RUNNER_DARK
+                elif x in (5, 10):
+                    px[(x, y)] = RUNNER_EDGE
+                elif broken and n < 0.3:
+                    px[(x, y)] = "#8a6a5a"
+                else:
+                    px[(x, y)] = "#5e2422" if n < 0.15 else RUNNER_RED
+        for y in (6, 14):
+            px[(4, y)] = px[(11, y)] = STAIR_FRAME
+    if broken:
+        # The lower tread stove in: a ragged hole into the dark under the stairs, splintered rim; the upper split.
+        for y in range(8, 14):
+            for x in range(6, 12):
+                d = ((x - 8.6) / 2.6) ** 2 + ((y - 10.6) / 2.2) ** 2
+                if d <= 0.8 or (d <= 1.15 and pixel_hash(x, y, 2763) < 0.5):
+                    px[(x, y)] = STAIR_VOID
+                elif d <= 1.7 and pixel_hash(x, y, 2764) < 0.4:
+                    px[(x, y)] = "#a8885c"
+        for x, y in ((5, 2), (6, 2), (7, 3), (8, 3), (9, 3), (10, 4)):
+            px[(x, y)] = STAIR_RISER
+        for x, y in ((4, 9), (12, 11), (11, 8)):
+            px[(x, y)] = "#a8885c"
+    return px
+
+
+def stair_mat_px(torn=False):
+    """A small stair-foot / landing mat, burgundy with a gold border, cream fringe at its north and south ends.
+    `torn` scuffs it threadbare, rips a hole to the floor and tracks dirt across it."""
+    px = {}
+    x0, x1, y0, y1 = 2, 13, 3, 12
+    for y in range(y0 - 1, y1 + 2):
+        for x in range(x0, x1 + 1):
+            n = pixel_hash(x, y, 2771 + torn)
+            if y in (y0 - 1, y1 + 1):
+                if x % 2 == 0 and not (torn and n < 0.4):
+                    px[(x, y)] = RUNNER_FRINGE
+                continue
+            d = min(x - x0, x1 - x, y - y0, y1 - y)
+            if torn and ((x - 9.5) ** 2 / 4.5 + (y - 8) ** 2 / 3.2 <= 1 or (d == 0 and n < 0.3)):
+                continue
+            color = RUNNER_DARK if d == 0 else RUNNER_EDGE if d == 1 else RUNNER_RED
+            if d >= 2 and abs(x - 7.5) + abs(y - 7.5) in (2.0, 3.0):
+                color = "#8a4a30"
+            if torn and n > 0.78:
+                color = "#3a2c20"
+            elif torn and d >= 2 and n < 0.3:
+                color = "#8a5a50"
+            px[(x, y)] = color
+    if torn:
+        for x, y in ((12, 6), (12, 7), (13, 8), (12, 9), (13, 10)):
+            px[(x, y)] = "#9a8a64"
+    return px
+
+
+def stairwell_rail_px(top=False, broken=False):
+    """The landing's banister beside a stair well, for the cell WEST of it (mirrored for the east): the dark
+    well's edge down the east column, the fascia, a round handrail, baluster shadows thrown west; the newel
+    post at the well's south end (`top`: its north end). `broken` snaps the rail, a baluster on the floor."""
+    px = {}
+    post = range(1, 5) if top else range(11, 15)
+    for y in range(16):
+        if top and y == 0:
+            continue
+        px[(15, y)] = STAIR_VOID
+        px[(14, y)] = STAIR_FRAME
+        gap = broken and 6 <= y <= 9
+        if y in post or gap:
+            continue
+        if (top and y < 4) or (not top and y > 11):
+            continue
+        px[(12, y)] = STAIR_TREAD_LIT
+        px[(13, y)] = STAIR_TREAD_SHADE
+        if y % 3 == 1 and not (broken and y == 10):
+            px[(11, y)] = (STAIR_FRAME, 0.5)
+            px[(10, y + 1)] = (STAIR_FRAME, 0.3)
+    for y in post:
+        for x in range(11, 15):
+            edge = x in (11, 14) or y in (post[0], post[-1])
+            px[(x, y)] = STAIR_FRAME if edge else STAIR_TREAD_LIT if (x, y) == (12, post[1]) else STAIR_STRINGER
+    for y in range(post[1], post[-1] + 2):
+        px[(10, y)] = (STAIR_FRAME, 0.4)
+    if broken:
+        # Snapped ends, splinters, a baluster kicked out onto the landing.
+        px[(12, 5)] = px[(13, 10)] = "#a8885c"
+        px[(11, 5)] = px[(12, 10)] = STAIR_TREAD_SHADE
+        for k, (x, y) in enumerate(((3, 12), (4, 11), (5, 10), (6, 9), (7, 8))):
+            px[(x, y)] = STAIR_TREAD_LIT if k % 2 else STAIR_TREAD
+            px[(x + 1, y + 1)] = (STAIR_FRAME, 0.4)
+        for x, y in ((8, 11), (5, 13), (9, 7)):
+            px[(x, y)] = "#a8885c"
+    return px
+
+
+def stairwell_rail_north_px():
+    """The banister across the head of a stair well, for the cell north of it: the well's dark edge along the
+    bottom row, the fascia, the handrail east-west, baluster stubs."""
+    px = {}
+    for x in range(16):
+        px[(x, 15)] = STAIR_VOID
+        px[(x, 14)] = STAIR_FRAME
+        px[(x, 12)] = STAIR_TREAD_LIT
+        px[(x, 13)] = STAIR_TREAD_SHADE
+        if x % 3 == 1:
+            px[(x, 11)] = (STAIR_FRAME, 0.45)
+    return px
+
+
+def mirror_px(px):
+    return {(15 - x, y): c for (x, y), c in px.items()}
+
+
+def stair_dust_prints(x, y):
+    """Dust thick on the treads and landing, shoe prints walked through it heading north."""
+    for bx, by in ((4, 9), (9, 6), (4, 2)):
+        if (x - bx, y - by) in BOOT_PRINT:
+            return ("#2a241c", 0.5)
+    n = pixel_hash(x, y, 2775)
+    if n < 0.08:
+        return ("#d0c8b8", 0.45)
+    if math.hypot(x - 7.5, y - 7.5) <= 6.8 and n < 0.85:
+        return ("#c0b8aa", 0.32)
+    return None
+
+
+def kid_toy_blocks_px():
+    px = {}
+    for (x0, y0), fill, lit, shade in (((2, 3), "#a83a2e", "#d06048", "#6e2218"), ((7, 2), "#3a5a9a", "#5a7ec0", "#24386a"),
+                                       ((9, 7), "#c8a03a", "#e8c860", "#8a6a20"), ((3, 9), "#4a8a4a", "#6aae66", "#2e5a2e")):
+        for x, y in box(x0, y0, x0 + 3, y0 + 3):
+            px[(x, y)] = lit if x == x0 or y == y0 else shade if x == x0 + 3 or y == y0 + 3 else fill
+        px[(x0 + 1, y0 + 1)] = px[(x0 + 2, y0 + 2)] = "#e8e2d0"
+    return shadowed(px)
+
+
+def kid_crayons_px():
+    px = {}
+    # A drawing on torn paper, a scribble across it, crayons dropped round it.
+    for x, y in box(4, 4, 10, 9):
+        px[(x, y)] = "#e4ddc8" if (x, y) != (10, 4) else "#c8c0aa"
+    for x in range(5, 10):
+        px[(x, 6 + round(math.sin(x * 1.3)))] = "#3a6a9a"
+    px[(6, 8)] = px[(7, 8)] = px[(8, 7)] = "#c84a2a"
+    for (x0, y0), color in (((2, 11), "#c8382a"), ((9, 12), "#3a6ab8"), ((11, 3), "#3a9a4a")):
+        for k in range(4):
+            px[(x0 + k, y0)] = color if k else "#1e1a16"
+        px[(x0 + 1, y0)] = "#d8d0b8"
+    for x, y in ((12, 8), (12, 9), (13, 10)):
+        px[(x, y)] = "#e0b83a"
+    px[(13, 9)] = "#1e1a16"
+    return shadowed(px)
+
+
+def kid_scattered_toys_px():
+    px = {}
+    # A red toy car on its side wheels, a rubber ball, marbles.
+    for x, y in box(2, 4, 7, 6):
+        px[(x, y)] = "#d0503a" if y == 4 else "#8a2a20" if y == 6 else "#b83a2e"
+    px[(4, 5)] = px[(5, 5)] = "#9ac0d0"
+    for x in (2, 7):
+        px[(x, 3)] = px[(x, 7)] = "#1e1a16"
+    for x, y in box(9, 8, 12, 11):
+        if (x, y) not in ((9, 8), (12, 8), (9, 11), (12, 11)):
+            px[(x, y)] = "#e8c048" if (x, y) == (10, 9) else "#3a6ab8" if x < 11 else "#2a4e8a"
+    for x, y, c in ((4, 11, "#58a868"), (6, 13, "#c86848"), (12, 3, "#d8d0e8")):
+        px[(x, y)] = c
+    return shadowed(px)
+
+# Power plant decals (`CONFIG.floorSets['power-plant']`; shared: sewers, sludge pipeline galleries, boss lair).
+SLUDGE, SLUDGE_GLOW, SLUDGE_HOT, SLUDGE_DARK = "#5e9a22", "#a8e83c", "#e0ff8a", "#2a4210"
+TREFOIL_BLADES = (30, 150, 270)
+
+
+def trefoil(d, a, inner, outer, hub):
+    """Whether a point at distance `d`, angle `a` (degrees, y up) is on the radiation trefoil's black."""
+    blade = inner < d <= outer and min(abs((a - b + 180) % 360 - 180) for b in TREFOIL_BLADES) <= 30
+    return blade or d <= hub
+
+
+def plant_sludge_splash(x, y):
+    d = math.hypot(x - 7.5, y - 8) * (0.85 + 0.3 * pixel_hash(x, y, 901))
+    if d <= 1.8:
+        return SLUDGE_HOT
+    if d <= 3.8:
+        return (SLUDGE_GLOW, 0.85)
+    if d <= 5.2:
+        return (SLUDGE, 0.75)
+    if d <= 6.0:
+        return (SLUDGE_DARK, 0.35)
+    if (x, y) in ((2, 3), (13, 4), (12, 13), (3, 12), (1, 8), (14, 9)):
+        return (SLUDGE_GLOW, 0.8)
+    return None
+
+
+PLANT_PRINTS = [(4.5, 10.5), (10.5, 4.5)]
+
+
+def plant_sludge_prints(x, y):
+    # Two boot prints heading north-east: a sole and a heel each, cleated gaps, glowing fainter as it dries.
+    for k, (px_, py_) in enumerate(PLANT_PRINTS):
+        sole = ((x - px_) / 1.8) ** 2 + ((y - py_ + 1.2) / 2.4) ** 2 <= 1
+        heel = ((x - px_) / 1.5) ** 2 + ((y - py_ - 2.6) / 1.2) ** 2 <= 1
+        if (sole or heel) and pixel_hash(x, y, 902) > 0.18 and y != round(py_ - 1):
+            return (SLUDGE_GLOW, 0.75 - 0.25 * k)
+    return None
+
+
+PLANT_DRIPS = [(4, 4, 1.6), (10, 6, 1.1), (6, 11, 1.3), (12, 12, 0.8), (2, 8, 0.7), (13, 2, 0.7)]
+
+
+def plant_sludge_drips(x, y):
+    for cx, cy, r in PLANT_DRIPS:
+        d = math.hypot(x - cx, y - cy)
+        if d <= r * 0.5 and r > 1:
+            return SLUDGE_HOT
+        if d <= r:
+            return (SLUDGE_GLOW, 0.8)
+        if d <= r + 0.8 and x + y > cx + cy:
+            return (SLUDGE_DARK, 0.4)
+    return None
+
+
+def plant_irradiated_stain(x, y):
+    n = pixel_hash(x, y, 903)
+    d = math.hypot(x - 7.5, y - 7.5) * (0.8 + 0.4 * pixel_hash(x // 2, y // 2, 904))
+    if d <= 3.0:
+        return (SLUDGE_GLOW, 0.8) if n < 0.07 else ("#141410", 0.72)
+    if d <= 5.4:
+        return (SLUDGE_GLOW, 0.6) if n < 0.04 else ("#2a2a1e", 0.45)
+    if d <= 6.6 and n < 0.6:
+        return (SLUDGE_GLOW, 0.22)
+    return None
+
+
+def plant_sludge_crust(x, y):
+    d = math.hypot(x - 7.5, (y - 8) * 1.2) * (0.85 + 0.3 * pixel_hash(x // 2, y // 2, 905))
+    if d > 6.0:
+        return None
+    if (x + 2 * y) % 7 == 0 or (3 * x - y) % 9 == 0:
+        return ("#3a4416", 0.85)
+    if pixel_hash(x, y, 906) < 0.05:
+        return (SLUDGE_GLOW, 0.85)
+    return ("#a4b44a", 0.8) if d > 4.8 and x + y < 15 else ("#7a8a2a", 0.8)
+
+
+def plant_dosimeter(x, y):
+    # A pocket dosimeter: yellow case, dark dial window with its needle pinned in the green, a steel clip,
+    # a red lanyard trailing off south-east, the case's shadow.
+    if 5 <= x <= 10 and 4 <= y <= 11:
+        if x in (5, 10) or y in (4, 11):
+            return "#6a5418"
+        if 6 <= x <= 9 and 5 <= y <= 7:
+            return "#8ad040" if (x, y) in ((8, 6), (9, 5)) else "#1a1c18"
+        return "#e0c050" if x == 6 or y == 8 else HAZARD_YELLOW
+    if 7 <= x <= 8 and y == 3:
+        return STEEL_LIT
+    if (x, y) in ((11, 11), (12, 12), (13, 12), (13, 13), (12, 14), (11, 14)):
+        return "#9a2a20"
+    if (x == 11 and 5 <= y <= 12) or (y == 12 and 6 <= x <= 11):
+        return ("#0e0e0c", 0.35)
+    return None
+
+
+def plant_rad_stencil(x, y):
+    d = math.hypot(x - 7.5, y - 7.5)
+    if d > 6.2 or pixel_hash(x, y, 907) < 0.1:
+        return None
+    a = math.degrees(math.atan2(-(y - 7.5), x - 7.5)) % 360
+    return (HAZARD_BLACK, 0.85) if trefoil(d, a, 1.8, 5.2, 1.0) else ("#d4a822", 0.8)
+
+
+def draw_trough_lip(w: int, h: int) -> Image.Image:
+    """The sludge trough's south-facing lip, edge to edge so it runs on along a row: grime banked on the slab,
+    a 4-row yellow-and-black hazard band (8px period, so the cells repeat), the lit top of the steel angle and
+    its riveted face splashed with sludge, the sludge's glow licking up the bottom row."""
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    px = img.load()
+    for x in range(w):
+        px[x, h - 9] = (*hex_to_rgb("#1a1a14"), round(255 * 0.22))
+        for y in range(h - 8, h - 4):
+            color = hazard(x, y, 4)
+            if pixel_hash(x, y, 908) < 0.1:
+                color = "#57534c"
+            px[x, y] = (*hex_to_rgb(color), 235)
+        px[x, h - 4] = (*hex_to_rgb(STEEL_LIT), 255)
+        splash = pixel_hash(x % TILE, 1, 909) < 0.12
+        for y in (h - 3, h - 2):
+            color = SLUDGE_GLOW if splash else "#9a9e9c" if y == h - 3 and x % 8 == 4 else STEEL if y == h - 3 else STEEL_SHADE
+            px[x, y] = (*hex_to_rgb(color), 255)
+        glow = pixel_hash(x % TILE, 2, 910) < 0.4
+        px[x, h - 1] = (*hex_to_rgb(SLUDGE_GLOW if glow else SLUDGE_DARK), round(255 * (0.6 if glow else 0.85)))
+    return img
+
+
+def draw_radiation_trefoil(w: int, h: int) -> Image.Image:
+    """A radiation-zone trefoil painted on the floor, seen from above: a black ring round a yellow disc, the
+    three black blades and hub, chipped through to the slab and boot-scuffed. 1px clear margin."""
+    cx, cy = (w - 1) / 2, (h - 1) / 2
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    px = img.load()
+    for y in range(1, h - 1):
+        for x in range(1, w - 1):
+            d = math.hypot(x - cx, y - cy)
+            n = pixel_hash(x, y, 911)
+            if d > 14 or n < 0.04:
+                continue
+            a = math.degrees(math.atan2(-(y - cy), x - cx)) % 360
+            if d > 12.6 or trefoil(d, a, 3.6, 10.8, 2.4):
+                color, alpha = HAZARD_BLACK, 0.82
+            else:
+                color, alpha = "#d4a822", 0.8
+            if n < 0.08:
+                color, alpha = "#2a2620", 0.4
+            px[x, y] = (*hex_to_rgb(color), round(255 * alpha))
+    return img
+
+
+def draw_turbine_plinth(w: int, h: int) -> Image.Image:
+    """Where a turbine stood (or still stands), seen from above: a paler grouted square pad, a steel ring
+    flange with twelve bolts round it, the darker recess inside, oil soaked round the sheared shaft hole at
+    its middle. 1px clear margin."""
+    cx, cy = (w - 1) / 2, (h - 1) / 2
+    bolts = [(cx + 9.6 * math.cos(k * math.pi / 6), cy + 9.6 * math.sin(k * math.pi / 6)) for k in range(12)]
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    px = img.load()
+    for y in range(1, h - 1):
+        for x in range(1, w - 1):
+            n = pixel_hash(x, y, 912)
+            d = math.hypot(x - cx, y - cy)
+            edge = max(2 - x, x - (w - 3), 2 - y, y - (h - 3))
+            color = None
+            if edge > 0:
+                color = ("#24221c", 0.3) if edge == 1 and n > 0.3 else None
+            elif d <= 3.0:
+                color = ("#0e0e0c", 0.92)
+            elif d <= 4.0:
+                color = (STEEL_SHADE, 1.0)
+            elif d <= 7.0 + 1.2 * n:
+                color = ("#141010", 0.48)
+            elif d <= 11.0:
+                color = ("#1e1c18", 0.32)
+            elif d <= 12.4:
+                color = (STEEL_LIT if x + y < w - 1 else STEEL_SHADE, 1.0)
+            elif x == 2 or y == 2:
+                color = ("#aca898", 0.36)
+            elif x == w - 3 or y == h - 3:
+                color = ("#2a2824", 0.4)
+            else:
+                color = ("#9a968a", 0.2)
+            for bx, by in bolts:
+                bd = math.hypot(x - bx, y - by)
+                if bd <= 1.2:
+                    color = (STEEL_LIT if x - bx + y - by < 0 else STEEL, 1.0)
+                elif bd <= 2.2 and n < 0.35:
+                    color = (RUST, 0.6)
+            if color:
+                c, a = color
+                px[x, y] = (*hex_to_rgb(c), round(255 * a))
+    return img
+
+
+def draw_cable_trench(w: int, h: int) -> Image.Image:
+    """A cable trench running east-west, seen from above: a steel angle frame (lit north edge, shaded south),
+    tread-plate covers 8px long with 2px gaps, one cover gone so the bundled black / red / yellow cables show,
+    a shadow along its south side. Square ends 2px inside the first and last cell."""
+    cables = {5: "#1a1a1a", 6: "#2a2a2a", 7: "#8a2a1e", 8: "#c8a43a", 9: "#222222", 10: "#1a1a1a"}
+    missing = range(23, 33)
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    px = img.load()
+    for x in range(2, w - 2):
+        for y in range(4, 13):
+            if y == 12:
+                color, alpha = "#0e0e0c", 0.35
+            elif y == 4 or x == 2:
+                color, alpha = STEEL_LIT, 1.0
+            elif y == 11 or x == w - 3:
+                color, alpha = STEEL_SHADE, 1.0
+            elif x in missing or (x - 3) % 10 in (8, 9):
+                color, alpha = cables[y], 1.0
+            else:
+                color, alpha = (RUST if pixel_hash(x, y, 913) < 0.03 else tread(x, y)), 1.0
+            px[x, y] = (*hex_to_rgb(color), round(255 * alpha))
+    return img
+
+
 # Decal sheets: transparent, not terrain. Every cell is one stand-alone overlay, a (name, ops) pair,
 # for the `ground-decor` layer over any floor (a ransacked room's stains and debris). Their colours
 # are fixed hexes, most part-transparent (`alpha`), so a stain darkens whatever it lies on. The
@@ -2722,6 +4728,88 @@ DECALS = {
         ("keycard", pixel_ops(lab_keycard)),
         # 19 — yellow stenciled stand-here shoe prints
         ("stand_here", pixel_ops(lab_stand_here)),
+    ]},
+    # Blast-door vestibule decals (shared: bunker decon rooms, lab levels). The 2x2 decon drain (+ fouled twin)
+    # laid by `stamps` (`keepClear`); the rest single cells.
+    "vestibule-floor-decals": {"columns": 5, "cells": [
+        # 0-3 — 2x2: the airlock's square decon drain, hazard keep-clear band, wet dished apron, slot grate
+        ("decon_drain", {"span": (2, 2), "draw": "decon_drain"}),
+        # 4-7 — 2x2: the same choked with foam and sludge, a blood wash swirled in, rust on the frame
+        ("decon_drain_fouled", {"span": (2, 2), "draw": "decon_drain_fouled"}),
+        # 8 — a small square slot drain
+        ("drain_grate", pixel_ops(vestibule_drain_grate)),
+        # 9 — the small drain rusted and silted, a rust bleed off it
+        ("drain_grate_rusted", pixel_ops(lambda x, y: vestibule_drain_grate(x, y, rusted=True))),
+        # 10 — a puddle of blue-green decon solution
+        ("decon_puddle", pixel_ops(vestibule_decon_puddle)),
+        # 11 — wet boot prints walked out of the showers
+        ("wet_footprints", pixel_ops(vestibule_wet_footprints)),
+        # 12 — a drift of drying decon foam
+        ("decon_foam", pixel_ops(vestibule_decon_foam)),
+        # 13 — a dried yellow-green chemical crust
+        ("chemical_residue", pixel_ops(vestibule_chemical_residue)),
+        # 14 — two spent respirator filter canisters
+        ("respirator_filters", pixel_ops(vestibule_respirator_filters)),
+        # 15 — a black butyl hazmat glove, cuff turned out
+        ("hazmat_glove", pixel_ops(vestibule_hazmat_glove)),
+        # 16 — torn scraps of a yellow hazmat suit, a zipper run
+        ("suit_scraps", pixel_ops(vestibule_suit_scraps)),
+        # 17 — blood hosed thin across the wet deck
+        ("blood_wash", pixel_ops(vestibule_blood_wash)),
+        # 18 — lockdown: set expanding-foam sealant, a dropped nozzle
+        ("sealant_spill", pixel_ops(vestibule_sealant_spill)),
+        # 19 — squeegee arcs swept toward the drain
+        ("squeegee_streaks", pixel_ops(vestibule_squeegee_streaks)),
+    ]},
+    # Level 1 bunker wing decals (shared: bunker levels). Cells 0-15 are each wing colour's wayfinding line, a 1x1 span
+    # (whole cell, edge to edge so it runs on along its axis), in order `_ns`, `_ew`, `_ns_worn`, `_ew_worn`, laid one
+    # per tunnel cell by `paintWayfinding`; the rest single cells.
+    "bunker-wayfinding": {"columns": 5, "cells": [
+        # 0-15 — wayline_<red|blue|yellow|green>_<ns|ew>[_worn]
+        *[(f"wayline_{c}_{v}", {"span": (1, 1), "draw": f"wayline_{c}_{v}"})
+          for c in WAYLINE for v in ("ns", "ew", "ns_worn", "ew_worn")],
+        # 16 — a burst sandbag, sand fanned out of the tear
+        ("sandbag_spill", pixel_ops(bunker_sandbag_spill)),
+        # 17 — a spent road flare, its red slag crust and soot
+        ("road_flare", pixel_ops(bunker_road_flare)),
+        # 18 — a dropped olive rubber gas mask
+        ("gas_mask", pixel_ops(bunker_gas_mask)),
+        # 19 — a smashed red emergency-lamp lens, its bent wire guard
+        ("emergency_lens", pixel_ops(bunker_emergency_lens)),
+    ]},
+    # Level 3 experiment-lab decals (shared: lab levels, boss lair). The 2x2 specimen spill laid under a shattered tank
+    # by `stamps`, the 1x3 N-S decon grating down the decon corridor by `lines`; the rest single cells.
+    "lab-floor-decals": {"columns": 5, "cells": [
+        # 0-3 — 2x2: a shattered tank's specimen fluid, thick curved glass, tissue lumps, a snapped feed tube
+        ("specimen_spill", {"span": (2, 2), "draw": "specimen_spill"}),
+        # 4-6 — 1x3 N-S: the decon corridor's steel floor grating over the sump
+        ("decon_grating", {"span": (1, 3), "draw": "decon_grating"}),
+        # 7 — a glossy green reagent spill, the snapped flask neck in it
+        ("reagent_green", pixel_ops(lab3_reagent_green)),
+        # 8 — an amber reagent dried to a crystal-rimmed crust
+        ("reagent_amber", pixel_ops(lab3_reagent_amber)),
+        # 9 — an old blood pool dried brown-black, flaking at the edge
+        ("dried_blood", pixel_ops(lab3_dried_blood)),
+        # 10 — dried blood flung across the tile, tailed drops
+        ("blood_spatter_dried", pixel_ops(lab3_blood_spatter)),
+        # 11 — smashed beakers: a round foot, shards, a drip of reagent
+        ("broken_beakers", pixel_ops(lab3_broken_beakers)),
+        # 12 — thick curved shards of specimen-tank glass
+        ("tank_glass", pixel_ops(lab3_tank_glass)),
+        # 13 — early biomass: fleshy nodules, dark veins between them
+        ("biomass_specks", pixel_ops(lab3_biomass)),
+        # 14 — a heavier biomass patch, veined and glistening
+        ("biomass_patch", pixel_ops(lambda x, y: lab3_biomass(x, y, heavy=True))),
+        # 15 — two smeared drag streaks toward the drain
+        ("drag_marks", pixel_ops(lab3_drag_marks)),
+        # 16 — cage bedding straw over sawdust
+        ("cage_straw", pixel_ops(lab3_cage_straw)),
+        # 17 — rat droppings, tiny prints, a gnawed paper shred
+        ("rat_droppings", pixel_ops(lab3_rat_droppings)),
+        # 18 — a pink-amber puddle of growth medium, a hose end trailing in
+        ("nursery_fluid", pixel_ops(lab3_nursery_fluid)),
+        # 19 — a round lab floor drain choked with green-brown residue
+        ("drain_fouled", pixel_ops(lab3_drain_fouled)),
     ]},
     # Wet-dock decals (boathouse; shared: stilt shack, fishing shack, piers). Holes are visual only. The
     # 2x1 `dock_edge` span is the worn plank end and timber fascia the map generator lays along every
@@ -3981,6 +6069,48 @@ DECALS = {
         # 19 — wheelchair tracks rolling north-south through the grime
         ("wheelchair_tracks", pixel_ops(clinic_wheelchair_tracks)),
     ]},
+    # Lower-level floor decals (the MULTI-LEVEL basements: crypt, catacomb, evidence room, morgue). The 2x2 chalk
+    # outline is laid by `stamps`; frost, drains and blood come from the diner / medical / church sheets.
+    "lower-level-floor-decals": {"columns": 5, "cells": [
+        # 0 — a manila toe tag, string looped off it
+        ("toe_tag", pixel_ops(drawn_px(lower_toe_tag_px))),
+        # 1 — a dried smear where a body was dragged off a slab
+        ("drag_smear", pixel_ops(lower_drag_smear)),
+        # 2 — formalin from a dropped specimen jar, brown glass in it
+        ("formalin_spill", pixel_ops(lower_formalin_spill)),
+        # 3 — a bone saw and a hooked skull chisel
+        ("autopsy_tools", pixel_ops(drawn_px(lower_autopsy_tools_px))),
+        # 4 — a body sheet dropped in a heap, a stain soaked through
+        ("sheet_dropped", pixel_ops(lower_sheet_dropped)),
+        # 5 — a yellow numbered evidence tent, another knocked flat
+        ("evidence_marker", pixel_ops(drawn_px(lower_evidence_marker_px))),
+        # 6 — a torn clear evidence bag, a bloody blade inside
+        ("evidence_bag", pixel_ops(drawn_px(lower_evidence_bag_px))),
+        # 7 — manila case folders spilled open
+        ("case_files", pixel_ops(drawn_px(lower_case_files_px))),
+        # 8 — a red-bordered property tag, its wire tie snipped
+        ("evidence_tag", pixel_ops(drawn_px(lower_evidence_tag_px))),
+        # 9 — torn scraps of red evidence tape off a broken seal
+        ("broken_seal", pixel_ops(lower_broken_seal)),
+        # 10 — scene photographs spilled face up
+        ("polaroids", pixel_ops(drawn_px(lower_polaroids_px))),
+        # 11-14 — 2x2: a body outlined in chalk, a stain under the head
+        ("chalk_outline", {"span": (2, 2), "draw": "chalk_outline"}),
+        # 15 — bone dust sifted out of a niche, fragments in it
+        ("bone_dust", [
+            {"op": "blotch", "color": "#d8d2be", "alpha": 0.34, "count": 2, "radius": (3, 5)},
+            {"op": "specks", "color": "#e4dec8", "alpha": 0.7, "count": 6, "stamps": [DOT, DOT, DASH_H]},
+            {"op": "specks", "color": "#c4bca4", "count": 3, "stamps": [DOT, DASH_V, DIAG]},
+        ]),
+        # 16 — tarnished offering coins, one on its rim
+        ("offering_coins", pixel_ops(drawn_px(lower_offering_coins_px))),
+        # 17 — a dropped rosary, a small brass cross
+        ("rosary", pixel_ops(drawn_px(lower_rosary_px))),
+        # 18 — ground water seeped up between the flags, a slime rim
+        ("damp_puddle", pixel_ops(lower_damp_puddle)),
+        # 19 — a burnt-out torch stub, soot flung round it
+        ("torch_stub", pixel_ops(lower_torch_stub)),
+    ]},
     # Factory floor decals (shared: machine shops, assembly halls). The yellow walkway line is a 1x3 north-south
     # SPAN laid by `lines` (the warehouse's `aisle_line_ew` turned); the machine footprint and KEEP CLEAR box 2x2 by `stamps`.
     "factory-floor-decals": {"columns": 5, "cells": [
@@ -4091,6 +6221,194 @@ DECALS = {
         ("rebar_hole", pixel_ops(ruin_rebar_hole)),
         # 16-19 — 2x2: the collapsed floor hole, its far wall's slab section, snapped rebar over the dark
         ("floor_hole", {"span": (2, 2), "draw": "floor_hole"}),
+    ]},
+    # Shop floor decals (the storefront's arcade / laundromat / pawn-shop / office skins, a second decal pass).
+    "shop-floor-decals": {"columns": 5, "cells": [
+        # 0 — arcade: brass game tokens spilled from a cup
+        ("arcade_tokens", pixel_ops(drawn_px(shop_arcade_tokens_px))),
+        # 1 — arcade: a folded strip of orange prize tickets, a torn-off pair
+        ("prize_tickets", pixel_ops(drawn_px(shop_prize_tickets_px))),
+        # 2 — arcade: a big soda cup knocked over, a sticky puddle with ice
+        ("soda_spill", pixel_ops(shop_soda_spill)),
+        # 3 — arcade: a striped popcorn box, kernels trodden flat
+        ("popcorn", pixel_ops(drawn_px(shop_popcorn_px))),
+        # 4 — arcade: prize-counter junk — spider ring, bouncy ball, candy, whistle
+        ("prize_trinkets", pixel_ops(drawn_px(shop_prize_trinkets_px))),
+        # 5 — laundromat: dryer lint clumps
+        ("lint_clumps", pixel_ops(shop_lint_clumps)),
+        # 6 — laundromat: a tipped detergent box, blue-speckled powder fanned out
+        ("detergent_spill", pixel_ops(shop_detergent_spill)),
+        # 7 — laundromat: leaked washer water
+        ("water_puddle", pixel_ops(shop_water_puddle)),
+        # 8 — laundromat: two odd socks
+        ("dropped_socks", pixel_ops(drawn_px(shop_dropped_socks_px))),
+        # 9 — laundromat: quarters from a split coin roll
+        ("quarters", pixel_ops(drawn_px(shop_quarters_px))),
+        # 10 — pawn shop: torn-off string price tags
+        ("price_tags", pixel_ops(drawn_px(shop_price_tags_px))),
+        # 11 — pawn shop: smashed CRT screen glass
+        ("tv_glass", pixel_ops(shop_tv_glass)),
+        # 12 — pawn shop: sprung guitar strings, a torn packet, a pick
+        ("guitar_strings", pixel_ops(drawn_px(shop_guitar_strings_px))),
+        # 13 — pawn shop: yellow numbered claim tickets
+        ("pawn_tickets", pixel_ops(drawn_px(shop_pawn_tickets_px))),
+        # 14 — pawn shop: gold chains, a ring and a watch off a knocked-over tray
+        ("jewelry_spill", pixel_ops(drawn_px(shop_jewelry_spill_px))),
+        # 15 — office: a dropped ream of printer paper
+        ("paper_sheaf", pixel_ops(drawn_px(shop_paper_sheaf_px))),
+        # 16 — office: a cracked toner cartridge, black powder blown out
+        ("toner_spill", pixel_ops(shop_toner_spill)),
+        # 17 — office: a smashed mug, the coffee run out
+        ("coffee_mug", pixel_ops(shop_coffee_mug)),
+        # 18 — office: two 3.5" floppy disks, one cracked
+        ("floppy_disks", pixel_ops(drawn_px(shop_floppy_disks_px))),
+        # 19 — office: staples and bent paperclips
+        ("staples_clips", pixel_ops(shop_staples_clips)),
+    ]},
+    # Basement floor decals (the house basement; shared: any damp cellar / utility basement).
+    "basement-floor-decals": {"columns": 5, "cells": [
+        # 0 — a round cast-iron floor drain in its sunk cone of slab
+        ("floor_drain", pixel_ops(basement_floor_drain)),
+        # 1 — the drain clogged with lint and silt, grey water backed up round it
+        ("floor_drain_clogged", pixel_ops(lambda x, y: basement_floor_drain(x, y, clogged=True))),
+        # 2 — a flood's tide line: a wavy mineral crust, damp below it
+        ("tide_line", pixel_ops(basement_tide_line)),
+        # 3 — white efflorescence bloomed out of damp concrete
+        ("efflorescence", pixel_ops(basement_efflorescence)),
+        # 4 — black-green mildew colonies
+        ("mildew", pixel_ops(basement_mildew)),
+        # 5 — a leaking water heater's rust ring, rust run off it
+        ("rust_ring", pixel_ops(basement_rust_ring)),
+        # 6 — mouse droppings along a run, a chewed paper scrap
+        ("mouse_droppings", pixel_ops(basement_mouse_droppings)),
+        # 7 — dried flood silt crazed into flakes
+        ("flood_silt", pixel_ops(basement_silt)),
+        # 8 — a soggy collapsed cardboard box
+        ("wet_cardboard", pixel_ops(basement_wet_cardboard)),
+        # 9 — a smashed canning jar, peaches in their syrup
+        ("smashed_jar", pixel_ops(basement_smashed_jar)),
+        # 10 — Christmas tinsel and baubles out of a split storage box
+        ("tinsel", pixel_ops(drawn_px(basement_tinsel_px))),
+        # 11 — creepy: a chalk circle and star, half scuffed out
+        ("chalk_sigil", pixel_ops(basement_chalk_sigil)),
+        # 12 — creepy: black candle stubs in their wax, a spent match
+        ("black_candles", pixel_ops(drawn_px(basement_black_candles_px))),
+        # 13 — creepy: a poured salt ring, broken where it was stepped through
+        ("salt_ring", pixel_ops(basement_salt_ring)),
+        # 14 — creepy: four gouges dragged across the slab
+        ("scratch_marks", pixel_ops(basement_scratch_marks)),
+        # 15-18 — 2x2: standing water pooled on the slab (flooded)
+        ("standing_water", {"span": (2, 2), "draw": "standing_water"}),
+        # 19 — a settling crack across the slab, damp seeping up along it
+        ("slab_crack", [{"op": "crack", "color": "#1a1814", "alpha": 0.7, "count": 2, "length": (8, 12),
+                         "branches": (1, 2), "branch_length": (2, 4)}]),
+    ]},
+    # Level decals (the MULTI-LEVEL rooms' upper and lower levels). The 2x2 `debris_spill` is laid by `stamps`
+    # under a collapsed-floor hole; `bell_rope_hole` / `plank_gap` / `light_shaft_down` are visual only.
+    "level-floor-decals": {"columns": 5, "cells": [
+        # 0 — pigeon droppings under a roost
+        ("pigeon_droppings", pixel_ops(level_pigeon_droppings)),
+        # 1 — a pigeon's twig nest, one egg in it
+        ("bird_nest", pixel_ops(level_bird_nest)),
+        # 2 — moulted grey feathers
+        ("grey_feathers", [
+            {"op": "specks", "color": "#a8a8a4", "count": 3, "stamps": [FEATHER]},
+            {"op": "specks", "color": "#6e706e", "count": 2, "stamps": [FEATHER, DIAG]},
+            {"op": "specks", "color": "#dcdcd6", "alpha": 0.8, "count": 3, "stamps": [DOT, DASH_H]},
+        ]),
+        # 3 — the bell rope dropping through a small hole in the platform boards
+        ("bell_rope_hole", pixel_ops(level_bell_rope_hole)),
+        # 4 — a cut length of rope, its end frayed out
+        ("rope_frayed", pixel_ops(level_rope_frayed)),
+        # 5 — a gap between loft planks, darkness below
+        ("plank_gap", pixel_ops(level_plank_gap)),
+        # 6 — old engine oil pooled in the pit, a sheen on it
+        ("oil_pool", pixel_ops(level_oil_pool)),
+        # 7 — a small grated drain in the pit floor, grime round it
+        ("pit_drain", [
+            {"op": "blotch", "color": "#141210", "alpha": 0.35, "count": 1, "radius": (5, 6)},
+            {"op": "grate", "size": 6, "rim": "#4a4a48", "rim_light": "#8a8a84", "slot": "#0a0908"},
+        ]),
+        # 8 — sludge in the bottom of the pit
+        ("sludge_puddle", pixel_ops(level_sludge_puddle)),
+        # 9 — two sockets dropped off a ratchet
+        ("dropped_socket", pixel_ops(level_dropped_socket)),
+        # 10 — a red shop rag black with oil
+        ("oily_rag", pixel_ops(level_oily_rag)),
+        # 11 — lumps of painted ceiling plaster, lath splinters
+        ("plaster_chunks", [
+            {"op": "blotch", "color": "#d4cec0", "alpha": 0.25, "count": 1, "radius": (4, 5)},
+            {"op": "pebbles", "fill": "#c4bcaa", "light": "#e4ded2", "shadow": "#2a2824", "count": 5,
+             "size": [(3, 2), (3, 3), (4, 2), (2, 2), (2, 1)]},
+            {"op": "specks", "color": "#7a5e3e", "count": 2, "stamps": [[(0, 0), (1, 0), (2, 0), (3, 0)], DIAG]},
+            {"op": "specks", "color": "#e0dacc", "alpha": 0.7, "count": 4, "stamps": [DOT]},
+        ]),
+        # 12 — pale daylight falling through a hole in the ceiling above
+        ("light_shaft_down", pixel_ops(level_light_shaft)),
+        # 13 — broken chunks of floor slab fallen from above
+        ("slab_chunks", pixel_ops(level_slab_chunks)),
+        # 14-17 — 2x2: rubble and dust spilled under a collapsed-floor hole, lit from above
+        ("debris_spill", {"span": (2, 2), "draw": "debris_spill"}),
+        # 18 — shift log sheets scattered off a clipboard
+        ("paper_logs", pixel_ops(level_paper_logs)),
+        # 19 — a bedsheet dragged off a bunk across the floor
+        ("sheet_tangle", pixel_ops(level_sheet_tangle)),
+    ]},
+    # Two-story house stair decals (`CONFIG.floorSets['house-upstairs']`, and the house kinds' `linkDecals` laid
+    # round the level links): the bottom steps in the stairs-up wall slot (bare, carpet runner, stove in), the
+    # foot / landing mat, the landing banister beside the stairs-down well (west / east, `_top` for its north
+    # cell, `_broken`, across its head `_north`), dust and prints on the treads; the kids' room's toys and rug.
+    "stair-floor-decals": {"columns": 5, "cells": [
+        # 0-2 — the bottom two treads under the stairs-up slot, bare / carpet runner on brass rods / stove in
+        ("stair_bottom_steps", {"span": (1, 1), "draw": "stair_bottom_steps"}),
+        ("stair_bottom_steps_runner", {"span": (1, 1), "draw": "stair_bottom_steps_runner"}),
+        ("stair_bottom_steps_broken", {"span": (1, 1), "draw": "stair_bottom_steps_broken"}),
+        # 3-4 — a burgundy mat at the stair foot / top, and the same scuffed and torn
+        ("stair_mat", pixel_ops(drawn_px(stair_mat_px))),
+        ("stair_mat_torn", pixel_ops(drawn_px(lambda: stair_mat_px(torn=True)))),
+        # 5-11 — the landing banister beside the stair well, newel post at its south / north (`_top`) end, snapped
+        ("stairwell_rail_west", {"span": (1, 1), "draw": "stairwell_rail_west"}),
+        ("stairwell_rail_east", {"span": (1, 1), "draw": "stairwell_rail_east"}),
+        ("stairwell_rail_west_top", {"span": (1, 1), "draw": "stairwell_rail_west_top"}),
+        ("stairwell_rail_east_top", {"span": (1, 1), "draw": "stairwell_rail_east_top"}),
+        ("stairwell_rail_west_broken", {"span": (1, 1), "draw": "stairwell_rail_west_broken"}),
+        ("stairwell_rail_east_broken", {"span": (1, 1), "draw": "stairwell_rail_east_broken"}),
+        ("stairwell_rail_north", {"span": (1, 1), "draw": "stairwell_rail_north"}),
+        # 12 — dust thick on the treads, shoe prints through it
+        ("stair_dust_prints", pixel_ops(stair_dust_prints)),
+        # 13-15 — the kids' room: wooden ABC blocks, crayons round a scribbled drawing, a toy car, a ball, marbles
+        ("toy_blocks", pixel_ops(drawn_px(kid_toy_blocks_px))),
+        ("crayons", pixel_ops(drawn_px(kid_crayons_px))),
+        ("scattered_toys", pixel_ops(drawn_px(kid_scattered_toys_px))),
+        # 16-19 — 2x2: a play rug, a town road looping round two houses and a pond
+        ("kid_rug", {"span": (2, 2), "draw": "kid_rug"}),
+    ]},
+    # Power plant decals (turbine hall, control room, workshop, pipe galleries; shared: sewers, sludge pipeline
+    # galleries, boss lair). The 2x1 `trough_lip` is laid by `liquidEdge` along every floor cell north of the
+    # sludge, alternating its two cells; the 2x2 trefoil / turbine plinth and the 3x1 cable trench by `stamps`.
+    "power-plant-floor-decals": {"columns": 5, "cells": [
+        # 0-1 — the trough's hazard-striped steel lip, sludge glow licking its waterline
+        ("trough_lip", {"span": (2, 1), "draw": "trough_lip"}),
+        # 2-5 — 2x2: a radiation-zone trefoil painted on the slab, chipped and boot-scuffed
+        ("radiation_trefoil", {"span": (2, 2), "draw": "radiation_trefoil"}),
+        # 6-9 — 2x2: a turbine's bolt-ring plinth, the sheared shaft hole oil-soaked at its middle
+        ("turbine_plinth", {"span": (2, 2), "draw": "turbine_plinth"}),
+        # 10-12 — 3x1: a cable trench under tread-plate covers, one cover gone, the cables bared
+        ("cable_trench_ew", {"span": (3, 1), "draw": "cable_trench_ew"}),
+        # 13 — a glowing sludge splash, droplets flung round it
+        ("sludge_splash", pixel_ops(plant_sludge_splash)),
+        # 14 — glowing boot prints tracked out of the trough
+        ("sludge_prints", pixel_ops(plant_sludge_prints)),
+        # 15 — glowing drips off a leaking pipe overhead
+        ("sludge_drips", pixel_ops(plant_sludge_drips)),
+        # 16 — an irradiated scorch: black core, a faint green halo
+        ("irradiated_stain", pixel_ops(plant_irradiated_stain)),
+        # 17 — dried sludge crust, cracked into flakes
+        ("sludge_crust", pixel_ops(plant_sludge_crust)),
+        # 18 — a dropped yellow dosimeter, its dial pinned green, lanyard trailing
+        ("dosimeter", pixel_ops(plant_dosimeter)),
+        # 19 — a small yellow trefoil stenciled on the floor
+        ("rad_stencil", pixel_ops(plant_rad_stencil)),
     ]},
 }
 
@@ -4622,6 +6940,30 @@ def draw_paint_line(w: int, h: int, worn: bool = False, colors=("#c8a43a", "#dcb
             if worn:
                 color, alpha = (grime, 0.5) if n < 0.34 else (color, 0.55 if n < 0.6 else 0.75)
             px[x, y] = (*color, round(255 * alpha))
+    return img
+
+
+def draw_wayline(w: int, h: int, color: str, worn: bool = False) -> Image.Image:
+    """A 4px matte wayfinding line running north-south down the cell's middle, edge to edge so it repeats along
+    its axis. `worn` flakes and boot-scuffs it, heaviest mid-cell, but keeps the end rows whole so a worn cell
+    meets a clean one. `color` names a WAYLINE entry."""
+    paint, lit, grime = (hex_to_rgb(c) for c in WAYLINE[color])
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    px = img.load()
+    x0 = w // 2 - 2
+    for y in range(h):
+        for x in range(x0, x0 + 4):
+            n = pixel_hash(x, y, 3010 + worn)
+            end = y in (0, h - 1)
+            c, alpha = (lit if x == x0 and n > 0.6 else paint), 0.82
+            if worn and not end:
+                scuff = 0.32 if 4 <= y <= 11 else 0.16
+                if n < scuff:
+                    continue
+                c, alpha = (grime, 0.45) if n < scuff + 0.12 else (c, 0.5 if n < 0.62 else 0.7)
+            elif worn:
+                alpha = 0.7
+            px[x, y] = (*c, round(255 * alpha))
     return img
 
 
@@ -5197,6 +7539,37 @@ def draw_chalk_zone(w: int, h: int) -> Image.Image:
     return img
 
 
+def draw_chalk_outline(w: int, h: int) -> Image.Image:
+    """A body outlined in chalk where it lay, seen from above: head, torso, one arm flung up and one
+    down, legs splayed, the stroke rubbed thin in places, a dark stain dried under the head. 2px clear margin."""
+    chalk, faint, stain = hex_to_rgb("#e2e0d6"), hex_to_rgb("#d4d2c8"), hex_to_rgb("#3a0806")
+    parts = (((9, 7), (9, 7), 3.2), ((11, 11), (17, 19), 3.4), ((12, 10), (5, 14), 1.4), ((15, 11), (24, 6), 1.4),
+             ((15, 19), (13, 27), 1.6), ((18, 19), (26, 26), 1.6))
+
+    def seg_dist(x, y, a, b):
+        (ax, ay), (bx, by) = a, b
+        dx, dy = bx - ax, by - ay
+        t = 0 if dx == dy == 0 else max(0, min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy)))
+        return math.hypot(x - ax - t * dx, y - ay - t * dy)
+
+    inside = {(x, y) for y in range(h) for x in range(w) if any(seg_dist(x, y, a, b) <= r for a, b, r in parts)}
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    px = img.load()
+    for x, y in inside:
+        if math.hypot(x - 10, y - 8) <= 2.6 and pixel_hash(x, y, 613) < 0.7:
+            px[x, y] = (*stain, round(255 * 0.4))
+    for x, y in inside:
+        if all(p in inside for p in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1))):
+            continue
+        if not (2 <= x < w - 2 and 2 <= y < h - 2):
+            continue
+        n = pixel_hash(x, y, 614)
+        if n < 0.08:
+            continue
+        px[x, y] = (*(faint if n < 0.3 else chalk), round(255 * (0.45 if n < 0.3 else 0.82)))
+    return img
+
+
 def draw_aisle_line(w: int, h: int, worn: bool = False) -> Image.Image:
     """A 4px safety-yellow warehouse aisle line running east-west across the middle rows: square ends
     3px inside the first and last cell, the middle cell edge to edge so it repeats (hashed per tile column).
@@ -5741,9 +8114,295 @@ def draw_floor_hole(w: int, h: int) -> Image.Image:
     return img
 
 
+def draw_standing_water(w: int, h: int) -> Image.Image:
+    """Standing water pooled on a basement slab, seen from above: a wide shallow pool of overlapping lobes,
+    a darker deep middle by the drain, a lighter rim, ripple rings and a few glints. 1px clear margin."""
+    water, deep, rim, glint = hex_to_rgb(WATER), hex_to_rgb(WATER_DEEP), hex_to_rgb("#5a7484"), hex_to_rgb(WATER_GLINT)
+    lobes = [(w * 0.5, h * 0.52, w * 0.38, h * 0.32), (w * 0.32, h * 0.38, w * 0.2, h * 0.22),
+             (w * 0.68, h * 0.66, w * 0.22, h * 0.2), (w * 0.62, h * 0.3, w * 0.16, h * 0.14)]
+
+    def depth(x, y):
+        return min(((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 for cx, cy, rx, ry in lobes)
+
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    px = img.load()
+    for y in range(1, h - 1):
+        for x in range(1, w - 1):
+            d = depth(x, y)
+            n = pixel_hash(x, y, 917)
+            ring = math.hypot(x - w * 0.42, y - h * 0.46)
+            if d <= 0.3:
+                px[x, y] = (*deep, round(255 * 0.55))
+            elif d <= 0.85 and abs(ring - w * 0.22) < 0.6 and n < 0.7:
+                px[x, y] = (*rim, round(255 * 0.5))
+            elif d <= 0.85:
+                px[x, y] = (*water, round(255 * 0.42))
+            elif d <= 1.0 and n < 0.7:
+                px[x, y] = (*rim, round(255 * 0.34))
+            elif d <= 1.5 and n < 0.05:
+                px[x, y] = (*water, round(255 * 0.4))
+    for k in range(6):
+        x = round(w * 0.25 + pixel_hash(k, 0, 918) * w * 0.5)
+        y = round(h * 0.3 + pixel_hash(k, 1, 918) * h * 0.4)
+        for dx in (0, 1) if k % 2 else (0,):
+            if depth(x + dx, y) <= 0.8:
+                px[x + dx, y] = (*glint, round(255 * 0.65))
+    return img
+
+
+def draw_debris_spill(w: int, h: int) -> Image.Image:
+    """Rubble spilled under a collapsed-floor hole, seen from above (the hole is overhead): a ragged pool of
+    pale daylight falling from the hole, a heap of broken slab, plaster lumps and splintered joists in it, lit
+    where the light lands and dull outside it, and a fan of grey dust thrown out round it. 1px clear margin."""
+    cx, cy = (w - 1) / 2, (h - 1) / 2
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    px = img.load()
+
+    def lit(x, y):
+        a = math.atan2(y - cy, x - cx)
+        return math.hypot(x - cx, y - cy) / (12.5 + 1.6 * math.sin(3 * a + 0.9) + 0.8 * math.sin(7 * a + 2.0))
+
+    def heap(x, y):
+        return math.hypot(x - cx - 1, (y - cy - 1) * 1.15) / (8.0 + 1.4 * math.sin(4 * math.atan2(y - cy, x - cx)))
+
+    rnd = random.Random("debris_spill")
+    chunks = []
+    for _ in range(26):
+        x0, y0 = rnd.randint(4, w - 9), rnd.randint(4, h - 9)
+        if heap(x0, y0) > 1.15:
+            continue
+        cw, ch = rnd.choice(((2, 2), (3, 2), (4, 3), (3, 3), (5, 3), (2, 1)))
+        tone = rnd.choice(("concrete", "concrete", "plaster", "wood"))
+        chunks.append((x0, y0, cw, ch, tone))
+    tones = {"concrete": (RUIN_CONCRETE_LIT, RUIN_CONCRETE, RUIN_CONCRETE_SHADE),
+             "plaster": ("#e0dace", "#c4bcaa", "#8a8476"), "wood": ("#9a7a4e", "#6e5232", "#3a2a1a")}
+    for y in range(1, h - 1):
+        for x in range(1, w - 1):
+            n, l, hp = pixel_hash(x, y, 952), lit(x, y), heap(x, y)
+            if hp <= 1.0:
+                c = "#9a958a" if n < 0.3 else "#8a857c" if n < 0.7 else "#6e6a62"
+                px[x, y] = (*hex_to_rgb(c), 255 if hp < 0.85 or n < 0.6 else 0)
+            elif hp <= 1.6 and n < 0.45 - 0.25 * hp:
+                px[x, y] = (*hex_to_rgb("#b0aa9e"), 150)
+            elif hp <= 1.9 and n < 0.06:
+                px[x, y] = (*hex_to_rgb(RUIN_CONCRETE), 210)
+    shade = {}
+    for x0, y0, cw, ch, tone in chunks:
+        hi, mid, lo = tones[tone]
+        cells = [(x0 + dx, y0 + dy) for dy in range(ch) for dx in range(cw)]
+        for x, y in cells:
+            c = hi if x == x0 or y == y0 else lo if x == x0 + cw - 1 or y == y0 + ch - 1 else mid
+            px[x, y] = (*hex_to_rgb(c), 255)
+        for x, y in cells:
+            if (x + 1, y + 1) not in cells:
+                shade[(x + 1, y + 1)] = True
+    for x, y in shade:
+        if 1 <= x < w - 1 and 1 <= y < h - 1:
+            r, g, b, a = px[x, y]
+            if a == 0 or (r, g, b) not in {hex_to_rgb(c) for t in tones.values() for c in t}:
+                px[x, y] = (14, 12, 10, 120)
+    # Snapped rebar out of the heap.
+    bars = set(ruin_line([(9, 12), (14, 15), (16, 15)]) + ruin_line([(20, 20), (24, 22)]))
+    for x, y in bars:
+        px[x, y] = (*hex_to_rgb(ruin_rebar(x, y, bars)), 255)
+    # The daylight from the hole above laid over everything, brightest in the middle, dust motes in it.
+    for y in range(1, h - 1):
+        for x in range(1, w - 1):
+            l, n = lit(x, y), pixel_hash(x, y, 953)
+            if l > 1.0 or (l > 0.9 and n < 0.4):
+                continue
+            t = 0.4 if l < 0.6 else 0.28
+            if n > 0.975:
+                t = 0.7
+            r, g, b, a = px[x, y]
+            if a == 0:
+                px[x, y] = (244, 236, 212, round(255 * t))
+            else:
+                k = t * 0.7
+                px[x, y] = (round(r + (250 - r) * k), round(g + (242 - g) * k), round(b + (220 - b) * k), a)
+    return img
+
+def draw_decon_drain(w: int, h: int, fouled: bool = False) -> Image.Image:
+    """The decon airlock's big square floor drain seen from above: a scuffed hazard-striped keep-clear band painted on
+    the deck, a dark seam, a wet dished apron sloping in (decon water streaking toward the middle), a sunk steel
+    frame, a stainless slot grate over the dark below, four corner bolts. `fouled`: the grate choked with foam
+    and sludge, a pink blood wash swirled in the apron, rust on the frame, water backed up. 1px clear margin."""
+    cx, cy = (w - 1) / 2, (h - 1) / 2
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    px = img.load()
+    bolts = [(cx + sx * 8.5, cy + sy * 8.5) for sx in (-1, 1) for sy in (-1, 1)]
+    for y in range(1, h - 1):
+        for x in range(1, w - 1):
+            dx, dy = abs(x - cx), abs(y - cy)
+            m = max(dx, dy)
+            n = pixel_hash(x, y, 530 + fouled)
+            color, alpha = None, 255
+            if m > 12.5:
+                color, alpha = hex_to_rgb("#57534c" if n < 0.16 else hazard(x, y, 3)), 220
+            elif m > 11.5:
+                color = hex_to_rgb("#1a1c1c")
+            elif m > 6.5:
+                streak = (x * 7 + y * 3) % 11 == 0 or (x * 3 + y * 7) % 13 == 0
+                wet = 0.22 + 0.24 * (11.5 - m) / 5
+                if fouled and math.hypot(x - cx - 4 * math.sin(y * 0.4), y - cy - 2) <= 9.5 and n < 0.55:
+                    color, alpha = hex_to_rgb("#7a2e28"), round(255 * (wet + 0.1))
+                elif n < 0.025:
+                    color, alpha = hex_to_rgb(WATER_GLINT), round(255 * 0.6)
+                else:
+                    color, alpha = hex_to_rgb(WATER if streak else WATER_DEEP), round(255 * (wet + 0.12 * streak))
+                if fouled and m > 9 and n > 0.8:
+                    color, alpha = hex_to_rgb(WATER), round(255 * 0.5)
+            elif m > 5.5:
+                color = hex_to_rgb(RUST if fouled and n < 0.22 else STEEL_SHADE if x + y < w - 1 else STEEL_LIT)
+            elif round(y - cy + 0.5) % 2 == 0 and dx <= 4.5:
+                color = hex_to_rgb("#0a0a0a")
+                if fouled and n < 0.6:
+                    color = hex_to_rgb("#e0e4dc" if n < 0.22 else "#6a5a4a" if n < 0.42 else "#3a2e24")
+            else:
+                color = hex_to_rgb("#9a9e9c" if y < cy and n > 0.2 else "#7c807e")
+                if fouled and n < 0.18:
+                    color = hex_to_rgb(RUST_LIT)
+            if any(math.hypot(x - bx, y - by) <= 1.1 for bx, by in bolts):
+                color, alpha = hex_to_rgb("#2e3032" if x + y > w - 1 else STEEL_LIT), 255
+            if color:
+                px[x, y] = (*color, alpha)
+    return img
+
+
+def draw_kid_rug(w: int, h: int) -> Image.Image:
+    """A kids' room play rug, 2x2: a navy border round a dusty green field, a grey town road looping round
+    it with a dashed centre line, two little red-roofed houses, a blue pond and a few trees inside the loop."""
+    border, border_lit = hex_to_rgb("#2e3e5e"), hex_to_rgb("#4a5a7a")
+    field, field_dark = hex_to_rgb("#4e7044"), hex_to_rgb("#42603a")
+    road, dash = hex_to_rgb("#5a5a58"), hex_to_rgb("#d8d4c0")
+    roof, wall, pond, tree = hex_to_rgb("#9a3a2e"), hex_to_rgb("#d8d0bc"), hex_to_rgb("#3e6488"), hex_to_rgb("#2e4a2a")
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    px = img.load()
+    x0, y0, x1, y1 = 1, 1, w - 2, h - 2
+    for y in range(y0, y1 + 1):
+        for x in range(x0, x1 + 1):
+            if min(x - x0, x1 - x) + min(y - y0, y1 - y) == 0:
+                continue  # rounded corners
+            d = min(x - x0, x1 - x, y - y0, y1 - y)
+            n = pixel_hash(x, y, 2779)
+            if d == 0:
+                color = border
+            elif d == 1:
+                color = border_lit
+            else:
+                # The road ring: 3px wide, 4px inside the border, dashed down the middle.
+                r = min(x - x0, x1 - x, y - y0, y1 - y)
+                if 4 <= r <= 6:
+                    color = dash if r == 5 and (x + y) % 4 < 2 else road
+                else:
+                    color = field_dark if n < 0.18 else field
+            px[x, y] = (*color, 255)
+    for hx, hy in ((10, 10), (17, 12)):
+        for y in range(hy, hy + 5):
+            for x in range(hx, hx + 5):
+                px[x, y] = (*(roof if y < hy + 2 else wall), 255)
+        px[hx + 2, hy + 4] = (*hex_to_rgb("#3a2c20"), 255)
+    for y in range(17, 23):
+        for x in range(11, 21):
+            if ((x - 15.5) / 4.6) ** 2 + ((y - 19.8) / 2.6) ** 2 <= 1:
+                px[x, y] = (*pond, 255)
+    for x, y in ((22, 9), (9, 18), (22, 20)):
+        for dx, dy in ((0, 0), (1, 0), (0, 1), (1, 1)):
+            px[x + dx, y + dy] = (*tree, 255)
+    return img
+
+
+def draw_specimen_spill(w: int, h: int) -> Image.Image:
+    """Under a shattered specimen tank, seen from above: a wide lobed puddle of green-yellow specimen fluid, a deeper
+    middle, thick curved shards of tank glass flung out round it (green at their broken edges, glinting), a few
+    dark tissue lumps and a snapped feed tube lying in it. 1px clear margin."""
+    fluid, deep, lit = hex_to_rgb("#8a9a3a"), hex_to_rgb("#4a5a1a"), hex_to_rgb("#c8d878")
+    glass, edge, glint = hex_to_rgb(TANK_GLASS), hex_to_rgb(TANK_GLASS_EDGE), hex_to_rgb(TANK_GLASS_GLINT)
+    tissue, tissue_dark, tube = hex_to_rgb(FLESH), hex_to_rgb(FLESH_DARK), hex_to_rgb("#2e3032")
+    cx, cy = (w - 1) / 2, (h - 1) / 2
+    shards = [(cx, cy, 12.0, 14.5, 0.3, 1.0), (cx, cy, 11.5, 14.0, 2.3, 2.8), (cx, cy, 12.0, 14.8, 3.7, 4.2),
+              (cx, cy, 11.0, 13.5, 5.0, 5.7), (cx + 3, cy - 1, 3.0, 5.0, 4.6, 5.6), (cx - 5, cy + 6, 2.0, 3.6, 0.2, 1.6)]
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    px = img.load()
+    for y in range(1, h - 1):
+        for x in range(1, w - 1):
+            n = pixel_hash(x, y, 975)
+            a = math.atan2(y - cy, x - cx) % (2 * math.pi)
+            d = math.hypot(x - cx, (y - cy) * 1.08)
+            r = 11.6 + 1.6 * math.sin(a * 3 + 0.9) + 0.9 * math.sin(a * 7 + 0.3)
+            color, alpha = None, 0
+            if d <= r:
+                color, alpha = (deep, 0.62) if d < r * 0.45 else (fluid, 0.55)
+                if d > r - 1.2 and math.cos(a + 2.4) > 0:
+                    color, alpha = lit, 0.6
+                if n < 0.025:
+                    color, alpha = glint, 0.7
+            elif d <= r + 1.5 and n < 0.1:
+                color, alpha = fluid, 0.4
+            for sx, sy, r0, r1, a0, a1 in shards:
+                sd = math.hypot(x - sx, y - sy)
+                sa = math.atan2(y - sy, x - sx) % (2 * math.pi)
+                if r0 <= sd <= r1 and a0 <= sa <= a1:
+                    color = edge if sd < r0 + 1 or sd > r1 - 0.9 else glint if n < 0.2 else glass
+                    alpha = 0.92
+            for tx, ty, tr in ((cx - 3, cy + 2, 1.8), (cx + 4, cy + 4, 1.3), (cx - 1, cy - 4, 1.1)):
+                if math.hypot(x - tx, y - ty) <= tr:
+                    color, alpha = (tissue if x - tx + y - ty < 0.5 else tissue_dark), 0.95
+            if abs((y - cy) - 0.5 * (x - cx) - 6) <= 0.6 and cx - 9 <= x <= cx - 1:
+                color, alpha = tube, 1.0
+            if color:
+                px[x, y] = (*color, round(255 * alpha))
+    return img
+
+
+def draw_decon_grating(w: int, h: int) -> Image.Image:
+    """The decontamination corridor's floor grating running north-south down the middle: a 10px steel frame, lit
+    west and shaded east, cross bars every other row over the dark sump below, decon water glinting in the slots,
+    a bolt every 8px on the frame. End caps 2px inside the first and last cell; the middle cell repeats."""
+    lit, shade, frame = hex_to_rgb(STEEL_LIT), hex_to_rgb(STEEL_SHADE), hex_to_rgb(STEEL)
+    bar, slot, water, bolt = hex_to_rgb("#7c807e"), hex_to_rgb("#0a0c0c"), hex_to_rgb(DECON), hex_to_rgb("#2e3032")
+    x0, x1, y0, y1 = 3, 12, 2, h - 3
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    px = img.load()
+    for y in range(y0, y1 + 1):
+        for x in range(x0, x1 + 1):
+            n = pixel_hash(x, y % TILE, 976)
+            if y in (y0, y1):
+                color = lit if y == y0 else shade
+            elif x == x0:
+                color = bolt if y % 8 == 4 else lit
+            elif x == x1:
+                color = bolt if y % 8 == 4 else shade
+            elif y % 2 == 0:
+                color = bar if n > 0.1 else frame
+            else:
+                color = water if n < 0.18 else slot
+            px[x, y] = (*color, 255)
+    return img
+
+
 SPAN_ART = {
+    "specimen_spill": draw_specimen_spill,
+    "decon_grating": draw_decon_grating,
+    "stair_bottom_steps": stair_picture(stair_steps_px),
+    "stair_bottom_steps_runner": stair_picture(lambda: stair_steps_px(runner=True)),
+    "stair_bottom_steps_broken": stair_picture(lambda: stair_steps_px(runner=True, broken=True)),
+    "stairwell_rail_west": stair_picture(stairwell_rail_px),
+    "stairwell_rail_east": stair_picture(lambda: mirror_px(stairwell_rail_px())),
+    "stairwell_rail_west_top": stair_picture(lambda: stairwell_rail_px(top=True)),
+    "stairwell_rail_east_top": stair_picture(lambda: mirror_px(stairwell_rail_px(top=True))),
+    "stairwell_rail_west_broken": stair_picture(lambda: stairwell_rail_px(broken=True)),
+    "stairwell_rail_east_broken": stair_picture(lambda: mirror_px(stairwell_rail_px(broken=True))),
+    "stairwell_rail_north": stair_picture(stairwell_rail_north_px),
+    "kid_rug": draw_kid_rug,
+    "trough_lip": draw_trough_lip,
+    "radiation_trefoil": draw_radiation_trefoil,
+    "turbine_plinth": draw_turbine_plinth,
+    "cable_trench_ew": draw_cable_trench,
     "blast_threshold_ew": draw_blast_threshold,
     "blast_threshold_ew_worn": lambda w, h: draw_blast_threshold(w, h, worn=True),
+    "decon_drain": draw_decon_drain,
+    "decon_drain_fouled": lambda w, h: draw_decon_drain(w, h, fouled=True),
     "freight_lift": draw_freight_lift,
     "queue_line_ew": draw_queue_line,
     "floor_hole": draw_floor_hole,
@@ -5802,7 +8461,14 @@ SPAN_ART = {
     "walkway_line": lambda w, h: draw_aisle_line(h, w).transpose(Image.Transpose.TRANSPOSE),
     "walkway_line_worn": lambda w, h: draw_aisle_line(h, w, worn=True).transpose(Image.Transpose.TRANSPOSE),
     "machine_footprint": draw_machine_footprint,
+    "chalk_outline": draw_chalk_outline,
     "keep_clear": draw_keep_clear,
+    "standing_water": draw_standing_water,
+    "debris_spill": draw_debris_spill,
+    **{f"wayline_{c}_ns{w}": (lambda c, w: lambda iw, ih: draw_wayline(iw, ih, c, worn=bool(w)))(c, w)
+       for c in WAYLINE for w in ("", "_worn")},
+    **{f"wayline_{c}_ew{w}": (lambda c, w: lambda iw, ih: draw_wayline(ih, iw, c, worn=bool(w)).transpose(Image.Transpose.TRANSPOSE))(c, w)
+       for c in WAYLINE for w in ("", "_worn")},
 }
 
 
@@ -5816,7 +8482,8 @@ def decal_cells(name: str) -> list[tuple[str, Image.Image]]:
             art = SPAN_ART[spec["draw"]](sw * TILE, sh * TILE)
             for r in range(sh):
                 for c in range(sw):
-                    cells.append((f"{cell_name}_{c}_{r}", art.crop((c * TILE, r * TILE, (c + 1) * TILE, (r + 1) * TILE))))
+                    # A 1x1 span keeps its own name: one whole-cell picture, edge pixels and all.
+                    cells.append((cell_name if (sw, sh) == (1, 1) else f"{cell_name}_{c}_{r}", art.crop((c * TILE, r * TILE, (c + 1) * TILE, (r + 1) * TILE))))
             continue
         rnd = random.Random(f"{name}:{len(cells)}")
         canvas = Canvas(base)

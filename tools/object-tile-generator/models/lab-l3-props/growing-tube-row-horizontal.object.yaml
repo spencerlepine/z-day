@@ -1,0 +1,11 @@
+# A row of growing tubes (2x1): three growing-tube culture tubes a little smaller, side by side on the
+# nursery floor, each with its curled embryo. One bbox collider round all three. Pairs with
+# growing-tube-row-burst-horizontal.
+name: growing-tube-row-horizontal
+description: Three small glass growing tubes in a row, a curled pink-grey embryo floating in each.
+cells: [2, 1]
+collider: bbox
+instances:
+  - {include: growing-tube.object.yaml, foot: [6, 13], box: [8, 5], scale: 0.72, shadow: {rx: 4, ry: 2, dy: -1}}
+  - {include: growing-tube.object.yaml, foot: [16, 14], box: [8, 5], scale: 0.72, mirror: true, shadow: {rx: 4, ry: 2, dy: -1}}
+  - {include: growing-tube.object.yaml, foot: [26, 13], box: [8, 5], scale: 0.72, shadow: {rx: 4, ry: 2, dy: -1}}

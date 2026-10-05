@@ -30,3 +30,6 @@ objects:
   - {model: ../models/barn-props/tack-trunk-open.object.yaml}
   - {model: ../models/barn-props/tractor-tire.object.yaml}
   - {model: ../models/barn-props/disc-harrow-horizontal.object.yaml}
+  - {model: ../models/barn-props/loft-railing-horizontal.object.yaml}
+  - {model: ../models/barn-props/loft-railing-broken-horizontal.object.yaml}
+  - {model: ../models/barn-props/loft-railing-short-horizontal.object.yaml}

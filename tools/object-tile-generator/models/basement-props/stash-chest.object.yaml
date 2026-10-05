@@ -1,0 +1,33 @@
+# The hidden stash (1x1): a battered iron-strapped wooden trunk shoved in a dark corner, padlocked shut
+# and half hidden under a draped olive tarp. A prop, not a container (the loot is the room's wall
+# containers). Collides on its footprint. Twin stash-chest-pried.
+name: stash-chest
+description: A padlocked iron-strapped wooden trunk half hidden under a draped olive tarp.
+cells: [1, 1]
+foot: [8, 14]
+box: [13, 6]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  wood:  {ramp: cabin-pine, bands: [-0.5, 0.0, 0.5]}
+  strap: {ramp: cabin-iron, bands: [-0.3, 0.2, 0.7], priority: 2}
+  lock:  {ramp: church-brass, bands: [-0.3, 0.2, 0.7], priority: 3}
+  tarp:  {ramp: army-tent-canvas, bands: [-0.3, 0.15, 0.6], priority: 2}
+
+groups:
+  chest: {k: 0.0}
+  bits: {k: 0.0, join: 0.0}
+  tarp: {k: 0.04}
+
+parts:
+  - group: chest
+    mat: wood
+    box: {c: [0, 0.24, 0.2], half: [0.38, 0.22, 0.2], radius: 0.02}
+    regions:
+      - {where: "(abs(x + 0.24) < 0.04) | (abs(x - 0.24) < 0.04) | (abs(z - 0.38) < 0.025)", mat: strap}
+  - {group: chest, mat: wood, box: {c: [0, 0.24, 0.43], half: [0.36, 0.2, 0.05], radius: 0.04}}
+  - {group: bits, mat: lock, box: {c: [0, 0.015, 0.33], half: [0.05, 0.02, 0.06], radius: 0.01}}
+  - {group: tarp, mat: tarp, ellipsoid: {c: [0.1, 0.26, 0.5], r: [0.24, 0.2, 0.06]}, noise: {amp: 0.03, freq: 10}}
+  - {group: tarp, mat: tarp, box: {c: [0.3, 0.22, 0.3], half: [0.05, 0.2, 0.22], radius: 0.03}, noise: {amp: 0.02, freq: 12}}

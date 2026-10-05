@@ -1,0 +1,31 @@
+# Old grave mound (2x1): a grave east-west long since settled, a low mound sunk in the middle and
+# gone over to moss and grass. No collider. Base for grave-mound-sunken-vertical.
+name: grave-mound-sunken-horizontal
+description: An old grave, a low mound of earth sunk in the middle and grown over with moss and grass.
+cells: [2, 1]
+foot: [16, 14]
+box: null
+shadow: {rx: 13, ry: 2, dy: -4}
+seed: 7
+render: {margin: 1, depth_jump: 0.08, inner_lines: selout, ao: {strength: 0.8, threshold: 0.3}}
+
+materials:
+  earth: {ramp: grave-earth, bands: [-0.2, 0.2, 0.6]}
+  grass: {ramp: bush_leaf, bands: [-0.4, 0.0, 0.4, 0.8], priority: 1}
+
+groups:
+  mound: {k: 0.06}
+  tufts: {k: 0.0, join: 0.02}
+
+parts:
+  - group: mound
+    mat: earth
+    box: {c: [0, 0.44, 0.0], half: [0.78, 0.27, 0.08], radius: 0.07}
+    noise: {amp: 0.02, freq: 9, seed: 1}
+    regions:
+      - {where: "np.sin(x*11 + y*5) * np.sin(y*13 - x*7) > 0.25", mat: grass}
+  # the settled middle
+  - {group: mound, mat: earth, op: subtract, ellipsoid: {c: [0.05, 0.44, 0.11], r: [0.5, 0.18, 0.06]}}
+  - scatter: {count: 7, within: {c: [0, 0.44, 0.05], r: [0.76, 0.26, 0.08]}, shell: 0.9, size: [0.05, 0.08], zmin: 0.0, seed: 3}
+    group: tufts
+    mat: grass

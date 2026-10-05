@@ -1,0 +1,33 @@
+# The rocking horse (1x1): a painted wooden rocking horse on curved rockers, faded red body, yellow
+# yarn mane, powder-blue rockers, facing east. Collides on its rockers.
+name: rocking-horse
+description: A faded red wooden rocking horse with a yellow yarn mane on powder-blue rockers.
+cells: [1, 1]
+foot: [8, 14]
+box: [12, 4]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  body:  {ramp: upstairs-toy-red, bands: [-0.3, 0.15, 0.6]}
+  rock:  {ramp: upstairs-kid-paint, bands: [-0.3, 0.15, 0.6]}
+  mane:  {ramp: upstairs-toy-yellow, bands: [-0.3, 0.15, 0.6], priority: 2}
+  eye:   {ramp: cabin-iron, bands: [-0.3, 0.15, 0.6], priority: 3}
+
+groups:
+  rockers: {k: 0.0}
+  horse: {k: 0.03, join: 0.0}
+  mane: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: rockers, mat: rock, box: {c: [0, 0.14, 0.04], half: [0.36, 0.03, 0.03], radius: 0.02}}
+  - {group: rockers, mat: rock, box: {c: [0, 0.34, 0.04], half: [0.36, 0.03, 0.03], radius: 0.02}}
+  - {group: horse, mat: body, cone: {a: [-0.15, 0.24, 0.06], b: [-0.15, 0.24, 0.24], r1: 0.04, r2: 0.04}}
+  - {group: horse, mat: body, cone: {a: [0.15, 0.24, 0.06], b: [0.15, 0.24, 0.24], r1: 0.04, r2: 0.04}}
+  - {group: horse, mat: body, ellipsoid: {c: [0, 0.24, 0.3], r: [0.22, 0.09, 0.08]}}
+  - {group: horse, mat: body, cone: {a: [0.17, 0.24, 0.34], b: [0.24, 0.24, 0.5], r1: 0.05, r2: 0.04}}
+  - {group: horse, mat: body, ellipsoid: {c: [0.27, 0.24, 0.5], r: [0.08, 0.05, 0.045]}}
+  - {group: mane, mat: mane, ellipsoid: {c: [0.19, 0.24, 0.48], r: [0.04, 0.05, 0.08]}}
+  - {group: mane, mat: mane, cone: {a: [-0.2, 0.24, 0.32], b: [-0.29, 0.24, 0.22], r1: 0.03, r2: 0.02}}
+  - {group: mane, mat: eye, ellipsoid: {c: [0.28, 0.19, 0.52], r: [0.015, 0.015, 0.015]}}

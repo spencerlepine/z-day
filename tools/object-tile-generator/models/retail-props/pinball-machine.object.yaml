@@ -1,0 +1,59 @@
+# The pinball machine (1x2): a black cabinet on four steel legs, its long playfield under glass seen
+# from the plunger end, red and yellow pop bumpers, chrome flippers and a ball, the backbox upright at
+# the north end with its amber backglass still lit. Collides on its foot (the legs' footprint).
+# Damaged twin pinball-machine-smashed.
+name: pinball-machine
+description: A pinball machine on steel legs, bumpers and flippers under the glass, its backglass still lit.
+cells: [1, 2]
+foot: [8, 30]
+box: [14, 11]
+shadow: {rx: 7, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  leg:       {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7]}
+  cab:       {ramp: trash-can-bag, bands: [-0.3, 0.2, 0.7]}
+  rail:      {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 2}
+  field:     {ramp: retail-arcade-glow, bands: [-0.2, 0.5], priority: 2}
+  backglass: {ramp: retail-arcade-marquee, bands: [-0.2, 0.5], priority: 2}
+  art:       {ramp: fire-hydrant-red, bands: [-0.6, -0.2, 0.3], priority: 2}
+  dead:      {ramp: house-screen, bands: [-0.5, 0.0, 0.5], priority: 2}
+  hole:      {ramp: oil_slick, bands: [0.9, 0.95, 0.99], priority: 3}
+  bump1:     {ramp: fire-hydrant-red, bands: [-0.3, 0.2, 0.7], priority: 3}
+  bump2:     {ramp: fire-hydrant-yellow, bands: [-0.3, 0.2, 0.7], priority: 3}
+  flip:      {ramp: house-porcelain, bands: [-0.3, 0.2, 0.7], priority: 3}
+  ball:      {ramp: payphone-steel, bands: [-0.9, -0.6, -0.3], priority: 4}
+  spark:     {ramp: motel-glow, bands: [-0.2, 0.5], priority: 4}
+  shard:     {ramp: bench-bus-stop-glass, bands: [-0.3, 0.2, 0.7], priority: 4}
+
+groups:
+  body: {k: 0.0}
+  bits: {k: 0.0, join: 0.0}
+  top: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: body, mat: leg, cone: {a: [-0.26, 0.08, 0], b: [-0.26, 0.08, 0.6], r1: 0.028, r2: 0.028}}
+  - {group: body, mat: leg, cone: {a: [-0.26, 0.86, 0], b: [-0.26, 0.86, 0.6], r1: 0.028, r2: 0.028}}
+  - {group: body, mat: leg, cone: {a: [0.26, 0.08, 0], b: [0.26, 0.08, 0.6], r1: 0.028, r2: 0.028}}
+  - {group: body, mat: leg, cone: {a: [0.26, 0.86, 0], b: [0.26, 0.86, 0.6], r1: 0.028, r2: 0.028}}
+  - group: body
+    mat: cab
+    box: {c: [0, 0.47, 0.68], half: [0.3, 0.44, 0.09], radius: 0.015}
+    regions:
+      - {where: "(z > 0.74) & (abs(x) < 0.26) & (y > 0.08) & (y < 0.84)", mat: field}
+      - {where: "(y < 0.06) & (z < 0.72) & (abs(x) < 0.24)", mat: art}
+  - group: top
+    mat: cab
+    box: {c: [0, 0.92, 1.1], half: [0.3, 0.07, 0.36], radius: 0.015}
+    regions:
+      - {where: "(y < 0.86) & (abs(x) < 0.25) & (z > 0.8) & (z < 1.4)", mat: backglass}
+  - {group: bits, mat: rail, box: {c: [-0.29, 0.47, 0.775], half: [0.012, 0.44, 0.012]}}
+  - {group: bits, mat: rail, box: {c: [0.29, 0.47, 0.775], half: [0.012, 0.44, 0.012]}}
+  - {group: bits, mat: bump1, cone: {a: [-0.12, 0.62, 0.77], b: [-0.12, 0.62, 0.8], r1: 0.05, r2: 0.05}}
+  - {group: bits, mat: bump2, cone: {a: [0.12, 0.66, 0.77], b: [0.12, 0.66, 0.8], r1: 0.05, r2: 0.05}}
+  - {group: bits, mat: bump1, cone: {a: [0, 0.48, 0.77], b: [0, 0.48, 0.8], r1: 0.05, r2: 0.05}}
+  - {group: bits, mat: flip, box: {c: [-0.09, 0.16, 0.775], half: [0.07, 0.015, 0.008]}, rot: [0, 0, -20]}
+  - {group: bits, mat: flip, box: {c: [0.09, 0.16, 0.775], half: [0.07, 0.015, 0.008]}, rot: [0, 0, 20]}
+  - {group: bits, mat: ball, ellipsoid: {c: [0.05, 0.36, 0.79], r: [0.025, 0.025, 0.025]}}
+  - {group: bits, mat: spark, box: {c: [-0.18, 0.84, 1.16], half: [0.012, 0.004, 0.12]}, rot: [0, 30, 0]}

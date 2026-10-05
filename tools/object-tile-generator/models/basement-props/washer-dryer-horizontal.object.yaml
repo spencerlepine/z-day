@@ -1,0 +1,47 @@
+# The basement laundry pair (2x2) against the wall: a white top-loading washer (west) with its lid and
+# dial console, a matching front-loading dryer (east) with a round glass door, a jug of detergent on
+# top. Collides on its footprint (bottom row). Damaged twin washer-dryer-broken-horizontal.
+name: washer-dryer-horizontal
+description: A white top-loading washer and front-loading dryer side by side, a detergent jug on top.
+cells: [2, 2]
+foot: [16, 30]
+box: [28, 10]
+shadow: {rx: 14, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  enamel:  {ramp: house-enamel, bands: [-0.3, 0.15, 0.6]}
+  console: {ramp: house-enamel, bands: [-0.6, -0.3, 0.2], priority: 2}
+  kick:    {ramp: trash-can-bag, bands: [-0.3, 0.2, 0.7], priority: 2}
+  dial:    {ramp: trash-can-bag, bands: [-0.3, 0.2, 0.7], priority: 3}
+  lid:     {ramp: house-enamel, bands: [-0.4, 0.05, 0.5], priority: 2}
+  seam:    {ramp: house-grime, bands: [-0.3, 0.15, 0.6], priority: 3}
+  ring:    {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 2}
+  glass:   {ramp: garage-glass, bands: [-0.3, 0.2, 0.7], priority: 3}
+  jug:     {ramp: retail-detergent, bands: [-0.3, 0.2, 0.7], priority: 3}
+
+groups:
+  body: {k: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  - group: body
+    mat: enamel
+    box: {c: [-0.46, 0.34, 0.4], half: [0.42, 0.3, 0.4], radius: 0.03}
+    regions:
+      - {where: "(y < 0.06) & (z < 0.06)", mat: kick}
+  - {group: body, mat: console, box: {c: [-0.46, 0.62, 0.88], half: [0.42, 0.04, 0.09], radius: 0.01}}
+  - {group: bits, mat: dial, box: {c: [-0.26, 0.58, 0.88], half: [0.05, 0.012, 0.04]}}
+  - {group: bits, mat: lid, box: {c: [-0.46, 0.3, 0.805], half: [0.36, 0.24, 0.012], radius: 0.01}}
+  - {group: bits, mat: seam, box: {c: [-0.46, 0.08, 0.815], half: [0.28, 0.012, 0.004]}}
+  - group: body
+    mat: enamel
+    box: {c: [0.46, 0.34, 0.4], half: [0.42, 0.3, 0.4], radius: 0.03}
+    regions:
+      - {where: "(y < 0.06) & (z < 0.06)", mat: kick}
+      - {where: "(y < 0.06) & (((x - 0.46) ** 2 + (z - 0.42) ** 2) < 0.075)", mat: ring}
+      - {where: "(y < 0.06) & (((x - 0.46) ** 2 + (z - 0.42) ** 2) < 0.04)", mat: glass}
+  - {group: body, mat: console, box: {c: [0.46, 0.62, 0.88], half: [0.42, 0.04, 0.09], radius: 0.01}}
+  - {group: bits, mat: dial, box: {c: [0.66, 0.58, 0.88], half: [0.05, 0.012, 0.04]}}
+  - {group: bits, mat: jug, box: {c: [0.3, 0.34, 0.92], half: [0.09, 0.07, 0.12], radius: 0.03}}

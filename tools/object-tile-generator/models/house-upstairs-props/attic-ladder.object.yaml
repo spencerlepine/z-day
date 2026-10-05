@@ -1,0 +1,43 @@
+# The attic ladder (1x2): a folding wooden attic ladder pulled down from a ceiling hatch, its foot on
+# the landing floor, the rails climbing north into the dark square of the open hatch, the hinged
+# hatch panel hanging down behind it on its spring arms. Set dressing (no attic level behind it).
+# Collides on the ladder's foot. Base for attic-ladder-broken.
+name: attic-ladder
+description: A folding wooden attic ladder pulled down from a dark ceiling hatch, the hatch panel hanging open.
+cells: [1, 2]
+foot: [8, 30]
+box: [12, 5]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+materials:
+  void:  {ramp: upstairs-hatch-dark, bands: [9, 9]}
+  frame: {ramp: house-veneer, bands: [-0.3, 0.2, 0.7]}
+  panel: {ramp: house-enamel, bands: [-0.3, 0.2, 0.7]}
+  rail:  {ramp: cabin-pine, bands: [-0.3, 0.2, 0.7]}
+  rung:  {ramp: farmhouse-pine, bands: [-0.3, 0.2, 0.7], priority: 2}
+  arm:   {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 3}
+
+groups:
+  hatch: {k: 0.0}
+  panel: {k: 0.0, join: 0.0}
+  ladder: {k: 0.0, join: 0.0}
+
+parts:
+  # the open hatch high on the landing: a dark square framed in trim
+  - {group: hatch, mat: void, box: {c: [0, 1.02, 0.98], half: [0.32, 0.26, 0.02]}}
+  - {group: hatch, mat: frame, box: {c: [0, 1.3, 0.98], half: [0.38, 0.04, 0.03]}}
+  - {group: hatch, mat: frame, box: {c: [-0.36, 1.02, 0.98], half: [0.03, 0.3, 0.03]}}
+  - {group: hatch, mat: frame, box: {c: [0.36, 1.02, 0.98], half: [0.03, 0.3, 0.03]}}
+  # the hinged hatch panel hanging down off the north edge
+  - {group: panel, mat: panel, box: {c: [0, 1.28, 0.76], half: [0.3, 0.02, 0.2]}}
+  - {group: panel, mat: arm, cone: {a: [-0.3, 1.24, 0.96], b: [-0.3, 1.05, 0.72], r1: 0.02, r2: 0.02}}
+  - {group: panel, mat: arm, cone: {a: [0.3, 1.24, 0.96], b: [0.3, 1.05, 0.72], r1: 0.02, r2: 0.02}}
+  # the ladder: rails from the hatch's south lip down to the floor
+  - {group: ladder, mat: rail, cone: {a: [-0.2, 0.8, 0.96], b: [-0.2, 0.16, 0.02], r1: 0.035, r2: 0.035}}
+  - {group: ladder, mat: rail, cone: {a: [0.2, 0.8, 0.96], b: [0.2, 0.16, 0.02], r1: 0.035, r2: 0.035}}
+  - {group: ladder, mat: rung, box: {c: [0, 0.28, 0.2], half: [0.18, 0.025, 0.018]}}
+  - {group: ladder, mat: rung, box: {c: [0, 0.42, 0.4], half: [0.18, 0.025, 0.018]}}
+  - {group: ladder, mat: rung, box: {c: [0, 0.56, 0.6], half: [0.18, 0.025, 0.018]}}
+  - {group: ladder, mat: rung, box: {c: [0, 0.7, 0.8], half: [0.18, 0.025, 0.018]}}

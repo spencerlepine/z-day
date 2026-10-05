@@ -1,0 +1,60 @@
+# The tape drive (1x2): a 90s mainframe reel-to-reel tape unit, a tall beige cabinet with two big
+# magnetic tape reels behind a smoked window up top, a small control panel with a dim green readout and
+# a row of buttons below, a vented kick panel. The computer room's archive of the research data.
+# Collides on its footprint. Twin tape-drive-smashed.
+name: tape-drive
+description: A tall beige mainframe tape drive, two magnetic tape reels behind its window, a small lit control panel.
+cells: [1, 2]
+foot: [8, 30]
+box: [12, 9]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  case:   {ramp: house-enamel, bands: [-0.3, 0.15, 0.6]}
+  seam:   {ramp: house-grime, bands: [-0.3, 0.15, 0.6], priority: 2}
+  window: {ramp: house-screen, bands: [-0.6, -0.2, 0.3], priority: 2}
+  reel:   {ramp: church-pipe, bands: [-0.5, -0.1, 0.4], priority: 3}
+  tape:   {ramp: oil_rim, bands: [-0.2, 0.5], priority: 4}
+  hub:    {ramp: radio-panel, bands: [-0.3, 0.2, 0.7], priority: 5}
+  panel:  {ramp: house-plastic, bands: [-0.3, 0.15, 0.6], priority: 2}
+  glow:   {ramp: lab-crt-glow, bands: [-0.5, 0.0], priority: 4}
+  btn:    {ramp: motel-luggage, bands: [-0.3, 0.2, 0.7], priority: 4}
+
+groups:
+  body: {k: 0.0}
+  reels: {k: 0.0, join: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  - group: body
+    mat: case
+    box: {c: [0, 0.4, 0.82], half: [0.32, 0.22, 0.82], radius: 0.02}
+    regions:
+      - {where: "(y < 0.2) & (abs(x) < 0.27) & (z > 0.92) & (z < 1.56)", mat: window}
+      - {where: "(y < 0.2) & (z < 0.2) & (np.floor(z * 40) % 2 == 0) & (abs(x) < 0.24)", mat: seam}
+      - {where: "(y < 0.2) & (abs(z - 0.86) < 0.012)", mat: seam}
+  # two tape reels behind the window, one over the other
+  - group: reels
+    mat: reel
+    ellipsoid: {c: [0, 0.175, 1.39], r: [0.16, 0.02, 0.15]}
+    regions:
+      - {where: "((x ** 2) + ((z - 1.39) ** 2) < 0.008)", mat: tape}
+      - {where: "((x ** 2) + ((z - 1.39) ** 2) < 0.0012)", mat: hub}
+  - group: reels
+    mat: reel
+    ellipsoid: {c: [0, 0.175, 1.09], r: [0.16, 0.02, 0.15]}
+    regions:
+      - {where: "((x ** 2) + ((z - 1.09) ** 2) < 0.004)", mat: tape}
+      - {where: "((x ** 2) + ((z - 1.09) ** 2) < 0.0012)", mat: hub}
+  # control panel: readout and buttons
+  - group: bits
+    mat: panel
+    box: {c: [0, 0.17, 0.62], half: [0.24, 0.015, 0.14]}
+    regions:
+      - {where: "(y < 0.17) & (abs(x + 0.06) < 0.13) & (abs(z - 0.68) < 0.04)", mat: glow}
+  - {group: bits, mat: btn, box: {c: [-0.14, 0.15, 0.54], half: [0.04, 0.01, 0.025]}}
+  - {group: bits, mat: btn, box: {c: [-0.03, 0.15, 0.54], half: [0.04, 0.01, 0.025]}}
+  - {group: bits, mat: hub, box: {c: [0.08, 0.15, 0.54], half: [0.04, 0.01, 0.025]}}
+  - {group: bits, mat: hub, box: {c: [0.18, 0.15, 0.54], half: [0.04, 0.01, 0.025]}}

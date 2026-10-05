@@ -1,0 +1,15 @@
+# The desk pod (2x2): two research desks pushed back to back in an open-plan office pool, the north one
+# turned to face the wall (its CRT's back and the modesty panel toward the camera), the south one facing
+# the camera. Free-standing. Each desk collides on its own footprint row. Base for
+# desk-pod-ransacked-horizontal.
+name: desk-pod-horizontal
+description: Two lab office desks pushed back to back, a beige CRT terminal glowing green on each.
+cells: [2, 2]
+instances:
+  - include: research-desk-horizontal.object.yaml
+    foot: [16, 15]
+    turn: 180
+    pivot: [0, 0.3]
+  - include: research-desk-horizontal.object.yaml
+    foot: [16, 31]
+    seed: 2

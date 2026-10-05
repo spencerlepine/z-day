@@ -71,10 +71,16 @@ const bySkin = (table, skin) => table[skin] ?? table.default;
  * one region reached from `start` (the front door's approach), or it is taken back up; so furniture
  * never strands a doorway, a pier gap or a corner of floor. Its cells and lane join `passages`.
  *
+ * A piece with `interactable` (object name -> `InteractableType`) places that object as an interactable
+ * instead of tile art, fitted the same way from the sheet's footprint: its cells are cleared again, join
+ * `closed` (so later pieces, containers and the spawn keep off them) and it is appended to
+ * `interactables`, at its bottom-left cell (the pump house's broken generator, a 2x2 `generator`).
+ *
+ * `closed` (a Set of cells: a MULTI-LEVEL floor link) counts as wall to the connectivity check, not to `isWall`.
  * `zoneOf(i)` names the zone of cell i; `zones` are the rects. Rolled from the room's own stream, so
  * the shared `rng` draws nothing here. Returns the sheet names drawn from.
  */
-export function placeZoneFurniture({ setName, skin, mapId, width, height, baseLayer, structureLayer, objectLayer, passages, zoneOf, zones, start, lore = [] }) {
+export function placeZoneFurniture({ setName, skin, mapId, width, height, baseLayer, structureLayer, objectLayer, passages, zoneOf, zones, start, lore = [], closed = null, interactables = null }) {
   const set = CONFIG.furnitureSets[setName];
   if (!set) throw new Error(`${mapId}: no furniture set "${setName}" in CONFIG.furnitureSets`);
   const roll = createRng(rngSeed ^ hashString(mapId) ^ set.seedSalt);
@@ -87,7 +93,7 @@ export function placeZoneFurniture({ setName, skin, mapId, width, height, baseLa
   }
   const inMap = (x, y) => x > 0 && y > 0 && x < width - 1 && y < height - 1;
   const open = (x, y) => inMap(x, y) && baseLayer[y * width + x] !== 0 && structureLayer[y * width + x] === 0
-    && objectLayer[y * width + x] === 0 && !isLiquidGid(baseLayer[y * width + x]);
+    && objectLayer[y * width + x] === 0 && !isLiquidGid(baseLayer[y * width + x]) && !closed?.has(y * width + x);
   const afloat = (x, y) => inMap(x, y) && isLiquidGid(baseLayer[y * width + x]) && structureLayer[y * width + x] === 0
     && objectLayer[y * width + x] === 0;
   const isWall = (x, y) => x >= 0 && y >= 0 && x < width && y < height && structureLayer[y * width + x] !== 0;
@@ -191,7 +197,13 @@ export function placeZoneFurniture({ setName, skin, mapId, width, height, baseLa
             : aisle ? Array.from({ length: w }, (_, dx) => [(y - 1) * width + x + dx, (y + h) * width + x + dx]).flat() : [];
         for (const i of [...at, ...lane]) { blocked.add(i); ringed.delete(i); passages.push(i); }
         if (piece.id) placed[piece.id] = { x, y, w, h, south, lane: against || south ? new Set(lane) : undefined };
-        drawn.add(furnitureSheet(sheetName).name);
+        const type = interactables && closed && piece.interactable?.[object];
+        if (type) {
+          for (const i of at) { objectLayer[i] = 0; closed.add(i); }
+          interactables.push({ id: `${mapId}_furniture_${String(interactables.length).padStart(3, '0')}`, type, x, y: y + h - 1 });
+        } else {
+          drawn.add(furnitureSheet(sheetName).name);
+        }
         count++;
         break;
       }

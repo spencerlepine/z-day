@@ -1,0 +1,80 @@
+# The laundromat dryer bank (3x2), broken: the dryers of dryer-bank-horizontal with three doors hanging
+# open on their hinges, the drums dark and empty. Same footprint and collider.
+name: dryer-bank-broken-horizontal
+description: A bank of broken coin dryers, doors hanging open on dark drums.
+cells: [3, 2]
+foot: [24, 30]
+box: [44, 11]
+shadow: {rx: 21, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  enamel:  {ramp: house-enamel, bands: [-0.3, 0.15, 0.6]}
+  kick:    {ramp: trash-can-bag, bands: [-0.3, 0.2, 0.7], priority: 2}
+  coin:    {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 3}
+  console: {ramp: house-enamel, bands: [-0.6, -0.3, 0.2], priority: 2}
+  dial:    {ramp: trash-can-bag, bands: [-0.3, 0.2, 0.7], priority: 3}
+  lid:     {ramp: house-enamel, bands: [-0.4, 0.05, 0.5], priority: 2}
+  seam:    {ramp: house-grime, bands: [-0.3, 0.15, 0.6], priority: 3}
+  hole:    {ramp: oil_slick, bands: [0.9, 0.95, 0.99], priority: 3}
+  cloth:   {ramp: house-bedding, bands: [-0.3, 0.2, 0.7], priority: 3}
+  cloth2:  {ramp: diner-vinyl, bands: [-0.3, 0.2, 0.7], priority: 3}
+  ring:    {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 2}
+  glass:   {ramp: garage-glass, bands: [-0.3, 0.2, 0.7], priority: 3}
+  door:    {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 3}
+
+groups:
+  body: {k: 0.0}
+  bits: {k: 0.0, join: 0.0}
+  top: {k: 0.0, join: 0.0}
+
+parts:
+  - group: body
+    mat: enamel
+    box: {c: [-0.93, 0.4, 0.37], half: [0.42, 0.32, 0.37], radius: 0.02}
+    regions:
+      - {where: "(y < 0.1) & (abs(z - 0.66) < 0.05) & (abs(x - -0.93) < 0.36)", mat: console}
+  - {group: bits, mat: hole, cone: {a: [-0.97, 0.08, 0.32], b: [-0.97, 0.06, 0.32], r1: 0.22, r2: 0.22}}
+  - {group: bits, mat: door, box: {c: [-1.21, -0.08, 0.32], half: [0.012, 0.16, 0.18]}}
+  - {group: bits, mat: coin, box: {c: [-0.65, 0.07, 0.66], half: [0.06, 0.012, 0.03]}}
+  - group: body
+    mat: enamel
+    box: {c: [-0.93, 0.4, 1.13], half: [0.42, 0.32, 0.37], radius: 0.02}
+    regions:
+      - {where: "(y < 0.1) & (abs(z - 1.42) < 0.05) & (abs(x - -0.93) < 0.36)", mat: console}
+  - {group: bits, mat: ring, cone: {a: [-0.97, 0.08, 1.08], b: [-0.97, 0.06, 1.08], r1: 0.22, r2: 0.22}}
+  - {group: bits, mat: glass, cone: {a: [-0.97, 0.06, 1.08], b: [-0.97, 0.05, 1.08], r1: 0.16, r2: 0.16}}
+  - {group: bits, mat: coin, box: {c: [-0.65, 0.07, 1.42], half: [0.06, 0.012, 0.03]}}
+  - group: body
+    mat: enamel
+    box: {c: [0, 0.4, 0.37], half: [0.42, 0.32, 0.37], radius: 0.02}
+    regions:
+      - {where: "(y < 0.1) & (abs(z - 0.66) < 0.05) & (abs(x - 0) < 0.36)", mat: console}
+  - {group: bits, mat: ring, cone: {a: [-0.04, 0.08, 0.32], b: [-0.04, 0.06, 0.32], r1: 0.22, r2: 0.22}}
+  - {group: bits, mat: glass, cone: {a: [-0.04, 0.06, 0.32], b: [-0.04, 0.05, 0.32], r1: 0.16, r2: 0.16}}
+  - {group: bits, mat: coin, box: {c: [0.28, 0.07, 0.66], half: [0.06, 0.012, 0.03]}}
+  - group: body
+    mat: enamel
+    box: {c: [0, 0.4, 1.13], half: [0.42, 0.32, 0.37], radius: 0.02}
+    regions:
+      - {where: "(y < 0.1) & (abs(z - 1.42) < 0.05) & (abs(x - 0) < 0.36)", mat: console}
+  - {group: bits, mat: hole, cone: {a: [-0.04, 0.08, 1.08], b: [-0.04, 0.06, 1.08], r1: 0.22, r2: 0.22}}
+  - {group: bits, mat: door, box: {c: [-0.28, -0.08, 1.08], half: [0.012, 0.16, 0.18]}}
+  - {group: bits, mat: coin, box: {c: [0.28, 0.07, 1.42], half: [0.06, 0.012, 0.03]}}
+  - group: body
+    mat: enamel
+    box: {c: [0.93, 0.4, 0.37], half: [0.42, 0.32, 0.37], radius: 0.02}
+    regions:
+      - {where: "(y < 0.1) & (abs(z - 0.66) < 0.05) & (abs(x - 0.93) < 0.36)", mat: console}
+  - {group: bits, mat: hole, cone: {a: [0.89, 0.08, 0.32], b: [0.89, 0.06, 0.32], r1: 0.22, r2: 0.22}}
+  - {group: bits, mat: door, box: {c: [0.65, -0.08, 0.32], half: [0.012, 0.16, 0.18]}}
+  - {group: bits, mat: coin, box: {c: [1.21, 0.07, 0.66], half: [0.06, 0.012, 0.03]}}
+  - group: body
+    mat: enamel
+    box: {c: [0.93, 0.4, 1.13], half: [0.42, 0.32, 0.37], radius: 0.02}
+    regions:
+      - {where: "(y < 0.1) & (abs(z - 1.42) < 0.05) & (abs(x - 0.93) < 0.36)", mat: console}
+  - {group: bits, mat: ring, cone: {a: [0.89, 0.08, 1.08], b: [0.89, 0.06, 1.08], r1: 0.22, r2: 0.22}}
+  - {group: bits, mat: glass, cone: {a: [0.89, 0.06, 1.08], b: [0.89, 0.05, 1.08], r1: 0.16, r2: 0.16}}
+  - {group: bits, mat: coin, box: {c: [1.21, 0.07, 1.42], half: [0.06, 0.012, 0.03]}}

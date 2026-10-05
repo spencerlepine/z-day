@@ -1,0 +1,41 @@
+# The chem-suit locker forced open (1x2): suit-locker with its door pried off the hasp and swung wide to
+# the east, the dark interior emptied but for a bare wire hanger and an empty respirator canister on the
+# shelf. Same footprint and collider.
+name: suit-locker-open
+description: A tall olive steel chem-suit locker pried open and emptied, a bare hanger and a spent canister inside.
+cells: [1, 2]
+foot: [8, 30]
+box: [12, 9]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 2
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  shell:  {ramp: shipping-container-olive, bands: [-0.3, 0.15, 0.6]}
+  seam:   {ramp: shipping-container-olive, bands: [0.9, 1.2, 1.5], priority: 2}
+  dark:   {ramp: oil_slick, bands: [0.6, 0.9, 1.2], priority: 2}
+  steel:  {ramp: payphone-steel, bands: [-0.5, 0.0, 0.5], priority: 3}
+  plate:  {ramp: fire-hydrant-yellow, bands: [-0.3, 0.2, 0.7], priority: 3}
+
+groups:
+  body: {k: 0.0}
+  inside: {k: 0.0, join: 0.0}
+  door: {k: 0.0, join: 0.0}
+
+parts:
+  - group: body
+    mat: shell
+    box: {c: [-0.03, 0.4, 0.82], half: [0.28, 0.2, 0.82], radius: 0.015}
+    regions:
+      - {where: "(y < 0.22) & (abs(x + 0.03) < 0.23) & (z > 0.08) & (z < 1.56)", mat: dark}
+  - {group: inside, mat: steel, box: {c: [-0.03, 0.19, 1.2], half: [0.22, 0.02, 0.012]}}
+  - {group: inside, mat: steel, cone: {a: [-0.03, 0.19, 1.5], b: [-0.03, 0.19, 1.43], r1: 0.012, r2: 0.012}}
+  - {group: inside, mat: steel, cone: {a: [-0.16, 0.19, 1.4], b: [0.1, 0.19, 1.4], r1: 0.014, r2: 0.014}}
+  - {group: inside, mat: plate, cone: {a: [0.06, 0.19, 1.23], b: [0.06, 0.19, 1.32], r1: 0.04, r2: 0.04}}
+  # the door swung wide open east, its inside face to the camera
+  - group: door
+    mat: shell
+    rot: [0, -34, 0]
+    box: {c: [0.33, 0.14, 0.78], half: [0.115, 0.015, 0.74], radius: 0.01}
+    regions:
+      - {where: "(np.floor(z * 14) % 7 == 0)", mat: seam}

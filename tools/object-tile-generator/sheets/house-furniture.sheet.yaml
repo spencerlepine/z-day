@@ -32,3 +32,6 @@ objects:
   - {model: ../models/house-furniture/bathroom-sink.object.yaml}
   - {model: ../models/house-furniture/bathtub-horizontal.object.yaml}
   - {model: ../models/house-furniture/toilet.object.yaml}
+  - {model: ../models/house-furniture/bookshelf.object.yaml}
+  - {model: ../models/house-furniture/bookshelf-sparse.object.yaml}
+  - {model: ../models/house-furniture/bookshelf-toppled-horizontal.object.yaml}

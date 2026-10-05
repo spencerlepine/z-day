@@ -15,6 +15,8 @@ import { OBJECT_CATALOGUE, PROP_CATALOGUE } from './biome-objects.mjs';
  * RECORD into the cells against its wall, each with the `normal` pointing away from the wall, and
  * `CONFIG.containers.sites` says how many groups a structure gets and how long a group runs along it.
  * So the count follows the structures: a chunk with none gets only the `TRAIL` and `OPEN` allowance.
+ * A `CONFIG.containers.northWallTypes` type (a 1x2 piece drawn up over the wall face) stands only in a
+ * room, against a wall to its north; every other cell rolls its site's weights without it.
  *
  * ── What a container may never do ───────────────────────────────────────────
  * A container is solid (its box leaves 1 px a side of its cell, against a 12 px player), so each one
@@ -43,14 +45,15 @@ const BLOCKING_OBJECT_GIDS = new Set([...OBJECT_CATALOGUE, ...PROP_CATALOGUE].fl
 /** Every cell of a man-made prop, crown included: no container stands under one, or on a walk-through one (`lib/props.mjs`). */
 const PROP_GIDS = new Set(PROP_CATALOGUE.flatMap((o) => o.cells.map((c) => c.gid)));
 const OPEN_NORMAL = { dx: 0, dy: 0 };
+const NORTH_WALL_TYPES = new Set(CONFIG.containers.northWallTypes);
 
 /**
  * The container types drawn in four facings, by their frame prefix in the `loot-containers` atlas
  * (`<prefix>-<closed|open>-<facing>`) and how many `variations` they come in (`<prefix>-variation-<n>-…`).
  * The def draws variation 1 facing south; a container against a wall faces away from it, and one
  * whose `normal` points elsewhere or whose variation (a hash of its tile, so no roll moves) isn't the
- * first gets a `sprites` override. Barrels are round, drawn only facing south, so they are absent;
- * an open-ground container (no normal) faces south.
+ * first gets a `sprites` override. Barrels are round, drawn only facing south, so they are absent, as
+ * are the north-wall-only types (always facing south); an open-ground container (no normal) faces south.
  */
 const FACED_FRAMES = {
   [ContainerType.WOODEN_CRATE]: { prefix: 'wooden-crate', variations: 1 },
@@ -176,7 +179,7 @@ function againstWall(cells, width, isWall) {
  * fills each structure's candidates with groups. `walk` is updated as it places, so every later
  * container is held to the earlier ones.
  */
-function createPlacer({ mapId, width, height, walk, canHold, keepOut, roll, interactables, occupancy, siteScale = {}, siteTypes = {} }) {
+function createPlacer({ mapId, width, height, walk, canHold, keepOut, roll, interactables, occupancy, siteScale = {}, siteTypes = {}, northWall = false }) {
   const containerAt = new Uint8Array(width * height);
   const counts = Object.fromEntries(Object.values(ContainerSite).map((site) => [site, 0]));
   let serial = 1;
@@ -225,6 +228,11 @@ function createPlacer({ mapId, width, height, walk, canHold, keepOut, roll, inte
     return isSimplePoint(x, y);
   };
 
+  /** `weights` at a cell facing `normal`: the north-wall-only types only where `northWall` allows them and the wall is north. */
+  const weightsAt = (weights, normal) => (northWall && normal.dx === 0 && normal.dy === 1
+    ? weights
+    : Object.fromEntries(Object.entries(weights).filter(([type]) => !NORTH_WALL_TYPES.has(type))));
+
   const place = ({ x, y, normal }, site, type) => {
     const i = idx(x, y, width);
     walk[i] = 0;
@@ -246,10 +254,16 @@ function createPlacer({ mapId, width, height, walk, canHold, keepOut, roll, inte
     if (candidates.length === 0 || roll() >= cfg.chance * (siteScale[site] ?? 1)) return;
     const key = (x, y, normal) => `${x},${y},${normal.dx},${normal.dy}`;
     const offered = new Set(candidates.map((c) => key(c.x, c.y, c.normal)));
-    const order = candidates.slice();
-    for (let k = order.length - 1; k > 0; k--) {
-      const j = Math.floor(roll() * (k + 1));
-      [order[k], order[j]] = [order[j], order[k]];
+    let order = candidates.slice();
+    if (order.some((c) => c.weight !== undefined)) {
+      // A weighted shuffle (a room's `zoneWeights`): heavier candidates tend to come first, weight 0 never.
+      order = order.filter((c) => (c.weight ?? 1) > 0)
+        .map((c) => ({ c, k: roll() ** (1 / (c.weight ?? 1)) })).sort((a, b) => b.k - a.k).map(({ c }) => c);
+    } else {
+      for (let k = order.length - 1; k > 0; k--) {
+        const j = Math.floor(roll() * (k + 1));
+        [order[k], order[j]] = [order[j], order[k]];
+      }
     }
     const groups = rollInt(roll, cfg.groups);
     let next = 0;
@@ -259,7 +273,7 @@ function createPlacer({ mapId, width, height, walk, canHold, keepOut, roll, inte
         const anchor = order[next];
         if (!fits(anchor, cfg.lane, [])) continue;
         const group = [idx(anchor.x, anchor.y, width)];
-        place(anchor, site, rollType(roll, types));
+        place(anchor, site, rollType(roll, weightsAt(anchor.types ? { ...types, ...anchor.types } : types, anchor.normal)));
         // Along the wall; an open-ground run goes east.
         const along = anchor.normal.dx !== 0 ? { dx: 0, dy: 1 } : { dx: 1, dy: 0 };
         for (let k = 1; k < size; k++) {
@@ -267,7 +281,7 @@ function createPlacer({ mapId, width, height, walk, canHold, keepOut, roll, inte
           if (!offered.has(key(cell.x, cell.y, cell.normal))) break;
           if (!fits(cell, cfg.lane, group)) break;
           group.push(idx(cell.x, cell.y, width));
-          place(cell, site, rollType(roll, types));
+          place(cell, site, rollType(roll, weightsAt(anchor.types ? { ...types, ...anchor.types } : types, cell.normal)));
         }
         next++;
         break;
@@ -286,7 +300,8 @@ function createPlacer({ mapId, width, height, walk, canHold, keepOut, roll, inte
  *
  * `structures` is the records the structural passes leave (the chunk's area type decides which exist):
  *  - `pens`: `{ x, y, w, h, gap }` — the fence ring runs (x, y)..(x + w, y + h), `gap` its open cell;
- *  - `compounds`: `{ yard, wall, gaps }` — cell indices of the courtyard, the wall and the gates;
+ *  - `compounds`: `{ yard, wall, gaps }` — cell indices of the courtyard, the wall and the gates (and a
+ *    district's `containerTypes`, per `ContainerType`, over the `COMPOUND` site's weights);
  *  - `buildings`: `{ x, y, side, depth }` — the shell, `depth` rows tall with a second storey;
  *  - `trails`: one array of cell indices per forest opening's trail.
  *
@@ -351,7 +366,9 @@ export function placeChunkContainers({ mapId, roomIdx, width, height, interior, 
   }
   for (const c of compounds) {
     const wall = new Set(c.wall);
-    fill(ContainerSite.COMPOUND, againstWall(c.yard, width, (x, y) => inBounds(x, y, width, height) && wall.has(idx(x, y, width))));
+    const sites = againstWall(c.yard, width, (x, y) => inBounds(x, y, width, height) && wall.has(idx(x, y, width)));
+    // A district's `containerTypes` (the junkyard's toolboxes) weigh in over the site's own.
+    fill(ContainerSite.COMPOUND, c.containerTypes ? sites.map((s) => ({ ...s, types: c.containerTypes })) : sites);
   }
   for (const b of buildings) {
     const sides = [];
@@ -396,8 +413,10 @@ export function placeChunkContainers({ mapId, roomIdx, width, height, interior, 
  * the `passages` (the pier gaps and the side room's doorway, as cells) and the spawn. Runs once the
  * layout and the spawn are fixed; appends to `interactables` and returns the count per site.
  * `siteScale` / `siteTypes` as for a chunk (an authored room's `containers` / `containerTypes`).
+ * Opt-in per zone (a house kind's `containerZones` / `containerZoneTypes`, by `zoneOf` the floor cell's
+ * zone): a weight on how early its wall cells are tried (0 never, unlisted 1), and type weights over the site's.
  */
-export function placeRoomContainers({ mapId, width, height, baseLayer, structureLayer, interactables, spawn, passages, isWall, siteScale, siteTypes }) {
+export function placeRoomContainers({ mapId, width, height, baseLayer, structureLayer, interactables, spawn, passages, isWall, siteScale, siteTypes, zoneOf, zoneWeights, zoneTypes }) {
   const n = width * height;
   const blocker = new Uint8Array(n);
   for (const it of interactables) if (it.type !== CONFIG.interiors.doorwayType) blocker[idx(it.x, it.y, width)] = 1;
@@ -411,10 +430,17 @@ export function placeRoomContainers({ mapId, width, height, baseLayer, structure
   markAround(keepOut, width, height, spawn.x, spawn.y, 1);
 
   const roll = createRng(rngSeed ^ hashString(mapId) ^ CONFIG.containers.seedSalt);
-  const { fill, counts } = createPlacer({ mapId, width, height, walk, canHold: (i) => reach[i] === 1, keepOut, roll, interactables, occupancy: null, siteScale, siteTypes });
+  const { fill, counts } = createPlacer({ mapId, width, height, walk, canHold: (i) => reach[i] === 1, keepOut, roll, interactables, occupancy: null, siteScale, siteTypes, northWall: true });
 
   const floor = [];
   for (let i = 0; i < n; i++) if (walk[i]) floor.push(i);
-  fill(ContainerSite.INTERIOR_WALL, againstWall(floor, width, (x, y) => inBounds(x, y, width, height) && isWall(x, y)));
+  let candidates = againstWall(floor, width, (x, y) => inBounds(x, y, width, height) && isWall(x, y));
+  if (zoneOf && (zoneWeights || zoneTypes)) {
+    candidates = candidates.map((c) => {
+      const zone = zoneOf(idx(c.x, c.y, width));
+      return { ...c, weight: zoneWeights?.[zone] ?? 1, ...(zoneTypes?.[zone] && { types: zoneTypes[zone] }) };
+    });
+  }
+  fill(ContainerSite.INTERIOR_WALL, candidates);
   return counts;
 }

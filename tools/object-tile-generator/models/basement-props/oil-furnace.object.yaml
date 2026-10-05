@@ -1,0 +1,34 @@
+# The basement oil furnace (1x2): a tall dented sheet-metal cabinet in tired brown enamel against the
+# wall, the burner housing and oil line low on the front, the louvred blower panel above, the supply
+# plenum and its duct rising off the top. Collides on its foot.
+name: oil-furnace
+description: A tall brown sheet-metal oil furnace, burner and oil line low on the front, its duct rising off the top.
+cells: [1, 2]
+foot: [8, 30]
+box: [13, 9]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  cab:    {ramp: motel-walnut, bands: [-0.3, 0.15, 0.6]}
+  seam:   {ramp: motel-walnut, bands: [0.9, 1.2, 1.5], priority: 2}
+  burner: {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 3}
+  duct:   {ramp: chain-link-steel, bands: [-0.3, 0.15, 0.6], priority: 2}
+  oil:    {ramp: church-brass, bands: [-0.3, 0.2, 0.7], priority: 3}
+
+groups:
+  body: {k: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  - group: body
+    mat: cab
+    box: {c: [0, 0.36, 0.58], half: [0.36, 0.3, 0.58], radius: 0.02}
+    regions:
+      - {where: "(y < 0.08) & ((abs(z - 0.5) < 0.015) | (z < 0.04))", mat: seam}
+      - {where: "(y < 0.08) & (z > 0.62) & (z < 1.0) & (abs(x) < 0.24) & (np.floor(z * 22) % 2 == 0)", mat: seam}
+  - {group: bits, mat: burner, cone: {a: [0, 0.06, 0.24], b: [0, -0.06, 0.24], r1: 0.1, r2: 0.09}}
+  - {group: bits, mat: oil, cone: {a: [-0.22, 0.02, 0.0], b: [-0.22, 0.02, 0.18], r1: 0.02, r2: 0.02}}
+  - {group: bits, mat: duct, box: {c: [0, 0.42, 1.28], half: [0.3, 0.24, 0.12]}}
+  - {group: bits, mat: duct, box: {c: [0, 0.5, 1.56], half: [0.17, 0.14, 0.18]}}

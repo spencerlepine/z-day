@@ -1,0 +1,44 @@
+# The autopsy table occupied (1x2): morgue-slab with a body laid out on it head to the north under a
+# yellowed sheet, the sheet draped over the face, chest and knees, two grey bare feet poking out of the
+# south end with a manila toe tag on a string. Same cells and collider.
+name: morgue-slab-occupied
+description: A stainless autopsy table with a body under a yellowed sheet, two grey feet sticking out, a toe tag on one.
+cells: [1, 2]
+foot: [8, 30]
+box: [10, 24]
+shadow: {rx: 5, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+materials:
+  steel:  {ramp: payphone-steel, bands: [-0.6, -0.2, 0.3]}
+  gutter: {ramp: payphone-steel, bands: [0.8, 1.1, 1.4], priority: 2}
+  sheet:  {ramp: church-linen, bands: [-0.1, 0.4, 0.8], priority: 2}
+  skin:   {ramp: crypt-ash, bands: [-0.3, 0.3], priority: 3}
+  tag:    {ramp: loot-cardboard-kraft, bands: [0.2, 0.6, 1.0], priority: 4}
+
+groups:
+  base: {k: 0.0}
+  top: {k: 0.0, join: 0.0}
+  body: {k: 0.05, join: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: base, mat: steel, box: {c: [0, 0.95, 0.04], half: [0.16, 0.34, 0.04], radius: 0.01}}
+  - {group: base, mat: steel, box: {c: [0, 0.95, 0.3], half: [0.1, 0.24, 0.26], radius: 0.01}}
+  - group: top
+    mat: steel
+    box: {c: [0, 0.95, 0.6], half: [0.27, 0.8, 0.04], radius: 0.01}
+    regions:
+      - {where: "(z > 0.62) & (((abs(x) > 0.18) & (abs(x) < 0.23)) | ((abs(y - 0.95) > 0.69) & (abs(y - 0.95) < 0.74)))", mat: gutter}
+  - {group: bits, mat: steel, box: {c: [0, 0.16, 0.42], half: [0.15, 0.09, 0.06], radius: 0.01}, regions: [{where: "z > 0.46", mat: gutter}]}
+  # the body under its sheet: head, chest, hips, knees, the sheet hanging over the edges
+  - {group: body, mat: sheet, ellipsoid: {c: [0, 1.5, 0.72], r: [0.11, 0.1, 0.08]}}
+  - {group: body, mat: sheet, ellipsoid: {c: [0, 1.15, 0.72], r: [0.21, 0.26, 0.09]}}
+  - {group: body, mat: sheet, ellipsoid: {c: [0, 0.8, 0.69], r: [0.19, 0.18, 0.07]}}
+  - {group: body, mat: sheet, ellipsoid: {c: [0, 0.48, 0.68], r: [0.17, 0.22, 0.06]}}
+  - {group: body, mat: sheet, box: {c: [0, 0.95, 0.655], half: [0.25, 0.68, 0.02]}, noise: {amp: 0.01, freq: 12}}
+  # bare feet out of the south end, a toe tag
+  - {group: bits, mat: skin, ellipsoid: {c: [-0.07, 0.24, 0.72], r: [0.045, 0.05, 0.06]}}
+  - {group: bits, mat: skin, ellipsoid: {c: [0.07, 0.24, 0.72], r: [0.045, 0.05, 0.06]}}
+  - {group: bits, mat: tag, rot: [-30, 0, 15], box: {c: [0.1, 0.17, 0.68], half: [0.035, 0.01, 0.025]}}

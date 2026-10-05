@@ -1,0 +1,45 @@
+# A hole dug into the woods floor with a rough wooden ladder going down (the `ladder_hole_dirt`
+# interactable): a ragged rim of turned earth round a dark shaft, grass tufts hanging on its lip, a
+# shoring plank across the north edge and the ladder's two rails standing up out of the dark.
+# No lid, so it is walked onto like a threshold (`alwaysOpen`); walk-over, `box: null`.
+name: ladder-hole-dirt
+description: A dug hole in the grass and dirt, a rough wooden ladder going down into the dark.
+cells: [1, 1]
+foot: [8, 15]
+box: null
+shadow: null
+seed: 1
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+materials:
+  earth: {ramp: grave-earth, bands: [-0.3, 0.15, 0.5]}
+  shaft: {ramp: oil_slick, bands: [9, 9, 9]}
+  grass: {ramp: tall_grass_blade, bands: [-0.2, 0.3, 0.7], priority: 2}
+  plank: {ramp: farm-fence-plank, bands: [-0.3, 0.2, 0.7], priority: 2}
+  rail:  {ramp: dead_wood, bands: [-0.6, -0.2, 0.3], priority: 3}
+
+groups:
+  rim: {k: 0.03}
+  shaft: {k: 0.0, join: 0.0}
+  fit: {k: 0.0, join: 0.0}
+  ladder: {k: 0.0, join: 0.0}
+
+parts:
+  # the spoil heaped round the hole, lumpy and uneven
+  - {group: rim, mat: earth, ellipsoid: {c: [0, 0.46, 0.0], r: [0.44, 0.4, 0.07]}, noise: {amp: 0.03, freq: 7}}
+  # the dark shaft
+  - {group: shaft, mat: shaft, ellipsoid: {c: [0, 0.46, 0.05], r: [0.27, 0.24, 0.02]}, noise: {amp: 0.015, freq: 9}}
+  # a shoring plank across the north lip
+  - {group: fit, mat: plank, box: {c: [0, 0.74, 0.07], half: [0.3, 0.035, 0.012]}}
+  # grass tufts on the rim
+  - {group: fit, mat: grass, ellipsoid: {c: [-0.36, 0.3, 0.07], r: [0.08, 0.06, 0.06]}}
+  - {group: fit, mat: grass, ellipsoid: {c: [0.37, 0.56, 0.07], r: [0.08, 0.06, 0.06]}}
+  - {group: fit, mat: grass, ellipsoid: {c: [0.26, 0.14, 0.06], r: [0.05, 0.04, 0.04]}}
+  # the ladder going down the shaft, seen from above: pale rails and rungs on the dark, the rail
+  # tops sticking up over the north lip
+  - {group: ladder, mat: rail, box: {c: [-0.14, 0.45, 0.075], half: [0.025, 0.24, 0.004]}}
+  - {group: ladder, mat: rail, box: {c: [0.14, 0.45, 0.075], half: [0.025, 0.24, 0.004]}}
+  - {group: ladder, mat: rail, box: {c: [0, 0.34, 0.076], half: [0.14, 0.022, 0.004]}}
+  - {group: ladder, mat: rail, box: {c: [0, 0.54, 0.076], half: [0.14, 0.022, 0.004]}}
+  - {group: ladder, mat: rail, box: {c: [-0.14, 0.66, 0.12], half: [0.03, 0.03, 0.06]}}
+  - {group: ladder, mat: rail, box: {c: [0.14, 0.66, 0.12], half: [0.03, 0.03, 0.06]}}

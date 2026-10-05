@@ -1,0 +1,36 @@
+# The linen cabinet (1x2): a tall off-white painted linen cupboard against the landing wall, two
+# panelled doors shut, brass knobs, folded towels on the open shelf up top. Collides on its foot.
+# Base for linen-cabinet-ransacked.
+name: linen-cabinet
+description: A tall off-white linen cupboard, panelled doors shut, folded towels on the top shelf.
+cells: [1, 2]
+foot: [8, 30]
+box: [12, 8]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  paint:  {ramp: house-enamel, bands: [-0.3, 0.15, 0.6]}
+  seam:   {ramp: house-enamel, bands: [0.8, 1.1, 1.4], priority: 2}
+  shelf:  {ramp: oil_slick, bands: [0.9, 0.95, 0.99]}
+  knob:   {ramp: church-brass, bands: [-0.3, 0.2, 0.7], priority: 3}
+  towel:  {ramp: house-bedding, bands: [-0.3, 0.15, 0.6], priority: 3}
+  towel2: {ramp: upstairs-toy-red, bands: [-0.3, 0.15, 0.6], priority: 3}
+
+groups:
+  body: {k: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  - group: body
+    mat: paint
+    box: {c: [0, 0.4, 0.7], half: [0.34, 0.18, 0.7], radius: 0.02}
+    regions:
+      - {where: "(y < 0.24) & ((abs(x) < 0.012) & (z < 1.05) | (z < 0.04) | (abs(z - 1.07) < 0.015))", mat: seam}
+      - {where: "(y < 0.24) & (abs(x) < 0.3) & (z > 1.1) & (z < 1.36)", mat: shelf}
+  - {group: bits, mat: towel, box: {c: [-0.13, 0.24, 1.16], half: [0.14, 0.04, 0.05], radius: 0.02}}
+  - {group: bits, mat: towel2, box: {c: [0.14, 0.24, 1.16], half: [0.13, 0.04, 0.05], radius: 0.02}}
+  - {group: bits, mat: towel, box: {c: [0.14, 0.24, 1.26], half: [0.13, 0.04, 0.04], radius: 0.02}}
+  - {group: bits, mat: knob, ellipsoid: {c: [-0.05, 0.21, 0.6], r: [0.02, 0.02, 0.02]}}
+  - {group: bits, mat: knob, ellipsoid: {c: [0.05, 0.21, 0.6], r: [0.02, 0.02, 0.02]}}

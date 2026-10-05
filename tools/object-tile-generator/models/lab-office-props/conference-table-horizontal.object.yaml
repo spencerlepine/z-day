@@ -1,0 +1,79 @@
+# The conference table (4x2): the research meeting room's long walnut-veneer table on two black panel
+# bases, three charcoal-blue swivel chairs pushed in along each long side, meeting papers, a red-stamped
+# folder, mugs and a grey speakerphone in the middle. Free-standing. Collides on its footprint. Twin
+# conference-table-overturned-horizontal.
+name: conference-table-horizontal
+description: A long walnut conference table on black panel bases, six swivel chairs round it, papers, a stamped folder, mugs and a speakerphone.
+cells: [4, 2]
+foot: [32, 30]
+box: [60, 18]
+shadow: {rx: 28, ry: 6, dy: -8}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  top:    {ramp: motel-walnut, bands: [-0.3, 0.15, 0.6]}
+  edge:   {ramp: motel-walnut, bands: [-0.7, -0.4, 0.0], priority: 2}
+  base:   {ramp: radio-panel, bands: [-0.3, 0.2, 0.7]}
+  seat:   {ramp: retail-cubicle, bands: [-0.3, 0.15, 0.6], priority: 2}
+  caster: {ramp: radio-panel, bands: [-0.3, 0.2, 0.7], priority: 2}
+  paper:  {ramp: church-linen, bands: [-0.3, 0.1, 0.55], priority: 3}
+  folder: {ramp: loot-cardboard-kraft, bands: [-0.6, -0.2, 0.3], priority: 3}
+  stamp:  {ramp: command-stamp, bands: [-0.2, 0.4], priority: 4}
+  mug:    {ramp: house-porcelain, bands: [-0.3, 0.2, 0.7], priority: 3}
+  phone:  {ramp: house-plastic, bands: [-0.3, 0.15, 0.6], priority: 3}
+
+groups:
+  chairsn: {k: 0.0}
+  table: {k: 0.0, join: 0.0}
+  bits: {k: 0.0, join: 0.0}
+  chairss: {k: 0.0, join: 0.0}
+
+parts:
+  # three chairs pushed in along the north side
+  - {group: chairsn, mat: caster, cone: {a: [-1.0, 1.42, 0.04], b: [-1.0, 1.42, 0.36], r1: 0.03, r2: 0.03}}
+  - {group: chairsn, mat: caster, box: {c: [-1.0, 1.42, 0.03], half: [0.17, 0.03, 0.02]}}
+  - {group: chairsn, mat: seat, box: {c: [-1.0, 1.42, 0.42], half: [0.19, 0.17, 0.05], radius: 0.03}}
+  - {group: chairsn, mat: seat, box: {c: [-1.0, 1.59, 0.66], half: [0.18, 0.04, 0.2], radius: 0.03}}
+  - {group: chairsn, mat: caster, cone: {a: [0.0, 1.42, 0.04], b: [0.0, 1.42, 0.36], r1: 0.03, r2: 0.03}}
+  - {group: chairsn, mat: caster, box: {c: [0.0, 1.42, 0.03], half: [0.17, 0.03, 0.02]}}
+  - {group: chairsn, mat: seat, box: {c: [0.0, 1.42, 0.42], half: [0.19, 0.17, 0.05], radius: 0.03}}
+  - {group: chairsn, mat: seat, box: {c: [0.0, 1.59, 0.66], half: [0.18, 0.04, 0.2], radius: 0.03}}
+  - {group: chairsn, mat: caster, cone: {a: [1.0, 1.42, 0.04], b: [1.0, 1.42, 0.36], r1: 0.03, r2: 0.03}}
+  - {group: chairsn, mat: caster, box: {c: [1.0, 1.42, 0.03], half: [0.17, 0.03, 0.02]}}
+  - {group: chairsn, mat: seat, box: {c: [1.0, 1.42, 0.42], half: [0.19, 0.17, 0.05], radius: 0.03}}
+  - {group: chairsn, mat: seat, box: {c: [1.0, 1.59, 0.66], half: [0.18, 0.04, 0.2], radius: 0.03}}
+  # the table: a long walnut-veneer top on two black panel bases
+  - group: table
+    mat: top
+    box: {c: [0, 0.85, 0.72], half: [1.62, 0.42, 0.03], radius: 0.02}
+    regions:
+      - {where: "z < 0.71", mat: edge}
+  - {group: table, mat: base, box: {c: [-1.05, 0.85, 0.36], half: [0.05, 0.3, 0.34]}}
+  - {group: table, mat: base, box: {c: [1.05, 0.85, 0.36], half: [0.05, 0.3, 0.34]}}
+  - {group: table, mat: base, box: {c: [0, 0.85, 0.06], half: [1.1, 0.06, 0.04]}}
+  # meeting papers, a stamped folder, mugs and the speakerphone
+  - {group: bits, mat: paper, rot: [0, 6, 0], box: {c: [-0.9, 0.8, 0.76], half: [0.13, 0.1, 0.006]}}
+  - {group: bits, mat: paper, rot: [0, -8, 0], box: {c: [0.95, 0.9, 0.76], half: [0.13, 0.1, 0.006]}}
+  - group: bits
+    mat: folder
+    rot: [0, 12, 0]
+    box: {c: [0.15, 0.7, 0.77], half: [0.18, 0.13, 0.015]}
+    regions:
+      - {where: "(z > 0.78) & (abs(y - 0.68) < 0.04)", mat: stamp}
+  - {group: bits, mat: mug, cone: {a: [-0.45, 1.0, 0.75], b: [-0.45, 1.0, 0.83], r1: 0.05, r2: 0.05}}
+  - {group: bits, mat: mug, cone: {a: [0.55, 0.65, 0.75], b: [0.55, 0.65, 0.83], r1: 0.05, r2: 0.05}}
+  - {group: bits, mat: phone, ellipsoid: {c: [-0.05, 1.05, 0.77], r: [0.14, 0.12, 0.04]}}
+  # three chairs pulled up along the south side
+  - {group: chairss, mat: caster, cone: {a: [-1.0, 0.25, 0.04], b: [-1.0, 0.25, 0.36], r1: 0.03, r2: 0.03}}
+  - {group: chairss, mat: caster, box: {c: [-1.0, 0.25, 0.03], half: [0.17, 0.03, 0.02]}}
+  - {group: chairss, mat: seat, box: {c: [-1.0, 0.25, 0.42], half: [0.19, 0.17, 0.05], radius: 0.03}}
+  - {group: chairss, mat: seat, box: {c: [-1.0, 0.08, 0.66], half: [0.18, 0.04, 0.2], radius: 0.03}}
+  - {group: chairss, mat: caster, cone: {a: [0.0, 0.25, 0.04], b: [0.0, 0.25, 0.36], r1: 0.03, r2: 0.03}}
+  - {group: chairss, mat: caster, box: {c: [0.0, 0.25, 0.03], half: [0.17, 0.03, 0.02]}}
+  - {group: chairss, mat: seat, box: {c: [0.0, 0.25, 0.42], half: [0.19, 0.17, 0.05], radius: 0.03}}
+  - {group: chairss, mat: seat, box: {c: [0.0, 0.08, 0.66], half: [0.18, 0.04, 0.2], radius: 0.03}}
+  - {group: chairss, mat: caster, cone: {a: [1.0, 0.25, 0.04], b: [1.0, 0.25, 0.36], r1: 0.03, r2: 0.03}}
+  - {group: chairss, mat: caster, box: {c: [1.0, 0.25, 0.03], half: [0.17, 0.03, 0.02]}}
+  - {group: chairss, mat: seat, box: {c: [1.0, 0.25, 0.42], half: [0.19, 0.17, 0.05], radius: 0.03}}
+  - {group: chairss, mat: seat, box: {c: [1.0, 0.08, 0.66], half: [0.18, 0.04, 0.2], radius: 0.03}}

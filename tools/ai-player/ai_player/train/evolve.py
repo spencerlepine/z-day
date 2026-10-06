@@ -75,7 +75,7 @@ def _select(cfg: dict, members: list[np.ndarray], fitness: np.ndarray) -> np.nda
 
 
 def train(cfg: dict, run: str, generations: int | None = None) -> None:
-    ensure_server(cfg["game"]["url"], cfg["game"]["serve"])
+    ensure_server(cfg["game"]["url"], cfg["game"]["serve"], cfg["game"].get("build_dir", "game-build"))
     paths = RunPaths.for_run(run)
     live = fetch_meta(cfg)
     if paths.state.exists():

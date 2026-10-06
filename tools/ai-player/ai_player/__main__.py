@@ -22,7 +22,7 @@ def _bench(cfg: dict, args) -> None:
     from .browser import ensure_server
     from .train.workers import WorkerPool
 
-    ensure_server(cfg["game"]["url"], cfg["game"]["serve"])
+    ensure_server(cfg["game"]["url"], cfg["game"]["serve"], cfg["game"].get("build_dir", "game-build"))
     workers = args.workers or cfg["workers"]
     games = args.games or workers
     max_ticks = int(args.seconds * 60)

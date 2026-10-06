@@ -274,6 +274,7 @@ export function freshDefaultState() {
     equippedShoes: (DEBUG_MODE ? ItemId.TACTICAL_CROCS : null) as string | null,
     equippedBackpack: (DEBUG_MODE ? ItemId.ASSAULT_PACK : null) as string | null,
     lastSaveTimestamp: null as number | null,
+    createdTimestamp: null as number | null,
     visitedLocations: {} as Record<string, boolean>,
     traversedPassages: {} as Record<string, boolean>,
     dogs: [] as DogSave[],
@@ -361,6 +362,8 @@ export interface GameState {
   equippedShoes: string | null;
   equippedBackpack: string | null;
   lastSaveTimestamp: number | null;
+  /** When this save was first written; absent in a save older than the field, so readers fall back to `lastSaveTimestamp`. */
+  createdTimestamp: number | null;
   visitedLocations: Record<string, boolean>;
   /**
    * Every passage the player has walked through, keyed by `passageKey` of the two maps it joins —
@@ -1329,7 +1332,8 @@ export const gameStore = createStore<GameState>()(
       getTamedDogs: () => get().dogs,
 
       touchSaveTimestamp: () => {
-        set({ lastSaveTimestamp: Date.now() });
+        const now = Date.now();
+        set({ lastSaveTimestamp: now, createdTimestamp: get().createdTimestamp ?? now });
         // A save touch is the "position is settled" moment after a map transition, so it is
         // also where the shared world's presence record picks up the final coordinates.
         syncLocalPresence();

@@ -282,6 +282,9 @@ export class DogSystem {
 
     this.spawnTamedDogs(chunk);
 
+    // Wild dogs never spawn in rooms; tamed ones above still follow the player in.
+    if (chunk.indoor) return;
+
     if (saved) {
       for (const mob of saved) {
         if (mob.kind !== ActorKind.DOG || !DOG_TYPES[mob.type as DogType]) continue;

@@ -9,8 +9,8 @@ vi.mock('idb-keyval', () => ({
 
 import { gameStore } from '../state/gameStore';
 import { globalStore } from '../state/globalStore';
-import { DEFAULT_SAVE_SLOT_ID, getActiveSaveSlotId } from '../state/saveSlotStorage';
-import { deleteSaveSlot, switchSaveSlot } from '../state/saveSlots';
+import { DEFAULT_SAVE_SLOT_ID, getActiveSaveSlotId, newSaveSlotId } from '../state/saveSlotStorage';
+import { claimSaveSlot, deleteSaveSlot, listSaveSlots, switchSaveSlot } from '../state/saveSlots';
 
 const settle = () => new Promise((r) => setTimeout(r, 0));
 
@@ -24,7 +24,8 @@ describe('save slots', () => {
     expect([...db.keys()].sort()).toEqual([`rpg-game-state:${DEFAULT_SAVE_SLOT_ID}`, `rpg-global-state:${DEFAULT_SAVE_SLOT_ID}`]);
     const hunger = gameStore.getState().hunger;
 
-    await switchSaveSlot('slot-2');
+    const other = newSaveSlotId();
+    await switchSaveSlot(other);
     expect(globalStore.getState().timeOfDay).toBe(0.32);
     expect(gameStore.getState().hunger).not.toBe(hunger);
 
@@ -34,11 +35,20 @@ describe('save slots', () => {
   });
 
   it('deletes only the named slot', async () => {
-    db.set('rpg-game-state:slot-3', '{}');
-    db.set('rpg-global-state:slot-3', '{}');
-    await deleteSaveSlot('slot-3');
-    expect(db.has('rpg-game-state:slot-3')).toBe(false);
-    expect(db.has('rpg-global-state:slot-3')).toBe(false);
+    const id = await claimSaveSlot(2);
+    db.set(`rpg-game-state:${id}`, '{}');
+    db.set(`rpg-global-state:${id}`, '{}');
+    await deleteSaveSlot(id);
+    expect(db.has(`rpg-game-state:${id}`)).toBe(false);
+    expect(db.has(`rpg-global-state:${id}`)).toBe(false);
+    expect((await listSaveSlots())[2].id).toBeNull();
     expect(db.has(`rpg-game-state:${DEFAULT_SAVE_SLOT_ID}`)).toBe(true);
+  });
+
+  it('mints one stable UUID v4 per claimed position', async () => {
+    const id = await claimSaveSlot(0);
+    expect(id).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
+    expect(await claimSaveSlot(0)).toBe(id);
+    expect((await listSaveSlots())[0]).toEqual({ id, createdAt: null });
   });
 });

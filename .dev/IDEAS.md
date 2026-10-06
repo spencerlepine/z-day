@@ -1,27 +1,14 @@
 ## Ideas
-  
--> [IN PROG] Split game store
 
 **Need** 
 
 **Want**
--> Save slots:
-  -> Build the UI page
-      -> only highlight the import button if there is an avialable slot
-      -> When we import a .json file, it should write to the NEXT available slot in the list
-      -> There's no UI to enter slot name, it's just filled/empty, and it saves saveSlotId internally
-      -> When building the UI: only call switchSaveSlot and deleteSaveSlot from menus, not during gameplay
-        ```
-        [ SAVE 1] [EXPORT-ICON] [DELETE-ICON]
-        [ SAVE 1] [EXPORT-ICON] [DELETE-ICON]
-        [ SAVE 1] [EXPORT-ICON] [DELETE-ICON]
-        [IMPORT]
-        [BACK]
-        ```
-  -> Make sure gameloop memory and gamestore is wired to map to saveSlotId
-  -> In memory during gameloop/gameplay, everything maps and reads from saveSlotId partition in indexDB now
-
--> Prompt review this: /home/spenlep/workplace/z-day/.dev/features/MULTIPLAYER-IDEA.md
+-> New weapon 3d model: Big Sentry/Turret with stationary base! Doesn't rotate when we rotate weapon
+  -> maybe like sentry, it's only designed to face one way with cone, not 360 turntable.
+-> Humvee mountable turret (shows head like cupola)
+  -> Need better humvee art first..
+-> Finish Multiplayer Feature: /home/spenlep/workplace/z-day/.dev/features/MULTIPLAYER-PHASE-2.md
+-> Lock in feature? Stays facing enemy during a battle
 -> Ground spikes feature (holes, then spikes come out when you walk over it, with tiny delay)
 -> Knock-back effect for some weapons
 -> Concrete sidewalks
@@ -29,7 +16,8 @@
 -> Improved buildings, not always HARD edge corners..
 -> Open Garage doors should act as interactable doors too, (it's weird to have a small door next to a big opening in a building). This only applies to buildings that have a garage AND existing door. Not EVERY garage needs to be a door. So basically, existing front entrances have 2 doors now
 - Missing gameplay mechanics: radiation damage, the chem-suit item, keys or crowbars for grate gates, cave-ins blocking the way, usable turrets, traps, moving platforms and closing boss doors are all art only. The checklist's darkness and locked-door items cover part of this and are still [TODO].
--> Some overworld areas can only be reached THROUGH indoor rooms
+-> Night vision item and _void areas?
+-> Some overworld areas can only be reached THROUGH indoor rooms, like tunnels between areas
 -> Puzzles, for small rewards and secret areas..
   -> interactables state system?
 -> Outdoor wall thats 1.2 full height, with footing bevel -> military concrete barriers (with broken variations, rebar..)
@@ -38,7 +26,9 @@
 -> Fix fence sprite to have partially damage variations, when grenade impacts them
 -> New ground tiles: trenches, blast craters.
 -> Journal Feature
-    -> Journal UI page, Achievements/Stats/Tasks? Rewards? Days alive
+  -> Monsterdex renamed JOURNAL?
+  -> Journal tab becomes "Skills" tab.
+  -> Journal UI page, Achievements/Stats/Tasks? Rewards? Days alive
 -> Sleeper zombie
     -> Spawns in sleep mode
     -> Wakes up if there are player footsteps nearby!

@@ -2,9 +2,9 @@
  * The weather — a leaf module because both `LightingSystem` (streaks, cool tint) and
  * `MusicSystem` (the rain beds and thunder) follow it.
  *
- * Transient and never persisted: a load starts clear. Nothing in gameplay triggers rain yet;
- * `weatherRuntime.set` is the single entry point for whatever does (and for the play-test
- * harness, via `window.__weather`).
+ * Transient and never persisted: a load starts clear, then `WeatherSystem` re-applies whatever
+ * the day/night clock says. `weatherRuntime.set` is the single entry point (also used by the
+ * play-test harness, via `window.__weather`).
  */
 export enum Weather {
   CLEAR = 'clear',

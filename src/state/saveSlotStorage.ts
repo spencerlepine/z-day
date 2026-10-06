@@ -6,7 +6,8 @@
  * passes a slot id around: whatever slot is active is what every read and write lands in.
  * Changing slots is `switchSaveSlot` (saveSlots.ts), never a bare `setActiveSaveSlotId`.
  *
- * IndexedDB keys are `<storeName>:<slotId>`, e.g. `rpg-game-state:no-save-id`.
+ * IndexedDB keys are `<storeName>:<slotId>`, e.g. `rpg-game-state:3f2b…` (a random UUID v4).
+ * Which UUID sits in which of the menu's positions is the slot registry (saveSlots.ts).
  *
  * A leaf on purpose (no store imports), since both stores import it.
  */
@@ -14,8 +15,25 @@ import { createJSONStorage, type StateStorage } from 'zustand/middleware';
 import { scriptDriven } from '../RunMode';
 import { indexedDBStorage, memoryStorage } from './indexedDBStorage';
 
-/** Placeholder until the save-slot UI creates real slots. */
-export const DEFAULT_SAVE_SLOT_ID = 'no-save-id';
+/** How many slots the Save Data and Choose Slot screens list. */
+export const SAVE_SLOT_COUNT = 3;
+
+/**
+ * The slot active on boot, before the player picks one. Not a real slot: it is never in the
+ * registry, so it never lists as a save.
+ */
+export const DEFAULT_SAVE_SLOT_ID = 'no-slot';
+
+/** A fresh, globally unique slot id (UUID v4). */
+export function newSaveSlotId(): string {
+  if (typeof crypto.randomUUID === 'function') return crypto.randomUUID();
+  // `randomUUID` is limited to secure contexts; a plain-http LAN dev server lacks it.
+  const b = crypto.getRandomValues(new Uint8Array(16));
+  b[6] = (b[6] & 0x0f) | 0x40;
+  b[8] = (b[8] & 0x3f) | 0x80;
+  const h = [...b].map((x) => x.toString(16).padStart(2, '0')).join('');
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
+}
 
 let activeSaveSlotId = DEFAULT_SAVE_SLOT_ID;
 

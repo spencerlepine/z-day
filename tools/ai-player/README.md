@@ -4,6 +4,7 @@ cd tools/ai-player
 uv sync
 uv run playwright install chromium chromium-headless-shell
 cd ../.. && npm run bootstrap:ai-training-build
+cp -r dist/. tools/ai-player/game-build/   
 ```
 
 ```bash
@@ -43,8 +44,8 @@ uv run playwright install chromium chromium-headless-shell   # see note below on
 cd .. && npm run bootstrap:ai-training-build
 ```
 
-Commands start `npx vite preview` on `dist/` themselves when `game.url` doesn't answer
-(`game.serve`). Rebuild with `npm run bootstrap:ai-training-build` after game changes.
+Commands start `npx vite preview` on `game-build/` themselves when `game.url` doesn't answer
+(`game.serve`). After game changes, rebuild with `npm run bootstrap:ai-training-build` and re-copy into `game-build/`.
 
 On hosts older than glibc 2.28 (Amazon Linux 2), Playwright's bundled Node won't start; the tool
 then uses the system `node` via `PLAYWRIGHT_NODEJS_PATH`. Export that yourself for the

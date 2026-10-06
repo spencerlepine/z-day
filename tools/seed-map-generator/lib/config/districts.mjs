@@ -198,11 +198,14 @@ export const mountedWeapons = {
     mounted_cupola: 2,
     mounted_rocket_pods: 1,
     mounted_sonic_dish: 1,
+    sentry_m1919: 2,
     mounted_tank_olive_horizontal: 1,
     mounted_tank_olive_vertical: 1,
     mounted_tank_tan_horizontal: 1,
     mounted_tank_tan_vertical: 1,
   },
+  // Kinds with a fixed cone: placed with a `facing` (the cone's centre) instead of turning full circle.
+  coned: ['sentry_m1919'],
   // The tanks: only where the army made its stand (the `tank-wreck` prop's rooms), and room for the
   // 4x3 / 3x4 hull plus a tile to step off onto all round.
   typeRules: Object.fromEntries([

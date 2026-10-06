@@ -347,7 +347,7 @@ z-day/
   src/contract/                 # contract v1: frame, events, observation, categories, meta
   src/__tests__/contract/       # contract tests, never edited to pass
   tools/record-demo/            # reference recorder (Node + Playwright + ffmpeg)
-  npm run bootstrap:ai-training-build          # build with the agent bridge; serve with `npx vite preview`
+  npm run bootstrap:ai-training-build          # build with the agent bridge; copy dist/ into tools/ai-player/game-build/, served by `npx vite preview --outDir`
   headless/server.js            # future: headless Node sim, same API
 
   tools/ai-player/              # standalone Python project (own pyproject.toml, README)

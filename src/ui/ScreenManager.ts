@@ -6,14 +6,21 @@ graph TD
     %% --- Top-Level Branch: Title Screen Loop ---
     subgraph TitleScreenGroup [Title Screen System]
         TitleScreenUI["TitleScreenUI<br>• Play<br>• Save Data<br>• How to Play<br>• Credits<br>• Settings"]
-        SaveDataScreenUI["SaveDataScreenUI<br>• New Game<br>• Export<br>• Import<br>• Back"]
+        SaveDataScreenUI["SaveDataScreenUI<br>• Export<br>• Delete<br>• Import<br>• Back"]
+        LANOptionsScreenUI["LANOptionsScreenUI<br>• Host<br>• Join<br>• Back"]
+        ChooseSlotScreenUI["ChooseSlotScreenUI<br>• Save 1-3 / New Mission<br>• Back"]
         GuideScreenUI["GuideScreenUI<br>• Back"]
         SettingsScreenUI["SettingsScreenUI<br>• Master Vol Up<br>• Master Vol Down<br>• Screen Shake<br>• Debug Mode<br>• Back"]
         CreditsScreenUI["CreditsScreenUI<br>• Back"]
     end
 
     %% Title Screen Navigation Links
-    TitleScreenUI -->|"Click 'Play'"| GameUI
+    TitleScreenUI -->|"Click 'LAN'"| LANOptionsScreenUI
+    LANOptionsScreenUI -->|"Click 'Host'"| ChooseSlotScreenUI
+    LANOptionsScreenUI -->|"Click 'Back'"| TitleScreenUI
+    TitleScreenUI -->|"Click 'Play'"| ChooseSlotScreenUI
+    ChooseSlotScreenUI -->|"Pick a slot"| GameUI
+    ChooseSlotScreenUI -->|"Click 'Back'"| TitleScreenUI
     TitleScreenUI -->|"Click 'Save Data'"| SaveDataScreenUI
     TitleScreenUI -->|"Click 'How to Play'"| GuideScreenUI
     TitleScreenUI -->|"Click 'Credits'"| CreditsScreenUI
@@ -97,6 +104,8 @@ If the gameStore is empty, render "New Game" text for the first button. If the g
 |                    +-----------------+                    |
 |                    |      Play       |                    |
 |                    +-----------------+                    |
+|                    |      LAN        |                    |
+|                    +-----------------+                    |
 |                    |    Save Data    |                    |
 |                    +-----------------+                    |
 |                    |   How to Play   |                    |
@@ -107,7 +116,53 @@ If the gameStore is empty, render "New Game" text for the first button. If the g
 +-----------------------------------------------------------+
 ```
 
+## LANOptionsScreenUI
+
+Hidden-feature scaffold. Host goes on to ChooseSlotScreenUI; Join is a no-op until LAN discovery exists.
+
+```
++-----------------------------------------------------------+
+
+|                                                           |
+|                        [ LAN ]                            |
+|                                                           |
+|                    +-----------------+                    |
+|                    |      Host       |                    |
+|                    +-----------------+                    |
+|                    |      Join       |                    |
+|                    +-----------------+                    |
+|                    |      Back       |                    |
+|                    +-----------------+                    |
+|                                                           |
++-----------------------------------------------------------+
+```
+
+## ChooseSlotScreenUI
+
+Reached from Title's "Play". A filled slot continues that save; an empty slot starts a new mission in it.
+
+```
++-----------------------------------------------------------+
+
+|                                                           |
+|                    [ Choose Slot ]                        |
+|                                                           |
+|                    +-----------------+                    |
+|                    |     Save 1      |                    |
+|                    +-----------------+                    |
+|                    |   New Mission   |                    |
+|                    +-----------------+                    |
+|                    |   New Mission   |                    |
+|                    +-----------------+                    |
+|                    |      Back       |                    |
+|                    +-----------------+                    |
+|                                                           |
++-----------------------------------------------------------+
+```
+
 ## SaveDataScreenUI
+
+Slot labels are read-only; only export, delete, import and back are navigable.
 
 ```
 +-----------------------------------------------------------+
@@ -115,10 +170,13 @@ If the gameStore is empty, render "New Game" text for the first button. If the g
 |                                                           |
 |                     [ Save Data UI ]                      |
 |                                                           |
-|                    +-----------------+                    |
-|                    |    New Game     |                    |
-|                    +-----------------+                    |
-|                    |     Export      |                    |
+|              +-----------------+ +---+ +---+              |
+|              |     Save 1      | | ↓ | | ✕ |              |
+|              +-----------------+ +---+ +---+              |
+|              |     Save 2      | | ↓ | | ✕ |              |
+|              +-----------------+ +---+ +---+              |
+|              |     Save 3      | | ↓ | | ✕ |              |
+|              +-----------------+ +---+ +---+              |
 |                    +-----------------+                    |
 |                    |     Import      |                    |
 |                    +-----------------+                    |
@@ -284,6 +342,8 @@ import { menuKeyHint, HintSource, type KeyHint } from './MenuKeyHintHUD';
 export enum ScreenId {
   TITLE = 'title',
   LOAD_GAME = 'loadGame',
+  CHOOSE_SLOT = 'chooseSlot',
+  LAN_OPTIONS = 'lanOptions',
   GUIDE = 'guide',
   CREDITS = 'credits',
   SETTINGS = 'settings',
@@ -317,6 +377,8 @@ export interface ScreenAudio {
 const SCREEN_AUDIO: Record<ScreenId, ScreenAudio> = {
   [ScreenId.TITLE]:     { openSound: '', closeSound: '', backgroundTrack: '/sfx/music/title.ogg' },
   [ScreenId.LOAD_GAME]: { openSound: '', closeSound: '', backgroundTrack: '' },
+  [ScreenId.CHOOSE_SLOT]: { openSound: '', closeSound: '', backgroundTrack: '' },
+  [ScreenId.LAN_OPTIONS]: { openSound: '', closeSound: '', backgroundTrack: '' },
   [ScreenId.GUIDE]:     { openSound: '', closeSound: '', backgroundTrack: '' },
   [ScreenId.CREDITS]:   { openSound: '', closeSound: '', backgroundTrack: '' },
   [ScreenId.SETTINGS]:  { openSound: '', closeSound: '', backgroundTrack: '' },
@@ -351,10 +413,12 @@ const CLOSE_HINT: KeyHint = { action: Action.BACK, label: 'Close' };
 const SCREEN_KEY_HINTS: Partial<Record<ScreenId, KeyHint[]>> = {
   [ScreenId.TITLE]: [SELECT_HINT],
   [ScreenId.PAUSE]: [SELECT_HINT],
-  [ScreenId.LOAD_GAME]: [SELECT_HINT],
-  [ScreenId.SETTINGS]: [SELECT_HINT],
-  [ScreenId.GUIDE]: [CLOSE_HINT],
-  [ScreenId.CREDITS]: [SELECT_HINT],
+  [ScreenId.LOAD_GAME]: [CLOSE_HINT, SELECT_HINT],
+  [ScreenId.CHOOSE_SLOT]: [CLOSE_HINT, SELECT_HINT],
+  [ScreenId.LAN_OPTIONS]: [CLOSE_HINT, SELECT_HINT],
+  [ScreenId.SETTINGS]: [CLOSE_HINT, SELECT_HINT],
+  [ScreenId.GUIDE]: [CLOSE_HINT, SELECT_HINT],
+  [ScreenId.CREDITS]: [CLOSE_HINT, SELECT_HINT],
   [ScreenId.DEATH]: [SELECT_HINT],
 };
 

@@ -136,7 +136,7 @@ export class SleepSystem {
   getSleepSpotInRange(): { anchor: AnchorProvider } | null {
     const spot = this.findSpot();
     if (!spot) return null;
-    return { anchor: () => ({ x: spot.x + (spot.object.width * TILE_SIZE) / 2, y: spot.y }) };
+    return { anchor: () => ({ x: spot.x + (spot.object.width * TILE_SIZE) / 2, y: spot.y + (spot.object.height * TILE_SIZE) * 0.4 }) };
   }
 
   /**

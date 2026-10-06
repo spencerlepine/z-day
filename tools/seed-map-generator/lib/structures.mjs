@@ -119,7 +119,8 @@ export function markUnreachableOccupied(structureLayer, overlayLayer, occupancy,
  * that wins rolls its gun's kind by `types` (among those whose `typeRules` let it into this room),
  * then gets it on a random courtyard tile whose whole clearance rectangle passes the spawn
  * predicate (open, dry, unoccupied) and that is clear of every `keepClear` entry. A compound with no
- * such tile is skipped rather than retried elsewhere, which only makes guns rarer.
+ * such tile is skipped rather than retried elsewhere, which only makes guns rarer. A `coned` kind
+ * (a sentry, which doesn't turntable) is also given a `facing`: toward the compound's centre.
  */
 export function placeMountedWeapons(mapId, roomIdx, roomName, compoundRects, keepClear, isOpen) {
   const cfg = CONFIG.mountedWeapons;
@@ -150,9 +151,19 @@ export function placeMountedWeapons(mapId, roomIdx, roomName, compoundRects, kee
       return keepClear.every((k) => Math.max(Math.abs(k.x - x), Math.abs(k.y - y)) > k.r + cfg.keepClearRadius - 1);
     });
     if (!spot) continue;
-    placed.push({ id: `${mapId}_mounted_${String(placed.length + 1).padStart(2, '0')}`, type, x: spot.x, y: spot.y });
+    const gun = { id: `${mapId}_mounted_${String(placed.length + 1).padStart(2, '0')}`, type, x: spot.x, y: spot.y };
+    if (cfg.coned?.includes(type)) gun.facing = facingToward(spot, rect);
+    placed.push(gun);
   }
   return placed;
+}
+
+/** The cardinal `Facing` from `spot` across the compound `rect` to its centre: a coned gun's cone points into the yard. */
+function facingToward(spot, rect) {
+  const dx = rect.x + rect.width / 2 - spot.x;
+  const dy = rect.y + rect.height / 2 - spot.y;
+  if (Math.abs(dx) >= Math.abs(dy)) return dx >= 0 ? Facing.RIGHT : Facing.LEFT;
+  return dy >= 0 ? Facing.DOWN : Facing.UP;
 }
 
 /** A mounted gun kind's clear half-extents in tiles: its `typeRules` entry's, else the shared square. */

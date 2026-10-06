@@ -1,5 +1,5 @@
 """
-browser — launching Chromium through Playwright, and making sure a record build is being served.
+browser — launching Chromium through Playwright, and making sure a frozen record build (game-build/) is being served.
 
 Playwright's bundled Node needs glibc 2.28; on older hosts (Amazon Linux 2) it falls back to the
 system `node`, which the game repo needs anyway.
@@ -46,20 +46,22 @@ def _reachable(url: str) -> bool:
         return False
 
 
-def ensure_server(url: str, serve: bool) -> None:
+def ensure_server(url: str, serve: bool, build_dir: str = "game-build") -> None:
     """
-    Makes sure `url` answers. With `serve`, starts `npx vite preview` on the URL's port from the
-    repo's `dist/` (built by `npm run bootstrap:ai-training-build`) and stops it when this process exits.
+    Makes sure `url` answers. With `serve`, starts `npx vite preview` on the URL's port, serving
+    `build_dir` (a relative path is under the tool folder) — a frozen copy of the repo's `dist/` from
+    `npm run bootstrap:ai-training-build` — and stops it when this process exits.
     """
     if _reachable(url):
         return
+    out_dir = (TOOL_ROOT / build_dir).resolve()
     if not serve:
-        raise SystemExit(f"{url} is not reachable: run `npm run bootstrap:ai-training-build && npx vite preview` in {REPO_ROOT}")
-    if not (REPO_ROOT / "dist" / "index.html").exists():
-        raise SystemExit(f"no dist/ build: run `npm run bootstrap:ai-training-build` in {REPO_ROOT}")
+        raise SystemExit(f"{url} is not reachable: serve {out_dir} (e.g. `npx vite preview --outDir {out_dir}` in {REPO_ROOT})")
+    if not (out_dir / "index.html").exists():
+        raise SystemExit(f"no build in {out_dir}: run `npm run bootstrap:ai-training-build` in {REPO_ROOT}, then copy dist/. into it")
     port = urlparse(url).port or 4173
     proc = subprocess.Popen(
-        ["npx", "vite", "preview", "--port", str(port), "--strictPort"],
+        ["npx", "vite", "preview", "--outDir", str(out_dir), "--port", str(port), "--strictPort"],
         cwd=REPO_ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
     )
     atexit.register(proc.terminate)

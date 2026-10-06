@@ -198,7 +198,7 @@ def record_latest(cfg: dict, env: GameEnv, paths: RunPaths) -> None:
 
 
 def watch(cfg: dict, run: str, once: bool = False, all_pending: bool = False) -> None:
-    ensure_server(cfg["game"]["url"], cfg["game"]["serve"])
+    ensure_server(cfg["game"]["url"], cfg["game"]["serve"], cfg["game"].get("build_dir", "game-build"))
     paths = RunPaths.for_run(run)
     game = cfg["game"]
     env = GameEnv(

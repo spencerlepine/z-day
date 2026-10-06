@@ -92,7 +92,7 @@ async function run() {
   for (const shot of SHOTS) {
     await page.evaluate((s) => {
       window.__lightingRuntime.setEnabled(s.t !== null);
-      if (s.t !== null) window.__gameStore.getState().setTimeOfDay(s.t);
+      if (s.t !== null) window.__globalStore.getState().setTimeOfDay(s.t);
       window.__weather.set(s.rain ? 'rain' : 'clear');
     }, shot);
     // The rain fades in over RAIN.fadeSeconds; a clear shot only needs one frame.
@@ -101,7 +101,7 @@ async function run() {
     await page.screenshot({ path: join(OUTPUT_DIR, file) });
     const info = await page.evaluate(() => ({
       stageChildren: window.__lighting['stage'].children.length,
-      timeOfDay: +window.__gameStore.getState().timeOfDay.toFixed(3),
+      timeOfDay: +window.__globalStore.getState().timeOfDay.toFixed(3),
     }));
     rows.push({ file, ...info });
     console.log(JSON.stringify(rows[rows.length - 1]));
@@ -109,12 +109,12 @@ async function run() {
   // Per-frame cost of the lighting pass itself, outside the game's [PERF] logic window.
   const updateMicros = await page.evaluate(() => {
     window.__lightingRuntime.setEnabled(true);
-    const before = window.__gameStore.getState().timeOfDay;
+    const before = window.__globalStore.getState().timeOfDay;
     const n = 20000;
     const t0 = performance.now();
     for (let i = 0; i < n; i++) window.__lighting.update(1 / 60);
     const us = ((performance.now() - t0) / n) * 1000;
-    window.__gameStore.getState().setTimeOfDay(before);
+    window.__globalStore.getState().setTimeOfDay(before);
     return +us.toFixed(2);
   });
   console.log(JSON.stringify({ updateMicros }));

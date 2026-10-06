@@ -61,8 +61,9 @@ describe('save isolation', () => {
     await settle();
     const state = gameStore.getState();
     state.modifyHunger(-5);
-    state.setTimeOfDay(0.5);
-    state.recordGroundItems('001_overworld', [{ id: 'g1', itemId: 'bread', quantity: 1, x: 0, y: 0, spawnedAt: 0 }]);
+    const world = (await import('../state/globalStore')).globalStore.getState();
+    world.setTimeOfDay(0.5);
+    world.recordGroundItems('001_overworld', [{ id: 'g1', itemId: 'bread', quantity: 1, x: 0, y: 0, spawnedAt: 0 }]);
     state.clearSave();
     await settle();
     return { idb, gameStore };

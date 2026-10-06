@@ -33,6 +33,7 @@ import {
 import { MapObjectState } from '../../entities/world/MapObjectState';
 import { isSleepTime, SLEEP_SPOT_OBJECTS, WAKE_TIME_OF_DAY } from '../../entities/world/SleepRegistry';
 import { gameStore } from '../../state/gameStore';
+import { globalStore } from '../../state/globalStore';
 import { DogSystem } from '../../systems/actors/DogSystem';
 import { tickPlayerVitals } from '../../systems/actors/PlayerVitals';
 import { InteractableSystem } from '../../systems/gameplay/InteractableSystem';
@@ -148,7 +149,7 @@ function sleepHarness() {
 describe('sleep', () => {
   it('is allowed at night: full health, morning, and the events', async () => {
     const night = [0.75, 0.9, 0.05].find(isSleepTime)!;
-    gameStore.getState().setTimeOfDay(night);
+    globalStore.getState().setTimeOfDay(night);
     enemySystem().damagePlayer(30, 0, 0, { source: 'test' });
     drainEvents();
     const { sleep, pressA } = sleepHarness();
@@ -157,14 +158,14 @@ describe('sleep', () => {
     await vi.waitFor(() => expect(sleep.isSleeping).toBe(false));
     const state = gameStore.getState();
     expect(state.health).toBe(state.maxHealth);
-    expect(state.timeOfDay).toBe(WAKE_TIME_OF_DAY);
+    expect(globalStore.getState().timeOfDay).toBe(WAKE_TIME_OF_DAY);
     const types = drainEvents().map((e) => e.type);
     expect(types).toEqual([ContractEventType.SLEEP_STARTED, ContractEventType.HEALED, ContractEventType.SLEEP_ENDED]);
   });
 
   it('is refused by day', () => {
     const day = [0.3, 0.5, 0.6].find((t) => !isSleepTime(t))!;
-    gameStore.getState().setTimeOfDay(day);
+    globalStore.getState().setTimeOfDay(day);
     const { sleep, pressA } = sleepHarness();
     expect(pressA()).toBe(true);
     expect(sleep.isSleeping).toBe(false);
@@ -203,7 +204,7 @@ function doorHarness(type: InteractableType) {
     input.setFrame(frame());
     doors.update(1 / 60);
   };
-  const state = () => gameStore.getState().getMapObjectState(ROOM_CHUNK.id, door.id);
+  const state = () => globalStore.getState().getMapObjectState(ROOM_CHUNK.id, door.id);
   return { doors, press, state };
 }
 

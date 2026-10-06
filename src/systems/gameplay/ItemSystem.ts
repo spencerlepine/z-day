@@ -8,7 +8,7 @@
  *  - Bobbing animation and lifetime despawn (see GroundItem)
  *  - Map transition cleanup
  *
- * **Drops survive a reload.** Every spawn is mirrored into `gameStore.groundItems` under the map
+ * **Drops survive a reload.** Every spawn is mirrored into `globalStore.groundItems` under the map
  * it landed on, and `spawnForChunk` puts them back on entry with whatever is left of their 30s
  * lifetime — so a refresh no longer silently eats the loot a kill just dropped. Store writes are
  * batched to one per frame (`flushPendingPersist`), since a loot roll spawns several items at
@@ -31,7 +31,8 @@ import { Enemy } from '../../entities/actors/Enemy';
 import { GROUND_ITEM_LIFETIME, GroundItem } from '../../entities/items/GroundItem';
 import { isCollectible, ITEM_REGISTRY, type LootDrop, resolveLoot } from '../../entities/items/ItemRegistry';
 import { player } from '../../entities/actors/Player';
-import { gameStore, getWorldClock, type GroundItemSave } from '../../state/gameStore';
+import { gameStore } from '../../state/gameStore';
+import { getWorldClock, globalStore, type GroundItemSave } from '../../state/globalStore';
 import { showWarningPopup } from '../../ui/components/Popups';
 import { UI_THEME } from '../../ui/styles/SharedStyles';
 import { MapSystem } from '../world/MapSystem';
@@ -406,7 +407,7 @@ export class ItemSystem {
       this.groundItems.splice(this.groundItems.indexOf(closest), 1);
       // Written back immediately rather than batched: a record outliving the item it describes
       // would let a refresh re-spawn loot that is already in the inventory.
-      state.removeGroundItem(state.currentMap, closest.id);
+      globalStore.getState().removeGroundItem(state.currentMap, closest.id);
       this.startPickupPull(closest);
       this.soundSystem.play(PICKUP_SOUND);
       this.playerSystem?.playInteractAnimation();
@@ -511,7 +512,7 @@ export class ItemSystem {
    */
   spawnForChunk(mapId: string) {
     const now = getWorldClock();
-    for (const rec of gameStore.getState().getGroundItemsForMap(mapId)) {
+    for (const rec of globalStore.getState().getGroundItemsForMap(mapId)) {
       // A collectible never expires (see `groundLifetime`), so its record is restored however
       // long ago it was dropped rather than being read as a stale entry.
       const remaining = isCollectible(rec.itemId)
@@ -535,9 +536,9 @@ export class ItemSystem {
       else byMap.set(entry.mapId, [entry.record]);
     }
     this.pendingPersist = [];
-    const state = gameStore.getState();
+    const world = globalStore.getState();
     for (const [mapId, records] of byMap) {
-      state.recordGroundItems(mapId, records);
+      world.recordGroundItems(mapId, records);
     }
   }
 

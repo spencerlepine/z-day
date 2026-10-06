@@ -9,7 +9,7 @@ import { Sprite } from 'pixi.js';
 /**
  * Seconds a dropped item stays on the ground before despawning.
  *
- * Exported because the persisted copy of a drop (`gameStore.groundItems`) stores a world-clock
+ * Exported because the persisted copy of a drop (`globalStore.groundItems`) stores a world-clock
  * spawn stamp rather than a countdown — the remaining lifetime is derived from this same
  * constant on re-entry and reload, so a drop can't outlive a refresh.
  */

@@ -36,6 +36,7 @@ import { DebuffType } from '../../entities/traits/Debuffs';
 import { INTERACTABLE_DEFS } from '../../entities/world/InteractableRegistry';
 import { MapObjectState } from '../../entities/world/MapObjectState';
 import { gameStore } from '../../state/gameStore';
+import { globalStore } from '../../state/globalStore';
 import {
   addEnemy, drained, DUMMY_ENEMY, DUMMY_FOOD, DUMMY_TRINKET, freshGame, liveSource, placePlayerAt,
   registerDummyEnemies, registerDummyItems, ROOM_CHUNK,
@@ -180,7 +181,7 @@ describe('new content needs no code change', () => {
     placePlayerAt(2, 2);
     const { source, systems } = liveSource();
     addEnemy(systems.enemySystem, DUMMY_ENEMY, 3, 3);
-    gameStore.getState().initChestContents(ROOM_CHUNK.id, 'c', [{ itemId: DUMMY_FOOD, quantity: 1 }]);
+    globalStore.getState().initChestContents(ROOM_CHUNK.id, 'c', [{ itemId: DUMMY_FOOD, quantity: 1 }]);
     gameStore.getState().takeFromChest(ROOM_CHUNK.id, 'c', 0, 1);
     const obs = source.observe();
     expect(obs.entities[0].category).toBe(EntityCategory.ENEMY);

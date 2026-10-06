@@ -3,7 +3,8 @@ evolve — the generation loop: mutate, evaluate, select, save, resume.
 
 One generation: the parent unchanged plus `size - 1` mutated copies (generation 0: all random)
 play fresh games in parallel; the best member (or the mean of the top k) becomes the next parent.
-Re-scoring the unchanged parent in a fresh game every generation keeps a lucky win from sticking.
+Re-scoring the unchanged parent in a fresh game every generation keeps a lucky win from sticking,
+and each member's fitness is the mean over `games_per_member` games, so one lucky game can't win.
 
 Everything is saved at the end of a generation, `state.json` last, each file written then renamed.
 A generation interrupted mid-way left nothing behind and is simply replayed on the next start.
@@ -108,19 +109,26 @@ def train(cfg: dict, run: str, generations: int | None = None) -> None:
                     for _ in range(pop["size"] - 1)
                 ]
             started = time.monotonic()
-            results: list[dict | None] = [None] * len(members)
-            tasks = [member_task(i, state["meta"], sizes, m, max_ticks) for i, m in enumerate(members)]
+            games = pop["games_per_member"]
+            played: list[list[dict]] = [[] for _ in members]
+            tasks = [
+                member_task(i * games + g, state["meta"], sizes, m, max_ticks)
+                for i, m in enumerate(members) for g in range(games)
+            ]
             for n, r in enumerate(pool.play(tasks), 1):
-                results[r["index"]] = r
-                print(f"  gen {gen} member {r['index']:02d}: fitness {r['fitness']:.3f} "
-                      f"({r['minutes_alive']:.2f} min, {r['rooms']} rooms, {r['kills']} kills, {r['items']} items, "
-                      f"{r['end_reason']}) [{n}/{len(members)}]", flush=True)
+                i = r["index"] // games
+                played[i].append(r)
+                print(f"  gen {gen} member {i:02d} game {len(played[i])}/{games}: fitness {r['fitness']:.3f} "
+                      f"({r['minutes_alive']:.2f} min, {r['rooms']} rooms, {r['tiles']} tiles, {r['idle_minutes']:.2f} idle min, "
+                      f"{r['kills']} kills, {r['items']} items, "
+                      f"{r['end_reason']}) [{n}/{len(tasks)}]", flush=True)
             wall = time.monotonic() - started
+            results = [_combine(i, g) for i, g in enumerate(played)]
             fitness = np.array([r["fitness"] for r in results])
             best_i = int(np.argmax(fitness))
             best = results[best_i]
             parent = _select(cfg, members, fitness)
-            cap_hits = sum(r["end_reason"] == "cap" for r in results)
+            cap_hits = sum(g["end_reason"] == "cap" for r in results for g in r["games"])
 
             # Members first, state last: until state.json moves on, this generation never happened.
             if gen % rec["record_every"] == 0:
@@ -143,9 +151,9 @@ def train(cfg: dict, run: str, generations: int | None = None) -> None:
                 "best_minutes": best["minutes_alive"], "wall_seconds": round(wall, 1),
             }
             state["history"].append(row)
-            if auto["enabled"] and cap_hits >= auto["fraction"] * len(results) and max_ticks < auto["max_ticks"]:
+            if auto["enabled"] and cap_hits >= auto["fraction"] * len(tasks) and max_ticks < auto["max_ticks"]:
                 state["max_ticks"] = min(int(max_ticks * auto["factor"]), auto["max_ticks"])
-                print(f"  {cap_hits}/{len(results)} reached the cap: raised to {state['max_ticks']} ticks")
+                print(f"  {cap_hits}/{len(tasks)} reached the cap: raised to {state['max_ticks']} ticks")
             state["generation"] = gen
             state["rng"] = rng.bit_generator.state
             write_json(paths.state, state)
@@ -156,6 +164,16 @@ def train(cfg: dict, run: str, generations: int | None = None) -> None:
                 for line in promote(run, state):
                     print(f"  promoted {line}")
             done_here += 1
+
+
+def _combine(index: int, games: list[dict]) -> dict:
+    """One member's result: the mean of its games' numbers, plus each game."""
+    mean = lambda k: round(float(np.mean([g[k] for g in games])), 4)
+    return {
+        "index": index,
+        **{k: mean(k) for k in ("fitness", "minutes_alive", "rooms", "kills", "items", "wall_seconds")},
+        "games": sorted(games, key=lambda g: g["index"]),
+    }
 
 
 def _write_csv(paths: RunPaths, history: list[dict]) -> None:

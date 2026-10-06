@@ -26,6 +26,7 @@ function itemName(itemId: string): string {
 import { PLAYER_STATS } from '../../entities/actors/PlayerConfig';
 import { player } from '../../entities/actors/Player';
 import { gameStore, type InventorySlot, MapObjectState } from '../../state/gameStore';
+import { globalStore } from '../../state/globalStore';
 import { ContractEventType, emit } from '../../contract/Events';
 import { showWarningPopup } from '../../ui/components/Popups';
 import { type AnchorProvider, tileObjectAnchor, type TooltipPrompt } from '../feedback/WorldTooltipSystem';
@@ -305,10 +306,20 @@ export class InteractableSystem {
   /**
    * Instantiates a map's interactables, restoring each one's saved damage state.
    * Objects already destroyed-and-removed are skipped entirely.
+   *
+   * `cameFrom` is the map the player just walked in from: the door back to it is opened first,
+   * so a door opened on one side is never found shut on the other.
    */
-  spawnForChunk(mapId: string, interactables: MapInteractable[]) {
+  spawnForChunk(mapId: string, interactables: MapInteractable[], cameFrom?: string | null) {
     this.clearAll();
-    const store = gameStore.getState();
+    const store = globalStore.getState();
+
+    const doorBack = cameFrom ? interactables.find((it) => it.destination === cameFrom && it.arrival) : undefined;
+    const doorBackDef = doorBack && INTERACTABLE_DEFS[doorBack.type];
+    if (doorBack && doorBackDef?.removesColliderOnDamage && store.getMapObjectState(mapId, doorBack.id) === MapObjectState.INTACT) {
+      const current = store.mapObjectDurabilities[mapId]?.[doorBack.id] ?? doorBackDef.durability;
+      store.damageMapObject(mapId, doorBack.id, current - Math.floor(doorBackDef.durability * DAMAGED_DURABILITY_FRACTION), doorBackDef.durability);
+    }
 
     for (const instance of interactables) {
       const def = INTERACTABLE_DEFS[instance.type];
@@ -577,7 +588,7 @@ export class InteractableSystem {
    * entirely — nothing is ever on the floor to walk away from.
    */
   private openChest(entry: ActiveInteractable, def: InteractableDef) {
-    const store = gameStore.getState();
+    const store = globalStore.getState();
     // The pry, sprite swap and interact sound are the ordinary damage path; `applyStateChange`
     // knows not to spawn ground drops for a chest. A chest already open is left alone.
     if (entry.state === MapObjectState.INTACT) this.damageToMinState(entry, def);
@@ -611,7 +622,7 @@ export class InteractableSystem {
    * rather than requiring repeated hits.
    */
   private damageToMinState(entry: ActiveInteractable, def: InteractableDef) {
-    const store = gameStore.getState();
+    const store = globalStore.getState();
     const targetDurability = def.minState === MapObjectState.DAMAGED
       ? Math.floor(def.durability * DAMAGED_DURABILITY_FRACTION)
       : 0;
@@ -638,7 +649,7 @@ export class InteractableSystem {
    * destroy objects that punching only dents.
    */
   applyExplosionDamage(explosionX: number, explosionY: number, blastRadius: number, damage: number) {
-    const store = gameStore.getState();
+    const store = globalStore.getState();
     for (const entry of this.active) {
       if (entry.state === MapObjectState.DESTROYED) continue;
       const def = INTERACTABLE_DEFS[entry.instance.type];

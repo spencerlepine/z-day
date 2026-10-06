@@ -21,6 +21,7 @@ import { ITEM_REGISTRY, ItemId } from '../../entities/items/ItemRegistry';
 import { PLAYER_STATS } from '../../entities/actors/PlayerConfig';
 import { player } from '../../entities/actors/Player';
 import { gameStore } from '../../state/gameStore';
+import { globalStore } from '../../state/globalStore';
 import { AABB, Physics } from '../../components/Physics';
 import { Action, Input } from '../../components/Input';
 import { MapSystem } from '../world/MapSystem';
@@ -221,14 +222,14 @@ export class PlacingSystem {
    * charge's arming timer can't outlive the charge it belongs to.
    */
   private removePlaced(tileX: number, tileY: number) {
-    gameStore.getState().removeObject(this.currentMapId, tileX, tileY);
+    globalStore.getState().removeObject(this.currentMapId, tileX, tileY);
     this.removeSpriteAt(tileX, tileY);
     this.armingTimers.delete(this.tileKey(tileX, tileY));
     this.collidersDirty = true;
   }
 
   private getAdjacentBarbwireTile(): { tileX: number; tileY: number } | null {
-    const state = gameStore.getState();
+    const state = globalStore.getState();
     const objects = state.getPlacedObjectsForMap(this.currentMapId);
     if (objects.length === 0) return null;
 
@@ -258,7 +259,7 @@ export class PlacingSystem {
    * each returned blast back through here.
    */
   detonateInBlast(x: number, y: number, radius: number): ChainBlast[] {
-    const objects = gameStore.getState().getPlacedObjectsForMap(this.currentMapId);
+    const objects = globalStore.getState().getPlacedObjectsForMap(this.currentMapId);
     const blasts: ChainBlast[] = [];
 
     for (const obj of objects) {
@@ -296,7 +297,7 @@ export class PlacingSystem {
    * a burst of fire can't detonate the same tank twice.
    */
   claimShootableAt(x: number, y: number): ChainBlast | null {
-    for (const obj of gameStore.getState().getPlacedObjectsForMap(this.currentMapId)) {
+    for (const obj of globalStore.getState().getPlacedObjectsForMap(this.currentMapId)) {
       const meta = ITEM_REGISTRY[obj.itemId]?.metadata;
       if (!meta?._shootable || !meta._chainBlastRadius) continue;
 
@@ -321,7 +322,7 @@ export class PlacingSystem {
   spawnForChunk(mapId: string) {
     this.clearAll();
     this.currentMapId = mapId;
-    const objects = gameStore.getState().getPlacedObjectsForMap(mapId);
+    const objects = globalStore.getState().getPlacedObjectsForMap(mapId);
     for (const obj of objects) {
       this.createSprite(obj.tileX, obj.tileY, obj.itemId);
     }
@@ -352,7 +353,7 @@ export class PlacingSystem {
    */
   getColliders(): AABB[] {
     if (!this.collidersDirty) return this.cachedColliders;
-    const objects = gameStore.getState().getPlacedObjectsForMap(this.currentMapId)
+    const objects = globalStore.getState().getPlacedObjectsForMap(this.currentMapId)
       .filter((obj) => ITEM_REGISTRY[obj.itemId]?.metadata?._placedSolid);
     this.cachedColliders = objects.map((obj) => {
       const size = ITEM_REGISTRY[obj.itemId]?.metadata?._placedHitbox ?? TILE_SIZE;
@@ -597,13 +598,13 @@ export class PlacingSystem {
   }
 
   private hasPlacedObjectAt(tileX: number, tileY: number): boolean {
-    const objects = gameStore.getState().getPlacedObjectsForMap(this.currentMapId);
+    const objects = globalStore.getState().getPlacedObjectsForMap(this.currentMapId);
     return objects.some((o) => o.tileX === tileX && o.tileY === tileY);
   }
 
   /** The placed object on a tile if its item declares `_retrievable`, else null. */
   private getRetrievableAt(tileX: number, tileY: number) {
-    const objects = gameStore.getState().getPlacedObjectsForMap(this.currentMapId);
+    const objects = globalStore.getState().getPlacedObjectsForMap(this.currentMapId);
     const obj = objects.find((o) => o.tileX === tileX && o.tileY === tileY);
     if (!obj) return null;
     return ITEM_REGISTRY[obj.itemId]?.metadata?._retrievable ? obj : null;
@@ -616,7 +617,7 @@ export class PlacingSystem {
    * recoverable.
    */
   private hasRetrievableInRange(): boolean {
-    const objects = gameStore.getState().getPlacedObjectsForMap(this.currentMapId);
+    const objects = globalStore.getState().getPlacedObjectsForMap(this.currentMapId);
     if (objects.length === 0) return false;
 
     const playerTileX = Math.floor(player.centerX / TILE_SIZE);
@@ -634,7 +635,7 @@ export class PlacingSystem {
     if (!equipped) return;
 
     state.removeFromInventory(equipped, 1);
-    state.placeObject({ itemId: equipped, mapId: this.currentMapId, tileX, tileY });
+    globalStore.getState().placeObject({ itemId: equipped, mapId: this.currentMapId, tileX, tileY });
     emit(ContractEventType.OBJECT_PLACED, { item_id: equipped, x: tileX, y: tileY });
     this.createSprite(tileX, tileY, equipped);
     this.collidersDirty = true;
@@ -778,7 +779,7 @@ export class PlacingSystem {
   private tickProximityCharges(dt: number) {
     if (!this.throwableSystem) return;
 
-    for (const obj of gameStore.getState().getPlacedObjectsForMap(this.currentMapId)) {
+    for (const obj of globalStore.getState().getPlacedObjectsForMap(this.currentMapId)) {
       const meta = ITEM_REGISTRY[obj.itemId]?.metadata;
       if (!meta?._placedTriggerRadius || !meta._chainBlastRadius) continue;
 
@@ -852,7 +853,7 @@ export class PlacingSystem {
     if (this.damageTimer < DAMAGE_TICK_INTERVAL) return;
     this.damageTimer -= DAMAGE_TICK_INTERVAL;
 
-    const objects = gameStore.getState().getPlacedObjectsForMap(this.currentMapId);
+    const objects = globalStore.getState().getPlacedObjectsForMap(this.currentMapId);
     if (objects.length === 0) return;
 
     const state = gameStore.getState();

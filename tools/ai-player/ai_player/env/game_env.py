@@ -131,7 +131,7 @@ class GameEnv:
         try:
             self._page.wait_for_function("() => window.__zdayAgent?.ready", timeout=LOAD_TIMEOUT_MS)
         except Exception as e:
-            raise RuntimeError("no window.__zdayAgent: serve a build with the bridge (npm run build:record)") from e
+            raise RuntimeError("no window.__zdayAgent: serve a build with the bridge (npm run bootstrap:ai-training-build)") from e
         self._page.evaluate("() => window.__zdayAgent.ready()")
         self._page.set_default_timeout(LOAD_TIMEOUT_MS)
         if not self._page.evaluate("() => typeof window.__zdayAgent.tick === 'function'"):

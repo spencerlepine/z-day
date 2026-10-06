@@ -31,7 +31,7 @@ const pending = () => page.evaluate(() => window.__gameStore.getState().pendingS
 let clear = 0;
 for (let i = 0; i < 30 && clear < 4; i++) { if (await pending()) { clear = 0; await press('KeyX', 140); } else clear++; await sleep(500); }
 // noon, so screenshots aren't night-dark
-await page.evaluate(() => window.__gameStore.getState().setTimeOfDay(0.5));
+await page.evaluate(() => window.__globalStore.getState().setTimeOfDay(0.5));
 // stand 1 tile west of the gun's axis (49,43 -> 792, 696.5)
 await page.evaluate(() => window.__gameStore.getState().updatePosition({ x: 792 - 7 - 16, y: 696.5 - 5 }));
 await sleep(2500);

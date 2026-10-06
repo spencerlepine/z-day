@@ -140,7 +140,7 @@ export class Enemy extends AiActor(CombatEntity) {
    * The `MapBoss.id` this enemy was spawned from, or null for every ordinary enemy.
    *
    * The single flag that marks an instance as *the* boss of the current map. It is also the
-   * persistence key: `EnemySystem` reads and writes `gameStore.bossHealth[bossId]` and records
+   * persistence key: `EnemySystem` reads and writes `globalStore.bossHealth[bossId]` and records
    * the defeat under it. Non-null implies `typeDef.boss` is set — the two always arrive
    * together, from `EnemySystem.spawnBoss`.
    */

@@ -53,7 +53,7 @@ import {
 } from '../../entities/world/LightingConfig';
 import { deriveLightMap, type LightMapSource } from '../../entities/world/LightMap';
 import { Weather, weatherRuntime } from '../../entities/world/Weather';
-import { gameStore } from '../../state/gameStore';
+import { globalStore } from '../../state/globalStore';
 
 /** sRGB byte → linear 0..1. */
 function toLinear(byte: number): number {
@@ -207,8 +207,8 @@ export class LightingSystem {
     this.screenHeight = screenHeight;
     this.scale = scale;
     // Read once: rehydration is awaited before the title screen, so this is the saved hour.
-    this.time = wrap01(gameStore.getState().timeOfDay);
-    this.persistedTime = gameStore.getState().timeOfDay;
+    this.time = wrap01(globalStore.getState().timeOfDay);
+    this.persistedTime = globalStore.getState().timeOfDay;
 
     lightingRuntime.onChange((on) => {
       if (on) {
@@ -252,7 +252,7 @@ export class LightingSystem {
     if (!lightingRuntime.enabled) return;
 
     // A write from outside — a new game, an imported save — moves the clock to match.
-    const stored = gameStore.getState().timeOfDay;
+    const stored = globalStore.getState().timeOfDay;
     if (stored !== this.persistedTime) {
       this.time = wrap01(stored);
       this.persistedTime = stored;
@@ -316,7 +316,7 @@ export class LightingSystem {
     const bucket = Math.floor(this.time * TIME_PERSIST_BUCKETS);
     if (bucket === Math.floor(this.persistedTime * TIME_PERSIST_BUCKETS)) return;
     this.persistedTime = this.time;
-    gameStore.getState().setTimeOfDay(this.time);
+    globalStore.getState().setTimeOfDay(this.time);
   }
 
   /** The frame's tints and alphas, from the clock and the rain fade. */

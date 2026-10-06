@@ -81,6 +81,7 @@ def _play(task: dict) -> dict:
             stats = run_episode(
                 env, agent, action_repeat=ep["action_repeat"], max_ticks=task["max_ticks"],
                 max_frozen_ticks=ep["max_frozen_ticks"],
+                max_stale_ticks=ep.get("max_stale_ticks"),
             )
             result = stats.summary(FitnessWeights.from_config(_cfg["fitness"]))
             result["index"] = task["index"]

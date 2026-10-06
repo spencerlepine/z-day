@@ -1,6 +1,27 @@
 ```bash
-cd tools/ai-player && uv run python -m ai_player train
+# Bootstrap
+cd tools/ai-player
+uv sync
+uv run playwright install chromium chromium-headless-shell
+cd ../.. && npm run bootstrap:ai-training-build
+```
+
+```bash
+# Continuous
+cd tools/ai-player
+while true; do uv run python -m ai_player train; [ $? -eq 130 ] && break; echo "restarting in 10s"; sleep 10; done
+
 cd tools/ai-player && uv run python -m ai_player record
+```
+
+```bash
+# Single
+cd tools/ai-player
+uv run python -m ai_player train
+
+# in second terminal
+uv run python -m ai_player record --once      # video of the newest saved generation
+uv run python -m ai_player promote            # copy the result into models/
 ```
 
 # AI player
@@ -19,11 +40,11 @@ uv sync
 uv run playwright install chromium chromium-headless-shell   # see note below on older Linux
 
 # The game, as a record build (has the bridge), from the repo root
-npm run build:record
+cd .. && npm run bootstrap:ai-training-build
 ```
 
 Commands start `npx vite preview` on `dist/` themselves when `game.url` doesn't answer
-(`game.serve`). Rebuild with `npm run build:record` after game changes.
+(`game.serve`). Rebuild with `npm run bootstrap:ai-training-build` after game changes.
 
 On hosts older than glibc 2.28 (Amazon Linux 2), Playwright's bundled Node won't start; the tool
 then uses the system `node` via `PLAYWRIGHT_NODEJS_PATH`. Export that yourself for the
@@ -47,11 +68,14 @@ uv run python -m ai_player promote                    # parent → models/latest
 Each generation: the parent unchanged plus 24 mutated copies (generation 0: 25 random networks)
 play fresh games; the best (or the mean of the top 5, `population.selection`) is the next parent.
 
-Fitness = minutes alive (world time) + `w_rooms` × unique rooms + `w_kills` × enemy kills +
-`w_items` × first-collected items. An episode ends at death, at `max_ticks` (every tick counts,
-paused or not), or after `max_frozen_ticks` with the world frozen (an agent sitting in a menu or
-dialog earns nothing more). The new-game intro cutscene is skipped with B before the first decision
+Fitness = minutes alive (world time) + `w_rooms` × unique rooms + `w_tiles` × unique (room, tile)
+cells + `w_kills` × enemy kills + `w_items` × first-collected items − `w_idle` × idle minutes (world
+time within 1.5 tiles of one spot, past the first 5 s). An episode ends at death, at `max_ticks` (every tick counts,
+paused or not), after `max_frozen_ticks` with the world frozen (an agent sitting in a menu or
+dialog earns nothing more), or after `max_stale_ticks` of world time without a new room (`stuck`). The new-game intro cutscene is skipped with B before the first decision
 (`game.skip_intro`); later dialogs are the agent's to page through.
+The agent never presses MINUS (the map only freezes the world); the inventory (Y) stays, since
+equipping weapons goes through it.
 
 Ctrl+C at any point loses at most the generation in progress. Everything is written at the end of
 a generation, `state.json` last, each file via temp-and-rename.

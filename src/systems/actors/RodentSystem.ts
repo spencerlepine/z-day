@@ -36,6 +36,7 @@ import { Camera } from '../../components/Camera';
 import { CollisionWorld } from '../../components/CollisionWorld';
 import { AABB } from '../../components/Physics';
 import { debugRuntime, TILE_SIZE } from '../../constants';
+import { ActorKind } from '../../entities/actors/ActorCollision';
 import { Direction } from '../../entities/Direction';
 import { player } from '../../entities/actors/Player';
 import { Rodent, RodentState } from '../../entities/actors/Rodent';
@@ -70,6 +71,7 @@ import {
 } from './AiShared';
 import { AnimationSystem, FRAME_DURATION } from '../render/AnimationSystem';
 import { MapChunk, MapSystem } from '../world/MapSystem';
+import type { MobSave } from '../../state/globalStore';
 import { SoundSystem } from '../audio/SoundSystem';
 
 /**
@@ -154,9 +156,9 @@ export class RodentSystem {
   /**
    * Clears any existing rodents and rolls this chunk's population. The one choke point for
    * populating a chunk, so a future transition path gets rodents by calling this and nothing
-   * else. Nothing is restored from a save — rodents are ephemeral by design.
+   * else. Nothing is restored from a save beyond a `saved` room snapshot — see `RoomMobSnapshots`.
    */
-  spawnForChunk(chunk: MapChunk) {
+  spawnForChunk(chunk: MapChunk, saved: readonly MobSave[] | null = null) {
     this.clearAll();
     if (!this.assetsLoaded) return;
 
@@ -165,6 +167,12 @@ export class RodentSystem {
     // frame's refresh — so without this, placement would dodge the *previous* map's crates.
     this.collisionWorld.refresh();
 
+    if (saved) {
+      for (const mob of saved) {
+        if (mob.kind === ActorKind.RODENT && RODENT_TYPES[mob.type as RodentType]) this.spawnSingleRodent(mob.type as RodentType, mob.x, mob.y);
+      }
+      return;
+    }
     if (Math.random() > RODENT_SPAWN_CHANCE) return;
     this.spawnBatch(chunk, RODENT_SPAWN_COUNT);
   }
@@ -227,6 +235,11 @@ export class RodentSystem {
     }
     this.rodents = [];
     this.currentChunkRef = null;
+  }
+
+  /** Every rodent as a room snapshot entry. */
+  snapshotMobs(): MobSave[] {
+    return this.rodents.map((r) => ({ kind: ActorKind.RODENT, type: r.typeName, x: r.x, y: r.y, health: null }));
   }
 
   /** Every live rodent. Read-only view for the radar; `rodents` stays private. */

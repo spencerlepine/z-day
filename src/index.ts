@@ -66,6 +66,7 @@ import { ChestOverlay } from './ui/overlays/ChestOverlay';
 import { MapOverlay } from './ui/overlays/MapOverlay';
 import { InventoryOverlay } from './ui/overlays/InventoryOverlay';
 import { gameStore, setItemCutsceneHandler } from './state/gameStore';
+import { globalStore } from './state/globalStore';
 import type { StorySceneId } from './entities/world/StoryScenes';
 import { DEBUG_MODE, debugRuntime, ENTITY_LAYER_Z, lightingRuntime, SIM_DT, setScreenShakeEnabled, TILE_SIZE, TOOLTIP_LAYER_Z, AIM_LAYER_Z } from './constants';
 import { viewport } from './systems/render/ViewportSystem';
@@ -90,6 +91,7 @@ import { pumpMenuNavigation } from './ui/components/MenuNavigation';
 import { ObservationSource, type ObservedMenu } from './systems/gameplay/ObservationSource';
 import { PlayerDeathWatch } from './systems/actors/PlayerDeathWatch';
 import { enterRoom } from './systems/world/RoomEntry';
+import { RoomMobSnapshots } from './systems/world/RoomMobSnapshots';
 
 /** Menu open/close sounds for the inventory and map overlays. */
 const INVENTORY_OPEN_SOUND = '/sfx/ui/inventory-open.ogg';
@@ -220,6 +222,7 @@ if (!scriptDriven) requestPersistentStorage();
 // before entering the game. Read-only handle on the store — mutations still go
 // through store actions.
 (window as unknown as { __gameStore: typeof gameStore }).__gameStore = gameStore;
+(window as unknown as { __globalStore: typeof globalStore }).__globalStore = globalStore;
 (window as unknown as { __debugRuntime: typeof debugRuntime }).__debugRuntime = debugRuntime;
 (window as unknown as { __lightingRuntime: typeof lightingRuntime }).__lightingRuntime = lightingRuntime;
 
@@ -275,15 +278,23 @@ const keyboardFrames = new KeyboardFrameSource();
 // matching letters. Must be installed before any screen renders its hints.
 installInputSourceTracking();
 
-// Wait for IndexedDB rehydration before showing title (so save detection works)
+// Wait for IndexedDB rehydration of both save shards before showing title (so save detection works)
 const afterHydration = scriptDriven ? startScriptDrivenGame : showTitleScreen;
-if (gameStore.persist.hasHydrated()) {
+// Synchronous when both are already hydrated (the in-memory script-driven store), as before.
+const hydrationStores = [gameStore.persist, globalStore.persist];
+const runIfHydrated = () => {
+  if (hydrationStores.every((p) => p.hasHydrated())) afterHydration();
+};
+if (hydrationStores.every((p) => p.hasHydrated())) {
   afterHydration();
 } else {
-  const unsub = gameStore.persist.onFinishHydration(() => {
-    unsub();
-    afterHydration();
-  });
+  for (const p of hydrationStores) {
+    if (p.hasHydrated()) continue;
+    const unsub = p.onFinishHydration(() => {
+      unsub();
+      runIfHydrated();
+    });
+  }
 }
 
 /**
@@ -561,13 +572,17 @@ async function bootGame() {
   // Actors spawn only once the collision world knows the chunk and the interactables exist:
   // every spawn clearance test reads both, and before this point there was no geometry at
   // all, so a dog could land inside a wall or a crate on boot.
+  // A room left (or a page reloaded) under ROOM_MOB_SNAPSHOT_TTL ago comes back as it was — see
+  // RoomMobSnapshots. Restored at all three population sites; a null snapshot rolls fresh.
+  const roomMobs = new RoomMobSnapshots(enemySystem, dogSystem, rodentSystem, crowSystem, deerSystem);
   if (chunk) {
     collisionWorld.refresh();
-    enemySystem.spawnForChunk(chunk);
-    dogSystem.spawnForChunk(chunk);
-    rodentSystem.spawnForChunk(chunk);
-    crowSystem.spawnForChunk(chunk);
-    deerSystem.spawnForChunk(chunk);
+    const savedMobs = roomMobs.restoreFor(chunk.id);
+    enemySystem.spawnForChunk(chunk, savedMobs);
+    dogSystem.spawnForChunk(chunk, savedMobs);
+    rodentSystem.spawnForChunk(chunk, savedMobs);
+    crowSystem.spawnForChunk(chunk, savedMobs);
+    deerSystem.spawnForChunk(chunk, savedMobs);
   }
 
   placingSystem.setEnemySystem(enemySystem);
@@ -985,11 +1000,12 @@ async function bootGame() {
       minimapHud.setMap(newChunk.id);
       placingSystem.spawnForChunk(newChunk.id);
       itemSystem.spawnForChunk(newChunk.id);
-      enemySystem.spawnForChunk(newChunk);
-      dogSystem.spawnForChunk(newChunk);
-      rodentSystem.spawnForChunk(newChunk);
-      crowSystem.spawnForChunk(newChunk);
-      deerSystem.spawnForChunk(newChunk);
+      const savedMobs = roomMobs.restoreFor(newChunk.id);
+      enemySystem.spawnForChunk(newChunk, savedMobs);
+      dogSystem.spawnForChunk(newChunk, savedMobs);
+      rodentSystem.spawnForChunk(newChunk, savedMobs);
+      crowSystem.spawnForChunk(newChunk, savedMobs);
+      deerSystem.spawnForChunk(newChunk, savedMobs);
       mountedWeaponSystem.spawnForChunk(newChunk);
       sleepSystem.spawnForChunk(newChunk);
       worldEffectSystem.spawnForChunk(newChunk);
@@ -1014,6 +1030,8 @@ async function bootGame() {
     transitionSystem.transition(
       destination,
       () => {
+        // The one last snapshot of the room being left, before its mobs are torn down.
+        roomMobs.capture(gameStore.getState().currentMap);
         interactableSystem.clearAll();
         enemySystem.clearAll();
         dogSystem.clearAll();
@@ -1045,7 +1063,7 @@ async function bootGame() {
         collisionWorld.setActiveChunk(newChunk);
         redrawDebugTileColliders(newChunk);
         if (newChunk.interactables) {
-          interactableSystem.spawnForChunk(newChunk.id, newChunk.interactables);
+          interactableSystem.spawnForChunk(newChunk.id, newChunk.interactables, fromMap);
         }
         minimapHud.setMap(newChunk.id);
         placingSystem.spawnForChunk(newChunk.id);
@@ -1065,11 +1083,12 @@ async function bootGame() {
         if (arrival.facing) player.direction = arrival.facing;
         // A direction held through the door would walk them straight back into the one they came out of.
         input.suppressHeld();
-        enemySystem.spawnForChunk(newChunk);
-        dogSystem.spawnForChunk(newChunk);
-        rodentSystem.spawnForChunk(newChunk);
-        crowSystem.spawnForChunk(newChunk);
-        deerSystem.spawnForChunk(newChunk);
+        const savedMobs = roomMobs.restoreFor(newChunk.id);
+        enemySystem.spawnForChunk(newChunk, savedMobs);
+        dogSystem.spawnForChunk(newChunk, savedMobs);
+        rodentSystem.spawnForChunk(newChunk, savedMobs);
+        crowSystem.spawnForChunk(newChunk, savedMobs);
+        deerSystem.spawnForChunk(newChunk, savedMobs);
         mountedWeaponSystem.spawnForChunk(newChunk);
         sleepSystem.spawnForChunk(newChunk);
         worldEffectSystem.spawnForChunk(newChunk);
@@ -1470,6 +1489,7 @@ async function bootGame() {
       rodentSystem.update(SIM_DT);
       crowSystem.update(SIM_DT);
       deerSystem.update(SIM_DT);
+      roomMobs.update(gameStore.getState().currentMap);
       // After every mover has stepped, so the observation's velocities describe this tick.
       observationSource.trackMotion(SIM_DT);
       const t4 = stamp();

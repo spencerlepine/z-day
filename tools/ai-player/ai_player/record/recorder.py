@@ -106,7 +106,8 @@ def record_video(env: GameEnv, agent, cfg: dict, out: Path, max_ticks: int) -> t
     try:
         stats = run_episode(
             env, agent, action_repeat=cfg["episode"]["action_repeat"], max_ticks=max_ticks,
-            max_frozen_ticks=cfg["episode"]["max_frozen_ticks"], ticks_per_frame=rec["ticks_per_frame"],
+            max_frozen_ticks=cfg["episode"]["max_frozen_ticks"],
+            max_stale_ticks=cfg["episode"].get("max_stale_ticks"), ticks_per_frame=rec["ticks_per_frame"],
             on_frame=on_frame,
         )
     finally:
@@ -126,12 +127,14 @@ def record_video(env: GameEnv, agent, cfg: dict, out: Path, max_ticks: int) -> t
 
 
 def _pending(paths: RunPaths) -> list[int]:
-    if not paths.members.exists():
+    if not paths.members.exists() or not paths.state.exists():
         return []
+    # A generation is only finished once state.json has moved on to it (see evolve.py).
+    last = json.loads(paths.state.read_text())["generation"]
     gens = []
     for d in sorted(paths.members.glob("gen_*")):
         gen = int(d.name[4:])
-        if (d / "members.json").exists() and not (paths.videos_of(gen) / "done.json").exists():
+        if gen <= last and (d / "members.json").exists() and not (paths.videos_of(gen) / "done.json").exists():
             gens.append(gen)
     return gens
 
@@ -173,6 +176,27 @@ def record_generation(cfg: dict, env: GameEnv, paths: RunPaths, gen: int) -> Non
     write_json(out_dir / "done.json", {"generation": gen, "members": picks})
 
 
+def record_latest(cfg: dict, env: GameEnv, paths: RunPaths) -> None:
+    """Fallback when no generation kept its members: plays `state/latest.npz`, the last generation's parent."""
+    rec = cfg["recording"]
+    state = json.loads(paths.state.read_text())
+    gen = state["generation"]
+    out = paths.videos / f"latest_gen_{gen:04d}" / "latest.mp4"
+    if out.with_suffix(".json").exists():
+        print(f"latest (gen {gen}) already recorded: {out.parent}")
+        return
+    sizes, params = load_params(paths.parent)
+    agent = Agent(Encoder(state["meta"]), Network(sizes, params))
+    max_ticks = min(rec["video_max_minutes"] * 60 * 60, state["max_ticks"])
+    print(f"recording latest weights (gen {gen})", flush=True)
+    stats, capture = record_video(env, agent, cfg, out, max_ticks)
+    write_json(out.with_suffix(".json"), {
+        "generation": gen, "role": "latest", "video_run": stats.summary(
+            FitnessWeights.from_config(cfg["fitness"])), "game_commit": git_commit(), **capture,
+    })
+    print(f"  wrote {out.parent}", flush=True)
+
+
 def watch(cfg: dict, run: str, once: bool = False, all_pending: bool = False) -> None:
     ensure_server(cfg["game"]["url"], cfg["game"]["serve"])
     paths = RunPaths.for_run(run)
@@ -186,6 +210,7 @@ def watch(cfg: dict, run: str, once: bool = False, all_pending: bool = False) ->
             gens = _pending(paths)
             if not gens:
                 if once:
+                    record_latest(cfg, env, paths)
                     return
                 time.sleep(POLL_SECONDS)
                 continue

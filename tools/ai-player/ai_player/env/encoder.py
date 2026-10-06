@@ -21,7 +21,11 @@ import math
 
 import numpy as np
 
-ENCODER_VERSION = 1
+ENCODER_VERSION = 2
+
+# Buttons the agent never presses. MINUS only opens the map, which freezes the world and helps
+# nothing the fitness rewards. The inventory (Y) stays: equipping weapons goes through it.
+EXCLUDED_BUTTONS = ("MINUS",)
 
 LOCAL_GRID = 9
 ENTITY_SLOTS_USED = 8
@@ -92,7 +96,7 @@ class Encoder:
         self.lists = meta_lists(meta)
         L = self.lists
         self.dpad = L["dpad"]
-        self.buttons = L["buttons"]
+        self.buttons = [b for b in L["buttons"] if b not in EXCLUDED_BUTTONS]
         self.n_actions = (len(self.dpad), len(self.buttons) + 1)
         self.grid = meta["observation_sizes"]["tile_grid"]
         self.debuff_flags = meta["observation_sizes"]["debuff_flags"]

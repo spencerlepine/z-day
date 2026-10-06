@@ -43,7 +43,7 @@ import type { PlayerSystem } from '../actors/PlayerSystem';
 import { SoundSystem } from '../audio/SoundSystem';
 import { spriteAtlas } from '../render/SpriteAtlas';
 import { getLootRaysTexture } from '../render/LootRays';
-import { createOutlineTexture } from '../render/SpriteOutline';
+import { createOutlineTexture, OUTLINE_COLOR } from '../render/SpriteOutline';
 
 /** Pixel radius around the player within which a ground item can be picked up. */
 const PICKUP_RADIUS = 24;
@@ -70,7 +70,7 @@ const GROUND_ITEM_SIZE = 12;
  * art's alpha at runtime (see SpriteOutline) — never painted into the art. The width is one pixel
  * of the 16px base art, whatever resolution an item's sheet actually is.
  */
-const LOOT_OUTLINE_COLOR = 0xffffff;
+const LOOT_OUTLINE_COLOR = OUTLINE_COLOR;
 const LOOT_OUTLINE_WIDTH = 1 / 16;
 /**
  * The outline is traced white and tinted down to this gray at rest; only the item a use press

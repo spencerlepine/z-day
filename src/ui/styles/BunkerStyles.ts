@@ -438,20 +438,21 @@ ${bunkerBevelCss(`.ui-btn--mini`, { chamfer: 1, frame: 1, frameLayers: [BUNKER_T
       --bv-outline: var(--ui-corner-mark);
     }
 
-    /* ═══ Cursor brackets — stepped art-pixel L-arms just outside the row ═══ */
+    /* ═══ Cursor brackets — stepped art-pixel L-arms just outside the row; the corner-most pixel is left out ═══ */
     .ui-corner-marks::before {
       --arm: ${artPx(5)};
-      --t: ${artPx(1)};
+      --t: ${artPx(2)};
+      --c: ${artPx(1)};
       inset: ${artPx(-3)};
       background:
-        linear-gradient(var(--ui-corner-mark), var(--ui-corner-mark)) left top / var(--arm) var(--t) no-repeat,
-        linear-gradient(var(--ui-corner-mark), var(--ui-corner-mark)) left top / var(--t) var(--arm) no-repeat,
-        linear-gradient(var(--ui-corner-mark), var(--ui-corner-mark)) right top / var(--arm) var(--t) no-repeat,
-        linear-gradient(var(--ui-corner-mark), var(--ui-corner-mark)) right top / var(--t) var(--arm) no-repeat,
-        linear-gradient(var(--ui-corner-mark), var(--ui-corner-mark)) left bottom / var(--arm) var(--t) no-repeat,
-        linear-gradient(var(--ui-corner-mark), var(--ui-corner-mark)) left bottom / var(--t) var(--arm) no-repeat,
-        linear-gradient(var(--ui-corner-mark), var(--ui-corner-mark)) right bottom / var(--arm) var(--t) no-repeat,
-        linear-gradient(var(--ui-corner-mark), var(--ui-corner-mark)) right bottom / var(--t) var(--arm) no-repeat;
+        linear-gradient(var(--ui-corner-mark), var(--ui-corner-mark)) left var(--c) top 0 / calc(var(--arm) - var(--c)) var(--t) no-repeat,
+        linear-gradient(var(--ui-corner-mark), var(--ui-corner-mark)) left 0 top var(--c) / var(--t) calc(var(--arm) - var(--c)) no-repeat,
+        linear-gradient(var(--ui-corner-mark), var(--ui-corner-mark)) right var(--c) top 0 / calc(var(--arm) - var(--c)) var(--t) no-repeat,
+        linear-gradient(var(--ui-corner-mark), var(--ui-corner-mark)) right 0 top var(--c) / var(--t) calc(var(--arm) - var(--c)) no-repeat,
+        linear-gradient(var(--ui-corner-mark), var(--ui-corner-mark)) left var(--c) bottom 0 / calc(var(--arm) - var(--c)) var(--t) no-repeat,
+        linear-gradient(var(--ui-corner-mark), var(--ui-corner-mark)) left 0 bottom var(--c) / var(--t) calc(var(--arm) - var(--c)) no-repeat,
+        linear-gradient(var(--ui-corner-mark), var(--ui-corner-mark)) right var(--c) bottom 0 / calc(var(--arm) - var(--c)) var(--t) no-repeat,
+        linear-gradient(var(--ui-corner-mark), var(--ui-corner-mark)) right 0 bottom var(--c) / var(--t) calc(var(--arm) - var(--c)) no-repeat;
     }
 
     /*

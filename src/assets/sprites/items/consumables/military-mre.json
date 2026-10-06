@@ -1,0 +1,15 @@
+{
+  "image": "/sprites/items/consumables/military-mre.png",
+  "size": {
+    "w": 128,
+    "h": 128
+  },
+  "frames": {
+    "military-mre": {
+      "x": 0,
+      "y": 0,
+      "w": 128,
+      "h": 128
+    }
+  }
+}

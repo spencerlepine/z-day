@@ -6,6 +6,7 @@ import { TileCullingSystem } from './systems/world/TileCullingSystem';
 import { resetColliderCounter } from './systems/world/ObjectCulling';
 import { AnimationSystem } from './systems/render/AnimationSystem';
 import { LightingSystem } from './systems/render/LightingSystem';
+import { VoidDarkness } from './systems/render/VoidDarkness';
 import { WeatherSystem } from './systems/world/WeatherSystem';
 import type { LightMapSource } from './entities/world/LightMap';
 import { TileClass } from './entities/world/LightingConfig';
@@ -418,6 +419,9 @@ async function bootGame() {
   );
   // Test hooks: let the play-test harness drive the lighting and set the weather.
   (window as unknown as { __lighting: LightingSystem }).__lighting = lighting;
+  // A `_void` map's pitch dark, above the grade — gameplay, so not behind `lightingRuntime`.
+  // `_shadeColor` re-shades the world and the entity layer, not the tooltips or the HUD.
+  const voidDarkness = new VoidDarkness(renderer.stage, renderer.app.screen.width, viewport.scale, [worldContainer, entityLayer]);
   const weatherSystem = new WeatherSystem();
   (window as unknown as { __weather: typeof weatherRuntime }).__weather = weatherRuntime;
 
@@ -457,6 +461,7 @@ async function bootGame() {
     aimLayer.x = worldContainer.x;
     aimLayer.y = worldContainer.y;
     lighting.syncTransform(worldContainer.x, worldContainer.y);
+    voidDarkness.syncTransform(worldContainer.x, worldContainer.y);
   };
 
   const debugTileColliders = new Graphics();
@@ -478,6 +483,7 @@ async function bootGame() {
   if (chunk) {
     tileCulling.setChunk(chunk, groundLayer, wallLayer, decorationsLayer, entityLayer);
     lighting.setMap(lightSourceFor(chunk));
+    voidDarkness.setMap(chunk._void === true);
     redrawDebugTileColliders(chunk);
     musicSystem.setAmbience(chunk);
   }
@@ -751,7 +757,7 @@ async function bootGame() {
   minimapHud.setInteractableSystem(interactableSystem);
   minimapHud.setDogSystem(dogSystem);
   minimapHud.setMountedWeaponSystem(mountedWeaponSystem);
-  minimapHud.setMap(gameStore.getState().currentMap);
+  minimapHud.setMap(gameStore.getState().currentMap, chunk?._void === true);
 
   const inventoryMenu = new InventoryOverlay(input, soundSystem);
   /*
@@ -992,12 +998,14 @@ async function bootGame() {
     deathAnimationSystem.clearAll();
     tileCulling.clear();
     lighting.clear();
+    voidDarkness.clear();
     effectsLayer.removeChildren();
 
     const newChunk = await mapSystem.loadChunk(state.currentMap);
     if (newChunk) {
       tileCulling.setChunk(newChunk, groundLayer, wallLayer, decorationsLayer, entityLayer);
       lighting.setMap(lightSourceFor(newChunk));
+      voidDarkness.setMap(newChunk._void === true);
       // Same as boot and door transitions — without it, a resume that lands on a
       // different map (Quit → New Game → resume) would collide against the old chunk.
       collisionWorld.setActiveChunk(newChunk);
@@ -1005,7 +1013,7 @@ async function bootGame() {
       if (newChunk.interactables) {
         interactableSystem.spawnForChunk(newChunk.id, newChunk.interactables);
       }
-      minimapHud.setMap(newChunk.id);
+      minimapHud.setMap(newChunk.id, newChunk._void === true);
       placingSystem.spawnForChunk(newChunk.id);
       itemSystem.spawnForChunk(newChunk.id);
       const savedMobs = roomMobs.restoreFor(newChunk.id);
@@ -1061,6 +1069,7 @@ async function bootGame() {
         worldTooltipSystem.clear();
         tileCulling.clear();
         lighting.clear();
+        voidDarkness.clear();
         effectsLayer.removeChildren();
       },
       async (mapId) => {
@@ -1068,12 +1077,13 @@ async function bootGame() {
         if (!newChunk) return undefined;
         tileCulling.setChunk(newChunk, groundLayer, wallLayer, decorationsLayer, entityLayer);
         lighting.setMap(lightSourceFor(newChunk));
+        voidDarkness.setMap(newChunk._void === true);
         collisionWorld.setActiveChunk(newChunk);
         redrawDebugTileColliders(newChunk);
         if (newChunk.interactables) {
           interactableSystem.spawnForChunk(newChunk.id, newChunk.interactables, fromMap);
         }
-        minimapHud.setMap(newChunk.id);
+        minimapHud.setMap(newChunk.id, newChunk._void === true);
         placingSystem.spawnForChunk(newChunk.id);
         itemSystem.spawnForChunk(newChunk.id);
         // The player moves first: every actor spawn measures its safety radius from the
@@ -1333,6 +1343,7 @@ async function bootGame() {
       deathAnimationSystem.update(SIM_DT);
       // Or the death screen would render un-graded.
       lighting.update(SIM_DT);
+      voidDarkness.update(player.centerX, player.centerY, gameStore.getState().getVoidLightItem());
       tileCulling.animate(SIM_DT);
       camera.updateShake(SIM_DT);
       tileCulling.update(camera);
@@ -1533,6 +1544,7 @@ async function bootGame() {
       // Ticked only here and in the death branch, so every menu, cutscene and transition
       // freezes the clock with no pause flag reaching LightingSystem.
       lighting.update(SIM_DT);
+      voidDarkness.update(player.centerX, player.centerY, gameStore.getState().getVoidLightItem());
       weatherSystem.update();
       tileCulling.animate(SIM_DT);
       // After the player and camera moved, so the cull reads this frame's view.
@@ -1607,6 +1619,7 @@ async function bootGame() {
     aimLayer.scale.set(scale);
     playerSystem.setScale(scale);
     lighting.setScale(scale);
+    voidDarkness.setScale(scale);
     // Static per-chunk debug collider outlines still reflect the old zoom until the next
     // chunk load. Left alone deliberately: they're dev-only, and forcing a rebuild here
     // would mean a second entry point into debugRuntime beyond setOverlay.
@@ -1615,6 +1628,7 @@ async function bootGame() {
   window.addEventListener('resize', () => {
     renderer.resize();
     lighting.resize(renderer.app.screen.width, renderer.app.screen.height);
+    voidDarkness.resize(renderer.app.screen.width);
     viewport.recompute(renderer.app.screen.width, renderer.app.screen.height);
     camera.viewportWidth = renderer.app.screen.width / viewport.scale;
     camera.viewportHeight = renderer.app.screen.height / viewport.scale;

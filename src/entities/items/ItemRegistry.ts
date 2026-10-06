@@ -132,6 +132,18 @@ export interface ItemMetadata {
   speedMultiplier?: number;
   healthMultiplier?: number;
   attackMultiplier?: number;
+  /**
+   * Worn gear that lights a `_void` map's dark (`VoidDarkness.ts`): a fully clear circle, its radius a fraction
+   * of the viewport's width (0.5 reaches the side edges), the dark's usual rings fading out past it.
+   * The widest worn one wins, and its `_shadeColor` with it.
+   */
+  _lightRadius?: number;
+  /**
+   * The light's tint in a `_void` map: the world re-shaded as a brightened monochrome of this colour
+   * (`0xRRGGBB`), mixed with its own colours by `_shadeStrength` (0..1). Absent means no tint.
+   */
+  _shadeColor?: number;
+  _shadeStrength?: number;
 
   /**
    * The kind of harm this item's attacks deal, for resistances to key off — see DamageType.ts.
@@ -201,6 +213,17 @@ export interface ItemMetadata {
    * panel doesn't list a bare `true` at the player.
    */
   _collectible?: boolean;
+  /**
+   * A key whose lock isn't placed yet (a door key or an access badge — badges are keys with
+   * different art). A lock's `requiresKey` already makes an item a key for the AI contract
+   * (`ContractContent.ts`); this says so before the lock exists.
+   */
+  _isKey?: boolean;
+  /**
+   * A crafting part or trade good with no use of its own yet. The AI contract has no material
+   * category, so `ContractContent.ts` reports it as a `tool` until one is added (a schema bump).
+   */
+  _material?: boolean;
   /**
    * The cutscene played the first time this item is acquired — see StoryScenes.ts.
    *
@@ -1030,7 +1053,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     category: ItemCategory.MISC,
     name: 'Warehouse Door Key',
     description: 'A loading-bay key on a snapped lanyard.',
-    sprite: 'door-key',
+    sprite: 'door-key-warehouse',
     droppable: false,
     consumable: false,
     stackable: false,
@@ -1047,7 +1070,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     category: ItemCategory.MISC,
     name: 'Lab Door Key',
     description: 'A keycard-shaped blank, still warm. Someone left in a hurry.',
-    sprite: 'door-key',
+    sprite: 'door-key-lab',
     droppable: false,
     consumable: false,
     stackable: false,
@@ -1056,6 +1079,60 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
       _rarity: Rarity.LEGENDARY,
       _collectible: true,
       _cutscene: StorySceneId.FOUND_LAB_DOOR_KEY,
+      _migrationStatus: 'imageCreated',
+    },
+  },
+  [ItemId.HOSPITAL_DOOR_KEY]: {
+    id: ItemId.HOSPITAL_DOOR_KEY,
+    category: ItemCategory.MISC,
+    name: 'Hospital Door Key',
+    description: 'A level-3 keycard, scuffed from use. The hospital never fully locked down.',
+    sprite: 'door-key-hospital',
+    droppable: false,
+    consumable: false,
+    stackable: false,
+    maxStack: 1,
+    metadata: {
+      _rarity: Rarity.RARE,
+      _collectible: true,
+      _cutscene: StorySceneId.FOUND_HOSPITAL_DOOR_KEY,
+      _isKey: true,
+      _migrationStatus: 'imageCreated',
+    },
+  },
+  [ItemId.POWER_PLANT_DOOR_KEY]: {
+    id: ItemId.POWER_PLANT_DOOR_KEY,
+    category: ItemCategory.MISC,
+    name: 'Power Plant Door Key',
+    description: 'A red level-4 keycard. Whoever carried it kept the lights on.',
+    sprite: 'door-key-power-plant',
+    droppable: false,
+    consumable: false,
+    stackable: false,
+    maxStack: 1,
+    metadata: {
+      _rarity: Rarity.RARE,
+      _collectible: true,
+      _cutscene: StorySceneId.FOUND_POWER_PLANT_DOOR_KEY,
+      _isKey: true,
+      _migrationStatus: 'imageCreated',
+    },
+  },
+  [ItemId.BIOLAB_DOOR_KEY]: {
+    id: ItemId.BIOLAB_DOOR_KEY,
+    category: ItemCategory.MISC,
+    name: 'Biolab Door Key',
+    description: 'A biolab authorization card. Clearance B, and nothing about it is reassuring.',
+    sprite: 'door-key-biolab',
+    droppable: false,
+    consumable: false,
+    stackable: false,
+    maxStack: 1,
+    metadata: {
+      _rarity: Rarity.LEGENDARY,
+      _collectible: true,
+      _cutscene: StorySceneId.FOUND_BIOLAB_DOOR_KEY,
+      _isKey: true,
       _migrationStatus: 'imageCreated',
     },
   },
@@ -1575,6 +1652,203 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     },
   },
 
+  [ItemId.SCRAP_METAL]: {
+    id: ItemId.SCRAP_METAL,
+    category: ItemCategory.MISC,
+    name: 'Scrap Metal',
+    description: 'Rusted gears, bolts and bent sheet metal. Someone could build something from it.',
+    sprite: 'scrap-metal',
+    droppable: true,
+    consumable: false,
+    stackable: true,
+    maxStack: 20,
+    // TODO-HUMAN: implement this item — a crafting/repair material, and there is no crafting system yet.
+    metadata: { _rarity: Rarity.COMMON, _material: true, _migrationStatus: 'imageCreated' },
+  },
+
+  [ItemId.NAILS]: {
+    id: ItemId.NAILS,
+    category: ItemCategory.MISC,
+    name: 'Nails',
+    description: 'A fistful of rusted nails. Bent, but they still bite.',
+    sprite: 'nails',
+    droppable: true,
+    consumable: false,
+    stackable: true,
+    maxStack: 30,
+    // TODO-HUMAN: implement this item — a crafting/repair material, and there is no crafting system yet.
+    metadata: { _rarity: Rarity.COMMON, _material: true, _migrationStatus: 'imageCreated' },
+  },
+  [ItemId.WOODEN_PLANKS]: {
+    id: ItemId.WOODEN_PLANKS,
+    category: ItemCategory.MISC,
+    name: 'Wooden Planks',
+    description: 'Weathered boards pried off something. Good for barricades.',
+    sprite: 'wooden-planks',
+    droppable: true,
+    consumable: false,
+    stackable: true,
+    maxStack: 10,
+    // TODO-HUMAN: implement this item — a crafting/repair material, and there is no crafting system yet.
+    metadata: { _rarity: Rarity.COMMON, _material: true, _migrationStatus: 'imageCreated' },
+  },
+  [ItemId.CIRCUIT_BOARD]: {
+    id: ItemId.CIRCUIT_BOARD,
+    category: ItemCategory.MISC,
+    name: 'Circuit Board',
+    description: 'A green board pulled from a dead machine. A few chips still look alive.',
+    sprite: 'circuit-board',
+    droppable: true,
+    consumable: false,
+    stackable: true,
+    maxStack: 10,
+    // TODO-HUMAN: implement this item — a crafting/repair material, and there is no crafting system yet.
+    metadata: { _rarity: Rarity.COMMON, _material: true, _migrationStatus: 'imageCreated' },
+  },
+  [ItemId.LOGIC_BOARD]: {
+    id: ItemId.LOGIC_BOARD,
+    category: ItemCategory.MISC,
+    name: 'Logic Board',
+    description: 'A small controller board with a transformer coil and a single IC.',
+    sprite: 'logic-board',
+    droppable: true,
+    consumable: false,
+    stackable: true,
+    maxStack: 10,
+    // TODO-HUMAN: implement this item — a crafting/repair material, and there is no crafting system yet.
+    metadata: { _rarity: Rarity.COMMON, _material: true, _migrationStatus: 'imageCreated' },
+  },
+  [ItemId.SALVAGED_CIRCUIT_BOARD]: {
+    id: ItemId.SALVAGED_CIRCUIT_BOARD,
+    category: ItemCategory.MISC,
+    name: 'Salvaged Circuit Board',
+    description: 'Cracked and corroded, but some of the traces are intact.',
+    sprite: 'salvaged-circuit-board',
+    droppable: true,
+    consumable: false,
+    stackable: true,
+    maxStack: 10,
+    // TODO-HUMAN: implement this item — a crafting/repair material, and there is no crafting system yet.
+    metadata: { _rarity: Rarity.COMMON, _material: true, _migrationStatus: 'imageCreated' },
+  },
+  [ItemId.GENERATOR_CONTROL_MODULE]: {
+    id: ItemId.GENERATOR_CONTROL_MODULE,
+    category: ItemCategory.MISC,
+    name: 'Generator Control Module',
+    description: 'The brains of a backup generator. Somewhere, one is missing this.',
+    sprite: 'generator-control-module',
+    droppable: true,
+    consumable: false,
+    stackable: false,
+    maxStack: 1,
+    // TODO-HUMAN: implement this item — a repair part for a generator, and no repair system exists yet.
+    metadata: { _rarity: Rarity.RARE, _material: true, _migrationStatus: 'imageCreated' },
+  },
+  [ItemId.MOTOR_CONTROL_MODULE]: {
+    id: ItemId.MOTOR_CONTROL_MODULE,
+    category: ItemCategory.MISC,
+    name: 'Motor Control Module',
+    description: 'A drive controller with frayed leads. Industrial machinery runs on these.',
+    sprite: 'motor-control-module',
+    droppable: true,
+    consumable: false,
+    stackable: false,
+    maxStack: 1,
+    // TODO-HUMAN: implement this item — a repair part for machinery, and no repair system exists yet.
+    metadata: { _rarity: Rarity.RARE, _material: true, _migrationStatus: 'imageCreated' },
+  },
+  [ItemId.VINYL_RECORD]: {
+    id: ItemId.VINYL_RECORD,
+    category: ItemCategory.MISC,
+    name: 'Vinyl Record',
+    description: 'A scratched 60s record. Rust & Ruin, Gothic Apocalypse.',
+    sprite: 'vinyl-record',
+    droppable: true,
+    consumable: false,
+    stackable: false,
+    maxStack: 1,
+    // TODO-HUMAN: implement this item — needs a record player to play it.
+    metadata: { _rarity: Rarity.RARE, _material: true, _migrationStatus: 'imageCreated' },
+  },
+  [ItemId.ANTIDOTE_VIAL]: {
+    id: ItemId.ANTIDOTE_VIAL,
+    category: ItemCategory.MISC,
+    name: 'Antidote Vial',
+    description: 'A stoppered vial with a biohazard label. Whoever made it had a reason.',
+    sprite: 'antidote-vial',
+    droppable: true,
+    consumable: true,
+    stackable: true,
+    maxStack: 3,
+    // TODO-HUMAN: ties into the serum plot; for now drinking it is a long poison resistance.
+    metadata: { _rarity: Rarity.EPIC, _buff: { type: BuffType.POISON_RESIST, durationSeconds: 60 }, _migrationStatus: 'imageCreated' },
+  },
+  [ItemId.BINOCULARS]: {
+    id: ItemId.BINOCULARS,
+    category: ItemCategory.TOOL,
+    name: 'Binoculars',
+    description: 'Field binoculars with a green-stained strap. See trouble before it sees you.',
+    sprite: 'binoculars',
+    droppable: true,
+    consumable: false,
+    stackable: false,
+    maxStack: 1,
+    // TODO-HUMAN: implement this item — a long-range view mode has no system behind it yet.
+    metadata: { _rarity: Rarity.COMMON, _migrationStatus: 'imageCreated' },
+  },
+  [ItemId.HOSPITAL_BADGE]: {
+    id: ItemId.HOSPITAL_BADGE,
+    category: ItemCategory.MISC,
+    name: 'Hospital Staff Badge',
+    description: 'Medical staff clearance, Level 1. The photo is faded.',
+    sprite: 'hospital-badge',
+    droppable: true,
+    consumable: false,
+    stackable: false,
+    maxStack: 1,
+    // TODO-HUMAN: implement this item — an access badge; no badge-locked doors exist yet.
+    metadata: { _rarity: Rarity.RARE, _isKey: true, _migrationStatus: 'imageCreated' },
+  },
+  [ItemId.LAB_BADGE]: {
+    id: ItemId.LAB_BADGE,
+    category: ItemCategory.MISC,
+    name: 'Lab Security Badge',
+    description: 'Security clearance for the lab and blast vestibule.',
+    sprite: 'lab-badge',
+    droppable: true,
+    consumable: false,
+    stackable: false,
+    maxStack: 1,
+    // TODO-HUMAN: implement this item — an access badge; no badge-locked doors exist yet.
+    metadata: { _rarity: Rarity.RARE, _isKey: true, _migrationStatus: 'imageCreated' },
+  },
+  [ItemId.POWER_PLANT_BADGE]: {
+    id: ItemId.POWER_PLANT_BADGE,
+    category: ItemCategory.MISC,
+    name: 'Power Plant Badge',
+    description: 'Red-banded plant staff badge. Level 1 access.',
+    sprite: 'power-plant-badge',
+    droppable: true,
+    consumable: false,
+    stackable: false,
+    maxStack: 1,
+    // TODO-HUMAN: implement this item — an access badge; no badge-locked doors exist yet.
+    metadata: { _rarity: Rarity.RARE, _isKey: true, _migrationStatus: 'imageCreated' },
+  },
+  [ItemId.WAREHOUSE_BADGE]: {
+    id: ItemId.WAREHOUSE_BADGE,
+    category: ItemCategory.MISC,
+    name: 'Warehouse Badge',
+    description: 'Blue-banded warehouse badge. Level 2 access.',
+    sprite: 'warehouse-badge',
+    droppable: true,
+    consumable: false,
+    stackable: false,
+    maxStack: 1,
+    // TODO-HUMAN: implement this item — an access badge; no badge-locked doors exist yet.
+    metadata: { _rarity: Rarity.RARE, _isKey: true, _migrationStatus: 'imageCreated' },
+  },
+
   // --- Food & drink --------------------------------------------------------------------------
   [ItemId.COLA_BOTTLE]: {
     id: ItemId.COLA_BOTTLE,
@@ -1688,6 +1962,18 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     stackable: true,
     maxStack: 10,
     metadata: { hungerRestore: 20, _consumeSound: '/sfx/items/eat.ogg', _migrationStatus: 'imageCreated' },
+  },
+  [ItemId.MILITARY_MRE]: {
+    id: ItemId.MILITARY_MRE,
+    category: ItemCategory.CONSUMABLE,
+    name: 'Military MRE',
+    description: 'Menu 4, meal ready-to-eat. Ugly, filling and older than it should be.',
+    sprite: 'military-mre',
+    droppable: true,
+    consumable: true,
+    stackable: true,
+    maxStack: 5,
+    metadata: { hungerRestore: 45, _rarity: Rarity.RARE, _consumeSound: '/sfx/items/eat.ogg', _migrationStatus: 'imageCreated' },
   },
   [ItemId.RICE]: {
     id: ItemId.RICE,
@@ -1987,6 +2273,32 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     stackable: false,
     maxStack: 1,
     metadata: { _rarity: Rarity.COMMON, _equipType: EquipType.HEADGEAR, _migrationStatus: 'imageCreated' },
+  },
+  [ItemId.NIGHT_VISION_GOGGLES]: {
+    id: ItemId.NIGHT_VISION_GOGGLES,
+    category: ItemCategory.ARMOR,
+    name: 'Night Vision Goggles',
+    description: 'A military head-mounted scope rig. Heavy on the neck, and it slows you down a little.',
+    sprite: 'night-vision-goggles',
+    droppable: true,
+    consumable: false,
+    stackable: false,
+    maxStack: 1,
+    // The speed cost is the rig's weight; in a `_void` room the world goes phosphor green.
+    metadata: { _rarity: Rarity.RARE, _equipType: EquipType.HEADGEAR, speedMultiplier: 0.95, _lightRadius: 0.40, _shadeColor: 0x4dff4d, _shadeStrength: 0.85, _migrationStatus: 'imageCreated' },
+  },
+  [ItemId.HEADLAMP]: {
+    id: ItemId.HEADLAMP,
+    category: ItemCategory.ARMOR,
+    name: 'Headlamp',
+    description: 'A caver\'s elastic-strap headlamp. A beam of light wherever you look, and that is all it does.',
+    sprite: 'headlamp',
+    droppable: true,
+    consumable: false,
+    stackable: false,
+    maxStack: 1,
+    // No weight penalty; a narrower `_lightRadius` than the goggles, and a faint warm bulb.
+    metadata: { _rarity: Rarity.RARE, _equipType: EquipType.HEADGEAR, _lightRadius: 0.30, _shadeColor: 0xffa040, _shadeStrength: 0.2, _migrationStatus: 'imageCreated' },
   },
 
   // --- Armor ---------------------------------------------------------------------------------

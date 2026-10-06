@@ -90,6 +90,8 @@ export class MapMarkerLayer {
   private enemySystem: EnemySystem | null = null;
   private dogSystem: DogSystem | null = null;
   private interactableSystem: InteractableSystem | null = null;
+  /** Dogs and the boss withheld — the minimap in a `_void` map's dark shows doors alone. */
+  private doorsOnly = false;
 
   constructor(edge: MarkerEdge) {
     this.edge = edge;
@@ -102,6 +104,11 @@ export class MapMarkerLayer {
   setDogSystem(sys: DogSystem) { this.dogSystem = sys; }
 
   setInteractableSystem(sys: InteractableSystem) { this.interactableSystem = sys; }
+
+  /** Withholds every marker but the doors while on. */
+  setDoorsOnly(on: boolean) {
+    this.doorsOnly = on;
+  }
 
   /** Forgets the door scan, for a map change. */
   reset() {
@@ -177,7 +184,15 @@ export class MapMarkerLayer {
    */
   place(project: MarkerProjection, viewportW: number, viewportH: number, isRevealed?: MarkerReveal) {
     for (let i = 0; i < this.doorCount; i++) this.placeRevealed(this.doors[i], project, viewportW, viewportH, isRevealed);
-    for (let i = 0; i < this.dogCount; i++) this.placeOne(this.dogs[i], project, viewportW, viewportH);
+    if (this.doorsOnly) {
+      for (let i = 0; i < this.dogCount; i++) this.show(this.dogs[i], false);
+      if (this.boss) this.show(this.boss, false);
+      return;
+    }
+    for (let i = 0; i < this.dogCount; i++) {
+      this.show(this.dogs[i], true);
+      this.placeOne(this.dogs[i], project, viewportW, viewportH);
+    }
     if (this.boss && this.bossAlive) this.placeRevealed(this.boss, project, viewportW, viewportH, isRevealed);
   }
 

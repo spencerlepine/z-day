@@ -776,6 +776,10 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
       { itemId: ItemId.AMMO_12G, chance: 0.4, minQuantity: 4, maxQuantity: 12 },
       { itemId: ItemId.BANDAGE, chance: 0.6, minQuantity: 1, maxQuantity: 3 },
       { itemId: ItemId.GLOCK, chance: 0.15, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.SCRAP_METAL, chance: 0.4, minQuantity: 1, maxQuantity: 3 },
+      { itemId: ItemId.ANTIDOTE_VIAL, chance: 0.1, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.LAB_BADGE, chance: 0.1, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.LOGIC_BOARD, chance: 0.25, minQuantity: 1, maxQuantity: 1 },
     ],
     highlight: true,
     sprites: {
@@ -872,6 +876,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
       { itemId: ItemId.BANDAGE, chance: 0.5, minQuantity: 1, maxQuantity: 3 },
       { itemId: ItemId.AMMO_44MAG, chance: 0.4, minQuantity: 5, maxQuantity: 12 },
       { itemId: ItemId.SHOTGUN, chance: 0.1, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.SCRAP_METAL, chance: 0.4, minQuantity: 1, maxQuantity: 3 },
     ],
     highlight: true,
     sprites: {
@@ -903,6 +908,9 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
       { itemId: ItemId.AMMO_12G, chance: 0.4, minQuantity: 4, maxQuantity: 12 },
       { itemId: ItemId.GRENADE, chance: 0.2, minQuantity: 1, maxQuantity: 2 },
       { itemId: ItemId.M4A4, chance: 0.05, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.MILITARY_MRE, chance: 0.3, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.POWER_PLANT_BADGE, chance: 0.1, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.GENERATOR_CONTROL_MODULE, chance: 0.1, minQuantity: 1, maxQuantity: 1 },
     ],
     highlight: true,
     sprites: {
@@ -927,6 +935,9 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
       { itemId: ItemId.BANDAGE, chance: 0.5, minQuantity: 1, maxQuantity: 3 },
       { itemId: ItemId.MED_KIT, chance: 0.15, minQuantity: 1, maxQuantity: 1 },
       { itemId: ItemId.BATTERIES, chance: 0.3, minQuantity: 1, maxQuantity: 2 },
+      { itemId: ItemId.MILITARY_MRE, chance: 0.35, minQuantity: 1, maxQuantity: 2 },
+      { itemId: ItemId.WAREHOUSE_BADGE, chance: 0.1, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.WOODEN_PLANKS, chance: 0.25, minQuantity: 1, maxQuantity: 2 },
     ],
     highlight: true,
     sprites: {
@@ -953,11 +964,16 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     },
     lootTable: [
       { itemId: ItemId.DUCT_TAPE, chance: 0.6, minQuantity: 1, maxQuantity: 2 },
+      { itemId: ItemId.SCRAP_METAL, chance: 0.5, minQuantity: 1, maxQuantity: 3 },
       { itemId: ItemId.WIRE_CUTTERS, chance: 0.2, minQuantity: 1, maxQuantity: 1 },
       { itemId: ItemId.PIPE_WRENCH, chance: 0.15, minQuantity: 1, maxQuantity: 1 },
       { itemId: ItemId.BATTERIES, chance: 0.4, minQuantity: 1, maxQuantity: 3 },
       { itemId: ItemId.FLASHLIGHT, chance: 0.15, minQuantity: 1, maxQuantity: 1 },
       { itemId: ItemId.ROPE, chance: 0.3, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.NAILS, chance: 0.5, minQuantity: 1, maxQuantity: 5 },
+      { itemId: ItemId.WOODEN_PLANKS, chance: 0.3, minQuantity: 1, maxQuantity: 2 },
+      { itemId: ItemId.CIRCUIT_BOARD, chance: 0.25, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.MOTOR_CONTROL_MODULE, chance: 0.1, minQuantity: 1, maxQuantity: 1 },
     ],
     highlight: true,
     sprites: {
@@ -1013,6 +1029,10 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
       { itemId: ItemId.BANDAGE, chance: 0.4, minQuantity: 1, maxQuantity: 2 },
       { itemId: ItemId.DUCT_TAPE, chance: 0.25, minQuantity: 1, maxQuantity: 1 },
       { itemId: ItemId.BATTERIES, chance: 0.3, minQuantity: 1, maxQuantity: 2 },
+      { itemId: ItemId.VINYL_RECORD, chance: 0.15, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.BINOCULARS, chance: 0.15, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.HOSPITAL_BADGE, chance: 0.1, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.SALVAGED_CIRCUIT_BOARD, chance: 0.2, minQuantity: 1, maxQuantity: 1 },
     ],
     highlight: true,
     sprites: {
@@ -1045,6 +1065,10 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
       { itemId: ItemId.BATTERIES, chance: 0.4, minQuantity: 1, maxQuantity: 3 },
       { itemId: ItemId.FLASHLIGHT, chance: 0.15, minQuantity: 1, maxQuantity: 1 },
       { itemId: ItemId.DUCT_TAPE, chance: 0.3, minQuantity: 1, maxQuantity: 2 },
+      { itemId: ItemId.HOSPITAL_DOOR_KEY, chance: 0.05, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.POWER_PLANT_DOOR_KEY, chance: 0.05, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.BIOLAB_DOOR_KEY, chance: 0.03, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.BINOCULARS, chance: 0.1, minQuantity: 1, maxQuantity: 1 },
     ],
     highlight: true,
     sprites: {

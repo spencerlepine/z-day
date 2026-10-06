@@ -1,0 +1,15 @@
+{
+  "image": "/sprites/items/misc/salvaged-circuit-board.png",
+  "size": {
+    "w": 128,
+    "h": 128
+  },
+  "frames": {
+    "salvaged-circuit-board": {
+      "x": 0,
+      "y": 0,
+      "w": 128,
+      "h": 128
+    }
+  }
+}

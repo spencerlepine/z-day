@@ -3,7 +3,7 @@
  *
  * Defines the Difficulty enum (used by map chunks), per-difficulty enemy caps and
  * wave timing, and per-enemy-type stat blocks (health, damage, speed, hitbox, etc.).
- * SPAWN_WEIGHTS controls the probability distribution for random enemy selection.
+ * SPAWN_WEIGHTS_BY_DIFFICULTY controls the probability distribution for random enemy selection.
  *
  * What a type can *do* once it reaches the player is declared separately, as an ability
  * list — see EnemyAbilities.ts.
@@ -54,6 +54,27 @@ export const MAX_ENEMY_COUNT: Record<Difficulty, number> = {
 export const INDOOR_TILES_PER_ENEMY = 30;
 
 /**
+ * Ceiling on live enemies within `SPAWN_RING_TILES.max + NEARBY_MARGIN_TILES` of the player.
+ * Waves refill this local count, not the room total, so a player crossing a large room always
+ * has company. `MAX_ENEMY_COUNT` remains the room-wide ceiling. Deliberately flat across tiers:
+ * difficulty mostly changes *what* spawns (`SPAWN_WEIGHTS_BY_DIFFICULTY`), not how many.
+ */
+export const NEARBY_ENEMY_CAP: Record<Difficulty, number> = {
+  [Difficulty.SAFE]: 0,
+  [Difficulty.MODERATE]: 3,
+  [Difficulty.DANGEROUS]: 4,
+  [Difficulty.HOSTILE]: 5,
+  [Difficulty.NIGHTMARE]: 6,
+  [Difficulty.HELL]: 8,
+};
+
+/** Wave enemies appear this many tiles (Chebyshev) from the player: out of reach, near enough to matter. */
+export const SPAWN_RING_TILES = { min: 6, max: 14 };
+
+/** Enemies beyond the spawn ring by more than this don't count toward `NEARBY_ENEMY_CAP`. */
+export const NEARBY_MARGIN_TILES = 4;
+
+/**
  * Wave pacing for one difficulty tier.
  *
  * `initialCount` spawns immediately on chunk load. Afterwards a batch of
@@ -71,10 +92,10 @@ export interface SpawnWaveConfig {
 export const SPAWN_WAVE_CONFIG: Record<Difficulty, SpawnWaveConfig> = {
   [Difficulty.SAFE]: { initialCount: 0, batchMin: 0, batchMax: 0, intervalMin: 0, intervalMax: 0 },
   [Difficulty.MODERATE]: { initialCount: 2, batchMin: 1, batchMax: 2, intervalMin: 6, intervalMax: 10 },
-  [Difficulty.DANGEROUS]: { initialCount: 3, batchMin: 1, batchMax: 3, intervalMin: 5, intervalMax: 8 },
-  [Difficulty.HOSTILE]: { initialCount: 5, batchMin: 2, batchMax: 4, intervalMin: 4, intervalMax: 7 },
-  [Difficulty.NIGHTMARE]: { initialCount: 8, batchMin: 3, batchMax: 5, intervalMin: 3, intervalMax: 5 },
-  [Difficulty.HELL]: { initialCount: 12, batchMin: 4, batchMax: 8, intervalMin: 2, intervalMax: 4 },
+  [Difficulty.DANGEROUS]: { initialCount: 3, batchMin: 1, batchMax: 2, intervalMin: 5, intervalMax: 9 },
+  [Difficulty.HOSTILE]: { initialCount: 3, batchMin: 1, batchMax: 3, intervalMin: 5, intervalMax: 8 },
+  [Difficulty.NIGHTMARE]: { initialCount: 4, batchMin: 2, batchMax: 3, intervalMin: 4, intervalMax: 7 },
+  [Difficulty.HELL]: { initialCount: 5, batchMin: 2, batchMax: 4, intervalMin: 3, intervalMax: 6 },
 };
 
 
@@ -800,23 +821,46 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
 };
 
 /**
- * Probability distribution used to pick a type for each spawned enemy.
- * Weights should sum to ~1.0 across all types.
+ * Probability distribution used to pick a type for each spawned enemy, per difficulty tier:
+ * harder zones swap the fodder for tougher types. Weights are relative (`rollWeighted` sums them).
  */
 // Boss types are deliberately absent: a boss is placed on a specific tile of a specific map
 // (see MapBoss in MapSystem.ts) and must never turn up in a random wave.
-export const SPAWN_WEIGHTS: { type: EnemyType; weight: number }[] = [
-  // TODO-DEV-TESTING: bloater-heavy weights while play-testing. `rollWeighted` doesn't normalise,
-  // so these must sum to 1 or the last entries never spawn.
-  { type: EnemyType.SPRINTER, weight: 0.1 },
-  { type: EnemyType.SHAMBLER, weight: 0.1 },
-  { type: EnemyType.BLOATER, weight: 0.3 },
-  { type: EnemyType.REVENANT, weight: 0.1 },
-  { type: EnemyType.SCIENTIST_ZOMBIE, weight: 0.1 },
-  { type: EnemyType.NAKED_ZOMBIE, weight: 0.1 },
-  { type: EnemyType.HUNCHBACK_ZOMBIE, weight: 0.1 },
-  { type: EnemyType.LURCHER_ZOMBIE, weight: 0.1 },
-];
+export const SPAWN_WEIGHTS_BY_DIFFICULTY: Record<Difficulty, { type: EnemyType; weight: number }[]> = {
+  [Difficulty.SAFE]: [],
+  [Difficulty.MODERATE]: [
+    { type: EnemyType.NAKED_ZOMBIE, weight: 4 },
+    { type: EnemyType.SCIENTIST_ZOMBIE, weight: 3 },
+    { type: EnemyType.SHAMBLER, weight: 3 },
+  ],
+  [Difficulty.DANGEROUS]: [
+    { type: EnemyType.NAKED_ZOMBIE, weight: 2 },
+    { type: EnemyType.SCIENTIST_ZOMBIE, weight: 2 },
+    { type: EnemyType.SHAMBLER, weight: 3 },
+    { type: EnemyType.LURCHER_ZOMBIE, weight: 2 },
+    { type: EnemyType.SPRINTER, weight: 1 },
+  ],
+  [Difficulty.HOSTILE]: [
+    { type: EnemyType.SHAMBLER, weight: 2 },
+    { type: EnemyType.LURCHER_ZOMBIE, weight: 3 },
+    { type: EnemyType.HUNCHBACK_ZOMBIE, weight: 2 },
+    { type: EnemyType.SPRINTER, weight: 2 },
+    { type: EnemyType.BLOATER, weight: 1 },
+  ],
+  [Difficulty.NIGHTMARE]: [
+    { type: EnemyType.LURCHER_ZOMBIE, weight: 2 },
+    { type: EnemyType.HUNCHBACK_ZOMBIE, weight: 3 },
+    { type: EnemyType.SPRINTER, weight: 3 },
+    { type: EnemyType.BLOATER, weight: 2 },
+    { type: EnemyType.REVENANT, weight: 1 },
+  ],
+  [Difficulty.HELL]: [
+    { type: EnemyType.HUNCHBACK_ZOMBIE, weight: 2 },
+    { type: EnemyType.SPRINTER, weight: 3 },
+    { type: EnemyType.BLOATER, weight: 3 },
+    { type: EnemyType.REVENANT, weight: 3 },
+  ],
+};
 
 /**
  * AI behaviour tuning shared by every enemy type. Per-type numbers (health,
@@ -824,8 +868,6 @@ export const SPAWN_WEIGHTS: { type: EnemyType; weight: number }[] = [
  * these govern the state machine itself.
  */
 export const ENEMY_AI_CONFIG = {
-  /** Enemies never spawn within this many tiles of the player, in either axis. */
-  spawnSafetyRadius: 3,
   /**
    * Route search and following — see `PathingConfig`. The stall window is longer and its bar
    * lower than the dog's, because the slowest type here (the bloater, 0.6 tiles/s) covers under

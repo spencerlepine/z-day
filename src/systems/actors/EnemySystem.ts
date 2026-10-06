@@ -2,9 +2,10 @@
  * EnemySystem — spawning, AI state machine, pathfinding, and death for enemies.
  *
  * Spawn Strategy:
- *  - Each chunk declares a Difficulty; this selects max enemy count and wave config.
- *  - Initial batch spawns on chunk load, then periodic waves fill to max.
- *  - Enemies spawn on open tiles outside a safety radius around the player.
+ *  - Each chunk declares a Difficulty; this selects the enemy types, wave pacing and caps.
+ *  - Initial batch spawns on chunk load, then periodic waves top up the enemies *near the player*
+ *    (NEARBY_ENEMY_CAP), bounded by a room-wide max — so a big room never leaves the player alone.
+ *  - Enemies spawn on open tiles in a ring around the player (SPAWN_RING_TILES).
  *
  * AI State Machine (per enemy): spawning → idle ↔ wander ↔ chase → attack → chase
  *  - idle: waits, transitions to wander after random duration or chase if player is near
@@ -61,7 +62,10 @@ import {
   MAX_ENEMY_COUNT,
   INDOOR_TILES_PER_ENEMY,
   SPAWN_WAVE_CONFIG,
-  SPAWN_WEIGHTS,
+  SPAWN_WEIGHTS_BY_DIFFICULTY,
+  SPAWN_RING_TILES,
+  NEARBY_ENEMY_CAP,
+  NEARBY_MARGIN_TILES,
   SpawnWaveConfig,
 } from '../../entities/actors/EnemyTypes';
 import { ITEM_REGISTRY, StatMultiplier } from '../../entities/items/ItemRegistry';
@@ -289,6 +293,8 @@ export class EnemySystem {
   private spawnTimer = 0;
   private nextSpawnDelay = 0;
   private currentMaxCount = 0;
+  private currentNearbyCap = 0;
+  private currentDifficulty = Difficulty.SAFE;
   private currentWaveConfig: SpawnWaveConfig | null = null;
   private currentChunkRef: MapChunk | null = null;
   /** Reused scratch buffer for the per-enemy tile-collider broadphase query. */
@@ -473,6 +479,8 @@ export class EnemySystem {
     if (maxCount === 0) return;
 
     this.currentMaxCount = maxCount;
+    this.currentNearbyCap = Math.min(NEARBY_ENEMY_CAP[diff], maxCount);
+    this.currentDifficulty = diff;
     this.currentWaveConfig = waveConfig;
 
     if (saved) {
@@ -530,8 +538,9 @@ export class EnemySystem {
       spawnFieldFor(this.mapSystem, this.collisionWorld, chunk),
       { x: player.centerX, y: player.centerY },
       count,
-      ENEMY_AI_CONFIG.spawnSafetyRadius,
+      SPAWN_RING_TILES.min,
       (i) => ENEMY_TYPES[types[i]].stats,
+      SPAWN_RING_TILES.max,
     );
     positions.forEach((pos, i) => this.createEnemy(types[i], pos.x, pos.y));
   }
@@ -664,6 +673,16 @@ export class EnemySystem {
    * A boss is authored content and shouldn't quietly cost the room one of its wave slots,
    * which is what comparing `enemies.length` against the cap would do.
    */
+  private nearbyEnemyCount(): number {
+    const reach = (SPAWN_RING_TILES.max + NEARBY_MARGIN_TILES) * TILE_SIZE;
+    let count = 0;
+    for (const enemy of this.enemies) {
+      if (enemy.bossId !== null) continue;
+      if (Math.abs(enemy.centerX - player.centerX) <= reach && Math.abs(enemy.centerY - player.centerY) <= reach) count++;
+    }
+    return count;
+  }
+
   private waveEnemyCount(): number {
     let count = 0;
     for (const enemy of this.enemies) if (enemy.bossId === null) count++;
@@ -686,6 +705,7 @@ export class EnemySystem {
     this.currentWaveConfig = null;
     this.currentChunkRef = null;
     this.currentMaxCount = 0;
+    this.currentNearbyCap = 0;
   }
 
   getEnemies(): Enemy[] {
@@ -716,12 +736,16 @@ export class EnemySystem {
    * obstacles and rebuilt two arrays every frame to say so.
    */
   update(dt: number) {
-    if (this.currentWaveConfig && this.currentChunkRef && this.waveEnemyCount() < this.currentMaxCount) {
+    if (this.currentWaveConfig && this.currentChunkRef
+      && this.waveEnemyCount() < this.currentMaxCount && this.nearbyEnemyCount() < this.currentNearbyCap) {
       this.spawnTimer += dt;
       if (this.spawnTimer >= this.nextSpawnDelay) {
         const { batchMin, batchMax } = this.currentWaveConfig;
         const batchSize = batchMin + Math.floor(Math.random() * (batchMax - batchMin + 1));
-        const remaining = this.currentMaxCount - this.waveEnemyCount();
+        const remaining = Math.min(
+          this.currentMaxCount - this.waveEnemyCount(),
+          this.currentNearbyCap - this.nearbyEnemyCount(),
+        );
         this.spawnBatch(this.currentChunkRef, Math.min(batchSize, remaining));
         this.scheduleNextSpawn();
       }
@@ -1920,6 +1944,8 @@ export class EnemySystem {
   }
 
   private pickRandomType(): EnemyType {
-    return rollWeighted(SPAWN_WEIGHTS);
+    // A SAFE map has no table; only the perf harness's debugSpawnMany reaches here on one.
+    const table = SPAWN_WEIGHTS_BY_DIFFICULTY[this.currentDifficulty];
+    return rollWeighted(table.length > 0 ? table : SPAWN_WEIGHTS_BY_DIFFICULTY[Difficulty.MODERATE]);
   }
 }

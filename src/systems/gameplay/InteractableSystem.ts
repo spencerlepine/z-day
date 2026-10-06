@@ -36,7 +36,7 @@ import { ItemSystem } from './ItemSystem';
 import type { PlayerSystem } from '../actors/PlayerSystem';
 import { SoundSystem } from '../audio/SoundSystem';
 import { spriteAtlas } from '../render/SpriteAtlas';
-import { createOutlineTexture } from '../render/SpriteOutline';
+import { createOutlineTexture, OUTLINE_COLOR } from '../render/SpriteOutline';
 
 /** The def's frames with the instance's `sprites` override applied. */
 function spritesFor(def: InteractableDef, instance: MapInteractable): InteractableDef['sprites'] {
@@ -77,7 +77,7 @@ const INTERACT_BLOCKED_SOUND = '/sfx/ui/blocked.ogg';
 const BEHIND_TOLERANCE = TILE_SIZE / 2;
 
 /** The in-reach rim: the same white one-art-pixel outline as a tameable dog's (see SpriteOutline). */
-const HIGHLIGHT_OUTLINE_COLOR = 0xffffff;
+const HIGHLIGHT_OUTLINE_COLOR = OUTLINE_COLOR;
 
 /** zIndex fraction that sorts the highlight outline just behind its own object's sprite. */
 const HIGHLIGHT_OUTLINE_DEPTH_BIAS = -0.25;

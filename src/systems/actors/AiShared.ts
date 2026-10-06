@@ -529,6 +529,7 @@ export function componentNear(field: Pick<SpawnField, 'width' | 'componentGrid'>
  * shuffled, and each passing the field's clearance test for the body that will stand there.
  *
  * Returns fewer than `count` when the pool runs out — a short wave, never a wedged spawn.
+ * `maxRadiusTiles` keeps spawns within that many tiles of `origin` when any such tile exists.
  * `hitboxFor(i)` is the body of the i-th result, so a caller that rolls types before placing
  * (the dog, the rodent) tests the box of the one actually placed.
  *
@@ -544,6 +545,7 @@ export function pickSpawnPositions(
   count: number,
   safetyRadiusTiles: number,
   hitboxFor: (i: number) => { hitboxW: number; hitboxH: number },
+  maxRadiusTiles = Infinity,
 ): { x: number; y: number }[] {
   const placed: { x: number; y: number }[] = [];
   if (count <= 0 || field.openTiles.length === 0) return placed;
@@ -556,10 +558,13 @@ export function pickSpawnPositions(
     : field.openTiles.filter((t) => componentAt(field.componentGrid, field.width, t.col, t.row) === region);
   const isSafe = (t: PathStep) =>
     Math.abs(t.col - originCol) > safetyRadiusTiles || Math.abs(t.row - originRow) > safetyRadiusTiles;
+  const isNear = (t: PathStep) =>
+    Math.abs(t.col - originCol) <= maxRadiusTiles && Math.abs(t.row - originRow) <= maxRadiusTiles;
 
-  // Prefer reachable-and-safe; on a map with nowhere that is both, degrade one rule at a time
-  // rather than silently skipping the spawn.
-  let pool: readonly PathStep[] = reachable.filter(isSafe);
+  // Prefer reachable-and-safe-and-near; on a map with nowhere that is all three, degrade one
+  // rule at a time rather than silently skipping the spawn.
+  let pool: readonly PathStep[] = reachable.filter((t) => isSafe(t) && isNear(t));
+  if (pool.length === 0) pool = reachable.filter(isSafe);
   if (pool.length === 0) pool = reachable;
   if (pool.length === 0) pool = field.openTiles.filter(isSafe);
   if (pool.length === 0) pool = field.openTiles;
@@ -695,13 +700,15 @@ export interface AiActorAgent extends PathAgent {
 }
 
 /**
- * Picks an entry from a weight table. Weights are expected to sum to ~1; the first entry
- * is the fallback if rounding leaves the roll unmatched.
+ * Picks an entry from a weight table. Weights are relative — they needn't sum to 1; the first
+ * entry is the fallback if rounding leaves the roll unmatched.
  *
  * Shared because every AI system had a byte-identical `pickRandomType`.
  */
 export function rollWeighted<T>(entries: ReadonlyArray<{ type: T; weight: number }>): T {
-  const r = Math.random();
+  let total = 0;
+  for (const entry of entries) total += entry.weight;
+  const r = Math.random() * total;
   let cumulative = 0;
   for (const entry of entries) {
     cumulative += entry.weight;

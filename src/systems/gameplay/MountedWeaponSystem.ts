@@ -66,7 +66,7 @@ import { SoundSystem } from '../audio/SoundSystem';
 import type { AnchorProvider } from '../feedback/WorldTooltipSystem';
 import { HeatBar } from '../feedback/HeatBar';
 import { AnimationSystem } from '../render/AnimationSystem';
-import { createOutlineTexture } from '../render/SpriteOutline';
+import { createOutlineTexture, OUTLINE_COLOR } from '../render/SpriteOutline';
 import type { MapChunk } from '../world/MapSystem';
 import type { CombatSystem } from './CombatSystem';
 import { THROWABLE_HITBOX } from './ThrowableSystem';
@@ -98,7 +98,7 @@ const CAMERA_LEAD_MAX = 0.25;
  * The white rim around the gun a use press would mount — the dog-tame and chest highlight, traced
  * from the gun's current frame at runtime (see SpriteOutline). One art pixel thick, just behind the gun.
  */
-const MOUNT_OUTLINE_COLOR = 0xffffff;
+const MOUNT_OUTLINE_COLOR = OUTLINE_COLOR;
 const MOUNT_OUTLINE_DEPTH_BIAS = -0.25;
 
 /** Played on a trigger press while overheated, and once when the gun locks out. */

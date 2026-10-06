@@ -494,6 +494,10 @@ export interface GameState {
   getPlayerSprintSpeed: () => number;
   getPlayerMaxHealth: () => number;
   getArmorMultiplier: (stat: StatMultiplier) => number;
+  /** The widest `_lightRadius` of the worn gear, 0 for none — read by `VoidDarkness` and the minimap. */
+  getLightRadius: () => number;
+  /** The worn gear giving that light, or null — its `_shadeColor` tints the `_void` map. */
+  getVoidLightItem: () => string | null;
   setActiveBuffs: (buffs: BuffRecord[]) => void;
   setActiveDebuffs: (debuffs: DebuffRecord[]) => void;
   markLocationVisited: (mapId: string) => void;
@@ -1098,6 +1102,18 @@ export const gameStore = createStore<GameState>()(
           (product, itemId) => product * getStatMultiplier(itemId, stat),
           NEUTRAL_MULTIPLIER,
         );
+      },
+
+      getLightRadius: () => wornGear(get()).reduce((widest, itemId) => Math.max(widest, ITEM_REGISTRY[itemId]?.metadata?._lightRadius ?? 0), 0),
+
+      getVoidLightItem: () => {
+        let best: string | null = null;
+        let widest = 0;
+        for (const itemId of wornGear(get())) {
+          const radius = ITEM_REGISTRY[itemId]?.metadata?._lightRadius ?? 0;
+          if (radius > widest) { widest = radius; best = itemId; }
+        }
+        return best;
       },
 
       /**

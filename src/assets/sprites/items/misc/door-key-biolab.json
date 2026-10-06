@@ -1,0 +1,15 @@
+{
+  "image": "/sprites/items/misc/door-key-biolab.png",
+  "size": {
+    "w": 128,
+    "h": 128
+  },
+  "frames": {
+    "door-key-biolab": {
+      "x": 0,
+      "y": 0,
+      "w": 128,
+      "h": 128
+    }
+  }
+}

@@ -131,3 +131,35 @@ export const RAIN = {
   /** Spawn band beyond each side edge, so slanted drops enter from off-screen. */
   edgeMargin: 100,
 } as const;
+
+/**
+ * The pitch dark of a `_void` map (`systems/render/VoidDarkness.ts`), always on there. Unlike the grade
+ * above it is not cosmetic and ignores the hour: stepped rings out from the player, then solid black,
+ * drawn in hard-edged art pixels. Radii in tiles, from the player's centre. Worn `_lightRadius` gear clears
+ * a circle of its own first and pushes the same rings, at the same widths, out past its edge.
+ */
+export const VOID_DARKNESS = {
+  /** Fully clear around the player; 0 starts straight on the first ring. */
+  clearRadius: 0,
+  /** Each ring runs from the previous radius out to its own, innermost first. */
+  rings: [
+    { radius: 0.75, alpha: 0.55 },
+    { radius: 1.5, alpha: 0.8 },
+    { radius: 2.25, alpha: 0.95 },
+  ],
+  /** Everything past the last ring. */
+  outerAlpha: 1,
+  /** World px per art pixel of the rings' stepped edge. */
+  pixelSize: 2,
+} as const;
+
+/**
+ * A worn light's `_shadeColor` in a `_void` map: the world's brightness re-drawn in that colour (one
+ * colour-matrix filter), mixed with the world's own colours by the item's `_shadeStrength`.
+ */
+export const VOID_SHADE = {
+  /** Brightness gain on the tinted part — night vision amplifies, so the scene reads lit, not dimmed. */
+  gain: 1.35,
+  /** Lift added to every channel of the tinted part, so blacks glow faintly instead of staying flat. */
+  lift: 0.04,
+} as const;

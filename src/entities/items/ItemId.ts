@@ -37,11 +37,14 @@ export enum ItemId {
    * The three themed keys, each opening exactly one door type. They are ordinary
    * collectibles (`_collectible`) rather than a key *system*: a door names the id it wants
    * through `requiresKey`, so a fourth lock is a key id, a registry entry and a door def —
-   * never a new mechanism. All three deliberately reuse the `door-key` sprite.
+   * never a new mechanism. Each has its own keycard sprite.
    */
   VAULT_DOOR_KEY = 'vaultDoorKey',
   WAREHOUSE_DOOR_KEY = 'warehouseDoorKey',
   LAB_DOOR_KEY = 'labDoorKey',
+  HOSPITAL_DOOR_KEY = 'hospitalDoorKey',
+  POWER_PLANT_DOOR_KEY = 'powerPlantDoorKey',
+  BIOLAB_DOOR_KEY = 'biolabDoorKey',
   FUEL_CAN = 'fuelCan',
   PROPANE_TANK = 'propaneTank',
   SLEEPING_BAG = 'sleepingBag',
@@ -87,6 +90,21 @@ export enum ItemId {
   WALKIE_TALKIE = 'walkieTalkie',
   RADAR = 'radar',
   JOURNAL = 'journal',
+  SCRAP_METAL = 'scrapMetal',
+  NAILS = 'nails',
+  WOODEN_PLANKS = 'woodenPlanks',
+  CIRCUIT_BOARD = 'circuitBoard',
+  LOGIC_BOARD = 'logicBoard',
+  SALVAGED_CIRCUIT_BOARD = 'salvagedCircuitBoard',
+  GENERATOR_CONTROL_MODULE = 'generatorControlModule',
+  MOTOR_CONTROL_MODULE = 'motorControlModule',
+  VINYL_RECORD = 'vinylRecord',
+  ANTIDOTE_VIAL = 'antidoteVial',
+  BINOCULARS = 'binoculars',
+  HOSPITAL_BADGE = 'hospitalBadge',
+  LAB_BADGE = 'labBadge',
+  POWER_PLANT_BADGE = 'powerPlantBadge',
+  WAREHOUSE_BADGE = 'warehouseBadge',
 
   // --- Food & drink ---
   COLA_BOTTLE = 'colaBottle',
@@ -96,6 +114,7 @@ export enum ItemId {
   MORPHINE = 'morphine',
   SPAM_CAN = 'spamCan',
   BEANS = 'beans',
+  MILITARY_MRE = 'militaryMre',
   RICE = 'rice',
   WHISKEY = 'whiskey',
 
@@ -131,5 +150,7 @@ export enum ItemId {
   HARD_HAT = 'hardHat',
   SKI_MASK = 'skiMask',
   BEANIE = 'beanie',
+  NIGHT_VISION_GOGGLES = 'nightVisionGoggles',
+  HEADLAMP = 'headlamp',
   LEATHER_JACKET = 'leatherJacket',
 }

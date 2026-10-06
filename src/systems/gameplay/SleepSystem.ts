@@ -45,7 +45,7 @@ import type { EnemySystem } from '../actors/EnemySystem';
 import type { PlayerSystem } from '../actors/PlayerSystem';
 import { SoundSystem } from '../audio/SoundSystem';
 import type { AnchorProvider } from '../feedback/WorldTooltipSystem';
-import { createOutlineTexture } from '../render/SpriteOutline';
+import { createOutlineTexture, OUTLINE_COLOR } from '../render/SpriteOutline';
 import type { MapChunk } from '../world/MapSystem';
 import { SheetObject, TilesetSystem } from '../world/TilesetSystem';
 import { TransitionSystem } from '../world/TransitionSystem';
@@ -54,7 +54,7 @@ import { TransitionSystem } from '../world/TransitionSystem';
 const SLEEP_HEAL_SOURCE = 'sleep';
 
 /** Same rim as the mountable gun's. */
-const SLEEP_OUTLINE_COLOR = 0xffffff;
+const SLEEP_OUTLINE_COLOR = OUTLINE_COLOR;
 
 /** One bed or bag: its sheet object, and its top-left corner in world pixels. */
 interface SleepSpot {

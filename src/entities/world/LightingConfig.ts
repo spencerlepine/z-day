@@ -95,6 +95,18 @@ export const VIGNETTE_TEXTURE_SIZE = 256;
 /** Fraction of the mask's radius that stays fully clear before the falloff starts. */
 export const VIGNETTE_INNER_RADIUS = 0.3;
 
+/** When it rains: at most one shower a day, placed on the day/night clock. Fractions of a day. */
+export const RAIN_SCHEDULE = {
+  /** Chance a given day has a shower at all. */
+  chancePerDay: 0.4,
+  /** Shower length range. */
+  minDuration: 0.05,
+  maxDuration: 0.15,
+  /** A shower never starts before this, nor ends after the day's last `1 - maxEnd`. */
+  minStart: 0.03,
+  maxEnd: 0.97,
+} as const;
+
 /** Rain tuning. Screen-space, in CSS pixels at the canvas's own resolution. */
 export const RAIN = {
   /** Pooled streak sprites, allocated once and recycled at the bottom edge. */

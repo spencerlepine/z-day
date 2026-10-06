@@ -163,20 +163,26 @@ const APPEAR_RISE = 3;
 const REDUCED_MOTION =
   typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
 
-/** Top-centre of the player's sprite — the anchor for warnings and player-side prompts. */
+/** World pixels a tooltip sinks into the top of its target, so it reads as attached rather than floating above. */
+export const TOOLTIP_TOP_INSET = 6;
+
+/** Top-centre of the player's sprite, sunk slightly — the anchor for warnings and player-side prompts. */
 export function playerHeadAnchor(): { x: number; y: number } {
   const { x, y } = gameStore.getState().playerPosition;
-  return { x: x + PLAYER_STATS.hitboxW / 2, y: y - PLAYER_STATS.hitboxOffsetY };
+  return { x: x + PLAYER_STATS.hitboxW / 2, y: y - PLAYER_STATS.hitboxOffsetY + TOOLTIP_TOP_INSET };
 }
 
 /**
- * Top-centre of a tile-placed world object. `tileY` is its *base* row and a `tileHeight`
- * taller than one extends upwards from there, so the top edge is above the base row.
+ * Slightly-above-middle of a tile-placed world object. `tileY` is its *base* row and a `tileHeight`
+ * taller than one extends upwards from there, so the top edge is above the base row. The point sits
+ * `TILE_OBJECT_ANCHOR_DEPTH` of the way down from that top edge.
  */
+const TILE_OBJECT_ANCHOR_DEPTH = 0.4;
+
 export function tileObjectAnchor(tileX: number, tileY: number, tileHeight = 1): { x: number; y: number } {
   return {
     x: tileX * TILE_SIZE + TILE_SIZE / 2,
-    y: (tileY - (tileHeight - 1)) * TILE_SIZE,
+    y: (tileY - (tileHeight - 1) + tileHeight * TILE_OBJECT_ANCHOR_DEPTH) * TILE_SIZE,
   };
 }
 

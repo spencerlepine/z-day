@@ -198,18 +198,22 @@ const TWELVE_FACINGS: MountedWeaponDef['facings'] = [
 ];
 
 /**
- * A sentry's rows, placed facing right: the gun swung -45 to +45 degrees on its tripod in 15-degree
+ * A sentry's rows, placed facing right: the gun swung -75 to +75 degrees on its tripod in 15-degree
  * steps, at the screen angles the 35-degree camera foreshortens them to (see
- * scripts/sentry-weapons/make-sheets.py). Only right-hand rows, so a 60-degree cone never mirrors.
+ * scripts/sentry-weapons/make-sheets.py). Only right-hand rows, so a 120-degree cone never mirrors.
  */
 const SENTRY_RIGHT_FACINGS: MountedWeaponDef['facings'] = [
-  { row: 'cone_0', screenAngle: 29.8 },
-  { row: 'cone_1', screenAngle: 18.3 },
-  { row: 'cone_2', screenAngle: 8.7 },
-  { row: 'cone_3', screenAngle: 0 },
-  { row: 'cone_4', screenAngle: -8.7 },
-  { row: 'cone_5', screenAngle: -18.3 },
-  { row: 'cone_6', screenAngle: -29.8 },
+  { row: 'cone_0', screenAngle: 65.0 },
+  { row: 'cone_1', screenAngle: 44.8 },
+  { row: 'cone_2', screenAngle: 29.8 },
+  { row: 'cone_3', screenAngle: 18.3 },
+  { row: 'cone_4', screenAngle: 8.7 },
+  { row: 'cone_5', screenAngle: 0 },
+  { row: 'cone_6', screenAngle: -8.7 },
+  { row: 'cone_7', screenAngle: -18.3 },
+  { row: 'cone_8', screenAngle: -29.8 },
+  { row: 'cone_9', screenAngle: -44.8 },
+  { row: 'cone_10', screenAngle: -65.0 },
 ];
 
 /** What the generator-built guns share with the 50cal: frame, footprint, mounting, cursor feel. */
@@ -499,8 +503,7 @@ export const MOUNTED_WEAPON_DEFS: Record<MountedWeaponId, MountedWeaponDef> = {
     gunnerOffset: { x: -6, y: 0 },
     facings: SENTRY_RIGHT_FACINGS,
     _directionFacing: Direction.RIGHT,
-    // The art's +-45 degrees on the tripod is +-30 on screen.
-    _coneDegreeSize: 60,
+    _coneDegreeSize: 120,
     flashFrameDuration: 1 / 24,
     damage: 32,
     fireInterval: 0.1,

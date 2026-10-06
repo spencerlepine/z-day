@@ -922,7 +922,7 @@ export class EnemySystem {
     for (const tick of enemy.debuffs.update(dt)) {
       // `alert` so something set alight from across the room comes looking, the same rule gunfire
       // and explosions follow.
-      const result = this.damageEnemy(index, tick.damage, { damageType: tick.damageType, alert: true, source: tick.type });
+      const result = this.damageEnemy(index, tick.damage, { damageType: tick.damageType, alert: true, source: tick.source ?? tick.type });
       if (result.killed) return true;
     }
     return false;
@@ -1619,6 +1619,7 @@ export class EnemySystem {
       // fireball art yet, and a real path is required — an invented one would 404 silently and
       // fall back to a tinted white square.
       _sprite: ability.kind === AbilityKind.FIREBALL ? 'molotov' : 'grenade',
+      _hostile: true,
     });
     return true;
   }

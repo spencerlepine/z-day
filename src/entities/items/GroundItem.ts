@@ -67,7 +67,7 @@ export class GroundItem {
    * tooltip rides the bob rather than hovering over where the item started.
    */
   tooltipAnchor(): { x: number; y: number } {
-    return { x: this.x + this.sprite.width / 2, y: this.sprite.y };
+    return { x: this.x + this.sprite.width / 2, y: this.sprite.y + this.sprite.height * 0.4 };
   }
 
   /** Advances the bob and lifetime. Returns true once the item should be despawned. */

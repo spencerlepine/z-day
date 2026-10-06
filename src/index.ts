@@ -6,6 +6,7 @@ import { TileCullingSystem } from './systems/world/TileCullingSystem';
 import { resetColliderCounter } from './systems/world/ObjectCulling';
 import { AnimationSystem } from './systems/render/AnimationSystem';
 import { LightingSystem } from './systems/render/LightingSystem';
+import { WeatherSystem } from './systems/world/WeatherSystem';
 import type { LightMapSource } from './entities/world/LightMap';
 import { TileClass } from './entities/world/LightingConfig';
 import { arrivalTile, overlapsZone, type TransitionZone } from './entities/world/MapTransition';
@@ -77,6 +78,8 @@ import { spriteAtlas } from './systems/render/SpriteAtlas';
 import { screenManager, ScreenId } from './ui/ScreenManager';
 import { TitleScreenUI } from './ui/screens/TitleScreenUI';
 import { SaveDataScreenUI } from './ui/screens/SaveDataScreenUI';
+import { ChooseSlotScreenUI } from './ui/screens/ChooseSlotScreenUI';
+import { LANOptionsScreenUI } from './ui/screens/LANOptionsScreenUI';
 import { GuideScreenUI } from './ui/screens/GuideScreenUI';
 import { CreditsScreenUI } from './ui/screens/CreditsScreenUI';
 import { SettingsScreenUI } from './ui/screens/SettingsScreenUI';
@@ -111,7 +114,7 @@ const DEATH_STING = '/sfx/music/death-sting.ogg';
  * reaches them as `window` key events; everywhere else it arrives as controller frames.
  */
 const PRE_GAME_SCREENS: ReadonlySet<ScreenId | null> = new Set([
-  ScreenId.TITLE, ScreenId.LOAD_GAME, ScreenId.GUIDE, ScreenId.CREDITS, ScreenId.SETTINGS,
+  ScreenId.TITLE, ScreenId.LOAD_GAME, ScreenId.CHOOSE_SLOT, ScreenId.LAN_OPTIONS, ScreenId.GUIDE, ScreenId.CREDITS, ScreenId.SETTINGS,
 ]);
 
 /** Milliseconds between DEBUG_MODE performance reports. */
@@ -189,6 +192,8 @@ async function requestPersistentStorage() {
 // Pre-game screens (no engine required)
 const titleScreen = new TitleScreenUI();
 const saveDataScreen = new SaveDataScreenUI();
+const chooseSlotScreen = new ChooseSlotScreenUI();
+const lanOptionsScreen = new LANOptionsScreenUI();
 const guideScreen = new GuideScreenUI();
 const creditsScreen = new CreditsScreenUI();
 const settingsScreen = new SettingsScreenUI();
@@ -197,6 +202,8 @@ const deathUI = new DeathScreenUI();
 
 screenManager.register(titleScreen);
 screenManager.register(saveDataScreen);
+screenManager.register(chooseSlotScreen);
+screenManager.register(lanOptionsScreen);
 screenManager.register(guideScreen);
 screenManager.register(creditsScreen);
 screenManager.register(settingsScreen);
@@ -411,6 +418,7 @@ async function bootGame() {
   );
   // Test hooks: let the play-test harness drive the lighting and set the weather.
   (window as unknown as { __lighting: LightingSystem }).__lighting = lighting;
+  const weatherSystem = new WeatherSystem();
   (window as unknown as { __weather: typeof weatherRuntime }).__weather = weatherRuntime;
 
   /**
@@ -1525,6 +1533,7 @@ async function bootGame() {
       // Ticked only here and in the death branch, so every menu, cutscene and transition
       // freezes the clock with no pause flag reaching LightingSystem.
       lighting.update(SIM_DT);
+      weatherSystem.update();
       tileCulling.animate(SIM_DT);
       // After the player and camera moved, so the cull reads this frame's view.
       worldEffectSystem.update(SIM_DT);

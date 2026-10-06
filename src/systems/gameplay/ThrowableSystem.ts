@@ -67,6 +67,9 @@ const SOUNDS = {
 };
 
 /** ± rate jitter on the landing thud and splash, which repeat often in a potato fight. */
+/** Kill source for a blast an enemy threw; the AI's fitness doesn't credit it to the player. */
+const HOSTILE_SOURCE = 'enemy_throw';
+
 const LANDING_PITCH_VARIATION = 0.1;
 
 /**
@@ -200,6 +203,8 @@ interface PendingBlast {
   radius: number;
   damage: number;
   delay: number;
+  /** Set off, directly or down the chain, by an enemy's blast. */
+  hostile: boolean;
 }
 
 enum ThrowableState {
@@ -213,6 +218,8 @@ enum ThrowableState {
 interface ThrowableEntity {
   id: string;
   throwType: ThrowType;
+  /** Thrown by an enemy ability, not the player; its kills report `HOSTILE_SOURCE` so the AI contract can tell them apart. */
+  hostile: boolean;
   state: ThrowableState;
   x: number;
   y: number;
@@ -421,9 +428,10 @@ export class ThrowableSystem {
    * explosion animation plays out as its own transient entity. `blastRadius` is in pixels,
    * matching the entity field of the same name.
    */
-  detonateAt(x: number, y: number, blastRadius: number, damage: number) {
+  detonateAt(x: number, y: number, blastRadius: number, damage: number, hostile = false) {
     const entity = this.createEntity(ThrowType.CHAIN_BLAST, x, y, x, y, {});
     entity.speed = 0;
+    entity.hostile = hostile;
     entity.blastRadius = blastRadius;
     entity.damage = damage;
     entity.isExplosive = true;
@@ -445,13 +453,14 @@ export class ThrowableSystem {
    * two cans yields `Grenade1 -> Can1, Can2` with no `Can1 -> Can2` double-up. The cascade
    * also terminates for that reason: every pass permanently removes what it claims.
    */
-  private triggerChainBlasts(x: number, y: number, radius: number) {
+  private triggerChainBlasts(x: number, y: number, radius: number, hostile: boolean) {
     if (radius <= 0 || !this.placingSystem) return;
     for (const blast of this.placingSystem.detonateInBlast(x, y, radius)) {
       // Anything the sweep returned is inside `radius`, so this is already 0..1.
       const distanceFraction = Math.hypot(blast.x - x, blast.y - y) / radius;
       this.pendingBlasts.push({
         ...blast,
+        hostile,
         delay: CHAIN_DELAY_MIN + distanceFraction * (CHAIN_DELAY_MAX - CHAIN_DELAY_MIN),
       });
     }
@@ -468,7 +477,7 @@ export class ThrowableSystem {
   tryShootDetonate(x: number, y: number): boolean {
     const blast = this.placingSystem?.claimShootableAt(x, y);
     if (!blast) return false;
-    this.pendingBlasts.push({ ...blast, delay: CHAIN_DELAY_MIN });
+    this.pendingBlasts.push({ ...blast, delay: CHAIN_DELAY_MIN, hostile: false });
     return true;
   }
 
@@ -479,7 +488,7 @@ export class ThrowableSystem {
       pending.delay -= dt;
       if (pending.delay > 0) continue;
       this.pendingBlasts.splice(i, 1);
-      this.detonateAt(pending.x, pending.y, pending.radius, pending.damage);
+      this.detonateAt(pending.x, pending.y, pending.radius, pending.damage, pending.hostile);
     }
   }
 
@@ -570,6 +579,7 @@ export class ThrowableSystem {
     const entity: ThrowableEntity = {
       id,
       throwType,
+      hostile: !!meta._hostile,
       state: ThrowableState.FLYING,
       x: fromX,
       y: fromY,
@@ -923,7 +933,7 @@ export class ThrowableSystem {
     if (this.camera) this.camera.shakeAt(e.x, e.y, e.shake.intensity, e.shake.duration);
 
     // Deal blast damage to enemies
-    this.damageEnemiesInRadius(e.x, e.y, e.blastRadius, e.damage, e.damageType, e.debuff, e.throwType);
+    this.damageEnemiesInRadius(e.x, e.y, e.blastRadius, e.damage, e.damageType, e.debuff, this.damageSource(e));
 
     // Blast damages the player too — through damagePlayer, so it carries the full
     // feedback set (this path used to write the store directly and skip sound/blood).
@@ -993,7 +1003,12 @@ export class ThrowableSystem {
     // Last, once this blast is fully committed: any fuel container it caught is consumed
     // and cooks off in turn. Every explosive reaches this line, so a new one gets chaining
     // for free.
-    this.triggerChainBlasts(e.x, e.y, e.blastRadius);
+    this.triggerChainBlasts(e.x, e.y, e.blastRadius, e.hostile);
+  }
+
+  /** What a blast reports as the enemy-kill source: the throw type, or `HOSTILE_SOURCE` for an enemy's own lob. */
+  private damageSource(e: ThrowableEntity): string {
+    return e.hostile ? HOSTILE_SOURCE : e.throwType;
   }
 
   /**
@@ -1001,7 +1016,7 @@ export class ThrowableSystem {
    * the player, interactables, or fuel containers.
    */
   private applyImpactDamage(e: ThrowableEntity) {
-    this.damageEnemiesInRadius(e.x, e.y, e.blastRadius, e.damage, DEFAULT_DAMAGE_TYPE, null, e.throwType);
+    this.damageEnemiesInRadius(e.x, e.y, e.blastRadius, e.damage, DEFAULT_DAMAGE_TYPE, null, this.damageSource(e));
   }
 
   /**
@@ -1029,7 +1044,7 @@ export class ThrowableSystem {
         // Applied after the hit, and only to something still standing — `applyDebuff` refuses if
         // the target resists the affliction's damage type. For a burn zone this fires on every
         // tick, which is exactly what refreshes the timer while the victim stays in the fire.
-        if (debuff && !enemy.isDead) applyDebuff(enemy, debuff);
+        if (debuff && !enemy.isDead) applyDebuff(enemy, source === HOSTILE_SOURCE ? { ...debuff, source } : debuff);
       }
     }
     // Every enemy sweep is a deer sweep too: a deer is hurt by whatever a zombie standing there would be.
@@ -1039,7 +1054,7 @@ export class ThrowableSystem {
   /** One damage tick of a molotov fire zone, hitting enemies and the player alike. */
   private applyBurnDamage(e: ThrowableEntity) {
     // Damage enemies in burn radius
-    this.damageEnemiesInRadius(e.x, e.y, e.burnRadius, e.damage, e.damageType, e.debuff, e.throwType);
+    this.damageEnemiesInRadius(e.x, e.y, e.burnRadius, e.damage, e.damageType, e.debuff, this.damageSource(e));
 
     // Damage player if in radius (molotov friendly fire). Sound is silenced: a burn
     // ticks every interval, and a hurt cry per tick would be spam.
@@ -1059,7 +1074,7 @@ export class ThrowableSystem {
 
     // Fire sets fuel off too. Only the first tick can find a can — the sweep consumes it —
     // so a burning molotov doesn't detonate the same can once per tick.
-    this.triggerChainBlasts(e.x, e.y, e.burnRadius);
+    this.triggerChainBlasts(e.x, e.y, e.burnRadius, e.hostile);
   }
 
   /** Reparents a sprite into the ground-level effects layer, if one is set. */

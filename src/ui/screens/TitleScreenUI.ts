@@ -1,18 +1,16 @@
 import { GAME_VERSION } from '../../constants';
-import { gameStore } from '../../state/gameStore';
 import { MenuNavigation } from '../components/MenuNavigation';
 import type { Screen } from '../ScreenManager';
 import { ScreenId, screenManager } from '../ScreenManager';
 import { UILayer } from '../Layers';
 import { SCREEN_EDGE_INSET_U } from '../SafeArea';
-import { menuEntryHtml, UI_THEME, uiPx } from '../styles/SharedStyles';
+import { ButtonVariant, menuEntryHtml, UI_THEME, uiPx } from '../styles/SharedStyles';
 import { injectBunkerStyles } from '../styles/BunkerStyles';
 
 /**
  * TitleScreenUI — the game's entry screen.
  *
- * The first button reads "Play" when a save exists and "New Mission" when it doesn't,
- * which is why the screen re-renders on every show() rather than once at construction.
+ * "Play" opens ChooseSlotScreenUI, where the player continues a save or starts a new mission.
  */
 
 export class TitleScreenUI implements Screen {
@@ -57,16 +55,14 @@ export class TitleScreenUI implements Screen {
   }
 
   private render() {
-    const hasExistingSave = gameStore.getState().visitedLocations && Object.keys(gameStore.getState().visitedLocations).length > 0;
-    const playLabel = hasExistingSave ? 'Play' : 'New Mission';
-
-    const entry = (action: string, label: string) => menuEntryHtml({ label, data: { action } });
+    const entry = (action: string, label: string, variant?: ButtonVariant) => menuEntryHtml({ label, data: { action }, variant });
 
     this.overlay.innerHTML = `
       <div class="title-panel">
         <img class="title-logo" src="/sprites/branding/logo-medium-outline.png" alt="Z-Day New Dawn" />
         <div class="ui-menu">
-          ${entry('play', playLabel)}
+          ${entry('play', 'Play')}
+          ${/* Hidden until LAN is built: entry('lan', 'LAN', ButtonVariant.CONFIRM) */ ''}
           ${entry('load', 'Save Data')}
           ${entry('guide', 'How to Play')}
           ${entry('credits', 'Credits')}
@@ -81,8 +77,12 @@ export class TitleScreenUI implements Screen {
         const action = (e.currentTarget as HTMLElement).dataset.action;
         switch (action) {
           case 'play':
-            screenManager.switchTo(ScreenId.GAME);
+            screenManager.switchTo(ScreenId.CHOOSE_SLOT);
             break;
+          // Hidden until LAN is built:
+          // case 'lan':
+          //   screenManager.switchTo(ScreenId.LAN_OPTIONS);
+          //   break;
           case 'load':
             screenManager.switchTo(ScreenId.LOAD_GAME);
             break;

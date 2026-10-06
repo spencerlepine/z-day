@@ -237,6 +237,8 @@ export interface DebuffApplication {
   type: DebuffType;
   /** Overrides `DebuffDef.durationSeconds` — a weaker gas cloud, a longer-burning fuel. */
   durationSeconds?: number;
+  /** What to report as the damage source of this affliction's ticks, in place of its type — e.g. an enemy's fire. */
+  source?: string;
 }
 
 /**
@@ -253,6 +255,8 @@ export interface DebuffRecord {
   duration: number;
   /** Seconds until the next damage tick. */
   tickTimer: number;
+  /** The latest applier's `DebuffApplication.source`; absent reads as the affliction's type. */
+  source?: string;
 }
 
 /** Seconds left on an affliction, floored at 0. */
@@ -266,6 +270,8 @@ export interface DebuffTick {
   damageType: DamageType;
   /** Which affliction is owed — reported as the damage's source. */
   type: DebuffType;
+  /** Overrides `type` as the reported source, when the applier set one. */
+  source?: string;
 }
 
 /** Shared empty result, so the common "nothing is afflicted" frame allocates nothing. */
@@ -329,6 +335,7 @@ export class DebuffSet {
     if (existing) {
       existing.elapsed = 0;
       existing.duration = duration;
+      existing.source = application.source;
       // The tick timer is deliberately NOT reset: a victim standing in fire should be billed on a
       // steady cadence, not have the next tick pushed back by every refresh — which, at a refresh
       // rate faster than the tick interval, would mean never being billed at all.
@@ -343,6 +350,7 @@ export class DebuffSet {
       // First tick lands one interval in, so an affliction is never a free instant extra hit on
       // top of the blow that applied it.
       tickTimer: def.tickInterval,
+      source: application.source,
     });
     this.revision++;
   }
@@ -369,7 +377,7 @@ export class DebuffSet {
       while (record.tickTimer <= 0) {
         record.tickTimer += def.tickInterval;
         // A status-only affliction (the slow) bills nothing, so no zero-damage hit is reported.
-        if (def.damagePerTick > 0) (ticks ??= []).push({ damage: def.damagePerTick, damageType: def.damageType, type: def.type });
+        if (def.damagePerTick > 0) (ticks ??= []).push({ damage: def.damagePerTick, damageType: def.damageType, type: def.type, source: record.source });
       }
       if (record.elapsed >= record.duration) expired = true;
     }

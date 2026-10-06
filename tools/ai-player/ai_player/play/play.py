@@ -26,7 +26,7 @@ from ..record.recorder import record_video
 
 
 def play(cfg: dict, model: str, record: str | None = None, restart: bool = False, headless: bool = False) -> None:
-    ensure_server(cfg["game"]["url"], cfg["game"]["serve"])
+    ensure_server(cfg["game"]["url"], cfg["game"]["serve"], cfg["game"].get("build_dir", "game-build"))
     game = cfg["game"]
     env = GameEnv(
         game["url"], headless=headless, live=not headless, flags=game["chromium_flags"],

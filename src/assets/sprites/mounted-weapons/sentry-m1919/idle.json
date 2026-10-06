@@ -6,7 +6,11 @@
     "idle_cone_3_0": { "frame": { "x": 0, "y": 168, "w": 56, "h": 56 } },
     "idle_cone_4_0": { "frame": { "x": 0, "y": 224, "w": 56, "h": 56 } },
     "idle_cone_5_0": { "frame": { "x": 0, "y": 280, "w": 56, "h": 56 } },
-    "idle_cone_6_0": { "frame": { "x": 0, "y": 336, "w": 56, "h": 56 } }
+    "idle_cone_6_0": { "frame": { "x": 0, "y": 336, "w": 56, "h": 56 } },
+    "idle_cone_7_0": { "frame": { "x": 0, "y": 392, "w": 56, "h": 56 } },
+    "idle_cone_8_0": { "frame": { "x": 0, "y": 448, "w": 56, "h": 56 } },
+    "idle_cone_9_0": { "frame": { "x": 0, "y": 504, "w": 56, "h": 56 } },
+    "idle_cone_10_0": { "frame": { "x": 0, "y": 560, "w": 56, "h": 56 } }
   },
   "animations": {
     "idle_cone_0": ["idle_cone_0_0"],
@@ -15,11 +19,15 @@
     "idle_cone_3": ["idle_cone_3_0"],
     "idle_cone_4": ["idle_cone_4_0"],
     "idle_cone_5": ["idle_cone_5_0"],
-    "idle_cone_6": ["idle_cone_6_0"]
+    "idle_cone_6": ["idle_cone_6_0"],
+    "idle_cone_7": ["idle_cone_7_0"],
+    "idle_cone_8": ["idle_cone_8_0"],
+    "idle_cone_9": ["idle_cone_9_0"],
+    "idle_cone_10": ["idle_cone_10_0"]
   },
   "meta": {
     "image": "56x56-idle-sheet.png",
-    "size": { "w": 392, "h": 56 },
+    "size": { "w": 616, "h": 56 },
     "scale": 1,
     "fps": 1,
     "loop": true

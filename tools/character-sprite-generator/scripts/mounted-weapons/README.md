@@ -15,6 +15,23 @@ onto maps by `tools/seed-map-generator` (`CONFIG.mountedWeapons.types`).
 | `mounted-recoilless` | M40 106 mm recoilless rifle on a short tripod, spotting rifle, rounds crate |
 | `mounted-tank-turret` | a broken-down battle tank's pancake turret, long gun, commander's hatch; on `tank-hull` (see below) |
 
+## Full-turn guns vs stationary (coned) guns
+
+Pick one per weapon; it decides how many rows the art needs.
+
+- **Full-turn (the default, everything here):** the gun turns 360 on a turntable. Seven right-hand
+  rows (0, +-30, +-60, +-90 on screen) cover it; the game mirrors them for the left half, which
+  gives the twelve facings. Add nothing else.
+- **Stationary (coned):** the gun is fixed to a tripod or mount, placed facing one way, and only
+  swivels inside a cone (`_coneDegreeSize` + `_directionFacing` in `MountedWeaponRegistry.ts`). It
+  needs one row per traverse step across the **whole cone**, so a wider cone means more rows (the
+  M1919: 120 degree cone = 11 rows, -75..+75 on the tripod). Build it from `scripts/sentry-weapons/`,
+  not here. The seed-map-generator must also list it under `CONFIG.mountedWeapons.coned` so
+  placements get a `facing`.
+
+Which one a new weapon is is a design call (does the gunner pivot the whole mount, or only the
+barrel on a fixed post?). If it isn't clear from the request, ask the human.
+
 ## Scripts (run from the generator root)
 
 ```bash

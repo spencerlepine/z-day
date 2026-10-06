@@ -4,9 +4,9 @@
 # gunner can stand in one fixed spot behind the grips and the art never has to spin under him.
 #
 # THE SHEETS ARE FOUR-DIRECTIONAL (down / right / up, the game mirrors left) - the placement
-# facing. `traverse` is the cone: the gun (bone `top`) swung -45 to +45 degrees in 15 degree
-# steps, 7 frames per facing, frame 3 = straight ahead. `idle` is frame 3 alone. A game that
-# wants a 60 degree cone uses frames 1..5.
+# facing. `traverse` is the cone: the gun (bone `top`) swung -75 to +75 degrees in 15 degree
+# steps, 11 frames per facing, frame 5 = straight ahead. `idle` is the rest pose alone. A game that
+# wants a narrower cone uses the middle frames (a 60 degree cone on screen is -45..+45 here).
 #
 # THE GUNNER is NOT on the turret axis (unlike the mounted guns): he stands at `sentry.gunner`
 # (model metres, before `stylize`) behind the tripod, facing the gun's yaw. The preview script
@@ -28,7 +28,7 @@ stylize: [1.3, 1.3, 1.3]
 
 sentry:
   gunner: [-0.46, 0]      # where the player stands, model metres
-  cone: 45                # half-angle the art covers, degrees
+  cone: 75                # half-angle the art covers, degrees
   step: 15
 
 camera:
@@ -39,7 +39,7 @@ camera:
 
 output:
   sheet_name: "56x56-{anim}-sheet"
-  columns: 7
+  columns: 11
   required: [idle, traverse]
 
 materials:
@@ -87,6 +87,12 @@ parts:
     mat: black
     regions: [{where: "z > 0.84", mat: gun}]                 # top cover
     box: {c: [0.0, 0, 0.77], half: [0.21, 0.08, 0.085], radius: 0.015}
+  - name: drum                                              # a fat chamber housing, wider than the receiver so it reads past the gunner
+    bone: top
+    group: gun
+    mat: gun
+    regions: [{where: "x > 0.07", mat: black}]
+    cone: {a: [-0.1, 0, 0.77], b: [0.12, 0, 0.77], r1: 0.125, r2: 0.125}
   - {name: grip, bone: top, group: gun, mat: black,
      cone: {a: [-0.18, 0, 0.72], b: [-0.22, 0, 0.6], r1: 0.045, r2: 0.04}}
   - {name: buffer, bone: top, group: gun, mat: gun,
@@ -138,15 +144,15 @@ animations:
   traverse:
     fps: 8
     loop: false
-    frames: 7
+    frames: 11
     channels:
-      top.yaw: "-45 + 15*f"
-  fire:                      # 3 flash frames at each of the 7 cone steps: frame = flash*7 + step
+      top.yaw: "-75 + 15*f"
+  fire:                      # 3 flash frames at each of the 11 cone steps: frame = flash*11 + step
     fps: 24
     loop: false
-    frames: 21
+    frames: 33
     channels:
-      top.yaw: "-45 + 15*(f % 7)"
-      flash.scale: "seq(f // 7, [850, 1150, 500])"
-      flash.roll: "seq(f // 7, [0, 45, 0])"
+      top.yaw: "-75 + 15*(f % 11)"
+      flash.scale: "seq(f // 11, [850, 1150, 500])"
+      flash.roll: "seq(f // 11, [0, 45, 0])"
 

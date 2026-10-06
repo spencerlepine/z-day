@@ -41,6 +41,7 @@ materials:
   track: {ramp: tank_track}
   tread: {ramp: tank_tread, priority: 2}
   wheel: {ramp: tank_wheel, priority: 2}
+  rim:   {ramp: tank_track, priority: 2.5}
   ring:  {ramp: tactical_black, priority: 2}
   hole:  {color: nose, priority: 3}
   lamp:  {color: shine, priority: 3}
@@ -61,19 +62,49 @@ parts:
     group: tracks
     mat: track
     mirror: true
-    box: {c: [0.42, 1.0, 0.362], half: [2.17, 0.314, 0.362], radius: 0.17}
+    box: {c: [0.42, 1.0, 0.412], half: [2.17, 0.314, 0.312], radius: 0.17}
     regions:
-      - {where: "(y > 1.24) & (np.cos(x * 5.8 - 2.45) > 0.35) & (z > 0.12) & (z < 0.56)", mat: wheel}
+      # worn track belt: link pitch on the face, darker top and bottom runs
+      - {where: "(y > 1.24) & (z > 0.5) & (z < 0.6) & (np.sin(x * 21.5) > 0.2)", mat: tread}
       - {where: "(z > 0.63) & (np.sin(x * 21.5) > 0.4)", mat: tread}
+      # wheels are shaded into the flat track face: tyre, dark inner rim, hub
+      - {where: "(y > 1.28) & ((((x - -0.9) ** 2 + (z - 0.3) ** 2) < 0.0400) | (((x - -0.28) ** 2 + (z - 0.3) ** 2) < 0.0400) | (((x - 0.34) ** 2 + (z - 0.3) ** 2) < 0.0400) | (((x - 0.96) ** 2 + (z - 0.3) ** 2) < 0.0400) | (((x - 1.58) ** 2 + (z - 0.3) ** 2) < 0.0400) | (((x - -1.55) ** 2 + (z - 0.34) ** 2) < 0.0729) | (((x - 2.35) ** 2 + (z - 0.3) ** 2) < 0.0529))", mat: wheel}
+      - {where: "(y > 1.28) & ((((x - -0.9) ** 2 + (z - 0.3) ** 2) < 0.0154) | (((x - -0.28) ** 2 + (z - 0.3) ** 2) < 0.0154) | (((x - 0.34) ** 2 + (z - 0.3) ** 2) < 0.0154) | (((x - 0.96) ** 2 + (z - 0.3) ** 2) < 0.0154) | (((x - 1.58) ** 2 + (z - 0.3) ** 2) < 0.0154) | (((x - -1.55) ** 2 + (z - 0.34) ** 2) < 0.0280) | (((x - 2.35) ** 2 + (z - 0.3) ** 2) < 0.0203))", mat: rim}
+      - {where: "(y > 1.28) & ((((x - -0.9) ** 2 + (z - 0.3) ** 2) < 0.0025) | (((x - -0.28) ** 2 + (z - 0.3) ** 2) < 0.0025) | (((x - 0.34) ** 2 + (z - 0.3) ** 2) < 0.0025) | (((x - 0.96) ** 2 + (z - 0.3) ** 2) < 0.0025) | (((x - 1.58) ** 2 + (z - 0.3) ** 2) < 0.0025) | (((x - -1.55) ** 2 + (z - 0.34) ** 2) < 0.0046) | (((x - 2.35) ** 2 + (z - 0.3) ** 2) < 0.0033))", mat: wheel}
+  # ragged bottom edge: link blocks hanging below the belt at uneven depths, flush with the face
+  - {name: link_0, bone: root, group: tracks, mat: track, mirror: true,
+     box: {c: [-1.55, 1.0, 0.070], half: [0.14, 0.313, 0.070]}}
+  - {name: link_1, bone: root, group: tracks, mat: track, mirror: true,
+     box: {c: [-1.19, 1.0, 0.105], half: [0.14, 0.313, 0.035]}}
+  - {name: link_2, bone: root, group: tracks, mat: track, mirror: true,
+     box: {c: [-0.83, 1.0, 0.085], half: [0.14, 0.313, 0.055]}}
+  - {name: link_3, bone: root, group: tracks, mat: track, mirror: true,
+     box: {c: [-0.47, 1.0, 0.120], half: [0.14, 0.313, 0.020]}}
+  - {name: link_4, bone: root, group: tracks, mat: track, mirror: true,
+     box: {c: [-0.11, 1.0, 0.080], half: [0.14, 0.313, 0.060]}}
+  - {name: link_5, bone: root, group: tracks, mat: track, mirror: true,
+     box: {c: [0.25, 1.0, 0.110], half: [0.14, 0.313, 0.030]}}
+  - {name: link_6, bone: root, group: tracks, mat: track, mirror: true,
+     box: {c: [0.61, 1.0, 0.070], half: [0.14, 0.313, 0.070]}}
+  - {name: link_7, bone: root, group: tracks, mat: track, mirror: true,
+     box: {c: [0.97, 1.0, 0.095], half: [0.14, 0.313, 0.045]}}
+  - {name: link_8, bone: root, group: tracks, mat: track, mirror: true,
+     box: {c: [1.33, 1.0, 0.120], half: [0.14, 0.313, 0.020]}}
+  - {name: link_9, bone: root, group: tracks, mat: track, mirror: true,
+     box: {c: [1.69, 1.0, 0.085], half: [0.14, 0.313, 0.055]}}
+  - {name: link_10, bone: root, group: tracks, mat: track, mirror: true,
+     box: {c: [2.05, 1.0, 0.105], half: [0.14, 0.313, 0.035]}}
+  - {name: link_11, bone: root, group: tracks, mat: track, mirror: true,
+     box: {c: [2.41, 1.0, 0.075], half: [0.14, 0.313, 0.065]}}
 
   # --- hull: lower body between the tracks, fender deck over them, upper block, sloped glacis
   - {name: hull_low, bone: root, group: hull, mat: paint,
-     box: {c: [0.42, 0, 0.543], half: [2.05, 0.72, 0.24]}}
+     box: {c: [0.42, 0, 0.543], half: [2.05, 0.72, 0.24], radius: 0.1}}
   - name: deck
     bone: root
     group: hull
     mat: paint
-    box: {c: [0.42, 0, 0.772], half: [2.08, 1.3, 0.06], radius: 0.024}
+    box: {c: [0.42, 0, 0.772], half: [2.08, 1.3, 0.06], radius: 0.055}
     regions:
       - {where: "abs(y) > 1.18", mat: trim}
       - {where: "np.sin(x * 1.75 + 1.3) * np.sin(y * 2.7 + 4.0) > 0.8", mat: rust}
@@ -81,13 +112,13 @@ parts:
     bone: root
     group: hull
     mat: paint
-    box: {c: [0.24, 0, 0.917], half: [1.75, 0.94, 0.12], radius: 0.072}
+    box: {c: [0.24, 0, 0.917], half: [1.75, 0.94, 0.12], radius: 0.115}
     regions:
       # engine deck grille behind the ring, rust patches
       - {where: "(x < -0.95) & (x > -1.4) & (abs(y) < 0.62) & (np.sin(y * 30) > 0.2) & (z > 1.0)", mat: hole}
       - {where: "np.sin(x * 2.4 + 2.7) * np.sin(y * 2.2 + 4.6) > 0.8", mat: rust}
   - {name: glacis, bone: root, group: hull, mat: paint,
-     box: {c: [2.17, 0, 0.845], half: [0.3, 0.845, 0.072]}}
+     box: {c: [2.17, 0, 0.845], half: [0.3, 0.845, 0.072], radius: 0.065}}
 
   # --- turret ring: a dark collar on the upper deck, round the axis
   - {name: ring, bone: root, group: ring, mat: ring,

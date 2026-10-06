@@ -14,6 +14,7 @@ import { AiActor, CombatEntity } from '../Entity';
 import { randomInRange, rollWithPersonality } from './AiConfig';
 import { DOG_AI_CONFIG, DogType, DogTypeDef } from './DogTypes';
 import { StaminaPool } from '../traits/Stamina';
+import { TOOLTIP_TOP_INSET } from '../../systems/feedback/WorldTooltipSystem';
 
 /**
  * Dog AI states. IDLE is deliberately absent — the between-legs pause is folded into
@@ -96,6 +97,6 @@ export class Dog extends AiActor(CombatEntity) {
    * the prompt follows a dog that wanders while the player stands beside it.
    */
   tooltipAnchor(): { x: number; y: number } {
-    return { x: this.centerX, y: this.y - this.hitboxOffsetY };
+    return { x: this.centerX, y: this.y - this.hitboxOffsetY + TOOLTIP_TOP_INSET };
   }
 }

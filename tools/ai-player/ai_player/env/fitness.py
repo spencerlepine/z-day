@@ -4,7 +4,7 @@ minus weighted idle minutes.
 
 `EpisodeStats` is fed every step's observation and events and counts the terms the way the
 design fixes them: survival in world ticks only (menus and dialogs pause it), unique rooms per
-game, every hostile kill as 1, and items summed over `first_collection` pickups only.
+game, every hostile kill the player caused as 1 (dog and enemy-grenade kills excluded), and items summed over `first_collection` pickups only.
 
 Hiding and running laps in a safe room are what a pure survival score breeds, so two more terms
 push against them: unique (room, tile) cells stepped on, which a lap stops earning after one pass,
@@ -15,6 +15,9 @@ from __future__ import annotations
 
 from collections import Counter
 from dataclasses import dataclass, field
+
+# `enemy_killed` sources the player didn't cause: a dog's bite and an enemy's own grenade or fireball.
+NON_PLAYER_KILL_SOURCES = frozenset({"dog", "enemy_throw"})
 
 # Moving less than this far from where the player stood still counts as standing still.
 IDLE_RADIUS_TILES = 1.5
@@ -69,7 +72,8 @@ class EpisodeStats:
             if kind == "room_entered":
                 self.rooms.add(data["room_id"])
             elif kind == "enemy_killed":
-                self.kills += 1
+                if data["source"] not in NON_PLAYER_KILL_SOURCES:
+                    self.kills += 1
             elif kind == "item_picked_up" and data["first_collection"]:
                 self.items += data["count"]
             elif kind == "player_died":

@@ -3,26 +3,16 @@
 cd tools/ai-player
 uv sync
 uv run playwright install chromium chromium-headless-shell
-cd ../.. && npm run bootstrap:ai-training-build
-cp -r dist/. tools/ai-player/game-build/   
+
+cd ~/workplace/z-day && npm run bootstrap:ai-training-build
+cp -r dist/. tools/ai-player/game-build/
 ```
 
 ```bash
 # Continuous
-cd tools/ai-player
-while true; do uv run python -m ai_player train; [ $? -eq 130 ] && break; echo "restarting in 10s"; sleep 10; done
+cd  ~/workplace/z-day/tools/ai-player && while true; do uv run python -m ai_player train; [ $? -eq 130 ] && break; echo "restarting in 10s"; sleep 10; done
 
-cd tools/ai-player && uv run python -m ai_player record
-```
-
-```bash
-# Single
-cd tools/ai-player
-uv run python -m ai_player train
-
-# in second terminal
-uv run python -m ai_player record --once      # video of the newest saved generation
-uv run python -m ai_player promote            # copy the result into models/
+cd ~/workplace/z-day/tools/ai-player && uv run python -m ai_player record
 ```
 
 # AI player

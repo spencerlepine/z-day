@@ -24,6 +24,10 @@
  * HUD's own and follow the same rule. Both live in a layer above the frame rather than inside its
  * clipped screen, or the overhang would be cut off.
  *
+ * **A `_void` map is dark** while the player wears no light (`getLightRadius` is 0 — the same
+ * read `VoidDarkness` takes): the screen goes black and only the door markers stay — no terrain,
+ * player dot, blips, dogs or boss. Diffed every frame, so equipping goggles relights it at once.
+ *
  * The bezel is the shared `.ui-map-frame` (COMPACT), the same bunker plate family as the full-screen
  * map's LARGE frame.
  *
@@ -109,6 +113,9 @@ export class MinimapHUD {
   private sampler = new RadarSampler(player, MINIMAP_RADAR_RANGE_TILES, MINIMAP_RADAR_SWEEP_INTERVAL);
   /** The map the terrain canvas currently holds, so a stale async decode can tell it lost. */
   private mapId = '';
+  /** Whether the current map is `_void`, and whether it is dark right now (no night vision). */
+  private isVoid = false;
+  private dark = false;
   /**
    * Kept apart: the game loop's intent, and whether the radar collectible is found. The unlock
    * doesn't hide anything — it only switches radar mode on.
@@ -167,6 +174,15 @@ export class MinimapHUD {
          */
         #hud-minimap .ui-map-frame__screen {
           background: var(--ui-minimap-no-data);
+        }
+        /* A _void map without night vision: nothing but the door markers above the frame. */
+        #hud-minimap.minimap-dark .ui-map-frame__screen {
+          background: var(--ui-bg-black);
+        }
+        #hud-minimap.minimap-dark .minimap-terrain,
+        #hud-minimap.minimap-dark .minimap-player,
+        #hud-minimap.minimap-dark .minimap-layer {
+          visibility: hidden;
         }
         /*
          * Exactly over the screen but outside the frame's clip, so a pin centred on the screen's
@@ -327,8 +343,9 @@ ${bunkerBevelCss('#hud-minimap .minimap-radar-icon', { chamfer: 2, frame: 1, pos
    * Re-initialises for a new map. Called from each place `index.ts` populates a chunk (boot,
    * resume, door transition), rather than by polling `currentMap` every frame.
    */
-  setMap(mapId: string) {
+  setMap(mapId: string, isVoid = false) {
     this.mapId = mapId;
+    this.isVoid = isVoid;
     this.terrain.style.display = 'none';
     // Every latched contact and every door marker belongs to the map just left.
     this.sampler.clear();
@@ -373,6 +390,13 @@ ${bunkerBevelCss('#hud-minimap .minimap-radar-icon', { chamfer: 2, frame: 1, pos
     if (unlocked !== this.radarUnlocked) {
       this.radarUnlocked = unlocked;
       this.applyRadarMode();
+    }
+
+    const dark = this.isVoid && gameStore.getState().getLightRadius() === 0;
+    if (dark !== this.dark) {
+      this.dark = dark;
+      this.container.classList.toggle('minimap-dark', dark);
+      this.markers.setDoorsOnly(dark);
     }
 
     // Hoisted: `player` is a façade over the store, so each read is a store read.

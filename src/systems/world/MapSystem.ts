@@ -134,6 +134,11 @@ export interface MapChunk {
    * Defaults to false when absent, so overworld chunks need not declare it.
    */
   indoor?: boolean;
+  /**
+   * Pitch dark (the sewers): `VoidDarkness` blacks out all but a small circle around the player,
+   * widened by worn `_lightRadius` gear. Set by the map generator's `networks.<name>._void`.
+   */
+  _void?: boolean;
   /** Cutscene to play once when this map is entered, before the location card appears. */
   cutscene?: StorySceneId;
   spawnX: number;

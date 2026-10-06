@@ -1,22 +1,38 @@
 ## Ideas
 
+**In Progress**
+
 **Need** 
+-> the sprite art for some door/ladders/hatches are not matching going up/down. There's a little ladder in the middle of the square, it doesn't really show it going UP through the ceiling
+-> need to replace the boilerplate gray door sprite
 
 **Want**
+->  Proposal: add a MATERIAL value to the end of the AI contract's item categories (ItemCategoryContract in src/contract/Categories.ts). Items with the _material metadata flag (scrap metal, nails, wooden planks, the circuit and logic boards, the control modules, the vinyl record) would map to it instead of the temporary tool mapping in ContractContent.ts. This breaks the frozen AI schema: it needs a schema_version bump from 1 to 2, edits to the frozen meta.test.ts and categories.test.ts, and an updated Python fixture, and because the AI encoder's input layout grows, already-trained models must be retrained.
+-> Door bug: we enter a south-facing door, and we spawn in north portion of a room. Hatches/ladders for vertical doors this works fine. but for same-level floor plans, that's nto how real life works. It needs to always spawn in the south part of a room. Fix the map generation to be smarter integration for doors, where they logically line up for the horizontal transitions. Veritcal up/down transitions don't matter - don't worry about that.
+-> Item sprite pipeline -> they need a color pallete like other art, but they need a bit more contrast. They in-game art like world objects (trees, ground, etc) all follow one style, and lootDropItems/inventory items might need slightly more contrast. They can allow follow an art style and have black outlines sometimes (MAYBE?), but they have a slightly different color pallete
+  -> the sizing is all of and different pixel art sizes (24x24, 32x, all randomly ai-generated)
+  -> some art is good, just need to resize it a bit
+  -> some art isn't good, need to redraw it completely
+  -> some art is good but has bad coloring, not enough contract and all too similar green/grunge style
+  -> make a pipeline like object-tile-generator? AI makes the 3d models and iterates, then just run the python to build tilesheet art and import in game. Player just comes in and provides an idea to the AI, which translates it into a 3d model. We can go through and use this to recreate ANY art piece in our game. I'll just go through one-by-one and improve the art as needed. We don't need to migrate the entire item asset pack yet.
+-> stronger batteyr to keep night vis alive? early game battery runs out! "Power Pack"
+-> Knock-back effect for some weapons
+-> Movement buffer? Add really tiny cooldown so it's not as rigid, it keeps moving for 0.1s before stopping?
 -> New weapon 3d model: Big Sentry/Turret with stationary base! Doesn't rotate when we rotate weapon
   -> maybe like sentry, it's only designed to face one way with cone, not 360 turntable.
--> Humvee mountable turret (shows head like cupola)
-  -> Need better humvee art first..
+-> Humvee
+  -> Finalize Humvee art
+  -> Create variation with JUST the hull, and second model for mountable turret (shows head like cupola)
+  -> Game can spawn static humvee, OR mountable humvee
 -> Finish Multiplayer Feature: /home/spenlep/workplace/z-day/.dev/features/MULTIPLAYER-PHASE-2.md
 -> Lock in feature? Stays facing enemy during a battle
 -> Ground spikes feature (holes, then spikes come out when you walk over it, with tiny delay)
--> Knock-back effect for some weapons
--> Concrete sidewalks
--> UI Improvement: on mounted gun, show AMMO count, and show temperature thermometer, on left bottom corner of UI!! Little ammo bullet icon (bullet type?!), with number OR infinity symbol
+-> New ground tile: Concrete sidewalks
+-> Mounted Gun HUD
+  -> UI Improvement: on mounted gun, show AMMO count, and show temperature thermometer, on left bottom corner of UI!! Little ammo bullet icon (bullet type?!), with number OR infinity symbol
 -> Improved buildings, not always HARD edge corners..
 -> Open Garage doors should act as interactable doors too, (it's weird to have a small door next to a big opening in a building). This only applies to buildings that have a garage AND existing door. Not EVERY garage needs to be a door. So basically, existing front entrances have 2 doors now
 - Missing gameplay mechanics: radiation damage, the chem-suit item, keys or crowbars for grate gates, cave-ins blocking the way, usable turrets, traps, moving platforms and closing boss doors are all art only. The checklist's darkness and locked-door items cover part of this and are still [TODO].
--> Night vision item and _void areas?
 -> Some overworld areas can only be reached THROUGH indoor rooms, like tunnels between areas
 -> Puzzles, for small rewards and secret areas..
   -> interactables state system?
@@ -50,14 +66,13 @@
     -> the waist-high metal fence on ledge, big drop (industrial factory, like silo)
 - Trains biome
 - Weapon: Tear gas (cloud of gas), poision effect de-buff
+- Weapon: Smoke Grenade - blurs the vision of enemies!!!!
+- HOLD down shoot key to throw weapons further, short press throws it close
 - More in-game VFX (combat, movement, dash, smashes, breaking items)
 - Big Feature: repairing items with material (radar/radio), like minor crafting?
   -> repair generators, doors, machines, to unlock new parts of the map!
   -> static objects can have "inventories"??
     -> that would solve the infinite ammo bug with mountable weapons, maybe they have inventory with ammo, we can reload them, but it runs out.. we don't store ALL inventories in game-store, we only do a one-time generation when the player OPENS it. That way, we only have to store this inventory in gameStore additive, and we don't have to calculate all inventories at build-time.
-- Spawn logic
-  -> need to adjust the spawn rates per room? Indoor small rooms should not have many zombies spawn in small space. And it shouldn't calculate TOTAL mob count for an entire room globally, since large rooms can spawn them really far from player, and player can wander without many zombies. We need a simple system that spawns them in good locations for decent gameplay, and it's also slightly based on difficulty rating of a room. Maybe spawn rates don't vary as much, but difficulty determines the *type* of mobs that spawn, harder zone = stronger mobs.
-  -> audit how the boss currently spawns, is that a good implementation?
 - Feature: farms??
 -> Improve build mode:
   - make it much easier to place/pick up placeables..

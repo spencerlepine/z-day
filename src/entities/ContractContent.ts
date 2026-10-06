@@ -55,8 +55,9 @@ export function itemContractCategoryOf(itemId: string): ItemCategoryContract {
   if (!def) return ItemCategoryContract.NONE;
   const f = unlockFacts();
   return itemContractCategory(def, {
-    isKey: f.keys.has(itemId),
-    isUnlockTool: f.tools.has(itemId),
+    isKey: f.keys.has(itemId) || def.metadata?._isKey === true,
+    // `_material` rides on `tool`: the contract has no material category yet.
+    isUnlockTool: f.tools.has(itemId) || def.metadata?._material === true,
     isAmmo: f.ammo.has(itemId),
     healsOverTime: def.metadata?._buff?.type === BuffType.REGENERATION,
   });

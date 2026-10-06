@@ -610,6 +610,7 @@ export function generateNetworkRoom(spec, budget) {
     tileSize: 16,
     difficulty: spec.difficulty,
     indoor: true,
+    ...(cfg._void ? { _void: true } : {}),
     spawnX: spawn.x,
     spawnY: spawn.y,
     tilesets: withExtSheets([...skinned.sheets, ...sheets]),

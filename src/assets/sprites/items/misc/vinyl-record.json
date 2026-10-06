@@ -1,0 +1,15 @@
+{
+  "image": "/sprites/items/misc/vinyl-record.png",
+  "size": {
+    "w": 128,
+    "h": 128
+  },
+  "frames": {
+    "vinyl-record": {
+      "x": 0,
+      "y": 0,
+      "w": 128,
+      "h": 128
+    }
+  }
+}

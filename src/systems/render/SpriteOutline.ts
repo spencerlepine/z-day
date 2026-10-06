@@ -23,6 +23,9 @@
  */
 import { CanvasSource, Rectangle, Texture } from 'pixi.js';
 
+/** The rim colour for every highlight outline in the game (interactables, loot, mountable guns, tameable dogs, beds): bright, but a notch off pure white. */
+export const OUTLINE_COLOR = 0xf2f2f2;
+
 /** Longest side, in texels, the silhouette is traced at. Larger art is downsampled to it first. */
 const TRACE_MAX_SIZE = 128;
 

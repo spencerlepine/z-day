@@ -24,6 +24,7 @@ import { AreaType, ContainerSite, ContainerType } from '../vocabulary.mjs';
 // key joins the network of that key already built rather than a new one (`joinSharedNetwork`, `networks['vent-crawl']`).
 // `arena` ({ size: { w, h }, node?, bands: [{ zone, depth }], core, round? }) blows one node out into a big banded room
 // (`networks['boss-lair']`).
+// `_void` marks the level pitch dark: written onto its map as `_void: true`, for the game to black out without night vision.
 export const networks = {
   seedSalt: 0x4E7A0,
   // The sewers under downtown (`bunkerTemplates.sewers`, a manhole straight in from each of its chunks): sewer-brick
@@ -35,6 +36,7 @@ export const networks = {
   // water main along whole tunnel walls (`strips`), dripping pipe stubs, slime, storm-drain outfalls, barred culverts
   // (locked, pried open when ransacked), rungs up an old shaft, SD section stencils (one always pinned).
   sewers: {
+    _void: true,
     material: { 'sewer-brick': 0.55, 'sewer-brick-arch': 0.45 },
     grid: { cols: 5, rows: 4 },
     spacing: 10,
@@ -82,6 +84,7 @@ export const networks = {
   // stash alcoves), the maintenance room off a tunnel. Mostly the old barrel vault (`sewer-brick-arch`), slimier, more
   // barred culverts and breaches, the grate-gate jambs and water main as upstairs, ML section stencils.
   'sewers-main': {
+    _void: true,
     material: { 'sewer-brick-arch': 0.75, 'sewer-brick': 0.25 },
     grid: { cols: 5, rows: 4 },
     spacing: 11,
@@ -157,6 +160,7 @@ export const networks = {
   // now and then an open sludge channel; valve-station junctions, maintenance alcoves, the chem-suit pickup.
   // `levels`: a bulkhead doorway on into the Level 4 boss lair, the one lair Level 3 also reaches (`shared`).
   'sludge-galleries': {
+    _void: true,
     material: { 'tunnel-rock': 0.6, 'bunker-concrete': 0.3, 'bunker-steel': 0.1 },
     grid: { cols: 6, rows: 3 },
     spacing: 10,
@@ -470,6 +474,7 @@ export const networks = {
   // the junctions, caved-in dead-end alcoves; the powder magazine behind a wooden door; a dug ladder hole down to
   // the lower gallery (`mine-deep`).
   mine: {
+    _void: true,
     material: 'mine-rock',
     grid: { cols: 4, rows: 3 },
     spacing: 10,
@@ -511,6 +516,7 @@ export const networks = {
   // another way up). Tight 3x3 junctions where ducts cross, 1-wide dead-end stubs holding the crawler's bones and stashes,
   // see-through vent grates in the duct floors, fan units in the duct walls. Skins dusty / fouled / breached.
   'vent-crawl': {
+    _void: true,
     material: 'duct-steel',
     grid: { cols: 6, rows: 4 },
     spacing: 8,
@@ -551,6 +557,7 @@ export const networks = {
   // collapsed — flooded strips down some 3-wide tunnels, broken timbers, more cave-ins and the miners who didn't
   // make it out, richer ore.
   'mine-deep': {
+    _void: true,
     material: 'mine-rock',
     grid: { cols: 3, rows: 3 },
     spacing: 10,

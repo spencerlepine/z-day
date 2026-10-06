@@ -1,0 +1,15 @@
+{
+  "image": "/sprites/items/misc/motor-control-module.png",
+  "size": {
+    "w": 128,
+    "h": 128
+  },
+  "frames": {
+    "motor-control-module": {
+      "x": 0,
+      "y": 0,
+      "w": 128,
+      "h": 128
+    }
+  }
+}

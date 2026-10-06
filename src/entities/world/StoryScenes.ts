@@ -43,6 +43,9 @@ export enum StorySceneId {
   FOUND_VAULT_DOOR_KEY = 'foundVaultDoorKey',
   FOUND_WAREHOUSE_DOOR_KEY = 'foundWarehouseDoorKey',
   FOUND_LAB_DOOR_KEY = 'foundLabDoorKey',
+  FOUND_HOSPITAL_DOOR_KEY = 'foundHospitalDoorKey',
+  FOUND_POWER_PLANT_DOOR_KEY = 'foundPowerPlantDoorKey',
+  FOUND_BIOLAB_DOOR_KEY = 'foundBiolabDoorKey',
 
   // --- Legendary finds. One per Legendary-tier weapon, named on its `_cutscene`. ---
   // The same reward ceremony as a collectible's, on the legendary plate. A weapon is NOT a
@@ -154,8 +157,11 @@ const FOUND_ITEM_CUTSCENES: Partial<Record<StorySceneId, CutsceneDef>> = Object.
       [StorySceneId.FOUND_RADAR, 'Radar', '/sprites/items/16x16-placeholder-image-sprite.png', true],
       [StorySceneId.FOUND_DOOR_KEY, 'Door Key', '/sprites/items/misc/door-key.png', false],
       [StorySceneId.FOUND_VAULT_DOOR_KEY, 'Vault Door Key', '/sprites/items/misc/door-key.png', false],
-      [StorySceneId.FOUND_WAREHOUSE_DOOR_KEY, 'Warehouse Door Key', '/sprites/items/misc/door-key.png', false],
-      [StorySceneId.FOUND_LAB_DOOR_KEY, 'Lab Door Key', '/sprites/items/misc/door-key.png', true],
+      [StorySceneId.FOUND_WAREHOUSE_DOOR_KEY, 'Warehouse Door Key', '/sprites/items/misc/door-key-warehouse.png', false],
+      [StorySceneId.FOUND_LAB_DOOR_KEY, 'Lab Door Key', '/sprites/items/misc/door-key-lab.png', true],
+      [StorySceneId.FOUND_HOSPITAL_DOOR_KEY, 'Hospital Door Key', '/sprites/items/misc/door-key-hospital.png', false],
+      [StorySceneId.FOUND_POWER_PLANT_DOOR_KEY, 'Power Plant Door Key', '/sprites/items/misc/door-key-power-plant.png', false],
+      [StorySceneId.FOUND_BIOLAB_DOOR_KEY, 'Biolab Door Key', '/sprites/items/misc/door-key-biolab.png', true],
       [StorySceneId.FOUND_DEAGLE, 'Desert Eagle', '/sprites/items/projectile-weapons/deagle.png', true],
     ] as const
   ).map(([id, name, fgImage, legendary]) => [

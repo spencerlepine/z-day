@@ -28,7 +28,7 @@ import { CollisionWorld } from '../../components/CollisionWorld';
 import { Action, Input } from '../../components/Input';
 import { AABB, Physics } from '../../components/Physics';
 import { debugRuntime, TILE_SIZE } from '../../constants';
-import { createOutlineTexture } from '../render/SpriteOutline';
+import { createOutlineTexture, OUTLINE_COLOR } from '../render/SpriteOutline';
 import { ActorKind } from '../../entities/actors/ActorCollision';
 import { randomInRange } from '../../entities/actors/AiConfig';
 import { Dog, DogState } from '../../entities/actors/Dog';
@@ -154,7 +154,7 @@ const HEALTH_BAR_GAP = 1;
  * The white rim drawn around the dog the player could tame right now — the same cue as a chest's
  * highlight, traced from the art's alpha at runtime (see SpriteOutline). One art pixel thick.
  */
-const TAME_OUTLINE_COLOR = 0xffffff;
+const TAME_OUTLINE_COLOR = OUTLINE_COLOR;
 
 /** zIndex fraction that sorts the tame outline just behind its own dog's sprite. */
 const TAME_OUTLINE_DEPTH_BIAS = -0.25;

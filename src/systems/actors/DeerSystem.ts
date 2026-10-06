@@ -28,6 +28,7 @@ import { Camera } from '../../components/Camera';
 import { CollisionWorld } from '../../components/CollisionWorld';
 import { AABB } from '../../components/Physics';
 import { debugRuntime, TILE_SIZE } from '../../constants';
+import { ActorKind } from '../../entities/actors/ActorCollision';
 import { Direction } from '../../entities/Direction';
 import { type FleeSearchConfig, randomInRange } from '../../entities/actors/AiConfig';
 import { Deer, DeerState } from '../../entities/actors/Deer';
@@ -73,6 +74,7 @@ import { BLOOD_CHANCE, type BloodSystem } from '../feedback/BloodSystem';
 import type { DamageNumberSystem } from '../feedback/DamageNumberSystem';
 import type { DeathAnimationSystem } from '../feedback/DeathAnimationSystem';
 import { MapChunk, MapSystem } from '../world/MapSystem';
+import type { MobSave } from '../../state/globalStore';
 import { SoundSystem } from '../audio/SoundSystem';
 import { ContractEventType, emit } from '../../contract/Events';
 
@@ -192,9 +194,10 @@ export class DeerSystem {
 
   /**
    * Clears any existing deer and rolls this chunk's herd. The one choke point for populating a
-   * chunk, as on every actor system. Outdoor maps with forest floor only.
+   * chunk, as on every actor system. Outdoor maps with forest floor only. A `saved` room snapshot
+   * replaces the roll — see `RoomMobSnapshots`.
    */
-  spawnForChunk(chunk: MapChunk) {
+  spawnForChunk(chunk: MapChunk, saved: readonly MobSave[] | null = null) {
     this.clearAll();
     if (!this.assetsLoaded || chunk.indoor) return;
 
@@ -203,6 +206,14 @@ export class DeerSystem {
     // clearance tests would dodge the previous map's crates.
     this.collisionWorld.refresh();
 
+    if (saved) {
+      for (const mob of saved) {
+        if (mob.kind !== ActorKind.DEER || !DEER_TYPES[mob.type as DeerType]) continue;
+        const deer = this.spawnSingleDeer(mob.type as DeerType, mob.x, mob.y);
+        if (mob.health !== null) deer.health = mob.health;
+      }
+      return;
+    }
     const forest = this.mapSystem.getForestMask(chunk);
     const field = spawnFieldFor(this.mapSystem, this.collisionWorld, chunk);
     const forestField = { ...field, openTiles: field.openTiles.filter((t) => forest[t.row * chunk.width + t.col]) };
@@ -278,6 +289,11 @@ export class DeerSystem {
     for (const deer of this.deer) this.destroyDisplay(deer);
     this.deer = [];
     this.currentChunkRef = null;
+  }
+
+  /** Every deer as a room snapshot entry. */
+  snapshotMobs(): MobSave[] {
+    return this.deer.map((d) => ({ kind: ActorKind.DEER, type: d.typeName, x: d.x, y: d.y, health: d.health }));
   }
 
   /** Every live deer. Read-only view for hit tests; `deer` stays private. */

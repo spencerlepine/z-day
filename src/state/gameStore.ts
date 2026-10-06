@@ -1,13 +1,21 @@
 /**
- * Game State Store — vanilla Zustand persisted to IndexedDB.
+ * Player State Store — vanilla Zustand persisted to IndexedDB.
  *
- * This is the single source of truth for everything that survives a reload:
- * health, inventory, equipment, position, and per-map world mutations. Systems read
+ * This is the single source of truth for everything *player-private* that survives a
+ * reload: health, inventory, equipment, position, progression, settings. Systems read
  * it every frame rather than holding their own copies.
  *
- * Persisted under key "rpg-game-state"; rehydrates automatically on page load.
- * Because rehydration is async, index.ts waits for it before showing the title
- * screen so save detection is accurate.
+ * **The save is sharded in two** (see .dev/features/MULTIPLAYER-IDEA.md): shared-world
+ * state — time, ground loot, chest contents, object damage, mob snapshots, bosses,
+ * player presence — lives in `globalStore` (its own IndexedDB key), which is the schema
+ * contract for the future multiplayer world. Anything a second player would have to
+ * agree on belongs there, not here. In single player the two stores are simply the two
+ * halves of the one save, cleared and imported together.
+ *
+ * Persisted under key "rpg-game-state:<saveSlotId>" (see saveSlotStorage.ts); rehydrates
+ * automatically on page load.
+ * Because rehydration is async, index.ts waits for it (and the global store) before
+ * showing the title screen so save detection is accurate.
  *
  * Health System:
  *  - Clamped between 0 and maxHealth
@@ -18,16 +26,12 @@
  * Inventory:
  *  - Stackable items share a slot up to maxStack
  *  - Player always starts with a crowbar
- *
- * World mutations are stored per map id, keyed by the interactable's map-unique
- * `id`, and only for objects that have changed — anything absent is INTACT.
  */
-import { createJSONStorage, persist } from 'zustand/middleware';
+import { persist } from 'zustand/middleware';
 import { createStore } from 'zustand/vanilla';
 import { DEBUG_MODE, GAME_VERSION } from '../constants';
 import { MAX_TAMED_DOGS } from '../entities/actors/DogTypes';
 import { type BuffRecord, playerBuffs } from '../entities/traits/Buffs';
-import { GROUND_ITEM_LIFETIME } from '../entities/items/GroundItem';
 import { type DebuffRecord, playerDebuffs } from '../entities/traits/Debuffs';
 import { EquipType, getItemCutscene, getStatMultiplier, isCollectible, ITEM_REGISTRY, ItemId, NEUTRAL_MULTIPLIER, Rarity, StatMultiplier } from '../entities/items/ItemRegistry';
 import type { StorySceneId } from '../entities/world/StoryScenes';
@@ -35,8 +39,8 @@ import type { EnemyType } from '../entities/actors/EnemyTypes';
 import { CATEGORY_SORT_ORDER, ItemCategory } from '../entities/items/ItemCategory';
 import { RARITY_SORT_ORDER } from '../entities/items/Rarity';
 import { PLAYER_INITIAL_HUNGER, PLAYER_MAX_HUNGER, PLAYER_SPRINT, PLAYER_STATS } from '../entities/actors/PlayerConfig';
-import { indexedDBStorage, memoryStorage } from './indexedDBStorage';
-import { scriptDriven } from '../RunMode';
+import { saveSlotPersistOptions } from './saveSlotStorage';
+import { globalStore, LOCAL_PLAYER_ID } from './globalStore';
 import { MapObjectState } from '../entities/world/MapObjectState';
 import { EquipSlot, PickupSource } from '../contract/Categories';
 import { ContractEventType, emit } from '../contract/Events';
@@ -185,9 +189,6 @@ function isSlotBarItem(itemId: string): boolean {
     || meta?._placeable === true;
 }
 
-/** Durability fraction at or below which an object renders as DAMAGED. */
-const DAMAGED_DURABILITY_THRESHOLD = 0.5;
-
 // --- DEV TESTING: initial game state ---
 // Edit this single block to change what a fresh game looks like under DEBUG_MODE.
 // Applied only when DEBUG_MODE is true; a fresh game otherwise starts truly empty, so AI
@@ -264,8 +265,6 @@ export function freshDefaultState() {
     hunger: PLAYER_INITIAL_HUNGER,
     maxHunger: PLAYER_MAX_HUNGER,
     currentMap: '001_overworld', // TODO-DEV-TESTING
-    timeOfDay: 0.32, // morning — see LIGHTING_CYCLE in LightingConfig.ts
-    worldClock: 0,
     playerPosition: { x: 880, y: 768 }, // spawnX:55 * 16, spawnY:48 * 16 from 001_overworld.json
     inventory: (DEBUG_MODE ? DEV_INITIAL_INVENTORY.map((s) => ({ ...s })) : []) as InventoryGrid,
     equippedSlots: DEBUG_MODE ? [...DEV_INITIAL_EQUIPPED] : normalizeSlots([], 0).equippedSlots,
@@ -277,15 +276,8 @@ export function freshDefaultState() {
     lastSaveTimestamp: null as number | null,
     visitedLocations: {} as Record<string, boolean>,
     traversedPassages: {} as Record<string, boolean>,
-    placedObjects: {} as Record<string, PlacedObject[]>,
-    mapObjectDurabilities: {} as Record<string, Record<string, number>>,
-    mapObjectStates: {} as Record<string, Record<string, MapObjectState>>,
-    chestContents: {} as Record<string, Record<string, InventoryGrid>>,
     dogs: [] as DogSave[],
-    defeatedBosses: {} as Record<string, boolean>,
-    bossHealth: {} as Record<string, number>,
     discoveredEnemies: [] as EnemyType[],
-    groundItems: {} as Record<string, GroundItemSave[]>,
     mapDiscovery: { worldId: '', cells: '' } as MapDiscoverySave,
     activeBuffs: [] as BuffRecord[],
     activeDebuffs: [] as DebuffRecord[],
@@ -328,31 +320,6 @@ export interface DogSave {
   tameDate: number;
 }
 
-/**
- * A dropped item lying on the ground, as persisted — see `groundItems`.
- *
- * `spawnedAt` is a world-clock stamp (`getWorldClock()`, seconds of live simulation), not a
- * countdown: the live `GroundItem` ticks its own `dt`-driven lifetime, and this record only has to
- * answer "how much of the 30s is left?" on re-entering the map or after a reload. Saves from before
- * the world clock hold `Date.now()` milliseconds here, far ahead of it; those read as spawned now.
- */
-export interface GroundItemSave {
-  /** Matches the live `GroundItem.id`, so a pickup can retire exactly this record. */
-  id: string;
-  itemId: string;
-  quantity: number;
-  x: number;
-  y: number;
-  spawnedAt: number;
-}
-
-export interface PlacedObject {
-  itemId: string;
-  mapId: string;
-  tileX: number;
-  tileY: number;
-}
-
 export { MapObjectState };
 
 export interface GameState {
@@ -376,20 +343,6 @@ export interface GameState {
    */
   maxHunger: number;
   currentMap: string;
-  /**
-   * The day/night clock, a 0..1 fraction of a day (0 = midnight, 0.5 = noon). Persisted so a
-   * reload resumes at the same hour. `LightingSystem` owns the live clock and writes here only
-   * when it crosses one of `TIME_PERSIST_BUCKETS` boundaries — never per frame, since this is
-   * IndexedDB. Purely visual: nothing in gameplay reads it.
-   */
-  timeOfDay: number;
-  /**
-   * Seconds of live world simulation this game has run — what a ground item's `spawnedAt` is
-   * stamped from. The live clock is `getWorldClock()`; this persisted copy is written only beside
-   * writes that happen anyway (a time-of-day bucket, a ground-item batch), so after a reload the
-   * clock can resume up to one bucket behind, which only lengthens a dropped item's life.
-   */
-  worldClock: number;
   playerPosition: { x: number; y: number };
   inventory: InventoryGrid;
   equippedSlots: (string | null)[];
@@ -416,50 +369,11 @@ export interface GameState {
    * Sparse: absent means undiscovered.
    */
   traversedPassages: Record<string, boolean>;
-  placedObjects: Record<string, PlacedObject[]>;
-  mapObjectDurabilities: Record<string, Record<string, number>>;
-  mapObjectStates: Record<string, Record<string, MapObjectState>>;
-  /**
-   * What is inside every chest the player has opened, keyed exactly like `mapObjectStates` —
-   * map id, then the interactable's map-unique `id`. Never by `x`/`y`: a coordinate key would be
-   * a second identity for an object that already has one, free to drift from it.
-   *
-   * **Sparse, and the absence is load-bearing.** No entry at all means "never opened, loot not yet
-   * rolled" — that is the distinction that lets a chest roll its `lootTable` lazily on first open
-   * and then *never* roll again, so an emptied chest persists as empty rather than refilling. An
-   * open chest the player took everything from is an entry holding a grid of nulls.
-   *
-   * Each grid is **positional exactly like the player's** (see `InventoryGrid`): taking the last of
-   * a stack leaves a `null` hole, so nothing slides under the cursor. A deposit fills the lowest
-   * free slot, which is the same rule `addToInventory` follows.
-   *
-   * The slot count is **not** here — it is `chestSlots` on the def, so a chest that grows does not
-   * need a migration. Writes happen on a transfer and on the first-open roll only, never per frame.
-   */
-  chestContents: Record<string, Record<string, InventoryGrid>>;
   /**
    * Tamed dogs. 0 or 1 entry today — `MAX_TAMED_DOGS` caps it. The array shape is
    * deliberate: raising that cap must not require another persist migration.
    */
   dogs: DogSave[];
-  /**
-   * Bosses the player has killed, keyed by the boss's map-unique id (`MapBoss.id`). Sparse,
-   * like `mapObjectStates`: absence means "not defeated", so nothing is written until a boss
-   * actually dies and a fresh save starts with an empty record.
-   *
-   * A defeated boss never respawns — `EnemySystem.spawnBoss` skips it on every later entry.
-   */
-  defeatedBosses: Record<string, boolean>;
-  /**
-   * A boss's current health, keyed the same way. **The store is authoritative across a map
-   * transition; the entity is authoritative during the fight** — the boss's `health` field is
-   * where the combat math happens, and this record is written back from it on damage, on each
-   * auto-heal tick, and on leaving the map. Absence means "full health, never engaged".
-   *
-   * The point is that walking out mid-fight cannot reset the bar: `spawnBoss` seeds the
-   * entity's health from here rather than from the type's `stats.health`.
-   */
-  bossHealth: Record<string, number>;
   /**
    * Every enemy type the player has killed at least once, **in order of first kill** — the
    * Monsterdex tab draws one card per entry, top to bottom. Append-only: never sorted, never
@@ -486,19 +400,6 @@ export interface GameState {
    * permanently — there is no migration path to undo one if it did.
    */
   /**
-   * Items lying on the ground, keyed by map id — so a refresh doesn't quietly delete the loot a
-   * kill just dropped. Sparse like `mapObjectStates`: a map with nothing on its floor has no key.
-   *
-   * **Writes are batched and expiry is swept lazily.** `ItemSystem` accumulates a frame's spawns
-   * and records them in one `recordGroundItems` call (a loot roll is several drops in a single
-   * frame), and that same write is where every map's expired records are pruned — nothing is
-   * written when a drop despawns on its own, since a stale record is already inert: its remaining
-   * lifetime is negative, so `spawnForChunk` skips it. A pickup *is* written back immediately
-   * (`removeGroundItem`), because a record outliving the item it describes would let a refresh
-   * duplicate looted gear.
-   */
-  groundItems: Record<string, GroundItemSave[]>;
-  /**
    * The uncovered part of the full-screen map (see `MapDiscoverySave`). Empty on a fresh save, and
    * written only when the player uncovers a new cell — never per frame, since the store is IndexedDB.
    */
@@ -513,7 +414,7 @@ export interface GameState {
   activeDebuffs: DebuffRecord[];
   /**
    * Story scenes the player has watched all the way through, keyed by `StorySceneId`. Sparse
-   * like `defeatedBosses`: absence means "never played", so a fresh save starts empty and
+   * like `visitedLocations`: absence means "never played", so a fresh save starts empty and
    * nothing is written until a scene actually finishes.
    *
    * **Recorded when the player chooses to be done** — reaching the last slide or pressing Skip,
@@ -569,7 +470,6 @@ export interface GameState {
   resetInventoryDev: () => void;
   updatePosition: (coords: { x: number; y: number }) => void;
   setCurrentMap: (mapId: string) => void;
-  setTimeOfDay: (t: number) => void;
   equipToSlot: (itemId: string) => void;
   autoEquipToSlot: (itemId: string) => boolean;
   unequipSlot: (slotIndex: number) => void;
@@ -598,32 +498,22 @@ export interface GameState {
   isPassageTraversed: (mapIdA: string, mapIdB: string) => boolean;
   setMapDiscovery: (discovery: MapDiscoverySave) => void;
   isLocationVisited: (mapId: string) => boolean;
-  placeObject: (obj: PlacedObject) => void;
-  removeObject: (mapId: string, tileX: number, tileY: number) => void;
-  getPlacedObjectsForMap: (mapId: string) => PlacedObject[];
-  recordGroundItems: (mapId: string, items: GroundItemSave[]) => void;
-  removeGroundItem: (mapId: string, id: string) => void;
-  getGroundItemsForMap: (mapId: string) => GroundItemSave[];
-  damageMapObject: (mapId: string, entityId: string, damage: number, maxDurability: number) => MapObjectState;
-  getMapObjectState: (mapId: string, entityId: string) => MapObjectState;
-  /** A chest's stored grid, or null when it has never been opened — see `chestContents`. */
-  getChestContents: (mapId: string, chestId: string) => InventoryGrid | null;
-  /** Writes a chest's first-open loot roll. Does nothing if it already has an entry. */
-  initChestContents: (mapId: string, chestId: string, contents: InventoryGrid) => void;
+  /**
+   * Moves items between a chest (world state, in `globalStore`) and the player's inventory
+   * (here). These two live on the store that owns the inventory half because the inventory
+   * grid math is here; the chest grid is read and written through `globalStore` — exactly the
+   * seam where the multiplayer client will talk to the authority server.
+   */
   takeFromChest: (mapId: string, chestId: string, index: number, quantity: number) => number;
   depositToChest: (mapId: string, chestId: string, chestSlots: number, invIndex: number, quantity: number) => number;
   setMasterVolume: (v: number) => void;
   setMusicEnabled: (v: boolean) => void;
   setScreenShake: (v: boolean) => void;
-  recordBossDefeated: (bossId: string) => void;
-  isBossDefeated: (bossId: string) => boolean;
   /**
    * Appends `type` to `discoveredEnemies` on its first kill; a no-op on every kill after, so the
    * store is written once per type. Called only from `EnemySystem.damageEnemy`'s kill path.
    */
   recordEnemyKill: (type: EnemyType) => void;
-  setBossHealth: (bossId: string, health: number) => void;
-  getBossHealth: (bossId: string) => number | null;
   markSceneComplete: (sceneId: string) => void;
   isSceneComplete: (sceneId: string) => boolean;
   setPendingScene: (sceneId: string | null) => void;
@@ -640,19 +530,6 @@ export interface GameState {
   touchSaveTimestamp: () => void;
   clearSave: () => void;
   replaceSave: (snapshot: SaveSnapshot) => void;
-}
-
-/** The live world clock behind `worldClock`, advanced every simulated tick. Runtime only. */
-let worldClockRuntime = 0;
-
-/** Seconds of live world simulation, for stamping and aging ground items. */
-export function getWorldClock(): number {
-  return worldClockRuntime;
-}
-
-/** Advances the world clock. Only `advanceWorldTime` (FixedStep.ts) calls this. */
-export function advanceWorldClock(dt: number): void {
-  worldClockRuntime += dt;
 }
 
 /** The last item ID successfully added to the inventory. Not persisted; resets on page load. */
@@ -713,6 +590,23 @@ export const gameStore = createStore<GameState>()(
       const reclampHealthToGear = () => {
         const maxHealth = get().getPlayerMaxHealth();
         set({ maxHealth, health: Math.min(get().health, maxHealth) });
+      };
+
+      /**
+       * Writes this player's durable presence into the shared world store — see
+       * `PlayerPresence`. Single player feeds the schema the multiplayer server will consume;
+       * nothing reads it back yet. Called on map changes and save touches, never per frame.
+       */
+      const syncLocalPresence = () => {
+        const s = get();
+        globalStore.getState().recordPlayerPresence({
+          playerId: LOCAL_PLAYER_ID,
+          mapId: s.currentMap,
+          x: s.playerPosition.x,
+          y: s.playerPosition.y,
+          health: s.health,
+          maxHealth: s.maxHealth,
+        });
       };
 
       /**
@@ -905,10 +799,13 @@ export const gameStore = createStore<GameState>()(
 
       updatePosition: (coords) => set({ playerPosition: coords }),
 
-      setCurrentMap: (mapId) => set({ currentMap: mapId }),
-
-      /** Called only by `LightingSystem`, on a bucket boundary — never per frame. */
-      setTimeOfDay: (t) => set({ timeOfDay: t, worldClock: worldClockRuntime }),
+      setCurrentMap: (mapId) => {
+        set({ currentMap: mapId });
+        // Mirror the player into the shared world on every map change — durable presence
+        // only (see `PlayerPresence`), never per frame. Position may still be the old map's
+        // arrival-pending one; the save-timestamp touch that follows a transition corrects it.
+        syncLocalPresence();
+      },
 
       equipToSlot: (itemId) => {
         const state = get();
@@ -1301,131 +1198,23 @@ export const gameStore = createStore<GameState>()(
       /** Called only by `MapDiscovery`, when a reveal uncovers at least one new cell. */
       setMapDiscovery: (discovery) => set({ mapDiscovery: discovery }),
 
-
-      placeObject: (obj) => {
-        set((state) => ({
-          placedObjects: {
-            ...state.placedObjects,
-            [obj.mapId]: [...(state.placedObjects[obj.mapId] ?? []), obj],
-          },
-        }));
-      },
-
-      removeObject: (mapId, tileX, tileY) => {
-        set((state) => ({
-          placedObjects: {
-            ...state.placedObjects,
-            [mapId]: (state.placedObjects[mapId] ?? []).filter(
-              (o) => !(o.tileX === tileX && o.tileY === tileY)
-            ),
-          },
-        }));
-      },
-
-      getPlacedObjectsForMap: (mapId) => {
-        return get().placedObjects[mapId] ?? [];
-      },
-
-      /**
-       * Appends a batch of fresh drops to a map's floor, and takes the opportunity to sweep every
-       * map's expired records in the same write — the one and only cleanup pass, so a despawn
-       * never has to touch IndexedDB. A map left with nothing loses its key rather than keeping
-       * an empty array around.
-       */
-      recordGroundItems: (mapId, items) => {
-        if (items.length === 0) return;
-        const now = worldClockRuntime;
-        const cutoff = now - GROUND_ITEM_LIFETIME;
-        const swept: Record<string, GroundItemSave[]> = {};
-        const existing = get().groundItems;
-        for (const id of Object.keys(existing)) {
-          // A collectible is exempt from the sweep, and from the countdown in `GroundItem` that
-          // mirrors it: losing a one-time unlock to a 30s timer would be unrecoverable, so one
-          // lying on the floor waits indefinitely. A stamp ahead of the clock (a pre-world-clock
-          // `Date.now()` one, or a clock resumed behind) is pulled back to now: spawned just now.
-          const kept = existing[id]
-            .filter((it) => it.spawnedAt > cutoff || isCollectible(it.itemId))
-            .map((it) => (it.spawnedAt > now ? { ...it, spawnedAt: now } : it));
-          if (kept.length > 0) swept[id] = kept;
-        }
-        swept[mapId] = [...(swept[mapId] ?? []), ...items];
-        set({ groundItems: swept, worldClock: now });
-      },
-
-      removeGroundItem: (mapId, id) => {
-        const state = get();
-        const forMap = state.groundItems[mapId];
-        if (!forMap) return;
-        const kept = forMap.filter((it) => it.id !== id);
-        if (kept.length === forMap.length) return;
-        const next = { ...state.groundItems };
-        if (kept.length > 0) next[mapId] = kept;
-        else delete next[mapId];
-        set({ groundItems: next });
-      },
-
-      getGroundItemsForMap: (mapId) => get().groundItems[mapId] ?? [],
-
-      damageMapObject: (mapId, entityId, damage, maxDurability) => {
-        const state = get();
-        const current = state.mapObjectDurabilities[mapId]?.[entityId] ?? maxDurability;
-        const remaining = Math.max(0, current - damage);
-        let newState: MapObjectState;
-        if (remaining <= 0) {
-          newState = MapObjectState.DESTROYED;
-        } else if (remaining <= maxDurability * DAMAGED_DURABILITY_THRESHOLD) {
-          newState = MapObjectState.DAMAGED;
-        } else {
-          newState = MapObjectState.INTACT;
-        }
-        set({
-          mapObjectDurabilities: {
-            ...state.mapObjectDurabilities,
-            [mapId]: { ...state.mapObjectDurabilities[mapId], [entityId]: remaining },
-          },
-          mapObjectStates: {
-            ...state.mapObjectStates,
-            [mapId]: { ...state.mapObjectStates[mapId], [entityId]: newState },
-          },
-        });
-        return newState;
-      },
-
-      getMapObjectState: (mapId, entityId) => {
-        return get().mapObjectStates[mapId]?.[entityId] ?? MapObjectState.INTACT;
-      },
-
-      getChestContents: (mapId, chestId) => get().chestContents[mapId]?.[chestId] ?? null,
-
-      /**
-       * Seeds a chest from its loot roll, once. The guard is what makes the roll unrepeatable:
-       * every later open finds an entry and leaves it alone, so a chest the player emptied stays
-       * empty instead of restocking itself.
-       */
-      initChestContents: (mapId, chestId, contents) => {
-        const state = get();
-        if (state.chestContents[mapId]?.[chestId]) return;
-        set({
-          chestContents: {
-            ...state.chestContents,
-            [mapId]: { ...state.chestContents[mapId], [chestId]: contents },
-          },
-        });
-      },
-
       /**
        * Moves up to `quantity` from one chest slot into the player's inventory, and reports how
        * much moved — 0 when nothing fit, which is the caller's cue to warn rather than to retry.
        *
-       * Both grids are written in **one** `set`, so a transfer can never be observed half-applied.
-       * The chest slot it drains becomes a `null` hole rather than being spliced out: the stacks
-       * either side of it keep their cells, so nothing slides under the cursor mid-transfer.
+       * The chest grid lives in `globalStore` (shared world state) and the inventory here, so
+       * the transfer is two writes — chest side first, inventory second — rather than the one
+       * atomic `set` it was before the shard. That is the multiplayer seam: the chest write is
+       * what will go to the authority server. The chest slot it drains becomes a `null` hole
+       * rather than being spliced out: the stacks either side of it keep their cells, so nothing
+       * slides under the cursor mid-transfer.
        */
       takeFromChest: (mapId, chestId, index, quantity) => {
         const state = get();
-        const chest = state.chestContents[mapId]?.[chestId];
+        const world = globalStore.getState();
+        const chest = world.getChestContents(mapId, chestId);
         const source = chest?.[index];
-        if (!source) return 0;
+        if (!chest || !source) return 0;
 
         const move = Math.min(quantity, source.quantity);
 
@@ -1437,12 +1226,7 @@ export const gameStore = createStore<GameState>()(
           const nextChest = [...chest];
           const left = source.quantity - move;
           nextChest[index] = left > 0 ? { ...source, quantity: left } : null;
-          set({
-            chestContents: {
-              ...state.chestContents,
-              [mapId]: { ...state.chestContents[mapId], [chestId]: nextChest },
-            },
-          });
+          world.setChestContents(mapId, chestId, nextChest);
           collectCollectible(source.itemId);
           reportChestTake(mapId, chestId, source.itemId, move);
           return move;
@@ -1457,13 +1241,8 @@ export const gameStore = createStore<GameState>()(
         const left = source.quantity - placed;
         nextChest[index] = left > 0 ? { ...source, quantity: left } : null;
 
-        set({
-          inventory,
-          chestContents: {
-            ...state.chestContents,
-            [mapId]: { ...state.chestContents[mapId], [chestId]: nextChest },
-          },
-        });
+        world.setChestContents(mapId, chestId, nextChest);
+        set({ inventory });
         // Scrolls the inventory grid to wherever it landed the next time the menu opens, the same
         // way a ground pickup does — see `lastPickedUpItemId`.
         lastPickedUpItemId = source.itemId;
@@ -1478,8 +1257,9 @@ export const gameStore = createStore<GameState>()(
       /** The mirror of `takeFromChest`: inventory slot → chest, bounded by the def's `chestSlots`. */
       depositToChest: (mapId, chestId, chestSlots, invIndex, quantity) => {
         const state = get();
+        const world = globalStore.getState();
         const source = state.inventory[invIndex];
-        const chest = state.chestContents[mapId]?.[chestId];
+        const chest = world.getChestContents(mapId, chestId);
         if (!source || !chest) return 0;
 
         const move = Math.min(quantity, source.quantity);
@@ -1490,35 +1270,12 @@ export const gameStore = createStore<GameState>()(
         const left = source.quantity - placed;
         inventory[invIndex] = left > 0 ? { ...source, quantity: left } : null;
 
-        set({
-          inventory,
-          chestContents: {
-            ...state.chestContents,
-            [mapId]: { ...state.chestContents[mapId], [chestId]: nextChest },
-          },
-        });
+        world.setChestContents(mapId, chestId, nextChest);
+        set({ inventory });
         const key = depositKey(mapId, chestId, source.itemId);
         depositedToChests.set(key, (depositedToChests.get(key) ?? 0) + placed);
         return placed;
       },
-
-      /**
-       * Marks a boss dead forever, and drops its health entry — a defeated boss is never
-       * spawned again, so a stored health value for it would only be dead weight in the save.
-       *
-       * Called from inside `EnemySystem.damageEnemy`'s kill path, never from a new call site,
-       * so an attack added later cannot kill a boss without recording it.
-       */
-      recordBossDefeated: (bossId) => {
-        const state = get();
-        const { [bossId]: _dropped, ...remainingHealth } = state.bossHealth;
-        set({
-          defeatedBosses: { ...state.defeatedBosses, [bossId]: true },
-          bossHealth: remainingHealth,
-        });
-      },
-
-      isBossDefeated: (bossId) => get().defeatedBosses[bossId] === true,
 
       recordEnemyKill: (type) => {
         // `?? []` against an older save, which hydrates with the field missing entirely.
@@ -1526,17 +1283,6 @@ export const gameStore = createStore<GameState>()(
         if (discovered.includes(type)) return;
         set({ discoveredEnemies: [...discovered, type] });
       },
-
-      setBossHealth: (bossId, health) => {
-        const state = get();
-        // Nothing to remember about a boss that is already recorded dead, and writing here
-        // after the kill would resurrect a health entry `recordBossDefeated` just cleared.
-        if (state.defeatedBosses[bossId]) return;
-        set({ bossHealth: { ...state.bossHealth, [bossId]: health } });
-      },
-
-      /** Null when the boss has never been engaged — the caller falls back to full health. */
-      getBossHealth: (bossId) => get().bossHealth[bossId] ?? null,
 
       /**
        * Records a story scene as watched, so it never plays again. Called from one place —
@@ -1584,12 +1330,18 @@ export const gameStore = createStore<GameState>()(
 
       touchSaveTimestamp: () => {
         set({ lastSaveTimestamp: Date.now() });
+        // A save touch is the "position is settled" moment after a map transition, so it is
+        // also where the shared world's presence record picks up the final coordinates.
+        syncLocalPresence();
       },
 
       clearSave: () => {
         // freshDefaultState deep-copies everything mutable, so no per-field copies here.
         set(freshDefaultState());
-        worldClockRuntime = 0;
+        // Single player: the shared world is per-save, so a new game resets it too. (The
+        // multiplayer world is persistent and never cleared from the client — phase 2 swaps
+        // this out along with the rest of the globalStore wiring.)
+        globalStore.getState().clearGlobalSave();
         depositedToChests.clear();
         // The persisted `activeBuffs` is reset by the line above, but the *runtime* set is a
         // module singleton that outlives any save — so a buff drunk before "new game" would still
@@ -1611,7 +1363,6 @@ export const gameStore = createStore<GameState>()(
           ...snapshot,
           ...normalizeSlots(snapshot.equippedSlots, snapshot.activeSlotIndex),
         });
-        worldClockRuntime = snapshot.worldClock;
         // Same reasoning as `clearSave`: the runtime buff set is not part of the state object, so
         // an import has to push the snapshot's buffs into it or the previous save's would persist.
         // `replaceAll` drops anything already finished, so an old export can't restore a dead buff.
@@ -1621,15 +1372,15 @@ export const gameStore = createStore<GameState>()(
       };
     },
     {
-      name: 'rpg-game-state',
-      // A script-driven run never touches the player's IndexedDB save — see RunMode.ts.
-      storage: createJSONStorage(() => (scriptDriven ? memoryStorage() : indexedDBStorage)),
+      // Partitioned by the active save slot — see saveSlotStorage.ts.
+      ...saveSlotPersistOptions<GameState>('rpg-game-state', freshDefaultState),
       // Resizes a save written under a different WEAPON_SLOT_COUNT. Persist merges the
       // stored object over the defaults key-by-key, so a shorter/longer stored
       // `equippedSlots` array arrives verbatim and has to be reconciled here.
       onRehydrateStorage: () => (state) => {
         if (!state) return;
-        worldClockRuntime = state.worldClock;
+        // A slot switch rehydrates too; the previous slot's deposits mean nothing in this one.
+        depositedToChests.clear();
         const { equippedSlots, activeSlotIndex } = normalizeSlots(state.equippedSlots, state.activeSlotIndex);
         if (equippedSlots.length !== state.equippedSlots.length || activeSlotIndex !== state.activeSlotIndex) {
           gameStore.setState({ equippedSlots, activeSlotIndex });

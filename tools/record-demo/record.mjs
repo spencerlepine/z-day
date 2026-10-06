@@ -8,7 +8,7 @@
  * pipes the PNG to ffmpeg at a fixed 30 fps. Capture speed never shows in the video: 2 ticks per
  * frame plays at normal speed however slowly the frames were taken.
  *
- *   npm run build:record && npx vite preview          # in the repo root
+ *   npm run bootstrap:ai-training-build && npx vite preview          # in the repo root
  *   node record.mjs --seconds 60 --policy walk        # here
  *
  * Options:
@@ -161,7 +161,7 @@ async function openGame(page, url) {
   try {
     await page.waitForFunction(() => window.__zdayAgent?.ready, null, { timeout: 30_000 });
   } catch {
-    throw new Error('no window.__zdayAgent: serve a build with the bridge (npm run build:record, or npm run dev)');
+    throw new Error('no window.__zdayAgent: serve a build with the bridge (npm run bootstrap:ai-training-build, or npm run dev)');
   }
   await page.evaluate(() => window.__zdayAgent.ready());
   if (!(await page.evaluate(() => typeof window.__zdayAgent.tick === 'function'))) {

@@ -39,6 +39,7 @@ import {
   WAKE_TIME_OF_DAY,
 } from '../../entities/world/SleepRegistry';
 import { gameStore } from '../../state/gameStore';
+import { globalStore } from '../../state/globalStore';
 import { showWarningPopup } from '../../ui/components/Popups';
 import type { EnemySystem } from '../actors/EnemySystem';
 import type { PlayerSystem } from '../actors/PlayerSystem';
@@ -153,7 +154,7 @@ export class SleepSystem {
       emit(ContractEventType.SLEEP_REFUSED, { reason: SleepRefusal.COMBAT });
       return true;
     }
-    if (!isSleepTime(gameStore.getState().timeOfDay)) {
+    if (!isSleepTime(globalStore.getState().timeOfDay)) {
       showWarningPopup("Can't sleep until nightfall.");
       emit(ContractEventType.SLEEP_REFUSED, { reason: SleepRefusal.DAYTIME });
       return true;
@@ -204,7 +205,7 @@ export class SleepSystem {
       state.modifyHealth(state.maxHealth);
       restored = gameStore.getState().health - before;
       if (restored > 0) emit(ContractEventType.HEALED, { amount: restored, source: SLEEP_HEAL_SOURCE });
-      state.setTimeOfDay(WAKE_TIME_OF_DAY);
+      globalStore.getState().setTimeOfDay(WAKE_TIME_OF_DAY);
       player.setPosition(standX, standY);
       this.playerSystem.syncSprite();
       debugRuntime.log('[DEBUG] sleep: woke at morning, health full');
@@ -235,7 +236,7 @@ export class SleepSystem {
   /** Placed `_sleepSpot` items on the current map, laid out as their `_placedObject`. */
   private placedSpots(): SleepSpot[] {
     const spots: SleepSpot[] = [];
-    for (const obj of gameStore.getState().getPlacedObjectsForMap(gameStore.getState().currentMap)) {
+    for (const obj of globalStore.getState().getPlacedObjectsForMap(gameStore.getState().currentMap)) {
       const meta = ITEM_REGISTRY[obj.itemId]?.metadata;
       if (!meta?._sleepSpot || !meta._placedObject) continue;
       const object = this.tilesets.getObjectByName(meta._placedObject);

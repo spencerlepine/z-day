@@ -1,16 +1,28 @@
 ## Ideas
   
--> [IN PROG] Tank: /home/spenlep/workplace/z-day/.dev/features/TANK-FEATURE.md
--> [VERIFY] Bug: Pavement is buggy
+-> [IN PROG] Split game store
 
 **Need** 
--> [TODO] Build more boss sprites
-  -> With outline (existing art style)
-  -> 8 directional movement now!
-  -> Better attack animations - make it holding weapons???
-  -> Array of attack animations, different types (slam, dodge, lunge.., slam sledge hammer..)
 
 **Want**
+-> Save slots:
+  -> Build the UI page
+      -> only highlight the import button if there is an avialable slot
+      -> When we import a .json file, it should write to the NEXT available slot in the list
+      -> There's no UI to enter slot name, it's just filled/empty, and it saves saveSlotId internally
+      -> When building the UI: only call switchSaveSlot and deleteSaveSlot from menus, not during gameplay
+        ```
+        [ SAVE 1] [EXPORT-ICON] [DELETE-ICON]
+        [ SAVE 1] [EXPORT-ICON] [DELETE-ICON]
+        [ SAVE 1] [EXPORT-ICON] [DELETE-ICON]
+        [IMPORT]
+        [BACK]
+        ```
+  -> Make sure gameloop memory and gamestore is wired to map to saveSlotId
+  -> In memory during gameloop/gameplay, everything maps and reads from saveSlotId partition in indexDB now
+
+-> Prompt review this: /home/spenlep/workplace/z-day/.dev/features/MULTIPLAYER-IDEA.md
+-> Ground spikes feature (holes, then spikes come out when you walk over it, with tiny delay)
 -> Knock-back effect for some weapons
 -> Concrete sidewalks
 -> UI Improvement: on mounted gun, show AMMO count, and show temperature thermometer, on left bottom corner of UI!! Little ammo bullet icon (bullet type?!), with number OR infinity symbol
@@ -19,6 +31,7 @@
 - Missing gameplay mechanics: radiation damage, the chem-suit item, keys or crowbars for grate gates, cave-ins blocking the way, usable turrets, traps, moving platforms and closing boss doors are all art only. The checklist's darkness and locked-door items cover part of this and are still [TODO].
 -> Some overworld areas can only be reached THROUGH indoor rooms
 -> Puzzles, for small rewards and secret areas..
+  -> interactables state system?
 -> Outdoor wall thats 1.2 full height, with footing bevel -> military concrete barriers (with broken variations, rebar..)
 -> Graffiti decals
 -> Remove the "D" to cut fence feature? Need to create cut sprites maybe..
@@ -60,6 +73,11 @@
   - make it much easier to place/pick up placeables..
   - rotate place-able items (Q/E keys)
 -> Ambient fog
+-> [TODO] Build more boss sprites
+  -> With outline (existing art style)
+  -> 8 directional movement now!
+  -> Better attack animations - make it holding weapons???
+  -> Array of attack animations, different types (slam, dodge, lunge.., slam sledge hammer..)
 
 ## Game Design
 

@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "tsc && npm run test && vite build",
     "build:maps": "cd tools/seed-map-generator && npm run regen:all",
-    "build:record": "vite build --mode record",
+    "bootstrap:ai-training-build": "vite build --mode record",
     "preview": "vite preview",
     "test": "vitest run",
     "deploy": "rm -rf dist && npm install && npm run build:maps && npm run build && cd cdk && npm run deploy"

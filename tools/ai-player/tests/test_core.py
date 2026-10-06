@@ -80,6 +80,12 @@ def test_agent_frames_are_valid_controller_frames():
     assert len(frame["pressed"]) <= 1 and all(b in META["buttons"] for b in frame["pressed"])
 
 
+def test_agent_never_presses_minus():
+    enc = Encoder(META)
+    assert "MINUS" not in enc.buttons
+    assert all("MINUS" not in enc.frame((0, b))["pressed"] for b in range(enc.n_actions[1]))
+
+
 def test_network_size_in_budget():
     sizes = layer_sizes(Encoder(META), [32, 32])
     assert 10_000 <= param_count(sizes) <= 50_000
@@ -98,8 +104,8 @@ def test_network_rejects_wrong_size():
         Network([5, 4, 3], np.zeros(3, dtype=np.float32))
 
 
-def obs_at(world_tick, done=False):
-    return {"world": {"world_tick": world_tick}, "done": done}
+def obs_at(world_tick, done=False, x=0.0, y=0.0, room_id="a"):
+    return {"player": {"x": x, "y": y}, "world": {"world_tick": world_tick, "room_id": room_id}, "done": done}
 
 
 def test_fitness_counts_world_time_unique_rooms_kills_and_first_items():
@@ -127,8 +133,65 @@ def test_fitness_paused_ticks_earn_nothing():
     assert s.minutes_alive == 0
 
 
+def test_fitness_idle_counts_world_time_in_one_spot_past_the_grace():
+    s = EpisodeStats(tick_rate=60)
+    s.update(obs_at(0), [])
+    s.update(obs_at(300, x=0.5), [])
+    s.update(obs_at(300, x=0.5), [], ticks=10_000)
+    s.update(obs_at(3900, x=1.0), [])
+    assert s.idle_minutes == 1.0
+    s.update(obs_at(4000, x=5.0), [])
+    s.update(obs_at(4300, x=5.0), [])
+    assert s.idle_minutes == 1.0
+    w = FitnessWeights(rooms=0, idle=2.0)
+    assert s.fitness(w) == pytest.approx(s.minutes_alive - 2.0)
+
+
+def test_fitness_tiles_count_once_per_room():
+    s = EpisodeStats()
+    for x in (0.2, 0.8, 1.5, 2.5, 1.5, 0.2):
+        s.update(obs_at(0, x=x), [])
+    s.update(obs_at(0, x=0.2, room_id="b"), [])
+    assert len(s.tiles) == 4
+
+
 def test_death_ends():
     s = EpisodeStats()
     s.update(obs_at(0), [])
     s.update(obs_at(10, done=True), [event("player_died", cause="zombie")], ticks=10)
     assert s.died and s.cause == "zombie"
+
+
+class _WalkingEnv:
+    """Each step advances the world `n` ticks and moves one tile; a new room every `room_every` steps."""
+
+    def __init__(self, room_every):
+        self.room_every, self.steps = room_every, 0
+
+    def meta(self):
+        return {"tick_rate": 60}
+
+    def reset(self):
+        return obs_at(0), [event("room_entered", room_id="r0", first_visit=True)]
+
+    def step(self, frame, n, render=False):
+        self.steps += 1
+        room = f"r{self.steps // self.room_every}"
+        events = [event("room_entered", room_id=room, first_visit=True)] if self.steps % self.room_every == 0 else []
+        return obs_at(self.steps * n, x=float(self.steps), room_id=room), events, False
+
+
+class _NoopAgent:
+    def reset(self):
+        pass
+
+    def act(self, obs, events):
+        return None
+
+
+def test_episode_ends_stuck_without_a_new_room():
+    from ai_player.env.episode import run_episode
+    stats = run_episode(_WalkingEnv(room_every=10**9), _NoopAgent(), action_repeat=4, max_ticks=10_000, max_stale_ticks=400)
+    assert stats.end_reason == "stuck" and stats.world_ticks == 400
+    stats = run_episode(_WalkingEnv(room_every=50), _NoopAgent(), action_repeat=4, max_ticks=10_000, max_stale_ticks=400)
+    assert stats.end_reason == "cap"

@@ -49,6 +49,7 @@ import { PathStatus, PathStep } from '../../entities/Entity';
 import { ItemId } from '../../entities/items/ItemRegistry';
 import { player } from '../../entities/actors/Player';
 import { gameStore } from '../../state/gameStore';
+import type { MobSave } from '../../state/globalStore';
 import { showWarningPopup } from '../../ui/components/Popups';
 import {
   buildIsSolid,
@@ -267,9 +268,10 @@ export class DogSystem {
    * This is the one choke point for populating a chunk with dogs — index.ts already calls
    * it on load and on every room/door transition, so restoring tamed dogs here means a
    * future transition path can't add a way to lose your dog. Wild dogs stay ephemeral
-   * (re-rolled every chunk); tamed dogs come from the save.
+   * (re-rolled every chunk, unless a `saved` room snapshot puts them back); tamed dogs come
+   * from the save.
    */
-  spawnForChunk(chunk: MapChunk) {
+  spawnForChunk(chunk: MapChunk, saved: readonly MobSave[] | null = null) {
     this.clearAll();
     if (!this.assetsLoaded) return;
 
@@ -280,6 +282,14 @@ export class DogSystem {
 
     this.spawnTamedDogs(chunk);
 
+    if (saved) {
+      for (const mob of saved) {
+        if (mob.kind !== ActorKind.DOG || !DOG_TYPES[mob.type as DogType]) continue;
+        const dog = this.spawnSingleDog(mob.type as DogType, mob.x, mob.y);
+        if (mob.health !== null) dog.health = mob.health;
+      }
+      return;
+    }
     if (Math.random() > WILD_DOG_SPAWN_CHANCE) return;
     this.spawnBatch(chunk, WILD_DOG_SPAWN_COUNT);
   }
@@ -418,6 +428,12 @@ export class DogSystem {
     this.currentChunkRef = null;
     this.targetMarker.clearAll();
     this.tameOutline.visible = false;
+  }
+
+  /** Every wild dog as a room snapshot entry. Tamed dogs are left out — they follow the player. */
+  snapshotMobs(): MobSave[] {
+    return this.dogs.filter((d) => !d.tamed)
+      .map((d) => ({ kind: ActorKind.DOG, type: d.typeName, x: d.x, y: d.y, health: d.health }));
   }
 
   /** Every live dog, wild or tamed. Read-only view for the radar; `dogs` stays private. */

@@ -24,6 +24,7 @@ import {
 import { player } from '../../entities/actors/Player';
 import { CHEST_SLOTS } from '../../entities/world/InteractableRegistry';
 import { gameStore } from '../../state/gameStore';
+import { globalStore } from '../../state/globalStore';
 import { PlayerDeathWatch } from '../../systems/actors/PlayerDeathWatch';
 import { tickPlayerVitals } from '../../systems/actors/PlayerVitals';
 import { consumeInventoryItem } from '../../systems/gameplay/ItemConsumption';
@@ -216,7 +217,7 @@ describe('item_picked_up / item_dropped', () => {
 
   it('fires once for a chest take, and a deposit taken back is no first collection', () => {
     const state = gameStore.getState();
-    state.initChestContents(ROOM_CHUNK.id, 'chest_1', [{ itemId: DUMMY_TRINKET, quantity: 3 }]);
+    globalStore.getState().initChestContents(ROOM_CHUNK.id, 'chest_1', [{ itemId: DUMMY_TRINKET, quantity: 3 }]);
     expect(state.takeFromChest(ROOM_CHUNK.id, 'chest_1', 0, 3)).toBe(3);
     const first = drained(ContractEventType.ITEM_PICKED_UP);
     expect(first.map((e) => e.data)).toEqual([{
@@ -225,7 +226,7 @@ describe('item_picked_up / item_dropped', () => {
 
     const invIndex = gameStore.getState().inventory.findIndex((s) => s?.itemId === DUMMY_TRINKET);
     expect(gameStore.getState().depositToChest(ROOM_CHUNK.id, 'chest_1', CHEST_SLOTS, invIndex, 2)).toBe(2);
-    const slot = gameStore.getState().chestContents[ROOM_CHUNK.id].chest_1.findIndex((s) => s?.itemId === DUMMY_TRINKET);
+    const slot = globalStore.getState().chestContents[ROOM_CHUNK.id].chest_1.findIndex((s) => s?.itemId === DUMMY_TRINKET);
     gameStore.getState().takeFromChest(ROOM_CHUNK.id, 'chest_1', slot, 2);
     const again = drained(ContractEventType.ITEM_PICKED_UP);
     expect(again).toHaveLength(1);

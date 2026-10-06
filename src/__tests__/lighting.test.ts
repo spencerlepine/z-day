@@ -18,7 +18,8 @@ import {
   TileClass,
 } from '../entities/world/LightingConfig';
 import { LightingSystem } from '../systems/render/LightingSystem';
-import { freshDefaultState, gameStore } from '../state/gameStore';
+import { gameStore } from '../state/gameStore';
+import { freshDefaultGlobalState, globalStore } from '../state/globalStore';
 
 /** A source from an ASCII grid: `#` barrier, `~` water, `=` path, anything else field. */
 function sourceFrom(rows: string[], indoor = false): LightMapSource {
@@ -100,10 +101,10 @@ describe('lighting config', () => {
   });
 
   it('starts a new game in the morning and resets it with clearSave', () => {
-    expect(freshDefaultState().timeOfDay).toBe(0.32);
-    gameStore.getState().setTimeOfDay(0.9);
+    expect(freshDefaultGlobalState().timeOfDay).toBe(0.32);
+    globalStore.getState().setTimeOfDay(0.9);
     gameStore.getState().clearSave();
-    expect(gameStore.getState().timeOfDay).toBe(0.32);
+    expect(globalStore.getState().timeOfDay).toBe(0.32);
   });
 });
 
@@ -113,14 +114,14 @@ describe('LightingSystem when off', () => {
     lightingRuntime.setEnabled(false);
     try {
       const stage = new Container();
-      const before = gameStore.getState().timeOfDay;
+      const before = globalStore.getState().timeOfDay;
       const lighting = new LightingSystem(stage, 1280, 800, 4);
       lighting.setMap(sourceFrom(['....']));
       lighting.setScale(5);
       lighting.syncTransform(10, 20);
       lighting.update(DAY_LENGTH_SECONDS / 2);
       expect(stage.children.length).toBe(0);
-      expect(gameStore.getState().timeOfDay).toBe(before);
+      expect(globalStore.getState().timeOfDay).toBe(before);
     } finally {
       // Restored by hand rather than through setEnabled: the system above stays subscribed, and
       // building its quads needs a DOM canvas this test environment doesn't have.

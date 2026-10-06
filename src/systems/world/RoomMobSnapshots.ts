@@ -1,0 +1,61 @@
+/**
+ * RoomMobSnapshots — remembers where a room's mobs were, so stepping out through a door and
+ * straight back in puts the same mobs back where they stood instead of re-rolling the room.
+ *
+ * The snapshot (`globalStore.roomMobs`) is re-taken whenever the live mob count changes (a kill, a
+ * wave, a crow flying off), every `ROOM_MOB_SNAPSHOT_TTL` seconds while the player is in the
+ * room, and once more on the way out. Entry restores it only while it is younger than the TTL;
+ * past that the room rolls fresh. Bosses are not part of it — they have `bossHealth`.
+ */
+import { getWorldClock, globalStore, ROOM_MOB_SNAPSHOT_TTL, type MobSave } from '../../state/globalStore';
+import type { CrowSystem } from '../actors/CrowSystem';
+import type { DeerSystem } from '../actors/DeerSystem';
+import type { DogSystem } from '../actors/DogSystem';
+import type { EnemySystem } from '../actors/EnemySystem';
+import type { RodentSystem } from '../actors/RodentSystem';
+
+export class RoomMobSnapshots {
+  /** Live mob count at the last capture; -1 forces a capture on the next `update`. */
+  private lastCount = -1;
+  private lastCaptureAt = 0;
+
+  constructor(
+    private enemies: EnemySystem,
+    private dogs: DogSystem,
+    private rodents: RodentSystem,
+    private crows: CrowSystem,
+    private deer: DeerSystem,
+  ) {}
+
+  /** The mobs to repopulate `mapId` from, or null to roll it fresh. Call once per room entry. */
+  restoreFor(mapId: string): MobSave[] | null {
+    this.lastCount = -1;
+    return globalStore.getState().getRoomMobs(mapId);
+  }
+
+  /** Writes the room's current mobs. The door path calls this before tearing the room down. */
+  capture(mapId: string) {
+    const mobs = [
+      ...this.enemies.snapshotMobs(),
+      ...this.dogs.snapshotMobs(),
+      ...this.rodents.snapshotMobs(),
+      ...this.crows.snapshotMobs(),
+      ...this.deer.snapshotMobs(),
+    ];
+    globalStore.getState().recordRoomMobs(mapId, mobs);
+    this.lastCount = this.liveCount();
+    this.lastCaptureAt = getWorldClock();
+  }
+
+  /** Once per gameplay tick, after the actors have stepped. */
+  update(mapId: string) {
+    if (this.liveCount() !== this.lastCount || getWorldClock() - this.lastCaptureAt >= ROOM_MOB_SNAPSHOT_TTL) {
+      this.capture(mapId);
+    }
+  }
+
+  private liveCount(): number {
+    return this.enemies.getEnemies().length + this.dogs.getDogs().length + this.rodents.getRodents().length
+      + this.crows.getCrows().length + this.deer.getDeer().length;
+  }
+}

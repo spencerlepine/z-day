@@ -68,6 +68,7 @@ import { ITEM_REGISTRY, StatMultiplier } from '../../entities/items/ItemRegistry
 import { PLAYER_SOUNDS } from '../../entities/actors/PlayerConfig';
 import { player } from '../../entities/actors/Player';
 import { gameStore } from '../../state/gameStore';
+import { globalStore, type MobSave } from '../../state/globalStore';
 import { EntityCategory } from '../../contract/Categories';
 import { ContractEventType, emit } from '../../contract/Events';
 import { enemyContractCategoryOf } from '../../entities/ContractContent';
@@ -443,9 +444,10 @@ export class EnemySystem {
   /**
    * Clears any existing enemies and starts populating a chunk per its difficulty:
    * an initial batch immediately, then recurring waves up to the difficulty's cap.
-   * A SAFE (or difficulty-less) chunk spawns nothing.
+   * A SAFE (or difficulty-less) chunk spawns nothing. A `saved` room snapshot replaces the
+   * initial batch — see `RoomMobSnapshots`; the waves still top it up to the cap.
    */
-  spawnForChunk(chunk: MapChunk) {
+  spawnForChunk(chunk: MapChunk, saved: readonly MobSave[] | null = null) {
     this.clearAll();
     if (!this.assetsLoaded) return;
 
@@ -473,9 +475,35 @@ export class EnemySystem {
     this.currentMaxCount = maxCount;
     this.currentWaveConfig = waveConfig;
 
-    const initialCount = Math.min(waveConfig.initialCount, maxCount);
-    this.spawnBatch(chunk, initialCount);
+    if (saved) {
+      for (const mob of saved) if (mob.kind === ActorKind.ENEMY) this.reviveEnemy(mob);
+    } else {
+      this.spawnBatch(chunk, Math.min(waveConfig.initialCount, maxCount));
+    }
     this.scheduleNextSpawn();
+  }
+
+  /** Puts a snapshotted enemy back where it stood, already risen — no emergence, no spawn cry. */
+  private reviveEnemy(mob: MobSave) {
+    const typeName = mob.type as EnemyType;
+    if (!ENEMY_TYPES[typeName]) return;
+    const enemy = this.createEnemy(typeName, mob.x, mob.y, true);
+    if (mob.health !== null) enemy.health = mob.health;
+    if (mob.inventory) enemy.inventory = mob.inventory.map((entry) => ({ ...entry }));
+    this.transition(enemy, EnemyState.IDLE);
+  }
+
+  /** Every wave enemy as a room snapshot entry. The boss is left out — it has `bossHealth`. */
+  snapshotMobs(): MobSave[] {
+    const mobs: MobSave[] = [];
+    for (const e of this.enemies) {
+      if (e.bossId !== null) continue;
+      mobs.push({
+        kind: ActorKind.ENEMY, type: e.typeName, x: e.x, y: e.y, health: e.health,
+        inventory: e.inventory.length > 0 ? e.inventory.map((entry) => ({ ...entry })) : undefined,
+      });
+    }
+    return mobs;
   }
 
   private scheduleNextSpawn() {
@@ -519,7 +547,7 @@ export class EnemySystem {
   private spawnBoss(chunk: MapChunk) {
     const placement: MapBoss | undefined = chunk.boss;
     if (!placement) return;
-    if (gameStore.getState().isBossDefeated(placement.id)) return;
+    if (globalStore.getState().isBossDefeated(placement.id)) return;
 
     const typeName = placement.type as EnemyType;
     const typeDef = ENEMY_TYPES[typeName];
@@ -543,8 +571,8 @@ export class EnemySystem {
     const enemy = this.createEnemy(typeName, x, y);
     enemy.bossId = placement.id;
     // Store wins on spawn; the entity wins for the rest of the fight. See `bossHealth` in
-    // gameStore for why that split is the load-bearing half of this feature.
-    enemy.health = gameStore.getState().getBossHealth(placement.id) ?? stats.health;
+    // globalStore for why that split is the load-bearing half of this feature.
+    enemy.health = globalStore.getState().getBossHealth(placement.id) ?? stats.health;
     this.transition(enemy, EnemyState.DORMANT);
   }
 
@@ -554,13 +582,13 @@ export class EnemySystem {
    * Shared by the wave spawner and the boss spawner so the two cannot drift in what an enemy
    * arrives with — the boss then adjusts only the three things that are actually different.
    */
-  private createEnemy(typeName: EnemyType, x: number, y: number): Enemy {
+  private createEnemy(typeName: EnemyType, x: number, y: number, revived = false): Enemy {
     const typeDef = ENEMY_TYPES[typeName];
     const id = `enemy_${this.nextId++}`;
     const enemy = new Enemy(id, typeName, typeDef, x, y);
 
     const prefix = enemyAnimPrefix(typeDef.sprite);
-    const initialTex = this.animationSystem.getSet(`${prefix}spawn`)?.textures['spawn_down_0'];
+    const initialTex = revived ? undefined : this.animationSystem.getSet(`${prefix}spawn`)?.textures['spawn_down_0'];
     if (initialTex) {
       enemy.sprite = new Sprite(initialTex);
     } else {
@@ -614,8 +642,10 @@ export class EnemySystem {
     drawAlertIcon(enemy.alertIcon);
     this.worldContainer.addChild(enemy.alertIcon);
 
-    this.animationSystem.play(id, 'spawn_down', `${prefix}spawn`);
-    this.soundSystem.playAt(typeDef.sounds.spawnSound, enemy.centerX, enemy.centerY);
+    if (!revived) {
+      this.animationSystem.play(id, 'spawn_down', `${prefix}spawn`);
+      this.soundSystem.playAt(typeDef.sounds.spawnSound, enemy.centerX, enemy.centerY);
+    }
     this.enemies.push(enemy);
     return enemy;
   }
@@ -937,7 +967,7 @@ export class EnemySystem {
   private persistBossHealth(enemy: Enemy) {
     if (enemy.bossId === null) return;
     enemy.bossHealthWriteTimer = 0;
-    gameStore.getState().setBossHealth(enemy.bossId, enemy.health);
+    globalStore.getState().setBossHealth(enemy.bossId, enemy.health);
   }
 
   /**
@@ -1693,7 +1723,7 @@ export class EnemySystem {
       // added later cannot kill a boss without this running — the same reasoning that made the
       // loot drop unbypassable after barbwire silently skipped it.
       if (enemy.bossId !== null) {
-        gameStore.getState().recordBossDefeated(enemy.bossId);
+        globalStore.getState().recordBossDefeated(enemy.bossId);
         this.endBossMusic(enemy);
         // Music, so the music toggle silences it — same rule as the death sting.
         if (gameStore.getState().musicEnabled) this.soundSystem.play(enemy.typeDef.boss!.defeatSting);

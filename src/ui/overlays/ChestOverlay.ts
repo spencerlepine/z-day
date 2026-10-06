@@ -46,6 +46,7 @@ import { Action, Input } from '../../components/Input';
 import { debugRuntime } from '../../constants';
 import type { InteractableDef } from '../../entities/world/InteractableRegistry';
 import { gameStore, InventoryGrid, InventorySlot } from '../../state/gameStore';
+import { globalStore } from '../../state/globalStore';
 import { SoundSystem } from '../../systems/audio/SoundSystem';
 import {
   CELL_GAP_U,
@@ -198,7 +199,7 @@ export class ChestOverlay implements Screen {
    */
   private chestCells(): InventoryGrid {
     if (!this.chest) return [];
-    const stored = gameStore.getState().getChestContents(this.chest.mapId, this.chest.chestId) ?? [];
+    const stored = globalStore.getState().getChestContents(this.chest.mapId, this.chest.chestId) ?? [];
     const cells: InventoryGrid = [];
     for (let i = 0; i < this.chest.slots; i++) cells.push(stored[i] ?? null);
     return cells;
@@ -473,7 +474,7 @@ export class ChestOverlay implements Screen {
     let left = false;
     for (let i = 0; i < count; i++) {
       // Re-read per slot: each transfer writes the store, so a stale snapshot would take twice.
-      if (!gameStore.getState().getChestContents(this.chest.mapId, this.chest.chestId)?.[i]) continue;
+      if (!globalStore.getState().getChestContents(this.chest.mapId, this.chest.chestId)?.[i]) continue;
       const got = state.takeFromChest(this.chest.mapId, this.chest.chestId, i, Infinity);
       moved += got;
       if (got === 0) left = true;

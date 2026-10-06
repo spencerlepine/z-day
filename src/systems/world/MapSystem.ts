@@ -174,7 +174,7 @@ export interface MapChunk {
  */
 export interface MapBoss {
   /**
-   * Unique across every map — it keys `gameStore.defeatedBosses` and `gameStore.bossHealth`,
+   * Unique across every map — it keys `globalStore.defeatedBosses` and `globalStore.bossHealth`,
    * the same way an interactable's id keys its open/looted state.
    */
   id: string;

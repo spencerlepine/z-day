@@ -11,7 +11,7 @@
  */
 import { MAX_FRAME_DT, SIM_DT } from './constants';
 import { advanceWorldTick } from './contract/Events';
-import { advanceWorldClock } from './state/gameStore';
+import { advanceWorldClock } from './state/globalStore';
 
 /** Most ticks one animation frame may run; any further backlog is dropped. */
 export const MAX_CATCH_UP_TICKS = 3;

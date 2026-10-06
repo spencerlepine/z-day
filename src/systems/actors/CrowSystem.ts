@@ -37,6 +37,7 @@ import { Container, Graphics, Sprite } from 'pixi.js';
 import { Camera } from '../../components/Camera';
 import { CollisionWorld } from '../../components/CollisionWorld';
 import { debugRuntime, TILE_SIZE } from '../../constants';
+import { ActorKind } from '../../entities/actors/ActorCollision';
 import { Direction, facingFromVelocity } from '../../entities/Direction';
 import { randomInRange, rollWithPersonality } from '../../entities/actors/AiConfig';
 import { player } from '../../entities/actors/Player';
@@ -67,6 +68,7 @@ import {
 } from './AiShared';
 import { AnimationSystem } from '../render/AnimationSystem';
 import { MapChunk, MapLayerName, MapSystem } from '../world/MapSystem';
+import type { MobSave } from '../../state/globalStore';
 import { SoundSystem } from '../audio/SoundSystem';
 
 /** AnimationSystem set-name prefix for one crow type's sets. */
@@ -151,8 +153,9 @@ export class CrowSystem {
   /**
    * Clears any existing crows and rolls this chunk's flock. The one choke point for populating
    * a chunk, as on every actor system. Outdoor maps only — a crow has no business in a room.
+   * A `saved` room snapshot replaces the roll, each crow perched where it was, if there is ground.
    */
-  spawnForChunk(chunk: MapChunk) {
+  spawnForChunk(chunk: MapChunk, saved: readonly MobSave[] | null = null) {
     this.clearAll();
     if (!this.assetsLoaded || chunk.indoor) return;
 
@@ -168,6 +171,13 @@ export class CrowSystem {
       hasGround,
     };
 
+    if (saved) {
+      for (const mob of saved) {
+        if (mob.kind !== ActorKind.CROW || !CROW_TYPES[mob.type as CrowType]) continue;
+        if (hasGround(Math.floor(mob.x / TILE_SIZE), Math.floor(mob.y / TILE_SIZE))) this.spawnSingleCrow(mob.type as CrowType, mob.x, mob.y);
+      }
+      return;
+    }
     if (Math.random() > CROW_SPAWN_CHANCE) return;
     const count = Math.round(randomInRange(CROW_SPAWN_COUNT));
     const types: CrowType[] = [];
@@ -222,6 +232,12 @@ export class CrowSystem {
     for (const crow of this.crows) this.destroyCrow(crow);
     this.crows = [];
     this.landingField = null;
+  }
+
+  /** Every crow that isn't already leaving, as a room snapshot entry. */
+  snapshotMobs(): MobSave[] {
+    return this.crows.filter((c) => c.state !== CrowState.DEPARTING)
+      .map((c) => ({ kind: ActorKind.CROW, type: c.typeName, x: c.x, y: c.y, health: null }));
   }
 
   /** Every live crow. Read-only view; `crows` stays private. */

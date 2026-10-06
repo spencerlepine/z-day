@@ -21,7 +21,7 @@ export default defineConfig(({ mode }) => ({
     outDir: 'dist',
     assetsDir: 'assets',
   },
-  // `npm run build:record`: a production build that keeps the agent bridge, so the recorder can
+  // `npm run bootstrap:ai-training-build`: a production build that keeps the agent bridge, so the recorder can
   // drive `?record=1` on a fast build (see src/RunMode.ts). A normal build never has it.
   define: mode === 'record' ? { 'import.meta.env.VITE_AGENT_BRIDGE': JSON.stringify('1') } : {},
 }));

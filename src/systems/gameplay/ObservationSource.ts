@@ -36,6 +36,7 @@ import { playerDebuffs } from '../../entities/traits/Debuffs';
 import { isSleepTime } from '../../entities/world/SleepRegistry';
 import { MapObjectState } from '../../entities/world/MapObjectState';
 import { gameStore } from '../../state/gameStore';
+import { globalStore } from '../../state/globalStore';
 import type { CrowSystem } from '../actors/CrowSystem';
 import type { DeerSystem } from '../actors/DeerSystem';
 import type { DogSystem } from '../actors/DogSystem';
@@ -135,6 +136,7 @@ export class ObservationSource {
   context(): ObservationContext {
     const s = this.sys;
     const state = gameStore.getState();
+    const world = globalStore.getState();
     const tiles = this.tileLookup();
     return {
       tileSize: TILE_SIZE,
@@ -157,9 +159,9 @@ export class ObservationSource {
         isSleeping: s.sleepSystem.isSleeping,
       },
       world: {
-        timeOfDay: state.timeOfDay,
-        isNight: isSleepTime(state.timeOfDay),
-        canSleepHere: s.sleepSystem.getSleepSpotInRange() !== null && isSleepTime(state.timeOfDay)
+        timeOfDay: world.timeOfDay,
+        isNight: isSleepTime(world.timeOfDay),
+        canSleepHere: s.sleepSystem.getSleepSpotInRange() !== null && isSleepTime(world.timeOfDay)
           && !s.enemySystem.isInCombat(),
         roomId: state.currentMap,
         roomsDiscovered: Object.keys(state.visitedLocations).length,
@@ -204,7 +206,7 @@ export class ObservationSource {
         }
       }
     };
-    for (const obj of gameStore.getState().getPlacedObjectsForMap(chunk.id)) {
+    for (const obj of globalStore.getState().getPlacedObjectsForMap(chunk.id)) {
       mark(obj.tileX, obj.tileY, 1, 1, placedObjectTileCategoryOf(obj.itemId));
     }
     for (const spot of this.sys.sleepSystem.getSpotRects()) {
@@ -284,7 +286,7 @@ export class ObservationSource {
         ...NO_STATS,
       });
     }
-    for (const obj of gameStore.getState().getPlacedObjectsForMap(gameStore.getState().currentMap)) {
+    for (const obj of globalStore.getState().getPlacedObjectsForMap(gameStore.getState().currentMap)) {
       out.push({
         category: EntityCategory.PLACED_OBJECT,
         centerX: (obj.tileX + 0.5) * TILE_SIZE, centerY: (obj.tileY + 0.5) * TILE_SIZE,

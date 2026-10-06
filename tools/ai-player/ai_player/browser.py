@@ -49,14 +49,14 @@ def _reachable(url: str) -> bool:
 def ensure_server(url: str, serve: bool) -> None:
     """
     Makes sure `url` answers. With `serve`, starts `npx vite preview` on the URL's port from the
-    repo's `dist/` (built by `npm run build:record`) and stops it when this process exits.
+    repo's `dist/` (built by `npm run bootstrap:ai-training-build`) and stops it when this process exits.
     """
     if _reachable(url):
         return
     if not serve:
-        raise SystemExit(f"{url} is not reachable: run `npm run build:record && npx vite preview` in {REPO_ROOT}")
+        raise SystemExit(f"{url} is not reachable: run `npm run bootstrap:ai-training-build && npx vite preview` in {REPO_ROOT}")
     if not (REPO_ROOT / "dist" / "index.html").exists():
-        raise SystemExit(f"no dist/ build: run `npm run build:record` in {REPO_ROOT}")
+        raise SystemExit(f"no dist/ build: run `npm run bootstrap:ai-training-build` in {REPO_ROOT}")
     port = urlparse(url).port or 4173
     proc = subprocess.Popen(
         ["npx", "vite", "preview", "--port", str(port), "--strictPort"],

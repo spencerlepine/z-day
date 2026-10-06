@@ -34,6 +34,7 @@ import { PLAYER_ATTACK_ANIM_DURATION, PLAYER_SOUNDS, PLAYER_STATS } from '../../
 import { WeaponHeat } from '../../entities/items/WeaponHeat';
 import { applyDebuff, type DebuffApplication } from '../../entities/traits/Debuffs';
 import { gameStore } from '../../state/gameStore';
+import { globalStore } from '../../state/globalStore';
 import type { AnimationSystem } from '../render/AnimationSystem';
 import type { HeatBar } from '../feedback/HeatBar';
 import { RateEmitter } from '../feedback/Emitters';
@@ -933,7 +934,7 @@ export class CombatSystem {
   ): CrosshairTarget | null {
     const state = gameStore.getState();
     const facing = this.getFacingVector();
-    const placed = state.getPlacedObjectsForMap(state.currentMap);
+    const placed = globalStore.getState().getPlacedObjectsForMap(state.currentMap);
     let best: CrosshairTarget | null = null;
     let bestDistSq = Number.POSITIVE_INFINITY;
 

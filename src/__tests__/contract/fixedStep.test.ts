@@ -12,7 +12,8 @@ import { getWorldTick } from '../../contract/Events';
 import { meta } from '../../contract/meta';
 import { advanceWorldTime, FixedStepClock, MAX_CATCH_UP_TICKS } from '../../FixedStep';
 import { PLAYER_INITIAL_HUNGER } from '../../entities/actors/PlayerConfig';
-import { gameStore, getWorldClock } from '../../state/gameStore';
+import { gameStore } from '../../state/gameStore';
+import { getWorldClock } from '../../state/globalStore';
 import { tickPlayerVitals } from '../../systems/actors/PlayerVitals';
 
 /** Animation-frame timestamps (ms) from 0 through `totalMs`, spaced by `gap()`. */

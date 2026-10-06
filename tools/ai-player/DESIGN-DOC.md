@@ -50,7 +50,7 @@ The game side is done. Everything Python touches goes through the contract in `s
 
 ### API: the agent bridge
 
-`window.__zdayAgent`, present in dev builds and in `npm run build:record` builds only (never in the normal release build).
+`window.__zdayAgent`, present in dev builds and in `npm run bootstrap:ai-training-build` builds only (never in the normal release build).
 
 | Call | Returns | Notes |
 | --- | --- | --- |
@@ -184,7 +184,7 @@ They use small synthetic fixtures, never the real maps or loot tables, so conten
 
 ### Video recording support
 
-`tools/record-demo/record.mjs` (Node + Playwright + ffmpeg, own `package.json`) is the reference recorder: `npm run build:record && npx vite preview`, then `node tools/record-demo/record.mjs --seconds 60 --policy walk`. It is the template for the Python recorder in `tools/ai-player/` (see Video replays), which supersedes it once built.
+`tools/record-demo/record.mjs` (Node + Playwright + ffmpeg, own `package.json`) is the reference recorder: `npm run bootstrap:ai-training-build && npx vite preview`, then `node tools/record-demo/record.mjs --seconds 60 --policy walk`. It is the template for the Python recorder in `tools/ai-player/` (see Video replays), which supersedes it once built.
 
 ### Future backend: headless Node sim
 
@@ -205,7 +205,7 @@ Use neuroevolution: a population of small neural networks, where each generation
 **Fitness** (the only reward):
 
 ```latex
-\text{fitness} = \text{minutes alive (world time)} + w_r \cdot \text{rooms discovered} + w_k \cdot \text{enemy kills} + w_i \cdot \text{items collected}
+\text{fitness} = \text{minutes alive (world time)} + w_r \cdot \text{rooms discovered} + w_k \cdot \text{enemy kills} + w_i \cdot \text{items collected} + w_t \cdot \text{tiles visited} - w_{idle} \cdot \text{idle minutes}
 ```
 
 | Term | Counted from | Rule |
@@ -214,6 +214,8 @@ Use neuroevolution: a population of small neural networks, where each generation
 | Rooms discovered | `room_entered` | unique room ids per game |
 | Enemy kills | `enemy_killed` | every enemy counts 1, bosses included, no per-type weighting |
 | Items collected | `item_picked_up` | cumulative over the whole game, not the final inventory; each world item instance counts once, so drop and re-pick earns nothing |
+| Tiles visited | `player.x/y`, `world.room_id` | unique (room, whole tile) cells stepped on per game |
+| Idle minutes | `player.x/y` | world ticks within 1.5 tiles of one spot, past the first 300 in a row |
 
 Start with weights where survival dominates: 1 room ≈ 1 minute, 1 kill ≈ 0.25 min, 1 item ≈ 0.1 min. All weights live in `config.yaml` and change without touching the game.
 
@@ -221,6 +223,7 @@ Start with weights where survival dominates: 1 room ≈ 1 minute, 1 kill ≈ 0.2
 
 - **Episode cap.** Every game ends at death or `max_ticks` (1 hour of game time: \`max\_ticks\` = 216,000 at 60 ticks/s), or a strong agent never finishes and a generation never ends.
 - **Rooms stop hiding.** Survival alone teaches "stand still somewhere safe". The weight `w` sets the trade-off; start where 1 new room is worth about 1 minute survived.
+- **Idling and laps.** Rooms alone did not stop it: once the mobs settle far away, standing still (or circling a safe room) outlives any explorer. Idle minutes cost more than a minute alive earns, and tiles reward ground covered, which a lap stops paying after one pass.
 - **Unique rooms only.** Count each room once per game, so walking back and forth through a door earns nothing.
 - **No farming.** Kills and items reward progress only because rooms have limited resources. If enemies respawn endlessly somewhere, the kill weight must stay small enough that farming loses to starving; watch kills per minute in the stats.
 - **Lucky winners.** One member can win by chance (a kind enemy spawn). Every game is already different (unseeded randomness), and re-scoring the carried-over parent in a fresh game keeps luck from sticking.
@@ -344,7 +347,7 @@ z-day/
   src/contract/                 # contract v1: frame, events, observation, categories, meta
   src/__tests__/contract/       # contract tests, never edited to pass
   tools/record-demo/            # reference recorder (Node + Playwright + ffmpeg)
-  npm run build:record          # build with the agent bridge; serve with `npx vite preview`
+  npm run bootstrap:ai-training-build          # build with the agent bridge; serve with `npx vite preview`
   headless/server.js            # future: headless Node sim, same API
 
   tools/ai-player/              # standalone Python project (own pyproject.toml, README)

@@ -682,16 +682,32 @@ If you need human approval, use the built-in question tool: render short title s
 - **Needs design doc:** yes
 - **Open questions:** Contents decided in the doc.
 
-### Add graveyard area and haunted gothic church [STATUS: TODO]
-- **Description:** A standalone graveyard area with a haunted gothic church next to it: reuse the church asset but more damaged and dark grey/black. Its interior is unique: gothic theme with candles, coffins, a mace, knight armor and weird religious signs. Not important to the plot; shows depth in the world. A cemetery district and church already exist in Residential South. We're expanding the whole map size as new areas are added; don't worry about placement or progression yet, just spawn it somewhere. Append new rooms to the end of the rooms list so chunk indices (bosses, cutscenes, bunkers) stay stable. Building art ships without mockup approval. Needs a 1-page design doc first: buildings, props, enemies, boss, interiors.
+### Flesh out the Haunted Graveyard [STATUS: TODO]
+- **Description:** The Haunted Graveyard (room 012) has its church and four-level interior, but the yard itself is bare. Build the yard's world objects and ground: graves and headstone rows, gravel paths, iron fences and gates, hedges, mausoleums, dead trees, open graves, a groundskeeper's shed, lanterns and jack-o'-lanterns, in the gothic/Halloween palette, plus graveyard ground tiles and decals (dead grass, grave dirt, fallen leaves, moss, wax and bones). Reuse existing cemetery and church art where it fits the theme. Add the yard's ambience (Sound Design Agent). No enemies or boss here: see "Add skull zombie enemy", "Add Wick acolyte enemy" and "Add the Hollow Saint boss". Lore is in `.dev/features/HAUNTED-CHURCH-DESIGN.md`; the room is the last entry in `tools/seed-map-generator/lib/config/rooms.mjs` (`AreaType.GRAVEYARD`).
 - **Effort:** L
-- **Parallelizable:** no (map generation, world tree, new buildings)
+- **Parallelizable:** partly (props and ground tiles in parallel; map wiring can't)
 - **Model:** smart
-- **Type:** new map area (new category)
-- **Needs design doc:** yes
-- **Open questions:** Contents decided in the doc.
+- **Type:** new map area content
+- **Needs design doc:** no (extend HAUNTED-CHURCH-DESIGN.md with the yard layout)
+- **Open questions:** Yard layout; how many mausoleums.
 
-**BUILDING + INTERIOR complete.** Four sprawled network levels (`tools/seed-map-generator/lib/config/haunted.mjs`; design + lore `.dev/features/HAUNTED-CHURCH-DESIGN.md`): L0 church (T-shaped nave mask, halls, 5 wallpapered Vesper rooms), L1 crypt, L2 catacombs, L3 The Hollow, looped by shared ways down. New art: walls `gothic-stone` / `haunted-wallpaper` / `crypt-stone` / `ossuary-bone`, floors `gothic-flag` / `haunted-parquet` / `crypt-flag` / `ossuary-dirt` / `rug-haunted`, decals `haunted-church-decals` / `haunted-depths-decals`, props `haunted-church-props` / `haunted-crypt-props` / `haunted-depths-props`, `wooden_chest` container. Still open: graveyard yard content, enemies (skull zombie, Wick acolytes), the Hollow Saint boss at L3's shrine.
+### Add Wick acolyte enemy [STATUS: TODO]
+- **Description:** A Wick acolyte: a zombie of the haunted church's candle cult, still carrying a lit candle, in a hooded robe dripping black wax. It roams the church levels (L0-L2 of the haunted church networks, `tools/seed-map-generator/lib/config/haunted.mjs`). 8-directional sprites via the character-sprite-generator and a data-driven enemy definition. Lore is in `.dev/features/HAUNTED-CHURCH-DESIGN.md`. Needs sounds (Sound Design Agent).
+- **Effort:** L
+- **Parallelizable:** yes (sprite generator and a new enemy def)
+- **Model:** smart
+- **Type:** new enemy
+- **Needs design doc:** no
+- **Open questions:** Abilities (candle fire? lights the dark levels?); spawn counts per level.
+
+### Add the Hollow Saint boss [STATUS: TODO]
+- **Description:** The Hollow Saint: the Wick cult's idol, a towering figure of fused bone and black wax, the boss at the bottom of the haunted church, fought in The Hollow's octagonal shrine (L3, the `shrine` zone of the `the-hollow` network, beside its `bone-altar-horizontal`). Sprites via the character-sprite-generator, a data-driven boss definition, and its arena wiring. Lore is in `.dev/features/HAUNTED-CHURCH-DESIGN.md`. Needs sounds (Sound Design Agent).
+- **Effort:** L
+- **Parallelizable:** partly (sprites and sounds in parallel with the boss def)
+- **Model:** smart
+- **Type:** boss
+- **Needs design doc:** yes (fight phases, attacks, reward)
+- **Open questions:** Fight mechanics; reward; whether it drops a key or lore item.
 
 ### Add abandoned city area and big grocery store [STATUS: TODO]
 - **Description:** An abandoned city area past downtown, plus a big grocery store building (downtown has small storefronts only). We're expanding the whole map size as new areas are added; don't worry about placement or progression yet, just spawn it somewhere. Append new rooms to the end of the rooms list so chunk indices (bosses, cutscenes, bunkers) stay stable. Building art ships without mockup approval. Needs a 1-page design doc first: buildings, props, enemies, boss, interiors.

@@ -12,6 +12,7 @@
     "build:maps": "cd tools/seed-map-generator && npm run release",
     "build:ai-training-dist": "vite build --mode record",
     "cdk:deploy": "cd cdk && npm run deploy",
+    "deploy": "npm run release",
     "build:all": "rm -rf dist && npm install && npm run build:maps && npm run build",
     "release": "npm run build:all && npm run cdk:deploy"
   },

@@ -457,3 +457,13 @@
 - **Needs design doc:** no
 - **Open questions:** none
 - **Result:** `tools/character-sprite-generator/models/swamp-zombie.model` -> `output/swamp-zombie/` (24x24, 8 directions via 5 rendered + mirroring, clean bald grey-teal head, glowing eyes, right-arm poison ball throw, ripple ring in-sprite, zero frame-edge warnings). Sheets (frames per direction, fps, loop): underwater 8 / 6 / loop, emerge 6 / 10 / once, creep 8 / 6 / loop, notice 6 / 10 / once, throw 8 / 12 / once (ball released on frame 3), plop 8 / 10 / once (last frame empty). Palette ramps added to `palettes/apocalypse.yaml`: `drowned_skin`, `poison_glob`, `swamp_ripple`. Not wired into the game (nothing in `src/assets`); that stays with the AI and water spawning task.
+
+### Add graveyard area and haunted gothic church [STATUS: DONE]
+- **Description:** A standalone graveyard area with a haunted gothic church next to it: reuse the church asset but more damaged and dark grey/black. Its interior is unique: gothic theme with candles, coffins, a mace, knight armor and weird religious signs. Not important to the plot; shows depth in the world. A cemetery district and church already exist in Residential South. We're expanding the whole map size as new areas are added; don't worry about placement or progression yet, just spawn it somewhere. Append new rooms to the end of the rooms list so chunk indices (bosses, cutscenes, bunkers) stay stable. Building art ships without mockup approval. Needs a 1-page design doc first: buildings, props, enemies, boss, interiors.
+- **Effort:** L
+- **Parallelizable:** no (map generation, world tree, new buildings)
+- **Model:** smart
+- **Type:** new map area (new category)
+- **Needs design doc:** yes
+- **Open questions:** Contents decided in the doc.
+- **Result:** Four sprawled network levels (`tools/seed-map-generator/lib/config/haunted.mjs`; design + lore `.dev/features/HAUNTED-CHURCH-DESIGN.md`): L0 church (T-shaped nave mask, halls, 5 wallpapered Vesper rooms), L1 crypt, L2 catacombs, L3 The Hollow, looped by shared ways down. New art: walls `gothic-stone` / `haunted-wallpaper` / `crypt-stone` / `ossuary-bone`, floors `gothic-flag` / `haunted-parquet` / `crypt-flag` / `ossuary-dirt` / `rug-haunted`, decals `haunted-church-decals` / `haunted-depths-decals`, props `haunted-church-props` / `haunted-crypt-props` / `haunted-depths-props`, `wooden_chest` container. Engine: network `jitter` / `diagonals` / `bevel` / `chamfer` / `arena.mask` + `seal` / `startLinks` / `floorsFromExit` / `ambience`, building `interiorNetwork`, house-kind `ambience`. Sounds: `church-nave` bed + bell / whisper / creak, `underground` bed + bones / stone-grind / scrape (CC0, credited). Follow-up: "Flesh out the Haunted Graveyard".

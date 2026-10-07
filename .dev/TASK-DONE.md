@@ -425,3 +425,35 @@
 - [x] Movement and dash VFX (vfx-animation-generator `move-dust` / `move-dash-trail` / `move-roll-burst`; hooks in `PlayerSystem.emitMovementDust`: outdoor sprint dust every 32 px, roll trail every 16 px, roll burst at roll start and landing; dust and trail at 0.55 alpha via `TRAIL_STYLE`, played 1.5x faster)
 - [x] Smash and item-break VFX (vfx-animation-generator `smash-wood` / `smash-metal` / `smash-cardboard`; `InteractableDef.smashEffect` played at the object's centre on every real state change in `InteractableSystem.applyStateChange`; wood / metal / cardboard only, fences use metal; doors, hatches and chests excluded)
 - [x] Poison ball throwable (`AbilityKind.POISON_BALL` + `PoisonBallAbility` in EnemyAbilities.ts, handled in `EnemySystem` via the `throwExplosive` path with `DamageType.POISON` and a POISON `DebuffDef`; sounds `POISON_BALL_SOUNDS` throw / impact (src/assets/sfx/enemies/); art: 8x8 glob item-sprite `poison-ball`, vfx-animation-generator `poison-ball-drip` trail + `poison-ball-splash` impact; enemy-thrown only; no enemy uses it yet, the swamp zombie will)
+
+### Redraw ladder-up wall-tile sprites [STATUS: DONE]
+- **Description:** The ladder-up wall tiles (bunker, cellar, wooden variants) show a small ladder in the middle of the square, which doesn't read as climbing UP through a ceiling. Redraw them so the direction is obvious. Items: `bunker-ladder-up`, `cellar-ladder-up`, `ladder-up`. Generator outputs: `tools/object-tile-generator/output/bunker-ladder-up` `tools/object-tile-generator/output/cellar-ladder-up` `tools/object-tile-generator/output/ladder-up`. Keep the existing art in the game until the redraw lands. The agent should propose a few mockups for me to pick from before shipping anything. Ladder-down holes and hatches are out of scope.
+- **Effort:** M
+- **Parallelizable:** yes
+- **Model:** smart
+- **Type:** art/sprite pipeline
+- **Needs design doc:** no
+- **Open questions:** none
+
+> Ported from TASK-DONE.md: [x] Ladder up wall tile (interactable/bunker-hatch atlas: bunker-ladder-up; `bunker_ladder` InteractableType — walked into, the bunker room's exit at the end of its door slot) (wooden `cellar_ladder` variant: interactable/cellar-hatch atlas `cellar-ladder-up`, storm cellar + root cellar) (interior wooden `ladder_up`: interactable/vertical-links atlas `ladder-up`, the MULTI-LEVEL way up — a cellar under a trapdoor, a loft) (sewers: `bunker_ladder` up to each manhole) (TODO: other rooms' ladders)
+- **Result:** option B "Light above" approved for all three. Each model (models/bunker-hatch/bunker-ladder-up, models/cellar-hatch/cellar-ladder-up, models/vertical-links/ladder-up) is now a full-tile-height ladder in a slot-wide dark shaft with a band of light behind its top rungs (cold `clinic-lightbox` daylight for bunker/cellar, dim amber `dial-glow` for the interior ladder). Rebuilt only the bunker-hatch, cellar-hatch and vertical-links atlases; only the three ladder frames changed, gids/JSON untouched. Mockups: .dev/tmp/ladder-up/.
+
+### Improve hemlock dead tree art [STATUS: DONE]
+- **Description:** The dead hemlock tree variant looks like smooth plastic. Give it rough bark texture, cracks, broken branches and less uniform shading by editing its model in tools/object-tile-generator. The other dead trees look fine. Sheets are append-only, so existing gids must stay stable.
+- **Effort:** M
+- **Parallelizable:** yes
+- **Model:** smart
+- **Type:** art/sprite pipeline
+- **Needs design doc:** no
+- **Open questions:** none
+- **Result:** option A approved. Rewrote models/hemlock/small-dead, medium-dead, large-dead: kinked, noise-roughened trunk with bark furrow / crack / sloughed-bleach `regions` (extra `dead_wood` materials with shifted bands, no new colours), whorls mixing full drooping limbs, snapped stubs, broken tips, one hanging broken limb, a missing whorl (medium/large), a splinter at the snapped top, two roots on the large. Same cells/foot/box/shadow. Rebuilt only the hemlock-trees sheet: only the three dead trees' cells changed, JSON differs only in their descriptions (gids stable). Zero warnings.
+
+### Generate swamp zombie sprites and animations [STATUS: DONE]
+- **Description:** A swamp zombie that doesn't move: just its head pops out of the water, and its arms come up when it throws. It can plop back into the water and disappear. Generate an 8-directional sprite set with these animation states: underwater, half_above_water_creeping, above_water_notices_player, above_water_throw, plus the plop-into-water disappear. Use the character-sprite-generator. First of three swamp zombie tasks.
+- **Effort:** L
+- **Parallelizable:** yes (sprite generator only)
+- **Model:** smart
+- **Type:** new enemy
+- **Needs design doc:** no
+- **Open questions:** none
+- **Result:** `tools/character-sprite-generator/models/swamp-zombie.model` -> `output/swamp-zombie/` (24x24, 8 directions via 5 rendered + mirroring, clean bald grey-teal head, glowing eyes, right-arm poison ball throw, ripple ring in-sprite, zero frame-edge warnings). Sheets (frames per direction, fps, loop): underwater 8 / 6 / loop, emerge 6 / 10 / once, creep 8 / 6 / loop, notice 6 / 10 / once, throw 8 / 12 / once (ball released on frame 3), plop 8 / 10 / once (last frame empty). Palette ramps added to `palettes/apocalypse.yaml`: `drowned_skin`, `poison_glob`, `swamp_ripple`. Not wired into the game (nothing in `src/assets`); that stays with the AI and water spawning task.

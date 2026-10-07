@@ -1,0 +1,31 @@
+# Scattered skulls (1x1): three skulls rolled apart on the floor — one staring south, one on its side
+# facing east, one on its back — a loose jaw and bone chips. Walked over (`box: null`). For a few loose
+# bones use vent-crawl-props' bones-scattered.
+name: scattered-skulls
+description: Three loose skulls rolled apart on the floor, a jaw beside them. Walkable.
+cells: [1, 1]
+foot: [8, 15]
+box: null
+shadow: null
+seed: 1
+render: {margin: 1, depth_jump: 0.08, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  bone:   {ramp: haunted-bone, bands: [-0.3, 0.2, 0.7], priority: 2}
+  skull:  {ramp: haunted-bone, bands: [-0.5, 0.0, 0.5], priority: 3}
+  ends:   {ramp: bone, bands: [0.75, 1.1, 1.5]}
+  hollow: {ramp: haunted-crypt-hole, bands: [-0.3, 0.3], priority: 5}
+
+groups:
+  heap: {k: 0.02}
+  bones: {k: 0.0, join: 0.0}
+  skulls: {k: 0.0, join: 0.0}
+
+parts:
+  # three skulls rolled apart on the floor, a jaw and a couple of finger-bone chips
+  - {group: skulls, mat: skull, ellipsoid: {c: [-0.2, 0.5, 0.1], r: [0.105, 0.113, 0.097]}, regions: [{where: (y < 0.453) & (abs(abs(x - -0.200) - 0.044) < 0.028) & (z > 0.077) & (z < 0.132), mat: hollow}, {where: (y < 0.437) & (abs(x - -0.200) < 0.013) & (z < 0.071) & (z > 0.037), mat: hollow}]}
+  - {group: skulls, mat: skull, ellipsoid: {c: [-0.2, 0.448, 0.042], r: [0.065, 0.052, 0.042]}}
+  - {group: skulls, mat: skull, ellipsoid: {c: [0.22, 0.3, 0.1], r: [0.113, 0.105, 0.097]}, regions: [{where: (x > 0.267) & (abs(abs(y - 0.300) - 0.044) < 0.028) & (z > 0.077) & (z < 0.132), mat: hollow}, {where: (x > 0.283) & (abs(y - 0.300) < 0.013) & (z < 0.071) & (z > 0.037), mat: hollow}]}
+  - {group: skulls, mat: skull, ellipsoid: {c: [-0.12, 0.16, 0.08], r: [0.095, 0.103, 0.081]}, regions: [{where: (z > 0.123) & (abs(abs(x - -0.120) - 0.040) < 0.026) & (y > 0.122) & (y < 0.174), mat: hollow}, {where: (z > 0.137) & (abs(x - -0.120) < 0.011) & (y < 0.117) & (y > 0.089), mat: hollow}]}
+  - {group: bones, mat: bone, rot: [0, 30, 0], box: {c: [0.14, 0.62, 0.02], half: [0.08, 0.03, 0.02], radius: 0.015}}
+  - {group: bones, mat: bone, ellipsoid: {c: [0.3, 0.6, 0.015], r: [0.03, 0.02, 0.015]}}

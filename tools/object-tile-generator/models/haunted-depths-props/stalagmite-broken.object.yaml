@@ -1,0 +1,34 @@
+# A broken stalagmite (1x1): a dripstone stump snapped off half way, its flat broken top pale and
+# fresh, the fallen tip lying beside it on the cave rock. Collides on its base.
+name: stalagmite-broken
+description: A dripstone stalagmite snapped off half way, its broken tip lying beside it.
+cells: [1, 1]
+foot: [8, 13]
+box: [6, 4]
+shadow: {rx: 5, ry: 1.8, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.8, threshold: 0.3}}
+
+materials:
+  drip:  {ramp: haunted-depths-dripstone, bands: [-0.3, 0.15, 0.6]}
+  break: {ramp: crypt-limestone, bands: [-5, 0.3, 0.7], priority: 1}
+  rock:  {ramp: haunted-depths-rock, bands: [-0.3, 0.2, 0.6]}
+
+groups:
+  base: {k: 0.03}
+  stump: {k: 0.04, join: 0.0}
+  tip: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: base, mat: rock, ellipsoid: {c: [0, 0.05, 0.0], r: [0.3, 0.2, 0.07]}, noise: {amp: 0.03, freq: 9, seed: 1}}
+  - group: stump
+    mat: drip
+    cone: {a: [-0.05, 0.08, 0.0], b: [-0.05, 0.08, 0.36], r1: 0.17, r2: 0.12}
+    noise: {amp: 0.02, freq: 8, seed: 3}
+    regions: [{where: "z > 0.4", mat: break}]
+  - {group: stump, mat: drip, box: {c: [-0.05, 0.08, 0.4], half: [0.11, 0.1, 0.04], radius: 0.02}, noise: {amp: 0.015, freq: 12, seed: 5}, regions: [{where: "z > 0.4", mat: break}]}
+  - group: tip
+    mat: drip
+    cone: {a: [0.06, -0.12, 0.06], b: [0.36, -0.06, 0.04], r1: 0.07, r2: 0.025}
+    noise: {amp: 0.012, freq: 10, seed: 6}
+    regions: [{where: "x < 0.08", mat: break}]

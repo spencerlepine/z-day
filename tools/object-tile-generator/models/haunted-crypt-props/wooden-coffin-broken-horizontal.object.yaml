@@ -1,0 +1,73 @@
+# The wooden coffin smashed open (2x1): the opened coffin's box with its south-east wall staved in and
+# a plank fallen out flat, the lid split lengthwise into two boards (one slumped into the box, one
+# leaning off the north rim), the skeleton inside disturbed and a thigh bone and the jaw dragged out
+# onto the floor through the gap. Same cells and collider as the closed one.
+name: wooden-coffin-broken-horizontal
+description: A wooden coffin smashed open, its side staved in, the lid split, bones dragged out onto the floor.
+cells: [2, 1]
+foot: [16, 15]
+box: [28, 8]
+shadow: {rx: 15, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  wood:     {ramp: haunted-crypt-coffin, bands: [-0.3, 0.15, 0.6]}
+  lid:      {ramp: haunted-crypt-coffin, bands: [-0.1, 0.35, 0.8]}
+  seam:     {ramp: haunted-crypt-coffin, bands: [0.9, 1.2, 1.5], priority: 2}
+  iron:     {ramp: haunted-crypt-rust, bands: [-0.3, 0.15, 0.6], priority: 3}
+  lid_dark: {ramp: haunted-crypt-coffin, bands: [0.15, 0.6, 1.0]}
+  lath:     {ramp: haunted-crypt-coffin, bands: [-1.0, -0.6, 0.1], priority: 3}
+  lining:   {ramp: haunted-crypt-lining, bands: [-0.3, 0.3], priority: 1}
+  bone:     {ramp: haunted-bone, bands: [-0.3, 0.2, 0.7], priority: 3}
+  skull:    {ramp: haunted-bone, bands: [-0.5, 0.0, 0.5], priority: 3}
+  shade:    {ramp: haunted-bone, bands: [0.6, 0.9, 1.2], priority: 4}
+  hollow:   {ramp: haunted-crypt-hole, bands: [-0.3, 0.3], priority: 5}
+
+groups:
+  body: {k: 0.0}
+  bones: {k: 0.01, join: 0.0}
+  spill: {k: 0.0, join: 0.0}
+  lid: {k: 0.0, join: 0.0}
+
+parts:
+  # the floor of the box, its lining rotted
+  - {group: body, mat: wood, box: {c: [0.0, 0.35, 0.025], half: [0.9, 0.28, 0.025]}, regions: [{where: '(z > 0.03) & (abs(y - 0.350) < np.where(x < -0.500, 0.110 + 0.350 * (x - -0.900), 0.250 + -0.129 * (x - -0.500)))', mat: lining}]}
+  - {group: body, mat: wood, op: subtract, rot: [0, 19.29, 0], box: {c: [-0.799, 0.843, 0.025], half: [0.462, 0.3, 0.075]}}
+  - {group: body, mat: wood, op: subtract, rot: [0, -7.326, 0], box: {c: [0.238, 0.838, 0.025], half: [0.956, 0.3, 0.075]}}
+  - {group: body, mat: wood, op: subtract, rot: [0, -19.29, 0], box: {c: [-0.799, -0.143, 0.025], half: [0.462, 0.3, 0.075]}}
+  - {group: body, mat: wood, op: subtract, rot: [0, 7.326, 0], box: {c: [0.238, -0.138, 0.025], half: [0.956, 0.3, 0.075]}}
+  # five walls; the south-east one is staved in
+  - {group: body, mat: wood, rot: [0, 19.29, 0], box: {c: [-0.688, 0.527, 0.12], half: [0.233, 0.035, 0.12]}}
+  - {group: body, mat: wood, rot: [0, -7.326, 0], box: {c: [0.196, 0.505, 0.12], half: [0.727, 0.035, 0.12]}}
+  - {group: body, mat: wood, rot: [0, -90.0, 0], box: {c: [0.865, 0.35, 0.12], half: [0.121, 0.035, 0.12]}}
+  - {group: body, mat: wood, rot: [0, 160.71, 0], box: {c: [-0.688, 0.173, 0.12], half: [0.233, 0.035, 0.12]}}
+  - {group: body, mat: wood, rot: [0, 90.0, 0], box: {c: [-0.865, 0.35, 0.12], half: [0.161, 0.035, 0.12]}}
+  # the staved-in wall: two snapped stubs and a plank fallen out flat
+  - {group: body, mat: wood, rot: [0, -3, 0], box: {c: [0.1, 0.09, 0.07], half: [0.12, 0.03, 0.07]}}
+  - {group: body, mat: wood, rot: [0, -3, 0], box: {c: [0.75, 0.16, 0.09], half: [0.1, 0.03, 0.09]}}
+  - {group: lid, mat: wood, rot: [0, 8, 0], box: {c: [0.42, 0.06, 0.02], half: [0.28, 0.04, 0.02]}}
+  # the skeleton laid out inside, skull at the head, hands folded on the ribs
+  - {group: bones, mat: skull, ellipsoid: {c: [-0.66, 0.35, 0.15], r: [0.095, 0.103, 0.081]}, regions: [{where: (z > 0.193) & (abs(abs(x - -0.660) - 0.040) < 0.026) & (y > 0.312) & (y < 0.364), mat: hollow}, {where: (z > 0.207) & (abs(x - -0.660) < 0.011) & (y < 0.307) & (y > 0.279), mat: hollow}]}
+  - {group: bones, mat: skull, ellipsoid: {c: [-0.66, 0.269, 0.122], r: [0.057, 0.038, 0.038]}}
+  - {group: bones, mat: bone, ellipsoid: {c: [-0.36, 0.35, 0.11], r: [0.15, 0.12, 0.05]}, regions: [{where: np.sin(x * 75) > 0.1, mat: shade}]}
+  - {group: bones, mat: bone, cone: {a: [-0.22, 0.35, 0.09], b: [-0.06, 0.35, 0.09], r1: 0.025}}
+  - {group: bones, mat: bone, ellipsoid: {c: [0.0, 0.35, 0.1], r: [0.07, 0.1, 0.04]}}
+  - {group: bones, mat: bone, cone: {a: [0.04, 0.41, 0.09], b: [0.42, 0.4, 0.09], r1: 0.033, r2: 0.03}}
+  - {group: bones, mat: bone, ellipsoid: {c: [0.04, 0.41, 0.09], r: [0.053, 0.053, 0.046]}}
+  - {group: bones, mat: bone, ellipsoid: {c: [0.42, 0.4, 0.09], r: [0.05, 0.05, 0.043]}}
+  - {group: bones, mat: bone, cone: {a: [-0.5, 0.5, 0.1], b: [-0.3, 0.48, 0.1], r1: 0.028}}
+  - {group: bones, mat: bone, cone: {a: [-0.3, 0.48, 0.13], b: [-0.3, 0.33, 0.15], r1: 0.026}}
+  - {group: bones, mat: bone, cone: {a: [0.04, 0.29, 0.09], b: [0.42, 0.3, 0.09], r1: 0.033, r2: 0.03}}
+  - {group: bones, mat: bone, ellipsoid: {c: [0.04, 0.29, 0.09], r: [0.053, 0.053, 0.046]}}
+  - {group: bones, mat: bone, ellipsoid: {c: [0.42, 0.3, 0.09], r: [0.05, 0.05, 0.043]}}
+  - {group: bones, mat: bone, cone: {a: [-0.5, 0.2, 0.1], b: [-0.3, 0.22, 0.1], r1: 0.028}}
+  - {group: bones, mat: bone, cone: {a: [-0.3, 0.22, 0.13], b: [-0.3, 0.37, 0.15], r1: 0.026}}
+  # the lid split lengthwise: one board slumped into the box, one leaning off its north rim
+  - {group: lid, mat: lid, rot: [6, 9, 14], box: {c: [-0.35, 0.39, 0.2], half: [0.42, 0.1, 0.025]}}
+  - {group: lid, mat: lid, rot: [-3, -4, -22], box: {c: [0.3, 0.51, 0.24], half: [0.5, 0.09, 0.025]}}
+  # a thigh bone and the jaw dragged out onto the floor through the gap
+  - {group: spill, mat: bone, cone: {a: [0.36, 0.1, 0.03], b: [0.72, 0.02, 0.03], r1: 0.032, r2: 0.029}}
+  - {group: spill, mat: bone, ellipsoid: {c: [0.36, 0.1, 0.03], r: [0.051, 0.051, 0.045]}}
+  - {group: spill, mat: bone, ellipsoid: {c: [0.72, 0.02, 0.03], r: [0.048, 0.048, 0.042]}}
+  - {group: spill, mat: bone, ellipsoid: {c: [-0.1, 0.06, 0.02], r: [0.05, 0.035, 0.025]}}

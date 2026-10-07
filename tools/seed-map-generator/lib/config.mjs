@@ -43,6 +43,8 @@ import {
   bosses, cutscenes, bossPlacementSearchRadius, bunkerHatchType, bunkers, bunkerGroundSearchRadius, bunkerTemplates,
 } from './config/bunkers.mjs';
 import { networks, plateaus, sunkenWater } from './config/terrain.mjs';
+import { hauntedNetworks } from './config/haunted.mjs';
+import { hauntedRoomInteriors, hauntedVestryInteriors } from './config/interiors/haunted.mjs';
 import { regionAmbience, interiorAmbience } from './config/ambience.mjs';
 import { infection } from './config/infection.mjs';
 
@@ -111,6 +113,8 @@ export const CONFIG = {
   boathouseInteriors,
   stiltShackInteriors,
   churchInteriors,
+  hauntedRoomInteriors,
+  hauntedVestryInteriors,
   mausoleumInteriors,
   basementInteriors,
   cryptInteriors,
@@ -141,7 +145,7 @@ export const CONFIG = {
   bunkers,
   bunkerGroundSearchRadius,
   bunkerTemplates,
-  networks,
+  networks: { ...networks, ...hauntedNetworks },
   plateaus,
   sunkenWater,
   regionAmbience,

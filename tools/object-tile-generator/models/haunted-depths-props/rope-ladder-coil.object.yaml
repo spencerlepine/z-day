@@ -1,0 +1,39 @@
+# A rope-ladder coil (1x1): an old miner's rope ladder dropped in a loose heap of frayed hemp, a few
+# grey wooden rungs poking out of the coil and two rungs of it trailing out south. Walked over.
+name: rope-ladder-coil
+description: An old rope ladder dropped in a loose coil of frayed hemp, wooden rungs poking out. Walkable.
+cells: [1, 1]
+foot: [8, 13]
+box: null
+shadow: null
+seed: 1
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.7, threshold: 0.3}}
+
+materials:
+  rope:  {ramp: haunted-depths-rope, bands: [-0.1, 0.4, 0.9]}
+  ridge: {ramp: haunted-depths-rope, bands: [9, 9, 9], priority: 2}
+  rung:  {ramp: dead_wood, bands: [-0.7, -0.3, 0.2], priority: 3}
+
+groups:
+  coil: {k: 0.01}
+  rungs: {k: 0.0, join: 0.0}
+  tail: {k: 0.0, join: 0.0}
+  t1: {k: 0.0, join: 0.0}
+  t2: {k: 0.0, join: 0.0}
+  t3: {k: 0.0, join: 0.0}
+
+parts:
+  - group: coil
+    mat: rope
+    ellipsoid: {c: [-0.16, 0.2, 0.04], r: [0.22, 0.2, 0.04]}
+    noise: {amp: 0.006, freq: 20}
+    regions: [{where: "np.abs(np.sqrt(((x + 0.16) / 1.1)**2 + (y - 0.2)**2) % 0.07 - 0.035) < 0.012", mat: ridge}]
+  - {group: coil, mat: rope, op: subtract, ellipsoid: {c: [-0.16, 0.2, 0.09], r: [0.08, 0.07, 0.06]}}
+  # a rung poking out of the coil
+  - {group: rungs, mat: rung, rot: [0, 35, 0], box: {c: [-0.18, 0.22, 0.08], half: [0.16, 0.03, 0.022], radius: 0.01}}
+  # the trailing end laid out east: two side ropes and three rungs
+  - {group: tail, mat: rope, cone: {a: [0.0, 0.32, 0.02], b: [0.4, 0.3, 0.02], r1: 0.026, r2: 0.026}}
+  - {group: tail, mat: rope, cone: {a: [0.0, 0.06, 0.02], b: [0.4, 0.04, 0.02], r1: 0.026, r2: 0.026}}
+  - {group: t1, mat: rung, box: {c: [0.1, 0.19, 0.03], half: [0.03, 0.16, 0.024], radius: 0.01}}
+  - {group: t2, mat: rung, box: {c: [0.23, 0.18, 0.03], half: [0.03, 0.16, 0.024], radius: 0.01}}
+  - {group: t3, mat: rung, rot: [0, 12, 0], box: {c: [0.36, 0.17, 0.03], half: [0.03, 0.16, 0.024], radius: 0.01}}

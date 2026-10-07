@@ -1,0 +1,73 @@
+# Wax-drowned pew (2x1): a short dark-oak church pew The Wick turned into a candle stand: its seat
+# buried under mounds of cream and black wax with candles stuck in it all along the seat, most still
+# burning, curtains of drips hanging off the front edge, puddles of wax on the floor.
+# Collides on its foot like church-props' pews.
+name: wax-drowned-pew
+description: A short church pew drowned in melted wax, candles burning all along its seat.
+cells: [2, 1]
+foot: [16, 15]
+box: [28, 5]
+shadow: {rx: 14, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  oak:     {ramp: church-oak, bands: [-0.3, 0.15, 0.6]}
+  bonewax: {ramp: haunted-bone, bands: [-0.2, 0.3, 0.7], priority: 2}
+  wax:     {ramp: haunted-wax, bands: [-0.6, 0.1], priority: 2}
+  pool:    {ramp: haunted-waxpool, bands: [-0.2, 0.5], priority: 1}
+  drip:    {ramp: haunted-oxblood, bands: [-0.3, 0.15, 0.6], priority: 3}
+  flame:   {ramp: church-flame, bands: [-0.6, 0.2], priority: 4}
+
+groups:
+  pew: {k: 0}
+  ends: {k: 0, join: 0}
+  wax: {k: 0.02, join: 0}
+  candles: {k: 0, join: 0}
+  flames: {k: 0, join: 0}
+
+parts:
+  # a short dark-oak pew
+  - {group: pew, mat: oak, box: {c: [0, 0.24, 0.4], half: [0.7, 0.17, 0.025], radius: 0.01}}
+  - {group: pew, mat: oak, box: {c: [0, 0.1, 0.33], half: [0.68, 0.02, 0.05]}}
+  - {group: pew, mat: oak, box: {c: [0, 0.43, 0.51], half: [0.7, 0.03, 0.12]}}
+  - {group: pew, mat: oak, box: {c: [0, 0.43, 0.64], half: [0.72, 0.045, 0.025], radius: 0.01}}
+  - {group: ends, mat: oak, box: {c: [-0.76, 0.27, 0.32], half: [0.04, 0.22, 0.32], radius: 0.015}}
+  - {group: ends, mat: oak, ellipsoid: {c: [-0.76, 0.36, 0.6], r: [0.045, 0.13, 0.06]}}
+  - {group: ends, mat: oak, box: {c: [0.76, 0.27, 0.32], half: [0.04, 0.22, 0.32], radius: 0.015}}
+  - {group: ends, mat: oak, ellipsoid: {c: [0.76, 0.36, 0.6], r: [0.045, 0.13, 0.06]}}
+  # drowned in wax: mounds over the seat, curtains of drips off its front, puddles on the floor
+  - {group: wax, mat: bonewax, ellipsoid: {c: [-0.45, 0.24, 0.45], r: [0.3, 0.16, 0.07]}, noise: {amp: 0.012, freq: 11}}
+  - {group: wax, mat: bonewax, ellipsoid: {c: [0.25, 0.24, 0.45], r: [0.35, 0.16, 0.06]}, noise: {amp: 0.012, freq: 11}}
+  - {group: wax, mat: wax, ellipsoid: {c: [0.65, 0.3, 0.46], r: [0.15, 0.13, 0.08]}, noise: {amp: 0.012, freq: 11}}
+  - {group: wax, mat: wax, ellipsoid: {c: [-0.05, 0.3, 0.47], r: [0.12, 0.1, 0.08]}, noise: {amp: 0.012, freq: 11}}
+  - {group: wax, mat: bonewax, ellipsoid: {c: [-0.3, 0.4, 0.64], r: [0.22, 0.05, 0.03]}, noise: {amp: 0.012, freq: 11}}
+  - {group: wax, mat: bonewax, ellipsoid: {c: [0.4, 0.4, 0.64], r: [0.18, 0.05, 0.03]}, noise: {amp: 0.012, freq: 11}}
+  - {group: wax, mat: wax, ellipsoid: {c: [-0.7, 0.08, 0.3], r: [0.035, 0.02, 0.1]}}
+  - {group: wax, mat: bonewax, ellipsoid: {c: [-0.55, 0.08, 0.34], r: [0.035, 0.02, 0.06]}}
+  - {group: wax, mat: bonewax, ellipsoid: {c: [-0.38, 0.08, 0.26], r: [0.035, 0.02, 0.14]}}
+  - {group: wax, mat: wax, ellipsoid: {c: [-0.2, 0.08, 0.32], r: [0.035, 0.02, 0.08]}}
+  - {group: wax, mat: bonewax, ellipsoid: {c: [0.05, 0.08, 0.28], r: [0.035, 0.02, 0.12]}}
+  - {group: wax, mat: bonewax, ellipsoid: {c: [0.22, 0.08, 0.35], r: [0.035, 0.02, 0.05]}}
+  - {group: wax, mat: wax, ellipsoid: {c: [0.4, 0.08, 0.25], r: [0.035, 0.02, 0.15]}}
+  - {group: wax, mat: bonewax, ellipsoid: {c: [0.58, 0.08, 0.33], r: [0.035, 0.02, 0.07]}}
+  - {group: wax, mat: bonewax, ellipsoid: {c: [0.72, 0.08, 0.3], r: [0.035, 0.02, 0.1]}}
+  - {group: wax, mat: pool, ellipsoid: {c: [-0.3, 0.1, 0], r: [0.4, 0.1, 0.025]}}
+  - {group: wax, mat: pool, ellipsoid: {c: [0.4, 0.1, 0], r: [0.32, 0.1, 0.025]}}
+  # candles stuck in the wax along the seat
+  - {group: candles, mat: bonewax, cone: {a: [-0.6, 0.25, 0.5], b: [-0.6, 0.25, 0.66], r1: 0.035, r2: 0.0333}}
+  - {group: candles, mat: drip, ellipsoid: {c: [-0.6, 0.215, 0.596], r: [0.012, 0.012, 0.05]}}
+  - {group: flames, mat: flame, ellipsoid: {c: [-0.6, 0.25, 0.72], r: [0.03, 0.03, 0.06]}}
+  - {group: candles, mat: wax, cone: {a: [-0.35, 0.2, 0.5], b: [-0.35, 0.2, 0.6], r1: 0.035, r2: 0.0333}}
+  - {group: flames, mat: flame, ellipsoid: {c: [-0.35, 0.2, 0.66], r: [0.03, 0.03, 0.06]}}
+  - {group: candles, mat: bonewax, cone: {a: [-0.1, 0.28, 0.53], b: [-0.1, 0.28, 0.73], r1: 0.035, r2: 0.0333}}
+  - {group: flames, mat: flame, ellipsoid: {c: [-0.1, 0.28, 0.79], r: [0.03, 0.03, 0.06]}}
+  - {group: candles, mat: wax, cone: {a: [0.15, 0.2, 0.5], b: [0.15, 0.2, 0.62], r1: 0.035, r2: 0.0333}}
+  - {group: candles, mat: bonewax, cone: {a: [0.42, 0.26, 0.5], b: [0.42, 0.26, 0.68], r1: 0.035, r2: 0.0333}}
+  - {group: candles, mat: drip, ellipsoid: {c: [0.42, 0.225, 0.608], r: [0.012, 0.012, 0.05]}}
+  - {group: flames, mat: flame, ellipsoid: {c: [0.42, 0.26, 0.74], r: [0.03, 0.03, 0.06]}}
+  - {group: candles, mat: wax, cone: {a: [0.62, 0.3, 0.52], b: [0.62, 0.3, 0.61], r1: 0.035, r2: 0.0333}}
+  - {group: flames, mat: flame, ellipsoid: {c: [0.62, 0.3, 0.67], r: [0.03, 0.03, 0.06]}}
+  - {group: candles, mat: bonewax, cone: {a: [-0.6, 0.08, 0], b: [-0.6, 0.08, 0.08], r1: 0.035, r2: 0.0333}}
+  - {group: candles, mat: wax, cone: {a: [0.62, 0.08, 0], b: [0.62, 0.08, 0.06], r1: 0.035, r2: 0.0333}}
+  - {group: flames, mat: flame, ellipsoid: {c: [0.62, 0.08, 0.12], r: [0.03, 0.03, 0.06]}}

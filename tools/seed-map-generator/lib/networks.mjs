@@ -48,18 +48,20 @@ function growGraph(cfg, roll) {
   const target = Math.min(cols * rows, rollRange(cfg.nodes, roll));
   const nodes = new Map();
   const add = (i, j, entry) => { const n = { i, j, entry, links: new Set() }; nodes.set(key(i, j), n); return n; };
+  // `startLinks`: the only ways the start node may link (an authored arena on it keeping its other walls whole).
   const free = (n) => Object.keys(DIRS).filter((d) => {
     const i = n.i + DIRS[d][0];
     const j = n.j + DIRS[d][1];
-    return i >= 0 && j >= 0 && i < cols && j < rows && !nodes.has(key(i, j));
+    return i >= 0 && j >= 0 && i < cols && j < rows && !nodes.has(key(i, j)) && (n !== start || !cfg.startLinks || cfg.startLinks.includes(d));
   });
+  let start = null;
   const link = (n, d) => {
     const m = add(n.i + DIRS[d][0], n.j + DIRS[d][1], OPPOSITE[d]);
     n.links.add(d);
     m.links.add(OPPOSITE[d]);
     return m;
   };
-  const start = add(Math.floor(roll() * cols), 0, null);
+  start = add(Math.floor(roll() * cols), 0, null);
   const open = [start];
   const weights = cfg.pieces ?? { straight: 3, corner: 2, tee: 2, cross: 1, end: 1 };
   while (nodes.size < target) {
@@ -91,7 +93,8 @@ function growGraph(cfg, roll) {
   for (const n of nodes.values()) {
     for (const d of ['e', 's']) {
       const m = nodes.get(key(n.i + DIRS[d][0], n.j + DIRS[d][1]));
-      if (m && n.i + DIRS[d][0] < cols && !n.links.has(d) && roll() < (cfg.loops ?? 0)) {
+      const shut = cfg.startLinks && ((n === start && !cfg.startLinks.includes(d)) || (m === start && !cfg.startLinks.includes(OPPOSITE[d])));
+      if (m && n.i + DIRS[d][0] < cols && !n.links.has(d) && roll() < (cfg.loops ?? 0) && !shut) {
         n.links.add(d);
         m.links.add(OPPOSITE[d]);
       }
@@ -115,8 +118,13 @@ function carveNetwork(cfg, roll, { nodes, start }, landings = 0) {
   const S = Math.max(cfg.spacing ?? 8, w + 4);
   const maxExt = Math.max(0, Math.floor((S - w - 3) / 2));
   const deepest = cfg.alcoves ? cfg.alcoves.depth?.max ?? cfg.alcoves.depth ?? 2 : 0;
-  const arenaMax = cfg.arena ? Math.max(cfg.arena.size.w.max ?? cfg.arena.size.w, cfg.arena.size.h.max ?? cfg.arena.size.h) : 0;
-  const pad = Math.max(4 + maxExt + deepest, 4 + Math.ceil(arenaMax / 2));
+  const mask = cfg.arena?.mask;
+  const arenaMax = mask ? Math.max(mask.length, ...mask.map((r) => r.length))
+    : cfg.arena ? Math.max(cfg.arena.size.w.max ?? cfg.arena.size.w, cfg.arena.size.h.max ?? cfg.arena.size.h) : 0;
+  // `jitter`: each node's square shifted up to that many cells off its lattice slot (kept 3 rows of wall clear of
+  // the next tunnel), so links between them run as 45-degree hallways (`route`) rather than one straight grid.
+  const jit = Math.max(0, Math.min(cfg.jitter ?? 0, Math.floor((S - w - 3) / 2)));
+  const pad = Math.max(4 + maxExt + deepest + jit, 4 + Math.ceil(arenaMax / 2));
   const W0 = 2 * pad + (cfg.grid.cols - 1) * S + w;
   const H0 = 2 * pad + (cfg.grid.rows - 1) * S + w;
   const floor = new Uint8Array(W0 * H0);
@@ -130,15 +138,65 @@ function carveNetwork(cfg, roll, { nodes, start }, landings = 0) {
       }
     }
   };
-  const origin = (n) => ({ x: pad + n.i * S, y: pad + n.j * S });
+  const shift = new Map();
+  for (const n of jit ? nodes.values() : []) shift.set(n, { x: Math.floor(roll() * (2 * jit + 1)) - jit, y: Math.floor(roll() * (2 * jit + 1)) - jit });
+  const origin = (n) => ({ x: pad + n.i * S + (shift.get(n)?.x ?? 0), y: pad + n.j * S + (shift.get(n)?.y ?? 0) });
   let arenaRect = null;
   const segments = [];
+  const routes = [];
+  const linkTo = (n, m) => {
+    const a = origin(n);
+    const b = origin(m);
+    if (a.y === b.y) segments.push({ x: Math.min(a.x, b.x) + w, y: a.y, w: Math.abs(b.x - a.x) - w, h: w, axis: 'h', a: n, b: m });
+    else if (a.x === b.x) segments.push({ x: a.x, y: Math.min(a.y, b.y) + w, w, h: Math.abs(b.y - a.y) - w, axis: 'v', a: n, b: m });
+    else routes.push({ a, b, ends: [n, m] });
+  };
   for (const n of nodes.values()) {
-    const o = origin(n);
-    if (n.links.has('e')) segments.push({ x: o.x + w, y: o.y, w: S - w, h: w, axis: 'h', a: n, b: nodes.get(n.j * cfg.grid.cols + n.i + 1) });
-    if (n.links.has('s')) segments.push({ x: o.x, y: o.y + w, w, h: S - w, axis: 'v', a: n, b: nodes.get((n.j + 1) * cfg.grid.cols + n.i) });
+    if (n.links.has('e')) linkTo(n, nodes.get(n.j * cfg.grid.cols + n.i + 1));
+    if (n.links.has('s')) linkTo(n, nodes.get((n.j + 1) * cfg.grid.cols + n.i));
+  }
+  // `diagonals`: the chance any two diagonal neighbours both placed are linked
+  // corner to corner as well (never both diagonals of one square, so they never cross), a 45-degree hallway.
+  for (const n of cfg.diagonals ? nodes.values() : []) {
+    for (const di of [-1, 1]) {
+      const m = nodes.get((n.j + 1) * cfg.grid.cols + n.i + di);
+      if (!m || n.i + di < 0 || n.i + di >= cfg.grid.cols || roll() >= cfg.diagonals || (cfg.startLinks && (n === start || m === start))) continue;
+      const square = Math.min(n.i, n.i + di);
+      if (routes.some((r) => r.square === `${square},${n.j}`)) continue;
+      routes.push({ a: origin(n), b: origin(m), square: `${square},${n.j}` });
+    }
   }
   const channel = cfg.channel && w === 3;
+  // A route between two squares off one row or column: straight, then 45 degrees across, then straight again
+  // (octilinear, the straight runs split either side), swept by a `w` x `w` brush. Never a channel or an alcove.
+  // Cells of the start node's own links, which an arena's `seal` leaves open.
+  const startCells = new Set();
+  const mark = (x, y, on) => { if (on) for (let yy = y; yy < y + w; yy++) for (let xx = x; xx < x + w; xx++) startCells.add(yy * W0 + xx); };
+  for (const { a, b, ends = [] } of routes) {
+    const fromStart = ends.includes(start);
+    const dx = b.x - a.x;
+    const dy = b.y - a.y;
+    const sx = Math.sign(dx);
+    const sy = Math.sign(dy);
+    const diag = Math.min(Math.abs(dx), Math.abs(dy));
+    const run = Math.abs(dx) > Math.abs(dy) ? [sx, 0] : [0, sy];
+    const straight = Math.max(Math.abs(dx), Math.abs(dy)) - diag;
+    const first = Math.floor(straight / 2);
+    let { x, y } = a;
+    rect(x, y, w, w, 'tunnel');
+    mark(x, y, fromStart);
+    for (let k = 0; k < straight + diag; k++) {
+      const [mx, my] = k < first || k >= first + diag ? run : [sx, sy];
+      // A 1-wide brush steps across a diagonal in two moves, so the hallway stays walkable edge to edge.
+      if (w === 1 && mx && my) { rect(x + mx, y, 1, 1, 'tunnel'); mark(x + mx, y, fromStart); }
+      x += mx; y += my;
+      rect(x, y, w, w, 'tunnel');
+      mark(x, y, fromStart);
+    }
+  }
+  for (const s of segments) {
+    if (s.a === start || s.b === start) for (let yy = s.y; yy < s.y + s.h; yy++) for (let xx = s.x; xx < s.x + s.w; xx++) startCells.add(yy * W0 + xx);
+  }
   for (const s of segments) {
     rect(s.x, s.y, s.w, s.h, 'tunnel');
     if (channel && roll() < (cfg.channel.chance ?? 1)) {
@@ -156,15 +214,39 @@ function carveNetwork(cfg, roll, { nodes, start }, landings = 0) {
     const size = n === start && entry ? rollRange(entry.size, roll)
       : z === 'junction' && chambers.size && roll() < (chambers.chance ?? 1) ? rollRange(chambers.size, roll) : 0;
     if (size || landing.has(n)) {
-      const e = Math.min(maxExt, Math.max(landing.has(n) ? 1 : 0, Math.floor((size - w) / 2)));
-      rect(o.x - e, o.y - e, w + 2 * e, w + 2 * e, size && z !== (entry?.zone ?? 'entry') ? 'junction' : z);
+      const e = Math.min(Math.max(0, maxExt - jit), Math.max(landing.has(n) ? 1 : 0, Math.floor((size - w) / 2)));
+      const zz = size && z !== (entry?.zone ?? 'entry') ? 'junction' : z;
+      // `chambers.chamfer`: a chamber's corners cut off at 45 degrees, that many cells along each side.
+      const cut = size ? Math.min(chambers.chamfer ?? 0, e) : 0;
+      const side = w + 2 * e;
+      for (let yy = 0; yy < side; yy++) {
+        for (let xx = 0; xx < side; xx++) {
+          if (Math.min(xx, side - 1 - xx) + Math.min(yy, side - 1 - yy) < cut) continue;
+          rect(o.x - e + xx, o.y - e + yy, 1, 1, zz);
+        }
+      }
     } else rect(o.x, o.y, w, w, z);
+    // `bevel`: a two-link turn's inner corner filled in at 45 degrees, `bevel` cells along each tunnel's side.
+    const turn = [...n.links];
+    if (cfg.bevel && turn.length === 2 && DIRS[turn[0]][0] !== -DIRS[turn[1]][0] && DIRS[turn[0]][1] !== -DIRS[turn[1]][1]) {
+      const hx = turn.includes('e') ? 1 : -1;
+      const vy = turn.includes('s') ? 1 : -1;
+      for (let p = 0; p < cfg.bevel; p++) {
+        for (let q = 0; p + q < cfg.bevel; q++) {
+          const cx = hx > 0 ? o.x + w + p : o.x - 1 - p;
+          const cy = vy > 0 ? o.y + w + q : o.y - 1 - q;
+          if (!floor[cy * W0 + cx]) rect(cx, cy, 1, 1, 'tunnel');
+        }
+      }
+    }
   }
   // `arena` ({ size: { w, h }, node?: 'far' | 'start', bands: [{ zone, depth }], core, round? }): one node — the
   // farthest from the start by default — blown out into one big room in nested rectangular bands, outermost first,
   // the rest its `core` zone (the boss lair's sludge pool under its brink, arena floor and lab ring); `round`
   // gives the core's corners to the band round it. Carved over whatever it swallows; tunnels still run into it.
   const arena = cfg.arena;
+  let arenaNode = null;
+  const maskCells = new Set();
   if (arena) {
     const dist = new Map([[start, 0]]);
     for (const queue = [start]; queue.length;) {
@@ -174,7 +256,25 @@ function carveNetwork(cfg, roll, { nodes, start }, landings = 0) {
         if (m && !dist.has(m)) { dist.set(m, dist.get(n) + 1); queue.push(m); }
       }
     }
-    const node = arena.node === 'start' ? start : [...dist.keys()].reduce((a, b) => (dist.get(b) > dist.get(a) ? b : a));
+    arenaNode = arena.node === 'start' ? start : [...dist.keys()].reduce((a, b) => (dist.get(b) > dist.get(a) ? b : a));
+    const o = origin(arenaNode);
+    // `mask` (rows of characters, `legend` naming each one's zone, anything else rock): an authored floor plan instead
+    // of the banded rectangle (the haunted church's T-shaped nave), its `anchor` cell [x, y] (default its middle) on the node.
+    if (mask) {
+      const mw = Math.max(...mask.map((r) => r.length));
+      const [axm, aym] = arena.anchor ?? [Math.floor(mw / 2), Math.floor(mask.length / 2)];
+      const mx = o.x + Math.floor(w / 2) - axm;
+      const my = o.y + Math.floor(w / 2) - aym;
+      mask.forEach((row, yy) => [...row].forEach((ch, xx) => {
+        if (!arena.legend[ch]) return;
+        rect(mx + xx, my + yy, 1, 1, arena.legend[ch]);
+        maskCells.add((my + yy) * W0 + mx + xx);
+      }));
+      arenaRect = { x: mx, y: my, w: mw, h: mask.length };
+    }
+  }
+  if (arena && !mask) {
+    const node = arenaNode;
     const aw = rollRange(arena.size.w, roll);
     const ah = rollRange(arena.size.h, roll);
     const o = origin(node);
@@ -185,6 +285,8 @@ function carveNetwork(cfg, roll, { nodes, start }, landings = 0) {
     for (let y = ay; y < ay + ah; y++) {
       for (let x = ax; x < ax + aw; x++) {
         const d = Math.min(x - ax, ax + aw - 1 - x, y - ay, ay + ah - 1 - y);
+        // `chamfer`: the arena's corners cut off at 45 degrees, that many cells along each side.
+        if (Math.min(x - ax, ax + aw - 1 - x) + Math.min(y - ay, ay + ah - 1 - y) < (arena.chamfer ?? 0)) continue;
         let z = arena.core ?? 'arena';
         for (let k = 0, s = 0; k < bands.length; k++) {
           s += bands[k].depth;
@@ -227,6 +329,27 @@ function carveNetwork(cfg, roll, { nodes, start }, landings = 0) {
     }
   }
   fillThinWalls(floor, zone, W0, H0);
+  // `arena.seal`: rock that many cells deep all round a `mask`, but for the start node's own links through it, so
+  // no tunnel or chamber merges into the authored plan; then any floor that cut off from the start goes back to rock.
+  if (maskCells.size && arena.seal) {
+    for (const i of maskCells) {
+      const x = i % W0;
+      const y = Math.floor(i / W0);
+      for (let dy = -arena.seal; dy <= arena.seal; dy++) {
+        for (let dx = -arena.seal; dx <= arena.seal; dx++) {
+          const j = (y + dy) * W0 + x + dx;
+          if (!maskCells.has(j) && !startCells.has(j)) { floor[j] = 0; zone[j] = null; }
+        }
+      }
+    }
+    const so = origin(start);
+    const reached = new Set([so.y * W0 + so.x]);
+    for (const queue = [so.y * W0 + so.x]; queue.length;) {
+      const i = queue.pop();
+      for (const j of [i - 1, i + 1, i - W0, i + W0]) if (floor[j] && !reached.has(j)) { reached.add(j); queue.push(j); }
+    }
+    for (let i = 0; i < W0 * H0; i++) if (floor[i] && !reached.has(i)) { floor[i] = 0; zone[i] = null; }
+  }
 
   // Crop to the floor's bounds: 3 rows of wall above (cap, face start, face end), 2 elsewhere.
   let x0 = W0;
@@ -523,8 +646,10 @@ export function generateNetworkRoom(spec, budget) {
   const addSheets = (names) => { for (const n of names) if (!sheets.includes(n)) sheets.push(n); };
   if (cfg.wayfinding) addSheets(paintWayfinding(cfg.wayfinding, net, skin, width, overlayLayer, passages, roll));
   if (cfg.floorSet) {
+    // `floorsFromExit`: the floor set's door-led passes (the carpet `runner`) start at the way back's arrival.
+    const start = cfg.floorsFromExit ? interactables.find((it) => it.destination === spec.parentId)?.arrival : undefined;
     addSheets(paintZoneFloors({
-      setName: cfg.floorSet, skin, mapId: spec.id, width, height, baseLayer, overlayLayer, decorLayer, structureLayer, passages, zoneOf, zones,
+      setName: cfg.floorSet, skin, mapId: spec.id, width, height, baseLayer, overlayLayer, decorLayer, structureLayer, passages, zoneOf, zones, start,
     }));
   }
 
@@ -622,7 +747,8 @@ export function generateNetworkRoom(spec, budget) {
       { name: LayerName.STRUCTURES, data: structureLayer },
     ],
     interactables,
-    ...CONFIG.interiorAmbience,
+    // `ambience`: the network's own bed and one-shots (the haunted church's), else every interior's.
+    ...(cfg.ambience ?? CONFIG.interiorAmbience),
   };
   return { map, childSpecs, joinSlots };
 }

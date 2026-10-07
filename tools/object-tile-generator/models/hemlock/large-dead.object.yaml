@@ -1,52 +1,50 @@
-# Dead hemlock: a straight bleached trunk with short drooping limbs shrinking toward the top,
-# so the bare tree keeps the cone silhouette. Generated parts, flattened.
+# Dead hemlock: a rough, cracked, bleached trunk, its drooping limbs shrinking toward a snapped top;
+# many snapped to stubs, some lost, one hanging broken. Bark: furrow / crack / sloughed regions.
+# Generated parts, flattened.
 name: hemlock-tree-large-dead
-description: 'A dead mature hemlock: thick bleached trunk with a root flare, long drooping dead limbs shortening
-  toward a snapped top.'
+description: 'A dead mature hemlock: thick rough bark split by cracks, a root flare, long drooping dead limbs, many snapped or hanging broken, a snapped top.'
 cells: [2, 4]
 foot: [16, 61]
 box: [8, 5]
 shadow: {rx: 9, ry: 3}
 seed: 7
-render: {inner_lines: none, ao: {strength: 1.0, threshold: 0.35}}
-materials: {wood: {ramp: dead_wood}}
-groups: {trunk: {k: 0.03}, limbs: {k: 0.025, join: 0.03}}
+render: {inner_lines: none, ao: {strength: 1.1, threshold: 0.3}}
+materials:
+  wood: {ramp: dead_wood}
+  bark: {ramp: dead_wood, bands: [0.05, 0.6, 1.1]}
+  bleach: {ramp: dead_wood, bands: [-0.5, 0.0, 0.55]}
+  crack: {ramp: dead_wood, bands: [0.75, 1.1, 1.2], priority: 2}
+groups: {trunk: {k: 0.03}, limbs: {k: 0.02, join: 0.03}}
 parts:
-- {name: trunk, group: trunk, mat: wood, cone: {a: [0, 0, 0], b: [0.06, 0, 3.75], r1: 0.15, r2: 0.06}}
-- {name: flare, group: trunk, mat: wood, ellipsoid: {c: [0, 0, 0.03], r: [0.26, 0.22, 0.09]}}
-- {name: limb0, group: limbs, mat: wood, cone: {a: [0.015, 0, 0.95], b: [0.481, -0.05, 0.794], r1: 0.08, r2: 0.046}}
-- {name: limb0tip, group: limbs, mat: wood, cone: {a: [0.481, -0.05, 0.794], b: [0.792, -0.084, 0.52], r1: 0.046,
-    r2: 0.045}}
-- {name: limb1, group: limbs, mat: wood, cone: {a: [0.019, 0, 1.182], b: [-0.399, -0.09, 1.039], r1: 0.077, r2: 0.046}}
-- {name: limb1tip, group: limbs, mat: wood, cone: {a: [-0.399, -0.09, 1.039], b: [-0.677, -0.15, 0.79], r1: 0.046,
-    r2: 0.045}}
-- {name: limb2, group: limbs, mat: wood, cone: {a: [0.023, 0, 1.414], b: [0.366, -0.258, 1.271], r1: 0.075, r2: 0.046}}
-- {name: limb2tip, group: limbs, mat: wood, cone: {a: [0.366, -0.258, 1.271], b: [0.594, -0.43, 1.02], r1: 0.046,
-    r2: 0.045}}
-- {name: limb3, group: limbs, mat: wood, cone: {a: [0.026, 0, 1.645], b: [-0.297, -0.253, 1.509], r1: 0.072, r2: 0.046}}
-- {name: limb3tip, group: limbs, mat: wood, cone: {a: [-0.297, -0.253, 1.509], b: [-0.512, -0.421, 1.269], r1: 0.046,
-    r2: 0.045}}
-- {name: limb4, group: limbs, mat: wood, cone: {a: [0.03, 0, 1.877], b: [0.326, -0.218, 1.755], r1: 0.069, r2: 0.046}}
-- {name: limb4tip, group: limbs, mat: wood, cone: {a: [0.326, -0.218, 1.755], b: [0.524, -0.364, 1.54], r1: 0.046,
-    r2: 0.045}}
-- {name: limb5, group: limbs, mat: wood, cone: {a: [0.034, 0, 2.109], b: [-0.255, -0.093, 2.008], r1: 0.066, r2: 0.046}}
-- {name: limb5tip, group: limbs, mat: wood, cone: {a: [-0.255, -0.093, 2.008], b: [-0.448, -0.156, 1.831], r1: 0.046,
-    r2: 0.045}}
-- {name: limb6, group: limbs, mat: wood, cone: {a: [0.037, 0, 2.341], b: [0.312, -0.182, 2.231], r1: 0.064, r2: 0.046}}
-- {name: limb6tip, group: limbs, mat: wood, cone: {a: [0.312, -0.182, 2.231], b: [0.495, -0.304, 2.039], r1: 0.046,
-    r2: 0.045}}
-- {name: limb7, group: limbs, mat: wood, cone: {a: [0.041, 0, 2.573], b: [-0.207, -0.032, 2.489], r1: 0.061, r2: 0.046}}
-- {name: limb7tip, group: limbs, mat: wood, cone: {a: [-0.207, -0.032, 2.489], b: [-0.372, -0.053, 2.344], r1: 0.046,
-    r2: 0.045}}
-- {name: limb8, group: limbs, mat: wood, cone: {a: [0.045, 0, 2.805], b: [0.302, -0.045, 2.718], r1: 0.058, r2: 0.046}}
-- {name: limb8tip, group: limbs, mat: wood, cone: {a: [0.302, -0.045, 2.718], b: [0.473, -0.075, 2.565], r1: 0.046,
-    r2: 0.045}}
-- {name: limb9, group: limbs, mat: wood, cone: {a: [0.049, 0, 3.036], b: [-0.142, 0.036, 2.972], r1: 0.055, r2: 0.046}}
-- {name: limb9tip, group: limbs, mat: wood, cone: {a: [-0.142, 0.036, 2.972], b: [-0.268, 0.06, 2.859], r1: 0.046,
-    r2: 0.045}}
-- {name: limb10, group: limbs, mat: wood, cone: {a: [0.052, 0, 3.268], b: [0.197, 0.012, 3.22], r1: 0.053, r2: 0.046}}
-- {name: limb10tip, group: limbs, mat: wood, cone: {a: [0.197, 0.012, 3.22], b: [0.293, 0.02, 3.135], r1: 0.046,
-    r2: 0.045}}
-- {name: limb11, group: limbs, mat: wood, cone: {a: [0.056, 0, 3.5], b: [-0.047, -0.065, 3.459], r1: 0.05, r2: 0.046}}
-- {name: limb11tip, group: limbs, mat: wood, cone: {a: [-0.047, -0.065, 3.459], b: [-0.115, -0.109, 3.388], r1: 0.046,
-    r2: 0.045}}
+- {name: trunk0, group: trunk, mat: wood, cone: {a: [0.0, 0, 0.0], b: [0.013, 0, 1.2], r1: 0.16, r2: 0.13}, noise: {amp: 0.022, freq: 14}, regions: [{where: "np.sin(z * 4.3 + x * 19 + 7) * np.sin(z * 2.7 - y * 13) > 0.5", mat: bleach}, {where: "np.sin(np.arctan2(y, x) * 7 + np.sin(z * 7.0 + 7) * 0.9) > 0.7", mat: bark}, {where: "np.sin(np.arctan2(y, x) * 8 + np.sin(z * 5.0 + 9) * 1.2 + 1.3) > 0.86", mat: crack}]}
+- {name: trunk1, group: trunk, mat: wood, cone: {a: [0.013, 0, 1.2], b: [0.026, 0, 2.4], r1: 0.13, r2: 0.1}, noise: {amp: 0.022, freq: 14}, regions: [{where: "np.sin(z * 4.3 + x * 19 + 7) * np.sin(z * 2.7 - y * 13) > 0.5", mat: bleach}, {where: "np.sin(np.arctan2(y, x) * 7 + np.sin(z * 7.0 + 7) * 0.9) > 0.7", mat: bark}, {where: "np.sin(np.arctan2(y, x) * 8 + np.sin(z * 5.0 + 9) * 1.2 + 1.3) > 0.86", mat: crack}]}
+- {name: trunk2, group: trunk, mat: wood, cone: {a: [0.026, 0, 2.4], b: [0.06, 0, 3.6], r1: 0.1, r2: 0.07}, noise: {amp: 0.02, freq: 14}, regions: [{where: "np.sin(z * 4.3 + x * 19 + 7) * np.sin(z * 2.7 - y * 13) > 0.5", mat: bleach}, {where: "np.sin(np.arctan2(y, x) * 7 + np.sin(z * 7.0 + 7) * 0.9) > 0.7", mat: bark}, {where: "np.sin(np.arctan2(y, x) * 8 + np.sin(z * 5.0 + 9) * 1.2 + 1.3) > 0.86", mat: crack}]}
+- {name: flare, group: trunk, mat: wood, ellipsoid: {c: [0, 0, 0.03], r: [0.27, 0.22, 0.1]}, noise: {amp: 0.02, freq: 10}, regions: [{where: "np.sin(z * 4.3 + x * 19 + 7) * np.sin(z * 2.7 - y * 13) > 0.5", mat: bleach}, {where: "np.sin(np.arctan2(y, x) * 7 + np.sin(z * 7.0 + 7) * 0.9) > 0.7", mat: bark}, {where: "np.sin(np.arctan2(y, x) * 8 + np.sin(z * 5.0 + 9) * 1.2 + 1.3) > 0.86", mat: crack}]}
+- {name: splinter, group: trunk, mat: bleach, cone: {a: [0.06, 0, 3.6], b: [0.11, -0.01, 3.8], r1: 0.06, r2: 0.045}}
+- {name: limb0, group: limbs, mat: wood, cone: {a: [0.015, 0, 0.9], b: [0.496, 0.07, 0.726], r1: 0.085, r2: 0.066}}
+- {name: limb0tip, group: limbs, mat: wood, cone: {a: [0.496, 0.07, 0.726], b: [0.867, 0.108, 0.415], r1: 0.066, r2: 0.045}}
+- {name: limb0twig, group: limbs, mat: wood, cone: {a: [0.496, 0.07, 0.726], b: [0.574, 0.01, 0.826], r1: 0.046, r2: 0.045}}
+- {name: limb1, group: limbs, mat: wood, cone: {a: [0.019, 0, 1.123], b: [-0.396, -0.21, 0.968], r1: 0.082, r2: 0.064}}
+- {name: limb1tip, group: limbs, mat: wood, cone: {a: [-0.396, -0.21, 0.968], b: [-0.716, -0.324, 0.656], r1: 0.064, r2: 0.045}}
+- {name: limb1twig, group: limbs, mat: wood, cone: {a: [-0.396, -0.21, 0.968], b: [-0.463, -0.27, 1.068], r1: 0.046, r2: 0.045}}
+- {name: limb2, group: limbs, mat: wood, cone: {a: [0.022, 0, 1.345], b: [0.327, -0.148, 1.242], r1: 0.08, r2: 0.062}}
+- {name: limb2tip, group: limbs, mat: wood, cone: {a: [0.327, -0.148, 1.242], b: [0.445, -0.188, 1.129], r1: 0.062, r2: 0.045}}
+- {name: limb3, group: limbs, mat: bark, cone: {a: [0.026, 0, 1.568], b: [-0.4, -0.001, 1.465], r1: 0.077, r2: 0.06}}
+- {name: limb3tip, group: limbs, mat: bark, cone: {a: [-0.4, -0.001, 1.465], b: [-0.729, -0.002, 1.194], r1: 0.06, r2: 0.045}}
+- {name: limb3twig, group: limbs, mat: bark, cone: {a: [-0.4, -0.001, 1.465], b: [-0.48, -0.061, 1.565], r1: 0.046, r2: 0.045}}
+- {name: stub4, group: limbs, mat: bleach, cone: {a: [0.03, 0, 1.79], b: [0.25, -0.11, 1.76], r1: 0.082, r2: 0.074}}
+- {name: limb5, group: limbs, mat: wood, cone: {a: [0.034, 0, 2.013], b: [-0.26, -0.02, 1.931], r1: 0.071, r2: 0.056}}
+- {name: limb5tip, group: limbs, mat: wood, cone: {a: [-0.26, -0.02, 1.931], b: [-0.487, -0.031, 1.743], r1: 0.056, r2: 0.045}}
+- {name: limb5twig, group: limbs, mat: wood, cone: {a: [-0.26, -0.02, 1.931], b: [-0.34, -0.08, 2.031], r1: 0.046, r2: 0.045}}
+- {name: hang6a, group: limbs, mat: wood, cone: {a: [0.037, 0, 2.235], b: [0.157, -0.005, 2.215], r1: 0.069, r2: 0.062}}
+- {name: hang6b, group: limbs, mat: bark, cone: {a: [0.157, -0.005, 2.215], b: [0.217, -0.035, 1.807], r1: 0.058, r2: 0.045}}
+- {name: limb7, group: limbs, mat: wood, cone: {a: [0.041, 0, 2.458], b: [-0.19, -0.103, 2.394], r1: 0.066, r2: 0.052}}
+- {name: limb7tip, group: limbs, mat: wood, cone: {a: [-0.19, -0.103, 2.394], b: [-0.368, -0.159, 2.226], r1: 0.052, r2: 0.045}}
+- {name: limb7twig, group: limbs, mat: wood, cone: {a: [-0.19, -0.103, 2.394], b: [-0.26, -0.163, 2.494], r1: 0.046, r2: 0.045}}
+- {name: limb9, group: limbs, mat: wood, cone: {a: [0.048, 0, 2.903], b: [-0.137, -0.024, 2.877], r1: 0.061, r2: 0.047}}
+- {name: limb9tip, group: limbs, mat: wood, cone: {a: [-0.137, -0.024, 2.877], b: [-0.209, -0.03, 2.817], r1: 0.047, r2: 0.045}}
+- {name: limb10, group: limbs, mat: wood, cone: {a: [0.052, 0, 3.125], b: [0.205, 0.019, 3.097], r1: 0.058, r2: 0.046}}
+- {name: limb10tip, group: limbs, mat: wood, cone: {a: [0.205, 0.019, 3.097], b: [0.323, 0.029, 2.998], r1: 0.046, r2: 0.045}}
+- {name: stub11, group: limbs, mat: bleach, cone: {a: [0.056, 0, 3.348], b: [-0.115, -0.044, 3.318], r1: 0.061, r2: 0.055}}
+- {name: root-w, group: trunk, mat: bark, cone: {a: [0, 0, 0.18], b: [-0.3, -0.05, 0.02], r1: 0.08, r2: 0.05}}
+- {name: root-e, group: trunk, mat: wood, cone: {a: [0, 0, 0.15], b: [0.27, -0.09, 0.02], r1: 0.075, r2: 0.05}}

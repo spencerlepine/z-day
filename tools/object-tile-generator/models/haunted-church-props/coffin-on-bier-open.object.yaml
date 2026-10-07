@@ -1,0 +1,77 @@
+# Coffin on bier, open (2x1): coffin-on-bier with its lid slid off and propped against the bier's
+# south side (`tilt`), the coffin open on its oxblood satin lining and the yellowed bones of the
+# dead: a skull at the head, ribs and long bones. Collides on its foot.
+name: coffin-on-bier-open
+description: The hexagonal coffin on its bier, lid slid off, bones lying on the oxblood satin lining.
+cells: [2, 1]
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  ebony:  {ramp: haunted-l0-ebony, bands: [-0.3, 0.2, 0.7]}
+  oak:    {ramp: church-oak, bands: [-0.3, 0.15, 0.6]}
+  seam:   {ramp: church-oak, bands: [0.8, 1.1, 1.4], priority: 2}
+  gold:   {ramp: haunted-gold, bands: [-0.3, 0.15, 0.6], priority: 3}
+  velvet: {ramp: haunted-oxblood, bands: [-0.3, 0.15, 0.6], priority: 2}
+  bone:   {ramp: haunted-bone, bands: [-0.5, 0, 0.5], priority: 3}
+  hollow: {ramp: haunted-iron, bands: [-0.3, 0.2, 0.6], priority: 4}
+
+instances:
+  - foot: [16, 13]
+    box: [26, 5]
+    shadow: {rx: 13, ry: 2, dy: -2}
+    seed: 1
+    groups:
+      bier: {k: 0}
+      coffin: {k: 0, join: 0}
+    parts:
+      # the bier: an ebony stand on turned legs
+      - {group: bier, mat: ebony, cone: {a: [-0.72, 0.07, 0], b: [-0.72, 0.07, 0.3], r1: 0.035, r2: 0.03}}
+      - {group: bier, mat: gold, ellipsoid: {c: [-0.72, 0.07, 0.015], r: [0.04, 0.04, 0.02]}}
+      - {group: bier, mat: ebony, cone: {a: [-0.72, 0.42, 0], b: [-0.72, 0.42, 0.3], r1: 0.035, r2: 0.03}}
+      - {group: bier, mat: gold, ellipsoid: {c: [-0.72, 0.42, 0.015], r: [0.04, 0.04, 0.02]}}
+      - {group: bier, mat: ebony, cone: {a: [0.72, 0.07, 0], b: [0.72, 0.07, 0.3], r1: 0.035, r2: 0.03}}
+      - {group: bier, mat: gold, ellipsoid: {c: [0.72, 0.07, 0.015], r: [0.04, 0.04, 0.02]}}
+      - {group: bier, mat: ebony, cone: {a: [0.72, 0.42, 0], b: [0.72, 0.42, 0.3], r1: 0.035, r2: 0.03}}
+      - {group: bier, mat: gold, ellipsoid: {c: [0.72, 0.42, 0.015], r: [0.04, 0.04, 0.02]}}
+      - {group: bier, mat: ebony, box: {c: [0, 0.245, 0.3], half: [0.8, 0.2, 0.025], radius: 0.01}}
+      - {group: bier, mat: ebony, box: {c: [0, 0.245, 0.08], half: [0.7, 0.02, 0.02]}}
+      # the coffin open, hollowed down to its oxblood satin lining
+      - {group: coffin, mat: oak, box: {c: [0, 0.245, 0.41], half: [0.85, 0.25, 0.085], radius: 0.01}, regions: [{where: "abs(z - 0.419) < 0.018", mat: gold}, {where: "(abs(y - 0.245) < np.where(x < -0.45, 0.11 + (x + 0.85) * 0.35, 0.25 - (x + 0.45) * 0.1154) - 0.028) & (abs(x) < 0.82) & (z < 0.491)", mat: velvet}]}
+      - {group: coffin, mat: oak, box: {c: [-0.7491, -0.2182, 0.41], half: [1.6, 0.3, 0.17]}, op: subtract, rot: [0, -19.29, 0]}
+      - {group: coffin, mat: oak, box: {c: [0.2344, -0.228, 0.41], half: [1.6, 0.3, 0.17]}, op: subtract, rot: [0, 6.5819, 0]}
+      - {group: coffin, mat: oak, box: {c: [-0.7491, 0.7082, 0.41], half: [1.6, 0.3, 0.17]}, op: subtract, rot: [0, 19.29, 0]}
+      - {group: coffin, mat: oak, box: {c: [0.2344, 0.718, 0.41], half: [1.6, 0.3, 0.17]}, op: subtract, rot: [0, -6.5819, 0]}
+      - {group: coffin, mat: oak, box: {c: [-0.71, 0.245, 0.495], half: [0.09, 0.1, 0.14]}, op: subtract}
+      - {group: coffin, mat: oak, box: {c: [-0.46, 0.245, 0.495], half: [0.16, 0.18, 0.14]}, op: subtract}
+      - {group: coffin, mat: oak, box: {c: [0.05, 0.245, 0.495], half: [0.35, 0.17, 0.14]}, op: subtract}
+      - {group: coffin, mat: oak, box: {c: [0.6, 0.245, 0.495], half: [0.2, 0.1, 0.14]}, op: subtract}
+  - foot: [16, 14]
+    box: null
+    seed: 1
+    groups:
+      bones: {k: 0}
+    parts:
+      # the bones of the dead on the lining (own instance, so the coffin's carve does not repaint them)
+      - {group: bones, mat: bone, ellipsoid: {c: [-0.6, 0.3739, 0.38], r: [0.075, 0.075, 0.065]}}
+      - {group: bones, mat: hollow, ellipsoid: {c: [-0.6, 0.3139, 0.4], r: [0.03, 0.015, 0.02]}}
+      - {group: bones, mat: bone, cone: {a: [-0.42, 0.2639, 0.35], b: [-0.4, 0.4439, 0.35], r1: 0.018, r2: 0.018}}
+      - {group: bones, mat: bone, cone: {a: [-0.32, 0.2639, 0.35], b: [-0.3, 0.4439, 0.35], r1: 0.018, r2: 0.018}}
+      - {group: bones, mat: bone, cone: {a: [-0.22, 0.2639, 0.35], b: [-0.2, 0.4439, 0.35], r1: 0.018, r2: 0.018}}
+      - {group: bones, mat: bone, ellipsoid: {c: [-0.05, 0.3539, 0.35], r: [0.06, 0.07, 0.025]}}
+      - {group: bones, mat: bone, cone: {a: [0, 0.3039, 0.35], b: [0.6, 0.2539, 0.35], r1: 0.02, r2: 0.02}}
+      - {group: bones, mat: bone, cone: {a: [0, 0.4039, 0.35], b: [0.55, 0.4739, 0.35], r1: 0.02, r2: 0.02}}
+  - foot: [17, 14]
+    box: null
+    seed: 1
+    tilt: [0, -62]
+    pivot: [0, 0]
+    turn: 4
+    groups:
+      lid: {k: 0}
+    parts:
+      # the lid slid off and propped against the bier's south side
+      - {group: lid, mat: oak, box: {c: [0, 0, 0.03], half: [0.87, 0.27, 0.03], radius: 0.012}, regions: [{where: "(z > 0.042) & (abs(abs(y - 0.245) - (np.where(x < -0.45, 0.11 + (x + 0.85) * 0.35, 0.25 - (x + 0.45) * 0.1154) - 0.075)) < 0.04) & (abs(x) < 0.76)", mat: seam}, {where: "(z > 0.042) & (((abs(y - 0.245) < 0.03) & (abs(x + 0.3) < 0.3)) | ((abs(x + 0.45) < 0.03) & (abs(y - 0.245) < 0.12)))", mat: gold}]}
+      - {group: lid, mat: oak, box: {c: [-0.7604, -0.4838, 0.03], half: [1.6, 0.3, 0.06]}, op: subtract, rot: [0, -18.939, 0]}
+      - {group: lid, mat: oak, box: {c: [0.2377, -0.4931, 0.03], half: [1.6, 0.3, 0.06]}, op: subtract, rot: [0, 6.454, 0]}
+      - {group: lid, mat: oak, box: {c: [-0.7604, 0.4838, 0.03], half: [1.6, 0.3, 0.06]}, op: subtract, rot: [0, 18.939, 0]}
+      - {group: lid, mat: oak, box: {c: [0.2377, 0.4931, 0.03], half: [1.6, 0.3, 0.06]}, op: subtract, rot: [0, -6.454, 0]}

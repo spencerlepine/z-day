@@ -83,4 +83,20 @@ describe('tile gid blocks', () => {
     }
     expect(mismatches).toEqual([]);
   });
+
+  // `TilesetSystem` slices a terrain sheet at its image size / `columns` x `rows`, so a declared grid that
+  // disagrees with the PNG samples every tile off by a few pixels (a regenerated sheet that shrank).
+  it('declare the grid their terrain image actually has', () => {
+    const terrain = JSON.parse(readFileSync(join(ASSETS, 'ground', 'tilesets.json'), 'utf-8'));
+    const mismatches: string[] = [];
+    for (const ts of terrain.tilesets ?? terrain) {
+      const png = readFileSync(join(ASSETS, '..', '..', ts.image.replace(/^\//, '')));
+      const width = png.readUInt32BE(16);
+      const height = png.readUInt32BE(20);
+      if (width !== ts.columns * ts.tileWidth || height !== ts.rows * ts.tileHeight) {
+        mismatches.push(`${ts.name}: declares ${ts.columns}x${ts.rows}, image is ${width}x${height}px`);
+      }
+    }
+    expect(mismatches).toEqual([]);
+  });
 });

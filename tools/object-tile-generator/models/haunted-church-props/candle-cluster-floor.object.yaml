@@ -1,0 +1,33 @@
+# Candle cluster on the floor (1x1): melted pillar candles of different heights standing in
+# overlapping pools of cream and oxblood wax, three still lit. Walked over (no collider).
+name: candle-cluster-floor
+description: Melted pillar candles in pooled wax on the floor, a few still burning. Walkable.
+cells: [1, 1]
+foot: [8, 13]
+box: null
+shadow: null
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  wax:    {ramp: haunted-bone, bands: [-0.2, 0.3, 0.7]}
+  pool:   {ramp: haunted-waxpool, bands: [-0.2, 0.5], priority: 1}
+  blood:  {ramp: haunted-oxblood, bands: [-0.3, 0.15, 0.6], priority: 2}
+  flame:  {ramp: church-flame, bands: [-0.6, 0.2], priority: 4}
+
+groups:
+  pool: {k: 0.0}
+  candles: {k: 0.0, join: 0.0}
+  flames: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: pool, mat: pool, ellipsoid: {c: [0, 0.1, 0.0], r: [0.4, 0.24, 0.02]}, noise: {amp: 0.03, freq: 10}}
+  - {group: pool, mat: blood, ellipsoid: {c: [0.2, -0.02, 0.0], r: [0.14, 0.07, 0.02]}}
+  - {group: candles, mat: wax, cone: {a: [-0.17, 0.2, 0], b: [-0.17, 0.2, 0.32], r1: 0.075, r2: 0.06}}
+  - {group: candles, mat: wax, cone: {a: [0.1, 0.22, 0], b: [0.1, 0.22, 0.2], r1: 0.08, r2: 0.07}}
+  - {group: candles, mat: wax, cone: {a: [0.27, 0.08, 0], b: [0.27, 0.08, 0.1], r1: 0.06, r2: 0.05}}
+  - {group: candles, mat: wax, cone: {a: [-0.05, 0.02, 0], b: [-0.05, 0.02, 0.16], r1: 0.065, r2: 0.055}}
+  - {group: candles, mat: wax, cone: {a: [-0.28, 0.0, 0], b: [-0.28, 0.0, 0.06], r1: 0.05, r2: 0.05}}
+  - {group: flames, mat: flame, ellipsoid: {c: [-0.17, 0.2, 0.38], r: [0.03, 0.03, 0.06]}}
+  - {group: flames, mat: flame, ellipsoid: {c: [0.1, 0.22, 0.26], r: [0.03, 0.03, 0.06]}}
+  - {group: flames, mat: flame, ellipsoid: {c: [-0.05, 0.02, 0.22], r: [0.03, 0.03, 0.06]}}

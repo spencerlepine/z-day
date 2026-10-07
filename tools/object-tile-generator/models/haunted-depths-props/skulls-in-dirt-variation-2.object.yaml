@@ -1,0 +1,41 @@
+# Skulls in the dirt (1x1), variation 2: two small skulls sunk in a dirt patch, one tipped on its
+# side, a scatter of finger bones. Walked over (`box: null`).
+name: skulls-in-dirt-variation-2
+description: Two small skulls half buried in cave-floor dirt among finger bones. Walkable.
+cells: [1, 1]
+foot: [8, 13]
+box: null
+shadow: null
+seed: 1
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  dirt:   {ramp: haunted-depths-dirt, bands: [-0.3, 0.2, 0.7]}
+  bone:   {ramp: haunted-bone, bands: [-0.5, -0.05, 0.5], priority: 2}
+  hollow: {ramp: haunted-crypt-hole, bands: [9, 9], priority: 4}
+
+groups:
+  dirt: {k: 0.04}
+  s1: {k: 0.0, join: 0.0}
+  s2: {k: 0.0, join: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: dirt, mat: dirt, ellipsoid: {c: [0.0, 0.12, 0.0], r: [0.4, 0.25, 0.05]}, noise: {amp: 0.012, freq: 8, seed: 4}}
+  - {group: bits, mat: bone, rot: [0, 30, 0], cone: {a: [-0.3, 0.02, 0.015], b: [-0.2, 0.02, 0.015], r1: 0.024, r2: 0.022}}
+  - {group: bits, mat: bone, rot: [0, -20, 0], cone: {a: [0.06, 0.3, 0.015], b: [0.16, 0.3, 0.015], r1: 0.024, r2: 0.022}}
+  - {group: bits, mat: bone, rot: [0, 70, 0], cone: {a: [0.02, -0.02, 0.015], b: [0.1, -0.02, 0.015], r1: 0.022, r2: 0.02}}
+  - group: s1
+    mat: bone
+    rot: [0, 0, 0]
+    ellipsoid: {c: [-0.08, 0.16, 0.075], r: [0.135, 0.146, 0.122]}
+    regions:
+      - {where: "(y < 0.086) & (abs(abs(x - (-0.08)) - 0.068) < 0.023) & (z > 0.067) & (z < 0.121)", mat: hollow}
+      - {where: "(y < 0.066) & (abs(x - (-0.08)) < 0.014) & (z > 0.016) & (z < 0.05)", mat: hollow}
+  - group: s2
+    mat: bone
+    rot: [0, -35, 0]
+    ellipsoid: {c: [0.2, 0.02, 0.04], r: [0.105, 0.113, 0.095]}
+    regions:
+      - {where: "(y < -0.038) & (abs(abs(x - (0.2)) - 0.052) < 0.018) & (z > 0.038) & (z < 0.08)", mat: hollow}
+      - {where: "(y < -0.053) & (abs(x - (0.2)) < 0.011) & (z > -0.002) & (z < 0.024)", mat: hollow}

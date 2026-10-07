@@ -1,0 +1,42 @@
+# A broken floor tomb (2x1): tomb-slab-floor's ledger stone cracked in two and heaved off its grave —
+# the west half (with the effigy's head) slid askew over the kerb, the east half tipped down into the
+# shaft — the black open grave showing between four kerb stones. Something got out. Collides on
+# its footprint (the hole is a drop).
+name: tomb-slab-broken
+description: A floor tomb slab cracked in two and heaved aside over a black open grave shaft.
+cells: [2, 1]
+foot: [16, 15]
+box: [28, 8]
+shadow: null
+seed: 1
+render: {margin: 1, depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  slab:   {ramp: crypt-limestone, bands: [-0.3, 0.15, 0.6]}
+  relief: {ramp: crypt-limestone, bands: [-0.3, 0.3, 0.75], priority: 2}
+  carve:  {ramp: crypt-limestone, bands: [0.8, 1.1, 1.4], priority: 3}
+  hollow: {ramp: haunted-crypt-hole, bands: [-0.3, 0.3], priority: 1}
+
+groups:
+  hole: {k: 0.0}
+  rim: {k: 0.0, join: 0.0}
+  west: {k: 0.0, join: 0.0}
+  east: {k: 0.0, join: 0.0}
+  chips: {k: 0.0, join: 0.0}
+
+parts:
+  # the dark shaft of the opened grave
+  - {group: hole, mat: hollow, box: {c: [0, 0.32, 0.004], half: [0.8, 0.21, 0.004]}}
+  # the rim of the slab's bed: four kerb stones round the hole
+  - {group: rim, mat: slab, box: {c: [0, 0.555, 0.03], half: [0.86, 0.035, 0.03], radius: 0.01}}
+  - {group: rim, mat: slab, box: {c: [0, 0.085, 0.03], half: [0.86, 0.035, 0.03], radius: 0.01}}
+  - {group: rim, mat: slab, box: {c: [-0.825, 0.32, 0.03], half: [0.035, 0.2, 0.03], radius: 0.01}}
+  - {group: rim, mat: slab, box: {c: [0.825, 0.32, 0.03], half: [0.035, 0.2, 0.03], radius: 0.01}}
+  # the slab cracked in two: the west half slid askew over the kerb, the east half tipped down into the shaft
+  - {group: west, mat: slab, box: {c: [-0.44, 0.36, 0.085], half: [0.36, 0.25, 0.025], radius: 0.01}, rot: [2.0, 6.0, 3.0]}
+  - {group: west, mat: relief, ellipsoid: {c: [-0.64, 0.341, 0.108], r: [0.085, 0.08, 0.05]}, rot: [2.0, 6.0, 3.0]}
+  - {group: west, mat: relief, cone: {a: [-0.521, 0.353, 0.112], b: [-0.103, 0.397, 0.127], r1: 0.13, r2: 0.11}}
+  - {group: east, mat: slab, box: {c: [0.1, 0.32, 0.07], half: [0.2, 0.19, 0.025], radius: 0.01}, rot: [-30.0, -5.0, 0.0]}
+  # chips of the break on the floor
+  - {group: chips, mat: slab, ellipsoid: {c: [0.02, 0.1, 0.02], r: [0.05, 0.03, 0.02]}}
+  - {group: chips, mat: slab, ellipsoid: {c: [-0.1, 0.11, 0.015], r: [0.03, 0.02, 0.015]}}

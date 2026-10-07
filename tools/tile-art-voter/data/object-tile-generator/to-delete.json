@@ -45,11 +45,6 @@
     "artGeneratorFilePath": "tools/object-tile-generator/output/booth-vertical"
   },
   {
-    "itemTitle": "bunker-ladder-up",
-    "itemId": "bunker-ladder-up",
-    "artGeneratorFilePath": "tools/object-tile-generator/output/bunker-ladder-up"
-  },
-  {
     "itemTitle": "car-on-blocks-horizontal",
     "itemId": "car-on-blocks-horizontal",
     "artGeneratorFilePath": "tools/object-tile-generator/output/car-on-blocks-horizontal"
@@ -70,11 +65,6 @@
     "artGeneratorFilePath": "tools/object-tile-generator/output/car-on-blocks-vertical"
   },
   {
-    "itemTitle": "cellar-ladder-up",
-    "itemId": "cellar-ladder-up",
-    "artGeneratorFilePath": "tools/object-tile-generator/output/cellar-ladder-up"
-  },
-  {
     "itemTitle": "fire-truck-wrecked-horizontal",
     "itemId": "fire-truck-wrecked-horizontal",
     "artGeneratorFilePath": "tools/object-tile-generator/output/fire-truck-wrecked-horizontal"
@@ -93,11 +83,6 @@
     "itemTitle": "fire-truck-wrecked-vertical",
     "itemId": "fire-truck-wrecked-vertical",
     "artGeneratorFilePath": "tools/object-tile-generator/output/fire-truck-wrecked-vertical"
-  },
-  {
-    "itemTitle": "ladder-up",
-    "itemId": "ladder-up",
-    "artGeneratorFilePath": "tools/object-tile-generator/output/ladder-up"
   },
   {
     "itemTitle": "police-cruiser-burnt-horizontal",

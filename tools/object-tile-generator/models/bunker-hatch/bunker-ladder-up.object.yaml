@@ -1,8 +1,8 @@
 # The way back out of the bunker (the `bunker_ladder` interactable): a steel ladder bolted against the
-# end of the slot in the north wall, rising to the hatch above, its stiles worn bright where they are
-# gripped. Walked into, never blocks: `box: null`.
+# end of the slot in the north wall, the full height of the tile, climbing a dark shaft to the open
+# hatch, whose cold daylight shows behind its top rungs; its feet rusted. Walked into, never blocks: `box: null`.
 name: bunker-ladder-up
-description: A steel ladder bolted against the wall, rising up the shaft to the hatch.
+description: A steel ladder bolted up a dark shaft, daylight from the open hatch above.
 cells: [1, 1]
 foot: [8, 15]
 box: null
@@ -12,20 +12,25 @@ render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.5, th
 
 materials:
   shaft: {ramp: oil_slick, bands: [9, 9, 9]}
+  light: {ramp: clinic-lightbox, bands: [-9, -9]}
   rail:  {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7]}
   rung:  {ramp: trash-can-steel, bands: [-0.3, 0.2, 0.7], priority: 2}
   rust:  {ramp: lamp_post_rust, bands: [-0.3, 0.2, 0.7], priority: 3}
 
 groups:
   shaft: {k: 0.0}
+  light: {k: 0.0, join: 0.0}
   ladder: {k: 0.0, join: 0.0}
 
 parts:
-  # the dark of the shaft behind the ladder
-  - {group: shaft, mat: shaft, box: {c: [0, 0.4, 0.27], half: [0.32, 0.02, 0.26]}}
-  - {group: ladder, mat: rail, box: {c: [-0.2, 0.3, 0.27], half: [0.03, 0.03, 0.27]}, regions: [{where: "z < 0.06", mat: rust}]}
-  - {group: ladder, mat: rail, box: {c: [0.2, 0.3, 0.27], half: [0.03, 0.03, 0.27]}, regions: [{where: "z < 0.06", mat: rust}]}
-  - {group: ladder, mat: rung, box: {c: [0, 0.3, 0.1], half: [0.18, 0.02, 0.018]}}
-  - {group: ladder, mat: rung, box: {c: [0, 0.3, 0.24], half: [0.18, 0.02, 0.018]}}
-  - {group: ladder, mat: rung, box: {c: [0, 0.3, 0.38], half: [0.18, 0.02, 0.018]}}
-  - {group: ladder, mat: rung, box: {c: [0, 0.3, 0.5], half: [0.18, 0.02, 0.018]}}
+  # the dark of the shaft, the slot's full width, behind the ladder
+  - {group: shaft, mat: shaft, box: {c: [0, 0.34, 0.39], half: [0.44, 0.02, 0.39]}}
+  # the light from the opening above, behind the ladder's top: what makes it read as the way UP
+  - {group: light, mat: light, box: {c: [0, 0.32, 0.72], half: [0.38, 0.02, 0.07]}}
+  - {group: ladder, mat: rail, box: {c: [-0.21, 0.22, 0.42], half: [0.035, 0.025, 0.42]}, regions: [{where: "z < 0.05", mat: rust}]}
+  - {group: ladder, mat: rail, box: {c: [0.21, 0.22, 0.42], half: [0.035, 0.025, 0.42]}, regions: [{where: "z < 0.05", mat: rust}]}
+  - {group: ladder, mat: rung, box: {c: [0, 0.22, 0.12], half: [0.19, 0.012, 0.02]}}
+  - {group: ladder, mat: rung, box: {c: [0, 0.22, 0.3], half: [0.19, 0.012, 0.02]}}
+  - {group: ladder, mat: rung, box: {c: [0, 0.22, 0.48], half: [0.19, 0.012, 0.02]}}
+  - {group: ladder, mat: rung, box: {c: [0, 0.22, 0.66], half: [0.19, 0.012, 0.02]}}
+  - {group: ladder, mat: rung, box: {c: [0, 0.22, 0.82], half: [0.19, 0.012, 0.02]}}

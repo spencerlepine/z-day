@@ -1,0 +1,105 @@
+# The bone throne (2x2): the Hollow Saint's seat behind its altar — a throne built of human bones, a
+# block seat of long bones laid end-out, a tall back of upright thigh bones fanned out and crowned
+# with a row of skulls, skull-capped arm rests with black candles guttering on them, old tallow run
+# down it all. Collides on its footprint.
+name: bone-throne
+description: A throne of human bones, its tall back fanned with thigh bones and crowned with skulls, candles on its arms.
+cells: [2, 2]
+foot: [16, 29]
+box: [24, 10]
+shadow: {rx: 12, ry: 3.5, dy: -4}
+seed: 1
+render: {margin: 1, depth_jump: 0.08, inner_lines: selout, ao: {strength: 0.8, threshold: 0.3}}
+
+materials:
+  bone:   {ramp: haunted-bone, bands: [-0.5, -0.05, 0.5]}
+  knob:   {ramp: haunted-bone, bands: [-0.2, 0.25, 0.75], priority: 1}
+  gap:    {ramp: haunted-waxpool, bands: [-0.2, 0.5], priority: 1}
+  hollow: {ramp: haunted-crypt-hole, bands: [9, 9], priority: 4}
+  rock:   {ramp: haunted-depths-rock, bands: [-0.3, 0.15, 0.6]}
+  wax:    {ramp: haunted-depths-tallow, bands: [-0.3, 0.2, 0.7], priority: 2}
+  black:  {ramp: haunted-wax, bands: [-0.6, 0.1], priority: 3}
+  flame:  {ramp: church-flame, bands: [-0.6, 0.2], priority: 4}
+  dark:   {ramp: haunted-oxblood, bands: [-0.3, 0.2, 0.6]}
+
+groups:
+  step: {k: 0.0}
+  back: {k: 0.0, join: 0.0}
+  seat: {k: 0.0, join: 0.0}
+  arms: {k: 0.0, join: 0.0}
+  crown0: {k: 0.0, join: 0.0}
+  crown1: {k: 0.0, join: 0.0}
+  crown2: {k: 0.0, join: 0.0}
+  armsk0: {k: 0.0, join: 0.0}
+  armsk1: {k: 0.0, join: 0.0}
+  wax: {k: 0.0, join: 0.0}
+  candles: {k: 0.0, join: 0.0}
+  flames: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: step, mat: rock, box: {c: [0, 0.4, 0.05], half: [0.72, 0.44, 0.05], radius: 0.03}, noise: {amp: 0.02, freq: 8, seed: 2}}
+  # the back: a panel of upright thigh bones fanning out toward the top
+  - {group: back, mat: bone, cone: {a: [-0.32, 0.66, 0.4], b: [-0.46, 0.72, 1.25], r1: 0.042, r2: 0.045}}
+  - {group: back, mat: knob, ellipsoid: {c: [-0.46, 0.72, 1.25], r: [0.055, 0.05, 0.045]}}
+  - {group: back, mat: bone, cone: {a: [-0.24, 0.66, 0.4], b: [-0.345, 0.72, 1.28], r1: 0.042, r2: 0.045}}
+  - {group: back, mat: knob, ellipsoid: {c: [-0.345, 0.72, 1.28], r: [0.055, 0.05, 0.045]}}
+  - {group: back, mat: bone, cone: {a: [-0.16, 0.66, 0.4], b: [-0.23, 0.72, 1.31], r1: 0.042, r2: 0.045}}
+  - {group: back, mat: knob, ellipsoid: {c: [-0.23, 0.72, 1.31], r: [0.055, 0.05, 0.045]}}
+  - {group: back, mat: bone, cone: {a: [-0.08, 0.66, 0.4], b: [-0.115, 0.72, 1.34], r1: 0.042, r2: 0.045}}
+  - {group: back, mat: knob, ellipsoid: {c: [-0.115, 0.72, 1.34], r: [0.055, 0.05, 0.045]}}
+  - {group: back, mat: bone, cone: {a: [0.0, 0.66, 0.4], b: [0.0, 0.72, 1.37], r1: 0.042, r2: 0.045}}
+  - {group: back, mat: knob, ellipsoid: {c: [0.0, 0.72, 1.37], r: [0.055, 0.05, 0.045]}}
+  - {group: back, mat: bone, cone: {a: [0.08, 0.66, 0.4], b: [0.115, 0.72, 1.34], r1: 0.042, r2: 0.045}}
+  - {group: back, mat: knob, ellipsoid: {c: [0.115, 0.72, 1.34], r: [0.055, 0.05, 0.045]}}
+  - {group: back, mat: bone, cone: {a: [0.16, 0.66, 0.4], b: [0.23, 0.72, 1.31], r1: 0.042, r2: 0.045}}
+  - {group: back, mat: knob, ellipsoid: {c: [0.23, 0.72, 1.31], r: [0.055, 0.05, 0.045]}}
+  - {group: back, mat: bone, cone: {a: [0.24, 0.66, 0.4], b: [0.345, 0.72, 1.28], r1: 0.042, r2: 0.045}}
+  - {group: back, mat: knob, ellipsoid: {c: [0.345, 0.72, 1.28], r: [0.055, 0.05, 0.045]}}
+  - {group: back, mat: bone, cone: {a: [0.32, 0.66, 0.4], b: [0.46, 0.72, 1.25], r1: 0.042, r2: 0.045}}
+  - {group: back, mat: knob, ellipsoid: {c: [0.46, 0.72, 1.25], r: [0.055, 0.05, 0.045]}}
+  - {group: back, mat: gap, box: {c: [0, 0.74, 0.8], half: [0.44, 0.04, 0.42]}}
+  # the seat: a block of long bones laid end-out
+  - group: seat
+    mat: bone
+    box: {c: [0, 0.36, 0.25], half: [0.44, 0.3, 0.17], radius: 0.03}
+    regions:
+      - {where: "np.sin(z * 52) > 0.55", mat: gap}
+      - {where: "(np.sin(z * 52) <= 0.55) & (np.sin(x * 60 + np.floor(z * 16.5) * 1.7) > 0.6)", mat: knob}
+  - {group: seat, mat: dark, box: {c: [0, 0.4, 0.43], half: [0.38, 0.24, 0.02], radius: 0.01}}
+  # arm rests: bone posts with a skull capping each front end
+  - {group: arms, mat: bone, box: {c: [-0.52, 0.38, 0.32], half: [0.08, 0.3, 0.24], radius: 0.03}, regions: [{where: "np.sin(z * 52) > 0.55", mat: gap}]}
+  - {group: arms, mat: bone, box: {c: [0.52, 0.38, 0.32], half: [0.08, 0.3, 0.24], radius: 0.03}, regions: [{where: "np.sin(z * 52) > 0.55", mat: gap}]}
+  - group: armsk0
+    mat: bone
+    ellipsoid: {c: [-0.52, 0.14, 0.62], r: [0.1, 0.1, 0.092]}
+    regions:
+      - {where: "(y < 0.09) & (abs(abs(x - (-0.52)) - 0.042) < 0.02) & (z > 0.615) & (z < 0.655)", mat: hollow}
+  - group: armsk1
+    mat: bone
+    ellipsoid: {c: [0.52, 0.14, 0.62], r: [0.1, 0.1, 0.092]}
+    regions:
+      - {where: "(y < 0.09) & (abs(abs(x - (0.52)) - 0.042) < 0.02) & (z > 0.615) & (z < 0.655)", mat: hollow}
+  - group: crown0
+    mat: bone
+    ellipsoid: {c: [-0.32, 0.74, 1.34], r: [0.11, 0.11, 0.101]}
+    regions:
+      - {where: "(y < 0.685) & (abs(abs(x - (-0.32)) - 0.046) < 0.022) & (z > 1.335) & (z < 1.379)", mat: hollow}
+  - group: crown2
+    mat: bone
+    ellipsoid: {c: [0.32, 0.74, 1.34], r: [0.11, 0.11, 0.101]}
+    regions:
+      - {where: "(y < 0.685) & (abs(abs(x - (0.32)) - 0.046) < 0.022) & (z > 1.335) & (z < 1.379)", mat: hollow}
+  - group: crown1
+    mat: bone
+    ellipsoid: {c: [0.0, 0.72, 1.46], r: [0.13, 0.13, 0.12]}
+    regions:
+      - {where: "(y < 0.655) & (abs(abs(x - (0.0)) - 0.055) < 0.026) & (z > 1.454) & (z < 1.506)", mat: hollow}
+  # tallow run down the back and arms, candles on the arm rests behind the skulls
+  - {group: wax, mat: wax, ellipsoid: {c: [-0.2, 0.62, 0.95], r: [0.03, 0.03, 0.2]}}
+  - {group: wax, mat: wax, ellipsoid: {c: [0.16, 0.62, 1.02], r: [0.03, 0.03, 0.16]}}
+  - {group: wax, mat: wax, ellipsoid: {c: [-0.52, 0.06, 0.44], r: [0.03, 0.025, 0.12]}}
+  - {group: wax, mat: wax, ellipsoid: {c: [0.52, 0.06, 0.42], r: [0.03, 0.025, 0.14]}}
+  - {group: candles, mat: black, cone: {a: [-0.52, 0.42, 0.56], b: [-0.52, 0.42, 0.74], r1: 0.042, r2: 0.04}}
+  - {group: candles, mat: black, cone: {a: [0.52, 0.42, 0.56], b: [0.52, 0.42, 0.7], r1: 0.042, r2: 0.04}}
+  - {group: flames, mat: flame, ellipsoid: {c: [-0.52, 0.42, 0.8], r: [0.03, 0.03, 0.06]}}
+  - {group: flames, mat: flame, ellipsoid: {c: [0.52, 0.42, 0.76], r: [0.03, 0.03, 0.06]}}

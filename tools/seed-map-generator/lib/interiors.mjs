@@ -101,7 +101,9 @@ export function attachBuildingInteriors(interactables, structureLayer, width, he
       ...(specs.length === 0 && interiorLore.length ? { lore: interiorLore } : {}),
       // A residential chunk's interiors are houses (`CONFIG.houseInteriors`, lib/houses.mjs).
       // A sheet building may name its own (`CONFIG.buildings.sheets[].interiorKind`: a detached garage).
-      ...(cell.interiorKind ? houseSpec(destId, cell.interiorKind)
+      // Or a COMPLEX network (`interiorNetwork`, lib/networks.mjs: the haunted church), the way back a door in its north wall.
+      ...(cell.interiorNetwork ? { network: cell.interiorNetwork, exit: { exitType: CONFIG.interiors.doorType } }
+        : cell.interiorKind ? houseSpec(destId, cell.interiorKind)
         : isHouseChunk(name) ? houseSpec(destId, takeKind(takenKinds, rollHouseKind(destId, name, takenKinds))) : {}),
       // Rooms are not on the world minimap (gen-minimap.mjs skips anything `indoor`), but the
       // field is part of the map format, so it inherits the parent's slot rather than defaulting
@@ -1079,7 +1081,8 @@ export function generateInteriorRoom(spec, budget) {
       { name: LayerName.STRUCTURES, data: structureLayer },
     ],
     interactables,
-    ...CONFIG.interiorAmbience,
+    // A house kind's own `ambience` (the haunted church's side rooms), else every interior's.
+    ...((house && houseConfig(house).ambience) ?? CONFIG.interiorAmbience),
   };
 
   return { map, childSpecs };

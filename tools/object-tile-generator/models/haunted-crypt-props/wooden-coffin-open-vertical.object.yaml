@@ -1,0 +1,13 @@
+# The opened wooden coffin (1x2), north-south, head to the north: wooden-coffin-open-horizontal turned
+# -90 about the pivot that brings its middle to the middle of the 1x2 footprint.
+name: wooden-coffin-open-vertical
+description: A wooden coffin lying north-south with its lid shoved askew, a skeleton laid out inside.
+cells: [1, 2]
+
+instances:
+  - include: wooden-coffin-open-horizontal.object.yaml
+    foot: [8, 30]
+    turn: -90
+    pivot: [0.335, 0.665]
+    box: [10, 24]
+    shadow: {rx: 6, ry: 2, dy: -1}

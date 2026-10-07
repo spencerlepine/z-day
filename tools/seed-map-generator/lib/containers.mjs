@@ -63,6 +63,7 @@ const FACED_FRAMES = {
   [ContainerType.SUPPLY_CRATE_STACK]: { prefix: 'supply-crate-stack', variations: 3 },
   [ContainerType.TOOLBOX]: { prefix: 'toolbox', variations: 1 },
   [ContainerType.CARDBOARD_BOX_PILE]: { prefix: 'cardboard-box-pile', variations: 1 },
+  [ContainerType.WOODEN_CHEST]: { prefix: 'wooden-chest', variations: 1 },
 };
 
 /** The facing a `normal` points: south for none, and for a wall to the north. */

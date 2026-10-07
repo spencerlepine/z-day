@@ -418,6 +418,7 @@ const INTERACTABLE_FRAMES = {
   vent_shaft: 'vent-shaft-closed',
   wall_vent: 'wall-vent-closed',
   cardboard_box_pile: 'cardboard-box-pile-closed-south',
+  wooden_chest: 'wooden-chest-closed-south',
   wooden_tall_cabinet: 'wooden-tall-cabinet-closed-south',
   metal_tall_cabinet: 'metal-tall-cabinet-closed-south',
   wooden_sign: 'sign-wooden',

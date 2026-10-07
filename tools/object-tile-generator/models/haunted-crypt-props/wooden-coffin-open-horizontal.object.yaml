@@ -1,0 +1,73 @@
+# The wooden coffin opened (2x1): wooden-coffin-horizontal with its lid prised off and shoved askew
+# across the foot end, the plum lining rotted, the occupant laid out inside — skull at the head
+# staring up, ribs, hands folded, the long bones of the legs running under the lid. Same cells and
+# collider as the closed one. Base for wooden-coffin-open-vertical (include + turn).
+name: wooden-coffin-open-horizontal
+description: A wooden coffin with its lid shoved askew, a skeleton laid out on the rotted lining inside.
+cells: [2, 1]
+foot: [16, 15]
+box: [28, 8]
+shadow: {rx: 15, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  wood:     {ramp: haunted-crypt-coffin, bands: [-0.3, 0.15, 0.6]}
+  lid:      {ramp: haunted-crypt-coffin, bands: [-0.1, 0.35, 0.8]}
+  seam:     {ramp: haunted-crypt-coffin, bands: [0.9, 1.2, 1.5], priority: 2}
+  iron:     {ramp: haunted-crypt-rust, bands: [-0.3, 0.15, 0.6], priority: 3}
+  lid_dark: {ramp: haunted-crypt-coffin, bands: [0.15, 0.6, 1.0]}
+  lath:     {ramp: haunted-crypt-coffin, bands: [-1.0, -0.6, 0.1], priority: 3}
+  lining:   {ramp: haunted-crypt-lining, bands: [-0.3, 0.3], priority: 1}
+  bone:     {ramp: haunted-bone, bands: [-0.3, 0.2, 0.7], priority: 3}
+  skull:    {ramp: haunted-bone, bands: [-0.5, 0.0, 0.5], priority: 3}
+  shade:    {ramp: haunted-bone, bands: [0.6, 0.9, 1.2], priority: 4}
+  hollow:   {ramp: haunted-crypt-hole, bands: [-0.3, 0.3], priority: 5}
+
+groups:
+  body: {k: 0.0}
+  bones: {k: 0.01, join: 0.0}
+  lid: {k: 0.0, join: 0.0}
+
+parts:
+  # the floor of the box, built up with rotted bedding so the body shows over the front wall
+  - {group: body, mat: wood, box: {c: [0.0, 0.33, 0.055], half: [0.9, 0.28, 0.055]}, regions: [{where: '(z > 0.09) & (abs(y - 0.330) < np.where(x < -0.500, 0.110 + 0.350 * (x - -0.900), 0.250 + -0.129 * (x - -0.500)))', mat: lining}]}
+  - {group: body, mat: wood, op: subtract, rot: [0, 19.29, 0], box: {c: [-0.799, 0.823, 0.055], half: [0.462, 0.3, 0.105]}}
+  - {group: body, mat: wood, op: subtract, rot: [0, -7.326, 0], box: {c: [0.238, 0.818, 0.055], half: [0.956, 0.3, 0.105]}}
+  - {group: body, mat: wood, op: subtract, rot: [0, -19.29, 0], box: {c: [-0.799, -0.163, 0.055], half: [0.462, 0.3, 0.105]}}
+  - {group: body, mat: wood, op: subtract, rot: [0, 7.326, 0], box: {c: [0.238, -0.158, 0.055], half: [0.956, 0.3, 0.105]}}
+  # the six walls, open to the sky
+  - {group: body, mat: wood, rot: [0, 19.29, 0], box: {c: [-0.688, 0.507, 0.1], half: [0.233, 0.035, 0.1]}}
+  - {group: body, mat: wood, rot: [0, -7.326, 0], box: {c: [0.196, 0.485, 0.1], half: [0.727, 0.035, 0.1]}}
+  - {group: body, mat: wood, rot: [0, -90.0, 0], box: {c: [0.865, 0.33, 0.1], half: [0.121, 0.035, 0.1]}}
+  - {group: body, mat: wood, rot: [0, -172.674, 0], box: {c: [0.196, 0.175, 0.1], half: [0.727, 0.035, 0.1]}}
+  - {group: body, mat: wood, rot: [0, 160.71, 0], box: {c: [-0.688, 0.153, 0.1], half: [0.233, 0.035, 0.1]}}
+  - {group: body, mat: wood, rot: [0, 90.0, 0], box: {c: [-0.865, 0.33, 0.1], half: [0.161, 0.035, 0.1]}}
+  # the skeleton laid out inside, skull at the head, hands folded on the ribs
+  - {group: bones, mat: skull, ellipsoid: {c: [-0.66, 0.33, 0.2], r: [0.095, 0.103, 0.081]}, regions: [{where: (z > 0.243) & (abs(abs(x - -0.660) - 0.040) < 0.026) & (y > 0.292) & (y < 0.344), mat: hollow}, {where: (z > 0.257) & (abs(x - -0.660) < 0.011) & (y < 0.287) & (y > 0.259), mat: hollow}]}
+  - {group: bones, mat: skull, ellipsoid: {c: [-0.66, 0.249, 0.172], r: [0.057, 0.038, 0.038]}}
+  - {group: bones, mat: bone, ellipsoid: {c: [-0.36, 0.33, 0.16], r: [0.15, 0.12, 0.05]}, regions: [{where: np.sin(x * 75) > 0.1, mat: shade}]}
+  - {group: bones, mat: bone, cone: {a: [-0.22, 0.33, 0.14], b: [-0.06, 0.33, 0.14], r1: 0.025}}
+  - {group: bones, mat: bone, ellipsoid: {c: [0.0, 0.33, 0.15], r: [0.07, 0.1, 0.04]}}
+  - {group: bones, mat: bone, cone: {a: [0.04, 0.39, 0.14], b: [0.42, 0.38, 0.14], r1: 0.033, r2: 0.03}}
+  - {group: bones, mat: bone, ellipsoid: {c: [0.04, 0.39, 0.14], r: [0.053, 0.053, 0.046]}}
+  - {group: bones, mat: bone, ellipsoid: {c: [0.42, 0.38, 0.14], r: [0.05, 0.05, 0.043]}}
+  - {group: bones, mat: bone, cone: {a: [0.44, 0.38, 0.14], b: [0.78, 0.37, 0.14], r1: 0.03, r2: 0.027}}
+  - {group: bones, mat: bone, ellipsoid: {c: [0.44, 0.38, 0.14], r: [0.048, 0.048, 0.042]}}
+  - {group: bones, mat: bone, ellipsoid: {c: [0.78, 0.37, 0.14], r: [0.045, 0.045, 0.039]}}
+  - {group: bones, mat: bone, cone: {a: [-0.5, 0.48, 0.15], b: [-0.3, 0.46, 0.15], r1: 0.028}}
+  - {group: bones, mat: bone, cone: {a: [-0.3, 0.46, 0.18], b: [-0.3, 0.31, 0.2], r1: 0.026}}
+  - {group: bones, mat: bone, cone: {a: [0.04, 0.27, 0.14], b: [0.42, 0.28, 0.14], r1: 0.033, r2: 0.03}}
+  - {group: bones, mat: bone, ellipsoid: {c: [0.04, 0.27, 0.14], r: [0.053, 0.053, 0.046]}}
+  - {group: bones, mat: bone, ellipsoid: {c: [0.42, 0.28, 0.14], r: [0.05, 0.05, 0.043]}}
+  - {group: bones, mat: bone, cone: {a: [0.44, 0.28, 0.14], b: [0.78, 0.29, 0.14], r1: 0.03, r2: 0.027}}
+  - {group: bones, mat: bone, ellipsoid: {c: [0.44, 0.28, 0.14], r: [0.048, 0.048, 0.042]}}
+  - {group: bones, mat: bone, ellipsoid: {c: [0.78, 0.29, 0.14], r: [0.045, 0.045, 0.039]}}
+  - {group: bones, mat: bone, cone: {a: [-0.5, 0.18, 0.15], b: [-0.3, 0.2, 0.15], r1: 0.028}}
+  - {group: bones, mat: bone, cone: {a: [-0.3, 0.2, 0.18], b: [-0.3, 0.35, 0.2], r1: 0.026}}
+  # the lid shoved down over the foot end
+  - {group: lid, mat: lid, box: {c: [0.633, 0.359, 0.249], half: [0.275, 0.26, 0.025]}, rot: [3.0, 4.0, 0.0]}
+  - {group: lid, mat: lid, op: subtract, rot: [3.0, 4.0, 0.0], box: {c: [0.369, 0.902, 0.238], half: [0.3, 0.3, 0.075]}}
+  - {group: lid, mat: lid, op: subtract, rot: [2.864, -13.304, -0.892], box: {c: [0.738, 0.844, 0.257], half: [0.486, 0.3, 0.075]}}
+  - {group: lid, mat: lid, op: subtract, rot: [3.0, 4.0, 0.0], box: {c: [0.448, -0.215, 0.238], half: [0.3, 0.3, 0.075]}}
+  - {group: lid, mat: lid, op: subtract, rot: [2.864, 21.304, 0.892], box: {c: [0.804, -0.107, 0.257], half: [0.486, 0.3, 0.075]}}

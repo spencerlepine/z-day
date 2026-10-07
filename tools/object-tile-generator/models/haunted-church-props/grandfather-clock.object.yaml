@@ -1,0 +1,44 @@
+# Grandfather clock (1x2): a tall black ebony longcase clock against the wall: a gold-banded plinth, a
+# trunk with a dark violet glass door over a tarnished-gold pendulum, a hood with a bone dial in a gold
+# bezel, the black hands stopped just short of midnight, a pointed gothic crest with a gold finial.
+# Collides on its foot.
+name: grandfather-clock
+description: A tall ebony grandfather clock, a gold pendulum behind violet glass, hands stopped near midnight.
+cells: [1, 2]
+foot: [8, 30]
+box: [10, 5]
+shadow: {rx: 5, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  ebony: {ramp: haunted-l0-ebony, bands: [-0.3, 0.2, 0.7]}
+  gold:  {ramp: haunted-gold, bands: [-0.3, 0.15, 0.6], priority: 3}
+  glass: {ramp: haunted-l0-violet, bands: [0, 0.5, 1], priority: 2}
+  bone:  {ramp: haunted-bone, bands: [-0.5, 0, 0.5], priority: 3}
+  iron:  {ramp: haunted-iron, bands: [-0.3, 0.2, 0.65]}
+
+groups:
+  case: {k: 0}
+  pend: {k: 0, join: 0}
+  face: {k: 0, join: 0}
+  crest: {k: 0, join: 0}
+
+parts:
+  # ebony case: plinth, trunk with a violet glass door and a gold pendulum, hood, pointed crest
+  - {group: case, mat: ebony, box: {c: [0, 0.12, 0.11], half: [0.22, 0.15, 0.11], radius: 0.01}}
+  - {group: case, mat: ebony, box: {c: [0, 0.12, 0.24], half: [0.2, 0.14, 0.03], radius: 0.01}, regions: [{where: "y < 0.0", mat: gold}]}
+  - {group: case, mat: ebony, box: {c: [0, 0.12, 0.74], half: [0.16, 0.11, 0.48]}, regions: [{where: "(y < 0.02) & (abs(x) < 0.09) & (z > 0.42) & (z < 1.08)", mat: glass}]}
+  - {group: pend, mat: gold, ellipsoid: {c: [0, -0.01, 0.58], r: [0.07, 0.015, 0.07]}}
+  - {group: case, mat: ebony, box: {c: [0, 0.12, 1.24], half: [0.2, 0.14, 0.03], radius: 0.01}}
+  - {group: case, mat: ebony, box: {c: [0, 0.12, 1.42], half: [0.18, 0.13, 0.16]}}
+  # bone clock face in a gold bezel, black hands near midnight
+  - {group: face, mat: gold, ellipsoid: {c: [0, -0.008, 1.42], r: [0.145, 0.012, 0.145]}}
+  - {group: face, mat: bone, ellipsoid: {c: [0, -0.016, 1.42], r: [0.12, 0.012, 0.12]}, regions: [{where: "(abs(x) < 0.03) & (z > 1.41) & (z < 1.54)", mat: iron}, {where: "(abs(x + (z - 1.42) * 0.5) < 0.03) & (z > 1.41) & (z < 1.5)", mat: iron}]}
+  - {group: case, mat: ebony, box: {c: [0, 0.12, 1.6], half: [0.21, 0.15, 0.025], radius: 0.01}, regions: [{where: "z < 1.59", mat: gold}]}
+  - {group: crest, mat: ebony, box: {c: [-0.09, 0.12, 1.69], half: [0.12, 0.03, 0.025]}, rot: [32, 0, 0]}
+  - {group: crest, mat: ebony, cone: {a: [-0.19, 0.12, 1.62], b: [-0.19, 0.12, 1.74], r1: 0.035, r2: 0.015}}
+  - {group: crest, mat: ebony, box: {c: [0.09, 0.12, 1.69], half: [0.12, 0.03, 0.025]}, rot: [-32, 0, 0]}
+  - {group: crest, mat: ebony, cone: {a: [0.19, 0.12, 1.62], b: [0.19, 0.12, 1.74], r1: 0.035, r2: 0.015}}
+  - {group: crest, mat: ebony, cone: {a: [0, 0.12, 1.72], b: [0, 0.12, 1.86], r1: 0.035, r2: 0.012}}
+  - {group: crest, mat: gold, ellipsoid: {c: [0, 0.12, 1.87], r: [0.025, 0.025, 0.025]}}

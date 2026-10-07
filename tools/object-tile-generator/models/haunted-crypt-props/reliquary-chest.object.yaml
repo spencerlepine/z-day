@@ -1,0 +1,43 @@
+# A reliquary chest (1x1): a small dark-oak chest on a charcoal stone footing, bound with black iron
+# straps, a gilt lock plate, a steep gabled lid like a chapel roof with a gilt cross on its ridge and
+# iron pinnacles at the corners — where a family kept a saint's finger bone. Decor only (not a loot
+# container). Collides on its footing.
+name: reliquary-chest
+description: A small gothic oak reliquary chest with iron straps, a chapel-roof lid and a gilt cross. Decor only.
+cells: [1, 1]
+foot: [8, 14]
+box: [10, 5]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  oak:   {ramp: church-oak, bands: [-0.3, 0.15, 0.6]}
+  roof:  {ramp: church-oak, bands: [-0.5, 0.0, 0.45]}
+  iron:  {ramp: haunted-iron, bands: [-0.3, 0.2, 0.6], priority: 2}
+  gold:  {ramp: haunted-gold, bands: [-0.3, 0.15, 0.6], priority: 3}
+  stone: {ramp: haunted-stone, bands: [-0.3, 0.15, 0.6]}
+
+groups:
+  base: {k: 0.0}
+  chest: {k: 0.0, join: 0.0}
+  roof: {k: 0.0, join: 0.0}
+  cross: {k: 0.0, join: 0.0}
+
+parts:
+  # a charcoal stone footing
+  - {group: base, mat: stone, box: {c: [0, 0.3, 0.03], half: [0.34, 0.22, 0.03], radius: 0.01}}
+  # the oak chest, bound with black iron straps, a gilt lock plate
+  - {group: chest, mat: oak, box: {c: [0, 0.3, 0.17], half: [0.3, 0.19, 0.11], radius: 0.01}, regions: [{where: (abs(abs(x) - 0.17) < 0.03), mat: iron}]}
+  - {group: chest, mat: gold, box: {c: [0, 0.11, 0.19], half: [0.045, 0.012, 0.05], radius: 0.005}}
+  # a steep gabled lid like a chapel roof, iron-strapped, a gilt cross on its ridge
+  - {group: roof, mat: roof, rot: [0, 0, 45], box: {c: [0, 0.385, 0.35], half: [0.32, 0.12, 0.022], radius: 0.005}, regions: [{where: (abs(abs(x) - 0.17) < 0.03), mat: iron}]}
+  - {group: roof, mat: roof, rot: [0, 0, -45], box: {c: [0, 0.215, 0.35], half: [0.32, 0.12, 0.022], radius: 0.005}, regions: [{where: (abs(abs(x) - 0.17) < 0.03), mat: iron}]}
+  - {group: roof, mat: iron, cone: {a: [-0.31, 0.3, 0.43], b: [0.31, 0.3, 0.43], r1: 0.025}}
+  - {group: cross, mat: gold, box: {c: [0, 0.3, 0.52], half: [0.016, 0.016, 0.07]}}
+  - {group: cross, mat: gold, box: {c: [0, 0.3, 0.54], half: [0.05, 0.016, 0.016]}}
+  # gothic pinnacles at the four corners
+  - {group: chest, mat: iron, cone: {a: [-0.29, 0.12, 0.27], b: [-0.29, 0.12, 0.42], r1: 0.035, r2: 0.008}}
+  - {group: chest, mat: iron, cone: {a: [-0.29, 0.48, 0.27], b: [-0.29, 0.48, 0.42], r1: 0.035, r2: 0.008}}
+  - {group: chest, mat: iron, cone: {a: [0.29, 0.12, 0.27], b: [0.29, 0.12, 0.42], r1: 0.035, r2: 0.008}}
+  - {group: chest, mat: iron, cone: {a: [0.29, 0.48, 0.27], b: [0.29, 0.48, 0.42], r1: 0.035, r2: 0.008}}

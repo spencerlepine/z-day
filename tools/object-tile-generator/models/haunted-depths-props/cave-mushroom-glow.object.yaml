@@ -1,0 +1,36 @@
+# Glowing cave mushrooms (1x1): a clump of pallid grey-stalked mushrooms on a smear of cave dirt, their
+# caps a sickly pale green glow (static art, no light). Walked over (`box: null`).
+name: cave-mushroom-glow
+description: A clump of pallid cave mushrooms with sickly pale-green glowing caps. Walkable.
+cells: [1, 1]
+foot: [8, 13]
+box: null
+shadow: null
+seed: 1
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.0, threshold: 0.3}}
+
+materials:
+  dirt: {ramp: haunted-depths-dirt, bands: [-0.3, 0.2, 0.7]}
+  stem: {ramp: haunted-depths-stem, bands: [-0.3, 0.3]}
+  cap:  {ramp: haunted-depths-glow, bands: [-0.9, -0.3, 0.3], priority: 2}
+
+groups:
+  dirt: {k: 0.03}
+  m1: {k: 0.02, join: 0.0}
+  m2: {k: 0.02, join: 0.0}
+  m3: {k: 0.02, join: 0.0}
+  m4: {k: 0.02, join: 0.0}
+  m5: {k: 0.02, join: 0.0}
+
+parts:
+  - {group: dirt, mat: dirt, ellipsoid: {c: [0, 0.12, 0.0], r: [0.36, 0.22, 0.04]}, noise: {amp: 0.01, freq: 9, seed: 1}}
+  # tallest at the back, small ones in front
+  - {group: m1, mat: stem, cone: {a: [-0.06, 0.24, 0], b: [-0.07, 0.24, 0.3], r1: 0.035, r2: 0.028}}
+  - {group: m1, mat: cap, ellipsoid: {c: [-0.07, 0.24, 0.32], r: [0.13, 0.11, 0.055]}}
+  - {group: m2, mat: stem, cone: {a: [0.14, 0.2, 0], b: [0.16, 0.2, 0.2], r1: 0.03, r2: 0.025}}
+  - {group: m2, mat: cap, ellipsoid: {c: [0.16, 0.2, 0.22], r: [0.1, 0.085, 0.045]}}
+  - {group: m3, mat: stem, cone: {a: [-0.2, 0.08, 0], b: [-0.22, 0.08, 0.13], r1: 0.028, r2: 0.022}}
+  - {group: m3, mat: cap, ellipsoid: {c: [-0.22, 0.08, 0.15], r: [0.08, 0.07, 0.04]}}
+  - {group: m4, mat: stem, cone: {a: [0.06, 0.02, 0], b: [0.06, 0.02, 0.1], r1: 0.026, r2: 0.022}}
+  - {group: m4, mat: cap, ellipsoid: {c: [0.06, 0.02, 0.12], r: [0.075, 0.065, 0.038]}}
+  - {group: m5, mat: cap, ellipsoid: {c: [0.24, 0.0, 0.04], r: [0.055, 0.05, 0.03]}}

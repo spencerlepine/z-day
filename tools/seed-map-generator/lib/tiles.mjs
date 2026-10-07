@@ -131,7 +131,22 @@ export const Tile = {
 //   biomass-flesh 3141-3160 (animated)    infection-floor-decals 3161-3180 (decals, 20 used)
 //   mine-stone 3181-3200
 //
-// 20-gid sheets resume at 3221, up to 4160 (`building-and-door` owns 4161+). Next free: 3221.
+// 20-gid sheets resume at 3221, up to 4160 (`building-and-door` owns 4161+). Next free: 3401.
+//
+//   gothic-flag 3221-3240 (charcoal flagstones, bone grout; the haunted church's floor)
+//   haunted-church-decals 3241-3280 (decals, 29 used, 40-gid block): runner 3241-3243, runner_torn 3244-3246,
+//   runner_burnt 3247-3249 (each 1x3: `_0_0` hemmed far end, `_0_1` repeating middle, `_0_2` frayed door end);
+//   haunted_medallion_<col>_<row> 5x4 = 3250 + col + 5 * row (3250-3269)
+//   haunted-parquet 3281-3300 (ebony herringbone; haunted house side rooms)
+//   crypt-flag 3301-3320 (big worn mossy slabs; haunted church crypt, L1)
+//   ossuary-dirt 3321-3340 (bone-flecked grave earth; catacombs / ossuary, L2)
+//   rug-haunted 3341-3360 (RECTS rug: purple-black damask, gold edge; parlours)
+//   haunted-depths-decals 3361-3400 (decals, 30 used, 40-gid block): haunted_runner_violet 3361-3363,
+//   haunted_runner_violet_torn 3364-3366 (1x3 like haunted_runner); ritual_circle_<col>_<row> 3x2 = 3367 + col + 3 * row
+//   (3367-3372); skull_cracked 3373, skull_jawed 3374, skull_wick 3375, skulls_small 3376, bones_scattered 3377,
+//   ribcage 3378, wax_drips 3379, wax_pool 3380, black_candle_stub 3381, black_candles_toppled 3382, cobweb_sw 3383,
+//   cobweb_se 3384, blood_smear 3385, wick_sigil 3386, rubble_masonry 3387, mushrooms_tiny 3388, rail_fragment 3389,
+//   coffin_nails 3390
 //
 //   rocks  3205  (V1 sheet, retained for ground-decor)
 // ─────────────────────────────────────────────────────────────────────────────

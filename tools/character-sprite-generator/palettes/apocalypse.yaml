@@ -77,6 +77,9 @@ ramps:
   blood:          [[64, 16, 18],   [100, 26, 26],   [132, 42, 38]]
   ooze:           [[48, 36, 58],   [74, 52, 84],    [104, 76, 110]]
   slime:          [[54, 72, 38],   [82, 104, 50],   [118, 138, 66]]
+  drowned_skin:   [[84, 100, 96],  [116, 134, 124], [150, 166, 150]]   # swamp zombie: waterlogged grey-teal, a value above the dark swamp water
+  poison_glob:    [[34, 62, 34],   [66, 108, 46],   [118, 160, 72]]    # the poison ball (items/throwables/poison-ball.png) held before a throw
+  swamp_ripple:   [[64, 72, 54],   [86, 96, 74],    [110, 118, 94]]    # rings on swamp water, a step above the swamp-water tile (59, 67, 52)
 
 singles:
   eye_amber:  [164, 112, 48]

@@ -1,0 +1,67 @@
+# Ritual candle circle (3x2): The Wick's summoning circle chalked on the nave floor: a double ring with
+# runes between the rings, a five-point star inside, an oxblood wax stain at its heart, a black candle
+# burning at each point of the star and a cream one between each pair on the outer ring, each in its
+# own little wax puddle. Foreshortened like everything round in the 3/4 view (world ry > rx, screen
+# ~0.66). Only the chalk and candles are drawn; the floor plate is a full `cutout`. Walkable: no collider.
+name: ritual-candle-circle
+description: A chalk summoning circle and five-point star on the floor ringed with burning black and cream candles. Walkable.
+cells: [3, 2]
+foot: [24, 30]
+box: null
+shadow: null
+seed: 1
+render: {margin: 1, depth_jump: 0.5, inner_lines: none, ao: {strength: 0.3, threshold: 0.35}}
+
+materials:
+  blank:    {ramp: haunted-l0-chalk, bands: [-0.3, 0.3], cutout: "px > -1"}
+  chalk:    {ramp: haunted-l0-chalk, bands: [0.3, 0.9], priority: 2}
+  chalkdim: {ramp: haunted-l0-chalk, bands: [0.8, 1.2], priority: 2}
+  drip:     {ramp: haunted-oxblood, bands: [-0.3, 0.15, 0.6], priority: 3}
+  pool:     {ramp: haunted-waxpool, bands: [-0.2, 0.5], priority: 1}
+  wax:      {ramp: haunted-wax, bands: [-0.6, 0.1], priority: 2}
+  bonewax:  {ramp: haunted-bone, bands: [-0.2, 0.3, 0.7], priority: 2}
+  flame:    {ramp: church-flame, bands: [-0.6, 0.2], priority: 4}
+
+groups:
+  floor: {k: 0}
+  stain: {k: 0, join: 0}
+  pools: {k: 0, join: 0}
+  candles: {k: 0, join: 0}
+  flames: {k: 0, join: 0}
+
+parts:
+  # the floor itself is see-through (`cutout`); only the chalk is drawn: two rings, runes, a five-point star
+  - {group: floor, mat: blank, box: {c: [0, 1.5, 0.004], half: [1.35, 1.55, 0.004]}, regions: [{where: "((abs(sqrt((x / 1.3)**2 + ((y - 1.5) / 1.5)**2) - 1.0) < 0.04) | (abs(sqrt((x / 1.3)**2 + ((y - 1.5) / 1.5)**2) - 0.88) < 0.028)) | (((sqrt((x / 1.3)**2 + ((y - 1.5) / 1.5)**2) > 0.9) & (sqrt((x / 1.3)**2 + ((y - 1.5) / 1.5)**2) < 0.98) & (np.cos(14 * np.arctan2(((y - 1.5) / 1.5), (x / 1.3))) > 0.9))) | ((sqrt(((x / 1.3) - 0.0000 - np.clip((((x / 1.3) - 0.0000) * -0.4937 + (((y - 1.5) / 1.5) - 0.8400) * -1.5196) / 2.5529, 0, 1) * -0.4937)**2 + (((y - 1.5) / 1.5) - 0.8400 - np.clip((((x / 1.3) - 0.0000) * -0.4937 + (((y - 1.5) / 1.5) - 0.8400) * -1.5196) / 2.5529, 0, 1) * -1.5196)**2) < 0.032) | (sqrt(((x / 1.3) - -0.7989 - np.clip((((x / 1.3) - -0.7989) * 1.2926 + (((y - 1.5) / 1.5) - 0.2596) * -0.9391) / 2.5529, 0, 1) * 1.2926)**2 + (((y - 1.5) / 1.5) - 0.2596 - np.clip((((x / 1.3) - -0.7989) * 1.2926 + (((y - 1.5) / 1.5) - 0.2596) * -0.9391) / 2.5529, 0, 1) * -0.9391)**2) < 0.032) | (sqrt(((x / 1.3) - -0.4937 - np.clip((((x / 1.3) - -0.4937) * 1.2926 + (((y - 1.5) / 1.5) - -0.6796) * 0.9391) / 2.5529, 0, 1) * 1.2926)**2 + (((y - 1.5) / 1.5) - -0.6796 - np.clip((((x / 1.3) - -0.4937) * 1.2926 + (((y - 1.5) / 1.5) - -0.6796) * 0.9391) / 2.5529, 0, 1) * 0.9391)**2) < 0.032) | (sqrt(((x / 1.3) - 0.4937 - np.clip((((x / 1.3) - 0.4937) * -0.4937 + (((y - 1.5) / 1.5) - -0.6796) * 1.5196) / 2.5529, 0, 1) * -0.4937)**2 + (((y - 1.5) / 1.5) - -0.6796 - np.clip((((x / 1.3) - 0.4937) * -0.4937 + (((y - 1.5) / 1.5) - -0.6796) * 1.5196) / 2.5529, 0, 1) * 1.5196)**2) < 0.032) | (sqrt(((x / 1.3) - 0.7989 - np.clip((((x / 1.3) - 0.7989) * -1.5978 + (((y - 1.5) / 1.5) - 0.2596) * 0.0000) / 2.5529, 0, 1) * -1.5978)**2 + (((y - 1.5) / 1.5) - 0.2596 - np.clip((((x / 1.3) - 0.7989) * -1.5978 + (((y - 1.5) / 1.5) - 0.2596) * 0.0000) / 2.5529, 0, 1) * 0.0000)**2) < 0.032))", mat: chalk}, {where: "(((abs(sqrt((x / 1.3)**2 + ((y - 1.5) / 1.5)**2) - 1.0) < 0.04) | (abs(sqrt((x / 1.3)**2 + ((y - 1.5) / 1.5)**2) - 0.88) < 0.028)) | ((sqrt(((x / 1.3) - 0.0000 - np.clip((((x / 1.3) - 0.0000) * -0.4937 + (((y - 1.5) / 1.5) - 0.8400) * -1.5196) / 2.5529, 0, 1) * -0.4937)**2 + (((y - 1.5) / 1.5) - 0.8400 - np.clip((((x / 1.3) - 0.0000) * -0.4937 + (((y - 1.5) / 1.5) - 0.8400) * -1.5196) / 2.5529, 0, 1) * -1.5196)**2) < 0.032) | (sqrt(((x / 1.3) - -0.7989 - np.clip((((x / 1.3) - -0.7989) * 1.2926 + (((y - 1.5) / 1.5) - 0.2596) * -0.9391) / 2.5529, 0, 1) * 1.2926)**2 + (((y - 1.5) / 1.5) - 0.2596 - np.clip((((x / 1.3) - -0.7989) * 1.2926 + (((y - 1.5) / 1.5) - 0.2596) * -0.9391) / 2.5529, 0, 1) * -0.9391)**2) < 0.032) | (sqrt(((x / 1.3) - -0.4937 - np.clip((((x / 1.3) - -0.4937) * 1.2926 + (((y - 1.5) / 1.5) - -0.6796) * 0.9391) / 2.5529, 0, 1) * 1.2926)**2 + (((y - 1.5) / 1.5) - -0.6796 - np.clip((((x / 1.3) - -0.4937) * 1.2926 + (((y - 1.5) / 1.5) - -0.6796) * 0.9391) / 2.5529, 0, 1) * 0.9391)**2) < 0.032) | (sqrt(((x / 1.3) - 0.4937 - np.clip((((x / 1.3) - 0.4937) * -0.4937 + (((y - 1.5) / 1.5) - -0.6796) * 1.5196) / 2.5529, 0, 1) * -0.4937)**2 + (((y - 1.5) / 1.5) - -0.6796 - np.clip((((x / 1.3) - 0.4937) * -0.4937 + (((y - 1.5) / 1.5) - -0.6796) * 1.5196) / 2.5529, 0, 1) * 1.5196)**2) < 0.032) | (sqrt(((x / 1.3) - 0.7989 - np.clip((((x / 1.3) - 0.7989) * -1.5978 + (((y - 1.5) / 1.5) - 0.2596) * 0.0000) / 2.5529, 0, 1) * -1.5978)**2 + (((y - 1.5) / 1.5) - 0.2596 - np.clip((((x / 1.3) - 0.7989) * -1.5978 + (((y - 1.5) / 1.5) - 0.2596) * 0.0000) / 2.5529, 0, 1) * 0.0000)**2) < 0.032))) & (np.sin(x * 23 + y * 7) * np.sin(y * 19 - x * 5) > 0.55)", mat: chalkdim}]}
+  # an oxblood wax stain at the heart of the star
+  - {group: stain, mat: drip, ellipsoid: {c: [0.05, 1.45, 0], r: [0.22, 0.2, 0.01]}}
+  # a candle at each point of the star and between them on the outer ring, black and cream, burning
+  - {group: pools, mat: pool, ellipsoid: {c: [0, 2.76, 0], r: [0.07, 0.07, 0.008]}}
+  - {group: candles, mat: wax, cone: {a: [0, 2.76, 0], b: [0, 2.76, 0.1], r1: 0.04, r2: 0.038}}
+  - {group: flames, mat: flame, ellipsoid: {c: [0, 2.76, 0.16], r: [0.03, 0.03, 0.06]}}
+  - {group: pools, mat: pool, ellipsoid: {c: [-0.7641, 2.7135, 0], r: [0.07, 0.07, 0.008]}}
+  - {group: candles, mat: bonewax, cone: {a: [-0.7641, 2.7135, 0], b: [-0.7641, 2.7135, 0.1], r1: 0.04, r2: 0.038}}
+  - {group: flames, mat: flame, ellipsoid: {c: [-0.7641, 2.7135, 0.16], r: [0.03, 0.03, 0.06]}}
+  - {group: pools, mat: pool, ellipsoid: {c: [-1.0386, 1.8894, 0], r: [0.07, 0.07, 0.008]}}
+  - {group: candles, mat: wax, cone: {a: [-1.0386, 1.8894, 0], b: [-1.0386, 1.8894, 0.13], r1: 0.04, r2: 0.038}}
+  - {group: flames, mat: flame, ellipsoid: {c: [-1.0386, 1.8894, 0.19], r: [0.03, 0.03, 0.06]}}
+  - {group: pools, mat: pool, ellipsoid: {c: [-1.2364, 1.0365, 0], r: [0.07, 0.07, 0.008]}}
+  - {group: candles, mat: bonewax, cone: {a: [-1.2364, 1.0365, 0], b: [-1.2364, 1.0365, 0.08], r1: 0.04, r2: 0.038}}
+  - {group: flames, mat: flame, ellipsoid: {c: [-1.2364, 1.0365, 0.14], r: [0.03, 0.03, 0.06]}}
+  - {group: pools, mat: pool, ellipsoid: {c: [-0.6419, 0.4806, 0], r: [0.07, 0.07, 0.008]}}
+  - {group: candles, mat: wax, cone: {a: [-0.6419, 0.4806, 0], b: [-0.6419, 0.4806, 0.18], r1: 0.04, r2: 0.038}}
+  - {group: flames, mat: flame, ellipsoid: {c: [-0.6419, 0.4806, 0.24], r: [0.03, 0.03, 0.06]}}
+  - {group: pools, mat: pool, ellipsoid: {c: [0, 0, 0], r: [0.07, 0.07, 0.008]}}
+  - {group: candles, mat: bonewax, cone: {a: [0, 0, 0], b: [0, 0, 0.11], r1: 0.04, r2: 0.038}}
+  - {group: flames, mat: flame, ellipsoid: {c: [0, 0, 0.17], r: [0.03, 0.03, 0.06]}}
+  - {group: pools, mat: pool, ellipsoid: {c: [0.6419, 0.4806, 0], r: [0.07, 0.07, 0.008]}}
+  - {group: candles, mat: wax, cone: {a: [0.6419, 0.4806, 0], b: [0.6419, 0.4806, 0.12], r1: 0.04, r2: 0.038}}
+  - {group: flames, mat: flame, ellipsoid: {c: [0.6419, 0.4806, 0.18], r: [0.03, 0.03, 0.06]}}
+  - {group: pools, mat: pool, ellipsoid: {c: [1.2364, 1.0365, 0], r: [0.07, 0.07, 0.008]}}
+  - {group: candles, mat: bonewax, cone: {a: [1.2364, 1.0365, 0], b: [1.2364, 1.0365, 0.09], r1: 0.04, r2: 0.038}}
+  - {group: flames, mat: flame, ellipsoid: {c: [1.2364, 1.0365, 0.15], r: [0.03, 0.03, 0.06]}}
+  - {group: pools, mat: pool, ellipsoid: {c: [1.0386, 1.8894, 0], r: [0.07, 0.07, 0.008]}}
+  - {group: candles, mat: wax, cone: {a: [1.0386, 1.8894, 0], b: [1.0386, 1.8894, 0.15], r1: 0.04, r2: 0.038}}
+  - {group: flames, mat: flame, ellipsoid: {c: [1.0386, 1.8894, 0.21], r: [0.03, 0.03, 0.06]}}
+  - {group: pools, mat: pool, ellipsoid: {c: [0.7641, 2.7135, 0], r: [0.07, 0.07, 0.008]}}
+  - {group: candles, mat: bonewax, cone: {a: [0.7641, 2.7135, 0], b: [0.7641, 2.7135, 0.07], r1: 0.04, r2: 0.038}}
+  - {group: flames, mat: flame, ellipsoid: {c: [0.7641, 2.7135, 0.13], r: [0.03, 0.03, 0.06]}}

@@ -1,0 +1,44 @@
+# The wooden coffin (2x1), closed: a six-sided pauper's coffin of rough grey-brown planks lying
+# east-west, head to the west, broad at the shoulders, a lid of lengthwise boards with a nailed-on lath
+# cross at the head and two rusted handles on the long side. The crypt's family vaults and the
+# catacomb niches. Collides on its body. Base for wooden-coffin-vertical (include + turn).
+name: wooden-coffin-horizontal
+description: A closed six-sided wooden coffin of rough grey planks, a lath cross nailed on the lid at the head.
+cells: [2, 1]
+foot: [16, 15]
+box: [28, 8]
+shadow: {rx: 15, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  wood:     {ramp: haunted-crypt-coffin, bands: [-0.3, 0.15, 0.6]}
+  lid:      {ramp: haunted-crypt-coffin, bands: [-0.1, 0.35, 0.8]}
+  seam:     {ramp: haunted-crypt-coffin, bands: [0.9, 1.2, 1.5], priority: 2}
+  iron:     {ramp: haunted-crypt-rust, bands: [-0.3, 0.15, 0.6], priority: 3}
+  lid_dark: {ramp: haunted-crypt-coffin, bands: [0.15, 0.6, 1.0]}
+  lath:     {ramp: haunted-crypt-coffin, bands: [-1.0, -0.6, 0.1], priority: 3}
+
+groups:
+  body: {k: 0.0}
+  lid: {k: 0.0, join: 0.0}
+  trim: {k: 0.0, join: 0.0}
+
+parts:
+  # the body, a six-sided box of planks: broad at the shoulders, narrow at head and foot
+  - {group: body, mat: wood, box: {c: [0.0, 0.33, 0.12], half: [0.9, 0.28, 0.12]}, regions: [{where: abs(z - 0.120) < 0.012, mat: seam}]}
+  - {group: body, mat: wood, op: subtract, rot: [0, 19.29, 0], box: {c: [-0.799, 0.823, 0.12], half: [0.462, 0.3, 0.17]}}
+  - {group: body, mat: wood, op: subtract, rot: [0, -7.326, 0], box: {c: [0.238, 0.818, 0.12], half: [0.956, 0.3, 0.17]}}
+  - {group: body, mat: wood, op: subtract, rot: [0, -19.29, 0], box: {c: [-0.799, -0.163, 0.12], half: [0.462, 0.3, 0.17]}}
+  - {group: body, mat: wood, op: subtract, rot: [0, 7.326, 0], box: {c: [0.238, -0.158, 0.12], half: [0.956, 0.3, 0.17]}}
+  # the lid, a hair wider than the body so it reads as a separate board
+  - {group: lid, mat: lid, box: {c: [0.0, 0.33, 0.275], half: [0.92, 0.3, 0.035]}, regions: [{where: (abs(((y - 0.330) / 0.13 + 0.5) % 1 - 0.5) < 0.09) & (z > 0.290), mat: seam}]}
+  - {group: lid, mat: lid, op: subtract, rot: [0, 18.435, 0], box: {c: [-0.805, 0.845, 0.275], half: [0.471, 0.3, 0.085]}}
+  - {group: lid, mat: lid, op: subtract, rot: [0, -7.224, 0], box: {c: [0.248, 0.838, 0.275], half: [0.966, 0.3, 0.085]}}
+  - {group: lid, mat: lid, op: subtract, rot: [0, -18.435, 0], box: {c: [-0.805, -0.185, 0.275], half: [0.471, 0.3, 0.085]}}
+  - {group: lid, mat: lid, op: subtract, rot: [0, 7.224, 0], box: {c: [0.248, -0.178, 0.275], half: [0.966, 0.3, 0.085]}}
+  # a plain cross of nailed-on laths at the head, rusted handles on the long side
+  - {group: trim, mat: lath, box: {c: [-0.42, 0.33, 0.325], half: [0.2, 0.045, 0.015]}}
+  - {group: trim, mat: lath, box: {c: [-0.5, 0.33, 0.325], half: [0.045, 0.14, 0.015]}}
+  - {group: trim, mat: iron, box: {c: [-0.3, 0.1, 0.13], half: [0.07, 0.025, 0.02], radius: 0.01}}
+  - {group: trim, mat: iron, box: {c: [0.35, 0.05, 0.13], half: [0.07, 0.025, 0.02], radius: 0.01}}

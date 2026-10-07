@@ -1,6 +1,7 @@
 .claude
 CLAUDE.md
 !AGENTS.md
+mockups
 tmp
 cdk.out/
 package-lock.json

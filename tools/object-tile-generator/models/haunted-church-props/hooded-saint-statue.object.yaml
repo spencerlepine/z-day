@@ -1,0 +1,68 @@
+# Hooded saint statue (1x2): a hooded marble saint holding a candle at its chest, its face a dark
+# hollow under the hood, drowned in years of The Wick's candle wax: cream runs down the robe and hood,
+# mounds of wax over the plinth spilling out across the floor, stub candles stuck all over it, some
+# still burning. Solid; same foot as knight-armor-statue, a wider box for the wax mound.
+name: hooded-saint-statue
+description: A hooded saint statue drowned in candle wax, stub candles burning all over it, face a dark hollow.
+cells: [1, 2]
+foot: [8, 29]
+box: [12, 5]
+shadow: {rx: 7, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  stone:   {ramp: haunted-stone, bands: [-0.3, 0.15, 0.6]}
+  marble:  {ramp: haunted-l0-marble, bands: [-0.4, 0.05, 0.5]}
+  pool:    {ramp: haunted-waxpool, bands: [-0.2, 0.5], priority: 1}
+  bonewax: {ramp: haunted-bone, bands: [-0.2, 0.3, 0.7], priority: 2}
+  hollow:  {ramp: haunted-iron, bands: [-0.3, 0.2, 0.6], priority: 4}
+  wax:     {ramp: haunted-wax, bands: [-0.6, 0.1], priority: 2}
+  drip:    {ramp: haunted-oxblood, bands: [-0.3, 0.15, 0.6], priority: 3}
+  flame:   {ramp: church-flame, bands: [-0.6, 0.2], priority: 4}
+
+groups:
+  spill: {k: 0.02}
+  base: {k: 0, join: 0}
+  body: {k: 0.03, join: 0}
+  face: {k: 0, join: 0}
+  hands: {k: 0, join: 0}
+  candles: {k: 0, join: 0}
+  flames: {k: 0, join: 0}
+
+parts:
+  # wax piled over the plinth and spilled out across the floor
+  - {group: spill, mat: pool, ellipsoid: {c: [0.02, 0.04, 0], r: [0.4, 0.22, 0.03]}}
+  - {group: spill, mat: pool, ellipsoid: {c: [-0.25, -0.06, 0], r: [0.15, 0.1, 0.03]}}
+  - {group: base, mat: stone, box: {c: [0, 0, 0.07], half: [0.3, 0.2, 0.07], radius: 0.01}}
+  - {group: base, mat: stone, box: {c: [0, 0, 0.17], half: [0.25, 0.16, 0.03], radius: 0.01}}
+  - {group: spill, mat: bonewax, ellipsoid: {c: [-0.22, -0.12, 0.12], r: [0.1, 0.08, 0.1]}}
+  - {group: spill, mat: bonewax, ellipsoid: {c: [0.2, -0.13, 0.1], r: [0.11, 0.08, 0.09]}}
+  - {group: spill, mat: bonewax, ellipsoid: {c: [0, -0.15, 0.16], r: [0.12, 0.08, 0.06]}}
+  - {group: spill, mat: bonewax, ellipsoid: {c: [0.24, 0.1, 0.16], r: [0.08, 0.08, 0.06]}}
+  # the hooded saint, robe and hood drowned in runs of cream wax, the face a dark hollow
+  - {group: body, mat: marble, cone: {a: [0, 0, 0.2], b: [0, 0, 1.1], r1: 0.2, r2: 0.13}, regions: [{where: "(np.cos(x * 55 + np.sin(z * 9) * 2) > 0.55) & (y < 0.04) & (z > 0.32 + 0.4 * np.cos(x * 11 + 1.3) ** 2)", mat: bonewax}]}
+  - {group: body, mat: marble, ellipsoid: {c: [0, 0, 1.08], r: [0.16, 0.12, 0.08]}, regions: [{where: "(np.cos(x * 55 + np.sin(z * 9) * 2) > 0.55) & (y < 0.04) & (z > 0.32 + 0.4 * np.cos(x * 11 + 1.3) ** 2)", mat: bonewax}]}
+  - {group: body, mat: marble, ellipsoid: {c: [0, 0.01, 1.26], r: [0.12, 0.12, 0.14]}, regions: [{where: "(np.cos(x * 55 + np.sin(z * 9) * 2) > 0.55) & (y < 0.04) & (z > 0.32 + 0.4 * np.cos(x * 11 + 1.3) ** 2)", mat: bonewax}]}
+  - {group: body, mat: bonewax, ellipsoid: {c: [0, 0.02, 1.37], r: [0.09, 0.09, 0.05]}}
+  - {group: face, mat: hollow, ellipsoid: {c: [0, -0.1, 1.23], r: [0.06, 0.03, 0.065]}}
+  # clasped hands holding a candle at the chest
+  - {group: hands, mat: marble, ellipsoid: {c: [0, -0.15, 0.86], r: [0.075, 0.05, 0.05]}}
+  - {group: candles, mat: wax, cone: {a: [0, -0.16, 0.89], b: [0, -0.16, 1.03], r1: 0.035, r2: 0.0333}}
+  - {group: candles, mat: drip, ellipsoid: {c: [0, -0.195, 0.974], r: [0.012, 0.012, 0.049]}}
+  - {group: flames, mat: flame, ellipsoid: {c: [0, -0.16, 1.09], r: [0.03, 0.03, 0.06]}}
+  # stub candles stuck in the wax all over it, some lit
+  - {group: candles, mat: wax, cone: {a: [-0.22, -0.13, 0.2], b: [-0.22, -0.13, 0.3], r1: 0.033, r2: 0.0314}}
+  - {group: flames, mat: flame, ellipsoid: {c: [-0.22, -0.13, 0.36], r: [0.03, 0.03, 0.06]}}
+  - {group: candles, mat: bonewax, cone: {a: [0.2, -0.14, 0.18], b: [0.2, -0.14, 0.25], r1: 0.033, r2: 0.0314}}
+  - {group: flames, mat: flame, ellipsoid: {c: [0.2, -0.14, 0.31], r: [0.03, 0.03, 0.06]}}
+  - {group: candles, mat: bonewax, cone: {a: [0.24, 0.1, 0.22], b: [0.24, 0.1, 0.34], r1: 0.033, r2: 0.0314}}
+  - {group: flames, mat: flame, ellipsoid: {c: [0.24, 0.1, 0.4], r: [0.03, 0.03, 0.06]}}
+  - {group: candles, mat: wax, cone: {a: [-0.13, 0.02, 1.12], b: [-0.13, 0.02, 1.19], r1: 0.033, r2: 0.0314}}
+  - {group: flames, mat: flame, ellipsoid: {c: [-0.13, 0.02, 1.25], r: [0.03, 0.03, 0.06]}}
+  - {group: candles, mat: bonewax, cone: {a: [0.13, 0.02, 1.12], b: [0.13, 0.02, 1.21], r1: 0.033, r2: 0.0314}}
+  - {group: flames, mat: flame, ellipsoid: {c: [0.13, 0.02, 1.27], r: [0.03, 0.03, 0.06]}}
+  - {group: candles, mat: wax, cone: {a: [0, 0.02, 1.41], b: [0, 0.02, 1.49], r1: 0.033, r2: 0.0314}}
+  - {group: flames, mat: flame, ellipsoid: {c: [0, 0.02, 1.55], r: [0.03, 0.03, 0.06]}}
+  - {group: candles, mat: bonewax, cone: {a: [0.3, -0.1, 0], b: [0.3, -0.1, 0.08], r1: 0.033, r2: 0.0314}}
+  - {group: flames, mat: flame, ellipsoid: {c: [0.3, -0.1, 0.14], r: [0.03, 0.03, 0.06]}}

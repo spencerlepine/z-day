@@ -1,0 +1,228 @@
+# Swamp zombie: a drowned rotter that never walks. It lurks under swamp water, pops its head out,
+# rises to the chest to throw poison balls, and plops back under. Derived from naked-zombie.model
+# (same scale, 24x24 frame, eight directions). No legs: everything below the waist is always
+# under water, which the ground clip (z = 0, the water line) cuts off.
+#
+# `body` carries the whole zombie and sinks on `body.tz`; the rings on the water (`ripple`,
+# `splash`) and the bubbles hang off `root`, so they stay on the surface while the body moves.
+
+name: swamp-zombie
+description: drowned, waterlogged grey-teal rotter, clean bald bloated head, glowing eyes, slack jaw.
+palette: apocalypse
+frame: [24, 24]
+
+output:
+  eight_directions: true
+  required: [underwater, emerge, creep, notice, throw, plop]
+
+camera:
+  elevation: 35         # shared by every character
+  scale: 10.2           # pinned: the same height as naked-zombie
+  anchor: [12, 18]
+  fit: [creep, notice, throw, plop]   # unused while scale and anchor are pinned
+
+materials:
+  skin:   {ramp: drowned_skin}
+  rag:    {ramp: worn_black}                # what's left of a shirt
+  eye:    {color: eye_glow, priority: 6}
+  mouth:  {ramp: blood, priority: 4}
+  ripple: {ramp: swamp_ripple}
+  glob:   {ramp: poison_glob, priority: 3}       # the poison ball in its hand while it winds up
+
+groups:
+  body:   {k: 0.04}
+  head:   {k: 0.03, join: 0.02}
+  face:   {k: 0.0,  join: 0.0}
+  limb:   {k: 0.0,  join: 0.018}
+  held:   {k: 0.0,  join: 0.0}
+  water:  {k: 0.0,  join: 0.0}
+  splash: {k: 0.0,  join: 0.0}    # own groups: each ring's hole carves only that ring
+  bubble: {k: 0.0,  join: 0.0}
+
+bones:
+  - {name: root,    pivot: [0, 0, 0]}
+  - {name: body,    parent: root,   pivot: [0, 0, 0]}            # sinks: body.tz
+  - {name: chest,   parent: body,   pivot: [0, 0, 0.484]}
+  - {name: head,    parent: chest,  pivot: [0, 0, 0.9968]}
+  - {name: jaw,     parent: head,   pivot: [0.2, 0, 1.12]}
+  - {name: arm,     parent: chest,  pivot: [0, 0.43, 0.82], mirror: true}
+  - {name: forearm, parent: arm,    pivot: [0, 0.43, 0.6016], mirror: true}
+  - {name: glob,    parent: forearm_r, pivot: [0.03, -0.43, 0.25]}
+  - {name: ripple,  parent: root,   pivot: [0, 0, 0]}            # the ring round the body
+  - {name: splash,  parent: root,   pivot: [0, 0, 0]}            # a second ring for emerge / plop
+  - {name: bubble1, parent: root,   pivot: [0.05, 0.06, 0]}
+  - {name: bubble2, parent: root,   pivot: [-0.08, -0.07, 0]}
+
+parts:
+  # --- trunk: bloated and round-shouldered
+  - name: chest
+    bone: chest
+    group: body
+    mat: skin
+    regions:
+      - {where: "(z < 0.62) & (x < 0.1)", mat: rag}        # shirt rags round the waist and back
+    ellipsoid: {c: [0, 0, 0.64], r: [0.33, 0.32, 0.27]}
+  - name: yoke
+    bone: chest
+    group: body
+    mat: skin
+    box: {c: [0, 0, 0.81], half: [0.17, 0.33, 0.06], radius: 0.04}
+  - name: belly
+    bone: chest
+    group: body
+    mat: skin
+    ellipsoid: {c: [0.1, 0, 0.55], r: [0.24, 0.26, 0.22]}
+  - {name: neck, bone: head, group: body, mat: skin,
+     cone: {a: [0, 0, 0.9668], b: [0, 0, 1.0768], r1: 0.13, r2: 0.13}}
+
+  # --- head: a clean, bald, bloated skull, no hair
+  - name: skull
+    bone: head
+    group: head
+    mat: skin
+    ellipsoid: {c: [0, 0, 1.26], r: [0.34, 0.41, 0.33]}
+  - name: scalp
+    bone: head
+    group: head
+    mat: skin
+    ellipsoid: {c: [-0.05, 0, 1.40], r: [0.31, 0.38, 0.23]}
+  - {name: eye, bone: head, group: face, mat: eye, mirror: true,
+     ellipsoid: {c: [0.30, 0.1471, 1.2748], r: [0.045, 0.065, 0.05]}}
+  # slack jaw: the mouth is a dark gash that drops open on the notice and the throw
+  - {name: mouth, bone: jaw, group: face, mat: mouth,
+     ellipsoid: {c: [0.31, 0, 1.11], r: [0.04, 0.12, 0.035]}}
+
+  # --- arms
+  - {name: upper_arm, bone: arm, mirror: true, group: limb, mat: skin, far_shade: true,
+     cone: {a: [0, 0.43, 0.82], b: [0, 0.43, 0.6016], r1: 0.14, r2: 0.115}}
+  - {name: lower_arm, bone: forearm, mirror: true, group: limb, mat: skin,
+     cone: {a: [0, 0.43, 0.6016], b: [0.02, 0.43, 0.4], r1: 0.115, r2: 0.10}}
+  - {name: hand, bone: forearm, mirror: true, group: limb, mat: skin,
+     ellipsoid: {c: [0.03, 0.43, 0.296], r: [0.13, 0.13, 0.13]}}
+  - {name: ball, bone: glob, group: held, mat: glob,
+     ellipsoid: {c: [0.03, -0.43, 0.2], r: [0.14, 0.14, 0.14]}}
+
+  # --- water: a ring round the body at the water line, cut hollow so the body shows through
+  - {name: ring, bone: ripple, group: water, mat: ripple,
+     ellipsoid: {c: [0, 0, 0], r: [0.62, 0.62, 0.03]}}
+  - {name: ring_hole, bone: ripple, group: water, mat: ripple, op: subtract,
+     ellipsoid: {c: [0, 0, 0], r: [0.48, 0.48, 0.1]}}
+  - {name: splash_ring, bone: splash, group: splash, mat: ripple,
+     ellipsoid: {c: [0, 0, 0], r: [0.72, 0.72, 0.03]}}
+  - {name: splash_hole, bone: splash, group: splash, mat: ripple, op: subtract,
+     ellipsoid: {c: [0, 0, 0], r: [0.6, 0.6, 0.1]}}
+  - {name: bubble_a, bone: bubble1, group: bubble, mat: ripple,
+     ellipsoid: {c: [0.05, 0.06, 0], r: [0.1, 0.1, 0.09]}}
+  - {name: bubble_b, bone: bubble2, group: bubble, mat: ripple,
+     ellipsoid: {c: [-0.08, -0.07, 0], r: [0.09, 0.09, 0.08]}}
+
+# body.tz levels: -1.75 fully under | -1.18 eyes just above the water | -0.62 risen to the
+# shoulders (notice's last frame, the pose throw starts and plop leaves from) | -0.5 throwing.
+# The glob is hidden (glob.scale 0.01) everywhere but the throw; rings and bubbles not in use
+# are parked under the water (tz -1).
+x-hide: &hide
+  splash.tz: -1
+  bubble1.tz: -1
+  bubble2.tz: -1
+  glob.scale: 0.01
+
+animations:
+  underwater:
+    # Lurking: nothing but a slow ring and a bubble now and then. Loops until the player is near.
+    fps: 6
+    loop: true
+    frames: 8
+    vars:
+      ph: "tau*f/8"
+    channels:
+      <<: *hide
+      body.tz: -1.75
+      ripple.scale: "0.9 + 0.04*sin(ph)"   # under ~0.85 the 1 px ring breaks up
+      bubble1.tz: "seq(f, [-0.05, 0.0, 0.02, -1, -1, -1, -1, -1])"
+      bubble2.tz: "seq(f, [-1, -1, -1, -1, -0.04, 0.0, 0.02, -1])"
+
+  emerge:
+    # The head pops up through the surface, overshoots and settles at creep height.
+    fps: 10
+    loop: false
+    frames: 6
+    channels:
+      <<: *hide
+      body.tz: "seq(f, [-1.75, -1.45, -1.10, -1.08, -1.16, -1.18])"
+      head.pitch: "seq(f, [-10, -10, -4, 4, 8, 8])"
+      ripple.scale: "seq(f, [0.9, 0.95, 1.05, 1.0, 1.0, 1.0])"
+      splash.tz: "seq(f, [-1, 0, 0, 0, 0, -1])"
+      splash.scale: "seq(f, [0.6, 0.6, 0.8, 1.0, 1.15, 1.15])"
+
+  creep:
+    # Eyes just out of the water, bobbing and slowly glancing round. Loops.
+    fps: 6
+    loop: true
+    frames: 8
+    vars:
+      ph: "tau*f/8"
+    channels:
+      <<: *hide
+      body.tz: "-1.18 + 0.025*sin(ph)"
+      head.pitch: "8 + 3*sin(ph + 1)"
+      head.yaw: "9*sin(ph)"
+      head.roll: "4*sin(ph + 1.5)"
+      ripple.scale: "1 + 0.04*sin(ph + 0.8)"
+
+  notice:
+    # Spots the player: surges up to the shoulders, head snaps up, jaw drops. The last frame is
+    # the risen hold (between throws).
+    fps: 10
+    loop: false
+    frames: 6
+    channels:
+      <<: *hide
+      body.tz: "seq(f, [-1.18, -0.98, -0.66, -0.58, -0.62, -0.62])"
+      head.pitch: "seq(f, [8, -10, -14, -6, -4, -4])"
+      jaw.pitch: "seq(f, [0, -10, -28, -22, -16, -16])"
+      chest.pitch: "seq(f, [0, 0, -6, -4, -2, -2])"
+      arm.pitch: 10
+      splash.tz: "seq(f, [-1, 0, 0, 0, -1, -1])"
+      splash.scale: "seq(f, [0.6, 0.65, 0.85, 1.05, 1.2, 1.2])"
+
+  throw:
+    # One-arm throw with the RIGHT hand; the left arm stays down in the water. 0 the arm comes
+    # up out of the water | 1 raised with the poison ball | 2 cocked back, shoulders twisted |
+    # 3 RELEASE (the ball leaves the hand) | 4 follow through | 5-7 the arm drops back.
+    fps: 12
+    loop: false
+    frames: 8
+    channels:
+      <<: *hide
+      body.tz:         "seq(f, [-0.58, -0.44, -0.42, -0.5, -0.55, -0.6, -0.62, -0.62])"
+      arm_l.pitch:     10
+      # The wind-up (frames 1-2) is set per direction: the arm is short next to the big head, so
+      # each view raises the ball wherever it stays clear of the head and highest on screen
+      # (side-on the throwing arm is the near one, and the shoulders twist further back).
+      arm_r.roll:      {down: "seq(f, [20, 150, 150, 40, 15, 5, 0, 0])", up: "seq(f, [20, 150, 150, 40, 15, 5, 0, 0])", right: "seq(f, [20, 180, 180, 40, 15, 5, 0, 0])", down_right: "seq(f, [20, 160, 160, 40, 15, 5, 0, 0])", up_right: "seq(f, [20, 170, 170, 40, 15, 5, 0, 0])"}
+      arm_r.pitch:     {down: "seq(f, [30, 0, -30, 115, 95, 60, 30, 10])", up: "seq(f, [30, 0, -30, 115, 95, 60, 30, 10])", right: "seq(f, [30, 20, 0, 115, 95, 60, 30, 10])", down_right: "seq(f, [30, 40, 20, 115, 95, 60, 30, 10])", up_right: "seq(f, [30, -40, -60, 115, 95, 60, 30, 10])"}
+      forearm_r.pitch: {down: "seq(f, [40, 0, -20, 10, 15, 15, 5, 0])", up: "seq(f, [40, 0, -20, 10, 15, 15, 5, 0])", right: "seq(f, [40, 0, -30, 10, 15, 15, 5, 0])", down_right: "seq(f, [40, 0, -30, 10, 15, 15, 5, 0])", up_right: "seq(f, [40, 0, -30, 10, 15, 15, 5, 0])"}
+      chest.yaw:       {down: "seq(f, [0, -8, -16, 14, 18, 8, 2, 0])", up: "seq(f, [0, -8, -16, 14, 18, 8, 2, 0])", right: "seq(f, [0, -45, -45, 14, 18, 8, 2, 0])", down_right: "seq(f, [0, -45, -45, 14, 18, 8, 2, 0])", up_right: "seq(f, [0, -8, -16, 14, 18, 8, 2, 0])"}
+      chest.pitch:     "seq(f, [-2, 4, 8, -12, -16, -8, -3, -2])"
+      head.pitch:      "seq(f, [-4, -6, -8, 6, 8, 4, 0, -4])"
+      jaw.pitch:       "seq(f, [-16, -20, -24, -30, -24, -18, -16, -16])"
+      glob.scale:      "seq(f, [0.01, 1, 1, 0.01, 0.01, 0.01, 0.01, 0.01])"
+
+  plop:
+    # Bobs up, then drops straight under with a splash; the rings spread and settle. The last
+    # frame is empty.
+    fps: 10
+    loop: false
+    frames: 8
+    channels:
+      <<: *hide
+      body.tz:      "seq(f, [-0.62, -0.54, -0.9, -1.4, -1.9, -2.3, -2.3, -2.3])"
+      head.pitch:   "seq(f, [-4, -10, 0, 10, 10, 10, 10, 10])"
+      jaw.pitch:    "seq(f, [-16, -24, -10, 0, 0, 0, 0, 0])"
+      arm.roll:     "seq(f, [0, -40, -60, -40, 0, 0, 0, 0])"
+      arm.pitch:    "seq(f, [10, 20, 30, 20, 10, 10, 10, 10])"
+      ripple.scale: "seq(f, [1.0, 1.0, 1.0, 1.05, 0.98, 0.92, 0.88, 0.88])"
+      ripple.tz:    "seq(f, [0, 0, 0, 0, 0, 0, 0, -1])"
+      splash.tz:    "seq(f, [-1, -1, -1, 0, 0, 0, 0, -1])"
+      splash.scale: "seq(f, [0.7, 0.7, 0.7, 0.75, 0.9, 1.05, 1.15, 1.15])"
+      bubble1.tz:   "seq(f, [-1, -1, -1, -1, -1, 0.0, 0.02, -1])"

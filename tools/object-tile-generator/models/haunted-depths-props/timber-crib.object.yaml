@@ -1,0 +1,53 @@
+# A timber crib (2x2): a mine roof support of squared pine timbers stacked log-cabin fashion in
+# alternating courses, a square open tower jammed up under the roof, cribbing wedges at its top
+# and the timbers greyed and split with age. Collides on its footprint.
+name: timber-crib
+description: A square mine roof support of squared timbers stacked in alternating courses, wedged at the top.
+cells: [2, 2]
+foot: [16, 29]
+box: [22, 10]
+shadow: {rx: 12, ry: 3.5, dy: -4}
+seed: 1
+render: {margin: 1, depth_jump: 0.08, inner_lines: selout, ao: {strength: 0.8, threshold: 0.3}}
+
+materials:
+  wood:  {ramp: conifer_bark, bands: [-0.4, 0.05, 0.6]}
+  wood2: {ramp: dead_wood, bands: [-0.4, 0.05, 0.6]}
+  end:   {ramp: cut_wood, bands: [-5, 0.5], priority: 1.5}
+  dark:  {ramp: haunted-crypt-hole, bands: [9, 9]}
+
+groups:
+  c0: {k: 0.0}
+  c1: {k: 0.0, join: 0.0}
+  c2: {k: 0.0, join: 0.0}
+  c3: {k: 0.0, join: 0.0}
+  c4: {k: 0.0, join: 0.0}
+  c5: {k: 0.0, join: 0.0}
+  c6: {k: 0.0, join: 0.0}
+  c7: {k: 0.0, join: 0.0}
+  c8: {k: 0.0, join: 0.0}
+  core: {k: 0.0, join: 0.0}
+  wedge: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: core, mat: dark, box: {c: [0, 0.42, 0.62], half: [0.42, 0.24, 0.6]}}
+  - {group: c0, mat: wood, box: {c: [-0.01, 0.07, 0.065], half: [0.66, 0.065, 0.065], radius: 0.01}, regions: [{where: "abs(x) > 0.61", mat: end}]}
+  - {group: c0, mat: wood2, box: {c: [0.002, 0.77, 0.065], half: [0.66, 0.065, 0.065], radius: 0.01}}
+  - {group: c1, mat: wood, box: {c: [-0.52, 0.42, 0.195], half: [0.065, 0.47, 0.065], radius: 0.01}, regions: [{where: "y < -0.0", mat: end}]}
+  - {group: c1, mat: wood2, box: {c: [0.52, 0.42, 0.195], half: [0.065, 0.47, 0.065], radius: 0.01}, regions: [{where: "y < -0.0", mat: end}]}
+  - {group: c2, mat: wood, box: {c: [-0.005, 0.07, 0.325], half: [0.66, 0.065, 0.065], radius: 0.01}, regions: [{where: "abs(x) > 0.61", mat: end}]}
+  - {group: c2, mat: wood2, box: {c: [0.004, 0.77, 0.325], half: [0.66, 0.065, 0.065], radius: 0.01}}
+  - {group: c3, mat: wood2, box: {c: [-0.52, 0.42, 0.455], half: [0.065, 0.47, 0.065], radius: 0.01}, regions: [{where: "y < -0.0", mat: end}]}
+  - {group: c3, mat: wood, box: {c: [0.52, 0.42, 0.455], half: [0.065, 0.47, 0.065], radius: 0.01}, regions: [{where: "y < -0.0", mat: end}]}
+  - {group: c4, mat: wood2, box: {c: [0.005, 0.07, 0.585], half: [0.66, 0.065, 0.065], radius: 0.01}, regions: [{where: "abs(x) > 0.61", mat: end}]}
+  - {group: c4, mat: wood, box: {c: [-0.017, 0.77, 0.585], half: [0.66, 0.065, 0.065], radius: 0.01}}
+  - {group: c5, mat: wood2, box: {c: [-0.52, 0.42, 0.715], half: [0.065, 0.47, 0.065], radius: 0.01}, regions: [{where: "y < -0.0", mat: end}]}
+  - {group: c5, mat: wood, box: {c: [0.52, 0.42, 0.715], half: [0.065, 0.47, 0.065], radius: 0.01}, regions: [{where: "y < -0.0", mat: end}]}
+  - {group: c6, mat: wood, box: {c: [-0.019, 0.07, 0.845], half: [0.66, 0.065, 0.065], radius: 0.01}, regions: [{where: "abs(x) > 0.61", mat: end}]}
+  - {group: c6, mat: wood2, box: {c: [0.013, 0.77, 0.845], half: [0.66, 0.065, 0.065], radius: 0.01}}
+  - {group: c7, mat: wood, box: {c: [-0.52, 0.42, 0.975], half: [0.065, 0.47, 0.065], radius: 0.01}, regions: [{where: "y < -0.0", mat: end}]}
+  - {group: c7, mat: wood2, box: {c: [0.52, 0.42, 0.975], half: [0.065, 0.47, 0.065], radius: 0.01}, regions: [{where: "y < -0.0", mat: end}]}
+  - {group: c8, mat: wood, box: {c: [-0.01, 0.07, 1.105], half: [0.66, 0.065, 0.065], radius: 0.01}, regions: [{where: "abs(x) > 0.61", mat: end}]}
+  - {group: c8, mat: wood2, box: {c: [-0.011, 0.77, 1.105], half: [0.66, 0.065, 0.065], radius: 0.01}}
+  - {group: wedge, mat: end, rot: [0, 0, 12], box: {c: [-0.25, 0.08, 1.200], half: [0.12, 0.05, 0.03]}}
+  - {group: wedge, mat: end, rot: [0, 0, -12], box: {c: [0.28, 0.08, 1.200], half: [0.12, 0.05, 0.03]}}

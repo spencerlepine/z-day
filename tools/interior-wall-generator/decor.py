@@ -748,6 +748,45 @@ DECOR = [
     ('sewer_stencil_storm', ('mass_face_start', 'mass_face_start_west', 'mass_face_start_east'), 793),
     ('sewer_stencil_main', ('mass_face_start', 'mass_face_start_west', 'mass_face_start_east'), 796),
     ('void_breach', ('wall_run_north', 'mass_face_start'), 799),
+    # Haunted church (made for `gothic-stone`; slots firstgid+669..672): the tall lancet window in Halloween
+    # jewel tones — amber / orange, violet, sickly green — a bat on an orange moon in its lower lights, in a
+    # charcoal surround (`stained_glass_tall_haunted`, and `_shattered` smashed out onto the dark). Run + face_end.
+    ('stained_glass_tall_haunted', ('wall_run_north', 'face_end'), 669),
+    ('stained_glass_tall_haunted_shattered', ('wall_run_north', 'face_end'), 671),
+    # St. Vesper's haunted church levels (house: the Vesper house rooms in `haunted-wallpaper`; nave `gothic-stone`;
+    # crypt `crypt-stone`; ossuary `ossuary-bone`; the Hollow `mine-rock`), in the EXTENSION sheet (slots 1000-1065).
+    # Every level is a network, so each kind is also on the face START row (`mass_face_start*`); a 2-cell kind
+    # carries on down the face END under it (`face_end`, `decor.continueDown` / `continueDownMass`). The Vesper
+    # ancestor's portrait in a gilt frame, eyes glowing (+ `_slashed`, the canvas cut to ribbons), a cracked
+    # mirror with a face in it, the damask torn away to plaster and lath (the strip hanging down the wainscot on
+    # a tall wall), bats roosting under the cap, wall chains and manacles (leg irons on the face under them),
+    # an iron torch bracket (+ `_out`), the Wick's sigil (a candle flame in an inverted arch, wax dripped over
+    # it), an inverted cross, and the cult's black wax run down the wall.
+    ('portrait_haunted', ('wall_run_north', 'mass_face_start', 'mass_face_start_west', 'mass_face_start_east'), 1000),
+    ('portrait_haunted_slashed', ('wall_run_north', 'mass_face_start', 'mass_face_start_west', 'mass_face_start_east'), 1004),
+    ('mirror_cracked', ('wall_run_north', 'mass_face_start', 'mass_face_start_west', 'mass_face_start_east'), 1008),
+    ('wallpaper_torn', ('wall_run_north', 'mass_face_start', 'face_end'), 1012),
+    ('bat_roost', ('wall_run_north', 'mass_face_start', 'mass_face_start_west', 'mass_face_start_east'), 1015),
+    ('wall_chains', ('wall_run_north', 'mass_face_start', 'face_end'), 1019),
+    ('torch_sconce', ('wall_run_north', 'mass_face_start', 'mass_face_start_west', 'mass_face_start_east'), 1022),
+    ('torch_sconce_out', ('wall_run_north', 'mass_face_start', 'mass_face_start_west', 'mass_face_start_east'), 1026),
+    ('wick_sigil', ('wall_run_north', 'mass_face_start', 'mass_face_start_west', 'mass_face_start_east'), 1030),
+    ('inverted_cross', ('wall_run_north', 'mass_face_start', 'mass_face_start_west', 'mass_face_start_east'), 1034),
+    ('wax_drip_wall', ('wall_run_north', 'mass_face_start', 'face_end'), 1038),
+    # Face START twins of the existing church / crypt decor, for the networks (the tall windows' and the ossuary's
+    # lower halves are their `face_end` pieces; the ossuary's is new here, a shelf and the stack carried on down).
+    ('stained_glass_tall', ('mass_face_start',), 1041),
+    ('stained_glass_tall_shattered', ('mass_face_start',), 1042),
+    ('stained_glass_tall_haunted', ('mass_face_start',), 1043),
+    ('stained_glass_tall_haunted_shattered', ('mass_face_start',), 1044),
+    ('candle_sconce', ('mass_face_start', 'mass_face_start_west', 'mass_face_start_east'), 1045),
+    ('candle_sconce_out', ('mass_face_start', 'mass_face_start_west', 'mass_face_start_east'), 1048),
+    ('cobweb', ('mass_face_start', 'mass_face_start_west', 'mass_face_start_east'), 1051),
+    ('crypt_niche', ('mass_face_start', 'mass_face_start_west', 'mass_face_start_east'), 1054),
+    ('crypt_niche_robbed', ('mass_face_start', 'mass_face_start_west', 'mass_face_start_east'), 1057),
+    ('iron_gate', ('mass_face_start', 'mass_face_start_west', 'mass_face_start_east'), 1060),
+    ('ossuary_wall', ('mass_face_start', 'face_end'), 1063),
+    ('ossuary_wall_collapsed', ('mass_face_start',), 1065),
 ]
 
 PIPE = [(92, 86, 78), (120, 112, 100), (68, 62, 56)]  # body, highlight, shadow
@@ -2683,16 +2722,26 @@ def face_darken(img, cell, x, y, k):
         img[y, x] = (*shade(tuple(int(v) for v in img[y, x][:3]), k), 255)
 
 
-def stained_glass(img, cell, shattered, tall):
+HAUNT_JEWEL = [(226, 112, 24), (112, 50, 156), (96, 164, 44), (236, 168, 44), (82, 38, 122)]  # orange, violet, sickly green, amber, deep violet
+HAUNT_STONE = [(112, 118, 128), (78, 84, 94), (36, 40, 46)]
+HAUNT_MOON = (244, 150, 34)
+BAT = {(4, 0), (5, 0), (6, 0), (8, 0), (9, 0), (10, 0), (4, 1), (5, 1), (6, 1), (7, 1), (8, 1), (9, 1), (10, 1),
+       (5, 2), (6, 2), (7, 2), (8, 2), (9, 2), (6, 3), (7, 3), (8, 3)}
+BAT_EYES = set()
+
+
+def stained_glass(img, cell, shattered, tall, haunted=False):
     """A lancet window of stained glass in a dressed-stone surround, pointed at the head: an amber head
     under the apex, then jewel-tone lights (ruby, sapphire, emerald, amber, violet) in lead cames, a
     centre came down the middle, each pane lit at its upper corner, a stone sill and its shadow under
     it. Two cells tall (`stained_glass_tall*`): the head and upper lights on the run run off its foot,
     the face under it carries them on to the sill. Shattered: most panes smashed out onto the dark
-    beyond, shards left in the cames, a came torn loose."""
+    beyond, shards left in the cames, a came torn loose. Haunted: Halloween jewel tones in charcoal stone,
+    a bat on an orange moon across the lower lights."""
+    jewel, stone = (HAUNT_JEWEL, HAUNT_STONE) if haunted else (SG_JEWEL, SG_STONE)
     tall_foot = cell.name.startswith('face_end')
     off = 16 if tall_foot else 0  # rows in the stacked wall's coordinates, so a tall window's cells meet
-    if cell.name.startswith('wall_run_north'):
+    if cell.name.startswith(('wall_run_north', 'mass_face_start')):
         ya, yb = 6, (T - 1 if tall else 13)
     elif tall_foot:
         ya, yb = 6, 16 + 10
@@ -2715,11 +2764,11 @@ def stained_glass(img, cell, shattered, tall):
         x0, x1, glass = s
         if not glass:
             for x in range(x0, x1 + 1):
-                put(img, cell, x, y, SG_STONE[0] if x < 8 else SG_STONE[1])
+                put(img, cell, x, y, stone[0] if x < 8 else stone[1])
             face_darken(img, cell, x1 + 1, y, 0.72)
             continue
-        put(img, cell, x0, y, SG_STONE[0])
-        put(img, cell, x1, y, SG_STONE[1])
+        put(img, cell, x0, y, stone[0])
+        put(img, cell, x1, y, stone[1])
         face_darken(img, cell, x1 + 1, y, 0.72)
         d = Y - ya
         for x in range(glass[0], glass[1] + 1):
@@ -2727,17 +2776,25 @@ def stained_glass(img, cell, shattered, tall):
             side = int(x > 7)
             came = (d >= 3 and (d - 3) % 4 == 3 and Y < yb) or (d >= 2 and x == 7)
             if band < 0:
-                c = SG_JEWEL[3]
+                c = jewel[3]
             else:
-                c = SG_JEWEL[(band * 2 + side + 1) % len(SG_JEWEL)]
+                c = jewel[(band * 2 + side + 1) % len(jewel)]
             pane_top = d == 3 or (d > 3 and (d - 4) % 4 == 3) or d == 1
             pane_left = x in (glass[0], 8)
             if pane_top and pane_left:
                 c = shade(c, 1.35)
             elif x in (6, glass[1]) and not came:
                 c = shade(c, 0.82)
-            if came:
+            if haunted and band >= 0:
+                c = jewel[(1, 2, 3)[(band + side) % 3]] if not pane_top or pane_left else c
+                c = shade(c, 1.35) if pane_top and pane_left else c
+            moon = haunted and tall and (x - 7.5) ** 2 + (Y - 20.5) ** 2 < 19
+            if came and not moon:
                 c = SG_LEAD
+            if moon:
+                c = shade(HAUNT_MOON, 1.12 - 0.12 * (x > 8) - 0.1 * (Y > 22))
+            if haunted and tall and (x, Y - 18) in BAT:
+                c = (255, 214, 96) if (x, Y - 18) in BAT_EYES else SG_LEAD
             if shattered and band >= 0 and ihash('smash', band, side) % 5 < 3:
                 edge = x in (glass[0], glass[1], 6, 8) or (d - 3) % 4 in (0, 2)
                 if came and ihash('came', x, Y) % 4 == 0:
@@ -2748,7 +2805,7 @@ def stained_glass(img, cell, shattered, tall):
     sill = yb + 1 - off
     if not (tall and not tall_foot):
         for x in range(2, 13):
-            put(img, cell, x, sill, SG_STONE[0] if x < 12 else SG_STONE[1])
+            put(img, cell, x, sill, stone[0] if x < 12 else stone[1])
         for x in range(2, 13):
             face_darken(img, cell, x, sill + 1, 0.7)
 
@@ -2757,7 +2814,7 @@ def candle_sconce(img, cell, out):
     """An iron two-arm candle sconce: a backplate with its finial, an arm curving out each side to a
     drip pan and cup, a white candle in each, flames lit with a warm glow on the wall round them. Out:
     burnt down to stubs, black wicks, wax run over the pans, soot climbing the wall above."""
-    t = 6 if cell.name.startswith('wall_run_north') else 3
+    t = 6 if cell.name.startswith(('wall_run_north', 'mass_face_start')) else 3
     flames = ((4, t), (11, t))
     if not out:
         for fx, fy in flames:
@@ -7796,6 +7853,9 @@ def ossuary_wall(img, cell, seed, collapsed):
     long bones laid end-on and knob to knob, tiling edge to edge along a gallery. Collapsed: a course given
     way, the bones spilled down into a heap at the foot, a dark gap left in the stack."""
     bx0, bx1, by0, by1 = face_box(cell)
+    if cell.name.startswith('face_end'):
+        ossuary_wall_foot(img, cell, by1)
+        return
     for y in range(by0, by1 + 1):
         for x in range(T):
             put(img, cell, x, y, NICHE_VOID[1] if y == by0 else NICHE_VOID[0])
@@ -11232,6 +11292,366 @@ def void_breach(img, cell, seed):
             put(img, cell, x, 15, ARCH_RING[1])
 
 
+# St. Vesper's haunted church set.
+GILT_LIT = (222, 194, 116)
+CANVAS = [(46, 34, 38), (34, 24, 28), (66, 52, 50)]  # varnished dark ground, its gloom, the varnish glint
+SITTER = {'h': (30, 22, 24), 'f': (170, 148, 126), 's': (122, 102, 92), 'c': (22, 16, 20), 'w': (176, 168, 150),
+          'E': (255, 70, 44)}  # hair, pale face, its shadow, black coat, white collar, the glowing eyes
+SITTER_ROWS = ('..hhhh..', '.hffffh.', '.hEffEh.', '..fssf..', '.ccwwcc.', 'cccwwccc')
+EYE_GLOW = (255, 60, 36)
+SLASH = [(16, 12, 14), (92, 76, 66)]  # the dark gash, the canvas curling back off it
+MIRROR = [(96, 104, 118), (128, 138, 152), (70, 76, 88), (184, 192, 204)]  # silvering, its lit corner, the gloom, crack glint
+EBONY = [(34, 26, 28), (62, 50, 48)]  # frame, its lit edge
+LATH = [(118, 90, 60), (28, 22, 20)]  # lath strip, the dark gap between
+BAT_C = [(62, 50, 54), (40, 32, 38), (84, 70, 72), (220, 50, 40), (176, 172, 156)]  # body, wing, head, eye, guano
+FLAME_TIP = (198, 72, 30)
+PITCH = [(30, 24, 20), (64, 46, 30)]  # pitch-soaked rag head, a lit fold
+TORCH_WOOD = [(112, 78, 46), (80, 56, 34)]
+SIGIL = [(128, 26, 24), (92, 18, 18), (190, 146, 58)]  # dried-red paint, its drip, the ochre flame
+DIRON = [(40, 38, 40), (168, 162, 152)]  # wrought iron, its lit edge (reads on the darkest stone)
+BLACK_WAX = [(26, 22, 28), (84, 76, 90)]  # black wax, its gloss
+INV_CROSS = [(70, 46, 32), (132, 96, 64)]  # blackened wood, its lit edge
+
+
+def capped(cell):
+    return cell.name.startswith(('wall_run_north', 'mass_face_start'))
+
+
+def portrait_haunted(img, cell, seed, slashed):
+    """A Vesper ancestor in oils in a heavy gilt frame: a pale long face under dark hair, a black coat and a
+    white collar on a varnished dark ground, the eyes burning red with a glow on the canvas round them. Slashed:
+    the canvas cut through in long diagonal gashes, black behind them, flaps curling off them — the eyes still lit."""
+    top = face_box(cell)[2] + 1
+    x0, x1, y0, y1 = 3, 12, top, top + 7
+    for y in range(y0, y1 + 1):
+        for x in range(x0, x1 + 1):
+            edge = x in (x0, x1) or y in (y0, y1)
+            if not edge:
+                continue
+            c = GILT_LIT if (y == y0 or x == x0) and (x, y) != (x1, y0) else GILT[1] if (y == y1 or x == x1) else GILT[0]
+            if (x, y) in ((x0, y0), (x1, y0), (x0, y1), (x1, y1)):
+                c = GILT_LIT if y == y0 else GILT[0]
+            put(img, cell, x, y, c)
+    for x in range(x0 + 1, x1 + 1):
+        face_darken(img, cell, x, y1 + 1, 0.66)
+    for y in range(y0 + 1, y1 + 2):
+        face_darken(img, cell, x1 + 1, y, 0.7)
+    put(img, cell, 7, y0 - 1, GILT[0])  # the crest on the frame head
+    put(img, cell, 8, y0 - 1, GILT[1])
+    for dy, row in enumerate(SITTER_ROWS):
+        for dx, ch in enumerate(row):
+            x, y = x0 + 1 + dx, y0 + 1 + dy
+            c = SITTER.get(ch) or (CANVAS[2] if (dx + dy) < 2 else CANVAS[1] if dy > 3 else CANVAS[0])
+            put(img, cell, x, y, c)
+    for ex in (x0 + 3, x0 + 6):
+        for x, y in ((ex, y0 + 2), (ex, y0 + 4)):
+            if tuple(int(v) for v in img[y, x][:3]) != SITTER['E']:
+                glow_tint(img, cell, x, y, EYE_GLOW, 0.2)
+    if not slashed:
+        return
+    for sx0, sy0, n in ((x0 + 1, y0 + 1, 6), (x0 + 4, y0 + 1, 5), (x0 + 3, y0 + 4, 3)):
+        for i in range(n):
+            x, y = sx0 + i, sy0 + i
+            if y >= y1 or x >= x1:
+                break
+            if (x, y) in ((x0 + 3, y0 + 3), (x0 + 6, y0 + 3)) and i % 2:
+                continue  # an eye left burning through the cut
+            put(img, cell, x, y, SLASH[0])
+            if ihash('flap', seed, x, y) % 2 and y + 1 < y1:
+                put(img, cell, x, y + 1, SLASH[1])
+
+
+def mirror_cracked(img, cell, seed):
+    """A tall mirror in a carved ebony frame with a gilt bead and crest, its silvering gone dim and blotched;
+    struck once, a star of cracks running out from the blow, a shard fallen out to the black backing — and in
+    the glass, faint, a pale face that is not the viewer's."""
+    top = face_box(cell)[2] + 1
+    x0, x1, y0, y1 = 4, 11, top, top + 8
+    for y in range(y0, y1 + 1):
+        inset = 1 if y == y0 else 0
+        for x in range(x0 + inset, x1 - inset + 1):
+            frame = x in (x0 + inset, x1 - inset) or y in (y0, y1)
+            if frame:
+                put(img, cell, x, y, EBONY[1] if (x == x0 + inset or y == y0) else EBONY[0])
+            else:
+                t = (x - x0) + (y - y0)
+                c = MIRROR[1] if t < 4 else MIRROR[2] if t > 11 else MIRROR[0]
+                if ihash('desilver', x, y) % 7 == 0:
+                    c = shade(c, 0.82)
+                put(img, cell, x, y, c)
+    put(img, cell, 7, y0 - 1, GILT[0])
+    put(img, cell, 8, y0 - 1, GILT_LIT)
+    for x in (x0 + 1, x1 - 1):
+        put(img, cell, x, y0 + 1, GILT[1])
+    for y in range(y0, y1 + 2):
+        face_darken(img, cell, x1 + 1, y, 0.7)
+    for x in range(x0 + 1, x1 + 1):
+        face_darken(img, cell, x, y1 + 1, 0.7)
+    # The face in the glass: a pale smudge, two dark eyes.
+    for x, y, a in ((7, y0 + 3, 0.35), (8, y0 + 3, 0.35), (6, y0 + 4, 0.3), (9, y0 + 4, 0.3), (7, y0 + 5, 0.32),
+                    (8, y0 + 5, 0.32), (7, y0 + 6, 0.2), (8, y0 + 6, 0.2)):
+        glow_tint(img, cell, x, y, (214, 220, 226), a)
+    put(img, cell, 7, y0 + 4, MIRROR[2])
+    put(img, cell, 8, y0 + 4, MIRROR[2])
+    cx, cy = 9, y0 + 3
+    for dx, dy, n in ((-1, 0, 4), (0, 1, 4), (1, 1, 2), (-1, 1, 3), (1, -1, 1), (-1, -1, 2)):
+        for i in range(1, n + 1):
+            x, y = cx + dx * i, cy + dy * i
+            if x0 < x < x1 and y0 < y < y1:
+                put(img, cell, x, y, MIRROR[3] if i % 2 else MIRROR[2])
+    put(img, cell, cx, cy, MIRROR[3])
+    for x, y in ((cx + 1, cy + 2), (cx, cy + 2), (cx + 1, cy + 3)):
+        if x < x1 and y < y1:
+            put(img, cell, x, y, NICHE_VOID[0])
+
+
+def wallpaper_torn(img, cell, seed):
+    """The paper ripped away in a long tear: bare plaster under it, broken through to the lath strips and the
+    dark between them, a pale fibrous edge round the tear; the torn strip hanging off its foot, its pale backing
+    out, down over the wainscot. On a tall wall's face under it the strip carries on down, crumpled at the foot."""
+    foot = cell.name.startswith('face_end')
+    if not foot:
+        top = face_box(cell)[2]
+        spans = ((4, 11), (3, 12), (3, 11), (4, 11), (5, 10), (6, 10))
+        for dy, (w0, w1) in enumerate(spans):
+            y = top + 2 + dy
+            for x in range(w0, w1 + 1):
+                edge = x in (w0, w1) or dy == 0 or (dy == len(spans) - 1)
+                if edge and ihash('fibre', x, y) % 3:
+                    put(img, cell, x, y, (184, 172, 150))
+                elif edge:
+                    continue
+                elif dy in (2, 3) and 5 <= x <= 9:
+                    put(img, cell, x, y, LATH[0] if dy == 2 else LATH[1])
+                else:
+                    put(img, cell, x, y, shade((150, 140, 126), 0.9 if ihash('pl', x, y) % 4 == 0 else 1.0))
+        ys = range(top + 6, T)
+    else:
+        ys = range(0, face_box(cell)[3] - 1)
+    # The hanging strip: three columns, a fold shadow, swinging a pixel as it falls.
+    for y in ys:
+        sx = 9 + (1 if (y + (16 if foot else 0)) % 9 > 5 else 0)
+        put(img, cell, sx, y, (184, 172, 150))
+        put(img, cell, sx + 1, y, (156, 144, 124))
+        put(img, cell, sx + 2, y, img_face(img, cell, 6, 9, (92, 58, 112)))
+        face_darken(img, cell, sx + 3, y, 0.7)
+    if foot:
+        by1 = face_box(cell)[3]
+        for x in range(6, 14):
+            if ihash('crumple', x) % 4:
+                put(img, cell, x, by1 - 1, (184, 172, 150) if x % 2 else (140, 128, 110))
+        for x in (5, 7, 12):
+            put(img, cell, x, by1, (92, 58, 112) if x == 7 else (170, 158, 136))
+
+
+def img_face(img, cell, x, y, default):
+    """The face colour at (x, y), or `default` where the cell has none there."""
+    if cell.c[y, x] == FACE:
+        return tuple(int(v) for v in img[y, x][:3])
+    return default
+
+
+def bat_roost(img, cell, seed):
+    """Bats roosting under the cap: four hanging head-down by their feet, wings folded about them, one with its
+    wings half open, one awake with red eyes; their guano spattered and streaked down the wall under them."""
+    top = face_box(cell)[2]
+    bats = ((3, 3, False), (8, 4, True), (12, 3, False))
+    for bx, n, wide in bats:
+        put(img, cell, bx, top, BAT_C[2])
+        for i in range(1, n):
+            y = top + i
+            put(img, cell, bx, y, BAT_C[0])
+            put(img, cell, bx - 1, y, BAT_C[1])
+            put(img, cell, bx + 1, y, BAT_C[1])
+            if wide and i in (1, 2):
+                put(img, cell, bx - 2, y + 1, BAT_C[1])
+                put(img, cell, bx + 2, y + 1, BAT_C[1])
+        hy = top + n
+        put(img, cell, bx, hy, BAT_C[2])
+        put(img, cell, bx - 1, hy + 1, BAT_C[1])  # the ears, pointing down
+        put(img, cell, bx + 1, hy + 1, BAT_C[1])
+        if bx == 12:
+            put(img, cell, bx - 1, hy, BAT_C[3])
+            put(img, cell, bx + 1, hy, BAT_C[3])
+        for y in range(hy + 2, T):
+            if ihash('guano', bx, y) % 3 == 0 or y >= T - 2 and ihash('pile', bx, y) % 2:
+                put(img, cell, bx + (ihash('gx', bx, y) % 3) - 1, y, BAT_C[4])
+
+
+def wall_chains(img, cell, seed):
+    """A prisoner's chains: an iron ring on a staple high on the wall, rust bled down under it, two chains sagging
+    off it to a pair of open wrist manacles. On a tall wall's face under it, the leg irons: a ring bolt low on the
+    wall, a short chain to two ankle shackles left lying open at the foot."""
+    foot = cell.name.startswith('face_end')
+    if foot:
+        ry, cuff_y = 6, face_box(cell)[3] - 2
+        spread = ((7, 5), (8, 10))
+    else:
+        ry = face_box(cell)[2] + 1
+        cuff_y = ry + 6
+        spread = ((7, 4), (8, 11))
+    for x, y, c in ((7, ry, DIRON[1]), (8, ry, DIRON[1]), (6, ry + 1, DIRON[1]), (9, ry + 1, DIRON[0]), (7, ry + 2, DIRON[0]),
+                    (8, ry + 2, DIRON[0])):
+        put(img, cell, x, y, c)
+    for y in range(ry + 2, min(T, ry + 6)):
+        if ihash('rust', y) % 3:
+            glow_tint(img, cell, 8, y + 1, RUST, 0.45 - 0.08 * (y - ry))
+    for (sx, ex) in spread:
+        n = cuff_y - (ry + 2)
+        for i in range(n):
+            t = (i + 1) / n
+            x = round(sx + (ex - sx) * t)
+            y = ry + 2 + i + (1 if 0.3 < t < 0.8 and foot else 0)
+            put(img, cell, x, y, DIRON[1] if i % 2 else DIRON[0])
+            face_darken(img, cell, x + 1, y + 1, 0.62)
+        for dx, dy, c in ((-1, 0, DIRON[1]), (0, 0, DIRON[0]), (1, 0, DIRON[1]), (-1, 1, DIRON[0]), (1, 1, DIRON[0])):
+            put(img, cell, ex + dx, cuff_y + dy, c)
+        face_darken(img, cell, ex + 2, cuff_y + 1, 0.72)
+
+
+def torch_sconce(img, cell, seed, out):
+    """An iron torch bracket: a riveted wall plate, an arm out to a basket cup, a torch in it — wooden shaft, a
+    pitch-soaked rag head and a flame, its warm light on the wall round it. Out: the head charred black, cold,
+    soot smudged up the wall above it."""
+    o = 0 if capped(cell) else -4
+    fx = 8
+    if not out:
+        for y in range(4 + o, 13 + o):
+            for x in range(3, 14):
+                r = ((x - fx + 0.5) ** 2 + ((y - 8 - o) * 1.1) ** 2) ** 0.5
+                if r < 5:
+                    glow_tint(img, cell, x, y, CANDLE_GLOW, 0.34 * (1 - r / 5))
+        for x, y, c in ((8, 6, FLAME_TIP), (7, 7, FLAME[1]), (8, 7, FLAME[0]), (9, 7, FLAME_TIP), (7, 8, FLAME[1]),
+                        (8, 8, FLAME[0]), (9, 8, FLAME[1])):
+            put(img, cell, x, y + o, c)
+    else:
+        for y in range(6 + o, 9 + o):
+            for x in range(6, 11):
+                face_darken(img, cell, x, y, 0.62 if 7 <= x <= 9 else 0.8)
+    for x in (7, 8, 9):
+        put(img, cell, x, 9 + o, PITCH[1] if (x == 8 and not out) else PITCH[0])
+    put(img, cell, 8, 10 + o, TORCH_WOOD[0])
+    put(img, cell, 7, 10 + o, DIRON[1])
+    put(img, cell, 9, 10 + o, DIRON[0])
+    for x in (7, 8, 9):
+        put(img, cell, x, 11 + o, DIRON[0] if x == 9 else DIRON[1])
+    put(img, cell, 8, 12 + o, DIRON[0])
+    for y in range(12 + o, 15 + o):
+        put(img, cell, 7, y, DIRON[1])
+        put(img, cell, 9, y, DIRON[0])
+    put(img, cell, 8, 13 + o, DIRON[1])
+    put(img, cell, 8, 14 + o, DIRON[0])
+    for y in range(11 + o, 16 + o):
+        face_darken(img, cell, 10, y, 0.74)
+
+
+def wick_sigil(img, cell, seed):
+    """The Wick's sigil daubed on the wall in dried-red paint: an inverted pointed arch — a bar across its top,
+    its sides curving down to a point — with an ochre candle flame on its wick inside it; the paint run in drips
+    off the bar and the point, and black wax dripped down over it from above."""
+    top = face_box(cell)[2] + 1
+    arms = {0: (3, 12), 1: (3, 12), 2: (3, 12), 3: (4, 11), 4: (4, 11), 5: (5, 10), 6: (6, 9), 7: (7, 8)}
+    for dy, (l, r) in arms.items():
+        y = top + dy
+        if dy == 0:
+            for x in range(l, r + 1):
+                put(img, cell, x, y, SIGIL[0])
+        else:
+            put(img, cell, l, y, SIGIL[0])
+            put(img, cell, r, y, SIGIL[0])
+    for dy, xs in ((2, (7, 8)), (3, (6, 7, 8, 9)), (4, (7, 8))):
+        for x in xs:
+            put(img, cell, x, top + dy, SIGIL[2])
+    put(img, cell, 7, top + 1, SIGIL[2])
+    put(img, cell, 7, top + 5, SIGIL[1])
+    put(img, cell, 8, top + 5, SIGIL[1])
+    for x, n in ((5, 2), (10, 1), (7, 1)):
+        y0 = top + 1 if x != 7 else top + 8
+        for i in range(n):
+            put(img, cell, x, y0 + i, SIGIL[1])
+    for x, n in ((4, 3), (11, 4), (9, 2)):
+        for i in range(n):
+            put(img, cell, x, top - 1 + i, BLACK_WAX[0] if i < n - 1 else BLACK_WAX[1])
+
+
+def inverted_cross(img, cell, seed):
+    """A cross hung upside down from a nail: a blackened wooden upright the height of the face, the crossbar low
+    on it, a lit edge down its west side and its shadow on the wall to the east."""
+    top = face_box(cell)[2]
+    put(img, cell, 7, top, DIRON[1])
+    for y in range(top + 1, top + 10):
+        put(img, cell, 7, y, INV_CROSS[1])
+        put(img, cell, 8, y, INV_CROSS[0])
+        face_darken(img, cell, 9, y + 1, 0.68)
+    by = top + 6
+    for x in range(4, 12):
+        if x in (7, 8):
+            continue
+        put(img, cell, x, by, INV_CROSS[1])
+        put(img, cell, x, by + 1, INV_CROSS[0])
+        face_darken(img, cell, x + 1, by + 2, 0.68)
+    face_darken(img, cell, 12, by + 1, 0.68)
+
+
+def wax_drip_wall(img, cell, seed):
+    """Black wax run down the wall from a crust along the top: runs of every length, a bead at each one's end,
+    a gloss down their lit side; on a tall wall's face under it the long runs carry on down and pool at the foot."""
+    foot = cell.name.startswith('face_end')
+    off = 16 if foot else 0
+    by1 = face_box(cell)[3]
+    for x in range(1, 15):
+        if ihash('waxrun', x) % 4 == 0:
+            continue
+        n = 2 + ihash('waxlen', x) % 8 + (14 if ihash('waxlong', x) % 3 == 0 else 0)
+        for y in range(T):
+            Y = y + off
+            if Y < 6 or Y > 6 + n:
+                continue
+            c = BLACK_WAX[1] if (Y - x) % 5 == 0 else BLACK_WAX[0]
+            put(img, cell, x, y, c)
+            if Y == 6 + n:
+                put(img, cell, x + 1, y, BLACK_WAX[0])
+            face_darken(img, cell, x + 1, y + 1, 0.8)
+        if foot and 6 + n >= 16 + by1 - 1:
+            for dx in (-1, 0, 1):
+                put(img, cell, x + dx, by1, BLACK_WAX[0])
+    if not foot:
+        top = face_box(cell)[2]
+        for x in range(1, 15):
+            put(img, cell, x, top, BLACK_WAX[0] if x % 3 else BLACK_WAX[1])
+
+
+def ossuary_wall_foot(img, cell, by1):
+    """`ossuary_wall` on a tall wall's face under it: a timber shelf, then the stack carried on down — courses of
+    long bones and skulls — to a bone-chip heap at the foot."""
+    for y in range(0, by1 + 1):
+        for x in range(T):
+            put(img, cell, x, y, NICHE_VOID[0])
+    for x in range(T):
+        put(img, cell, x, 0, (82, 66, 50))
+        put(img, cell, x, 1, (52, 42, 32) if x % 8 else (38, 30, 24))
+    for y, off, kind in ((3, 0, 'bones'), (5, 1, 'skulls'), (8, 4, 'bones'), (10, 3, 'skulls')):
+        if kind == 'skulls':
+            for sx in range(off, T, 4):
+                for dx, dy, c in ((0, 0, BONE[0]), (1, 0, BONE[0]), (2, 0, BONE[1]),
+                                  (0, 1, BONE[2]), (1, 1, BONE[1]), (2, 1, BONE[2]),
+                                  (0, 2, BONE[1]), (1, 2, BONE[2]), (2, 2, BONE[1])):
+                    put(img, cell, (sx + dx) % T, y + dy, c)
+        else:
+            for bx in range(off, T, 8):
+                for i in range(7):
+                    x = (bx + i) % T
+                    if i in (0, 6):
+                        put(img, cell, x, y, BONE[0])
+                        put(img, cell, x, y + 1, BONE[1])
+                    else:
+                        put(img, cell, x, y, BONE[1] if i % 3 else BONE[0])
+                        put(img, cell, x, y + 1, NICHE_VOID[1] if ihash('gap', bx, i) % 3 else BONE[2])
+    for x in range(T):
+        h = ihash('footheap', x) % 4
+        put(img, cell, x, by1, BONE[1] if h == 0 else BONE[2] if h == 1 else NICHE_VOID[1])
+
+
 def apply(name, base, cell, seed):
     """Decor `name` baked over a copy of the painted base piece."""
     img = np.array(base, copy=True)
@@ -11516,7 +11936,7 @@ def apply(name, base, cell, seed):
     elif name == 'life_ring':
         life_ring(img, cell)
     elif name.startswith('stained_glass'):
-        stained_glass(img, cell, name.endswith('shattered'), '_tall' in name)
+        stained_glass(img, cell, name.endswith('shattered'), '_tall' in name, '_haunted' in name)
     elif name in ('candle_sconce', 'candle_sconce_out'):
         candle_sconce(img, cell, name.endswith('out'))
     elif name == 'arch_trim':
@@ -11802,6 +12222,24 @@ def apply(name, base, cell, seed):
         sewer_stencil(img, cell, seed, name[len('sewer_stencil_'):])
     elif name == 'void_breach':
         void_breach(img, cell, seed)
+    elif name in ('portrait_haunted', 'portrait_haunted_slashed'):
+        portrait_haunted(img, cell, seed, name.endswith('slashed'))
+    elif name == 'mirror_cracked':
+        mirror_cracked(img, cell, seed)
+    elif name == 'wallpaper_torn':
+        wallpaper_torn(img, cell, seed)
+    elif name == 'bat_roost':
+        bat_roost(img, cell, seed)
+    elif name == 'wall_chains':
+        wall_chains(img, cell, seed)
+    elif name in ('torch_sconce', 'torch_sconce_out'):
+        torch_sconce(img, cell, seed, name.endswith('out'))
+    elif name == 'wick_sigil':
+        wick_sigil(img, cell, seed)
+    elif name == 'inverted_cross':
+        inverted_cross(img, cell, seed)
+    elif name == 'wax_drip_wall':
+        wax_drip_wall(img, cell, seed)
     else:
         raise SystemExit(f'decor {name}: no painter')
     return img

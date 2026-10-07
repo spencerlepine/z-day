@@ -1205,5 +1205,96 @@
     ],
     "viewed": true,
     "spriteHash": "ce313c8d7590cbf74d402e6827910e3f13e49de8"
+  },
+  {
+    "itemId": "gothic-flag",
+    "itemTitle": "gothic-flag",
+    "artGeneratorFilePath": "src/assets/sprites/tiles/ground/16x16-gothic-flag.png",
+    "images": [
+      {
+        "file": "16x16-gothic-flag.png",
+        "scale": 4
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "6deb017fcfc81f60570fce31c773016068ae153e"
+  },
+  {
+    "itemId": "haunted-church-decals",
+    "itemTitle": "haunted-church-decals",
+    "artGeneratorFilePath": "src/assets/sprites/tiles/ground/16x16-haunted-church-decals.png",
+    "images": [
+      {
+        "file": "16x16-haunted-church-decals.png",
+        "scale": 4
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "118c51d2e4d1d0324e1c458547ea244eb0426541"
+  },
+  {
+    "itemId": "crypt-flag",
+    "itemTitle": "crypt-flag",
+    "artGeneratorFilePath": "src/assets/sprites/tiles/ground/16x16-crypt-flag.png",
+    "images": [
+      {
+        "file": "16x16-crypt-flag.png",
+        "scale": 4
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "c82ca9ac428578335bd61bb7ba837d6f1b574fb8"
+  },
+  {
+    "itemId": "haunted-depths-decals",
+    "itemTitle": "haunted-depths-decals",
+    "artGeneratorFilePath": "src/assets/sprites/tiles/ground/16x16-haunted-depths-decals.png",
+    "images": [
+      {
+        "file": "16x16-haunted-depths-decals.png",
+        "scale": 4
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "ff60448bb1a975af5b98f2dd4a1385afa57f5d6b"
+  },
+  {
+    "itemId": "haunted-parquet",
+    "itemTitle": "haunted-parquet",
+    "artGeneratorFilePath": "src/assets/sprites/tiles/ground/16x16-haunted-parquet.png",
+    "images": [
+      {
+        "file": "16x16-haunted-parquet.png",
+        "scale": 4
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "cc472ac81d90d2f3aa6be26cb79fca128d6f5bce"
+  },
+  {
+    "itemId": "ossuary-dirt",
+    "itemTitle": "ossuary-dirt",
+    "artGeneratorFilePath": "src/assets/sprites/tiles/ground/16x16-ossuary-dirt.png",
+    "images": [
+      {
+        "file": "16x16-ossuary-dirt.png",
+        "scale": 4
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "07eb41391e3e4f265fa276e978c2cccbb80516dc"
+  },
+  {
+    "itemId": "rug-haunted",
+    "itemTitle": "rug-haunted",
+    "artGeneratorFilePath": "src/assets/sprites/tiles/ground/16x16-rug-haunted.png",
+    "images": [
+      {
+        "file": "16x16-rug-haunted.png",
+        "scale": 4
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "574fd9893bdfc773d0aa9a7db16d0a37ef01e4e3"
   }
 ]

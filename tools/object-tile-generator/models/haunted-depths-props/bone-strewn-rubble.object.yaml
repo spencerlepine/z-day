@@ -1,0 +1,38 @@
+# Bone-strewn rubble (1x1): a low spill of broken cave rock and grit with long bones, a rib cage
+# fragment and a jawbone mixed through it. Walked over (`box: null`).
+name: bone-strewn-rubble
+description: A low spill of broken rock and grit strewn with long bones and ribs. Walkable.
+cells: [1, 1]
+foot: [8, 13]
+box: null
+shadow: null
+seed: 1
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.7, threshold: 0.3}}
+
+materials:
+  rock:  {ramp: haunted-depths-rock, bands: [-0.3, 0.15, 0.6]}
+  rock2: {ramp: stone_dark, bands: [-0.3, 0.2, 0.7]}
+  dirt:  {ramp: haunted-depths-dirt, bands: [-0.3, 0.2, 0.7]}
+  bone:  {ramp: haunted-bone, bands: [-0.5, -0.05, 0.5], priority: 2}
+
+groups:
+  dirt: {k: 0.04}
+  rocks: {k: 0.0, join: 0.0}
+  bones: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: dirt, mat: dirt, ellipsoid: {c: [0, 0.12, 0.0], r: [0.42, 0.27, 0.05]}, noise: {amp: 0.012, freq: 9, seed: 1}}
+  - scatter: {count: 7, within: {c: [0, 0.12, 0.02], r: [0.36, 0.22, 0.05]}, shell: 0.3, size: [0.05, 0.09], squash: [1, 1, 0.7], zmin: 0, seed: 2}
+    group: rocks
+    mat: rock
+    noise: {amp: 0.01, freq: 12}
+  - scatter: {count: 4, within: {c: [0, 0.1, 0.02], r: [0.34, 0.2, 0.04]}, shell: 0.5, size: [0.04, 0.06], squash: [1, 1, 0.7], zmin: 0, seed: 3}
+    group: rocks
+    mat: rock2
+  - {group: bones, mat: bone, cone: {a: [-0.3, -0.02, 0.04], b: [0.12, 0.16, 0.05], r1: 0.032, r2: 0.03}}
+  - {group: bones, mat: bone, ellipsoid: {c: [-0.3, -0.02, 0.04], r: [0.045, 0.045, 0.035]}}
+  - {group: bones, mat: bone, ellipsoid: {c: [0.12, 0.16, 0.05], r: [0.045, 0.045, 0.035]}}
+  - {group: bones, mat: bone, cone: {a: [0.06, 0.32, 0.03], b: [0.34, 0.12, 0.04], r1: 0.028, r2: 0.026}}
+  - {group: bones, mat: bone, rot: [0, 0, 70], cone: {a: [0.14, 0.0, 0.03], b: [0.3, 0.0, 0.03], r1: 0.022, r2: 0.022}}
+  - {group: bones, mat: bone, rot: [0, 0, 70], cone: {a: [0.15, -0.07, 0.03], b: [0.3, -0.07, 0.03], r1: 0.022, r2: 0.022}}
+  - {group: bones, mat: bone, rot: [0, 40, 0], box: {c: [-0.18, 0.3, 0.025], half: [0.08, 0.035, 0.022], radius: 0.015}}

@@ -1,0 +1,78 @@
+# Wick shrine (2x1): the altar of The Wick, Father Crane's candle cult: a low charcoal stone block lost
+# under years of melted cream, black and oxblood wax heaped up and run off its front into a puddle on
+# the floor, a skull in the middle crowned by a fat burning candle with wax run down its face, candles
+# sprouting from the wax at every height, a violet votive glass on the floor. Flames are static art.
+# Collides on its foot.
+name: wick-shrine
+description: The cult's altar drowned in melted wax, a candle-crowned skull in the middle, candles burning all over it.
+cells: [2, 1]
+foot: [16, 14]
+box: [24, 6]
+shadow: {rx: 13, ry: 2, dy: -2}
+seed: 1
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  stone:   {ramp: haunted-stone, bands: [-0.3, 0.15, 0.6]}
+  pool:    {ramp: haunted-waxpool, bands: [-0.2, 0.5], priority: 1}
+  bonewax: {ramp: haunted-bone, bands: [-0.2, 0.3, 0.7], priority: 2}
+  wax:     {ramp: haunted-wax, bands: [-0.6, 0.1], priority: 2}
+  drip:    {ramp: haunted-oxblood, bands: [-0.3, 0.15, 0.6], priority: 3}
+  bone:    {ramp: haunted-bone, bands: [-0.5, 0, 0.5], priority: 3}
+  hollow:  {ramp: haunted-iron, bands: [-0.3, 0.2, 0.6], priority: 4}
+  glass:   {ramp: haunted-l0-violet, bands: [0, 0.5, 1], priority: 2}
+  flame:   {ramp: church-flame, bands: [-0.6, 0.2], priority: 4}
+
+groups:
+  altar: {k: 0}
+  wax: {k: 0.03, join: 0}
+  skull: {k: 0.02, join: 0}
+  candles: {k: 0, join: 0}
+  flames: {k: 0, join: 0}
+
+parts:
+  # a low charcoal altar block buried in years of melted wax
+  - {group: altar, mat: stone, box: {c: [0, 0.3, 0.14], half: [0.62, 0.22, 0.14], radius: 0.015}}
+  # wax heaped over it and cascading off the front onto a floor puddle
+  - {group: wax, mat: pool, ellipsoid: {c: [0, 0.18, 0], r: [0.85, 0.3, 0.03]}}
+  - {group: wax, mat: bonewax, ellipsoid: {c: [-0.4, 0.3, 0.28], r: [0.3, 0.22, 0.1]}, noise: {amp: 0.015, freq: 10}}
+  - {group: wax, mat: bonewax, ellipsoid: {c: [0.35, 0.32, 0.28], r: [0.32, 0.22, 0.09]}, noise: {amp: 0.015, freq: 10}}
+  - {group: wax, mat: wax, ellipsoid: {c: [0, 0.32, 0.3], r: [0.25, 0.2, 0.08]}, noise: {amp: 0.015, freq: 10}}
+  - {group: wax, mat: bonewax, ellipsoid: {c: [-0.55, 0.12, 0.12], r: [0.12, 0.08, 0.16]}, noise: {amp: 0.015, freq: 10}}
+  - {group: wax, mat: bonewax, ellipsoid: {c: [0.5, 0.1, 0.1], r: [0.1, 0.08, 0.14]}, noise: {amp: 0.015, freq: 10}}
+  - {group: wax, mat: drip, ellipsoid: {c: [0.12, 0.1, 0.12], r: [0.09, 0.07, 0.16]}, noise: {amp: 0.015, freq: 10}}
+  - {group: wax, mat: wax, ellipsoid: {c: [-0.2, 0.1, 0.1], r: [0.07, 0.06, 0.14]}, noise: {amp: 0.015, freq: 10}}
+  # the skull in the middle, crowned with a fat burning candle, wax run down its face
+  - {group: skull, mat: bone, ellipsoid: {c: [0, 0.28, 0.45], r: [0.13, 0.13, 0.12]}}
+  - {group: skull, mat: bone, ellipsoid: {c: [0, 0.18, 0.37], r: [0.08, 0.07, 0.05]}}
+  - {group: skull, mat: hollow, ellipsoid: {c: [-0.05, 0.16, 0.46], r: [0.035, 0.025, 0.035]}}
+  - {group: skull, mat: hollow, ellipsoid: {c: [0.05, 0.16, 0.46], r: [0.035, 0.025, 0.035]}}
+  - {group: skull, mat: drip, ellipsoid: {c: [-0.03, 0.17, 0.5], r: [0.015, 0.02, 0.05]}}
+  - {group: candles, mat: bonewax, cone: {a: [0, 0.28, 0.54], b: [0, 0.28, 0.68], r1: 0.05, r2: 0.0475}}
+  - {group: flames, mat: flame, ellipsoid: {c: [0, 0.28, 0.74], r: [0.03, 0.03, 0.06]}}
+  # candles sprouting all over the wax at every height, black and cream, a violet votive glass
+  - {group: candles, mat: bonewax, cone: {a: [-0.5, 0.36, 0.36], b: [-0.5, 0.36, 0.56], r1: 0.034, r2: 0.0323}}
+  - {group: candles, mat: drip, ellipsoid: {c: [-0.5, 0.326, 0.48], r: [0.012, 0.012, 0.05]}}
+  - {group: flames, mat: flame, ellipsoid: {c: [-0.5, 0.36, 0.62], r: [0.03, 0.03, 0.06]}}
+  - {group: candles, mat: wax, cone: {a: [-0.32, 0.25, 0.36], b: [-0.32, 0.25, 0.48], r1: 0.034, r2: 0.0323}}
+  - {group: flames, mat: flame, ellipsoid: {c: [-0.32, 0.25, 0.54], r: [0.03, 0.03, 0.06]}}
+  - {group: candles, mat: bonewax, cone: {a: [-0.18, 0.42, 0.36], b: [-0.18, 0.42, 0.62], r1: 0.034, r2: 0.0323}}
+  - {group: flames, mat: flame, ellipsoid: {c: [-0.18, 0.42, 0.68], r: [0.03, 0.03, 0.06]}}
+  - {group: candles, mat: wax, cone: {a: [0.2, 0.42, 0.36], b: [0.2, 0.42, 0.58], r1: 0.034, r2: 0.0323}}
+  - {group: candles, mat: drip, ellipsoid: {c: [0.2, 0.386, 0.492], r: [0.012, 0.012, 0.05]}}
+  - {group: flames, mat: flame, ellipsoid: {c: [0.2, 0.42, 0.64], r: [0.03, 0.03, 0.06]}}
+  - {group: candles, mat: bonewax, cone: {a: [0.33, 0.24, 0.35], b: [0.33, 0.24, 0.45], r1: 0.034, r2: 0.0323}}
+  - {group: candles, mat: wax, cone: {a: [0.52, 0.36, 0.35], b: [0.52, 0.36, 0.51], r1: 0.034, r2: 0.0323}}
+  - {group: flames, mat: flame, ellipsoid: {c: [0.52, 0.36, 0.57], r: [0.03, 0.03, 0.06]}}
+  - {group: candles, mat: bonewax, cone: {a: [-0.65, 0.18, 0.2], b: [-0.65, 0.18, 0.29], r1: 0.034, r2: 0.0323}}
+  - {group: candles, mat: drip, ellipsoid: {c: [-0.65, 0.146, 0.254], r: [0.012, 0.012, 0.0315]}}
+  - {group: flames, mat: flame, ellipsoid: {c: [-0.65, 0.18, 0.35], r: [0.03, 0.03, 0.06]}}
+  - {group: candles, mat: wax, cone: {a: [0.66, 0.16, 0.2], b: [0.66, 0.16, 0.28], r1: 0.034, r2: 0.0323}}
+  - {group: flames, mat: flame, ellipsoid: {c: [0.66, 0.16, 0.34], r: [0.03, 0.03, 0.06]}}
+  - {group: candles, mat: bonewax, cone: {a: [-0.75, 0, 0], b: [-0.75, 0, 0.06], r1: 0.034, r2: 0.0323}}
+  - {group: flames, mat: flame, ellipsoid: {c: [-0.75, 0, 0.12], r: [0.03, 0.03, 0.06]}}
+  - {group: candles, mat: wax, cone: {a: [0.78, 0.02, 0], b: [0.78, 0.02, 0.07], r1: 0.034, r2: 0.0323}}
+  - {group: candles, mat: drip, ellipsoid: {c: [0.78, -0.014, 0.042], r: [0.012, 0.012, 0.0245]}}
+  - {group: flames, mat: flame, ellipsoid: {c: [0.78, 0.02, 0.13], r: [0.03, 0.03, 0.06]}}
+  - {group: candles, mat: glass, cone: {a: [0.42, 0.05, 0], b: [0.42, 0.05, 0.1], r1: 0.05, r2: 0.05}}
+  - {group: flames, mat: flame, ellipsoid: {c: [0.42, 0.05, 0.12], r: [0.025, 0.025, 0.04]}}

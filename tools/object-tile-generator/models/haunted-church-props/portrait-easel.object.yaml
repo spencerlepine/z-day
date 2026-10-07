@@ -1,0 +1,41 @@
+# Portrait easel (1x2): a tall black ebony easel holding a gold-framed portrait of one of the Vespers,
+# almost all of it hidden under a grey dust sheet hanging in folds off one side; under the sheet's
+# lifted corner the oxblood canvas and one pale painted eye look out. Collides on its foot.
+name: portrait-easel
+description: A tall ebony easel holding a gold-framed portrait under a grey dust sheet, one painted eye peeking out.
+cells: [1, 2]
+foot: [8, 29]
+box: [8, 4]
+shadow: {rx: 5, ry: 2, dy: -2}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  ebony:      {ramp: haunted-l0-ebony, bands: [-0.3, 0.2, 0.7]}
+  gold:       {ramp: haunted-gold, bands: [-0.3, 0.15, 0.6], priority: 3}
+  velvet:     {ramp: haunted-oxblood, bands: [-0.3, 0.15, 0.6], priority: 2}
+  shroud:     {ramp: haunted-l0-shroud, bands: [-0.3, 0.15, 0.6]}
+  shroudfold: {ramp: haunted-l0-shroud, bands: [0.2, 0.7, 1.2], priority: 2}
+  vellum:     {ramp: haunted-bone, bands: [-0.1, 0.4, 0.9], priority: 3}
+  hollow:     {ramp: haunted-iron, bands: [-0.3, 0.2, 0.6], priority: 4}
+
+groups:
+  easel: {k: 0}
+  frame: {k: 0, join: 0}
+  sheet: {k: 0.02, join: 0}
+  eye: {k: 0, join: 0}
+
+parts:
+  # the easel: two front legs splayed, a back leg, a ledge
+  - {group: easel, mat: ebony, cone: {a: [-0.24, -0.04, 0], b: [-0.07, 0.12, 1.72], r1: 0.035, r2: 0.028}}
+  - {group: easel, mat: ebony, cone: {a: [0.24, -0.04, 0], b: [0.07, 0.12, 1.72], r1: 0.035, r2: 0.028}}
+  - {group: easel, mat: ebony, cone: {a: [0, 0.42, 0], b: [0, 0.15, 1.6], r1: 0.03, r2: 0.026}}
+  - {group: easel, mat: ebony, box: {c: [0, 0.02, 0.6], half: [0.3, 0.05, 0.025]}}
+  # the gold-framed portrait leaning back on it, almost all under a grey dust sheet
+  - {group: frame, mat: gold, box: {c: [0, 0.05, 1.07], half: [0.27, 0.025, 0.4], radius: 0.01}, rot: [0, 0, 8], regions: [{where: "(abs(x) < 0.22) & (abs(z - 1.07) < 0.34) & (y < 0.04)", mat: velvet}]}
+  - {group: sheet, mat: shroud, box: {c: [-0.02, 0.02, 1.15], half: [0.3, 0.03, 0.36], radius: 0.02}, rot: [0, 0, 8], noise: {amp: 0.02, freq: 7}, regions: [{where: "np.cos(x * 34 + z * 4) > 0.6", mat: shroudfold}]}
+  - {group: sheet, mat: shroud, cone: {a: [-0.26, -0.03, 0.85], b: [-0.29, -0.06, 0.62], r1: 0.05, r2: 0.035}}
+  - {group: sheet, mat: shroud, cone: {a: [-0.12, -0.04, 0.8], b: [-0.1, -0.08, 0.62], r1: 0.04, r2: 0.03}}
+  # a pale painted eye peeking out under the sheet's corner
+  - {group: eye, mat: vellum, ellipsoid: {c: [0.14, 0, 0.76], r: [0.035, 0.01, 0.02]}}
+  - {group: eye, mat: hollow, ellipsoid: {c: [0.14, -0.006, 0.76], r: [0.012, 0.01, 0.012]}}

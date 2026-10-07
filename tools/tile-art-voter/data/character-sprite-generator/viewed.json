@@ -203,7 +203,7 @@
         "scale": 1
       }
     ],
-    "viewed": false,
+    "viewed": true,
     "spriteHash": "df6c0f659b34ea654b78126bcbb78cbe358f38af"
   },
   {
@@ -547,7 +547,7 @@
         "scale": 1
       }
     ],
-    "viewed": false,
+    "viewed": true,
     "spriteHash": "3580678649fc6318ca54306596cd7be9876108fc"
   },
   {
@@ -710,5 +710,42 @@
     ],
     "viewed": true,
     "spriteHash": "7b061677d47f4deb9ccd3b03261446ab52dff265"
+  },
+  {
+    "itemId": "swamp-zombie",
+    "itemTitle": "swamp-zombie",
+    "artGeneratorFilePath": "tools/character-sprite-generator/output/swamp-zombie",
+    "images": [
+      {
+        "file": "swamp-zombie/preview/creep.gif",
+        "scale": 1
+      },
+      {
+        "file": "swamp-zombie/preview/emerge.gif",
+        "scale": 1
+      },
+      {
+        "file": "swamp-zombie/preview/notice.gif",
+        "scale": 1
+      },
+      {
+        "file": "swamp-zombie/preview/plop.gif",
+        "scale": 1
+      },
+      {
+        "file": "swamp-zombie/preview/throw.gif",
+        "scale": 1
+      },
+      {
+        "file": "swamp-zombie/preview/turntable.gif",
+        "scale": 1
+      },
+      {
+        "file": "swamp-zombie/preview/underwater.gif",
+        "scale": 1
+      }
+    ],
+    "viewed": false,
+    "spriteHash": "1cac5936d08eeaf85522e242d58d7b791af83b26"
   }
 ]

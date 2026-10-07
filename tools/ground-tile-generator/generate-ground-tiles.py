@@ -144,6 +144,19 @@ REPLACEMENTS = {
     # and the church's floor decals — the aisle's red carpet runner, wax, hymnal pages, stained-glass shards.
     "stone-flag": "#86817a",
     "church-floor-decals": "#4a3c2c",
+    # The haunted church (`CONFIG.floorSets`, parent wires): charcoal flagstones bone-grouted (outdoor gothic_stone's
+    # indoor twin) and its decals — the special oxblood-and-gold carpet runner (1x3 SPANs) and the 5x5 rose-window
+    # crossing medallion with a faint sigil at its heart.
+    "gothic-flag": "#46464c",
+    "haunted-church-decals": "#4a3c2c",
+    # The haunted church's four-level dungeon: L0's ebony herringbone parquet (wallpapered side rooms) and its
+    # purple-and-black damask parlour rug, L1's older mossy crypt slabs, L2's bone-flecked ossuary earth, and the
+    # shared depths decals — skulls, bones, the Wick's black candles and chalk, mine scrap, the violet runner.
+    "haunted-parquet": "#342824",
+    "crypt-flag": "#5c625a",
+    "ossuary-dirt": "#4e463c",
+    "rug-haunted": "#3a1e48",
+    "haunted-depths-decals": "#4a3c2c",
     # THE shared military floors (`CONFIG.floorSets.barracks`; shared: mess hall, radio shack, command
     # building, armory, motor pool office, bunker level 1): cool grey sealed slab, olive-drab VCT linoleum,
     # and the military decals — the painted center line (N-S and E-W), boots, brass, dog tags, paperwork.
@@ -4280,6 +4293,115 @@ VARIANTS = {
             {"op": "specks", "color": ("shade", 0.66), "count": 2, "stamps": [DOT]},
         ],
     ],
+    "gothic-flag": [
+        # 1 — cracked: a hairline split across the slab, a pale chip of bone grout in it
+        [
+            {"op": "crack", "color": ("shade", 0.45), "count": 1, "length": (8, 11), "branches": (1, 1), "branch_length": (2, 4)},
+            {"op": "specks", "color": "#9a9279", "alpha": 0.7, "count": 1, "stamps": [DOT, DASH_H]},
+        ],
+        # 2 — shattered: two splits meeting, a chip knocked out of the slab
+        [
+            {"op": "crack", "color": ("shade", 0.42), "count": 2, "length": (7, 10), "branches": (1, 2), "branch_length": (2, 3)},
+            {"op": "pebbles", "fill": ("shade", 0.7), "light": ("shade", 0.88), "shadow": ("shade", 0.45), "count": 1, "size": [(2, 1), (2, 2)]},
+        ],
+        # 3 — cracked and soot-stained: a split with a dark scorch crept round it
+        [
+            {"op": "blotch", "color": "#0e0c10", "alpha": 0.3, "count": 1, "radius": (3, 5)},
+            {"op": "crack", "color": ("shade", 0.4), "count": 1, "length": (9, 12), "branches": (1, 2), "branch_length": (2, 4)},
+        ],
+        # 4 — worn: a slab polished pale, a few bone-dust motes
+        [
+            {"op": "blotch", "color": "#cfc8b4", "alpha": 0.12, "count": 1, "radius": (4, 6)},
+            {"op": "specks", "color": "#b8b09a", "alpha": 0.6, "count": 3, "stamps": [DOT, DASH_H]},
+        ],
+    ],
+    "haunted-parquet": [
+        # 1 — worn: a patch trodden dull and grey, the finish gone
+        [
+            {"op": "blotch", "color": "#7a6a5c", "alpha": 0.12, "count": 1, "radius": (3, 5)},
+            {"op": "specks", "color": ("shade", 1.3), "alpha": 0.7, "count": 2, "stamps": [DASH_H, DASH_V]},
+        ],
+        # 2 — scratched: claw-like gouges dragged across the blocks
+        [
+            {"op": "specks", "color": ("shade", 1.45), "count": 3, "stamps": [DIAG, ANTI, [(0, 0), (1, 1), (2, 1), (3, 2)]]},
+            {"op": "specks", "color": ("shade", 0.6), "count": 2, "stamps": [DOT]},
+        ],
+        # 3 — water-lifted: a dark soaked stain, the blocks' edges raised pale
+        [
+            {"op": "blotch", "color": "#0c0806", "alpha": 0.32, "count": 1, "radius": (3, 4)},
+            {"op": "specks", "color": ("shade", 1.25), "alpha": 0.6, "count": 2, "stamps": [DASH_H]},
+        ],
+        # 4 — worn through: a wide grey hollow where feet passed for a century
+        [
+            {"op": "blotch", "color": "#7a6a5c", "alpha": 0.14, "count": 1, "radius": (4, 6)},
+            {"op": "blotch", "color": "#7a6a5c", "alpha": 0.08, "count": 1, "radius": (2, 3)},
+        ],
+    ],
+    "crypt-flag": [
+        # 1 — moss: a tuft crept out of the grout onto the slab
+        [
+            {"op": "blotch", "color": "#3e5230", "alpha": 0.4, "count": 1, "radius": (1, 2)},
+            {"op": "specks", "color": "#5e7240", "count": 3, "stamps": [DOT, DASH_H]},
+        ],
+        # 2 — cracked: an old split, the edges rounded by age
+        [
+            {"op": "crack", "color": ("shade", 0.55), "count": 1, "length": (8, 12), "branches": (1, 2), "branch_length": (2, 3)},
+            {"op": "specks", "color": "#4a5e34", "alpha": 0.7, "count": 2, "stamps": [DOT]},
+        ],
+        # 3 — worn hollow: the slab dished and polished pale by centuries of mourners
+        [
+            {"op": "blotch", "color": "#b4b8aa", "alpha": 0.15, "count": 1, "radius": (4, 6)},
+            {"op": "specks", "color": ("shade", 1.18), "count": 2, "stamps": [DOT]},
+        ],
+        # 4 — damp: a dark seep with pale lichen rosettes
+        [
+            {"op": "blotch", "color": "#141a12", "alpha": 0.32, "count": 1, "radius": (3, 5)},
+            {"op": "specks", "color": "#9aa47a", "alpha": 0.65, "count": 3, "stamps": [DOT, CROSS]},
+        ],
+    ],
+    "ossuary-dirt": [
+        # 1 — bone grit: chips of bone trodden into the earth
+        [
+            {"op": "specks", "color": "#d4ccb4", "count": 3, "stamps": [DASH_H, DIAG, DOT]},
+            {"op": "specks", "color": "#a89e86", "count": 3, "stamps": [DOT]},
+        ],
+        # 2 — a finger bone half-buried, the earth heaped round it
+        [
+            {"op": "specks", "color": "#cec6ae", "count": 1, "stamps": [[(0, 0), (1, 0), (2, 0), (3, 1)], [(0, 0), (1, 1), (2, 1), (3, 2)]]},
+            {"op": "specks", "color": ("shade", 0.7), "count": 3, "stamps": [DOT, DASH_H]},
+        ],
+        # 3 — loose teeth and knuckle bones
+        [
+            {"op": "specks", "color": "#d4ccb4", "count": 3, "stamps": [DOT, DASH_V]},
+            {"op": "specks", "color": "#9a907a", "count": 2, "stamps": [DOT]},
+        ],
+        # 4 — a damp dark patch, grave-mould flecks in it
+        [
+            {"op": "blotch", "color": "#18140e", "alpha": 0.3, "count": 1, "radius": (3, 5)},
+            {"op": "specks", "color": "#7a8060", "alpha": 0.55, "count": 2, "stamps": [DOT]},
+        ],
+    ],
+    "rug-haunted": [
+        # 1 — a black wax spill soaked into the pile
+        [
+            {"op": "blotch", "color": "#140e14", "alpha": 0.55, "count": 1, "radius": (1, 2)},
+            {"op": "specks", "color": "#2a222a", "count": 2, "stamps": [DOT]},
+        ],
+        # 2 — worn thin, the weave showing grey
+        [
+            {"op": "blotch", "color": "#8a7a96", "alpha": 0.16, "count": 1, "radius": (3, 5)},
+            {"op": "specks", "color": "#8a7a96", "alpha": 0.3, "count": 4, "stamps": [DASH_H]},
+        ],
+        # 3 — a candle burn
+        [
+            {"op": "specks", "color": "#0e0a0c", "count": 1, "stamps": [[(0, 0), (1, 0), (0, 1), (1, 1)]]},
+            {"op": "specks", "color": "#2a1a24", "alpha": 0.6, "count": 2, "stamps": [DOT]},
+        ],
+        # 4 — dust settled in the pile
+        [
+            {"op": "specks", "color": ("shade", 1.6), "alpha": 0.6, "count": 5, "stamps": [DOT]},
+        ],
+    ],
     "mine-stone": [
         # 1 — cracked: a branching fissure through the bedrock, a few pale grains
         [
@@ -4588,6 +4710,47 @@ PATTERNS = {
         {"op": "weave", "color": ("shade", 0.9), "chance": 0.1, "salt": 181},
         {"op": "weave", "color": ("shade", 1.08), "chance": 0.05, "salt": 182},
     ],
+    # Gothic church flagstones: cold charcoal slabs set in bone-pale grout, each slab lit on its north-west edge.
+    "gothic-flag": [
+        {"op": "flags", "seeds": [(3, 4), (11, 3), (7, 12), (15, 11)],
+         "tones": [1.0, 0.9, 1.08, 0.95], "mortar": "#6e6856", "light": ("shade", 1.2)},
+        {"op": "weave", "color": ("shade", 0.88), "chance": 0.1, "salt": 3221},
+        {"op": "weave", "color": ("shade", 1.1), "chance": 0.05, "salt": 3222},
+    ],
+    # Ebony herringbone parquet: 8x4 blocks laid in a 2:1 herringbone (`herringbone`, 4px units), each block its own
+    # near-black tone, a dark seam on its far edges and a faint lit lip on its near ones, grain dashed along its length.
+    "haunted-parquet": [
+        {"op": "herringbone", "unit": 4, "length": 2, "tones": [1.0, 0.86, 1.12, 0.93, 1.05],
+         "seam": ("shade", 0.42), "light": ("shade", 1.2), "grain": ("shade", 0.8), "grain_chance": 0.18, "salt": 3281},
+        {"op": "weave", "color": ("shade", 1.15), "chance": 0.03, "salt": 3282},
+    ],
+    # Crypt slabs: three big worn flags per tile (gothic-flag has four, smaller), greener-grey with a barely-lit lip (old,
+    # edges worn round), set in dark grout with moss grown into it (`weave` `on` the grout colour only), the stone pitted.
+    "crypt-flag": [
+        {"op": "flags", "seeds": [(3, 3), (11, 6), (6, 13)],
+         "tones": [1.0, 0.9, 1.06], "mortar": "#2e3529", "light": ("shade", 1.04)},
+        {"op": "weave", "color": "#45582f", "chance": 0.28, "salt": 3301, "on": "#2e3529"},
+        {"op": "weave", "color": "#5e7240", "chance": 0.08, "salt": 3302, "on": "#2e3529"},
+        {"op": "weave", "color": ("shade", 0.86), "chance": 0.12, "salt": 3303},
+        {"op": "weave", "color": ("shade", 1.1), "chance": 0.05, "salt": 3304},
+    ],
+    # Ossuary earth: packed grey-brown grave dirt, fine bone flecks and grit pressed into it.
+    "ossuary-dirt": [
+        {"op": "weave", "color": ("shade", 0.84), "chance": 0.14, "salt": 3345},
+        {"op": "weave", "color": ("shade", 1.08), "chance": 0.06, "salt": 3346},
+        {"op": "weave", "color": "#968c78", "chance": 0.012, "salt": 3347},
+        {"op": "weave", "color": "#7a7062", "chance": 0.03, "salt": 3348},
+    ],
+    # Parlour damask: deep purple pile, a black damask lozenge every 8px with a tarnished-gold heart, gold pin dots between.
+    "rug-haunted": [
+        {"op": "weave", "color": ("shade", 0.86), "chance": 0.15, "salt": 3341},
+        {"op": "motif", "color": "#140a18", "spacing": (8, 8), "offset": (4, 4),
+         "stamp": [(0, -3), (1, -2), (-1, -2), (2, -1), (-2, -1), (3, 0), (-3, 0), (2, 1), (-2, 1), (1, 2), (-1, 2), (0, 3),
+                   (0, -1), (-1, 0), (1, 0), (0, 1)]},
+        {"op": "motif", "color": ("mix", "#a08a48", 0.75), "stamp": DOT, "spacing": (8, 8), "offset": (4, 4)},
+        {"op": "motif", "color": ("mix", "#a08a48", 0.45), "stamp": DOT, "spacing": (8, 8), "offset": (0, 0)},
+        {"op": "motif", "color": ("shade", 0.7), "stamp": [(-1, 0), (1, 0), (0, -1), (0, 1)], "spacing": (8, 8), "offset": (0, 0)},
+    ],
     # Rough mine floor: faceted bedrock in near tones, shallow fissures where the facets meet, coarse grit and
     # brown rock dust speckled over it.
     "mine-stone": [
@@ -4625,6 +4788,8 @@ RECTS = {
     "rug-plywood": {"inset": 1, "outline": ("shade", 0.40), "bands": ["#a6946c", "#7a6848"]},
     # Straw bedding forked over dirt: no cut edge — `fray` drops that share of its outer two px rings, ragged.
     "rug-straw": {"inset": 0, "outline": ("shade", 0.7), "round": 3, "bands": ["#8e7840"], "fray": 0.85},
+    # The haunted parlour rug: a near-black outline, a tarnished-gold edge, a black band, then the damask field.
+    "rug-haunted": {"inset": 1, "outline": "#120812", "bands": ["#a08a48", "#6e5a2c", "#1a0c1e"]},
 }
 
 # Basement floor decals (`CONFIG.floorSets.basement`; shared: any damp cellar / utility basement): the cast-iron
@@ -6408,6 +6573,324 @@ def lair_brain_spatter(x, y):
     return None
 
 
+# Haunted depths decals (the haunted church's dungeon: L1 crypt, L2 ossuary, L3 the Hollow): 3/4-view skulls, scattered
+# bones and a ribcage, the Wick cult's black wax and candles, its chalk sigil, cobwebbed corners, a blood smear, carved
+# rubble, cave mushrooms, a broken mine rail, coffin nails. Round things are foreshortened (vertical ~0.7 of horizontal).
+BONE, BONE_LIT, BONE_SHADE, BONE_DARK = "#d4ccb4", "#ece6d2", "#a89e86", "#2a2620"
+WAX_BLACK, WAX_BLACK_LIT, WAX_RED, WAX_RED_DARK = "#1c181c", "#3e363e", "#6a1418", "#420c10"
+FLAME, FLAME_CORE = "#e8a838", "#fff0b0"
+# A 3/4-view skull, 9 wide: L lit dome, X bone, S shaded side, o eye sockets, n nose, t gaps between the teeth.
+DEPTHS_SKULL = (
+    "..LLLLL..",
+    ".LLXXXXS.",
+    "LLXXXXXXS",
+    "LXXXXXXXS",
+    "XooXXXooS",
+    "XooXnXooS",
+    ".XXXnXXS.",
+    "..XtXtX..",
+)
+DEPTHS_JAW_ROW = "..XXXXS.."
+DEPTHS_JAW = ("X.....S", "XXtXtXS", ".XXXXS.")
+TINY_SKULL = (".LLX.", "LXXXS", "XoXoS", ".XXS.", ".X.X.")
+SKULL_COLORS = {"L": BONE_LIT, "X": BONE, "S": BONE_SHADE, "o": BONE_DARK, "n": BONE_DARK, "t": BONE_DARK}
+
+
+def glyph_px(rows, x0, y0, colors, px=None):
+    px = {} if px is None else px
+    for y, row in enumerate(rows):
+        for x, ch in enumerate(row):
+            if ch in colors:
+                px[(x0 + x, y0 + y)] = colors[ch]
+    return px
+
+
+def depths_line(x0, y0, x1, y1):
+    n = max(abs(x1 - x0), abs(y1 - y0), 1)
+    return [(round(x0 + (x1 - x0) * i / n), round(y0 + (y1 - y0) * i / n)) for i in range(n + 1)]
+
+
+def depths_long_bone(px, x0, y0, x1, y1):
+    # A long bone: a shaft, a knob either side of each end, lit along its top.
+    shaft = depths_line(x0, y0, x1, y1)
+    for x, y in shaft:
+        px[(x, y)] = BONE
+        px.setdefault((x, y + 1), BONE_SHADE)
+    vertical = abs(y1 - y0) > abs(x1 - x0)
+    for ex, ey in ((x0, y0), (x1, y1)):
+        for s in (-1, 1):
+            px[(ex + s, ey) if vertical else (ex, ey + s)] = BONE_LIT if s < 0 else BONE
+    return px
+
+
+def depths_skull_cracked_px():
+    # A skull face-up in 3/4, its jaw still on, a crack run down the dome and a chip knocked off beside it.
+    px = glyph_px(DEPTHS_SKULL, 3, 3, SKULL_COLORS)
+    glyph_px((DEPTHS_JAW_ROW,), 3, 11, SKULL_COLORS, px)
+    for p in ((7, 3), (7, 4), (6, 5), (6, 6), (7, 6)):
+        px[p] = BONE_DARK
+    px[(13, 12)], px[(12, 12)] = BONE_SHADE, BONE
+    return shadowed(px)
+
+
+def depths_skull_jawed_px():
+    # A skull rolled off its jaw: the cranium up-left, the jawbone lying apart below it.
+    px = glyph_px(DEPTHS_SKULL, 2, 2, SKULL_COLORS)
+    glyph_px(DEPTHS_JAW, 7, 10, SKULL_COLORS, px)
+    return shadowed(px)
+
+
+def depths_skull_wick_px():
+    # The Wick's skull: a black candle stuck on the dome, burning, its wax run down over the bone.
+    px = glyph_px(DEPTHS_SKULL, 3, 6, SKULL_COLORS)
+    for x in range(6, 9):
+        px[(x, 3)] = WAX_BLACK_LIT
+        for y in (4, 5):
+            px[(x, y)] = WAX_BLACK if x > 6 else WAX_BLACK_LIT
+    for p in ((5, 6), (5, 7), (9, 6), (9, 7), (9, 8), (8, 6), (6, 6)):
+        px[p] = WAX_BLACK
+    px[(7, 2)], px[(7, 1)] = FLAME_CORE, FLAME
+    return shadowed(px)
+
+
+def depths_skulls_small_px():
+    # Three little skulls left in the dirt of the Hollow, one tipped on its side.
+    px = glyph_px(TINY_SKULL, 2, 2, SKULL_COLORS)
+    glyph_px(TINY_SKULL, 9, 4, SKULL_COLORS, px)
+    tipped = tuple("".join(row[y] for row in TINY_SKULL) for y in range(5))
+    glyph_px(tipped, 4, 9, SKULL_COLORS, px)
+    return shadowed(px)
+
+
+def depths_bones_scattered_px():
+    # A femur, a shin bone across it at an angle, a few finger bones and a run of vertebrae, scattered.
+    px = {}
+    depths_long_bone(px, 3, 3, 10, 4)
+    depths_long_bone(px, 9, 7, 12, 12)
+    for x, y in ((3, 8), (5, 9), (4, 11), (2, 10)):
+        px[(x, y)], px[(x + 1, y)] = BONE, BONE_SHADE
+    for k in range(3):
+        x, y = 5 + 2 * k, 13 - k
+        px[(x, y)], px[(x + 1, y)] = BONE_LIT, BONE
+    return shadowed(px)
+
+
+def depths_ribcage_px():
+    # A ribcage lying on its back, spine north-south, the ribs curving out and down either side, the last ones short.
+    px = {}
+    for y in range(2, 14):
+        px[(7, y)] = BONE if y % 2 else BONE_SHADE
+        px[(8, y)] = BONE_LIT if y % 2 else BONE
+    for k in range(5):
+        y0, length = 3 + 2 * k, (5, 6, 6, 5, 3)[k]
+        for dx in range(1, length + 1):
+            y = y0 + round(dx * dx / 9)
+            px[(8 + dx, y)] = BONE if dx < length else BONE_SHADE
+            px[(7 - dx, y)] = BONE_LIT if dx < length else BONE_SHADE
+    return shadowed(px)
+
+
+def depths_wax_drips(x, y):
+    # Drips of black and blood-red wax spattered where candles were carried, each a squat splat.
+    spots = [(4, 4, 2.2, 0), (10, 3, 1.5, 1), (7, 8.5, 2.6, 0), (12, 9, 1.6, 1), (3, 11.5, 1.8, 1), (9.5, 12.5, 1.3, 0), (13, 13, 0.9, 0)]
+    for cx, cy, r, red in spots:
+        d = math.hypot(x - cx, (y - cy) / 0.7)
+        if d <= r:
+            if d <= r * 0.45 and x <= cx and y <= cy:
+                return "#8a2a2c" if red else WAX_BLACK_LIT
+            return WAX_RED if red else WAX_BLACK
+    return None
+
+
+def depths_wax_pool(x, y):
+    # A wide pool of black wax guttered off a ring of candles, red marbled through it, a drowned wick at its heart.
+    d = math.hypot(x - 7.5, (y - 8) / 0.68)
+    n = pixel_hash(x, y, 3361)
+    if (x, y) in ((7, 8), (8, 8)):
+        return "#0a0808"
+    if d <= 5.2 + 0.8 * math.sin(math.atan2(y - 8, x - 7.5) * 3):
+        if d > 4.6:
+            return WAX_BLACK_LIT
+        return WAX_RED_DARK if n < 0.18 else WAX_RED if n < 0.24 else WAX_BLACK
+    if d <= 6.6 and n < 0.08:
+        return WAX_BLACK
+    return None
+
+
+def depths_black_candle_px():
+    # One black candle burnt to a stub, lit, standing in a pool of its own wax; a faint glow round the flame.
+    px = {}
+    for y in range(9, 14):
+        for x in range(2, 14):
+            if math.hypot(x - 7.5, (y - 11.5) / 0.65) <= 4.6:
+                px[(x, y)] = WAX_BLACK if pixel_hash(x, y, 3362) > 0.15 else WAX_BLACK_LIT
+    for y in range(6, 12):
+        for x in range(6, 10):
+            px[(x, y)] = WAX_BLACK_LIT if x == 6 else "#0e0c0e" if x == 9 else WAX_BLACK
+    for x in range(6, 10):
+        px[(x, 5)] = WAX_BLACK_LIT
+    px[(8, 7)] = px[(8, 8)] = WAX_BLACK_LIT
+    px[(7, 4)], px[(7, 3)], px[(7, 2)] = "#0a0808", FLAME_CORE, FLAME
+    for x, y in ((6, 2), (8, 2), (6, 3), (8, 3), (7, 1)):
+        px[(x, y)] = (FLAME, 0.3)
+    return px
+
+
+def depths_black_candles_toppled_px():
+    # Black candles knocked over in a scuffle: one lying on its side in a smear of wax, a snuffed stub still standing
+    # with a thread of smoke off its wick, a snapped-off end.
+    px = {}
+    for x in range(3, 11):
+        px[(x, 9)] = WAX_BLACK_LIT
+        px[(x, 10)] = WAX_BLACK
+        px[(x, 11)] = "#0e0c0e"
+    px[(2, 10)] = "#0a0808"
+    for x, y in ((11, 11), (12, 11), (11, 12), (10, 12), (9, 12)):
+        px[(x, y)] = WAX_BLACK
+    for y in range(4, 8):
+        for x in (11, 12, 13):
+            px[(x, y)] = WAX_BLACK_LIT if x == 11 else WAX_BLACK
+    px[(12, 3)] = "#0a0808"
+    for (x, y), a in (((12, 2), 0.45), ((11, 1), 0.3)):
+        px[(x, y)] = ("#8a8690", a)
+    for x, y in ((3, 4), (4, 4), (5, 5)):
+        px[(x, y)] = WAX_BLACK
+    px[(3, 3)] = WAX_BLACK_LIT
+    return shadowed(px)
+
+
+def depths_blood_smear(x, y):
+    # A bloody hand dragged across the floor: the palm print at the west end, four finger streaks drawn out east, fading.
+    n = pixel_hash(x, y, 3363)
+    if math.hypot(x - 3.5, (y - 8) / 0.9) <= 2.2:
+        return ("#3a0806" if n < 0.3 else "#5a0e0c", 0.9)
+    for fy, x_end in ((5.5, 11), (7, 13), (8.5, 13), (10, 12)):
+        if 4 <= x <= x_end and abs(y - (fy + (x - 4) * 0.08)) <= 0.5:
+            fade = 0.95 - 0.06 * (x - 4)
+            if n > 0.15 + 0.04 * (x - 4):
+                return ("#5a0e0c" if n > 0.4 else "#7a1a14", max(0.35, fade))
+    return None
+
+
+WICK_FLAME = ("..#...", "..##..", ".#..#.", ".#..#.", "#....#", ".#..#.", "..##..")
+
+
+def depths_wick_sigil(x, y):
+    # The Wick's sigil in chalk: a foreshortened ring with a flame outline at its heart, a wick dot in the flame, four
+    # ticks round the ring; scuffed by feet.
+    n = pixel_hash(x, y, 3364)
+    if n < 0.18:
+        return None
+    e = math.hypot((x - 7.5) / 6.4, (y - 8) / 4.6)
+    if abs(e - 1) * 5.5 <= 0.5:
+        return (CHALK, 0.8)
+    gx, gy = x - 5, y - 5
+    if 0 <= gy < len(WICK_FLAME) and 0 <= gx < 6 and WICK_FLAME[gy][gx] == "#":
+        return (CHALK, 0.8)
+    if (x, y) in ((7, 9), (1, 8), (14, 8), (7, 2), (8, 2), (7, 14), (8, 14)):
+        return (CHALK, 0.7)
+    return None
+
+
+def depths_rubble_masonry_px():
+    # Fallen carved stone: a chunk of moulded rib with its groove, a broken piece of tracery arc, chips and grit.
+    stone, lit, shade, groove = "#7a7e74", "#9ea296", "#545850", "#383c34"
+    px = {}
+    for x, y in box(2, 3, 7, 6):
+        if (x, y) not in ((2, 3), (7, 6)):
+            px[(x, y)] = lit if y == 3 else shade if x == 7 else groove if y == 5 else stone
+    for k in range(7):
+        a = math.pi * (0.1 + 0.8 * k / 6)
+        x, y = round(10.5 + 3.5 * math.cos(a)), round(12 - 3.2 * math.sin(a))
+        px[(x, y)], px[(x, y + 1)] = lit, stone
+    for x, y in ((3, 10), (4, 10), (4, 11), (6, 12), (12, 4), (13, 4), (9, 2)):
+        px[(x, y)] = stone if (x + y) % 2 else shade
+    return shadowed(px)
+
+
+MUSHROOMS = [(2, 3, 1, 0), (6, 5, 0, 0), (9, 2, 0, 1), (10, 8, 1, 0), (3, 9, 0, 1), (6, 10, 1, 0), (11, 12, 0, 0)]
+
+
+def depths_mushrooms_px():
+    # A clutch of tiny cave mushrooms, a couple gone sickly green-grey: a domed cap (big or small), its dark gill rim
+    # beneath, a pale stem standing on the floor.
+    px = {}
+    for cx, cy, big, sick in MUSHROOMS:
+        cap, cap_lit, gill = ("#8a9878", "#b4c49a", "#3e4630") if sick else ("#b89a6e", "#e0caa0", "#4a3624")
+        if big:
+            for dx in (1, 2):
+                px[(cx + dx, cy)] = cap_lit if dx == 1 else cap
+            for dx in range(4):
+                px[(cx + dx, cy + 1)] = cap_lit if dx == 0 else cap
+                px[(cx + dx, cy + 2)] = gill
+            px[(cx + 1, cy + 3)], px[(cx + 2, cy + 3)] = "#e4dcc4", "#b8ae94"
+        else:
+            px[(cx + 1, cy)] = cap_lit
+            for dx in range(3):
+                px[(cx + dx, cy + 1)] = gill if dx != 1 else cap
+            px[(cx + 1, cy + 2)] = "#e4dcc4"
+    return shadowed(px)
+
+
+def depths_cobweb(corner):
+    # A fine floor-corner web: four strands fanned out of the `corner` (sw / se) and three sagging threads across them,
+    # thinner and fainter than the crypt sheet's, grave dust caught in it; a dead spider in the south-east one.
+    def draw(x, y):
+        ox = 1 if corner == "sw" else 14
+        dx, dy = abs(x - ox), 14 - y
+        r = math.hypot(dx, dy)
+        if r > 13:
+            return None
+        a = math.degrees(math.atan2(dy, dx))
+        if corner == "se" and (x, y) in ((9, 9), (10, 9), (8, 8), (11, 8), (8, 10), (11, 10)):
+            return "#141012" if (x, y) in ((9, 9), (10, 9)) else ("#141012", 0.8)
+        if any(abs(r * math.sin(math.radians(a - s))) <= 0.45 and abs(a - s) < 90 for s in (8, 32, 58, 82)):
+            return ("#e4e2dc", 0.62 if r < 9 else 0.45)
+        for ring in (4.0, 8.0, 11.5):
+            sag = ring * (1 - 0.14 * math.sin(math.pi * ((a - 8) % 25) / 25))
+            if 8 <= a <= 82 and abs(r - sag) <= 0.45:
+                return ("#e4e2dc", 0.55)
+        if pixel_hash(x, y, 3399) < 0.04:
+            return ("#b4aea2", 0.45)
+        return None
+    return draw
+
+
+def depths_rail_fragment_px():
+    # A broken bit of old mine track: one rotten sleeper, the left rail spiked down, the right one snapped and bent
+    # off it, rust bloomed along the iron.
+    wood, wood_lit, iron, iron_lit, rust = "#4a3624", "#6a4e34", "#5a5450", "#8a8278", "#7a4a28"
+    px = {}
+    for x in range(2, 14):
+        px[(x, 7)] = wood_lit
+        px[(x, 8)] = wood if pixel_hash(x, 8, 3365) > 0.2 else "#3a2a1c"
+    for y in range(3, 13):
+        px[(4, y)] = iron_lit if pixel_hash(4, y, 3366) > 0.25 else rust
+        px[(5, y)] = iron
+    for y in range(5, 10):
+        px[(11, y)] = iron_lit if y != 6 else rust
+        px[(12, y)] = iron
+    for x, y in ((12, 10), (13, 11), (13, 12)):
+        px[(x, y)] = iron_lit if x == 12 else iron
+    for p in ((3, 8), (6, 8), (10, 8), (13, 8)):
+        px[p] = "#2a2420"
+    return shadowed(px)
+
+
+def depths_coffin_nails_px():
+    # Iron coffin nails pulled from a lid, a couple bent, with dark splinters of the coffin among them, rust on the heads.
+    head, shaft, lit, rust = "#2a2622", "#5e5852", "#8a827a", "#7a4a28"
+    px = {}
+    for x, y, bent in ((3, 3, 0), (9, 2, 1), (6, 7, 0), (11, 8, 0), (3, 11, 1), (8, 12, 0)):
+        px[(x, y)] = rust if (x + y) % 3 == 0 else head
+        for k in range(1, 4):
+            px[(x + k, y) if not bent or k < 2 else (x + 1, y + k - 1)] = lit if k == 1 else shaft
+    for x0, y0 in ((2, 6), (10, 4)):
+        for k in range(4):
+            px[(x0 + k, y0 + k // 2)] = "#5e4430" if k % 2 == 0 else "#3e2c1e"
+    return shadowed(px)
+
+
 DECALS = {
     # Lab surface-entrance decals (shared: bunker levels). The blast door's sill and the queue line are 3x1
     # east-west SPANs (west end, repeating middle, east end) — the sill laid under the blast door by `sills`,
@@ -7356,6 +7839,44 @@ DECALS = {
         ]),
         # 16-19 — 2x2: a crude ring daubed in blood on the flags (desecrated)
         ("blood_circle", {"span": (2, 2), "draw": "blood_circle"}),
+    ]},
+    # Haunted church decals: the SPECIAL carpet runner as 1x3 SPANs (`<kind>_0_0` hemmed far end, `_0_1` a middle
+    # that repeats, `_0_2` the frayed door end; laid by `runner` like `church-floor-decals`' runner) — plain, torn,
+    # burnt — and the 5x4 rose-window crossing medallion `haunted_medallion_<col>_<row>` laid by `stamps`.
+    # Sheet index: runner 0-2, runner_torn 3-5, runner_burnt 6-8, medallion 9-28 (row-major, col + 5 * row + 9).
+    "haunted-church-decals": {"columns": 5, "cells": [
+        ("haunted_runner", {"span": (1, 3), "draw": "haunted_runner"}),
+        ("haunted_runner_torn", {"span": (1, 3), "draw": "haunted_runner_torn"}),
+        ("haunted_runner_burnt", {"span": (1, 3), "draw": "haunted_runner_burnt"}),
+        ("haunted_medallion", {"span": (5, 4), "draw": "haunted_medallion"}),
+    ]},
+    # Haunted depths decals (the haunted church's dungeon, L0-L3): the violet damask runner as 1x3 SPANs (`_0_0` hemmed
+    # end, `_0_1` repeating middle, `_0_2` frayed end; laid by `runner`) plain and torn, the Wick's 3x2 foreshortened
+    # chalk `ritual_circle_<col>_<row>` laid by `stamps`, then single cells. Sheet index: runner_violet 0-2,
+    # runner_violet_torn 3-5, ritual_circle 6-11 (col + 3 * row + 6), singles 12-29.
+    "haunted-depths-decals": {"columns": 5, "cells": [
+        ("haunted_runner_violet", {"span": (1, 3), "draw": "haunted_runner_violet"}),
+        ("haunted_runner_violet_torn", {"span": (1, 3), "draw": "haunted_runner_violet_torn"}),
+        ("ritual_circle", {"span": (3, 2), "draw": "ritual_circle"}),
+        ("skull_cracked", pixel_ops(drawn_px(depths_skull_cracked_px))),
+        ("skull_jawed", pixel_ops(drawn_px(depths_skull_jawed_px))),
+        ("skull_wick", pixel_ops(drawn_px(depths_skull_wick_px))),
+        ("skulls_small", pixel_ops(drawn_px(depths_skulls_small_px))),
+        ("bones_scattered", pixel_ops(drawn_px(depths_bones_scattered_px))),
+        ("ribcage", pixel_ops(drawn_px(depths_ribcage_px))),
+        ("wax_drips", pixel_ops(depths_wax_drips)),
+        ("wax_pool", pixel_ops(depths_wax_pool)),
+        ("black_candle_stub", pixel_ops(drawn_px(depths_black_candle_px))),
+        ("black_candles_toppled", pixel_ops(drawn_px(depths_black_candles_toppled_px))),
+        # cobwebbed floor corners, the two the crypt sheet lacks (it has cobweb_nw / cobweb_ne)
+        ("cobweb_sw", pixel_ops(depths_cobweb("sw"))),
+        ("cobweb_se", pixel_ops(depths_cobweb("se"))),
+        ("blood_smear", pixel_ops(depths_blood_smear)),
+        ("wick_sigil", pixel_ops(depths_wick_sigil)),
+        ("rubble_masonry", pixel_ops(drawn_px(depths_rubble_masonry_px))),
+        ("mushrooms_tiny", pixel_ops(drawn_px(depths_mushrooms_px))),
+        ("rail_fragment", pixel_ops(drawn_px(depths_rail_fragment_px))),
+        ("coffin_nails", pixel_ops(drawn_px(depths_coffin_nails_px))),
     ]},
     # Crypt floor decals (mausoleum, over `stone-flag`; the church sheet adds dust, wax and blood):
     # cobwebs, dust drifts, rat droppings, dried flowers and a wilted wreath left on a tomb; the robbed
@@ -8703,6 +9224,23 @@ def pattern_tile(name: str, base: tuple[int, int, int]) -> list[list[tuple[int, 
                 return min(range(len(seeds)), key=lambda k: wrap(x - seeds[k][0]) ** 2 + wrap(y - seeds[k][1]) ** 2)
             slabs = [[slab(x, y) for x in range(TILE)] for y in range(TILE)]
             at = lambda x, y: slabs[y % TILE][x % TILE]
+        if kind == "herringbone":
+            # 2:1 herringbone on a grid of `unit` px: a `length`-unit east-west block and a north-south one below its
+            # west end, repeated along (1, 1) and (length, -length); a block is keyed by its lattice origin mod the period.
+            u, n = op["unit"], op["length"]
+            period = 2 * n
+            assert u * period == TILE, "herringbone must repeat on the tile"
+            cells = {}
+            for a in range(-2 * period, 2 * period):
+                for b in range(-2, 3):
+                    ox, oy = a + b * n, a - b * n
+                    for horiz in (1, 0):
+                        key = (ox % period, oy % period, horiz)
+                        for t in range(n):
+                            cx, cy = (ox + t, oy) if horiz else (ox, oy + 1 + t)
+                            cells.setdefault((cx % period, cy % period), key)
+            planks = [[cells[(x // u, y // u)] for x in range(TILE)] for y in range(TILE)]
+            at = lambda x, y: planks[y % TILE][x % TILE]
         for y in range(TILE):
             for x in range(TILE):
                 here = tile[y][x]
@@ -8728,8 +9266,20 @@ def pattern_tile(name: str, base: tuple[int, int, int]) -> list[list[tuple[int, 
                     elif op["light"] and (x % s == 0 or y % s == 0):
                         here = resolve_color(op["light"], base)
                 elif kind == "weave":
-                    if pixel_hash(x, y, op["salt"]) < op["chance"]:
+                    # `on` limits it to pixels already that colour (moss in the grout only).
+                    if pixel_hash(x, y, op["salt"]) < op["chance"] and ("on" not in op or here == hex_to_rgb(op["on"])):
                         here = resolve_color(op["color"], here)
+                elif kind == "herringbone":
+                    k = at(x, y)
+                    wood = darken(base, op["tones"][int(pixel_hash(k[0], k[1] + 8 * k[2], op["salt"]) * len(op["tones"]))])
+                    if at(x + 1, y) != k or at(x, y + 1) != k:
+                        here = resolve_color(op["seam"], base)
+                    elif at(x - 1, y) != k or at(x, y - 1) != k:
+                        here = resolve_color(op["light"], wood)
+                    elif pixel_hash(x // 3 if k[2] else x, y if k[2] else y // 3, op["salt"] + 1) < op["grain_chance"]:
+                        here = resolve_color(op["grain"], wood)
+                    else:
+                        here = wood
                 elif kind == "motif":
                     (sx, sy), (ox, oy) = op["spacing"], op["offset"]
                     if any((x - dx - ox) % sx == 0 and (y - dy - oy) % sy == 0 for dx, dy in op["stamp"]):
@@ -9321,6 +9871,199 @@ def draw_runner(w: int, h: int, wear: int = 0) -> Image.Image:
         for dy in range(-2, 3):
             for dx in (-round(rx) - 2, -round(rx) - 1):
                 px[round(cx) + dx, round(cy) + dy] = (*hex_to_rgb("#7a6a4a" if dy in (-2, 2) else "#9a8a64"), 255)
+    return img
+
+
+# One 8px-wide, 16px-tall repeat of the haunted runner's gothic tracery: a pointed lancet arch over a quatrefoil.
+HAUNTED_TRACERY = [
+    "...##...",
+    "..#..#..",
+    "..#..#..",
+    ".#....#.",
+    ".#.##.#.",
+    ".#.##.#.",
+    "..#..#..",
+    "...##...",
+    "..#..#..",
+    ".#.##.#.",
+    "#.####.#",
+    ".#.##.#.",
+    "..#..#..",
+    ".#....#.",
+    ".#....#.",
+    "#......#",
+]
+
+
+def draw_haunted_runner(w: int, h: int, wear: int = 0) -> Image.Image:
+    """The haunted church's special carpet runner running north-south, 12px wide: a near-black selvedge, a
+    tarnished-gold border, an oxblood field shading to purple at the edges with a pale-gold gothic tracery
+    (lancet arch over a quatrefoil) repeating every 16px, so the middle cell tiles lengthwise (texture hashed on
+    the row within its cell). The first cell ends in a hemmed gold cross-band and fringe; the last (the door end)
+    is frayed — ragged selvedge, loose threads of uneven length. `wear` 1 rips it (holes to the floor, a torn-back
+    flap); 2 burns it (charred black patches eating the pile, scorched ragged holes, ash)."""
+    edge, gold, gold_dark = hex_to_rgb("#1a0a14"), hex_to_rgb("#a08a48"), hex_to_rgb("#5e4c28")
+    ox, ox_dark, purple = hex_to_rgb("#5e1824"), hex_to_rgb("#3e0e1c"), hex_to_rgb("#3a1a4a")
+    tracery, fringe = hex_to_rgb("#a8884a"), hex_to_rgb("#b8aa88")
+    char, ash, jute = hex_to_rgb("#0c0808"), hex_to_rgb("#5a5654"), hex_to_rgb("#7a6a4a")
+    x0, x1 = 2, w - 3
+    cx = (x0 + x1) / 2
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    px = img.load()
+    first = lambda y: y < TILE
+    for y in range(h):
+        ty = y % TILE
+        for x in range(x0, x1 + 1):
+            n = pixel_hash(x, ty, 330 + wear)
+            end_row = None
+            if first(y) and y < 5:
+                end_row = y            # 0..4 from the hemmed end
+            d = min(x - x0, x1 - x)
+            if first(y):
+                if y < 2:
+                    if y == 0 and x % 2 == 0 and x0 < x < x1:
+                        px[x, y] = (*fringe, 255)
+                    continue
+                if y in (2, 4):
+                    px[x, y] = (*(gold_dark if n < 0.3 else gold), 255)
+                    continue
+                if y == 3:
+                    px[x, y] = (*edge, 255)
+                    continue
+            if y >= h - TILE:
+                from_end = h - 1 - y
+                # Frayed door end: the pile and selvedge give out raggedly, threads trail beyond.
+                lim = 5 + int(pixel_hash(x, 0, 335) * 5)
+                if from_end < lim:
+                    if from_end < 3 and pixel_hash(x, from_end, 336) < 0.55 - from_end * 0.15 and x0 < x < x1:
+                        px[x, y] = (*fringe, 255)
+                    if from_end < 3 or pixel_hash(x, from_end, 337) < 0.5:
+                        continue
+            if d == 0:
+                if wear and n < 0.3 or y >= h - 8 and n < 0.3:
+                    continue
+                color = edge
+            elif d == 1:
+                color = gold_dark if n < 0.45 else gold
+            else:
+                t = min(1.0, (d - 2) / 3)
+                color = tuple(round(p + (o - p) * t) for p, o in zip(purple, ox))
+                color = darken(color, 0.82) if n < 0.16 else darken(color, 1.1) if n > 0.94 else color
+                mx = x - (x0 + 2)
+                if 0 <= mx < 8 and HAUNTED_TRACERY[ty][mx] == "#":
+                    color = tuple(round(c + (g - c) * 0.62) for c, g in zip(color, tracery))
+            if wear == 1 and pixel_hash(x, y, 340) > 0.9 and d > 1:
+                color = hex_to_rgb("#2c2018")
+            px[x, y] = (*color, 255)
+    if wear == 1:
+        rips = [(w * 0.55, TILE * 1.45, 2.6, 3.6), (w * 0.4, h - TILE * 0.7, 2.2, 2.6), (w * 0.62, TILE * 0.55, 1.6, 2.0)]
+        for y in range(h):
+            for x in range(w):
+                for rx0, ry0, rx, ry in rips:
+                    d = ((x - rx0) / rx) ** 2 + ((y - ry0) / ry) ** 2
+                    if d <= 0.7 or (d <= 1.0 and pixel_hash(x, y, 345) < 0.6):
+                        px[x, y] = (0, 0, 0, 0)
+                    elif d <= 1.6 and px[x, y][3] and pixel_hash(x, y, 346) < 0.35:
+                        px[x, y] = (*darken(fringe, 0.7), 255)
+        rx0, ry0, rx, _ = rips[0]
+        for dy in range(-2, 3):
+            for dx in (-round(rx) - 2, -round(rx) - 1):
+                px[round(rx0) + dx, round(ry0) + dy] = (*(jute if dy in (-2, 2) else darken(jute, 1.2)), 255)
+    if wear == 2:
+        burns = [(w * 0.5, TILE * 1.4, 4.2, 4.6), (w * 0.62, TILE * 2.55, 3.0, 3.4), (w * 0.38, TILE * 0.6, 2.6, 2.4)]
+        for y in range(h):
+            for x in range(w):
+                if not px[x, y][3]:
+                    continue
+                for bx, by, rx, ry in burns:
+                    d = ((x - bx) / rx) ** 2 + ((y - by) / ry) ** 2
+                    n = pixel_hash(x, y, 350)
+                    if d <= 0.35 or (d <= 0.6 and n < 0.55):
+                        px[x, y] = (0, 0, 0, 0)
+                    elif d <= 1.0 or (d <= 1.5 and n < 0.4):
+                        px[x, y] = (*(char if n < 0.8 else ash), 255)
+                    elif d <= 1.9 and n < 0.45:
+                        px[x, y] = (*darken(px[x, y][:3], 0.5), 255)
+    return img
+
+
+def draw_haunted_medallion(w: int, h: int) -> Image.Image:
+    """The haunted church's crossing medallion: a round gothic rose window laid on the floor, seen at the game's
+    3/4 angle — an ellipse 80px across, squashed to ~0.7 of that top to bottom. A near-black rim, a tarnished-gold
+    ring, a band of twelve pointed-arch panes (oxblood and purple in turn, divided by gold spokes, a gold trefoil
+    boss in each), a second gold ring, and a deep-purple heart bearing a faint inverted pentagram in a circle, all
+    foreshortened alike. Worn and soot-dusted; clear outside the ellipse."""
+    edge, gold, gold_dark = hex_to_rgb("#1a0a14"), hex_to_rgb("#a08a48"), hex_to_rgb("#5e4c28")
+    ox, purple, deep = hex_to_rgb("#5e1824"), hex_to_rgb("#3a1a4a"), hex_to_rgb("#1e0c2a")
+    tracery, sigil = hex_to_rgb("#a8884a"), hex_to_rgb("#7a4a8a")
+    cx, cy = (w - 1) / 2, (h - 1) / 2
+    R = w / 2 - 0.5
+    k = 0.7                                  # foreshortening: the disc's depth over its width
+    sectors = 12
+    # Faint inverted pentagram (screen space): five points on the radius-10 circle, one pointing down, joined every second.
+    pts = [(cx + 10 * math.sin(2 * math.pi * i / 5 + math.pi), cy - 10 * k * math.cos(2 * math.pi * i / 5 + math.pi)) for i in range(5)]
+    segs = [(pts[i], pts[(i + 2) % 5]) for i in range(5)]
+
+    def seg_dist(px_, py_, a, b):
+        ax, ay = a
+        bx, by = b
+        vx, vy = bx - ax, by - ay
+        t = max(0.0, min(1.0, ((px_ - ax) * vx + (py_ - ay) * vy) / (vx * vx + vy * vy)))
+        return math.hypot(px_ - (ax + t * vx), py_ - (ay + t * vy))
+
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    px = img.load()
+    for y in range(h):
+        for x in range(w):
+            # (u, v): the disc unsquashed; g: how fast r grows per screen pixel, so thin lines stay a pixel thick.
+            u, v = x - cx, (y - cy) / k
+            r = math.hypot(u, v)
+            if r > R:
+                continue
+            g = math.hypot(u, v / k) / r if r else 1.0
+            ring = lambda r0: (r - r0) / g   # screen pixels outward from the ring at radius r0
+            n = pixel_hash(x, y, 360)
+            ang = (math.atan2(v, u) + math.pi / sectors) % (2 * math.pi)
+            sec, frac = divmod(ang / (2 * math.pi / sectors), 1.0)
+            t = abs(frac - 0.5) * 2          # 0 at a pane's centre, 1 on a spoke
+            if ring(R) > -1.5:
+                color = edge
+            elif ring(R) > -4:
+                color = gold_dark if n < 0.4 else gold
+            elif ring(R) > -5.5:
+                color = edge
+            elif r > 14.5:
+                arch = 31.5 - 9 * t ** 1.5   # a pointed arch: apex outward at the pane's centre
+                pane = ox if int(sec) % 2 == 0 else purple
+                if t > 0.9 and r < 31.5:
+                    color = gold_dark if n < 0.35 else gold  # spoke
+                elif abs(ring(arch)) < 0.6 and r < 31.5:
+                    color = tracery
+                elif r > arch:
+                    color = darken(pane, 0.62)               # spandrel above the arch
+                else:
+                    color = pane
+                    # trefoil boss: three dots round a pane's centre line
+                    lx = r * math.cos((frac - 0.5) * 2 * math.pi / sectors)
+                    ly = r * math.sin((frac - 0.5) * 2 * math.pi / sectors)
+                    for cxl, cyl in ((22.0, 0.0), (18.8, 2.6), (18.8, -2.6)):
+                        if math.hypot(lx - cxl, ly - cyl) < 1.7:
+                            color = tracery
+                    color = darken(color, 0.86) if n < 0.14 else color
+            elif ring(12.5) > 0:
+                color = gold_dark if n < 0.4 else gold
+            elif ring(12.5) > -1:
+                color = edge
+            else:
+                color = deep if r > 4 else darken(deep, 1.3)
+                if abs(ring(11.0)) < 0.5 or min(seg_dist(x, y, a, b) for a, b in segs) < 0.55:
+                    color = tuple(round(c + (s - c) * 0.4) for c, s in zip(color, sigil))
+                if r < 1.6:
+                    color = tuple(round(c + (s - c) * 0.6) for c, s in zip(color, sigil))
+            # grime and tread wear across the whole disc
+            if pixel_hash(x, y, 361) < 0.07:
+                color = darken(color, 0.72)
+            px[x, y] = (*color, 255)
     return img
 
 
@@ -10310,7 +11053,146 @@ def draw_decon_grating(w: int, h: int) -> Image.Image:
     return img
 
 
+# One 8px-wide, 16px-tall repeat of the violet runner's damask: a candle-flame lozenge over a fleur (`#` black, `+` gold).
+VIOLET_DAMASK = [
+    "...##...",
+    "..#..#..",
+    ".#.++.#.",
+    ".#.++.#.",
+    "..#..#..",
+    "...##...",
+    "........",
+    "#......#",
+    ".#....#.",
+    "..#..#..",
+    "...##...",
+    ".######.",
+    "...##...",
+    "..#..#..",
+    ".#....#.",
+    "#......#",
+]
+
+
+def draw_haunted_runner_violet(w: int, h: int, torn: bool = False) -> Image.Image:
+    """The haunted house's second runner, north-south, 12px wide: a black-violet selvedge, a tarnished-gold border,
+    a violet field darkening to its edges with a black damask (the Wick's flame lozenge over a fleur, gold-hearted)
+    repeating every 16px so the middle cell tiles. The first cell ends in a hemmed gold cross-band and fringe, the last
+    is frayed. `torn` rips it — holes to the floor rimmed with threads, a torn-back flap of jute backing."""
+    edge, gold, gold_dark = hex_to_rgb("#120814"), hex_to_rgb("#a08a48"), hex_to_rgb("#5e4c28")
+    violet, violet_dark = hex_to_rgb("#4e2866"), hex_to_rgb("#26102e")
+    damask, heart, fringe, jute = hex_to_rgb("#140a1a"), hex_to_rgb("#c8a050"), hex_to_rgb("#b8aa88"), hex_to_rgb("#7a6a4a")
+    x0, x1 = 2, w - 3
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    px = img.load()
+    for y in range(h):
+        ty = y % TILE
+        for x in range(x0, x1 + 1):
+            n = pixel_hash(x, ty, 3380 + torn)
+            d = min(x - x0, x1 - x)
+            if y < TILE:
+                if y < 2:
+                    if y == 0 and x % 2 == 0 and x0 < x < x1:
+                        px[x, y] = (*fringe, 255)
+                    continue
+                if y in (2, 4):
+                    px[x, y] = (*(gold_dark if n < 0.3 else gold), 255)
+                    continue
+                if y == 3:
+                    px[x, y] = (*edge, 255)
+                    continue
+            if y >= h - TILE:
+                from_end = h - 1 - y
+                lim = 5 + int(pixel_hash(x, 0, 3385) * 5)
+                if from_end < lim:
+                    if from_end < 3 and pixel_hash(x, from_end, 3386) < 0.55 - from_end * 0.15 and x0 < x < x1:
+                        px[x, y] = (*fringe, 255)
+                    if from_end < 3 or pixel_hash(x, from_end, 3387) < 0.5:
+                        continue
+            if d == 0:
+                if torn and n < 0.3 or y >= h - 8 and n < 0.3:
+                    continue
+                color = edge
+            elif d == 1:
+                color = gold_dark if n < 0.45 else gold
+            else:
+                t = min(1.0, (d - 2) / 3)
+                color = tuple(round(p + (o - p) * t) for p, o in zip(violet_dark, violet))
+                color = darken(color, 0.84) if n < 0.16 else darken(color, 1.1) if n > 0.94 else color
+                mx = x - (x0 + 2)
+                if 0 <= mx < 8 and VIOLET_DAMASK[ty][mx] == "#":
+                    color = tuple(round(c + (g - c) * 0.8) for c, g in zip(color, damask))
+                elif 0 <= mx < 8 and VIOLET_DAMASK[ty][mx] == "+":
+                    color = tuple(round(c + (g - c) * 0.7) for c, g in zip(color, heart))
+            if torn and pixel_hash(x, y, 3390) > 0.9 and d > 1:
+                color = hex_to_rgb("#2c2018")
+            px[x, y] = (*color, 255)
+    if torn:
+        rips = [(w * 0.45, TILE * 1.55, 2.4, 3.4), (w * 0.6, h - TILE * 0.65, 2.4, 2.8), (w * 0.38, TILE * 0.6, 1.6, 2.0)]
+        for y in range(h):
+            for x in range(w):
+                for rx0, ry0, rx, ry in rips:
+                    d = ((x - rx0) / rx) ** 2 + ((y - ry0) / ry) ** 2
+                    if d <= 0.7 or (d <= 1.0 and pixel_hash(x, y, 3391) < 0.6):
+                        px[x, y] = (0, 0, 0, 0)
+                    elif d <= 1.6 and px[x, y][3] and pixel_hash(x, y, 3392) < 0.35:
+                        px[x, y] = (*darken(fringe, 0.7), 255)
+        rx0, ry0, rx, _ = rips[0]
+        for dy in range(-2, 3):
+            for dx in (round(rx) + 1, round(rx) + 2):
+                px[round(rx0) + dx, round(ry0) + dy] = (*(jute if dy in (-2, 2) else darken(jute, 1.2)), 255)
+    return img
+
+
+def draw_ritual_circle(w: int, h: int) -> Image.Image:
+    """The Wick's ritual circle chalked on the floor, foreshortened for the 3/4 view (an ellipse, height ~0.67 of its
+    width): a double ring with rune ticks between, an inverted pentagram inside, the cult's flame sigil at the heart,
+    black wax splashed where five candles stood on its points; scuffed, one arc dragged half out. 2px clear margin."""
+    chalk, wax, wax_lit = hex_to_rgb(CHALK), hex_to_rgb(WAX_BLACK), hex_to_rgb(WAX_BLACK_LIT)
+    cx, cy = (w - 1) / 2, (h - 1) / 2
+    rx, ry = w / 2 - 3, h / 2 - 2.4
+    squash = ry / rx
+    pts = [(cx + rx * 0.78 * math.sin(math.pi + 2 * math.pi * k / 5), cy - ry * 0.78 * math.cos(math.pi + 2 * math.pi * k / 5)) for k in range(5)]
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    px = img.load()
+    for y in range(2, h - 2):
+        for x in range(2, w - 2):
+            dx, dy = x - cx, (y - cy) / squash
+            r = math.hypot(dx, dy)
+            ang = math.atan2(dy, dx)
+            n = pixel_hash(x, y, 3395)
+            scuff = 0.55 if 0.3 < ang < 1.1 else 0.16
+            mark = False
+            if abs(r - rx) <= 0.6 or abs(r - rx * 0.8) <= 0.55:
+                mark = True
+            elif rx * 0.8 < r < rx and abs(math.sin(ang * 8)) < 0.12 * (rx / r):
+                mark = True  # rune ticks between the rings
+            elif rx * 0.84 < r < rx * 0.96 and abs(math.sin(ang * 8 + math.pi / 2)) < 0.08 and abs(r - rx * 0.9) < 0.6:
+                mark = True  # crossbars midway
+            elif r < rx * 0.8 and min(seg_dist(x, y, *pts[k], *pts[(k + 2) % 5]) for k in range(5)) <= 0.5:
+                mark = True
+            if mark and n >= scuff:
+                px[x, y] = (*chalk, round(255 * 0.82))
+    # the flame sigil at the heart (same glyph as `wick_sigil`), drawn 1:1
+    for gy, row in enumerate(WICK_FLAME):
+        for gx, ch in enumerate(row):
+            x, y = round(cx) - 3 + gx, round(cy) - 3 + gy
+            if ch == "#" and pixel_hash(x, y, 3396) > 0.12:
+                px[x, y] = (*chalk, round(255 * 0.82))
+    # black wax where the candles stood on the pentagram's points
+    for k, (px_, py_) in enumerate(pts):
+        for y in range(round(py_) - 2, round(py_) + 3):
+            for x in range(round(px_) - 3, round(px_) + 4):
+                d = math.hypot(x - px_, (y - py_) / 0.7)
+                if d <= 2.2 + 0.6 * pixel_hash(x, y, 3397 + k) and 2 <= x < w - 2 and 2 <= y < h - 2:
+                    px[x, y] = (*(wax_lit if d < 0.8 and x <= px_ else wax), 255)
+    return img
+
+
 SPAN_ART = {
+    "haunted_runner_violet": draw_haunted_runner_violet,
+    "haunted_runner_violet_torn": lambda w, h: draw_haunted_runner_violet(w, h, torn=True),
+    "ritual_circle": draw_ritual_circle,
     "specimen_spill": draw_specimen_spill,
     "decon_grating": draw_decon_grating,
     "vent_grate": draw_vent_grate,
@@ -10353,6 +11235,10 @@ SPAN_ART = {
     "queue_line_ew": draw_queue_line,
     "floor_hole": draw_floor_hole,
     "runner": draw_runner,
+    "haunted_runner": draw_haunted_runner,
+    "haunted_runner_torn": lambda w, h: draw_haunted_runner(w, h, wear=1),
+    "haunted_runner_burnt": lambda w, h: draw_haunted_runner(w, h, wear=2),
+    "haunted_medallion": draw_haunted_medallion,
     "runner_worn": lambda w, h: draw_runner(w, h, wear=1),
     "runner_torn": lambda w, h: draw_runner(w, h, wear=2),
     "blood_circle": draw_blood_circle,
@@ -10508,10 +11394,13 @@ def main(argv: list[str]) -> None:
             continue
         if name in DECALS:
             path = out_dir / f"{OUTPUT_PREFIX}{name}.png"
-            decal_sheet(name).save(path)
+            image = decal_sheet(name)
+            image.save(path)
             names = [n for n, _ in decal_cells(name)]
             if not staged:
                 write_entry_key(name, "decals", names)
+                # The game slices a sheet at its height / `rows`, so a sheet that grew or shrank must say so.
+                write_entry_key(name, "rows", image.height // TILE)
             print(f"{path.name}: {len(names)} decals")
             continue
         base = hex_to_rgb(color)

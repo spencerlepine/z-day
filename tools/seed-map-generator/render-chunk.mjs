@@ -21,7 +21,7 @@ import { PNG } from 'pngjs';
 
 const GAME_ROOT = resolve(import.meta.dirname, '..', '..');
 const ASSETS = join(GAME_ROOT, 'src', 'assets');
-const MAPS_DIR = join(ASSETS, 'maps');
+const DEFAULT_MAPS_DIR = join(ASSETS, 'maps');
 const TILE = 16;
 
 const args = process.argv.slice(2);
@@ -34,6 +34,8 @@ const flag = (name, fallback) => {
 };
 const shrink = Number(flag('--shrink', '2'));
 const outDir = flag('--out', '/tmp/z-day-renders');
+// `--maps <dir>`: read the map JSONs from there instead (a network rolled on its own, outside generate-maps).
+const MAPS_DIR = flag('--maps', DEFAULT_MAPS_DIR);
 const ids = args.length ? args : readdirSync(MAPS_DIR).filter((f) => /_overworld\.json$/.test(f)).map((f) => f.replace(/\.json$/, '')).sort();
 
 // gid → { png, sx, sy, w, h }: the ground sheets from tilesets.json, every object sheet from its own JSON.

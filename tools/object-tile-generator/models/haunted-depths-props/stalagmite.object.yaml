@@ -1,0 +1,34 @@
+# A stalagmite (1x1): a lumpy cone of wet buff-grey dripstone rising from a ring of dark cave rock,
+# ridged where the drips ran down it, a pale wet tip. Collides on its base.
+name: stalagmite
+description: A lumpy dripstone stalagmite rising from the cave floor, ridged by old drips.
+cells: [1, 1]
+foot: [8, 13]
+box: [6, 4]
+shadow: {rx: 4.5, ry: 1.8, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.8, threshold: 0.3}}
+
+materials:
+  drip:  {ramp: haunted-depths-dripstone, bands: [-0.3, 0.15, 0.6]}
+  ridge: {ramp: haunted-depths-dripstone, bands: [0.3, 0.75, 0.95], priority: 1}
+  rock:  {ramp: haunted-depths-rock, bands: [-0.3, 0.2, 0.6]}
+
+groups:
+  base: {k: 0.03}
+  spire: {k: 0.05, join: 0.0}
+
+parts:
+  - {group: base, mat: rock, ellipsoid: {c: [0, 0.04, 0.0], r: [0.3, 0.16, 0.08]}, noise: {amp: 0.03, freq: 9, seed: 1}}
+  - {group: base, mat: rock, ellipsoid: {c: [0.2, 0.0, 0.02], r: [0.1, 0.08, 0.07]}, noise: {amp: 0.02, freq: 9, seed: 2}}
+  - group: spire
+    mat: drip
+    cone: {a: [0, 0.04, 0.0], b: [0.01, 0.04, 0.3], r1: 0.2, r2: 0.1}
+    noise: {amp: 0.025, freq: 8, seed: 3}
+    regions: [{where: "np.sin(z * 34 + x * 6) > 0.8", mat: ridge}]
+  - group: spire
+    mat: drip
+    cone: {a: [0.01, 0.04, 0.26], b: [0.03, 0.05, 0.8], r1: 0.1, r2: 0.025}
+    noise: {amp: 0.018, freq: 10, seed: 7}
+    regions: [{where: "np.sin(z * 34 + x * 6) > 0.8", mat: ridge}]
+  - {group: spire, mat: drip, cone: {a: [-0.08, 0.02, 0.0], b: [-0.1, 0.0, 0.32], r1: 0.1, r2: 0.03}, noise: {amp: 0.02, freq: 9, seed: 4}}

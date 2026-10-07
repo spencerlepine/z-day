@@ -1,0 +1,50 @@
+# Gargoyle statue (1x2): a weathered grey stone gargoyle crouched on a tall charcoal pedestal, claws
+# hooked over the front edge, horned head thrust forward with two dull violet glass eyes, bat wings
+# folded up behind it with their tips above its head. Solid; same foot and box as knight-armor-statue.
+name: gargoyle-statue
+description: A crouching stone gargoyle on a tall pedestal, wings folded behind it, violet glass eyes.
+cells: [1, 2]
+foot: [8, 29]
+box: [10, 5]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  stone:     {ramp: haunted-stone, bands: [-0.3, 0.15, 0.6]}
+  marble:    {ramp: haunted-l0-marble, bands: [-0.4, 0.05, 0.5]}
+  wingstone: {ramp: haunted-l0-marble, bands: [-0.1, 0.35, 0.8]}
+  violet:    {ramp: haunted-l0-violet, bands: [-0.3, 0.15, 0.6], priority: 3}
+
+groups:
+  base: {k: 0}
+  body: {k: 0.03, join: 0}
+  horn: {k: 0, join: 0}
+  wing: {k: 0, join: 0}
+  eyes: {k: 0, join: 0}
+
+parts:
+  # a tall charcoal pedestal
+  - {group: base, mat: stone, box: {c: [0, 0, 0.05], half: [0.3, 0.22, 0.05], radius: 0.01}}
+  - {group: base, mat: stone, box: {c: [0, 0, 0.26], half: [0.24, 0.17, 0.17], radius: 0.01}}
+  - {group: base, mat: stone, box: {c: [0, 0, 0.45], half: [0.29, 0.21, 0.03], radius: 0.01}}
+  # crouched on it: haunches, clawed feet over the front edge, hunched body, arms down to the knees
+  - {group: body, mat: marble, ellipsoid: {c: [-0.12, 0.03, 0.61], r: [0.1, 0.14, 0.12]}}
+  - {group: body, mat: marble, ellipsoid: {c: [-0.11, -0.13, 0.52], r: [0.06, 0.08, 0.04]}}
+  - {group: body, mat: marble, cone: {a: [-0.15, -0.02, 0.9], b: [-0.1, -0.15, 0.6], r1: 0.045, r2: 0.04}}
+  - {group: body, mat: marble, ellipsoid: {c: [0.12, 0.03, 0.61], r: [0.1, 0.14, 0.12]}}
+  - {group: body, mat: marble, ellipsoid: {c: [0.11, -0.13, 0.52], r: [0.06, 0.08, 0.04]}}
+  - {group: body, mat: marble, cone: {a: [0.15, -0.02, 0.9], b: [0.1, -0.15, 0.6], r1: 0.045, r2: 0.04}}
+  - {group: body, mat: marble, ellipsoid: {c: [0, 0, 0.84], r: [0.15, 0.13, 0.21]}, rot: [0, 0, -18]}
+  # the head thrust forward: snout, horns, violet eyes
+  - {group: body, mat: marble, ellipsoid: {c: [0, -0.1, 1.08], r: [0.1, 0.09, 0.09]}}
+  - {group: body, mat: marble, ellipsoid: {c: [0, -0.18, 1.04], r: [0.06, 0.06, 0.045]}}
+  - {group: horn, mat: marble, cone: {a: [-0.06, -0.07, 1.14], b: [-0.14, 0, 1.28], r1: 0.035, r2: 0.02}}
+  - {group: eyes, mat: violet, ellipsoid: {c: [-0.045, -0.18, 1.1], r: [0.022, 0.02, 0.018]}}
+  - {group: horn, mat: marble, cone: {a: [0.06, -0.07, 1.14], b: [0.14, 0, 1.28], r1: 0.035, r2: 0.02}}
+  - {group: eyes, mat: violet, ellipsoid: {c: [0.045, -0.18, 1.1], r: [0.022, 0.02, 0.018]}}
+  # bat wings folded up behind its back, ribbed, tips above the head
+  - {group: wing, mat: wingstone, ellipsoid: {c: [-0.19, 0.1, 1.03], r: [0.12, 0.05, 0.3]}, rot: [16, 0, 0], regions: [{where: "np.cos((z - 0.48) * 42 + abs(x) * 20) > 0.75", mat: marble}]}
+  - {group: wing, mat: marble, cone: {a: [-0.15, 0.1, 0.83], b: [-0.3, 0.12, 1.4], r1: 0.035, r2: 0.02}}
+  - {group: wing, mat: wingstone, ellipsoid: {c: [0.19, 0.1, 1.03], r: [0.12, 0.05, 0.3]}, rot: [-16, 0, 0], regions: [{where: "np.cos((z - 0.48) * 42 + abs(x) * 20) > 0.75", mat: marble}]}
+  - {group: wing, mat: marble, cone: {a: [0.15, 0.1, 0.83], b: [0.3, 0.12, 1.4], r1: 0.035, r2: 0.02}}

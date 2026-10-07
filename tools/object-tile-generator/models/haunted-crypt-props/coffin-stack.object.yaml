@@ -1,0 +1,83 @@
+# A leaning stack of coffins (2x2): four closed wooden coffins (wooden-coffin-horizontal's hexagon), one
+# on the floor in front, two stacked behind it (the top one head to the east) and a fourth leaning
+# from the front one's lid up against the back pair — the overflow of a crypt that ran out of niches. Built as one shape so the stack sorts and outlines as one heap.
+# Collides on its footprint (bottom row and the back coffin).
+name: coffin-stack
+description: Four closed wooden coffins in a leaning heap, two stacked at the back and one propped up against them.
+cells: [2, 2]
+foot: [16, 30]
+box: [30, 14]
+shadow: {rx: 15, ry: 3, dy: -5}
+seed: 1
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  wood:     {ramp: haunted-crypt-coffin, bands: [-0.3, 0.15, 0.6]}
+  lid:      {ramp: haunted-crypt-coffin, bands: [-0.1, 0.35, 0.8]}
+  seam:     {ramp: haunted-crypt-coffin, bands: [0.9, 1.2, 1.5], priority: 2}
+  iron:     {ramp: haunted-crypt-rust, bands: [-0.3, 0.15, 0.6], priority: 3}
+  lid_dark: {ramp: haunted-crypt-coffin, bands: [0.15, 0.6, 1.0]}
+  lath:     {ramp: haunted-crypt-coffin, bands: [-1.0, -0.6, 0.1], priority: 3}
+
+groups:
+  body1: {k: 0.0}
+  lid1: {k: 0.0, join: 0.0}
+  body2: {k: 0.0, join: 0.0}
+  lid2: {k: 0.0, join: 0.0}
+  body3: {k: 0.0, join: 0.0}
+  lid3: {k: 0.0, join: 0.0}
+  body4: {k: 0.0, join: 0.0}
+  lid4: {k: 0.0, join: 0.0}
+  trim: {k: 0.0, join: 0.0}
+
+parts:
+  # coffin 1 on the floor in front (each coffin has its own groups: a group's subtracts cut all of it)
+  - {group: body1, mat: wood, box: {c: [0.03, 0.34, 0.12], half: [0.9, 0.28, 0.12]}}
+  - {group: body1, mat: wood, op: subtract, rot: [0.0, 19.29, 0.0], box: {c: [-0.769, 0.833, 0.12], half: [0.462, 0.3, 0.17]}}
+  - {group: body1, mat: wood, op: subtract, rot: [0.0, -7.326, 0.0], box: {c: [0.268, 0.828, 0.12], half: [0.956, 0.3, 0.17]}}
+  - {group: body1, mat: wood, op: subtract, rot: [0.0, -19.29, 0.0], box: {c: [-0.769, -0.153, 0.12], half: [0.462, 0.3, 0.17]}}
+  - {group: body1, mat: wood, op: subtract, rot: [0.0, 7.326, 0.0], box: {c: [0.268, -0.148, 0.12], half: [0.956, 0.3, 0.17]}}
+  - {group: lid1, mat: lid, box: {c: [0.03, 0.34, 0.275], half: [0.92, 0.3, 0.035]}}
+  - {group: lid1, mat: lid, op: subtract, rot: [0.0, 18.435, 0.0], box: {c: [-0.775, 0.855, 0.275], half: [0.471, 0.3, 0.085]}}
+  - {group: lid1, mat: lid, op: subtract, rot: [0.0, -7.224, 0.0], box: {c: [0.278, 0.848, 0.275], half: [0.966, 0.3, 0.085]}}
+  - {group: lid1, mat: lid, op: subtract, rot: [0.0, -18.435, 0.0], box: {c: [-0.775, -0.175, 0.275], half: [0.471, 0.3, 0.085]}}
+  - {group: lid1, mat: lid, op: subtract, rot: [0.0, 7.224, 0.0], box: {c: [0.278, -0.168, 0.275], half: [0.966, 0.3, 0.085]}}
+  # coffin 2 on the floor behind, coffin 3 laid on top of it head to the east
+  - {group: body2, mat: wood, box: {c: [-0.02, 0.97, 0.12], half: [0.9, 0.28, 0.12]}, rot: [0.0, 2.0, 0.0]}
+  - {group: body2, mat: wood, op: subtract, rot: [0.0, 21.29, 0.0], box: {c: [-0.836, 1.435, 0.12], half: [0.462, 0.3, 0.17]}}
+  - {group: body2, mat: wood, op: subtract, rot: [0.0, -5.326, 0.0], box: {c: [0.201, 1.466, 0.12], half: [0.956, 0.3, 0.17]}}
+  - {group: body2, mat: wood, op: subtract, rot: [0.0, -17.29, 0.0], box: {c: [-0.801, 0.449, 0.12], half: [0.462, 0.3, 0.17]}}
+  - {group: body2, mat: wood, op: subtract, rot: [0.0, 9.326, 0.0], box: {c: [0.235, 0.491, 0.12], half: [0.956, 0.3, 0.17]}}
+  - {group: lid2, mat: lid_dark, box: {c: [-0.02, 0.97, 0.275], half: [0.92, 0.3, 0.035]}, rot: [0.0, 2.0, 0.0]}
+  - {group: lid2, mat: lid_dark, op: subtract, rot: [0.0, 20.435, 0.0], box: {c: [-0.842, 1.456, 0.275], half: [0.471, 0.3, 0.085]}}
+  - {group: lid2, mat: lid_dark, op: subtract, rot: [0.0, -5.224, 0.0], box: {c: [0.21, 1.486, 0.275], half: [0.966, 0.3, 0.085]}}
+  - {group: lid2, mat: lid_dark, op: subtract, rot: [0.0, -16.435, 0.0], box: {c: [-0.806, 0.428, 0.275], half: [0.471, 0.3, 0.085]}}
+  - {group: lid2, mat: lid_dark, op: subtract, rot: [0.0, 9.224, 0.0], box: {c: [0.245, 0.471, 0.275], half: [0.966, 0.3, 0.085]}}
+  - {group: body3, mat: wood, box: {c: [0.0, 0.99, 0.435], half: [0.9, 0.28, 0.12]}, rot: [0.0, -176.0, 0.0]}
+  - {group: body3, mat: wood, op: subtract, rot: [0.0, -156.71, 0.0], box: {c: [0.832, 0.554, 0.435], half: [0.462, 0.3, 0.17]}}
+  - {group: body3, mat: wood, op: subtract, rot: [0.0, 176.674, 0.0], box: {c: [-0.204, 0.487, 0.435], half: [0.956, 0.3, 0.17]}}
+  - {group: body3, mat: wood, op: subtract, rot: [0.0, 164.71, 0.0], box: {c: [0.763, 1.538, 0.435], half: [0.462, 0.3, 0.17]}}
+  - {group: body3, mat: wood, op: subtract, rot: [0.0, -168.674, 0.0], box: {c: [-0.272, 1.46, 0.435], half: [0.956, 0.3, 0.17]}}
+  - {group: lid3, mat: lid, box: {c: [0.0, 0.99, 0.59], half: [0.92, 0.3, 0.035]}, rot: [0.0, -176.0, 0.0]}
+  - {group: lid3, mat: lid, op: subtract, rot: [0.0, -157.565, 0.0], box: {c: [0.839, 0.533, 0.59], half: [0.471, 0.3, 0.085]}}
+  - {group: lid3, mat: lid, op: subtract, rot: [0.0, 176.776, 0.0], box: {c: [-0.212, 0.466, 0.59], half: [0.966, 0.3, 0.085]}}
+  - {group: lid3, mat: lid, op: subtract, rot: [0.0, 165.565, 0.0], box: {c: [0.767, 1.559, 0.59], half: [0.471, 0.3, 0.085]}}
+  - {group: lid3, mat: lid, op: subtract, rot: [0.0, -168.776, 0.0], box: {c: [-0.283, 1.479, 0.59], half: [0.966, 0.3, 0.085]}}
+  - {group: trim, mat: lath, box: {c: [0.419, 1.019, 0.64], half: [0.2, 0.045, 0.015]}, rot: [0.0, -176.0, 0.0]}
+  - {group: trim, mat: lath, box: {c: [0.499, 1.025, 0.64], half: [0.045, 0.14, 0.015]}, rot: [0.0, -176.0, 0.0]}
+  # coffin 4 leaning from the front one's lid up against the back pair
+  - {group: body4, mat: wood, box: {c: [0.004, 0.586, 0.507], half: [0.9, 0.28, 0.12]}, rot: [0.0, 4.0, -27.0]}
+  - {group: body4, mat: wood, op: subtract, rot: [8.626, 21.32, -25.684], box: {c: [-0.824, 0.968, 0.731], half: [0.462, 0.3, 0.17]}}
+  - {group: body4, mat: wood, op: subtract, rot: [-3.319, -2.535, -26.81], box: {c: [0.211, 1.036, 0.728], half: [0.956, 0.3, 0.17]}}
+  - {group: body4, mat: wood, op: subtract, rot: [-8.626, -13.32, -25.684], box: {c: [-0.763, 0.092, 0.283], half: [0.462, 0.3, 0.17]}}
+  - {group: body4, mat: wood, op: subtract, rot: [3.319, 10.535, -26.81], box: {c: [0.272, 0.169, 0.286], half: [0.956, 0.3, 0.17]}}
+  - {group: lid4, mat: lid_dark, box: {c: [0.009, 0.515, 0.645], half: [0.92, 0.3, 0.035]}, rot: [0.0, 4.0, -27.0]}
+  - {group: lid4, mat: lid_dark, op: subtract, rot: [8.254, 20.542, -25.798], box: {c: [-0.826, 0.917, 0.879], half: [0.471, 0.3, 0.085]}}
+  - {group: lid4, mat: lid_dark, op: subtract, rot: [-3.273, -2.444, -26.816], box: {c: [0.224, 0.984, 0.875], half: [0.966, 0.3, 0.085]}}
+  - {group: lid4, mat: lid_dark, op: subtract, rot: [-8.254, -12.542, -25.798], box: {c: [-0.762, 0.002, 0.411], half: [0.471, 0.3, 0.085]}}
+  - {group: lid4, mat: lid_dark, op: subtract, rot: [3.273, 10.444, -26.816], box: {c: [0.287, 0.082, 0.415], half: [0.966, 0.3, 0.085]}}
+  - {group: trim, mat: lath, box: {c: [-0.409, 0.464, 0.69], half: [0.2, 0.045, 0.015]}, rot: [0.0, 4.0, -27.0]}
+  - {group: trim, mat: lath, box: {c: [-0.488, 0.458, 0.69], half: [0.045, 0.14, 0.015]}, rot: [0.0, 4.0, -27.0]}
+  # rusted handles on the front coffin
+  - {group: trim, mat: iron, box: {c: [-0.27, 0.065, 0.13], half: [0.07, 0.025, 0.02], radius: 0.01}}
+  - {group: trim, mat: iron, box: {c: [0.38, 0.065, 0.13], half: [0.07, 0.025, 0.02], radius: 0.01}}

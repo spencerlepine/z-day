@@ -61,11 +61,12 @@ const TOOLS = [
   tool('interior-wall-generator', 'tools/interior-wall-generator/output', (abs) =>
     files(abs, /^16x16-indoor-rooms-.+\.png$/).map((sheet) => {
       const m = sheet.slice('16x16-indoor-rooms-'.length, -4);
-      const mockup = `mockups/${m}-sheet-4x.png`;
+      const mockup = `mockups/${m}-rooms-3x.png`;
       return {
         itemId: m,
         artGeneratorFilePath: `tools/interior-wall-generator/output/${sheet}`,
-        images: [has(abs, mockup) ? { file: mockup, scale: 1 } : { file: sheet, scale: 2 }],
+        // Rooms mockup is a huge sheet; crop to the first three rooms (through hall-corridor).
+        images: [has(abs, mockup) ? { file: mockup, scale: 1, crop: { w: 880, h: 1170 } } : { file: sheet, scale: 2 }],
         hashFiles: [sheet],
       };
     }),

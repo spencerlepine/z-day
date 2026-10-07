@@ -1,0 +1,69 @@
+# Gothic bookcase, toppled (2x2): gothic-bookcase pulled over onto its back, its open bays face up: the
+# shelves now low walls across it, a few books still lying in the bays, the gold-lipped cornice at
+# the south end, the crest smashed off into broken pinnacles in
+# front of it, old books spilled out round three sides, two splayed open, the skull rolled off east.
+# Collides on the fallen carcass.
+name: gothic-bookcase-toppled
+description: The carved ebony bookcase fallen on its back, bays open, old books and a skull spilled round it.
+cells: [2, 2]
+foot: [16, 29]
+box: [28, 13]
+shadow: {rx: 14, ry: 6, dy: -7}
+seed: 1
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  ebony:  {ramp: haunted-l0-ebony, bands: [-0.3, 0.2, 0.7]}
+  back:   {ramp: haunted-l0-ebony, bands: [0.9, 1.2, 1.5]}
+  gold:   {ramp: haunted-gold, bands: [-0.3, 0.15, 0.6], priority: 3}
+  velvet: {ramp: haunted-oxblood, bands: [-0.3, 0.15, 0.6], priority: 2}
+  violet: {ramp: haunted-l0-violet, bands: [-0.3, 0.15, 0.6], priority: 3}
+  vellum: {ramp: haunted-bone, bands: [-0.1, 0.4, 0.9], priority: 3}
+  iron:   {ramp: haunted-iron, bands: [-0.3, 0.2, 0.65]}
+  ebony2: {ramp: haunted-l0-ebony, bands: [-0.6, -0.1, 0.4], priority: 3}
+  bone:   {ramp: haunted-bone, bands: [-0.5, 0, 0.5], priority: 3}
+  hollow: {ramp: haunted-iron, bands: [-0.3, 0.2, 0.6], priority: 4}
+
+groups:
+  body: {k: 0}
+  bits: {k: 0, join: 0}
+  books: {k: 0, join: 0}
+
+parts:
+  # the bookcase fallen on its back, its open bays face up: back board, sides, shelves now walls across it
+  - {group: body, mat: back, box: {c: [0, 0.92, 0.02], half: [0.76, 0.66, 0.02]}}
+  - {group: body, mat: ebony, box: {c: [-0.76, 0.92, 0.17], half: [0.035, 0.66, 0.17], radius: 0.01}}
+  - {group: body, mat: ebony, box: {c: [-0.27, 0.92, 0.15], half: [0.02, 0.63, 0.15]}}
+  - {group: body, mat: ebony, box: {c: [0.76, 0.92, 0.17], half: [0.035, 0.66, 0.17], radius: 0.01}}
+  - {group: body, mat: ebony, box: {c: [0.27, 0.92, 0.15], half: [0.02, 0.63, 0.15]}}
+  - {group: body, mat: ebony, box: {c: [0, 1.56, 0.17], half: [0.79, 0.04, 0.17], radius: 0.01}}
+  - {group: body, mat: ebony, box: {c: [0, 0.27, 0.19], half: [0.81, 0.045, 0.19], radius: 0.01}, regions: [{where: "(y < 0.23) & (abs(z - 0.3) < 0.035)", mat: gold}]}
+  - {group: body, mat: ebony, box: {c: [0, 1.2, 0.15], half: [0.73, 0.02, 0.15]}}
+  - {group: body, mat: ebony, box: {c: [0, 0.87, 0.15], half: [0.73, 0.02, 0.15]}}
+  - {group: body, mat: ebony, box: {c: [0, 0.54, 0.15], half: [0.73, 0.02, 0.15]}}
+  # a few books still lying in their bays
+  - {group: books, mat: velvet, box: {c: [-0.55, 1.38, 0.07], half: [0.05, 0.11, 0.04]}}
+  - {group: books, mat: violet, box: {c: [-0.45, 1.4, 0.07], half: [0.05, 0.11, 0.04]}}
+  - {group: books, mat: vellum, box: {c: [0.05, 1.05, 0.07], half: [0.05, 0.11, 0.04]}}
+  - {group: books, mat: velvet, box: {c: [0.5, 0.7, 0.07], half: [0.05, 0.11, 0.04]}}
+  - {group: books, mat: violet, box: {c: [-0.1, 0.72, 0.07], half: [0.05, 0.11, 0.04]}}
+  - {group: books, mat: iron, box: {c: [0.45, 1.38, 0.07], half: [0.05, 0.11, 0.04]}}
+  # broken pinnacles and the gable lying in front
+  - {group: bits, mat: ebony, cone: {a: [-0.7, 0.05, 0.03], b: [-0.55, 0, 0.03], r1: 0.04, r2: 0.02}}
+  - {group: bits, mat: gold, ellipsoid: {c: [-0.53, 0, 0.03], r: [0.025, 0.025, 0.025]}}
+  - {group: bits, mat: ebony, box: {c: [0.25, 0.06, 0.03], half: [0.16, 0.03, 0.03]}, rot: [0, 18, 0]}
+  # books spilled out east, west and south, a few splayed open, the skull rolled away
+  - {group: books, mat: velvet, box: {c: [-0.85, 0.5, 0.03], half: [0.09, 0.065, 0.03]}, rot: [0, 20, 0]}
+  - {group: books, mat: violet, box: {c: [-0.86, 0.95, 0.03], half: [0.09, 0.065, 0.03]}, rot: [0, -40, 0]}
+  - {group: books, mat: iron, box: {c: [0.85, 0.45, 0.03], half: [0.09, 0.065, 0.03]}, rot: [0, 70, 0]}
+  - {group: books, mat: velvet, box: {c: [0.86, 1.1, 0.03], half: [0.09, 0.065, 0.03]}, rot: [0, 10, 0]}
+  - {group: books, mat: violet, box: {c: [-0.3, 0.07, 0.03], half: [0.09, 0.065, 0.03]}, rot: [0, 80, 0]}
+  - {group: books, mat: velvet, box: {c: [0.6, 0.12, 0.03], half: [0.09, 0.065, 0.03]}, rot: [0, -15, 0]}
+  - {group: books, mat: ebony2, box: {c: [0, 0.1, 0.03], half: [0.09, 0.065, 0.03]}, rot: [0, 30, 0]}
+  - {group: books, mat: vellum, box: {c: [-0.55, 0.15, 0.03], half: [0.09, 0.065, 0.03]}, rot: [0, -60, 0]}
+  - {group: books, mat: velvet, box: {c: [0.4, 0.1, 0.015], half: [0.11, 0.075, 0.015]}, rot: [0, 10, 0]}
+  - {group: books, mat: vellum, box: {c: [0.4, 0.1, 0.03], half: [0.1, 0.065, 0.01]}, rot: [0, 10, 0]}
+  - {group: books, mat: velvet, box: {c: [-0.82, 1.4, 0.015], half: [0.11, 0.075, 0.015]}, rot: [0, 60, 0]}
+  - {group: books, mat: vellum, box: {c: [-0.82, 1.4, 0.03], half: [0.1, 0.065, 0.01]}, rot: [0, 60, 0]}
+  - {group: books, mat: bone, ellipsoid: {c: [0.84, 0.78, 0.09], r: [0.09, 0.09, 0.08]}}
+  - {group: books, mat: hollow, ellipsoid: {c: [0.81, 0.7, 0.1], r: [0.025, 0.02, 0.022]}}

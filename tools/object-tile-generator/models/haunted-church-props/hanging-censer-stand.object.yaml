@@ -1,0 +1,48 @@
+# Hanging censer stand (1x2): a tall black-iron stand on three feet with a crook arm at the top, a
+# tarnished-gold censer hanging off it on a chain, its pierced band glowing amber from the coals
+# inside and a thread of violet-grey incense smoke curling up beside the chain. Smoke and glow are
+# static art. Collides on its foot.
+name: hanging-censer-stand
+description: A black-iron stand with a gold censer hanging from its arm, glowing, violet incense smoke curling up.
+cells: [1, 2]
+foot: [8, 29]
+box: [6, 4]
+shadow: {rx: 4, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  iron:   {ramp: haunted-iron, bands: [-0.3, 0.2, 0.65]}
+  gold:   {ramp: haunted-gold, bands: [-0.3, 0.15, 0.6], priority: 3}
+  glow:   {ramp: church-flame, bands: [-1.3, -0.6], priority: 5}
+  smoke:  {ramp: haunted-smoke, bands: [-0.3, 0.3], priority: 4}
+  vsmoke: {ramp: haunted-l0-violet, bands: [-0.6, 0, 0.5], priority: 4}
+
+groups:
+  stand: {k: 0.02}
+  chain: {k: 0, join: 0}
+  censer: {k: 0.02, join: 0}
+  smoke: {k: 0, join: 0}
+
+parts:
+  # a black-iron stand: three feet, a post, a crook arm
+  - {group: stand, mat: iron, cone: {a: [-0.12, 0.05, 0.1], b: [-0.32, -0.05, 0.02], r1: 0.035, r2: 0.03}}
+  - {group: stand, mat: iron, cone: {a: [-0.12, 0.05, 0.1], b: [0.08, -0.05, 0.02], r1: 0.035, r2: 0.03}}
+  - {group: stand, mat: iron, cone: {a: [-0.12, 0.05, 0.1], b: [-0.12, 0.25, 0.02], r1: 0.035, r2: 0.03}}
+  - {group: stand, mat: iron, ellipsoid: {c: [-0.12, 0.05, 0.12], r: [0.07, 0.07, 0.05]}}
+  - {group: stand, mat: iron, cone: {a: [-0.12, 0.05, 0.12], b: [-0.12, 0.05, 1.55], r1: 0.035, r2: 0.03}}
+  - {group: stand, mat: iron, cone: {a: [-0.12, 0.05, 1.55], b: [0.12, 0.05, 1.6], r1: 0.03, r2: 0.026}}
+  - {group: stand, mat: iron, cone: {a: [0.12, 0.05, 1.6], b: [0.16, 0.05, 1.52], r1: 0.026, r2: 0.024}}
+  - {group: stand, mat: gold, ellipsoid: {c: [-0.12, 0.05, 1.58], r: [0.04, 0.04, 0.04]}}
+  # the chain and the gold censer hanging from it, pierced, glowing inside
+  - {group: chain, mat: iron, cone: {a: [0.16, 0.05, 1.52], b: [0.16, 0.05, 1], r1: 0.02, r2: 0.02}}
+  - {group: censer, mat: gold, ellipsoid: {c: [0.16, 0.05, 0.86], r: [0.11, 0.11, 0.1]}, regions: [{where: "(z > 0.84) & (z < 0.9) & (np.cos(np.arctan2(y - 0.05, x - 0.16) * 6) > 0.6)", mat: glow}]}
+  - {group: censer, mat: gold, ellipsoid: {c: [0.16, 0.05, 0.96], r: [0.06, 0.06, 0.05]}}
+  - {group: censer, mat: gold, cone: {a: [0.16, 0.05, 0.78], b: [0.16, 0.05, 0.72], r1: 0.04, r2: 0.03}}
+  # violet-grey incense smoke curling up off it
+  - {group: smoke, mat: smoke, ellipsoid: {c: [0.24, 0, 1.06], r: [0.03, 0.02, 0.036]}}
+  - {group: smoke, mat: vsmoke, ellipsoid: {c: [0.29, 0, 1.14], r: [0.032, 0.02, 0.0384]}}
+  - {group: smoke, mat: smoke, ellipsoid: {c: [0.26, 0, 1.23], r: [0.035, 0.02, 0.042]}}
+  - {group: smoke, mat: vsmoke, ellipsoid: {c: [0.2, 0, 1.31], r: [0.035, 0.02, 0.042]}}
+  - {group: smoke, mat: smoke, ellipsoid: {c: [0.24, 0, 1.39], r: [0.04, 0.02, 0.048]}}
+  - {group: smoke, mat: vsmoke, ellipsoid: {c: [0.3, 0, 1.46], r: [0.035, 0.02, 0.042]}}

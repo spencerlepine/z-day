@@ -1,0 +1,55 @@
+# Knight armor statue (1x2): a suit of dark-steel plate armor standing on a charcoal stone plinth,
+# oxblood plume, tarnished gold trim, a longsword held point-down before it in both gauntlets.
+# Solid. Base for knight-armor-mace.
+name: knight-armor-statue
+description: A suit of plate armor on a charcoal stone plinth, sword planted point-down, oxblood plume.
+cells: [1, 2]
+foot: [8, 29]
+box: [10, 5]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  stone:  {ramp: haunted-stone, bands: [-0.3, 0.15, 0.6]}
+  plate:  {ramp: haunted-plate, bands: [-0.3, 0.15, 0.55]}
+  iron:   {ramp: haunted-iron, bands: [-0.3, 0.2, 0.6], priority: 2}
+  gold:   {ramp: haunted-gold, bands: [-0.3, 0.15, 0.6], priority: 3}
+  blade:  {ramp: haunted-bone, bands: [-0.5, 0.0, 0.5], priority: 4}
+  plume:  {ramp: haunted-oxblood, bands: [-0.3, 0.15, 0.6], priority: 2}
+
+groups:
+  base: {k: 0.0}
+  body: {k: 0.025, join: 0.0}
+  sword: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: base, mat: stone, box: {c: [0, 0, 0.07], half: [0.3, 0.2, 0.07], radius: 0.01}}
+  - {group: base, mat: stone, box: {c: [0, 0, 0.17], half: [0.24, 0.15, 0.03], radius: 0.01}}
+  # greaves and sabatons
+  - {group: body, mat: plate, cone: {a: [-0.09, 0, 0.2], b: [-0.09, 0, 0.62], r1: 0.07, r2: 0.065}}
+  - {group: body, mat: plate, cone: {a: [0.09, 0, 0.2], b: [0.09, 0, 0.62], r1: 0.07, r2: 0.065}}
+  - {group: body, mat: plate, ellipsoid: {c: [-0.09, -0.04, 0.23], r: [0.07, 0.1, 0.04]}}
+  - {group: body, mat: plate, ellipsoid: {c: [0.09, -0.04, 0.23], r: [0.07, 0.1, 0.04]}}
+  - {group: body, mat: gold, ellipsoid: {c: [-0.09, -0.01, 0.46], r: [0.075, 0.075, 0.03]}}
+  - {group: body, mat: gold, ellipsoid: {c: [0.09, -0.01, 0.46], r: [0.075, 0.075, 0.03]}}
+  # tassets, breastplate, gorget
+  - {group: body, mat: plate, ellipsoid: {c: [0, 0, 0.7], r: [0.2, 0.12, 0.1]}}
+  - {group: body, mat: plate, ellipsoid: {c: [0, 0, 0.98], r: [0.21, 0.13, 0.22]}}
+  - {group: body, mat: iron, ellipsoid: {c: [0, -0.1, 0.85], r: [0.2, 0.04, 0.03]}}
+  - {group: body, mat: gold, ellipsoid: {c: [0, -0.12, 1.0], r: [0.04, 0.025, 0.05]}}
+  # pauldrons and arms
+  - {group: body, mat: plate, ellipsoid: {c: [-0.27, 0, 1.12], r: [0.11, 0.1, 0.08]}}
+  - {group: body, mat: plate, ellipsoid: {c: [0.27, 0, 1.12], r: [0.11, 0.1, 0.08]}}
+  - {group: body, mat: gold, ellipsoid: {c: [-0.27, 0, 1.19], r: [0.07, 0.06, 0.02]}}
+  - {group: body, mat: gold, ellipsoid: {c: [0.27, 0, 1.19], r: [0.07, 0.06, 0.02]}}
+  - {group: body, mat: plate, cone: {a: [-0.28, 0, 1.06], b: [-0.08, -0.3, 0.92], r1: 0.055, r2: 0.05}}
+  - {group: body, mat: plate, cone: {a: [0.28, 0, 1.06], b: [0.08, -0.3, 0.92], r1: 0.055, r2: 0.05}}
+  # helm, visor slit, plume
+  - {group: body, mat: plate, ellipsoid: {c: [0, 0, 1.33], r: [0.11, 0.115, 0.14]}}
+  - {group: body, mat: iron, ellipsoid: {c: [0, -0.1, 1.32], r: [0.08, 0.03, 0.02]}}
+  - {group: body, mat: plume, ellipsoid: {c: [0, 0.05, 1.5], r: [0.04, 0.12, 0.08]}}
+  # sword planted point-down in both fists
+  - {group: sword, mat: blade, cone: {a: [0, -0.3, 0.18], b: [0, -0.3, 0.9], r1: 0.02, r2: 0.04}}
+  - {group: sword, mat: gold, box: {c: [0, -0.3, 0.9], half: [0.13, 0.025, 0.025]}}
+  - {group: sword, mat: gold, ellipsoid: {c: [0, -0.3, 1.0], r: [0.035, 0.035, 0.035]}}

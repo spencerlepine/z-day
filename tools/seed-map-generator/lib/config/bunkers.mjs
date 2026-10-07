@@ -41,25 +41,10 @@ export const bossPlacementSearchRadius = 12;
 //
 // A chunk may list several (an array); each is placed in turn, keeping off the hatches before it.
 //
-// Chunk 0's is the player's own, from the intro: the "Day 20" calendar on the wall.
 export const bunkerHatchType = 'bunker_hatch';
 
 export const bunkers = {
-  0: {
-    name: 'The Bunker', offsetX: -4, offsetY: 3, material: 'concrete',
-    width: 9, height: 9, northDepth: 1,
-    lore: [{ decor: 'calendar', x: 6 }],
-    // The way back out: the ladder up to the hatch, at the end of the door slot.
-    exitType: 'bunker_ladder',
-    // The intro's furniture, `{ sheet, object, x, y }` by top-left cell (tools/object-tile-generator
-    // sheets/bunker-props): the desk under the calendar, the bag along the east wall, the tool shelf
-    // in the south-west corner. The exit slot is column 2.
-    furniture: [
-      { sheet: 'bunker-props', object: 'desk-bean-can-horizontal', x: 5, y: 2 },
-      { sheet: 'bunker-props', object: 'sleeping-bag-vertical', x: 7, y: 4 },
-      { sheet: 'bunker-props', object: 'tool-rack-horizontal', x: 1, y: 7 },
-    ],
-  },
+  // Chunk 0 (the start) has none: a bunker beside the spawn is a place to hide in forever.
   // The hidden veteran bunkers (plot: a suburb full of veterans with hidden bunkers), from
   // `bunkerTemplates`. Residential South (7) has two, Pinewood Trail (3) one.
   // Pinewood Trail also hides a survivor's dug cache off the trail (`survivor-cache`, a dirt ladder hole), and

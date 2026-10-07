@@ -265,9 +265,10 @@ export const buildings = {
     // gables, a hedge and a spiked iron gate in its front yard; the three yard cells before the door are walkable):
     // a single authored look (two lit windows, boarded and broken ones, roof moss, a hole through the hall roof), so
     // one model, one condition, S facing only. One per world: the Haunted Graveyard's `rooms[].landmarks`.
-    // TODO(graveyard): no interior yet (`interiorKind`), so its door is sealed until the indoor room lands.
+    // Its door leads into the haunted church's ground floor, a COMPLEX network (`CONFIG.networks['haunted-church']`).
     'buildings-haunted-church': {
       models: { 'churches-haunted-gothic': 1 },
+      interiorNetwork: 'haunted-church',
       perChunk: 1,
       facings: { S: 1 },
       heights: { 2: 1 },

@@ -1,0 +1,6 @@
+name: wooden-chest-open-south
+description: A small dark-oak chest bound in black iron, broken open, lid flung back, its sprung lock facing south.
+cells: [1, 1]
+render: {margin: 2, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+instances:
+  - {include: wooden-chest-open-base.object.yaml, foot: [8, 15], turn: 0, pivot: [0, 0.36]}

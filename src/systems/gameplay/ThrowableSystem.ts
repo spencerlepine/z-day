@@ -54,6 +54,7 @@ import { DistanceEmitter } from '../feedback/Emitters';
 import type { ParticleSystem } from '../feedback/ParticleSystem';
 import { fireLayout } from './FireLayout';
 import { advanceFlatFlight, advanceLinger, FlatFlightResult } from './ProjectileFlight';
+import { cosmeticRandom, simRandom } from '../../Rng';
 
 const SOUNDS = {
   explosion: '/sfx/explosives/explosion.ogg',
@@ -572,8 +573,8 @@ export class ThrowableSystem {
 
     if (!nativeSprite) this.loadItemSprite(meta._sprite, sprite);
 
-    const landingOffsetX = (Math.random() - 0.5) * TILE_SIZE * 0.8;
-    const landingOffsetY = (Math.random() - 0.5) * TILE_SIZE * 0.8;
+    const landingOffsetX = (simRandom() - 0.5) * TILE_SIZE * 0.8;
+    const landingOffsetY = (simRandom() - 0.5) * TILE_SIZE * 0.8;
 
     const id = `throwable_${this.nextId++}`;
     const entity: ThrowableEntity = {
@@ -814,7 +815,7 @@ export class ThrowableSystem {
       e.sprite.width = PROJECTILE_SIZE;
       e.sprite.height = PROJECTILE_SIZE;
       e.sprite.anchor.set(0.5, 0.5);
-      e.sprite.rotation = Math.random() * Math.PI * 2;
+      e.sprite.rotation = cosmeticRandom() * Math.PI * 2;
     }
     if (e.shadow) {
       e.shadow.parent?.removeChild(e.shadow);
@@ -1122,17 +1123,17 @@ export class ThrowableSystem {
     const set = this.loadedEffects.has(VfxEffect.MOLOTOV_FIRE) ? this.animationSystem.getSet(VfxEffect.MOLOTOV_FIRE) : undefined;
     if (!set) return;
     const frames = set.frameCounts[VfxEffect.MOLOTOV_FIRE] ?? 1;
-    const count = FLAME_COUNT_MIN + Math.floor(Math.random() * (FLAME_COUNT_MAX - FLAME_COUNT_MIN + 1));
+    const count = FLAME_COUNT_MIN + Math.floor(cosmeticRandom() * (FLAME_COUNT_MAX - FLAME_COUNT_MIN + 1));
     for (const point of fireLayout(count, FLAME_SPREAD_PX, FLAME_MIN_GAP_PX, FIRE_FADE_SECONDS)) {
       const sprite = new Sprite(set.textures[`${VfxEffect.MOLOTOV_FIRE}_0`] ?? Texture.EMPTY);
       sprite.anchor.set(set.anchor?.x ?? 0.5, set.anchor?.y ?? 0.5);
       // Mirroring about the anchor column is an integer scale, so the pixel art stays crisp.
-      if (Math.random() < 0.5) sprite.scale.x = -1;
+      if (cosmeticRandom() < 0.5) sprite.scale.x = -1;
       sprite.position.set(e.x + point.x, e.y + point.y);
       (this.effectsLayer ?? this.worldContainer).addChild(sprite);
       e.flames.push({
         sprite,
-        startFrame: Math.floor(Math.random() * frames),
+        startFrame: Math.floor(cosmeticRandom() * frames),
         endAt: Math.min(e.burnDuration, e.burnDuration - point.endEarly),
       });
     }
@@ -1153,7 +1154,7 @@ export class ThrowableSystem {
     e.sprite.rotation = 0;
     e.sprite.alpha = 1;
     e.sprite.anchor.set(set.anchor?.x ?? 0.5, set.anchor?.y ?? 0.5);
-    e.groundStartFrame = Math.floor(Math.random() * (set.frameCounts[effect] ?? 1));
+    e.groundStartFrame = Math.floor(cosmeticRandom() * (set.frameCounts[effect] ?? 1));
   }
 
   /** Shows the frame of a looping effect `elapsed` seconds in, from `startFrame`. */

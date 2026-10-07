@@ -37,6 +37,7 @@ import type { PlayerSystem } from '../actors/PlayerSystem';
 import { SoundSystem } from '../audio/SoundSystem';
 import { spriteAtlas } from '../render/SpriteAtlas';
 import { createOutlineTexture, OUTLINE_COLOR } from '../render/SpriteOutline';
+import { simRandom } from '../../Rng';
 
 /** The def's frames with the instance's `sprites` override applied. */
 function spritesFor(def: InteractableDef, instance: MapInteractable): InteractableDef['sprites'] {
@@ -609,8 +610,8 @@ export class InteractableSystem {
   private rollChestContents(def: InteractableDef): (InventorySlot | null)[] {
     const contents: (InventorySlot | null)[] = [];
     for (const loot of def.lootTable ?? []) {
-      if (Math.random() >= loot.chance) continue;
-      const quantity = Math.floor(Math.random() * (loot.maxQuantity - loot.minQuantity + 1)) + loot.minQuantity;
+      if (simRandom() >= loot.chance) continue;
+      const quantity = Math.floor(simRandom() * (loot.maxQuantity - loot.minQuantity + 1)) + loot.minQuantity;
       contents.push({ itemId: loot.itemId, quantity });
     }
     return contents;
@@ -698,8 +699,8 @@ export class InteractableSystem {
         && def.lootTable && !def.chestSlots) {
       const center = this.objectCenter(entry.instance);
       for (const loot of def.lootTable) {
-        if (Math.random() < loot.chance) {
-          const qty = Math.floor(Math.random() * (loot.maxQuantity - loot.minQuantity + 1)) + loot.minQuantity;
+        if (simRandom() < loot.chance) {
+          const qty = Math.floor(simRandom() * (loot.maxQuantity - loot.minQuantity + 1)) + loot.minQuantity;
           this.itemSystem.spawnDrop(loot.itemId, qty, center.x, center.y);
         }
       }

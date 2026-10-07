@@ -26,6 +26,7 @@ import { ItemId } from './ItemId';
 import { ItemCategory } from './ItemCategory';
 import { WeaponType } from './WeaponType';
 import { NEUTRAL_MULTIPLIER, StatMultiplier } from '../traits/StatMultiplier';
+import { simRandom } from '../../Rng';
 
 // `ItemId` and `StatMultiplier` live in leaf modules of their own so that `EnemyTypes` and
 // `Buffs` can name them without importing this one (which imports both of those). Re-exported
@@ -2356,14 +2357,14 @@ function pickWeightedRarity(entries: LootTableEntry[]): LootTableEntry {
   const specificWeight = specificEntries.length * SPECIFIC_ENTRY_WEIGHT;
   const totalWeight = totalRarityWeight + specificWeight;
 
-  let roll = Math.random() * totalWeight;
+  let roll = simRandom() * totalWeight;
 
   for (const rarity of rarityEntries) {
     roll -= RARITY_WEIGHTS[rarity];
     if (roll <= 0) return rarity;
   }
 
-  return specificEntries[Math.floor(Math.random() * specificEntries.length)];
+  return specificEntries[Math.floor(simRandom() * specificEntries.length)];
 }
 
 function pickFromEntry(entry: LootTableEntry): ItemDef | null {
@@ -2371,7 +2372,7 @@ function pickFromEntry(entry: LootTableEntry): ItemDef | null {
   if (rarities.includes(entry)) {
     const candidates = getItemsByRarity(entry);
     if (candidates.length === 0) return null;
-    return candidates[Math.floor(Math.random() * candidates.length)];
+    return candidates[Math.floor(simRandom() * candidates.length)];
   }
   const item = ITEM_REGISTRY[entry];
   return item && item.droppable ? item : null;
@@ -2434,7 +2435,7 @@ export function resolveLoot(enemyType: EnemyType): LootDrop[] {
 export function resolveLootTable(lootTable: LootTableEntry[], maxDrops: number): LootDrop[] {
   if (lootTable.length === 0) return [];
 
-  const rollCount = 1 + Math.floor(Math.random() * maxDrops);
+  const rollCount = 1 + Math.floor(simRandom() * maxDrops);
   const drops: LootDrop[] = [];
 
   for (let i = 0; i < rollCount; i++) {
@@ -2442,7 +2443,7 @@ export function resolveLootTable(lootTable: LootTableEntry[], maxDrops: number):
     const item = pickFromEntry(entry);
     if (!item) continue;
     const quantity = item.stackable
-      ? 1 + Math.floor(Math.random() * Math.min(item.maxStack, MAX_STACKABLE_DROP_QUANTITY))
+      ? 1 + Math.floor(simRandom() * Math.min(item.maxStack, MAX_STACKABLE_DROP_QUANTITY))
       : 1;
     drops.push({ itemId: item.id, quantity });
   }

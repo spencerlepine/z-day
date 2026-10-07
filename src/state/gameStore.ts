@@ -5,7 +5,7 @@
  * reload: health, inventory, equipment, position, progression, settings. Systems read
  * it every frame rather than holding their own copies.
  *
- * **The save is sharded in two** (see .dev/features/MULTIPLAYER-IDEA.md): shared-world
+ * **The save is sharded in two** (see .dev/features/MULTIPLAYER-DESIGN-DOC.md): shared-world
  * state — time, ground loot, chest contents, object damage, mob snapshots, bosses,
  * player presence — lives in `globalStore` (its own IndexedDB key), which is the schema
  * contract for the future multiplayer world. Anything a second player would have to

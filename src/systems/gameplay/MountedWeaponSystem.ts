@@ -72,6 +72,7 @@ import { createOutlineTexture, OUTLINE_COLOR } from '../render/SpriteOutline';
 import type { MapChunk } from '../world/MapSystem';
 import type { CombatSystem } from './CombatSystem';
 import { THROWABLE_HITBOX } from './ThrowableSystem';
+import { simRandom } from '../../Rng';
 
 const CURSOR_TEXTURE_URL = resolveAssetPath('/sprites/hud/15x11-crosshair.png');
 
@@ -535,9 +536,9 @@ export class MountedWeaponSystem {
     // where their attention already was rather than to a fixed default.
     const { minRangeTiles, maxRangeTiles } = gun.def.cursor;
     const spread = (CURSOR_START_SPREAD_DEGREES * Math.PI) / 180;
-    const angle = clampToCone(angleFromDirection(player.direction) + (Math.random() * 2 - 1) * spread, gun.cone);
+    const angle = clampToCone(angleFromDirection(player.direction) + (simRandom() * 2 - 1) * spread, gun.cone);
     const [lo, hi] = CURSOR_START_DISTANCE;
-    const tiles = minRangeTiles + (maxRangeTiles - minRangeTiles) * (lo + Math.random() * (hi - lo));
+    const tiles = minRangeTiles + (maxRangeTiles - minRangeTiles) * (lo + simRandom() * (hi - lo));
     this.cursorX = gun.axisX + Math.cos(angle) * tiles * TILE_SIZE;
     this.cursorY = gun.axisY + Math.sin(angle) * tiles * TILE_SIZE;
     this.faceCursor(gun);
@@ -665,7 +666,7 @@ export class MountedWeaponSystem {
   private fire(gun: MountedGun) {
     if (!this.combatSystem) return;
     const { def } = gun;
-    const angle = this.aimAngle(gun) + (Math.random() - 0.5) * def.spreadRadians;
+    const angle = this.aimAngle(gun) + (simRandom() - 0.5) * def.spreadRadians;
     const dirX = Math.cos(angle);
     const dirY = Math.sin(angle);
     const muzzle = def.hull

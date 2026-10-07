@@ -13,6 +13,7 @@
 import { RAIN_SCHEDULE } from '../../entities/world/LightingConfig';
 import { Weather, weatherRuntime } from '../../entities/world/Weather';
 import { globalStore } from '../../state/globalStore';
+import { cosmeticRandom } from '../../Rng';
 
 export interface RainPlan {
   /** Fractions of a day, `start < end`. */
@@ -48,7 +49,7 @@ export class WeatherSystem {
   private scheduled: Weather | null = null;
 
   constructor(
-    private readonly seed: number = Math.floor(Math.random() * 0x100000000),
+    private readonly seed: number = Math.floor(cosmeticRandom() * 0x100000000),
     private dayIndex = 0,
   ) {
     this.lastTime = globalStore.getState().timeOfDay;

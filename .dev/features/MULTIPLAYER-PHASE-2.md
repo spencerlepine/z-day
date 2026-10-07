@@ -8,7 +8,7 @@ a save slot, starts hosting; others open the same page from another device, pick
 and play in the host's world: they see each other move, fight the same mobs, open the same chests,
 pick up the same loot, and take turns on the same mounted guns.
 
-Read the design first: **`.dev/features/MULTIPLAYER-IDEA.md`**. It is the decision record — host-client
+Read the design first: **`.dev/features/MULTIPLAYER-DESIGN-DOC.md`**. It is the decision record — host-client
 model, dumb relay, per-map interest management, per-map mob ownership, favor-the-shooter, owner rolls
 randomness, seat locks, no offline world. **Do not re-litigate those decisions**; if you believe one
 is wrong, say so at Checkpoint 0 and wait.
@@ -44,6 +44,10 @@ Most of this feature *could* bleed into `src/`, and that is the main risk. So:
 - `src/index.ts` — the wiring and the game loop. `runTick()` (~line 1553) is the only place logic
   advances. Note the three chunk-load sites (boot, resume, door transition).
 - `src/FixedStep.ts`, `src/constants.ts` (`SIM_DT`) — the fixed-step contract.
+- `src/Rng.ts` — **seeded randomness already exists**: `simRandom()` for every gameplay roll,
+  `cosmeticRandom()` for presentation, seeded from `globalStore.worldSeed`. Owner-rolled outcomes
+  (mob decisions, loot, landings) are `simRandom()` rolls on the owner, then broadcast. Don't add a
+  second RNG or re-derive outcomes on the receiver. `rng.test.ts` bans raw `Math.random` in `src/`.
 - `src/entities/actors/Player.ts` — the `player` module singleton, a façade over the store,
   imported by 29 files (~270 `player.` refs). This is the hardest constraint in the task.
 - `src/systems/actors/EnemySystem.ts` — `currentChunkRef`, `update()`'s `playerCX`/`playerCY`,
@@ -166,6 +170,9 @@ spawn point, rejoin at the stored position, death loot through the host.
   solidity via `CollisionWorld`/`ACTOR_BLOCKS`. Add a branch inside one; never a second path around it.
 - **Respect the `systems/` dependency ladder and the `ui/` import rules.** State where `src/net/` sits
   in the ladder and verify with the grep commands in `AGENTS.md`.
+- **Randomness goes through `src/Rng.ts`.** A joiner's mirrored `globalStore` carries the host's
+  `worldSeed` like any other world field; it gives the joiner reproducible local rolls, not rolls
+  that match the host's — those still come over the wire.
 - **Gameplay stays `dt`-driven from `runTick`.** No `Date.now`, `setTimeout` or rAF in gameplay
   paths; network timing lives in `src/net/` with an allowlist entry and a real reason.
 - **Store writes stay coarse** — IndexedDB on structural change, never per frame. Network sync is not

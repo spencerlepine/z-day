@@ -157,7 +157,7 @@ Each event is `{ type, tick, data }`. `tick` is the world tick, which doesn't ad
 
 Game logic advances only in fixed 1/60 s ticks (`runTick()` in `src/index.ts`, `TICK_RATE` in `src/contract/meta.ts`). For humans, the browser loop accumulates real time and runs whole ticks, so the game feels the same at any refresh rate. Door transitions, ground-item lifetimes and in-game pop-ups count world time, not wall time. `src/__tests__/timing.test.ts` fails the build on any new `Date.now`, `performance.now`, `setTimeout`, `setInterval` or `requestAnimationFrame` outside its allowlist.
 
-**Randomness is not seeded** (`Math.random`). Every game differs, and the same inputs don't replay the same game. That's fine because replays are videos. Seed it later only if re-scoring on a fixed seed is needed.
+**Every game differs.** Gameplay rolls use a seeded stream (`src/Rng.ts`), but each new world mints a fresh `worldSeed`, so every episode is a different game. Replays stay videos. Re-scoring on a fixed seed would need the bridge to set `worldSeed` (not exposed today).
 
 ### Stability rules
 

@@ -73,6 +73,7 @@ import { AnimationSystem, FRAME_DURATION } from '../render/AnimationSystem';
 import { MapChunk, MapSystem } from '../world/MapSystem';
 import type { MobSave } from '../../state/globalStore';
 import { SoundSystem } from '../audio/SoundSystem';
+import { simRandom } from '../../Rng';
 
 /**
  * AnimationSystem set-name prefix for one rodent type's sets. Per *type* rather than per
@@ -173,7 +174,7 @@ export class RodentSystem {
       }
       return;
     }
-    if (Math.random() > RODENT_SPAWN_CHANCE) return;
+    if (simRandom() > RODENT_SPAWN_CHANCE) return;
     this.spawnBatch(chunk, RODENT_SPAWN_COUNT);
   }
 

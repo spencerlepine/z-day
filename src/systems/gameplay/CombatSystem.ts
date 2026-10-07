@@ -56,6 +56,7 @@ import { spriteAtlas } from '../render/SpriteAtlas';
 import type { MountedWeaponDef } from '../../entities/world/MountedWeaponRegistry';
 import { marchRay, RayStop } from './RayMarch';
 import { jitterSpray } from './SprayCone';
+import { cosmeticRandom, simRandom } from '../../Rng';
 
 /** What auto-aim and the reticle need of a target — an enemy or a deer. */
 interface AimCandidate {
@@ -540,7 +541,7 @@ export class CombatSystem {
     let isCrit = false;
 
     const critChance = def?.metadata?._critChance;
-    if (critChance && Math.random() < critChance) {
+    if (critChance && simRandom() < critChance) {
       isCrit = true;
       damage = Math.round(baseDamage * (def!.metadata!._critMultiplier ?? 1.5));
     }
@@ -681,7 +682,7 @@ export class CombatSystem {
     if (count === 0 || !this.particleSystem) return;
     const reach = Math.max(0, stream.length - SPRAY_MUZZLE_PX);
     for (let n = 0; n < count; n++) {
-      const a = stream.angle + (Math.random() * 2 - 1) * stream.halfAngle * SPRAY_PARTICLE_SPREAD;
+      const a = stream.angle + (cosmeticRandom() * 2 - 1) * stream.halfAngle * SPRAY_PARTICLE_SPREAD;
       const dx = Math.cos(a);
       const dy = Math.sin(a);
       this.particleSystem.emitStream(
@@ -1173,7 +1174,7 @@ export class CombatSystem {
 
     const facing = this.playerSystem?.getFacingDirection() ?? Direction.DOWN;
     const baseAngle = angleFromDirection(facing);
-    const offset = (Math.random() - 0.5) * (THROW_SPREAD_DEGREES / 180) * Math.PI;
+    const offset = (simRandom() - 0.5) * (THROW_SPREAD_DEGREES / 180) * Math.PI;
     const angle = baseAngle + offset;
     return {
       x: playerCX + Math.cos(angle) * maxRange,
@@ -1196,14 +1197,14 @@ export class CombatSystem {
       const dx = closestTarget.centerX - playerCX;
       const dy = closestTarget.centerY - playerCY;
       const baseAngle = Math.atan2(dy, dx);
-      const aimSpread = (Math.random() - 0.5) * AIM_SPREAD_RADIANS * spreadScale;
+      const aimSpread = (simRandom() - 0.5) * AIM_SPREAD_RADIANS * spreadScale;
       const angle = baseAngle + aimSpread;
       return { x: Math.cos(angle), y: Math.sin(angle) };
     }
 
     const facing = this.playerSystem?.getFacingDirection() ?? Direction.DOWN;
     const baseAngle = angleFromDirection(facing);
-    const spread = (Math.random() - 0.5) * (BLIND_FIRE_SPREAD_DEGREES / 180) * Math.PI * spreadScale;
+    const spread = (simRandom() - 0.5) * (BLIND_FIRE_SPREAD_DEGREES / 180) * Math.PI * spreadScale;
     const angle = baseAngle + spread;
     return { x: Math.cos(angle), y: Math.sin(angle) };
   }
@@ -1306,7 +1307,7 @@ export class CombatSystem {
   }
 
   private spawnTracer(startX: number, startY: number, dirX: number, dirY: number, maxDist: number, frame?: string) {
-    const speed = TRACER_SPEED * (1 + (Math.random() * 2 - 1) * TRACER_SPEED_JITTER);
+    const speed = TRACER_SPEED * (1 + (cosmeticRandom() * 2 - 1) * TRACER_SPEED_JITTER);
     const texture = frame ? spriteAtlas.getTexture(frame) : null;
     let sprite: Sprite | null = null;
     if (texture) {

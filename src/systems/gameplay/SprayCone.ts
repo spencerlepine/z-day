@@ -11,6 +11,7 @@
  * the blip never shortens the ray short of it — a held stream on a zombie in reach always lands.
  */
 import { maxOnTargetJitter } from './RayMarch';
+import { simRandom } from '../../Rng';
 
 export interface SprayConeConfig {
   /** Radians either side of the aim a tick may wander. */
@@ -30,7 +31,7 @@ export function jitterSpray(
   rangePx: number,
   cone: SprayConeConfig,
   lock: SprayLock | null,
-  rand: () => number = Math.random,
+  rand: () => number = simRandom,
 ): { angle: number; rangePx: number; halfAngle: number } {
   const halfAngle = lock
     ? Math.min(cone.halfAngle, maxOnTargetJitter(lock.distPx, lock.keepWithinPx))

@@ -24,6 +24,7 @@ import type { CollisionWorld } from '../components/CollisionWorld';
 import type { DeathAnimationSystem } from '../systems/feedback/DeathAnimationSystem';
 import type { MapChunk, MapSystem } from '../systems/world/MapSystem';
 import type { SoundSystem } from '../systems/audio/SoundSystem';
+import { seedSimRandom } from '../Rng';
 
 /**
  * An ASCII map: `#` a wall, `F` forest floor, `.` open ground outside the forest. The player
@@ -148,7 +149,11 @@ async function spawnedSystem(): Promise<Harness> {
 const tileOf = (deer: Deer) => ({ col: Math.floor(deer.centerX / TILE_SIZE), row: Math.floor(deer.centerY / TILE_SIZE) });
 
 describe('DeerSystem', () => {
-  beforeEach(() => placePlayerAt(2, 7));
+  beforeEach(() => {
+    // The soak tests below run on the system's own rolls: seeded, so a failure replays.
+    seedSimRandom(12);
+    placePlayerAt(2, 7);
+  });
 
   it('spawns nothing indoors or on a map with no forest', async () => {
     for (const [chunk, forest] of [[{ ...CHUNK, indoor: true }, true], [CHUNK, false]] as const) {
@@ -248,4 +253,15 @@ describe('DeerSystem', () => {
       for (const deer of system.getDeer()) expect(isBoxClear(deer.bounds)).toBe(true);
     }
   }, 30_000);
+
+  it('replays the same herd, step for step, from the same seed', async () => {
+    const run = async () => {
+      seedSimRandom(99);
+      const { system } = await spawnedSystem();
+      for (let f = 0; f < 60 * 20; f++) system.update(DT);
+      return system.getDeer().map((d) => `${d.x.toFixed(6)},${d.y.toFixed(6)},${d.state}`);
+    };
+    const first = await run();
+    expect(await run()).toEqual(first);
+  });
 });

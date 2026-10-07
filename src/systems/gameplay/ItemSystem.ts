@@ -44,6 +44,7 @@ import { SoundSystem } from '../audio/SoundSystem';
 import { spriteAtlas } from '../render/SpriteAtlas';
 import { getLootRaysTexture } from '../render/LootRays';
 import { createOutlineTexture, OUTLINE_COLOR } from '../render/SpriteOutline';
+import { simRandom } from '../../Rng';
 
 /** Pixel radius around the player within which a ground item can be picked up. */
 const PICKUP_RADIUS = 24;
@@ -642,8 +643,8 @@ export class ItemSystem {
    * Falls back to the exact source point if every attempt is blocked.
    */
   private findValidDropPosition(cx: number, cy: number, index: number, placed: Array<{ x: number; y: number }>, extraRadius = 0): { x: number; y: number } {
-    const angle = (index * DROP_SCATTER.angleStep) + Math.random() * DROP_SCATTER.angleJitter;
-    const radius = DROP_SCATTER.minRadius + extraRadius + Math.random() * DROP_SCATTER.radiusJitter;
+    const angle = (index * DROP_SCATTER.angleStep) + simRandom() * DROP_SCATTER.angleJitter;
+    const radius = DROP_SCATTER.minRadius + extraRadius + simRandom() * DROP_SCATTER.radiusJitter;
     const candidate = {
       x: cx + Math.cos(angle) * radius,
       y: cy + Math.sin(angle) * radius,
@@ -654,8 +655,8 @@ export class ItemSystem {
     }
 
     for (let attempt = 0; attempt < DROP_SCATTER.retryAttempts; attempt++) {
-      const retryAngle = Math.random() * Math.PI * 2;
-      const retryRadius = DROP_SCATTER.retryMinRadius + Math.random() * DROP_SCATTER.retryRadiusJitter;
+      const retryAngle = simRandom() * Math.PI * 2;
+      const retryRadius = DROP_SCATTER.retryMinRadius + simRandom() * DROP_SCATTER.retryRadiusJitter;
       const retryX = cx + Math.cos(retryAngle) * retryRadius;
       const retryY = cy + Math.sin(retryAngle) * retryRadius;
       if (!this.isDropBlocked(retryX, retryY, placed)) {

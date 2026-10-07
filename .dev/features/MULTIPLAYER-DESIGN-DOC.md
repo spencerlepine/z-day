@@ -17,6 +17,11 @@ the two in agreement.
   Phase 2 extends the layer that owns the global store so reads and writes cross the wire, and
   streams the transient state the global store deliberately does not persist (in-flight
   projectiles, per-frame facing and attack animation).
+- **Seeded randomness: DONE.** `src/Rng.ts` splits every roll into `simRandom()` (seeded; anything
+  gameplay reads back or the save stores) and `cosmeticRandom()` (particles, blood, shake, audio,
+  weather). The seed is `globalStore.worldSeed`, minted per new world; every load reseeds from it
+  mixed with the saved `worldClock`. `rng.test.ts` fails the build on any raw `Math.random` outside
+  `Rng.ts`. A world is reproducible from its save plus its `ControllerFrame`s; new games still differ.
 
 ## Shape of the thing
 
@@ -53,9 +58,12 @@ it removes a whole class of sync work.
   layered on via the store split plus a sync layer, not by rewriting systems.
 - **Per-map interest management (required).** The world is the overworld plus ~80 room maps and
   players will be in different maps at once. A client only receives state for the map it is in.
-- **The owner rolls randomness.** `Math.random` is used 89 times with no seeded RNG, so clients can
-  never re-compute an outcome. Whoever owns a thing rolls it and broadcasts the result: the map
-  owner rolls mob decisions and loot drops; the shooter rolls its projectile landings.
+- **The owner rolls randomness.** The sim stream is seeded (`src/Rng.ts`, see Status), but a seed
+  only reproduces a stream against identical sim state, and clients never share it: each simulates
+  its own player and only the maps it owns, so their streams diverge after the first roll. Whoever
+  owns a thing rolls it with `simRandom()` and broadcasts the result: the map owner rolls mob
+  decisions and loot drops; the shooter rolls its projectile landings. A client must never re-roll
+  an outcome it received.
 - **Favor the shooter.** A joiner computes its own hits and sends a damage event
   (`shooterId, targetId, damage, weapon`). The host applies it and broadcasts health.
 - **Host is authority for shared items.** Chest takes and ground-loot pickups go through the host,
@@ -218,3 +226,4 @@ a private-IP check (`localhost`, `127.0.0.1`, `192.168.*`, `10.*`) instead.
 - **Transport within the relay:** WebSocket frames are assumed. Message batching and client-side
   buffering/interpolation depth are open.
 - **AI-player and record modes** share the fixed-step contract; LAN mode must not affect them.
+  They rely on every fresh game differing, which the per-world minted `worldSeed` preserves.

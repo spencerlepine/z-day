@@ -1,0 +1,140 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Tile Art Voter</title>
+<style>
+  body { margin: 0; background: #181818; color: #eee; font-family: sans-serif; display: flex; flex-direction: column; align-items: center; min-height: 100vh; }
+  #top { display: flex; gap: 16px; align-items: center; margin: 16px; }
+  #tool { font-size: 16px; padding: 6px 10px; background: #2a2a2a; color: #eee; border: 1px solid #444; border-radius: 6px; }
+  #progress { color: #999; }
+  #grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; width: min(1500px, 96vw); }
+  .card { background: #222; border-radius: 8px; padding: 12px; display: flex; flex-direction: column; align-items: center; gap: 10px; border: 3px solid transparent; min-width: 0; }
+  .card.approve { border-color: #2e7d32; opacity: .5; } .card.disapprove { border-color: #c62828; opacity: .5; }
+  .card h2 { font-size: 15px; margin: 0; word-break: break-all; text-align: center; }
+  .sprites { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: center; min-height: 200px; max-height: 480px; overflow: auto; width: 100%; }
+  .sprites img { image-rendering: pixelated; background: #2a2a2a; max-width: 100%; height: auto; border-radius: 4px; }
+  .row { display: flex; gap: 12px; }
+  button { font-size: 16px; padding: 10px 24px; border: 0; border-radius: 8px; color: #fff; cursor: pointer; }
+  button:disabled { opacity: .4; cursor: default; }
+  .no { background: #c62828; } .yes { background: #2e7d32; }
+  #bar { display: flex; gap: 16px; align-items: center; margin: 24px; }
+  #all { background: #7b1fa2; font-size: 22px; padding: 18px 56px; } #undo { background: #444; font-size: 14px; padding: 8px 16px; }
+  small { color: #777; margin-bottom: 24px; }
+</style>
+</head>
+<body>
+<div id="top">
+  <select id="tool"></select>
+  <span id="progress"></span>
+</div>
+<div id="grid"></div>
+<div id="bar">
+  <button id="undo">Undo last</button>
+  <button id="all">Approve All</button>
+</div>
+<small>Enter = approve all remaining · Z = undo · click an image to open it full size</small>
+<script>
+const COUNT = 6;
+let tool = null;
+let cards = []; // { item, vote, el }
+let history = [];
+let busy = false;
+
+const post = (url, body) => fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tool, ...body }) }).then((r) => r.json());
+
+function updateProgress({ total, viewed, disapproved }) {
+  document.getElementById('progress').textContent = `${viewed} / ${total} reviewed · ${disapproved} disapproved`;
+}
+
+function makeCard(item) {
+  const el = document.createElement('div');
+  el.className = 'card';
+  el.innerHTML = `<h2></h2><div class="sprites"></div><div class="row"><button class="no">Disapprove</button><button class="yes">Approve</button></div>`;
+  el.querySelector('h2').textContent = item.itemTitle;
+  const sprites = el.querySelector('.sprites');
+  for (const { file, scale } of item.images) {
+    const src = `/sprites/${tool}/${file.split('/').map(encodeURIComponent).join('/')}`;
+    const link = document.createElement('a');
+    link.href = src;
+    link.target = '_blank';
+    link.title = file;
+    const img = new Image();
+    img.onload = () => { img.style.width = img.naturalWidth * scale + 'px'; };
+    img.src = src;
+    link.appendChild(img);
+    sprites.appendChild(link);
+  }
+  const card = { item, vote: null, el };
+  el.querySelector('.yes').onclick = () => vote([card], 'approve');
+  el.querySelector('.no').onclick = () => vote([card], 'disapprove');
+  return card;
+}
+
+async function load() {
+  const { items, ...stats } = await fetch(`/api/next?tool=${tool}&count=${COUNT}`).then((r) => r.json());
+  updateProgress(stats);
+  const grid = document.getElementById('grid');
+  grid.innerHTML = '';
+  cards = items.map(makeCard);
+  cards.forEach((c) => grid.appendChild(c.el));
+  if (!items.length) grid.textContent = 'All items reviewed 🎉';
+  window.scrollTo(0, 0);
+}
+
+async function vote(targets, v) {
+  targets = targets.filter((c) => !c.vote);
+  if (!targets.length || busy) return;
+  busy = true;
+  const stats = await post('/api/vote', { votes: targets.map((c) => ({ itemId: c.item.itemId, vote: v })) });
+  for (const c of targets) {
+    c.vote = v;
+    c.el.classList.add(v);
+    c.el.querySelectorAll('button').forEach((b) => (b.disabled = true));
+    history.push(c.item.itemId);
+  }
+  updateProgress(stats);
+  if (cards.every((c) => c.vote)) await load();
+  busy = false;
+}
+
+async function undo() {
+  const itemId = history.pop();
+  if (!itemId || busy) return;
+  busy = true;
+  await post('/api/undo', { itemId });
+  await load();
+  busy = false;
+}
+
+async function selectTool(key) {
+  tool = key;
+  history = [];
+  document.getElementById('tool').value = key;
+  window.history.replaceState(null, '', `?tool=${key}`);
+  await load();
+}
+
+async function init() {
+  const { defaultTool, tools } = await fetch('/api/tools').then((r) => r.json());
+  const select = document.getElementById('tool');
+  for (const t of tools) {
+    const opt = document.createElement('option');
+    opt.value = t.key;
+    opt.textContent = `${t.key} (${t.total - t.viewed} unviewed / ${t.total})`;
+    select.appendChild(opt);
+  }
+  select.onchange = () => selectTool(select.value);
+  const fromUrl = new URLSearchParams(location.search).get('tool');
+  await selectTool(tools.some((t) => t.key === fromUrl) ? fromUrl : defaultTool);
+}
+
+document.getElementById('all').onclick = () => vote(cards, 'approve');
+document.getElementById('undo').onclick = undo;
+document.addEventListener('keydown', (e) => {
+  if (e.target.tagName === 'SELECT') return;
+  if (e.key === 'Enter') vote(cards, 'approve');
+  else if (e.key === 'z') undo();
+});
+init();
+</script></body></html>

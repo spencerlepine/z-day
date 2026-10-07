@@ -16,6 +16,7 @@ import {
   screenShakeEnabled,
 } from '../constants';
 import { player } from '../entities/actors/Player';
+import { cosmeticRandom } from '../Rng';
 
 export class Camera {
   x = 0;
@@ -158,8 +159,8 @@ export class Camera {
     }
     const progress = this.shakeTimeRemaining / this.shakeDuration;
     const magnitude = this.shakeIntensity * progress;
-    this.x += (Math.random() * 2 - 1) * magnitude;
-    this.y += (Math.random() * 2 - 1) * magnitude;
+    this.x += (cosmeticRandom() * 2 - 1) * magnitude;
+    this.y += (cosmeticRandom() * 2 - 1) * magnitude;
   }
 
   worldToScreen(worldX: number, worldY: number): { x: number; y: number } {

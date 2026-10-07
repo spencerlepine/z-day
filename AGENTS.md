@@ -21,6 +21,8 @@ the bottom before editing it.
 - **Rarity tiers out of order.** `rarity.test.ts` requires the `Rarity` enum order, descending
   `RARITY_WEIGHTS`, and non-overlapping weapon `attackStat` bands to agree. One `ItemId` per
   weapon — never per-tier variants (`shotgunRare` etc.).
+- **Raw `Math.random`.** `rng.test.ts` allows it only in `src/Rng.ts`: gameplay rolls use `simRandom()`
+  (seeded per world), presentation-only rolls use `cosmeticRandom()`. If gameplay ever reads it back, it's sim.
 - **UI scale steps.** `uiScale.test.ts` pins the scale and the `--ui-art` pixel per screen size;
   update it if you change `UI_SCALE_MULTIPLIER` or `uiArtFor`.
 

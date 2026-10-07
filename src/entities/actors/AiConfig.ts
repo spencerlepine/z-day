@@ -13,13 +13,14 @@
  * the owning system's state machine.
  */
 import { DEFAULT_MAX_EXPANSIONS } from '../../components/Pathfinding';
+import { simRandom } from '../../Rng';
 
 /** An inclusive `[min, max]` pair, the shape every jittered timing in the AI configs takes. */
 export type Range = readonly [number, number];
 
 /** A uniform roll inside a `Range`. Replaces a dozen `min + Math.random() * (max - min)`. */
 export function randomInRange([min, max]: Range): number {
-  return min + Math.random() * (max - min);
+  return min + simRandom() * (max - min);
 }
 
 /**
@@ -33,7 +34,7 @@ export function randomInRange([min, max]: Range): number {
  * the common case and the extremes are occasional.
  */
 export function rollWithPersonality([min, max]: Range, seed: number, weight: number): number {
-  const triangular = (Math.random() + Math.random()) / 2;
+  const triangular = (simRandom() + simRandom()) / 2;
   const t = triangular * (1 - weight) + seed * weight;
   return min + t * (max - min);
 }

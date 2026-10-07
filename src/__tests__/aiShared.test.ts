@@ -239,6 +239,7 @@ import { DEFAULT_FLEE_SEARCH } from '../entities/actors/AiConfig';
 import { StaminaPool } from '../entities/traits/Stamina';
 import type { MapChunk } from '../systems/world/MapSystem';
 import type { AABB } from '../components/Physics';
+import { createRng } from '../Rng';
 
 /** A full AiActorAgent stand-in: every field the wander / flee / stall helpers touch. */
 function actorAt(x: number, y: number, w = 12, h = 14): AiActorAgent {
@@ -319,9 +320,10 @@ describe('pickClearWanderTarget', () => {
   it('samples targets between legTiles[0] and legTiles[1] tiles from the centre, never inside a solid', () => {
     const wall: AABB = { x: 20 * TILE_SIZE, y: 0, width: TILE_SIZE, height: 40 * TILE_SIZE };
     const world = worldWith([wall]);
+    const rand = createRng(2);
     for (let i = 0; i < 200; i++) {
       const agent = actorAt(16 * TILE_SIZE, 16 * TILE_SIZE);
-      agent.wanderSeed = Math.random();
+      agent.wanderSeed = rand();
       if (!pickClearWanderTarget(agent, WANDER, world)) continue;
       const toX = agent.wanderTargetX + agent.hitboxW / 2;
       const toY = agent.wanderTargetY + agent.hitboxH / 2;

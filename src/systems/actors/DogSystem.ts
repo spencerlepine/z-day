@@ -98,6 +98,7 @@ import { MapChunk, MapSystem } from '../world/MapSystem';
 import type { PlayerSystem } from './PlayerSystem';
 import { SoundSystem } from '../audio/SoundSystem';
 import { ContractEventType, emit } from '../../contract/Events';
+import { simRandom } from '../../Rng';
 
 /**
  * Which of a breed's two sprite sets a dog is drawn with. Derived from `dog.tamed`, never
@@ -293,7 +294,7 @@ export class DogSystem {
       }
       return;
     }
-    if (Math.random() > WILD_DOG_SPAWN_CHANCE) return;
+    if (simRandom() > WILD_DOG_SPAWN_CHANCE) return;
     this.spawnBatch(chunk, WILD_DOG_SPAWN_COUNT);
   }
 
@@ -333,7 +334,7 @@ export class DogSystem {
     const playerCX = player.centerX;
     const playerCY = player.centerY;
     for (let attempt = 0; attempt < DOG_AI_CONFIG.tamedSpawnAttempts; attempt++) {
-      const angle = Math.random() * Math.PI * 2;
+      const angle = simRandom() * Math.PI * 2;
       const dist = randomInRange(DOG_AI_CONFIG.tamedSpawnDistanceRange) * TILE_SIZE;
       const x = playerCX + Math.cos(angle) * dist - stats.hitboxW / 2;
       const y = playerCY + Math.sin(angle) * dist - stats.hitboxH / 2;
@@ -894,7 +895,7 @@ export class DogSystem {
     // Per-instance attackStat, not the type's — a restored tamed dog carries its own.
     let damage = dog.attackStat;
     let isCrit = false;
-    if (Math.random() < stats.critChance) {
+    if (simRandom() < stats.critChance) {
       isCrit = true;
       damage = Math.round(dog.attackStat * stats.critMultiplier);
     }

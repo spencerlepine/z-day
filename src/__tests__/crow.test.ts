@@ -23,6 +23,7 @@ import type { AnimationSystem } from '../systems/render/AnimationSystem';
 import type { CollisionWorld } from '../components/CollisionWorld';
 import { MapLayerName, type MapChunk, type MapSystem } from '../systems/world/MapSystem';
 import type { SoundSystem } from '../systems/audio/SoundSystem';
+import { seedSimRandom } from '../Rng';
 
 /**
  * An ASCII map: `#` a wall (solid), `C` a crate (open tile with a dynamic collider), `~` void
@@ -240,7 +241,11 @@ function expectSane(crow: Crow) {
 }
 
 describe('CrowSystem', () => {
-  beforeEach(() => placePlayerAt(3, 8));
+  beforeEach(() => {
+    // The soak tests below run on the system's own rolls: seeded, so a failure replays.
+    seedSimRandom(11);
+    placePlayerAt(3, 8);
+  });
 
   it('spawns nothing indoors', async () => {
     const { system } = makeSystem();

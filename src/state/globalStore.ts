@@ -2,7 +2,7 @@
  * Global World State Store — the *shared* half of the save, sharded out of `gameStore`.
  *
  * This is the schema contract for the future multiplayer world (see
- * .dev/features/MULTIPLAYER-IDEA.md): everything in here is state every player of a world
+ * .dev/features/MULTIPLAYER-DESIGN-DOC.md): everything in here is state every player of a world
  * must agree on — the world clock, what is lying on the ground, what a chest holds, which
  * door is broken, where the mobs stood, who is in the world and where. Everything
  * player-*private* (inventory, equipment, progression, settings) stays in `gameStore`.
@@ -29,6 +29,7 @@ import { isCollectible } from '../entities/items/ItemRegistry';
 import type { EnemyInventoryEntry } from '../entities/actors/EnemyTypes';
 import type { ActorKind } from '../entities/actors/ActorCollision';
 import { MapObjectState } from '../entities/world/MapObjectState';
+import { mintWorldSeed, mixSeed, seedSimRandom } from '../Rng';
 import { saveSlotPersistOptions } from './saveSlotStorage';
 import type { InventoryGrid } from './gameStore';
 
@@ -110,6 +111,7 @@ export function freshDefaultGlobalState() {
   return {
     timeOfDay: 0.32, // morning — see LIGHTING_CYCLE in LightingConfig.ts
     worldClock: 0,
+    worldSeed: mintWorldSeed(),
     players: {} as Record<string, PlayerPresence>,
     placedObjects: {} as Record<string, PlacedObject[]>,
     mapObjectDurabilities: {} as Record<string, Record<string, number>>,
@@ -145,6 +147,11 @@ export interface GlobalState {
    * clock can resume up to one bucket behind, which only lengthens a dropped item's life.
    */
   worldClock: number;
+  /**
+   * The seed of this world's `simRandom` stream (see Rng.ts), minted per new world. Written once;
+   * the stream's position is re-derived from it and `worldClock` on every load, never persisted.
+   */
+  worldSeed: number;
   /** Everyone in this world, by playerId — see `PlayerPresence`. Single player: one entry. */
   players: Record<string, PlayerPresence>;
   placedObjects: Record<string, PlacedObject[]>;
@@ -251,6 +258,11 @@ export function getWorldClock(): number {
 /** Advances the world clock. Only `advanceWorldTime` (FixedStep.ts) calls this. */
 export function advanceWorldClock(dt: number): void {
   worldClockRuntime += dt;
+}
+
+/** Points the sim stream at the world just loaded — the same save always resumes the same rolls. */
+function reseedFor(world: { worldSeed: number; worldClock: number }): void {
+  seedSimRandom(mixSeed(world.worldSeed, world.worldClock));
 }
 
 export const globalStore = createStore<GlobalState>()(
@@ -438,11 +450,13 @@ export const globalStore = createStore<GlobalState>()(
       clearGlobalSave: () => {
         set(freshDefaultGlobalState());
         worldClockRuntime = 0;
+        reseedFor(get());
       },
 
       replaceGlobalSave: (snapshot) => {
         set({ ...snapshot });
         worldClockRuntime = snapshot.worldClock;
+        reseedFor(snapshot);
       },
     }),
     {
@@ -451,7 +465,11 @@ export const globalStore = createStore<GlobalState>()(
       onRehydrateStorage: () => (state) => {
         if (!state) return;
         worldClockRuntime = state.worldClock;
+        reseedFor(state);
       },
     }
   )
 );
+
+// Seeded from the boot default until a save rehydrates over it.
+reseedFor(globalStore.getState());

@@ -12,7 +12,8 @@
  *
  * Each point also carries how early it goes out: the outer flames die first and the centre
  * last, over `fadeSeconds`, so the burn shrinks inward instead of vanishing at full size.
- */
+ */import { cosmeticRandom } from '../../Rng';
+
 export interface FlamePoint {
   /** Offset from the burn centre, px. */
   x: number;
@@ -29,7 +30,7 @@ export function fireLayout(
   spreadPx: number,
   minGapPx: number,
   fadeSeconds: number,
-  rand: () => number = Math.random,
+  rand: () => number = cosmeticRandom,
 ): FlamePoint[] {
   const points: FlamePoint[] = [{ x: 0, y: 0, endEarly: 0 }];
   for (let n = 1; n < count; n++) {

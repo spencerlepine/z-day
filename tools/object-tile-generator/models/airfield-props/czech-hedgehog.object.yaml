@@ -1,0 +1,21 @@
+# Czech hedgehog anti-vehicle obstacle (1x1): three rusted steel angle beams welded crossed at their
+# middles, standing on three points. Set out in the gate's approach.
+name: czech-hedgehog
+description: A rusted steel czech hedgehog anti-vehicle obstacle of three crossed beams.
+cells: [1, 1]
+foot: [8, 13]
+box: [10, 5]
+shadow: {rx: 6, ry: 2.5, dy: -2}
+seed: 1
+render: {margin: 1, depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+materials:
+  steel: {ramp: lamp_post_rust, bands: [-0.35, 0.05, 0.55]}
+  dark:  {ramp: iron-fence-paint, bands: [-0.35, 0.05, 0.55]}
+groups:
+  a: {k: 0.0}
+  b: {k: 0.0, join: 0.0}
+  c: {k: 0.0, join: 0.0}
+parts:
+  - {group: a, mat: steel, box: {c: [0, 0.4, 0.26], half: [0.31, 0.04, 0.04]}, rot: [35, 0, 0]}
+  - {group: b, mat: dark, box: {c: [0, 0.4, 0.26], half: [0.31, 0.04, 0.04]}, rot: [35, 120, 0]}
+  - {group: c, mat: steel, box: {c: [0, 0.4, 0.26], half: [0.31, 0.04, 0.04]}, rot: [35, 240, 0]}

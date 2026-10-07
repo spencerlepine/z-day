@@ -1,0 +1,42 @@
+# Airline ticket counter end piece (1x1): a short teal ticket kiosk that caps a check-in run or stands
+# alone, a formica top with a ticket printer and a rubber-stamp tray, and a back-lit airline sign box
+# on a stalk behind it (dark now). Collides on its footprint.
+name: ticket-kiosk
+description: A small airline ticket kiosk, teal front, formica top with a ticket printer, a dead back-lit airline sign on a stalk.
+cells: [1, 1]
+foot: [8, 14]
+box: [12, 5]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  panel:  {ramp: ap-airline-teal, bands: [-0.3, 0.15, 0.6]}
+  stripe: {ramp: city_sign_red, bands: [-0.3, 0.15, 0.6], priority: 2}
+  top:    {ramp: house-formica, bands: [-0.3, 0.15, 0.6]}
+  steel:  {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7]}
+  case:   {ramp: house-enamel, bands: [-0.3, 0.15, 0.6], priority: 2}
+  frame:  {ramp: ap-airline-teal, bands: [0.2, 0.6, 0.95]}
+  sign:   {ramp: church-linen, bands: [-0.3, 0.1, 0.55], priority: 2}
+  letter: {ramp: ap-airline-teal, bands: [0.9, 1.2, 1.5], priority: 3}
+
+groups:
+  desk: {k: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  - group: desk
+    mat: panel
+    box: {c: [0, 0.2, 0.22], half: [0.36, 0.17, 0.22], radius: 0.01}
+    regions:
+      - {where: "(y < 0.06) & (abs(z - 0.3) < 0.018)", mat: stripe}
+  - {group: desk, mat: top, box: {c: [0, 0.19, 0.45], half: [0.38, 0.19, 0.022], radius: 0.01}}
+  - {group: bits, mat: case, box: {c: [-0.15, 0.22, 0.5], half: [0.1, 0.07, 0.035], radius: 0.01}}
+  - {group: bits, mat: sign, box: {c: [0.16, 0.16, 0.48], half: [0.06, 0.04, 0.012]}}
+  - {group: bits, mat: steel, box: {c: [0, 0.33, 0.52], half: [0.02, 0.02, 0.08]}}
+  - group: bits
+    mat: frame
+    box: {c: [0, 0.32, 0.66], half: [0.32, 0.02, 0.07], radius: 0.01}
+    regions:
+      - {where: "(y < 0.31) & (abs(x) < 0.27) & (abs(z - 0.66) < 0.045)", mat: sign}
+      - {where: "(y < 0.31) & (abs(z - 0.66) < 0.016) & (np.floor(x * 30) % 3 != 0) & (abs(x) < 0.2)", mat: letter}

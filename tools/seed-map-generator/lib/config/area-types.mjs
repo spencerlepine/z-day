@@ -139,6 +139,36 @@ export const areaTypes = {
     river: null,
     trail: null,
   },
+  [AreaType.MINES]: {
+    // The mine's surface plant in the hills (`.dev/features/MINES-DESIGN.md` L0): a forest border thick with boulders,
+    // the ground worked bare — big dirt, gravel and rock patches, dirt-road and gravel tracks — and few trees; the
+    // maze is its cliffed plateaus (`plateaus.areas`); its buildings are the `buildings-mines` sheet only (`art`).
+    border: { kind: null, species: null, runs: { length: { min: 4, max: 10 }, weights: { trees: 3, boulders: 4, deadwood: 1 } } },
+    ground: {
+      desert: false,
+      floor: InteriorFloor.GRASS,
+      patches: [
+        { material: Material.DIRT, frequency: 0.06, threshold: 0.56, noiseOffset: 6100 },
+        { material: Material.GRAVEL, frequency: 0.08, threshold: 0.44, noiseOffset: 6500 },
+        { material: Material.ROCK, frequency: 0.07, threshold: 0.4, noiseOffset: 6900 },
+      ],
+      paths: { count: { min: 2, max: 3 }, material: [Material.DIRT_ROAD, Material.GRAVEL] },
+    },
+    objects: {
+      inside: { [ObjectRole.CLUSTER]: 0, [ObjectRole.TREE]: 0.06, [ObjectRole.DEAD]: 0.06, [ObjectRole.SCATTER]: 0.3, [ObjectRole.GROUND_COVER]: 0.15 },
+      groves: null,
+    },
+    structures: {
+      compounds: { min: 0, max: 0 }, buildings: { min: 5, max: 7 }, storeys: { 1: 1 },
+      art: { 'buildings-mines': 1 },
+      pens: { min: 0, max: 0 },
+      signs: { min: 1, max: 1, art: { 'sign-wooden': 2, 'sign-wooden-side': 1 } },
+      walls: { materials: { stone: 1 }, damage: 'heavy', overgrown: 0.2 },
+    },
+    containers: {},
+    river: null,
+    trail: null,
+  },
   [AreaType.DESERT]: {
     // Walled: nothing grows on sand, so a forest border would stand on a strip of forest floor.
     border: { kind: BorderKind.WALL, species: null },

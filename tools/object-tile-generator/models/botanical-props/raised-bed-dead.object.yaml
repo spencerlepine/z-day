@@ -1,0 +1,51 @@
+# raised-bed gone dead (2x2): the same brick bed, foot and collider; the weeds withered to a flattened
+# straw-brown mat with grey stalks standing out of it, bare soil showing between.
+name: raised-bed-dead
+description: A brick-edged raised flower bed of dead, flattened straw-brown weeds and grey stalks.
+cells: [2, 2]
+foot: [16, 30]
+box: [28, 22]
+shadow: {rx: 15, ry: 9, dy: -9}
+seed: 2
+render: {margin: 1, depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.8, threshold: 0.3}}
+
+materials:
+  brick: {ramp: ruin-brick, bands: [-0.3, 0.15, 0.6]}
+  mortar: {ramp: ruin-dust, bands: [-0.2, 0.3, 0.7], priority: 1.5}
+  cope:  {ramp: crypt-limestone, bands: [-0.35, 0.05, 0.5]}
+  soil:  {ramp: greenhouse-soil, bands: [-0.3, 0.2, 0.7]}
+  weed:  {ramp: tall_grass_dry, bands: [-0.25, 0.15, 0.6]}
+  dock:  {ramp: bush_dead_leaf, bands: [-0.25, 0.15, 0.6, 0.79]}
+  stalk: {ramp: dead_wood, bands: [-0.2, 0.3, 0.7], priority: 2}
+  head:  {ramp: bush_dead_leaf, bands: [-0.2, 0.3, 0.7, 0.84], priority: 2}
+
+groups:
+  bed: {k: 0.0}
+  plants: {k: 0.03, join: 0.0}
+  stalks: {k: 0.01, join: 0.0}
+
+parts:
+  - name: wall
+    group: bed
+    mat: brick
+    box: {c: [0, 1.0, 0.18], half: [0.9, 0.92, 0.18]}
+    regions:
+      - {where: "(np.abs((z % 0.09) - 0.045) > 0.037) | (np.abs(((x + 0.5 * np.floor(z / 0.09) * 0.2) % 0.2) - 0.1) > 0.092)", mat: mortar}
+      - {where: "(np.abs(x) < 0.83) & (np.abs(y - 1.0) < 0.85)", mat: soil}
+  - {name: coping, group: bed, mat: cope, box: {c: [0, 1.0, 0.39], half: [0.94, 0.96, 0.03], radius: 0.01},
+     regions: [{where: "(np.abs(x) < 0.83) & (np.abs(y - 1.0) < 0.85)", mat: soil}]}
+  - {group: bed, op: subtract, mat: brick, box: {c: [0, 1.0, 0.5], half: [0.82, 0.84, 0.14]}}
+  - scatter: {count: 14, within: {c: [0, 1.0, 0.42], r: [0.84, 0.84, 0.08]}, shell: 0.4, size: [0.09, 0.13], zmin: 0.0, seed: 2}
+    group: plants
+    mat: weed
+    noise: {amp: 0.025, freq: 11}
+  - scatter: {count: 5, within: {c: [0, 1.0, 0.42], r: [0.8, 0.8, 0.06]}, shell: 0.3, size: [0.1, 0.13], seed: 3}
+    group: plants
+    mat: dock
+    noise: {amp: 0.025, freq: 11}
+  - {name: st1, group: stalks, mat: stalk, cone: {a: [-0.4, 1.2, 0.5], b: [-0.45, 1.15, 0.95], r1: 0.03, r2: 0.028}}
+  - {name: st2, group: stalks, mat: stalk, cone: {a: [0.3, 0.9, 0.5], b: [0.36, 0.84, 0.9], r1: 0.03, r2: 0.028}}
+  - {name: st3, group: stalks, mat: stalk, cone: {a: [0.0, 1.5, 0.5], b: [0.04, 1.5, 1.05], r1: 0.03, r2: 0.028}}
+  - {name: h1, group: stalks, mat: head, ellipsoid: {c: [-0.45, 1.15, 0.98], r: [0.06, 0.06, 0.05]}}
+  - {name: h2, group: stalks, mat: head, ellipsoid: {c: [0.36, 0.84, 0.93], r: [0.06, 0.06, 0.05]}}
+  - {name: h3, group: stalks, mat: head, ellipsoid: {c: [0.04, 1.5, 1.08], r: [0.06, 0.06, 0.05]}}

@@ -1,0 +1,36 @@
+# A smaller vertical fuel tank (2x3, footprint the bottom row and a half): the large tank's shell scaled
+# down, a plain cone roof, a straight ladder, no cage. Pairs with fuel-tank-large in the fuel farm.
+name: fuel-tank-small
+description: A smaller pale-grey vertical fuel tank with a cone roof and a ladder.
+cells: [2, 3]
+foot: [16, 44]
+box: [28, 14]
+shadow: {rx: 15, ry: 8, dy: -8}
+seed: 2
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+materials:
+  tank:   {ramp: af-tank-white, bands: [-0.35, 0.05, 0.55]}
+  ring:   {ramp: jersey_barrier_concrete, bands: [-0.35, 0.05, 0.55]}
+  steel:  {ramp: chain-link-steel, bands: [-0.35, 0.05, 0.55], priority: 2}
+  band:   {ramp: ambulance-stripe, bands: [-0.35, 0.05, 0.55], priority: 1.5}
+  rust:   {ramp: lamp_post_rust, bands: [-0.1, 0.35, 0.75], priority: 1.6}
+groups:
+  ring: {k: 0.0}
+  shell: {k: 0.0, join: 0.0}
+  roof: {k: 0.0, join: 0.0}
+  ladder: {k: 0.0, join: 0.0}
+parts:
+  - {group: ring, mat: ring, cone: {a: [0, 0.95, -0.5], b: [0, 0.95, 0.1], r1: 0.92, r2: 0.92}}
+  - {group: ring, mat: ring, op: subtract, box: {c: [0, 0.95, 0.6], half: [2, 2, 0.5]}}
+  - name: shell
+    group: shell
+    mat: tank
+    cone: {a: [0, 0.95, -1.0], b: [0, 0.95, 2.5], r1: 0.85, r2: 0.85}
+    regions:
+      - {where: "abs(z - 1.0) < 0.1", mat: band}
+      - {where: "(np.sin(x * 11.0) > 0.85) & (z < 0.9) & (z > 0.15)", mat: rust}
+  - {group: shell, mat: tank, op: subtract, box: {c: [0, 0.95, 2.6], half: [2, 2, 1.0]}}
+  - {group: roof, mat: tank, ellipsoid: {c: [0, 0.95, 1.6], r: [0.87, 0.87, 0.22]}}
+  - {group: roof, mat: steel, cone: {a: [0, 0.95, 1.78], b: [0, 0.95, 1.92], r1: 0.07, r2: 0.06}}
+  - {group: ladder, mat: steel, cone: {a: [0.22, 0.14, 0.1], b: [0.22, 0.14, 1.6], r1: 0.022, r2: 0.022}}
+  - {group: ladder, mat: steel, cone: {a: [0.42, 0.18, 0.1], b: [0.42, 0.18, 1.6], r1: 0.022, r2: 0.022}}

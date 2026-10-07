@@ -1,0 +1,44 @@
+# Ground power unit (2x2, footprint the bottom row): a mustard diesel generator cart on four small
+# wheels, louvred side panels, a control panel with dead gauges, its thick black power cable coiled on
+# top, a tow bar folded east. Origin = middle of the south ground edge.
+name: ground-power-unit
+description: A mustard aircraft ground power unit cart, louvred panels, black power cable coiled on top.
+cells: [2, 2]
+foot: [16, 29]
+box: [26, 8]
+shadow: {rx: 13, ry: 3, dy: -4}
+seed: 1
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  paint:  {ramp: power-drum-yellow, bands: [-0.3, 0.1, 0.6]}
+  louvre: {ramp: tank-wreck-char, bands: [-0.3, 0.2, 0.7], priority: 1.6}
+  steel:  {ramp: chain-link-steel, bands: [-0.3, 0.2, 0.7], priority: 2}
+  tyre:   {ramp: tire-single-rubber, bands: [-0.3, 0.2, 0.7], priority: 2}
+  cable:  {ramp: iron-fence-paint, bands: [-0.3, 0.2, 0.7], priority: 2}
+  glass:  {ramp: lamp_post_glass, bands: [-0.3, 0.2, 0.7], priority: 3}
+  rust:   {ramp: lamp_post_rust, bands: [-0.3, 0.1, 0.6], priority: 1.5}
+
+groups:
+  wheels: {k: 0.0}
+  body: {k: 0.03, join: 0.0}
+  trim: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: wheels, mat: tyre, cone: {a: [0.5, 0.06, 0.12], b: [0.5, 0.14, 0.12], r1: 0.12, r2: 0.12}}
+  - {group: wheels, mat: tyre, cone: {a: [-0.5, 0.06, 0.12], b: [-0.5, 0.14, 0.12], r1: 0.12, r2: 0.12}}
+  - {group: wheels, mat: tyre, cone: {a: [0.5, 0.62, 0.12], b: [0.5, 0.7, 0.12], r1: 0.12, r2: 0.12}}
+  - {group: wheels, mat: tyre, cone: {a: [-0.5, 0.62, 0.12], b: [-0.5, 0.7, 0.12], r1: 0.12, r2: 0.12}}
+  - name: housing
+    group: body
+    mat: paint
+    box: {c: [0, 0.38, 0.52], half: [0.68, 0.28, 0.32], radius: 0.05}
+    regions:
+      - {where: "(y < 0.15) & (x < 0.2) & (z > 0.35) & (z < 0.72) & ((z * 30.0) % 2.0 < 0.9)", mat: louvre}
+      - {where: "(z < 0.32)", mat: rust}
+  - {group: trim, mat: steel, box: {c: [0.42, 0.1, 0.6], half: [0.18, 0.02, 0.12]}}
+  - {group: trim, mat: glass, box: {c: [0.36, 0.08, 0.64], half: [0.04, 0.012, 0.04]}}
+  - {group: trim, mat: glass, box: {c: [0.48, 0.08, 0.64], half: [0.04, 0.012, 0.04]}}
+  - {group: trim, mat: cable, ellipsoid: {c: [-0.05, 0.38, 0.88], r: [0.34, 0.2, 0.05]}}
+  - {group: trim, mat: louvre, ellipsoid: {c: [-0.05, 0.38, 0.9], r: [0.18, 0.1, 0.04]}}
+  - {group: trim, mat: steel, box: {c: [0.78, 0.38, 0.3], half: [0.1, 0.04, 0.025]}}

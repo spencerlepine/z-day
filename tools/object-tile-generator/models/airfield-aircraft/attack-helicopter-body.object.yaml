@@ -1,0 +1,57 @@
+# Not on the sheet: the body of attack-helicopter-horizontal (everything but the main rotor), so the
+# burnt one can reuse it. A Cobra-like attack helicopter, east-west, nose east: a narrow olive-drab
+# fuselage, a stepped tandem canopy, a chin turret with its gun, the engine hump, stub wings carrying
+# two rocket pods each side, a tapering tail boom with a swept fin, tail rotor and elevator, low skids.
+# Fuselage axis at y 0.8 m. Collides on the skids' footprint.
+name: attack-helicopter-body
+description: The body (no main rotor) of a narrow olive-drab attack helicopter, east-west.
+cells: [7, 4]
+foot: [58, 62]
+box: [96, 14]
+shadow: {rx: 42, ry: 6, dy: -7}
+seed: 11
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  body:   {ramp: af-mil-olive, bands: [-0.25, 0.25, 0.7]}
+  glass:  {ramp: garage-glass, bands: [-0.3, 0.2, 0.75], priority: 2}
+  dark:   {ramp: train-bogie, bands: [-0.3, 0.2, 0.7]}
+  pod:    {ramp: army-tent-flap, bands: [-0.3, 0.2, 0.7]}
+  skid:   {ramp: chain-link-steel, bands: [-0.3, 0.2, 0.7]}
+  blade:  {ramp: train-bogie, bands: [-0.2, 0.3, 0.75]}
+  white:  {ramp: af-jet-white, bands: [-0.25, 0.3, 0.72], priority: 1.6}
+  rust:   {ramp: lamp_post_rust, bands: [-0.3, 0.1, 0.6], priority: 1.7}
+
+groups:
+  body: {k: 0.08}
+  canopy: {k: 0.03, join: 0.02}
+  wings: {k: 0.0, join: 0.0}
+  skids: {k: 0.0, join: 0.0}
+  tail: {k: 0.02, join: 0.03}
+
+parts:
+  - {name: hull, group: body, mat: body, box: {c: [0.4, 0.8, 0.85], half: [1.2, 0.27, 0.42], radius: 0.22}}
+  - {name: nose, group: body, mat: body, ellipsoid: {c: [1.65, 0.8, 0.72], r: [0.5, 0.26, 0.32]}}
+  - {name: hump, group: body, mat: body, box: {c: [-0.35, 0.8, 1.33], half: [0.62, 0.24, 0.16], radius: 0.1}}
+  - {name: boom, group: body, mat: body, cone: {a: [-0.7, 0.8, 1.02], b: [-3.2, 0.8, 1.15], r1: 0.24, r2: 0.08}, regions: [{where: "(x < -2.3) & (x > -2.5)", mat: white}]}
+  - {name: canopy-front, group: canopy, mat: glass, ellipsoid: {c: [1.22, 0.8, 1.18], r: [0.4, 0.21, 0.2]}}
+  - {name: canopy-rear, group: canopy, mat: glass, ellipsoid: {c: [0.55, 0.8, 1.33], r: [0.42, 0.22, 0.22]}}
+  - {name: exhaust, group: canopy, mat: dark, cone: {a: [-0.9, 0.8, 1.35], b: [-1.15, 0.8, 1.38], r1: 0.12, r2: 0.09}}
+  - {name: mast, group: canopy, mat: dark, cone: {a: [0.0, 0.8, 1.45], b: [0.0, 0.8, 1.78], r1: 0.06, r2: 0.05}}
+  - {name: turret, group: canopy, mat: dark, ellipsoid: {c: [1.85, 0.8, 0.42], r: [0.13, 0.13, 0.11]}}
+  - {name: gun, group: canopy, mat: dark, cone: {a: [1.9, 0.8, 0.4], b: [2.35, 0.8, 0.36], r1: 0.035, r2: 0.03}}
+  # stub wings, two rocket pods a side
+  - {name: stub-wing, group: wings, mat: body, box: {c: [0.1, 0.8, 0.82], half: [0.28, 0.82, 0.04], radius: 0.02}}
+  - {group: wings, mat: pod, cone: {a: [0.45, 0.08, 0.66], b: [-0.25, 0.08, 0.66], r1: 0.12, r2: 0.12}, regions: [{where: "x > 0.5", mat: dark}]}
+  - {group: wings, mat: pod, cone: {a: [0.45, 0.32, 0.66], b: [-0.25, 0.32, 0.66], r1: 0.1, r2: 0.1}, regions: [{where: "x > 0.48", mat: dark}]}
+  - {group: wings, mat: pod, cone: {a: [0.45, 1.28, 0.66], b: [-0.25, 1.28, 0.66], r1: 0.1, r2: 0.1}}
+  - {group: wings, mat: pod, cone: {a: [0.45, 1.52, 0.66], b: [-0.25, 1.52, 0.66], r1: 0.12, r2: 0.12}}
+  # tail
+  - {name: fin, group: tail, mat: body, rot: [30, 0, 0], box: {c: [-3.1, 0.8, 1.48], half: [0.22, 0.04, 0.38], radius: 0.03}}
+  - {name: tail-rotor, group: tail, mat: blade, box: {c: [-3.15, 0.92, 1.68], half: [0.04, 0.02, 0.34]}}
+  - {name: elevator, group: tail, mat: body, box: {c: [-2.1, 0.8, 1.12], half: [0.12, 0.36, 0.03]}}
+  # low skids
+  - {group: skids, mat: skid, cone: {a: [-0.7, 0.4, 0.05], b: [1.2, 0.4, 0.05], r1: 0.045, r2: 0.045}}
+  - {group: skids, mat: skid, cone: {a: [-0.7, 1.2, 0.05], b: [1.2, 1.2, 0.05], r1: 0.045, r2: 0.045}}
+  - {group: skids, mat: skid, cone: {a: [0.8, 0.4, 0.05], b: [0.8, 0.55, 0.45], r1: 0.035, r2: 0.035}}
+  - {group: skids, mat: skid, cone: {a: [-0.3, 0.4, 0.05], b: [-0.3, 0.55, 0.45], r1: 0.035, r2: 0.035}}

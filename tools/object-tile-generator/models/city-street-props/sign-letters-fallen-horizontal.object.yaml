@@ -1,0 +1,33 @@
+# Debris from a supermarket's rooftop channel-letter sign, east-west (2x1 cells): cracked red plastic
+# letter shells blown down onto the lot - an O on its back, an F and the bowl of a D lying askew, a
+# shard of white face plastic. Low; blocks like a pile of junk.
+name: city-sign-letters-fallen-horizontal
+description: Cracked red plastic channel-sign letters fallen from a supermarket roof, lying in the lot.
+cells: [2, 1]
+foot: [16, 13]
+box: [28, 6]
+shadow: {rx: 13, ry: 2.5, dy: -2}
+seed: 91
+render: {depth_jump: 0.15, ao: {strength: 0.8, threshold: 0.3}}
+materials:
+  red:   {ramp: city_sign_red, bands: [-0.3, 0.15, 0.65]}
+  face:  {ramp: ambulance-paint, bands: [-0.3, 0.2, 0.7], priority: 2}
+  inner: {ramp: train-bogie, bands: [-0.3, 0.2, 0.7], priority: 1.5}
+groups:
+  o: {k: 0.0}
+  f: {k: 0.0, join: 0.0}
+  d: {k: 0.0, join: 0.0}
+  shard: {k: 0.0, join: 0.0}
+parts:
+  # O: a ring lying on its back, its dark hollow inside
+  - {group: o, mat: red, ellipsoid: {c: [-0.55, 0.3, 0.07], r: [0.32, 0.28, 0.07]}, squash: [1, 1, 0.9]}
+  - {group: o, op: subtract, mat: red, ellipsoid: {c: [-0.55, 0.3, 0.1], r: [0.15, 0.13, 0.12]}}
+  - {group: o, mat: inner, ellipsoid: {c: [-0.55, 0.3, 0.015], r: [0.15, 0.13, 0.02]}}
+  # F: a stem and two arms, kicked askew
+  - {group: f, mat: red, rot: [0, 0, 20], box: {c: [0.1, 0.32, 0.06], half: [0.07, 0.28, 0.06]}}
+  - {group: f, mat: red, rot: [0, 0, 20], box: {c: [0.2, 0.53, 0.06], half: [0.17, 0.07, 0.06]}}
+  - {group: f, mat: red, rot: [0, 0, 20], box: {c: [0.17, 0.32, 0.06], half: [0.12, 0.06, 0.06]}}
+  # the bowl of a D tipped up on its edge
+  - {group: d, mat: red, rot: [0, -35, -15], box: {c: [0.62, 0.3, 0.16], half: [0.07, 0.24, 0.16]}}
+  - {group: d, mat: red, rot: [0, -35, -15], ellipsoid: {c: [0.66, 0.3, 0.16], r: [0.2, 0.24, 0.16]}, squash: [0.6, 1, 1]}
+  - {group: shard, mat: face, rot: [0, 0, -30], box: {c: [-0.05, 0.05, 0.02], half: [0.14, 0.08, 0.02]}}

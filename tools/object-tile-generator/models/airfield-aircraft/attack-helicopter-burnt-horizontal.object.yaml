@@ -1,0 +1,26 @@
+# A burnt-out attack helicopter (7x4 cells): attack-helicopter-body gutted by fire, olive paint burnt
+# to char and heat-rust, the canopy glass blown out, settled nose-down on a buckled skid; the main
+# rotor snapped to two short stubs drooping off the hub (a second, collider-less instance).
+name: attack-helicopter-burnt-horizontal
+description: A burnt-out attack helicopter, its canopy blown out and its rotor snapped to stubs.
+cells: [7, 4]
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+materials:
+  body:   {ramp: tank-wreck-char, bands: [-0.3, 0.05, 0.6]}
+  pod:    {ramp: campfire-char, bands: [-0.3, 0.1, 0.6]}
+  glass:  {ramp: campfire-char, bands: [-0.3, 0.2, 0.7], priority: 2}
+  white:  {ramp: campfire-char, bands: [-0.3, 0.2, 0.7], priority: 1.6}
+  blade:  {ramp: campfire-char, bands: [-0.2, 0.3, 0.75]}
+  dark:   {ramp: campfire-char, bands: [-0.3, 0.2, 0.7]}
+  rust:   {ramp: lamp_post_rust, bands: [-0.3, 0.1, 0.6], priority: 1.7}
+instances:
+  - {include: attack-helicopter-body.object.yaml, foot: [58, 62], seed: 12, tilt: [-4, 0], pivot: [1.2, 0.8], sink: 0.06}
+  - foot: [58, 62]
+    seed: 12
+    box: null
+    shadow: null
+    groups: {rotor: {k: 0.0}}
+    parts:
+      - {group: rotor, mat: dark, box: {c: [0.0, 0.8, 1.76], half: [0.14, 0.08, 0.04]}}
+      - {group: rotor, mat: blade, rot: [-8, 35, 0], box: {c: [0.65, 1.25, 1.7], half: [0.75, 0.12, 0.018]}}
+      - {group: rotor, mat: blade, rot: [10, 35, 0], box: {c: [-0.5, 0.45, 1.68], half: [0.55, 0.12, 0.018]}}

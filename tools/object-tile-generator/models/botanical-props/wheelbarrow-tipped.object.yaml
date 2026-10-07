@@ -1,0 +1,16 @@
+# wheelbarrow tipped onto its side (1x1): the same barrow rolled over east, the load of soil and dead
+# weeds spilt on the ground. Same foot and collider.
+name: wheelbarrow-tipped
+description: A wheelbarrow tipped on its side, its load of soil and dead weeds spilt on the ground.
+cells: [1, 1]
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+materials:
+  soil:  {ramp: greenhouse-soil, bands: [-0.3, 0.2, 0.7]}
+  weed:  {ramp: tall_grass_dry, bands: [-0.2, 0.3, 0.7]}
+instances:
+  - foot: [11, 13]
+    box: null
+    parts:
+      - {name: spill, mat: soil, ellipsoid: {c: [0, 0, 0], r: [0.2, 0.12, 0.05]}, noise: {amp: 0.02, freq: 12}}
+      - {name: w1, mat: weed, ellipsoid: {c: [0.05, 0.02, 0.05], r: [0.06, 0.05, 0.04]}}
+  - {include: wheelbarrow.object.yaml, foot: [7, 14], seed: 3, tilt: [0, 70], pivot: [0, 0.25], sink: 0.02, scale: 0.92}

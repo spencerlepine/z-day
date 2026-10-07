@@ -1,0 +1,37 @@
+# Fuel farm dispensing stand (1x2, footprint the bottom row): a steel cabinet on a concrete plinth with a
+# round meter dial, a red emergency-stop, a black hose looped over a bracket and the nozzle hung on it,
+# a pipe riser behind with a red-wheeled gate valve.
+name: fuel-pump-stand
+description: A fuel farm dispensing stand, meter dial, hose looped over a bracket, a red valve wheel.
+cells: [1, 2]
+foot: [8, 29]
+box: [12, 6]
+shadow: {rx: 6, ry: 2.5}
+seed: 1
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+materials:
+  plinth: {ramp: jersey_barrier_concrete, bands: [-0.35, 0.05, 0.55]}
+  case:   {ramp: shipping-container-olive, bands: [-0.35, 0.05, 0.55]}
+  dial:   {ramp: picket-fence-paint, bands: [-0.35, 0.05, 0.55], priority: 2}
+  red:    {ramp: ambulance-stripe, bands: [-0.35, 0.05, 0.55], priority: 2}
+  hose:   {ramp: tank-wreck-char, bands: [-0.35, 0.05, 0.55], priority: 2}
+  steel:  {ramp: chain-link-steel, bands: [-0.35, 0.05, 0.55], priority: 2}
+groups:
+  base: {k: 0.0}
+  case: {k: 0.0, join: 0.0}
+  hose: {k: 0.0, join: 0.0}
+parts:
+  - {group: base, mat: plinth, box: {c: [0, 0.3, 0.05], half: [0.42, 0.28, 0.05]}}
+  - {group: base, mat: steel, cone: {a: [-0.25, 0.48, 0.1], b: [-0.25, 0.48, 1.0], r1: 0.05, r2: 0.05}}
+  - {group: base, mat: red, cone: {a: [-0.25, 0.4, 0.8], b: [-0.25, 0.37, 0.8], r1: 0.1, r2: 0.1}}
+  - name: case
+    group: case
+    mat: case
+    box: {c: [0.08, 0.28, 0.55], half: [0.24, 0.16, 0.45], radius: 0.02}
+    regions:
+      - {where: "(y < 0.15) & ((x - 0.08) ** 2 + (z - 0.75) ** 2 < 0.012)", mat: dial}
+      - {where: "(y < 0.15) & ((x - 0.18) ** 2 + (z - 0.45) ** 2 < 0.002)", mat: red}
+  - {group: hose, mat: steel, box: {c: [0.34, 0.28, 0.82], half: [0.04, 0.03, 0.03]}}
+  - {group: hose, mat: hose, cone: {a: [0.36, 0.22, 0.82], b: [0.4, 0.18, 0.35], r1: 0.03, r2: 0.03}}
+  - {group: hose, mat: hose, cone: {a: [0.4, 0.18, 0.35], b: [0.34, 0.14, 0.62], r1: 0.03, r2: 0.03}}
+  - {group: hose, mat: steel, box: {c: [0.32, 0.12, 0.66], half: [0.03, 0.03, 0.06]}}

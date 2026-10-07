@@ -1,0 +1,37 @@
+# birdbath knocked over (1x1): the pedestal snapped off at the knop, its stub still on the base, the
+# bowl lying tipped on the ground beside it, cracked, a few chips. Same cell, foot and collider.
+name: birdbath-toppled
+description: A toppled birdbath, the pedestal snapped off at the stub, the cracked bowl lying tipped on the ground.
+cells: [1, 1]
+foot: [8, 14]
+box: [6, 4]
+shadow: {rx: 6, ry: 2.5, dy: -1}
+seed: 2
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  stone: {ramp: crypt-limestone, bands: [-0.35, 0.05, 0.5]}
+  dark:  {ramp: stone, bands: [-0.2, 0.25, 0.7]}
+  moss:  {ramp: stone-wall-lichen, bands: [-0.2, 0.25, 0.7], priority: 1.5}
+  crack: {ramp: grave-pit, bands: [0.3, 0.7], priority: 2}
+
+groups:
+  base: {k: 0.02}
+  bowl: {k: 0.0, join: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  - {name: base, group: base, mat: stone, box: {c: [-0.12, 0.28, 0.05], half: [0.13, 0.12, 0.05], radius: 0.02}, regions: [{where: "z < 0.03", mat: dark}]}
+  - {name: stem, group: base, mat: stone, cone: {a: [-0.12, 0.28, 0.08], b: [-0.12, 0.28, 0.24], r1: 0.075, r2: 0.06},
+     regions: [{where: "z > 0.21", mat: dark}, {where: "x > -0.08", mat: moss}]}
+  - name: bowl
+    group: bowl
+    mat: stone
+    rot: [-60, 0, 25]
+    ellipsoid: {c: [0.16, 0.06, 0.14], r: [0.26, 0.23, 0.09]}
+    regions:
+      - {where: "np.abs(x - 0.12 - 0.5 * (y - 0.06)) < 0.018", mat: crack}
+      - {where: "z < 0.06", mat: moss}
+  - {group: bowl, op: subtract, mat: stone, rot: [-60, 0, 25], ellipsoid: {c: [0.16, 0.12, 0.2], r: [0.2, 0.18, 0.08]}}
+  - {name: chip1, group: bits, mat: stone, ellipsoid: {c: [-0.3, 0.06, 0.03], r: [0.05, 0.04, 0.03]}}
+  - {name: chip2, group: bits, mat: dark, ellipsoid: {c: [0.05, 0.36, 0.02], r: [0.04, 0.03, 0.02]}}

@@ -1,0 +1,27 @@
+# A garden sundial (1x1): a square limestone baluster pedestal on a stepped base, a round bronze dial
+# plate gone verdigris on top with its triangular gnomon. Collides on the base.
+name: sundial
+description: A limestone baluster sundial with a verdigris bronze dial and gnomon.
+cells: [1, 1]
+foot: [8, 14]
+box: [8, 5]
+shadow: {rx: 6, ry: 2.5, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  stone: {ramp: crypt-limestone, bands: [-0.35, 0.05, 0.5]}
+  dark:  {ramp: stone, bands: [-0.2, 0.25, 0.7]}
+  moss:  {ramp: stone-wall-lichen, bands: [-0.2, 0.25, 0.7], priority: 1.5}
+  bronze: {ramp: crypt-verdigris, bands: [-0.2, 0.3, 0.7], priority: 2}
+
+groups:
+  ped: {k: 0.0}
+  dial: {k: 0.0, join: 0.0}
+
+parts:
+  - {name: base, group: ped, mat: stone, box: {c: [0, 0.22, 0.04], half: [0.2, 0.17, 0.04], radius: 0.01}, regions: [{where: "z < 0.03", mat: dark}]}
+  - {name: shaft, group: ped, mat: stone, box: {c: [0, 0.22, 0.27], half: [0.1, 0.08, 0.2], radius: 0.02}, regions: [{where: "x < -0.04", mat: moss}]}
+  - {name: cap, group: ped, mat: stone, box: {c: [0, 0.22, 0.49], half: [0.17, 0.14, 0.03], radius: 0.01}}
+  - {name: plate, group: dial, mat: bronze, cone: {a: [0, 0.22, 0.52], b: [0, 0.22, 0.53], r1: 0.13, r2: 0.13}}
+  - {name: gnomon, group: dial, mat: bronze, box: {c: [0, 0.22, 0.6], half: [0.012, 0.09, 0.05]}, rot: [30, 0, 0]}

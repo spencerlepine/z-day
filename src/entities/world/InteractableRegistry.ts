@@ -62,6 +62,31 @@ export enum InteractableType {
   /** A boarded-up old mine adit in the woods, the way down into the mine (`hatchType`). As CELLAR_HATCH. */
   MINE_ADIT = 'mine_adit',
   /**
+   * Vesper Mine's ways in on the overworld (models/mine-entrances/, `CONFIG.bunkers` 12 in tools/seed-map-generator).
+   * The portals are 2x2 (`tileWidth` / `tileHeight` 2, instance `width` 2: the bottom row is the door): the timber adit
+   * boarded up and the concrete adit's steel grate are opened by hand like CELLAR_HATCH; the caved portal's crawl gap is
+   * walked into. The shaft collar (2x2, flat) and the ground hatch (1x1) are opened by hand, then stepped onto.
+   */
+  MINE_PORTAL_TIMBER = 'mine_portal_timber',
+  MINE_PORTAL_CONCRETE = 'mine_portal_concrete',
+  MINE_PORTAL_CAVED = 'mine_portal_caved',
+  MINE_SHAFT_COLLAR = 'mine_shaft_collar',
+  MINE_GROUND_HATCH = 'mine_ground_hatch',
+  /** A timber ladder bolted up a one-row ledge face (1x2). Walked into; not placed by the generator yet. */
+  MINE_CLIFF_LADDER = 'mine_cliff_ladder',
+  /**
+   * The mine levels' links (models/mine-links/, `CONFIG.interiors.levels` links `mine-*`). MINE_LADDER_UP and
+   * MINE_CAGE_GATE stand in a north-wall slot two cells tall (`tileHeight` 2, the link on the slot's lower cell); the
+   * ladder is walked into, the cage's gate slid up by hand first. MINE_LADDER_HOLE (a grated hole) and MINE_WINZE_HATCH
+   * are opened by hand like TRAPDOOR; MINE_ORE_PASS and MINE_ROPE_DESCENT are open holes, walked onto like FLOOR_HOLE.
+   */
+  MINE_LADDER_UP = 'mine_ladder_up',
+  MINE_CAGE_GATE = 'mine_cage_gate',
+  MINE_LADDER_HOLE = 'mine_ladder_hole',
+  MINE_WINZE_HATCH = 'mine_winze_hatch',
+  MINE_ORE_PASS = 'mine_ore_pass',
+  MINE_ROPE_DESCENT = 'mine_rope_descent',
+  /**
    * MULTI-LEVEL vertical links between an interior and the level above or below it (`CONFIG.interiors.levels`
    * in tools/seed-map-generator), each level its own nested map. TRAPDOOR is a plank hatch in an interior
    * floor, opened by hand like CELLAR_HATCH; the rest are walked onto / into like BUNKER_LADDER.
@@ -509,6 +534,216 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
       [MapObjectState.DAMAGED]: 'mine-adit-open',
     },
     fallbackColor: { intact: 0x5a4a3a, damaged: 0x16161c },
+    tileHeight: 1,
+    interactSound: '/sfx/world/wood-break.ogg',
+  },
+  /** Vesper Mine's timber adit (models/mine-entrances/): 2x2, the boards pried off the portal, then walked into. */
+  [InteractableType.MINE_PORTAL_TIMBER]: {
+    type: InteractableType.MINE_PORTAL_TIMBER,
+    durability: 1,
+    minState: MapObjectState.DAMAGED,
+    destroyedBehavior: DestroyedBehavior.PERSIST,
+    removesColliderOnDamage: true,
+    interactAction: InteractAction.ATTACK,
+    hintLabel: 'to pry open',
+    highlight: true,
+    sprites: {
+      [MapObjectState.INTACT]: 'mine-portal-timber-boarded',
+      [MapObjectState.DAMAGED]: 'mine-portal-timber-open',
+    },
+    fallbackColor: { intact: 0x5a4a3a, damaged: 0x16161c },
+    tileHeight: 2,
+    tileWidth: 2,
+    interactSound: '/sfx/world/wood-break.ogg',
+  },
+  /** The later concrete adit: 2x2, its rusted steel grate door forced and swung wide. */
+  [InteractableType.MINE_PORTAL_CONCRETE]: {
+    type: InteractableType.MINE_PORTAL_CONCRETE,
+    durability: 1,
+    minState: MapObjectState.DAMAGED,
+    destroyedBehavior: DestroyedBehavior.PERSIST,
+    removesColliderOnDamage: true,
+    interactAction: InteractAction.ATTACK,
+    hintLabel: 'to force open',
+    highlight: true,
+    sprites: {
+      [MapObjectState.INTACT]: 'mine-portal-concrete-closed',
+      [MapObjectState.DAMAGED]: 'mine-portal-concrete-open',
+    },
+    fallbackColor: { intact: 0x5c5a56, damaged: 0x16161c },
+    tileHeight: 2,
+    tileWidth: 2,
+    interactSound: '/sfx/world/door-metal.ogg',
+  },
+  /** The caved portal's low crawl gap through the rubble: 2x2, walked into. */
+  [InteractableType.MINE_PORTAL_CAVED]: {
+    type: InteractableType.MINE_PORTAL_CAVED,
+    durability: 1,
+    minState: MapObjectState.INTACT,
+    destroyedBehavior: DestroyedBehavior.PERSIST,
+    alwaysOpen: true,
+    sprites: {
+      [MapObjectState.INTACT]: 'mine-portal-caved',
+      [MapObjectState.DAMAGED]: 'mine-portal-caved',
+    },
+    fallbackColor: { intact: 0x4a3c2c, damaged: 0x4a3c2c },
+    tileHeight: 2,
+    tileWidth: 2,
+    interactSound: '/sfx/footsteps/dirt.ogg',
+  },
+  /** The open shaft collar: 2x2 and flat, its planks heaved off, then the shaft stepped into (down to the ore workings). */
+  [InteractableType.MINE_SHAFT_COLLAR]: {
+    type: InteractableType.MINE_SHAFT_COLLAR,
+    durability: 1,
+    minState: MapObjectState.DAMAGED,
+    destroyedBehavior: DestroyedBehavior.PERSIST,
+    removesColliderOnDamage: true,
+    interactAction: InteractAction.ATTACK,
+    hintLabel: 'to open',
+    highlight: true,
+    flat: true,
+    sprites: {
+      [MapObjectState.INTACT]: 'mine-shaft-collar-capped',
+      [MapObjectState.DAMAGED]: 'mine-shaft-collar-open',
+    },
+    fallbackColor: { intact: 0x5a4a3a, damaged: 0x16161c },
+    tileHeight: 2,
+    tileWidth: 2,
+    interactSound: '/sfx/world/wood-break.ogg',
+  },
+  /** A padlocked plank hatch in a fieldstone kerb: CELLAR_HATCH for the mine. */
+  [InteractableType.MINE_GROUND_HATCH]: {
+    type: InteractableType.MINE_GROUND_HATCH,
+    durability: 1,
+    minState: MapObjectState.DAMAGED,
+    destroyedBehavior: DestroyedBehavior.PERSIST,
+    removesColliderOnDamage: true,
+    interactAction: InteractAction.ATTACK,
+    hintLabel: 'to open',
+    highlight: true,
+    flat: true,
+    sprites: {
+      [MapObjectState.INTACT]: 'mine-ground-hatch-closed',
+      [MapObjectState.DAMAGED]: 'mine-ground-hatch-open',
+    },
+    fallbackColor: { intact: 0x5a4a3a, damaged: 0x16161c },
+    tileHeight: 1,
+    interactSound: '/sfx/world/wood-break.ogg',
+  },
+  [InteractableType.MINE_CLIFF_LADDER]: {
+    type: InteractableType.MINE_CLIFF_LADDER,
+    durability: 1,
+    minState: MapObjectState.INTACT,
+    destroyedBehavior: DestroyedBehavior.PERSIST,
+    alwaysOpen: true,
+    sprites: {
+      [MapObjectState.INTACT]: 'mine-cliff-ladder',
+      [MapObjectState.DAMAGED]: 'mine-cliff-ladder',
+    },
+    fallbackColor: { intact: 0x6a5a44, damaged: 0x6a5a44 },
+    tileHeight: 2,
+    interactSound: '/sfx/world/wood-break.ogg',
+  },
+  /** The timber mine ladder up, two cells tall in a north-wall slot (its link the slot's lower cell): LADDER_UP for the mine. */
+  [InteractableType.MINE_LADDER_UP]: {
+    type: InteractableType.MINE_LADDER_UP,
+    durability: 1,
+    minState: MapObjectState.INTACT,
+    destroyedBehavior: DestroyedBehavior.PERSIST,
+    alwaysOpen: true,
+    sprites: {
+      [MapObjectState.INTACT]: 'mine-ladder-up',
+      [MapObjectState.DAMAGED]: 'mine-ladder-up',
+    },
+    fallbackColor: { intact: 0x6a5a44, damaged: 0x6a5a44 },
+    tileHeight: 2,
+    interactSound: '/sfx/world/wood-break.ogg',
+  },
+  /** The cage's shaft gate at the bottom of the headframe's shaft, two cells tall in a north-wall slot: slid up by hand, then the cage walked into. */
+  [InteractableType.MINE_CAGE_GATE]: {
+    type: InteractableType.MINE_CAGE_GATE,
+    durability: 1,
+    minState: MapObjectState.DAMAGED,
+    destroyedBehavior: DestroyedBehavior.PERSIST,
+    removesColliderOnDamage: true,
+    interactAction: InteractAction.ATTACK,
+    hintLabel: 'to open',
+    highlight: true,
+    sprites: {
+      [MapObjectState.INTACT]: 'mine-cage-gate-closed',
+      [MapObjectState.DAMAGED]: 'mine-cage-gate-open',
+    },
+    fallbackColor: { intact: 0x5a4a3a, damaged: 0x2a2a2e },
+    tileHeight: 2,
+    interactSound: '/sfx/world/door-metal.ogg',
+  },
+  /** A grated ladder hole in the rock floor: the grate lifted off, then the ladder stepped onto. */
+  [InteractableType.MINE_LADDER_HOLE]: {
+    type: InteractableType.MINE_LADDER_HOLE,
+    durability: 1,
+    minState: MapObjectState.DAMAGED,
+    destroyedBehavior: DestroyedBehavior.PERSIST,
+    removesColliderOnDamage: true,
+    interactAction: InteractAction.ATTACK,
+    hintLabel: 'to open',
+    highlight: true,
+    flat: true,
+    sprites: {
+      [MapObjectState.INTACT]: 'mine-ladder-hole-grated',
+      [MapObjectState.DAMAGED]: 'mine-ladder-hole',
+    },
+    fallbackColor: { intact: 0x44341e, damaged: 0x16161c },
+    tileHeight: 1,
+    interactSound: '/sfx/world/door-metal.ogg',
+  },
+  /** An iron-strapped winze hatch: heaved over, then the ladder down stepped onto (L1's goes straight down to the flooded deep). */
+  [InteractableType.MINE_WINZE_HATCH]: {
+    type: InteractableType.MINE_WINZE_HATCH,
+    durability: 1,
+    minState: MapObjectState.DAMAGED,
+    destroyedBehavior: DestroyedBehavior.PERSIST,
+    removesColliderOnDamage: true,
+    interactAction: InteractAction.ATTACK,
+    hintLabel: 'to open',
+    highlight: true,
+    flat: true,
+    sprites: {
+      [MapObjectState.INTACT]: 'mine-winze-hatch-closed',
+      [MapObjectState.DAMAGED]: 'mine-winze-hatch-open',
+    },
+    fallbackColor: { intact: 0x5a4a3a, damaged: 0x16161c },
+    tileHeight: 1,
+    interactSound: '/sfx/world/wood-break.ogg',
+  },
+  /** A sheer ore chute in the floor: stepping in drops the player to the level below, like FLOOR_HOLE. */
+  [InteractableType.MINE_ORE_PASS]: {
+    type: InteractableType.MINE_ORE_PASS,
+    durability: 1,
+    minState: MapObjectState.INTACT,
+    destroyedBehavior: DestroyedBehavior.PERSIST,
+    alwaysOpen: true,
+    flat: true,
+    sprites: {
+      [MapObjectState.INTACT]: 'mine-ore-pass',
+      [MapObjectState.DAMAGED]: 'mine-ore-pass',
+    },
+    fallbackColor: { intact: 0x16161c, damaged: 0x16161c },
+    tileHeight: 1,
+    interactSound: '/sfx/world/wood-break.ogg',
+  },
+  /** A rope tied off at a hole's lip, down into the Motherlode: walked onto, like FLOOR_HOLE. */
+  [InteractableType.MINE_ROPE_DESCENT]: {
+    type: InteractableType.MINE_ROPE_DESCENT,
+    durability: 1,
+    minState: MapObjectState.INTACT,
+    destroyedBehavior: DestroyedBehavior.PERSIST,
+    alwaysOpen: true,
+    flat: true,
+    sprites: {
+      [MapObjectState.INTACT]: 'mine-rope-descent',
+      [MapObjectState.DAMAGED]: 'mine-rope-descent',
+    },
+    fallbackColor: { intact: 0x16161c, damaged: 0x16161c },
     tileHeight: 1,
     interactSound: '/sfx/world/wood-break.ogg',
   },

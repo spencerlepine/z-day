@@ -1,0 +1,56 @@
+# raised-bed dug over (2x2): the same brick bed, foot and collider; someone turned the soil looking for
+# something to eat: fresh dark heaps, uprooted weeds tossed on the coping, a spade left standing in it,
+# a chunk of the coping knocked off.
+name: raised-bed-dug
+description: A brick-edged raised bed dug over into dark heaps, uprooted weeds tossed aside, a spade left in it.
+cells: [2, 2]
+foot: [16, 30]
+box: [28, 22]
+shadow: {rx: 15, ry: 9, dy: -9}
+seed: 3
+render: {margin: 1, depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.8, threshold: 0.3}}
+
+materials:
+  brick: {ramp: ruin-brick, bands: [-0.3, 0.15, 0.6]}
+  mortar: {ramp: ruin-dust, bands: [-0.2, 0.3, 0.7], priority: 1.5}
+  cope:  {ramp: crypt-limestone, bands: [-0.35, 0.05, 0.5]}
+  soil:  {ramp: greenhouse-soil, bands: [-0.3, 0.2, 0.7]}
+  weed:  {ramp: tall_grass_blade, bands: [-0.25, 0.15, 0.6]}
+  dock:  {ramp: bramble_leaf, bands: [-0.25, 0.15, 0.6]}
+  stalk: {ramp: tall_grass_dry, bands: [-0.2, 0.3, 0.7], priority: 2}
+  heap:  {ramp: grave-earth, bands: [-0.3, 0.15, 0.6]}
+  handle: {ramp: farm-fence-plank, bands: [-0.3, 0.2, 0.6], priority: 2}
+  steel: {ramp: trash-can-steel, bands: [-0.3, 0.2, 0.7], priority: 2}
+  head:  {ramp: bush_dead_leaf, bands: [-0.2, 0.3, 0.7, 0.84], priority: 2}
+
+groups:
+  bed: {k: 0.0}
+  plants: {k: 0.03, join: 0.0}
+  stalks: {k: 0.01, join: 0.0}
+  tool: {k: 0.0, join: 0.0}
+
+parts:
+  - name: wall
+    group: bed
+    mat: brick
+    box: {c: [0, 1.0, 0.18], half: [0.9, 0.92, 0.18]}
+    regions:
+      - {where: "(np.abs((z % 0.09) - 0.045) > 0.037) | (np.abs(((x + 0.5 * np.floor(z / 0.09) * 0.2) % 0.2) - 0.1) > 0.092)", mat: mortar}
+      - {where: "(np.abs(x) < 0.83) & (np.abs(y - 1.0) < 0.85)", mat: soil}
+  - {name: coping, group: bed, mat: cope, box: {c: [0, 1.0, 0.39], half: [0.94, 0.96, 0.03], radius: 0.01},
+     regions: [{where: "(np.abs(x) < 0.83) & (np.abs(y - 1.0) < 0.85)", mat: soil}]}
+  - {group: bed, op: subtract, mat: brick, box: {c: [0, 1.0, 0.5], half: [0.82, 0.84, 0.14]}}
+  - scatter: {count: 9, within: {c: [0, 1.0, 0.38], r: [0.76, 0.76, 0.06]}, shell: 0.3, size: [0.13, 0.18], seed: 4}
+    group: plants
+    mat: heap
+    noise: {amp: 0.03, freq: 10}
+  - scatter: {count: 4, within: {c: [0.1, 1.0, 0.45], r: [0.7, 0.7, 0.05]}, shell: 0.3, size: [0.08, 0.11], seed: 5}
+    group: plants
+    mat: weed
+    noise: {amp: 0.025, freq: 11}
+  - {name: pulled1, group: stalks, mat: weed, ellipsoid: {c: [-0.6, 0.1, 0.45], r: [0.16, 0.06, 0.05]}, noise: {amp: 0.02, freq: 12}}
+  - {name: pulled2, group: stalks, mat: dock, ellipsoid: {c: [0.7, 0.4, 0.46], r: [0.06, 0.15, 0.05]}, noise: {amp: 0.02, freq: 12}}
+  - {name: shaft, group: tool, mat: handle, cone: {a: [0.25, 1.15, 0.38], b: [0.32, 1.1, 1.05], r1: 0.035, r2: 0.035}}
+  - {name: grip, group: tool, mat: handle, box: {c: [0.32, 1.1, 1.08], half: [0.08, 0.03, 0.025]}}
+  - {name: blade, group: tool, mat: steel, box: {c: [0.24, 1.15, 0.38], half: [0.08, 0.02, 0.07]}}
+  - {group: bed, op: subtract, mat: cope, box: {c: [-0.75, 0.04, 0.4], half: [0.14, 0.08, 0.06]}}

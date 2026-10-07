@@ -1,0 +1,8 @@
+# Box truck, north-south (2x5 cells), cab south: box-truck-horizontal spun `turn: -90` about
+# `pivot: [0.8, 1.55]`, so it spans x -0.75..0.75 m, y 0..4.7 m north of the foot (the front bumper).
+name: box-truck-vertical
+description: An abandoned delivery box truck, north-south, cab south, grimy white cargo box.
+cells: [2, 5]
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+instances:
+  - {include: box-truck-horizontal.object.yaml, foot: [16, 78], seed: 1, turn: -90, pivot: [0.8, 1.55], box: [24, 43], shadow: {rx: 12, ry: 21, dy: -21}}

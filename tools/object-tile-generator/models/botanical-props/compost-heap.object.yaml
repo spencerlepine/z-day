@@ -1,0 +1,42 @@
+# A gardeners' compost heap (2x1) in a three-sided bay of grey pallet boards: a rotting mound of dark
+# compost, dead leaves and clippings slumped out of the open front, a garden fork stuck in the top.
+# Collides on the heap.
+name: compost-heap
+description: A rotting compost heap in a grey pallet-board bay, dead leaves on top, a garden fork stuck in it.
+cells: [2, 1]
+foot: [16, 15]
+box: [28, 6]
+shadow: {rx: 14, ry: 3, dy: -2}
+seed: 1
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.8, threshold: 0.3}}
+
+materials:
+  board: {ramp: dead_wood, bands: [-0.3, 0.2, 0.6]}
+  gap:   {ramp: grave-pit, bands: [0.3, 0.7]}
+  rot:   {ramp: greenhouse-soil, bands: [-0.3, 0.2, 0.7]}
+  leaf:  {ramp: bush_dead_leaf, bands: [-0.2, 0.2, 0.55, 0.85]}
+  straw: {ramp: tall_grass_dry, bands: [-0.2, 0.3, 0.7]}
+  steel: {ramp: trash-can-steel, bands: [-0.3, 0.2, 0.7], priority: 2}
+  handle: {ramp: farm-fence-plank, bands: [-0.3, 0.2, 0.6], priority: 2}
+
+groups:
+  bay: {k: 0.0}
+  heap: {k: 0.05, join: 0.0}
+  bits: {k: 0.02, join: 0.0}
+  fork: {k: 0.0, join: 0.0}
+
+parts:
+  - {name: back, group: bay, mat: board, box: {c: [0, 0.48, 0.25], half: [0.8, 0.03, 0.25]}, regions: [{where: "np.abs((z % 0.12) - 0.06) < 0.012", mat: gap}]}
+  - {name: west, group: bay, mat: board, box: {c: [-0.78, 0.28, 0.2], half: [0.03, 0.22, 0.2]}, regions: [{where: "np.abs((z % 0.12) - 0.06) < 0.012", mat: gap}]}
+  - {name: east, group: bay, mat: board, box: {c: [0.78, 0.28, 0.2], half: [0.03, 0.22, 0.2]}, regions: [{where: "np.abs((z % 0.12) - 0.06) < 0.012", mat: gap}]}
+  - {name: mound, group: heap, mat: rot, ellipsoid: {c: [0, 0.3, 0.0], r: [0.72, 0.27, 0.36]}, noise: {amp: 0.04, freq: 9}}
+  - {name: slump, group: heap, mat: rot, ellipsoid: {c: [0.2, 0.14, 0.0], r: [0.4, 0.12, 0.14]}, noise: {amp: 0.03, freq: 10}}
+  - scatter: {count: 10, within: {c: [0, 0.28, 0.25], r: [0.64, 0.26, 0.14]}, shell: 0.6, size: [0.06, 0.09], zmin: 0.2, seed: 2}
+    group: bits
+    mat: leaf
+  - scatter: {count: 5, within: {c: [0, 0.2, 0.2], r: [0.62, 0.2, 0.14]}, shell: 0.7, size: [0.05, 0.07], zmin: 0.0, seed: 3}
+    group: bits
+    mat: straw
+  - {name: tines, group: fork, mat: steel, box: {c: [0.3, 0.3, 0.38], half: [0.06, 0.012, 0.08]}}
+  - {name: shaft, group: fork, mat: handle, cone: {a: [0.3, 0.3, 0.44], b: [0.4, 0.33, 0.76], r1: 0.028, r2: 0.028}}
+  - {name: grip, group: fork, mat: handle, box: {c: [0.4, 0.33, 0.78], half: [0.06, 0.02, 0.02]}}

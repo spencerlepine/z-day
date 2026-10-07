@@ -1,0 +1,54 @@
+# Jet engine on a transport stand (2x2): a grey turbofan pulled for overhaul, lying on its yellow
+# transport cradle with casters, its intake facing south — dull alloy cowl with a polished lip, the
+# fan's dark blades round a spinner — the exhaust cone north, a red REMOVE BEFORE FLIGHT tag hanging off
+# the cowl. Hangar floor. Collides on the cradle. Base for jet-engine-stand-stripped.
+name: jet-engine-stand
+description: A grey turbofan engine on a yellow transport cradle, intake south showing its fan blades, exhaust north, a red tag on the cowl.
+cells: [2, 2]
+foot: [16, 30]
+box: [24, 14]
+shadow: {rx: 13, ry: 4, dy: -6}
+seed: 1
+render: {margin: 1, depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  cradle: {ramp: power-drum-yellow, bands: [-0.3, 0.1, 0.6]}
+  wheel:  {ramp: tire-single-rubber, bands: [-0.3, 0.2, 0.7], priority: 2}
+  cowl:   {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7]}
+  lip:    {ramp: payphone-steel, bands: [0.0, 0.4, 0.8], priority: 2}
+  fan:    {ramp: tank-wreck-char, bands: [-0.3, 0.2, 0.7], priority: 3}
+  blade:  {ramp: tank-wreck-char, bands: [0.4, 0.8, 1.2], priority: 4}
+  spin:   {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 5}
+  core:   {ramp: tank-wreck-char, bands: [-0.3, 0.2, 0.7]}
+  tag:    {ramp: city_sign_red, bands: [-0.3, 0.15, 0.6], priority: 4}
+
+groups:
+  cradle: {k: 0.0}
+  engine: {k: 0.02, join: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  # the cradle: two long rails, cross members, saddles, casters
+  - {group: cradle, mat: cradle, box: {c: [-0.45, 0.8, 0.14], half: [0.05, 0.68, 0.05]}}
+  - {group: cradle, mat: cradle, box: {c: [0.45, 0.8, 0.14], half: [0.05, 0.68, 0.05]}}
+  - {group: cradle, mat: cradle, box: {c: [0, 0.25, 0.14], half: [0.5, 0.05, 0.05]}}
+  - {group: cradle, mat: cradle, box: {c: [0, 1.35, 0.14], half: [0.5, 0.05, 0.05]}}
+  - {group: cradle, mat: cradle, box: {c: [-0.32, 0.55, 0.24], half: [0.04, 0.05, 0.1]}}
+  - {group: cradle, mat: cradle, box: {c: [0.32, 0.55, 0.24], half: [0.04, 0.05, 0.1]}}
+  - {group: cradle, mat: cradle, box: {c: [-0.28, 1.1, 0.24], half: [0.04, 0.05, 0.1]}}
+  - {group: cradle, mat: cradle, box: {c: [0.28, 1.1, 0.24], half: [0.04, 0.05, 0.1]}}
+  - {group: cradle, mat: wheel, ellipsoid: {c: [-0.45, 0.2, 0.05], r: [0.03, 0.05, 0.05]}}
+  - {group: cradle, mat: wheel, ellipsoid: {c: [0.45, 0.2, 0.05], r: [0.03, 0.05, 0.05]}}
+  - {group: cradle, mat: wheel, ellipsoid: {c: [-0.45, 1.4, 0.05], r: [0.03, 0.05, 0.05]}}
+  - {group: cradle, mat: wheel, ellipsoid: {c: [0.45, 1.4, 0.05], r: [0.03, 0.05, 0.05]}}
+  # the engine along y, intake south
+  - {group: engine, mat: cowl, cone: {a: [0, 0.45, 0.62], b: [0, 1.05, 0.6], r1: 0.36, r2: 0.33}}
+  - {group: engine, mat: core, cone: {a: [0, 1.05, 0.6], b: [0, 1.4, 0.58], r1: 0.27, r2: 0.16}}
+  - group: bits
+    mat: lip
+    ellipsoid: {c: [0, 0.09, 0.62], r: [0.36, 0.05, 0.36]}
+    regions:
+      - {where: "(x ** 2 + (z - 0.62) ** 2) < 0.085", mat: fan}
+      - {where: "((x ** 2 + (z - 0.62) ** 2) < 0.085) & (np.abs(np.sin(np.arctan2(z - 0.62, x) * 7.0)) < 0.35)", mat: blade}
+      - {where: "(x ** 2 + (z - 0.62) ** 2) < 0.006", mat: spin}
+  - {group: bits, mat: tag, box: {c: [0.3, 0.42, 0.5], half: [0.012, 0.04, 0.07]}}

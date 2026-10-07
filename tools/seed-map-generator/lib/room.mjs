@@ -521,7 +521,9 @@ function buildRoom(roomConfig, allRooms, roomIdx, connections, interiorBudget, b
   const keepClear = [{ x: spawnX, y: spawnY, r: 2 }, ...(boss ? [{ x: boss.x, y: boss.y, r: 2 }] : [])];
   // An opening's corridor, trail and arrival are already occupied, so its trigger needs nothing here.
   for (const it of interactables) {
-    if (it.width) continue;
+    if (it.type === 'area_exit') continue;
+    // A 2-wide mine portal keeps clear round both its cells.
+    for (let k = 1; k < (it.width ?? 1); k++) keepClear.push({ x: it.x + k, y: it.y, r: 2 }, { x: it.x + k, y: it.y + 2, r: 2 });
     keepClear.push({ x: it.x, y: it.y, r: it.destination ? 2 : 1 });
     if (it.destination) keepClear.push({ x: it.x, y: it.y + 2, r: 2 });
   }

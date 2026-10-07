@@ -1,0 +1,65 @@
+# Wrecked commuter jet, tail section, east-west (6x5 cells), nose east: the aft of the three broken
+# sections (see airliner-nose-section-horizontal for the shared origin: the fuselage's south flank
+# on the ground, axis y 0.95, z 0.95). Torn open at the front on the dark cabin, the tail cone
+# sweeping up to the west, a tall swept fin in the navy livery with a faded white stripe, the north
+# tailplane, the south one torn off. Collides on the fuselage footprint.
+name: airliner-tail-section-horizontal
+description: The broken-off tail section of a wrecked commuter jet, east-west, a tall navy fin over a torn cabin end.
+cells: [6, 5]
+foot: [48, 78]
+box: [84, 16]
+shadow: {rx: 40, ry: 8, dy: -9}
+seed: 3
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  skin:   {ramp: af-jet-white, bands: [-0.25, 0.3, 0.72]}
+  cheat:  {ramp: af-jet-cheat, bands: [-0.3, 0.1, 0.6], priority: 1.6}
+  livery: {ramp: af-jet-cheat, bands: [-0.3, 0.15, 0.65]}
+  glass:  {ramp: garage-glass, bands: [-0.3, 0.2, 0.7], priority: 2}
+  hold:   {ramp: haunted-crypt-hole, bands: [-0.2, 0.5], priority: 1.8}
+  floor:  {ramp: train-bogie, bands: [-0.3, 0.2, 0.7]}
+  seat:   {ramp: af-seat, bands: [-0.3, 0.2, 0.7]}
+  rust:   {ramp: lamp_post_rust, bands: [-0.3, 0.1, 0.6], priority: 1.7}
+  wing:   {ramp: af-alu, bands: [-0.3, 0.15, 0.65]}
+  white:  {ramp: af-jet-white, bands: [-0.25, 0.3, 0.72], priority: 1.6}
+
+groups:
+  hull: {k: 0.1}
+  inside: {k: 0.0, join: 0.0}
+  fin: {k: 0.02, join: 0.03}
+
+parts:
+  - name: barrel
+    group: hull
+    mat: skin
+    cone: {a: [3.1, 0.95, 0.95], b: [-0.6, 0.95, 0.98], r1: 0.95, r2: 0.9}
+    regions:
+      - {where: "((y - 0.95)**2 + (z - 0.95)**2) < 0.80", mat: hold}
+      - {where: "(y < 0.5) & (z > 1.12) & (z < 1.3) & (abs(((x + 20.0) % 0.42) - 0.21) < 0.08) & (x > 0.2)", mat: glass}
+      - {where: "(y < 0.6) & (z > 0.86) & (z < 1.02)", mat: cheat}
+      - {where: "(z < 0.25)", mat: rust}
+  - name: tail-cone
+    group: hull
+    mat: skin
+    cone: {a: [-0.5, 0.95, 0.98], b: [-2.65, 0.95, 1.45], r1: 0.9, r2: 0.22}
+    regions:
+      - {where: "(y < 0.6) & (z > 0.95) & (z < 1.12) & (x > -1.6)", mat: cheat}
+  - {name: tear, group: hull, mat: skin, op: subtract, box: {c: [3.3, 0.95, 0.95], half: [0.75, 1.3, 1.3]}, noise: {amp: 0.16, freq: 4.5, seed: 6}}
+  - {name: hollow, group: hull, mat: skin, op: subtract, cone: {a: [3.4, 0.95, 1.0], b: [1.4, 0.95, 1.0], r1: 0.84, r2: 0.84}}
+  - {name: gash, group: hull, mat: skin, op: subtract, ellipsoid: {c: [2.65, 1.05, 1.95], r: [0.85, 0.85, 0.6]}, noise: {amp: 0.12, freq: 5.0, seed: 10}}
+  - {group: inside, mat: floor, box: {c: [2.1, 0.95, 0.42], half: [0.6, 0.78, 0.04]}}
+  - {group: inside, mat: seat, box: {c: [2.1, 0.62, 0.62], half: [0.14, 0.24, 0.17], radius: 0.03}}
+  - {group: inside, mat: seat, box: {c: [2.1, 1.3, 0.62], half: [0.14, 0.24, 0.17], radius: 0.03}}
+  # the fin: a swept slab on the tail cone, navy livery with a white band
+  - name: fin
+    group: fin
+    mat: livery
+    rot: [30, 0, 0]
+    box: {c: [-1.75, 0.95, 2.45], half: [0.62, 0.07, 1.05], radius: 0.03}
+    regions:
+      - {where: "(z > 2.3) & (z < 2.55)", mat: white}
+  - {name: fin-root, group: fin, mat: livery, rot: [30, 0, 0], box: {c: [-1.35, 0.95, 1.65], half: [0.85, 0.08, 0.35], radius: 0.03}}
+  # north tailplane, the south one torn off
+  - {name: tailplane, group: fin, mat: wing, rot: [0, 30, 0], box: {c: [-2.05, 2.25, 1.35], half: [0.4, 1.05, 0.05], radius: 0.02}}
+  - {name: tailplane-stub, group: fin, mat: wing, box: {c: [-2.0, 0.15, 1.35], half: [0.3, 0.2, 0.05]}, noise: {amp: 0.04, freq: 8.0, seed: 4}}

@@ -1,0 +1,233 @@
+# The aisle endcap (1x2): the south end of a supermarket aisle, a promo display of stacked tin pyramids
+# on three shelves under a red SALE header. Collides on its footprint (bottom row).
+name: gondola-endcap
+description: An aisle endcap display, pyramids of tins stacked on three shelves under a red sale header.
+cells: [1, 2]
+foot: [8, 29]
+box: [14, 8]
+shadow: {rx: 7, ry: 2, dy: -2}
+seed: 1
+render:
+  margin: 1
+  depth_jump: 0.2
+  inner_lines: selout
+  ao: {strength: 0.6, threshold: 0.3}
+materials:
+  back:
+    ramp: retail-gondola
+    bands: [-0.8, -0.72, -0.5]
+    priority: 1
+  frame:
+    ramp: retail-gondola
+    bands: &id001 [-0.3, 0.2, 0.7]
+  green:
+    ramp: cellar-jar-pickle
+    bands: *id001
+    priority: 2
+  kick:
+    ramp: trash-can-bag
+    bands: *id001
+    priority: 2
+  red:
+    ramp: fire-hydrant-red
+    bands: *id001
+    priority: 2
+  tag:
+    ramp: fire-hydrant-yellow
+    bands: [0.2, 0.6, 1.0]
+    priority: 3
+  tin:
+    ramp: trash-can-steel
+    bands: *id001
+    priority: 2
+  yellow:
+    ramp: fire-hydrant-yellow
+    bands: *id001
+    priority: 2
+groups:
+  shelf: {k: 0.0}
+  goods: {k: 0.0, join: 0.0}
+parts:
+- group: shelf
+  mat: kick
+  box:
+    c: [0, 0.3, 0.05]
+    half: [0.42, 0.24, 0.05]
+- group: shelf
+  mat: back
+  box:
+    c: [0, 0.48, 0.7]
+    half: [0.42, 0.04, 0.64]
+- group: shelf
+  mat: frame
+  box:
+    c: [-0.42, 0.3, 0.68]
+    half: [0.035, 0.22, 0.68]
+- group: shelf
+  mat: frame
+  box:
+    c: [0.42, 0.3, 0.68]
+    half: [0.035, 0.22, 0.68]
+- group: shelf
+  mat: frame
+  box:
+    c: [0, 0.27, 0.12]
+    half: [0.39999999999999997, 0.2, 0.02]
+  regions:
+  - {where: y < 0.1, mat: tag}
+- group: shelf
+  mat: frame
+  box:
+    c: [0, 0.27, 0.52]
+    half: [0.39999999999999997, 0.2, 0.02]
+  regions:
+  - {where: y < 0.1, mat: tag}
+- group: shelf
+  mat: frame
+  box:
+    c: [0, 0.27, 0.92]
+    half: [0.39999999999999997, 0.2, 0.02]
+  regions:
+  - {where: y < 0.1, mat: tag}
+- group: shelf
+  mat: red
+  box:
+    c: [0, 0.46, 1.36]
+    half: [0.42, 0.03, 0.1]
+  regions:
+  - {where: (z > 1.33) & (z < 1.39) & (abs(x) < 0.3) & ((x + 10) % 0.09 < 0.05), mat: tag}
+- group: goods
+  mat: tin
+  cone:
+    a: [-0.24, 0.22, 0.16]
+    b: [-0.24, 0.22, 0.26]
+    r1: 0.1
+    r2: 0.1
+  regions:
+  - {where: (z > 0.190) & (z < 0.230), mat: red}
+- group: goods
+  mat: tin
+  cone:
+    a: [0.0, 0.22, 0.16]
+    b: [0.0, 0.22, 0.26]
+    r1: 0.1
+    r2: 0.1
+  regions:
+  - {where: (z > 0.190) & (z < 0.230), mat: red}
+- group: goods
+  mat: tin
+  cone:
+    a: [0.24, 0.22, 0.16]
+    b: [0.24, 0.22, 0.26]
+    r1: 0.1
+    r2: 0.1
+  regions:
+  - {where: (z > 0.190) & (z < 0.230), mat: red}
+- group: goods
+  mat: tin
+  cone:
+    a: [-0.12, 0.22, 0.27]
+    b: [-0.12, 0.22, 0.37]
+    r1: 0.1
+    r2: 0.1
+  regions:
+  - {where: (z > 0.300) & (z < 0.340), mat: red}
+- group: goods
+  mat: tin
+  cone:
+    a: [0.12, 0.22, 0.27]
+    b: [0.12, 0.22, 0.37]
+    r1: 0.1
+    r2: 0.1
+  regions:
+  - {where: (z > 0.300) & (z < 0.340), mat: red}
+- group: goods
+  mat: tin
+  cone:
+    a: [-0.24, 0.22, 0.56]
+    b: [-0.24, 0.22, 0.66]
+    r1: 0.1
+    r2: 0.1
+  regions:
+  - {where: (z > 0.590) & (z < 0.630), mat: yellow}
+- group: goods
+  mat: tin
+  cone:
+    a: [0.0, 0.22, 0.56]
+    b: [0.0, 0.22, 0.66]
+    r1: 0.1
+    r2: 0.1
+  regions:
+  - {where: (z > 0.590) & (z < 0.630), mat: yellow}
+- group: goods
+  mat: tin
+  cone:
+    a: [0.24, 0.22, 0.56]
+    b: [0.24, 0.22, 0.66]
+    r1: 0.1
+    r2: 0.1
+  regions:
+  - {where: (z > 0.590) & (z < 0.630), mat: yellow}
+- group: goods
+  mat: tin
+  cone:
+    a: [-0.12, 0.22, 0.67]
+    b: [-0.12, 0.22, 0.77]
+    r1: 0.1
+    r2: 0.1
+  regions:
+  - {where: (z > 0.700) & (z < 0.740), mat: yellow}
+- group: goods
+  mat: tin
+  cone:
+    a: [0.12, 0.22, 0.67]
+    b: [0.12, 0.22, 0.77]
+    r1: 0.1
+    r2: 0.1
+  regions:
+  - {where: (z > 0.700) & (z < 0.740), mat: yellow}
+- group: goods
+  mat: tin
+  cone:
+    a: [-0.24, 0.22, 0.96]
+    b: [-0.24, 0.22, 1.06]
+    r1: 0.1
+    r2: 0.1
+  regions:
+  - {where: (z > 0.990) & (z < 1.030), mat: green}
+- group: goods
+  mat: tin
+  cone:
+    a: [0.0, 0.22, 0.96]
+    b: [0.0, 0.22, 1.06]
+    r1: 0.1
+    r2: 0.1
+  regions:
+  - {where: (z > 0.990) & (z < 1.030), mat: green}
+- group: goods
+  mat: tin
+  cone:
+    a: [0.24, 0.22, 0.96]
+    b: [0.24, 0.22, 1.06]
+    r1: 0.1
+    r2: 0.1
+  regions:
+  - {where: (z > 0.990) & (z < 1.030), mat: green}
+- group: goods
+  mat: tin
+  cone:
+    a: [-0.12, 0.22, 1.07]
+    b: [-0.12, 0.22, 1.1700000000000002]
+    r1: 0.1
+    r2: 0.1
+  regions:
+  - {where: (z > 1.100) & (z < 1.140), mat: green}
+- group: goods
+  mat: tin
+  cone:
+    a: [0.12, 0.22, 1.07]
+    b: [0.12, 0.22, 1.1700000000000002]
+    r1: 0.1
+    r2: 0.1
+  regions:
+  - {where: (z > 1.100) & (z < 1.140), mat: green}

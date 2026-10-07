@@ -1,0 +1,17 @@
+# Burnt-out box truck, east-west: box-truck-horizontal (same geometry, origin, collider) gutted by fire.
+name: box-truck-burnt-horizontal
+description: A burnt-out delivery box truck, east-west, box sooted black, cab rusted, on its rims.
+cells: [5, 3]
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+materials:
+  box:    {ramp: tank-wreck-char, bands: [-0.3, 0.05, 0.6]}
+  stripe: {ramp: campfire-char, bands: [-0.3, 0.1, 0.6], priority: 1.5}
+  cab:    {ramp: lamp_post_rust, bands: [-0.3, 0.1, 0.6]}
+  glass:  {ramp: haunted-crypt-hole, bands: [-0.3, 0.4], priority: 2}
+  door:   {ramp: lamp_post_rust, bands: [-0.3, 0.1, 0.6], priority: 2}
+  tire:   {ramp: campfire-char, bands: [-0.2, 0.3, 0.8]}
+  hub:    {ramp: lamp_post_rust, bands: [-0.3, 0.2, 0.7], priority: 2}
+  lamp:   {ramp: campfire-char, bands: [-0.3, 0.2, 0.7], priority: 3}
+  tail:   {ramp: campfire-char, bands: [-0.3, 0.2, 0.7], priority: 3}
+instances:
+  - {include: box-truck-horizontal.object.yaml, foot: [40, 46], seed: 3, sink: 0.07}

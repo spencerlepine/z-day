@@ -1,0 +1,24 @@
+# Single-head coin parking meter, 1x1: a steel post and the domed grey head with a dark dial window,
+# a red EXPIRED flag up. Base model: the snapped variant includes its head.
+name: city-parking-meter
+description: A coin parking meter on its post, the expired flag up.
+cells: [1, 1]
+foot: [8, 14]
+box: [4, 3]
+shadow: {rx: 3, ry: 1.5}
+seed: 31
+render: {depth_jump: 0.2, ao: {strength: 0.8, threshold: 0.3}}
+materials:
+  post:   {ramp: payphone-steel, bands: [-0.35, 0.05, 0.55]}
+  head:   {ramp: trash-can-steel, bands: [-0.35, 0.1, 0.6]}
+  window: {ramp: garage-glass, bands: [-0.3, 0.2, 0.7], priority: 2}
+  flag:   {ramp: fire-hydrant-red, bands: [-0.3, 0.2, 0.7], priority: 3}
+groups:
+  post: {k: 0.02}
+  head: {k: 0.02, join: 0.0}
+parts:
+  - {group: post, mat: post, cone: {a: [0, 0, 0], b: [0, 0, 0.5], r1: 0.05, r2: 0.045}}
+  - {group: head, mat: head, box: {c: [0, 0, 0.6], half: [0.11, 0.08, 0.1], radius: 0.03}}
+  - {group: head, mat: head, ellipsoid: {c: [0, 0, 0.7], r: [0.11, 0.08, 0.07]}}
+  - {group: head, mat: window, box: {c: [0, -0.08, 0.66], half: [0.07, 0.01, 0.05]}}
+  - {group: head, mat: flag, box: {c: [0.05, -0.085, 0.69], half: [0.025, 0.01, 0.025]}}

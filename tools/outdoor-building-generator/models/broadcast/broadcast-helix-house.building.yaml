@@ -1,0 +1,24 @@
+# Radio broadcast station: the tower-base tuning (helix) house, 2x2 h1. A squat concrete-block hut at the foot
+# of a mast holding its antenna tuning unit: a coax entry port with a black feed line out of the east end
+# toward the tower (the ice bridge in radio-towers), a DANGER plate, a steel door, a small louvred vent.
+# S door enterable; E / W / N facades.
+name: broadcast-helix-house
+description: Tower-base tuning hut, 2x2 h1, concrete block, coax entry port and feed line, danger plate, steel door, louvre vent.
+footprint: [2, 2]
+heights: [1]
+entry: enter
+seed: 3614
+materials: {wall: cinder_block, roof: concrete_slab, trim: trim_concrete, door: door_metal}
+roof: {type: flat, fascia: 2, parapet: 1, rim: 2}
+door: {x: 4, w: 9, h: 12}
+parts:
+  - {box: [3, -1, 0, 14, 0.5, 13], mat: trim_galv, decal: true, tag: door-frame}
+  - {box: [18, -1, 8, 25, 0.5, 12], mat: sign_warning, decal: true, tag: danger-plate}
+  - {box: [26, -1, 3, 30, 0.5, 7], mat: louvre, decal: true, tag: vent}
+  - {box: [26, -1, 9, 30, 0, 12], mat: junction_box, tag: coax-port}
+  - {box: [28, -1, 12, 29, 0.5, 14], mat: cable_black, decal: true, tag: coax}
+  - {box: [28, -1, 13.5, 32, 0.5, 14.5], mat: cable_black, decal: true, tag: coax}
+features:
+  - {type: antenna, x: 22, y: 20, h: 8, bars: 1, w: 5}
+  - {type: weather, kind: rust_streaks, conditions: [abandoned, damaged, burnt]}
+  - {type: roof_scatter, kinds: [roof_rocks, stain], count: 1, seed: 2, conditions: [abandoned, damaged, burnt]}

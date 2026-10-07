@@ -1077,5 +1077,304 @@
     ],
     "viewed": true,
     "spriteHash": "a773119a601e31f3c8f71b61ead67db5f72cd19d"
+  },
+  {
+    "itemId": "city-supermarket",
+    "itemTitle": "city-supermarket",
+    "artGeneratorFilePath": "tools/outdoor-building-generator/output/city-supermarket",
+    "images": [
+      {
+        "file": "city-supermarket/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "c6ba1c769607eeb603d819be8dd632fd3abe6db5"
+  },
+  {
+    "itemId": "airport-control-tower",
+    "itemTitle": "airport-control-tower",
+    "artGeneratorFilePath": "tools/outdoor-building-generator/output/airport-control-tower",
+    "images": [
+      {
+        "file": "airport-control-tower/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "88696a52d75a367416852b0c3edcae3a5b9a4d2c"
+  },
+  {
+    "itemId": "airport-control-tower-burnt",
+    "itemTitle": "airport-control-tower-burnt",
+    "artGeneratorFilePath": "tools/outdoor-building-generator/output/airport-control-tower-burnt",
+    "images": [
+      {
+        "file": "airport-control-tower-burnt/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "36b56c3dd9607ffe7f66e53b3f2d3dc37718e66b"
+  },
+  {
+    "itemId": "airport-control-tower-collapsed",
+    "itemTitle": "airport-control-tower-collapsed",
+    "artGeneratorFilePath": "tools/outdoor-building-generator/output/airport-control-tower-collapsed",
+    "images": [
+      {
+        "file": "airport-control-tower-collapsed/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "67356de96a95c57a00c6d77a06aed07bb6965812"
+  },
+  {
+    "itemId": "airport-control-tower-damaged",
+    "itemTitle": "airport-control-tower-damaged",
+    "artGeneratorFilePath": "tools/outdoor-building-generator/output/airport-control-tower-damaged",
+    "images": [
+      {
+        "file": "airport-control-tower-damaged/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "a4e6bd500828aa079cd9afe0173b6a82aea826d7"
+  },
+  {
+    "itemId": "airport-gatehouse",
+    "itemTitle": "airport-gatehouse",
+    "artGeneratorFilePath": "tools/outdoor-building-generator/output/airport-gatehouse",
+    "images": [
+      {
+        "file": "airport-gatehouse/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "fd19094e5bbc3528dbd415c253a3fc33bb8e673e"
+  },
+  {
+    "itemId": "airport-hangar-arch",
+    "itemTitle": "airport-hangar-arch",
+    "artGeneratorFilePath": "tools/outdoor-building-generator/output/airport-hangar-arch",
+    "images": [
+      {
+        "file": "airport-hangar-arch/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "5a60c768d74117db6af03af5b5ab7640d483ae95"
+  },
+  {
+    "itemId": "airport-hangar-barrel",
+    "itemTitle": "airport-hangar-barrel",
+    "artGeneratorFilePath": "tools/outdoor-building-generator/output/airport-hangar-barrel",
+    "images": [
+      {
+        "file": "airport-hangar-barrel/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "09600f8ef2d071cbbe24b618d2ca93ee4db23ba9"
+  },
+  {
+    "itemId": "airport-hardened-shelter",
+    "itemTitle": "airport-hardened-shelter",
+    "artGeneratorFilePath": "tools/outdoor-building-generator/output/airport-hardened-shelter",
+    "images": [
+      {
+        "file": "airport-hardened-shelter/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "a4b50e204c70070c5ad4af8a2aef02dfa8f4797a"
+  },
+  {
+    "itemId": "airport-terminal",
+    "itemTitle": "airport-terminal",
+    "artGeneratorFilePath": "tools/outdoor-building-generator/output/airport-terminal",
+    "images": [
+      {
+        "file": "airport-terminal/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "173793148e30da84ec0ccf0ea25392a787b0a153"
+  },
+  {
+    "itemId": "botanical-bandstand",
+    "itemTitle": "botanical-bandstand",
+    "artGeneratorFilePath": "tools/outdoor-building-generator/output/botanical-bandstand",
+    "images": [
+      {
+        "file": "botanical-bandstand/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "368546dcce6355d49187226448e8fff439b9be3b"
+  },
+  {
+    "itemId": "botanical-curved-range",
+    "itemTitle": "botanical-curved-range",
+    "artGeneratorFilePath": "tools/outdoor-building-generator/output/botanical-curved-range",
+    "images": [
+      {
+        "file": "botanical-curved-range/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "6fce4dc6ef6e8132950e4da0a3634b5f601e0ae6"
+  },
+  {
+    "itemId": "botanical-long-greenhouse",
+    "itemTitle": "botanical-long-greenhouse",
+    "artGeneratorFilePath": "tools/outdoor-building-generator/output/botanical-long-greenhouse",
+    "images": [
+      {
+        "file": "botanical-long-greenhouse/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "c4ddf67862ebb41da23018f37a76dc911b8f16a9"
+  },
+  {
+    "itemId": "botanical-palm-house",
+    "itemTitle": "botanical-palm-house",
+    "artGeneratorFilePath": "tools/outdoor-building-generator/output/botanical-palm-house",
+    "images": [
+      {
+        "file": "botanical-palm-house/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "c36ffb5510493adb5befa4975a117cd6ba645f1f"
+  },
+  {
+    "itemId": "botanical-palm-house-collapsed",
+    "itemTitle": "botanical-palm-house-collapsed",
+    "artGeneratorFilePath": "tools/outdoor-building-generator/output/botanical-palm-house-collapsed",
+    "images": [
+      {
+        "file": "botanical-palm-house-collapsed/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "5687ac5f5628c200b7551fb1b9ec7d5f9c90930f"
+  },
+  {
+    "itemId": "botanical-potting-shed",
+    "itemTitle": "botanical-potting-shed",
+    "artGeneratorFilePath": "tools/outdoor-building-generator/output/botanical-potting-shed",
+    "images": [
+      {
+        "file": "botanical-potting-shed/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "f205a22b2184d75e23a66fbd61eedd7bfbc4b208"
+  },
+  {
+    "itemId": "botanical-ticket-kiosk",
+    "itemTitle": "botanical-ticket-kiosk",
+    "artGeneratorFilePath": "tools/outdoor-building-generator/output/botanical-ticket-kiosk",
+    "images": [
+      {
+        "file": "botanical-ticket-kiosk/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "e395892bd71816198f0e3e136747b86a1320e230"
+  },
+  {
+    "itemId": "broadcast-transmitter-hall",
+    "itemTitle": "broadcast-transmitter-hall",
+    "artGeneratorFilePath": "tools/outdoor-building-generator/output/broadcast-transmitter-hall",
+    "images": [
+      {
+        "file": "broadcast-transmitter-hall/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "04cd70242513790a440fe57fa6deabf5f33860f0"
+  },
+  {
+    "itemId": "city-supermarket-abandoned-2",
+    "itemTitle": "city-supermarket-abandoned-2",
+    "artGeneratorFilePath": "tools/outdoor-building-generator/output/city-supermarket-abandoned-2",
+    "images": [
+      {
+        "file": "city-supermarket-abandoned-2/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "db1da1401f7ce4595c96cc48e36d6bd10e5ee009"
+  },
+  {
+    "itemId": "city-supermarket-burnt",
+    "itemTitle": "city-supermarket-burnt",
+    "artGeneratorFilePath": "tools/outdoor-building-generator/output/city-supermarket-burnt",
+    "images": [
+      {
+        "file": "city-supermarket-burnt/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "1f71b8282c45c462c2c3cba0ad2ba017da97de1a"
+  },
+  {
+    "itemId": "broadcast-generator-shed",
+    "itemTitle": "broadcast-generator-shed",
+    "artGeneratorFilePath": "tools/outdoor-building-generator/output/broadcast-generator-shed",
+    "images": [
+      {
+        "file": "broadcast-generator-shed/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "14c1f24548b733d5d60c48ef0783276f94117337"
+  },
+  {
+    "itemId": "broadcast-helix-house",
+    "itemTitle": "broadcast-helix-house",
+    "artGeneratorFilePath": "tools/outdoor-building-generator/output/broadcast-helix-house",
+    "images": [
+      {
+        "file": "broadcast-helix-house/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "074c1a5587dec2575bc7475cf9d3d0a50f9a0b78"
+  },
+  {
+    "itemId": "broadcast-studio",
+    "itemTitle": "broadcast-studio",
+    "artGeneratorFilePath": "tools/outdoor-building-generator/output/broadcast-studio",
+    "images": [
+      {
+        "file": "broadcast-studio/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "53733b9cb12d108b8c3fc2e6b18536aca3ad5632"
   }
 ]

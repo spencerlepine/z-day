@@ -1,0 +1,139 @@
+# The produce display (2x2): a stepped wooden produce table in three bins, red apples, oranges and heads
+# of greens heaped on the front tier and the back riser. Collides on its whole footprint.
+name: produce-bin
+description: A stepped wooden produce display, bins heaped with apples, oranges and greens.
+cells: [2, 2]
+foot: [16, 29]
+box: [30, 20]
+shadow: {rx: 15, ry: 3, dy: -8}
+seed: 1
+render:
+  margin: 1
+  depth_jump: 0.2
+  inner_lines: selout
+  ao: {strength: 0.6, threshold: 0.3}
+materials:
+  apple:
+    ramp: cellar-apple
+    bands: &id001 [-0.3, 0.2, 0.7]
+    priority: 2
+  green:
+    ramp: cellar-jar-pickle
+    bands: *id001
+    priority: 2
+  peach:
+    ramp: cellar-jar-peach
+    bands: *id001
+    priority: 2
+  seam:
+    ramp: trash-can-bag
+    bands: [0.6, 0.9, 1.2]
+    priority: 3
+  wood:
+    ramp: cabin-pine
+    bands: [-0.3, 0.15, 0.6]
+groups:
+  base: {k: 0.0}
+  goods: {k: 0.02, join: 0.0}
+parts:
+- group: base
+  mat: wood
+  box:
+    c: [0, 0.65, 0.2]
+    half: [0.9, 0.55, 0.2]
+  regions:
+  - {where: (x + 10) % 0.3 < 0.03, mat: seam}
+- group: base
+  mat: wood
+  box:
+    c: [0, 1.05, 0.45]
+    half: [0.9, 0.15, 0.25]
+  regions:
+  - {where: (x + 10) % 0.3 < 0.03, mat: seam}
+- group: base
+  mat: wood
+  box:
+    c: [-0.3, 0.65, 0.44]
+    half: [0.02, 0.55, 0.04]
+- group: base
+  mat: wood
+  box:
+    c: [0.3, 0.65, 0.44]
+    half: [0.02, 0.55, 0.04]
+- group: base
+  mat: wood
+  box:
+    c: [0, 0.12, 0.44]
+    half: [0.9, 0.02, 0.04]
+- group: goods
+  mat: apple
+  scatter:
+    count: 9
+    within:
+      c: [-0.6, 0.55, 0.42]
+      r: [0.24, 0.36, 0.1]
+    shell: 0.2
+    size: [0.09, 0.11]
+    squash: [1, 1, 0.85]
+    zmin: 0.0
+    seed: 3
+- group: goods
+  mat: apple
+  scatter:
+    count: 5
+    within:
+      c: [-0.6, 1.05, 0.72]
+      r: [0.24, 0.1, 0.06]
+    shell: 0.2
+    size: [0.08, 0.1]
+    squash: [1, 1, 0.85]
+    zmin: 0.0
+    seed: 9
+- group: goods
+  mat: peach
+  scatter:
+    count: 9
+    within:
+      c: [0.0, 0.55, 0.42]
+      r: [0.24, 0.36, 0.1]
+    shell: 0.2
+    size: [0.09, 0.11]
+    squash: [1, 1, 0.85]
+    zmin: 0.0
+    seed: 4
+- group: goods
+  mat: peach
+  scatter:
+    count: 5
+    within:
+      c: [0.0, 1.05, 0.72]
+      r: [0.24, 0.1, 0.06]
+    shell: 0.2
+    size: [0.08, 0.1]
+    squash: [1, 1, 0.85]
+    zmin: 0.0
+    seed: 10
+- group: goods
+  mat: green
+  scatter:
+    count: 9
+    within:
+      c: [0.6, 0.55, 0.42]
+      r: [0.24, 0.36, 0.1]
+    shell: 0.2
+    size: [0.09, 0.11]
+    squash: [1, 1, 0.85]
+    zmin: 0.0
+    seed: 5
+- group: goods
+  mat: green
+  scatter:
+    count: 5
+    within:
+      c: [0.6, 1.05, 0.72]
+      r: [0.24, 0.1, 0.06]
+    shell: 0.2
+    size: [0.08, 0.1]
+    squash: [1, 1, 0.85]
+    zmin: 0.0
+    seed: 11

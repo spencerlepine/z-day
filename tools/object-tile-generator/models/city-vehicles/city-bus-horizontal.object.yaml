@@ -1,0 +1,77 @@
+# Base 1990s city transit bus, east-west (7x3 cells), nose to the east: a long flat-sided cream box
+# with a faded teal-grey livery band, a strip of dark windows down the south flank, a front door and
+# a centre door, a raked windshield under a dead route sign, a rooftop AC pod. x -3.3..3.3 m, y 0..1.6 m
+# north of the foot (the south flank at mid-length). Wrecks include this and override materials; the
+# vertical facing includes it with `turn: -90`. Material slots: body, band, glass, door, sign, roof,
+# pod, bumper, lamp, tail, tire, hub, under, rust.
+name: city-bus-horizontal
+description: An abandoned 90s city transit bus, east-west, faded cream and teal livery, dark windows, dead route sign.
+cells: [7, 3]
+foot: [56, 46]
+box: [106, 14]
+shadow: {rx: 53, ry: 7, dy: -7}
+seed: 1
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  body:   {ramp: city_bus_cream, bands: [-0.3, 0.1, 0.6]}
+  band:   {ramp: city_bus_teal, bands: [-0.3, 0.1, 0.6], priority: 1.5}
+  glass:  {ramp: garage-glass, bands: [-0.3, 0.2, 0.7], priority: 2}
+  door:   {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 2.1}
+  sign:   {ramp: lamp_post_glass, bands: [-0.3, 0.2, 0.7], priority: 2.2}
+  roof:   {ramp: city_bus_cream, bands: [-0.2, 0.4, 0.9]}
+  pod:    {ramp: trash-can-steel, bands: [-0.3, 0.2, 0.7]}
+  bumper: {ramp: train-bogie, bands: [-0.3, 0.2, 0.7], priority: 2}
+  lamp:   {ramp: picket-fence-paint, bands: [-0.3, 0.2, 0.7], priority: 3}
+  tail:   {ramp: fire-hydrant-red, bands: [-0.3, 0.2, 0.7], priority: 3}
+  tire:   {ramp: tire-single-rubber, bands: [-0.2, 0.3, 0.8]}
+  hub:    {ramp: trash-can-steel, bands: [-0.3, 0.2, 0.7], priority: 2}
+  under:  {ramp: tank-wreck-char, bands: [-0.3, 0.2, 0.7]}
+  rust:   {ramp: lamp_post_rust, bands: [-0.3, 0.1, 0.6], priority: 1.7}
+
+groups:
+  wheels: {k: 0.0}
+  body: {k: 0.02, join: 0.0}
+  roof: {k: 0.02, join: 0.0}
+  trim: {k: 0.0, join: 0.0}
+
+parts:
+  # wheels: front axle well forward, rear axle set back, a chassis between
+  - {group: wheels, mat: tire, cone: {a: [2.25, 0.08, 0.27], b: [2.25, 1.52, 0.27], r1: 0.27, r2: 0.27}}
+  - {group: wheels, mat: tire, cone: {a: [-1.9, 0.08, 0.27], b: [-1.9, 1.52, 0.27], r1: 0.27, r2: 0.27}}
+  - {group: wheels, mat: hub, cone: {a: [2.25, 0.02, 0.27], b: [2.25, 0.07, 0.27], r1: 0.13, r2: 0.13}}
+  - {group: wheels, mat: hub, cone: {a: [-1.9, 0.02, 0.27], b: [-1.9, 0.07, 0.27], r1: 0.13, r2: 0.13}}
+  - {group: wheels, mat: under, box: {c: [0, 0.8, 0.28], half: [3.1, 0.65, 0.08]}}
+  - name: body
+    group: body
+    mat: body
+    box: {c: [0, 0.8, 1.02], half: [3.3, 0.8, 0.76], radius: 0.06}
+    regions:
+      # teal skirt band, then the window strip; the windows split by pillars
+      - {where: "(z > 0.5) & (z < 0.8)", mat: band}
+      - {where: "(z > 1.08) & (z < 1.56) & (y < 0.2) & (x > -3.05) & (x < 2.0) & (abs(((x + 20.0) % 0.82) - 0.41) < 0.33)", mat: glass}
+      - {where: "(z > 1.08) & (z < 1.56) & (y > 1.4) & (x > -3.05) & (x < 2.6)", mat: glass}
+      # front door (east of the front wheel... ahead of it) and the centre door
+      - {where: "(z > 0.36) & (z < 1.58) & (y < 0.2) & (x > 2.6) & (x < 3.1)", mat: door}
+      - {where: "(z > 0.36) & (z < 1.58) & (y < 0.2) & (abs(x + 0.15) < 0.3)", mat: door}
+      - {where: "(z > 0.9) & (z < 1.5) & (y < 0.2) & (abs(x + 0.15) < 0.2) & (abs(x + 0.15) > 0.04)", mat: glass}
+      - {where: "(z > 0.9) & (z < 1.5) & (y < 0.2) & (x > 2.68) & (x < 3.02) & (abs(x - 2.85) > 0.04)", mat: glass}
+      - {where: "(z < 0.42) & ((x < -2.9) | (x > 3.0))", mat: rust}
+  # windshield and route sign on the nose, rear window
+  - {group: trim, mat: glass, box: {c: [3.29, 0.8, 1.22], half: [0.02, 0.66, 0.34]}}
+  - {group: trim, mat: sign, box: {c: [3.29, 0.8, 1.66], half: [0.02, 0.5, 0.07]}}
+  - {group: trim, mat: glass, box: {c: [-3.29, 0.8, 1.38], half: [0.02, 0.5, 0.18]}}
+  - {group: trim, mat: sign, box: {c: [1.2, -0.01, 1.68], half: [0.45, 0.02, 0.06]}}
+  # roof: a low rounded cap and the AC pod over the rear half
+  - {group: roof, mat: roof, box: {c: [0, 0.8, 1.8], half: [3.28, 0.78, 0.06], radius: 0.05}}
+  - {group: trim, mat: pod, box: {c: [-1.9, 0.8, 1.92], half: [0.7, 0.55, 0.1], radius: 0.06}}
+  - {group: trim, mat: bumper, box: {c: [0.6, 0.8, 1.87], half: [0.22, 0.2, 0.03]}}
+  - {group: trim, mat: bumper, box: {c: [2.2, 0.8, 1.87], half: [0.22, 0.2, 0.03]}}
+  - {group: trim, mat: band, box: {c: [0, 0.8, 1.865], half: [3.0, 0.06, 0.012]}}
+  # bumpers, lamps
+  - {group: trim, mat: bumper, box: {c: [3.32, 0.8, 0.36], half: [0.04, 0.8, 0.09], radius: 0.02}}
+  - {group: trim, mat: bumper, box: {c: [-3.32, 0.8, 0.36], half: [0.04, 0.8, 0.09], radius: 0.02}}
+  - {group: trim, mat: lamp, box: {c: [3.29, 0.18, 0.56], half: [0.03, 0.12, 0.06]}}
+  - {group: trim, mat: lamp, box: {c: [3.29, 1.42, 0.56], half: [0.03, 0.12, 0.06]}}
+  - {group: trim, mat: tail, box: {c: [-3.29, 0.18, 0.62], half: [0.03, 0.1, 0.1]}}
+  - {group: trim, mat: tail, box: {c: [-3.29, 1.42, 0.62], half: [0.03, 0.1, 0.1]}}

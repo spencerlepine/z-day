@@ -1,0 +1,31 @@
+# Military collapsible fuel bladder ("pillow tank", 3x2, footprint the bottom row): a squat black-olive
+# rubberised pillow lying on the ground, its seams and a stencilled hazard band, a fill fitting with a
+# hose stub and a strap. Half full: its top sagged.
+name: fuel-bladder
+description: A black-olive military collapsible fuel bladder, half full, a fill fitting and hose stub.
+cells: [3, 2]
+foot: [24, 29]
+box: [44, 12]
+shadow: {rx: 22, ry: 5, dy: -6}
+seed: 1
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+materials:
+  skin:   {ramp: af-bladder, bands: [-0.35, 0.05, 0.55]}
+  seam:   {ramp: tank-wreck-char, bands: [-0.35, 0.05, 0.55], priority: 1.5}
+  band:   {ramp: power-drum-yellow, bands: [-0.35, 0.05, 0.55], priority: 1.6}
+  steel:  {ramp: chain-link-steel, bands: [-0.35, 0.05, 0.55], priority: 2}
+groups:
+  body: {k: 0.0}
+  trim: {k: 0.0, join: 0.0}
+parts:
+  - name: pillow
+    group: body
+    mat: skin
+    ellipsoid: {c: [0, 0.68, 0.05], r: [1.38, 0.66, 0.4]}
+    noise: {amp: 0.015, freq: 5}
+    regions:
+      - {where: "(abs(y - 0.68) < 0.025) & (z > 0.3)", mat: seam}
+      - {where: "abs(x + 0.75) < 0.05", mat: band}
+      - {where: "abs(x - 0.75) < 0.05", mat: band}
+  - {group: trim, mat: steel, cone: {a: [0.3, 0.6, 0.4], b: [0.3, 0.6, 0.5], r1: 0.09, r2: 0.08}}
+  - {group: trim, mat: seam, cone: {a: [0.3, 0.6, 0.48], b: [0.9, 0.3, 0.3], r1: 0.04, r2: 0.04}}

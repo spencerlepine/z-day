@@ -1,0 +1,20 @@
+# hose-reel knocked over (1x1): the cart lying on its back, the hose half unwound into a tangle of loose
+# loops across the ground. Same foot and collider.
+name: hose-reel-spilled
+description: A hose reel cart knocked over, the green hose unwound into a tangle of loops on the ground.
+cells: [1, 1]
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+materials:
+  hose:  {ramp: lily_pads_leaf, bands: [-0.2, 0.25, 0.65]}
+  brass: {ramp: church-brass, bands: [-0.2, 0.3, 0.7], priority: 2}
+instances:
+  - foot: [8, 13]
+    box: null
+    groups: {loops: {k: 0.0}}
+    parts:
+      - {name: l1, group: loops, mat: hose, cone: {a: [-0.36, 0.0, 0.03], b: [-0.1, -0.06, 0.03], r1: 0.035, r2: 0.035}}
+      - {name: l2, group: loops, mat: hose, cone: {a: [-0.1, -0.06, 0.03], b: [0.2, 0.0, 0.03], r1: 0.035, r2: 0.035}}
+      - {name: l3, group: loops, mat: hose, cone: {a: [0.2, 0.0, 0.03], b: [0.3, 0.12, 0.03], r1: 0.035, r2: 0.035}}
+      - {name: l4, group: loops, mat: hose, cone: {a: [-0.36, 0.0, 0.03], b: [-0.33, 0.2, 0.03], r1: 0.035, r2: 0.035}}
+      - {name: nozzle, group: loops, mat: brass, cone: {a: [0.3, 0.12, 0.03], b: [0.34, 0.24, 0.03], r1: 0.03, r2: 0.02}}
+  - {include: hose-reel.object.yaml, foot: [8, 12], seed: 2, tilt: [-60, 0], pivot: [0, 0.35], sink: 0.02, scale: 0.75}

@@ -8,6 +8,8 @@ minus subtractive ones (a door recess, later a hole knocked through a wall).
 Rays are cast analytically (Cyrus-Beck per solid), never marched, so an edge lands exactly on its
 pixel and a 16 px wall is exactly 16 px.
 """
+import itertools
+
 import numpy as np
 
 EPS = 1e-4
@@ -58,19 +60,19 @@ class Solid:
         return pts.min(0), pts.max(0)
 
     def vertices(self):
-        """The polytope's vertices (brute force over plane triples)."""
-        pts = []
+        """The polytope's vertices (brute force over plane triples, batched: a many-faceted dome has
+        ~100 planes)."""
         P = self.planes
-        for i in range(len(P)):
-            for j in range(i + 1, len(P)):
-                for k in range(j + 1, len(P)):
-                    A = P[[i, j, k], :3]
-                    if abs(np.linalg.det(A)) < 1e-9:
-                        continue
-                    p = np.linalg.solve(A, P[[i, j, k], 3])
-                    if np.all(P[:, :3] @ p <= P[:, 3] + 1e-6):
-                        pts.append(p)
-        return np.array(pts)
+        if len(P) < 3:
+            return np.array([])
+        idx = np.array(list(itertools.combinations(range(len(P)), 3)))
+        A, b = P[idx, :3], P[idx, 3]
+        ok = np.abs(np.linalg.det(A)) >= 1e-9
+        if not ok.any():
+            return np.array([])
+        pts = np.linalg.solve(A[ok], b[ok][..., None])[..., 0]
+        inside = np.all(pts @ P[:, :3].T <= P[:, 3] + 1e-6, axis=1)
+        return pts[inside] if inside.any() else np.array([])
 
     def intersect(self, o, d):
         """Rays o + t d (o: (N, 3); d: (3,) or (N, 3)). Returns tin, tout, entry plane, exit plane."""

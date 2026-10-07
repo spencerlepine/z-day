@@ -1,0 +1,10 @@
+# The cobra-head streetlight (cobra-streetlight) toppled onto the road, lying east-west (3x1 cells),
+# torn off its base, the lamp head at the west end, its arm sticking up, its lens shattered dark.
+name: city-cobra-streetlight-toppled-horizontal
+description: A cobra-head streetlight toppled across the road, lying east-west, head to the east.
+cells: [3, 1]
+render: {depth_jump: 0.15, ao: {strength: 0.8, threshold: 0.3}}
+materials:
+  lens: {ramp: haunted-crypt-hole, bands: [-0.3, 0.4], priority: 3}
+instances:
+  - {include: cobra-streetlight.object.yaml, foot: [24, 14], seed: 22, scale: 0.75, tilt: [90, 0], pivot: [1.25, 0], sink: -1.31, box: [42, 6], shadow: {rx: 21, ry: 1.5}}

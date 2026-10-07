@@ -1,0 +1,70 @@
+# A broken jar (1x1): a smashed jar of pickles in a puddle of brine, glass shards round it. Walked over:
+# no collider.
+name: broken-jar-spill
+description: A smashed jar of pickles in a puddle of brine, glass shards round it.
+cells: [1, 1]
+foot: [8, 8]
+box: null
+shadow: null
+seed: 1
+render:
+  margin: 1
+  depth_jump: 0.2
+  inner_lines: selout
+  ao: {strength: 0.6, threshold: 0.3}
+materials:
+  brine:
+    ramp: cellar-jar-pickle
+    bands: [-0.5, 0.0, 0.4]
+  green:
+    ramp: cellar-jar-pickle
+    bands: [-0.3, 0.2, 0.7]
+    priority: 2
+  shard:
+    ramp: lab-glass
+    bands: [-0.3, 0.3]
+    priority: 3
+groups:
+  goods: {k: 0.0}
+parts:
+- group: goods
+  mat: brine
+  ellipsoid:
+    c: [0.0, 0.0, 0.0]
+    r: [0.3, 0.24, 0.012]
+  noise: {amp: 0.02, freq: 9}
+- group: goods
+  mat: green
+  ellipsoid:
+    c: [-0.15, 0.12, 0.03]
+    r: [0.06, 0.05, 0.03]
+- group: goods
+  mat: green
+  ellipsoid:
+    c: [0.12, -0.05, 0.03]
+    r: [0.05, 0.05, 0.025]
+- group: goods
+  mat: shard
+  cone:
+    a: [0.1, 0.1, 0.0]
+    b: [0.1, 0.1, 0.07]
+    r1: 0.06
+    r2: 0.04
+- group: goods
+  mat: shard
+  box:
+    c: [-0.05, -0.12, 0.01]
+    half: [0.04, 0.025, 0.01]
+  rot: [0, 30, 0]
+- group: goods
+  mat: shard
+  box:
+    c: [0.2, -0.15, 0.01]
+    half: [0.03, 0.02, 0.01]
+  rot: [0, -20, 0]
+- group: goods
+  mat: shard
+  box:
+    c: [-0.22, -0.02, 0.01]
+    half: [0.03, 0.02, 0.01]
+  rot: [0, 60, 0]

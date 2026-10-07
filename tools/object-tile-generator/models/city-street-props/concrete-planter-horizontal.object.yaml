@@ -1,0 +1,30 @@
+# Sidewalk concrete planter box, east-west (2x2 cells; footprint the bottom row, the dead shrub's top
+# over the row above): a grimy precast trough of dry soil and litter holding a dead bush of bare twigs.
+name: city-concrete-planter-horizontal
+description: A precast concrete sidewalk planter of dry soil and a dead shrub, east-west.
+cells: [2, 2]
+collider: bbox
+render: {depth_jump: 0.2, ao: {strength: 0.8, threshold: 0.3}}
+materials:
+  concrete: {ramp: jersey_barrier_concrete, bands: [-0.35, 0.05, 0.55]}
+  grime:    {ramp: jersey_barrier_grime, bands: [-0.35, 0.05, 0.55], priority: 1.5}
+  soil:     {ramp: greenhouse-soil, bands: [-0.3, 0.2, 0.7], priority: 2}
+  litter:   {ramp: loot-cardboard-kraft, bands: [-0.3, 0.2, 0.7], priority: 3}
+instances:
+  - foot: [16, 28]
+    box: [28, 8]
+    shadow: {rx: 14, ry: 3, dy: -3}
+    seed: 71
+    groups: {box: {k: 0.0}, soil: {k: 0.0, join: 0.0}}
+    parts:
+      - name: trough
+        group: box
+        mat: concrete
+        box: {c: [0, 0.3, 0.2], half: [0.85, 0.3, 0.2], radius: 0.03}
+        regions:
+          - {where: "z < 0.08", mat: grime}
+      - {group: box, op: subtract, mat: concrete, box: {c: [0, 0.3, 0.38], half: [0.75, 0.2, 0.1]}}
+      - {group: soil, mat: soil, box: {c: [0, 0.3, 0.31], half: [0.75, 0.2, 0.02]}}
+      - {group: soil, mat: litter, box: {c: [0.5, 0.25, 0.335], half: [0.09, 0.06, 0.012]}, rot: [0, 0, 25]}
+  - {include: ../shrubs/bush-dead-variation-1.object.yaml, foot: [13, 24], seed: 72, box: null, shadow: null, sink: -0.3, scale: 0.9}
+  - {include: ../shrubs/bush-dead-variation-1.object.yaml, mirror: true, foot: [21, 24], seed: 73, box: null, shadow: null, sink: -0.3, scale: 0.8}

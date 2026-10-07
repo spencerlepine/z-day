@@ -1,0 +1,39 @@
+# topiary-cone dead (1x2): the same planter, foot and collider; the yew cone browned and dropping, bare
+# grey twigs showing through holes bitten out of its shell (`op: subtract`), dead needles in the soil.
+name: topiary-cone-dead
+description: A dead, browned yew cone topiary, holes through to bare twigs, in a mossy limestone planter.
+cells: [1, 2]
+foot: [8, 29]
+box: [10, 6]
+shadow: {rx: 6, ry: 2.5, dy: -2}
+seed: 3
+render: {margin: 1, depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.9, threshold: 0.35}}
+
+materials:
+  stone: {ramp: crypt-limestone, bands: [-0.35, 0.05, 0.5]}
+  dark:  {ramp: stone, bands: [-0.2, 0.25, 0.7]}
+  moss:  {ramp: stone-wall-lichen, bands: [-0.2, 0.25, 0.7], priority: 1.5}
+  soil:  {ramp: greenhouse-soil, bands: [-0.3, 0.2, 0.7]}
+  leaf:  {ramp: bush_dead_leaf, bands: [-0.1, 0.25, 0.58, 0.86]}
+  twig:  {ramp: dead_wood, bands: [-0.3, 0.2, 0.6]}
+
+groups:
+  pot: {k: 0.0}
+  twigs: {k: 0.01, join: 0.0}
+  crown: {k: 0.04, join: 0.0}
+
+parts:
+  - {name: planter, group: pot, mat: stone, box: {c: [0, 0.3, 0.2], half: [0.3, 0.26, 0.2], radius: 0.02},
+     regions: [{where: "z < 0.05", mat: dark}, {where: "z > 0.38", mat: soil}, {where: "(z < 0.15) & (x < -0.15)", mat: moss}]}
+  - {name: lip, group: pot, mat: stone, box: {c: [0, 0.3, 0.38], half: [0.32, 0.28, 0.03], radius: 0.01}}
+  - {group: pot, op: subtract, mat: stone, box: {c: [0, 0.3, 0.45], half: [0.26, 0.22, 0.05]}}
+  - {name: cone, group: crown, mat: leaf, cone: {a: [0, 0.3, 0.5], b: [0, 0.3, 1.55], r1: 0.27, r2: 0.035}, noise: {amp: 0.012, freq: 18}}
+  - scatter: {count: 14, within: {c: [0, 0.3, 0.95], r: [0.2, 0.2, 0.45]}, shell: 0.85, size: [0.05, 0.07], seed: 3}
+    group: crown
+    mat: leaf
+  - {group: crown, op: subtract, mat: leaf, ellipsoid: {c: [0.16, 0.12, 0.85], r: [0.12, 0.14, 0.12]}}
+  - {group: crown, op: subtract, mat: leaf, ellipsoid: {c: [-0.15, 0.12, 1.15], r: [0.1, 0.14, 0.1]}}
+  - {group: crown, op: subtract, mat: leaf, ellipsoid: {c: [0.05, 0.1, 0.62], r: [0.1, 0.12, 0.07]}}
+  - {name: stem, group: twigs, mat: twig, cone: {a: [0, 0.3, 0.45], b: [0, 0.3, 1.3], r1: 0.05, r2: 0.045}}
+  - {name: t1, group: twigs, mat: twig, cone: {a: [0, 0.3, 0.75], b: [0.18, 0.18, 0.9], r1: 0.045, r2: 0.045}}
+  - {name: t2, group: twigs, mat: twig, cone: {a: [0, 0.3, 1.05], b: [-0.16, 0.18, 1.18], r1: 0.045, r2: 0.045}}

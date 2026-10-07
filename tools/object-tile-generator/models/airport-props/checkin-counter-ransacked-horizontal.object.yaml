@@ -1,0 +1,34 @@
+# The check-in counter ransacked (3x1): checkin-counter-horizontal gone through — both agent CRTs
+# smashed in, the belt torn off its rollers, ticket stock and luggage tags strewn over the ledge and a
+# drawer of boarding passes dumped across it. Same cells and collider.
+name: checkin-counter-ransacked-horizontal
+description: An airline check-in counter ransacked, its CRTs smashed, the belt torn and tickets and tags strewn over the ledge.
+cells: [3, 1]
+collider: instances
+render: {margin: 1, depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  hole:   {ramp: oil_slick, bands: [0.9, 0.95, 0.99], priority: 3}
+  shard:  {ramp: bench-bus-stop-glass, bands: [-0.3, 0.2, 0.7], priority: 4}
+  paper:  {ramp: church-linen, bands: [-0.3, 0.1, 0.55], priority: 4}
+  tag:    {ramp: power-drum-yellow, bands: [-0.3, 0.1, 0.55], priority: 4}
+  drawer: {ramp: house-formica, bands: [-0.3, 0.15, 0.6], priority: 3}
+
+instances:
+  - include: checkin-counter-horizontal.object.yaml
+    foot: [24, 15]
+    remat: {screen: hole, slat: hole}
+  - foot: [24, 15]
+    box: null
+    shadow: null
+    groups: {bits: {k: 0.0}}
+    parts:
+      - {group: bits, mat: shard, box: {c: [-0.82, 0.33, 0.65], half: [0.03, 0.01, 0.02]}}
+      - {group: bits, mat: shard, box: {c: [0.24, 0.33, 0.62], half: [0.03, 0.01, 0.02]}}
+      - {group: bits, mat: paper, rot: [0, 25, 0], box: {c: [-1.15, 0.2, 0.59], half: [0.07, 0.04, 0.008]}}
+      - {group: bits, mat: paper, rot: [0, -15, 0], box: {c: [-0.55, 0.16, 0.59], half: [0.06, 0.035, 0.008]}}
+      - {group: bits, mat: tag, rot: [0, 40, 0], box: {c: [-0.3, 0.12, 0.59], half: [0.05, 0.02, 0.008]}}
+      - {group: bits, mat: paper, rot: [0, 10, 0], box: {c: [0.0, 0.18, 0.59], half: [0.07, 0.04, 0.008]}}
+      - {group: bits, mat: tag, rot: [0, -30, 0], box: {c: [0.45, 0.14, 0.59], half: [0.05, 0.02, 0.008]}}
+      - {group: bits, mat: drawer, rot: [0, 12, 0], box: {c: [0.55, 0.28, 0.61], half: [0.13, 0.09, 0.03]}}
+      - {group: bits, mat: paper, rot: [0, 30, 0], box: {c: [1.0, 0.25, 0.23], half: [0.07, 0.04, 0.008]}}

@@ -1,0 +1,51 @@
+# Jet engine on its stand, stripped (2x2): jet-engine-stand torn down and abandoned mid-job — the cowl
+# and fan pulled, the dark compressor core bare on the cradle with its accessory gearbox hanging open,
+# loose cowl panels and a fan blade on the floor. Same cells and collider.
+name: jet-engine-stand-stripped
+description: A turbofan stripped on its yellow cradle, cowl and fan pulled, the dark bare core and loose cowl panels on the floor.
+cells: [2, 2]
+foot: [16, 30]
+box: [24, 14]
+shadow: {rx: 13, ry: 4, dy: -6}
+seed: 1
+render: {margin: 1, depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  cradle: {ramp: power-drum-yellow, bands: [-0.3, 0.1, 0.6]}
+  wheel:  {ramp: tire-single-rubber, bands: [-0.3, 0.2, 0.7], priority: 2}
+  cowl:   {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7]}
+  core:   {ramp: tank-wreck-char, bands: [-0.3, 0.2, 0.7]}
+  ring:   {ramp: payphone-steel, bands: [0.0, 0.4, 0.8], priority: 2}
+  pipe:   {ramp: lamp_post_rust, bands: [-0.3, 0.2, 0.7], priority: 2}
+  oil:    {ramp: oil_slick, bands: [0.9, 0.95, 0.99], priority: 1}
+
+groups:
+  cradle: {k: 0.0}
+  engine: {k: 0.0, join: 0.0}
+  floor: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: cradle, mat: cradle, box: {c: [-0.45, 0.8, 0.14], half: [0.05, 0.68, 0.05]}}
+  - {group: cradle, mat: cradle, box: {c: [0.45, 0.8, 0.14], half: [0.05, 0.68, 0.05]}}
+  - {group: cradle, mat: cradle, box: {c: [0, 0.25, 0.14], half: [0.5, 0.05, 0.05]}}
+  - {group: cradle, mat: cradle, box: {c: [0, 1.35, 0.14], half: [0.5, 0.05, 0.05]}}
+  - {group: cradle, mat: cradle, box: {c: [-0.28, 0.55, 0.24], half: [0.04, 0.05, 0.1]}}
+  - {group: cradle, mat: cradle, box: {c: [0.28, 0.55, 0.24], half: [0.04, 0.05, 0.1]}}
+  - {group: cradle, mat: cradle, box: {c: [-0.28, 1.1, 0.24], half: [0.04, 0.05, 0.1]}}
+  - {group: cradle, mat: cradle, box: {c: [0.28, 1.1, 0.24], half: [0.04, 0.05, 0.1]}}
+  - {group: cradle, mat: wheel, ellipsoid: {c: [-0.45, 0.2, 0.05], r: [0.03, 0.05, 0.05]}}
+  - {group: cradle, mat: wheel, ellipsoid: {c: [0.45, 0.2, 0.05], r: [0.03, 0.05, 0.05]}}
+  - {group: cradle, mat: wheel, ellipsoid: {c: [-0.45, 1.4, 0.05], r: [0.03, 0.05, 0.05]}}
+  - {group: cradle, mat: wheel, ellipsoid: {c: [0.45, 1.4, 0.05], r: [0.03, 0.05, 0.05]}}
+  # the bare core: stepped drums with ring flanges, plumbing over it
+  - group: engine
+    mat: core
+    cone: {a: [0, 0.4, 0.55], b: [0, 1.36, 0.55], r1: 0.25, r2: 0.18}
+    regions:
+      - {where: "abs(((y + 10.0) % 0.22) - 0.11) < 0.02", mat: ring}
+  - {group: engine, mat: pipe, cone: {a: [-0.18, 0.5, 0.75], b: [0.12, 1.1, 0.72], r1: 0.025, r2: 0.025}}
+  - {group: engine, mat: cowl, box: {c: [0.28, 0.75, 0.36], half: [0.06, 0.12, 0.08]}}
+  # pulled cowl panels and an oil puddle on the floor
+  - {group: floor, mat: oil, ellipsoid: {c: [-0.2, 0.15, 0.0], r: [0.25, 0.1, 0.01]}}
+  - {group: floor, mat: cowl, rot: [0, 15, 0], box: {c: [0.55, 0.12, 0.02], half: [0.18, 0.08, 0.02], radius: 0.01}}
+  - {group: floor, mat: cowl, rot: [0, -30, 0], box: {c: [-0.62, 0.9, 0.02], half: [0.08, 0.2, 0.02], radius: 0.01}}

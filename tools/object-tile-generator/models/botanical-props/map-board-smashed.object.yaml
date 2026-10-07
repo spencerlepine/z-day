@@ -1,0 +1,37 @@
+# map-board smashed (2x2): the same posts and collider; the panel knocked half off, hanging askew from
+# the east post, the map torn away to the bare backboard in strips, the hood gone.
+name: map-board-smashed
+description: A smashed visitor map board, the panel hanging askew off one post, the map torn away.
+cells: [2, 2]
+collider: bbox
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+materials:
+  post:  {ramp: lamp_post_iron, bands: [-0.3, 0.15, 0.6]}
+  frame: {ramp: farm-fence-stake, bands: [-0.3, 0.15, 0.6]}
+  paper: {ramp: sign-trailhead-paper, bands: [-0.3, 0.1, 0.5]}
+  back:  {ramp: grave-pit, bands: [0.3, 0.7], priority: 1.5}
+  raw:   {ramp: cut_wood, bands: [-0.2, 0.4]}
+instances:
+  - foot: [5, 29]
+    box: [5, 4]
+    shadow: {rx: 3, ry: 1.2}
+    parts:
+      - {name: post-w, mat: post, box: {c: [0, 0.1, 0.4], half: [0.05, 0.05, 0.4]}, regions: [{where: "z > 0.76", mat: raw}]}
+  - foot: [27, 29]
+    box: [5, 4]
+    shadow: {rx: 3, ry: 1.2}
+    parts:
+      - {name: post-e, mat: post, box: {c: [0, 0.1, 0.62], half: [0.05, 0.05, 0.62]}}
+  - foot: [28, 29]
+    box: null
+    groups: {panel: {k: 0.0}, map: {k: 0.0, join: 0.0}}
+    parts:
+      - {name: frame, group: panel, mat: frame, rot: [0, 18, 0], box: {c: [-0.62, 0.06, 0.66], half: [0.6, 0.04, 0.36], radius: 0.01}}
+      - name: map
+        group: map
+        mat: paper
+        rot: [0, 18, 0]
+        box: {c: [-0.62, 0.015, 0.66], half: [0.53, 0.01, 0.3]}
+        regions:
+          - {where: "np.sin(x * 14 + 1) > -0.1", mat: back}
+      - {name: shard, group: panel, mat: frame, box: {c: [-1.2, -0.1, 0.02], half: [0.18, 0.06, 0.02]}, rot: [0, 20, 0]}

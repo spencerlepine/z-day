@@ -79,6 +79,16 @@ export const bunkers = {
   // Fort Ridgeway: a vent-shaft housing on the base's open concrete / gravel (`bunkerTemplates['vent-crawl']`), the
   // way into the ventilation crawl network behind the bunker levels.
   10: [{ template: 'vent-crawl', name: 'Ventilation Ducts', offsetX: 14, offsetY: -9 }],
+  // Vesper Mine (`.dev/features/MINES-DESIGN.md`): the timber adit, the concrete adit and the caved portal into the upper
+  // galleries (L1), the shaft collar and a ground hatch into the ore workings (L2) — each joined into its level's one
+  // shared network with the magazine's door (L1) and the headframe's cage (L3, `CONFIG.buildings`).
+  12: [
+    { template: 'mines-adit-timber', name: 'Vesper Mine — Upper Galleries', offsetX: -20, offsetY: -14 },
+    { template: 'mines-adit-concrete', name: 'Vesper Mine — Upper Galleries', offsetX: 20, offsetY: -14 },
+    { template: 'mines-adit-caved', name: 'Vesper Mine — Upper Galleries', offsetX: 24, offsetY: 12 },
+    { template: 'mines-collar', name: 'Vesper Mine — Ore Workings', offsetX: -18, offsetY: 14 },
+    { template: 'mines-ground-hatch', name: 'Vesper Mine — Ore Workings', offsetX: 6, offsetY: 20 },
+  ],
 };
 
 // How far `placeBunker` looks from the requested tile for a hatch on its template's `ground`.
@@ -163,6 +173,87 @@ export const bunkerTemplates = {
   mine: {
     network: 'mine', material: 'mine-rock', exitType: 'cellar_ladder', hatchType: 'mine_adit',
     ground: [Material.FOREST_FLOOR, Material.DIRT, Material.ROCK, Material.GRASS], difficulty: 'dangerous',
+  },
+  // Vesper Mine's ways in (`CONFIG.bunkers` 12, config/mines.mjs): the 2x2 portals (`width` 2, mine-entrances atlas) stand
+  // on the worked ground and walk out by a threshold in L1's wall; the collar and the ground hatch climb out by the timber
+  // mine ladder. `shared`, so every one joins its level's single network.
+  'mines-adit-timber': {
+    network: 'mines-galleries', shared: 'mines-galleries', material: 'mine-rock', exitType: 'doorway', hatchType: 'mine_portal_timber', width: 2,
+    ground: [Material.ROCK, Material.DIRT, Material.GRAVEL, Material.GRASS], difficulty: 'hostile',
+  },
+  'mines-adit-concrete': {
+    network: 'mines-galleries', shared: 'mines-galleries', material: 'mine-rock', exitType: 'doorway', hatchType: 'mine_portal_concrete', width: 2,
+    ground: [Material.ROCK, Material.GRAVEL, Material.DIRT, Material.GRASS], difficulty: 'hostile',
+  },
+  'mines-adit-caved': {
+    network: 'mines-galleries', shared: 'mines-galleries', material: 'mine-rock', exitType: 'doorway', hatchType: 'mine_portal_caved', width: 2,
+    ground: [Material.ROCK, Material.DIRT, Material.GRASS], difficulty: 'hostile',
+  },
+  'mines-collar': {
+    network: 'mines-workings', shared: 'mines-workings', material: 'mine-rock', exitType: 'mine_ladder_up', hatchType: 'mine_shaft_collar', width: 2,
+    ground: [Material.DIRT, Material.GRAVEL, Material.ROCK, Material.GRASS], difficulty: 'hostile',
+  },
+  'mines-ground-hatch': {
+    network: 'mines-workings', shared: 'mines-workings', material: 'mine-rock', exitType: 'mine_ladder_up', hatchType: 'mine_ground_hatch',
+    ground: [Material.GRAVEL, Material.DIRT, Material.GRASS], difficulty: 'hostile',
+  },
+  // Vesper Mine's rooms off the galleries (`networks['mines-galleries' | 'mines-workings'].rooms`), shored earth behind
+  // wooden doors (mine-camp-props / mine-workings-props). The lamp room: the lamp rack and the brass check-tag board with
+  // every night-shift tag still hanging, the pine lockers, a triple bunk, lunch pails and the first-aid box.
+  'mine-lamp-room': {
+    material: 'shored-earth', width: 9, height: 8, northDepth: 0, exitType: 'wooden_door', floorSet: 'mines-room',
+    lore: [{ decor: 'hard_hat_hooks', x: 4 }, { decor: 'sign_out_board', x: 6 }],
+    furniture: [
+      { sheet: 'mine-camp-props', object: 'mine-lamp-rack-horizontal', x: 4, y: 1 },
+      { sheet: 'mine-camp-props', object: 'mine-check-tag-board', x: 7, y: 1 },
+      { sheet: 'mine-camp-props', object: 'mine-lockers-pine', x: 6, y: 3 },
+      { sheet: 'mine-camp-props', object: 'mine-bunk-triple-vertical', x: 1, y: 4 },
+      { sheet: 'mine-camp-props', object: 'mine-lunch-pails', x: 4, y: 6 },
+      { sheet: 'mine-camp-props', object: 'mine-first-aid-box-opened', x: 7, y: 6 },
+    ],
+    containerTypes: { [ContainerSite.INTERIOR_WALL]: { [ContainerType.WOODEN_CRATE]: 1, [ContainerType.TOOLBOX]: 0.6, [ContainerType.CARDBOARD_BOX_PILE]: 0, [ContainerType.METAL_BARREL]: 0 } },
+  },
+  // Amos Rook's office underground: his ransacked desk under the survey map, the shift board, the plan table with the
+  // Motherlode circled, the payroll safe (blown) and the cold stove.
+  'mine-foreman-office': {
+    material: 'shored-earth', width: 9, height: 8, northDepth: 0, exitType: 'wooden_door', floorSet: 'mines-room',
+    lore: [{ decor: 'wall_map', x: 5 }, { decor: 'tally_marks', x: 7 }],
+    furniture: [
+      { sheet: 'mine-camp-props', object: 'mine-foreman-desk-ransacked-horizontal', x: 4, y: 1 },
+      { sheet: 'mine-camp-props', object: 'mine-shift-board', x: 7, y: 1 },
+      { sheet: 'mine-camp-props', object: 'mine-plan-table-askew', x: 4, y: 4 },
+      { sheet: 'mine-camp-props', object: 'mine-payroll-safe-blown', x: 1, y: 6 },
+      { sheet: 'mine-camp-props', object: 'mine-potbelly-stove-cold', x: 7, y: 5 },
+    ],
+    containerTypes: { [ContainerSite.INTERIOR_WALL]: { [ContainerType.WOODEN_CRATE]: 0.8, [ContainerType.METAL_BOX]: 0.8, [ContainerType.CARDBOARD_BOX_PILE]: 0, [ContainerType.METAL_BARREL]: 0 } },
+  },
+  // Rook's powder magazine under the hill (`networks['mines-galleries'].rooms`): dynamite crate stacks and kegs on the
+  // magazine shelves (one looted), the plunger detonator and its wire, the cap tins, the DANGER sign by the door.
+  'mines-magazine-room': {
+    material: 'mine-rock', width: 9, height: 8, northDepth: 0, exitType: 'wooden_door', floorSet: 'mines-room',
+    lore: [{ decor: 'mine_warning_sign', x: 4 }, { decor: 'warning_signs', x: 7 }],
+    furniture: [
+      { sheet: 'mine-blasting-props', object: 'mine-powder-magazine-shelf-horizontal', x: 5, y: 1 },
+      { sheet: 'mine-blasting-props', object: 'mine-dynamite-crate-stack-tall', x: 6, y: 3 },
+      { sheet: 'mine-blasting-props', object: 'mine-powder-keg-stack', x: 1, y: 4 },
+      { sheet: 'mine-blasting-props', object: 'mine-plunger-detonator', x: 4, y: 4 },
+      { sheet: 'mine-blasting-props', object: 'mine-firing-wire-coil', x: 4, y: 6 },
+      { sheet: 'mine-blasting-props', object: 'mine-powder-magazine-shelf-looted-horizontal', x: 6, y: 6 },
+    ],
+    containerTypes: { [ContainerSite.INTERIOR_WALL]: { [ContainerType.WOODEN_CRATE]: 1.5, [ContainerType.TOOLBOX]: 0.6, [ContainerType.CARDBOARD_BOX_PILE]: 0, [ContainerType.METAL_BOX]: 0, [ContainerType.METAL_BARREL]: 0 } },
+  },
+  // The ore workings' hoist room: the hoist drum and the chain hoist, a windlass over the old winze, the beam pump.
+  'mine-hoist-room': {
+    material: 'mine-rock', width: 10, height: 8, northDepth: 0, exitType: 'wooden_door', floorSet: 'mines-room',
+    lore: [{ decor: 'mine_warning_sign', x: 5 }, { decor: 'lantern_hook', x: 8 }],
+    furniture: [
+      { sheet: 'mine-workings-props', object: 'mine-hoist-drum', x: 5, y: 1 },
+      { sheet: 'mine-workings-props', object: 'mine-chain-hoist-tripod', x: 8, y: 1 },
+      { sheet: 'mine-workings-props', object: 'mine-windlass-winze', x: 6, y: 4 },
+      { sheet: 'mine-workings-props', object: 'mine-beam-pump', x: 1, y: 5 },
+      { sheet: 'mine-props', object: 'timber-pile-horizontal', x: 4, y: 6 },
+    ],
+    containerTypes: { [ContainerSite.INTERIOR_WALL]: { [ContainerType.TOOLBOX]: 1.2, [ContainerType.WOODEN_CRATE]: 0.8, [ContainerType.CARDBOARD_BOX_PILE]: 0, [ContainerType.METAL_BARREL]: 0 } },
   },
   // The mine's powder magazine (`networks.mine.rooms`), behind a wooden door off a gallery: a rock-cut room of
   // old dynamite crates, a picked-over pickaxe rack, a timber pile and the foreman's lantern.

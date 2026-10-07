@@ -1,0 +1,75 @@
+# A parked Phantom-like twin-engine fighter jet, east-west (10x5 cells), nose east, on its gear:
+# faded South-East-Asia camouflage (tan with olive and dark-olive patches), a long drooping nose, a
+# tandem bubble canopy, boxy intakes beside the cockpit, swept wings with a drop tank under each,
+# drooping tailplanes, a swept fin and the two dark exhausts. Fuselage axis at y 2.9 m so both wings
+# fit the cells; origin under the south wing tip. The collider is the whole footprint under the
+# wings and tanks. Base for fighter-jet-burnt-horizontal.
+name: fighter-jet-horizontal
+description: A parked twin-engine fighter jet in faded South-East-Asia camouflage, east-west, drop tanks under its swept wings.
+cells: [10, 5]
+foot: [80, 78]
+box: [140, 50]
+shadow: {rx: 62, ry: 14, dy: -26}
+seed: 13
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  skin:   {ramp: humvee-tan, bands: [-0.25, 0.25, 0.7]}
+  camo1:  {ramp: af-mil-olive, bands: [-0.25, 0.25, 0.7], priority: 1.4}
+  camo2:  {ramp: army-tent-flap, bands: [-0.25, 0.25, 0.7], priority: 1.45}
+  glass:  {ramp: garage-glass, bands: [-0.3, 0.2, 0.75], priority: 2}
+  dark:   {ramp: train-bogie, bands: [-0.3, 0.2, 0.7]}
+  radome: {ramp: tank-wreck-char, bands: [-0.3, 0.2, 0.7], priority: 1.6}
+  gear:   {ramp: chain-link-steel, bands: [-0.3, 0.2, 0.7]}
+  tyre:   {ramp: tire-single-rubber, bands: [-0.3, 0.2, 0.7]}
+  tank:   {ramp: af-mil-grey, bands: [-0.3, 0.2, 0.7]}
+  rust:   {ramp: lamp_post_rust, bands: [-0.3, 0.1, 0.6], priority: 1.7}
+
+groups:
+  body: {k: 0.08}
+  canopy: {k: 0.02, join: 0.02}
+  wings: {k: 0.02, join: 0.03}
+  tail: {k: 0.02, join: 0.03}
+  gear: {k: 0.0, join: 0.0}
+
+parts:
+  - name: fuselage
+    group: body
+    mat: skin
+    cone: {a: [-3.9, 2.9, 1.18], b: [1.2, 2.9, 1.05], r1: 0.3, r2: 0.42}
+    regions:
+      - {where: "(np.sin(x * 2.1 + y * 1.6) + np.sin(x * 1.3 - y * 2.7 + 1.0)) > 0.9", mat: camo1}
+      - {where: "(np.sin(x * 1.7 - y * 1.9 + 2.0) + np.sin(x * 2.9 + 0.5)) > 1.15", mat: camo2}
+  - name: nose
+    group: body
+    mat: skin
+    cone: {a: [1.2, 2.9, 1.05], b: [4.05, 2.9, 0.95], r1: 0.42, r2: 0.07}
+    regions:
+      - {where: "x > 3.2", mat: radome}
+      - {where: "(np.sin(x * 2.1 + y * 1.6) + np.sin(x * 1.3 - y * 2.7 + 1.0)) > 0.9", mat: camo1}
+  - {name: intake-s, group: body, mat: skin, box: {c: [0.2, 2.42, 1.0], half: [0.8, 0.17, 0.27], radius: 0.06}, regions: [{where: "x > 0.92", mat: dark}, {where: "(np.sin(x * 1.7 - y * 1.9 + 2.0) + np.sin(x * 2.9 + 0.5)) > 1.15", mat: camo2}]}
+  - {name: intake-n, group: body, mat: skin, box: {c: [0.2, 3.38, 1.0], half: [0.8, 0.17, 0.27], radius: 0.06}, regions: [{where: "x > 0.92", mat: dark}]}
+  - {name: canopy, group: canopy, mat: glass, ellipsoid: {c: [1.55, 2.9, 1.42], r: [0.95, 0.27, 0.24]}, regions: [{where: "abs(x - 1.45) < 0.05", mat: dark}]}
+  - {name: exhaust-s, group: canopy, mat: dark, cone: {a: [-3.6, 2.68, 1.05], b: [-4.05, 2.68, 1.07], r1: 0.2, r2: 0.18}}
+  - {name: exhaust-n, group: canopy, mat: dark, cone: {a: [-3.6, 3.12, 1.05], b: [-4.05, 3.12, 1.07], r1: 0.2, r2: 0.18}}
+  # swept wings
+  - {name: wing-s, group: wings, mat: skin, rot: [0, -38, 0], box: {c: [-1.35, 1.55, 0.92], half: [0.95, 1.25, 0.05], radius: 0.02},
+     regions: [{where: "(np.sin(x * 2.1 + y * 1.6) + np.sin(x * 1.3 - y * 2.7 + 1.0)) > 0.9", mat: camo1}, {where: "(np.sin(x * 1.7 - y * 1.9 + 2.0) + np.sin(x * 2.9 + 0.5)) > 1.15", mat: camo2}]}
+  - {name: wing-n, group: wings, mat: skin, rot: [0, 38, 0], box: {c: [-1.35, 4.25, 0.92], half: [0.95, 1.25, 0.05], radius: 0.02},
+     regions: [{where: "(np.sin(x * 2.1 + y * 1.6) + np.sin(x * 1.3 - y * 2.7 + 1.0)) > 0.9", mat: camo1}, {where: "(np.sin(x * 1.7 - y * 1.9 + 2.0) + np.sin(x * 2.9 + 0.5)) > 1.15", mat: camo2}]}
+  - {name: tank-s, group: wings, mat: tank, cone: {a: [-0.4, 1.35, 0.58], b: [-2.0, 1.35, 0.58], r1: 0.17, r2: 0.12}}
+  - {name: tank-n, group: wings, mat: tank, cone: {a: [-0.4, 4.45, 0.58], b: [-2.0, 4.45, 0.58], r1: 0.17, r2: 0.12}}
+  - {group: wings, mat: dark, box: {c: [-1.1, 1.35, 0.8], half: [0.35, 0.03, 0.08]}}
+  - {group: wings, mat: dark, box: {c: [-1.1, 4.45, 0.8], half: [0.35, 0.03, 0.08]}}
+  # tailplanes and fin
+  - {name: stab-s, group: tail, mat: skin, rot: [0, -30, 0], box: {c: [-3.55, 2.15, 1.02], half: [0.42, 0.62, 0.04], radius: 0.02}}
+  - {name: stab-n, group: tail, mat: skin, rot: [0, 30, 0], box: {c: [-3.55, 3.65, 1.02], half: [0.42, 0.62, 0.04], radius: 0.02}}
+  - {name: fin, group: tail, mat: skin, rot: [38, 0, 0], box: {c: [-3.2, 2.9, 1.9], half: [0.7, 0.05, 0.62], radius: 0.03},
+     regions: [{where: "(np.sin(x * 2.1 + z * 1.6) + np.sin(x * 1.3 - z * 2.7 + 1.0)) > 0.9", mat: camo1}]}
+  # gear
+  - {group: gear, mat: gear, cone: {a: [-1.0, 1.75, 0.9], b: [-1.05, 1.7, 0.18], r1: 0.04, r2: 0.04}}
+  - {group: gear, mat: gear, cone: {a: [-1.0, 4.05, 0.9], b: [-1.05, 4.1, 0.18], r1: 0.04, r2: 0.04}}
+  - {group: gear, mat: tyre, ellipsoid: {c: [-1.05, 1.66, 0.18], r: [0.18, 0.07, 0.18]}}
+  - {group: gear, mat: tyre, ellipsoid: {c: [-1.05, 4.14, 0.18], r: [0.18, 0.07, 0.18]}}
+  - {group: gear, mat: gear, cone: {a: [2.3, 2.9, 0.85], b: [2.35, 2.9, 0.13], r1: 0.035, r2: 0.035}}
+  - {group: gear, mat: tyre, ellipsoid: {c: [2.35, 2.9, 0.13], r: [0.13, 0.06, 0.13]}}

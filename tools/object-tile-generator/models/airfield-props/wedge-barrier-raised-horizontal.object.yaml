@@ -1,0 +1,31 @@
+# Anti-ram wedge barrier raised (3x1): a hydraulic steel wedge plate rising out of its concrete pit
+# frame across a gate lane, its sloped south face painted in faded yellow-and-black hazard chevrons,
+# a hydraulic cabinet stub at the east end. Blocks the lane. Base for -lowered.
+name: wedge-barrier-raised-horizontal
+description: A raised anti-ram wedge barrier across a gate lane, yellow-and-black hazard face.
+cells: [3, 1]
+foot: [24, 14]
+box: [46, 6]
+shadow: {rx: 23, ry: 2.5, dy: -2}
+seed: 1
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+materials:
+  frame:  {ramp: jersey_barrier_concrete, bands: [-0.35, 0.05, 0.55]}
+  plate:  {ramp: power-drum-yellow, bands: [-0.35, 0.05, 0.55]}
+  black:  {ramp: tank-wreck-char, bands: [-0.35, 0.05, 0.55], priority: 1.5}
+  steel:  {ramp: chain-link-steel, bands: [-0.35, 0.05, 0.55], priority: 2}
+  rust:   {ramp: lamp_post_rust, bands: [-0.1, 0.35, 0.75], priority: 1.6}
+groups:
+  pit: {k: 0.0}
+  wedge: {k: 0.0, join: 0.0}
+parts:
+  - {group: pit, mat: frame, box: {c: [0, 0.32, 0.03], half: [1.42, 0.3, 0.03]}}
+  - name: wedge
+    group: wedge
+    mat: plate
+    box: {c: [-0.08, 0.36, 0.2], half: [1.25, 0.24, 0.22]}
+    rot: [0, 0, 38]
+    regions:
+      - {where: "abs(((x - y * 0.8 + 20.0) % 0.36) - 0.18) < 0.08", mat: black}
+      - {where: "z < 0.05", mat: rust}
+  - {group: wedge, mat: steel, box: {c: [1.25, 0.34, 0.2], half: [0.12, 0.2, 0.2], radius: 0.02}}

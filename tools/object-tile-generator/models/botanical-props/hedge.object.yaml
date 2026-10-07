@@ -1,0 +1,25 @@
+# A clipped box hedge, one 2-cell length (2x2: footprint the bottom row, the top row its crown), dark
+# dusty olive, flat-topped and square-shouldered, laid end to end east-west along a walk; the foliage
+# fills the cell width to the 1 px margin so lengths butt together. Box core + shallow scatter lumps.
+# Base for hedge-overgrown / -dead. Collides along its foot.
+name: hedge
+description: A clipped dark box hedge length, flat-topped and square-shouldered, for lining garden walks.
+cells: [2, 2]
+foot: [16, 29]
+box: [30, 6]
+shadow: {rx: 15, ry: 3, dy: -2}
+seed: 1
+render: {margin: 1, depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.9, threshold: 0.35}}
+
+materials:
+  leaf:  {ramp: botanical-clipped, bands: [-0.1, 0.25, 0.58, 0.86]}
+  stem:  {ramp: prunus_bark, bands: [-0.3, 0.2, 0.6]}
+
+groups:
+  crown: {k: 0.04}
+
+parts:
+  - {name: body, group: crown, mat: leaf, box: {c: [0, 0.3, 0.48], half: [0.88, 0.26, 0.42], radius: 0.06}, noise: {amp: 0.012, freq: 18}}
+  - scatter: {count: 30, within: {c: [0, 0.3, 0.5], r: [0.9, 0.28, 0.42]}, shell: 0.9, size: [0.05, 0.07], zmin: 0.2, seed: 2}
+    group: crown
+    mat: leaf

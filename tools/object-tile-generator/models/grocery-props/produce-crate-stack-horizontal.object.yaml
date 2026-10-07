@@ -1,0 +1,82 @@
+# Produce crates (2x1): wooden slatted produce crates stacked two high in the back storeroom, oranges heaped
+# in the open top one, a card lid on the other. Collides on its footprint.
+name: produce-crate-stack-horizontal
+description: Wooden produce crates stacked two high, oranges in the open top crate.
+cells: [2, 1]
+foot: [16, 15]
+box: [28, 8]
+shadow: {rx: 14, ry: 2, dy: -1}
+seed: 1
+render:
+  margin: 1
+  depth_jump: 0.2
+  inner_lines: selout
+  ao: {strength: 0.6, threshold: 0.3}
+materials:
+  card:
+    ramp: loot-cardboard-kraft
+    bands: [-0.3, 0.15, 0.6]
+    priority: 2
+  peach:
+    ramp: cellar-jar-peach
+    bands: [-0.3, 0.2, 0.7]
+    priority: 2
+  seam:
+    ramp: trash-can-bag
+    bands: [0.6, 0.9, 1.2]
+    priority: 3
+  wood:
+    ramp: cabin-pine
+    bands: [-0.3, 0.15, 0.6]
+groups:
+  c0: {k: 0.0}
+  c1: {k: 0.0, join: 0.0}
+  c2: {k: 0.0, join: 0.0}
+  c3: {k: 0.0, join: 0.0}
+parts:
+- group: c0
+  mat: wood
+  box:
+    c: [-0.45, 0.3, 0.14]
+    half: [0.4, 0.24, 0.14]
+  regions:
+  - {where: (abs(((z + 10) % 0.1) - 0.05) < 0.012), mat: seam}
+- group: c1
+  mat: wood
+  box:
+    c: [0.45, 0.3, 0.14]
+    half: [0.4, 0.24, 0.14]
+  regions:
+  - {where: (abs(((z + 10) % 0.1) - 0.05) < 0.012), mat: seam}
+- group: c2
+  mat: wood
+  box:
+    c: [-0.4, 0.3, 0.44]
+    half: [0.4, 0.24, 0.14]
+  regions:
+  - {where: (abs(((z + 10) % 0.1) - 0.05) < 0.012), mat: seam}
+- group: c2
+  mat: peach
+  scatter:
+    count: 7
+    within:
+      c: [-0.4, 0.3, 0.5800000000000001]
+      r: [0.32, 0.18, 0.05]
+    shell: 0.2
+    size: [0.08, 0.09]
+    squash: [1, 1, 0.8]
+    zmin: 0.0
+    seed: 2
+- group: c3
+  mat: wood
+  box:
+    c: [0.45, 0.3, 0.44]
+    half: [0.4, 0.24, 0.14]
+  regions:
+  - {where: (abs(((z + 10) % 0.1) - 0.05) < 0.012), mat: seam}
+- group: c3
+  mat: card
+  box:
+    c: [0.45, 0.3, 0.6]
+    half: [0.3, 0.2, 0.02]
+  rot: [0, 8, 0]

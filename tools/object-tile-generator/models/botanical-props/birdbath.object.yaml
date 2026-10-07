@@ -1,0 +1,36 @@
+# A limestone garden birdbath (1x1): a stepped base, a turned baluster pedestal and a shallow bowl
+# holding a skin of stagnant scummy rainwater. The bowl is hollowed in its own group; the water is a
+# region on the bowl (a subtract does not change which part paints a pixel). Collides on the base.
+name: birdbath
+description: A limestone birdbath, its shallow bowl holding scummy stagnant rainwater, moss on the pedestal.
+cells: [1, 1]
+foot: [8, 14]
+box: [6, 4]
+shadow: {rx: 6, ry: 2.5, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  stone: {ramp: crypt-limestone, bands: [-0.35, 0.05, 0.5]}
+  dark:  {ramp: stone, bands: [-0.2, 0.25, 0.7]}
+  moss:  {ramp: stone-wall-lichen, bands: [-0.2, 0.25, 0.7], priority: 1.5}
+  water: {ramp: botanical-pond-scum, bands: [0.2, 0.6, 0.9]}
+
+groups:
+  base: {k: 0.02}
+  bowl: {k: 0.0, join: 0.0}
+
+parts:
+  - {name: base, group: base, mat: stone, box: {c: [0, 0.2, 0.05], half: [0.15, 0.13, 0.05], radius: 0.02}, regions: [{where: "z < 0.03", mat: dark}]}
+  - {name: stem, group: base, mat: stone, cone: {a: [0, 0.2, 0.08], b: [0, 0.2, 0.42], r1: 0.08, r2: 0.055},
+     regions: [{where: "(x > 0.02) & (z < 0.3)", mat: moss}]}
+  - {name: knop, group: base, mat: stone, ellipsoid: {c: [0, 0.2, 0.26], r: [0.09, 0.08, 0.05]}}
+  - name: bowl
+    group: bowl
+    mat: stone
+    ellipsoid: {c: [0, 0.2, 0.52], r: [0.34, 0.3, 0.12]}
+    regions:
+      - {where: "((x / 0.27) ** 2 + ((y - 0.2) / 0.23) ** 2 < 1) & (z > 0.5)", mat: water}
+      - {where: "(z < 0.47) & (x < -0.1)", mat: moss}
+  - {group: bowl, op: subtract, mat: stone, box: {c: [0, 0.2, 1.06], half: [1, 1, 0.5]}}
+  - {group: bowl, op: subtract, mat: stone, cone: {a: [0, 0.2, 0.6], b: [0, 0.2, 1.0], r1: 0.1, r2: 0.1}, squash: [2.9, 2.5, 1]}

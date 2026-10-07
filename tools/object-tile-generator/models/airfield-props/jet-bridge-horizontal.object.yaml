@@ -1,0 +1,64 @@
+# Passenger boarding bridge / jet bridge (6x4) running east-west: a round rotunda on a concrete-clad
+# column at the west end (where it would meet the terminal), a raised beige-grey corrugated tunnel
+# with a ribbon of dark windows, and the boarding cab at the east end with its black accordion
+# bellows, carried on a wheeled drive leg. It collides only on the column and the wheel bogie (two
+# instances), so the tunnel is walked under. Base for jet-bridge-collapsed-horizontal.
+name: jet-bridge-horizontal
+description: A raised airport jet bridge, rotunda on a column west, corrugated tunnel, bellows cab on a wheeled leg east.
+cells: [6, 4]
+seed: 1
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  panel:  {ramp: af-tunnel, bands: [-0.3, 0.1, 0.6]}
+  column: {ramp: jersey_barrier_concrete, bands: [-0.3, 0.1, 0.6]}
+  steel:  {ramp: chain-link-steel, bands: [-0.3, 0.2, 0.7], priority: 2}
+  glass:  {ramp: garage-glass, bands: [-0.3, 0.2, 0.7], priority: 2}
+  bellow: {ramp: tank-wreck-char, bands: [-0.3, 0.2, 0.7], priority: 1.5}
+  tyre:   {ramp: tire-single-rubber, bands: [-0.3, 0.2, 0.7], priority: 2}
+  rust:   {ramp: lamp_post_rust, bands: [-0.3, 0.1, 0.6], priority: 1.6}
+
+instances:
+  # the rotunda, its column and the tunnel
+  - foot: [14, 58]
+    box: [10, 6]
+    shadow: {rx: 6, ry: 2.5}
+    groups:
+      col: {k: 0.02}
+      rot: {k: 0.03, join: 0.0}
+      tun: {k: 0.0, join: 0.0}
+    parts:
+      - {group: col, mat: column, cone: {a: [0, 0.35, 0], b: [0, 0.35, 2.2], r1: 0.3, r2: 0.26}}
+      - {group: rot, mat: panel, box: {c: [0, 0.6, 2.68], half: [0.6, 0.52, 0.46], radius: 0.22}}
+      - {group: rot, mat: steel, box: {c: [0, 0.6, 3.17], half: [0.62, 0.54, 0.04], radius: 0.2}}
+      - name: tunnel
+        group: tun
+        mat: panel
+        box: {c: [2.35, 0.6, 2.72], half: [1.85, 0.4, 0.42], radius: 0.03}
+        regions:
+          - {where: "(y < 0.24) & (z > 2.75) & (z < 2.95) & (abs(((x + 20.0) % 0.6) - 0.3) < 0.24)", mat: glass}
+          - {where: "(y < 0.24) & (abs(((x + 20.0) % 0.6) - 0.3) > 0.27)", mat: steel}
+          - {where: "(z < 2.42) & (x > 3.5)", mat: rust}
+      - {group: tun, mat: steel, box: {c: [2.35, 0.6, 3.16], half: [1.87, 0.42, 0.03]}}
+  # the boarding cab on its wheeled drive leg
+  - foot: [80, 58]
+    box: [14, 6]
+    shadow: {rx: 9, ry: 3}
+    groups:
+      leg: {k: 0.0}
+      cab: {k: 0.02, join: 0.0}
+    parts:
+      - {group: leg, mat: tyre, cone: {a: [-0.32, 0.18, 0.2], b: [-0.32, 0.28, 0.2], r1: 0.2, r2: 0.2}}
+      - {group: leg, mat: tyre, cone: {a: [0.32, 0.18, 0.2], b: [0.32, 0.28, 0.2], r1: 0.2, r2: 0.2}}
+      - {group: leg, mat: steel, box: {c: [0, 0.4, 0.3], half: [0.42, 0.18, 0.08]}}
+      - {group: leg, mat: steel, cone: {a: [-0.15, 0.45, 0.35], b: [-0.15, 0.55, 2.3], r1: 0.07, r2: 0.07}}
+      - {group: leg, mat: steel, cone: {a: [0.15, 0.45, 0.35], b: [0.15, 0.55, 2.3], r1: 0.07, r2: 0.07}}
+      - {group: leg, mat: rust, box: {c: [0, 0.5, 1.2], half: [0.18, 0.05, 0.04]}}
+      - name: cab
+        group: cab
+        mat: panel
+        box: {c: [0.05, 0.6, 2.72], half: [0.42, 0.5, 0.46], radius: 0.04}
+        regions:
+          - {where: "(y < 0.15) & (z > 2.75) & (z < 3.0) & (abs(x - 0.05) < 0.3)", mat: glass}
+      - {group: cab, mat: bellow, box: {c: [0.55, 0.6, 2.72], half: [0.1, 0.48, 0.44], radius: 0.03}}
+      - {group: cab, mat: steel, box: {c: [0.05, 0.6, 3.2], half: [0.44, 0.52, 0.03]}}

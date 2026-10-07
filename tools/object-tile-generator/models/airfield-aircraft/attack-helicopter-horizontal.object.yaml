@@ -1,0 +1,22 @@
+# A Cobra-like attack helicopter parked on its skids, east-west (7x4 cells), nose east:
+# attack-helicopter-body plus its two-blade main rotor turned 35° off the axis (a second,
+# collider-less instance). Collides on the skids' footprint.
+name: attack-helicopter-horizontal
+description: A parked narrow olive-drab attack helicopter, east-west, tandem canopy, rocket pods on its stub wings.
+cells: [7, 4]
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+materials:
+  blade:  {ramp: train-bogie, bands: [-0.2, 0.3, 0.75]}
+  dark:   {ramp: train-bogie, bands: [-0.3, 0.2, 0.7]}
+  white:  {ramp: af-jet-white, bands: [-0.25, 0.3, 0.72], priority: 1.6}
+instances:
+  - {include: attack-helicopter-body.object.yaml, foot: [58, 62]}
+  - foot: [58, 62]
+    seed: 11
+    box: null
+    shadow: null
+    groups: {rotor: {k: 0.0}}
+    parts:
+      - {group: rotor, mat: dark, box: {c: [0.0, 0.8, 1.8], half: [0.14, 0.08, 0.04]}}
+      - {group: rotor, mat: blade, rot: [0, 15, 0], box: {c: [0.0, 0.8, 1.8], half: [2.55, 0.08, 0.016]}, regions: [{where: "abs(x) > 2.4", mat: white}]}
+      - {group: rotor, mat: blade, rot: [0, 105, 0], box: {c: [0.0, 0.8, 1.81], half: [2.2, 0.08, 0.016]}, regions: [{where: "abs(y - 0.8) > 2.05", mat: white}]}

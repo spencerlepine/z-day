@@ -1,0 +1,42 @@
+# Airport family (military airfield): the camouflaged arch hangar, 8x8 h3. A tall Butler-type steel arch (a
+# half-ellipse, ridge y) in olive drab broken up by darker camouflage blotches, a corrugated end wall carrying
+# a huge vertical-lift door: the west half down (galvanized slats), the east half run up into the arch head on a
+# dark bay. A one-storey crew room in front of the east corner carries the real door.
+name: airport-hangar-arch
+description: Military airfield camouflaged arch hangar, 8x8 h3, olive half-ellipse steel arch with camo blotches, huge vertical-lift door half open, crew room with the door.
+blocks:
+- {rect: [0, 1, 8, 8], roof: {type: quonset, ridge: y, facets: 16}}
+- {rect: [3.9375, 2, 4.0625, 7.5]}
+- {rect: [6, 0, 8, 1], h: 1}
+heights: [3]
+entry: enter
+seed: 3322
+materials: {wall: olive_ribbed, roof: quonset_olive, trim: trim_olive, door: door_metal}
+roof: {type: flat, fascia: 2, parapet: 1, rim: 1, storey_band: 0}
+door: {block: 2, x: 19, w: 9, h: 12}
+parts:
+# --- the big door: frame, west half down, east half up on the dark bay
+- {block: 0, box: [8, -2, 0, 120, 2, 34], mat: trim_olive, decal: true, tag: door-frame}
+- {block: 0, box: [11, -2, 0, 64, 2, 31], mat: wh_galv, decal: true, tag: door-down}
+- {block: 0, box: [11, -2, 0, 64, 2, 2], mat: port_hazard_yellow, decal: true, tag: door-kick}
+- {block: 0, box: [64, -2, 1, 117, 18, 23], mat: void, subtract: true, tag: bay-open}
+- {block: 0, box: [64, 0, 0, 117, 18, 1.5], mat: bay_floor, decal: true, tag: bay-floor}
+- {block: 0, box: [76, 4, 0, 90, 11, 1.5], mat: oil_stain, decal: true, tag: oil}
+- {block: 0, box: [64, -2, 23, 117, 2, 31], mat: wh_galv, decal: true, tag: door-up}
+- {block: 0, box: [63.5, -2, 0, 64.5, 2, 31], mat: grille, decal: true, tag: door-seam}
+# --- camouflage over the arch, a crown spine with vents
+- {block: 0, box: [-4, 2, 4, 132, 116, 60], mat: af_camo, decal: true, tag: camo}
+- {block: 0, box: [12, -2, 37, 30, 2, 41], mat: louvre, decal: true, tag: end-vent}
+- {block: 0, box: [98, -2, 37, 116, 2, 41], mat: louvre, decal: true, tag: end-vent}
+# --- conditions
+- {block: 0, box: [20, -3, 6, 34, 3, 18], mat: void, subtract: true, tag: door-hole, conditions: [damaged, burnt, collapsed]}
+- {block: 0, box: [-2, -3, 0, 130, 3, 60], mat: soot, decal: true, tag: front-soot, conditions: [burnt]}
+- {block: 0, box: [11, -2, 4, 40, 2, 20], mat: plate_rust, decal: true, tag: door-rust, conditions: [abandoned-2, collapsed]}
+features:
+- {type: paint, block: 0, wall: south, text: "B", scale: 2, x: 30, z: 33, mat: layer_paint_white}
+- {type: window, block: 2, wall: south, x: 4, z: 5, w: 8, h: 5, state: intact, conditions: [intact, abandoned-1]}
+- {type: window, block: 2, wall: south, x: 4, z: 5, w: 8, h: 5, state: boarded, conditions: [abandoned-2, collapsed]}
+- {type: window, block: 2, wall: south, x: 4, z: 5, w: 8, h: 5, state: broken, conditions: [damaged, burnt]}
+- {type: vent_pipe, block: 1, x: -2, y: 10, h: 6}
+- {type: turbine_vent, block: 1, x: -2, y: 40}
+- {type: vent_pipe, block: 1, x: -2, y: 70, h: 5}

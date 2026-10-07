@@ -1,0 +1,32 @@
+# The baggage dolly knocked over onto its north side (2x2, footprint the bottom row): its underside and
+# four wheels turned to the camera (`tilt` roll 90, set back on the ground with a negative `sink`, as
+# boxcar-derailed), suitcases burst across the tarmac in front of it.
+name: baggage-dolly-tipped-horizontal
+description: A baggage dolly tipped on its side, wheels up to the camera, suitcases burst across the tarmac.
+cells: [2, 2]
+foot: [16, 29]
+box: [28, 9]
+seed: 3
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  tan:     {ramp: lab-suitcase-tan, bands: [-0.3, 0.2, 0.7]}
+  red:     {ramp: motel-luggage, bands: [-0.3, 0.2, 0.7]}
+  dark:    {ramp: iron-fence-paint, bands: [-0.3, 0.2, 0.7]}
+  cloth:   {ramp: house-bedding, bands: [-0.3, 0.2, 0.7]}
+
+instances:
+  - {include: baggage-dolly-horizontal.object.yaml, foot: [16, 27], seed: 2, tilt: [0, 90], pivot: [0, 0], sink: -0.74, shadow: {rx: 13, ry: 3, dy: -2}}
+  - foot: [16, 29]
+    seed: 4
+    box: null
+    shadow: null
+    groups:
+      cases: {k: 0.01}
+      spill: {k: 0.0, join: 0.0}
+    parts:
+      - {group: cases, mat: tan, box: {c: [-0.5, 0.12, 0.07], half: [0.24, 0.12, 0.07], radius: 0.02}, rot: [0, 20, 0]}
+      - {group: cases, mat: red, box: {c: [0.38, 0.14, 0.06], half: [0.2, 0.1, 0.06], radius: 0.02}, rot: [0, -15, 0]}
+      - {group: spill, mat: cloth, ellipsoid: {c: [0.0, 0.1, 0.03], r: [0.18, 0.07, 0.03]}}
+      - {group: spill, mat: dark, ellipsoid: {c: [0.75, 0.08, 0.03], r: [0.1, 0.05, 0.03]}}
+      - {group: spill, mat: cloth, ellipsoid: {c: [-0.15, 0.03, 0.03], r: [0.08, 0.035, 0.025]}}

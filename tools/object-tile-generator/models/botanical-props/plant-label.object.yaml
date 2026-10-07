@@ -1,0 +1,27 @@
+# A cast-iron plant name label (1x1, walked over): a slim stake leaning slightly, a small tilted blank
+# plate on top (the lettering long weathered off), a dead tuft at its foot.
+name: plant-label
+description: A cast-iron plant name label stake with a weathered blank plate, a dead tuft at its foot.
+cells: [1, 1]
+foot: [8, 13]
+box: null
+shadow: {rx: 3, ry: 1.2}
+seed: 1
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+materials:
+  iron:  {ramp: iron-fence-paint, bands: [-0.3, 0.2, 0.6]}
+  plate: {ramp: sign-trailhead-paper, bands: [-0.3, 0.2, 0.6]}
+  leaf:  {ramp: tall_grass_dry, bands: [-0.2, 0.3, 0.7]}
+
+groups:
+  stake: {k: 0.0}
+  tuft: {k: 0.02, join: 0.0}
+
+parts:
+  - {name: stake, group: stake, mat: iron, cone: {a: [0, 0.1, 0.0], b: [0.03, 0.1, 0.38], r1: 0.03, r2: 0.03}}
+  - {name: frame, group: stake, mat: iron, box: {c: [0.03, 0.1, 0.44], half: [0.15, 0.025, 0.08], radius: 0.01}}
+  - {name: plate, group: stake, mat: plate, box: {c: [0.03, 0.075, 0.44], half: [0.12, 0.02, 0.055]}}
+  - scatter: {count: 4, within: {c: [-0.06, 0.14, 0.05], r: [0.12, 0.08, 0.06]}, shell: 0.5, size: [0.04, 0.06], seed: 2}
+    group: tuft
+    mat: leaf

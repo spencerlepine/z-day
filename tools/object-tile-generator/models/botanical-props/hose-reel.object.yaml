@@ -1,0 +1,39 @@
+# A two-wheeled garden hose reel cart (1x1): a galvanized drum wound with dull green rubber hose, a
+# brass nozzle hanging off the end, a tubular steel handle up to the north. Base for hose-reel-spilled.
+# Collides on its foot.
+name: hose-reel
+description: A two-wheeled garden hose reel cart, the drum wound with dull green hose, the nozzle hanging off.
+cells: [1, 1]
+foot: [8, 14]
+box: [10, 5]
+shadow: {rx: 7, ry: 3, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  steel: {ramp: trash-can-steel, bands: [-0.3, 0.2, 0.7]}
+  tyre:  {ramp: tire-single-rubber, bands: [-0.2, 0.3, 0.7], priority: 2}
+  hose:  {ramp: lily_pads_leaf, bands: [-0.2, 0.25, 0.65]}
+  groove: {ramp: lily_pads_leaf, bands: [0.6, 0.95, 0.99], priority: 1.5}
+  brass: {ramp: church-brass, bands: [-0.2, 0.3, 0.7], priority: 2}
+
+groups:
+  frame: {k: 0.0}
+  drum: {k: 0.0, join: 0.0}
+  end: {k: 0.02, join: 0.0}
+
+parts:
+  - {name: wheel-w, group: frame, mat: tyre, cone: {a: [-0.27, 0.2, 0.1], b: [-0.25, 0.2, 0.1], r1: 0.1, r2: 0.1}}
+  - {name: wheel-e, group: frame, mat: tyre, cone: {a: [0.25, 0.2, 0.1], b: [0.27, 0.2, 0.1], r1: 0.1, r2: 0.1}}
+  - {name: side-w, group: frame, mat: steel, box: {c: [-0.2, 0.2, 0.28], half: [0.015, 0.15, 0.15], radius: 0.05}}
+  - {name: side-e, group: frame, mat: steel, box: {c: [0.2, 0.2, 0.28], half: [0.015, 0.15, 0.15], radius: 0.05}}
+  - {name: h1, group: frame, mat: steel, cone: {a: [-0.2, 0.25, 0.3], b: [-0.19, 0.38, 0.44], r1: 0.025, r2: 0.025}}
+  - {name: h2, group: frame, mat: steel, cone: {a: [0.2, 0.25, 0.3], b: [0.19, 0.38, 0.44], r1: 0.025, r2: 0.025}}
+  - {name: grip, group: frame, mat: steel, cone: {a: [-0.19, 0.38, 0.44], b: [0.19, 0.38, 0.44], r1: 0.03, r2: 0.03}}
+  - name: drum
+    group: drum
+    mat: hose
+    cone: {a: [-0.08, 0.2, 0.28], b: [0.08, 0.2, 0.28], r1: 0.12, r2: 0.12}
+    regions: [{where: "np.abs((x % 0.07) - 0.035) < 0.01", mat: groove}]
+  - {name: tail, group: end, mat: hose, cone: {a: [0.12, 0.08, 0.2], b: [0.2, -0.02, 0.05], r1: 0.035, r2: 0.035}}
+  - {name: nozzle, group: end, mat: brass, cone: {a: [0.2, -0.02, 0.05], b: [0.3, -0.06, 0.04], r1: 0.03, r2: 0.02}}

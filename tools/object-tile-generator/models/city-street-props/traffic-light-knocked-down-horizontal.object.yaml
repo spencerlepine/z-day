@@ -1,0 +1,8 @@
+# The traffic signal (traffic-light-pole) knocked flat, lying east-west (3x1 cells): sheared off at
+# the base, pole along the ground, the signal head to the east on its back. Collides as a low log.
+name: city-traffic-light-knocked-down-horizontal
+description: A traffic signal knocked down onto the road, lying east-west, head to the east.
+cells: [3, 1]
+render: {depth_jump: 0.15, ao: {strength: 0.8, threshold: 0.3}}
+instances:
+  - {include: traffic-light-pole.object.yaml, foot: [24, 11], seed: 13, scale: 0.88, tilt: [-90, 0], pivot: [-1.3, 0], sink: -1.39, box: [42, 6], shadow: {rx: 21, ry: 1.5}}

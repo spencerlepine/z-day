@@ -153,10 +153,22 @@ export const interiors = {
       'cellar-door': { type: 'doorway', at: 'floor', back: 'stairs_up', name: 'Cellar' },
       // A pry-open wall vent (vent-links atlas) in the north-wall slot into the vent crawl network, a wall vent back out.
       'wall-vent': { type: 'wall_vent', at: 'wall', back: 'wall_vent', name: 'Vents' },
+      // The mines' links down (mine-links atlas, config/mines.mjs): a grated ladder hole, a winze hatch, an ore-pass drop and a
+      // rope tied off at a hole, each with the timber mine ladder back up in a north-wall slot.
+      'mine-ladder-hole': { type: 'mine_ladder_hole', at: 'floor', back: 'mine_ladder_up', name: 'Below' },
+      'mine-winze': { type: 'mine_winze_hatch', at: 'floor', back: 'mine_ladder_up', name: 'Below' },
+      'mine-ore-pass': { type: 'mine_ore_pass', at: 'floor', back: 'mine_ladder_up', name: 'Below' },
+      'mine-rope': { type: 'mine_rope_descent', at: 'floor', back: 'mine_ladder_up', name: 'Below' },
     },
     // Exit types that sit on the floor rather than in the north wall, by the rows their art covers
     // (drawn up from the link's cell: the stair well's lower steps are the cell above).
-    floorTypes: { trapdoor: 1, floor_hole: 1, stairs_down: 2, ladder_hole: 1, ladder_hole_dirt: 1, ladder_hole_grate: 1 },
+    floorTypes: {
+      trapdoor: 1, floor_hole: 1, stairs_down: 2, ladder_hole: 1, ladder_hole_dirt: 1, ladder_hole_grate: 1,
+      mine_ladder_hole: 1, mine_winze_hatch: 1, mine_ore_pass: 1, mine_rope_descent: 1,
+    },
+    // Wall-slot types drawn two cells tall (`tileHeight: 2`: the mine ladder, the cage gate): a network stands the link on
+    // its slot's lower cell, the art up over both (lib/networks.mjs `wallLink`).
+    tallWallTypes: ['mine_ladder_up', 'mine_cage_gate'],
     // A level's `style`: the stair frames (vertical-links atlas) its link and the child's way back draw,
     // as a per-instance `sprites` override; absent, the wooden stairs.
     styles: {

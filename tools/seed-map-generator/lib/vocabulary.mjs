@@ -58,6 +58,8 @@ export const AreaType = {
   FOREST_PATH: 'forest_path',
   /** Residential South's planted border and trees round a near-empty yard: gravel paths, no compounds, pens or signs. */
   GRAVEYARD: 'graveyard',
+  /** A mine's surface plant in the hills: bare dirt, gravel and rock, many cliffed plateaus, the mine buildings, a railway. */
+  MINES: 'mines',
 };
 
 /**

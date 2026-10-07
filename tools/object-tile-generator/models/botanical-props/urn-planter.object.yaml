@@ -1,0 +1,47 @@
+# A classical stone urn planter on a square pedestal (1x2): a moulded limestone plinth, a wide-lipped
+# campana urn with gadrooned sides, packed with a dead tangle of last summer's bedding plants (brown
+# stalks, a few dry seed heads). Moss on the north-west faces. Base for urn-planter-toppled. Collides on
+# the pedestal.
+name: urn-planter
+description: A limestone campana urn on a pedestal, full of dead brown bedding plants.
+cells: [1, 2]
+foot: [8, 29]
+box: [10, 6]
+shadow: {rx: 6, ry: 2.5, dy: -2}
+seed: 1
+render: {margin: 1, depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.8, threshold: 0.3}}
+
+materials:
+  stone: {ramp: crypt-limestone, bands: [-0.35, 0.05, 0.5]}
+  dark:  {ramp: stone, bands: [-0.2, 0.25, 0.7]}
+  moss:  {ramp: stone-wall-lichen, bands: [-0.2, 0.25, 0.7], priority: 1.5}
+  soil:  {ramp: greenhouse-soil, bands: [-0.3, 0.2, 0.7]}
+  dead:  {ramp: bush_dead_leaf, bands: [-0.2, 0.2, 0.55, 0.85]}
+  stalk: {ramp: tall_grass_dry, bands: [-0.2, 0.3, 0.7], priority: 2}
+
+groups:
+  ped: {k: 0.0}
+  urn: {k: 0.03, join: 0.0}
+  plants: {k: 0.02, join: 0.0}
+
+parts:
+  - {name: plinth, group: ped, mat: stone, box: {c: [0, 0.3, 0.06], half: [0.3, 0.26, 0.06], radius: 0.01}, regions: [{where: "z < 0.04", mat: dark}]}
+  - {name: die, group: ped, mat: stone, box: {c: [0, 0.3, 0.28], half: [0.22, 0.19, 0.17], radius: 0.01},
+     regions: [{where: "(x < -0.12) & (z < 0.3)", mat: moss}]}
+  - {name: cap, group: ped, mat: stone, box: {c: [0, 0.3, 0.47], half: [0.27, 0.24, 0.03], radius: 0.01}}
+  - {name: foot, group: urn, mat: stone, cone: {a: [0, 0.3, 0.5], b: [0, 0.3, 0.6], r1: 0.13, r2: 0.08}}
+  - name: bowl
+    group: urn
+    mat: stone
+    cone: {a: [0, 0.3, 0.62], b: [0, 0.3, 0.86], r1: 0.14, r2: 0.3}
+    regions:
+      - {where: "(np.sin(np.arctan2(y - 0.3, x) * 14) > 0.4) & (z < 0.74)", mat: dark}
+  - {name: lip, group: urn, mat: stone, cone: {a: [0, 0.3, 0.86], b: [0, 0.3, 0.9], r1: 0.33, r2: 0.33}, regions: [{where: "z > 0.92", mat: soil}]}
+  - scatter: {count: 9, within: {c: [0, 0.3, 1.02], r: [0.26, 0.22, 0.12]}, shell: 0.5, size: [0.06, 0.09], seed: 2}
+    group: plants
+    mat: dead
+    noise: {amp: 0.02, freq: 12}
+  - {name: st1, group: plants, mat: stalk, cone: {a: [-0.1, 0.3, 0.95], b: [-0.2, 0.25, 1.32], r1: 0.03, r2: 0.028}}
+  - {name: st2, group: plants, mat: stalk, cone: {a: [0.08, 0.3, 0.95], b: [0.16, 0.22, 1.38], r1: 0.03, r2: 0.028}}
+  - {name: hd1, group: plants, mat: dead, ellipsoid: {c: [-0.2, 0.25, 1.35], r: [0.05, 0.05, 0.04]}}
+  - {name: hd2, group: plants, mat: dead, ellipsoid: {c: [0.16, 0.22, 1.41], r: [0.05, 0.05, 0.04]}}

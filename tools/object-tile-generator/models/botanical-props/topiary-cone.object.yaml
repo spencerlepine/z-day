@@ -1,0 +1,33 @@
+# A clipped yew cone in a square stone planter (1x2): a moulded limestone box, damp soil, and a tight
+# dark cone of clipped foliage, still holding its shape though no one has trimmed it in months. The cone is a
+# tapered capsule with a fine `noise` and a few shallow `scatter` lumps for a clipped-leaf surface.
+# Base for topiary-cone-overgrown / -dead. Collides on the planter.
+name: topiary-cone
+description: A clipped dark yew cone in a square limestone planter.
+cells: [1, 2]
+foot: [8, 29]
+box: [10, 6]
+shadow: {rx: 6, ry: 2.5, dy: -2}
+seed: 1
+render: {margin: 1, depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.9, threshold: 0.35}}
+
+materials:
+  stone: {ramp: crypt-limestone, bands: [-0.35, 0.05, 0.5]}
+  dark:  {ramp: stone, bands: [-0.2, 0.25, 0.7]}
+  moss:  {ramp: stone-wall-lichen, bands: [-0.2, 0.25, 0.7], priority: 1.5}
+  soil:  {ramp: greenhouse-soil, bands: [-0.3, 0.2, 0.7]}
+  leaf:  {ramp: botanical-clipped, bands: [-0.1, 0.25, 0.58, 0.86]}
+
+groups:
+  pot: {k: 0.0}
+  crown: {k: 0.04, join: 0.0}
+
+parts:
+  - {name: planter, group: pot, mat: stone, box: {c: [0, 0.3, 0.2], half: [0.3, 0.26, 0.2], radius: 0.02},
+     regions: [{where: "z < 0.05", mat: dark}, {where: "z > 0.38", mat: soil}, {where: "(z < 0.15) & (x < -0.15)", mat: moss}]}
+  - {name: lip, group: pot, mat: stone, box: {c: [0, 0.3, 0.38], half: [0.32, 0.28, 0.03], radius: 0.01}}
+  - {group: pot, op: subtract, mat: stone, box: {c: [0, 0.3, 0.45], half: [0.26, 0.22, 0.05]}}
+  - {name: cone, group: crown, mat: leaf, cone: {a: [0, 0.3, 0.5], b: [0, 0.3, 1.55], r1: 0.27, r2: 0.035}, noise: {amp: 0.012, freq: 18}}
+  - scatter: {count: 14, within: {c: [0, 0.3, 0.95], r: [0.2, 0.2, 0.45]}, shell: 0.85, size: [0.05, 0.07], seed: 3}
+    group: crown
+    mat: leaf

@@ -1,0 +1,80 @@
+# The control-tower cab console bank (3x1): a grey-green steel console with a sloped desk tilted up at
+# the controller, two round radar scopes glowing dim green in their bezels, a run of flight-strip bays
+# on the front lip (buff / red / blue strips), headset jacks and a mic on a gooseneck, the switch
+# panel along the back. Runs along the cab's glass wall. Collides on its footprint. Base for
+# atc-console-dead-horizontal and atc-console-smashed-horizontal.
+name: atc-console-horizontal
+description: A control-tower console bank, a sloped grey-green desk with two glowing radar scopes, flight-strip bays and a gooseneck mic.
+cells: [3, 1]
+foot: [24, 15]
+box: [44, 7]
+shadow: {rx: 21, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  steel:  {ramp: station-steel, bands: [-0.3, 0.2, 0.7]}
+  seam:   {ramp: station-steel, bands: [0.9, 1.2, 1.5], priority: 2}
+  desk:   {ramp: radio-panel, bands: [-0.3, 0.2, 0.7], priority: 2}
+  bezel:  {ramp: tank-wreck-char, bands: [-0.3, 0.2, 0.7], priority: 2}
+  glow:   {ramp: lab-crt-glow, bands: [-0.5, 0.0], priority: 3}
+  sweep:  {ramp: lab-crt-glow, bands: [0.9, 1.2], priority: 4}
+  strip1: {ramp: church-linen, bands: [-0.3, 0.1, 0.55], priority: 3}
+  strip2: {ramp: city_sign_red, bands: [-0.3, 0.15, 0.6], priority: 3}
+  strip3: {ramp: military-flag-navy, bands: [-0.3, 0.2, 0.7], priority: 3}
+  knob:   {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 4}
+  lamp:   {ramp: comms-led-green, bands: [-0.5, 0.0], priority: 5}
+
+groups:
+  base: {k: 0.0}
+  desk: {k: 0.0, join: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  - group: base
+    mat: steel
+    box: {c: [0, 0.3, 0.2], half: [1.36, 0.22, 0.2], radius: 0.01}
+    regions:
+      - {where: "(y < 0.1) & ((abs(abs(x) - 0.45) < 0.012) | (z < 0.035))", mat: seam}
+  # the sloped desk, tilted up toward the controller
+  - {group: desk, mat: desk, rot: [0, 0, -22], box: {c: [0, 0.27, 0.45], half: [1.38, 0.22, 0.03], radius: 0.01}}
+  # the switch panel along the back
+  - {group: desk, mat: steel, box: {c: [0, 0.5, 0.56], half: [1.36, 0.04, 0.06]}}
+  - {group: bits, mat: lamp, box: {c: [-1.1, 0.46, 0.6], half: [0.02, 0.01, 0.012]}}
+  - {group: bits, mat: knob, box: {c: [-0.8, 0.46, 0.6], half: [0.03, 0.01, 0.012]}}
+  - {group: bits, mat: knob, box: {c: [0.1, 0.46, 0.6], half: [0.03, 0.01, 0.012]}}
+  - {group: bits, mat: lamp, box: {c: [0.6, 0.46, 0.6], half: [0.02, 0.01, 0.012]}}
+  - {group: bits, mat: knob, box: {c: [1.05, 0.46, 0.6], half: [0.03, 0.01, 0.012]}}
+  # two round radar scopes in their bezels
+  - group: bits
+    mat: bezel
+    rot: [0, 0, -22]
+    ellipsoid: {c: [-0.75, 0.3, 0.48], r: [0.21, 0.19, 0.035]}
+    regions:
+      - {where: "((x + 0.75) ** 2 + ((y - 0.3) * 1.1) ** 2) < 0.013", mat: glow}
+      - {where: "(((x + 0.75) ** 2 + ((y - 0.3) * 1.1) ** 2) < 0.013) & (abs(x + 0.75 - (y - 0.3)) < 0.02)", mat: sweep}
+  - group: bits
+    mat: bezel
+    rot: [0, 0, -22]
+    ellipsoid: {c: [0.45, 0.3, 0.48], r: [0.21, 0.19, 0.035]}
+    regions:
+      - {where: "((x - 0.45) ** 2 + ((y - 0.3) * 1.1) ** 2) < 0.013", mat: glow}
+      - {where: "(((x - 0.45) ** 2 + ((y - 0.3) * 1.1) ** 2) < 0.013) & (abs(x - 0.45 + (y - 0.3)) < 0.02)", mat: sweep}
+  # flight-strip bays on the front lip
+  - group: bits
+    mat: strip1
+    rot: [0, 0, -22]
+    box: {c: [-0.15, 0.13, 0.42], half: [0.2, 0.05, 0.012]}
+    regions:
+      - {where: "np.floor(x * 25) % 4 == 1", mat: strip2}
+      - {where: "np.floor(x * 25) % 4 == 3", mat: strip3}
+  - group: bits
+    mat: strip1
+    rot: [0, 0, -22]
+    box: {c: [1.05, 0.13, 0.42], half: [0.22, 0.05, 0.012]}
+    regions:
+      - {where: "np.floor(x * 25) % 4 == 0", mat: strip3}
+      - {where: "np.floor(x * 25) % 5 == 2", mat: strip2}
+  # gooseneck mic
+  - {group: bits, mat: knob, cone: {a: [-0.2, 0.44, 0.56], b: [-0.18, 0.32, 0.66], r1: 0.015, r2: 0.012}}
+  - {group: bits, mat: bezel, ellipsoid: {c: [-0.18, 0.31, 0.67], r: [0.03, 0.03, 0.025]}}

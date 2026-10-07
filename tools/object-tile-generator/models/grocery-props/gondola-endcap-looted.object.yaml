@@ -1,0 +1,124 @@
+# The aisle endcap (1x2), looted: shelves stripped, the sale header hanging askew, one tin left and two
+# rolled out across the floor. Collides on its footprint (bottom row).
+name: gondola-endcap-looted
+description: A looted aisle endcap, the sale header hanging, shelves stripped, a tin or two on the floor.
+cells: [1, 2]
+foot: [8, 29]
+box: [14, 8]
+shadow: {rx: 7, ry: 2, dy: -2}
+seed: 1
+render:
+  margin: 1
+  depth_jump: 0.2
+  inner_lines: selout
+  ao: {strength: 0.6, threshold: 0.3}
+materials:
+  back:
+    ramp: retail-gondola
+    bands: [-0.8, -0.72, -0.5]
+    priority: 1
+  frame:
+    ramp: retail-gondola
+    bands: &id001 [-0.3, 0.2, 0.7]
+  green:
+    ramp: cellar-jar-pickle
+    bands: *id001
+    priority: 2
+  kick:
+    ramp: trash-can-bag
+    bands: *id001
+    priority: 2
+  red:
+    ramp: fire-hydrant-red
+    bands: *id001
+    priority: 2
+  tag:
+    ramp: fire-hydrant-yellow
+    bands: [0.2, 0.6, 1.0]
+    priority: 3
+  tin:
+    ramp: trash-can-steel
+    bands: *id001
+    priority: 2
+  yellow:
+    ramp: fire-hydrant-yellow
+    bands: *id001
+    priority: 2
+groups:
+  shelf: {k: 0.0}
+  goods: {k: 0.0, join: 0.0}
+parts:
+- group: shelf
+  mat: kick
+  box:
+    c: [0, 0.3, 0.05]
+    half: [0.42, 0.24, 0.05]
+- group: shelf
+  mat: back
+  box:
+    c: [0, 0.48, 0.7]
+    half: [0.42, 0.04, 0.64]
+- group: shelf
+  mat: frame
+  box:
+    c: [-0.42, 0.3, 0.68]
+    half: [0.035, 0.22, 0.68]
+- group: shelf
+  mat: frame
+  box:
+    c: [0.42, 0.3, 0.68]
+    half: [0.035, 0.22, 0.68]
+- group: shelf
+  mat: frame
+  box:
+    c: [0, 0.27, 0.12]
+    half: [0.39999999999999997, 0.2, 0.02]
+  regions:
+  - {where: y < 0.1, mat: tag}
+- group: shelf
+  mat: frame
+  box:
+    c: [0, 0.27, 0.52]
+    half: [0.39999999999999997, 0.2, 0.02]
+  regions:
+  - {where: y < 0.1, mat: tag}
+- group: shelf
+  mat: frame
+  box:
+    c: [0, 0.27, 0.92]
+    half: [0.39999999999999997, 0.2, 0.02]
+  regions:
+  - {where: y < 0.1, mat: tag}
+- group: shelf
+  mat: red
+  box:
+    c: [0.12, 0.46, 1.22]
+    half: [0.2, 0.03, 0.08]
+  rot: [-28, 0, 0]
+- group: goods
+  mat: tin
+  cone:
+    a: [-0.2, 0.22, 0.14]
+    b: [-0.2, 0.22, 0.24]
+    r1: 0.1
+    r2: 0.1
+  regions:
+  - {where: (z > 0.17) & (z < 0.21), mat: red}
+- group: goods
+  mat: tin
+  cone:
+    a: [-0.22, 0.06, 0.05]
+    b: [-0.08, 0.03, 0.05]
+    r1: 0.05
+    r2: 0.05
+  regions:
+  - {where: abs(x + 0.15) < 0.03, mat: yellow}
+- group: goods
+  mat: tin
+  cone:
+    a: [0.12, 0.06, 0.05]
+    b: [0.24, 0.1, 0.05]
+    r1: 0.05
+    r2: 0.05
+  regions:
+  - {where: abs(x - 0.18) < 0.03, mat: green}

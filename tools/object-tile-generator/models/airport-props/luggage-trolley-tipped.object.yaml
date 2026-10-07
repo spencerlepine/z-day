@@ -1,0 +1,32 @@
+# The luggage trolley tipped (1x1): luggage-trolley knocked onto its side, handle west, the suitcases
+# and duffel spilt onto the floor beside it. Collides on its foot.
+name: luggage-trolley-tipped
+description: A chrome luggage trolley knocked onto its side, its suitcases and duffel spilt on the floor.
+cells: [1, 1]
+foot: [8, 14]
+box: [12, 6]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  chrome: {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7]}
+  wheel:  {ramp: tire-single-rubber, bands: [-0.3, 0.2, 0.7], priority: 2}
+  case1:  {ramp: lab-suitcase-tan, bands: [-0.3, 0.2, 0.7]}
+  case2:  {ramp: motel-luggage, bands: [-0.3, 0.2, 0.7]}
+  duffel: {ramp: military-flag-navy, bands: [-0.3, 0.2, 0.7]}
+
+groups:
+  cart: {k: 0.0}
+  bags: {k: 0.0, join: 0.0}
+
+parts:
+  # the cart on its side: deck standing up north-south at the east, handle lying west
+  - {group: cart, mat: chrome, box: {c: [0.2, 0.3, 0.15], half: [0.012, 0.18, 0.15]}}
+  - {group: cart, mat: wheel, ellipsoid: {c: [0.24, 0.12, 0.28], r: [0.04, 0.04, 0.02]}}
+  - {group: cart, mat: chrome, cone: {a: [0.2, 0.48, 0.03], b: [-0.36, 0.5, 0.03], r1: 0.022, r2: 0.022}}
+  - {group: cart, mat: chrome, cone: {a: [0.2, 0.48, 0.28], b: [-0.36, 0.5, 0.28], r1: 0.022, r2: 0.022}}
+  - {group: cart, mat: chrome, cone: {a: [-0.36, 0.5, 0.03], b: [-0.36, 0.5, 0.3], r1: 0.026, r2: 0.026}}
+  - {group: bags, mat: case1, rot: [0, 20, 0], box: {c: [-0.12, 0.2, 0.07], half: [0.2, 0.13, 0.07], radius: 0.025}}
+  - {group: bags, mat: case2, rot: [0, -35, 0], box: {c: [-0.18, 0.26, 0.19], half: [0.14, 0.1, 0.05], radius: 0.025}}
+  - {group: bags, mat: duffel, cone: {a: [0.0, 0.08, 0.06], b: [0.3, 0.04, 0.06], r1: 0.06, r2: 0.06}}

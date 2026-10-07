@@ -1,0 +1,35 @@
+# Aircraft wheel on a dolly (1x1): a main landing-gear wheel and tyre off a fighter, stood upright on a
+# small yellow steel wheel dolly, the bare grey alloy hub and brake disc facing south, the tread worn
+# smooth. Hangar. Collides on its foot.
+name: aircraft-wheel-dolly
+description: A fighter main-gear wheel and worn tyre stood upright on a small yellow wheel dolly, its grey hub facing south.
+cells: [1, 1]
+foot: [8, 14]
+box: [10, 5]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  dolly: {ramp: power-drum-yellow, bands: [-0.3, 0.1, 0.6]}
+  caster: {ramp: tank-wreck-char, bands: [-0.3, 0.2, 0.7], priority: 2}
+  tyre:  {ramp: tire-single-rubber, bands: [-0.3, 0.2, 0.7]}
+  hub:   {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 2}
+  bolt:  {ramp: tank-wreck-char, bands: [-0.3, 0.2, 0.7], priority: 3}
+
+groups:
+  dolly: {k: 0.0}
+  wheel: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: dolly, mat: dolly, box: {c: [0, 0.22, 0.06], half: [0.32, 0.18, 0.03], radius: 0.01}}
+  - {group: dolly, mat: caster, ellipsoid: {c: [-0.27, 0.07, 0.03], r: [0.03, 0.03, 0.03]}}
+  - {group: dolly, mat: caster, ellipsoid: {c: [0.27, 0.07, 0.03], r: [0.03, 0.03, 0.03]}}
+  - {group: dolly, mat: dolly, box: {c: [-0.27, 0.24, 0.2], half: [0.02, 0.04, 0.12]}}
+  - {group: dolly, mat: dolly, box: {c: [0.27, 0.24, 0.2], half: [0.02, 0.04, 0.12]}}
+  - group: wheel
+    mat: tyre
+    ellipsoid: {c: [0, 0.24, 0.4], r: [0.3, 0.12, 0.3]}
+    regions:
+      - {where: "(x ** 2 + (z - 0.4) ** 2) < 0.024", mat: hub}
+      - {where: "((x ** 2 + (z - 0.4) ** 2) < 0.003) | (((x ** 2 + (z - 0.4) ** 2) < 0.016) & ((x ** 2 + (z - 0.4) ** 2) > 0.011) & (np.abs(np.sin(np.arctan2(z - 0.4, x) * 4.0)) < 0.3))", mat: bolt}

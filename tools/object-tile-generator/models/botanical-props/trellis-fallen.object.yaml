@@ -1,0 +1,33 @@
+# trellis blown down (2x2, walked over): the lattice panel lying flat on the ground in front of its two
+# snapped-off post stubs, the dead rose canes flattened with it.
+name: trellis-fallen
+description: A trellis panel blown down flat on the ground before its snapped posts, the dead rose canes crushed with it.
+cells: [2, 2]
+foot: [16, 29]
+box: null
+seed: 2
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  post:  {ramp: farm-fence-stake, bands: [-0.3, 0.15, 0.6]}
+  raw:   {ramp: cut_wood, bands: [-0.2, 0.4]}
+  lath:  {ramp: dead_wood, bands: [-0.3, 0.15, 0.6], cutout: "((px + py) % 6 > 1) & ((px - py) % 6 > 1)"}
+  cane:  {ramp: bramble_cane, bands: [-0.2, 0.25, 0.65], priority: 2}
+  leaf:  {ramp: bush_dead_leaf, bands: [-0.2, 0.2, 0.55, 0.85], priority: 2}
+
+groups:
+  frame: {k: 0.0}
+  lattice: {k: 0.0, join: 0.0}
+  rose: {k: 0.02, join: 0.0}
+
+parts:
+  - {name: stub-w, group: frame, mat: post, box: {c: [-0.9, 1.6, 0.14], half: [0.05, 0.05, 0.14]}, regions: [{where: "z > 0.25", mat: raw}]}
+  - {name: stub-e, group: frame, mat: post, box: {c: [0.9, 1.6, 0.1], half: [0.05, 0.05, 0.1]}, regions: [{where: "z > 0.17", mat: raw}]}
+  - {name: rail-n, group: frame, mat: post, box: {c: [0, 1.4, 0.04], half: [0.88, 0.03, 0.03]}, rot: [0, 3, 0]}
+  - {name: rail-s, group: frame, mat: post, box: {c: [0, 0.22, 0.04], half: [0.88, 0.03, 0.03]}, rot: [0, 3, 0]}
+  - {name: lattice, group: lattice, mat: lath, box: {c: [0, 0.81, 0.03], half: [0.85, 0.57, 0.015]}, rot: [0, 3, 0]}
+  - {name: c1, group: rose, mat: cane, cone: {a: [-0.5, 1.3, 0.06], b: [-0.3, 0.7, 0.06], r1: 0.035, r2: 0.03}}
+  - {name: c2, group: rose, mat: cane, cone: {a: [-0.3, 0.7, 0.06], b: [0.3, 0.4, 0.06], r1: 0.03, r2: 0.03}}
+  - scatter: {count: 9, within: {c: [-0.05, 0.85, 0.07], r: [0.7, 0.45, 0.03]}, shell: 0.2, size: [0.06, 0.08], seed: 2}
+    group: rose
+    mat: leaf

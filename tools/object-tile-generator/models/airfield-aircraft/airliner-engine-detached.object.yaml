@@ -1,0 +1,43 @@
+# A commuter jet's engine pod torn off its wing (3x2 cells), lying askew in the dirt: the cowl dented
+# and scorched, the dark fan face turned toward the camera with a few bent blades, the pylon stub
+# torn off on top, the exhaust cone at the back. Collides on the pod's ground footprint.
+name: airliner-engine-detached
+description: A jet engine pod torn off the wing, lying askew, its cowl dented and scorched.
+cells: [3, 2]
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  cowl:   {ramp: af-alu, bands: [-0.3, 0.15, 0.65]}
+  soot:   {ramp: tank-wreck-char, bands: [-0.3, 0.1, 0.6], priority: 1.7}
+  fan:    {ramp: campfire-char, bands: [-0.3, 0.3, 0.8], priority: 2}
+  blade:  {ramp: chain-link-steel, bands: [-0.3, 0.2, 0.7], priority: 2.2}
+  cone:   {ramp: train-bogie, bands: [-0.3, 0.2, 0.7]}
+  rust:   {ramp: lamp_post_rust, bands: [-0.3, 0.1, 0.6], priority: 1.75}
+
+instances:
+  - foot: [23, 25]
+    box: [34, 10]
+    shadow: {rx: 16, ry: 5, dy: -4}
+    seed: 4
+    scale: 0.85
+    turn: -50
+    pivot: [-0.2, 0.42]
+    groups:
+      pod: {k: 0.04}
+      inner: {k: 0.0, join: 0.0}
+    parts:
+    - name: nacelle
+      group: pod
+      mat: cowl
+      cone: {a: [0.55, 0.42, 0.4], b: [-0.9, 0.42, 0.38], r1: 0.4, r2: 0.3}
+      noise: {amp: 0.035, freq: 6.0, seed: 2}
+      regions:
+        - {where: "(x < -0.2) & (np.sin(x * 11.0 + z * 6.0) > 0.4)", mat: soot}
+        - {where: "z < 0.12", mat: rust}
+    - {name: fan-face, group: pod, mat: fan, op: subtract, cone: {a: [0.75, 0.42, 0.4], b: [0.45, 0.42, 0.4], r1: 0.32, r2: 0.32}}
+    - {name: fan-disc, group: inner, mat: fan, cone: {a: [0.42, 0.42, 0.4], b: [0.38, 0.42, 0.4], r1: 0.33, r2: 0.33}}
+    - {name: spinner, group: inner, mat: blade, ellipsoid: {c: [0.44, 0.42, 0.4], r: [0.08, 0.08, 0.08]}}
+    - {name: blade-a, group: inner, mat: blade, rot: [0, 0, 15], box: {c: [0.46, 0.42, 0.52], half: [0.02, 0.03, 0.12]}}
+    - {name: blade-b, group: inner, mat: blade, rot: [0, 0, 75], box: {c: [0.46, 0.3, 0.38], half: [0.02, 0.03, 0.12]}}
+    - {name: exhaust, group: pod, mat: cone, cone: {a: [-0.85, 0.42, 0.38], b: [-1.15, 0.42, 0.38], r1: 0.2, r2: 0.08}}
+    - {name: pylon-stub, group: pod, mat: cowl, box: {c: [-0.2, 0.42, 0.78], half: [0.4, 0.05, 0.08]}, noise: {amp: 0.03, freq: 9.0, seed: 3}}

@@ -125,6 +125,18 @@ ramps:
   port_oxide:      [[44, 28, 28], [66, 40, 38], [88, 54, 48], [110, 70, 62], [130, 90, 80]]       # port: weathered oxide-red primer on ribbed steel (freight stations)
   port_cold:       [[66, 64, 56], [98, 95, 84], [128, 124, 109], [154, 149, 131], [176, 170, 150]]  # port: cream-white insulated cold-store panels, grimed
   port_govt:       [[38, 48, 44], [56, 70, 64], [76, 92, 84], [98, 112, 102], [120, 132, 120]]     # port: pale 'government green' painted block (customs)
+  # --- airport / military airfield ---
+  af_terminal_panel: [[60, 58, 52], [88, 86, 78], [116, 113, 102], [140, 136, 123], [160, 155, 140]]   # airport terminal: buff-grey '60s precast panels, rain-streaked
+  af_terminal_teal:  [[30, 40, 46], [44, 58, 66], [60, 78, 86], [80, 98, 104], [102, 118, 120]]       # airport terminal: faded teal-blue spandrel panels
+  af_curtain_glass:  [[24, 30, 34], [34, 42, 48], [46, 56, 62], [62, 74, 78], [88, 100, 100]]         # airfield: dark tinted curtain-wall / tower-cab glass, dull sky
+  af_verdigris:      [[34, 46, 42], [48, 66, 60], [66, 88, 80], [86, 108, 98], [108, 126, 114]]       # airport terminal: weathered verdigris standing-seam vault roof
+  af_tower_concrete: [[62, 62, 60], [90, 90, 86], [118, 117, 110], [142, 140, 131], [164, 161, 150]]  # control tower: pale off-white board-formed concrete, grimed
+  af_hazard_red:     [[56, 26, 24], [84, 38, 32], [110, 50, 40], [132, 64, 52], [150, 80, 66]]        # airfield: faded aviation-red obstruction paint
+  # --- radio broadcast station ---
+  bc_stucco:       [[60, 59, 54], [88, 86, 78], [116, 113, 102], [140, 136, 122], [160, 155, 139]]   # broadcast station: grimy buff-grey art-deco stucco
+  bc_band:         [[28, 36, 36], [40, 52, 52], [56, 70, 68], [74, 90, 86], [96, 110, 102]]         # broadcast station: dark verdigris-teal deco bands and spandrels
+  bc_beacon:       [[110, 30, 26], [160, 46, 34], [204, 76, 52], [230, 120, 86], [244, 160, 120]]   # broadcast station: a lit red aviation beacon (static art)
+  bc_mast_red:     [[54, 26, 24], [80, 36, 30], [106, 48, 38], [128, 62, 50], [146, 78, 64]]        # broadcast station: faded aviation-red mast bands
 
 # Materials: a ramp plus how it is textured. `pattern` is a wall-face pattern in (u, w) = (px along
 # the face, px up from the ground); `top_pattern` the same on top faces in (x, y). Patterns live in
@@ -396,3 +408,21 @@ materials:
   port_block_green: {ramp: port_govt, pattern: cinder, prop: true}                     # customs shed: green-painted concrete block
   port_trim_green: {ramp: port_govt, offset: -1, bevel: 1, prop: true}                 # customs shed: darker green coping, frames
   port_rooflight: {ramp: polycarb, roof_pattern: tin, crease: 1, offset: -1, prop: true}   # a milky polycarbonate rooflight strip in a tin roof, a tone down (roof decal)
+  # --- airport / military airfield ---
+  af_panel:      {ramp: af_terminal_panel, pattern: seams, prop: true}                     # terminal / ops walls: buff precast panels
+  af_panel_teal: {ramp: af_terminal_teal, pattern: seams, prop: true}                      # terminal spandrel band between glazing (wall decal)
+  af_curtain:    {ramp: af_curtain_glass, pattern: glass, top_pattern: seams, shadow: 1, prop: true}   # curtain-wall / cab glazing (walls and drums)
+  af_vault_roof: {ramp: af_verdigris, roof_pattern: tin, top_pattern: seams, crease: 1, prop: true}    # terminal barrel vault: verdigris standing seams
+  af_tower_conc: {ramp: af_tower_concrete, pattern: formwork, top_pattern: seams, prop: true}  # control tower shaft, ops base: board-formed concrete
+  af_tower_trim: {ramp: af_tower_concrete, offset: 1, bevel: 1, prop: true}                # tower cab sill / cap bands, catwalk, mullions
+  af_red:        {ramp: af_hazard_red, bevel: 1, prop: true}                               # obstruction-red bands, the beacon, gate pylon stripes
+  af_hangar_roof: {ramp: metal_galv, roof_pattern: tin, top_pattern: corrugated, crease: 1, offset: -1, prop: true}   # barrel hangar: galvanized standing-seam vault
+  af_shelter:    {ramp: concrete, pattern: formwork, roof_pattern: formwork, top_pattern: formwork, crease: 1, prop: true}   # hardened aircraft shelter: poured concrete arch
+  af_camo:       {ramp: grime, darken: 1, coverage: {kind: blotch, density: 0.45, scale: 7}, prop: true}   # arch hangar: darker camouflage blotches over the olive shell (a roof decal)
+  # --- radio broadcast station ---
+  bc_stucco:     {ramp: bc_stucco, pattern: gravel, top_pattern: gravel, prop: true}       # art-deco transmitter hall / studio walls: buff-grey stucco (walls and drums)
+  bc_trim:       {ramp: bc_stucco, offset: 1, bevel: 1, prop: true}                        # coping, setbacks, pilaster fins, door surrounds
+  bc_band:       {ramp: bc_band, prop: true}                                               # deco speed lines and spandrel bands (wall decals)
+  bc_beacon:     {ramp: bc_beacon, shadow: 0, prop: true}                                  # a lit red aviation beacon on the spire
+  bc_mast_red:   {ramp: bc_mast_red, bevel: 1, prop: true}                                 # the spire mast's faded red bands
+  bc_mast_white: {ramp: equip_grey, offset: 1, bevel: 1, prop: true}                       # the spire mast's grimy white bands

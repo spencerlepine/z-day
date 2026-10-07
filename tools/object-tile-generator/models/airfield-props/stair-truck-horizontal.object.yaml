@@ -1,0 +1,61 @@
+# Mobile passenger-boarding stair truck (4x3, footprint the bottom row) east-west: a small white-grey
+# truck cab east with the chassis running west under a long steel staircase that climbs from the
+# chassis to a railed landing platform hanging past the west end, at an airliner's door height.
+# Handrails both sides. Origin = middle of the south ground edge.
+name: stair-truck-horizontal
+description: A mobile airport stair truck, white-grey cab and a railed staircase climbing to a landing west.
+cells: [4, 3]
+foot: [32, 45]
+box: [58, 10]
+shadow: {rx: 29, ry: 5, dy: -6}
+seed: 1
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  paint:  {ramp: picket-fence-paint, bands: [-0.3, 0.1, 0.6]}
+  stair:  {ramp: chain-link-steel, bands: [-0.3, 0.2, 0.7]}
+  rail:   {ramp: chain-link-steel, bands: [-0.3, 0.2, 0.7], priority: 2}
+  black:  {ramp: tank-wreck-char, bands: [-0.3, 0.2, 0.7], priority: 1.6}
+  tyre:   {ramp: tire-single-rubber, bands: [-0.3, 0.2, 0.7], priority: 2}
+  glass:  {ramp: garage-glass, bands: [-0.3, 0.2, 0.7], priority: 2}
+  stripe: {ramp: ambulance-stripe, bands: [-0.3, 0.1, 0.6], priority: 1.7}
+
+groups:
+  wheels: {k: 0.0}
+  chassis: {k: 0.0, join: 0.0}
+  cab: {k: 0.03, join: 0.0}
+  stair: {k: 0.0, join: 0.0}
+  rails: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: wheels, mat: tyre, cone: {a: [1.3, 0.06, 0.22], b: [1.3, 0.2, 0.22], r1: 0.22, r2: 0.22}}
+  - {group: wheels, mat: tyre, cone: {a: [-0.9, 0.06, 0.22], b: [-0.9, 0.2, 0.22], r1: 0.22, r2: 0.22}}
+  - {group: wheels, mat: tyre, cone: {a: [1.3, 0.9, 0.22], b: [1.3, 1.04, 0.22], r1: 0.22, r2: 0.22}}
+  - {group: wheels, mat: tyre, cone: {a: [-0.9, 0.9, 0.22], b: [-0.9, 1.04, 0.22], r1: 0.22, r2: 0.22}}
+  - {group: chassis, mat: black, box: {c: [0.1, 0.55, 0.36], half: [1.65, 0.38, 0.1]}}
+  - group: cab
+    mat: paint
+    box: {c: [1.45, 0.55, 0.78], half: [0.33, 0.48, 0.4], radius: 0.07}
+    regions:
+      - {where: "(z > 0.85) & (z < 1.1) & ((y < 0.15) | (x > 1.7)) & (abs(x - 1.45) > 0.03)", mat: glass}
+      - {where: "(z < 0.55) & (z > 0.47)", mat: stripe}
+  # staircase: a stepped flight rising west from the chassis to the landing
+  - {group: stair, mat: stair, box: {c: [0.55, 0.55, 0.62], half: [0.35, 0.36, 0.06]}}
+  - {group: stair, mat: stair, box: {c: [0.2, 0.55, 0.85], half: [0.35, 0.36, 0.06]}}
+  - {group: stair, mat: stair, box: {c: [-0.15, 0.55, 1.08], half: [0.35, 0.36, 0.06]}}
+  - {group: stair, mat: stair, box: {c: [-0.5, 0.55, 1.31], half: [0.35, 0.36, 0.06]}}
+  - {group: stair, mat: stair, box: {c: [-0.85, 0.55, 1.54], half: [0.35, 0.36, 0.06]}}
+  - {group: stair, mat: stair, box: {c: [-1.5, 0.55, 1.74], half: [0.45, 0.42, 0.06]}}
+  - {group: stair, mat: black, box: {c: [-1.2, 0.55, 0.95], half: [0.06, 0.3, 0.6]}}
+  - {group: stair, mat: black, box: {c: [-0.2, 0.18, 0.8], half: [0.9, 0.03, 0.06]}, rot: [-31, 0, 0]}
+  # handrails along both sides and round the landing
+  - {group: rails, mat: rail, cone: {a: [0.85, 0.2, 1.05], b: [-1.05, 0.2, 2.25], r1: 0.03, r2: 0.03}}
+  - {group: rails, mat: rail, cone: {a: [0.85, 0.9, 1.05], b: [-1.05, 0.9, 2.25], r1: 0.03, r2: 0.03}}
+  - {group: rails, mat: rail, cone: {a: [0.85, 0.2, 0.65], b: [0.85, 0.2, 1.05], r1: 0.03, r2: 0.03}}
+  - {group: rails, mat: rail, cone: {a: [0.85, 0.9, 0.65], b: [0.85, 0.9, 1.05], r1: 0.03, r2: 0.03}}
+  - {group: rails, mat: rail, cone: {a: [-1.05, 0.15, 2.25], b: [-1.92, 0.15, 2.25], r1: 0.03, r2: 0.03}}
+  - {group: rails, mat: rail, cone: {a: [-1.05, 0.95, 2.25], b: [-1.92, 0.95, 2.25], r1: 0.03, r2: 0.03}}
+  - {group: rails, mat: rail, cone: {a: [-1.05, 0.15, 1.78], b: [-1.05, 0.15, 2.25], r1: 0.03, r2: 0.03}}
+  - {group: rails, mat: rail, cone: {a: [-1.92, 0.15, 1.78], b: [-1.92, 0.15, 2.25], r1: 0.03, r2: 0.03}}
+  - {group: rails, mat: rail, cone: {a: [-1.05, 0.95, 1.78], b: [-1.05, 0.95, 2.25], r1: 0.03, r2: 0.03}}
+  - {group: rails, mat: rail, cone: {a: [-1.92, 0.95, 1.78], b: [-1.92, 0.95, 2.25], r1: 0.03, r2: 0.03}}

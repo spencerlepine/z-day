@@ -1,0 +1,26 @@
+# The control-tower console bank smashed (3x1): atc-console-horizontal wrecked, both scope tubes caved
+# in, lamps dead, the flight strips torn out of their bays and strewn over the desk. Same cells and collider.
+name: atc-console-smashed-horizontal
+description: A control-tower console bank wrecked, both radar scopes smashed in and flight strips strewn over the desk.
+cells: [3, 1]
+collider: instances
+render: {margin: 1, depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+materials:
+  hole:  {ramp: oil_slick, bands: [0.9, 0.95, 0.99], priority: 3}
+  off:   {ramp: tank-wreck-char, bands: [-0.3, 0.2, 0.7], priority: 5}
+  shard: {ramp: bench-bus-stop-glass, bands: [-0.3, 0.2, 0.7], priority: 4}
+  strip: {ramp: church-linen, bands: [-0.3, 0.1, 0.55], priority: 4}
+  red:   {ramp: city_sign_red, bands: [-0.3, 0.15, 0.6], priority: 4}
+instances:
+  - include: atc-console-horizontal.object.yaml
+    foot: [24, 15]
+    remat: {glow: hole, sweep: hole, lamp: off, strip2: hole, strip3: hole}
+  - foot: [24, 15]
+    box: null
+    shadow: null
+    groups: {bits: {k: 0.0}}
+    parts:
+      - {group: bits, mat: shard, box: {c: [-0.6, 0.25, 0.52], half: [0.03, 0.01, 0.015]}}
+      - {group: bits, mat: strip, rot: [0, 30, 0], box: {c: [-1.1, 0.2, 0.5], half: [0.09, 0.025, 0.008]}}
+      - {group: bits, mat: red, rot: [0, -20, 0], box: {c: [0.0, 0.2, 0.47], half: [0.09, 0.025, 0.008]}}
+      - {group: bits, mat: strip, rot: [0, 55, 0], box: {c: [0.85, 0.25, 0.51], half: [0.09, 0.025, 0.008]}}

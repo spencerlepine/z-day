@@ -1,0 +1,9 @@
+# Three plant labels in a bed (1x1, walked over): plant-label three times, leaning different ways.
+name: plant-label-cluster
+description: Three weathered cast-iron plant labels leaning in a dead bed.
+cells: [1, 1]
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+instances:
+  - {include: plant-label.object.yaml, foot: [10, 8], seed: 2, scale: 0.75, tilt: [0, 8]}
+  - {include: plant-label.object.yaml, foot: [5, 11], seed: 3, scale: 0.75, mirror: true, tilt: [0, -10]}
+  - {include: plant-label.object.yaml, foot: [10, 14], seed: 4, scale: 0.8, tilt: [0, -4]}

@@ -1,0 +1,112 @@
+# A four-engine military transport (C-130-like), east-west (13x12 cells), nose east, abandoned on the
+# apron with its rear ramp lowered onto the ground: an olive-drab fuselage with dark-grey patches
+# sitting low on its gear sponsons, the cockpit glazing, the high straight wing across the fuselage
+# top (y 0.3..16.3: the fuselage axis at y 8.3 m, the origin under the south wing tip), four
+# turboprop nacelles with four-blade props and two drop tanks under it, the upswept tail with a tall
+# fin and tailplane, the ramp down in hazard stripes over the dark hold. Compressed like the train
+# cars (~40%). The collider is the whole footprint under the wing (nobody walks under it).
+name: cargo-plane-horizontal
+description: A four-engine olive-drab military transport plane, east-west, abandoned with its rear cargo ramp lowered.
+cells: [13, 12]
+foot: [104, 190]
+box: [196, 150]
+shadow: {rx: 74, ry: 26, dy: -76}
+seed: 15
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  body:   {ramp: af-mil-olive, bands: [-0.25, 0.25, 0.7]}
+  camo:   {ramp: af-mil-grey, bands: [-0.25, 0.25, 0.7], priority: 1.4}
+  glass:  {ramp: garage-glass, bands: [-0.3, 0.2, 0.75], priority: 2}
+  hold:   {ramp: haunted-crypt-hole, bands: [-0.2, 0.5], priority: 1.8}
+  dark:   {ramp: train-bogie, bands: [-0.3, 0.2, 0.7]}
+  ramp:   {ramp: af-alu, bands: [-0.3, 0.2, 0.7]}
+  stripe: {ramp: power-drum-yellow, bands: [-0.3, 0.1, 0.6], priority: 1.6}
+  prop:   {ramp: train-bogie, bands: [-0.2, 0.3, 0.75], priority: 2}
+  tyre:   {ramp: tire-single-rubber, bands: [-0.3, 0.2, 0.7]}
+  rust:   {ramp: lamp_post_rust, bands: [-0.3, 0.1, 0.6], priority: 1.7}
+  edge:   {ramp: af-alu, bands: [-0.3, 0.2, 0.7], priority: 1.5}
+  wingroot: {ramp: af-mil-olive, bands: [-0.1, 0.45, 0.85], priority: 1.3}
+  star:   {ramp: af-jet-white, bands: [-0.1, 0.45, 0.85], priority: 1.65}
+
+groups:
+  body: {k: 0.12}
+  wing: {k: 0.03, join: 0.05}
+  nacelles: {k: 0.03, join: 0.03}
+  props: {k: 0.0, join: 0.0}
+  tail: {k: 0.03, join: 0.05}
+  gear: {k: 0.05, join: 0.04}
+  ramp: {k: 0.0, join: 0.0}
+
+parts:
+  - name: fuselage
+    group: body
+    mat: body
+    cone: {a: [-2.5, 8.3, 1.25], b: [3.8, 8.3, 1.25], r1: 1.0, r2: 1.0}
+    regions:
+      - {where: "(np.sin(x * 0.9 + z * 1.4) + np.sin(x * 0.55 - y * 1.3)) > 1.0", mat: camo}
+      - {where: "(y < 7.7) & (x > -1.0) & (x < -0.4) & (z > 1.1) & (z < 1.7)", mat: star}
+      - {where: "(y < 7.6) & (x > 2.6) & (x < 3.0) & (z > 0.45) & (z < 1.45)", mat: dark}
+      - {where: "z < 0.4", mat: rust}
+  - name: nose
+    group: body
+    mat: body
+    cone: {a: [3.8, 8.3, 1.25], b: [5.6, 8.3, 1.0], r1: 1.0, r2: 0.36}
+    regions:
+      - {where: "(x > 4.0) & (x < 4.65) & (z > 1.55)", mat: glass}
+  - name: aft
+    group: body
+    mat: body
+    cone: {a: [-2.5, 8.3, 1.25], b: [-5.9, 8.3, 2.05], r1: 1.0, r2: 0.32}
+    regions:
+      - {where: "(z < 1.15) & (x < -2.6)", mat: hold}
+      - {where: "(np.sin(x * 0.9 + z * 1.4) + np.sin(x * 0.55 - y * 1.3)) > 1.0", mat: camo}
+  - {name: ramp-well, group: body, mat: body, op: subtract, box: {c: [-4.3, 8.3, 0.55], half: [1.7, 0.85, 0.6]}}
+  # the high wing, straight across the fuselage top
+  - name: wing
+    group: wing
+    mat: body
+    box: {c: [0.1, 8.3, 2.35], half: [0.95, 8.0, 0.08], radius: 0.03}
+    regions:
+      - {where: "(np.sin(x * 0.9 + y * 0.7) + np.sin(y * 0.45 + 1.0)) > 1.05", mat: camo}
+      - {where: "abs(y - 8.3) > 7.7", mat: rust}
+      - {where: "x > 0.82", mat: edge}
+      - {where: "(x < -0.55) & (x > -0.62)", mat: dark}
+      - {where: "(abs(y - 8.3) > 4.0) & (abs(y - 8.3) < 4.08)", mat: dark}
+      - {where: "(abs(y - 8.3) < 1.05)", mat: wingroot}
+  # four nacelles, a four-blade prop each, two drop tanks
+  - {group: nacelles, mat: body, cone: {a: [2.05, 5.7, 2.15], b: [-0.9, 5.7, 2.2], r1: 0.32, r2: 0.2}}
+  - {group: nacelles, mat: body, cone: {a: [2.05, 3.1, 2.15], b: [-0.9, 3.1, 2.2], r1: 0.3, r2: 0.2}}
+  - {group: nacelles, mat: body, cone: {a: [2.05, 10.9, 2.15], b: [-0.9, 10.9, 2.2], r1: 0.32, r2: 0.2}}
+  - {group: nacelles, mat: body, cone: {a: [2.05, 13.5, 2.15], b: [-0.9, 13.5, 2.2], r1: 0.3, r2: 0.2}}
+  - {group: nacelles, mat: camo, cone: {a: [0.4, 4.4, 1.85], b: [-1.2, 4.4, 1.88], r1: 0.2, r2: 0.12}}
+  - {group: nacelles, mat: camo, cone: {a: [0.4, 12.2, 1.85], b: [-1.2, 12.2, 1.88], r1: 0.2, r2: 0.12}}
+  - {group: props, mat: dark, ellipsoid: {c: [2.15, 5.7, 2.15], r: [0.14, 0.12, 0.12]}}
+  - {group: props, mat: prop, rot: [0, 0, 40], box: {c: [2.2, 5.7, 2.15], half: [0.02, 0.07, 0.75]}}
+  - {group: props, mat: prop, rot: [0, 0, -50], box: {c: [2.2, 5.7, 2.15], half: [0.02, 0.07, 0.75]}}
+  - {group: props, mat: dark, ellipsoid: {c: [2.15, 3.1, 2.15], r: [0.14, 0.12, 0.12]}}
+  - {group: props, mat: prop, rot: [0, 0, 10], box: {c: [2.2, 3.1, 2.15], half: [0.02, 0.07, 0.75]}}
+  - {group: props, mat: prop, rot: [0, 0, -80], box: {c: [2.2, 3.1, 2.15], half: [0.02, 0.07, 0.75]}}
+  - {group: props, mat: dark, ellipsoid: {c: [2.15, 10.9, 2.15], r: [0.14, 0.12, 0.12]}}
+  - {group: props, mat: prop, rot: [0, 0, 25], box: {c: [2.2, 10.9, 2.15], half: [0.02, 0.07, 0.75]}}
+  - {group: props, mat: prop, rot: [0, 0, -65], box: {c: [2.2, 10.9, 2.15], half: [0.02, 0.07, 0.75]}}
+  - {group: props, mat: dark, ellipsoid: {c: [2.15, 13.5, 2.15], r: [0.14, 0.12, 0.12]}}
+  - {group: props, mat: prop, rot: [0, 0, 55], box: {c: [2.2, 13.5, 2.15], half: [0.02, 0.07, 0.75]}}
+  - {group: props, mat: prop, rot: [0, 0, -35], box: {c: [2.2, 13.5, 2.15], half: [0.02, 0.07, 0.75]}}
+  # tail: tall fin and tailplane on the upswept tail
+  - {name: fin, group: tail, mat: body, rot: [18, 0, 0], box: {c: [-4.9, 8.3, 3.4], half: [0.85, 0.08, 1.35], radius: 0.04}, regions: [{where: "(z > 3.6) & (z < 4.0)", mat: camo}]}
+  - {name: tailplane, group: tail, mat: body, box: {c: [-5.3, 8.3, 2.05], half: [0.55, 2.3, 0.06], radius: 0.03}}
+  # gear sponsons on both flanks, wheels
+  - {group: gear, mat: body, box: {c: [0.4, 7.25, 0.5], half: [1.15, 0.22, 0.38], radius: 0.15}}
+  - {group: gear, mat: body, box: {c: [0.4, 9.35, 0.5], half: [1.15, 0.22, 0.38], radius: 0.15}}
+  - {group: gear, mat: tyre, ellipsoid: {c: [0.0, 7.15, 0.2], r: [0.2, 0.08, 0.2]}}
+  - {group: gear, mat: tyre, ellipsoid: {c: [0.8, 7.15, 0.2], r: [0.2, 0.08, 0.2]}}
+  - {group: gear, mat: tyre, ellipsoid: {c: [4.6, 8.3, 0.16], r: [0.16, 0.08, 0.16]}}
+  # the lowered cargo ramp, hazard-striped edges
+  - name: ramp
+    group: ramp
+    mat: ramp
+    rot: [-10, 0, 0]
+    box: {c: [-4.25, 8.3, 0.25], half: [1.2, 0.82, 0.05]}
+    regions:
+      - {where: "abs(y - 8.3) > 0.68", mat: stripe}

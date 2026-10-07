@@ -1,0 +1,25 @@
+# The flight-information monitor stand smashed (1x2): flight-info-monitor dead and kicked in, both CRT
+# tubes caved to black holes, glass shards on its foot. Same cells and collider.
+name: flight-info-monitor-smashed
+description: A flight-information pylon with both CRTs smashed in to black holes, glass on its foot.
+cells: [1, 2]
+collider: instances
+render: {margin: 1, depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  hole:   {ramp: oil_slick, bands: [0.9, 0.95, 0.99], priority: 3}
+  dead:   {ramp: house-screen, bands: [0.4, 0.8, 1.2], priority: 4}
+  shard:  {ramp: bench-bus-stop-glass, bands: [-0.3, 0.2, 0.7], priority: 4}
+
+instances:
+  - include: flight-info-monitor.object.yaml
+    foot: [8, 29]
+    remat: {screen: hole, text: hole, head: dead}
+  - foot: [8, 29]
+    box: null
+    shadow: null
+    groups: {bits: {k: 0.0}}
+    parts:
+      - {group: bits, mat: shard, box: {c: [-0.18, 0.12, 0.07], half: [0.04, 0.02, 0.008]}}
+      - {group: bits, mat: shard, box: {c: [0.15, 0.06, 0.07], half: [0.03, 0.02, 0.008]}}
+      - {group: bits, mat: shard, box: {c: [0.05, 0.1, 0.07], half: [0.02, 0.015, 0.008]}}

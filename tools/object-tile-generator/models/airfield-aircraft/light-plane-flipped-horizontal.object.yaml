@@ -1,0 +1,13 @@
+# The light prop plane flipped onto its back by a storm or a bad landing (5x5 cells): light-plane-
+# horizontal rolled 180 about the fuselage axis's ground line (y 2.9) and raised back onto the
+# ground, wing flat on the dirt, wheels to the sky, the fin crushed under it, paint grimed and rusting.
+name: light-plane-flipped-horizontal
+description: A light prop plane flipped onto its back, wing flat in the dirt, wheels to the sky.
+cells: [5, 5]
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+materials:
+  skin:   {ramp: af-jet-white, bands: [-0.15, 0.4, 0.8]}
+  wing:   {ramp: af-jet-white, bands: [-0.1, 0.45, 0.85]}
+  rust:   {ramp: lamp_post_rust, bands: [-0.3, 0.1, 0.6], priority: 1.7}
+instances:
+  - {include: light-plane-horizontal.object.yaml, foot: [40, 78], seed: 8, tilt: [0, 180], pivot: [0, 2.9], sink: -1.36, box: [66, 50], shadow: {rx: 26, ry: 12, dy: -27}}

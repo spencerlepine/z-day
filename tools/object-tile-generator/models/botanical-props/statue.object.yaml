@@ -1,0 +1,43 @@
+# A classical garden statue on a plinth (1x2): a draped limestone female figure, robe falling in folds
+# to the feet, one arm across holding an urn at her hip, head bowed; streaked grey-green with lichen and
+# rain down the north-west side, on a square moulded plinth. Base for statue-toppled. Collides on the plinth.
+name: statue
+description: A mossy limestone classical statue of a draped figure holding an urn, on a moulded plinth.
+cells: [1, 2]
+foot: [8, 29]
+box: [10, 6]
+shadow: {rx: 6, ry: 2.5, dy: -2}
+seed: 1
+render: {margin: 1, depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.8, threshold: 0.3}}
+
+materials:
+  stone: {ramp: crypt-limestone, bands: [-0.35, 0.05, 0.5]}
+  dark:  {ramp: stone, bands: [-0.2, 0.25, 0.7]}
+  moss:  {ramp: stone-wall-lichen, bands: [-0.2, 0.25, 0.7], priority: 1.5}
+  fold:  {ramp: crypt-limestone, bands: [0.3, 0.75, 0.95], priority: 1.2}
+
+groups:
+  plinth: {k: 0.0}
+  body: {k: 0.05, join: 0.0}
+  arm: {k: 0.03, join: 0.02}
+
+parts:
+  - {name: base, group: plinth, mat: stone, box: {c: [0, 0.3, 0.04], half: [0.28, 0.24, 0.04], radius: 0.01}, regions: [{where: "z < 0.03", mat: dark}]}
+  - {name: die, group: plinth, mat: stone, box: {c: [0, 0.3, 0.21], half: [0.22, 0.18, 0.14], radius: 0.01}, regions: [{where: "(x < -0.14) & (z < 0.26)", mat: moss}]}
+  - {name: cap, group: plinth, mat: stone, box: {c: [0, 0.3, 0.37], half: [0.26, 0.22, 0.03], radius: 0.01}}
+  - name: robe
+    group: body
+    mat: stone
+    cone: {a: [0, 0.3, 0.42], b: [0, 0.3, 1.02], r1: 0.19, r2: 0.13}
+    regions:
+      - {where: "np.abs(((x + 0.3) % 0.08) - 0.04) < 0.009", mat: fold}
+      - {where: "(x < -0.1) & (z < 0.8)", mat: moss}
+  - {name: hem, group: body, mat: stone, ellipsoid: {c: [0, 0.3, 0.46], r: [0.22, 0.19, 0.06]}}
+  - {name: torso, group: body, mat: stone, ellipsoid: {c: [0, 0.3, 1.18], r: [0.15, 0.1, 0.19]}, regions: [{where: "(x < -0.1) & (z < 1.2)", mat: moss}]}
+  - {name: shoulders, group: body, mat: stone, ellipsoid: {c: [0, 0.3, 1.33], r: [0.19, 0.1, 0.07]}}
+  - {name: neck, group: body, mat: stone, cone: {a: [0, 0.3, 1.36], b: [0.01, 0.29, 1.44], r1: 0.045, r2: 0.045}}
+  - {name: head, group: body, mat: stone, ellipsoid: {c: [0.02, 0.27, 1.52], r: [0.08, 0.075, 0.09]}}
+  - {name: hair, group: body, mat: stone, ellipsoid: {c: [0.0, 0.32, 1.56], r: [0.085, 0.07, 0.07]}, regions: [{where: "z > 1.55", mat: dark}]}
+  - {name: arm, group: arm, mat: stone, cone: {a: [-0.16, 0.25, 1.3], b: [0.1, 0.2, 1.05], r1: 0.05, r2: 0.045}}
+  - {name: arm2, group: arm, mat: stone, cone: {a: [0.18, 0.28, 1.3], b: [0.2, 0.24, 1.08], r1: 0.05, r2: 0.045}}
+  - {name: urn, group: arm, mat: stone, ellipsoid: {c: [0.16, 0.18, 1.0], r: [0.08, 0.08, 0.1]}, regions: [{where: "z > 1.06", mat: dark}]}

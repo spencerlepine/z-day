@@ -1,0 +1,36 @@
+# PAPI approach-light unit (2x1): two boxy grey lamp housings on short adjustable legs, each with a
+# pair of dark lenses facing south down the approach. Set beside a runway threshold.
+name: papi-unit
+description: A PAPI approach-light unit, two grey lamp housings on short legs, dark lenses.
+cells: [2, 1]
+foot: [16, 13]
+box: [24, 4]
+shadow: {rx: 13, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+materials:
+  case:  {ramp: chain-link-steel, bands: [-0.35, 0.05, 0.55]}
+  hood:  {ramp: iron-fence-paint, bands: [-0.35, 0.05, 0.55], priority: 1.5}
+  lens:  {ramp: lamp_post_glass, bands: [-0.5, -0.1, 0.4], priority: 2}
+  stand: {ramp: power-drum-yellow, bands: [-0.35, 0.05, 0.55]}
+groups:
+  legs: {k: 0.0}
+  a: {k: 0.01, join: 0.0}
+  b: {k: 0.01, join: 0.0}
+parts:
+  - {group: legs, mat: stand, box: {c: [-0.42, 0.18, 0.08], half: [0.3, 0.06, 0.08]}}
+  - {group: legs, mat: stand, box: {c: [0.42, 0.18, 0.08], half: [0.3, 0.06, 0.08]}}
+  - name: housing-a
+    group: a
+    mat: case
+    box: {c: [-0.42, 0.2, 0.28], half: [0.34, 0.16, 0.12], radius: 0.02}
+    regions:
+      - {where: "(y < 0.08) & (abs(z - 0.27) < 0.07) & (abs(abs(x + 0.42) - 0.15) < 0.08)", mat: lens}
+  - {group: a, mat: hood, box: {c: [-0.42, 0.18, 0.42], half: [0.35, 0.18, 0.02]}}
+  - name: housing-b
+    group: b
+    mat: case
+    box: {c: [0.42, 0.2, 0.28], half: [0.34, 0.16, 0.12], radius: 0.02}
+    regions:
+      - {where: "(y < 0.08) & (abs(z - 0.27) < 0.07) & (abs(abs(x - 0.42) - 0.15) < 0.08)", mat: lens}
+  - {group: b, mat: hood, box: {c: [0.42, 0.18, 0.42], half: [0.35, 0.18, 0.02]}}

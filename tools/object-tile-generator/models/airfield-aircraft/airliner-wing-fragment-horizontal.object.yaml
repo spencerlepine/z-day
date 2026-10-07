@@ -1,0 +1,37 @@
+# A commuter jet's south wing, snapped off at the root and lying flat on the ground (5x2 cells), east-west,
+# the torn root ragged at the east end, swept tip to the west, the trailing-edge flaps hanging and a
+# landing light. The other half of airliner-wing-section-horizontal's stub. Flat but blocks its footprint.
+name: airliner-wing-fragment-horizontal
+description: A snapped-off airliner wing lying flat on the ground, its root torn ragged and its flaps hanging.
+cells: [5, 2]
+foot: [40, 29]
+box: [74, 14]
+shadow: {rx: 38, ry: 5, dy: -6}
+seed: 5
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  wing:   {ramp: af-alu, bands: [-0.3, 0.15, 0.65]}
+  flap:   {ramp: af-alu, bands: [-0.1, 0.4, 0.85]}
+  rust:   {ramp: lamp_post_rust, bands: [-0.3, 0.1, 0.6], priority: 1.7}
+  soot:   {ramp: tank-wreck-char, bands: [-0.3, 0.1, 0.6], priority: 1.75}
+  lamp:   {ramp: lamp_post_glass, bands: [-0.3, 0.2, 0.7], priority: 2}
+  stripe: {ramp: af-jet-cheat, bands: [-0.3, 0.1, 0.6], priority: 1.6}
+
+groups:
+  wing: {k: 0.02}
+  flaps: {k: 0.0, join: 0.0}
+
+parts:
+  - name: wing
+    group: wing
+    mat: wing
+    rot: [0, -10, 0]
+    box: {c: [0.0, 0.85, 0.13], half: [2.2, 0.62, 0.08], radius: 0.03}
+    regions:
+      - {where: "(x > 1.8)", mat: soot}
+      - {where: "(x > -1.0) & (x < -0.7) & (y < 0.4)", mat: lamp}
+      - {where: "(x < -2.0)", mat: stripe}
+  - {name: root-tear, group: wing, mat: wing, op: subtract, box: {c: [2.65, 0.85, 0.15], half: [0.35, 0.9, 0.3]}, noise: {amp: 0.14, freq: 5.0, seed: 4}}
+  - {name: flap-a, group: flaps, mat: flap, rot: [0, -10, -25], box: {c: [-0.6, 1.55, 0.2], half: [0.7, 0.2, 0.035]}}
+  - {name: flap-b, group: flaps, mat: flap, rot: [0, -10, -12], box: {c: [1.0, 1.42, 0.18], half: [0.62, 0.2, 0.035]}}

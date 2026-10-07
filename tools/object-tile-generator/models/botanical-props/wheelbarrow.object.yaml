@@ -1,0 +1,42 @@
+# A gardener's wheelbarrow (1x1), handles to the north-west, the wheel to the south-east: a galvanized
+# tray gone dull with a load of dark soil and dead weeds, timber handles and legs, a solid rubber
+# wheel. Base for wheelbarrow-tipped. Collides on its foot.
+name: wheelbarrow
+description: A gardener's galvanized wheelbarrow with a load of soil and dead weeds.
+cells: [1, 1]
+foot: [8, 14]
+box: [10, 5]
+shadow: {rx: 7, ry: 3, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  steel: {ramp: trash-can-steel, bands: [-0.3, 0.2, 0.7]}
+  wood:  {ramp: farm-fence-plank, bands: [-0.3, 0.2, 0.6]}
+  tyre:  {ramp: tire-single-rubber, bands: [-0.2, 0.3, 0.7], priority: 2}
+  rim:   {ramp: trash-can-steel, bands: [0.0, 0.5, 0.9]}
+  soil:  {ramp: greenhouse-soil, bands: [-0.3, 0.2, 0.7]}
+  weed:  {ramp: tall_grass_dry, bands: [-0.2, 0.3, 0.7]}
+
+groups:
+  frame: {k: 0.0}
+  tray: {k: 0.02, join: 0.0}
+  load: {k: 0.03, join: 0.0}
+
+parts:
+  - {name: wheel, group: frame, mat: tyre, cone: {a: [0.27, 0.12, 0.11], b: [0.33, 0.12, 0.11], r1: 0.1, r2: 0.1}}
+  - {name: h1, group: frame, mat: wood, cone: {a: [0.3, 0.1, 0.14], b: [-0.42, 0.18, 0.4], r1: 0.025, r2: 0.025}}
+  - {name: h2, group: frame, mat: wood, cone: {a: [0.3, 0.16, 0.14], b: [-0.42, 0.42, 0.4], r1: 0.025, r2: 0.025}}
+  - {name: l1, group: frame, mat: wood, cone: {a: [-0.18, 0.2, 0.0], b: [-0.18, 0.22, 0.3], r1: 0.02, r2: 0.02}}
+  - {name: l2, group: frame, mat: wood, cone: {a: [-0.18, 0.36, 0.0], b: [-0.18, 0.38, 0.3], r1: 0.02, r2: 0.02}}
+  - name: tray
+    group: tray
+    mat: steel
+    ellipsoid: {c: [0.0, 0.25, 0.42], r: [0.32, 0.21, 0.2]}
+    regions: [{where: "z > 0.44", mat: rim}, {where: "((x / 0.27) ** 2 + ((y - 0.25) / 0.16) ** 2 < 1) & (z > 0.33)", mat: soil}]
+  - {group: tray, op: subtract, mat: steel, box: {c: [0, 0.25, 0.96], half: [1, 1, 0.5]}}
+  - {group: tray, op: subtract, mat: steel, ellipsoid: {c: [0.0, 0.25, 0.46], r: [0.28, 0.17, 0.14]}}
+  - {name: soil, group: load, mat: soil, ellipsoid: {c: [0.0, 0.25, 0.42], r: [0.26, 0.15, 0.07]}, noise: {amp: 0.015, freq: 14}}
+  - scatter: {count: 4, within: {c: [0.0, 0.25, 0.48], r: [0.2, 0.12, 0.05]}, shell: 0.5, size: [0.05, 0.07], seed: 2}
+    group: load
+    mat: weed

@@ -1,0 +1,12 @@
+# City bus knocked over onto its side, east-west (7x3 cells): city-bus-horizontal rolled 90 degrees
+# about its south flank (`tilt` roll 90, raised back onto the ground with a negative `sink`), roof
+# to the north, so its underside, axles and wheels face the camera; paint scraped to rust.
+name: city-bus-on-side-horizontal
+description: A city bus lying on its side, east-west, underside and wheels to the sky, roof to the north.
+cells: [7, 3]
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+materials:
+  rust:   {ramp: lamp_post_rust, bands: [-0.3, 0.1, 0.6], priority: 1.7}
+  roof:   {ramp: lamp_post_rust, bands: [-0.3, 0.1, 0.6]}
+instances:
+  - {include: city-bus-horizontal.object.yaml, foot: [56, 46], seed: 2, tilt: [0, 90], pivot: [0, 0], sink: -1.6, box: [106, 30], shadow: {rx: 53, ry: 15, dy: -15}}

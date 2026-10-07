@@ -1,0 +1,10 @@
+# The intact commuter jet parked nose north at a gate stand (15x11 cells), for a jet bridge on its
+# port (west) side: commuter-jet-horizontal turned 90 about its tail end, so the tail and fin are at
+# the bottom row and the nose points up the map. The collider is the footprint under the wings and
+# fuselage.
+name: commuter-jet-vertical
+description: An intact commuter jet parked nose north at a gate stand, its fin nearest the camera.
+cells: [15, 11]
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+instances:
+  - {include: commuter-jet-horizontal.object.yaml, foot: [120, 172], turn: 90, pivot: [0, 0], box: [228, 140], shadow: {rx: 62, ry: 20, dy: -66}}

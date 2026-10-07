@@ -1,0 +1,50 @@
+# A large flooded sump (2x2): the floor drowned in a broad black pool of three overlapping lobes, a
+# bite out of its east bank, a couple of wet rocks breaking the surface, a dark wet rim and broad cold
+# sheen strips. Walked over (`box: null`); the flooded levels' biggest standing water.
+name: mine-deep-pool-large
+description: A broad three-lobed pool of black flood water with wet rocks breaking its surface. Walkable.
+cells: [2, 2]
+foot: [16, 16]
+box: null
+shadow: null
+seed: 1
+render: {depth_jump: 0.2, inner_lines: none, ao: {strength: 0.0, threshold: 0.35}}
+
+materials:
+  rim:   {ramp: mines-deep-wet-rim, bands: [-9, -9]}
+  water: {ramp: mines-deep-water, bands: [-9, -9, 9]}
+  deep:  {ramp: mines-deep-water, bands: [9, 9, 9]}
+  sheen: {ramp: mines-deep-water, bands: [-9, -9, -9]}
+  rock:  {ramp: haunted-depths-rock, bands: [-0.3, 0.2, 0.6]}
+
+groups:
+  rim: {k: 0.01}
+  water: {k: 0.01, join: 0.0}
+  r1: {k: 0.0, join: 0.0}
+  r2: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: rim, mat: rim, ellipsoid: {c: [-0.24, 0.45, 0.0], r: [0.56, 0.6, 0.012]}, noise: {amp: 0.007, freq: 6, seed: 1}}
+  - {group: rim, mat: rim, ellipsoid: {c: [0.3, 0.12, 0.0], r: [0.56, 0.6, 0.012]}, noise: {amp: 0.007, freq: 6, seed: 2}}
+  - {group: rim, mat: rim, ellipsoid: {c: [-0.16, -0.45, 0.0], r: [0.52, 0.48, 0.012]}, noise: {amp: 0.007, freq: 6, seed: 3}}
+  - {group: rim, mat: rim, op: subtract, ellipsoid: {c: [0.98, -0.35, 0.0], r: [0.3, 0.3, 0.1]}}
+  - group: water
+    mat: water
+    ellipsoid: {c: [-0.24, 0.45, 0.025], r: [0.48, 0.52, 0.02]}
+    noise: {amp: 0.006, freq: 7, seed: 4}
+    regions: &sheen
+      - {where: "(((x + 0.3) ** 2 / 0.12 + (y - 0.45) ** 2 / 0.08) < 1) | (((x - 0.32) ** 2 / 0.12 + (y - 0.12) ** 2 / 0.12) < 1) | (((x + 0.2) ** 2 / 0.09 + (y + 0.45) ** 2 / 0.05) < 1)", mat: deep}
+      - {where: "(abs(y + 0.1 * x - 0.82) < 0.04) | (abs(y + 0.3 * x - 0.5) < 0.035) & (x > 0.2)", mat: sheen}
+  - group: water
+    mat: water
+    ellipsoid: {c: [0.3, 0.12, 0.025], r: [0.48, 0.52, 0.02]}
+    noise: {amp: 0.006, freq: 7, seed: 5}
+    regions: *sheen
+  - group: water
+    mat: water
+    ellipsoid: {c: [-0.16, -0.45, 0.025], r: [0.44, 0.4, 0.02]}
+    noise: {amp: 0.006, freq: 7, seed: 6}
+    regions: *sheen
+  - {group: water, mat: water, op: subtract, ellipsoid: {c: [0.98, -0.35, 0.0], r: [0.38, 0.38, 0.1]}}
+  - {group: r1, mat: rock, ellipsoid: {c: [0.38, 0.28, 0.02], r: [0.12, 0.09, 0.06]}, noise: {amp: 0.015, freq: 9, seed: 7}}
+  - {group: r2, mat: rock, ellipsoid: {c: [-0.42, -0.3, 0.02], r: [0.08, 0.06, 0.045]}, noise: {amp: 0.012, freq: 9, seed: 8}}

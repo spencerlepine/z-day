@@ -1,0 +1,54 @@
+# A drilled and charged rock face (2x1): a low hump of the tunnel's working face, its south side
+# drilled with a burn-cut round of dark shot holes, each one tamped with a red stick of dynamite whose
+# end still pokes out, the grey fuse tails hanging out of them down to the floor and gathered in a
+# loose bundle at its foot, ready to light. Collides on its footprint.
+name: mine-charged-rock-face-horizontal
+description: A low rock face drilled with a round of shot holes, charged with dynamite, fuse tails hanging to the floor.
+cells: [2, 1]
+foot: [16, 14]
+box: [28, 7]
+shadow: {rx: 14, ry: 2, dy: -2}
+seed: 1
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.8, threshold: 0.3}}
+
+materials:
+  rock:  {ramp: haunted-depths-rock, bands: [-0.3, 0.2, 0.7]}
+  rock2: {ramp: stone_dark, bands: [-0.3, 0.2, 0.7]}
+  hole:  {ramp: grave-pit, bands: [9, 9], priority: 2}
+  stick: {ramp: mine-dynamite, bands: [-0.95, -0.6, -0.2], priority: 3}
+  fuse:  {ramp: dead_wood, bands: [-0.9, -0.5, 0.0], priority: 4}
+
+groups:
+  face: {k: 0.06}
+  sticks: {k: 0.0, join: 0.0}
+  fuses: {k: 0.01, join: 0.0}
+
+parts:
+  - group: face
+    mat: rock
+    ellipsoid: {c: [0, 0.5, 0.08], r: [0.9, 0.4, 0.44]}
+    noise: {amp: 0.035, freq: 6, seed: 1}
+    regions: [{where: "(y < 0.42) & ((((x - -0.5) ** 2 + (z - 0.3) ** 2) < 0.0022) | (((x - -0.22) ** 2 + (z - 0.42) ** 2) < 0.0022) | (((x - 0.06) ** 2 + (z - 0.3) ** 2) < 0.0022) | (((x - 0.34) ** 2 + (z - 0.4) ** 2) < 0.0022) | (((x - 0.58) ** 2 + (z - 0.24) ** 2) < 0.0022) | (((x - -0.12) ** 2 + (z - 0.16) ** 2) < 0.0022) | (((x - 0.24) ** 2 + (z - 0.14) ** 2) < 0.0022))", mat: hole}]
+  - {group: face, mat: rock2, ellipsoid: {c: [-0.55, 0.58, 0.22], r: [0.33, 0.28, 0.28]}, noise: {amp: 0.035, freq: 6, seed: 2}}
+  - {group: face, mat: rock2, ellipsoid: {c: [0.6, 0.6, 0.2], r: [0.28, 0.26, 0.26]}, noise: {amp: 0.035, freq: 6, seed: 3}}
+  - {group: sticks, mat: stick, cone: {a: [-0.5, 0.274, 0.3], b: [-0.5, 0.204, 0.3], r1: 0.035, r2: 0.035}}
+  - {group: sticks, mat: stick, cone: {a: [-0.22, 0.306, 0.42], b: [-0.22, 0.236, 0.42], r1: 0.035, r2: 0.035}}
+  - {group: sticks, mat: stick, cone: {a: [0.06, 0.195, 0.3], b: [0.06, 0.125, 0.3], r1: 0.035, r2: 0.035}}
+  - {group: sticks, mat: stick, cone: {a: [0.34, 0.311, 0.4], b: [0.34, 0.241, 0.4], r1: 0.035, r2: 0.035}}
+  - {group: sticks, mat: stick, cone: {a: [0.58, 0.271, 0.24], b: [0.58, 0.201, 0.24], r1: 0.035, r2: 0.035}}
+  - {group: sticks, mat: stick, cone: {a: [-0.12, 0.150, 0.16], b: [-0.12, 0.080, 0.16], r1: 0.035, r2: 0.035}}
+  - {group: sticks, mat: stick, cone: {a: [0.24, 0.158, 0.14], b: [0.24, 0.088, 0.14], r1: 0.035, r2: 0.035}}
+  - {group: fuses, mat: fuse, cone: {a: [-0.5, 0.204, 0.3], b: [-0.300, 0.124, 0.02], r1: 0.018, r2: 0.018}}
+  - {group: fuses, mat: fuse, cone: {a: [-0.300, 0.124, 0.02], b: [-0.075, 0.02, 0.02], r1: 0.018, r2: 0.018}}
+  - {group: fuses, mat: fuse, cone: {a: [-0.22, 0.236, 0.42], b: [-0.132, 0.156, 0.02], r1: 0.018, r2: 0.018}}
+  - {group: fuses, mat: fuse, cone: {a: [-0.132, 0.156, 0.02], b: [-0.033, 0.02, 0.02], r1: 0.018, r2: 0.018}}
+  - {group: fuses, mat: fuse, cone: {a: [0.06, 0.125, 0.3], b: [0.036, 0.045, 0.02], r1: 0.018, r2: 0.018}}
+  - {group: fuses, mat: fuse, cone: {a: [0.036, 0.045, 0.02], b: [0.009, 0.02, 0.02], r1: 0.018, r2: 0.018}}
+  - {group: fuses, mat: fuse, cone: {a: [0.34, 0.241, 0.4], b: [0.204, 0.161, 0.02], r1: 0.018, r2: 0.018}}
+  - {group: fuses, mat: fuse, cone: {a: [0.204, 0.161, 0.02], b: [0.051, 0.02, 0.02], r1: 0.018, r2: 0.018}}
+  - {group: fuses, mat: fuse, cone: {a: [0.58, 0.201, 0.24], b: [0.348, 0.121, 0.02], r1: 0.018, r2: 0.018}}
+  - {group: fuses, mat: fuse, cone: {a: [0.348, 0.121, 0.02], b: [0.087, 0.02, 0.02], r1: 0.018, r2: 0.018}}
+  - {group: fuses, mat: fuse, cone: {a: [-0.12, 0.080, 0.16], b: [-0.072, 0.040, 0.02], r1: 0.018, r2: 0.018}}
+  - {group: fuses, mat: fuse, cone: {a: [-0.072, 0.040, 0.02], b: [-0.018, 0.02, 0.02], r1: 0.018, r2: 0.018}}
+  - {group: fuses, mat: fuse, cone: {a: [0.24, 0.088, 0.14], b: [0.144, 0.040, 0.02], r1: 0.018, r2: 0.018}}
+  - {group: fuses, mat: fuse, cone: {a: [0.144, 0.040, 0.02], b: [0.036, 0.02, 0.02], r1: 0.018, r2: 0.018}}

@@ -1,0 +1,40 @@
+# A single timber post (1x2): a squared prop post wedged under a short header block, an iron hook
+# driven into its side where a lantern once hung (empty now), a shift tally board nailed below it
+# with brass check tags on nails. Collides on its foot. (The lantern-hung post is mine-props'.)
+name: mine-timber-post-hook
+description: A squared timber prop post wedged under a header block, an empty iron lantern hook and a shift tally board with brass tags.
+cells: [1, 2]
+foot: [8, 29]
+box: [6, 4]
+shadow: {rx: 4, ry: 1.5}
+seed: 1
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+materials:
+  wood:  {ramp: conifer_bark, bands: [-0.3, 0.15, 0.6]}
+  wood2: {ramp: dead_wood, bands: [-0.3, 0.15, 0.6]}
+  end:   {ramp: cut_wood, bands: [-5, 0.5], priority: 1.5}
+  iron:  {ramp: cabin-iron, bands: [-0.3, 0.2, 0.7], priority: 3}
+  brass: {ramp: church-brass, bands: [-0.3, 0.2, 0.7], priority: 3}
+
+groups:
+  post: {k: 0.0}
+  head: {k: 0.0, join: 0.0}
+  hook: {k: 0.0, join: 0.0}
+  board: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: post, mat: wood, box: {c: [0, 0.06, 0.76], half: [0.09, 0.09, 0.76]}, noise: {amp: 0.006, freq: 10}}
+  # the header block across its top and the driven wedge
+  - {group: head, mat: wood2, box: {c: [0, 0.06, 1.58], half: [0.3, 0.1, 0.06]}, regions: [{where: "abs(x) > 0.27", mat: end}]}
+  - {group: head, mat: end, box: {c: [0.12, -0.04, 1.49], half: [0.035, 0.02, 0.035]}}
+  # the empty lantern hook, east side
+  - {group: hook, mat: iron, box: {c: [0.14, 0.04, 1.22], half: [0.06, 0.015, 0.015]}}
+  - {group: hook, mat: iron, box: {c: [0.2, 0.04, 1.17], half: [0.015, 0.015, 0.05]}}
+  - {group: hook, mat: iron, box: {c: [0.18, 0.04, 1.12], half: [0.03, 0.015, 0.012]}}
+  # the tally board nailed to the face, brass tags on its nails
+  - {group: board, mat: wood2, box: {c: [0, -0.04, 0.86], half: [0.13, 0.012, 0.16]}}
+  - {group: board, mat: brass, ellipsoid: {c: [-0.06, -0.06, 0.94], r: [0.03, 0.01, 0.03]}}
+  - {group: board, mat: brass, ellipsoid: {c: [0.06, -0.06, 0.94], r: [0.03, 0.01, 0.03]}}
+  - {group: board, mat: brass, ellipsoid: {c: [-0.06, -0.06, 0.8], r: [0.03, 0.01, 0.03]}}
+  - {group: board, mat: iron, ellipsoid: {c: [0.06, -0.06, 0.8], r: [0.015, 0.01, 0.015]}}

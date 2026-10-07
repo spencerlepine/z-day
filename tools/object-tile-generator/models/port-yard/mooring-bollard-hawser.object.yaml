@@ -1,0 +1,28 @@
+# mooring-bollard with a ship's hawser still looped round its neck (1x1): the eye of the heavy
+# tarred rope dropped over the head, the standing part slack across the quay to the south-east,
+# frayed off where the ship tore free. The bollard is `include`d unchanged; same cell, foot and box.
+name: mooring-bollard-hawser
+description: A cast-iron mooring bollard with a heavy hawser still looped round it, slack and frayed off.
+cells: [1, 1]
+foot: [8, 14]
+render: {depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.8, threshold: 0.3}}
+materials:
+  rope: {ramp: haunted-depths-rope, bands: [-0.2, 0.25, 0.7]}
+  lay:  {ramp: haunted-depths-rope, bands: [0.3, 0.8, 0.99], priority: 2}
+instances:
+  - {include: mooring-bollard.object.yaml, foot: [8, 14]}
+  - foot: [8, 14]
+    box: null
+    groups:
+      rope: {k: 0.03}
+    parts:
+      # the eye round the neck: a flattened ring, the twist of the lay as dark stripes
+      - {name: eye, group: rope, mat: rope, ellipsoid: {c: [0, 0.27, 0.31], r: [0.24, 0.22, 0.06]},
+         regions: [{where: "np.sin(np.arctan2(y - 0.27, x) * 14 + z * 40) > 0.4", mat: lay}]}
+      - {name: hole, group: rope, mat: rope, op: subtract, cone: {a: [0, 0.27, 0.2], b: [0, 0.27, 0.5], r1: 0.13, r2: 0.13}}
+      # the standing part, sagging down to the quay and off south-east
+      - {name: part-1, group: rope, mat: rope, cone: {a: [0.2, 0.17, 0.28], b: [0.33, 0.1, 0.06], r1: 0.055, r2: 0.055},
+         regions: [{where: "np.sin((x + z) * 60) > 0.4", mat: lay}]}
+      - {name: part-2, group: rope, mat: rope, cone: {a: [0.33, 0.1, 0.06], b: [0.38, 0.03, 0.05], r1: 0.055, r2: 0.05},
+         regions: [{where: "np.sin((x - y) * 60) > 0.4", mat: lay}]}
+      - {name: frayed, group: rope, mat: lay, ellipsoid: {c: [0.4, 0.03, 0.05], r: [0.05, 0.04, 0.045]}, noise: {amp: 0.02, freq: 30}}

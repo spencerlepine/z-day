@@ -1,0 +1,88 @@
+# The boss's lair (3x2): the thing that nested among the crystals' broken-open nest — a heaped bed of
+# dusty grey cobweb sheets over dragged-in debris, mine timbers woven through it and jutting out at
+# angles, the great cocoon in its middle burst open at the front and top, dark and slimed inside, torn
+# shell flaps peeled back; bones and a skull caught in the web, a miner's boot sticking out, and two of
+# `haunted-depths-props`' webbed miner corpses (`include`d, turned) laid at its south foot like stores;
+# web strands guy it to the floor. Collides on the nest heap; the corpses at its foot are walked over.
+name: mine-deep-boss-nest
+description: The boss's broken-open nest of web sheets, woven mine timbers and wrapped miner corpses round a burst cocoon.
+cells: [3, 2]
+collider: instances
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.7, threshold: 0.3}}
+
+materials:
+  web:    {ramp: haunted-depths-web, bands: [-0.1, 0.45, 0.9]}
+  sheet:  {ramp: haunted-depths-web, bands: [0.2, 0.7, 0.95]}
+  wood:   {ramp: conifer_bark, bands: [-0.4, 0.05, 0.6]}
+  wood2:  {ramp: dead_wood, bands: [-0.4, 0.05, 0.6]}
+  split:  {ramp: cut_wood, bands: [-5, 0.5], priority: 1.5}
+  hollow: {ramp: haunted-crypt-hole, bands: [9, 9], priority: 4}
+  slime:  {ramp: haunted-depths-glow, bands: [-9, 9, 9], priority: 3}
+  bone:   {ramp: haunted-bone, bands: [-0.2, 0.3, 0.8], priority: 2}
+  boot:   {ramp: campfire-char, bands: [-0.3, 0.2, 0.7], priority: 2}
+
+instances:
+  - foot: [24, 26]
+    box: [38, 9]
+    shadow: {rx: 20, ry: 4, dy: -4}
+    seed: 1
+    groups:
+      bed: {k: 0.06}
+      t0: {k: 0.0, join: 0.0}
+      t1: {k: 0.0, join: 0.0}
+      t2: {k: 0.0, join: 0.0}
+      t3: {k: 0.0, join: 0.0}
+      t4: {k: 0.0, join: 0.0}
+      coc: {k: 0.03, join: 0.0}
+      hole: {k: 0.0, join: 0.0}
+      slime: {k: 0.0, join: 0.0}
+      f0: {k: 0.0, join: 0.0}
+      f1: {k: 0.0, join: 0.0}
+      f2: {k: 0.0, join: 0.0}
+      bones: {k: 0.0, join: 0.0}
+      skull: {k: 0.0, join: 0.0}
+      boot: {k: 0.0, join: 0.0}
+      guys: {k: 0.0, join: 0.0}
+    parts:
+      # the nest bed: heaped sheets of grey web over a mound of debris
+      - {group: bed, mat: web, ellipsoid: {c: [0, 0.62, 0.0], r: [1.25, 0.6, 0.2]}, noise: {amp: 0.04, freq: 6, seed: 1}, regions: [{where: "np.sin(x * 14 + y * 6) > 0.8", mat: sheet}]}
+      - {group: bed, mat: web, ellipsoid: {c: [-0.5, 0.82, 0.06], r: [0.56, 0.36, 0.24]}, noise: {amp: 0.04, freq: 6, seed: 2}}
+      - {group: bed, mat: web, ellipsoid: {c: [0.6, 0.8, 0.05], r: [0.52, 0.36, 0.22]}, noise: {amp: 0.04, freq: 6, seed: 3}}
+      # timbers dragged in and woven through it, jutting at angles
+      - {group: t0, mat: wood, rot: [34, 20, -8], box: {c: [-0.74, 0.66, 0.5], half: [0.5, 0.07, 0.07], radius: 0.01}, regions: [{where: "np.sin(x * 30 + z * 20) > 0.92", mat: split}]}
+      - {group: t1, mat: wood2, rot: [-30, -24, 10], box: {c: [0.76, 0.76, 0.5], half: [0.48, 0.07, 0.07], radius: 0.01}, regions: [{where: "np.sin(x * 30 + z * 20) > 0.92", mat: split}]}
+      - {group: t2, mat: wood, rot: [16, 60, 0], box: {c: [-0.5, 1.02, 0.4], half: [0.42, 0.065, 0.065], radius: 0.01}, regions: [{where: "np.sin(x * 30 + z * 20) > 0.92", mat: split}]}
+      - {group: t3, mat: wood2, rot: [-14, 8, -20], box: {c: [0.62, 0.36, 0.26], half: [0.4, 0.06, 0.06], radius: 0.01}, regions: [{where: "np.sin(x * 30 + z * 20) > 0.92", mat: split}]}
+      - {group: t4, mat: wood, rot: [20, -40, 0], box: {c: [-1.0, 0.36, 0.16], half: [0.26, 0.06, 0.06], radius: 0.01}, regions: [{where: "np.sin(x * 30 + z * 20) > 0.92", mat: split}]}
+      # the great cocoon burst open: the back of its web shell and two torn lips either side, dark inside
+      - {group: coc, mat: sheet, ellipsoid: {c: [0.02, 0.88, 0.66], r: [0.46, 0.22, 0.56]}, noise: {amp: 0.03, freq: 7, seed: 4}, regions: [{where: "np.sin(z * 22 + x * 8) > 0.75", mat: web}]}
+      - {group: coc, mat: sheet, rot: [0, 0, -8], ellipsoid: {c: [-0.36, 0.64, 0.52], r: [0.15, 0.24, 0.46]}, noise: {amp: 0.03, freq: 7, seed: 5}, regions: [{where: "np.sin(z * 22 + x * 8) > 0.75", mat: web}]}
+      - {group: coc, mat: sheet, rot: [0, 0, -6], ellipsoid: {c: [0.4, 0.64, 0.5], r: [0.15, 0.24, 0.44]}, noise: {amp: 0.03, freq: 7, seed: 6}, regions: [{where: "np.sin(z * 22 + x * 8) > 0.75", mat: web}]}
+      - {group: hole, mat: hollow, ellipsoid: {c: [0.03, 0.7, 0.58], r: [0.24, 0.1, 0.38]}}
+      - {group: slime, mat: slime, ellipsoid: {c: [0.03, 0.5, 0.26], r: [0.26, 0.12, 0.05]}}
+      # torn flaps of the shell peeled back
+      - {group: f0, mat: sheet, rot: [0, 30, -40], ellipsoid: {c: [-0.46, 0.46, 0.66], r: [0.14, 0.03, 0.2]}}
+      - {group: f1, mat: sheet, rot: [0, -30, -40], ellipsoid: {c: [0.5, 0.46, 0.62], r: [0.13, 0.03, 0.18]}}
+      - {group: f2, mat: sheet, rot: [0, 0, -70], ellipsoid: {c: [0.3, 0.4, 0.2], r: [0.16, 0.03, 0.1]}}
+      # bones and a skull in the web, a miner's boot sticking out
+      - {group: bones, mat: bone, cone: {a: [-0.107, 0.316, 0.192], b: [-0.084, 0.420, 0.212], r1: 0.026, r2: 0.024}}
+      - {group: bones, mat: bone, cone: {a: [0.222, 0.200, 0.151], b: [0.127, 0.310, 0.171], r1: 0.026, r2: 0.024}}
+      - {group: bones, mat: bone, cone: {a: [-0.717, 0.259, 0.109], b: [-0.907, 0.323, 0.129], r1: 0.026, r2: 0.024}}
+      - {group: bones, mat: bone, cone: {a: [-0.865, 0.446, 0.196], b: [-0.968, 0.544, 0.216], r1: 0.026, r2: 0.024}}
+      - {group: bones, mat: bone, cone: {a: [-0.773, 0.196, 0.153], b: [-0.597, 0.213, 0.173], r1: 0.026, r2: 0.024}}
+      - {group: bones, mat: bone, cone: {a: [-0.539, 0.149, 0.146], b: [-0.493, 0.269, 0.166], r1: 0.026, r2: 0.024}}
+      - {group: bones, mat: bone, cone: {a: [0.088, 0.347, 0.150], b: [-0.012, 0.437, 0.170], r1: 0.026, r2: 0.024}}
+      - group: skull
+        mat: bone
+        ellipsoid: {c: [-0.62, 0.3, 0.22], r: [0.09, 0.1, 0.085]}
+        regions:
+          - {where: "(y < 0.24) & (abs(abs(x + 0.62) - 0.04) < 0.017) & (z > 0.22) & (z < 0.26)", mat: hollow}
+      - {group: boot, mat: boot, cone: {a: [0.88, 0.36, 0.2], b: [1.02, 0.18, 0.08], r1: 0.05, r2: 0.05}}
+      - {group: boot, mat: boot, box: {c: [1.06, 0.12, 0.05], half: [0.08, 0.05, 0.05], radius: 0.02}}
+      # guy strands of web from the heap down to the floor
+      - {group: guys, mat: web, cone: {a: [-1.2, 0.6, 0.08], b: [-1.42, 0.4, 0.0], r1: 0.03, r2: 0.03}}
+      - {group: guys, mat: web, cone: {a: [1.2, 0.6, 0.08], b: [1.42, 0.46, 0.0], r1: 0.03, r2: 0.03}}
+      - {group: guys, mat: web, cone: {a: [-0.9, 0.2, 0.1], b: [-1.14, 0.02, 0.0], r1: 0.03, r2: 0.03}}
+      - {group: guys, mat: web, cone: {a: [0.7, 0.24, 0.12], b: [0.86, 0.0, 0.0], r1: 0.03, r2: 0.03}}
+  - {include: ../haunted-depths-props/webbed-corpse-horizontal.object.yaml, foot: [14, 30], seed: 3, scale: 0.8, turn: 12, box: null, shadow: null}
+  - {include: ../haunted-depths-props/webbed-corpse-horizontal.object.yaml, foot: [35, 30], seed: 5, scale: 0.75, mirror: true, turn: -10, box: null, shadow: null}

@@ -1,0 +1,36 @@
+# A low cast-iron mooring cleat on the quay edge (1x1): two stubby pedestals carrying a horn bar
+# with tapered ends, a few turns of frayed rope still made fast round it, the tail lying on the
+# quay. Low; collides on its base.
+name: mooring-cleat-rope
+description: A low cast-iron mooring cleat with a frayed rope still made fast round its horns.
+cells: [1, 1]
+foot: [8, 14]
+box: [12, 4]
+shadow: {rx: 6, ry: 2, dy: -2}
+seed: 3
+render: {depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.8, threshold: 0.3}}
+
+materials:
+  iron:  {ramp: iron-fence-paint, bands: [-0.3, 0.1, 0.6]}
+  rust:  {ramp: lamp_post_rust, bands: [-0.1, 0.35, 0.75], priority: 1.5}
+  rope:  {ramp: haunted-depths-rope, bands: [-0.2, 0.25, 0.7], priority: 2}
+  lay:   {ramp: haunted-depths-rope, bands: [0.3, 0.8, 0.99], priority: 2.5}
+
+groups:
+  cleat: {k: 0.03}
+  rope: {k: 0.02, join: 0.0}
+
+parts:
+  - {name: base, group: cleat, mat: iron, box: {c: [0, 0.25, 0.03], half: [0.3, 0.12, 0.03], radius: 0.02}}
+  - {name: foot-west, group: cleat, mat: iron, box: {c: [-0.13, 0.25, 0.1], half: [0.06, 0.07, 0.07], radius: 0.02}}
+  - {name: foot-east, group: cleat, mat: iron, box: {c: [0.13, 0.25, 0.1], half: [0.06, 0.07, 0.07], radius: 0.02}}
+  - {name: horn-west, group: cleat, mat: iron, cone: {a: [0, 0.25, 0.19], b: [-0.42, 0.25, 0.23], r1: 0.075, r2: 0.045},
+     regions: [{where: "x < -0.3", mat: rust}]}
+  - {name: horn-east, group: cleat, mat: iron, cone: {a: [0, 0.25, 0.19], b: [0.42, 0.25, 0.23], r1: 0.075, r2: 0.045},
+     regions: [{where: "x > 0.3", mat: rust}]}
+  # turns of rope across the horns, and the tail
+  - {name: turn-1, group: rope, mat: rope, cone: {a: [-0.2, 0.33, 0.22], b: [0.22, 0.17, 0.22], r1: 0.045, r2: 0.045}, regions: [{where: "np.sin((x + y) * 55) > 0.4", mat: lay}]}
+  - {name: wrap, group: rope, mat: rope, ellipsoid: {c: [0, 0.25, 0.2], r: [0.07, 0.11, 0.08]}, regions: [{where: "np.sin(x * 70) > 0.3", mat: lay}]}
+  - {name: tail-1, group: rope, mat: rope, cone: {a: [0.24, 0.17, 0.21], b: [0.32, 0.08, 0.04], r1: 0.045, r2: 0.045}}
+  - {name: tail-2, group: rope, mat: rope, cone: {a: [0.32, 0.08, 0.04], b: [0.05, 0.04, 0.04], r1: 0.045, r2: 0.045}, regions: [{where: "np.sin(x * 55) > 0.4", mat: lay}]}
+  - {name: tail-end, group: rope, mat: lay, ellipsoid: {c: [0.0, 0.04, 0.04], r: [0.05, 0.04, 0.04]}, noise: {amp: 0.015, freq: 30}}

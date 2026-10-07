@@ -1,0 +1,49 @@
+# Railroad crossing crossbuck (1x2), bent: crossbuck knocked over by a vehicle strike, the post
+# leaning hard to the east off its cracked footing (rust at the bend), the west-east board's bolt
+# sheared so it hangs straight down off the other, the east flasher lens smashed out and the bell
+# knocked off into the dirt. Same foot and collider as the upright one.
+name: crossbuck-bent
+description: A railroad crossing crossbuck knocked leaning, one board hanging loose and the bell knocked off.
+cells: [1, 2]
+render: {depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  pad:   {ramp: jersey_barrier_concrete}
+  post:  {ramp: chain-link-steel, bands: [-0.35, 0.05, 0.55]}
+  board: {ramp: traffic-cone-band, bands: [-0.95, -0.8, 0.3]}
+  black: {ramp: iron-fence-paint, bands: [-0.3, 0.2, 0.7]}
+  lens:  {ramp: fire-hydrant-red, bands: [-0.9, -0.4, 0.4], priority: 2}
+  bell:  {ramp: church-brass, bands: [-0.35, 0.05, 0.55]}
+  hole:  {ramp: haunted-crypt-hole, bands: [-0.5, 0.3], priority: 2.5}
+  rust:  {ramp: lamp_post_rust, bands: [-0.35, 0.05, 0.55], priority: 1.2}
+
+instances:
+  - foot: [8, 29]
+    box: null
+    seed: 1
+    groups: {base: {k: 0.0}}
+    parts:
+      - {name: footing, group: base, mat: pad, rot: [-6, 0, 0], box: {c: [0, 0, 0.05], half: [0.15, 0.15, 0.06], radius: 0.01}}
+      - {name: bell, group: base, mat: bell, rot: [70, 0, 0], ellipsoid: {c: [-0.28, -0.14, 0.07], r: [0.1, 0.1, 0.075]}}
+  - foot: [8, 29]
+    box: [6, 4]
+    shadow: {rx: 5, ry: 2, dx: 2}
+    seed: 1
+    tilt: [-7, 10]
+    groups:
+      post: {k: 0.02}
+      back: {k: 0.0, join: 0.0}
+      boards: {k: 0.0, join: 0.0}
+      lamps: {k: 0.0, join: 0.0}
+      lens: {k: 0.0, join: 0.0}
+    parts:
+      - {name: post, group: post, mat: post, cone: {a: [0, 0.03, 0.06], b: [0, 0.03, 1.86], r1: 0.06, r2: 0.055}, regions: [{where: "z < 0.3", mat: rust}]}
+      - {name: crossarm, group: post, mat: black, box: {c: [-0.06, 0.0, 0.9], half: [0.34, 0.03, 0.03]}}
+      - {name: board-a, group: boards, mat: board, rot: [48, 0, 0], box: {c: [-0.06, -0.08, 1.5], half: [0.41, 0.025, 0.045]}}
+      - {name: board-b, group: back, mat: board, rot: [90, 0, 0], box: {c: [-0.04, -0.13, 1.14], half: [0.38, 0.025, 0.045]}}
+      - {name: bolt, group: lens, mat: black, ellipsoid: {c: [-0.06, -0.15, 1.5], r: [0.035, 0.02, 0.035]}}
+      - {name: plate-w, group: lamps, mat: black, ellipsoid: {c: [-0.33, -0.03, 0.9], r: [0.14, 0.03, 0.14]}}
+      - {name: plate-e, group: lamps, mat: black, ellipsoid: {c: [0.21, -0.03, 0.9], r: [0.14, 0.03, 0.14]}}
+      - {name: hood-w, group: lamps, mat: black, box: {c: [-0.33, -0.09, 0.99], half: [0.08, 0.05, 0.015]}}
+      - {name: lens-w, group: lens, mat: lens, ellipsoid: {c: [-0.33, -0.06, 0.89], r: [0.07, 0.03, 0.07]}}
+      - {name: lens-e, group: lens, mat: hole, ellipsoid: {c: [0.21, -0.06, 0.89], r: [0.075, 0.03, 0.075]}}

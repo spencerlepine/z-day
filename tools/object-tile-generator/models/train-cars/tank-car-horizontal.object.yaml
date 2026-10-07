@@ -1,0 +1,85 @@
+# Base tank car, east-west (10x4 cells): a black cylindrical tank on a short underframe, a dome with a
+# hatch and a railed walkway on top, end ladders, a pale hazard placard diamond and a grey band.
+# Origin = the south flank at mid-length on the ground; y 0..1.8 m north of the foot, so on the map
+# its track runs along the bottom cell row (like every train-cars horizontal). The vertical facing
+# `include`s this with `turn: -90` (east end south); wrecks override materials and tilt it.
+# Material slots: tank, band, placard, dome, walk, frame, wheel, hub, coupler, rust, valve.
+name: tank-car-horizontal
+description: A worn black railway tank car, east-west, a dome and walkway on top, a hazard placard on its flank.
+cells: [10, 4]
+foot: [80, 62]
+box: [150, 16]
+shadow: {rx: 76, ry: 8, dy: -8}
+seed: 1
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  tank:    {ramp: cabin-iron, bands: [-0.3, 0.1, 0.55]}
+  band:    {ramp: trash-can-steel, bands: [-0.3, 0.1, 0.6], priority: 1.5}
+  placard: {ramp: picket-fence-paint, bands: [-0.3, 0.1, 0.6], priority: 1.8}
+  stain:   {ramp: tank-wreck-char, bands: [-0.3, 0.1, 0.6], priority: 1.6}
+  rust:    {ramp: lamp_post_rust, bands: [-0.3, 0.1, 0.6], priority: 1.7}
+  dome:    {ramp: cabin-iron, bands: [-0.3, 0.1, 0.55]}
+  walk:    {ramp: trash-can-steel, bands: [-0.3, 0.2, 0.7], priority: 2}
+  valve:   {ramp: fire-hydrant-red, bands: [-0.3, 0.2, 0.7], priority: 2.5}
+  frame:   {ramp: train-bogie, bands: [-0.3, 0.2, 0.7]}
+  wheel:   {ramp: train-bogie, bands: [-0.2, 0.3, 0.8]}
+  hub:     {ramp: tank-wreck-char, bands: [-0.3, 0.2, 0.7], priority: 2}
+  coupler: {ramp: train-bogie, bands: [-0.3, 0.2, 0.7], priority: 2}
+groups:
+  wheels: {k: 0.0}
+  frame: {k: 0.0, join: 0.0}
+  body: {k: 0.02, join: 0.0}
+  roof: {k: 0.02, join: 0.0}
+  trim: {k: 0.0, join: 0.0}
+  cargo: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: wheels, mat: wheel, ellipsoid: {c: [3.75, 0.15, 0.24], r: [0.24, 0.08, 0.24]}}
+  - {group: wheels, mat: wheel, ellipsoid: {c: [3.75, 1.65, 0.24], r: [0.24, 0.08, 0.24]}}
+  - {group: wheels, mat: frame, cone: {a: [3.75, 0.3, 0.24], b: [3.75, 1.5, 0.24], r1: 0.06, r2: 0.06}}
+  - {group: wheels, mat: wheel, ellipsoid: {c: [2.85, 0.15, 0.24], r: [0.24, 0.08, 0.24]}}
+  - {group: wheels, mat: wheel, ellipsoid: {c: [2.85, 1.65, 0.24], r: [0.24, 0.08, 0.24]}}
+  - {group: wheels, mat: frame, cone: {a: [2.85, 0.3, 0.24], b: [2.85, 1.5, 0.24], r1: 0.06, r2: 0.06}}
+  - {group: wheels, mat: wheel, ellipsoid: {c: [-2.85, 0.15, 0.24], r: [0.24, 0.08, 0.24]}}
+  - {group: wheels, mat: wheel, ellipsoid: {c: [-2.85, 1.65, 0.24], r: [0.24, 0.08, 0.24]}}
+  - {group: wheels, mat: frame, cone: {a: [-2.85, 0.3, 0.24], b: [-2.85, 1.5, 0.24], r1: 0.06, r2: 0.06}}
+  - {group: wheels, mat: wheel, ellipsoid: {c: [-3.75, 0.15, 0.24], r: [0.24, 0.08, 0.24]}}
+  - {group: wheels, mat: wheel, ellipsoid: {c: [-3.75, 1.65, 0.24], r: [0.24, 0.08, 0.24]}}
+  - {group: wheels, mat: frame, cone: {a: [-3.75, 0.3, 0.24], b: [-3.75, 1.5, 0.24], r1: 0.06, r2: 0.06}}
+  - {group: wheels, mat: hub, ellipsoid: {c: [3.75, 0.07, 0.24], r: [0.1, 0.02, 0.1]}}
+  - {group: wheels, mat: hub, ellipsoid: {c: [2.85, 0.07, 0.24], r: [0.1, 0.02, 0.1]}}
+  - {group: wheels, mat: hub, ellipsoid: {c: [-2.85, 0.07, 0.24], r: [0.1, 0.02, 0.1]}}
+  - {group: wheels, mat: hub, ellipsoid: {c: [-3.75, 0.07, 0.24], r: [0.1, 0.02, 0.1]}}
+  - {group: frame, mat: frame, box: {c: [3.3, 0.18, 0.3], half: [0.72, 0.06, 0.1], radius: 0.02}}
+  - {group: frame, mat: frame, box: {c: [-3.3, 0.18, 0.3], half: [0.72, 0.06, 0.1], radius: 0.02}}
+  - {group: frame, mat: frame, box: {c: [0, 0.9, 0.56], half: [4.55, 0.82, 0.08]}}
+  - {group: frame, mat: coupler, box: {c: [4.699999999999999, 0.9, 0.55], half: [0.16, 0.1, 0.07]}}
+  - {group: frame, mat: coupler, box: {c: [-4.699999999999999, 0.9, 0.55], half: [0.16, 0.1, 0.07]}}
+  # the tank: a long cylinder, its heads rounded
+  - name: tank
+    group: body
+    mat: tank
+    cone: {a: [-4.0, 0.9, 1.5], b: [4.0, 0.9, 1.5], r1: 0.86, r2: 0.86}
+    regions:
+      - {where: "(abs(x - 1.9) + abs(z - 1.55) * 1.0 < 0.34) & (y < 0.5)", mat: placard}
+      - {where: "(abs(x + 2.4) < 0.22)", mat: band}
+      - {where: "(z > 1.9) & (abs(x) < 0.8)", mat: stain}
+      - {where: "(z < 0.85) & (abs(x) > 3.0)", mat: rust}
+  - {group: body, mat: tank, ellipsoid: {c: [4.0, 0.9, 1.5], r: [0.45, 0.86, 0.86]}}
+  - {group: body, mat: tank, ellipsoid: {c: [-4.0, 0.9, 1.5], r: [0.45, 0.86, 0.86]}}
+  # saddles onto the underframe
+  - {group: frame, mat: frame, box: {c: [3.3, 0.9, 0.78], half: [0.25, 0.7, 0.18]}}
+  - {group: frame, mat: frame, box: {c: [-3.3, 0.9, 0.78], half: [0.25, 0.7, 0.18]}}
+  # dome, hatch, walkway and its rail
+  - {group: roof, mat: dome, cone: {a: [0, 0.9, 2.2], b: [0, 0.9, 2.55], r1: 0.38, r2: 0.36}}
+  - {group: trim, mat: walk, box: {c: [0, 0.9, 2.6], half: [0.3, 0.3, 0.04], radius: 0.03}}
+  - {group: trim, mat: valve, box: {c: [0.0, 0.9, 2.68], half: [0.08, 0.08, 0.05]}}
+  - {group: trim, mat: walk, box: {c: [0, 0.9, 2.38], half: [0.95, 0.55, 0.025]}}
+  - {group: trim, mat: walk, box: {c: [0, 0.38, 2.6], half: [0.9, 0.025, 0.03]}}
+  - {group: trim, mat: walk, box: {c: [-0.9, 0.38, 2.5], half: [0.03, 0.025, 0.12]}}
+  - {group: trim, mat: walk, box: {c: [0.9, 0.38, 2.5], half: [0.03, 0.025, 0.12]}}
+  # end ladders on the south side and an outlet valve underneath
+  - {group: trim, mat: walk, box: {c: [4.15, 0.06, 1.2], half: [0.035, 0.03, 0.62]}}
+  - {group: trim, mat: walk, box: {c: [-4.15, 0.06, 1.2], half: [0.035, 0.03, 0.62]}}
+  - {group: trim, mat: valve, box: {c: [0, 0.6, 0.55], half: [0.12, 0.12, 0.12]}}

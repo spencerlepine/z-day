@@ -1,0 +1,42 @@
+# The mule trough and hand pump (2x1): a long plank stock trough for the yard's ore mules, iron
+# banded, a skin of murky rainwater in it, and at its west end a cast-iron pitcher pump on a squat
+# timber stand, its spout over the trough and its handle cocked up. Collides on its footprint.
+name: mine-mule-trough-pump-horizontal
+description: A plank water trough for the mine mules, murky rainwater in it, a cast-iron hand pump at its end.
+cells: [2, 1]
+foot: [16, 15]
+box: [30, 8]
+shadow: {rx: 14, ry: 2.5, dy: -3}
+seed: 1
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  plank: {ramp: sign-wood-plank, bands: [-0.3, 0.15, 0.6]}
+  seam:  {ramp: swamp_dead_trees_wood, bands: [0.3, 0.8, 0.97], priority: 1.5}
+  band:  {ramp: lamp_post_rust, bands: [-0.3, 0.15, 0.6], priority: 2}
+  water: {ramp: utility-water, bands: [-5, 0.6], priority: 3}
+  iron:  {ramp: cabin-iron, bands: [-0.3, 0.15, 0.6], priority: 2}
+  post:  {ramp: dead_wood, bands: [-0.3, 0.15, 0.6]}
+
+groups:
+  trough: {k: 0.0}
+  stand: {k: 0.0, join: 0.0}
+  pump: {k: 0.0, join: 0.0}
+
+parts:
+  # the trough: plank sides, two iron bands, hollowed out
+  - group: trough
+    mat: plank
+    box: {c: [0.2, 0.4, 0.15], half: [0.6, 0.3, 0.15], radius: 0.01}
+    regions:
+      - {where: "np.abs(np.sin(z * 30)) < 0.18", mat: seam}
+      - {where: "np.abs(np.abs(x - 0.2) - 0.4) < 0.035", mat: band}
+      - {where: "(z < 0.25) & (abs(x - 0.2) < 0.545) & (abs(y - 0.42) < 0.245)", mat: water}
+  - {group: trough, mat: plank, op: subtract, box: {c: [0.2, 0.42, 0.39], half: [0.55, 0.25, 0.15]}}
+  # the pump's timber stand at the west end
+  - {group: stand, mat: post, box: {c: [-0.62, 0.38, 0.2], half: [0.1, 0.1, 0.2], radius: 0.01}}
+  # cast-iron pitcher pump: barrel, cap, spout east over the trough, handle cocked up west
+  - {group: pump, mat: iron, cone: {a: [-0.62, 0.38, 0.4], b: [-0.62, 0.38, 0.62], r1: 0.075, r2: 0.065}}
+  - {group: pump, mat: iron, ellipsoid: {c: [-0.62, 0.38, 0.64], r: [0.08, 0.08, 0.035]}}
+  - {group: pump, mat: iron, cone: {a: [-0.56, 0.38, 0.58], b: [-0.4, 0.38, 0.56], r1: 0.035, r2: 0.03}}
+  - {group: pump, mat: iron, cone: {a: [-0.66, 0.36, 0.66], b: [-0.84, 0.3, 0.76], r1: 0.03, r2: 0.025}}

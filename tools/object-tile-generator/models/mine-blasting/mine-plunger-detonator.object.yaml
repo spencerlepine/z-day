@@ -1,0 +1,40 @@
+# A blasting machine (1x1): the classic plunger detonator, a squat varnished pine box with brass
+# terminal posts on its lid and the iron T-handle pulled up on its rack bar, ready, a red firing
+# cable run from a terminal to a small wooden cable reel beside it. Collides on its footprint.
+name: mine-plunger-detonator
+description: A pine plunger detonator box with its T-handle pulled up, red firing cable run to a wooden reel.
+cells: [1, 1]
+seed: 1
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  pine:  {ramp: cabin-pine, bands: [-0.3, 0.2, 0.7]}
+  iron:  {ramp: cabin-iron, bands: [-0.3, 0.2, 0.7], priority: 3}
+  steel: {ramp: lamp_post_iron, bands: [-0.4, 0.0, 0.5], priority: 3}
+  brass: {ramp: church-brass, bands: [-0.3, 0.2, 0.7], priority: 4}
+  wire:  {ramp: comms-wire, bands: [-0.3, 0.3], priority: 3}
+  reel:  {ramp: dead_wood, bands: [-0.3, 0.2, 0.7]}
+
+instances:
+  # the box with the plunger
+  - foot: [6, 14]
+    box: [10, 6]
+    shadow: {rx: 5, ry: 2, dy: -2}
+    groups: {box: {k: 0.0}, top: {k: 0.0, join: 0.0}, rod: {k: 0.0, join: 0.0}, handle: {k: 0.0, join: 0.0}}
+    parts:
+      - {group: box, mat: pine, box: {c: [0, 0.3, 0.14], half: [0.2, 0.16, 0.14], radius: 0.015}, regions: [{where: "abs(z - 0.24) < 0.015", mat: iron}]}
+      - {group: top, mat: brass, cone: {a: [-0.13, 0.22, 0.28], b: [-0.13, 0.22, 0.33], r1: 0.035, r2: 0.03}}
+      - {group: top, mat: brass, cone: {a: [0.13, 0.22, 0.28], b: [0.13, 0.22, 0.33], r1: 0.035, r2: 0.03}}
+      - {group: rod, mat: steel, box: {c: [0, 0.32, 0.44], half: [0.028, 0.028, 0.17]}}
+      - {group: handle, mat: steel, cone: {a: [-0.22, 0.32, 0.62], b: [0.22, 0.32, 0.62], r1: 0.035, r2: 0.035}}
+  # the cable reel stood on its flanges, axle north-south, and the cable to the box
+  - foot: [12.5, 13]
+    box: null
+    shadow: {rx: 3, ry: 1.5, dy: -1}
+    groups: {reel: {k: 0.0}, wire: {k: 0.0, join: 0.0}, lead: {k: 0.01, join: 0.0}}
+    parts:
+      - {group: reel, mat: reel, ellipsoid: {c: [0, 0.16, 0.15], r: [0.15, 0.025, 0.15]}, regions: [{where: "(x**2 + (z - 0.15)**2) < 0.0016", mat: iron}]}
+      - {group: reel, mat: reel, ellipsoid: {c: [0, 0.32, 0.15], r: [0.15, 0.025, 0.15]}}
+      - {group: wire, mat: wire, cone: {a: [0, 0.18, 0.15], b: [0, 0.3, 0.15], r1: 0.09, r2: 0.09}}
+      - {group: lead, mat: wire, cone: {a: [-0.04, 0.14, 0.04], b: [-0.2, 0.06, 0.02], r1: 0.022, r2: 0.022}}
+      - {group: lead, mat: wire, cone: {a: [-0.2, 0.06, 0.02], b: [-0.32, 0.14, 0.22], r1: 0.022, r2: 0.022}}

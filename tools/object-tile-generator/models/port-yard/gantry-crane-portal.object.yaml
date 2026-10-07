@@ -1,0 +1,98 @@
+# The portal of a rail-mounted dock gantry crane (4x4), the stretch that stands over the quay: two
+# heavy A-frame steel legs, each on a rail bogie of three flanged wheels, joined high up by a box
+# girder with hazard-striped ends; the trolley is parked on the girder, its hook block hanging on
+# two cables, the operator's cab slung under one end, knee braces in the corners. Faded safety-yellow paint weeping rust. Three instances: the two legs (each collides
+# on its bogie only, so you can walk between them under the girder) and the girder, whose foot is
+# set to the east edge (geometry shifted back) so it draws after both legs. YAML anchors share the
+# leg parts.
+name: gantry-crane-portal
+description: The portal of a dock gantry crane, two yellow steel legs on rail bogies joined by a high girder, hook block hanging.
+cells: [4, 4]
+render: {depth_jump: 0.25, inner_lines: selout, ao: {strength: 0.7, threshold: 0.3}}
+
+materials:
+  paint:  {ramp: power-drum-yellow, bands: [-0.3, 0.1, 0.6]}
+  streak: {ramp: lamp_post_rust, bands: [-0.1, 0.35, 0.75], priority: 1.5}
+  stripe: {ramp: cabin-iron, bands: [-0.1, 0.35, 0.75], priority: 2}
+  bogie:  {ramp: train-bogie, bands: [-0.2, 0.3, 0.7]}
+  wheel:  {ramp: cabin-iron, bands: [-0.1, 0.4, 0.8], priority: 2}
+  rail:   {ramp: lamp_post_rust, bands: [-0.2, 0.3, 0.7]}
+  glass:  {ramp: garage-glass, bands: [-0.2, 0.3, 0.7], priority: 2}
+  cable:  {ramp: cabin-iron, bands: [-0.1, 0.4, 0.8], priority: 3}
+
+instances:
+  - &leg
+    foot: [8, 61]
+    box: [8, 12]
+    shadow: {rx: 5, ry: 4, dy: -6}
+    groups:
+      bogie: {k: 0.0}
+      leg: {k: 0.03, join: 0.0}
+    parts:
+      # rail stub and the bogie: frame, equaliser beam, three wheels
+      - {name: rail, group: bogie, mat: rail, box: {c: [0, 0.7, 0.03], half: [0.05, 0.68, 0.03]}}
+      - {name: wheel-1, group: bogie, mat: wheel, cone: {a: [-0.12, 0.3, 0.16], b: [0.12, 0.3, 0.16], r1: 0.15, r2: 0.15}}
+      - {name: wheel-2, group: bogie, mat: wheel, cone: {a: [-0.12, 0.7, 0.16], b: [0.12, 0.7, 0.16], r1: 0.15, r2: 0.15}}
+      - {name: wheel-3, group: bogie, mat: wheel, cone: {a: [-0.12, 1.1, 0.16], b: [0.12, 1.1, 0.16], r1: 0.15, r2: 0.15}}
+      - {name: frame, group: bogie, mat: bogie, box: {c: [0, 0.7, 0.3], half: [0.22, 0.6, 0.11], radius: 0.02}}
+      - {name: beam, group: bogie, mat: bogie, box: {c: [0, 0.7, 0.47], half: [0.17, 0.38, 0.07], radius: 0.02}}
+      # the A-frame leg: two heavy struts from the bogie ends up to the girder saddle, a cross tie
+      - name: strut-south
+        group: leg
+        mat: paint
+        rot: [0, 0, 9]
+        box: {c: [0, 0.5, 1.68], half: [0.18, 0.1, 1.16], radius: 0.02}
+        regions:
+          - {where: "(abs(x) < 0.03) & (z > 0.8)", mat: streak}
+          - {where: "(z < 0.72 + 0.1 * np.sin(x * 20))", mat: streak}
+          - {where: "abs(z - 1.55) < 0.05", mat: stripe}
+      - name: strut-north
+        group: leg
+        mat: paint
+        rot: [0, 0, -9]
+        box: {c: [0, 0.9, 1.68], half: [0.18, 0.1, 1.16], radius: 0.02}
+      - {name: tie, group: leg, mat: paint, box: {c: [0, 0.7, 1.55], half: [0.1, 0.25, 0.06]}}
+      - name: saddle
+        group: leg
+        mat: paint
+        box: {c: [0, 0.7, 2.8], half: [0.24, 0.27, 0.1], radius: 0.01}
+  - <<: *leg
+    foot: [56, 61]
+
+  # the girder, trolley and hook block (geometry shifted 1.75 m west of its foot at the east edge)
+  - foot: [60, 61]
+    box: null
+    groups:
+      girder: {k: 0.0}
+      trolley: {k: 0.0, join: 0.0}
+      hook: {k: 0.0, join: 0.0}
+    parts:
+      - name: girder
+        group: girder
+        mat: paint
+        box: {c: [-1.75, 0.7, 3.12], half: [1.78, 0.27, 0.22], radius: 0.01}
+        regions:
+          # hazard stripes over the ends, rust weeping from the bolted seams
+          - {where: "(abs(x + 1.75) > 1.2) & (np.sin((x + z) * 14) > 0.2)", mat: stripe}
+          - {where: "(abs(x + 1.75) < 1.2) & (abs(np.sin(x * 3.7 + 0.6)) > 0.985)", mat: streak}
+          - {where: "(abs(x + 1.75) < 1.2) & (z < 2.98 + 0.05 * np.sin(x * 9)) & (np.sin(x * 2.3) > -0.2)", mat: streak}
+          - {where: "(abs(x + 1.75) < 1.2) & (z > 3.31) & (np.sin(x * 4.1) > 0.2)", mat: streak}
+      # knee braces from each leg in under the girder
+      - {name: knee-west, group: girder, mat: paint, cone: {a: [-3.2, 0.6, 2.1], b: [-2.55, 0.6, 2.92], r1: 0.08, r2: 0.08}}
+      - {name: knee-east, group: girder, mat: paint, cone: {a: [-0.3, 0.6, 2.1], b: [-0.95, 0.6, 2.92], r1: 0.08, r2: 0.08}}
+      # the operator's cab slung under the girder's west end
+      - name: cab
+        group: trolley
+        mat: paint
+        box: {c: [-2.45, 0.66, 2.62], half: [0.22, 0.2, 0.2], radius: 0.03}
+        regions:
+          - {where: "(y < 0.5) & (z > 2.6) & (z < 2.76) & (abs(x + 2.45) < 0.16)", mat: glass}
+          - {where: "z < 2.47", mat: streak}
+      - {name: trolley, group: trolley, mat: paint, box: {c: [-1.35, 0.7, 3.4], half: [0.3, 0.22, 0.11], radius: 0.02},
+         regions: [{where: "z > 3.48", mat: streak}]}
+      - {name: cable-1, group: hook, mat: cable, cone: {a: [-1.45, 0.62, 2.9], b: [-1.45, 0.62, 1.62], r1: 0.03, r2: 0.03}}
+      - {name: cable-2, group: hook, mat: cable, cone: {a: [-1.25, 0.62, 2.9], b: [-1.25, 0.62, 1.62], r1: 0.03, r2: 0.03}}
+      - {name: block, group: hook, mat: paint, box: {c: [-1.35, 0.62, 1.48], half: [0.17, 0.08, 0.16], radius: 0.03},
+         regions: [{where: "np.sin((x + z) * 30) > 0.3", mat: stripe}]}
+      - {name: hook-shank, group: hook, mat: cable, cone: {a: [-1.35, 0.62, 1.32], b: [-1.35, 0.62, 1.12], r1: 0.045, r2: 0.04}}
+      - {name: hook-bill, group: hook, mat: cable, cone: {a: [-1.35, 0.62, 1.1], b: [-1.2, 0.62, 1.2], r1: 0.045, r2: 0.035}}

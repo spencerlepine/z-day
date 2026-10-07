@@ -1,0 +1,49 @@
+# Blasting caps (1x1): a small low pine crate used as a stand, a round tin of detonator caps on it
+# with its red-banded lid shut and a second tin open beside it, its lid propped against it and the
+# copper caps packed upright inside. Collides on its footprint.
+name: mine-blasting-cap-tins
+description: Two round tins of detonator caps on a small pine crate, one shut, one open with copper caps inside.
+cells: [1, 1]
+foot: [8, 14]
+box: [12, 6]
+shadow: {rx: 6, ry: 2, dy: -2}
+seed: 1
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  pine:  {ramp: cabin-pine, bands: [-0.3, 0.2, 0.7]}
+  seam:  {ramp: farm-fence-stake, bands: [9, 9, 9], priority: 2}
+  tin:   {ramp: cabin-tin, bands: [-0.1, 0.4, 0.85], priority: 2}
+  band:  {ramp: mine-dynamite, bands: [-0.3, 0.2, 0.7], priority: 3}
+  dark:  {ramp: grave-pit, bands: [9, 9], priority: 3}
+  cap:   {ramp: church-brass, bands: [-0.3, 0.2, 0.7], priority: 4}
+
+groups:
+  crate: {k: 0.0}
+  t1: {k: 0.0, join: 0.0}
+  t2: {k: 0.0, join: 0.0}
+  lid: {k: 0.0, join: 0.0}
+  caps: {k: 0.0, join: 0.0}
+
+parts:
+  - group: crate
+    mat: pine
+    box: {c: [0, 0.3, 0.13], half: [0.36, 0.22, 0.13], radius: 0.015}
+    regions:
+      - {where: "(abs(z - 0.13) < 0.008) & (y < 0.09)", mat: seam}
+      - {where: "(abs(x) < 0.008) & (z > 0.255)", mat: seam}
+  # the shut tin: a squat drum, red band round its lid
+  - group: t1
+    mat: tin
+    cone: {a: [-0.16, 0.3, 0.26], b: [-0.16, 0.3, 0.44], r1: 0.14, r2: 0.14}
+    regions: [{where: "(z > 0.29) & (z < 0.38)", mat: band}]
+  - {group: t1, mat: tin, op: subtract, box: {c: [-0.16, 0.3, 0.62], half: [0.3, 0.3, 0.2]}}
+  # the open tin: dark inside, caps showing
+  - {group: t2, mat: tin, cone: {a: [0.18, 0.24, 0.26], b: [0.18, 0.24, 0.4], r1: 0.12, r2: 0.12}, regions: [{where: "(z > 0.29) & (z < 0.36)", mat: band}]}
+  - {group: t2, mat: tin, op: subtract, box: {c: [0.18, 0.24, 0.6], half: [0.3, 0.3, 0.2]}}
+  - {group: t2, mat: dark, op: subtract, cone: {a: [0.18, 0.24, 0.37], b: [0.18, 0.24, 0.5], r1: 0.09, r2: 0.09}}
+  - {group: caps, mat: cap, cone: {a: [0.14, 0.22, 0.34], b: [0.14, 0.22, 0.4], r1: 0.025, r2: 0.025}}
+  - {group: caps, mat: cap, cone: {a: [0.22, 0.22, 0.34], b: [0.22, 0.22, 0.4], r1: 0.025, r2: 0.025}}
+  - {group: caps, mat: cap, cone: {a: [0.18, 0.28, 0.34], b: [0.18, 0.28, 0.39], r1: 0.025, r2: 0.025}}
+  # its lid propped against it on the east
+  - {group: lid, mat: tin, rot: [0, 70, 0], cone: {a: [0.32, 0.34, 0.36], b: [0.34, 0.34, 0.36], r1: 0.11, r2: 0.11}}

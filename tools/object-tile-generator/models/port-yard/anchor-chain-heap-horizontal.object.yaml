@@ -1,0 +1,74 @@
+# A long heap of heavy anchor chain on the quay (2x1): two flaked-down heaps of big rusted links
+# (as anchor-chain-heap) joined by a slack bight, the end trailing off south-east. Collides on
+# the heaps.
+name: anchor-chain-heap-horizontal
+description: A long heap of heavy rusted anchor chain on the quay, a slack bight and the end trailing.
+cells: [2, 1]
+foot: [16, 14]
+box: [28, 6]
+shadow: {rx: 14, ry: 3, dy: -2}
+seed: 4
+render: {depth_jump: 0.06, inner_lines: selout, ao: {strength: 1.0, threshold: 0.3}}
+
+materials:
+  link:  {ramp: haunted-crypt-rust, bands: [-0.3, 0.15, 0.6]}
+  link2: {ramp: lamp_post_rust, bands: [-0.1, 0.35, 0.75]}
+  core:  {ramp: grave-pit, bands: [0.2, 0.7]}
+
+groups:
+  core: {k: 0.0}
+  chain: {k: 0.0, join: 0.0}
+
+parts:
+  - {name: core-w, group: core, mat: core, ellipsoid: {c: [-0.42, 0.36, 0.0], r: [0.338, 0.250, 0.213]}}
+  - {name: wa0, group: chain, mat: link, rot: [0, 90, 0], ellipsoid: {c: [-0.045, 0.360, 0.050], r: [0.095, 0.06, 0.04]}}
+  - {name: wa1, group: chain, mat: link2, rot: [0, 127, 0], ellipsoid: {c: [-0.088, 0.482, 0.065], r: [0.095, 0.03, 0.06]}}
+  - {name: wa2, group: chain, mat: link, rot: [0, 154, 0], ellipsoid: {c: [-0.207, 0.576, 0.050], r: [0.095, 0.06, 0.04]}}
+  - {name: wa3, group: chain, mat: link2, rot: [0, 175, 0], ellipsoid: {c: [-0.375, 0.621, 0.065], r: [0.095, 0.03, 0.06]}}
+  - {name: wa4, group: chain, mat: link, rot: [0, -165, 0], ellipsoid: {c: [-0.553, 0.605, 0.050], r: [0.095, 0.06, 0.04]}}
+  - {name: wa5, group: chain, mat: link2, rot: [0, -142, 0], ellipsoid: {c: [-0.701, 0.534, 0.065], r: [0.095, 0.03, 0.06]}}
+  - {name: wa6, group: chain, mat: link, rot: [0, -109, 0], ellipsoid: {c: [-0.784, 0.423, 0.050], r: [0.095, 0.06, 0.04]}}
+  - {name: wa7, group: chain, mat: link2, rot: [0, -71, 0], ellipsoid: {c: [-0.784, 0.297, 0.065], r: [0.095, 0.03, 0.06]}}
+  - {name: wa8, group: chain, mat: link, rot: [0, -38, 0], ellipsoid: {c: [-0.701, 0.186, 0.050], r: [0.095, 0.06, 0.04]}}
+  - {name: wa9, group: chain, mat: link2, rot: [0, -15, 0], ellipsoid: {c: [-0.553, 0.115, 0.065], r: [0.095, 0.03, 0.06]}}
+  - {name: wa10, group: chain, mat: link, rot: [0, 5, 0], ellipsoid: {c: [-0.375, 0.099, 0.050], r: [0.095, 0.06, 0.04]}}
+  - {name: wa11, group: chain, mat: link2, rot: [0, 26, 0], ellipsoid: {c: [-0.207, 0.144, 0.065], r: [0.095, 0.03, 0.06]}}
+  - {name: wa12, group: chain, mat: link, rot: [0, 53, 0], ellipsoid: {c: [-0.088, 0.238, 0.050], r: [0.095, 0.06, 0.04]}}
+  - {name: wb0, group: chain, mat: link, rot: [0, 156, 0], ellipsoid: {c: [-0.265, 0.517, 0.170], r: [0.095, 0.06, 0.04]}}
+  - {name: wb1, group: chain, mat: link2, rot: [0, -175, 0], ellipsoid: {c: [-0.432, 0.544, 0.185], r: [0.095, 0.03, 0.06]}}
+  - {name: wb2, group: chain, mat: link, rot: [0, -143, 0], ellipsoid: {c: [-0.584, 0.489, 0.170], r: [0.095, 0.06, 0.04]}}
+  - {name: wb3, group: chain, mat: link2, rot: [0, -94, 0], ellipsoid: {c: [-0.650, 0.378, 0.185], r: [0.095, 0.03, 0.06]}}
+  - {name: wb4, group: chain, mat: link, rot: [0, -43, 0], ellipsoid: {c: [-0.599, 0.264, 0.170], r: [0.095, 0.06, 0.04]}}
+  - {name: wb5, group: chain, mat: link2, rot: [0, -9, 0], ellipsoid: {c: [-0.455, 0.199, 0.185], r: [0.095, 0.03, 0.06]}}
+  - {name: wb6, group: chain, mat: link, rot: [0, 20, 0], ellipsoid: {c: [-0.285, 0.214, 0.170], r: [0.095, 0.06, 0.04]}}
+  - {name: wb7, group: chain, mat: link2, rot: [0, 59, 0], ellipsoid: {c: [-0.169, 0.302, 0.185], r: [0.095, 0.03, 0.06]}}
+  - {name: wb8, group: chain, mat: link, rot: [0, 114, 0], ellipsoid: {c: [-0.161, 0.422, 0.170], r: [0.095, 0.06, 0.04]}}
+  - {name: wc0, group: chain, mat: link, rot: [0, -163, 0], ellipsoid: {c: [-0.477, 0.428, 0.258], r: [0.095, 0.06, 0.04]}}
+  - {name: wc1, group: chain, mat: link2, rot: [0, -80, 0], ellipsoid: {c: [-0.542, 0.351, 0.273], r: [0.095, 0.03, 0.06]}}
+  - {name: wc2, group: chain, mat: link, rot: [0, -8, 0], ellipsoid: {c: [-0.452, 0.286, 0.258], r: [0.095, 0.06, 0.04]}}
+  - {name: wc3, group: chain, mat: link2, rot: [0, 50, 0], ellipsoid: {c: [-0.332, 0.323, 0.273], r: [0.095, 0.03, 0.06]}}
+  - {name: wc4, group: chain, mat: link, rot: [0, 144, 0], ellipsoid: {c: [-0.347, 0.411, 0.258], r: [0.095, 0.06, 0.04]}}
+  - {name: core-e, group: core, mat: core, ellipsoid: {c: [0.42, 0.38, 0.0], r: [0.257, 0.190, 0.162]}}
+  - {name: ea0, group: chain, mat: link, rot: [0, 90, 0], ellipsoid: {c: [0.705, 0.380, 0.050], r: [0.095, 0.06, 0.04]}}
+  - {name: ea1, group: chain, mat: link2, rot: [0, 136, 0], ellipsoid: {c: [0.651, 0.497, 0.065], r: [0.095, 0.03, 0.06]}}
+  - {name: ea2, group: chain, mat: link, rot: [0, 167, 0], ellipsoid: {c: [0.508, 0.570, 0.050], r: [0.095, 0.06, 0.04]}}
+  - {name: ea3, group: chain, mat: link2, rot: [0, -167, 0], ellipsoid: {c: [0.332, 0.570, 0.065], r: [0.095, 0.03, 0.06]}}
+  - {name: ea4, group: chain, mat: link, rot: [0, -136, 0], ellipsoid: {c: [0.189, 0.497, 0.050], r: [0.095, 0.06, 0.04]}}
+  - {name: ea5, group: chain, mat: link2, rot: [0, -90, 0], ellipsoid: {c: [0.135, 0.380, 0.065], r: [0.095, 0.03, 0.06]}}
+  - {name: ea6, group: chain, mat: link, rot: [0, -44, 0], ellipsoid: {c: [0.189, 0.263, 0.050], r: [0.095, 0.06, 0.04]}}
+  - {name: ea7, group: chain, mat: link2, rot: [0, -13, 0], ellipsoid: {c: [0.332, 0.190, 0.065], r: [0.095, 0.03, 0.06]}}
+  - {name: ea8, group: chain, mat: link, rot: [0, 13, 0], ellipsoid: {c: [0.508, 0.190, 0.050], r: [0.095, 0.06, 0.04]}}
+  - {name: ea9, group: chain, mat: link2, rot: [0, 44, 0], ellipsoid: {c: [0.651, 0.263, 0.065], r: [0.095, 0.03, 0.06]}}
+  - {name: eb0, group: chain, mat: link, rot: [0, 156, 0], ellipsoid: {c: [0.543, 0.502, 0.134], r: [0.095, 0.06, 0.04]}}
+  - {name: eb1, group: chain, mat: link2, rot: [0, -160, 0], ellipsoid: {c: [0.353, 0.508, 0.149], r: [0.095, 0.03, 0.06]}}
+  - {name: eb2, group: chain, mat: link, rot: [0, -94, 0], ellipsoid: {c: [0.250, 0.396, 0.134], r: [0.095, 0.06, 0.04]}}
+  - {name: eb3, group: chain, mat: link2, rot: [0, -24, 0], ellipsoid: {c: [0.337, 0.278, 0.149], r: [0.095, 0.03, 0.06]}}
+  - {name: eb4, group: chain, mat: link, rot: [0, 20, 0], ellipsoid: {c: [0.527, 0.272, 0.134], r: [0.095, 0.06, 0.04]}}
+  - {name: eb5, group: chain, mat: link2, rot: [0, 86, 0], ellipsoid: {c: [0.630, 0.384, 0.149], r: [0.095, 0.03, 0.06]}}
+  - {name: ec0, group: chain, mat: link, rot: [0, -163, 0], ellipsoid: {c: [0.374, 0.432, 0.200], r: [0.095, 0.06, 0.04]}}
+  - {name: ec1, group: chain, mat: link2, rot: [0, -25, 0], ellipsoid: {c: [0.360, 0.334, 0.215], r: [0.095, 0.03, 0.06]}}
+  - {name: ec2, group: chain, mat: link, rot: [0, 82, 0], ellipsoid: {c: [0.495, 0.375, 0.200], r: [0.095, 0.06, 0.04]}}
+  - {name: bight0, group: chain, mat: link, rot: [0, -9, 0], ellipsoid: {c: [-0.005, 0.160, 0.040], r: [0.095, 0.06, 0.04]}}
+  - {name: bight1, group: chain, mat: link2, rot: [0, -4, 0], ellipsoid: {c: [0.130, 0.145, 0.055], r: [0.095, 0.03, 0.06]}}
+  - {name: end0, group: chain, mat: link, rot: [0, -54, 0], ellipsoid: {c: [0.740, 0.225, 0.040], r: [0.095, 0.06, 0.04]}}
+  - {name: end1, group: chain, mat: link2, rot: [0, -58, 0], ellipsoid: {c: [0.815, 0.115, 0.055], r: [0.095, 0.03, 0.06]}}

@@ -1,0 +1,74 @@
+# ticket-booth (2x2) smashed: the window glass is gone to a black hole, two bars wrenched out and one
+# bent, the name board torn off one nail and hanging, a hole stove in the south slope of the roof,
+# splintered clapboard and broken glass kicked out across the platform in front. Same cells, foot and
+# collider as the intact booth.
+name: ticket-booth-smashed
+description: A smashed platform ticket booth, window broken in, name board hanging, roof stove in, debris in front.
+cells: [2, 2]
+foot: [16, 30]
+box: [26, 8]
+shadow: {rx: 14, ry: 3, dy: -4}
+seed: 1
+render: {margin: 1, depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  wall:  {ramp: dumpster-green, bands: [-0.3, 0.2, 0.7]}
+  trim:  {ramp: picket-fence-paint, bands: [-0.3, 0.2, 0.7], priority: 1.5}
+  roof:  {ramp: trash-can-bag, bands: [-0.3, 0.2, 0.7]}
+  glass: {ramp: upstairs-hatch-dark, bands: [-0.3, 0.2]}
+  bars:  {ramp: cabin-iron, bands: [-0.3, 0.2, 0.7], priority: 2}
+  ledge: {ramp: sign-wood-plank, bands: [-0.3, 0.2, 0.7]}
+  shard: {ramp: bench-bus-stop-glass, bands: [-0.3, 0.2, 0.7], priority: 2}
+  hole:  {ramp: upstairs-hatch-dark, bands: [-0.3, 0.2]}
+  base:  {ramp: jersey_barrier_concrete, bands: [-0.3, 0.2, 0.7]}
+  ink:   {ramp: iron-fence-paint, bands: [-0.3, 0.2, 0.7]}
+  tin:   {ramp: haunted-crypt-rust, bands: [-0.3, 0.2, 0.7]}
+  tin_dark: {ramp: shipping-container-rust, bands: [-0.3, 0.2, 0.7]}
+
+groups:
+  hut: {k: 0.0}
+  window: {k: 0.0, join: 0.0}
+  fit: {k: 0.0, join: 0.0}
+  roof: {k: 0.0, join: 0.0}
+  sign: {k: 0.0, join: 0.0}
+  ridge: {k: 0.0, join: 0.0}
+  debris: {k: 0.0, join: 0.0}
+
+parts:
+  # concrete sill, clapboard walls (dark lap lines), off-white corner boards
+  - {group: hut, mat: base, box: {c: [0, 0.42, 0.04], half: [0.8, 0.4, 0.04], radius: 0.01}}
+  - name: walls
+    group: hut
+    mat: wall
+    box: {c: [0, 0.44, 0.62], half: [0.72, 0.36, 0.56], radius: 0.01}
+    regions:
+      - {where: "(z + 10.0) % 0.2 < 0.045", mat: roof}
+      - {where: "abs(x) > 0.66", mat: trim}
+      - {where: "(abs(x) < 0.41) & (abs(z - 0.76) < 0.21) & (y < 0.2)", mat: glass}
+      - {where: "z > 1.15", mat: hole}
+  - {group: hut, mat: glass, op: subtract, box: {c: [0, 0.08, 0.76], half: [0.4, 0.06, 0.2]}}
+  # the window: rain-grey glass recessed, an off-white frame, three bars, the ledge under it
+  - {group: window, mat: glass, box: {c: [0, 0.14, 0.76], half: [0.4, 0.02, 0.2]}}
+  - {group: fit, mat: trim, box: {c: [0, 0.06, 0.98], half: [0.46, 0.04, 0.035]}}
+  - {group: fit, mat: trim, box: {c: [-0.43, 0.06, 0.76], half: [0.035, 0.04, 0.23]}}
+  - {group: fit, mat: trim, box: {c: [0.43, 0.06, 0.76], half: [0.035, 0.04, 0.23]}}
+  - {group: fit, mat: bars, cone: {a: [-0.2, 0.1, 0.56], b: [-0.05, 0.02, 0.9], r1: 0.024, r2: 0.024}}
+  - {group: fit, mat: ledge, box: {c: [0, 0.0, 0.54], half: [0.5, 0.1, 0.03], radius: 0.01}}
+  # the blank name board over the window, under the eaves
+  - group: sign
+    mat: ink
+    box: {c: [0.1, 0.03, 0.96], half: [0.56, 0.03, 0.07], radius: 0.01}
+    rot: [-16, 0, 0]
+    regions:
+      - {where: "(abs(z - 0.96) < 0.035) & (np.sin(x * 30) > 0.1) & (abs(x - 0.1) < 0.4)", mat: trim}
+  # a gabled roof of rusted corrugated iron, ridge running east-west
+  - {group: roof, mat: tin, box: {c: [0, 0.2, 1.4], half: [0.82, 0.28, 0.03], radius: 0.01}, rot: [0, 0, -28], regions: [{where: "(x + 10.0) % 0.16 < 0.05", mat: tin_dark}]}
+  - {group: roof, mat: tin, box: {c: [0, 0.68, 1.4], half: [0.82, 0.28, 0.03], radius: 0.01}, rot: [0, 0, 28], regions: [{where: "(x + 10.0) % 0.16 < 0.05", mat: tin_dark}]}
+  - {group: roof, mat: hole, op: subtract, ellipsoid: {c: [-0.3, 0.18, 1.4], r: [0.24, 0.2, 0.2]}}
+  - {group: ridge, mat: tin_dark, cone: {a: [-0.84, 0.44, 1.53], b: [0.84, 0.44, 1.53], r1: 0.04, r2: 0.04}}
+  # splintered clapboard and glass on the platform in front (inside the footprint)
+  - {group: debris, mat: wall, box: {c: [-0.42, -0.02, 0.025], half: [0.24, 0.04, 0.02]}, rot: [0, 20, 0]}
+  - {group: debris, mat: wall, box: {c: [0.36, 0.0, 0.025], half: [0.2, 0.04, 0.02]}, rot: [0, -30, 0]}
+  - {group: debris, mat: trim, box: {c: [0.05, -0.04, 0.02], half: [0.16, 0.03, 0.02]}, rot: [0, 8, 0]}
+  - {group: debris, mat: shard, ellipsoid: {c: [-0.12, 0.0, 0.015], r: [0.05, 0.04, 0.015]}}
+  - {group: debris, mat: shard, ellipsoid: {c: [0.2, -0.05, 0.015], r: [0.04, 0.03, 0.015]}}

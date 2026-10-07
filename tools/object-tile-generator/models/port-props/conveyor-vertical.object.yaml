@@ -1,0 +1,52 @@
+# The conveyor run north-south (1x3): factory-props' conveyor-horizontal turned to run away from the
+# camera — the black rubber belt between grey-green steel side rails on angle-iron legs, a roller
+# drum showing at the south end. Sections butt end to end north-south into a long sorting line, and
+# meet the east-west runs through the conveyor-corner-* pieces. Collides on its footprint. Base for
+# conveyor-crates-vertical and conveyor-jammed-vertical.
+name: conveyor-vertical
+description: A waist-high belt conveyor section running north-south, a black rubber belt between steel side rails on angle-iron legs.
+cells: [1, 3]
+foot: [8, 46]
+box: [10, 44]
+shadow: {rx: 5, ry: 20, dy: -21}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  rail:   {ramp: factory-machine, bands: [-0.9, -0.6, -0.1]}
+  belt:   {ramp: tire-single-rubber-worn, bands: [-0.9, -0.5, 0.2]}
+  seam:   {ramp: tire-single-rubber, bands: [-0.3, 0.2, 0.7], priority: 2}
+  steel:  {ramp: payphone-steel, bands: [-0.6, -0.1, 0.4], priority: 2}
+  leg:    {ramp: cabin-iron, bands: [-0.5, 0.0, 0.5]}
+
+groups:
+  legs: {k: 0.0}
+  frame: {k: 0.0, join: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  # angle-iron legs and the long floor brace
+  - {group: legs, mat: leg, box: {c: [-0.17, 0.3, 0.2], half: [0.03, 0.03, 0.2]}}
+  - {group: legs, mat: leg, box: {c: [0.17, 0.3, 0.2], half: [0.03, 0.03, 0.2]}}
+  - {group: legs, mat: leg, box: {c: [-0.17, 2.05, 0.2], half: [0.03, 0.03, 0.2]}}
+  - {group: legs, mat: leg, box: {c: [0.17, 2.05, 0.2], half: [0.03, 0.03, 0.2]}}
+  - {group: legs, mat: leg, box: {c: [-0.17, 3.8, 0.2], half: [0.03, 0.03, 0.2]}}
+  - {group: legs, mat: leg, box: {c: [0.17, 3.8, 0.2], half: [0.03, 0.03, 0.2]}}
+  - {group: legs, mat: leg, box: {c: [-0.17, 2.05, 0.1], half: [0.02, 1.75, 0.02]}}
+  # the side rails and the belt, the south drum
+  - group: frame
+    mat: rail
+    box: {c: [-0.215, 2.05, 0.42], half: [0.03, 1.95, 0.06]}
+    regions:
+      - {where: "z > 0.465", mat: steel}
+  - group: frame
+    mat: rail
+    box: {c: [0.215, 2.05, 0.42], half: [0.03, 1.95, 0.06]}
+    regions:
+      - {where: "z > 0.465", mat: steel}
+  - group: frame
+    mat: belt
+    box: {c: [0, 2.05, 0.45], half: [0.17, 1.92, 0.025]}
+    regions:
+      - {where: "np.floor(y * 4.0) % 3 == 0", mat: seam}
+  - {group: bits, mat: steel, cone: {a: [-0.17, 0.14, 0.42], b: [0.17, 0.14, 0.42], r1: 0.05, r2: 0.05}}

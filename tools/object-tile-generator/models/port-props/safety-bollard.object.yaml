@@ -1,0 +1,28 @@
+# The safety bollard (1x1): a concrete-filled steel post painted safety yellow with two black bands,
+# guarding a door jamb, rack end or charging bay from forklifts. Port transit sheds, warehouses,
+# loading docks. Collides on its round foot.
+name: safety-bollard
+description: A safety-yellow steel safety bollard with black bands, concrete-capped.
+cells: [1, 1]
+foot: [8, 13]
+box: [6, 4]
+shadow: {rx: 4, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.3, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  paint: {ramp: power-drum-yellow, bands: [-0.5, -0.1, 0.4]}
+  band:  {ramp: tank-wreck-char, bands: [-0.3, 0.2, 0.7], priority: 2}
+  cap:   {ramp: jersey_barrier_concrete, bands: [-0.9, -0.6, -0.3], priority: 3}
+
+groups:
+  post: {k: 0.0}
+
+parts:
+  - group: post
+    mat: paint
+    cone: {a: [0, 0.12, -0.2], b: [0, 0.12, 1.0], r1: 0.12, r2: 0.12}
+    regions:
+      - {where: "(abs(z - 0.5) < 0.05) | (abs(z - 0.28) < 0.05)", mat: band}
+      - {where: "z > 0.68", mat: cap}
+  - {group: post, mat: paint, op: subtract, box: {c: [0, 0.12, 1.2], half: [0.4, 0.4, 0.5]}}

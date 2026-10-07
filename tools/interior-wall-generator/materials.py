@@ -591,6 +591,42 @@ MATERIALS = [
         floor=[(88, 80, 68), (98, 90, 76)],
         weather_tint=(92, 80, 60),
     ),
+    # --- mines ---
+    # The Mines' flooded L3 (drowned galleries, sumps): `mine-rock` darker and running wet — a glossy sheen on the
+    # lumps, dark water streaks, a pale mineral tide line low on a tall wall, slime and algae at the foot; a wet mud
+    # floor. Face kind `wet_rock`, cap `rough`. Takes every `mine-rock` decor.
+    dict(
+        name='mine-wet-rock',
+        label='Wet mine rock',
+        summary='dark wet cave rock in fractured lumps, a glossy sheen on each crown, dark water streaks, a pale mineral tide line, slime and algae at the foot, a dripping ragged cap, on wet mud',
+        outline=[(20, 20, 20)],
+        cap=dict(ramp=[(92, 90, 84), (100, 98, 92)], joints=[], joint=(66, 64, 60),
+                 rough=dict(crevice=(44, 44, 42), rim=(58, 58, 54))),
+        face=dict(kind='wet_rock', ramp=[(82, 80, 74), (68, 67, 62), (75, 73, 68)],
+                  fissure=(30, 30, 30), strata=(96, 92, 80), speck=(128, 132, 128),
+                  sheen=(150, 160, 162), wet=(36, 38, 42), tide=(166, 162, 140),
+                  slime=[(60, 78, 44), (90, 112, 58), (44, 56, 36)], mottle=0.4),
+        floor=[(70, 66, 58), (77, 73, 64)],
+        weather_tint=(50, 62, 46),
+    ),
+    # The Mines' L4 boss cavern / deep geode: near-black violet-grey rock with muted pale cyan-violet crystal prisms
+    # breaking out of the face in flat cel tones (a static cold glow on the rock round them), a rough cap; a dark
+    # gritty floor. Face kind `crystal_rock`, cap `rough`.
+    dict(
+        name='mine-crystal',
+        label='Crystal geode rock',
+        summary='near-black violet-grey cave rock with muted pale cyan-violet crystal prisms breaking out of the face, a faint cold glow round them, a rough cap, on dark grit',
+        outline=[(16, 14, 20)],
+        cap=dict(ramp=[(76, 72, 82), (84, 80, 90)], joints=[], joint=(54, 50, 60),
+                 rough=dict(crevice=(36, 33, 42), rim=(48, 45, 54))),
+        face=dict(kind='crystal_rock', ramp=[(66, 62, 70), (54, 51, 59), (60, 57, 65)],
+                  fissure=(26, 24, 32), strata=(80, 76, 90), speck=(110, 112, 130),
+                  crystal=[(160, 174, 190), (120, 128, 164), (80, 82, 118), (98, 104, 138)], glow=(98, 106, 136),
+                  scree=[(52, 48, 58), (74, 70, 80), (40, 37, 46), (120, 130, 162)], mottle=0.4),
+        floor=[(58, 55, 62), (65, 62, 70)],
+        weather_tint=(44, 40, 52),
+    ),
+    # --- end mines ---
 ]
 
 

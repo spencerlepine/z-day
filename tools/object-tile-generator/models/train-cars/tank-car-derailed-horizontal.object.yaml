@@ -1,0 +1,19 @@
+# Derailed tank car, east-west: tank-car-horizontal off the rails, bogies dug in (`sink`), slewed
+# askew across the track (`turn` 5, foot raised 4 px to fit) and rolled away from the camera (`tilt` roll 18), rust bleeding through, a black crude
+# leak pooled under its south flank (a flat, collider-less instance drawn first). Same origin.
+name: tank-car-derailed-horizontal
+description: A derailed black tank car, east-west, leaning off the track and leaking a pool of crude.
+cells: [10, 4]
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+materials:
+  stain:   {ramp: lamp_post_rust, bands: [-0.3, 0.1, 0.6], priority: 1.6}
+  oil:     {ramp: oil_slick, bands: [-5, 0.9, 5]}
+instances:
+  - foot: [80, 60]
+    seed: 2
+    box: null
+    groups: {film: {k: 0.0}}
+    parts:
+      - {group: film, mat: oil, ellipsoid: {c: [1.2, 0.35, 0.0], r: [2.2, 0.32, 0.03]}, noise: {amp: 0.05, freq: 3}}
+      - {group: film, mat: oil, ellipsoid: {c: [-0.6, 0.3, 0.0], r: [1.1, 0.26, 0.03]}, noise: {amp: 0.05, freq: 3}}
+  - {include: tank-car-horizontal.object.yaml, foot: [80, 58], seed: 2, turn: 5, tilt: [0, 18], pivot: [0, 0.9], sink: 0.12, box: [150, 18]}

@@ -1,0 +1,29 @@
+# A heap of lump coal (2x1) dumped beside the track for the old steam-era coaling stage: a long low
+# mound of glossy black lumps over black coal dust, a few lumps rolled off the toe. Collides on its
+# footprint.
+name: coal-heap-horizontal
+description: A long heap of glossy black lump coal dumped beside the track.
+cells: [2, 1]
+foot: [16, 14]
+box: [28, 8]
+shadow: {rx: 15, ry: 2.5, dy: -3}
+seed: 1
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.8, threshold: 0.3}}
+
+materials:
+  dust: {ramp: campfire-char, bands: [-0.3, 0.2, 0.7]}
+  coal: {ramp: train-coal, bands: [-0.4, 0.05, 0.55]}
+
+groups:
+  heap: {k: 0.05}
+  lumps: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: heap, mat: coal, ellipsoid: {c: [-0.18, 0.4, 0.0], r: [0.54, 0.27, 0.34]}, noise: {amp: 0.05, freq: 8, seed: 1}}
+  - {group: heap, mat: coal, ellipsoid: {c: [0.4, 0.36, 0.0], r: [0.38, 0.24, 0.22]}, noise: {amp: 0.05, freq: 8, seed: 2}}
+  - {group: heap, mat: dust, ellipsoid: {c: [0, 0.34, 0.0], r: [0.86, 0.32, 0.05]}, noise: {amp: 0.02, freq: 9, seed: 3}}
+  - scatter: {count: 46, within: {c: [-0.02, 0.38, 0.02], r: [0.82, 0.3, 0.42]}, shell: 0.8, size: [0.065, 0.1], zmin: 0, seed: 4}
+    group: lumps
+    mat: coal
+  - {group: lumps, mat: coal, ellipsoid: {c: [-0.84, 0.12, 0.03], r: [0.05, 0.045, 0.04]}}
+  - {group: lumps, mat: coal, ellipsoid: {c: [0.78, 0.1, 0.03], r: [0.055, 0.05, 0.04]}}

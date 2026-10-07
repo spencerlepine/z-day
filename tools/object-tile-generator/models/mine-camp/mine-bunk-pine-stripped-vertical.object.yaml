@@ -1,0 +1,47 @@
+# The bunkhouse bunk stripped (1x2): mine-bunk-pine with the top tier's tick gone (bare slats), the
+# lower tick slit open down the middle and its straw pulled out, the blanket dragged off and dumped
+# in a heap at the foot. Same cells and collider.
+name: mine-bunk-pine-stripped-vertical
+description: The pine bunk stripped, the top tier down to bare slats, the lower straw tick slit open, the blanket dumped on the floor.
+cells: [1, 2]
+foot: [8, 30]
+box: [12, 22]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 2
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+materials:
+  post:    {ramp: cabin-pine, bands: [-0.6, -0.1, 0.4]}
+  rail:    {ramp: cabin-pine, bands: [-0.3, 0.2, 0.7]}
+  slat:    {ramp: farm-fence-plank, bands: [-0.3, 0.2, 0.7]}
+  tick:    {ramp: cabin-burlap, bands: [-0.3, 0.15, 0.6]}
+  straw:   {ramp: barn-hay, bands: [-0.3, 0.2, 0.7], priority: 2}
+  blanket: {ramp: campfire-ash, bands: [-0.3, 0.15, 0.6], priority: 2}
+  stripe:  {ramp: cabin-plaid, bands: [-0.3, 0.15, 0.6], priority: 3}
+  pillow:  {ramp: church-linen, bands: [-0.6, -0.2, 0.3], priority: 2}
+groups:
+  frame: {k: 0.0}
+  t0: {k: 0.0, join: 0.0}
+  t1: {k: 0.0, join: 0.0}
+
+parts:
+  # four squared pine corner posts, plank side rails and end boards under each tier
+  - {group: frame, mat: post, box: {c: [-0.3, 0.14, 0.490], half: [0.045, 0.045, 0.490]}}
+  - {group: frame, mat: post, box: {c: [-0.3, 1.56, 0.490], half: [0.045, 0.045, 0.490]}}
+  - {group: frame, mat: post, box: {c: [0.3, 0.14, 0.490], half: [0.045, 0.045, 0.490]}}
+  - {group: frame, mat: post, box: {c: [0.3, 1.56, 0.490], half: [0.045, 0.045, 0.490]}}
+  - {group: frame, mat: rail, box: {c: [-0.3, 0.85, 0.16], half: [0.035, 0.71, 0.045]}}
+  - {group: frame, mat: rail, box: {c: [0.3, 0.85, 0.16], half: [0.035, 0.71, 0.045]}}
+  - {group: frame, mat: rail, box: {c: [0, 1.56, 0.24], half: [0.27, 0.03, 0.08]}}
+  - {group: frame, mat: rail, box: {c: [-0.3, 0.85, 0.60], half: [0.035, 0.71, 0.045]}}
+  - {group: frame, mat: rail, box: {c: [0.3, 0.85, 0.60], half: [0.035, 0.71, 0.045]}}
+  - {group: frame, mat: rail, box: {c: [0, 1.56, 0.68], half: [0.27, 0.03, 0.08]}}
+  - {group: frame, mat: rail, box: {c: [0, 0.14, 0.88], half: [0.27, 0.03, 0.06]}}
+  - {group: t0, mat: tick, box: {c: [0, 0.85, 0.235], half: [0.26, 0.66, 0.035], radius: 0.025}, noise: {amp: 0.012, freq: 9}, regions: [{where: "(abs(x + 0.02) < 0.06) & (abs(y - 0.85) < 0.35)", mat: straw}]}
+  - {group: t0, mat: straw, scatter: {count: 6, within: {c: [0, 0.85, 0.275], r: [0.06, 0.3, 0.02]}, shell: 0.0, size: [0.03, 0.045], squash: [1.4, 1, 0.6], zmin: 0, seed: 3}}
+  - {group: t1, mat: slat, box: {c: [0, 0.29, 0.645], half: [0.27, 0.05, 0.015]}}
+  - {group: t1, mat: slat, box: {c: [0, 0.57, 0.645], half: [0.27, 0.05, 0.015]}}
+  - {group: t1, mat: slat, box: {c: [0, 0.85, 0.645], half: [0.27, 0.05, 0.015]}}
+  - {group: t1, mat: slat, box: {c: [0, 1.13, 0.645], half: [0.27, 0.05, 0.015]}}
+  - {group: t1, mat: slat, box: {c: [0, 1.41, 0.645], half: [0.27, 0.05, 0.015]}}
+  # the blanket dragged off and dumped by the foot
+  - {group: t0, mat: blanket, rot: [0, 15, 0], box: {c: [0.02, 0.06, 0.04], half: [0.24, 0.05, 0.04], radius: 0.03}, noise: {amp: 0.01, freq: 10}}

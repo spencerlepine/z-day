@@ -1,0 +1,38 @@
+# Glowing crystal cluster, medium (1x2): a man-high spire of cold pale cyan-violet crystal (1.2 m)
+# out of a geode boss in the floor, flanked by five shorter prisms splayed round it. Glow is static art (no light). Collides on its base.
+name: mine-deep-crystal-medium
+description: A man-high spire of pale cyan-violet glowing crystal among shorter prisms on a geode boss.
+cells: [1, 2]
+foot: [8, 29]
+box: [6, 4]
+shadow: null
+seed: 1
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.0, threshold: 0.3}}
+
+materials:
+  crystal: {ramp: mines-deep-crystal, bands: [-0.8, -0.35, 0.05, 0.55]}
+  rock:    {ramp: mines-deep-geode, bands: [-0.3, 0.2, 0.6]}
+
+groups:
+  rock: {k: 0.04}
+  c0: {k: 0.0, join: 0.0}
+  c1: {k: 0.0, join: 0.0}
+  c2: {k: 0.0, join: 0.0}
+  c3: {k: 0.0, join: 0.0}
+  c4: {k: 0.0, join: 0.0}
+  c5: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: rock, mat: rock, ellipsoid: {c: [0, 0.08, 0.0], r: [0.3, 0.2, 0.12]}, noise: {amp: 0.025, freq: 8, seed: 7}}
+  - {group: c0, mat: crystal, rot: [3, 40, 4], box: {c: [-0.033, 0.108, 0.429], half: [0.1, 0.08, 0.39], radius: 0.015}}
+  - {group: c0, mat: crystal, cone: {a: [-0.064, 0.115, 0.797], b: [-0.102, 0.124, 1.235], r1: 0.095, r2: 0.012}}
+  - {group: c1, mat: crystal, rot: [22, 15, 6], box: {c: [-0.221, 0.081, 0.28], half: [0.07, 0.056, 0.26], radius: 0.011}}
+  - {group: c1, mat: crystal, cone: {a: [-0.316, 0.082, 0.507], b: [-0.43, 0.084, 0.778], r1: 0.067, r2: 0.012}}
+  - {group: c2, mat: crystal, rot: [-20, 65, -2], box: {c: [0.17, 0.127, 0.254], half: [0.07, 0.056, 0.227], radius: 0.011}}
+  - {group: c2, mat: crystal, cone: {a: [0.208, 0.19, 0.454], b: [0.253, 0.267, 0.697], r1: 0.067, r2: 0.012}}
+  - {group: c3, mat: crystal, rot: [-6, 25, 22], box: {c: [0.026, 0.234, 0.22], half: [0.06, 0.048, 0.195], radius: 0.009}}
+  - {group: c3, mat: crystal, cone: {a: [0.013, 0.304, 0.389], b: [-0.002, 0.388, 0.593], r1: 0.057, r2: 0.012}}
+  - {group: c4, mat: crystal, rot: [34, 50, -14], box: {c: [-0.179, -0.087, 0.124], half: [0.05, 0.04, 0.117], radius: 0.007}}
+  - {group: c4, mat: crystal, cone: {a: [-0.197, -0.148, 0.21], b: [-0.219, -0.226, 0.32], r1: 0.048, r2: 0.012}}
+  - {group: c5, mat: crystal, rot: [-38, 10, -20], box: {c: [0.241, -0.063, 0.102], half: [0.045, 0.036, 0.098], radius: 0.007}}
+  - {group: c5, mat: crystal, cone: {a: [0.297, -0.084, 0.168], b: [0.369, -0.111, 0.252], r1: 0.043, r2: 0.012}}

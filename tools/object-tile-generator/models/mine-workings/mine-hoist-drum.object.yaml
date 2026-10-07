@@ -1,0 +1,63 @@
+# A hoist engine (2x2): the electric winding hoist that worked a shaft — a big cast-iron cable drum
+# wound with steel rope between two cast standards on a concrete bed, a spur gear on the shaft's east
+# end meshed to a squat finned motor, a rusted brake band round the west flange and a tall brake
+# lever with a worn grip standing beside it. Collides on its footprint (the bottom row).
+name: mine-hoist-drum
+description: An old electric mine hoist, a big cast-iron drum wound with steel cable, a gear-driven motor, the brake band and a tall brake lever.
+cells: [2, 2]
+foot: [16, 29]
+box: [28, 10]
+shadow: {rx: 14, ry: 3, dy: -3}
+seed: 1
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  bed:    {ramp: jersey_barrier_grime, bands: [-0.3, 0.2, 0.7]}
+  iron:   {ramp: cabin-iron, bands: [-0.5, 0.0, 0.5]}
+  paint:  {ramp: mine-cart-paint, bands: [-0.4, 0.1, 0.6]}
+  cable:  {ramp: chain-link-steel, bands: [-0.2, 0.35, 0.8], priority: 1.5}
+  groove: {ramp: chain-link-steel, bands: [0.4, 0.9, 5], priority: 2}
+  rust:   {ramp: lamp_post_rust, bands: [-0.3, 0.2, 0.7], priority: 2}
+  grip:   {ramp: conifer_bark, bands: [-0.3, 0.2, 0.7], priority: 3}
+
+groups:
+  bed: {k: 0.0}
+  stand: {k: 0.0, join: 0.0}
+  barrel: {k: 0.0, join: 0.0}
+  drum: {k: 0.0, join: 0.0}
+  gear: {k: 0.0, join: 0.0}
+  motor: {k: 0.0, join: 0.0}
+  lever: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: bed, mat: bed, box: {c: [0, 0.42, 0.06], half: [0.9, 0.36, 0.06], radius: 0.01}}
+  # the two cast standards, tapering up to the shaft bearings
+  - {group: stand, mat: paint, box: {c: [-0.5, 0.42, 0.36], half: [0.06, 0.26, 0.26], radius: 0.02}}
+  - {group: stand, mat: paint, box: {c: [0.38, 0.42, 0.36], half: [0.06, 0.26, 0.26], radius: 0.02}}
+  - {group: stand, mat: iron, cone: {a: [-0.62, 0.42, 0.66], b: [0.52, 0.42, 0.66], r1: 0.045, r2: 0.045}}
+  # the drum, its rope-grooved barrel wound with steel cable (a capsule cut flat at the flanges)
+  - group: barrel
+    mat: cable
+    cone: {a: [-0.7, 0.42, 0.66], b: [0.58, 0.42, 0.66], r1: 0.27, r2: 0.27}
+    regions: [{where: "np.sin(x * 50) > 0.3", mat: groove}]
+  - {group: barrel, mat: cable, op: subtract, box: {c: [-0.96, 0.42, 0.66], half: [0.54, 0.6, 0.6]}}
+  - {group: barrel, mat: cable, op: subtract, box: {c: [0.84, 0.42, 0.66], half: [0.54, 0.6, 0.6]}}
+  - {group: drum, mat: iron, ellipsoid: {c: [-0.42, 0.42, 0.66], r: [0.045, 0.37, 0.37]}}
+  - {group: drum, mat: iron, ellipsoid: {c: [0.3, 0.42, 0.66], r: [0.045, 0.37, 0.37]}}
+  # the brake band round the west flange
+  - {group: drum, mat: rust, ellipsoid: {c: [-0.47, 0.42, 0.66], r: [0.04, 0.385, 0.385]}}
+  # the spur gear on the east end of the shaft, teeth round its rim
+  - {group: gear, mat: iron, ellipsoid: {c: [0.49, 0.42, 0.66], r: [0.03, 0.31, 0.31]}, regions: [{where: "(np.hypot(z - 0.66, y - 0.42) > 0.25) & (np.sin(np.arctan2(z - 0.66, y - 0.42) * 22) > 0.2)", mat: rust}]}
+  - {group: gear, mat: iron, cone: {a: [0.46, 0.42, 0.66], b: [0.54, 0.42, 0.66], r1: 0.06, r2: 0.06}}
+  # the finned motor, low on the bed east
+  - group: motor
+    mat: paint
+    cone: {a: [0.62, 0.32, 0.3], b: [0.62, 0.66, 0.3], r1: 0.2, r2: 0.2}
+    regions: [{where: "np.sin(y * 70) > 0.4", mat: iron}]
+  - {group: motor, mat: iron, box: {c: [0.62, 0.48, 0.1], half: [0.2, 0.22, 0.04]}}
+  - {group: motor, mat: iron, box: {c: [0.73, 0.18, 0.4], half: [0.08, 0.06, 0.08], radius: 0.01}}
+  # the brake lever, standing tall on the west of the bed, a link rod to the band
+  - {group: lever, mat: iron, box: {c: [-0.72, 0.3, 0.16], half: [0.08, 0.08, 0.06], radius: 0.01}}
+  - {group: lever, mat: rust, cone: {a: [-0.72, 0.3, 0.2], b: [-0.77, 0.22, 1.18], r1: 0.035, r2: 0.03}}
+  - {group: lever, mat: grip, cone: {a: [-0.77, 0.22, 1.14], b: [-0.78, 0.2, 1.32], r1: 0.04, r2: 0.04}}
+  - {group: lever, mat: iron, cone: {a: [-0.74, 0.27, 0.6], b: [-0.47, 0.32, 0.36], r1: 0.02, r2: 0.02}}

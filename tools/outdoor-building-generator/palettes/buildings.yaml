@@ -118,6 +118,13 @@ ramps:
   layer_paint_white:  [[70, 70, 66], [104, 103, 96], [136, 134, 124], [160, 157, 145], [178, 174, 160]]  # white spray / house paint, grimed
   layer_paint_red:    [[54, 24, 22], [82, 34, 30], [108, 44, 36], [128, 58, 46], [146, 74, 60]]       # red spray paint, sun-faded
   layer_blood:        [[32, 14, 14], [46, 18, 17], [60, 24, 21], [74, 31, 26], [88, 38, 32]]          # dried blood, near black-brown
+  # --- train station ---
+  depot_ochre:     [[64, 47, 26], [96, 71, 38], [126, 95, 52], [150, 117, 66], [168, 136, 82]]     # railway depot: muted ochre depot paint, rain-dulled
+  # --- shipping port ---
+  port_teal:       [[30, 42, 44], [42, 60, 62], [58, 80, 80], [78, 100, 98], [100, 120, 114]]     # port: faded harbour-teal / blue-grey painted ribbed steel (transit sheds)
+  port_oxide:      [[44, 28, 28], [66, 40, 38], [88, 54, 48], [110, 70, 62], [130, 90, 80]]       # port: weathered oxide-red primer on ribbed steel (freight stations)
+  port_cold:       [[66, 64, 56], [98, 95, 84], [128, 124, 109], [154, 149, 131], [176, 170, 150]]  # port: cream-white insulated cold-store panels, grimed
+  port_govt:       [[38, 48, 44], [56, 70, 64], [76, 92, 84], [98, 112, 102], [120, 132, 120]]     # port: pale 'government green' painted block (customs)
 
 # Materials: a ramp plus how it is textured. `pattern` is a wall-face pattern in (u, w) = (px along
 # the face, px up from the ground); `top_pattern` the same on top faces in (x, y). Patterns live in
@@ -367,3 +374,25 @@ materials:
   roof_black_slate: {ramp: roof_black, roof_pattern: shingles, crease: 1, prop: true}   # black slate roof and spires
   glass_amber:   {ramp: amber_glow, prop: true}                                  # a lit window (a decal over the opening)
   hedge:         {ramp: hedge_green, pattern: gravel, top_pattern: gravel, prop: true}   # a clipped bush hedge (walls and top)
+  # --- train station ---
+  depot_ochre:   {ramp: depot_ochre, pattern: clapboard, prop: true}             # ochre-painted depot clapboard
+  trim_maroon:   {ramp: barn_red, bevel: 1, prop: true}                          # maroon depot trim: eaves, corner boards, frames, canopy fascia
+  depot_canopy_tin: {ramp: metal_galv, top_pattern: corrugated, offset: -1, prop: true}   # a platform canopy's galvanized corrugated deck
+  # --- mines ---
+  mines_timber:  {ramp: log_wood, offset: -1, bevel: 1, prop: true}              # mine headframe / ore-bin timbers: legs, girts, braces, sheave rim
+  mines_corr_rust: {ramp: tin_rust, pattern: corrugated, prop: true}             # rusted corrugated iron walls (steel headframe, hoist house, ore bin)
+  # --- shipping port ---
+  port_teal_ribbed: {ramp: port_teal, pattern: corrugated, prop: true}                 # transit shed walls: teal-painted ribbed steel
+  port_teal_base: {ramp: port_teal, pattern: corrugated, offset: -2, prop: true}       # the darker painted kick band along a shed's foot (a wall decal)
+  port_roof_teal: {ramp: port_teal, roof_pattern: tin, crease: 1, offset: -1, prop: true}   # teal-painted ribbed steel roof, a tone down
+  port_oxide_ribbed: {ramp: port_oxide, pattern: corrugated, prop: true}               # freight station walls: oxide-red ribbed steel
+  port_rust_ribbed: {ramp: tin_rust, pattern: corrugated, offset: -1, prop: true}      # a truck shed's paint-gone rusted ribbed steel
+  port_yellow_ribbed: {ramp: kiosk_yellow, pattern: corrugated, offset: -1, prop: true}   # straddle-carrier shed: faded port-authority yellow ribbed steel
+  port_cold_panel: {ramp: port_cold, pattern: seams, prop: true}                       # cold store: flat insulated sandwich panels (joints every 32 / 16 px)
+  port_roof_membrane: {ramp: port_cold, top_pattern: seams, offset: -1, prop: true}    # cold store: a pale single-ply roof membrane, lapped seams
+  port_dock_seal: {ramp: grille_dark, offset: 1, prop: true}                           # black rubber dock seal / bumpers round a loading door
+  port_hazard_yellow: {ramp: kiosk_yellow, offset: -1, prop: true}                     # yellow band of a hazard-striped bay jamb (decal)
+  port_hazard_black: {ramp: grille_dark, offset: 1, prop: true}                        # black band of the same
+  port_block_green: {ramp: port_govt, pattern: cinder, prop: true}                     # customs shed: green-painted concrete block
+  port_trim_green: {ramp: port_govt, offset: -1, bevel: 1, prop: true}                 # customs shed: darker green coping, frames
+  port_rooflight: {ramp: polycarb, roof_pattern: tin, crease: 1, offset: -1, prop: true}   # a milky polycarbonate rooflight strip in a tin roof, a tone down (roof decal)

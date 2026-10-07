@@ -1,0 +1,35 @@
+# A coil of wire rope (1x1): a cut-off length of the hoist's steel wire rope dropped flat in the dirt
+# in loose oval loops (foreshortened), greasy black gone to rust, a frayed end sprung out. Lies
+# flat: walked over, no collider.
+name: mine-wire-rope-coil
+description: A coil of rusting steel wire rope lying flat in the dirt in loose loops, a frayed end sprung out.
+cells: [1, 1]
+foot: [8, 14]
+box: null
+shadow: null
+seed: 1
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  wire: {ramp: train-bogie, bands: [-0.3, 0.15, 0.6]}
+  rust: {ramp: lamp_post_rust, bands: [-0.3, 0.15, 0.6], priority: 2}
+
+groups:
+  coil: {k: 0.0}
+  end: {k: 0.0, join: 0.0}
+
+parts:
+  # three loose loops, each a flat torus: an ellipse ring cut from a flat disc
+  - group: coil
+    mat: wire
+    ellipsoid: {c: [0.0, 0.33, 0.035], r: [0.4, 0.3, 0.035]}
+    regions: [{where: "np.sin(np.arctan2(y - 0.33, x) * 7) > 0.5", mat: rust}]
+  - {group: coil, mat: wire, op: subtract, ellipsoid: {c: [0.0, 0.33, 0.035], r: [0.33, 0.23, 0.08]}}
+  - group: coil
+    mat: wire
+    ellipsoid: {c: [0.04, 0.36, 0.07], r: [0.33, 0.24, 0.032]}
+    regions: [{where: "np.sin(np.arctan2(y - 0.36, x - 0.04) * 5 + 1) > 0.6", mat: rust}]
+  - {group: coil, mat: wire, op: subtract, ellipsoid: {c: [0.04, 0.36, 0.07], r: [0.265, 0.175, 0.08]}}
+  # the frayed end sprung out to the south-east
+  - {group: end, mat: rust, cone: {a: [0.3, 0.16, 0.035], b: [0.42, 0.04, 0.03], r1: 0.032, r2: 0.03}}
+  - {group: end, mat: wire, cone: {a: [0.42, 0.04, 0.03], b: [0.46, 0.02, 0.06], r1: 0.028, r2: 0.025}}

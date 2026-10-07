@@ -1,0 +1,54 @@
+# A steam drainage beam pump (2x2): a squat Cornish-style pumping engine on a dressed stone plinth —
+# an iron A-frame carrying the rocking beam (the bob), the steam cylinder under its east end, the
+# pump rod off its west end plunging into the iron casing of the sump well, a flanged rising main
+# leaving the casing along the floor and a counterweight box. Static, dead cold. Collides on its
+# footprint (the bottom row).
+name: mine-beam-pump
+description: A squat steam beam pump on a stone plinth, the rocking beam on an iron A-frame, the steam cylinder and the pump rod into the sump well.
+cells: [2, 2]
+foot: [16, 29]
+box: [28, 10]
+shadow: {rx: 14, ry: 3, dy: -3}
+seed: 1
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  stone: {ramp: stone, bands: [-0.3, 0.2, 0.7]}
+  seam:  {ramp: stone, bands: [5, 5, 5], priority: 1.5}
+  iron:  {ramp: cabin-iron, bands: [-0.5, 0.0, 0.5]}
+  paint: {ramp: mine-cart-paint, bands: [-0.4, 0.1, 0.6]}
+  rust:  {ramp: lamp_post_rust, bands: [-0.3, 0.2, 0.7], priority: 2}
+  steel: {ramp: chain-link-steel, bands: [-0.4, 0.1, 0.6], priority: 2}
+  brass: {ramp: church-brass, bands: [-0.3, 0.2, 0.7], priority: 3}
+
+groups:
+  plinth: {k: 0.0}
+  well: {k: 0.0, join: 0.0}
+  frame: {k: 0.0, join: 0.0}
+  beam: {k: 0.0, join: 0.0}
+  cyl: {k: 0.0, join: 0.0}
+  rod: {k: 0.0, join: 0.0}
+
+parts:
+  # the stone plinth, its block courses
+  - {group: plinth, mat: stone, box: {c: [0.12, 0.45, 0.13], half: [0.68, 0.34, 0.13], radius: 0.01}, regions: [{where: "(abs(z - 0.13) < 0.012) | ((np.sin(x * 9 + np.floor(z * 7.7) * 1.6) > 0.96) & (y < 0.15))", mat: seam}]}
+  # the sump well casing west of the plinth, the rising main off it
+  - {group: well, mat: rust, cone: {a: [-0.72, 0.4, 0.0], b: [-0.72, 0.4, 0.42], r1: 0.15, r2: 0.15}}
+  - {group: well, mat: iron, ellipsoid: {c: [-0.72, 0.4, 0.44], r: [0.19, 0.19, 0.04]}}
+  - {group: well, mat: rust, cone: {a: [-0.72, 0.22, 0.16], b: [-0.72, -0.04, 0.12], r1: 0.06, r2: 0.06}}
+  - {group: well, mat: iron, ellipsoid: {c: [-0.72, 0.0, 0.12], r: [0.09, 0.025, 0.09]}}
+  # the A-frame on the plinth
+  - {group: frame, mat: paint, rot: [16, 0, 0], box: {c: [-0.05, 0.42, 0.66], half: [0.05, 0.08, 0.42]}}
+  - {group: frame, mat: paint, rot: [-16, 0, 0], box: {c: [0.27, 0.42, 0.66], half: [0.05, 0.08, 0.42]}}
+  - {group: frame, mat: iron, cone: {a: [0.11, 0.3, 1.05], b: [0.11, 0.54, 1.05], r1: 0.06, r2: 0.06}}
+  # the beam rocking on it, west end dipped
+  - {group: beam, mat: iron, rot: [-7, 0, 0], box: {c: [0.0, 0.42, 1.12], half: [0.78, 0.05, 0.07], radius: 0.01}, regions: [{where: "np.sin(x * 14) > 0.9", mat: rust}]}
+  # the steam cylinder under the east end, its piston rod, valve chest and a brass oil cup
+  - {group: cyl, mat: paint, cone: {a: [0.6, 0.45, 0.26], b: [0.6, 0.45, 0.72], r1: 0.17, r2: 0.17}, regions: [{where: "(abs(z - 0.3) < 0.02) | (abs(z - 0.68) < 0.02)", mat: rust}]}
+  - {group: cyl, mat: iron, box: {c: [0.6, 0.45, 0.76], half: [0.19, 0.19, 0.03]}}
+  - {group: cyl, mat: steel, cone: {a: [0.6, 0.42, 0.78], b: [0.66, 0.42, 1.18], r1: 0.025, r2: 0.025}}
+  - {group: cyl, mat: iron, box: {c: [0.36, 0.3, 0.48], half: [0.06, 0.06, 0.14], radius: 0.01}}
+  - {group: cyl, mat: brass, ellipsoid: {c: [0.36, 0.3, 0.66], r: [0.03, 0.03, 0.04]}}
+  # the pump rod off the west end down into the casing
+  - {group: rod, mat: steel, cone: {a: [-0.72, 0.42, 1.2], b: [-0.72, 0.4, 0.45], r1: 0.03, r2: 0.03}}
+  - {group: rod, mat: iron, box: {c: [-0.72, 0.42, 1.2], half: [0.06, 0.05, 0.06]}}

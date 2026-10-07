@@ -1,0 +1,34 @@
+# The brass check-tag board (1x1): the lamp room's pine-framed board of numbered nails by the cage
+# door. A miner hung his brass check tag on his nail going down and took it off coming up; every one
+# of the night shift's tags still hangs there — nobody came back. Art only (no readable
+# interaction). Collides on its foot. Twin: mine-check-tag-board-sparse.
+name: mine-check-tag-board
+description: The lamp room brass check-tag board, every numbered tag of the night shift still hanging on its nail.
+cells: [1, 1]
+foot: [8, 15]
+box: [12, 4]
+shadow: {rx: 6, ry: 1.5, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  wood:   {ramp: cabin-pine, bands: [-0.3, 0.2, 0.7]}
+  face:   {ramp: church-oak, bands: [-0.3, 0.2, 0.7]}
+  nail:   {ramp: cabin-tin, bands: [-9, 9, 9], priority: 2}
+  tag:    {ramp: haunted-gold, bands: [-0.9, -0.6, -0.3], priority: 2}
+
+groups:
+  board: {k: 0.0}
+
+parts:
+  # the tag board on two stub legs against the lamp room wall, framed in pine, a hood board on top
+  - {group: board, mat: wood, box: {c: [-0.34, 0.36, 0.08], half: [0.04, 0.04, 0.08]}}
+  - {group: board, mat: wood, box: {c: [0.34, 0.36, 0.08], half: [0.04, 0.04, 0.08]}}
+  - {group: board, mat: wood, box: {c: [0, 0.36, 0.39], half: [0.44, 0.035, 0.25]}}
+  - group: board
+    mat: face
+    box: {c: [0, 0.32, 0.39], half: [0.4, 0.02, 0.22]}
+    regions:
+      # a brass tag on every nail
+      - {where: "(abs((x + 0.4) % 0.2 - 0.1) < 0.05) & ((abs(z - 0.24) < 0.028) | (abs(z - 0.405) < 0.028) | (abs(z - 0.57) < 0.028))", mat: tag}
+  - {group: board, mat: wood, box: {c: [0, 0.32, 0.65], half: [0.46, 0.08, 0.025]}}

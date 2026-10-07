@@ -1,0 +1,18 @@
+# The miner's footlocker (1x1): station-furniture's footlocker (`include`d unchanged in shape) re-dressed
+# as a miner's trunk at a bunk's foot: smoke-darkened rough pine, black iron corner caps and hasp,
+# a painted name band and burlap-rope grab handles. A prop, not a container. Collides on its footprint.
+name: mine-footlocker-pine
+description: A rough pine miner's trunk with black iron corner caps, a padlocked hasp and a painted name band.
+cells: [1, 1]
+render: {margin: 1, depth_jump: 0.08, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  wood:    {ramp: cabin-pine, bands: [-0.3, 0.15, 0.6]}
+  seam:    {ramp: farm-fence-stake, bands: [9, 9, 9], priority: 2}
+  stencil: {ramp: sign-trailhead-paper, bands: [-0.6, -0.2, 0.3], priority: 2}
+  steel:   {ramp: cabin-iron, bands: [-0.5, 0.0, 0.5], priority: 3}
+  rope:    {ramp: cabin-burlap, bands: [-0.3, 0.2, 0.7], priority: 3}
+
+instances:
+  - include: ../station-furniture/footlocker.object.yaml
+    foot: [8, 15]

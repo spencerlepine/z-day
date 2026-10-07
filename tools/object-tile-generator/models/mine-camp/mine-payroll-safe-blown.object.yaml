@@ -1,0 +1,46 @@
+# The payroll safe blown open (1x1): mine-payroll-safe with its door blown clean off by a stick of
+# powder and lying face up on the floor in front, the empty strongbox gaping black, the iron round
+# the opening scorched ash-grey, torn pay envelopes and a few coins spilt at its feet. Same footprint
+# and collider.
+name: mine-payroll-safe-blown
+description: The black payroll safe blown open, its door on the floor, the opening scorched, pay envelopes and coins spilt.
+cells: [1, 1]
+foot: [8, 15]
+box: [12, 5]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 2
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  iron:   {ramp: cabin-iron, bands: [-0.3, 0.2, 0.7]}
+  scorch: {ramp: campfire-ash, bands: [-0.3, 0.2, 0.7], priority: 2}
+  hole:   {ramp: oil_slick, bands: [0.9, 0.95, 0.99], priority: 3}
+  stripe: {ramp: haunted-gold, bands: [-0.6, -0.2, 0.3]}
+  env:    {ramp: loot-cardboard-kraft, bands: [-0.6, -0.2, 0.3], priority: 3}
+  coin:   {ramp: haunted-depths-silver, bands: [-0.6, -0.2, 0.3], priority: 4}
+
+groups:
+  body: {k: 0.0}
+  floor: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: body, mat: iron, box: {c: [-0.22, 0.32, 0.03], half: [0.05, 0.05, 0.03]}}
+  - {group: body, mat: iron, box: {c: [0.22, 0.32, 0.03], half: [0.05, 0.05, 0.03]}}
+  - group: body
+    mat: iron
+    box: {c: [0, 0.37, 0.32], half: [0.31, 0.15, 0.26], radius: 0.04}
+    regions:
+      - {where: "(y < 0.26) & (abs(x) < 0.29) & (abs(z - 0.29) < 0.24)", mat: scorch}
+      - {where: "(y < 0.26) & (abs(x) < 0.2) & (abs(z - 0.28) < 0.16)", mat: hole}
+  # the door blown off, face up on the floor, its pinstripe still on it
+  - group: floor
+    mat: iron
+    rot: [0, -14, 0]
+    box: {c: [0.02, 0.1, 0.03], half: [0.26, 0.09, 0.03], radius: 0.01}
+    regions:
+      - {where: "(z > 0.04) & ((abs(abs(x - 0.02) - 0.18) < 0.03) | (abs(abs(y - 0.1) - 0.06) < 0.02))", mat: stripe}
+  # spilt pay envelopes and coins
+  - {group: floor, mat: env, rot: [0, 30, 0], box: {c: [-0.3, 0.12, 0.008], half: [0.07, 0.05, 0.008]}}
+  - {group: floor, mat: env, rot: [0, -25, 0], box: {c: [0.34, 0.2, 0.008], half: [0.06, 0.045, 0.008]}}
+  - {group: floor, mat: coin, ellipsoid: {c: [-0.18, 0.02, 0.01], r: [0.035, 0.03, 0.01]}}
+  - {group: floor, mat: coin, ellipsoid: {c: [0.3, 0.04, 0.01], r: [0.035, 0.03, 0.01]}}

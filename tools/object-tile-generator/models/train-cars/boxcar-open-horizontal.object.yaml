@@ -1,0 +1,28 @@
+# Abandoned boxcar with its door open, east-west: boxcar-horizontal (same geometry, origin and
+# collider) with the doorway dark and empty (`door` recoloured to the dark of the hold) and the
+# sliding door rolled back along its rail over the east half of the flank (a second, collider-less
+# instance), rust streaking the panels.
+name: boxcar-open-horizontal
+description: An abandoned brown-maroon boxcar, east-west, its sliding door rolled open on a dark empty hold.
+cells: [10, 4]
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+materials:
+  door:    {ramp: haunted-crypt-hole, bands: [-0.3, 0.6], priority: 1.6}
+  slide:   {ramp: train-boxcar-paint, bands: [-0.1, 0.4, 0.9]}
+  handle:  {ramp: train-bogie, bands: [-0.3, 0.2, 0.7], priority: 2}
+  srust:   {ramp: lamp_post_rust, bands: [-0.3, 0.1, 0.6], priority: 1.7}
+instances:
+  - {include: boxcar-horizontal.object.yaml, foot: [80, 62], seed: 5}
+  - foot: [80, 62]
+    seed: 5
+    box: null
+    shadow: null
+    groups: {slide: {k: 0.0}, trim: {k: 0.0, join: 0.0}}
+    parts:
+      - name: door-panel
+        group: slide
+        mat: slide
+        box: {c: [1.72, -0.04, 1.5], half: [0.86, 0.035, 0.76]}
+        regions:
+          - {where: "(z < 1.0) & (x > 2.1)", mat: srust}
+      - {group: trim, mat: handle, box: {c: [1.0, -0.08, 1.45], half: [0.04, 0.03, 0.25]}}

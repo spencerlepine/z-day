@@ -1,0 +1,51 @@
+# The customs inspection table (2x1): a long stainless-topped steel bench in the customs shed with a
+# traveller's tan suitcase laid open on it (folded clothes inside, the lid up), a clipboard of
+# declaration forms and a red rubber stamp. Port customs shed / passenger hall. Art only. Collides on
+# its footprint. Base for customs-table-ransacked-horizontal.
+name: customs-table-horizontal
+description: A steel customs inspection table with an open suitcase of folded clothes, declaration forms and a red rubber stamp.
+cells: [2, 1]
+foot: [16, 15]
+box: [28, 7]
+shadow: {rx: 13, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  top:     {ramp: payphone-steel, bands: [-0.8, -0.45, 0.0]}
+  frame:   {ramp: station-steel, bands: [-0.3, 0.2, 0.7]}
+  case:    {ramp: lab-suitcase-tan, bands: [-0.6, -0.2, 0.3]}
+  lining:  {ramp: motel-luggage, bands: [-0.6, -0.2, 0.3], priority: 2}
+  cloth:   {ramp: cabin-plaid, bands: [-0.8, -0.45, 0.0], priority: 3}
+  paper:   {ramp: sign-trailhead-paper, bands: [-0.9, -0.6, -0.2], priority: 3}
+  board:   {ramp: farm-fence-plank, bands: [-0.5, -0.1, 0.4], priority: 2}
+  stamp:   {ramp: command-stamp, bands: [-0.3, 0.2], priority: 3}
+
+groups:
+  table: {k: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: table, mat: top, box: {c: [0, 0.3, 0.46], half: [0.9, 0.24, 0.025], radius: 0.01}}
+  - {group: table, mat: frame, box: {c: [-0.84, 0.1, 0.22], half: [0.03, 0.03, 0.22]}}
+  - {group: table, mat: frame, box: {c: [0.84, 0.1, 0.22], half: [0.03, 0.03, 0.22]}}
+  - {group: table, mat: frame, box: {c: [-0.84, 0.5, 0.22], half: [0.03, 0.03, 0.22]}}
+  - {group: table, mat: frame, box: {c: [0.84, 0.5, 0.22], half: [0.03, 0.03, 0.22]}}
+  - {group: table, mat: frame, box: {c: [0, 0.3, 0.12], half: [0.82, 0.2, 0.012]}}
+  # the open suitcase, west: the base with folded clothes, the lid standing up behind
+  - group: bits
+    mat: case
+    box: {c: [-0.35, 0.3, 0.53], half: [0.3, 0.17, 0.05], radius: 0.015}
+    regions:
+      - {where: "(z > 0.56) & (abs(x + 0.35) < 0.26) & (abs(y - 0.3) < 0.13)", mat: lining}
+  - {group: bits, mat: cloth, box: {c: [-0.45, 0.28, 0.58], half: [0.12, 0.1, 0.025], radius: 0.01}}
+  - {group: bits, mat: paper, box: {c: [-0.22, 0.3, 0.575], half: [0.1, 0.1, 0.02], radius: 0.01}}
+  - {group: bits, mat: case, rot: [0, 0, -60], box: {c: [-0.35, 0.56, 0.62], half: [0.3, 0.035, 0.15], radius: 0.015}}
+  # declaration forms on a clipboard and the stamp, east
+  - group: bits
+    mat: board
+    box: {c: [0.35, 0.28, 0.49], half: [0.12, 0.15, 0.006]}
+    regions:
+      - {where: "(abs(x - 0.35) < 0.1) & (y < 0.4)", mat: paper}
+  - {group: bits, mat: paper, rot: [0, -15, 0], box: {c: [0.62, 0.32, 0.49], half: [0.1, 0.13, 0.006]}}
+  - {group: bits, mat: stamp, box: {c: [0.12, 0.22, 0.52], half: [0.04, 0.03, 0.03], radius: 0.01}}

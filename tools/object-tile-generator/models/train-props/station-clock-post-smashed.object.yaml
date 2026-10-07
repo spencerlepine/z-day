@@ -1,0 +1,38 @@
+# station-clock-post (1x3) smashed: the drum clock knocked askew on its column, the dial glass and face
+# punched in to a dark hole with a few jagged shards of yellowed dial left round the bezel, the hands
+# gone, the finial snapped off. Same cells, foot and collider as the intact post.
+name: station-clock-post-smashed
+description: A cast-iron platform clock post, its clock knocked askew and the dial smashed in.
+cells: [1, 3]
+foot: [8, 45]
+box: [6, 4]
+shadow: {rx: 5, ry: 2}
+seed: 3
+render: {depth_jump: 0.25, inner_lines: selout, ao: {strength: 0.7, threshold: 0.3}}
+
+materials:
+  iron:  {ramp: bench-bus-stop-steel, bands: [-0.35, 0.05, 0.55]}
+  bezel: {ramp: iron-fence-paint, bands: [-0.3, 0.2, 0.7]}
+  dial:  {ramp: church-linen, bands: [-0.3, 0.2, 0.7]}
+  hole:  {ramp: upstairs-hatch-dark, bands: [-0.3, 0.2], priority: 2}
+
+groups:
+  post: {k: 0.03}
+  clock: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: post, mat: iron, box: {c: [0, 0, 0.1], half: [0.15, 0.15, 0.1], radius: 0.02}}
+  - {group: post, mat: iron, cone: {a: [0, 0, 0.2], b: [0, 0, 0.5], r1: 0.1, r2: 0.065}}
+  - {group: post, mat: iron, cone: {a: [0, 0, 0.5], b: [0, 0, 2.0], r1: 0.06, r2: 0.055}}
+  - {group: post, mat: iron, ellipsoid: {c: [0, 0, 2.02], r: [0.09, 0.09, 0.05]}}
+  # the drum clock knocked askew, the dial punched in; dial shards on the platform
+  - name: clock
+    group: clock
+    mat: bezel
+    ellipsoid: {c: [0, 0, 2.36], r: [0.33, 0.12, 0.33]}
+    rot: [-18, 0, 0]
+    regions:
+      - {where: "(y < -0.04) & ((x * x + (z - 2.36) ** 2) < 0.065)", mat: dial}
+      - {where: "(y < -0.04) & ((x * x + (z - 2.36) ** 2) < 0.03 + 0.02 * np.sin(np.arctan2(z - 2.36, x) * 5))", mat: hole}
+  - {group: clock, mat: dial, ellipsoid: {c: [0.16, -0.2, 0.012], r: [0.05, 0.035, 0.012]}}
+  - {group: clock, mat: dial, ellipsoid: {c: [-0.2, -0.14, 0.012], r: [0.04, 0.03, 0.012]}}

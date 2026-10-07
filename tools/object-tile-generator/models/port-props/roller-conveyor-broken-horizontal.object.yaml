@@ -1,0 +1,68 @@
+# The gravity roller conveyor run broken (4x1): roller-conveyor-horizontal wrecked — rollers knocked
+# out of the bed and lying on the floor, rust along the rails, a crate slewed across it. Same footprint
+# and collider; butts end to end with the other runs.
+name: roller-conveyor-broken-horizontal
+description: A wrecked gravity roller conveyor section, rollers knocked out onto the floor, rails rusted, a crate slewed across it.
+cells: [4, 1]
+foot: [32, 15]
+box: [62, 6]
+shadow: {rx: 30, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  rail:   {ramp: factory-machine, bands: [-0.9, -0.6, -0.1]}
+  roller: {ramp: payphone-steel, bands: [-0.6, -0.1, 0.4]}
+  steel:  {ramp: payphone-steel, bands: [-0.6, -0.1, 0.4], priority: 2}
+  bed:    {ramp: tire-single-rubber, bands: [0.5, 0.9, 0.99]}
+  leg:    {ramp: cabin-iron, bands: [-0.5, 0.0, 0.5]}
+  rust:   {ramp: lamp_post_rust, bands: [-0.3, 0.2, 0.7], priority: 1.5}
+  card:   {ramp: loot-cardboard-kraft, bands: [-0.3, 0.15, 0.6], priority: 3}
+  crate:  {ramp: cabin-pine, bands: [-0.4, 0.1, 0.6], priority: 3}
+
+groups:
+  legs: {k: 0.0}
+  frame: {k: 0.0, join: 0.0}
+  rollers: {k: 0.0, join: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: legs, mat: leg, box: {c: [-1.7, 0.12, 0.2], half: [0.03, 0.03, 0.2]}}
+  - {group: legs, mat: leg, box: {c: [-1.7, 0.42, 0.2], half: [0.03, 0.03, 0.2]}}
+  - {group: legs, mat: leg, box: {c: [0.0, 0.12, 0.2], half: [0.03, 0.03, 0.2]}}
+  - {group: legs, mat: leg, box: {c: [0.0, 0.42, 0.2], half: [0.03, 0.03, 0.2]}}
+  - {group: legs, mat: leg, box: {c: [1.7, 0.12, 0.2], half: [0.03, 0.03, 0.2]}}
+  - {group: legs, mat: leg, box: {c: [1.7, 0.42, 0.2], half: [0.03, 0.03, 0.2]}}
+  - {group: legs, mat: leg, box: {c: [0, 0.12, 0.1], half: [1.7, 0.02, 0.02]}}
+  - group: frame
+    mat: rail
+    box: {c: [0, 0.1, 0.42], half: [1.92, 0.025, 0.06]}
+    regions:
+      - {where: "z > 0.465", mat: steel}
+      - {where: "np.sin(x * 4.0 + 0.5) > 0.55", mat: rust}
+  - group: frame
+    mat: rail
+    box: {c: [0, 0.44, 0.42], half: [1.92, 0.025, 0.06]}
+    regions:
+      - {where: "z > 0.465", mat: steel}
+  - {group: bits, mat: roller, rot: [0, 0, 40], cone: {a: [-0.40, -0.02, 0.05], b: [-0.15, 0.2, 0.05], r1: 0.035, r2: 0.035}}
+  - {group: bits, mat: roller, cone: {a: [-0.55, 0.0, 0.04], b: [-0.3, 0.06, 0.04], r1: 0.035, r2: 0.035}}
+  - group: bits
+    mat: crate
+    rot: [0, 0, 14]
+    box: {c: [1.1, 0.27, 0.62], half: [0.26, 0.15, 0.15], radius: 0.01}
+    regions:
+      - {where: "abs(x - 1.1) < 0.03", mat: rail}
+  - {group: rollers, mat: roller, cone: {a: [-1.75, 0.13, 0.43], b: [-1.75, 0.41, 0.43], r1: 0.045, r2: 0.045}}
+  - {group: rollers, mat: roller, cone: {a: [-1.50, 0.13, 0.43], b: [-1.50, 0.41, 0.43], r1: 0.045, r2: 0.045}}
+  - {group: rollers, mat: roller, cone: {a: [-1.25, 0.13, 0.43], b: [-1.25, 0.41, 0.43], r1: 0.045, r2: 0.045}}
+  - {group: rollers, mat: roller, cone: {a: [-1.00, 0.13, 0.43], b: [-1.00, 0.41, 0.43], r1: 0.045, r2: 0.045}}
+  - {group: rollers, mat: roller, cone: {a: [-0.25, 0.13, 0.43], b: [-0.25, 0.41, 0.43], r1: 0.045, r2: 0.045}}
+  - {group: rollers, mat: roller, cone: {a: [0.00, 0.13, 0.43], b: [0.00, 0.41, 0.43], r1: 0.045, r2: 0.045}}
+  - {group: rollers, mat: roller, cone: {a: [0.25, 0.13, 0.43], b: [0.25, 0.41, 0.43], r1: 0.045, r2: 0.045}}
+  - {group: rollers, mat: roller, cone: {a: [0.50, 0.13, 0.43], b: [0.50, 0.41, 0.43], r1: 0.045, r2: 0.045}}
+  - {group: rollers, mat: roller, cone: {a: [1.00, 0.13, 0.43], b: [1.00, 0.41, 0.43], r1: 0.045, r2: 0.045}}
+  - {group: rollers, mat: roller, cone: {a: [1.25, 0.13, 0.43], b: [1.25, 0.41, 0.43], r1: 0.045, r2: 0.045}}
+  - {group: rollers, mat: roller, cone: {a: [1.50, 0.13, 0.43], b: [1.50, 0.41, 0.43], r1: 0.045, r2: 0.045}}
+  - {group: rollers, mat: roller, cone: {a: [1.75, 0.13, 0.43], b: [1.75, 0.41, 0.43], r1: 0.045, r2: 0.045}}
+  - {group: frame, mat: bed, box: {c: [0, 0.27, 0.38], half: [1.88, 0.15, 0.015]}}

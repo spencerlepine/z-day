@@ -1,0 +1,29 @@
+# A coffee crate (1x1): mine-props' old dynamite crate (`include`d unchanged) used as a stand by the
+# stove, a dented blue-grey enamel coffee pot and two tin cups on its lid. Collides on the crate.
+name: mine-coffee-crate
+description: An old dynamite crate used as a stand, a dented blue-grey enamel coffee pot and two tin cups on top.
+cells: [1, 1]
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  enamel: {ramp: house-bedding, bands: [-0.5, 0.0, 0.5]}
+  rim:    {ramp: cabin-iron, bands: [-0.5, 0.0, 0.5], priority: 2}
+  tin:    {ramp: cabin-tin, bands: [-0.6, -0.1, 0.4]}
+
+instances:
+  - {include: ../mine-props/dynamite-crate.object.yaml, foot: [8, 15]}
+  - foot: [8, 15]
+    box: null
+    shadow: null
+    seed: 2
+    groups:
+      pot: {k: 0.02}
+      cups: {k: 0.0, join: 0.0}
+    parts:
+      # the coffee pot: a tapered body, lid knob, spout and handle
+      - {group: pot, mat: enamel, cone: {a: [-0.1, 0.32, 0.39], b: [-0.1, 0.32, 0.6], r1: 0.13, r2: 0.09}}
+      - {group: pot, mat: rim, cone: {a: [-0.1, 0.32, 0.6], b: [-0.1, 0.32, 0.64], r1: 0.07, r2: 0.03}}
+      - {group: pot, mat: enamel, cone: {a: [-0.2, 0.3, 0.45], b: [-0.29, 0.28, 0.58], r1: 0.035, r2: 0.025}}
+      - {group: pot, mat: rim, cone: {a: [0.0, 0.34, 0.56], b: [0.05, 0.34, 0.47], r1: 0.025, r2: 0.025}}
+      - {group: cups, mat: tin, cone: {a: [0.2, 0.22, 0.39], b: [0.2, 0.22, 0.47], r1: 0.055, r2: 0.06}}
+      - {group: cups, mat: tin, cone: {a: [0.22, 0.42, 0.39], b: [0.22, 0.42, 0.47], r1: 0.055, r2: 0.06}}

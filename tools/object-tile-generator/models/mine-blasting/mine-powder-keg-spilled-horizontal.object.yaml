@@ -1,0 +1,47 @@
+# A spilled powder keg (2x1): `mine-powder-keg` knocked over onto its side, head to the east, its
+# bung knocked out of the belly, and a long trail of black powder run out of it across the floor to the
+# east, thinning to a few grains. Collides on the keg; the trail is walked over.
+name: mine-powder-keg-spilled-horizontal
+description: A black powder keg knocked on its side, a long trail of spilled black powder run out across the floor.
+cells: [2, 1]
+seed: 1
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  powder: {ramp: campfire-char, bands: [0.45, 0.62, 0.78]}
+  stave:  {ramp: cabin-pine, bands: [-0.5, 0.0, 0.55]}
+  seam:   {ramp: farm-fence-stake, bands: [9, 9, 9], priority: 2}
+  head:   {ramp: cut_wood, bands: [0.3, 0.9], priority: 2}
+  hoop:   {ramp: cabin-iron, bands: [-0.3, 0.2, 0.7], priority: 3}
+  hole:   {ramp: grave-pit, bands: [9, 9], priority: 4}
+
+instances:
+  # the trail first, so the keg draws over its start
+  - foot: [16, 13.9]
+    box: null
+    shadow: null
+    groups: {trail: {k: 0.05}}
+    parts:
+      - {group: trail, mat: powder, ellipsoid: {c: [-0.2, 0.2, 0.0], r: [0.16, 0.12, 0.05]}, noise: {amp: 0.012, freq: 22}}
+      - {group: trail, mat: powder, ellipsoid: {c: [-0.06, 0.22, 0.0], r: [0.14, 0.08, 0.04]}, noise: {amp: 0.012, freq: 22}}
+      - {group: trail, mat: powder, ellipsoid: {c: [0.18, 0.18, 0.0], r: [0.14, 0.07, 0.035]}, noise: {amp: 0.012, freq: 22}}
+      - {group: trail, mat: powder, ellipsoid: {c: [0.42, 0.22, 0.0], r: [0.13, 0.065, 0.03]}, noise: {amp: 0.012, freq: 22}}
+      - {group: trail, mat: powder, ellipsoid: {c: [0.64, 0.3, 0.0], r: [0.12, 0.06, 0.028]}, noise: {amp: 0.012, freq: 22}}
+      - {group: trail, mat: powder, ellipsoid: {c: [0.82, 0.36, 0.0], r: [0.08, 0.05, 0.025]}, noise: {amp: 0.012, freq: 22}}
+      - {group: trail, mat: powder, ellipsoid: {c: [1.0, 0.34, 0.0], r: [0.04, 0.03, 0.02]}, noise: {amp: 0.012, freq: 22}}
+  # the keg on its side, axle east-west, the bung hole in its belly turned south-up
+  - foot: [8.5, 14]
+    box: [14, 6]
+    shadow: {rx: 7, ry: 2, dy: -2}
+    groups: {keg: {k: 0.0}}
+    parts:
+      - group: keg
+        mat: stave
+        ellipsoid: {c: [0, 0.3, 0.24], r: [0.8, 0.24, 0.24]}
+        regions:
+          - {where: "(abs(abs(x) - 0.235) < 0.022)", mat: hoop}
+          - {where: "(abs(x) < 0.31) & (abs(((np.arctan2(z - 0.24, y - 0.3) + 3.2) % 0.7) - 0.35) < 0.025)", mat: seam}
+          - {where: "x > 0.305", mat: head}
+          - {where: "(abs(x - 0.06) < 0.03) & (abs(y - 0.22) < 0.04) & (z > 0.38)", mat: hole}
+      - {group: keg, mat: stave, op: subtract, box: {c: [0.54, 0.3, 0.24], half: [0.22, 0.4, 0.4]}}
+      - {group: keg, mat: stave, op: subtract, box: {c: [-0.54, 0.3, 0.24], half: [0.22, 0.4, 0.4]}}

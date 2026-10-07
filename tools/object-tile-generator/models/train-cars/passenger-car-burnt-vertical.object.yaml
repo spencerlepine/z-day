@@ -1,0 +1,17 @@
+# Passenger car burnt, north-south: passenger-car-horizontal.object.yaml spun `turn: -90` about `pivot: [2.0, 2.9]`
+# (east end south) with passenger-car-burnt-horizontal.object.yaml's materials; the track runs up the middle cell column.
+name: passenger-car-burnt-vertical
+description: A burnt-out passenger coach, north-south, sooted black, windows blown out, roof rusting.
+cells: [3, 8]
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+materials:
+  body:    {ramp: tank-wreck-char, bands: [-0.3, 0.05, 0.6]}
+  roof:    {ramp: tank-wreck-char, bands: [-0.3, 0.1, 0.6]}
+  glass:   {ramp: campfire-char, bands: [-0.3, 0.2, 0.7], priority: 2}
+  rust:    {ramp: lamp_post_rust, bands: [-0.3, 0.1, 0.6], priority: 1.7}
+  wheel:   {ramp: campfire-char, bands: [-0.2, 0.3, 0.8]}
+  band:    {ramp: campfire-char, bands: [-0.3, 0.1, 0.6], priority: 1.5}
+  door:    {ramp: lamp_post_rust, bands: [-0.3, 0.1, 0.6], priority: 1.6}
+  glass:   {ramp: haunted-crypt-hole, bands: [-0.3, 0.4], priority: 2}
+instances:
+  - {include: passenger-car-horizontal.object.yaml, foot: [24, 126], seed: 3, turn: -90, pivot: [2.0, 2.9], sink: 0.04, box: [29, 88], shadow: {rx: 14, ry: 44, dy: -44}}

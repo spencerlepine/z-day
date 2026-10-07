@@ -1,0 +1,48 @@
+# Crystal through a timber set (2x1): a mine timber set brought down and burst apart by a cold pale
+# cyan-violet crystal cluster grown up through it, the cap beam heaved and split in two, each half
+# tipped off onto the floor, a snapped post lying in front with pale splinters about. Glow is static
+# art (no light). Collides on its footprint.
+name: mine-deep-crystal-timber-set-horizontal
+description: A fallen mine timber set split apart by a glowing crystal cluster grown up through it.
+cells: [2, 1]
+foot: [16, 14]
+box: [26, 6]
+shadow: {rx: 13, ry: 2, dy: -2}
+seed: 1
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+materials:
+  crystal: {ramp: mines-deep-crystal, bands: [-0.8, -0.35, 0.05, 0.55]}
+  rock:    {ramp: mines-deep-geode, bands: [-0.3, 0.2, 0.6]}
+  wood:    {ramp: conifer_bark, bands: [-0.4, 0.05, 0.6]}
+  wood2:   {ramp: dead_wood, bands: [-0.4, 0.05, 0.6]}
+  split:   {ramp: cut_wood, bands: [-5, 0.5], priority: 1.5}
+
+groups:
+  rock: {k: 0.04}
+  c0: {k: 0.0, join: 0.0}
+  c1: {k: 0.0, join: 0.0}
+  c2: {k: 0.0, join: 0.0}
+  c3: {k: 0.0, join: 0.0}
+  capw: {k: 0.0, join: 0.0}
+  cape: {k: 0.0, join: 0.0}
+  post: {k: 0.0, join: 0.0}
+  splint: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: rock, mat: rock, ellipsoid: {c: [0.02, 0.3, 0.0], r: [0.24, 0.16, 0.08]}, noise: {amp: 0.02, freq: 8, seed: 14}}
+  - {group: c0, mat: crystal, rot: [2, 40, 8], box: {c: [-0.003, 0.337, 0.239], half: [0.085, 0.068, 0.202], radius: 0.013}}
+  - {group: c0, mat: crystal, cone: {a: [-0.025, 0.353, 0.422], b: [-0.052, 0.372, 0.654], r1: 0.081, r2: 0.012}}
+  - {group: c1, mat: crystal, rot: [30, 15, 4], box: {c: [-0.188, 0.292, 0.158], half: [0.065, 0.052, 0.137], radius: 0.010}}
+  - {group: c1, mat: crystal, cone: {a: [-0.25, 0.284, 0.265], b: [-0.33, 0.274, 0.403], r1: 0.062, r2: 0.012}}
+  - {group: c2, mat: crystal, rot: [-28, 65, 0], box: {c: [0.186, 0.335, 0.155], half: [0.06, 0.048, 0.13], radius: 0.009}}
+  - {group: c2, mat: crystal, cone: {a: [0.209, 0.386, 0.259], b: [0.239, 0.45, 0.393], r1: 0.057, r2: 0.012}}
+  - {group: c3, mat: crystal, rot: [-8, 20, -30], box: {c: [0.086, 0.141, 0.108], half: [0.05, 0.04, 0.091], radius: 0.007}}
+  - {group: c3, mat: crystal, cone: {a: [0.109, 0.106, 0.178], b: [0.14, 0.06, 0.27], r1: 0.048, r2: 0.012}}
+  # the cap beam heaved up and split in two by the crystal, each half tipped off it onto the floor
+  - {group: capw, mat: wood2, rot: [-14, 6, 0], box: {c: [-0.44, 0.3, 0.14], half: [0.36, 0.085, 0.08], radius: 0.01}, regions: [{where: "x > -0.14", mat: split}]}
+  - {group: cape, mat: wood, rot: [12, -8, 0], box: {c: [0.46, 0.32, 0.13], half: [0.34, 0.085, 0.08], radius: 0.01}, regions: [{where: "x < 0.18", mat: split}]}
+  # a post lying in front, snapped
+  - {group: post, mat: wood, rot: [0, 6, 0], box: {c: [-0.3, 0.04, 0.07], half: [0.3, 0.07, 0.07], radius: 0.01}, regions: [{where: "x > -0.04", mat: split}]}
+  - {group: splint, mat: split, rot: [0, -30, 0], box: {c: [0.34, 0.04, 0.02], half: [0.1, 0.02, 0.02]}}
+  - {group: splint, mat: split, rot: [0, 50, 0], box: {c: [0.52, 0.12, 0.02], half: [0.07, 0.02, 0.02]}}

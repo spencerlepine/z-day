@@ -1,0 +1,55 @@
+# The ground hatch opened (a mine overworld `mine_hatch` link, DAMAGED — opened by hand, 1x1): the same
+# fieldstone kerb round a black raise, a timber ladder going down, the plank lid swung over on its strap
+# hinges and lying face-down past the north kerb, the broken hasp hanging at the south. Walk-over
+# (`box: null`): stepping in is the transition down.
+name: mine-ground-hatch-open
+description: The plank ground hatch swung open on its hinges, a ladder going down a black raise.
+cells: [1, 1]
+foot: [8, 15]
+box: null
+shadow: null
+seed: 1
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+materials:
+  kerb:  {ramp: stone_dark, bands: [-0.3, 0.2, 0.7]}
+  shaft: {ramp: oil_slick, bands: [9, 9, 9]}
+  plank: {ramp: sign-wood-plank, bands: [-0.5, 0.0, 0.5]}
+  seam:  {ramp: campfire-char, bands: [9, 9, 9], priority: 2}
+  strap: {ramp: lamp_post_rust, bands: [-0.4, 0.1, 0.6], priority: 3}
+  rail:  {ramp: conifer_bark, bands: [-0.6, -0.2, 0.3], priority: 3}
+  dim:   {ramp: conifer_bark, bands: [9, 9, 9], priority: 3}
+  grass: {ramp: tall_grass_blade, bands: [-0.2, 0.3, 0.7], priority: 2}
+
+groups:
+  kerb: {k: 0.03}
+  shaft: {k: 0.0, join: 0.0}
+  ladder: {k: 0.0, join: 0.0}
+  lid: {k: 0.0, join: 0.0}
+  fit: {k: 0.0, join: 0.0}
+  tuft: {k: 0.0, join: 0.0}
+
+parts:
+  - group: kerb
+    mat: kerb
+    box: {c: [0, 0.5, 0.05], half: [0.42, 0.42, 0.05], radius: 0.02}
+    noise: {amp: 0.012, freq: 7, seed: 1}
+  - {group: shaft, mat: shaft, box: {c: [0, 0.5, 0.1], half: [0.3, 0.3, 0.004]}}
+  # the ladder going down
+  - {group: ladder, mat: rail, box: {c: [-0.14, 0.48, 0.105], half: [0.03, 0.27, 0.004]}}
+  - {group: ladder, mat: rail, box: {c: [0.14, 0.48, 0.105], half: [0.03, 0.27, 0.004]}}
+  - {group: ladder, mat: dim, box: {c: [0, 0.32, 0.106], half: [0.14, 0.025, 0.004]}}
+  - {group: ladder, mat: rail, box: {c: [0, 0.58, 0.106], half: [0.14, 0.025, 0.004]}}
+  - {group: ladder, mat: rail, box: {c: [-0.14, 0.74, 0.18], half: [0.03, 0.03, 0.08]}}
+  - {group: ladder, mat: rail, box: {c: [0.14, 0.74, 0.18], half: [0.03, 0.03, 0.08]}}
+  # the lid swung over, lying face-down north of the kerb: planks east-west, the strap hinges' ends
+  - group: lid
+    mat: plank
+    box: {c: [0, 1.18, 0.03], half: [0.32, 0.24, 0.025], radius: 0.004}
+    regions:
+      - {where: "abs(((y - 0.94) % 0.16) - 0.08) < 0.018", mat: seam}
+  - {group: fit, mat: strap, box: {c: [-0.18, 1.04, 0.06], half: [0.045, 0.12, 0.006]}}
+  - {group: fit, mat: strap, box: {c: [0.18, 1.04, 0.06], half: [0.045, 0.12, 0.006]}}
+  # the broken hasp hanging at the south kerb
+  - {group: fit, mat: strap, rot: [0, 0, 20], box: {c: [0.05, 0.1, 0.08], half: [0.04, 0.03, 0.04]}}
+  - {group: tuft, mat: grass, ellipsoid: {c: [-0.38, 0.12, 0.06], r: [0.07, 0.05, 0.06]}}

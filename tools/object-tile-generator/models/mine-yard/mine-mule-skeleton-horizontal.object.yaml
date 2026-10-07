@@ -1,0 +1,52 @@
+# A dead mule's skeleton (2x1): one of the yard's ore mules, dropped where it stood and picked clean,
+# lying on its side east-west — long skull to the west, the curve of the spine and a cage of ribs,
+# pelvis, the legs folded out south, scraps of dried hide and a rotted halter. Lies flat: walked over.
+name: mine-mule-skeleton-horizontal
+description: The picked-clean skeleton of a mine mule lying on its side, long skull, ribcage and folded legs, scraps of dried hide.
+cells: [2, 1]
+foot: [16, 15]
+box: null
+shadow: null
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+materials:
+  bone:   {ramp: bone, bands: [-0.3, 0.2, 0.7], priority: 3}
+  hollow: {ramp: campfire-char, bands: [-0.3, 0.2, 0.7], priority: 4}
+  hide:   {ramp: haunted-depths-husk, bands: [-0.4, 0.0, 0.5], priority: 2}
+  strap:  {ramp: barn-leather, bands: [-0.3, 0.2, 0.7], priority: 3.5}
+
+groups:
+  body: {k: 0.015}
+  head: {k: 0.0, join: 0.0}
+
+parts:
+  # spine arching along the back (north side), hide scraps over the hips
+  - {group: body, mat: bone, cone: {a: [-0.5, 0.6, 0.06], b: [0.0, 0.66, 0.06], r1: 0.04, r2: 0.04}}
+  - {group: body, mat: bone, cone: {a: [0.0, 0.66, 0.06], b: [0.5, 0.6, 0.06], r1: 0.04, r2: 0.04}}
+  # ribs curving south off the spine
+  - {group: body, mat: bone, cone: {a: [-0.35, 0.62, 0.06], b: [-0.4, 0.32, 0.05], r1: 0.03, r2: 0.03}}
+  - {group: body, mat: bone, cone: {a: [-0.22, 0.64, 0.07], b: [-0.25, 0.28, 0.05], r1: 0.03, r2: 0.03}}
+  - {group: body, mat: bone, cone: {a: [-0.08, 0.65, 0.07], b: [-0.1, 0.27, 0.05], r1: 0.03, r2: 0.03}}
+  - {group: body, mat: bone, cone: {a: [0.06, 0.65, 0.07], b: [0.05, 0.3, 0.05], r1: 0.03, r2: 0.03}}
+  - {group: body, mat: bone, cone: {a: [0.19, 0.64, 0.06], b: [0.2, 0.36, 0.05], r1: 0.03, r2: 0.03}}
+  # pelvis and the hide scrap on it
+  - {group: body, mat: hide, ellipsoid: {c: [0.55, 0.52, 0.06], r: [0.16, 0.14, 0.06]}, noise: {amp: 0.015, freq: 12}, regions: [{where: "x > 0.6", mat: bone}]}
+  # legs: forelegs folded out south from the chest, hind legs from the pelvis, hooves dark
+  - {group: body, mat: bone, cone: {a: [-0.4, 0.35, 0.04], b: [-0.55, 0.12, 0.035], r1: 0.035, r2: 0.03}}
+  - {group: body, mat: bone, cone: {a: [-0.55, 0.12, 0.035], b: [-0.38, 0.0, 0.03], r1: 0.03, r2: 0.03}}
+  - {group: body, mat: bone, cone: {a: [-0.3, 0.33, 0.04], b: [-0.25, 0.08, 0.03], r1: 0.035, r2: 0.03}}
+  - {group: body, mat: bone, cone: {a: [0.5, 0.42, 0.04], b: [0.42, 0.14, 0.035], r1: 0.04, r2: 0.035}}
+  - {group: body, mat: bone, cone: {a: [0.42, 0.14, 0.035], b: [0.66, 0.04, 0.03], r1: 0.035, r2: 0.03}}
+  - {group: body, mat: bone, cone: {a: [0.62, 0.42, 0.04], b: [0.78, 0.2, 0.03], r1: 0.035, r2: 0.03}}
+  - {group: body, mat: hollow, ellipsoid: {c: [-0.36, 0.0, 0.03], r: [0.04, 0.035, 0.03]}}
+  - {group: body, mat: hollow, ellipsoid: {c: [0.68, 0.04, 0.03], r: [0.04, 0.035, 0.03]}}
+  # neck down to the long skull at the west, eye socket, the rotted halter strap
+  - {group: body, mat: bone, cone: {a: [-0.5, 0.6, 0.06], b: [-0.68, 0.48, 0.06], r1: 0.04, r2: 0.035}}
+  - group: head
+    mat: bone
+    rot: [0, -25, 0]
+    ellipsoid: {c: [-0.78, 0.4, 0.07], r: [0.17, 0.07, 0.065]}
+    regions:
+      - {where: "(abs(x + 0.71) < 0.03) & (y < 0.4) & (z > 0.06)", mat: hollow}
+      - {where: "abs(x + 0.8) < 0.018", mat: strap}

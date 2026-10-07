@@ -1,0 +1,27 @@
+# Two shipping containers stacked east-west (3x3): an oxide-red one on the quay, a blue-grey one
+# on top. Both are `include`s of models/containers/horizontal-rust (the top `remat`-ed to its own
+# paint and raised one container height with a negative `sink`). Footprint = the bottom container's
+# cells and box; the top row is walk-behind.
+name: container-stack-2-horizontal-variation-1
+description: Two corrugated shipping containers stacked east-west on the quay, oxide-red under blue-grey.
+cells: [3, 3]
+render: {depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+materials:
+  paint:   {ramp: shipping-container-rust, bands: [-0.3, 0.05, 0.6]}
+  rib:     {ramp: shipping-container-rust, bands: [0.05, 0.5, 0.95]}
+  frame:   {ramp: shipping-container-rust, bands: [0.3, 0.95, 0.99], priority: 2}
+  rust:    {ramp: shipping-container-rust, bands: [0.3, 0.95, 0.99], priority: 1.5}
+  paint-b: {ramp: shipping-container-bluegrey, bands: [-0.3, 0.05, 0.6]}
+  rib-b:   {ramp: shipping-container-bluegrey, bands: [0.05, 0.5, 0.95]}
+  frame-b: {ramp: shipping-container-bluegrey, bands: [0.3, 0.95, 0.99], priority: 2}
+  rust-b:  {ramp: shipping-container-rust, bands: [-0.3, 0.05, 0.6], priority: 1.5}
+instances:
+  - {include: ../containers/horizontal-rust.object.yaml, foot: [24, 45], seed: 3}
+  - include: ../containers/horizontal-rust.object.yaml
+    foot: [24, 45]
+    seed: 7
+    mirror: true
+    sink: -1.3
+    box: null
+    shadow: null
+    remat: {paint: paint-b, rib: rib-b, frame: frame-b, rust: rust-b}

@@ -1,0 +1,52 @@
+# The warehouse pallet-rack run north-south (empty, 1x4), written by rack-vertical-gen.py: warehouse-props'
+# orange-upright rack drawn running away from the camera — stripped bare, mesh decks empty. Lines a side
+# wall or runs as a north-south aisle in a port warehouse / transit shed; pairs with the east-west
+# warehouse-rack-*-horizontal runs. Collides on its footprint.
+name: warehouse-rack-empty-vertical
+description: A warehouse pallet rack running north-south, orange uprights and grey beams, stripped bare, mesh decks empty.
+cells: [1, 4]
+foot: [8, 62]
+box: [12, 36]
+shadow: {rx: 6, ry: 18, dy: -18}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  upright: {ramp: retail-rack, bands: [-0.3, 0.2, 0.7]}
+  beam:    {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7]}
+  mesh:    {ramp: payphone-steel, bands: [0.2, 0.6, 0.95], cutout: "((px + py) % 3 != 0) & ((px - py) % 3 != 0)"}
+  pallet:  {ramp: farm-fence-plank, bands: [-0.3, 0.15, 0.6], priority: 2}
+  card:    {ramp: loot-cardboard-kraft, bands: [-0.3, 0.15, 0.6], priority: 2}
+  tape:    {ramp: sign-trailhead-paper, bands: [-0.3, 0.15, 0.6], priority: 3}
+  wrap:    {ramp: bench-bus-stop-glass, bands: [-0.3, 0.2, 0.7], priority: 3}
+  drum:    {ramp: dumpster-blue, bands: [-0.3, 0.2, 0.7], priority: 2}
+  tote:    {ramp: retail-goods-teal, bands: [-0.3, 0.2, 0.7], priority: 2}
+
+groups:
+  deck: {k: 0.0}
+  rack: {k: 0.0, join: 0.0}
+  goods: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: rack, mat: upright, box: {c: [-0.270, 0.120, 0.720], half: [0.035, 0.035, 0.720]}}
+  - {group: rack, mat: upright, box: {c: [0.270, 0.120, 0.720], half: [0.035, 0.035, 0.720]}}
+  - {group: rack, mat: upright, box: {c: [0.000, 0.120, 0.720], half: [0.270, 0.020, 0.015]}}
+  - {group: rack, mat: upright, box: {c: [-0.270, 1.360, 0.720], half: [0.035, 0.035, 0.720]}}
+  - {group: rack, mat: upright, box: {c: [0.270, 1.360, 0.720], half: [0.035, 0.035, 0.720]}}
+  - {group: rack, mat: upright, box: {c: [0.000, 1.360, 1.000], half: [0.270, 0.020, 0.015]}}
+  - {group: rack, mat: upright, box: {c: [-0.270, 2.600, 0.720], half: [0.035, 0.035, 0.720]}}
+  - {group: rack, mat: upright, box: {c: [0.270, 2.600, 0.720], half: [0.035, 0.035, 0.720]}}
+  - {group: rack, mat: upright, box: {c: [0.000, 2.600, 1.000], half: [0.270, 0.020, 0.015]}}
+  - {group: rack, mat: upright, box: {c: [-0.270, 3.840, 0.720], half: [0.035, 0.035, 0.720]}}
+  - {group: rack, mat: upright, box: {c: [0.270, 3.840, 0.720], half: [0.035, 0.035, 0.720]}}
+  - {group: rack, mat: upright, box: {c: [0.000, 3.840, 1.000], half: [0.270, 0.020, 0.015]}}
+  - {group: rack, mat: beam, box: {c: [-0.270, 1.980, 0.500], half: [0.030, 1.860, 0.030]}}
+  - {group: rack, mat: beam, box: {c: [0.270, 1.980, 0.500], half: [0.030, 1.860, 0.030]}}
+  - {group: deck, mat: mesh, box: {c: [0, 1.98, 0.510], half: [0.24, 1.84, 0.008]}}
+  - {group: rack, mat: beam, box: {c: [-0.270, 1.980, 0.980], half: [0.030, 1.860, 0.030]}}
+  - {group: rack, mat: beam, box: {c: [0.270, 1.980, 0.980], half: [0.030, 1.860, 0.030]}}
+  - {group: deck, mat: mesh, box: {c: [0, 1.98, 0.990], half: [0.24, 1.84, 0.008]}}
+  - {group: rack, mat: beam, box: {c: [-0.270, 1.980, 1.400], half: [0.030, 1.860, 0.030]}}
+  - {group: rack, mat: beam, box: {c: [0.270, 1.980, 1.400], half: [0.030, 1.860, 0.030]}}
+  - {group: deck, mat: mesh, box: {c: [0, 1.98, 1.410], half: [0.24, 1.84, 0.008]}}
+  - {group: goods, mat: pallet, box: {c: [0.000, 0.600, 0.020], half: [0.100, 0.100, 0.020]}}

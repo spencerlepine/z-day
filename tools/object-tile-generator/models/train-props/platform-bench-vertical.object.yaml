@@ -1,0 +1,15 @@
+# platform-bench-horizontal re-laid north-south (1x2): seat faces east, back and name plate on the
+# west, for a bench along a north-south platform. The horizontal bench turned 90 about the pivot that
+# brings its middle to the middle of the 1x2 footprint, shortened a touch to fit the column.
+name: platform-bench-vertical
+description: A long railway platform bench, rain-silvered slats on black cast-iron scroll ends, facing east.
+cells: [1, 2]
+
+instances:
+  - include: platform-bench-horizontal.object.yaml
+    foot: [8, 30]
+    turn: 90
+    pivot: [-0.31, 0.53]
+    stretch: [0.92, 1, 1]
+    box: [8, 15]
+    shadow: {rx: 4.5, ry: 8, dy: -8}

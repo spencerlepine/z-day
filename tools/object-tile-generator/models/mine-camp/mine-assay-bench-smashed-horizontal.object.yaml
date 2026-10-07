@@ -1,0 +1,60 @@
+# The assay bench smashed (2x1): mine-assay-bench wrecked: the balance case staved in, its glass
+# shards on the bench, the brass beam bent; the crucibles swept off onto the floor, two broken; the
+# furnace's iron door torn off and the top course of bricks knocked down in front. Same footprint and
+# collider.
+name: mine-assay-bench-smashed-horizontal
+description: The assay bench smashed, the balance case staved in, crucibles swept to the floor, the furnace door torn off and bricks fallen.
+cells: [2, 1]
+foot: [16, 15]
+box: [28, 7]
+shadow: {rx: 13, ry: 2, dy: -1}
+seed: 2
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  wood:   {ramp: cabin-pine, bands: [-0.3, 0.2, 0.7]}
+  leg:    {ramp: cabin-pine, bands: [-0.6, -0.1, 0.4]}
+  case:   {ramp: lab-glass, bands: [-0.5, 0.2]}
+  frame:  {ramp: church-oak, bands: [-0.3, 0.2, 0.7], priority: 2}
+  brass:  {ramp: church-brass, bands: [-0.7, -0.3, 0.2], priority: 3}
+  clay:   {ramp: greenhouse-clay, bands: [-0.5, 0.0, 0.5], priority: 2}
+  brick:  {ramp: ruin-brick, bands: [-0.3, 0.2, 0.7]}
+  mortar: {ramp: campfire-ash, bands: [9, 9, 9], priority: 2}
+  hole:   {ramp: oil_slick, bands: [0.9, 0.95, 0.99], priority: 3}
+  iron:   {ramp: cabin-iron, bands: [-0.5, 0.0, 0.5], priority: 3}
+
+groups:
+  bench: {k: 0.0}
+  bits: {k: 0.0, join: 0.0}
+  furnace: {k: 0.0, join: 0.0}
+  floor: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: bench, mat: wood, box: {c: [0, 0.28, 0.42], half: [0.86, 0.22, 0.035], radius: 0.01}}
+  - {group: bench, mat: leg, box: {c: [-0.78, 0.12, 0.2], half: [0.045, 0.045, 0.2]}}
+  - {group: bench, mat: leg, box: {c: [0.78, 0.12, 0.2], half: [0.045, 0.045, 0.2]}}
+  - {group: bench, mat: leg, box: {c: [-0.78, 0.44, 0.2], half: [0.045, 0.045, 0.2]}}
+  - {group: bench, mat: leg, box: {c: [0.78, 0.44, 0.2], half: [0.045, 0.045, 0.2]}}
+  - {group: bench, mat: leg, box: {c: [0, 0.28, 0.1], half: [0.8, 0.18, 0.02]}}
+  # the balance case staved in: its base and a broken corner post, the bent beam, glass shards
+  - {group: bits, mat: frame, box: {c: [-0.55, 0.3, 0.47], half: [0.22, 0.13, 0.015]}}
+  - {group: bits, mat: frame, rot: [0, 0, 20], box: {c: [-0.72, 0.38, 0.56], half: [0.015, 0.015, 0.1]}}
+  - {group: bits, mat: brass, rot: [0, 25, 0], box: {c: [-0.55, 0.26, 0.5], half: [0.13, 0.015, 0.015]}}
+  - {group: bits, mat: case, rot: [0, 30, 0], box: {c: [-0.45, 0.22, 0.5], half: [0.07, 0.04, 0.008]}}
+  - {group: bits, mat: case, rot: [0, -20, 0], box: {c: [-0.66, 0.2, 0.5], half: [0.05, 0.035, 0.008]}}
+  - {group: bits, mat: case, rot: [0, 10, 0], box: {c: [-0.3, 0.05, 0.008], half: [0.06, 0.03, 0.008]}}
+  # one crucible left upright, the rest on the floor, two of them broken
+  - {group: bits, mat: clay, cone: {a: [0.08, 0.22, 0.45], b: [0.08, 0.22, 0.55], r1: 0.04, r2: 0.055}}
+  - {group: floor, mat: clay, cone: {a: [-0.1, 0.06, 0.05], b: [0.0, 0.03, 0.05], r1: 0.04, r2: 0.055}}
+  - {group: floor, mat: clay, ellipsoid: {c: [0.15, 0.05, 0.02], r: [0.05, 0.03, 0.02]}}
+  - {group: floor, mat: clay, ellipsoid: {c: [-0.62, 0.06, 0.02], r: [0.04, 0.03, 0.02]}}
+  # the furnace, its door torn off on a black mouth, the top course knocked down in front
+  - group: furnace
+    mat: brick
+    box: {c: [0.55, 0.27, 0.55], half: [0.22, 0.16, 0.1], radius: 0.01}
+    regions:
+      - {where: "(y < 0.12) & (abs(x - 0.55) < 0.1) & (abs(z - 0.55) < 0.06)", mat: hole}
+  - {group: furnace, mat: brick, rot: [0, 0, 10], box: {c: [0.66, 0.32, 0.68], half: [0.1, 0.05, 0.03]}}
+  - {group: floor, mat: brick, rot: [0, 20, 0], box: {c: [0.42, 0.05, 0.035], half: [0.1, 0.05, 0.035]}}
+  - {group: floor, mat: brick, rot: [0, -35, 0], box: {c: [0.66, 0.08, 0.035], half: [0.1, 0.05, 0.035]}}
+  - {group: floor, mat: iron, rot: [0, 15, 0], box: {c: [0.25, 0.1, 0.012], half: [0.1, 0.07, 0.012]}}

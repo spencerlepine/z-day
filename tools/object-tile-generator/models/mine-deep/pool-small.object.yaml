@@ -1,0 +1,32 @@
+# A small standing pool (1x1) on the flooded deep levels: black seep water lying flat in a dip of the
+# cave floor (a foreshortened ellipse, deepest and blackest in the middle), a dark wet rim of slick
+# rock round it, one cold strip of sheen. Walked over (`box: null`).
+name: mine-deep-pool-small
+description: A small pool of black standing water in a dark wet rim on the flooded mine floor. Walkable.
+cells: [1, 1]
+foot: [8, 8]
+box: null
+shadow: null
+seed: 1
+render: {depth_jump: 0.2, inner_lines: none, ao: {strength: 0.0, threshold: 0.35}}
+
+materials:
+  rim:   {ramp: mines-deep-wet-rim, bands: [-9, -9]}
+  water: {ramp: mines-deep-water, bands: [-9, -9, 9]}
+  deep:  {ramp: mines-deep-water, bands: [9, 9, 9]}
+  sheen: {ramp: mines-deep-water, bands: [-9, -9, -9]}
+
+groups:
+  rim: {k: 0.03}
+  water: {k: 0.03, join: 0.0}
+
+parts:
+  - {group: rim, mat: rim, ellipsoid: {c: [0, 0.02, 0.0], r: [0.42, 0.48, 0.012]}, noise: {amp: 0.007, freq: 8, seed: 1}}
+  - {group: rim, mat: rim, ellipsoid: {c: [0.22, -0.24, 0.0], r: [0.15, 0.14, 0.012]}, noise: {amp: 0.007, freq: 9, seed: 2}}
+  - group: water
+    mat: water
+    ellipsoid: {c: [-0.01, 0.04, 0.025], r: [0.34, 0.41, 0.02]}
+    noise: {amp: 0.006, freq: 9, seed: 3}
+    regions:
+      - {where: "((x + 0.02) ** 2 / 0.045 + (y - 0.06) ** 2 / 0.07) < 1", mat: deep}
+      - {where: "abs(y + 0.2 * x - 0.33) < 0.035", mat: sheen}

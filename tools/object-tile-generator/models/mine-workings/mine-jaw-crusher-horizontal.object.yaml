@@ -1,0 +1,62 @@
+# A jaw crusher (3x2): the ore breaker of the mill level — a ribbed cast-iron body bolted to a
+# concrete plinth, its feed mouth open on top between the fixed jaw and the swing jaw with lumps of
+# ore caught in it, and at its east end a big spoked flywheel standing on the drive shaft, a flat belt
+# running off it. Collides on its footprint (the bottom row). Base for mine-jaw-crusher-broken.
+name: mine-jaw-crusher-horizontal
+description: A cast-iron jaw crusher on a concrete plinth, ore caught in its open jaws, a big spoked flywheel at its end.
+cells: [3, 2]
+foot: [24, 29]
+box: [44, 10]
+shadow: {rx: 22, ry: 3, dy: -3}
+seed: 1
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  plinth: {ramp: jersey_barrier_grime, bands: [-0.3, 0.2, 0.7]}
+  iron:   {ramp: cabin-iron, bands: [-0.5, 0.0, 0.5]}
+  paint:  {ramp: mine-cart-paint, bands: [-0.4, 0.1, 0.6]}
+  rib:    {ramp: mine-cart-paint, bands: [0.5, 0.9, 5], priority: 1.5}
+  rust:   {ramp: lamp_post_rust, bands: [-0.3, 0.2, 0.7], priority: 2}
+  steel:  {ramp: chain-link-steel, bands: [-0.4, 0.1, 0.6], priority: 2}
+  dark:   {ramp: grave-pit, bands: [9, 9]}
+  ore:    {ramp: mine-ore, bands: [-0.3, 0.2, 0.7], priority: 2}
+  belt:   {ramp: campfire-char, bands: [-0.3, 0.2, 0.7], priority: 2}
+
+groups:
+  base: {k: 0.0}
+  body: {k: 0.0, join: 0.0}
+  jaws: {k: 0.0, join: 0.0}
+  ore: {k: 0.02, join: 0.0}
+  wheel: {k: 0.0, join: 0.0}
+  hub: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: base, mat: plinth, box: {c: [0, 0.42, 0.07], half: [1.38, 0.4, 0.07], radius: 0.01}}
+  # the ribbed body, its feed mouth cut in the top
+  - group: body
+    mat: paint
+    box: {c: [-0.42, 0.42, 0.5], half: [0.66, 0.36, 0.38], radius: 0.03}
+    regions:
+      - {where: "(y < 0.1) & (np.sin(x * 22) > 0.75)", mat: rib}
+      - {where: "z < 0.2 + 0.03 * np.sin(x * 9)", mat: rust}
+  - {group: body, mat: dark, op: subtract, box: {c: [-0.46, 0.42, 0.92], half: [0.42, 0.22, 0.2]}}
+  # the side cheeks and the eccentric shaft through them, out to the flywheel
+  - {group: body, mat: iron, box: {c: [-0.42, 0.42, 0.9], half: [0.68, 0.06, 0.06]}}
+  - {group: hub, mat: steel, cone: {a: [0.2, 0.42, 0.6], b: [0.62, 0.42, 0.6], r1: 0.06, r2: 0.06}}
+  - {group: hub, mat: iron, box: {c: [0.34, 0.42, 0.5], half: [0.1, 0.12, 0.16], radius: 0.02}}
+  # the jaws: the fixed jaw at the back, the swing jaw slanting at the front, ore jammed between
+  - {group: jaws, mat: dark, box: {c: [-0.46, 0.42, 0.7], half: [0.42, 0.22, 0.02]}}
+  - {group: jaws, mat: steel, rot: [0, 0, -20], box: {c: [-0.46, 0.58, 0.8], half: [0.4, 0.03, 0.14]}, regions: [{where: "np.sin(x * 60) > 0.5", mat: iron}]}
+  - {group: jaws, mat: iron, rot: [0, 0, 22], box: {c: [-0.46, 0.26, 0.8], half: [0.4, 0.03, 0.14]}, regions: [{where: "np.sin(x * 60) > 0.5", mat: rust}]}
+  - scatter: {count: 6, within: {c: [-0.46, 0.42, 0.88], r: [0.34, 0.12, 0.04]}, shell: 0.2, size: [0.06, 0.09], zmin: -1, seed: 2}
+    group: ore
+    mat: ore
+  # the flywheel, standing on the drive shaft east of the body, facing the camera
+  - {group: wheel, mat: iron, ellipsoid: {c: [0.82, 0.3, 0.6], r: [0.5, 0.05, 0.5]}}
+  - {group: wheel, mat: iron, op: subtract, ellipsoid: {c: [0.82, 0.3, 0.6], r: [0.4, 0.2, 0.4]}}
+  - {group: hub, mat: rust, box: {c: [0.82, 0.3, 0.6], half: [0.42, 0.03, 0.035]}}
+  - {group: hub, mat: rust, rot: [60, 0, 0], box: {c: [0.82, 0.3, 0.6], half: [0.42, 0.03, 0.035]}}
+  - {group: hub, mat: rust, rot: [-60, 0, 0], box: {c: [0.82, 0.3, 0.6], half: [0.42, 0.03, 0.035]}}
+  - {group: hub, mat: steel, ellipsoid: {c: [0.82, 0.27, 0.6], r: [0.09, 0.06, 0.09]}}
+  # a flat belt off the bottom of the flywheel to the floor pulley
+  - {group: hub, mat: belt, box: {c: [1.1, 0.34, 0.1], half: [0.2, 0.04, 0.06]}}

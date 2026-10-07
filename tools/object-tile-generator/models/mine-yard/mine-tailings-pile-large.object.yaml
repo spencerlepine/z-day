@@ -1,0 +1,52 @@
+# A large tailings pile (3x2): the mill's waste sand heaped in a long ridge of three cones, pale
+# grey-buff and fine, rain gullies fanning down its south face, an orange iron-oxide seep running
+# down a gully to a stained apron at the foot. Collides on its footprint.
+name: mine-tailings-pile-large
+description: A big ridge of pale grey-buff mill tailings, rain gullies fanning down it and an orange seep staining its foot.
+cells: [3, 2]
+foot: [24, 29]
+box: [42, 14]
+shadow: {rx: 22, ry: 4, dy: -5}
+seed: 1
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.9, threshold: 0.3}}
+
+materials:
+  sand: {ramp: mines-yard-tailings, bands: [-0.1, 0.3, 0.7]}
+  seep: {ramp: mines-yard-seep, bands: [-0.1, 0.3, 0.7], priority: 2}
+  gully: {ramp: mines-yard-tailings, bands: [0.2, 0.75, 0.98], priority: 1.5}
+
+groups:
+  pile: {k: 0.16}
+
+parts:
+  - group: pile
+    mat: sand
+    cone: {a: [-0.5, 0.95, 0.0], b: [-0.5, 0.95, 0.85], r1: 0.88, r2: 0.1}
+    squash: [1, 0.8, 1]
+    noise: {amp: 0.025, freq: 7}
+    regions: &marks
+      - {where: "(abs(x - 0.35 + (0.8 - z) * 0.25) < 0.05 + (0.8 - z) * 0.1) & (y < 0.95)", mat: seep}
+      - {where: "(z < 0.05) & (abs(x - 0.45) < 0.42) & (y < 0.6)", mat: seep}
+      - {where: "(abs(x + 0.75 + (0.8 - z) * 0.35) < 0.03 + (0.8 - z) * 0.04) & (y < 0.9)", mat: gully}
+      - {where: "(abs(x + 0.3 - (0.8 - z) * 0.05) < 0.03 + (0.8 - z) * 0.04) & (y < 0.9)", mat: gully}
+      - {where: "(abs(x - 0.05 - (0.9 - z) * 0.2) < 0.025 + (0.9 - z) * 0.03) & (y < 1.0) & (z > 0.15)", mat: gully}
+      - {where: "(abs(x - 0.75 - (0.7 - z) * 0.3) < 0.03 + (0.7 - z) * 0.04) & (y < 0.8)", mat: gully}
+      - {where: "(abs(x + 1.05 + (0.3 - z) * 0.5) < 0.025) & (y < 0.6)", mat: gully}
+  - group: pile
+    mat: sand
+    cone: {a: [0.55, 0.9, 0.0], b: [0.55, 0.9, 0.7], r1: 0.8, r2: 0.1}
+    squash: [1, 0.8, 1]
+    noise: {amp: 0.022, freq: 8}
+    regions: *marks
+  - group: pile
+    mat: sand
+    cone: {a: [0.0, 1.25, 0.0], b: [0.0, 1.25, 0.95], r1: 0.72, r2: 0.12}
+    squash: [1, 0.75, 1]
+    noise: {amp: 0.02, freq: 8}
+    regions: *marks
+  - group: pile
+    mat: sand
+    cone: {a: [-1.05, 0.6, 0.0], b: [-1.05, 0.6, 0.3], r1: 0.32, r2: 0.05}
+    squash: [1, 0.8, 1]
+    noise: {amp: 0.015, freq: 10}
+    regions: *marks

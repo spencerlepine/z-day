@@ -1,0 +1,34 @@
+# Glowing crystal cluster, small, variation 2 (1x1): a low wide spray instead of a tuft, two long
+# cold pale cyan-violet crystals leaning far out east and west from a split geode lump, a short one
+# upright between them and a stub on a pebble in front; glow is static art (no light). Collides on its base.
+name: mine-deep-crystal-small-variation-2
+description: A low spray of pale cyan-violet glowing crystals leaning out of a split geode lump.
+cells: [1, 1]
+foot: [8, 13]
+box: [6, 4]
+shadow: null
+seed: 1
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.0, threshold: 0.3}}
+
+materials:
+  crystal: {ramp: mines-deep-crystal, bands: [-0.8, -0.35, 0.05, 0.55]}
+  rock:    {ramp: mines-deep-geode, bands: [-0.3, 0.2, 0.6]}
+
+groups:
+  rock: {k: 0.04}
+  c0: {k: 0.0, join: 0.0}
+  c1: {k: 0.0, join: 0.0}
+  c2: {k: 0.0, join: 0.0}
+  c3: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: rock, mat: rock, ellipsoid: {c: [-0.04, 0.08, 0.0], r: [0.3, 0.2, 0.1]}, noise: {amp: 0.025, freq: 8, seed: 4}}
+  - {group: rock, mat: rock, ellipsoid: {c: [0.2, -0.02, 0.0], r: [0.12, 0.1, 0.06]}, noise: {amp: 0.015, freq: 9, seed: 5}}
+  - {group: c0, mat: crystal, rot: [58, 30, 0], box: {c: [-0.18, 0.042, 0.132], half: [0.06, 0.048, 0.137], radius: 0.009}}
+  - {group: c0, mat: crystal, cone: {a: [-0.272, -0.011, 0.198], b: [-0.388, -0.078, 0.283], r1: 0.057, r2: 0.012}}
+  - {group: c1, mat: crystal, rot: [-56, 60, 8], box: {c: [0.106, 0.196, 0.128], half: [0.055, 0.044, 0.124], radius: 0.008}}
+  - {group: c1, mat: crystal, cone: {a: [0.138, 0.284, 0.191], b: [0.18, 0.397, 0.27], r1: 0.052, r2: 0.012}}
+  - {group: c2, mat: crystal, rot: [0, 45, 12], box: {c: [-0.014, 0.154, 0.165], half: [0.05, 0.04, 0.098], radius: 0.007}}
+  - {group: c2, mat: crystal, cone: {a: [-0.027, 0.167, 0.251], b: [-0.044, 0.184, 0.363], r1: 0.048, r2: 0.012}}
+  - {group: c3, mat: crystal, rot: [-20, 15, -20], box: {c: [0.241, -0.033, 0.076], half: [0.03, 0.024, 0.052], radius: 0.004}}
+  - {group: c3, mat: crystal, cone: {a: [0.259, -0.044, 0.117], b: [0.284, -0.06, 0.171], r1: 0.028, r2: 0.012}}

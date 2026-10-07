@@ -1,0 +1,82 @@
+# The mine cage, crashed (2x2): the cage came down the shaft with its rope cut and lies buckled at the
+# bottom — the whole car slewed and tipped, the frame crushed to two-thirds its height, the west posts
+# bowed, the roof caved in and slanting down into the car, the back mesh torn open, the hoist rope
+# fallen on it in loose coils, the front gate torn off and lying flat in front, rock fallen with it.
+# Instances: the floor and torn back mesh, the crushed frame and roof, the gate on the floor.
+# Collides on its footprint.
+name: mine-cage-crashed
+description: The mine cage crashed at the shaft bottom, buckled and tipped, its roof caved in, the hoist rope fallen on it and the gate torn off in front.
+cells: [2, 2]
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  frame: {ramp: mine-cart-paint, bands: [-0.4, 0.1, 0.6]}
+  rust:  {ramp: lamp_post_rust, bands: [-0.3, 0.2, 0.7], priority: 2}
+  plate: {ramp: cabin-iron, bands: [-0.4, 0.1, 0.6]}
+  roof:  {ramp: mine-cart-paint, bands: [-0.6, -0.2, 0.3]}
+  mesh:  {ramp: chain-link-steel, bands: [-0.3, 0.2, 0.7], cutout: "(px % 3 != 0) & (py % 3 != 0)"}
+  torn:  {ramp: chain-link-steel, bands: [-0.3, 0.2, 0.7], cutout: "px > -1"}
+  cable: {ramp: chain-link-steel, bands: [-0.5, 0.0, 0.5], priority: 2}
+  rock:  {ramp: stone_dark, bands: [-0.3, 0.15, 0.6]}
+
+instances:
+  # the floor plate and the back mesh, torn open at the east
+  - foot: [16, 27]
+    box: null
+    shadow: {rx: 14, ry: 3, dy: -3}
+    seed: 1
+    tilt: [5, 0]
+    pivot: [0, 0.35]
+    groups:
+      floor: {k: 0.0}
+      back: {k: 0.0, join: 0.0}
+    parts:
+      - {group: floor, mat: plate, rot: [0, 6, 0], box: {c: [0, 0.35, 0.05], half: [0.7, 0.34, 0.04]}, regions: [{where: "np.sin(x * 40) * np.sin(y * 40) > 0.6", mat: rust}]}
+      - group: back
+        mat: mesh
+        rot: [0, 6, 0]
+        box: {c: [0, 0.65, 0.5], half: [0.66, 0.015, 0.44]}
+        regions: [{where: "((x - 0.25) ** 2 / 0.09 + (z - 0.55) ** 2 / 0.06) < 1", mat: torn}]
+  # the crushed frame, the caved roof and the rope fallen on it
+  - foot: [16, 27]
+    box: [26, 8]
+    seed: 2
+    tilt: [5, 0]
+    pivot: [0, 0.35]
+    groups:
+      frame: {k: 0.0}
+      sides: {k: 0.0, join: 0.0}
+      roof: {k: 0.0, join: 0.0}
+      cable: {k: 0.0, join: 0.0}
+    parts:
+      # posts: the west pair bowed in, the east pair kinked
+      - {group: frame, mat: frame, rot: [0, 6, 0], cone: {a: [-0.68, 0.0, 0.0], b: [-0.56, 0.0, 0.5], r1: 0.05, r2: 0.05}}
+      - {group: frame, mat: frame, rot: [0, 6, 0], cone: {a: [-0.56, 0.0, 0.5], b: [-0.66, 0.0, 0.98], r1: 0.05, r2: 0.05}, regions: [{where: "z > 0.8", mat: rust}]}
+      - {group: frame, mat: frame, rot: [0, 6, 0], cone: {a: [0.68, 0.0, 0.0], b: [0.7, 0.0, 0.62], r1: 0.05, r2: 0.05}}
+      - {group: frame, mat: frame, rot: [0, 6, 0], cone: {a: [0.7, 0.0, 0.62], b: [0.6, 0.0, 0.92], r1: 0.05, r2: 0.05}}
+      - {group: frame, mat: frame, rot: [0, 6, 0], cone: {a: [-0.68, 0.66, 0.0], b: [-0.6, 0.66, 0.96], r1: 0.045, r2: 0.045}}
+      - {group: frame, mat: frame, rot: [0, 6, 0], cone: {a: [0.68, 0.66, 0.0], b: [0.66, 0.66, 0.98], r1: 0.045, r2: 0.045}}
+      - {group: frame, mat: frame, rot: [0, 6, 0], box: {c: [0, 0.02, 0.1], half: [0.7, 0.04, 0.04]}, regions: [{where: "np.sin(x * 30) > 0.9", mat: rust}]}
+      - {group: frame, mat: frame, rot: [0, 6, 0], box: {c: [0.68, 0.33, 0.1], half: [0.04, 0.32, 0.04]}}
+      - {group: sides, mat: mesh, rot: [0, 6, 0], box: {c: [0.68, 0.33, 0.48], half: [0.012, 0.3, 0.4]}}
+      # the roof caved in, slanting down into the car from the back
+      - {group: roof, mat: roof, rot: [6, 6, 22], box: {c: [0.02, 0.36, 0.8], half: [0.72, 0.38, 0.03], radius: 0.01}, regions: [{where: "abs(abs(x) - 0.68) < 0.04", mat: rust}]}
+      - {group: roof, mat: frame, rot: [-10, 6, 0], box: {c: [-0.05, 0.0, 0.88], half: [0.66, 0.045, 0.045]}, regions: [{where: "x > 0.35", mat: rust}]}
+      # the cut hoist rope fallen on top in loose coils
+      - {group: cable, mat: cable, ellipsoid: {c: [0.15, 0.45, 1.02], r: [0.3, 0.2, 0.04]}}
+      - {group: cable, mat: cable, op: subtract, ellipsoid: {c: [0.15, 0.45, 1.02], r: [0.22, 0.13, 0.2]}}
+      - {group: cable, mat: cable, ellipsoid: {c: [-0.2, 0.4, 0.98], r: [0.24, 0.17, 0.035]}}
+      - {group: cable, mat: cable, op: subtract, ellipsoid: {c: [-0.2, 0.4, 0.98], r: [0.17, 0.11, 0.2]}}
+  # the front gate torn off, lying flat in front, and the rock that came down with the car
+  - foot: [16, 30]
+    box: null
+    seed: 3
+    groups:
+      gate: {k: 0.0}
+      rocks: {k: 0.0, join: 0.0}
+    parts:
+      - {group: gate, mat: mesh, rot: [0, -8, 0], box: {c: [-0.2, 0.08, 0.025], half: [0.42, 0.13, 0.012]}}
+      - {group: gate, mat: frame, rot: [0, -8, 0], box: {c: [-0.2, 0.2, 0.03], half: [0.42, 0.025, 0.02]}}
+      - {group: gate, mat: frame, rot: [0, -8, 0], box: {c: [-0.2, -0.04, 0.03], half: [0.42, 0.025, 0.02]}}
+      - {group: rocks, mat: rock, ellipsoid: {c: [0.55, 0.12, 0.08], r: [0.13, 0.1, 0.09]}, noise: {amp: 0.02, freq: 9, seed: 4}}
+      - {group: rocks, mat: rock, ellipsoid: {c: [0.78, 0.18, 0.06], r: [0.09, 0.08, 0.07]}, noise: {amp: 0.02, freq: 9, seed: 5}}

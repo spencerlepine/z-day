@@ -1,0 +1,18 @@
+# Mines family (Vesper Mine No. 2 headframe yard): the hoist house, the engine house that wound the cage. Rusted corrugated
+# iron walls under a dull galvanized tin side gable, a tall riveted boiler stack at the back, a row of high windows, a roof
+# ventilator on the ridge, and the rope slot high on the west end where the hoist cable ran out to the headframe.
+name: mines-hoist-house
+description: Corrugated-iron hoist house, 4x3, galvanized tin side gable, tall boiler stack, high windows, ridge ventilator, steel door.
+footprint: [4, 3]
+heights: [1, 2]
+entry: enter
+seed: 3207
+materials: {wall: mines_corr_rust, roof: roof_tin_dull, trim: trim_galv, door: door_metal}
+roof: {type: gable, ridge: x, pitch: 0.45, overhang: 2}
+door: {x: 35, w: 10, h: 14}
+windows: {spacing: 14, w: 8, h: 6, z: 8, walls: [south, east, west], state: {intact: 2, broken: 2}}
+features:
+  - {type: window, wall: west, x: center, z: 22, w: 6, h: 3, state: empty}
+  - {type: chimney, x: 48, y: 30, w: 6, d: 6, h: 34, mat: pipe_rust}
+  - {type: turbine_vent, x: 22, y: 22, r: 3, h: 2}
+  - {type: weather, kind: rust_streaks}

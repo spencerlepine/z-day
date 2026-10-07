@@ -1,0 +1,13 @@
+# Derailed locomotive, east-west: locomotive-horizontal jumped the rails, bogies dug into the ballast
+# (`sink`), leaning away from the camera about its north edge (`tilt` roll 14) with the nose pitched
+# down (pitch -3). Paint scraped and rust-streaked, cab glass smashed. Same origin and collider.
+name: locomotive-derailed-horizontal
+description: A derailed diesel locomotive, east-west, nose-down and leaning off the track, scraped and rusting.
+cells: [10, 4]
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+materials:
+  door:    {ramp: lamp_post_rust, bands: [-0.3, 0.1, 0.6], priority: 1.4}
+  glass:   {ramp: campfire-char, bands: [-0.3, 0.2, 0.7], priority: 2}
+  hood:    {ramp: train-loco-body, bands: [-0.1, 0.3, 0.8]}
+instances:
+  - {include: locomotive-horizontal.object.yaml, foot: [80, 62], seed: 4, tilt: [-3, 14], pivot: [0, 1.8], sink: 0.32, box: [150, 18]}

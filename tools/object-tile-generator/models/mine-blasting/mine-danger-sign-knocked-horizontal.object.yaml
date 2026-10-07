@@ -1,0 +1,33 @@
+# A knocked-over warning sign (2x1): `mine-danger-sign-post` snapped off at its foot and lying east-west
+# on the tunnel floor, the red and white diamond explosives plate face up at its east end, scuffed.
+# Walked over (`box: null`).
+name: mine-danger-sign-knocked-horizontal
+description: A red and white diamond explosives warning sign knocked flat on the floor, post and all. Walkable.
+cells: [2, 1]
+foot: [16, 13]
+box: null
+shadow: null
+seed: 1
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+materials:
+  timber: {ramp: conifer_bark, bands: [-0.3, 0.2, 0.7]}
+  break:  {ramp: cut_wood, bands: [-0.3, 0.4], priority: 2}
+  white:  {ramp: traffic-cone-band, bands: [-0.3, 0.0, 0.3]}
+  red:    {ramp: fire-hydrant-red, bands: [-0.3, 0.2, 0.7], priority: 2}
+  burst:  {ramp: campfire-char, bands: [-0.3, 0.2, 0.7], priority: 3}
+
+groups:
+  post: {k: 0.0}
+  plate: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: post, mat: timber, rot: [0, 6, 0], box: {c: [-0.3, 0.3, 0.045], half: [0.56, 0.045, 0.045]}, noise: {amp: 0.006, freq: 10}, regions: [{where: "x < -0.82", mat: break}]}
+  - group: plate
+    mat: white
+    rot: [0, 45, 0]
+    box: {c: [0.52, 0.38, 0.03], half: [0.27, 0.27, 0.014], radius: 0.01}
+    regions:
+      - {where: "(abs(x - 0.52) + abs(y - 0.38)) > 0.31", mat: red}
+      - {where: "(abs(x - 0.52) + abs(y - 0.38)) < 0.17", mat: red}
+      - {where: "(abs(x - 0.52) + abs(y - 0.38)) < 0.06", mat: burst}

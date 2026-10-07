@@ -1,0 +1,44 @@
+# A pyramid of powder kegs (2x2, footprint the bottom row): six of `mine-powder-keg`'s small iron-hooped
+# black powder kegs (`include`d) stood on end and stacked three, two, one, each course resting on the
+# heads of the one below, the top keg turned a little. Collides on its footprint.
+name: mine-powder-keg-stack
+description: Six iron-hooped black powder kegs stood on end and stacked in a three-two-one pyramid.
+cells: [2, 2]
+collider: bbox
+seed: 1
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+instances:
+  - include: mine-powder-keg.object.yaml
+    foot: [8.5, 29.00]
+    box: [8, 6]
+    shadow: {rx: 4.5, ry: 2, dy: -2}
+  - include: mine-powder-keg.object.yaml
+    foot: [16, 29.01]
+    box: [8, 6]
+    shadow: {rx: 4.5, ry: 2, dy: -2}
+    turn: 120
+    pivot: [0, 0.3]
+  - include: mine-powder-keg.object.yaml
+    foot: [23.5, 29.02]
+    box: [8, 6]
+    shadow: {rx: 4.5, ry: 2, dy: -2}
+  - include: mine-powder-keg.object.yaml
+    foot: [12.25, 29.03]
+    sink: -0.455
+    box: null
+    shadow: null
+    turn: 120
+    pivot: [0, 0.3]
+  - include: mine-powder-keg.object.yaml
+    foot: [19.75, 29.04]
+    sink: -0.455
+    box: null
+    shadow: null
+  - include: mine-powder-keg.object.yaml
+    foot: [16, 29.05]
+    sink: -0.910
+    box: null
+    shadow: null
+    turn: 40
+    pivot: [0, 0.3]

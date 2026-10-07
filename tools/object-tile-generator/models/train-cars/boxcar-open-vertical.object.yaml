@@ -1,0 +1,30 @@
+# Abandoned boxcar with its door open, north-south: boxcar-open-horizontal's two instances (the car and
+# the rolled-back door panel) spun `turn: -90` about `pivot: [2.0, 2.9]`; the open door faces west.
+name: boxcar-open-vertical
+description: An abandoned brown-maroon boxcar, north-south, its sliding door rolled open on a dark empty hold.
+cells: [3, 8]
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+materials:
+  roof:    {ramp: lamp_post_rust, bands: [-0.3, 0.1, 0.6]}
+  walk:    {ramp: campfire-char, bands: [-0.3, 0.2, 0.7], priority: 2}
+  door:    {ramp: haunted-crypt-hole, bands: [-0.3, 0.6], priority: 1.6}
+  slide:   {ramp: train-boxcar-paint, bands: [-0.1, 0.4, 0.9]}
+  handle:  {ramp: train-bogie, bands: [-0.3, 0.2, 0.7], priority: 2}
+  srust:   {ramp: lamp_post_rust, bands: [-0.3, 0.1, 0.6], priority: 1.7}
+instances:
+  - {include: boxcar-horizontal.object.yaml, foot: [24, 126], seed: 5, turn: -90, pivot: [2.0, 2.9], box: [29, 88], shadow: {rx: 14, ry: 44, dy: -44}}
+  - foot: [24, 126]
+    seed: 5
+    turn: -90
+    pivot: [2.0, 2.9]
+    box: null
+    shadow: null
+    groups: {slide: {k: 0.0}, trim: {k: 0.0, join: 0.0}}
+    parts:
+      - name: door-panel
+        group: slide
+        mat: slide
+        box: {c: [1.72, -0.04, 1.5], half: [0.86, 0.035, 0.76]}
+        regions:
+          - {where: "(z < 1.0) & (x > 2.1)", mat: srust}
+      - {group: trim, mat: handle, box: {c: [1.0, -0.08, 1.45], half: [0.04, 0.03, 0.25]}}

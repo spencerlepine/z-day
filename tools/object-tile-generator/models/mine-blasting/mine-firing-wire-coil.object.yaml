@@ -1,0 +1,30 @@
+# A coil of firing wire (1x1): a loose flat coil of red blasting cable dropped on the tunnel floor,
+# a foreshortened ring of wound turns round an open middle, the free end snaking off east with bared
+# copper at its tip. Walked over (`box: null`).
+name: mine-firing-wire-coil
+description: A loose flat coil of red blasting cable on the floor, its free end snaking off with bared copper. Walkable.
+cells: [1, 1]
+foot: [8, 13]
+box: null
+shadow: null
+seed: 1
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  wire:  {ramp: comms-wire, bands: [-0.1, 0.5]}
+  ridge: {ramp: comms-wire, bands: [9, 9], priority: 2}
+  cu:    {ramp: church-brass, bands: [-0.6, 0.0, 0.4], priority: 3}
+
+groups:
+  coil: {k: 0.01}
+  tail: {k: 0.01, join: 0.0}
+
+parts:
+  - group: coil
+    mat: wire
+    ellipsoid: {c: [-0.06, 0.42, 0.04], r: [0.36, 0.36, 0.04]}
+    noise: {amp: 0.004, freq: 20}
+    regions: [{where: "np.abs(np.sqrt(((x + 0.06))**2 + (y - 0.42)**2) % 0.075 - 0.0375) < 0.012", mat: ridge}]
+  - {group: coil, mat: wire, op: subtract, ellipsoid: {c: [-0.06, 0.42, 0.06], r: [0.2, 0.2, 0.08]}}
+  - {group: tail, mat: wire, cone: {a: [0.2, 0.18, 0.03], b: [0.28, 0.04, 0.02], r1: 0.024, r2: 0.024}}
+  - {group: tail, mat: wire, cone: {a: [0.28, 0.04, 0.02], b: [0.42, 0.1, 0.02], r1: 0.024, r2: 0.024}, regions: [{where: "x > 0.35", mat: cu}]}

@@ -1,0 +1,44 @@
+# A track switch stand (1x1): the squat cast-iron lever stand bolted to two long headblock ties beside
+# the points, a short mast carrying the faded red target disc that shows which way the switch is
+# thrown, and the throw lever folded down along the ties. A stub of rail runs past in front.
+# Collides on the stand only.
+name: switch-stand
+description: A track switch lever stand with a faded red target disc on a short mast and a throw lever.
+cells: [1, 1]
+foot: [8, 14]
+box: [6, 4]
+shadow: {rx: 5, ry: 1.5, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.4, threshold: 0.3}}
+
+materials:
+  tie:   {ramp: telephone-pole-creosote, bands: [-0.4, 0.05, 0.6]}
+  rail:  {ramp: lamp_post_rust, bands: [-0.4, 0.05, 0.6]}
+  head:  {ramp: chain-link-steel, bands: [-0.4, 0.05, 0.6], priority: 1.3}
+  iron:  {ramp: cabin-iron, bands: [-0.4, 0.05, 0.6]}
+  red:   {ramp: fire-hydrant-red, bands: [-0.9, -0.4, 0.3]}
+  white: {ramp: traffic-cone-band, bands: [-0.9, -0.4, 0.3], priority: 1.5}
+
+groups:
+  ties: {k: 0.0}
+  rail: {k: 0.0, join: 0.0}
+  stand: {k: 0.02, join: 0.0}
+  lever: {k: 0.0, join: 0.0}
+  disc: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: ties, mat: tie, box: {c: [0, 0.22, 0.03], half: [0.4, 0.07, 0.03], radius: 0.01}}
+  - {group: ties, mat: tie, box: {c: [0, 0.48, 0.03], half: [0.4, 0.07, 0.03], radius: 0.01}}
+  - {group: rail, mat: rail, box: {c: [0, 0.05, 0.04], half: [0.4, 0.035, 0.04]}, regions: [{where: "z > 0.06", mat: head}]}
+  # the stand body and mast
+  - {group: stand, mat: iron, box: {c: [0.04, 0.36, 0.14], half: [0.13, 0.11, 0.1], radius: 0.02}}
+  - {group: stand, mat: iron, cone: {a: [0.04, 0.36, 0.22], b: [0.04, 0.36, 0.42], r1: 0.04, r2: 0.035}}
+  # target disc facing south, faded red face in an iron rim
+  - group: disc
+    mat: red
+    cone: {a: [0.04, 0.34, 0.5], b: [0.04, 0.36, 0.5], r1: 0.15, r2: 0.15}
+    regions:
+      - {where: "np.sqrt((x - 0.04)**2 + (z - 0.5)**2) > 0.125", mat: iron}
+  # throw lever folded down along the ties, its handle latched at the east end
+  - {group: lever, mat: iron, cone: {a: [0.14, 0.3, 0.18], b: [0.36, 0.3, 0.08], r1: 0.03, r2: 0.03}}
+  - {group: lever, mat: iron, box: {c: [0.36, 0.3, 0.07], half: [0.04, 0.05, 0.04]}}

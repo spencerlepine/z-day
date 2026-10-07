@@ -1,0 +1,18 @@
+# The miner's footlocker rifled (1x1): station-furniture's footlocker-rifled re-dressed as
+# mine-footlocker-pine: the pine lid flung back, the hasp pried off, a red flannel shirt hanging over
+# the rim and papers dumped on the floor. Same footprint and collider.
+name: mine-footlocker-pine-rifled
+description: The pine miner's trunk pried open, the lid flung back, a red flannel shirt over the rim, papers dumped.
+cells: [1, 1]
+render: {margin: 1, depth_jump: 0.08, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  wood:    {ramp: cabin-pine, bands: [-0.3, 0.15, 0.6]}
+  lid:     {ramp: cabin-pine, bands: [-0.6, -0.1, 0.4], priority: 2}
+  stencil: {ramp: sign-trailhead-paper, bands: [-0.6, -0.2, 0.3], priority: 2}
+  steel:   {ramp: cabin-iron, bands: [-0.5, 0.0, 0.5], priority: 3}
+  shirt:   {ramp: cabin-plaid, bands: [-0.3, 0.2, 0.7], priority: 3}
+
+instances:
+  - include: ../station-furniture/footlocker-rifled.object.yaml
+    foot: [8, 15]

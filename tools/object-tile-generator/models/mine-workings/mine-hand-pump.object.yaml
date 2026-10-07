@@ -1,0 +1,43 @@
+# A hand-crank piston water pump (1x2): the sump pump of a wet drift — a cast-iron pitcher pump on a
+# short standpipe bolted to a timber sill over the sump, its long iron handle cocked up, a spout to the
+# east and a canvas hose run off it and coiled on the floor. Collides on its foot.
+name: mine-hand-pump
+description: A cast-iron hand piston pump on a timber sill over the sump, its long handle cocked up and a canvas hose coiled off its spout.
+cells: [1, 2]
+foot: [8, 29]
+box: [10, 6]
+shadow: {rx: 6, ry: 2, dy: -2}
+seed: 1
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+materials:
+  wood:  {ramp: conifer_bark, bands: [-0.3, 0.15, 0.6]}
+  iron:  {ramp: cabin-iron, bands: [-0.5, 0.0, 0.5]}
+  rust:  {ramp: lamp_post_rust, bands: [-0.3, 0.2, 0.7], priority: 2}
+  hose:  {ramp: cabin-burlap, bands: [-0.4, 0.05, 0.5], priority: 2}
+  water: {ramp: puddle_water, bands: [-0.5, 0.0, 0.6], priority: 2}
+  dark:  {ramp: grave-pit, bands: [9, 9]}
+
+groups:
+  sill: {k: 0.0}
+  pump: {k: 0.02, join: 0.0}
+  handle: {k: 0.0, join: 0.0}
+  hose: {k: 0.0, join: 0.0}
+
+parts:
+  # the sump: wet dark mouth and the timber sill across it
+  - {group: sill, mat: dark, ellipsoid: {c: [-0.08, 0.42, 0.0], r: [0.28, 0.24, 0.01]}}
+  - {group: sill, mat: wood, box: {c: [-0.06, 0.35, 0.05], half: [0.36, 0.1, 0.05]}}
+  - {group: sill, mat: water, ellipsoid: {c: [-0.18, 0.52, 0.004], r: [0.1, 0.08, 0.006]}}
+  # the standpipe and the pump barrel, its cap and the spout
+  - {group: pump, mat: rust, cone: {a: [-0.06, 0.35, 0.1], b: [-0.06, 0.35, 0.5], r1: 0.05, r2: 0.05}}
+  - {group: pump, mat: iron, cone: {a: [-0.06, 0.35, 0.5], b: [-0.06, 0.35, 0.92], r1: 0.1, r2: 0.09}, regions: [{where: "abs(z - 0.62) < 0.025", mat: rust}]}
+  - {group: pump, mat: iron, ellipsoid: {c: [-0.06, 0.35, 0.96], r: [0.11, 0.11, 0.04]}}
+  - {group: pump, mat: iron, cone: {a: [0.02, 0.33, 0.7], b: [0.22, 0.3, 0.64], r1: 0.04, r2: 0.035}}
+  # the long handle cocked up to the west on its fulcrum link
+  - {group: handle, mat: iron, box: {c: [-0.06, 0.35, 1.04], half: [0.02, 0.02, 0.07]}}
+  - {group: handle, mat: rust, cone: {a: [0.08, 0.35, 1.0], b: [-0.32, 0.33, 1.42], r1: 0.03, r2: 0.025}}
+  # the hose off the spout, down and coiled on the floor
+  - {group: hose, mat: hose, cone: {a: [0.22, 0.3, 0.62], b: [0.3, 0.22, 0.1], r1: 0.035, r2: 0.035}}
+  - {group: hose, mat: hose, ellipsoid: {c: [0.16, 0.06, 0.04], r: [0.2, 0.13, 0.04]}}
+  - {group: hose, mat: hose, op: subtract, ellipsoid: {c: [0.16, 0.06, 0.04], r: [0.12, 0.07, 0.2]}}

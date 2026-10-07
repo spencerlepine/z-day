@@ -1,0 +1,46 @@
+# A fallen headframe sheave wheel (2x2): the great spoked iron pulley that carried the hoist rope
+# over the top of the headframe, dropped into the yard when the frame was stripped, lying flat in the
+# dirt (a foreshortened ring), one side propped on a sleeper, its grooved rim rusted, six spokes to
+# a heavy hub with the snapped-off axle stub. Collides on its footprint.
+name: mine-sheave-wheel-fallen
+description: The headframe's great spoked iron sheave wheel lying fallen in the dirt, propped on a sleeper, rusted, its axle snapped off.
+cells: [2, 2]
+foot: [16, 29]
+box: [28, 14]
+shadow: {rx: 14, ry: 6, dy: -8}
+seed: 1
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+tilt: [0, 10]
+pivot: [0, 0.9]
+
+materials:
+  rim:  {ramp: lamp_post_rust, bands: [-0.3, 0.15, 0.6]}
+  iron: {ramp: train-bogie, bands: [-0.3, 0.15, 0.6]}
+  groove: {ramp: cabin-iron, bands: [-0.3, 0.15, 0.6], priority: 2}
+  tie:  {ramp: mines-yard-tie, bands: [-0.1, 0.5]}
+
+groups:
+  prop: {k: 0.0}
+  rim: {k: 0.0, join: 0.0}
+  spokes: {k: 0.0, join: 0.0}
+  hub: {k: 0.0, join: 0.0}
+
+parts:
+  # the sleeper it is propped on, along the north side
+  - {group: prop, mat: tie, box: {c: [0.0, 1.55, 0.06], half: [0.6, 0.08, 0.06], radius: 0.01}}
+  # the rim: a flat ring with a groove round its top face
+  - group: rim
+    mat: rim
+    ellipsoid: {c: [0, 0.9, 0.1], r: [0.84, 0.84, 0.09]}
+    squash: [1, 1, 1]
+    regions: [{where: "np.abs(np.sqrt(x**2 + (y - 0.9)**2) - 0.77) < 0.025", mat: groove}]
+  - {group: rim, mat: rim, op: subtract, ellipsoid: {c: [0, 0.9, 0.1], r: [0.7, 0.7, 0.3]}}
+  - {group: spokes, mat: iron, cone: {a: [0.126, 0.934, 0.1], b: [0.695, 1.086, 0.1], r1: 0.05, r2: 0.04}}
+  - {group: spokes, mat: iron, cone: {a: [0.034, 1.026, 0.1], b: [0.186, 1.595, 0.1], r1: 0.05, r2: 0.04}}
+  - {group: spokes, mat: iron, cone: {a: [-0.092, 0.992, 0.1], b: [-0.509, 1.409, 0.1], r1: 0.05, r2: 0.04}}
+  - {group: spokes, mat: iron, cone: {a: [-0.126, 0.866, 0.1], b: [-0.695, 0.714, 0.1], r1: 0.05, r2: 0.04}}
+  - {group: spokes, mat: iron, cone: {a: [-0.034, 0.774, 0.1], b: [-0.186, 0.205, 0.1], r1: 0.05, r2: 0.04}}
+  - {group: spokes, mat: iron, cone: {a: [0.092, 0.808, 0.1], b: [0.509, 0.391, 0.1], r1: 0.05, r2: 0.04}}
+  # the hub and the snapped axle stub
+  - {group: hub, mat: iron, cone: {a: [0, 0.9, 0.04], b: [0, 0.9, 0.18], r1: 0.15, r2: 0.15}}
+  - {group: hub, mat: rim, cone: {a: [0, 0.9, 0.18], b: [0, 0.9, 0.34], r1: 0.07, r2: 0.07}, regions: [{where: "z > 0.36", mat: groove}]}

@@ -1,0 +1,139 @@
+# A shipping container lying north-south (2x3) with its cargo doors swung wide open: the south end
+# (the one face the 35° camera sees) is a dark mouth onto the hold, cartons stacked on one side,
+# burlap sacks slumped on the other, one carton tumbled out over the sill. The two leaves stand
+# folded back alongside the walls. Same body, cells, foot and box as models/containers/vertical-rust
+# (redrawn here as a shell of walls round the hold, with the doors as new parts).
+name: container-doors-open-vertical
+description: A rusty shipping container lying north-south, its cargo doors swung open on a dark hold of cartons and sacks.
+cells: [2, 3]
+foot: [16, 45]
+box: [18, 26]
+shadow: {rx: 10, ry: 13, dy: -13}
+seed: 3
+render: {depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  paint: {ramp: shipping-container-rust, bands: [-0.3, 0.05, 0.6]}
+  rib:   {ramp: shipping-container-rust, bands: [0.05, 0.5, 0.95]}
+  frame: {ramp: shipping-container-rust, bands: [0.3, 0.95, 0.99], priority: 2}
+  rust:  {ramp: shipping-container-rust, bands: [0.3, 0.95, 0.99], priority: 1.5}
+  bar:   {ramp: dead_wood, bands: [0.1, 0.5, 0.95], priority: 3}
+  hold:  {ramp: grave-pit, bands: [0.2, 0.7]}
+  carton: {ramp: loot-cardboard-kraft, bands: [0.2, 0.8, 0.99]}
+  carton-lit: {ramp: loot-cardboard-kraft, bands: [-0.3, 0.2, 0.7]}
+  sack:  {ramp: cabin-burlap, bands: [0.3, 0.85, 0.99]}
+  tape:  {ramp: sign-trailhead-paper, bands: [0.2, 0.8, 0.99], priority: 2}
+
+groups:
+  body: {k: 0.0}
+  doors: {k: 0.0, join: 0.0}
+  cargo: {k: 0.0, join: 0.0}
+
+parts:
+  # the body is a shell of walls (not a solid with the hold subtracted), so the cargo inside is
+  # the nearest part and keeps its own materials
+  - name: floor
+    group: body
+    mat: paint
+    box: {c: [0, 1.4, 0.045], half: [0.6, 1.4, 0.045], radius: 0.01}
+    regions:
+      - {where: "(z > 1.27) & (np.sin(y * 22) > 0.4)", mat: rib}
+      - {where: "(z > 1.27) & (np.sin(y * 2.7 + 0.3) * np.sin(x * 4.4 + 1.0) > 0.5)", mat: rust}
+      - {where: "abs(x) > 0.53", mat: frame}
+      - {where: "(z > 1.21) & (y < 0.08)", mat: frame}
+      - {where: "(z > 1.21) & (y > 2.72)", mat: frame}
+      - {where: "z < 0.09", mat: frame}
+      # the open hold: every face inside the door frame
+      - {where: "(abs(x) < 0.555) & (y > 0.005) & (z > 0.085) & (z < 1.215)", mat: hold}
+  - name: roof
+    group: body
+    mat: paint
+    box: {c: [0, 1.4, 1.255], half: [0.6, 1.4, 0.045], radius: 0.01}
+    regions:
+      - {where: "(z > 1.27) & (np.sin(y * 22) > 0.4)", mat: rib}
+      - {where: "(z > 1.27) & (np.sin(y * 2.7 + 0.3) * np.sin(x * 4.4 + 1.0) > 0.5)", mat: rust}
+      - {where: "abs(x) > 0.53", mat: frame}
+      - {where: "(z > 1.21) & (y < 0.08)", mat: frame}
+      - {where: "(z > 1.21) & (y > 2.72)", mat: frame}
+      - {where: "z < 0.09", mat: frame}
+      # the open hold: every face inside the door frame
+      - {where: "(abs(x) < 0.555) & (y > 0.005) & (z > 0.085) & (z < 1.215)", mat: hold}
+  - name: side-east
+    group: body
+    mat: paint
+    box: {c: [0.57, 1.4, 0.65], half: [0.03, 1.4, 0.65], radius: 0.01}
+    regions:
+      - {where: "(z > 1.27) & (np.sin(y * 22) > 0.4)", mat: rib}
+      - {where: "(z > 1.27) & (np.sin(y * 2.7 + 0.3) * np.sin(x * 4.4 + 1.0) > 0.5)", mat: rust}
+      - {where: "abs(x) > 0.53", mat: frame}
+      - {where: "(z > 1.21) & (y < 0.08)", mat: frame}
+      - {where: "(z > 1.21) & (y > 2.72)", mat: frame}
+      - {where: "z < 0.09", mat: frame}
+      # the open hold: every face inside the door frame
+      - {where: "(abs(x) < 0.555) & (y > 0.005) & (z > 0.085) & (z < 1.215)", mat: hold}
+  - name: side-west
+    group: body
+    mat: paint
+    box: {c: [-0.57, 1.4, 0.65], half: [0.03, 1.4, 0.65], radius: 0.01}
+    regions:
+      - {where: "(z > 1.27) & (np.sin(y * 22) > 0.4)", mat: rib}
+      - {where: "(z > 1.27) & (np.sin(y * 2.7 + 0.3) * np.sin(x * 4.4 + 1.0) > 0.5)", mat: rust}
+      - {where: "abs(x) > 0.53", mat: frame}
+      - {where: "(z > 1.21) & (y < 0.08)", mat: frame}
+      - {where: "(z > 1.21) & (y > 2.72)", mat: frame}
+      - {where: "z < 0.09", mat: frame}
+      # the open hold: every face inside the door frame
+      - {where: "(abs(x) < 0.555) & (y > 0.005) & (z > 0.085) & (z < 1.215)", mat: hold}
+  - name: back
+    group: body
+    mat: paint
+    box: {c: [0, 2.77, 0.65], half: [0.6, 0.03, 0.65], radius: 0.01}
+    regions:
+      - {where: "(z > 1.27) & (np.sin(y * 22) > 0.4)", mat: rib}
+      - {where: "(z > 1.27) & (np.sin(y * 2.7 + 0.3) * np.sin(x * 4.4 + 1.0) > 0.5)", mat: rust}
+      - {where: "abs(x) > 0.53", mat: frame}
+      - {where: "(z > 1.21) & (y < 0.08)", mat: frame}
+      - {where: "(z > 1.21) & (y > 2.72)", mat: frame}
+      - {where: "z < 0.09", mat: frame}
+      # the open hold: every face inside the door frame
+      - {where: "(abs(x) < 0.555) & (y > 0.005) & (z > 0.085) & (z < 1.215)", mat: hold}
+  # the two door leaves, swung right round and standing back along the side walls
+  - name: door-east
+    group: doors
+    mat: paint
+    rot: [0, -24, 0]
+    box: {c: [0.73, 0.27, 0.66], half: [0.025, 0.3, 0.6], radius: 0.01}
+    regions:
+      - {where: "(z < 0.2 + 0.08 * np.sin(y * 9.0))", mat: rust}
+      - {where: "(z > 1.2) | (z < 0.1)", mat: frame}
+  - name: door-west
+    group: doors
+    mat: paint
+    rot: [0, 24, 0]
+    box: {c: [-0.73, 0.27, 0.66], half: [0.025, 0.3, 0.6], radius: 0.01}
+    regions:
+      - {where: "(z < 0.24 + 0.08 * np.sin(y * 7.0 + 1.0))", mat: rust}
+      - {where: "(z > 1.2) | (z < 0.1)", mat: frame}
+  - {name: bar-east, group: doors, mat: bar, cone: {a: [0.86, 0.5, 0.12], b: [0.86, 0.5, 1.18], r1: 0.03, r2: 0.03}}
+  - {name: bar-west, group: doors, mat: bar, cone: {a: [-0.86, 0.5, 0.12], b: [-0.86, 0.5, 1.18], r1: 0.03, r2: 0.03}}
+
+  # cargo, in the hold's shade (dark-shifted bands): cartons stacked up the west side, sacks
+  # slumped on the east, one carton tumbled out over the sill
+  - name: carton-1
+    group: cargo
+    mat: carton
+    box: {c: [-0.3, 0.5, 0.29], half: [0.2, 0.2, 0.2], radius: 0.01}
+    regions: [{where: "abs(x + 0.3) < 0.03", mat: tape}]
+  - name: carton-2
+    group: cargo
+    mat: carton
+    rot: [0, 8, 0]
+    box: {c: [-0.32, 0.62, 0.66], half: [0.17, 0.17, 0.17], radius: 0.01}
+  - {name: carton-3, group: cargo, mat: carton, box: {c: [-0.05, 1.1, 0.3], half: [0.18, 0.2, 0.21], radius: 0.01}}
+  - {name: sack-1, group: cargo, mat: sack, ellipsoid: {c: [0.3, 0.55, 0.2], r: [0.2, 0.2, 0.15]}, noise: {amp: 0.02, freq: 12}}
+  - {name: sack-2, group: cargo, mat: sack, ellipsoid: {c: [0.24, 0.85, 0.38], r: [0.2, 0.2, 0.15]}, noise: {amp: 0.02, freq: 12}}
+  - name: carton-out
+    group: cargo
+    mat: carton-lit
+    rot: [0, 22, 30]
+    box: {c: [-0.2, 0.08, 0.13], half: [0.17, 0.12, 0.13], radius: 0.01}

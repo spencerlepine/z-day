@@ -1,0 +1,73 @@
+# The timber-portal adit boarded up (a mine `mine_portal` overworld door, INTACT/closed, 2x2): the same
+# squared-timber portal set in the rock face, weathered planks nailed across the opening post to post
+# (one hanging askew, black gaps between them), a red-and-white DANGER notice nailed to the boards, the
+# rails running up to the barrier. Pried open by hand it becomes `mine-portal-timber-open`. Same cells,
+# anchoring and link cell as the open frame. Walk-in (`box: null`) like `mine-adit-boarded`.
+name: mine-portal-timber-boarded
+description: The old adit's timber portal boarded up with planks, a DANGER notice nailed across them.
+cells: [2, 2]
+foot: [16, 31]
+box: null
+shadow: null
+seed: 1
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.7, threshold: 0.3}}
+
+materials:
+  rock:   {ramp: stone, bands: [-0.3, 0.2, 0.7]}
+  rock2:  {ramp: stone_dark, bands: [-0.3, 0.2, 0.7]}
+  shaft:  {ramp: oil_slick, bands: [9, 9, 9]}
+  timber: {ramp: conifer_bark, bands: [-0.3, 0.15, 0.6]}
+  end:    {ramp: cut_wood, bands: [-5, 0.5], priority: 2}
+  lag:    {ramp: dead_wood, bands: [-0.3, 0.2, 0.7], priority: 2}
+  tie:    {ramp: campfire-char, bands: [-0.3, 0.2, 0.7]}
+  plank:  {ramp: farm-fence-plank, bands: [-0.4, 0.1, 0.6], priority: 3}
+  sign:   {ramp: picket-fence-paint, bands: [-0.6, -0.2, 0.3], priority: 4}
+  red:    {ramp: fire-hydrant-red, bands: [-0.3, 0.2, 0.7], priority: 5}
+  nail:   {ramp: cabin-iron, bands: [-0.4, 0.1, 0.6], priority: 6}
+  rail:   {ramp: cabin-iron, bands: [-0.9, -0.6, -0.2], priority: 3}
+
+groups:
+  face: {k: 0.06}
+  b1: {k: 0.0, join: 0.0}
+  b2: {k: 0.0, join: 0.0}
+  hole: {k: 0.0, join: 0.0}
+  set: {k: 0.0, join: 0.0}
+  lagging: {k: 0.0, join: 0.0}
+  track: {k: 0.0, join: 0.0}
+  rails: {k: 0.0, join: 0.0}
+  boards: {k: 0.0, join: 0.0}
+  notice: {k: 0.0, join: 0.0}
+
+parts:
+  # the craggy rock face the adit is driven into
+  - {group: face, mat: rock2, box: {c: [0, 1.08, 0.62], half: [0.84, 0.2, 0.62], radius: 0.12}, noise: {amp: 0.06, freq: 4, seed: 1}}
+  - {group: face, mat: rock, ellipsoid: {c: [-0.5, 1.0, 1.2], r: [0.38, 0.22, 0.26]}, noise: {amp: 0.05, freq: 5, seed: 6}}
+  - {group: face, mat: rock, ellipsoid: {c: [0.42, 1.02, 1.26], r: [0.42, 0.2, 0.22]}, noise: {amp: 0.05, freq: 5, seed: 7}}
+  - {group: face, mat: rock2, ellipsoid: {c: [-0.66, 0.86, 0.36], r: [0.26, 0.28, 0.38]}, noise: {amp: 0.04, freq: 6, seed: 2}}
+  - {group: face, mat: rock, ellipsoid: {c: [0.68, 0.84, 0.42], r: [0.24, 0.28, 0.44]}, noise: {amp: 0.04, freq: 6, seed: 3}}
+  # loose boulders at the foot of the face
+  - {group: b1, mat: rock2, ellipsoid: {c: [-0.74, 0.5, 0.1], r: [0.14, 0.12, 0.11]}, noise: {amp: 0.02, freq: 8, seed: 4}}
+  - {group: b2, mat: rock, ellipsoid: {c: [0.78, 0.44, 0.08], r: [0.11, 0.1, 0.09]}, noise: {amp: 0.02, freq: 8, seed: 5}}
+  # the black opening, in front of the face
+  - {group: hole, mat: shaft, box: {c: [0, 0.86, 0.5], half: [0.38, 0.04, 0.5]}}
+  # the portal set: two posts and the cap
+  - {group: set, mat: timber, box: {c: [-0.45, 0.78, 0.54], half: [0.08, 0.08, 0.54]}, noise: {amp: 0.005, freq: 12}}
+  - {group: set, mat: timber, box: {c: [0.45, 0.78, 0.54], half: [0.08, 0.08, 0.54]}, noise: {amp: 0.005, freq: 12}}
+  - {group: set, mat: timber, box: {c: [0, 0.78, 1.15], half: [0.64, 0.09, 0.08]}, regions: [{where: "abs(x) > 0.6", mat: end}]}
+  # lagging boards wedged above the cap against the rock
+  - {group: lagging, mat: lag, box: {c: [-0.1, 0.86, 1.28], half: [0.5, 0.03, 0.05]}}
+  - {group: lagging, mat: lag, rot: [3, 0, 0], box: {c: [0.1, 0.88, 1.38], half: [0.44, 0.03, 0.045]}}
+  # sleepers and rails running out of the dark
+  - {group: track, mat: tie, box: {c: [0, 0.66, 0.02], half: [0.28, 0.05, 0.02]}}
+  - {group: track, mat: tie, rot: [0, 0, 4], box: {c: [0.01, 0.34, 0.02], half: [0.28, 0.05, 0.02]}}
+  - {group: track, mat: tie, box: {c: [-0.02, 0.04, 0.02], half: [0.28, 0.035, 0.02]}}
+  - {group: rails, mat: rail, box: {c: [-0.18, 0.44, 0.05], half: [0.022, 0.44, 0.025]}}
+  - {group: rails, mat: rail, box: {c: [0.18, 0.44, 0.05], half: [0.022, 0.44, 0.025]}}
+  # planks nailed across the opening, post to post, black gaps between them; one hanging askew
+  - {group: boards, mat: plank, rot: [2, 0, 0], box: {c: [0, 0.7, 0.9], half: [0.5, 0.02, 0.065]}}
+  - {group: boards, mat: plank, rot: [-16, 0, 0], box: {c: [-0.06, 0.7, 0.5], half: [0.46, 0.02, 0.06]}}
+  - {group: boards, mat: plank, rot: [1, 0, 0], box: {c: [0, 0.7, 0.16], half: [0.5, 0.02, 0.065]}}
+  # the DANGER notice: a white board with a red header band and a scrawl of black lettering, nailed on
+  - {group: notice, mat: sign, box: {c: [0.05, 0.66, 0.68], half: [0.26, 0.012, 0.17]}, regions: [{where: "z > 0.73", mat: red}, {where: "(z < 0.68) & (z > 0.6) & (abs(x - 0.05) < 0.19) & (abs(((x - 0.05) % 0.09) - 0.045) < 0.024)", mat: nail}]}
+  - {group: notice, mat: nail, box: {c: [-0.17, 0.645, 0.82], half: [0.02, 0.01, 0.02]}}
+  - {group: notice, mat: nail, box: {c: [0.27, 0.645, 0.82], half: [0.02, 0.01, 0.02]}}

@@ -1,0 +1,18 @@
+# Mines family (Vesper Mine No. 2 office row): the assay shed. A small fieldstone shed under a galvanized tin side gable,
+# a brick furnace stack at the east end (the assay furnace inside), one small window, a plank door.
+name: mines-assay-shed
+description: Fieldstone assay shed, 3x2, galvanized tin side gable, brick furnace chimney, plank door.
+footprint: [3, 2]
+heights: [1]
+entry: enter
+seed: 3205
+materials: {wall: fieldstone, roof: roof_tin, trim: trim_wood, door: door_wood}
+roof: {type: gable, ridge: x, pitch: 0.55, overhang: 2}
+door: {x: 6, w: 10, h: 13}
+features:
+  - {type: window, wall: south, x: 28, z: 5, w: 7, h: 6, state: intact, conditions: [intact]}
+  - {type: window, wall: south, x: 28, z: 5, w: 7, h: 6, state: boarded, conditions: [abandoned-1, abandoned-2, collapsed]}
+  - {type: window, wall: south, x: 28, z: 5, w: 7, h: 6, state: broken, conditions: [damaged]}
+  - {type: window, wall: west, x: center, z: 5, w: 6, h: 6, state: shuttered}
+  - {type: chimney, x: 38, y: 12, w: 6, d: 6, h: 12, mat: brick}
+  - {type: roof_scatter, kinds: [moss_patch, stain], count: 2, seed: 5, conditions: [abandoned]}

@@ -1,0 +1,44 @@
+# A stretcher with a body (2x1, walked over): a wooden pole stretcher of stained canvas set down on
+# the floor by the shaft station, a body laid on it head to the west under a yellowed sheet — head,
+# chest, hips, knees, a boot sticking out at the east end. Brought up, never carried out. No
+# collider: walked over, on the floor.
+name: mine-stretcher-body-horizontal
+description: A wooden pole stretcher on the floor, a body under a yellowed sheet laid on it, one boot sticking out.
+cells: [2, 1]
+foot: [16, 13]
+box: null
+shadow: {rx: 14, ry: 3, dy: -2}
+seed: 1
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+materials:
+  pole:   {ramp: cabin-pine, bands: [-0.3, 0.2, 0.7]}
+  canvas: {ramp: army-tent-canvas, bands: [-0.3, 0.2, 0.7]}
+  sheet:  {ramp: church-linen, bands: [-0.1, 0.35, 0.75]}
+  stain:  {ramp: church-blood, bands: [-0.3, 0.3], priority: 2}
+  boot:   {ramp: barn-leather, bands: [-0.3, 0.2, 0.7], priority: 3}
+
+groups:
+  frame: {k: 0.0}
+  body: {k: 0.05, join: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  # two long poles with handles past the canvas, short stubby feet
+  - {group: frame, mat: pole, cone: {a: [-0.92, 0.04, 0.06], b: [0.92, 0.04, 0.06], r1: 0.035, r2: 0.035}}
+  - {group: frame, mat: pole, cone: {a: [-0.92, 0.46, 0.06], b: [0.92, 0.46, 0.06], r1: 0.035, r2: 0.035}}
+  - {group: frame, mat: canvas, box: {c: [0, 0.25, 0.06], half: [0.7, 0.2, 0.012]}}
+  # the body under its sheet
+  - {group: body, mat: sheet, ellipsoid: {c: [-0.56, 0.25, 0.16], r: [0.11, 0.1, 0.1]}}
+  - {group: body, mat: sheet, ellipsoid: {c: [-0.25, 0.25, 0.15], r: [0.2, 0.17, 0.12]}}
+  - {group: body, mat: sheet, ellipsoid: {c: [0.06, 0.25, 0.12], r: [0.16, 0.15, 0.09]}}
+  - {group: body, mat: sheet, ellipsoid: {c: [0.38, 0.25, 0.11], r: [0.2, 0.14, 0.07]}}
+  - group: body
+    mat: sheet
+    box: {c: [-0.05, 0.25, 0.08], half: [0.6, 0.21, 0.02]}
+    noise: {amp: 0.01, freq: 12}
+    regions:
+      - {where: "((x + 0.22) ** 2 + (y - 0.2) ** 2 < 0.01) & (z > 0.2)", mat: stain}
+  # a boot out of the east end
+  - {group: bits, mat: boot, box: {c: [0.64, 0.2, 0.12], half: [0.05, 0.06, 0.07], radius: 0.02}}
+  - {group: bits, mat: boot, box: {c: [0.62, 0.32, 0.1], half: [0.05, 0.06, 0.05], radius: 0.02}}

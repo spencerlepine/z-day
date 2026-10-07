@@ -1,0 +1,45 @@
+# A water pipe run with a valve (2x1) east-west: a rusted drainage main laid along the tunnel floor on
+# two timber blocks, a flanged joint and capped flanged ends, a gate valve at mid-length with its hand
+# wheel flat on top (a foreshortened ellipse), a weep of water under the joint. Collides on its
+# footprint (low; nobody walks through it).
+name: mine-pipe-valve-horizontal
+description: A rusted drainage pipe laid along the mine floor on timber blocks, a gate valve with its hand wheel at mid-length.
+cells: [2, 1]
+foot: [16, 13]
+box: [28, 5]
+shadow: {rx: 14, ry: 2, dy: -2}
+seed: 1
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+materials:
+  pipe:  {ramp: lamp_post_rust, bands: [-0.4, 0.1, 0.6]}
+  iron:  {ramp: cabin-iron, bands: [-0.5, 0.0, 0.5], priority: 2}
+  wood:  {ramp: conifer_bark, bands: [-0.3, 0.15, 0.6]}
+  wheel: {ramp: mine-dynamite, bands: [-0.3, 0.2, 0.7], priority: 3}
+  water: {ramp: puddle_water, bands: [-0.5, 0.0, 0.6], priority: 2}
+
+groups:
+  blocks: {k: 0.0}
+  pipe: {k: 0.0, join: 0.0}
+  flange: {k: 0.0, join: 0.0}
+  valve: {k: 0.0, join: 0.0}
+  wheel: {k: 0.0, join: 0.0}
+  water: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: water, mat: water, ellipsoid: {c: [0.5, 0.15, 0.0], r: [0.16, 0.1, 0.008]}}
+  - {group: blocks, mat: wood, box: {c: [-0.6, 0.2, 0.04], half: [0.07, 0.16, 0.04]}}
+  - {group: blocks, mat: wood, box: {c: [0.62, 0.2, 0.04], half: [0.07, 0.16, 0.04]}}
+  # the pipe, flanged at the joint and capped at both ends
+  - {group: pipe, mat: pipe, cone: {a: [-0.82, 0.2, 0.16], b: [0.82, 0.2, 0.16], r1: 0.08, r2: 0.08}}
+  - {group: flange, mat: iron, ellipsoid: {c: [-0.86, 0.2, 0.16], r: [0.03, 0.12, 0.12]}}
+  - {group: flange, mat: iron, ellipsoid: {c: [0.86, 0.2, 0.16], r: [0.03, 0.12, 0.12]}}
+  - {group: flange, mat: iron, ellipsoid: {c: [0.45, 0.2, 0.16], r: [0.035, 0.12, 0.12]}}
+  # the gate valve, its bonnet, stem and hand wheel flat on top
+  - {group: valve, mat: iron, box: {c: [-0.1, 0.2, 0.2], half: [0.1, 0.11, 0.12], radius: 0.03}}
+  - {group: valve, mat: iron, box: {c: [-0.1, 0.2, 0.36], half: [0.06, 0.06, 0.05], radius: 0.02}}
+  - {group: valve, mat: iron, cone: {a: [-0.1, 0.2, 0.4], b: [-0.1, 0.2, 0.48], r1: 0.02, r2: 0.02}}
+  - {group: wheel, mat: wheel, ellipsoid: {c: [-0.1, 0.2, 0.48], r: [0.19, 0.17, 0.025]}}
+  - {group: wheel, mat: wheel, op: subtract, ellipsoid: {c: [-0.1, 0.2, 0.48], r: [0.12, 0.1, 0.1]}}
+  - {group: wheel, mat: wheel, box: {c: [-0.1, 0.2, 0.48], half: [0.15, 0.02, 0.015]}}
+  - {group: wheel, mat: wheel, box: {c: [-0.1, 0.2, 0.48], half: [0.02, 0.14, 0.015]}}

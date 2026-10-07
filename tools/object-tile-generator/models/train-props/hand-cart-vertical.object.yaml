@@ -1,0 +1,13 @@
+# The railway pump trolley (1x2) running north-south: hand-cart-horizontal turned -90 about the pivot
+# that brings its middle to the middle of the 1x2 footprint. Collides on its footprint.
+name: hand-cart-vertical
+description: A railway pump trolley hand-car running north-south, seesaw pump handle on an A-frame.
+cells: [1, 2]
+
+instances:
+  - include: hand-cart-horizontal.object.yaml
+    foot: [8, 30]
+    turn: -90
+    pivot: [0.275, 0.575]
+    box: [9, 16]
+    shadow: {rx: 4, ry: 7, dy: -8}

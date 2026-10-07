@@ -1,0 +1,43 @@
+# A drowned timber set (2x1): `haunted-depths-props`' collapsed timber set (`include`d unchanged: cap
+# beam down slantwise, a snapped post stump, roof rock) where the flood took the tunnel, settled into a
+# flat pool of black water (`scale` 0.8, `sink` 0.09, so the low post and the grit go under and the rest stands out
+# of the surface), loose timber floating at the pool's west end. Collides on the fallen set.
+name: mine-deep-timbers-drowned-horizontal
+description: A collapsed mine timber set and roof rock half drowned in a pool of black flood water, a loose timber afloat.
+cells: [2, 1]
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  rim:   {ramp: mines-deep-wet-rim, bands: [-9, -9]}
+  water: {ramp: mines-deep-water, bands: [-9, -9, 9]}
+  deep:  {ramp: mines-deep-water, bands: [9, 9, 9]}
+  sheen: {ramp: mines-deep-water, bands: [-9, -9, -9]}
+  wood:  {ramp: dead_wood, bands: [-0.4, 0.05, 0.6]}
+  split: {ramp: cut_wood, bands: [-5, 0.5], priority: 1.5}
+
+instances:
+  - foot: [16, 6]
+    box: null
+    shadow: null
+    seed: 3
+    groups:
+      rim: {k: 0.01}
+      water: {k: 0.01, join: 0.0}
+    parts:
+      - {group: rim, mat: rim, ellipsoid: {c: [0.0, -0.45, 0.0], r: [0.86, 0.43, 0.012]}, noise: {amp: 0.007, freq: 6, seed: 3}}
+      - group: water
+        mat: water
+        ellipsoid: {c: [0.0, -0.44, 0.025], r: [0.78, 0.36, 0.02]}
+        noise: {amp: 0.006, freq: 7, seed: 4}
+        regions:
+          - {where: "(x ** 2 / 0.36 + (y + 0.48) ** 2 / 0.06) < 1", mat: deep}
+          - {where: "(abs(y + 0.1 * x + 0.22) < 0.035) & (x > 0.35)", mat: sheen}
+  - {include: ../haunted-depths-props/timber-prop-collapsed-horizontal.object.yaml, foot: [16, 12], scale: 0.8, sink: 0.09, box: [20, 4], shadow: null}
+  # a loose squared timber afloat at the west end, a third of it showing
+  - foot: [7, 14]
+    box: null
+    shadow: null
+    sink: 0.05
+    groups: {t: {k: 0.0}}
+    parts:
+      - {group: t, mat: wood, rot: [0, 0, 24], box: {c: [0, 0.05, 0.06], half: [0.26, 0.065, 0.065], radius: 0.01}, regions: [{where: "x < -0.2", mat: split}]}

@@ -1,0 +1,39 @@
+# A dripstone column (1x2): a stalagmite and the stalactite above it grown together floor to ceiling
+# into one wet buff-grey pillar, flared and fluted at the foot, pinched to a waist where they met,
+# flaring again to the roof, ridged with old drip runs, on a ring of dark cave rock. Collides on its
+# foot. (A hanging dripstone curtain would be wall art.)
+name: mine-deep-dripstone-column
+description: A fluted dripstone column grown from floor to ceiling, pinched at the waist where stalagmite met stalactite.
+cells: [1, 2]
+foot: [8, 29]
+box: [8, 4]
+shadow: {rx: 5, ry: 1.8}
+seed: 1
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.8, threshold: 0.3}}
+
+materials:
+  drip:  {ramp: haunted-depths-dripstone, bands: [-0.3, 0.15, 0.6]}
+  ridge: {ramp: haunted-depths-dripstone, bands: [0.3, 0.75, 0.95], priority: 1}
+  wet:   {ramp: haunted-depths-dripstone, bands: [9, 9, 9], priority: 1}
+  rock:  {ramp: haunted-depths-rock, bands: [-0.3, 0.2, 0.6]}
+
+groups:
+  base: {k: 0.03}
+  col: {k: 0.08, join: 0.0}
+
+parts:
+  - {group: base, mat: rock, ellipsoid: {c: [0, 0.06, 0.0], r: [0.36, 0.2, 0.08]}, noise: {amp: 0.03, freq: 9, seed: 1}}
+  - group: col
+    mat: drip
+    cone: {a: [0, 0.06, 0.0], b: [0.01, 0.06, 0.95], r1: 0.25, r2: 0.09}
+    noise: {amp: 0.025, freq: 8, seed: 2}
+    regions: &r
+      - {where: "np.sin(np.arctan2(y - 0.06, x) * 7 + z * 2) > 0.7", mat: ridge}
+      - {where: "np.sin(np.arctan2(y - 0.06, x) * 7 + z * 2) < -0.85", mat: wet}
+  - group: col
+    mat: drip
+    cone: {a: [0.01, 0.06, 0.9], b: [0.0, 0.06, 1.8], r1: 0.09, r2: 0.23}
+    noise: {amp: 0.025, freq: 8, seed: 3}
+    regions: *r
+  - {group: col, mat: drip, cone: {a: [-0.16, 0.02, 0.0], b: [-0.1, 0.03, 0.4], r1: 0.1, r2: 0.04}, noise: {amp: 0.02, freq: 9, seed: 4}, regions: *r}
+  - {group: col, mat: drip, cone: {a: [0.18, 0.04, 0.0], b: [0.09, 0.05, 0.3], r1: 0.09, r2: 0.04}, noise: {amp: 0.02, freq: 9, seed: 5}, regions: *r}

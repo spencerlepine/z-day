@@ -1,0 +1,46 @@
+# The shift board (1x2): a pine-framed slate board on a three-legged easel by the lamp room / change
+# house door, chalked with the night shift's tallies in rows of four strokes and a slash, a chalk
+# ledge along its foot. Free-standing. Art only (no readable interaction). Collides on its legs. Base
+# for mine-shift-board-toppled-horizontal.
+name: mine-shift-board
+description: A pine-framed slate shift board on an easel, chalked with rows of tally marks, a chalk ledge at its foot.
+cells: [1, 2]
+foot: [8, 29]
+box: [12, 5]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.08, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+materials:
+  leg:    {ramp: cabin-pine, bands: [-0.6, -0.1, 0.4]}
+  frame:  {ramp: cabin-pine, bands: [-0.3, 0.2, 0.7]}
+  slate:  {ramp: mines-camp-slate, bands: [-0.3, 0.2, 0.7]}
+  chalk:  {ramp: mines-camp-chalk, bands: [-0.5, 0.0]}
+
+groups:
+  legs: {k: 0.0}
+  board: {k: 0.0, join: 0.0}
+  ledge: {k: 0.0, join: 0.0}
+
+parts:
+  # two splayed front legs and a back prop leg
+  - {group: legs, mat: leg, cone: {a: [-0.34, 0.12, 0], b: [-0.26, 0.24, 1.55], r1: 0.035, r2: 0.03}}
+  - {group: legs, mat: leg, cone: {a: [0.34, 0.12, 0], b: [0.26, 0.24, 1.55], r1: 0.035, r2: 0.03}}
+  - {group: legs, mat: leg, cone: {a: [0, 0.6, 0], b: [0, 0.28, 1.5], r1: 0.035, r2: 0.03}}
+  # the board leaning back on the legs, framed in pine
+  - group: board
+    mat: frame
+    rot: [-6, 0, 0]
+    box: {c: [0, 0.14, 1.0], half: [0.4, 0.025, 0.42], radius: 0.01}
+  - group: board
+    mat: slate
+    rot: [-6, 0, 0]
+    box: {c: [0, 0.12, 1.0], half: [0.35, 0.02, 0.37]}
+    regions:
+      # a chalked header, then rows of tallies: four strokes and a slash across
+      - {where: "(abs(z - 1.27) < 0.035) & (abs(x) < 0.26)", mat: chalk}
+      - {where: "(abs(z - 1.1) < 0.07) & (x > -0.28) & (x < 0.22) & (abs((x + 0.28) % 0.125 - 0.035) < 0.033)", mat: chalk}
+      - {where: "(abs(z - 0.92) < 0.07) & (x > -0.28) & (x < 0.28) & (abs((x + 0.28) % 0.125 - 0.035) < 0.033)", mat: chalk}
+      - {where: "(abs(z - 0.74) < 0.07) & (x > -0.28) & (x < 0.1) & (abs((x + 0.28) % 0.125 - 0.035) < 0.033)", mat: chalk}
+  - {group: ledge, mat: frame, box: {c: [0, 0.08, 0.6], half: [0.38, 0.05, 0.02]}}
+  - {group: ledge, mat: chalk, box: {c: [0.18, 0.06, 0.63], half: [0.04, 0.015, 0.012]}}

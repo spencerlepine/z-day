@@ -1,0 +1,68 @@
+# An open shaft collar (a mine `mine_shaft` overworld way down, open, 2x2): a square vertical shaft sunk in
+# the ground, framed by a collar of heavy squared timbers, a low guard rail of poles round three sides,
+# an old hand windlass on the north side with its rope run off the drum straight down the shaft. Drawn
+# up and east from the link cell (`tileWidth` / `tileHeight` 2): the link is the bottom-left cell and the
+# shaft lies across the bottom row (instance `width: 2`); the windlass stands in the top row.
+# Walk-in (`box: null`): stepping into the open (south) side of the shaft is the transition down.
+name: mine-shaft-collar-open
+description: An open square mine shaft in a timber collar, a low guard rail and a hand windlass, its rope down the hole.
+cells: [2, 2]
+foot: [16, 31]
+box: null
+shadow: null
+seed: 1
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  timber: {ramp: conifer_bark, bands: [-0.3, 0.15, 0.6]}
+  end:    {ramp: cut_wood, bands: [-5, 0.5], priority: 2}
+  shaft:  {ramp: oil_slick, bands: [9, 9, 9]}
+  wall:   {ramp: stone_dark, bands: [9, 9, 9]}
+  rail:   {ramp: dead_wood, bands: [-0.4, 0.1, 0.6], priority: 2}
+  drum:   {ramp: telephone-pole-creosote, bands: [-0.3, 0.2, 0.7], priority: 2}
+  iron:   {ramp: cabin-iron, bands: [-0.5, 0.0, 0.5], priority: 4}
+  rope:   {ramp: haunted-depths-rope, bands: [-0.8, -0.4, 0.1], priority: 3}
+  spoil:  {ramp: stone, bands: [-0.3, 0.2, 0.7]}
+
+groups:
+  collar: {k: 0.0}
+  shaft: {k: 0.0, join: 0.0}
+  guard: {k: 0.0, join: 0.0}
+  winch: {k: 0.0, join: 0.0}
+  drum: {k: 0.0, join: 0.0}
+  rope: {k: 0.0, join: 0.0}
+  cover: {k: 0.0, join: 0.0}
+  fit: {k: 0.0, join: 0.0}
+  s1: {k: 0.0, join: 0.0}
+  s2: {k: 0.0, join: 0.0}
+
+parts:
+  # the collar: four heavy squared timbers framing the shaft, ends lapped
+  - {group: collar, mat: timber, box: {c: [0, 1.52, 0.06], half: [0.74, 0.1, 0.06]}, regions: [{where: "abs(x) > 0.7", mat: end}]}
+  - {group: collar, mat: timber, box: {c: [0, 0.2, 0.06], half: [0.74, 0.1, 0.06]}, regions: [{where: "abs(x) > 0.7", mat: end}]}
+  - {group: collar, mat: timber, box: {c: [-0.64, 0.86, 0.055], half: [0.1, 0.56, 0.055]}}
+  - {group: collar, mat: timber, box: {c: [0.64, 0.86, 0.055], half: [0.1, 0.56, 0.055]}}
+  # the shaft, its far rock wall showing under the north timber
+  - {group: shaft, mat: shaft, box: {c: [0, 0.86, 0.03], half: [0.54, 0.56, 0.01]}}
+  - {group: shaft, mat: wall, box: {c: [0, 1.32, 0.045], half: [0.54, 0.1, 0.004]}}
+  # a low guard rail round the west, north and east sides: corner posts and top rails
+  - {group: guard, mat: rail, box: {c: [-0.68, 0.22, 0.24], half: [0.04, 0.04, 0.24]}}
+  - {group: guard, mat: rail, box: {c: [0.68, 0.22, 0.24], half: [0.04, 0.04, 0.24]}}
+  - {group: guard, mat: rail, box: {c: [-0.68, 1.52, 0.24], half: [0.04, 0.04, 0.24]}}
+  - {group: guard, mat: rail, box: {c: [0.68, 1.52, 0.24], half: [0.04, 0.04, 0.24]}}
+  - {group: guard, mat: rail, box: {c: [-0.68, 0.87, 0.44], half: [0.03, 0.68, 0.03]}}
+  - {group: guard, mat: rail, box: {c: [0.68, 0.87, 0.44], half: [0.03, 0.68, 0.03]}}
+  # the windlass on the north side: two uprights, the rope drum between them, a crank on the east
+  - {group: winch, mat: timber, box: {c: [-0.34, 1.8, 0.36], half: [0.055, 0.055, 0.36]}}
+  - {group: winch, mat: timber, box: {c: [0.34, 1.8, 0.36], half: [0.055, 0.055, 0.36]}}
+  - {group: winch, mat: timber, rot: [0, 0, -35], box: {c: [-0.34, 1.96, 0.24], half: [0.04, 0.04, 0.26]}}
+  - {group: winch, mat: timber, rot: [0, 0, -35], box: {c: [0.34, 1.96, 0.24], half: [0.04, 0.04, 0.26]}}
+  - {group: drum, mat: drum, cone: {a: [-0.28, 1.8, 0.62], b: [0.28, 1.8, 0.62], r1: 0.085, r2: 0.085}}
+  - {group: fit, mat: iron, box: {c: [0.44, 1.8, 0.62], half: [0.05, 0.02, 0.02]}}
+  - {group: fit, mat: iron, box: {c: [0.48, 1.74, 0.53], half: [0.02, 0.02, 0.09]}}
+  # spoil rock heaped at the collar's corners
+  - {group: s1, mat: spoil, ellipsoid: {c: [-0.84, 0.12, 0.05], r: [0.12, 0.1, 0.07]}, noise: {amp: 0.02, freq: 8, seed: 1}}
+  - {group: s2, mat: spoil, ellipsoid: {c: [0.86, 1.2, 0.05], r: [0.1, 0.12, 0.07]}, noise: {amp: 0.02, freq: 8, seed: 2}}
+  # the rope off the drum, down into the shaft
+  - {group: rope, mat: rope, cone: {a: [0.06, 1.72, 0.56], b: [0.06, 1.16, 0.04], r1: 0.028, r2: 0.028}}
+  - {group: rope, mat: rope, cone: {a: [0.06, 1.16, 0.04], b: [0.06, 0.9, 0.04], r1: 0.028, r2: 0.022}}

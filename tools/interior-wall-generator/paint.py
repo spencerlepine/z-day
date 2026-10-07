@@ -746,6 +746,12 @@ def face_colour(mat, cell, x, y, shadows):
         base = crypt(face, base, x, d, tone, cell, y)
     elif kind == 'ossuary':
         base = ossuary(face, base, x, d, tone, cell, y)
+    # --- mines ---
+    elif kind == 'wet_rock':
+        base = wet_rock(face, base, x, d, tone, mat['name'], cell, y)
+    elif kind == 'crystal_rock':
+        return crystal_rock(face, base, x, d, tone, mat['name'], cell, y, shadows)
+    # --- end mines ---
     elif kind in ('panel', 'steel'):
         if x % face['seam_every'] == face['seam_every'] - 1:
             base = face['seam'] if tone == 0 else shade(face['seam'], 0.92)
@@ -897,3 +903,135 @@ def check(cell, im, mname):
     """The painted piece is opaque exactly where the template is."""
     if ((cell.c == EMPTY) != (im[..., 3] == 0)).any():
         raise SystemExit(f'{mname} {cell.name}: painted silhouette differs from the template')
+
+
+# --- mines ---
+def wet_rock(face, base, x, d, tone, key, cell, y):
+    """Flooded mine rock (the Mines' drowned levels): the `rock` face, darker and running wet — a glossy sheen on
+    each lump's lit crown, dark water streaks trickling down from the fissures, a pale mineral tide line low on a
+    tall wall (the rock under it soaked darker), slime and algae furring the foot. 16-periodic in x; the streaks
+    and the tide follow true depth."""
+    dd = d % T
+    dim = 1.0 if tone == 0 else 0.9
+    key = 'mine-rock'  # mine-rock's own lumps and fissures, so the two join and read as one rock, wet
+    c = rock(face, base, x, d, tone, key)
+    fid, dist, gap, (sx, sy), fid2 = rock_facets((key, 'block'), x, dd, 8, 2.5)
+    fissure = gap < 0.8 and ihash(key, 'split', *sorted((fid, fid2))) % 3
+    if not fissure and gap > 1.0 and ihash(key, 'gloss', *fid) % 3 == 0:
+        if 2.2 <= sy <= 3.0 and abs(sx) <= 0.8:
+            c = shade(face['sheen'], dim)  # the wet glint on the lump's crown
+        elif 1.4 <= sy <= 3.8 and abs(sx) <= 2.2:
+            c = mix(c, face['sheen'], 0.2)
+    for i, sx0 in enumerate((1 + ihash(key, 'drip', 0) % 3, 6 + ihash(key, 'drip', 1) % 3, 11 + ihash(key, 'drip', 2) % 3)):
+        if x != sx0:
+            continue
+        # A thin trickle: one or two straight runs down from a fissure, of varying length, the odd gap.
+        for seg in range(2):
+            start = (ihash(key, 'dripstart', i, seg) % 8) + seg * 12
+            length = 4 + ihash(key, 'driplen', i, seg) % 9
+            if start <= d < start + length and ihash(key, 'dripgap', i, d) % 6:
+                c = mix(c, face['wet'], 0.66 if d > start else 0.36)
+    tide = 19 + (1 if ihash(key, 'tide', x // 3) % 3 == 0 else 0)
+    if d == tide:
+        c = shade(face['tide'], dim * (0.9 if ihash(key, 'salt', x) % 4 == 0 else 1.0))
+    elif d == tide + 1:
+        c = mix(c, face['tide'], 0.35)
+    elif d > tide + 1:
+        c = shade(mix(c, face['slime'][2], 0.22), 0.84)
+    slime = face['slime']
+    foot = next((j for j in range(5) if y + j < T and cell.is_face_base(x, y + j)), None)
+    if foot is not None:
+        if foot <= 1 or foot == 2 and ihash(key, 'ooze', x) % 2 or foot == 3 and ihash(key, 'ooze', x) % 4 == 0:
+            c = shade(slime[1] if (foot, ihash(key, 'sheen', x) % 4) == (1, 0) else slime[0], dim * (0.85 if foot == 0 else 1.0))
+        else:
+            c = mix(c, slime[2], 0.4)
+    return c
+
+
+_CRYSTAL_MASKS = {}
+
+
+def crystal_mask(key):
+    """The geode wall's crystal clusters, by (x, true face depth): hexagonal prisms (a lit ridge, a lit facet, a
+    shaded facet, the lit tip) grown up and out of the rock in fans, a dark rim cut round each, a faint glow on
+    the rock about them. Wraps in x (16-periodic); clusters sit at a 1-high face's depth and down a tall wall."""
+    if key in _CRYSTAL_MASKS:
+        return _CRYSTAL_MASKS[key]
+    prisms = []
+    # Uneven within the 16px period (a piece knows nothing of its place along a run): one big fan, a mid pair and
+    # lone shards of different sizes, so a run reads as scattered growth rather than one stamp per cell.
+    clusters = [(14 + ihash(key, 'cx0') % 2, 9, 2, 1.55), (5 + ihash(key, 'cx1') % 2, 6, 1, 0.75),
+                (7 + ihash(key, 'cx2') % 3, 23, 3, 1.4), (1, 17, 1, 0.9), (13, 26, 1, 0.7)]
+    for i, (cx, cy, n, w) in enumerate(clusters):
+        for j in range(n):
+            a = math.radians((j - (n - 1) / 2) * 34 + (ihash(key, 'ang', i, j) % 15 - 7))
+            length = (4 + ihash(key, 'len', i, j) % 3) * (1.25 if j == n // 2 else 1.0) * (w / 1.4) ** 0.5
+            prisms.append((cx, cy, math.sin(a), -math.cos(a), length, w * (1.0 if j == n // 2 else 0.85)))
+    mask = {}
+    for d in range(32):
+        for x in range(T):
+            for ox in (-T, 0, T):
+                px, py = x + ox, d
+                for (bx, by, ux, uy, length, w) in prisms:
+                    vx, vy = px - bx, py - by
+                    t = vx * ux + vy * uy
+                    s = vx * uy - vy * ux  # signed distance across the axis: < 0 the lit west facet
+                    if t < -0.6 or t > length:
+                        continue
+                    hw = w * min(1.0, (length - t) / 1.6)
+                    if abs(s) <= hw:
+                        code = 'tip' if length - t < 1.2 else 'ridge' if abs(s) < 0.45 else 'lit' if s < 0 else 'shade'
+                        if t < 0.6:
+                            code = 'base'
+                        mask[(x, d)] = code
+    solid = set(mask)
+    for d in range(32):
+        for x in range(T):
+            if (x, d) in solid:
+                continue
+            near = min((abs(dx) + abs(dy) for dx in range(-2, 3) for dy in range(-2, 3)
+                        if ((x + dx) % T, d + dy) in solid), default=9)
+            if near == 1:
+                mask[(x, d)] = 'rim'
+            elif near == 2:
+                mask[(x, d)] = 'glow'
+    _CRYSTAL_MASKS[key] = mask
+    return mask
+
+
+def crystal_rock(face, base, x, d, tone, key, cell, y, shadows):
+    """A deep geode cavern's wall: the `rock` face in near-black violet-grey, muted pale cyan-violet crystal
+    facets breaking out of it in flat cel tones (no gradient, a static cold glow on the rock round them), a
+    rubble-and-shard foot. Mottle on the rock only, so the crystals stay flat. Shadows applied here."""
+    dim = 1.0 if tone == 0 else 0.9
+    lit, mid, dark, core = face['crystal']
+    code = crystal_mask(key).get((x, d))
+    if code in ('ridge', 'tip'):
+        c = shade(lit, dim)
+    elif code == 'lit':
+        c = shade(mid, dim)
+    elif code == 'shade':
+        c = shade(dark, dim)
+    elif code == 'base':
+        c = shade(core, dim)
+    else:
+        c = rock(face, base, x, d, tone, key)
+        n = periodic_noise(('face', key), x, d % T, 4)
+        c = shade(c, 1 + (n - 0.5) * 0.18 * face['mottle'] * 2)
+        if code == 'rim':
+            c = shade(face['fissure'], dim)
+        elif code == 'glow':
+            c = mix(c, face['glow'], 0.3)
+        elif ihash(key, 'shard', x, d % T) % 61 == 0:
+            c = shade(mid, dim)  # a lone shard glinting in the rock
+        foot = next((j for j in range(4) if y + j < T and cell.is_face_base(x, y + j)), None)
+        if foot is not None and foot <= 1 + ihash(key, 'scree', x) % 3:
+            scree = face['scree']
+            c = shade(scree[ihash(key, 'chip', x, foot) % len(scree)], dim)
+    if shadows:
+        if cell.is_under_cap(x, y):
+            c = shade(c, 0.82)
+        if cell.is_face_base(x, y):
+            c = shade(c, 0.88)
+    return c
+# --- end mines ---

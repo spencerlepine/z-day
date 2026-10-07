@@ -1,0 +1,45 @@
+# A giant pale cave mushroom (1x2): man-high, a thick pallid stalk swollen at its foot and ringed by a
+# torn skirt, a broad domed cap with a down-curled lip, its gills glowing a dull amber under the lip
+# (static art, no light) and two small ones at its foot. Collides on its stalk.
+name: mine-deep-giant-mushroom
+description: A man-high pallid cave mushroom on a thick stalk, its broad cap's gills glowing dull amber.
+cells: [1, 2]
+foot: [8, 29]
+box: [6, 4]
+shadow: {rx: 5, ry: 1.8}
+seed: 1
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.3, threshold: 0.3}}
+
+materials:
+  flesh: {ramp: mines-deep-cap, bands: [-0.3, 0.2, 0.7]}
+  cap:   {ramp: mines-deep-cap, bands: [-0.5, 0.0, 0.5]}
+  spot:  {ramp: haunted-depths-stem, bands: [-0.3, 0.3], priority: 1}
+  gill:  {ramp: mines-deep-amber, bands: [-9, 9, 9], priority: 2}
+  glow:  {ramp: mines-deep-amber, bands: [-9, -9, 9], priority: 3}
+
+groups:
+  stalk: {k: 0.05}
+  skirt: {k: 0.0, join: 0.0}
+  gills: {k: 0.0, join: 0.0}
+  cap: {k: 0.03, join: 0.0}
+  m1: {k: 0.02, join: 0.0}
+  m2: {k: 0.02, join: 0.0}
+
+parts:
+  - {group: stalk, mat: flesh, cone: {a: [0, 0.1, 0.0], b: [0.02, 0.1, 1.0], r1: 0.13, r2: 0.08}, noise: {amp: 0.01, freq: 9, seed: 1}}
+  - {group: stalk, mat: flesh, ellipsoid: {c: [0, 0.1, 0.06], r: [0.18, 0.16, 0.1]}, noise: {amp: 0.015, freq: 8, seed: 2}}
+  - {group: skirt, mat: flesh, cone: {a: [0.0, 0.1, 0.62], b: [0.01, 0.1, 0.7], r1: 0.15, r2: 0.12}, noise: {amp: 0.02, freq: 12, seed: 3}}
+  # the gills: a glowing amber disc under the cap, the lip curled down round it
+  - {group: gills, mat: gill, ellipsoid: {c: [0.02, 0.1, 0.98], r: [0.38, 0.34, 0.05]}, regions: [{where: "((x - 0.02) ** 2 + (y - 0.1) ** 2) < 0.02", mat: glow}]}
+  - group: cap
+    mat: cap
+    ellipsoid: {c: [0.02, 0.1, 1.06], r: [0.42, 0.38, 0.3]}
+    noise: {amp: 0.012, freq: 7, seed: 4}
+    regions:
+      - {where: "(np.sin(x * 23) * np.sin(y * 21 + 1.3) > 0.72) & (z > 1.2)", mat: spot}
+      - {where: "z < 1.0", mat: gill}
+  - {group: cap, mat: cap, op: subtract, ellipsoid: {c: [0.02, 0.1, 0.86], r: [0.38, 0.34, 0.2]}}
+  - {group: m1, mat: flesh, cone: {a: [0.22, 0.0, 0.0], b: [0.23, 0.0, 0.14], r1: 0.035, r2: 0.03}}
+  - {group: m1, mat: cap, ellipsoid: {c: [0.23, 0.0, 0.16], r: [0.08, 0.07, 0.04]}}
+  - {group: m2, mat: flesh, cone: {a: [-0.2, 0.02, 0.0], b: [-0.21, 0.02, 0.09], r1: 0.028, r2: 0.025}}
+  - {group: m2, mat: cap, ellipsoid: {c: [-0.21, 0.02, 0.1], r: [0.06, 0.055, 0.03]}}

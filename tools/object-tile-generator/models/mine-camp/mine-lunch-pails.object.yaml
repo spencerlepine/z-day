@@ -1,0 +1,32 @@
+# Lunch pails on the floor (1x1, walked over): three miners' round tin dinner buckets set down by the
+# bench, lids on, wire bails flopped over — one tipped on its side. Never picked up. No collider: set
+# dressing walked over, on the floor.
+name: mine-lunch-pails
+description: Three round tin miners' dinner pails left on the floor, wire bails flopped over, one tipped on its side.
+cells: [1, 1]
+foot: [8, 12]
+box: null
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  tin:   {ramp: cabin-tin, bands: [-0.3, 0.2, 0.7]}
+  lid:   {ramp: lamp_post_iron, bands: [-0.5, 0.0, 0.5], priority: 2}
+  wire:  {ramp: cabin-iron, bands: [-0.5, 0.0, 0.5], priority: 3}
+
+groups:
+  p1: {k: 0.0}
+  p2: {k: 0.0, join: 0.0}
+  p3: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: p1, mat: tin, cone: {a: [-0.24, 0.42, 0], b: [-0.24, 0.42, 0.2], r1: 0.11, r2: 0.11}}
+  - {group: p1, mat: lid, cone: {a: [-0.24, 0.42, 0.2], b: [-0.24, 0.42, 0.24], r1: 0.12, r2: 0.115}}
+  - {group: p1, mat: wire, cone: {a: [-0.34, 0.42, 0.2], b: [-0.24, 0.36, 0.33], r1: 0.02, r2: 0.02}}
+  - {group: p1, mat: wire, cone: {a: [-0.24, 0.36, 0.33], b: [-0.14, 0.42, 0.2], r1: 0.02, r2: 0.02}}
+  - {group: p2, mat: tin, cone: {a: [0.22, 0.46, 0], b: [0.22, 0.46, 0.18], r1: 0.1, r2: 0.1}}
+  - {group: p2, mat: lid, cone: {a: [0.22, 0.46, 0.18], b: [0.22, 0.46, 0.22], r1: 0.11, r2: 0.105}}
+  # the third tipped on its side, its lid rolled off
+  - {group: p3, mat: tin, cone: {a: [-0.12, 0.0, 0.1], b: [0.08, -0.04, 0.1], r1: 0.1, r2: 0.1}}
+  - {group: p3, mat: lid, cone: {a: [0.3, 0.06, 0], b: [0.3, 0.06, 0.025], r1: 0.08, r2: 0.07}}

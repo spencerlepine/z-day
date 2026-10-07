@@ -1,0 +1,36 @@
+# An ore-stained runoff puddle (1x1): seep water run out over a rusty ore vein and stained a dull
+# orange, a crust of rust-red silt dried round its edge and in a tail to the north-west where it ran
+# in, the middle still standing dark. Walked over (`box: null`).
+name: mine-deep-runoff-puddle
+description: A puddle of seep water stained rusty orange by an ore vein, its edge crusted with red silt. Walkable.
+cells: [1, 1]
+foot: [8, 8]
+box: null
+shadow: null
+seed: 1
+render: {depth_jump: 0.2, inner_lines: none, ao: {strength: 0.0, threshold: 0.35}}
+
+materials:
+  rim:   {ramp: mines-deep-wet-rim, bands: [-9, -9]}
+  crust: {ramp: mines-deep-runoff, bands: [-9, -9, 9]}
+  water: {ramp: mines-deep-runoff, bands: [-9, 9, 9]}
+  deep:  {ramp: mines-deep-runoff, bands: [9, 9, 9]}
+  sheen: {ramp: mines-deep-runoff, bands: [-9, -9, -9]}
+
+groups:
+  rim: {k: 0.05}
+  crust: {k: 0.05, join: 0.0}
+  water: {k: 0.03, join: 0.0}
+
+parts:
+  - {group: rim, mat: rim, ellipsoid: {c: [0, 0.0, 0.0], r: [0.41, 0.4, 0.012]}, noise: {amp: 0.007, freq: 8, seed: 1}}
+  - {group: rim, mat: rim, ellipsoid: {c: [-0.28, 0.32, 0.0], r: [0.13, 0.13, 0.012]}, noise: {amp: 0.007, freq: 9, seed: 5}}
+  - {group: crust, mat: crust, ellipsoid: {c: [0.0, 0.0, 0.005], r: [0.36, 0.35, 0.012]}, noise: {amp: 0.007, freq: 9, seed: 2}}
+  - {group: crust, mat: crust, ellipsoid: {c: [-0.27, 0.31, 0.005], r: [0.08, 0.08, 0.012]}}
+  - group: water
+    mat: water
+    ellipsoid: {c: [0.02, -0.02, 0.025], r: [0.27, 0.26, 0.02]}
+    noise: {amp: 0.006, freq: 9, seed: 4}
+    regions:
+      - {where: "((x - 0.03) ** 2 / 0.022 + (y + 0.03) ** 2 / 0.02) < 1", mat: deep}
+      - {where: "abs(y + 0.2 * x - 0.18) < 0.03", mat: sheen}

@@ -1,0 +1,29 @@
+# Mines family (Vesper Mine No. 2 office row): the mine office shack. A plank office with a false front rising over its tin
+# side gable, a blank sign board on the false front, a front porch along most of the front (posts, rails, its own roof) and
+# the door at the west end beside it (the door cell opens onto the ground west of the porch).
+name: mines-office
+description: Plank mine office shack, 4x3, false front with a blank sign board, rusted tin side gable, front porch, stovepipe.
+blocks:
+  - {rect: [0, 1, 4, 3], roof: {type: gable, ridge: x, pitch: 0.5, overhang: 2}}
+  - {rect: [1, 0, 4, 1], kind: porch, h: 1, materials: {roof: roof_shake}}
+heights: [1]
+entry: enter
+seed: 3204
+materials: {wall: planks, roof: roof_tin_rust, trim: trim_wood, door: door_wood}
+roof: {type: gable, overhang: 2}
+door: {block: 0, x: 3, w: 10, h: 13}
+windows: {spacing: 18, walls: [east, west, north]}
+features:
+  - {type: window, block: 0, wall: south, x: 24, z: 4, w: 8, h: 7, state: intact, conditions: [intact]}
+  - {type: window, block: 0, wall: south, x: 24, z: 4, w: 8, h: 7, state: boarded, conditions: [abandoned-1, abandoned-2, collapsed]}
+  - {type: window, block: 0, wall: south, x: 24, z: 4, w: 8, h: 7, state: broken, conditions: [damaged]}
+  - {type: window, block: 0, wall: south, x: 44, z: 4, w: 8, h: 7, state: intact, conditions: [intact, damaged]}
+  - {type: window, block: 0, wall: south, x: 44, z: 4, w: 8, h: 7, state: broken, conditions: [abandoned-1]}
+  - {type: window, block: 0, wall: south, x: 44, z: 4, w: 8, h: 7, state: boarded, conditions: [abandoned-2, collapsed]}
+  - {type: vent_pipe, block: 0, x: 50, y: 22, r: 1, h: 7}
+  - {type: moss_patch, block: 0, x: 10, y: 20, w: 14, d: 8, conditions: [abandoned, collapsed]}
+parts:
+  # the false front: a plank wall on the south face rising over the eaves, a cap board, a blank sign board on it
+  - {block: 0, box: [0, 0, 15, 64, 2.5, 30], mat: planks, tag: false-front}
+  - {block: 0, box: [0, -0.5, 29, 64, 2.5, 31], mat: trim_wood, tag: false-front-cap}
+  - {block: 0, box: [16, -1, 18, 60, 0, 27], mat: sign_panel, tag: sign-board}

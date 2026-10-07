@@ -1,0 +1,28 @@
+# Two shipping containers stacked north-south (2x4), cargo doors facing south: olive on the quay,
+# blue-grey on top. `include`s of models/containers/vertical-rust, each 4% lower (`stretch`) so the
+# stack clears the image top; the top one `remat`-ed and raised with a negative `sink`.
+# Footprint = the bottom container's cells and box; the top row is walk-behind.
+name: container-stack-2-vertical
+description: Two corrugated shipping containers stacked north-south on the quay, doors facing south, olive under blue-grey.
+cells: [2, 4]
+render: {depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+materials:
+  paint:   {ramp: shipping-container-olive, bands: [-0.3, 0.05, 0.6]}
+  rib:     {ramp: shipping-container-olive, bands: [0.05, 0.5, 0.95]}
+  frame:   {ramp: shipping-container-olive, bands: [0.3, 0.95, 0.99], priority: 2}
+  rust:    {ramp: shipping-container-rust, bands: [-0.3, 0.05, 0.6], priority: 1.5}
+  bar:     {ramp: dead_wood, bands: [0.1, 0.5, 0.95], priority: 3}
+  paint-b: {ramp: shipping-container-bluegrey, bands: [-0.3, 0.05, 0.6]}
+  rib-b:   {ramp: shipping-container-bluegrey, bands: [0.05, 0.5, 0.95]}
+  frame-b: {ramp: shipping-container-bluegrey, bands: [0.3, 0.95, 0.99], priority: 2}
+instances:
+  - {include: ../containers/vertical-rust.object.yaml, foot: [16, 61], seed: 5, stretch: [1, 1, 0.96]}
+  - include: ../containers/vertical-rust.object.yaml
+    foot: [16, 61]
+    seed: 7
+    mirror: true
+    stretch: [1, 1, 0.96]
+    sink: -1.248
+    box: null
+    shadow: null
+    remat: {paint: paint-b, rib: rib-b, frame: frame-b}

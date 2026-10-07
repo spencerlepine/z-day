@@ -1,0 +1,57 @@
+# A small outdoor ore bin and loading chute (2x2): a plank hopper box on four braced timber legs,
+# heaped with ore, its iron-banded chute sloping out south with a slide gate at the spout over a
+# spill of ore on the ground, where a wagon or cart backed under to load. (The big tipple is a
+# building.) Collides on the legs' footprint.
+name: mine-ore-chute
+description: A small plank ore bin on braced timber legs, heaped with ore, its banded chute sloping out over a spill of ore.
+cells: [2, 2]
+foot: [16, 29]
+box: [26, 11]
+shadow: {rx: 13, ry: 3.5, dy: -6}
+seed: 1
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.7, threshold: 0.3}}
+
+materials:
+  plank: {ramp: sign-wood-plank, bands: [-0.3, 0.15, 0.6]}
+  seam:  {ramp: swamp_dead_trees_wood, bands: [0.3, 0.8, 0.97], priority: 1.5}
+  post:  {ramp: dead_wood, bands: [-0.3, 0.15, 0.6]}
+  iron:  {ramp: lamp_post_rust, bands: [-0.3, 0.15, 0.6], priority: 2}
+  ore:   {ramp: mine-ore, bands: [-0.3, 0.2, 0.7]}
+  rock:  {ramp: stone_dark, bands: [-0.3, 0.2, 0.7]}
+  dark:  {ramp: grave-pit, bands: [9, 9]}
+
+groups:
+  legs: {k: 0.0}
+  bin: {k: 0.0, join: 0.0}
+  load: {k: 0.03, join: 0.0}
+  chute: {k: 0.0, join: 0.0}
+  spill: {k: 0.03, join: 0.0}
+
+parts:
+  # four legs, cross-braced east-west and north-south
+  - {group: legs, mat: post, box: {c: [-0.52, 0.45, 0.3], half: [0.06, 0.06, 0.3]}}
+  - {group: legs, mat: post, box: {c: [0.52, 0.45, 0.3], half: [0.06, 0.06, 0.3]}}
+  - {group: legs, mat: post, box: {c: [-0.52, 1.15, 0.3], half: [0.06, 0.06, 0.3]}}
+  - {group: legs, mat: post, box: {c: [0.52, 1.15, 0.3], half: [0.06, 0.06, 0.3]}}
+  - {group: legs, mat: post, cone: {a: [-0.48, 0.4, 0.08], b: [0.48, 0.4, 0.5], r1: 0.04, r2: 0.04}}
+  - {group: legs, mat: post, cone: {a: [-0.57, 0.5, 0.08], b: [-0.57, 1.1, 0.5], r1: 0.04, r2: 0.04}}
+  - {group: legs, mat: post, cone: {a: [0.57, 0.5, 0.08], b: [0.57, 1.1, 0.5], r1: 0.04, r2: 0.04}}
+  # the plank hopper box, board seams, open top heaped with ore
+  - group: bin
+    mat: plank
+    box: {c: [0, 0.8, 0.85], half: [0.6, 0.42, 0.27], radius: 0.01}
+    regions: [{where: "np.abs(np.sin(x * 15.7)) < 0.2", mat: seam}, {where: "(abs(abs(x) - 0.6) < 0.04) | (abs(z - 0.72) < 0.03)", mat: iron}]
+  - {group: bin, mat: dark, op: subtract, box: {c: [0, 0.8, 1.05], half: [0.54, 0.36, 0.2]}}
+  - {group: load, mat: ore, ellipsoid: {c: [0, 0.8, 1.02], r: [0.52, 0.34, 0.1]}, noise: {amp: 0.025, freq: 14}}
+  - {group: load, mat: rock, ellipsoid: {c: [0.22, 0.85, 1.05], r: [0.16, 0.12, 0.07]}, noise: {amp: 0.02, freq: 16}}
+  # the chute sloping south out of the box's front, iron bands, a slide gate at the spout
+  - {group: chute, mat: plank, rot: [0, 0, -28], box: {c: [0.05, 0.22, 0.7], half: [0.2, 0.34, 0.025]}, regions: [{where: "np.abs(np.sin(y * 18)) < 0.15", mat: seam}]}
+  - {group: chute, mat: plank, rot: [0, 0, -28], box: {c: [-0.15, 0.22, 0.76], half: [0.025, 0.34, 0.07]}}
+  - {group: chute, mat: plank, rot: [0, 0, -28], box: {c: [0.25, 0.22, 0.76], half: [0.025, 0.34, 0.07]}}
+  - {group: chute, mat: iron, rot: [0, 0, -28], box: {c: [0.05, 0.12, 0.74], half: [0.23, 0.03, 0.09]}}
+  - {group: chute, mat: iron, box: {c: [0.05, -0.08, 0.6], half: [0.22, 0.025, 0.1]}}
+  # the spill under the spout
+  - scatter: {count: 12, within: {c: [0.1, 0.0, 0.0], r: [0.42, 0.14, 0.07]}, shell: 0.2, size: [0.05, 0.08], squash: [1, 1, 0.7], zmin: 0, seed: 3}
+    group: spill
+    mat: ore
+    noise: {amp: 0.01, freq: 12}

@@ -1,0 +1,50 @@
+# An ore cart half sunk in black water (2x1): `mine-props`' riveted ore cart (`include`d unchanged)
+# rolled off the end of the drowned track, settled east-end-down and leaning (`tilt` [-6, 14]) and sunk 0.3 m
+# (`sink`), so the ground clip cuts it flat at the waterline: wheels and the lower tub gone under, only
+# the rim and the west end standing out. The tub is flooded to near the rim: a slab of black water tilted
+# with it (the woods' `rowboat-half-sunk-horizontal` trick, uncut). A flat pool of black
+# water with a dark wet rim spreads round it, drawn first. On flooded floor, so no collider (`box: null`),
+# like the half-sunk rowboat.
+name: mine-deep-cart-sunk-horizontal
+description: An old ore cart settled half under black flood water, its flooded tub tipped toward one end.
+cells: [2, 1]
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  rim:   {ramp: mines-deep-wet-rim, bands: [-9, -9]}
+  water: {ramp: mines-deep-water, bands: [-9, -9, 9]}
+  deep:  {ramp: mines-deep-water, bands: [9, 9, 9]}
+  sheen: {ramp: mines-deep-water, bands: [-9, -9, -9]}
+  fill:  {ramp: mines-deep-water, bands: [-9, 9, 9]}
+  fsheen: {ramp: mines-deep-water, bands: [-9, -9, -9]}
+
+instances:
+  # the pool, flat round the cart (drawn first: its foot is north of the cart's)
+  - foot: [16, 6]
+    box: null
+    shadow: null
+    seed: 2
+    groups:
+      rim: {k: 0.01}
+      water: {k: 0.01, join: 0.0}
+    parts:
+      - {group: rim, mat: rim, ellipsoid: {c: [0.0, -0.45, 0.0], r: [0.86, 0.43, 0.012]}, noise: {amp: 0.007, freq: 6, seed: 1}}
+      - group: water
+        mat: water
+        ellipsoid: {c: [0.0, -0.44, 0.025], r: [0.78, 0.36, 0.02]}
+        noise: {amp: 0.006, freq: 7, seed: 2}
+        regions:
+          - {where: "(x ** 2 / 0.4 + (y + 0.5) ** 2 / 0.07) < 1", mat: deep}
+          - {where: "(abs(y + 0.15 * x + 0.2) < 0.035) & (x < -0.3)", mat: sheen}
+  # the flooded tub's water, a thin slab tilted with the cart just under its rim; drawn after the cart
+  # (foot 1 px east, parts and pivot shifted back) so it shows inside the tub
+  - foot: [17, 12]
+    box: null
+    shadow: null
+    tilt: [-6, 14]
+    pivot: [-0.0625, 0.3]
+    sink: 0.3
+    groups: {film: {k: 0.0}}
+    parts:
+      - {group: film, mat: fill, box: {c: [-0.0625, 0.3, 0.43], half: [0.585, 0.215, 0.012]}, regions: [{where: "(abs(y - 0.36 + 0.25 * x) < 0.03) & (x < 0.1)", mat: fsheen}]}
+  - {include: ../mine-props/mine-cart-horizontal.object.yaml, foot: [16, 12], tilt: [-6, 14], pivot: [0, 0.3], sink: 0.3, box: null, shadow: null}

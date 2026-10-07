@@ -1,0 +1,43 @@
+# A water-level staff gauge post (1x2): a squared timber post stood in a seep pool, a grimy off-white
+# enamel gauge board bolted to its face, marked in black E-blocks up its length with dull red metre
+# bars, a high-water tide line of rust scum part way up where the flood once stood. Collides on its foot.
+name: mine-deep-staff-gauge
+description: A timber post with an enamel water-level gauge board, black E-marks and a rusty high-water line, standing in a pool.
+cells: [1, 2]
+foot: [8, 25]
+box: [6, 4]
+shadow: null
+seed: 1
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+materials:
+  rim:    {ramp: mines-deep-wet-rim, bands: [-9, -9]}
+  water:  {ramp: mines-deep-water, bands: [-9, -9, 9]}
+  sheen:  {ramp: mines-deep-water, bands: [-9, -9, -9]}
+  timber: {ramp: conifer_bark, bands: [-0.3, 0.2, 0.7]}
+  board:  {ramp: traffic-cone-band, bands: [-0.3, 0.2, 0.7]}
+  mark:   {ramp: cabin-iron, bands: [-0.3, 0.2, 0.7], priority: 2}
+  red:    {ramp: mine-dynamite, bands: [-0.3, 0.2, 0.7], priority: 3}
+  scum:   {ramp: mines-deep-runoff, bands: [-0.3, 0.2, 0.7], priority: 4}
+  bolt:   {ramp: lamp_post_rust, bands: [-0.3, 0.2, 0.7], priority: 3}
+
+groups:
+  rim: {k: 0.01}
+  water: {k: 0.01, join: 0.0}
+  post: {k: 0.0, join: 0.0}
+  board: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: rim, mat: rim, ellipsoid: {c: [0, 0.04, 0.0], r: [0.42, 0.34, 0.012]}, noise: {amp: 0.007, freq: 7, seed: 1}}
+  - {group: water, mat: water, ellipsoid: {c: [0, 0.05, 0.025], r: [0.35, 0.27, 0.02]}, regions: [{where: "abs(y + 0.3 * x - 0.2) < 0.035", mat: sheen}]}
+  - {group: post, mat: timber, box: {c: [0, 0.1, 0.62], half: [0.07, 0.07, 0.62]}, noise: {amp: 0.005, freq: 10}}
+  # the gauge board on the post's south face: E-blocks every 10 cm, a red bar each half metre
+  - group: board
+    mat: board
+    box: {c: [0, 0.02, 0.66], half: [0.12, 0.012, 0.56]}
+    regions:
+      - {where: "(np.floor(z * 8) % 2 == 0) & (x < 0.0)", mat: mark}
+      - {where: "abs(z - 0.5) < 0.03", mat: red}
+      - {where: "abs(z - 1.0) < 0.03", mat: red}
+      - {where: "abs(z - 0.32 - 0.02 * np.sin(x * 40)) < 0.03", mat: scum}
+      - {where: "(abs(z - 1.18) < 0.025) & (abs(x) > 0.06)", mat: bolt}

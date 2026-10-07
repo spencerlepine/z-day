@@ -1,0 +1,43 @@
+# The pot-belly stove gone cold (1x1): mine-potbelly-stove rusted through years of damp, its
+# draught door hanging open on a black, ash-choked firebox, the stovepipe fallen off the collar and
+# lying in sections on the floor beside it, a spill of grey ash at its foot. Same footprint and
+# collider.
+name: mine-potbelly-stove-cold
+description: The pot-belly stove cold and rusted, its door hanging open on ash, the stovepipe fallen to the floor.
+cells: [1, 1]
+foot: [8, 15]
+box: [10, 5]
+shadow: {rx: 5, ry: 2, dy: -1}
+seed: 2
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  iron:   {ramp: lamp_post_rust, bands: [-0.3, 0.3, 0.95]}
+  dark:   {ramp: haunted-crypt-rust, bands: [-0.6, -0.1, 0.4], priority: 2}
+  hole:   {ramp: oil_slick, bands: [0.9, 0.95, 0.99], priority: 3}
+  ash:    {ramp: campfire-ash, bands: [-0.6, -0.2, 0.3], priority: 3}
+  pipe:   {ramp: cabin-iron, bands: [-0.3, 0.2, 0.7]}
+
+groups:
+  base: {k: 0.0}
+  belly: {k: 0.02, join: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: base, mat: iron, cone: {a: [-0.17, 0.22, 0], b: [-0.12, 0.3, 0.14], r1: 0.03, r2: 0.035}}
+  - {group: base, mat: iron, cone: {a: [0.17, 0.22, 0], b: [0.12, 0.3, 0.14], r1: 0.03, r2: 0.035}}
+  - {group: base, mat: iron, cone: {a: [0, 0.52, 0], b: [0, 0.44, 0.14], r1: 0.03, r2: 0.035}}
+  - {group: base, mat: dark, cone: {a: [0, 0.36, 0.12], b: [0, 0.36, 0.17], r1: 0.17, r2: 0.18}}
+  - group: belly
+    mat: iron
+    ellipsoid: {c: [0, 0.36, 0.27], r: [0.25, 0.21, 0.15]}
+    regions:
+      - {where: "(y < 0.25) & (abs(x) < 0.09) & (abs(z - 0.25) < 0.07)", mat: hole}
+  - {group: belly, mat: iron, cone: {a: [0, 0.36, 0.36], b: [0, 0.36, 0.5], r1: 0.13, r2: 0.13}}
+  - {group: belly, mat: iron, cone: {a: [0, 0.36, 0.5], b: [0, 0.36, 0.53], r1: 0.17, r2: 0.17}}
+  # the draught door hanging open to the east
+  - {group: bits, mat: dark, rot: [0, -70, 0], box: {c: [0.14, 0.16, 0.27], half: [0.07, 0.012, 0.06]}}
+  # the stovepipe fallen in two sections on the floor, ash spilt
+  - {group: bits, mat: pipe, cone: {a: [-0.4, 0.42, 0.055], b: [-0.3, 0.06, 0.055], r1: 0.055, r2: 0.055}}
+  - {group: bits, mat: pipe, cone: {a: [0.12, 0.06, 0.055], b: [0.38, 0.12, 0.055], r1: 0.055, r2: 0.055}}
+  - {group: bits, mat: ash, ellipsoid: {c: [-0.02, 0.08, 0.0], r: [0.12, 0.05, 0.02]}}

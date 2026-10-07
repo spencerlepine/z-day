@@ -1,0 +1,51 @@
+# The bunkhouse triple bunk (1x2), running north-south against a wall: the mine's cramped three-high
+# pine bunk, a hand's span between tiers, taller posts, straw ticks and grey wool blankets on all three
+# tiers. Collides on its footprint.
+name: mine-bunk-triple-vertical
+description: A cramped three-high bunk of rough pine, straw ticks and grey wool blankets on every tier.
+cells: [1, 2]
+foot: [8, 30]
+box: [12, 22]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+materials:
+  post:    {ramp: cabin-pine, bands: [-0.6, -0.1, 0.4]}
+  rail:    {ramp: cabin-pine, bands: [-0.3, 0.2, 0.7]}
+  slat:    {ramp: farm-fence-plank, bands: [-0.3, 0.2, 0.7]}
+  tick:    {ramp: cabin-burlap, bands: [-0.3, 0.15, 0.6]}
+  straw:   {ramp: barn-hay, bands: [-0.3, 0.2, 0.7], priority: 2}
+  blanket: {ramp: campfire-ash, bands: [-0.3, 0.15, 0.6], priority: 2}
+  stripe:  {ramp: cabin-plaid, bands: [-0.3, 0.15, 0.6], priority: 3}
+  pillow:  {ramp: church-linen, bands: [-0.6, -0.2, 0.3], priority: 2}
+groups:
+  frame: {k: 0.0}
+  t0: {k: 0.0, join: 0.0}
+  t1: {k: 0.0, join: 0.0}
+  t2: {k: 0.0, join: 0.0}
+
+parts:
+  # four squared pine corner posts, plank side rails and end boards under each tier
+  - {group: frame, mat: post, box: {c: [-0.3, 0.14, 0.520], half: [0.045, 0.045, 0.520]}}
+  - {group: frame, mat: post, box: {c: [-0.3, 1.46, 0.520], half: [0.045, 0.045, 0.520]}}
+  - {group: frame, mat: post, box: {c: [0.3, 0.14, 0.520], half: [0.045, 0.045, 0.520]}}
+  - {group: frame, mat: post, box: {c: [0.3, 1.46, 0.520], half: [0.045, 0.045, 0.520]}}
+  - {group: frame, mat: rail, box: {c: [-0.3, 0.80, 0.12], half: [0.035, 0.66, 0.045]}}
+  - {group: frame, mat: rail, box: {c: [0.3, 0.80, 0.12], half: [0.035, 0.66, 0.045]}}
+  - {group: frame, mat: rail, box: {c: [0, 1.46, 0.20], half: [0.27, 0.03, 0.08]}}
+  - {group: frame, mat: rail, box: {c: [-0.3, 0.80, 0.46], half: [0.035, 0.66, 0.045]}}
+  - {group: frame, mat: rail, box: {c: [0.3, 0.80, 0.46], half: [0.035, 0.66, 0.045]}}
+  - {group: frame, mat: rail, box: {c: [0, 1.46, 0.54], half: [0.27, 0.03, 0.08]}}
+  - {group: frame, mat: rail, box: {c: [-0.3, 0.80, 0.80], half: [0.035, 0.66, 0.045]}}
+  - {group: frame, mat: rail, box: {c: [0.3, 0.80, 0.80], half: [0.035, 0.66, 0.045]}}
+  - {group: frame, mat: rail, box: {c: [0, 1.46, 0.88], half: [0.27, 0.03, 0.08]}}
+  - {group: frame, mat: rail, box: {c: [0, 0.14, 0.94], half: [0.27, 0.03, 0.06]}}
+  - {group: t0, mat: tick, box: {c: [0, 0.80, 0.200], half: [0.26, 0.61, 0.04], radius: 0.025}, noise: {amp: 0.008, freq: 10}}
+  - {group: t0, mat: blanket, box: {c: [0, 0.68, 0.250], half: [0.27, 0.46, 0.025], radius: 0.02}, regions: [{where: "abs(y - 0.42) < 0.05", mat: stripe}]}
+  - {group: t0, mat: pillow, box: {c: [0, 1.31, 0.255], half: [0.18, 0.08, 0.035], radius: 0.03}}
+  - {group: t1, mat: tick, box: {c: [0, 0.80, 0.540], half: [0.26, 0.61, 0.04], radius: 0.025}, noise: {amp: 0.008, freq: 10}}
+  - {group: t1, mat: blanket, box: {c: [0, 0.68, 0.590], half: [0.27, 0.46, 0.025], radius: 0.02}, regions: [{where: "abs(y - 0.42) < 0.05", mat: stripe}]}
+  - {group: t1, mat: pillow, box: {c: [0, 1.31, 0.595], half: [0.18, 0.08, 0.035], radius: 0.03}}
+  - {group: t2, mat: tick, box: {c: [0, 0.80, 0.880], half: [0.26, 0.61, 0.04], radius: 0.025}, noise: {amp: 0.008, freq: 10}}
+  - {group: t2, mat: blanket, box: {c: [0, 0.68, 0.930], half: [0.27, 0.46, 0.025], radius: 0.02}, regions: [{where: "abs(y - 0.42) < 0.05", mat: stripe}]}
+  - {group: t2, mat: pillow, box: {c: [0, 1.31, 0.935], half: [0.18, 0.08, 0.035], radius: 0.03}}

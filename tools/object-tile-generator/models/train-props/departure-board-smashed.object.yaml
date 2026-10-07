@@ -1,0 +1,42 @@
+# departure-board (2x2) smashed: the east post buckled and bent over, so the board has torn off its
+# east bolts and hangs slanting off the west post, most of its slats knocked out, the tin hood gone,
+# loose slats strewn on the platform below. Same cells and collider as the intact board.
+name: departure-board-smashed
+description: A smashed platform departures board hanging slantwise off one post, slats knocked out and strewn below.
+cells: [2, 2]
+collider: bbox
+render: {margin: 1, depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  post:  {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7]}
+  board: {ramp: iron-fence-paint, bands: [-0.3, 0.2, 0.7]}
+  text:  {ramp: traffic-cone-band, bands: [-0.3, 0.2, 0.7], priority: 2}
+  head:  {ramp: picket-fence-paint, bands: [-0.3, 0.2, 0.7], priority: 1.5}
+  hood:  {ramp: trash-can-steel, bands: [-0.3, 0.2, 0.7]}
+
+instances:
+  - foot: [16, 28]
+    box: [26, 4]
+    shadow: {rx: 13, ry: 2, dy: -1}
+    seed: 1
+    groups:
+      posts: {k: 0.0}
+      board: {k: 0.0, join: 0.0}
+      hood: {k: 0.0, join: 0.0}
+    parts:
+      - {group: posts, mat: post, cone: {a: [-0.72, 0.1, 0.0], b: [-0.72, 0.1, 1.86], r1: 0.05, r2: 0.045}}
+      - {group: posts, mat: post, cone: {a: [0.72, 0.1, 0.0], b: [0.7, 0.1, 0.8], r1: 0.05, r2: 0.048}}
+      - {group: posts, mat: post, cone: {a: [0.7, 0.1, 0.8], b: [0.5, 0.0, 1.2], r1: 0.048, r2: 0.045}}
+      - name: board
+        group: board
+        mat: board
+        box: {c: [-0.05, -0.02, 1.08], half: [0.74, 0.03, 0.42], radius: 0.01}
+        rot: [-20, 0, 0]
+        regions:
+          - {where: "(z < 1.4) & (z > 0.7) & ((z + 10.0) % 0.12 < 0.05) & (np.sin(x * 23) * np.sin(z * 19 + x * 7) > 0.45) & (abs(x) < 0.72) & (abs(x - 0.3) > 0.04)", mat: text}
+          - {where: "(z > 1.44) & (z < 1.5) & (x < -0.2)", mat: head}
+      # knocked-out slats on the platform
+      - {group: hood, mat: text, box: {c: [-0.3, -0.12, 0.015], half: [0.16, 0.03, 0.012]}, rot: [0, 15, 0]}
+      - {group: hood, mat: text, box: {c: [0.2, -0.16, 0.015], half: [0.14, 0.03, 0.012]}, rot: [0, -25, 0]}
+      - {group: hood, mat: text, box: {c: [0.52, -0.06, 0.015], half: [0.12, 0.03, 0.012]}, rot: [0, 40, 0]}
+      - {group: hood, mat: hood, box: {c: [0.05, 0.2, 0.02], half: [0.4, 0.1, 0.018]}, rot: [0, 6, 0]}

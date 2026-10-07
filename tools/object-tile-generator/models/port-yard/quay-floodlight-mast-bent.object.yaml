@@ -1,0 +1,41 @@
+# quay-floodlight-mast struck by something swinging off a crane: the pole buckles at mid height and
+# leans east, the headframe hangs askew, the west lamp torn off and the others' glass smashed out.
+# Same footing, foot and collider as quay-floodlight-mast.
+name: quay-floodlight-mast-bent
+description: A tall flood-light mast buckled over to the east, its lamps hanging askew and smashed.
+cells: [1, 3]
+foot: [8, 45]
+box: [6, 4]
+shadow: {rx: 4.5, ry: 2}
+seed: 2
+render: {depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.8, threshold: 0.3}}
+
+materials:
+  steel:   {ramp: chain-link-steel, bands: [-0.35, 0.05, 0.55]}
+  rust:    {ramp: lamp_post_rust, bands: [-0.1, 0.35, 0.75], priority: 1.5}
+  footing: {ramp: jersey_barrier_concrete, bands: [-0.35, 0.05, 0.55]}
+  housing: {ramp: iron-fence-paint, bands: [-0.35, 0.05, 0.55]}
+  hollow:  {ramp: grave-pit, bands: [0.2, 0.7], priority: 2.5}
+  glass:   {ramp: lamp_post_glass, bands: [-0.5, -0.1, 0.4], priority: 2}
+
+groups:
+  pole: {k: 0.03}
+  head: {k: 0.0, join: 0.0}
+  lamps: {k: 0.0, join: 0.0}
+
+parts:
+  - {name: footing, group: pole, mat: footing, box: {c: [0.00, 0.2, 0.09], half: [0.18, 0.18, 0.09], radius: 0.02}}
+  - {name: pole-low, group: pole, mat: steel, cone: {a: [0.00, 0.2, 0.18], b: [0.02, 0.2, 1.35], r1: 0.085, r2: 0.072},
+     regions: [{where: "z < 0.45", mat: rust}]}
+  - {name: kink, group: pole, mat: rust, ellipsoid: {c: [0.03, 0.2, 1.38], r: [0.085, 0.085, 0.08]}}
+  - {name: pole-high, group: pole, mat: steel, cone: {a: [0.03, 0.2, 1.38], b: [0.22, 0.2, 2.32], r1: 0.07, r2: 0.055},
+     regions: [{where: "np.sin(z * 9.0) > 0.9", mat: rust}]}
+  - {name: cable-box, group: pole, mat: housing, box: {c: [0.00, 0.09, 0.62], half: [0.07, 0.04, 0.1], radius: 0.01}}
+  - {name: collar, group: head, mat: steel, ellipsoid: {c: [0.23, 0.2, 2.34], r: [0.07, 0.07, 0.06]}}
+  - {name: arm, group: head, mat: steel, rot: [-24, 0, 0], box: {c: [0.14, 0.2, 2.42], half: [0.3, 0.035, 0.03]}, regions: [{where: "x < -0.08", mat: rust}]}
+  - {name: lamp-mid, group: lamps, mat: housing, rot: [-24, 0, 30], box: {c: [0.10, 0.18, 2.55], half: [0.08, 0.07, 0.11], radius: 0.015}}
+  - {name: glass-mid, group: lamps, mat: hollow, rot: [-24, 0, 30], box: {c: [0.10, 0.105, 2.52], half: [0.065, 0.012, 0.085]}}
+  - {name: lamp-east, group: lamps, mat: housing, rot: [10, 0, 70], box: {c: [0.28, 0.14, 2.24], half: [0.08, 0.07, 0.11], radius: 0.015}}
+  - {name: glass-east, group: lamps, mat: glass, rot: [10, 0, 70], box: {c: [0.28, 0.07, 2.2], half: [0.065, 0.012, 0.085]},
+     regions: [{where: "x > 0.29", mat: hollow}]}
+  - {name: wire, group: lamps, mat: housing, cone: {a: [-0.14, 0.2, 2.5], b: [-0.20, 0.18, 2.1], r1: 0.025, r2: 0.025}}

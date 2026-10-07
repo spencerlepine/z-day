@@ -1,0 +1,41 @@
+# A rope descent (a mine `rope_descent` link, down): a ragged hole broken through the rock floor, an iron
+# drill-steel spike hammered into the rock at its south lip, a hemp rope tied off round it in a
+# few turns and run over the lip down into the dark, its tail coiled loose beside the spike. Walk-over
+# (`box: null`): stepping in is the climb down.
+name: mine-rope-descent
+description: A rope tied off to an iron spike at the lip of a ragged hole, hanging down into the dark.
+cells: [1, 1]
+foot: [8, 15]
+box: null
+shadow: null
+seed: 3
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  rock:  {ramp: stone_dark, bands: [-0.3, 0.2, 0.7]}
+  shaft: {ramp: oil_slick, bands: [9, 9, 9]}
+  rope:  {ramp: haunted-depths-rope, bands: [-0.8, -0.4, 0.1], priority: 3}
+  spike: {ramp: cabin-iron, bands: [-0.6, -0.1, 0.4], priority: 2}
+  head:  {ramp: lamp_post_rust, bands: [-0.3, 0.2, 0.7], priority: 2}
+
+groups:
+  rim: {k: 0.03}
+  shaft: {k: 0.0, join: 0.0}
+  spike: {k: 0.0, join: 0.0}
+  rope: {k: 0.01, join: 0.0}
+  coil: {k: 0.0, join: 0.0}
+
+parts:
+  # broken rock round the hole
+  - {group: rim, mat: rock, ellipsoid: {c: [0, 0.66, 0.0], r: [0.44, 0.58, 0.07]}, noise: {amp: 0.035, freq: 7, seed: 1}}
+  - {group: shaft, mat: shaft, ellipsoid: {c: [0.04, 0.82, 0.05], r: [0.3, 0.38, 0.02]}, noise: {amp: 0.02, freq: 8, seed: 2}}
+  # the spike, hammered in at the south-west lip, its head mushroomed and rusty
+  - {group: spike, mat: spike, cone: {a: [-0.2, 0.26, 0.0], b: [-0.22, 0.24, 0.24], r1: 0.045, r2: 0.04}}
+  - {group: spike, mat: head, ellipsoid: {c: [-0.22, 0.24, 0.25], r: [0.065, 0.055, 0.03]}}
+  # turns of rope round the spike, then run over the lip and down into the hole
+  - {group: rope, mat: rope, ellipsoid: {c: [-0.21, 0.25, 0.12], r: [0.08, 0.07, 0.035]}}
+  - {group: rope, mat: rope, cone: {a: [-0.17, 0.3, 0.12], b: [-0.02, 0.52, 0.08], r1: 0.04, r2: 0.04}}
+  - {group: rope, mat: rope, cone: {a: [-0.02, 0.52, 0.08], b: [0.03, 0.8, 0.05], r1: 0.04, r2: 0.035}}
+  # the loose tail lying in a loop east of the spike
+  - {group: coil, mat: rope, cone: {a: [-0.16, 0.2, 0.05], b: [0.12, 0.12, 0.04], r1: 0.035, r2: 0.035}}
+  - {group: coil, mat: rope, cone: {a: [0.12, 0.12, 0.04], b: [0.3, 0.26, 0.04], r1: 0.035, r2: 0.035}}

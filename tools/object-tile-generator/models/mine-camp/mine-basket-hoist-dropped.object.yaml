@@ -1,0 +1,53 @@
+# The change-house basket hoist dropped (2x2): mine-basket-hoist with its cleat chain cut, the three
+# wire baskets come crashing down — one upside down on the bench, two tipped on the floor behind it,
+# the clothes spilt, a coat in a heap — and the bare chain ends swinging slack from the ceiling. Same
+# cells and collider.
+name: mine-basket-hoist-dropped
+description: The basket hoist dropped, baskets crashed down on the bench and floor, clothes spilt, bare chains hanging slack.
+cells: [2, 2]
+foot: [16, 30]
+box: [28, 6]
+shadow: {rx: 13, ry: 3, dy: -3}
+seed: 2
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+materials:
+  wood:   {ramp: cabin-pine, bands: [-0.3, 0.2, 0.7]}
+  leg:    {ramp: cabin-pine, bands: [-0.6, -0.1, 0.4]}
+  chain:  {ramp: lamp_post_iron, bands: [-0.5, 0.0, 0.5]}
+  wire:   {ramp: cabin-iron, bands: [-0.5, 0.0, 0.5]}
+  mesh:   {ramp: payphone-steel, bands: [-0.5, 0.0, 0.5]}
+  cloth:  {ramp: cabin-plaid, bands: [-0.5, 0.0, 0.5], priority: 2}
+  coat:   {ramp: army-tent-canvas, bands: [-0.5, 0.0, 0.5]}
+  boot:   {ramp: barn-leather, bands: [-0.3, 0.2, 0.7]}
+  coat2:  {ramp: house-bedding, bands: [-0.5, 0.0, 0.5]}
+
+groups:
+  bench: {k: 0.0}
+  chains: {k: 0.0, join: 0.0}
+  b1: {k: 0.0, join: 0.0}
+  b2: {k: 0.0, join: 0.0}
+  b3: {k: 0.0, join: 0.0}
+
+parts:
+  # the bench
+  - {group: bench, mat: leg, box: {c: [-0.66, 0.44, 0.18], half: [0.04, 0.09, 0.18]}}
+  - {group: bench, mat: leg, box: {c: [0.66, 0.44, 0.18], half: [0.04, 0.09, 0.18]}}
+  - {group: bench, mat: wood, box: {c: [0, 0.44, 0.38], half: [0.82, 0.12, 0.025], radius: 0.01}}
+  # bare chain ends hanging slack from the ceiling, the cut cleat chain coiled on the floor
+  - {group: chains, mat: chain, cone: {a: [-0.52, 0.5, 1.15], b: [-0.52, 0.5, 1.8], r1: 0.03, r2: 0.03}}
+  - {group: chains, mat: chain, cone: {a: [0.03, 0.5, 0.95], b: [0.03, 0.5, 1.8], r1: 0.03, r2: 0.03}}
+  - {group: chains, mat: chain, cone: {a: [0.52, 0.5, 1.25], b: [0.52, 0.5, 1.8], r1: 0.03, r2: 0.03}}
+  - {group: chains, mat: chain, ellipsoid: {c: [-0.52, 0.5, 1.12], r: [0.04, 0.03, 0.04]}}
+  - {group: chains, mat: chain, ellipsoid: {c: [0.03, 0.5, 0.92], r: [0.04, 0.03, 0.04]}}
+  - {group: chains, mat: chain, ellipsoid: {c: [0.52, 0.5, 1.22], r: [0.04, 0.03, 0.04]}}
+  - {group: chains, mat: chain, cone: {a: [0.84, 0.1, 0.03], b: [0.7, 0.04, 0.03], r1: 0.03, r2: 0.03}}
+  # one basket upside down on the bench, a sleeve hanging out
+  - {group: b1, mat: wire, box: {c: [-0.42, 0.44, 0.47], half: [0.23, 0.13, 0.065], radius: 0.015}, regions: [{where: "(y < 0.32) & (abs((-0.42 - x) % 0.09 - 0.045) < 0.022)", mat: mesh}]}
+  - {group: b1, mat: coat, rot: [0, 10, 0], box: {c: [-0.12, 0.34, 0.42], half: [0.1, 0.05, 0.02], radius: 0.01}}
+  # two tipped on the floor in front of the bench, clothes spilt out of them
+  - {group: b2, mat: wire, rot: [0, -15, 70], box: {c: [0.12, 0.14, 0.15], half: [0.23, 0.15, 0.065], radius: 0.015}, regions: [{where: "(abs((0.1 - x) % 0.09 - 0.045) < 0.022)", mat: mesh}]}
+  - {group: b2, mat: cloth, ellipsoid: {c: [-0.14, 0.1, 0.04], r: [0.16, 0.08, 0.04]}, noise: {amp: 0.012, freq: 12}}
+  - {group: b3, mat: wire, rot: [0, 20, 0], box: {c: [0.5, 0.14, 0.065], half: [0.23, 0.15, 0.065], radius: 0.015}, regions: [{where: "(z > 0.06) & (abs((0.56 - x) % 0.09 - 0.045) < 0.022)", mat: mesh}]}
+  - {group: b3, mat: coat2, rot: [0, -20, 0], box: {c: [-0.6, 0.12, 0.035], half: [0.18, 0.09, 0.035], radius: 0.03}}
+  - {group: b3, mat: boot, box: {c: [0.3, 0.04, 0.05], half: [0.05, 0.08, 0.05], radius: 0.02}}

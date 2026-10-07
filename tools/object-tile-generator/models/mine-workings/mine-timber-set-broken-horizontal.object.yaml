@@ -1,0 +1,42 @@
+# A broken timber set (3x2): the set's west post kicked out at the foot and leaning hard, the cap beam
+# snapped in the middle and sagging into a V, its west half dropped to the floor on the leaning post,
+# the east post still standing but split, a wedge fallen out at its foot. Only the two post feet
+# collide (two instances).
+name: mine-timber-set-broken-horizontal
+description: A broken mine timber set, one post kicked out and leaning, the cap beam snapped and sagging, the other post split.
+cells: [3, 2]
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+materials:
+  wood:  {ramp: conifer_bark, bands: [-0.3, 0.15, 0.6]}
+  wood2: {ramp: dead_wood, bands: [-0.3, 0.15, 0.6]}
+  end:   {ramp: cut_wood, bands: [-5, 0.5], priority: 1.5}
+  iron:  {ramp: lamp_post_rust, bands: [-0.3, 0.2, 0.7], priority: 3}
+
+instances:
+  # the west post kicked out and leaning, the cap's west half fallen on it
+  - foot: [8, 29]
+    box: [8, 4]
+    shadow: {rx: 8, ry: 1.5, dx: 4}
+    seed: 1
+    groups:
+      post: {k: 0.0}
+      cap: {k: 0.0, join: 0.0}
+      fit: {k: 0.0, join: 0.0}
+    parts:
+      - {group: post, mat: wood, rot: [27, 0, 0], box: {c: [0.12, 0.06, 0.5], half: [0.1, 0.1, 0.56]}, noise: {amp: 0.006, freq: 9, seed: 1}}
+      - {group: cap, mat: wood, rot: [44, 3, 0], box: {c: [0.47, -0.04, 0.66], half: [0.78, 0.11, 0.1]}, noise: {amp: 0.006, freq: 9, seed: 2}, regions: [{where: "z > 1.1", mat: end}]}
+      - {group: fit, mat: iron, box: {c: [0.1, -0.12, 0.25], half: [0.07, 0.01, 0.015]}}
+  # the east post, split, the cap's east half still on it sagging to the break; a fallen wedge
+  - foot: [43, 29]
+    box: [6, 4]
+    shadow: {rx: 4, ry: 1.5}
+    seed: 2
+    groups:
+      post: {k: 0.0}
+      cap: {k: 0.0, join: 0.0}
+      fit: {k: 0.0, join: 0.0}
+    parts:
+      - {group: post, mat: wood, box: {c: [0, 0, 0.8], half: [0.1, 0.1, 0.8]}, noise: {amp: 0.006, freq: 9, seed: 3}, regions: [{where: "(abs(x + 0.01) < 0.018) & (z > 0.5) & (z < 1.3)", mat: end}]}
+      - {group: cap, mat: wood, rot: [21, -3, 0], box: {c: [-0.56, 0.0, 1.42], half: [0.68, 0.11, 0.1]}, noise: {amp: 0.006, freq: 9, seed: 4}, regions: [{where: "x < -1.1", mat: end}]}
+      - {group: fit, mat: wood2, rot: [0, 30, 0], box: {c: [-0.3, -0.12, 0.04], half: [0.08, 0.05, 0.04]}}

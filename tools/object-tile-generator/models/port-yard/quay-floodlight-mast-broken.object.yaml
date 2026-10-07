@@ -1,0 +1,42 @@
+# quay-floodlight-mast snapped off: a jagged stump of pole on its footing, the headframe and its
+# three lamps fallen across the quay in front, glass smashed and shards about, a cut cable
+# dangling from the stump. 1x2 (the stump is short); same footing and collider as quay-floodlight-mast.
+name: quay-floodlight-mast-broken
+description: A flood-light mast snapped off at a jagged stump, its lamp head fallen and smashed on the quay.
+cells: [1, 2]
+foot: [8, 29]
+box: [6, 4]
+shadow: {rx: 4.5, ry: 2}
+seed: 3
+render: {depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.8, threshold: 0.3}}
+
+materials:
+  steel:   {ramp: chain-link-steel, bands: [-0.35, 0.05, 0.55]}
+  rust:    {ramp: lamp_post_rust, bands: [-0.1, 0.35, 0.75], priority: 1.5}
+  footing: {ramp: jersey_barrier_concrete, bands: [-0.35, 0.05, 0.55]}
+  housing: {ramp: iron-fence-paint, bands: [-0.35, 0.05, 0.55]}
+  hollow:  {ramp: grave-pit, bands: [0.2, 0.7], priority: 2.5}
+  glass:   {ramp: lamp_post_glass, bands: [-0.5, -0.1, 0.4], priority: 2}
+
+groups:
+  pole: {k: 0.03}
+  head: {k: 0.0, join: 0.0}
+  lamps: {k: 0.0, join: 0.0}
+
+parts:
+  - {name: footing, group: pole, mat: footing, box: {c: [0, 0.3, 0.09], half: [0.18, 0.18, 0.09], radius: 0.02}}
+  - {name: stump, group: pole, mat: steel, cone: {a: [0, 0.3, 0.18], b: [0.01, 0.3, 1.2], r1: 0.085, r2: 0.074},
+     regions: [{where: "(z < 0.45) | (z > 1.08)", mat: rust}]}
+  - {name: jag-1, group: pole, mat: rust, cone: {a: [0.01, 0.3, 1.18], b: [0.05, 0.27, 1.34], r1: 0.04, r2: 0.012}}
+  - {name: jag-2, group: pole, mat: rust, cone: {a: [-0.03, 0.32, 1.18], b: [-0.05, 0.33, 1.28], r1: 0.035, r2: 0.012}}
+  - {name: cable-box, group: pole, mat: housing, box: {c: [0, 0.19, 0.62], half: [0.07, 0.04, 0.1], radius: 0.01}}
+  - {name: cable, group: pole, mat: housing, cone: {a: [0.03, 0.27, 1.15], b: [0.1, 0.22, 0.85], r1: 0.022, r2: 0.022}}
+  # the fallen head, lying across the quay in front of the footing
+  - {name: arm, group: head, mat: steel, rot: [-6, 0, 0], box: {c: [0, 0.08, 0.05], half: [0.38, 0.035, 0.03]}, regions: [{where: "x > 0.25", mat: rust}]}
+  - {name: lamp-west, group: lamps, mat: housing, rot: [0, 8, 80], box: {c: [-0.3, 0.12, 0.08], half: [0.08, 0.07, 0.1], radius: 0.015}}
+  - {name: lamp-mid, group: lamps, mat: housing, rot: [0, -4, 95], box: {c: [0.0, 0.12, 0.08], half: [0.08, 0.07, 0.1], radius: 0.015},
+     regions: [{where: "z > 0.13", mat: hollow}]}
+  - {name: lamp-east, group: lamps, mat: housing, rot: [0, 12, 70], box: {c: [0.3, 0.1, 0.09], half: [0.08, 0.07, 0.1], radius: 0.015},
+     regions: [{where: "z > 0.14", mat: glass}]}
+  - {name: shard-1, group: lamps, mat: glass, ellipsoid: {c: [-0.12, 0.02, 0.015], r: [0.035, 0.025, 0.015]}}
+  - {name: shard-2, group: lamps, mat: glass, ellipsoid: {c: [0.18, 0.0, 0.015], r: [0.03, 0.02, 0.015]}}

@@ -1,0 +1,31 @@
+# A seep puddle (1x1): a shallow round puddle fed by a drip from the roof, two drip rings spreading on
+# its black surface (foreshortened, like the puddle) from the pale point the drop strikes, a dark wet
+# rim. Walked over (`box: null`).
+name: mine-deep-seep-puddle
+description: A shallow seep puddle under a roof drip, rings spreading where the drops strike. Walkable.
+cells: [1, 1]
+foot: [8, 8]
+box: null
+shadow: null
+seed: 1
+render: {depth_jump: 0.2, inner_lines: none, ao: {strength: 0.0, threshold: 0.35}}
+
+materials:
+  rim:   {ramp: mines-deep-wet-rim, bands: [-9, -9]}
+  water: {ramp: mines-deep-water, bands: [-9, 9, 9]}
+  ring:  {ramp: mines-deep-water, bands: [-9, -9, -9]}
+  drop:  {ramp: puddle_water, bands: [-9, -9, -9]}
+
+groups:
+  rim: {k: 0.03}
+  water: {k: 0.02, join: 0.0}
+
+parts:
+  - {group: rim, mat: rim, ellipsoid: {c: [0, 0.02, 0.0], r: [0.4, 0.46, 0.012]}, noise: {amp: 0.007, freq: 9, seed: 1}}
+  - group: water
+    mat: water
+    ellipsoid: {c: [0.0, 0.03, 0.025], r: [0.33, 0.38, 0.02]}
+    noise: {amp: 0.005, freq: 10, seed: 2}
+    regions:
+      - {where: "abs(np.sqrt((x - 0.05) ** 2 + (y - 0.06) ** 2) - 0.15) < 0.028", mat: ring}
+      - {where: "np.sqrt((x - 0.05) ** 2 + (y - 0.06) ** 2) < 0.035", mat: drop}

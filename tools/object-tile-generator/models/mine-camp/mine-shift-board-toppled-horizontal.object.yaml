@@ -1,0 +1,38 @@
+# The shift board toppled (2x1): mine-shift-board knocked flat, the slate lying face up on the floor
+# with its top to the east, the tallies half scuffed out, the easel's legs fallen across and beside
+# it, a stick of chalk rolled away. Collides on the board.
+name: mine-shift-board-toppled-horizontal
+description: The slate shift board knocked flat on the floor, its tallies half scuffed out, the easel legs fallen beside it.
+cells: [2, 1]
+foot: [16, 13]
+box: [26, 8]
+shadow: {rx: 13, ry: 3, dy: -3}
+seed: 2
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+materials:
+  leg:    {ramp: cabin-pine, bands: [-0.6, -0.1, 0.4]}
+  frame:  {ramp: cabin-pine, bands: [-0.3, 0.2, 0.7]}
+  slate:  {ramp: mines-camp-slate, bands: [-0.9, -0.4, 0.2]}
+  chalk:  {ramp: mines-camp-chalk, bands: [-0.9, -0.4]}
+
+groups:
+  board: {k: 0.0}
+  face: {k: 0.0, join: 0.0}
+  legs: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: board, mat: frame, rot: [0, 4, 0], box: {c: [0, 0.25, 0.03], half: [0.44, 0.33, 0.03], radius: 0.01}}
+  - group: face
+    mat: slate
+    rot: [0, 4, 0]
+    box: {c: [0, 0.25, 0.05], half: [0.39, 0.28, 0.02]}
+    regions:
+      # two rows of tallies left, the rest scuffed away
+      - {where: "(abs(y - 0.4) < 0.1) & (x > -0.3) & (x < 0.26) & (abs((x + 0.3) % 0.125 - 0.035) < 0.033)", mat: chalk}
+      - {where: "(abs(y - 0.12) < 0.1) & (x > -0.3) & (x < 0.02) & (abs((x + 0.3) % 0.125 - 0.035) < 0.033)", mat: chalk}
+  # the easel legs fallen across and beside it
+  - {group: legs, mat: leg, cone: {a: [-0.84, 0.04, 0.035], b: [0.62, 0.0, 0.035], r1: 0.035, r2: 0.03}}
+  - {group: legs, mat: leg, cone: {a: [-0.8, 0.5, 0.035], b: [-0.5, 0.12, 0.035], r1: 0.035, r2: 0.03}}
+  - {group: legs, mat: leg, cone: {a: [0.48, 0.62, 0.035], b: [0.84, 0.5, 0.035], r1: 0.035, r2: 0.03}}
+  - {group: legs, mat: chalk, box: {c: [0.66, 0.08, 0.012], half: [0.04, 0.015, 0.012]}}

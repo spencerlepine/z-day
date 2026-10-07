@@ -1,0 +1,149 @@
+# A fallen mine cage, crushed (2x2): the shaft's man-cage come down the main shaft and smashed on
+# the floor at its foot, a riveted steel frame settled skewed on its floor plate, the roof frame driven
+# down and shoved east so the corner posts kinked outward, its bent crosshead (the bail the hoist
+# cable hung from) bowed up, bowed cage bars down its south and east sides, the back sheet-steel panel still on, the west one buckled half off, the roof sheet folded down over its north half; the
+# snapped wire-rope hoist cable lies in a heap of loops on top (foreshortened, as seen from above), its
+# frayed end trailing off over the south-east corner to the floor. Collides on its footprint.
+name: mine-deep-cage-crushed
+description: A mine shaft cage fallen and crushed at the bottom of the shaft, its riveted frame twisted, the snapped hoist cable coiled on top.
+cells: [2, 2]
+foot: [16, 29]
+box: [26, 12]
+shadow: {rx: 14, ry: 4, dy: -6}
+seed: 1
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  frame: {ramp: mine-cart-paint, bands: [-0.3, 0.2, 0.7]}
+  bar:   {ramp: lamp_post_rust, bands: [-0.3, 0.2, 0.7]}
+  plate: {ramp: grave-pit, bands: [-0.3, 0.5]}
+  paint: {ramp: mine-cart-paint, bands: [-0.3, 0.2, 0.7]}
+  rust:  {ramp: lamp_post_rust, bands: [-0.3, 0.2, 0.7], priority: 1}
+  rivet: {ramp: cabin-iron, bands: [9, 9, 9], priority: 2}
+  cable: {ramp: chain-link-steel, bands: [-0.3, 0.2, 0.7], priority: 2}
+  fray:  {ramp: chain-link-steel, bands: [-0.3, 0.2, 0.7], priority: 3}
+
+groups:
+  floor: {k: 0.0}
+  panel: {k: 0.0, join: 0.0}
+  panel2: {k: 0.0, join: 0.0}
+  frame: {k: 0.0, join: 0.0}
+  top: {k: 0.0, join: 0.0}
+  bars: {k: 0.0, join: 0.0}
+  roof: {k: 0.0, join: 0.0}
+  cable: {k: 0.01, join: 0.0}
+  fray: {k: 0.0, join: 0.0}
+
+parts:
+  # the steel floor plate, riveted round its edge
+  - {group: floor, mat: plate, box: {c: [-0.040, 0.610, 0.04], half: [0.540, 0.450, 0.04]}, regions: [{where: "(np.floor(x * 11) % 2 == 0) & (np.minimum(np.minimum(abs(x - -0.58), abs(x - 0.5)), np.minimum(abs(y - 0.16), abs(y - 1.06))) < 0.05)", mat: rivet}]}
+  # the floor frame
+  - {group: frame, mat: frame, cone: {a: [-0.580, 0.160, 0.090], b: [0.500, 0.160, 0.090], r1: 0.04, r2: 0.04}}
+  - {group: frame, mat: frame, cone: {a: [0.500, 0.160, 0.090], b: [0.500, 1.060, 0.090], r1: 0.04, r2: 0.04}}
+  - {group: frame, mat: frame, cone: {a: [0.500, 1.060, 0.090], b: [-0.580, 1.060, 0.090], r1: 0.04, r2: 0.04}}
+  - {group: frame, mat: frame, cone: {a: [-0.580, 1.060, 0.090], b: [-0.580, 0.160, 0.090], r1: 0.04, r2: 0.04}}
+  # corner posts, kinked outward where the roof came down on them
+  - {group: frame, mat: frame, cone: {a: [-0.580, 0.160, 0.090], b: [-0.660, 0.130, 0.410], r1: 0.04, r2: 0.04}}
+  - {group: frame, mat: frame, cone: {a: [-0.660, 0.130, 0.410], b: [-0.420, 0.260, 0.820], r1: 0.04, r2: 0.04}}
+  - {group: frame, mat: frame, cone: {a: [0.500, 0.160, 0.090], b: [0.690, 0.090, 0.330], r1: 0.04, r2: 0.04}}
+  - {group: frame, mat: frame, cone: {a: [0.690, 0.090, 0.330], b: [0.600, 0.220, 0.660], r1: 0.04, r2: 0.04}}
+  - {group: frame, mat: frame, cone: {a: [0.500, 1.060, 0.090], b: [0.650, 1.100, 0.450], r1: 0.04, r2: 0.04}}
+  - {group: frame, mat: frame, cone: {a: [0.650, 1.100, 0.450], b: [0.560, 1.020, 0.900], r1: 0.04, r2: 0.04}}
+  - {group: frame, mat: frame, cone: {a: [-0.580, 1.060, 0.090], b: [-0.660, 1.130, 0.510], r1: 0.04, r2: 0.04}}
+  - {group: frame, mat: frame, cone: {a: [-0.660, 1.130, 0.510], b: [-0.460, 1.040, 1.020], r1: 0.04, r2: 0.04}}
+  # cage bars down the south and east sides, bowed where the roof came down
+  - {group: bars, mat: bar, cone: {a: [-0.426, 0.160, 0.090], b: [-0.350, 0.163, 0.444], r1: 0.022, r2: 0.022}}
+  - {group: bars, mat: bar, cone: {a: [-0.350, 0.163, 0.444], b: [-0.274, 0.254, 0.797], r1: 0.022, r2: 0.022}}
+  - {group: bars, mat: bar, cone: {a: [-0.271, 0.160, 0.090], b: [-0.200, 0.168, 0.432], r1: 0.022, r2: 0.022}}
+  - {group: bars, mat: bar, cone: {a: [-0.200, 0.168, 0.432], b: [-0.129, 0.249, 0.774], r1: 0.022, r2: 0.022}}
+  - {group: bars, mat: bar, cone: {a: [-0.117, 0.160, 0.090], b: [-0.050, 0.148, 0.421], r1: 0.022, r2: 0.022}}
+  - {group: bars, mat: bar, cone: {a: [-0.050, 0.148, 0.421], b: [0.017, 0.243, 0.751], r1: 0.022, r2: 0.022}}
+  - {group: bars, mat: bar, cone: {a: [0.037, 0.160, 0.090], b: [0.100, 0.159, 0.409], r1: 0.022, r2: 0.022}}
+  - {group: bars, mat: bar, cone: {a: [0.100, 0.159, 0.409], b: [0.163, 0.237, 0.729], r1: 0.022, r2: 0.022}}
+  - {group: bars, mat: bar, cone: {a: [0.191, 0.160, 0.090], b: [0.250, 0.162, 0.398], r1: 0.022, r2: 0.022}}
+  - {group: bars, mat: bar, cone: {a: [0.250, 0.162, 0.398], b: [0.309, 0.231, 0.706], r1: 0.022, r2: 0.022}}
+  - {group: bars, mat: bar, cone: {a: [0.346, 0.160, 0.090], b: [0.400, 0.139, 0.386], r1: 0.022, r2: 0.022}}
+  - {group: bars, mat: bar, cone: {a: [0.400, 0.139, 0.386], b: [0.454, 0.226, 0.683], r1: 0.022, r2: 0.022}}
+  - {group: bars, mat: bar, cone: {a: [0.500, 0.340, 0.090], b: [0.631, 0.360, 0.399], r1: 0.022, r2: 0.022}}
+  - {group: bars, mat: bar, cone: {a: [0.631, 0.360, 0.399], b: [0.592, 0.380, 0.708], r1: 0.022, r2: 0.022}}
+  - {group: bars, mat: bar, cone: {a: [0.500, 0.520, 0.090], b: [0.620, 0.530, 0.423], r1: 0.022, r2: 0.022}}
+  - {group: bars, mat: bar, cone: {a: [0.620, 0.530, 0.423], b: [0.584, 0.540, 0.756], r1: 0.022, r2: 0.022}}
+  - {group: bars, mat: bar, cone: {a: [0.500, 0.700, 0.090], b: [0.614, 0.700, 0.447], r1: 0.022, r2: 0.022}}
+  - {group: bars, mat: bar, cone: {a: [0.614, 0.700, 0.447], b: [0.576, 0.700, 0.804], r1: 0.022, r2: 0.022}}
+  - {group: bars, mat: bar, cone: {a: [0.500, 0.880, 0.090], b: [0.577, 0.870, 0.471], r1: 0.022, r2: 0.022}}
+  - {group: bars, mat: bar, cone: {a: [0.577, 0.870, 0.471], b: [0.568, 0.860, 0.852], r1: 0.022, r2: 0.022}}
+  # the crushed top frame and its bent crosshead (the bail the cable hung from)
+  - {group: top, mat: frame, cone: {a: [-0.420, 0.260, 0.820], b: [0.600, 0.220, 0.660], r1: 0.04, r2: 0.04}}
+  - {group: top, mat: frame, cone: {a: [0.600, 0.220, 0.660], b: [0.560, 1.020, 0.900], r1: 0.04, r2: 0.04}}
+  - {group: top, mat: frame, cone: {a: [0.560, 1.020, 0.900], b: [-0.460, 1.040, 1.020], r1: 0.04, r2: 0.04}}
+  - {group: top, mat: frame, cone: {a: [-0.460, 1.040, 1.020], b: [-0.420, 0.260, 0.820], r1: 0.04, r2: 0.04}}
+  - {group: top, mat: frame, cone: {a: [-0.120, 0.310, 0.840], b: [0.020, 0.635, 1.130], r1: 0.04, r2: 0.04}}
+  - {group: top, mat: frame, cone: {a: [0.020, 0.635, 1.130], b: [0.260, 0.970, 0.920], r1: 0.04, r2: 0.04}}
+  # sheet-steel side panels: the back one still on, the west one buckled half off
+  - {group: panel, mat: paint, rot: [0, 0, 0], box: {c: [-0.04, 1.040, 0.5], half: [0.5, 0.012, 0.4]}, regions: [{where: "(z < 0.2) | (np.sin(x * 17 + z * 5) > 0.8)", mat: rust}, {where: "(abs(z - 0.86) < 0.03) & (np.floor(x * 11) % 2 == 0)", mat: rivet}]}
+  - {group: panel2, mat: paint, rot: [-28, 0, -10], box: {c: [-0.640, 0.56, 0.32], half: [0.012, 0.36, 0.26]}, regions: [{where: "(z < 0.14) | (np.sin(y * 19 + z * 6) > 0.75)", mat: rust}]}
+  # the buckled sheet-steel roof, folded down over the north half
+  - {group: roof, mat: paint, rot: [6, 0, 14], box: {c: [0.0, 0.8, 0.92], half: [0.56, 0.26, 0.012]}, regions: [{where: "np.sin(x * 15 + y * 9) > 0.7", mat: rust}]}
+  # the snapped wire-rope cable fallen on top in a heap of loops, its frayed end trailing over the side
+  - {group: cable, mat: cable, cone: {a: [0.320, 0.650, 0.960], b: [0.288, 0.763, 0.972], r1: 0.032, r2: 0.032}}
+  - {group: cable, mat: cable, cone: {a: [0.288, 0.763, 0.972], b: [0.200, 0.853, 0.975], r1: 0.032, r2: 0.032}}
+  - {group: cable, mat: cable, cone: {a: [0.200, 0.853, 0.975], b: [0.071, 0.903, 0.967], r1: 0.032, r2: 0.032}}
+  - {group: cable, mat: cable, cone: {a: [0.071, 0.903, 0.967], b: [-0.071, 0.903, 0.953], r1: 0.032, r2: 0.032}}
+  - {group: cable, mat: cable, cone: {a: [-0.071, 0.903, 0.953], b: [-0.200, 0.853, 0.945], r1: 0.032, r2: 0.032}}
+  - {group: cable, mat: cable, cone: {a: [-0.200, 0.853, 0.945], b: [-0.288, 0.763, 0.948], r1: 0.032, r2: 0.032}}
+  - {group: cable, mat: cable, cone: {a: [-0.288, 0.763, 0.948], b: [-0.320, 0.650, 0.960], r1: 0.032, r2: 0.032}}
+  - {group: cable, mat: cable, cone: {a: [-0.320, 0.650, 0.960], b: [-0.288, 0.537, 0.972], r1: 0.032, r2: 0.032}}
+  - {group: cable, mat: cable, cone: {a: [-0.288, 0.537, 0.972], b: [-0.200, 0.447, 0.975], r1: 0.032, r2: 0.032}}
+  - {group: cable, mat: cable, cone: {a: [-0.200, 0.447, 0.975], b: [-0.071, 0.397, 0.967], r1: 0.032, r2: 0.032}}
+  - {group: cable, mat: cable, cone: {a: [-0.071, 0.397, 0.967], b: [0.071, 0.397, 0.953], r1: 0.032, r2: 0.032}}
+  - {group: cable, mat: cable, cone: {a: [0.071, 0.397, 0.953], b: [0.200, 0.447, 0.945], r1: 0.032, r2: 0.032}}
+  - {group: cable, mat: cable, cone: {a: [0.200, 0.447, 0.945], b: [0.288, 0.537, 0.948], r1: 0.032, r2: 0.032}}
+  - {group: cable, mat: cable, cone: {a: [0.288, 0.537, 0.948], b: [0.315, 0.704, 1.021], r1: 0.032, r2: 0.032}}
+  - {group: cable, mat: cable, cone: {a: [0.315, 0.704, 1.021], b: [0.235, 0.790, 1.025], r1: 0.032, r2: 0.032}}
+  - {group: cable, mat: cable, cone: {a: [0.235, 0.790, 1.025], b: [0.113, 0.841, 1.018], r1: 0.032, r2: 0.032}}
+  - {group: cable, mat: cable, cone: {a: [0.113, 0.841, 1.018], b: [-0.024, 0.847, 1.005], r1: 0.032, r2: 0.032}}
+  - {group: cable, mat: cable, cone: {a: [-0.024, 0.847, 1.005], b: [-0.151, 0.805, 0.996], r1: 0.032, r2: 0.032}}
+  - {group: cable, mat: cable, cone: {a: [-0.151, 0.805, 0.996], b: [-0.242, 0.725, 0.997], r1: 0.032, r2: 0.032}}
+  - {group: cable, mat: cable, cone: {a: [-0.242, 0.725, 0.997], b: [-0.280, 0.622, 1.009], r1: 0.032, r2: 0.032}}
+  - {group: cable, mat: cable, cone: {a: [-0.280, 0.622, 1.009], b: [-0.256, 0.517, 1.021], r1: 0.032, r2: 0.032}}
+  - {group: cable, mat: cable, cone: {a: [-0.256, 0.517, 1.021], b: [-0.175, 0.430, 1.025], r1: 0.032, r2: 0.032}}
+  - {group: cable, mat: cable, cone: {a: [-0.175, 0.430, 1.025], b: [-0.054, 0.379, 1.018], r1: 0.032, r2: 0.032}}
+  - {group: cable, mat: cable, cone: {a: [-0.054, 0.379, 1.018], b: [0.084, 0.374, 1.005], r1: 0.032, r2: 0.032}}
+  - {group: cable, mat: cable, cone: {a: [0.084, 0.374, 1.005], b: [0.211, 0.416, 0.996], r1: 0.032, r2: 0.032}}
+  - {group: cable, mat: cable, cone: {a: [0.211, 0.416, 0.996], b: [0.302, 0.496, 0.997], r1: 0.032, r2: 0.032}}
+  - {group: cable, mat: cable, cone: {a: [0.302, 0.496, 0.997], b: [0.339, 0.599, 1.009], r1: 0.032, r2: 0.032}}
+  - {group: cable, mat: cable, cone: {a: [0.339, 0.599, 1.009], b: [0.138, 0.754, 1.075], r1: 0.032, r2: 0.032}}
+  - {group: cable, mat: cable, cone: {a: [0.138, 0.754, 1.075], b: [0.041, 0.805, 1.069], r1: 0.032, r2: 0.032}}
+  - {group: cable, mat: cable, cone: {a: [0.041, 0.805, 1.069], b: [-0.072, 0.815, 1.056], r1: 0.032, r2: 0.032}}
+  - {group: cable, mat: cable, cone: {a: [-0.072, 0.815, 1.056], b: [-0.178, 0.781, 1.046], r1: 0.032, r2: 0.032}}
+  - {group: cable, mat: cable, cone: {a: [-0.178, 0.781, 1.046], b: [-0.258, 0.711, 1.047], r1: 0.032, r2: 0.032}}
+  - {group: cable, mat: cable, cone: {a: [-0.258, 0.711, 1.047], b: [-0.293, 0.618, 1.057], r1: 0.032, r2: 0.032}}
+  - {group: cable, mat: cable, cone: {a: [-0.293, 0.618, 1.057], b: [-0.279, 0.521, 1.070], r1: 0.032, r2: 0.032}}
+  - {group: cable, mat: cable, cone: {a: [-0.279, 0.521, 1.070], b: [-0.217, 0.438, 1.075], r1: 0.032, r2: 0.032}}
+  - {group: cable, mat: cable, cone: {a: [-0.217, 0.438, 1.075], b: [-0.120, 0.388, 1.069], r1: 0.032, r2: 0.032}}
+  - {group: cable, mat: cable, cone: {a: [-0.120, 0.388, 1.069], b: [-0.008, 0.378, 1.056], r1: 0.032, r2: 0.032}}
+  - {group: cable, mat: cable, cone: {a: [-0.008, 0.378, 1.056], b: [0.099, 0.412, 1.046], r1: 0.032, r2: 0.032}}
+  - {group: cable, mat: cable, cone: {a: [0.099, 0.412, 1.046], b: [0.178, 0.482, 1.047], r1: 0.032, r2: 0.032}}
+  - {group: cable, mat: cable, cone: {a: [0.178, 0.482, 1.047], b: [0.214, 0.575, 1.057], r1: 0.032, r2: 0.032}}
+  - {group: cable, mat: cable, cone: {a: [0.214, 0.575, 1.057], b: [0.200, 0.672, 1.070], r1: 0.032, r2: 0.032}}
+  - {group: cable, mat: cable, cone: {a: [0.200, 0.672, 1.070], b: [0.100, 0.831, 1.120], r1: 0.032, r2: 0.032}}
+  - {group: cable, mat: cable, cone: {a: [0.100, 0.831, 1.120], b: [0.007, 0.844, 1.108], r1: 0.032, r2: 0.032}}
+  - {group: cable, mat: cable, cone: {a: [0.007, 0.844, 1.108], b: [-0.083, 0.818, 1.097], r1: 0.032, r2: 0.032}}
+  - {group: cable, mat: cable, cone: {a: [-0.083, 0.818, 1.097], b: [-0.152, 0.757, 1.096], r1: 0.032, r2: 0.032}}
+  - {group: cable, mat: cable, cone: {a: [-0.152, 0.757, 1.096], b: [-0.186, 0.674, 1.106], r1: 0.032, r2: 0.032}}
+  - {group: cable, mat: cable, cone: {a: [-0.186, 0.674, 1.106], b: [-0.179, 0.585, 1.119], r1: 0.032, r2: 0.032}}
+  - {group: cable, mat: cable, cone: {a: [-0.179, 0.585, 1.119], b: [-0.131, 0.509, 1.125], r1: 0.032, r2: 0.032}}
+  - {group: cable, mat: cable, cone: {a: [-0.131, 0.509, 1.125], b: [-0.053, 0.459, 1.120], r1: 0.032, r2: 0.032}}
+  - {group: cable, mat: cable, cone: {a: [-0.053, 0.459, 1.120], b: [0.040, 0.446, 1.108], r1: 0.032, r2: 0.032}}
+  - {group: cable, mat: cable, cone: {a: [0.040, 0.446, 1.108], b: [0.129, 0.472, 1.097], r1: 0.032, r2: 0.032}}
+  - {group: cable, mat: cable, cone: {a: [0.129, 0.472, 1.097], b: [0.198, 0.533, 1.096], r1: 0.032, r2: 0.032}}
+  - {group: cable, mat: cable, cone: {a: [0.198, 0.533, 1.096], b: [0.232, 0.616, 1.106], r1: 0.032, r2: 0.032}}
+  - {group: cable, mat: cable, cone: {a: [0.232, 0.616, 1.106], b: [0.225, 0.705, 1.119], r1: 0.032, r2: 0.032}}
+  - {group: cable, mat: cable, cone: {a: [0.225, 0.705, 1.119], b: [0.178, 0.782, 1.125], r1: 0.032, r2: 0.032}}
+  - {group: cable, mat: cable, cone: {a: [0.178, 0.782, 1.125], b: [0.398, 0.532, 0.925], r1: 0.032, r2: 0.032}}
+  - {group: cable, mat: cable, cone: {a: [0.398, 0.532, 0.925], b: [0.578, 0.362, 0.360], r1: 0.032, r2: 0.032}}
+  - {group: cable, mat: cable, cone: {a: [0.578, 0.362, 0.360], b: [0.658, 0.242, 0.060], r1: 0.032, r2: 0.032}}
+  - {group: cable, mat: cable, cone: {a: [0.658, 0.242, 0.060], b: [0.718, 0.102, 0.030], r1: 0.032, r2: 0.032}}
+  - {group: fray, mat: fray, cone: {a: [0.718, 0.102, 0.030], b: [0.788, 0.062, 0.020], r1: 0.016, r2: 0.016}}
+  - {group: fray, mat: fray, cone: {a: [0.718, 0.102, 0.030], b: [0.778, 0.132, 0.020], r1: 0.016, r2: 0.016}}
+  - {group: fray, mat: fray, cone: {a: [0.718, 0.102, 0.030], b: [0.738, 0.022, 0.020], r1: 0.016, r2: 0.016}}

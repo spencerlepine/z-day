@@ -1,0 +1,40 @@
+# A jackleg rock drill (1x2): a pneumatic rock drill propped on its telescoping yellow air leg where the
+# drillers left it, its steel body held at chest height pointing north-west into the face, a long
+# drill steel run out ahead with a rusted bit, a grip on its back end and a black air hose sagging off
+# it to the floor. Collides on the leg's foot.
+name: mine-jackleg-drill
+description: A pneumatic jackleg rock drill propped on its yellow air leg, drill steel pointing into the face, air hose to the floor.
+cells: [1, 2]
+foot: [8, 29]
+box: [6, 4]
+shadow: {rx: 5, ry: 1.5, dy: -2}
+seed: 1
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+materials:
+  body:  {ramp: lamp_post_iron, bands: [-0.3, 0.2, 0.7]}
+  leg:   {ramp: power-drum-yellow, bands: [-0.3, 0.2, 0.7]}
+  steel: {ramp: cabin-iron, bands: [-0.3, 0.2, 0.7], priority: 2}
+  bit:   {ramp: lamp_post_rust, bands: [-0.3, 0.2, 0.7], priority: 3}
+  hose:  {ramp: tire-single-rubber, bands: [-0.3, 0.2, 0.7]}
+
+groups:
+  hose: {k: 0.02}
+  leg: {k: 0.0, join: 0.0}
+  body: {k: 0.01, join: 0.0}
+  rod: {k: 0.0, join: 0.0}
+  grip: {k: 0.0, join: 0.0}
+
+parts:
+  # the air hose off the back end, sagging to the floor and away south-east
+  - {group: hose, mat: hose, cone: {a: [0.170, 0.360, 0.720], b: [0.3, 0.3, 0.3], r1: 0.035, r2: 0.035}}
+  - {group: hose, mat: hose, cone: {a: [0.3, 0.3, 0.3], b: [0.34, 0.2, 0.035], r1: 0.035, r2: 0.035}}
+  - {group: hose, mat: hose, cone: {a: [0.34, 0.2, 0.035], b: [0.2, 0.04, 0.035], r1: 0.035, r2: 0.035}}
+  # the telescoping air leg: a fat lower tube on the floor, the thinner ram up into the drill
+  - {group: leg, mat: leg, cone: {a: [0.0, 0.04, 0.03], b: [0.03, 0.32, 0.42], r1: 0.055, r2: 0.05}}
+  - {group: leg, mat: body, cone: {a: [0.03, 0.32, 0.42], b: [0.077, 0.559, 0.673], r1: 0.035, r2: 0.035}}
+  # the drill body, banded at its back head
+  - {group: body, mat: body, cone: {a: [0.170, 0.360, 0.720], b: [-0.041, 0.812, 0.750], r1: 0.085, r2: 0.075}, regions: [{where: "abs((x - 0.170) * -0.422 + (y - 0.360) * 0.905 - 0.12) < 0.03", mat: steel}]}
+  - {group: grip, mat: steel, cone: {a: [0.170, 0.360, 0.720], b: [0.210, 0.300, 0.880], r1: 0.032, r2: 0.032}}
+  # the drill steel run out ahead, a rusted bit at its tip
+  - {group: rod, mat: steel, cone: {a: [-0.041, 0.812, 0.750], b: [-0.273, 1.310, 0.783], r1: 0.035, r2: 0.035}, regions: [{where: "y > 1.240", mat: bit}]}

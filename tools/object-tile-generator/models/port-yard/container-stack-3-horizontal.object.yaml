@@ -1,0 +1,39 @@
+# Three shipping containers stacked east-west (3x4): blue-grey on the quay, oxide-red, olive on top.
+# `include`s of models/containers/horizontal-rust, each 4% lower (`stretch`) so the stack clears
+# the image top; the upper two are `remat`-ed to their own paint and raised with a negative `sink`.
+# Footprint = the bottom container's cells and box; the top two rows are walk-behind.
+name: container-stack-3-horizontal
+description: Three corrugated shipping containers stacked east-west on the quay, blue-grey, oxide-red and olive.
+cells: [3, 4]
+render: {depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+materials:
+  paint:   {ramp: shipping-container-bluegrey, bands: [-0.3, 0.05, 0.6]}
+  rib:     {ramp: shipping-container-bluegrey, bands: [0.05, 0.5, 0.95]}
+  frame:   {ramp: shipping-container-bluegrey, bands: [0.3, 0.95, 0.99], priority: 2}
+  rust:    {ramp: shipping-container-rust, bands: [-0.3, 0.05, 0.6], priority: 1.5}
+  paint-b: {ramp: shipping-container-rust, bands: [-0.3, 0.05, 0.6]}
+  rib-b:   {ramp: shipping-container-rust, bands: [0.05, 0.5, 0.95]}
+  frame-b: {ramp: shipping-container-rust, bands: [0.3, 0.95, 0.99], priority: 2}
+  rust-b:  {ramp: shipping-container-rust, bands: [0.3, 0.95, 0.99], priority: 1.5}
+  paint-c: {ramp: shipping-container-olive, bands: [-0.3, 0.05, 0.6]}
+  rib-c:   {ramp: shipping-container-olive, bands: [0.05, 0.5, 0.95]}
+  frame-c: {ramp: shipping-container-olive, bands: [0.3, 0.95, 0.99], priority: 2}
+instances:
+  - {include: ../containers/horizontal-rust.object.yaml, foot: [24, 61], seed: 7, stretch: [1, 1, 0.96]}
+  - include: ../containers/horizontal-rust.object.yaml
+    foot: [24, 61]
+    seed: 3
+    mirror: true
+    stretch: [1, 1, 0.96]
+    sink: -1.248
+    box: null
+    shadow: null
+    remat: {paint: paint-b, rib: rib-b, frame: frame-b, rust: rust-b}
+  - include: ../containers/horizontal-rust.object.yaml
+    foot: [24, 61]
+    seed: 5
+    stretch: [1, 1, 0.96]
+    sink: -2.496
+    box: null
+    shadow: null
+    remat: {paint: paint-c, rib: rib-c, frame: frame-c}

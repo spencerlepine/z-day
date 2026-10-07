@@ -1,0 +1,47 @@
+# A ground hatch over an old mine raise (a mine overworld `mine_hatch` link, INTACT/closed, 1x1): a square
+# kerb of mortared fieldstones set in the ground, a lid of sun-silvered planks on two long strap hinges
+# at the north, a rusty hasp and padlock at the south, a tuft of grass growing against the kerb.
+# Walk-over (`box: null`): the shut hatch is ground; opening it is what makes it a way down.
+name: mine-ground-hatch-closed
+description: A plank hatch in a fieldstone kerb in the ground, strap-hinged and padlocked shut.
+cells: [1, 1]
+foot: [8, 15]
+box: null
+shadow: null
+seed: 1
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+materials:
+  kerb:  {ramp: stone_dark, bands: [-0.3, 0.2, 0.7]}
+  plank: {ramp: sign-wood-plank, bands: [-0.3, 0.2, 0.7]}
+  seam:  {ramp: campfire-char, bands: [9, 9, 9], priority: 2}
+  strap: {ramp: lamp_post_rust, bands: [-0.4, 0.1, 0.6], priority: 3}
+  lock:  {ramp: cabin-iron, bands: [-0.6, -0.1, 0.4], priority: 4}
+  grass: {ramp: tall_grass_blade, bands: [-0.2, 0.3, 0.7], priority: 2}
+
+groups:
+  kerb: {k: 0.03}
+  lid: {k: 0.0, join: 0.0}
+  fit: {k: 0.0, join: 0.0}
+  tuft: {k: 0.0, join: 0.0}
+
+parts:
+  # the stone kerb, lumpy with mortared stones
+  - group: kerb
+    mat: kerb
+    box: {c: [0, 0.6, 0.05], half: [0.42, 0.5, 0.05], radius: 0.02}
+    noise: {amp: 0.012, freq: 7, seed: 1}
+  # the plank lid, planks running east-west
+  - group: lid
+    mat: plank
+    box: {c: [0, 0.6, 0.1], half: [0.34, 0.4, 0.02], radius: 0.004}
+    noise: {amp: 0.003, freq: 11}
+    regions:
+      - {where: "abs(((y - 0.22) % 0.19) - 0.095) < 0.03", mat: seam}
+  # two long strap hinges from the north edge
+  - {group: fit, mat: strap, box: {c: [-0.18, 0.82, 0.125], half: [0.045, 0.18, 0.006]}}
+  - {group: fit, mat: strap, box: {c: [0.18, 0.82, 0.125], half: [0.045, 0.18, 0.006]}}
+  # the hasp and padlock at the south edge
+  - {group: fit, mat: strap, box: {c: [0, 0.27, 0.125], half: [0.05, 0.06, 0.006]}}
+  - {group: fit, mat: lock, box: {c: [0, 0.16, 0.1], half: [0.055, 0.03, 0.05], radius: 0.01}}
+  - {group: tuft, mat: grass, ellipsoid: {c: [0.38, 0.14, 0.06], r: [0.07, 0.05, 0.06]}}

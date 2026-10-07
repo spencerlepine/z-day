@@ -1,0 +1,41 @@
+# A freestanding timber set (3x2) spanning a tunnel east-west: two squared pine posts and the cap beam
+# across them, joined with notched ends and driven wedges, an iron dog spike at each joint. The player
+# walks under the cap: only the two post feet collide (two instances; the cap rides on the west one).
+# 3x2, not 3x1, so the posts stand man-high. Base for mine-timber-set-broken-horizontal.
+name: mine-timber-set-horizontal
+description: A freestanding mine timber set, two squared posts and a cap beam across them, wedged at the joints.
+cells: [3, 2]
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+materials:
+  wood:  {ramp: conifer_bark, bands: [-0.3, 0.15, 0.6]}
+  wood2: {ramp: dead_wood, bands: [-0.3, 0.15, 0.6]}
+  end:   {ramp: cut_wood, bands: [-5, 0.5], priority: 1.5}
+  iron:  {ramp: lamp_post_rust, bands: [-0.3, 0.2, 0.7], priority: 3}
+
+instances:
+  # the west post and the cap beam across both posts
+  - foot: [5, 29]
+    box: [6, 4]
+    shadow: {rx: 4, ry: 1.5}
+    seed: 1
+    groups:
+      post: {k: 0.0}
+      cap: {k: 0.0, join: 0.0}
+      fit: {k: 0.0, join: 0.0}
+    parts:
+      - {group: post, mat: wood, box: {c: [0, 0, 0.85], half: [0.1, 0.1, 0.85]}, noise: {amp: 0.006, freq: 9, seed: 1}}
+      - {group: cap, mat: wood, box: {c: [1.19, 0, 1.8], half: [1.36, 0.11, 0.1]}, noise: {amp: 0.006, freq: 9, seed: 2}, regions: [{where: "abs(abs(x - 1.19) - 1.34) < 0.03", mat: end}]}
+      - {group: fit, mat: wood2, rot: [0, 0, 0], box: {c: [0.16, -0.02, 1.62], half: [0.05, 0.08, 0.08]}}
+      - {group: fit, mat: wood2, box: {c: [2.22, -0.02, 1.62], half: [0.05, 0.08, 0.08]}}
+      - {group: fit, mat: iron, box: {c: [0.0, -0.11, 1.7], half: [0.07, 0.01, 0.015]}}
+      - {group: fit, mat: iron, box: {c: [2.38, -0.11, 1.7], half: [0.07, 0.01, 0.015]}}
+  # the east post
+  - foot: [43, 29]
+    box: [6, 4]
+    shadow: {rx: 4, ry: 1.5}
+    seed: 2
+    groups:
+      post: {k: 0.0}
+    parts:
+      - {group: post, mat: wood, box: {c: [0, 0, 0.8], half: [0.1, 0.1, 0.8]}, noise: {amp: 0.006, freq: 9, seed: 3}}

@@ -1,0 +1,77 @@
+# A drowned miner face down in water (2x1): a body afloat east-west in a flat pool of black water, the
+# humped back of his sodden olive coveralls crossed by dark suspender straps, the back of his head
+# (dark wet hair) to the west, both arms flung out ahead to the north and south with pale bloated hands,
+# legs trailing east, the rest cut off below the surface by the ground clip; his helmet floats upturned
+# beside him. Walked over (`box: null`).
+name: mine-deep-drowned-miner-horizontal
+description: A drowned miner floating face down in black flood water, arms spread, his helmet afloat beside him. Walkable.
+cells: [2, 1]
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+materials:
+  rim:    {ramp: mines-deep-wet-rim, bands: [-9, -9]}
+  water:  {ramp: mines-deep-water, bands: [-9, -9, 9]}
+  deep:   {ramp: mines-deep-water, bands: [9, 9, 9]}
+  sheen:  {ramp: mines-deep-water, bands: [-9, -9, -9]}
+  cloth:  {ramp: shanty-duffel, bands: [-0.3, 0.15, 0.6]}
+  strap:  {ramp: conifer_bark, bands: [-0.3, 0.2, 0.7], priority: 1}
+  skin:   {ramp: haunted-depths-stem, bands: [-0.3, 0.3], priority: 2}
+  hair:   {ramp: campfire-char, bands: [-0.3, 0.2, 0.7], priority: 2}
+  helmet: {ramp: mine-cart-paint, bands: [-0.3, 0.2, 0.7]}
+  hdark:  {ramp: grave-pit, bands: [9, 9]}
+  lamp:   {ramp: church-brass, bands: [-0.3, 0.2, 0.7], priority: 3}
+
+instances:
+  - foot: [16, 6]
+    box: null
+    shadow: null
+    seed: 5
+    groups:
+      rim: {k: 0.01}
+      water: {k: 0.01, join: 0.0}
+    parts:
+      - {group: rim, mat: rim, ellipsoid: {c: [0.0, -0.45, 0.0], r: [0.86, 0.43, 0.012]}, noise: {amp: 0.007, freq: 6, seed: 5}}
+      - group: water
+        mat: water
+        ellipsoid: {c: [0.0, -0.44, 0.025], r: [0.78, 0.36, 0.02]}
+        noise: {amp: 0.006, freq: 7, seed: 6}
+        regions:
+          - {where: "(x ** 2 / 0.4 + (y + 0.5) ** 2 / 0.07) < 1", mat: deep}
+          - {where: "(abs(y - 0.1 * x + 0.24) < 0.035) & (x > 0.45)", mat: sheen}
+  - foot: [16, 12]
+    box: null
+    shadow: null
+    sink: 0.02
+    seed: 5
+    groups:
+      legs: {k: 0.02}
+      body: {k: 0.05, join: 0.0}
+      arms: {k: 0.02, join: 0.0}
+      head: {k: 0.0, join: 0.0}
+    parts:
+      - group: body
+        mat: cloth
+        ellipsoid: {c: [-0.06, 0.3, 0.07], r: [0.26, 0.17, 0.09]}
+        regions: &straps [{where: "abs(abs(y - 0.3) - 0.07) < 0.025", mat: strap}]
+      - {group: body, mat: cloth, ellipsoid: {c: [-0.26, 0.3, 0.07], r: [0.1, 0.21, 0.08]}, regions: *straps}
+      - {group: body, mat: cloth, ellipsoid: {c: [0.2, 0.3, 0.05], r: [0.12, 0.14, 0.07]}}
+      - {group: legs, mat: cloth, cone: {a: [0.22, 0.36, 0.04], b: [0.68, 0.44, 0.03], r1: 0.065, r2: 0.055}}
+      - {group: legs, mat: cloth, cone: {a: [0.22, 0.24, 0.04], b: [0.66, 0.14, 0.03], r1: 0.065, r2: 0.055}}
+      # arms flung out ahead, north and south, the hands pale and open
+      - {group: arms, mat: cloth, cone: {a: [-0.28, 0.48, 0.06], b: [-0.5, 0.64, 0.04], r1: 0.055, r2: 0.05}}
+      - {group: arms, mat: skin, ellipsoid: {c: [-0.58, 0.68, 0.04], r: [0.07, 0.06, 0.04]}}
+      - {group: arms, mat: cloth, cone: {a: [-0.28, 0.12, 0.06], b: [-0.48, -0.02, 0.04], r1: 0.055, r2: 0.05}}
+      - {group: arms, mat: skin, ellipsoid: {c: [-0.56, -0.06, 0.04], r: [0.07, 0.06, 0.04]}}
+      # the back of the head, dark wet hair, a pale strip of neck
+      - {group: head, mat: skin, ellipsoid: {c: [-0.38, 0.3, 0.06], r: [0.05, 0.06, 0.05]}}
+      - {group: head, mat: hair, ellipsoid: {c: [-0.5, 0.3, 0.07], r: [0.11, 0.1, 0.09]}}
+  # his helmet afloat upside down to the south-east, brass lamp bracket up
+  - foot: [27, 14]
+    box: null
+    shadow: null
+    sink: 0.02
+    groups: {hat: {k: 0.0}}
+    parts:
+      - {group: hat, mat: helmet, ellipsoid: {c: [0, 0.04, 0.03], r: [0.13, 0.12, 0.06]}}
+      - {group: hat, mat: hdark, op: subtract, ellipsoid: {c: [0, 0.04, 0.09], r: [0.1, 0.09, 0.05]}}
+      - {group: hat, mat: lamp, box: {c: [0, -0.08, 0.06], half: [0.03, 0.02, 0.025]}}

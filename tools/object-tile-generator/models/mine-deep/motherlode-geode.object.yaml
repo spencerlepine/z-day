@@ -1,0 +1,181 @@
+# The Motherlode heart (3x3), THE set piece of the L4 boss cavern: a huge geode monolith, man-and-a-half
+# high, on a two-stepped plinth of dark cave rock, its violet-grey rind split open on the south face to
+# a glowing heart of cold pale cyan-violet crystal (a core mass with prisms off the cavity wall pointing
+# out), crystals erupting from the crack in its crown and from the plinth round its foot. The miners'
+# offerings are laid on the lower step: two hurricane lanterns (one still lit low), a pickaxe and a
+# helmet; their bones are heaped along the plinth's foot with `mine-props`' miner's skeleton and
+# `haunted-depths-props`' skulls in the dirt (`include`d). Glow and flame are static art (no light).
+# Collides on the plinth only; the bones are walked over.
+name: mine-deep-motherlode-geode
+description: A huge glowing crystal geode split open on a rock plinth, miners' bones heaped round its foot, lanterns and tools left as offerings.
+cells: [3, 3]
+collider: instances
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.4, threshold: 0.3}}
+
+materials:
+  rock:    {ramp: haunted-depths-rock, bands: [-0.3, 0.15, 0.6]}
+  rock2:   {ramp: mines-deep-geode, bands: [-0.3, 0.2, 0.6]}
+  geode:   {ramp: mines-deep-geode, bands: [-0.3, 0.15, 0.6]}
+  geode2:  {ramp: haunted-depths-rock, bands: [-0.3, 0.15, 0.6], priority: 1}
+  lip:     {ramp: mines-deep-crystal, bands: [-0.2, 0.3, 0.8, 1.2], priority: 1}
+  heart:   {ramp: mines-deep-crystal, bands: [-0.6, -0.1, 0.5, 0.9]}
+  crystal: {ramp: mines-deep-crystal, bands: [-0.8, -0.35, 0.05, 0.55]}
+  frame:   {ramp: lamp_post_rust, bands: [-0.3, 0.2, 0.7], priority: 3}
+  flame:   {ramp: shanty-flame, bands: [-0.6, -0.2, 0.2, 0.5, 0.8], priority: 2}
+  glass:   {ramp: lamp_post_glass, bands: [-0.3, 0.2, 0.7], priority: 2}
+  handle:  {ramp: cut_wood, bands: [-0.2, 0.4], priority: 2}
+  iron:    {ramp: cabin-iron, bands: [-0.3, 0.2, 0.7], priority: 3}
+  helmet:  {ramp: mine-cart-paint, bands: [-0.3, 0.2, 0.7]}
+  lamp:    {ramp: church-brass, bands: [-0.3, 0.2, 0.7], priority: 3}
+  bone:    {ramp: haunted-bone, bands: [-0.2, 0.3, 0.8], priority: 2}
+  hollow:  {ramp: haunted-crypt-hole, bands: [9, 9], priority: 4}
+
+instances:
+  - include: ../mine-props/miner-skeleton-horizontal.object.yaml
+    foot: [14, 46]
+    seed: 2
+    scale: 0.8
+    box: null
+    shadow: null
+  - include: ../haunted-depths-props/skulls-in-dirt-variation-2.object.yaml
+    foot: [38, 46]
+    box: null
+    shadow: null
+  - foot: [24, 40]
+    box: [36, 10]
+    shadow: {rx: 18, ry: 3, dy: -5}
+    seed: 1
+    groups:
+      plinth: {k: 0.04}
+      rind: {k: 0.06, join: 0.0}
+      core: {k: 0.04, join: 0.0}
+      in0: {k: 0.0, join: 0.0}
+      in1: {k: 0.0, join: 0.0}
+      in2: {k: 0.0, join: 0.0}
+      in3: {k: 0.0, join: 0.0}
+      in4: {k: 0.0, join: 0.0}
+      in5: {k: 0.0, join: 0.0}
+      in6: {k: 0.0, join: 0.0}
+      in7: {k: 0.0, join: 0.0}
+      in8: {k: 0.0, join: 0.0}
+      in9: {k: 0.0, join: 0.0}
+      top0: {k: 0.0, join: 0.0}
+      top1: {k: 0.0, join: 0.0}
+      top2: {k: 0.0, join: 0.0}
+      top3: {k: 0.0, join: 0.0}
+      top4: {k: 0.0, join: 0.0}
+      ft0: {k: 0.0, join: 0.0}
+      ft1: {k: 0.0, join: 0.0}
+      ft2: {k: 0.0, join: 0.0}
+      ft3: {k: 0.0, join: 0.0}
+      l1: {k: 0.0, join: 0.0}
+      l2: {k: 0.0, join: 0.0}
+      pick: {k: 0.0, join: 0.0}
+      hat: {k: 0.0, join: 0.0}
+      bones: {k: 0.01, join: 0.0}
+      sk0: {k: 0.0, join: 0.0}
+      sk1: {k: 0.0, join: 0.0}
+      sk2: {k: 0.0, join: 0.0}
+      sk3: {k: 0.0, join: 0.0}
+      sk4: {k: 0.0, join: 0.0}
+      sk5: {k: 0.0, join: 0.0}
+    parts:
+      - {group: plinth, mat: rock, box: {c: [0, 0.62, 0.11], half: [1.05, 0.56, 0.11], radius: 0.05}, noise: {amp: 0.03, freq: 6, seed: 1}}
+      - {group: plinth, mat: rock2, box: {c: [0.02, 0.74, 0.3], half: [0.78, 0.42, 0.1], radius: 0.05}, noise: {amp: 0.03, freq: 6, seed: 2}}
+      - {group: rind, mat: geode, ellipsoid: {c: [0, 1.02, 1.2], r: [0.58, 0.26, 0.95]}, noise: {amp: 0.035, freq: 5, seed: 3}, regions: [{where: "np.sin(z * 9 + x * 4) > 0.86", mat: geode2}]}
+      - {group: rind, mat: geode, rot: [0, 0, -6], ellipsoid: {c: [-0.46, 0.78, 1.1], r: [0.18, 0.34, 0.86]}, noise: {amp: 0.03, freq: 6, seed: 4}, regions: [{where: "(x > -0.36) & (y < 0.74)", mat: lip}]}
+      - {group: rind, mat: geode, rot: [0, 0, 8], ellipsoid: {c: [0.5, 0.76, 1.06], r: [0.18, 0.34, 0.82]}, noise: {amp: 0.03, freq: 6, seed: 5}, regions: [{where: "(x < 0.4) & (y < 0.72)", mat: lip}]}
+      - {group: rind, mat: geode, ellipsoid: {c: [-0.1, 0.9, 2.02], r: [0.34, 0.22, 0.2]}, noise: {amp: 0.03, freq: 6, seed: 6}}
+      - {group: core, mat: heart, ellipsoid: {c: [0.02, 0.8, 1.2], r: [0.32, 0.16, 0.66]}, noise: {amp: 0.02, freq: 7, seed: 7}}
+      - {group: in0, mat: crystal, rot: [0, 30, -34], box: {c: [0.045, 0.621, 0.755], half: [0.075, 0.06, 0.163], radius: 0.011}}
+      - {group: in0, mat: crystal, cone: {a: [0.087, 0.55, 0.877], b: [0.14, 0.458, 1.035], r1: 0.071, r2: 0.012}}
+      - {group: in1, mat: crystal, rot: [28, 60, -30], box: {c: [-0.209, 0.638, 0.904], half: [0.065, 0.052, 0.137], radius: 0.010}}
+      - {group: in1, mat: crystal, cone: {a: [-0.18, 0.563, 0.999], b: [-0.144, 0.467, 1.121], r1: 0.062, r2: 0.012}}
+      - {group: in2, mat: crystal, rot: [-28, 20, -30], box: {c: [0.335, 0.675, 0.924], half: [0.065, 0.052, 0.137], radius: 0.010}}
+      - {group: in2, mat: crystal, cone: {a: [0.404, 0.634, 1.019], b: [0.492, 0.581, 1.141], r1: 0.062, r2: 0.012}}
+      - {group: in3, mat: crystal, rot: [50, 45, -24], box: {c: [-0.324, 0.648, 1.269], half: [0.06, 0.048, 0.117], radius: 0.009}}
+      - {group: in3, mat: crystal, cone: {a: [-0.346, 0.566, 1.33], b: [-0.375, 0.458, 1.411], r1: 0.057, r2: 0.012}}
+      - {group: in4, mat: crystal, rot: [-50, 10, -24], box: {c: [0.409, 0.707, 1.309], half: [0.06, 0.048, 0.117], radius: 0.009}}
+      - {group: in4, mat: crystal, cone: {a: [0.489, 0.678, 1.37], b: [0.594, 0.64, 1.451], r1: 0.057, r2: 0.012}}
+      - {group: in5, mat: crystal, rot: [34, 70, -40], box: {c: [-0.149, 0.651, 1.67], half: [0.055, 0.044, 0.111], radius: 0.008}}
+      - {group: in5, mat: crystal, cone: {a: [-0.104, 0.589, 1.733], b: [-0.044, 0.508, 1.816], r1: 0.052, r2: 0.012}}
+      - {group: in6, mat: crystal, rot: [-34, 25, -40], box: {c: [0.293, 0.676, 1.65], half: [0.055, 0.044, 0.111], radius: 0.008}}
+      - {group: in6, mat: crystal, cone: {a: [0.359, 0.636, 1.713], b: [0.444, 0.583, 1.796], r1: 0.052, r2: 0.012}}
+      - {group: in7, mat: crystal, rot: [0, 40, -52], box: {c: [0.069, 0.681, 1.46], half: [0.06, 0.048, 0.098], radius: 0.009}}
+      - {group: in7, mat: crystal, cone: {a: [0.113, 0.63, 1.513], b: [0.172, 0.559, 1.585], r1: 0.057, r2: 0.012}}
+      - {group: in8, mat: crystal, rot: [12, 15, -60], box: {c: [-0.049, 0.641, 1.045], half: [0.055, 0.044, 0.091], radius: 0.008}}
+      - {group: in8, mat: crystal, cone: {a: [-0.039, 0.572, 1.084], b: [-0.025, 0.478, 1.137], r1: 0.052, r2: 0.012}}
+      - {group: in9, mat: crystal, rot: [-14, 55, -62], box: {c: [0.187, 0.685, 1.138], half: [0.05, 0.04, 0.085], radius: 0.007}}
+      - {group: in9, mat: crystal, cone: {a: [0.245, 0.654, 1.172], b: [0.325, 0.613, 1.218], r1: 0.048, r2: 0.012}}
+      - {group: top0, mat: crystal, rot: [4, 30, 10], box: {c: [0.009, 0.837, 1.98], half: [0.1, 0.08, 0.143], radius: 0.015}}
+      - {group: top0, mat: crystal, cone: {a: [-0.009, 0.851, 2.101], b: [-0.034, 0.871, 2.272], r1: 0.095, r2: 0.012}}
+      - {group: top1, mat: crystal, rot: [26, 60, 6], box: {c: [-0.178, 0.8, 2.01], half: [0.075, 0.06, 0.124], radius: 0.011}}
+      - {group: top1, mat: crystal, cone: {a: [-0.212, 0.765, 2.107], b: [-0.257, 0.716, 2.24], r1: 0.071, r2: 0.012}}
+      - {group: top2, mat: crystal, rot: [-30, 15, 0], box: {c: [0.263, 0.817, 2.013], half: [0.075, 0.06, 0.13], radius: 0.011}}
+      - {group: top2, mat: crystal, cone: {a: [0.318, 0.832, 2.112], b: [0.393, 0.852, 2.246], r1: 0.071, r2: 0.012}}
+      - {group: top3, mat: crystal, rot: [52, 40, -6], box: {c: [-0.452, 0.703, 1.61], half: [0.06, 0.048, 0.098], radius: 0.009}}
+      - {group: top3, mat: crystal, cone: {a: [-0.498, 0.653, 1.662], b: [-0.56, 0.585, 1.734], r1: 0.057, r2: 0.012}}
+      - {group: top4, mat: crystal, rot: [-54, 70, -4], box: {c: [0.471, 0.827, 1.553], half: [0.06, 0.048, 0.091], radius: 0.009}}
+      - {group: top4, mat: crystal, cone: {a: [0.498, 0.885, 1.6], b: [0.536, 0.966, 1.664], r1: 0.057, r2: 0.012}}
+      - {group: ft0, mat: crystal, rot: [30, 20, 8], box: {c: [-0.72, 0.855, 0.46], half: [0.06, 0.048, 0.117], radius: 0.009}}
+      - {group: ft0, mat: crystal, cone: {a: [-0.774, 0.851, 0.55], b: [-0.845, 0.846, 0.669], r1: 0.057, r2: 0.012}}
+      - {group: ft1, mat: crystal, rot: [46, 50, -10], box: {c: [-0.805, 0.549, 0.253], half: [0.05, 0.04, 0.078], radius: 0.007}}
+      - {group: ft1, mat: crystal, cone: {a: [-0.827, 0.504, 0.3], b: [-0.857, 0.443, 0.364], r1: 0.048, r2: 0.012}}
+      - {group: ft2, mat: crystal, rot: [-30, 35, 10], box: {c: [0.714, 0.887, 0.454], half: [0.06, 0.048, 0.111], radius: 0.009}}
+      - {group: ft2, mat: crystal, cone: {a: [0.743, 0.929, 0.538], b: [0.783, 0.984, 0.65], r1: 0.057, r2: 0.012}}
+      - {group: ft3, mat: crystal, rot: [-44, 5, -14], box: {c: [0.87, 0.567, 0.25], half: [0.045, 0.036, 0.072], radius: 0.007}}
+      - {group: ft3, mat: crystal, cone: {a: [0.913, 0.556, 0.294], b: [0.972, 0.54, 0.354], r1: 0.043, r2: 0.012}}
+      - {group: l1, mat: frame, box: {c: [-0.5, 0.2, 0.25], half: [0.07, 0.06, 0.03], radius: 0.015}}
+      - {group: l1, mat: flame, ellipsoid: {c: [-0.5, 0.2, 0.35], r: [0.055, 0.05, 0.08]}}
+      - {group: l1, mat: frame, box: {c: [-0.5, 0.2, 0.45], half: [0.055, 0.05, 0.02], radius: 0.015}}
+      - {group: l1, mat: frame, cone: {a: [-0.55, 0.2, 0.47], b: [-0.45, 0.2, 0.47], r1: 0.02, r2: 0.02}}
+      - {group: l2, mat: frame, box: {c: [0.56, 0.24, 0.25], half: [0.07, 0.06, 0.03], radius: 0.015}}
+      - {group: l2, mat: glass, ellipsoid: {c: [0.56, 0.24, 0.35], r: [0.055, 0.05, 0.08]}}
+      - {group: l2, mat: frame, box: {c: [0.56, 0.24, 0.45], half: [0.055, 0.05, 0.02], radius: 0.015}}
+      - {group: l2, mat: frame, cone: {a: [0.51, 0.24, 0.47], b: [0.6100000000000001, 0.24, 0.47], r1: 0.02, r2: 0.02}}
+      - {group: pick, mat: handle, rot: [0, 8, 0], cone: {a: [-0.2, 0.14, 0.25], b: [0.22, 0.18, 0.25], r1: 0.03, r2: 0.03}}
+      - {group: pick, mat: iron, rot: [0, 98, 0], box: {c: [0.24, 0.18, 0.26], half: [0.16, 0.03, 0.03], radius: 0.02}}
+      - {group: hat, mat: helmet, ellipsoid: {c: [0.82, 0.22, 0.26], r: [0.1, 0.09, 0.06]}}
+      - {group: hat, mat: helmet, ellipsoid: {c: [0.82, 0.22, 0.23], r: [0.13, 0.12, 0.015]}}
+      - {group: hat, mat: lamp, box: {c: [0.82, 0.12, 0.26], half: [0.03, 0.015, 0.03]}}
+      - {group: bones, mat: bone, cone: {a: [0.393, -0.073, 0.022], b: [0.313, 0.067, 0.022], r1: 0.028, r2: 0.026}}
+      - {group: bones, mat: bone, cone: {a: [0.594, -0.074, 0.034], b: [0.816, 0.046, 0.034], r1: 0.028, r2: 0.026}}
+      - {group: bones, mat: bone, cone: {a: [0.977, 0.577, 0.046], b: [1.198, 0.645, 0.046], r1: 0.028, r2: 0.026}}
+      - {group: bones, mat: bone, cone: {a: [0.459, 0.011, 0.038], b: [0.720, 0.043, 0.038], r1: 0.028, r2: 0.026}}
+      - {group: bones, mat: bone, cone: {a: [-0.274, -0.031, 0.046], b: [-0.252, 0.124, 0.046], r1: 0.028, r2: 0.026}}
+      - {group: bones, mat: bone, cone: {a: [-0.958, 0.377, 0.048], b: [-1.138, 0.455, 0.048], r1: 0.028, r2: 0.026}}
+      - {group: bones, mat: bone, cone: {a: [0.935, 0.153, 0.033], b: [1.164, 0.265, 0.033], r1: 0.028, r2: 0.026}}
+      - {group: bones, mat: bone, cone: {a: [-1.147, 0.447, 0.038], b: [-1.073, 0.565, 0.038], r1: 0.028, r2: 0.026}}
+      - {group: bones, mat: bone, cone: {a: [0.922, 0.010, 0.050], b: [0.649, 0.047, 0.050], r1: 0.028, r2: 0.026}}
+      - {group: bones, mat: bone, cone: {a: [-0.981, 0.779, 0.037], b: [-1.266, 0.798, 0.037], r1: 0.028, r2: 0.026}}
+      - {group: bones, mat: bone, cone: {a: [-1.096, 0.707, 0.022], b: [-1.142, 0.824, 0.022], r1: 0.028, r2: 0.026}}
+      - group: sk0
+        mat: bone
+        ellipsoid: {c: [-0.78, -0.02, 0.08], r: [0.09, 0.097, 0.083]}
+        regions:
+          - {where: "(y < -0.083) & (abs(abs(x - (-0.78)) - 0.041) < 0.016) & (z > 0.075) & (z < 0.116)", mat: hollow}
+      - group: sk1
+        mat: bone
+        ellipsoid: {c: [-0.2, -0.04, 0.08], r: [0.085, 0.092, 0.078]}
+        regions:
+          - {where: "(y < -0.100) & (abs(abs(x - (-0.2)) - 0.038) < 0.015) & (z > 0.076) & (z < 0.114)", mat: hollow}
+      - group: sk2
+        mat: bone
+        ellipsoid: {c: [0.36, -0.02, 0.08], r: [0.09, 0.097, 0.083]}
+        regions:
+          - {where: "(y < -0.083) & (abs(abs(x - (0.36)) - 0.041) < 0.016) & (z > 0.075) & (z < 0.116)", mat: hollow}
+      - group: sk3
+        mat: bone
+        ellipsoid: {c: [0.96, 0.02, 0.08], r: [0.08, 0.086, 0.074]}
+        regions:
+          - {where: "(y < -0.036) & (abs(abs(x - (0.96)) - 0.036) < 0.014) & (z > 0.076) & (z < 0.112)", mat: hollow}
+      - group: sk4
+        mat: bone
+        ellipsoid: {c: [-1.06, 0.5, 0.08], r: [0.08, 0.086, 0.074]}
+        regions:
+          - {where: "(y < 0.444) & (abs(abs(x - (-1.06)) - 0.036) < 0.014) & (z > 0.076) & (z < 0.112)", mat: hollow}
+      - group: sk5
+        mat: bone
+        ellipsoid: {c: [1.08, 0.66, 0.08], r: [0.075, 0.081, 0.069]}
+        regions:
+          - {where: "(y < 0.608) & (abs(abs(x - (1.08)) - 0.034) < 0.013) & (z > 0.076) & (z < 0.110)", mat: hollow}

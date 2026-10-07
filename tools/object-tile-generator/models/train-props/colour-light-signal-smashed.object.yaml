@@ -1,0 +1,44 @@
+# Colour-light railway signal (1x2), smashed: colour-light-signal's mast knocked crooked, the head
+# wrenched askew on it, a hood torn off, the green and red lenses shot out to black holes with glass
+# shards round them and only the cracked amber left. Same footing, foot and collider.
+name: colour-light-signal-smashed
+description: A colour-light railway signal knocked crooked, its head wrenched askew and its lenses shot out.
+cells: [1, 2]
+foot: [8, 29]
+box: [6, 4]
+shadow: {rx: 4.5, ry: 2}
+seed: 1
+render: {depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  pad:    {ramp: jersey_barrier_concrete}
+  mast:   {ramp: lamp_post_iron, bands: [-0.35, 0.05, 0.55]}
+  box:    {ramp: station-steel, bands: [-0.35, 0.05, 0.55]}
+  black:  {ramp: iron-fence-paint, bands: [-0.3, 0.2, 0.7]}
+  lens-g: {ramp: train-lens-green, bands: [-0.9, -0.5, 0.4], priority: 2}
+  lens-a: {ramp: lamp_post_glass, bands: [-0.9, -0.5, 0.4], priority: 2}
+  lens-r: {ramp: roadside-neon-dead-red, bands: [-0.9, -0.5, 0.4], priority: 2}
+  hole:   {ramp: haunted-crypt-hole, bands: [-0.5, 0.3], priority: 2.5}
+  shard:  {ramp: lab-glass, bands: [-0.5, 0.3], priority: 3}
+
+groups:
+  base: {k: 0.0}
+  mast: {k: 0.02, join: 0.0}
+  head: {k: 0.0, join: 0.0}
+  lens: {k: 0.0, join: 0.0}
+  hood: {k: 0.0, join: 0.0}
+
+parts:
+  - {name: footing, group: base, mat: pad, box: {c: [0, 0, 0.06], half: [0.17, 0.17, 0.06], radius: 0.01}}
+  - {name: mast-low, group: mast, mat: mast, cone: {a: [0, 0.02, 0.1], b: [0, 0.02, 0.8], r1: 0.07, r2: 0.065}}
+  - {name: mast-high, group: mast, mat: mast, cone: {a: [0, 0.02, 0.8], b: [0.05, 0.12, 1.3], r1: 0.065, r2: 0.06}}
+  - {name: cable-box, group: mast, mat: box, rot: [0, 0, -25], box: {c: [0, -0.06, 0.6], half: [0.11, 0.05, 0.13], radius: 0.01}}
+  - {name: head, group: head, mat: black, rot: [-18, 0, 0], box: {c: [0.04, 0.06, 1.55], half: [0.21, 0.06, 0.36], radius: 0.05}}
+  - {name: lens-g, group: lens, mat: hole, rot: [-18, 0, 0], ellipsoid: {c: [0.114, 0.000, 1.778], r: [0.11, 0.03, 0.1]}}
+  - {name: lens-a, group: lens, mat: lens-a, rot: [-18, 0, 0], ellipsoid: {c: [0.040, 0.000, 1.550], r: [0.11, 0.03, 0.1]}, regions: [{where: "abs(x - z * 0.5 + 0.77) < 0.02", mat: shard}]}
+  - {name: lens-r, group: lens, mat: hole, rot: [-18, 0, 0], ellipsoid: {c: [-0.034, 0.000, 1.322], r: [0.11, 0.03, 0.1]}}
+  - {name: hood-a, group: hood, mat: black, rot: [-18, 0, 0], box: {c: [0.074, -0.040, 1.655], half: [0.12, 0.04, 0.018]}}
+  - {name: hood-r, group: hood, mat: black, rot: [-18, 0, 0], box: {c: [-0.000, -0.040, 1.426], half: [0.12, 0.04, 0.018]}}
+  # glass shards on the footing
+  - {group: hood, mat: shard, box: {c: [-0.1, -0.12, 0.13], half: [0.03, 0.02, 0.012]}}
+  - {group: hood, mat: shard, box: {c: [0.12, -0.08, 0.13], half: [0.025, 0.02, 0.012]}}

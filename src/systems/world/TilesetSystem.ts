@@ -144,6 +144,8 @@ interface TilesetDef {
    * `liquid`, because a tree sheet is trees throughout. See `MapSystem.getStrongProjectileSolidGrid`.
    */
   strongBulletCanPenetrate?: boolean;
+  /** Gids a strong bullet passes through on a sheet that is not so throughout — see `ObjectDef.strongBulletCanPenetrate`. Object sheets only. */
+  strongBulletGids?: number[];
   /** Gids of walkable decks (a dock) — see `ObjectTileDef.deck`. Object sheets only. */
   decks?: number[];
   /**
@@ -207,6 +209,11 @@ interface ObjectDef {
   position: { x: number; y: number };
   size: { x: number; y: number };
   tiles: Record<string, ObjectTileDef>;
+  /**
+   * A strong bullet passes through this object's solid tiles — a ledge's edge pieces but not its
+   * cliffs, which share a sheet with them. See `TilesetDef.strongBulletCanPenetrate`.
+   */
+  strongBulletCanPenetrate?: boolean;
   /** Documentation only — never read at runtime. */
   description?: string;
 }
@@ -265,10 +272,12 @@ function isObjectSheet(sheet: unknown): sheet is ObjectSheetDef {
 function objectSheetToTileset(sheet: ObjectSheetDef): TilesetDef {
   const colliders: Record<string, ColliderRule> = {};
   const decks: number[] = [];
+  const strongBulletGids: number[] = [];
 
   for (const object of Object.values(sheet.objects)) {
     for (const tile of Object.values(object.tiles)) {
       if (tile.deck) decks.push(tile.gid);
+      if (object.strongBulletCanPenetrate) strongBulletGids.push(tile.gid);
       if (tile.solid === true) {
         colliders[String(tile.gid)] = true;
       } else if (tile.solid) {
@@ -287,6 +296,7 @@ function objectSheetToTileset(sheet: ObjectSheetDef): TilesetDef {
     firstgid: sheet.firstgid,
     colliders,
     strongBulletCanPenetrate: sheet.strongBulletCanPenetrate,
+    strongBulletGids,
     decks,
   };
 }
@@ -301,6 +311,7 @@ interface LoadedTileset extends TilesetDef {
    */
   colliderMap: Map<number, TileCollider[] | null>;
   deckSet: Set<number>;
+  strongBulletSet: Set<number>;
 }
 
 export class TilesetSystem {
@@ -420,6 +431,7 @@ export class TilesetSystem {
         ])
       ),
       deckSet: new Set(def.decks),
+      strongBulletSet: new Set(def.strongBulletGids),
     });
     this.loading.delete(def.name);
   }
@@ -508,7 +520,8 @@ export class TilesetSystem {
 
   /** Whether a strong bullet passes through this tile — see `strongBulletCanPenetrate`. */
   isStrongBulletPenetrable(gid: number): boolean {
-    return this.gidToTileset(gid)?.strongBulletCanPenetrate === true;
+    const tileset = this.gidToTileset(gid);
+    return tileset?.strongBulletCanPenetrate === true || tileset?.strongBulletSet.has(gid) === true;
   }
 
   /**

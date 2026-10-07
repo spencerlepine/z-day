@@ -1,17 +1,10 @@
 ## Play-Testing bugs
 
+- Bullets cannot penetrate bushes? need class of hitbox, like mob_collider vs projectile_collider class?
+-Check the map previews as it builds new areas
+-Map generation caching? If nothing changed in a chunk/room, don't recalculate it? The build is starting to take a while!! Update map gen tool with caching, Run it once to seed it, then run second build and verify it's faster because of the cache
 - Split up "wall" decal art into a new tool? Decouple it, stop manually drawing it on ALL wall pieces at build time. We can add simple in-game logic for static layering - wall (Bg), decal (fg)
 - Need to create north-facing door openings - it doesn't show a literal door, but it's light or a hallway enough gap that it's obivous we can walk through. Like the haunted house entrance for example, a south facing door, leading to a south facing door.. hmm..
-- Tank bullets need to be able to go through trees
-- Bullets need to be able to go through ALL ledge hit boxes
-- Bullet needs to spawn outside of barrel radius for tank turrent, it can't spawn (or appear) next to player, only start showing the trail and projectile once it's ~2.5 tiles away from player
-- Screenshake when tank fires
-- Increase minimum radius for the cursor when mounted in tank, maybe set _minimum radius in metadata for mountables? currently, player can move the cursor way too close to the edge of the tank..
-- There's a "W" tooltip for humvee, but not tank?!
-  -> I don't think the tooltip got centered like i asked before..
-- Tan tanks are spawning the turrets backwards (is this just an issue with the DEV_TEST_PLACEMENTS setting?)
-- Tan humvees are spawning the turrets backwards  (is this just an issue with the DEV_TEST_PLACEMENTS setting?)
-- Humvees are spawning on top of other world objects (is this just an issue with the DEV_TEST_PLACEMENTS setting?)
 
 ## Guidelines
 
@@ -376,15 +369,6 @@ If you need human approval, use the built-in question tool: render short title s
 - **Type:** brainstorm/misc
 - **Needs design doc:** yes
 - **Open questions:** Whether to change the one-sprite-set rule; sprite counts for 8 directions; AI contract impact.
-
-### Add swamp zombie AI and water spawning [STATUS: TODO]
-- **Description:** Wire the swamp zombie as a stationary popup enemy: it rises from swamp water when the player is near, throws poison balls, and sinks back down. Enemy attacks are `EnemyTypeDef.abilities` (new `AbilityKind` plus one `case` in `EnemySystem.executeAbility`). Spawns in swamp water through map generation and DEV_TEST_PLACEMENTS. Needs sounds via the Sound Design Agent. Depends on the sprites and poison ball tasks.
-- **Effort:** L
-- **Parallelizable:** no (EnemySystem, AbilityKind, map-gen water spawns)
-- **Model:** smart
-- **Type:** new enemy
-- **Needs design doc:** no
-- **Open questions:** Pop-up trigger range, health, loot. Poison ball art is ready for use: `AbilityKind.POISON_BALL` with `POISON_BALL_SOUNDS`, glob sprite `poison-ball` and `poison-ball-drip` / `poison-ball-splash` VFX are already wired, so the poison ball task is done.
 
 ### Add rounder indoor walls (sewer) [STATUS: TODO]
 - **Description:** Indoor walls are hard-cornered. Make them rounder, starting with the sewer, through the indoor wall/room generation. Needs a design doc covering how rounded corners fit the wall sheets and the interior generator.

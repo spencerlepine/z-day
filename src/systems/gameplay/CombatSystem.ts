@@ -27,7 +27,7 @@ import { Action, Input, InputMode } from '../../components/Input';
 import { debugRuntime, TILE_SIZE } from '../../constants';
 import { angleFromDirection, Direction, vectorFromDirection } from '../../entities/Direction';
 import type { Deer } from '../../entities/actors/Deer';
-import { Enemy, EnemyState } from '../../entities/actors/Enemy';
+import { Enemy } from '../../entities/actors/Enemy';
 import { isShootablePlacedTarget, ITEM_REGISTRY, ItemId, ThrowType, WeaponType } from '../../entities/items/ItemRegistry';
 import { player } from '../../entities/actors/Player';
 import { PLAYER_ATTACK_ANIM_DURATION, PLAYER_SOUNDS, PLAYER_STATS } from '../../entities/actors/PlayerConfig';
@@ -557,7 +557,7 @@ export class CombatSystem {
     let landed = false;
     for (let i = enemies.length - 1; i >= 0; i--) {
       const enemy = enemies[i];
-      if (enemy.state === EnemyState.SPAWNING) continue;
+      if (enemy.isUntargetable) continue;
       const dx = enemy.centerX - playerCX;
       const dy = enemy.centerY - playerCY;
       const dist = Math.sqrt(dx * dx + dy * dy);
@@ -703,29 +703,31 @@ export class CombatSystem {
    * Fires one round from a mounted gun along an exact ray — no ammo, no aim assist, no spread
    * (the gun applies its own). Otherwise the M4's shot: the report, camouflage broken, and the
    * same hitscan `castRay` with its tracer, wall stops and `damageEnemy` hits. `strong` is the
-   * gun's `strongBullet`: through trees and fences. `tracerSkip` px of the ray are left undrawn —
-   * see `MountedWeaponDef.tracerSkipPx`; `tracerSprite` is its `tracerSprite`.
+   * gun's `strongBullet`: through trees, fences and ledges. `tracerSkip` px of the ray are left undrawn —
+   * see `MountedWeaponDef.tracerSkipPx`; `tracerSprite` is its `tracerSprite`. The ray starts at
+   * `startX/Y` (`_projectileSpacer`); the muzzle flash plays at `flashX/Y` (`muzzleLength`).
    */
   fireMountedShot(
     startX: number, startY: number, dirX: number, dirY: number,
     maxRangeTiles: number, impactRadiusTiles: number, damage: number, sound: string, strong: boolean,
-    tracerSkip: number, tracerSprite?: string,
+    tracerSkip: number, flashX: number, flashY: number, tracerSprite?: string,
   ) {
     breakCamouflage();
     this.soundSystem.play(sound, GUNSHOT_PITCH_VARIATION);
     const maxRangePx = maxRangeTiles === Infinity ? UNLIMITED_RANGE_PX : maxRangeTiles * TILE_SIZE;
-    this.particleSystem?.emit(VfxEffect.COMBAT_MUZZLE_FLASH, startX + dirX * MUZZLE_FLASH_PX, startY + dirY * MUZZLE_FLASH_PX);
+    this.particleSystem?.emit(VfxEffect.COMBAT_MUZZLE_FLASH, flashX + dirX * MUZZLE_FLASH_PX, flashY + dirY * MUZZLE_FLASH_PX);
     this.castRay(startX, startY, dirX, dirY, maxRangePx, impactRadiusTiles * TILE_SIZE, damage, { strong, tracerSkip, tracerSprite, source: MOUNTED_WEAPON_SOURCE });
   }
 
   /**
    * Fires a mounted gun's real round (`MountedWeaponDef.round`) from its muzzle toward a point: the
    * ammo item's flight and blast, as a launcher fires it, with the gun's own hit, radius and reach.
+   * `strong` is the gun's `strongBullet`: through trees, fences and ledges, as in `fireMountedShot`.
    */
   fireMountedRound(
     fromX: number, fromY: number, toX: number, toY: number,
     round: NonNullable<MountedWeaponDef['round']>,
-    maxRangeTiles: number, impactRadiusTiles: number, damage: number, sound: string,
+    maxRangeTiles: number, impactRadiusTiles: number, damage: number, sound: string, strong: boolean,
   ) {
     if (!this.throwableSystem) return;
     breakCamouflage();
@@ -741,6 +743,7 @@ export class CombatSystem {
       _throwRange: maxRangeTiles,
       _throwSpeed: round.throwSpeed,
       _fuseTimer: round.fuseSeconds ?? ammoMeta._fuseTimer,
+      _strongBullet: strong,
     });
   }
 
@@ -854,7 +857,7 @@ export class CombatSystem {
     requireAimArc: boolean,
   ): AimCandidate | null {
     return this.getClosestOf(
-      this.enemySystem.getEnemies(), (enemy) => enemy.state !== EnemyState.SPAWNING,
+      this.enemySystem.getEnemies(), (enemy) => !enemy.isUntargetable,
       playerCX, playerCY, radius, requireLineOfSight, requireAimArc,
     ) ?? this.getClosestOf(
       this.deerSystem?.getDeer() ?? [], () => true, playerCX, playerCY, radius, requireLineOfSight, requireAimArc,
@@ -1253,7 +1256,7 @@ export class CombatSystem {
     const { dist, blocked, hitIndices } = marchRay({
       startX, startY, dirX, dirY, maxRange, step: RAY_STEP, impactRadius, piercing,
       targets,
-      canHit: (target) => !(target instanceof Enemy) || target.state !== EnemyState.SPAWNING,
+      canHit: (target) => !(target instanceof Enemy) || !target.isUntargetable,
       stopAt: (rx, ry) => {
         const col = Math.floor(rx / TILE_SIZE);
         const row = Math.floor(ry / TILE_SIZE);

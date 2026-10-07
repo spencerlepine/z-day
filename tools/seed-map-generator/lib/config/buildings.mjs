@@ -289,7 +289,7 @@ export const buildings = {
         'mines-headframe-steel': { network: 'mines-flooded', shared: 'mines-flooded', exitType: 'mine_cage_gate', name: 'Flooded Deep' },
         'mines-powder-magazine': { network: 'mines-galleries', shared: 'mines-galleries', exitType: 'wooden_door', name: 'Upper Galleries' },
       },
-      facings: { S: 4, E: 1, W: 1 },
+      facings: { S: 6, E: 1, W: 1 },
       heights: { 1: 3, 2: 1, 3: 1 },
       conditions: { intact: 0.5, 'abandoned-1': 2, 'abandoned-2': 2, damaged: 1.5, burnt: 0.4, collapsed: 0.6, 'mossy-1': 0.5, 'mossy-2': 0.3, 'fortified-2': 0.3 },
     },

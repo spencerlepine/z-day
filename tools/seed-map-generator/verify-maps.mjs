@@ -1657,6 +1657,43 @@ if (bossProblems > 0) {
 console.log(`All ${bossCount} boss placement(s) are clear of colliders.`);
 
 // ─────────────────────────────────────────────────────────────────────────────
+// Placed enemies — does every authored water enemy stand on liquid, in bounds, with a unique id?
+//
+// `EnemySystem.spawnPlaced` refuses a `submerged` type that is not on a liquid tile, which turns a bad
+// authored tile into a zombie that silently never appears.
+// ─────────────────────────────────────────────────────────────────────────────
+let placedProblems = 0;
+let placedCount = 0;
+const seenPlacedIds = new Set();
+for (const file of allMapFiles) {
+  const map = JSON.parse(readFileSync(join(MAPS_DIR, file), 'utf-8'));
+  for (const placed of map.placedEnemies ?? []) {
+    placedCount++;
+    if (seenPlacedIds.has(placed.id)) {
+      console.log(`${file}: placed enemy id "${placed.id}" is already used by another map`);
+      placedProblems++;
+    }
+    seenPlacedIds.add(placed.id);
+    if (placed.x < 0 || placed.y < 0 || placed.x >= map.width || placed.y >= map.height) {
+      console.log(`${file}: placed enemy "${placed.id}" at (${placed.x}, ${placed.y}) is outside the map`);
+      placedProblems++;
+      continue;
+    }
+    const i = placed.y * map.width + placed.x;
+    if (!map.layers.some((layer) => LIQUID_GIDS.has(layer.data[i]))) {
+      console.log(`${file}: placed enemy "${placed.id}" at (${placed.x}, ${placed.y}) is not on a liquid tile`);
+      placedProblems++;
+    }
+  }
+}
+
+if (placedProblems > 0) {
+  console.log(`\n${placedProblems} bad placed enemy placement(s).`);
+  process.exit(1);
+}
+console.log(`All ${placedCount} placed enemy(ies) stand on liquid.`);
+
+// ─────────────────────────────────────────────────────────────────────────────
 // Water vs the border, and river width
 //
 // A river is routed around every chunk's border (`routeRiver`) and a lake's widest shore keeps off

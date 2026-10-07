@@ -16,7 +16,6 @@ import { debugRuntime, TILE_SIZE } from '../../constants';
 import { PickupSource } from '../../contract/Categories';
 import { ContractEventType, emit } from '../../contract/Events';
 import { itemContractCategoryOf } from '../../entities/ContractContent';
-import { EnemyState } from '../../entities/actors/Enemy';
 import { ITEM_REGISTRY, ItemId } from '../../entities/items/ItemRegistry';
 import { PLAYER_STATS } from '../../entities/actors/PlayerConfig';
 import { player } from '../../entities/actors/Player';
@@ -821,7 +820,7 @@ export class PlacingSystem {
     if (pdx * pdx + pdy * pdy <= radiusSq) return true;
 
     for (const enemy of this.enemySystem?.getEnemies() ?? []) {
-      if (enemy.state === EnemyState.SPAWNING) continue;
+      if (enemy.isUntargetable) continue;
       const edx = enemy.centerX - x;
       const edy = enemy.centerY - y;
       if (edx * edx + edy * edy <= radiusSq) return true;

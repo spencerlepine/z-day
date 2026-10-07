@@ -935,6 +935,8 @@ def build_one_sheet(sheet_name, firstgid, materials, entries, cliff_entries, key
             'description': material['description'],
             'position': {'x': 0, 'y': m * BLOCK // COLUMNS},
             'size': {'x': COLUMNS, 'y': BLOCK // COLUMNS},
+            # A strong bullet flies over a ledge's edge, but not its cliffs (below).
+            'strongBulletCanPenetrate': True,
             'tiles': tiles,
         }
         # The material's cliff pieces, in their own block.

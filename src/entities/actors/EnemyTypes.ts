@@ -8,7 +8,7 @@
  * What a type can *do* once it reaches the player is declared separately, as an ability
  * list — see EnemyAbilities.ts.
  */
-import { AbilityKind, type EnemyAbility } from './EnemyAbilities';
+import { AbilityKind, POISON_BALL_SOUNDS, type EnemyAbility } from './EnemyAbilities';
 import {
   DEFAULT_FLEE_SEARCH,
   DEFAULT_PATHING,
@@ -137,6 +137,8 @@ export enum EnemyType {
   NAKED_ZOMBIE = 'naked-zombie',
   HUNCHBACK_ZOMBIE = 'hunchback-zombie',
   LURCHER_ZOMBIE = 'lurcher-zombie',
+  /** Placed on swamp water by the map, never rolled from SPAWN_WEIGHTS — see SubmergedConfig. */
+  SWAMP_ZOMBIE = 'swamp-zombie',
 }
 
 /**
@@ -195,6 +197,27 @@ export interface EnemyInventoryEntry {
   quantity: number;
 }
 
+
+/**
+ * A stationary popup enemy that lurks under liquid and rises to attack — opt-in by data, so a type
+ * without this block never reaches the submerged path in `EnemySystem`. It never walks: it only
+ * cycles under → emerge → notice → surfaced (throwing) → sink, and can't be hit while under or
+ * mid-emerge/sink. Its sheets are `underwater`, `emerge`, `notice`, `creep`, `throw` and `plop`.
+ */
+export interface SubmergedConfig {
+  /** Tiles from the player (with a clear line) at which it rises. */
+  emergeRadius: number;
+  /** Tiles past which a surfaced one loses interest and sinks. */
+  sinkRadius: number;
+  /** Throws it makes in one surfacing before sinking. */
+  throwsPerSurface: number;
+  /** Seconds it stays up at most, throwing or not. */
+  maxSurfacedSeconds: number;
+  /** Seconds under before it may rise again. */
+  resurfaceDelay: number;
+  emergeSound: string | null;
+  sinkSound: string | null;
+}
 
 /**
  * Full definition of one enemy type: art, audio, combat stats, and drops.
@@ -280,6 +303,13 @@ export interface EnemyTypeDef {
    * back and every one of the boss's attacks would look like the same swing.
    */
   extraAnimations?: string[];
+  /**
+   * Replaces the standard four ('idle', 'run', 'attack', 'spawn') for a folder that ships a
+   * different set — the swamp zombie has none of them. Every type sharing the folder must agree.
+   */
+  animations?: string[];
+  /** Makes this a stationary popup enemy that lurks under liquid. See SubmergedConfig. */
+  submerged?: SubmergedConfig;
   /**
    * The death throes this type plays as it despawns — see DeathAnimation.ts.
    *
@@ -818,6 +848,74 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
     'A dead soldier listing to one side, head cocked, still walking a patrol.',
     { health: 60, attack: 6, speed: 0.75, awarenessRadius: 5, biteCausesBleed: 0.15 },
   ),
+  [EnemyType.SWAMP_ZOMBIE]: {
+    name: 'Swamp Zombie',
+    // TODO-HUMAN: placeholder flavour copy.
+    description: 'A drowned rotter that never leaves the water. It watches from below, then lobs poison.',
+    sprite: '/sprites/characters/enemy/swamp-zombie/',
+    attackSprite: '/sprites/characters/enemy/swamp-zombie/16x16-throw-sheet.png',
+    animations: ['underwater', 'emerge', 'creep', 'notice', 'throw', 'plop'],
+    submerged: {
+      emergeRadius: 6,
+      sinkRadius: 9,
+      throwsPerSurface: 3,
+      maxSurfacedSeconds: 8,
+      resurfaceDelay: 2.5,
+      emergeSound: '/sfx/enemies/swamp-zombie-emerge.ogg',
+      sinkSound: '/sfx/enemies/swamp-zombie-sink.ogg',
+    },
+    sounds: {
+      attackSound: POISON_BALL_SOUNDS.throw,
+      hurtSound: '/sfx/enemies/swamp-zombie-hurt.ogg',
+      deathSound: '/sfx/enemies/swamp-zombie-death.ogg',
+      spawnSound: null,
+      walkSound: null,
+      idleSound: '/sfx/enemies/swamp-zombie-idle.ogg',
+      spotSound: '/sfx/enemies/swamp-zombie-spot.ogg',
+      idleSoundInterval: [6, 12],
+    },
+    stats: {
+      health: 60,
+      attack: 0,
+      speed: 0,
+      attackRadius: 0,
+      attackCooldown: 2,
+      awarenessRadius: 6,
+      hitboxW: 12,
+      hitboxH: 10,
+      hitboxOffsetX: 6,
+      hitboxOffsetY: GENERATED_ZOMBIE_GROUND_ROW_PX - 10,
+    },
+    run: { speed: 0, frameDuration: ENEMY_RUN_FRAME_DURATION },
+    lootTable: [Rarity.COMMON],
+    maxDrops: 1,
+    abilities: [
+      {
+        kind: AbilityKind.POISON_BALL,
+        id: 'poison-ball',
+        sound: POISON_BALL_SOUNDS.throw,
+        impactSound: POISON_BALL_SOUNDS.impact,
+        damage: 12,
+        rangeTiles: 7,
+        cooldown: 2,
+        cooldownJitter: 0.5,
+        // The sheet releases the ball on frame 3 of its 12 fps throw.
+        windup: 0.25,
+        animation: 'throw',
+        accuracyRadius: 1.2,
+        throwSpeed: 11,
+        fuseTimer: 0.2,
+        blastRadius: 1.25,
+      },
+    ],
+    deathAnimations: {
+      [DeathAnimationKind.DEFAULT]: {
+        atlas: '/sprites/characters/enemy/swamp-zombie/plop.json',
+        animation: 'plop',
+        groundRowPx: GENERATED_ZOMBIE_GROUND_ROW_PX,
+      },
+    },
+  },
 };
 
 /**

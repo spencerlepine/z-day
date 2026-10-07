@@ -29,7 +29,6 @@ import { Container, Graphics, Sprite, Texture } from 'pixi.js';
 import { Camera } from '../../components/Camera';
 import { CollisionWorld } from '../../components/CollisionWorld';
 import { CAMERA_SHAKE_DURATION, CAMERA_SHAKE_INTENSITY, debugRuntime, TILE_SIZE } from '../../constants';
-import { EnemyState } from '../../entities/actors/Enemy';
 import { ThrowType } from '../../entities/items/ItemRegistry';
 import { DamageType, DEFAULT_DAMAGE_TYPE } from '../../entities/traits/DamageType';
 import { applyDebuff, type DebuffApplication } from '../../entities/traits/Debuffs';
@@ -249,6 +248,8 @@ interface ThrowableEntity {
   burnTickTimer: number;
   fuseTimer: number;
   isExplosive: boolean;
+  /** A strong round (`_strongBullet`) flies through trees, fences and ledges, like a rifle bullet. */
+  strong: boolean;
   debugCircle: Graphics | null;
   debugHitbox: Graphics | null;
   shadow: Graphics | null;
@@ -607,6 +608,7 @@ export class ThrowableSystem {
       burnTickTimer: 0,
       fuseTimer: 0,
       isExplosive: !!meta._blastRadius,
+      strong: !!meta._strongBullet,
       debugCircle: null,
       debugHitbox: null,
       shadow: null,
@@ -702,7 +704,7 @@ export class ThrowableSystem {
 
     // Hitbox collision: the 8x8 box hits the wall rather than the center point, so the
     // projectile stops short of the wall instead of resting a pixel inside it.
-    if (this.isBoxSolid(newX, newY, THROWABLE_WALL_CLEARANCE)) {
+    if (this.isBoxSolid(newX, newY, THROWABLE_WALL_CLEARANCE, e.strong)) {
       this.settleAt(e, newX, newY);
       this.landArc(e);
       return;
@@ -747,7 +749,7 @@ export class ThrowableSystem {
   private updateRocket(e: ThrowableEntity, dt: number) {
     const result = advanceFlatFlight(
       e, dt,
-      (x, y) => this.isBoxSolid(x, y),
+      (x, y) => this.isBoxSolid(x, y, 0, e.strong),
       (x, y) => this.hasEnemyContact(x, y),
     );
     e.sprite.x = e.x;
@@ -774,7 +776,7 @@ export class ThrowableSystem {
   /** Whether any spawned enemy's (or deer's) body overlaps a flat projectile's hitbox centred on (x, y). */
   private hasEnemyContact(x: number, y: number): boolean {
     for (const enemy of this.enemySystem.getEnemies()) {
-      if (enemy.state === EnemyState.SPAWNING) continue;
+      if (enemy.isUntargetable) continue;
       if (this.touches(enemy, x, y)) return true;
     }
     return this.deerSystem?.getDeer().some((deer) => this.touches(deer, x, y)) ?? false;
@@ -795,13 +797,13 @@ export class ThrowableSystem {
   private settleAt(e: ThrowableEntity, x: number, y: number) {
     e.x = x;
     e.y = y;
-    if (!this.isBoxSolid(x, y, THROWABLE_WALL_CLEARANCE)) return;
+    if (!this.isBoxSolid(x, y, THROWABLE_WALL_CLEARANCE, e.strong)) return;
 
     const maxBackstep = Math.ceil(e.distTraveled);
     for (let back = 1; back <= maxBackstep; back++) {
       const bx = x - e.dirX * back;
       const by = y - e.dirY * back;
-      if (!this.isBoxSolid(bx, by, THROWABLE_WALL_CLEARANCE)) {
+      if (!this.isBoxSolid(bx, by, THROWABLE_WALL_CLEARANCE, e.strong)) {
         e.x = bx;
         e.y = by;
         return;
@@ -1038,7 +1040,7 @@ export class ThrowableSystem {
     const enemies = this.enemySystem.getEnemies();
     for (let i = enemies.length - 1; i >= 0; i--) {
       const enemy = enemies[i];
-      if (enemy.state === EnemyState.SPAWNING) continue;
+      if (enemy.isUntargetable) continue;
       const dx = enemy.centerX - x;
       const dy = enemy.centerY - y;
       if (Math.sqrt(dx * dx + dy * dy) <= radius) {
@@ -1188,13 +1190,13 @@ export class ThrowableSystem {
    * overlaps anything solid. Corners are sampled because sub-tile colliders mean a
    * center-point test can miss a wall the box is already inside.
    */
-  private isBoxSolid(x: number, y: number, padding = 0): boolean {
+  private isBoxSolid(x: number, y: number, padding = 0, strong = false): boolean {
     const half = THROWABLE_HITBOX / 2 + padding;
-    return this.isSolidAt(x - half, y - half)
-      || this.isSolidAt(x + half, y - half)
-      || this.isSolidAt(x - half, y + half)
-      || this.isSolidAt(x + half, y + half)
-      || this.isSolidAt(x, y);
+    return this.isSolidAt(x - half, y - half, strong)
+      || this.isSolidAt(x + half, y - half, strong)
+      || this.isSolidAt(x - half, y + half, strong)
+      || this.isSolidAt(x + half, y + half, strong)
+      || this.isSolidAt(x, y, strong);
   }
 
   /** Cyan 8x8 outline showing the collision box; only drawn while the debug overlay is on. */
@@ -1223,8 +1225,12 @@ export class ThrowableSystem {
     e.debugHitbox = null;
   }
 
-  /** Whether a world point is blocked by a solid tile, the map edge, or an interactable. */
-  private isSolidAt(x: number, y: number): boolean {
+  /**
+   * Whether a world point is blocked by a solid tile, the map edge, or an interactable. A strong
+   * round reads trees and ledges as open (`getStrongProjectileSolidGrid`) and passes the
+   * interactables that allow it (fences).
+   */
+  private isSolidAt(x: number, y: number, strong = false): boolean {
     const state = gameStore.getState();
     const chunk = this.mapSystem.getChunk(state.currentMap);
     if (!chunk) return false;
@@ -1233,13 +1239,14 @@ export class ThrowableSystem {
     if (col < 0 || row < 0 || col >= chunk.width || row >= chunk.height) return true;
     // Water reads as open: a throwable arcs over a river and only then sinks on landing
     // (see `land`), rather than bouncing off the surface as if it were a wall.
-    const grid = this.mapSystem.getProjectileSolidGrid(chunk);
+    const grid = strong ? this.mapSystem.getStrongProjectileSolidGrid(chunk) : this.mapSystem.getProjectileSolidGrid(chunk);
     if (grid[row * chunk.width + col] === 1) return true;
 
     // Every dynamic obstacle, from the one registry — crates, placed barbwire, and the fuel
     // can's small box alike, so a grenade comes to rest against the can instead of sliding
     // underneath it.
     for (const c of this.collisionWorld.dynamicColliders) {
+      if (strong && this.interactableSystem?.isStrongBulletPenetrable(c)) continue;
       if (x >= c.x && x < c.x + c.width && y >= c.y && y < c.y + c.height) return true;
     }
     return false;

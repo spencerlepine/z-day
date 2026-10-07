@@ -65,10 +65,28 @@ export enum EnemyState {
   FLEE = 'flee',
 }
 
+/** Where a submerged type (`EnemyTypeDef.submerged`) is in its pop-up cycle. */
+export enum SubmergePhase {
+  UNDER = 'under',
+  EMERGING = 'emerging',
+  NOTICING = 'noticing',
+  SURFACED = 'surfaced',
+  THROWING = 'throwing',
+  SINKING = 'sinking',
+}
+
 export class Enemy extends AiActor(CombatEntity) {
   typeName: EnemyType;
   typeDef: EnemyTypeDef;
   state: EnemyState = EnemyState.SPAWNING;
+  /** Pop-up cycle position; only read for a type with `submerged`. */
+  submergePhase = SubmergePhase.UNDER;
+  /** Seconds in the current phase, or counting down the re-emerge delay while UNDER. */
+  submergeTimer = 0;
+  /** Throws made since this surfacing began. */
+  surfaceThrows = 0;
+  /** The `MapPlacedEnemy.id` this was spawned from, or null for a wave enemy. */
+  placementId: string | null = null;
   /** A boss's name over its health bar, shown and hidden with it. `null` for an ordinary enemy. */
   nameLabel: Text | null = null;
   /**
@@ -181,6 +199,18 @@ export class Enemy extends AiActor(CombatEntity) {
   chaseWithoutAttackTimer = 0;
   /** Pre-flee pause used by passive types: counts down in IDLE, then enters FLEE. */
   fleeTimer = 0;
+
+  /**
+   * Whether attacks pass through it: still emerging from the ground, or a submerged type that is
+   * under the surface. The one place every damage source asks, so a new one can't forget.
+   */
+  get isUntargetable(): boolean {
+    if (this.state === EnemyState.SPAWNING) return true;
+    if (!this.typeDef.submerged) return false;
+    return this.submergePhase === SubmergePhase.UNDER
+      || this.submergePhase === SubmergePhase.EMERGING
+      || this.submergePhase === SubmergePhase.SINKING;
+  }
 
   constructor(id: string, typeName: EnemyType, typeDef: EnemyTypeDef, x: number, y: number) {
     super(id, x, y, typeDef.stats, typeDef.stats.health);

@@ -22,7 +22,7 @@ import {
 } from './ground-underlay.mjs';
 import {
   doorwayRingCells, markUnreachableOccupied, pairCompoundWalls, placeBuildings, placeConnectionDoor,
-  placeFenceEnclosure, mountedWeaponClearance, placeMountedWeapons, placeWallCompounds, skinWalls, squareDoorwayFlanks,
+  placeFenceEnclosure, mountedWeaponClearance, placeMountedWeapons, placeWallCompounds, placeWaterEnemies, skinWalls, squareDoorwayFlanks,
 } from './structures.mjs';
 import { attachBuildingInteriors, bunkersFor, placeBunker } from './interiors.mjs';
 import { placeChunkContainers } from './containers.mjs';
@@ -507,7 +507,8 @@ function buildRoom(roomConfig, allRooms, roomIdx, connections, interiorBudget, b
   // list is built so everything after keeps off their hatches and the tiles a player climbs out onto.
   const groundAt = (x, y, material) => inBounds(x, y, width, height) && isMaterialGid(overlayLayer[idx(x, y, width)], material);
   for (const cfg of bunkersFor(roomIdx)) {
-    const bunker = placeBunker(cfg, mapId, spawnX, spawnY, isValidSpawn, interactables, idCounter, difficulty, interiorSpecs.length, groundAt);
+    const bunker = placeBunker(cfg, mapId, spawnX, spawnY, isValidSpawn, interactables, idCounter, difficulty, interiorSpecs.length, groundAt,
+      (x, y) => inBounds(x, y, width, height) && interior.mask[idx(x, y, width)]);
     if (!bunker) continue;
     interactables.push(bunker.entrance);
     interiorSpecs.push(bunker.spec);
@@ -587,6 +588,12 @@ function buildRoom(roomConfig, allRooms, roomIdx, connections, interiorBudget, b
   // needs to know variants exist. A salt per layer, so the grass under a dirt patch does not vary
   // in lockstep with it (only the top one shows, but the minimap averages all of them).
   if (regional?.water) console.log(`  ${mapId}: ${applyWaterSkin(overlayLayer, regional.water)} water tiles drawn as ${regional.water}`);
+  // Swamp zombies, on the swamp skin's full tiles — before the centre variants below, which would hide them.
+  const placedEnemies = regional?.water === Material.SWAMP_WATER
+    ? placeWaterEnemies(mapId, roomIdx, overlayLayer, objectLayer, structureLayer, width, height,
+      [{ x: spawnX, y: spawnY }, ...(boss ? [boss] : []), ...interactables.filter((it) => it.arrival).map((it) => it.arrival)])
+    : [];
+  if (placedEnemies.length) console.log(`  ${mapId}: ${placedEnemies.length} water enemy(ies)`);
   const { salt } = CONFIG.groundVariants;
   const dressed = dressPathSheets(overlayLayer, width, height, globalX, globalY, salt + 3);
   if (Object.values(dressed).some(Boolean)) {
@@ -647,6 +654,8 @@ function buildRoom(roomConfig, allRooms, roomIdx, connections, interiorBudget, b
     // Omitted entirely on the maps with no boss, so the field's absence stays the default —
     // the same sparse convention the persisted world-object state follows.
     ...(boss ? { boss } : {}),
+    // Sparse likewise: only a swamp chunk with enough open water carries it.
+    ...(placedEnemies.length ? { placedEnemies } : {}),
     // Sparse like `boss`: only the few maps that rolled a gun carry the field.
     ...(mountedWeapons.length ? { mountedWeapons } : {}),
     // Sparse likewise: ambient effects, absent on a chunk with none.

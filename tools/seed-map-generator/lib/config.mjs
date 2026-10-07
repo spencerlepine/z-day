@@ -12,7 +12,7 @@ import {
 import { containers } from './config/containers.mjs';
 import { props } from './config/props/index.mjs';
 import { buildings, wallMaterials, wallCompounds } from './config/buildings.mjs';
-import { districts, mountedWeapons, worldEffects, decor, connections } from './config/districts.mjs';
+import { districts, mountedWeapons, waterEnemies, worldEffects, decor, connections } from './config/districts.mjs';
 import { interiors, interiorMaterials } from './config/interiors.mjs';
 import {
   houseInteriors, house2StoryInteriors, houseUpstairsInteriors, farmhouseInteriors, trailerInteriors, cabinInteriors, rangerInteriors, basementInteriors,
@@ -78,6 +78,7 @@ export const CONFIG = {
   wallCompounds,
   districts,
   mountedWeapons,
+  waterEnemies,
   worldEffects,
   decor,
   connections,

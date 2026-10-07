@@ -1,0 +1,1209 @@
+[
+  {
+    "itemId": "armory-floor-decals",
+    "itemTitle": "armory-floor-decals",
+    "artGeneratorFilePath": "src/assets/sprites/tiles/ground/16x16-armory-floor-decals.png",
+    "images": [
+      {
+        "file": "16x16-armory-floor-decals.png",
+        "scale": 4
+      }
+    ],
+    "viewed": false,
+    "spriteHash": "601360bc5e7ade5f8af37c80e9a90096a43d726f"
+  },
+  {
+    "itemId": "ash",
+    "itemTitle": "ash",
+    "artGeneratorFilePath": "src/assets/sprites/tiles/ground/16x16-ash.png",
+    "images": [
+      {
+        "file": "16x16-ash.png",
+        "scale": 4
+      }
+    ],
+    "viewed": false,
+    "spriteHash": "ecccc505d78bdedf250a768ff83659ac2dd0639d"
+  },
+  {
+    "itemId": "barn-floor-decals",
+    "itemTitle": "barn-floor-decals",
+    "artGeneratorFilePath": "src/assets/sprites/tiles/ground/16x16-barn-floor-decals.png",
+    "images": [
+      {
+        "file": "16x16-barn-floor-decals.png",
+        "scale": 4
+      }
+    ],
+    "viewed": false,
+    "spriteHash": "687f7993db44a1b02eb8822e5cba514aea4e6a8e"
+  },
+  {
+    "itemId": "basement-floor-decals",
+    "itemTitle": "basement-floor-decals",
+    "artGeneratorFilePath": "src/assets/sprites/tiles/ground/16x16-basement-floor-decals.png",
+    "images": [
+      {
+        "file": "16x16-basement-floor-decals.png",
+        "scale": 4
+      }
+    ],
+    "viewed": false,
+    "spriteHash": "3b393b7f7c9326991875a546fc78de8b189b8e11"
+  },
+  {
+    "itemId": "bath-tile",
+    "itemTitle": "bath-tile",
+    "artGeneratorFilePath": "src/assets/sprites/tiles/ground/16x16-bath-tile.png",
+    "images": [
+      {
+        "file": "16x16-bath-tile.png",
+        "scale": 4
+      }
+    ],
+    "viewed": false,
+    "spriteHash": "876859c4fa0ab412b3434292d625fe901f636a6d"
+  },
+  {
+    "itemId": "biomass-flesh",
+    "itemTitle": "biomass-flesh",
+    "artGeneratorFilePath": "src/assets/sprites/tiles/ground/16x16-biomass-flesh.png",
+    "images": [
+      {
+        "file": "16x16-biomass-flesh.png",
+        "scale": 4
+      },
+      {
+        "file": "16x16-biomass-flesh-frames.png",
+        "scale": 4
+      }
+    ],
+    "viewed": false,
+    "spriteHash": "ae73425e41479a0526891dadc75ce9bc8386292e"
+  },
+  {
+    "itemId": "bog",
+    "itemTitle": "bog",
+    "artGeneratorFilePath": "src/assets/sprites/tiles/ground/16x16-bog.png",
+    "images": [
+      {
+        "file": "16x16-bog.png",
+        "scale": 4
+      },
+      {
+        "file": "16x16-bog-frames.png",
+        "scale": 4
+      }
+    ],
+    "viewed": false,
+    "spriteHash": "72bf2e523a3692f0799fe5889d9f036c76b18006"
+  },
+  {
+    "itemId": "boss-lair-floor-decals",
+    "itemTitle": "boss-lair-floor-decals",
+    "artGeneratorFilePath": "src/assets/sprites/tiles/ground/16x16-boss-lair-floor-decals.png",
+    "images": [
+      {
+        "file": "16x16-boss-lair-floor-decals.png",
+        "scale": 4
+      }
+    ],
+    "viewed": false,
+    "spriteHash": "deef0a5eb615eb637e0ec06227a275c6a9408ee1"
+  },
+  {
+    "itemId": "bunker-floor-decals",
+    "itemTitle": "bunker-floor-decals",
+    "artGeneratorFilePath": "src/assets/sprites/tiles/ground/16x16-bunker-floor-decals.png",
+    "images": [
+      {
+        "file": "16x16-bunker-floor-decals.png",
+        "scale": 4
+      }
+    ],
+    "viewed": false,
+    "spriteHash": "cb90c71c73514af54c359a9756868d450619809d"
+  },
+  {
+    "itemId": "bunker-plate",
+    "itemTitle": "bunker-plate",
+    "artGeneratorFilePath": "src/assets/sprites/tiles/ground/16x16-bunker-plate.png",
+    "images": [
+      {
+        "file": "16x16-bunker-plate.png",
+        "scale": 4
+      }
+    ],
+    "viewed": false,
+    "spriteHash": "fc20d7dc4d030013135469e48fa71413aab0e400"
+  },
+  {
+    "itemId": "bunker-wayfinding",
+    "itemTitle": "bunker-wayfinding",
+    "artGeneratorFilePath": "src/assets/sprites/tiles/ground/16x16-bunker-wayfinding.png",
+    "images": [
+      {
+        "file": "16x16-bunker-wayfinding.png",
+        "scale": 4
+      }
+    ],
+    "viewed": false,
+    "spriteHash": "0f3c0af49685f7ac41a76ce8db1361892b879f71"
+  },
+  {
+    "itemId": "cabin-floor-decals",
+    "itemTitle": "cabin-floor-decals",
+    "artGeneratorFilePath": "src/assets/sprites/tiles/ground/16x16-cabin-floor-decals.png",
+    "images": [
+      {
+        "file": "16x16-cabin-floor-decals.png",
+        "scale": 4
+      }
+    ],
+    "viewed": false,
+    "spriteHash": "e760c66e90abcc7335e6f693077b66746a97f218"
+  },
+  {
+    "itemId": "carpet-beige",
+    "itemTitle": "carpet-beige",
+    "artGeneratorFilePath": "src/assets/sprites/tiles/ground/16x16-carpet-beige.png",
+    "images": [
+      {
+        "file": "16x16-carpet-beige.png",
+        "scale": 4
+      }
+    ],
+    "viewed": false,
+    "spriteHash": "e1de415250dd05cb44fc29c88e5c6b08b6f95f75"
+  },
+  {
+    "itemId": "carpet-motel-brown",
+    "itemTitle": "carpet-motel-brown",
+    "artGeneratorFilePath": "src/assets/sprites/tiles/ground/16x16-carpet-motel-brown.png",
+    "images": [
+      {
+        "file": "16x16-carpet-motel-brown.png",
+        "scale": 4
+      }
+    ],
+    "viewed": false,
+    "spriteHash": "614d11587b9a90559747f8ace056bd5065a177f8"
+  },
+  {
+    "itemId": "carpet-motel-burgundy",
+    "itemTitle": "carpet-motel-burgundy",
+    "artGeneratorFilePath": "src/assets/sprites/tiles/ground/16x16-carpet-motel-burgundy.png",
+    "images": [
+      {
+        "file": "16x16-carpet-motel-burgundy.png",
+        "scale": 4
+      }
+    ],
+    "viewed": false,
+    "spriteHash": "0f2d747d4ed9a56a32a0fd41d84d8b014c564d88"
+  },
+  {
+    "itemId": "carpet-thin",
+    "itemTitle": "carpet-thin",
+    "artGeneratorFilePath": "src/assets/sprites/tiles/ground/16x16-carpet-thin.png",
+    "images": [
+      {
+        "file": "16x16-carpet-thin.png",
+        "scale": 4
+      }
+    ],
+    "viewed": false,
+    "spriteHash": "af9db65ab190820ac2fb4afb23cd5554b2f064f3"
+  },
+  {
+    "itemId": "catwalk-grating",
+    "itemTitle": "catwalk-grating",
+    "artGeneratorFilePath": "src/assets/sprites/tiles/ground/16x16-catwalk-grating.png",
+    "images": [
+      {
+        "file": "16x16-catwalk-grating.png",
+        "scale": 4
+      }
+    ],
+    "viewed": false,
+    "spriteHash": "73e7721fc1f5d6bfaeb99b2cb547008ba8c3b904"
+  },
+  {
+    "itemId": "church-floor-decals",
+    "itemTitle": "church-floor-decals",
+    "artGeneratorFilePath": "src/assets/sprites/tiles/ground/16x16-church-floor-decals.png",
+    "images": [
+      {
+        "file": "16x16-church-floor-decals.png",
+        "scale": 4
+      }
+    ],
+    "viewed": false,
+    "spriteHash": "1818993f9b2e0e576ecec16e383a7333ecb3054b"
+  },
+  {
+    "itemId": "clinic-floor-decals",
+    "itemTitle": "clinic-floor-decals",
+    "artGeneratorFilePath": "src/assets/sprites/tiles/ground/16x16-clinic-floor-decals.png",
+    "images": [
+      {
+        "file": "16x16-clinic-floor-decals.png",
+        "scale": 4
+      }
+    ],
+    "viewed": false,
+    "spriteHash": "e08b43670490c7f5f671a8138348d6143168e08a"
+  },
+  {
+    "itemId": "concrete-floor",
+    "itemTitle": "concrete-floor",
+    "artGeneratorFilePath": "src/assets/sprites/tiles/ground/16x16-concrete-floor.png",
+    "images": [
+      {
+        "file": "16x16-concrete-floor.png",
+        "scale": 4
+      }
+    ],
+    "viewed": false,
+    "spriteHash": "a189493f72a832d1f4f8027c2c4c0b3d4a49c208"
+  },
+  {
+    "itemId": "concrete-military",
+    "itemTitle": "concrete-military",
+    "artGeneratorFilePath": "src/assets/sprites/tiles/ground/16x16-concrete-military.png",
+    "images": [
+      {
+        "file": "16x16-concrete-military.png",
+        "scale": 4
+      }
+    ],
+    "viewed": false,
+    "spriteHash": "acf1d64bfe74472cc2547de3cc45a180f82f7582"
+  },
+  {
+    "itemId": "concrete-shelled",
+    "itemTitle": "concrete-shelled",
+    "artGeneratorFilePath": "src/assets/sprites/tiles/ground/16x16-concrete-shelled.png",
+    "images": [
+      {
+        "file": "16x16-concrete-shelled.png",
+        "scale": 4
+      }
+    ],
+    "viewed": false,
+    "spriteHash": "0d0fa732c08bea189aaf5365c1bd936e3941af0a"
+  },
+  {
+    "itemId": "crop-rows-dead",
+    "itemTitle": "crop-rows-dead",
+    "artGeneratorFilePath": "src/assets/sprites/tiles/ground/16x16-crop-rows-dead.png",
+    "images": [
+      {
+        "file": "16x16-crop-rows-dead.png",
+        "scale": 4
+      }
+    ],
+    "viewed": false,
+    "spriteHash": "1d0d77e85dd5e424703a011713e8b3864c723d50"
+  },
+  {
+    "itemId": "crop-rows",
+    "itemTitle": "crop-rows",
+    "artGeneratorFilePath": "src/assets/sprites/tiles/ground/16x16-crop-rows.png",
+    "images": [
+      {
+        "file": "16x16-crop-rows.png",
+        "scale": 4
+      }
+    ],
+    "viewed": false,
+    "spriteHash": "1fdcf591b0468580bceec4e29f7e8156443415d3"
+  },
+  {
+    "itemId": "crypt-floor-decals",
+    "itemTitle": "crypt-floor-decals",
+    "artGeneratorFilePath": "src/assets/sprites/tiles/ground/16x16-crypt-floor-decals.png",
+    "images": [
+      {
+        "file": "16x16-crypt-floor-decals.png",
+        "scale": 4
+      }
+    ],
+    "viewed": false,
+    "spriteHash": "b1cbcd8d92a8794b1e86a5b2f3fa84676f43c4c9"
+  },
+  {
+    "itemId": "dead-grass",
+    "itemTitle": "dead-grass",
+    "artGeneratorFilePath": "src/assets/sprites/tiles/ground/16x16-dead-grass.png",
+    "images": [
+      {
+        "file": "16x16-dead-grass.png",
+        "scale": 4
+      }
+    ],
+    "viewed": false,
+    "spriteHash": "78d8e95b98a1fa80aac1e246cbe5b0abcf74a868"
+  },
+  {
+    "itemId": "diner-checker",
+    "itemTitle": "diner-checker",
+    "artGeneratorFilePath": "src/assets/sprites/tiles/ground/16x16-diner-checker.png",
+    "images": [
+      {
+        "file": "16x16-diner-checker.png",
+        "scale": 4
+      }
+    ],
+    "viewed": false,
+    "spriteHash": "97ba9371fc19d0f17e4b59f7500809c6dda28d52"
+  },
+  {
+    "itemId": "diner-floor-decals",
+    "itemTitle": "diner-floor-decals",
+    "artGeneratorFilePath": "src/assets/sprites/tiles/ground/16x16-diner-floor-decals.png",
+    "images": [
+      {
+        "file": "16x16-diner-floor-decals.png",
+        "scale": 4
+      }
+    ],
+    "viewed": false,
+    "spriteHash": "d3b90eda6825ef27b6bd2a995ade43463f2587aa"
+  },
+  {
+    "itemId": "dirt",
+    "itemTitle": "dirt",
+    "artGeneratorFilePath": "src/assets/sprites/tiles/ground/16x16-dirt.png",
+    "images": [
+      {
+        "file": "16x16-dirt.png",
+        "scale": 4
+      }
+    ],
+    "viewed": false,
+    "spriteHash": "7d5d11c07103ebf3ad5336af0e0774c147a9eb5f"
+  },
+  {
+    "itemId": "dock-floor-decals",
+    "itemTitle": "dock-floor-decals",
+    "artGeneratorFilePath": "src/assets/sprites/tiles/ground/16x16-dock-floor-decals.png",
+    "images": [
+      {
+        "file": "16x16-dock-floor-decals.png",
+        "scale": 4
+      }
+    ],
+    "viewed": false,
+    "spriteHash": "15c5c9867a28846fbf5acf3c0ca653d49c3c3b0f"
+  },
+  {
+    "itemId": "dock-plank",
+    "itemTitle": "dock-plank",
+    "artGeneratorFilePath": "src/assets/sprites/tiles/ground/16x16-dock-plank.png",
+    "images": [
+      {
+        "file": "16x16-dock-plank.png",
+        "scale": 4
+      }
+    ],
+    "viewed": false,
+    "spriteHash": "99c893fb4bbece4b2cb2e9c6254e2e589aa89e22"
+  },
+  {
+    "itemId": "factory-floor-decals",
+    "itemTitle": "factory-floor-decals",
+    "artGeneratorFilePath": "src/assets/sprites/tiles/ground/16x16-factory-floor-decals.png",
+    "images": [
+      {
+        "file": "16x16-factory-floor-decals.png",
+        "scale": 4
+      }
+    ],
+    "viewed": false,
+    "spriteHash": "e9646f4c42dd4eb41960ed20c5e2ff2e302cd0bb"
+  },
+  {
+    "itemId": "floor-garage-pit",
+    "itemTitle": "floor-garage-pit",
+    "artGeneratorFilePath": "src/assets/sprites/tiles/ground/16x16-floor-garage-pit.png",
+    "images": [
+      {
+        "file": "16x16-floor-garage-pit.png",
+        "scale": 4
+      }
+    ],
+    "viewed": false,
+    "spriteHash": "3f47e6bf35f90396fd8acce8bfbb22a06827000f"
+  },
+  {
+    "itemId": "floor-garage",
+    "itemTitle": "floor-garage",
+    "artGeneratorFilePath": "src/assets/sprites/tiles/ground/16x16-floor-garage.png",
+    "images": [
+      {
+        "file": "16x16-floor-garage.png",
+        "scale": 4
+      }
+    ],
+    "viewed": false,
+    "spriteHash": "00ab61bd9f5704bb4e427a765aca158e6e3308c1"
+  },
+  {
+    "itemId": "floor-litter",
+    "itemTitle": "floor-litter",
+    "artGeneratorFilePath": "src/assets/sprites/tiles/ground/16x16-floor-litter.png",
+    "images": [
+      {
+        "file": "16x16-floor-litter.png",
+        "scale": 4
+      }
+    ],
+    "viewed": false,
+    "spriteHash": "7fd4c1b41fb73de6f0503ad77ca725746421ab08"
+  },
+  {
+    "itemId": "floor-rust",
+    "itemTitle": "floor-rust",
+    "artGeneratorFilePath": "src/assets/sprites/tiles/ground/16x16-floor-rust.png",
+    "images": [
+      {
+        "file": "16x16-floor-rust.png",
+        "scale": 4
+      }
+    ],
+    "viewed": false,
+    "spriteHash": "30cc562b6383d5bd0e4aa2c7a1d1cf8ac1658db0"
+  },
+  {
+    "itemId": "floor-stains",
+    "itemTitle": "floor-stains",
+    "artGeneratorFilePath": "src/assets/sprites/tiles/ground/16x16-floor-stains.png",
+    "images": [
+      {
+        "file": "16x16-floor-stains.png",
+        "scale": 4
+      }
+    ],
+    "viewed": false,
+    "spriteHash": "193f130dc77b894dd26c90a1635f2d746106fb2a"
+  },
+  {
+    "itemId": "forest-floor",
+    "itemTitle": "forest-floor",
+    "artGeneratorFilePath": "src/assets/sprites/tiles/ground/16x16-forest-floor.png",
+    "images": [
+      {
+        "file": "16x16-forest-floor.png",
+        "scale": 4
+      }
+    ],
+    "viewed": false,
+    "spriteHash": "699b7d1faa012995a61dd6bd87da27b3120daf53"
+  },
+  {
+    "itemId": "freezer-floor",
+    "itemTitle": "freezer-floor",
+    "artGeneratorFilePath": "src/assets/sprites/tiles/ground/16x16-freezer-floor.png",
+    "images": [
+      {
+        "file": "16x16-freezer-floor.png",
+        "scale": 4
+      }
+    ],
+    "viewed": false,
+    "spriteHash": "67685b28fd74b5a2d7ee2b8f94761465f8a6d82b"
+  },
+  {
+    "itemId": "grass",
+    "itemTitle": "grass",
+    "artGeneratorFilePath": "src/assets/sprites/tiles/ground/16x16-grass.png",
+    "images": [
+      {
+        "file": "16x16-grass.png",
+        "scale": 4
+      }
+    ],
+    "viewed": false,
+    "spriteHash": "eab0ae30f08ef211126244c68432f5cc203ecad8"
+  },
+  {
+    "itemId": "gravel-floor",
+    "itemTitle": "gravel-floor",
+    "artGeneratorFilePath": "src/assets/sprites/tiles/ground/16x16-gravel-floor.png",
+    "images": [
+      {
+        "file": "16x16-gravel-floor.png",
+        "scale": 4
+      }
+    ],
+    "viewed": false,
+    "spriteHash": "d21a57c969948a2ba6b3d7e4df07cc2139702162"
+  },
+  {
+    "itemId": "gravel",
+    "itemTitle": "gravel",
+    "artGeneratorFilePath": "src/assets/sprites/tiles/ground/16x16-gravel.png",
+    "images": [
+      {
+        "file": "16x16-gravel.png",
+        "scale": 4
+      }
+    ],
+    "viewed": false,
+    "spriteHash": "0f2dd31d09639fe4179fea819b42f42211c06ccb"
+  },
+  {
+    "itemId": "greenhouse-floor-decals",
+    "itemTitle": "greenhouse-floor-decals",
+    "artGeneratorFilePath": "src/assets/sprites/tiles/ground/16x16-greenhouse-floor-decals.png",
+    "images": [
+      {
+        "file": "16x16-greenhouse-floor-decals.png",
+        "scale": 4
+      }
+    ],
+    "viewed": false,
+    "spriteHash": "ea8286f60528a752ad468ef4e89ffc50dfcad97e"
+  },
+  {
+    "itemId": "infection-floor-decals",
+    "itemTitle": "infection-floor-decals",
+    "artGeneratorFilePath": "src/assets/sprites/tiles/ground/16x16-infection-floor-decals.png",
+    "images": [
+      {
+        "file": "16x16-infection-floor-decals.png",
+        "scale": 4
+      }
+    ],
+    "viewed": false,
+    "spriteHash": "d415c60ba7e4770040bdacc884e63c67640eb922"
+  },
+  {
+    "itemId": "kitchen-tile-greasy",
+    "itemTitle": "kitchen-tile-greasy",
+    "artGeneratorFilePath": "src/assets/sprites/tiles/ground/16x16-kitchen-tile-greasy.png",
+    "images": [
+      {
+        "file": "16x16-kitchen-tile-greasy.png",
+        "scale": 4
+      }
+    ],
+    "viewed": false,
+    "spriteHash": "5af6b6138b7c55c68c1db12d1ab538c4cf459f5b"
+  },
+  {
+    "itemId": "lab-floor-decals",
+    "itemTitle": "lab-floor-decals",
+    "artGeneratorFilePath": "src/assets/sprites/tiles/ground/16x16-lab-floor-decals.png",
+    "images": [
+      {
+        "file": "16x16-lab-floor-decals.png",
+        "scale": 4
+      }
+    ],
+    "viewed": false,
+    "spriteHash": "742894fce8b1d98269abf5583f84c99d3307f488"
+  },
+  {
+    "itemId": "level-floor-decals",
+    "itemTitle": "level-floor-decals",
+    "artGeneratorFilePath": "src/assets/sprites/tiles/ground/16x16-level-floor-decals.png",
+    "images": [
+      {
+        "file": "16x16-level-floor-decals.png",
+        "scale": 4
+      }
+    ],
+    "viewed": false,
+    "spriteHash": "efa3ad9faeb65190003d838b1095795bc908f7be"
+  },
+  {
+    "itemId": "linoleum-faux-wood",
+    "itemTitle": "linoleum-faux-wood",
+    "artGeneratorFilePath": "src/assets/sprites/tiles/ground/16x16-linoleum-faux-wood.png",
+    "images": [
+      {
+        "file": "16x16-linoleum-faux-wood.png",
+        "scale": 4
+      }
+    ],
+    "viewed": false,
+    "spriteHash": "6a5e76c7b22cc90da9eac9cedc0a60b32698e796"
+  },
+  {
+    "itemId": "linoleum-green",
+    "itemTitle": "linoleum-green",
+    "artGeneratorFilePath": "src/assets/sprites/tiles/ground/16x16-linoleum-green.png",
+    "images": [
+      {
+        "file": "16x16-linoleum-green.png",
+        "scale": 4
+      }
+    ],
+    "viewed": false,
+    "spriteHash": "59f17037dfc4dfd06e18fec2f75b8d61a4766d8a"
+  },
+  {
+    "itemId": "linoleum-olive",
+    "itemTitle": "linoleum-olive",
+    "artGeneratorFilePath": "src/assets/sprites/tiles/ground/16x16-linoleum-olive.png",
+    "images": [
+      {
+        "file": "16x16-linoleum-olive.png",
+        "scale": 4
+      }
+    ],
+    "viewed": false,
+    "spriteHash": "a5079a92ff7fa0227f28d47ea7eaa431edae934a"
+  },
+  {
+    "itemId": "linoleum",
+    "itemTitle": "linoleum",
+    "artGeneratorFilePath": "src/assets/sprites/tiles/ground/16x16-linoleum.png",
+    "images": [
+      {
+        "file": "16x16-linoleum.png",
+        "scale": 4
+      }
+    ],
+    "viewed": false,
+    "spriteHash": "2291574cbd7fc704cc992506d231d89833b47d22"
+  },
+  {
+    "itemId": "lower-level-floor-decals",
+    "itemTitle": "lower-level-floor-decals",
+    "artGeneratorFilePath": "src/assets/sprites/tiles/ground/16x16-lower-level-floor-decals.png",
+    "images": [
+      {
+        "file": "16x16-lower-level-floor-decals.png",
+        "scale": 4
+      }
+    ],
+    "viewed": false,
+    "spriteHash": "18c1001493621d3fce380e7c3e3e16f2f9cdca8c"
+  },
+  {
+    "itemId": "medical-floor-decals",
+    "itemTitle": "medical-floor-decals",
+    "artGeneratorFilePath": "src/assets/sprites/tiles/ground/16x16-medical-floor-decals.png",
+    "images": [
+      {
+        "file": "16x16-medical-floor-decals.png",
+        "scale": 4
+      }
+    ],
+    "viewed": false,
+    "spriteHash": "dfa64897dff56dc6760416fa231676f861b5695e"
+  },
+  {
+    "itemId": "medical-tile-olive",
+    "itemTitle": "medical-tile-olive",
+    "artGeneratorFilePath": "src/assets/sprites/tiles/ground/16x16-medical-tile-olive.png",
+    "images": [
+      {
+        "file": "16x16-medical-tile-olive.png",
+        "scale": 4
+      }
+    ],
+    "viewed": false,
+    "spriteHash": "f4a305f551cbd9d4d51cacaf67090813c3393845"
+  },
+  {
+    "itemId": "medical-tile",
+    "itemTitle": "medical-tile",
+    "artGeneratorFilePath": "src/assets/sprites/tiles/ground/16x16-medical-tile.png",
+    "images": [
+      {
+        "file": "16x16-medical-tile.png",
+        "scale": 4
+      }
+    ],
+    "viewed": false,
+    "spriteHash": "e2b426013c958e060bd992bc07bc343057925924"
+  },
+  {
+    "itemId": "metal-grate",
+    "itemTitle": "metal-grate",
+    "artGeneratorFilePath": "src/assets/sprites/tiles/ground/16x16-metal-grate.png",
+    "images": [
+      {
+        "file": "16x16-metal-grate.png",
+        "scale": 4
+      }
+    ],
+    "viewed": false,
+    "spriteHash": "ef181f0aef2031d4470a65e4f61ddd1a1062a09c"
+  },
+  {
+    "itemId": "military-floor-decals",
+    "itemTitle": "military-floor-decals",
+    "artGeneratorFilePath": "src/assets/sprites/tiles/ground/16x16-military-floor-decals.png",
+    "images": [
+      {
+        "file": "16x16-military-floor-decals.png",
+        "scale": 4
+      }
+    ],
+    "viewed": false,
+    "spriteHash": "138f93d2edae8e6f45b3f6a7ff03c2fad153b7a3"
+  },
+  {
+    "itemId": "mine-floor-decals",
+    "itemTitle": "mine-floor-decals",
+    "artGeneratorFilePath": "src/assets/sprites/tiles/ground/16x16-mine-floor-decals.png",
+    "images": [
+      {
+        "file": "16x16-mine-floor-decals.png",
+        "scale": 4
+      }
+    ],
+    "viewed": false,
+    "spriteHash": "e888f31471152ea23faea3bb1f3d74acdd9b67fe"
+  },
+  {
+    "itemId": "mine-stone",
+    "itemTitle": "mine-stone",
+    "artGeneratorFilePath": "src/assets/sprites/tiles/ground/16x16-mine-stone.png",
+    "images": [
+      {
+        "file": "16x16-mine-stone.png",
+        "scale": 4
+      }
+    ],
+    "viewed": false,
+    "spriteHash": "277c548aa3ce50a87760e81bbc85f13c4de07e59"
+  },
+  {
+    "itemId": "packed-dirt",
+    "itemTitle": "packed-dirt",
+    "artGeneratorFilePath": "src/assets/sprites/tiles/ground/16x16-packed-dirt.png",
+    "images": [
+      {
+        "file": "16x16-packed-dirt.png",
+        "scale": 4
+      }
+    ],
+    "viewed": false,
+    "spriteHash": "9fc35fee8952e339c2a12ee050395af85e3c1e40"
+  },
+  {
+    "itemId": "power-plant-floor-decals",
+    "itemTitle": "power-plant-floor-decals",
+    "artGeneratorFilePath": "src/assets/sprites/tiles/ground/16x16-power-plant-floor-decals.png",
+    "images": [
+      {
+        "file": "16x16-power-plant-floor-decals.png",
+        "scale": 4
+      }
+    ],
+    "viewed": false,
+    "spriteHash": "25f65c897cabbad554fbb92a0976099fc5f01439"
+  },
+  {
+    "itemId": "radioactive-sludge",
+    "itemTitle": "radioactive-sludge",
+    "artGeneratorFilePath": "src/assets/sprites/tiles/ground/16x16-radioactive-sludge.png",
+    "images": [
+      {
+        "file": "16x16-radioactive-sludge.png",
+        "scale": 4
+      },
+      {
+        "file": "16x16-radioactive-sludge-frames.png",
+        "scale": 4
+      }
+    ],
+    "viewed": false,
+    "spriteHash": "94941be33bdaaae622d577c0b2707e7383f23fb9"
+  },
+  {
+    "itemId": "raised-floor",
+    "itemTitle": "raised-floor",
+    "artGeneratorFilePath": "src/assets/sprites/tiles/ground/16x16-raised-floor.png",
+    "images": [
+      {
+        "file": "16x16-raised-floor.png",
+        "scale": 4
+      }
+    ],
+    "viewed": false,
+    "spriteHash": "bea03de0c07469536ff8bb9b42c0df1978686e13"
+  },
+  {
+    "itemId": "rock",
+    "itemTitle": "rock",
+    "artGeneratorFilePath": "src/assets/sprites/tiles/ground/16x16-rock.png",
+    "images": [
+      {
+        "file": "16x16-rock.png",
+        "scale": 4
+      }
+    ],
+    "viewed": false,
+    "spriteHash": "2632401315b2b0fb9a3aaf571d587c51e789d41b"
+  },
+  {
+    "itemId": "rug-blue",
+    "itemTitle": "rug-blue",
+    "artGeneratorFilePath": "src/assets/sprites/tiles/ground/16x16-rug-blue.png",
+    "images": [
+      {
+        "file": "16x16-rug-blue.png",
+        "scale": 4
+      }
+    ],
+    "viewed": false,
+    "spriteHash": "0f744a4e04161b16f7d57a699c2d3d65cdeb29e5"
+  },
+  {
+    "itemId": "rug-braided",
+    "itemTitle": "rug-braided",
+    "artGeneratorFilePath": "src/assets/sprites/tiles/ground/16x16-rug-braided.png",
+    "images": [
+      {
+        "file": "16x16-rug-braided.png",
+        "scale": 4
+      }
+    ],
+    "viewed": false,
+    "spriteHash": "ecdae5f46127bd8fdeb65e46e67f112f4713ff08"
+  },
+  {
+    "itemId": "rug-plywood",
+    "itemTitle": "rug-plywood",
+    "artGeneratorFilePath": "src/assets/sprites/tiles/ground/16x16-rug-plywood.png",
+    "images": [
+      {
+        "file": "16x16-rug-plywood.png",
+        "scale": 4
+      }
+    ],
+    "viewed": false,
+    "spriteHash": "d846a0d3b9190a7079b4997f0787dbb7acfa9455"
+  },
+  {
+    "itemId": "rug-red",
+    "itemTitle": "rug-red",
+    "artGeneratorFilePath": "src/assets/sprites/tiles/ground/16x16-rug-red.png",
+    "images": [
+      {
+        "file": "16x16-rug-red.png",
+        "scale": 4
+      }
+    ],
+    "viewed": false,
+    "spriteHash": "cc1181bca8a522bfc7cc07b3b04e0e863d7ef7c8"
+  },
+  {
+    "itemId": "rug-straw",
+    "itemTitle": "rug-straw",
+    "artGeneratorFilePath": "src/assets/sprites/tiles/ground/16x16-rug-straw.png",
+    "images": [
+      {
+        "file": "16x16-rug-straw.png",
+        "scale": 4
+      }
+    ],
+    "viewed": false,
+    "spriteHash": "cd6a490b9b467d74a7adcf29eecf88c929cad0c4"
+  },
+  {
+    "itemId": "ruin-floor-decals",
+    "itemTitle": "ruin-floor-decals",
+    "artGeneratorFilePath": "src/assets/sprites/tiles/ground/16x16-ruin-floor-decals.png",
+    "images": [
+      {
+        "file": "16x16-ruin-floor-decals.png",
+        "scale": 4
+      }
+    ],
+    "viewed": false,
+    "spriteHash": "82b86cb513b56a1e50d4a10038594fe01d9dcd22"
+  },
+  {
+    "itemId": "rustic-plank",
+    "itemTitle": "rustic-plank",
+    "artGeneratorFilePath": "src/assets/sprites/tiles/ground/16x16-rustic-plank.png",
+    "images": [
+      {
+        "file": "16x16-rustic-plank.png",
+        "scale": 4
+      }
+    ],
+    "viewed": false,
+    "spriteHash": "c052555f7157137fe5ee50bd69e879795718026a"
+  },
+  {
+    "itemId": "sand",
+    "itemTitle": "sand",
+    "artGeneratorFilePath": "src/assets/sprites/tiles/ground/16x16-sand.png",
+    "images": [
+      {
+        "file": "16x16-sand.png",
+        "scale": 4
+      }
+    ],
+    "viewed": false,
+    "spriteHash": "ccab08dd67000e5944aaa847879e5fcd33887b7b"
+  },
+  {
+    "itemId": "sewer-sludge",
+    "itemTitle": "sewer-sludge",
+    "artGeneratorFilePath": "src/assets/sprites/tiles/ground/16x16-sewer-sludge.png",
+    "images": [
+      {
+        "file": "16x16-sewer-sludge.png",
+        "scale": 4
+      },
+      {
+        "file": "16x16-sewer-sludge-frames.png",
+        "scale": 4
+      }
+    ],
+    "viewed": false,
+    "spriteHash": "4fdcf2e1f7ca29b84fadc55d2bd692bf951ba352"
+  },
+  {
+    "itemId": "shop-floor-decals",
+    "itemTitle": "shop-floor-decals",
+    "artGeneratorFilePath": "src/assets/sprites/tiles/ground/16x16-shop-floor-decals.png",
+    "images": [
+      {
+        "file": "16x16-shop-floor-decals.png",
+        "scale": 4
+      }
+    ],
+    "viewed": false,
+    "spriteHash": "0d707a6f12b7b67c1aee797a5992ad134822b0b0"
+  },
+  {
+    "itemId": "sidewalk",
+    "itemTitle": "sidewalk",
+    "artGeneratorFilePath": "src/assets/sprites/tiles/ground/16x16-sidewalk.png",
+    "images": [
+      {
+        "file": "16x16-sidewalk.png",
+        "scale": 4
+      }
+    ],
+    "viewed": false,
+    "spriteHash": "1797c66999f077cf18931a7e704181d698d47089"
+  },
+  {
+    "itemId": "sludge-gallery-floor-decals",
+    "itemTitle": "sludge-gallery-floor-decals",
+    "artGeneratorFilePath": "src/assets/sprites/tiles/ground/16x16-sludge-gallery-floor-decals.png",
+    "images": [
+      {
+        "file": "16x16-sludge-gallery-floor-decals.png",
+        "scale": 4
+      }
+    ],
+    "viewed": false,
+    "spriteHash": "20c233dd85a6acd1a1edfac9929dfec2af4fbfc2"
+  },
+  {
+    "itemId": "snow",
+    "itemTitle": "snow",
+    "artGeneratorFilePath": "src/assets/sprites/tiles/ground/16x16-snow.png",
+    "images": [
+      {
+        "file": "16x16-snow.png",
+        "scale": 4
+      }
+    ],
+    "viewed": false,
+    "spriteHash": "076f07c9c26bfa95bbda6a665badbb6c6f7a5c73"
+  },
+  {
+    "itemId": "stair-floor-decals",
+    "itemTitle": "stair-floor-decals",
+    "artGeneratorFilePath": "src/assets/sprites/tiles/ground/16x16-stair-floor-decals.png",
+    "images": [
+      {
+        "file": "16x16-stair-floor-decals.png",
+        "scale": 4
+      }
+    ],
+    "viewed": false,
+    "spriteHash": "09db8d7673394a7344bc6f179749918253927761"
+  },
+  {
+    "itemId": "stone-flag",
+    "itemTitle": "stone-flag",
+    "artGeneratorFilePath": "src/assets/sprites/tiles/ground/16x16-stone-flag.png",
+    "images": [
+      {
+        "file": "16x16-stone-flag.png",
+        "scale": 4
+      }
+    ],
+    "viewed": false,
+    "spriteHash": "a64f6da318bc98944daab2e9b8f328f3accdf7ba"
+  },
+  {
+    "itemId": "storefront-floor-decals",
+    "itemTitle": "storefront-floor-decals",
+    "artGeneratorFilePath": "src/assets/sprites/tiles/ground/16x16-storefront-floor-decals.png",
+    "images": [
+      {
+        "file": "16x16-storefront-floor-decals.png",
+        "scale": 4
+      }
+    ],
+    "viewed": false,
+    "spriteHash": "b75699cd4dd299326d9cc81a9e160a8339d0a596"
+  },
+  {
+    "itemId": "swamp-water",
+    "itemTitle": "swamp-water",
+    "artGeneratorFilePath": "src/assets/sprites/tiles/ground/16x16-swamp-water.png",
+    "images": [
+      {
+        "file": "16x16-swamp-water.png",
+        "scale": 4
+      },
+      {
+        "file": "16x16-swamp-water-frames.png",
+        "scale": 4
+      }
+    ],
+    "viewed": false,
+    "spriteHash": "217934abc55d46673b4e6223110129b13cb3bdb3"
+  },
+  {
+    "itemId": "triage-floor-decals",
+    "itemTitle": "triage-floor-decals",
+    "artGeneratorFilePath": "src/assets/sprites/tiles/ground/16x16-triage-floor-decals.png",
+    "images": [
+      {
+        "file": "16x16-triage-floor-decals.png",
+        "scale": 4
+      }
+    ],
+    "viewed": false,
+    "spriteHash": "a8afd3882fb064c5d9a0282e2d30fdf09f087a01"
+  },
+  {
+    "itemId": "utility-floor-decals",
+    "itemTitle": "utility-floor-decals",
+    "artGeneratorFilePath": "src/assets/sprites/tiles/ground/16x16-utility-floor-decals.png",
+    "images": [
+      {
+        "file": "16x16-utility-floor-decals.png",
+        "scale": 4
+      }
+    ],
+    "viewed": false,
+    "spriteHash": "120a46f9edb720c89c32e39ef3c58770dcf627c0"
+  },
+  {
+    "itemId": "vent-duct",
+    "itemTitle": "vent-duct",
+    "artGeneratorFilePath": "src/assets/sprites/tiles/ground/16x16-vent-duct.png",
+    "images": [
+      {
+        "file": "16x16-vent-duct.png",
+        "scale": 4
+      }
+    ],
+    "viewed": false,
+    "spriteHash": "a633c68fca5c29fcfb7c333aa4b569e87942ee56"
+  },
+  {
+    "itemId": "vent-floor-decals",
+    "itemTitle": "vent-floor-decals",
+    "artGeneratorFilePath": "src/assets/sprites/tiles/ground/16x16-vent-floor-decals.png",
+    "images": [
+      {
+        "file": "16x16-vent-floor-decals.png",
+        "scale": 4
+      }
+    ],
+    "viewed": false,
+    "spriteHash": "8ffa4613980c362d09cb0fc34d8cc9d014175092"
+  },
+  {
+    "itemId": "vestibule-floor-decals",
+    "itemTitle": "vestibule-floor-decals",
+    "artGeneratorFilePath": "src/assets/sprites/tiles/ground/16x16-vestibule-floor-decals.png",
+    "images": [
+      {
+        "file": "16x16-vestibule-floor-decals.png",
+        "scale": 4
+      }
+    ],
+    "viewed": false,
+    "spriteHash": "1b6008967ae368c5aceab078d0103b3e039d5c58"
+  },
+  {
+    "itemId": "vinyl-checker",
+    "itemTitle": "vinyl-checker",
+    "artGeneratorFilePath": "src/assets/sprites/tiles/ground/16x16-vinyl-checker.png",
+    "images": [
+      {
+        "file": "16x16-vinyl-checker.png",
+        "scale": 4
+      }
+    ],
+    "viewed": false,
+    "spriteHash": "6190080bb36eeb977e1fa5b3ea462bfca962eace"
+  },
+  {
+    "itemId": "vinyl-plain",
+    "itemTitle": "vinyl-plain",
+    "artGeneratorFilePath": "src/assets/sprites/tiles/ground/16x16-vinyl-plain.png",
+    "images": [
+      {
+        "file": "16x16-vinyl-plain.png",
+        "scale": 4
+      }
+    ],
+    "viewed": false,
+    "spriteHash": "5cff2674dae1423a12e919ad25101e621cb7ef43"
+  },
+  {
+    "itemId": "warehouse-floor-decals",
+    "itemTitle": "warehouse-floor-decals",
+    "artGeneratorFilePath": "src/assets/sprites/tiles/ground/16x16-warehouse-floor-decals.png",
+    "images": [
+      {
+        "file": "16x16-warehouse-floor-decals.png",
+        "scale": 4
+      }
+    ],
+    "viewed": false,
+    "spriteHash": "eeb8686e917da8db5d57a49ceeb083e5be7f98f3"
+  },
+  {
+    "itemId": "water",
+    "itemTitle": "water",
+    "artGeneratorFilePath": "src/assets/sprites/tiles/ground/16x16-water.png",
+    "images": [
+      {
+        "file": "16x16-water.png",
+        "scale": 4
+      },
+      {
+        "file": "16x16-water-frames.png",
+        "scale": 4
+      }
+    ],
+    "viewed": false,
+    "spriteHash": "b6052595191d8a4aa7e09e34368f32b26d8f2440"
+  },
+  {
+    "itemId": "wood-plank",
+    "itemTitle": "wood-plank",
+    "artGeneratorFilePath": "src/assets/sprites/tiles/ground/16x16-wood-plank.png",
+    "images": [
+      {
+        "file": "16x16-wood-plank.png",
+        "scale": 4
+      }
+    ],
+    "viewed": false,
+    "spriteHash": "ce313c8d7590cbf74d402e6827910e3f13e49de8"
+  }
+]

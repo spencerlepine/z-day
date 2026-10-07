@@ -125,6 +125,7 @@ import { MapBoss, MapChunk, MapSystem } from '../world/MapSystem';
 import { MusicPriority, MusicSystem } from '../audio/MusicSystem';
 import { SoundSystem } from '../audio/SoundSystem';
 import { ThrowableSystem, THROWABLE_HITBOX } from '../gameplay/ThrowableSystem';
+import { cosmeticRandom, simRandom } from '../../Rng';
 
 // Spawn sheets are a 10-frame emergence (empty → dirt mound → zombie crawls up).
 // Hold the enemy in 'spawning' until the full sequence has played before it
@@ -741,7 +742,7 @@ export class EnemySystem {
       this.spawnTimer += dt;
       if (this.spawnTimer >= this.nextSpawnDelay) {
         const { batchMin, batchMax } = this.currentWaveConfig;
-        const batchSize = batchMin + Math.floor(Math.random() * (batchMax - batchMin + 1));
+        const batchSize = batchMin + Math.floor(simRandom() * (batchMax - batchMin + 1));
         const remaining = Math.min(
           this.currentMaxCount - this.waveEnemyCount(),
           this.currentNearbyCap - this.nearbyEnemyCount(),
@@ -1378,7 +1379,7 @@ export class EnemySystem {
    *
    * Called from the `MELEE` case alone, which is what makes bleeding a property of a *bite* rather
    * than of damage in general: a fireball or a lobbed grenade cannot cause it whatever the type
-   * declares. A type without the field (every boss) early-outs before `Math.random` is even
+   * declares. A type without the field (every boss) early-outs before `simRandom` is even
    * reached, so this costs nothing on the types that don't want it.
    *
    * A second bite while already bleeding refreshes the affliction to a fresh 10s rather than
@@ -1387,7 +1388,7 @@ export class EnemySystem {
    */
   private rollBleed(enemy: Enemy) {
     const chance = enemy.typeDef.biteCausesBleed;
-    if (!chance || Math.random() >= chance) return;
+    if (!chance || simRandom() >= chance) return;
     // Through `applyDebuff` rather than `player.debuffs.apply`, so a future bleed resistance is
     // honoured by the one gate every hazard already passes through.
     applyDebuff(player, { type: DebuffType.BLEED });
@@ -1462,7 +1463,7 @@ export class EnemySystem {
     }
     const sound = opts.sound === undefined ? PLAYER_SOUNDS.hurtSound : opts.sound;
     if (sound) this.soundSystem.play(sound);
-    if (this.bloodSystem && Math.random() < BLOOD_CHANCE) {
+    if (this.bloodSystem && cosmeticRandom() < BLOOD_CHANCE) {
       const playerZIndex = player.sprite?.zIndex ?? player.y + player.hitboxH;
       this.bloodSystem.spawnOnPlayer(playerCX, playerCY, playerZIndex + 1);
     }
@@ -1614,8 +1615,8 @@ export class EnemySystem {
     let targetY = playerCY;
     let clear = false;
     for (let attempt = 0; attempt < ENEMY_AI_CONFIG.throwScatterAttempts; attempt++) {
-      const angle = Math.random() * Math.PI * 2;
-      const scatter = Math.random() * offsetRadius;
+      const angle = simRandom() * Math.PI * 2;
+      const scatter = simRandom() * offsetRadius;
       targetX = playerCX + Math.cos(angle) * scatter;
       targetY = playerCY + Math.sin(angle) * scatter;
       if (this.hasThrowClearance(enemy, targetX, targetY)) {
@@ -1655,9 +1656,9 @@ export class EnemySystem {
    */
   private startReposition(enemy: Enemy, cfg: AbilityReposition, playerCX: number, playerCY: number) {
     const distTiles = randomInRange([cfg.distanceMin, cfg.distanceMax]);
-    const angle = Math.random() < cfg.towardPlayerChance
+    const angle = simRandom() < cfg.towardPlayerChance
       ? Math.atan2(playerCY - enemy.centerY, playerCX - enemy.centerX)
-      : Math.random() * Math.PI * 2;
+      : simRandom() * Math.PI * 2;
 
     enemy.reposition.remaining = distTiles * TILE_SIZE;
     enemy.reposition.dirX = Math.cos(angle);
@@ -1734,7 +1735,7 @@ export class EnemySystem {
     this.damageNumbers?.spawnOnEnemy(enemy.centerX, enemy.centerY, amount, opts.crit ?? false);
     // Keyed on the enemy id so a rapid second hit re-triggers rather than stacking.
     this.soundSystem.playAtOnce(enemy.typeDef.sounds.hurtSound, enemy.centerX, enemy.centerY, enemy.id);
-    if (this.bloodSystem && Math.random() < BLOOD_CHANCE) {
+    if (this.bloodSystem && cosmeticRandom() < BLOOD_CHANCE) {
       this.bloodSystem.spawnOnEnemy(enemy.centerX, enemy.centerY, enemy.sprite.zIndex + 1);
     }
 

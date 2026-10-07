@@ -1,0 +1,67 @@
+[
+  {
+    "itemId": "brick",
+    "itemTitle": "brick",
+    "artGeneratorFilePath": "tools/outdoor-wall-generator/output/16x16-outdoor-walls-brick.png",
+    "images": [
+      {
+        "file": "mockups/brick-patch-3x.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "2936df48622f65f1d56968e3ab110175581b9bb1"
+  },
+  {
+    "itemId": "concrete",
+    "itemTitle": "concrete",
+    "artGeneratorFilePath": "tools/outdoor-wall-generator/output/16x16-outdoor-walls-concrete.png",
+    "images": [
+      {
+        "file": "mockups/concrete-patch-3x.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "811a0cd825567869a02db9030002a424fa1feb4c"
+  },
+  {
+    "itemId": "hedge",
+    "itemTitle": "hedge",
+    "artGeneratorFilePath": "tools/outdoor-wall-generator/output/16x16-outdoor-walls-hedge.png",
+    "images": [
+      {
+        "file": "mockups/hedge-patch-3x.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "c571b239f10a6c681ec532056d0aec05fa12376e"
+  },
+  {
+    "itemId": "sandstone",
+    "itemTitle": "sandstone",
+    "artGeneratorFilePath": "tools/outdoor-wall-generator/output/16x16-outdoor-walls-sandstone.png",
+    "images": [
+      {
+        "file": "mockups/sandstone-patch-3x.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "e72795cba664b8309b01bfd5d5c70a7e5117f8cc"
+  },
+  {
+    "itemId": "stone",
+    "itemTitle": "stone",
+    "artGeneratorFilePath": "tools/outdoor-wall-generator/output/16x16-outdoor-walls-stone.png",
+    "images": [
+      {
+        "file": "mockups/stone-patch-3x.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "8a790e7140ee6051d4c5b97469567796464148a1"
+  }
+]

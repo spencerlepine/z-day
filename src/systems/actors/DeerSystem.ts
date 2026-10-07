@@ -77,6 +77,7 @@ import { MapChunk, MapSystem } from '../world/MapSystem';
 import type { MobSave } from '../../state/globalStore';
 import { SoundSystem } from '../audio/SoundSystem';
 import { ContractEventType, emit } from '../../contract/Events';
+import { cosmeticRandom, simRandom } from '../../Rng';
 
 /** AnimationSystem set-name prefix for one deer type's sets. */
 function animPrefix(typeName: DeerType): string {
@@ -218,7 +219,7 @@ export class DeerSystem {
     const field = spawnFieldFor(this.mapSystem, this.collisionWorld, chunk);
     const forestField = { ...field, openTiles: field.openTiles.filter((t) => forest[t.row * chunk.width + t.col]) };
     if (forestField.openTiles.length === 0) return;
-    if (Math.random() > DEER_SPAWN_CHANCE) return;
+    if (simRandom() > DEER_SPAWN_CHANCE) return;
     this.spawnHerd(forestField, chunk);
   }
 
@@ -257,7 +258,7 @@ export class DeerSystem {
   private spawnSingleDeer(typeName: DeerType, x: number, y: number): Deer {
     const typeDef = DEER_TYPES[typeName];
     const deer = new Deer(`deer_${this.nextId++}`, typeName, typeDef, x, y);
-    deer.direction = SPAWN_FACINGS[Math.floor(Math.random() * SPAWN_FACINGS.length)];
+    deer.direction = SPAWN_FACINGS[Math.floor(simRandom() * SPAWN_FACINGS.length)];
 
     const idleSet = this.animationSystem.getSet(`${animPrefix(typeName)}${DeerAnim.IDLE}`);
     deer.sprite = new Sprite(idleSet?.textures[`${DeerAnim.IDLE}_${Direction.DOWN}_0`]);
@@ -279,7 +280,7 @@ export class DeerSystem {
     this.entityLayer.addChild(deer.healthBar);
 
     this.pickWanderTarget(deer);
-    this.playPauseAnimation(deer, Math.random() * SPAWN_ANIMATION_DESYNC_SECONDS);
+    this.playPauseAnimation(deer, cosmeticRandom() * SPAWN_ANIMATION_DESYNC_SECONDS);
     deer.syncSpriteToPosition();
     this.deer.push(deer);
     return deer;
@@ -342,7 +343,7 @@ export class DeerSystem {
     const killed = deer.takeDamage(amount);
 
     this.damageNumbers?.spawnOnEnemy(deer.centerX, deer.centerY, amount, opts.crit ?? false);
-    if (this.bloodSystem && Math.random() < BLOOD_CHANCE) {
+    if (this.bloodSystem && cosmeticRandom() < BLOOD_CHANCE) {
       this.bloodSystem.spawnOnEnemy(deer.centerX, deer.centerY, deer.sprite.zIndex + 1);
     }
 
@@ -518,7 +519,7 @@ export class DeerSystem {
 
   private rollWanderPause(deer: Deer) {
     deer.wanderPauseTimer = rollWanderPause(deer, DEER_AI_CONFIG.wander);
-    deer.grazing = Math.random() < DEER_AI_CONFIG.grazeChance;
+    deer.grazing = simRandom() < DEER_AI_CONFIG.grazeChance;
   }
 
   private destroyDisplay(deer: Deer) {

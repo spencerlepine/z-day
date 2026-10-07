@@ -20,6 +20,7 @@ import { Weather, weatherRuntime } from '../../entities/world/Weather';
 import { gameStore } from '../../state/gameStore';
 import { SoundDebugHUD } from '../../ui/debug/SoundDebugHUD';
 import { resolveAssetPath } from '../../utils/assetPath';
+import { cosmeticRandom } from '../../Rng';
 
 export function getMusicPlaybackVolume(): number {
   return gameStore.getState().musicEnabled ? MUSIC_VOLUME : 0;
@@ -214,7 +215,7 @@ export class MusicSystem {
 
   private scheduleNextAmbient() {
     if (!this.musicEnabled) return;
-    const delay = AMBIENT_INTERVAL_MIN + Math.random() * (AMBIENT_INTERVAL_MAX - AMBIENT_INTERVAL_MIN);
+    const delay = AMBIENT_INTERVAL_MIN + cosmeticRandom() * (AMBIENT_INTERVAL_MAX - AMBIENT_INTERVAL_MIN);
     this.ambientTimer = setTimeout(() => {
       this.playRandomAmbient();
       if (this.musicEnabled && this.ambientSounds.length > 0) {
@@ -225,7 +226,7 @@ export class MusicSystem {
 
   private playRandomAmbient() {
     if (!this.musicEnabled || this.ambientSounds.length === 0) return;
-    const path = this.ambientSounds[Math.floor(Math.random() * this.ambientSounds.length)];
+    const path = this.ambientSounds[Math.floor(cosmeticRandom() * this.ambientSounds.length)];
     debugRuntime.log(`[MusicSystem] Playing ambient sound: ${path}`);
     const howl = new Howl({
       src: [resolveAssetPath(path)],
@@ -272,7 +273,7 @@ export class MusicSystem {
       track.howl.play();
       const seekRandom = () => {
         const dur = track.howl.duration();
-        if (dur > 0) track.howl.seek(Math.random() * dur);
+        if (dur > 0) track.howl.seek(cosmeticRandom() * dur);
       };
       if (track.howl.state() === 'loaded') seekRandom();
       else track.howl.once('load', seekRandom);

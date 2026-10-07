@@ -13,6 +13,7 @@ import { jitterSpray } from '../systems/gameplay/SprayCone';
 import { frameIndexAt } from '../systems/render/SheetFrames';
 import { existsSync } from 'fs';
 import { join } from 'path';
+import { createRng } from '../Rng';
 
 /**
  * The Pixi-free half of the weapon VFX pass: the spray cone, the trail emitters and pool, the
@@ -27,8 +28,9 @@ describe('spray cone jitter', () => {
   it('always stays within its half-angle, and only ever shortens the reach', () => {
     const cone = { halfAngle: deg(FLAME._sprayConeDegrees!), lengthJitter: FLAME._sprayLengthJitter! };
     const range = FLAME._maxRange! * TILE_SIZE;
+    const rand = createRng(3);
     for (let i = 0; i < 2000; i++) {
-      const { angle, rangePx } = jitterSpray(1, range, cone, null);
+      const { angle, rangePx } = jitterSpray(1, range, cone, null, rand);
       expect(Math.abs(angle - 1)).toBeLessThanOrEqual(cone.halfAngle + 1e-12);
       expect(rangePx).toBeLessThanOrEqual(range);
       expect(rangePx).toBeGreaterThanOrEqual(range * (1 - cone.lengthJitter) - 1e-9);

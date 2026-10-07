@@ -46,6 +46,7 @@ import type { SprintConfig, StaminaPool } from '../../entities/traits/Stamina';
 import { positionAlertIcon } from '../feedback/AlertIcon';
 import { AnimationSystem } from '../render/AnimationSystem';
 import { MapChunk, MapSystem } from '../world/MapSystem';
+import { simRandom } from '../../Rng';
 
 /**
  * Minimum surface a pathing NPC must expose to use these helpers. `Enemy`, `Dog` and `Rodent`
@@ -160,7 +161,7 @@ export function pickFleeRoute(
   const startCol = Math.floor(agent.centerX / TILE_SIZE);
   const startRow = Math.floor(agent.centerY / TILE_SIZE);
   // Break ties between the mirrored samples so agents don't all veer the same way.
-  const flip = Math.random() < 0.5 ? 1 : -1;
+  const flip = simRandom() < 0.5 ? 1 : -1;
 
   for (const distScale of search.distanceFallbacks) {
     const dist = search.distanceTiles * distScale;
@@ -478,7 +479,7 @@ export function tileCenteredSpawnPosition(
 export function shuffled<T>(items: readonly T[]): T[] {
   const out = items.slice();
   for (let i = out.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
+    const j = Math.floor(simRandom() * (i + 1));
     [out[i], out[j]] = [out[j], out[i]];
   }
   return out;
@@ -635,8 +636,8 @@ export function pickLandingSpot(
   const mapH = field.height * TILE_SIZE;
   for (let attempt = 0; attempt < search.attempts; attempt++) {
     const angle = search.heading === undefined
-      ? Math.random() * Math.PI * 2
-      : search.heading + (Math.random() * 2 - 1) * (search.coneHalfAngle ?? 0);
+      ? simRandom() * Math.PI * 2
+      : search.heading + (simRandom() * 2 - 1) * (search.coneHalfAngle ?? 0);
     const dist = randomInRange(search.legTiles) * TILE_SIZE;
     const cx = from.x + Math.cos(angle) * dist;
     const cy = from.y + Math.sin(angle) * dist;
@@ -708,7 +709,7 @@ export interface AiActorAgent extends PathAgent {
 export function rollWeighted<T>(entries: ReadonlyArray<{ type: T; weight: number }>): T {
   let total = 0;
   for (const entry of entries) total += entry.weight;
-  const r = Math.random() * total;
+  const r = simRandom() * total;
   let cumulative = 0;
   for (const entry of entries) {
     cumulative += entry.weight;
@@ -806,7 +807,7 @@ export function pickClearWanderTarget(
     const mapW = chunk.width * TILE_SIZE;
     const mapH = chunk.height * TILE_SIZE;
     for (let attempt = 0; attempt < cfg.targetAttempts; attempt++) {
-      const angle = Math.random() * Math.PI * 2;
+      const angle = simRandom() * Math.PI * 2;
       const dist = rollWithPersonality(cfg.legTiles, agent.wanderSeed, cfg.personalityWeight) * TILE_SIZE;
       const toX = fromX + Math.cos(angle) * dist;
       const toY = fromY + Math.sin(angle) * dist;
@@ -836,7 +837,7 @@ export function pickClearWanderTarget(
  * zero with `cfg.skipPauseChance` so some legs run straight into the next.
  */
 export function rollWanderPause(agent: AiActorAgent, cfg: WanderConfig): number {
-  if (Math.random() < cfg.skipPauseChance) return 0;
+  if (simRandom() < cfg.skipPauseChance) return 0;
   return rollWithPersonality(cfg.pause, 1 - agent.wanderSeed, cfg.personalityWeight);
 }
 
@@ -979,7 +980,7 @@ export function resetPathState(agent: AiActorAgent, seedInterval = 0) {
   agent.path = null;
   agent.pathStatus = PathStatus.NONE;
   agent.pathBackoff = 0;
-  if (seedInterval > 0) agent.pathTimer = Math.random() * seedInterval;
+  if (seedInterval > 0) agent.pathTimer = simRandom() * seedInterval;
 }
 
 /**
@@ -1097,7 +1098,7 @@ export function jitterHeading(
   state.timer += dt;
   if (state.timer >= interval) {
     state.timer = 0;
-    state.angle = (Math.random() - 0.5) * 2 * maxAngle;
+    state.angle = (simRandom() - 0.5) * 2 * maxAngle;
   }
   const cos = Math.cos(state.angle);
   const sin = Math.sin(state.angle);

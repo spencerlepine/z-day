@@ -99,7 +99,7 @@ the game to pick from at random. They are round on average, so the game never ro
 
 ## Style rules
 
-The game's art direction (`.dev/GAME-THEME.md`): 1990s post-apocalyptic survival horror,
+The game's art direction (`.dev/GAME-IDEA.md`): 1990s post-apocalyptic survival horror,
 gritty and grey, 3/4 top-down 16-bit pixel art, a limited muted palette, flat cel shading, no
 gradients. For effects that means:
 

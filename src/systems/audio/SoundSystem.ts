@@ -10,6 +10,7 @@ import { player } from '../../entities/actors/Player';
 import { TILE_SIZE, debugRuntime } from '../../constants';
 import { SoundDebugHUD } from '../../ui/debug/SoundDebugHUD';
 import { resolveAssetPath } from '../../utils/assetPath';
+import { cosmeticRandom } from '../../Rng';
 
 /**
  * Global SFX mix. `maxHearingDistance` is the range beyond which a positional sound
@@ -48,7 +49,7 @@ export class SoundSystem {
     const howl = this.getOrLoad(path);
     const id = howl.play();
     howl.volume(SOUND_CONFIG.masterVolume, id);
-    if (pitchVariation > 0) howl.rate(1 + (Math.random() * 2 - 1) * pitchVariation, id);
+    if (pitchVariation > 0) howl.rate(1 + (cosmeticRandom() * 2 - 1) * pitchVariation, id);
     this.debugPlay(howl, path);
   }
 
@@ -67,7 +68,7 @@ export class SoundSystem {
     const howl = this.getOrLoad(path);
     const id = howl.play();
     howl.volume(volume, id);
-    if (pitchVariation > 0) howl.rate(1 + (Math.random() * 2 - 1) * pitchVariation, id);
+    if (pitchVariation > 0) howl.rate(1 + (cosmeticRandom() * 2 - 1) * pitchVariation, id);
     this.debugPlay(howl, path);
   }
 

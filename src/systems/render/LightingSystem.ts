@@ -54,6 +54,7 @@ import {
 import { deriveLightMap, type LightMapSource } from '../../entities/world/LightMap';
 import { Weather, weatherRuntime } from '../../entities/world/Weather';
 import { globalStore } from '../../state/globalStore';
+import { cosmeticRandom } from '../../Rng';
 
 /** sRGB byte → linear 0..1. */
 function toLinear(byte: number): number {
@@ -95,7 +96,7 @@ const RAIN_TINT: readonly [number, number, number] = [
 ];
 
 const wrap01 = (t: number) => t - Math.floor(t);
-const between = (lo: number, hi: number) => lo + Math.random() * (hi - lo);
+const between = (lo: number, hi: number) => lo + cosmeticRandom() * (hi - lo);
 
 interface RainDrop {
   sprite: Sprite;
@@ -420,7 +421,7 @@ export class LightingSystem {
       sprite.alpha = between(RAIN.minAlpha, RAIN.maxAlpha);
       rain.addChild(sprite);
       const drop = { sprite, speed: 0 };
-      this.respawnDrop(drop, this.screenWidth, Math.random() * this.screenHeight);
+      this.respawnDrop(drop, this.screenWidth, cosmeticRandom() * this.screenHeight);
       drops.push(drop);
     }
 

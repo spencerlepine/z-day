@@ -8,6 +8,7 @@ import { DOG_AI_CONFIG } from '../entities/actors/DogTypes';
 import { RODENT_AI_CONFIG } from '../entities/actors/RodentTypes';
 import { CROW_AI_CONFIG } from '../entities/actors/CrowTypes';
 import { DEER_AI_CONFIG } from '../entities/actors/DeerTypes';
+import { createRng } from '../Rng';
 
 describe('randomInRange', () => {
   it('stays inside the range', () => {
@@ -25,8 +26,9 @@ describe('randomInRange', () => {
 
 describe('rollWithPersonality', () => {
   it('stays inside the range for any seed and weight', () => {
+    const rand = createRng(1);
     for (let i = 0; i < 200; i++) {
-      const v = rollWithPersonality([1, 3], Math.random(), Math.random());
+      const v = rollWithPersonality([1, 3], rand(), rand());
       expect(v).toBeGreaterThanOrEqual(1);
       expect(v).toBeLessThanOrEqual(3);
     }

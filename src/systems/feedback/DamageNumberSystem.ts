@@ -1,6 +1,7 @@
 import { Container, Text } from 'pixi.js';
 import { createWorldText, WorldTextSize, worldTextStyle } from '../../ui/styles/GameText';
 import { UI_THEME } from '../../ui/styles/SharedStyles';
+import { cosmeticRandom } from '../../Rng';
 
 /**
  * One style per flavour, built once. These used to be allocated per spawn, which meant a
@@ -53,7 +54,7 @@ export class DamageNumberSystem {
     // pop-up still being drawn at resolution 1 and upscaled into a blur.
     const text = createWorldText(`${damage}`, style);
     text.anchor.set(0.5, 1);
-    text.x = x + (Math.random() - 0.5) * 6;
+    text.x = x + (cosmeticRandom() - 0.5) * 6;
     text.y = y - 4;
     this.worldContainer.addChild(text);
     this.numbers.push({

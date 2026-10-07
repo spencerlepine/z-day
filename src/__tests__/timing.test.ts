@@ -1,6 +1,5 @@
-import { readdirSync, readFileSync, statSync } from 'fs';
-import { join, relative } from 'path';
 import { describe, expect, it } from 'vitest';
+import { scanSource } from './sourceScan';
 
 /**
  * Build guard: game logic advances only in `runTick`, by `SIM_DT`. Wall-clock time must not leak
@@ -10,8 +9,6 @@ import { describe, expect, it } from 'vitest';
  * is presentation outside play, audio, or debug, add it here with a reason, otherwise drive it by
  * `dt` from the loop (`PickupLogHUD`, `updateHealPopups`, `TransitionSystem.update`).
  */
-
-const SRC = join(__dirname, '..');
 
 /** `typeof setTimeout` (a timer handle's type) is not a use. */
 const WALL_CLOCK = /(?<!typeof\s+)\b(Date\.now|performance\.now|setTimeout|setInterval|requestAnimationFrame)\b/g;
@@ -37,40 +34,8 @@ const ALLOWED: Allowed[] = [
   { file: 'systems/actors/DogSystem.ts', call: 'Date.now', count: 1, reason: 'tame date: a cosmetic real-world timestamp and id salt; not a timer' },
 ];
 
-function sourceFiles(dir: string): string[] {
-  const out: string[] = [];
-  for (const name of readdirSync(dir)) {
-    const path = join(dir, name);
-    if (statSync(path).isDirectory()) {
-      if (name !== '__tests__') out.push(...sourceFiles(path));
-    } else if (name.endsWith('.ts') && !name.endsWith('.d.ts')) {
-      out.push(path);
-    }
-  }
-  return out;
-}
-
-/** Drops block and line comments, so docblocks may name the APIs freely. */
-function stripComments(code: string): string {
-  return code.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`\\])\/\/.*$/gm, '$1');
-}
-
-/** `file → call → count` of every wall-clock use in `src/`. */
-function scan(): Map<string, Map<string, number>> {
-  const found = new Map<string, Map<string, number>>();
-  for (const path of sourceFiles(SRC)) {
-    const file = relative(SRC, path).split(/[\\/]/).join('/');
-    for (const match of stripComments(readFileSync(path, 'utf8')).matchAll(WALL_CLOCK)) {
-      const calls = found.get(file) ?? new Map<string, number>();
-      calls.set(match[1], (calls.get(match[1]) ?? 0) + 1);
-      found.set(file, calls);
-    }
-  }
-  return found;
-}
-
 describe('wall-clock guard', () => {
-  const found = scan();
+  const found = scanSource(WALL_CLOCK);
 
   it('finds the uses it is meant to police', () => {
     expect(found.get('index.ts')?.get('requestAnimationFrame')).toBeGreaterThan(0);

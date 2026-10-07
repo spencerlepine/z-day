@@ -26,6 +26,7 @@ import type { AnimationSet, AnimationSystem } from '../render/AnimationSystem';
 import { frameIndexAt, setFps } from '../render/SheetFrames';
 import { launchSpeedFor } from './Emitters';
 import { ParticlePool } from './ParticlePool';
+import { cosmeticRandom } from '../../Rng';
 
 /**
  * Hard cap on live particles across every trail. A held flamethrower runs ~45, a rocket ~50;
@@ -126,12 +127,12 @@ export class ParticleSystem {
     const { item: p } = this.pool.acquire();
 
     p.set = sheet.set;
-    p.anim = sheet.variants[Math.floor(Math.random() * sheet.variants.length)];
+    p.anim = sheet.variants[Math.floor(cosmeticRandom() * sheet.variants.length)];
     p.frameCount = sheet.set.frameCounts[p.anim] ?? 0;
     p.fps = setFps(sheet.set);
     p.elapsed = 0;
-    p.x = x + (Math.random() * 2 - 1) * style.jitter;
-    p.y = y + (Math.random() * 2 - 1) * style.jitter;
+    p.x = x + (cosmeticRandom() * 2 - 1) * style.jitter;
+    p.y = y + (cosmeticRandom() * 2 - 1) * style.jitter;
     p.vx = opts.vx ?? 0;
     p.vy = opts.vy ?? 0;
     p.drag = style.drag;

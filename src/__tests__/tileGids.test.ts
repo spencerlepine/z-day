@@ -68,15 +68,19 @@ describe('tile gid blocks', () => {
     }
   });
 
+  // Thousands of tiles: collect mismatches and assert once (a per-tile `expect` is slow enough to time out).
   it("match each object tile's position in its sheet", () => {
+    const mismatches: string[] = [];
     for (const { file, sheet } of objectSheets()) {
       for (const [objName, obj] of Object.entries<any>(sheet.objects)) {
         for (const [key, tile] of Object.entries<any>(obj.tiles)) {
           const col = tile.position.x / sheet.tileWidth;
           const row = tile.position.y / sheet.tileHeight;
-          expect(tile.gid, `${file} ${objName}.${key}`).toBe(sheet.firstgid + row * sheet.size.x + col);
+          const expected = sheet.firstgid + row * sheet.size.x + col;
+          if (tile.gid !== expected) mismatches.push(`${file} ${objName}.${key}: gid ${tile.gid}, position says ${expected}`);
         }
       }
     }
+    expect(mismatches).toEqual([]);
   });
 });

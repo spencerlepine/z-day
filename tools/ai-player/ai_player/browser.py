@@ -46,13 +46,26 @@ def _reachable(url: str) -> bool:
         return False
 
 
-def ensure_server(url: str, serve: bool, build_dir: str = "game-build") -> None:
+def _free_port(port: int) -> None:
+    """Force-kills whatever listens on `port`, so a stray server can't shadow the frozen build."""
+    pids = subprocess.run(["lsof", "-t", f"-iTCP:{port}", "-sTCP:LISTEN"], capture_output=True, text=True).stdout.split()
+    for pid in pids:
+        print(f"port {port} is held by pid {pid}: killing it")
+        subprocess.run(["kill", "-9", pid])
+    for _ in range(20):
+        if not _reachable(f"http://127.0.0.1:{port}/"):
+            return
+        time.sleep(0.25)
+
+
+def ensure_server(url: str, serve: bool, build_dir: str = "game-build", *, restart: bool = False) -> None:
     """
-    Makes sure `url` answers. With `serve`, starts `npx vite preview` on the URL's port, serving
-    `build_dir` (a relative path is under the tool folder) — a frozen copy of the repo's `dist/` from
-    `npm run bootstrap:ai-training-build` — and stops it when this process exits.
+    Makes sure `url` answers. With `serve`, starts `npx vite preview` on the URL's port (with `restart`,
+    first force-kills whatever already holds it, so a stray server can't shadow the build), serving `build_dir` (a relative path is under the tool folder) — a
+    frozen copy of the repo's `dist/` from `npm run bootstrap:ai-training-build` — and stops it when
+    this process exits. Call once per process start, not per browser launch.
     """
-    if _reachable(url):
+    if _reachable(url) and not (serve and restart):
         return
     out_dir = (TOOL_ROOT / build_dir).resolve()
     if not serve:
@@ -60,6 +73,8 @@ def ensure_server(url: str, serve: bool, build_dir: str = "game-build") -> None:
     if not (out_dir / "index.html").exists():
         raise SystemExit(f"no build in {out_dir}: run `npm run bootstrap:ai-training-build` in {REPO_ROOT}, then copy dist/. into it")
     port = urlparse(url).port or 4173
+    if restart:
+        _free_port(port)
     proc = subprocess.Popen(
         ["npx", "vite", "preview", "--outDir", str(out_dir), "--port", str(port), "--strictPort"],
         cwd=REPO_ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,

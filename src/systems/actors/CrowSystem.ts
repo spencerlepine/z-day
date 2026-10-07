@@ -70,6 +70,7 @@ import { AnimationSystem } from '../render/AnimationSystem';
 import { MapChunk, MapLayerName, MapSystem } from '../world/MapSystem';
 import type { MobSave } from '../../state/globalStore';
 import { SoundSystem } from '../audio/SoundSystem';
+import { cosmeticRandom, simRandom } from '../../Rng';
 
 /** AnimationSystem set-name prefix for one crow type's sets. */
 function animPrefix(typeName: CrowType): string {
@@ -178,7 +179,7 @@ export class CrowSystem {
       }
       return;
     }
-    if (Math.random() > CROW_SPAWN_CHANCE) return;
+    if (simRandom() > CROW_SPAWN_CHANCE) return;
     const count = Math.round(randomInRange(CROW_SPAWN_COUNT));
     const types: CrowType[] = [];
     for (let i = 0; i < count; i++) types.push(rollWeighted(CROW_SPAWN_WEIGHTS));
@@ -200,7 +201,7 @@ export class CrowSystem {
   private spawnSingleCrow(typeName: CrowType, x: number, y: number) {
     const typeDef = CROW_TYPES[typeName];
     const crow = new Crow(`crow_${this.nextId++}`, typeName, typeDef, x, y);
-    crow.direction = SPAWN_FACINGS[Math.floor(Math.random() * SPAWN_FACINGS.length)];
+    crow.direction = SPAWN_FACINGS[Math.floor(simRandom() * SPAWN_FACINGS.length)];
 
     const idleSet = this.animationSystem.getSet(`${animPrefix(typeName)}${CrowAnim.IDLE}`);
     crow.sprite = new Sprite(idleSet?.textures[`${CrowAnim.IDLE}_${Direction.DOWN}_0`]);
@@ -223,7 +224,7 @@ export class CrowSystem {
     crow.alertIcon.visible = false;
     this.worldContainer.addChild(crow.alertIcon);
 
-    this.playAnimation(crow, CrowAnim.IDLE, Math.random() * SPAWN_ANIMATION_DESYNC_SECONDS);
+    this.playAnimation(crow, CrowAnim.IDLE, cosmeticRandom() * SPAWN_ANIMATION_DESYNC_SECONDS);
     this.syncDisplay(crow);
     this.crows.push(crow);
   }
@@ -378,7 +379,7 @@ export class CrowSystem {
 
     const { flee } = CROW_AI_CONFIG;
     const away = Math.atan2(crow.centerY - player.centerY, crow.centerX - player.centerX);
-    if (Math.random() < flee.leaveChance) {
+    if (simRandom() < flee.leaveChance) {
       this.depart(crow, away);
       return;
     }
@@ -405,7 +406,7 @@ export class CrowSystem {
     );
     if (!spot) return false;
     crow.wanderLegSpeedFactor = rollWithPersonality(wander.speedFactor, crow.wanderSeed, wander.personalityWeight);
-    this.flyTo(crow, spot, CrowState.FLYING, mustLand || Math.random() >= wander.skipPauseChance);
+    this.flyTo(crow, spot, CrowState.FLYING, mustLand || simRandom() >= wander.skipPauseChance);
     return true;
   }
 
@@ -418,7 +419,7 @@ export class CrowSystem {
 
   /** Leaves the map for good, roughly along `awayAngle`. */
   private depart(crow: Crow, awayAngle: number) {
-    const angle = awayAngle + (Math.random() * 2 - 1) * CROW_AI_CONFIG.flee.coneHalfAngle;
+    const angle = awayAngle + (simRandom() * 2 - 1) * CROW_AI_CONFIG.flee.coneHalfAngle;
     crow.departX = Math.cos(angle);
     crow.departY = Math.sin(angle);
     crow.direction = facingFromVelocity(crow.departX, crow.departY);

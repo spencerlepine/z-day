@@ -338,6 +338,7 @@ import { resolveAssetPath } from '../utils/assetPath';
 import { getMusicPlaybackVolume } from '../systems/audio/MusicSystem';
 import { SOUND_CONFIG } from '../systems/audio/SoundSystem';
 import { menuKeyHint, HintSource, type KeyHint } from './MenuKeyHintHUD';
+import { cosmeticRandom } from '../Rng';
 
 export enum ScreenId {
   TITLE = 'title',
@@ -649,7 +650,7 @@ export class ScreenManager {
       howl.play();
       const seekRandom = () => {
         const dur = howl!.duration();
-        if (dur > 0) howl!.seek(Math.random() * dur);
+        if (dur > 0) howl!.seek(cosmeticRandom() * dur);
       };
       if (howl.state() === 'loaded') seekRandom();
       else howl.once('load', seekRandom);

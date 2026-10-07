@@ -16,6 +16,7 @@
  * owner. All timing is `dt`-driven, so a paused game freezes the heat with no flag reaching here.
  * Transient by design: never persisted.
  */
+import { simRandom } from '../../Rng';
 
 /** Per-weapon heat tuning, declared beside the weapon's other stats. */
 export interface OverheatConfig {
@@ -96,7 +97,7 @@ export class OverheatGauge {
       this.coolRateTimer -= dt;
       if (this.coolRateTimer <= 0) {
         this.coolRateTimer = COOL_JITTER_PERIOD;
-        this.coolRate = this.config.coolPerSecond * (1 + (Math.random() * 2 - 1) * this.config.coolJitter);
+        this.coolRate = this.config.coolPerSecond * (1 + (simRandom() * 2 - 1) * this.config.coolJitter);
       }
       this.heat = Math.max(0, this.heat - this.coolRate * dt);
     }

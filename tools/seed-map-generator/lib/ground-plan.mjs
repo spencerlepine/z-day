@@ -94,6 +94,7 @@ export function planAllows(plan, i, material) {
 
 /**
  * The floor material already planned within `apron` tiles of `bounds`, or null if there is none.
+ * A railway's bed never counts: it is a line of track, not a surface for a yard to adopt.
  *
  * Callers consult this before rolling their own, so two enclosures that end up a tile or two apart
  * SHARE one surface rather than needing a grass gap between them that there is no room for — a pen
@@ -104,7 +105,7 @@ function adoptFloorMaterial(plan, width, height, bounds, apron) {
     for (let x = bounds.minX - apron; x <= bounds.maxX + apron; x++) {
       if (!inBounds(x, y, width, height)) continue;
       const material = plan.floor[idx(x, y, width)];
-      if (material !== null) return material;
+      if (material !== null && material !== Material.RAIL_ROAD) return material;
     }
   }
   return null;

@@ -1,3 +1,170 @@
+## 10/6 Phone Brain Dump
+
+Shipping port- containers, fence, along the water, warehouses
+
+Train station  - outdoor only, wrecked trains, normal trains, all stationary
+
+Military base additions: satellite dishes, white radar dome things 
+
+Radio towers  - static world, objects, like telephone poles
+
+map area - big radio signal tower building - used for broadcasting stuff.
+
+Graveyard
+
+Swamp
+
+
+Botanical garden map area (also mutant plants inside that lab!! plant boss)
+
+Military/Gothic/Halloween
+
+
+Spawn in indoor of log cabin, in forest biome
+
+Walk outside and the first boss is there (forced to spawn, teaches player to fight, very weak though) (weak bosses don’t render the title, but logically they have the spawn area and other settings!!)
+
+
+
+Spikes can be spawned always like world objects, PR they can be spawned in temporarily (like rockets spawning). they can have a waitForEntity mode where they don’t spike until stepped on, they could have timerMode, OR they could have a single spike up and they disappear - we can re-use this spike mechanic for ground tiles across the world AND boss fights, special attacks can be launching spikes like air bender
+
+
+
+Mines area, big area with ledges and cliffs, a bit of a maze, can enter mineshafts, then the mine shafts go far with  nested layers like sewer system. This time though, the layers in the overworld can go “downwards” and doors can lead straight to lower levels, like a door going straight to mineshift layer 3 deep, and ladders and hatches can lead back up to layer 1, all doors connected 
+
+
+
+wake up in cabin, walk through woods, paths, swamp, graveyard, river area, mineshaft, railroad tracks/trains -> then close in on downtown residential area -> then downtown with store fronts, big grocery store building, sewers -> then leads to abandon city -> medical hospital. if they fork off, they can go to the city port (shipping area), power plant, junk yard, industrial area (lots of warehouses, trucks), airport, air field, military base (air field section for miltiary, that’s the entrance!) motor pool -> large military base with progression, (eg more turrets) has the lab underground.
+
+
+
+border ideas:
+
+large river
+
+mountain side
+
+dense forest
+
+desert area, too difficult to venture through
+
+ocean (where the port is)
+
+
+
+Idea:
+
+Bridges? need to repair to unlock area?
+
+
+
+skull zombies, more halloween likep
+
+
+
+
+
+Elevator ladder!!
+
+
+
+it’s like choose your own adventure, no strict linear progression. Beat the game however you choose, explore areas and gear up as desired. Gamble and run through new areas with low gear/supplies, or keep raiding a map thorughouly to stack up on gear. We don’t need hard/easy difficulty at all - it’s up to the player how much risk they take
+
+
+
+Haunted gothic church, next to graveyard area - reuse church asset, but make it more damaged and dark gray/black
+
+ -indoor is very unique though, gothic theme with candles and coffin and mace and knight armor, and weird religious signs
+
+-not really important to the game plot, just showing more DEPTH of the world
+
+
+
+
+
+multi-entity bosses? 
+
+an area blocked by 20 zombies, must kill all of them off, or they respawn in that spawn if you reset the room
+
+or a big enemy with minions.
+
+
+## Art Theme
+
+Game Theme
+
+- 1990s post-apocalyptic survival horror
+- Gritty urban decay aesthetic
+- Setting: military base, forest, underground
+- Gothic tone
+- Rainy weather
+- Dark/gray color theme
+- Enemies include scientist zombies
+- Giant oozing tentacles (Stranger Things-style) growing through the base
+
+Art style reference:
+- 3/4 top-down (oblique axonometric) perspective, 16-bit pixel art (Zelda: A Link to the Past / Stardew Valley style)
+- Limited gothic apocalypse palette: muted earth tones, rust, olive drab, faded fabrics, worn blacks
+- Thick solid outlines, flat cel-shading, no gradients/dithering
+- 1990s military gear detailing: olive drab / desert tan / woodland camo, period-accurate equipment
+
+
+## Game Design
+
+Game idea overall:
+-> [DONE] One life, no respawn
+-> [DONE] Hunger bar and food, must keep eating
+-> [DONE] Health bar, take damage, bleeding debuffs, and use medicine/bandages, or sleep to recover
+-> [DONE] Night and day time, can only sleep at night
+-> [DONE] Spawn in the forest, run around, collect food, bandages, hand-held weapons
+-> [DONE] discover beds, heal at night, find firearm weapons (more powerful)
+-> [PARTIAL] find tools that unlock more doors/fences, (crowbar, hatchet,etc)
+-> [PARTIAL] find keys in chests and unlock more doors/areas
+-> [PARTIAL] tame dogs, build mini army
+-> [PARTIAL] Building mode (placing barb wire, sleeping bag, chest) - build little base to come back to
+-> [TODO] World rooms have limited resources, MUST keep moving to collect more (.e.g food), can't idle in one area forever..
+
+Other features, not important for the AI
+-> [TODO] Build farms, traps, bases
+-> [TODO] Repair items (like a generator, or motor - to unlock new area)
+-> [TODO] Collect XP, upgrade the skill tree
+-> [PARTIAL] Secret areas, easter eggs, 1x1 tunnels to crawl through
+-> [DONE] Boss fights, acquire special items
+  -> increase in difficulty as you get closer to boss
+-> [DONE] Areas get more difficult, need to work towards the lab final boss area
+-> Non-linear map progression, you can take multiple routes, come back to areas when you are stronger, you could run into hard area too early and need to flee
+  -> there's no garuntee it's safe, it adds an element of suspense to the game
+
+## Game Content
+
+**Bosses**
+> some bosses have weaknesses, depending on environment, kinda like
+Pokemon
+
+- Swamp based boss (slime, roots)
+- Water based boss (Steam, sprays water jet)
+- Zombie Scientist boss (Zapping, Electic, closes doors) - In hospital, half human
+- Junk Yard box (throws metal/junk)
+- Steampunk sewer boss (send rats to attack, steam/vents, sludge, green sludge water)
+
+**Buffs/Power-ups**
+- Strength: amplified attack
+- Bullet mania: double bullets? triple-shot?
+- Healing: auto-heal for short period
+- Resistance: take less damage
+
+**De-buffs/Weaknesses**
+- Poision
+- Water
+- Electricity
+- Fire
+
+## Pop-culture References
+
+- like in the movie 21 days where the little monkey is sitting in the chair and watching all of these TVs, I could have a cut scene where there’s a zombie strapped out to the chair, watching all of these TVs being trained.
+- Reference: 2-page DNA research paper!
+- Say hello to my little friend” (cut scene, achievement, or first time picking up a weapon, or item description)
+
 ## Theme
 
 Apocalypse survival game

@@ -35,6 +35,7 @@ import { DeathAnimationKind, DeathAnimationSet, EXPLOSION_DEATH_DAMAGE_FRACTION 
 import { DebuffSet } from './traits/Debuffs';
 import { Direction } from './Direction';
 import { StaminaPool } from './traits/Stamina';
+import { simRandom } from '../Rng';
 
 /** The four hitbox numbers every entity type declares in its stat block. */
 export interface HitboxSpec {
@@ -349,7 +350,7 @@ export function AiActor<TBase extends EntityConstructor>(Base: TBase) {
      * by it (`WanderConfig.personalityWeight`), so two actors of one type with one config still
      * read as different animals. Not persisted — a restored tamed dog is allowed a new mood.
      */
-    wanderSeed = Math.random();
+    wanderSeed = simRandom();
     /** Speed multiplier for the current wander leg, rolled with the leg's target. */
     wanderLegSpeedFactor = 1;
 

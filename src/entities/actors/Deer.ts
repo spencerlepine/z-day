@@ -12,6 +12,7 @@
 import { AiActor, CombatEntity } from '../Entity';
 import { randomInRange, rollWithPersonality } from './AiConfig';
 import { DEER_AI_CONFIG, DeerType, DeerTypeDef } from './DeerTypes';
+import { simRandom } from '../../Rng';
 
 /**
  * Deer AI states. As on the rodent, standing still between legs (idling or grazing) is folded
@@ -48,6 +49,6 @@ export class Deer extends AiActor(CombatEntity) {
     this.bleatTimer = randomInRange(typeDef.sounds.bleatIntervalRange);
     const { wander } = DEER_AI_CONFIG;
     this.wanderPauseTimer = rollWithPersonality(wander.pause, 1 - this.wanderSeed, wander.personalityWeight);
-    this.grazing = Math.random() < DEER_AI_CONFIG.grazeChance;
+    this.grazing = simRandom() < DEER_AI_CONFIG.grazeChance;
   }
 }

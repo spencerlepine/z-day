@@ -12,6 +12,7 @@
  */
 import { Container, Sprite, Texture } from 'pixi.js';
 import { AnimationSystem } from '../render/AnimationSystem';
+import { cosmeticRandom } from '../../Rng';
 
 export interface EffectParticle {
   id: string;
@@ -59,8 +60,8 @@ export class EffectSystem {
     if (!this.loaded) return null;
 
     const { sheetName, animationName, spread } = this.config;
-    const wx = x + (Math.random() * 2 - 1) * spread;
-    const wy = y + (Math.random() * 2 - 1) * spread;
+    const wx = x + (cosmeticRandom() * 2 - 1) * spread;
+    const wy = y + (cosmeticRandom() * 2 - 1) * spread;
 
     const set = this.animationSystem.getSet(sheetName);
     const sprite = new Sprite(set?.textures[`${animationName}_0`] ?? Texture.EMPTY);

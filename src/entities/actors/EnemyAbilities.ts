@@ -35,6 +35,7 @@ import type { DamageType } from '../traits/DamageType';
 // Type-only: EnemyTypes imports `AbilityKind` as a value from here, so importing it back as
 // a value would close a runtime cycle.
 import type { EnemyStats } from './EnemyTypes';
+import { simRandom } from '../../Rng';
 
 export enum AbilityKind {
   /** Single-target hit on the player at contact range. The historical default. */
@@ -328,5 +329,5 @@ export function holdRangeTiles(
 export function rollAbilityCooldown(ability: EnemyAbility): number {
   const jitter = ability.cooldownJitter ?? 0;
   if (jitter <= 0) return ability.cooldown;
-  return Math.max(0, ability.cooldown + (Math.random() * 2 - 1) * jitter);
+  return Math.max(0, ability.cooldown + (simRandom() * 2 - 1) * jitter);
 }

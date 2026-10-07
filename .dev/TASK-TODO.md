@@ -875,3 +875,272 @@ If you need human approval, use the built-in question tool: render short title s
 - **Type:** art/sprite pipeline
 - **Needs design doc:** no
 - **Open questions:** none
+
+## Art redraws (one task per spritesheet, so none get forgotten)
+
+### Section: ground decal sheets
+
+### Redraw boss-lair-floor-decals ground sheet
+- **Description:** Redo the art for `boss-lair-floor-decals`: I didn't like the art style and/or the colors need adjusting (not sure which). Keep the existing art in the game until the redraw lands; redraw in place so gids stay the same. Generator output: `src/assets/sprites/tiles/ground/16x16-boss-lair-floor-decals.png`.
+- **Effort:** S
+- **Parallelizable:** yes
+- **Model:** smart
+- **Type:** art/sprite pipeline
+- **Needs design doc:** no
+- **Open questions:** Style vs colors: decide when picked up.
+
+### Redraw bunker-floor-decals ground sheet
+- **Description:** Redo the art for `bunker-floor-decals`: I didn't like the art style and/or the colors need adjusting (not sure which). Keep the existing art in the game until the redraw lands; redraw in place so gids stay the same. Generator output: `src/assets/sprites/tiles/ground/16x16-bunker-floor-decals.png`.
+- **Effort:** S
+- **Parallelizable:** yes
+- **Model:** smart
+- **Type:** art/sprite pipeline
+- **Needs design doc:** no
+- **Open questions:** Style vs colors: decide when picked up.
+
+### Redraw armory-floor-decals ground sheet
+- **Description:** Redo the art for `armory-floor-decals`: I didn't like the art style and/or the colors need adjusting (not sure which). Keep the existing art in the game until the redraw lands; redraw in place so gids stay the same. Generator output: `src/assets/sprites/tiles/ground/16x16-armory-floor-decals.png`.
+- **Effort:** S
+- **Parallelizable:** yes
+- **Model:** smart
+- **Type:** art/sprite pipeline
+- **Needs design doc:** no
+- **Open questions:** Style vs colors: decide when picked up.
+
+### Redraw floor-garage-pit ground sheet
+- **Description:** Redo the art for `floor-garage-pit`: I didn't like the art style and/or the colors need adjusting (not sure which). Keep the existing art in the game until the redraw lands; redraw in place so gids stay the same. Generator output: `src/assets/sprites/tiles/ground/16x16-floor-garage-pit.png`.
+- **Effort:** S
+- **Parallelizable:** yes
+- **Model:** smart
+- **Type:** art/sprite pipeline
+- **Needs design doc:** no
+- **Open questions:** Style vs colors: decide when picked up.
+
+### Redraw lower-level-floor-decals ground sheet
+- **Description:** Redo the art for `lower-level-floor-decals`: I didn't like the art style and/or the colors need adjusting (not sure which). Keep the existing art in the game until the redraw lands; redraw in place so gids stay the same. Generator output: `src/assets/sprites/tiles/ground/16x16-lower-level-floor-decals.png`.
+- **Effort:** S
+- **Parallelizable:** yes
+- **Model:** smart
+- **Type:** art/sprite pipeline
+- **Needs design doc:** no
+- **Open questions:** Style vs colors: decide when picked up.
+
+### Redraw shop-floor-decals ground sheet
+- **Description:** Redo the art for `shop-floor-decals`: I didn't like the art style and/or the colors need adjusting (not sure which). Keep the existing art in the game until the redraw lands; redraw in place so gids stay the same. Generator output: `src/assets/sprites/tiles/ground/16x16-shop-floor-decals.png`.
+- **Effort:** S
+- **Parallelizable:** yes
+- **Model:** smart
+- **Type:** art/sprite pipeline
+- **Needs design doc:** no
+- **Open questions:** Style vs colors: decide when picked up.
+
+### Section: outdoor buildings
+
+### Redraw autoshops-block-white building
+- **Description:** Redo the art for `autoshops-block-white`: I didn't like the art style and/or the colors need adjusting (not sure which). Keep the existing art in the game until the redraw lands; redraw in place so gids stay the same. Generator output: `tools/outdoor-building-generator/output/autoshops-block-white`. Building art ships without waiting for mockup approval.
+- **Effort:** M
+- **Parallelizable:** yes
+- **Model:** smart
+- **Type:** art/sprite pipeline
+- **Needs design doc:** no
+- **Open questions:** Style vs colors: decide when picked up.
+
+### Redraw autoshops-block-blue building
+- **Description:** Redo the art for `autoshops-block-blue`: I didn't like the art style and/or the colors need adjusting (not sure which). Keep the existing art in the game until the redraw lands; redraw in place so gids stay the same. Generator output: `tools/outdoor-building-generator/output/autoshops-block-blue`. Building art ships without waiting for mockup approval.
+- **Effort:** M
+- **Parallelizable:** yes
+- **Model:** smart
+- **Type:** art/sprite pipeline
+- **Needs design doc:** no
+- **Open questions:** Style vs colors: decide when picked up.
+
+### Redraw blast-bunkers-blast-bunker building
+- **Description:** Redo the art for `blast-bunkers-blast-bunker`: I didn't like the art style and/or the colors need adjusting (not sure which). Keep the existing art in the game until the redraw lands; redraw in place so gids stay the same. Generator output: `tools/outdoor-building-generator/output/blast-bunkers-blast-bunker`. Building art ships without waiting for mockup approval.
+- **Effort:** M
+- **Parallelizable:** yes
+- **Model:** smart
+- **Type:** art/sprite pipeline
+- **Needs design doc:** no
+- **Open questions:** Style vs colors: decide when picked up.
+
+### Redraw blast-bunkers-blast-bunker-blasted building
+- **Description:** Redo the art for `blast-bunkers-blast-bunker-blasted`: I didn't like the art style and/or the colors need adjusting (not sure which). Keep the existing art in the game until the redraw lands; redraw in place so gids stay the same. Generator output: `tools/outdoor-building-generator/output/blast-bunkers-blast-bunker-blasted`. Building art ships without waiting for mockup approval.
+- **Effort:** M
+- **Parallelizable:** yes
+- **Model:** smart
+- **Type:** art/sprite pipeline
+- **Needs design doc:** no
+- **Open questions:** Style vs colors: decide when picked up.
+
+### Redraw box-medium-house building
+- **Description:** Redo the art for `box-medium-house`: I didn't like the art style and/or the colors need adjusting (not sure which). Keep the existing art in the game until the redraw lands; redraw in place so gids stay the same. Generator output: `tools/outdoor-building-generator/output/box-medium-house`. Building art ships without waiting for mockup approval.
+- **Effort:** M
+- **Parallelizable:** yes
+- **Model:** smart
+- **Type:** art/sprite pipeline
+- **Needs design doc:** no
+- **Open questions:** Style vs colors: decide when picked up.
+
+### Redraw box-garage-store building
+- **Description:** Redo the art for `box-garage-store`: I didn't like the art style and/or the colors need adjusting (not sure which). Keep the existing art in the game until the redraw lands; redraw in place so gids stay the same. Generator output: `tools/outdoor-building-generator/output/box-garage-store`. Building art ships without waiting for mockup approval.
+- **Effort:** M
+- **Parallelizable:** yes
+- **Model:** smart
+- **Type:** art/sprite pipeline
+- **Needs design doc:** no
+- **Open questions:** Style vs colors: decide when picked up.
+
+### Redraw concrete-foundation building
+- **Description:** Redo the art for `concrete-foundation`: I didn't like the art style and/or the colors need adjusting (not sure which). Keep the existing art in the game until the redraw lands; redraw in place so gids stay the same. Generator output: `tools/outdoor-building-generator/output/concrete-foundation`. Building art ships without waiting for mockup approval.
+- **Effort:** M
+- **Parallelizable:** yes
+- **Model:** smart
+- **Type:** art/sprite pipeline
+- **Needs design doc:** no
+- **Open questions:** Style vs colors: decide when picked up.
+
+### Redraw box-small building
+- **Description:** Redo the art for `box-small`: I didn't like the art style and/or the colors need adjusting (not sure which). Keep the existing art in the game until the redraw lands; redraw in place so gids stay the same. Generator output: `tools/outdoor-building-generator/output/box-small`. Building art ships without waiting for mockup approval.
+- **Effort:** M
+- **Parallelizable:** yes
+- **Model:** smart
+- **Type:** art/sprite pipeline
+- **Needs design doc:** no
+- **Open questions:** Style vs colors: decide when picked up.
+
+### Redraw diners-diner-flat building
+- **Description:** Redo the art for `diners-diner-flat`: I didn't like the art style and/or the colors need adjusting (not sure which). Keep the existing art in the game until the redraw lands; redraw in place so gids stay the same. Generator output: `tools/outdoor-building-generator/output/diners-diner-flat`. Building art ships without waiting for mockup approval.
+- **Effort:** M
+- **Parallelizable:** yes
+- **Model:** smart
+- **Type:** art/sprite pipeline
+- **Needs design doc:** no
+- **Open questions:** Style vs colors: decide when picked up.
+
+### Redraw diners-diner-railcar building
+- **Description:** Redo the art for `diners-diner-railcar`: I didn't like the art style and/or the colors need adjusting (not sure which). Keep the existing art in the game until the redraw lands; redraw in place so gids stay the same. Generator output: `tools/outdoor-building-generator/output/diners-diner-railcar`. Building art ships without waiting for mockup approval.
+- **Effort:** M
+- **Parallelizable:** yes
+- **Model:** smart
+- **Type:** art/sprite pipeline
+- **Needs design doc:** no
+- **Open questions:** Style vs colors: decide when picked up.
+
+### Redraw diners-diner-vestibule building
+- **Description:** Redo the art for `diners-diner-vestibule`: I didn't like the art style and/or the colors need adjusting (not sure which). Keep the existing art in the game until the redraw lands; redraw in place so gids stay the same. Generator output: `tools/outdoor-building-generator/output/diners-diner-vestibule`. Building art ships without waiting for mockup approval.
+- **Effort:** M
+- **Parallelizable:** yes
+- **Model:** smart
+- **Type:** art/sprite pipeline
+- **Needs design doc:** no
+- **Open questions:** Style vs colors: decide when picked up.
+
+### Redraw labs-lab-concrete building
+- **Description:** Redo the art for `labs-lab-concrete`: I didn't like the art style and/or the colors need adjusting (not sure which). Keep the existing art in the game until the redraw lands; redraw in place so gids stay the same. Generator output: `tools/outdoor-building-generator/output/labs-lab-concrete`. Building art ships without waiting for mockup approval.
+- **Effort:** M
+- **Parallelizable:** yes
+- **Model:** smart
+- **Type:** art/sprite pipeline
+- **Needs design doc:** no
+- **Open questions:** Style vs colors: decide when picked up.
+
+### Redraw labs-lab-panel building
+- **Description:** Redo the art for `labs-lab-panel`: I didn't like the art style and/or the colors need adjusting (not sure which). Keep the existing art in the game until the redraw lands; redraw in place so gids stay the same. Generator output: `tools/outdoor-building-generator/output/labs-lab-panel`. Building art ships without waiting for mockup approval.
+- **Effort:** M
+- **Parallelizable:** yes
+- **Model:** smart
+- **Type:** art/sprite pipeline
+- **Needs design doc:** no
+- **Open questions:** Style vs colors: decide when picked up.
+
+### Redraw labs-lab-vestibule building
+- **Description:** Redo the art for `labs-lab-vestibule`: I didn't like the art style and/or the colors need adjusting (not sure which). Keep the existing art in the game until the redraw lands; redraw in place so gids stay the same. Generator output: `tools/outdoor-building-generator/output/labs-lab-vestibule`. Building art ships without waiting for mockup approval.
+- **Effort:** M
+- **Parallelizable:** yes
+- **Model:** smart
+- **Type:** art/sprite pipeline
+- **Needs design doc:** no
+- **Open questions:** Style vs colors: decide when picked up.
+
+### Redraw police-block building
+- **Description:** Redo the art for `police-block`: I didn't like the art style and/or the colors need adjusting (not sure which). Keep the existing art in the game until the redraw lands; redraw in place so gids stay the same. Generator output: `tools/outdoor-building-generator/output/police-block`. Building art ships without waiting for mockup approval.
+- **Effort:** M
+- **Parallelizable:** yes
+- **Model:** smart
+- **Type:** art/sprite pipeline
+- **Needs design doc:** no
+- **Open questions:** Style vs colors: decide when picked up.
+
+### Redraw police-brick building
+- **Description:** Redo the art for `police-brick`: I didn't like the art style and/or the colors need adjusting (not sure which). Keep the existing art in the game until the redraw lands; redraw in place so gids stay the same. Generator output: `tools/outdoor-building-generator/output/police-brick`. Building art ships without waiting for mockup approval.
+- **Effort:** M
+- **Parallelizable:** yes
+- **Model:** smart
+- **Type:** art/sprite pipeline
+- **Needs design doc:** no
+- **Open questions:** Style vs colors: decide when picked up.
+
+### Redraw police-brick-fortified-2 building
+- **Description:** Redo the art for `police-brick-fortified-2`: I didn't like the art style and/or the colors need adjusting (not sure which). Keep the existing art in the game until the redraw lands; redraw in place so gids stay the same. Generator output: `tools/outdoor-building-generator/output/police-brick-fortified-2`. Building art ships without waiting for mockup approval.
+- **Effort:** M
+- **Parallelizable:** yes
+- **Model:** smart
+- **Type:** art/sprite pipeline
+- **Needs design doc:** no
+- **Open questions:** Style vs colors: decide when picked up.
+
+### Redraw ruins-corner-west building
+- **Description:** Redo the art for `ruins-corner-west`: I didn't like the art style and/or the colors need adjusting (not sure which). Keep the existing art in the game until the redraw lands; redraw in place so gids stay the same. Generator output: `tools/outdoor-building-generator/output/ruins-corner-west`. Building art ships without waiting for mockup approval.
+- **Effort:** M
+- **Parallelizable:** yes
+- **Model:** smart
+- **Type:** art/sprite pipeline
+- **Needs design doc:** no
+- **Open questions:** Style vs colors: decide when picked up.
+
+### Redraw ruins-broken-front building
+- **Description:** Redo the art for `ruins-broken-front`: I didn't like the art style and/or the colors need adjusting (not sure which). Keep the existing art in the game until the redraw lands; redraw in place so gids stay the same. Generator output: `tools/outdoor-building-generator/output/ruins-broken-front`. Building art ships without waiting for mockup approval.
+- **Effort:** M
+- **Parallelizable:** yes
+- **Model:** smart
+- **Type:** art/sprite pipeline
+- **Needs design doc:** no
+- **Open questions:** Style vs colors: decide when picked up.
+
+### Redraw ruins-shelled-block building
+- **Description:** Redo the art for `ruins-shelled-block`: I didn't like the art style and/or the colors need adjusting (not sure which). Keep the existing art in the game until the redraw lands; redraw in place so gids stay the same. Generator output: `tools/outdoor-building-generator/output/ruins-shelled-block`. Building art ships without waiting for mockup approval.
+- **Effort:** M
+- **Parallelizable:** yes
+- **Model:** smart
+- **Type:** art/sprite pipeline
+- **Needs design doc:** no
+- **Open questions:** Style vs colors: decide when picked up.
+
+### Redraw trailers-trailer-tipped building
+- **Description:** Redo the art for `trailers-trailer-tipped`: I didn't like the art style and/or the colors need adjusting (not sure which). Keep the existing art in the game until the redraw lands; redraw in place so gids stay the same. Generator output: `tools/outdoor-building-generator/output/trailers-trailer-tipped`. Building art ships without waiting for mockup approval.
+- **Effort:** M
+- **Parallelizable:** yes
+- **Model:** smart
+- **Type:** art/sprite pipeline
+- **Needs design doc:** no
+- **Open questions:** Style vs colors: decide when picked up.
+
+### Section: outdoor walls
+
+### Redraw hedge outdoor wall
+- **Description:** Redo the art for `hedge`: I didn't like the art style and/or the colors need adjusting (not sure which). Keep the existing art in the game until the redraw lands; redraw in place so gids stay the same. Generator output: `tools/outdoor-wall-generator/output/16x16-outdoor-walls-hedge.png`. Walls sheets are append-only.
+- **Effort:** S
+- **Parallelizable:** yes
+- **Model:** smart
+- **Type:** art/sprite pipeline
+- **Needs design doc:** no
+- **Open questions:** Style vs colors: decide when picked up.
+
+### Adjust interior wall decal color palette and regenerate all
+- **Description:** Adjust the color palette for the wall decals in tools/interior-wall-generator and regenerate ALL of them. The colors are a little too bright against the rest of the game: not as subtle and saturated as the art style we're aiming for. Keep existing gids stable (sheets are append-only) and regenerate every shipped `indoor-rooms-<material>` sheet so the decals stay consistent.
+- **Effort:** M
+- **Parallelizable:** no (regenerates every interior wall sheet)
+- **Model:** smart
+- **Type:** UI bug
+- **Needs design doc:** no
+- **Open questions:** Target palette (how much to desaturate and darken); mockups before regenerating everything.

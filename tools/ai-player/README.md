@@ -65,6 +65,10 @@ time within 1.5 tiles of one spot, past the first 5 s). An episode ends at death
 paused or not), after `max_frozen_ticks` with the world frozen (an agent sitting in a menu or
 dialog earns nothing more), or after `max_stale_ticks` of world time without a new room (`stuck`). The new-game intro cutscene is skipped with B before the first decision
 (`game.skip_intro`); later dialogs are the agent's to page through.
+Inputs pass through a governor (`episode.governor`) so the agent presses keys at a human pace: d-pad
+changes and button presses spend tokens that refill at `rate` per second (up to `burst`), and reversing
+direction waits `reversal_cooldown_ticks`. Blocked inputs keep the held direction. Changing it on
+resume resets the run's best-ever fitness.
 The agent never presses MINUS (the map only freezes the world); the inventory (Y) stays, since
 equipping weapons goes through it.
 

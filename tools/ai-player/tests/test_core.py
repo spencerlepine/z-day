@@ -8,7 +8,7 @@ import pytest
 
 from ai_player.env.encoder import Encoder, check_compatible, meta_lists
 from ai_player.env.fitness import EpisodeStats, FitnessWeights
-from ai_player.policy import Agent, Network, init_params, layer_sizes, load_params, param_count, save_params
+from ai_player.policy import Agent, InputGovernor, Network, init_params, layer_sizes, load_params, param_count, save_params
 
 FIXTURE = json.loads((Path(__file__).parent / "fixtures" / "game.json").read_text())
 META, OBS, EVENTS = FIXTURE["meta"], FIXTURE["observation"], FIXTURE["events"]
@@ -195,3 +195,38 @@ def test_episode_ends_stuck_without_a_new_room():
     assert stats.end_reason == "stuck" and stats.world_ticks == 400
     stats = run_episode(_WalkingEnv(room_every=50), _NoopAgent(), action_repeat=4, max_ticks=10_000, max_stale_ticks=400)
     assert stats.end_reason == "cap"
+
+
+def _governor(**kw):
+    opts = {"rate": 5.0, "burst": 3, "reversal_cooldown_ticks": 10, **kw}
+    return InputGovernor(META["dpad"], 4, **opts)
+
+
+def test_governor_budget_runs_out_and_refills():
+    gov = _governor()
+    left, right, up = (META["dpad"].index(d) for d in ("left", "right", "up"))
+    assert gov.filter((left, 1)) == (left, 1)  # turn + press: 2 of 3 tokens
+    assert gov.filter((left, 1)) == (left, 1)  # held direction is free; the press spends the last token
+    assert gov.filter((up, 1)) == (left, 0)  # out of tokens: keeps holding, no press
+    for _ in range(6):
+        gov.filter((left, 0))
+    assert gov.filter((up, 0)) == (up, 0)
+
+
+def test_governor_blocks_fast_reversal():
+    gov = _governor(burst=10, rate=60.0)
+    left, right = META["dpad"].index("left"), META["dpad"].index("right")
+    assert gov.filter((left, 0)) == (left, 0)
+    assert gov.filter((right, 0)) == (left, 0)
+    assert gov.filter((0, 0)) == (0, 0)  # release is free, and doesn't reset the cooldown
+    assert gov.filter((right, 0)) == (right, 0)
+
+
+def test_agent_previous_action_is_the_governed_one():
+    enc = Encoder(META)
+    sizes = layer_sizes(enc, [16])
+    agent = Agent(enc, Network(sizes, init_params(sizes, np.random.default_rng(0))), _governor(burst=0, rate=0.0))
+    agent.reset()
+    frame = agent.act(OBS, EVENTS)
+    assert frame == {"dpad": "none", "pressed": []}
+    assert enc.prev_action == (0, 0)

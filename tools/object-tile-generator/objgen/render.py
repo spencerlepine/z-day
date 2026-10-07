@@ -187,8 +187,29 @@ def shadow_mask(obj):
     return m
 
 
+def render_sprite(obj):
+    """A `sprite` object: its PNG pasted at `at`, over the instances' shadows. Returns (RGBA image, warnings)."""
+    W, H = obj.size
+    src = Image.open(obj.sprite["image"]).convert("RGBA")
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    img.paste(src, obj.sprite["at"])
+    warnings = []
+    bbox = src.getbbox()
+    if bbox:
+        x, y = obj.sprite["at"]
+        margin = int(obj.rnd.get("margin", 1))
+        if x + bbox[0] < margin or y + bbox[1] < margin or x + bbox[2] > W - margin or y + bbox[3] > H - margin:
+            warnings.append(f"{obj.name}: the sprite touches the image edge (keep {margin}px clear)")
+    a = np.array(img)
+    sm = shadow_mask(obj) & (a[..., 3] == 0)
+    a[sm] = obj.shadow_rgba
+    return Image.fromarray(a, "RGBA"), warnings
+
+
 def render_object(obj, yaw=0.0):
     """Render every instance, composite back to front. Returns (RGBA image, list of warnings)."""
+    if obj.sprite:
+        return render_sprite(obj)
     W, H = obj.size
     canvas = np.zeros((H, W), np.int32)
     warnings = []

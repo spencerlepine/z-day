@@ -299,7 +299,7 @@ def expand_parts(specs, seed):
 class Instance:
     """One shape placed in the object image: parts + a foot (anchor), collider box and shadow."""
 
-    def __init__(self, spec, mat_names, where):
+    def __init__(self, spec, mat_names, where, needs_parts=True):
         self.where = where
         self.foot = np.asarray(spec["foot"], float)                 # px in the object image
         self.seed = int(spec.get("seed", 0))
@@ -328,7 +328,7 @@ class Instance:
         for p in self.parts:
             if p.group not in self.groups:
                 raise ValueError(f"{where}: part {p.name} uses unknown group {p.group!r}")
-        if not self.parts:
+        if not self.parts and needs_parts:
             raise ValueError(f"{where}: no parts")
         self.union_ids = np.array([i for i, p in enumerate(self.parts) if p.op == "union"])
         self.centers = np.array([p.bcenter for p in self.parts])
@@ -444,6 +444,12 @@ class Object:
         cells = raw.get("cells", [1, 1])
         self.cells = (int(cells[0]), int(cells[1]))
         self.size = (self.cells[0] * 16, self.cells[1] * 16)
+        # `sprite`: a pre-rendered PNG pasted in place of the parts (see README -> "Sprite objects")
+        sprite = raw.get("sprite")
+        self.sprite = None if not sprite else {
+            "image": os.path.join(os.path.dirname(self.path), sprite["image"]),
+            "at": (int(sprite.get("at", [0, 0])[0]), int(sprite.get("at", [0, 0])[1])),
+        }
 
         # instances: the file itself, or a list of them (each may `include` another object file)
         specs = raw.get("instances")
@@ -479,7 +485,8 @@ class Object:
                 materials.setdefault(k, v)
             resolved.append(s)
         self._load_palette(raw, materials)
-        self.instances = [Instance(s, set(self.mats), f"{self.name}.instances[{i}]") for i, s in enumerate(resolved)]
+        self.instances = [Instance(s, set(self.mats), f"{self.name}.instances[{i}]", needs_parts=self.sprite is None)
+                          for i, s in enumerate(resolved)]
 
     # ---------------------------------------------------------- palette
     def _load_palette(self, raw, materials):

@@ -61,6 +61,7 @@ def promote(run: str, state: dict) -> list[str]:
         "network": {"sizes": state["sizes"], "activation": "tanh"},
         "encoder_version": state["encoder_version"],
         "action_repeat": state["action_repeat"],
+        "governor": state.get("governor"),
         "run": run,
         "promoted_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "game_commit": git_commit(),

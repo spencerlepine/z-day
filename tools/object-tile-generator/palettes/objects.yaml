@@ -147,10 +147,10 @@ ramps:
   sleeping-bag-tan:       [[84, 72, 50], [114, 99, 69], [146, 127, 90], [176, 155, 114]]         # faded desert-tan sleeping bag
   sleeping-bag-tan-lining: [[66, 56, 40], [90, 77, 55], [118, 102, 73], [146, 127, 92]]       # darker tan lining / turned-back corner
 
-  # --- tank wrecks (tank-wreck-*): hull from shipping-container-olive, tracks tire-single-rubber, rust lamp_post_rust
+  # --- burnt steel (named for the retired tank wrecks; reused by burnt-out props)
   tank-wreck-char: [[36, 33, 30], [50, 46, 41], [66, 60, 53], [86, 78, 68]]                  # fire-blackened, ashy warm-grey steel
 
-  # --- humvees (humvee-*): olive from shipping-container-olive, char from tank-wreck-char
+  # --- desert tan (named for the retired humvee husks; reused by crates, coats, stencils)
   humvee-tan:   [[62, 52, 39], [88, 75, 55], [114, 98, 72], [138, 121, 90]]                   # faded, dusty desert-tan paint
 
   # --- stone walls (stone-wall-*): dry-stacked fieldstone, cooler and paler than the boulders' `stone`

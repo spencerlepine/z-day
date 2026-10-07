@@ -194,6 +194,8 @@ export class PlayerSystem {
   private anchored = false;
   /** The mask `setCropBottom` puts on the sprite, or null while it's drawn whole. */
   private cropMask: Graphics | null = null;
+  /** The depth `setDepthOverride` pins the sprite to, or null to sort at the feet. */
+  private depthOverride: number | null = null;
   // Play-test debug logging — tracks the last logged pose so movement logs only
   // fire when the tile/direction actually changes, and "stopped" fires once.
   private debugLastTileX = NaN;
@@ -417,6 +419,15 @@ export class PlayerSystem {
     this.cropMask = new Graphics().rect(-512, -512, 1024, 512 + Math.ceil(PLAYER_FRAME_ANCHOR.y - px)).fill(0xffffff);
     this.sprite.addChild(this.cropMask);
     this.sprite.mask = this.cropMask;
+  }
+
+  /**
+   * Sorts the sprite at `z` instead of the feet; null goes back to the feet. Set by
+   * `MountedWeaponSystem` for a gunner standing up out of a hull (`gunnerLift`).
+   */
+  setDepthOverride(z: number | null) {
+    this.depthOverride = z;
+    this.syncSprite();
   }
 
   /** Redraws the sprite at the player's position now, for a move made while the loop is held. */
@@ -744,7 +755,7 @@ export class PlayerSystem {
     this.sprite.y = worldY - PLAYER_STATS.hitboxOffsetY;
     // Depth key is the FEET, not the sprite origin: it's the hitbox's bottom edge, the
     // same quantity a tile's baseline measures, so the two are directly comparable.
-    this.sprite.zIndex = worldY + player.hitboxH;
+    this.sprite.zIndex = this.depthOverride ?? worldY + player.hitboxH;
 
     const screenPos = this.camera.worldToScreen(worldX, worldY);
     if (this.debugBox) {

@@ -1,7 +1,6 @@
-# TANK HULL: the hull of the mountable tank (`mounted-tank-turret.model` is its turret). The
-# object sheet's olive tank wreck (tools/object-tile-generator/models/military/tank-wreck-*) with
-# the turret lifted off: same tracks, deck, upper block and glacis, at the same pixel size, so the
-# assembled tank reads as that wreck. Turretless, it shows the turret ring the turret sits on.
+# TANK HULL: the hull of the mountable tank (`mounted-tank-turret.model` is its turret). Modelled
+# on the retired object-sheet tank wreck with the turret lifted off: tracks, deck, upper block and
+# glacis. Turretless, it shows the turret ring the turret sits on.
 #
 # ONE MODEL, TWO ORIENTATIONS: scripts/mounted-weapons/make-tank.py renders it at yaw 0 (east-west,
 # glacis east: the 4x3-cell hull) and yaw -90 (north-south, glacis toward the camera: 3x4). The game
@@ -15,7 +14,7 @@
 # Authoring space: +x = the glacis (front), +y = the tank's left, origin = the turret axis.
 
 name: tank-hull
-description: A turretless olive battle-tank hull, the mountable tank's base; the tank-wreck's geometry.
+description: A turretless olive battle-tank hull, the mountable tank's base.
 palette: apocalypse
 frame: [128, 104]
 stylize: [1.3, 1.3, 1.3]

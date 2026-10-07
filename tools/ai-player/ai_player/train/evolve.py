@@ -45,6 +45,7 @@ def _new_state(cfg: dict, meta: dict, sizes: list[int]) -> dict:
         "sizes": sizes,
         "encoder_version": ENCODER_VERSION,
         "action_repeat": cfg["episode"]["action_repeat"],
+        "governor": cfg["episode"].get("governor"),
         "best": {"fitness": float("-inf"), "generation": -1, "max_ticks": cfg["episode"]["max_ticks"]},
         "history": [],
         "created": datetime.now(timezone.utc).isoformat(timespec="seconds"),
@@ -82,6 +83,12 @@ def train(cfg: dict, run: str, generations: int | None = None) -> None:
         state = _load_state(paths, cfg, live)
         _, parent = load_params(paths.parent)
         print(f"resuming run {run} at generation {state['generation'] + 1}")
+        governor = cfg["episode"].get("governor")
+        if state.get("governor") != governor:
+            # Scores under different input limits don't compare: the next generation sets a new best-ever.
+            print(f"input governor changed ({state.get('governor')} -> {governor}); best-ever fitness reset")
+            state["governor"] = governor
+            state["best"] = {**state["best"], "fitness": float("-inf")}
     else:
         sizes = layer_sizes(Encoder(live), cfg["network"]["hidden"])
         state = _new_state(cfg, live, sizes)

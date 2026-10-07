@@ -21,7 +21,7 @@ from ..env.episode import run_episode
 from ..env.fitness import EpisodeStats, FitnessWeights
 from ..env.game_env import GameEnv
 from ..models import load_model
-from ..policy import Agent, Network
+from ..policy import Agent, InputGovernor, Network
 from ..record.recorder import record_video
 
 
@@ -36,8 +36,9 @@ def play(cfg: dict, model: str, record: str | None = None, restart: bool = False
     with env:
         sizes, params, info = load_model(model, env.meta())
         print(f"model {model}: generation {info['generation']}, training fitness {info['fitness']:.3f}")
-        agent = Agent(Encoder(info["meta"]), Network(sizes, params))
         repeat = info.get("action_repeat", cfg["episode"]["action_repeat"])
+        governor = InputGovernor.from_config(info.get("governor"), info["meta"]["dpad"], repeat)
+        agent = Agent(Encoder(info["meta"]), Network(sizes, params), governor)
         while True:
             if record:
                 episode_cfg = {**cfg, "episode": {**cfg["episode"], "action_repeat": repeat, "max_frozen_ticks": None}}

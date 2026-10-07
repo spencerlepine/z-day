@@ -1,6 +1,6 @@
 # Mounted weapons
 
-Seven generator-built mounted guns beside the M2 .50 cal (`models/mounted-50cal.model`, whose
+Eight generator-built mounted guns beside the M2 .50 cal (`models/mounted-50cal.model`, whose
 sheets came from its own one-off). Stationary art: one still pose per facing, no muzzle flash
 yet. In game as `MountedWeaponId`s (`src/entities/world/MountedWeaponRegistry.ts`) and rolled
 onto maps by `tools/seed-map-generator` (`CONFIG.mountedWeapons.types`).
@@ -14,6 +14,7 @@ onto maps by `tools/seed-map-generator` (`CONFIG.mountedWeapons.types`).
 | `mounted-scrap-ballista` | leaf-spring crossbow, rebar bolt, post in an old tyre, cable-spool deck |
 | `mounted-recoilless` | M40 106 mm recoilless rifle on a short tripod, spotting rifle, rounds crate |
 | `mounted-tank-turret` | a broken-down battle tank's pancake turret, long gun, commander's hatch; on `tank-hull` (see below) |
+| `mounted-humvee-turret` | an M2 .50 cal behind a low three-panel shield on a humvee's roof ring; on `humvee-hull` (see below) |
 
 ## Full-turn guns vs stationary (coned) guns
 
@@ -85,19 +86,42 @@ Each model draws its own `fire` effect as 3D parts, so it turns with the gun:
 ## The tank (turret on a hull)
 
 `mounted-tank-turret.model` (+ `-tan`, materials only via `include:`) is a broken-down battle tank's
-turret; `tank-hull.model` (+ `-tan`) is its hull, the object sheet's `tank-wreck` geometry without the
-turret. Both share a 128x104 frame anchored at [64, 58.5] on the turret axis, so the hull still and the
+turret; `tank-hull.model` (+ `-tan`) is its hull. Both share a 128x104 frame anchored at [64, 58.5] on the turret axis, so the hull still and the
 turret line up placed at the same point. The game draws the hull as a still (`MountedWeaponDef.hull`)
 and hides the gunner; the hatch says whether it's manned: `idle` has it open, `manned` and `fire` shut.
 
 ```bash
 .venv/bin/python scripts/mounted-weapons/make-sheets.py mounted-tank-turret mounted-tank-turret-tan  # + 128x104-manned-sheet / manned.json
-.venv/bin/python scripts/mounted-weapons/make-tank.py          # hull-{horizontal,vertical}.png -> output/tank-hull[-tan]/game/,
-                                                               # rest-on-hull.png, turntable-on-hull-*.gif
-.venv/bin/python scripts/mounted-weapons/make-tank.py --fire   # fire-on-hull.gif, fire_strip.png
+.venv/bin/python scripts/mounted-weapons/make-tank.py tank          # hull-*.png + static-*.png -> output/tank-hull[-tan]/game/,
+                                                                    # rest-on-hull.png, turntable-on-hull-*.gif
+.venv/bin/python scripts/mounted-weapons/make-tank.py tank --fire   # fire-on-hull.gif, fire_strip.png
 ```
 
 Copy `output/mounted-tank-turret/game/*` and `output/tank-hull/game/*` to
 `src/assets/sprites/mounted-weapons/mounted-tank-olive/` (the `-tan` pair to `mounted-tank-tan/`).
 The hull is rendered at yaw 0 (east-west) and -90 (north-south); the barrel reaches past the
 renderer's default ray start, hence `render.reach: 6` in both models.
+
+## The humvee (turret on a hull, gunner showing)
+
+`mounted-humvee-turret.model` (+ `-tan`) is an M2 .50 cal behind a three-panel shield, open at the back;
+`humvee-hull.model` (+ `-tan`) is a kitted, rusted hard-top humvee with a roof hatch. Same scheme as the
+tank (`VEHICLES` in `make-tank.py`), but in a 96x80 frame anchored at [48, 48.5], and the gunner is
+**not** hidden: the previews lift the player 10 px to the roof, crop the bottom 6 px (measured up from
+the feet), and draw them over the hull and over or under the turret in `make-previews.py`'s order.
+In game that is `gunnerLift: 10` plus `gunnerCropBottom: 6`, which sorts the gunner between hull and
+turret. Copy `output/mounted-humvee-turret/game/*` and `output/humvee-hull/game/hull-*.png` to
+`src/assets/sprites/mounted-weapons/mounted-humvee-olive/` (the `-tan` pair to `mounted-humvee-tan/`).
+
+```bash
+.venv/bin/python scripts/mounted-weapons/make-sheets.py mounted-humvee-turret mounted-humvee-turret-tan
+.venv/bin/python scripts/mounted-weapons/make-tank.py humvee          # hull-*.png + static-*.png -> output/humvee-hull[-tan]/game/,
+                                                                      # rest-on-hull.png, turntable-on-hull-*.gif (with the gunner)
+.venv/bin/python scripts/mounted-weapons/make-tank.py humvee --fire   # fire-on-hull.gif, fire_strip.png
+```
+
+`static-{horizontal,vertical}.png` (the tank's too) is the vehicle as a non-mountable decor prop: hull and
+turret flattened into one still, gun along the nose, nobody aboard. The map places them as object tiles:
+copy them to `tools/object-tile-generator/models/military/sprites/` as
+`<tank|humvee>-<olive|tan>-static-<horizontal|vertical>.png` and rebuild the `military` sheet (its
+`sprite` objects, see that tool's README).

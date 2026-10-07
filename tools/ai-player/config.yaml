@@ -23,6 +23,11 @@ network:
 
 episode:
   action_repeat: 4          # ticks each decision is held
+  governor:                 # human-paced inputs: d-pad changes and button presses spend tokens
+    enabled: true
+    rate: 5.0               # tokens refilled per second of game time
+    burst: 3                # bucket size; a quick combo, then it has to pace itself
+    reversal_cooldown_ticks: 10   # left<->right / up<->down waits this long after the last turn
   max_ticks: 216000         # 1 h of game time at 60 ticks/s; every tick counts, paused or not
   max_frozen_ticks: 600     # end early once the world has been frozen (menu, dialog) this long
   max_stale_ticks: 108000   # end early ("stuck") after 30 min of world time without a new room

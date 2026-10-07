@@ -1,0 +1,48 @@
+{
+  "frames": {
+    "notice_down_0": { "frame": { "x": 0, "y": 0, "w": 24, "h": 24 } },
+    "notice_down_1": { "frame": { "x": 24, "y": 0, "w": 24, "h": 24 } },
+    "notice_down_2": { "frame": { "x": 48, "y": 0, "w": 24, "h": 24 } },
+    "notice_down_3": { "frame": { "x": 72, "y": 0, "w": 24, "h": 24 } },
+    "notice_down_4": { "frame": { "x": 0, "y": 24, "w": 24, "h": 24 } },
+    "notice_down_5": { "frame": { "x": 24, "y": 24, "w": 24, "h": 24 } },
+    "notice_right_0": { "frame": { "x": 48, "y": 24, "w": 24, "h": 24 } },
+    "notice_right_1": { "frame": { "x": 72, "y": 24, "w": 24, "h": 24 } },
+    "notice_right_2": { "frame": { "x": 0, "y": 48, "w": 24, "h": 24 } },
+    "notice_right_3": { "frame": { "x": 24, "y": 48, "w": 24, "h": 24 } },
+    "notice_right_4": { "frame": { "x": 48, "y": 48, "w": 24, "h": 24 } },
+    "notice_right_5": { "frame": { "x": 72, "y": 48, "w": 24, "h": 24 } },
+    "notice_up_0": { "frame": { "x": 0, "y": 72, "w": 24, "h": 24 } },
+    "notice_up_1": { "frame": { "x": 24, "y": 72, "w": 24, "h": 24 } },
+    "notice_up_2": { "frame": { "x": 48, "y": 72, "w": 24, "h": 24 } },
+    "notice_up_3": { "frame": { "x": 72, "y": 72, "w": 24, "h": 24 } },
+    "notice_up_4": { "frame": { "x": 0, "y": 96, "w": 24, "h": 24 } },
+    "notice_up_5": { "frame": { "x": 24, "y": 96, "w": 24, "h": 24 } },
+    "notice_down_right_0": { "frame": { "x": 48, "y": 96, "w": 24, "h": 24 } },
+    "notice_down_right_1": { "frame": { "x": 72, "y": 96, "w": 24, "h": 24 } },
+    "notice_down_right_2": { "frame": { "x": 0, "y": 120, "w": 24, "h": 24 } },
+    "notice_down_right_3": { "frame": { "x": 24, "y": 120, "w": 24, "h": 24 } },
+    "notice_down_right_4": { "frame": { "x": 48, "y": 120, "w": 24, "h": 24 } },
+    "notice_down_right_5": { "frame": { "x": 72, "y": 120, "w": 24, "h": 24 } },
+    "notice_up_right_0": { "frame": { "x": 0, "y": 144, "w": 24, "h": 24 } },
+    "notice_up_right_1": { "frame": { "x": 24, "y": 144, "w": 24, "h": 24 } },
+    "notice_up_right_2": { "frame": { "x": 48, "y": 144, "w": 24, "h": 24 } },
+    "notice_up_right_3": { "frame": { "x": 72, "y": 144, "w": 24, "h": 24 } },
+    "notice_up_right_4": { "frame": { "x": 0, "y": 168, "w": 24, "h": 24 } },
+    "notice_up_right_5": { "frame": { "x": 24, "y": 168, "w": 24, "h": 24 } }
+  },
+  "animations": {
+    "notice_down": ["notice_down_0", "notice_down_1", "notice_down_2", "notice_down_3", "notice_down_4", "notice_down_5"],
+    "notice_right": ["notice_right_0", "notice_right_1", "notice_right_2", "notice_right_3", "notice_right_4", "notice_right_5"],
+    "notice_up": ["notice_up_0", "notice_up_1", "notice_up_2", "notice_up_3", "notice_up_4", "notice_up_5"],
+    "notice_down_right": ["notice_down_right_0", "notice_down_right_1", "notice_down_right_2", "notice_down_right_3", "notice_down_right_4", "notice_down_right_5"],
+    "notice_up_right": ["notice_up_right_0", "notice_up_right_1", "notice_up_right_2", "notice_up_right_3", "notice_up_right_4", "notice_up_right_5"]
+  },
+  "meta": {
+    "image": "16x16-notice-sheet.png",
+    "size": { "w": 96, "h": 192 },
+    "scale": 1,
+    "fps": 10,
+    "loop": false
+  }
+}

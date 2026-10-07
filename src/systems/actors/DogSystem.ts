@@ -963,7 +963,7 @@ export class DogSystem {
       // Neither a threat nor prey until it is actually up and moving. DORMANT matters: a sleeping
       // boss is far over the flee threshold, and a dog that reacted to it whimpered and ran every
       // few seconds from something that wasn't even awake.
-      if (enemy.state === EnemyState.SPAWNING || enemy.state === EnemyState.DORMANT) continue;
+      if (enemy.isUntargetable || enemy.state === EnemyState.DORMANT) continue;
       if (!withinHysteresis(dog.distanceTo(enemy.centerX, enemy.centerY), detection, DOG_AI_CONFIG.loseRadiusFactor, false)) continue;
       // A zombie behind a wall is neither hunted nor fled from — the dog only reacts to what
       // it can see, or it sprints headlong into the wall between them.

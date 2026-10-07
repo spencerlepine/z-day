@@ -152,6 +152,8 @@ export interface MapChunk {
    * stat card all assume a single occupant.
    */
   boss?: MapBoss;
+  /** Enemies authored onto fixed tiles (swamp zombies in water); absent on most maps. */
+  placedEnemies?: MapPlacedEnemy[];
   /** Mounted guns standing on this map (`MountedWeaponSystem`); absent on most maps. */
   mountedWeapons?: MapMountedWeapon[];
   /** Ambient smoulders and steam (`WorldEffectSystem`); absent on a map with none. */
@@ -182,6 +184,20 @@ export interface MapBoss {
    * Unique across every map — it keys `globalStore.defeatedBosses` and `globalStore.bossHealth`,
    * the same way an interactable's id keys its open/looted state.
    */
+  id: string;
+  /** An `EnemyType`; typed loosely because the value comes from JSON. */
+  type: string;
+  /** Tile coordinates, not pixels. */
+  x: number;
+  y: number;
+}
+
+/**
+ * An enemy authored onto a fixed tile — a swamp zombie in the water — emitted by
+ * `generate-maps.mjs` (`CONFIG.waterEnemies`) like `MapBoss`, never typed into a map JSON.
+ */
+export interface MapPlacedEnemy {
+  /** Unique across every map. */
   id: string;
   /** An `EnemyType`; typed loosely because the value comes from JSON. */
   type: string;

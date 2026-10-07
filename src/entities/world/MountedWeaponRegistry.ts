@@ -114,17 +114,27 @@ export interface MountedWeaponDef {
   impactRadiusTiles: number;
   /** Radians a round is randomly deflected within, around the line to the cursor. */
   spreadRadians: number;
-  /** Rounds pass through trees and fences (`strongBulletCanPenetrate`), like rifle ammo. */
+  /**
+   * Rounds pass through trees, fences and ledges (`strongBulletCanPenetrate`), like rifle ammo; walls
+   * and cliffs still stop them. Set per gun, not on the ammo: a gun's `round` ammo is shared with the
+   * player's own launchers, whose rockets are unchanged.
+   */
   strongBullet: boolean;
   fireSound: string;
   /** Played once as the player takes the gun — the charging handle racked. */
   mountSound: string;
   /**
-   * Pixels from the axis, along the aim, where rounds and tracers start (about the drawn muzzle).
-   * Measured on the ground plane, not up at the barrel: hits are tested against enemies' ground
-   * centres, so a raised ray would pass over anything level with the gun.
+   * Pixels from the axis, along the aim, where the muzzle flash VFX appears (about the drawn muzzle; a
+   * hull gun's, past the hull when that's further). Where rounds and tracers start is `_projectileSpacer`.
    */
   muzzleLength: number;
+  /**
+   * Pixels from the axis, along the aim, where rounds and tracers start — at or past the drawn
+   * muzzle, so a shell never shows up beside the gunner. Measured on the ground plane, not up at the
+   * barrel: hits are tested against enemies' ground centres, so a raised ray would pass over
+   * anything level with the gun. A hull gun's round leaves from past the hull when that's further.
+   */
+  _projectileSpacer: number;
   /**
    * Pixels past the muzzle before the tracer is drawn (rounds still hit from the muzzle). The
    * sprite turns in 30-degree steps while the ray follows the cursor exactly, so near the gun the
@@ -173,6 +183,11 @@ export interface MountedWeaponDef {
    * the gun turns the full 360.
    */
   _coneDegreeSize?: number;
+  /**
+   * Shakes the screen on every shot, at this fraction (0-1) of the standard shake intensity — for
+   * guns with a kick, like the tank's cannon. Unset, firing doesn't shake.
+   */
+  _shakeExplosion?: number;
 }
 
 /** The arc a coned gun may turn within: screen radians (y-down) about `centre`, `halfWidth` either side. */
@@ -269,9 +284,11 @@ const TANK = {
   spreadRadians: 0.01,
   strongBullet: true,
   fireSound: '/sfx/firearms/tank-cannon.ogg',
+  _shakeExplosion: 0.6,
   mountSound: '/sfx/firearms/tank-hatch.ogg',
-  // Short of the drawn muzzle in the side views; a round leaves from past the hull when that's further.
+  // Short of the drawn muzzle in the side views; the shell itself starts further out (`_projectileSpacer`).
   muzzleLength: 30,
+  _projectileSpacer: 70,
   tracerSkipPx: 0,
   round: { ammo: ItemId.AMMO_TANK_SHELL, throwSpeed: 40 },
   mountRangeTiles: 1,
@@ -279,7 +296,7 @@ const TANK = {
   // Unused: the hull is what collides.
   baseBox: { width: 0, height: 0, bottom: 0 },
   // Past the shell's own blast, so a shot at the cursor's nearest never catches the tank.
-  cursor: { speed: 130, minRangeTiles: 3, maxRangeTiles: 14 },
+  cursor: { speed: 130, minRangeTiles: 5, maxRangeTiles: 14 },
   // Three shells from cold, then a long lockout.
   heat: { ...COOLING, heatPerShot: 34, overheatDuration: 4 },
 };
@@ -309,6 +326,7 @@ const HUMVEE = {
   fireSound: '/sfx/firearms/heavy-mg.ogg',
   mountSound: '/sfx/firearms/mount.ogg',
   muzzleLength: 20,
+  _projectileSpacer: 40,
   tracerSkipPx: 18,
   mountRangeTiles: 1,
   dismountStepPx: 3,
@@ -348,6 +366,7 @@ export const MOUNTED_WEAPON_DEFS: Record<MountedWeaponId, MountedWeaponDef> = {
     fireSound: '/sfx/firearms/heavy-mg.ogg',
     mountSound: '/sfx/firearms/mount.ogg',
     muzzleLength: 16,
+    _projectileSpacer: 16,
     tracerSkipPx: 16,
     mountRangeTiles: 1.5,
     dismountStepPx: 14,
@@ -378,6 +397,7 @@ export const MOUNTED_WEAPON_DEFS: Record<MountedWeaponId, MountedWeaponDef> = {
     strongBullet: true,
     fireSound: '/sfx/firearms/heavy-mg.ogg',
     muzzleLength: 17,
+    _projectileSpacer: 17,
     tracerSkipPx: 16,
     cursor: { speed: 160, minRangeTiles: 1.5, maxRangeTiles: 9 },
     // ~45 rounds is only ~1.6 s of fire, then a long lockout.
@@ -394,9 +414,10 @@ export const MOUNTED_WEAPON_DEFS: Record<MountedWeaponId, MountedWeaponDef> = {
     maxRangeTiles: 12,
     impactRadiusTiles: 1.5,
     spreadRadians: 0.04,
-    strongBullet: false,
+    strongBullet: true,
     fireSound: '/sfx/firearms/launcher.ogg',
     muzzleLength: 14,
+    _projectileSpacer: 14,
     tracerSkipPx: 12,
     // 40 mm goes off on landing, not after a hand grenade's fuse.
     round: { ammo: ItemId.GRENADE, throwSpeed: 30, fuseSeconds: 0.1 },
@@ -417,6 +438,7 @@ export const MOUNTED_WEAPON_DEFS: Record<MountedWeaponId, MountedWeaponDef> = {
     strongBullet: true,
     fireSound: '/sfx/firearms/heavy-mg.ogg',
     muzzleLength: 20,
+    _projectileSpacer: 20,
     tracerSkipPx: 18,
     tracerSprite: 'twin-tracer',
     cursor: { speed: 150, minRangeTiles: 1.5, maxRangeTiles: 11 },
@@ -436,6 +458,7 @@ export const MOUNTED_WEAPON_DEFS: Record<MountedWeaponId, MountedWeaponDef> = {
     strongBullet: false,
     fireSound: '/sfx/firearms/spud-gun.ogg',
     muzzleLength: 20,
+    _projectileSpacer: 20,
     tracerSkipPx: 18,
     round: { ammo: ItemId.POTATO, throwSpeed: 25 },
     cursor: { speed: 160, minRangeTiles: 1.5, maxRangeTiles: 9 },
@@ -456,6 +479,7 @@ export const MOUNTED_WEAPON_DEFS: Record<MountedWeaponId, MountedWeaponDef> = {
     strongBullet: true,
     fireSound: '/sfx/melee/throw.ogg',
     muzzleLength: 19,
+    _projectileSpacer: 19,
     tracerSkipPx: 16,
     tracerSprite: 'ballista-bolt',
     cursor: { speed: 150, minRangeTiles: 1.5, maxRangeTiles: 10 },
@@ -475,6 +499,7 @@ export const MOUNTED_WEAPON_DEFS: Record<MountedWeaponId, MountedWeaponDef> = {
     strongBullet: true,
     fireSound: '/sfx/firearms/launcher.ogg',
     muzzleLength: 18,
+    _projectileSpacer: 26,
     tracerSkipPx: 16,
     round: { ammo: ItemId.AMMO_ROCKET, throwSpeed: 22 },
     cursor: { speed: 140, minRangeTiles: 2, maxRangeTiles: 12 },
@@ -498,6 +523,7 @@ export const MOUNTED_WEAPON_DEFS: Record<MountedWeaponId, MountedWeaponDef> = {
     strongBullet: true,
     fireSound: '/sfx/firearms/rifle.ogg',
     muzzleLength: 17,
+    _projectileSpacer: 17,
     tracerSkipPx: 16,
     cursor: { speed: 170, minRangeTiles: 1.5, maxRangeTiles: 9 },
     heat: { ...COOLING, heatPerShot: 3 },
@@ -513,12 +539,14 @@ export const MOUNTED_WEAPON_DEFS: Record<MountedWeaponId, MountedWeaponDef> = {
     maxRangeTiles: 12,
     impactRadiusTiles: 1.5,
     spreadRadians: 0.08,
-    strongBullet: false,
+    strongBullet: true,
     fireSound: '/sfx/firearms/launcher.ogg',
     muzzleLength: 15,
+    _projectileSpacer: 15,
     tracerSkipPx: 14,
     // One rocket from each pod (+-0.6 m off the axis in the model).
     round: { ammo: ItemId.AMMO_ROCKET, throwSpeed: 18, count: 2, spacingPx: 16 },
+    _shakeExplosion: 0.3,
     cursor: { speed: 140, minRangeTiles: 2, maxRangeTiles: 11 },
     // Fourteen tubes: about one ripple of both pods from cold, then a reload-length lockout.
     heat: { ...COOLING, heatPerShot: 7.5, overheatDuration: 4 },
@@ -535,9 +563,10 @@ export const MOUNTED_WEAPON_DEFS: Record<MountedWeaponId, MountedWeaponDef> = {
     maxRangeTiles: 6,
     impactRadiusTiles: 1.2,
     spreadRadians: 0,
-    strongBullet: true,
+    strongBullet: false,
     fireSound: '/sfx/melee/ground-slam.ogg',
     muzzleLength: 12,
+    _projectileSpacer: 12,
     tracerSkipPx: 14,
     tracerSprite: 'sonic-wave',
     cursor: { speed: 150, minRangeTiles: 1.5, maxRangeTiles: 6 },
@@ -564,6 +593,7 @@ export const MOUNTED_WEAPON_DEFS: Record<MountedWeaponId, MountedWeaponDef> = {
     strongBullet: true,
     fireSound: '/sfx/firearms/rifle.ogg',
     muzzleLength: 11,
+    _projectileSpacer: 11,
     tracerSkipPx: 12,
     cursor: { speed: 160, minRangeTiles: 1.5, maxRangeTiles: 10 },
     heat: { ...COOLING, heatPerShot: 3 },

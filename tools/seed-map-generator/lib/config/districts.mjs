@@ -230,6 +230,22 @@ export const mountedWeapons = {
   seedSalt: 0x50ca1,
 };
 
+// Water enemies (`EnemySystem` in the game), written to a map's sparse `placedEnemies`. A swamp zombie
+// lurks in swamp water, so only a chunk whose water is skinned swamp (`regionGround[...].water`) gets
+// them: one per `tilesPerEnemy` full water tiles, at most `maxPerRoom`, on a full water tile within
+// `maxShoreDistance` (Chebyshev) of dry land so the player can reach it and its loot, `minSpacing`
+// from one another and `keepClearRadius` from the spawn, the boss and the doors. Rolled from its own
+// seeded stream (`seedSalt`), so turning this on or retuning it re-rolls nothing else on the map.
+export const waterEnemies = {
+  type: 'swamp-zombie',
+  tilesPerEnemy: 20,
+  maxPerRoom: 4,
+  minSpacing: 6,
+  maxShoreDistance: 2,
+  keepClearRadius: 10,
+  seedSalt: 0x5A9B1E,
+};
+
 // Ambient world effects (`WorldEffectSystem` in the game), written to a map's sparse `effects`
 // array — walk-through, no collider, never saved. Each kind places its `types` (a `WorldEffect`,
 // by `weights`) on reachable, open interior ground: never water, a structure, an `objects` or

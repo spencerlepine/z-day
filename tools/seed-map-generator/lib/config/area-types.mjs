@@ -146,7 +146,8 @@ export const areaTypes = {
     border: { kind: null, species: null, runs: { length: { min: 4, max: 10 }, weights: { trees: 3, boulders: 4, deadwood: 1 } } },
     ground: {
       desert: false,
-      floor: InteriorFloor.GRASS,
+      // Bare earth under the patches, not lawn.
+      floor: InteriorFloor.FOREST_FLOOR,
       patches: [
         { material: Material.DIRT, frequency: 0.06, threshold: 0.56, noiseOffset: 6100 },
         { material: Material.GRAVEL, frequency: 0.08, threshold: 0.44, noiseOffset: 6500 },
@@ -165,7 +166,8 @@ export const areaTypes = {
       signs: { min: 1, max: 1, art: { 'sign-wooden': 2, 'sign-wooden-side': 1 } },
       walls: { materials: { stone: 1 }, damage: 'heavy', overgrown: 0.2 },
     },
-    containers: {},
+    // No crates out on open ground: the conservative tile flood can't climb a cliffed plateau to one on its top.
+    containers: { [ContainerSite.OPEN]: 0 },
     river: null,
     trail: null,
   },

@@ -417,7 +417,7 @@ export function capCanopy(roomConfig, layers, occupancy, interior, zones, trigge
       pieces = capper.capObject(c.x, c.y);
       if (pieces.length > 0) break;
     }
-    if (pieces.length === 0) { console.warn(`DEBUGCANOPY ${roomConfig.name} (${escape.x}, ${escape.y}) route ${JSON.stringify(escape.route.slice(-6))}`); break; }
+    if (pieces.length === 0) throw new Error(`${roomConfig.name}: the player stands ${canopy} tiles under the trees at (${escape.x}, ${escape.y}) and no cap fits`);
     for (const p of pieces) for (const c of p.object.cells) occupancy[idx(p.x + c.dx, p.y + c.dy, width)] = true;
   }
   return { caps, sheets: capper.sheets };

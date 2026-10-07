@@ -59,6 +59,7 @@ import { BootOverlay, BootPhase } from './ui/overlays/BootOverlay';
 import { loadGameFont } from './ui/styles/GameText';
 import { MinimapHUD } from './ui/huds/MinimapHUD';
 import { GameKeyHintHUD } from './ui/huds/GameKeyHintHUD';
+import { MountedWeaponHUD } from './ui/huds/MountedWeaponHUD';
 import { PickupLogHUD } from './ui/huds/PickupLogHUD';
 import { SlotBarHUD } from './ui/huds/SlotBarHUD';
 import { setWarningPopupCombatProvider, updateHealPopups } from './ui/components/Popups';
@@ -798,6 +799,7 @@ async function bootGame() {
   const gameKeyHint = new GameKeyHintHUD();
   gameKeyHint.setPlacingSystem(placingSystem);
   const pickupLog = new PickupLogHUD();
+  const mountedWeaponHud = new MountedWeaponHUD();
   itemSystem.setOnPickup((itemId, quantity) => pickupLog.push(itemId, quantity));
 
   /**
@@ -822,6 +824,7 @@ async function bootGame() {
     minimapHud.setVisible(!hidden);
     gameKeyHint.setVisible(!hidden);
     pickupLog.setVisible(!hidden);
+    mountedWeaponHud.setVisible(!hidden);
     if (hidden) interactionPrompt.setVisible(false);
   };
 
@@ -1518,6 +1521,7 @@ async function bootGame() {
       const t4 = stamp();
       itemSystem.update(SIM_DT);
       pickupLog.update(SIM_DT);
+      mountedWeaponHud.setWeaponName(mountedWeaponSystem.getMountedName());
       interactionPrompt.update();
       gameKeyHint.update(interactionPrompt.getActivePrompt());
       // After playerSystem and itemSystem so the tooltip re-anchors to this frame's

@@ -47,7 +47,7 @@ import { CollisionWorld } from '../../components/CollisionWorld';
 import { HitFlash, HitFlashColor } from '../../components/HitFlash';
 import { Action, Input, InputMode } from '../../components/Input';
 import { AABB } from '../../components/Physics';
-import { debugRuntime, TILE_SIZE } from '../../constants';
+import { CAMERA_SHAKE_INTENSITY, debugRuntime, TILE_SIZE } from '../../constants';
 import { PLAYER_FRAME_ANCHOR, PLAYER_STATS } from '../../entities/actors/PlayerConfig';
 import { player } from '../../entities/actors/Player';
 import { angleFromDirection, Direction, facing8FromAngle } from '../../entities/Direction';
@@ -104,6 +104,15 @@ const CAMERA_LEAD_MAX = 0.25;
 const MOUNT_OUTLINE_COLOR = OUTLINE_COLOR;
 const MOUNT_OUTLINE_DEPTH_BIAS = -0.25;
 
+/**
+ * Where the mount prompt's tail tip points: the middle of what's drawn. A hull gun's is its hull box's
+ * centre raised by `PROMPT_LIFT_PX` (the box is a ground footprint, below the drawn middle). An
+ * unhulled gun's is `UNHULLED_PROMPT_TIP_PX` above its axis — the middle of the visible art in every
+ * one of those sheets (their frame anchors all sit 3-6 px below it).
+ */
+const PROMPT_LIFT_PX = 14;
+const UNHULLED_PROMPT_TIP_PX = 6;
+
 /** Played on a trigger press while overheated, and once when the gun locks out. */
 const DRY_FIRE_SOUND = '/sfx/firearms/dry-fire.ogg';
 
@@ -156,19 +165,30 @@ function nearestFacing(def: MountedWeaponDef, angle: number, cone: AimCone | nul
 const CURSOR_START_SPREAD_DEGREES = 30;
 const CURSOR_START_DISTANCE: [number, number] = [0.25, 0.6];
 
-// TODO-HUMAN: remove before release. The four tanks (colour x hull orientation) beside the first
-// world's spawn, hard-coded for play-testing them; each on clear, dry ground with a tile all round
-// its hull. Real placements come from the map generator (`mountedWeapons` on a map).
+// TODO-HUMAN: remove before release. One of every mountable weapon beside the first world's spawn
+// (the eight tank/humvee variants, plus the rest), hard-coded for play-testing them, each on clear
+// ground. Real placements come from the map generator (`mountedWeapons` on a map).
 const DEV_TEST_PLACEMENTS: Record<string, MapMountedWeapon[]> = {
   '001_overworld': [
     { id: 'dev_tank_olive_horizontal', type: MountedWeaponId.TANK_OLIVE_HORIZONTAL, x: 62, y: 47, facing: Direction.RIGHT },
-    { id: 'dev_tank_tan_horizontal', type: MountedWeaponId.TANK_TAN_HORIZONTAL, x: 69, y: 47, facing: Direction.LEFT },
-    { id: 'dev_tank_tan_vertical', type: MountedWeaponId.TANK_TAN_VERTICAL, x: 78, y: 47, facing: Direction.UP },
+    { id: 'dev_tank_tan_horizontal', type: MountedWeaponId.TANK_TAN_HORIZONTAL, x: 69, y: 47, facing: Direction.RIGHT },
+    { id: 'dev_tank_tan_vertical', type: MountedWeaponId.TANK_TAN_VERTICAL, x: 78, y: 47, facing: Direction.DOWN },
     { id: 'dev_tank_olive_vertical', type: MountedWeaponId.TANK_OLIVE_VERTICAL, x: 54, y: 54, facing: Direction.DOWN },
-    { id: 'dev_humvee_olive_horizontal', type: MountedWeaponId.HUMVEE_OLIVE_HORIZONTAL, x: 54, y: 59, facing: Direction.RIGHT },
-    { id: 'dev_humvee_tan_horizontal', type: MountedWeaponId.HUMVEE_TAN_HORIZONTAL, x: 65, y: 59, facing: Direction.LEFT },
-    { id: 'dev_humvee_olive_vertical', type: MountedWeaponId.HUMVEE_OLIVE_VERTICAL, x: 71, y: 58, facing: Direction.DOWN },
-    { id: 'dev_humvee_tan_vertical', type: MountedWeaponId.HUMVEE_TAN_VERTICAL, x: 75, y: 58, facing: Direction.UP },
+    { id: 'dev_humvee_olive_horizontal', type: MountedWeaponId.HUMVEE_OLIVE_HORIZONTAL, x: 60, y: 52, facing: Direction.RIGHT },
+    { id: 'dev_humvee_tan_horizontal', type: MountedWeaponId.HUMVEE_TAN_HORIZONTAL, x: 67, y: 52, facing: Direction.RIGHT },
+    { id: 'dev_humvee_olive_vertical', type: MountedWeaponId.HUMVEE_OLIVE_VERTICAL, x: 61, y: 58, facing: Direction.DOWN },
+    { id: 'dev_humvee_tan_vertical', type: MountedWeaponId.HUMVEE_TAN_VERTICAL, x: 66, y: 58, facing: Direction.DOWN },
+    { id: 'dev_50cal', type: MountedWeaponId.FIFTY_CAL, x: 80, y: 52 },
+    { id: 'dev_minigun', type: MountedWeaponId.MINIGUN, x: 75, y: 54 },
+    { id: 'dev_mk19', type: MountedWeaponId.MK19, x: 72, y: 55 },
+    { id: 'dev_twin_aa', type: MountedWeaponId.TWIN_AA, x: 78, y: 55 },
+    { id: 'dev_potato_cannon', type: MountedWeaponId.POTATO_CANNON, x: 81, y: 55 },
+    { id: 'dev_scrap_ballista', type: MountedWeaponId.SCRAP_BALLISTA, x: 70, y: 58 },
+    { id: 'dev_recoilless', type: MountedWeaponId.RECOILLESS, x: 79, y: 58 },
+    { id: 'dev_cupola', type: MountedWeaponId.CUPOLA, x: 50, y: 59 },
+    { id: 'dev_rocket_pods', type: MountedWeaponId.ROCKET_PODS, x: 55, y: 60 },
+    { id: 'dev_sonic_dish', type: MountedWeaponId.SONIC_DISH, x: 75, y: 60 },
+    { id: 'dev_sentry_m1919', type: MountedWeaponId.SENTRY_M1919, x: 78, y: 61 },
   ],
 };
 
@@ -321,6 +341,11 @@ export class MountedWeaponSystem {
     return this.mounted !== null;
   }
 
+  /** The manned gun's display name, or null when dismounted — for `MountedWeaponHUD`. */
+  getMountedName(): string | null {
+    return this.mounted?.def.name ?? null;
+  }
+
   /** The manned gun's heat, 0..1, and whether it is locked out — for a heat bar or flash shader. */
   getMountedHeat(): { fraction: number; overheated: boolean } | null {
     if (!this.mounted) return null;
@@ -394,6 +419,11 @@ export class MountedWeaponSystem {
     this.mountOutline.visible = false;
   }
 
+  /** World y the mount prompt's tail tip points at — see `PROMPT_LIFT_PX`. */
+  private promptTipY(gun: MountedGun): number {
+    return gun.hull ? gun.base.y + gun.base.height / 2 - PROMPT_LIFT_PX : gun.axisY - UNHULLED_PROMPT_TIP_PX;
+  }
+
   /**
    * The gun a use press would mount, or null — nearest within its `mountRangeTiles`. Null while
    * mounted, so the prompt and the W chain never offer it twice.
@@ -401,7 +431,7 @@ export class MountedWeaponSystem {
   getMountableInRange(): { name: string; anchor: AnchorProvider } | null {
     const gun = this.findMountable();
     if (!gun) return null;
-    return { name: gun.def.name, anchor: () => ({ x: gun.axisX, y: gun.axisY - gun.def.frameAnchor.y + 8 }) };
+    return { name: gun.def.name, anchor: () => ({ x: gun.axisX, y: this.promptTipY(gun) }) };
   }
 
   /**
@@ -672,14 +702,17 @@ export class MountedWeaponSystem {
   private fire(gun: MountedGun) {
     if (!this.combatSystem) return;
     const { def } = gun;
+    if (def._shakeExplosion !== undefined) this.camera?.shake(CAMERA_SHAKE_INTENSITY * def._shakeExplosion);
     const angle = this.aimAngle(gun) + (simRandom() - 0.5) * def.spreadRadians;
     const dirX = Math.cos(angle);
     const dirY = Math.sin(angle);
-    const muzzle = def.hull
-      ? Math.max(def.muzzleLength, exitDistance(gun.base, gun.axisX, gun.axisY, dirX, dirY) + HULL_ROUND_CLEARANCE_PX)
-      : def.muzzleLength;
-    const muzzleX = gun.axisX + dirX * muzzle;
-    const muzzleY = gun.axisY + dirY * muzzle;
+    const hullExit = def.hull ? exitDistance(gun.base, gun.axisX, gun.axisY, dirX, dirY) + HULL_ROUND_CLEARANCE_PX : 0;
+    const spacer = Math.max(def._projectileSpacer, hullExit);
+    const flash = Math.max(def.muzzleLength, hullExit);
+    // A gunner standing up in a hatch (the humvee) fires from where they are, not from the hull's axis.
+    const originY = gun.axisY - (def.gunnerLift ?? 0);
+    const muzzleX = gun.axisX + dirX * spacer;
+    const muzzleY = originY + dirY * spacer;
     if (def.round) {
       const reach = Math.hypot(this.cursorX - muzzleX, this.cursorY - muzzleY);
       const count = def.round.count ?? 1;
@@ -690,7 +723,7 @@ export class MountedWeaponSystem {
         const fromY = muzzleY + dirX * side;
         this.combatSystem.fireMountedRound(
           fromX, fromY, fromX + dirX * reach, fromY + dirY * reach, def.round,
-          def.maxRangeTiles, def.impactRadiusTiles, def.damage, def.fireSound,
+          def.maxRangeTiles, def.impactRadiusTiles, def.damage, def.fireSound, def.strongBullet,
         );
       }
       return;
@@ -698,7 +731,8 @@ export class MountedWeaponSystem {
     this.combatSystem.fireMountedShot(
       muzzleX, muzzleY, dirX, dirY,
       def.maxRangeTiles, def.impactRadiusTiles, def.damage, def.fireSound,
-      def.strongBullet, def.tracerSkipPx, def.tracerSprite,
+      def.strongBullet, def.tracerSkipPx,
+      gun.axisX + dirX * flash, originY + dirY * flash, def.tracerSprite,
     );
   }
 

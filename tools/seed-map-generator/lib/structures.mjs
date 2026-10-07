@@ -3,7 +3,7 @@
 
 import { readFileSync } from 'fs';
 import { join } from 'path';
-import { BUILDING, isWaterGid, Material, PERIMETER_MARK, WALL, WALL_FIRSTGID } from './tiles.mjs';
+import { BUILDING, gidFor, isWaterGid, Material, PERIMETER_MARK, Tile, WALL, WALL_FIRSTGID } from './tiles.mjs';
 import { Facing } from './vocabulary.mjs';
 import { CONFIG, GAME_ROOT } from './config.mjs';
 import { createRng, pick, randInt, rng, rngSeed, weightedPick } from './rng.mjs';
@@ -154,6 +154,52 @@ export function placeMountedWeapons(mapId, roomIdx, roomName, compoundRects, kee
     const gun = { id: `${mapId}_mounted_${String(placed.length + 1).padStart(2, '0')}`, type, x: spot.x, y: spot.y };
     if (cfg.coned?.includes(type)) gun.facing = facingToward(spot, rect);
     placed.push(gun);
+  }
+  return placed;
+}
+
+/**
+ * Water enemies for one chunk — see `CONFIG.waterEnemies`. Run after the water is skinned and before
+ * its centre tiles are varied, so a full swamp-water cell is still the skin's plain CENTER gid. Candidates
+ * are those cells within `maxShoreDistance` of dry land, shuffled, then taken while they keep
+ * `minSpacing` from each other and `keepClearRadius` from every `keepClear` point. Only a chunk whose
+ * water is the swamp skin gets any.
+ */
+export function placeWaterEnemies(mapId, roomIdx, overlayLayer, objectLayer, structureLayer, width, height, keepClear) {
+  const cfg = CONFIG.waterEnemies;
+  const center = gidFor(Material.SWAMP_WATER, Tile.CENTER);
+  const dryNear = (x, y) => {
+    for (let dy = -cfg.maxShoreDistance; dy <= cfg.maxShoreDistance; dy++) {
+      for (let dx = -cfg.maxShoreDistance; dx <= cfg.maxShoreDistance; dx++) {
+        if (inBounds(x + dx, y + dy, width, height) && !isWaterGid(overlayLayer[idx(x + dx, y + dy, width)])) return true;
+      }
+    }
+    return false;
+  };
+  const tiles = [];
+  let fullWater = 0;
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const i = idx(x, y, width);
+      if (overlayLayer[i] !== center || objectLayer[i] !== 0 || !isPlayable(x, y, width, height, structureLayer)) continue;
+      fullWater++;
+      if (dryNear(x, y)) tiles.push({ x, y });
+    }
+  }
+  const want = Math.min(cfg.maxPerRoom, Math.floor(fullWater / cfg.tilesPerEnemy));
+  if (want <= 0) return [];
+
+  const roll = createRng(rngSeed ^ Math.imul(roomIdx + 1, 0x9E3779B1) ^ cfg.seedSalt);
+  for (let i = tiles.length - 1; i > 0; i--) {
+    const j = Math.floor(roll() * (i + 1));
+    [tiles[i], tiles[j]] = [tiles[j], tiles[i]];
+  }
+  const placed = [];
+  for (const spot of tiles) {
+    if (placed.length >= want) break;
+    if (keepClear.some((k) => Math.max(Math.abs(k.x - spot.x), Math.abs(k.y - spot.y)) <= cfg.keepClearRadius)) continue;
+    if (placed.some((p) => Math.max(Math.abs(p.x - spot.x), Math.abs(p.y - spot.y)) < cfg.minSpacing)) continue;
+    placed.push({ id: `${mapId}_${cfg.type}_${String(placed.length + 1).padStart(2, '0')}`, type: cfg.type, x: spot.x, y: spot.y });
   }
   return placed;
 }

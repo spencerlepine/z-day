@@ -1,0 +1,18 @@
+File: swamp-zombie-sink.ogg
+A mix of the following recordings.
+
+Title:   "Video Game SFX - Drowning sound"
+Author:  Breviceps
+License: CC0 1.0 Universal (Public Domain Dedication)
+         https://creativecommons.org/publicdomain/zero/1.0/
+Source:  https://freesound.org/people/Breviceps/sounds/445971/
+Note:    excerpt, pitched down
+
+Title:   "bubbles-03.aif"
+Author:  kijjaz
+License: CC0 1.0 Universal (Public Domain Dedication)
+         https://creativecommons.org/publicdomain/zero/1.0/
+Source:  https://freesound.org/people/kijjaz/sounds/16738/
+Note:    opening bubble, delayed to land at the end of the gurgle
+
+Changes: edited for Z-Day (trimmed, layered, faded, level-adjusted) and converted to Ogg Vorbis, 44.1 kHz.

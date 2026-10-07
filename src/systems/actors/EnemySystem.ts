@@ -34,9 +34,9 @@ import { applyDebuff, DebuffType } from '../../entities/traits/Debuffs';
 import { DamageType, DEFAULT_DAMAGE_TYPE } from '../../entities/traits/DamageType';
 import { ActorKind } from '../../entities/actors/ActorCollision';
 import { randomInRange } from '../../entities/actors/AiConfig';
-import { Enemy, EnemyState } from '../../entities/actors/Enemy';
+import { Enemy, EnemyState, SubmergePhase } from '../../entities/actors/Enemy';
 import { PathStatus } from '../../entities/Entity';
-import { Direction } from '../../entities/Direction';
+import { Direction, facing8FromAngle } from '../../entities/Direction';
 import {
   AbilityKind,
   AbilityReposition,
@@ -68,6 +68,7 @@ import {
   NEARBY_ENEMY_CAP,
   NEARBY_MARGIN_TILES,
   SpawnWaveConfig,
+  type SubmergedConfig,
 } from '../../entities/actors/EnemyTypes';
 import { ITEM_REGISTRY, StatMultiplier } from '../../entities/items/ItemRegistry';
 import { PLAYER_SOUNDS } from '../../entities/actors/PlayerConfig';
@@ -123,7 +124,7 @@ import { DamageNumberSystem } from '../feedback/DamageNumberSystem';
 import type { DeathAnimationSystem } from '../feedback/DeathAnimationSystem';
 import type { DustSystem } from '../feedback/DustSystem';
 import type { ItemSystem } from '../gameplay/ItemSystem';
-import { MapBoss, MapChunk, MapSystem } from '../world/MapSystem';
+import { MapBoss, MapChunk, MapPlacedEnemy, MapSystem } from '../world/MapSystem';
 import { MusicPriority, MusicSystem } from '../audio/MusicSystem';
 import { SoundSystem } from '../audio/SoundSystem';
 import { ThrowableSystem, THROWABLE_HITBOX } from '../gameplay/ThrowableSystem';
@@ -207,6 +208,26 @@ const ENEMY_ANIMATIONS = ['idle', 'run', 'attack', 'spawn'] as const;
 const ENEMY_MOVE_ANIMATION = 'run';
 const ENEMY_IDLE_ANIMATION = 'idle';
 
+/** The sheets a `submerged` type's pop-up cycle plays — see `SubmergedConfig`. */
+const SUBMERGED_ANIMATIONS = {
+  under: 'underwater',
+  emerge: 'emerge',
+  notice: 'notice',
+  surfaced: 'creep',
+  throw: 'throw',
+  sink: 'plop',
+} as const;
+
+// TODO-HUMAN: remove before release. Swamp zombies standing in the pond beside the first world's
+// spawn, hard-coded for play-testing them; real placements come from the map generator
+// (`placedEnemies` on a map, `CONFIG.waterEnemies`). Tile coordinates, on full water tiles.
+const DEV_TEST_PLACEMENTS: Record<string, MapPlacedEnemy[]> = {
+  '001_overworld': [
+    { id: 'dev_swamp_zombie_a', type: EnemyType.SWAMP_ZOMBIE, x: 62, y: 43 },
+    { id: 'dev_swamp_zombie_b', type: EnemyType.SWAMP_ZOMBIE, x: 60, y: 42 },
+  ],
+};
+
 /**
  * Seconds between persisted writes of a boss's health while it is only auto-healing.
  *
@@ -225,9 +246,10 @@ const BOSS_HEALTH_WRITE_INTERVAL = 2;
  * not an error.
  */
 function animationsForFolder(folder: string): string[] {
-  const anims = new Set<string>(ENEMY_ANIMATIONS);
+  const anims = new Set<string>();
   for (const def of Object.values(ENEMY_TYPES)) {
     if (def.sprite !== folder) continue;
+    for (const anim of def.animations ?? ENEMY_ANIMATIONS) anims.add(anim);
     for (const extra of def.extraAnimations ?? []) anims.add(extra);
   }
   return [...anims];
@@ -471,6 +493,8 @@ export class EnemySystem {
     // single choke point that gives every room-transition path boss spawning for free — the
     // same arrangement DogSystem.spawnForChunk uses for tamed dogs.
     this.spawnBoss(chunk);
+    // Authored placements are likewise content, not part of the wave roll.
+    this.spawnPlaced(chunk);
 
     const diff = chunk.difficulty ?? Difficulty.SAFE;
     let maxCount = MAX_ENEMY_COUNT[diff] ?? 0;
@@ -508,7 +532,7 @@ export class EnemySystem {
   snapshotMobs(): MobSave[] {
     const mobs: MobSave[] = [];
     for (const e of this.enemies) {
-      if (e.bossId !== null) continue;
+      if (e.bossId !== null || e.placementId !== null) continue;
       mobs.push({
         kind: ActorKind.ENEMY, type: e.typeName, x: e.x, y: e.y, health: e.health,
         inventory: e.inventory.length > 0 ? e.inventory.map((entry) => ({ ...entry })) : undefined,
@@ -589,6 +613,33 @@ export class EnemySystem {
   }
 
   /**
+   * Spawns this map's authored enemies (`chunk.placedEnemies`, plus the dev test table). A
+   * `submerged` type must stand on liquid — water is solid, so the usual clearance test would
+   * always refuse it; anything else is held to the ordinary box test.
+   */
+  private spawnPlaced(chunk: MapChunk) {
+    for (const placement of [...(chunk.placedEnemies ?? []), ...(DEV_TEST_PLACEMENTS[chunk.id] ?? [])]) {
+      const typeName = placement.type as EnemyType;
+      const typeDef = ENEMY_TYPES[typeName];
+      if (!typeDef) {
+        console.warn(`[EnemySystem] ${chunk.id} places unknown enemy type "${placement.type}"`);
+        continue;
+      }
+      const { stats } = typeDef;
+      const x = placement.x * TILE_SIZE + (TILE_SIZE - stats.hitboxW) / 2;
+      const y = placement.y * TILE_SIZE + (TILE_SIZE - stats.hitboxH) / 2;
+      const ok = typeDef.submerged
+        ? this.mapSystem.isLiquidTile(chunk, placement.x, placement.y)
+        : this.collisionWorld.isBoxClear({ x, y, width: stats.hitboxW, height: stats.hitboxH });
+      if (!ok) {
+        console.warn(`[EnemySystem] placed enemy "${placement.id}" (${placement.x},${placement.y}) is on the wrong ground — not spawning`);
+        continue;
+      }
+      this.createEnemy(typeName, x, y).placementId = placement.id;
+    }
+  }
+
+  /**
    * Builds one enemy, its sprite, health bar, alert icon and debug overlays, and registers it.
    *
    * Shared by the wave spawner and the boss spawner so the two cannot drift in what an enemy
@@ -601,7 +652,11 @@ export class EnemySystem {
 
     const prefix = enemyAnimPrefix(typeDef.sprite);
     const initialTex = revived ? undefined : this.animationSystem.getSet(`${prefix}spawn`)?.textures['spawn_down_0'];
-    if (initialTex) {
+    if (typeDef.submerged) {
+      // Lurks from the first frame: no climb out of the ground, and the first emerge is not delayed.
+      enemy.sprite = new Sprite(this.animationSystem.getSet(`${prefix}${SUBMERGED_ANIMATIONS.under}`)?.textures['underwater_down_0']);
+      enemy.submergeTimer = typeDef.submerged.resurfaceDelay;
+    } else if (initialTex) {
       enemy.sprite = new Sprite(initialTex);
     } else {
       const fallback = this.animationSystem.getSet(`${prefix}idle`)?.textures['idle_down_0'];
@@ -654,7 +709,9 @@ export class EnemySystem {
     drawAlertIcon(enemy.alertIcon);
     this.worldContainer.addChild(enemy.alertIcon);
 
-    if (!revived) {
+    if (typeDef.submerged) {
+      enemy.state = EnemyState.IDLE;
+    } else if (!revived) {
       this.animationSystem.play(id, 'spawn_down', `${prefix}spawn`);
       this.soundSystem.playAt(typeDef.sounds.spawnSound, enemy.centerX, enemy.centerY);
     }
@@ -688,7 +745,7 @@ export class EnemySystem {
 
   private waveEnemyCount(): number {
     let count = 0;
-    for (const enemy of this.enemies) if (enemy.bossId === null) count++;
+    for (const enemy of this.enemies) if (enemy.bossId === null && enemy.placementId === null) count++;
     return count;
   }
 
@@ -822,7 +879,9 @@ export class EnemySystem {
       // doing resumes when it gets its breath back; and everything below the switch (health
       // bar, hit flash, alert icon) still runs, because a staggered enemy is precisely when the
       // player wants to see its health drop.
-      if (enemy.stamina?.isExhausted) {
+      if (enemy.typeDef.submerged) {
+        this.updateSubmerged(enemy, enemy.typeDef.submerged, dt, playerCX, playerCY);
+      } else if (enemy.stamina?.isExhausted) {
         this.playDirectionalAnimation(enemy, 'idle', dt);
       } else {
         switch (enemy.state) {
@@ -854,7 +913,7 @@ export class EnemySystem {
       // a horde converging on the player — and then *parked* around them — eases itself apart
       // instead of stacking into one sprite. Not while inert: a dormant boss must not move, and
       // an emerging zombie shouldn't slide out of its own spawn mound.
-      if (enemy.state !== EnemyState.DORMANT && enemy.state !== EnemyState.SPAWNING) {
+      if (enemy.state !== EnemyState.DORMANT && enemy.state !== EnemyState.SPAWNING && !enemy.typeDef.submerged) {
         separateFromBodies(enemy, this.kindOf(enemy), this.collisionWorld, this.tileColliderBuf, this.bodyScratch);
       }
 
@@ -1029,6 +1088,98 @@ export class EnemySystem {
 
     const tex = this.animationSystem.update(enemy.id, dt);
     if (tex) enemy.sprite.texture = tex;
+  }
+
+  /**
+   * The pop-up cycle of a `submerged` type, run in place of the state switch. It never moves:
+   * it faces the player while it can still turn, and steps under → emerge → notice → surfaced
+   * (throwing) → sink on the sheets' own timing.
+   *
+   * Facing is frozen through the one-shot phases, because a facing change is a different
+   * animation key and would restart the sheet mid-play.
+   */
+  private updateSubmerged(enemy: Enemy, cfg: SubmergedConfig, dt: number, playerCX: number, playerCY: number) {
+    const dx = playerCX - enemy.centerX;
+    const dy = playerCY - enemy.centerY;
+    const dist = Math.hypot(dx, dy);
+    const seen = !this.playerDead && !isHiddenFrom(enemy.typeName);
+    const turns = enemy.submergePhase === SubmergePhase.UNDER || enemy.submergePhase === SubmergePhase.SURFACED;
+    if (turns && (dx !== 0 || dy !== 0)) enemy.direction = facing8FromAngle(dx, dy);
+
+    switch (enemy.submergePhase) {
+      case SubmergePhase.UNDER:
+        this.playDirectionalAnimation(enemy, SUBMERGED_ANIMATIONS.under, dt);
+        enemy.submergeTimer += dt;
+        if (seen && enemy.submergeTimer >= cfg.resurfaceDelay && dist <= cfg.emergeRadius * TILE_SIZE
+          && this.collisionWorld.hasLineOfSight(enemy.centerX, enemy.centerY, playerCX, playerCY, { ignoreLiquid: true })) {
+          this.setSubmergePhase(enemy, SubmergePhase.EMERGING);
+          enemy.surfaceThrows = 0;
+          this.soundSystem.playAt(cfg.emergeSound, enemy.centerX, enemy.centerY);
+        }
+        break;
+
+      case SubmergePhase.EMERGING:
+        this.playDirectionalAnimation(enemy, SUBMERGED_ANIMATIONS.emerge, dt);
+        if (this.animationSystem.isFinished(enemy.id)) {
+          this.setSubmergePhase(enemy, SubmergePhase.NOTICING);
+          // The spot cry, alert icon and "in combat" all hang off this one transition.
+          this.transition(enemy, EnemyState.CHASE);
+        }
+        break;
+
+      case SubmergePhase.NOTICING:
+        this.playDirectionalAnimation(enemy, SUBMERGED_ANIMATIONS.notice, dt);
+        if (this.animationSystem.isFinished(enemy.id)) this.setSubmergePhase(enemy, SubmergePhase.SURFACED);
+        break;
+
+      case SubmergePhase.SURFACED: {
+        this.playDirectionalAnimation(enemy, SUBMERGED_ANIMATIONS.surfaced, dt);
+        enemy.submergeTimer += dt;
+        if (!seen || dist > cfg.sinkRadius * TILE_SIZE || enemy.surfaceThrows >= cfg.throwsPerSurface
+          || enemy.submergeTimer >= cfg.maxSurfacedSeconds) {
+          this.setSubmergePhase(enemy, SubmergePhase.SINKING);
+          this.soundSystem.playAt(cfg.sinkSound, enemy.centerX, enemy.centerY);
+          break;
+        }
+        if (enemy.abilityRecoveryTimer > 0) break;
+        const ability = selectAbility(
+          this.abilitiesFor(enemy), dist, enemy.abilityCooldowns, TILE_SIZE,
+          (a) => this.canUseAbility(enemy, a, playerCX, playerCY),
+        );
+        if (ability) {
+          enemy.activeAbility = ability;
+          this.setSubmergePhase(enemy, SubmergePhase.THROWING);
+        }
+        break;
+      }
+
+      case SubmergePhase.THROWING: {
+        this.playDirectionalAnimation(enemy, SUBMERGED_ANIMATIONS.throw, dt);
+        enemy.submergeTimer += dt;
+        const ability = enemy.activeAbility;
+        // Released at the windup; the rest of the sheet is follow-through and plays out.
+        if (ability && enemy.submergeTimer >= ability.windup) {
+          this.commitAbility(enemy, ability, playerCX, playerCY);
+          enemy.activeAbility = null;
+          enemy.surfaceThrows++;
+        }
+        if (!ability && this.animationSystem.isFinished(enemy.id)) this.setSubmergePhase(enemy, SubmergePhase.SURFACED);
+        break;
+      }
+
+      case SubmergePhase.SINKING:
+        this.playDirectionalAnimation(enemy, SUBMERGED_ANIMATIONS.sink, dt);
+        if (this.animationSystem.isFinished(enemy.id)) {
+          this.setSubmergePhase(enemy, SubmergePhase.UNDER);
+          this.transition(enemy, EnemyState.IDLE);
+        }
+        break;
+    }
+  }
+
+  private setSubmergePhase(enemy: Enemy, phase: SubmergePhase) {
+    enemy.submergePhase = phase;
+    enemy.submergeTimer = 0;
   }
 
   private updateIdle(enemy: Enemy, dt: number, playerCX: number, playerCY: number) {
@@ -1273,7 +1424,18 @@ export class EnemySystem {
     this.updateAbilityShake(enemy, ability, windup);
     if (enemy.stateTimer < windup) return;
 
-    if (ability && (enemy.abilityCooldowns[ability.id] ?? 0) <= 0) {
+    if (ability) this.commitAbility(enemy, ability, playerCX, playerCY);
+    enemy.activeAbility = null;
+    this.transition(enemy, EnemyState.CHASE);
+  }
+
+  /**
+   * Performs a committed ability at the end of its windup and books what it costs: the rolled
+   * cooldown, the shared recovery lull, a charge, stamina and any reposition. An ability found to
+   * be on cooldown at the moment of impact is a whiff, not a free hit.
+   */
+  private commitAbility(enemy: Enemy, ability: EnemyAbility, playerCX: number, playerCY: number) {
+    if ((enemy.abilityCooldowns[ability.id] ?? 0) <= 0) {
       const landed = this.executeAbility(enemy, ability, playerCX, playerCY);
       const cooldown = rollAbilityCooldown(ability);
       enemy.abilityCooldowns[ability.id] = cooldown;
@@ -1294,8 +1456,6 @@ export class EnemySystem {
         }
       }
     }
-    enemy.activeAbility = null;
-    this.transition(enemy, EnemyState.CHASE);
   }
 
   /**
@@ -1412,6 +1572,8 @@ export class EnemySystem {
    * left alone — re-entering CHASE would re-bark and throw away the route.
    */
   alertEnemy(enemy: Enemy) {
+    // A submerged type's own cycle decides when it notices; a hit never drags it out of the water.
+    if (enemy.typeDef.submerged) return;
     switch (enemy.state) {
       case EnemyState.DORMANT:
       case EnemyState.SPAWNING:

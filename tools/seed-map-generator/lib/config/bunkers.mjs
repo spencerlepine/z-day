@@ -39,7 +39,8 @@ export const bossPlacementSearchRadius = 12;
 // kind from tools/interior-wall-generator's `DECOR`, kept off the exit door's column and the two
 // beside it.
 //
-// A chunk may list several (an array); each is placed in turn, keeping off the hatches before it.
+// A chunk may list several (an array); each is placed in turn, keeping off the hatches before it. `searchRadius` widens
+// the search past `bossPlacementSearchRadius` (a hatch among a forest path's groves).
 //
 export const bunkerHatchType = 'bunker_hatch';
 
@@ -51,7 +52,7 @@ export const bunkers = {
   // the old mine's boarded-up shaft in the trees (`mine`).
   3: [
     { template: 'veteran-dead', name: 'Hidden Bunker', offsetX: 14, offsetY: -10 },
-    { template: 'survivor-cache', name: 'Dug Cache', offsetX: -18, offsetY: 6 },
+    { template: 'survivor-cache', name: 'Dug Cache', offsetX: -18, offsetY: 6, searchRadius: 20 },
     { template: 'mine', name: 'Old Mine', offsetX: -12, offsetY: -16 },
   ],
   7: [
@@ -174,23 +175,23 @@ export const bunkerTemplates = {
     network: 'mine', material: 'mine-rock', exitType: 'cellar_ladder', hatchType: 'mine_adit',
     ground: [Material.FOREST_FLOOR, Material.DIRT, Material.ROCK, Material.GRASS], difficulty: 'dangerous',
   },
-  // Vesper Mine's ways in (`CONFIG.bunkers` 12, config/mines.mjs): the 2x2 portals (`width` 2, mine-entrances atlas) stand
+  // Vesper Mine's ways in (`CONFIG.bunkers` 12, config/mines.mjs): the 2x2 portals (`hatchWidth` 2, mine-entrances atlas) stand
   // on the worked ground and walk out by a threshold in L1's wall; the collar and the ground hatch climb out by the timber
   // mine ladder. `shared`, so every one joins its level's single network.
   'mines-adit-timber': {
-    network: 'mines-galleries', shared: 'mines-galleries', material: 'mine-rock', exitType: 'doorway', hatchType: 'mine_portal_timber', width: 2,
+    network: 'mines-galleries', shared: 'mines-galleries', material: 'mine-rock', exitType: 'doorway', hatchType: 'mine_portal_timber', hatchWidth: 2,
     ground: [Material.ROCK, Material.DIRT, Material.GRAVEL, Material.GRASS], difficulty: 'hostile',
   },
   'mines-adit-concrete': {
-    network: 'mines-galleries', shared: 'mines-galleries', material: 'mine-rock', exitType: 'doorway', hatchType: 'mine_portal_concrete', width: 2,
+    network: 'mines-galleries', shared: 'mines-galleries', material: 'mine-rock', exitType: 'doorway', hatchType: 'mine_portal_concrete', hatchWidth: 2,
     ground: [Material.ROCK, Material.GRAVEL, Material.DIRT, Material.GRASS], difficulty: 'hostile',
   },
   'mines-adit-caved': {
-    network: 'mines-galleries', shared: 'mines-galleries', material: 'mine-rock', exitType: 'doorway', hatchType: 'mine_portal_caved', width: 2,
+    network: 'mines-galleries', shared: 'mines-galleries', material: 'mine-rock', exitType: 'doorway', hatchType: 'mine_portal_caved', hatchWidth: 2,
     ground: [Material.ROCK, Material.DIRT, Material.GRASS], difficulty: 'hostile',
   },
   'mines-collar': {
-    network: 'mines-workings', shared: 'mines-workings', material: 'mine-rock', exitType: 'mine_ladder_up', hatchType: 'mine_shaft_collar', width: 2,
+    network: 'mines-workings', shared: 'mines-workings', material: 'mine-rock', exitType: 'mine_ladder_up', hatchType: 'mine_shaft_collar', hatchWidth: 2,
     ground: [Material.DIRT, Material.GRAVEL, Material.ROCK, Material.GRASS], difficulty: 'hostile',
   },
   'mines-ground-hatch': {

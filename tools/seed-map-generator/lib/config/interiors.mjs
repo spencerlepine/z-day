@@ -159,6 +159,8 @@ export const interiors = {
       'mine-winze': { type: 'mine_winze_hatch', at: 'floor', back: 'mine_ladder_up', name: 'Below' },
       'mine-ore-pass': { type: 'mine_ore_pass', at: 'floor', back: 'mine_ladder_up', name: 'Below' },
       'mine-rope': { type: 'mine_rope_descent', at: 'floor', back: 'mine_ladder_up', name: 'Below' },
+      // An adit's far end on into the galleries: an open threshold in the north-wall slot, both ways.
+      'mine-drift': { type: 'doorway', at: 'wall', back: 'doorway', name: 'Galleries' },
     },
     // Exit types that sit on the floor rather than in the north wall, by the rows their art covers
     // (drawn up from the link's cell: the stair well's lower steps are the cell above).

@@ -124,7 +124,7 @@ export class InteractionPromptHUD {
     // A mounted gun in reach (null while already mounted).
     const gun = this.mountedWeaponSystem?.getMountableInRange();
     if (gun) {
-      return { action: Action.CONSUME, label: '', anchor: gun.anchor };
+      return { action: Action.CONSUME, label: '', anchor: gun.anchor, showInCombat: gun.showInCombat };
     }
 
     // A bed or sleeping bag in reach. Offered even when the press would be refused (combat,

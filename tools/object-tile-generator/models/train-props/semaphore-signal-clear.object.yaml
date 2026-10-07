@@ -1,0 +1,59 @@
+# Railway semaphore signal (1x3), arm raised to clear: semaphore-signal-stop with the red-and-white
+# arm swung 45 degrees up about its pivot (upper-quadrant). Same mast, foot and collider.
+name: semaphore-signal-clear
+description: A railway semaphore signal on a tall steel mast with a ladder, its red-and-white arm raised to clear.
+cells: [1, 3]
+foot: [6, 45]
+box: [6, 4]
+shadow: {rx: 4, ry: 2}
+seed: 1
+render: {depth_jump: 0.25, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  pad:   {ramp: jersey_barrier_concrete}
+  mast:  {ramp: lamp_post_iron, bands: [-0.35, 0.05, 0.55]}
+  rung:  {ramp: chain-link-steel, bands: [-0.35, 0.05, 0.55], priority: 1.5}
+  red:   {ramp: fire-hydrant-red, bands: [-0.95, -0.8, 0.3]}
+  white: {ramp: traffic-cone-band, bands: [-0.95, -0.8, 0.3], priority: 1.5}
+  lens-r: {ramp: roadside-neon-dead-red, bands: [-0.9, -0.5, 0.4], priority: 2}
+  lens-g: {ramp: train-lens-green, bands: [-0.9, -0.5, 0.4], priority: 2}
+  black: {ramp: iron-fence-paint, bands: [-0.3, 0.2, 0.7]}
+
+groups:
+  base: {k: 0.0}
+  mast: {k: 0.02, join: 0.0}
+  ladder: {k: 0.0, join: 0.0}
+  arm: {k: 0.0, join: 0.0}
+
+parts:
+  - {name: footing, group: base, mat: pad, box: {c: [0, 0, 0.06], half: [0.16, 0.16, 0.06], radius: 0.01}}
+  - {name: mast, group: mast, mat: mast, cone: {a: [0, 0, 0.1], b: [0, 0, 2.95], r1: 0.075, r2: 0.055}}
+  - {name: cap, group: mast, mat: black, cone: {a: [0, 0, 2.95], b: [0, 0, 3.1], r1: 0.07, r2: 0.025}}
+  - {name: platform, group: mast, mat: black, box: {c: [0, -0.08, 2.32], half: [0.17, 0.12, 0.025]}}
+  # ladder up the south face: two rails and rungs
+  - {name: rail-w, group: ladder, mat: rung, box: {c: [-0.1, -0.13, 1.2], half: [0.025, 0.02, 1.1]}}
+  - {name: rail-e, group: ladder, mat: rung, box: {c: [0.1, -0.13, 1.2], half: [0.025, 0.02, 1.1]}}
+  - {group: ladder, mat: rung, box: {c: [0, -0.13, 0.35], half: [0.1, 0.02, 0.03]}}
+  - {group: ladder, mat: rung, box: {c: [0, -0.13, 0.60], half: [0.1, 0.02, 0.03]}}
+  - {group: ladder, mat: rung, box: {c: [0, -0.13, 0.85], half: [0.1, 0.02, 0.03]}}
+  - {group: ladder, mat: rung, box: {c: [0, -0.13, 1.10], half: [0.1, 0.02, 0.03]}}
+  - {group: ladder, mat: rung, box: {c: [0, -0.13, 1.35], half: [0.1, 0.02, 0.03]}}
+  - {group: ladder, mat: rung, box: {c: [0, -0.13, 1.60], half: [0.1, 0.02, 0.03]}}
+  - {group: ladder, mat: rung, box: {c: [0, -0.13, 1.85], half: [0.1, 0.02, 0.03]}}
+  - {group: ladder, mat: rung, box: {c: [0, -0.13, 2.10], half: [0.1, 0.02, 0.03]}}
+  # the arm raised 45 degrees to clear, white band near its tip, pivot boss on the mast, spectacle plate to the west
+  - name: arm
+    group: arm
+    mat: red
+    rot: [45, 0, 0]
+    box: {c: [0.19, -0.09, 2.83], half: [0.24, 0.025, 0.085], radius: 0.01}
+    regions:
+      - {where: "(x * 0.7071 + (z - 2.64) * 0.7071 > 0.27) & (x * 0.7071 + (z - 2.64) * 0.7071 < 0.39)", mat: white}
+  - {name: boss, group: arm, mat: black, ellipsoid: {c: [0, -0.1, 2.62], r: [0.06, 0.04, 0.06]}}
+  - name: spectacle
+    group: arm
+    mat: black
+    box: {c: [-0.16, -0.1, 2.47], half: [0.08, 0.02, 0.17], radius: 0.01}
+    regions:
+      - {where: "(abs(x + 0.16) < 0.045) & (z > 2.53) & (z < 2.6)", mat: lens-r}
+      - {where: "(abs(x + 0.16) < 0.045) & (z > 2.35) & (z < 2.42)", mat: lens-g}

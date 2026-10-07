@@ -1,0 +1,42 @@
+# A cracked powder keg (1x1): `mine-powder-keg` with a stave stove in on its south-east side, a black
+# gash in its belly, its top hoop slipped askew, the broken stave lying on the floor and black powder
+# leaked out of the crack into a heap at its foot. Collides on its footprint.
+name: mine-powder-keg-cracked
+description: A black powder keg with a stove-in stave and a slipped hoop, powder leaked into a heap at its foot.
+cells: [1, 1]
+seed: 1
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  stave:  {ramp: cabin-pine, bands: [-0.5, 0.0, 0.55]}
+  seam:   {ramp: farm-fence-stake, bands: [9, 9, 9], priority: 2}
+  head:   {ramp: cut_wood, bands: [0.3, 0.9], priority: 2}
+  hoop:   {ramp: cabin-iron, bands: [-0.3, 0.2, 0.7], priority: 3}
+  gash:   {ramp: grave-pit, bands: [9, 9], priority: 4}
+  powder: {ramp: campfire-char, bands: [0.45, 0.62, 0.78]}
+  board:  {ramp: cabin-pine, bands: [-0.3, 0.2, 0.7]}
+
+instances:
+  - foot: [7.5, 13]
+    box: [10, 6]
+    shadow: {rx: 5, ry: 2, dy: -2}
+    groups: {keg: {k: 0.0}}
+    parts:
+      - group: keg
+        mat: stave
+        ellipsoid: {c: [0, 0.3, 0.24], r: [0.24, 0.24, 0.5]}
+        regions:
+          - {where: "(abs(z - 0.07) < 0.03) | (abs(z - 0.36 - 0.18 * x) < 0.03)", mat: hoop}
+          - {where: "(z < 0.45) & (abs(((np.arctan2(y - 0.3, x) + 3.2) % 0.7) - 0.35) < 0.025)", mat: seam}
+          - {where: "z > 0.45", mat: head}
+          - {where: "(x > -0.04) & (x < 0.16) & (y < 0.26) & (z > 0.1) & (z < 0.36 - 0.6 * (x + 0.04))", mat: gash}
+      - {group: keg, mat: stave, op: subtract, box: {c: [0, 0.3, 0.68], half: [0.4, 0.4, 0.22]}}
+  # the leaked heap and the broken stave, in front
+  - foot: [7.5, 14]
+    box: null
+    shadow: null
+    groups: {heap: {k: 0.05}, b: {k: 0.0, join: 0.0}}
+    parts:
+      - {group: heap, mat: powder, ellipsoid: {c: [0.08, 0.14, 0.0], r: [0.18, 0.1, 0.08]}, noise: {amp: 0.012, freq: 22}}
+      - {group: heap, mat: powder, ellipsoid: {c: [0.3, 0.06, 0.0], r: [0.1, 0.07, 0.035]}, noise: {amp: 0.012, freq: 22}}
+      - {group: b, mat: board, rot: [0, 25, 0], box: {c: [-0.26, 0.03, 0.02], half: [0.15, 0.04, 0.018]}}

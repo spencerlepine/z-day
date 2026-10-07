@@ -1,0 +1,15 @@
+# Derailed boxcar on its side, north-south: boxcar-horizontal rolled onto its side (`tilt` roll 90,
+# raised back to the ground with `sink`) and spun east end south (`turn: -90`); one pivot serves both,
+# so it is chosen ([-1.25, 6.15], sink 4.37) to land the toppled car on x -1.25..1.25 m, y 0..9.75 m:
+# underframe and wheels to the west... east, roof the other way. Materials as boxcar-derailed-horizontal's.
+name: boxcar-derailed-vertical
+description: A derailed boxcar lying on its side, north-south, underframe and wheels exposed, rusting.
+cells: [3, 8]
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+materials:
+  body:    {ramp: train-boxcar-paint, bands: [-0.3, 0.2, 0.75]}
+  door:    {ramp: lamp_post_rust, bands: [-0.3, 0.1, 0.6], priority: 1.6}
+  roof:    {ramp: lamp_post_rust, bands: [-0.3, 0.1, 0.6]}
+  rust:    {ramp: lamp_post_rust, bands: [-0.3, 0.1, 0.6], priority: 1.7}
+instances:
+  - {include: boxcar-horizontal.object.yaml, foot: [24, 126], seed: 2, turn: -90, tilt: [0, 90], pivot: [-1.25, 6.15], sink: 4.37, box: [40, 88], shadow: {rx: 20, ry: 44, dy: -44}}

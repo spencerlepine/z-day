@@ -1,0 +1,17 @@
+# Burnt-out passenger coach, east-west: passenger-car-horizontal (same geometry, origin and collider)
+# gutted by fire: aluminium sooted to char, the band and roof heat-rusted, every window blown out.
+name: passenger-car-burnt-horizontal
+description: A burnt-out passenger coach, east-west, sooted black, windows blown out, roof rusting.
+cells: [10, 4]
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+materials:
+  body:    {ramp: tank-wreck-char, bands: [-0.3, 0.05, 0.6]}
+  roof:    {ramp: tank-wreck-char, bands: [-0.3, 0.1, 0.6]}
+  glass:   {ramp: campfire-char, bands: [-0.3, 0.2, 0.7], priority: 2}
+  rust:    {ramp: lamp_post_rust, bands: [-0.3, 0.1, 0.6], priority: 1.7}
+  wheel:   {ramp: campfire-char, bands: [-0.2, 0.3, 0.8]}
+  band:    {ramp: campfire-char, bands: [-0.3, 0.1, 0.6], priority: 1.5}
+  door:    {ramp: lamp_post_rust, bands: [-0.3, 0.1, 0.6], priority: 1.6}
+  glass:   {ramp: haunted-crypt-hole, bands: [-0.3, 0.4], priority: 2}
+instances:
+  - {include: passenger-car-horizontal.object.yaml, foot: [80, 62], seed: 3, sink: 0.04}

@@ -1,0 +1,39 @@
+# Colour-light railway signal (1x2): a short grey steel mast on a concrete footing with a cable box
+# halfway up, topped by a black signal head, three hooded lenses stacked green / amber / red, all dark
+# (the grid is dead). Base for colour-light-signal-smashed. Only the mast foot collides.
+name: colour-light-signal
+description: A short colour-light railway signal, a black three-lamp head on a steel mast, its lenses dark.
+cells: [1, 2]
+foot: [8, 29]
+box: [6, 4]
+shadow: {rx: 4, ry: 2}
+seed: 1
+render: {depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  pad:    {ramp: jersey_barrier_concrete}
+  mast:   {ramp: lamp_post_iron, bands: [-0.35, 0.05, 0.55]}
+  box:    {ramp: station-steel, bands: [-0.35, 0.05, 0.55]}
+  black:  {ramp: iron-fence-paint, bands: [-0.3, 0.2, 0.7]}
+  lens-g: {ramp: train-lens-green, bands: [-0.9, -0.5, 0.4], priority: 2}
+  lens-a: {ramp: lamp_post_glass, bands: [-0.9, -0.5, 0.4], priority: 2}
+  lens-r: {ramp: roadside-neon-dead-red, bands: [-0.9, -0.5, 0.4], priority: 2}
+
+groups:
+  base: {k: 0.0}
+  mast: {k: 0.02, join: 0.0}
+  head: {k: 0.0, join: 0.0}
+  lens: {k: 0.0, join: 0.0}
+  hood: {k: 0.0, join: 0.0}
+
+parts:
+  - {name: footing, group: base, mat: pad, box: {c: [0, 0, 0.06], half: [0.17, 0.17, 0.06], radius: 0.01}}
+  - {name: mast, group: mast, mat: mast, cone: {a: [0, 0.02, 0.1], b: [0, 0.02, 1.32], r1: 0.07, r2: 0.06}}
+  - {name: cable-box, group: mast, mat: box, box: {c: [0, -0.05, 0.62], half: [0.11, 0.06, 0.13], radius: 0.01}}
+  - {name: head, group: head, mat: black, box: {c: [0, 0.02, 1.6], half: [0.21, 0.06, 0.36], radius: 0.05}}
+  - {name: lens-g, group: lens, mat: lens-g, ellipsoid: {c: [0, -0.04, 1.84], r: [0.11, 0.03, 0.1]}}
+  - {name: lens-a, group: lens, mat: lens-a, ellipsoid: {c: [0, -0.04, 1.6], r: [0.11, 0.03, 0.1]}}
+  - {name: lens-r, group: lens, mat: lens-r, ellipsoid: {c: [0, -0.04, 1.36], r: [0.11, 0.03, 0.1]}}
+  - {name: hood-g, group: hood, mat: black, box: {c: [0, -0.08, 1.95], half: [0.12, 0.04, 0.018]}}
+  - {name: hood-a, group: hood, mat: black, box: {c: [0, -0.08, 1.71], half: [0.12, 0.04, 0.018]}}
+  - {name: hood-r, group: hood, mat: black, box: {c: [0, -0.08, 1.47], half: [0.12, 0.04, 0.018]}}

@@ -1,0 +1,56 @@
+# A waste-rock dump (3x2): the end of the line where the carts tipped barren rock — a fan of broken
+# grey and dark stone with rusty ore-stained chunks, spilling south down its face, and on its crest
+# a wrecked ore cart (`mine-props`' `mine-cart-horizontal`, unchanged) tipped forward over the lip,
+# where it was left. Collides on the heap; the cart rides on top (no collider of its own).
+name: mine-waste-rock-dump
+description: A fan of broken waste rock spilling down its face, a wrecked ore cart tipped forward over its crest.
+cells: [3, 2]
+collider: instances
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 1.0, threshold: 0.3}}
+
+materials:
+  rock:  {ramp: stone, bands: [-0.25, 0.2, 0.7]}
+  dark:  {ramp: stone_dark, bands: [-0.25, 0.2, 0.7]}
+  ore:   {ramp: mine-ore, bands: [-0.25, 0.2, 0.7]}
+
+instances:
+  - foot: [24, 29]
+    box: [42, 13]
+    shadow: {rx: 22, ry: 4, dy: -5}
+    seed: 1
+    groups:
+      heap: {k: 0.04}
+      loose: {k: 0.0, join: 0.0}
+    parts:
+      # the fan: high at the back where the track ended, spilling south
+      - group: heap
+        mat: dark
+        cone: {a: [0.0, 1.0, 0.0], b: [0.1, 1.45, 0.7], r1: 1.12, r2: 0.4}
+        squash: [1, 0.62, 1]
+        noise: {amp: 0.04, freq: 8}
+      - scatter: {count: 40, within: {c: [0.0, 0.9, 0.35], r: [1.08, 0.66, 0.4]}, shell: 0.85, size: [0.08, 0.14], squash: [1, 1, 0.7], zmin: -0.6, seed: 3}
+        group: heap
+        mat: rock
+        noise: {amp: 0.02, freq: 10}
+      - scatter: {count: 10, within: {c: [0.0, 0.8, 0.3], r: [1.0, 0.6, 0.35]}, shell: 0.9, size: [0.07, 0.1], squash: [1, 1, 0.7], zmin: -0.5, seed: 4}
+        group: heap
+        mat: ore
+      # a tongue of ore run out of the cart down the face
+      - scatter: {count: 14, within: {c: [-0.1, 0.55, 0.42], r: [0.4, 0.25, 0.2]}, shell: 0.6, size: [0.05, 0.08], squash: [1, 1, 0.7], seed: 6}
+        group: heap
+        mat: ore
+      # rocks rolled to the foot
+      - {group: loose, mat: rock, rot: [6, 25, 0], box: {c: [-1.05, 0.15, 0.07], half: [0.12, 0.09, 0.07], radius: 0.025}, noise: {amp: 0.01, freq: 10}}
+      - {group: loose, mat: dark, rot: [0, -30, 5], box: {c: [0.95, 0.05, 0.06], half: [0.1, 0.08, 0.06], radius: 0.02}}
+      - {group: loose, mat: ore, rot: [0, 15, 0], box: {c: [0.35, -0.12, 0.05], half: [0.07, 0.06, 0.05], radius: 0.02}}
+  # the wrecked cart on the crest, tipped forward over the lip
+  - include: ../mine-props/mine-cart-horizontal.object.yaml
+    foot: [21, 30]
+    box: null
+    shadow: null
+    seed: 2
+    turn: -18
+    scale: 0.85
+    sink: -0.95
+    tilt: [22, -14]
+    pivot: [0, 0.3]

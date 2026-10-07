@@ -1,0 +1,33 @@
+# A double mooring bitt on the quay edge (2x1): two cast-iron posts on one long bolted base plate,
+# for a ship's line figure-eighted between them; black paint worn to rust. Collides on the plate.
+name: mooring-bitt-double-horizontal
+description: A double cast-iron mooring bitt, two posts on one base plate, paint worn to rust.
+cells: [2, 1]
+foot: [16, 14]
+box: [24, 5]
+shadow: {rx: 13, ry: 2, dy: -2}
+seed: 2
+render: {depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.8, threshold: 0.3}}
+
+materials:
+  iron:  {ramp: iron-fence-paint, bands: [-0.3, 0.1, 0.6]}
+  rust:  {ramp: lamp_post_rust, bands: [-0.1, 0.35, 0.75], priority: 1.5}
+  plate: {ramp: cabin-iron, bands: [-0.1, 0.4, 0.8]}
+  neck:  {ramp: cabin-iron, bands: [0.5, 0.9, 0.99], priority: 2}
+
+groups:
+  plate: {k: 0.0}
+  post: {k: 0.04, join: 0.0}
+  head: {k: 0.02, join: 0.0}
+
+parts:
+  - {name: plate, group: plate, mat: plate, box: {c: [0, 0.27, 0.035], half: [0.78, 0.22, 0.035], radius: 0.02},
+     regions: [{where: "((abs(x) - 0.72) ** 2 + (abs(y - 0.27) - 0.15) ** 2) < 0.002", mat: rust},
+               {where: "(abs(x) < 0.04) & ((abs(y - 0.27) - 0.15) ** 2 < 0.002)", mat: rust}]}
+  - {name: post-west, group: post, mat: iron, cone: {a: [-0.42, 0.27, 0.06], b: [-0.42, 0.27, 0.4], r1: 0.125, r2: 0.105},
+     regions: [{where: "(z > 0.28) & (z < 0.36)", mat: rust}, {where: "z > 0.36", mat: neck}, {where: "np.sin(x * 23 + 1.0) > 0.88", mat: rust}]}
+  - {name: head-west, group: head, mat: iron, cone: {a: [-0.42, 0.27, 0.43], b: [-0.42, 0.27, 0.48], r1: 0.23, r2: 0.2}}
+  - {name: post-east, group: post, mat: iron, cone: {a: [0.42, 0.27, 0.06], b: [0.42, 0.27, 0.4], r1: 0.125, r2: 0.105},
+     regions: [{where: "z > 0.36", mat: neck}, {where: "(z > 0.26) & (z < 0.34)", mat: rust}, {where: "np.sin(x * 19 + 2.0) > 0.88", mat: rust}]}
+  - {name: head-east, group: head, mat: iron, cone: {a: [0.42, 0.27, 0.43], b: [0.42, 0.27, 0.48], r1: 0.23, r2: 0.2},
+     regions: [{where: "np.sin(x * 17 + y * 9) > 0.7", mat: rust}]}

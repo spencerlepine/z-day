@@ -1,0 +1,45 @@
+# Railroad crossing crossbuck (1x2): a galvanized steel post on a concrete footing carrying the
+# white X of the crossbuck boards, black-edged and rain-streaked, a crossarm below it with two dead
+# red flasher lamps on round black backplates, and the warning bell capping the post. Base for
+# crossbuck-bent. Only the post foot collides.
+name: crossbuck
+description: A railroad crossing crossbuck on a steel post, two dead red flasher lamps and a warning bell.
+cells: [1, 2]
+foot: [8, 29]
+box: [6, 4]
+shadow: {rx: 4.5, ry: 2}
+seed: 1
+render: {depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  pad:   {ramp: jersey_barrier_concrete}
+  post:  {ramp: chain-link-steel, bands: [-0.35, 0.05, 0.55]}
+  board: {ramp: traffic-cone-band, bands: [-0.95, -0.8, 0.3]}
+  black: {ramp: iron-fence-paint, bands: [-0.3, 0.2, 0.7]}
+  lens:  {ramp: fire-hydrant-red, bands: [-0.9, -0.4, 0.4], priority: 2}
+  bell:  {ramp: church-brass, bands: [-0.35, 0.05, 0.55]}
+
+groups:
+  base: {k: 0.0}
+  post: {k: 0.02, join: 0.0}
+  back: {k: 0.0, join: 0.0}
+  boards: {k: 0.0, join: 0.0}
+  lamps: {k: 0.0, join: 0.0}
+  lens: {k: 0.0, join: 0.0}
+
+parts:
+  - {name: footing, group: base, mat: pad, box: {c: [0, 0, 0.06], half: [0.15, 0.15, 0.06], radius: 0.01}}
+  - {name: post, group: post, mat: post, cone: {a: [0, 0.03, 0.1], b: [0, 0.03, 1.86], r1: 0.06, r2: 0.055}}
+  - {name: bell, group: post, mat: bell, ellipsoid: {c: [0, 0.03, 1.9], r: [0.1, 0.1, 0.075]}}
+  - {name: crossarm, group: post, mat: black, box: {c: [0, 0.0, 0.9], half: [0.34, 0.03, 0.03]}}
+  # crossbuck boards, crossed in front of the post
+  - {name: board-a, group: boards, mat: board, rot: [48, 0, 0], box: {c: [0, -0.08, 1.5], half: [0.41, 0.025, 0.045]}}
+  - {name: board-b, group: back, mat: board, rot: [-48, 0, 0], box: {c: [0, -0.12, 1.5], half: [0.41, 0.025, 0.045]}}
+  - {name: bolt, group: lens, mat: black, ellipsoid: {c: [0, -0.15, 1.5], r: [0.035, 0.02, 0.035]}}
+  # flasher lamps
+  - {name: plate-w, group: lamps, mat: black, ellipsoid: {c: [-0.27, -0.03, 0.9], r: [0.14, 0.03, 0.14]}}
+  - {name: plate-e, group: lamps, mat: black, ellipsoid: {c: [0.27, -0.03, 0.9], r: [0.14, 0.03, 0.14]}}
+  - {name: hood-w, group: lamps, mat: black, box: {c: [-0.27, -0.09, 0.99], half: [0.08, 0.05, 0.015]}}
+  - {name: hood-e, group: lamps, mat: black, box: {c: [0.27, -0.09, 0.99], half: [0.08, 0.05, 0.015]}}
+  - {name: lens-w, group: lens, mat: lens, ellipsoid: {c: [-0.27, -0.06, 0.89], r: [0.07, 0.03, 0.07]}}
+  - {name: lens-e, group: lens, mat: lens, ellipsoid: {c: [0.27, -0.06, 0.89], r: [0.07, 0.03, 0.07]}}

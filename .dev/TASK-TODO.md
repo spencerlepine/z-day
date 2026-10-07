@@ -1,4 +1,15 @@
-Need to create north-facing door openings - it doesn't show a literal door, but it's light or a hallway enough gap that it's obivous we can walk through. Like the haunted house entrance for example, a south facing door, leading to a south facing door.. hmm..
+## Play-Testing bugs
+
+- Need to create north-facing door openings - it doesn't show a literal door, but it's light or a hallway enough gap that it's obivous we can walk through. Like the haunted house entrance for example, a south facing door, leading to a south facing door.. hmm..
+- Tank bullets need to be able to go through trees
+- Bullets need to be able to go through ALL ledge hit boxes
+- Bullet needs to spawn outside of barrel radius for tank turrent, it can't spawn (or appear) next to player, only start showing the trail and projectile once it's ~2.5 tiles away from player
+- Screenshake when tank fires
+- Increase minimum radius for the cursor when mounted in tank, maybe set _minimum radius in metadata for mountables? currently, player can move the cursor way too close to the edge of the tank..
+- There's a "W" tooltip for humvee, but not tank?!
+- Tan tanks are spawning the turrets backwards (is this just an issue with the DEV_TEST_PLACEMENTS setting?)
+- Tan humvees are spawning the turrets backwards  (is this just an issue with the DEV_TEST_PLACEMENTS setting?)
+- Humvees are spawning on top of other world objects (is this just an issue with the DEV_TEST_PLACEMENTS setting?)
 
 ## Guidelines
 
@@ -456,14 +467,15 @@ If you need human approval, use the built-in question tool: render short title s
 - **Needs design doc:** yes
 - **Open questions:** Fence as part of this task or a follow-up.
 
-### Brainstorm trains biome [STATUS: TODO]
-- **Description:** A new area/biome centered on a train yard or derailed train, with train cars as world objects or buildings. Includes a train station: outdoor only, with wrecked and normal trains, all stationary (merged from GAME-IDEA.md). Builds on the existing railroad ground tile and the rail line across Outskirts East. Needs a design doc before implementation.
+### Brainstorm trains biome [STATUS: TODO-HUMAN-REVIEW-PREVIEWS]
+- **Description:** A new area/biome centered on a train yard or derailed train, with train cars as world objects or buildings. Includes a train station: outdoor only, with wrecked and normal trains, all stationary (merged from GAME-IDEA.md). It is mostly plain outdoor content, not a special area (no special mechanics or interiors). Builds on the existing railroad ground tile and the rail line across Outskirts East. Needs a design doc before implementation.
 - **Effort:** L
 - **Parallelizable:** no (map generation, new area, world tree)
 - **Model:** smart
 - **Type:** brainstorm/misc
 - **Needs design doc:** yes
 - **Open questions:** Where it sits in the world; enterable cars; loot and enemies.
+- **Art result:** Design doc `.dev/features/TRAIN-STATION-DESIGN.md`. Sheets (shipped to `src/assets/sprites/tiles/objects/static/`, not yet placed): `train-cars` gids 3000001-3001080 (block to 3003000; 15 car types/wrecks x E-W 10x4 + N-S 3x8), `train-props` 3005001-3005131 (block to 3006000; 41 props), `buildings-train-station` 3010001-3013710 (block to 3020000; 112 variants, facades, empty doors atlas). Previews: `tools/object-tile-generator/output/sheets/train-cars.png`, `tools/object-tile-generator/output/sheets/train-props.png`, `tools/object-tile-generator/output/<model>/preview.png`, `tools/outdoor-building-generator/output/mockups/train-station/conditions-3x.png` + `facings-3x.png`, `tools/outdoor-building-generator/output/sheets/buildings-train-station-maptest-3x.png`. Follow-ups: wire into `tools/seed-map-generator` (`npm test` passes as is: object sheets are auto-discovered), platform ground material, sounds (horn/rail creak ambience, crossing bell, tank drip), crossing-lamp blink animation, brick depot's boarded bay window reads close to intact.
 
 ### Add tear gas grenade [STATUS: TODO]
 - **Description:** A throwable that releases a lingering gas cloud applying a poison debuff (`DebuffDef`) to everything inside it, enemies and the player alike. Builds the shared area-cloud system that the smoke grenade reuses. Needs art and sounds (Sound Design Agent), and an AI contract category for the item.
@@ -628,14 +640,15 @@ If you need human approval, use the built-in question tool: render short title s
 - **Needs design doc:** yes
 - **Open questions:** Chunk grid size; how existing 12 chunks map onto the route.
 
-### Add shipping port area [STATUS: TODO]
-- **Description:** A city port map area along the water (ocean border): shipping containers, fences, waterfront, warehouses. Container and warehouse art already exists. We're expanding the whole map size as new areas are added; don't worry about placement or progression yet, just spawn it somewhere. Append new rooms to the end of the rooms list so chunk indices (bosses, cutscenes, bunkers) stay stable. Building art ships without mockup approval. Needs a 1-page design doc first: buildings, props, enemies, boss, interiors.
+### Add shipping port area [STATUS: TODO-HUMAN-REVIEW-PREVIEWS]
+- **Description:** A city port map area along the water (ocean border): lots of shipping containers, fences, waterfront, warehouses. Container art and forklifts already exist, but the area still needs new warehouse buildings and big garages built out, plus indoor rooms with conveyor belts etc. We're expanding the whole map size as new areas are added; don't worry about placement or progression yet, just spawn it somewhere. Append new rooms to the end of the rooms list so chunk indices (bosses, cutscenes, bunkers) stay stable. Building art ships without mockup approval. Needs a 1-page design doc first: buildings, props, enemies, boss, interiors.
 - **Effort:** L
 - **Parallelizable:** no (map generation, world tree, new buildings)
 - **Model:** smart
 - **Type:** new map area (new category)
 - **Needs design doc:** yes
 - **Open questions:** Contents decided in the doc.
+- **Art result:** design doc `.dev/features/SHIPPING-PORT-DESIGN.md`. Sheets (all shipped to `src/assets/sprites/tiles/objects/static/`, art only, not placed): `buildings-port-warehouses` 3100001-3104944 (transit shed 10x4, bonded brick 7x5 h3, cold storage 6x5, sawtooth container freight station 8x4 S/N only; + `-doors` atlas), `buildings-port-garages` 3110001-3114032 (truck shed 8x5 h3, open straddle-carrier shed 7x4, harbor master 4x3, customs shed 5x3; + `-doors` atlas), `port-props` 3150001-3150080 (north-south belt conveyors + crates/jammed, turntable corners/tees, roller conveyors + broken, north-south racks stocked/sparse/empty, export crates/stack, sack/drum pallets, cable reel, hand truck + tipped, dock leveler, safety bollard, forklift charger + broken, dispatch desk, baggage lockers, customs table, each + ransacked), `port-yard-props` 3151001-3151144 (container stacks 2-3 high, open-door / reefer / rusted / crushed containers, gantry crane portal + collapsed, bollards, bitt, cleat, hawser coil, anchor chain, anchor, buoys, life-ring post, quay flood-light masts). Previews: `tools/outdoor-building-generator/output/mockups/port/overview-3x.png`, `.../mockups/port/conditions-3x.png`, `.../output/sheets/buildings-port-{warehouses,garages}-{preview-2x,maptest-3x}.png`, `tools/object-tile-generator/output/sheets/port-props.png`, `tools/object-tile-generator/output/sheets/port-yard-props.png`. Reused, not redrawn: single containers, pallets, drums (`industrial-props`), forklift / pallet jack / east-west racks (`warehouse-props`), east-west belt conveyors (`factory-props`), chain-link fence, boom gates, rope coil, piers; walls `corrugated` etc. (no new material). Also: opt-in `remat` instance option added to `objgen/model.py` (README documented). `npm test` passes (641). Follow-ups: sounds (cranes, container doors, gulls/foghorn, water, conveyor hum); map-generator wiring (rooms, `rooms[].art`, `CONFIG.props`, `furnitureSets`); weak spots: chain heaps and green buoy low-contrast, turntable corners look alike at 1x, transit-shed ridge vent heavy.
 
 ### Add hospital area and hospital building [STATUS: TODO]
 - **Description:** An area built around a real hospital building (today the clinic stands in for it; a clinic interior exists). Home of the zombie scientist boss. We're expanding the whole map size as new areas are added; don't worry about placement or progression yet, just spawn it somewhere. Append new rooms to the end of the rooms list so chunk indices (bosses, cutscenes, bunkers) stay stable. Building art ships without mockup approval. Needs a 1-page design doc first: buildings, props, enemies, boss, interiors.
@@ -665,7 +678,7 @@ If you need human approval, use the built-in question tool: render short title s
 - **Open questions:** Contents decided in the doc.
 
 ### Add mines area [STATUS: TODO]
-- **Description:** A big mines area with ledges and cliffs, a bit of a maze, with enterable mineshafts. The shafts go far with nested layers like the sewer system, but here overworld doors can lead straight down to deep layers (e.g. a door straight to mineshaft layer 3), with ladders and hatches leading back up to layer 1, all doors connected. A mine adit entrance and the Old Mine interior already exist. We're expanding the whole map size as new areas are added; don't worry about placement or progression yet, just spawn it somewhere. Append new rooms to the end of the rooms list so chunk indices (bosses, cutscenes, bunkers) stay stable. Building art ships without mockup approval. Needs a 1-page design doc first: buildings, props, enemies, boss, interiors.
+- **Description:** A big mines area with ledges and cliffs, a bit of a maze, with enterable mineshafts. The shafts go far with nested layers like the sewer system, but here overworld doors can lead straight down to deep layers (e.g. a door straight to mineshaft layer 3), with ladders and hatches leading back up to layer 1, all doors connected. A mine adit entrance and the Old Mine interior already exist. Use the Haunted House (church, graveyard and its dungeon layers) as the reference for how detailed the area should be and how many items it should have, JUST for this map area. We're expanding the whole map size as new areas are added; don't worry about placement or progression yet, just spawn it somewhere. Append new rooms to the end of the rooms list so chunk indices (bosses, cutscenes, bunkers) stay stable. Building art ships without mockup approval. Needs a 1-page design doc first: buildings, props, enemies, boss, interiors.
 - **Effort:** L
 - **Parallelizable:** no (map generation, world tree, new buildings)
 - **Model:** smart

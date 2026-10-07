@@ -1,0 +1,49 @@
+# A broken sluice box (3x1) east-west: the west half of the trough still on its trestle, dry, a riffle
+# hanging loose; the middle trestle kicked over flat, so the trough snapped there and its east half
+# slumped down to the floor, its splintered end in the air; a side plank torn off lying in front.
+# Collides on its footprint.
+name: mine-sluice-broken-horizontal
+description: A broken plank sluice box, its middle trestle kicked over and the trough snapped, the east half slumped to the floor.
+cells: [3, 1]
+foot: [24, 14]
+box: [44, 6]
+shadow: {rx: 22, ry: 2, dy: -2}
+seed: 2
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+materials:
+  wood:  {ramp: dead_wood, bands: [-0.5, -0.05, 0.45]}
+  wood2: {ramp: conifer_bark, bands: [-0.3, 0.15, 0.6]}
+  riffle: {ramp: swamp_dead_trees_wood, bands: [-0.3, 0.15, 0.6], priority: 1.5}
+  split: {ramp: cut_wood, bands: [-5, 0.5], priority: 2}
+  silt:  {ramp: haunted-depths-dirt, bands: [-0.3, 0.15, 0.6], priority: 1.5}
+
+groups:
+  legs: {k: 0.0}
+  west: {k: 0.0, join: 0.0}
+  east: {k: 0.0, join: 0.0}
+  riffles: {k: 0.0, join: 0.0}
+  junk: {k: 0.0, join: 0.0}
+
+parts:
+  # the west trestle standing, the middle one kicked over flat, the east one leaning
+  - {group: legs, mat: wood2, rot: [0, 0, 18], box: {c: [-1.1, 0.12, 0.19], half: [0.035, 0.035, 0.21]}}
+  - {group: legs, mat: wood2, rot: [0, 0, -18], box: {c: [-1.1, 0.38, 0.19], half: [0.035, 0.035, 0.21]}}
+  - {group: legs, mat: wood2, rot: [0, 60, 0], box: {c: [-0.05, 0.22, 0.035], half: [0.035, 0.22, 0.035]}}
+  - {group: legs, mat: wood2, rot: [0, 75, 0], box: {c: [0.12, 0.34, 0.035], half: [0.035, 0.22, 0.035]}}
+  - {group: legs, mat: wood2, rot: [-24, 0, 18], box: {c: [1.18, 0.14, 0.13], half: [0.035, 0.035, 0.16]}}
+  # the west half of the trough, held level, dry silt in it, its end splintered
+  - {group: west, mat: wood, box: {c: [-0.62, 0.28, 0.38], half: [0.74, 0.26, 0.02]}, regions: [{where: "x > 0.06", mat: split}]}
+  - {group: west, mat: wood, box: {c: [-0.62, 0.53, 0.44], half: [0.74, 0.02, 0.075]}, regions: [{where: "x > 0.06", mat: split}]}
+  - {group: west, mat: wood2, box: {c: [-1.35, 0.28, 0.44], half: [0.02, 0.26, 0.075]}}
+  - {group: west, mat: silt, box: {c: [-0.75, 0.3, 0.405], half: [0.5, 0.18, 0.006]}, noise: {amp: 0.006, freq: 20}}
+  # the east half slumped from the break down to the floor, its broken end up
+  - {group: east, mat: wood, rot: [-16, 4, 0], box: {c: [0.72, 0.3, 0.2], half: [0.62, 0.26, 0.02]}, regions: [{where: "x < 0.16", mat: split}]}
+  - {group: east, mat: wood, rot: [-16, 4, 0], box: {c: [0.72, 0.04, 0.25], half: [0.62, 0.02, 0.065]}, regions: [{where: "x < 0.16", mat: split}]}
+  - {group: east, mat: wood, rot: [-16, 4, 0], box: {c: [0.72, 0.55, 0.26], half: [0.62, 0.02, 0.075]}}
+  - {group: riffles, mat: riffle, rot: [-16, 4, 0], box: {c: [0.6, 0.3, 0.24], half: [0.025, 0.23, 0.02]}}
+  - {group: riffles, mat: riffle, rot: [-16, 4, 0], box: {c: [1.0, 0.3, 0.13], half: [0.025, 0.23, 0.02]}}
+  - {group: riffles, mat: riffle, box: {c: [-0.9, 0.28, 0.42], half: [0.025, 0.23, 0.02]}}
+  - {group: riffles, mat: riffle, rot: [0, 25, 30], box: {c: [-0.35, 0.3, 0.44], half: [0.025, 0.2, 0.02]}}
+  # a side plank torn off, lying on the floor in front
+  - {group: junk, mat: wood, rot: [0, -6, 0], box: {c: [-0.55, 0.03, 0.02], half: [0.55, 0.045, 0.02]}, regions: [{where: "x > -0.08", mat: split}]}

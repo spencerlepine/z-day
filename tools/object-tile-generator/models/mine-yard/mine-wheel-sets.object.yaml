@@ -1,0 +1,32 @@
+# A dumped wheel set (1x1): a rusted ore-car axle off a scrapped cart, a pair of flanged cast-iron
+# wheels on a short axle standing askew in the dirt, hubs and worn treads darker. Collides on its
+# footprint.
+name: mine-wheel-sets
+description: A rusted ore-car wheel set dumped askew in the dirt, two flanged cast-iron wheels on a short axle.
+cells: [1, 1]
+foot: [8, 14]
+box: [12, 6]
+shadow: {rx: 6, ry: 2.5, dy: -3}
+seed: 1
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  iron: {ramp: lamp_post_rust, bands: [-0.3, 0.15, 0.6]}
+  dark: {ramp: train-bogie, bands: [-0.3, 0.15, 0.6], priority: 2}
+
+groups:
+  back: {k: 0.0}
+  axle: {k: 0.0, join: 0.0}
+  front: {k: 0.0, join: 0.0}
+
+parts:
+  # axle along yaw 50 degrees, a wheel each end facing along it
+  - {group: back, mat: iron, rot: [0, 50, 0], ellipsoid: {c: [0.14, 0.52, 0.24], r: [0.07, 0.24, 0.24]}, regions: [{where: "np.sqrt((x - 0.14)**2 + (y - 0.52)**2 + (z - 0.24)**2) > 0.2", mat: dark}]}
+  - {group: axle, mat: dark, cone: {a: [-0.14, 0.18, 0.24], b: [0.14, 0.52, 0.24], r1: 0.045, r2: 0.045}}
+  - group: front
+    mat: iron
+    rot: [0, 50, 0]
+    ellipsoid: {c: [-0.14, 0.18, 0.24], r: [0.07, 0.24, 0.24]}
+    regions:
+      - {where: "np.sqrt((x + 0.14)**2 + (y - 0.18)**2 + (z - 0.24)**2) < 0.075", mat: dark}
+      - {where: "np.sqrt((x + 0.14)**2 + (y - 0.18)**2 + (z - 0.24)**2) > 0.2", mat: dark}

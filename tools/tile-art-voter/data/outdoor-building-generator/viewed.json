@@ -908,5 +908,174 @@
     ],
     "viewed": true,
     "spriteHash": "e3b61c3efe7456d69382e794204ddecb1cd87fb1"
+  },
+  {
+    "itemId": "mines-headframe-timber",
+    "itemTitle": "mines-headframe-timber",
+    "artGeneratorFilePath": "tools/outdoor-building-generator/output/mines-headframe-timber",
+    "images": [
+      {
+        "file": "mines-headframe-timber/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "37b41ae09b8c5774b07cc60bf5826196d43e46a8"
+  },
+  {
+    "itemId": "mines-headframe-steel",
+    "itemTitle": "mines-headframe-steel",
+    "artGeneratorFilePath": "tools/outdoor-building-generator/output/mines-headframe-steel",
+    "images": [
+      {
+        "file": "mines-headframe-steel/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "91545bbb264f2dd2b41341583249cdacdcfff86b"
+  },
+  {
+    "itemId": "mines-ore-bin",
+    "itemTitle": "mines-ore-bin",
+    "artGeneratorFilePath": "tools/outdoor-building-generator/output/mines-ore-bin",
+    "images": [
+      {
+        "file": "mines-ore-bin/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "07980cc87e5e58d2b8a286fc76acdb0e32ce9299"
+  },
+  {
+    "itemId": "train-station-platform-shelter",
+    "itemTitle": "train-station-platform-shelter",
+    "artGeneratorFilePath": "tools/outdoor-building-generator/output/train-station-platform-shelter",
+    "images": [
+      {
+        "file": "train-station-platform-shelter/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "3a77c86637125422397e1e317066bd63753eb10a"
+  },
+  {
+    "itemId": "train-station-platform-shelter-long",
+    "itemTitle": "train-station-platform-shelter-long",
+    "artGeneratorFilePath": "tools/outdoor-building-generator/output/train-station-platform-shelter-long",
+    "images": [
+      {
+        "file": "train-station-platform-shelter-long/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "09c21e28e9218920eec665752b16fff2c9ba7c67"
+  },
+  {
+    "itemId": "train-station-signal-box",
+    "itemTitle": "train-station-signal-box",
+    "artGeneratorFilePath": "tools/outdoor-building-generator/output/train-station-signal-box",
+    "images": [
+      {
+        "file": "train-station-signal-box/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "de1c4fd13054855e020180914f5889e517496ac5"
+  },
+  {
+    "itemId": "train-station-station-house-brick",
+    "itemTitle": "train-station-station-house-brick",
+    "artGeneratorFilePath": "tools/outdoor-building-generator/output/train-station-station-house-brick",
+    "images": [
+      {
+        "file": "train-station-station-house-brick/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "4a2d2e3e6fb07103f0dcdd5c1a3417ba0ea7cef8"
+  },
+  {
+    "itemId": "train-station-station-house-clapboard",
+    "itemTitle": "train-station-station-house-clapboard",
+    "artGeneratorFilePath": "tools/outdoor-building-generator/output/train-station-station-house-clapboard",
+    "images": [
+      {
+        "file": "train-station-station-house-clapboard/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "01eb79724abd1d742267dee0ebdd0d22ad482150"
+  },
+  {
+    "itemId": "mines-office",
+    "itemTitle": "mines-office",
+    "artGeneratorFilePath": "tools/outdoor-building-generator/output/mines-office",
+    "images": [
+      {
+        "file": "mines-office/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "74d0dacee468a7b2db402a1fa67a61715a4a125f"
+  },
+  {
+    "itemId": "mines-assay-shed",
+    "itemTitle": "mines-assay-shed",
+    "artGeneratorFilePath": "tools/outdoor-building-generator/output/mines-assay-shed",
+    "images": [
+      {
+        "file": "mines-assay-shed/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "37810c184847c03e4572b4001c03ae9ae6a05a8b"
+  },
+  {
+    "itemId": "mines-change-house",
+    "itemTitle": "mines-change-house",
+    "artGeneratorFilePath": "tools/outdoor-building-generator/output/mines-change-house",
+    "images": [
+      {
+        "file": "mines-change-house/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "e9bef1ec3d64bd5ded0fae57c637e8df56532b0d"
+  },
+  {
+    "itemId": "mines-hoist-house",
+    "itemTitle": "mines-hoist-house",
+    "artGeneratorFilePath": "tools/outdoor-building-generator/output/mines-hoist-house",
+    "images": [
+      {
+        "file": "mines-hoist-house/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "31940d447cb3649ca40626d7b30ac26fbf42c572"
+  },
+  {
+    "itemId": "mines-powder-magazine",
+    "itemTitle": "mines-powder-magazine",
+    "artGeneratorFilePath": "tools/outdoor-building-generator/output/mines-powder-magazine",
+    "images": [
+      {
+        "file": "mines-powder-magazine/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "a773119a601e31f3c8f71b61ead67db5f72cd19d"
   }
 ]

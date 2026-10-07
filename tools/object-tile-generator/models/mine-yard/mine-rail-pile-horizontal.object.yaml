@@ -1,0 +1,35 @@
+# A pile of old rails and sleepers (2x1): lengths of pulled-up narrow-gauge rail, pale worn heads gone
+# rusty down the web, stacked east-west on a crib of tarred sleepers, one rail bent and sprung up at
+# its end, a couple of loose sleepers knocked askew. Collides on its footprint.
+name: mine-rail-pile-horizontal
+description: A pile of pulled-up rails stacked on tarred sleepers, one rail bent and sprung up, loose sleepers askew.
+cells: [2, 1]
+foot: [16, 14]
+box: [28, 7]
+shadow: {rx: 14, ry: 2.5, dy: -2}
+seed: 1
+render: {margin: 1, depth_jump: 0.06, inner_lines: selout, ao: {strength: 0.7, threshold: 0.3}}
+
+materials:
+  tie:  {ramp: mines-yard-tie, bands: [-0.1, 0.5]}
+  rail: {ramp: mines-yard-rail, bands: [-0.1, 0.5], priority: 2}
+  rust: {ramp: lamp_post_rust, bands: [-0.3, 0.15, 0.6]}
+
+groups:
+  ties: {k: 0.0}
+  rails: {k: 0.0, join: 0.0}
+
+parts:
+  # sleepers laid north-south under the stack, and two knocked askew
+  - {group: ties, mat: tie, box: {c: [-0.6, 0.35, 0.05], half: [0.07, 0.36, 0.05], radius: 0.01}}
+  - {group: ties, mat: tie, box: {c: [0.05, 0.35, 0.05], half: [0.07, 0.36, 0.05], radius: 0.01}}
+  - {group: ties, mat: tie, box: {c: [0.65, 0.35, 0.05], half: [0.07, 0.36, 0.05], radius: 0.01}}
+  - {group: ties, mat: tie, rot: [0, 70, 0], box: {c: [-0.66, 0.12, 0.04], half: [0.07, 0.3, 0.04], radius: 0.01}}
+  - {group: ties, mat: tie, rot: [0, -20, 0], box: {c: [0.72, 0.62, 0.04], half: [0.07, 0.28, 0.04], radius: 0.01}}
+  # rails: rusty web, pale worn head; three on the bottom course, one on top, the bent one sprung up
+  - {group: rails, mat: rust, box: {c: [-0.02, 0.1, 0.14], half: [0.78, 0.035, 0.04]}, regions: [{where: "z > 0.17", mat: rail}]}
+  - {group: rails, mat: rust, box: {c: [0.02, 0.36, 0.14], half: [0.78, 0.035, 0.04]}, regions: [{where: "z > 0.17", mat: rail}]}
+  - {group: rails, mat: rust, box: {c: [-0.03, 0.62, 0.14], half: [0.77, 0.035, 0.04]}, regions: [{where: "z > 0.17", mat: rail}]}
+  - {group: rails, mat: rust, box: {c: [-0.1, 0.23, 0.22], half: [0.72, 0.035, 0.04]}, regions: [{where: "z > 0.25", mat: rail}]}
+  - {group: rails, mat: rust, box: {c: [-0.3, 0.49, 0.22], half: [0.4, 0.035, 0.04]}, regions: [{where: "z > 0.25", mat: rail}]}
+  - {group: rails, mat: rust, cone: {a: [0.1, 0.49, 0.22], b: [0.72, 0.44, 0.4], r1: 0.04, r2: 0.04}, regions: [{where: "z > 0.24 + (x - 0.1) * 0.29", mat: rail}]}

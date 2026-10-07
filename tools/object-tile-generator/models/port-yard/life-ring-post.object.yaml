@@ -1,0 +1,41 @@
+# A quayside life-ring station (1x2): a weathered timber post on a concrete footing with a little
+# pitched hood board, the cork life ring hung on its south face, faded orange with four grimy
+# white bands, a grab line drooping round it. Collides on the post's foot.
+name: life-ring-post
+description: A weathered timber post with a faded orange-and-white life ring hung on it.
+cells: [1, 2]
+foot: [8, 29]
+box: [6, 4]
+shadow: {rx: 4, ry: 2, dy: -1}
+seed: 1
+render: {depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.8, threshold: 0.3}}
+
+materials:
+  wood:   {ramp: bench-bus-stop-wood, bands: [-0.35, 0.05, 0.55]}
+  footing: {ramp: jersey_barrier_concrete, bands: [-0.35, 0.05, 0.55]}
+  ring:   {ramp: traffic-cone-orange, bands: [-0.35, 0.05, 0.55]}
+  band:   {ramp: traffic-cone-band, bands: [-0.35, 0.05, 0.55], priority: 1.5}
+  inner:  {ramp: traffic-cone-orange, bands: [0.4, 0.9, 0.99], priority: 2}
+  line:   {ramp: haunted-depths-rope, bands: [-0.2, 0.3, 0.7], priority: 2}
+
+groups:
+  post: {k: 0.0}
+  ring: {k: 0.0, join: 0.0}
+
+parts:
+  - {name: footing, group: post, mat: footing, box: {c: [0, 0.22, 0.05], half: [0.14, 0.14, 0.05], radius: 0.02}}
+  - {name: post, group: post, mat: wood, box: {c: [0, 0.22, 0.75], half: [0.07, 0.07, 0.68], radius: 0.01},
+     regions: [{where: "np.sin(z * 23 + x * 40) > 0.85", mat: footing}]}
+  - {name: hood, group: post, mat: wood, rot: [0, 0, 0], box: {c: [0, 0.18, 1.46], half: [0.3, 0.11, 0.03], radius: 0.01}}
+  - {name: ridge, group: post, mat: wood, cone: {a: [-0.3, 0.2, 1.5], b: [0.3, 0.2, 1.5], r1: 0.04, r2: 0.04}}
+  - name: ring
+    group: ring
+    mat: ring
+    ellipsoid: {c: [0, 0.1, 0.98], r: [0.28, 0.06, 0.28]}
+    regions:
+      - {where: "np.abs(np.sin(2 * np.arctan2(z - 0.98, x) + 0.785)) < 0.3", mat: band}
+      - {where: "(x ** 2 + (z - 0.98) ** 2) < 0.03", mat: inner}
+  - {name: ring-hole, group: ring, mat: ring, op: subtract, cone: {a: [0, -0.05, 0.98], b: [0, 0.25, 0.98], r1: 0.155, r2: 0.155}}
+  - {name: line-1, group: ring, mat: line, cone: {a: [-0.24, 0.06, 0.88], b: [0, 0.03, 0.66], r1: 0.025, r2: 0.025}}
+  - {name: line-2, group: ring, mat: line, cone: {a: [0, 0.03, 0.66], b: [0.24, 0.06, 0.88], r1: 0.025, r2: 0.025}}
+  - {name: peg, group: post, mat: wood, cone: {a: [0, 0.15, 1.2], b: [0, 0.02, 1.24], r1: 0.03, r2: 0.03}}

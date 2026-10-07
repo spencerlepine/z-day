@@ -402,5 +402,42 @@ ramps:
   haunted-depths-rope:     [[52, 44, 32], [76, 64, 46], [102, 88, 64], [124, 110, 82]]        # old frayed hemp rope
   haunted-depths-husk:     [[44, 36, 32], [64, 54, 46], [86, 74, 62], [108, 96, 80]]          # dried leathery husk of a corpse
 
+  # --- mines --- (Mines area; append-only, each mines sheet adds its ramps directly under its own sub-header)
+  # --- mines: blasting (mine-blasting-props) ---
+  # --- mines: workings (mine-workings-props) ---
+  mines-workings-rail:    [[38, 38, 36], [78, 78, 76], [138, 138, 132]]                     # rail iron, the mine-floor-decals rail_iron_* tones (shade, iron, lit)
+  mines-workings-sleeper: [[42, 30, 20], [74, 54, 38], [106, 80, 56]]                       # tarred sleepers, the mine-floor-decals rail tones
+  # --- mines: camp (mine-camp-props) ---
+  mines-camp-oilcloth:  [[34, 42, 38], [48, 58, 52], [64, 76, 66], [84, 96, 82]]             # grimy bottle-green oilcloth / card-table cover
+  mines-camp-slate:     [[24, 27, 26], [33, 37, 35], [45, 50, 47], [60, 65, 61]]             # chalk-smeared slate shift board
+  mines-camp-chalk:     [[112, 110, 102], [140, 138, 128], [164, 162, 150]]                  # dusty chalk tallies and lettering
+  # --- mines: deep (mine-deep-props) ---
+  mines-deep-water:     [[10, 12, 15], [16, 19, 23], [24, 28, 33], [40, 46, 52]]             # black flooded-level water, top tone = a faint cold sheen
+  mines-deep-wet-rim:   [[18, 17, 17], [26, 24, 23], [36, 33, 31]]                           # dark wet rock / mud rim round a pool
+  mines-deep-runoff:    [[52, 30, 20], [78, 44, 26], [102, 60, 34], [124, 80, 48]]           # rusty orange ore-stained runoff
+  mines-deep-crystal:   [[46, 40, 74], [66, 62, 106], [86, 100, 136], [114, 140, 160], [156, 178, 186]]  # cold pale cyan-violet crystal glow (static art)
+  mines-deep-geode:     [[30, 28, 36], [44, 42, 52], [62, 60, 70], [82, 80, 88]]             # dark violet-grey geode rind and crystal-bearing rock
+  mines-deep-amber:     [[72, 50, 26], [100, 70, 34], [128, 94, 48], [152, 120, 68]]         # dull amber glow of shelf fungus (static art)
+  mines-deep-cap:       [[70, 66, 60], [98, 94, 84], [128, 122, 108], [156, 148, 130]]       # pallid flesh of the giant cave mushrooms
+  # --- mines: yard (mine-yard-props) ---
+  mines-yard-tailings:  [[66, 63, 56], [94, 90, 80], [122, 117, 104], [146, 140, 124]]           # pale grey-buff fine tailings sand
+  mines-yard-seep:      [[70, 46, 32], [96, 62, 40], [120, 80, 50], [140, 100, 64]]            # orange iron-oxide seep stain down the tailings
+  mines-yard-slag:      [[20, 18, 20], [34, 29, 30], [50, 43, 42], [80, 76, 84]]               # dark glassy clinker slag, faint violet-grey sheen
+  mines-yard-rail:      [[58, 58, 55], [108, 107, 102], [163, 161, 154]]                       # worn steel rail head, matches the rail-road path sheet
+  mines-yard-tie:       [[44, 37, 32], [56, 47, 41], [75, 64, 56]]                             # tarred brown sleepers, matches the rail-road path sheet
+  # --- mines: links (mine-links / mine-entrances atlases) ---
+  # --- end mines ---
+
+  # --- train station cars --- (train-cars sheet: locomotives and rolling stock; tank cars reuse cabin-iron, caboose barn-tractor, stripes power-drum-yellow, wrecks tank-wreck-char / lamp_post_rust)
+  train-loco-body:      [[32, 38, 46], [46, 54, 64], [64, 74, 84], [86, 96, 104]]             # faded slate-blue diesel locomotive paint
+  train-boxcar-paint:   [[46, 28, 30], [66, 38, 40], [88, 52, 52], [110, 70, 66]]             # weathered brown-maroon boxcar paint
+  train-passenger-steel: [[58, 60, 62], [84, 87, 88], [112, 114, 112], [140, 141, 136]]       # grimy brushed-aluminium passenger coach
+  train-passenger-band: [[44, 22, 24], [64, 32, 32], [84, 44, 42], [104, 58, 52]]             # oxblood window band of the coach livery
+  train-bogie:          [[28, 26, 24], [42, 38, 34], [58, 52, 45], [78, 70, 60]]              # greasy rust-dark bogie and underframe iron
+
+  # --- train station props --- (train-props sheet: signals, crossings, platform furniture, track-side junk; ties reuse telephone-pole-creosote, rails lamp_post_rust / chain-link-steel, arms fire-hydrant-red / traffic-cone-band)
+  train-coal:           [[16, 17, 20], [26, 27, 31], [38, 39, 44], [58, 60, 66]]              # glossy black lump coal with a cold blue-grey sheen
+  train-lens-green:     [[26, 38, 34], [36, 54, 46], [50, 72, 60], [70, 94, 78]]              # dead, dust-filmed green signal lens
+
 singles:
   moss:          [70, 78, 52]

@@ -1,0 +1,47 @@
+# The ore sample shelf (2x1): a low open-topped pine shelf in the assay office against the north wall,
+# its two boards lined with numbered ore samples — rust-veined iron ore, grey country rock and pale
+# silver-veined lumps — a burlap sample sack slumped at the east end.
+# Collides on its footprint.
+name: mine-ore-sample-shelf-horizontal
+description: A low open pine shelf lined with ore samples, iron-stained, grey and silver-veined, a sample sack at one end.
+cells: [2, 1]
+foot: [16, 15]
+box: [28, 7]
+shadow: {rx: 13, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  wood:   {ramp: cabin-pine, bands: [-0.3, 0.2, 0.7]}
+  back:   {ramp: cabin-pine, bands: [-0.6, -0.1, 0.4]}
+  ore:    {ramp: mine-ore, bands: [-0.6, -0.1, 0.4]}
+  rock:   {ramp: stone, bands: [-0.6, -0.1, 0.4]}
+  silver: {ramp: haunted-depths-silver, bands: [-0.6, -0.1, 0.4]}
+  label:  {ramp: sign-trailhead-paper, bands: [-0.3, 0.2, 0.7], priority: 2}
+  sack:   {ramp: cabin-burlap, bands: [-0.3, 0.2, 0.7]}
+
+groups:
+  shelf: {k: 0.0}
+  s0: {k: 0.02, join: 0.0}
+  s1: {k: 0.02, join: 0.0}
+
+parts:
+  - {group: shelf, mat: back, box: {c: [0, 0.42, 0.33], half: [0.84, 0.02, 0.32]}}
+  - {group: shelf, mat: wood, box: {c: [-0.82, 0.27, 0.27], half: [0.035, 0.16, 0.27]}}
+  - {group: shelf, mat: wood, box: {c: [0.82, 0.27, 0.27], half: [0.035, 0.16, 0.27]}}
+  - {group: shelf, mat: wood, box: {c: [0, 0.27, 0.06], half: [0.8, 0.15, 0.025]}}
+  - {group: shelf, mat: wood, box: {c: [0, 0.27, 0.5], half: [0.86, 0.17, 0.025]}}
+  - {group: s0, mat: ore, ellipsoid: {c: [-0.66, 0.27, 0.584], r: [0.09, 0.075, 0.062]}, noise: {amp: 0.005, freq: 10, seed: 0}}
+  - {group: s0, mat: rock, ellipsoid: {c: [-0.44, 0.27, 0.585], r: [0.09, 0.075, 0.063]}, noise: {amp: 0.005, freq: 10, seed: 1}}
+  - {group: s0, mat: silver, ellipsoid: {c: [-0.22, 0.27, 0.590], r: [0.09, 0.075, 0.068]}, noise: {amp: 0.005, freq: 10, seed: 2}}
+  - {group: s0, mat: ore, ellipsoid: {c: [0.0, 0.27, 0.598], r: [0.09, 0.075, 0.076]}, noise: {amp: 0.005, freq: 10, seed: 3}}
+  - {group: s0, mat: silver, ellipsoid: {c: [0.22, 0.27, 0.586], r: [0.09, 0.075, 0.064]}, noise: {amp: 0.005, freq: 10, seed: 4}}
+  - {group: s0, mat: rock, ellipsoid: {c: [0.44, 0.27, 0.588], r: [0.09, 0.075, 0.066]}, noise: {amp: 0.005, freq: 10, seed: 5}}
+  - {group: s0, mat: ore, ellipsoid: {c: [0.66, 0.27, 0.584], r: [0.09, 0.075, 0.062]}, noise: {amp: 0.005, freq: 10, seed: 6}}
+  - {group: s1, mat: silver, ellipsoid: {c: [-0.66, 0.27, 0.161], r: [0.09, 0.075, 0.079]}, noise: {amp: 0.005, freq: 10, seed: 7}}
+  - {group: s1, mat: ore, ellipsoid: {c: [-0.44, 0.27, 0.158], r: [0.09, 0.075, 0.076]}, noise: {amp: 0.005, freq: 10, seed: 8}}
+  - {group: s1, mat: silver, ellipsoid: {c: [-0.22, 0.27, 0.146], r: [0.09, 0.075, 0.064]}, noise: {amp: 0.005, freq: 10, seed: 9}}
+  - {group: s1, mat: rock, ellipsoid: {c: [0.0, 0.27, 0.155], r: [0.09, 0.075, 0.073]}, noise: {amp: 0.005, freq: 10, seed: 10}}
+  - {group: s1, mat: ore, ellipsoid: {c: [0.22, 0.27, 0.159], r: [0.09, 0.075, 0.077]}, noise: {amp: 0.005, freq: 10, seed: 11}}
+  # a burlap sample sack slumped on the bottom shelf
+  - {group: s1, mat: sack, ellipsoid: {c: [0.56, 0.27, 0.19], r: [0.16, 0.12, 0.12]}, noise: {amp: 0.015, freq: 9}}

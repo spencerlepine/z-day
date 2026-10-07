@@ -1,0 +1,47 @@
+# Scattered dynamite (1x1): three loose red sticks of dynamite rolled apart on the tunnel floor, one
+# snapped in two with its dark powder spilled between the halves; each stick its own instance, so each
+# keeps its outline. Walked over (`box: null`).
+name: mine-dynamite-sticks-scattered-variation-2
+description: Three loose red dynamite sticks on the floor, one snapped in two with its powder spilled. Walkable.
+cells: [1, 1]
+seed: 1
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+materials:
+  stick:  {ramp: mine-dynamite, bands: [-0.3, 0.15, 0.6]}
+  stick2: {ramp: mine-dynamite, bands: [-0.5, -0.05, 0.45]}
+  inside: {ramp: campfire-ash, bands: [-0.3, 0.2, 0.7], priority: 2}
+  powder: {ramp: campfire-char, bands: [-0.6, -0.2, 0.3]}
+
+instances:
+  - foot: [8, 12.9]
+    box: null
+    shadow: null
+    groups: {p: {k: 0.03}}
+    parts:
+      - {group: p, mat: powder, ellipsoid: {c: [-0.02, 0.4, 0.0], r: [0.12, 0.07, 0.025]}}
+      - {group: p, mat: powder, ellipsoid: {c: [0.1, 0.36, 0.0], r: [0.07, 0.05, 0.02]}}
+  - foot: [8, 13.0]
+    box: null
+    shadow: null
+    groups: {p: {k: 0.0}}
+    parts:
+      - {group: p, mat: stick2, cone: {a: [0.06, 0.8, 0.04], b: [0.36, 0.74, 0.04], r1: 0.042, r2: 0.042}}
+  - foot: [8, 13.01]
+    box: null
+    shadow: null
+    groups: {p: {k: 0.0}}
+    parts:
+      - {group: p, mat: stick, cone: {a: [-0.4, 0.38, 0.04], b: [-0.2, 0.46, 0.04], r1: 0.042, r2: 0.042}, regions: [{where: "x > -0.22", mat: inside}]}
+  - foot: [8, 13.02]
+    box: null
+    shadow: null
+    groups: {p: {k: 0.0}}
+    parts:
+      - {group: p, mat: stick, cone: {a: [0.16, 0.38, 0.04], b: [0.36, 0.5, 0.04], r1: 0.042, r2: 0.042}, regions: [{where: "x < 0.18", mat: inside}]}
+  - foot: [8, 13.03]
+    box: null
+    shadow: null
+    groups: {p: {k: 0.0}}
+    parts:
+      - {group: p, mat: stick2, cone: {a: [-0.3, 0.02, 0.04], b: [-0.02, 0.1, 0.04], r1: 0.042, r2: 0.042}}

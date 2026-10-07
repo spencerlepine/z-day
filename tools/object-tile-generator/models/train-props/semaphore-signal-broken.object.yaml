@@ -1,0 +1,56 @@
+# Railway semaphore signal (1x3), broken: semaphore-signal-stop's mast buckled at mid-height, the
+# upper half kinked over to the north-east, the arm hanging straight down off its pivot and the
+# spectacle lenses smashed out of their plate. Same footing, foot and collider as the standing ones.
+name: semaphore-signal-broken
+description: A railway semaphore signal with its mast buckled over, the red-and-white arm hanging dead from its pivot.
+cells: [1, 3]
+foot: [6, 45]
+box: [6, 4]
+shadow: {rx: 4.5, ry: 2}
+seed: 1
+render: {depth_jump: 0.25, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  pad:   {ramp: jersey_barrier_concrete}
+  mast:  {ramp: lamp_post_iron, bands: [-0.35, 0.05, 0.55]}
+  rust:  {ramp: lamp_post_rust, bands: [-0.35, 0.05, 0.55], priority: 1.2}
+  rung:  {ramp: chain-link-steel, bands: [-0.35, 0.05, 0.55], priority: 1.5}
+  red:   {ramp: fire-hydrant-red, bands: [-0.95, -0.8, 0.3]}
+  white: {ramp: traffic-cone-band, bands: [-0.95, -0.8, 0.3], priority: 1.5}
+  black: {ramp: iron-fence-paint, bands: [-0.3, 0.2, 0.7]}
+
+groups:
+  base: {k: 0.0}
+  mast: {k: 0.03, join: 0.0}
+  ladder: {k: 0.0, join: 0.0}
+  arm: {k: 0.0, join: 0.0}
+
+parts:
+  - {name: footing, group: base, mat: pad, box: {c: [0, 0, 0.06], half: [0.16, 0.16, 0.06], radius: 0.01}}
+  - {name: mast-low, group: mast, mat: mast, cone: {a: [0, 0, 0.1], b: [0, 0, 1.5], r1: 0.075, r2: 0.066}, regions: [{where: "z > 1.32", mat: rust}]}
+  - {name: mast-high, group: mast, mat: mast, cone: {a: [0, 0, 1.5], b: [0.3, 0.85, 2.45], r1: 0.066, r2: 0.055}, regions: [{where: "z < 1.7", mat: rust}]}
+  - {name: cap, group: mast, mat: black, cone: {a: [0.3, 0.85, 2.45], b: [0.34, 0.95, 2.57], r1: 0.065, r2: 0.025}}
+  # the ladder runs up to the kink, its rails torn off above it
+  - {name: rail-w, group: ladder, mat: rung, box: {c: [-0.1, -0.13, 0.75], half: [0.025, 0.02, 0.65]}}
+  - {name: rail-e, group: ladder, mat: rung, box: {c: [0.1, -0.13, 0.75], half: [0.025, 0.02, 0.65]}}
+  - {name: rail-bent, group: ladder, mat: rung, cone: {a: [0.1, -0.13, 1.4], b: [0.3, -0.1, 1.62], r1: 0.025, r2: 0.025}}
+  - {group: ladder, mat: rung, box: {c: [0, -0.13, 0.35], half: [0.1, 0.02, 0.03]}}
+  - {group: ladder, mat: rung, box: {c: [0, -0.13, 0.60], half: [0.1, 0.02, 0.03]}}
+  - {group: ladder, mat: rung, box: {c: [0, -0.13, 0.85], half: [0.1, 0.02, 0.03]}}
+  - {group: ladder, mat: rung, box: {c: [0, -0.13, 1.10], half: [0.1, 0.02, 0.03]}}
+  # the arm hanging dead below its pivot, the empty spectacle frame beside it
+  - {name: boss, group: arm, mat: black, ellipsoid: {c: [0.26, 0.68, 2.28], r: [0.06, 0.04, 0.06]}}
+  - name: arm
+    group: arm
+    mat: red
+    rot: [0, 0, 8]
+    box: {c: [0.33, 0.64, 2.01], half: [0.085, 0.025, 0.25], radius: 0.01}
+    regions:
+      - {where: "(z > 1.82) & (z < 1.94)", mat: white}
+  - name: spectacle
+    group: arm
+    mat: black
+    rot: [20, 0, 0]
+    box: {c: [0.1, 0.66, 2.24], half: [0.08, 0.02, 0.16], radius: 0.01}
+  - {group: arm, mat: black, op: subtract, box: {c: [0.1, 0.66, 2.32], half: [0.045, 0.1, 0.035]}}
+  - {group: arm, mat: black, op: subtract, box: {c: [0.08, 0.66, 2.16], half: [0.045, 0.1, 0.035]}}

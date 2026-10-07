@@ -1,0 +1,15 @@
+# baggage-cart-horizontal turned to run north-south (1x2), tow handle to the north: the loaded wagon
+# turned 90 about the pivot that brings its middle to the middle of the 1x2 footprint, shortened a
+# touch to fit the column. Collides on its footprint.
+name: baggage-cart-vertical
+description: A four-wheel station baggage wagon standing north-south, loaded with a steamer trunk and suitcases.
+cells: [1, 2]
+
+instances:
+  - include: baggage-cart-horizontal.object.yaml
+    foot: [8, 30]
+    turn: 90
+    pivot: [-0.26, 0.58]
+    stretch: [0.9, 1, 1]
+    box: [11, 16]
+    shadow: {rx: 5, ry: 8, dy: -8}

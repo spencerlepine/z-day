@@ -1,0 +1,31 @@
+# The dock leveler (2x1): the hinged steel diamond-plate ramp set flush into the floor at a loading
+# door, hazard-striped yellow-and-black toe edges, a lip hinged along the south edge. Walked over
+# (`box: null`, ground decor). Port transit sheds, warehouse docks, cold storage.
+name: dock-leveler
+description: A steel diamond-plate dock leveler flush in the floor, hazard-striped edges and a hinged lip.
+cells: [2, 1]
+foot: [16, 15]
+box: null
+shadow: null
+seed: 1
+render: {margin: 1, depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  plate:  {ramp: payphone-steel, bands: [-0.9, -0.6, -0.2]}
+  tread:  {ramp: payphone-steel, bands: [0.2, 0.6, 0.95], priority: 2}
+  yellow: {ramp: power-drum-yellow, bands: [-0.9, -0.6, -0.2], priority: 3}
+  black:  {ramp: tank-wreck-char, bands: [0.2, 0.6, 0.95], priority: 3}
+  hinge:  {ramp: cabin-iron, bands: [-0.3, 0.2, 0.7], priority: 4}
+
+groups:
+  plate: {k: 0.0}
+
+parts:
+  - group: plate
+    mat: plate
+    box: {c: [0, 0.75, 0.012], half: [0.9, 0.68, 0.012]}
+    regions:
+      - {where: "((np.floor(x * 14.0) + np.floor(y * 14.0)) % 3 == 0)", mat: tread}
+      - {where: "((abs(x) > 0.78) | (y < 0.22)) & (np.floor((x + y) * 5.0) % 2 == 0)", mat: yellow}
+      - {where: "((abs(x) > 0.78) | (y < 0.22)) & (np.floor((x + y) * 5.0) % 2 == 1)", mat: black}
+      - {where: "abs(y - 0.25) < 0.025", mat: hinge}

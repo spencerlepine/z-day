@@ -1,0 +1,40 @@
+# A tall quay flood-light mast (1x3, the medium-tree footprint): a tapered galvanized steel pole on
+# a concrete footing with its cable box, topped by a headframe carrying three boxy flood-light
+# housings tipped down at the quay, their glass grimy and dead. Base model for the -bent / -broken
+# variants. Collides on the footing.
+name: quay-floodlight-mast
+description: A tall galvanized flood-light mast on the quay, three dead flood lamps on its headframe.
+cells: [1, 3]
+foot: [8, 45]
+box: [6, 4]
+shadow: {rx: 4.5, ry: 2}
+seed: 1
+render: {depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.8, threshold: 0.3}}
+
+materials:
+  steel:   {ramp: chain-link-steel, bands: [-0.35, 0.05, 0.55]}
+  rust:    {ramp: lamp_post_rust, bands: [-0.1, 0.35, 0.75], priority: 1.5}
+  footing: {ramp: jersey_barrier_concrete, bands: [-0.35, 0.05, 0.55]}
+  housing: {ramp: iron-fence-paint, bands: [-0.35, 0.05, 0.55]}
+  glass:   {ramp: lamp_post_glass, bands: [-0.5, -0.1, 0.4], priority: 2}
+
+groups:
+  pole: {k: 0.03}
+  head: {k: 0.0, join: 0.0}
+  lamps: {k: 0.0, join: 0.0}
+
+parts:
+  - {name: footing, group: pole, mat: footing, box: {c: [0, 0.2, 0.09], half: [0.18, 0.18, 0.09], radius: 0.02}}
+  - {name: pole, group: pole, mat: steel, cone: {a: [0, 0.2, 0.18], b: [0, 0.2, 2.6], r1: 0.085, r2: 0.055},
+     regions: [{where: "(z < 0.45) | ((z > 1.6) & (z < 1.66))", mat: rust}, {where: "(np.sin(z * 7.0) > 0.92) & (x > 0)", mat: rust}]}
+  - {name: cable-box, group: pole, mat: housing, box: {c: [0, 0.09, 0.62], half: [0.07, 0.04, 0.1], radius: 0.01}}
+  # headframe: a cross arm on a collar
+  - {name: collar, group: head, mat: steel, ellipsoid: {c: [0, 0.2, 2.62], r: [0.08, 0.08, 0.06]}}
+  - {name: arm, group: head, mat: steel, box: {c: [0, 0.2, 2.68], half: [0.38, 0.035, 0.03]}, regions: [{where: "abs(x) > 0.3", mat: rust}]}
+  # three flood housings tipped down toward the south, their glass faces
+  - {name: lamp-west, group: lamps, mat: housing, rot: [0, 0, 18], box: {c: [-0.29, 0.18, 2.86], half: [0.08, 0.07, 0.11], radius: 0.015}}
+  - {name: lamp-mid, group: lamps, mat: housing, rot: [0, 0, 18], box: {c: [0, 0.18, 2.86], half: [0.08, 0.07, 0.11], radius: 0.015}}
+  - {name: lamp-east, group: lamps, mat: housing, rot: [0, 0, 18], box: {c: [0.29, 0.18, 2.86], half: [0.08, 0.07, 0.11], radius: 0.015}}
+  - {name: glass-west, group: lamps, mat: glass, rot: [0, 0, 18], box: {c: [-0.29, 0.105, 2.84], half: [0.065, 0.012, 0.085]}}
+  - {name: glass-mid, group: lamps, mat: glass, rot: [0, 0, 18], box: {c: [0, 0.105, 2.84], half: [0.065, 0.012, 0.085]}}
+  - {name: glass-east, group: lamps, mat: glass, rot: [0, 0, 18], box: {c: [0.29, 0.105, 2.84], half: [0.065, 0.012, 0.085]}}

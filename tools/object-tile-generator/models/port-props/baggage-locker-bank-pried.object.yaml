@@ -1,0 +1,58 @@
+# The baggage locker bank pried open (2x2): baggage-locker-bank looted — four doors crowbarred and hanging
+# open on the dark cubbies, the rest still locked, a seized suitcase dropped on the floor and a
+# customs form beside it. Same footprint and collider.
+name: baggage-locker-bank-pried
+description: A navy steel bank of small baggage lockers crowbarred, four doors hanging open on empty cubbies, a suitcase dropped on the floor.
+cells: [2, 2]
+foot: [16, 30]
+box: [28, 9]
+shadow: {rx: 13, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  shell:   {ramp: dumpster-blue, bands: [-0.6, -0.2, 0.3]}
+  seam:    {ramp: dumpster-blue, bands: [0.9, 1.2, 1.5], priority: 2}
+  lock:    {ramp: payphone-steel, bands: [-0.5, 0.0, 0.5], priority: 3}
+  tag:     {ramp: house-enamel, bands: [-0.4, 0.1, 0.6], priority: 3}
+  dark:    {ramp: oil_slick, bands: [0.9, 0.95, 0.99], priority: 3}
+  luggage: {ramp: lab-suitcase-tan, bands: [-0.5, -0.1, 0.4]}
+  paper:   {ramp: sign-trailhead-paper, bands: [-0.9, -0.6, -0.2], priority: 3}
+
+groups:
+  floor: {k: 0.0}
+  body: {k: 0.0, join: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  - group: body
+    mat: shell
+    box: {c: [0, 0.4, 0.82], half: [0.86, 0.2, 0.82], radius: 0.015}
+    regions:
+      - {where: "(y < 0.22) & ((np.abs(((x + 0.86) % 0.43) - 0.215) > 0.195) | (np.abs(((z - 0.06) % 0.5) - 0.25) > 0.235))", mat: seam}
+      - {where: "(y < 0.22) & (abs(x - -0.645) < 0.18) & (abs(z - 1.31) < 0.21)", mat: dark}
+      - {where: "(y < 0.22) & (abs(x - -0.215) < 0.18) & (abs(z - 0.81) < 0.21)", mat: dark}
+      - {where: "(y < 0.22) & (abs(x - 0.215) < 0.18) & (abs(z - 1.31) < 0.21)", mat: dark}
+      - {where: "(y < 0.22) & (abs(x - 0.645) < 0.18) & (abs(z - 0.31) < 0.21)", mat: dark}
+  - {group: bits, mat: lock, box: {c: [-0.525, 0.19, 0.39], half: [0.025, 0.012, 0.035]}}
+  - {group: bits, mat: tag, box: {c: [-0.705, 0.19, 0.43], half: [0.06, 0.01, 0.025]}}
+  - {group: bits, mat: lock, box: {c: [-0.525, 0.19, 0.89], half: [0.025, 0.012, 0.035]}}
+  - {group: bits, mat: tag, box: {c: [-0.705, 0.19, 0.93], half: [0.06, 0.01, 0.025]}}
+  - {group: bits, mat: shell, rot: [0, -55, 0], box: {c: [-0.385, 0.08, 1.31], half: [0.17, 0.012, 0.2]}}
+  - {group: bits, mat: lock, box: {c: [-0.095, 0.19, 0.39], half: [0.025, 0.012, 0.035]}}
+  - {group: bits, mat: tag, box: {c: [-0.275, 0.19, 0.43], half: [0.06, 0.01, 0.025]}}
+  - {group: bits, mat: shell, rot: [0, -55, 0], box: {c: [0.045, 0.08, 0.81], half: [0.17, 0.012, 0.2]}}
+  - {group: bits, mat: lock, box: {c: [-0.095, 0.19, 1.39], half: [0.025, 0.012, 0.035]}}
+  - {group: bits, mat: tag, box: {c: [-0.275, 0.19, 1.43], half: [0.06, 0.01, 0.025]}}
+  - {group: bits, mat: lock, box: {c: [0.335, 0.19, 0.39], half: [0.025, 0.012, 0.035]}}
+  - {group: bits, mat: tag, box: {c: [0.155, 0.19, 0.43], half: [0.06, 0.01, 0.025]}}
+  - {group: bits, mat: lock, box: {c: [0.335, 0.19, 0.89], half: [0.025, 0.012, 0.035]}}
+  - {group: bits, mat: tag, box: {c: [0.155, 0.19, 0.93], half: [0.06, 0.01, 0.025]}}
+  - {group: bits, mat: shell, rot: [0, -55, 0], box: {c: [0.475, 0.08, 1.31], half: [0.17, 0.012, 0.2]}}
+  - {group: bits, mat: shell, rot: [0, 55, 0], box: {c: [0.385, 0.08, 0.31], half: [0.17, 0.012, 0.2]}}
+  - {group: bits, mat: lock, box: {c: [0.765, 0.19, 0.89], half: [0.025, 0.012, 0.035]}}
+  - {group: bits, mat: tag, box: {c: [0.585, 0.19, 0.93], half: [0.06, 0.01, 0.025]}}
+  - {group: bits, mat: lock, box: {c: [0.765, 0.19, 1.39], half: [0.025, 0.012, 0.035]}}
+  - {group: bits, mat: tag, box: {c: [0.585, 0.19, 1.43], half: [0.06, 0.01, 0.025]}}
+  - {group: floor, mat: luggage, rot: [0, 15, 0], box: {c: [-0.3, 0.12, 0.08], half: [0.2, 0.08, 0.08], radius: 0.02}}
+  - {group: floor, mat: paper, rot: [0, -25, 0], box: {c: [0.4, 0.1, 0.006], half: [0.09, 0.05, 0.006]}}

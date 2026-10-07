@@ -1,0 +1,53 @@
+# A large silver-vein rock (2x2): a great block of dark country rock broken off the face, stood on
+# its end against a smaller one, its split face shot through with a forked tarnished silver vein,
+# wire-silver nubs along it and a few silver-bearing chips at its foot. Collides on its footprint.
+name: mine-silver-vein-rock-large
+description: A great block of dark rock broken off the face, its split face shot through with a forked silver vein.
+cells: [2, 2]
+foot: [16, 29]
+box: [26, 12]
+shadow: {rx: 14, ry: 3.5, dy: -4}
+seed: 3
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.7, threshold: 0.3}}
+
+materials:
+  rock:   {ramp: haunted-depths-rock, bands: [-0.3, 0.15, 0.6]}
+  rock2:  {ramp: stone_dark, bands: [-0.3, 0.15, 0.6]}
+  silver: {ramp: haunted-depths-silver, bands: [-0.4, 0.1, 0.55], priority: 2}
+
+groups:
+  block: {k: 0.04}
+  side: {k: 0.03, join: 0.0}
+  nub: {k: 0.0, join: 0.0}
+  chips: {k: 0.0, join: 0.0}
+
+parts:
+  # the big block, its broad split face toward the camera
+  - group: block
+    mat: rock
+    rot: [-6, 14, 5]
+    box: {c: [-0.12, 0.62, 0.44], half: [0.5, 0.32, 0.42], radius: 0.08}
+    noise: {amp: 0.055, freq: 3.5, seed: 7}
+    regions:
+      - {where: "abs(z - 0.5 - 0.55 * x + 0.04 * np.sin(z * 14)) < 0.04", mat: silver}
+      - {where: "(x > -0.2) & (abs(z - 0.42 + 0.7 * (x + 0.2)) < 0.03)", mat: silver}
+      - {where: "abs(z - 0.8 + 0.2 * x) < 0.02", mat: silver}
+  - group: block
+    mat: rock2
+    rot: [12, -16, 6]
+    ellipsoid: {c: [-0.26, 0.72, 0.9], r: [0.34, 0.26, 0.16]}
+    noise: {amp: 0.04, freq: 5, seed: 8}
+  # the smaller rock it leans on, east
+  - group: side
+    mat: rock2
+    rot: [-10, -25, 10]
+    ellipsoid: {c: [0.6, 0.42, 0.24], r: [0.28, 0.24, 0.26]}
+    noise: {amp: 0.045, freq: 5, seed: 9}
+    regions:
+      - {where: "abs(z - 0.28 - 0.4 * (x - 0.6)) < 0.03", mat: silver}
+  - {group: nub, mat: silver, ellipsoid: {c: [0.1, 0.24, 0.56], r: [0.055, 0.045, 0.05]}, noise: {amp: 0.01, freq: 14}}
+  - {group: nub, mat: silver, ellipsoid: {c: [-0.42, 0.25, 0.28], r: [0.05, 0.04, 0.045]}, noise: {amp: 0.01, freq: 14}}
+  - {group: nub, mat: silver, ellipsoid: {c: [0.3, 0.26, 0.24], r: [0.045, 0.04, 0.04]}, noise: {amp: 0.01, freq: 14}}
+  - scatter: {count: 4, within: {c: [0.1, 0.06, 0.02], r: [0.5, 0.1, 0.04]}, shell: 0.2, size: [0.03, 0.045], squash: [1, 1, 0.7], zmin: 0, seed: 11}
+    group: chips
+    mat: silver

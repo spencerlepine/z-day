@@ -1,0 +1,33 @@
+# The first-aid stretcher box (1x1): the mine's wooden first-aid cabinet stood on the floor against
+# the wall by the shaft station, pale scrubbed pine with a painted red cross on its door, a hasp and
+# a rope carrying handle on top. A prop, not a container. Collides on its footprint. Base for
+# mine-first-aid-box-opened.
+name: mine-first-aid-box
+description: A pale wooden first-aid box stood against the wall, a red cross painted on its shut door.
+cells: [1, 1]
+foot: [8, 15]
+box: [12, 5]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  wood:   {ramp: farmhouse-pine, bands: [-0.3, 0.2, 0.7]}
+  seam:   {ramp: farm-fence-stake, bands: [9, 9, 9], priority: 2}
+  cross:  {ramp: command-stamp, bands: [-0.3, 0.3]}
+  iron:   {ramp: cabin-iron, bands: [-0.5, 0.0, 0.5], priority: 3}
+  rope:   {ramp: cabin-burlap, bands: [-0.3, 0.2, 0.7], priority: 3}
+
+groups:
+  body: {k: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  - group: body
+    mat: wood
+    box: {c: [0, 0.34, 0.27], half: [0.34, 0.15, 0.27], radius: 0.015}
+    regions:
+      - {where: "(y < 0.2) & (((abs(x) < 0.06) & (abs(z - 0.3) < 0.17)) | ((abs(x) < 0.19) & (abs(z - 0.3) < 0.055)))", mat: cross}
+      - {where: "(y < 0.2) & ((abs(abs(x) - 0.3) < 0.015) | (abs(z - 0.04) < 0.015) | (abs(z - 0.5) < 0.015))", mat: seam}
+  - {group: bits, mat: iron, box: {c: [0.26, 0.18, 0.3], half: [0.02, 0.012, 0.05]}}
+  - {group: bits, mat: rope, cone: {a: [-0.12, 0.34, 0.55], b: [0.12, 0.34, 0.55], r1: 0.025, r2: 0.025}}

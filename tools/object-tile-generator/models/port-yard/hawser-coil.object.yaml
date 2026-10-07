@@ -1,0 +1,52 @@
+# A heavy ship's hawser flaked down in a big coil on the quay (2x2): much thicker and wider than
+# dock-props' rope-coil, three tiers of fat tarred-manila turns (the turns are a radial groove
+# region), a dark eye in the middle, the end dragged off east. Footprint =
+# the bottom row; collides on the coil.
+name: hawser-coil
+description: A heavy tarred hawser flaked down in a big coil on the quay, the end dragged off.
+cells: [2, 2]
+foot: [16, 30]
+box: [24, 11]
+shadow: {rx: 12, ry: 5, dy: -5}
+seed: 1
+render: {depth_jump: 0.06, inner_lines: selout, ao: {strength: 0.9, threshold: 0.3}}
+
+materials:
+  rope: {ramp: haunted-depths-rope, bands: [-0.55, -0.15, 0.4]}
+  groove: {ramp: haunted-depths-rope, bands: [0.6, 0.97, 0.99], priority: 2}
+  eye:  {ramp: grave-pit, bands: [0.2, 0.7]}
+
+groups:
+  coil: {k: 0.015}
+  tail: {k: 0.02, join: 0.0}
+
+parts:
+  - name: tier-1
+    group: coil
+    mat: rope
+    ellipsoid: {c: [0, 0.62, 0.08], r: [0.7, 0.62, 0.09]}
+    noise: {amp: 0.01, freq: 16}
+    regions:
+      - {where: "np.abs(np.sqrt(x ** 2 + (y - 0.62) ** 2) % 0.11 - 0.055) < 0.012", mat: groove}
+  - name: tier-2
+    group: coil
+    mat: rope
+    ellipsoid: {c: [0.01, 0.62, 0.2], r: [0.58, 0.51, 0.085]}
+    noise: {amp: 0.01, freq: 16, seed: 2}
+    regions:
+      - {where: "np.abs(np.sqrt(x ** 2 + (y - 0.62) ** 2) % 0.11 - 0.055) < 0.012", mat: groove}
+  - name: tier-3
+    group: coil
+    mat: rope
+    ellipsoid: {c: [0.0, 0.62, 0.32], r: [0.45, 0.4, 0.08]}
+    noise: {amp: 0.01, freq: 16, seed: 3}
+    regions:
+      - {where: "np.abs(np.sqrt(x ** 2 + (y - 0.62) ** 2) % 0.11 - 0.055) < 0.012", mat: groove}
+      - {where: "(x ** 2 + (y - 0.62) ** 2) < 0.06", mat: eye}
+  - {name: eye, group: coil, mat: eye, op: subtract, ellipsoid: {c: [0, 0.62, 0.36], r: [0.22, 0.2, 0.2]}}
+  # the end, dragged off east over the quay
+  - {name: tail-1, group: tail, mat: rope, cone: {a: [0.42, 0.3, 0.18], b: [0.62, 0.18, 0.07], r1: 0.075, r2: 0.075},
+     regions: [{where: "np.sin((x - z) * 55) > 0.5", mat: groove}]}
+  - {name: tail-2, group: tail, mat: rope, cone: {a: [0.62, 0.18, 0.07], b: [0.88, 0.12, 0.07], r1: 0.075, r2: 0.07},
+     regions: [{where: "np.sin(x * 55) > 0.5", mat: groove}]}
+  - {name: whipping, group: tail, mat: groove, ellipsoid: {c: [0.9, 0.12, 0.07], r: [0.04, 0.07, 0.07]}}

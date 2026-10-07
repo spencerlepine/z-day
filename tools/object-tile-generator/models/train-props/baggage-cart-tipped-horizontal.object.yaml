@@ -1,0 +1,82 @@
+# baggage-cart-horizontal (2x1) knocked over: the wagon lies upside down on its bed, iron underframe and
+# four spoked wheels in the air, its end rails and tow handle crushed under it. The luggage has spilt
+# south across the platform: the steamer trunk burst open with its lid flopped off, the suitcases
+# flung down. Only the wagon collides; the spilt cases are walked over.
+name: baggage-cart-tipped-horizontal
+description: A station baggage wagon knocked over upside down, wheels in the air, the trunk and suitcases spilt across the platform.
+cells: [2, 1]
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  deck:  {ramp: farm-fence-plank, bands: [-0.3, 0.2, 0.7]}
+  iron:  {ramp: cabin-iron, bands: [-0.3, 0.2, 0.7], priority: 2}
+  trunk: {ramp: lab-trunk, bands: [-0.3, 0.2, 0.7]}
+  band:  {ramp: church-brass, bands: [-0.3, 0.2, 0.7], priority: 2}
+  tan:   {ramp: lab-suitcase-tan, bands: [-0.3, 0.2, 0.7]}
+  red:   {ramp: motel-luggage, bands: [-0.3, 0.2, 0.7]}
+  lining: {ramp: haunted-crypt-lining, bands: [-0.3, 0.2]}
+  cloth: {ramp: house-bedding, bands: [-0.3, 0.2, 0.7]}
+
+instances:
+  # the wagon, rolled over onto its bed (180 about its long axis, lifted back onto the floor)
+  - foot: [16, 12]
+    box: [28, 6]
+    shadow: {rx: 14, ry: 2.5, dy: -3}
+    seed: 1
+    tilt: [0, 180]
+    pivot: [0, 0.32]
+    sink: -0.37
+    groups:
+      wheels: {k: 0.0}
+      cart: {k: 0.0, join: 0.0}
+      rails: {k: 0.0, join: 0.0}
+    parts:
+      # spoked iron wheels (discs side-on to the camera), the north pair half hidden under the bed
+      - {group: wheels, mat: iron, cone: {a: [-0.55, 0.05, 0.15], b: [-0.55, 0.09, 0.15], r1: 0.15, r2: 0.15}}
+      - {group: wheels, mat: iron, cone: {a: [0.55, 0.05, 0.15], b: [0.55, 0.09, 0.15], r1: 0.15, r2: 0.15}}
+      - {group: wheels, mat: iron, cone: {a: [-0.55, 0.55, 0.15], b: [-0.55, 0.59, 0.15], r1: 0.15, r2: 0.15}}
+      - {group: wheels, mat: iron, cone: {a: [0.55, 0.55, 0.15], b: [0.55, 0.59, 0.15], r1: 0.15, r2: 0.15}}
+      # iron frame and the plank bed, dark seams between planks
+      # (the underframe here is two side beams and the axles, so the plank bed shows between them)
+      - {group: cart, mat: iron, box: {c: [0, 0.12, 0.27], half: [0.8, 0.035, 0.04]}}
+      - {group: cart, mat: iron, box: {c: [0, 0.52, 0.27], half: [0.8, 0.035, 0.04]}}
+      - {group: cart, mat: iron, cone: {a: [-0.55, 0.07, 0.15], b: [-0.55, 0.57, 0.15], r1: 0.03, r2: 0.03}}
+      - {group: cart, mat: iron, cone: {a: [0.55, 0.07, 0.15], b: [0.55, 0.57, 0.15], r1: 0.03, r2: 0.03}}
+      - {group: cart, mat: iron, box: {c: [-0.55, 0.32, 0.24], half: [0.04, 0.22, 0.04]}}
+      - {group: cart, mat: iron, box: {c: [0.55, 0.32, 0.24], half: [0.04, 0.22, 0.04]}}
+      - group: cart
+        mat: deck
+        box: {c: [0, 0.32, 0.33], half: [0.82, 0.28, 0.03], radius: 0.01}
+        regions:
+          - {where: "(x + 10.0) % 0.27 < 0.04", mat: iron}
+      # low iron rails at both ends, the tow handle folded upright at the east end
+      - {group: rails, mat: iron, cone: {a: [-0.8, 0.07, 0.34], b: [-0.8, 0.07, 0.56], r1: 0.03, r2: 0.03}}
+      - {group: rails, mat: iron, cone: {a: [-0.8, 0.57, 0.34], b: [-0.8, 0.57, 0.56], r1: 0.03, r2: 0.03}}
+      - {group: rails, mat: iron, cone: {a: [-0.8, 0.07, 0.56], b: [-0.8, 0.57, 0.56], r1: 0.03, r2: 0.03}}
+      - {group: rails, mat: iron, cone: {a: [0.8, 0.07, 0.34], b: [0.8, 0.07, 0.5], r1: 0.03, r2: 0.03}}
+      - {group: rails, mat: iron, cone: {a: [0.8, 0.57, 0.34], b: [0.8, 0.57, 0.5], r1: 0.03, r2: 0.03}}
+      - {group: rails, mat: iron, cone: {a: [0.8, 0.07, 0.5], b: [0.8, 0.57, 0.5], r1: 0.03, r2: 0.03}}
+      - {group: rails, mat: iron, cone: {a: [0.86, 0.32, 0.3], b: [0.88, 0.3, 0.64], r1: 0.035, r2: 0.03}}
+      - {group: rails, mat: iron, cone: {a: [0.88, 0.2, 0.66], b: [0.88, 0.4, 0.66], r1: 0.035, r2: 0.035}}
+  # the spilt luggage, walked over
+  - foot: [16, 14]
+    box: null
+    shadow: {rx: 12, ry: 1.5, dy: -1}
+    seed: 2
+    groups:
+      trunk: {k: 0.0}
+      lid: {k: 0.0, join: 0.0}
+      cases: {k: 0.01, join: 0.0}
+      case2: {k: 0.01, join: 0.0}
+      spill: {k: 0.02, join: 0.0}
+    parts:
+      # the trunk on its back, sprung open, its lid flopped south and clothes spilling
+      - {group: trunk, mat: trunk, box: {c: [-0.5, 0.18, 0.1], half: [0.26, 0.13, 0.1], radius: 0.02}}
+      - {group: trunk, mat: lining, op: subtract, box: {c: [-0.5, 0.18, 0.2], half: [0.22, 0.1, 0.08]}}
+      - {group: lid, mat: trunk, box: {c: [-0.52, -0.02, 0.03], half: [0.26, 0.07, 0.025], radius: 0.01}, rot: [0, 0, -15], regions: [{where: "abs(abs(x + 0.52) - 0.17) < 0.018", mat: band}]}
+      - {group: spill, mat: cloth, ellipsoid: {c: [-0.22, 0.12, 0.04], r: [0.14, 0.1, 0.05]}}
+      - {group: spill, mat: lining, ellipsoid: {c: [-0.5, 0.2, 0.12], r: [0.16, 0.08, 0.05]}}
+      # the oxblood suitcase flung flat, the tan one on its side
+      - {group: case2, mat: red, box: {c: [0.18, 0.12, 0.05], half: [0.2, 0.13, 0.05], radius: 0.02}, rot: [0, 18, 0]}
+      - {group: case2, mat: band, cone: {a: [0.08, -0.03, 0.06], b: [0.2, 0.0, 0.06], r1: 0.018, r2: 0.018}}
+      - {group: cases, mat: tan, box: {c: [0.62, 0.14, 0.13], half: [0.22, 0.06, 0.13], radius: 0.02}, rot: [0, -10, 0]}

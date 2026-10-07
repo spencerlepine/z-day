@@ -1,0 +1,64 @@
+# A broken jaw crusher (3x2): the crusher's body with its swing jaw snapped, the jaw plate wrenched
+# out and hanging askew, ore jammed and spilled down its front; the flywheel sheared off its shaft and
+# fallen over flat on the floor east of it (a foreshortened ellipse), two spokes broken. Collides on
+# its footprint (the bottom row).
+name: mine-jaw-crusher-broken-horizontal
+description: A broken jaw crusher, its swing jaw snapped and ore spilled down its front, the flywheel sheared off and fallen flat beside it.
+cells: [3, 2]
+foot: [24, 29]
+box: [44, 10]
+shadow: {rx: 22, ry: 3, dy: -3}
+seed: 2
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  plinth: {ramp: jersey_barrier_grime, bands: [-0.3, 0.2, 0.7]}
+  iron:   {ramp: cabin-iron, bands: [-0.5, 0.0, 0.5]}
+  paint:  {ramp: mine-cart-paint, bands: [-0.4, 0.1, 0.6]}
+  rib:    {ramp: mine-cart-paint, bands: [0.5, 0.9, 5], priority: 1.5}
+  rust:   {ramp: lamp_post_rust, bands: [-0.3, 0.2, 0.7], priority: 2}
+  steel:  {ramp: chain-link-steel, bands: [-0.4, 0.1, 0.6], priority: 2}
+  dark:   {ramp: grave-pit, bands: [9, 9]}
+  ore:    {ramp: mine-ore, bands: [-0.3, 0.2, 0.7], priority: 2}
+  rock:   {ramp: stone_dark, bands: [-0.3, 0.2, 0.7]}
+
+groups:
+  base: {k: 0.0}
+  body: {k: 0.0, join: 0.0}
+  jaws: {k: 0.0, join: 0.0}
+  ore: {k: 0.02, join: 0.0}
+  wheel: {k: 0.0, join: 0.0}
+  hub: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: base, mat: plinth, box: {c: [0, 0.42, 0.07], half: [1.38, 0.4, 0.07], radius: 0.01}}
+  - group: body
+    mat: paint
+    box: {c: [-0.42, 0.42, 0.5], half: [0.66, 0.36, 0.38], radius: 0.03}
+    regions:
+      - {where: "(y < 0.1) & (np.sin(x * 22) > 0.75)", mat: rib}
+      - {where: "(z < 0.3 + 0.06 * np.sin(x * 9)) | ((x > -0.05) & (z > 0.62))", mat: rust}
+  - {group: body, mat: dark, op: subtract, box: {c: [-0.46, 0.42, 0.92], half: [0.42, 0.22, 0.2]}}
+  - {group: body, mat: iron, box: {c: [-0.42, 0.42, 0.9], half: [0.68, 0.06, 0.06]}}
+  # the bare shaft end, sheared, and its bearing
+  - {group: hub, mat: rust, cone: {a: [0.2, 0.42, 0.6], b: [0.36, 0.42, 0.6], r1: 0.05, r2: 0.05}}
+  - {group: hub, mat: iron, box: {c: [0.34, 0.42, 0.5], half: [0.1, 0.12, 0.16], radius: 0.02}}
+  # the fixed jaw, the swing jaw snapped and hanging out over the front
+  - {group: jaws, mat: dark, box: {c: [-0.46, 0.42, 0.7], half: [0.42, 0.22, 0.02]}}
+  - {group: jaws, mat: steel, rot: [0, 0, -20], box: {c: [-0.46, 0.58, 0.8], half: [0.4, 0.03, 0.14]}, regions: [{where: "np.sin(x * 60) > 0.5", mat: iron}]}
+  - {group: jaws, mat: iron, rot: [14, 0, 62], box: {c: [-0.6, 0.12, 0.86], half: [0.28, 0.03, 0.14]}, regions: [{where: "x > -0.4", mat: rust}]}
+  # ore jammed in the mouth and run down the front onto the floor
+  - scatter: {count: 6, within: {c: [-0.46, 0.42, 0.9], r: [0.34, 0.14, 0.05]}, shell: 0.2, size: [0.06, 0.09], zmin: -1, seed: 3}
+    group: ore
+    mat: ore
+  - scatter: {count: 9, within: {c: [-0.5, 0.0, 0.05], r: [0.5, 0.08, 0.06]}, shell: 0.2, size: [0.05, 0.08], squash: [1, 1, 0.8], zmin: 0, seed: 4}
+    group: ore
+    mat: ore
+  - {group: ore, mat: rock, ellipsoid: {c: [-0.15, -0.02, 0.07], r: [0.1, 0.08, 0.07]}, noise: {amp: 0.015, freq: 10}}
+  # the flywheel fallen over flat east of the body, two spokes snapped
+  - {group: wheel, mat: iron, ellipsoid: {c: [0.84, 0.44, 0.19], r: [0.46, 0.46, 0.05]}}
+  - {group: wheel, mat: iron, op: subtract, ellipsoid: {c: [0.84, 0.44, 0.19], r: [0.36, 0.36, 0.2]}}
+  - {group: hub, mat: rust, box: {c: [0.84, 0.44, 0.2], half: [0.38, 0.03, 0.03]}}
+  - {group: hub, mat: rust, rot: [0, 60, 0], box: {c: [0.74, 0.27, 0.2], half: [0.19, 0.03, 0.03]}}
+  - {group: hub, mat: rust, rot: [0, -60, 0], box: {c: [0.94, 0.61, 0.2], half: [0.19, 0.03, 0.03]}}
+  - {group: hub, mat: steel, ellipsoid: {c: [0.84, 0.44, 0.22], r: [0.09, 0.09, 0.05]}}

@@ -1,0 +1,94 @@
+# A mule-drawn ore wagon wreck (3x2): the old plank-box ore wagon the mules hauled to the mill,
+# rotted grey, iron-banded, still half full of ore; its south-east wheel broken off and lying flat
+# in the dirt in front, so that corner slumps onto the ground; spoked wheels, a board stove in, the
+# tongue dropped in the dirt. Collides on the wagon; the fallen wheel and tongue are walked over.
+name: mine-ore-wagon-wreck
+description: A wrecked mule-drawn plank ore wagon, half full of ore, one spoked wheel broken off and its corner slumped in the dirt.
+cells: [3, 2]
+collider: instances
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.7, threshold: 0.3}}
+
+materials:
+  board: {ramp: sign-wood-plank, bands: [-0.3, 0.15, 0.6]}
+  seam:  {ramp: swamp_dead_trees_wood, bands: [0.3, 0.8, 0.97], priority: 1.5}
+  iron:  {ramp: lamp_post_rust, bands: [-0.3, 0.15, 0.6], priority: 2}
+  rim:   {ramp: lamp_post_rust, bands: [-0.3, 0.15, 0.6]}
+  spoke: {ramp: dead_wood, bands: [-0.5, -0.1, 0.4]}
+  hub:   {ramp: cabin-iron, bands: [-0.3, 0.15, 0.6], priority: 2}
+  ore:   {ramp: mine-ore, bands: [-0.3, 0.2, 0.7]}
+  dark:  {ramp: grave-pit, bands: [9, 9]}
+
+instances:
+  - foot: [24, 29]
+    box: [40, 12]
+    shadow: {rx: 20, ry: 4, dy: -6}
+    seed: 1
+    tilt: [-10, -5]
+    pivot: [-0.9, 0.75]
+    groups:
+      bed: {k: 0.0}
+      load: {k: 0.02, join: 0.0}
+      frame: {k: 0.0, join: 0.0}
+      w1: {k: 0.0, join: 0.0}
+      w1s: {k: 0.0, join: 0.0}
+      w2: {k: 0.0, join: 0.0}
+      w2s: {k: 0.0, join: 0.0}
+      w3: {k: 0.0, join: 0.0}
+      w3s: {k: 0.0, join: 0.0}
+    parts:
+      - {group: bed, mat: board, box: {c: [0.0, 0.75, 0.72], half: [1.0, 0.42, 0.18], radius: 0.01}, regions: [{where: "np.abs(np.sin(z * 26)) < 0.2", mat: seam}, {where: "np.abs(np.abs(x) - 0.55) < 0.035", mat: iron}, {where: "(x > 0.2) & (x < 0.6) & (z > 0.7) & (y < 0.4)", mat: dark}]}
+      - {group: bed, mat: dark, op: subtract, box: {c: [0.0, 0.75, 0.95], half: [0.93, 0.35, 0.2]}}
+      - {group: load, mat: ore, ellipsoid: {c: [-0.35, 0.78, 0.74], r: [0.5, 0.3, 0.12]}, noise: {amp: 0.025, freq: 12}}
+      - {group: frame, mat: board, box: {c: [0.0, 0.75, 0.5], half: [0.95, 0.3, 0.05]}}
+      - {group: frame, mat: hub, cone: {a: [-0.7, 0.25, 0.45], b: [-0.7, 1.25, 0.45], r1: 0.04, r2: 0.04}}
+      - {group: frame, mat: hub, cone: {a: [0.7, 0.6, 0.45], b: [0.7, 1.25, 0.45], r1: 0.04, r2: 0.04}}
+      - {group: w1, mat: rim, ellipsoid: {c: [-0.7, 1.22, 0.45], r: [0.42, 0.045, 0.42]}}
+      - {group: w1, mat: rim, op: subtract, ellipsoid: {c: [-0.7, 1.22, 0.45], r: [0.34, 0.1, 0.34]}}
+      - {group: w1s, mat: spoke, cone: {a: [-1.060, 1.22, 0.450], b: [-0.340, 1.22, 0.450], r1: 0.03, r2: 0.03}}
+      - {group: w1s, mat: spoke, cone: {a: [-1.033, 1.22, 0.312], b: [-0.367, 1.22, 0.588], r1: 0.03, r2: 0.03}}
+      - {group: w1s, mat: spoke, cone: {a: [-0.955, 1.22, 0.195], b: [-0.445, 1.22, 0.705], r1: 0.03, r2: 0.03}}
+      - {group: w1s, mat: spoke, cone: {a: [-0.838, 1.22, 0.117], b: [-0.562, 1.22, 0.783], r1: 0.03, r2: 0.03}}
+      - {group: w1s, mat: spoke, cone: {a: [-0.700, 1.22, 0.090], b: [-0.700, 1.22, 0.810], r1: 0.03, r2: 0.03}}
+      - {group: w1s, mat: spoke, cone: {a: [-0.562, 1.22, 0.117], b: [-0.838, 1.22, 0.783], r1: 0.03, r2: 0.03}}
+      - {group: w1s, mat: spoke, cone: {a: [-0.445, 1.22, 0.195], b: [-0.955, 1.22, 0.705], r1: 0.03, r2: 0.03}}
+      - {group: w1s, mat: spoke, cone: {a: [-0.367, 1.22, 0.312], b: [-1.033, 1.22, 0.588], r1: 0.03, r2: 0.03}}
+      - {group: w1s, mat: hub, ellipsoid: {c: [-0.7, 1.22, 0.45], r: [0.08, 0.08, 0.08]}}
+      - {group: w2, mat: rim, ellipsoid: {c: [0.7, 1.22, 0.45], r: [0.42, 0.045, 0.42]}}
+      - {group: w2, mat: rim, op: subtract, ellipsoid: {c: [0.7, 1.22, 0.45], r: [0.34, 0.1, 0.34]}}
+      - {group: w2s, mat: spoke, cone: {a: [0.340, 1.22, 0.450], b: [1.060, 1.22, 0.450], r1: 0.03, r2: 0.03}}
+      - {group: w2s, mat: spoke, cone: {a: [0.367, 1.22, 0.312], b: [1.033, 1.22, 0.588], r1: 0.03, r2: 0.03}}
+      - {group: w2s, mat: spoke, cone: {a: [0.445, 1.22, 0.195], b: [0.955, 1.22, 0.705], r1: 0.03, r2: 0.03}}
+      - {group: w2s, mat: spoke, cone: {a: [0.562, 1.22, 0.117], b: [0.838, 1.22, 0.783], r1: 0.03, r2: 0.03}}
+      - {group: w2s, mat: spoke, cone: {a: [0.700, 1.22, 0.090], b: [0.700, 1.22, 0.810], r1: 0.03, r2: 0.03}}
+      - {group: w2s, mat: spoke, cone: {a: [0.838, 1.22, 0.117], b: [0.562, 1.22, 0.783], r1: 0.03, r2: 0.03}}
+      - {group: w2s, mat: spoke, cone: {a: [0.955, 1.22, 0.195], b: [0.445, 1.22, 0.705], r1: 0.03, r2: 0.03}}
+      - {group: w2s, mat: spoke, cone: {a: [1.033, 1.22, 0.312], b: [0.367, 1.22, 0.588], r1: 0.03, r2: 0.03}}
+      - {group: w2s, mat: hub, ellipsoid: {c: [0.7, 1.22, 0.45], r: [0.08, 0.08, 0.08]}}
+      - {group: w3, mat: rim, ellipsoid: {c: [-0.7, 0.26, 0.45], r: [0.42, 0.045, 0.42]}}
+      - {group: w3, mat: rim, op: subtract, ellipsoid: {c: [-0.7, 0.26, 0.45], r: [0.34, 0.1, 0.34]}}
+      - {group: w3s, mat: spoke, cone: {a: [-1.060, 0.26, 0.450], b: [-0.340, 0.26, 0.450], r1: 0.03, r2: 0.03}}
+      - {group: w3s, mat: spoke, cone: {a: [-1.033, 0.26, 0.312], b: [-0.367, 0.26, 0.588], r1: 0.03, r2: 0.03}}
+      - {group: w3s, mat: spoke, cone: {a: [-0.955, 0.26, 0.195], b: [-0.445, 0.26, 0.705], r1: 0.03, r2: 0.03}}
+      - {group: w3s, mat: spoke, cone: {a: [-0.838, 0.26, 0.117], b: [-0.562, 0.26, 0.783], r1: 0.03, r2: 0.03}}
+      - {group: w3s, mat: spoke, cone: {a: [-0.700, 0.26, 0.090], b: [-0.700, 0.26, 0.810], r1: 0.03, r2: 0.03}}
+      - {group: w3s, mat: spoke, cone: {a: [-0.562, 0.26, 0.117], b: [-0.838, 0.26, 0.783], r1: 0.03, r2: 0.03}}
+      - {group: w3s, mat: spoke, cone: {a: [-0.445, 0.26, 0.195], b: [-0.955, 0.26, 0.705], r1: 0.03, r2: 0.03}}
+      - {group: w3s, mat: spoke, cone: {a: [-0.367, 0.26, 0.312], b: [-1.033, 0.26, 0.588], r1: 0.03, r2: 0.03}}
+      - {group: w3s, mat: hub, ellipsoid: {c: [-0.7, 0.26, 0.45], r: [0.08, 0.08, 0.08]}}
+  - foot: [32, 29]
+    box: null
+    shadow: null
+    seed: 2
+    groups:
+      fw: {k: 0.0}
+      fws: {k: 0.0, join: 0.0}
+      tongue: {k: 0.0, join: 0.0}
+    parts:
+      - {group: fw, mat: rim, ellipsoid: {c: [0.0, 0.3, 0.05], r: [0.42, 0.36, 0.045]}}
+      - {group: fw, mat: rim, op: subtract, ellipsoid: {c: [0.0, 0.3, 0.05], r: [0.34, 0.29, 0.1]}}
+      - {group: fws, mat: spoke, cone: {a: [-0.34, 0.3, 0.06], b: [0.34, 0.3, 0.06], r1: 0.03, r2: 0.03}}
+      - {group: fws, mat: spoke, cone: {a: [0.0, 0.03, 0.06], b: [0.0, 0.57, 0.06], r1: 0.03, r2: 0.03}}
+      - {group: fws, mat: spoke, cone: {a: [-0.24, 0.1, 0.06], b: [0.24, 0.5, 0.06], r1: 0.03, r2: 0.03}}
+      - {group: fws, mat: hub, ellipsoid: {c: [0.0, 0.3, 0.08], r: [0.08, 0.07, 0.06]}}
+      - {group: tongue, mat: board, rot: [0, -12, 0], box: {c: [-0.75, 0.05, 0.05], half: [0.55, 0.045, 0.045]}}
+      - {group: tongue, mat: iron, rot: [0, -12, 0], box: {c: [-1.26, 0.02, 0.05], half: [0.06, 0.1, 0.03]}}

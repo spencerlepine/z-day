@@ -1,0 +1,46 @@
+# A pile of spare rail lengths (2x1) left by the section gang: rusted steel rails laid east-west on
+# two timber dunnage blocks, three in the bottom layer and two on top, each with its readable
+# I-profile — a rounded head worn bright on top, a thin shadowed web and a broad flat foot. Collides on
+# its footprint.
+name: spare-rails-horizontal
+description: A pile of rusted spare rail lengths stacked east-west on timber dunnage blocks.
+cells: [2, 1]
+foot: [16, 14]
+box: [28, 7]
+shadow: {rx: 15, ry: 2.5, dy: -3}
+seed: 1
+render: {margin: 1, depth_jump: 0.04, inner_lines: selout, ao: {strength: 0.4, threshold: 0.3}}
+
+materials:
+  rail:  {ramp: lamp_post_rust, bands: [-0.4, 0.05, 0.6]}
+  head:  {ramp: chain-link-steel, bands: [-0.4, 0.05, 0.6], priority: 1.3}
+  web:   {ramp: train-bogie, bands: [9, 9, 9]}
+  wood:  {ramp: telephone-pole-creosote, bands: [-0.4, 0.05, 0.6]}
+  end:   {ramp: dead_wood, bands: [-5, 0.0, 0.6], priority: 1.5}
+
+groups:
+  dunnage: {k: 0.0}
+  r0: {k: 0.0, join: 0.0}
+  r1: {k: 0.0, join: 0.0}
+  r2: {k: 0.0, join: 0.0}
+  r3: {k: 0.0, join: 0.0}
+  r4: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: dunnage, mat: wood, box: {c: [-0.55, 0.36, 0.06], half: [0.09, 0.32, 0.06], radius: 0.01}, regions: [{where: "y < 0.06", mat: end}]}
+  - {group: dunnage, mat: wood, box: {c: [0.55, 0.36, 0.06], half: [0.09, 0.32, 0.06], radius: 0.01}, regions: [{where: "y < 0.06", mat: end}]}
+  - {group: r0, mat: rail, box: {c: [-0.030, 0.12, 0.132], half: [0.860, 0.065, 0.012]}}
+  - {group: r0, mat: web, box: {c: [-0.030, 0.12, 0.170], half: [0.850, 0.02, 0.035]}}
+  - {group: r0, mat: rail, box: {c: [-0.030, 0.12, 0.220], half: [0.860, 0.045, 0.025], radius: 0.01}, regions: [{where: "z > 0.235", mat: head}]}
+  - {group: r1, mat: rail, box: {c: [0.050, 0.36, 0.132], half: [0.800, 0.065, 0.012]}}
+  - {group: r1, mat: web, box: {c: [0.050, 0.36, 0.170], half: [0.790, 0.02, 0.035]}}
+  - {group: r1, mat: rail, box: {c: [0.050, 0.36, 0.220], half: [0.800, 0.045, 0.025], radius: 0.01}, regions: [{where: "z > 0.235", mat: head}]}
+  - {group: r2, mat: rail, box: {c: [0.000, 0.6, 0.132], half: [0.840, 0.065, 0.012]}}
+  - {group: r2, mat: web, box: {c: [0.000, 0.6, 0.170], half: [0.830, 0.02, 0.035]}}
+  - {group: r2, mat: rail, box: {c: [0.000, 0.6, 0.220], half: [0.840, 0.045, 0.025], radius: 0.01}, regions: [{where: "z > 0.235", mat: head}]}
+  - {group: r3, mat: rail, box: {c: [0.030, 0.24, 0.272], half: [0.760, 0.065, 0.012]}}
+  - {group: r3, mat: web, box: {c: [0.030, 0.24, 0.310], half: [0.750, 0.02, 0.035]}}
+  - {group: r3, mat: rail, box: {c: [0.030, 0.24, 0.360], half: [0.760, 0.045, 0.025], radius: 0.01}, regions: [{where: "z > 0.375", mat: head}]}
+  - {group: r4, mat: rail, box: {c: [0.100, 0.48, 0.272], half: [0.820, 0.065, 0.012]}}
+  - {group: r4, mat: web, box: {c: [0.100, 0.48, 0.310], half: [0.810, 0.02, 0.035]}}
+  - {group: r4, mat: rail, box: {c: [0.100, 0.48, 0.360], half: [0.820, 0.045, 0.025], radius: 0.01}, regions: [{where: "z > 0.375", mat: head}]}

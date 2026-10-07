@@ -1,0 +1,59 @@
+# The drum pallet (1x1): four chalky blue steel chemical drums strapped on a wooden pallet, a
+# hazard-yellow label on the front pair. Port cargo / chemical stores (also factory, power plant).
+# Pairs with industrial-props' rusty oil drums. Collides on its footprint.
+name: drum-pallet
+description: Four blue steel chemical drums strapped together on a wooden pallet, hazard labels on the front pair.
+cells: [1, 1]
+foot: [8, 15]
+box: [14, 8]
+shadow: {rx: 7, ry: 2, dy: -2}
+seed: 1
+render: {margin: 1, depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  pallet: {ramp: farm-fence-plank, bands: [-0.5, -0.1, 0.4]}
+  drum:   {ramp: dumpster-blue, bands: [-0.5, -0.1, 0.4]}
+  top:    {ramp: dumpster-blue, bands: [-0.9, -0.6, -0.3]}
+  rib:    {ramp: dumpster-blue, bands: [0.2, 0.6, 0.95], priority: 2}
+  label:  {ramp: power-drum-yellow, bands: [-0.5, -0.1, 0.4], priority: 3}
+  strap:  {ramp: tank-wreck-char, bands: [-0.3, 0.2, 0.7], priority: 4}
+
+groups:
+  pallet: {k: 0.0}
+  drums: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: pallet, mat: pallet, box: {c: [0, 0.32, 0.05], half: [0.44, 0.3, 0.05]}}
+  - group: drums
+    mat: drum
+    cone: {a: [-0.2, 0.47, 0.11], b: [-0.2, 0.47, 0.9], r1: 0.19, r2: 0.19}
+    regions:
+      - {where: "(abs(z - 0.27) < 0.015) | (abs(z - 0.44) < 0.015)", mat: rib}
+      - {where: "z > 0.59", mat: top}
+      - {where: "(z > 0.59) & (((x - -0.2) ** 2 + (y - 0.47) ** 2) > 0.02)", mat: rib}
+  - group: drums
+    mat: drum
+    cone: {a: [0.2, 0.47, 0.11], b: [0.2, 0.47, 0.9], r1: 0.19, r2: 0.19}
+    regions:
+      - {where: "(abs(z - 0.27) < 0.015) | (abs(z - 0.44) < 0.015)", mat: rib}
+      - {where: "z > 0.59", mat: top}
+      - {where: "(z > 0.59) & (((x - 0.2) ** 2 + (y - 0.47) ** 2) > 0.02)", mat: rib}
+  - group: drums
+    mat: drum
+    cone: {a: [-0.2, 0.17, 0.11], b: [-0.2, 0.17, 0.9], r1: 0.19, r2: 0.19}
+    regions:
+      - {where: "(abs(z - 0.27) < 0.015) | (abs(z - 0.44) < 0.015)", mat: rib}
+      - {where: "z > 0.59", mat: top}
+      - {where: "(z > 0.59) & (((x - -0.2) ** 2 + (y - 0.17) ** 2) > 0.02)", mat: rib}
+      - {where: "(y < 0.1) & (abs(x + 0.2) < 0.07) & (abs(z - 0.355) < 0.06)", mat: label}
+      - {where: "(abs(z - 0.52) < 0.02) & (z < 0.7)", mat: strap}
+  - group: drums
+    mat: drum
+    cone: {a: [0.2, 0.17, 0.11], b: [0.2, 0.17, 0.9], r1: 0.19, r2: 0.19}
+    regions:
+      - {where: "(abs(z - 0.27) < 0.015) | (abs(z - 0.44) < 0.015)", mat: rib}
+      - {where: "z > 0.59", mat: top}
+      - {where: "(z > 0.59) & (((x - 0.2) ** 2 + (y - 0.17) ** 2) > 0.02)", mat: rib}
+      - {where: "(y < 0.1) & (abs(x - 0.2) < 0.07) & (abs(z - 0.355) < 0.06)", mat: label}
+      - {where: "(abs(z - 0.52) < 0.02)", mat: strap}
+  - {group: drums, mat: drum, op: subtract, box: {c: [0, 0.3, 1.1], half: [0.6, 0.6, 0.5]}}

@@ -1,0 +1,21 @@
+# Mines family (Vesper Mine No. 2 office row): the change house / bunkhouse, where the shifts changed out of their wet
+# clothes and the single men slept. A long, low plank building under a cedar-shake side gable, a row of small windows, two
+# stovepipes, a wash-water vent, the door in the middle.
+name: mines-change-house
+description: Long plank change house / bunkhouse, 6x3, cedar-shake side gable, row of small windows, two stovepipes, centre door.
+footprint: [6, 3]
+heights: [1]
+entry: enter
+seed: 3208
+materials: {wall: planks, roof: roof_shake, trim: trim_wood, door: door_wood}
+roof: {type: gable, ridge: x, pitch: 0.45, overhang: 2}
+door: {x: 51, w: 10, h: 13}
+windows: {spacing: 15, w: 7, h: 6, walls: [south, east, west, north], state: {intact: 3, shuttered: 1}}
+parts:
+  - {box: [50, -1, 0, 62, 1, 14], mat: trim_wood, decal: true, tag: door-frame}
+features:
+  - {type: vent_pipe, x: 18, y: 26, r: 1, h: 7}
+  - {type: vent_pipe, x: 74, y: 26, r: 1, h: 7}
+  - {type: vent_pipe, x: 46, y: 12, r: 1, h: 4}
+  - {type: roof_scatter, kinds: [moss_patch, stain], count: 4, seed: 6, conditions: [abandoned]}
+  - {type: scrap_sheet, x: 60, y: 8, w: 14, d: 8, mat: scrap_tin, angle: -6, seed: 2, conditions: [abandoned-2, damaged]}

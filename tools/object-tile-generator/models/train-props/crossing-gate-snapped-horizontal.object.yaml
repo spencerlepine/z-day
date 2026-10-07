@@ -1,0 +1,68 @@
+# Railroad crossing gate (4x2), snapped: crossing-gate-lowered-horizontal with the striped arm broken
+# off a metre and a half out, the splintered stub sagging off its pivot and the far length lying
+# skewed in the dirt, an east flasher lens shot out. Only the mast foot collides.
+name: crossing-gate-snapped-horizontal
+description: A railroad crossing gate east-west with its striped arm snapped, the broken length lying on the ground.
+cells: [4, 2]
+foot: [8, 29]
+box: [6, 4]
+shadow: {rx: 5, ry: 2.5}
+seed: 1
+render: {depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  pad:   {ramp: jersey_barrier_concrete}
+  post:  {ramp: chain-link-steel, bands: [-0.35, 0.05, 0.55]}
+  black: {ramp: iron-fence-paint, bands: [-0.3, 0.2, 0.7]}
+  weight: {ramp: cabin-iron, bands: [-0.3, 0.2, 0.7]}
+  lens:  {ramp: fire-hydrant-red, bands: [-0.9, -0.4, 0.4], priority: 2}
+  bell:  {ramp: church-brass, bands: [-0.35, 0.05, 0.55]}
+  red:   {ramp: fire-hydrant-red, bands: [-0.95, -0.8, 0.3]}
+  white: {ramp: traffic-cone-band, bands: [-0.95, -0.8, 0.3], priority: 1.5}
+  hole:  {ramp: haunted-crypt-hole, bands: [-0.5, 0.3], priority: 2.5}
+  splinter: {ramp: dead_wood, bands: [-0.3, 0.2, 0.7], priority: 2}
+
+groups:
+  base: {k: 0.0}
+  post: {k: 0.02, join: 0.0}
+  mech: {k: 0.0, join: 0.0}
+  lamps: {k: 0.0, join: 0.0}
+  lens: {k: 0.0, join: 0.0}
+  arm: {k: 0.0, join: 0.0}
+  armfit: {k: 0.0, join: 0.0}
+  fallen: {k: 0.0, join: 0.0}
+
+parts:
+  - {name: footing, group: base, mat: pad, box: {c: [0, 0.02, 0.06], half: [0.2, 0.18, 0.06], radius: 0.01}}
+  - {name: mast, group: post, mat: post, cone: {a: [0, 0.04, 0.1], b: [0, 0.04, 1.72], r1: 0.065, r2: 0.055}}
+  - {name: bell, group: post, mat: bell, ellipsoid: {c: [0, 0.04, 1.76], r: [0.1, 0.1, 0.075]}}
+  - {name: crossarm, group: post, mat: black, box: {c: [0, 0.02, 1.42], half: [0.34, 0.03, 0.03]}}
+  - {name: plate-w, group: lamps, mat: black, ellipsoid: {c: [-0.27, -0.01, 1.42], r: [0.14, 0.03, 0.14]}}
+  - {name: plate-e, group: lamps, mat: black, ellipsoid: {c: [0.27, -0.01, 1.42], r: [0.14, 0.03, 0.14]}}
+  - {name: hood-w, group: lamps, mat: black, box: {c: [-0.27, -0.07, 1.51], half: [0.08, 0.05, 0.015]}}
+  - {name: hood-e, group: lamps, mat: black, box: {c: [0.27, -0.07, 1.51], half: [0.08, 0.05, 0.015]}}
+  - {name: lens-w, group: lens, mat: lens, ellipsoid: {c: [-0.27, -0.04, 1.41], r: [0.07, 0.03, 0.07]}}
+  - {name: lens-e, group: lens, mat: hole, ellipsoid: {c: [0.27, -0.04, 1.41], r: [0.07, 0.03, 0.07]}}
+  # gate mechanism box on the mast, the arm's pivot hub on its south face
+  - {name: mech, group: mech, mat: black, box: {c: [0, -0.02, 0.78], half: [0.14, 0.11, 0.2], radius: 0.02}}
+  - {name: hub, group: armfit, mat: weight, cone: {a: [0, -0.12, 0.72], b: [0, -0.17, 0.72], r1: 0.07, r2: 0.07}}
+  # the arm east, the counterweight on its short west end
+  - name: stub
+    group: arm
+    mat: red
+    rot: [-9, 0, 0]
+    box: {c: [0.55, -0.2, 0.65], half: [0.72, 0.03, 0.06], radius: 0.02}
+    regions:
+      - {where: "(x > 0.2) & ((x + 10.0) % 0.5 < 0.25)", mat: white}
+  - {name: splinters, group: armfit, mat: splinter, rot: [-30, 0, 0], box: {c: [1.27, -0.2, 0.53], half: [0.06, 0.025, 0.035]}}
+  - {name: counterweight, group: armfit, mat: weight, box: {c: [-0.28, -0.2, 0.7], half: [0.12, 0.05, 0.13], radius: 0.02}}
+  - {name: arm-lamp-1, group: armfit, mat: lens, ellipsoid: {c: [0.95, -0.2, 0.68], r: [0.05, 0.04, 0.04]}}
+  # the broken-off length lying in the dirt, skewed
+  - name: broken-end
+    group: fallen
+    mat: red
+    rot: [0, 6, 0]
+    box: {c: [2.42, -0.05, 0.06], half: [0.9, 0.03, 0.06], radius: 0.02}
+    regions:
+      - {where: "(x + 10.0) % 0.5 < 0.25", mat: white}
+  - {name: arm-lamp-2, group: fallen, mat: lens, ellipsoid: {c: [3.15, 0.03, 0.14], r: [0.05, 0.04, 0.04]}}

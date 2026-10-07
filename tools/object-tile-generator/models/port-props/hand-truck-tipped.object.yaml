@@ -1,0 +1,13 @@
+# The hand truck tipped over (1x1): hand-truck knocked flat on its back, handle to the north, toe
+# plate up, one wheel off the ground. Walked round, not over. Same cell as hand-truck.
+name: hand-truck-tipped
+description: A red steel hand truck knocked flat on its back, toe plate sticking up.
+cells: [1, 1]
+instances:
+  - include: hand-truck.object.yaml
+    foot: [8, 15]
+    box: [12, 8]
+    tilt: [0, 80]
+    pivot: [0, 0.3]
+    turn: 12
+    shadow: {rx: 6, ry: 3, dy: -4}

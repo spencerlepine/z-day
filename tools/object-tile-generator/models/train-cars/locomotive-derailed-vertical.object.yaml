@@ -1,0 +1,13 @@
+# Derailed locomotive, north-south: locomotive-horizontal spun nose south (`turn: -90`) and slewed 3
+# degrees off the line (-93), rolled 6 degrees and pitched nose-down 3 (`tilt`), dug in (`sink`), with
+# locomotive-derailed-horizontal's materials. Collider as the upright vertical locomotive's.
+name: locomotive-derailed-vertical
+description: A derailed diesel locomotive, north-south, nose-down and leaning off the track, scraped and rusting.
+cells: [3, 8]
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+materials:
+  door:    {ramp: lamp_post_rust, bands: [-0.3, 0.1, 0.6], priority: 1.4}
+  glass:   {ramp: campfire-char, bands: [-0.3, 0.2, 0.7], priority: 2}
+  hood:    {ramp: train-loco-body, bands: [-0.1, 0.3, 0.8]}
+instances:
+  - {include: locomotive-horizontal.object.yaml, foot: [24, 126], seed: 4, turn: -93, tilt: [-3, 6], pivot: [2.0, 2.9], sink: 0.45, box: [29, 88], shadow: {rx: 14, ry: 44, dy: -44}}

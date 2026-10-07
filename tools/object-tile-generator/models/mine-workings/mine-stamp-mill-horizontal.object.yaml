@@ -1,0 +1,62 @@
+# A stamp mill battery (3x2): three iron stamps in a row in a heavy timber frame — two braced uprights
+# and a cap beam, the camshaft across them with a cam under each stamp's tappet collar, each stamp stem
+# standing in guide beams and its heavy shoe dropped in the iron mortar box at the bottom, crushed ore
+# in the mortar and a plank feed chute at the back. Collides on its footprint (the bottom row).
+name: mine-stamp-mill-horizontal
+description: A three-stamp battery in a heavy timber frame, the camshaft across the stamps' tappets, their shoes in an iron mortar box.
+cells: [3, 2]
+foot: [24, 29]
+box: [44, 10]
+shadow: {rx: 22, ry: 3, dy: -3}
+seed: 1
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  wood:  {ramp: conifer_bark, bands: [-0.3, 0.15, 0.6]}
+  wood2: {ramp: dead_wood, bands: [-0.3, 0.15, 0.6]}
+  iron:  {ramp: cabin-iron, bands: [-0.5, 0.0, 0.5]}
+  steel: {ramp: chain-link-steel, bands: [-0.6, -0.2, 0.3], priority: 2}
+  rust:  {ramp: lamp_post_rust, bands: [-0.3, 0.2, 0.7], priority: 2}
+  ore:   {ramp: mine-ore, bands: [-0.3, 0.2, 0.7], priority: 2}
+  bolt:  {ramp: cabin-iron, bands: [-0.3, 0.2, 0.7], priority: 3}
+
+groups:
+  chute: {k: 0.0}
+  frame: {k: 0.0, join: 0.0}
+  mortar: {k: 0.0, join: 0.0}
+  stamps: {k: 0.0, join: 0.0}
+  cams: {k: 0.0, join: 0.0}
+  guides: {k: 0.0, join: 0.0}
+
+parts:
+  # the feed chute behind the mortar
+  - {group: chute, mat: wood2, rot: [0, 0, 30], box: {c: [0, 0.82, 0.62], half: [0.5, 0.2, 0.025]}}
+  # sills and the two braced uprights
+  - {group: frame, mat: wood, box: {c: [0, 0.42, 0.07], half: [1.36, 0.36, 0.07], radius: 0.01}}
+  - {group: frame, mat: wood, box: {c: [-1.04, 0.42, 0.85], half: [0.11, 0.11, 0.78], radius: 0.01}, regions: [{where: "np.sin(z * 9) > 0.96", mat: bolt}]}
+  - {group: frame, mat: wood, box: {c: [1.04, 0.42, 0.85], half: [0.11, 0.11, 0.78], radius: 0.01}, regions: [{where: "np.sin(z * 9) > 0.96", mat: bolt}]}
+  - {group: frame, mat: wood2, rot: [-30, 0, 0], box: {c: [-1.17, 0.42, 0.36], half: [0.05, 0.06, 0.4], radius: 0.01}}
+  - {group: frame, mat: wood2, rot: [30, 0, 0], box: {c: [1.17, 0.42, 0.36], half: [0.05, 0.06, 0.4], radius: 0.01}}
+  - {group: frame, mat: wood, box: {c: [0, 0.42, 1.6], half: [1.2, 0.12, 0.08], radius: 0.01}}
+  # the iron mortar box, crushed ore in it
+  - {group: mortar, mat: iron, box: {c: [0, 0.42, 0.28], half: [0.78, 0.22, 0.14], radius: 0.02}, regions: [{where: "z < 0.2", mat: rust}]}
+  - {group: mortar, mat: ore, box: {c: [0, 0.42, 0.4], half: [0.72, 0.17, 0.02]}, noise: {amp: 0.01, freq: 18}}
+  # two guide beams the stems slide through
+  - {group: guides, mat: wood2, box: {c: [0, 0.4, 0.66], half: [0.96, 0.06, 0.035], radius: 0.01}}
+  - {group: guides, mat: wood2, box: {c: [0, 0.4, 1.38], half: [0.96, 0.06, 0.035], radius: 0.01}}
+  # the three stamps: stem, tappet collar, head and shoe
+  - {group: stamps, mat: steel, cone: {a: [-0.45, 0.4, 0.5], b: [-0.45, 0.4, 1.52], r1: 0.045, r2: 0.045}}
+  - {group: stamps, mat: steel, cone: {a: [0.0, 0.4, 0.44], b: [0.0, 0.4, 1.46], r1: 0.045, r2: 0.045}}
+  - {group: stamps, mat: steel, cone: {a: [0.45, 0.4, 0.52], b: [0.45, 0.4, 1.54], r1: 0.045, r2: 0.045}}
+  - {group: stamps, mat: iron, box: {c: [-0.45, 0.4, 0.5], half: [0.1, 0.1, 0.1], radius: 0.02}}
+  - {group: stamps, mat: iron, box: {c: [0.0, 0.4, 0.44], half: [0.1, 0.1, 0.1], radius: 0.02}}
+  - {group: stamps, mat: iron, box: {c: [0.45, 0.4, 0.52], half: [0.1, 0.1, 0.1], radius: 0.02}}
+  - {group: stamps, mat: rust, box: {c: [-0.45, 0.4, 1.12], half: [0.07, 0.07, 0.05], radius: 0.01}}
+  - {group: stamps, mat: rust, box: {c: [0.0, 0.4, 1.06], half: [0.07, 0.07, 0.05], radius: 0.01}}
+  - {group: stamps, mat: rust, box: {c: [0.45, 0.4, 1.14], half: [0.07, 0.07, 0.05], radius: 0.01}}
+  # the camshaft behind the stems, a cam under each tappet, the drive pulley at the east
+  - {group: cams, mat: iron, cone: {a: [-0.95, 0.56, 1.0], b: [0.95, 0.56, 1.0], r1: 0.045, r2: 0.045}}
+  - {group: cams, mat: rust, rot: [0, 0, 40], box: {c: [-0.45, 0.52, 1.02], half: [0.04, 0.08, 0.035]}}
+  - {group: cams, mat: rust, rot: [0, 0, -30], box: {c: [0.0, 0.52, 0.98], half: [0.04, 0.08, 0.035]}}
+  - {group: cams, mat: rust, rot: [0, 0, 70], box: {c: [0.45, 0.52, 1.03], half: [0.04, 0.08, 0.035]}}
+  - {group: cams, mat: iron, ellipsoid: {c: [0.8, 0.56, 1.0], r: [0.05, 0.22, 0.22]}}

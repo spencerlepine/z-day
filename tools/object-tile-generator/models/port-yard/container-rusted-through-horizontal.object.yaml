@@ -1,0 +1,50 @@
+# A shipping container lying east-west (3x2), abandoned on the quay for decades: the paint is gone
+# to scabbed rust, the long south wall is eaten through in ragged holes onto the dark hold, and the
+# roof is dished in where something heavy came down on it. Same cells, foot and box as
+# models/containers/horizontal-rust; the holes and the dent are `op: subtract` parts, the hole
+# walls a dark region.
+name: container-rusted-through-horizontal
+description: A rusted-through shipping container lying east-west, its south wall holed and its roof dented in.
+cells: [3, 2]
+foot: [24, 29]
+box: [44, 10]
+shadow: {rx: 23, ry: 3, dy: -4}
+seed: 11
+render: {depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  paint: {ramp: shipping-container-rust, bands: [-0.3, 0.05, 0.6]}
+  rib:   {ramp: shipping-container-rust, bands: [0.05, 0.5, 0.95]}
+  frame: {ramp: shipping-container-rust, bands: [0.3, 0.95, 0.99], priority: 2}
+  scab:  {ramp: lamp_post_rust, bands: [-0.1, 0.35, 0.75], priority: 1.5}
+  dented: {ramp: shipping-container-rust, bands: [0.1, 0.55, 0.95]}
+  hole:  {ramp: grave-pit, bands: [0.4, 0.9], priority: 3}
+
+groups:
+  body: {k: 0.03}
+
+parts:
+  - name: body
+    group: body
+    mat: paint
+    box: {c: [0, 0.56, 0.65], half: [1.4, 0.56, 0.65], radius: 0.02}
+    regions:
+      - {where: "(y < 0.04) & (np.sin(x * 22) > 0.1)", mat: rib}
+      - {where: "(z > 1.2) & (np.sin(x * 22) > 0.4)", mat: rib}
+      # scabbed rust over most of it
+      - {where: "(np.sin(x * 7.1 + z * 3.3) + np.sin(x * 2.3 - z * 9.1 + y * 5.0)) > 0.3", mat: scab}
+      - {where: "(z < 0.32 + 0.14 * np.sin(x * 2.9 + 0.4))", mat: scab}
+      - {where: "abs(x) > 1.32", mat: frame}
+      - {where: "(z > 1.21) & ((y < 0.08) | (y > 1.04))", mat: frame}
+      - {where: "z < 0.09", mat: frame}
+      # the dish of the dent, in its own shade
+      - {where: "(z > 0.9) & (z < 1.262) & (y > 0.1) & (y < 1.02) & (abs(x) < 1.3)", mat: dented}
+      # the walls of the rust holes: dark, seen into the hold
+      - {where: "(y > 0.035) & (y < 1.0) & (z > 0.1) & (z < 1.02) & (abs(x) < 1.3)", mat: hole}
+  # rust holes through the south wall, ragged (noise)
+  - {name: hole-1, group: body, mat: hole, op: subtract, ellipsoid: {c: [-0.8, -0.05, 0.4], r: [0.28, 0.35, 0.2]}, noise: {amp: 0.05, freq: 12}}
+  - {name: hole-2, group: body, mat: hole, op: subtract, ellipsoid: {c: [0.15, -0.05, 0.3], r: [0.36, 0.35, 0.16]}, noise: {amp: 0.05, freq: 12, seed: 3}}
+  - {name: hole-3, group: body, mat: hole, op: subtract, ellipsoid: {c: [0.95, -0.05, 0.62], r: [0.17, 0.35, 0.28]}, noise: {amp: 0.04, freq: 12, seed: 5}}
+  - {name: hole-4, group: body, mat: hole, op: subtract, ellipsoid: {c: [-0.25, -0.05, 0.8], r: [0.12, 0.35, 0.1]}, noise: {amp: 0.03, freq: 14, seed: 7}}
+  # the dented roof
+  - {name: dent, group: body, mat: paint, op: subtract, ellipsoid: {c: [0.4, 0.62, 1.68], r: [0.8, 0.5, 0.6]}, noise: {amp: 0.04, freq: 6}}

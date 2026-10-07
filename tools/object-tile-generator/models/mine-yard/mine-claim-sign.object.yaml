@@ -1,0 +1,35 @@
+# A mine claim / NO TRESPASSING sign post (1x2): a sun-silvered plank board nailed to a leaning
+# squared post at the yard's edge, its stencilled lettering weathered down to rows of blocky dark
+# marks under a faded red warning band, a nail-torn corner. No readable text. Collides on the post.
+name: mine-claim-sign
+description: A weathered plank NO TRESPASSING claim sign on a leaning post, its stencilled lettering worn to blocky marks under a red band.
+cells: [1, 2]
+foot: [8, 29]
+box: [6, 4]
+shadow: {rx: 5, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  post:   {ramp: dead_wood, bands: [-0.3, 0.15, 0.6]}
+  board:  {ramp: sign-wood-plank, bands: [-0.5, -0.1, 0.4]}
+  mark:   {ramp: cabin-iron, bands: [-5, 0.8, 0.95], priority: 2}
+  red:    {ramp: mine-dynamite, bands: [-0.6, 0.0, 0.5], priority: 2}
+
+groups:
+  post: {k: 0.0}
+  board: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: post, mat: post, rot: [0, 0, -4], box: {c: [0, 0.12, 0.72], half: [0.06, 0.06, 0.72], radius: 0.01}}
+  - group: board
+    mat: board
+    rot: [4, 0, -4]
+    box: {c: [0, 0.04, 1.12], half: [0.42, 0.025, 0.26], radius: 0.01}
+    regions:
+      - {where: "np.abs(z - 1.29) < 0.05", mat: red}
+      - {where: "(np.abs(z - 1.15) < 0.035) & (np.sin(x * 38) > -0.2) & (np.abs(x) < 0.34)", mat: mark}
+      - {where: "(np.abs(z - 1.03) < 0.03) & (np.sin(x * 31 + 1) > 0.0) & (np.abs(x) < 0.3)", mat: mark}
+      - {where: "(np.abs(z - 0.93) < 0.025) & (np.sin(x * 45) > 0.3) & (x > -0.3) & (x < 0.1)", mat: mark}
+  # the torn-off lower east corner
+  - {group: board, mat: board, op: subtract, rot: [0, 0, 35], box: {c: [0.44, 0.04, 0.86], half: [0.1, 0.1, 0.1]}}

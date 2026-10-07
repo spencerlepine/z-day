@@ -1,0 +1,67 @@
+# Empty flatcar, east-west (10x4 cells): flatcar-lumber-horizontal's running gear, fishbelly sill and
+# plank deck (lengthwise plank seams, butt joints) without its load. Base for flatcar-spilled.
+# Origin = the south flank at mid-length on the ground; y 0..1.8 m north of the foot, so on the map
+# its track runs along the bottom cell row. Material slots: deck, side, bunk, frame, wheel, hub,
+# coupler, rust.
+name: flatcar-empty-horizontal
+description: An empty railway flatcar, east-west, a bare weathered plank deck.
+cells: [10, 4]
+foot: [80, 62]
+box: [150, 16]
+shadow: {rx: 76, ry: 8, dy: -8}
+seed: 1
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  deck:    {ramp: dead_wood, bands: [-0.3, 0.1, 0.6]}
+  side:    {ramp: train-bogie, bands: [-0.3, 0.15, 0.6]}
+  bunk:    {ramp: conifer_bark, bands: [-0.3, 0.2, 0.7]}
+  rust:    {ramp: lamp_post_rust, bands: [-0.3, 0.1, 0.6], priority: 1.7}
+  frame:   {ramp: train-bogie, bands: [-0.3, 0.2, 0.7]}
+  wheel:   {ramp: train-bogie, bands: [-0.2, 0.3, 0.8]}
+  hub:     {ramp: tank-wreck-char, bands: [-0.3, 0.2, 0.7], priority: 2}
+  coupler: {ramp: train-bogie, bands: [-0.3, 0.2, 0.7], priority: 2}
+groups:
+  wheels: {k: 0.0}
+  frame: {k: 0.0, join: 0.0}
+  body: {k: 0.02, join: 0.0}
+  roof: {k: 0.02, join: 0.0}
+  trim: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: wheels, mat: wheel, ellipsoid: {c: [3.75, 0.15, 0.24], r: [0.24, 0.08, 0.24]}}
+  - {group: wheels, mat: wheel, ellipsoid: {c: [3.75, 1.65, 0.24], r: [0.24, 0.08, 0.24]}}
+  - {group: wheels, mat: frame, cone: {a: [3.75, 0.3, 0.24], b: [3.75, 1.5, 0.24], r1: 0.06, r2: 0.06}}
+  - {group: wheels, mat: wheel, ellipsoid: {c: [2.85, 0.15, 0.24], r: [0.24, 0.08, 0.24]}}
+  - {group: wheels, mat: wheel, ellipsoid: {c: [2.85, 1.65, 0.24], r: [0.24, 0.08, 0.24]}}
+  - {group: wheels, mat: frame, cone: {a: [2.85, 0.3, 0.24], b: [2.85, 1.5, 0.24], r1: 0.06, r2: 0.06}}
+  - {group: wheels, mat: wheel, ellipsoid: {c: [-2.85, 0.15, 0.24], r: [0.24, 0.08, 0.24]}}
+  - {group: wheels, mat: wheel, ellipsoid: {c: [-2.85, 1.65, 0.24], r: [0.24, 0.08, 0.24]}}
+  - {group: wheels, mat: frame, cone: {a: [-2.85, 0.3, 0.24], b: [-2.85, 1.5, 0.24], r1: 0.06, r2: 0.06}}
+  - {group: wheels, mat: wheel, ellipsoid: {c: [-3.75, 0.15, 0.24], r: [0.24, 0.08, 0.24]}}
+  - {group: wheels, mat: wheel, ellipsoid: {c: [-3.75, 1.65, 0.24], r: [0.24, 0.08, 0.24]}}
+  - {group: wheels, mat: frame, cone: {a: [-3.75, 0.3, 0.24], b: [-3.75, 1.5, 0.24], r1: 0.06, r2: 0.06}}
+  - {group: wheels, mat: hub, ellipsoid: {c: [3.75, 0.07, 0.24], r: [0.1, 0.02, 0.1]}}
+  - {group: wheels, mat: hub, ellipsoid: {c: [2.85, 0.07, 0.24], r: [0.1, 0.02, 0.1]}}
+  - {group: wheels, mat: hub, ellipsoid: {c: [-2.85, 0.07, 0.24], r: [0.1, 0.02, 0.1]}}
+  - {group: wheels, mat: hub, ellipsoid: {c: [-3.75, 0.07, 0.24], r: [0.1, 0.02, 0.1]}}
+  - {group: frame, mat: frame, box: {c: [3.3, 0.18, 0.3], half: [0.72, 0.06, 0.1], radius: 0.02}}
+  - {group: frame, mat: frame, box: {c: [-3.3, 0.18, 0.3], half: [0.72, 0.06, 0.1], radius: 0.02}}
+  - {group: frame, mat: frame, box: {c: [0, 0.9, 0.56], half: [4.55, 0.82, 0.08]}}
+  - {group: frame, mat: coupler, box: {c: [4.699999999999999, 0.9, 0.55], half: [0.16, 0.1, 0.07]}}
+  - {group: frame, mat: coupler, box: {c: [-4.699999999999999, 0.9, 0.55], half: [0.16, 0.1, 0.07]}}
+  # fishbelly side sill and the plank deck
+  - name: side-sill
+    group: frame
+    mat: side
+    box: {c: [0, 0.9, 0.68], half: [4.6, 0.88, 0.12]}
+    regions:
+      - {where: "(y < 0.06) & (abs(((x + 20.0) % 0.9) - 0.45) < 0.05)", mat: rust}
+  - {group: frame, mat: side, box: {c: [0, 0.03, 0.5], half: [2.3, 0.04, 0.12]}}
+  - name: deck
+    group: body
+    mat: deck
+    box: {c: [0, 0.9, 0.84], half: [4.55, 0.86, 0.04]}
+    regions:
+      - {where: "(abs(((y + 10.0) % 0.3) - 0.15) < 0.035)", mat: bunk}
+      - {where: "(abs(((x + 20.0) % 1.9) - 0.95) < 0.03)", mat: bunk}

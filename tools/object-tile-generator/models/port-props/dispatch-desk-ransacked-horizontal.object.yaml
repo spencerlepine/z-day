@@ -1,0 +1,46 @@
+# The dock dispatch desk ransacked (2x1): dispatch-desk-horizontal gone through — the CB set knocked
+# onto its back, the lamp toppled, the drawers yanked out, manifests strewn across the floor in front.
+# Same footprint and collider.
+name: dispatch-desk-ransacked-horizontal
+description: A steel dispatch desk ransacked, the CB set knocked over, lamp toppled, drawers yanked out and manifests strewn on the floor.
+cells: [2, 1]
+foot: [16, 15]
+box: [28, 7]
+shadow: {rx: 13, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  top:    {ramp: house-veneer, bands: [-0.7, -0.35, 0.15]}
+  steel:  {ramp: station-steel, bands: [-0.3, 0.2, 0.7]}
+  seam:   {ramp: station-steel, bands: [0.9, 1.2, 1.5], priority: 2}
+  dark:   {ramp: oil_slick, bands: [0.9, 0.95, 0.99], priority: 3}
+  case:   {ramp: radio-panel, bands: [-0.5, 0.0, 0.5], priority: 2}
+  paper:  {ramp: sign-trailhead-paper, bands: [-0.9, -0.6, -0.2], priority: 3}
+  lamp:   {ramp: station-steel, bands: [-0.5, -0.1, 0.4], priority: 3}
+
+groups:
+  floor: {k: 0.0}
+  desk: {k: 0.0, join: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: desk, mat: top, box: {c: [0, 0.3, 0.45], half: [0.88, 0.23, 0.03], radius: 0.01}}
+  - group: desk
+    mat: steel
+    box: {c: [0.56, 0.3, 0.21], half: [0.28, 0.2, 0.21], radius: 0.01}
+    regions:
+      - {where: "(y < 0.12) & (abs(z - 0.21) < 0.06) & (abs(x - 0.56) < 0.22)", mat: dark}
+  - {group: desk, mat: steel, box: {c: [-0.82, 0.12, 0.21], half: [0.03, 0.03, 0.21]}}
+  - {group: desk, mat: steel, box: {c: [-0.82, 0.48, 0.21], half: [0.03, 0.03, 0.21]}}
+  - {group: desk, mat: steel, box: {c: [-0.1, 0.5, 0.25], half: [0.7, 0.02, 0.17]}}
+  # the CB set knocked onto its back, the lamp toppled across the desk
+  - {group: bits, mat: case, rot: [0, 0, 70], box: {c: [-0.45, 0.35, 0.56], half: [0.24, 0.1, 0.07], radius: 0.01}}
+  - {group: bits, mat: lamp, cone: {a: [0.75, 0.35, 0.5], b: [0.4, 0.3, 0.5], r1: 0.02, r2: 0.02}}
+  - {group: bits, mat: lamp, cone: {a: [0.4, 0.3, 0.52], b: [0.3, 0.24, 0.52], r1: 0.05, r2: 0.03}}
+  # a drawer yanked out on the floor, manifests strewn
+  - {group: floor, mat: steel, rot: [0, 20, 0], box: {c: [0.3, 0.12, 0.06], half: [0.2, 0.05, 0.06]}}
+  - {group: floor, mat: paper, rot: [0, 25, 0], box: {c: [-0.5, 0.12, 0.006], half: [0.1, 0.05, 0.006]}}
+  - {group: floor, mat: paper, rot: [0, -15, 0], box: {c: [-0.15, 0.11, 0.006], half: [0.1, 0.04, 0.006]}}
+  - {group: floor, mat: paper, rot: [0, 40, 0], box: {c: [0.7, 0.12, 0.006], half: [0.08, 0.04, 0.006]}}
+  - {group: bits, mat: paper, rot: [0, 10, 0], box: {c: [-0.05, 0.28, 0.485], half: [0.12, 0.14, 0.006]}}

@@ -1,0 +1,26 @@
+# Mines family (Vesper Mine No. 2 magazine bank): the powder magazine, dug into a bank away from everything else. A squat
+# poured-concrete headwall with a heavy steel door (east of centre, one cell), its shed roof buried under sod, fieldstone wing walls holding the
+# earth bank back on both sides (sod hip mounds). The door leads into L1's magazine room.
+name: mines-powder-magazine
+description: Powder magazine half sunk in a bank, 4x3, concrete headwall and heavy steel door, sod-covered shed roof, fieldstone wing walls under sod mounds.
+blocks:
+  - {rect: [1, 0, 3, 3], h: 1, roof: {type: shed, low: north, pitch: 0.3, overhang: 1, fascia: 2}}
+  - {rect: [0, 0, 1, 3], h: 1, roof: {type: hip, pitch: 0.7, overhang: 1}, materials: {wall: fieldstone, trim: rock_dark}}
+  - {rect: [3, 0, 4, 3], h: 1, roof: {type: hip, pitch: 0.7, overhang: 1}, materials: {wall: fieldstone, trim: rock_dark}}
+heights: [1]
+facings: [S]
+entry: enter
+seed: 3206
+materials: {wall: concrete, roof: roof_sod, trim: trim_concrete, door: door_blast_rust}
+roof: {type: shed, overhang: 1}
+door: {block: 0, x: 19, w: 10, h: 13}
+features:
+  - {type: sign, block: 0, wall: south, x: 6, z: 6, w: 6, h: 5, mat: sign_warning}
+  - {type: weather, kind: rust_streaks, conditions: [abandoned, damaged, collapsed]}
+  - {type: roof_rocks, block: 1, x: 2, y: 10, w: 10, d: 10, count: 2, size: 2.5, seed: 3}
+  - {type: roof_rocks, block: 2, x: 3, y: 26, w: 10, d: 10, count: 2, size: 2.5, seed: 7}
+parts:
+  # a concrete door surround and lintel standing proud of the headwall
+  - {block: 0, box: [17, 0, 0, 19, 2, 15], mat: trim_concrete, tag: door-jamb}
+  - {block: 0, box: [29, 0, 0, 31, 2, 15], mat: trim_concrete, tag: door-jamb}
+  - {block: 0, box: [17, 0, 14, 31, 2, 16], mat: trim_concrete, tag: door-lintel}

@@ -1,0 +1,43 @@
+# A tall stack of dynamite crates (2x2, footprint the bottom row): five of `mine-props`' old pine
+# dynamite crates (`include`d) piled three courses high, two on the floor, two on those (the east
+# one shoved askew) and one on top. Collides on its footprint.
+name: mine-dynamite-crate-stack-tall
+description: Five old pine dynamite crates piled three high, one on the second course shoved askew.
+cells: [2, 2]
+collider: bbox
+seed: 1
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+instances:
+  - include: ../mine-props/dynamite-crate.object.yaml
+    foot: [10, 29]
+    scale: 0.9
+    box: [11, 8]
+    shadow: {rx: 6, ry: 2, dy: -2}
+  - include: ../mine-props/dynamite-crate.object.yaml
+    foot: [22, 29]
+    scale: 0.9
+    box: [11, 8]
+    shadow: {rx: 6, ry: 2, dy: -2}
+  - include: ../mine-props/dynamite-crate.object.yaml
+    foot: [10.5, 29.01]
+    scale: 0.9
+    sink: -0.35
+    box: null
+    shadow: null
+  - include: ../mine-props/dynamite-crate.object.yaml
+    foot: [22.5, 29.02]
+    scale: 0.9
+    sink: -0.35
+    turn: -16
+    pivot: [0, 0.27]
+    box: null
+    shadow: null
+  - include: ../mine-props/dynamite-crate.object.yaml
+    foot: [15, 29.03]
+    scale: 0.9
+    sink: -0.7
+    turn: 5
+    pivot: [0, 0.27]
+    box: null
+    shadow: null

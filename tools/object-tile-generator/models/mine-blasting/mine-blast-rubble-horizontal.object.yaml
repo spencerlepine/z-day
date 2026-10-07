@@ -1,0 +1,51 @@
+# Blast debris (2x1): the scorched aftermath of a shot fired in the tunnel, a low spread of freshly
+# broken rock blown down off the face, the chunks soot-blackened on their tops, splintered pale
+# timber shards and a charred crate board flung among them over a sooty scorch on the floor. Blocks its footprint.
+name: mine-blast-rubble-horizontal
+description: Scorched blast rubble, soot-blackened broken rock with splintered timber and a charred board over a scorch mark.
+cells: [2, 1]
+foot: [16, 14]
+box: [28, 7]
+shadow: {rx: 14, ry: 2, dy: -2}
+seed: 3
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.9, threshold: 0.3}}
+
+materials:
+  scorch: {ramp: campfire-char, bands: [0.45, 0.62, 0.78]}
+  rock:   {ramp: ruin-break, bands: [-0.3, 0.3]}
+  rock2:  {ramp: stone_dark, bands: [-0.3, 0.2, 0.7]}
+  soot:   {ramp: tank-wreck-char, bands: [-0.3, 0.2, 0.7], priority: 2}
+  wood:   {ramp: cabin-pine, bands: [-0.3, 0.2, 0.7]}
+  split:  {ramp: cut_wood, bands: [-5, 0.5], priority: 2}
+  char:   {ramp: campfire-char, bands: [-0.3, 0.2, 0.7], priority: 2}
+
+groups:
+  scorch: {k: 0.05}
+  heap: {k: 0.05, join: 0.0}
+  r1: {k: 0.0, join: 0.0}
+  r2: {k: 0.0, join: 0.0}
+  r3: {k: 0.0, join: 0.0}
+  r4: {k: 0.0, join: 0.0}
+  r5: {k: 0.0, join: 0.0}
+  r6: {k: 0.0, join: 0.0}
+  w1: {k: 0.0, join: 0.0}
+  w2: {k: 0.0, join: 0.0}
+  w3: {k: 0.0, join: 0.0}
+  grit: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: scorch, mat: scorch, ellipsoid: {c: [0, 0.32, 0.0], r: [0.88, 0.4, 0.02]}, noise: {amp: 0.01, freq: 10, seed: 1}}
+  - {group: heap, mat: rock2, ellipsoid: {c: [-0.05, 0.42, 0.0], r: [0.6, 0.22, 0.14]}, noise: {amp: 0.04, freq: 8, seed: 2}, regions: [{where: "(np.sin(x * 23 + y * 17) * np.sin(z * 31 + x * 7) > 0.15)", mat: soot}]}
+  - {group: r1, mat: rock, ellipsoid: {c: [-0.52, 0.36, 0.12], r: [0.2, 0.15, 0.14]}, noise: {amp: 0.03, freq: 7, seed: 3}, regions: [{where: "(np.sin(x * 23 + y * 17) * np.sin(z * 31 + x * 7) > 0.15)", mat: soot}]}
+  - {group: r2, mat: rock2, ellipsoid: {c: [0.12, 0.5, 0.18], r: [0.24, 0.17, 0.18]}, noise: {amp: 0.03, freq: 7, seed: 4}, regions: [{where: "(np.sin(x * 23 + y * 17) * np.sin(z * 31 + x * 7) > 0.15)", mat: soot}]}
+  - {group: r3, mat: rock, ellipsoid: {c: [0.5, 0.32, 0.09], r: [0.16, 0.13, 0.1]}, noise: {amp: 0.03, freq: 7, seed: 5}, regions: [{where: "(np.sin(x * 23 + y * 17) * np.sin(z * 31 + x * 7) > 0.15)", mat: soot}]}
+  - {group: r4, mat: rock, ellipsoid: {c: [-0.18, 0.18, 0.07], r: [0.13, 0.1, 0.08]}, noise: {amp: 0.03, freq: 7, seed: 6}, regions: [{where: "(np.sin(x * 23 + y * 17) * np.sin(z * 31 + x * 7) > 0.15)", mat: soot}]}
+  - {group: r5, mat: rock2, ellipsoid: {c: [0.72, 0.46, 0.07], r: [0.1, 0.09, 0.07]}, noise: {amp: 0.02, freq: 8, seed: 7}}
+  - {group: r6, mat: rock, ellipsoid: {c: [-0.74, 0.22, 0.05], r: [0.08, 0.07, 0.05]}, noise: {amp: 0.02, freq: 8, seed: 8}}
+  # splintered timber and a charred crate board
+  - {group: w1, mat: wood, rot: [10, 25, 0], box: {c: [0.3, 0.16, 0.08], half: [0.24, 0.045, 0.045]}, regions: [{where: "x > 0.44", mat: split}]}
+  - {group: w2, mat: char, rot: [0, -20, 0], box: {c: [-0.36, 0.56, 0.2], half: [0.22, 0.06, 0.015]}, regions: [{where: "x < -0.5", mat: wood}]}
+  - {group: w3, mat: wood, rot: [-15, -40, 0], box: {c: [-0.02, 0.08, 0.05], half: [0.16, 0.04, 0.04]}, regions: [{where: "x < -0.1", mat: split}]}
+  - scatter: {count: 16, within: {c: [0, 0.32, 0.03], r: [0.86, 0.34, 0.06]}, shell: 0.4, size: [0.03, 0.05], zmin: 0, seed: 9}
+    group: grit
+    mat: rock

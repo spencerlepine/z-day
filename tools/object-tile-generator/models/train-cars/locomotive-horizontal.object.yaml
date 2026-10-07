@@ -1,0 +1,114 @@
+# Base diesel road-switcher locomotive, east-west (10x4 cells), short nose east. Origin = the south
+# flank at mid-length on the ground; the deck spans x -4.6..4.6 m (couplers to +-4.85) and y 0..1.8 m,
+# so its track runs along the bottom cell row, like every train-cars horizontal. Two bogies, a fuel
+# tank slung between them, a walkway deck with a mustard safety-striped sill and a handrail, the
+# long hood (radiator fans, exhaust stack, access doors), the cab with windows and the short nose
+# with a headlight. Material slots: body, hood, stripe, glass, roof, fan, frame, wheel, hub, coupler,
+# lamp, rail, tank, rust, soot. Vertical: locomotive-vertical `include`s this with
+# `turn: -90, pivot: [1.95, 2.85]` (nose south). Wrecks override materials and tilt it.
+name: locomotive-horizontal
+description: A faded slate-blue diesel road-switcher locomotive, east-west, short nose east, mustard safety stripes.
+cells: [10, 4]
+foot: [80, 62]
+box: [150, 16]
+shadow: {rx: 76, ry: 8, dy: -8}
+seed: 1
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  body:    {ramp: train-loco-body, bands: [-0.3, 0.1, 0.6]}
+  hood:    {ramp: train-loco-body, bands: [-0.3, 0.1, 0.6]}
+  door:    {ramp: train-loco-body, bands: [0.1, 0.6, 0.95], priority: 1.4}
+  stripe:  {ramp: power-drum-yellow, bands: [-0.3, 0.1, 0.6], priority: 1.6}
+  rust:    {ramp: lamp_post_rust, bands: [-0.3, 0.1, 0.6], priority: 1.7}
+  glass:   {ramp: garage-glass, bands: [-0.3, 0.2, 0.7], priority: 2}
+  roof:    {ramp: train-loco-body, bands: [-0.3, 0.1, 0.5]}
+  fan:     {ramp: cabin-iron, bands: [-0.3, 0.2, 0.7], priority: 2}
+  frame:   {ramp: train-bogie, bands: [-0.3, 0.2, 0.7]}
+  tank:    {ramp: train-bogie, bands: [-0.3, 0.1, 0.6]}
+  wheel:   {ramp: train-bogie, bands: [-0.2, 0.3, 0.8]}
+  hub:     {ramp: tank-wreck-char, bands: [-0.3, 0.2, 0.7], priority: 2}
+  coupler: {ramp: train-bogie, bands: [-0.3, 0.2, 0.7], priority: 2}
+  rail:    {ramp: power-drum-yellow, bands: [-0.3, 0.1, 0.6], priority: 2}
+  lamp:    {ramp: picket-fence-paint, bands: [-0.3, 0.2, 0.7], priority: 3}
+
+groups:
+  wheels: {k: 0.0}
+  frame: {k: 0.0, join: 0.0}
+  hood: {k: 0.02, join: 0.0}
+  cab: {k: 0.02, join: 0.0}
+  nose: {k: 0.02, join: 0.0}
+  trim: {k: 0.0, join: 0.0}
+
+parts:
+  # two bogies
+  - {group: wheels, mat: wheel, ellipsoid: {c: [3.75, 0.15, 0.25], r: [0.25, 0.08, 0.25]}}
+  - {group: wheels, mat: wheel, ellipsoid: {c: [3.75, 1.65, 0.25], r: [0.25, 0.08, 0.25]}}
+  - {group: wheels, mat: frame, cone: {a: [3.75, 0.3, 0.25], b: [3.75, 1.5, 0.25], r1: 0.06, r2: 0.06}}
+  - {group: wheels, mat: wheel, ellipsoid: {c: [2.8, 0.15, 0.25], r: [0.25, 0.08, 0.25]}}
+  - {group: wheels, mat: wheel, ellipsoid: {c: [2.8, 1.65, 0.25], r: [0.25, 0.08, 0.25]}}
+  - {group: wheels, mat: frame, cone: {a: [2.8, 0.3, 0.25], b: [2.8, 1.5, 0.25], r1: 0.06, r2: 0.06}}
+  - {group: wheels, mat: wheel, ellipsoid: {c: [-2.8, 0.15, 0.25], r: [0.25, 0.08, 0.25]}}
+  - {group: wheels, mat: wheel, ellipsoid: {c: [-2.8, 1.65, 0.25], r: [0.25, 0.08, 0.25]}}
+  - {group: wheels, mat: frame, cone: {a: [-2.8, 0.3, 0.25], b: [-2.8, 1.5, 0.25], r1: 0.06, r2: 0.06}}
+  - {group: wheels, mat: wheel, ellipsoid: {c: [-3.75, 0.15, 0.25], r: [0.25, 0.08, 0.25]}}
+  - {group: wheels, mat: wheel, ellipsoid: {c: [-3.75, 1.65, 0.25], r: [0.25, 0.08, 0.25]}}
+  - {group: wheels, mat: frame, cone: {a: [-3.75, 0.3, 0.25], b: [-3.75, 1.5, 0.25], r1: 0.06, r2: 0.06}}
+  - {group: wheels, mat: hub, ellipsoid: {c: [3.75, 0.07, 0.25], r: [0.1, 0.02, 0.1]}}
+  - {group: wheels, mat: hub, ellipsoid: {c: [2.8, 0.07, 0.25], r: [0.1, 0.02, 0.1]}}
+  - {group: wheels, mat: hub, ellipsoid: {c: [-2.8, 0.07, 0.25], r: [0.1, 0.02, 0.1]}}
+  - {group: wheels, mat: hub, ellipsoid: {c: [-3.75, 0.07, 0.25], r: [0.1, 0.02, 0.1]}}
+  - {group: frame, mat: frame, box: {c: [3.28, 0.18, 0.34], half: [0.78, 0.07, 0.13], radius: 0.02}}
+  - {group: frame, mat: frame, box: {c: [-3.28, 0.18, 0.34], half: [0.78, 0.07, 0.13], radius: 0.02}}
+  # fuel tank slung between the bogies
+  - {group: frame, mat: tank, box: {c: [0, 0.9, 0.5], half: [1.75, 0.6, 0.22], radius: 0.12}}
+  # walkway deck, its sill striped
+  - name: deck
+    group: frame
+    mat: frame
+    box: {c: [0, 0.9, 0.82], half: [4.6, 0.9, 0.1]}
+    regions:
+      - {where: "(y < 0.04) & (abs(((x + 20.0) % 0.8) - 0.4) < 0.22)", mat: stripe}
+  - {group: frame, mat: stripe, box: {c: [4.62, 0.9, 0.75], half: [0.04, 0.88, 0.1]}}
+  - {group: frame, mat: stripe, box: {c: [-4.62, 0.9, 0.75], half: [0.04, 0.88, 0.1]}}
+  - {group: frame, mat: coupler, box: {c: [4.72, 0.9, 0.62], half: [0.14, 0.1, 0.07]}}
+  - {group: frame, mat: coupler, box: {c: [-4.72, 0.9, 0.62], half: [0.14, 0.1, 0.07]}}
+  # long hood behind the cab: access doors along its flank, rust low at the back
+  - name: long-hood
+    group: hood
+    mat: hood
+    box: {c: [-1.4, 0.9, 1.62], half: [3.05, 0.55, 0.7], radius: 0.06}
+    regions:
+      - {where: "(y < 0.4) & (abs(((x + 20.0) % 0.75) - 0.375) < 0.3) & (z > 1.05) & (z < 2.05)", mat: door}
+      - {where: "(z < 1.1) & (x < -3.6)", mat: rust}
+  # radiator fans and exhaust stack on the hood top
+  - {group: trim, mat: fan, box: {c: [-3.6, 0.9, 2.33], half: [0.32, 0.34, 0.025], radius: 0.02}}
+  - {group: trim, mat: fan, box: {c: [-2.85, 0.9, 2.33], half: [0.32, 0.34, 0.025], radius: 0.02}}
+  - {group: trim, mat: fan, box: {c: [-0.3, 0.9, 2.35], half: [0.18, 0.12, 0.1]}}
+  - {group: trim, mat: hub, box: {c: [0.6, 0.9, 2.33], half: [0.5, 0.35, 0.03]}}
+  # the cab: full width, windows on all sides, a slightly raised roof
+  - name: cab
+    group: cab
+    mat: body
+    box: {c: [2.3, 0.9, 1.9], half: [0.7, 0.86, 0.98], radius: 0.05}
+    regions:
+      - {where: "(z > 2.15) & (z < 2.65) & (y < 0.1) & (abs(x - 2.3) < 0.55) & (abs(x - 2.3) > 0.06)", mat: glass}
+      - {where: "(z > 2.15) & (z < 2.65) & (x > 2.9) & (abs(y - 0.9) < 0.65) & (abs(y - 0.9) > 0.06)", mat: glass}
+      - {where: "(z > 2.15) & (z < 2.65) & (x < 1.7) & (abs(y - 0.9) < 0.65)", mat: glass}
+      - {where: "(z < 1.18)", mat: stripe}
+  - {group: cab, mat: roof, box: {c: [2.3, 0.9, 2.9], half: [0.74, 0.9, 0.05], radius: 0.03}}
+  # short nose: lower, narrower, mustard chevron band, headlight
+  - name: nose
+    group: nose
+    mat: hood
+    box: {c: [3.75, 0.9, 1.4], half: [0.75, 0.5, 0.48], radius: 0.07}
+    regions:
+      - {where: "(x > 4.25) & (z > 1.1) & (z < 1.45)", mat: stripe}
+  - {group: trim, mat: lamp, box: {c: [4.5, 0.9, 1.7], half: [0.04, 0.12, 0.07]}}
+  # handrail along the south walkway edge on stanchions
+  - {group: trim, mat: rail, box: {c: [-1.45, 0.03, 1.45], half: [3.0, 0.025, 0.03]}}
+  - {group: trim, mat: rail, box: {c: [3.75, 0.03, 1.45], half: [0.68, 0.025, 0.03]}}
+  - {group: trim, mat: rail, box: {c: [-4.4, 0.03, 1.18], half: [0.03, 0.025, 0.28]}}
+  - {group: trim, mat: rail, box: {c: [-2.2, 0.03, 1.18], half: [0.03, 0.025, 0.28]}}
+  - {group: trim, mat: rail, box: {c: [1.5, 0.03, 1.18], half: [0.03, 0.025, 0.28]}}
+  - {group: trim, mat: rail, box: {c: [4.4, 0.03, 1.18], half: [0.03, 0.025, 0.28]}}

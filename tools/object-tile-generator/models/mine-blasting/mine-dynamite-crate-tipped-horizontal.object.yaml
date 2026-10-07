@@ -1,0 +1,50 @@
+# A tipped-over dynamite crate (2x1): an old pine dynamite crate like `mine-props`' knocked over onto
+# its back, open top to the south, its lid gone, the stick ends showing in the mouth, and a fan of red
+# sticks of dynamite spilled out across the floor to the east, a fuse trailing off one. Collides on the crate.
+name: mine-dynamite-crate-tipped-horizontal
+description: An old pine dynamite crate knocked over open side south, red dynamite sticks spilled across the floor.
+cells: [2, 1]
+seed: 1
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  pine:  {ramp: cabin-pine, bands: [-0.3, 0.2, 0.7]}
+  dark:  {ramp: grave-pit, bands: [9, 9]}
+  band:  {ramp: mine-dynamite, bands: [-0.3, 0.2, 0.7], priority: 2}
+  stick: {ramp: mine-dynamite, bands: [-0.3, 0.15, 0.6], priority: 3}
+  end:   {ramp: cabin-burlap, bands: [-0.3, 0.2, 0.7], priority: 4}
+  fuse:  {ramp: dead_wood, bands: [-0.3, 0.2, 0.7], priority: 4}
+  rope:  {ramp: cabin-burlap, bands: [-0.3, 0.2, 0.7], priority: 3}
+
+instances:
+  # the crate on its side: 0.72 wide, its depth now its height, the open top facing south
+  - foot: [10, 14]
+    box: [14, 6]
+    shadow: {rx: 7, ry: 2, dy: -2}
+    groups: {box: {k: 0.0}, ends: {k: 0.0, join: 0.0}, fit: {k: 0.0, join: 0.0}}
+    parts:
+      - group: box
+        mat: pine
+        rot: [0, 0, 0]
+        box: {c: [0, 0.34, 0.24], half: [0.36, 0.18, 0.24], radius: 0.015}
+        regions: [{where: "(abs(y - 0.38) < 0.05) & (abs(x) < 0.355) & (z < 0.475) & (z > 0.005)", mat: band}]
+      - {group: box, mat: dark, op: subtract, box: {c: [0, 0.2, 0.24], half: [0.32, 0.24, 0.2]}}
+      # the sticks still packed inside, their paper ends facing out
+      - {group: ends, mat: stick, cone: {a: [-0.22, 0.4, 0.09], b: [-0.22, 0.24, 0.09], r1: 0.05, r2: 0.05}, regions: [{where: "y < 0.22", mat: end}]}
+      - {group: ends, mat: stick, cone: {a: [-0.1, 0.4, 0.09], b: [-0.1, 0.22, 0.09], r1: 0.05, r2: 0.05}, regions: [{where: "y < 0.2", mat: end}]}
+      - {group: ends, mat: stick, cone: {a: [0.02, 0.4, 0.09], b: [0.02, 0.26, 0.09], r1: 0.05, r2: 0.05}, regions: [{where: "y < 0.24", mat: end}]}
+      - {group: ends, mat: stick, cone: {a: [-0.16, 0.4, 0.19], b: [-0.16, 0.25, 0.19], r1: 0.05, r2: 0.05}, regions: [{where: "y < 0.23", mat: end}]}
+      - {group: ends, mat: stick, cone: {a: [-0.04, 0.4, 0.19], b: [-0.04, 0.27, 0.19], r1: 0.05, r2: 0.05}, regions: [{where: "y < 0.25", mat: end}]}
+      - {group: fit, mat: rope, box: {c: [-0.375, 0.36, 0.3], half: [0.02, 0.02, 0.08]}}
+  # the spill fanned out east and south of the mouth, walked over
+  - foot: [10, 14.5]
+    box: null
+    shadow: null
+    groups: {s1: {k: 0.0}, s2: {k: 0.0, join: 0.0}, s3: {k: 0.0, join: 0.0}, s4: {k: 0.0, join: 0.0}, s5: {k: 0.0, join: 0.0}, f: {k: 0.0, join: 0.0}}
+    parts:
+      - {group: s1, mat: stick, cone: {a: [0.12, 0.04, 0.045], b: [0.38, 0.0, 0.045], r1: 0.045, r2: 0.045}}
+      - {group: s2, mat: stick, cone: {a: [0.42, 0.3, 0.045], b: [0.6, 0.12, 0.045], r1: 0.045, r2: 0.045}}
+      - {group: s3, mat: stick, cone: {a: [0.66, 0.36, 0.045], b: [0.94, 0.38, 0.045], r1: 0.045, r2: 0.045}}
+      - {group: s4, mat: stick, cone: {a: [0.72, 0.06, 0.045], b: [0.96, 0.16, 0.045], r1: 0.045, r2: 0.045}}
+      - {group: s5, mat: stick, cone: {a: [-0.32, 0.0, 0.045], b: [-0.06, -0.02, 0.045], r1: 0.045, r2: 0.045}}
+      - {group: f, mat: fuse, cone: {a: [0.96, 0.16, 0.03], b: [1.16, 0.04, 0.02], r1: 0.02, r2: 0.02}}

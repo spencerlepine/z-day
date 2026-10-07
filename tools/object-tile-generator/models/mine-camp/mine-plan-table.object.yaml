@@ -1,0 +1,53 @@
+# The mine-plan table (2x2): a big trestle drafting table of rough pine in the foreman's office, the
+# survey map of the workings unrolled across it, its curling ends pinned flat by four lumps of ore:
+# inked levels and drifts, shafts, and a red ring round a spot deep in the east workings (the
+# Motherlode). Free-standing. Art only (no readable interaction). Collides on its legs. Base for
+# mine-plan-table-askew.
+name: mine-plan-table
+description: A big pine trestle table with the mine's survey map unrolled across it, pinned flat by lumps of ore, one deep spot ringed in red.
+cells: [2, 2]
+foot: [16, 28]
+box: [28, 12]
+shadow: {rx: 14, ry: 4, dy: -5}
+seed: 1
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  wood:  {ramp: cabin-pine, bands: [-0.3, 0.2, 0.7]}
+  leg:   {ramp: cabin-pine, bands: [-0.6, -0.1, 0.4]}
+  paper: {ramp: church-linen, bands: [-0.9, -0.5, -0.1], priority: 2}
+  ink:   {ramp: military-flag-navy, bands: [9, 9, 9], priority: 3}
+  ring:  {ramp: command-stamp, bands: [-9, -9], priority: 4}
+  rock:  {ramp: stone, bands: [-0.3, 0.2, 0.7], priority: 3}
+
+groups:
+  legs: {k: 0.0}
+  top: {k: 0.0, join: 0.0}
+  map: {k: 0.0, join: 0.0}
+  rocks: {k: 0.02, join: 0.0}
+
+parts:
+  # two trestles and a stretcher
+  - {group: legs, mat: leg, box: {c: [-0.62, 0.05, 0.3], half: [0.04, 0.04, 0.3]}}
+  - {group: legs, mat: leg, box: {c: [0.62, 0.05, 0.3], half: [0.04, 0.04, 0.3]}}
+  - {group: legs, mat: leg, box: {c: [-0.62, 1.15, 0.3], half: [0.04, 0.04, 0.3]}}
+  - {group: legs, mat: leg, box: {c: [0.62, 1.15, 0.3], half: [0.04, 0.04, 0.3]}}
+  - {group: legs, mat: leg, box: {c: [-0.62, 0.6, 0.12], half: [0.03, 0.55, 0.03]}}
+  - {group: legs, mat: leg, box: {c: [0.62, 0.6, 0.12], half: [0.03, 0.55, 0.03]}}
+  - {group: legs, mat: leg, box: {c: [0, 0.6, 0.14], half: [0.6, 0.03, 0.03]}}
+  - {group: top, mat: wood, box: {c: [0, 0.6, 0.6], half: [0.84, 0.64, 0.03], radius: 0.01}}
+  # the survey map, levels and drifts inked east-west, two shafts, the red ring
+  - group: map
+    mat: paper
+    box: {c: [0, 0.6, 0.637], half: [0.7, 0.54, 0.007]}
+    regions:
+      - {where: "((abs(y - 0.3) < 0.05) & (x > -0.6) & (x < 0.5)) | ((abs(y - 0.62) < 0.05) & (x > -0.45) & (x < 0.62)) | ((abs(y - 0.94) < 0.05) & (x > -0.6) & (x < 0.3))", mat: ink}
+      - {where: "((abs(x + 0.3) < 0.03) & (y > 0.2) & (y < 1.04)) | ((abs(x - 0.2) < 0.03) & (y > 0.25) & (y < 1.04)) | ((abs(x - 0.0) < 0.06) & (abs(y - 0.46) < 0.1))", mat: ink}
+      - {where: "(abs(((x - 0.44) ** 2 + ((y - 0.84) * 0.8) ** 2) ** 0.5 - 0.1) < 0.03)", mat: ring}
+  - {group: map, mat: paper, cone: {a: [-0.72, 0.08, 0.66], b: [-0.72, 1.12, 0.66], r1: 0.04, r2: 0.04}}
+  - {group: map, mat: paper, cone: {a: [0.72, 0.08, 0.66], b: [0.72, 1.12, 0.66], r1: 0.04, r2: 0.04}}
+  # ore lumps pinning the corners
+  - {group: rocks, mat: rock, ellipsoid: {c: [-0.58, 0.16, 0.68], r: [0.08, 0.07, 0.07]}, noise: {amp: 0.012, freq: 14}}
+  - {group: rocks, mat: rock, ellipsoid: {c: [0.56, 0.18, 0.68], r: [0.07, 0.065, 0.065]}, noise: {amp: 0.012, freq: 14}}
+  - {group: rocks, mat: rock, ellipsoid: {c: [-0.56, 1.04, 0.68], r: [0.075, 0.07, 0.065]}, noise: {amp: 0.012, freq: 14}}
+  - {group: rocks, mat: rock, ellipsoid: {c: [0.58, 1.02, 0.68], r: [0.08, 0.07, 0.07]}, noise: {amp: 0.012, freq: 14}}

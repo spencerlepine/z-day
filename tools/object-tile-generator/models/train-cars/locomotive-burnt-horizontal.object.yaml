@@ -1,0 +1,21 @@
+# Burnt-out locomotive, east-west: locomotive-horizontal (same geometry, origin and collider) gutted by
+# fire: paint burnt to ashy char, the hood and cab roof heat-rusted, cab glass blown out, stripes and
+# handrails scorched dark, the headlight dead; settled a touch on its bogies.
+name: locomotive-burnt-horizontal
+description: A burnt-out diesel locomotive, east-west, blackened and rusting, its cab windows blown out.
+cells: [10, 4]
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+materials:
+  body:    {ramp: tank-wreck-char, bands: [-0.3, 0.05, 0.6]}
+  roof:    {ramp: tank-wreck-char, bands: [-0.3, 0.1, 0.6]}
+  glass:   {ramp: campfire-char, bands: [-0.3, 0.2, 0.7], priority: 2}
+  rust:    {ramp: lamp_post_rust, bands: [-0.3, 0.1, 0.6], priority: 1.7}
+  wheel:   {ramp: campfire-char, bands: [-0.2, 0.3, 0.8]}
+  hood:    {ramp: tank-wreck-char, bands: [-0.3, 0.05, 0.6]}
+  door:    {ramp: lamp_post_rust, bands: [-0.3, 0.1, 0.6], priority: 1.4}
+  stripe:  {ramp: campfire-char, bands: [-0.3, 0.2, 0.7], priority: 1.6}
+  rail:    {ramp: campfire-char, bands: [-0.3, 0.2, 0.7], priority: 2}
+  lamp:    {ramp: campfire-char, bands: [-0.3, 0.2, 0.7], priority: 3}
+  tank:    {ramp: lamp_post_rust, bands: [-0.3, 0.1, 0.6]}
+instances:
+  - {include: locomotive-horizontal.object.yaml, foot: [80, 62], seed: 3, sink: 0.05}

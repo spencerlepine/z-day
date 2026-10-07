@@ -1,0 +1,33 @@
+# Wrecked flatcar, north-south: flatcar-spilled-horizontal's two instances (the empty car slumped on its
+# north end, `tilt` pitch 4, and the boards thrown across its deck) spun `turn: -90` about
+# `pivot: [2.0, 2.9]`. Collider as the upright vertical flatcar's.
+name: flatcar-spilled-vertical
+description: A derailed flatcar, north-south, slumped at one end, its lumber load strewn across the deck and ground.
+cells: [3, 8]
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+materials:
+  lumber:  {ramp: farmhouse-pine, bands: [-0.3, 0.2, 0.9]}
+instances:
+  - {include: flatcar-empty-horizontal.object.yaml, foot: [24, 126], seed: 2, turn: -90, tilt: [4, 0], pivot: [2.0, 2.9], sink: -0.34, box: [29, 88], shadow: {rx: 14, ry: 44, dy: -44}}
+  - foot: [24, 126]
+    seed: 3
+    box: null
+    shadow: null
+    turn: -90
+    tilt: [4, 0]
+    pivot: [2.0, 2.9]
+    sink: -0.34
+    groups: {boards: {k: 0.0}}
+    parts:
+      - {group: boards, mat: lumber, box: {c: [1.78, 0.97, 0.95], half: [0.86, 0.1, 0.045]}, rot: [0, 25, 0]}
+      - {group: boards, mat: lumber, box: {c: [2.26, 0.55, 1.04], half: [0.92, 0.1, 0.045]}, rot: [5, 1, 0]}
+      - {group: boards, mat: lumber, box: {c: [0.53, 0.68, 1.13], half: [0.98, 0.1, 0.045]}, rot: [3, -25, 0]}
+      - {group: boards, mat: lumber, box: {c: [0.35, 1.43, 0.95], half: [0.93, 0.1, 0.045]}, rot: [2, 28, 0]}
+      - {group: boards, mat: lumber, box: {c: [0.75, 0.37, 1.04], half: [0.72, 0.1, 0.045]}, rot: [-5, 2, 0]}
+      - {group: boards, mat: lumber, box: {c: [1.05, 0.38, 1.13], half: [0.85, 0.1, 0.045]}, rot: [5, -2, 0]}
+      - {group: boards, mat: lumber, box: {c: [2.02, 1.05, 0.95], half: [0.93, 0.1, 0.045]}, rot: [-1, -0, 0]}
+      - {group: boards, mat: lumber, box: {c: [1.17, 1.45, 1.04], half: [0.99, 0.1, 0.045]}, rot: [3, 30, 0]}
+      - {group: boards, mat: lumber, box: {c: [-2.92, 0.60, 1.13], half: [0.72, 0.1, 0.045]}, rot: [4, -13, 0]}
+      - {group: boards, mat: lumber, box: {c: [-2.68, 1.28, 0.95], half: [1.04, 0.1, 0.045]}, rot: [6, -7, 0]}
+      - {group: boards, mat: lumber, box: {c: [-3.80, 0.58, 1.04], half: [0.86, 0.1, 0.045]}, rot: [8, 25, 0]}
+      - {group: boards, mat: lumber, box: {c: [3.3, 0.9, 1.05], half: [1.0, 0.6, 0.12]}, rot: [0, 6, 0]}

@@ -1,0 +1,68 @@
+# A burst steam boiler (3x2): `mine-steam-boiler-horizontal` after it blew — the shell torn open along
+# its top, riveted plates peeled back up and out round a black hole full of fire tubes, the steam dome
+# blown off and lying in the dirt to the east, the brick setting cracked with bricks scattered in
+# front. Collides on its footprint.
+name: mine-steam-boiler-burst-horizontal
+description: A burst steam boiler, its shell torn open with plates peeled back over the fire tubes, the dome blown off into the dirt.
+cells: [3, 2]
+foot: [24, 30]
+box: [42, 12]
+shadow: {rx: 21, ry: 4, dy: -5}
+seed: 1
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.7, threshold: 0.3}}
+
+materials:
+  shell:  {ramp: tank-wreck-char, bands: [-0.4, 0.05, 0.55]}
+  rust:   {ramp: lamp_post_rust, bands: [-0.4, 0.05, 0.55], priority: 1.2}
+  rivet:  {ramp: train-bogie, bands: [-0.3, 0.15, 0.6], priority: 1.5}
+  iron:   {ramp: cabin-iron, bands: [-0.3, 0.15, 0.6], priority: 2}
+  brick:  {ramp: ruin-brick, bands: [-0.3, 0.15, 0.6]}
+  mortar: {ramp: ruin-dust, bands: [0.2, 0.6, 0.9], priority: 1.2}
+  soot:   {ramp: grave-pit, bands: [9, 9], priority: 3}
+
+groups:
+  setting: {k: 0.0}
+  boiler: {k: 0.02, join: 0.0}
+  fit: {k: 0.0, join: 0.0}
+  tubes: {k: 0.0, join: 0.0}
+  peel: {k: 0.0, join: 0.0}
+  debris: {k: 0.0, join: 0.0}
+
+parts:
+  # the brick setting, mortar courses, an iron firebox door in the south face
+  - group: setting
+    mat: brick
+    box: {c: [0.05, 0.62, 0.3], half: [1.3, 0.52, 0.3], radius: 0.02}
+    regions:
+      - {where: "(np.abs(x - 0.15 + z * 0.4) < 0.025) & (y < 0.2)", mat: soot}
+      - {where: "(np.abs(np.sin(z * 21)) < 0.2) | ((np.abs(np.sin(x * 10.5 + (np.floor(z * 6.67) % 2) * 1.57)) < 0.14) & (y < 0.14))", mat: mortar}
+  - {group: fit, mat: iron, box: {c: [-0.45, 0.1, 0.24], half: [0.22, 0.02, 0.15], radius: 0.01}, regions: [{where: "abs(x + 0.45) < 0.015", mat: soot}]}
+  - {group: fit, mat: soot, box: {c: [0.55, 0.1, 0.1], half: [0.14, 0.02, 0.07]}}
+  # the riveted shell, flat ends, rings of rivets
+  - group: boiler
+    mat: shell
+    cone: {a: [-1.0, 0.62, 0.78], b: [1.0, 0.62, 0.78], r1: 0.48, r2: 0.48}
+    regions:
+      - {where: "np.sqrt((y - 0.62)**2 + (z - 0.78)**2) < 0.43", mat: soot}
+      - {where: "np.abs(np.abs(x + 0.04) % 0.62 - 0.31) < 0.025", mat: rivet}
+      - {where: "(np.sin(x * 7 + z * 4) + np.sin(x * 13 - z * 9 + 2)) > 0.9", mat: rust}
+      - {where: "z < 0.5", mat: rust}
+  - {group: boiler, mat: shell, op: subtract, box: {c: [-1.62, 0.62, 0.78], half: [0.4, 0.7, 0.7]}}
+  - {group: boiler, mat: shell, op: subtract, box: {c: [1.6, 0.62, 0.78], half: [0.4, 0.7, 0.7]}}
+  # the tear along the top, plates peeled up and out round it
+  - {group: boiler, mat: soot, op: subtract, rot: [0, 8, 0], box: {c: [0.25, 0.6, 1.24], half: [0.55, 0.28, 0.3], radius: 0.05}, noise: {amp: 0.07, freq: 7}}
+  - {group: boiler, mat: soot, op: subtract, ellipsoid: {c: [0.05, 0.3, 1.0], r: [0.25, 0.3, 0.2]}, noise: {amp: 0.04, freq: 10}}
+  - {group: tubes, mat: iron, cone: {a: [-0.25, 0.48, 1.08], b: [0.75, 0.48, 1.08], r1: 0.05, r2: 0.05}}
+  - {group: tubes, mat: rust, cone: {a: [-0.25, 0.68, 1.1], b: [0.75, 0.68, 1.1], r1: 0.05, r2: 0.05}}
+  - {group: tubes, mat: iron, cone: {a: [-0.2, 0.58, 1.0], b: [0.7, 0.58, 1.0], r1: 0.05, r2: 0.05}}
+  - {group: peel, mat: shell, rot: [0, 0, -55], box: {c: [0.2, 0.18, 1.32], half: [0.42, 0.03, 0.2], radius: 0.01}, noise: {amp: 0.02, freq: 12}, regions: [{where: "np.abs(np.abs(x + 0.04) % 0.62 - 0.31) < 0.025", mat: rivet}]}
+  - {group: peel, mat: rust, rot: [20, 0, 50], box: {c: [0.7, 0.86, 1.22], half: [0.26, 0.03, 0.16], radius: 0.01}, noise: {amp: 0.02, freq: 12}}
+  - {group: peel, mat: shell, rot: [-35, 0, 0], box: {c: [-0.42, 0.62, 1.36], half: [0.03, 0.26, 0.16], radius: 0.01}}
+  # the dome blown off, lying on its side in the dirt, and bricks knocked out of the setting
+  - {group: debris, mat: shell, cone: {a: [1.08, 0.2, 0.17], b: [1.3, 0.12, 0.16], r1: 0.17, r2: 0.15}, regions: [{where: "x > 1.3", mat: soot}]}
+  - {group: debris, mat: brick, rot: [0, 25, 0], box: {c: [-0.85, 0.06, 0.04], half: [0.1, 0.05, 0.04], radius: 0.01}}
+  - {group: debris, mat: brick, rot: [0, -40, 10], box: {c: [-0.62, 0.04, 0.04], half: [0.1, 0.05, 0.04], radius: 0.01}}
+  - {group: debris, mat: brick, rot: [0, 60, 0], box: {c: [0.3, 0.05, 0.04], half: [0.1, 0.05, 0.04], radius: 0.01}}
+  # smokestack rusted off short at the west end, ragged lip
+  - {group: fit, mat: iron, cone: {a: [-0.92, 0.62, 1.1], b: [-0.92, 0.62, 1.58], r1: 0.13, r2: 0.12}, noise: {amp: 0.012, freq: 18}, regions: [{where: "z > 1.5", mat: shell}]}
+  - {group: fit, mat: soot, cone: {a: [-0.92, 0.62, 1.5], b: [-0.92, 0.62, 1.7], r1: 0.08, r2: 0.08}, op: subtract}

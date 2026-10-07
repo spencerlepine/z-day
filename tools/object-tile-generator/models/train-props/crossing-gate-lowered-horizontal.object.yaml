@@ -1,0 +1,58 @@
+# Railroad crossing gate (4x2), lowered across an east-west road: a galvanized steel mast on a
+# concrete footing with a crossarm of two dead red flasher lamps and a bell at the top, the black gate
+# mechanism box halfway up, and the long faded red-and-white striped gate arm pivoted on it reaching
+# east, two small red lamps along its top, the black cast-iron counterweight on its short west end.
+# The mast needs the upper row; the arm is low in the lower row. Only the mast foot collides, so the
+# lowered arm never seals the way. Base for crossing-gate-lowered-vertical (`include` + `turn`).
+name: crossing-gate-lowered-horizontal
+description: A railroad crossing gate on a steel mast with dead red flasher lamps, its striped arm lowered east-west.
+cells: [4, 2]
+foot: [8, 29]
+box: [6, 4]
+shadow: {rx: 5, ry: 2.5}
+seed: 1
+render: {depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  pad:   {ramp: jersey_barrier_concrete}
+  post:  {ramp: chain-link-steel, bands: [-0.35, 0.05, 0.55]}
+  black: {ramp: iron-fence-paint, bands: [-0.3, 0.2, 0.7]}
+  weight: {ramp: cabin-iron, bands: [-0.3, 0.2, 0.7]}
+  lens:  {ramp: fire-hydrant-red, bands: [-0.9, -0.4, 0.4], priority: 2}
+  bell:  {ramp: church-brass, bands: [-0.35, 0.05, 0.55]}
+  red:   {ramp: fire-hydrant-red, bands: [-0.95, -0.8, 0.3]}
+  white: {ramp: traffic-cone-band, bands: [-0.95, -0.8, 0.3], priority: 1.5}
+
+groups:
+  base: {k: 0.0}
+  post: {k: 0.02, join: 0.0}
+  mech: {k: 0.0, join: 0.0}
+  lamps: {k: 0.0, join: 0.0}
+  lens: {k: 0.0, join: 0.0}
+  arm: {k: 0.0, join: 0.0}
+  armfit: {k: 0.0, join: 0.0}
+
+parts:
+  - {name: footing, group: base, mat: pad, box: {c: [0, 0.02, 0.06], half: [0.2, 0.18, 0.06], radius: 0.01}}
+  - {name: mast, group: post, mat: post, cone: {a: [0, 0.04, 0.1], b: [0, 0.04, 1.72], r1: 0.065, r2: 0.055}}
+  - {name: bell, group: post, mat: bell, ellipsoid: {c: [0, 0.04, 1.76], r: [0.1, 0.1, 0.075]}}
+  - {name: crossarm, group: post, mat: black, box: {c: [0, 0.02, 1.42], half: [0.34, 0.03, 0.03]}}
+  - {name: plate-w, group: lamps, mat: black, ellipsoid: {c: [-0.27, -0.01, 1.42], r: [0.14, 0.03, 0.14]}}
+  - {name: plate-e, group: lamps, mat: black, ellipsoid: {c: [0.27, -0.01, 1.42], r: [0.14, 0.03, 0.14]}}
+  - {name: hood-w, group: lamps, mat: black, box: {c: [-0.27, -0.07, 1.51], half: [0.08, 0.05, 0.015]}}
+  - {name: hood-e, group: lamps, mat: black, box: {c: [0.27, -0.07, 1.51], half: [0.08, 0.05, 0.015]}}
+  - {name: lens-w, group: lens, mat: lens, ellipsoid: {c: [-0.27, -0.04, 1.41], r: [0.07, 0.03, 0.07]}}
+  - {name: lens-e, group: lens, mat: lens, ellipsoid: {c: [0.27, -0.04, 1.41], r: [0.07, 0.03, 0.07]}}
+  # gate mechanism box on the mast, the arm's pivot hub on its south face
+  - {name: mech, group: mech, mat: black, box: {c: [0, -0.02, 0.78], half: [0.14, 0.11, 0.2], radius: 0.02}}
+  - {name: hub, group: armfit, mat: weight, cone: {a: [0, -0.12, 0.72], b: [0, -0.17, 0.72], r1: 0.07, r2: 0.07}}
+  # the arm east, the counterweight on its short west end
+  - name: arm
+    group: arm
+    mat: red
+    box: {c: [1.55, -0.2, 0.72], half: [1.72, 0.03, 0.06], radius: 0.02}
+    regions:
+      - {where: "(x > 0.2) & ((x + 10.0) % 0.5 < 0.25)", mat: white}
+  - {name: counterweight, group: armfit, mat: weight, box: {c: [-0.28, -0.2, 0.7], half: [0.12, 0.05, 0.13], radius: 0.02}}
+  - {name: arm-lamp-1, group: armfit, mat: lens, ellipsoid: {c: [1.7, -0.2, 0.8], r: [0.05, 0.04, 0.04]}}
+  - {name: arm-lamp-2, group: armfit, mat: lens, ellipsoid: {c: [3.15, -0.2, 0.8], r: [0.05, 0.04, 0.04]}}

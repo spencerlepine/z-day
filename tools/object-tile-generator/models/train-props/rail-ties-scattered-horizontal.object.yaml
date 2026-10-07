@@ -1,0 +1,28 @@
+# The railroad tie stack (2x1) of rail-ties-stack-horizontal knocked down and scattered: four creosoted
+# ties lying askew on the ground, two crossed over each other, one split short. Low; collides on a
+# smaller box round the tangle.
+name: rail-ties-scattered-horizontal
+description: Old creosote-soaked railroad ties knocked down and scattered askew on the ground.
+cells: [2, 1]
+foot: [16, 14]
+box: [24, 5]
+shadow: {rx: 14, ry: 2, dy: -3}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.3, threshold: 0.3}}
+
+materials:
+  tie:  {ramp: telephone-pole-creosote, bands: [-0.4, 0.05, 0.6]}
+  tie2: {ramp: farm-fence-stake, bands: [-0.4, 0.05, 0.6]}
+  end:  {ramp: dead_wood, bands: [-5, 0.0, 0.6], priority: 1.5}
+
+groups:
+  a: {k: 0.0}
+  b: {k: 0.0, join: 0.0}
+  c: {k: 0.0, join: 0.0}
+  d: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: a, mat: tie, rot: [0, 6, 0], box: {c: [-0.12, 0.5, 0.08], half: [0.72, 0.1, 0.08], radius: 0.012}, regions: [{where: "abs(x + 0.12) > 0.68", mat: end}]}
+  - {group: b, mat: tie2, rot: [0, -9, 0], box: {c: [0.2, 0.24, 0.08], half: [0.66, 0.1, 0.08], radius: 0.012}, regions: [{where: "abs(x - 0.2) > 0.62", mat: end}]}
+  - {group: c, mat: tie, rot: [4, 58, 0], box: {c: [-0.5, 0.3, 0.2], half: [0.32, 0.1, 0.08], radius: 0.012}, regions: [{where: "np.sqrt((x + 0.5)**2 + (y - 0.3)**2) > 0.28", mat: end}]}
+  - {group: d, mat: tie2, rot: [-6, -70, 0], box: {c: [0.66, 0.36, 0.17], half: [0.26, 0.1, 0.08], radius: 0.012}, regions: [{where: "np.sqrt((x - 0.66)**2 + (y - 0.36)**2) > 0.22", mat: end}]}

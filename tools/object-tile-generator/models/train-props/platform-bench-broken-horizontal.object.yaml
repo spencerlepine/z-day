@@ -1,0 +1,50 @@
+# platform-bench-horizontal (2x1) rotted and broken: the west cast-iron end has cracked and folded, so
+# the bench sags down to the platform at that end; the middle seat slat is gone, the upper back slat
+# snapped and hanging off its east bolt, the name plate torn away, the rest gone soft black with rot.
+name: platform-bench-broken-horizontal
+description: A rotted railway platform bench, its west end collapsed, seat and back slats broken out.
+cells: [2, 1]
+render: {depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.7, threshold: 0.3}}
+
+materials:
+  wood: {ramp: sign-wood-plank, bands: [-0.3, 0.2, 0.7]}
+  rot: {ramp: barn-rot, bands: [-0.3, 0.2, 0.7]}
+  iron: {ramp: iron-fence-paint, bands: [-0.3, 0.2, 0.7]}
+  enamel: {ramp: payphone-sign, bands: [-0.3, 0.2, 0.7]}
+
+instances:
+  - foot: [16, 14]
+    box: [28, 5]
+    shadow: {rx: 14, ry: 2.5, dy: -3}
+    seed: 3
+    tilt: [8, 0]
+    stretch: [0.95, 1, 0.94]
+    pivot: [0.86, 0.2]
+    groups:
+      frame: {k: 0.0}
+      slats: {k: 0.0, join: 0.0}
+      plate: {k: 0.0, join: 0.0}
+    parts:
+      # w cast-iron end frame: solid lower plate, a scrolled front leg, armrest and back standard
+      - {name: plate-w, group: frame, mat: iron, box: {c: [-0.86, 0.22, 0.18], half: [0.05, 0.17, 0.18], radius: 0.03}}
+      - {group: frame, mat: iron, op: subtract, ellipsoid: {c: [-0.86, 0.22, 0.0], r: [0.2, 0.11, 0.12]}}
+      - {group: frame, mat: iron, cone: {a: [-0.86, 0.4, 0.3], b: [-0.86, 0.45, 0.66], r1: 0.05, r2: 0.04}}
+      - {group: frame, mat: iron, cone: {a: [-0.86, 0.03, 0.5], b: [-0.86, 0.4, 0.54], r1: 0.05, r2: 0.045}}
+      - {group: frame, mat: iron, ellipsoid: {c: [-0.86, 0.03, 0.45], r: [0.055, 0.06, 0.07]}}
+      - {group: frame, mat: iron, cone: {a: [-0.86, 0.05, 0.0], b: [-0.86, 0.03, 0.42], r1: 0.05, r2: 0.04}}
+      # e cast-iron end frame: solid lower plate, a scrolled front leg, armrest and back standard
+      - {name: plate-e, group: frame, mat: iron, box: {c: [0.86, 0.22, 0.18], half: [0.05, 0.17, 0.18], radius: 0.03}}
+      - {group: frame, mat: iron, op: subtract, ellipsoid: {c: [0.86, 0.22, 0.0], r: [0.2, 0.11, 0.12]}}
+      - {group: frame, mat: iron, cone: {a: [0.86, 0.4, 0.3], b: [0.86, 0.45, 0.66], r1: 0.05, r2: 0.04}}
+      - {group: frame, mat: iron, cone: {a: [0.86, 0.03, 0.5], b: [0.86, 0.4, 0.54], r1: 0.05, r2: 0.045}}
+      - {group: frame, mat: iron, ellipsoid: {c: [0.86, 0.03, 0.45], r: [0.055, 0.06, 0.07]}}
+      - {group: frame, mat: iron, cone: {a: [0.86, 0.05, 0.0], b: [0.86, 0.03, 0.42], r1: 0.05, r2: 0.04}}
+      # middle support leg
+      - {group: frame, mat: iron, cone: {a: [0, 0.14, 0.0], b: [0, 0.2, 0.34], r1: 0.045, r2: 0.04}}
+      - {group: frame, mat: iron, cone: {a: [0, 0.36, 0.0], b: [0, 0.3, 0.34], r1: 0.045, r2: 0.04}}
+      # seat slats, south to north
+      - {name: seat-1, group: slats, mat: wood, box: {c: [0, 0.07, 0.38], half: [0.8, 0.05, 0.028], radius: 0.01}, regions: [{where: "np.sin(x * 9) > 0.4", mat: rot}]}
+      - {name: seat-3, group: slats, mat: wood, box: {c: [0.18, 0.29, 0.39], half: [0.62, 0.05, 0.028], radius: 0.01}, regions: [{where: "x < -0.2", mat: rot}]}
+      # back: two slats leaning back, a blank enamel name plate bolted across them in the middle
+      - {name: back-1, group: slats, mat: wood, box: {c: [0, 0.4, 0.47], half: [0.8, 0.025, 0.04], radius: 0.01}, regions: [{where: "np.sin(x * 7 + 1) > 0.5", mat: rot}]}
+      - {name: back-2, group: slats, mat: wood, box: {c: [0.38, 0.38, 0.42], half: [0.44, 0.025, 0.04], radius: 0.01}, rot: [26, 0, 0], regions: [{where: "x < 0.1", mat: rot}]}

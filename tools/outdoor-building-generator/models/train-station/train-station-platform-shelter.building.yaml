@@ -1,0 +1,74 @@
+# Train station family (rural railway depot; outdoor only): an umbrella platform canopy, 5x2. One
+# row of black cast-iron columns down the middle, a galvanized corrugated deck, a maroon fascia
+# with a cream stripe and a maroon dagger-board valance front and back, a station board hung under
+# the front on iron hangers (illegible). Open floor under it for props. Facade; conditions are
+# authored per feature (the recipes skip canopies).
+name: train-station-platform-shelter
+description: Platform canopy, 5x2 h2, umbrella style, one row of iron columns, galvanized corrugated deck, maroon fascia and dagger valance, hanging station board.
+blocks:
+  - {rect: [0, 0, 5, 2], kind: canopy, h: 2, thick: 4, inset: 14.5, post: 3, posts_x: 3, top: depot_canopy_tin, fascia: trim_maroon, stripe: trim_white, post_mat: cross_iron}
+heights: [2]
+entry: facade
+seed: 3021
+materials: {wall: depot_ochre, roof: depot_canopy_tin, trim: trim_maroon, door: door_red}
+roof: {type: flat}
+parts:
+  # dagger-board valance hanging under the front and back fascia (teeth go missing once it is left)
+  - {box: [2, 0, 26, 4, 0.75, 28], mat: trim_maroon, tag: valance}
+  - {box: [2, 31.25, 26, 4, 32, 28], mat: trim_maroon, tag: valance}
+  - {box: [6, 0, 26, 8, 0.75, 28], mat: trim_maroon, tag: valance}
+  - {box: [6, 31.25, 26, 8, 32, 28], mat: trim_maroon, tag: valance}
+  - {box: [10, 0, 26, 12, 0.75, 28], mat: trim_maroon, tag: valance, conditions: [intact, abandoned-1]}
+  - {box: [10, 31.25, 26, 12, 32, 28], mat: trim_maroon, tag: valance, conditions: [intact, abandoned-1]}
+  - {box: [14, 0, 26, 16, 0.75, 28], mat: trim_maroon, tag: valance}
+  - {box: [14, 31.25, 26, 16, 32, 28], mat: trim_maroon, tag: valance}
+  - {box: [18, 0, 26, 20, 0.75, 28], mat: trim_maroon, tag: valance}
+  - {box: [18, 31.25, 26, 20, 32, 28], mat: trim_maroon, tag: valance}
+  - {box: [22, 0, 26, 24, 0.75, 28], mat: trim_maroon, tag: valance}
+  - {box: [22, 31.25, 26, 24, 32, 28], mat: trim_maroon, tag: valance}
+  - {box: [26, 0, 26, 28, 0.75, 28], mat: trim_maroon, tag: valance}
+  - {box: [26, 31.25, 26, 28, 32, 28], mat: trim_maroon, tag: valance}
+  - {box: [30, 0, 26, 32, 0.75, 28], mat: trim_maroon, tag: valance, conditions: [intact, abandoned-1]}
+  - {box: [30, 31.25, 26, 32, 32, 28], mat: trim_maroon, tag: valance, conditions: [intact, abandoned-1]}
+  - {box: [34, 0, 26, 36, 0.75, 28], mat: trim_maroon, tag: valance}
+  - {box: [34, 31.25, 26, 36, 32, 28], mat: trim_maroon, tag: valance}
+  - {box: [38, 0, 26, 40, 0.75, 28], mat: trim_maroon, tag: valance}
+  - {box: [38, 31.25, 26, 40, 32, 28], mat: trim_maroon, tag: valance}
+  - {box: [42, 0, 26, 44, 0.75, 28], mat: trim_maroon, tag: valance}
+  - {box: [42, 31.25, 26, 44, 32, 28], mat: trim_maroon, tag: valance}
+  - {box: [46, 0, 26, 48, 0.75, 28], mat: trim_maroon, tag: valance}
+  - {box: [46, 31.25, 26, 48, 32, 28], mat: trim_maroon, tag: valance}
+  - {box: [50, 0, 26, 52, 0.75, 28], mat: trim_maroon, tag: valance, conditions: [intact, abandoned-1]}
+  - {box: [50, 31.25, 26, 52, 32, 28], mat: trim_maroon, tag: valance, conditions: [intact, abandoned-1]}
+  - {box: [54, 0, 26, 56, 0.75, 28], mat: trim_maroon, tag: valance}
+  - {box: [54, 31.25, 26, 56, 32, 28], mat: trim_maroon, tag: valance}
+  - {box: [58, 0, 26, 60, 0.75, 28], mat: trim_maroon, tag: valance}
+  - {box: [58, 31.25, 26, 60, 32, 28], mat: trim_maroon, tag: valance}
+  - {box: [62, 0, 26, 64, 0.75, 28], mat: trim_maroon, tag: valance}
+  - {box: [62, 31.25, 26, 64, 32, 28], mat: trim_maroon, tag: valance}
+  - {box: [66, 0, 26, 68, 0.75, 28], mat: trim_maroon, tag: valance}
+  - {box: [66, 31.25, 26, 68, 32, 28], mat: trim_maroon, tag: valance}
+  - {box: [70, 0, 26, 72, 0.75, 28], mat: trim_maroon, tag: valance, conditions: [intact, abandoned-1]}
+  - {box: [70, 31.25, 26, 72, 32, 28], mat: trim_maroon, tag: valance, conditions: [intact, abandoned-1]}
+  - {box: [74, 0, 26, 76, 0.75, 28], mat: trim_maroon, tag: valance}
+  - {box: [74, 31.25, 26, 76, 32, 28], mat: trim_maroon, tag: valance}
+  # a station board hung under the slab front on two iron hangers (down once it is damaged)
+  - {box: [26, 3, 18, 54, 4, 24], mat: sign_dark, tag: hanging-sign, conditions: [intact, abandoned-1, abandoned-2]}
+  - {box: [29, 3.25, 24, 30, 3.75, 28], mat: cross_iron, tag: sign-hanger, conditions: [intact, abandoned-1, abandoned-2]}
+  - {box: [50, 3.25, 24, 51, 3.75, 28], mat: cross_iron, tag: sign-hanger, conditions: [intact, abandoned-1, abandoned-2]}
+  - {box: [50, 3.25, 20, 51, 3.75, 28], mat: cross_iron, tag: sign-hanger, conditions: [damaged]}
+  - {box: [42, 3, 14, 51, 4, 20], mat: sign_dark, tag: hanging-sign, conditions: [damaged]}
+  - {box: [0, 15, 31.5, 80, 17, 32.5], mat: trim_galv, decal: true, tag: deck-flashing}
+features:
+  # per-condition clutter on the deck (the condition recipes skip canopies)
+  - {type: stain, x: 50, y: 8, w: 16, d: 10, conditions: [abandoned, damaged, burnt]}
+  - {type: moss_patch, x: 6, y: 4, w: 18, d: 14, conditions: [abandoned-1]}
+  - {type: moss_patch, x: 58, y: 16, w: 14, d: 12, conditions: [abandoned-1]}
+  - {type: puddle, x: 30, y: 6, w: 18, d: 10, conditions: [abandoned-2]}
+  - {type: roof_rocks, x: 14, y: 14, count: 4, conditions: [abandoned-2]}
+  - {type: scrap_sheet, x: 26, y: 8, w: 16, d: 10, mat: scrap_ply, conditions: [abandoned-2]}
+  - {type: roof_hole, x: 46, y: 6, w: 14, d: 16, beams: 1, conditions: [damaged]}
+  - {type: scrap_sheet, x: 10, y: 10, w: 16, d: 10, mat: scrap_tin, conditions: [damaged]}
+  - {type: roof_rocks, x: 36, y: 18, count: 3, conditions: [damaged]}
+  - {type: char, conditions: [burnt]}
+  - {type: roof_hole, x: 12, y: 8, w: 18, d: 16, beams: 1, conditions: [burnt]}

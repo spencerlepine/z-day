@@ -1,0 +1,36 @@
+# The card table overturned (2x1): mine-card-table's pine table flipped legs-up on the floor (`tilt`
+# roll 180, lifted back onto the ground, as cabin-furniture's overturned table), one crate seat knocked
+# over, the other still standing, the oilcloth, cards and chips flung across the floor. Same cells; `collider: bbox` round what is left.
+name: mine-card-table-overturned-horizontal
+description: The card table flipped legs-up, a crate seat knocked over, cards and poker chips flung across the floor.
+cells: [2, 1]
+collider: bbox
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  cloth:  {ramp: mines-camp-oilcloth, bands: [-0.6, -0.1, 0.4]}
+  card:   {ramp: church-linen, bands: [-0.9, -0.5, -0.1], priority: 2}
+  back:   {ramp: command-stamp, bands: [-9, -9], priority: 3}
+  red:    {ramp: mine-dynamite, bands: [-0.6, -0.2, 0.3], priority: 3}
+  white:  {ramp: bone, bands: [-0.6, -0.2, 0.3], priority: 3}
+  blue:   {ramp: military-flag-navy, bands: [-0.9, -0.6, -0.2], priority: 3}
+
+instances:
+  - {include: ../mine-props/dynamite-crate.object.yaml, foot: [5, 12], scale: 0.55, turn: 90, pivot: [0, 0.3], box: [6, 5], shadow: {rx: 3, ry: 1.5, dy: -1}}
+  - {include: ../cabin-furniture/wood-table-horizontal.object.yaml, foot: [16, 11], scale: 0.85, seed: 2, turn: 6, tilt: [0, 180], sink: -0.548, box: [18, 4], shadow: {rx: 9, ry: 2, dy: 1}}
+  - {include: ../mine-props/dynamite-crate.object.yaml, foot: [27, 13], scale: 0.55, turn: -60, tilt: [0, 90], pivot: [0, 0.3], seed: 2, box: [6, 4], shadow: {rx: 3, ry: 1.5, dy: -1}}
+  - foot: [16, 14]
+    box: null
+    shadow: null
+    seed: 3
+    groups:
+      floor: {k: 0.0}
+    parts:
+      - {group: floor, mat: cloth, rot: [0, -10, 0], box: {c: [-0.42, 0.02, 0.01], half: [0.2, 0.08, 0.01]}, noise: {amp: 0.006, freq: 10}}
+      - {group: floor, mat: back, rot: [0, 30, 0], box: {c: [-0.1, 0.0, 0.006], half: [0.04, 0.055, 0.006]}}
+      - {group: floor, mat: card, rot: [0, -25, 0], box: {c: [0.05, 0.04, 0.006], half: [0.04, 0.055, 0.006]}}
+      - {group: floor, mat: back, rot: [0, 60, 0], box: {c: [0.3, 0.01, 0.006], half: [0.04, 0.055, 0.006]}}
+      - {group: floor, mat: red, cone: {a: [0.16, -0.02, 0], b: [0.16, -0.02, 0.02], r1: 0.035, r2: 0.035}}
+      - {group: floor, mat: white, cone: {a: [-0.22, 0.06, 0], b: [-0.22, 0.06, 0.02], r1: 0.035, r2: 0.035}}
+      - {group: floor, mat: blue, cone: {a: [0.42, 0.06, 0], b: [0.42, 0.06, 0.02], r1: 0.035, r2: 0.035}}
+      - {group: floor, mat: red, cone: {a: [-0.6, 0.05, 0], b: [-0.6, 0.05, 0.02], r1: 0.035, r2: 0.035}}

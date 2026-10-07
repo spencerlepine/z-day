@@ -1,0 +1,49 @@
+# A ladder hole down to a deeper mine level (a mine `ladder_hole` link, open): a square collar of four
+# squared timbers set in the rock floor, notched at the corners, round a black winze, a mine ladder's
+# rough rails standing up over the north lip with its top rungs fading into the dark, an iron spike
+# pinning the ladder to the collar. Distinct from `ladder-hole-dirt` (a dug hole in grass). Walk-over
+# (`box: null`): stepping into it is the transition down.
+name: mine-ladder-hole
+description: A timber-collared hole in the mine floor, the top of a mine ladder going down into the dark.
+cells: [1, 1]
+foot: [8, 15]
+box: null
+shadow: null
+seed: 1
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+materials:
+  timber: {ramp: conifer_bark, bands: [-0.3, 0.15, 0.6]}
+  end:    {ramp: cut_wood, bands: [-5, 0.5], priority: 2}
+  shaft:  {ramp: oil_slick, bands: [9, 9, 9]}
+  rail:   {ramp: dead_wood, bands: [-0.6, -0.2, 0.3], priority: 3}
+  dim:    {ramp: dead_wood, bands: [9, 9, 9], priority: 3}
+  spike:  {ramp: cabin-iron, bands: [-0.4, 0.1, 0.6], priority: 4}
+  grit:   {ramp: haunted-depths-rock, bands: [-0.3, 0.2, 0.7]}
+
+groups:
+  collar: {k: 0.0}
+  shaft: {k: 0.0, join: 0.0}
+  ladder: {k: 0.0, join: 0.0}
+  fit: {k: 0.0, join: 0.0}
+  grit: {k: 0.0, join: 0.0}
+
+parts:
+  # the collar: the east and west timbers lapped over the north and south ones, ends showing
+  - {group: collar, mat: timber, box: {c: [0, 1.06, 0.05], half: [0.37, 0.065, 0.05]}}
+  - {group: collar, mat: timber, box: {c: [0, 0.2, 0.05], half: [0.37, 0.065, 0.05]}}
+  - {group: collar, mat: timber, box: {c: [-0.33, 0.63, 0.06], half: [0.065, 0.52, 0.06]}, regions: [{where: "abs(y - 0.63) > 0.47", mat: end}]}
+  - {group: collar, mat: timber, box: {c: [0.33, 0.63, 0.06], half: [0.065, 0.52, 0.06]}, regions: [{where: "abs(y - 0.63) > 0.47", mat: end}]}
+  - {group: shaft, mat: shaft, box: {c: [0, 0.63, 0.03], half: [0.27, 0.38, 0.01]}}
+  # the ladder seen from above: rails down the shaft, two rungs, the rail tops standing over the north lip
+  - {group: ladder, mat: rail, box: {c: [-0.12, 0.6, 0.045], half: [0.03, 0.33, 0.004]}}
+  - {group: ladder, mat: rail, box: {c: [0.12, 0.6, 0.045], half: [0.03, 0.33, 0.004]}}
+  - {group: ladder, mat: dim, box: {c: [0, 0.42, 0.046], half: [0.12, 0.025, 0.004]}}
+  - {group: ladder, mat: rail, box: {c: [0, 0.68, 0.046], half: [0.12, 0.025, 0.004]}}
+  - {group: ladder, mat: rail, box: {c: [-0.12, 0.92, 0.16], half: [0.035, 0.03, 0.16]}}
+  - {group: ladder, mat: rail, box: {c: [0.12, 0.92, 0.16], half: [0.035, 0.03, 0.16]}}
+  - {group: ladder, mat: rail, box: {c: [0, 0.92, 0.26], half: [0.12, 0.022, 0.022]}}
+  # an iron spike pinning a rail to the collar
+  - {group: fit, mat: spike, box: {c: [0.21, 0.98, 0.12], half: [0.06, 0.02, 0.02]}}
+  # rock grit kicked up at the collar's corner
+  - {group: grit, mat: grit, ellipsoid: {c: [-0.36, 0.06, 0.03], r: [0.06, 0.05, 0.04]}, noise: {amp: 0.01, freq: 9}}

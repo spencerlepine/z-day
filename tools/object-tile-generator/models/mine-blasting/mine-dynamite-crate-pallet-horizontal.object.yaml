@@ -1,0 +1,47 @@
+# A pallet of dynamite crates (2x1): a low plank shipping pallet, dark runners showing between its
+# deck boards, with two of `mine-props`' old pine dynamite crates (`include`d, scaled down) set
+# on it, the east one turned end-on, its deck front bare. Collides on its footprint.
+name: mine-dynamite-crate-pallet-horizontal
+description: Two old pine dynamite crates on a low plank shipping pallet, the east one turned end-on.
+cells: [2, 1]
+collider: bbox
+collider_pad: [0, 4]
+seed: 1
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  plank: {ramp: farm-fence-stake, bands: [-0.3, 0.2, 0.7]}
+  slat:  {ramp: sign-wood-plank, bands: [-0.3, 0.2, 0.7]}
+  gap:   {ramp: grave-pit, bands: [9, 9], priority: 2}
+
+instances:
+  # the pallet: a deck of boards over three runners, the gaps between them dark
+  - foot: [16, 10]
+    box: [28, 3]
+    shadow: {rx: 14, ry: 2, dy: 2}
+    groups: {pallet: {k: 0.0}, top: {k: 0.0, join: 0.0}}
+    parts:
+      - group: pallet
+        mat: plank
+        box: {c: [0, -0.06, 0.05], half: [0.84, 0.36, 0.04]}
+        regions: [{where: "(z < 0.07) & (abs(abs(x) - 0.42) < 0.3)", mat: gap}]
+      - group: top
+        mat: slat
+        box: {c: [0, -0.06, 0.095], half: [0.86, 0.37, 0.018]}
+        regions: [{where: "abs(((x + 0.86) % 0.215) - 0.1075) > 0.092", mat: gap}]
+  - include: ../mine-props/dynamite-crate.object.yaml
+    foot: [9, 12]
+    scale: 0.8
+    sink: -0.113
+    turn: 3
+    pivot: [0, 0.24]
+    box: null
+    shadow: null
+  - include: ../mine-props/dynamite-crate.object.yaml
+    foot: [23, 12.01]
+    scale: 0.8
+    sink: -0.113
+    turn: 90
+    pivot: [0, 0.24]
+    box: null
+    shadow: null

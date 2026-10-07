@@ -1,0 +1,40 @@
+# A big old Admiralty-pattern ship's anchor lying on the quay (2x2), on its side as it falls: the
+# shank lies east-west propped on its stock (flat across the ground at the ring end), one curved
+# arm dug into the quay and the other reared up with its broad fluke palm, so the anchor shape is
+# seen side-on by the 35° camera. Heavy cast iron scaled with rust. Collides on its footprint.
+name: ship-anchor
+description: A big old ship's anchor lying on its side on the quay, one fluke reared up, scaled with rust.
+cells: [2, 2]
+foot: [16, 30]
+box: [28, 14]
+shadow: {rx: 14, ry: 6, dy: -7}
+seed: 1
+render: {depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.8, threshold: 0.3}}
+
+materials:
+  iron:  {ramp: cabin-iron, bands: [-0.4, 0.05, 0.5]}
+  rust:  {ramp: lamp_post_rust, bands: [-0.1, 0.35, 0.75], priority: 1.5}
+  scale: {ramp: haunted-crypt-rust, bands: [-0.2, 0.25, 0.7]}
+
+groups:
+  iron: {k: 0.04}
+  ring: {k: 0.0, join: 0.0}
+
+parts:
+  - {name: stock, group: iron, mat: iron, cone: {a: [-0.521, 0.18000000000000005, 0.090], b: [-0.521, 1.42, 0.090], r1: 0.075, r2: 0.075}, regions: [{where: "np.sin(y * 21) > 0.75", mat: rust}]}
+  - {name: stock-ball-s, group: iron, mat: iron, ellipsoid: {c: [-0.521, 0.16000000000000003, 0.090], r: [0.09, 0.09, 0.09]}}
+  - {name: stock-ball-n, group: iron, mat: iron, ellipsoid: {c: [-0.521, 1.44, 0.090], r: [0.09, 0.09, 0.09]}}
+  - {name: shank, group: iron, mat: iron, cone: {a: [-0.689, 0.8, 0.269], b: [0.462, 0.8, 0.358], r1: 0.075, r2: 0.1}, regions: [{where: "np.sin(x * 9 + 1.3) > 0.6", mat: rust}]}
+  - {name: crown, group: iron, mat: iron, ellipsoid: {c: [0.504, 0.8, 0.358], r: [0.12, 0.11, 0.13]}}
+  - {name: arm-upper-0, group: iron, mat: iron, cone: {a: [0.521, 0.8, 0.358], b: [0.500, 0.8, 0.539], r1: 0.100, r2: 0.088}}
+  - {name: arm-upper-1, group: iron, mat: iron, cone: {a: [0.500, 0.8, 0.539], b: [0.438, 0.8, 0.701], r1: 0.088, r2: 0.076}}
+  - {name: arm-upper-2, group: iron, mat: iron, cone: {a: [0.438, 0.8, 0.701], b: [0.341, 0.8, 0.830], r1: 0.076, r2: 0.064}}
+  - {name: arm-upper-3, group: iron, mat: iron, cone: {a: [0.341, 0.8, 0.830], b: [0.219, 0.8, 0.913], r1: 0.064, r2: 0.052}}
+  - {name: palm, group: iron, mat: iron, rot: [58, 0, 0], ellipsoid: {c: [0.366, 0.8, 0.875], r: [0.22, 0.22, 0.055]}, regions: [{where: "np.sin(x * 17 - y * 11 + z * 9) > 0.45", mat: rust}]}
+  - {name: bill, group: iron, mat: scale, cone: {a: [0.204, 0.8, 0.918], b: [0.120, 0.8, 0.941], r1: 0.04, r2: 0.03}}
+  - {name: arm-lower-0, group: iron, mat: iron, cone: {a: [0.521, 0.8, 0.358], b: [0.495, 0.8, 0.159], r1: 0.100, r2: 0.088}}
+  - {name: arm-lower-1, group: iron, mat: iron, cone: {a: [0.495, 0.8, 0.159], b: [0.418, 0.8, -0.016], r1: 0.088, r2: 0.076}}
+  - {name: arm-lower-2, group: iron, mat: iron, cone: {a: [0.418, 0.8, -0.016], b: [0.302, 0.8, -0.146], r1: 0.076, r2: 0.064}}
+  - {name: arm-lower-3, group: iron, mat: iron, cone: {a: [0.302, 0.8, -0.146], b: [0.160, 0.8, -0.215], r1: 0.064, r2: 0.052}}
+  - {name: ring, group: ring, mat: scale, ellipsoid: {c: [-0.798, 0.8, 0.224], r: [0.13, 0.045, 0.13]}}
+  - {name: ring-eye, group: ring, mat: scale, op: subtract, cone: {a: [-0.798, 0.6000000000000001, 0.224], b: [-0.798, 1.0, 0.224], r1: 0.07, r2: 0.07}}

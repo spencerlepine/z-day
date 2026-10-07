@@ -1,0 +1,36 @@
+# A looted powder magazine shelf (2x1): `mine-powder-magazine-shelf-horizontal` cleared out, its raised
+# back plank torn loose at one end and slumped askew onto the bottom tier, one lone dynamite crate
+# (`include`d, scaled down) left on the bottom tier, shoved crooked. Collides on its footprint.
+name: mine-powder-magazine-shelf-looted-horizontal
+description: A looted stepped timber magazine shelf, its back plank slumped, one dynamite crate left.
+cells: [2, 1]
+collider_pad: [0, 3]
+seed: 1
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  timber: {ramp: conifer_bark, bands: [-0.3, 0.2, 0.7]}
+  plank:  {ramp: dead_wood, bands: [-0.5, 0.0, 0.5]}
+
+instances:
+  - foot: [16, 11.0]
+    box: [30, 3]
+    shadow: {rx: 14, ry: 2, dy: 2}
+    groups: {posts: {k: 0.0}, b1: {k: 0.0, join: 0.0}, b2: {k: 0.0, join: 0.0}}
+    parts:
+      - {group: posts, mat: timber, box: {c: [-0.87, 0.273, 0.27], half: [0.04, 0.04, 0.27]}}
+      - {group: posts, mat: timber, box: {c: [-0.87, 0.033, 0.17], half: [0.04, 0.04, 0.17]}}
+      - {group: posts, mat: timber, box: {c: [-0.87, -0.237, 0.05], half: [0.04, 0.04, 0.05]}}
+      - {group: posts, mat: timber, box: {c: [0.87, 0.273, 0.27], half: [0.04, 0.04, 0.27]}}
+      - {group: posts, mat: timber, box: {c: [0.87, 0.033, 0.17], half: [0.04, 0.04, 0.17]}}
+      - {group: posts, mat: timber, box: {c: [0.87, -0.237, 0.05], half: [0.04, 0.04, 0.05]}}
+      - {group: b1, mat: plank, box: {c: [0, 0.023, 0.045], half: [0.91, 0.28, 0.02]}}
+      - {group: b2, mat: plank, rot: [-12, 0, 0], box: {c: [0.08, 0.153, 0.2], half: [0.8, 0.14, 0.02]}}
+  - include: ../mine-props/dynamite-crate.object.yaml
+    foot: [22.5, 13.5]
+    scale: 0.55
+    sink: -0.065
+    box: null
+    shadow: null
+    turn: -14
+    pivot: [0, 0.165]

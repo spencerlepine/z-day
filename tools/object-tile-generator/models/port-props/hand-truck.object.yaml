@@ -1,0 +1,41 @@
+# The hand truck (1x1): a two-wheeled steel sack truck / dolly parked upright, chipped red tubular
+# frame, a steel toe plate on the floor, two fat rubber wheels and a looped handle at the top. Port
+# docks, warehouses, stock rooms. Collides on its foot. Base for hand-truck-tipped.
+name: hand-truck
+description: A red steel two-wheeled hand truck parked upright, toe plate down, looped handle at the top.
+cells: [1, 1]
+foot: [8, 14]
+box: [10, 5]
+shadow: {rx: 5, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  frame: {ramp: fire-hydrant-red, bands: [-0.5, -0.1, 0.4]}
+  plate: {ramp: payphone-steel, bands: [-0.6, -0.2, 0.3]}
+  wheel: {ramp: tire-single-rubber, bands: [-0.3, 0.2, 0.7]}
+  hub:   {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 2}
+
+groups:
+  frame: {k: 0.0}
+  wheels: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: frame, mat: plate, box: {c: [0, 0.14, 0.015], half: [0.2, 0.12, 0.015]}}
+  # two side rails leaning back a little, three cross bars, the handle loop
+  - {group: frame, mat: frame, rot: [-8, 0, 0], cone: {a: [-0.17, 0.26, 0.03], b: [-0.17, 0.32, 0.6], r1: 0.03, r2: 0.03}}
+  - {group: frame, mat: frame, rot: [-8, 0, 0], cone: {a: [0.17, 0.26, 0.03], b: [0.17, 0.32, 0.6], r1: 0.03, r2: 0.03}}
+  - {group: frame, mat: frame, cone: {a: [-0.17, 0.28, 0.22], b: [0.17, 0.28, 0.22], r1: 0.022, r2: 0.022}}
+  - {group: frame, mat: frame, cone: {a: [-0.17, 0.3, 0.43], b: [0.17, 0.3, 0.43], r1: 0.022, r2: 0.022}}
+  - {group: frame, mat: frame, cone: {a: [-0.17, 0.32, 0.62], b: [0.17, 0.32, 0.62], r1: 0.03, r2: 0.03}}
+  # wheels behind the frame foot
+  - group: wheels
+    mat: wheel
+    cone: {a: [-0.25, 0.36, 0.09], b: [-0.2, 0.36, 0.09], r1: 0.09, r2: 0.09}
+    regions:
+      - {where: "(y - 0.36) ** 2 + (z - 0.09) ** 2 < 0.002", mat: hub}
+  - group: wheels
+    mat: wheel
+    cone: {a: [0.2, 0.36, 0.09], b: [0.25, 0.36, 0.09], r1: 0.09, r2: 0.09}
+    regions:
+      - {where: "(y - 0.36) ** 2 + (z - 0.09) ** 2 < 0.002", mat: hub}

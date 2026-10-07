@@ -1,0 +1,42 @@
+# A fired blasting machine (1x1): `mine-plunger-detonator`'s pine plunger box, its T-handle rammed
+# down flush on the lid, the box knocked askew, and the red firing cable hacked off short: two cut
+# stubs hanging off the terminals and the frayed severed end lying on the floor. No reel. Collides on its footprint.
+name: mine-plunger-detonator-fired
+description: A plunger detonator with its T-handle pushed down and the firing cable cut, frayed ends on the floor.
+cells: [1, 1]
+seed: 1
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  pine:  {ramp: cabin-pine, bands: [-0.3, 0.2, 0.7]}
+  iron:  {ramp: cabin-iron, bands: [-0.3, 0.2, 0.7], priority: 3}
+  steel: {ramp: lamp_post_iron, bands: [-0.4, 0.0, 0.5], priority: 3}
+  brass: {ramp: church-brass, bands: [-0.3, 0.2, 0.7], priority: 4}
+  wire:  {ramp: comms-wire, bands: [-0.3, 0.3], priority: 3}
+  cu:    {ramp: church-brass, bands: [-0.6, 0.0, 0.4], priority: 4}
+
+instances:
+  - foot: [8, 13]
+    box: [10, 6]
+    shadow: {rx: 5, ry: 2, dy: -2}
+    turn: 18
+    pivot: [0, 0.3]
+    groups: {box: {k: 0.0}, top: {k: 0.0, join: 0.0}, handle: {k: 0.0, join: 0.0}, w1: {k: 0.0, join: 0.0}, w2: {k: 0.0, join: 0.0}}
+    parts:
+      - {group: box, mat: pine, box: {c: [0, 0.3, 0.14], half: [0.2, 0.16, 0.14], radius: 0.015}, regions: [{where: "abs(z - 0.24) < 0.015", mat: iron}]}
+      - {group: top, mat: brass, cone: {a: [-0.13, 0.2, 0.28], b: [-0.13, 0.2, 0.33], r1: 0.035, r2: 0.03}}
+      - {group: top, mat: brass, cone: {a: [0.13, 0.2, 0.28], b: [0.13, 0.2, 0.33], r1: 0.035, r2: 0.03}}
+      # the handle rammed down onto the lid, the rod stub barely showing
+      - {group: handle, mat: steel, box: {c: [0, 0.34, 0.31], half: [0.028, 0.028, 0.04]}}
+      - {group: handle, mat: steel, cone: {a: [-0.22, 0.34, 0.35], b: [0.22, 0.34, 0.35], r1: 0.035, r2: 0.035}}
+      # cut stubs hanging off the terminals down the front
+      - {group: w1, mat: wire, cone: {a: [-0.13, 0.17, 0.32], b: [-0.17, 0.11, 0.16], r1: 0.022, r2: 0.022}, regions: [{where: "z < 0.19", mat: cu}]}
+      - {group: w2, mat: wire, cone: {a: [0.13, 0.17, 0.32], b: [0.19, 0.12, 0.2], r1: 0.022, r2: 0.022}, regions: [{where: "z < 0.23", mat: cu}]}
+  # the severed cable lying on the floor, frayed copper at its end
+  - foot: [8, 14]
+    box: null
+    shadow: null
+    groups: {lead: {k: 0.01}}
+    parts:
+      - {group: lead, mat: wire, cone: {a: [-0.44, 0.3, 0.02], b: [-0.3, 0.06, 0.02], r1: 0.024, r2: 0.024}}
+      - {group: lead, mat: wire, cone: {a: [-0.3, 0.06, 0.02], b: [-0.06, 0.02, 0.02], r1: 0.024, r2: 0.024}, regions: [{where: "x > -0.1", mat: cu}]}

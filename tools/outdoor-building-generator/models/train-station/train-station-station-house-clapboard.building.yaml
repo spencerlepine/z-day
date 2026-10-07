@@ -1,0 +1,158 @@
+# Train station family (rural railway depot beside the tracks; outdoor only, no interiors): the station
+# house. Ochre-painted clapboard above a maroon vertical-board wainscot, maroon corner boards and trim,
+# a broad low brown-shake hip roof with deep eaves.
+# South (platform side): a ticket bay 3 px proud under the eaves, a long name board over it (illegible),
+# the platform door with a transom, tall sash windows on the wainscot rail. North (road side): the road door
+# and its board. Doors are art only (entry: facade); windows and doors are authored per condition.
+name: train-station-station-house-clapboard
+description: Railway depot, 6x4 h2 (one tall storey), ochre clapboard over a maroon board wainscot, maroon trim, low brown shake hip roof with deep eaves, ticket bay window and name board on the platform (south) side, doors front and back (art).
+footprint: [6, 4]
+heights: [2]
+entry: facade
+seed: 3011
+materials: {wall: depot_ochre, roof: roof_shake, trim: trim_maroon, door: door_red}
+roof: {type: hip, pitch: 0.38, overhang: 4, fascia: 2, storey_band: 0}
+parts:
+  # wainscot / plinth round the walls, broken at the doors, and its rail
+  - {box: [3, 3, 0, 23, 4.5, 9], mat: barn_red, decal: true, tag: base}
+  - {box: [35, 3, 0, 93, 4.5, 9], mat: barn_red, decal: true, tag: base}
+  - {box: [3, 59.5, 0, 41, 61, 9], mat: barn_red, decal: true, tag: base}
+  - {box: [53, 59.5, 0, 93, 61, 9], mat: barn_red, decal: true, tag: base}
+  - {box: [91.5, 3, 0, 93, 61, 9], mat: barn_red, decal: true, tag: base}
+  - {box: [3, 3, 0, 4.5, 61, 9], mat: barn_red, decal: true, tag: base}
+  - {box: [3, 3, 9, 23, 4.5, 10], mat: trim_maroon, decal: true, tag: base-rail}
+  - {box: [35, 3, 9, 93, 4.5, 10], mat: trim_maroon, decal: true, tag: base-rail}
+  - {box: [3, 59.5, 9, 41, 61, 10], mat: trim_maroon, decal: true, tag: base-rail}
+  - {box: [53, 59.5, 9, 93, 61, 10], mat: trim_maroon, decal: true, tag: base-rail}
+  - {box: [91.5, 3, 9, 93, 61, 10], mat: trim_maroon, decal: true, tag: base-rail}
+  - {box: [3, 3, 9, 4.5, 61, 10], mat: trim_maroon, decal: true, tag: base-rail}
+  # corner boards
+  - {box: [3, 3, 0, 5.5, 4.5, 32], mat: trim_maroon, decal: true, tag: corner-board}
+  - {box: [90.5, 3, 0, 93, 4.5, 32], mat: trim_maroon, decal: true, tag: corner-board}
+  - {box: [3, 59.5, 0, 5.5, 61, 32], mat: trim_maroon, decal: true, tag: corner-board}
+  - {box: [90.5, 59.5, 0, 93, 61, 32], mat: trim_maroon, decal: true, tag: corner-board}
+  - {box: [91.5, 3, 0, 93, 5.5, 32], mat: trim_maroon, decal: true, tag: corner-board}
+  - {box: [3, 3, 0, 4.5, 5.5, 32], mat: trim_maroon, decal: true, tag: corner-board}
+  - {box: [91.5, 58.5, 0, 93, 61, 32], mat: trim_maroon, decal: true, tag: corner-board}
+  - {box: [3, 58.5, 0, 4.5, 61, 32], mat: trim_maroon, decal: true, tag: corner-board}
+  # the ticket bay: 3 px proud of the platform wall under the eaves, glazed front, its own cap
+  - {box: [38, 1, 0, 60, 4.5, 21], mat: depot_ochre, tag: bay}
+  - {box: [37.5, 0.5, 21, 60.5, 4.5, 22.5], mat: trim_maroon, tag: bay-cap}
+  - {box: [37.5, 0, 0, 60.5, 1.5, 9], mat: barn_red, decal: true, tag: bay-base}
+  - {box: [37.5, 0, 9, 60.5, 1.5, 10], mat: trim_maroon, decal: true, tag: bay-base}
+  - {box: [39, 0, 9, 59, 1.5, 21], mat: trim_maroon, decal: true, tag: bay-frame}
+  - {box: [40, -0.5, 10, 45, 1.5, 20], mat: glass, decal: true, tag: bay-pane, conditions: [intact]}
+  - {box: [46, -0.5, 10, 52, 1.5, 20], mat: glass, decal: true, tag: bay-pane, conditions: [intact]}
+  - {box: [53, -0.5, 10, 58, 1.5, 20], mat: glass, decal: true, tag: bay-pane, conditions: [intact]}
+  - {box: [40, -0.5, 10, 45, 1.5, 20], mat: glass_shards, decal: true, tag: bay-pane, conditions: [abandoned-1]}
+  - {box: [46, -0.5, 10, 52, 1.5, 20], mat: glass_shards, decal: true, tag: bay-pane, conditions: [abandoned-1]}
+  - {box: [53, -0.5, 10, 58, 1.5, 20], mat: glass, decal: true, tag: bay-pane, conditions: [abandoned-1]}
+  - {box: [40, -0.5, 10, 45, 1.5, 20], mat: boards, decal: true, tag: bay-pane, conditions: [abandoned-2]}
+  - {box: [46, -0.5, 10, 52, 1.5, 20], mat: boards, decal: true, tag: bay-pane, conditions: [abandoned-2]}
+  - {box: [53, -0.5, 10, 58, 1.5, 20], mat: boards, decal: true, tag: bay-pane, conditions: [abandoned-2]}
+  - {box: [40, -0.5, 10, 45, 1.5, 20], mat: glass_shards, decal: true, tag: bay-pane, conditions: [damaged]}
+  - {box: [46, -0.5, 10, 52, 1.5, 20], mat: void, decal: true, tag: bay-pane, conditions: [damaged]}
+  - {box: [53, -0.5, 10, 58, 1.5, 20], mat: glass_shards, decal: true, tag: bay-pane, conditions: [damaged]}
+  - {box: [40, -0.5, 10, 45, 1.5, 20], mat: void, decal: true, tag: bay-pane, conditions: [burnt]}
+  - {box: [46, -0.5, 10, 52, 1.5, 20], mat: void, decal: true, tag: bay-pane, conditions: [burnt]}
+  - {box: [53, -0.5, 10, 58, 1.5, 20], mat: void, decal: true, tag: bay-pane, conditions: [burnt]}
+  - {box: [40, -0.5, 10, 45, 1.5, 20], mat: void, decal: true, tag: bay-pane, conditions: [collapsed]}
+  - {box: [46, -0.5, 10, 52, 1.5, 20], mat: void, decal: true, tag: bay-pane, conditions: [collapsed]}
+  - {box: [53, -0.5, 10, 58, 1.5, 20], mat: void, decal: true, tag: bay-pane, conditions: [collapsed]}
+  - {box: [39, -0.5, 8, 59, 1.5, 9], mat: trim_maroon, decal: true, tag: bay-sill}
+  - {box: [23, 3, 17, 35, 4.5, 21], mat: trim_maroon, decal: true, tag: transom-frame}
+  - {box: [24, 2.5, 18, 34, 4.5, 20], mat: glass, decal: true, tag: transom, conditions: [intact]}
+  - {box: [24, 2.5, 18, 34, 4.5, 20], mat: glass_shards, decal: true, tag: transom, conditions: [abandoned-1]}
+  - {box: [24, 2.5, 18, 34, 4.5, 20], mat: boards, decal: true, tag: transom, conditions: [abandoned-2]}
+  - {box: [24, 2.5, 18, 34, 4.5, 20], mat: glass_shards, decal: true, tag: transom, conditions: [damaged]}
+  - {box: [24, 2.5, 18, 34, 4.5, 20], mat: void, decal: true, tag: transom, conditions: [burnt]}
+  - {box: [24, 2.5, 18, 34, 4.5, 20], mat: glass_shards, decal: true, tag: transom, conditions: [collapsed]}
+features:
+  # the platform door and the road door (art only: facade), per condition
+  - {type: door, wall: south, x: 20, w: 10, h: 16, state: closed, conditions: [intact]}
+  - {type: door, wall: south, x: 20, w: 10, h: 16, state: broken, conditions: [abandoned-1]}
+  - {type: door, wall: south, x: 20, w: 10, h: 16, state: boarded, conditions: [abandoned-2]}
+  - {type: door, wall: south, x: 20, w: 10, h: 16, state: open, conditions: [damaged]}
+  - {type: door, wall: south, x: 20, w: 10, h: 16, state: open, conditions: [burnt]}
+  - {type: door, wall: south, x: 20, w: 10, h: 16, state: broken, conditions: [collapsed]}
+  - {type: door, wall: north, x: 40, w: 10, h: 16, state: closed, conditions: [intact]}
+  - {type: door, wall: north, x: 40, w: 10, h: 16, state: closed, conditions: [abandoned-1]}
+  - {type: door, wall: north, x: 40, w: 10, h: 16, state: boarded, conditions: [abandoned-2]}
+  - {type: door, wall: north, x: 40, w: 10, h: 16, state: broken, conditions: [damaged]}
+  - {type: door, wall: north, x: 40, w: 10, h: 16, state: open, conditions: [burnt]}
+  - {type: door, wall: north, x: 40, w: 10, h: 16, state: boarded, conditions: [collapsed]}
+  # tall sash windows sitting on the rail
+  - {type: window, wall: south, x: 6, z: 10, w: 8, h: 10, state: intact, conditions: [intact]}
+  - {type: window, wall: south, x: 6, z: 10, w: 8, h: 10, state: broken, conditions: [abandoned-1]}
+  - {type: window, wall: south, x: 6, z: 10, w: 8, h: 10, state: boarded, conditions: [abandoned-2]}
+  - {type: window, wall: south, x: 6, z: 10, w: 8, h: 10, state: empty, conditions: [damaged]}
+  - {type: window, wall: south, x: 6, z: 10, w: 8, h: 10, state: empty, conditions: [burnt]}
+  - {type: window, wall: south, x: 6, z: 10, w: 8, h: 10, state: broken, conditions: [collapsed]}
+  - {type: window, wall: south, x: 62, z: 10, w: 8, h: 10, state: intact, conditions: [intact]}
+  - {type: window, wall: south, x: 62, z: 10, w: 8, h: 10, state: boarded, conditions: [abandoned-1]}
+  - {type: window, wall: south, x: 62, z: 10, w: 8, h: 10, state: boarded, conditions: [abandoned-2]}
+  - {type: window, wall: south, x: 62, z: 10, w: 8, h: 10, state: broken, conditions: [damaged]}
+  - {type: window, wall: south, x: 62, z: 10, w: 8, h: 10, state: empty, conditions: [burnt]}
+  - {type: window, wall: south, x: 62, z: 10, w: 8, h: 10, state: boarded, conditions: [collapsed]}
+  - {type: window, wall: south, x: 76, z: 10, w: 8, h: 10, state: intact, conditions: [intact]}
+  - {type: window, wall: south, x: 76, z: 10, w: 8, h: 10, state: intact, conditions: [abandoned-1]}
+  - {type: window, wall: south, x: 76, z: 10, w: 8, h: 10, state: broken, conditions: [abandoned-2]}
+  - {type: window, wall: south, x: 76, z: 10, w: 8, h: 10, state: boarded, conditions: [damaged]}
+  - {type: window, wall: south, x: 76, z: 10, w: 8, h: 10, state: broken, conditions: [burnt]}
+  - {type: window, wall: south, x: 76, z: 10, w: 8, h: 10, state: empty, conditions: [collapsed]}
+  - {type: window, wall: north, x: 8, z: 10, w: 8, h: 10, state: intact, conditions: [intact]}
+  - {type: window, wall: north, x: 8, z: 10, w: 8, h: 10, state: boarded, conditions: [abandoned-1]}
+  - {type: window, wall: north, x: 8, z: 10, w: 8, h: 10, state: boarded, conditions: [abandoned-2]}
+  - {type: window, wall: north, x: 8, z: 10, w: 8, h: 10, state: broken, conditions: [damaged]}
+  - {type: window, wall: north, x: 8, z: 10, w: 8, h: 10, state: empty, conditions: [burnt]}
+  - {type: window, wall: north, x: 8, z: 10, w: 8, h: 10, state: boarded, conditions: [collapsed]}
+  - {type: window, wall: north, x: 22, z: 10, w: 8, h: 10, state: intact, conditions: [intact]}
+  - {type: window, wall: north, x: 22, z: 10, w: 8, h: 10, state: intact, conditions: [abandoned-1]}
+  - {type: window, wall: north, x: 22, z: 10, w: 8, h: 10, state: broken, conditions: [abandoned-2]}
+  - {type: window, wall: north, x: 22, z: 10, w: 8, h: 10, state: boarded, conditions: [damaged]}
+  - {type: window, wall: north, x: 22, z: 10, w: 8, h: 10, state: broken, conditions: [burnt]}
+  - {type: window, wall: north, x: 22, z: 10, w: 8, h: 10, state: empty, conditions: [collapsed]}
+  - {type: window, wall: north, x: 52, z: 10, w: 8, h: 10, state: intact, conditions: [intact]}
+  - {type: window, wall: north, x: 52, z: 10, w: 8, h: 10, state: broken, conditions: [abandoned-1]}
+  - {type: window, wall: north, x: 52, z: 10, w: 8, h: 10, state: boarded, conditions: [abandoned-2]}
+  - {type: window, wall: north, x: 52, z: 10, w: 8, h: 10, state: empty, conditions: [damaged]}
+  - {type: window, wall: north, x: 52, z: 10, w: 8, h: 10, state: empty, conditions: [burnt]}
+  - {type: window, wall: north, x: 52, z: 10, w: 8, h: 10, state: broken, conditions: [collapsed]}
+  - {type: window, wall: north, x: 66, z: 10, w: 8, h: 10, state: intact, conditions: [intact]}
+  - {type: window, wall: north, x: 66, z: 10, w: 8, h: 10, state: broken, conditions: [abandoned-1]}
+  - {type: window, wall: north, x: 66, z: 10, w: 8, h: 10, state: boarded, conditions: [abandoned-2]}
+  - {type: window, wall: north, x: 66, z: 10, w: 8, h: 10, state: intact, conditions: [damaged]}
+  - {type: window, wall: north, x: 66, z: 10, w: 8, h: 10, state: empty, conditions: [burnt]}
+  - {type: window, wall: north, x: 66, z: 10, w: 8, h: 10, state: empty, conditions: [collapsed]}
+  - {type: window, wall: east, x: 14, z: 10, w: 8, h: 10, state: intact, conditions: [intact]}
+  - {type: window, wall: east, x: 14, z: 10, w: 8, h: 10, state: broken, conditions: [abandoned-1]}
+  - {type: window, wall: east, x: 14, z: 10, w: 8, h: 10, state: boarded, conditions: [abandoned-2]}
+  - {type: window, wall: east, x: 14, z: 10, w: 8, h: 10, state: intact, conditions: [damaged]}
+  - {type: window, wall: east, x: 14, z: 10, w: 8, h: 10, state: empty, conditions: [burnt]}
+  - {type: window, wall: east, x: 14, z: 10, w: 8, h: 10, state: empty, conditions: [collapsed]}
+  - {type: window, wall: east, x: 34, z: 10, w: 8, h: 10, state: intact, conditions: [intact]}
+  - {type: window, wall: east, x: 34, z: 10, w: 8, h: 10, state: broken, conditions: [abandoned-1]}
+  - {type: window, wall: east, x: 34, z: 10, w: 8, h: 10, state: boarded, conditions: [abandoned-2]}
+  - {type: window, wall: east, x: 34, z: 10, w: 8, h: 10, state: empty, conditions: [damaged]}
+  - {type: window, wall: east, x: 34, z: 10, w: 8, h: 10, state: empty, conditions: [burnt]}
+  - {type: window, wall: east, x: 34, z: 10, w: 8, h: 10, state: broken, conditions: [collapsed]}
+  - {type: window, wall: west, x: 14, z: 10, w: 8, h: 10, state: intact, conditions: [intact]}
+  - {type: window, wall: west, x: 14, z: 10, w: 8, h: 10, state: intact, conditions: [abandoned-1]}
+  - {type: window, wall: west, x: 14, z: 10, w: 8, h: 10, state: broken, conditions: [abandoned-2]}
+  - {type: window, wall: west, x: 14, z: 10, w: 8, h: 10, state: boarded, conditions: [damaged]}
+  - {type: window, wall: west, x: 14, z: 10, w: 8, h: 10, state: broken, conditions: [burnt]}
+  - {type: window, wall: west, x: 14, z: 10, w: 8, h: 10, state: empty, conditions: [collapsed]}
+  - {type: window, wall: west, x: 34, z: 10, w: 8, h: 10, state: intact, conditions: [intact]}
+  - {type: window, wall: west, x: 34, z: 10, w: 8, h: 10, state: boarded, conditions: [abandoned-1]}
+  - {type: window, wall: west, x: 34, z: 10, w: 8, h: 10, state: boarded, conditions: [abandoned-2]}
+  - {type: window, wall: west, x: 34, z: 10, w: 8, h: 10, state: broken, conditions: [damaged]}
+  - {type: window, wall: west, x: 34, z: 10, w: 8, h: 10, state: empty, conditions: [burnt]}
+  - {type: window, wall: west, x: 34, z: 10, w: 8, h: 10, state: boarded, conditions: [collapsed]}
+  # station name boards: over the bay on the platform side, over the road door (no readable name)
+  - {type: sign, x: 32, z: 24, w: 26, h: 4, mat: sign_dark}
+  - {type: sign, wall: north, x: 34, z: 23, w: 22, h: 4, mat: sign_dark}
+  # roof: a brick stove chimney, a vent stack; clutter once it is left
+  - {type: chimney, x: 64, y: 32, w: 6, d: 5, h: 9, mat: brick}
+  - {type: vent_pipe, x: 26, y: 22}
+  - {type: roof_scatter, kinds: [stain, moss_patch], count: 3, seed: 4, conditions: [abandoned, damaged]}
+  - {type: weather, kind: grime, conditions: [intact]}

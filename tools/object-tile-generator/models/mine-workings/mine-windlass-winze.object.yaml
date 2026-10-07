@@ -1,0 +1,69 @@
+# A hand windlass over a winze (2x2): a small shaft sunk in the tunnel floor, a dark square hole in a
+# collar of squared timbers, and across it a timber windlass — two braced posts, a rope drum with
+# an iron crank at each end, the rope wound on it running down to an iron kibble bucket hanging
+# over the hole. Instances: the west post with the collar, hole, drum, rope and bucket; the east post.
+# Collides on the two posts only.
+name: mine-windlass-winze
+description: A timber hand windlass over a small winze sunk in the floor, its rope running down to an iron kibble bucket over the dark hole.
+cells: [2, 2]
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  wood:  {ramp: conifer_bark, bands: [-0.3, 0.15, 0.6]}
+  wood2: {ramp: dead_wood, bands: [-0.3, 0.15, 0.6]}
+  hole:  {ramp: grave-pit, bands: [9, 9]}
+  rope:  {ramp: haunted-depths-rope, bands: [-0.5, -0.1, 0.4], priority: 2}
+  iron:  {ramp: cabin-iron, bands: [-0.3, 0.2, 0.7], priority: 2}
+  rust:  {ramp: lamp_post_rust, bands: [-0.3, 0.2, 0.7], priority: 2}
+
+instances:
+  # the west post, the collar round the hole, the drum, rope and bucket (x 0.5 = the middle)
+  - foot: [8, 24]
+    box: [6, 4]
+    shadow: {rx: 13, ry: 3, dx: 8, dy: 0}
+    seed: 1
+    groups:
+      pit: {k: 0.0}
+      collar: {k: 0.0, join: 0.0}
+      post: {k: 0.0, join: 0.0}
+      drum: {k: 0.0, join: 0.0}
+      crank: {k: 0.0, join: 0.0}
+      rope: {k: 0.0, join: 0.0}
+      kibble: {k: 0.0, join: 0.0}
+    parts:
+      - {group: pit, mat: hole, box: {c: [0.5, 0.0, 0.004], half: [0.34, 0.32, 0.004]}}
+      # the collar: four squared timbers framing the hole
+      - {group: collar, mat: wood2, box: {c: [0.5, -0.4, 0.05], half: [0.5, 0.08, 0.05], radius: 0.01}}
+      - {group: collar, mat: wood2, box: {c: [0.5, 0.4, 0.05], half: [0.5, 0.08, 0.05], radius: 0.01}}
+      - {group: collar, mat: wood, box: {c: [0.08, 0.0, 0.05], half: [0.08, 0.32, 0.05], radius: 0.01}}
+      - {group: collar, mat: wood, box: {c: [0.92, 0.0, 0.05], half: [0.08, 0.32, 0.05], radius: 0.01}}
+      # the west post and its brace
+      - {group: post, mat: wood, box: {c: [0.0, 0.0, 0.52], half: [0.07, 0.07, 0.52], radius: 0.01}}
+      - {group: post, mat: wood2, rot: [27, 0, 0], box: {c: [-0.13, 0.0, 0.27], half: [0.04, 0.04, 0.3], radius: 0.01}}
+      # the drum on its axle, rope wound on it
+      - {group: drum, mat: iron, cone: {a: [-0.1, 0.0, 0.86], b: [1.1, 0.0, 0.86], r1: 0.03, r2: 0.03}}
+      - group: drum
+        mat: wood2
+        box: {c: [0.5, 0.0, 0.86], half: [0.33, 0.11, 0.11], radius: 0.08}
+        regions: [{where: "(abs(x - 0.5) < 0.28) & (np.sin(x * 70) > -0.2)", mat: rope}]
+      - {group: drum, mat: iron, ellipsoid: {c: [0.16, 0.0, 0.86], r: [0.025, 0.15, 0.15]}}
+      - {group: drum, mat: iron, ellipsoid: {c: [0.84, 0.0, 0.86], r: [0.025, 0.15, 0.15]}}
+      # the cranks, west one down, east one up
+      - {group: crank, mat: rust, cone: {a: [-0.12, 0.0, 0.86], b: [-0.12, -0.03, 0.62], r1: 0.025, r2: 0.025}}
+      - {group: crank, mat: wood2, cone: {a: [-0.12, -0.03, 0.62], b: [-0.28, -0.03, 0.62], r1: 0.03, r2: 0.03}}
+      - {group: crank, mat: rust, cone: {a: [1.12, 0.0, 0.86], b: [1.12, 0.02, 1.08], r1: 0.025, r2: 0.025}}
+      - {group: crank, mat: wood2, cone: {a: [1.12, 0.02, 1.08], b: [1.28, 0.02, 1.08], r1: 0.03, r2: 0.03}}
+      # the rope down to the kibble, hung over the hole
+      - {group: rope, mat: rope, cone: {a: [0.5, -0.1, 0.8], b: [0.5, -0.1, 0.42], r1: 0.03, r2: 0.03}}
+      - {group: rope, mat: rust, cone: {a: [0.4, -0.1, 0.44], b: [0.6, -0.1, 0.44], r1: 0.015, r2: 0.015}}
+      - {group: kibble, mat: iron, cone: {a: [0.5, -0.1, 0.16], b: [0.5, -0.1, 0.36], r1: 0.09, r2: 0.11}, regions: [{where: "abs(z - 0.32) < 0.025", mat: rust}]}
+      - {group: kibble, mat: hole, ellipsoid: {c: [0.5, -0.1, 0.42], r: [0.08, 0.08, 0.025]}}
+  # the east post and its brace
+  - foot: [24, 24]
+    box: [6, 4]
+    seed: 2
+    groups:
+      post: {k: 0.0}
+    parts:
+      - {group: post, mat: wood, box: {c: [0.0, 0.0, 0.52], half: [0.07, 0.07, 0.52], radius: 0.01}}
+      - {group: post, mat: wood2, rot: [-27, 0, 0], box: {c: [0.13, 0.0, 0.27], half: [0.04, 0.04, 0.3], radius: 0.01}}

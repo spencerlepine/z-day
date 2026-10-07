@@ -1,0 +1,56 @@
+# Glowing crystal cluster, large (2x2): a great outcrop of cold pale cyan-violet crystal, a dozen
+# faceted prisms up to 1.4 m fanned out of a dark geode mound, the biggest at the back, small ones
+# round its skirt. Glow is static art (no light). Collides on
+# the mound (bottom row is the footprint; the top row is crystal).
+name: mine-deep-crystal-large
+description: A great outcrop of pale cyan-violet glowing crystals fanned out of a dark geode mound.
+cells: [2, 2]
+foot: [16, 29]
+box: [24, 8]
+shadow: null
+seed: 1
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.0, threshold: 0.3}}
+
+materials:
+  crystal: {ramp: mines-deep-crystal, bands: [-0.8, -0.35, 0.05, 0.55]}
+  rock:    {ramp: mines-deep-geode, bands: [-0.3, 0.2, 0.6]}
+
+groups:
+  rock: {k: 0.05}
+  c0: {k: 0.0, join: 0.0}
+  c1: {k: 0.0, join: 0.0}
+  c2: {k: 0.0, join: 0.0}
+  c3: {k: 0.0, join: 0.0}
+  c4: {k: 0.0, join: 0.0}
+  c5: {k: 0.0, join: 0.0}
+  c6: {k: 0.0, join: 0.0}
+  c7: {k: 0.0, join: 0.0}
+  c8: {k: 0.0, join: 0.0}
+  c9: {k: 0.0, join: 0.0}
+  c10: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: rock, mat: rock, ellipsoid: {c: [0, 0.42, 0.0], r: [0.66, 0.4, 0.18]}, noise: {amp: 0.04, freq: 6, seed: 9}}
+  - {group: rock, mat: rock, ellipsoid: {c: [-0.42, 0.3, 0.0], r: [0.24, 0.2, 0.12]}, noise: {amp: 0.03, freq: 7, seed: 10}}
+  - {group: c0, mat: crystal, rot: [4, 30, 8], box: {c: [0.001, 0.539, 0.549], half: [0.15, 0.12, 0.455], radius: 0.022}}
+  - {group: c0, mat: crystal, cone: {a: [-0.054, 0.576, 0.969], b: [-0.121, 0.62, 1.483], r1: 0.142, r2: 0.012}}
+  - {group: c1, mat: crystal, rot: [20, 60, 4], box: {c: [-0.319, 0.351, 0.42], half: [0.12, 0.096, 0.341], radius: 0.018}}
+  - {group: c1, mat: crystal, cone: {a: [-0.392, 0.268, 0.717], b: [-0.483, 0.166, 1.084], r1: 0.114, r2: 0.012}}
+  - {group: c2, mat: crystal, rot: [-18, 15, 2], box: {c: [0.443, 0.461, 0.44], half: [0.12, 0.096, 0.358], radius: 0.018}}
+  - {group: c2, mat: crystal, cone: {a: [0.54, 0.499, 0.757], b: [0.658, 0.545, 1.146], r1: 0.114, r2: 0.012}}
+  - {group: c3, mat: crystal, rot: [10, 45, 20], box: {c: [-0.199, 0.655, 0.336], half: [0.1, 0.08, 0.276], radius: 0.015}}
+  - {group: c3, mat: crystal, cone: {a: [-0.29, 0.687, 0.573], b: [-0.404, 0.727, 0.867], r1: 0.095, r2: 0.012}}
+  - {group: c4, mat: crystal, rot: [-14, 70, 24], box: {c: [0.145, 0.745, 0.296], half: [0.09, 0.072, 0.244], radius: 0.013}}
+  - {group: c4, mat: crystal, cone: {a: [0.076, 0.823, 0.496], b: [-0.01, 0.92, 0.745], r1: 0.085, r2: 0.012}}
+  - {group: c5, mat: crystal, rot: [40, 20, -6], box: {c: [-0.561, 0.243, 0.186], half: [0.08, 0.064, 0.179], radius: 0.012}}
+  - {group: c5, mat: crystal, cone: {a: [-0.653, 0.192, 0.31], b: [-0.771, 0.126, 0.469], r1: 0.076, r2: 0.012}}
+  - {group: c6, mat: crystal, rot: [-42, 50, -10], box: {c: [0.57, 0.344, 0.169], half: [0.08, 0.064, 0.163], radius: 0.012}}
+  - {group: c6, mat: crystal, cone: {a: [0.652, 0.401, 0.276], b: [0.758, 0.477, 0.416], r1: 0.076, r2: 0.012}}
+  - {group: c7, mat: crystal, rot: [12, 35, -30], box: {c: [-0.057, 0.117, 0.218], half: [0.07, 0.056, 0.163], radius: 0.011}}
+  - {group: c7, mat: crystal, cone: {a: [-0.037, 0.041, 0.343], b: [-0.01, -0.056, 0.504], r1: 0.067, r2: 0.012}}
+  - {group: c8, mat: crystal, rot: [-16, 5, -36], box: {c: [0.237, 0.103, 0.166], half: [0.065, 0.052, 0.137], radius: 0.010}}
+  - {group: c8, mat: crystal, cone: {a: [0.271, 0.033, 0.262], b: [0.315, -0.058, 0.387], r1: 0.062, r2: 0.012}}
+  - {group: c9, mat: crystal, rot: [30, 60, -20], box: {c: [-0.555, 0.095, 0.083], half: [0.045, 0.036, 0.078], radius: 0.007}}
+  - {group: c9, mat: crystal, cone: {a: [-0.551, 0.055, 0.14], b: [-0.545, 0.001, 0.215], r1: 0.043, r2: 0.012}}
+  - {group: c10, mat: crystal, rot: [-30, 25, -16], box: {c: [0.636, 0.117, 0.074], half: [0.04, 0.032, 0.065], radius: 0.006}}
+  - {group: c10, mat: crystal, cone: {a: [0.667, 0.114, 0.122], b: [0.71, 0.111, 0.186], r1: 0.038, r2: 0.012}}

@@ -1,0 +1,38 @@
+# The railway pump trolley (2x1) derailed: hand-cart-horizontal knocked off the rails and tipped over
+# onto its north side, its four flanged wheels and rusted underframe turned to the camera, one wheel
+# torn off and lying in front, the snapped-off push bar dropped beside it. Collides on its footprint.
+name: hand-cart-derailed-horizontal
+description: A railway pump trolley knocked off the rails and tipped on its side, a wheel and the push bar torn off.
+cells: [2, 1]
+collider: bbox
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+instances:
+  - include: hand-cart-horizontal.object.yaml
+    foot: [16, 9]
+    tilt: [2, -88]
+    pivot: [0, 0.03]
+    sink: 0.02
+    box: [28, 6]
+    shadow: {rx: 14, ry: 2.5, dy: -1}
+  - foot: [4, 12]
+    box: [4, 3]
+    shadow: {rx: 3, ry: 1}
+    seed: 2
+    materials:
+      iron: {ramp: cabin-iron, bands: [-0.4, 0.05, 0.6]}
+      hub:  {ramp: chain-link-steel, bands: [-0.4, 0.05, 0.6], priority: 3}
+    groups:
+      w: {k: 0.0}
+    parts:
+      - {group: w, mat: iron, cone: {a: [0, 0, 0.0], b: [0, 0, 0.05], r1: 0.12, r2: 0.12}, regions: [{where: "np.sqrt(x**2 + y**2) < 0.04", mat: hub}]}
+  - foot: [25, 13]
+    box: null
+    seed: 3
+    materials:
+      iron: {ramp: cabin-iron, bands: [-0.4, 0.05, 0.6]}
+    groups:
+      b: {k: 0.0}
+    parts:
+      - {group: b, mat: iron, rot: [0, 18, 0], cone: {a: [-0.24, 0, 0.03], b: [0.22, 0, 0.03], r1: 0.03, r2: 0.03}}
+      - {group: b, mat: iron, cone: {a: [0.22, 0, 0.03], b: [0.3, 0.12, 0.03], r1: 0.03, r2: 0.03}}

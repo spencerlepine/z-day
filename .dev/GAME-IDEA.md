@@ -1,8 +1,12 @@
 ## 10/6 Phone Brain Dump
 
 Shipping port- containers, fence, along the water, warehouses
+  - lots of shipping containers, existing forklifts
+  - still need to build: warehouse buildings + big garages
+  - need indoor rooms, conveyor belts, etc
 
 Train station  - outdoor only, wrecked trains, normal trains, all stationary
+  - mostly outdoor, not a special area (no special mechanics)
 
 Military base additions: satellite dishes, white radar dome things 
 
@@ -31,6 +35,9 @@ Spikes can be spawned always like world objects, PR they can be spawned in tempo
 
 
 Mines area, big area with ledges and cliffs, a bit of a maze, can enter mineshafts, then the mine shafts go far with  nested layers like sewer system. This time though, the layers in the overworld can go “downwards” and doors can lead straight to lower levels, like a door going straight to mineshift layer 3 deep, and ladders and hatches can lead back up to layer 1, all doors connected 
+  - big overworld area with ledges and cliffs, a bit of a maze
+  - overworld layers can go "downwards": doors can lead straight to a deep layer (e.g. door -> mineshaft layer 3), ladders/hatches lead back up to layer 1
+  - reference the Haunted House (dungeon layers) for level of detail and item count, JUST for this map area
 
 
 

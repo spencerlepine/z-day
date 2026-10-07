@@ -1,0 +1,50 @@
+# A sluice box (3x1) east-west: a long plank trough on three timber trestles, sloping gently east,
+# cross riffles nailed inside it to catch the heavy ore, a thin run of seep water still trickling down
+# it and dripping off the low east end into a puddle. Collides on its footprint. Base for the
+# north-south mine-sluice-vertical.
+name: mine-sluice-horizontal
+description: A long plank sluice box on timber trestles, riffles nailed across it, seep water trickling down and dripping off its end.
+cells: [3, 1]
+foot: [24, 14]
+box: [44, 6]
+shadow: {rx: 22, ry: 2, dy: -2}
+seed: 1
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+materials:
+  wood:  {ramp: dead_wood, bands: [-0.5, -0.05, 0.45]}
+  wood2: {ramp: conifer_bark, bands: [-0.3, 0.15, 0.6]}
+  riffle: {ramp: swamp_dead_trees_wood, bands: [-0.3, 0.15, 0.6], priority: 1.5}
+  water: {ramp: puddle_water, bands: [-0.5, 0.0, 0.6], priority: 2}
+  nail:  {ramp: lamp_post_rust, bands: [-0.3, 0.2, 0.7], priority: 3}
+
+groups:
+  legs: {k: 0.0}
+  trough: {k: 0.0, join: 0.0}
+  riffles: {k: 0.0, join: 0.0}
+  water: {k: 0.0, join: 0.0}
+
+parts:
+  # three trestles, an A of legs under each, the top cross-bar under the trough
+  - {group: legs, mat: wood2, rot: [0, 0, 18], box: {c: [-1.1, 0.12, 0.190], half: [0.035, 0.035, 0.210]}}
+  - {group: legs, mat: wood2, rot: [0, 0, -18], box: {c: [-1.1, 0.38, 0.190], half: [0.035, 0.035, 0.210]}}
+  - {group: legs, mat: wood2, rot: [0, 0, 18], box: {c: [0.0, 0.12, 0.170], half: [0.035, 0.035, 0.190]}}
+  - {group: legs, mat: wood2, rot: [0, 0, -18], box: {c: [0.0, 0.38, 0.170], half: [0.035, 0.035, 0.190]}}
+  - {group: legs, mat: wood2, rot: [0, 0, 18], box: {c: [1.1, 0.12, 0.150], half: [0.035, 0.035, 0.170]}}
+  - {group: legs, mat: wood2, rot: [0, 0, -18], box: {c: [1.1, 0.38, 0.150], half: [0.035, 0.035, 0.170]}}
+  # the trough: floor and two sides, sloping down to the east
+  - {group: trough, mat: wood, rot: [-3, 0, 0], box: {c: [0, 0.28, 0.380], half: [1.36, 0.26, 0.02]}}
+  - {group: trough, mat: wood, rot: [-3, 0, 0], box: {c: [0, 0.03, 0.430], half: [1.36, 0.02, 0.065]}, regions: [{where: "np.sin(x * 4.6) > 0.985", mat: nail}]}
+  - {group: trough, mat: wood, rot: [-3, 0, 0], box: {c: [0, 0.53, 0.440], half: [1.36, 0.02, 0.075]}}
+  - {group: trough, mat: wood2, rot: [-3, 0, 0], box: {c: [-1.35, 0.28, 0.440], half: [0.02, 0.26, 0.075]}}
+  # the riffles across the floor
+  - {group: riffles, mat: riffle, rot: [-3, 0, 0], box: {c: [-0.9, 0.28, 0.420], half: [0.025, 0.23, 0.02]}}
+  - {group: riffles, mat: riffle, rot: [-3, 0, 0], box: {c: [-0.55, 0.28, 0.420], half: [0.025, 0.23, 0.02]}}
+  - {group: riffles, mat: riffle, rot: [-3, 0, 0], box: {c: [-0.2, 0.28, 0.420], half: [0.025, 0.23, 0.02]}}
+  - {group: riffles, mat: riffle, rot: [-3, 0, 0], box: {c: [0.15, 0.28, 0.420], half: [0.025, 0.23, 0.02]}}
+  - {group: riffles, mat: riffle, rot: [-3, 0, 0], box: {c: [0.5, 0.28, 0.420], half: [0.025, 0.23, 0.02]}}
+  - {group: riffles, mat: riffle, rot: [-3, 0, 0], box: {c: [0.85, 0.28, 0.420], half: [0.025, 0.23, 0.02]}}
+  # the trickle down the trough, off its end and the puddle under it
+  - {group: water, mat: water, rot: [-3, 0, 0], box: {c: [0.1, 0.3, 0.405], half: [1.2, 0.12, 0.006]}}
+  - {group: water, mat: water, cone: {a: [1.39, 0.3, 0.36], b: [1.4, 0.3, 0.02], r1: 0.025, r2: 0.02}}
+  - {group: water, mat: water, ellipsoid: {c: [1.3, 0.22, 0.0], r: [0.12, 0.12, 0.012]}}

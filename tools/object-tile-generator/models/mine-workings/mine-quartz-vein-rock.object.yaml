@@ -1,0 +1,40 @@
+# A quartz-vein rock (1x1): a lump of the grey country rock split along a fat vein of milky quartz,
+# the quartz flecked with a few dull specks of free gold. Muted: the gold is tarnished brass, never
+# bright. Collides on its foot.
+name: mine-quartz-vein-rock
+description: A grey rock split along a fat vein of milky quartz flecked with dull specks of gold.
+cells: [1, 1]
+foot: [8, 13]
+box: [12, 5]
+shadow: {rx: 6.5, ry: 2.5}
+seed: 5
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  rock:   {ramp: stone, bands: [-0.3, 0.15, 0.6]}
+  rock2:  {ramp: stone_dark, bands: [-0.3, 0.15, 0.6]}
+  quartz: {ramp: haunted-depths-web, bands: [-0.6, -0.15, 0.4], priority: 1.5}
+  gold:   {ramp: haunted-gold, bands: [-0.5, 0.0, 0.4], priority: 3}
+
+groups:
+  rock: {k: 0.03}
+  fleck: {k: 0.0, join: 0.0}
+
+parts:
+  - group: rock
+    mat: rock2
+    rot: [0, -10, 0]
+    box: {c: [-0.02, 0.05, 0.15], half: [0.29, 0.19, 0.15], radius: 0.04}
+    noise: {amp: 0.018, freq: 6, seed: 14}
+    regions:
+      - {where: "abs(z - 0.15 - 0.55 * x + 0.02 * np.sin(y * 20)) < 0.06", mat: quartz}
+  - group: rock
+    mat: rock
+    rot: [6, 14, -4]
+    box: {c: [0.1, 0.1, 0.32], half: [0.16, 0.12, 0.05], radius: 0.03}
+    noise: {amp: 0.014, freq: 7, seed: 15}
+    regions:
+      - {where: "abs(z - 0.15 - 0.55 * x + 0.02 * np.sin(y * 20)) < 0.06", mat: quartz}
+  - {group: fleck, mat: gold, ellipsoid: {c: [-0.06, -0.15, 0.12], r: [0.032, 0.025, 0.03]}}
+  - {group: fleck, mat: gold, ellipsoid: {c: [0.12, -0.13, 0.22], r: [0.03, 0.025, 0.028]}}
+  - {group: fleck, mat: gold, ellipsoid: {c: [0.22, 0.02, 0.29], r: [0.032, 0.03, 0.022]}}

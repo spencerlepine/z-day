@@ -1,0 +1,63 @@
+# Station baggage wagon (2x1) standing east-west on the platform: a weathered plank bed on a black iron
+# frame, four spoked iron wheels, low iron end rails, the tow handle folded up at the east end. Left
+# loaded: a bottle-green steamer trunk to the west, a tan suitcase under an oxblood one, a small tan
+# case stood on end. Origin = middle of the wagon's south ground edge. Collides on its footprint.
+# Base for baggage-cart-vertical; baggage-cart-tipped-horizontal is drawn on its side.
+name: baggage-cart-horizontal
+description: A four-wheel station baggage wagon with a plank bed, loaded with a steamer trunk and suitcases.
+cells: [2, 1]
+foot: [16, 14]
+box: [28, 7]
+shadow: {rx: 14, ry: 2.5, dy: -3}
+seed: 1
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  deck:  {ramp: farm-fence-plank, bands: [-0.3, 0.2, 0.7]}
+  iron:  {ramp: cabin-iron, bands: [-0.3, 0.2, 0.7], priority: 2}
+  trunk: {ramp: lab-trunk, bands: [-0.3, 0.2, 0.7]}
+  band:  {ramp: church-brass, bands: [-0.3, 0.2, 0.7], priority: 2}
+  tan:   {ramp: lab-suitcase-tan, bands: [-0.3, 0.2, 0.7]}
+  red:   {ramp: motel-luggage, bands: [-0.3, 0.2, 0.7]}
+
+groups:
+  wheels: {k: 0.0}
+  cart: {k: 0.0, join: 0.0}
+  rails: {k: 0.0, join: 0.0}
+  trunk: {k: 0.01, join: 0.0}
+  cases: {k: 0.01, join: 0.0}
+  case2: {k: 0.01, join: 0.0}
+
+parts:
+  # spoked iron wheels (discs side-on to the camera), the north pair half hidden under the bed
+  - {group: wheels, mat: iron, cone: {a: [-0.55, 0.05, 0.15], b: [-0.55, 0.09, 0.15], r1: 0.15, r2: 0.15}}
+  - {group: wheels, mat: iron, cone: {a: [0.55, 0.05, 0.15], b: [0.55, 0.09, 0.15], r1: 0.15, r2: 0.15}}
+  - {group: wheels, mat: iron, cone: {a: [-0.55, 0.55, 0.15], b: [-0.55, 0.59, 0.15], r1: 0.15, r2: 0.15}}
+  - {group: wheels, mat: iron, cone: {a: [0.55, 0.55, 0.15], b: [0.55, 0.59, 0.15], r1: 0.15, r2: 0.15}}
+  # iron frame and the plank bed, dark seams between planks
+  - {group: cart, mat: iron, box: {c: [0, 0.32, 0.27], half: [0.8, 0.27, 0.035]}}
+  - group: cart
+    mat: deck
+    box: {c: [0, 0.32, 0.33], half: [0.82, 0.28, 0.03], radius: 0.01}
+    regions:
+      - {where: "(x + 10.0) % 0.27 < 0.04", mat: iron}
+  # low iron rails at both ends, the tow handle folded upright at the east end
+  - {group: rails, mat: iron, cone: {a: [-0.8, 0.07, 0.34], b: [-0.8, 0.07, 0.56], r1: 0.03, r2: 0.03}}
+  - {group: rails, mat: iron, cone: {a: [-0.8, 0.57, 0.34], b: [-0.8, 0.57, 0.56], r1: 0.03, r2: 0.03}}
+  - {group: rails, mat: iron, cone: {a: [-0.8, 0.07, 0.56], b: [-0.8, 0.57, 0.56], r1: 0.03, r2: 0.03}}
+  - {group: rails, mat: iron, cone: {a: [0.8, 0.07, 0.34], b: [0.8, 0.07, 0.5], r1: 0.03, r2: 0.03}}
+  - {group: rails, mat: iron, cone: {a: [0.8, 0.57, 0.34], b: [0.8, 0.57, 0.5], r1: 0.03, r2: 0.03}}
+  - {group: rails, mat: iron, cone: {a: [0.8, 0.07, 0.5], b: [0.8, 0.57, 0.5], r1: 0.03, r2: 0.03}}
+  - {group: rails, mat: iron, cone: {a: [0.86, 0.32, 0.3], b: [0.88, 0.3, 0.64], r1: 0.035, r2: 0.03}}
+  - {group: rails, mat: iron, cone: {a: [0.88, 0.2, 0.66], b: [0.88, 0.4, 0.66], r1: 0.035, r2: 0.035}}
+  # the steamer trunk, brass-banded, to the west
+  - group: trunk
+    mat: trunk
+    box: {c: [-0.42, 0.33, 0.5], half: [0.27, 0.19, 0.14], radius: 0.02}
+    regions:
+      - {where: "(abs(abs(x + 0.42) - 0.17) < 0.018)", mat: band}
+  # a tan suitcase flat with an oxblood one on it, and a small tan case stood on end
+  - {group: cases, mat: tan, box: {c: [0.22, 0.3, 0.42], half: [0.25, 0.17, 0.06], radius: 0.02}}
+  - {group: case2, mat: red, box: {c: [0.2, 0.32, 0.53], half: [0.2, 0.14, 0.05], radius: 0.02}}
+  - {group: case2, mat: band, cone: {a: [0.14, 0.18, 0.59], b: [0.26, 0.18, 0.59], r1: 0.018, r2: 0.018}}
+  - {group: cases, mat: tan, box: {c: [0.6, 0.36, 0.49], half: [0.08, 0.12, 0.13], radius: 0.02}}

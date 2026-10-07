@@ -1,0 +1,58 @@
+# The change-house basket hoist (2x2): the miners' "chain room" — a long plank bench, and over it
+# three wire clothes baskets hauled up on chains toward the (unseen) ceiling, each with a shift's
+# street clothes in it and a coat hanging from its hook, the chains run down to padlocked cleats on
+# the bench end. Collides on the bench only; the baskets hang overhead.
+name: mine-basket-hoist
+description: Wire clothes baskets hauled up on chains over a plank bench, coats hanging from them, the chains padlocked to cleats.
+cells: [2, 2]
+foot: [16, 30]
+box: [28, 6]
+shadow: {rx: 13, ry: 2, dy: -2}
+seed: 1
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+materials:
+  wood:   {ramp: cabin-pine, bands: [-0.3, 0.2, 0.7]}
+  leg:    {ramp: cabin-pine, bands: [-0.6, -0.1, 0.4]}
+  chain:  {ramp: lamp_post_iron, bands: [-0.5, 0.0, 0.5]}
+  wire:   {ramp: cabin-iron, bands: [-0.5, 0.0, 0.5]}
+  mesh:   {ramp: payphone-steel, bands: [-0.5, 0.0, 0.5]}
+  cloth:  {ramp: cabin-plaid, bands: [-0.5, 0.0, 0.5], priority: 2}
+  coat:   {ramp: army-tent-canvas, bands: [-0.5, 0.0, 0.5]}
+  boot:   {ramp: barn-leather, bands: [-0.3, 0.2, 0.7]}
+  coat2:  {ramp: house-bedding, bands: [-0.5, 0.0, 0.5]}
+
+groups:
+  bench: {k: 0.0}
+  chains: {k: 0.0, join: 0.0}
+  b1: {k: 0.0, join: 0.0}
+  b2: {k: 0.0, join: 0.0}
+  b3: {k: 0.0, join: 0.0}
+
+parts:
+  # the bench
+  - {group: bench, mat: leg, box: {c: [-0.66, 0.16, 0.18], half: [0.04, 0.09, 0.18]}}
+  - {group: bench, mat: leg, box: {c: [0.66, 0.16, 0.18], half: [0.04, 0.09, 0.18]}}
+  - {group: bench, mat: wood, box: {c: [0, 0.16, 0.38], half: [0.82, 0.12, 0.025], radius: 0.01}}
+  # each basket hangs from a two-leg chain bridle, one chain up to the ceiling; one runs down to a cleat
+  - {group: chains, mat: chain, cone: {a: [-0.72, 0.45, 1.34], b: [-0.52, 0.45, 1.58], r1: 0.022, r2: 0.022}}
+  - {group: chains, mat: chain, cone: {a: [-0.32, 0.45, 1.34], b: [-0.52, 0.45, 1.58], r1: 0.022, r2: 0.022}}
+  - {group: chains, mat: chain, cone: {a: [-0.52, 0.45, 1.58], b: [-0.52, 0.45, 1.8], r1: 0.028, r2: 0.028}}
+  - {group: chains, mat: chain, cone: {a: [-0.20, 0.45, 1.20], b: [0.0, 0.45, 1.44], r1: 0.022, r2: 0.022}}
+  - {group: chains, mat: chain, cone: {a: [0.20, 0.45, 1.20], b: [0.0, 0.45, 1.44], r1: 0.022, r2: 0.022}}
+  - {group: chains, mat: chain, cone: {a: [0.0, 0.45, 1.44], b: [0.0, 0.45, 1.8], r1: 0.028, r2: 0.028}}
+  - {group: chains, mat: chain, cone: {a: [0.32, 0.45, 1.41], b: [0.52, 0.45, 1.64], r1: 0.022, r2: 0.022}}
+  - {group: chains, mat: chain, cone: {a: [0.72, 0.45, 1.41], b: [0.52, 0.45, 1.64], r1: 0.022, r2: 0.022}}
+  - {group: chains, mat: chain, cone: {a: [0.52, 0.45, 1.64], b: [0.52, 0.45, 1.8], r1: 0.028, r2: 0.028}}
+  - {group: chains, mat: chain, cone: {a: [0.8, 0.2, 0.42], b: [0.8, 0.45, 1.8], r1: 0.028, r2: 0.028}}
+  # three wire baskets heaped with street clothes, a coat or boots hung under each
+  - {group: b1, mat: wire, box: {c: [-0.52, 0.45, 1.28], half: [0.23, 0.15, 0.065], radius: 0.015}, regions: [{where: "(y < 0.31) & (abs((-0.52 - x) % 0.09 - 0.045) < 0.022)", mat: mesh}]}
+  - {group: b1, mat: cloth, ellipsoid: {c: [-0.52, 0.45, 1.35], r: [0.17, 0.11, 0.045]}, noise: {amp: 0.012, freq: 12}}
+  - {group: b1, mat: coat, box: {c: [-0.52, 0.42, 1.01], half: [0.13, 0.03, 0.2], radius: 0.03}}
+  - {group: b2, mat: wire, box: {c: [0.0, 0.45, 1.14], half: [0.23, 0.15, 0.065], radius: 0.015}, regions: [{where: "(y < 0.31) & (abs((0.0 - x) % 0.09 - 0.045) < 0.022)", mat: mesh}]}
+  - {group: b2, mat: cloth, ellipsoid: {c: [0.0, 0.45, 1.21], r: [0.17, 0.11, 0.045]}, noise: {amp: 0.012, freq: 12}}
+  - {group: b2, mat: coat2, box: {c: [0.0, 0.42, 0.87], half: [0.13, 0.03, 0.2], radius: 0.03}}
+  - {group: b3, mat: wire, box: {c: [0.52, 0.45, 1.34], half: [0.23, 0.15, 0.065], radius: 0.015}, regions: [{where: "(y < 0.31) & (abs((0.52 - x) % 0.09 - 0.045) < 0.022)", mat: mesh}]}
+  - {group: b3, mat: cloth, ellipsoid: {c: [0.52, 0.45, 1.41], r: [0.17, 0.11, 0.045]}, noise: {amp: 0.012, freq: 12}}
+  - {group: b3, mat: boot, box: {c: [0.45, 0.42, 1.12], half: [0.045, 0.06, 0.13], radius: 0.02}}
+  - {group: b3, mat: boot, box: {c: [0.59, 0.42, 1.09], half: [0.045, 0.06, 0.13], radius: 0.02}}

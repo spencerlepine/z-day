@@ -1,0 +1,15 @@
+# platform-bench-broken-horizontal re-laid north-south (1x2), facing east: the rotted bench turned 90
+# like platform-bench-vertical, its collapsed end to the south.
+name: platform-bench-broken-vertical
+description: A rotted railway platform bench lying north-south, one end collapsed, slats broken out.
+cells: [1, 2]
+
+instances:
+  - include: platform-bench-broken-horizontal.object.yaml
+    instance: 0
+    foot: [8, 30]
+    turn: 90
+    pivot: [-0.31, 0.53]
+    stretch: [0.9, 1, 0.94]
+    box: [8, 15]
+    shadow: {rx: 4.5, ry: 8, dy: -8}

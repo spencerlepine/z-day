@@ -1,0 +1,46 @@
+# The forklift battery charger wrecked (1x2): forklift-charger dead and smashed — the meter glass
+# broken and dark, the lamp out, the panel kicked in, the charging lead cut and sprawled across the
+# hazard stripe, the plug wrenched off. Same footprint and collider.
+description: A forklift battery charger cabinet smashed dark, its meter glass broken, the charging lead cut and lying on the floor.
+cells: [1, 2]
+foot: [8, 29]
+box: [14, 8]
+shadow: {rx: 7, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  shell:  {ramp: station-steel, bands: [-0.6, -0.2, 0.3]}
+  louvre: {ramp: station-steel, bands: [0.9, 1.2, 1.5], priority: 2}
+  meter:  {ramp: oil_slick, bands: [0.9, 0.95, 0.99], priority: 3}
+  lamp:   {ramp: tank-wreck-char, bands: [-0.3, 0.2, 0.7], priority: 3}
+  dent:   {ramp: station-steel, bands: [0.4, 0.9, 1.3], priority: 2.5}
+  cable:  {ramp: tire-single-rubber, bands: [-0.3, 0.2, 0.7]}
+  plug:   {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 2}
+  yellow: {ramp: power-drum-yellow, bands: [-0.9, -0.6, -0.2], priority: 3}
+  black:  {ramp: tank-wreck-char, bands: [0.2, 0.6, 0.95], priority: 3}
+
+groups:
+  floor: {k: 0.0}
+  body: {k: 0.0, join: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  - group: floor
+    mat: yellow
+    box: {c: [0, 0.1, 0.005], half: [0.42, 0.08, 0.005]}
+    regions:
+      - {where: "np.floor((x + y) * 8.0) % 2 == 0", mat: black}
+  - group: body
+    mat: shell
+    box: {c: [0, 0.52, 0.62], half: [0.36, 0.2, 0.62], radius: 0.015}
+    regions:
+      - {where: "(y < 0.34) & (z > 0.12) & (z < 0.42) & (abs(x) < 0.26) & (np.floor(z * 22.0) % 2 == 0)", mat: louvre}
+      - {where: "(y < 0.34) & (abs(x + 0.1) < 0.1) & (abs(z - 1.0) < 0.07)", mat: meter}
+      - {where: "(y < 0.34) & (abs(x - 0.18) < 0.04) & (abs(z - 1.0) < 0.04)", mat: lamp}
+      - {where: "(y < 0.34) & ((x + 0.05) ** 2 + (z - 0.62) ** 2 < 0.006)", mat: dent}
+  # the lead cut and sprawled across the stripe, the plug wrenched off on the floor
+  - {group: bits, mat: cable, cone: {a: [0.22, 0.3, 0.7], b: [0.25, 0.27, 0.35], r1: 0.03, r2: 0.03}}
+  - {group: floor, mat: cable, cone: {a: [0.24, 0.24, 0.03], b: [-0.05, 0.08, 0.03], r1: 0.03, r2: 0.03}}
+  - {group: floor, mat: cable, cone: {a: [-0.05, 0.08, 0.03], b: [-0.3, 0.16, 0.03], r1: 0.03, r2: 0.03}}
+  - {group: bits, mat: plug, rot: [0, 30, 0], box: {c: [-0.3, 0.1, 0.05], half: [0.07, 0.05, 0.05], radius: 0.01}}

@@ -1,0 +1,53 @@
+# The way back up out of a deeper mine level (a mine `ladder_up` link, 1x2): a rough timber mine ladder
+# standing in a slot through the north rock wall, two adze-squared rails spiked to the rock with
+# hand-forged iron spikes, split-pole rungs climbing into the dark of a raise, ragged rock jambs either
+# side. Drawn up from the link cell (`tileHeight: 2`): the bottom cell is the link, the top cell sits
+# over the wall's slot. Walked into, never blocks: `box: null`.
+name: mine-ladder-up
+description: A rough timber mine ladder spiked into a slot in the rock wall, rungs climbing into darkness.
+cells: [1, 2]
+foot: [8, 31]
+box: null
+shadow: null
+seed: 1
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  shaft: {ramp: oil_slick, bands: [9, 9, 9]}
+  rock:  {ramp: haunted-depths-rock, bands: [-0.3, 0.2, 0.7]}
+  rail:  {ramp: conifer_bark, bands: [-0.3, 0.15, 0.6]}
+  rung:  {ramp: dead_wood, bands: [-0.7, -0.3, 0.2], priority: 2}
+  dim:   {ramp: dead_wood, bands: [9, 9, 9], priority: 2}
+  spike: {ramp: cabin-iron, bands: [-0.4, 0.1, 0.6], priority: 3}
+
+groups:
+  shaft: {k: 0.0}
+  jambs: {k: 0.04, join: 0.0}
+  ladder: {k: 0.0, join: 0.0}
+  spikes: {k: 0.0, join: 0.0}
+
+parts:
+  # the black raise behind the ladder
+  - {group: shaft, mat: shaft, box: {c: [0, 0.42, 0.92], half: [0.28, 0.02, 0.92]}}
+  # ragged rock jambs either side of the slot, lumps of rock piled up the wall
+  - {group: jambs, mat: rock, ellipsoid: {c: [-0.35, 0.3, 0.24], r: [0.09, 0.14, 0.26]}, noise: {amp: 0.03, freq: 7, seed: 1}}
+  - {group: jambs, mat: rock, ellipsoid: {c: [-0.36, 0.32, 0.76], r: [0.08, 0.13, 0.3]}, noise: {amp: 0.03, freq: 7, seed: 2}}
+  - {group: jambs, mat: rock, ellipsoid: {c: [-0.34, 0.34, 1.36], r: [0.09, 0.12, 0.34]}, noise: {amp: 0.03, freq: 7, seed: 3}}
+  - {group: jambs, mat: rock, ellipsoid: {c: [0.36, 0.3, 0.3], r: [0.08, 0.14, 0.32]}, noise: {amp: 0.03, freq: 7, seed: 4}}
+  - {group: jambs, mat: rock, ellipsoid: {c: [0.35, 0.32, 0.9], r: [0.09, 0.13, 0.28]}, noise: {amp: 0.03, freq: 7, seed: 5}}
+  - {group: jambs, mat: rock, ellipsoid: {c: [0.36, 0.34, 1.42], r: [0.08, 0.12, 0.3]}, noise: {amp: 0.03, freq: 7, seed: 6}}
+  - {group: jambs, mat: rock, ellipsoid: {c: [-0.3, 0.16, 0.05], r: [0.1, 0.08, 0.06]}, noise: {amp: 0.02, freq: 8, seed: 7}}
+  # the ladder: rough squared rails, rungs fading into the dark towards the top
+  - {group: ladder, mat: rail, box: {c: [-0.18, 0.26, 0.9], half: [0.045, 0.03, 0.9]}, noise: {amp: 0.006, freq: 14, seed: 4}}
+  - {group: ladder, mat: rail, box: {c: [0.18, 0.26, 0.89], half: [0.045, 0.03, 0.89]}, noise: {amp: 0.006, freq: 14, seed: 5}}
+  - {group: ladder, mat: rung, box: {c: [0, 0.25, 0.14], half: [0.14, 0.02, 0.028]}}
+  - {group: ladder, mat: rung, box: {c: [0, 0.25, 0.42], half: [0.14, 0.02, 0.028]}, rot: [0, 4, 0]}
+  - {group: ladder, mat: rung, box: {c: [0, 0.25, 0.7], half: [0.14, 0.02, 0.028]}}
+  - {group: ladder, mat: rung, box: {c: [0, 0.25, 0.98], half: [0.14, 0.02, 0.028]}, rot: [0, -4, 0]}
+  - {group: ladder, mat: rung, box: {c: [0, 0.25, 1.26], half: [0.14, 0.02, 0.028]}}
+  - {group: ladder, mat: dim, box: {c: [0, 0.25, 1.54], half: [0.14, 0.02, 0.028]}, rot: [0, 4, 0]}
+  # iron spikes driven through the rails into the rock
+  - {group: spikes, mat: spike, box: {c: [-0.26, 0.26, 0.56], half: [0.06, 0.022, 0.022]}}
+  - {group: spikes, mat: spike, box: {c: [0.26, 0.26, 0.56], half: [0.06, 0.022, 0.022]}}
+  - {group: spikes, mat: spike, box: {c: [-0.26, 0.26, 1.1], half: [0.06, 0.022, 0.022]}}
+  - {group: spikes, mat: spike, box: {c: [0.26, 0.26, 1.1], half: [0.06, 0.022, 0.022]}}

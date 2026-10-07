@@ -423,6 +423,9 @@ wall materials, 50001-54160):
 | `buildings-homes-layers` | 530001 | 96 | 4560 (shipped; overflow of the full `buildings-homes`: its models' fortified-1/-2; drawn through `CONFIG.buildings.sheets['buildings-homes'].layers`) |
 | `buildings-homes-2-layers` | 540001 | 96 | 5040 (shipped; overflow of the full `buildings-homes-2`: its models' fortified-1/-2; drawn through `CONFIG.buildings.sheets['buildings-homes-2'].layers`) |
 | `buildings-shops-layers` | 550001 | 128 | 3024 (shipped; overflow of the full `buildings-shops`: its models' fortified-1/-2; drawn through `CONFIG.buildings.sheets['buildings-shops'].layers`) |
+| `buildings-train-station` | 3010001 | 112 | 3710 (shipped, art only; not yet placed by the map generator; train station: clapboard / brick station house 6x4, signal box 3x3, platform shelter canopies 5x2 / 8x2; facades, doors art) |
+| `buildings-port-warehouses` | 3100001 | 84 | 4944 (shipped, art only; not yet placed by the map generator; shipping port: transit shed, bonded brick warehouse, cold store, sawtooth freight station (S/N only); S person door enterable, bays art) |
+| `buildings-port-garages` | 3110001 | 96 | 4032 (shipped, art only; not yet placed by the map generator; shipping port: truck shed, straddle-carrier shed, harbour master, customs shed; S person / front door enterable, bays art) |
 
 Shipping: `--ship` writes `16x16-<sheet>.png` + `<sheet>.json` into
 `src/assets/sprites/tiles/objects/static/` and the door atlas into `.../interactable/`. Don't ship a

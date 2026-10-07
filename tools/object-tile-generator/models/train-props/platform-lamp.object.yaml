@@ -1,0 +1,46 @@
+# Station platform lamp (1x3): a fluted cast-iron column in chipped railway green on a stepped base, a
+# blank off-white station name board hung across it on two brackets at head height, a tapered
+# four-pane gas lantern on a collar at the top with a ladder bar under it. Unlit. Taller and heavier
+# than the street lamp (street-props/lamp-post-small). Base for platform-lamp-broken.
+name: platform-lamp
+description: A cast-iron station platform lamp with a gas lantern and a blank name board, unlit.
+cells: [1, 3]
+foot: [8, 45]
+box: [6, 4]
+shadow: {rx: 5, ry: 2}
+seed: 2
+render: {depth_jump: 0.25, inner_lines: selout, ao: {strength: 0.7, threshold: 0.3}}
+
+materials:
+  iron:  {ramp: bench-bus-stop-steel, bands: [-0.35, 0.05, 0.55]}
+  glass: {ramp: lamp_post_glass, bands: [-0.5, -0.1, 0.4]}
+  board: {ramp: picket-fence-paint, bands: [-0.3, 0.2, 0.7]}
+
+groups:
+  post: {k: 0.03}
+  board: {k: 0.0, join: 0.0}
+  lantern: {k: 0.0, join: 0.0}
+
+parts:
+  - {name: base, group: post, mat: iron, box: {c: [0, 0, 0.1], half: [0.17, 0.17, 0.1], radius: 0.02}}
+  - {name: step, group: post, mat: iron, box: {c: [0, 0, 0.26], half: [0.12, 0.12, 0.07], radius: 0.02}}
+  - {name: column, group: post, mat: iron, cone: {a: [0, 0, 0.3], b: [0, 0, 2.3], r1: 0.085, r2: 0.06}}
+  - {name: ring, group: post, mat: iron, ellipsoid: {c: [0, 0, 0.9], r: [0.1, 0.1, 0.05]}}
+  - {name: ladder-bar, group: post, mat: iron, cone: {a: [-0.2, 0, 2.2], b: [0.2, 0, 2.2], r1: 0.03, r2: 0.03}}
+  - {name: collar, group: post, mat: iron, ellipsoid: {c: [0, 0, 2.33], r: [0.11, 0.11, 0.06]}}
+  # the name board on its two brackets, a black edge round it
+  - {group: board, mat: iron, cone: {a: [-0.3, -0.06, 1.66], b: [0.3, -0.06, 1.66], r1: 0.03, r2: 0.03}}
+  - name: board
+    group: board
+    mat: board
+    box: {c: [0, -0.1, 1.42], half: [0.42, 0.02, 0.2], radius: 0.005}
+  # the lantern: a plate, four tapering panes, a cap and a finial
+  - {name: plate, group: lantern, mat: iron, box: {c: [0, 0, 2.4], half: [0.13, 0.13, 0.03], radius: 0.01}}
+  - name: glass
+    group: lantern
+    mat: glass
+    cone: {a: [0, 0, 2.42], b: [0, 0, 2.78], r1: 0.14, r2: 0.2}
+    regions:
+      - {where: "(abs(x) < 0.025) | (abs(y) < 0.025)", mat: iron}
+  - {name: cap, group: lantern, mat: iron, cone: {a: [0, 0, 2.8], b: [0, 0, 2.88], r1: 0.2, r2: 0.06}}
+  - {name: finial, group: lantern, mat: iron, ellipsoid: {c: [0, 0, 2.93], r: [0.04, 0.04, 0.05]}}

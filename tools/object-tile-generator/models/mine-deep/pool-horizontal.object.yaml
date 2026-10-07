@@ -1,0 +1,42 @@
+# A long standing pool (2x1): flood water pooled east-west along the tunnel floor in a kidney-shaped
+# dip, pinched in the middle where a wet rock noses into it from the south, a dark wet rim, the two
+# lobes blackest in the middle, two cold sheen strips. Walked over (`box: null`).
+name: mine-deep-pool-horizontal
+description: A long kidney-shaped pool of black flood water along the tunnel floor in a dark wet rim. Walkable.
+cells: [2, 1]
+foot: [16, 8]
+box: null
+shadow: null
+seed: 1
+render: {depth_jump: 0.2, inner_lines: none, ao: {strength: 0.0, threshold: 0.35}}
+
+materials:
+  rim:   {ramp: mines-deep-wet-rim, bands: [-9, -9]}
+  water: {ramp: mines-deep-water, bands: [-9, -9, 9]}
+  deep:  {ramp: mines-deep-water, bands: [9, 9, 9]}
+  sheen: {ramp: mines-deep-water, bands: [-9, -9, -9]}
+  rock:  {ramp: haunted-depths-rock, bands: [-0.3, 0.2, 0.6]}
+
+groups:
+  rim: {k: 0.06}
+  water: {k: 0.06, join: 0.0}
+  rock: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: rim, mat: rim, ellipsoid: {c: [-0.42, 0.06, 0.0], r: [0.43, 0.48, 0.012]}, noise: {amp: 0.007, freq: 7, seed: 1}}
+  - {group: rim, mat: rim, ellipsoid: {c: [0.42, -0.02, 0.0], r: [0.43, 0.44, 0.012]}, noise: {amp: 0.007, freq: 7, seed: 2}}
+  - {group: rim, mat: rim, op: subtract, ellipsoid: {c: [0.02, -0.56, 0.0], r: [0.16, 0.18, 0.1]}}
+  - group: water
+    mat: water
+    ellipsoid: {c: [-0.41, 0.07, 0.025], r: [0.36, 0.38, 0.02]}
+    noise: {amp: 0.006, freq: 8, seed: 3}
+    regions: &w
+      - {where: "(((x + 0.42) ** 2 / 0.05 + (y - 0.09) ** 2 / 0.06) < 1) | (((x - 0.43) ** 2 / 0.05 + (y + 0.0) ** 2 / 0.05) < 1)", mat: deep}
+      - {where: "abs(y + 0.12 * x - 0.3) < 0.035", mat: sheen}
+  - group: water
+    mat: water
+    ellipsoid: {c: [0.43, -0.01, 0.025], r: [0.36, 0.35, 0.02]}
+    noise: {amp: 0.006, freq: 8, seed: 4}
+    regions: *w
+  - {group: water, mat: water, op: subtract, ellipsoid: {c: [0.02, -0.56, 0.0], r: [0.24, 0.26, 0.1]}}
+  - {group: rock, mat: rock, ellipsoid: {c: [0.02, -0.36, 0.02], r: [0.1, 0.08, 0.05]}, noise: {amp: 0.012, freq: 9, seed: 5}}

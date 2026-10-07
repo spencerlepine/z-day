@@ -1,0 +1,33 @@
+# A crib stack of old creosoted railroad ties (2x1) pulled up when the siding was relaid: courses laid
+# crosswise, long ties east-west on the bottom and top, a course of ties north-south between them
+# showing their weathered grey sawn ends, the oily dark-brown wood split along the grain. Collides on
+# its footprint. Pairs with rail-ties-scattered / rail-ties-burnt.
+name: rail-ties-stack-horizontal
+description: A crisscross crib stack of old creosote-soaked railroad ties.
+cells: [2, 1]
+foot: [16, 14]
+box: [28, 8]
+shadow: {rx: 15, ry: 2.5, dy: -3}
+seed: 1
+render: {margin: 1, depth_jump: 0.18, inner_lines: selout, ao: {strength: 0.3, threshold: 0.3}}
+
+materials:
+  tie:  {ramp: telephone-pole-creosote, bands: [-0.4, 0.05, 0.6]}
+  tie2: {ramp: farm-fence-stake, bands: [-0.4, 0.05, 0.6]}
+  end:  {ramp: dead_wood, bands: [-5, 0.0, 0.6], priority: 1.5}
+
+groups:
+  a: {k: 0.0}
+  b: {k: 0.0, join: 0.0}
+  c: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: a, mat: tie, box: {c: [0.0, 0.13, 0.085], half: [0.84, 0.1, 0.085], radius: 0.012}, regions: [{where: "abs(x) > 0.81", mat: end}]}
+  - {group: a, mat: tie2, box: {c: [0.0, 0.5, 0.085], half: [0.84, 0.1, 0.085], radius: 0.012}, regions: [{where: "abs(x) > 0.81", mat: end}]}
+  - {group: b, mat: tie, box: {c: [-0.68, 0.32, 0.255], half: [0.1, 0.27, 0.085], radius: 0.012}, regions: [{where: "y < 0.080", mat: end}]}
+  - {group: b, mat: tie2, box: {c: [-0.34, 0.34, 0.255], half: [0.1, 0.27, 0.085], radius: 0.012}, regions: [{where: "y < 0.100", mat: end}]}
+  - {group: b, mat: tie, box: {c: [0.0, 0.32, 0.255], half: [0.1, 0.27, 0.085], radius: 0.012}, regions: [{where: "y < 0.080", mat: end}]}
+  - {group: b, mat: tie2, box: {c: [0.34, 0.34, 0.255], half: [0.1, 0.27, 0.085], radius: 0.012}, regions: [{where: "y < 0.100", mat: end}]}
+  - {group: b, mat: tie, box: {c: [0.68, 0.32, 0.255], half: [0.1, 0.27, 0.085], radius: 0.012}, regions: [{where: "y < 0.080", mat: end}]}
+  - {group: c, mat: tie2, box: {c: [0.04, 0.14, 0.425], half: [0.8, 0.1, 0.085], radius: 0.012}, regions: [{where: "abs(x - 0.04) > 0.77", mat: end}]}
+  - {group: c, mat: tie, box: {c: [-0.03, 0.48, 0.425], half: [0.8, 0.1, 0.085], radius: 0.012}, regions: [{where: "abs(x - -0.03) > 0.77", mat: end}]}

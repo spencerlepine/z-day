@@ -1,0 +1,38 @@
+# Shattered crystal stump (1x1): a thick crystal prism snapped off short on a slant (someone took
+# it, or the thing that nests here broke it), its broken top a pale fracture face, a second prism
+# snapped flat and an unbroken small one beside it on a geode lump, shards of crystal scattered on
+# the floor in front. Glow is static art (no light). Collides on its base.
+name: mine-deep-crystal-stump
+description: A thick glowing crystal snapped off short on a geode lump, pale fracture faces, shards scattered in front.
+cells: [1, 1]
+foot: [8, 12]
+box: [6, 4]
+shadow: null
+seed: 1
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.0, threshold: 0.3}}
+
+materials:
+  crystal: {ramp: mines-deep-crystal, bands: [-0.8, -0.35, 0.05, 0.55]}
+  rock:    {ramp: mines-deep-geode, bands: [-0.3, 0.2, 0.6]}
+  break:   {ramp: mines-deep-crystal, bands: [-9, -9, -9, -9], priority: 2}
+
+groups:
+  rock: {k: 0.04}
+  c0: {k: 0.0, join: 0.0}
+  c1: {k: 0.0, join: 0.0}
+  c2: {k: 0.0, join: 0.0}
+  s0: {k: 0.0, join: 0.0}
+  s1: {k: 0.0, join: 0.0}
+  s2: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: rock, mat: rock, ellipsoid: {c: [0, 0.08, 0.0], r: [0.26, 0.18, 0.08]}, noise: {amp: 0.02, freq: 8, seed: 13}}
+  - {group: c0, mat: crystal, rot: [0, 30, 0], box: {c: [0.0, 0.1, 0.2], half: [0.11, 0.09, 0.18], radius: 0.008}, regions: [{where: "z > 0.27 + 0.36 * x", mat: break}]}
+  - {group: c0, mat: crystal, op: subtract, rot: [20, 0, 0], box: {c: [0.0, 0.1, 0.8], half: [0.6, 0.6, 0.5]}}
+  - {group: c1, mat: crystal, rot: [24, 70, 10], box: {c: [-0.17, 0.14, 0.1], half: [0.06, 0.05, 0.09], radius: 0.006}, regions: [{where: "z > 0.15", mat: break}]}
+  - {group: c1, mat: crystal, op: subtract, box: {c: [-0.17, 0.14, 0.67], half: [0.4, 0.4, 0.5]}}
+  - {group: c2, mat: crystal, rot: [-30, 10, 6], box: {c: [0.207, 0.135, 0.097], half: [0.05, 0.04, 0.078], radius: 0.007}}
+  - {group: c2, mat: crystal, cone: {a: [0.239, 0.148, 0.156], b: [0.283, 0.165, 0.237], r1: 0.048, r2: 0.012}}
+  - {group: s0, mat: crystal, rot: [0, 20, 0], box: {c: [-0.22, -0.14, 0.02], half: [0.08, 0.03, 0.025], radius: 0.005}}
+  - {group: s1, mat: crystal, rot: [0, -35, 0], box: {c: [0.06, -0.2, 0.02], half: [0.1, 0.03, 0.025], radius: 0.005}}
+  - {group: s2, mat: crystal, rot: [0, 70, 0], box: {c: [0.26, -0.08, 0.02], half: [0.06, 0.025, 0.025], radius: 0.005}}

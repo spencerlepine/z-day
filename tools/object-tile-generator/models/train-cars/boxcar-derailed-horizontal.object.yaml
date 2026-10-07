@@ -1,0 +1,16 @@
+# Derailed boxcar, east-west (10x4 cells): boxcar-horizontal knocked off the track onto its side, roof
+# to the north, so its underframe, bogies and wheels face the camera (`tilt` roll 90 about the south
+# edge, raised back onto the ground with a negative `sink`), the paint rusting through, the door torn
+# off its rail. Origin as the upright car's; the collider is the toppled car's ground footprint
+# (y 0..2.5 m).
+name: boxcar-derailed-horizontal
+description: A derailed boxcar lying on its side, underframe and wheels to the sky, rusting.
+cells: [10, 4]
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+materials:
+  body:    {ramp: train-boxcar-paint, bands: [-0.3, 0.2, 0.75]}
+  door:    {ramp: lamp_post_rust, bands: [-0.3, 0.1, 0.6], priority: 1.6}
+  roof:    {ramp: lamp_post_rust, bands: [-0.3, 0.1, 0.6]}
+  rust:    {ramp: lamp_post_rust, bands: [-0.3, 0.1, 0.6], priority: 1.7}
+instances:
+  - {include: boxcar-horizontal.object.yaml, foot: [80, 62], seed: 2, tilt: [0, 90], pivot: [0, 0], sink: -1.78, box: [150, 22], shadow: {rx: 76, ry: 11, dy: -11}}

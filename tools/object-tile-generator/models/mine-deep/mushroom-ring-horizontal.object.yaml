@@ -1,0 +1,60 @@
+# A mushroom ring (2x1): a fairy ring of thirteen glowing cave mushrooms, bigger than the Hollow's
+# `cave-mushroom-glow` clump, grown in a foreshortened ellipse round a bare patch of floor,
+# most with the sickly pale-green caps, every fourth a dull amber one; glow is static art (no light).
+# Walked over (`box: null`).
+name: mine-deep-mushroom-ring-horizontal
+description: A wide fairy ring of glowing sickly-green and dull amber cave mushrooms round a bare patch of floor. Walkable.
+cells: [2, 1]
+foot: [16, 13]
+box: null
+shadow: null
+seed: 1
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.0, threshold: 0.3}}
+
+materials:
+  stem:  {ramp: haunted-depths-stem, bands: [-0.3, 0.3]}
+  cap:   {ramp: haunted-depths-glow, bands: [-0.9, -0.3, 0.3], priority: 2}
+  amber: {ramp: mines-deep-amber, bands: [-0.9, -0.3, 0.3], priority: 2}
+
+groups:
+  m0: {k: 0.02}
+  m1: {k: 0.02, join: 0.0}
+  m2: {k: 0.02, join: 0.0}
+  m3: {k: 0.02, join: 0.0}
+  m4: {k: 0.02, join: 0.0}
+  m5: {k: 0.02, join: 0.0}
+  m6: {k: 0.02, join: 0.0}
+  m7: {k: 0.02, join: 0.0}
+  m8: {k: 0.02, join: 0.0}
+  m9: {k: 0.02, join: 0.0}
+  m10: {k: 0.02, join: 0.0}
+  m11: {k: 0.02, join: 0.0}
+  m12: {k: 0.02, join: 0.0}
+
+parts:
+  - {group: m0, mat: stem, cone: {a: [0.658, 0.349, 0], b: [0.653, 0.349, 0.099], r1: 0.032, r2: 0.026}}
+  - {group: m0, mat: amber, ellipsoid: {c: [0.658, 0.349, 0.114], r: [0.096, 0.084, 0.048]}}
+  - {group: m1, mat: stem, cone: {a: [0.633, 0.489, 0], b: [0.616, 0.489, 0.105], r1: 0.032, r2: 0.026}}
+  - {group: m1, mat: cap, ellipsoid: {c: [0.633, 0.489, 0.120], r: [0.072, 0.063, 0.036]}}
+  - {group: m2, mat: stem, cone: {a: [0.416, 0.670, 0], b: [0.434, 0.670, 0.088], r1: 0.032, r2: 0.026}}
+  - {group: m2, mat: cap, ellipsoid: {c: [0.416, 0.670, 0.103], r: [0.086, 0.075, 0.043]}}
+  - {group: m3, mat: stem, cone: {a: [0.063, 0.777, 0], b: [0.055, 0.777, 0.096], r1: 0.032, r2: 0.026}}
+  - {group: m3, mat: cap, ellipsoid: {c: [0.063, 0.777, 0.111], r: [0.105, 0.093, 0.053]}}
+  - {group: m4, mat: stem, cone: {a: [-0.209, 0.737, 0], b: [-0.206, 0.737, 0.135], r1: 0.032, r2: 0.026}}
+  - {group: m4, mat: amber, ellipsoid: {c: [-0.209, 0.737, 0.150], r: [0.075, 0.066, 0.037]}}
+  - {group: m5, mat: stem, cone: {a: [-0.531, 0.617, 0], b: [-0.543, 0.617, 0.075], r1: 0.032, r2: 0.026}}
+  - {group: m5, mat: cap, ellipsoid: {c: [-0.531, 0.617, 0.090], r: [0.071, 0.063, 0.036]}}
+  - {group: m6, mat: stem, cone: {a: [-0.671, 0.431, 0], b: [-0.679, 0.431, 0.152], r1: 0.032, r2: 0.026}}
+  - {group: m6, mat: cap, ellipsoid: {c: [-0.671, 0.431, 0.167], r: [0.094, 0.082, 0.047]}}
+  - {group: m7, mat: stem, cone: {a: [-0.635, 0.227, 0], b: [-0.620, 0.227, 0.116], r1: 0.032, r2: 0.026}}
+  - {group: m7, mat: cap, ellipsoid: {c: [-0.635, 0.227, 0.131], r: [0.083, 0.073, 0.042]}}
+  - {group: m8, mat: stem, cone: {a: [-0.496, 0.098, 0], b: [-0.486, 0.098, 0.079], r1: 0.032, r2: 0.026}}
+  - {group: m8, mat: amber, ellipsoid: {c: [-0.496, 0.098, 0.094], r: [0.080, 0.071, 0.040]}}
+  - {group: m9, mat: stem, cone: {a: [-0.294, -0.019, 0], b: [-0.291, -0.019, 0.160], r1: 0.032, r2: 0.026}}
+  - {group: m9, mat: cap, ellipsoid: {c: [-0.294, -0.019, 0.175], r: [0.102, 0.090, 0.051]}}
+  - {group: m10, mat: stem, cone: {a: [0.131, -0.023, 0], b: [0.129, -0.023, 0.118], r1: 0.032, r2: 0.026}}
+  - {group: m10, mat: cap, ellipsoid: {c: [0.131, -0.023, 0.133], r: [0.084, 0.074, 0.042]}}
+  - {group: m11, mat: stem, cone: {a: [0.457, 0.049, 0], b: [0.465, 0.049, 0.123], r1: 0.032, r2: 0.026}}
+  - {group: m11, mat: cap, ellipsoid: {c: [0.457, 0.049, 0.138], r: [0.072, 0.063, 0.036]}}
+  - {group: m12, mat: stem, cone: {a: [0.642, 0.200, 0], b: [0.649, 0.200, 0.121], r1: 0.032, r2: 0.026}}
+  - {group: m12, mat: amber, ellipsoid: {c: [0.642, 0.200, 0.136], r: [0.092, 0.081, 0.046]}}

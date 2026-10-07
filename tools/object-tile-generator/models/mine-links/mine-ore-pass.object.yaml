@@ -1,0 +1,49 @@
+# An ore pass (a mine `ore_pass` link, a drop): a square chute sunk sheer through the rock floor to a
+# deeper level, no ladder, its far rock wall falling away into black, the timber collar broken — the
+# north and west timbers still in place, the east one snapped and sagging into the hole, the south one
+# gone — spilt ore lumps on the lip. Walked onto, never blocks (`box: null`): stepping in drops the
+# player straight down, possibly several levels at once.
+name: mine-ore-pass
+description: A sheer square ore chute through the rock floor, its timber collar broken, ore spilt on the lip.
+cells: [1, 1]
+foot: [8, 15]
+box: null
+shadow: null
+seed: 2
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  rock:   {ramp: haunted-depths-rock, bands: [-0.3, 0.2, 0.7]}
+  wall:   {ramp: haunted-depths-rock, bands: [9, 9, 9]}
+  shaft:  {ramp: oil_slick, bands: [9, 9, 9]}
+  timber: {ramp: conifer_bark, bands: [-0.5, -0.1, 0.4]}
+  split:  {ramp: cut_wood, bands: [-5, 0.5], priority: 2}
+  ore:    {ramp: mine-ore, bands: [-0.3, 0.2, 0.7]}
+
+groups:
+  lip: {k: 0.03}
+  shaft: {k: 0.0, join: 0.0}
+  collar: {k: 0.0, join: 0.0}
+  snap: {k: 0.0, join: 0.0}
+  o1: {k: 0.0, join: 0.0}
+  o2: {k: 0.0, join: 0.0}
+  o3: {k: 0.0, join: 0.0}
+
+parts:
+  # the rough rock lip round the chute
+  - {group: lip, mat: rock, box: {c: [0, 0.64, 0.025], half: [0.41, 0.58, 0.025], radius: 0.02}, noise: {amp: 0.02, freq: 8, seed: 1}}
+  # the chute: black, with the far wall's top just showing under the north lip
+  - {group: shaft, mat: shaft, box: {c: [0.02, 0.62, 0.05], half: [0.26, 0.4, 0.004]}}
+  - {group: shaft, mat: wall, box: {c: [0.02, 0.96, 0.052], half: [0.26, 0.06, 0.004]}}
+  # what is left of the collar: the north and west timbers, the east one snapped and sagging in
+  - {group: collar, mat: timber, box: {c: [0, 1.08, 0.09], half: [0.36, 0.07, 0.05]}, regions: [{where: "x > 0.33", mat: split}]}
+  - {group: collar, mat: timber, box: {c: [-0.31, 0.62, 0.09], half: [0.065, 0.42, 0.05]}, regions: [{where: "y < 0.24", mat: split}]}
+  - group: snap
+    mat: timber
+    rot: [0, 0, -14]
+    box: {c: [0.27, 0.78, 0.07], half: [0.06, 0.25, 0.045]}
+    regions: [{where: "y < 0.57", mat: split}]
+  # ore spilt on the south lip
+  - {group: o1, mat: ore, ellipsoid: {c: [-0.18, 0.12, 0.06], r: [0.08, 0.07, 0.06]}, noise: {amp: 0.015, freq: 9, seed: 2}}
+  - {group: o2, mat: ore, ellipsoid: {c: [0.2, 0.1, 0.05], r: [0.06, 0.05, 0.05]}, noise: {amp: 0.012, freq: 9, seed: 3}}
+  - {group: o3, mat: rock, ellipsoid: {c: [0.03, 0.08, 0.04], r: [0.05, 0.04, 0.04]}, noise: {amp: 0.01, freq: 9, seed: 4}}

@@ -1,0 +1,63 @@
+# A refrigerated "reefer" shipping container lying north-south (2x3), grimy off-white panels with
+# rust weeping from the seams. Its machinery end faces south (the face the camera sees; the cargo
+# doors are on the north end): a steel refrigeration unit set into the end wall, a condenser grille
+# across the top, a dark fan port, the control box with its dead display, and the power cable
+# hanging loose. Same body, cells, foot and box as models/containers/vertical-rust.
+name: container-reefer-vertical
+description: A grimy white refrigerated shipping container lying north-south, its dead refrigeration unit facing south.
+cells: [2, 3]
+foot: [16, 45]
+box: [18, 26]
+shadow: {rx: 10, ry: 13, dy: -13}
+seed: 5
+render: {depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  paint: {ramp: ambulance-paint, bands: [-0.3, 0.05, 0.6]}
+  rib:   {ramp: ambulance-paint, bands: [0.05, 0.5, 0.95]}
+  frame: {ramp: ambulance-paint, bands: [0.3, 0.95, 0.99], priority: 2}
+  rust:  {ramp: lamp_post_rust, bands: [-0.1, 0.35, 0.75], priority: 1.5}
+  unit:  {ramp: chain-link-steel, bands: [-0.1, 0.35, 0.75]}
+  grille: {ramp: chain-link-steel, bands: [0.3, 0.8, 0.99], priority: 2}
+  fan:   {ramp: radio-panel, bands: [0.3, 0.8, 0.99], priority: 2.5}
+  box:   {ramp: radio-panel, bands: [-0.1, 0.35, 0.75], priority: 2}
+  cable: {ramp: trash-can-bag, bands: [-0.1, 0.35, 0.75], priority: 3}
+
+groups:
+  body: {k: 0.0}
+  unit: {k: 0.0, join: 0.0}
+
+parts:
+  - name: body
+    group: body
+    mat: paint
+    box: {c: [0, 1.4, 0.65], half: [0.6, 1.4, 0.65], radius: 0.02}
+    regions:
+      # flat-ribbed insulated panels on the roof, rust weeping from the roof seams
+      - {where: "(z > 1.27) & (np.sin(y * 11) > 0.6)", mat: rib}
+      - {where: "(z > 1.27) & (np.sin(y * 2.3 + 0.7) * np.sin(x * 5.1 + 0.4) > 0.75)", mat: rust}
+      - {where: "abs(x) > 0.53", mat: frame}
+      - {where: "(z > 1.21) & (y < 0.08)", mat: frame}
+      - {where: "(z > 1.21) & (y > 2.72)", mat: frame}
+      - {where: "z < 0.09", mat: frame}
+      - {where: "(z < 0.16 + 0.07 * np.sin(x * 6.0 + 0.5))", mat: rust}
+  # the refrigeration unit, set into the south end wall
+  - name: unit
+    group: unit
+    mat: unit
+    box: {c: [0, 0.02, 0.64], half: [0.52, 0.04, 0.54], radius: 0.01}
+    regions:
+      # condenser grille along the top
+      - {where: "(z > 0.86) & (z < 1.12) & (abs(x) < 0.46) & (np.sin(z * 75) > 0.2)", mat: grille}
+      # the round fan port, its hub and two blades
+      - {where: "((x + 0.2) ** 2 + ((z - 0.52) / 0.95) ** 2) < 0.06", mat: fan}
+      - {where: "((x + 0.2) ** 2 + (z - 0.52) ** 2) < 0.004", mat: unit}
+      - {where: "(abs((x + 0.2) - (z - 0.52)) < 0.03) & (((x + 0.2) ** 2 + (z - 0.52) ** 2) < 0.05)", mat: grille}
+      # rust streak down from the grille
+      - {where: "(abs(x - 0.36) < 0.03) & (z > 0.2) & (z < 0.86)", mat: rust}
+  - {name: control-box, group: unit, mat: box, box: {c: [0.28, -0.04, 0.48], half: [0.14, 0.04, 0.17], radius: 0.01},
+     regions: [{where: "(z > 0.52) & (z < 0.6) & (abs(x - 0.28) < 0.09)", mat: grille}]}
+  # the power cable, plug end dropped on the ground
+  - {name: cable-1, group: unit, mat: cable, cone: {a: [0.38, -0.08, 0.34], b: [0.42, -0.14, 0.12], r1: 0.035, r2: 0.035}}
+  - {name: cable-2, group: unit, mat: cable, cone: {a: [0.42, -0.14, 0.12], b: [0.2, -0.18, 0.04], r1: 0.035, r2: 0.035}}
+  - {name: plug, group: unit, mat: box, ellipsoid: {c: [0.15, -0.18, 0.05], r: [0.06, 0.05, 0.05]}}

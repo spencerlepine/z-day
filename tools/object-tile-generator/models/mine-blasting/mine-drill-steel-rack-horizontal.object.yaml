@@ -1,0 +1,42 @@
+# A drill-steel rack (2x1): two rough timber trestles with pegged cross arms holding the miners'
+# spare drill steels, long hexagonal steel rods laid east-west across them in two tiers, of uneven
+# lengths, rusted cross-bits on their ends. Collides on its footprint.
+name: mine-drill-steel-rack-horizontal
+description: A timber trestle rack of long steel drill rods laid east-west in two tiers, rusted bits on their ends.
+cells: [2, 1]
+foot: [16, 14]
+box: [28, 6]
+shadow: {rx: 14, ry: 2, dy: -2}
+seed: 1
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  timber: {ramp: conifer_bark, bands: [-0.3, 0.2, 0.7]}
+  steel:  {ramp: lamp_post_iron, bands: [-0.3, 0.2, 0.7], priority: 2}
+  bit:    {ramp: lamp_post_rust, bands: [-0.3, 0.2, 0.7], priority: 3}
+
+groups:
+  rack: {k: 0.0}
+  r1: {k: 0.0, join: 0.0}
+  r2: {k: 0.0, join: 0.0}
+  r3: {k: 0.0, join: 0.0}
+  r4: {k: 0.0, join: 0.0}
+  r5: {k: 0.0, join: 0.0}
+
+parts:
+  # the trestles: a pair of posts and two cross arms each
+  - {group: rack, mat: timber, box: {c: [-0.56, 0.2, 0.25], half: [0.04, 0.04, 0.25]}}
+  - {group: rack, mat: timber, box: {c: [-0.56, 0.5, 0.25], half: [0.04, 0.04, 0.25]}}
+  - {group: rack, mat: timber, box: {c: [0.56, 0.2, 0.25], half: [0.04, 0.04, 0.25]}}
+  - {group: rack, mat: timber, box: {c: [0.56, 0.5, 0.25], half: [0.04, 0.04, 0.25]}}
+  - {group: rack, mat: timber, box: {c: [-0.56, 0.35, 0.18], half: [0.045, 0.2, 0.03]}}
+  - {group: rack, mat: timber, box: {c: [0.56, 0.35, 0.18], half: [0.045, 0.2, 0.03]}}
+  - {group: rack, mat: timber, box: {c: [-0.56, 0.35, 0.4], half: [0.045, 0.2, 0.03]}}
+  - {group: rack, mat: timber, box: {c: [0.56, 0.35, 0.4], half: [0.045, 0.2, 0.03]}}
+  # lower tier
+  - {group: r1, mat: steel, cone: {a: [-0.9, 0.26, 0.245], b: [0.86, 0.26, 0.245], r1: 0.035, r2: 0.035}, regions: [{where: "x < -0.84", mat: bit}]}
+  - {group: r2, mat: steel, cone: {a: [-0.72, 0.42, 0.245], b: [0.9, 0.42, 0.245], r1: 0.035, r2: 0.035}, regions: [{where: "x > 0.84", mat: bit}]}
+  # upper tier
+  - {group: r3, mat: steel, cone: {a: [-0.86, 0.22, 0.465], b: [0.7, 0.22, 0.465], r1: 0.035, r2: 0.035}, regions: [{where: "x < -0.8", mat: bit}]}
+  - {group: r4, mat: steel, cone: {a: [-0.66, 0.35, 0.465], b: [0.9, 0.35, 0.465], r1: 0.035, r2: 0.035}, regions: [{where: "x > 0.84", mat: bit}]}
+  - {group: r5, mat: steel, cone: {a: [-0.9, 0.48, 0.465], b: [0.62, 0.48, 0.465], r1: 0.035, r2: 0.035}, regions: [{where: "x < -0.84", mat: bit}]}

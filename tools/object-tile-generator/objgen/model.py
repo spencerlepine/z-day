@@ -428,6 +428,19 @@ def _load_yaml(path):
 SHAPE_KEYS = ("parts", "groups", "box", "shadow", "materials")
 
 
+def _remat(parts, mapping):
+    """Copy of `parts` with every `mat` (on a part, its regions, or a generator) renamed by `mapping`."""
+    out = copy.deepcopy(parts or [])
+    for p in out:
+        for d in [p] + [p[k] for k in GENERATORS if isinstance(p.get(k), dict)]:
+            if d.get("mat") in mapping:
+                d["mat"] = mapping[d["mat"]]
+            for r in d.get("regions") or []:
+                if r.get("mat") in mapping:
+                    r["mat"] = mapping[r["mat"]]
+    return out
+
+
 class Object:
     def __init__(self, path):
         self.path = os.path.abspath(path)
@@ -483,6 +496,11 @@ class Object:
                     materials.setdefault(k, v)
             for k, v in (s.get("materials") or {}).items():
                 materials.setdefault(k, v)
+            # `remat: {old: new}` renames the materials this instance's parts use, so one included
+            # model can appear twice in an object in different colours (a stack of mixed containers)
+            remat = s.pop("remat", None)
+            if remat:
+                s["parts"] = _remat(s.get("parts"), remat)
             resolved.append(s)
         self._load_palette(raw, materials)
         self.instances = [Instance(s, set(self.mats), f"{self.name}.instances[{i}]", needs_parts=self.sprite is None)

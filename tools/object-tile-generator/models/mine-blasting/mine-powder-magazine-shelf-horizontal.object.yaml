@@ -1,0 +1,68 @@
+# A powder magazine shelf (2x1): a low stepped rough-timber shelf from the blasting magazine, a deep
+# bottom tier and a narrow raised back tier, stocked with six of `mine-props`' old pine dynamite crates
+# (`include`d, scaled down), three on each tier. Collides on its footprint.
+name: mine-powder-magazine-shelf-horizontal
+description: A low stepped timber magazine shelf stocked with six old pine dynamite crates on two tiers.
+cells: [2, 1]
+collider_pad: [0, 3]
+seed: 1
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  timber: {ramp: conifer_bark, bands: [-0.3, 0.2, 0.7]}
+  plank:  {ramp: dead_wood, bands: [-0.5, 0.0, 0.5]}
+
+instances:
+  - foot: [16, 11.0]
+    box: [30, 3]
+    shadow: {rx: 14, ry: 2, dy: 2}
+    groups: {posts: {k: 0.0}, b1: {k: 0.0, join: 0.0}, b2: {k: 0.0, join: 0.0}}
+    parts:
+      - {group: posts, mat: timber, box: {c: [-0.87, 0.273, 0.27], half: [0.04, 0.04, 0.27]}}
+      - {group: posts, mat: timber, box: {c: [-0.87, 0.033, 0.17], half: [0.04, 0.04, 0.17]}}
+      - {group: posts, mat: timber, box: {c: [-0.87, -0.237, 0.05], half: [0.04, 0.04, 0.05]}}
+      - {group: posts, mat: timber, box: {c: [0.87, 0.273, 0.27], half: [0.04, 0.04, 0.27]}}
+      - {group: posts, mat: timber, box: {c: [0.87, 0.033, 0.17], half: [0.04, 0.04, 0.17]}}
+      - {group: posts, mat: timber, box: {c: [0.87, -0.237, 0.05], half: [0.04, 0.04, 0.05]}}
+      - {group: b1, mat: plank, box: {c: [0, 0.023, 0.045], half: [0.91, 0.28, 0.02]}}
+      - {group: b2, mat: plank, box: {c: [0, 0.153, 0.32], half: [0.91, 0.14, 0.02]}}
+  - include: ../mine-props/dynamite-crate.object.yaml
+    foot: [6.5, 11.2]
+    scale: 0.55
+    sink: -0.34
+    box: null
+    shadow: null
+  - include: ../mine-props/dynamite-crate.object.yaml
+    foot: [16, 11.21]
+    scale: 0.55
+    sink: -0.34
+    box: null
+    shadow: null
+  - include: ../mine-props/dynamite-crate.object.yaml
+    foot: [25.5, 11.22]
+    scale: 0.55
+    sink: -0.34
+    box: null
+    shadow: null
+    turn: -6
+    pivot: [0, 0.165]
+  - include: ../mine-props/dynamite-crate.object.yaml
+    foot: [6.5, 13.5]
+    scale: 0.55
+    sink: -0.065
+    box: null
+    shadow: null
+  - include: ../mine-props/dynamite-crate.object.yaml
+    foot: [16, 13.51]
+    scale: 0.55
+    sink: -0.065
+    box: null
+    shadow: null
+    turn: 5
+    pivot: [0, 0.165]
+  - include: ../mine-props/dynamite-crate.object.yaml
+    foot: [25.5, 13.52]
+    scale: 0.55
+    sink: -0.065
+    box: null
+    shadow: null

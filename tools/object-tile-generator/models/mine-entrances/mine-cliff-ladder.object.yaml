@@ -1,0 +1,51 @@
+# A cliff ladder (a mine overworld `cliff_ladder` link, 1x2): a timber ladder of squared rails and pole
+# rungs bolted straight up a one-row ledge / cliff face with forged iron brackets, the rail tops bent
+# over the brink, a few loose stones at its foot. Nothing behind it: the cliff tile shows through.
+# Drawn up from the link cell (`tileHeight: 2`): the bottom cell (the ground at the foot of the face) is
+# the link, the top cell overlays the face. Walked into, never blocks: `box: null`.
+name: mine-cliff-ladder
+description: A timber ladder bolted up a cliff face with iron brackets, its rail tops laid back over the brink.
+cells: [1, 2]
+foot: [8, 31]
+box: null
+shadow: null
+seed: 1
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+materials:
+  rail:  {ramp: conifer_bark, bands: [-0.5, -0.1, 0.4]}
+  rung:  {ramp: dead_wood, bands: [-0.7, -0.3, 0.2], priority: 2}
+  iron:  {ramp: cabin-iron, bands: [-0.5, 0.0, 0.5], priority: 3}
+  rust:  {ramp: lamp_post_rust, bands: [-0.3, 0.2, 0.7], priority: 4}
+  stone: {ramp: stone, bands: [-0.3, 0.2, 0.7]}
+
+groups:
+  ladder: {k: 0.0}
+  rungs: {k: 0.0, join: 0.0}
+  fit: {k: 0.0, join: 0.0}
+  s1: {k: 0.0, join: 0.0}
+  s2: {k: 0.0, join: 0.0}
+
+parts:
+  # the rails, straight up the face, their tops laid back over the brink
+  - {group: ladder, mat: rail, box: {c: [-0.2, 0.3, 0.84], half: [0.045, 0.03, 0.84]}, noise: {amp: 0.005, freq: 14, seed: 1}}
+  - {group: ladder, mat: rail, box: {c: [0.2, 0.3, 0.84], half: [0.045, 0.03, 0.84]}, noise: {amp: 0.005, freq: 14, seed: 2}}
+  - {group: ladder, mat: rail, box: {c: [-0.2, 0.4, 1.7], half: [0.045, 0.12, 0.03]}}
+  - {group: ladder, mat: rail, box: {c: [0.2, 0.4, 1.7], half: [0.045, 0.12, 0.03]}}
+  # pole rungs
+  - {group: rungs, mat: rung, box: {c: [0, 0.29, 0.16], half: [0.17, 0.02, 0.028]}}
+  - {group: rungs, mat: rung, box: {c: [0, 0.29, 0.44], half: [0.17, 0.02, 0.028]}}
+  - {group: rungs, mat: rung, box: {c: [0, 0.29, 0.72], half: [0.17, 0.02, 0.028]}, rot: [3, 0, 0]}
+  - {group: rungs, mat: rung, box: {c: [0, 0.29, 1.0], half: [0.17, 0.02, 0.028]}}
+  - {group: rungs, mat: rung, box: {c: [0, 0.29, 1.28], half: [0.17, 0.02, 0.028]}, rot: [-3, 0, 0]}
+  - {group: rungs, mat: rung, box: {c: [0, 0.29, 1.54], half: [0.17, 0.02, 0.028]}}
+  # forged iron brackets bolting the rails to the rock, rust weeping from the bolts
+  - {group: fit, mat: iron, box: {c: [-0.27, 0.32, 0.58], half: [0.06, 0.03, 0.04]}}
+  - {group: fit, mat: iron, box: {c: [0.27, 0.32, 0.58], half: [0.06, 0.03, 0.04]}}
+  - {group: fit, mat: iron, box: {c: [-0.27, 0.32, 1.36], half: [0.06, 0.03, 0.04]}}
+  - {group: fit, mat: iron, box: {c: [0.27, 0.32, 1.36], half: [0.06, 0.03, 0.04]}}
+  - {group: fit, mat: rust, box: {c: [-0.3, 0.33, 0.5], half: [0.02, 0.01, 0.04]}}
+  - {group: fit, mat: rust, box: {c: [0.3, 0.33, 1.28], half: [0.02, 0.01, 0.04]}}
+  # loose stones at the foot
+  - {group: s1, mat: stone, ellipsoid: {c: [-0.34, 0.1, 0.05], r: [0.08, 0.07, 0.06]}, noise: {amp: 0.015, freq: 9, seed: 3}}
+  - {group: s2, mat: stone, ellipsoid: {c: [0.36, 0.16, 0.04], r: [0.06, 0.05, 0.04]}, noise: {amp: 0.012, freq: 9, seed: 4}}

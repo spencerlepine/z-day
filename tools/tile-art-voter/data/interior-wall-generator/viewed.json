@@ -790,5 +790,65 @@
     ],
     "viewed": true,
     "spriteHash": "8258a4ca4a46d6c79bc36464a466f25c2631d023"
+  },
+  {
+    "itemId": "mine-crystal-ext",
+    "itemTitle": "mine-crystal-ext",
+    "artGeneratorFilePath": "tools/interior-wall-generator/output/16x16-indoor-rooms-mine-crystal-ext.png",
+    "images": [
+      {
+        "file": "16x16-indoor-rooms-mine-crystal-ext.png",
+        "scale": 2
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "475cd2cc8abd6b85846442871c8980b67c9f49e0"
+  },
+  {
+    "itemId": "mine-crystal",
+    "itemTitle": "mine-crystal",
+    "artGeneratorFilePath": "tools/interior-wall-generator/output/16x16-indoor-rooms-mine-crystal.png",
+    "images": [
+      {
+        "file": "mockups/mine-crystal-rooms-3x.png",
+        "scale": 1,
+        "crop": {
+          "w": 880,
+          "h": 1170
+        }
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "4ab145170c4cd064906cea8c2747363385ed6cb4"
+  },
+  {
+    "itemId": "mine-wet-rock-ext",
+    "itemTitle": "mine-wet-rock-ext",
+    "artGeneratorFilePath": "tools/interior-wall-generator/output/16x16-indoor-rooms-mine-wet-rock-ext.png",
+    "images": [
+      {
+        "file": "16x16-indoor-rooms-mine-wet-rock-ext.png",
+        "scale": 2
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "68e73a9ecdfa273c990d241a18a72281a05b5c4d"
+  },
+  {
+    "itemId": "mine-wet-rock",
+    "itemTitle": "mine-wet-rock",
+    "artGeneratorFilePath": "tools/interior-wall-generator/output/16x16-indoor-rooms-mine-wet-rock.png",
+    "images": [
+      {
+        "file": "mockups/mine-wet-rock-rooms-3x.png",
+        "scale": 1,
+        "crop": {
+          "w": 880,
+          "h": 1170
+        }
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "0068ef366fbf8c3862b6d397f74edf4663575cdb"
   }
 ]

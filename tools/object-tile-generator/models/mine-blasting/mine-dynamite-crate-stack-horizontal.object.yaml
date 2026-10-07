@@ -1,0 +1,28 @@
+# A stack of dynamite crates (2x1): two of `mine-props`' old nailed pine dynamite crates (`include`d,
+# scaled down) side by side on the floor and a third set on top, a little askew. Collides on its footprint.
+name: mine-dynamite-crate-stack-horizontal
+description: Two old pine dynamite crates side by side with a third stacked on top, a little askew.
+cells: [2, 1]
+collider: bbox
+seed: 1
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+instances:
+  - include: ../mine-props/dynamite-crate.object.yaml
+    foot: [10.5, 14]
+    scale: 0.8
+    box: [9, 6]
+    shadow: {rx: 5, ry: 2, dy: -2}
+  - include: ../mine-props/dynamite-crate.object.yaml
+    foot: [21.5, 14]
+    scale: 0.8
+    box: [9, 6]
+    shadow: {rx: 5, ry: 2, dy: -2}
+  - include: ../mine-props/dynamite-crate.object.yaml
+    foot: [16, 14.01]
+    scale: 0.8
+    sink: -0.31
+    turn: 7
+    pivot: [0, 0.3]
+    box: null
+    shadow: null

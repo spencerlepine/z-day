@@ -1,0 +1,47 @@
+# The cage elevator's landing, gate shut (a mine `cage_landing` link, INTACT, 1x2): the hoist shaft
+# behind a slot in the north rock wall, framed by two heavy squared timber posts and a header beam, a
+# slatted timber safety gate drawn down across it, cross-railed and braced, the black of the empty
+# shaft between its slats. Drawn up from the link cell (`tileHeight: 2`): the bottom cell is the link,
+# the top cell sits over the wall's slot. Walk-in (`box: null`): opening the gate is what makes it a way.
+name: mine-cage-gate-closed
+description: A slatted timber safety gate shut across the hoist shaft of the mine's cage elevator.
+cells: [1, 2]
+foot: [8, 31]
+box: null
+shadow: null
+seed: 1
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  shaft: {ramp: oil_slick, bands: [9, 9, 9]}
+  post:  {ramp: telephone-pole-creosote, bands: [-0.3, 0.15, 0.6]}
+  end:   {ramp: cut_wood, bands: [-5, 0.5], priority: 2}
+  slat:  {ramp: farm-fence-plank, bands: [-0.8, -0.4, 0.1], priority: 2}
+  rail:  {ramp: dead_wood, bands: [-0.4, 0.1, 0.6], priority: 3}
+  iron:  {ramp: cabin-iron, bands: [-0.4, 0.1, 0.6], priority: 4}
+
+groups:
+  shaft: {k: 0.0}
+  frame: {k: 0.0, join: 0.0}
+  gate: {k: 0.0, join: 0.0}
+  rails: {k: 0.0, join: 0.0}
+  fit: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: shaft, mat: shaft, box: {c: [0, 0.5, 0.85], half: [0.32, 0.02, 0.85]}}
+  # the shaft frame: posts, header, a sill timber in the floor
+  - {group: frame, mat: post, box: {c: [-0.37, 0.32, 0.8], half: [0.07, 0.08, 0.8]}}
+  - {group: frame, mat: post, box: {c: [0.37, 0.32, 0.8], half: [0.07, 0.08, 0.8]}}
+  - {group: frame, mat: post, box: {c: [0, 0.32, 1.53], half: [0.44, 0.09, 0.08]}, regions: [{where: "abs(x) > 0.41", mat: end}]}
+  - {group: frame, mat: post, box: {c: [0, 0.3, 0.02], half: [0.32, 0.08, 0.02]}}
+  # the slatted gate, drawn down across the shaft
+  - {group: gate, mat: slat, box: {c: [-0.22, 0.26, 0.66], half: [0.04, 0.012, 0.62]}}
+  - {group: gate, mat: slat, box: {c: [-0.075, 0.26, 0.66], half: [0.04, 0.012, 0.62]}}
+  - {group: gate, mat: slat, box: {c: [0.075, 0.26, 0.66], half: [0.04, 0.012, 0.62]}}
+  - {group: gate, mat: slat, box: {c: [0.22, 0.26, 0.66], half: [0.04, 0.012, 0.62]}}
+  - {group: rails, mat: rail, box: {c: [0, 0.24, 0.2], half: [0.29, 0.015, 0.05]}}
+  - {group: rails, mat: rail, box: {c: [0, 0.24, 1.12], half: [0.29, 0.015, 0.05]}}
+  - {group: rails, mat: rail, rot: [-52, 0, 0], box: {c: [0, 0.235, 0.66], half: [0.04, 0.012, 0.5]}}
+  # iron guide shoes riding the posts 
+  - {group: fit, mat: iron, box: {c: [-0.3, 0.24, 1.12], half: [0.035, 0.03, 0.06]}}
+  - {group: fit, mat: iron, box: {c: [0.3, 0.24, 1.12], half: [0.035, 0.03, 0.06]}}

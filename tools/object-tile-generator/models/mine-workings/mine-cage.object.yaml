@@ -1,0 +1,64 @@
+# The mine cage (2x2): the shaft elevator car brought to rest at this level — a riveted steel frame of
+# corner posts and rails, square-mesh back and sides (`cutout`, so the floor shows through), a riveted
+# steel roof with the bridle the hoist rope hung from, the mesh front gate swung open on its east
+# hinge. Instances: the floor and back mesh (drawn first, seen through the open front and the gate),
+# the frame and gate. Collides on its footprint. Base for mine-cage-crashed.
+name: mine-cage
+description: The mine shaft cage, a riveted steel frame with square-mesh sides and back, a steel roof and bridle, its mesh front gate swung open.
+cells: [2, 2]
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+materials:
+  frame: {ramp: mine-cart-paint, bands: [-0.4, 0.1, 0.6]}
+  rivet: {ramp: lamp_post_rust, bands: [-0.3, 0.2, 0.7], priority: 2}
+  plate: {ramp: cabin-iron, bands: [-0.4, 0.1, 0.6]}
+  roof:  {ramp: mine-cart-paint, bands: [-0.6, -0.2, 0.3]}
+  mesh:  {ramp: chain-link-steel, bands: [-0.3, 0.2, 0.7], cutout: "(px % 3 != 0) & (py % 3 != 0)"}
+
+instances:
+  # the floor plate and the back mesh, seen through the open front and the gate
+  - foot: [16, 28]
+    box: null
+    shadow: {rx: 13, ry: 3, dy: -3}
+    seed: 1
+    groups:
+      floor: {k: 0.0}
+      back: {k: 0.0, join: 0.0}
+    parts:
+      - {group: floor, mat: plate, box: {c: [0, 0.35, 0.04], half: [0.7, 0.34, 0.04]}, regions: [{where: "np.sin(x * 40) * np.sin(y * 40) > 0.6", mat: rivet}]}
+      - {group: back, mat: mesh, box: {c: [0, 0.65, 0.76], half: [0.66, 0.015, 0.68]}}
+      - {group: back, mat: frame, box: {c: [0, 0.65, 0.84], half: [0.66, 0.025, 0.035]}}
+  # the riveted frame, side meshes, roof and bridle, the open gate
+  - foot: [16, 28]
+    box: [24, 8]
+    seed: 2
+    groups:
+      frame: {k: 0.0}
+      sides: {k: 0.0, join: 0.0}
+      roof: {k: 0.0, join: 0.0}
+      gate: {k: 0.0, join: 0.0}
+    parts:
+      # corner posts, riveted
+      - {group: frame, mat: frame, box: {c: [-0.68, 0.04, 0.75], half: [0.05, 0.045, 0.75]}, regions: [{where: "np.sin(z * 38) > 0.93", mat: rivet}]}
+      - {group: frame, mat: frame, box: {c: [0.68, 0.04, 0.75], half: [0.05, 0.045, 0.75]}, regions: [{where: "np.sin(z * 38) > 0.93", mat: rivet}]}
+      - {group: frame, mat: frame, box: {c: [-0.68, 0.66, 0.75], half: [0.045, 0.045, 0.75]}}
+      - {group: frame, mat: frame, box: {c: [0.68, 0.66, 0.75], half: [0.045, 0.045, 0.75]}}
+      # bottom and mid rails
+      - {group: frame, mat: frame, box: {c: [-0.68, 0.35, 0.1], half: [0.04, 0.32, 0.04]}}
+      - {group: frame, mat: frame, box: {c: [0.68, 0.35, 0.1], half: [0.04, 0.32, 0.04]}}
+      - {group: frame, mat: frame, box: {c: [-0.68, 0.35, 0.84], half: [0.035, 0.32, 0.035]}}
+      - {group: frame, mat: frame, box: {c: [0.68, 0.35, 0.84], half: [0.035, 0.32, 0.035]}}
+      - {group: frame, mat: frame, box: {c: [0, 0.04, 0.1], half: [0.7, 0.04, 0.04]}, regions: [{where: "np.sin(x * 30) > 0.9", mat: rivet}]}
+      # the mesh sides (edge-on, a line of wire either side)
+      - {group: sides, mat: mesh, box: {c: [-0.68, 0.35, 0.75], half: [0.012, 0.31, 0.68]}}
+      - {group: sides, mat: mesh, box: {c: [0.68, 0.35, 0.75], half: [0.012, 0.31, 0.68]}}
+      # the roof, its front lintel and the bridle the rope hung from
+      - {group: roof, mat: roof, box: {c: [0, 0.35, 1.5], half: [0.74, 0.37, 0.03], radius: 0.01}, regions: [{where: "(abs(abs(x) - 0.7) < 0.035) | (abs(y - 0.35) > 0.33)", mat: rivet}]}
+      - {group: roof, mat: frame, box: {c: [0, 0.04, 1.43], half: [0.7, 0.045, 0.05]}, regions: [{where: "np.sin(x * 30) > 0.9", mat: rivet}]}
+      - {group: roof, mat: frame, box: {c: [0, 0.35, 1.58], half: [0.05, 0.22, 0.06]}}
+      - {group: roof, mat: rivet, cone: {a: [0, 0.35, 1.62], b: [0, 0.35, 1.68], r1: 0.04, r2: 0.03}}
+      # the mesh gate swung open on its east hinge, toward the camera
+      - {group: gate, mat: mesh, rot: [0, 35, 0], box: {c: [0.43, -0.13, 0.7], half: [0.3, 0.012, 0.6]}}
+      - {group: gate, mat: frame, rot: [0, 35, 0], box: {c: [0.43, -0.13, 1.28], half: [0.3, 0.02, 0.025]}}
+      - {group: gate, mat: frame, rot: [0, 35, 0], box: {c: [0.43, -0.13, 0.12], half: [0.3, 0.02, 0.025]}}
+      - {group: gate, mat: frame, cone: {a: [0.19, -0.3, 0.1], b: [0.19, -0.3, 1.3], r1: 0.025, r2: 0.025}}

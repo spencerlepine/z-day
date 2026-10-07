@@ -1,0 +1,46 @@
+# Crystal-encrusted boulder (2x1): a big rounded lump of dark violet-grey geode rock fallen from
+# the roof, its back and flanks bristling with short cold pale cyan-violet crystals pushing out all
+# over it at angles. Glow is static art (no light). Collides on its footprint.
+name: mine-deep-crystal-boulder-horizontal
+description: A big dark geode boulder bristling with short pale cyan-violet glowing crystals.
+cells: [2, 1]
+foot: [16, 14]
+box: [24, 6]
+shadow: {rx: 13, ry: 2.5, dy: -2}
+seed: 1
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+materials:
+  crystal: {ramp: mines-deep-crystal, bands: [-0.8, -0.35, 0.05, 0.55]}
+  rock:    {ramp: mines-deep-geode, bands: [-0.3, 0.2, 0.6]}
+
+groups:
+  rock: {k: 0.06}
+  c0: {k: 0.0, join: 0.0}
+  c1: {k: 0.0, join: 0.0}
+  c2: {k: 0.0, join: 0.0}
+  c3: {k: 0.0, join: 0.0}
+  c4: {k: 0.0, join: 0.0}
+  c5: {k: 0.0, join: 0.0}
+  c6: {k: 0.0, join: 0.0}
+  c7: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: rock, mat: rock, ellipsoid: {c: [-0.08, 0.3, 0.0], r: [0.56, 0.3, 0.3]}, noise: {amp: 0.05, freq: 5, seed: 11}}
+  - {group: rock, mat: rock, ellipsoid: {c: [0.42, 0.24, 0.0], r: [0.3, 0.22, 0.2]}, noise: {amp: 0.04, freq: 6, seed: 12}}
+  - {group: c0, mat: crystal, rot: [14, 30, 10], box: {c: [-0.24, 0.324, 0.39], half: [0.075, 0.06, 0.137], radius: 0.011}}
+  - {group: c0, mat: crystal, cone: {a: [-0.276, 0.328, 0.507], b: [-0.323, 0.333, 0.661], r1: 0.071, r2: 0.012}}
+  - {group: c1, mat: crystal, rot: [-10, 60, 4], box: {c: [0.023, 0.302, 0.375], half: [0.07, 0.056, 0.117], radius: 0.011}}
+  - {group: c1, mat: crystal, cone: {a: [0.026, 0.321, 0.476], b: [0.029, 0.347, 0.614], r1: 0.067, r2: 0.012}}
+  - {group: c2, mat: crystal, rot: [50, 15, -6], box: {c: [-0.489, 0.211, 0.222], half: [0.06, 0.048, 0.098], radius: 0.009}}
+  - {group: c2, mat: crystal, cone: {a: [-0.55, 0.185, 0.277], b: [-0.633, 0.151, 0.352], r1: 0.057, r2: 0.012}}
+  - {group: c3, mat: crystal, rot: [-36, 45, -10], box: {c: [0.352, 0.228, 0.258], half: [0.06, 0.048, 0.098], radius: 0.009}}
+  - {group: c3, mat: crystal, cone: {a: [0.397, 0.252, 0.326], b: [0.46, 0.286, 0.419], r1: 0.057, r2: 0.012}}
+  - {group: c4, mat: crystal, rot: [-55, 20, 6], box: {c: [0.602, 0.287, 0.141], half: [0.05, 0.04, 0.072], radius: 0.007}}
+  - {group: c4, mat: crystal, cone: {a: [0.647, 0.31, 0.176], b: [0.711, 0.343, 0.225], r1: 0.048, r2: 0.012}}
+  - {group: c5, mat: crystal, rot: [20, 50, -46], box: {c: [-0.092, 0.074, 0.227], half: [0.05, 0.04, 0.072], radius: 0.007}}
+  - {group: c5, mat: crystal, cone: {a: [-0.067, 0.034, 0.267], b: [-0.032, -0.022, 0.324], r1: 0.048, r2: 0.012}}
+  - {group: c6, mat: crystal, rot: [-16, 10, -52], box: {c: [0.18, 0.031, 0.178], half: [0.045, 0.036, 0.065], radius: 0.007}}
+  - {group: c6, mat: crystal, cone: {a: [0.197, -0.01, 0.212], b: [0.221, -0.069, 0.258], r1: 0.043, r2: 0.012}}
+  - {group: c7, mat: crystal, rot: [66, 40, 10], box: {c: [-0.607, 0.274, 0.083], half: [0.04, 0.032, 0.058], radius: 0.006}}
+  - {group: c7, mat: crystal, cone: {a: [-0.647, 0.251, 0.104], b: [-0.704, 0.22, 0.132], r1: 0.038, r2: 0.012}}

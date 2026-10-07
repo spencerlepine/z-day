@@ -1,0 +1,37 @@
+# A cast-iron mooring bollard on the quay edge (1x1): a squat waisted barrel on a bolted base plate,
+# its mushroom head flared to hold a hawser, black paint worn through to rust where the lines rub.
+# Collides on the base plate.
+name: mooring-bollard
+description: A squat cast-iron mooring bollard, black paint worn to rust.
+cells: [1, 1]
+foot: [8, 14]
+box: [8, 5]
+shadow: {rx: 5, ry: 2, dy: -2}
+seed: 1
+render: {depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.8, threshold: 0.3}}
+
+materials:
+  iron:  {ramp: iron-fence-paint, bands: [-0.3, 0.1, 0.6]}
+  rust:  {ramp: lamp_post_rust, bands: [-0.1, 0.35, 0.75], priority: 1.5}
+  plate: {ramp: cabin-iron, bands: [-0.1, 0.4, 0.8]}
+  neck:  {ramp: cabin-iron, bands: [0.5, 0.9, 0.99], priority: 2}
+
+groups:
+  plate: {k: 0.0}
+  post: {k: 0.04, join: 0.0}
+  head: {k: 0.02, join: 0.0}
+
+parts:
+  - {name: plate, group: plate, mat: plate, box: {c: [0, 0.27, 0.035], half: [0.27, 0.24, 0.035], radius: 0.02},
+     regions: [{where: "((abs(x) - 0.2) ** 2 + (abs(y - 0.27) - 0.17) ** 2) < 0.002", mat: rust}]}
+  - name: barrel
+    group: post
+    mat: iron
+    cone: {a: [0, 0.27, 0.06], b: [0, 0.27, 0.38], r1: 0.125, r2: 0.105}
+    regions:
+      # rope wear: a band rubbed bright to rust round the neck, streaks down
+      - {where: "(z > 0.28) & (z < 0.36)", mat: rust}
+      - {where: "z > 0.36", mat: neck}
+      - {where: "np.sin(x * 23 + 1.0) > 0.85", mat: rust}
+  - {name: head, group: head, mat: iron, cone: {a: [0, 0.27, 0.42], b: [0, 0.27, 0.47], r1: 0.23, r2: 0.2},
+     regions: [{where: "np.sin(x * 17 + y * 9) > 0.7", mat: rust}]}

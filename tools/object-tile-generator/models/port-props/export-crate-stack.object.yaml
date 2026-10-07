@@ -1,0 +1,23 @@
+# The export crate stack (2x2, footprint the bottom row): three export-crates off one pallet load, two side by side and one
+# hoisted onto them askew. Port transit sheds, quay, container freight station. Collides on its footprint.
+name: export-crate-stack
+description: Three pine export crates, two side by side and one stacked askew on top.
+cells: [2, 2]
+foot: [16, 31]
+box: [28, 8]
+instances:
+  - include: export-crate.object.yaml
+    foot: [8, 31]
+    box: [14, 8]
+  - include: export-crate.object.yaml
+    foot: [24, 31]
+    box: [14, 8]
+    mirror: true
+    seed: 3
+  - include: export-crate.object.yaml
+    foot: [14, 31]
+    box: null
+    shadow: null
+    sink: -0.62
+    turn: 8
+    scale: 0.92

@@ -1,0 +1,54 @@
+# The cage elevator's landing, gate open (a mine `cage_landing` link, DAMAGED — opened by hand, 1x2): the
+# same timber shaft frame, the slatted gate slid up under the header with only its bottom rail showing,
+# the hoist cage standing at the landing: a riveted iron cage of bars on a plank floor, hung from its
+# crosshead by the hoist chain going up into the dark. Drawn up from the link cell (`tileHeight: 2`).
+# Walk-in (`box: null`): stepping into the cage is the transition, to the cage's other level.
+name: mine-cage-gate-open
+description: The cage elevator's gate slid up, the iron hoist cage waiting at the landing.
+cells: [1, 2]
+foot: [8, 31]
+box: null
+shadow: null
+seed: 1
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  shaft: {ramp: oil_slick, bands: [9, 9, 9]}
+  post:  {ramp: telephone-pole-creosote, bands: [-0.3, 0.15, 0.6]}
+  end:   {ramp: cut_wood, bands: [-5, 0.5], priority: 2}
+  slat:  {ramp: farm-fence-plank, bands: [-0.8, -0.4, 0.1], priority: 2}
+  rail:  {ramp: dead_wood, bands: [-0.4, 0.1, 0.6], priority: 3}
+  floor: {ramp: farm-fence-stake, bands: [-0.3, 0.2, 0.7]}
+  bar:   {ramp: lamp_post_rust, bands: [-0.8, -0.4, 0.1], priority: 2}
+  iron:  {ramp: cabin-iron, bands: [-0.4, 0.1, 0.6], priority: 4}
+
+groups:
+  shaft: {k: 0.0}
+  cage: {k: 0.0, join: 0.0}
+  frame: {k: 0.0, join: 0.0}
+  gate: {k: 0.0, join: 0.0}
+  fit: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: shaft, mat: shaft, box: {c: [0, 0.62, 0.85], half: [0.32, 0.02, 0.85]}}
+  # the cage: plank floor, back and side bars, top crosshead, the hoist chain going up
+  - {group: cage, mat: floor, box: {c: [0, 0.45, 0.03], half: [0.28, 0.15, 0.03]}}
+  - {group: cage, mat: bar, box: {c: [0, 0.58, 1.18], half: [0.28, 0.02, 0.03]}}
+  - {group: cage, mat: bar, box: {c: [0, 0.58, 0.55], half: [0.28, 0.015, 0.025]}}
+  - {group: cage, mat: bar, box: {c: [-0.27, 0.45, 0.6], half: [0.025, 0.025, 0.6]}}
+  - {group: cage, mat: bar, box: {c: [0.27, 0.45, 0.6], half: [0.025, 0.025, 0.6]}}
+  - {group: cage, mat: bar, box: {c: [-0.1, 0.58, 0.6], half: [0.018, 0.015, 0.6]}}
+  - {group: cage, mat: bar, box: {c: [0.1, 0.58, 0.6], half: [0.018, 0.015, 0.6]}}
+  - {group: cage, mat: iron, box: {c: [0, 0.45, 1.22], half: [0.29, 0.14, 0.035]}}
+  - {group: cage, mat: iron, box: {c: [0, 0.45, 1.36], half: [0.025, 0.025, 0.12]}}
+  # the shaft frame
+  - {group: frame, mat: post, box: {c: [-0.37, 0.32, 0.8], half: [0.07, 0.08, 0.8]}}
+  - {group: frame, mat: post, box: {c: [0.37, 0.32, 0.8], half: [0.07, 0.08, 0.8]}}
+  - {group: frame, mat: post, box: {c: [0, 0.32, 1.53], half: [0.44, 0.09, 0.08]}, regions: [{where: "abs(x) > 0.41", mat: end}]}
+  - {group: frame, mat: post, box: {c: [0, 0.3, 0.02], half: [0.32, 0.08, 0.02]}}
+  # the gate slid up: its slat ends and bottom rail just under the header
+  - {group: gate, mat: slat, box: {c: [-0.22, 0.24, 1.4], half: [0.04, 0.012, 0.06]}}
+  - {group: gate, mat: slat, box: {c: [-0.075, 0.24, 1.4], half: [0.04, 0.012, 0.06]}}
+  - {group: gate, mat: slat, box: {c: [0.075, 0.24, 1.4], half: [0.04, 0.012, 0.06]}}
+  - {group: gate, mat: slat, box: {c: [0.22, 0.24, 1.4], half: [0.04, 0.012, 0.06]}}
+  - {group: gate, mat: rail, box: {c: [0, 0.22, 1.34], half: [0.29, 0.015, 0.04]}}

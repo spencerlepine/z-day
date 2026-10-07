@@ -1,0 +1,47 @@
+# A rubber hose out of a flooded winze (2x1): at the west a small square winze (a shaft sunk from the
+# tunnel floor) framed by a low collar of squared timbers, brimming with black flood water; a black
+# rubber pump hose comes up over the collar out of the water and snakes away east across the floor
+# to a brass coupling, lying flat. Walked over (`box: null`; the collar is only a few cm proud).
+name: mine-deep-hose-winze-horizontal
+description: A small timber-collared winze brimming with black flood water, a rubber pump hose snaking out of it across the floor. Walkable.
+cells: [2, 1]
+foot: [16, 12]
+box: null
+shadow: null
+seed: 1
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.4, threshold: 0.3}}
+
+materials:
+  water:  {ramp: mines-deep-water, bands: [-9, 9, 9]}
+  sheen:  {ramp: mines-deep-water, bands: [-9, -9, -9]}
+  timber: {ramp: conifer_bark, bands: [-0.3, 0.2, 0.7]}
+  timber2: {ramp: dead_wood, bands: [-0.3, 0.2, 0.7]}
+  end:    {ramp: cut_wood, bands: [-5, 0.5], priority: 1.5}
+  hose:   {ramp: tire-single-rubber, bands: [-0.3, 0.2, 0.7]}
+  brass:  {ramp: church-brass, bands: [-0.3, 0.2, 0.7], priority: 2}
+
+groups:
+  water: {k: 0.0}
+  c1: {k: 0.0, join: 0.0}
+  c2: {k: 0.0, join: 0.0}
+  c3: {k: 0.0, join: 0.0}
+  c4: {k: 0.0, join: 0.0}
+  hose: {k: 0.03, join: 0.0}
+  fit: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: water, mat: water, box: {c: [-0.56, 0.32, 0.02], half: [0.24, 0.24, 0.02]}, regions: [{where: "abs(y - 0.32 + 0.4 * (x + 0.56) - 0.08) < 0.03", mat: sheen}]}
+  # the timber collar, courses notched at the corners
+  - {group: c1, mat: timber, box: {c: [-0.56, 0.62, 0.05], half: [0.36, 0.06, 0.05], radius: 0.01}, regions: [{where: "abs(x + 0.56) > 0.32", mat: end}]}
+  - {group: c2, mat: timber2, box: {c: [-0.86, 0.32, 0.06], half: [0.06, 0.3, 0.06], radius: 0.01}}
+  - {group: c3, mat: timber2, box: {c: [-0.26, 0.32, 0.06], half: [0.06, 0.3, 0.06], radius: 0.01}}
+  - {group: c4, mat: timber, box: {c: [-0.56, 0.02, 0.05], half: [0.36, 0.06, 0.05], radius: 0.01}, regions: [{where: "abs(x + 0.56) > 0.32", mat: end}]}
+  # the hose: up out of the water, over the east collar, then snaking east along the floor
+  - {group: hose, mat: hose, cone: {a: [-0.5, 0.3, 0.0], b: [-0.32, 0.3, 0.13], r1: 0.04, r2: 0.04}}
+  - {group: hose, mat: hose, cone: {a: [-0.32, 0.3, 0.13], b: [-0.16, 0.26, 0.05], r1: 0.04, r2: 0.04}}
+  - {group: hose, mat: hose, cone: {a: [-0.16, 0.26, 0.05], b: [0.04, 0.12, 0.04], r1: 0.04, r2: 0.04}}
+  - {group: hose, mat: hose, cone: {a: [0.04, 0.12, 0.04], b: [0.26, 0.1, 0.04], r1: 0.04, r2: 0.04}}
+  - {group: hose, mat: hose, cone: {a: [0.26, 0.1, 0.04], b: [0.44, 0.3, 0.04], r1: 0.04, r2: 0.04}}
+  - {group: hose, mat: hose, cone: {a: [0.44, 0.3, 0.04], b: [0.62, 0.46, 0.04], r1: 0.04, r2: 0.04}}
+  - {group: hose, mat: hose, cone: {a: [0.62, 0.46, 0.04], b: [0.78, 0.36, 0.04], r1: 0.04, r2: 0.04}}
+  - {group: fit, mat: brass, cone: {a: [0.78, 0.36, 0.04], b: [0.86, 0.31, 0.04], r1: 0.05, r2: 0.05}}

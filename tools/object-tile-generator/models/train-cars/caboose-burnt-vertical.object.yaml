@@ -1,0 +1,18 @@
+# Caboose burnt, north-south: caboose-horizontal.object.yaml spun `turn: -90` about `pivot: [1.25, 2.15]`
+# (east end south) with caboose-burnt-horizontal.object.yaml's materials; the track runs up the middle cell column.
+name: caboose-burnt-vertical
+description: A burnt-out caboose, north-south, blackened and rusting, its cupola windows blown out.
+cells: [3, 7]
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+materials:
+  body:    {ramp: tank-wreck-char, bands: [-0.3, 0.05, 0.6]}
+  roof:    {ramp: tank-wreck-char, bands: [-0.3, 0.1, 0.6]}
+  glass:   {ramp: campfire-char, bands: [-0.3, 0.2, 0.7], priority: 2}
+  rust:    {ramp: lamp_post_rust, bands: [-0.3, 0.1, 0.6], priority: 1.7}
+  wheel:   {ramp: campfire-char, bands: [-0.2, 0.3, 0.8]}
+  trim:    {ramp: lamp_post_rust, bands: [-0.3, 0.1, 0.6], priority: 1.5}
+  door:    {ramp: lamp_post_rust, bands: [-0.3, 0.1, 0.6], priority: 1.6}
+  rail:    {ramp: campfire-char, bands: [-0.3, 0.2, 0.7], priority: 2}
+  glass:   {ramp: haunted-crypt-hole, bands: [-0.3, 0.4], priority: 2}
+instances:
+  - {include: caboose-horizontal.object.yaml, foot: [24, 110], seed: 3, turn: -90, pivot: [1.25, 2.15], sink: 0.04, box: [29, 62], shadow: {rx: 14, ry: 31, dy: -31}}

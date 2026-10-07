@@ -1,0 +1,41 @@
+# A small tailings pile (2x1): two low cones of the mill's pale grey-buff fine sand dumped beside the
+# yard, their south faces cut by rain gullies and an orange iron-oxide seep bleeding out at the foot.
+# Collides on its footprint.
+name: mine-tailings-pile-small-horizontal
+description: A low pile of pale grey-buff mill tailings, rain gullies down its face and an orange seep at its foot.
+cells: [2, 1]
+foot: [16, 14]
+box: [26, 6]
+shadow: {rx: 14, ry: 2.5, dy: -2}
+seed: 1
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.9, threshold: 0.3}}
+
+materials:
+  sand: {ramp: mines-yard-tailings, bands: [-0.1, 0.3, 0.7]}
+  seep: {ramp: mines-yard-seep, bands: [-0.1, 0.3, 0.7], priority: 2}
+  gully: {ramp: mines-yard-tailings, bands: [0.6, 0.95, 0.99]}
+
+groups:
+  pile: {k: 0.12}
+
+parts:
+  - group: pile
+    mat: sand
+    cone: {a: [-0.3, 0.42, 0.0], b: [-0.3, 0.42, 0.36], r1: 0.6, r2: 0.06}
+    squash: [1, 0.75, 1]
+    noise: {amp: 0.018, freq: 9}
+    regions:
+      - {where: "(abs(x - 0.32 + (0.36 - z) * 0.3) < 0.045 + (0.3 - z) * 0.2) & (y < 0.5)", mat: seep}
+      - {where: "(z < 0.035) & (abs(x - 0.4) < 0.3) & (y < 0.4)", mat: seep}
+  - group: pile
+    mat: sand
+    cone: {a: [0.45, 0.45, 0.0], b: [0.45, 0.45, 0.3], r1: 0.5, r2: 0.06}
+    squash: [1, 0.75, 1]
+    noise: {amp: 0.016, freq: 10}
+    regions:
+      - {where: "(abs(x - 0.32 + (0.36 - z) * 0.3) < 0.045 + (0.3 - z) * 0.2) & (y < 0.5)", mat: seep}
+      - {where: "(z < 0.035) & (abs(x - 0.4) < 0.3) & (y < 0.4)", mat: seep}
+  # rain gullies down the south faces
+  - {group: pile, mat: gully, op: subtract, cone: {a: [-0.45, 0.4, 0.34], b: [-0.6, -0.1, 0.0], r1: 0.02, r2: 0.06}}
+  - {group: pile, mat: gully, op: subtract, cone: {a: [-0.2, 0.42, 0.36], b: [-0.08, -0.1, 0.0], r1: 0.02, r2: 0.06}}
+  - {group: pile, mat: gully, op: subtract, cone: {a: [0.6, 0.4, 0.22], b: [0.75, 0.0, 0.0], r1: 0.02, r2: 0.05}}

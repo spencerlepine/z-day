@@ -1,0 +1,39 @@
+# A silver-vein rock (1x1): a lump of the dark country rock knocked out of the face, a tarnished
+# silver vein streaking across it and a few nubs of native silver standing proud. Collides on its foot.
+# Bases the 2x1 and the large 2x2.
+name: mine-silver-vein-rock
+description: A dark rock shot through with a tarnished silver vein, nubs of native silver standing proud.
+cells: [1, 1]
+foot: [8, 13]
+box: [12, 5]
+shadow: {rx: 6.5, ry: 2.5}
+seed: 1
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  rock:   {ramp: haunted-depths-rock, bands: [-0.3, 0.15, 0.6]}
+  rock2:  {ramp: stone_dark, bands: [-0.3, 0.15, 0.6]}
+  silver: {ramp: haunted-depths-silver, bands: [-0.4, 0.1, 0.55], priority: 2}
+
+groups:
+  rock: {k: 0.03}
+  nub: {k: 0.0, join: 0.0}
+
+parts:
+  - group: rock
+    mat: rock
+    rot: [0, 18, 0]
+    box: {c: [0, 0.04, 0.16], half: [0.3, 0.2, 0.15], radius: 0.04}
+    noise: {amp: 0.016, freq: 6, seed: 3}
+    regions:
+      - {where: "abs(z - 0.17 - 0.45 * x + 0.03 * np.sin(y * 18)) < 0.035", mat: silver}
+      - {where: "abs(z - 0.26 + 0.3 * x) < 0.018", mat: silver}
+  - group: rock
+    mat: rock2
+    rot: [6, -14, 4]
+    box: {c: [-0.06, 0.08, 0.31], half: [0.17, 0.12, 0.06], radius: 0.03}
+    noise: {amp: 0.014, freq: 7, seed: 4}
+    regions:
+      - {where: "abs(z - 0.17 - 0.45 * x + 0.03 * np.sin(y * 18)) < 0.035", mat: silver}
+  - {group: nub, mat: silver, ellipsoid: {c: [0.12, -0.12, 0.24], r: [0.05, 0.04, 0.045]}, noise: {amp: 0.008, freq: 14}}
+  - {group: nub, mat: silver, ellipsoid: {c: [-0.18, -0.13, 0.1], r: [0.04, 0.035, 0.035]}, noise: {amp: 0.008, freq: 14}}

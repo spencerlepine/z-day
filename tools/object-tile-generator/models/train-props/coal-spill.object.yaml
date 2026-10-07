@@ -1,0 +1,29 @@
+# Spilled lump coal (1x1): a low scatter of glossy black lumps and dust tipped off a tender or a
+# hopper onto the ballast, a few loose lumps strayed out. Walked over (`box: null`).
+name: coal-spill
+description: A low scatter of spilled lump coal and coal dust on the ground, walked over.
+cells: [1, 1]
+foot: [8, 14]
+box: null
+shadow: {rx: 6, ry: 1.5, dy: -3}
+seed: 1
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.8, threshold: 0.3}}
+
+materials:
+  dust: {ramp: campfire-char, bands: [-0.3, 0.2, 0.7]}
+  coal: {ramp: train-coal, bands: [-0.4, 0.05, 0.55]}
+
+groups:
+  bed: {k: 0.03}
+  lumps: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: bed, mat: dust, ellipsoid: {c: [-0.1, 0.38, 0.0], r: [0.24, 0.2, 0.03]}, noise: {amp: 0.03, freq: 9, seed: 1}}
+  - {group: bed, mat: dust, ellipsoid: {c: [0.16, 0.26, 0.0], r: [0.2, 0.14, 0.03]}, noise: {amp: 0.02, freq: 9, seed: 2}}
+  - {group: bed, mat: coal, ellipsoid: {c: [-0.08, 0.4, 0.0], r: [0.16, 0.13, 0.1]}, noise: {amp: 0.03, freq: 10, seed: 5}}
+  - scatter: {count: 15, within: {c: [0.0, 0.33, 0.02], r: [0.36, 0.25, 0.08]}, shell: 0.5, size: [0.055, 0.085], squash: [1, 1, 0.8], zmin: 0, seed: 3}
+    group: lumps
+    mat: coal
+  - {group: lumps, mat: coal, ellipsoid: {c: [0.36, 0.12, 0.03], r: [0.05, 0.045, 0.04]}}
+  - {group: lumps, mat: coal, ellipsoid: {c: [-0.36, 0.1, 0.03], r: [0.045, 0.04, 0.035]}}
+  - {group: lumps, mat: coal, ellipsoid: {c: [0.3, 0.55, 0.03], r: [0.04, 0.04, 0.035]}}

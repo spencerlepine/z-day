@@ -95,7 +95,7 @@ export const interiors = {
   // Total rooms across the whole world, counting nested ones. Building doors left over once it
   // is spent are sealed back up — see `attachBuildingInteriors`.
   // Sized for every chunk filling `maxPerMap` with room left for the nested ones.
-  maxTotal: 92,
+  maxTotal: 120,
   // Interiors any ONE chunk may claim — one per building door, the rest sealed (a chunk's
   // `rooms[].maxInteriors` overrides it). This is what makes the global cap fair: chunks are
   // generated in order and drain the same budget, so without a per-map limit the first few
@@ -217,7 +217,7 @@ export const interiorMaterials = {
     // fire station's turnout gear (bunker pants and boots under the coats), the command building's
     // briefing map and records-room research board, the pipe run's end drops (`decor.runs` ends), the experiment
     // labs' containment viewing windows and biomass creep, the sewers' grate gates, outfall pipe and rusted rungs.
-    continueDown: ['pipe', 'stained_glass_tall', 'stained_glass_tall_shattered', 'hoist_chain_tall', 'hoist_chain_tall_hook',
+    continueDown: ['pipe', 'stained_glass_tall', 'stained_glass_tall_shattered', 'stained_glass_tall_haunted', 'stained_glass_tall_haunted_shattered', 'wallpaper_torn', 'wall_chains', 'wax_drip_wall', 'ossuary_wall', 'hoist_chain_tall', 'hoist_chain_tall_hook',
       'rollup_door_tall_west', 'rollup_door_tall', 'rollup_door_tall_east', 'arch_rib', 'turnout_hooks', 'turnout_hooks_empty',
       'briefing_map_west', 'briefing_map', 'briefing_map_east', 'briefing_map_torn_west', 'briefing_map_torn', 'briefing_map_torn_east',
       'classified_board', 'classified_board_torn', 'pipe_run_west', 'pipe_run_east', 'pipe_run_single',
@@ -232,7 +232,7 @@ export const interiorMaterials = {
       'grate_gate', 'grate_gate_locked', 'grate_gate_pried', 'outfall_pipe', 'rusted_rungs',
       'tentacle_burst_large', 'biomass_corner_west', 'biomass_corner_east', 'ooze_drip', 'vein_spread'],
     // A network face START decor that carries on down the face END under it (`mass_face_start*_<k>` -> `face_end*_<k>`).
-    continueDownMass: ['bulkhead_frame', 'biomass_creep', 'timber_support', 'timber_support_broken', 'timber_frame', 'pipe_run_sludge_west', 'pipe_run_sludge_east', 'pipe_run_sludge_single', 'duct_seam',
+    continueDownMass: ['bulkhead_frame', 'stained_glass_tall', 'stained_glass_tall_shattered', 'stained_glass_tall_haunted', 'stained_glass_tall_haunted_shattered', 'wallpaper_torn', 'wall_chains', 'wax_drip_wall', 'ossuary_wall', 'biomass_creep', 'timber_support', 'timber_support_broken', 'timber_frame', 'pipe_run_sludge_west', 'pipe_run_sludge_east', 'pipe_run_sludge_single', 'duct_seam',
       'grate_gate', 'grate_gate_locked', 'grate_gate_pried', 'grate_gate_open', 'drip_pipe', 'outfall_pipe', 'rusted_rungs',
       'tentacle_burst_large', 'biomass_corner', 'ooze_drip', 'vein_spread',
       'boss_door_west', 'boss_door', 'boss_door_east', 'boss_door_half_west', 'boss_door_half', 'boss_door_half_east', 'boss_door_open',

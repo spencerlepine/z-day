@@ -251,6 +251,7 @@ export const ContainerType = {
   SUPPLY_CRATE_STACK: 'supply_crate_stack',
   TOOLBOX: 'toolbox',
   CARDBOARD_BOX_PILE: 'cardboard_box_pile',
+  WOODEN_CHEST: 'wooden_chest',
   /** 1x2, standing only against a wall to its north (`CONFIG.containers.northWallTypes`). */
   WOODEN_TALL_CABINET: 'wooden_tall_cabinet',
   METAL_TALL_CABINET: 'metal_tall_cabinet',

@@ -1,0 +1,19 @@
+File: underground.ogg
+
+A mix of the following recordings.
+
+Title:   "Dungeon Air"
+Author:  Flamiffer
+License: CC0 1.0 Universal (Public Domain Dedication)
+         https://creativecommons.org/publicdomain/zero/1.0/
+Source:  https://freesound.org/people/Flamiffer/sounds/530161/
+Note:    excerpt (42-142 s), the cavern room tone
+
+Title:   "water sewer trickle stream.flac"
+Author:  kyles
+License: CC0 1.0 Universal (Public Domain Dedication)
+         https://creativecommons.org/publicdomain/zero/1.0/
+Source:  https://freesound.org/people/kyles/sounds/637971/
+Note:    excerpt, band-limited and mixed low as distant trickling water
+
+Changes: edited for Z-Day (trimmed, faded, level-adjusted, layered, loop-crossfaded) and converted to Ogg Vorbis, 44.1 kHz.

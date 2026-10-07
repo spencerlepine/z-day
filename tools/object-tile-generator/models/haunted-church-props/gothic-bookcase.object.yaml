@@ -1,0 +1,114 @@
+# Gothic bookcase (2x2): a tall black carved-ebony bookcase against the north wall, three bays of
+# shelves under a gold-lipped cornice, a pointed gable and corner pinnacles on top with gold knobs,
+# packed with old books in oxblood, violet, vellum and black, a skull on one shelf and a burning
+# candle dripping on another. 1.7 m wide x 0.35 m deep. Collides on its foot like house bookshelf.
+# Toppled twin gothic-bookcase-toppled.
+name: gothic-bookcase
+description: A tall carved ebony bookcase with a pointed crest, old books, a skull and a burning candle on its shelves.
+cells: [2, 2]
+foot: [16, 31]
+box: [28, 8]
+shadow: {rx: 13, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  ebony:  {ramp: haunted-l0-ebony, bands: [-0.3, 0.2, 0.7]}
+  back:   {ramp: haunted-l0-ebony, bands: [0.9, 1.2, 1.5]}
+  gold:   {ramp: haunted-gold, bands: [-0.3, 0.15, 0.6], priority: 3}
+  velvet: {ramp: haunted-oxblood, bands: [-0.3, 0.15, 0.6], priority: 2}
+  violet: {ramp: haunted-l0-violet, bands: [-0.3, 0.15, 0.6], priority: 3}
+  vellum: {ramp: haunted-bone, bands: [-0.1, 0.4, 0.9], priority: 3}
+  iron:   {ramp: haunted-iron, bands: [-0.3, 0.2, 0.65]}
+  ebony2: {ramp: haunted-l0-ebony, bands: [-0.6, -0.1, 0.4], priority: 3}
+  bone:   {ramp: haunted-bone, bands: [-0.5, 0, 0.5], priority: 3}
+  hollow: {ramp: haunted-iron, bands: [-0.3, 0.2, 0.6], priority: 4}
+  pool:   {ramp: haunted-waxpool, bands: [-0.2, 0.5], priority: 1}
+  wax:    {ramp: haunted-wax, bands: [-0.6, 0.1], priority: 2}
+  drip:   {ramp: haunted-oxblood, bands: [-0.3, 0.15, 0.6], priority: 3}
+  flame:  {ramp: church-flame, bands: [-0.6, 0.2], priority: 4}
+
+groups:
+  frame: {k: 0}
+  crest: {k: 0, join: 0}
+  books: {k: 0, join: 0}
+  bits: {k: 0, join: 0}
+  flames: {k: 0, join: 0}
+
+parts:
+  # the carcass: back, sides, shelves, plinth, cornice
+  - {group: frame, mat: back, box: {c: [0, 0.56, 0.68], half: [0.81, 0.02, 0.66]}}
+  - {group: frame, mat: ebony, box: {c: [-0.81, 0.41, 0.68], half: [0.035, 0.17, 0.68]}}
+  - {group: frame, mat: ebony, box: {c: [-0.28, 0.41, 0.68], half: [0.02, 0.16, 0.66]}}
+  - {group: frame, mat: ebony, box: {c: [0.81, 0.41, 0.68], half: [0.035, 0.17, 0.68]}}
+  - {group: frame, mat: ebony, box: {c: [0.28, 0.41, 0.68], half: [0.02, 0.16, 0.66]}}
+  - {group: frame, mat: ebony, box: {c: [0, 0.41, 0.04], half: [0.84, 0.18, 0.04], radius: 0.01}}
+  - {group: frame, mat: ebony, box: {c: [0, 0.41, 0.385], half: [0.81, 0.17, 0.02]}}
+  - {group: frame, mat: ebony, box: {c: [0, 0.41, 0.715], half: [0.81, 0.17, 0.02]}}
+  - {group: frame, mat: ebony, box: {c: [0, 0.41, 1.045], half: [0.81, 0.17, 0.02]}}
+  - {group: frame, mat: ebony, box: {c: [0, 0.4, 1.38], half: [0.86, 0.2, 0.035], radius: 0.01}, regions: [{where: "(z < 1.37) & (y < 0.22)", mat: gold}]}
+  # gothic crest: a pointed gable over the middle bay, pinnacles on the corners
+  - {group: crest, mat: ebony, box: {c: [-0.16, 0.42, 1.5], half: [0.19, 0.03, 0.03]}, rot: [28, 0, 0]}
+  - {group: crest, mat: ebony, cone: {a: [-0.84, 0.4, 1.4], b: [-0.84, 0.4, 1.56], r1: 0.045, r2: 0.02}}
+  - {group: crest, mat: gold, ellipsoid: {c: [-0.84, 0.4, 1.58], r: [0.025, 0.025, 0.025]}}
+  - {group: crest, mat: ebony, cone: {a: [-0.28, 0.4, 1.4], b: [-0.28, 0.4, 1.5], r1: 0.035, r2: 0.015}}
+  - {group: crest, mat: ebony, box: {c: [0.16, 0.42, 1.5], half: [0.19, 0.03, 0.03]}, rot: [-28, 0, 0]}
+  - {group: crest, mat: ebony, cone: {a: [0.84, 0.4, 1.4], b: [0.84, 0.4, 1.56], r1: 0.045, r2: 0.02}}
+  - {group: crest, mat: gold, ellipsoid: {c: [0.84, 0.4, 1.58], r: [0.025, 0.025, 0.025]}}
+  - {group: crest, mat: ebony, cone: {a: [0.28, 0.4, 1.4], b: [0.28, 0.4, 1.5], r1: 0.035, r2: 0.015}}
+  - {group: crest, mat: ebony, cone: {a: [0, 0.42, 1.55], b: [0, 0.42, 1.72], r1: 0.04, r2: 0.015}}
+  - {group: crest, mat: gold, ellipsoid: {c: [0, 0.42, 1.73], r: [0.025, 0.025, 0.025]}}
+  # old books in oxblood, violet, vellum and black, a skull and a candle on the shelves
+  - {group: books, mat: velvet, box: {c: [-0.7469, 0.43, 0.2406], half: [0.0396, 0.1, 0.1006]}}
+  - {group: books, mat: velvet, box: {c: [-0.6433, 0.43, 0.2383], half: [0.0511, 0.1, 0.0983]}}
+  - {group: books, mat: violet, box: {c: [-0.5424, 0.43, 0.238], half: [0.0371, 0.1, 0.098]}}
+  - {group: books, mat: velvet, box: {c: [-0.4597, 0.43, 0.2517], half: [0.0343, 0.1, 0.1117]}}
+  - {group: books, mat: velvet, box: {c: [-0.3588, 0.43, 0.26], half: [0.054, 0.1, 0.12]}}
+  - {group: books, mat: velvet, box: {c: [-0.7406, 0.43, 0.5206], half: [0.0455, 0.1, 0.1106]}}
+  - {group: books, mat: velvet, box: {c: [-0.6372, 0.43, 0.5099], half: [0.045, 0.1, 0.0999]}}
+  - {group: books, mat: violet, box: {c: [-0.5454, 0.43, 0.517], half: [0.0349, 0.1, 0.107]}}
+  - {group: books, mat: velvet, box: {c: [-0.4648, 0.43, 0.5276], half: [0.0346, 0.1, 0.1176]}}
+  - {group: books, mat: vellum, box: {c: [-0.7499, 0.43, 0.8621], half: [0.0369, 0.1, 0.1221]}}
+  - {group: books, mat: violet, box: {c: [-0.6581, 0.43, 0.8719], half: [0.0429, 0.1, 0.1319]}}
+  - {group: books, mat: velvet, box: {c: [-0.5516, 0.43, 0.8628], half: [0.0505, 0.1, 0.1228]}}
+  - {group: books, mat: iron, box: {c: [-0.4492, 0.43, 0.8546], half: [0.0391, 0.1, 0.1146]}}
+  - {group: books, mat: iron, box: {c: [-0.3595, 0.43, 0.8742], half: [0.0388, 0.1, 0.1342]}}
+  - {group: bits, mat: pool, ellipsoid: {c: [-0.6, 0.42, 1.07], r: [0.12, 0.12, 0.015]}}
+  - {group: bits, mat: wax, cone: {a: [-0.6, 0.42, 1.07], b: [-0.6, 0.42, 1.19], r1: 0.04, r2: 0.038}}
+  - {group: bits, mat: drip, ellipsoid: {c: [-0.6, 0.38, 1.142], r: [0.012, 0.012, 0.042]}}
+  - {group: flames, mat: flame, ellipsoid: {c: [-0.6, 0.42, 1.25], r: [0.03, 0.03, 0.06]}}
+  - {group: books, mat: iron, box: {c: [-0.4109, 0.43, 1.1824], half: [0.036, 0.1, 0.1124]}}
+  - {group: books, mat: vellum, box: {c: [-0.2083, 0.43, 0.2655], half: [0.0476, 0.1, 0.1255]}}
+  - {group: books, mat: iron, box: {c: [-0.1081, 0.43, 0.2487], half: [0.04, 0.1, 0.1087]}}
+  - {group: books, mat: ebony2, box: {c: [-0.0229, 0.43, 0.2383], half: [0.0338, 0.1, 0.0983]}}
+  - {group: books, mat: ebony2, box: {c: [0.0705, 0.43, 0.237], half: [0.0475, 0.1, 0.097]}}
+  - {group: books, mat: ebony2, box: {c: [0.1765, 0.43, 0.2621], half: [0.0455, 0.1, 0.1221]}}
+  - {group: books, mat: velvet, box: {c: [-0.1142, 0.43, 0.5113], half: [0.0428, 0.1, 0.1013]}}
+  - {group: books, mat: violet, box: {c: [0.13, 0.43, 0.45], half: [0.11, 0.1, 0.04]}}
+  - {group: books, mat: velvet, box: {c: [0.12, 0.43, 0.52], half: [0.1, 0.09, 0.03]}}
+  - {group: books, mat: iron, box: {c: [-0.2178, 0.43, 0.8644], half: [0.0388, 0.1, 0.1244]}}
+  - {group: books, mat: violet, box: {c: [-0.1336, 0.43, 0.8527], half: [0.0341, 0.1, 0.1127]}}
+  - {group: books, mat: iron, box: {c: [-0.0361, 0.43, 0.8695], half: [0.051, 0.1, 0.1295]}}
+  - {group: books, mat: violet, box: {c: [0.084, 0.43, 0.8622], half: [0.0549, 0.1, 0.1222]}}
+  - {group: books, mat: violet, box: {c: [0.1875, 0.43, 0.8416], half: [0.0357, 0.1, 0.1016]}}
+  - {group: books, mat: vellum, box: {c: [-0.2247, 0.43, 1.1982], half: [0.0325, 0.1, 0.1282]}}
+  - {group: books, mat: velvet, box: {c: [-0.1493, 0.43, 1.1815], half: [0.0323, 0.1, 0.1115]}}
+  - {group: books, mat: velvet, box: {c: [-0.0662, 0.43, 1.1696], half: [0.0395, 0.1, 0.0996]}}
+  - {group: books, mat: ebony2, box: {c: [0.0331, 0.43, 1.1945], half: [0.0473, 0.1, 0.1245]}}
+  - {group: books, mat: velvet, box: {c: [0.1444, 0.43, 1.1804], half: [0.0506, 0.1, 0.1104]}}
+  - {group: books, mat: iron, box: {c: [0.345, 0.43, 0.2422], half: [0.0414, 0.1, 0.1022]}}
+  - {group: books, mat: vellum, box: {c: [0.5181, 0.43, 0.2406], half: [0.0322, 0.1, 0.1006]}}
+  - {group: books, mat: iron, box: {c: [0.6085, 0.43, 0.2373], half: [0.0463, 0.1, 0.0973]}}
+  - {group: books, mat: vellum, box: {c: [0.7025, 0.43, 0.2447], half: [0.0356, 0.1, 0.1047]}}
+  - {group: books, mat: iron, box: {c: [0.3379, 0.43, 0.5243], half: [0.0349, 0.1, 0.1143]}}
+  - {group: books, mat: vellum, box: {c: [0.4279, 0.43, 0.508], half: [0.0433, 0.1, 0.098]}}
+  - {group: books, mat: velvet, box: {c: [0.5335, 0.43, 0.5239], half: [0.0492, 0.1, 0.1139]}}
+  - {group: books, mat: violet, box: {c: [0.6276, 0.43, 0.543], half: [0.0327, 0.1, 0.133]}}
+  - {group: books, mat: vellum, box: {c: [0.7204, 0.43, 0.5415], half: [0.0481, 0.1, 0.1315]}}
+  - {group: bits, mat: bone, ellipsoid: {c: [0.56, 0.42, 0.83], r: [0.1, 0.1, 0.09]}}
+  - {group: bits, mat: hollow, ellipsoid: {c: [0.53, 0.33, 0.84], r: [0.03, 0.02, 0.025]}}
+  - {group: bits, mat: hollow, ellipsoid: {c: [0.6, 0.33, 0.84], r: [0.03, 0.02, 0.025]}}
+  - {group: books, mat: vellum, box: {c: [0.3595, 0.43, 1.1995], half: [0.0547, 0.1, 0.1295]}}
+  - {group: books, mat: violet, box: {c: [0.4719, 0.43, 1.2013], half: [0.0441, 0.1, 0.1313]}}
+  - {group: books, mat: violet, box: {c: [0.5732, 0.43, 1.1961], half: [0.0444, 0.1, 0.1261]}}
+  - {group: books, mat: violet, box: {c: [0.6768, 0.43, 1.1964], half: [0.0463, 0.1, 0.1264]}}

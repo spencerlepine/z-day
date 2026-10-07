@@ -1,0 +1,10 @@
+File: stone-grind.ogg
+
+Title:   "Opening the sarcophagus"
+Author:  Breviceps
+License: CC0 1.0 Universal (Public Domain Dedication)
+         https://creativecommons.org/publicdomain/zero/1.0/
+Source:  https://freesound.org/people/Breviceps/sounds/457529/
+Note:    opening 4.5 s, pitched down x0.85 and low-passed
+
+Changes: edited for Z-Day (trimmed, faded, level-adjusted) and converted to Ogg Vorbis, 44.1 kHz.

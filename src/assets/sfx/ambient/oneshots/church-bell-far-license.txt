@@ -1,0 +1,10 @@
+File: church-bell-far.ogg
+
+Title:   "TollBell.wav"
+Author:  daytripper
+License: CC0 1.0 Universal (Public Domain Dedication)
+         https://creativecommons.org/publicdomain/zero/1.0/
+Source:  https://freesound.org/people/daytripper/sounds/73678/
+Note:    pitched down x0.85, low-passed for distance, decay shortened
+
+Changes: edited for Z-Day (trimmed, faded, level-adjusted) and converted to Ogg Vorbis, 44.1 kHz.

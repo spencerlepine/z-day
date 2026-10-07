@@ -1,0 +1,40 @@
+# The stocks (2x1): two timber posts on a sill beam, between them two heavy boards with a neck hole
+# and two wrist holes, the upper board raised a hand off the lower; an iron hinge strap and a rusted
+# padlock. Collides on its sill.
+name: stocks
+description: 'Timber stocks: two boards with a neck hole and two wrist holes between two posts.'
+cells: [2, 1]
+foot: [16, 15]
+box: [26, 6]
+shadow: {rx: 14, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  wood:   {ramp: haunted-crypt-coffin, bands: [-0.3, 0.15, 0.6]}
+  plank:  {ramp: haunted-crypt-coffin, bands: [-0.1, 0.35, 0.8]}
+  rope:   {ramp: haunted-waxpool, bands: [-0.2, 0.5], priority: 3}
+  blood:  {ramp: church-blood, bands: [-0.2, 0.5], priority: 2}
+  iron:   {ramp: haunted-iron, bands: [-0.3, 0.2, 0.6]}
+  rust:   {ramp: haunted-crypt-rust, bands: [-0.3, 0.15, 0.6], priority: 2}
+  hollow: {ramp: haunted-crypt-hole, bands: [-0.3, 0.3], priority: 5}
+
+groups:
+  frame: {k: 0.0}
+  boards: {k: 0.0, join: 0.0}
+  top: {k: 0.0, join: 0.0}
+  iron: {k: 0.0, join: 0.0}
+
+parts:
+  # a sill beam on the floor and two posts
+  - {group: frame, mat: wood, box: {c: [0, 0.34, 0.04], half: [0.88, 0.08, 0.04], radius: 0.01}}
+  - {group: frame, mat: wood, box: {c: [-0.78, 0.34, 0.4], half: [0.06, 0.06, 0.4], radius: 0.01}}
+  - {group: frame, mat: wood, box: {c: [-0.78, 0.34, 0.04], half: [0.08, 0.2, 0.04], radius: 0.01}}
+  - {group: frame, mat: wood, box: {c: [0.78, 0.34, 0.4], half: [0.06, 0.06, 0.4], radius: 0.01}}
+  - {group: frame, mat: wood, box: {c: [0.78, 0.34, 0.04], half: [0.08, 0.2, 0.04], radius: 0.01}}
+  # the two boards, the upper one lifted a hand off the lower: a neck hole and two wrist holes between them
+  - {group: boards, mat: plank, box: {c: [0, 0.34, 0.44], half: [0.72, 0.05, 0.085], radius: 0.01}, regions: [{where: (y < 0.3) & ((((x / 0.11) ** 2 + ((z - 0.56) / 0.12) ** 2) < 1) | ((((abs(x) - 0.42) / 0.07) ** 2 + ((z - 0.56) / 0.09) ** 2) < 1)), mat: hollow}]}
+  - {group: top, mat: plank, box: {c: [0, 0.34, 0.68], half: [0.72, 0.05, 0.085], radius: 0.01}, regions: [{where: (y < 0.3) & ((((x / 0.11) ** 2 + ((z - 0.56) / 0.12) ** 2) < 1) | ((((abs(x) - 0.42) / 0.07) ** 2 + ((z - 0.56) / 0.09) ** 2) < 1)), mat: hollow}]}
+  # an iron hinge strap and a rusted padlock
+  - {group: iron, mat: iron, box: {c: [-0.6, 0.28, 0.58], half: [0.05, 0.012, 0.13]}}
+  - {group: iron, mat: rust, box: {c: [0.62, 0.27, 0.58], half: [0.035, 0.02, 0.045], radius: 0.01}}

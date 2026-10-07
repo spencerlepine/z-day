@@ -188,7 +188,7 @@
       }
     },
     "hemlock-tree-small-dead": {
-      "description": "A dead young hemlock: straight bare trunk, short drooping dead branches shrinking toward the top.",
+      "description": "A dead young hemlock: cracked bare trunk, a few short drooping dead branches, most snapped to stubs, a broken top.",
       "position": {
         "x": 3,
         "y": 0
@@ -481,7 +481,7 @@
       }
     },
     "hemlock-tree-medium-dead": {
-      "description": "A dead hemlock: tall bare trunk, whorls of short drooping dead branches shrinking toward the top.",
+      "description": "A dead hemlock: tall rough cracked trunk, whorls of drooping dead branches, many snapped off, a broken top.",
       "position": {
         "x": 7,
         "y": 0
@@ -1078,7 +1078,7 @@
       }
     },
     "hemlock-tree-large-dead": {
-      "description": "A dead mature hemlock: thick bleached trunk with a root flare, long drooping dead limbs shortening toward a snapped top.",
+      "description": "A dead mature hemlock: thick rough bark split by cracks, a root flare, long drooping dead limbs, many snapped or hanging broken, a snapped top.",
       "position": {
         "x": 14,
         "y": 0

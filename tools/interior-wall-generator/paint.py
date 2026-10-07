@@ -347,6 +347,145 @@ def sewer_arch(face, base, x, d, tone, cell, y):
     return c
 
 
+DAMASK = ('...#....', '..#.#...', '.#.#.#.#', '..#.#...', '...#....')  # face depth 2-6, 8px repeat
+
+
+def damask(face, base, x, d, tone):
+    """Haunted-house damask over a high ebony wainscot, keyed to depth: a gilt picture rail (d 0-1), violet
+    paper printed with a black lozenge damask (d 2-6, a half-drop every 8px) peeling off in patches — pale
+    plaster under a curled paper lip, a lifting seam at the cell's east edge — then the chair rail (d 7-8)
+    and the raised ebony panels below it, a stile every 8px, a mid rail every 8 rows on a tall wall."""
+    dim = 1.0 if tone == 0 else 0.92
+    rail, wains = face['rail'], face['wainscot']
+    if d <= 1:
+        return shade(rail[d ^ 1] if d == 0 else rail[0], dim * (1.0 if d else 0.9))
+    if d <= 6:
+        n = periodic_noise('peel', x, d, 2) * 0.6 + periodic_noise('peel2', x, d, 8) * 0.4
+        if n > 0.84:
+            return shade(face['plaster'], dim * (0.82 if d == 2 else 0.94 if ihash('lath', x, d) % 4 == 0 else 1.0))
+        if n > 0.8 and d < 6:
+            return shade(face['backing'], dim)  # the curled-back paper's pale underside
+        if d == 2:
+            return shade(base, 0.78)  # the rail's shadow on the paper
+        if x == 15:
+            return shade(base, 0.86 * dim)
+        m = DAMASK[d - 2][(x + 4 * ((x // 8) % 2 if d != 4 else 0)) % 8]
+        if m == '#':
+            return shade(face['pattern'], dim)
+        if m == '.' and DAMASK[d - 2][(x + 1) % 8] == '#' and DAMASK[d - 2][(x - 1) % 8] == '#':
+            return shade(face['sheen'], dim)  # the satin ground caught between the black figure
+        return base
+    if d == 7:
+        return shade(wains[2], dim)
+    if d == 8:
+        return shade(wains[1], dim)
+    px, r = x % 8, (d - 9) % 8
+    if r == 7:
+        return shade(wains[2] if px else wains[1], 0.9 * dim)  # the mid rail
+    if px == 7:
+        return shade(wains[1], dim)
+    if px == 0:
+        return shade(wains[0], 1.08 * dim)
+    if r == 0 or px == 1:
+        return shade(wains[2], 0.94 * dim)  # the raised panel's lit bevel
+    if r == 6 or px == 6:
+        return shade(wains[1], 1.1 * dim)
+    return shade(wains[0], dim * (1.06 if ihash('ebony', x, d // 2) % 5 == 0 else 1.0))
+
+
+CRYPT_HEADS = ((5, 12), (2, 9), (7, 14), (3, 10))  # each course's head joints, 16-periodic
+
+
+def crypt(face, base, x, d, tone, cell, y):
+    """Old crypt ashlar: rough-dressed blocks in 4px courses with uneven head joints, each block its own tone,
+    a lit upper arris, a shaded foot, tool pits, the odd arris chipped back into the joint; moss furring the
+    joints and the block feet (thicker low on the wall), white saltpetre blooming out of the stone in soft
+    patches, moss banked at a tall wall's foot. 16-periodic in x and depth."""
+    dim = 1.0 if tone == 0 else 0.92
+    dd = d % T
+    course, r = (dd // 4), dd % 4
+    heads = CRYPT_HEADS[course]
+    seg = sum(x > h for h in heads) % len(heads)
+    joint = r == 3 or x in heads
+    low = min(1.0, d / 22)
+    moss_n = periodic_noise('crypt-moss', x, dd, 4) + 0.22 * low
+    if joint:
+        if moss_n > 0.72 and ihash('mj', x, dd) % 3:
+            return shade(face['moss'][ihash('mt', x, dd) % 3], dim)
+        return shade(face['joint'], dim * (0.8 if ihash('rake', x, dd) % 5 == 0 else 1.0))
+    if (r == 0 and ihash('chip', course, seg, x) % 9 == 0) or (r == 2 and ihash('chipb', course, x) % 13 == 0):
+        return shade(face['joint'], 1.2 * dim)  # a chipped arris
+    k = 0.9 + (ihash('ashlar', course, seg) % 4) * 0.045
+    k *= 1.09 if r == 0 else 0.9 if r == 2 else 1.0
+    if ihash('pit', x, dd) % 8 == 0:
+        k *= 0.84
+    c = shade(base, k * dim)
+    if r == 2 and moss_n > 0.62:
+        c = mix(c, face['moss'][1], 0.55)
+    if ihash('salt', course, seg) % 4 == 0:
+        # Saltpetre wicking out along the block's lower bed: a white fringe, feathered up into the stone.
+        t = (0.12, 0.3, 0.55)[r] * (0.6 + 0.4 * periodic_noise('crypt-salt', x, dd, 4))
+        if r == 2 or ihash('bloom', x, dd) % 2:
+            c = mix(c, face['salt'][ihash('fl', x, dd) % 2], t)
+    foot = next((j for j in range(4) if y + j < T and cell.is_face_base(x, y + j)), None)
+    if foot is not None and foot <= 1 + ihash('mossfoot', x) % 3:
+        c = shade(face['moss'][ihash('tuft', x, foot) % 3], dim * (0.85 if foot == 0 else 1.0))
+    return c
+
+
+SKULL = ('.###.', '#####', '#o#o#', '##v##', '.t.t.')  # a skull 5 wide, in its course of 5 rows
+
+
+def ossuary(face, base, x, d, tone, cell, y):
+    """A wall of the dead: every 8 rows of depth a mortar line, a course of femur ends laid end-on (knuckled
+    knobs, 4px apart), then a course of skulls staring out (5px wide, three to a cell, alternate courses
+    shifted half a cell) — each skull its own age of bone, the odd one gone to a dark hole — all set in dark
+    mortar; bone chips and dust banked at a tall wall's foot. 16-periodic in x, 8 in depth."""
+    dim = 1.0 if tone == 0 else 0.92
+    r, course = d % 8, d // 8
+    lit, dark, sock, old = face['bone_lit'], face['bone_dark'], face['socket'], face['bone_old']
+    mortar = shade(face['joint'], dim)
+    c = mortar
+    if r == 0:
+        c = shade(dark, 0.6 * dim) if ihash('chipm', x, course) % 7 == 0 else mortar
+    elif r in (1, 2):
+        px = (x + 2 * (course % 2)) % 4
+        if px == 3:
+            c = shade(sock, dim)
+        else:
+            b = shade(base, dim * (0.94 + 0.04 * (ihash('femur', (x + 2 * (course % 2)) // 4, course) % 3)))
+            c = shade(lit, dim) if (r == 1 and px == 1) else shade(dark, dim) if (r == 2 and px != 1) else b
+    else:
+        sx = (x + 8 * (course % 2)) % T
+        k = min(sx // 5, 2)
+        lx = sx - 5 * k
+        if sx == 15:
+            c = shade(sock, dim)
+        elif ihash('gone', k, course % 2, x // 16) % 13 == 0:
+            c = shade(sock, dim * (1.3 if r == 3 else 1.0))
+        else:
+            m = SKULL[r - 3][lx]
+            age = (ihash('age', k, course % 2) % 4) * 0.12
+            b = mix(base, old, age)
+            if m == '.':
+                c = shade(sock, dim * 1.4)
+            elif m in 'ov':
+                c = shade(sock, dim)
+            elif m == 't':
+                c = shade(dark, dim)
+            elif r == 3 or (lx == 0 and r < 6):
+                c = shade(mix(lit, old, age), dim)
+            elif lx == 4 or r == 6:
+                c = shade(mix(dark, old, age * 0.5), dim)
+            else:
+                c = shade(b, dim)
+    foot = next((j for j in range(4) if y + j < T and cell.is_face_base(x, y + j)), None)
+    if foot is not None and foot <= 1 + ihash('bonefoot', x) % 3:
+        scree = face['scree']
+        c = shade(scree[ihash('chip', x, foot) % len(scree)], dim)
+    return c
+
+
 def face_colour(mat, cell, x, y, shadows):
     face = mat['face']
     ramp = face['ramp']
@@ -601,6 +740,12 @@ def face_colour(mat, cell, x, y, shadows):
             base = shade(scree[ihash('chip', x, foot) % len(scree)], 1.0 if tone == 0 else 0.9)
     elif kind == 'sewer_arch':
         base = sewer_arch(face, base, x, d, tone, cell, y)
+    elif kind == 'damask':
+        base = damask(face, base, x, d, tone)
+    elif kind == 'crypt':
+        base = crypt(face, base, x, d, tone, cell, y)
+    elif kind == 'ossuary':
+        base = ossuary(face, base, x, d, tone, cell, y)
     elif kind in ('panel', 'steel'):
         if x % face['seam_every'] == face['seam_every'] - 1:
             base = face['seam'] if tone == 0 else shade(face['seam'], 0.92)

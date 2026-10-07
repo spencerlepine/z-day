@@ -164,6 +164,10 @@ for values genuinely shared across domains.
   edit its palette/grids, never the PNGs; its palette mirrors `UI_THEME`.
 - Ground tile art/colours: `tools/ground-tile-generator/`. Path/road sheets (dirt-road, dirt-path, gravel-path, paved-road, rail-road; their layouts are `pieces` in tilesets.json): `tools/path-tile-generator/` — edit its definitions, never the PNGs. Sprite models: `tools/character-sprite-generator/`
   (has its own CLAUDE.md).
+- Before drawing any new object, decor, tile or sprite, search the existing art (object models, static sheets, the
+  interior-wall `DECOR` list, ground `tilesets.json`) and reuse an equivalent that fits the theme; draw only what is
+  missing. The view is 3/4 axonometric: round things on the floor (rugs, medallions, chalk circles) are foreshortened
+  ellipses, never top-down circles.
 
 ---
 

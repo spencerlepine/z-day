@@ -1,0 +1,53 @@
+# A collapsed timber set (2x1): a mine roof support come down — its cap beam fallen slantwise across
+# the floor, one post snapped to a splintered stump, the other lying broken, rocks from the roof
+# heaped round them. Collides on its footprint.
+name: timber-prop-collapsed-horizontal
+description: A fallen mine timber set, cap beam down, one post snapped to a stump, roof rock heaped round it.
+cells: [2, 1]
+foot: [16, 14]
+box: [28, 6]
+shadow: {rx: 14, ry: 2, dy: -2}
+seed: 1
+render: {margin: 1, depth_jump: 0.08, inner_lines: selout, ao: {strength: 0.8, threshold: 0.3}}
+
+materials:
+  wood:  {ramp: conifer_bark, bands: [-0.4, 0.05, 0.6]}
+  wood2: {ramp: dead_wood, bands: [-0.4, 0.05, 0.6]}
+  split: {ramp: cut_wood, bands: [-5, 0.5], priority: 1.5}
+  rock:  {ramp: haunted-depths-rock, bands: [-0.3, 0.15, 0.6]}
+  rock2: {ramp: stone_dark, bands: [-0.3, 0.2, 0.7]}
+
+groups:
+  stump: {k: 0.0}
+  cap: {k: 0.0, join: 0.0}
+  post: {k: 0.0, join: 0.0}
+  r1: {k: 0.0, join: 0.0}
+  r2: {k: 0.0, join: 0.0}
+  r3: {k: 0.0, join: 0.0}
+  grit: {k: 0.0, join: 0.0}
+
+parts:
+  # the west post snapped off, splintered top pale
+  - group: stump
+    mat: wood
+    rot: [0, 0, -8]
+    box: {c: [-0.68, 0.36, 0.22], half: [0.08, 0.08, 0.22], radius: 0.01}
+    regions: [{where: "z > 0.38", mat: split}]
+  # the cap beam down slantwise across the floor, one end propped on the stump
+  - group: cap
+    mat: wood2
+    rot: [0, -16, -14]
+    box: {c: [-0.08, 0.3, 0.2], half: [0.62, 0.09, 0.08], radius: 0.01}
+    regions: [{where: "x > 0.56", mat: split}]
+  # the east post lying broken in front
+  - group: post
+    mat: wood
+    rot: [0, 10, 0]
+    box: {c: [0.38, 0.06, 0.07], half: [0.36, 0.07, 0.07], radius: 0.01}
+    regions: [{where: "x < 0.06", mat: split}]
+  - {group: r1, mat: rock, ellipsoid: {c: [0.6, 0.38, 0.16], r: [0.24, 0.18, 0.17]}, noise: {amp: 0.03, freq: 7, seed: 1}}
+  - {group: r2, mat: rock2, ellipsoid: {c: [-0.28, 0.5, 0.14], r: [0.22, 0.14, 0.15]}, noise: {amp: 0.03, freq: 7, seed: 2}}
+  - {group: r3, mat: rock, ellipsoid: {c: [-0.42, 0.06, 0.07], r: [0.13, 0.1, 0.08]}, noise: {amp: 0.02, freq: 8, seed: 3}}
+  - scatter: {count: 16, within: {c: [0.05, 0.28, 0.04], r: [0.75, 0.22, 0.07]}, shell: 0.5, size: [0.04, 0.06], squash: [1, 1, 0.7], zmin: 0, seed: 4}
+    group: grit
+    mat: rock2

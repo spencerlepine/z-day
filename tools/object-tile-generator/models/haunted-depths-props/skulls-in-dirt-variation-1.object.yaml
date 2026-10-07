@@ -1,0 +1,47 @@
+# Skulls in the dirt (1x1): a patch of cold cave-floor dirt with three small yellowed skulls half
+# buried in it, crowns and eye sockets showing, a long bone. Walked over (`box: null`).
+name: skulls-in-dirt-variation-1
+description: Small yellowed skulls half buried in a patch of cave-floor dirt. Walkable.
+cells: [1, 1]
+foot: [8, 13]
+box: null
+shadow: null
+seed: 1
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  dirt:   {ramp: haunted-depths-dirt, bands: [-0.3, 0.2, 0.7]}
+  bone:   {ramp: haunted-bone, bands: [-0.5, -0.05, 0.5], priority: 2}
+  hollow: {ramp: haunted-crypt-hole, bands: [9, 9], priority: 4}
+
+groups:
+  dirt: {k: 0.04}
+  s1: {k: 0.0, join: 0.0}
+  s2: {k: 0.0, join: 0.0}
+  s3: {k: 0.0, join: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: dirt, mat: dirt, ellipsoid: {c: [0, 0.12, 0.0], r: [0.42, 0.26, 0.05]}, noise: {amp: 0.012, freq: 9, seed: 1}}
+  - {group: bits, mat: bone, cone: {a: [-0.34, 0.3, 0.02], b: [-0.06, 0.34, 0.025], r1: 0.026, r2: 0.026}}
+  - group: s2
+    mat: bone
+    rot: [0, 15, 0]
+    ellipsoid: {c: [0.16, 0.24, 0.05], r: [0.11, 0.119, 0.099]}
+    regions:
+      - {where: "(y < 0.179) & (abs(abs(x - (0.16)) - 0.055) < 0.019) & (z > 0.048) & (z < 0.092)", mat: hollow}
+      - {where: "(y < 0.163) & (abs(x - (0.16)) < 0.011) & (z > 0.006) & (z < 0.034)", mat: hollow}
+  - group: s1
+    mat: bone
+    rot: [0, 0, 0]
+    ellipsoid: {c: [-0.15, 0.1, 0.06], r: [0.13, 0.14, 0.117]}
+    regions:
+      - {where: "(y < 0.028) & (abs(abs(x - (-0.15)) - 0.065) < 0.022) & (z > 0.057) & (z < 0.109)", mat: hollow}
+      - {where: "(y < 0.009) & (abs(x - (-0.15)) < 0.013) & (z > 0.008) & (z < 0.04)", mat: hollow}
+  - group: s3
+    mat: bone
+    rot: [0, -10, 0]
+    ellipsoid: {c: [0.17, -0.02, 0.03], r: [0.1, 0.108, 0.09]}
+    regions:
+      - {where: "(y < -0.075) & (abs(abs(x - (0.17)) - 0.05) < 0.017) & (z > 0.028) & (z < 0.068)", mat: hollow}
+      - {where: "(y < -0.09) & (abs(x - (0.17)) < 0.01) & (z > -0.01) & (z < 0.015)", mat: hollow}

@@ -1,0 +1,47 @@
+# A skull pile (1x1): a dozen skulls heaped on each other on a core of shadowed bone, six round the
+# bottom, three on them, one on top, nearly all staring south. The catacomb's skulls sorted from the
+# long bones. Collides on the heap.
+name: skull-pile
+description: A heap of human skulls, three tiers high, staring out.
+cells: [1, 1]
+foot: [8, 14]
+box: [10, 6]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.08, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  bone:   {ramp: haunted-bone, bands: [-0.3, 0.2, 0.7], priority: 2}
+  skull:  {ramp: haunted-bone, bands: [-0.5, 0.0, 0.5], priority: 3}
+  ends:   {ramp: bone, bands: [0.75, 1.1, 1.5]}
+  hollow: {ramp: haunted-crypt-hole, bands: [-0.3, 0.3], priority: 5}
+
+groups:
+  heap: {k: 0.02}
+  bones: {k: 0.0, join: 0.0}
+  skulls: {k: 0.0, join: 0.0}
+
+parts:
+  # a core of shadowed bone so no floor shows between the skulls
+  - {group: heap, mat: ends, ellipsoid: {c: [0, 0.36, 0.0], r: [0.3, 0.24, 0.16]}, noise: {amp: 0.02, freq: 9}}
+  # the bottom ring, then three, then one on top
+  - {group: skulls, mat: skull, ellipsoid: {c: [-0.27, 0.22, 0.1], r: [0.11, 0.119, 0.101]}, regions: [{where: (y < 0.170) & (abs(abs(x - -0.270) - 0.046) < 0.030) & (z > 0.076) & (z < 0.133), mat: hollow}, {where: (y < 0.154) & (abs(x - -0.270) < 0.013) & (z < 0.069) & (z > 0.034), mat: hollow}]}
+  - {group: skulls, mat: skull, ellipsoid: {c: [-0.27, 0.165, 0.04], r: [0.068, 0.055, 0.044]}}
+  - {group: skulls, mat: skull, ellipsoid: {c: [-0.06, 0.16, 0.1], r: [0.11, 0.119, 0.101]}, regions: [{where: (y < 0.111) & (abs(abs(x - -0.060) - 0.046) < 0.030) & (z > 0.076) & (z < 0.133), mat: hollow}, {where: (y < 0.094) & (abs(x - -0.060) < 0.013) & (z < 0.069) & (z > 0.034), mat: hollow}]}
+  - {group: skulls, mat: skull, ellipsoid: {c: [-0.06, 0.105, 0.04], r: [0.068, 0.055, 0.044]}}
+  - {group: skulls, mat: skull, ellipsoid: {c: [0.17, 0.18, 0.1], r: [0.11, 0.119, 0.101]}, regions: [{where: (y < 0.131) & (abs(abs(x - 0.170) - 0.046) < 0.030) & (z > 0.076) & (z < 0.133), mat: hollow}, {where: (y < 0.114) & (abs(x - 0.170) < 0.013) & (z < 0.069) & (z > 0.034), mat: hollow}]}
+  - {group: skulls, mat: skull, ellipsoid: {c: [0.17, 0.125, 0.04], r: [0.068, 0.055, 0.044]}}
+  - {group: skulls, mat: skull, ellipsoid: {c: [0.3, 0.38, 0.1], r: [0.119, 0.11, 0.101]}, regions: [{where: (x > 0.349) & (abs(abs(y - 0.380) - 0.046) < 0.030) & (z > 0.076) & (z < 0.133), mat: hollow}, {where: (x > 0.366) & (abs(y - 0.380) < 0.013) & (z < 0.069) & (z > 0.034), mat: hollow}]}
+  - {group: skulls, mat: skull, ellipsoid: {c: [0.355, 0.38, 0.04], r: [0.055, 0.068, 0.044]}}
+  - {group: skulls, mat: skull, ellipsoid: {c: [-0.3, 0.46, 0.1], r: [0.119, 0.11, 0.101]}, regions: [{where: (x < -0.349) & (abs(abs(y - 0.460) - 0.046) < 0.030) & (z > 0.076) & (z < 0.133), mat: hollow}, {where: (x < -0.366) & (abs(y - 0.460) < 0.013) & (z < 0.069) & (z > 0.034), mat: hollow}]}
+  - {group: skulls, mat: skull, ellipsoid: {c: [-0.355, 0.46, 0.04], r: [0.055, 0.068, 0.044]}}
+  - {group: skulls, mat: skull, ellipsoid: {c: [0.05, 0.5, 0.1], r: [0.11, 0.119, 0.101]}, regions: [{where: (y < 0.451) & (abs(abs(x - 0.050) - 0.046) < 0.030) & (z > 0.076) & (z < 0.133), mat: hollow}, {where: (y < 0.434) & (abs(x - 0.050) < 0.013) & (z < 0.069) & (z > 0.034), mat: hollow}]}
+  - {group: skulls, mat: skull, ellipsoid: {c: [0.05, 0.445, 0.04], r: [0.068, 0.055, 0.044]}}
+  - {group: skulls, mat: skull, ellipsoid: {c: [-0.16, 0.34, 0.27], r: [0.11, 0.119, 0.101]}, regions: [{where: (y < 0.291) & (abs(abs(x - -0.160) - 0.046) < 0.030) & (z > 0.246) & (z < 0.303), mat: hollow}, {where: (y < 0.274) & (abs(x - -0.160) < 0.013) & (z < 0.239) & (z > 0.204), mat: hollow}]}
+  - {group: skulls, mat: skull, ellipsoid: {c: [-0.16, 0.285, 0.21], r: [0.068, 0.055, 0.044]}}
+  - {group: skulls, mat: skull, ellipsoid: {c: [0.1, 0.32, 0.27], r: [0.11, 0.119, 0.101]}, regions: [{where: (y < 0.271) & (abs(abs(x - 0.100) - 0.046) < 0.030) & (z > 0.246) & (z < 0.303), mat: hollow}, {where: (y < 0.254) & (abs(x - 0.100) < 0.013) & (z < 0.239) & (z > 0.204), mat: hollow}]}
+  - {group: skulls, mat: skull, ellipsoid: {c: [0.1, 0.265, 0.21], r: [0.068, 0.055, 0.044]}}
+  - {group: skulls, mat: skull, ellipsoid: {c: [-0.02, 0.48, 0.27], r: [0.11, 0.119, 0.101]}, regions: [{where: (y < 0.430) & (abs(abs(x - -0.020) - 0.046) < 0.030) & (z > 0.246) & (z < 0.303), mat: hollow}, {where: (y < 0.414) & (abs(x - -0.020) < 0.013) & (z < 0.239) & (z > 0.204), mat: hollow}]}
+  - {group: skulls, mat: skull, ellipsoid: {c: [-0.02, 0.425, 0.21], r: [0.068, 0.055, 0.044]}}
+  - {group: skulls, mat: skull, ellipsoid: {c: [-0.03, 0.38, 0.43], r: [0.11, 0.119, 0.101]}, regions: [{where: (y < 0.331) & (abs(abs(x - -0.030) - 0.046) < 0.030) & (z > 0.406) & (z < 0.463), mat: hollow}, {where: (y < 0.314) & (abs(x - -0.030) < 0.013) & (z < 0.399) & (z > 0.364), mat: hollow}]}
+  - {group: skulls, mat: skull, ellipsoid: {c: [-0.03, 0.325, 0.369], r: [0.068, 0.055, 0.044]}}

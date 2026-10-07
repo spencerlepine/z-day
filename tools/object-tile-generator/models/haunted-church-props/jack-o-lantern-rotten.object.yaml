@@ -1,0 +1,33 @@
+# Jack-o'-lantern, rotten (1x1): jack-o-lantern weeks later: slumped and caved in on itself, the
+# rind gone mould-brown with grey-green patches and one last orange cheek, the carved face sagging
+# into dark holes, the top fallen in, the stem withered over, sitting in a puddle of rot.
+# Collides on its foot.
+name: jack-o-lantern-rotten
+description: A caved-in rotten jack-o'-lantern, mould-brown and sagging, its carved face gone dark.
+cells: [1, 1]
+foot: [8, 13]
+box: [8, 3]
+shadow: null
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  prot:    {ramp: haunted-l0-pumpkin-rot, bands: [-0.35, 0.1, 0.55]}
+  pumpkin: {ramp: haunted-l0-pumpkin, bands: [-0.35, 0.1, 0.55]}
+  rot:     {ramp: haunted-l0-rot, bands: [-0.3, 0.15, 0.6], priority: 2}
+  stem:    {ramp: haunted-l0-stem, bands: [-0.3, 0.3], priority: 3}
+  rhollow: {ramp: haunted-l0-pumpkin-rot, bands: [1, 1.5, 2], priority: 4}
+
+groups:
+  puddle: {k: 0}
+  body: {k: 0.02, join: 0}
+  lid: {k: 0, join: 0}
+
+parts:
+  # a puddle of rot under it
+  - {group: puddle, mat: rot, ellipsoid: {c: [0.04, 0.1, 0], r: [0.34, 0.22, 0.02]}, noise: {amp: 0.02, freq: 9}}
+  # the pumpkin slumped and caved, mould patches, the carved face sagging dark
+  - {group: body, mat: prot, ellipsoid: {c: [0, 0.1, 0.1798], r: [0.31, 0.279, 0.1798]}, regions: [{where: "np.cos(8*np.arctan2(y - 0.100, x - 0.000)) > 0.82", mat: rot}, {where: "(y < -0.055) & (z > 0.226) & (z < 0.319) & (abs(abs(x - 0.000) - 0.112) < (0.319 - z) * 0.6 + 0.012)", mat: rhollow}, {where: "(y < -0.055) & (z > 0.102 + 1.2*(x - 0.000)**2) & (z < 0.174 + 1.2*(x - 0.000)**2) & (abs(x - 0.000) < 0.155) & ~((abs(abs(x - 0.000) - 0.056) < 0.022) & (z > 0.143))", mat: rhollow}, {where: "(np.sin(x*37 + z*19) * np.sin(y*29 - x*11) > 0.45)", mat: rot}, {where: "(x > 0.08) & (z > 0.06) & (np.sin(x*23 + y*13) > -0.2)", mat: pumpkin}], noise: {amp: 0.025, freq: 7}}
+  - {group: body, mat: rhollow, ellipsoid: {c: [-0.06, 0.16, 0.19], r: [0.1, 0.08, 0.04]}}
+  # the withered stem fallen over
+  - {group: lid, mat: stem, cone: {a: [-0.05, 0.12, 0.15], b: [-0.2, 0.18, 0.13], r1: 0.035, r2: 0.025}}

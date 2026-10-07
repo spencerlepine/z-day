@@ -532,6 +532,65 @@ MATERIALS = [
         floor=[(96, 92, 90), (106, 100, 98)],
         weather_tint=(92, 40, 58),
     ),
+    # Haunted church interior (gothic_stone / gothic_grey outdoors): `stone`'s dressed-block twin in cold
+    # charcoal and black slate, near-black joints, a slate-flag floor. Takes every `stone` decor.
+    dict(
+        name='gothic-stone',
+        label='Gothic stone',
+        summary='cold charcoal / black-slate dressed stone for the haunted church, near-black joints, a worn slate flag floor',
+        outline=[(14, 15, 19)],
+        cap=dict(ramp=[(66, 70, 78), (74, 78, 86)], joints=[7, 15], joint=(38, 41, 48)),
+        face=dict(kind='blocks', ramp=[(48, 52, 58), (38, 41, 47), (43, 46, 53)],
+                  joint=(22, 24, 29), baseboard=(28, 30, 36), mottle=0.4),
+        floor=[(44, 47, 53), (54, 57, 64)],
+    ),
+    # The haunted house's rooms (gallery, library, parlour, dining hall; St. Vesper's side rooms): peeling violet-
+    # and-black damask wallpaper under a gilt picture rail, over a high dark ebony wainscot of raised panels — a
+    # chair rail at face depth 7, panels below, so a 2-high wall is mostly wainscot. Face kind `damask`.
+    dict(
+        name='haunted-wallpaper',
+        label='Haunted wallpaper',
+        summary='peeling violet-and-black damask wallpaper under a gilt picture rail, over a dark ebony raised-panel wainscot, on dark worn floorboards',
+        outline=[(20, 14, 22)],
+        cap=dict(ramp=[(64, 50, 58), (72, 57, 65)], joints=[7, 15], joint=(42, 32, 38)),
+        face=dict(kind='damask', ramp=[(92, 58, 112), (78, 48, 96), (85, 53, 104)],
+                  pattern=(34, 22, 42), sheen=(118, 82, 138), plaster=(150, 140, 126), backing=(184, 172, 150),
+                  rail=[(204, 168, 84), (138, 106, 50)], wainscot=[(44, 32, 32), (28, 20, 20), (66, 50, 46)],
+                  baseboard=(22, 16, 16), mottle=0.35),
+        floor=[(72, 54, 46), (82, 62, 52)],
+        weather_tint=(52, 40, 44),
+    ),
+    # The crypt under St. Vesper's (level 1): older, greener-grey rough-dressed ashlar in uneven blocks, pitted, its
+    # arrises chipped, moss in the joints and banked at the foot, white saltpetre blooming out of the stone; a damp
+    # flag floor. Face kind `crypt`. Weathered twins green over (`weather_tint`). Takes every `stone` decor.
+    dict(
+        name='crypt-stone',
+        label='Crypt stone',
+        summary='old greener-grey rough-dressed ashlar in uneven blocks, pitted, chipped arrises, moss in the joints, white saltpetre bloom, on damp flags',
+        outline=[(20, 24, 22)],
+        cap=dict(ramp=[(100, 108, 98), (108, 116, 106)], joints=[7, 15], joint=(72, 80, 72)),
+        face=dict(kind='crypt', ramp=[(96, 104, 92), (82, 90, 80), (89, 97, 86)],
+                  joint=(44, 50, 44), moss=[(66, 92, 48), (52, 74, 40), (88, 114, 60)],
+                  salt=[(204, 208, 196), (172, 178, 166)], mottle=0.45),
+        floor=[(86, 92, 84), (96, 102, 94)],
+        weather_tint=(62, 84, 50),
+    ),
+    # The catacombs / ossuary (level 2): a wall built of the dead — courses of skulls staring out between rows of
+    # femur ends laid end-on, set in dark mortar, packed edge to edge; bone chips and dust at the foot; a mortar
+    # cap; a dirt-and-flag floor. Face kind `ossuary`.
+    dict(
+        name='ossuary-bone',
+        label='Ossuary bone',
+        summary='a catacomb wall of packed skulls in rows between courses of femur ends, set in dark mortar, bone chips at the foot, on packed dirt and flags',
+        outline=[(24, 20, 18)],
+        cap=dict(ramp=[(104, 96, 84), (112, 104, 92)], joints=[5, 11], joint=(76, 70, 60)),
+        face=dict(kind='ossuary', ramp=[(196, 184, 156), (178, 166, 140), (187, 175, 148)],
+                  joint=(54, 46, 40), socket=(30, 24, 22), bone_dark=(146, 132, 108), bone_lit=(224, 214, 188),
+                  bone_old=(170, 150, 104), scree=[(150, 138, 114), (96, 86, 72), (190, 178, 150), (74, 66, 56)],
+                  mottle=0.3),
+        floor=[(88, 80, 68), (98, 90, 76)],
+        weather_tint=(92, 80, 60),
+    ),
 ]
 
 

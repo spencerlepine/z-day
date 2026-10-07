@@ -25,6 +25,12 @@ import { AreaType, ContainerSite, ContainerType } from '../vocabulary.mjs';
 // `arena` ({ size: { w, h }, node?, bands: [{ zone, depth }], core, round? }) blows one node out into a big banded room
 // (`networks['boss-lair']`).
 // `_void` marks the level pitch dark: written onto its map as `_void: true`, for the game to black out without night vision.
+// Sprawl (config/haunted.mjs): `jitter` shifts each node off its lattice slot, so links run as octilinear 45-degree
+// hallways; `diagonals` the chance diagonal neighbours are linked corner to corner; `bevel` fills a turn's inner corner at
+// 45 degrees; `chambers.chamfer` / `arena.chamfer` cut a room's corners. `arena.mask` (rows of `legend` characters, its
+// `anchor` cell on the node) is an authored floor plan, `arena.seal` the rock kept round it; `startLinks` the only ways
+// the start node links. `floorsFromExit` starts the floor set's door-led passes (a carpet runner) at the way back;
+// `ambience` replaces `CONFIG.interiorAmbience` on the level's map.
 export const networks = {
   seedSalt: 0x4E7A0,
   // The sewers under downtown (`bunkerTemplates.sewers`, a manhole straight in from each of its chunks): sewer-brick

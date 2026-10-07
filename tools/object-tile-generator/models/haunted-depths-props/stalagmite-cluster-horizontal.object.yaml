@@ -1,0 +1,55 @@
+# A stalagmite cluster (2x1): dripstone spires of different heights grown out of one lumpy flowstone
+# mound, a stubby pair at its ends. Collides on the mound.
+name: stalagmite-cluster-horizontal
+description: Dripstone stalagmites of different heights grown together from one flowstone mound.
+cells: [2, 1]
+collider: bbox
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.8, threshold: 0.3}}
+
+materials:
+  drip:  {ramp: haunted-depths-dripstone, bands: [-0.3, 0.15, 0.6]}
+  rock:  {ramp: haunted-depths-rock, bands: [-0.3, 0.2, 0.6]}
+
+instances:
+  - foot: [16, 13]
+    box: [24, 5]
+    shadow: {rx: 13, ry: 2, dy: -1}
+    seed: 1
+    groups:
+      mound: {k: 0.08}
+    parts:
+      - {group: mound, mat: rock, ellipsoid: {c: [0, 0.05, 0.0], r: [0.72, 0.17, 0.07]}, noise: {amp: 0.03, freq: 8, seed: 1}}
+      - scatter: {count: 9, within: {c: [0, 0.08, 0.04], r: [0.55, 0.12, 0.08]}, shell: 0.4, size: [0.09, 0.14], squash: [1, 1, 0.8], zmin: 0, seed: 2}
+        group: mound
+        mat: drip
+        noise: {amp: 0.015, freq: 10}
+  - foot: [11, 12]
+    box: null
+    shadow: null
+    seed: 2
+    groups: {spire: {k: 0.05}}
+    parts:
+      - {group: spire, mat: drip, cone: {a: [0, 0.0, 0.0], b: [0.01, 0.0, 0.3], r1: 0.19, r2: 0.1}, noise: {amp: 0.022, freq: 8, seed: 3}}
+      - {group: spire, mat: drip, cone: {a: [0.01, 0.0, 0.26], b: [0.03, 0.01, 0.82], r1: 0.1, r2: 0.025}, noise: {amp: 0.016, freq: 10, seed: 4}}
+  - foot: [20, 11]
+    box: null
+    shadow: null
+    seed: 3
+    groups: {spire: {k: 0.05}}
+    parts:
+      - {group: spire, mat: drip, cone: {a: [0, 0.0, 0.0], b: [-0.01, 0.0, 0.22], r1: 0.16, r2: 0.085}, noise: {amp: 0.02, freq: 8, seed: 5}}
+      - {group: spire, mat: drip, cone: {a: [-0.01, 0.0, 0.2], b: [-0.04, 0.0, 0.58], r1: 0.085, r2: 0.022}, noise: {amp: 0.015, freq: 10, seed: 6}}
+  - foot: [5, 13]
+    box: null
+    shadow: null
+    seed: 4
+    groups: {spire: {k: 0.05}}
+    parts:
+      - {group: spire, mat: drip, cone: {a: [0, 0.0, 0.0], b: [-0.02, 0.0, 0.34], r1: 0.12, r2: 0.025}, noise: {amp: 0.018, freq: 9, seed: 7}}
+  - foot: [26, 13]
+    box: null
+    shadow: null
+    seed: 5
+    groups: {spire: {k: 0.05}}
+    parts:
+      - {group: spire, mat: drip, cone: {a: [0, 0.0, 0.0], b: [0.03, 0.0, 0.26], r1: 0.11, r2: 0.03}, noise: {amp: 0.018, freq: 9, seed: 8}}

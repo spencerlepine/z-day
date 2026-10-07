@@ -1,0 +1,47 @@
+# Gothic armchair (1x1): a high-backed carved ebony armchair facing south, an oxblood velvet seat and
+# back panel, a pointed crest between two gold-capped finials, arms on carved posts with gold knobs.
+# Collides on its foot. Torn twin gothic-armchair-torn.
+name: gothic-armchair
+description: A high-backed carved ebony armchair upholstered in oxblood velvet, gold-capped finials.
+cells: [1, 1]
+foot: [8, 14]
+box: [10, 5]
+shadow: {rx: 5, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  ebony:  {ramp: haunted-l0-ebony, bands: [-0.3, 0.2, 0.7]}
+  gold:   {ramp: haunted-gold, bands: [-0.3, 0.15, 0.6], priority: 3}
+  velvet: {ramp: haunted-oxblood, bands: [-0.3, 0.15, 0.6], priority: 2}
+
+groups:
+  frame: {k: 0}
+  seat: {k: 0, join: 0}
+  back: {k: 0, join: 0}
+
+parts:
+  # ebony legs and seat frame, oxblood velvet cushion
+  - {group: frame, mat: ebony, cone: {a: [-0.22, 0, 0], b: [-0.22, 0, 0.28], r1: 0.035, r2: 0.03}}
+  - {group: frame, mat: ebony, cone: {a: [-0.22, 0.3, 0], b: [-0.22, 0.3, 0.28], r1: 0.035, r2: 0.03}}
+  - {group: frame, mat: ebony, cone: {a: [0.22, 0, 0], b: [0.22, 0, 0.28], r1: 0.035, r2: 0.03}}
+  - {group: frame, mat: ebony, cone: {a: [0.22, 0.3, 0], b: [0.22, 0.3, 0.28], r1: 0.035, r2: 0.03}}
+  - {group: frame, mat: gold, ellipsoid: {c: [0, -0.03, 0.22], r: [0.05, 0.02, 0.03]}}
+  - {group: frame, mat: ebony, box: {c: [0, 0.15, 0.25], half: [0.25, 0.18, 0.04], radius: 0.01}}
+  - {group: seat, mat: velvet, box: {c: [0, 0.13, 0.31], half: [0.21, 0.16, 0.04], radius: 0.02}, regions: []}
+  # arms on carved posts
+  - {group: frame, mat: ebony, box: {c: [-0.25, 0.14, 0.45], half: [0.035, 0.17, 0.025], radius: 0.01}}
+  - {group: frame, mat: ebony, cone: {a: [-0.25, 0, 0.25], b: [-0.25, 0, 0.45], r1: 0.03, r2: 0.03}}
+  - {group: frame, mat: gold, ellipsoid: {c: [-0.25, -0.02, 0.46], r: [0.03, 0.03, 0.025]}}
+  - {group: frame, mat: ebony, box: {c: [0.25, 0.14, 0.45], half: [0.035, 0.17, 0.025], radius: 0.01}}
+  - {group: frame, mat: ebony, cone: {a: [0.25, 0, 0.25], b: [0.25, 0, 0.45], r1: 0.03, r2: 0.03}}
+  - {group: frame, mat: gold, ellipsoid: {c: [0.25, -0.02, 0.46], r: [0.03, 0.03, 0.025]}}
+  # the high back: ebony frame round a velvet panel, pointed crest, gold-capped finials
+  - {group: back, mat: ebony, box: {c: [0, 0.32, 0.5], half: [0.21, 0.035, 0.22]}, regions: [{where: "(y < 0.3) & (abs(x) < 0.15) & (z > 0.4) & (z < 0.68)", mat: velvet}]}
+  - {group: back, mat: ebony, box: {c: [-0.09, 0.32, 0.72], half: [0.12, 0.03, 0.025]}, rot: [25, 0, 0]}
+  - {group: back, mat: ebony, cone: {a: [-0.21, 0.32, 0.68], b: [-0.21, 0.32, 0.74], r1: 0.035, r2: 0.02}}
+  - {group: back, mat: gold, ellipsoid: {c: [-0.21, 0.32, 0.755], r: [0.025, 0.025, 0.025]}}
+  - {group: back, mat: ebony, box: {c: [0.09, 0.32, 0.72], half: [0.12, 0.03, 0.025]}, rot: [-25, 0, 0]}
+  - {group: back, mat: ebony, cone: {a: [0.21, 0.32, 0.68], b: [0.21, 0.32, 0.74], r1: 0.035, r2: 0.02}}
+  - {group: back, mat: gold, ellipsoid: {c: [0.21, 0.32, 0.755], r: [0.025, 0.025, 0.025]}}
+  - {group: back, mat: gold, ellipsoid: {c: [0, 0.32, 0.77], r: [0.025, 0.025, 0.025]}}

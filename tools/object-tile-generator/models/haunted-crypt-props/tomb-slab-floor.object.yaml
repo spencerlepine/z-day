@@ -1,0 +1,33 @@
+# A floor tomb slab (2x1): a limestone ledger stone set flush into the crypt floor over a burial, a
+# carved border round its face and a robed effigy in low relief — head west, hands joined on the
+# breast — and a small cross at the head. Walked over (`box: null`).
+name: tomb-slab-floor
+description: A limestone ledger slab set in the floor, a robed effigy carved on it in low relief. Walkable.
+cells: [2, 1]
+foot: [16, 15]
+box: null
+shadow: null
+seed: 1
+render: {margin: 1, depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.4, threshold: 0.3}}
+
+materials:
+  slab:   {ramp: crypt-limestone, bands: [-0.3, 0.15, 0.6]}
+  relief: {ramp: crypt-limestone, bands: [-0.3, 0.3, 0.75], priority: 2}
+  carve:  {ramp: crypt-limestone, bands: [0.8, 1.1, 1.4], priority: 3}
+  hollow: {ramp: haunted-crypt-hole, bands: [-0.3, 0.3], priority: 1}
+
+groups:
+  slab: {k: 0.0}
+  relief: {k: 0.02, join: 0.0}
+
+parts:
+  # the slab, set flush into the floor, a carved border round its face
+  - {group: slab, mat: slab, box: {c: [0, 0.32, 0.02], half: [0.92, 0.27, 0.02], radius: 0.01}, regions: [{where: (z > 0.03) & ((abs(abs(x) - 0.82) < 0.018) & (abs(y - 0.320) < 0.21) | (abs(abs(y - 0.320) - 0.21) < 0.018) & (abs(x) < 0.82)), mat: carve}]}
+  # the effigy in low relief: a robed figure, head west, hands joined on the breast
+  - {group: relief, mat: relief, ellipsoid: {c: [-0.6, 0.32, 0.04], r: [0.085, 0.08, 0.05]}}
+  - {group: relief, mat: relief, cone: {a: [-0.48, 0.32, 0.04], b: [0.45, 0.32, 0.04], r1: 0.13, r2: 0.08}}
+  - {group: relief, mat: relief, ellipsoid: {c: [-0.28, 0.32, 0.08], r: [0.06, 0.035, 0.035]}}
+  - {group: relief, mat: relief, ellipsoid: {c: [0.6, 0.32, 0.04], r: [0.08, 0.1, 0.04]}}
+  # a carved cross at the head
+  - {group: slab, mat: carve, box: {c: [-0.76, 0.32, 0.04], half: [0.015, 0.07, 0.004]}}
+  - {group: slab, mat: carve, box: {c: [-0.76, 0.34, 0.04], half: [0.04, 0.012, 0.004]}}

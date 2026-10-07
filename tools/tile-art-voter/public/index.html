@@ -53,7 +53,7 @@ function makeCard(item) {
   el.innerHTML = `<h2></h2><div class="sprites"></div><div class="row"><button class="no">Disapprove</button><button class="yes">Approve</button></div>`;
   el.querySelector('h2').textContent = item.itemTitle;
   const sprites = el.querySelector('.sprites');
-  for (const { file, scale } of item.images) {
+  for (const { file, scale, crop } of item.images) {
     const src = `/sprites/${tool}/${file.split('/').map(encodeURIComponent).join('/')}`;
     const link = document.createElement('a');
     link.href = src;
@@ -61,6 +61,10 @@ function makeCard(item) {
     link.title = file;
     const img = new Image();
     img.onload = () => { img.style.width = img.naturalWidth * scale + 'px'; };
+    if (crop) {
+      link.style.cssText = `display:block;overflow:hidden;flex:none;width:${crop.w * scale}px;height:${crop.h * scale}px`;
+      img.style.maxWidth = 'none';
+    }
     img.src = src;
     link.appendChild(img);
     sprites.appendChild(link);

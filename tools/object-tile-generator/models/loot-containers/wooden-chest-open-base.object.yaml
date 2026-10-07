@@ -1,0 +1,58 @@
+# Lootable wooden chest (`wooden_chest`), broken open: include source for the four
+# wooden-chest-open-<facing> frames; not listed in a sheet itself. Faces south (turn 0).
+# The lid flung back on its hinges, leaning past upright behind the body with its iron straps
+# and the torn-off hasp still on it; the dark empty well shows, a few tarnished brass coins
+# left in a corner. The brass lock plate hangs on the front, sprung. Same materials as
+# wooden-chest-closed-base; centred on the pivot (0, 0.36) like it.
+name: wooden-chest-open-base
+description: A small dark-oak chest bound in black iron, its lock sprung and lid flung back; nearly empty.
+cells: [1, 1]
+foot: [8, 15]
+box: [14, 12]
+shadow: {rx: 6, ry: 1.5, dy: -1}
+seed: 1
+render: {margin: 2, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  wood:  {ramp: church-oak, bands: [-0.95, -0.6, 0.2]}
+  lid:   {ramp: church-oak, bands: [-0.8, -0.3, 0.3]}
+  iron:  {ramp: haunted-iron, bands: [-0.7, -0.2, 0.3], priority: 2}
+  well:  {ramp: haunted-iron, bands: [5, 6, 7], priority: 3}
+  brass: {ramp: church-brass, bands: [-0.4, 0.1, 0.55], priority: 4}
+  hole:  {ramp: haunted-iron, bands: [5, 6, 7], priority: 4}
+
+groups:
+  body: {k: 0.0}
+  lid: {k: 0.0, join: 0.0}
+  fit: {k: 0.0, join: 0.0}
+
+parts:
+  - name: body
+    group: body
+    mat: wood
+    box: {c: [0, 0.36, 0.11], half: [0.25, 0.16, 0.11], radius: 0.01}
+    regions:
+      - {where: "abs(abs(x) - 0.14) < 0.028", mat: iron}
+      - {where: "(abs(x) > 0.228) & (abs(y - 0.36) > 0.135)", mat: iron}
+      - {where: "z < 0.02", mat: iron}
+      - {where: "(abs(x) < 0.215) & (abs(y - 0.36) < 0.125) & (z > 0.03)", mat: well}
+  - {group: body, mat: wood, op: subtract, box: {c: [0, 0.36, 0.2], half: [0.215, 0.125, 0.16]}}
+  # a few tarnished coins left in the back-west corner of the well
+  - {group: fit, mat: brass, ellipsoid: {c: [-0.13, 0.42, 0.05], r: [0.045, 0.04, 0.02]}}
+  - {group: fit, mat: brass, ellipsoid: {c: [-0.07, 0.45, 0.04], r: [0.03, 0.03, 0.015]}}
+  # lid flung back on its hinges, leaning past upright, straps and torn hasp still on it
+  - name: lid
+    group: lid
+    mat: lid
+    rot: [18, 0, 0]
+    box: {c: [0, 0.6, 0.35], half: [0.265, 0.045, 0.15], radius: 0.03}
+    regions:
+      - {where: "abs(abs(x) - 0.14) < 0.028", mat: iron}
+  # sprung brass lock plate hanging on the front, keyhole dark
+  - name: lock
+    group: fit
+    mat: brass
+    rot: [12, 0, 0]
+    box: {c: [0, 0.19, 0.13], half: [0.05, 0.015, 0.055], radius: 0.006}
+    regions:
+      - {where: "(abs(x) < 0.014) & (abs(z - 0.12) < 0.025)", mat: hole}

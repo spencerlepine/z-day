@@ -1,0 +1,10 @@
+File: far-scrape.ogg
+
+Title:   "Metal & concrete.wav"
+Author:  deleted_user_2104797
+License: CC0 1.0 Universal (Public Domain Dedication)
+         https://creativecommons.org/publicdomain/zero/1.0/
+Source:  https://freesound.org/people/deleted_user_2104797/sounds/166118/
+Note:    opening 5.5 s, low-passed
+
+Changes: edited for Z-Day (trimmed, faded, level-adjusted) and converted to Ogg Vorbis, 44.1 kHz.

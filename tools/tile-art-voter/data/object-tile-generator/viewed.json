@@ -2088,7 +2088,7 @@
       }
     ],
     "viewed": true,
-    "spriteHash": "d26f93bcefb263286fe7bb939f8a0f0c45be832c"
+    "spriteHash": "1d0fc350b532856402fe4f5235d4157114fd4f98"
   },
   {
     "itemId": "burn-barrel-cold",
@@ -2802,7 +2802,7 @@
       }
     ],
     "viewed": true,
-    "spriteHash": "0d4d4b5df4e2e5626c695edb43291102216a6280"
+    "spriteHash": "f047cf9601b076fdbe6e4dbab4c656c8b44489a5"
   },
   {
     "itemId": "centrifuge",
@@ -8956,7 +8956,7 @@
       }
     ],
     "viewed": true,
-    "spriteHash": "41c353b624dc28863324644320a09bae7ab29c9d"
+    "spriteHash": "dc0335b4f0fde859af1815efc246eb40df5d1afe"
   },
   {
     "itemId": "lathe-horizontal",
@@ -19939,5 +19939,1531 @@
     ],
     "viewed": true,
     "spriteHash": "303f3633724584401c53a7d25acf7d28dba93360"
+  },
+  {
+    "itemId": "candle-cluster-floor",
+    "itemTitle": "candle-cluster-floor",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/candle-cluster-floor",
+    "images": [
+      {
+        "file": "candle-cluster-floor/candle-cluster-floor.png",
+        "scale": 4
+      },
+      {
+        "file": "candle-cluster-floor/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "79268d89c260c809b9a2a23e8d67d7dce71bb0d1"
+  },
+  {
+    "itemId": "candle-stand-out",
+    "itemTitle": "candle-stand-out",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/candle-stand-out",
+    "images": [
+      {
+        "file": "candle-stand-out/candle-stand-out.png",
+        "scale": 4
+      },
+      {
+        "file": "candle-stand-out/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "6da1a40a014d1eb48052965bcf7bb32f2d6c4324"
+  },
+  {
+    "itemId": "fir-tree-large-dead",
+    "itemTitle": "fir-tree-large-dead",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/fir-tree-large-dead",
+    "images": [
+      {
+        "file": "fir-tree-large-dead/fir-tree-large-dead.png",
+        "scale": 4
+      },
+      {
+        "file": "fir-tree-large-dead/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "3528bf23e4b9bbd213ff4ad42a6349a6cd070260"
+  },
+  {
+    "itemId": "forest",
+    "itemTitle": "forest",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/forest",
+    "images": [
+      {
+        "file": "forest/forest.png",
+        "scale": 4
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "b538c78b9a5a78202e2402a68e89a1880646efc7"
+  },
+  {
+    "itemId": "hemlock-tree-large-dead",
+    "itemTitle": "hemlock-tree-large-dead",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/hemlock-tree-large-dead",
+    "images": [
+      {
+        "file": "hemlock-tree-large-dead/hemlock-tree-large-dead.png",
+        "scale": 4
+      },
+      {
+        "file": "hemlock-tree-large-dead/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "09ebdc3b1f04543dec407a0b16ae8b022049a36f"
+  },
+  {
+    "itemId": "hemlock-tree-medium-dead",
+    "itemTitle": "hemlock-tree-medium-dead",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/hemlock-tree-medium-dead",
+    "images": [
+      {
+        "file": "hemlock-tree-medium-dead/hemlock-tree-medium-dead.png",
+        "scale": 4
+      },
+      {
+        "file": "hemlock-tree-medium-dead/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "bf71d945e791e3adc7f425383f1f7725888eec91"
+  },
+  {
+    "itemId": "hemlock-tree-small-dead",
+    "itemTitle": "hemlock-tree-small-dead",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/hemlock-tree-small-dead",
+    "images": [
+      {
+        "file": "hemlock-tree-small-dead/hemlock-tree-small-dead.png",
+        "scale": 4
+      },
+      {
+        "file": "hemlock-tree-small-dead/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "f1777b14ca8fca13073f5742e7ad14b5a73db162"
+  },
+  {
+    "itemId": "iron-candelabrum-tall",
+    "itemTitle": "iron-candelabrum-tall",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/iron-candelabrum-tall",
+    "images": [
+      {
+        "file": "iron-candelabrum-tall/iron-candelabrum-tall.png",
+        "scale": 4
+      },
+      {
+        "file": "iron-candelabrum-tall/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "e27bad29c64ab79225dee117460c435ae793c235"
+  },
+  {
+    "itemId": "knight-armor-mace",
+    "itemTitle": "knight-armor-mace",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/knight-armor-mace",
+    "images": [
+      {
+        "file": "knight-armor-mace/knight-armor-mace.png",
+        "scale": 4
+      },
+      {
+        "file": "knight-armor-mace/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "3cebf43be67f00740fdc32d0aaacbbcd4a353aef"
+  },
+  {
+    "itemId": "knight-armor-statue",
+    "itemTitle": "knight-armor-statue",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/knight-armor-statue",
+    "images": [
+      {
+        "file": "knight-armor-statue/knight-armor-statue.png",
+        "scale": 4
+      },
+      {
+        "file": "knight-armor-statue/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "a1a7d5f019cbc615f2886ebf7b5925af6f12a9ee"
+  },
+  {
+    "itemId": "knight-armor-toppled-horizontal",
+    "itemTitle": "knight-armor-toppled-horizontal",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/knight-armor-toppled-horizontal",
+    "images": [
+      {
+        "file": "knight-armor-toppled-horizontal/knight-armor-toppled-horizontal.png",
+        "scale": 4
+      },
+      {
+        "file": "knight-armor-toppled-horizontal/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "e43ecde9bb8d65a4aa21505f2f7afec09660d177"
+  },
+  {
+    "itemId": "oak-tree-large-dead",
+    "itemTitle": "oak-tree-large-dead",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/oak-tree-large-dead",
+    "images": [
+      {
+        "file": "oak-tree-large-dead/oak-tree-large-dead.png",
+        "scale": 4
+      },
+      {
+        "file": "oak-tree-large-dead/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "ed5b6ae31521f05621ad929ee2cadec16d8e1764"
+  },
+  {
+    "itemId": "skull-candle",
+    "itemTitle": "skull-candle",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/skull-candle",
+    "images": [
+      {
+        "file": "skull-candle/skull-candle.png",
+        "scale": 4
+      },
+      {
+        "file": "skull-candle/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "f9a0a0811dab1be155d6d94869415867b3dbfb6e"
+  },
+  {
+    "itemId": "stalagmite",
+    "itemTitle": "stalagmite",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/stalagmite",
+    "images": [
+      {
+        "file": "stalagmite/stalagmite.png",
+        "scale": 4
+      },
+      {
+        "file": "stalagmite/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "47027298eb708de7c7808dd7d6b1f72f499ce67f"
+  },
+  {
+    "itemId": "stalagmite-broken",
+    "itemTitle": "stalagmite-broken",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/stalagmite-broken",
+    "images": [
+      {
+        "file": "stalagmite-broken/stalagmite-broken.png",
+        "scale": 4
+      },
+      {
+        "file": "stalagmite-broken/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "5b101cac83ab984ac03bae033cfe682b8b780bb4"
+  },
+  {
+    "itemId": "stalagmite-cluster-horizontal",
+    "itemTitle": "stalagmite-cluster-horizontal",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/stalagmite-cluster-horizontal",
+    "images": [
+      {
+        "file": "stalagmite-cluster-horizontal/stalagmite-cluster-horizontal.png",
+        "scale": 4
+      },
+      {
+        "file": "stalagmite-cluster-horizontal/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "c908e496bcf527fb4b6e02a98d1c4bd17c201be1"
+  },
+  {
+    "itemId": "wooden-chest-closed-south",
+    "itemTitle": "wooden-chest-closed-south",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/wooden-chest-closed-south",
+    "images": [
+      {
+        "file": "wooden-chest-closed-south/wooden-chest-closed-south.png",
+        "scale": 4
+      },
+      {
+        "file": "wooden-chest-closed-south/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "77387247ed6b42e919d14d26f9a952324fa52d54"
+  },
+  {
+    "itemId": "wooden-chest-closed-north",
+    "itemTitle": "wooden-chest-closed-north",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/wooden-chest-closed-north",
+    "images": [
+      {
+        "file": "wooden-chest-closed-north/wooden-chest-closed-north.png",
+        "scale": 4
+      },
+      {
+        "file": "wooden-chest-closed-north/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "f5ee4b9411765df763aa3b7eb9f2c0a6ef23f897"
+  },
+  {
+    "itemId": "bone-strewn-rubble",
+    "itemTitle": "bone-strewn-rubble",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/bone-strewn-rubble",
+    "images": [
+      {
+        "file": "bone-strewn-rubble/bone-strewn-rubble.png",
+        "scale": 4
+      },
+      {
+        "file": "bone-strewn-rubble/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "109df1202924d99499664a44ecc4c09e7053d5fa"
+  },
+  {
+    "itemId": "chandelier-fallen",
+    "itemTitle": "chandelier-fallen",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/chandelier-fallen",
+    "images": [
+      {
+        "file": "chandelier-fallen/chandelier-fallen.png",
+        "scale": 4
+      },
+      {
+        "file": "chandelier-fallen/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "5c393593f0414f41eaf00984c7134f011b343a8c"
+  },
+  {
+    "itemId": "chandelier-lit",
+    "itemTitle": "chandelier-lit",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/chandelier-lit",
+    "images": [
+      {
+        "file": "chandelier-lit/chandelier-lit.png",
+        "scale": 4
+      },
+      {
+        "file": "chandelier-lit/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "9b9accb8e3fda950d0c73380e71af8785d6f0378"
+  },
+  {
+    "itemId": "jack-o-lantern",
+    "itemTitle": "jack-o-lantern",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/jack-o-lantern",
+    "images": [
+      {
+        "file": "jack-o-lantern/jack-o-lantern.png",
+        "scale": 4
+      },
+      {
+        "file": "jack-o-lantern/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "02d54b782cc5160778b3938ad168a428a741bd0e"
+  },
+  {
+    "itemId": "jack-o-lantern-rotten",
+    "itemTitle": "jack-o-lantern-rotten",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/jack-o-lantern-rotten",
+    "images": [
+      {
+        "file": "jack-o-lantern-rotten/jack-o-lantern-rotten.png",
+        "scale": 4
+      },
+      {
+        "file": "jack-o-lantern-rotten/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "bb72e97aa7a346947ed3aca7e2010affee1fb256"
+  },
+  {
+    "itemId": "pumpkin-pile",
+    "itemTitle": "pumpkin-pile",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/pumpkin-pile",
+    "images": [
+      {
+        "file": "pumpkin-pile/pumpkin-pile.png",
+        "scale": 4
+      },
+      {
+        "file": "pumpkin-pile/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "e5df3cf7a86bbd2dbece5a5925b5c2c8065517d2"
+  },
+  {
+    "itemId": "skull-on-rock",
+    "itemTitle": "skull-on-rock",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/skull-on-rock",
+    "images": [
+      {
+        "file": "skull-on-rock/skull-on-rock.png",
+        "scale": 4
+      },
+      {
+        "file": "skull-on-rock/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "d5a0525256bc7a44a437e26ea27050e23300a250"
+  },
+  {
+    "itemId": "skulls-in-dirt-variation-1",
+    "itemTitle": "skulls-in-dirt-variation-1",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/skulls-in-dirt-variation-1",
+    "images": [
+      {
+        "file": "skulls-in-dirt-variation-1/skulls-in-dirt-variation-1.png",
+        "scale": 4
+      },
+      {
+        "file": "skulls-in-dirt-variation-1/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "85137c90e7564295894eb8d25d93300effecf4c9"
+  },
+  {
+    "itemId": "skulls-in-dirt-variation-2",
+    "itemTitle": "skulls-in-dirt-variation-2",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/skulls-in-dirt-variation-2",
+    "images": [
+      {
+        "file": "skulls-in-dirt-variation-2/skulls-in-dirt-variation-2.png",
+        "scale": 4
+      },
+      {
+        "file": "skulls-in-dirt-variation-2/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "af666f46466811abdbd631aabb9ae95c83add2af"
+  },
+  {
+    "itemId": "skulls-in-dirt-variation-3",
+    "itemTitle": "skulls-in-dirt-variation-3",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/skulls-in-dirt-variation-3",
+    "images": [
+      {
+        "file": "skulls-in-dirt-variation-3/skulls-in-dirt-variation-3.png",
+        "scale": 4
+      },
+      {
+        "file": "skulls-in-dirt-variation-3/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "e4c56ca648b893ccacd87784fa5760bf7f99e6db"
+  },
+  {
+    "itemId": "wooden-chest-closed-east",
+    "itemTitle": "wooden-chest-closed-east",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/wooden-chest-closed-east",
+    "images": [
+      {
+        "file": "wooden-chest-closed-east/wooden-chest-closed-east.png",
+        "scale": 4
+      },
+      {
+        "file": "wooden-chest-closed-east/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "5d657d590eb9407860a717794db10dab9d72bcae"
+  },
+  {
+    "itemId": "wooden-chest-closed-west",
+    "itemTitle": "wooden-chest-closed-west",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/wooden-chest-closed-west",
+    "images": [
+      {
+        "file": "wooden-chest-closed-west/wooden-chest-closed-west.png",
+        "scale": 4
+      },
+      {
+        "file": "wooden-chest-closed-west/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "fbdac11ade1d519901ef6a7b53dd0b1c4a90a2ce"
+  },
+  {
+    "itemId": "wooden-chest-open-east",
+    "itemTitle": "wooden-chest-open-east",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/wooden-chest-open-east",
+    "images": [
+      {
+        "file": "wooden-chest-open-east/wooden-chest-open-east.png",
+        "scale": 4
+      },
+      {
+        "file": "wooden-chest-open-east/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "9fffb56fe19736dfcd5c97cb8a3ddbac5adc2458"
+  },
+  {
+    "itemId": "wooden-chest-open-north",
+    "itemTitle": "wooden-chest-open-north",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/wooden-chest-open-north",
+    "images": [
+      {
+        "file": "wooden-chest-open-north/wooden-chest-open-north.png",
+        "scale": 4
+      },
+      {
+        "file": "wooden-chest-open-north/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "19af9bf00910d65b0f371dbf3a50804f794c2e63"
+  },
+  {
+    "itemId": "wooden-chest-open-south",
+    "itemTitle": "wooden-chest-open-south",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/wooden-chest-open-south",
+    "images": [
+      {
+        "file": "wooden-chest-open-south/wooden-chest-open-south.png",
+        "scale": 4
+      },
+      {
+        "file": "wooden-chest-open-south/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "5845e4b2bfee3a96d71f2b8839451e1e4d7fdb30"
+  },
+  {
+    "itemId": "wooden-chest-open-west",
+    "itemTitle": "wooden-chest-open-west",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/wooden-chest-open-west",
+    "images": [
+      {
+        "file": "wooden-chest-open-west/wooden-chest-open-west.png",
+        "scale": 4
+      },
+      {
+        "file": "wooden-chest-open-west/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "471adfa5b640757649af1eb55ad4c21da10c70b0"
+  },
+  {
+    "itemId": "coffin-stack",
+    "itemTitle": "coffin-stack",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/coffin-stack",
+    "images": [
+      {
+        "file": "coffin-stack/coffin-stack.png",
+        "scale": 4
+      },
+      {
+        "file": "coffin-stack/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "22eb89545fb994690911297b63ddbbbbc5215068"
+  },
+  {
+    "itemId": "wooden-coffin-broken-horizontal",
+    "itemTitle": "wooden-coffin-broken-horizontal",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/wooden-coffin-broken-horizontal",
+    "images": [
+      {
+        "file": "wooden-coffin-broken-horizontal/wooden-coffin-broken-horizontal.png",
+        "scale": 4
+      },
+      {
+        "file": "wooden-coffin-broken-horizontal/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "5f2dfb7077a94f32f437aa6ba14ec1adb4efad54"
+  },
+  {
+    "itemId": "wooden-coffin-horizontal",
+    "itemTitle": "wooden-coffin-horizontal",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/wooden-coffin-horizontal",
+    "images": [
+      {
+        "file": "wooden-coffin-horizontal/wooden-coffin-horizontal.png",
+        "scale": 4
+      },
+      {
+        "file": "wooden-coffin-horizontal/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "dd1954ca56e3766871703fe99fc7b986f03d91eb"
+  },
+  {
+    "itemId": "bone-altar-horizontal",
+    "itemTitle": "bone-altar-horizontal",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/bone-altar-horizontal",
+    "images": [
+      {
+        "file": "bone-altar-horizontal/bone-altar-horizontal.png",
+        "scale": 4
+      },
+      {
+        "file": "bone-altar-horizontal/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "9e3127f33f579a64a4e357b80da5d2cb5c33055e"
+  },
+  {
+    "itemId": "bone-pile",
+    "itemTitle": "bone-pile",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/bone-pile",
+    "images": [
+      {
+        "file": "bone-pile/bone-pile.png",
+        "scale": 4
+      },
+      {
+        "file": "bone-pile/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "36051bb39e7fce8ea3816f52b3ba7c3b61598dde"
+  },
+  {
+    "itemId": "bone-pile-large",
+    "itemTitle": "bone-pile-large",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/bone-pile-large",
+    "images": [
+      {
+        "file": "bone-pile-large/bone-pile-large.png",
+        "scale": 4
+      },
+      {
+        "file": "bone-pile-large/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "a1058deac03cb5813f88a31535d0432632e887f8"
+  },
+  {
+    "itemId": "bone-throne",
+    "itemTitle": "bone-throne",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/bone-throne",
+    "images": [
+      {
+        "file": "bone-throne/bone-throne.png",
+        "scale": 4
+      },
+      {
+        "file": "bone-throne/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "89ac8cf105f948c1f16f6b22281162a62521e8b0"
+  },
+  {
+    "itemId": "candle-niche-rock",
+    "itemTitle": "candle-niche-rock",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/candle-niche-rock",
+    "images": [
+      {
+        "file": "candle-niche-rock/candle-niche-rock.png",
+        "scale": 4
+      },
+      {
+        "file": "candle-niche-rock/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "51049e7dce5890d725bae99d770d1ef706be522f"
+  },
+  {
+    "itemId": "cave-mushroom-glow",
+    "itemTitle": "cave-mushroom-glow",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/cave-mushroom-glow",
+    "images": [
+      {
+        "file": "cave-mushroom-glow/cave-mushroom-glow.png",
+        "scale": 4
+      },
+      {
+        "file": "cave-mushroom-glow/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "5e15e28ca8eb76fcc514d821aaacf0f245b1c6f7"
+  },
+  {
+    "itemId": "gargoyle-statue",
+    "itemTitle": "gargoyle-statue",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/gargoyle-statue",
+    "images": [
+      {
+        "file": "gargoyle-statue/gargoyle-statue.png",
+        "scale": 4
+      },
+      {
+        "file": "gargoyle-statue/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "c1b024a20bfd3bc656337ed75941b1cd9e6e727a"
+  },
+  {
+    "itemId": "gothic-bookcase",
+    "itemTitle": "gothic-bookcase",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/gothic-bookcase",
+    "images": [
+      {
+        "file": "gothic-bookcase/gothic-bookcase.png",
+        "scale": 4
+      },
+      {
+        "file": "gothic-bookcase/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "93100c2adb51dab1bf48691cd55e360f70111260"
+  },
+  {
+    "itemId": "gothic-bookcase-toppled",
+    "itemTitle": "gothic-bookcase-toppled",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/gothic-bookcase-toppled",
+    "images": [
+      {
+        "file": "gothic-bookcase-toppled/gothic-bookcase-toppled.png",
+        "scale": 4
+      },
+      {
+        "file": "gothic-bookcase-toppled/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "9c4bccb7e94a769853d4be8c54d7bf436b89b036"
+  },
+  {
+    "itemId": "grandfather-clock",
+    "itemTitle": "grandfather-clock",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/grandfather-clock",
+    "images": [
+      {
+        "file": "grandfather-clock/grandfather-clock.png",
+        "scale": 4
+      },
+      {
+        "file": "grandfather-clock/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "3c036940b880bcc24940b2b70ec94094acad5341"
+  },
+  {
+    "itemId": "hooded-saint-statue",
+    "itemTitle": "hooded-saint-statue",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/hooded-saint-statue",
+    "images": [
+      {
+        "file": "hooded-saint-statue/hooded-saint-statue.png",
+        "scale": 4
+      },
+      {
+        "file": "hooded-saint-statue/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "5f7b24688e4233bc4105f6bc878fe1577a23d7e3"
+  },
+  {
+    "itemId": "mine-cart-bones-horizontal",
+    "itemTitle": "mine-cart-bones-horizontal",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/mine-cart-bones-horizontal",
+    "images": [
+      {
+        "file": "mine-cart-bones-horizontal/mine-cart-bones-horizontal.png",
+        "scale": 4
+      },
+      {
+        "file": "mine-cart-bones-horizontal/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "564b2cfc66c9825603eb85caa79ea1e2cd27bab8"
+  },
+  {
+    "itemId": "ore-chute-wreck",
+    "itemTitle": "ore-chute-wreck",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/ore-chute-wreck",
+    "images": [
+      {
+        "file": "ore-chute-wreck/ore-chute-wreck.png",
+        "scale": 4
+      },
+      {
+        "file": "ore-chute-wreck/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "51e95df9fa08bf3b779e295bbb2aca3481ef1c7c"
+  },
+  {
+    "itemId": "ossuary-pillar",
+    "itemTitle": "ossuary-pillar",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/ossuary-pillar",
+    "images": [
+      {
+        "file": "ossuary-pillar/ossuary-pillar.png",
+        "scale": 4
+      },
+      {
+        "file": "ossuary-pillar/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "5d928d315eabc1239857634dddcd4a87de56959e"
+  },
+  {
+    "itemId": "ritual-bowl",
+    "itemTitle": "ritual-bowl",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/ritual-bowl",
+    "images": [
+      {
+        "file": "ritual-bowl/ritual-bowl.png",
+        "scale": 4
+      },
+      {
+        "file": "ritual-bowl/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "83b9c375ca9f5a0b2843a85148fa754b9d7fe139"
+  },
+  {
+    "itemId": "rope-ladder-coil",
+    "itemTitle": "rope-ladder-coil",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/rope-ladder-coil",
+    "images": [
+      {
+        "file": "rope-ladder-coil/rope-ladder-coil.png",
+        "scale": 4
+      },
+      {
+        "file": "rope-ladder-coil/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "e0a8af2c2adb0913f1717251948d61f878c35a19"
+  },
+  {
+    "itemId": "scattered-skulls",
+    "itemTitle": "scattered-skulls",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/scattered-skulls",
+    "images": [
+      {
+        "file": "scattered-skulls/scattered-skulls.png",
+        "scale": 4
+      },
+      {
+        "file": "scattered-skulls/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "6f600ed043762b784bb829b842d8ef7863b6b157"
+  },
+  {
+    "itemId": "skull-candle-cluster",
+    "itemTitle": "skull-candle-cluster",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/skull-candle-cluster",
+    "images": [
+      {
+        "file": "skull-candle-cluster/skull-candle-cluster.png",
+        "scale": 4
+      },
+      {
+        "file": "skull-candle-cluster/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "1082a359872ffb06128017985c6a41da41ebd1b0"
+  },
+  {
+    "itemId": "skull-pile",
+    "itemTitle": "skull-pile",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/skull-pile",
+    "images": [
+      {
+        "file": "skull-pile/skull-pile.png",
+        "scale": 4
+      },
+      {
+        "file": "skull-pile/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "df1350d0514665dd6195a77576c4bbc4930d37ee"
+  },
+  {
+    "itemId": "skull-pyramid",
+    "itemTitle": "skull-pyramid",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/skull-pyramid",
+    "images": [
+      {
+        "file": "skull-pyramid/skull-pyramid.png",
+        "scale": 4
+      },
+      {
+        "file": "skull-pyramid/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "4d5a9ad99e856cdfb06bf0ec9f898f6383714afd"
+  },
+  {
+    "itemId": "timber-crib",
+    "itemTitle": "timber-crib",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/timber-crib",
+    "images": [
+      {
+        "file": "timber-crib/timber-crib.png",
+        "scale": 4
+      },
+      {
+        "file": "timber-crib/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "522146d8d36ed409c5a60c20ed59c21d3d950203"
+  },
+  {
+    "itemId": "timber-prop-collapsed-horizontal",
+    "itemTitle": "timber-prop-collapsed-horizontal",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/timber-prop-collapsed-horizontal",
+    "images": [
+      {
+        "file": "timber-prop-collapsed-horizontal/timber-prop-collapsed-horizontal.png",
+        "scale": 4
+      },
+      {
+        "file": "timber-prop-collapsed-horizontal/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "31155953b376e3af5df63d6c655bd6cf5932d9cd"
+  },
+  {
+    "itemId": "wax-effigy",
+    "itemTitle": "wax-effigy",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/wax-effigy",
+    "images": [
+      {
+        "file": "wax-effigy/wax-effigy.png",
+        "scale": 4
+      },
+      {
+        "file": "wax-effigy/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "0b6ae490befd5ed2f9cf19519eec76df2c5b21ad"
+  },
+  {
+    "itemId": "wax-pillar-cave",
+    "itemTitle": "wax-pillar-cave",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/wax-pillar-cave",
+    "images": [
+      {
+        "file": "wax-pillar-cave/wax-pillar-cave.png",
+        "scale": 4
+      },
+      {
+        "file": "wax-pillar-cave/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "78eb650fea71abd76a54cccaa26941893e6f4245"
+  },
+  {
+    "itemId": "webbed-corpse-horizontal",
+    "itemTitle": "webbed-corpse-horizontal",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/webbed-corpse-horizontal",
+    "images": [
+      {
+        "file": "webbed-corpse-horizontal/webbed-corpse-horizontal.png",
+        "scale": 4
+      },
+      {
+        "file": "webbed-corpse-horizontal/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "bfbaca09855537c9f59d36ded8a3aa2b22461af1"
+  },
+  {
+    "itemId": "weeping-angel-statue",
+    "itemTitle": "weeping-angel-statue",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/weeping-angel-statue",
+    "images": [
+      {
+        "file": "weeping-angel-statue/weeping-angel-statue.png",
+        "scale": 4
+      },
+      {
+        "file": "weeping-angel-statue/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "74e0ca28e9a89cdcfde9b28a46c2e9d687704f36"
+  },
+  {
+    "itemId": "wick-altar",
+    "itemTitle": "wick-altar",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/wick-altar",
+    "images": [
+      {
+        "file": "wick-altar/wick-altar.png",
+        "scale": 4
+      },
+      {
+        "file": "wick-altar/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "dab6c3c3aa24d96aab015e5b7a1e0bb6a9264207"
+  },
+  {
+    "itemId": "wooden-coffin-open-horizontal",
+    "itemTitle": "wooden-coffin-open-horizontal",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/wooden-coffin-open-horizontal",
+    "images": [
+      {
+        "file": "wooden-coffin-open-horizontal/wooden-coffin-open-horizontal.png",
+        "scale": 4
+      },
+      {
+        "file": "wooden-coffin-open-horizontal/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "9bd5d2043a3845cecbe603a28685bdaa5ec2501a"
+  },
+  {
+    "itemId": "wooden-coffin-open-vertical",
+    "itemTitle": "wooden-coffin-open-vertical",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/wooden-coffin-open-vertical",
+    "images": [
+      {
+        "file": "wooden-coffin-open-vertical/wooden-coffin-open-vertical.png",
+        "scale": 4
+      },
+      {
+        "file": "wooden-coffin-open-vertical/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "1c3d696247098537e18ee1f7d8fec4b4da1e9295"
+  },
+  {
+    "itemId": "wooden-coffin-vertical",
+    "itemTitle": "wooden-coffin-vertical",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/wooden-coffin-vertical",
+    "images": [
+      {
+        "file": "wooden-coffin-vertical/wooden-coffin-vertical.png",
+        "scale": 4
+      },
+      {
+        "file": "wooden-coffin-vertical/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "1d3ac37cf99fba34898a5b0047dbf169b124f032"
+  },
+  {
+    "itemId": "crypt-gate-iron",
+    "itemTitle": "crypt-gate-iron",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/crypt-gate-iron",
+    "images": [
+      {
+        "file": "crypt-gate-iron/crypt-gate-iron.png",
+        "scale": 4
+      },
+      {
+        "file": "crypt-gate-iron/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "068371e3ba1f9480867cddeaca8b2cf0c77ec10c"
+  },
+  {
+    "itemId": "hanging-cage",
+    "itemTitle": "hanging-cage",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/hanging-cage",
+    "images": [
+      {
+        "file": "hanging-cage/hanging-cage.png",
+        "scale": 4
+      },
+      {
+        "file": "hanging-cage/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "68e44e92640b9a0f075ab950028becace1d66bd2"
+  },
+  {
+    "itemId": "iron-maiden",
+    "itemTitle": "iron-maiden",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/iron-maiden",
+    "images": [
+      {
+        "file": "iron-maiden/iron-maiden.png",
+        "scale": 4
+      },
+      {
+        "file": "iron-maiden/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "05d045cff4f94047dc013c7349e50cbdbe2fd99d"
+  },
+  {
+    "itemId": "iron-maiden-open",
+    "itemTitle": "iron-maiden-open",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/iron-maiden-open",
+    "images": [
+      {
+        "file": "iron-maiden-open/iron-maiden-open.png",
+        "scale": 4
+      },
+      {
+        "file": "iron-maiden-open/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "301a4081ffcaa391eb5f26ea4bf0c39abf6e6054"
+  },
+  {
+    "itemId": "stocks",
+    "itemTitle": "stocks",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/stocks",
+    "images": [
+      {
+        "file": "stocks/stocks.png",
+        "scale": 4
+      },
+      {
+        "file": "stocks/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "06233565ba2bae44c54480b472795858351ccf7d"
+  },
+  {
+    "itemId": "torture-rack-horizontal",
+    "itemTitle": "torture-rack-horizontal",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/torture-rack-horizontal",
+    "images": [
+      {
+        "file": "torture-rack-horizontal/torture-rack-horizontal.png",
+        "scale": 4
+      },
+      {
+        "file": "torture-rack-horizontal/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "819bea6b84e4e19ead9a1c4ceb6f961ed60df69a"
+  },
+  {
+    "itemId": "harpsichord",
+    "itemTitle": "harpsichord",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/harpsichord",
+    "images": [
+      {
+        "file": "harpsichord/harpsichord.png",
+        "scale": 4
+      },
+      {
+        "file": "harpsichord/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "f1db83932560b848a36ccffe1bc0ba6153efbb49"
+  },
+  {
+    "itemId": "banquet-table-horizontal",
+    "itemTitle": "banquet-table-horizontal",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/banquet-table-horizontal",
+    "images": [
+      {
+        "file": "banquet-table-horizontal/banquet-table-horizontal.png",
+        "scale": 4
+      },
+      {
+        "file": "banquet-table-horizontal/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "85ea64585e223b8cd298a9e756c084c4bdca2f73"
+  },
+  {
+    "itemId": "banquet-table-overturned",
+    "itemTitle": "banquet-table-overturned",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/banquet-table-overturned",
+    "images": [
+      {
+        "file": "banquet-table-overturned/banquet-table-overturned.png",
+        "scale": 4
+      },
+      {
+        "file": "banquet-table-overturned/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "07762be35645eb24a98e663275d070fd6d2a37e4"
+  },
+  {
+    "itemId": "gothic-armchair",
+    "itemTitle": "gothic-armchair",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/gothic-armchair",
+    "images": [
+      {
+        "file": "gothic-armchair/gothic-armchair.png",
+        "scale": 4
+      },
+      {
+        "file": "gothic-armchair/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "781f71a181d1ca4b27405da6c5185dcbf5e4d093"
+  },
+  {
+    "itemId": "gothic-armchair-torn",
+    "itemTitle": "gothic-armchair-torn",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/gothic-armchair-torn",
+    "images": [
+      {
+        "file": "gothic-armchair-torn/gothic-armchair-torn.png",
+        "scale": 4
+      },
+      {
+        "file": "gothic-armchair-torn/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "7e7be5d1f236474fa969c1be936a2ade5f9557f7"
+  },
+  {
+    "itemId": "harpsichord-smashed",
+    "itemTitle": "harpsichord-smashed",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/harpsichord-smashed",
+    "images": [
+      {
+        "file": "harpsichord-smashed/harpsichord-smashed.png",
+        "scale": 4
+      },
+      {
+        "file": "harpsichord-smashed/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "c674b528297248ee8b7c2d8abc5ead5a7e41dcf2"
+  },
+  {
+    "itemId": "portrait-easel",
+    "itemTitle": "portrait-easel",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/portrait-easel",
+    "images": [
+      {
+        "file": "portrait-easel/portrait-easel.png",
+        "scale": 4
+      },
+      {
+        "file": "portrait-easel/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "8e47b5b84fd5ac4450890311391f25d50289e57e"
+  },
+  {
+    "itemId": "reliquary-chest",
+    "itemTitle": "reliquary-chest",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/reliquary-chest",
+    "images": [
+      {
+        "file": "reliquary-chest/reliquary-chest.png",
+        "scale": 4
+      },
+      {
+        "file": "reliquary-chest/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "82f77dd2e939c6a93bcf0ffe4325deefdb9fc1ba"
+  },
+  {
+    "itemId": "rusted-chains-floor",
+    "itemTitle": "rusted-chains-floor",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/rusted-chains-floor",
+    "images": [
+      {
+        "file": "rusted-chains-floor/rusted-chains-floor.png",
+        "scale": 4
+      },
+      {
+        "file": "rusted-chains-floor/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "7f89763a64fa67752e88ae0be3eeef7a6f9d9e77"
+  },
+  {
+    "itemId": "tomb-slab-broken",
+    "itemTitle": "tomb-slab-broken",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/tomb-slab-broken",
+    "images": [
+      {
+        "file": "tomb-slab-broken/tomb-slab-broken.png",
+        "scale": 4
+      },
+      {
+        "file": "tomb-slab-broken/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "b9e59ac38d9e60e43d7ba9466a9987cc14d521fc"
+  },
+  {
+    "itemId": "tomb-slab-floor",
+    "itemTitle": "tomb-slab-floor",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/tomb-slab-floor",
+    "images": [
+      {
+        "file": "tomb-slab-floor/tomb-slab-floor.png",
+        "scale": 4
+      },
+      {
+        "file": "tomb-slab-floor/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "33829428767b9fa70b8cbba661a0cacc6d577360"
+  },
+  {
+    "itemId": "coffin-on-bier",
+    "itemTitle": "coffin-on-bier",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/coffin-on-bier",
+    "images": [
+      {
+        "file": "coffin-on-bier/coffin-on-bier.png",
+        "scale": 4
+      },
+      {
+        "file": "coffin-on-bier/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": false,
+    "spriteHash": "0b2d619828dc190ae547e3193dfa906c8fb7e91f"
+  },
+  {
+    "itemId": "coffin-on-bier-open",
+    "itemTitle": "coffin-on-bier-open",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/coffin-on-bier-open",
+    "images": [
+      {
+        "file": "coffin-on-bier-open/coffin-on-bier-open.png",
+        "scale": 4
+      },
+      {
+        "file": "coffin-on-bier-open/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": false,
+    "spriteHash": "0dae7fa22b2fe1443b7edacb3da9a480c6eeaea4"
+  },
+  {
+    "itemId": "hanging-censer-stand",
+    "itemTitle": "hanging-censer-stand",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/hanging-censer-stand",
+    "images": [
+      {
+        "file": "hanging-censer-stand/hanging-censer-stand.png",
+        "scale": 4
+      },
+      {
+        "file": "hanging-censer-stand/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": false,
+    "spriteHash": "cf52038891f1518600ce3ec50a24d95529bcbedc"
+  },
+  {
+    "itemId": "ritual-candle-circle",
+    "itemTitle": "ritual-candle-circle",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/ritual-candle-circle",
+    "images": [
+      {
+        "file": "ritual-candle-circle/ritual-candle-circle.png",
+        "scale": 4
+      },
+      {
+        "file": "ritual-candle-circle/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": false,
+    "spriteHash": "02fc1ae4ca02ffe0eaa349761a4b0a9eb35db4ad"
+  },
+  {
+    "itemId": "wax-drowned-pew",
+    "itemTitle": "wax-drowned-pew",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/wax-drowned-pew",
+    "images": [
+      {
+        "file": "wax-drowned-pew/wax-drowned-pew.png",
+        "scale": 4
+      },
+      {
+        "file": "wax-drowned-pew/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": false,
+    "spriteHash": "d824dc7d4911b17974a8b1a3f9c100fba6fb16e3"
+  },
+  {
+    "itemId": "wick-shrine",
+    "itemTitle": "wick-shrine",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/wick-shrine",
+    "images": [
+      {
+        "file": "wick-shrine/wick-shrine.png",
+        "scale": 4
+      },
+      {
+        "file": "wick-shrine/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": false,
+    "spriteHash": "2933c79601cbec3496101b13ae97c1fa547384c4"
   }
 ]

@@ -1,1 +1,7 @@
-[]
+[
+  {
+    "itemTitle": "bunker-infested",
+    "itemId": "bunker-infested",
+    "artGeneratorFilePath": "tools/interior-wall-generator/output/16x16-indoor-rooms-bunker-infested.png"
+  }
+]

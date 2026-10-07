@@ -1,0 +1,10 @@
+File: bones-settle.ogg
+
+Title:   "Falling Bones.wav"
+Author:  spookymodem
+License: CC0 1.0 Universal (Public Domain Dedication)
+         https://creativecommons.org/publicdomain/zero/1.0/
+Source:  https://freesound.org/people/spookymodem/sounds/202091/
+Note:    low-passed with a short echo for distance
+
+Changes: edited for Z-Day (trimmed, faded, level-adjusted) and converted to Ogg Vorbis, 44.1 kHz.

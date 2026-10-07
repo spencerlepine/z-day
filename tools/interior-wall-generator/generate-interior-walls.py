@@ -41,7 +41,9 @@ FIRSTGIDS = {'drywall': 60001, 'wood-panel': 61001, 'cinderblock': 62001, 'concr
              'concrete-shelled': 609001, 'concrete-scorched': 614001,
              'bunker-steel': 611001, 'bunker-concrete': 612001,
              'mine-rock': 617001, 'duct-steel': 623001, 'tunnel-rock': 621001,
-             'sewer-brick-arch': 631001, 'bunker-infested': 641001}
+             'sewer-brick-arch': 631001, 'bunker-infested': 641001,
+             'gothic-stone': 642001, 'haunted-wallpaper': 643001, 'crypt-stone': 644001,
+             'ossuary-bone': 645001}
 
 # Decor overflow: the first 100 decor tiles sit at 100-199 (rows 10-19); the next 100 at 300-399
 # (rows 30-39), after the weathered rows, so no shipped gid moves; past 399 they run on (rows 40+) up

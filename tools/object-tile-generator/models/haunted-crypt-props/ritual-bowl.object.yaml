@@ -1,0 +1,42 @@
+# A ritual bowl (1x1): the Wick's blood brazier — a wide black iron basin brimming with blood on three
+# splayed claw-footed legs, a dish of glowing coals slung under it keeping it warm, blood run over
+# the lip. Coals are static art. Collides on its legs.
+name: ritual-bowl
+description: A black iron basin of blood on three claw-footed legs, glowing coals under it.
+cells: [1, 1]
+foot: [8, 14]
+box: [8, 4]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  iron:  {ramp: haunted-iron, bands: [-0.3, 0.2, 0.6]}
+  rust:  {ramp: haunted-crypt-rust, bands: [-0.3, 0.15, 0.6], priority: 2}
+  blood: {ramp: haunted-crypt-blood, bands: [-0.6, 0.3], priority: 3}
+  ember: {ramp: haunted-crypt-ember, bands: [-0.5, 0.3], priority: 4}
+  drip:  {ramp: haunted-oxblood, bands: [-0.3, 0.15, 0.6], priority: 3}
+
+groups:
+  legs: {k: 0.0}
+  coals: {k: 0.0, join: 0.0}
+  bowl: {k: 0.01, join: 0.0}
+  blood: {k: 0.0, join: 0.0}
+
+parts:
+  # three splayed iron legs on claw feet
+  - {group: legs, mat: iron, cone: {a: [0.0, 0.08, 0.03], b: [0.0, 0.21, 0.34], r1: 0.03, r2: 0.03}}
+  - {group: legs, mat: iron, ellipsoid: {c: [0.0, 0.08, 0.03], r: [0.045, 0.045, 0.03]}}
+  - {group: legs, mat: iron, cone: {a: [0.26, 0.41, 0.03], b: [0.104, 0.345, 0.34], r1: 0.03, r2: 0.03}}
+  - {group: legs, mat: iron, ellipsoid: {c: [0.26, 0.41, 0.03], r: [0.045, 0.045, 0.03]}}
+  - {group: legs, mat: iron, cone: {a: [-0.26, 0.41, 0.03], b: [-0.104, 0.345, 0.34], r1: 0.03, r2: 0.03}}
+  - {group: legs, mat: iron, ellipsoid: {c: [-0.26, 0.41, 0.03], r: [0.045, 0.045, 0.03]}}
+  # a dish of glowing coals slung between the legs
+  - {group: legs, mat: iron, ellipsoid: {c: [0, 0.3, 0.17], r: [0.13, 0.11, 0.035]}}
+  - {group: coals, mat: ember, ellipsoid: {c: [0, 0.3, 0.2], r: [0.1, 0.085, 0.02]}, noise: {amp: 0.01, freq: 20}}
+  # the bowl: a wide iron basin brimming with blood
+  - {group: bowl, mat: iron, ellipsoid: {c: [0, 0.3, 0.4], r: [0.27, 0.22, 0.09]}, regions: [{where: (z < 0.38) & (np.sin(x * 40 + y * 30) > 0.6), mat: rust}]}
+  - {group: bowl, mat: iron, op: subtract, ellipsoid: {c: [0, 0.3, 0.5], r: [0.24, 0.19, 0.06]}}
+  - {group: blood, mat: blood, ellipsoid: {c: [0, 0.3, 0.475], r: [0.235, 0.185, 0.012]}}
+  - {group: blood, mat: drip, ellipsoid: {c: [-0.12, 0.13, 0.4], r: [0.025, 0.02, 0.06]}}
+  - {group: blood, mat: drip, ellipsoid: {c: [0.1, 0.12, 0.38], r: [0.02, 0.02, 0.05]}}

@@ -1,0 +1,47 @@
+# Weeping angel statue (1x2): a weathered grey marble angel on a charcoal plinth, robe falling in
+# folds, head bowed into both hands, black weeping streaks run down under its fingers, tall feathered
+# wings folded up behind it with their tips over its head. Solid; same foot and box as knight-armor-statue.
+name: weeping-angel-statue
+description: A grey marble angel on a plinth, face hidden in its hands, wings folded tall behind it.
+cells: [1, 2]
+foot: [8, 29]
+box: [10, 5]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  stone:      {ramp: haunted-stone, bands: [-0.3, 0.15, 0.6]}
+  marble:     {ramp: haunted-l0-marble, bands: [-0.4, 0.05, 0.5]}
+  fold:       {ramp: haunted-l0-marble, bands: [0.1, 0.6, 1.1], priority: 2}
+  wingmarble: {ramp: haunted-l0-marble, bands: [-0.2, 0.2, 0.6]}
+  stain:      {ramp: haunted-stone, bands: [0, 0.6, 1.2], priority: 3}
+
+groups:
+  base: {k: 0}
+  wing: {k: 0, join: 0}
+  body: {k: 0.03, join: 0}
+  head: {k: 0, join: 0}
+  arms: {k: 0.02, join: 0}
+
+parts:
+  # charcoal plinth
+  - {group: base, mat: stone, box: {c: [0, 0, 0.07], half: [0.3, 0.2, 0.07], radius: 0.01}}
+  - {group: base, mat: stone, box: {c: [0, 0, 0.17], half: [0.25, 0.16, 0.03], radius: 0.01}}
+  # robed figure, folds down the robe, black weeping stains under the hands
+  - {group: body, mat: marble, cone: {a: [0, 0, 0.2], b: [0, 0, 1.12], r1: 0.21, r2: 0.12}, regions: [{where: "np.cos(np.arctan2(y, x) * 9) > 0.7", mat: fold}, {where: "(abs(x) < 0.07) & (y < 0) & (z > 0.75) & (np.cos(x * 70) > 0.3)", mat: stain}]}
+  - {group: body, mat: marble, ellipsoid: {c: [0, 0, 0.24], r: [0.24, 0.19, 0.05]}, regions: [{where: "np.cos(np.arctan2(y, x) * 9) > 0.7", mat: fold}, {where: "(abs(x) < 0.07) & (y < 0) & (z > 0.75) & (np.cos(x * 70) > 0.3)", mat: stain}]}
+  - {group: body, mat: marble, ellipsoid: {c: [0, 0, 1.13], r: [0.17, 0.11, 0.07]}}
+  # head bowed into both hands
+  - {group: head, mat: marble, ellipsoid: {c: [0, -0.05, 1.27], r: [0.08, 0.085, 0.095]}}
+  - {group: arms, mat: marble, cone: {a: [-0.16, 0, 1.12], b: [-0.1, -0.13, 1.03], r1: 0.045, r2: 0.042}}
+  - {group: arms, mat: marble, cone: {a: [-0.1, -0.13, 1.03], b: [-0.04, -0.14, 1.26], r1: 0.042, r2: 0.038}}
+  - {group: arms, mat: marble, ellipsoid: {c: [-0.035, -0.14, 1.28], r: [0.04, 0.03, 0.06]}}
+  - {group: arms, mat: marble, cone: {a: [0.16, 0, 1.12], b: [0.1, -0.13, 1.03], r1: 0.045, r2: 0.042}}
+  - {group: arms, mat: marble, cone: {a: [0.1, -0.13, 1.03], b: [0.04, -0.14, 1.26], r1: 0.042, r2: 0.038}}
+  - {group: arms, mat: marble, ellipsoid: {c: [0.035, -0.14, 1.28], r: [0.04, 0.03, 0.06]}}
+  # tall folded wings rising behind, feathered
+  - {group: wing, mat: wingmarble, ellipsoid: {c: [-0.12, 0.12, 1.2], r: [0.1, 0.05, 0.44]}, rot: [8, 0, 0], regions: [{where: "np.cos(z * 38) > 0.6", mat: marble}]}
+  - {group: wing, mat: wingmarble, cone: {a: [-0.12, 0.12, 1.4], b: [-0.06, 0.13, 1.74], r1: 0.06, r2: 0.02}}
+  - {group: wing, mat: wingmarble, ellipsoid: {c: [0.12, 0.12, 1.2], r: [0.1, 0.05, 0.44]}, rot: [-8, 0, 0], regions: [{where: "np.cos(z * 38) > 0.6", mat: marble}]}
+  - {group: wing, mat: wingmarble, cone: {a: [0.12, 0.12, 1.4], b: [0.06, 0.13, 1.74], r1: 0.06, r2: 0.02}}

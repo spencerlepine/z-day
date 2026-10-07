@@ -1,0 +1,67 @@
+# The hanging cage (1x2): a gibbet cage hung by a short chain from the jib of a timber post on a
+# cross-footed stand, a skeleton slumped inside it, knees up, skull lolled forward. The bars are a
+# `cutout` so the prisoner shows through; instances: the skeleton (drawn first, one px north), then
+# the post and cage. Collides on the stand's whole foot.
+name: hanging-cage
+description: An iron gibbet cage hung from a timber post, a slumped skeleton inside.
+cells: [1, 2]
+
+materials:
+  iron:    {ramp: haunted-iron, bands: [-0.3, 0.2, 0.6]}
+  case:    {ramp: haunted-plate, bands: [0.0, 0.45, 0.85]}
+  wrought: {ramp: iron-fence-paint, bands: [-0.3, 0.2, 0.6]}
+  rust:    {ramp: haunted-crypt-rust, bands: [-0.3, 0.15, 0.6], priority: 2}
+  spike:   {ramp: haunted-crypt-rust, bands: [-0.5, 0.0, 0.5], priority: 3}
+  stone:   {ramp: haunted-stone, bands: [-0.3, 0.15, 0.6]}
+  face:    {ramp: haunted-plate, bands: [-0.3, 0.15, 0.6], priority: 2}
+  hollow:  {ramp: haunted-crypt-hole, bands: [-0.3, 0.3], priority: 5}
+  bone:    {ramp: haunted-bone, bands: [-0.3, 0.2, 0.7], priority: 2}
+  skull:   {ramp: haunted-bone, bands: [-0.5, 0.0, 0.5], priority: 3}
+  ends:    {ramp: bone, bands: [0.75, 1.1, 1.5]}
+  bars:    {ramp: haunted-crypt-rust, bands: [-0.3, 0.15, 0.6], cutout: (px % 3 != 1)}
+  post:    {ramp: haunted-crypt-coffin, bands: [-0.3, 0.15, 0.6]}
+
+instances:
+  - foot: [8, 29]
+    box: null
+    seed: 1
+    groups:
+      bones: {k: 0.0}
+      skulls: {k: 0.0, join: 0.0}
+    parts:
+      # the prisoner: a skeleton slumped on the cage floor, knees up, skull lolled on its chest
+      - {group: skulls, mat: skull, ellipsoid: {c: [0.1, 0.231, 1.04], r: [0.095, 0.103, 0.087]}, regions: [{where: (y < 0.188) & (abs(abs(x - 0.100) - 0.040) < 0.026) & (z > 1.019) & (z < 1.069), mat: hollow}, {where: (y < 0.174) & (abs(x - 0.100) < 0.011) & (z < 1.013) & (z > 0.983), mat: hollow}]}
+      - {group: skulls, mat: skull, ellipsoid: {c: [0.1, 0.184, 0.988], r: [0.059, 0.048, 0.038]}}
+      - {group: bones, mat: bone, ellipsoid: {c: [0.1, 0.291, 0.86], r: [0.11, 0.08, 0.13]}, regions: [{where: np.sin(z * 90) > 0.2, mat: ends}]}
+      - {group: bones, mat: bone, cone: {a: [0.02, 0.201, 0.62], b: [0.01, 0.131, 0.8], r1: 0.03, r2: 0.027}}
+      - {group: bones, mat: bone, ellipsoid: {c: [0.02, 0.201, 0.62], r: [0.048, 0.048, 0.042]}}
+      - {group: bones, mat: bone, ellipsoid: {c: [0.01, 0.131, 0.8], r: [0.045, 0.045, 0.039]}}
+      - {group: bones, mat: bone, cone: {a: [0.18, 0.201, 0.62], b: [0.2, 0.131, 0.8], r1: 0.03, r2: 0.027}}
+      - {group: bones, mat: bone, ellipsoid: {c: [0.18, 0.201, 0.62], r: [0.048, 0.048, 0.042]}}
+      - {group: bones, mat: bone, ellipsoid: {c: [0.2, 0.131, 0.8], r: [0.045, 0.045, 0.039]}}
+      - {group: bones, mat: bone, cone: {a: [0.0, 0.251, 0.9], b: [0.0, 0.131, 0.72], r1: 0.025}}
+      - {group: bones, mat: bone, cone: {a: [0.21, 0.251, 0.9], b: [0.22, 0.131, 0.74], r1: 0.025}}
+  - foot: [8, 30]
+    box: [14, 6]
+    shadow: {rx: 7, ry: 2, dy: -1}
+    seed: 1
+    groups:
+      post: {k: 0.0}
+      chain: {k: 0.0, join: 0.0}
+      cage: {k: 0.0, join: 0.0}
+    parts:
+      # the gibbet: a timber post on a cross-footed stand, a jib arm and a chain
+      - {group: post, mat: post, box: {c: [-0.28, 0.36, 0.04], half: [0.11, 0.28, 0.04], radius: 0.01}}
+      - {group: post, mat: post, box: {c: [-0.28, 0.36, 0.04], half: [0.13, 0.1, 0.04], radius: 0.01}}
+      - {group: post, mat: post, box: {c: [-0.28, 0.36, 0.95], half: [0.05, 0.05, 0.92], radius: 0.01}}
+      - {group: post, mat: post, box: {c: [-0.06, 0.36, 1.78], half: [0.26, 0.04, 0.04], radius: 0.01}}
+      - {group: post, mat: post, cone: {a: [-0.28, 0.36, 1.45], b: [-0.12, 0.36, 1.78], r1: 0.03}}
+      - {group: chain, mat: rust, ellipsoid: {c: [0.1, 0.36, 1.73], r: [0.022, 0.022, 0.04]}}
+      - {group: chain, mat: rust, ellipsoid: {c: [0.1, 0.36, 1.66], r: [0.022, 0.022, 0.04]}}
+      - {group: chain, mat: rust, ellipsoid: {c: [0.1, 0.36, 1.6], r: [0.022, 0.022, 0.04]}}
+      # the cage: a domed iron hoop with an iron floor and rings, the bars between them see-through
+      - {group: cage, mat: iron, cone: {a: [0.1, 0.36, 0.55], b: [0.1, 0.36, 0.6], r1: 0.21, r2: 0.21}}
+      - {group: cage, mat: bars, cone: {a: [0.1, 0.36, 0.6], b: [0.1, 0.36, 1.36], r1: 0.2, r2: 0.2}}
+      - {group: cage, mat: iron, cone: {a: [0.1, 0.36, 1.0], b: [0.1, 0.36, 1.02], r1: 0.205, r2: 0.205}}
+      - {group: cage, mat: iron, ellipsoid: {c: [0.1, 0.36, 1.36], r: [0.205, 0.205, 0.17]}, regions: [{where: z > 1.5, mat: rust}]}
+      - {group: cage, mat: rust, ellipsoid: {c: [0.1, 0.36, 1.55], r: [0.04, 0.04, 0.03]}}

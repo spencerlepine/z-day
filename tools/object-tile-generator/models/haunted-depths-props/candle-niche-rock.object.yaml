@@ -1,0 +1,40 @@
+# A candle niche in the rock (1x1): a squat lumpy boulder of dark cave rock with a niche hollowed
+# into its south face, a stub of black candle burning in it, yellowed wax run down over the lip and
+# crusted on the rock's crown. The Wick's wayside shrine. Collides on the rock.
+name: candle-niche-rock
+description: A squat cave rock with a candle burning in a niche hollowed into its face, wax run over the lip.
+cells: [1, 1]
+foot: [8, 13]
+box: [8, 4]
+shadow: {rx: 5, ry: 1.8, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  rock:  {ramp: haunted-depths-rock, bands: [-0.3, 0.15, 0.6]}
+  dark:  {ramp: haunted-crypt-hole, bands: [9, 9]}
+  glow:  {ramp: haunted-crypt-ember, bands: [-0.5, 0.3]}
+  wax:   {ramp: haunted-depths-tallow, bands: [-0.3, 0.2, 0.7], priority: 2}
+  black: {ramp: haunted-wax, bands: [-0.6, 0.1], priority: 3}
+  flame: {ramp: church-flame, bands: [-0.6, 0.2], priority: 4}
+
+groups:
+  rock: {k: 0.06}
+  niche: {k: 0.0, join: 0.0}
+  wax: {k: 0.0, join: 0.0}
+  flame: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: rock, mat: rock, ellipsoid: {c: [0, 0.1, 0.24], r: [0.3, 0.2, 0.3]}, noise: {amp: 0.03, freq: 7, seed: 1}}
+  - {group: rock, mat: rock, ellipsoid: {c: [-0.2, 0.0, 0.08], r: [0.13, 0.1, 0.09]}, noise: {amp: 0.02, freq: 9, seed: 2}}
+  - {group: rock, mat: rock, ellipsoid: {c: [0.2, 0.02, 0.06], r: [0.11, 0.09, 0.07]}, noise: {amp: 0.02, freq: 9, seed: 3}}
+  - {group: rock, mat: dark, op: subtract, box: {c: [0.0, -0.12, 0.28], half: [0.14, 0.16, 0.16], radius: 0.05}}
+  # the niche's back wall, warmed by the flame
+  - {group: niche, mat: glow, box: {c: [0.0, 0.0, 0.29], half: [0.1, 0.01, 0.12], radius: 0.04}}
+  # wax pooled in the niche floor and run down over the lip; crusted on the crown
+  - {group: wax, mat: wax, box: {c: [0.0, -0.1, 0.13], half: [0.13, 0.1, 0.014], radius: 0.008}}
+  - {group: wax, mat: wax, ellipsoid: {c: [-0.05, -0.15, 0.08], r: [0.022, 0.022, 0.06]}}
+  - {group: wax, mat: wax, ellipsoid: {c: [0.06, -0.15, 0.07], r: [0.022, 0.022, 0.07]}}
+  - {group: wax, mat: wax, ellipsoid: {c: [-0.04, 0.14, 0.52], r: [0.14, 0.09, 0.03]}, noise: {amp: 0.01, freq: 14}}
+  - {group: wax, mat: black, cone: {a: [0.0, -0.08, 0.13], b: [0.0, -0.08, 0.22], r1: 0.045, r2: 0.04}}
+  - {group: flame, mat: flame, ellipsoid: {c: [0.0, -0.08, 0.29], r: [0.04, 0.04, 0.075]}}

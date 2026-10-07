@@ -1,0 +1,39 @@
+# The iron maiden (1x2): a tall black iron cabinet on a charcoal stone step, tapering from wide
+# shoulders, banded with rust, crowned with a sculpted iron head with a mournful face; the two front
+# doors shut on the seam, a rusted hasp across it. The torture chamber under the crypt. Collides on
+# its step. Base for iron-maiden-open.
+name: iron-maiden
+description: A tall black iron maiden with a sculpted mournful face, its doors shut.
+cells: [1, 2]
+foot: [8, 30]
+box: [12, 6]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  iron:    {ramp: haunted-iron, bands: [-0.3, 0.2, 0.6]}
+  case:    {ramp: haunted-plate, bands: [0.0, 0.45, 0.85]}
+  wrought: {ramp: iron-fence-paint, bands: [-0.3, 0.2, 0.6]}
+  rust:    {ramp: haunted-crypt-rust, bands: [-0.3, 0.15, 0.6], priority: 2}
+  spike:   {ramp: haunted-crypt-rust, bands: [-0.5, 0.0, 0.5], priority: 3}
+  stone:   {ramp: haunted-stone, bands: [-0.3, 0.15, 0.6]}
+  face:    {ramp: haunted-plate, bands: [-0.3, 0.15, 0.6], priority: 2}
+  hollow:  {ramp: haunted-crypt-hole, bands: [-0.3, 0.3], priority: 5}
+
+groups:
+  step: {k: 0.0}
+  case: {k: 0.0, join: 0.0}
+  head: {k: 0.0, join: 0.0}
+
+parts:
+  # a charcoal stone step
+  - {group: step, mat: stone, box: {c: [0, 0.34, 0.04], half: [0.36, 0.27, 0.04], radius: 0.01}}
+  # the cabinet: a tapering black iron case, wide at the shoulders, banded with rust
+  - {group: case, mat: case, box: {c: [0, 0.34, 0.7], half: [0.27, 0.17, 0.62], radius: 0.04}, regions: [{where: (abs(z - 0.35) < 0.03) | (abs(z - 0.9) < 0.03) | (abs(z - 1.32) < 0.03), mat: rust}, {where: (y < 0.190) & (abs(x) < 0.014) & (z < 1.4), mat: hollow}]}
+  - {group: case, mat: case, box: {c: [0, 0.34, 1.38], half: [0.3, 0.18, 0.08], radius: 0.05}, regions: [{where: (abs(z - 0.35) < 0.03) | (abs(z - 0.9) < 0.03) | (abs(z - 1.32) < 0.03), mat: rust}, {where: (y < 0.190) & (abs(x) < 0.014) & (z < 1.4), mat: hollow}]}
+  # the head: a sculpted iron face with a mournful mouth
+  - {group: head, mat: case, ellipsoid: {c: [0, 0.35, 1.62], r: [0.15, 0.13, 0.17]}, regions: [{where: (y < 0.280) & (z > 1.52) & (z < 1.72) & (abs(x) < 0.1), mat: face}, {where: (y < 0.260) & (abs(abs(x) - 0.045) < 0.025) & (z > 1.63) & (z < 1.67), mat: hollow}, {where: (y < 0.260) & (abs(x) < 0.025) & (z > 1.54) & (z < 1.58), mat: hollow}]}
+  - {group: head, mat: iron, cone: {a: [0, 0.34, 1.78], b: [0, 0.34, 1.83], r1: 0.08, r2: 0.03}}
+  # rivets down the seam and a hasp
+  - {group: head, mat: rust, box: {c: [0.0, 0.17, 0.8], half: [0.05, 0.015, 0.04], radius: 0.01}}

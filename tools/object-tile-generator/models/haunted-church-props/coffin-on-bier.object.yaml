@@ -1,0 +1,49 @@
+# Coffin on bier (2x1): a dark-oak hexagonal coffin, head to the west and tapering to the foot, laid
+# east-west on a black ebony bier on turned legs with gold feet: a gold band round it, a gold cross on
+# the lid, gold handles down the side. Collides on its foot. Open twin coffin-on-bier-open.
+name: coffin-on-bier
+description: A dark-oak hexagonal coffin with a gold cross on its lid, laid out on an ebony bier.
+cells: [2, 1]
+foot: [16, 14]
+box: [26, 6]
+shadow: {rx: 13, ry: 2, dy: -2}
+seed: 1
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  ebony: {ramp: haunted-l0-ebony, bands: [-0.3, 0.2, 0.7]}
+  oak:   {ramp: church-oak, bands: [-0.3, 0.15, 0.6]}
+  seam:  {ramp: church-oak, bands: [0.8, 1.1, 1.4], priority: 2}
+  gold:  {ramp: haunted-gold, bands: [-0.3, 0.15, 0.6], priority: 3}
+
+groups:
+  bier: {k: 0}
+  coffin: {k: 0, join: 0}
+  lid: {k: 0, join: 0}
+
+parts:
+  # the bier: an ebony stand on turned legs
+  - {group: bier, mat: ebony, cone: {a: [-0.72, 0.07, 0], b: [-0.72, 0.07, 0.3], r1: 0.035, r2: 0.03}}
+  - {group: bier, mat: gold, ellipsoid: {c: [-0.72, 0.07, 0.015], r: [0.04, 0.04, 0.02]}}
+  - {group: bier, mat: ebony, cone: {a: [-0.72, 0.42, 0], b: [-0.72, 0.42, 0.3], r1: 0.035, r2: 0.03}}
+  - {group: bier, mat: gold, ellipsoid: {c: [-0.72, 0.42, 0.015], r: [0.04, 0.04, 0.02]}}
+  - {group: bier, mat: ebony, cone: {a: [0.72, 0.07, 0], b: [0.72, 0.07, 0.3], r1: 0.035, r2: 0.03}}
+  - {group: bier, mat: gold, ellipsoid: {c: [0.72, 0.07, 0.015], r: [0.04, 0.04, 0.02]}}
+  - {group: bier, mat: ebony, cone: {a: [0.72, 0.42, 0], b: [0.72, 0.42, 0.3], r1: 0.035, r2: 0.03}}
+  - {group: bier, mat: gold, ellipsoid: {c: [0.72, 0.42, 0.015], r: [0.04, 0.04, 0.02]}}
+  - {group: bier, mat: ebony, box: {c: [0, 0.245, 0.3], half: [0.8, 0.2, 0.025], radius: 0.01}}
+  - {group: bier, mat: ebony, box: {c: [0, 0.245, 0.08], half: [0.7, 0.02, 0.02]}}
+  # the hexagonal coffin on it, head to the west, a gold band and gold cross on the lid, gold handles
+  - {group: coffin, mat: oak, box: {c: [0, 0.245, 0.41], half: [0.85, 0.25, 0.085], radius: 0.01}, regions: [{where: "abs(z - 0.419) < 0.018", mat: gold}]}
+  - {group: coffin, mat: oak, box: {c: [-0.7491, -0.2182, 0.41], half: [1.6, 0.3, 0.17]}, op: subtract, rot: [0, -19.29, 0]}
+  - {group: coffin, mat: oak, box: {c: [0.2344, -0.228, 0.41], half: [1.6, 0.3, 0.17]}, op: subtract, rot: [0, 6.5819, 0]}
+  - {group: coffin, mat: oak, box: {c: [-0.7491, 0.7082, 0.41], half: [1.6, 0.3, 0.17]}, op: subtract, rot: [0, 19.29, 0]}
+  - {group: coffin, mat: oak, box: {c: [0.2344, 0.718, 0.41], half: [1.6, 0.3, 0.17]}, op: subtract, rot: [0, -6.5819, 0]}
+  - {group: lid, mat: oak, box: {c: [0, 0.245, 0.525], half: [0.87, 0.27, 0.03], radius: 0.012}, regions: [{where: "(z > 0.537) & (abs(abs(y - 0.245) - (np.where(x < -0.45, 0.11 + (x + 0.85) * 0.35, 0.25 - (x + 0.45) * 0.1154) - 0.075)) < 0.04) & (abs(x) < 0.76)", mat: seam}, {where: "(z > 0.537) & (((abs(y - 0.245) < 0.03) & (abs(x + 0.3) < 0.3)) | ((abs(x + 0.45) < 0.03) & (abs(y - 0.245) < 0.12)))", mat: gold}]}
+  - {group: lid, mat: oak, box: {c: [-0.7604, -0.2388, 0.525], half: [1.6, 0.3, 0.06]}, op: subtract, rot: [0, -18.939, 0]}
+  - {group: lid, mat: oak, box: {c: [0.2377, -0.2481, 0.525], half: [1.6, 0.3, 0.06]}, op: subtract, rot: [0, 6.454, 0]}
+  - {group: lid, mat: oak, box: {c: [-0.7604, 0.7288, 0.525], half: [1.6, 0.3, 0.06]}, op: subtract, rot: [0, 18.939, 0]}
+  - {group: lid, mat: oak, box: {c: [0.2377, 0.7381, 0.525], half: [1.6, 0.3, 0.06]}, op: subtract, rot: [0, -6.454, 0]}
+  - {group: lid, mat: gold, ellipsoid: {c: [-0.45, 0.03, 0.41], r: [0.04, 0.015, 0.02]}}
+  - {group: lid, mat: gold, ellipsoid: {c: [0, 0.03, 0.41], r: [0.04, 0.015, 0.02]}}
+  - {group: lid, mat: gold, ellipsoid: {c: [0.45, 0.03, 0.41], r: [0.04, 0.015, 0.02]}}

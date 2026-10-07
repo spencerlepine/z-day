@@ -360,5 +360,47 @@ ramps:
   # --- boss lair props (boss-lair-props sheet): brain-stalk roots / arm stumps reuse infection-*, guns radio-panel, bags tall_grass_dry / shipping-container-olive
   lair-slate:        [[26, 32, 30], [34, 42, 39], [44, 54, 50], [58, 68, 62]]                 # chalk-dusted dark green-black slate of the doctor's chalkboard
 
+  # --- haunted church props (haunted-church-props sheet): gothic stone, black iron, tarnished gold, oxblood, bone, black wax; flames reuse church-flame
+  haunted-stone:     [[24, 24, 28], [38, 38, 44], [56, 56, 63], [78, 78, 84]]                 # charcoal gothic stone, plinths
+  haunted-iron:      [[12, 12, 15], [24, 24, 29], [40, 40, 46], [62, 62, 68]]                 # black wrought iron / blackened plate
+  haunted-plate:     [[30, 31, 36], [50, 52, 60], [76, 79, 88], [106, 110, 120]]              # dull dark-steel knight plate
+  haunted-gold:      [[58, 44, 20], [88, 68, 30], [122, 98, 46], [156, 130, 66]]              # tarnished gold trim
+  haunted-oxblood:   [[38, 10, 14], [64, 16, 20], [92, 24, 28], [116, 36, 38]]                # oxblood plume / cloth / pooled wax
+  haunted-bone:      [[84, 78, 64], [124, 116, 96], [164, 154, 128], [196, 187, 158]]         # yellowed bone and skull
+  haunted-wax:       [[10, 10, 12], [22, 21, 24], [38, 36, 40]]                               # black drip candle wax
+  haunted-waxpool:   [[42, 34, 30], [66, 54, 46], [92, 78, 64]]                               # grey-cream melted wax puddle
+  haunted-smoke:     [[70, 70, 76], [100, 100, 108], [132, 132, 140]]                         # pale grey smoke wisp
+
+  # --- haunted crypt props (haunted-crypt-props sheet): crypt / catacomb / ossuary; bones reuse haunted-bone, stone haunted-stone / crypt-limestone, iron haunted-iron, wax haunted-wax, flames church-flame
+  haunted-crypt-coffin: [[38, 31, 26], [58, 47, 38], [82, 68, 54], [108, 92, 72]]             # rotting grey-brown coffin planks
+  haunted-crypt-lining: [[34, 20, 26], [52, 30, 38], [72, 44, 50]]                            # moth-eaten faded plum coffin lining
+  haunted-crypt-rust:   [[40, 26, 20], [62, 38, 26], [86, 54, 34], [110, 72, 46]]             # rusted iron: chains, cages, maiden spikes
+  haunted-crypt-hole:   [[6, 6, 8], [12, 11, 13], [20, 18, 21]]                               # the dark of an open grave shaft
+  haunted-crypt-blood:  [[50, 8, 10], [80, 14, 16], [112, 24, 24]]                            # wet blood in the Wick's brazier
+  haunted-crypt-ember:  [[96, 32, 16], [148, 62, 24], [196, 112, 44]]                         # glowing coals under the blood bowl
+
+  # --- haunted church ground floor props (haunted-church-props sheet, L0): St. Vesper's gothic Halloween furniture; stone/iron/gold/oxblood/bone reuse haunted-*, flames church-flame
+  haunted-l0-ebony:     [[20, 16, 16], [33, 26, 24], [50, 39, 34], [70, 55, 46]]              # near-black carved gothic ebony / walnut
+  haunted-l0-pumpkin:   [[84, 38, 18], [124, 60, 24], [160, 88, 34], [188, 118, 50]]          # muted dusk-orange pumpkin rind
+  haunted-l0-pumpkin-rot: [[38, 32, 22], [58, 48, 30], [80, 68, 40], [102, 90, 56]]           # caved, mould-browned rotten pumpkin
+  haunted-l0-stem:      [[32, 34, 24], [48, 50, 32], [68, 70, 44]]                            # dry dark olive pumpkin stem / vine
+  haunted-l0-violet:    [[28, 18, 38], [46, 30, 60], [68, 46, 86], [94, 68, 112]]             # bruised violet accent: velvet runner, glass, ribbon
+  haunted-l0-chalk:     [[112, 110, 106], [146, 142, 136], [178, 174, 166]]                   # smudged ritual chalk lines
+  haunted-l0-rot:       [[40, 40, 28], [58, 58, 38], [80, 78, 52], [104, 100, 70]]            # grey-green mould on a rotten feast
+  haunted-l0-shroud:    [[62, 60, 58], [90, 87, 82], [118, 114, 106], [142, 137, 126]]        # dusty grey dust-sheet / shroud linen
+  haunted-l0-marble:    [[50, 50, 55], [76, 76, 80], [104, 103, 104], [132, 130, 126]]         # weathered grey marble of the church statues
+
+  # --- haunted depths props (haunted-depths-props sheet, L3 "The Hollow"): the Vesper silver mine's caves; bones reuse haunted-bone, timbers conifer_bark / dead_wood / cut_wood, iron cabin-iron / lamp_post_rust, black wax haunted-wax, flames church-flame
+  haunted-depths-rock:     [[22, 22, 24], [34, 34, 36], [50, 49, 50], [70, 68, 66]]           # damp near-black cave rock, darker than boulder stone
+  haunted-depths-dripstone: [[48, 44, 38], [70, 65, 56], [96, 90, 77], [124, 117, 100]]       # wet buff-grey dripstone of the stalagmites
+  haunted-depths-dirt:     [[32, 27, 22], [46, 39, 31], [62, 53, 42], [80, 70, 56]]           # cold packed cave-floor dirt
+  haunted-depths-silver:   [[50, 54, 60], [78, 84, 92], [112, 118, 126], [150, 156, 162]]     # tarnished silver-ore veins and nuggets
+  haunted-depths-tallow:   [[70, 62, 48], [100, 90, 70], [130, 118, 92], [158, 146, 116]]     # aged yellow-grey tallow of the Wick's great wax pillars
+  haunted-depths-glow:     [[44, 62, 34], [62, 86, 42], [88, 114, 56], [120, 144, 78]]        # sickly pale-green glow of cave mushrooms (static art)
+  haunted-depths-stem:     [[58, 60, 50], [82, 84, 70], [108, 110, 92]]                       # pallid grey cave-mushroom stalks
+  haunted-depths-web:      [[74, 74, 72], [104, 104, 100], [136, 134, 128], [164, 162, 154]]  # dusty grey cobweb silk
+  haunted-depths-rope:     [[52, 44, 32], [76, 64, 46], [102, 88, 64], [124, 110, 82]]        # old frayed hemp rope
+  haunted-depths-husk:     [[44, 36, 32], [64, 54, 46], [86, 74, 62], [108, 96, 80]]          # dried leathery husk of a corpse
+
 singles:
   moss:          [70, 78, 52]

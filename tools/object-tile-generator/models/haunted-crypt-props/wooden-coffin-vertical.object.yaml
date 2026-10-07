@@ -1,0 +1,13 @@
+# The wooden coffin (1x2), closed, lying north-south head to the north: wooden-coffin-horizontal turned
+# -90 about the pivot that brings its middle to the middle of the 1x2 footprint.
+name: wooden-coffin-vertical
+description: A closed six-sided wooden coffin lying north-south, a lath cross nailed on the lid at the head.
+cells: [1, 2]
+
+instances:
+  - include: wooden-coffin-horizontal.object.yaml
+    foot: [8, 30]
+    turn: -90
+    pivot: [0.335, 0.665]
+    box: [10, 24]
+    shadow: {rx: 6, ry: 2, dy: -1}

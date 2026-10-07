@@ -1,0 +1,55 @@
+# Lootable wooden chest (`wooden_chest`, smash, no tool), closed. Include source for the four
+# wooden-chest-closed-<facing> frames; not listed in a sheet itself. Faces south (turn 0).
+# A small gothic strongbox in the haunted church's dark varnished oak (church-oak), banded in
+# black wrought iron (haunted-iron): two straps over the lid and down the walls, iron corner
+# brackets and a rim band at the lid seam. FRONT: a small tarnished brass lock plate with a dark
+# keyhole; BACK: plain; the lid is a low rounded slab, overhanging the body a touch.
+# 0.52 m wide x 0.34 m deep, body 0.22 m, lid to 0.32 m. Centred on the pivot (0, 0.36): front edge at y 0.19.
+name: wooden-chest-closed-base
+description: A small dark-oak chest bound in black iron bands, a brass lock on its front.
+cells: [1, 1]
+foot: [8, 15]
+box: [14, 12]
+shadow: {rx: 6, ry: 1.5, dy: -1}
+seed: 1
+render: {margin: 2, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  wood:  {ramp: church-oak, bands: [-0.95, -0.6, 0.2]}
+  lid:   {ramp: church-oak, bands: [-0.8, -0.3, 0.3]}
+  iron:  {ramp: haunted-iron, bands: [-0.7, -0.2, 0.3], priority: 2}
+  brass: {ramp: church-brass, bands: [-0.4, 0.1, 0.55], priority: 3}
+  hole:  {ramp: haunted-iron, bands: [5, 6, 7], priority: 4}
+
+groups:
+  body: {k: 0.0}
+  lid: {k: 0.0, join: 0.0}
+  fit: {k: 0.0, join: 0.0}
+
+parts:
+  - name: body
+    group: body
+    mat: wood
+    box: {c: [0, 0.36, 0.11], half: [0.25, 0.16, 0.11], radius: 0.01}
+    regions:
+      # two iron straps down the walls, corner brackets up every vertical edge
+      - {where: "abs(abs(x) - 0.14) < 0.028", mat: iron}
+      - {where: "(abs(x) > 0.228) & (abs(y - 0.36) > 0.135)", mat: iron}
+      # iron foot band round the base
+      - {where: "z < 0.02", mat: iron}
+  - name: lid
+    group: lid
+    mat: lid
+    box: {c: [0, 0.36, 0.265], half: [0.265, 0.175, 0.05], radius: 0.035}
+    regions:
+      # the straps carried over the lid, and a rim band at the seam
+      - {where: "abs(abs(x) - 0.14) < 0.028", mat: iron}
+      - {where: "z < 0.24", mat: iron}
+  # brass lock plate on the front, hasp down over it from the lid, dark keyhole
+  - name: lock
+    group: fit
+    mat: brass
+    box: {c: [0, 0.195, 0.13], half: [0.05, 0.015, 0.055], radius: 0.006}
+    regions:
+      - {where: "(abs(x) < 0.014) & (abs(z - 0.12) < 0.025)", mat: hole}
+  - {name: hasp, group: fit, mat: iron, box: {c: [0, 0.182, 0.22], half: [0.025, 0.012, 0.04]}}

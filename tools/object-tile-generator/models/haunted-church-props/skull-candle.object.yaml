@@ -1,0 +1,36 @@
+# Skull candle (1x1): a yellowed human skull with a black candle burning in its crown, oxblood wax
+# run down its brow and over the eye sockets, on a small slab of charcoal stone.
+name: skull-candle
+description: A human skull with a lit black candle melting into its crown, wax run down its face.
+cells: [1, 1]
+foot: [8, 13]
+box: [6, 4]
+shadow: {rx: 5, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  bone:   {ramp: haunted-bone, bands: [-0.6, -0.05, 0.5]}
+  hollow: {ramp: haunted-iron, bands: [-0.3, 0.2, 0.6], priority: 3}
+  stone:  {ramp: haunted-stone, bands: [-0.3, 0.15, 0.6]}
+  wax:    {ramp: haunted-wax, bands: [-0.6, 0.1], priority: 2}
+  drip:   {ramp: haunted-oxblood, bands: [-0.3, 0.15, 0.6], priority: 3}
+  flame:  {ramp: church-flame, bands: [-0.6, 0.2], priority: 4}
+
+groups:
+  slab: {k: 0.0}
+  skull: {k: 0.03, join: 0.0}
+  candle: {k: 0.0, join: 0.0}
+  flame: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: slab, mat: stone, box: {c: [0, 0.05, 0.03], half: [0.26, 0.2, 0.03], radius: 0.01}}
+  - {group: skull, mat: bone, ellipsoid: {c: [0, 0.05, 0.2], r: [0.15, 0.16, 0.14]}}
+  - {group: skull, mat: bone, ellipsoid: {c: [0, -0.07, 0.1], r: [0.09, 0.08, 0.06]}}
+  - {group: skull, mat: hollow, ellipsoid: {c: [-0.06, -0.12, 0.22], r: [0.04, 0.03, 0.04]}}
+  - {group: skull, mat: hollow, ellipsoid: {c: [0.06, -0.12, 0.22], r: [0.04, 0.03, 0.04]}}
+  - {group: skull, mat: hollow, ellipsoid: {c: [0, -0.15, 0.14], r: [0.015, 0.02, 0.03]}}
+  - {group: candle, mat: wax, cone: {a: [0, 0.05, 0.3], b: [0, 0.05, 0.5], r1: 0.05, r2: 0.045}}
+  - {group: candle, mat: drip, ellipsoid: {c: [-0.03, -0.13, 0.28], r: [0.015, 0.02, 0.07]}}
+  - {group: candle, mat: drip, ellipsoid: {c: [0.1, -0.1, 0.24], r: [0.015, 0.02, 0.04]}}
+  - {group: flame, mat: flame, ellipsoid: {c: [0, 0.05, 0.57], r: [0.03, 0.03, 0.065]}}

@@ -100,6 +100,7 @@ export enum InteractableType {
   SUPPLY_CRATE_STACK = 'supply_crate_stack',
   TOOLBOX = 'toolbox',
   CARDBOARD_BOX_PILE = 'cardboard_box_pile',
+  WOODEN_CHEST = 'wooden_chest',
   /**
    * A 1x2 cabinet against an indoor room's north wall (`tileHeight: 2`, collides on its own cell):
    * the generator stands it only where a wall is to its north (`CONFIG.containers.northWallTypes`).
@@ -1020,6 +1021,36 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     tileHeight: 1,
     interactSound: '/sfx/world/cardboard-break.ogg',
     smashEffect: VfxEffect.SMASH_CARDBOARD,
+
+  },
+  [InteractableType.WOODEN_CHEST]: {
+    type: InteractableType.WOODEN_CHEST,
+    durability: 50,
+    minState: MapObjectState.DAMAGED,
+    destroyedBehavior: DestroyedBehavior.PERSIST,
+    interactAction: InteractAction.ATTACK,
+    hintLabel: 'to smash',
+    lootTable: [
+      { itemId: ItemId.BREAD, chance: 0.4, minQuantity: 1, maxQuantity: 2 },
+      { itemId: ItemId.BANDAGE, chance: 0.4, minQuantity: 1, maxQuantity: 2 },
+      { itemId: ItemId.MATCHES, chance: 0.3, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.AMMO_9MM, chance: 0.3, minQuantity: 3, maxQuantity: 8 },
+      { itemId: ItemId.AMMO_22LR, chance: 0.35, minQuantity: 8, maxQuantity: 16 },
+      { itemId: ItemId.WHISKEY, chance: 0.2, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.VINYL_RECORD, chance: 0.15, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.COMPASS, chance: 0.1, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.MED_KIT, chance: 0.1, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.REVOLVER, chance: 0.05, minQuantity: 1, maxQuantity: 1 },
+    ],
+    highlight: true,
+    sprites: {
+      [MapObjectState.INTACT]: 'wooden-chest-closed-south',
+      [MapObjectState.DAMAGED]: 'wooden-chest-open-south',
+    },
+    fallbackColor: { intact: 0x46342a, damaged: 0x30241d },
+    tileHeight: 1,
+    interactSound: '/sfx/world/wood-break.ogg',
+    smashEffect: VfxEffect.SMASH_WOOD,
 
   },
   [InteractableType.WOODEN_TALL_CABINET]: {

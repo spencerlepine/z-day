@@ -1,3 +1,5 @@
+Need to create north-facing door openings - it doesn't show a literal door, but it's light or a hallway enough gap that it's obivous we can walk through. Like the haunted house entrance for example, a south facing door, leading to a south facing door.. hmm..
+
 ## Guidelines
 
 Do not git add or commit anything
@@ -8,16 +10,25 @@ If you need human approval, use the built-in question tool: render short title s
 
 ## Ideas
 
-### Redraw ladder-up wall-tile sprites [STATUS: TODO]
-- **Description:** The ladder-up wall tiles (bunker, cellar, wooden variants) show a small ladder in the middle of the square, which doesn't read as climbing UP through a ceiling. Redraw them so the direction is obvious. Items: `bunker-ladder-up`, `cellar-ladder-up`, `ladder-up`. Generator outputs: `tools/object-tile-generator/output/bunker-ladder-up` `tools/object-tile-generator/output/cellar-ladder-up` `tools/object-tile-generator/output/ladder-up`. Keep the existing art in the game until the redraw lands. The agent should propose a few mockups for me to pick from before shipping anything. Ladder-down holes and hatches are out of scope.
+### Design item sprite art style and pipeline [STATUS: DOC READY, IMPLEMENTATION TODO]
+- **Description:** Item sprites (loot drops and inventory items) need their own style: a palette like the other art but with more contrast, since world objects (trees, ground) share one style and items need to stand out. Black outlines are an open question; the agent should mock items with and without outlines for me to pick. Current item art is a mess: mixed sizes (24x24, 32x, all AI-generated), some good but needing a resize, some needing a full redraw, some good but with weak contrast and a samey green/grunge palette. Produce a 1-page design doc covering palette and contrast rules, sizing standard, outline decision and the pipeline plan for task "Build item-sprite-generator". No game code.
 - **Effort:** M
 - **Parallelizable:** yes
 - **Model:** smart
 - **Type:** art/sprite pipeline
-- **Needs design doc:** no
-- **Open questions:** none
+- **Needs design doc:** yes
+- **Open questions:** Outline vs no outline (mockups decide); target sprite size.
+- **Design doc (approved):** `.dev/features/ITEM-SPRITE-STYLE-AND-PIPELINE.md`. Decided: 24×24 px, dark 1 px outline `#12100e`, palette `.dev/mockups/item-sprites/palettes/items.yaml` (mockups and scratch renderer in `.dev/mockups/item-sprites/`). This is a NEW tool, `tools/item-sprite-generator/`, which reuses the object-tile-generator renderer (objgen). It is not an extension of object-tile-generator. Continue from that doc and build out the tool.
 
-> Ported from TASK-DONE.md: [x] Ladder up wall tile (interactable/bunker-hatch atlas: bunker-ladder-up; `bunker_ladder` InteractableType — walked into, the bunker room's exit at the end of its door slot) (wooden `cellar_ladder` variant: interactable/cellar-hatch atlas `cellar-ladder-up`, storm cellar + root cellar) (interior wooden `ladder_up`: interactable/vertical-links atlas `ladder-up`, the MULTI-LEVEL way up — a cellar under a trapdoor, a loft) (sewers: `bunker_ladder` up to each manhole) (TODO: other rooms' ladders)
+### Build item-sprite-generator with one pilot item [STATUS: TODO]
+- **Description:** Build a pipeline mirroring tools/object-tile-generator (own tools/ dir and CLAUDE.md, append-only outputs): the AI turns an idea into a 3D model and iterates, a Python script renders the sprite sheet and imports it into the game's item atlas. Meant to recreate any item art piece one by one as I choose. Prove it with a single pilot item. Do not migrate the whole item asset pack. Follows the design doc from "Design item sprite art style and pipeline".
+- **Effort:** L
+- **Parallelizable:** yes (new isolated tool dir plus one item's atlas files)
+- **Model:** smart
+- **Type:** art/sprite pipeline
+- **Needs design doc:** no (uses the design task's doc)
+- **Design doc:** `.dev/features/ITEM-SPRITE-STYLE-AND-PIPELINE.md` (approved). A NEW tool, `tools/item-sprite-generator/`, that reuses the object-tile-generator renderer; continue from that doc.
+- **Open questions:** Design done; pilot item still to choose (med-kit or axe suggested).
 
 ### Redraw stairs up/down sprites [STATUS: TODO]
 - **Description:** The stairs up/down sprites (wood, steel, stone, concrete in the vertical-links atlas) should read clearly as vertical transitions, in the same spirit as the ladder-up fix. Sized as a medium feature, separate from the ladder task. Agent should propose mockups before shipping.
@@ -112,15 +123,6 @@ If you need human approval, use the built-in question tool: render short title s
 - **Needs design doc:** no
 - **Open questions:** Exact placement rules (which chunks/buildings).
 
-### Improve hemlock dead tree art [STATUS: TODO]
-- **Description:** The dead hemlock tree variant looks like smooth plastic. Give it rough bark texture, cracks, broken branches and less uniform shading by editing its model in tools/object-tile-generator. The other dead trees look fine. Sheets are append-only, so existing gids must stay stable.
-- **Effort:** M
-- **Parallelizable:** yes
-- **Model:** smart
-- **Type:** art/sprite pipeline
-- **Needs design doc:** no
-- **Open questions:** none
-
 ### Add big industrial fans with spinning animation [STATUS: TODO]
 - **Description:** Add big industrial fans as static world objects with a spinning animation, animated the way water is. Multiple sizes (2x2 and larger). Place outdoors in the industrial chunks (Industrial Zone, Factory Grounds, Warehouse District) and indoors in factory, power plant and warehouse. Two collision styles: a half-tile-high solid fan with a collider, and a grated/see-through top fan the player can walk over.
 - **Effort:** L
@@ -147,24 +149,6 @@ If you need human approval, use the built-in question tool: render short title s
 - **Type:** bug fix
 - **Needs design doc:** no
 - **Open questions:** none
-
-### Design item sprite art style and pipeline [STATUS: TODO]
-- **Description:** Item sprites (loot drops and inventory items) need their own style: a palette like the other art but with more contrast, since world objects (trees, ground) share one style and items need to stand out. Black outlines are an open question; the agent should mock items with and without outlines for me to pick. Current item art is a mess: mixed sizes (24x24, 32x, all AI-generated), some good but needing a resize, some needing a full redraw, some good but with weak contrast and a samey green/grunge palette. Produce a 1-page design doc covering palette and contrast rules, sizing standard, outline decision and the pipeline plan for task "Build item-sprite-generator". No game code.
-- **Effort:** M
-- **Parallelizable:** yes
-- **Model:** smart
-- **Type:** art/sprite pipeline
-- **Needs design doc:** yes
-- **Open questions:** Outline vs no outline (mockups decide); target sprite size.
-
-### Build item-sprite-generator with one pilot item [STATUS: TODO]
-- **Description:** Build a pipeline mirroring tools/object-tile-generator (own tools/ dir and CLAUDE.md, append-only outputs): the AI turns an idea into a 3D model and iterates, a Python script renders the sprite sheet and imports it into the game's item atlas. Meant to recreate any item art piece one by one as I choose. Prove it with a single pilot item. Do not migrate the whole item asset pack. Follows the design doc from "Design item sprite art style and pipeline".
-- **Effort:** L
-- **Parallelizable:** yes (new isolated tool dir plus one item's atlas files)
-- **Model:** smart
-- **Type:** art/sprite pipeline
-- **Needs design doc:** no (uses the design task's doc)
-- **Open questions:** Which item is the pilot; blocked on the design task.
 
 ### Rework night vision and headlamp to require a carried battery [STATUS: TODO]
 - **Description:** Night vision goggles and the headlamp currently drain a battery and it runs out too fast early game. Change them so they only work while the player is carrying a battery in the inventory. The battery is never used up and has no drain, timer or tracked percentage (too complex for this game). All batteries behave the same.
@@ -275,7 +259,7 @@ If you need human approval, use the built-in question tool: render short title s
 - **Open questions:** Which mounts are infinite vs consumable; ammo types per mount; depletion rates; AI contract mapping for any new ammo items.
 
 ### Add softer-cornered building model variations [STATUS: TODO]
-- **Description:** Buildings always have hard-edged box corners. Add more variation to the building models the generator outputs: footprint variety (chamfered/rounded corners, L/T shapes, stepped or angled walls) combined with softened corner rendering (bevel/rounded edges). Keep the existing hard-edge models and add the new ones alongside (sheets are append-only). Pilot on a few types (warehouses, shops, concrete blocks), then expand. Footprint changes affect lot placement, doors and sheets, and building art ships without waiting for mockup approval.
+- **Description:** Buildings always have hard-edged box corners. More CHAMFER/BEVEL on vertical edge corners, and top horizontal edge corners. Add more variation to the building models the generator outputs: footprint variety (chamfered/rounded corners, L/T shapes, stepped or angled walls) combined with softened corner rendering (bevel/rounded edges). Keep the existing hard-edge models and add the new ones alongside (sheets are append-only). Pilot on a few types (warehouses, shops, concrete blocks), then expand. Footprint changes affect lot placement, doors and sheets, and building art ships without waiting for mockup approval.
 - **Effort:** L
 - **Parallelizable:** no (outdoor-building-generator tool, building sheets, map-gen footprints)
 - **Model:** smart
@@ -426,15 +410,6 @@ If you need human approval, use the built-in question tool: render short title s
 - **Type:** brainstorm/misc
 - **Needs design doc:** yes
 - **Open questions:** Whether to change the one-sprite-set rule; sprite counts for 8 directions; AI contract impact.
-
-### Generate swamp zombie sprites and animations [STATUS: TODO]
-- **Description:** A swamp zombie that doesn't move: just its head pops out of the water, and its arms come up when it throws. It can plop back into the water and disappear. Generate an 8-directional sprite set with these animation states: underwater, half_above_water_creeping, above_water_notices_player, above_water_throw, plus the plop-into-water disappear. Use the character-sprite-generator. First of three swamp zombie tasks.
-- **Effort:** L
-- **Parallelizable:** yes (sprite generator only)
-- **Model:** smart
-- **Type:** new enemy
-- **Needs design doc:** no
-- **Open questions:** none
 
 ### Add swamp zombie AI and water spawning [STATUS: TODO]
 - **Description:** Wire the swamp zombie as a stationary popup enemy: it rises from swamp water when the player is near, throws poison balls, and sinks back down. Enemy attacks are `EnemyTypeDef.abilities` (new `AbilityKind` plus one `case` in `EnemySystem.executeAbility`). Spawns in swamp water through map generation and DEV_TEST_PLACEMENTS. Needs sounds via the Sound Design Agent. Depends on the sprites and poison ball tasks.
@@ -716,7 +691,7 @@ If you need human approval, use the built-in question tool: render short title s
 - **Needs design doc:** yes
 - **Open questions:** Contents decided in the doc.
 
-**BUILDING complete, indoor room + indoor objects pending.** (Shipped: sheet `buildings-haunted-church`, gids 360001-360576, model `tools/outdoor-building-generator/models/churches/haunted-gothic.building.yaml`. Graveyard room created: `Haunted Graveyard` (appended room 012, new `AreaType.GRAVEYARD` forking Residential South's border/trees, gravel paths, the church as its `landmarks` building, a few headstones/graves); the church's door is sealed until the interior lands. Graveyard content (layout, props, hedges/iron fences), enemies, boss, interior room and interior objects still open.)
+**BUILDING + INTERIOR complete.** Four sprawled network levels (`tools/seed-map-generator/lib/config/haunted.mjs`; design + lore `.dev/features/HAUNTED-CHURCH-DESIGN.md`): L0 church (T-shaped nave mask, halls, 5 wallpapered Vesper rooms), L1 crypt, L2 catacombs, L3 The Hollow, looped by shared ways down. New art: walls `gothic-stone` / `haunted-wallpaper` / `crypt-stone` / `ossuary-bone`, floors `gothic-flag` / `haunted-parquet` / `crypt-flag` / `ossuary-dirt` / `rug-haunted`, decals `haunted-church-decals` / `haunted-depths-decals`, props `haunted-church-props` / `haunted-crypt-props` / `haunted-depths-props`, `wooden_chest` container. Still open: graveyard yard content, enemies (skull zombie, Wick acolytes), the Hollow Saint boss at L3's shrine.
 
 ### Add abandoned city area and big grocery store [STATUS: TODO]
 - **Description:** An abandoned city area past downtown, plus a big grocery store building (downtown has small storefronts only). We're expanding the whole map size as new areas are added; don't worry about placement or progression yet, just spawn it somewhere. Append new rooms to the end of the rooms list so chunk indices (bosses, cutscenes, bunkers) stay stable. Building art ships without mockup approval. Needs a 1-page design doc first: buildings, props, enemies, boss, interiors.

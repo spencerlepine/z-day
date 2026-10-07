@@ -5,12 +5,16 @@
     "artGeneratorFilePath": "tools/interior-wall-generator/output/16x16-indoor-rooms-barn-board.png",
     "images": [
       {
-        "file": "mockups/barn-board-sheet-4x.png",
-        "scale": 1
+        "file": "mockups/barn-board-rooms-3x.png",
+        "scale": 1,
+        "crop": {
+          "w": 880,
+          "h": 1170
+        }
       }
     ],
-    "viewed": false,
-    "spriteHash": "4e9d40569feb4f595db883fa556bbb855a69da48"
+    "viewed": true,
+    "spriteHash": "02a97334310fd750eccbd37abf9e479a6f5200b3"
   },
   {
     "itemId": "bunker-concrete",
@@ -18,12 +22,16 @@
     "artGeneratorFilePath": "tools/interior-wall-generator/output/16x16-indoor-rooms-bunker-concrete.png",
     "images": [
       {
-        "file": "mockups/bunker-concrete-sheet-4x.png",
-        "scale": 1
+        "file": "mockups/bunker-concrete-rooms-3x.png",
+        "scale": 1,
+        "crop": {
+          "w": 880,
+          "h": 1170
+        }
       }
     ],
-    "viewed": false,
-    "spriteHash": "cc7a37a1d4189f1609c679ee45eb7325625c3122"
+    "viewed": true,
+    "spriteHash": "b7c4916825bd01689e054872dc221f103e32b4cb"
   },
   {
     "itemId": "bunker-infested",
@@ -31,12 +39,16 @@
     "artGeneratorFilePath": "tools/interior-wall-generator/output/16x16-indoor-rooms-bunker-infested.png",
     "images": [
       {
-        "file": "mockups/bunker-infested-sheet-4x.png",
-        "scale": 1
+        "file": "mockups/bunker-infested-rooms-3x.png",
+        "scale": 1,
+        "crop": {
+          "w": 880,
+          "h": 1170
+        }
       }
     ],
-    "viewed": false,
-    "spriteHash": "a64a02aa7f38d49964a0a19981eebed7a2a2df49"
+    "viewed": true,
+    "spriteHash": "248d7028b3d237ed0492cdb6969da1cfd5fbe343"
   },
   {
     "itemId": "bunker-steel",
@@ -44,12 +56,16 @@
     "artGeneratorFilePath": "tools/interior-wall-generator/output/16x16-indoor-rooms-bunker-steel.png",
     "images": [
       {
-        "file": "mockups/bunker-steel-sheet-4x.png",
-        "scale": 1
+        "file": "mockups/bunker-steel-rooms-3x.png",
+        "scale": 1,
+        "crop": {
+          "w": 880,
+          "h": 1170
+        }
       }
     ],
-    "viewed": false,
-    "spriteHash": "45bd3e396e6df3eea042b461e35468d1f861e37f"
+    "viewed": true,
+    "spriteHash": "f5150b7e58aca1e79af1ad560d3b24f1d7eade13"
   },
   {
     "itemId": "cage",
@@ -57,12 +73,16 @@
     "artGeneratorFilePath": "tools/interior-wall-generator/output/16x16-indoor-rooms-cage.png",
     "images": [
       {
-        "file": "mockups/cage-sheet-4x.png",
-        "scale": 1
+        "file": "mockups/cage-rooms-3x.png",
+        "scale": 1,
+        "crop": {
+          "w": 880,
+          "h": 1170
+        }
       }
     ],
-    "viewed": false,
-    "spriteHash": "3d12a27e7c72736251985fe431f7f067528dfcbf"
+    "viewed": true,
+    "spriteHash": "195560069085189c4726bdb287ebf664ea576ae9"
   },
   {
     "itemId": "cinderblock-painted",
@@ -70,12 +90,16 @@
     "artGeneratorFilePath": "tools/interior-wall-generator/output/16x16-indoor-rooms-cinderblock-painted.png",
     "images": [
       {
-        "file": "mockups/cinderblock-painted-sheet-4x.png",
-        "scale": 1
+        "file": "mockups/cinderblock-painted-rooms-3x.png",
+        "scale": 1,
+        "crop": {
+          "w": 880,
+          "h": 1170
+        }
       }
     ],
-    "viewed": false,
-    "spriteHash": "f11c191cd3f459f2919c522b74eeec73432480a5"
+    "viewed": true,
+    "spriteHash": "d295d3c8464980493c82c60cd646d5b8f18aab1c"
   },
   {
     "itemId": "cinderblock",
@@ -83,12 +107,16 @@
     "artGeneratorFilePath": "tools/interior-wall-generator/output/16x16-indoor-rooms-cinderblock.png",
     "images": [
       {
-        "file": "mockups/cinderblock-sheet-4x.png",
-        "scale": 1
+        "file": "mockups/cinderblock-rooms-3x.png",
+        "scale": 1,
+        "crop": {
+          "w": 880,
+          "h": 1170
+        }
       }
     ],
-    "viewed": false,
-    "spriteHash": "f329f57eeb00b57c9030d1c4aba2794b58d08e4c"
+    "viewed": true,
+    "spriteHash": "e4222f5560584b7455167e0b9e96d515cec21776"
   },
   {
     "itemId": "clinical",
@@ -96,12 +124,16 @@
     "artGeneratorFilePath": "tools/interior-wall-generator/output/16x16-indoor-rooms-clinical.png",
     "images": [
       {
-        "file": "mockups/clinical-sheet-4x.png",
-        "scale": 1
+        "file": "mockups/clinical-rooms-3x.png",
+        "scale": 1,
+        "crop": {
+          "w": 880,
+          "h": 1170
+        }
       }
     ],
-    "viewed": false,
-    "spriteHash": "44aa38c6e92e9270323abe177d16635af7915001"
+    "viewed": true,
+    "spriteHash": "d19b48e303758d5e86166f7d7fcb2182eda7e0c2"
   },
   {
     "itemId": "concrete-scorched",
@@ -109,12 +141,16 @@
     "artGeneratorFilePath": "tools/interior-wall-generator/output/16x16-indoor-rooms-concrete-scorched.png",
     "images": [
       {
-        "file": "mockups/concrete-scorched-sheet-4x.png",
-        "scale": 1
+        "file": "mockups/concrete-scorched-rooms-3x.png",
+        "scale": 1,
+        "crop": {
+          "w": 880,
+          "h": 1170
+        }
       }
     ],
-    "viewed": false,
-    "spriteHash": "f61caf380b6b73cf0ed1bc30d80718e1350244b8"
+    "viewed": true,
+    "spriteHash": "3723f921756c1e29be68c44902a6995f448a06d2"
   },
   {
     "itemId": "concrete-shelled",
@@ -122,12 +158,16 @@
     "artGeneratorFilePath": "tools/interior-wall-generator/output/16x16-indoor-rooms-concrete-shelled.png",
     "images": [
       {
-        "file": "mockups/concrete-shelled-sheet-4x.png",
-        "scale": 1
+        "file": "mockups/concrete-shelled-rooms-3x.png",
+        "scale": 1,
+        "crop": {
+          "w": 880,
+          "h": 1170
+        }
       }
     ],
-    "viewed": false,
-    "spriteHash": "3ee267372c6901230d9e5b60835d71f11f4a9b79"
+    "viewed": true,
+    "spriteHash": "57fef892e32c9514800089fd8316197db782cd38"
   },
   {
     "itemId": "concrete",
@@ -135,12 +175,16 @@
     "artGeneratorFilePath": "tools/interior-wall-generator/output/16x16-indoor-rooms-concrete.png",
     "images": [
       {
-        "file": "mockups/concrete-sheet-4x.png",
-        "scale": 1
+        "file": "mockups/concrete-rooms-3x.png",
+        "scale": 1,
+        "crop": {
+          "w": 880,
+          "h": 1170
+        }
       }
     ],
-    "viewed": false,
-    "spriteHash": "af535974dda16cf188ddf7a5dbd01096f51aa604"
+    "viewed": true,
+    "spriteHash": "d1a543f46ba75886da0c95f6d92d7992dae156b3"
   },
   {
     "itemId": "corrugated",
@@ -148,12 +192,16 @@
     "artGeneratorFilePath": "tools/interior-wall-generator/output/16x16-indoor-rooms-corrugated.png",
     "images": [
       {
-        "file": "mockups/corrugated-sheet-4x.png",
-        "scale": 1
+        "file": "mockups/corrugated-rooms-3x.png",
+        "scale": 1,
+        "crop": {
+          "w": 880,
+          "h": 1170
+        }
       }
     ],
-    "viewed": false,
-    "spriteHash": "179f064a45ae8f0358d1347868a34a185f39b03b"
+    "viewed": true,
+    "spriteHash": "e54ca94226efe186db62d2643ffaf4cf5c6e8c6a"
   },
   {
     "itemId": "diner-panel",
@@ -161,12 +209,16 @@
     "artGeneratorFilePath": "tools/interior-wall-generator/output/16x16-indoor-rooms-diner-panel.png",
     "images": [
       {
-        "file": "mockups/diner-panel-sheet-4x.png",
-        "scale": 1
+        "file": "mockups/diner-panel-rooms-3x.png",
+        "scale": 1,
+        "crop": {
+          "w": 880,
+          "h": 1170
+        }
       }
     ],
-    "viewed": false,
-    "spriteHash": "66848d66d22040c7f8858a0cbb06a862284d40e3"
+    "viewed": true,
+    "spriteHash": "051b4fd4a2798d2f8a575c2a96ad16c68b34bc91"
   },
   {
     "itemId": "drywall-commercial",
@@ -174,12 +226,16 @@
     "artGeneratorFilePath": "tools/interior-wall-generator/output/16x16-indoor-rooms-drywall-commercial.png",
     "images": [
       {
-        "file": "mockups/drywall-commercial-sheet-4x.png",
-        "scale": 1
+        "file": "mockups/drywall-commercial-rooms-3x.png",
+        "scale": 1,
+        "crop": {
+          "w": 880,
+          "h": 1170
+        }
       }
     ],
-    "viewed": false,
-    "spriteHash": "0f4e7adba525970f3cf341189fe23f8dc35e71cb"
+    "viewed": true,
+    "spriteHash": "2e4fe5239a24163b2214f807ec1fa61b21ea0e86"
   },
   {
     "itemId": "drywall-painted",
@@ -187,12 +243,16 @@
     "artGeneratorFilePath": "tools/interior-wall-generator/output/16x16-indoor-rooms-drywall-painted.png",
     "images": [
       {
-        "file": "mockups/drywall-painted-sheet-4x.png",
-        "scale": 1
+        "file": "mockups/drywall-painted-rooms-3x.png",
+        "scale": 1,
+        "crop": {
+          "w": 880,
+          "h": 1170
+        }
       }
     ],
-    "viewed": false,
-    "spriteHash": "30b1306cf17f8909919e10017f8a9c238b048a02"
+    "viewed": true,
+    "spriteHash": "d705db3d6efac340ec19e2f99bd116cc32ca282e"
   },
   {
     "itemId": "drywall",
@@ -200,12 +260,16 @@
     "artGeneratorFilePath": "tools/interior-wall-generator/output/16x16-indoor-rooms-drywall.png",
     "images": [
       {
-        "file": "mockups/drywall-sheet-4x.png",
-        "scale": 1
+        "file": "mockups/drywall-rooms-3x.png",
+        "scale": 1,
+        "crop": {
+          "w": 880,
+          "h": 1170
+        }
       }
     ],
-    "viewed": false,
-    "spriteHash": "3bb3fe6252378ca5218e09afac02ba5c261af34b"
+    "viewed": true,
+    "spriteHash": "201b1cb27708234204d4122c8fabef9ae6c93d83"
   },
   {
     "itemId": "duct-steel",
@@ -213,12 +277,16 @@
     "artGeneratorFilePath": "tools/interior-wall-generator/output/16x16-indoor-rooms-duct-steel.png",
     "images": [
       {
-        "file": "mockups/duct-steel-sheet-4x.png",
-        "scale": 1
+        "file": "mockups/duct-steel-rooms-3x.png",
+        "scale": 1,
+        "crop": {
+          "w": 880,
+          "h": 1170
+        }
       }
     ],
-    "viewed": false,
-    "spriteHash": "b20d3af22215baac3cf575a890259766fdd3ed70"
+    "viewed": true,
+    "spriteHash": "2281dbbc2ca153427ef9e300e9268619c56cab8c"
   },
   {
     "itemId": "glass-greenhouse",
@@ -226,12 +294,16 @@
     "artGeneratorFilePath": "tools/interior-wall-generator/output/16x16-indoor-rooms-glass-greenhouse.png",
     "images": [
       {
-        "file": "mockups/glass-greenhouse-sheet-4x.png",
-        "scale": 1
+        "file": "mockups/glass-greenhouse-rooms-3x.png",
+        "scale": 1,
+        "crop": {
+          "w": 880,
+          "h": 1170
+        }
       }
     ],
-    "viewed": false,
-    "spriteHash": "d71a5d7f3c8e783434defb2f47584eb3cba04f5a"
+    "viewed": true,
+    "spriteHash": "e04df8bb1c6b9c0ed9bdb943a9e8d611c6f081fc"
   },
   {
     "itemId": "glass",
@@ -239,12 +311,16 @@
     "artGeneratorFilePath": "tools/interior-wall-generator/output/16x16-indoor-rooms-glass.png",
     "images": [
       {
-        "file": "mockups/glass-sheet-4x.png",
-        "scale": 1
+        "file": "mockups/glass-rooms-3x.png",
+        "scale": 1,
+        "crop": {
+          "w": 880,
+          "h": 1170
+        }
       }
     ],
-    "viewed": false,
-    "spriteHash": "1d7b3c3826634f24dc8ea61a4223eb1a3b1a81e1"
+    "viewed": true,
+    "spriteHash": "22db3a341f221c5f3438760a9ddc711fd0840b2f"
   },
   {
     "itemId": "log",
@@ -252,12 +328,16 @@
     "artGeneratorFilePath": "tools/interior-wall-generator/output/16x16-indoor-rooms-log.png",
     "images": [
       {
-        "file": "mockups/log-sheet-4x.png",
-        "scale": 1
+        "file": "mockups/log-rooms-3x.png",
+        "scale": 1,
+        "crop": {
+          "w": 880,
+          "h": 1170
+        }
       }
     ],
-    "viewed": false,
-    "spriteHash": "ffc860bc8c7c4e51e2e45573353cd95e27bd4dc9"
+    "viewed": true,
+    "spriteHash": "0fadba575229134078db8340912e40758dab0500"
   },
   {
     "itemId": "military-block",
@@ -265,12 +345,16 @@
     "artGeneratorFilePath": "tools/interior-wall-generator/output/16x16-indoor-rooms-military-block.png",
     "images": [
       {
-        "file": "mockups/military-block-sheet-4x.png",
-        "scale": 1
+        "file": "mockups/military-block-rooms-3x.png",
+        "scale": 1,
+        "crop": {
+          "w": 880,
+          "h": 1170
+        }
       }
     ],
-    "viewed": false,
-    "spriteHash": "c39c66178580a0e46a5a2bbb733a4330cab14058"
+    "viewed": true,
+    "spriteHash": "832cfdaf029fb729bb2ce47645b83a7943ba0e6e"
   },
   {
     "itemId": "mine-rock",
@@ -278,12 +362,16 @@
     "artGeneratorFilePath": "tools/interior-wall-generator/output/16x16-indoor-rooms-mine-rock.png",
     "images": [
       {
-        "file": "mockups/mine-rock-sheet-4x.png",
-        "scale": 1
+        "file": "mockups/mine-rock-rooms-3x.png",
+        "scale": 1,
+        "crop": {
+          "w": 880,
+          "h": 1170
+        }
       }
     ],
-    "viewed": false,
-    "spriteHash": "83ace02bbb9ad4627d44fa57ac07d925417f2d6e"
+    "viewed": true,
+    "spriteHash": "20f29fdddc5335ecdfc6a15ac8ca81280f150198"
   },
   {
     "itemId": "quonset-olive",
@@ -291,12 +379,16 @@
     "artGeneratorFilePath": "tools/interior-wall-generator/output/16x16-indoor-rooms-quonset-olive.png",
     "images": [
       {
-        "file": "mockups/quonset-olive-sheet-4x.png",
-        "scale": 1
+        "file": "mockups/quonset-olive-rooms-3x.png",
+        "scale": 1,
+        "crop": {
+          "w": 880,
+          "h": 1170
+        }
       }
     ],
-    "viewed": false,
-    "spriteHash": "e9aadd528701bdfa75c748b329ee25b8675e32ea"
+    "viewed": true,
+    "spriteHash": "00d417d88efd633b7f6434d6df68b5c7c58a2da6"
   },
   {
     "itemId": "quonset",
@@ -304,12 +396,16 @@
     "artGeneratorFilePath": "tools/interior-wall-generator/output/16x16-indoor-rooms-quonset.png",
     "images": [
       {
-        "file": "mockups/quonset-sheet-4x.png",
-        "scale": 1
+        "file": "mockups/quonset-rooms-3x.png",
+        "scale": 1,
+        "crop": {
+          "w": 880,
+          "h": 1170
+        }
       }
     ],
-    "viewed": false,
-    "spriteHash": "cfd09a75a5286044e11c7065dccef162e0a76043"
+    "viewed": true,
+    "spriteHash": "d9a4ccd8e966c8b5fbab97a06c1db606bdec44da"
   },
   {
     "itemId": "scrap-patchwork",
@@ -317,12 +413,16 @@
     "artGeneratorFilePath": "tools/interior-wall-generator/output/16x16-indoor-rooms-scrap-patchwork.png",
     "images": [
       {
-        "file": "mockups/scrap-patchwork-sheet-4x.png",
-        "scale": 1
+        "file": "mockups/scrap-patchwork-rooms-3x.png",
+        "scale": 1,
+        "crop": {
+          "w": 880,
+          "h": 1170
+        }
       }
     ],
-    "viewed": false,
-    "spriteHash": "35dff5d147072bcb40c7ec05ad9e43d9ab557f54"
+    "viewed": true,
+    "spriteHash": "2344331af60dcb905c14ef944c2f7a4ff3b6ca14"
   },
   {
     "itemId": "sewer-brick-arch",
@@ -330,12 +430,16 @@
     "artGeneratorFilePath": "tools/interior-wall-generator/output/16x16-indoor-rooms-sewer-brick-arch.png",
     "images": [
       {
-        "file": "mockups/sewer-brick-arch-sheet-4x.png",
-        "scale": 1
+        "file": "mockups/sewer-brick-arch-rooms-3x.png",
+        "scale": 1,
+        "crop": {
+          "w": 880,
+          "h": 1170
+        }
       }
     ],
-    "viewed": false,
-    "spriteHash": "d6ed3549c95ee81c1ec68fff825b1458bcd40ca4"
+    "viewed": true,
+    "spriteHash": "3ec0961d68d827b9fc5e31a23db370616ffc0195"
   },
   {
     "itemId": "sewer-brick",
@@ -343,12 +447,16 @@
     "artGeneratorFilePath": "tools/interior-wall-generator/output/16x16-indoor-rooms-sewer-brick.png",
     "images": [
       {
-        "file": "mockups/sewer-brick-sheet-4x.png",
-        "scale": 1
+        "file": "mockups/sewer-brick-rooms-3x.png",
+        "scale": 1,
+        "crop": {
+          "w": 880,
+          "h": 1170
+        }
       }
     ],
-    "viewed": false,
-    "spriteHash": "96ec8c9387325a9b202c0410c4fbca59cf21c54f"
+    "viewed": true,
+    "spriteHash": "24f8a47df4c92db346c1c0f2ab08084b095ed62d"
   },
   {
     "itemId": "shored-earth",
@@ -356,12 +464,16 @@
     "artGeneratorFilePath": "tools/interior-wall-generator/output/16x16-indoor-rooms-shored-earth.png",
     "images": [
       {
-        "file": "mockups/shored-earth-sheet-4x.png",
-        "scale": 1
+        "file": "mockups/shored-earth-rooms-3x.png",
+        "scale": 1,
+        "crop": {
+          "w": 880,
+          "h": 1170
+        }
       }
     ],
-    "viewed": false,
-    "spriteHash": "1482cf464eeb0892e5c8474fc2bcfb5003e0b269"
+    "viewed": true,
+    "spriteHash": "8f9841246a9b27caa3347e59cd789b79244fa09f"
   },
   {
     "itemId": "steel",
@@ -369,12 +481,16 @@
     "artGeneratorFilePath": "tools/interior-wall-generator/output/16x16-indoor-rooms-steel.png",
     "images": [
       {
-        "file": "mockups/steel-sheet-4x.png",
-        "scale": 1
+        "file": "mockups/steel-rooms-3x.png",
+        "scale": 1,
+        "crop": {
+          "w": 880,
+          "h": 1170
+        }
       }
     ],
-    "viewed": false,
-    "spriteHash": "fc9dd4cc6cb34ace5b551f26e3d38d979df1ee1b"
+    "viewed": true,
+    "spriteHash": "af34f6e2e8976bfa017192460b2df24362d5e70c"
   },
   {
     "itemId": "stone",
@@ -382,12 +498,16 @@
     "artGeneratorFilePath": "tools/interior-wall-generator/output/16x16-indoor-rooms-stone.png",
     "images": [
       {
-        "file": "mockups/stone-sheet-4x.png",
-        "scale": 1
+        "file": "mockups/stone-rooms-3x.png",
+        "scale": 1,
+        "crop": {
+          "w": 880,
+          "h": 1170
+        }
       }
     ],
-    "viewed": false,
-    "spriteHash": "1905b33bac604d265e0923773d740d2a54f5e74d"
+    "viewed": true,
+    "spriteHash": "1dbda932a2802b9cf2f90782c5181e673f1e1eb2"
   },
   {
     "itemId": "stud-plywood",
@@ -395,12 +515,16 @@
     "artGeneratorFilePath": "tools/interior-wall-generator/output/16x16-indoor-rooms-stud-plywood.png",
     "images": [
       {
-        "file": "mockups/stud-plywood-sheet-4x.png",
-        "scale": 1
+        "file": "mockups/stud-plywood-rooms-3x.png",
+        "scale": 1,
+        "crop": {
+          "w": 880,
+          "h": 1170
+        }
       }
     ],
-    "viewed": false,
-    "spriteHash": "44a8d2ad2a369e0939469d5aca052c0488a5e068"
+    "viewed": true,
+    "spriteHash": "90b182aa214efd4a1d02e0ddefd333a5d01d1e7b"
   },
   {
     "itemId": "tunnel-rock",
@@ -408,12 +532,16 @@
     "artGeneratorFilePath": "tools/interior-wall-generator/output/16x16-indoor-rooms-tunnel-rock.png",
     "images": [
       {
-        "file": "mockups/tunnel-rock-sheet-4x.png",
-        "scale": 1
+        "file": "mockups/tunnel-rock-rooms-3x.png",
+        "scale": 1,
+        "crop": {
+          "w": 880,
+          "h": 1170
+        }
       }
     ],
-    "viewed": false,
-    "spriteHash": "1ade12aa7ae14b519ef5c5bc888eefc45a579f21"
+    "viewed": true,
+    "spriteHash": "680316cd78a9cdb0bd7cb3ef475aea1523f7b24a"
   },
   {
     "itemId": "wallpaper-floral",
@@ -421,12 +549,16 @@
     "artGeneratorFilePath": "tools/interior-wall-generator/output/16x16-indoor-rooms-wallpaper-floral.png",
     "images": [
       {
-        "file": "mockups/wallpaper-floral-sheet-4x.png",
-        "scale": 1
+        "file": "mockups/wallpaper-floral-rooms-3x.png",
+        "scale": 1,
+        "crop": {
+          "w": 880,
+          "h": 1170
+        }
       }
     ],
-    "viewed": false,
-    "spriteHash": "d17bfdd709305d652caf4950ac38fb3a80c77de5"
+    "viewed": true,
+    "spriteHash": "231c755b3e6176808ff917d3fc452b881fbaca53"
   },
   {
     "itemId": "wallpaper-trellis",
@@ -434,12 +566,16 @@
     "artGeneratorFilePath": "tools/interior-wall-generator/output/16x16-indoor-rooms-wallpaper-trellis.png",
     "images": [
       {
-        "file": "mockups/wallpaper-trellis-sheet-4x.png",
-        "scale": 1
+        "file": "mockups/wallpaper-trellis-rooms-3x.png",
+        "scale": 1,
+        "crop": {
+          "w": 880,
+          "h": 1170
+        }
       }
     ],
-    "viewed": false,
-    "spriteHash": "31111f62e4810faa0d4961b36041e0c98f631897"
+    "viewed": true,
+    "spriteHash": "00801a5df14fd2b4bbdd34e5bfcd3dd86ad7e7f2"
   },
   {
     "itemId": "wallpaper",
@@ -447,12 +583,16 @@
     "artGeneratorFilePath": "tools/interior-wall-generator/output/16x16-indoor-rooms-wallpaper.png",
     "images": [
       {
-        "file": "mockups/wallpaper-sheet-4x.png",
-        "scale": 1
+        "file": "mockups/wallpaper-rooms-3x.png",
+        "scale": 1,
+        "crop": {
+          "w": 880,
+          "h": 1170
+        }
       }
     ],
-    "viewed": false,
-    "spriteHash": "fcac09230c74ac23edda3522a8f74f34b8844746"
+    "viewed": true,
+    "spriteHash": "ad40c3cbe996132ac53b05af46be6484d5ea708b"
   },
   {
     "itemId": "weathered-plank",
@@ -460,12 +600,16 @@
     "artGeneratorFilePath": "tools/interior-wall-generator/output/16x16-indoor-rooms-weathered-plank.png",
     "images": [
       {
-        "file": "mockups/weathered-plank-sheet-4x.png",
-        "scale": 1
+        "file": "mockups/weathered-plank-rooms-3x.png",
+        "scale": 1,
+        "crop": {
+          "w": 880,
+          "h": 1170
+        }
       }
     ],
-    "viewed": false,
-    "spriteHash": "3afa04fc5d78a5d7558996612458d90876319444"
+    "viewed": true,
+    "spriteHash": "a790c683c3be8d43b23155a80b3d2fab643e741f"
   },
   {
     "itemId": "wood-panel-dark",
@@ -473,12 +617,16 @@
     "artGeneratorFilePath": "tools/interior-wall-generator/output/16x16-indoor-rooms-wood-panel-dark.png",
     "images": [
       {
-        "file": "mockups/wood-panel-dark-sheet-4x.png",
-        "scale": 1
+        "file": "mockups/wood-panel-dark-rooms-3x.png",
+        "scale": 1,
+        "crop": {
+          "w": 880,
+          "h": 1170
+        }
       }
     ],
-    "viewed": false,
-    "spriteHash": "4de52570771dd4ed6489809fcdfd68941ac4d19f"
+    "viewed": true,
+    "spriteHash": "72da65a274a80d8dc52bcb64ef8cfc3fd5e3dc23"
   },
   {
     "itemId": "wood-panel",
@@ -486,11 +634,161 @@
     "artGeneratorFilePath": "tools/interior-wall-generator/output/16x16-indoor-rooms-wood-panel.png",
     "images": [
       {
-        "file": "mockups/wood-panel-sheet-4x.png",
-        "scale": 1
+        "file": "mockups/wood-panel-rooms-3x.png",
+        "scale": 1,
+        "crop": {
+          "w": 880,
+          "h": 1170
+        }
       }
     ],
-    "viewed": false,
-    "spriteHash": "ce9865788068768d4c2f476180ab1eb5431df975"
+    "viewed": true,
+    "spriteHash": "cb5d9911bb7d4dc29473089118694d54e269add4"
+  },
+  {
+    "itemId": "gothic-stone",
+    "itemTitle": "gothic-stone",
+    "artGeneratorFilePath": "tools/interior-wall-generator/output/16x16-indoor-rooms-gothic-stone.png",
+    "images": [
+      {
+        "file": "mockups/gothic-stone-rooms-3x.png",
+        "scale": 1,
+        "crop": {
+          "w": 880,
+          "h": 1170
+        }
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "ae812875657946e0fb1a4fb74667b492f35c92e1"
+  },
+  {
+    "itemId": "gothic-stone-ext",
+    "itemTitle": "gothic-stone-ext",
+    "artGeneratorFilePath": "tools/interior-wall-generator/output/16x16-indoor-rooms-gothic-stone-ext.png",
+    "images": [
+      {
+        "file": "16x16-indoor-rooms-gothic-stone-ext.png",
+        "scale": 2
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "51b60d5a41fec23ea3eb10b26467c544459b85bc"
+  },
+  {
+    "itemId": "haunted-wallpaper-ext",
+    "itemTitle": "haunted-wallpaper-ext",
+    "artGeneratorFilePath": "tools/interior-wall-generator/output/16x16-indoor-rooms-haunted-wallpaper-ext.png",
+    "images": [
+      {
+        "file": "16x16-indoor-rooms-haunted-wallpaper-ext.png",
+        "scale": 2
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "5ddb425a5c6a257816faaf732cc121686c9c7a30"
+  },
+  {
+    "itemId": "haunted-wallpaper",
+    "itemTitle": "haunted-wallpaper",
+    "artGeneratorFilePath": "tools/interior-wall-generator/output/16x16-indoor-rooms-haunted-wallpaper.png",
+    "images": [
+      {
+        "file": "mockups/haunted-wallpaper-rooms-3x.png",
+        "scale": 1,
+        "crop": {
+          "w": 880,
+          "h": 1170
+        }
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "460b2e631055fa2352f2dc0d4cd22f322cfb411e"
+  },
+  {
+    "itemId": "mine-rock-ext",
+    "itemTitle": "mine-rock-ext",
+    "artGeneratorFilePath": "tools/interior-wall-generator/output/16x16-indoor-rooms-mine-rock-ext.png",
+    "images": [
+      {
+        "file": "16x16-indoor-rooms-mine-rock-ext.png",
+        "scale": 2
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "496904f34fde47d8b855612f3c392eb20aa13868"
+  },
+  {
+    "itemId": "stone-ext",
+    "itemTitle": "stone-ext",
+    "artGeneratorFilePath": "tools/interior-wall-generator/output/16x16-indoor-rooms-stone-ext.png",
+    "images": [
+      {
+        "file": "16x16-indoor-rooms-stone-ext.png",
+        "scale": 2
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "0cb51dfad847a34b6e4ad5a6de5389ce208c95c5"
+  },
+  {
+    "itemId": "crypt-stone-ext",
+    "itemTitle": "crypt-stone-ext",
+    "artGeneratorFilePath": "tools/interior-wall-generator/output/16x16-indoor-rooms-crypt-stone-ext.png",
+    "images": [
+      {
+        "file": "16x16-indoor-rooms-crypt-stone-ext.png",
+        "scale": 2
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "42d836c43cad496df26b400636bca34ecd6f2453"
+  },
+  {
+    "itemId": "crypt-stone",
+    "itemTitle": "crypt-stone",
+    "artGeneratorFilePath": "tools/interior-wall-generator/output/16x16-indoor-rooms-crypt-stone.png",
+    "images": [
+      {
+        "file": "mockups/crypt-stone-rooms-3x.png",
+        "scale": 1,
+        "crop": {
+          "w": 880,
+          "h": 1170
+        }
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "deca8897805418528848639b6b107e40ad0e5d05"
+  },
+  {
+    "itemId": "ossuary-bone-ext",
+    "itemTitle": "ossuary-bone-ext",
+    "artGeneratorFilePath": "tools/interior-wall-generator/output/16x16-indoor-rooms-ossuary-bone-ext.png",
+    "images": [
+      {
+        "file": "16x16-indoor-rooms-ossuary-bone-ext.png",
+        "scale": 2
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "721915307be8592643e5c63a3fff6d703a6ab52d"
+  },
+  {
+    "itemId": "ossuary-bone",
+    "itemTitle": "ossuary-bone",
+    "artGeneratorFilePath": "tools/interior-wall-generator/output/16x16-indoor-rooms-ossuary-bone.png",
+    "images": [
+      {
+        "file": "mockups/ossuary-bone-rooms-3x.png",
+        "scale": 1,
+        "crop": {
+          "w": 880,
+          "h": 1170
+        }
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "8258a4ca4a46d6c79bc36464a466f25c2631d023"
   }
 ]

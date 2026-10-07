@@ -1,0 +1,28 @@
+# Jack-o'-lantern (1x1): a fat muted-orange pumpkin, ribbed, a jagged grin and two triangle eyes carved
+# in its south face and lit amber by the candle inside, the lid cut round its dry olive stem.
+# The glow is static art. Collides on its foot. Rotten twin jack-o-lantern-rotten.
+name: jack-o-lantern
+description: A carved pumpkin, a jagged grin and triangle eyes glowing amber from the candle inside.
+cells: [1, 1]
+foot: [8, 13]
+box: [8, 4]
+shadow: {rx: 5, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  pumpkin: {ramp: haunted-l0-pumpkin, bands: [-0.35, 0.1, 0.55]}
+  rib:     {ramp: haunted-l0-pumpkin, bands: [0.3, 0.8, 1.3], priority: 2}
+  stem:    {ramp: haunted-l0-stem, bands: [-0.3, 0.3], priority: 3}
+  glow:    {ramp: church-flame, bands: [-1.3, -0.6], priority: 5}
+
+groups:
+  body: {k: 0}
+  lid: {k: 0, join: 0}
+
+parts:
+  # the pumpkin, ribbed, a jagged face carved on its south side, glowing from the candle inside
+  - {group: body, mat: pumpkin, ellipsoid: {c: [0, 0.1, 0.216], r: [0.3, 0.27, 0.216]}, regions: [{where: "np.cos(8*np.arctan2(y - 0.100, x - 0.000)) > 0.82", mat: rib}, {where: "(y < -0.050) & (z > 0.261) & (z < 0.351) & (abs(abs(x - 0.000) - 0.108) < (0.351 - z) * 0.6 + 0.012)", mat: glow}, {where: "(y < -0.050) & (z > 0.141 + 1.2*(x - 0.000)**2) & (z < 0.210 + 1.2*(x - 0.000)**2) & (abs(x - 0.000) < 0.150) & ~((abs(abs(x - 0.000) - 0.054) < 0.021) & (z > 0.180))", mat: glow}]}
+  # the cut lid ring and the dry stem
+  - {group: lid, mat: rib, ellipsoid: {c: [0, 0.1, 0.395], r: [0.11, 0.1, 0.03]}}
+  - {group: lid, mat: stem, cone: {a: [0, 0.1, 0.4], b: [0.03, 0.12, 0.5], r1: 0.042, r2: 0.03}}

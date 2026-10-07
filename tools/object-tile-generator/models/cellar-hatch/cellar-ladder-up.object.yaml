@@ -1,8 +1,8 @@
-# The way back out of a cellar (the `cellar_ladder` interactable): a rough wooden ladder leaning
-# against the end of the slot in the north wall, rising to the doors above, its rungs worn pale where
-# boots go. Walked into, never blocks: `box: null`.
+# The way back out of a cellar (the `cellar_ladder` interactable): a rough wooden ladder against the
+# end of the slot in the north wall, the full height of the tile, climbing the dark stairwell to the
+# doors above, whose cold daylight shows behind its top rungs. Walked into, never blocks: `box: null`.
 name: cellar-ladder-up
-description: A rough wooden ladder against the cellar wall, rising to the doors above.
+description: A rough wooden ladder up the dark stairwell, daylight from the cellar doors above.
 cells: [1, 1]
 foot: [8, 15]
 box: null
@@ -12,19 +12,24 @@ render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.5, th
 
 materials:
   shaft: {ramp: oil_slick, bands: [9, 9, 9]}
+  light: {ramp: clinic-lightbox, bands: [-9, -9]}
   rail:  {ramp: farm-fence-plank, bands: [-0.3, 0.2, 0.7]}
   rung:  {ramp: dead_wood, bands: [-0.3, 0.2, 0.7], priority: 2}
 
 groups:
   shaft: {k: 0.0}
+  light: {k: 0.0, join: 0.0}
   ladder: {k: 0.0, join: 0.0}
 
 parts:
-  # the dark of the stairwell behind the ladder
-  - {group: shaft, mat: shaft, box: {c: [0, 0.4, 0.27], half: [0.32, 0.02, 0.26]}}
-  - {group: ladder, mat: rail, box: {c: [-0.2, 0.3, 0.27], half: [0.035, 0.03, 0.27]}}
-  - {group: ladder, mat: rail, box: {c: [0.2, 0.3, 0.27], half: [0.035, 0.03, 0.27]}}
-  - {group: ladder, mat: rung, box: {c: [0, 0.3, 0.1], half: [0.18, 0.024, 0.022]}}
-  - {group: ladder, mat: rung, box: {c: [0, 0.3, 0.24], half: [0.18, 0.024, 0.022]}}
-  - {group: ladder, mat: rung, box: {c: [0, 0.3, 0.38], half: [0.18, 0.024, 0.022]}}
-  - {group: ladder, mat: rung, box: {c: [0, 0.3, 0.5], half: [0.18, 0.024, 0.022]}}
+  # the dark of the shaft, the slot's full width, behind the ladder
+  - {group: shaft, mat: shaft, box: {c: [0, 0.34, 0.39], half: [0.44, 0.02, 0.39]}}
+  # the light from the opening above, behind the ladder's top: what makes it read as the way UP
+  - {group: light, mat: light, box: {c: [0, 0.32, 0.72], half: [0.38, 0.02, 0.07]}}
+  - {group: ladder, mat: rail, box: {c: [-0.21, 0.22, 0.42], half: [0.04, 0.025, 0.42]}}
+  - {group: ladder, mat: rail, box: {c: [0.21, 0.22, 0.42], half: [0.04, 0.025, 0.42]}}
+  - {group: ladder, mat: rung, box: {c: [0, 0.22, 0.12], half: [0.19, 0.012, 0.024]}}
+  - {group: ladder, mat: rung, box: {c: [0, 0.22, 0.3], half: [0.19, 0.012, 0.024]}}
+  - {group: ladder, mat: rung, box: {c: [0, 0.22, 0.48], half: [0.19, 0.012, 0.024]}}
+  - {group: ladder, mat: rung, box: {c: [0, 0.22, 0.66], half: [0.19, 0.012, 0.024]}}
+  - {group: ladder, mat: rung, box: {c: [0, 0.22, 0.82], half: [0.19, 0.012, 0.024]}}

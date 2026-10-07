@@ -1,0 +1,44 @@
+# A wax effigy (1x1): a lumpy human figure of black candle wax poured up out of its own pool, stub
+# arms hugging an oxblood wax heart pressed into its chest, a wick burning in its crown — the Wick's
+# image of a dead soul "kept lit". Flame is static art. Collides on its base.
+name: wax-effigy
+description: A lumpy figure of black wax hugging an oxblood wax heart, a wick burning in its head.
+cells: [1, 1]
+foot: [8, 14]
+box: [6, 4]
+shadow: {rx: 5, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  wax:   {ramp: haunted-wax, bands: [-0.6, 0.1], priority: 2}
+  drip:  {ramp: haunted-oxblood, bands: [-0.3, 0.15, 0.6], priority: 3}
+  flame: {ramp: church-flame, bands: [-0.6, 0.2], priority: 4}
+  body:  {ramp: haunted-wax, bands: [-0.4, 0.3]}
+  heart: {ramp: haunted-oxblood, bands: [-0.3, 0.15, 0.6], priority: 4}
+  pool:  {ramp: haunted-wax, bands: [-0.2, 0.6]}
+  wick:  {ramp: haunted-waxpool, bands: [-0.2, 0.5], priority: 4}
+
+groups:
+  pool: {k: 0.0}
+  body: {k: 0.04, join: 0.0}
+  heart: {k: 0.02, join: 0.0}
+  wick: {k: 0.0, join: 0.0}
+  flames: {k: 0.0, join: 0.0}
+
+parts:
+  # a pool of black wax it was poured up out of
+  - {group: pool, mat: pool, ellipsoid: {c: [0, 0.3, 0.0], r: [0.34, 0.22, 0.03]}, noise: {amp: 0.02, freq: 10}}
+  # the figure: a slumped, lumpy body, stub arms hugging its chest, a bald knob of a head
+  - {group: body, mat: body, cone: {a: [0, 0.32, 0.02], b: [0, 0.32, 0.36], r1: 0.17, r2: 0.11}, noise: {amp: 0.02, freq: 9}}
+  - {group: body, mat: body, ellipsoid: {c: [0, 0.32, 0.47], r: [0.09, 0.085, 0.1]}, noise: {amp: 0.01, freq: 9}}
+  - {group: body, mat: body, cone: {a: [-0.15, 0.3, 0.32], b: [-0.06, 0.2, 0.22], r1: 0.045}}
+  - {group: body, mat: body, cone: {a: [0.15, 0.3, 0.32], b: [0.06, 0.2, 0.22], r1: 0.045}}
+  - {group: body, mat: drip, ellipsoid: {c: [-0.06, 0.25, 0.4], r: [0.02, 0.02, 0.06]}}
+  # the heart: an oxblood wax heart pressed into its chest, under the hands
+  - {group: heart, mat: heart, ellipsoid: {c: [-0.035, 0.18, 0.29], r: [0.045, 0.03, 0.045]}}
+  - {group: heart, mat: heart, ellipsoid: {c: [0.035, 0.18, 0.29], r: [0.045, 0.03, 0.045]}}
+  - {group: heart, mat: heart, cone: {a: [0, 0.18, 0.27], b: [0, 0.185, 0.21], r1: 0.05, r2: 0.015}}
+  # a wick set in its crown, burning (the dead kept lit)
+  - {group: wick, mat: wick, cone: {a: [0, 0.32, 0.56], b: [0, 0.32, 0.6], r1: 0.012}}
+  - {group: flames, mat: flame, ellipsoid: {c: [0, 0.32, 0.66], r: [0.032, 0.032, 0.065]}}

@@ -1,0 +1,68 @@
+# A wrecked ore chute (2x2): the plank trough that slid silver ore down from an upper working, its
+# timber trestle buckled — the back legs still standing, the trough snapped mid-way, its lower half
+# fallen nose-down on the floor and a spill of grey ore and tarnished silver run out of it.
+# Collides on the trestle and the fallen trough.
+name: ore-chute-wreck
+description: A wrecked plank ore chute on a buckled trestle, snapped mid-way, silver ore spilled from its end.
+cells: [2, 2]
+collider: bbox
+render: {margin: 1, depth_jump: 0.08, inner_lines: selout, ao: {strength: 0.8, threshold: 0.3}}
+
+materials:
+  wood:   {ramp: conifer_bark, bands: [-0.4, 0.05, 0.6]}
+  wood2:  {ramp: dead_wood, bands: [-0.4, 0.05, 0.6]}
+  split:  {ramp: cut_wood, bands: [-5, 0.5], priority: 1.5}
+  iron:   {ramp: lamp_post_rust, bands: [-0.3, 0.2, 0.7], priority: 2}
+  ore:    {ramp: mine-ore, bands: [-0.3, 0.2, 0.7]}
+  silver: {ramp: haunted-depths-silver, bands: [-0.3, 0.2, 0.7], priority: 2}
+  rock:   {ramp: haunted-depths-rock, bands: [-0.3, 0.15, 0.6]}
+
+instances:
+  # the trestle and the upper trough still on it, at the back
+  - foot: [16, 21]
+    box: [24, 5]
+    shadow: {rx: 12, ry: 2.5, dy: -1}
+    seed: 1
+    groups:
+      legs: {k: 0.0}
+      trough: {k: 0.0, join: 0.0}
+      band: {k: 0.0, join: 0.0}
+    parts:
+      # a tall west leg pair and a shorter one mid-way, cross-braced; the slope runs down east
+      - {group: legs, mat: wood, box: {c: [-0.6, 0.0, 0.55], half: [0.06, 0.06, 0.55], radius: 0.01}}
+      - {group: legs, mat: wood, rot: [-6, 0, 0], box: {c: [0.05, 0.0, 0.36], half: [0.06, 0.06, 0.36], radius: 0.01}}
+      - {group: legs, mat: wood2, rot: [-40, 0, 0], box: {c: [-0.28, 0.0, 0.42], half: [0.035, 0.035, 0.4], radius: 0.01}}
+      # the trough: floor, two sides and an iron band, broken off past the second leg, ore still in it
+      - group: trough
+        mat: wood2
+        rot: [-24, 0, 0]
+        box: {c: [-0.25, 0.0, 0.88], half: [0.46, 0.14, 0.025], radius: 0.005}
+        regions: [{where: "x > 0.14", mat: split}]
+      - {group: trough, mat: wood, rot: [-24, 0, 0], box: {c: [-0.25, -0.13, 0.94], half: [0.46, 0.02, 0.07], radius: 0.005}, regions: [{where: "x > 0.14", mat: split}]}
+      - {group: trough, mat: wood, rot: [-24, 0, 0], box: {c: [-0.25, 0.13, 0.94], half: [0.46, 0.02, 0.07], radius: 0.005}}
+      - {group: band, mat: iron, rot: [-24, 0, 0], box: {c: [-0.5, 0.0, 1.0], half: [0.025, 0.16, 0.09]}}
+      - {group: band, mat: ore, rot: [-24, 0, 0], box: {c: [-0.42, 0.0, 0.93], half: [0.2, 0.1, 0.03]}, noise: {amp: 0.02, freq: 14}}
+  # the lower half of the trough fallen nose-down, ore run out of it across the floor
+  - foot: [16, 29]
+    box: [26, 6]
+    shadow: {rx: 12, ry: 2.5, dy: -1}
+    seed: 2
+    groups:
+      fallen: {k: 0.0}
+      spill: {k: 0.03, join: 0.0}
+      rocks: {k: 0.0, join: 0.0}
+    parts:
+      - group: fallen
+        mat: wood2
+        rot: [-22, 18, 0]
+        box: {c: [0.3, 0.3, 0.2], half: [0.38, 0.14, 0.025], radius: 0.005}
+        regions: [{where: "x > 0.62", mat: split}]
+      - {group: fallen, mat: wood, rot: [-22, 18, 0], box: {c: [0.26, 0.17, 0.26], half: [0.38, 0.02, 0.07], radius: 0.005}, regions: [{where: "x > 0.62", mat: split}]}
+      - {group: fallen, mat: wood, rot: [-22, 18, 0], box: {c: [0.34, 0.43, 0.26], half: [0.38, 0.02, 0.07], radius: 0.005}}
+      - scatter: {count: 20, within: {c: [-0.2, 0.15, 0.0], r: [0.5, 0.2, 0.1]}, shell: 0.2, size: [0.05, 0.09], squash: [1, 1, 0.7], zmin: 0, seed: 3}
+        group: spill
+        mat: ore
+        noise: {amp: 0.01, freq: 12}
+      - scatter: {count: 8, within: {c: [-0.15, 0.12, 0.03], r: [0.45, 0.16, 0.06]}, shell: 0.4, size: [0.04, 0.06], squash: [1, 1, 0.7], zmin: 0, seed: 4}
+        group: rocks
+        mat: silver

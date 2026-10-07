@@ -1,0 +1,103 @@
+# The Wick altar (3x2): the candle cult's altar in its ritual chambers — a pale limestone block crusted
+# over in black wax that has run down its face in long drips and pooled on the floor, an oxblood
+# flame sigil cut in its front, an oxblood wax heart standing on a mound of black wax in the middle,
+# four skulls with candles on their crowns and clusters of black candles of every height along the
+# back. "The dead can be kept lit." Flames are static art. Collides on its body.
+name: wick-altar
+description: A pale stone altar crusted in black wax, an oxblood wax heart in the middle, skull candles and black candles burning on it.
+cells: [3, 2]
+foot: [24, 30]
+box: [44, 14]
+shadow: {rx: 22, ry: 3, dy: -4}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  bone:   {ramp: haunted-bone, bands: [-0.3, 0.2, 0.7], priority: 2}
+  skull:  {ramp: haunted-bone, bands: [-0.5, 0.0, 0.5], priority: 3}
+  ends:   {ramp: bone, bands: [0.75, 1.1, 1.5]}
+  hollow: {ramp: haunted-crypt-hole, bands: [-0.3, 0.3], priority: 5}
+  wax:    {ramp: haunted-wax, bands: [-0.6, 0.1], priority: 2}
+  drip:   {ramp: haunted-oxblood, bands: [-0.3, 0.15, 0.6], priority: 3}
+  flame:  {ramp: church-flame, bands: [-0.6, 0.2], priority: 4}
+  stone:  {ramp: crypt-limestone, bands: [-0.3, 0.15, 0.6]}
+  crust:  {ramp: haunted-wax, bands: [-0.4, 0.3]}
+  heart:  {ramp: haunted-oxblood, bands: [-0.7, -0.3, 0.2], priority: 2}
+  sigil:  {ramp: haunted-oxblood, bands: [-0.3, 0.15, 0.6], priority: 4}
+
+groups:
+  altar: {k: 0.0}
+  crust: {k: 0.02, join: 0.0}
+  pool: {k: 0.0, join: 0.0}
+  top: {k: 0.0, join: 0.0}
+  heart: {k: 0.03, join: 0.0}
+  skulls: {k: 0.0, join: 0.0}
+  candles: {k: 0.0, join: 0.0}
+  flames: {k: 0.0, join: 0.0}
+
+parts:
+  # the altar block of pale crypt limestone on a plinth
+  - {group: altar, mat: stone, box: {c: [0, 0.56, 0.05], half: [1.38, 0.44, 0.05], radius: 0.01}}
+  - {group: altar, mat: stone, box: {c: [0, 0.56, 0.33], half: [1.22, 0.36, 0.25], radius: 0.01}, regions: [{where: (y < 0.230) & (((abs(x) < 0.03) & (z > 0.14) & (z < 0.42)) | ((((x / 0.1) ** 2 + ((z - 0.3) / 0.12) ** 2) < 1) & (((x / 0.06) ** 2 + ((z - 0.28) / 0.08) ** 2) > 1))), mat: sigil}]}
+  # a crust of black wax over the top, run down the face in long drips and pooled on the floor
+  - {group: crust, mat: crust, box: {c: [0, 0.56, 0.6], half: [1.27, 0.4, 0.035], radius: 0.02}, noise: {amp: 0.012, freq: 12}}
+  - {group: crust, mat: crust, ellipsoid: {c: [-1.1, 0.19, 0.471], r: [0.035, 0.025, 0.139]}}
+  - {group: crust, mat: crust, ellipsoid: {c: [-0.93, 0.19, 0.458], r: [0.035, 0.025, 0.152]}}
+  - {group: crust, mat: crust, ellipsoid: {c: [-0.7, 0.19, 0.453], r: [0.035, 0.025, 0.157]}}
+  - {group: crust, mat: crust, ellipsoid: {c: [-0.5, 0.19, 0.436], r: [0.035, 0.025, 0.174]}}
+  - {group: crust, mat: crust, ellipsoid: {c: [-0.32, 0.19, 0.459], r: [0.035, 0.025, 0.151]}}
+  - {group: crust, mat: crust, ellipsoid: {c: [0.3, 0.19, 0.439], r: [0.035, 0.025, 0.171]}}
+  - {group: crust, mat: crust, ellipsoid: {c: [0.52, 0.19, 0.537], r: [0.035, 0.025, 0.073]}}
+  - {group: crust, mat: crust, ellipsoid: {c: [0.71, 0.19, 0.489], r: [0.035, 0.025, 0.121]}}
+  - {group: crust, mat: crust, ellipsoid: {c: [0.9, 0.19, 0.436], r: [0.035, 0.025, 0.174]}}
+  - {group: crust, mat: crust, ellipsoid: {c: [1.12, 0.19, 0.469], r: [0.035, 0.025, 0.141]}}
+  - {group: pool, mat: crust, ellipsoid: {c: [-1.0, 0.14, 0.0], r: [0.18, 0.08, 0.02]}}
+  - {group: pool, mat: crust, ellipsoid: {c: [0.75, 0.14, 0.0], r: [0.22, 0.08, 0.02]}}
+  - {group: pool, mat: crust, ellipsoid: {c: [1.25, 0.14, 0.0], r: [0.1, 0.08, 0.02]}}
+  # the heart effigy in the middle: an oxblood wax heart on a mound of black wax
+  - {group: top, mat: crust, ellipsoid: {c: [0, 0.58, 0.64], r: [0.22, 0.16, 0.08]}}
+  - {group: heart, mat: heart, ellipsoid: {c: [-0.075, 0.56, 0.83], r: [0.1, 0.07, 0.1]}}
+  - {group: heart, mat: heart, ellipsoid: {c: [0.075, 0.56, 0.83], r: [0.1, 0.07, 0.1]}}
+  - {group: heart, mat: heart, cone: {a: [0, 0.56, 0.79], b: [0, 0.55, 0.66], r1: 0.11, r2: 0.03}}
+  - {group: heart, mat: drip, ellipsoid: {c: [0.06, 0.5, 0.73], r: [0.02, 0.02, 0.05]}}
+  # skulls with candles on their crowns, two to each side of the heart
+  - {group: skulls, mat: skull, ellipsoid: {c: [-0.85, 0.64, 0.71], r: [0.1, 0.108, 0.092]}, regions: [{where: (y < 0.595) & (abs(abs(x - -0.850) - 0.042) < 0.027) & (z > 0.688) & (z < 0.740), mat: hollow}, {where: (y < 0.580) & (abs(x - -0.850) < 0.012) & (z < 0.682) & (z > 0.650), mat: hollow}]}
+  - {group: skulls, mat: skull, ellipsoid: {c: [-0.85, 0.59, 0.655], r: [0.062, 0.05, 0.04]}}
+  - {group: candles, mat: wax, cone: {a: [-0.85, 0.66, 0.8], b: [-0.85, 0.66, 0.92], r1: 0.04, r2: 0.036}}
+  - {group: candles, mat: drip, ellipsoid: {c: [-0.866, 0.628, 0.872], r: [0.014, 0.014, 0.036]}}
+  - {group: flames, mat: flame, ellipsoid: {c: [-0.85, 0.66, 0.975], r: [0.028, 0.028, 0.06]}}
+  - {group: skulls, mat: skull, ellipsoid: {c: [-0.45, 0.5, 0.71], r: [0.1, 0.108, 0.092]}, regions: [{where: (y < 0.455) & (abs(abs(x - -0.450) - 0.042) < 0.027) & (z > 0.688) & (z < 0.740), mat: hollow}, {where: (y < 0.440) & (abs(x - -0.450) < 0.012) & (z < 0.682) & (z > 0.650), mat: hollow}]}
+  - {group: skulls, mat: skull, ellipsoid: {c: [-0.45, 0.45, 0.655], r: [0.062, 0.05, 0.04]}}
+  - {group: candles, mat: wax, cone: {a: [-0.45, 0.52, 0.8], b: [-0.45, 0.52, 0.92], r1: 0.04, r2: 0.036}}
+  - {group: candles, mat: drip, ellipsoid: {c: [-0.466, 0.488, 0.872], r: [0.014, 0.014, 0.036]}}
+  - {group: flames, mat: flame, ellipsoid: {c: [-0.45, 0.52, 0.975], r: [0.028, 0.028, 0.06]}}
+  - {group: skulls, mat: skull, ellipsoid: {c: [0.45, 0.5, 0.71], r: [0.1, 0.108, 0.092]}, regions: [{where: (y < 0.455) & (abs(abs(x - 0.450) - 0.042) < 0.027) & (z > 0.688) & (z < 0.740), mat: hollow}, {where: (y < 0.440) & (abs(x - 0.450) < 0.012) & (z < 0.682) & (z > 0.650), mat: hollow}]}
+  - {group: skulls, mat: skull, ellipsoid: {c: [0.45, 0.45, 0.655], r: [0.062, 0.05, 0.04]}}
+  - {group: candles, mat: wax, cone: {a: [0.45, 0.52, 0.8], b: [0.45, 0.52, 0.92], r1: 0.04, r2: 0.036}}
+  - {group: candles, mat: drip, ellipsoid: {c: [0.434, 0.488, 0.872], r: [0.014, 0.014, 0.036]}}
+  - {group: flames, mat: flame, ellipsoid: {c: [0.45, 0.52, 0.975], r: [0.028, 0.028, 0.06]}}
+  - {group: skulls, mat: skull, ellipsoid: {c: [0.85, 0.64, 0.71], r: [0.1, 0.108, 0.092]}, regions: [{where: (y < 0.595) & (abs(abs(x - 0.850) - 0.042) < 0.027) & (z > 0.688) & (z < 0.740), mat: hollow}, {where: (y < 0.580) & (abs(x - 0.850) < 0.012) & (z < 0.682) & (z > 0.650), mat: hollow}]}
+  - {group: skulls, mat: skull, ellipsoid: {c: [0.85, 0.59, 0.655], r: [0.062, 0.05, 0.04]}}
+  - {group: candles, mat: wax, cone: {a: [0.85, 0.66, 0.8], b: [0.85, 0.66, 0.92], r1: 0.04, r2: 0.036}}
+  - {group: candles, mat: drip, ellipsoid: {c: [0.834, 0.628, 0.872], r: [0.014, 0.014, 0.036]}}
+  - {group: flames, mat: flame, ellipsoid: {c: [0.85, 0.66, 0.975], r: [0.028, 0.028, 0.06]}}
+  # clusters of black candles of every height along the back and at the ends
+  - {group: candles, mat: wax, cone: {a: [-1.1, 0.76, 0.62], b: [-1.1, 0.76, 0.86], r1: 0.045, r2: 0.041}}
+  - {group: flames, mat: flame, ellipsoid: {c: [-1.1, 0.76, 0.915], r: [0.028, 0.028, 0.06]}}
+  - {group: candles, mat: wax, cone: {a: [-1.0, 0.83, 0.62], b: [-1.0, 0.83, 0.76], r1: 0.045, r2: 0.041}}
+  - {group: flames, mat: flame, ellipsoid: {c: [-1.0, 0.83, 0.815], r: [0.028, 0.028, 0.06]}}
+  - {group: candles, mat: wax, cone: {a: [-1.15, 0.41, 0.62], b: [-1.15, 0.41, 0.7], r1: 0.045, r2: 0.041}}
+  - {group: flames, mat: flame, ellipsoid: {c: [-1.15, 0.41, 0.755], r: [0.028, 0.028, 0.06]}}
+  - {group: candles, mat: wax, cone: {a: [-0.62, 0.81, 0.62], b: [-0.62, 0.81, 0.8], r1: 0.045, r2: 0.041}}
+  - {group: flames, mat: flame, ellipsoid: {c: [-0.62, 0.81, 0.855], r: [0.028, 0.028, 0.06]}}
+  - {group: candles, mat: wax, cone: {a: [-0.25, 0.83, 0.62], b: [-0.25, 0.83, 0.9], r1: 0.045, r2: 0.041}}
+  - {group: flames, mat: flame, ellipsoid: {c: [-0.25, 0.83, 0.955], r: [0.028, 0.028, 0.06]}}
+  - {group: candles, mat: wax, cone: {a: [0.25, 0.84, 0.62], b: [0.25, 0.84, 0.88], r1: 0.045, r2: 0.041}}
+  - {group: flames, mat: flame, ellipsoid: {c: [0.25, 0.84, 0.935], r: [0.028, 0.028, 0.06]}}
+  - {group: candles, mat: wax, cone: {a: [0.63, 0.8, 0.62], b: [0.63, 0.8, 0.78], r1: 0.045, r2: 0.041}}
+  - {group: flames, mat: flame, ellipsoid: {c: [0.63, 0.8, 0.835], r: [0.028, 0.028, 0.06]}}
+  - {group: candles, mat: wax, cone: {a: [1.04, 0.81, 0.62], b: [1.04, 0.81, 0.84], r1: 0.045, r2: 0.041}}
+  - {group: flames, mat: flame, ellipsoid: {c: [1.04, 0.81, 0.895], r: [0.028, 0.028, 0.06]}}
+  - {group: candles, mat: wax, cone: {a: [1.13, 0.44, 0.62], b: [1.13, 0.44, 0.72], r1: 0.045, r2: 0.041}}
+  - {group: flames, mat: flame, ellipsoid: {c: [1.13, 0.44, 0.775], r: [0.028, 0.028, 0.06]}}
+  - {group: candles, mat: wax, cone: {a: [1.0, 0.36, 0.62], b: [1.0, 0.36, 0.68], r1: 0.045, r2: 0.041}}

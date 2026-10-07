@@ -1,0 +1,58 @@
+# The iron maiden thrown open (1x2): iron-maiden with its two front doors swung wide toward the
+# camera, the hollow case inside bristling with rows of rusted spikes, more on the doors' inner
+# faces. Same cells and collider as the shut one.
+name: iron-maiden-open
+description: An iron maiden with its doors swung open on a hollow bristling with rusted spikes.
+cells: [1, 2]
+foot: [8, 30]
+box: [12, 6]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  iron:    {ramp: haunted-iron, bands: [-0.3, 0.2, 0.6]}
+  case:    {ramp: haunted-plate, bands: [0.0, 0.45, 0.85]}
+  wrought: {ramp: iron-fence-paint, bands: [-0.3, 0.2, 0.6]}
+  rust:    {ramp: haunted-crypt-rust, bands: [-0.3, 0.15, 0.6], priority: 2}
+  spike:   {ramp: haunted-crypt-rust, bands: [-0.5, 0.0, 0.5], priority: 3}
+  stone:   {ramp: haunted-stone, bands: [-0.3, 0.15, 0.6]}
+  face:    {ramp: haunted-plate, bands: [-0.3, 0.15, 0.6], priority: 2}
+  hollow:  {ramp: haunted-crypt-hole, bands: [-0.3, 0.3], priority: 5}
+
+groups:
+  step: {k: 0.0}
+  case: {k: 0.0, join: 0.0}
+  spikes: {k: 0.0, join: 0.0}
+  head: {k: 0.0, join: 0.0}
+  doors: {k: 0.0, join: 0.0}
+
+parts:
+  # a charcoal stone step
+  - {group: step, mat: stone, box: {c: [0, 0.4, 0.04], half: [0.36, 0.27, 0.04], radius: 0.01}}
+  # the cabinet: a tapering black iron case, wide at the shoulders, banded with rust
+  - {group: case, mat: case, box: {c: [0, 0.4, 0.7], half: [0.27, 0.17, 0.62], radius: 0.04}, regions: [{where: (abs(z - 0.35) < 0.03) | (abs(z - 0.9) < 0.03) | (abs(z - 1.32) < 0.03), mat: rust}]}
+  - {group: case, mat: case, box: {c: [0, 0.4, 1.38], half: [0.3, 0.18, 0.08], radius: 0.05}, regions: [{where: (abs(z - 0.35) < 0.03) | (abs(z - 0.9) < 0.03) | (abs(z - 1.32) < 0.03), mat: rust}]}
+  # the head: a sculpted iron face with a mournful mouth
+  - {group: head, mat: case, ellipsoid: {c: [0, 0.41, 1.62], r: [0.15, 0.13, 0.17]}, regions: [{where: (y < 0.340) & (z > 1.52) & (z < 1.72) & (abs(x) < 0.1), mat: face}, {where: (y < 0.320) & (abs(abs(x) - 0.045) < 0.025) & (z > 1.63) & (z < 1.67), mat: hollow}, {where: (y < 0.320) & (abs(x) < 0.025) & (z > 1.54) & (z < 1.58), mat: hollow}]}
+  - {group: head, mat: iron, cone: {a: [0, 0.4, 1.78], b: [0, 0.4, 1.83], r1: 0.08, r2: 0.03}}
+  # the case hollowed out behind the doors
+  - {group: case, mat: iron, op: subtract, box: {c: [0, 0.28, 0.74], half: [0.21, 0.12, 0.6]}}
+  # rows of rusted spikes inside, pointing out of the back wall
+  - {group: spikes, mat: spike, cone: {a: [-0.1, 0.43, 0.35], b: [-0.1, 0.3, 0.33], r1: 0.03, r2: 0.008}}
+  - {group: spikes, mat: spike, cone: {a: [0.1, 0.43, 0.35], b: [0.1, 0.3, 0.33], r1: 0.03, r2: 0.008}}
+  - {group: spikes, mat: spike, cone: {a: [-0.1, 0.43, 0.6], b: [-0.1, 0.3, 0.58], r1: 0.03, r2: 0.008}}
+  - {group: spikes, mat: spike, cone: {a: [0.1, 0.43, 0.6], b: [0.1, 0.3, 0.58], r1: 0.03, r2: 0.008}}
+  - {group: spikes, mat: spike, cone: {a: [-0.1, 0.43, 0.85], b: [-0.1, 0.3, 0.83], r1: 0.03, r2: 0.008}}
+  - {group: spikes, mat: spike, cone: {a: [0.1, 0.43, 0.85], b: [0.1, 0.3, 0.83], r1: 0.03, r2: 0.008}}
+  - {group: spikes, mat: spike, cone: {a: [-0.1, 0.43, 1.1], b: [-0.1, 0.3, 1.08], r1: 0.03, r2: 0.008}}
+  - {group: spikes, mat: spike, cone: {a: [0.1, 0.43, 1.1], b: [0.1, 0.3, 1.08], r1: 0.03, r2: 0.008}}
+  # the two front doors swung wide on their hinges, studded with spikes on the inside
+  - {group: doors, mat: case, box: {c: [0.237, 0.122, 0.72], half: [0.13, 0.025, 0.58], radius: 0.01}, rot: [0.0, -100.0, 0.0]}
+  - {group: doors, mat: spike, cone: {a: [0.243, 0.152, 0.4], b: [0.331, 0.136, 0.4], r1: 0.028, r2: 0.008}}
+  - {group: doors, mat: spike, cone: {a: [0.243, 0.152, 0.75], b: [0.331, 0.136, 0.75], r1: 0.028, r2: 0.008}}
+  - {group: doors, mat: spike, cone: {a: [0.243, 0.152, 1.1], b: [0.331, 0.136, 1.1], r1: 0.028, r2: 0.008}}
+  - {group: doors, mat: case, box: {c: [-0.237, 0.122, 0.72], half: [0.13, 0.025, 0.58], radius: 0.01}, rot: [0.0, -80.0, 0.0]}
+  - {group: doors, mat: spike, cone: {a: [-0.243, 0.152, 0.4], b: [-0.154, 0.167, 0.4], r1: 0.028, r2: 0.008}}
+  - {group: doors, mat: spike, cone: {a: [-0.243, 0.152, 0.75], b: [-0.154, 0.167, 0.75], r1: 0.028, r2: 0.008}}
+  - {group: doors, mat: spike, cone: {a: [-0.243, 0.152, 1.1], b: [-0.154, 0.167, 1.1], r1: 0.028, r2: 0.008}}

@@ -13,7 +13,7 @@
         "scale": 1
       }
     ],
-    "viewed": false,
+    "viewed": true,
     "spriteHash": "3cc260d4dfb785efb1718b3ceb17e2d9c527c869"
   },
   {
@@ -117,5 +117,56 @@
     ],
     "viewed": true,
     "spriteHash": "f62fa6a2308a75186d4277a42dd32a645a5d9412"
+  },
+  {
+    "itemId": "poison-ball-drip",
+    "itemTitle": "poison-ball-drip",
+    "artGeneratorFilePath": "tools/vfx-animation-generator/output/poison-ball-drip",
+    "images": [
+      {
+        "file": "poison-ball-drip/preview/poison-ball-drip.gif",
+        "scale": 1
+      },
+      {
+        "file": "poison-ball-drip/preview/poison-ball-drip_strip.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "b6fd5585b78161c94ae6995571108883c8e72eac"
+  },
+  {
+    "itemId": "poison-ball-glob",
+    "itemTitle": "poison-ball-glob",
+    "artGeneratorFilePath": "tools/vfx-animation-generator/output/poison-ball-glob",
+    "images": [
+      {
+        "file": "poison-ball-glob/preview/poison-ball-glob.gif",
+        "scale": 1
+      },
+      {
+        "file": "poison-ball-glob/preview/poison-ball-glob_strip.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "567d1fb8c7e0bf1b72a48aafbaf07987a6329550"
+  },
+  {
+    "itemId": "poison-ball-splash",
+    "itemTitle": "poison-ball-splash",
+    "artGeneratorFilePath": "tools/vfx-animation-generator/output/poison-ball-splash",
+    "images": [
+      {
+        "file": "poison-ball-splash/preview/poison-ball-splash.gif",
+        "scale": 1
+      },
+      {
+        "file": "poison-ball-splash/preview/poison-ball-splash_strip.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "0a4f60447055e69e8db8ae48fc96e3ebd1ff2455"
   }
 ]

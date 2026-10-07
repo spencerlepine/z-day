@@ -113,6 +113,7 @@ const centreGid = (sheet, variant) => sheet.firstgid + (variant ? CENTER_VARIANT
  *   multi-tile decal of `stamps.kinds` (a bear-skin rug) — the `<kind>_<col>_<row>` cells of
  *   `stamps.sheet`, laid whole on open floor of that zone, off every passage, rug and liquid.
  *   `keepClear` adds its cells to the passages (the lab's freight-lift deck: no furniture on it).
+ *   `center` takes the spot nearest the zone's middle rather than a random one.
  *   A one-cell decal of the sheet is laid as a 1x1 stamp (the boss lair's trap plates).
  *   A list of such passes draws from several sheets, a later stamp off an earlier one.
  * - **Decals** (`ground-decor`): each open floor cell rolls the skin's `decals.chance` for one decal
@@ -376,7 +377,11 @@ export function paintZoneFloors({ setName, skin, mapId, width, height, baseLayer
         }
       }
       if (!spots.length) continue;
-      const { x0, y0 } = spots[Math.floor(roll() * spots.length)];
+      // `center`: the spot nearest the zone's middle instead of a random one (the haunted church's crossing medallion).
+      const off = (s) => Math.abs(2 * s.x0 + w - (2 * rect.x + rect.w)) + Math.abs(2 * s.y0 + h - (2 * rect.y + rect.h));
+      const nearest = stamps.center ? Math.min(...spots.map(off)) : 0;
+      const pool = stamps.center ? spots.filter((s) => off(s) === nearest) : spots;
+      const { x0, y0 } = pool[Math.floor(roll() * pool.length)];
       for (let dy = 0; dy < h; dy++) {
         for (let dx = 0; dx < w; dx++) {
           const i = (y0 + dy) * width + x0 + dx;

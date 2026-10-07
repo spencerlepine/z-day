@@ -724,10 +724,10 @@ export function placeSheetBuilding(structureLayer, width, height, occupancy, int
     placedRects.push({ x: bx + foot.x0, y: by + foot.y0, side: foot.x1 - foot.x0, depth: foot.y1 - foot.y0, sheet: sheetName, ...(streetside?.length ? { street: true } : {}) });
     if (!doorAt) return null;
     const { closed, open, highlight } = object.door.frames;
-    const { interiorKind: sheetKind, interiorKinds, heightKinds } = CONFIG.buildings.sheets[sheetName];
+    const { interiorKind: sheetKind, interiorKinds, heightKinds, interiorNetwork } = CONFIG.buildings.sheets[sheetName];
     // `heightKinds` (storeys -> house kind): a two-storey home's door leads into the two-story house.
     const interiorKind = interiorKinds?.[model] ?? heightKinds?.[/-h(\d+)-/.exec(name)?.[1]] ?? sheetKind;
-    return { ...doorAt, sealGid, sheet: sheetName, sprites: { intact: closed, damaged: open, highlight }, ...(interiorKind ? { interiorKind } : {}), ...(walk ? { walk } : {}) };
+    return { ...doorAt, sealGid, sheet: sheetName, sprites: { intact: closed, damaged: open, highlight }, ...(interiorKind ? { interiorKind } : {}), ...(interiorNetwork ? { interiorNetwork } : {}), ...(walk ? { walk } : {}) };
   }
   return undefined;
 }

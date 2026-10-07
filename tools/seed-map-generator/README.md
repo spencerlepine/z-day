@@ -848,6 +848,7 @@ and a new one is a new profile:
 | 007 Southern Fields | FIELD | a swamp field: the swamp's dead trees and logs |
 | 010 The Dead Zone | RIVER | a swamp crossed by a river |
 | 011 Fort Ridgeway | FIELD | the military base before the lab: the `army-post` district, military `art`, shelled concrete / gravel patches |
+| 012 Haunted Graveyard | GRAVEYARD | Residential South's planted border and trees, no compounds / pens / signs / template buildings: gravel paths, the haunted church (`landmarks`) and a few headstones |
 
 **Groves** (`lib/area-content.mjs`) are the forest types' dense, uncrossable stands INSIDE the ring.
 The biome's own objects can't be that — inside a ring each footprint keeps a ring of walkable floor,

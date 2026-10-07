@@ -115,6 +115,30 @@ export const areaTypes = {
     river: null,
     trail: null,
   },
+  [AreaType.GRAVEYARD]: {
+    // Residential South's oak and prunus border and tree density, but nothing else: no compounds, pens, signs or
+    // template buildings (the room names its one building in `rooms[].buildings` / `landmarks`); gravel paths only.
+    border: { kind: null, species: Region.DOWNTOWN, runs: { length: { min: 4, max: 10 }, weights: { trees: 2, wall: 3, junk: 2, barriers: 2, containers: 1 } } },
+    ground: {
+      desert: false,
+      floor: InteriorFloor.GRASS,
+      patches: null,
+      paths: { count: { min: 2, max: 3 }, material: [Material.GRAVEL_PATH] },
+    },
+    objects: {
+      inside: { [ObjectRole.CLUSTER]: 0, [ObjectRole.TREE]: 0.08, [ObjectRole.DEAD]: 0.03, [ObjectRole.SCATTER]: 0.08, [ObjectRole.GROUND_COVER]: 0.1 },
+      groves: null,
+    },
+    structures: {
+      compounds: { min: 0, max: 0 }, buildings: { min: 0, max: 0 }, storeys: { 1: 1 },
+      pens: { min: 0, max: 0 },
+      signs: { min: 0, max: 0, art: {} },
+      walls: { materials: { stone: 1 }, damage: 'partial', overgrown: 0.3 },
+    },
+    containers: {},
+    river: null,
+    trail: null,
+  },
   [AreaType.DESERT]: {
     // Walled: nothing grows on sand, so a forest border would stand on a strip of forest floor.
     border: { kind: BorderKind.WALL, species: null },

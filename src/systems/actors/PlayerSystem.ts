@@ -24,7 +24,7 @@
  * the scene, so they must never be occluded by a wall — which is also why they keep the
  * scaled geometry below, and why `Player.syncSpriteToPosition` is still a no-op.
  */
-import { Container, Graphics, Sprite } from 'pixi.js';
+import { ColorMatrixFilter, Container, Graphics, Sprite } from 'pixi.js';
 import { Camera } from '../../components/Camera';
 import { CollisionWorld } from '../../components/CollisionWorld';
 import { Action, Input } from '../../components/Input';
@@ -63,6 +63,9 @@ import { gaitFrameDuration } from './AiShared';
 import { gameStore } from '../../state/gameStore';
 import { AnimationSystem, FRAME_DURATION } from '../render/AnimationSystem';
 import { DustSystem } from '../feedback/DustSystem';
+import { DistanceEmitter } from '../feedback/Emitters';
+import { ParticleSystem } from '../feedback/ParticleSystem';
+import { VfxEffect } from '../../entities/VfxEffect';
 import { EnemySystem } from './EnemySystem';
 import { hitStop } from '../feedback/HitStop';
 import { tickPlayerVitals } from './PlayerVitals';
@@ -121,6 +124,11 @@ export class PlayerSystem {
   private soundSystem: SoundSystem;
   private enemySystem: EnemySystem | null = null;
   private dustSystem: DustSystem | null = null;
+  private particleSystem: ParticleSystem | null = null;
+  /** Px of travel between movement-dust particles: a footstep puff while sprinting, a wake while rolling. */
+  private sprintDust = new DistanceEmitter(32);
+  private rollTrail = new DistanceEmitter(16);
+  private sprintDustActive = false;
   private walkSoundTimer = 0;
   /** Whether the current map is an interior — picks the footstep. Set on every map load. */
   private indoor = false;
@@ -194,6 +202,8 @@ export class PlayerSystem {
   private anchored = false;
   /** The mask `setCropBottom` puts on the sprite, or null while it's drawn whole. */
   private cropMask: Graphics | null = null;
+  /** The filter `setSilhouette` puts on the sprite, or null while it's drawn normally. */
+  private silhouetteFilter: ColorMatrixFilter | null = null;
   /** The depth `setDepthOverride` pins the sprite to, or null to sort at the feet. */
   private depthOverride: number | null = null;
   // Play-test debug logging — tracks the last logged pose so movement logs only
@@ -224,6 +234,28 @@ export class PlayerSystem {
     this.enemySystem = system;
   }
 
+  /**
+   * Presentation only: dust puffs at the feet by distance travelled, so the line has no gaps at any
+   * speed. A sprint outdoors drops a footstep puff; a roll (any floor) drops a wake. Called before
+   * the wall-bump check clears `sprinting`, so a sprint frame that resolved to no movement emits nothing.
+   */
+  private emitMovementDust(isMoving: boolean) {
+    const ps = this.particleSystem;
+    if (!ps) return;
+    const fx = player.centerX;
+    const fy = player.y + player.hitboxH;
+    if (this.rolling && isMoving) {
+      this.rollTrail.moveTo(fx, fy, (x, y) => ps.emit(VfxEffect.MOVE_DASH_TRAIL, x, y));
+    }
+    const sprintDusting = this.sprinting && isMoving && !this.rolling && !this.indoor;
+    if (sprintDusting) {
+      const emit = (x: number, y: number) => ps.emit(VfxEffect.MOVE_DUST, x, y);
+      if (this.sprintDustActive) this.sprintDust.moveTo(fx, fy, emit);
+      else this.sprintDust.start(fx, fy, emit);
+    }
+    this.sprintDustActive = sprintDusting;
+  }
+
   /** Called from each chunk-load site in index.ts, so the footsteps match the map's floor. */
   setIndoor(indoor: boolean) {
     this.indoor = indoor;
@@ -236,6 +268,11 @@ export class PlayerSystem {
 
   setDustSystem(system: DustSystem) {
     this.dustSystem = system;
+  }
+
+  /** Optional — draws the sprint dust and the dash trail; the player moves the same without it. */
+  setParticleSystem(system: ParticleSystem) {
+    this.particleSystem = system;
   }
 
   /** True while a roll is in progress; the game loop suppresses attacks during it. */
@@ -422,6 +459,32 @@ export class PlayerSystem {
   }
 
   /**
+   * Draws the sprite as a flat grey, half-clear silhouette; false goes back to normal. Set by
+   * `MountedWeaponSystem` for a gunner shut inside a hull (`gunnerSilhouette`).
+   */
+  setSilhouette(on: boolean) {
+    if (!on) {
+      this.sprite.filters = [];
+      this.sprite.alpha = 1;
+      this.silhouetteFilter = null;
+      return;
+    }
+    if (this.silhouetteFilter) return;
+    const grey = new ColorMatrixFilter();
+    // RGB -> a constant mid-grey; alpha untouched, so the shape is the sprite's own outline.
+    // prettier-ignore
+    grey.matrix = [
+      0, 0, 0, 0, 0.6,
+      0, 0, 0, 0, 0.6,
+      0, 0, 0, 0, 0.6,
+      0, 0, 0, 1, 0,
+    ];
+    this.silhouetteFilter = grey;
+    this.sprite.filters = [grey];
+    this.sprite.alpha = 0.7;
+  }
+
+  /**
    * Sorts the sprite at `z` instead of the feet; null goes back to the feet. Set by
    * `MountedWeaponSystem` for a gunner standing up out of a hull (`gunnerLift`).
    */
@@ -544,6 +607,7 @@ export class PlayerSystem {
       // TODO: scale the roll animation's frame duration to the distance actually
       // travelled so a short roll plays out fully instead of visually truncating.
       if (travelled === 0 || this.rollRemaining <= 0) {
+        this.particleSystem?.emit(VfxEffect.MOVE_ROLL_BURST, player.centerX, player.y + player.hitboxH);
         this.cancelRoll();
         // Cooldown starts only on a roll that ran to its natural end (or hit a wall),
         // not on a UI cancel — so opening a menu mid-roll doesn't burn the cooldown.
@@ -556,6 +620,8 @@ export class PlayerSystem {
     }
 
     const isMoving = resolved.x !== 0 || resolved.y !== 0;
+
+    this.emitMovementDust(isMoving);
 
     // A frame that resolved to no movement at all (walked into a wall) ends the sprint,
     // so sprinting against geometry doesn't hold the run animation indefinitely.
@@ -687,6 +753,8 @@ export class PlayerSystem {
 
     // Kick up ground dust at the spot the roll launched from, at the player's feet.
     this.dustSystem?.spawn(player.centerX, player.y + player.hitboxH);
+    this.particleSystem?.emit(VfxEffect.MOVE_ROLL_BURST, player.centerX, player.y + player.hitboxH);
+    this.rollTrail.start(player.centerX, player.y + player.hitboxH, (x, y) => this.particleSystem?.emit(VfxEffect.MOVE_DASH_TRAIL, x, y));
   }
 
   /**

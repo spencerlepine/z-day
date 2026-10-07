@@ -29,6 +29,7 @@ import { gameStore, type InventorySlot, MapObjectState } from '../../state/gameS
 import { globalStore } from '../../state/globalStore';
 import { ContractEventType, emit } from '../../contract/Events';
 import { showWarningPopup } from '../../ui/components/Popups';
+import type { ParticleSystem } from '../feedback/ParticleSystem';
 import { type AnchorProvider, tileObjectAnchor, type TooltipPrompt } from '../feedback/WorldTooltipSystem';
 import { isNearPlayer, reportObjectCounts } from '../world/ObjectCulling';
 import { ItemSystem } from './ItemSystem';
@@ -95,6 +96,7 @@ export class InteractableSystem {
   private input: Input;
   private soundSystem: SoundSystem;
   private itemSystem: ItemSystem;
+  private particleSystem: ParticleSystem | null = null;
   private cachedColliders: AABB[] = [];
   /** The members of `cachedColliders` a strong bullet passes through (fences). Same objects. */
   private strongPenetrable = new Set<AABB>();
@@ -201,6 +203,11 @@ export class InteractableSystem {
       if (baseline === null || bottom > baseline) baseline = bottom;
     }
     return baseline;
+  }
+
+  /** Draws the debris burst of a smashed object. */
+  setParticleSystem(particleSystem: ParticleSystem) {
+    this.particleSystem = particleSystem;
   }
 
   /**
@@ -679,6 +686,11 @@ export class InteractableSystem {
   private applyStateChange(entry: ActiveInteractable, def: InteractableDef, newState: MapObjectState) {
     const prevState = entry.state;
     entry.state = newState;
+
+    if (def.smashEffect && newState !== prevState) {
+      const center = this.objectCenter(entry.instance);
+      this.particleSystem?.emit(def.smashEffect, center.x, center.y);
+    }
 
     if (newState === MapObjectState.DESTROYED) {
       if (def.destroyedBehavior === DestroyedBehavior.REMOVE) {

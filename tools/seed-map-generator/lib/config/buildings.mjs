@@ -31,6 +31,7 @@ export const buildings = {
     'buildings-trailers': { materials: { hedge: 1, concrete: 1 }, damage: 'partial' },
     'buildings-churches': { materials: { stone: 3, brick: 1 }, damage: 'partial', overgrown: 0.5 },
     'buildings-mausoleums': { materials: { stone: 3, brick: 1 }, damage: 'partial', overgrown: 0.5 },
+    'buildings-haunted-church': { materials: { stone: 1 }, damage: 'partial', overgrown: 0.7 },
     'buildings-shops': { materials: { brick: 2, concrete: 1 }, damage: 'partial' },
     'buildings-diners': { materials: { brick: 2, concrete: 1 }, damage: 'partial' },
     'buildings-motels': { materials: { brick: 2, concrete: 1 }, damage: 'partial' },
@@ -259,6 +260,18 @@ export const buildings = {
       facings: { S: 4, E: 1, W: 1, N: 1 },
       heights: { 1: 2, 2: 1 },
       conditions: { intact: 1, 'abandoned-1': 2, 'abandoned-2': 2, damaged: 1, collapsed: 1 },
+    },
+    // The one haunted gothic church (9x7 h2: charcoal stone, black slate, a tall spire tower, an octagonal turret, two
+    // gables, a hedge and a spiked iron gate in its front yard; the three yard cells before the door are walkable):
+    // a single authored look (two lit windows, boarded and broken ones, roof moss, a hole through the hall roof), so
+    // one model, one condition, S facing only. One per world: the Haunted Graveyard's `rooms[].landmarks`.
+    // TODO(graveyard): no interior yet (`interiorKind`), so its door is sealed until the indoor room lands.
+    'buildings-haunted-church': {
+      models: { 'churches-haunted-gothic': 1 },
+      perChunk: 1,
+      facings: { S: 1 },
+      heights: { 2: 1 },
+      conditions: { intact: 1 },
     },
     // Cold War concrete pillboxes (3x3) and bunkers (5x3), h1 facades with firing slits, no doors: standing
     // (intact / abandoned / damaged / burnt) and blasted by `ruin_edge` (intact / abandoned-1 / burnt; missing

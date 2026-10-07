@@ -1,0 +1,84 @@
+# COMBAT-BULLET-IMPACT: a bullet striking a wall or body. TRAIL PARTICLE (one-shot, floating):
+# dropped where a hitscan ray ends and played once. 3 seeded variants
+# (rows combat-bullet-impact_<v>_<i>), the last frame empty.
+#
+#   frame 0    a tiny hot flash with a few sparks leaving it
+#   frames 1-4 sparks cool and shrink; a small translucent grey dust puff rises and breaks up
+#   frame 5    empty
+
+name: combat-bullet-impact
+description: Bullet impact - a small spark burst and a puff of dust.
+palette: vfx
+frame: [10, 10]
+
+camera:
+  elevation: 35
+  scale: 16
+  anchor: [5, 5]
+
+render:
+  outline: false
+  ground_clip: false
+  bands: [0.0, 0.55]
+  edge_alpha: 0.5
+  thin_alpha: 0.7
+  thin_depth: 0.1
+
+animation:
+  frames: 6
+  fps: 14
+  loop: false
+  variants: 3
+
+materials:
+  flash: {ramp: flash, emissive: true}
+  hot:   {ramp: fire_hot, emissive: true}
+  dying: {ramp: ember, emissive: true}
+  dust:  {ramp: smoke_pale, alpha: 0.8}
+
+preview:
+  trail: {count: 6, spacing: 10, speed: 4, drift: 0}
+
+groups:
+  puff:  {k: 0.04}
+  spark: {k: 0.0, join: 0.0}
+
+emitters:
+  flash:
+    group: spark
+    seed: 1
+    count: 1
+    spawn: 0
+    life: 0.1
+    pos: ["0", "-0.06", "0"]
+    radius: 0.09
+    mat: flash
+
+  sparks:
+    group: spark
+    seed: 2
+    count: 4
+    spawn: 0
+    life: [0.2, 0.26]
+    vars:
+      a: "i*1.571 + v*0.8 + 0.4"
+      speed: [0.2, 0.32]
+    pos: ["speed*cos(a)*min(1, 2*u)", "-0.06", "speed*sin(a)*min(1, 2*u)"]
+    radius: "0.055 * (1 - 0.6*u)"
+    mat: [[0, hot], [0.5, dying]]
+
+  dust:
+    group: puff
+    seed: 3
+    count: 2
+    spawn: 0.03
+    life: [0.3, 0.33]
+    vars:
+      a: "i*3.1416 + v*1.3"
+      dist: [0.03, 0.06]
+      r0: [0.11, 0.13]
+    pos: ["dist*cos(a)*(1 + u)", "dist*sin(a)*(1 + u)", "0.04 + 0.12*u"]
+    radius: "r0 * min(1, 4*u) * (0.9 + 0.5*u) * (1 - 0.5*u**3)"
+    breakup: "smooth((u - 0.35) / 0.65)"
+    mat: dust
+    noise_freq: 1.4

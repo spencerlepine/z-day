@@ -69,6 +69,7 @@ import { MapOverlay } from './ui/overlays/MapOverlay';
 import { InventoryOverlay } from './ui/overlays/InventoryOverlay';
 import { gameStore, setItemCutsceneHandler } from './state/gameStore';
 import { globalStore } from './state/globalStore';
+import { ensurePlayerId } from './state/playerId';
 import type { StorySceneId } from './entities/world/StoryScenes';
 import { DEBUG_MODE, debugRuntime, ENTITY_LAYER_Z, lightingRuntime, SIM_DT, setScreenShakeEnabled, TILE_SIZE, TOOLTIP_LAYER_Z, AIM_LAYER_Z } from './constants';
 import { viewport } from './systems/render/ViewportSystem';
@@ -287,7 +288,8 @@ const keyboardFrames = new KeyboardFrameSource();
 installInputSourceTracking();
 
 // Wait for IndexedDB rehydration of both save shards before showing title (so save detection works)
-const afterHydration = scriptDriven ? startScriptDrivenGame : showTitleScreen;
+// A script-driven run (AI training) never asks for a player id.
+const afterHydration = scriptDriven ? startScriptDrivenGame : () => void ensurePlayerId().then(showTitleScreen);
 // Synchronous when both are already hydrated (the in-memory script-driven store), as before.
 const hydrationStores = [gameStore.persist, globalStore.persist];
 const runIfHydrated = () => {
@@ -697,6 +699,8 @@ async function bootGame() {
   effectAssetsReady.push(particleSystem.init());
   combatSystem.setParticleSystem(particleSystem);
   throwableSystem.setParticleSystem(particleSystem);
+  interactableSystem.setParticleSystem(particleSystem);
+  playerSystem.setParticleSystem(particleSystem);
   (window as unknown as { __particleSystem: ParticleSystem }).__particleSystem = particleSystem;
   (window as unknown as { __throwableSystem: ThrowableSystem }).__throwableSystem = throwableSystem;
 

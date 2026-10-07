@@ -66,6 +66,10 @@ ramps:
   wh_tan:          [[54, 51, 44], [78, 74, 64], [102, 97, 84], [126, 120, 104], [146, 139, 121]]   # warehouse: sun-bleached tan / buff ribbed steel siding
   chapel_white:    [[62, 62, 58], [92, 91, 85], [122, 120, 111], [148, 145, 134], [170, 166, 153]]  # church: grimy white-painted clapboard
   slate:           [[28, 30, 34], [40, 43, 48], [54, 58, 64], [70, 74, 79], [88, 92, 95]]        # church: dark blue-grey roofing slate
+  gothic_grey:     [[22, 24, 28], [34, 37, 42], [48, 52, 58], [64, 69, 75], [82, 88, 94]]        # haunted church: cold charcoal-grey stone / siding
+  roof_black:      [[14, 15, 18], [22, 24, 28], [32, 35, 40], [44, 48, 54], [58, 63, 69]]        # haunted church: near-black slate
+  amber_glow:      [[96, 54, 18], [150, 90, 28], [202, 132, 44], [232, 172, 72], [248, 208, 120]] # haunted church: candle-lit amber glass
+  hedge_green:     [[22, 36, 24], [32, 52, 32], [44, 70, 42], [58, 90, 54], [76, 110, 68]]        # haunted church: dense dark-green clipped hedge
   blast_olive:     [[44, 48, 38], [60, 66, 50], [78, 84, 64], [98, 104, 80], [118, 122, 96]]      # blast bunker: chalky faded olive-drab paint on a steel blast door
   plank_silver:    [[40, 41, 40], [60, 61, 58], [82, 82, 77], [104, 103, 96], [126, 124, 115]]    # boathouse: sun- and water-silvered cedar boards
   granite:         [[52, 54, 56], [76, 78, 80], [102, 104, 104], [128, 129, 127], [150, 150, 146]]  # mausoleum: cool grey dressed granite, rain-dulled
@@ -357,3 +361,9 @@ materials:
   layer_scrap_tin:    {ramp: tin_rust, pattern: corrugated, prop: true}                    # rusted corrugated sheet nailed over a window / against a wall
   layer_scrap_galv:   {ramp: metal_galv, pattern: corrugated, offset: -1, prop: true}      # grey galvanised sheet, the same
   layer_scrap_ply:    {ramp: plywood, pattern: boards, prop: true}                         # a rained-on plywood sheet, the same
+  # haunted church (graveyard): charcoal stone, black slate, candle-lit amber windows
+  gothic_stone:  {ramp: gothic_grey, pattern: brick, prop: true}                 # dark dressed stone walls
+  trim_gothic:   {ramp: gothic_grey, offset: 1, bevel: 1, prop: true}            # coping, window and door surrounds, parapet
+  roof_black_slate: {ramp: roof_black, roof_pattern: shingles, crease: 1, prop: true}   # black slate roof and spires
+  glass_amber:   {ramp: amber_glow, prop: true}                                  # a lit window (a decal over the opening)
+  hedge:         {ramp: hedge_green, pattern: gravel, top_pattern: gravel, prop: true}   # a clipped bush hedge (walls and top)

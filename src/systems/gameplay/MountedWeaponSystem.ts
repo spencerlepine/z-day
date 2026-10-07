@@ -528,6 +528,11 @@ export class MountedWeaponSystem {
     this.playerSystem?.setCropBottom(gun.def.gunnerCropBottom ?? 0);
     // Up in the hatch: over the hull, with the turret half a step either side (`syncGunSprite`).
     if (gun.hull && gun.def.gunnerLift) this.playerSystem?.setDepthOverride(gun.hull.zIndex + 0.5);
+    // Shut inside: the silhouette draws over the hull and the turret (which sits at + 0.5).
+    if (gun.hull && gun.def.gunnerSilhouette) {
+      this.playerSystem?.setSilhouette(true);
+      this.playerSystem?.setDepthOverride(gun.hull.zIndex + 1);
+    }
     this.input.setGameplayMode(InputMode.MOUNTED);
     // The camera stays where it was and glides onto the new spot rather than jumping.
     this.camera?.glide();
@@ -557,6 +562,7 @@ export class MountedWeaponSystem {
     this.syncColliders();
     this.playerSystem?.setAnchored(false);
     this.playerSystem?.setCropBottom(0);
+    this.playerSystem?.setSilhouette(false);
     this.playerSystem?.setDepthOverride(null);
     this.input.setGameplayMode(InputMode.GAMEPLAY);
     // Back to centring on the player, gliding there rather than snapping.

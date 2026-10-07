@@ -50,7 +50,7 @@ The game side is done. Everything Python touches goes through the contract in `s
 
 ### API: the agent bridge
 
-`window.__zdayAgent`, present in dev builds and in `npm run bootstrap:ai-training-build` builds only (never in the normal release build).
+`window.__zdayAgent`, present in dev builds and in `npm run build:ai-training-dist` builds only (never in the normal release build).
 
 | Call | Returns | Notes |
 | --- | --- | --- |
@@ -184,7 +184,7 @@ They use small synthetic fixtures, never the real maps or loot tables, so conten
 
 ### Video recording support
 
-`tools/record-demo/record.mjs` (Node + Playwright + ffmpeg, own `package.json`) is the reference recorder: `npm run bootstrap:ai-training-build && npx vite preview`, then `node tools/record-demo/record.mjs --seconds 60 --policy walk`. It is the template for the Python recorder in `tools/ai-player/` (see Video replays), which supersedes it once built.
+`tools/record-demo/record.mjs` (Node + Playwright + ffmpeg, own `package.json`) is the reference recorder: `npm run build:ai-training-dist && npx vite preview`, then `node tools/record-demo/record.mjs --seconds 60 --policy walk`. It is the template for the Python recorder in `tools/ai-player/` (see Video replays), which supersedes it once built.
 
 ### Future backend: headless Node sim
 
@@ -347,7 +347,7 @@ z-day/
   src/contract/                 # contract v1: frame, events, observation, categories, meta
   src/__tests__/contract/       # contract tests, never edited to pass
   tools/record-demo/            # reference recorder (Node + Playwright + ffmpeg)
-  npm run bootstrap:ai-training-build          # build with the agent bridge; copy dist/ into tools/ai-player/game-build/, served by `npx vite preview --outDir`
+  npm run build:ai-training-dist          # build with the agent bridge; copy dist/ into tools/ai-player/game-build/, served by `npx vite preview --outDir`
   headless/server.js            # future: headless Node sim, same API
 
   tools/ai-player/              # standalone Python project (own pyproject.toml, README)

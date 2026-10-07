@@ -1,0 +1,54 @@
+# COMBAT-MUZZLE-FLASH: the burst at a gun's muzzle. TRAIL PARTICLE (one-shot, floating): dropped
+# at the muzzle when a round is fired. 3 seeded variants (rows combat-muzzle-flash_<v>_<i>),
+# the last frame empty. Radial (a round puff of flame), because the game never rotates a
+# particle, so it reads from every firing direction.
+#
+#   frame 0    flash_white-ish core with orange body, biggest
+#   frames 1-2 shrinks and cools to fire / ember
+#   frame 3    empty
+
+name: combat-muzzle-flash
+description: Muzzle flash - a very short round burst of flame.
+palette: vfx
+frame: [10, 10]
+
+camera:
+  elevation: 35
+  scale: 16
+  anchor: [5, 5]
+
+render:
+  outline: false
+  ground_clip: false
+  bands: [0.0, 0.55]
+
+animation:
+  frames: 4
+  fps: 20
+  loop: false
+  variants: 3
+
+materials:
+  flash: {ramp: flash, emissive: true}
+  hot:   {ramp: fire_hot, emissive: true}
+  fire:  {ramp: fire, emissive: true}
+
+preview:
+  trail: {count: 6, spacing: 10, speed: 4, drift: 0}
+
+groups:
+  burst: {k: 0.05}
+
+emitters:
+  flash:
+    group: burst
+    seed: 1
+    count: 4
+    spawn: 0
+    life: 0.12                       # gone before frame 3 (3/20 s = 0.15)
+    vars:
+      a: "i*1.571 + v*0.7"
+      d: [0.06, 0.12]
+    pos: ["d*cos(a)*(1 + u)", "-0.06", "d*sin(a)*(1 + u)"]
+    radius: "0.1 * (1 - 0.7*smooth(u))"
+    mat: [[0, flash], [0.3, hot], [0.7, fire]]

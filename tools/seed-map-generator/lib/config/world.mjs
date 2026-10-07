@@ -75,7 +75,7 @@ export const biome = {
   // possible shore keeps `ringClearance` tiles outside every chunk's border (`borderReach`: the ring,
   // and a forest's band), so a lake can lap into a chunk's grass margin but never reaches the
   // border, let alone across it.
-  lakes: { count: 3, radius: { min: 10, max: 18 }, shapeNoise: 0.45, ringClearance: 4, attempts: 400 },
+  lakes: { count: 4, radius: { min: 10, max: 18 }, shapeNoise: 0.45, ringClearance: 4, attempts: 400 },
 
   // A river is a meandering band from a point on the world's rim into a lake — every river ends in
   // one, round-robin over `lakes`. It NEVER crosses a chunk's border: its course is a

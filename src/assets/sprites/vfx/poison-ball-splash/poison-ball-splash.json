@@ -1,0 +1,24 @@
+{
+  "frames": {
+    "poison-ball-splash_0": { "frame": { "x": 0, "y": 0, "w": 28, "h": 28 } },
+    "poison-ball-splash_1": { "frame": { "x": 28, "y": 0, "w": 28, "h": 28 } },
+    "poison-ball-splash_2": { "frame": { "x": 56, "y": 0, "w": 28, "h": 28 } },
+    "poison-ball-splash_3": { "frame": { "x": 84, "y": 0, "w": 28, "h": 28 } },
+    "poison-ball-splash_4": { "frame": { "x": 112, "y": 0, "w": 28, "h": 28 } },
+    "poison-ball-splash_5": { "frame": { "x": 140, "y": 0, "w": 28, "h": 28 } },
+    "poison-ball-splash_6": { "frame": { "x": 168, "y": 0, "w": 28, "h": 28 } },
+    "poison-ball-splash_7": { "frame": { "x": 196, "y": 0, "w": 28, "h": 28 } },
+    "poison-ball-splash_8": { "frame": { "x": 224, "y": 0, "w": 28, "h": 28 } }
+  },
+  "animations": {
+    "poison-ball-splash": ["poison-ball-splash_0", "poison-ball-splash_1", "poison-ball-splash_2", "poison-ball-splash_3", "poison-ball-splash_4", "poison-ball-splash_5", "poison-ball-splash_6", "poison-ball-splash_7", "poison-ball-splash_8"]
+  },
+  "meta": {
+    "image": "28x28-poison-ball-splash-sheet.png",
+    "size": { "w": 252, "h": 28 },
+    "scale": 1,
+    "fps": 12,
+    "loop": false,
+    "anchor": { "x": 14, "y": 22 }
+  }
+}

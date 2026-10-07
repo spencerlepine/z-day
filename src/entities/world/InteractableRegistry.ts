@@ -12,6 +12,7 @@
 import { MapObjectState } from './MapObjectState';
 import { ItemId } from '../items/ItemRegistry';
 import type { Direction } from '../Direction';
+import { VfxEffect } from '../VfxEffect';
 
 /**
  * One independent loot roll on a container. Every entry is rolled separately, so a
@@ -253,6 +254,12 @@ export interface InteractableDef {
   /** Cells wide, drawn east from the instance's cell (its colliders are the frame's `solid`); absent means 1. */
   tileWidth?: number;
   interactSound: string;
+  /**
+   * The debris burst played at the object's centre each time a hit takes it a step down
+   * (INTACT → DAMAGED → DESTROYED). Absent for doors, hatches and chests, which open rather
+   * than break apart.
+   */
+  smashEffect?: VfxEffect;
   _migrationStatus?: string;
 }
 
@@ -812,6 +819,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     fallbackColor: { intact: 0x8b6914, damaged: 0x5c4a0e },
     tileHeight: 1,
     interactSound: '/sfx/world/barrel-break.ogg',
+    smashEffect: VfxEffect.SMASH_WOOD,
 
   },
   [InteractableType.METAL_BARREL]: {
@@ -836,6 +844,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     fallbackColor: { intact: 0x5a5a5a, damaged: 0x3d3d3d },
     tileHeight: 1,
     interactSound: '/sfx/world/container-open.ogg',
+    smashEffect: VfxEffect.SMASH_METAL,
 
   },
   [InteractableType.WOODEN_CRATE]: {
@@ -860,6 +869,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     fallbackColor: { intact: 0x9b7b3a, damaged: 0x6b5528 },
     tileHeight: 1,
     interactSound: '/sfx/world/wood-break.ogg',
+    smashEffect: VfxEffect.SMASH_WOOD,
 
   },
   [InteractableType.METAL_CRATE]: {
@@ -886,6 +896,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     fallbackColor: { intact: 0x4a5a4a, damaged: 0x333d33 },
     tileHeight: 1,
     interactSound: '/sfx/world/container-open.ogg',
+    smashEffect: VfxEffect.SMASH_METAL,
 
   },
   [InteractableType.AMMO_CRATE_STACK]: {
@@ -947,6 +958,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     fallbackColor: { intact: 0x7a6a3a, damaged: 0x54492a },
     tileHeight: 1,
     interactSound: '/sfx/world/wood-break.ogg',
+    smashEffect: VfxEffect.SMASH_WOOD,
 
   },
   [InteractableType.TOOLBOX]: {
@@ -1007,6 +1019,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     fallbackColor: { intact: 0x8a7350, damaged: 0x5e4e37 },
     tileHeight: 1,
     interactSound: '/sfx/world/cardboard-break.ogg',
+    smashEffect: VfxEffect.SMASH_CARDBOARD,
 
   },
   [InteractableType.WOODEN_TALL_CABINET]: {
@@ -1103,6 +1116,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     fallbackColor: { intact: 0x7a7a7a, damaged: 0x5a5a5a },
     tileHeight: 1,
     interactSound: '/sfx/world/wire-cut.ogg',
+    smashEffect: VfxEffect.SMASH_METAL,
 
   },
   [InteractableType.METAL_FENCE_TL]: makeFenceDef(InteractableType.METAL_FENCE_TL, 'tl'),
@@ -1179,6 +1193,7 @@ function makeFenceDef(type: InteractableType, variant: string): InteractableDef 
     fallbackColor: { intact: 0x7a7a7a, damaged: 0x5a5a5a },
     tileHeight: 1,
     interactSound: '/sfx/world/wire-cut.ogg',
+    smashEffect: VfxEffect.SMASH_METAL,
 
   };
 }

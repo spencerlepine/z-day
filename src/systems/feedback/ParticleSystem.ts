@@ -40,18 +40,43 @@ const TRAIL_EFFECTS: VfxEffect[] = [
   VfxEffect.FLARE_TRAIL,
   VfxEffect.FLAME_PARTICLE,
   VfxEffect.EXTINGUISHER_PUFF,
+  VfxEffect.SMASH_WOOD,
+  VfxEffect.SMASH_METAL,
+  VfxEffect.SMASH_CARDBOARD,
+  VfxEffect.MOVE_DUST,
+  VfxEffect.MOVE_DASH_TRAIL,
+  VfxEffect.MOVE_ROLL_BURST,
+  VfxEffect.COMBAT_MELEE_HIT,
+  VfxEffect.COMBAT_BULLET_IMPACT,
+  VfxEffect.COMBAT_MUZZLE_FLASH,
+  VfxEffect.POISON_BALL_DRIP,
 ];
 
 /**
  * How each trail behaves once emitted: `jitter` is the max random offset (px, per axis) from the
- * emit point, `drag` the per-second decay of a launched particle's speed (0 = it keeps its speed).
+ * emit point, `drag` the per-second decay of a launched particle's speed (0 = it keeps its speed),
+ * `alpha` the sprite opacity (default 1) and `fpsScale` a playback-speed multiplier (shorter life).
  */
-const TRAIL_STYLE: Record<string, { jitter: number; drag: number }> = {
+const TRAIL_STYLE: Record<string, { jitter: number; drag: number; alpha?: number; fpsScale?: number }> = {
   [VfxEffect.ROCKET_SMOKE]: { jitter: 1, drag: 0 },
   [VfxEffect.FLARE_TRAIL]: { jitter: 1, drag: 0 },
   // Flame keeps rolling forward and slows; powder fans and stalls sooner.
   [VfxEffect.FLAME_PARTICLE]: { jitter: 1.5, drag: 2.5 },
   [VfxEffect.EXTINGUISHER_PUFF]: { jitter: 2, drag: 3.5 },
+  // A smashed object bursts from its own centre; the debris arcs are baked into the sheet.
+  [VfxEffect.SMASH_WOOD]: { jitter: 1, drag: 0 },
+  [VfxEffect.SMASH_METAL]: { jitter: 1, drag: 0 },
+  [VfxEffect.SMASH_CARDBOARD]: { jitter: 1, drag: 0 },
+  // Movement dust sits where the feet were: a hair of jitter, never launched.
+  [VfxEffect.MOVE_DUST]: { jitter: 1, drag: 0, alpha: 0.55, fpsScale: 1.5 },
+  [VfxEffect.MOVE_DASH_TRAIL]: { jitter: 1, drag: 0, alpha: 0.55, fpsScale: 1.5 },
+  [VfxEffect.MOVE_ROLL_BURST]: { jitter: 0, drag: 0 },
+  // Combat hits land exactly where the blow or round did.
+  [VfxEffect.COMBAT_MELEE_HIT]: { jitter: 2, drag: 0 },
+  [VfxEffect.COMBAT_BULLET_IMPACT]: { jitter: 1, drag: 0 },
+  [VfxEffect.COMBAT_MUZZLE_FLASH]: { jitter: 0, drag: 0 },
+  // Sludge shed in flight stays where it fell off the ball.
+  [VfxEffect.POISON_BALL_DRIP]: { jitter: 1, drag: 0 },
 };
 
 export interface EmitOptions {
@@ -129,7 +154,7 @@ export class ParticleSystem {
     p.set = sheet.set;
     p.anim = sheet.variants[Math.floor(cosmeticRandom() * sheet.variants.length)];
     p.frameCount = sheet.set.frameCounts[p.anim] ?? 0;
-    p.fps = setFps(sheet.set);
+    p.fps = setFps(sheet.set) * (style.fpsScale ?? 1);
     p.elapsed = 0;
     p.x = x + (cosmeticRandom() * 2 - 1) * style.jitter;
     p.y = y + (cosmeticRandom() * 2 - 1) * style.jitter;
@@ -145,6 +170,7 @@ export class ParticleSystem {
     const anchor = sheet.set.anchor ?? { x: 0.5, y: 0.5 };
     sprite.anchor.set(anchor.x, anchor.y);
     sprite.position.set(p.x, p.y);
+    sprite.alpha = style.alpha ?? 1;
     sprite.visible = true;
     // A transition empties the effects layer wholesale, so a recycled sprite may have lost it.
     if (sprite.parent !== this.layer) this.layer.addChild(sprite);

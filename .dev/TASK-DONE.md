@@ -417,3 +417,11 @@
   - [x] wooden barrel, metal barrel: closed / open, 1 facing (round)
   - [x] per-facing `sprites` override from each placement's `normal` (containers.mjs `FACED_FRAMES`)
 - [x] Toolbox (new lootable container type: small red-rust steel toolbox, garages / workshops / pickup beds; tools and crafting loot) (toolbox, chest opened by hand, 4 facings; compounds, building sides, interiors; sfx toolbox-open/close) (TODO: pickup beds once vehicles exist)
+
+### From TASK-TODO.md (play-tested)
+- [x] Grey player silhouette while inside the tank (`MountedWeaponRegistry` `gunnerSilhouette`, `PlayerSystem.setSilhouette`, set on mount / cleared on dismount in `MountedWeaponSystem`; flat grey at 70% opacity over the turret; humvee unchanged)
+- [x] Rename Monsterdex to Journal and add Skills placeholder tab (`InventoryOverlay.ts`: old gated Journal tab removed, Monsterdex kill cards now the always-present Journal tab, empty Skills tab with "No skills yet."; Skills takes the magnifying-glass icon)
+- [x] Combat hit VFX (vfx-animation-generator `combat-melee-hit` / `combat-bullet-impact` / `combat-muzzle-flash`, 3 variants each, played through `ParticleSystem` from `CombatSystem` on melee hits, hitscan impacts and gun / mounted-gun fire; blood stays with `BloodSystem`)
+- [x] Movement and dash VFX (vfx-animation-generator `move-dust` / `move-dash-trail` / `move-roll-burst`; hooks in `PlayerSystem.emitMovementDust`: outdoor sprint dust every 32 px, roll trail every 16 px, roll burst at roll start and landing; dust and trail at 0.55 alpha via `TRAIL_STYLE`, played 1.5x faster)
+- [x] Smash and item-break VFX (vfx-animation-generator `smash-wood` / `smash-metal` / `smash-cardboard`; `InteractableDef.smashEffect` played at the object's centre on every real state change in `InteractableSystem.applyStateChange`; wood / metal / cardboard only, fences use metal; doors, hatches and chests excluded)
+- [x] Poison ball throwable (`AbilityKind.POISON_BALL` + `PoisonBallAbility` in EnemyAbilities.ts, handled in `EnemySystem` via the `throwExplosive` path with `DamageType.POISON` and a POISON `DebuffDef`; sounds `POISON_BALL_SOUNDS` throw / impact (src/assets/sfx/enemies/); art: 8x8 glob item-sprite `poison-ball`, vfx-animation-generator `poison-ball-drip` trail + `poison-ball-splash` impact; enemy-thrown only; no enemy uses it yet, the swamp zombie will)

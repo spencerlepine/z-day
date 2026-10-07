@@ -1,0 +1,60 @@
+# MOVE-ROLL-BURST: the ring of dust thrown out where a dash / roll launches or lands. TRAIL
+# PARTICLE sheet (one burst per call, 3 seeded variants: rows move-roll-burst_<v>_<i>), ONE-SHOT,
+# the last frame empty.
+#
+#   frames 0-4  eight tan puffs roll outward along the ground in a ring, swelling and thinning
+#   frames 5-6  the ring breaks up
+#   frame 7     empty
+#
+# Floats (ground_clip off), anchor at the centre; the ring is squashed by the camera's tilt.
+
+name: move-roll-burst
+description: Roll launch/landing dust ring - puffs roll out along the ground and break up.
+palette: vfx
+frame: [20, 16]
+
+camera:
+  elevation: 35
+  scale: 16              # 1 m = one 16 px tile
+  anchor: [10, 8]        # the centre of the ring
+
+render:
+  outline: false
+  ground_clip: false
+  bands: [0.0, 0.55]
+  edge_alpha: 0.4
+  thin_alpha: 0.55
+  thin_depth: 0.1
+
+animation:
+  frames: 8
+  fps: 12
+  loop: false
+  variants: 3
+
+materials:
+  fresh: {ramp: move_dust, alpha: 0.8}
+  old:   {ramp: move_dust, alpha: 0.55}
+
+preview:
+  trail: {count: 4, spacing: 20, speed: 5, drift: 0, marker: false}
+
+groups:
+  ring: {k: 0.03}
+
+emitters:
+  ring:
+    group: ring
+    seed: 23
+    count: 8
+    spawn: 0
+    life: [0.5, 0.58]                # all gone before frame 7 (7/12 s = 0.583)
+    vars:
+      a: "i*0.785 + 0.3*v"
+      r0: [0.1, 0.13]
+    pos: ["(0.12 + 0.34*(1 - (1 - u)**2))*cos(a)", "(0.12 + 0.34*(1 - (1 - u)**2))*sin(a)*0.8", "0.06 + 0.05*u"]
+    radius: "r0 * (0.8 + 0.5*u) * min(1, 6*u + 0.3)"
+    breakup: "smooth((u - 0.4) / 0.6)"
+    mat: [[0, fresh], [0.4, old]]
+    rough: 0.12
+    noise_freq: 1.4

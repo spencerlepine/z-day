@@ -62,7 +62,7 @@ def ensure_server(url: str, serve: bool, build_dir: str = "game-build", *, resta
     """
     Makes sure `url` answers. With `serve`, starts `npx vite preview` on the URL's port (with `restart`,
     first force-kills whatever already holds it, so a stray server can't shadow the build), serving `build_dir` (a relative path is under the tool folder) — a
-    frozen copy of the repo's `dist/` from `npm run bootstrap:ai-training-build` — and stops it when
+    frozen copy of the repo's `dist/` from `npm run build:ai-training-dist` — and stops it when
     this process exits. Call once per process start, not per browser launch.
     """
     if _reachable(url) and not (serve and restart):
@@ -71,7 +71,7 @@ def ensure_server(url: str, serve: bool, build_dir: str = "game-build", *, resta
     if not serve:
         raise SystemExit(f"{url} is not reachable: serve {out_dir} (e.g. `npx vite preview --outDir {out_dir}` in {REPO_ROOT})")
     if not (out_dir / "index.html").exists():
-        raise SystemExit(f"no build in {out_dir}: run `npm run bootstrap:ai-training-build` in {REPO_ROOT}, then copy dist/. into it")
+        raise SystemExit(f"no build in {out_dir}: run `npm run build:ai-training-dist` in {REPO_ROOT}, then copy dist/. into it")
     port = urlparse(url).port or 4173
     if restart:
         _free_port(port)

@@ -2,7 +2,7 @@
 /**
  * World Map Generator for Z-Day — V2 layered ground system.
  *
- * Generates 11 interconnected map chunks with organic circular shapes, scattered
+ * Generates 12 interconnected map chunks with organic circular shapes, scattered
  * across the world like towns rather than a grid, plus the indoor `*_room` maps behind their
  * building doors (see the "Indoor rooms" section).
  *
@@ -63,7 +63,7 @@
  * overlay. There is deliberately no general n-layer blending engine here.
  *
  * Usage: node generate-maps.mjs
- * Output: ../../src/assets/maps/NNN_overworld.json (10 files) plus their NNN-NNN_room.json interiors
+ * Output: ../../src/assets/maps/NNN_overworld.json (11 files) plus their NNN-NNN_room.json interiors
  */
 
 import { readdirSync, rmSync, writeFileSync } from 'fs';

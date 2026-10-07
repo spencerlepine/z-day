@@ -1,0 +1,69 @@
+# COMBAT-MELEE-HIT: the impact flash of a melee blow. TRAIL PARTICLE (one-shot, floating): the
+# game drops one on a struck enemy and plays it once. 3 seeded variants (rows
+# combat-melee-hit_<v>_<i>), the last frame empty.
+#
+#   frame 0-1  a hard flash burst (flash ramp) at full size; sparks leave it
+#   frames 2-4 the flash dies; sparks fly out, cool to ember and shrink
+#   frame 5    empty
+#
+# Sparks fly in the screen plane (x and z), so a burst is round on screen and the game never
+# rotates it. Emissive and opaque (it is light), no smoke.
+
+name: combat-melee-hit
+description: Melee impact - a quick flash and a handful of sparks.
+palette: vfx
+frame: [12, 12]
+
+camera:
+  elevation: 35
+  scale: 16
+  anchor: [6, 6]         # the centre: the burst floats
+
+render:
+  outline: false
+  ground_clip: false
+  bands: [0.0, 0.55]
+
+animation:
+  frames: 6
+  fps: 14
+  loop: false
+  variants: 3
+
+materials:
+  flash: {ramp: flash, emissive: true}
+  hot:   {ramp: fire_hot, emissive: true}
+  dying: {ramp: ember, emissive: true}
+
+preview:
+  trail: {count: 6, spacing: 10, speed: 4, drift: 0}
+
+groups:
+  burst: {k: 0.03}
+  spark: {k: 0.0, join: 0.0}
+
+emitters:
+  flash:
+    group: burst
+    seed: 1
+    count: 3
+    spawn: 0
+    life: 0.2                        # frames 0-2
+    vars:
+      a: "i*2.094 + v*0.9"
+    pos: ["0.07*cos(a)", "-0.05", "0.07*sin(a)"]
+    radius: "0.13 * (1 - 0.8*smooth(u))"
+    mat: [[0, flash], [0.5, hot]]
+
+  sparks:
+    group: spark
+    seed: 2
+    count: 6
+    spawn: 0
+    life: [0.26, 0.31]               # gone before frame 5 (5/14 s = 0.357)
+    vars:
+      a: "i*1.047 + v*0.5 + 0.3"
+      speed: [0.34, 0.5]
+    pos: ["speed*cos(a)*min(1, 1.6*u)*0.8", "-0.06", "speed*sin(a)*min(1, 1.6*u)*0.8"]
+    radius: "0.06 * (1 - 0.6*u)"
+    mat: [[0, hot], [0.5, dying]]

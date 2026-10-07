@@ -116,6 +116,18 @@ const TOOLS = [
       images: [{ file: sheet, scale: 4 }],
     })),
   ),
+
+  // Previews are pre-scaled; the sheet is hashed so a rebuild resets the vote.
+  tool('vfx-animation-generator', 'tools/vfx-animation-generator/output', (abs) =>
+    dirs(abs)
+      .filter((id) => has(abs, `${id}/preview/${id}.gif`))
+      .map((id) => ({
+        itemId: id,
+        artGeneratorFilePath: `tools/vfx-animation-generator/output/${id}`,
+        images: [`${id}/preview/${id}.gif`, `${id}/preview/${id}_strip.png`].filter((f) => has(abs, f)).map((file) => ({ file, scale: 1 })),
+        hashFiles: files(path.join(abs, id), /\.(png|json)$/).map((f) => `${id}/${f}`),
+      })),
+  ),
 ];
 
 module.exports = { TOOLS, DEFAULT_TOOL: 'object-tile-generator' };

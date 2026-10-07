@@ -1,0 +1,35 @@
+{
+  "frames": {
+    "move-dust_0_0": { "frame": { "x": 0, "y": 0, "w": 10, "h": 10 } },
+    "move-dust_0_1": { "frame": { "x": 10, "y": 0, "w": 10, "h": 10 } },
+    "move-dust_0_2": { "frame": { "x": 20, "y": 0, "w": 10, "h": 10 } },
+    "move-dust_0_3": { "frame": { "x": 30, "y": 0, "w": 10, "h": 10 } },
+    "move-dust_0_4": { "frame": { "x": 40, "y": 0, "w": 10, "h": 10 } },
+    "move-dust_0_5": { "frame": { "x": 50, "y": 0, "w": 10, "h": 10 } },
+    "move-dust_1_0": { "frame": { "x": 0, "y": 10, "w": 10, "h": 10 } },
+    "move-dust_1_1": { "frame": { "x": 10, "y": 10, "w": 10, "h": 10 } },
+    "move-dust_1_2": { "frame": { "x": 20, "y": 10, "w": 10, "h": 10 } },
+    "move-dust_1_3": { "frame": { "x": 30, "y": 10, "w": 10, "h": 10 } },
+    "move-dust_1_4": { "frame": { "x": 40, "y": 10, "w": 10, "h": 10 } },
+    "move-dust_1_5": { "frame": { "x": 50, "y": 10, "w": 10, "h": 10 } },
+    "move-dust_2_0": { "frame": { "x": 0, "y": 20, "w": 10, "h": 10 } },
+    "move-dust_2_1": { "frame": { "x": 10, "y": 20, "w": 10, "h": 10 } },
+    "move-dust_2_2": { "frame": { "x": 20, "y": 20, "w": 10, "h": 10 } },
+    "move-dust_2_3": { "frame": { "x": 30, "y": 20, "w": 10, "h": 10 } },
+    "move-dust_2_4": { "frame": { "x": 40, "y": 20, "w": 10, "h": 10 } },
+    "move-dust_2_5": { "frame": { "x": 50, "y": 20, "w": 10, "h": 10 } }
+  },
+  "animations": {
+    "move-dust_0": ["move-dust_0_0", "move-dust_0_1", "move-dust_0_2", "move-dust_0_3", "move-dust_0_4", "move-dust_0_5"],
+    "move-dust_1": ["move-dust_1_0", "move-dust_1_1", "move-dust_1_2", "move-dust_1_3", "move-dust_1_4", "move-dust_1_5"],
+    "move-dust_2": ["move-dust_2_0", "move-dust_2_1", "move-dust_2_2", "move-dust_2_3", "move-dust_2_4", "move-dust_2_5"]
+  },
+  "meta": {
+    "image": "10x10-move-dust-sheet.png",
+    "size": { "w": 60, "h": 30 },
+    "scale": 1,
+    "fps": 12,
+    "loop": false,
+    "anchor": { "x": 5, "y": 5 }
+  }
+}

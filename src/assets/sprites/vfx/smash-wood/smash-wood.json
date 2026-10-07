@@ -1,0 +1,41 @@
+{
+  "frames": {
+    "smash-wood_0_0": { "frame": { "x": 0, "y": 0, "w": 24, "h": 24 } },
+    "smash-wood_0_1": { "frame": { "x": 24, "y": 0, "w": 24, "h": 24 } },
+    "smash-wood_0_2": { "frame": { "x": 48, "y": 0, "w": 24, "h": 24 } },
+    "smash-wood_0_3": { "frame": { "x": 72, "y": 0, "w": 24, "h": 24 } },
+    "smash-wood_0_4": { "frame": { "x": 96, "y": 0, "w": 24, "h": 24 } },
+    "smash-wood_0_5": { "frame": { "x": 120, "y": 0, "w": 24, "h": 24 } },
+    "smash-wood_0_6": { "frame": { "x": 144, "y": 0, "w": 24, "h": 24 } },
+    "smash-wood_0_7": { "frame": { "x": 168, "y": 0, "w": 24, "h": 24 } },
+    "smash-wood_1_0": { "frame": { "x": 0, "y": 24, "w": 24, "h": 24 } },
+    "smash-wood_1_1": { "frame": { "x": 24, "y": 24, "w": 24, "h": 24 } },
+    "smash-wood_1_2": { "frame": { "x": 48, "y": 24, "w": 24, "h": 24 } },
+    "smash-wood_1_3": { "frame": { "x": 72, "y": 24, "w": 24, "h": 24 } },
+    "smash-wood_1_4": { "frame": { "x": 96, "y": 24, "w": 24, "h": 24 } },
+    "smash-wood_1_5": { "frame": { "x": 120, "y": 24, "w": 24, "h": 24 } },
+    "smash-wood_1_6": { "frame": { "x": 144, "y": 24, "w": 24, "h": 24 } },
+    "smash-wood_1_7": { "frame": { "x": 168, "y": 24, "w": 24, "h": 24 } },
+    "smash-wood_2_0": { "frame": { "x": 0, "y": 48, "w": 24, "h": 24 } },
+    "smash-wood_2_1": { "frame": { "x": 24, "y": 48, "w": 24, "h": 24 } },
+    "smash-wood_2_2": { "frame": { "x": 48, "y": 48, "w": 24, "h": 24 } },
+    "smash-wood_2_3": { "frame": { "x": 72, "y": 48, "w": 24, "h": 24 } },
+    "smash-wood_2_4": { "frame": { "x": 96, "y": 48, "w": 24, "h": 24 } },
+    "smash-wood_2_5": { "frame": { "x": 120, "y": 48, "w": 24, "h": 24 } },
+    "smash-wood_2_6": { "frame": { "x": 144, "y": 48, "w": 24, "h": 24 } },
+    "smash-wood_2_7": { "frame": { "x": 168, "y": 48, "w": 24, "h": 24 } }
+  },
+  "animations": {
+    "smash-wood_0": ["smash-wood_0_0", "smash-wood_0_1", "smash-wood_0_2", "smash-wood_0_3", "smash-wood_0_4", "smash-wood_0_5", "smash-wood_0_6", "smash-wood_0_7"],
+    "smash-wood_1": ["smash-wood_1_0", "smash-wood_1_1", "smash-wood_1_2", "smash-wood_1_3", "smash-wood_1_4", "smash-wood_1_5", "smash-wood_1_6", "smash-wood_1_7"],
+    "smash-wood_2": ["smash-wood_2_0", "smash-wood_2_1", "smash-wood_2_2", "smash-wood_2_3", "smash-wood_2_4", "smash-wood_2_5", "smash-wood_2_6", "smash-wood_2_7"]
+  },
+  "meta": {
+    "image": "24x24-smash-wood-sheet.png",
+    "size": { "w": 192, "h": 72 },
+    "scale": 1,
+    "fps": 14,
+    "loop": false,
+    "anchor": { "x": 12, "y": 16 }
+  }
+}

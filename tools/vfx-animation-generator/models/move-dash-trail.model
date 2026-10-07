@@ -1,0 +1,61 @@
+# MOVE-DASH-TRAIL: a streak puff dropped along the path of a dash / roll. TRAIL PARTICLE: the game
+# drops one every few px while the player is rolling; a line of them is the trail.
+# ONE-SHOT, 3 seeded variants (rows move-dash-trail_<v>_<i>), the last frame empty.
+#
+#   frame 0     a fairly dense pale-tan puff, wider than a footstep puff
+#   frames 1-3  it spreads and thins fast, so the line reads as a wake
+#   frame 4     breaks up; frame 5 empty
+#
+# Shorter-lived and paler than move-dust. Round, never rotated; floats, anchor at the centre.
+
+name: move-dash-trail
+description: Dash trail puff - pale dust wake that spreads and thins quickly.
+palette: vfx
+frame: [12, 12]
+
+camera:
+  elevation: 35
+  scale: 16              # 1 m = one 16 px tile
+  anchor: [6, 6]         # the centre: the puff floats
+
+render:
+  outline: false
+  ground_clip: false
+  bands: [0.0, 0.55]
+  edge_alpha: 0.35
+  thin_alpha: 0.5
+  thin_depth: 0.1
+
+animation:
+  frames: 6
+  fps: 14
+  loop: false
+  variants: 3
+
+materials:
+  dense: {ramp: move_dust, alpha: 0.75}
+  thin:  {ramp: move_dust, alpha: 0.5}
+
+preview:
+  trail: {count: 10, spacing: 5, speed: 5, drift: 0, marker: false}
+
+groups:
+  puff: {k: 0.03}
+
+emitters:
+  puff:
+    group: puff
+    seed: 22
+    count: 4
+    spawn: 0
+    life: [0.3, 0.34]                # all gone before frame 5 (5/14 s = 0.357)
+    vars:
+      a: "i*1.571 + 0.7*v"
+      dist: [0.04, 0.08]
+      r0: [0.11, 0.14]
+    pos: ["dist*(1 + 2.5*u)*cos(a)", "dist*(1 + 2.5*u)*sin(a)*0.574", "dist*(1 + 2.5*u)*sin(a)*0.819"]
+    radius: "r0 * (0.9 + 0.6*u)"
+    breakup: "smooth((u - 0.3) / 0.7)"
+    mat: [[0, dense], [0.3, thin]]
+    rough: 0.14
+    noise_freq: 1.4

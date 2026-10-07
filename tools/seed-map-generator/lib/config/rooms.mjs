@@ -110,4 +110,10 @@ export const rooms = [
     floors: { materials: [Material.CONCRETE_FLOOR, Material.GRAVEL], weights: [0.6, 0.4] },
     buildings: { min: 2, max: 4 }, art: { 'buildings-quonsets': 1, 'buildings-barracks': 1, 'buildings-motorpools': 0.7, 'buildings-bunkers': 0.7, 'buildings-blast-bunkers': 0.5, 'buildings-radio': 0.4, 'buildings-guardshacks': 0.6, 'buildings-concrete': 0.5 },
     plateaus: { count: { min: 1, max: 1 }, ground: [Material.GRAVEL, Material.ASH] } },
+  // The graveyard: Residential South's planted border and trees (`AreaType.GRAVEYARD` copies TOWN's) round a near-empty
+  // yard with gravel paths, the one haunted gothic church (`landmarks`; `buildings` min 1 because the area type has none)
+  // and a few headstones and graves (`CONFIG.props`, rural.mjs). Appended last so every chunk before it keeps its index
+  // (`bosses`, `cutscenes`, `bunkers`). TODO(graveyard): flesh out the yard, add the church's interior.
+  { name: 'Haunted Graveyard', difficulty: 'dangerous', region: Region.FOREST, area: AreaType.GRAVEYARD,
+    buildings: { min: 1, max: 1 }, landmarks: ['buildings-haunted-church'] },
 ];

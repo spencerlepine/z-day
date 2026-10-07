@@ -84,6 +84,7 @@ door: {x: 12, w: 9, h: 13, depth: 2, sill: 1, frame: 1}             # px; x may 
 parts:                     # extra boxes, px, south-facing coordinates; may use W D H deck door_x ...
   - {box: [6, "D-10", "deck", 12, "D-5", "deck+3"], mat: metal_ribbed, tag: roof-hatch}
     # subtract: true cuts a hole; decal: true only repaints the surface inside it
+    # conditions: [intact, damaged-1] limits a part to those variants, like a feature's `conditions`
 ```
 
 Multi-block (`models/shapes/`): `blocks` replaces `footprint`; the bounds are the footprint.
@@ -402,6 +403,7 @@ wall materials, 50001-54160):
 | `buildings-quonsets` | 330001 | 60 | 2304 (shipped; Outskirts East, Factory Grounds, The Dead Zone `rooms[].art`; S end-wall door enterable) |
 | `buildings-shops` | 340001 | 384 | 8496 (shipped; Town Center `rooms[].art`; S front door enterable) |
 | `buildings-pumphouses` | 350001 | 64 | 864 (shipped; Industrial Zone, Factory Grounds, Southern Fields `rooms[].art`, companion of warehouses; S steel door enterable, `pumpHouseInteriors`) |
+| `buildings-haunted-church` | 360001 | 1 | 576 (shipped; the one haunted gothic church, Haunted Graveyard `rooms[].landmarks`; S only, door sealed until its interior lands) |
 | `buildings-barracks` | 370001 | 84 | 3168 (shipped; Outskirts East, The Dead Zone `rooms[].art` 0.5; S entry door enterable, `barracksInteriors`; layers: fortified-2) |
 | `buildings-radio` | 380001 | 72 | 960 (shipped; Outskirts East, The Dead Zone `rooms[].art` 0.4, `perChunk: 1`; S steel door enterable; layers: fortified-2) |
 | `buildings-diners` | 390001 | 68 | 1776 (shipped; Town Center `rooms[].art` 0.6, `perChunk: 1`; S front door enterable, `dinerInteriors`) |

@@ -7,7 +7,7 @@
  * or written. `&live=1` is the same for AI play mode in a visible window: audio stays on and the
  * viewport follows the window instead of the recorder's fixed 1280×720.
  *
- * Both are ignored unless the agent bridge is in the bundle: dev builds, and `npm run bootstrap:ai-training-build`
+ * Both are ignored unless the agent bridge is in the bundle: dev builds, and `npm run build:ai-training-dist`
  * (`VITE_AGENT_BRIDGE=1`, see `vite.config.ts`). A normal production build can't be put in either.
  *
  * Decided once, at import, because the store picks its storage when it is created.

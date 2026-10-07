@@ -1,0 +1,121 @@
+[
+  {
+    "itemId": "smoke",
+    "itemTitle": "smoke",
+    "artGeneratorFilePath": "tools/vfx-animation-generator/output/smoke",
+    "images": [
+      {
+        "file": "smoke/preview/smoke.gif",
+        "scale": 1
+      },
+      {
+        "file": "smoke/preview/smoke_strip.png",
+        "scale": 1
+      }
+    ],
+    "viewed": false,
+    "spriteHash": "3cc260d4dfb785efb1718b3ceb17e2d9c527c869"
+  },
+  {
+    "itemId": "combat-bullet-impact",
+    "itemTitle": "combat-bullet-impact",
+    "artGeneratorFilePath": "tools/vfx-animation-generator/output/combat-bullet-impact",
+    "images": [
+      {
+        "file": "combat-bullet-impact/preview/combat-bullet-impact.gif",
+        "scale": 1
+      },
+      {
+        "file": "combat-bullet-impact/preview/combat-bullet-impact_strip.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "b612046cdfa321f094085bc8dda4c6b7eedb5f03"
+  },
+  {
+    "itemId": "combat-melee-hit",
+    "itemTitle": "combat-melee-hit",
+    "artGeneratorFilePath": "tools/vfx-animation-generator/output/combat-melee-hit",
+    "images": [
+      {
+        "file": "combat-melee-hit/preview/combat-melee-hit.gif",
+        "scale": 1
+      },
+      {
+        "file": "combat-melee-hit/preview/combat-melee-hit_strip.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "3fc0f4798860742c471d1ddd197e4e5e2b3bf75a"
+  },
+  {
+    "itemId": "combat-muzzle-flash",
+    "itemTitle": "combat-muzzle-flash",
+    "artGeneratorFilePath": "tools/vfx-animation-generator/output/combat-muzzle-flash",
+    "images": [
+      {
+        "file": "combat-muzzle-flash/preview/combat-muzzle-flash.gif",
+        "scale": 1
+      },
+      {
+        "file": "combat-muzzle-flash/preview/combat-muzzle-flash_strip.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "0293f1eb57a9cb6dfb4dee14e10a06c59803fc99"
+  },
+  {
+    "itemId": "move-dash-trail",
+    "itemTitle": "move-dash-trail",
+    "artGeneratorFilePath": "tools/vfx-animation-generator/output/move-dash-trail",
+    "images": [
+      {
+        "file": "move-dash-trail/preview/move-dash-trail.gif",
+        "scale": 1
+      },
+      {
+        "file": "move-dash-trail/preview/move-dash-trail_strip.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "358400cdb91d4a7d77e0eec55c3e697c24ff5f65"
+  },
+  {
+    "itemId": "move-dust",
+    "itemTitle": "move-dust",
+    "artGeneratorFilePath": "tools/vfx-animation-generator/output/move-dust",
+    "images": [
+      {
+        "file": "move-dust/preview/move-dust.gif",
+        "scale": 1
+      },
+      {
+        "file": "move-dust/preview/move-dust_strip.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "c34eeba158a2daf4c4c35abec3a9d05c24fcfbaf"
+  },
+  {
+    "itemId": "move-roll-burst",
+    "itemTitle": "move-roll-burst",
+    "artGeneratorFilePath": "tools/vfx-animation-generator/output/move-roll-burst",
+    "images": [
+      {
+        "file": "move-roll-burst/preview/move-roll-burst.gif",
+        "scale": 1
+      },
+      {
+        "file": "move-roll-burst/preview/move-roll-burst_strip.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "f62fa6a2308a75186d4277a42dd32a645a5d9412"
+  }
+]

@@ -79,6 +79,12 @@ export interface MountedWeaponDef {
    */
   gunnerLift?: number;
   /**
+   * For a hull gun whose gunner is shut inside (the tank): while mounted they're drawn as a flat
+   * grey, half-clear silhouette over the turret, so the player can still see where they are.
+   * Replaces `gunnerCropBottom`; unset, nothing marks the hidden gunner.
+   */
+  gunnerSilhouette?: boolean;
+  /**
    * For a gun whose gunner stands off the axis, like a sentry's behind its tripod: pixels from the
    * axis to where their feet stand, for the unmirrored rows (x flips with a mirrored placement). The
    * gunner stays put while the gun swings, so the draw order follows the placed facing. Unset, the
@@ -253,8 +259,8 @@ const TANK = {
   mannedSheet: true,
   frameAnchor: { x: 64, y: 58.5 },
   facings: TWELVE_FACINGS,
-  // The gunner is inside, with the hatch shut: the whole 32 px player frame cropped away.
-  gunnerCropBottom: 32,
+  // The gunner is inside, with the hatch shut: only a grey silhouette marks where they are.
+  gunnerSilhouette: true,
   flashFrameDuration: 1 / 20,
   damage: 260,
   fireInterval: 2.2,

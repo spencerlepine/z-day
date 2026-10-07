@@ -19,6 +19,17 @@ export enum VfxEffect {
   ROCKET_EXPLOSION = 'rocket-explosion',
   GRENADE_EXPLOSION = 'grenade-explosion',
   MOLOTOV_FIRE = 'molotov-fire',
+  SMASH_WOOD = 'smash-wood',
+  SMASH_METAL = 'smash-metal',
+  SMASH_CARDBOARD = 'smash-cardboard',
+  MOVE_DUST = 'move-dust',
+  MOVE_DASH_TRAIL = 'move-dash-trail',
+  MOVE_ROLL_BURST = 'move-roll-burst',
+  COMBAT_MELEE_HIT = 'combat-melee-hit',
+  COMBAT_BULLET_IMPACT = 'combat-bullet-impact',
+  COMBAT_MUZZLE_FLASH = 'combat-muzzle-flash',
+  POISON_BALL_DRIP = 'poison-ball-drip',
+  POISON_BALL_SPLASH = 'poison-ball-splash',
 }
 
 export const VFX_SHEET_PATHS: Record<VfxEffect, string> = {
@@ -30,4 +41,15 @@ export const VFX_SHEET_PATHS: Record<VfxEffect, string> = {
   [VfxEffect.ROCKET_EXPLOSION]: '/sprites/vfx/rocket-explosion/rocket-explosion.json',
   [VfxEffect.GRENADE_EXPLOSION]: '/sprites/vfx/grenade-explosion/grenade-explosion.json',
   [VfxEffect.MOLOTOV_FIRE]: '/sprites/vfx/molotov-fire/molotov-fire.json',
+  [VfxEffect.SMASH_WOOD]: '/sprites/vfx/smash-wood/smash-wood.json',
+  [VfxEffect.SMASH_METAL]: '/sprites/vfx/smash-metal/smash-metal.json',
+  [VfxEffect.SMASH_CARDBOARD]: '/sprites/vfx/smash-cardboard/smash-cardboard.json',
+  [VfxEffect.MOVE_DUST]: '/sprites/vfx/move-dust/move-dust.json',
+  [VfxEffect.MOVE_DASH_TRAIL]: '/sprites/vfx/move-dash-trail/move-dash-trail.json',
+  [VfxEffect.MOVE_ROLL_BURST]: '/sprites/vfx/move-roll-burst/move-roll-burst.json',
+  [VfxEffect.COMBAT_MELEE_HIT]: '/sprites/vfx/combat-melee-hit/combat-melee-hit.json',
+  [VfxEffect.COMBAT_BULLET_IMPACT]: '/sprites/vfx/combat-bullet-impact/combat-bullet-impact.json',
+  [VfxEffect.COMBAT_MUZZLE_FLASH]: '/sprites/vfx/combat-muzzle-flash/combat-muzzle-flash.json',
+  [VfxEffect.POISON_BALL_DRIP]: '/sprites/vfx/poison-ball-drip/poison-ball-drip.json',
+  [VfxEffect.POISON_BALL_SPLASH]: '/sprites/vfx/poison-ball-splash/poison-ball-splash.json',
 };

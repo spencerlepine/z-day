@@ -56,6 +56,8 @@ export const AreaType = {
   RIVER: 'river',
   /** Dense forest with a narrow trail (`trail`) joining the openings through a small clearing. */
   FOREST_PATH: 'forest_path',
+  /** Residential South's planted border and trees round a near-empty yard: gravel paths, no compounds, pens or signs. */
+  GRAVEYARD: 'graveyard',
 };
 
 /**

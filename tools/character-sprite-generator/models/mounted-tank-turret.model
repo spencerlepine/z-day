@@ -1,6 +1,6 @@
 # MOUNTED TANK TURRET: the turret of a broken-down battle tank, the gunner sealed inside. It sits on
 # `tank-hull.model` (the hull is a separate still sprite the game draws under it); tanks never
-# drive, only the turret turns. The gunner is never drawn while mounted (`gunnerCropBottom`).
+# drive, only the turret turns. The gunner is only a grey silhouette while mounted (`gunnerSilhouette`).
 #
 # READS AS "A TANK TURRET" because of the silhouette: a low, wide pancake dome, longer than it is
 # wide, with a long gun that keeps its length in every facing. The barrel is two crisp cones (a

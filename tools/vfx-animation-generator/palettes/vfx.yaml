@@ -35,6 +35,11 @@ ramps:
   fuel_slick:    [[34, 30, 28],    [50, 44, 40],    [70, 62, 54]]      # spilled petrol: oily dark brown
   flare_casing:  [[86, 32, 34],    [120, 46, 48],   [160, 68, 64]]     # road-flare paper tube: the inventory icon's dark red (120, 46, 48)
   dirt_clod:     [[50, 40, 32],    [72, 58, 44],    [96, 78, 58]]      # kicked-up earth and debris
+  move_dust:     [[84, 72, 58],    [112, 98, 78],   [140, 125, 100]]   # footstep / dash dust: dry tan, lighter than dirt_clod (used translucent)
+  # --- toxic (poison ball)
+  toxic:         [[34, 62, 34],    [66, 108, 46],   [118, 160, 72]]    # poison glob: wet sludge green, lit
+  toxic_gas:     [[62, 88, 48],    [92, 124, 60],   [126, 158, 82]]    # poison cloud: greener and darker than tear_gas (used translucent)
+  toxic_glow:    [[48, 92, 40],    [96, 150, 58],   [170, 204, 110]]   # EMISSIVE: fresh splash flash, rim -> body -> pale core
 
 singles:
   ember_glow:  [196, 98, 40]     # a lone spark

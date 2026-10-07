@@ -423,6 +423,8 @@ def local_solids(model, height, facing="S", condition=None):
                                         tag="storey-band"))
 
     for part in model["parts"]:
+        if "conditions" in part and not any(c in ckeys for c in part["conditions"]):
+            continue
         i = part.get("block", 0)
         env = block_env(i)
         b = at_block(i, [_num(v, env) for v in part["box"]])

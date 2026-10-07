@@ -1,0 +1,102 @@
+# SMASH-METAL: a metal crate, barrel, cabinet or fence bursting/snapping. ONE-SHOT burst, 3 seeded
+# variants (rows smash-metal_<v>_<i>), the last frame empty. The game drops one at the object's
+# centre when a hit takes it a step further down INTACT -> DAMAGED -> DESTROYED.
+#
+#   0-6   shards  (+ sparks 0-2)  lit steel/rust fragments on ballistic arcs: out, up, back down into the ground
+#   0-4   dust    a few translucent grey puffs rolling out low
+#   7     empty
+#
+# Radially symmetric on average (variants differ in arrangement), so the game never rotates it.
+# Anchor = the object's centre, 1 m of headroom above it.
+
+name: smash-metal
+description: Metal smash - steel and rust shards, a few sparks and a thin grey puff.
+palette: vfx
+frame: [24, 24]
+
+camera:
+  elevation: 35
+  scale: 16              # 1 m = one 16 px tile
+  anchor: [12, 16]       # the object's centre on the ground
+
+render:
+  outline: false
+  edge_alpha: 0.5
+  thin_alpha: 0.6
+  thin_depth: 0.15
+
+animation:
+  frames: 8
+  fps: 14
+  loop: false
+  variants: 3
+
+materials:
+  plank:   {ramp: steel}
+  splint:  {ramp: rust}
+  dust:    {ramp: smoke_grey, alpha: 0.7}
+  spark:   {color: ember_glow, priority: 2}
+
+groups:
+  debris: {k: 0.0}
+  dust:   {k: 0.03, join: 0.0}
+
+emitters:
+  planks:
+    group: debris
+    seed: 1
+    count: 5
+    spawn: 0
+    life: 0.46
+    vars:
+      a: "i*1.257 + v*0.9 + 0.3"
+      vh: [0.9, 1.5]
+      vz: [1.5, 2.3]
+      r0: [0.07, 0.1]
+    pos: ["vh*age*cos(a)", "vh*age*sin(a)*0.8", "0.2 + vz*age - 7.5*age*age"]
+    radius: ["r0*1.5", "r0", "r0*0.6"]
+    mat: plank
+
+  splinters:
+    group: debris
+    seed: 2
+    count: 5
+    spawn: 0
+    life: 0.42
+    vars:
+      a: "i*1.257 + v*1.3 + 0.9"
+      vh: [0.6, 1.2]
+      vz: [1.8, 2.8]
+      r0: [0.065, 0.08]
+    pos: ["vh*age*cos(a)", "vh*age*sin(a)*0.8", "0.25 + vz*age - 7.5*age*age"]
+    radius: "r0"
+    mat: splint
+
+  sparks:
+    group: debris
+    seed: 4
+    count: 3
+    spawn: 0
+    life: [0.1, 0.16]
+    vars:
+      a: "i*1.571 + v*0.5 + 0.4"
+      vh: [1.2, 1.8]
+      vz: [1.0, 1.8]
+    pos: ["vh*age*cos(a)", "vh*age*sin(a)*0.8", "0.25 + vz*age - 6*age*age"]
+    radius: "0.05"
+    mat: spark
+
+  dust:
+    group: dust
+    seed: 3
+    count: 4
+    spawn: [0.0, 0.05]
+    life: [0.32, 0.4]
+    vars:
+      a: "i*1.257 + v*0.7"
+      r0: [0.12, 0.16]
+    pos: ["(0.1 + 0.3*(1 - (1 - u)**2))*cos(a)", "(0.1 + 0.3*(1 - (1 - u)**2))*sin(a)*0.8", "0.1 + 0.08*u"]
+    radius: "r0 * (0.8 + 0.6*u) * min(1, 6*u)"
+    breakup: "smooth((u - 0.35) / 0.65)"
+    mat: dust
+    noise_freq: 1.5

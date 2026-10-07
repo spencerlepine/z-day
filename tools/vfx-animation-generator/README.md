@@ -372,6 +372,18 @@ All have no outline (see [style rules](#style-rules)) and `scale` 16 px/m.
 | 12 | `extinguisher-puff` | 12×12 | 7 | 12 | no | 3 | 6, 6 | 4 | dense 90 % → billowing 60 % → disperses |
 | 13 | `flare-trail` | 8×8 | 7 | 12 | no | 3 | 4, 4 | 3 | red spark `flare_hot` → `flare` → `ember`, thin pinkish `flare_smoke` wisp breaks up |
 | 14 | `flare-burn` | 12×16 | 8 | 10 | yes | - | 5, 13 | 3 | road-flare stick on the ground, red flame + sputter sparks at its east end, pinkish wisps |
+| m1 | `move-dust` | 10×10 | 6 | 12 | no | 3 | 5, 5 | 2 | sprint footstep puff, tan `move_dust` ramp (in game: every 10 px of outdoor sprint) |
+| m2 | `move-dash-trail` | 12×12 | 6 | 14 | no | 3 | 6, 6 | 2 | dash/roll wake puff, spreads and thins fast (every 5 px of roll) |
+| m3 | `move-roll-burst` | 20×16 | 8 | 12 | no | 3 | 10, 8 | 2 | ring of eight puffs rolling out along the ground (roll launch and landing) |
+| - | `smash-wood` | 24×24 | 8 | 14 | no | 3 | 12, 16 | 1 | crate/barrel break: planks + splinters on ballistic arcs, low tan dust |
+| - | `smash-metal` | 24×24 | 8 | 14 | no | 3 | 12, 16 | 2 | steel + rust shards, 3 short sparks, thin grey puff |
+| - | `smash-cardboard` | 24×24 | 8 | 14 | no | 3 | 12, 16 | 1 | light tan/cream flaps fluttering down, pale dust |
+| - | `combat-melee-hit` | 12×12 | 6 | 14 | no | 3 | 6, 6 | 0 | flash burst + 6 sparks flying out in the screen plane; on a struck enemy |
+| - | `combat-bullet-impact` | 10×10 | 6 | 14 | no | 3 | 5, 5 | 2 | tiny flash, 4 sparks, grey dust puff; where a hitscan ray ends or hits |
+| - | `combat-muzzle-flash` | 10×10 | 4 | 20 | no | 3 | 5, 5 | 0 | radial 4-lobe flash, 3 frames then empty; at the muzzle |
+| - | `poison-ball-glob` | 8×8 | 2 | 4 | yes | - | 4, 4 | 0 | the Bloater's poison ball: opaque toxic-green sludge glob, dark green outline; frame 0 is the `poison-ball` projectile sprite (`items/throwables/`) |
+| - | `poison-ball-drip` | 8×8 | 6 | 12 | no | 3 | 4, 4 | 0 | sludge droplets shed along the ball's flight, shrink and break up |
+| - | `poison-ball-splash` | 28×28 | 9 | 12 | no | - | 14, 22 | 2 | burst on landing: pale green flash, flung sludge droplets, translucent `toxic_gas` puff; empty 8 |
 
 (alpha levels = distinct translucent alphas in the sheet; 0 = fully opaque.)
 

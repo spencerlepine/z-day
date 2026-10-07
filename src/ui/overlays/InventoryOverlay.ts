@@ -12,12 +12,12 @@
  *    slot bar left-aligned under the grid, with one 1:2 portrait spanning both on their right.
  *  - There is no player tab. The live stat card (`StatHUD`) stays up over the inventory instead,
  *    with its numbers showing — see `setGameplayHudHidden` in index.ts.
- *  - JOURNAL is **gated on a collectible** (the journal) and is still an empty notebook — a
- *    locked tab is absent from the strip entirely, not greyed out. See `TABS.unlockedBy` and
- *    `renderJournalTab`. The map is not a tab: it is its own full-screen `MapOverlay`.
- *  - MONSTERDEX: one card per enemy type the player has killed, in order of first kill
+ *  - JOURNAL: one card per enemy type the player has killed, in order of first kill
  *    (`gameStore.discoveredEnemies`). Always present, and read-only — no cursor, and UP/DOWN
- *    scroll it (`paneScroll`).
+ *    scroll it (`paneScroll`). The map is not a tab: it is its own full-screen `MapOverlay`.
+ *  - SKILLS: an empty placeholder pane (`renderSkillsTab`); nothing to select.
+ *  - A tab may be **gated on a collectible** (`TABS.unlockedBy`): a locked tab is absent from the
+ *    strip entirely, not greyed out. No tab uses it at the moment.
  *
  * ### One cursor over three regions
  *
@@ -118,10 +118,10 @@ import { keycapHtml, KeycapPlacement, uiPx, uiPxValue } from '../styles/SharedSt
 /** The tabs of the menu, switched with the slot-scroll keys. */
 enum InventoryTab {
   INVENTORY = 'inventory',
-  /** Unlocked by the journal collectible. Still a stub — the monster list is MONSTERDEX's. */
+  /** Every enemy type killed so far, one read-only card each — see `renderJournalTab`. */
   JOURNAL = 'journal',
-  /** Every enemy type killed so far, one read-only card each — see `renderMonsterdexTab`. */
-  MONSTERDEX = 'monsterdex',
+  /** Empty placeholder — see `renderSkillsTab`. */
+  SKILLS = 'skills',
 }
 
 /**
@@ -167,8 +167,8 @@ const INVENTORY_TAB_ICON_FRAME = 'key-hint-backpack';
 /** The open-book icon on the journal tab's chip. */
 const JOURNAL_TAB_ICON_SRC = '/sprites/hud/32x32-book-icon.png';
 
-/** The magnifying-glass icon on the monsterdex tab's chip. */
-const MONSTERDEX_TAB_ICON_SRC = '/sprites/hud/32x32-search-icon.png';
+/** The magnifying-glass icon on the skills tab's chip. */
+const SKILLS_TAB_ICON_SRC = '/sprites/hud/32x32-search-icon.png';
 
 /**
  * The tab strip, in cursor order left to right. Adding a tab here widens the strip and
@@ -200,12 +200,11 @@ const TABS: readonly {
     tab: InventoryTab.JOURNAL,
     label: 'Journal',
     icon: () => `<img class="inv-tab__icon" src="${resolveAssetPath(JOURNAL_TAB_ICON_SRC)}" alt="" />`,
-    unlockedBy: ItemId.JOURNAL,
   },
   {
-    tab: InventoryTab.MONSTERDEX,
-    label: 'Monsterdex',
-    icon: () => `<img class="inv-tab__icon" src="${resolveAssetPath(MONSTERDEX_TAB_ICON_SRC)}" alt="" />`,
+    tab: InventoryTab.SKILLS,
+    label: 'Skills',
+    icon: () => `<img class="inv-tab__icon" src="${resolveAssetPath(SKILLS_TAB_ICON_SRC)}" alt="" />`,
   },
 ];
 
@@ -278,10 +277,6 @@ const FRAME_CHROME_ART = 6;
 /** A frame's chamfer, in art-pixel steps. The top-left stays square for the tab strip. */
 const FRAME_CHAMFER_ART = 4;
 
-/** The journal's spine column and its ruled line pitch (UI units). */
-const JOURNAL_SPINE_U = 44;
-const JOURNAL_LINE_U = 20;
-
 /** Gap between the columns and rows inside the frame, and the frame's padding (UI units). */
 const SECTION_GAP_U = 8;
 
@@ -336,22 +331,22 @@ const INVENTORY_TAB_HEIGHT_U =
   + SMALL_PORTRAIT_HEIGHT_U + FRAME_PADDING_HEIGHT_U;
 
 /**
- * The single-frame tabs (Monsterdex, the stubs) are shorter than the inventory tab's two frames:
+ * The single-frame tabs (Journal, Skills) are shorter than the inventory tab's two frames:
  * two-thirds of the frame's width. The tab strip and the frame's top edge don't move — only the bottom edge comes up —
  * so switching tabs still can't shift anything the cursor is aiming at.
  */
 const SHORT_FRAME_HEIGHT_U = Math.round((FRAME_WIDTH_U * 33) / 100) * 2;
 
 /**
- * How far a scrollable pane — the Monsterdex — moves per arrow press
+ * How far a scrollable pane — the Journal — moves per arrow press
  * (UI units; converted to real px on use).
  */
 const PANE_SCROLL_STEP_U = 32;
 
-/** The Monsterdex card's portrait square (UI units). The 128×128 profile pics scale down into it. */
+/** The Journal card's portrait square (UI units). The 128×128 profile pics scale down into it. */
 const DEX_PORTRAIT_U = 56;
 
-/** The atlas frame marking a boss's Monsterdex card — the minimap's boss marker. */
+/** The atlas frame marking a boss's Journal card — the minimap's boss marker. */
 const DEX_BOSS_ICON_FRAME = 'map-marker-skull';
 
 /*
@@ -402,7 +397,7 @@ export class InventoryOverlay {
   private armorCursor = 0;
   /**
    * Scroll position of the active tab's scroll pane, in px — today only the
-   * Monsterdex's. One field, so a second scrolling tab shares it; `setTab` resets it.
+   * Journal's. One field, so a second scrolling tab shares it; `setTab` resets it.
    */
   private paneScroll = 0;
   private tab = InventoryTab.INVENTORY;
@@ -852,7 +847,7 @@ export class InventoryOverlay {
     }
 
     // The informational tab: nothing to select, only a pane to scroll.
-    if (this.tab === InventoryTab.MONSTERDEX) {
+    if (this.tab === InventoryTab.JOURNAL) {
       this.updateScrollTab();
       return;
     }
@@ -860,7 +855,7 @@ export class InventoryOverlay {
     // A stub tab drives no cursor of its own, so the frame ends here — the grid logic below must
     // not run for a tab that isn't showing a grid. Rendered every frame like the others, which is
     // what keeps the tab strip live.
-    if (this.tab === InventoryTab.JOURNAL) {
+    if (this.tab === InventoryTab.SKILLS) {
       this.render();
       return;
     }
@@ -873,7 +868,7 @@ export class InventoryOverlay {
   }
 
   /**
-   * The Monsterdex is informational, so its only input is the pane's scroll —
+   * The Journal is informational, so its only input is the pane's scroll —
    * driven from `justPressed` here rather than a `window` keydown listener, so it follows the same
    * modal input path as every other cursor in the menu. Clamped after render, by `syncPaneScroll`.
    */
@@ -1358,10 +1353,8 @@ export class InventoryOverlay {
   private render() {
     this.syncGlobalKeyHint();
     switch (this.tab) {
-      // TODO-HUMAN: the journal has no entries yet (the monster list is the Monsterdex tab's). Only
-      // the unlock and the empty notebook are implemented — see `TABS.unlockedBy`.
       case InventoryTab.JOURNAL: this.renderJournalTab(); return;
-      case InventoryTab.MONSTERDEX: this.renderMonsterdexTab(); return;
+      case InventoryTab.SKILLS: this.renderSkillsTab(); return;
       case InventoryTab.INVENTORY: this.renderInventoryTab(); return;
     }
   }
@@ -1429,14 +1422,14 @@ export class InventoryOverlay {
   }
 
   /**
-   * Monsterdex tab: one read-only card per enemy type killed, top to bottom in the order of first
+   * Journal tab: one read-only card per enemy type killed, top to bottom in the order of first
    * kill — exactly the stored order, which is append-only, so nothing here sorts. Nothing is
    * selectable, so there is no cursor and no highlighted card; UP/DOWN only scroll.
    *
    * Every card's art comes off its type def: `portrait` (an empty square of the same size when a
    * type has none yet, so the cards line up) and the boss skull whenever `boss` is declared.
    */
-  private renderMonsterdexTab() {
+  private renderJournalTab() {
     const discovered = gameStore.getState().discoveredEnemies ?? [];
     const cards = discovered.map((type) => {
       const def = ENEMY_TYPES[type];
@@ -1476,27 +1469,15 @@ export class InventoryOverlay {
   }
 
   /**
-   * The journal tab, unlocked but still empty: a field notebook with a stamped "no entries".
-   *
-   * It exists so the *unlock* is testable and shippable ahead of the content: reaching the tab is
-   * the feature delivered here, and an empty notebook saying so is more honest than a chip that
-   * silently shows the inventory. Nothing on it is selectable, so it needs no cursor context —
-   * `update` returns early on this tab, leaving Q/E and BACK with the menu.
+   * The skills tab: an empty placeholder frame. Nothing on it is selectable, so `update` returns
+   * early on this tab, leaving Q/E and BACK with the menu.
    */
-  private renderJournalTab() {
+  private renderSkillsTab() {
     this.overlay.innerHTML = `
       <div class="inv-content">
         ${this.renderTabBar()}
         <div class="inv-frame inv-frame--short">
-          <div class="inv-journal">
-            <div class="inv-journal__spine"></div>
-            <div class="inv-journal__page">
-              <div class="inv-journal__title">Field Journal</div>
-              <div class="inv-journal__line">The pages are water-stained and blank.</div>
-              <div class="inv-journal__stamp">No entries</div>
-              <div class="inv-journal__hint">Notes you find will be copied here.</div>
-            </div>
-          </div>
+          <div class="ui-panel-content inv-dex-empty">No skills yet.</div>
         </div>
       </div>
     `;
@@ -2093,7 +2074,7 @@ ${bunkerBevelCss('.inv-tab', { chamfer: 2, frame: 1, recess: 0, faceLayers: [BUN
       .slot-cell--lit .gear-silhouette {
         filter: brightness(1.35);
       }
-      /* ═══ Monsterdex tab ═══ */
+      /* ═══ Journal tab ═══ */
       /* The card list. The short frame's row layout puts the shared scrollbar on its right,
          stretched to the frame's height. Scrolled from update() by paneScroll; native bar hidden. */
       .inv-dex-scroll {
@@ -2191,76 +2172,6 @@ ${bunkerBevelCss('.inv-dex-portrait', { chamfer: 2, frame: 1, recess: 0 })}
         flex: 0 0 auto;
         width: calc(var(--ui-slot-art) * 9);
         height: calc(var(--ui-slot-art) * 9);
-      }
-      /*
-       * ═══ Journal tab — the empty field notebook ═══
-       * A ruled page (one hard art-pixel rule per line of text) with a rust margin rule, binding marks
-       * down the spine, and a stamped "no entries".
-       */
-      .inv-journal {
-        --bv-outline: var(--ui-border-dark);
-        --bv-frame-top: var(--ui-border);
-        --bv-frame: var(--ui-inner-line);
-        --bv-frame-shade: var(--ui-inset-shade);
-        --bv-recess: var(--ui-button-recess);
-        --bv-face: var(--ui-panel-dark);
-        --bv-face-shade: var(--ui-panel-dark-shade);
-        flex: 1;
-        min-height: 0;
-        display: grid;
-        grid-template-columns: ${uiPx(JOURNAL_SPINE_U)} 1fr;
-      }
-${bunkerBevelCss('.inv-journal', {
-  chamfer: 2,
-  frame: 1,
-  faceLayers: [
-    `repeating-linear-gradient(to bottom, transparent 0 calc(${uiPx(JOURNAL_LINE_U)} - ${artPx(1)}), var(--ui-inner-line) calc(${uiPx(JOURNAL_LINE_U)} - ${artPx(1)}) ${uiPx(JOURNAL_LINE_U)})`,
-    `linear-gradient(to right, transparent 0 ${uiPx(JOURNAL_SPINE_U - 4)}, var(--ui-rust-dark) ${uiPx(JOURNAL_SPINE_U - 4)} calc(${uiPx(JOURNAL_SPINE_U - 4)} + ${artPx(1)}), transparent calc(${uiPx(JOURNAL_SPINE_U - 4)} + ${artPx(1)}))`,
-    BUNKER_TEXTURE.grimeFace,
-  ],
-})}
-      .inv-journal__spine {
-        background: repeating-linear-gradient(to bottom, transparent 0 ${uiPx(14)}, var(--ui-bg-black) ${uiPx(14)} calc(${uiPx(14)} + ${artPx(4)}), transparent calc(${uiPx(14)} + ${artPx(4)}) ${uiPx(36)}) ${uiPx(14)} ${uiPx(10)} / ${artPx(6)} calc(100% - ${uiPx(20)}) no-repeat;
-      }
-      .inv-journal__page {
-        display: flex;
-        flex-direction: column;
-        gap: ${uiPx(10)};
-        min-width: 0;
-        padding: ${uiPx(16)} ${uiPx(20)} ${uiPx(16)} ${uiPx(10)};
-      }
-      .inv-journal__title {
-        font-size: var(--ui-font-heading);
-        line-height: ${uiPx(JOURNAL_LINE_U)};
-        letter-spacing: 0.06em;
-        text-transform: uppercase;
-        color: var(--ui-text-accent-light);
-      }
-      .inv-journal__line {
-        font-size: var(--ui-font-body);
-        line-height: ${uiPx(JOURNAL_LINE_U)};
-        color: var(--ui-text-muted);
-      }
-      /* A stepped rubber stamp: a one-art-pixel rust box round rust capitals. */
-      .inv-journal__stamp {
-        align-self: center;
-        margin-top: ${uiPx(12)};
-        padding: ${artPx(3)} ${artPx(8)};
-        font-size: var(--ui-font-heading);
-        letter-spacing: 0.2em;
-        text-transform: uppercase;
-        color: var(--ui-rust);
-        background:
-          linear-gradient(var(--ui-rust), var(--ui-rust)) top / 100% ${artPx(1)} no-repeat,
-          linear-gradient(var(--ui-rust), var(--ui-rust)) bottom / 100% ${artPx(1)} no-repeat,
-          linear-gradient(var(--ui-rust), var(--ui-rust)) left / ${artPx(1)} 100% no-repeat,
-          linear-gradient(var(--ui-rust), var(--ui-rust)) right / ${artPx(1)} 100% no-repeat;
-        clip-path: ${steppedCorners(1)};
-      }
-      .inv-journal__hint {
-        align-self: center;
-        font-size: var(--ui-font-caption);
-        color: var(--ui-text-dim);
       }
       /* ═══ Item tooltip / action popup content ═══ */
       .detail-name {

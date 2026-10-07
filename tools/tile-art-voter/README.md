@@ -1,6 +1,6 @@
 # tile-art-voter
 
-Local web app for approving / disapproving the art of 8 generator tools, 6 items at a time.
+Local web app for approving / disapproving the art of 9 generator tools, 6 items at a time.
 Pick the tool from the dropdown (defaults to `object-tile-generator`, or `?tool=<key>`).
 
 ```
@@ -20,6 +20,7 @@ What an "item" is per tool, and which image(s) the voter shows, is hard-coded in
 | outdoor-building-generator | `output/<id>/` | `preview.png` |
 | outdoor-wall-generator | `output/16x16-outdoor-walls-<m>.png` | `mockups/<m>-patch-3x.png` |
 | path-tile-generator | `output/16x16-<name>.png` | sheet at 4× |
+| vfx-animation-generator | `output/<id>/` | `preview/<id>.gif` + `preview/<id>_strip.png` |
 
 Per tool, in `data/<tool>/`:
 

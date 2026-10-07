@@ -351,8 +351,8 @@ export const RURAL_FAMILIES = [
   // free tile between stones, then more rows out in the grass beside them (`gravestone-row`).
   {
     name: 'gravestone-churchyard', sheet: 'cemetery', match: /^gravestone-/,
-    where: { rooms: ['Residential South'] },
-    buildings: ['buildings-churches', 'buildings-mausoleums'],
+    where: { rooms: ['Residential South', 'Haunted Graveyard'] },
+    buildings: ['buildings-churches', 'buildings-mausoleums', 'buildings-haunted-church'],
     anchors: { [PropAnchor.BUILDING_SIDE]: 0.7, [PropAnchor.BUILDING_SOUTH]: 0.3 },
     groups: { min: 1, max: 3 }, groupSize: { min: 2, max: 4 }, groupGap: 1,
     footings: [Footing.FULL_GRASS, Footing.FULL_DIRT],
@@ -360,7 +360,7 @@ export const RURAL_FAMILIES = [
   },
   {
     name: 'gravestone-row', sheet: 'cemetery', match: /^gravestone-/,
-    where: { rooms: ['Residential South'] },
+    where: { rooms: ['Residential South', 'Haunted Graveyard'] },
     anchors: { [PropAnchor.KIN]: 1 },
     kin: ['gravestone-churchyard'],
     groups: { min: 1, max: 3 }, groupSize: { min: 2, max: 4 }, groupGap: 1,
@@ -371,7 +371,7 @@ export const RURAL_FAMILIES = [
     // A 2x1 / 1x2 open grave (pit, spoil heap, shovel; collides) or a fresh / sunken grave mound
     // (walk-over) among the headstone rows: 0-2 a chunk.
     name: 'grave-churchyard', sheet: 'cemetery', match: /^(open-grave|grave-mound)-/,
-    where: { rooms: ['Residential South'] },
+    where: { rooms: ['Residential South', 'Haunted Graveyard'] },
     anchors: { [PropAnchor.KIN]: 1 },
     kin: ['gravestone-churchyard', 'gravestone-row'],
     groups: { min: 0, max: 2 }, groupSize: { min: 1, max: 1 }, groupGap: 0,

@@ -4,7 +4,7 @@ cd tools/ai-player
 uv sync
 uv run playwright install chromium chromium-headless-shell
 
-cd ~/workplace/z-day && npm run bootstrap:ai-training-build
+cd ~/workplace/z-day && npm run build:ai-training-dist
 cp -r dist/. tools/ai-player/game-build/
 ```
 
@@ -31,11 +31,11 @@ uv sync
 uv run playwright install chromium chromium-headless-shell   # see note below on older Linux
 
 # The game, as a record build (has the bridge), from the repo root
-cd .. && npm run bootstrap:ai-training-build
+cd .. && npm run build:ai-training-dist
 ```
 
 Commands start `npx vite preview` on `game-build/` themselves when `game.url` doesn't answer
-(`game.serve`). After game changes, rebuild with `npm run bootstrap:ai-training-build` and re-copy into `game-build/`.
+(`game.serve`). After game changes, rebuild with `npm run build:ai-training-dist` and re-copy into `game-build/`.
 
 On hosts older than glibc 2.28 (Amazon Linux 2), Playwright's bundled Node won't start; the tool
 then uses the system `node` via `PLAYWRIGHT_NODEJS_PATH`. Export that yourself for the

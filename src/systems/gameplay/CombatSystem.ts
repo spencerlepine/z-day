@@ -39,7 +39,7 @@ import type { AnimationSystem } from '../render/AnimationSystem';
 import type { HeatBar } from '../feedback/HeatBar';
 import { RateEmitter } from '../feedback/Emitters';
 import type { ParticleSystem } from '../feedback/ParticleSystem';
-import type { VfxEffect } from '../../entities/VfxEffect';
+import { VfxEffect } from '../../entities/VfxEffect';
 import { DustSystem } from '../feedback/DustSystem';
 import type { DeerSystem } from '../actors/DeerSystem';
 import { EnemySystem } from '../actors/EnemySystem';
@@ -188,6 +188,9 @@ const SPRAY_PARTICLE_RATE = 70;
 
 /** Px ahead of the player's centre a spray stream's particles start — about the nozzle. */
 const SPRAY_MUZZLE_PX = 5;
+
+/** Px ahead of the shooter a muzzle flash is drawn — about the barrel tip. */
+const MUZZLE_FLASH_PX = 8;
 
 /**
  * Fraction of the tick's half-angle a stream particle is scattered within around the tick's ray,
@@ -560,6 +563,7 @@ export class CombatSystem {
       const dist = Math.sqrt(dx * dx + dy * dy);
       if (dist <= radius) {
         landed = true;
+        this.particleSystem?.emit(VfxEffect.COMBAT_MELEE_HIT, enemy.centerX, enemy.centerY);
         if (isCrit && debugRuntime.overlayEnabled) {
           console.log(`[DEBUG] CRIT! ${damage} damage (base:${baseDamage} x${def!.metadata!._critMultiplier})`);
         }
@@ -571,6 +575,7 @@ export class CombatSystem {
     for (let i = deer.length - 1; i >= 0; i--) {
       if (Math.hypot(deer[i].centerX - playerCX, deer[i].centerY - playerCY) > radius) continue;
       landed = true;
+      this.particleSystem?.emit(VfxEffect.COMBAT_MELEE_HIT, deer[i].centerX, deer[i].centerY);
       this.deerSystem!.damageDeer(deer[i], damage, { crit: isCrit });
     }
     if (landed) this.soundSystem.play(MELEE_HIT_SOUND);
@@ -614,6 +619,7 @@ export class CombatSystem {
     const piercing = weaponId === ItemId.SHOTGUN;
     const strong = ITEM_REGISTRY[ammoType]?.metadata?._strongBullet === true;
 
+    this.particleSystem?.emit(VfxEffect.COMBAT_MUZZLE_FLASH, playerCX + dir.x * MUZZLE_FLASH_PX, playerCY + dir.y * MUZZLE_FLASH_PX);
     this.castRay(playerCX, playerCY, dir.x, dir.y, maxRangePx, impactRadiusPx, damage, { piercing, strong, source: weaponId });
     return true;
   }
@@ -708,6 +714,7 @@ export class CombatSystem {
     breakCamouflage();
     this.soundSystem.play(sound, GUNSHOT_PITCH_VARIATION);
     const maxRangePx = maxRangeTiles === Infinity ? UNLIMITED_RANGE_PX : maxRangeTiles * TILE_SIZE;
+    this.particleSystem?.emit(VfxEffect.COMBAT_MUZZLE_FLASH, startX + dirX * MUZZLE_FLASH_PX, startY + dirY * MUZZLE_FLASH_PX);
     this.castRay(startX, startY, dirX, dirY, maxRangePx, impactRadiusTiles * TILE_SIZE, damage, { strong, tracerSkip, tracerSprite, source: MOUNTED_WEAPON_SOURCE });
   }
 
@@ -1274,11 +1281,15 @@ export class CombatSystem {
         this.spawnTracer(startX + dirX * tracerSkip, startY + dirY * tracerSkip, dirX, dirY, dist - tracerSkip, tracerSprite);
       }
       this.dustSystem?.spawn(endX, endY);
-      if (blocked) this.soundSystem.playAt(BULLET_IMPACT_SOUND, endX, endY, GUNSHOT_PITCH_VARIATION);
+      if (blocked) {
+        this.particleSystem?.emit(VfxEffect.COMBAT_BULLET_IMPACT, endX, endY);
+        this.soundSystem.playAt(BULLET_IMPACT_SOUND, endX, endY, GUNSHOT_PITCH_VARIATION);
+      }
     }
 
     // Highest first, so the deer (and their splices) go before any enemy index is used.
     for (const i of hitIndices) {
+      if (bullet) this.particleSystem?.emit(VfxEffect.COMBAT_BULLET_IMPACT, targets[i].centerX, targets[i].centerY);
       if (i >= enemies.length) {
         this.deerSystem!.damageDeer(targets[i] as Deer, damage);
         continue;

@@ -44,6 +44,7 @@ import {
   defaultMeleeAbility,
   EnemyAbility,
   FireballAbility,
+  PoisonBallAbility,
   holdRangeTiles,
   rollAbilityCooldown,
   selectAbility,
@@ -76,6 +77,7 @@ import { globalStore, type MobSave } from '../../state/globalStore';
 import { EntityCategory } from '../../contract/Categories';
 import { ContractEventType, emit } from '../../contract/Events';
 import { enemyContractCategoryOf } from '../../entities/ContractContent';
+import { VfxEffect } from '../../entities/VfxEffect';
 import {
   buildIsSolid,
   canSteerDirect,
@@ -1340,6 +1342,7 @@ export class EnemySystem {
 
       case AbilityKind.THROW_GRENADE:
       case AbilityKind.FIREBALL:
+      case AbilityKind.POISON_BALL:
         // One release path for both: a fireball *is* a thrown explosive with a short fuse and
         // its own sprite, so it takes the same scatter-then-clearance treatment rather than a
         // parallel implementation that would have to relearn water, cover and cook-offs.
@@ -1523,7 +1526,7 @@ export class EnemySystem {
     // type falls back to a cheaper attack. A type with no pool ignores the cost entirely.
     if (ability.staminaCost !== undefined && enemy.stamina && !enemy.stamina.canSpend(ability.staminaCost)) return false;
 
-    if (ability.kind === AbilityKind.THROW_GRENADE || ability.kind === AbilityKind.FIREBALL) {
+    if (ability.kind === AbilityKind.THROW_GRENADE || ability.kind === AbilityKind.FIREBALL || ability.kind === AbilityKind.POISON_BALL) {
       if (!this.throwableSystem) return false;
       return this.hasThrowClearanceToPlayer(enemy, playerCX, playerCY);
     }
@@ -1594,7 +1597,7 @@ export class EnemySystem {
    * Spawns a thrown explosive at a scattered aim point near the player, or returns false if no
    * scattered point this frame has clearance.
    *
-   * Serves both `THROW_GRENADE` and `FIREBALL`: the two differ only in fuse length and sprite,
+   * Serves `THROW_GRENADE`, `FIREBALL` and `POISON_BALL`: they differ only in fuse, sprite and payload,
    * which is why they share this rather than the aim/clearance logic existing twice.
    *
    * The scatter is rolled *before* the clearance check and the check is made against the
@@ -1605,11 +1608,12 @@ export class EnemySystem {
    */
   private throwExplosive(
     enemy: Enemy,
-    ability: ThrowGrenadeAbility | FireballAbility,
+    ability: ThrowGrenadeAbility | FireballAbility | PoisonBallAbility,
     playerCX: number,
     playerCY: number,
   ): boolean {
     const offsetRadius = ability.accuracyRadius * TILE_SIZE;
+    const poison = ability.kind === AbilityKind.POISON_BALL;
 
     let targetX = playerCX;
     let targetY = playerCY;
@@ -1635,7 +1639,7 @@ export class EnemySystem {
       attackStat: this.abilityDamage(enemy, ability.damage),
       // Same key the item registry uses, so a thrown ability and a thrown item reach the blast
       // with their damage type by one route rather than two.
-      _damageType: ability.damageType,
+      _damageType: poison ? DamageType.POISON : ability.damageType,
       _blastRadius: ability.blastRadius,
       _fuseTimer: ability.fuseTimer,
       _throwRange: ability.rangeTiles,
@@ -1645,6 +1649,13 @@ export class EnemySystem {
       // fall back to a tinted white square.
       _sprite: ability.kind === AbilityKind.FIREBALL ? 'molotov' : 'grenade',
       _hostile: true,
+      ...(poison && {
+        _projectileSprite: 'poison-ball',
+        _trailParticle: VfxEffect.POISON_BALL_DRIP,
+        _explosionEffect: VfxEffect.POISON_BALL_SPLASH,
+        _debuff: ability.debuff ?? { type: DebuffType.POISON },
+        ...(ability.impactSound && { _explosionSound: ability.impactSound }),
+      }),
     });
     return true;
   }

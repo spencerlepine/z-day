@@ -815,7 +815,7 @@
         "scale": 1
       }
     ],
-    "viewed": false,
+    "viewed": true,
     "spriteHash": "b33e43d51482863f1b8e75f0d014412209361adb"
   },
   {
@@ -828,7 +828,7 @@
         "scale": 1
       }
     ],
-    "viewed": false,
+    "viewed": true,
     "spriteHash": "8cf10906d8f6c646174a1a0df05cc2e29dfddad5"
   },
   {
@@ -841,7 +841,7 @@
         "scale": 1
       }
     ],
-    "viewed": false,
+    "viewed": true,
     "spriteHash": "57942e962920d999697fd7262e2dbe851bee85ed"
   },
   {
@@ -895,5 +895,18 @@
     ],
     "viewed": true,
     "spriteHash": "b76cf8f45a1fbaa7d979c8badefa94ba564f6f25"
+  },
+  {
+    "itemId": "churches-haunted-gothic",
+    "itemTitle": "churches-haunted-gothic",
+    "artGeneratorFilePath": "tools/outdoor-building-generator/output/churches-haunted-gothic",
+    "images": [
+      {
+        "file": "churches-haunted-gothic/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "e3b61c3efe7456d69382e794204ddecb1cd87fb1"
   }
 ]

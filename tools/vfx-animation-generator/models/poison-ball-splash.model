@@ -1,0 +1,88 @@
+# POISON-BALL-SPLASH: a poison ball bursting on the ground: a pale green flash, sludge droplets
+# thrown out on ballistic arcs, and a sickly gas puff that swells, rises and thins away.
+# World effect, ONE-SHOT; the last frame is empty. Damage and the poison debuff belong to the
+# thrown entity.
+#
+# Timeline at 12 fps (frame f = f/12 s):
+#   0     flash     one ragged emissive ball, toxic_glow
+#   0-5   droplets  opaque toxic blobs flung out low and wide, falling back to the ground
+#   1-8   gas       translucent toxic_gas puffs that spread, rise and break up
+#   8     empty
+#
+# Anchored on the ground point under the ball. No outline: gas fades at its rim, the droplets
+# are small and dark enough to read on grass and concrete.
+
+name: poison-ball-splash
+description: Poison ball burst - flash, flung sludge, drifting green gas.
+palette: vfx
+frame: [28, 28]
+
+camera:
+  elevation: 35
+  scale: 16
+  anchor: [14, 22]       # ground zero
+
+render:
+  outline: false
+  edge_alpha: 0.35
+  thin_alpha: 0.45
+  thin_depth: 0.2
+
+animation:
+  frames: 9
+  fps: 12
+  loop: false
+
+materials:
+  flash:   {ramp: toxic_glow, emissive: true}
+  sludge:  {ramp: toxic}
+  gas:     {ramp: toxic_gas, alpha: 0.65}
+
+groups:
+  burst: {k: 0.05}
+  drops: {k: 0.0, join: 0.0}
+  cloud: {k: 0.03, join: 0.0}
+
+emitters:
+  flash:
+    group: burst
+    seed: 1
+    count: 1
+    spawn: 0
+    life: 0.09
+    pos: ["0", "0", "0.2"]
+    radius: ["0.3", "0.3", "0.26"]
+    mat: flash
+    rough: 0.12
+
+  droplets:
+    group: drops
+    seed: 2
+    count: 10
+    spawn: [0.0, 0.05]
+    life: [0.36, 0.44]
+    vars:
+      a: "i*2.4 + 0.7"
+      sp: [0.35, 0.6]               # how far it lands
+      hi: [0.25, 0.5]               # height of the arc
+      r0: [0.09, 0.12]
+    pos: ["sp*u*cos(a)", "sp*u*sin(a)*0.8", "0.12 + 4*hi*u*(1 - u)"]
+    radius: "r0 * (1 - 0.4*u**2) * min(1, 8*(1 - u) + 0.2)"
+    mat: sludge
+    rough: 0.05
+
+  gas:
+    group: cloud
+    seed: 3
+    count: 9
+    spawn: [0.04, 0.16]
+    life: [0.52, 0.58]
+    vars:
+      a: "i*2.4 + 1.1"
+      sp: [0.2, 0.42]
+      r0: [0.15, 0.2]
+    pos: ["sp*cos(a)*(0.6 + 0.7*u)", "sp*sin(a)*(0.6 + 0.7*u)*0.8", "0.16 + 0.34*u"]
+    radius: "r0 * (0.7 + 0.6*u) * min(1, 5*u)"
+    breakup: "clamp((u - 0.5) / 0.5)"
+    mat: gas
+    noise_freq: 1.5

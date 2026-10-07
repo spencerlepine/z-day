@@ -1,0 +1,47 @@
+# POISON-BALL-GLOB: the Bloater's lobbed poison ball, seen in flight and lying on the ground
+# before it bursts. STATIC, tiny (8x8): frame 0 is copied into the items atlas as the
+# `poison-ball` projectile sprite; the second frame is the same glob wobbled a pixel for a loop
+# preview. A lumpy sphere of wet toxic sludge, opaque, with a dark green outline so it reads on
+# grass, concrete and dirt, and a pale glint on its upper left.
+
+name: poison-ball-glob
+description: Poison ball projectile - a small glob of toxic green sludge.
+palette: vfx
+outline: [20, 38, 22]
+frame: [8, 8]
+
+camera:
+  elevation: 35
+  scale: 16
+  anchor: [4, 4]
+
+render:
+  outline: true
+  ground_clip: false
+  bands: [0.1, 0.62]
+
+animation:
+  frames: 2
+  fps: 4
+  loop: true
+
+materials:
+  sludge: {ramp: toxic}
+
+groups:
+  glob: {k: 0.05}
+
+emitters:
+  body:
+    group: glob
+    seed: 1
+    count: 3
+    spawn: 0
+    life: "100*T"
+    vars:
+      a: "i*2.094 + 0.6"
+    pos: ["0.03*cos(a)", "0.0", "0.03*sin(a)"]
+    radius: "0.12 + 0.006*sin(tau*time/T + i*2.0)"
+    mat: sludge
+    rough: 0.08
+    noise_freq: 1.2

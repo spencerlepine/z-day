@@ -1,0 +1,62 @@
+# MOVE-DUST: a footstep dust puff kicked up by a sprinting player. TRAIL PARTICLE: the game drops
+# one at the player's feet every few px of sprint and plays it once.
+# ONE-SHOT, 3 seeded variants (rows move-dust_<v>_<i>), the last frame empty.
+#
+#   frames 0-1  a small dense tan puff low to the ground
+#   frames 2-4  it swells a little, thins and breaks up
+#   frame 5     empty
+#
+# Three sub-puffs round the centre; round on average, never rotated. Floats (ground_clip off),
+# anchor at the centre.
+
+name: move-dust
+description: Sprint footstep dust puff - small tan puff that swells, thins and breaks up.
+palette: vfx
+frame: [10, 10]
+
+camera:
+  elevation: 35
+  scale: 16              # 1 m = one 16 px tile
+  anchor: [5, 5]         # the centre: the puff floats
+
+render:
+  outline: false
+  ground_clip: false
+  bands: [0.0, 0.55]
+  edge_alpha: 0.4
+  thin_alpha: 0.55
+  thin_depth: 0.1
+
+animation:
+  frames: 6
+  fps: 12
+  loop: false
+  variants: 3
+
+materials:
+  fresh: {ramp: move_dust, alpha: 0.8}
+  old:   {ramp: move_dust, alpha: 0.6}
+
+preview:
+  trail: {count: 10, spacing: 6, speed: 4, drift: 0, marker: false}
+
+groups:
+  puff: {k: 0.03}
+
+emitters:
+  puff:
+    group: puff
+    seed: 21
+    count: 3
+    spawn: 0
+    life: [0.36, 0.41]               # all gone before frame 5 (5/12 s)
+    vars:
+      a: "i*2.094 + v"
+      dist: [0.03, 0.07]
+      r0: [0.1, 0.12]
+    pos: ["dist*cos(a)*(1 + 1.5*u)", "dist*sin(a)*(1 + 1.5*u)*0.574", "dist*sin(a)*(1 + 1.5*u)*0.819 + 0.08*u"]
+    radius: "r0 * (0.85 + 0.55*u) * (1 - 0.4*u**3)"
+    breakup: "smooth((u - 0.4) / 0.6)"
+    mat: [[0, fresh], [0.4, old]]
+    rough: 0.12
+    noise_freq: 1.4

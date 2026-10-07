@@ -6,8 +6,8 @@
   "scripts": {
     "regen:maps": "node generate-maps.mjs",
     "regen:minimap": "node gen-minimap.mjs",
-    "regen:all": "npm run regen:maps && npm run regen:minimap",
-    "preview:map": "node preview-map.mjs"
+    "release": "npm run regen:maps && npm run regen:minimap",
+    "preview": "node preview-map.mjs"
   },
   "dependencies": {
     "pngjs": "^7.0.0"

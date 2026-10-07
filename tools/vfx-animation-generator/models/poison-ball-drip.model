@@ -1,0 +1,54 @@
+# POISON-BALL-DRIP: a bead of sludge shed from a flying poison ball. TRAIL PARTICLE (one-shot,
+# floating): dropped along the flight path and played once; a line of them is a sparse green
+# drip trail. 3 seeded variants (rows poison-ball-drip_<v>_<i>), the last frame empty.
+#
+#   frame 0-1   a small opaque toxic droplet, with a smaller one beside it
+#   frames 2-4  it shrinks and breaks up
+#   frame 5     empty
+
+name: poison-ball-drip
+description: Poison ball flight trail - a few drops of green sludge.
+palette: vfx
+frame: [8, 8]
+
+camera:
+  elevation: 35
+  scale: 16
+  anchor: [4, 4]
+
+render:
+  outline: false
+  ground_clip: false
+  bands: [0.0, 0.55]
+
+animation:
+  frames: 6
+  fps: 12
+  loop: false
+  variants: 3
+
+materials:
+  sludge: {ramp: toxic}
+
+preview:
+  trail: {count: 8, spacing: 6, speed: 8}
+
+groups:
+  drops: {k: 0.03}
+
+emitters:
+  drops:
+    group: drops
+    seed: 1
+    count: 2
+    spawn: 0
+    life: [0.34, 0.4]
+    vars:
+      a: "i*3.1416 + v*1.1"
+      dist: [0.05, 0.09]
+      r0: [0.07, 0.1]
+    pos: ["dist*cos(a)", "dist*sin(a)", "dist*sin(a + 1) - 0.1*u"]
+    radius: "r0 * (1 - 0.5*u**2)"
+    breakup: "smooth((u - 0.35) / 0.65)"
+    mat: sludge
+    rough: 0.05

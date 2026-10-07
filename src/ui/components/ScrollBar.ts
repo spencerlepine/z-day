@@ -1,6 +1,6 @@
 /**
  * ScrollBar — the decorative scrollbar: a recessed track with a thumb sized and placed by the
- * visible window. Shared by the inventory grid (which scrolls by cursor row) and the Monsterdex
+ * visible window. Shared by the inventory grid (which scrolls by cursor row) and the Journal
  * pane (which scrolls by px), so the two read as the same control.
  *
  * Deliberately not clickable — every pane that carries one scrolls from the keyboard, and a

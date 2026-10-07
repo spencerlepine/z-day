@@ -32,6 +32,7 @@
  * `stats`, which is exactly the behaviour every enemy had before this file existed.
  */
 import type { DamageType } from '../traits/DamageType';
+import type { DebuffApplication } from '../traits/Debuffs';
 // Type-only: EnemyTypes imports `AbilityKind` as a value from here, so importing it back as
 // a value would close a runtime cycle.
 import type { EnemyStats } from './EnemyTypes';
@@ -60,6 +61,12 @@ export enum AbilityKind {
    * line-of-sight gate in `EnemySystem.canUseAbility` for the same reason.
    */
   FIREBALL = 'fireball',
+  /**
+   * A hurled glob of poison that bursts on landing and leaves `DebuffType.POISON` on whatever it
+   * catches. A grenade with a poison damage type and a debuff — the same `ThrowableSystem` path,
+   * so it sinks in water, stops on crates and is blocked by cover like every other throw.
+   */
+  POISON_BALL = 'poisonBall',
 }
 
 /**
@@ -225,7 +232,33 @@ export interface FireballAbility extends AbilityBase {
   damage: number;
 }
 
-export type EnemyAbility = MeleeAbility | GroundSmashAbility | ThrowGrenadeAbility | FireballAbility;
+/**
+ * A lobbed poison ball. Damage type is always `DamageType.POISON` and the affliction is
+ * `DebuffType.POISON` unless `debuff` overrides it, so poison resistance cancels the cloud and
+ * softens the burst (see Debuffs.ts).
+ */
+export interface PoisonBallAbility extends AbilityBase {
+  kind: AbilityKind.POISON_BALL;
+  /** Scatter (tiles) around the player. 0 is perfect aim. */
+  accuracyRadius: number;
+  throwSpeed: number;
+  /** Seconds between landing and the burst. */
+  fuseTimer: number;
+  blastRadius: number;
+  damage: number;
+  /** Played at the burst. Omit for the grenade's explosion sound. */
+  impactSound?: string;
+  /** Overrides the default `{ type: DebuffType.POISON }`, e.g. a shorter duration. */
+  debuff?: DebuffApplication;
+}
+
+/** Poison ball sounds: `throw` is the ability's `sound` (release), `impact` its `impactSound` (burst). */
+export const POISON_BALL_SOUNDS = {
+  throw: '/sfx/enemies/poison-ball-throw.ogg',
+  impact: '/sfx/enemies/poison-ball-impact.ogg',
+};
+
+export type EnemyAbility = MeleeAbility | GroundSmashAbility | ThrowGrenadeAbility | FireballAbility | PoisonBallAbility;
 
 /** Animation set base name used when an ability declares none. */
 export const DEFAULT_ABILITY_ANIMATION = 'attack';

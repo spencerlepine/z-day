@@ -17,6 +17,7 @@ Do not run full map generation script - it could break other AI agents, or attem
 -> Build abandoned/burnt/damaged tank/humvee variations! No turret, just static variations.
 
 **Want**
+-> Grey outline while mounted INSIDE weapon? Need to indicate it somewhere when player is hidden in tank, it looks odd not knowing where i am..
 -> Mortar mountable weapon
 -> Sheild functionality / off-hand weapon? To block, make combat a little easier.. how does core keeper block?
 -> Static green humvee "medical" variation, vertical/horizontal only, no turrent. 

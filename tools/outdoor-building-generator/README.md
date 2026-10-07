@@ -84,6 +84,7 @@ door: {x: 12, w: 9, h: 13, depth: 2, sill: 1, frame: 1}             # px; x may 
 parts:                     # extra boxes, px, south-facing coordinates; may use W D H deck door_x ...
   - {box: [6, "D-10", "deck", 12, "D-5", "deck+3"], mat: metal_ribbed, tag: roof-hatch}
     # subtract: true cuts a hole; decal: true only repaints the surface inside it
+    # uncut: true (opt-in) stands through subtractive parts: a pavilion's posts in its cut-open band
     # conditions: [intact, damaged-1] limits a part to those variants, like a feature's `conditions`
 ```
 
@@ -98,6 +99,12 @@ parts:
   - {block: 1, box: [3, -1, 1, 29, 2, 12], mat: door_rollup, subtract: true, tag: garage-door}
 ```
 
+Opt-in, for taller and sloped city buildings (`models/city/`; unused keys change nothing):
+`max_height: 5` on a model lifts the 1..3 clamp on its blocks' `h` (an office tower h5 behind a
+podium h1, the sprite grows to `D + 5` rows); `ramp: east|west|north|south` on a part slopes its
+box's top down from `z1` at that end to `low` px above `z0` at the other (a parking garage ramp; pair
+with `uncut: true` to stand it in a cut-away block, `models/city/parking-garage`).
+
 A shaped building's sprite is still its bounds' cells; cells no block covers are transparent ground
 (collider: one rect per block, `colliders_px` in the per-sprite JSON; red in `grid-4x.png`).
 
@@ -106,6 +113,15 @@ y1], ...]` tile rects, south-facing like `blocks`. Those cells leave the collide
 footprint is cut into rects round them), so in a sheet they carry no collider: walkable, not depth
 sorted, drawn under entities. Keep any wall that would fall over them (a wall facing the camera,
 its top rising into the cell north of it) out of the model, or the facing out of `facings`.
+
+Opt-in round shapes (`models/airport/`): a part may be a `prism` instead of a `box` — an n-sided
+upright prism in block-local px, `{prism: {c: [cx, cy], r: R or [rx, ry], z: [z0, z1], sides: 16,
+taper: 1, angle: 0, clip: [x0, y0, x1, y1]}}`: `taper` < 1 narrows the top (a tower shaft), > 1 flares it
+(a glass control-tower cab); `angle` turns it (0 = a flat face square to the south); `clip` cuts it to a
+plan rect (a half-hex bay, one facet's broken pane as a `decal`). `mat`, `decal`, `subtract`,
+`uncut`, `conditions` as on a box. A part may rise above every block (the sprite grows to fit). A block
+with `kind: footprint` draws nothing and only gives its rect as a collider, so prisms standing on it are the
+building (a rotunda, a tower shaft); conditions, windows and walls skip it.
 
 Rules: the highest point is `H` at the north edge (so the sprite top is the parapet); nothing may stick
 out south at ground level (it would fall below the sprite). The build warns if a solid leaves the sprite.
@@ -198,6 +214,8 @@ roof: {type: gambrel, ridge: y, pitch: 0.45, pitch_low: 1.4, knee: 0.4}   # barn
 roof: {type: mansard, pitch_low: 1.4, knee: 0.45, pitch: 0.2}  # steep sides all round, low cap (0 = flat cap)
 roof: {type: barrel, ridge: x, rise: 10, facets: 10}   # an arch from eave to eave, rise px above the eaves
 roof: {type: spire, sides: 4, height: 40}          # a pyramid on a tower; sides: 8, cut: 14 = a snapped-off stub
+roof: {type: dome, rise: 30, sides: 16, rings: 5, lantern: {r: 7, h: 8, cap: 9, cap_mat: roof_tin_dull}}   # glass conservatory dome
+roof: {type: spire, sides: 8, chamfer: 17.5}       # opt-in `chamfer` (any pitched roof): the walls' corners cut at 45 degrees, px
 blocks:                                            # valley join: run the wing's roof into the main one
   - {rect: [0, 2, 6, 5], roof: {type: gable, ridge: x}}
   - {rect: [0, 0, 3, 2], roof: {type: gable, ridge: y, extend: {north: 24}}}
@@ -206,6 +224,11 @@ blocks:                                            # valley join: run the wing's
 - `extend: {north|south|east|west: px}` runs a block's roof past its walls along its ridge into a
   neighbour; where the two roofs cross is the valley (L / T houses, a garage run into a house's slope).
   Extend to about the other roof's ridge; the rest is buried.
+- `dome` (opt-in): facets tangent to a half ellipsoid on the wall top, radius the walls' half span, `rise` px
+  tall, `sides` x `rings`, `smooth`; an optional glazed `lantern` drum with a pointed cap on the crown. Pair it
+  with `chamfer` for an octagonal rotunda; z-slab decal parts make the dome's rings, x-slabs its ribs
+  (`models/botanical/`). `chamfer` clips only the wall solid. A pavilion is a block cut open by a subtractive
+  part band with `uncut` posts standing through it (`models/botanical/bandstand`).
 - Keep `pitch_low` (and any slope seen side-on) at 1.4 or less: past ~1.5 px of depth per px a slope
   turns into inner lines. Spires set `smooth` on their solid (no inner lines between two pixels of one
   plane, `render.py`), so they can be steeper.
@@ -426,6 +449,13 @@ wall materials, 50001-54160):
 | `buildings-train-station` | 3010001 | 112 | 3710 (shipped, art only; not yet placed by the map generator; train station: clapboard / brick station house 6x4, signal box 3x3, platform shelter canopies 5x2 / 8x2; facades, doors art) |
 | `buildings-port-warehouses` | 3100001 | 84 | 4944 (shipped, art only; not yet placed by the map generator; shipping port: transit shed, bonded brick warehouse, cold store, sawtooth freight station (S/N only); S person door enterable, bays art) |
 | `buildings-port-garages` | 3110001 | 96 | 4032 (shipped, art only; not yet placed by the map generator; shipping port: truck shed, straddle-carrier shed, harbour master, customs shed; S person / front door enterable, bays art) |
+| `buildings-botanical` | 3410001 | 96 | 4288 (shipped, art only; not yet placed by the map generator; botanical garden (block 3400001-3499999): palm house 13x5 (dome rotunda + curved wings), curved three-span range 7x4, long greenhouse + boiler house 7x3, potting shed 4x3 (S door enterable); bandstand 4x4 and ticket kiosk 2x2 facades, S only; overflow `buildings-botanical-2` 3420001) |
+| `buildings-airport` | 3310001 | 72 | 4800 (shipped, art only; not yet placed by the map generator; airport: passenger terminal 13x6 (arched glass barrel-vault hall, vestibule door, baggage wing, glazed stepped rotunda), control tower 5x5 (tapered octagonal shaft, flared glass cab, `prism` parts), curbside canopy 8x2 (facade); S door enterable; block 3310001-3320000, whole 3300001-3399999 is the airfield's) |
+| `buildings-airfield` | 3320001 | 90 | 7872 (shipped, art only; not yet placed; military airfield: barrel-vault maintenance hangar 10x7, camouflaged arch hangar 8x8 h3, hardened aircraft shelter 9x8, MP gatehouse 7x3 (S/E/N; glazed half-hex sentry bay, red-banded pylon); S person door enterable, hangar doors art; block 3320001-3340000) |
+| `buildings-city-grocery` | 3500001 | 24 | 3744 (shipped, art only; not yet placed by the map generator; abandoned city: Food King supermarket 13x7, glass-fronted sales wings behind a sign tower (h4), loading-dock wing; S glass entry door enterable; block 3500001-3510000, whole 3500001-3599999 is the abandoned city's) |
+| `buildings-city-blocks` | 3510001 | 144 | 7824 (shipped, art only; not yet placed; abandoned city, `models/city/`: walk-up apartments 6x4 h4 (+ shelled twin), corner shop with mansard turret 5x5, bank with pedimented portico 6x4, office tower stub 6x6 h5, parking garage 7x5 with ramp (facade); S front doors enterable; block 3510001-3540000) |
+| `buildings-broadcast` | 3610001 | 80 | 3072 (shipped, art only; not yet placed by the map generator; radio broadcast station WKZD: art-deco transmitter hall 9x5 (h5 fin tower, spire mast + lit beacon, rounded wings via `prism` drums on `kind: footprint` blocks), streamline studio 7x4 h2 (half-round end), generator shed 3x2, helix house 2x2; S door enterable; block 3610001-3620000) |
+| `buildings-mines` | 3210001 | 131 | 3312 (shipped, art only; not yet placed by the map generator; the Mines, `.dev/features/MINES-DESIGN.md`: timber headframe + shaft house 4x4 and steel headframe 4x3 (S only, door = the cage to L3), ore bin / tipple 3x3 (facade), mine office, assay shed, powder magazine (S only), hoist house h1/h2, change house 6x3) |
 
 Shipping: `--ship` writes `16x16-<sheet>.png` + `<sheet>.json` into
 `src/assets/sprites/tiles/objects/static/` and the door atlas into `.../interactable/`. Don't ship a

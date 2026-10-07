@@ -1,0 +1,38 @@
+# urn-planter knocked off its pedestal (1x2): the pedestal still standing (same foot and collider), the
+# urn lying on its side on the ground in front-right of it, its lip broken, soil and dead plants spilt.
+name: urn-planter-toppled
+description: A stone urn knocked off its pedestal, lying broken on its side, soil and dead plants spilt.
+cells: [1, 2]
+foot: [8, 29]
+box: [10, 6]
+shadow: {rx: 6, ry: 2.5, dy: -2}
+seed: 2
+render: {margin: 1, depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.8, threshold: 0.3}}
+
+materials:
+  stone: {ramp: crypt-limestone, bands: [-0.35, 0.05, 0.5]}
+  dark:  {ramp: stone, bands: [-0.2, 0.25, 0.7]}
+  moss:  {ramp: stone-wall-lichen, bands: [-0.2, 0.25, 0.7], priority: 1.5}
+  soil:  {ramp: greenhouse-soil, bands: [-0.3, 0.2, 0.7]}
+  dead:  {ramp: bush_dead_leaf, bands: [-0.2, 0.2, 0.55, 0.85]}
+  hole:  {ramp: grave-pit, bands: [0.3, 0.7]}
+
+groups:
+  ped: {k: 0.0}
+  urn: {k: 0.03, join: 0.0}
+  spill: {k: 0.03, join: 0.0}
+
+parts:
+  - {name: plinth, group: ped, mat: stone, box: {c: [0, 0.42, 0.06], half: [0.3, 0.2, 0.06], radius: 0.01}, regions: [{where: "z < 0.04", mat: dark}]}
+  - {name: die, group: ped, mat: stone, box: {c: [0, 0.44, 0.28], half: [0.22, 0.15, 0.17], radius: 0.01},
+     regions: [{where: "(x < -0.12) & (z < 0.3)", mat: moss}]}
+  - {name: cap, group: ped, mat: stone, box: {c: [0, 0.44, 0.47], half: [0.27, 0.18, 0.03], radius: 0.01}, regions: [{where: "z > 0.49", mat: moss}]}
+  # the urn on its side, mouth to the east
+  - {name: bowl, group: urn, mat: stone, cone: {a: [-0.18, 0.12, 0.16], b: [0.12, 0.1, 0.18], r1: 0.1, r2: 0.18},
+     regions: [{where: "x > 0.1", mat: hole}]}
+  - {name: foot, group: urn, mat: stone, cone: {a: [-0.32, 0.12, 0.12], b: [-0.18, 0.12, 0.14], r1: 0.08, r2: 0.06}}
+  - {name: soil, group: spill, mat: soil, ellipsoid: {c: [0.28, 0.12, 0.0], r: [0.18, 0.16, 0.06]}, noise: {amp: 0.02, freq: 12}}
+  - scatter: {count: 4, within: {c: [0.3, 0.12, 0.06], r: [0.15, 0.12, 0.05]}, shell: 0.5, size: [0.05, 0.07], seed: 3}
+    group: spill
+    mat: dead
+  - {name: shard, group: spill, mat: stone, box: {c: [-0.3, 0.3, 0.03], half: [0.07, 0.04, 0.03]}, rot: [0, 30, 0]}

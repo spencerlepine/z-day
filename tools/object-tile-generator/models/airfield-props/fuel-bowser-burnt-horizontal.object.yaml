@@ -1,0 +1,18 @@
+# The fuel bowser burnt out (5x3): the same truck (`include` + `remat`), its cab and tank fire-blackened,
+# paint blistered to rust low on the tank, tyres burnt to the rims. Same cells, foot and box.
+name: fuel-bowser-burnt-horizontal
+description: A burnt-out aviation fuel bowser, cab and tank blackened, tyres burnt to the rims.
+cells: [5, 3]
+seed: 2
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+materials:
+  char:     {ramp: tank-wreck-char, bands: [-0.3, 0.2, 0.7]}
+  charglass: {ramp: tank-wreck-char, bands: [-0.1, 0.4, 0.9], priority: 2}
+  rustb:    {ramp: lamp_post_rust, bands: [-0.3, 0.1, 0.6], priority: 1.7}
+  rim:      {ramp: lamp_post_rust, bands: [-0.3, 0.2, 0.7], priority: 2}
+instances:
+  - include: fuel-bowser-horizontal.object.yaml
+    foot: [40, 45]
+    box: [74, 12]
+    shadow: {rx: 37, ry: 5, dy: -7}
+    remat: {paint: char, tank: char, glass: charglass, stripe: rustb, sign: rustb, tyre: rim}

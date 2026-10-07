@@ -1,0 +1,25 @@
+# Squat precast concrete bollard, 1x1: a round grimy post with a domed cap and a faded yellow
+# reflective band, set at storefronts and lot edges against ram-raids.
+name: city-concrete-bollard
+description: A squat round concrete bollard with a faded yellow reflective band.
+cells: [1, 1]
+foot: [8, 13]
+box: [6, 4]
+shadow: {rx: 4, ry: 1.6}
+seed: 95
+render: {depth_jump: 0.2, ao: {strength: 0.8, threshold: 0.3}}
+materials:
+  concrete: {ramp: jersey_barrier_concrete, bands: [-0.35, 0.05, 0.55]}
+  grime:    {ramp: jersey_barrier_grime, bands: [-0.35, 0.05, 0.55], priority: 1.5}
+  band:     {ramp: power-drum-yellow, bands: [-0.3, 0.2, 0.7], priority: 2}
+groups:
+  post: {k: 0.03}
+parts:
+  - name: post
+    group: post
+    mat: concrete
+    cone: {a: [0, 0, 0], b: [0, 0, 0.55], r1: 0.17, r2: 0.16}
+    regions:
+      - {where: "(z > 0.4) & (z < 0.48)", mat: band}
+      - {where: "z < 0.08", mat: grime}
+  - {group: post, mat: concrete, ellipsoid: {c: [0, 0, 0.56], r: [0.16, 0.16, 0.08]}}

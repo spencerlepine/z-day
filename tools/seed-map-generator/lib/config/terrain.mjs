@@ -655,6 +655,15 @@ export const plateaus = {
       facings: ['s', 'e', 'w'], stairs: { length: { min: 2, max: 2 } }, stairStyle: 'stone',
       ground: { [Material.GRASS]: 2, [Material.GRAVEL]: 1 },
     },
+    // The mines' maze of ledges: many plateaus, most of them sheer rock / dirt / gravel cliffs.
+    [AreaType.MINES]: {
+      count: { min: 6, max: 7 },
+      size: { w: { min: 7, max: 12 }, h: { min: 6, max: 8 } }, parts: { min: 1, max: 2 }, cutChance: 0.6,
+      levels: { 1: 2, 2: 3, 3: 2 }, holeChance: 0, holeDepth: { 1: 1 },
+      facings: ['s', 'e', 'w'], stairs: { length: { min: 2, max: 3 } }, stairStyle: { stone: 1, dirt: 2 },
+      cliffs: { chance: 0.7, rows: { 2: 2, 3: 1 }, bumpChance: 1, kinds: { plain: 3, 'on-slope': 1, terrace: 2 } },
+      ground: { [Material.ROCK]: 3, [Material.DIRT]: 2, [Material.GRAVEL]: 1 },
+    },
     // The desert town: sand plateaus (the desert's underlay).
     [AreaType.DESERT]: {
       count: { min: 2, max: 2 },

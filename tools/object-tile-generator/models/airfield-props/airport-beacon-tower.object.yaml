@@ -1,0 +1,50 @@
+# Airport rotating beacon tower (1x4): a tapering galvanized four-legged lattice tower with cross
+# bracing on a concrete pad, a railed service platform at the top, and the rotating beacon drum on it:
+# split green and clear lenses, dead. Collides on the pad.
+name: airport-beacon-tower
+description: A galvanized lattice airport beacon tower, the green-and-white rotating beacon dead on top.
+cells: [1, 4]
+foot: [8, 61]
+box: [12, 6]
+shadow: {rx: 6, ry: 2.5}
+seed: 1
+render: {depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.8, threshold: 0.3}}
+materials:
+  steel:  {ramp: chain-link-steel, bands: [-0.35, 0.05, 0.55]}
+  pad:    {ramp: jersey_barrier_concrete, bands: [-0.35, 0.05, 0.55]}
+  green:  {ramp: train-lens-green, bands: [-0.4, 0.0, 0.5], priority: 2}
+  clear:  {ramp: lamp_post_glass, bands: [-0.4, 0.0, 0.5], priority: 2}
+  drum:   {ramp: iron-fence-paint, bands: [-0.35, 0.05, 0.55]}
+  rust:   {ramp: lamp_post_rust, bands: [-0.1, 0.35, 0.75], priority: 1.5}
+groups:
+  pad: {k: 0.0}
+  legs: {k: 0.0, join: 0.0}
+  top: {k: 0.0, join: 0.0}
+  drum: {k: 0.0, join: 0.0}
+parts:
+  - {group: pad, mat: pad, box: {c: [0, 0.4, 0.05], half: [0.42, 0.38, 0.05]}}
+  - {group: legs, mat: steel, cone: {a: [-0.34, 0.08, 0.1], b: [-0.12, 0.28, 3.0], r1: 0.035, r2: 0.03}}
+  - {group: legs, mat: steel, cone: {a: [0.34, 0.08, 0.1], b: [0.12, 0.28, 3.0], r1: 0.035, r2: 0.03}}
+  - {group: legs, mat: steel, cone: {a: [-0.34, 0.72, 0.1], b: [-0.12, 0.52, 3.0], r1: 0.035, r2: 0.03}}
+  - {group: legs, mat: steel, cone: {a: [0.34, 0.72, 0.1], b: [0.12, 0.52, 3.0], r1: 0.035, r2: 0.03}, regions: [{where: "z < 0.6", mat: rust}]}
+  # cross bracing on the south face (X panels)
+  - {group: legs, mat: steel, cone: {a: [-0.32, 0.1, 0.3], b: [0.26, 0.15, 1.3], r1: 0.025, r2: 0.025}}
+  - {group: legs, mat: steel, cone: {a: [0.32, 0.1, 0.3], b: [-0.26, 0.15, 1.3], r1: 0.025, r2: 0.025}}
+  - {group: legs, mat: steel, cone: {a: [-0.26, 0.15, 1.3], b: [0.2, 0.2, 2.2], r1: 0.025, r2: 0.025}}
+  - {group: legs, mat: steel, cone: {a: [0.26, 0.15, 1.3], b: [-0.2, 0.2, 2.2], r1: 0.025, r2: 0.025}}
+  - {group: legs, mat: steel, cone: {a: [-0.2, 0.2, 2.2], b: [0.15, 0.25, 2.95], r1: 0.025, r2: 0.025}}
+  - {group: legs, mat: steel, cone: {a: [0.2, 0.2, 2.2], b: [-0.15, 0.25, 2.95], r1: 0.025, r2: 0.025}}
+  # top platform and its rail
+  - {group: top, mat: steel, box: {c: [0, 0.4, 3.02], half: [0.3, 0.3, 0.03]}}
+  - {group: top, mat: steel, cone: {a: [-0.3, 0.1, 3.05], b: [-0.3, 0.1, 3.3], r1: 0.02, r2: 0.02}}
+  - {group: top, mat: steel, cone: {a: [0.3, 0.1, 3.05], b: [0.3, 0.1, 3.3], r1: 0.02, r2: 0.02}}
+  - {group: top, mat: steel, cone: {a: [-0.3, 0.1, 3.3], b: [0.3, 0.1, 3.3], r1: 0.02, r2: 0.02}}
+  # the beacon drum, green and clear lens halves
+  - {group: drum, mat: drum, box: {c: [0, 0.45, 3.12], half: [0.12, 0.12, 0.08], radius: 0.03}}
+  - name: beacon
+    group: drum
+    mat: clear
+    ellipsoid: {c: [0, 0.45, 3.36], r: [0.2, 0.16, 0.16]}
+    regions:
+      - {where: "x > 0.0", mat: green}
+  - {group: drum, mat: drum, cone: {a: [0, 0.45, 3.5], b: [0, 0.45, 3.58], r1: 0.12, r2: 0.05}}

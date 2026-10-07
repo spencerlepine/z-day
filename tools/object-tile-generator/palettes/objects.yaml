@@ -439,5 +439,44 @@ ramps:
   train-coal:           [[16, 17, 20], [26, 27, 31], [38, 39, 44], [58, 60, 66]]              # glossy black lump coal with a cold blue-grey sheen
   train-lens-green:     [[26, 38, 34], [36, 54, 46], [50, 72, 60], [70, 94, 78]]              # dead, dust-filmed green signal lens
 
+  # --- abandoned city: streets + vehicles --- (city-street-props / city-vehicles sheets; concrete reuses jersey_barrier_*, iron lamp_post_*, glass garage-glass, burnt tank-wreck-char)
+  city_bus_cream:       [[72, 68, 56], [102, 96, 80], [130, 122, 102], [152, 144, 120]]       # faded grimy cream transit-bus body
+  city_bus_teal:        [[34, 46, 48], [48, 64, 66], [66, 84, 84], [88, 104, 100]]            # faded teal-grey livery band
+  city_truck_cab:       [[32, 36, 46], [46, 52, 64], [64, 70, 82], [86, 90, 98]]              # sun-faded navy box-truck cab
+  city_signal_housing:  [[46, 42, 26], [68, 62, 36], [92, 84, 48], [116, 106, 64]]            # chipped mustard traffic-signal housing
+  city_sign_red:        [[60, 26, 24], [88, 36, 32], [114, 50, 42], [138, 68, 56]]            # cracked red plastic sign-letter shell
+
+  # --- botanical garden (botanical-props sheet): stone reuses crypt-limestone / stone, brick ruin-brick, iron iron-fence-paint, pots greenhouse-clay, dead foliage bush_dead_leaf / tall_grass_dry
+  botanical-pond-scum:  [[26, 32, 28], [36, 44, 36], [48, 58, 44], [64, 74, 56]]              # stagnant black-green fountain water under a scum skin
+  botanical-clipped:    [[32, 38, 30], [42, 50, 38], [54, 64, 46], [70, 80, 56], [88, 96, 68]]  # dark clipped box / yew topiary, dusty olive
+
+  # --- airfield (airfield-props sheet): GSE white reuses picket-fence-paint, GSE yellow power-drum-yellow, steel chain-link-steel, olive shipping-container-olive, tyres tire-single-rubber, burnt tank-wreck-char
+  af-tank-white:        [[64, 66, 64], [92, 94, 90], [122, 122, 114], [148, 146, 136]]        # grimy pale-grey fuel tank paint
+  af-lens-blue:         [[26, 32, 46], [36, 48, 70], [52, 68, 94], [76, 94, 118]]             # dust-filmed blue taxiway-light lens
+  af-curtain:           [[34, 40, 48], [48, 56, 66], [64, 74, 84], [86, 94, 102]]             # faded blue-grey vinyl baggage-dolly curtain
+  af-tunnel:            [[56, 54, 48], [80, 77, 68], [106, 102, 90], [132, 126, 110]]         # grimy beige-grey jet-bridge tunnel panels
+  af-bladder:           [[28, 30, 24], [40, 43, 34], [55, 59, 46], [72, 76, 60]]              # black-olive rubberised fuel-bladder fabric
+  af-sock:              [[76, 44, 30], [114, 64, 38], [146, 88, 52], [168, 112, 70]]          # faded, rain-dulled windsock orange
+
+  # --- airfield aircraft (airfield-aircraft sheet): glass reuses garage-glass, tyres tire-single-rubber, burnt tank-wreck-char / campfire-char, hold haunted-crypt-hole, rust lamp_post_rust
+  af-jet-white:         [[66, 66, 64], [96, 96, 92], [126, 125, 118], [152, 150, 140]]        # grimy off-white airliner paint, rain-streaked
+  af-jet-cheat:         [[30, 40, 52], [40, 54, 70], [54, 70, 88], [72, 88, 104]]             # faded navy-teal airline cheatline / tail livery
+  af-alu:               [[54, 56, 58], [78, 81, 82], [104, 106, 104], [130, 131, 126]]        # dull unpainted aluminium (wings, engine cowls)
+  af-mil-grey:          [[46, 50, 54], [64, 69, 74], [86, 91, 94], [110, 114, 114]]           # weathered gull / ghost-grey military jet paint
+  af-mil-olive:         [[38, 40, 30], [52, 55, 40], [68, 72, 52], [88, 92, 68]]              # matte olive-drab helicopter / transport paint
+  af-camo-brown:        [[44, 38, 30], [60, 52, 40], [78, 68, 52], [98, 86, 66]]              # dark earth camouflage patch
+  af-seat:              [[30, 34, 46], [42, 48, 62], [58, 64, 78], [76, 82, 94]]              # faded navy cabin-seat fabric
+
+  # --- airport interiors (airport-props sheet): steel reuses payphone-steel / station-steel, plastic house-enamel, belts tire-single-rubber, CRTs house-screen / lab-crt-glow, GSE yellow power-drum-yellow, luggage lab-suitcase-tan / motel-luggage / lab-trunk
+  ap-airline-teal:      [[30, 44, 48], [42, 62, 66], [58, 82, 84], [80, 104, 102]]            # faded airline-teal counter / podium front panels
+  ap-fids-amber:        [[84, 56, 26], [128, 86, 36], [168, 118, 52]]                         # dim amber flight-information CRT text
+  ap-nylon:             [[70, 70, 64], [98, 97, 88], [124, 122, 110], [146, 143, 128]]        # dingy white parachute nylon
+
+  # --- radio broadcast (radio-towers, broadcast-yard-props, broadcast-props): steel chain-link-steel, bands mailbox-flag / house-enamel, rust lamp_post_rust, pads jersey_barrier_concrete, racks radio-panel, LEDs comms-led-*
+  radio-beacon-lit:     [[120, 34, 28], [176, 52, 36], [214, 88, 58], [236, 142, 104]]        # a lit red aviation obstruction beacon (static art)
+  radio-console:        [[36, 34, 32], [52, 49, 45], [70, 66, 60], [92, 88, 80]]              # warm charcoal broadcast-console and transmitter enamel
+  radio-foam:           [[32, 30, 34], [44, 41, 46], [58, 54, 60], [74, 70, 76]]              # grey-violet acoustic foam / studio carpet
+  radio-tube-glow:      [[104, 62, 30], [150, 92, 40], [190, 128, 60], [220, 168, 96]]        # amber glow of transmitter tubes behind cabinet glass (static art)
+
 singles:
   moss:          [70, 78, 52]

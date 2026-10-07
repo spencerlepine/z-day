@@ -14,6 +14,8 @@ spire: a pyramid on a tower, `sides` 4 or 8 (default 4), `height` px above the e
 tower's width), `cut` px (a broken-off stub: flat at that height). Spires are `smooth` (no inner
 lines down their steep faces). barrel: an arch across the span from eave to eave, `rise` px above
 the eaves (default 0.4 of the half span; past ~0.6 the eaves get steep), `facets` (default 10).
+dome (opt-in): a faceted half ellipsoid, `rise`, `sides`, `rings`, optional `lantern`. chamfer (opt-in, any
+pitched type): the walls' corners cut at 45 degrees, px.
 Eaves overhang by insetting the walls, so the roof still sits exactly on the footprint's cells.
 """
 import numpy as np
@@ -253,6 +255,42 @@ def pitched(rect, Hw, spec, mats):
                 hol.ledge_mat = "void"
                 S.append(hol)
         top = e + min(h, float(spec.get("cut") or h))
+    elif kind == "dome":
+        # a glass conservatory dome: facets tangent to a half ellipsoid (radius the walls' half span,
+        # `rise` px tall) sitting on the wall top, `sides` round x `rings` up; an optional `lantern`
+        # (a small glazed drum with a pointed cap) on the crown
+        walls = (x0 + ov, y0 + ov, x1 - ov, y1 - ov)
+        cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+        r = min(x1 - x0, y1 - y0) / 2
+        h = float(spec.get("rise", r))
+        n, m = int(spec.get("sides", 16)), int(spec.get("rings", 5))
+        P = []
+        for j in range(m):
+            el = (np.pi / 2) * (j + 0.5) / m
+            for k in range(n):
+                az = 2 * np.pi * (k + 0.5 * (j % 2)) / n
+                pt = np.array([cx + r * np.cos(el) * np.cos(az), cy + r * np.cos(el) * np.sin(az), e + h * np.sin(el)])
+                nn = np.array([(pt[0] - cx) / r ** 2, (pt[1] - cy) / r ** 2, (pt[2] - e) / h ** 2])
+                nn /= np.linalg.norm(nn)
+                P.append((*nn, float(nn @ pt)))
+        P.append((0, 0, 1, e + h))
+        dm = _solid(xb + yb + P + [bottom], roof, "roof", axis="x")
+        dm.smooth = True
+        S.append(dm)
+        top = e + h
+        lan = spec.get("lantern")
+        if lan:
+            lr, lh, lc = float(lan.get("r", 0.22 * r)), float(lan.get("h", 6)), float(lan.get("cap", 6))
+            z0 = e + h - 2
+            ring = [(np.cos(2 * np.pi * (k + 0.5) / 8), np.sin(2 * np.pi * (k + 0.5) / 8)) for k in range(8)]
+            S.append(_solid([(ux, uy, 0, lr + ux * cx + uy * cy) for ux, uy in ring]
+                            + [(0, 0, -1, -z0), (0, 0, 1, z0 + lh)], wall, "lantern"))
+            p = lc / (lr + 1)
+            cap = _solid([(p * ux, p * uy, 1, z0 + lh + lc + p * (ux * cx + uy * cy)) for ux, uy in ring]
+                         + [(0, 0, -1, -(z0 + lh))], lan.get("cap_mat", trim), "lantern-cap", axis="x")
+            cap.smooth = True
+            S.append(cap)
+            top = z0 + lh + lc
     elif kind == "mansard":
         walls = (x0 + ov, y0 + ov, x1 - ov, y1 - ov)
         pl, kn = float(spec.get("pitch_low", 1.4)), float(spec.get("knee", 0.35))
@@ -271,6 +309,13 @@ def pitched(rect, Hw, spec, mats):
     else:
         raise ValueError(f"unknown roof type {kind!r}")
     S.insert(0, Solid.box(walls[0], walls[1], 0, walls[2], walls[3], Hw, wall, tag="wall"))
+    if spec.get("chamfer"):
+        # opt-in: the walls' four corners cut off at 45 degrees, `chamfer` px along each wall (an
+        # octagonal rotunda, pavilion or kiosk); only the wall solid, so the roof decides its own plan
+        c = float(spec["chamfer"])
+        wx0, wy0, wx1, wy1 = walls
+        S[0] = S[0].clipped(np.array([[1, 1, 0, wx1 + wy1 - c], [-1, 1, 0, -wx0 + wy1 - c],
+                                      [1, -1, 0, wx1 - wy0 - c], [-1, -1, 0, -wx0 - wy0 - c]], float))
     return S, D, {"top": top, "deck": top - 6, "wall_top": Hw, "walls": walls, "surface": surface(S[1:])}
 
 

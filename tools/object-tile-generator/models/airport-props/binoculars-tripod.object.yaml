@@ -1,0 +1,32 @@
+# Big binoculars on a tripod (1x1): the tower's heavy observation binoculars — two fat olive-black
+# tubes with rubber eyecups — on a pan head atop a splayed steel tripod, aimed out of the cab glass.
+# Collides on its foot.
+name: binoculars-tripod
+description: Heavy olive-black observation binoculars on a pan head atop a splayed steel tripod.
+cells: [1, 1]
+foot: [8, 14]
+box: [8, 4]
+shadow: {rx: 5, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  steel: {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7]}
+  tube:  {ramp: command-safe, bands: [-0.3, 0.2, 0.7]}
+  cup:   {ramp: tire-single-rubber, bands: [-0.3, 0.2, 0.7], priority: 2}
+  lens:  {ramp: lamp_post_glass, bands: [-0.3, 0.2, 0.7], priority: 3}
+
+groups:
+  legs: {k: 0.0}
+  head: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: legs, mat: steel, cone: {a: [-0.26, 0.08, 0.0], b: [0, 0.22, 0.42], r1: 0.02, r2: 0.02}}
+  - {group: legs, mat: steel, cone: {a: [0.26, 0.08, 0.0], b: [0, 0.22, 0.42], r1: 0.02, r2: 0.02}}
+  - {group: legs, mat: steel, cone: {a: [0, 0.42, 0.0], b: [0, 0.22, 0.42], r1: 0.02, r2: 0.02}}
+  - {group: head, mat: steel, box: {c: [0, 0.22, 0.45], half: [0.06, 0.05, 0.03]}}
+  # tubes pointing north (away), eyecups to the south
+  - {group: head, mat: tube, cone: {a: [-0.08, 0.08, 0.53], b: [-0.08, 0.42, 0.55], r1: 0.06, r2: 0.075}}
+  - {group: head, mat: tube, cone: {a: [0.08, 0.08, 0.53], b: [0.08, 0.42, 0.55], r1: 0.06, r2: 0.075}}
+  - {group: head, mat: cup, ellipsoid: {c: [-0.08, 0.05, 0.53], r: [0.05, 0.03, 0.05]}}
+  - {group: head, mat: cup, ellipsoid: {c: [0.08, 0.05, 0.53], r: [0.05, 0.03, 0.05]}}

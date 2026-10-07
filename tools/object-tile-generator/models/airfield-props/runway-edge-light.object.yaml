@@ -1,0 +1,22 @@
+# Runway edge light (1x1): a squat frangible stalk on a round base can, a clear white-amber lens dome
+# under a little hood, dead. Set in a row along a runway's edge stripe.
+name: runway-edge-light
+description: A dead runway edge light, white lens dome on a frangible stalk.
+cells: [1, 1]
+foot: [8, 12]
+box: [4, 3]
+shadow: {rx: 3, ry: 1.2}
+seed: 1
+render: {depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+materials:
+  can:   {ramp: chain-link-steel, bands: [-0.35, 0.05, 0.55]}
+  stalk: {ramp: power-drum-yellow, bands: [-0.35, 0.05, 0.55]}
+  lens:  {ramp: lamp_post_glass, bands: [-0.4, 0.0, 0.5], priority: 2}
+groups:
+  base: {k: 0.0}
+  head: {k: 0.0, join: 0.0}
+parts:
+  - {group: base, mat: can, cone: {a: [0, 0.1, 0.0], b: [0, 0.1, 0.06], r1: 0.13, r2: 0.13}, squash: {scale: [1, 0.8, 1], center: [0, 0.1, 0]}}
+  - {group: base, mat: stalk, cone: {a: [0, 0.1, 0.06], b: [0, 0.1, 0.36], r1: 0.035, r2: 0.035}}
+  - {group: head, mat: lens, ellipsoid: {c: [0, 0.1, 0.45], r: [0.08, 0.08, 0.1]}}
+  - {group: head, mat: can, cone: {a: [0, 0.1, 0.52], b: [0, 0.1, 0.56], r1: 0.07, r2: 0.05}}

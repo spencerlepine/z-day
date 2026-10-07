@@ -1,0 +1,14 @@
+# The control-tower console bank dead (3x1): atc-console-horizontal with the power gone, scopes dark
+# grey-green glass, lamps out. Same cells and collider.
+name: atc-console-dead-horizontal
+description: A control-tower console bank with the power out, its radar scopes dead dark glass.
+cells: [3, 1]
+collider: instances
+render: {margin: 1, depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+materials:
+  dead: {ramp: house-screen, bands: [-0.5, 0.0, 0.5], priority: 3}
+  off:  {ramp: tank-wreck-char, bands: [-0.3, 0.2, 0.7], priority: 5}
+instances:
+  - include: atc-console-horizontal.object.yaml
+    foot: [24, 15]
+    remat: {glow: dead, sweep: dead, lamp: off}

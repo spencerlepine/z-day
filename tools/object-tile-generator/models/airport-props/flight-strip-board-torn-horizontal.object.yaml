@@ -1,0 +1,24 @@
+# The flight-strip board torn (2x1): flight-strip-board-horizontal stripped in the evacuation, most of
+# the coloured strips pulled from their holders (bare steel rows), a few dropped on the floor between
+# the legs. Same cells and collider.
+name: flight-strip-board-torn-horizontal
+description: A slanted flight-strip board with most strips torn out, bare holder rows, a few strips dropped on the floor.
+cells: [2, 1]
+collider: instances
+render: {margin: 1, depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+materials:
+  bare:  {ramp: station-steel, bands: [0.2, 0.6, 0.95], priority: 3}
+  strip: {ramp: church-linen, bands: [-0.3, 0.1, 0.55], priority: 3}
+  red:   {ramp: city_sign_red, bands: [-0.3, 0.15, 0.6], priority: 3}
+instances:
+  - include: flight-strip-board-horizontal.object.yaml
+    foot: [16, 15]
+    remat: {strip1: bare, strip3: bare}
+  - foot: [16, 15]
+    box: null
+    shadow: null
+    groups: {bits: {k: 0.0}}
+    parts:
+      - {group: bits, mat: strip, rot: [0, 25, 0], box: {c: [-0.35, 0.2, 0.01], half: [0.1, 0.025, 0.006]}}
+      - {group: bits, mat: red, rot: [0, -15, 0], box: {c: [0.1, 0.12, 0.01], half: [0.1, 0.025, 0.006]}}
+      - {group: bits, mat: strip, rot: [0, 60, 0], box: {c: [0.45, 0.22, 0.01], half: [0.1, 0.025, 0.006]}}

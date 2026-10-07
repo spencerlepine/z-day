@@ -1,0 +1,39 @@
+# The walk-through metal detector toppled (1x2): metal-detector knocked over onto its back across the
+# security lane, the header north, the alarm lamp bar cracked dark. Blocks its whole footprint.
+name: metal-detector-toppled
+description: A walk-through metal-detector arch knocked flat onto its back, the header to the north, its alarm bar dark.
+cells: [1, 2]
+foot: [8, 29]
+box: [14, 13]
+shadow: {rx: 7, ry: 3, dy: -6}
+seed: 1
+render: {margin: 1, depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  panel:  {ramp: house-enamel, bands: [-0.3, 0.15, 0.6]}
+  band:   {ramp: ap-airline-teal, bands: [-0.3, 0.15, 0.6], priority: 2}
+  lamp:   {ramp: tank-wreck-char, bands: [-0.3, 0.2, 0.7], priority: 3}
+  foot:   {ramp: tank-wreck-char, bands: [-0.3, 0.2, 0.7], priority: 2}
+
+groups:
+  arch: {k: 0.0}
+
+parts:
+  - group: arch
+    mat: panel
+    box: {c: [-0.33, 0.66, 0.11], half: [0.05, 0.6, 0.11], radius: 0.01}
+    regions:
+      - {where: "abs(y - 0.8) < 0.03", mat: band}
+      - {where: "y < 0.1", mat: foot}
+  - group: arch
+    mat: panel
+    rot: [0, 6, 0]
+    box: {c: [0.33, 0.66, 0.11], half: [0.05, 0.6, 0.11], radius: 0.01}
+    regions:
+      - {where: "abs(y - 0.8) < 0.03", mat: band}
+      - {where: "y < 0.1", mat: foot}
+  - group: arch
+    mat: panel
+    box: {c: [0, 1.32, 0.11], half: [0.4, 0.07, 0.11], radius: 0.01}
+    regions:
+      - {where: "(z > 0.19) & (abs(x) < 0.2) & (abs(y - 1.32) < 0.03)", mat: lamp}

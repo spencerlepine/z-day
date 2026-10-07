@@ -1,0 +1,26 @@
+# City cobra-head streetlight, 2x3 cells, the pole in the west column: a tall tapered galvanized pole on an anchor-bolt base, a
+# curved arm reaching east over the road (the east column is walk-behind) and the flat cobra-head lamp housing, its lens dead.
+# Base model: the toppled variant includes it.
+name: city-cobra-streetlight
+description: A tall galvanized cobra-head streetlight, dead, its arm reaching over the street.
+cells: [2, 3]
+foot: [8, 45]
+box: [6, 4]
+shadow: {rx: 4.5, ry: 2}
+seed: 21
+render: {depth_jump: 0.2, ao: {strength: 0.8, threshold: 0.3}}
+materials:
+  pole: {ramp: payphone-steel, bands: [-0.35, 0.05, 0.55]}
+  base: {ramp: jersey_barrier_concrete, bands: [-0.35, 0.05, 0.55]}
+  head: {ramp: trash-can-steel, bands: [-0.35, 0.1, 0.6]}
+  lens: {ramp: lamp_post_glass, bands: [-0.3, 0.2, 0.7], priority: 3}
+groups:
+  pole: {k: 0.03}
+  head: {k: 0.02, join: 0.0}
+parts:
+  - {group: pole, mat: base, box: {c: [0, 0, 0.08], half: [0.17, 0.17, 0.08], radius: 0.03}}
+  - {group: pole, mat: pole, cone: {a: [0, 0, 0.14], b: [0, 0, 2.55], r1: 0.085, r2: 0.055}}
+  - {group: pole, mat: pole, cone: {a: [0, 0, 2.5], b: [0.2, 0, 2.76], r1: 0.05, r2: 0.048}}
+  - {group: pole, mat: pole, cone: {a: [0.2, 0, 2.76], b: [0.62, 0, 2.86], r1: 0.048, r2: 0.046}}
+  - {group: head, mat: head, ellipsoid: {c: [0.88, 0, 2.84], r: [0.27, 0.14, 0.08]}}
+  - {group: head, mat: lens, ellipsoid: {c: [0.9, -0.02, 2.79], r: [0.19, 0.09, 0.04]}}

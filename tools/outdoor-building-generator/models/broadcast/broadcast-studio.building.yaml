@@ -1,0 +1,104 @@
+# Radio broadcast station: the WKZD studio wing, 7x4 h2. Streamline moderne: a long flat-roofed block run
+# into a full half-round east end (a semicircular drum on a `kind: footprint` block, `prism` parts), two
+# ribbon windows wrapping the curve at each storey, speed lines, a deco pylon by the door carrying a small
+# spire, a slab canopy over the door, and the studio-to-transmitter (STL) dish on the roof.
+# The real door is the south door (S); E / W / N are facades.
+name: broadcast-studio
+description: Streamline moderne radio studio wing, 7x4 h2, half-round east end, ribbon windows wrapping the curve, deco pylon with a spire, STL dish on the roof.
+blocks:
+  - {rect: [0, 0, 5, 4], h: 2}                   # 0 the studio block (the door)
+  - {rect: [5, 0, 7, 4], h: 2, kind: footprint}  # 1 the half-round east end
+heights: [2]
+entry: enter
+seed: 3612
+materials: {wall: bc_stucco, roof: roof_tar, trim: bc_trim, door: door_glass}
+roof: {type: flat, fascia: 3, parapet: 2, rim: 2, storey_band: 0}
+door: {block: 0, x: 20, w: 10, h: 13}
+parts:
+  # the drum: walls, coping ring, deck run into the block's
+  - {block: 1, prism: {c: [0, 32], r: 32, z: [0, 29], sides: 32, clip: [0, 0, 32, 64]}, mat: bc_stucco, tag: drum}
+  - {block: 1, prism: {c: [0, 32], r: 32, z: [29, 32], sides: 32, clip: [0, 0, 32, 64]}, mat: bc_trim, tag: drum-coping}
+  - {block: 1, prism: {c: [0, 32], r: 30, z: [30, 33], sides: 32, clip: [-2, 1, 31, 63]}, mat: roof_tar, subtract: true, tag: drum-deck}
+  # ribbon windows: one per storey along the block's east half and right round the drum
+  - {block: 0, box: [36, -1, 5, 81, 33, 10], mat: glass, decal: true, conditions: [intact, abandoned-1], tag: ribbon}
+  - {block: 0, box: [36, -1, 20, 81, 33, 25], mat: glass, decal: true, conditions: [intact, abandoned-1], tag: ribbon}
+  - {block: 0, box: [36, -1, 5, 81, 33, 10], mat: boards, decal: true, conditions: [abandoned-2], tag: ribbon}
+  - {block: 0, box: [36, -1, 20, 81, 33, 25], mat: glass, decal: true, conditions: [abandoned-2], tag: ribbon}
+  - {block: 0, box: [36, -1, 5, 81, 33, 10], mat: void, decal: true, conditions: [damaged, burnt], tag: ribbon}
+  - {block: 0, box: [36, -1, 20, 81, 33, 25], mat: void, decal: true, conditions: [damaged, burnt], tag: ribbon}
+  - {block: 0, box: [56, -1.2, 5, 57, 0.5, 10], mat: bc_trim, decal: true, tag: mullion}
+  - {block: 0, box: [56, -1.2, 20, 57, 0.5, 25], mat: bc_trim, decal: true, tag: mullion}
+  - {block: 1, box: [-1, -1, 5, 33, 33, 10], mat: glass, decal: true, conditions: [intact, abandoned-1], tag: drum-ribbon}
+  - {block: 1, box: [-1, -1, 20, 33, 33, 25], mat: glass, decal: true, conditions: [intact, abandoned-1, abandoned-2], tag: drum-ribbon}
+  - {block: 1, box: [-1, -1, 5, 33, 33, 10], mat: boards, decal: true, conditions: [abandoned-2], tag: drum-ribbon}
+  - {block: 1, box: [-1, -1, 5, 33, 33, 10], mat: void, decal: true, conditions: [damaged, burnt], tag: drum-ribbon}
+  - {block: 1, box: [-1, -1, 20, 33, 33, 25], mat: void, decal: true, conditions: [damaged, burnt], tag: drum-ribbon}
+  # speed lines: three thin bands round the curve and along the block
+  - {block: 0, box: [36, -1, 13, 113, 65, 14], mat: bc_band, decal: true, tag: speed-line}
+  - {block: 0, box: [36, -1, 15, 113, 65, 16], mat: bc_band, decal: true, tag: speed-line}
+  - {block: 0, box: [36, -1, 17, 113, 65, 18], mat: bc_band, decal: true, tag: speed-line}
+  - {block: 0, box: [-1, -1, 0, 113, 65, 2], mat: bc_band, decal: true, tag: plinth}
+  - {block: 1, box: [-1, -1, 0, 33, 65, 30], mat: grime, decal: true, conditions: [abandoned, damaged], tag: drum-grime}
+  - {block: 1, box: [-1, -1, 0, 33, 65, 33], mat: soot, decal: true, conditions: [burnt], tag: drum-soot}
+  # the door: glass-block surround, a slab canopy, the deco pylon east of it rising past the parapet
+  - {block: 0, box: [14, -1, 0, 18, 0.5, 15], mat: glass_block, decal: true, tag: glass-block}
+  - {block: 0, box: [32, -1, 0, 36, 0.5, 15], mat: glass_block, decal: true, tag: glass-block}
+  - {block: 0, box: [12, -1, 15, 38, 0, 17], mat: bc_trim, tag: canopy}
+  - {block: 0, box: [38, -1, 0, 44, 6, 44], mat: bc_trim, tag: pylon}
+  - {block: 0, box: [40, -1.2, 4, 42, 0.5, 40], mat: bc_band, decal: true, tag: pylon-flute}
+  - {block: 0, box: [37, -1, 44, 45, 7, 46], mat: bc_band, tag: pylon-cap}
+  - {block: 0, prism: {c: [41, 3], r: 2.5, z: [46, 56], sides: 8, taper: 0.3, angle: 22.5}, mat: bc_trim, tag: pylon-spire}
+  - {block: 0, prism: {c: [41, 3], r: 0.9, z: [56, 61], sides: 8}, mat: bc_mast_red, tag: pylon-needle}
+  - {block: 0, box: [40, 2, 61, 42, 4, 63], mat: bc_beacon, conditions: [intact], tag: pylon-beacon}
+  - {block: 0, box: [40, 2, 61, 42, 4, 63], mat: bc_mast_red, conditions: [abandoned, damaged, burnt], tag: pylon-beacon}
+  # the call letters on a dark band over the west window
+  - {block: 0, box: [1, -1, 21, 18, 0.5, 28], mat: bc_band, decal: true, tag: sign}
+  - {block: 0, box: [2, -1.2, 26, 3, 0.5, 27], mat: bc_trim, decal: true, tag: call-letters}
+  - {block: 0, box: [4, -1.2, 26, 5, 0.5, 27], mat: bc_trim, decal: true, tag: call-letters}
+  - {block: 0, box: [2, -1.2, 25, 3, 0.5, 26], mat: bc_trim, decal: true, tag: call-letters}
+  - {block: 0, box: [4, -1.2, 25, 5, 0.5, 26], mat: bc_trim, decal: true, tag: call-letters}
+  - {block: 0, box: [2, -1.2, 24, 3, 0.5, 25], mat: bc_trim, decal: true, tag: call-letters}
+  - {block: 0, box: [4, -1.2, 24, 5, 0.5, 25], mat: bc_trim, decal: true, tag: call-letters}
+  - {block: 0, box: [2, -1.2, 23, 3, 0.5, 24], mat: bc_trim, decal: true, tag: call-letters}
+  - {block: 0, box: [3, -1.2, 23, 4, 0.5, 24], mat: bc_trim, decal: true, tag: call-letters}
+  - {block: 0, box: [4, -1.2, 23, 5, 0.5, 24], mat: bc_trim, decal: true, tag: call-letters}
+  - {block: 0, box: [2, -1.2, 22, 3, 0.5, 23], mat: bc_trim, decal: true, tag: call-letters}
+  - {block: 0, box: [4, -1.2, 22, 5, 0.5, 23], mat: bc_trim, decal: true, tag: call-letters}
+  - {block: 0, box: [6, -1.2, 26, 7, 0.5, 27], mat: bc_trim, decal: true, tag: call-letters}
+  - {block: 0, box: [8, -1.2, 26, 9, 0.5, 27], mat: bc_trim, decal: true, tag: call-letters}
+  - {block: 0, box: [6, -1.2, 25, 7, 0.5, 26], mat: bc_trim, decal: true, tag: call-letters}
+  - {block: 0, box: [7, -1.2, 25, 8, 0.5, 26], mat: bc_trim, decal: true, tag: call-letters}
+  - {block: 0, box: [6, -1.2, 24, 7, 0.5, 25], mat: bc_trim, decal: true, tag: call-letters}
+  - {block: 0, box: [6, -1.2, 23, 7, 0.5, 24], mat: bc_trim, decal: true, tag: call-letters}
+  - {block: 0, box: [7, -1.2, 23, 8, 0.5, 24], mat: bc_trim, decal: true, tag: call-letters}
+  - {block: 0, box: [6, -1.2, 22, 7, 0.5, 23], mat: bc_trim, decal: true, tag: call-letters}
+  - {block: 0, box: [8, -1.2, 22, 9, 0.5, 23], mat: bc_trim, decal: true, tag: call-letters}
+  - {block: 0, box: [10, -1.2, 26, 11, 0.5, 27], mat: bc_trim, decal: true, tag: call-letters}
+  - {block: 0, box: [11, -1.2, 26, 12, 0.5, 27], mat: bc_trim, decal: true, tag: call-letters}
+  - {block: 0, box: [12, -1.2, 26, 13, 0.5, 27], mat: bc_trim, decal: true, tag: call-letters}
+  - {block: 0, box: [12, -1.2, 25, 13, 0.5, 26], mat: bc_trim, decal: true, tag: call-letters}
+  - {block: 0, box: [11, -1.2, 24, 12, 0.5, 25], mat: bc_trim, decal: true, tag: call-letters}
+  - {block: 0, box: [10, -1.2, 23, 11, 0.5, 24], mat: bc_trim, decal: true, tag: call-letters}
+  - {block: 0, box: [10, -1.2, 22, 11, 0.5, 23], mat: bc_trim, decal: true, tag: call-letters}
+  - {block: 0, box: [11, -1.2, 22, 12, 0.5, 23], mat: bc_trim, decal: true, tag: call-letters}
+  - {block: 0, box: [12, -1.2, 22, 13, 0.5, 23], mat: bc_trim, decal: true, tag: call-letters}
+  - {block: 0, box: [14, -1.2, 26, 15, 0.5, 27], mat: bc_trim, decal: true, tag: call-letters}
+  - {block: 0, box: [15, -1.2, 26, 16, 0.5, 27], mat: bc_trim, decal: true, tag: call-letters}
+  - {block: 0, box: [14, -1.2, 25, 15, 0.5, 26], mat: bc_trim, decal: true, tag: call-letters}
+  - {block: 0, box: [16, -1.2, 25, 17, 0.5, 26], mat: bc_trim, decal: true, tag: call-letters}
+  - {block: 0, box: [14, -1.2, 24, 15, 0.5, 25], mat: bc_trim, decal: true, tag: call-letters}
+  - {block: 0, box: [16, -1.2, 24, 17, 0.5, 25], mat: bc_trim, decal: true, tag: call-letters}
+  - {block: 0, box: [14, -1.2, 23, 15, 0.5, 24], mat: bc_trim, decal: true, tag: call-letters}
+  - {block: 0, box: [16, -1.2, 23, 17, 0.5, 24], mat: bc_trim, decal: true, tag: call-letters}
+  - {block: 0, box: [14, -1.2, 22, 15, 0.5, 23], mat: bc_trim, decal: true, tag: call-letters}
+  - {block: 0, box: [15, -1.2, 22, 16, 0.5, 23], mat: bc_trim, decal: true, tag: call-letters}
+features:
+  - {type: window, block: 0, wall: south, x: 2, z: 5, w: 10, h: 6, state: intact, conditions: [intact]}
+  - {type: window, block: 0, wall: south, x: 2, z: 5, w: 10, h: 6, state: broken, conditions: [abandoned-1, damaged]}
+  - {type: window, block: 0, wall: south, x: 2, z: 5, w: 10, h: 6, state: boarded, conditions: [abandoned-2]}
+  - {type: window, block: 0, wall: south, x: 2, z: 5, w: 10, h: 6, state: empty, conditions: [burnt]}
+  - {type: satellite_dish, block: 0, x: 60, y: 40, r: 6}
+  - {type: ac_unit, block: 0, x: 8, y: 30, conditions: [intact, abandoned]}
+  - {type: roof_hatch, block: 0, x: 26, y: 42}
+  - {type: vent_fan, block: 0, x: 44, y: 22}
+  - {type: roof_scatter, block: 0, kinds: [roof_rocks, puddle, stain, scrap_sheet], count: 3, seed: 6, conditions: [abandoned, damaged, burnt]}

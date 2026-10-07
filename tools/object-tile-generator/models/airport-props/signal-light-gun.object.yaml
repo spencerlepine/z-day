@@ -1,0 +1,33 @@
+# The tower's signal light gun (1x1): an aldis-style light gun — a long olive-grey lamp barrel with a
+# pistol grip, a ring sight and a red lens filter flipped up — resting in its cradle on a short steel
+# pedestal, for signalling aircraft with no radio. Collides on its foot.
+name: signal-light-gun
+description: A tower signal light gun on its pedestal, an olive lamp barrel with a ring sight, grip and a flipped-up red filter.
+cells: [1, 1]
+foot: [8, 14]
+box: [6, 4]
+shadow: {rx: 4, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  steel:  {ramp: station-steel, bands: [-0.3, 0.2, 0.7]}
+  barrel: {ramp: command-safe, bands: [-0.3, 0.2, 0.7]}
+  lens:   {ramp: lamp_post_glass, bands: [-0.3, 0.2, 0.7], priority: 2}
+  red:    {ramp: comms-led-red, bands: [-0.5, 0.0], priority: 3}
+  grip:   {ramp: tank-wreck-char, bands: [-0.3, 0.2, 0.7], priority: 2}
+
+groups:
+  stand: {k: 0.0}
+  gun: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: stand, mat: steel, ellipsoid: {c: [0, 0.2, 0.02], r: [0.2, 0.17, 0.025]}}
+  - {group: stand, mat: steel, cone: {a: [0, 0.2, 0.02], b: [0, 0.2, 0.36], r1: 0.035, r2: 0.03}}
+  - {group: stand, mat: steel, box: {c: [0, 0.2, 0.38], half: [0.1, 0.03, 0.02]}}
+  # the barrel lying east-west in its cradle, lens at the east
+  - {group: gun, mat: barrel, cone: {a: [-0.3, 0.2, 0.47], b: [0.22, 0.2, 0.47], r1: 0.08, r2: 0.1}}
+  - {group: gun, mat: lens, ellipsoid: {c: [0.31, 0.2, 0.47], r: [0.02, 0.1, 0.1]}}
+  - {group: gun, mat: red, rot: [0, 0, 0], box: {c: [0.3, 0.2, 0.62], half: [0.015, 0.09, 0.06]}}
+  - {group: gun, mat: grip, cone: {a: [-0.12, 0.2, 0.42], b: [-0.17, 0.18, 0.28], r1: 0.03, r2: 0.03}}
+  - {group: gun, mat: grip, ellipsoid: {c: [-0.05, 0.2, 0.6], r: [0.04, 0.012, 0.04]}}

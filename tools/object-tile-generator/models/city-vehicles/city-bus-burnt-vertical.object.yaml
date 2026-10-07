@@ -1,0 +1,19 @@
+# Burnt-out city bus, north-south (2x6 cells): city-bus-vertical's turn of city-bus-horizontal, gutted.
+name: city-bus-burnt-vertical
+description: A burnt-out city bus, north-south, nose south, sooted black, windows blown out.
+cells: [2, 6]
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+materials:
+  body:   {ramp: tank-wreck-char, bands: [-0.3, 0.05, 0.6]}
+  band:   {ramp: campfire-char, bands: [-0.3, 0.1, 0.6], priority: 1.5}
+  roof:   {ramp: lamp_post_rust, bands: [-0.3, 0.1, 0.6]}
+  pod:    {ramp: tank-wreck-char, bands: [-0.3, 0.2, 0.7]}
+  glass:  {ramp: haunted-crypt-hole, bands: [-0.3, 0.4], priority: 2}
+  door:   {ramp: lamp_post_rust, bands: [-0.3, 0.1, 0.6], priority: 2.1}
+  sign:   {ramp: campfire-char, bands: [-0.3, 0.2, 0.7], priority: 2.2}
+  tire:   {ramp: campfire-char, bands: [-0.2, 0.3, 0.8]}
+  hub:    {ramp: lamp_post_rust, bands: [-0.3, 0.2, 0.7], priority: 2}
+  lamp:   {ramp: campfire-char, bands: [-0.3, 0.2, 0.7], priority: 3}
+  tail:   {ramp: campfire-char, bands: [-0.3, 0.2, 0.7], priority: 3}
+instances:
+  - {include: city-bus-horizontal.object.yaml, foot: [16, 94], seed: 3, sink: 0.08, turn: -90, stretch: [1, 0.94, 1], pivot: [1.3, 2.06], box: [26, 61], shadow: {rx: 13, ry: 31, dy: -31}}

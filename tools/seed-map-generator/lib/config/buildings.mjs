@@ -32,6 +32,7 @@ export const buildings = {
     'buildings-churches': { materials: { stone: 3, brick: 1 }, damage: 'partial', overgrown: 0.5 },
     'buildings-mausoleums': { materials: { stone: 3, brick: 1 }, damage: 'partial', overgrown: 0.5 },
     'buildings-haunted-church': { materials: { stone: 1 }, damage: 'partial', overgrown: 0.7 },
+    'buildings-mines': { materials: { stone: 2, concrete: 1 }, damage: 'heavy', overgrown: 0.2 },
     'buildings-shops': { materials: { brick: 2, concrete: 1 }, damage: 'partial' },
     'buildings-diners': { materials: { brick: 2, concrete: 1 }, damage: 'partial' },
     'buildings-motels': { materials: { brick: 2, concrete: 1 }, damage: 'partial' },
@@ -273,6 +274,24 @@ export const buildings = {
       facings: { S: 1 },
       heights: { 2: 1 },
       conditions: { intact: 1 },
+    },
+    // Vesper Mine's surface plant (`.dev/features/MINES-DESIGN.md`): the office row rolled by `art` — the plank office,
+    // the fieldstone assay shed, the corrugated hoist house, the long change house (each into its own `mine-*` house kind,
+    // config/interiors/mines.mjs) and the ore bin / tipple (a facade). The headframe and the powder magazine are the
+    // room's `landmarks` (`{ sheet, models }`), their doors straight into a mine level (`interiorNetworks`, `shared` with
+    // the portals and hatches of `CONFIG.bunkers` 12): the headframe's cage down to the flooded deep (L3), the magazine
+    // into the upper galleries (L1).
+    'buildings-mines': {
+      models: { 'mines-office': 2, 'mines-assay-shed': 1.5, 'mines-hoist-house': 1.5, 'mines-change-house': 1.5, 'mines-ore-bin': 1.5 },
+      interiorKinds: { 'mines-office': 'mine-office', 'mines-assay-shed': 'mine-assay', 'mines-hoist-house': 'mine-hoist', 'mines-change-house': 'mine-change' },
+      interiorNetworks: {
+        'mines-headframe-timber': { network: 'mines-flooded', shared: 'mines-flooded', exitType: 'mine_cage_gate', name: 'Flooded Deep' },
+        'mines-headframe-steel': { network: 'mines-flooded', shared: 'mines-flooded', exitType: 'mine_cage_gate', name: 'Flooded Deep' },
+        'mines-powder-magazine': { network: 'mines-galleries', shared: 'mines-galleries', exitType: 'wooden_door', name: 'Upper Galleries' },
+      },
+      facings: { S: 4, E: 1, W: 1 },
+      heights: { 1: 3, 2: 1, 3: 1 },
+      conditions: { intact: 0.5, 'abandoned-1': 2, 'abandoned-2': 2, damaged: 1.5, burnt: 0.4, collapsed: 0.6, 'mossy-1': 0.5, 'mossy-2': 0.3, 'fortified-2': 0.3 },
     },
     // Cold War concrete pillboxes (3x3) and bunkers (5x3), h1 facades with firing slits, no doors: standing
     // (intact / abandoned / damaged / burnt) and blasted by `ruin_edge` (intact / abandoned-1 / burnt; missing

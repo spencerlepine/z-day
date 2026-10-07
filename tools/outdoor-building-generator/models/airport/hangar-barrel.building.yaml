@@ -1,0 +1,56 @@
+# Airport family (military airfield): the barrel-vault maintenance hangar, 10x7 h2. A big galvanized barrel
+# vault (ridge y, a 28 px rise) whose arched south end is all hangar door: four olive sliding leaves on a
+# header track, one run back to show the dark bay and its oil-stained floor, a milky clerestory strip in the
+# arch over them and a stencilled bay number. One-storey lean-to annexes down both flanks (workshops); the
+# person door is in the east annex.
+name: airport-hangar-barrel
+description: Military airfield barrel-vault maintenance hangar, 10x7 h2, galvanized vault, arched front of olive sliding hangar doors (one open), clerestory, lean-to annexes either side, person door east.
+blocks:
+- {rect: [1, 0, 9, 7], roof: {type: barrel, ridge: y, rise: 28, facets: 14, overhang: 2, fascia: 2}}
+- {rect: [0, 1, 1, 6], h: 1}
+- {rect: [9, 1, 10, 6], h: 1}
+heights: [2]
+entry: enter
+seed: 3321
+materials: {wall: wh_galv, roof: af_hangar_roof, trim: trim_galv, door: door_metal}
+roof: {type: flat, fascia: 2, parapet: 1, rim: 1, storey_band: 0}
+door: {block: 2, x: 3, w: 10, h: 12}
+parts:
+# --- the door header track and frame posts
+- {block: 0, box: [4, -2, 28, 124, 2, 31], mat: trim_olive, decal: true, tag: door-header}
+- {block: 0, box: [4, -2, 0, 7, 2, 31], mat: trim_olive, decal: true, tag: door-post}
+- {block: 0, box: [121, -2, 0, 124, 2, 31], mat: trim_olive, decal: true, tag: door-post}
+# --- four leaves: A, B shut, C run back (the open bay), D shut
+- {block: 0, box: [7, -2, 0, 36, 2, 28], mat: olive_ribbed, decal: true, tag: leaf}
+- {block: 0, box: [36, -2, 0, 37, 2, 28], mat: grille, decal: true, tag: leaf-seam}
+- {block: 0, box: [37, -2, 0, 64, 2, 28], mat: olive_ribbed, decal: true, tag: leaf}
+- {block: 0, box: [64, -2, 0, 65, 2, 28], mat: grille, decal: true, tag: leaf-seam}
+- {block: 0, box: [66, -2, 1, 92, 16, 27], mat: void, subtract: true, tag: bay-open}
+- {block: 0, box: [66, 0, 0, 92, 16, 1.5], mat: bay_floor, decal: true, tag: bay-floor}
+- {block: 0, box: [70, 3, 0, 80, 9, 1.5], mat: oil_stain, decal: true, tag: oil}
+- {block: 0, box: [92, -2, 0, 93, 2, 28], mat: grille, decal: true, tag: leaf-seam}
+- {block: 0, box: [93, -2, 0, 121, 2, 28], mat: olive_ribbed, decal: true, tag: leaf}
+- {block: 0, box: [7, -2, 0, 121, 2, 2], mat: port_hazard_yellow, decal: true, tag: leaf-kick}
+# --- clerestory strip in the arch, and the bay number
+- {block: 0, box: [20, -2, 37, 92, 2, 43], mat: port_rooflight, decal: true, tag: clerestory}
+- {block: 0, box: [20, -2, 36, 92, 2, 37], mat: trim_galv, decal: true, tag: clerestory-sill}
+# --- rooflight strips and a ridge vent down the vault
+- {block: 0, box: [56, 10, top-3, 72, 100, top+2], mat: port_rooflight, decal: true, tag: rooflight}
+- {block: 0, box: [61, 14, top-1, 67, 96, top+1.5], mat: trim_galv, tag: ridge-vent}
+# --- transverse ribs over the vault (they read as arcs echoing the front)
+- {block: 0, box: [-4, 28, 30, 132, 30, 80], mat: trim_galv, decal: true, tag: vault-rib}
+- {block: 0, box: [-4, 56, 30, 132, 58, 80], mat: trim_galv, decal: true, tag: vault-rib}
+- {block: 0, box: [-4, 84, 30, 132, 86, 80], mat: trim_galv, decal: true, tag: vault-rib}
+# --- condition art on the doors
+- {block: 0, box: [8, -2, 6, 20, 2, 18], mat: plate_rust, decal: true, tag: leaf-rust, conditions: [abandoned, collapsed]}
+- {block: 0, box: [40, -3, 2, 52, 3, 14], mat: void, subtract: true, tag: leaf-hole, conditions: [damaged, burnt, collapsed]}
+- {block: 0, box: [20, -2, 37, 60, 2, 43], mat: void, decal: true, tag: clerestory-out, conditions: [damaged, burnt, collapsed]}
+- {block: 0, box: [-2, -3, 0, 130, 3, 60], mat: soot, decal: true, tag: front-soot, conditions: [burnt]}
+- {block: 0, box: [-2, -3, 0, 130, 3, 60], mat: grime, decal: true, tag: front-grime, conditions: [abandoned, damaged, collapsed]}
+features:
+- {type: paint, block: 0, wall: south, text: "3", scale: 2, x: 99, z: 33, mat: layer_paint_white}
+- {type: window, block: 1, wall: south, x: 3, z: 5, w: 9, h: 5, state: intact, conditions: [intact, abandoned-1]}
+- {type: window, block: 1, wall: south, x: 3, z: 5, w: 9, h: 5, state: boarded, conditions: [abandoned-2, collapsed]}
+- {type: window, block: 1, wall: south, x: 3, z: 5, w: 9, h: 5, state: broken, conditions: [damaged, burnt]}
+- {type: vent_pipe, block: 1, x: 6, y: 40, h: 4}
+- {type: vent_pipe, block: 2, x: 6, y: 52, h: 5}

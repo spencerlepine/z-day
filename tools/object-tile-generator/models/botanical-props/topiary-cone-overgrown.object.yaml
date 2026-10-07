@@ -1,0 +1,38 @@
+# topiary-cone left untrimmed (1x2): the same planter, foot and collider; the cone's outline lost under
+# long shaggy shoots (a wide, loose `scatter` over its shell), a few sprigs off the tip, weeds in the soil.
+name: topiary-cone-overgrown
+description: A yew cone topiary gone shaggy, untrimmed shoots bursting out of its outline, weeds in the planter.
+cells: [1, 2]
+foot: [8, 29]
+box: [10, 6]
+shadow: {rx: 6, ry: 2.5, dy: -2}
+seed: 2
+render: {margin: 1, depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.9, threshold: 0.35}}
+
+materials:
+  stone: {ramp: crypt-limestone, bands: [-0.35, 0.05, 0.5]}
+  dark:  {ramp: stone, bands: [-0.2, 0.25, 0.7]}
+  moss:  {ramp: stone-wall-lichen, bands: [-0.2, 0.25, 0.7], priority: 1.5}
+  soil:  {ramp: greenhouse-soil, bands: [-0.3, 0.2, 0.7]}
+  leaf:  {ramp: botanical-clipped, bands: [-0.1, 0.25, 0.58, 0.86]}
+  weed:  {ramp: tall_grass_blade, bands: [-0.1, 0.3, 0.7]}
+
+groups:
+  pot: {k: 0.0}
+  crown: {k: 0.04, join: 0.0}
+  weeds: {k: 0.02, join: 0.0}
+
+parts:
+  - {name: planter, group: pot, mat: stone, box: {c: [0, 0.3, 0.2], half: [0.3, 0.26, 0.2], radius: 0.02},
+     regions: [{where: "z < 0.05", mat: dark}, {where: "z > 0.38", mat: soil}, {where: "(z < 0.15) & (x < -0.15)", mat: moss}]}
+  - {name: lip, group: pot, mat: stone, box: {c: [0, 0.3, 0.38], half: [0.32, 0.28, 0.03], radius: 0.01}}
+  - {group: pot, op: subtract, mat: stone, box: {c: [0, 0.3, 0.45], half: [0.26, 0.22, 0.05]}}
+  - {name: cone, group: crown, mat: leaf, cone: {a: [0, 0.3, 0.5], b: [0, 0.3, 1.55], r1: 0.27, r2: 0.035}, noise: {amp: 0.012, freq: 18}}
+  - scatter: {count: 26, within: {c: [0, 0.3, 0.95], r: [0.3, 0.28, 0.52]}, shell: 0.8, size: [0.07, 0.11], seed: 5}
+    group: crown
+    mat: leaf
+    noise: {amp: 0.02, freq: 12}
+  - {name: sprig, group: crown, mat: leaf, ellipsoid: {c: [0.1, 0.3, 1.62], r: [0.07, 0.06, 0.1]}, noise: {amp: 0.02, freq: 12}}
+  - scatter: {count: 5, within: {c: [0, 0.28, 0.46], r: [0.24, 0.2, 0.06]}, shell: 0.6, size: [0.04, 0.06], seed: 7}
+    group: weeds
+    mat: weed

@@ -1,0 +1,83 @@
+# Not on the sheet: an intact twin-jet commuter airliner, east-west, nose east, the base model that
+# commuter-jet-vertical turns nose north (`turn: 90`). Origin at the tail end on the fuselage axis
+# (y 0): fuselage x 0.3..15.0, the swept wings to y +-7. Parked on its gear: belly z 0.55, axis z 1.5,
+# r 0.95. The airline livery of the wrecked sections (grimy off-white, faded navy cheatline and fin),
+# cabin windows, the forward passenger door on the port (north) side for a jet bridge, engines under
+# the wings, the fin and tailplane, nose and main gear. Collides on the footprint under the wings.
+name: commuter-jet-horizontal
+description: An intact twin-jet commuter airliner parked on its gear, east-west, nose east.
+cells: [16, 11]
+foot: [6, 120]
+box: [240, 120]
+shadow: {rx: 116, ry: 60, dy: -10}
+seed: 16
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  skin:   {ramp: af-jet-white, bands: [-0.25, 0.3, 0.72]}
+  cheat:  {ramp: af-jet-cheat, bands: [-0.3, 0.1, 0.6], priority: 1.6}
+  livery: {ramp: af-jet-cheat, bands: [-0.3, 0.15, 0.65]}
+  white:  {ramp: af-jet-white, bands: [-0.25, 0.3, 0.72], priority: 1.6}
+  glass:  {ramp: garage-glass, bands: [-0.3, 0.2, 0.7], priority: 2}
+  door:   {ramp: af-alu, bands: [-0.3, 0.1, 0.6], priority: 1.5}
+  wing:   {ramp: af-alu, bands: [-0.3, 0.15, 0.65]}
+  cowl:   {ramp: af-alu, bands: [-0.3, 0.1, 0.6]}
+  intake: {ramp: campfire-char, bands: [-0.3, 0.3, 0.8], priority: 2}
+  gear:   {ramp: chain-link-steel, bands: [-0.3, 0.2, 0.7]}
+  tyre:   {ramp: tire-single-rubber, bands: [-0.3, 0.2, 0.7]}
+  rust:   {ramp: lamp_post_rust, bands: [-0.3, 0.1, 0.6], priority: 1.7}
+
+groups:
+  hull: {k: 0.1}
+  wing: {k: 0.03, join: 0.05}
+  engine: {k: 0.03, join: 0.0}
+  fin: {k: 0.02, join: 0.03}
+  gear: {k: 0.0, join: 0.0}
+
+parts:
+  - name: barrel
+    group: hull
+    mat: skin
+    cone: {a: [4.0, 0, 1.5], b: [12.2, 0, 1.5], r1: 0.95, r2: 0.95}
+    regions:
+      - {where: "(abs(y) > 0.55) & (z > 1.67) & (z < 1.85) & (abs(((x + 20.0) % 0.42) - 0.21) < 0.08) & (x < 11.4)", mat: glass}
+      - {where: "(abs(y) > 0.6) & (z > 1.41) & (z < 1.57)", mat: cheat}
+      - {where: "(y > 0.5) & (x > 11.55) & (x < 11.95) & (z > 1.1) & (z < 2.1) & ((x < 11.6) | (x > 11.9) | (z > 2.03))", mat: door}
+      - {where: "(y < -0.5) & (x > 11.55) & (x < 11.95) & (z > 1.1) & (z < 2.1) & ((x < 11.6) | (x > 11.9) | (z > 2.03))", mat: door}
+  - name: nose
+    group: hull
+    mat: skin
+    cone: {a: [12.1, 0, 1.5], b: [14.75, 0, 1.33], r1: 0.95, r2: 0.3}
+    regions:
+      - {where: "(x > 12.75) & (x < 13.2) & (z > 1.73) & (z < 2.05)", mat: glass}
+      - {where: "(abs(y) > 0.62) & (z > 1.39) & (z < 1.55) & (x < 14.4)", mat: cheat}
+  - name: tail-cone
+    group: hull
+    mat: skin
+    cone: {a: [4.1, 0, 1.5], b: [0.5, 0, 2.0], r1: 0.95, r2: 0.22}
+    regions:
+      - {where: "(abs(y) > 0.6) & (z > 1.5) & (z < 1.66) & (x > 2.0)", mat: cheat}
+  - name: fin
+    group: fin
+    mat: livery
+    rot: [30, 0, 0]
+    box: {c: [1.7, 0, 3.05], half: [0.65, 0.07, 1.1], radius: 0.03}
+    regions:
+      - {where: "(z > 2.85) & (z < 3.1)", mat: white}
+  - {name: fin-root, group: fin, mat: livery, rot: [30, 0, 0], box: {c: [2.15, 0, 2.2], half: [0.9, 0.08, 0.35], radius: 0.03}}
+  - {name: stab-s, group: fin, mat: wing, rot: [0, -30, 0], box: {c: [1.2, -1.25, 1.88], half: [0.4, 1.05, 0.05], radius: 0.02}}
+  - {name: stab-n, group: fin, mat: wing, rot: [0, 30, 0], box: {c: [1.2, 1.25, 1.88], half: [0.4, 1.05, 0.05], radius: 0.02}}
+  # swept low wings
+  - {name: wing-s, group: wing, mat: wing, rot: [0, -25, 0], box: {c: [7.3, -3.9, 1.05], half: [1.05, 3.15, 0.07], radius: 0.03}}
+  - {name: wing-n, group: wing, mat: wing, rot: [0, 25, 0], box: {c: [7.3, 3.9, 1.05], half: [1.05, 3.15, 0.07], radius: 0.03}}
+  - {group: engine, mat: cowl, cone: {a: [9.6, -2.55, 0.85], b: [7.6, -2.55, 0.88], r1: 0.44, r2: 0.3}, regions: [{where: "x > 9.5", mat: intake}]}
+  - {group: engine, mat: cowl, cone: {a: [9.6, 2.55, 0.85], b: [7.6, 2.55, 0.88], r1: 0.44, r2: 0.3}, regions: [{where: "x > 9.5", mat: intake}]}
+  - {group: engine, mat: wing, box: {c: [8.4, -2.55, 1.2], half: [0.6, 0.06, 0.14]}}
+  - {group: engine, mat: wing, box: {c: [8.4, 2.55, 1.2], half: [0.6, 0.06, 0.14]}}
+  # gear
+  - {group: gear, mat: gear, cone: {a: [7.2, -0.9, 0.9], b: [7.2, -0.9, 0.2], r1: 0.05, r2: 0.05}}
+  - {group: gear, mat: gear, cone: {a: [7.2, 0.9, 0.9], b: [7.2, 0.9, 0.2], r1: 0.05, r2: 0.05}}
+  - {group: gear, mat: tyre, ellipsoid: {c: [7.2, -0.95, 0.2], r: [0.2, 0.09, 0.2]}}
+  - {group: gear, mat: tyre, ellipsoid: {c: [7.2, 0.95, 0.2], r: [0.2, 0.09, 0.2]}}
+  - {group: gear, mat: gear, cone: {a: [13.4, 0, 0.8], b: [13.45, 0, 0.16], r1: 0.04, r2: 0.04}}
+  - {group: gear, mat: tyre, ellipsoid: {c: [13.45, 0, 0.16], r: [0.16, 0.07, 0.16]}}

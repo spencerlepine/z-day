@@ -1,0 +1,35 @@
+# The concrete planter (concrete-planter-horizontal) smashed by a vehicle: the trough cracked through
+# and shoved askew, its west end broken off in chunks, soil spilled across the sidewalk, the dead shrub
+# knocked flat. Same cells and collider.
+name: city-concrete-planter-smashed-horizontal
+description: A smashed concrete sidewalk planter, broken in chunks, soil spilled, its dead shrub knocked flat.
+cells: [2, 2]
+collider: bbox
+render: {depth_jump: 0.2, ao: {strength: 0.8, threshold: 0.3}}
+materials:
+  concrete: {ramp: jersey_barrier_concrete, bands: [-0.35, 0.05, 0.55]}
+  break:    {ramp: ruin-break, bands: [-0.2, 0.4], priority: 1.6}
+  grime:    {ramp: jersey_barrier_grime, bands: [-0.35, 0.05, 0.55], priority: 1.5}
+  soil:     {ramp: greenhouse-soil, bands: [-0.3, 0.2, 0.7], priority: 2}
+instances:
+  - foot: [16, 28]
+    box: [28, 8]
+    shadow: {rx: 14, ry: 3, dy: -3}
+    seed: 74
+    groups: {box: {k: 0.0}, soil: {k: 0.02, join: 0.0}, chunks: {k: 0.0, join: 0.0}}
+    parts:
+      - name: trough
+        group: box
+        mat: concrete
+        rot: [0, 0, 6]
+        box: {c: [0.22, 0.32, 0.2], half: [0.6, 0.3, 0.2], radius: 0.03}
+        regions:
+          - {where: "x < -0.3", mat: break}
+          - {where: "z < 0.08", mat: grime}
+      - {group: box, op: subtract, mat: concrete, rot: [0, 0, 6], box: {c: [0.3, 0.32, 0.38], half: [0.48, 0.2, 0.1]}}
+      - {group: soil, mat: soil, box: {c: [0.3, 0.32, 0.31], half: [0.48, 0.2, 0.02]}}
+      - {group: soil, mat: soil, ellipsoid: {c: [-0.55, 0.2, 0.02], r: [0.38, 0.25, 0.05]}, noise: {amp: 0.02, freq: 9}}
+      - {group: chunks, mat: concrete, box: {c: [-0.62, 0.42, 0.12], half: [0.16, 0.12, 0.12]}, rot: [12, 0, 30], regions: [{where: "x > -0.55", mat: break}]}
+      - {group: chunks, mat: concrete, box: {c: [-0.78, 0.12, 0.07], half: [0.1, 0.08, 0.07]}, rot: [0, 20, 50]}
+      - {group: chunks, mat: break, box: {c: [-0.3, 0.05, 0.04], half: [0.06, 0.05, 0.04]}, rot: [0, 0, 20]}
+  - {include: ../shrubs/bush-dead-variation-1.object.yaml, foot: [10, 24], seed: 75, box: null, shadow: null, tilt: [70, 0], scale: 0.8, sink: -0.05}

@@ -1,0 +1,34 @@
+# The taxiway sign knocked off its legs (2x1): the sign box lies face up on the ground, slewed askew,
+# its yellow face cracked and holed, the two leg stubs snapped off at their couplings. Same cells, foot
+# and box as taxiway-sign.
+name: taxiway-sign-smashed
+description: A taxiway guidance sign knocked off its legs, lying face up and smashed.
+cells: [2, 1]
+foot: [16, 13]
+box: [22, 4]
+shadow: {rx: 12, ry: 2, dy: -1}
+seed: 2
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+materials:
+  case:   {ramp: iron-fence-paint, bands: [-0.35, 0.05, 0.55]}
+  face:   {ramp: power-drum-yellow, bands: [-0.35, 0.05, 0.55]}
+  ink:    {ramp: tank-wreck-char, bands: [-0.35, 0.05, 0.55], priority: 2}
+  leg:    {ramp: chain-link-steel, bands: [-0.35, 0.05, 0.55]}
+groups:
+  legs: {k: 0.0}
+  box: {k: 0.0, join: 0.0}
+parts:
+  - {group: legs, mat: leg, cone: {a: [-0.55, 0.5, 0.0], b: [-0.55, 0.5, 0.08], r1: 0.035, r2: 0.035}}
+  - {group: legs, mat: leg, cone: {a: [0.55, 0.5, 0.0], b: [0.6, 0.52, 0.06], r1: 0.035, r2: 0.035}}
+  - name: sign
+    group: box
+    mat: case
+    rot: [0, 8, 0]
+    box: {c: [0, 0.24, 0.1], half: [0.84, 0.21, 0.1], radius: 0.015}
+    regions:
+      - {where: "(z > 0.15) & (abs(y - 0.24) < 0.17) & (abs(x) < 0.8)", mat: face}
+      - {where: "(z > 0.15) & (abs(y - 0.24) < 0.14) & (x > -0.76) & (x < -0.38)", mat: ink}
+      - {where: "(z > 0.15) & (abs(y - 0.24) < 0.035) & (x > 0.05) & (x < 0.5)", mat: ink}
+      - {where: "(z > 0.15) & (x > 0.42) & (x < 0.66) & (abs(y - 0.24) < (0.66 - x) * 0.55)", mat: ink}
+      - {where: "(z > 0.15) & (((x + 0.1) ** 2 + (y - 0.2) ** 2) < 0.006)", mat: ink}
+      - {where: "(z > 0.15) & (abs((x + 0.1) - (y - 0.2) * 3.0) < 0.02) & (abs(x + 0.1) < 0.3)", mat: ink}

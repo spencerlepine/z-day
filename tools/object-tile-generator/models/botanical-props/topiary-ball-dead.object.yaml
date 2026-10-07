@@ -1,0 +1,46 @@
+# topiary-ball dead (1x2): the same urn, foot and collider; the ball browned and thinned to a cage of
+# bare twigs with a few dead clumps clinging on, holes bitten through it.
+name: topiary-ball-dead
+description: A dead lollipop topiary, the ball browned and holed to bare twigs, in a weathered stone urn.
+cells: [1, 2]
+foot: [8, 29]
+box: [8, 5]
+shadow: {rx: 6, ry: 2.5, dy: -2}
+seed: 3
+render: {margin: 1, depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.9, threshold: 0.35}}
+
+materials:
+  stone: {ramp: crypt-limestone, bands: [-0.35, 0.05, 0.5]}
+  dark:  {ramp: stone, bands: [-0.2, 0.25, 0.7]}
+  moss:  {ramp: stone-wall-lichen, bands: [-0.2, 0.25, 0.7], priority: 1.5}
+  soil:  {ramp: greenhouse-soil, bands: [-0.3, 0.2, 0.7]}
+  stem:  {ramp: prunus_bark, bands: [-0.3, 0.2, 0.6], priority: 2}
+  leaf:  {ramp: bush_dead_leaf, bands: [-0.1, 0.25, 0.58, 0.86]}
+  twig:  {ramp: dead_wood, bands: [-0.3, 0.2, 0.6]}
+
+groups:
+  pot: {k: 0.03}
+  stem: {k: 0.0, join: 0.0}
+  crown: {k: 0.04, join: 0.0}
+
+parts:
+  - {name: foot, group: pot, mat: stone, cone: {a: [0, 0.25, 0.0], b: [0, 0.25, 0.08], r1: 0.15, r2: 0.13}, regions: [{where: "z < 0.04", mat: dark}]}
+  - {name: neck, group: pot, mat: stone, cone: {a: [0, 0.25, 0.08], b: [0, 0.25, 0.16], r1: 0.08, r2: 0.09}}
+  - name: urn
+    group: pot
+    mat: stone
+    ellipsoid: {c: [0, 0.25, 0.32], r: [0.27, 0.25, 0.2]}
+    regions:
+      - {where: "z > 0.42", mat: soil}
+      - {where: "(z < 0.3) & (x < -0.12)", mat: moss}
+  - {group: pot, op: subtract, mat: stone, box: {c: [0, 0.25, 0.95], half: [1, 1, 0.52]}}
+  - {name: stem, group: stem, mat: stem, cone: {a: [0, 0.25, 0.4], b: [0, 0.25, 1.05], r1: 0.05, r2: 0.045}}
+  - {name: ball, group: crown, mat: leaf, ellipsoid: {c: [0, 0.25, 1.28], r: [0.34, 0.3, 0.3]}, noise: {amp: 0.012, freq: 18}}
+  - scatter: {count: 16, within: {c: [0, 0.25, 1.28], r: [0.32, 0.28, 0.28]}, shell: 0.9, size: [0.05, 0.08], seed: 2}
+    group: crown
+    mat: leaf
+  - {group: crown, op: subtract, mat: leaf, ellipsoid: {c: [0.18, 0.05, 1.2], r: [0.16, 0.2, 0.14]}}
+  - {group: crown, op: subtract, mat: leaf, ellipsoid: {c: [-0.2, 0.08, 1.4], r: [0.12, 0.2, 0.1]}}
+  - {name: t1, group: stem, mat: twig, cone: {a: [0, 0.25, 1.0], b: [0.2, 0.1, 1.2], r1: 0.045, r2: 0.045}}
+  - {name: t2, group: stem, mat: twig, cone: {a: [0, 0.25, 1.05], b: [-0.12, 0.1, 1.42], r1: 0.045, r2: 0.045}}
+  - {name: t3, group: stem, mat: twig, cone: {a: [0.2, 0.1, 1.2], b: [0.26, 0.08, 1.32], r1: 0.045, r2: 0.045}}

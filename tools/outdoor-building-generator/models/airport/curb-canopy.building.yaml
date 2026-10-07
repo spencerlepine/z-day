@@ -1,0 +1,19 @@
+# Airport family: the terminal's curbside drop-off canopy, 8x2 h1, a long thin slab on two rows of steel posts with
+# a teal fascia. Facade only: stands on the curb
+# in front of the terminal, the road under it. Conditions are authored (the recipes skip canopies).
+name: airport-curb-canopy
+description: Airport curbside drop-off canopy, 8x2, thin slab on steel posts, teal fascia.
+blocks:
+  - {rect: [0, 0, 8, 2], kind: canopy, h: 1, thick: 4, inset: 4, post: 2, posts_x: 4, top: canopy_top, fascia: af_panel_teal, stripe: af_tower_trim}
+heights: [1]
+entry: facade
+seed: 3313
+materials: {wall: af_panel, roof: canopy_top, trim: af_tower_trim, door: door_glass}
+roof: {type: flat}
+features:
+  - {type: stain, x: 20, y: 8, w: 18, d: 10, conditions: [abandoned, damaged, burnt, collapsed]}
+  - {type: moss_patch, x: 90, y: 14, w: 16, d: 10, conditions: [abandoned-1, collapsed]}
+  - {type: scrap_sheet, x: 60, y: 6, w: 12, d: 9, conditions: [abandoned-2, damaged]}
+  - {type: puddle, x: 100, y: 6, w: 14, d: 8, conditions: [damaged, burnt]}
+  - {type: char, conditions: [burnt]}
+  - {type: roof_hole, x: 40, y: 6, w: 14, d: 12, beams: 1, debris: 3, conditions: [collapsed]}

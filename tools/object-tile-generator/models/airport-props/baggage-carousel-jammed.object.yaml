@@ -1,0 +1,42 @@
+# The baggage-claim carousel jammed (4x2): baggage-carousel seized mid-turn, two plates buckled up
+# out of the loop where the bags piled into the east bend, a heap of suitcases and a burst-open case
+# spilling clothes, one bag fallen off the front. Same cells and collider; the bags are walked over.
+name: baggage-carousel-jammed
+description: The oval baggage carousel jammed, plates buckled up at the east bend under a pile-up of suitcases, one burst open.
+cells: [4, 2]
+collider: instances
+render: {margin: 1, depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  plate:  {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7]}
+  case1:  {ramp: lab-suitcase-tan, bands: [-0.3, 0.2, 0.7]}
+  case2:  {ramp: motel-luggage, bands: [-0.3, 0.2, 0.7]}
+  trunk:  {ramp: lab-trunk, bands: [-0.3, 0.2, 0.7]}
+  duffel: {ramp: military-flag-navy, bands: [-0.3, 0.2, 0.7]}
+  lining: {ramp: oil_slick, bands: [0.9, 0.95, 0.99], priority: 2}
+  cloth:  {ramp: church-linen, bands: [-0.3, 0.1, 0.55]}
+  cloth2: {ramp: clinic-seat, bands: [-0.3, 0.2, 0.7]}
+
+instances:
+  - include: baggage-carousel.object.yaml
+    foot: [32, 30]
+  - foot: [32, 30]
+    box: null
+    shadow: null
+    groups: {bags: {k: 0.0}}
+    parts:
+      # buckled plates
+      - {group: bags, mat: plate, rot: [35, 20, 0], box: {c: [1.2, 0.3, 0.38], half: [0.16, 0.2, 0.02]}}
+      - {group: bags, mat: plate, rot: [-25, 50, 0], box: {c: [1.55, 0.5, 0.36], half: [0.15, 0.18, 0.02]}}
+      # the pile-up in the east bend
+      - {group: bags, mat: case1, rot: [0, 25, 0], box: {c: [1.4, 0.8, 0.39], half: [0.22, 0.14, 0.08], radius: 0.025}}
+      - {group: bags, mat: case2, rot: [20, -15, 0], box: {c: [1.35, 0.72, 0.55], half: [0.2, 0.13, 0.08], radius: 0.025}}
+      - {group: bags, mat: trunk, rot: [0, 60, 0], box: {c: [1.6, 1.1, 0.41], half: [0.2, 0.14, 0.1], radius: 0.02}}
+      - {group: bags, mat: duffel, cone: {a: [0.85, 0.3, 0.4], b: [1.1, 0.5, 0.48], r1: 0.08, r2: 0.08}}
+      # a case burst open on the front straight, clothes spilling
+      - {group: bags, mat: case2, rot: [0, -8, 0], box: {c: [0.1, 0.32, 0.33], half: [0.22, 0.15, 0.03], radius: 0.01}, regions: [{where: "(z > 0.345) & (abs(x - 0.1) < 0.19)", mat: lining}]}
+      - {group: bags, mat: cloth, rot: [0, 30, 0], box: {c: [0.05, 0.3, 0.37], half: [0.1, 0.06, 0.015], radius: 0.01}}
+      - {group: bags, mat: cloth2, rot: [0, -40, 0], box: {c: [0.38, 0.22, 0.34], half: [0.09, 0.05, 0.015], radius: 0.01}}
+      # one bag fallen off the front onto the floor
+      - {group: bags, mat: case1, rot: [0, 70, 80], box: {c: [-1.0, 0.12, 0.13], half: [0.2, 0.08, 0.12], radius: 0.025}}
+      - {group: bags, mat: case1, rot: [0, -10, 0], box: {c: [-0.9, 1.35, 0.37], half: [0.2, 0.12, 0.07], radius: 0.025}}

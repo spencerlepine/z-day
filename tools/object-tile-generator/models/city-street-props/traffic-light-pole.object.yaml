@@ -1,0 +1,42 @@
+# City traffic signal on a pedestal pole, 1x3 cells (the medium-tree footprint): a cast base, a
+# galvanized pole, a mustard three-lens signal head facing south (dead red / amber / green lenses
+# under black visors) and a second head turned east, a pedestrian push-button box. The grid is dead.
+# Base model: the bent and knocked-down variants include it.
+name: city-traffic-light-pole
+description: A dead city traffic signal on its pole, mustard signal heads, lenses dark.
+cells: [1, 3]
+foot: [8, 45]
+box: [6, 4]
+shadow: {rx: 4.5, ry: 2}
+seed: 11
+render: {depth_jump: 0.2, ao: {strength: 0.8, threshold: 0.3}}
+materials:
+  pole:  {ramp: payphone-steel, bands: [-0.35, 0.05, 0.55]}
+  base:  {ramp: lamp_post_iron, bands: [-0.35, 0.05, 0.55]}
+  head:  {ramp: city_signal_housing, bands: [-0.35, 0.05, 0.55]}
+  visor: {ramp: train-bogie, bands: [-0.3, 0.2, 0.7], priority: 2}
+  red:   {ramp: roadside-neon-dead-red, bands: [-0.3, 0.2, 0.7], priority: 3}
+  amber: {ramp: lamp_post_glass, bands: [-0.3, 0.2, 0.7], priority: 3}
+  green: {ramp: train-lens-green, bands: [-0.3, 0.2, 0.7], priority: 3}
+groups:
+  pole: {k: 0.02}
+  head: {k: 0.0, join: 0.0}
+  lens: {k: 0.0, join: 0.0}
+parts:
+  - {group: pole, mat: base, box: {c: [0, 0, 0.1], half: [0.15, 0.15, 0.1], radius: 0.02}}
+  - {group: pole, mat: pole, cone: {a: [0, 0, 0.18], b: [0, 0, 2.3], r1: 0.075, r2: 0.065}}
+  - {group: pole, mat: head, box: {c: [0, -0.1, 1.05], half: [0.06, 0.04, 0.08]}}
+  # south head
+  - {group: head, mat: head, box: {c: [0, -0.12, 2.38], half: [0.16, 0.1, 0.43], radius: 0.03}}
+  - {group: lens, mat: red,   ellipsoid: {c: [0, -0.22, 2.64], r: [0.1, 0.035, 0.1]}}
+  - {group: lens, mat: amber, ellipsoid: {c: [0, -0.22, 2.38], r: [0.1, 0.035, 0.1]}}
+  - {group: lens, mat: green, ellipsoid: {c: [0, -0.22, 2.12], r: [0.1, 0.035, 0.1]}}
+  - {group: lens, mat: visor, box: {c: [0, -0.26, 2.75], half: [0.11, 0.05, 0.02]}}
+  - {group: lens, mat: visor, box: {c: [0, -0.26, 2.49], half: [0.11, 0.05, 0.02]}}
+  - {group: lens, mat: visor, box: {c: [0, -0.26, 2.23], half: [0.11, 0.05, 0.02]}}
+  # east head, seen side-on
+  - {group: head, mat: head, box: {c: [0.16, 0.08, 2.38], half: [0.08, 0.14, 0.4], radius: 0.03}}
+  - {group: lens, mat: visor, box: {c: [0.25, 0.08, 2.62], half: [0.03, 0.1, 0.02]}}
+  - {group: lens, mat: visor, box: {c: [0.25, 0.08, 2.36], half: [0.03, 0.1, 0.02]}}
+  - {group: lens, mat: visor, box: {c: [0.25, 0.08, 2.1], half: [0.03, 0.1, 0.02]}}
+  - {group: head, mat: pole, ellipsoid: {c: [0, 0, 2.84], r: [0.07, 0.07, 0.05]}}

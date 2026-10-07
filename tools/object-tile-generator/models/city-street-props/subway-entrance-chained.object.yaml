@@ -1,0 +1,63 @@
+# The subway entrance (subway-entrance) sealed: a chain slung across the open south mouth between
+# the end posts, two plywood sheets laid over the well. Otherwise as subway-entrance, 2x2 cells: a railed concrete stairwell sinking north into darkness (the
+# generator draws nothing below the ground, so the well is a dark floor with the top step nosings
+# fading into it), green-painted iron railings on the west, east and north sides, open to the south,
+# a dead globe lamp on the north-east post and a blank green line sign on the north rail. Visual only:
+# no level link. Blocks its footprint.
+name: city-subway-entrance-chained
+description: A subway stairwell chained shut across its mouth, plywood sheets laid over the dark well.
+cells: [2, 2]
+foot: [16, 30]
+box: [30, 26]
+shadow: null
+seed: 81
+render: {depth_jump: 0.15, ao: {strength: 0.8, threshold: 0.3}}
+materials:
+  curb:  {ramp: jersey_barrier_concrete, bands: [-0.35, 0.05, 0.55]}
+  hole:  {ramp: oil_slick, bands: [9, 9, 9], priority: 2}
+  t0:    {ramp: jersey_barrier_concrete, bands: [-0.3, 0.2, 0.7], priority: 2.5}
+  t1:    {ramp: jersey_barrier_concrete, bands: [0.0, 0.5, 0.95], priority: 2.5}
+  t2:    {ramp: jersey_barrier_concrete, bands: [0.0, 0.95, 0.96], priority: 2.5}
+  t3:    {ramp: stone_dark, bands: [0.95, 0.96, 0.97], priority: 2.5}
+  rail:  {ramp: lamp_post_iron, bands: [-0.35, 0.05, 0.55]}
+  globe: {ramp: lamp_post_glass, bands: [-0.3, 0.2, 0.7], priority: 3}
+  sign:  {ramp: city_bus_teal, bands: [-0.3, 0.2, 0.7], priority: 2}
+  white: {ramp: ambulance-paint, bands: [-0.3, 0.2, 0.7], priority: 3}
+  ply:   {ramp: garage-plywood, bands: [-0.3, 0.2, 0.7], priority: 3}
+  chain: {ramp: cabin-iron, bands: [-0.3, 0.2, 0.7], priority: 3}
+groups:
+  well: {k: 0.0}
+  steps: {k: 0.0, join: 0.0}
+  rail: {k: 0.015, join: 0.0}
+  board: {k: 0.0, join: 0.0}
+  lamp: {k: 0.0, join: 0.0}
+parts:
+  # the concrete curb round the well, the dark well inside it
+  - {group: well, mat: curb, box: {c: [-0.8, 0.74, 0.05], half: [0.1, 0.72, 0.05], radius: 0.01}}
+  - {group: well, mat: curb, box: {c: [0.8, 0.74, 0.05], half: [0.1, 0.72, 0.05], radius: 0.01}}
+  - {group: well, mat: curb, box: {c: [0, 1.42, 0.05], half: [0.9, 0.06, 0.05], radius: 0.01}}
+  - {group: steps, mat: hole, box: {c: [0, 0.7, 0.01], half: [0.7, 0.7, 0.01]}}
+  - {group: steps, mat: t0, box: {c: [0, 0.06, 0.026], half: [0.7, 0.06, 0.004]}}
+  - {group: steps, mat: t1, box: {c: [0, 0.26, 0.026], half: [0.7, 0.06, 0.004]}}
+  - {group: steps, mat: t2, box: {c: [0, 0.46, 0.026], half: [0.7, 0.06, 0.004]}}
+  - {group: steps, mat: t3, box: {c: [0, 0.66, 0.026], half: [0.7, 0.06, 0.004]}}
+  # railings: posts and two rails on three sides
+  - {group: rail, mat: rail, cone: {a: [-0.82, 0.05, 0.08], b: [-0.82, 0.05, 0.85], r1: 0.045, r2: 0.045}}
+  - {group: rail, mat: rail, cone: {a: [-0.82, 1.42, 0.08], b: [-0.82, 1.42, 0.85], r1: 0.045, r2: 0.045}}
+  - {group: rail, mat: rail, cone: {a: [0.82, 0.05, 0.08], b: [0.82, 0.05, 0.85], r1: 0.045, r2: 0.045}}
+  - {group: rail, mat: rail, cone: {a: [0.82, 1.42, 0.08], b: [0.82, 1.42, 0.92], r1: 0.05, r2: 0.05}}
+  - {group: rail, mat: rail, cone: {a: [-0.82, 0.05, 0.85], b: [-0.82, 1.42, 0.85], r1: 0.04, r2: 0.04}}
+  - {group: rail, mat: rail, cone: {a: [-0.82, 0.05, 0.5], b: [-0.82, 1.42, 0.5], r1: 0.035, r2: 0.035}}
+  - {group: rail, mat: rail, cone: {a: [0.82, 0.05, 0.85], b: [0.82, 1.42, 0.85], r1: 0.04, r2: 0.04}}
+  - {group: rail, mat: rail, cone: {a: [0.82, 0.05, 0.5], b: [0.82, 1.42, 0.5], r1: 0.035, r2: 0.035}}
+  - {group: rail, mat: rail, cone: {a: [-0.82, 1.42, 0.85], b: [0.82, 1.42, 0.85], r1: 0.04, r2: 0.04}}
+  - {group: rail, mat: rail, cone: {a: [-0.82, 1.42, 0.5], b: [0.82, 1.42, 0.5], r1: 0.035, r2: 0.035}}
+  - {group: lamp, mat: sign, box: {c: [-0.1, 1.40, 0.68], half: [0.42, 0.02, 0.13]}}
+  - {group: lamp, mat: white, box: {c: [-0.1, 1.375, 0.68], half: [0.3, 0.008, 0.03]}}
+  - {group: lamp, mat: globe, ellipsoid: {c: [0.82, 1.42, 1.0], r: [0.1, 0.1, 0.1]}}
+  # plywood over the well and a chain across the mouth
+  - {group: board, mat: ply, box: {c: [-0.25, 0.75, 0.1], half: [0.5, 0.62, 0.02]}, rot: [4, 0, 8]}
+  - {group: board, mat: ply, box: {c: [0.35, 0.95, 0.12], half: [0.42, 0.55, 0.02]}, rot: [-3, 0, -6]}
+  - {group: board, mat: chain, cone: {a: [-0.82, 0.05, 0.62], b: [0, 0.03, 0.42], r1: 0.03, r2: 0.03}}
+  - {group: board, mat: chain, cone: {a: [0, 0.03, 0.42], b: [0.82, 0.05, 0.62], r1: 0.03, r2: 0.03}}
+  - {group: board, mat: chain, box: {c: [0, 0.02, 0.38], half: [0.05, 0.03, 0.06]}}

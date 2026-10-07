@@ -1,0 +1,55 @@
+# The baggage-claim carousel (4x2): a flat-plate oval loop, foreshortened by the 35 deg camera, its
+# overlapping rubber-edged steel plates round a stainless centre island with a raised bumper rail,
+# on a dark skirt. Empty. Base for baggage-carousel-luggage and -jammed. Collides on the whole oval.
+name: baggage-carousel
+description: An oval flat-plate baggage-claim carousel round a stainless centre island, empty and stopped.
+cells: [4, 2]
+foot: [32, 30]
+box: [60, 14]
+shadow: {rx: 30, ry: 4, dy: -6}
+seed: 1
+render: {margin: 1, depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  skirt:  {ramp: tank-wreck-char, bands: [-0.3, 0.2, 0.7]}
+  plate:  {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7]}
+  seam:   {ramp: tire-single-rubber, bands: [-0.3, 0.2, 0.7], priority: 2}
+  island: {ramp: payphone-steel, bands: [-0.1, 0.4, 0.8]}
+  rail:   {ramp: tire-single-rubber, bands: [-0.3, 0.2, 0.7], priority: 2}
+  cap:    {ramp: ap-airline-teal, bands: [-0.3, 0.15, 0.6], priority: 2}
+
+groups:
+  base: {k: 0.0}
+  plates: {k: 0.0, join: 0.0}
+  island: {k: 0.0, join: 0.0}
+
+parts:
+  # a stadium: a straight middle and a round end each side; each end a disc (a tall capsule-cornered
+  # box squashed flat, so its rim is near-vertical instead of a pillow)
+  - {group: base, mat: skirt, box: {c: [0, 0.8, 0.13], half: [1.08, 0.7, 0.13]}}
+  - {group: base, mat: skirt, box: {c: [-1.08, 0.8, 0.13], half: [0.7, 0.7, 2.8], radius: 0.7}, squash: {scale: [1, 1, 0.04643], center: [-1.08, 0.8, 0.13]}}
+  - {group: base, mat: skirt, box: {c: [1.08, 0.8, 0.13], half: [0.7, 0.7, 2.8], radius: 0.7}, squash: {scale: [1, 1, 0.04643], center: [1.08, 0.8, 0.13]}}
+  - group: plates
+    mat: plate
+    box: {c: [0, 0.8, 0.285], half: [1.1, 0.74, 0.025]}
+    regions:
+      - {where: "abs(((x + 20.0) % 0.28) - 0.14) < 0.022", mat: seam}
+  - group: plates
+    mat: plate
+    box: {c: [-1.1, 0.8, 0.285], half: [0.74, 0.74, 2.96], radius: 0.74}
+    squash: {scale: [1, 1, 0.00845], center: [-1.1, 0.8, 0.285]}
+    regions:
+      - {where: "abs(((np.arctan2(y - 0.8, x + 1.1) + 20.0) % 0.35) - 0.175) < 0.03", mat: seam}
+  - group: plates
+    mat: plate
+    box: {c: [1.1, 0.8, 0.285], half: [0.74, 0.74, 2.96], radius: 0.74}
+    squash: {scale: [1, 1, 0.00845], center: [1.1, 0.8, 0.285]}
+    regions:
+      - {where: "abs(((np.arctan2(y - 0.8, x - 1.1) + 20.0) % 0.35) - 0.175) < 0.03", mat: seam}
+  - {group: island, mat: rail, box: {c: [0, 0.8, 0.34], half: [1.0, 0.34, 0.03]}}
+  - {group: island, mat: rail, box: {c: [-1.0, 0.8, 0.34], half: [0.34, 0.34, 1.36], radius: 0.34}, squash: {scale: [1, 1, 0.02206], center: [-1.0, 0.8, 0.34]}}
+  - {group: island, mat: rail, box: {c: [1.0, 0.8, 0.34], half: [0.34, 0.34, 1.36], radius: 0.34}, squash: {scale: [1, 1, 0.02206], center: [1.0, 0.8, 0.34]}}
+  - {group: island, mat: island, box: {c: [0, 0.8, 0.4], half: [1.0, 0.29, 0.03]}}
+  - {group: island, mat: island, box: {c: [-1.0, 0.8, 0.4], half: [0.29, 0.29, 1.16], radius: 0.29}, squash: {scale: [1, 1, 0.02586], center: [-1.0, 0.8, 0.4]}}
+  - {group: island, mat: island, box: {c: [1.0, 0.8, 0.4], half: [0.29, 0.29, 1.16], radius: 0.29}, squash: {scale: [1, 1, 0.02586], center: [1.0, 0.8, 0.4]}}
+  - {group: island, mat: cap, box: {c: [0, 0.8, 0.44], half: [1.0, 0.06, 0.012]}}

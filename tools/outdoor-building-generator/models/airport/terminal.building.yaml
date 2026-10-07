@@ -1,0 +1,91 @@
+# Airport family: the passenger terminal, 13x6 h2, a stepped '60s plan. Centre: the departures hall, a barrel
+# vault (ridge y) whose arched south end is one tall glass curtain wall (mullions, a transom), verdigris
+# standing-seam roof with a ridge vent. In front of it a low glass entrance vestibule (the real door). West:
+# the one-storey baggage wing in buff precast panels with a ribbon of windows. East: the glazed rotunda
+# (a `footprint` block drawn as `prism` drums): a glass drum, a cornice ring and a stepped precast upper drum.
+name: airport-terminal
+description: Airport terminal, 13x6 h2, arched glass-fronted barrel-vault hall, glass entrance vestibule, one-storey baggage wing, glazed stepped rotunda at the east end.
+blocks:
+- {rect: [3, 1, 10, 6], materials: {wall: af_curtain, roof: af_vault_roof, trim: af_tower_trim}, roof: {type: barrel, ridge: y, rise: 20, facets: 12, overhang: 2, fascia: 2}}
+- {rect: [0, 1, 3, 5], h: 1}
+- {rect: [10, 0, 13, 4], kind: footprint}
+- {rect: [5, 0, 8, 2], h: 1, materials: {wall: af_curtain, trim: af_tower_trim, door: door_glass}}
+heights: [2]
+entry: enter
+seed: 3312
+materials: {wall: af_panel, roof: roof_gravel, trim: trim_concrete, door: door_glass}
+roof: {type: flat, fascia: 3, parapet: 2, rim: 2, storey_band: 1}
+door: {block: 3, x: 19, w: 10, h: 12}
+parts:
+# --- hall: mullions down the arched glass end (block-local; the end wall stands at y 0)
+- {block: 0, box: [9.5, -2, 0, 10.5, 2, 60], mat: af_tower_trim, decal: true, tag: mullion}
+- {block: 0, box: [19.5, -2, 0, 20.5, 2, 60], mat: af_tower_trim, decal: true, tag: mullion}
+- {block: 0, box: [29.5, -2, 0, 30.5, 2, 60], mat: af_tower_trim, decal: true, tag: mullion}
+- {block: 0, box: [39.5, -2, 0, 40.5, 2, 60], mat: af_tower_trim, decal: true, tag: mullion}
+- {block: 0, box: [47.5, -2, 0, 48.5, 2, 60], mat: af_tower_trim, decal: true, tag: mullion}
+- {block: 0, box: [55.5, -2, 0, 56.5, 2, 60], mat: af_tower_trim, decal: true, tag: mullion}
+- {block: 0, box: [63.5, -2, 0, 64.5, 2, 60], mat: af_tower_trim, decal: true, tag: mullion}
+- {block: 0, box: [71.5, -2, 0, 72.5, 2, 60], mat: af_tower_trim, decal: true, tag: mullion}
+- {block: 0, box: [81.5, -2, 0, 82.5, 2, 60], mat: af_tower_trim, decal: true, tag: mullion}
+- {block: 0, box: [91.5, -2, 0, 92.5, 2, 60], mat: af_tower_trim, decal: true, tag: mullion}
+- {block: 0, box: [101.5, -2, 0, 102.5, 2, 60], mat: af_tower_trim, decal: true, tag: mullion}
+- {block: 0, box: [13.5, 78, 0, 14.5, 82, 60], mat: af_tower_trim, decal: true, tag: mullion-north}
+- {block: 0, box: [27.5, 78, 0, 28.5, 82, 60], mat: af_tower_trim, decal: true, tag: mullion-north}
+- {block: 0, box: [41.5, 78, 0, 42.5, 82, 60], mat: af_tower_trim, decal: true, tag: mullion-north}
+- {block: 0, box: [55.5, 78, 0, 56.5, 82, 60], mat: af_tower_trim, decal: true, tag: mullion-north}
+- {block: 0, box: [69.5, 78, 0, 70.5, 82, 60], mat: af_tower_trim, decal: true, tag: mullion-north}
+- {block: 0, box: [83.5, 78, 0, 84.5, 82, 60], mat: af_tower_trim, decal: true, tag: mullion-north}
+- {block: 0, box: [97.5, 78, 0, 98.5, 82, 60], mat: af_tower_trim, decal: true, tag: mullion-north}
+- {block: 0, box: [0, -2, 24, 112, 2, 25], mat: af_tower_trim, decal: true, tag: transom}
+- {block: 0, box: [0, -2, 0, 112, 2, 3], mat: af_panel_teal, decal: true, tag: kick-band}
+- {block: 0, box: [52, 8, top-2, 60, 74, top+2], mat: trim_galv, tag: ridge-vent}
+# --- vestibule: mullions either side of the doors, a teal fascia
+- {block: 3, box: [9.5, -2, 0, 10.5, 2, 14], mat: af_tower_trim, decal: true, tag: mullion}
+- {block: 3, box: [37.5, -2, 0, 38.5, 2, 14], mat: af_tower_trim, decal: true, tag: mullion}
+- {block: 3, box: [-1, -2, 13, 49, 2, 16], mat: af_panel_teal, decal: true, tag: fascia}
+# --- baggage wing: teal spandrel band under the windows
+- {block: 1, box: [-1, -2, 2, 49, 2, 4], mat: af_panel_teal, decal: true, tag: spandrel}
+# --- rotunda: glass drum, cornice, stepped precast upper drum, cap
+- {block: 2, prism: {c: [24, 30], r: 22, z: [0, 26], sides: 16, angle: 11.25, clip: [0, 0, 48, 64]}, mat: af_curtain, tag: rotunda-glass}
+- {block: 2, prism: {c: [24, 30], r: 22.3, z: [0, 3], sides: 16, angle: 11.25}, mat: af_panel_teal, decal: true, tag: rotunda-kick}
+- {block: 2, prism: {c: [24, 30], r: 22.3, z: [13, 14], sides: 16, angle: 11.25}, mat: af_tower_trim, decal: true, tag: rotunda-transom}
+- {block: 2, box: [9.5, -4, 0, 10.5, 20, 26], mat: af_tower_trim, decal: true, tag: rotunda-mullion}
+- {block: 2, box: [17.5, -4, 0, 18.5, 20, 26], mat: af_tower_trim, decal: true, tag: rotunda-mullion}
+- {block: 2, box: [23.5, -4, 0, 24.5, 20, 26], mat: af_tower_trim, decal: true, tag: rotunda-mullion}
+- {block: 2, box: [29.5, -4, 0, 30.5, 20, 26], mat: af_tower_trim, decal: true, tag: rotunda-mullion}
+- {block: 2, box: [37.5, -4, 0, 38.5, 20, 26], mat: af_tower_trim, decal: true, tag: rotunda-mullion}
+- {block: 2, prism: {c: [24, 30], r: 23.5, z: [26, 29], sides: 16, angle: 11.25, clip: [0, 0, 48, 64]}, mat: af_tower_trim, tag: rotunda-cornice}
+- {block: 2, prism: {c: [24, 30], r: 21, z: [29, 30], sides: 16, angle: 11.25}, mat: roof_tar, tag: rotunda-deck}
+- {block: 2, prism: {c: [24, 32], r: 14, z: [29, 40], sides: 16, angle: 11.25}, mat: af_panel, tag: rotunda-drum-2}
+- {block: 2, prism: {c: [24, 32], r: 14.3, z: [36, 38], sides: 16, angle: 11.25}, mat: af_panel_teal, decal: true, tag: drum-band}
+- {block: 2, prism: {c: [24, 32], r: 15.5, z: [40, 42], sides: 16, angle: 11.25}, mat: af_tower_trim, tag: drum-cap}
+- {block: 2, prism: {c: [24, 32], r: 12.5, z: [42, 43], sides: 16, angle: 11.25}, mat: roof_tar, tag: drum-roof}
+- {block: 2, prism: {c: [28, 36], r: 1.2, z: [43, 52], sides: 6}, mat: pipe, tag: flagpole}
+# --- condition art on the glass (the recipes' windows don't reach curtain walls)
+- {block: 0, box: [10.5, -2, 3, 19.5, 2, 24], mat: void, decal: true, tag: pane-out, conditions: [damaged, burnt, collapsed, abandoned-2]}
+- {block: 0, box: [56.5, -2, 3, 65.5, 2, 24], mat: void, decal: true, tag: pane-out, conditions: [burnt, collapsed]}
+- {block: 0, box: [76.5, -2, 25, 85.5, 2, 40], mat: void, decal: true, tag: pane-out, conditions: [damaged, burnt]}
+- {block: 0, box: [30.5, -2, 25, 39.5, 2, 44], mat: glass_shards, decal: true, tag: pane-cracked, conditions: [abandoned-1, damaged]}
+- {block: 0, box: [66.5, -2, 3, 75.5, 2, 24], mat: plywood, decal: true, tag: pane-boarded, conditions: [abandoned-2]}
+- {block: 0, box: [20.5, -2, 3, 29.5, 2, 24], mat: plywood, decal: true, tag: pane-boarded, conditions: [abandoned-2]}
+- {block: 2, prism: {c: [24, 30], r: 22.6, z: [3, 26], sides: 16, angle: 11.25, clip: [10.5, 0, 23.5, 30]}, mat: void, decal: true, tag: drum-out, conditions: [damaged, burnt, collapsed]}
+- {block: 2, prism: {c: [24, 30], r: 22.6, z: [3, 13], sides: 16, angle: 11.25, clip: [30.5, 0, 37.5, 30]}, mat: void, decal: true, tag: drum-out, conditions: [burnt, abandoned-2]}
+- {block: 2, prism: {c: [24, 30], r: 22.6, z: [3, 26], sides: 16, angle: 11.25}, mat: grime, decal: true, tag: drum-grime, conditions: [abandoned, damaged, collapsed]}
+- {block: 2, prism: {c: [24, 30], r: 24, z: [8, 44], sides: 16, angle: 11.25}, mat: soot, decal: true, tag: drum-soot, conditions: [burnt]}
+- {block: 0, box: [-2, -3, 10, 114, 3, 60], mat: soot, decal: true, tag: hall-soot, conditions: [burnt]}
+- {block: 0, box: [-2, -3, 0, 114, 3, 60], mat: grime, decal: true, tag: hall-grime, conditions: [abandoned, damaged, collapsed]}
+features:
+- {type: window, block: 1, wall: south, x: 4, z: 5, w: 12, h: 6, state: intact, conditions: [intact]}
+- {type: window, block: 1, wall: south, x: 4, z: 5, w: 12, h: 6, state: broken, conditions: [abandoned-1, damaged, collapsed]}
+- {type: window, block: 1, wall: south, x: 4, z: 5, w: 12, h: 6, state: boarded, conditions: [abandoned-2]}
+- {type: window, block: 1, wall: south, x: 4, z: 5, w: 12, h: 6, state: empty, conditions: [burnt]}
+- {type: window, block: 1, wall: south, x: 20, z: 5, w: 12, h: 6, state: intact, conditions: [intact, abandoned-1]}
+- {type: window, block: 1, wall: south, x: 20, z: 5, w: 12, h: 6, state: boarded, conditions: [abandoned-2, collapsed]}
+- {type: window, block: 1, wall: south, x: 20, z: 5, w: 12, h: 6, state: broken, conditions: [damaged, burnt]}
+- {type: window, block: 1, wall: south, x: 36, z: 5, w: 9, h: 6, state: intact, conditions: [intact]}
+- {type: window, block: 1, wall: south, x: 36, z: 5, w: 9, h: 6, state: broken, conditions: [abandoned-1, abandoned-2, burnt]}
+- {type: window, block: 1, wall: south, x: 36, z: 5, w: 9, h: 6, state: empty, conditions: [damaged, collapsed]}
+- {type: paint, block: 1, wall: south, text: BAGGAGE, x: 10, z: 12, mat: layer_paint_white}
+- {type: ac_unit, block: 1, x: 6, y: 30, w: 10, d: 8, h: 5}
+- {type: vent_fan, block: 1, x: 28, y: 36}
+- {type: roof_scatter, block: 1, count: 3, seed: 5, conditions: [abandoned, damaged, collapsed]}

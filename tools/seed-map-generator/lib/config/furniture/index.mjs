@@ -12,6 +12,7 @@ import { INDUSTRIAL_FURNITURE } from './industrial.mjs';
 import { INFECTION_FURNITURE } from './infection.mjs';
 import { LAIR_FURNITURE } from './lair.mjs';
 import { HAUNTED_FURNITURE } from './haunted.mjs';
+import { MINES_FURNITURE } from './mines.mjs';
 
 export const furnitureSets = {
   ...RESIDENTIAL_FURNITURE,
@@ -26,4 +27,5 @@ export const furnitureSets = {
   ...INFECTION_FURNITURE,
   ...LAIR_FURNITURE,
   ...HAUNTED_FURNITURE,
+  ...MINES_FURNITURE,
 };

@@ -24,7 +24,8 @@ const HOUSE_KINDS = { house: 'houseInteriors', trailer: 'trailerInteriors', cabi
   'lab-records': 'labRecordsInteriors', 'lab-servers': 'labServersInteriors', 'lab-meeting': 'labMeetingInteriors', 'lab-office': 'labOfficeInteriors',
   'specimen-hall': 'labL3Interiors', vivisection: 'labL3Interiors', 'lab-cold-storage': 'labL3Interiors', 'animal-pens': 'labL3Interiors', 'growing-nursery': 'labL3Interiors',
   'barn-loft': 'barnLoftInteriors', 'control-room': 'controlRoomInteriors', 'fire-dorm': 'fireDormInteriors',
-  ruin: 'ruinInteriors', basement: 'basementInteriors' };
+  ruin: 'ruinInteriors', basement: 'basementInteriors',
+  'mine-office': 'mineSurfaceInteriors', 'mine-assay': 'mineSurfaceInteriors', 'mine-hoist': 'mineSurfaceInteriors', 'mine-change': 'mineSurfaceInteriors' };
 
 /** A rolled house's config block (`CONFIG.houseInteriors`, `CONFIG.trailerInteriors`, `CONFIG.cabinInteriors`). */
 export function houseConfig(house) {

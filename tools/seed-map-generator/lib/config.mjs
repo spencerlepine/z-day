@@ -45,6 +45,8 @@ import {
 import { networks, plateaus, sunkenWater } from './config/terrain.mjs';
 import { hauntedNetworks } from './config/haunted.mjs';
 import { hauntedRoomInteriors, hauntedVestryInteriors } from './config/interiors/haunted.mjs';
+import { minesNetworks } from './config/mines.mjs';
+import { mineSurfaceInteriors } from './config/interiors/mines.mjs';
 import { regionAmbience, interiorAmbience } from './config/ambience.mjs';
 import { infection } from './config/infection.mjs';
 
@@ -115,6 +117,7 @@ export const CONFIG = {
   churchInteriors,
   hauntedRoomInteriors,
   hauntedVestryInteriors,
+  mineSurfaceInteriors,
   mausoleumInteriors,
   basementInteriors,
   cryptInteriors,
@@ -145,7 +148,7 @@ export const CONFIG = {
   bunkers,
   bunkerGroundSearchRadius,
   bunkerTemplates,
-  networks: { ...networks, ...hauntedNetworks },
+  networks: { ...networks, ...hauntedNetworks, ...minesNetworks },
   plateaus,
   sunkenWater,
   regionAmbience,

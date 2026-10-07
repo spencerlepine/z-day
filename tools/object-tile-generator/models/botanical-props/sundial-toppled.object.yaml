@@ -1,0 +1,28 @@
+# sundial pushed over (1x1): the shaft snapped near the base, lying broken on the ground with its cap,
+# the bronze dial plate thrown off a little way. Same foot and collider.
+name: sundial-toppled
+description: A toppled sundial, the shaft snapped off and lying on the ground, the bronze dial thrown off.
+cells: [1, 1]
+foot: [8, 14]
+box: [8, 5]
+shadow: {rx: 6, ry: 2.5, dy: -1}
+seed: 2
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  stone: {ramp: crypt-limestone, bands: [-0.35, 0.05, 0.5]}
+  dark:  {ramp: stone, bands: [-0.2, 0.25, 0.7]}
+  moss:  {ramp: stone-wall-lichen, bands: [-0.2, 0.25, 0.7], priority: 1.5}
+  bronze: {ramp: crypt-verdigris, bands: [-0.2, 0.3, 0.7], priority: 2}
+
+groups:
+  ped: {k: 0.0}
+  fallen: {k: 0.0, join: 0.0}
+  dial: {k: 0.0, join: 0.0}
+
+parts:
+  - {name: base, group: ped, mat: stone, box: {c: [-0.15, 0.3, 0.04], half: [0.18, 0.15, 0.04], radius: 0.01}, regions: [{where: "z < 0.03", mat: dark}]}
+  - {name: stub, group: ped, mat: stone, box: {c: [-0.15, 0.3, 0.12], half: [0.1, 0.08, 0.06], radius: 0.02}, regions: [{where: "z > 0.16", mat: dark}]}
+  - {name: shaft, group: fallen, mat: stone, box: {c: [0.12, 0.12, 0.08], half: [0.2, 0.08, 0.08], radius: 0.02}, rot: [0, -10, 0], regions: [{where: "z > 0.12", mat: moss}]}
+  - {name: cap, group: fallen, mat: stone, box: {c: [0.36, 0.08, 0.1], half: [0.03, 0.12, 0.1], radius: 0.01}, rot: [0, -10, 0]}
+  - {name: plate, group: dial, mat: bronze, cone: {a: [0.2, 0.42, 0.0], b: [0.2, 0.42, 0.02], r1: 0.11, r2: 0.11}, rot: [10, 0, 0]}

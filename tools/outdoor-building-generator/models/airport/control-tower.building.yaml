@@ -1,0 +1,60 @@
+# Airport family: the control tower, 5x5. A one-storey ops base (buff precast panels, a ribbon of windows, the
+# steel door) in front of a tapered octagonal concrete shaft that rises behind it, a catwalk ring, the
+# flared glass cab (12 facets leaning out, mullions), a cap overhang, an antenna mast and the red beacon.
+# Block 1 is a collider-only `footprint` block: the shaft and cab are `prism` parts (bldgen opt-in).
+name: airport-control-tower
+description: Airport control tower, 5x5, tapered octagonal concrete shaft behind a one-storey ops base, flared 12-sided glass cab with catwalk, cap, antenna and red beacon.
+blocks:
+- {rect: [0, 0, 5, 3]}
+- {rect: [1, 3, 4, 5], kind: footprint}
+heights: [1]
+entry: enter
+seed: 3311
+materials: {wall: af_panel, roof: roof_gravel, trim: trim_concrete, door: door_metal}
+roof: {type: flat, fascia: 3, parapet: 2, rim: 2}
+door: {x: 12, w: 9, h: 13}
+parts:
+# --- shaft: an octagon tapering up, the stair-core slit windows on its south faces
+- {block: 1, prism: {c: [24, 12], r: 13, z: [0, 74], sides: 8, angle: 22.5, taper: 0.78}, mat: af_tower_conc, tag: shaft}
+- {block: 1, box: [22, -8, 22, 26, 20, 26], mat: glass, decal: true, tag: shaft-slit}
+- {block: 1, box: [22, -8, 34, 26, 20, 38], mat: glass, decal: true, tag: shaft-slit}
+- {block: 1, box: [22, -8, 46, 26, 20, 50], mat: glass, decal: true, tag: shaft-slit}
+- {block: 1, box: [22, -8, 58, 26, 20, 62], mat: glass, decal: true, tag: shaft-slit}
+# --- catwalk ring and the cab's sill band
+- {block: 1, prism: {c: [24, 12], r: 16, z: [72, 75], sides: 12, angle: 15}, mat: af_tower_trim, tag: catwalk}
+- {block: 1, prism: {c: [24, 12], r: 14.5, z: [75, 78], sides: 12, angle: 15}, mat: af_tower_conc, tag: cab-sill}
+# --- the glass cab, flaring out, mullions every facet, a cap band and roof
+- {block: 1, prism: {c: [24, 12], r: 14.5, z: [78, 97], sides: 12, angle: 15, taper: 1.14}, mat: af_curtain, tag: cab-glass}
+- {block: 1, box: [17.5, -8, 78, 18.5, 30, 97], mat: af_tower_trim, decal: true, tag: mullion}
+- {block: 1, box: [23.5, -8, 78, 24.5, 30, 97], mat: af_tower_trim, decal: true, tag: mullion}
+- {block: 1, box: [29.5, -8, 78, 30.5, 30, 97], mat: af_tower_trim, decal: true, tag: mullion}
+- {block: 1, box: [11.5, -8, 78, 12.5, 30, 97], mat: af_tower_trim, decal: true, tag: mullion}
+- {block: 1, box: [35.5, -8, 78, 36.5, 30, 97], mat: af_tower_trim, decal: true, tag: mullion}
+- {block: 1, prism: {c: [24, 12], r: 17.5, z: [97, 100], sides: 12, angle: 15}, mat: af_tower_trim, tag: cab-cap}
+- {block: 1, prism: {c: [24, 12], r: 14.5, z: [100, 102], sides: 12, angle: 15}, mat: roof_tar, tag: cab-roof}
+# --- antenna mast and beacon
+- {block: 1, prism: {c: [30, 16], r: 1.3, z: [102, 117], sides: 6}, mat: pipe, tag: antenna}
+- {block: 1, prism: {c: [17, 14], r: 2.4, z: [102, 106], sides: 8}, mat: equipment, tag: anemometer-box}
+- {block: 1, prism: {c: [17, 14], r: 0.9, z: [106, 111], sides: 6}, mat: pipe, tag: anemometer}
+- {block: 1, prism: {c: [30, 16], r: 2.2, z: [117, 120], sides: 8}, mat: af_red, tag: beacon}
+# --- condition art on the tower (the recipes only reach the ops base)
+- {block: 1, prism: {c: [24, 12], r: 14.8, z: [78, 97], sides: 12, angle: 15, taper: 1.14, clip: [6, -10, 20, 40]}, mat: void, decal: true, tag: cab-broken, conditions: [damaged, burnt, collapsed, abandoned-2]}
+- {block: 1, prism: {c: [24, 12], r: 14.8, z: [78, 97], sides: 12, angle: 15, taper: 1.14, clip: [27, -10, 34, 40]}, mat: void, decal: true, tag: cab-broken, conditions: [burnt, collapsed]}
+- {block: 1, prism: {c: [24, 12], r: 14.8, z: [80, 97], sides: 12, angle: 15, taper: 1.14, clip: [6, -10, 14, 40]}, mat: glass_shards, decal: true, tag: cab-shards, conditions: [abandoned-1]}
+- {block: 1, prism: {c: [24, 12], r: 14, z: [0, 74], sides: 8, angle: 22.5, taper: 0.78}, mat: grime, decal: true, tag: shaft-grime, conditions: [abandoned, damaged, collapsed]}
+- {block: 1, prism: {c: [24, 12], r: 14, z: [30, 74], sides: 8, angle: 22.5, taper: 0.78}, mat: soot, decal: true, tag: shaft-soot, conditions: [burnt]}
+- {block: 1, prism: {c: [24, 12], r: 19.5, z: [74, 104], sides: 12, angle: 15}, mat: char, decal: true, tag: cab-char, conditions: [burnt]}
+- {block: 1, box: [26, -10, 99, 44, 34, 104], mat: void, subtract: true, tag: cap-torn, conditions: [collapsed]}
+features:
+- {type: window, wall: south, x: 30, z: 5, w: 10, h: 6, state: intact, conditions: [intact]}
+- {type: window, wall: south, x: 30, z: 5, w: 10, h: 6, state: broken, conditions: [abandoned-1, damaged, collapsed]}
+- {type: window, wall: south, x: 30, z: 5, w: 10, h: 6, state: boarded, conditions: [abandoned-2]}
+- {type: window, wall: south, x: 30, z: 5, w: 10, h: 6, state: empty, conditions: [burnt]}
+- {type: window, wall: south, x: 46, z: 5, w: 10, h: 6, state: intact, conditions: [intact, abandoned-1]}
+- {type: window, wall: south, x: 46, z: 5, w: 10, h: 6, state: boarded, conditions: [abandoned-2, collapsed]}
+- {type: window, wall: south, x: 46, z: 5, w: 10, h: 6, state: broken, conditions: [damaged, burnt]}
+- {type: window, wall: south, x: 62, z: 5, w: 10, h: 6, state: intact, conditions: [intact]}
+- {type: window, wall: south, x: 62, z: 5, w: 10, h: 6, state: broken, conditions: [abandoned-1, abandoned-2, burnt]}
+- {type: window, wall: south, x: 62, z: 5, w: 10, h: 6, state: empty, conditions: [damaged, collapsed]}
+- {type: ac_unit, x: 58, y: 8, w: 10, d: 8, h: 5}
+- {type: vent_pipe, x: 8, y: 28, h: 4}

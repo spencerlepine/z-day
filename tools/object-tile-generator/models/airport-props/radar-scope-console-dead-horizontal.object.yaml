@@ -1,0 +1,13 @@
+# The radar scope console dead (2x1): radar-scope-console-horizontal with the power gone, the scope a
+# dark grey-green disc of dusty glass. Same cells and collider.
+name: radar-scope-console-dead-horizontal
+description: A free-standing radar scope console with the power gone, its big round scope dead dark glass.
+cells: [2, 1]
+collider: instances
+render: {margin: 1, depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+materials:
+  dead: {ramp: house-screen, bands: [-0.5, 0.0, 0.5], priority: 3}
+instances:
+  - include: radar-scope-console-horizontal.object.yaml
+    foot: [16, 15]
+    remat: {glow: dead, sweep: dead}

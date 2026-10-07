@@ -1,0 +1,72 @@
+# Milk crates (1x1): three plastic dairy crates stacked askew, red and blue, two milk jugs in the top one.
+# Collides on its footprint.
+name: milk-crate-stack
+description: A stack of three plastic milk crates, two milk jugs in the top one.
+cells: [1, 1]
+foot: [8, 15]
+box: [12, 6]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 1
+render:
+  margin: 1
+  depth_jump: 0.2
+  inner_lines: selout
+  ao: {strength: 0.6, threshold: 0.3}
+materials:
+  crate:
+    ramp: fire-hydrant-red
+    bands: &id001 [-0.3, 0.2, 0.7]
+  crate2:
+    ramp: cellar-jug-blue
+    bands: *id001
+  kick:
+    ramp: trash-can-bag
+    bands: *id001
+    priority: 2
+  white:
+    ramp: house-enamel
+    bands: *id001
+groups:
+  c0: {k: 0.0}
+  c1: {k: 0.0, join: 0.0}
+  c2: {k: 0.0, join: 0.0}
+  c3: {k: 0.0, join: 0.0}
+parts:
+- group: c0
+  mat: crate
+  box:
+    c: [0.0, 0.3, 0.11]
+    half: [0.28, 0.2, 0.11]
+    radius: 0.01
+  regions:
+  - {where: (abs(((x + 10) % 0.12) - 0.06) < 0.02) & (z > 0.04) & (z < 0.17) & (y < 0.12), mat: kick}
+- group: c1
+  mat: crate2
+  box:
+    c: [0.02, 0.3, 0.33]
+    half: [0.28, 0.2, 0.11]
+    radius: 0.01
+  regions:
+  - {where: (abs(((x + 10) % 0.12) - 0.06) < 0.02) & (z > 0.26) & (z < 0.39) & (y < 0.12), mat: kick}
+- group: c2
+  mat: crate
+  box:
+    c: [-0.03, 0.3, 0.55]
+    half: [0.28, 0.2, 0.11]
+    radius: 0.01
+  regions:
+  - {where: (abs(((x + 10) % 0.12) - 0.06) < 0.02) & (z > 0.48) & (z < 0.61) & (y < 0.12), mat: kick}
+- group: c3
+  mat: white
+  cone:
+    a: [-0.13, 0.3, 0.6]
+    b: [-0.13, 0.3, 0.72]
+    r1: 0.07
+    r2: 0.06
+- group: c3
+  mat: white
+  cone:
+    a: [0.13, 0.3, 0.6]
+    b: [0.13, 0.3, 0.72]
+    r1: 0.07
+    r2: 0.06

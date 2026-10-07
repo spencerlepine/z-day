@@ -484,14 +484,16 @@ export function placeBuildings(structureLayer, width, height, occupancy, interio
 
   for (let b = 0; b < count; b++) {
     // A sheet building where the area type's `art` rolls one. No `art`, no roll: the template only.
-    let sheet = b < landmarks.length ? landmarks[b] : art ? weightedKey(art, Object.keys(art), rng()) : TEMPLATE_ART;
+    // A landmark `{ sheet, models }` rolls its own models (the mines' headframe).
+    const landmark = b < landmarks.length && typeof landmarks[b] === 'object' ? landmarks[b] : null;
+    let sheet = landmark ? landmark.sheet : b < landmarks.length ? landmarks[b] : art ? weightedKey(art, Object.keys(art), rng()) : TEMPLATE_ART;
     // A capped sheet already placed re-rolls among the rest (no extra rng until a cap is reached).
     if (b >= landmarks.length && sheet !== TEMPLATE_ART && capped(sheet)) sheet = weightedKey(art, Object.keys(art).filter((k) => !capped(k)), rng()) ?? TEMPLATE_ART;
     if (sheet !== TEMPLATE_ART) {
       const companionDoors = [];
       const front = Boolean(street) && b >= landmarks.length && (!street.sheets || street.sheets.has(sheet));
       const door = placeSheetBuilding(structureLayer, width, height, occupancy, interior, plan, sheet, placedRects, sheets, null, lots[b], shore, companionDoors, roads,
-        street && { cells: street.cells, front });
+        street && { cells: street.cells, front }, landmark?.models);
       if (door !== undefined) { sheets.add(sheet); placedPerSheet[sheet] = (placedPerSheet[sheet] ?? 0) + 1; }
       if (door) doorCells.push(door);
       // An enterable companion's door after its anchor's, so the anchor keeps first call on the chunk's interiors.
@@ -626,10 +628,12 @@ export function buildingSheet(name) {
  * `streetSpots` finds, picked with one draw, or a random spot when there is none. Its door cell carries the
  * `walk` from the door down to the road, which `attachBuildingInteriors` lays in place of the door apron.
  */
-export function placeSheetBuilding(structureLayer, width, height, occupancy, interior, plan, sheetName, placedRects, sheets, near = null, at = null, shore = null, doors = null, roads = null, street = null) {
+export function placeSheetBuilding(structureLayer, width, height, occupancy, interior, plan, sheetName, placedRects, sheets, near = null, at = null, shore = null, doors = null, roads = null, street = null, modelWeights = null) {
   // A district's block (`lib/districts.mjs`) stands its buildings closer: its sub-interior names the spacing.
   const spacing = interior.spacing ?? CONFIG.buildings.spacing;
-  const { models, facings, heights, conditions, companions, anchor, layers } = CONFIG.buildings.sheets[sheetName];
+  const { models: sheetModels, facings, heights, conditions, companions, anchor, layers } = CONFIG.buildings.sheets[sheetName];
+  // `modelWeights`: a `{ sheet, models }` landmark's own (`rooms[].landmarks`).
+  const models = modelWeights ?? sheetModels;
   const sheet = buildingSheet(sheetName);
   // `layers`: the overflow sheet a full sheet's layer variants (fortified) were packed into; looked up second.
   const overflow = layers ? buildingSheet(layers) : null;
@@ -724,10 +728,15 @@ export function placeSheetBuilding(structureLayer, width, height, occupancy, int
     placedRects.push({ x: bx + foot.x0, y: by + foot.y0, side: foot.x1 - foot.x0, depth: foot.y1 - foot.y0, sheet: sheetName, ...(streetside?.length ? { street: true } : {}) });
     if (!doorAt) return null;
     const { closed, open, highlight } = object.door.frames;
-    const { interiorKind: sheetKind, interiorKinds, heightKinds, interiorNetwork } = CONFIG.buildings.sheets[sheetName];
+    const { interiorKind: sheetKind, interiorKinds, heightKinds, interiorNetwork: sheetNetwork, interiorNetworks } = CONFIG.buildings.sheets[sheetName];
     // `heightKinds` (storeys -> house kind): a two-storey home's door leads into the two-story house.
     const interiorKind = interiorKinds?.[model] ?? heightKinds?.[/-h(\d+)-/.exec(name)?.[1]] ?? sheetKind;
-    return { ...doorAt, sealGid, sheet: sheetName, sprites: { intact: closed, damaged: open, highlight }, ...(interiorKind ? { interiorKind } : {}), ...(interiorNetwork ? { interiorNetwork } : {}), ...(walk ? { walk } : {}) };
+    // `interiorNetworks` (model -> { network, exitType, shared }): that model's door straight into a network level (the
+    // mines' headframe cage into L3), joined with every other way into it (`shared`, `joinSharedLevels`).
+    const net = interiorNetworks?.[model];
+    const interiorNetwork = net?.network ?? sheetNetwork;
+    return { ...doorAt, sealGid, sheet: sheetName, sprites: { intact: closed, damaged: open, highlight }, ...(interiorKind && !net ? { interiorKind } : {}), ...(interiorNetwork ? { interiorNetwork } : {}),
+      ...(net?.exitType ? { interiorExit: net.exitType } : {}), ...(net?.shared ? { interiorShared: net.shared } : {}), ...(net?.name ? { interiorName: net.name } : {}), ...(walk ? { walk } : {}) };
   }
   return undefined;
 }

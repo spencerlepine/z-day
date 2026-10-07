@@ -49,8 +49,10 @@ def _num(v, env):
 
 
 def block_heights(model, height):
-    """Each block's wall height in tiles: `h` is an expression in the model height `h`, clamped 1..3."""
-    return [int(min(3, max(1, _num(b.get("h", "h"), {"h": height})))) for b in model["blocks"]]
+    """Each block's wall height in tiles: `h` is an expression in the model height `h`, clamped 1..3
+    (1..`max_height` for a model that opts into taller blocks)."""
+    top = int(model.get("max_height", 3))
+    return [int(min(top, max(1, _num(b.get("h", "h"), {"h": height})))) for b in model["blocks"]]
 
 
 def _erode(mask, r):
@@ -205,6 +207,31 @@ def _layer(f, k, model, shell, flat, hidden, blocks, wall_rects, wall_tops, deck
     return S, Dc
 
 
+def _prism(spec, env, origin, mat, subtract, tag):
+    """An n-sided prism standing on the ground plan (block-local px): `c` [cx, cy], `r` (or [rx, ry],
+    an elliptical one), `z` [z0, z1], `sides` (16), `taper` (the top's radius over the bottom's, 1; < 1
+    a tapering shaft, > 1 a flaring glass cab), `angle` (deg, 0 = a flat face square to the south),
+    `clip` [x0, y0, x1, y1] (cut to that plan rect: a half drum against a wall). Expressions as `box`."""
+    cx, cy = (_num(v, env) for v in spec["c"])
+    cx, cy = cx + origin[0], cy + origin[1]
+    r = spec["r"]
+    rx, ry = (_num(r[0], env), _num(r[1], env)) if isinstance(r, (list, tuple)) else (_num(r, env),) * 2
+    z0, z1 = (_num(v, env) for v in spec["z"])
+    n, t = int(spec.get("sides", 16)), float(spec.get("taper", 1.0))
+    a0 = np.radians(float(spec.get("angle", 0))) - np.pi / 2
+    g = (t - 1) / (z1 - z0)
+    P = []
+    for k in range(n):
+        ux, uy = np.cos(a0 + 2 * np.pi * k / n), np.sin(a0 + 2 * np.pi * k / n)
+        P.append((ux / rx, uy / ry, -g, ux * cx / rx + uy * cy / ry + 1 - g * z0))
+    P += [(0, 0, -1, -z0), (0, 0, 1, z1)]
+    if spec.get("clip"):
+        x0, y0, x1, y1 = (_num(v, env) for v in spec["clip"])
+        P += [(-1, 0, 0, -(x0 + origin[0])), (1, 0, 0, x1 + origin[0]),
+              (0, -1, 0, -(y0 + origin[1])), (0, 1, 0, y1 + origin[1])]
+    return Solid(P, mat, subtract, tag)
+
+
 def local_solids(model, height, facing="S", condition=None):
     """The south-facing model's solids and decals, px, and each block's rect and height (px)."""
     W, D = model["footprint"][0] * TILE, model["footprint"][1] * TILE
@@ -213,7 +240,8 @@ def local_solids(model, height, facing="S", condition=None):
     hs = block_heights(model, height)
     blocks = [(tuple(int(v * TILE) for v in b["rect"]), h * TILE) for b, h in zip(model["blocks"], hs)]
     bmats = [{**mats, **b.get("materials", {})} for b in model["blocks"]]
-    porch = [b.get("kind") in ("porch", "canopy") for b in model["blocks"]]
+    # `kind: footprint` (opt-in): a collider-only block, nothing drawn; its parts (a `prism` drum) are the building
+    porch = [b.get("kind") in ("porch", "canopy", "footprint") for b in model["blocks"]]
     shell = [i for i in range(len(blocks)) if not porch[i]]
     rspec = [{**roof, **b.get("roof", {})} for b in model["blocks"]]
     flat = [i for i in shell if rspec[i].get("type", "flat") == "flat"]
@@ -258,7 +286,7 @@ def local_solids(model, height, facing="S", condition=None):
             decals += pd
             decks[i] = tops[i] = wall_tops[i] = blocks[i][1]
             surfaces[i] = lambda x, y, z=blocks[i][1]: z
-        elif porch[i]:
+        elif porch[i] and model["blocks"][i].get("kind") == "porch":
             ps, pd, _ = ft.porch(blocks[i][0], blocks[i][1], model["blocks"][i], bmats[i], model["seed"])
             solids += ps
             decals += pd
@@ -427,9 +455,31 @@ def local_solids(model, height, facing="S", condition=None):
             continue
         i = part.get("block", 0)
         env = block_env(i)
+        if "prism" in part:
+            # opt-in: an n-sided (tapered, elliptical) prism instead of a box (a tower shaft, a glass cab)
+            s = _prism(part["prism"], env, blocks[i][0][:2], part.get("mat", bmats[i]["trim"]),
+                       part.get("subtract", False), part.get("tag", "part"))
+            if part.get("uncut"):
+                s.uncut = True
+            (decals if part.get("decal") else solids).append(s)
+            continue
         b = at_block(i, [_num(v, env) for v in part["box"]])
         s = Solid.box(*b, part.get("mat", bmats[i]["trim"]), subtract=part.get("subtract", False),
                       tag=part.get("tag", "part"))
+        if "ramp" in part:
+            # a sloped top: the box's top falls from z1 at the `ramp` end (east | west | north | south)
+            # to `low` px above z0 at the other end (a parking deck ramp, a loading ramp)
+            x0, y0, z0, x1, y1, z1 = b
+            zl = z0 + _num(part.get("low", 0), env)
+            ax, lo, hi = {"east": (0, x0, x1), "west": (0, x1, x0), "north": (1, y0, y1),
+                          "south": (1, y1, y0)}[part["ramp"]]
+            g = (z1 - zl) / (hi - lo)       # dz per px towards the high end
+            n = np.zeros(3)
+            n[ax], n[2] = -g, 1.0
+            s = s.clipped(np.array([[*n, zl - g * lo]]))
+        if part.get("uncut"):
+            # opt-in: stands through subtractive parts (a pavilion's posts in its cut-open band)
+            s.uncut = True
         (decals if part.get("decal") else solids).append(s)
     return solids, decals, (W, D, H), blocks, wall_rects
 

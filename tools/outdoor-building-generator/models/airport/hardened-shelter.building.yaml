@@ -1,0 +1,29 @@
+# Airport family (military airfield): the hardened aircraft shelter, 9x8 h2. A squat poured-concrete arch (ridge
+# y) behind a heavy rectangular headwall carrying two olive steel blast-door leaves on rails, rolled apart a
+# crack on the dark bay; hazard-striped door jambs, a stencilled shelter number, an exhaust port in the back wall.
+name: airport-hardened-shelter
+description: Military airfield hardened aircraft shelter, 9x8 h2, low poured-concrete arch behind a concrete headwall with two olive blast-door leaves rolled apart a crack.
+blocks:
+- {rect: [0, 0, 9, 1]}
+- {rect: [0, 1, 9, 8], roof: {type: quonset, ridge: y, facets: 16}}
+heights: [2]
+entry: enter
+seed: 3323
+materials: {wall: concrete, roof: af_shelter, trim: trim_concrete, door: door_blast}
+roof: {type: flat, fascia: 3, parapet: 1, rim: 2, storey_band: 0}
+door: {x: 67, w: 10, h: 13}
+parts:
+- {box: [6, -2, 0, 138, 2, 27], mat: blast_steel, decal: true, tag: door-frame}
+- {box: [8, -2, 0, 64, 2, 25], mat: door_blast, decal: true, tag: leaf-west}
+- {box: [80, -2, 0, 136, 2, 25], mat: door_blast, decal: true, tag: leaf-east}
+- {box: [6, -2, 0, 8, 2, 27], mat: port_hazard_yellow, decal: true, tag: jamb}
+- {box: [136, -2, 0, 138, 2, 27], mat: port_hazard_yellow, decal: true, tag: jamb}
+- {box: [8, -2, 0, 136, 2, 1], mat: pipe, decal: true, tag: door-rail}
+- {box: [30, -2, 10, 42, 2, 16], mat: blast_steel, decal: true, tag: leaf-plate}
+- {box: [102, -2, 10, 114, 2, 16], mat: blast_steel, decal: true, tag: leaf-plate}
+- {block: 1, box: [64, 108, 4, 80, 114, 14], mat: grille, decal: true, tag: exhaust-port}
+- {box: [-2, -3, 0, 146, 3, 40], mat: soot, decal: true, tag: front-soot, conditions: [burnt]}
+- {box: [10, -2, 4, 30, 2, 20], mat: plate_rust, decal: true, tag: leaf-rust, conditions: [abandoned-2, collapsed]}
+- {box: [112, -3, 2, 126, 3, 14], mat: void, subtract: true, tag: leaf-hole, conditions: [damaged, burnt]}
+features:
+- {type: paint, wall: south, text: "2", scale: 2, x: 106, z: 28, mat: layer_paint_white}

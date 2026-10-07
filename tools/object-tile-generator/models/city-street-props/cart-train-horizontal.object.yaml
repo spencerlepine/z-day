@@ -1,0 +1,16 @@
+# A train of four rusted shopping carts nested nose to tail, east-west (2x1 cells), handles west:
+# `street-props`' shopping-cart-upright `include`d four times, each 0.22 m further east. The collider
+# is the bbox round all four.
+name: city-cart-train-horizontal
+description: Four rusted shopping carts nested in a row, abandoned in the lot, handles to the west.
+cells: [2, 1]
+collider: bbox
+render:
+  depth_jump: 0.3
+  inner_lines: selout
+  ao: {strength: 0.8, threshold: 0.3}
+instances:
+  - {include: ../street-props/shopping-cart-upright.object.yaml, instance: 0, scale: 0.85, foot: [9, 13], seed: 60}
+  - {include: ../street-props/shopping-cart-upright.object.yaml, instance: 0, scale: 0.85, foot: [12.5, 13], seed: 61}
+  - {include: ../street-props/shopping-cart-upright.object.yaml, instance: 0, scale: 0.85, foot: [16, 13], seed: 62}
+  - {include: ../street-props/shopping-cart-upright.object.yaml, instance: 0, scale: 0.85, foot: [19.5, 13], seed: 63}

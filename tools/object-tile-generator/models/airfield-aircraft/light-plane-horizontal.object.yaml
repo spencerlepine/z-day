@@ -1,0 +1,63 @@
+# A light civilian high-wing prop plane (Cessna-like), east-west (5x5 cells), nose east, parked on
+# its tricycle gear: grimy white with a faded oxblood stripe, a dark cabin glasshouse under the wing,
+# wing struts, a two-blade prop, the tail fin and tailplane. Fuselage axis at y 2.9 m so the high wing
+# spans y 0.15..5.65 inside the cells; origin under the south wing tip. The collider is the whole
+# footprint under the wing (a player walking under a high wing would sort wrong). Base for
+# light-plane-flipped-horizontal (`tilt` roll 180).
+name: light-plane-horizontal
+description: A parked light high-wing prop plane, east-west, grimy white with a faded oxblood stripe.
+cells: [5, 5]
+foot: [40, 78]
+box: [66, 50]
+shadow: {rx: 26, ry: 12, dy: -27}
+seed: 7
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  skin:   {ramp: af-jet-white, bands: [-0.25, 0.3, 0.72]}
+  stripe: {ramp: train-passenger-band, bands: [-0.3, 0.1, 0.6], priority: 1.6}
+  glass:  {ramp: garage-glass, bands: [-0.3, 0.2, 0.7], priority: 2}
+  wing:   {ramp: af-jet-white, bands: [-0.2, 0.35, 0.75]}
+  strut:  {ramp: af-alu, bands: [-0.3, 0.2, 0.7], priority: 1.5}
+  prop:   {ramp: train-bogie, bands: [-0.3, 0.2, 0.7], priority: 2}
+  tyre:   {ramp: tire-single-rubber, bands: [-0.3, 0.2, 0.7]}
+  rust:   {ramp: lamp_post_rust, bands: [-0.3, 0.1, 0.6], priority: 1.7}
+
+groups:
+  body: {k: 0.06}
+  gear: {k: 0.0, join: 0.0}
+  wing: {k: 0.0, join: 0.0}
+  tail: {k: 0.02, join: 0.03}
+  prop: {k: 0.0, join: 0.0}
+
+parts:
+  - name: cabin
+    group: body
+    mat: skin
+    cone: {a: [-0.35, 2.9, 0.82], b: [0.75, 2.9, 0.78], r1: 0.42, r2: 0.4}
+    regions:
+      - {where: "(z > 0.92) & (x > -0.3) & (x < 0.6) & (abs(y - 2.9) > 0.18)", mat: glass}
+      - {where: "(z > 0.66) & (z < 0.76)", mat: stripe}
+  - name: tailboom
+    group: body
+    mat: skin
+    cone: {a: [-0.35, 2.9, 0.84], b: [-2.0, 2.9, 0.95], r1: 0.4, r2: 0.11}
+    regions:
+      - {where: "(z > 0.66) & (z < 0.76) & (x > -1.0)", mat: stripe}
+  - {name: cowl, group: body, mat: skin, cone: {a: [0.75, 2.9, 0.78], b: [1.45, 2.9, 0.72], r1: 0.38, r2: 0.24}, regions: [{where: "z < 0.5", mat: rust}]}
+  - {name: spinner, group: prop, mat: prop, ellipsoid: {c: [1.55, 2.9, 0.72], r: [0.12, 0.09, 0.09]}}
+  - {name: blade, group: prop, mat: prop, rot: [0, 0, 20], box: {c: [1.6, 2.9, 0.72], half: [0.025, 0.06, 0.62]}}
+  # high wing on the cabin roof, struts down to the belly
+  - {name: wing, group: wing, mat: wing, box: {c: [0.12, 2.9, 1.3], half: [0.38, 2.72, 0.05], radius: 0.02}, regions: [{where: "abs(y - 2.9) > 2.45", mat: stripe}, {where: "(x > 0.36) | ((x < -0.12) & (x > -0.16))", mat: strut}]}
+  - {name: strut-s, group: wing, mat: strut, cone: {a: [0.05, 2.55, 0.5], b: [0.15, 1.2, 1.25], r1: 0.03, r2: 0.03}}
+  - {name: strut-n, group: wing, mat: strut, cone: {a: [0.05, 3.25, 0.5], b: [0.15, 4.6, 1.25], r1: 0.03, r2: 0.03}}
+  # tail
+  - {name: fin, group: tail, mat: skin, rot: [28, 0, 0], box: {c: [-1.75, 2.9, 1.35], half: [0.3, 0.035, 0.42], radius: 0.02}, regions: [{where: "z > 1.55", mat: stripe}]}
+  - {name: tailplane, group: tail, mat: wing, box: {c: [-1.8, 2.9, 0.98], half: [0.2, 0.85, 0.035], radius: 0.02}}
+  # tricycle gear
+  - {group: gear, mat: strut, cone: {a: [0.1, 2.55, 0.45], b: [0.05, 2.15, 0.14], r1: 0.035, r2: 0.03}}
+  - {group: gear, mat: strut, cone: {a: [0.1, 3.25, 0.45], b: [0.05, 3.65, 0.14], r1: 0.035, r2: 0.03}}
+  - {group: gear, mat: tyre, ellipsoid: {c: [0.05, 2.12, 0.14], r: [0.14, 0.06, 0.14]}}
+  - {group: gear, mat: tyre, ellipsoid: {c: [0.05, 3.68, 0.14], r: [0.14, 0.06, 0.14]}}
+  - {group: gear, mat: strut, cone: {a: [1.2, 2.9, 0.45], b: [1.25, 2.9, 0.12], r1: 0.03, r2: 0.03}}
+  - {group: gear, mat: tyre, ellipsoid: {c: [1.25, 2.9, 0.12], r: [0.12, 0.05, 0.12]}}

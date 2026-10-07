@@ -1,0 +1,33 @@
+# Airliner debris (2x1 cells): two triple seat rows torn out of a cabin floor and dumped in the dirt,
+# one upright, one tipped onto its back, a seat cushion and a burst carry-on beside them.
+name: airliner-seat-spill-horizontal
+description: Two airliner seat rows torn from the cabin, one tipped over, a burst carry-on bag beside them.
+cells: [2, 1]
+foot: [16, 14]
+box: [28, 6]
+shadow: {rx: 13, ry: 3, dy: -2}
+seed: 6
+render: {margin: 1, depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  seat:  {ramp: af-seat, bands: [-0.3, 0.2, 0.7]}
+  frame: {ramp: chain-link-steel, bands: [-0.3, 0.2, 0.7]}
+  bag:   {ramp: medical-vinyl, bands: [-0.3, 0.2, 0.7]}
+  cloth: {ramp: picket-fence-paint, bands: [-0.3, 0.2, 0.7], priority: 1.5}
+
+groups:
+  a: {k: 0.0}
+  b: {k: 0.0, join: 0.0}
+  c: {k: 0.02, join: 0.0}
+
+parts:
+  # upright row facing south
+  - {group: a, mat: frame, box: {c: [-0.45, 0.25, 0.12], half: [0.45, 0.14, 0.03]}}
+  - {group: a, mat: seat, box: {c: [-0.45, 0.22, 0.24], half: [0.44, 0.15, 0.06], radius: 0.03}, regions: [{where: "abs(((x + 20.0) % 0.3) - 0.15) < 0.02", mat: frame}]}
+  - {group: a, mat: seat, box: {c: [-0.45, 0.36, 0.5], half: [0.44, 0.05, 0.22], radius: 0.03}, regions: [{where: "(z > 0.62) & (abs(((x + 20.0) % 0.3) - 0.15) > 0.08)", mat: cloth}]}
+  # tipped row on its back
+  - {group: b, mat: seat, rot: [0, 18, 0], box: {c: [0.48, 0.35, 0.1], half: [0.42, 0.22, 0.06], radius: 0.03}}
+  - {group: b, mat: frame, rot: [0, 18, 0], box: {c: [0.48, 0.2, 0.25], half: [0.4, 0.03, 0.12]}}
+  # burst carry-on
+  - {group: c, mat: bag, box: {c: [0.05, 0.12, 0.09], half: [0.14, 0.09, 0.08], radius: 0.03}}
+  - {group: c, mat: cloth, ellipsoid: {c: [0.16, 0.06, 0.04], r: [0.1, 0.06, 0.04]}}

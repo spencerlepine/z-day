@@ -1,0 +1,86 @@
+# Wrecked commuter jet, wing centre section, east-west (7x6 cells), nose east: the middle of the three
+# broken sections (see airliner-nose-section-horizontal for the shared origin: the fuselage's south
+# flank on the ground, axis y 0.95, z 0.95). Both ends torn open on the dark cabin; the north wing
+# still on, swept back, low on the ground with its engine pod crumpled into the dirt under it; the
+# south wing snapped off at the root (a ragged stub; the wing itself is airliner-wing-fragment).
+# Overwing exit hatch blown, rust and soot streaks. The collider is one box over the fuselage and the
+# wing (a player on the wing would sort behind the fuselage, so the wing blocks too).
+name: airliner-wing-section-horizontal
+description: The wing centre section of a wrecked commuter jet, east-west, both ends torn, its north wing and engine pod crumpled on the ground.
+cells: [7, 6]
+foot: [56, 94]
+box: [108, 74]
+shadow: {rx: 50, ry: 24, dy: -30}
+seed: 2
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  skin:   {ramp: af-jet-white, bands: [-0.25, 0.3, 0.72]}
+  cheat:  {ramp: af-jet-cheat, bands: [-0.3, 0.1, 0.6], priority: 1.6}
+  glass:  {ramp: garage-glass, bands: [-0.3, 0.2, 0.7], priority: 2}
+  hold:   {ramp: haunted-crypt-hole, bands: [-0.2, 0.5], priority: 1.8}
+  floor:  {ramp: train-bogie, bands: [-0.3, 0.2, 0.7]}
+  seat:   {ramp: af-seat, bands: [-0.3, 0.2, 0.7]}
+  rust:   {ramp: lamp_post_rust, bands: [-0.3, 0.1, 0.6], priority: 1.7}
+  soot:   {ramp: tank-wreck-char, bands: [-0.3, 0.1, 0.6], priority: 1.75}
+  wing:   {ramp: af-alu, bands: [-0.3, 0.15, 0.65]}
+  flap:   {ramp: af-alu, bands: [-0.1, 0.4, 0.85]}
+  cowl:   {ramp: af-alu, bands: [-0.3, 0.1, 0.6]}
+  intake: {ramp: campfire-char, bands: [-0.3, 0.3, 0.8], priority: 2}
+
+groups:
+  hull: {k: 0.08}
+  inside: {k: 0.0, join: 0.0}
+  wing: {k: 0.03, join: 0.04}
+  engine: {k: 0.03, join: 0.0}
+
+parts:
+  - name: barrel
+    group: hull
+    mat: skin
+    cone: {a: [-3.3, 0.95, 0.95], b: [3.3, 0.95, 0.95], r1: 0.95, r2: 0.95}
+    regions:
+      - {where: "((y - 0.95)**2 + (z - 0.95)**2) < 0.80", mat: hold}
+      - {where: "(y < 0.5) & (z > 1.12) & (z < 1.3) & (abs(((x + 20.0) % 0.42) - 0.21) < 0.08) & (abs(x + 0.6) > 0.4)", mat: glass}
+      - {where: "(y < 0.5) & (z > 1.0) & (z < 1.42) & (abs(x + 0.6) < 0.22)", mat: hold}
+      - {where: "(y < 0.6) & (z > 0.86) & (z < 1.02)", mat: cheat}
+      - {where: "(z > 1.4) & (x > 0.6) & (x < 2.2) & (np.sin(x * 9.0 + y * 3.0) > 0.55)", mat: soot}
+      - {where: "(z < 0.25)", mat: rust}
+  # torn at both ends: ragged gashes into the top so the dark cabin shows from above
+  - {name: tear-w, group: hull, mat: skin, op: subtract, box: {c: [-3.95, 0.95, 0.95], half: [0.75, 1.3, 1.3]}, noise: {amp: 0.16, freq: 4.5, seed: 4}}
+  - {name: tear-e, group: hull, mat: skin, op: subtract, box: {c: [3.95, 0.95, 0.95], half: [0.75, 1.3, 1.3]}, noise: {amp: 0.16, freq: 4.5, seed: 5}}
+  - {name: hollow, group: hull, mat: skin, op: subtract, cone: {a: [-4.0, 0.95, 1.0], b: [4.0, 0.95, 1.0], r1: 0.84, r2: 0.84}}
+  - {name: gash-w, group: hull, mat: skin, op: subtract, ellipsoid: {c: [-3.15, 0.8, 1.95], r: [0.85, 0.85, 0.6]}, noise: {amp: 0.12, freq: 5.0, seed: 8}}
+  - {name: gash-e, group: hull, mat: skin, op: subtract, ellipsoid: {c: [3.2, 1.1, 1.95], r: [0.75, 0.85, 0.55]}, noise: {amp: 0.12, freq: 5.0, seed: 9}}
+  - {group: inside, mat: floor, box: {c: [0, 0.95, 0.42], half: [3.0, 0.78, 0.04]}}
+  - {group: inside, mat: seat, box: {c: [-2.7, 0.62, 0.62], half: [0.14, 0.24, 0.17], radius: 0.03}}
+  - {group: inside, mat: seat, box: {c: [-2.7, 1.3, 0.62], half: [0.14, 0.24, 0.17], radius: 0.03}}
+  - {group: inside, mat: seat, box: {c: [2.75, 0.62, 0.62], half: [0.14, 0.24, 0.17], radius: 0.03}}
+  - {group: inside, mat: seat, box: {c: [2.75, 1.3, 0.62], half: [0.14, 0.24, 0.17], radius: 0.03}}
+  # north wing: swept back, low, a touch of dihedral, flaps hanging; the tip bent down into the dirt
+  - name: wing-root
+    group: wing
+    mat: wing
+    rot: [0, 22, 0]
+    box: {c: [-0.55, 3.2, 0.48], half: [1.25, 1.9, 0.07], radius: 0.03}
+    regions:
+      - {where: "(x < -1.35)", mat: flap}
+  - name: wing-tip
+    group: wing
+    mat: wing
+    rot: [0, 28, 0]
+    box: {c: [-1.95, 6.3, 0.52], half: [0.62, 1.55, 0.06], radius: 0.03}
+    regions:
+      - {where: "(y > 7.4)", mat: rust}
+  # south wing: only a ragged root stub left
+  - {name: stub, group: wing, mat: wing, box: {c: [-0.3, 0.2, 0.48], half: [0.8, 0.12, 0.06]}}
+  # the engine pod slung under the north wing, crumpled onto the ground
+  - name: nacelle
+    group: engine
+    mat: cowl
+    cone: {a: [1.9, 4.2, 0.44], b: [-0.1, 4.25, 0.42], r1: 0.44, r2: 0.32}
+    noise: {amp: 0.04, freq: 6.0, seed: 3}
+    regions:
+      - {where: "(x > 1.8)", mat: intake}
+      - {where: "(z < 0.15)", mat: rust}
+  - {name: pylon, group: engine, mat: wing, box: {c: [0.6, 4.22, 0.75], half: [0.6, 0.06, 0.12]}}

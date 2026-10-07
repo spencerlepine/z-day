@@ -538,6 +538,13 @@ export function generateNetworkRoom(spec, budget) {
     taken.push(c);
   };
   const freeSlot = (c) => taken.every((t) => Math.max(Math.abs(t.x - c.x), Math.abs(t.y - c.y)) >= 3);
+  // A link in a north-wall slot `c`: on its upper cell, or for a two-cell-tall one (`levels.tallWallTypes`: the mine
+  // ladder) on its lower cell, the art drawn up over both; either way the player lands on the floor below the slot.
+  const tall = new Set(levelsCfg.tallWallTypes ?? []);
+  const wallLink = (type, c, destination, style) => {
+    if (!tall.has(type)) return levelLink(spec, idCounter, type, c.x, c.y, destination, style);
+    return { ...levelLink(spec, idCounter, type, c.x, c.y + 1, destination, style), arrival: { x: c.x, y: c.y + 2 } };
+  };
   const pickSlot = (zones, nearest = null) => {
     const pool = candidates.filter(freeSlot);
     for (const z of [...[zones ?? []].flat(), null]) {
@@ -554,7 +561,7 @@ export function generateNetworkRoom(spec, budget) {
     const c = pickSlot(spec.exit?.exitZone ?? cfg.entrance?.zone, net.start);
     cut(c);
     if (cfg.entrance?.sign) signs.push({ c, decor: cfg.entrance.sign });
-    interactables.push(levelLink(spec, idCounter, exitType, c.x, c.y, spec.parentId, spec.exit?.exitStyle));
+    interactables.push(wallLink(exitType, c, spec.parentId, spec.exit?.exitStyle));
   }
   // A shared level's other ways up (`spec.surfaceExits`, `joinSharedLevels`), each to its own chunk: a wall
   // type in the north-wall slot farthest from every slot cut so far (so they spread along the network), a
@@ -572,7 +579,7 @@ export function generateNetworkRoom(spec, budget) {
     const c = farSlot();
     if (!c) throw new Error(`${spec.id}: network "${spec.network}" has no north-wall slot left for its ${type} up to ${out.destination}`);
     cut(c);
-    interactables.push(levelLink(spec, idCounter, type, c.x, c.y, out.destination));
+    interactables.push(wallLink(type, c, out.destination));
   }
   // `joins` ({ count, type }): spare wall slots, spread like the ways up, that a deeper level's link into this
   // shared network claims (`joinSharedNetwork`); one left unclaimed is one more way back to the parent.
@@ -581,7 +588,7 @@ export function generateNetworkRoom(spec, budget) {
     const c = farSlot();
     if (!c) break;
     cut(c);
-    const it = levelLink(spec, idCounter, joinType, c.x, c.y, spec.parentId);
+    const it = wallLink(joinType, c, spec.parentId);
     interactables.push(it);
     joinSlots.push(it);
   }
@@ -598,7 +605,7 @@ export function generateNetworkRoom(spec, budget) {
     const destId = childMapId(spec.id, children.length);
     cut(c);
     if (room.sign) signs.push({ c, decor: room.sign });
-    interactables.push(levelLink(spec, idCounter, door, c.x, c.y, destId));
+    interactables.push(wallLink(door, c, destId));
     budget.remaining--;
     children.push({ def: { name: 'Room', ...room }, link: { type: door, at: 'wall', back: room.exitType ?? door, name: 'Room' }, destId });
   }
@@ -613,7 +620,7 @@ export function generateNetworkRoom(spec, budget) {
       if (!c) { console.warn(`  ${spec.id}: WARNING no tunnel wall for the ${def.link} — level skipped`); continue; }
       cut(c);
       if (def.sign) signs.push({ c, decor: def.sign });
-      interactables.push(levelLink(spec, idCounter, link.type, c.x, c.y, level.destId, def.style ?? link.style));
+      interactables.push(wallLink(link.type, c, level.destId, def.style ?? link.style));
     } else floorLevels.push(level);
     if (!def.shared) budget.remaining--;
     children.push(level);

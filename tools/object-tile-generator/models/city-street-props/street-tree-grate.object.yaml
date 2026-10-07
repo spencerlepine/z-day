@@ -1,0 +1,20 @@
+# Dead street tree in its sidewalk pit, 1x2 cells (the small-tree footprint): `prunus`' small dead
+# tree `include`d, standing in a square cast-iron tree grate (slotted rings over a dark pit, walked
+# over, collider-less; its own instance drawn first).
+name: city-street-tree-grate
+description: A dead young street tree in a square cast-iron sidewalk tree grate.
+cells: [1, 2]
+render: {depth_jump: 0.3, inner_lines: none, ao: {strength: 0.8, threshold: 0.3}}
+instances:
+  - foot: [8, 26]
+    box: null
+    shadow: null
+    seed: 97
+    materials:
+      grate: {ramp: lamp_post_iron, bands: [-0.3, 0.2, 0.7], cutout: "((px % 3) == 1) & ((py % 2) == 1)"}
+      pit:   {ramp: haunted-crypt-hole, bands: [-0.3, 0.4]}
+    groups: {grate: {k: 0.0}, pit: {k: 0.0, join: 0.0}}
+    parts:
+      - {group: pit, mat: pit, box: {c: [0, 0, 0.004], half: [0.4, 0.4, 0.004]}}
+      - {group: grate, mat: grate, box: {c: [0, 0, 0.02], half: [0.42, 0.42, 0.012]}}
+  - {include: ../prunus/small-dead.object.yaml, foot: [8, 27], seed: 98}

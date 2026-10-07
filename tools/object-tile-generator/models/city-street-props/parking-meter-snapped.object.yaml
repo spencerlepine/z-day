@@ -1,0 +1,21 @@
+# The parking meter (parking-meter) snapped off: the bent post stub left standing, the head lying in
+# the gutter beside it, pried open for its coins.
+name: city-parking-meter-snapped
+description: A snapped parking meter, the stub of its post standing, the head lying beside it.
+cells: [1, 1]
+foot: [6, 14]
+box: [4, 3]
+shadow: {rx: 3, ry: 1.5}
+seed: 32
+render: {depth_jump: 0.2, ao: {strength: 0.8, threshold: 0.3}}
+materials:
+  post:   {ramp: payphone-steel, bands: [-0.35, 0.05, 0.55]}
+  head:   {ramp: trash-can-steel, bands: [-0.35, 0.1, 0.6]}
+  window: {ramp: haunted-crypt-hole, bands: [-0.3, 0.4], priority: 2}
+groups:
+  post: {k: 0.02}
+  head: {k: 0.02, join: 0.0}
+parts:
+  - {group: post, mat: post, cone: {a: [0, 0, 0], b: [0.04, 0.02, 0.24], r1: 0.05, r2: 0.045}}
+  - {group: head, mat: head, box: {c: [0.3, 0.12, 0.08], half: [0.1, 0.11, 0.08], radius: 0.03}, rot: [0, 0, 70]}
+  - {group: head, mat: window, box: {c: [0.3, 0.02, 0.1], half: [0.06, 0.02, 0.04]}}

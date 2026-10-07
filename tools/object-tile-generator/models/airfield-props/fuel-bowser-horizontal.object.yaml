@@ -1,0 +1,63 @@
+# Aviation fuel bowser (refueller truck, 5x3, footprint the bottom row) east-west, cab east: a white-grey
+# cab-over truck, an oval aluminium tank on the chassis with a catwalk rail along its top, hose reels
+# and a pump cabinet at the rear, a faded red band and hazard placard. Origin = middle of the south
+# ground edge. Base for fuel-bowser-burnt-horizontal.
+name: fuel-bowser-horizontal
+description: A white-grey aviation fuel bowser, oval aluminium tank, rear hose reel cabinet.
+cells: [5, 3]
+foot: [40, 45]
+box: [74, 12]
+shadow: {rx: 37, ry: 5, dy: -7}
+seed: 1
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  paint:  {ramp: picket-fence-paint, bands: [-0.3, 0.1, 0.6]}
+  tank:   {ramp: af-tank-white, bands: [-0.35, 0.05, 0.55]}
+  steel:  {ramp: chain-link-steel, bands: [-0.3, 0.2, 0.7], priority: 2}
+  black:  {ramp: tank-wreck-char, bands: [-0.3, 0.2, 0.7], priority: 1.6}
+  tyre:   {ramp: tire-single-rubber, bands: [-0.3, 0.2, 0.7], priority: 2}
+  glass:  {ramp: garage-glass, bands: [-0.3, 0.2, 0.7], priority: 2}
+  stripe: {ramp: ambulance-stripe, bands: [-0.3, 0.1, 0.6], priority: 1.7}
+  sign:   {ramp: power-drum-yellow, bands: [-0.3, 0.1, 0.6], priority: 2}
+  rust:   {ramp: lamp_post_rust, bands: [-0.3, 0.1, 0.6], priority: 1.5}
+
+groups:
+  wheels: {k: 0.0}
+  chassis: {k: 0.0, join: 0.0}
+  cab: {k: 0.04, join: 0.0}
+  tank: {k: 0.0, join: 0.0}
+  trim: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: wheels, mat: tyre, cone: {a: [1.75, 0.06, 0.26], b: [1.75, 0.22, 0.26], r1: 0.26, r2: 0.26}}
+  - {group: wheels, mat: tyre, cone: {a: [-0.9, 0.06, 0.26], b: [-0.9, 0.22, 0.26], r1: 0.26, r2: 0.26}}
+  - {group: wheels, mat: tyre, cone: {a: [-1.5, 0.06, 0.26], b: [-1.5, 0.22, 0.26], r1: 0.26, r2: 0.26}}
+  - {group: wheels, mat: tyre, cone: {a: [1.75, 1.2, 0.26], b: [1.75, 1.36, 0.26], r1: 0.26, r2: 0.26}}
+  - {group: wheels, mat: tyre, cone: {a: [-0.9, 1.2, 0.26], b: [-0.9, 1.36, 0.26], r1: 0.26, r2: 0.26}}
+  - {group: wheels, mat: tyre, cone: {a: [-1.5, 1.2, 0.26], b: [-1.5, 1.36, 0.26], r1: 0.26, r2: 0.26}}
+  - {group: chassis, mat: black, box: {c: [0, 0.7, 0.42], half: [2.25, 0.5, 0.1]}}
+  # the cab-over cab, east
+  - name: cab
+    group: cab
+    mat: paint
+    box: {c: [1.78, 0.7, 0.98], half: [0.48, 0.62, 0.5], radius: 0.08}
+    regions:
+      - {where: "(z > 1.1) & (z < 1.38) & ((y < 0.15) | (x > 2.16)) & (abs(x - 1.78) > 0.03)", mat: glass}
+      - {where: "(z < 0.72) & (z > 0.62)", mat: stripe}
+  - {group: trim, mat: black, box: {c: [2.27, 0.7, 0.58], half: [0.04, 0.6, 0.07]}}
+  # the oval tank on cradles, a red band, a hazard placard, the top catwalk rail
+  - name: tank
+    group: tank
+    mat: tank
+    cone: {a: [-1.55, 0.7, 1.06], b: [0.95, 0.7, 1.06], r1: 0.52, r2: 0.52}
+    squash: {scale: [1, 1.15, 1.0], center: [-0.3, 0.7, 1.06]}
+    regions:
+      - {where: "(abs(z - 0.95) < 0.05)", mat: stripe}
+      - {where: "(y < 0.3) & (abs(x + 0.4) < 0.18) & (z > 1.05) & (z < 1.3)", mat: sign}
+      - {where: "(z < 0.75) & (x < -1.4)", mat: rust}
+  - {group: trim, mat: steel, cone: {a: [-1.6, 0.4, 1.74], b: [0.8, 0.4, 1.74], r1: 0.025, r2: 0.025}}
+  - {group: trim, mat: steel, ellipsoid: {c: [-0.2, 0.7, 1.64], r: [0.16, 0.14, 0.05]}}
+  # rear pump cabinet with hose reels
+  - {group: trim, mat: steel, box: {c: [-2.05, 0.7, 0.85], half: [0.16, 0.55, 0.36], radius: 0.03}}
+  - {group: trim, mat: black, cone: {a: [-2.0, 0.1, 0.85], b: [-2.0, 0.16, 0.85], r1: 0.15, r2: 0.15}}

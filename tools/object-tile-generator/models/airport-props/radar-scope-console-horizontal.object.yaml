@@ -1,0 +1,51 @@
+# The radar scope console (2x1): a free-standing grey-green PPI console for the approach controller — a
+# big round radar scope under a black hood, tilted up, still glowing with a sweep line and a scatter of
+# blips, a trackball and keypad on the writing ledge, a range-ring knob panel. Collides on its
+# footprint. Base for radar-scope-console-dead-horizontal.
+name: radar-scope-console-horizontal
+description: A free-standing radar scope console, a big round glowing PPI scope with a sweep line and blips, a trackball on its ledge.
+cells: [2, 1]
+foot: [16, 15]
+box: [28, 7]
+shadow: {rx: 13, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  steel:  {ramp: station-steel, bands: [-0.3, 0.2, 0.7]}
+  seam:   {ramp: station-steel, bands: [0.9, 1.2, 1.5], priority: 2}
+  desk:   {ramp: radio-panel, bands: [-0.3, 0.2, 0.7], priority: 2}
+  bezel:  {ramp: tank-wreck-char, bands: [-0.3, 0.2, 0.7], priority: 2}
+  glow:   {ramp: lab-crt-glow, bands: [-0.5, 0.0], priority: 3}
+  sweep:  {ramp: lab-crt-glow, bands: [0.9, 1.2], priority: 4}
+  knob:   {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 4}
+  ball:   {ramp: house-enamel, bands: [-0.3, 0.15, 0.6], priority: 4}
+
+groups:
+  base: {k: 0.0}
+  desk: {k: 0.0, join: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  - group: base
+    mat: steel
+    box: {c: [0, 0.3, 0.2], half: [0.86, 0.22, 0.2], radius: 0.01}
+    regions:
+      - {where: "(y < 0.1) & ((abs(x) < 0.012) | (z < 0.035))", mat: seam}
+  - {group: desk, mat: desk, rot: [0, 0, -24], box: {c: [0, 0.28, 0.45], half: [0.88, 0.22, 0.03], radius: 0.01}}
+  # the hooded scope
+  - group: bits
+    mat: bezel
+    rot: [0, 0, -24]
+    ellipsoid: {c: [-0.15, 0.3, 0.5], r: [0.32, 0.27, 0.05]}
+    regions:
+      - {where: "((x + 0.15) ** 2 + ((y - 0.3) * 1.15) ** 2) < 0.045", mat: glow}
+      - {where: "(((x + 0.15) ** 2 + ((y - 0.3) * 1.15) ** 2) < 0.045) & (abs((x + 0.15) * 0.6 - (y - 0.3)) < 0.018) & (x > -0.15)", mat: sweep}
+      - {where: "(((x + 0.15) ** 2 + ((y - 0.3) * 1.15) ** 2) < 0.045) & ((abs(x + 0.3) < 0.02) & (abs(y - 0.36) < 0.02) | (abs(x - 0.0) < 0.02) & (abs(y - 0.22) < 0.02))", mat: sweep}
+  - {group: bits, mat: bezel, box: {c: [-0.15, 0.48, 0.66], half: [0.3, 0.06, 0.04], radius: 0.02}}
+  # trackball and keypad on the ledge, knobs at the east end
+  - {group: bits, mat: steel, rot: [0, 0, -24], box: {c: [0.5, 0.25, 0.47], half: [0.2, 0.14, 0.02]}}
+  - {group: bits, mat: ball, ellipsoid: {c: [0.42, 0.2, 0.5], r: [0.04, 0.04, 0.03]}}
+  - {group: bits, mat: knob, box: {c: [0.6, 0.27, 0.5], half: [0.07, 0.05, 0.012]}}
+  - {group: bits, mat: knob, box: {c: [0.72, 0.46, 0.58], half: [0.03, 0.02, 0.03]}}
+  - {group: bits, mat: knob, box: {c: [0.55, 0.46, 0.58], half: [0.03, 0.02, 0.03]}}

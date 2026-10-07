@@ -1,0 +1,32 @@
+# Airfield taxiway guidance sign (2x1): a low, wide lit sign box on frangible legs, its south face a
+# faded yellow panel with a black block arrow and a black location tile (blocky stencil, no lettering).
+# Base for taxiway-sign-smashed.
+name: taxiway-sign
+description: A low yellow-and-black airfield taxiway guidance sign on frangible legs.
+cells: [2, 1]
+foot: [16, 13]
+box: [22, 4]
+shadow: {rx: 12, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+materials:
+  case:   {ramp: iron-fence-paint, bands: [-0.35, 0.05, 0.55]}
+  face:   {ramp: power-drum-yellow, bands: [-0.35, 0.05, 0.55]}
+  ink:    {ramp: tank-wreck-char, bands: [-0.35, 0.05, 0.55], priority: 2}
+  leg:    {ramp: chain-link-steel, bands: [-0.35, 0.05, 0.55]}
+groups:
+  legs: {k: 0.0}
+  box: {k: 0.0, join: 0.0}
+parts:
+  - {group: legs, mat: leg, cone: {a: [-0.55, 0.12, 0.0], b: [-0.55, 0.12, 0.2], r1: 0.035, r2: 0.035}}
+  - {group: legs, mat: leg, cone: {a: [0.55, 0.12, 0.0], b: [0.55, 0.12, 0.2], r1: 0.035, r2: 0.035}}
+  - name: sign
+    group: box
+    mat: case
+    box: {c: [0, 0.14, 0.42], half: [0.86, 0.1, 0.22], radius: 0.015}
+    regions:
+      # the face: yellow with a black location tile west and a black arrow east
+      - {where: "(y < 0.05) & (abs(z - 0.42) < 0.18) & (abs(x) < 0.82)", mat: face}
+      - {where: "(y < 0.05) & (abs(z - 0.42) < 0.15) & (x > -0.78) & (x < -0.38)", mat: ink}
+      - {where: "(y < 0.05) & (abs(z - 0.42) < 0.035) & (x > 0.05) & (x < 0.5)", mat: ink}
+      - {where: "(y < 0.05) & (x > 0.42) & (x < 0.66) & (abs(z - 0.42) < (0.66 - x) * 0.55)", mat: ink}

@@ -1,0 +1,33 @@
+# The baggage-claim carousel with luggage (4x2): baggage-carousel stopped with the last flight's bags
+# still riding it — tan and maroon hardshells, a green steamer trunk, navy duffels, a cardboard box tied
+# with twine — never claimed. Same cells and collider; the bags are walked over (the carousel collides).
+name: baggage-carousel-luggage
+description: The oval baggage-claim carousel stopped with unclaimed suitcases, duffels, a trunk and a tied box still on its plates.
+cells: [4, 2]
+collider: instances
+render: {margin: 1, depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  case1:  {ramp: lab-suitcase-tan, bands: [-0.3, 0.2, 0.7]}
+  case2:  {ramp: motel-luggage, bands: [-0.3, 0.2, 0.7]}
+  trunk:  {ramp: lab-trunk, bands: [-0.3, 0.2, 0.7]}
+  duffel: {ramp: military-flag-navy, bands: [-0.3, 0.2, 0.7]}
+  box:    {ramp: loot-cardboard-kraft, bands: [-0.3, 0.2, 0.7]}
+  strap:  {ramp: tank-wreck-char, bands: [-0.3, 0.2, 0.7], priority: 2}
+
+instances:
+  - include: baggage-carousel.object.yaml
+    foot: [32, 30]
+  - foot: [32, 30]
+    box: null
+    shadow: null
+    groups: {bags: {k: 0.0}}
+    parts:
+      - {group: bags, mat: case1, rot: [0, 8, 0], box: {c: [-1.35, 0.3, 0.38], half: [0.22, 0.14, 0.08], radius: 0.025}, regions: [{where: "abs(x + 1.35) < 0.02", mat: strap}]}
+      - {group: bags, mat: duffel, cone: {a: [-0.75, 0.25, 0.38], b: [-0.42, 0.22, 0.38], r1: 0.08, r2: 0.08}}
+      - {group: bags, mat: case2, rot: [0, -12, 0], box: {c: [0.05, 0.28, 0.39], half: [0.24, 0.15, 0.09], radius: 0.025}}
+      - {group: bags, mat: box, rot: [0, 20, 0], box: {c: [0.7, 0.26, 0.4], half: [0.15, 0.13, 0.1], radius: 0.01}, regions: [{where: "abs(x - 0.7) < 0.015", mat: strap}]}
+      - {group: bags, mat: trunk, rot: [0, 30, 0], box: {c: [1.55, 0.6, 0.41], half: [0.2, 0.15, 0.1], radius: 0.02}}
+      - {group: bags, mat: case1, rot: [0, -6, 0], box: {c: [0.9, 1.32, 0.37], half: [0.22, 0.13, 0.07], radius: 0.025}}
+      - {group: bags, mat: duffel, cone: {a: [-0.4, 1.35, 0.38], b: [-0.08, 1.38, 0.38], r1: 0.08, r2: 0.08}}
+      - {group: bags, mat: case2, rot: [0, 40, 0], box: {c: [-1.6, 1.0, 0.38], half: [0.18, 0.12, 0.08], radius: 0.025}}

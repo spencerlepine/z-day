@@ -1,0 +1,30 @@
+# hedge dead (2x2): the same foot and collider; browned, thinned and gappy, two holes right through to
+# the bare grey stems, the top sagging.
+name: hedge-dead
+description: A dead, browned box hedge length, gaps through to bare grey stems.
+cells: [2, 2]
+foot: [16, 29]
+box: [30, 6]
+shadow: {rx: 15, ry: 3, dy: -2}
+seed: 3
+render: {margin: 1, depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.9, threshold: 0.35}}
+
+materials:
+  leaf:  {ramp: bush_dead_leaf, bands: [-0.1, 0.25, 0.58, 0.86]}
+  stem:  {ramp: dead_wood, bands: [-0.3, 0.2, 0.6]}
+
+groups:
+  stems: {k: 0.01}
+  crown: {k: 0.04, join: 0.0}
+
+parts:
+  - {name: body, group: crown, mat: leaf, box: {c: [0, 0.3, 0.48], half: [0.88, 0.26, 0.42], radius: 0.06}, noise: {amp: 0.012, freq: 18}}
+  - scatter: {count: 30, within: {c: [0, 0.3, 0.5], r: [0.9, 0.28, 0.42]}, shell: 0.9, size: [0.05, 0.07], zmin: 0.2, seed: 2}
+    group: crown
+    mat: leaf
+  - {group: crown, op: subtract, mat: leaf, box: {c: [-0.35, 0.3, 0.45], half: [0.16, 0.5, 0.3], radius: 0.08}, noise: {amp: 0.03, freq: 10}}
+  - {group: crown, op: subtract, mat: leaf, box: {c: [0.45, 0.3, 0.6], half: [0.12, 0.5, 0.22], radius: 0.06}, noise: {amp: 0.03, freq: 10}}
+  - {group: crown, op: subtract, mat: leaf, ellipsoid: {c: [0.1, 0.3, 1.0], r: [0.4, 0.5, 0.14]}}
+  - {name: s1, group: stems, mat: stem, cone: {a: [-0.38, 0.3, 0.0], b: [-0.3, 0.3, 0.75], r1: 0.05, r2: 0.045}}
+  - {name: s2, group: stems, mat: stem, cone: {a: [-0.3, 0.3, 0.3], b: [-0.45, 0.25, 0.7], r1: 0.045, r2: 0.045}}
+  - {name: s3, group: stems, mat: stem, cone: {a: [0.44, 0.3, 0.0], b: [0.48, 0.3, 0.8], r1: 0.05, r2: 0.045}}

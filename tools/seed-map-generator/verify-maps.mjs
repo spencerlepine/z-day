@@ -359,7 +359,7 @@ if (CONFIG.border.forest.player.w !== PLAYER_W || CONFIG.border.forest.player.h 
  * MULTI-LEVEL floor links (`CONFIG.interiors.levels`: a hole, a stair well, a ladder hole).
  * Neither blocks, neither faces anywhere. `alwaysOpen` in InteractableRegistry.ts, restated here.
  */
-const THRESHOLD_TYPES = new Set(['doorway', 'area_exit', 'floor_hole', 'stairs_down', 'ladder_hole', 'ladder_hole_dirt', 'ladder_hole_grate']);
+const THRESHOLD_TYPES = new Set(['doorway', 'area_exit', 'floor_hole', 'stairs_down', 'ladder_hole', 'ladder_hole_dirt', 'ladder_hole_grate', 'mine_ore_pass', 'mine_rope_descent']);
 /** The tile rectangle an interactable covers: `width`×`height` from (x, y), one tile when unsized. */
 const rectOf = (it) => ({ x: it.x, y: it.y, w: it.width ?? 1, h: it.height ?? 1 });
 /** Positions are sampled every 2px. Finer only slows it down; the gaps that matter are >= 8px. */
@@ -417,6 +417,18 @@ const INTERACTABLE_FRAMES = {
   ladder_hole_grate: 'ladder-hole-grate',
   vent_shaft: 'vent-shaft-closed',
   wall_vent: 'wall-vent-closed',
+  mine_ladder_up: 'mine-ladder-up',
+  mine_ladder_hole: 'mine-ladder-hole-grated',
+  mine_winze_hatch: 'mine-winze-hatch-closed',
+  mine_ore_pass: 'mine-ore-pass',
+  mine_cage_gate: 'mine-cage-gate-closed',
+  mine_rope_descent: 'mine-rope-descent',
+  mine_portal_timber: 'mine-portal-timber-boarded',
+  mine_portal_concrete: 'mine-portal-concrete-closed',
+  mine_portal_caved: 'mine-portal-caved',
+  mine_shaft_collar: 'mine-shaft-collar-capped',
+  mine_cliff_ladder: 'mine-cliff-ladder',
+  mine_ground_hatch: 'mine-ground-hatch-closed',
   cardboard_box_pile: 'cardboard-box-pile-closed-south',
   wooden_chest: 'wooden-chest-closed-south',
   wooden_tall_cabinet: 'wooden-tall-cabinet-closed-south',

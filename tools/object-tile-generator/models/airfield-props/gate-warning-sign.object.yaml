@@ -1,0 +1,38 @@
+# Military installation warning sign board (2x2, footprint the bottom row): a big white sheet-steel
+# board on two olive posts, a red header band, rows of black stencil "lettering" bars (unreadable at
+# this size) and a black-and-yellow hazard strip at the foot, a rust-run bolt line, a bullet hole or two.
+name: gate-warning-sign
+description: A big military installation warning board on two posts, red header, black stencil lines.
+cells: [2, 2]
+foot: [16, 28]
+box: [24, 4]
+shadow: {rx: 12, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+materials:
+  board: {ramp: picket-fence-paint, bands: [-0.35, 0.05, 0.55]}
+  red:   {ramp: ambulance-stripe, bands: [-0.35, 0.05, 0.55], priority: 1.5}
+  ink:   {ramp: tank-wreck-char, bands: [-0.35, 0.05, 0.55], priority: 1.6}
+  yel:   {ramp: power-drum-yellow, bands: [-0.35, 0.05, 0.55], priority: 1.5}
+  post:  {ramp: shipping-container-olive, bands: [-0.35, 0.05, 0.55]}
+  rust:  {ramp: lamp_post_rust, bands: [-0.1, 0.35, 0.75], priority: 1.7}
+groups:
+  posts: {k: 0.0}
+  board: {k: 0.0, join: 0.0}
+parts:
+  - {group: posts, mat: post, box: {c: [-0.6, 0.14, 0.7], half: [0.05, 0.05, 0.7]}}
+  - {group: posts, mat: post, box: {c: [0.6, 0.14, 0.7], half: [0.05, 0.05, 0.7]}}
+  - name: board
+    group: board
+    mat: board
+    box: {c: [0, 0.08, 1.05], half: [0.86, 0.025, 0.55]}
+    regions:
+      - {where: "z > 1.42", mat: red}
+      - {where: "(z < 0.62) & (abs(((x + 20.0) % 0.2) - 0.1) < 0.05)", mat: ink}
+      - {where: "(z < 0.62)", mat: yel}
+      - {where: "(abs(z - 1.28) < 0.04) & (abs(x) < 0.6)", mat: ink}
+      - {where: "(abs(z - 1.12) < 0.03) & (abs(x + 0.1) < 0.7) & (abs(((x + 20.0) % 0.3) - 0.15) < 0.12)", mat: ink}
+      - {where: "(abs(z - 0.98) < 0.03) & (abs(x - 0.05) < 0.65) & (abs(((x + 20.1) % 0.25) - 0.12) < 0.1)", mat: ink}
+      - {where: "(abs(z - 0.84) < 0.03) & (abs(x + 0.2) < 0.5) & (abs(((x + 20.0) % 0.22) - 0.11) < 0.09)", mat: ink}
+      - {where: "((x - 0.55) ** 2 + (z - 0.9) ** 2 < 0.0015) | ((x + 0.4) ** 2 + (z - 1.2) ** 2 < 0.0012)", mat: ink}
+      - {where: "(abs(x - 0.6) < 0.03) & (z < 1.4) & (z > 0.7)", mat: rust}

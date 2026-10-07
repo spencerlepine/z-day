@@ -1,0 +1,24 @@
+# The utility helicopter crashed onto its side (7x4 cells): utility-helicopter-horizontal (its body) rolled 90
+# onto its north flank (`tilt` roll, raised back with a negative `sink`), so its belly, skids and
+# the dark door bay face the sky, the paint scorched and rusting; the main rotor sheared off, its two
+# bent blades thrown on the ground in front (a second, collider-less instance).
+name: utility-helicopter-crashed-horizontal
+description: A utility helicopter crashed onto its side, its main rotor sheared off and bent on the ground.
+cells: [7, 4]
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+materials:
+  body:   {ramp: af-mil-olive, bands: [-0.2, 0.3, 0.75]}
+  soot:   {ramp: tank-wreck-char, bands: [-0.3, 0.1, 0.6], priority: 1.75}
+  blade:  {ramp: train-bogie, bands: [-0.2, 0.3, 0.75]}
+  white:  {ramp: af-jet-white, bands: [-0.25, 0.3, 0.72], priority: 1.6}
+instances:
+  - {include: utility-helicopter-body.object.yaml, foot: [56, 62], seed: 10, tilt: [0, 90], pivot: [0, 0], sink: -1.62, box: [100, 20], shadow: {rx: 44, ry: 10, dy: -10}}
+  - foot: [56, 62]
+    seed: 10
+    box: null
+    shadow: null
+    groups: {blades: {k: 0.0}}
+    parts:
+      - {group: blades, mat: blade, rot: [0, 8, 0], box: {c: [-1.2, 0.35, 0.04], half: [1.9, 0.1, 0.02]}, regions: [{where: "x < -2.9", mat: white}]}
+      - {group: blades, mat: blade, rot: [0, -12, 0], box: {c: [1.0, 0.3, 0.1], half: [1.4, 0.1, 0.02]}}
+      - {group: blades, mat: blade, rot: [0, 40, 6], box: {c: [2.65, 0.75, 0.14], half: [0.6, 0.1, 0.02]}}

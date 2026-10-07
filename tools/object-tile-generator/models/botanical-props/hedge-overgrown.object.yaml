@@ -1,0 +1,24 @@
+# hedge left untrimmed (2x2): the same foot and collider; long shoots bulging over the top and the
+# shoulders, a straggle of weeds at the foot.
+name: hedge-overgrown
+description: An untrimmed box hedge length, shaggy shoots bulging over its top and shoulders.
+cells: [2, 2]
+foot: [16, 29]
+box: [30, 6]
+shadow: {rx: 15, ry: 3, dy: -2}
+seed: 2
+render: {margin: 1, depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.9, threshold: 0.35}}
+
+materials:
+  leaf:  {ramp: botanical-clipped, bands: [-0.1, 0.25, 0.58, 0.86]}
+  stem:  {ramp: prunus_bark, bands: [-0.3, 0.2, 0.6]}
+
+groups:
+  crown: {k: 0.04}
+
+parts:
+  - {name: body, group: crown, mat: leaf, box: {c: [0, 0.3, 0.48], half: [0.88, 0.26, 0.42], radius: 0.06}, noise: {amp: 0.012, freq: 18}}
+  - scatter: {count: 36, within: {c: [0, 0.3, 0.62], r: [0.88, 0.3, 0.5]}, shell: 0.85, size: [0.08, 0.12], zmin: 0.1, seed: 4}
+    group: crown
+    mat: leaf
+    noise: {amp: 0.02, freq: 12}

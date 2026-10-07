@@ -1,0 +1,16 @@
+# A burnt-out fighter jet (10x5 cells): fighter-jet-horizontal gutted by fire on the pad, camouflage
+# burnt to char and heat-rust, the canopy blown out, the radome scorched black; its gear collapsed so
+# it sits on its belly and drop tanks, a list to the south.
+name: fighter-jet-burnt-horizontal
+description: A burnt-out fighter jet slumped on its belly, gear collapsed, canopy blown out.
+cells: [10, 5]
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+materials:
+  skin:   {ramp: tank-wreck-char, bands: [-0.3, 0.05, 0.6]}
+  camo1:  {ramp: lamp_post_rust, bands: [-0.3, 0.1, 0.6], priority: 1.4}
+  camo2:  {ramp: campfire-char, bands: [-0.3, 0.1, 0.6], priority: 1.45}
+  glass:  {ramp: campfire-char, bands: [-0.3, 0.2, 0.7], priority: 2}
+  tank:   {ramp: lamp_post_rust, bands: [-0.3, 0.1, 0.6]}
+  tyre:   {ramp: campfire-char, bands: [-0.3, 0.2, 0.7]}
+instances:
+  - {include: fighter-jet-horizontal.object.yaml, foot: [80, 78], seed: 14, tilt: [0, -3], pivot: [0, 2.9], sink: 0.32, box: [140, 50], shadow: {rx: 62, ry: 14, dy: -26}}

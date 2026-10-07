@@ -1,0 +1,48 @@
+# Supermarket-lot cart corral, east-west (3x2 cells; the bottom row is the footprint, the top row
+# the far rail over open ground): galvanized pipe rails on posts along both long sides and across the
+# east end, the west end open for carts to roll in, a faded red CART RETURN plate on the end post.
+# Two instances so the far (north) rail draws behind anything inside it; the collider is their bbox.
+name: city-cart-corral-horizontal
+description: An empty galvanized cart-return corral in a supermarket lot, east-west, open to the west.
+cells: [3, 2]
+collider: bbox
+render: {depth_jump: 0.2, ao: {strength: 0.8, threshold: 0.3}}
+materials:
+  rail: {ramp: payphone-steel, bands: [-0.35, 0.05, 0.55]}
+  foot: {ramp: jersey_barrier_concrete, bands: [-0.35, 0.05, 0.55]}
+  sign: {ramp: city_sign_red, bands: [-0.3, 0.2, 0.7], priority: 2}
+  face: {ramp: ambulance-paint, bands: [-0.3, 0.2, 0.7], priority: 3}
+instances:
+  - foot: [24, 23]
+    box: [44, 3]
+    shadow: {rx: 21, ry: 1.2}
+    seed: 41
+    groups: {rail: {k: 0.02}}
+    parts:
+      - {group: rail, mat: foot, box: {c: [-1.25, 0, 0.03], half: [0.07, 0.07, 0.03]}}
+      - {group: rail, mat: foot, box: {c: [0, 0, 0.03], half: [0.07, 0.07, 0.03]}}
+      - {group: rail, mat: foot, box: {c: [1.25, 0, 0.03], half: [0.07, 0.07, 0.03]}}
+      - {group: rail, mat: rail, cone: {a: [-1.25, 0, 0], b: [-1.25, 0, 0.82], r1: 0.05, r2: 0.05}}
+      - {group: rail, mat: rail, cone: {a: [0, 0, 0], b: [0, 0, 0.82], r1: 0.05, r2: 0.05}}
+      - {group: rail, mat: rail, cone: {a: [1.25, 0, 0], b: [1.25, 0, 0.82], r1: 0.05, r2: 0.05}}
+      - {group: rail, mat: rail, cone: {a: [-1.25, 0, 0.82], b: [1.25, 0, 0.82], r1: 0.05, r2: 0.05}}
+      - {group: rail, mat: rail, cone: {a: [-1.25, 0, 0.45], b: [1.25, 0, 0.45], r1: 0.045, r2: 0.045}}
+  - foot: [24, 29]
+    box: [44, 3]
+    shadow: {rx: 21, ry: 1.5}
+    seed: 42
+    groups: {rail: {k: 0.02}, sign: {k: 0.0, join: 0.0}}
+    parts:
+      - {group: rail, mat: foot, box: {c: [-1.25, 0, 0.03], half: [0.07, 0.07, 0.03]}}
+      - {group: rail, mat: foot, box: {c: [0, 0, 0.03], half: [0.07, 0.07, 0.03]}}
+      - {group: rail, mat: foot, box: {c: [1.25, 0, 0.03], half: [0.07, 0.07, 0.03]}}
+      - {group: rail, mat: rail, cone: {a: [-1.25, 0, 0], b: [-1.25, 0, 0.82], r1: 0.05, r2: 0.05}}
+      - {group: rail, mat: rail, cone: {a: [0, 0, 0], b: [0, 0, 0.82], r1: 0.05, r2: 0.05}}
+      - {group: rail, mat: rail, cone: {a: [1.25, 0, 0], b: [1.25, 0, 1.0], r1: 0.05, r2: 0.05}}
+      - {group: rail, mat: rail, cone: {a: [-1.25, 0, 0.82], b: [1.25, 0, 0.82], r1: 0.05, r2: 0.05}}
+      - {group: rail, mat: rail, cone: {a: [-1.25, 0, 0.45], b: [1.25, 0, 0.45], r1: 0.045, r2: 0.045}}
+      # east end: rails back to the north post line
+      - {group: rail, mat: rail, cone: {a: [1.25, 0, 0.82], b: [1.25, 0.65, 0.82], r1: 0.05, r2: 0.05}}
+      - {group: rail, mat: rail, cone: {a: [1.25, 0, 0.45], b: [1.25, 0.65, 0.45], r1: 0.045, r2: 0.045}}
+      - {group: sign, mat: sign, box: {c: [1.25, -0.03, 1.12], half: [0.14, 0.03, 0.13], radius: 0.01}}
+      - {group: sign, mat: face, box: {c: [1.25, -0.065, 1.12], half: [0.1, 0.01, 0.03]}}

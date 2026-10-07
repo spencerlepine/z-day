@@ -1,0 +1,10 @@
+# Taxiway edge light (1x1): runway-edge-light with its lens dome blue, for the taxiway edges.
+name: taxiway-edge-light
+description: A dead taxiway edge light, blue lens dome on a frangible stalk.
+cells: [1, 1]
+seed: 1
+render: {depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+materials:
+  blue: {ramp: af-lens-blue, bands: [-0.4, 0.0, 0.5], priority: 2}
+instances:
+  - {include: runway-edge-light.object.yaml, foot: [8, 12], box: [4, 3], shadow: {rx: 3, ry: 1.2}, remat: {lens: blue}}

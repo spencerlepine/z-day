@@ -1,0 +1,43 @@
+# The pilots' flight-gear rack (1x2): a steel pipe rack in the ready room / life-support shop, a shelf
+# on top with three flight helmets (grey shells, dark visors), and two sage-green flight suits and an
+# olive G-suit hanging off the rail below, boots on the floor. Collides on its foot. Base for
+# flight-gear-rack-looted.
+name: flight-gear-rack
+description: A steel flight-gear rack, three grey flight helmets on its shelf, sage flight suits and an olive G-suit hanging, boots below.
+cells: [1, 2]
+foot: [8, 29]
+box: [14, 5]
+shadow: {rx: 7, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  steel:  {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7]}
+  shelf:  {ramp: station-steel, bands: [-0.3, 0.2, 0.7]}
+  helmet: {ramp: af-mil-grey, bands: [-0.1, 0.4, 0.8]}
+  visor:  {ramp: tank-wreck-char, bands: [-0.3, 0.2, 0.7], priority: 2}
+  suit:   {ramp: army-tent-canvas, bands: [-0.3, 0.2, 0.7]}
+  gsuit:  {ramp: shipping-container-olive, bands: [-0.3, 0.2, 0.7]}
+  boot:   {ramp: tank-wreck-char, bands: [-0.3, 0.2, 0.7]}
+
+groups:
+  rack: {k: 0.0}
+  gear: {k: 0.02, join: 0.0}
+  top: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: rack, mat: steel, box: {c: [-0.42, 0.3, 0.6], half: [0.025, 0.025, 0.6]}}
+  - {group: rack, mat: steel, box: {c: [0.42, 0.3, 0.6], half: [0.025, 0.025, 0.6]}}
+  - {group: rack, mat: steel, box: {c: [0, 0.3, 1.0], half: [0.44, 0.02, 0.02]}}
+  - {group: rack, mat: shelf, box: {c: [0, 0.3, 1.22], half: [0.46, 0.2, 0.02]}}
+  - {group: rack, mat: steel, box: {c: [0, 0.3, 0.02], half: [0.46, 0.2, 0.02]}}
+  # hanging suits
+  - {group: gear, mat: suit, box: {c: [-0.24, 0.28, 0.66], half: [0.12, 0.06, 0.32], radius: 0.04}}
+  - {group: gear, mat: gsuit, box: {c: [0.02, 0.28, 0.72], half: [0.11, 0.07, 0.26], radius: 0.04}}
+  - {group: gear, mat: suit, box: {c: [0.26, 0.28, 0.64], half: [0.12, 0.06, 0.34], radius: 0.04}}
+  - {group: gear, mat: boot, box: {c: [-0.15, 0.2, 0.08], half: [0.08, 0.1, 0.06], radius: 0.02}}
+  - {group: gear, mat: boot, box: {c: [0.05, 0.2, 0.08], half: [0.08, 0.1, 0.06], radius: 0.02}}
+  # helmets on the shelf, visors to the south
+  - {group: top, mat: helmet, ellipsoid: {c: [-0.28, 0.3, 1.33], r: [0.12, 0.12, 0.1]}, regions: [{where: "(y < 0.24) & (z < 1.34)", mat: visor}]}
+  - {group: top, mat: helmet, ellipsoid: {c: [0.0, 0.3, 1.33], r: [0.12, 0.12, 0.1]}, regions: [{where: "(y < 0.24) & (z < 1.34)", mat: visor}]}
+  - {group: top, mat: helmet, ellipsoid: {c: [0.28, 0.3, 1.33], r: [0.12, 0.12, 0.1]}, regions: [{where: "(y < 0.24) & (z < 1.34)", mat: visor}]}

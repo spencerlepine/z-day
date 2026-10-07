@@ -94,7 +94,8 @@ export function attachBuildingInteriors(interactables, structureLayer, width, he
       parentId: mapId,
       depth: 1,
       difficulty,
-      name: `${name} — Interior ${specs.length + 1}`,
+      // A network door's level may carry its own name (`interiorNetworks[model].name`: the mines' upper galleries).
+      name: cell.interiorName ? `${name} — ${cell.interiorName}` : `${name} — Interior ${specs.length + 1}`,
       // One material per building, inherited by the rooms nested behind it (`CONFIG.interiorMaterials`).
       material: rollInteriorMaterial(interiorWalls, materialRoll()),
       // The chunk's `rooms[].interiorLore` pins go in its first interior (see `resolveLorePins`).
@@ -102,7 +103,8 @@ export function attachBuildingInteriors(interactables, structureLayer, width, he
       // A residential chunk's interiors are houses (`CONFIG.houseInteriors`, lib/houses.mjs).
       // A sheet building may name its own (`CONFIG.buildings.sheets[].interiorKind`: a detached garage).
       // Or a COMPLEX network (`interiorNetwork`, lib/networks.mjs: the haunted church), the way back a door in its north wall.
-      ...(cell.interiorNetwork ? { network: cell.interiorNetwork, exit: { exitType: CONFIG.interiors.doorType } }
+      // A model's `interiorNetworks` entry names the way back (`interiorExit`) and a `shared` level it joins (`interiorShared`).
+      ...(cell.interiorNetwork ? { network: cell.interiorNetwork, exit: { exitType: cell.interiorExit ?? CONFIG.interiors.doorType }, ...(cell.interiorShared ? { shared: cell.interiorShared } : {}) }
         : cell.interiorKind ? houseSpec(destId, cell.interiorKind)
         : isHouseChunk(name) ? houseSpec(destId, takeKind(takenKinds, rollHouseKind(destId, name, takenKinds))) : {}),
       // Rooms are not on the world minimap (gen-minimap.mjs skips anything `indoor`), but the
@@ -176,8 +178,10 @@ export function bunkersFor(roomIdx) {
  */
 export function placeBunker(cfg, mapId, spawnX, spawnY, isValidSpawn, interactables, idCounter, difficulty, childIndex, groundAt = null) {
   if (!cfg) return null;
-  const taken = (x, y) => interactables.some((it) => !it.width && it.x === x && it.y === y);
-  const free = (x, y) => isValidSpawn(x, y) && !taken(x, y);
+  const taken = (x, y) => interactables.some((it) => it.type !== 'area_exit' && x >= it.x && x < it.x + (it.width ?? 1) && it.y === y);
+  // `width` (a 2x2 mine portal, `tileWidth` 2): every cell of its bottom row and the row below free, the instance that wide.
+  const span = cfg.width ?? 1;
+  const free = (x, y) => [...Array(span).keys()].every((k) => isValidSpawn(x + k, y) && !taken(x + k, y));
   const wantX = spawnX + cfg.offsetX;
   const wantY = spawnY + cfg.offsetY;
   const near = (x, y, p) => p && Math.max(Math.abs(x - p.x), Math.abs(y - p.y)) <= 2;
@@ -194,7 +198,7 @@ export function placeBunker(cfg, mapId, spawnX, spawnY, isValidSpawn, interactab
         const x = wantX + dx;
         const y = wantY + dy;
         if (!free(x, y) || (x === spawnX && y === spawnY)) continue;
-        if (!free(x, y + 1) || (fits && !fits(x, y))) continue;
+        if (!free(x, y + 1) || (span > 1 && !free(x, y - 1)) || (fits && !fits(x, y))) continue;
         // A cell clear of the shaft when there is room for one; else the cell below, as tight spots always had.
         const arrivalY = free(x, y + 2) && (!fits || fits(x, y + 1)) ? y + 2 : y + 1;
         const destId = childMapId(mapId, childIndex);
@@ -205,6 +209,7 @@ export function placeBunker(cfg, mapId, spawnX, spawnY, isValidSpawn, interactab
             type: cfg.hatchType ?? CONFIG.bunkerHatchType,
             x,
             y,
+            ...(span > 1 ? { width: span } : {}),
             destination: destId,
             arrival: { x, y: arrivalY },
             arrivalFacing: Facing.DOWN,

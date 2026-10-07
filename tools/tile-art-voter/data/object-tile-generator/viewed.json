@@ -12577,7 +12577,7 @@
       }
     ],
     "viewed": true,
-    "spriteHash": "879b41735be686ddbe59e386af76825d2371303b"
+    "spriteHash": "634f024b4e6f3b69b405f60a78581c8914b2583a"
   },
   {
     "itemId": "projection-screen",
@@ -26122,6 +26122,4868 @@
       }
     ],
     "viewed": true,
-    "spriteHash": "6c82e6cd48d4e503c1e3611cfcdbcb7c2b7d37b3"
+    "spriteHash": "dfefc9c0862aa6801f08f90c47ec542606af65e1"
+  },
+  {
+    "itemId": "mine-beam-pump",
+    "itemTitle": "mine-beam-pump",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/mine-beam-pump",
+    "images": [
+      {
+        "file": "mine-beam-pump/mine-beam-pump.png",
+        "scale": 4
+      },
+      {
+        "file": "mine-beam-pump/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "13f5673715b35bfebb7c773c5cfb78892d76f45c"
+  },
+  {
+    "itemId": "mine-choked-raise",
+    "itemTitle": "mine-choked-raise",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/mine-choked-raise",
+    "images": [
+      {
+        "file": "mine-choked-raise/mine-choked-raise.png",
+        "scale": 4
+      },
+      {
+        "file": "mine-choked-raise/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "b320dd9cc5fae176e1110a5ebffcc856cfac08aa"
+  },
+  {
+    "itemId": "mine-claim-sign",
+    "itemTitle": "mine-claim-sign",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/mine-claim-sign",
+    "images": [
+      {
+        "file": "mine-claim-sign/mine-claim-sign.png",
+        "scale": 4
+      },
+      {
+        "file": "mine-claim-sign/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "bf9f364addf18f2c80a6725d4f735681ca735e94"
+  },
+  {
+    "itemId": "mine-deep-boss-nest",
+    "itemTitle": "mine-deep-boss-nest",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/mine-deep-boss-nest",
+    "images": [
+      {
+        "file": "mine-deep-boss-nest/mine-deep-boss-nest.png",
+        "scale": 4
+      },
+      {
+        "file": "mine-deep-boss-nest/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "8a6b39ce6b0c7f7dd1f49127297f62cd83bffad9"
+  },
+  {
+    "itemId": "mine-deep-offering-circle",
+    "itemTitle": "mine-deep-offering-circle",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/mine-deep-offering-circle",
+    "images": [
+      {
+        "file": "mine-deep-offering-circle/mine-deep-offering-circle.png",
+        "scale": 4
+      },
+      {
+        "file": "mine-deep-offering-circle/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "ff458507c2cbfa4d67350895da2f8a88e677cdc5"
+  },
+  {
+    "itemId": "mine-hand-pump",
+    "itemTitle": "mine-hand-pump",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/mine-hand-pump",
+    "images": [
+      {
+        "file": "mine-hand-pump/mine-hand-pump.png",
+        "scale": 4
+      },
+      {
+        "file": "mine-hand-pump/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "714d13318cba5ad9304a90d6290743b171907c16"
+  },
+  {
+    "itemId": "mine-mule-skeleton-horizontal",
+    "itemTitle": "mine-mule-skeleton-horizontal",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/mine-mule-skeleton-horizontal",
+    "images": [
+      {
+        "file": "mine-mule-skeleton-horizontal/mine-mule-skeleton-horizontal.png",
+        "scale": 4
+      },
+      {
+        "file": "mine-mule-skeleton-horizontal/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "448412af26685c85d34d853cdb4e1e9f12a80a84"
+  },
+  {
+    "itemId": "mine-pipe-valve-horizontal",
+    "itemTitle": "mine-pipe-valve-horizontal",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/mine-pipe-valve-horizontal",
+    "images": [
+      {
+        "file": "mine-pipe-valve-horizontal/mine-pipe-valve-horizontal.png",
+        "scale": 4
+      },
+      {
+        "file": "mine-pipe-valve-horizontal/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "4e77beccf5ad1809dbe396dc905768081d07b43f"
+  },
+  {
+    "itemId": "mine-sheave-wheel-fallen",
+    "itemTitle": "mine-sheave-wheel-fallen",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/mine-sheave-wheel-fallen",
+    "images": [
+      {
+        "file": "mine-sheave-wheel-fallen/mine-sheave-wheel-fallen.png",
+        "scale": 4
+      },
+      {
+        "file": "mine-sheave-wheel-fallen/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "915b7bdaf69e3e5f7922ae9ef2a873827982b10d"
+  },
+  {
+    "itemId": "mine-signal-bell-post",
+    "itemTitle": "mine-signal-bell-post",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/mine-signal-bell-post",
+    "images": [
+      {
+        "file": "mine-signal-bell-post/mine-signal-bell-post.png",
+        "scale": 4
+      },
+      {
+        "file": "mine-signal-bell-post/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "a973936504d149dd7cb9964111b18962d669c238"
+  },
+  {
+    "itemId": "mine-timber-stack-weathered-horizontal",
+    "itemTitle": "mine-timber-stack-weathered-horizontal",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/mine-timber-stack-weathered-horizontal",
+    "images": [
+      {
+        "file": "mine-timber-stack-weathered-horizontal/mine-timber-stack-weathered-horizontal.png",
+        "scale": 4
+      },
+      {
+        "file": "mine-timber-stack-weathered-horizontal/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "43cd3e7e97429e406b278d8ecc4954971d472043"
+  },
+  {
+    "itemId": "city-bus-horizontal",
+    "itemTitle": "city-bus-horizontal",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/city-bus-horizontal",
+    "images": [
+      {
+        "file": "city-bus-horizontal/city-bus-horizontal.png",
+        "scale": 4
+      },
+      {
+        "file": "city-bus-horizontal/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "dbc8e7aa2f82451d4ed56c4e73220f0a0acfb469"
+  },
+  {
+    "itemId": "telephone-pole-variation-1",
+    "itemTitle": "telephone-pole-variation-1",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/telephone-pole-variation-1",
+    "images": [
+      {
+        "file": "telephone-pole-variation-1/telephone-pole-variation-1.png",
+        "scale": 4
+      },
+      {
+        "file": "telephone-pole-variation-1/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "eb1cefe5bf6644b3eee781366ceacb0d9b92587b"
+  },
+  {
+    "itemId": "aisle-gondola-looted-horizontal",
+    "itemTitle": "aisle-gondola-looted-horizontal",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/aisle-gondola-looted-horizontal",
+    "images": [
+      {
+        "file": "aisle-gondola-looted-horizontal/aisle-gondola-looted-horizontal.png",
+        "scale": 4
+      },
+      {
+        "file": "aisle-gondola-looted-horizontal/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "d10938fe8f078b6aa713a0e6e8db49eb838c4108"
+  },
+  {
+    "itemId": "aisle-gondola-sparse-horizontal",
+    "itemTitle": "aisle-gondola-sparse-horizontal",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/aisle-gondola-sparse-horizontal",
+    "images": [
+      {
+        "file": "aisle-gondola-sparse-horizontal/aisle-gondola-sparse-horizontal.png",
+        "scale": 4
+      },
+      {
+        "file": "aisle-gondola-sparse-horizontal/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "6e735f752a5be32bd5165cd6b8f863c191ac48f6"
+  },
+  {
+    "itemId": "fountain-tiered",
+    "itemTitle": "fountain-tiered",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/fountain-tiered",
+    "images": [
+      {
+        "file": "fountain-tiered/fountain-tiered.png",
+        "scale": 4
+      },
+      {
+        "file": "fountain-tiered/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "5c03eb741f96ed6dcf40ed500433df299bbbe399"
+  },
+  {
+    "itemId": "airliner-nose-section-horizontal",
+    "itemTitle": "airliner-nose-section-horizontal",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/airliner-nose-section-horizontal",
+    "images": [
+      {
+        "file": "airliner-nose-section-horizontal/airliner-nose-section-horizontal.png",
+        "scale": 4
+      },
+      {
+        "file": "airliner-nose-section-horizontal/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "fd4de11b6e2cf1f821a2307bda099ecc2f57e347"
+  },
+  {
+    "itemId": "aisle-gondola-stocked-horizontal",
+    "itemTitle": "aisle-gondola-stocked-horizontal",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/aisle-gondola-stocked-horizontal",
+    "images": [
+      {
+        "file": "aisle-gondola-stocked-horizontal/aisle-gondola-stocked-horizontal.png",
+        "scale": 4
+      },
+      {
+        "file": "aisle-gondola-stocked-horizontal/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "c237a6ee8846e5a1cbc80aafc91bdce8a3ae28e9"
+  },
+  {
+    "itemId": "aisle-gondola-toppled-horizontal",
+    "itemTitle": "aisle-gondola-toppled-horizontal",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/aisle-gondola-toppled-horizontal",
+    "images": [
+      {
+        "file": "aisle-gondola-toppled-horizontal/aisle-gondola-toppled-horizontal.png",
+        "scale": 4
+      },
+      {
+        "file": "aisle-gondola-toppled-horizontal/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "393d04bc4ff06c0561d082dddf68ac488299a323"
+  },
+  {
+    "itemId": "baggage-dolly-horizontal",
+    "itemTitle": "baggage-dolly-horizontal",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/baggage-dolly-horizontal",
+    "images": [
+      {
+        "file": "baggage-dolly-horizontal/baggage-dolly-horizontal.png",
+        "scale": 4
+      },
+      {
+        "file": "baggage-dolly-horizontal/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "762e538f5e029c4b895366d1c7845b2f966fe6b5"
+  },
+  {
+    "itemId": "baggage-dolly-tipped-horizontal",
+    "itemTitle": "baggage-dolly-tipped-horizontal",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/baggage-dolly-tipped-horizontal",
+    "images": [
+      {
+        "file": "baggage-dolly-tipped-horizontal/baggage-dolly-tipped-horizontal.png",
+        "scale": 4
+      },
+      {
+        "file": "baggage-dolly-tipped-horizontal/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "56d9474cbebdfa14cd6a27c7757f5149809ba0a1"
+  },
+  {
+    "itemId": "baggage-tug-burnt-horizontal",
+    "itemTitle": "baggage-tug-burnt-horizontal",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/baggage-tug-burnt-horizontal",
+    "images": [
+      {
+        "file": "baggage-tug-burnt-horizontal/baggage-tug-burnt-horizontal.png",
+        "scale": 4
+      },
+      {
+        "file": "baggage-tug-burnt-horizontal/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "296e47eb61f8a433d77ccd243346b8ca12208561"
+  },
+  {
+    "itemId": "checkin-counter-horizontal",
+    "itemTitle": "checkin-counter-horizontal",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/checkin-counter-horizontal",
+    "images": [
+      {
+        "file": "checkin-counter-horizontal/checkin-counter-horizontal.png",
+        "scale": 4
+      },
+      {
+        "file": "checkin-counter-horizontal/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "e9037a659a6386bd2943d354ab308c3bed6fe030"
+  },
+  {
+    "itemId": "checkout-lane-looted-vertical",
+    "itemTitle": "checkout-lane-looted-vertical",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/checkout-lane-looted-vertical",
+    "images": [
+      {
+        "file": "checkout-lane-looted-vertical/checkout-lane-looted-vertical.png",
+        "scale": 4
+      },
+      {
+        "file": "checkout-lane-looted-vertical/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "4a46510c9f56d2138334911375005c57661a0942"
+  },
+  {
+    "itemId": "checkout-lane-vertical",
+    "itemTitle": "checkout-lane-vertical",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/checkout-lane-vertical",
+    "images": [
+      {
+        "file": "checkout-lane-vertical/checkout-lane-vertical.png",
+        "scale": 4
+      },
+      {
+        "file": "checkout-lane-vertical/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "cb3e7b2ceea2e966e1c87a58745a0974e5099e3f"
+  },
+  {
+    "itemId": "gondola-endcap",
+    "itemTitle": "gondola-endcap",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/gondola-endcap",
+    "images": [
+      {
+        "file": "gondola-endcap/gondola-endcap.png",
+        "scale": 4
+      },
+      {
+        "file": "gondola-endcap/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "9bbe9fab83f24c46ae015fffa357752c310d897a"
+  },
+  {
+    "itemId": "gondola-endcap-looted",
+    "itemTitle": "gondola-endcap-looted",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/gondola-endcap-looted",
+    "images": [
+      {
+        "file": "gondola-endcap-looted/gondola-endcap-looted.png",
+        "scale": 4
+      },
+      {
+        "file": "gondola-endcap-looted/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "e3b17359841c3e8feb44962276f0ca6e391632e7"
+  },
+  {
+    "itemId": "baggage-tug-horizontal",
+    "itemTitle": "baggage-tug-horizontal",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/baggage-tug-horizontal",
+    "images": [
+      {
+        "file": "baggage-tug-horizontal/baggage-tug-horizontal.png",
+        "scale": 4
+      },
+      {
+        "file": "baggage-tug-horizontal/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "995415c194fdcb9fd5980d6679cdd4a97cf7d265"
+  },
+  {
+    "itemId": "aircraft-jack",
+    "itemTitle": "aircraft-jack",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/aircraft-jack",
+    "images": [
+      {
+        "file": "aircraft-jack/aircraft-jack.png",
+        "scale": 4
+      },
+      {
+        "file": "aircraft-jack/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "f174b40d18f092792be93cff5f60377cf5385599"
+  },
+  {
+    "itemId": "aircraft-wheel-dolly",
+    "itemTitle": "aircraft-wheel-dolly",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/aircraft-wheel-dolly",
+    "images": [
+      {
+        "file": "aircraft-wheel-dolly/aircraft-wheel-dolly.png",
+        "scale": 4
+      },
+      {
+        "file": "aircraft-wheel-dolly/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "4465d8e146cf112e8c5278394d6e539180211003"
+  },
+  {
+    "itemId": "airliner-engine-detached",
+    "itemTitle": "airliner-engine-detached",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/airliner-engine-detached",
+    "images": [
+      {
+        "file": "airliner-engine-detached/airliner-engine-detached.png",
+        "scale": 4
+      },
+      {
+        "file": "airliner-engine-detached/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "e0a5735e73b6bfce3d776cbbdb5aa5e7a0198b5a"
+  },
+  {
+    "itemId": "airliner-seat-spill-horizontal",
+    "itemTitle": "airliner-seat-spill-horizontal",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/airliner-seat-spill-horizontal",
+    "images": [
+      {
+        "file": "airliner-seat-spill-horizontal/airliner-seat-spill-horizontal.png",
+        "scale": 4
+      },
+      {
+        "file": "airliner-seat-spill-horizontal/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "4b5310522deca5c83ea7b7e50a7771b56f2ec282"
+  },
+  {
+    "itemId": "airliner-tail-section-horizontal",
+    "itemTitle": "airliner-tail-section-horizontal",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/airliner-tail-section-horizontal",
+    "images": [
+      {
+        "file": "airliner-tail-section-horizontal/airliner-tail-section-horizontal.png",
+        "scale": 4
+      },
+      {
+        "file": "airliner-tail-section-horizontal/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "34f74cc32c1e86bc251d764e1dd7786709ac1ce8"
+  },
+  {
+    "itemId": "airliner-wing-fragment-horizontal",
+    "itemTitle": "airliner-wing-fragment-horizontal",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/airliner-wing-fragment-horizontal",
+    "images": [
+      {
+        "file": "airliner-wing-fragment-horizontal/airliner-wing-fragment-horizontal.png",
+        "scale": 4
+      },
+      {
+        "file": "airliner-wing-fragment-horizontal/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "42a83bb7d00b6729dc3f2c1f3d9a7a4121007134"
+  },
+  {
+    "itemId": "airliner-wing-section-horizontal",
+    "itemTitle": "airliner-wing-section-horizontal",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/airliner-wing-section-horizontal",
+    "images": [
+      {
+        "file": "airliner-wing-section-horizontal/airliner-wing-section-horizontal.png",
+        "scale": 4
+      },
+      {
+        "file": "airliner-wing-section-horizontal/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "3124b9734b89f638c8dba32db87e8fde3d07f30e"
+  },
+  {
+    "itemId": "airport-beacon-tower",
+    "itemTitle": "airport-beacon-tower",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/airport-beacon-tower",
+    "images": [
+      {
+        "file": "airport-beacon-tower/airport-beacon-tower.png",
+        "scale": 4
+      },
+      {
+        "file": "airport-beacon-tower/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "5d78b3839bb2125fbe0e21fc1827dd199f26bd07"
+  },
+  {
+    "itemId": "asr-radar",
+    "itemTitle": "asr-radar",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/asr-radar",
+    "images": [
+      {
+        "file": "asr-radar/asr-radar.png",
+        "scale": 4
+      },
+      {
+        "file": "asr-radar/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "49a9f4321aab51c6c0750e16e59f6ee31c56849a"
+  },
+  {
+    "itemId": "asr-radar-wrecked",
+    "itemTitle": "asr-radar-wrecked",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/asr-radar-wrecked",
+    "images": [
+      {
+        "file": "asr-radar-wrecked/asr-radar-wrecked.png",
+        "scale": 4
+      },
+      {
+        "file": "asr-radar-wrecked/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "9295d3a65dd14643a6690bb6f401f6a61949b6d3"
+  },
+  {
+    "itemId": "atc-console-corner",
+    "itemTitle": "atc-console-corner",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/atc-console-corner",
+    "images": [
+      {
+        "file": "atc-console-corner/atc-console-corner.png",
+        "scale": 4
+      },
+      {
+        "file": "atc-console-corner/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "bef2f3e1b93dfae54577e8958cb3a21a6406d046"
+  },
+  {
+    "itemId": "atc-console-dead-horizontal",
+    "itemTitle": "atc-console-dead-horizontal",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/atc-console-dead-horizontal",
+    "images": [
+      {
+        "file": "atc-console-dead-horizontal/atc-console-dead-horizontal.png",
+        "scale": 4
+      },
+      {
+        "file": "atc-console-dead-horizontal/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "7ad35028645e55e5d1811ce2e3c3a9ebfba88f40"
+  },
+  {
+    "itemId": "atc-console-horizontal",
+    "itemTitle": "atc-console-horizontal",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/atc-console-horizontal",
+    "images": [
+      {
+        "file": "atc-console-horizontal/atc-console-horizontal.png",
+        "scale": 4
+      },
+      {
+        "file": "atc-console-horizontal/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "2b8f6e2d538194eec282551a3d99d0a2e624ce55"
+  },
+  {
+    "itemId": "atc-console-smashed-horizontal",
+    "itemTitle": "atc-console-smashed-horizontal",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/atc-console-smashed-horizontal",
+    "images": [
+      {
+        "file": "atc-console-smashed-horizontal/atc-console-smashed-horizontal.png",
+        "scale": 4
+      },
+      {
+        "file": "atc-console-smashed-horizontal/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "8c53752c940d51cd76860e8a8cf3495bcd4f3c21"
+  },
+  {
+    "itemId": "attack-helicopter-burnt-horizontal",
+    "itemTitle": "attack-helicopter-burnt-horizontal",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/attack-helicopter-burnt-horizontal",
+    "images": [
+      {
+        "file": "attack-helicopter-burnt-horizontal/attack-helicopter-burnt-horizontal.png",
+        "scale": 4
+      },
+      {
+        "file": "attack-helicopter-burnt-horizontal/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "6fae532d02a1551adef864b2cfa2bac648eeb29c"
+  },
+  {
+    "itemId": "attack-helicopter-horizontal",
+    "itemTitle": "attack-helicopter-horizontal",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/attack-helicopter-horizontal",
+    "images": [
+      {
+        "file": "attack-helicopter-horizontal/attack-helicopter-horizontal.png",
+        "scale": 4
+      },
+      {
+        "file": "attack-helicopter-horizontal/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "913b56e93c805940fa9b61da9822088124581b99"
+  },
+  {
+    "itemId": "baggage-carousel",
+    "itemTitle": "baggage-carousel",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/baggage-carousel",
+    "images": [
+      {
+        "file": "baggage-carousel/baggage-carousel.png",
+        "scale": 4
+      },
+      {
+        "file": "baggage-carousel/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "3a10766da67ac25c6589e1ad7500e701c2c3515f"
+  },
+  {
+    "itemId": "baggage-carousel-jammed",
+    "itemTitle": "baggage-carousel-jammed",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/baggage-carousel-jammed",
+    "images": [
+      {
+        "file": "baggage-carousel-jammed/baggage-carousel-jammed.png",
+        "scale": 4
+      },
+      {
+        "file": "baggage-carousel-jammed/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "e26e0f348aaff7a517b4930416ae10257feb3cfa"
+  },
+  {
+    "itemId": "baggage-carousel-luggage",
+    "itemTitle": "baggage-carousel-luggage",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/baggage-carousel-luggage",
+    "images": [
+      {
+        "file": "baggage-carousel-luggage/baggage-carousel-luggage.png",
+        "scale": 4
+      },
+      {
+        "file": "baggage-carousel-luggage/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "cbda97c025c1421db2c426ec334eeb73e47ab250"
+  },
+  {
+    "itemId": "belt-loader-horizontal",
+    "itemTitle": "belt-loader-horizontal",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/belt-loader-horizontal",
+    "images": [
+      {
+        "file": "belt-loader-horizontal/belt-loader-horizontal.png",
+        "scale": 4
+      },
+      {
+        "file": "belt-loader-horizontal/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "9cf8aea797fa6f62e26d4033ccaf333baa6757f2"
+  },
+  {
+    "itemId": "binoculars-tripod",
+    "itemTitle": "binoculars-tripod",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/binoculars-tripod",
+    "images": [
+      {
+        "file": "binoculars-tripod/binoculars-tripod.png",
+        "scale": 4
+      },
+      {
+        "file": "binoculars-tripod/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "8f14b85f608205cd404565d111875d98a3a11d0d"
+  },
+  {
+    "itemId": "birdbath",
+    "itemTitle": "birdbath",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/birdbath",
+    "images": [
+      {
+        "file": "birdbath/birdbath.png",
+        "scale": 4
+      },
+      {
+        "file": "birdbath/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "56fcc872cc3c9acdb50b3d201bca29a5fb8df5e9"
+  },
+  {
+    "itemId": "birdbath-toppled",
+    "itemTitle": "birdbath-toppled",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/birdbath-toppled",
+    "images": [
+      {
+        "file": "birdbath-toppled/birdbath-toppled.png",
+        "scale": 4
+      },
+      {
+        "file": "birdbath-toppled/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "181c0fa72e721f3ea3558768008dedbe0651b702"
+  },
+  {
+    "itemId": "bomb-cart-horizontal",
+    "itemTitle": "bomb-cart-horizontal",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/bomb-cart-horizontal",
+    "images": [
+      {
+        "file": "bomb-cart-horizontal/bomb-cart-horizontal.png",
+        "scale": 4
+      },
+      {
+        "file": "bomb-cart-horizontal/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "8a5ee56a954b8b424cfc850172a0f2dcf150de5b"
+  },
+  {
+    "itemId": "bomb-trailer-empty-horizontal",
+    "itemTitle": "bomb-trailer-empty-horizontal",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/bomb-trailer-empty-horizontal",
+    "images": [
+      {
+        "file": "bomb-trailer-empty-horizontal/bomb-trailer-empty-horizontal.png",
+        "scale": 4
+      },
+      {
+        "file": "bomb-trailer-empty-horizontal/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "0f48f91b221e2c8b63db8d0407ac970526d3904c"
+  },
+  {
+    "itemId": "bomb-trailer-horizontal",
+    "itemTitle": "bomb-trailer-horizontal",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/bomb-trailer-horizontal",
+    "images": [
+      {
+        "file": "bomb-trailer-horizontal/bomb-trailer-horizontal.png",
+        "scale": 4
+      },
+      {
+        "file": "bomb-trailer-horizontal/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "c2a8d569613a58c807b74b39bb3576298024446c"
+  },
+  {
+    "itemId": "box-truck-burnt-horizontal",
+    "itemTitle": "box-truck-burnt-horizontal",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/box-truck-burnt-horizontal",
+    "images": [
+      {
+        "file": "box-truck-burnt-horizontal/box-truck-burnt-horizontal.png",
+        "scale": 4
+      },
+      {
+        "file": "box-truck-burnt-horizontal/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "f53c0ddddf703bf8c8e21ef214be07266e6d6f01"
+  },
+  {
+    "itemId": "box-truck-burnt-vertical",
+    "itemTitle": "box-truck-burnt-vertical",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/box-truck-burnt-vertical",
+    "images": [
+      {
+        "file": "box-truck-burnt-vertical/box-truck-burnt-vertical.png",
+        "scale": 4
+      },
+      {
+        "file": "box-truck-burnt-vertical/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "54db453a03ff87a2da3097e06dc4c896ceaa8a7c"
+  },
+  {
+    "itemId": "box-truck-horizontal",
+    "itemTitle": "box-truck-horizontal",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/box-truck-horizontal",
+    "images": [
+      {
+        "file": "box-truck-horizontal/box-truck-horizontal.png",
+        "scale": 4
+      },
+      {
+        "file": "box-truck-horizontal/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "b2ded4f684a23e34816a49005d96c42eaef41df2"
+  },
+  {
+    "itemId": "box-truck-vertical",
+    "itemTitle": "box-truck-vertical",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/box-truck-vertical",
+    "images": [
+      {
+        "file": "box-truck-vertical/box-truck-vertical.png",
+        "scale": 4
+      },
+      {
+        "file": "box-truck-vertical/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "c31e97bb19931db073ffc8d35f0c7d092e3a9733"
+  },
+  {
+    "itemId": "bread-rack",
+    "itemTitle": "bread-rack",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/bread-rack",
+    "images": [
+      {
+        "file": "bread-rack/bread-rack.png",
+        "scale": 4
+      },
+      {
+        "file": "bread-rack/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "a33ee138b573f876b14977bf1c4588c41d0791ca"
+  },
+  {
+    "itemId": "bread-rack-empty",
+    "itemTitle": "bread-rack-empty",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/bread-rack-empty",
+    "images": [
+      {
+        "file": "bread-rack-empty/bread-rack-empty.png",
+        "scale": 4
+      },
+      {
+        "file": "bread-rack-empty/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "fff094cc41a32fcb5ee68673e06348b06e43c615"
+  },
+  {
+    "itemId": "broadcast-sign",
+    "itemTitle": "broadcast-sign",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/broadcast-sign",
+    "images": [
+      {
+        "file": "broadcast-sign/broadcast-sign.png",
+        "scale": 4
+      },
+      {
+        "file": "broadcast-sign/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "63f4315b46db12c865d2707ff580439cc2b23c29"
+  },
+  {
+    "itemId": "broadcast-sign-broken",
+    "itemTitle": "broadcast-sign-broken",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/broadcast-sign-broken",
+    "images": [
+      {
+        "file": "broadcast-sign-broken/broadcast-sign-broken.png",
+        "scale": 4
+      },
+      {
+        "file": "broadcast-sign-broken/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "dee3f3f756f82746b403eb8faabc59ee3bb103bf"
+  },
+  {
+    "itemId": "broken-jar-spill",
+    "itemTitle": "broken-jar-spill",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/broken-jar-spill",
+    "images": [
+      {
+        "file": "broken-jar-spill/broken-jar-spill.png",
+        "scale": 4
+      },
+      {
+        "file": "broken-jar-spill/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "a9a3fe8c40f0791b344140cb9e565b21de6a1005"
+  },
+  {
+    "itemId": "cable-run-horizontal",
+    "itemTitle": "cable-run-horizontal",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/cable-run-horizontal",
+    "images": [
+      {
+        "file": "cable-run-horizontal/cable-run-horizontal.png",
+        "scale": 4
+      },
+      {
+        "file": "cable-run-horizontal/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "ebd41f57b23f5afd1d3b0d3e5a1be0caab04cf67"
+  },
+  {
+    "itemId": "cable-run-vertical",
+    "itemTitle": "cable-run-vertical",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/cable-run-vertical",
+    "images": [
+      {
+        "file": "cable-run-vertical/cable-run-vertical.png",
+        "scale": 4
+      },
+      {
+        "file": "cable-run-vertical/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "27c808790309cef1a7777eac938df590f8e1b065"
+  },
+  {
+    "itemId": "cardboard-baler",
+    "itemTitle": "cardboard-baler",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/cardboard-baler",
+    "images": [
+      {
+        "file": "cardboard-baler/cardboard-baler.png",
+        "scale": 4
+      },
+      {
+        "file": "cardboard-baler/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "8ec0e6dd815d07d1bc86e8dffca39e30d5abc1fd"
+  },
+  {
+    "itemId": "checkin-counter-ransacked-horizontal",
+    "itemTitle": "checkin-counter-ransacked-horizontal",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/checkin-counter-ransacked-horizontal",
+    "images": [
+      {
+        "file": "checkin-counter-ransacked-horizontal/checkin-counter-ransacked-horizontal.png",
+        "scale": 4
+      },
+      {
+        "file": "checkin-counter-ransacked-horizontal/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "e04e12b8a0eea9b2dcce79e2a939982ae36c5b8a"
+  },
+  {
+    "itemId": "city-bus-burnt-horizontal",
+    "itemTitle": "city-bus-burnt-horizontal",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/city-bus-burnt-horizontal",
+    "images": [
+      {
+        "file": "city-bus-burnt-horizontal/city-bus-burnt-horizontal.png",
+        "scale": 4
+      },
+      {
+        "file": "city-bus-burnt-horizontal/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "e41a73c8091dfe42e17f1eb2fd667d7e4a1a5393"
+  },
+  {
+    "itemId": "city-bus-burnt-vertical",
+    "itemTitle": "city-bus-burnt-vertical",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/city-bus-burnt-vertical",
+    "images": [
+      {
+        "file": "city-bus-burnt-vertical/city-bus-burnt-vertical.png",
+        "scale": 4
+      },
+      {
+        "file": "city-bus-burnt-vertical/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "0a4efc4a21cc99d2f2c0e6895a2ed01325c1bea7"
+  },
+  {
+    "itemId": "city-bus-on-side-horizontal",
+    "itemTitle": "city-bus-on-side-horizontal",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/city-bus-on-side-horizontal",
+    "images": [
+      {
+        "file": "city-bus-on-side-horizontal/city-bus-on-side-horizontal.png",
+        "scale": 4
+      },
+      {
+        "file": "city-bus-on-side-horizontal/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "6fed9ed8086f3eb1a33ad9b733e2daf891274937"
+  },
+  {
+    "itemId": "city-bus-vertical",
+    "itemTitle": "city-bus-vertical",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/city-bus-vertical",
+    "images": [
+      {
+        "file": "city-bus-vertical/city-bus-vertical.png",
+        "scale": 4
+      },
+      {
+        "file": "city-bus-vertical/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "0f4c6a99edfb3dcc2a218eac60b05b4688752219"
+  },
+  {
+    "itemId": "city-cart-corral-full-horizontal",
+    "itemTitle": "city-cart-corral-full-horizontal",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/city-cart-corral-full-horizontal",
+    "images": [
+      {
+        "file": "city-cart-corral-full-horizontal/city-cart-corral-full-horizontal.png",
+        "scale": 4
+      },
+      {
+        "file": "city-cart-corral-full-horizontal/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "dac68ee55626b98019eef374da558d5fb7b009c9"
+  },
+  {
+    "itemId": "city-cart-corral-horizontal",
+    "itemTitle": "city-cart-corral-horizontal",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/city-cart-corral-horizontal",
+    "images": [
+      {
+        "file": "city-cart-corral-horizontal/city-cart-corral-horizontal.png",
+        "scale": 4
+      },
+      {
+        "file": "city-cart-corral-horizontal/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "14d48c5063cc7e4bea20ab34286ae637246094e8"
+  },
+  {
+    "itemId": "city-cart-train-horizontal",
+    "itemTitle": "city-cart-train-horizontal",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/city-cart-train-horizontal",
+    "images": [
+      {
+        "file": "city-cart-train-horizontal/city-cart-train-horizontal.png",
+        "scale": 4
+      },
+      {
+        "file": "city-cart-train-horizontal/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "e01f48ffc94ebd317e4dc7b58a11810f0bb4ea45"
+  },
+  {
+    "itemId": "city-cobra-streetlight",
+    "itemTitle": "city-cobra-streetlight",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/city-cobra-streetlight",
+    "images": [
+      {
+        "file": "city-cobra-streetlight/city-cobra-streetlight.png",
+        "scale": 4
+      },
+      {
+        "file": "city-cobra-streetlight/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "ec66073d983195bf76729d0a4716f9aa135f2c14"
+  },
+  {
+    "itemId": "city-cobra-streetlight-toppled-horizontal",
+    "itemTitle": "city-cobra-streetlight-toppled-horizontal",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/city-cobra-streetlight-toppled-horizontal",
+    "images": [
+      {
+        "file": "city-cobra-streetlight-toppled-horizontal/city-cobra-streetlight-toppled-horizontal.png",
+        "scale": 4
+      },
+      {
+        "file": "city-cobra-streetlight-toppled-horizontal/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "1c795556b5f1e0411cbdeac205b561c8ff83a880"
+  },
+  {
+    "itemId": "city-concrete-bollard",
+    "itemTitle": "city-concrete-bollard",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/city-concrete-bollard",
+    "images": [
+      {
+        "file": "city-concrete-bollard/city-concrete-bollard.png",
+        "scale": 4
+      },
+      {
+        "file": "city-concrete-bollard/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "3238e4f73fd5dff1a2b5dadc8dbd82c996df99c6"
+  },
+  {
+    "itemId": "city-concrete-planter-horizontal",
+    "itemTitle": "city-concrete-planter-horizontal",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/city-concrete-planter-horizontal",
+    "images": [
+      {
+        "file": "city-concrete-planter-horizontal/city-concrete-planter-horizontal.png",
+        "scale": 4
+      },
+      {
+        "file": "city-concrete-planter-horizontal/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "8e94ea4b4f7dd8bbf376899542ac02ca4b3e5fd0"
+  },
+  {
+    "itemId": "city-concrete-planter-smashed-horizontal",
+    "itemTitle": "city-concrete-planter-smashed-horizontal",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/city-concrete-planter-smashed-horizontal",
+    "images": [
+      {
+        "file": "city-concrete-planter-smashed-horizontal/city-concrete-planter-smashed-horizontal.png",
+        "scale": 4
+      },
+      {
+        "file": "city-concrete-planter-smashed-horizontal/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "0d981f27e25abd1adf07f19b8dd000077f19de74"
+  },
+  {
+    "itemId": "city-parking-meter",
+    "itemTitle": "city-parking-meter",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/city-parking-meter",
+    "images": [
+      {
+        "file": "city-parking-meter/city-parking-meter.png",
+        "scale": 4
+      },
+      {
+        "file": "city-parking-meter/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "b6bc53433474c37fefb66e9e1a9cc4b8c36f372d"
+  },
+  {
+    "itemId": "city-parking-meter-snapped",
+    "itemTitle": "city-parking-meter-snapped",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/city-parking-meter-snapped",
+    "images": [
+      {
+        "file": "city-parking-meter-snapped/city-parking-meter-snapped.png",
+        "scale": 4
+      },
+      {
+        "file": "city-parking-meter-snapped/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "b47cf8e5f40310ea2f24ec22b084b1c5d0f338bb"
+  },
+  {
+    "itemId": "city-sign-letters-fallen-horizontal",
+    "itemTitle": "city-sign-letters-fallen-horizontal",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/city-sign-letters-fallen-horizontal",
+    "images": [
+      {
+        "file": "city-sign-letters-fallen-horizontal/city-sign-letters-fallen-horizontal.png",
+        "scale": 4
+      },
+      {
+        "file": "city-sign-letters-fallen-horizontal/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "81ef076aec41c3ee8e31412ce14d562cd19399a6"
+  },
+  {
+    "itemId": "city-street-tree-grate",
+    "itemTitle": "city-street-tree-grate",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/city-street-tree-grate",
+    "images": [
+      {
+        "file": "city-street-tree-grate/city-street-tree-grate.png",
+        "scale": 4
+      },
+      {
+        "file": "city-street-tree-grate/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "84d2266a7788ed36c11a84f0ee0d65b9ef37a9a9"
+  },
+  {
+    "itemId": "city-subway-entrance",
+    "itemTitle": "city-subway-entrance",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/city-subway-entrance",
+    "images": [
+      {
+        "file": "city-subway-entrance/city-subway-entrance.png",
+        "scale": 4
+      },
+      {
+        "file": "city-subway-entrance/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "57ed2481168f89b39a3655951c1a9b919079096e"
+  },
+  {
+    "itemId": "city-subway-entrance-chained",
+    "itemTitle": "city-subway-entrance-chained",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/city-subway-entrance-chained",
+    "images": [
+      {
+        "file": "city-subway-entrance-chained/city-subway-entrance-chained.png",
+        "scale": 4
+      },
+      {
+        "file": "city-subway-entrance-chained/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "3d01a915a62f248c793fda176f9093ab7444bb8d"
+  },
+  {
+    "itemId": "city-traffic-light-knocked-down-horizontal",
+    "itemTitle": "city-traffic-light-knocked-down-horizontal",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/city-traffic-light-knocked-down-horizontal",
+    "images": [
+      {
+        "file": "city-traffic-light-knocked-down-horizontal/city-traffic-light-knocked-down-horizontal.png",
+        "scale": 4
+      },
+      {
+        "file": "city-traffic-light-knocked-down-horizontal/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "8da185b57bf6f823d2565ef6eb04cbfb4df07c0d"
+  },
+  {
+    "itemId": "city-traffic-light-pole",
+    "itemTitle": "city-traffic-light-pole",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/city-traffic-light-pole",
+    "images": [
+      {
+        "file": "city-traffic-light-pole/city-traffic-light-pole.png",
+        "scale": 4
+      },
+      {
+        "file": "city-traffic-light-pole/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "7b356b4408c4a372e8548f791692e0efb4753869"
+  },
+  {
+    "itemId": "city-traffic-light-pole-bent",
+    "itemTitle": "city-traffic-light-pole-bent",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/city-traffic-light-pole-bent",
+    "images": [
+      {
+        "file": "city-traffic-light-pole-bent/city-traffic-light-pole-bent.png",
+        "scale": 4
+      },
+      {
+        "file": "city-traffic-light-pole-bent/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "a65028bdc772da397729de122c1f20a2cdb76926"
+  },
+  {
+    "itemId": "coal-boiler",
+    "itemTitle": "coal-boiler",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/coal-boiler",
+    "images": [
+      {
+        "file": "coal-boiler/coal-boiler.png",
+        "scale": 4
+      },
+      {
+        "file": "coal-boiler/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "ab29d7768a503beb9a5c839251d26786d42b9d9c"
+  },
+  {
+    "itemId": "coal-boiler-cold",
+    "itemTitle": "coal-boiler-cold",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/coal-boiler-cold",
+    "images": [
+      {
+        "file": "coal-boiler-cold/coal-boiler-cold.png",
+        "scale": 4
+      },
+      {
+        "file": "coal-boiler-cold/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "6f0fb047d52ddaa46dbfe1d660d1694e657bbecb"
+  },
+  {
+    "itemId": "compost-bin-burst-horizontal",
+    "itemTitle": "compost-bin-burst-horizontal",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/compost-bin-burst-horizontal",
+    "images": [
+      {
+        "file": "compost-bin-burst-horizontal/compost-bin-burst-horizontal.png",
+        "scale": 4
+      },
+      {
+        "file": "compost-bin-burst-horizontal/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "79872625041aa00654583f1b4b7c4010145bbcde"
+  },
+  {
+    "itemId": "compost-bin-horizontal",
+    "itemTitle": "compost-bin-horizontal",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/compost-bin-horizontal",
+    "images": [
+      {
+        "file": "compost-bin-horizontal/compost-bin-horizontal.png",
+        "scale": 4
+      },
+      {
+        "file": "compost-bin-horizontal/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "e19737584b01fa09aeff7d15355249449588e7ef"
+  },
+  {
+    "itemId": "compost-heap",
+    "itemTitle": "compost-heap",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/compost-heap",
+    "images": [
+      {
+        "file": "compost-heap/compost-heap.png",
+        "scale": 4
+      },
+      {
+        "file": "compost-heap/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "8c9047ce53c8c59a03c28a9fe62ba78897c4b9d5"
+  },
+  {
+    "itemId": "compost-tumbler",
+    "itemTitle": "compost-tumbler",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/compost-tumbler",
+    "images": [
+      {
+        "file": "compost-tumbler/compost-tumbler.png",
+        "scale": 4
+      },
+      {
+        "file": "compost-tumbler/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "845800b23e763869f3984783c77b195b9b3b8de2"
+  },
+  {
+    "itemId": "compost-tumbler-tipped",
+    "itemTitle": "compost-tumbler-tipped",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/compost-tumbler-tipped",
+    "images": [
+      {
+        "file": "compost-tumbler-tipped/compost-tumbler-tipped.png",
+        "scale": 4
+      },
+      {
+        "file": "compost-tumbler-tipped/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "93db5e25c79eebdcd77d7a78846a58b0c130604f"
+  },
+  {
+    "itemId": "czech-hedgehog",
+    "itemTitle": "czech-hedgehog",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/czech-hedgehog",
+    "images": [
+      {
+        "file": "czech-hedgehog/czech-hedgehog.png",
+        "scale": 4
+      },
+      {
+        "file": "czech-hedgehog/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "c6c96ed2d7c6b9be5bebf50668a6673f27ce22b4"
+  },
+  {
+    "itemId": "dead-petals-variation-1",
+    "itemTitle": "dead-petals-variation-1",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/dead-petals-variation-1",
+    "images": [
+      {
+        "file": "dead-petals-variation-1/dead-petals-variation-1.png",
+        "scale": 4
+      },
+      {
+        "file": "dead-petals-variation-1/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "27e6aee9b8af8842dc9f6b922cab5e8aa403818a"
+  },
+  {
+    "itemId": "dead-petals-variation-2",
+    "itemTitle": "dead-petals-variation-2",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/dead-petals-variation-2",
+    "images": [
+      {
+        "file": "dead-petals-variation-2/dead-petals-variation-2.png",
+        "scale": 4
+      },
+      {
+        "file": "dead-petals-variation-2/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "48a38751dd53b1681bbcf32a168fd488f423c0be"
+  },
+  {
+    "itemId": "deli-counter-horizontal",
+    "itemTitle": "deli-counter-horizontal",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/deli-counter-horizontal",
+    "images": [
+      {
+        "file": "deli-counter-horizontal/deli-counter-horizontal.png",
+        "scale": 4
+      },
+      {
+        "file": "deli-counter-horizontal/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "21f4aa04b3d6f7e9afe0245b1b58e539b705ead4"
+  },
+  {
+    "itemId": "deli-counter-smashed-horizontal",
+    "itemTitle": "deli-counter-smashed-horizontal",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/deli-counter-smashed-horizontal",
+    "images": [
+      {
+        "file": "deli-counter-smashed-horizontal/deli-counter-smashed-horizontal.png",
+        "scale": 4
+      },
+      {
+        "file": "deli-counter-smashed-horizontal/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "3868f67a8ea59b8de2bc0a3d97754d384d5bb874"
+  },
+  {
+    "itemId": "dragons-teeth",
+    "itemTitle": "dragons-teeth",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/dragons-teeth",
+    "images": [
+      {
+        "file": "dragons-teeth/dragons-teeth.png",
+        "scale": 4
+      },
+      {
+        "file": "dragons-teeth/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "27df2f2f52bf6ce6a07ff38ba0218cb0dd7a926a"
+  },
+  {
+    "itemId": "drop-tank-cart-horizontal",
+    "itemTitle": "drop-tank-cart-horizontal",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/drop-tank-cart-horizontal",
+    "images": [
+      {
+        "file": "drop-tank-cart-horizontal/drop-tank-cart-horizontal.png",
+        "scale": 4
+      },
+      {
+        "file": "drop-tank-cart-horizontal/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "7a459562ad8b31b62f75592792fdef7619c248ca"
+  },
+  {
+    "itemId": "fighter-jet-horizontal",
+    "itemTitle": "fighter-jet-horizontal",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/fighter-jet-horizontal",
+    "images": [
+      {
+        "file": "fighter-jet-horizontal/fighter-jet-horizontal.png",
+        "scale": 4
+      },
+      {
+        "file": "fighter-jet-horizontal/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "e947f33811fee41e60098f9f0f9c069ad2a29c41"
+  },
+  {
+    "itemId": "flight-gear-rack",
+    "itemTitle": "flight-gear-rack",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/flight-gear-rack",
+    "images": [
+      {
+        "file": "flight-gear-rack/flight-gear-rack.png",
+        "scale": 4
+      },
+      {
+        "file": "flight-gear-rack/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "b501fae75eb9a1f35adca1e12c3e825ded56c916"
+  },
+  {
+    "itemId": "flight-gear-rack-looted",
+    "itemTitle": "flight-gear-rack-looted",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/flight-gear-rack-looted",
+    "images": [
+      {
+        "file": "flight-gear-rack-looted/flight-gear-rack-looted.png",
+        "scale": 4
+      },
+      {
+        "file": "flight-gear-rack-looted/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "30a9a9659e3ec17144529bfe9e4f64e7a6030863"
+  },
+  {
+    "itemId": "flight-info-monitor",
+    "itemTitle": "flight-info-monitor",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/flight-info-monitor",
+    "images": [
+      {
+        "file": "flight-info-monitor/flight-info-monitor.png",
+        "scale": 4
+      },
+      {
+        "file": "flight-info-monitor/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "6d0bcc63cf8defb3881ce8f77d334d119022d3c3"
+  },
+  {
+    "itemId": "flight-info-monitor-smashed",
+    "itemTitle": "flight-info-monitor-smashed",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/flight-info-monitor-smashed",
+    "images": [
+      {
+        "file": "flight-info-monitor-smashed/flight-info-monitor-smashed.png",
+        "scale": 4
+      },
+      {
+        "file": "flight-info-monitor-smashed/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "fc2c90ded23fe97a45eea1062b7f0d7e672591d4"
+  },
+  {
+    "itemId": "flight-strip-board-horizontal",
+    "itemTitle": "flight-strip-board-horizontal",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/flight-strip-board-horizontal",
+    "images": [
+      {
+        "file": "flight-strip-board-horizontal/flight-strip-board-horizontal.png",
+        "scale": 4
+      },
+      {
+        "file": "flight-strip-board-horizontal/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "615cc638221c00ed7767ec551978d8a86763d17d"
+  },
+  {
+    "itemId": "flight-strip-board-torn-horizontal",
+    "itemTitle": "flight-strip-board-torn-horizontal",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/flight-strip-board-torn-horizontal",
+    "images": [
+      {
+        "file": "flight-strip-board-torn-horizontal/flight-strip-board-torn-horizontal.png",
+        "scale": 4
+      },
+      {
+        "file": "flight-strip-board-torn-horizontal/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "031231bbf7d7342361fefb7ec9a86fea949636b1"
+  },
+  {
+    "itemId": "fountain-tiered-broken",
+    "itemTitle": "fountain-tiered-broken",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/fountain-tiered-broken",
+    "images": [
+      {
+        "file": "fountain-tiered-broken/fountain-tiered-broken.png",
+        "scale": 4
+      },
+      {
+        "file": "fountain-tiered-broken/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "49cd9173e1cc06af8607611e4a4be42e16212af9"
+  },
+  {
+    "itemId": "freezer-island-horizontal",
+    "itemTitle": "freezer-island-horizontal",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/freezer-island-horizontal",
+    "images": [
+      {
+        "file": "freezer-island-horizontal/freezer-island-horizontal.png",
+        "scale": 4
+      },
+      {
+        "file": "freezer-island-horizontal/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "98aba8898c2d20a27ba56315ec643815b11df0e8"
+  },
+  {
+    "itemId": "freezer-island-spoiled-horizontal",
+    "itemTitle": "freezer-island-spoiled-horizontal",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/freezer-island-spoiled-horizontal",
+    "images": [
+      {
+        "file": "freezer-island-spoiled-horizontal/freezer-island-spoiled-horizontal.png",
+        "scale": 4
+      },
+      {
+        "file": "freezer-island-spoiled-horizontal/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "4a0bb15df0d11eacb79426d155cd1c0bf26362c7"
+  },
+  {
+    "itemId": "fuel-bladder",
+    "itemTitle": "fuel-bladder",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/fuel-bladder",
+    "images": [
+      {
+        "file": "fuel-bladder/fuel-bladder.png",
+        "scale": 4
+      },
+      {
+        "file": "fuel-bladder/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "27e8ef1eec513e64aef1419f34ff9763a33c1b5c"
+  },
+  {
+    "itemId": "fuel-bowser-burnt-horizontal",
+    "itemTitle": "fuel-bowser-burnt-horizontal",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/fuel-bowser-burnt-horizontal",
+    "images": [
+      {
+        "file": "fuel-bowser-burnt-horizontal/fuel-bowser-burnt-horizontal.png",
+        "scale": 4
+      },
+      {
+        "file": "fuel-bowser-burnt-horizontal/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "2cf4e2850cba647b2c7cc4ffc0afa8058551984f"
+  },
+  {
+    "itemId": "fuel-bowser-horizontal",
+    "itemTitle": "fuel-bowser-horizontal",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/fuel-bowser-horizontal",
+    "images": [
+      {
+        "file": "fuel-bowser-horizontal/fuel-bowser-horizontal.png",
+        "scale": 4
+      },
+      {
+        "file": "fuel-bowser-horizontal/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "22a51a6a1fc9310fbdba9ed87d72fa08cb429b49"
+  },
+  {
+    "itemId": "fuel-pump-stand",
+    "itemTitle": "fuel-pump-stand",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/fuel-pump-stand",
+    "images": [
+      {
+        "file": "fuel-pump-stand/fuel-pump-stand.png",
+        "scale": 4
+      },
+      {
+        "file": "fuel-pump-stand/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "20848861cb5e093746008629c92f899a976bdc9f"
+  },
+  {
+    "itemId": "fuel-tank-large",
+    "itemTitle": "fuel-tank-large",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/fuel-tank-large",
+    "images": [
+      {
+        "file": "fuel-tank-large/fuel-tank-large.png",
+        "scale": 4
+      },
+      {
+        "file": "fuel-tank-large/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "9912d307cf71c6565a91a266cab37d8175e989d3"
+  },
+  {
+    "itemId": "fuel-tank-skid-horizontal",
+    "itemTitle": "fuel-tank-skid-horizontal",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/fuel-tank-skid-horizontal",
+    "images": [
+      {
+        "file": "fuel-tank-skid-horizontal/fuel-tank-skid-horizontal.png",
+        "scale": 4
+      },
+      {
+        "file": "fuel-tank-skid-horizontal/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "e2470dc33567e661edf573c42a9d1ac51ab22d2b"
+  },
+  {
+    "itemId": "fuel-tank-small",
+    "itemTitle": "fuel-tank-small",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/fuel-tank-small",
+    "images": [
+      {
+        "file": "fuel-tank-small/fuel-tank-small.png",
+        "scale": 4
+      },
+      {
+        "file": "fuel-tank-small/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "a7c6b0723828d20c61f958673bf793ee08e4be0c"
+  },
+  {
+    "itemId": "gate-podium",
+    "itemTitle": "gate-podium",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/gate-podium",
+    "images": [
+      {
+        "file": "gate-podium/gate-podium.png",
+        "scale": 4
+      },
+      {
+        "file": "gate-podium/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "4f4d74e56772385d29eb37edc5265071f62b7d27"
+  },
+  {
+    "itemId": "gate-warning-sign",
+    "itemTitle": "gate-warning-sign",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/gate-warning-sign",
+    "images": [
+      {
+        "file": "gate-warning-sign/gate-warning-sign.png",
+        "scale": 4
+      },
+      {
+        "file": "gate-warning-sign/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "6fc78aa857e52bf53c23e87f136e64ab08d8799d"
+  },
+  {
+    "itemId": "gravel-spill-variation-1",
+    "itemTitle": "gravel-spill-variation-1",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/gravel-spill-variation-1",
+    "images": [
+      {
+        "file": "gravel-spill-variation-1/gravel-spill-variation-1.png",
+        "scale": 4
+      },
+      {
+        "file": "gravel-spill-variation-1/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "b1d9bdbd46e1743bcb5742fe53c6ff8a16880f00"
+  },
+  {
+    "itemId": "gravel-spill-variation-2",
+    "itemTitle": "gravel-spill-variation-2",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/gravel-spill-variation-2",
+    "images": [
+      {
+        "file": "gravel-spill-variation-2/gravel-spill-variation-2.png",
+        "scale": 4
+      },
+      {
+        "file": "gravel-spill-variation-2/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "408e46e75fbfb303babb195ac8de2ccdaddf9d11"
+  },
+  {
+    "itemId": "ground-power-unit",
+    "itemTitle": "ground-power-unit",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/ground-power-unit",
+    "images": [
+      {
+        "file": "ground-power-unit/ground-power-unit.png",
+        "scale": 4
+      },
+      {
+        "file": "ground-power-unit/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "1220b76068eefaf9dbd83148dfecf3a03fd3f81e"
+  },
+  {
+    "itemId": "guy-anchor",
+    "itemTitle": "guy-anchor",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/guy-anchor",
+    "images": [
+      {
+        "file": "guy-anchor/guy-anchor.png",
+        "scale": 4
+      },
+      {
+        "file": "guy-anchor/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "5a302926a1c883ff47de8ea1a45946adfbdb269c"
+  },
+  {
+    "itemId": "guyed-mast",
+    "itemTitle": "guyed-mast",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/guyed-mast",
+    "images": [
+      {
+        "file": "guyed-mast/guyed-mast.png",
+        "scale": 4
+      },
+      {
+        "file": "guyed-mast/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "fdb85fad24ab59e9416a77faa487de1497584033"
+  },
+  {
+    "itemId": "guyed-mast-dark",
+    "itemTitle": "guyed-mast-dark",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/guyed-mast-dark",
+    "images": [
+      {
+        "file": "guyed-mast-dark/guyed-mast-dark.png",
+        "scale": 4
+      },
+      {
+        "file": "guyed-mast-dark/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "bf2aad5a77e6e83d1c67fb5b30bff79dad0bd654"
+  },
+  {
+    "itemId": "hanging-basket-stand-horizontal",
+    "itemTitle": "hanging-basket-stand-horizontal",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/hanging-basket-stand-horizontal",
+    "images": [
+      {
+        "file": "hanging-basket-stand-horizontal/hanging-basket-stand-horizontal.png",
+        "scale": 4
+      },
+      {
+        "file": "hanging-basket-stand-horizontal/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "3597003e69aca447c9f345947b1fe78501735756"
+  },
+  {
+    "itemId": "hanging-basket-stand-toppled-horizontal",
+    "itemTitle": "hanging-basket-stand-toppled-horizontal",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/hanging-basket-stand-toppled-horizontal",
+    "images": [
+      {
+        "file": "hanging-basket-stand-toppled-horizontal/hanging-basket-stand-toppled-horizontal.png",
+        "scale": 4
+      },
+      {
+        "file": "hanging-basket-stand-toppled-horizontal/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "4ad6ac7cced4c1536f00c9426fcc6173478fd189"
+  },
+  {
+    "itemId": "heating-pipes-burst-horizontal",
+    "itemTitle": "heating-pipes-burst-horizontal",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/heating-pipes-burst-horizontal",
+    "images": [
+      {
+        "file": "heating-pipes-burst-horizontal/heating-pipes-burst-horizontal.png",
+        "scale": 4
+      },
+      {
+        "file": "heating-pipes-burst-horizontal/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "ce604099f21bacbb5a2ad62aa9b750b19060f3b1"
+  },
+  {
+    "itemId": "heating-pipes-burst-vertical",
+    "itemTitle": "heating-pipes-burst-vertical",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/heating-pipes-burst-vertical",
+    "images": [
+      {
+        "file": "heating-pipes-burst-vertical/heating-pipes-burst-vertical.png",
+        "scale": 4
+      },
+      {
+        "file": "heating-pipes-burst-vertical/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "9d63ba65a25746d35995e1df70b6cb6e5e099365"
+  },
+  {
+    "itemId": "heating-pipes-horizontal",
+    "itemTitle": "heating-pipes-horizontal",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/heating-pipes-horizontal",
+    "images": [
+      {
+        "file": "heating-pipes-horizontal/heating-pipes-horizontal.png",
+        "scale": 4
+      },
+      {
+        "file": "heating-pipes-horizontal/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "df6e4715dfd39b332881d53e8d12c7e4d2098f62"
+  },
+  {
+    "itemId": "heating-pipes-vertical",
+    "itemTitle": "heating-pipes-vertical",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/heating-pipes-vertical",
+    "images": [
+      {
+        "file": "heating-pipes-vertical/heating-pipes-vertical.png",
+        "scale": 4
+      },
+      {
+        "file": "heating-pipes-vertical/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "9568a1751fe94d8580f7a0a74fce68313fe447ef"
+  },
+  {
+    "itemId": "hedge",
+    "itemTitle": "hedge",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/hedge",
+    "images": [
+      {
+        "file": "hedge/hedge.png",
+        "scale": 4
+      },
+      {
+        "file": "hedge/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "89d9b0cee2fe9b8257a774d1e87fedb1d8f372a9"
+  },
+  {
+    "itemId": "hedge-dead",
+    "itemTitle": "hedge-dead",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/hedge-dead",
+    "images": [
+      {
+        "file": "hedge-dead/hedge-dead.png",
+        "scale": 4
+      },
+      {
+        "file": "hedge-dead/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "2519f74a0d2496753f99456d2d6bcd29220081e8"
+  },
+  {
+    "itemId": "hedge-overgrown",
+    "itemTitle": "hedge-overgrown",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/hedge-overgrown",
+    "images": [
+      {
+        "file": "hedge-overgrown/hedge-overgrown.png",
+        "scale": 4
+      },
+      {
+        "file": "hedge-overgrown/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "0aeb7ee4f2b58654bfd69021110c6dfdfab50c91"
+  },
+  {
+    "itemId": "hose-reel",
+    "itemTitle": "hose-reel",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/hose-reel",
+    "images": [
+      {
+        "file": "hose-reel/hose-reel.png",
+        "scale": 4
+      },
+      {
+        "file": "hose-reel/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "a53be85b3b9cbe1cc0501b3f765c9c04582c8806"
+  },
+  {
+    "itemId": "hose-reel-spilled",
+    "itemTitle": "hose-reel-spilled",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/hose-reel-spilled",
+    "images": [
+      {
+        "file": "hose-reel-spilled/hose-reel-spilled.png",
+        "scale": 4
+      },
+      {
+        "file": "hose-reel-spilled/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "34b665012983becde86375602e5196d8aaa608ce"
+  },
+  {
+    "itemId": "hose-reel-unspooled-horizontal",
+    "itemTitle": "hose-reel-unspooled-horizontal",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/hose-reel-unspooled-horizontal",
+    "images": [
+      {
+        "file": "hose-reel-unspooled-horizontal/hose-reel-unspooled-horizontal.png",
+        "scale": 4
+      },
+      {
+        "file": "hose-reel-unspooled-horizontal/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "1f2947dafa3247a57e2c85f1b4d7a7cc4456b45b"
+  },
+  {
+    "itemId": "ice-bridge-horizontal",
+    "itemTitle": "ice-bridge-horizontal",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/ice-bridge-horizontal",
+    "images": [
+      {
+        "file": "ice-bridge-horizontal/ice-bridge-horizontal.png",
+        "scale": 4
+      },
+      {
+        "file": "ice-bridge-horizontal/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "1aea2651576fdac00aa725e5d8b19d82148bdae9"
+  },
+  {
+    "itemId": "jet-bridge-collapsed-horizontal",
+    "itemTitle": "jet-bridge-collapsed-horizontal",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/jet-bridge-collapsed-horizontal",
+    "images": [
+      {
+        "file": "jet-bridge-collapsed-horizontal/jet-bridge-collapsed-horizontal.png",
+        "scale": 4
+      },
+      {
+        "file": "jet-bridge-collapsed-horizontal/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "deaad6630b7bde5d412a7a381b01a2ab73cd0bdb"
+  },
+  {
+    "itemId": "jet-bridge-horizontal",
+    "itemTitle": "jet-bridge-horizontal",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/jet-bridge-horizontal",
+    "images": [
+      {
+        "file": "jet-bridge-horizontal/jet-bridge-horizontal.png",
+        "scale": 4
+      },
+      {
+        "file": "jet-bridge-horizontal/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "a1d8d2b175e8da2a349f6a8e6cbaa9bd7bcd0d19"
+  },
+  {
+    "itemId": "jet-engine-stand",
+    "itemTitle": "jet-engine-stand",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/jet-engine-stand",
+    "images": [
+      {
+        "file": "jet-engine-stand/jet-engine-stand.png",
+        "scale": 4
+      },
+      {
+        "file": "jet-engine-stand/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "a50896fc928026ec21e93c2d8d449f8d06515cb8"
+  },
+  {
+    "itemId": "jet-engine-stand-stripped",
+    "itemTitle": "jet-engine-stand-stripped",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/jet-engine-stand-stripped",
+    "images": [
+      {
+        "file": "jet-engine-stand-stripped/jet-engine-stand-stripped.png",
+        "scale": 4
+      },
+      {
+        "file": "jet-engine-stand-stripped/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "e3fd44058ac6d0a60f389831bae24358125bf2a3"
+  },
+  {
+    "itemId": "lattice-tower-collapsed",
+    "itemTitle": "lattice-tower-collapsed",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/lattice-tower-collapsed",
+    "images": [
+      {
+        "file": "lattice-tower-collapsed/lattice-tower-collapsed.png",
+        "scale": 4
+      },
+      {
+        "file": "lattice-tower-collapsed/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "34e2997ecb7f2c4e0b68947267c9560db7804de3"
+  },
+  {
+    "itemId": "lattice-tower-giant",
+    "itemTitle": "lattice-tower-giant",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/lattice-tower-giant",
+    "images": [
+      {
+        "file": "lattice-tower-giant/lattice-tower-giant.png",
+        "scale": 4
+      },
+      {
+        "file": "lattice-tower-giant/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "ec91453390883adf5d4fa650a6eca8056699d7d1"
+  },
+  {
+    "itemId": "lattice-tower-giant-dark",
+    "itemTitle": "lattice-tower-giant-dark",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/lattice-tower-giant-dark",
+    "images": [
+      {
+        "file": "lattice-tower-giant-dark/lattice-tower-giant-dark.png",
+        "scale": 4
+      },
+      {
+        "file": "lattice-tower-giant-dark/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "85ab0f8fd678f1e56eb6139d2fd966de2ed633c4"
+  },
+  {
+    "itemId": "lattice-tower-leaning",
+    "itemTitle": "lattice-tower-leaning",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/lattice-tower-leaning",
+    "images": [
+      {
+        "file": "lattice-tower-leaning/lattice-tower-leaning.png",
+        "scale": 4
+      },
+      {
+        "file": "lattice-tower-leaning/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "bd42043efe490622fdd2c1a96d6d4b35496a0778"
+  },
+  {
+    "itemId": "lattice-tower-snapped",
+    "itemTitle": "lattice-tower-snapped",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/lattice-tower-snapped",
+    "images": [
+      {
+        "file": "lattice-tower-snapped/lattice-tower-snapped.png",
+        "scale": 4
+      },
+      {
+        "file": "lattice-tower-snapped/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "7211622e108379601d90357fa5539a72c27c82ef"
+  },
+  {
+    "itemId": "lattice-tower-tall",
+    "itemTitle": "lattice-tower-tall",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/lattice-tower-tall",
+    "images": [
+      {
+        "file": "lattice-tower-tall/lattice-tower-tall.png",
+        "scale": 4
+      },
+      {
+        "file": "lattice-tower-tall/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "fd70f43738518c1d93dd80100adb40986a803fa9"
+  },
+  {
+    "itemId": "lattice-tower-tall-dark",
+    "itemTitle": "lattice-tower-tall-dark",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/lattice-tower-tall-dark",
+    "images": [
+      {
+        "file": "lattice-tower-tall-dark/lattice-tower-tall-dark.png",
+        "scale": 4
+      },
+      {
+        "file": "lattice-tower-tall-dark/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "bf177d6b94a71fbb216036cc4d6c667726941a63"
+  },
+  {
+    "itemId": "leaf-litter-variation-1",
+    "itemTitle": "leaf-litter-variation-1",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/leaf-litter-variation-1",
+    "images": [
+      {
+        "file": "leaf-litter-variation-1/leaf-litter-variation-1.png",
+        "scale": 4
+      },
+      {
+        "file": "leaf-litter-variation-1/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "ce40abc33f3b01f377ea5e16a41105fbe6110c62"
+  },
+  {
+    "itemId": "leaf-litter-variation-2",
+    "itemTitle": "leaf-litter-variation-2",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/leaf-litter-variation-2",
+    "images": [
+      {
+        "file": "leaf-litter-variation-2/leaf-litter-variation-2.png",
+        "scale": 4
+      },
+      {
+        "file": "leaf-litter-variation-2/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "9adacae60e2876a4db81819bd14d53ddf9453419"
+  },
+  {
+    "itemId": "leaf-pile-wet-variation-1",
+    "itemTitle": "leaf-pile-wet-variation-1",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/leaf-pile-wet-variation-1",
+    "images": [
+      {
+        "file": "leaf-pile-wet-variation-1/leaf-pile-wet-variation-1.png",
+        "scale": 4
+      },
+      {
+        "file": "leaf-pile-wet-variation-1/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "e547982cc548010448f397db78b51be7a607927a"
+  },
+  {
+    "itemId": "leaf-pile-wet-variation-2",
+    "itemTitle": "leaf-pile-wet-variation-2",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/leaf-pile-wet-variation-2",
+    "images": [
+      {
+        "file": "leaf-pile-wet-variation-2/leaf-pile-wet-variation-2.png",
+        "scale": 4
+      },
+      {
+        "file": "leaf-pile-wet-variation-2/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "a43306de120a3bb83e3b41ba5df454a65bb2282e"
+  },
+  {
+    "itemId": "light-plane-flipped-horizontal",
+    "itemTitle": "light-plane-flipped-horizontal",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/light-plane-flipped-horizontal",
+    "images": [
+      {
+        "file": "light-plane-flipped-horizontal/light-plane-flipped-horizontal.png",
+        "scale": 4
+      },
+      {
+        "file": "light-plane-flipped-horizontal/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "20286d9327feb51857ca9617c93fec2c4b7dfc32"
+  },
+  {
+    "itemId": "light-plane-horizontal",
+    "itemTitle": "light-plane-horizontal",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/light-plane-horizontal",
+    "images": [
+      {
+        "file": "light-plane-horizontal/light-plane-horizontal.png",
+        "scale": 4
+      },
+      {
+        "file": "light-plane-horizontal/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "e7c69ce80da64853f99b11f34e62a54206644637"
+  },
+  {
+    "itemId": "lily-pond",
+    "itemTitle": "lily-pond",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/lily-pond",
+    "images": [
+      {
+        "file": "lily-pond/lily-pond.png",
+        "scale": 4
+      },
+      {
+        "file": "lily-pond/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "cd399be05643f4d4a9d23d9e036998fe881fa6ce"
+  },
+  {
+    "itemId": "lily-pond-drained",
+    "itemTitle": "lily-pond-drained",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/lily-pond-drained",
+    "images": [
+      {
+        "file": "lily-pond-drained/lily-pond-drained.png",
+        "scale": 4
+      },
+      {
+        "file": "lily-pond-drained/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "d38c6e12344b17ed9beeec36eac6f2718ef37cdb"
+  },
+  {
+    "itemId": "log-periodic-antenna",
+    "itemTitle": "log-periodic-antenna",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/log-periodic-antenna",
+    "images": [
+      {
+        "file": "log-periodic-antenna/log-periodic-antenna.png",
+        "scale": 4
+      },
+      {
+        "file": "log-periodic-antenna/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "0dc077e6a115d3eaefaa07471c39768d9204f51d"
+  },
+  {
+    "itemId": "log-periodic-antenna-rusted",
+    "itemTitle": "log-periodic-antenna-rusted",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/log-periodic-antenna-rusted",
+    "images": [
+      {
+        "file": "log-periodic-antenna-rusted/log-periodic-antenna-rusted.png",
+        "scale": 4
+      },
+      {
+        "file": "log-periodic-antenna-rusted/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "0774d33dce298770143974a884df0534fab6f42a"
+  },
+  {
+    "itemId": "luggage-trolley",
+    "itemTitle": "luggage-trolley",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/luggage-trolley",
+    "images": [
+      {
+        "file": "luggage-trolley/luggage-trolley.png",
+        "scale": 4
+      },
+      {
+        "file": "luggage-trolley/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "c2488a71442412d8b90fdbe2f5509689c42fb309"
+  },
+  {
+    "itemId": "luggage-trolley-tipped",
+    "itemTitle": "luggage-trolley-tipped",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/luggage-trolley-tipped",
+    "images": [
+      {
+        "file": "luggage-trolley-tipped/luggage-trolley-tipped.png",
+        "scale": 4
+      },
+      {
+        "file": "luggage-trolley-tipped/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "bc1a76cf1d9f178ae417f0af7c1d6ab075e15f0f"
+  },
+  {
+    "itemId": "map-board",
+    "itemTitle": "map-board",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/map-board",
+    "images": [
+      {
+        "file": "map-board/map-board.png",
+        "scale": 4
+      },
+      {
+        "file": "map-board/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "cdf0a916d2bfeb0939dcc8bde70a29a23cad8c87"
+  },
+  {
+    "itemId": "map-board-smashed",
+    "itemTitle": "map-board-smashed",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/map-board-smashed",
+    "images": [
+      {
+        "file": "map-board-smashed/map-board-smashed.png",
+        "scale": 4
+      },
+      {
+        "file": "map-board-smashed/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "b4b861ac913de742e747204e0612bad2a9ec74da"
+  },
+  {
+    "itemId": "metal-detector",
+    "itemTitle": "metal-detector",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/metal-detector",
+    "images": [
+      {
+        "file": "metal-detector/metal-detector.png",
+        "scale": 4
+      },
+      {
+        "file": "metal-detector/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "a38ad6a8a39cbc2faf0262ffc1747acd1d00ffd4"
+  },
+  {
+    "itemId": "metal-detector-toppled",
+    "itemTitle": "metal-detector-toppled",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/metal-detector-toppled",
+    "images": [
+      {
+        "file": "metal-detector-toppled/metal-detector-toppled.png",
+        "scale": 4
+      },
+      {
+        "file": "metal-detector-toppled/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "2216ad5931289a031df9dd762b4977de04ae6d2b"
+  },
+  {
+    "itemId": "microphone-stand",
+    "itemTitle": "microphone-stand",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/microphone-stand",
+    "images": [
+      {
+        "file": "microphone-stand/microphone-stand.png",
+        "scale": 4
+      },
+      {
+        "file": "microphone-stand/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "e1884000c4dcd65d34322d99887275ef0544868b"
+  },
+  {
+    "itemId": "microphone-stand-knocked-over",
+    "itemTitle": "microphone-stand-knocked-over",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/microphone-stand-knocked-over",
+    "images": [
+      {
+        "file": "microphone-stand-knocked-over/microphone-stand-knocked-over.png",
+        "scale": 4
+      },
+      {
+        "file": "microphone-stand-knocked-over/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "8e5a6a33ba9fdcda20f1905607f9f44e3a9a7a5d"
+  },
+  {
+    "itemId": "microwave-relay-tower",
+    "itemTitle": "microwave-relay-tower",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/microwave-relay-tower",
+    "images": [
+      {
+        "file": "microwave-relay-tower/microwave-relay-tower.png",
+        "scale": 4
+      },
+      {
+        "file": "microwave-relay-tower/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "f47e4dc93cdd7ebda9c43e2920ff13f558de820b"
+  },
+  {
+    "itemId": "microwave-relay-tower-damaged",
+    "itemTitle": "microwave-relay-tower-damaged",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/microwave-relay-tower-damaged",
+    "images": [
+      {
+        "file": "microwave-relay-tower-damaged/microwave-relay-tower-damaged.png",
+        "scale": 4
+      },
+      {
+        "file": "microwave-relay-tower-damaged/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "2d3792276cc02d20cb0ff4eb15f4cec34740b98f"
+  },
+  {
+    "itemId": "milk-crate-stack",
+    "itemTitle": "milk-crate-stack",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/milk-crate-stack",
+    "images": [
+      {
+        "file": "milk-crate-stack/milk-crate-stack.png",
+        "scale": 4
+      },
+      {
+        "file": "milk-crate-stack/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "b020852493be333e13164602b2ba7f118f9ba79f"
+  },
+  {
+    "itemId": "mister-pump-drum",
+    "itemTitle": "mister-pump-drum",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/mister-pump-drum",
+    "images": [
+      {
+        "file": "mister-pump-drum/mister-pump-drum.png",
+        "scale": 4
+      },
+      {
+        "file": "mister-pump-drum/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "0470f7c8bc4b2ead36fb2afedec50437737e344a"
+  },
+  {
+    "itemId": "mister-pump-drum-broken",
+    "itemTitle": "mister-pump-drum-broken",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/mister-pump-drum-broken",
+    "images": [
+      {
+        "file": "mister-pump-drum-broken/mister-pump-drum-broken.png",
+        "scale": 4
+      },
+      {
+        "file": "mister-pump-drum-broken/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "f1903704e6f10568ddefed6264c17fe07382b6e8"
+  },
+  {
+    "itemId": "mister-standpipe",
+    "itemTitle": "mister-standpipe",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/mister-standpipe",
+    "images": [
+      {
+        "file": "mister-standpipe/mister-standpipe.png",
+        "scale": 4
+      },
+      {
+        "file": "mister-standpipe/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "eb507b2160fc80d3015cec07b95e81ed7bf5028b"
+  },
+  {
+    "itemId": "mister-standpipe-broken",
+    "itemTitle": "mister-standpipe-broken",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/mister-standpipe-broken",
+    "images": [
+      {
+        "file": "mister-standpipe-broken/mister-standpipe-broken.png",
+        "scale": 4
+      },
+      {
+        "file": "mister-standpipe-broken/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "2e5d196833f47e8576399a0dcb573615b6917d65"
+  },
+  {
+    "itemId": "mixing-console",
+    "itemTitle": "mixing-console",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/mixing-console",
+    "images": [
+      {
+        "file": "mixing-console/mixing-console.png",
+        "scale": 4
+      },
+      {
+        "file": "mixing-console/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "864c9b882b2fad754984e3d5704ec9907559d6a3"
+  },
+  {
+    "itemId": "mixing-console-ransacked",
+    "itemTitle": "mixing-console-ransacked",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/mixing-console-ransacked",
+    "images": [
+      {
+        "file": "mixing-console-ransacked/mixing-console-ransacked.png",
+        "scale": 4
+      },
+      {
+        "file": "mixing-console-ransacked/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "ae37216b2453ac202699a8b1ebfb3d77cb79e0b5"
+  },
+  {
+    "itemId": "moss-patch-variation-1",
+    "itemTitle": "moss-patch-variation-1",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/moss-patch-variation-1",
+    "images": [
+      {
+        "file": "moss-patch-variation-1/moss-patch-variation-1.png",
+        "scale": 4
+      },
+      {
+        "file": "moss-patch-variation-1/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "83d331f6f55483cacd2af3810182258c76c1bef7"
+  },
+  {
+    "itemId": "moss-patch-variation-2",
+    "itemTitle": "moss-patch-variation-2",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/moss-patch-variation-2",
+    "images": [
+      {
+        "file": "moss-patch-variation-2/moss-patch-variation-2.png",
+        "scale": 4
+      },
+      {
+        "file": "moss-patch-variation-2/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "9f0af873948df1cd2a25d1b83c79fc12e498cbce"
+  },
+  {
+    "itemId": "mud-footprints-variation-1",
+    "itemTitle": "mud-footprints-variation-1",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/mud-footprints-variation-1",
+    "images": [
+      {
+        "file": "mud-footprints-variation-1/mud-footprints-variation-1.png",
+        "scale": 4
+      },
+      {
+        "file": "mud-footprints-variation-1/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "c5bf9ddf577225ab5940886652ff576ba26e5e99"
+  },
+  {
+    "itemId": "mud-footprints-variation-2",
+    "itemTitle": "mud-footprints-variation-2",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/mud-footprints-variation-2",
+    "images": [
+      {
+        "file": "mud-footprints-variation-2/mud-footprints-variation-2.png",
+        "scale": 4
+      },
+      {
+        "file": "mud-footprints-variation-2/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "88ccb40cd71006e1c1366775ba86d15f286a9ef8"
+  },
+  {
+    "itemId": "on-air-sign",
+    "itemTitle": "on-air-sign",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/on-air-sign",
+    "images": [
+      {
+        "file": "on-air-sign/on-air-sign.png",
+        "scale": 4
+      },
+      {
+        "file": "on-air-sign/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "30fded7e87e36c1fc4ac4eb9ad1a3e295c7f9fdd"
+  },
+  {
+    "itemId": "on-air-sign-dark",
+    "itemTitle": "on-air-sign-dark",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/on-air-sign-dark",
+    "images": [
+      {
+        "file": "on-air-sign-dark/on-air-sign-dark.png",
+        "scale": 4
+      },
+      {
+        "file": "on-air-sign-dark/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "79e47603625994472a7d129913bf18b0d8520604"
+  },
+  {
+    "itemId": "palm-tub",
+    "itemTitle": "palm-tub",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/palm-tub",
+    "images": [
+      {
+        "file": "palm-tub/palm-tub.png",
+        "scale": 4
+      },
+      {
+        "file": "palm-tub/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "91f0849fcffa21a51571c76a47e659252555f9a6"
+  },
+  {
+    "itemId": "palm-tub-cracked",
+    "itemTitle": "palm-tub-cracked",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/palm-tub-cracked",
+    "images": [
+      {
+        "file": "palm-tub-cracked/palm-tub-cracked.png",
+        "scale": 4
+      },
+      {
+        "file": "palm-tub-cracked/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "4bc74165939d2c785c7c7d1d96599060c7cc775f"
+  },
+  {
+    "itemId": "papi-unit",
+    "itemTitle": "papi-unit",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/papi-unit",
+    "images": [
+      {
+        "file": "papi-unit/papi-unit.png",
+        "scale": 4
+      },
+      {
+        "file": "papi-unit/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "52248f8fc35396b3a36dfab3f7dd95698bf351e2"
+  },
+  {
+    "itemId": "parachute-table-horizontal",
+    "itemTitle": "parachute-table-horizontal",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/parachute-table-horizontal",
+    "images": [
+      {
+        "file": "parachute-table-horizontal/parachute-table-horizontal.png",
+        "scale": 4
+      },
+      {
+        "file": "parachute-table-horizontal/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "5b09a43229f7c6f0224aca54dc38864e7ad4eb75"
+  },
+  {
+    "itemId": "parachute-table-ransacked-horizontal",
+    "itemTitle": "parachute-table-ransacked-horizontal",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/parachute-table-ransacked-horizontal",
+    "images": [
+      {
+        "file": "parachute-table-ransacked-horizontal/parachute-table-ransacked-horizontal.png",
+        "scale": 4
+      },
+      {
+        "file": "parachute-table-ransacked-horizontal/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "baaaa356ec5b4d72bc0ab2cb1367ffac5e32af47"
+  },
+  {
+    "itemId": "plant-label",
+    "itemTitle": "plant-label",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/plant-label",
+    "images": [
+      {
+        "file": "plant-label/plant-label.png",
+        "scale": 4
+      },
+      {
+        "file": "plant-label/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "a5d19879fbfd5b9c5e7e5f274ebce7a4d5c5bb86"
+  },
+  {
+    "itemId": "plant-label-cluster",
+    "itemTitle": "plant-label-cluster",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/plant-label-cluster",
+    "images": [
+      {
+        "file": "plant-label-cluster/plant-label-cluster.png",
+        "scale": 4
+      },
+      {
+        "file": "plant-label-cluster/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "d3116ae255021eea1a5824dc76fc77049f5b9011"
+  },
+  {
+    "itemId": "pot-shards-variation-1",
+    "itemTitle": "pot-shards-variation-1",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/pot-shards-variation-1",
+    "images": [
+      {
+        "file": "pot-shards-variation-1/pot-shards-variation-1.png",
+        "scale": 4
+      },
+      {
+        "file": "pot-shards-variation-1/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "18dc9535cebe1e6eeeb8cfb3eefea538dcce34e5"
+  },
+  {
+    "itemId": "pot-shards-variation-2",
+    "itemTitle": "pot-shards-variation-2",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/pot-shards-variation-2",
+    "images": [
+      {
+        "file": "pot-shards-variation-2/pot-shards-variation-2.png",
+        "scale": 4
+      },
+      {
+        "file": "pot-shards-variation-2/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "b5c80d7069bc99ce8628dc55469d3cb4d5276fe7"
+  },
+  {
+    "itemId": "produce-bin",
+    "itemTitle": "produce-bin",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/produce-bin",
+    "images": [
+      {
+        "file": "produce-bin/produce-bin.png",
+        "scale": 4
+      },
+      {
+        "file": "produce-bin/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "48052dea5d7d490d84ddf5810c3c0bc60623dafd"
+  },
+  {
+    "itemId": "produce-bin-rotten",
+    "itemTitle": "produce-bin-rotten",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/produce-bin-rotten",
+    "images": [
+      {
+        "file": "produce-bin-rotten/produce-bin-rotten.png",
+        "scale": 4
+      },
+      {
+        "file": "produce-bin-rotten/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "67d27ea1b260507830213236feb890935d055fe8"
+  },
+  {
+    "itemId": "pushback-tug-horizontal",
+    "itemTitle": "pushback-tug-horizontal",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/pushback-tug-horizontal",
+    "images": [
+      {
+        "file": "pushback-tug-horizontal/pushback-tug-horizontal.png",
+        "scale": 4
+      },
+      {
+        "file": "pushback-tug-horizontal/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "b3addd35272c579ab56fbd435280f8403df7fc34"
+  },
+  {
+    "itemId": "radar-scope-console-dead-horizontal",
+    "itemTitle": "radar-scope-console-dead-horizontal",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/radar-scope-console-dead-horizontal",
+    "images": [
+      {
+        "file": "radar-scope-console-dead-horizontal/radar-scope-console-dead-horizontal.png",
+        "scale": 4
+      },
+      {
+        "file": "radar-scope-console-dead-horizontal/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "4393a509a8db572cebf81e957767098d746b3cd9"
+  },
+  {
+    "itemId": "radar-scope-console-horizontal",
+    "itemTitle": "radar-scope-console-horizontal",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/radar-scope-console-horizontal",
+    "images": [
+      {
+        "file": "radar-scope-console-horizontal/radar-scope-console-horizontal.png",
+        "scale": 4
+      },
+      {
+        "file": "radar-scope-console-horizontal/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "cc2e601d19e1606cdd51d1613e13e877d763ef40"
+  },
+  {
+    "itemId": "raised-bed",
+    "itemTitle": "raised-bed",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/raised-bed",
+    "images": [
+      {
+        "file": "raised-bed/raised-bed.png",
+        "scale": 4
+      },
+      {
+        "file": "raised-bed/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "29a49eba414277cdd204205d8a56a0fe89eaa382"
+  },
+  {
+    "itemId": "raised-bed-dead",
+    "itemTitle": "raised-bed-dead",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/raised-bed-dead",
+    "images": [
+      {
+        "file": "raised-bed-dead/raised-bed-dead.png",
+        "scale": 4
+      },
+      {
+        "file": "raised-bed-dead/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "230e1c141e17bf17a53ee09459510ffbe7dc689c"
+  },
+  {
+    "itemId": "raised-bed-dug",
+    "itemTitle": "raised-bed-dug",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/raised-bed-dug",
+    "images": [
+      {
+        "file": "raised-bed-dug/raised-bed-dug.png",
+        "scale": 4
+      },
+      {
+        "file": "raised-bed-dug/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "c7ba992873ee09cd81d47c9aabd4322b58b0a4c6"
+  },
+  {
+    "itemId": "runway-edge-light",
+    "itemTitle": "runway-edge-light",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/runway-edge-light",
+    "images": [
+      {
+        "file": "runway-edge-light/runway-edge-light.png",
+        "scale": 4
+      },
+      {
+        "file": "runway-edge-light/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "b34f65c5828d9e2cbf28b91cc6ec5359398a2ba4"
+  },
+  {
+    "itemId": "runway-edge-light-broken",
+    "itemTitle": "runway-edge-light-broken",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/runway-edge-light-broken",
+    "images": [
+      {
+        "file": "runway-edge-light-broken/runway-edge-light-broken.png",
+        "scale": 4
+      },
+      {
+        "file": "runway-edge-light-broken/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "daa4485ed46d140a783bed7f415cb24b3d194fb2"
+  },
+  {
+    "itemId": "seed-tray-rack-empty-horizontal",
+    "itemTitle": "seed-tray-rack-empty-horizontal",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/seed-tray-rack-empty-horizontal",
+    "images": [
+      {
+        "file": "seed-tray-rack-empty-horizontal/seed-tray-rack-empty-horizontal.png",
+        "scale": 4
+      },
+      {
+        "file": "seed-tray-rack-empty-horizontal/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "b778ad7fa608f431c9e174a06424fa5ac1dbce1f"
+  },
+  {
+    "itemId": "seed-tray-rack-horizontal",
+    "itemTitle": "seed-tray-rack-horizontal",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/seed-tray-rack-horizontal",
+    "images": [
+      {
+        "file": "seed-tray-rack-horizontal/seed-tray-rack-horizontal.png",
+        "scale": 4
+      },
+      {
+        "file": "seed-tray-rack-horizontal/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "e92c38e01177cb3390642f0bfbcf65ba6635181a"
+  },
+  {
+    "itemId": "seed-tray-stack",
+    "itemTitle": "seed-tray-stack",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/seed-tray-stack",
+    "images": [
+      {
+        "file": "seed-tray-stack/seed-tray-stack.png",
+        "scale": 4
+      },
+      {
+        "file": "seed-tray-stack/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "3549897b3683f264a7ff8362bc3bed5ec75061d8"
+  },
+  {
+    "itemId": "seed-trays-spilled",
+    "itemTitle": "seed-trays-spilled",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/seed-trays-spilled",
+    "images": [
+      {
+        "file": "seed-trays-spilled/seed-trays-spilled.png",
+        "scale": 4
+      },
+      {
+        "file": "seed-trays-spilled/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "45def07dfc72c249ecd7e0b10a8cfcd19e0f7e10"
+  },
+  {
+    "itemId": "shepherds-hook-basket",
+    "itemTitle": "shepherds-hook-basket",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/shepherds-hook-basket",
+    "images": [
+      {
+        "file": "shepherds-hook-basket/shepherds-hook-basket.png",
+        "scale": 4
+      },
+      {
+        "file": "shepherds-hook-basket/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "58701bd56234d79707db7d86ac0454f1b5ce949b"
+  },
+  {
+    "itemId": "shepherds-hook-basket-bent",
+    "itemTitle": "shepherds-hook-basket-bent",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/shepherds-hook-basket-bent",
+    "images": [
+      {
+        "file": "shepherds-hook-basket-bent/shepherds-hook-basket-bent.png",
+        "scale": 4
+      },
+      {
+        "file": "shepherds-hook-basket-bent/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "048b6367b676c2fe2e9af7aab44af1f3c7bd8914"
+  },
+  {
+    "itemId": "signal-light-gun",
+    "itemTitle": "signal-light-gun",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/signal-light-gun",
+    "images": [
+      {
+        "file": "signal-light-gun/signal-light-gun.png",
+        "scale": 4
+      },
+      {
+        "file": "signal-light-gun/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "14bb2b52ff37ed1f83fc9a68370b9908ef834b17"
+  },
+  {
+    "itemId": "signpost",
+    "itemTitle": "signpost",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/signpost",
+    "images": [
+      {
+        "file": "signpost/signpost.png",
+        "scale": 4
+      },
+      {
+        "file": "signpost/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "d06b31f60995d388a71a4416e4710aecf70f1483"
+  },
+  {
+    "itemId": "signpost-fallen",
+    "itemTitle": "signpost-fallen",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/signpost-fallen",
+    "images": [
+      {
+        "file": "signpost-fallen/signpost-fallen.png",
+        "scale": 4
+      },
+      {
+        "file": "signpost-fallen/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "17e1246234788da9da6978077b9e9d2ca25df622"
+  },
+  {
+    "itemId": "soil-sacks",
+    "itemTitle": "soil-sacks",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/soil-sacks",
+    "images": [
+      {
+        "file": "soil-sacks/soil-sacks.png",
+        "scale": 4
+      },
+      {
+        "file": "soil-sacks/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "1cdbdf76df15622860f86f3433f2609e4a155c6f"
+  },
+  {
+    "itemId": "soil-sacks-torn",
+    "itemTitle": "soil-sacks-torn",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/soil-sacks-torn",
+    "images": [
+      {
+        "file": "soil-sacks-torn/soil-sacks-torn.png",
+        "scale": 4
+      },
+      {
+        "file": "soil-sacks-torn/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "42b3d059a50ab608fe19765662ac31132d1380d7"
+  },
+  {
+    "itemId": "spilled-cans",
+    "itemTitle": "spilled-cans",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/spilled-cans",
+    "images": [
+      {
+        "file": "spilled-cans/spilled-cans.png",
+        "scale": 4
+      },
+      {
+        "file": "spilled-cans/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "af16ccd7ab0f1068ad9ba8c7f7fbf28c3eaa3ff6"
+  },
+  {
+    "itemId": "staging-bench-collapsed-horizontal",
+    "itemTitle": "staging-bench-collapsed-horizontal",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/staging-bench-collapsed-horizontal",
+    "images": [
+      {
+        "file": "staging-bench-collapsed-horizontal/staging-bench-collapsed-horizontal.png",
+        "scale": 4
+      },
+      {
+        "file": "staging-bench-collapsed-horizontal/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "2ad6e3ab26cfa5d58738a054f965c0ec5c1fcf0a"
+  },
+  {
+    "itemId": "staging-bench-collapsed-vertical",
+    "itemTitle": "staging-bench-collapsed-vertical",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/staging-bench-collapsed-vertical",
+    "images": [
+      {
+        "file": "staging-bench-collapsed-vertical/staging-bench-collapsed-vertical.png",
+        "scale": 4
+      },
+      {
+        "file": "staging-bench-collapsed-vertical/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "ee04e90b6b3ca54799156d4e7055af93c5400ebb"
+  },
+  {
+    "itemId": "staging-bench-horizontal",
+    "itemTitle": "staging-bench-horizontal",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/staging-bench-horizontal",
+    "images": [
+      {
+        "file": "staging-bench-horizontal/staging-bench-horizontal.png",
+        "scale": 4
+      },
+      {
+        "file": "staging-bench-horizontal/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "f106ad324b0a9d4386e12bc2ac32dac9f4fba027"
+  },
+  {
+    "itemId": "staging-bench-overturned-horizontal",
+    "itemTitle": "staging-bench-overturned-horizontal",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/staging-bench-overturned-horizontal",
+    "images": [
+      {
+        "file": "staging-bench-overturned-horizontal/staging-bench-overturned-horizontal.png",
+        "scale": 4
+      },
+      {
+        "file": "staging-bench-overturned-horizontal/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "5623b6ea3e96400f340cf6822b342e15a8748498"
+  },
+  {
+    "itemId": "staging-bench-overturned-vertical",
+    "itemTitle": "staging-bench-overturned-vertical",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/staging-bench-overturned-vertical",
+    "images": [
+      {
+        "file": "staging-bench-overturned-vertical/staging-bench-overturned-vertical.png",
+        "scale": 4
+      },
+      {
+        "file": "staging-bench-overturned-vertical/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "d46adcd8b2c6ceebc90f23667886c5ba2b0e80d5"
+  },
+  {
+    "itemId": "staging-bench-vertical",
+    "itemTitle": "staging-bench-vertical",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/staging-bench-vertical",
+    "images": [
+      {
+        "file": "staging-bench-vertical/staging-bench-vertical.png",
+        "scale": 4
+      },
+      {
+        "file": "staging-bench-vertical/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "0c7b4a7b7ebd93467d8b99160b7e7f3d938aab0b"
+  },
+  {
+    "itemId": "stair-truck-horizontal",
+    "itemTitle": "stair-truck-horizontal",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/stair-truck-horizontal",
+    "images": [
+      {
+        "file": "stair-truck-horizontal/stair-truck-horizontal.png",
+        "scale": 4
+      },
+      {
+        "file": "stair-truck-horizontal/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "be7061d3dc04da673c9374b5832107af84b08a2b"
+  },
+  {
+    "itemId": "statue",
+    "itemTitle": "statue",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/statue",
+    "images": [
+      {
+        "file": "statue/statue.png",
+        "scale": 4
+      },
+      {
+        "file": "statue/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "105885ac3b73cb56d5e8d36009ed34bee63e5da9"
+  },
+  {
+    "itemId": "statue-toppled",
+    "itemTitle": "statue-toppled",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/statue-toppled",
+    "images": [
+      {
+        "file": "statue-toppled/statue-toppled.png",
+        "scale": 4
+      },
+      {
+        "file": "statue-toppled/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "bcc57e46e5010235533422c36c4350f34e55d79a"
+  },
+  {
+    "itemId": "stepping-stones-variation-1",
+    "itemTitle": "stepping-stones-variation-1",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/stepping-stones-variation-1",
+    "images": [
+      {
+        "file": "stepping-stones-variation-1/stepping-stones-variation-1.png",
+        "scale": 4
+      },
+      {
+        "file": "stepping-stones-variation-1/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "cdcc987368fd342b15788f12898dd578e8608a5b"
+  },
+  {
+    "itemId": "stepping-stones-variation-2",
+    "itemTitle": "stepping-stones-variation-2",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/stepping-stones-variation-2",
+    "images": [
+      {
+        "file": "stepping-stones-variation-2/stepping-stones-variation-2.png",
+        "scale": 4
+      },
+      {
+        "file": "stepping-stones-variation-2/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "e32ac29653c102f41d2df4ae15922cf8937bb07a"
+  },
+  {
+    "itemId": "stock-cart-tipped-horizontal",
+    "itemTitle": "stock-cart-tipped-horizontal",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/stock-cart-tipped-horizontal",
+    "images": [
+      {
+        "file": "stock-cart-tipped-horizontal/stock-cart-tipped-horizontal.png",
+        "scale": 4
+      },
+      {
+        "file": "stock-cart-tipped-horizontal/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "e83e07ab04795b15fb7479e606b0299e2ca6cb3d"
+  },
+  {
+    "itemId": "stock-cart-vertical",
+    "itemTitle": "stock-cart-vertical",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/stock-cart-vertical",
+    "images": [
+      {
+        "file": "stock-cart-vertical/stock-cart-vertical.png",
+        "scale": 4
+      },
+      {
+        "file": "stock-cart-vertical/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "8cd86d8cf30fcfc9043e8ee59f1d568c52c69785"
+  },
+  {
+    "itemId": "studio-desk-mic",
+    "itemTitle": "studio-desk-mic",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/studio-desk-mic",
+    "images": [
+      {
+        "file": "studio-desk-mic/studio-desk-mic.png",
+        "scale": 4
+      },
+      {
+        "file": "studio-desk-mic/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "cee31f4510a964017d18b2e9fdb1da9892dc3fab"
+  },
+  {
+    "itemId": "studio-desk-mic-ransacked",
+    "itemTitle": "studio-desk-mic-ransacked",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/studio-desk-mic-ransacked",
+    "images": [
+      {
+        "file": "studio-desk-mic-ransacked/studio-desk-mic-ransacked.png",
+        "scale": 4
+      },
+      {
+        "file": "studio-desk-mic-ransacked/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "c8c76c2fef02cf26512e0d4ec93fea050aad86ee"
+  },
+  {
+    "itemId": "sundial",
+    "itemTitle": "sundial",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/sundial",
+    "images": [
+      {
+        "file": "sundial/sundial.png",
+        "scale": 4
+      },
+      {
+        "file": "sundial/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "ed4c21092a095091af489cc47afce5d1aa173c12"
+  },
+  {
+    "itemId": "sundial-toppled",
+    "itemTitle": "sundial-toppled",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/sundial-toppled",
+    "images": [
+      {
+        "file": "sundial-toppled/sundial-toppled.png",
+        "scale": 4
+      },
+      {
+        "file": "sundial-toppled/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "118c1cd308faf4083b17cd619f97851c8f562b64"
+  },
+  {
+    "itemId": "tape-reel-shelf",
+    "itemTitle": "tape-reel-shelf",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/tape-reel-shelf",
+    "images": [
+      {
+        "file": "tape-reel-shelf/tape-reel-shelf.png",
+        "scale": 4
+      },
+      {
+        "file": "tape-reel-shelf/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "c3df9135babdd7cac3f1b8d9425a6af914b91fc7"
+  },
+  {
+    "itemId": "tape-reel-shelf-spilled",
+    "itemTitle": "tape-reel-shelf-spilled",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/tape-reel-shelf-spilled",
+    "images": [
+      {
+        "file": "tape-reel-shelf-spilled/tape-reel-shelf-spilled.png",
+        "scale": 4
+      },
+      {
+        "file": "tape-reel-shelf-spilled/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "3a1fd40ef95a4137885d3c2443c32c3e50b37dce"
+  },
+  {
+    "itemId": "taxiway-edge-light",
+    "itemTitle": "taxiway-edge-light",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/taxiway-edge-light",
+    "images": [
+      {
+        "file": "taxiway-edge-light/taxiway-edge-light.png",
+        "scale": 4
+      },
+      {
+        "file": "taxiway-edge-light/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "72769dd6ae5a8d5f9b426b39dc53bef0b3e5c56e"
+  },
+  {
+    "itemId": "taxiway-sign",
+    "itemTitle": "taxiway-sign",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/taxiway-sign",
+    "images": [
+      {
+        "file": "taxiway-sign/taxiway-sign.png",
+        "scale": 4
+      },
+      {
+        "file": "taxiway-sign/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "6b3bc1f4814d810d21dd437caf0da3031cd6d636"
+  },
+  {
+    "itemId": "taxiway-sign-smashed",
+    "itemTitle": "taxiway-sign-smashed",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/taxiway-sign-smashed",
+    "images": [
+      {
+        "file": "taxiway-sign-smashed/taxiway-sign-smashed.png",
+        "scale": 4
+      },
+      {
+        "file": "taxiway-sign-smashed/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "89820ba45283d6b7d9cd446cac06bd4c58072fe9"
+  },
+  {
+    "itemId": "terracotta-pots-horizontal",
+    "itemTitle": "terracotta-pots-horizontal",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/terracotta-pots-horizontal",
+    "images": [
+      {
+        "file": "terracotta-pots-horizontal/terracotta-pots-horizontal.png",
+        "scale": 4
+      },
+      {
+        "file": "terracotta-pots-horizontal/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "c9a7fc6764c6a46aec34deffdf774fb7e029e1de"
+  },
+  {
+    "itemId": "terracotta-pots-smashed-horizontal",
+    "itemTitle": "terracotta-pots-smashed-horizontal",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/terracotta-pots-smashed-horizontal",
+    "images": [
+      {
+        "file": "terracotta-pots-smashed-horizontal/terracotta-pots-smashed-horizontal.png",
+        "scale": 4
+      },
+      {
+        "file": "terracotta-pots-smashed-horizontal/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "6295da936e9fb98b3c13c17982124e34cd90bd6d"
+  },
+  {
+    "itemId": "ticket-kiosk",
+    "itemTitle": "ticket-kiosk",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/ticket-kiosk",
+    "images": [
+      {
+        "file": "ticket-kiosk/ticket-kiosk.png",
+        "scale": 4
+      },
+      {
+        "file": "ticket-kiosk/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "9054d2988d4cccffbc3cd95000e616f299fb12de"
+  },
+  {
+    "itemId": "topiary-ball",
+    "itemTitle": "topiary-ball",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/topiary-ball",
+    "images": [
+      {
+        "file": "topiary-ball/topiary-ball.png",
+        "scale": 4
+      },
+      {
+        "file": "topiary-ball/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "3729c8075ed91749c0372d3c9ebd0d577a11056f"
+  },
+  {
+    "itemId": "topiary-ball-dead",
+    "itemTitle": "topiary-ball-dead",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/topiary-ball-dead",
+    "images": [
+      {
+        "file": "topiary-ball-dead/topiary-ball-dead.png",
+        "scale": 4
+      },
+      {
+        "file": "topiary-ball-dead/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "37e67e5e9a38fb7e870f2280e4e2da7c78dd6acf"
+  },
+  {
+    "itemId": "topiary-ball-overgrown",
+    "itemTitle": "topiary-ball-overgrown",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/topiary-ball-overgrown",
+    "images": [
+      {
+        "file": "topiary-ball-overgrown/topiary-ball-overgrown.png",
+        "scale": 4
+      },
+      {
+        "file": "topiary-ball-overgrown/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "9c79aedcbb27766c3b37d1babd0f36c91364abf2"
+  },
+  {
+    "itemId": "topiary-clippings-variation-1",
+    "itemTitle": "topiary-clippings-variation-1",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/topiary-clippings-variation-1",
+    "images": [
+      {
+        "file": "topiary-clippings-variation-1/topiary-clippings-variation-1.png",
+        "scale": 4
+      },
+      {
+        "file": "topiary-clippings-variation-1/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "3febe1f0b38f566c1c7b1278dace7bef4aed7ae0"
+  },
+  {
+    "itemId": "topiary-clippings-variation-2",
+    "itemTitle": "topiary-clippings-variation-2",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/topiary-clippings-variation-2",
+    "images": [
+      {
+        "file": "topiary-clippings-variation-2/topiary-clippings-variation-2.png",
+        "scale": 4
+      },
+      {
+        "file": "topiary-clippings-variation-2/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "0823279a689a28441cdbacfa64fbf21cc56dd9de"
+  },
+  {
+    "itemId": "topiary-cone",
+    "itemTitle": "topiary-cone",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/topiary-cone",
+    "images": [
+      {
+        "file": "topiary-cone/topiary-cone.png",
+        "scale": 4
+      },
+      {
+        "file": "topiary-cone/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "97e372e536cb3f3fbc49b2d4a8b0512c6f595378"
+  },
+  {
+    "itemId": "topiary-cone-dead",
+    "itemTitle": "topiary-cone-dead",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/topiary-cone-dead",
+    "images": [
+      {
+        "file": "topiary-cone-dead/topiary-cone-dead.png",
+        "scale": 4
+      },
+      {
+        "file": "topiary-cone-dead/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "85f0bd5e89ed2a9b0c1d3300643bd3113b898918"
+  },
+  {
+    "itemId": "topiary-cone-overgrown",
+    "itemTitle": "topiary-cone-overgrown",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/topiary-cone-overgrown",
+    "images": [
+      {
+        "file": "topiary-cone-overgrown/topiary-cone-overgrown.png",
+        "scale": 4
+      },
+      {
+        "file": "topiary-cone-overgrown/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "9d83a6557e064faa2cb67793cd918c289e588005"
+  },
+  {
+    "itemId": "tower-equipment-cabinet",
+    "itemTitle": "tower-equipment-cabinet",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/tower-equipment-cabinet",
+    "images": [
+      {
+        "file": "tower-equipment-cabinet/tower-equipment-cabinet.png",
+        "scale": 4
+      },
+      {
+        "file": "tower-equipment-cabinet/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "8c27ca05b1737e0d6e9f96343ee2607e3e14acd0"
+  },
+  {
+    "itemId": "tower-equipment-cabinet-smashed",
+    "itemTitle": "tower-equipment-cabinet-smashed",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/tower-equipment-cabinet-smashed",
+    "images": [
+      {
+        "file": "tower-equipment-cabinet-smashed/tower-equipment-cabinet-smashed.png",
+        "scale": 4
+      },
+      {
+        "file": "tower-equipment-cabinet-smashed/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "09d453cccee58ac5efdf95c3b49e39fd2067d74c"
+  },
+  {
+    "itemId": "trampled-weeds-variation-1",
+    "itemTitle": "trampled-weeds-variation-1",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/trampled-weeds-variation-1",
+    "images": [
+      {
+        "file": "trampled-weeds-variation-1/trampled-weeds-variation-1.png",
+        "scale": 4
+      },
+      {
+        "file": "trampled-weeds-variation-1/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "ae83bfa886d73c5c1c852ba6b79ae56d6d529e5b"
+  },
+  {
+    "itemId": "trampled-weeds-variation-2",
+    "itemTitle": "trampled-weeds-variation-2",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/trampled-weeds-variation-2",
+    "images": [
+      {
+        "file": "trampled-weeds-variation-2/trampled-weeds-variation-2.png",
+        "scale": 4
+      },
+      {
+        "file": "trampled-weeds-variation-2/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "9b1d8230f2172e8ab0fde00fc53ee42721af6f83"
+  },
+  {
+    "itemId": "transmitter-bank",
+    "itemTitle": "transmitter-bank",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/transmitter-bank",
+    "images": [
+      {
+        "file": "transmitter-bank/transmitter-bank.png",
+        "scale": 4
+      },
+      {
+        "file": "transmitter-bank/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "74b8280dfb5ccd8e1879a3c76bb54a913a9d4958"
+  },
+  {
+    "itemId": "transmitter-bank-dead",
+    "itemTitle": "transmitter-bank-dead",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/transmitter-bank-dead",
+    "images": [
+      {
+        "file": "transmitter-bank-dead/transmitter-bank-dead.png",
+        "scale": 4
+      },
+      {
+        "file": "transmitter-bank-dead/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "70ee8be5ade25a291162e82031b7a786f51d6795"
+  },
+  {
+    "itemId": "transmitter-bank-smashed",
+    "itemTitle": "transmitter-bank-smashed",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/transmitter-bank-smashed",
+    "images": [
+      {
+        "file": "transmitter-bank-smashed/transmitter-bank-smashed.png",
+        "scale": 4
+      },
+      {
+        "file": "transmitter-bank-smashed/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "15d559594a29eb2e1551ea2f8141ea2f2172a484"
+  },
+  {
+    "itemId": "trellis",
+    "itemTitle": "trellis",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/trellis",
+    "images": [
+      {
+        "file": "trellis/trellis.png",
+        "scale": 4
+      },
+      {
+        "file": "trellis/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "ebf22f9c102ba14e01970879167cfd32277ca426"
+  },
+  {
+    "itemId": "trellis-fallen",
+    "itemTitle": "trellis-fallen",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/trellis-fallen",
+    "images": [
+      {
+        "file": "trellis-fallen/trellis-fallen.png",
+        "scale": 4
+      },
+      {
+        "file": "trellis-fallen/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "30a31dc4a6cfb5cfcb932e2f0092b116799ba99d"
+  },
+  {
+    "itemId": "tropical-bed",
+    "itemTitle": "tropical-bed",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/tropical-bed",
+    "images": [
+      {
+        "file": "tropical-bed/tropical-bed.png",
+        "scale": 4
+      },
+      {
+        "file": "tropical-bed/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "18a3b56ac910bbfaaac8cca3575323aeee41356e"
+  },
+  {
+    "itemId": "tropical-bed-overgrown",
+    "itemTitle": "tropical-bed-overgrown",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/tropical-bed-overgrown",
+    "images": [
+      {
+        "file": "tropical-bed-overgrown/tropical-bed-overgrown.png",
+        "scale": 4
+      },
+      {
+        "file": "tropical-bed-overgrown/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "daca9f808f3ba67da9b221dc1e3db5ce64bba35e"
+  },
+  {
+    "itemId": "uplink-dish",
+    "itemTitle": "uplink-dish",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/uplink-dish",
+    "images": [
+      {
+        "file": "uplink-dish/uplink-dish.png",
+        "scale": 4
+      },
+      {
+        "file": "uplink-dish/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "008746ada87f53f6f4c78039feebcce578929454"
+  },
+  {
+    "itemId": "uplink-dish-damaged",
+    "itemTitle": "uplink-dish-damaged",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/uplink-dish-damaged",
+    "images": [
+      {
+        "file": "uplink-dish-damaged/uplink-dish-damaged.png",
+        "scale": 4
+      },
+      {
+        "file": "uplink-dish-damaged/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "8cbcf9201d25c0e7839f4ad5f8e1ecfd542313ac"
+  },
+  {
+    "itemId": "urn-planter",
+    "itemTitle": "urn-planter",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/urn-planter",
+    "images": [
+      {
+        "file": "urn-planter/urn-planter.png",
+        "scale": 4
+      },
+      {
+        "file": "urn-planter/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "7684bbc11848aeef576fb60c979abe048ccc055f"
+  },
+  {
+    "itemId": "urn-planter-toppled",
+    "itemTitle": "urn-planter-toppled",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/urn-planter-toppled",
+    "images": [
+      {
+        "file": "urn-planter-toppled/urn-planter-toppled.png",
+        "scale": 4
+      },
+      {
+        "file": "urn-planter-toppled/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "9211f056d4b36b81d3b3f5c87f5e46b4572aa481"
+  },
+  {
+    "itemId": "utility-helicopter-crashed-horizontal",
+    "itemTitle": "utility-helicopter-crashed-horizontal",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/utility-helicopter-crashed-horizontal",
+    "images": [
+      {
+        "file": "utility-helicopter-crashed-horizontal/utility-helicopter-crashed-horizontal.png",
+        "scale": 4
+      },
+      {
+        "file": "utility-helicopter-crashed-horizontal/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "ea8bbed8858fc18294710ba5c365f1ec3b25b16d"
+  },
+  {
+    "itemId": "utility-helicopter-horizontal",
+    "itemTitle": "utility-helicopter-horizontal",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/utility-helicopter-horizontal",
+    "images": [
+      {
+        "file": "utility-helicopter-horizontal/utility-helicopter-horizontal.png",
+        "scale": 4
+      },
+      {
+        "file": "utility-helicopter-horizontal/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "99f84074379c6ff8c7f1d1fa8e75a87abffa19f0"
+  },
+  {
+    "itemId": "wall-freezer-row",
+    "itemTitle": "wall-freezer-row",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/wall-freezer-row",
+    "images": [
+      {
+        "file": "wall-freezer-row/wall-freezer-row.png",
+        "scale": 4
+      },
+      {
+        "file": "wall-freezer-row/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "4f2255b1a07569807a4a60e49052785ff7123a0f"
+  },
+  {
+    "itemId": "wall-freezer-row-broken",
+    "itemTitle": "wall-freezer-row-broken",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/wall-freezer-row-broken",
+    "images": [
+      {
+        "file": "wall-freezer-row-broken/wall-freezer-row-broken.png",
+        "scale": 4
+      },
+      {
+        "file": "wall-freezer-row-broken/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "028b7b582ae46dc17808f5605bed164b430020b3"
+  },
+  {
+    "itemId": "wedge-barrier-lowered-horizontal",
+    "itemTitle": "wedge-barrier-lowered-horizontal",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/wedge-barrier-lowered-horizontal",
+    "images": [
+      {
+        "file": "wedge-barrier-lowered-horizontal/wedge-barrier-lowered-horizontal.png",
+        "scale": 4
+      },
+      {
+        "file": "wedge-barrier-lowered-horizontal/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "21bc23d5a936dfd3209b9f2cc54c7c466ec390db"
+  },
+  {
+    "itemId": "wedge-barrier-raised-horizontal",
+    "itemTitle": "wedge-barrier-raised-horizontal",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/wedge-barrier-raised-horizontal",
+    "images": [
+      {
+        "file": "wedge-barrier-raised-horizontal/wedge-barrier-raised-horizontal.png",
+        "scale": 4
+      },
+      {
+        "file": "wedge-barrier-raised-horizontal/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "c7ff3d8bbcc94b37ee435854940e20e7a32ee5a5"
+  },
+  {
+    "itemId": "wheel-chocks",
+    "itemTitle": "wheel-chocks",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/wheel-chocks",
+    "images": [
+      {
+        "file": "wheel-chocks/wheel-chocks.png",
+        "scale": 4
+      },
+      {
+        "file": "wheel-chocks/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "bb86d02d1f7f0e9936ff716f99b30c1ba87de019"
+  },
+  {
+    "itemId": "wheelbarrow",
+    "itemTitle": "wheelbarrow",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/wheelbarrow",
+    "images": [
+      {
+        "file": "wheelbarrow/wheelbarrow.png",
+        "scale": 4
+      },
+      {
+        "file": "wheelbarrow/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "779c15975fd5dd055e83ba887ae3ac6674111c2b"
+  },
+  {
+    "itemId": "wheelbarrow-tipped",
+    "itemTitle": "wheelbarrow-tipped",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/wheelbarrow-tipped",
+    "images": [
+      {
+        "file": "wheelbarrow-tipped/wheelbarrow-tipped.png",
+        "scale": 4
+      },
+      {
+        "file": "wheelbarrow-tipped/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "55ad186a5a65082a8cfb0ef252935cb18455ad5f"
+  },
+  {
+    "itemId": "whip-antennas",
+    "itemTitle": "whip-antennas",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/whip-antennas",
+    "images": [
+      {
+        "file": "whip-antennas/whip-antennas.png",
+        "scale": 4
+      },
+      {
+        "file": "whip-antennas/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "d5fa7679240b252f381e8b526d15251a2c03ca6c"
+  },
+  {
+    "itemId": "windsock",
+    "itemTitle": "windsock",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/windsock",
+    "images": [
+      {
+        "file": "windsock/windsock.png",
+        "scale": 4
+      },
+      {
+        "file": "windsock/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "774a2c744b41454907b55c39c26438fe60fa8e5b"
+  },
+  {
+    "itemId": "windsock-limp",
+    "itemTitle": "windsock-limp",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/windsock-limp",
+    "images": [
+      {
+        "file": "windsock-limp/windsock-limp.png",
+        "scale": 4
+      },
+      {
+        "file": "windsock-limp/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "c34ff85838f5285046579c69852020054582a49f"
+  },
+  {
+    "itemId": "wire-dipole-antenna",
+    "itemTitle": "wire-dipole-antenna",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/wire-dipole-antenna",
+    "images": [
+      {
+        "file": "wire-dipole-antenna/wire-dipole-antenna.png",
+        "scale": 4
+      },
+      {
+        "file": "wire-dipole-antenna/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "19671e91f19faac76164824c65862819b380c9bb"
+  },
+  {
+    "itemId": "xray-scanner-horizontal",
+    "itemTitle": "xray-scanner-horizontal",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/xray-scanner-horizontal",
+    "images": [
+      {
+        "file": "xray-scanner-horizontal/xray-scanner-horizontal.png",
+        "scale": 4
+      },
+      {
+        "file": "xray-scanner-horizontal/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "1f93e112167745f2c37384e7ef560ea24e1a0a23"
+  },
+  {
+    "itemId": "xray-scanner-smashed-horizontal",
+    "itemTitle": "xray-scanner-smashed-horizontal",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/xray-scanner-smashed-horizontal",
+    "images": [
+      {
+        "file": "xray-scanner-smashed-horizontal/xray-scanner-smashed-horizontal.png",
+        "scale": 4
+      },
+      {
+        "file": "xray-scanner-smashed-horizontal/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "7890df57c6ee2b3f53cf17dc29ac385aa97fe08a"
+  },
+  {
+    "itemId": "fighter-jet-burnt-horizontal",
+    "itemTitle": "fighter-jet-burnt-horizontal",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/fighter-jet-burnt-horizontal",
+    "images": [
+      {
+        "file": "fighter-jet-burnt-horizontal/fighter-jet-burnt-horizontal.png",
+        "scale": 4
+      },
+      {
+        "file": "fighter-jet-burnt-horizontal/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "c9f4a3882b99f0195bcd09e83690b4bc38e41b81"
+  },
+  {
+    "itemId": "rose-arbor-collapsed",
+    "itemTitle": "rose-arbor-collapsed",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/rose-arbor-collapsed",
+    "images": [
+      {
+        "file": "rose-arbor-collapsed/rose-arbor-collapsed.png",
+        "scale": 4
+      },
+      {
+        "file": "rose-arbor-collapsed/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "89e341846a458bd6785419476b465ae706380988"
+  },
+  {
+    "itemId": "rose-arbor",
+    "itemTitle": "rose-arbor",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/rose-arbor",
+    "images": [
+      {
+        "file": "rose-arbor/rose-arbor.png",
+        "scale": 4
+      },
+      {
+        "file": "rose-arbor/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "55f91fee3053d4698224fd2813b349ff933f3961"
+  },
+  {
+    "itemId": "garden-gate-arch-chained",
+    "itemTitle": "garden-gate-arch-chained",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/garden-gate-arch-chained",
+    "images": [
+      {
+        "file": "garden-gate-arch-chained/garden-gate-arch-chained.png",
+        "scale": 4
+      },
+      {
+        "file": "garden-gate-arch-chained/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "f9b5c5e2ece040717e906f52e53fd28d8a1b2424"
+  },
+  {
+    "itemId": "garden-gate-arch-broken",
+    "itemTitle": "garden-gate-arch-broken",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/garden-gate-arch-broken",
+    "images": [
+      {
+        "file": "garden-gate-arch-broken/garden-gate-arch-broken.png",
+        "scale": 4
+      },
+      {
+        "file": "garden-gate-arch-broken/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "5b5753cddb55d325d2bb47e7f383a1ec742b06f8"
+  },
+  {
+    "itemId": "garden-gate-arch",
+    "itemTitle": "garden-gate-arch",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/garden-gate-arch",
+    "images": [
+      {
+        "file": "garden-gate-arch/garden-gate-arch.png",
+        "scale": 4
+      },
+      {
+        "file": "garden-gate-arch/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "5872845d7bb82b9c0ba4822c09ad9be04ac6eec2"
+  },
+  {
+    "itemId": "cargo-plane-horizontal",
+    "itemTitle": "cargo-plane-horizontal",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/cargo-plane-horizontal",
+    "images": [
+      {
+        "file": "cargo-plane-horizontal/cargo-plane-horizontal.png",
+        "scale": 4
+      },
+      {
+        "file": "cargo-plane-horizontal/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "c4550a69d9fc815722c2f8d4a330f84065dc1567"
+  },
+  {
+    "itemId": "commuter-jet-vertical",
+    "itemTitle": "commuter-jet-vertical",
+    "artGeneratorFilePath": "tools/object-tile-generator/output/commuter-jet-vertical",
+    "images": [
+      {
+        "file": "commuter-jet-vertical/commuter-jet-vertical.png",
+        "scale": 4
+      },
+      {
+        "file": "commuter-jet-vertical/preview.png",
+        "scale": 1
+      }
+    ],
+    "viewed": true,
+    "spriteHash": "8b921f51e07c32c596db26560e16fb002647f7b7"
   }
 ]

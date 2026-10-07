@@ -1,0 +1,37 @@
+# The flight-gear rack looted (1x2): flight-gear-rack picked over — one helmet left on the shelf, the
+# rail bare but for a single flight suit, the G-suit and a helmet dumped on the floor. Same cells and collider.
+name: flight-gear-rack-looted
+description: A steel flight-gear rack picked over, one helmet left on the shelf, one suit hanging, a G-suit and helmet dumped on the floor.
+cells: [1, 2]
+foot: [8, 29]
+box: [14, 5]
+shadow: {rx: 7, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  steel:  {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7]}
+  shelf:  {ramp: station-steel, bands: [-0.3, 0.2, 0.7]}
+  helmet: {ramp: af-mil-grey, bands: [-0.1, 0.4, 0.8]}
+  visor:  {ramp: tank-wreck-char, bands: [-0.3, 0.2, 0.7], priority: 2}
+  suit:   {ramp: army-tent-canvas, bands: [-0.3, 0.2, 0.7]}
+  gsuit:  {ramp: shipping-container-olive, bands: [-0.3, 0.2, 0.7]}
+
+groups:
+  rack: {k: 0.0}
+  gear: {k: 0.02, join: 0.0}
+  top: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: rack, mat: steel, box: {c: [-0.42, 0.3, 0.6], half: [0.025, 0.025, 0.6]}}
+  - {group: rack, mat: steel, box: {c: [0.42, 0.3, 0.6], half: [0.025, 0.025, 0.6]}}
+  - {group: rack, mat: steel, box: {c: [0, 0.3, 1.0], half: [0.44, 0.02, 0.02]}}
+  - {group: rack, mat: shelf, box: {c: [0, 0.3, 1.22], half: [0.46, 0.2, 0.02]}}
+  - {group: rack, mat: steel, box: {c: [0, 0.3, 0.02], half: [0.46, 0.2, 0.02]}}
+  - {group: gear, mat: suit, box: {c: [0.26, 0.28, 0.64], half: [0.12, 0.06, 0.34], radius: 0.04}}
+  - {group: rack, mat: steel, box: {c: [-0.2, 0.3, 0.94], half: [0.012, 0.012, 0.05]}}
+  - {group: rack, mat: steel, box: {c: [0.0, 0.3, 0.94], half: [0.012, 0.012, 0.05]}}
+  # dumped on the floor in front
+  - {group: gear, mat: gsuit, rot: [0, 20, 0], box: {c: [-0.15, 0.15, 0.06], half: [0.25, 0.1, 0.05], radius: 0.04}}
+  - {group: top, mat: helmet, ellipsoid: {c: [0.18, 0.1, 0.1], r: [0.12, 0.12, 0.1]}, regions: [{where: "(x > 0.25)", mat: visor}]}
+  - {group: top, mat: helmet, ellipsoid: {c: [-0.28, 0.3, 1.33], r: [0.12, 0.12, 0.1]}, regions: [{where: "(y < 0.24) & (z < 1.34)", mat: visor}]}

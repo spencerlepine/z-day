@@ -1,0 +1,45 @@
+# The walk-through metal detector (1x2): a putty-grey arch, two slab side panels with a teal stripe
+# and a header box carrying the alarm lamp bar. It stands across a security lane, and collides only on
+# its two side panels, so a player can walk through the arch. Base for metal-detector-toppled-horizontal.
+name: metal-detector
+description: A walk-through metal-detector arch, putty side panels with teal stripes and a header with an alarm lamp bar.
+cells: [1, 2]
+collider: instances
+seed: 1
+render: {margin: 1, depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  panel:  {ramp: house-enamel, bands: [-0.3, 0.15, 0.6]}
+  band:   {ramp: ap-airline-teal, bands: [-0.3, 0.15, 0.6], priority: 2}
+  lamp:   {ramp: comms-led-red, bands: [-0.5, 0.0], priority: 3}
+  foot:   {ramp: tank-wreck-char, bands: [-0.3, 0.2, 0.7], priority: 2}
+
+instances:
+  # the west panel carries the header
+  - foot: [2, 29]
+    box: [3, 4]
+    shadow: {rx: 2, ry: 1.5, dy: -1}
+    groups: {arch: {k: 0.0}}
+    parts:
+      - group: arch
+        mat: panel
+        box: {c: [0.0, 0.25, 0.6], half: [0.05, 0.22, 0.6], radius: 0.01}
+        regions:
+          - {where: "abs(z - 0.75) < 0.03", mat: band}
+          - {where: "z < 0.04", mat: foot}
+      - group: arch
+        mat: panel
+        box: {c: [0.38, 0.25, 1.26], half: [0.43, 0.22, 0.07], radius: 0.01}
+        regions:
+          - {where: "(y < 0.05) & (abs(z - 1.26) < 0.025) & (abs(x - 0.38) < 0.2)", mat: lamp}
+  - foot: [14, 29]
+    box: [3, 4]
+    shadow: {rx: 2, ry: 1.5, dy: -1}
+    groups: {arch: {k: 0.0}}
+    parts:
+      - group: arch
+        mat: panel
+        box: {c: [0.0, 0.25, 0.6], half: [0.05, 0.22, 0.6], radius: 0.01}
+        regions:
+          - {where: "abs(z - 0.75) < 0.03", mat: band}
+          - {where: "z < 0.04", mat: foot}

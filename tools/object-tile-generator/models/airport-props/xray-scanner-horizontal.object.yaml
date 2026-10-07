@@ -1,0 +1,53 @@
+# The security X-ray baggage scanner (3x1): a putty-grey tunnel housing over a black rubber belt, lead
+# curtain strips hanging in its mouths, steel roller beds in and out, a grey plastic tray on the infeed,
+# and the operator's monitor on a stalk at the east end with a dim green image. Collides on its footprint.
+# Base for xray-scanner-smashed-horizontal.
+name: xray-scanner-horizontal
+description: A security X-ray baggage scanner, putty tunnel over a rubber belt, lead curtains, roller beds, a tray and the operator monitor.
+cells: [3, 1]
+foot: [24, 15]
+box: [44, 7]
+shadow: {rx: 21, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  housing: {ramp: house-enamel, bands: [-0.3, 0.15, 0.6]}
+  band:    {ramp: ap-airline-teal, bands: [-0.3, 0.15, 0.6], priority: 2}
+  steel:   {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7]}
+  roller:  {ramp: payphone-steel, bands: [0.9, 1.2, 1.5], priority: 2}
+  belt:    {ramp: tire-single-rubber, bands: [-0.3, 0.2, 0.7]}
+  curtain: {ramp: tank-wreck-char, bands: [-0.3, 0.2, 0.7], priority: 2}
+  tray:    {ramp: station-steel, bands: [-0.3, 0.2, 0.7], priority: 2}
+  case:    {ramp: house-enamel, bands: [-0.3, 0.15, 0.6], priority: 2}
+  screen:  {ramp: lab-crt-glow, bands: [-0.5, 0.0], priority: 3}
+
+groups:
+  bed: {k: 0.0}
+  tunnel: {k: 0.0, join: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  # roller beds and the belt, the full length
+  - {group: bed, mat: steel, box: {c: [0, 0.28, 0.13], half: [1.36, 0.17, 0.13], radius: 0.01}}
+  - group: bed
+    mat: belt
+    box: {c: [0, 0.28, 0.27], half: [1.36, 0.16, 0.012]}
+    regions:
+      - {where: "(abs(x) > 0.75) & (abs(((x + 20.0) % 0.1) - 0.05) < 0.018)", mat: roller}
+  # the tunnel housing, mid-length, a teal band and lead curtains in both mouths
+  - group: tunnel
+    mat: housing
+    box: {c: [-0.05, 0.3, 0.42], half: [0.62, 0.22, 0.17], radius: 0.03}
+    regions:
+      - {where: "(y < 0.1) & (abs(z - 0.42) < 0.025)", mat: band}
+      - {where: "(abs(x + 0.05) > 0.58) & (abs(y - 0.29) < 0.15) & (z < 0.52) & (np.floor(y * 40) % 2 == 0)", mat: curtain}
+  # a tray on the infeed
+  - {group: bits, mat: tray, box: {c: [-1.05, 0.28, 0.31], half: [0.17, 0.12, 0.03], radius: 0.01}}
+  # the operator monitor on its stalk at the east end
+  - {group: bits, mat: steel, box: {c: [1.15, 0.42, 0.42], half: [0.02, 0.02, 0.16]}}
+  - group: bits
+    mat: case
+    box: {c: [1.15, 0.4, 0.62], half: [0.14, 0.08, 0.09], radius: 0.02}
+    regions:
+      - {where: "(y < 0.33) & (abs(x - 1.15) < 0.1) & (abs(z - 0.625) < 0.06)", mat: screen}

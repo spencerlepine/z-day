@@ -1,0 +1,27 @@
+# Anti-ram wedge barrier lowered (3x1): the wedge plate sunk flush in its pit frame, only the striped
+# top plate and the hinge line showing; driven / walked over (no collider).
+name: wedge-barrier-lowered-horizontal
+description: A lowered anti-ram wedge barrier, its striped plate flush in the road.
+cells: [3, 1]
+foot: [24, 14]
+box: null
+shadow: null
+seed: 1
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+materials:
+  frame:  {ramp: jersey_barrier_concrete, bands: [-0.35, 0.05, 0.55]}
+  plate:  {ramp: power-drum-yellow, bands: [-0.35, 0.05, 0.55]}
+  black:  {ramp: tank-wreck-char, bands: [-0.35, 0.05, 0.55], priority: 1.5}
+  steel:  {ramp: chain-link-steel, bands: [-0.35, 0.05, 0.55], priority: 2}
+groups:
+  pit: {k: 0.0}
+  wedge: {k: 0.0, join: 0.0}
+parts:
+  - {group: pit, mat: frame, box: {c: [0, 0.32, 0.02], half: [1.42, 0.3, 0.02]}}
+  - name: wedge
+    group: wedge
+    mat: plate
+    box: {c: [-0.08, 0.32, 0.035], half: [1.25, 0.24, 0.02]}
+    regions:
+      - {where: "abs(((x - y * 0.8 + 20.0) % 0.36) - 0.18) < 0.08", mat: black}
+  - {group: wedge, mat: steel, box: {c: [1.25, 0.34, 0.06], half: [0.12, 0.2, 0.05], radius: 0.02}}

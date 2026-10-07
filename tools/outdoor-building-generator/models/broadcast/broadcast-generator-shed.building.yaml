@@ -1,0 +1,31 @@
+# Radio broadcast station: the standby generator shed, 3x2 h1. Galvanized ribbed steel on a concrete plinth,
+# a big louvred intake on the south wall and a radiator louvre east of the door, a tall black exhaust stack
+# with a rain cap rising off the roof, a diesel day tank on the roof behind it, conduit to the hall.
+# Pairs with utility-props' generators for its inside. S steel door enterable; E / W / N facades.
+name: broadcast-generator-shed
+description: Standby generator shed, 3x2 h1, galvanized ribbed steel, louvred intakes, tall exhaust stack with rain cap, diesel day tank on the roof.
+footprint: [3, 2]
+heights: [1]
+entry: enter
+seed: 3613
+materials: {wall: metal_ribbed, roof: roof_tar, trim: trim_galv, door: door_metal}
+roof: {type: flat, fascia: 2, parapet: 1, rim: 2}
+door: {x: 4, w: 9, h: 12}
+parts:
+  - {box: [0, -1, 0, 48, 0.5, 2], mat: trim_concrete, decal: true, tag: plinth}
+  - {box: [3, -1, 0, 14, 0.5, 13], mat: trim_galv, decal: true, tag: door-frame}
+  - {box: [18, -1, 3, 32, 0.5, 11], mat: louvre, decal: true, tag: intake}
+  - {box: [17, -1, 2, 33, 0.5, 3], mat: trim_galv, decal: true, tag: intake-frame}
+  - {box: [36, -1, 4, 45, 0.5, 10], mat: louvre, decal: true, conditions: [intact, abandoned], tag: radiator}
+  - {box: [36, -1, 4, 45, 0.5, 10], mat: void, decal: true, conditions: [damaged, burnt], tag: radiator}
+  - {box: [46, -1, 1, 47, 0.5, 14], mat: cable_black, decal: true, tag: conduit}
+  - {prism: {c: [38, 22], r: 2, z: [14, 34], sides: 8}, mat: pipe_iron, conditions: [intact, abandoned], tag: stack}
+  - {prism: {c: [38, 22], r: 3.5, z: [34, 36], sides: 8}, mat: pipe_iron, conditions: [intact, abandoned], tag: stack-cap}
+  - {prism: {c: [38, 22], r: 2, z: [14, 24], sides: 8}, mat: pipe_rust, conditions: [damaged, burnt], tag: stack-stub}
+  - {box: [6, 18, 14, 28, 28, 20], mat: tank_olive, tag: day-tank}
+  - {box: [5, 19, 14, 7, 27, 18], mat: trim_galv, tag: tank-saddle}
+  - {box: [27, 19, 14, 29, 27, 18], mat: trim_galv, tag: tank-saddle}
+features:
+  - {type: vent_pipe, x: 12, y: 8, h: 4}
+  - {type: weather, kind: rust_streaks, conditions: [abandoned, damaged, burnt]}
+  - {type: roof_scatter, kinds: [roof_rocks, puddle], count: 1, seed: 3, conditions: [abandoned, damaged, burnt]}

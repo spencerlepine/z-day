@@ -1,0 +1,32 @@
+# Tripod aircraft jack (1x1): a hangar wing jack — three splayed yellow steel legs on caster feet, the
+# hydraulic ram rising from the centre with its screw collar and a jacking pad on top, the hand pump
+# lever on one side. Collides on its foot.
+name: aircraft-jack
+description: A yellow tripod aircraft jack, three splayed legs on casters, a hydraulic ram with a jacking pad and a pump lever.
+cells: [1, 1]
+foot: [8, 14]
+box: [10, 5]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  leg:   {ramp: power-drum-yellow, bands: [-0.3, 0.1, 0.6]}
+  ram:   {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7]}
+  dark:  {ramp: tank-wreck-char, bands: [-0.3, 0.2, 0.7], priority: 2}
+
+groups:
+  legs: {k: 0.0}
+  ram: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: legs, mat: leg, cone: {a: [-0.36, 0.06, 0.03], b: [0, 0.24, 0.32], r1: 0.03, r2: 0.035}}
+  - {group: legs, mat: leg, cone: {a: [0.36, 0.06, 0.03], b: [0, 0.24, 0.32], r1: 0.03, r2: 0.035}}
+  - {group: legs, mat: leg, cone: {a: [0, 0.5, 0.03], b: [0, 0.24, 0.32], r1: 0.03, r2: 0.035}}
+  - {group: legs, mat: dark, ellipsoid: {c: [-0.36, 0.06, 0.03], r: [0.035, 0.035, 0.03]}}
+  - {group: legs, mat: dark, ellipsoid: {c: [0.36, 0.06, 0.03], r: [0.035, 0.035, 0.03]}}
+  - {group: legs, mat: dark, ellipsoid: {c: [0, 0.5, 0.03], r: [0.035, 0.035, 0.03]}}
+  - {group: ram, mat: leg, cone: {a: [0, 0.24, 0.2], b: [0, 0.24, 0.42], r1: 0.07, r2: 0.07}}
+  - {group: ram, mat: ram, cone: {a: [0, 0.24, 0.42], b: [0, 0.24, 0.66], r1: 0.035, r2: 0.035}}
+  - {group: ram, mat: dark, box: {c: [0, 0.24, 0.68], half: [0.07, 0.07, 0.02], radius: 0.01}}
+  - {group: ram, mat: dark, cone: {a: [0.06, 0.2, 0.32], b: [0.3, 0.12, 0.42], r1: 0.015, r2: 0.015}}

@@ -1,0 +1,35 @@
+# The flight-strip board on legs (2x1): a slanted steel strip rack on two splayed legs, rows of buff,
+# red and blue flight-progress strips in their holders, the last traffic still racked, a grease pencil
+# on the tray. Collides on its foot. Base for flight-strip-board-torn-horizontal.
+name: flight-strip-board-horizontal
+description: A slanted flight-strip board on two legs, rows of buff, red and blue flight-progress strips still racked.
+cells: [2, 1]
+foot: [16, 15]
+box: [26, 4]
+shadow: {rx: 12, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  steel:  {ramp: station-steel, bands: [-0.3, 0.2, 0.7]}
+  rail:   {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 2}
+  strip1: {ramp: church-linen, bands: [-0.3, 0.1, 0.55], priority: 3}
+  strip2: {ramp: city_sign_red, bands: [-0.3, 0.15, 0.6], priority: 3}
+  strip3: {ramp: military-flag-navy, bands: [-0.3, 0.2, 0.7], priority: 3}
+
+groups:
+  legs: {k: 0.0}
+  board: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: legs, mat: steel, cone: {a: [-0.72, 0.15, 0.0], b: [-0.7, 0.32, 0.5], r1: 0.025, r2: 0.022}}
+  - {group: legs, mat: steel, cone: {a: [0.72, 0.15, 0.0], b: [0.7, 0.32, 0.5], r1: 0.025, r2: 0.022}}
+  - group: board
+    mat: steel
+    rot: [0, 0, -50]
+    box: {c: [0, 0.32, 0.55], half: [0.82, 0.2, 0.02], radius: 0.01}
+    regions:
+      - {where: "(z > 0.555) & (abs(x) < 0.78) & (np.floor((z - 0.4) * 60) % 3 != 0)", mat: strip1}
+      - {where: "(z > 0.555) & (abs(x) < 0.78) & (np.floor((z - 0.4) * 60) % 3 != 0) & (np.floor((x + 1.0) * 6.3) % 4 == 1)", mat: strip2}
+      - {where: "(z > 0.555) & (abs(x) < 0.78) & (np.floor((z - 0.4) * 60) % 3 != 0) & (np.floor((x + 1.0) * 6.3) % 5 == 3)", mat: strip3}
+  - {group: board, mat: rail, box: {c: [0, 0.18, 0.42], half: [0.84, 0.04, 0.015]}}

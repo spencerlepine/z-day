@@ -1,0 +1,35 @@
+# statue pulled off its plinth (2x1): the bare plinth standing at the west end (its collider), the draped
+# figure lying face-down along the ground to the east, the head broken off and rolled clear.
+name: statue-toppled
+description: A toppled classical statue lying in the grass beside its bare plinth, its head broken off.
+cells: [2, 1]
+render: {margin: 1, depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.8, threshold: 0.3}}
+materials:
+  stone: {ramp: crypt-limestone, bands: [-0.35, 0.05, 0.5]}
+  dark:  {ramp: stone, bands: [-0.2, 0.25, 0.7]}
+  moss:  {ramp: stone-wall-lichen, bands: [-0.2, 0.25, 0.7], priority: 1.5}
+  fold:  {ramp: crypt-limestone, bands: [0.3, 0.75, 0.95], priority: 1.2}
+instances:
+  - foot: [8, 14]
+    box: [10, 6]
+    shadow: {rx: 6, ry: 2.5, dy: -2}
+    groups: {plinth: {k: 0.0}}
+    parts:
+      - {name: base, group: plinth, mat: stone, box: {c: [0, 0.25, 0.04], half: [0.3, 0.2, 0.04], radius: 0.01}, regions: [{where: "z < 0.03", mat: dark}]}
+      - {name: die, group: plinth, mat: stone, box: {c: [0, 0.25, 0.18], half: [0.24, 0.15, 0.12], radius: 0.01}, regions: [{where: "x < -0.14", mat: moss}]}
+      - {name: cap, group: plinth, mat: stone, box: {c: [0, 0.25, 0.32], half: [0.28, 0.18, 0.03], radius: 0.01}, regions: [{where: "z > 0.34", mat: moss}]}
+  - foot: [22, 13]
+    box: [12, 4]
+    shadow: {rx: 8, ry: 2, dy: -1}
+    groups: {body: {k: 0.05}, bits: {k: 0.0, join: 0.0}}
+    parts:
+      - name: robe
+        group: body
+        mat: stone
+        cone: {a: [0.36, 0.08, 0.1], b: [-0.2, 0.1, 0.08], r1: 0.13, r2: 0.09}
+        regions:
+          - {where: "np.abs(((y + 0.3) % 0.06) - 0.03) < 0.007", mat: fold}
+          - {where: "z > 0.17", mat: moss}
+      - {name: torso, group: body, mat: stone, ellipsoid: {c: [-0.3, 0.1, 0.09], r: [0.13, 0.1, 0.09]}}
+      - {name: stump, group: body, mat: dark, ellipsoid: {c: [-0.42, 0.1, 0.08], r: [0.04, 0.05, 0.05]}}
+      - {name: head, group: bits, mat: stone, ellipsoid: {c: [-0.62, -0.06, 0.07], r: [0.07, 0.065, 0.065]}, regions: [{where: "x > -0.6", mat: dark}]}

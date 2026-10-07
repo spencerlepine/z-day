@@ -1,0 +1,190 @@
+# The chest freezer island (3x2): a long open coffin case for the middle of the frozen aisle, white enamel
+# walls with a blue kick stripe and steel rims, two wells of frosted pizza boxes, ice-cream tubs and bags of
+# peas, one sliding glass lid still in its track. Collides on its whole footprint.
+name: freezer-island-horizontal
+description: An open chest-freezer island, two frosted wells of frozen food, one glass lid still on.
+cells: [3, 2]
+foot: [24, 29]
+box: [44, 22]
+shadow: {rx: 22, ry: 4, dy: -10}
+seed: 1
+render:
+  margin: 1
+  depth_jump: 0.2
+  inner_lines: selout
+  ao: {strength: 0.6, threshold: 0.3}
+materials:
+  blue:
+    ramp: payphone-sign
+    bands: &id001 [-0.3, 0.2, 0.7]
+    priority: 2
+  frost:
+    ramp: diner-frost
+    bands: *id001
+    priority: 2
+  glassl:
+    ramp: lab-glass
+    bands: [-0.2, 0.5]
+    priority: 2
+  kick:
+    ramp: trash-can-bag
+    bands: *id001
+    priority: 2
+  orange:
+    ramp: retail-detergent
+    bands: *id001
+    priority: 2
+  plum:
+    ramp: retail-goods-plum
+    bands: *id001
+    priority: 2
+  red:
+    ramp: fire-hydrant-red
+    bands: *id001
+    priority: 2
+  steel:
+    ramp: payphone-steel
+    bands: *id001
+    priority: 2
+  teal:
+    ramp: retail-goods-teal
+    bands: *id001
+    priority: 2
+  white:
+    ramp: house-enamel
+    bands: *id001
+  yellow:
+    ramp: fire-hydrant-yellow
+    bands: *id001
+    priority: 2
+groups:
+  base: {k: 0.0}
+  top: {k: 0.0, join: 0.0}
+  goods: {k: 0.0, join: 0.0}
+parts:
+- group: base
+  mat: kick
+  box:
+    c: [0, 0.72, 0.05]
+    half: [1.33, 0.64, 0.05]
+- group: base
+  mat: white
+  box:
+    c: [0, 0.10999999999999995, 0.26]
+    half: [1.35, 0.05, 0.26]
+  regions:
+  - {where: (z > 0.12) & (z < 0.18), mat: blue}
+- group: base
+  mat: white
+  box:
+    c: [0, 1.3299999999999998, 0.26]
+    half: [1.35, 0.05, 0.26]
+- group: base
+  mat: white
+  box:
+    c: [-1.3, 0.72, 0.26]
+    half: [0.05, 0.66, 0.26]
+- group: base
+  mat: white
+  box:
+    c: [1.3, 0.72, 0.26]
+    half: [0.05, 0.66, 0.26]
+- group: base
+  mat: white
+  box:
+    c: [0, 0.72, 0.26]
+    half: [0.03, 0.66, 0.24000000000000002]
+- group: base
+  mat: frost
+  box:
+    c: [0, 0.72, 0.38]
+    half: [1.27, 0.5800000000000001, 0.02]
+- group: top
+  mat: steel
+  box:
+    c: [0, 0.10999999999999995, 0.53]
+    half: [1.35, 0.06, 0.012]
+- group: top
+  mat: steel
+  box:
+    c: [0, 1.3299999999999998, 0.53]
+    half: [1.35, 0.06, 0.012]
+- group: goods
+  mat: red
+  box:
+    c: [-1.0, 0.4, 0.45]
+    half: [0.15, 0.1, 0.06]
+  rot: [0, -7.0, 0]
+  regions: []
+- group: goods
+  mat: yellow
+  box:
+    c: [-0.62, 0.62, 0.45]
+    half: [0.15, 0.1, 0.06]
+  rot: [0, 7.059999999999999, 0]
+  regions: []
+- group: goods
+  mat: blue
+  box:
+    c: [-0.3, 0.42, 0.45]
+    half: [0.15, 0.1, 0.06]
+  rot: [0, -1.0999999999999996, 0]
+  regions:
+  - {where: z > 0.5, mat: frost}
+- group: goods
+  mat: teal
+  box:
+    c: [0.3, 0.6, 0.45]
+    half: [0.15, 0.1, 0.06]
+  rot: [0, 1.0999999999999996, 0]
+  regions:
+  - {where: z > 0.5, mat: frost}
+- group: goods
+  mat: red
+  box:
+    c: [0.6, 0.4, 0.45]
+    half: [0.15, 0.1, 0.06]
+  rot: [0, -7.800000000000001, 0]
+  regions: []
+- group: goods
+  mat: orange
+  box:
+    c: [0.98, 0.62, 0.45]
+    half: [0.15, 0.1, 0.06]
+  rot: [0, 6.259999999999998, 0]
+  regions: []
+- group: goods
+  mat: teal
+  box:
+    c: [-1.0, 0.95, 0.45]
+    half: [0.15, 0.1, 0.06]
+  rot: [0, -7.0, 0]
+  regions:
+  - {where: z > 0.5, mat: frost}
+- group: goods
+  mat: plum
+  box:
+    c: [-0.4, 1.0, 0.45]
+    half: [0.15, 0.1, 0.06]
+  rot: [0, -4.800000000000001, 0]
+  regions: []
+- group: goods
+  mat: yellow
+  box:
+    c: [0.4, 0.98, 0.45]
+    half: [0.15, 0.1, 0.06]
+  rot: [0, 4.800000000000001, 0]
+  regions: []
+- group: goods
+  mat: blue
+  box:
+    c: [0.95, 1.05, 0.45]
+    half: [0.15, 0.1, 0.06]
+  rot: [0, 5.149999999999999, 0]
+  regions:
+  - {where: z > 0.5, mat: frost}
+- group: top
+  mat: glassl
+  box:
+    c: [0.95, 0.72, 0.54]
+    half: [0.36, 0.6000000000000001, 0.01]

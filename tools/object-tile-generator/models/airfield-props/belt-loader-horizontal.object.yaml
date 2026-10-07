@@ -1,0 +1,50 @@
+# Baggage belt loader (4x3, footprint the bottom row) east-west: a low mustard self-propelled chassis
+# with a seat and steering column at the west end and a long black conveyor belt on side rails
+# inclined up to the east, where it would meet a hold door; two suitcases left riding the belt.
+name: belt-loader-horizontal
+description: A mustard baggage belt loader, its black conveyor inclined up to the east, two suitcases left on it.
+cells: [4, 3]
+foot: [32, 45]
+box: [58, 10]
+shadow: {rx: 29, ry: 4, dy: -5}
+seed: 1
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  paint:  {ramp: power-drum-yellow, bands: [-0.3, 0.1, 0.6]}
+  belt:   {ramp: tank-wreck-char, bands: [-0.3, 0.2, 0.7]}
+  steel:  {ramp: chain-link-steel, bands: [-0.3, 0.2, 0.7], priority: 2}
+  tyre:   {ramp: tire-single-rubber, bands: [-0.3, 0.2, 0.7], priority: 2}
+  seat:   {ramp: house-plastic, bands: [-0.3, 0.2, 0.7], priority: 2}
+  tan:    {ramp: lab-suitcase-tan, bands: [-0.3, 0.2, 0.7], priority: 2}
+  red:    {ramp: motel-luggage, bands: [-0.3, 0.2, 0.7], priority: 2}
+  rust:   {ramp: lamp_post_rust, bands: [-0.3, 0.1, 0.6], priority: 1.5}
+
+groups:
+  wheels: {k: 0.0}
+  chassis: {k: 0.03, join: 0.0}
+  belt: {k: 0.0, join: 0.0}
+  load: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: wheels, mat: tyre, cone: {a: [1.2, 0.06, 0.18], b: [1.2, 0.18, 0.18], r1: 0.18, r2: 0.18}}
+  - {group: wheels, mat: tyre, cone: {a: [-1.2, 0.06, 0.18], b: [-1.2, 0.18, 0.18], r1: 0.18, r2: 0.18}}
+  - {group: wheels, mat: tyre, cone: {a: [1.2, 0.82, 0.18], b: [1.2, 0.94, 0.18], r1: 0.18, r2: 0.18}}
+  - {group: wheels, mat: tyre, cone: {a: [-1.2, 0.82, 0.18], b: [-1.2, 0.94, 0.18], r1: 0.18, r2: 0.18}}
+  - group: chassis
+    mat: paint
+    box: {c: [0, 0.5, 0.36], half: [1.6, 0.4, 0.13], radius: 0.04}
+    regions:
+      - {where: "(x < -1.2) & (z < 0.3)", mat: rust}
+  - {group: chassis, mat: seat, box: {c: [-1.3, 0.5, 0.58], half: [0.14, 0.18, 0.06], radius: 0.03}}
+  - {group: chassis, mat: seat, box: {c: [-1.44, 0.5, 0.74], half: [0.04, 0.18, 0.14], radius: 0.03}}
+  - {group: chassis, mat: steel, cone: {a: [-1.05, 0.5, 0.5], b: [-1.1, 0.5, 0.8], r1: 0.025, r2: 0.025}}
+  - {group: chassis, mat: steel, ellipsoid: {c: [-1.1, 0.5, 0.82], r: [0.03, 0.1, 0.02]}}
+  # the scissor props and the inclined conveyor, rising east
+  - {group: chassis, mat: steel, cone: {a: [0.0, 0.25, 0.48], b: [0.6, 0.25, 1.2], r1: 0.04, r2: 0.04}}
+  - {group: chassis, mat: steel, cone: {a: [0.0, 0.75, 0.48], b: [0.6, 0.75, 1.2], r1: 0.04, r2: 0.04}}
+  - {group: belt, mat: belt, box: {c: [0.4, 0.5, 1.15], half: [1.35, 0.26, 0.05]}, rot: [28, 0, 0]}
+  - {group: belt, mat: paint, box: {c: [0.4, 0.2, 1.17], half: [1.38, 0.04, 0.08]}, rot: [28, 0, 0]}
+  - {group: belt, mat: paint, box: {c: [0.4, 0.8, 1.17], half: [1.38, 0.04, 0.08]}, rot: [28, 0, 0]}
+  - {group: load, mat: tan, box: {c: [-0.15, 0.5, 0.98], half: [0.2, 0.15, 0.08], radius: 0.02}, rot: [28, 0, 0]}
+  - {group: load, mat: red, box: {c: [0.75, 0.5, 1.47], half: [0.18, 0.14, 0.07], radius: 0.02}, rot: [28, 0, 0]}

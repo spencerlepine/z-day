@@ -1,0 +1,24 @@
+# A Huey-like olive-drab utility helicopter parked on its skids, east-west (7x4 cells), nose east:
+# utility-helicopter-body (cabin with a dark chin bubble and windscreen, the open side door bay, engine
+# housing, tail boom with fin, tail rotor and white band, skids) plus its two-blade main rotor turned
+# 35° off the axis so it fits the cells (a second, collider-less instance). Fuselage axis at y 1.0 m;
+# collides on the skids' footprint.
+name: utility-helicopter-horizontal
+description: A parked olive-drab utility helicopter, east-west, its side door open on a dark cabin.
+cells: [7, 4]
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+materials:
+  blade:  {ramp: train-bogie, bands: [-0.2, 0.3, 0.75]}
+  dark:   {ramp: train-bogie, bands: [-0.3, 0.2, 0.7]}
+  white:  {ramp: af-jet-white, bands: [-0.25, 0.3, 0.72], priority: 1.6}
+instances:
+  - {include: utility-helicopter-body.object.yaml, foot: [56, 62]}
+  - foot: [56, 62]
+    seed: 9
+    box: null
+    shadow: null
+    groups: {rotor: {k: 0.0}}
+    parts:
+      - {name: hub, group: rotor, mat: dark, box: {c: [0.2, 1.0, 1.97], half: [0.16, 0.09, 0.04]}}
+      - {name: blade-a, group: rotor, mat: blade, rot: [0, 18, 0], box: {c: [0.2, 1.0, 1.97], half: [2.65, 0.08, 0.016]}, regions: [{where: "abs(x - 0.2) > 2.5", mat: white}]}
+      - {name: blade-b, group: rotor, mat: blade, rot: [0, 108, 0], box: {c: [0.2, 1.0, 1.98], half: [2.4, 0.08, 0.016]}, regions: [{where: "abs(y - 1.0) > 2.25", mat: white}]}

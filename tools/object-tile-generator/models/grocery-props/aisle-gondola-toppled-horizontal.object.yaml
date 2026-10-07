@@ -1,0 +1,160 @@
+# The grocery aisle gondola (4x1), pulled over onto its face: back panel and plinth up, end uprights
+# splayed, tins, cereal boxes and a split carton spilled along its south side. Collides on its footprint.
+name: aisle-gondola-toppled-horizontal
+description: A supermarket aisle gondola knocked over on its face, tins and boxes spilled across the floor.
+cells: [4, 1]
+foot: [32, 15]
+box: [60, 8]
+shadow: {rx: 29, ry: 2, dy: -1}
+seed: 1
+render:
+  margin: 1
+  depth_jump: 0.2
+  inner_lines: selout
+  ao: {strength: 0.6, threshold: 0.3}
+materials:
+  back:
+    ramp: retail-gondola
+    bands: [-0.8, -0.72, -0.5]
+    priority: 1
+  blue:
+    ramp: payphone-sign
+    bands: &id001 [-0.3, 0.2, 0.7]
+    priority: 2
+  card:
+    ramp: loot-cardboard-kraft
+    bands: [-0.3, 0.15, 0.6]
+    priority: 2
+  frame:
+    ramp: retail-gondola
+    bands: *id001
+  green:
+    ramp: cellar-jar-pickle
+    bands: *id001
+    priority: 2
+  kick:
+    ramp: trash-can-bag
+    bands: *id001
+    priority: 2
+  plum:
+    ramp: retail-goods-plum
+    bands: *id001
+    priority: 2
+  red:
+    ramp: fire-hydrant-red
+    bands: *id001
+    priority: 2
+  tag:
+    ramp: fire-hydrant-yellow
+    bands: [0.2, 0.6, 1.0]
+    priority: 3
+  tin:
+    ramp: trash-can-steel
+    bands: *id001
+    priority: 2
+  yellow:
+    ramp: fire-hydrant-yellow
+    bands: *id001
+    priority: 2
+groups:
+  shelf: {k: 0.0}
+  goods: {k: 0.0, join: 0.0}
+parts:
+- group: shelf
+  mat: back
+  box:
+    c: [0, 0.4, 0.2]
+    half: [1.8, 0.3, 0.03]
+  rot: [0, 1.5, 0]
+  regions:
+  - {where: (x + 10) % 0.62 < 0.025, mat: kick}
+- group: shelf
+  mat: kick
+  box:
+    c: [0, 0.72, 0.13]
+    half: [1.8, 0.05, 0.11]
+- group: shelf
+  mat: frame
+  box:
+    c: [0, 0.12, 0.12]
+    half: [1.82, 0.03, 0.12]
+  regions:
+  - {where: z > 0.18, mat: tag}
+- group: shelf
+  mat: frame
+  box:
+    c: [-1.8, 0.42, 0.11]
+    half: [0.04, 0.32, 0.11]
+  rot: [0, -6, 0]
+- group: shelf
+  mat: frame
+  box:
+    c: [1.8, 0.42, 0.11]
+    half: [0.04, 0.32, 0.11]
+  rot: [0, 5, 0]
+- group: goods
+  mat: tin
+  cone:
+    a: [-1.4, 0.12, 0.05]
+    b: [-1.26, 0.09, 0.05]
+    r1: 0.05
+    r2: 0.05
+  regions:
+  - {where: abs(x + 1.33) < 0.03, mat: red}
+- group: goods
+  mat: tin
+  cone:
+    a: [-0.9, 0.12, 0.05]
+    b: [-0.9, 0.12, 0.14]
+    r1: 0.05
+    r2: 0.05
+  regions:
+  - {where: (z > 0.07) & (z < 0.12), mat: yellow}
+- group: goods
+  mat: yellow
+  box:
+    c: [-0.4, 0.12, 0.05]
+    half: [0.13, 0.05, 0.05]
+  rot: [0, 25, 0]
+- group: goods
+  mat: card
+  box:
+    c: [0.1, 0.13999999999999999, 0.07]
+    half: [0.16, 0.07, 0.07]
+  rot: [0, -15, 0]
+- group: goods
+  mat: blue
+  box:
+    c: [0.55, 0.09999999999999999, 0.04]
+    half: [0.1, 0.06, 0.04]
+  rot: [0, 40, 0]
+- group: goods
+  mat: tin
+  cone:
+    a: [1.0, 0.09999999999999999, 0.05]
+    b: [1.14, 0.13999999999999999, 0.05]
+    r1: 0.045
+    r2: 0.045
+  regions:
+  - {where: abs(x - 1.07) < 0.03, mat: green}
+- group: goods
+  mat: plum
+  box:
+    c: [1.5, 0.12, 0.03]
+    half: [0.12, 0.08, 0.03]
+  rot: [0, -30, 0]
+- group: goods
+  mat: card
+  box:
+    c: [-0.2, 0.45, 0.25]
+    half: [0.2, 0.14, 0.04]
+  rot: [0, 20, 0]
+- group: goods
+  mat: tin
+  cone:
+    a: [1.6, 0.04, 0.05]
+    b: [1.6, 0.04, 0.13]
+    r1: 0.05
+    r2: 0.05
+  regions:
+  - {where: (z > 0.07) & (z < 0.11), mat: red}

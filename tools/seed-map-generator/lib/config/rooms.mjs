@@ -40,6 +40,7 @@ const MILITARY_CONTAINERS = Object.fromEntries(
 // `containerTypes` (per `ContainerSite`, weights per `ContainerType`) adds to that site's `types` there.
 // `rail: true` runs a railway across the chunk (`CONFIG.rail`, lib/rail.mjs).
 // `landmarks` (sheet names) are placed first, one each, before `art` rolls the rest (`placeBuildings`): a one-off building.
+// A landmark may be `{ sheet, models }`, its own model weights over the sheet's (the mines' headframe, its magazine).
 // `lots` (as in `areaTypes[area].structures.lots`): `'street'`, or a list of sheets — those sheets (`'street'`: every
 // sheet `art` rolls) stand on a street lot, their south front facing a path or way in (`streetSpots`).
 // `yardWalls` (as in `buildings.yardWalls` entries) is the wall of every compound holding a sheet building there.
@@ -116,4 +117,14 @@ export const rooms = [
   // (`bosses`, `cutscenes`, `bunkers`). TODO(graveyard): flesh out the yard.
   { name: 'Haunted Graveyard', difficulty: 'dangerous', region: Region.FOREST, area: AreaType.GRAVEYARD,
     buildings: { min: 1, max: 1 }, landmarks: ['buildings-haunted-church'] },
+  // The mines (`.dev/features/MINES-DESIGN.md`, Vesper Silver Mine No. 2): `AreaType.MINES`' cliffed plateaus, worked
+  // ground and a railway; the headframe (its cage straight down to L3) and the powder magazine (into L1) are `landmarks`
+  // (one model each), the office row rolled after them (`CONFIG.buildings.sheets['buildings-mines']`); the portals, shaft
+  // collar and ground hatch into the levels are `CONFIG.bunkers` 12, the levels `CONFIG.networks` (config/mines.mjs),
+  // the yard props `CONFIG.props` (props/mines.mjs). Appended last so every chunk before it keeps its index.
+  { name: 'Vesper Mine', difficulty: 'hostile', region: Region.FOREST, area: AreaType.MINES, rail: true, maxInteriors: 8,
+    landmarks: [
+      { sheet: 'buildings-mines', models: { 'mines-headframe-timber': 2, 'mines-headframe-steel': 1 } },
+      { sheet: 'buildings-mines', models: { 'mines-powder-magazine': 1 } },
+    ] },
 ];

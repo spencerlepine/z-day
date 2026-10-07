@@ -1,0 +1,43 @@
+# The radar wrecked (3x4): the rotary joint sheared, the reflector slumped off its pedestal, its west
+# end down on the plinth and the panels twisted, the feed arm snapped off and lying on the concrete.
+# Same cells, foot and box as asr-radar.
+name: asr-radar-wrecked
+description: A wrecked airport surveillance radar, the reflector slumped off its pedestal onto the plinth.
+cells: [3, 4]
+foot: [24, 58]
+box: [30, 14]
+shadow: {rx: 18, ry: 6, dy: -6}
+seed: 1
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+materials:
+  plinth: {ramp: jersey_barrier_concrete, bands: [-0.35, 0.05, 0.55]}
+  steel:  {ramp: chain-link-steel, bands: [-0.35, 0.05, 0.55]}
+  dish:   {ramp: picket-fence-paint, bands: [-0.35, 0.05, 0.55]}
+  back:   {ramp: chain-link-steel, bands: [-0.1, 0.3, 0.8]}
+  cab:    {ramp: shipping-container-olive, bands: [-0.35, 0.05, 0.55]}
+  rust:   {ramp: lamp_post_rust, bands: [-0.1, 0.35, 0.75], priority: 1.5}
+  red:    {ramp: ambulance-stripe, bands: [-0.35, 0.05, 0.55], priority: 2}
+groups:
+  base: {k: 0.0}
+  ped: {k: 0.0, join: 0.0}
+  refl: {k: 0.0, join: 0.0}
+  feed: {k: 0.0, join: 0.0}
+parts:
+  - {group: base, mat: plinth, box: {c: [0, 0.75, 0.15], half: [0.9, 0.7, 0.15], radius: 0.02}}
+  - {group: base, mat: cab, box: {c: [0.6, 0.45, 0.5], half: [0.24, 0.2, 0.22], radius: 0.02}, regions: [{where: "z < 0.4", mat: rust}]}
+  # lattice pedestal
+  - {group: ped, mat: steel, cone: {a: [-0.4, 0.45, 0.3], b: [-0.1, 0.72, 1.55], r1: 0.04, r2: 0.035}}
+  - {group: ped, mat: steel, cone: {a: [0.4, 0.45, 0.3], b: [0.1, 0.72, 1.55], r1: 0.04, r2: 0.035}}
+  - {group: ped, mat: steel, cone: {a: [-0.4, 1.05, 0.3], b: [-0.1, 0.78, 1.55], r1: 0.04, r2: 0.035}}
+  - {group: ped, mat: steel, cone: {a: [0.4, 1.05, 0.3], b: [0.1, 0.78, 1.55], r1: 0.04, r2: 0.035}}
+  - {group: ped, mat: steel, cone: {a: [-0.36, 0.48, 0.55], b: [0.3, 0.55, 1.1], r1: 0.025, r2: 0.025}}
+  - {group: ped, mat: steel, cone: {a: [0.36, 0.48, 0.55], b: [-0.3, 0.55, 1.1], r1: 0.025, r2: 0.025}}
+  - {group: ped, mat: steel, cone: {a: [0, 0.75, 1.5], b: [0, 0.75, 1.75], r1: 0.16, r2: 0.14}}
+  # the open curved bar reflector: three panels in a shallow arc, tipped back
+  - {group: refl, mat: steel, box: {c: [0, 0.8, 1.66], half: [0.3, 0.06, 0.05]}, rot: [-18, 0, 0]}
+  - {group: refl, mat: dish, box: {c: [-0.15, 0.9, 1.25], half: [0.46, 0.03, 0.3]}, rot: [-30, 6, 35], regions: [{where: "((x + 10.0) * 7.0 % 1.0) < 0.28", mat: back}]}
+  - {group: refl, mat: dish, box: {c: [-0.9, 0.82, 0.62], half: [0.42, 0.03, 0.3]}, rot: [-38, 22, 40], regions: [{where: "((x + 10.0) * 7.0 % 1.0) < 0.28", mat: back}]}
+  - {group: refl, mat: dish, box: {c: [0.66, 0.84, 1.62], half: [0.36, 0.03, 0.26]}, rot: [-12, -20, 20], regions: [{where: "((x + 10.0) * 7.0 % 1.0) < 0.28", mat: back}]}
+  - {group: refl, mat: rust, box: {c: [-0.3, 0.86, 1.1], half: [0.12, 0.02, 0.1]}, rot: [-30, 6, 35]}
+  - {group: feed, mat: steel, cone: {a: [-0.5, 0.25, 0.32], b: [0.1, 0.18, 0.33], r1: 0.03, r2: 0.03}}
+  - {group: feed, mat: cab, box: {c: [0.2, 0.2, 0.36], half: [0.12, 0.06, 0.06], radius: 0.01}, rot: [0, 25, 0]}

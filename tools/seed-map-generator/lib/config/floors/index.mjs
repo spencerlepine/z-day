@@ -11,6 +11,7 @@ import { LAB_FLOORS } from './lab.mjs';
 import { INDUSTRIAL_FLOORS } from './industrial.mjs';
 import { LAIR_FLOORS } from './lair.mjs';
 import { HAUNTED_FLOORS } from './haunted.mjs';
+import { MINES_FLOORS } from './mines.mjs';
 
 export const floorSets = {
   ...RESIDENTIAL_FLOORS,
@@ -24,4 +25,5 @@ export const floorSets = {
   ...INDUSTRIAL_FLOORS,
   ...LAIR_FLOORS,
   ...HAUNTED_FLOORS,
+  ...MINES_FLOORS,
 };

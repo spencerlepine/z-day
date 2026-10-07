@@ -23,7 +23,7 @@ from ..env.encoder import Encoder
 from ..env.episode import run_episode
 from ..env.fitness import FitnessWeights
 from ..env.game_env import GameEnv
-from ..policy import Agent, Network
+from ..policy import Agent, InputGovernor, Network
 
 ATTEMPTS = 3
 
@@ -72,12 +72,13 @@ def _play(task: dict) -> dict:
     for attempt in range(ATTEMPTS):
         env = _get_env()
         try:
+            ep = _cfg["episode"]
             if task.get("random"):
                 agent = RandomAgent(env.meta())
             else:
-                agent = Agent(Encoder(task["meta"]), Network(task["sizes"], task["params"]))
+                governor = InputGovernor.from_config(ep.get("governor"), task["meta"]["dpad"], ep["action_repeat"])
+                agent = Agent(Encoder(task["meta"]), Network(task["sizes"], task["params"]), governor)
             started = time.monotonic()
-            ep = _cfg["episode"]
             stats = run_episode(
                 env, agent, action_repeat=ep["action_repeat"], max_ticks=task["max_ticks"],
                 max_frozen_ticks=ep["max_frozen_ticks"],

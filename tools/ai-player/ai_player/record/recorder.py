@@ -29,7 +29,7 @@ from ..env.episode import run_episode
 from ..env.fitness import EpisodeStats, FitnessWeights
 from ..env.game_env import GameEnv
 from ..models import write_json
-from ..policy import Agent, Network, load_params
+from ..policy import Agent, InputGovernor, Network, load_params
 
 VIDEO_FPS = 30
 POLL_SECONDS = 30
@@ -154,7 +154,7 @@ def record_generation(cfg: dict, env: GameEnv, paths: RunPaths, gen: int) -> Non
         if sidecar.exists():
             continue
         sizes, params = load_params(paths.members_of(gen) / f"m{i:02d}.npz")
-        agent = Agent(Encoder(info["meta"]), Network(sizes, params))
+        agent = Agent(Encoder(info["meta"]), Network(sizes, params), _governor(cfg, info["meta"]))
         print(f"  gen {gen} member {i:02d} ({'best' if rank == 0 else 'random'})", flush=True)
         stats, capture = record_video(env, agent, cfg, out_dir / f"m{i:02d}.mp4", max_ticks)
         write_json(sidecar, {
@@ -176,6 +176,10 @@ def record_generation(cfg: dict, env: GameEnv, paths: RunPaths, gen: int) -> Non
     write_json(out_dir / "done.json", {"generation": gen, "members": picks})
 
 
+def _governor(cfg: dict, meta: dict) -> InputGovernor | None:
+    return InputGovernor.from_config(cfg["episode"].get("governor"), meta["dpad"], cfg["episode"]["action_repeat"])
+
+
 def record_latest(cfg: dict, env: GameEnv, paths: RunPaths) -> None:
     """Fallback when no generation kept its members: plays `state/latest.npz`, the last generation's parent."""
     rec = cfg["recording"]
@@ -186,7 +190,7 @@ def record_latest(cfg: dict, env: GameEnv, paths: RunPaths) -> None:
         print(f"latest (gen {gen}) already recorded: {out.parent}")
         return
     sizes, params = load_params(paths.parent)
-    agent = Agent(Encoder(state["meta"]), Network(sizes, params))
+    agent = Agent(Encoder(state["meta"]), Network(sizes, params), _governor(cfg, state["meta"]))
     max_ticks = min(rec["video_max_minutes"] * 60 * 60, state["max_ticks"])
     print(f"recording latest weights (gen {gen})", flush=True)
     stats, capture = record_video(env, agent, cfg, out, max_ticks)

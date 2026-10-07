@@ -1,0 +1,9 @@
+# HUMVEE HULL, DESERT TAN: humvee-hull.model repainted. Geometry, camera and frame come from the
+# include; only the paint changes.
+include: humvee-hull.model
+name: humvee-hull-tan
+description: A kitted, rusted desert-tan hard-top humvee body with a roof hatch, the tan mountable humvee's base.
+
+materials:
+  paint: {ramp: tank_tan}
+  trim:  {ramp: tank_tan_trim, priority: 2}

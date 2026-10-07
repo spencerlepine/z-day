@@ -5,6 +5,12 @@ A small tanh MLP: encoder inputs → hidden layers → one score per d-pad posit
 button choice (none + each button). The agent takes the argmax of each, so a policy is
 deterministic given the game; all variety comes from the unseeded game itself.
 
+An optional input governor sits between the network and the controller, so the agent presses keys
+at a human pace: d-pad changes and button presses spend tokens from a bucket that refills over
+time (buttons first when both are wanted), and reversing direction waits out a cooldown. Blocked
+inputs keep the held direction. The network's previous-action input sees what was executed, so
+evolution favours networks whose choices survive the governor.
+
 Weights travel as one flat float32 vector (what evolution mutates) and are saved as `.npz`
 with one array per layer.
 """
@@ -55,20 +61,80 @@ class Network:
         return x
 
 
-class Agent:
-    """Encoder + network: observation and events in, controller frame out."""
+# D-pad name → (x, y); two directions reverse when either axis flips sign.
+DPAD_AXES = {
+    "none": (0, 0), "up": (0, -1), "down": (0, 1), "left": (-1, 0), "right": (1, 0),
+    "up_left": (-1, -1), "up_right": (1, -1), "down_left": (-1, 1), "down_right": (1, 1),
+}
 
-    def __init__(self, encoder: Encoder, network: Network):
+
+class InputGovernor:
+    """Per-episode token bucket and reversal cooldown over (d-pad index, button index) actions."""
+
+    def __init__(self, dpad: list[str], ticks_per_decision: int, *, rate: float, burst: float, reversal_cooldown_ticks: int):
+        self.axes = [DPAD_AXES.get(d, (0, 0)) for d in dpad]
+        self.ticks_per_decision = ticks_per_decision
+        self.refill = rate * ticks_per_decision / 60
+        self.burst = burst
+        self.cooldown = reversal_cooldown_ticks
+        self.reset()
+
+    @classmethod
+    def from_config(cls, gov: dict | None, dpad: list[str], ticks_per_decision: int) -> "InputGovernor | None":
+        if not gov or not gov.get("enabled", True):
+            return None
+        return cls(dpad, ticks_per_decision, rate=gov["rate"], burst=gov["burst"], reversal_cooldown_ticks=gov["reversal_cooldown_ticks"])
+
+    def reset(self) -> None:
+        self.tokens = self.burst
+        self.held = 0
+        self.last_dir = 0
+        self.since_turn = self.cooldown
+
+    def _reverses(self, a: int, b: int) -> bool:
+        (ax, ay), (bx, by) = self.axes[a], self.axes[b]
+        return ax * bx < 0 or ay * by < 0
+
+    def filter(self, action: tuple[int, int]) -> tuple[int, int]:
+        dpad, button = action
+        self.tokens = min(self.tokens + self.refill, self.burst)
+        self.since_turn += self.ticks_per_decision
+        if button and self.tokens >= 1:
+            self.tokens -= 1
+        else:
+            button = 0
+        if dpad and dpad != self.held:
+            blocked = self.tokens < 1 or (self._reverses(dpad, self.last_dir) and self.since_turn < self.cooldown)
+            if blocked:
+                dpad = self.held
+            else:
+                self.tokens -= 1
+                if dpad != self.last_dir:
+                    self.since_turn = 0
+                self.last_dir = dpad
+        self.held = dpad
+        return dpad, button
+
+
+class Agent:
+    """Encoder + network (+ optional input governor): observation and events in, controller frame out."""
+
+    def __init__(self, encoder: Encoder, network: Network, governor: InputGovernor | None = None):
         self.encoder = encoder
         self.network = network
+        self.governor = governor
 
     def reset(self) -> None:
         self.encoder.reset()
+        if self.governor:
+            self.governor.reset()
 
     def act(self, obs: dict, events: list[dict]) -> dict:
         scores = self.network(self.encoder.encode(obs, events))
         n_dpad = self.encoder.n_actions[0]
         action = (int(np.argmax(scores[:n_dpad])), int(np.argmax(scores[n_dpad:])))
+        if self.governor:
+            action = self.governor.filter(action)
         self.encoder.observe_action(action)
         return self.encoder.frame(action)
 

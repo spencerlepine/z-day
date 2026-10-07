@@ -516,9 +516,8 @@ export const COMMERCIAL_FURNITURE = {
       ],
     },
   },
-  // The motor pool garage (`CONFIG.motorPoolInteriors`): the shared `garage-props` sheet — a Humvee husk
-  // on blocks in the bays (stripped or burnt out when ransacked; now and then a car on blocks instead)
-  // with the engine hoist and pulled engine block, tires, gas and jerry cans by the side wall, a jerry can
+  // The motor pool garage (`CONFIG.motorPoolInteriors`): the shared `garage-props` sheet — a humvee
+  // (military's static one, olive or desert tan) in the bays with the engine hoist and pulled engine block, tires, gas and jerry cans by the side wall, a jerry can
   // rack on the back wall; the tool strip's benches, rolling tool chest, parts shelving and a wall locker.
   'motor-pool': {
     seedSalt: 0x3B03,
@@ -526,11 +525,8 @@ export const COMMERCIAL_FURNITURE = {
     zones: {
       bays: [
         {
-          object: 'humvee-husk-vertical', at: 'open', southFirst: true, doorColumn: 'off', chance: 0.97,
-          skins: {
-            abandoned: { 'humvee-husk-vertical': 0.75, 'humvee-husk-stripped-vertical': 0.17, 'car-on-blocks-vertical': 0.08 },
-            ransacked: { 'humvee-husk-stripped-vertical': 0.5, 'humvee-husk-burnt-vertical': 0.42, 'car-on-blocks-stripped-vertical': 0.08 },
-          },
+          object: { 'humvee-olive-static-vertical': 0.6, 'humvee-tan-static-vertical': 0.4 },
+          sheet: 'military', at: 'open', southFirst: true, doorColumn: 'off', chance: 0.97,
         },
         { object: 'engine-hoist', at: ['open', 'side'], southFirst: true, chance: 0.65 },
         { object: 'engine-block', at: ['side', 'open'], southFirst: true, chance: { ransacked: 0.6, default: 0.45 } },

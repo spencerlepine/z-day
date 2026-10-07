@@ -1654,7 +1654,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
 
   [ItemId.SCRAP_METAL]: {
     id: ItemId.SCRAP_METAL,
-    category: ItemCategory.MISC,
+    category: ItemCategory.MATERIAL,
     name: 'Scrap Metal',
     description: 'Rusted gears, bolts and bent sheet metal. Someone could build something from it.',
     sprite: 'scrap-metal',
@@ -1668,7 +1668,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
 
   [ItemId.NAILS]: {
     id: ItemId.NAILS,
-    category: ItemCategory.MISC,
+    category: ItemCategory.MATERIAL,
     name: 'Nails',
     description: 'A fistful of rusted nails. Bent, but they still bite.',
     sprite: 'nails',
@@ -1681,7 +1681,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
   },
   [ItemId.WOODEN_PLANKS]: {
     id: ItemId.WOODEN_PLANKS,
-    category: ItemCategory.MISC,
+    category: ItemCategory.MATERIAL,
     name: 'Wooden Planks',
     description: 'Weathered boards pried off something. Good for barricades.',
     sprite: 'wooden-planks',
@@ -1694,7 +1694,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
   },
   [ItemId.CIRCUIT_BOARD]: {
     id: ItemId.CIRCUIT_BOARD,
-    category: ItemCategory.MISC,
+    category: ItemCategory.MATERIAL,
     name: 'Circuit Board',
     description: 'A green board pulled from a dead machine. A few chips still look alive.',
     sprite: 'circuit-board',
@@ -1707,7 +1707,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
   },
   [ItemId.LOGIC_BOARD]: {
     id: ItemId.LOGIC_BOARD,
-    category: ItemCategory.MISC,
+    category: ItemCategory.MATERIAL,
     name: 'Logic Board',
     description: 'A small controller board with a transformer coil and a single IC.',
     sprite: 'logic-board',
@@ -1720,7 +1720,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
   },
   [ItemId.SALVAGED_CIRCUIT_BOARD]: {
     id: ItemId.SALVAGED_CIRCUIT_BOARD,
-    category: ItemCategory.MISC,
+    category: ItemCategory.MATERIAL,
     name: 'Salvaged Circuit Board',
     description: 'Cracked and corroded, but some of the traces are intact.',
     sprite: 'salvaged-circuit-board',

@@ -38,6 +38,8 @@
  * **A gun with a `hull` (the tank) is a turret on a still hull sprite.** The hull's box is its base,
  * and it stays solid while manned: the gunner is shut inside, out of reach. Everything that measured
  * from the axis — mount range, the dismount step, where rounds leave — measures from the hull's edge.
+ * A hull with a `gunnerLift` (the humvee) shows the gunner up in its hatch, sorted between the hull
+ * and the turret rather than at their feet, which are inside the hull.
  */
 import { Assets, Container, Sprite, Texture } from 'pixi.js';
 import { Camera } from '../../components/Camera';
@@ -162,6 +164,10 @@ const DEV_TEST_PLACEMENTS: Record<string, MapMountedWeapon[]> = {
     { id: 'dev_tank_tan_horizontal', type: MountedWeaponId.TANK_TAN_HORIZONTAL, x: 69, y: 47, facing: Direction.LEFT },
     { id: 'dev_tank_tan_vertical', type: MountedWeaponId.TANK_TAN_VERTICAL, x: 78, y: 47, facing: Direction.UP },
     { id: 'dev_tank_olive_vertical', type: MountedWeaponId.TANK_OLIVE_VERTICAL, x: 54, y: 54, facing: Direction.DOWN },
+    { id: 'dev_humvee_olive_horizontal', type: MountedWeaponId.HUMVEE_OLIVE_HORIZONTAL, x: 54, y: 59, facing: Direction.RIGHT },
+    { id: 'dev_humvee_tan_horizontal', type: MountedWeaponId.HUMVEE_TAN_HORIZONTAL, x: 65, y: 59, facing: Direction.LEFT },
+    { id: 'dev_humvee_olive_vertical', type: MountedWeaponId.HUMVEE_OLIVE_VERTICAL, x: 71, y: 58, facing: Direction.DOWN },
+    { id: 'dev_humvee_tan_vertical', type: MountedWeaponId.HUMVEE_TAN_VERTICAL, x: 75, y: 58, facing: Direction.UP },
   ],
 };
 
@@ -515,10 +521,12 @@ export class MountedWeaponSystem {
     const offset = gun.def.gunnerOffset ?? { x: 0, y: 0 };
     player.setPosition(
       gun.axisX + offset.x * (gun.restFacing.mirror ? -1 : 1) - PLAYER_FRAME_ANCHOR.x + PLAYER_STATS.hitboxOffsetX,
-      gun.axisY + offset.y - PLAYER_FRAME_ANCHOR.y + PLAYER_STATS.hitboxOffsetY,
+      gun.axisY + offset.y - (gun.def.gunnerLift ?? 0) - PLAYER_FRAME_ANCHOR.y + PLAYER_STATS.hitboxOffsetY,
     );
     this.playerSystem?.setAnchored(true);
     this.playerSystem?.setCropBottom(gun.def.gunnerCropBottom ?? 0);
+    // Up in the hatch: over the hull, with the turret half a step either side (`syncGunSprite`).
+    if (gun.hull && gun.def.gunnerLift) this.playerSystem?.setDepthOverride(gun.hull.zIndex + 0.5);
     this.input.setGameplayMode(InputMode.MOUNTED);
     // The camera stays where it was and glides onto the new spot rather than jumping.
     this.camera?.glide();
@@ -548,6 +556,7 @@ export class MountedWeaponSystem {
     this.syncColliders();
     this.playerSystem?.setAnchored(false);
     this.playerSystem?.setCropBottom(0);
+    this.playerSystem?.setDepthOverride(null);
     this.input.setGameplayMode(InputMode.GAMEPLAY);
     // Back to centring on the player, gliding there rather than snapping.
     this.camera?.setLead(0, 0);
@@ -736,7 +745,11 @@ export class MountedWeaponSystem {
     // turn with the gun, so theirs follows the placed facing.
     const pointsAway = Math.sin((gun.def.gunnerOffset ? gun.restFacing : gun.facing).angle) < -1e-6;
     gun.sprite.zIndex = gun.axisY + (pointsAway ? 0 : 1);
-    // A turret always sits on its hull, which sorts at its own bottom edge.
-    if (gun.hull) gun.sprite.zIndex = gun.hull.zIndex + 0.5;
+    // A turret always sits on its hull, which sorts at its own bottom edge; a gunner up in the hatch
+    // sorts at + 0.5 between them, so the turret goes a quarter either side of that.
+    if (gun.hull) {
+      const lifted = gun.def.gunnerLift && gun === this.mounted;
+      gun.sprite.zIndex = gun.hull.zIndex + 0.5 + (lifted ? (pointsAway ? -0.25 : 0.25) : 0);
+    }
   }
 }

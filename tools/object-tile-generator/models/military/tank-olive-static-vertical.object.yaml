@@ -1,0 +1,10 @@
+# The olive-drab battle tank, north-south, nose south (3x4): the mountable one's static still (hull and turret
+# in one image, gun along the nose, nobody aboard), from tools/character-sprite-generator's
+# scripts/mounted-weapons/make-tank.py (`output/tank-hull/game/static-vertical.png`), pasted in whole.
+# The collider is the hull's ground footprint, the mountable one's `MountedWeaponRegistry` hull box.
+name: tank-olive-static-vertical
+description: An abandoned olive-drab battle tank, north-south, rusting where the army left it.
+cells: [3, 4]
+sprite: {image: sprites/tank-olive-static-vertical.png, at: [-40, -16]}
+foot: [24.5, 63]
+box: [35, 33]

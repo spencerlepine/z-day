@@ -1,0 +1,166 @@
+# HUMVEE HULL: the body of the mountable humvee (`mounted-humvee-turret.model` is its roof gun). A
+# kitted, worn-out hard-top: a low hood, a short cab, a taller cargo box behind it (bevelled along
+# its back top edge), big tyres proud of the flanks, a brush guard, jerrycans on the box sides.
+#
+# ONE MODEL, TWO ORIENTATIONS, like `tank-hull.model`: scripts/mounted-weapons/make-tank.py renders
+# it at yaw 0 (east-west, nose east) and yaw -90 (north-south, nose toward the camera). The game
+# draws it as a still under the turret sprite (`MountedWeaponDef.hull`); it never turns or drives.
+#
+# THE GUNNER SHOWS: unlike the tank, the player stands in the roof hatch with head and shoulders
+# out. The previews lift the player to the roof and crop their legs (make-tank.py's `gunner`),
+# drawn between this hull and the turret.
+#
+# Scale, stylize and camera are the mounted guns' (10.2 px/m x 1.3 = 13.26 px/m); 3.4 m long, so
+# about 45 px. Frame and anchor are the turret's: the origin is the turret axis (the hatch centre)
+# on the ground, so the two sprites line up placed at the same point.
+#
+# Authoring space: +x = the nose (front), +y = the humvee's left, origin = the turret axis.
+
+name: humvee-hull
+description: A kitted, rusted olive hard-top humvee body with a roof hatch, the mountable humvee's base.
+palette: apocalypse
+frame: [96, 80]
+stylize: [1.3, 1.3, 1.3]
+
+camera:
+  elevation: 35
+  scale: 10.2
+  anchor: [48, 48.5]
+  fit: [idle]
+
+output:
+  sheet_name: "96x80-{anim}-sheet"
+  required: [idle]
+
+render:
+  depth_jump: 0.2
+  reach: 4           # the brush guard is 2.4 m (stylized) ahead of the axis: past the default 2.5 with the tyres
+
+materials:
+  paint: {ramp: tank_olive}
+  trim:  {ramp: tank_olive_trim, priority: 2}
+  rust:  {ramp: tank_rust, priority: 1.5}
+  mud:   {ramp: woodland_brown, priority: 1.4}
+  black: {ramp: tactical_black, priority: 2}
+  tyre:  {ramp: tank_track}
+  rim:   {ramp: tank_wheel, priority: 2.5}
+  glass: {ramp: crow_black, priority: 2.5}
+  glint: {color: shine, priority: 3}
+  hole:  {color: nose, priority: 3}
+  lamp:  {color: shine, priority: 3}
+  amber: {color: eye_amber, priority: 3}
+
+groups:
+  body:   {k: 0.0}
+  wheels: {k: 0.0, join: 0.0}
+  ring:   {k: 0.0, join: 0.0}
+  kit:    {k: 0.0, join: 0.0}
+  guard:  {k: 0.0, join: 0.0}
+
+bones:
+  - {name: root, pivot: [0, 0, 0]}
+
+x-rust: &rust {where: "np.sin(x * 3.1 + 1.255) * np.sin(y * 4.3 + 0.7) > 0.65", mat: rust}
+
+parts:
+  # --- body: the lower tub (dark wheel arches on its flanks, grille on its nose, a mud skirt)
+  - name: chassis
+    bone: root
+    group: body
+    mat: paint
+    box: {c: [0, 0, 0.58], half: [1.7, 0.78, 0.22], radius: 0.05}
+    regions:
+      - {where: "(z < 0.52) & (np.sin(x * 7.0 + 0.35) * 0.06 + 0.46 > z)", mat: mud}
+      - {where: "(abs(y) > 0.73) & ((((x - 1.07) ** 2 + (z - 0.42) ** 2) < 0.2401) | (((x + 1.0) ** 2 + (z - 0.42) ** 2) < 0.2401))", mat: hole}
+      - {where: "(x > 1.66) & (z > 0.5) & (z < 0.74) & (abs(y) < 0.42) & (np.sin(y * 34) > 0.1)", mat: hole}
+  # the low hood, louvres across its middle
+  - name: hood
+    bone: root
+    group: body
+    mat: paint
+    box: {c: [1.055, 0, 0.875], half: [0.605, 0.75, 0.095], radius: 0.05}
+    regions:
+      - *rust
+      - {where: "(x > 0.6) & (x < 1.0) & (abs(y) < 0.4) & (z > 0.93) & (np.sin(x * 40 + 2) > 0.3)", mat: trim}
+  # the cab: dark windshield and door windows, one glint, a worn roof edge
+  - name: cabin
+    bone: root
+    group: body
+    mat: paint
+    box: {c: [-0.025, 0, 1.035], half: [0.475, 0.74, 0.235], radius: 0.05}
+    regions:
+      - *rust
+      - {where: "(z > 1.24) & (abs(y) > 0.6)", mat: trim}
+      - {where: "(x > 0.41) & (z > 0.98) & (z < 1.17) & (abs(y) < 0.64) & (abs(y) > 0.05)", mat: glass}
+      - {where: "(x > 0.41) & (z > 1.1) & (z < 1.15) & (y > 0.25) & (y < 0.45)", mat: glint}
+      - {where: "(abs(y) > 0.7) & (z > 0.98) & (z < 1.17) & (((x < 0.33) & (x > -0.17)) | (x < -0.27))", mat: glass}
+  # the cargo box, a step taller than the cab: ribbed sides, worn edges
+  - name: cargo
+    bone: root
+    group: body
+    mat: paint
+    box: {c: [-1.1, 0, 1.08], half: [0.6, 0.76, 0.28], radius: 0.05}
+    regions:
+      - *rust
+      - {where: "(z > 1.32) | (x > -0.55)", mat: trim}
+      - {where: "(abs(y) > 0.7) & (np.sin(x * 9 + 0.45) > 0.85) & (z > 0.9)", mat: trim}
+  # the bevel along the cargo box's back top edge
+  - {name: cargo_bevel, bone: root, group: body, mat: paint, op: subtract, rot: [45, 0, 0],
+     box: {c: [-1.7, 0, 1.36], half: [0.15, 0.9, 0.15]}}
+
+  # --- wheels: rounded-box tyres proud of the flanks, a rim and hub on the outer face
+  - name: tyre_front
+    bone: root
+    group: wheels
+    mat: tyre
+    mirror: true
+    box: {c: [1.07, 0.76, 0.42], half: [0.42, 0.15, 0.42], radius: 0.2}
+    regions:
+      - {where: "(y > 0.84) & (((x - 1.07) ** 2 + (z - 0.42) ** 2) < 0.0441)", mat: rim}
+      - {where: "(y > 0.84) & (((x - 1.07) ** 2 + (z - 0.42) ** 2) < 0.0057)", mat: hole}
+  - name: tyre_rear
+    bone: root
+    group: wheels
+    mat: tyre
+    mirror: true
+    box: {c: [-1.0, 0.76, 0.42], half: [0.42, 0.15, 0.42], radius: 0.2}
+    regions:
+      - {where: "(y > 0.84) & (((x + 1.0) ** 2 + (z - 0.42) ** 2) < 0.0441)", mat: rim}
+      - {where: "(y > 0.84) & (((x + 1.0) ** 2 + (z - 0.42) ** 2) < 0.0057)", mat: hole}
+
+  # --- the roof ring the turret turns on, the dark hatch the gunner stands in
+  - {name: ring, bone: root, group: ring, mat: black,
+     cone: {a: [0, 0, 1.25], b: [0, 0, 1.31], r1: 0.44, r2: 0.44}}
+  - {name: ring_hole, bone: root, group: ring, mat: hole,
+     cone: {a: [0, 0, 1.27], b: [0, 0, 1.32], r1: 0.35, r2: 0.35}}
+
+  # --- kit: bumper, headlights, marker lights, mirrors, jerrycans on the box sides
+  - {name: bumper, bone: root, group: kit, mat: black,
+     box: {c: [1.75, 0, 0.44], half: [0.06, 0.8, 0.08], radius: 0.02}}
+  - {name: headlight, bone: root, group: kit, mat: lamp, mirror: true,
+     ellipsoid: {c: [1.71, 0.58, 0.68], r: [0.05, 0.08, 0.07]}}
+  - {name: marker, bone: root, group: kit, mat: amber, mirror: true,
+     ellipsoid: {c: [1.6, 0.76, 0.92], r: [0.06, 0.05, 0.04]}}
+  - {name: mirror, bone: root, group: kit, mat: black, mirror: true,
+     box: {c: [0.47, 0.86, 1.09], half: [0.04, 0.07, 0.07], radius: 0.01}}
+  - name: jerrycan
+    bone: root
+    group: kit
+    mat: trim
+    mirror: true
+    box: {c: [-1.15, 0.83, 1.0], half: [0.17, 0.06, 0.2], radius: 0.02}
+    regions: [{where: "z > 1.12", mat: black}]
+  # brush guard: a frame with a centre bar across the grille
+  - {name: guard, bone: root, group: guard, mat: black,
+     box: {c: [1.83, 0, 0.76], half: [0.035, 0.5, 0.28], radius: 0.01}}
+  - {name: guard_hole, bone: root, group: guard, mat: black, op: subtract,
+     box: {c: [1.83, 0, 0.76], half: [0.1, 0.38, 0.17]}}
+  - {name: guard_bar, bone: root, group: guard, mat: black,
+     box: {c: [1.83, 0, 0.76], half: [0.035, 0.035, 0.28]}}
+
+animations:
+  idle:
+    fps: 1
+    loop: true
+    frames: 1
+    channels: {}

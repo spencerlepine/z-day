@@ -43,10 +43,10 @@ export const MILITARY_FAMILIES = [
     spacing: 3,
   },
   {
-    // Wrecked battle tanks (olive or burnt-out, east-west 4x3 / north-south 3x4; only the hull
-    // collides): the army's last stand, abandoned at the checkpoint chunks on open ground or by
-    // the road. Very rare: at most one a chunk, most chunks none.
-    name: 'tank-wreck', sheet: 'military', match: /^tank-wreck-/,
+    // Abandoned battle tanks and humvees (the static stills of the mountable ones, olive or desert
+    // tan, east-west / north-south; only the hull collides): the army's last stand, left at the
+    // checkpoint chunks on open ground or by the road. Very rare: at most one a chunk, most chunks none.
+    name: 'army-vehicle', sheet: 'military', match: /^(tank|humvee)-(olive|tan)-static-/,
     where: { rooms: ['The Dead Zone', 'Outskirts East', 'Factory Grounds', 'Fort Ridgeway'] },
     anchors: { [PropAnchor.OPEN]: 0.5, [PropAnchor.PATH]: 0.5 },
     groups: { min: 0, max: 1 }, groupSize: { min: 1, max: 1 }, groupGap: 0,
@@ -248,8 +248,8 @@ export const MILITARY_FAMILIES = [
     spacing: 4,
   },
   {
-    // A wrecked tank left on the motor pool's apron or by its flank.
-    name: 'tank-wreck-motor-pool', sheet: 'military', match: /^tank-wreck-/,
+    // A tank or humvee left on the motor pool's apron or by its flank.
+    name: 'army-vehicle-motor-pool', sheet: 'military', match: /^(tank|humvee)-(olive|tan)-static-/,
     where: { rooms: ['Fort Ridgeway'] },
     buildings: ['buildings-motorpools'],
     anchors: { [PropAnchor.BUILDING_FRONT]: 0.7, [PropAnchor.BUILDING_SIDE]: 0.3 },

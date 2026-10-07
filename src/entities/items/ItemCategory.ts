@@ -34,6 +34,8 @@ export enum ItemCategory {
   ARMOR = 'armor',
   /** Used on the world rather than on an enemy (wire cutters, and future utilities). */
   TOOL = 'tool',
+  /** Crafting and repair parts — scrap metal, nails, circuit boards. */
+  MATERIAL = 'material',
   /** Quest and key items, and anything with no better home. */
   MISC = 'misc',
 }

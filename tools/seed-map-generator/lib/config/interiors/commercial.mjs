@@ -128,7 +128,7 @@ export const autoShopInteriors = {
 // Motor pool garage interiors (Military base): a house kind no chunk rolls — the `buildings-motorpools`
 // sheet's door leads into one (`interiorKind: 'motor-pool'`). The same keys as `houseInteriors`, plus
 // `northDepth` 1 (a 2-high shed). A FLAT-single box: the open vehicle `bays` (closed roll-up doors on
-// their north run, a Humvee husk, painted bay lines) beside a `tools` strip (benches, tool chests, parts
+// their north run, a humvee, painted bay lines) beside a `tools` strip (benches, tool chests, parts
 // shelving). Reuses the auto shop's garage props and floors and the shared military / corrugated walls.
 export const motorPoolInteriors = {
   seedSalt: 0x3B01,

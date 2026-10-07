@@ -1,0 +1,9 @@
+# MOUNTED HUMVEE TURRET, DESERT TAN: mounted-humvee-turret.model repainted. Geometry, camera, frame
+# and animations come from the include; only the shield paint changes.
+include: mounted-humvee-turret.model
+name: mounted-humvee-turret-tan
+description: An M2 .50 cal behind a low desert-tan three-panel shield on a humvee's roof ring.
+
+materials:
+  paint: {ramp: tank_tan}
+  trim:  {ramp: tank_tan_trim, priority: 2}

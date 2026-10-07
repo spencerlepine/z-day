@@ -203,16 +203,25 @@ export const mountedWeapons = {
     mounted_tank_olive_vertical: 1,
     mounted_tank_tan_horizontal: 1,
     mounted_tank_tan_vertical: 1,
+    mounted_humvee_olive_horizontal: 1,
+    mounted_humvee_olive_vertical: 1,
+    mounted_humvee_tan_horizontal: 1,
+    mounted_humvee_tan_vertical: 1,
   },
   // Kinds with a fixed cone: placed with a `facing` (the cone's centre) instead of turning full circle.
   coned: ['sentry_m1919'],
-  // The tanks: only where the army made its stand (the `tank-wreck` prop's rooms), and room for the
-  // 4x3 / 3x4 hull plus a tile to step off onto all round.
+  // The tanks and humvees: only where the army made its stand (the static `tank-*` / `humvee-*`
+  // props' rooms), and room for the hull (the tank's 4x3 / 3x4, the humvee's smaller) plus a tile to
+  // step off onto all round.
   typeRules: Object.fromEntries([
     ['mounted_tank_olive_horizontal', { x: 3, y: 2 }],
     ['mounted_tank_olive_vertical', { x: 2, y: 3 }],
     ['mounted_tank_tan_horizontal', { x: 3, y: 2 }],
     ['mounted_tank_tan_vertical', { x: 2, y: 3 }],
+    ['mounted_humvee_olive_horizontal', { x: 3, y: 2 }],
+    ['mounted_humvee_olive_vertical', { x: 2, y: 3 }],
+    ['mounted_humvee_tan_horizontal', { x: 3, y: 2 }],
+    ['mounted_humvee_tan_vertical', { x: 2, y: 3 }],
   ].map(([type, clearance]) => [type, { rooms: ['The Dead Zone', 'Outskirts East', 'Factory Grounds', 'Fort Ridgeway'], clearance }])),
   chancePerCompound: 0.06,
   maxPerRoom: 1,

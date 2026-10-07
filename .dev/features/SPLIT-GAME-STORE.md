@@ -1,9 +1,0 @@
-Read this design document: /home/spenlep/workplace/z-day/.dev/features/MULTIPLAYER-IDEA.md
-
-I don't need you to implement this multiplayer feature yet. Instead, I just want you to audit the code base and look at the current "game state" logic: /home/spenlep/workplace/z-day/src/state
-
- for this task, you will refactor the current game store in place, and extract the state that we can store in a global shared state, which would be used for multiplayer worlds. For now we're just going to map it and integrate it with the existing game state, and it'll just be stored in its own IndexDB section. The functionality of the game is gonna stay the same and I'm pretty sure the schema is gonna stay the same. We're just sharding it. This will define the schema going forward for both the players state object, and the global state object. We're only gonna refactor the existing code in place  And have the single player gameplay exactly the same way no changes needed.
-  But we're gonna do this refactor to get ready for the future multiplayer feature.
-  Wow, we're visiting this state, I might need to build out and find some of the schema for the global shared state. I don't know if I'm actually tracking things that are needed to be tracked. You need to do the audit because we need to fill in the gaps here. Even if the singer player mode doesn't need to track these things for the existing code to work, we need to wire it together in preparation for the multiplayer feature. One perfect example of this is the loot items. When they drop and appear on the ground, those need to be stored so other players could see it.
-
-  Things like time of day too! time needs to be anchored to a global thing. The tick and time continues if there is ONE or more players currently connected. If no players, time freezes.

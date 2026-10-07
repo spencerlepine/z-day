@@ -1,0 +1,10 @@
+# The desert-tan humvee with its roof M2, north-south, nose south (2x3): the mountable one's static still (hull and turret
+# in one image, gun along the nose, nobody aboard), from tools/character-sprite-generator's
+# scripts/mounted-weapons/make-tank.py (`output/humvee-hull-tan/game/static-vertical.png`), pasted in whole.
+# The collider is the hull's ground footprint, the mountable one's `MountedWeaponRegistry` hull box.
+name: humvee-tan-static-vertical
+description: An abandoned desert-tan humvee, north-south, rusting where the army left it.
+cells: [2, 3]
+sprite: {image: sprites/humvee-tan-static-vertical.png, at: [-32, -13]}
+foot: [16.5, 47]
+box: [25, 24]

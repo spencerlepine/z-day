@@ -35,6 +35,10 @@ export enum MountedWeaponId {
   TANK_OLIVE_VERTICAL = 'mounted_tank_olive_vertical',
   TANK_TAN_HORIZONTAL = 'mounted_tank_tan_horizontal',
   TANK_TAN_VERTICAL = 'mounted_tank_tan_vertical',
+  HUMVEE_OLIVE_HORIZONTAL = 'mounted_humvee_olive_horizontal',
+  HUMVEE_OLIVE_VERTICAL = 'mounted_humvee_olive_vertical',
+  HUMVEE_TAN_HORIZONTAL = 'mounted_humvee_tan_horizontal',
+  HUMVEE_TAN_VERTICAL = 'mounted_humvee_tan_vertical',
 }
 
 export interface MountedWeaponDef {
@@ -67,6 +71,13 @@ export interface MountedWeaponDef {
    * wall reads as wrapping their legs whichever way the whole sprite sorts. Unset draws them whole.
    */
   gunnerCropBottom?: number;
+  /**
+   * For a hull gun the gunner stands up out of, like the humvee's roof hatch: pixels above the axis
+   * their feet are drawn, and while mounted they sort with the hull and turret (over the hull, and
+   * over or under the turret as on an unhulled gun) rather than at their own feet. Unset, a hull's
+   * gunner is shut inside it.
+   */
+  gunnerLift?: number;
   /**
    * For a gun whose gunner stands off the axis, like a sentry's behind its tripod: pixels from the
    * axis to where their feet stand, for the unmirrored rows (x flips with a mirrored placement). The
@@ -234,7 +245,7 @@ const COOLING = { max: 100, coolPerSecond: 35, coolJitter: 0.7, coolDelay: 0.4, 
 /**
  * A broken-down battle tank's turret (`models/mounted-tank-turret.model`) on its hull: one per colour
  * and hull orientation, each colour's folder holding the turret sheets and both hull stills. The
- * hull boxes are the hulls' ground footprints (`tank-hull.model`; the shipped wreck's, 58x20 / 35x33).
+ * hull boxes are the hulls' ground footprints (`tank-hull.model`, 58x20 / 35x33).
  */
 const TANK = {
   name: 'Battle Tank',
@@ -268,6 +279,40 @@ const TANK = {
 };
 const TANK_HULL_HORIZONTAL = { x: -23, y: -10, width: 58, height: 20 };
 const TANK_HULL_VERTICAL = { x: -17, y: -13, width: 35, height: 33 };
+
+/**
+ * A broken-down humvee's roof M2 (`models/mounted-humvee-turret.model`) on its hull, laid out like
+ * the tank's; the gunner stands in the hatch with head and shoulders out. The hull boxes are the
+ * hulls' ground footprints (`humvee-hull.model`).
+ */
+const HUMVEE = {
+  name: 'Humvee M2',
+  floor: false,
+  frameAnchor: { x: 48, y: 48.5 },
+  facings: TWELVE_FACINGS,
+  // On the roof, legs hidden in the hatch (make-tank.py's `gunner`: lift 10, crop 6).
+  gunnerLift: 10,
+  gunnerCropBottom: 6,
+  flashFrameDuration: 1 / 24,
+  damage: 45,
+  fireInterval: 0.09,
+  maxRangeTiles: Infinity,
+  impactRadiusTiles: 0.3,
+  spreadRadians: 0.05,
+  strongBullet: true,
+  fireSound: '/sfx/firearms/heavy-mg.ogg',
+  mountSound: '/sfx/firearms/mount.ogg',
+  muzzleLength: 20,
+  tracerSkipPx: 18,
+  mountRangeTiles: 1,
+  dismountStepPx: 3,
+  // Unused: the hull is what collides.
+  baseBox: { width: 0, height: 0, bottom: 0 },
+  cursor: { speed: 160, minRangeTiles: 1.5, maxRangeTiles: 9 },
+  heat: { ...COOLING, heatPerShot: 4 },
+};
+const HUMVEE_HULL_HORIZONTAL = { x: -23, y: -8, width: 49, height: 14 };
+const HUMVEE_HULL_VERTICAL = { x: -12, y: -13, width: 25, height: 24 };
 
 export const MOUNTED_WEAPON_DEFS: Record<MountedWeaponId, MountedWeaponDef> = {
   [MountedWeaponId.FIFTY_CAL]: {
@@ -540,6 +585,30 @@ export const MOUNTED_WEAPON_DEFS: Record<MountedWeaponId, MountedWeaponDef> = {
     id: MountedWeaponId.TANK_TAN_VERTICAL,
     sprite: '/sprites/mounted-weapons/mounted-tank-tan/',
     hull: { sprite: '/sprites/mounted-weapons/mounted-tank-tan/hull-vertical.png', box: TANK_HULL_VERTICAL },
+  },
+  [MountedWeaponId.HUMVEE_OLIVE_HORIZONTAL]: {
+    ...HUMVEE,
+    id: MountedWeaponId.HUMVEE_OLIVE_HORIZONTAL,
+    sprite: '/sprites/mounted-weapons/mounted-humvee-olive/',
+    hull: { sprite: '/sprites/mounted-weapons/mounted-humvee-olive/hull-horizontal.png', box: HUMVEE_HULL_HORIZONTAL },
+  },
+  [MountedWeaponId.HUMVEE_OLIVE_VERTICAL]: {
+    ...HUMVEE,
+    id: MountedWeaponId.HUMVEE_OLIVE_VERTICAL,
+    sprite: '/sprites/mounted-weapons/mounted-humvee-olive/',
+    hull: { sprite: '/sprites/mounted-weapons/mounted-humvee-olive/hull-vertical.png', box: HUMVEE_HULL_VERTICAL },
+  },
+  [MountedWeaponId.HUMVEE_TAN_HORIZONTAL]: {
+    ...HUMVEE,
+    id: MountedWeaponId.HUMVEE_TAN_HORIZONTAL,
+    sprite: '/sprites/mounted-weapons/mounted-humvee-tan/',
+    hull: { sprite: '/sprites/mounted-weapons/mounted-humvee-tan/hull-horizontal.png', box: HUMVEE_HULL_HORIZONTAL },
+  },
+  [MountedWeaponId.HUMVEE_TAN_VERTICAL]: {
+    ...HUMVEE,
+    id: MountedWeaponId.HUMVEE_TAN_VERTICAL,
+    sprite: '/sprites/mounted-weapons/mounted-humvee-tan/',
+    hull: { sprite: '/sprites/mounted-weapons/mounted-humvee-tan/hull-vertical.png', box: HUMVEE_HULL_VERTICAL },
   },
 };
 

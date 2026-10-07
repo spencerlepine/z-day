@@ -56,6 +56,8 @@ export interface TooltipPrompt {
   anchor: AnchorProvider;
   /** Claims its key for the key-hint grid but draws no bubble — loot, which highlights instead. */
   silent?: boolean;
+  /** Stays up during combat, when proximity prompts are otherwise hidden (`_alwaysOverrideTooltip`). */
+  showInCombat?: boolean;
 }
 
 /** Milliseconds a warning stays up before the underlying prompt returns. */
@@ -259,9 +261,10 @@ export class WorldTooltipSystem {
 
     this.tickPromptDelay(dt);
 
-    // Proximity prompts and ordinary warnings are noise during a fight. Combat-caused
-    // refusal warnings are already filtered at their call site and remain visible.
-    if (this.combatStateProvider?.() && !this.warning) {
+    // Proximity prompts and ordinary warnings are noise during a fight, unless the prompt opts out
+    // (`showInCombat`). Combat-caused refusal warnings are already filtered at their call site and
+    // remain visible.
+    if (this.combatStateProvider?.() && !this.warning && !this.prompt?.showInCombat) {
       this.destroyBubble();
       return;
     }

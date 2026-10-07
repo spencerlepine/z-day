@@ -5,7 +5,8 @@
 -Map generation caching? If nothing changed in a chunk/room, don't recalculate it? The build is starting to take a while!! Update map gen tool with caching, Run it once to seed it, then run second build and verify it's faster because of the cache
 - Split up "wall" decal art into a new tool? Decouple it, stop manually drawing it on ALL wall pieces at build time. We can add simple in-game logic for static layering - wall (Bg), decal (fg)
 - Need to create north-facing door openings - it doesn't show a literal door, but it's light or a hallway enough gap that it's obivous we can walk through. Like the haunted house entrance for example, a south facing door, leading to a south facing door.. hmm..
-
+- Turret turn speed (based on weapon metadata, some are slower!!!)
+ 
 ## Guidelines
 
 Do not git add or commit anything

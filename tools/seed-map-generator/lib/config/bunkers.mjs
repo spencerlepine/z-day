@@ -80,15 +80,15 @@ export const bunkers = {
   // Fort Ridgeway: a vent-shaft housing on the base's open concrete / gravel (`bunkerTemplates['vent-crawl']`), the
   // way into the ventilation crawl network behind the bunker levels.
   10: [{ template: 'vent-crawl', name: 'Ventilation Ducts', offsetX: 14, offsetY: -9 }],
-  // Vesper Mine (`.dev/features/MINES-DESIGN.md`): the timber adit, the concrete adit and the caved portal into the upper
-  // galleries (L1), the shaft collar and a ground hatch into the ore workings (L2) — each joined into its level's one
-  // shared network with the magazine's door (L1) and the headframe's cage (L3, `CONFIG.buildings`).
+  // Vesper Mine (`.dev/features/MINES-DESIGN.md`): the timber adit, the concrete adit and the caved portal, each a short
+  // drift on into the upper galleries (L1); the shaft collar straight into the ore workings (L2), the ground hatch's raise
+  // over them — L1 and L3 have their one overworld door on the magazine and the headframe (`CONFIG.buildings`).
   12: [
-    { template: 'mines-adit-timber', name: 'Vesper Mine — Upper Galleries', offsetX: -20, offsetY: -14 },
-    { template: 'mines-adit-concrete', name: 'Vesper Mine — Upper Galleries', offsetX: 20, offsetY: -14 },
-    { template: 'mines-adit-caved', name: 'Vesper Mine — Upper Galleries', offsetX: 24, offsetY: 12 },
+    { template: 'mines-adit-timber', name: 'Vesper Mine — Timber Adit', offsetX: -20, offsetY: -14 },
+    { template: 'mines-adit-concrete', name: 'Vesper Mine — Concrete Adit', offsetX: 20, offsetY: -14 },
+    { template: 'mines-adit-caved', name: 'Vesper Mine — Caved Adit', offsetX: 24, offsetY: 12 },
     { template: 'mines-collar', name: 'Vesper Mine — Ore Workings', offsetX: -18, offsetY: 14 },
-    { template: 'mines-ground-hatch', name: 'Vesper Mine — Ore Workings', offsetX: 6, offsetY: 20 },
+    { template: 'mines-ground-hatch', name: 'Vesper Mine — Prospect Raise', offsetX: 6, offsetY: 20 },
   ],
 };
 
@@ -175,19 +175,20 @@ export const bunkerTemplates = {
     network: 'mine', material: 'mine-rock', exitType: 'cellar_ladder', hatchType: 'mine_adit',
     ground: [Material.FOREST_FLOOR, Material.DIRT, Material.ROCK, Material.GRASS], difficulty: 'dangerous',
   },
-  // Vesper Mine's ways in (`CONFIG.bunkers` 12, config/mines.mjs): the 2x2 portals (`hatchWidth` 2, mine-entrances atlas) stand
-  // on the worked ground and walk out by a threshold in L1's wall; the collar and the ground hatch climb out by the timber
-  // mine ladder. `shared`, so every one joins its level's single network.
+  // Vesper Mine's ways in (`CONFIG.bunkers` 12, config/mines.mjs). The 2x2 portals (`hatchWidth` 2, mine-entrances atlas)
+  // stand on the worked ground, each into an adit of its own (`networks['mines-adit']`) that runs on into the upper
+  // galleries; the shaft collar (2x2) drops straight into the ore workings (`shared`: the level's one door in), the ground
+  // hatch into its raise (`networks['mines-raise']`) over them. Each climbs out the way it came: a threshold, the mine ladder.
   'mines-adit-timber': {
-    network: 'mines-galleries', shared: 'mines-galleries', material: 'mine-rock', exitType: 'doorway', hatchType: 'mine_portal_timber', hatchWidth: 2,
+    network: 'mines-adit', material: 'mine-rock', exitType: 'doorway', hatchType: 'mine_portal_timber', hatchWidth: 2,
     ground: [Material.ROCK, Material.DIRT, Material.GRAVEL, Material.GRASS], difficulty: 'hostile',
   },
   'mines-adit-concrete': {
-    network: 'mines-galleries', shared: 'mines-galleries', material: 'mine-rock', exitType: 'doorway', hatchType: 'mine_portal_concrete', hatchWidth: 2,
+    network: 'mines-adit', material: 'mine-rock', exitType: 'doorway', hatchType: 'mine_portal_concrete', hatchWidth: 2,
     ground: [Material.ROCK, Material.GRAVEL, Material.DIRT, Material.GRASS], difficulty: 'hostile',
   },
   'mines-adit-caved': {
-    network: 'mines-galleries', shared: 'mines-galleries', material: 'mine-rock', exitType: 'doorway', hatchType: 'mine_portal_caved', hatchWidth: 2,
+    network: 'mines-adit', material: 'mine-rock', exitType: 'doorway', hatchType: 'mine_portal_caved', hatchWidth: 2,
     ground: [Material.ROCK, Material.DIRT, Material.GRASS], difficulty: 'hostile',
   },
   'mines-collar': {
@@ -195,7 +196,7 @@ export const bunkerTemplates = {
     ground: [Material.DIRT, Material.GRAVEL, Material.ROCK, Material.GRASS], difficulty: 'hostile',
   },
   'mines-ground-hatch': {
-    network: 'mines-workings', shared: 'mines-workings', material: 'mine-rock', exitType: 'mine_ladder_up', hatchType: 'mine_ground_hatch',
+    network: 'mines-raise', material: 'mine-rock', exitType: 'mine_ladder_up', hatchType: 'mine_ground_hatch',
     ground: [Material.GRAVEL, Material.DIRT, Material.GRASS], difficulty: 'hostile',
   },
   // Vesper Mine's rooms off the galleries (`networks['mines-galleries' | 'mines-workings'].rooms`), shored earth behind

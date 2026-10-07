@@ -188,6 +188,11 @@ export interface MountedWeaponDef {
    * guns with a kick, like the tank's cannon. Unset, firing doesn't shake.
    */
   _shakeExplosion?: number;
+  /**
+   * Its mount prompt stays up during combat, when proximity prompts are otherwise hidden — a gun is
+   * most wanted mid-fight. Unset, the prompt hides in combat like any other.
+   */
+  _alwaysOverrideTooltip?: boolean;
 }
 
 /** The arc a coned gun may turn within: screen radians (y-down) about `centre`, `halfWidth` either side. */
@@ -250,6 +255,7 @@ const SENTRY_RIGHT_FACINGS: MountedWeaponDef['facings'] = [
 
 /** What the generator-built guns share with the 50cal: frame, footprint, mounting, cursor feel. */
 const GENERATED_GUN = {
+  _alwaysOverrideTooltip: true,
   floor: true,
   frameAnchor: { x: 28, y: 38.5 },
   facings: TWELVE_FACINGS,
@@ -270,6 +276,7 @@ const COOLING = { max: 100, coolPerSecond: 35, coolJitter: 0.7, coolDelay: 0.4, 
  */
 const TANK = {
   name: 'Battle Tank',
+  _alwaysOverrideTooltip: true,
   floor: false,
   mannedSheet: true,
   frameAnchor: { x: 64, y: 58.5 },
@@ -310,6 +317,7 @@ const TANK_HULL_VERTICAL = { x: -17, y: -13, width: 35, height: 33 };
  */
 const HUMVEE = {
   name: 'Humvee M2',
+  _alwaysOverrideTooltip: true,
   floor: false,
   frameAnchor: { x: 48, y: 48.5 },
   facings: TWELVE_FACINGS,
@@ -342,6 +350,7 @@ export const MOUNTED_WEAPON_DEFS: Record<MountedWeaponId, MountedWeaponDef> = {
   [MountedWeaponId.FIFTY_CAL]: {
     id: MountedWeaponId.FIFTY_CAL,
     name: 'M2 .50 Cal',
+    _alwaysOverrideTooltip: true,
     sprite: '/sprites/mounted-weapons/mounted-50cal/',
     frameAnchor: { x: 28, y: 38.5 },
     // Twelve facings 30 degrees apart on screen. The 35-degree camera foreshortens north-south, so

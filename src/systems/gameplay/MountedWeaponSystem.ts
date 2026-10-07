@@ -428,10 +428,14 @@ export class MountedWeaponSystem {
    * The gun a use press would mount, or null — nearest within its `mountRangeTiles`. Null while
    * mounted, so the prompt and the W chain never offer it twice.
    */
-  getMountableInRange(): { name: string; anchor: AnchorProvider } | null {
+  getMountableInRange(): { name: string; anchor: AnchorProvider; showInCombat: boolean } | null {
     const gun = this.findMountable();
     if (!gun) return null;
-    return { name: gun.def.name, anchor: () => ({ x: gun.axisX, y: this.promptTipY(gun) }) };
+    return {
+      name: gun.def.name,
+      anchor: () => ({ x: gun.axisX, y: this.promptTipY(gun) }),
+      showInCombat: gun.def._alwaysOverrideTooltip === true,
+    };
   }
 
   /**

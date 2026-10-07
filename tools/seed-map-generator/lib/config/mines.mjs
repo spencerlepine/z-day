@@ -1,10 +1,12 @@
 // `CONFIG.networks` — the mines under Vesper Mine (`.dev/features/MINES-DESIGN.md`): Vesper Silver Mine No. 2, four
 // levels, each a COMPLEX network (lib/networks.mjs) sprawled like the haunted church's (`jitter`, `diagonals`, `bevel`):
 //   L1 the upper galleries, L2 the ore workings, L3 the flooded deep, L4 the Motherlode (the geode cavern, `arena.mask`).
-// Every level is `shared`: the overworld reaches straight down (`CONFIG.bunkers` 12: two adits and the caved portal into
-// L1, the shaft collar and a ground hatch into L2; the magazine's and the headframe's doors, `CONFIG.buildings`, into L1
-// and L3), and each way down from a level above lands on one of the level's `joins` ladders, so the levels loop. L1's
-// winze drops straight to L3, whose ladder there is the escapeway back up to L1.
+// Every level is `shared`, and each has ONE door on the overworld (the minimap marks a level at its chunk's one door in):
+// the magazine's into L1, the shaft collar (`CONFIG.bunkers` 12) into L2, the headframe's cage into L3 (`CONFIG.buildings`).
+// The other ways in are short tunnels of their own that run on into a level: the two adits and the caved portal
+// (`mines-adit`) into L1, the ground hatch's raise (`mines-raise`) down into L2. Each way into a level from a tunnel or a
+// level above lands on one of the level's `joins` slots, so the levels loop; L1's winze drops straight to L3, whose ladder
+// there is the escapeway back up to L1.
 
 import { ContainerSite, ContainerType } from '../vocabulary.mjs';
 
@@ -44,6 +46,59 @@ const GEODE = [
 ];
 
 export const minesNetworks = {
+  // An adit (`CONFIG.bunkers` 12: the timber, concrete and caved portals): a short timbered drift in from the portal, its
+  // far end on into the upper galleries (`mine-drift`, an open threshold landing on one of L1's `joins`).
+  'mines-adit': {
+    _void: true,
+    material: 'mine-rock',
+    ambience: MINE_AMBIENCE,
+    grid: { cols: 3, rows: 2 },
+    spacing: 10,
+    nodes: { min: 3, max: 4 },
+    pieces: { straight: 3, corner: 2, tee: 1, cross: 0, end: 1 },
+    loops: 0,
+    corridorWidth: 2,
+    chambers: { chance: 0.4, size: { min: 5, max: 6 } },
+    alcoves: { chance: 0.4, depth: 2, width: 2 },
+    exitType: 'doorway',
+    floorSet: 'mines-galleries',
+    furnitureSet: 'mines-galleries',
+    skins: { abandoned: 0.6, ransacked: 0.4 },
+    wayfinding: RAILS,
+    doorTrim: 'timber_frame',
+    decor: { chance: 0.22, kinds: { timber_support: 3, timber_support_broken: 1.5, lantern_hook: 1, water_seep: 0.6, stain: 1, root_tendrils_hanging: 1, mine_warning_sign: 0.5 } },
+    lore: [{ decor: 'mine_warning_sign', on: ['mass'] }],
+    levels: [{ link: 'mine-drift', network: 'mines-galleries', shared: 'mines-galleries', zone: ['tunnel', 'alcove', 'junction'], name: 'Upper Galleries' }],
+    containers: { [ContainerSite.INTERIOR_WALL]: 0.8 },
+    containerTypes: MINE_STORES,
+    containerZones: { alcove: 3, junction: 1.3, tunnel: 0.3 },
+  },
+  // The ground hatch's raise (`CONFIG.bunkers` 12): a cramped prospect working under the hatch, a grated ladder hole on
+  // down into the ore workings (landing on one of L2's `joins` ladders).
+  'mines-raise': {
+    _void: true,
+    material: 'mine-rock',
+    ambience: MINE_AMBIENCE,
+    grid: { cols: 2, rows: 2 },
+    spacing: 9,
+    nodes: { min: 3, max: 3 },
+    pieces: { straight: 2, corner: 2, tee: 1, cross: 0, end: 1 },
+    loops: 0,
+    corridorWidth: 2,
+    chambers: { chance: 0.6, size: { min: 5, max: 5 } },
+    alcoves: { chance: 0.3, depth: 2, width: 2 },
+    exitType: 'mine_ladder_up',
+    floorSet: 'mines-workings',
+    furnitureSet: 'mines-workings',
+    skins: { abandoned: 0.5, ransacked: 0.5 },
+    doorTrim: 'timber_frame',
+    decor: { chance: 0.22, kinds: { ore_vein: 2, ore_vein_glint: 0.8, timber_support: 2, timber_support_broken: 1.5, water_seep: 1, stain: 0.8 } },
+    lore: [{ decor: 'ore_vein', on: ['mass'] }],
+    levels: [{ link: 'mine-ladder-hole', network: 'mines-workings', shared: 'mines-workings', zone: ['junction', 'alcove', 'tunnel'], name: 'Ore Workings' }],
+    containers: { [ContainerSite.INTERIOR_WALL]: 0.7 },
+    containerTypes: MINE_STORES,
+    containerZones: { alcove: 3, junction: 1.2, tunnel: 0.3 },
+  },
   // L1 — the upper galleries: haulage tunnels 2-3 wide on iron rails, timbered, lamp-lit junctions; the lamp room, the
   // foreman's office and the powder magazine behind doors; a grated ladder hole and a winze hatch down to the workings,
   // and one winze straight down to the flooded deep (the escapeway's top).
@@ -63,6 +118,8 @@ export const minesNetworks = {
     chambers: { chance: 0.7, size: { min: 6, max: 7 }, chamfer: 1 },
     alcoves: { chance: 0.45, depth: { min: 2, max: 3 }, width: 2 },
     exitType: 'doorway',
+    // The three adits' drifts in (`mines-adit`); one left over is another threshold out to the surface.
+    joins: { count: 3, type: 'doorway' },
     floorSet: 'mines-galleries',
     furnitureSet: 'mines-galleries',
     skins: { abandoned: 0.6, ransacked: 0.4 },
@@ -108,8 +165,8 @@ export const minesNetworks = {
     chambers: { chance: 0.85, size: { min: 6, max: 8 }, chamfer: 2 },
     alcoves: { chance: 0.55, depth: { min: 2, max: 3 }, width: 2 },
     exitType: 'mine_ladder_up',
-    // L1's ladder hole and winze land on two; the third is one more ladder up to the surface.
-    joins: { count: 3, type: 'mine_ladder_up' },
+    // L1's ladder hole and winze and the raise's ladder hole land on three; the fourth is one more ladder up to the surface.
+    joins: { count: 4, type: 'mine_ladder_up' },
     floorSet: 'mines-workings',
     furnitureSet: 'mines-workings',
     skins: { abandoned: 0.5, ransacked: 0.5 },

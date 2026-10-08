@@ -2334,7 +2334,8 @@
             }
           ]
         }
-      }
+      },
+      "bulletCanPenetrate": true
     },
     "tropical-bed-overgrown": {
       "description": "A stone-kerbed tropical bed choked with weeds and ferns spilling over the kerb.",
@@ -2517,7 +2518,8 @@
             }
           ]
         }
-      }
+      },
+      "bulletCanPenetrate": true
     },
     "lily-pond": {
       "description": "An oval stone-kerbed ornamental pond of dark scummy water and dull lily pads.",

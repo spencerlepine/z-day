@@ -523,7 +523,8 @@
             "height": 5
           }
         }
-      }
+      },
+      "bulletCanPenetrate": true
     },
     "concertina-wire-vertical": {
       "description": "A run of rusted concertina (barbed) wire coil lying north-south on steel pickets.",
@@ -598,7 +599,8 @@
             }
           ]
         }
-      }
+      },
+      "bulletCanPenetrate": true
     },
     "concertina-wire-single": {
       "description": "A short loose coil of rusted concertina (barbed) wire.",
@@ -638,7 +640,8 @@
             "height": 5
           }
         }
-      }
+      },
+      "bulletCanPenetrate": true
     },
     "guard-tower-wooden": {
       "description": "A weathered timber military guard tower on four braced legs, with a plank lookout cabin, corrugated olive roof and a front ladder.",

@@ -32,6 +32,6 @@ objects:
   - {model: ../models/port-yard/channel-buoy-beached-red-horizontal.object.yaml}
   - {model: ../models/port-yard/channel-buoy-beached-green-horizontal.object.yaml}
   - {model: ../models/port-yard/life-ring-post.object.yaml}
-  - {model: ../models/port-yard/quay-floodlight-mast.object.yaml}
-  - {model: ../models/port-yard/quay-floodlight-mast-bent.object.yaml}
-  - {model: ../models/port-yard/quay-floodlight-mast-broken.object.yaml}
+  - {model: ../models/port-yard/quay-floodlight-mast.object.yaml, bullet_can_penetrate: true}
+  - {model: ../models/port-yard/quay-floodlight-mast-bent.object.yaml, bullet_can_penetrate: true}
+  - {model: ../models/port-yard/quay-floodlight-mast-broken.object.yaml, bullet_can_penetrate: true}

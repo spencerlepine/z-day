@@ -516,7 +516,8 @@
             "height": 4
           }
         }
-      }
+      },
+      "bulletCanPenetrate": true
     },
     "mine-deep-crystal-small-variation-2": {
       "description": "A low spray of pale cyan-violet glowing crystals leaning out of a split geode lump.",
@@ -556,7 +557,8 @@
             "height": 4
           }
         }
-      }
+      },
+      "bulletCanPenetrate": true
     },
     "mine-deep-crystal-medium": {
       "description": "A man-high spire of pale cyan-violet glowing crystal among shorter prisms on a geode boss.",
@@ -615,7 +617,8 @@
             "height": 4
           }
         }
-      }
+      },
+      "bulletCanPenetrate": true
     },
     "mine-deep-crystal-large": {
       "description": "A great outcrop of pale cyan-violet glowing crystals fanned out of a dark geode mound.",
@@ -712,7 +715,8 @@
             "height": 8
           }
         }
-      }
+      },
+      "bulletCanPenetrate": true
     },
     "mine-deep-crystal-boulder-horizontal": {
       "description": "A big dark geode boulder bristling with short pale cyan-violet glowing crystals.",
@@ -811,7 +815,8 @@
             "height": 4
           }
         }
-      }
+      },
+      "bulletCanPenetrate": true
     },
     "mine-deep-crystal-timber-set-horizontal": {
       "description": "A fallen mine timber set split apart by a glowing crystal cluster grown up through it.",
@@ -929,7 +934,8 @@
             "height": 4
           }
         }
-      }
+      },
+      "bulletCanPenetrate": true
     },
     "mine-deep-giant-mushroom": {
       "description": "A man-high pallid cave mushroom on a thick stalk, its broad cap's gills glowing dull amber.",
@@ -988,7 +994,8 @@
             "height": 4
           }
         }
-      }
+      },
+      "bulletCanPenetrate": true
     },
     "mine-deep-mushroom-ring-horizontal": {
       "description": "A wide fairy ring of glowing sickly-green and dull amber cave mushrooms round a bare patch of floor. Walkable.",

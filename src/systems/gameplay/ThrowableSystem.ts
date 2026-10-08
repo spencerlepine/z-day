@@ -52,7 +52,7 @@ import { VFX_SHEET_PATHS, VfxEffect } from '../../entities/VfxEffect';
 import { DistanceEmitter } from '../feedback/Emitters';
 import type { ParticleSystem } from '../feedback/ParticleSystem';
 import { fireLayout } from './FireLayout';
-import { advanceFlatFlight, advanceLinger, FlatFlightResult } from './ProjectileFlight';
+import { advanceFlatFlight, advanceLinger, FlatFlightResult, type FlatWobble, type WobbleWave } from './ProjectileFlight';
 import { cosmeticRandom, simRandom } from '../../Rng';
 
 const SOUNDS = {
@@ -144,6 +144,12 @@ const ARC_PEAK_SCALE = 1.6;
  * so changing this changes flight time, never where the throw ends up.
  */
 const FLIGHT_DECELERATION = 0.65;
+/** A rocket's sideways weave: two sines of `amp` px, `wavelength` px long; each shot rolls a random phase and ±`jitter` on amp/wavelength. */
+const ROCKET_WOBBLE_WAVES = [
+  { amp: 3, wavelength: 90 },
+  { amp: 1.5, wavelength: 37 },
+];
+const ROCKET_WOBBLE_JITTER = 0.25;
 
 /** Shadow ellipse dimensions at rest. */
 const SHADOW_WIDTH = 6;
@@ -254,6 +260,8 @@ interface ThrowableEntity {
   /** The pulsing `BlastWarningRing` where it will go off — a grenade's fuse, a rocket's target. */
   warningRing: Sprite | null;
   baseScale: number;
+  /** A rocket's sideways weave off its line (see `ProjectileFlight`); absent for everything else. */
+  wobble?: FlatWobble;
   /**
    * Drawn from a `_projectileSprite` frame at native size, centre-anchored and turned to its
    * heading — never resized by the arc or the landing, unlike the 8x8 icon path.
@@ -392,7 +400,7 @@ export class ThrowableSystem {
     const entity = this.createEntity(ThrowType.IMPACT, fromX, fromY, toX, toY, meta);
     entity.blastRadius = (meta._impactRadius ?? 1.0) * TILE_SIZE;
     entity.damage = meta.attackStat ?? 0;
-    this.soundSystem.play(SOUNDS.throwWhoosh);
+    this.soundSystem.play(meta._throwSound ?? SOUNDS.throwWhoosh);
   }
 
   /**
@@ -408,6 +416,11 @@ export class ThrowableSystem {
     if (entity.shadow) { entity.shadow.parent?.removeChild(entity.shadow); entity.shadow = null; }
     entity.targetX = fromX + entity.dirX * entity.maxDist;
     entity.targetY = fromY + entity.dirY * entity.maxDist;
+    const roll = ({ amp, wavelength }: { amp: number; wavelength: number }): WobbleWave => {
+      const jitter = () => 1 + (cosmeticRandom() * 2 - 1) * ROCKET_WOBBLE_JITTER;
+      return { amp: amp * (meta._wobbleScale ?? 1) * jitter(), freq: (2 * Math.PI) / (wavelength * jitter()), phase: cosmeticRandom() * 2 * Math.PI };
+    };
+    entity.wobble = { baseX: fromX, baseY: fromY, waves: [roll(ROCKET_WOBBLE_WAVES[0]), roll(ROCKET_WOBBLE_WAVES[1])] };
     this.showWarningRing(entity, entity.targetX, entity.targetY);
     this.soundSystem.play(SOUNDS.throwWhoosh);
   }

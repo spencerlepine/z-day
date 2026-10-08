@@ -77,6 +77,8 @@ export interface DeerTypeDef {
   stats: DeerStats;
   /** Rolled like an enemy's (`resolveLootTable`): 1..maxDrops rolls against the table. */
   lootTable: LootTableEntry[];
+  /** 0..1 chance the loot roll happens at all, like an enemy's `dropChance`. */
+  dropChance: number;
   maxDrops: number;
   deathAnimations: DeathAnimationSet;
 }
@@ -110,8 +112,9 @@ const DEER_SOUNDS: DeerSounds = {
   deathSound: '/sfx/voice/deer/distress.ogg',
 };
 
-/** TODO-HUMAN: no venison item exists yet — a deer drops Spam until one does. */
-const DEER_LOOT: LootTableEntry[] = [ItemId.SPAM_CAN];
+const DEER_LOOT: LootTableEntry[] = [ItemId.RAW_MEAT];
+/** Chance a killed deer drops anything from `DEER_LOOT` at all. */
+const DEER_DROP_CHANCE = 0.5;
 
 /** `groundRowPx` is the hitbox bottom in the cell (`hitboxOffsetY + hitboxH`), where the feet stand. */
 function deathAnimationsFor(folder: string, groundRowPx: number): DeathAnimationSet {
@@ -149,6 +152,7 @@ export const DEER_TYPES: Record<DeerType, DeerTypeDef> = {
       hitboxOffsetY: 20,
     },
     lootTable: DEER_LOOT,
+    dropChance: DEER_DROP_CHANCE,
     maxDrops: 2,
     deathAnimations: deathAnimationsFor(DOE_SPRITE, 28),
   },
@@ -170,6 +174,7 @@ export const DEER_TYPES: Record<DeerType, DeerTypeDef> = {
       hitboxOffsetY: 20,
     },
     lootTable: DEER_LOOT,
+    dropChance: DEER_DROP_CHANCE,
     maxDrops: 3,
     deathAnimations: deathAnimationsFor(BUCK_SPRITE, 28),
   },
@@ -192,6 +197,7 @@ export const DEER_TYPES: Record<DeerType, DeerTypeDef> = {
       hitboxOffsetY: 22,
     },
     lootTable: DEER_LOOT,
+    dropChance: DEER_DROP_CHANCE,
     maxDrops: 1,
     deathAnimations: deathAnimationsFor(FAWN_SPRITE, 28),
   },

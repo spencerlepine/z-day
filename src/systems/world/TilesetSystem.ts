@@ -146,6 +146,8 @@ interface TilesetDef {
   bulletCanPenetrate?: boolean;
   /** Gids a bullet passes through on a sheet that is not so throughout — see `ObjectDef.bulletCanPenetrate`. Object sheets only. */
   bulletGids?: number[];
+  /** Gid -> compass index (`COMPASS8`) a bullet must head to pass a cliff tile — see `ObjectTileDef.bulletOutward`. */
+  bulletOutward?: Record<string, number>;
   /** Gids of walkable decks (a dock) — see `ObjectTileDef.deck`. Object sheets only. */
   decks?: number[];
   /**
@@ -183,6 +185,16 @@ export interface SheetObject {
   row: number;
 }
 
+/**
+ * The eight compass points, y down; a cliff tile's `bulletOutward` names one, and a bullet's heading is
+ * tested against its vector. The index is the code a bullet grid cell keeps (see `MapSystem.getBulletSolidGrid`).
+ */
+export const COMPASS8 = [
+  { name: 'n', x: 0, y: -1 }, { name: 'ne', x: 1, y: -1 }, { name: 'e', x: 1, y: 0 }, { name: 'se', x: 1, y: 1 },
+  { name: 's', x: 0, y: 1 }, { name: 'sw', x: -1, y: 1 }, { name: 'w', x: -1, y: 0 }, { name: 'nw', x: -1, y: -1 },
+] as const;
+export type Compass8 = (typeof COMPASS8)[number]['name'];
+
 /** One sliced tile of a multi-tile object, as authored in an object sheet JSON. */
 interface ObjectTileDef {
   gid: number;
@@ -200,6 +212,14 @@ interface ObjectTileDef {
    * stops reading as water. Only clears liquid — a wall or an object's collider still blocks.
    */
   deck?: boolean;
+  /** This one tile lets a bullet through, on an object that is not so throughout — see `ObjectDef.bulletCanPenetrate`. */
+  bulletCanPenetrate?: boolean;
+  /**
+   * A cliff, hard from outside but not from the plateau above it: the compass point it faces, away from the
+   * raised ground. A bullet passes only heading that way (a positive dot with `COMPASS8`); anything else
+   * stops on it. Absent means the tile blocks every bullet (unless `bulletCanPenetrate`).
+   */
+  bulletOutward?: Compass8;
   /** Documentation only — never read at runtime. */
   name?: string;
   description?: string;
@@ -273,11 +293,13 @@ function objectSheetToTileset(sheet: ObjectSheetDef): TilesetDef {
   const colliders: Record<string, ColliderRule> = {};
   const decks: number[] = [];
   const bulletGids: number[] = [];
+  const bulletOutward: Record<string, number> = {};
 
   for (const object of Object.values(sheet.objects)) {
     for (const tile of Object.values(object.tiles)) {
       if (tile.deck) decks.push(tile.gid);
-      if (object.bulletCanPenetrate) bulletGids.push(tile.gid);
+      if (object.bulletCanPenetrate || tile.bulletCanPenetrate) bulletGids.push(tile.gid);
+      if (tile.bulletOutward) bulletOutward[String(tile.gid)] = COMPASS8.findIndex((c) => c.name === tile.bulletOutward);
       if (tile.solid === true) {
         colliders[String(tile.gid)] = true;
       } else if (tile.solid) {
@@ -297,6 +319,7 @@ function objectSheetToTileset(sheet: ObjectSheetDef): TilesetDef {
     colliders,
     bulletCanPenetrate: sheet.bulletCanPenetrate,
     bulletGids,
+    bulletOutward,
     decks,
   };
 }
@@ -312,6 +335,7 @@ interface LoadedTileset extends TilesetDef {
   colliderMap: Map<number, TileCollider[] | null>;
   deckSet: Set<number>;
   bulletSet: Set<number>;
+  bulletOutwardMap: Map<number, number>;
 }
 
 export class TilesetSystem {
@@ -432,6 +456,7 @@ export class TilesetSystem {
       ),
       deckSet: new Set(def.decks),
       bulletSet: new Set(def.bulletGids),
+      bulletOutwardMap: new Map(Object.entries(def.bulletOutward ?? {}).map(([gid, i]) => [Number(gid), i])),
     });
     this.loading.delete(def.name);
   }
@@ -522,6 +547,11 @@ export class TilesetSystem {
   isBulletPenetrable(gid: number): boolean {
     const tileset = this.gidToTileset(gid);
     return tileset?.bulletCanPenetrate === true || tileset?.bulletSet.has(gid) === true;
+  }
+
+  /** The `COMPASS8` index of the way a cliff tile faces, or -1 when it has no facing — see `ObjectTileDef.bulletOutward`. */
+  getBulletOutward(gid: number): number {
+    return this.gidToTileset(gid)?.bulletOutwardMap.get(gid) ?? -1;
   }
 
   /**

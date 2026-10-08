@@ -552,7 +552,7 @@ async function bootGame() {
   const transitionSystem = new TransitionSystem();
 
   if (chunk?.interactables) {
-    interactableSystem.spawnForChunk(chunk.id, chunk.interactables);
+    interactableSystem.spawnForChunk(chunk.id, chunk.interactables, chunk.difficulty);
   }
   placingSystem.spawnForChunk(gameStore.getState().currentMap);
   itemSystem.spawnForChunk(gameStore.getState().currentMap);
@@ -620,6 +620,7 @@ async function bootGame() {
   playerSystem.setMoveSpeedScale(() => combatSystem.moveSpeedScale);
   combatSystem.setDeerSystem(deerSystem);
   combatSystem.setInteractableSystem(interactableSystem);
+  combatSystem.setPlacingSystem(placingSystem);
   // The overheat bar for `_overheat` hand weapons; on the aim layer, like the mounted gun's own.
   combatSystem.setHeatBar(new HeatBar(aimLayer, animationSystem));
 
@@ -1018,7 +1019,7 @@ async function bootGame() {
       collisionWorld.setActiveChunk(newChunk);
       redrawDebugTileColliders(newChunk);
       if (newChunk.interactables) {
-        interactableSystem.spawnForChunk(newChunk.id, newChunk.interactables);
+        interactableSystem.spawnForChunk(newChunk.id, newChunk.interactables, newChunk.difficulty);
       }
       minimapHud.setMap(newChunk.id, newChunk._void === true);
       placingSystem.spawnForChunk(newChunk.id);
@@ -1088,7 +1089,7 @@ async function bootGame() {
         collisionWorld.setActiveChunk(newChunk);
         redrawDebugTileColliders(newChunk);
         if (newChunk.interactables) {
-          interactableSystem.spawnForChunk(newChunk.id, newChunk.interactables, fromMap);
+          interactableSystem.spawnForChunk(newChunk.id, newChunk.interactables, newChunk.difficulty, fromMap);
         }
         minimapHud.setMap(newChunk.id, newChunk._void === true);
         placingSystem.spawnForChunk(newChunk.id);
@@ -1453,7 +1454,7 @@ async function bootGame() {
     }
 
     if (inventoryOpen) {
-      inventoryMenu.update();
+      inventoryMenu.update(SIM_DT);
       hudSlotBar.update();
       statHud.update(SIM_DT);
     } else {

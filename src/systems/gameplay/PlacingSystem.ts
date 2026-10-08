@@ -105,6 +105,8 @@ export class PlacingSystem {
   private currentMapId = '';
   private cachedColliders: AABB[] = [];
   private collidersDirty = true;
+  /** The members of `cachedColliders` a bullet passes through (barbwire). Same objects. */
+  private bulletPenetrable = new Set<AABB>();
   private damageTimer = 0;
   /**
    * Seconds of arming left per live proximity charge, keyed by `tileKey`. Only charges
@@ -345,6 +347,11 @@ export class PlacingSystem {
     this.armingTimers.clear();
   }
 
+  /** Whether `box` — one of `getColliders()` — belongs to a placement a bullet passes through. */
+  isBulletPenetrable(box: AABB): boolean {
+    return this.bulletPenetrable.has(box);
+  }
+
   /**
    * One solid box per placed object that declares `_placedSolid`, sized by `_placedHitbox`
    * and centered on its tile; rebuilt only after a placement or pickup. Objects without it
@@ -354,14 +361,17 @@ export class PlacingSystem {
     if (!this.collidersDirty) return this.cachedColliders;
     const objects = globalStore.getState().getPlacedObjectsForMap(this.currentMapId)
       .filter((obj) => ITEM_REGISTRY[obj.itemId]?.metadata?._placedSolid);
+    this.bulletPenetrable.clear();
     this.cachedColliders = objects.map((obj) => {
       const size = ITEM_REGISTRY[obj.itemId]?.metadata?._placedHitbox ?? TILE_SIZE;
-      return {
+      const box = {
         x: obj.tileX * TILE_SIZE + (TILE_SIZE - size) / 2,
         y: obj.tileY * TILE_SIZE + (TILE_SIZE - size) / 2,
         width: size,
         height: size,
       };
+      if (ITEM_REGISTRY[obj.itemId]?.metadata?._bulletCanPenetrate) this.bulletPenetrable.add(box);
+      return box;
     });
     this.collidersDirty = false;
     return this.cachedColliders;

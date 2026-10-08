@@ -86,7 +86,8 @@
             "height": 4
           }
         }
-      }
+      },
+      "bulletCanPenetrate": true
     },
     "lamp-post-small-rusted": {
       "description": "A small street lamp, paint long gone, rusted through; unlit.",
@@ -164,7 +165,8 @@
             "height": 4
           }
         }
-      }
+      },
+      "bulletCanPenetrate": true
     },
     "lamp-post-small-bent": {
       "description": "A small street lamp bent over by a crash, its lantern smashed; unlit.",
@@ -242,7 +244,8 @@
             "height": 4
           }
         }
-      }
+      },
+      "bulletCanPenetrate": true
     },
     "trash-can-lid-on": {
       "description": "A dented galvanized steel trash can with its lid on.",
@@ -737,7 +740,8 @@
             "height": 4
           }
         }
-      }
+      },
+      "bulletCanPenetrate": true
     },
     "telephone-pole-leaning": {
       "description": "A weathered creosote-brown wooden telephone pole leaning east, its broken crossarm sagging, no wires.",
@@ -834,7 +838,8 @@
             "height": 4
           }
         }
-      }
+      },
+      "bulletCanPenetrate": true
     },
     "dumpster-green-horizontal": {
       "description": "A large faded-green steel dumpster, long side east-west, lids shut, rusting at the base.",
@@ -1602,7 +1607,8 @@
             "height": 4
           }
         }
-      }
+      },
+      "bulletCanPenetrate": true
     },
     "stop-sign-variation-1": {
       "description": "A sun-faded red octagonal stop sign on a galvanized steel post.",
@@ -1661,7 +1667,8 @@
             "height": 3
           }
         }
-      }
+      },
+      "bulletCanPenetrate": true
     },
     "stop-sign-bent": {
       "description": "A stop sign on a galvanized post bent back by an impact, the sign knocked askew.",
@@ -1720,7 +1727,8 @@
             "height": 3
           }
         }
-      }
+      },
+      "bulletCanPenetrate": true
     },
     "street-name-sign-variation-1": {
       "description": "A faded green street-name sign, two crossed blades on a galvanized steel post.",
@@ -1779,7 +1787,8 @@
             "height": 3
           }
         }
-      }
+      },
+      "bulletCanPenetrate": true
     },
     "street-name-sign-bent": {
       "description": "A faded green street-name sign whose galvanized post is bent over, the blades knocked askew.",
@@ -1838,7 +1847,8 @@
             "height": 3
           }
         }
-      }
+      },
+      "bulletCanPenetrate": true
     },
     "bench-horizontal": {
       "description": "A weathered park bench, wooden slats on cast-iron ends, lying east-west and facing south.",
@@ -2893,7 +2903,8 @@
             "height": 4
           }
         }
-      }
+      },
+      "bulletCanPenetrate": true
     },
     "flagpole-tattered-half-mast": {
       "description": "A galvanized flagpole on a concrete pad, its faded, shredded US flag slipped to half-mast.",
@@ -2971,7 +2982,8 @@
             "height": 4
           }
         }
-      }
+      },
+      "bulletCanPenetrate": true
     }
   }
 }

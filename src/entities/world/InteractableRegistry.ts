@@ -9,6 +9,7 @@
  *  - Explosives ignore `minState` and can fully destroy anything with durability.
  *  - Only objects whose state has changed from INTACT are stored in gameStore.
  */
+import { Difficulty, DIFFICULTY_RANK } from './Difficulty';
 import { MapObjectState } from './MapObjectState';
 import { ItemId } from '../items/ItemRegistry';
 import type { Direction } from '../Direction';
@@ -23,6 +24,16 @@ export interface LootEntry {
   chance: number;
   minQuantity: number;
   maxQuantity: number;
+  /**
+   * Easiest map tier this entry rolls on; absent rolls everywhere. How the stronger medicine
+   * arrives later in the game: one container type serves every area, so the area has to gate it.
+   */
+  minDifficulty?: Difficulty;
+}
+
+/** Whether `entry` may roll on a map of `difficulty` — the one gate both loot paths share. */
+export function lootEntryRollsOn(entry: LootEntry, difficulty: Difficulty): boolean {
+  return !entry.minDifficulty || DIFFICULTY_RANK[difficulty] >= DIFFICULTY_RANK[entry.minDifficulty];
 }
 
 /**
@@ -187,6 +198,8 @@ export interface InteractableDef {
   minState: MapObjectState;
   destroyedBehavior: DestroyedBehavior;
   removesColliderOnDamage?: boolean;
+  /** A door set in a south-facing wall run: its transition zone is padded so the player need not line up exactly. See `DOOR_GRACE`. */
+  wallDoor?: boolean;
   /**
    * Never blocks and is a map transition from the moment it spawns — no opening, no damage state,
    * no key. A threshold rather than a door.
@@ -388,6 +401,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
   // per-type sprites later without touching anything else here.
   [InteractableType.METAL_DOOR]: {
     type: InteractableType.METAL_DOOR,
+    wallDoor: true,
     durability: 100,
     minState: MapObjectState.DAMAGED,
     destroyedBehavior: DestroyedBehavior.PERSIST,
@@ -407,6 +421,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
   },
   [InteractableType.INDUSTRIAL_DOOR]: {
     type: InteractableType.INDUSTRIAL_DOOR,
+    wallDoor: true,
     durability: 100,
     minState: MapObjectState.DAMAGED,
     destroyedBehavior: DestroyedBehavior.PERSIST,
@@ -669,6 +684,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     removesColliderOnDamage: true,
     interactAction: InteractAction.ATTACK,
     hintLabel: 'to open',
+    bulletCanPenetrate: true,
     highlight: true,
     sprites: {
       [MapObjectState.INTACT]: 'mine-cage-gate-closed',
@@ -981,6 +997,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
   },
   [InteractableType.WOODEN_DOOR]: {
     type: InteractableType.WOODEN_DOOR,
+    wallDoor: true,
     durability: 50,
     minState: MapObjectState.DAMAGED,
     // PERSIST, not REMOVE: a smashed door has to stay as the open-doorway sprite. It also has
@@ -1016,14 +1033,24 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
       close: '/sfx/world/container-close.ogg',
     },
     lootTable: [
-      { itemId: ItemId.AMMO_9MM, chance: 0.7, minQuantity: 10, maxQuantity: 30 },
-      { itemId: ItemId.AMMO_12G, chance: 0.4, minQuantity: 4, maxQuantity: 12 },
-      { itemId: ItemId.BANDAGE, chance: 0.6, minQuantity: 1, maxQuantity: 3 },
-      { itemId: ItemId.GLOCK, chance: 0.15, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.AMMO_9MM, chance: 0.6, minQuantity: 10, maxQuantity: 30 },
+      { itemId: ItemId.AMMO_12G, chance: 0.35, minQuantity: 4, maxQuantity: 12 },
+      { itemId: ItemId.BANDAGE, chance: 0.5, minQuantity: 1, maxQuantity: 3 },
+      { itemId: ItemId.GLOCK, chance: 0.12, minQuantity: 1, maxQuantity: 1 },
       { itemId: ItemId.SCRAP_METAL, chance: 0.4, minQuantity: 1, maxQuantity: 3 },
-      { itemId: ItemId.ANTIDOTE_VIAL, chance: 0.1, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.ANTIDOTE_VIAL, chance: 0.08, minQuantity: 1, maxQuantity: 1 },
       { itemId: ItemId.LAB_BADGE, chance: 0.1, minQuantity: 1, maxQuantity: 1 },
       { itemId: ItemId.LOGIC_BOARD, chance: 0.25, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.SYRINGE, chance: 0.15, minQuantity: 1, maxQuantity: 1, minDifficulty: Difficulty.DANGEROUS },
+      { itemId: ItemId.MEDICATION, chance: 0.15, minQuantity: 1, maxQuantity: 2 },
+      { itemId: ItemId.FLASHLIGHT, chance: 0.1, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.M1911, chance: 0.06, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.RUGER_10_22, chance: 0.05, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.FLARE_GUN, chance: 0.03, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.DEAGLE, chance: 0.01, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.MAGNUM, chance: 0.01, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.RADAR, chance: 0.015, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.VAULT_DOOR_KEY, chance: 0.02, minQuantity: 1, maxQuantity: 1 },
     ],
     highlight: true,
     sprites: {
@@ -1043,10 +1070,16 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     interactAction: InteractAction.ATTACK,
     hintLabel: 'to smash',
     lootTable: [
-      { itemId: ItemId.BREAD, chance: 0.6, minQuantity: 1, maxQuantity: 2 },
-      { itemId: ItemId.POTATO, chance: 0.5, minQuantity: 1, maxQuantity: 1 },
-      { itemId: ItemId.AMMO_9MM, chance: 0.5, minQuantity: 5, maxQuantity: 10 },
-      { itemId: ItemId.AMMO_22LR, chance: 0.5, minQuantity: 10, maxQuantity: 20 },
+      { itemId: ItemId.BREAD, chance: 0.55, minQuantity: 1, maxQuantity: 2 },
+      { itemId: ItemId.POTATO, chance: 0.45, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.RICE, chance: 0.2, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.BANDAGE, chance: 0.4, minQuantity: 1, maxQuantity: 2 },
+      { itemId: ItemId.AMMO_9MM, chance: 0.4, minQuantity: 5, maxQuantity: 10 },
+      { itemId: ItemId.AMMO_22LR, chance: 0.4, minQuantity: 10, maxQuantity: 20 },
+      { itemId: ItemId.CROWBAR, chance: 0.1, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.WHISKEY, chance: 0.1, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.FUEL_CAN, chance: 0.1, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.MOLOTOV, chance: 0.08, minQuantity: 1, maxQuantity: 1 },
     ],
     highlight: true,
     sprites: {
@@ -1072,6 +1105,11 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
       { itemId: ItemId.BANDAGE, chance: 0.5, minQuantity: 1, maxQuantity: 2 },
       { itemId: ItemId.AMMO_12G, chance: 0.3, minQuantity: 2, maxQuantity: 8 },
       { itemId: ItemId.AMMO_44MAG, chance: 0.3, minQuantity: 3, maxQuantity: 8 },
+      { itemId: ItemId.FUEL_CAN, chance: 0.25, minQuantity: 1, maxQuantity: 2 },
+      { itemId: ItemId.PROPANE_TANK, chance: 0.1, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.MOLOTOV, chance: 0.1, minQuantity: 1, maxQuantity: 2 },
+      { itemId: ItemId.FIRE_EXTINGUISHER, chance: 0.05, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.FLAMETHROWER, chance: 0.02, minQuantity: 1, maxQuantity: 1 },
     ],
     highlight: true,
     sprites: {
@@ -1092,12 +1130,24 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     interactAction: InteractAction.ATTACK,
     hintLabel: 'to smash',
     lootTable: [
-      { itemId: ItemId.BREAD, chance: 0.5, minQuantity: 1, maxQuantity: 2 },
-      { itemId: ItemId.POTATO, chance: 0.4, minQuantity: 1, maxQuantity: 1 },
-      { itemId: ItemId.BANDAGE, chance: 0.4, minQuantity: 1, maxQuantity: 2 },
+      { itemId: ItemId.BREAD, chance: 0.45, minQuantity: 1, maxQuantity: 2 },
+      { itemId: ItemId.TUNA_CAN, chance: 0.25, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.POTATO, chance: 0.35, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.BANDAGE, chance: 0.5, minQuantity: 1, maxQuantity: 2 },
       { itemId: ItemId.AMMO_9MM, chance: 0.3, minQuantity: 3, maxQuantity: 8 },
-      { itemId: ItemId.AMMO_22LR, chance: 0.4, minQuantity: 8, maxQuantity: 16 },
+      { itemId: ItemId.AMMO_22LR, chance: 0.35, minQuantity: 8, maxQuantity: 16 },
+      { itemId: ItemId.CROWBAR, chance: 0.15, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.KNIFE, chance: 0.1, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.BASEBALL_BAT, chance: 0.08, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.ROPE, chance: 0.15, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.WOODEN_PLANKS, chance: 0.2, minQuantity: 1, maxQuantity: 2 },
+      { itemId: ItemId.NAILS, chance: 0.2, minQuantity: 1, maxQuantity: 4 },
+      { itemId: ItemId.BARBWIRE, chance: 0.1, minQuantity: 1, maxQuantity: 3 },
+      { itemId: ItemId.FLARE, chance: 0.1, minQuantity: 1, maxQuantity: 2 },
+      { itemId: ItemId.COMPASS, chance: 0.02, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.JOURNAL, chance: 0.03, minQuantity: 1, maxQuantity: 1 },
     ],
+    bulletCanPenetrate: true,
     highlight: true,
     sprites: {
       [MapObjectState.INTACT]: 'wooden-crate-closed-south',
@@ -1118,13 +1168,35 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     interactAction: InteractAction.ATTACK,
     hintLabel: 'to pry open',
     lootTable: [
-      { itemId: ItemId.AMMO_9MM, chance: 0.7, minQuantity: 10, maxQuantity: 25 },
+      { itemId: ItemId.AMMO_9MM, chance: 0.6, minQuantity: 10, maxQuantity: 25 },
       { itemId: ItemId.AMMO_12G, chance: 0.5, minQuantity: 4, maxQuantity: 10 },
-      { itemId: ItemId.BANDAGE, chance: 0.5, minQuantity: 1, maxQuantity: 3 },
+      { itemId: ItemId.BANDAGE, chance: 0.4, minQuantity: 1, maxQuantity: 3 },
       { itemId: ItemId.AMMO_44MAG, chance: 0.4, minQuantity: 5, maxQuantity: 12 },
-      { itemId: ItemId.SHOTGUN, chance: 0.1, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.SHOTGUN, chance: 0.08, minQuantity: 1, maxQuantity: 1 },
       { itemId: ItemId.SCRAP_METAL, chance: 0.4, minQuantity: 1, maxQuantity: 3 },
+      { itemId: ItemId.SALVAGED_CIRCUIT_BOARD, chance: 0.15, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.GRENADE, chance: 0.1, minQuantity: 1, maxQuantity: 2 },
+      { itemId: ItemId.AXE, chance: 0.08, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.SPIKED_BAT, chance: 0.08, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.LEATHER_JACKET, chance: 0.08, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.BOOTS, chance: 0.08, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.REVOLVER, chance: 0.06, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.MOTORCYCLE_HELMET, chance: 0.06, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.BODY_ARMOR, chance: 0.05, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.DYNAMITE, chance: 0.05, minQuantity: 1, maxQuantity: 2 },
+      { itemId: ItemId.POTATO_LAUNCHER, chance: 0.05, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.AK47, chance: 0.04, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.MED_KIT, chance: 0.06, minQuantity: 1, maxQuantity: 1, minDifficulty: Difficulty.HOSTILE },
+      { itemId: ItemId.MORPHINE, chance: 0.06, minQuantity: 1, maxQuantity: 1, minDifficulty: Difficulty.HOSTILE },
+      { itemId: ItemId.C4, chance: 0.02, minQuantity: 1, maxQuantity: 2 },
+      { itemId: ItemId.ROCKET_LAUNCHER, chance: 0.02, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.GHILLIE_SUIT, chance: 0.02, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.ASSAULT_PACK, chance: 0.02, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.POWER_PLANT_DOOR_KEY, chance: 0.03, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.LAB_DOOR_KEY, chance: 0.02, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.BIOLAB_DOOR_KEY, chance: 0.015, minQuantity: 1, maxQuantity: 1 },
     ],
+    bulletCanPenetrate: true,
     highlight: true,
     sprites: {
       [MapObjectState.INTACT]: 'metal-crate-closed-south',
@@ -1152,14 +1224,25 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     },
     lootTable: [
       { itemId: ItemId.AMMO_556, chance: 0.6, minQuantity: 15, maxQuantity: 40 },
-      { itemId: ItemId.AMMO_9MM, chance: 0.6, minQuantity: 10, maxQuantity: 30 },
+      { itemId: ItemId.AMMO_9MM, chance: 0.5, minQuantity: 10, maxQuantity: 30 },
       { itemId: ItemId.AMMO_12G, chance: 0.4, minQuantity: 4, maxQuantity: 12 },
       { itemId: ItemId.GRENADE, chance: 0.2, minQuantity: 1, maxQuantity: 2 },
       { itemId: ItemId.M4A4, chance: 0.05, minQuantity: 1, maxQuantity: 1 },
       { itemId: ItemId.MILITARY_MRE, chance: 0.3, minQuantity: 1, maxQuantity: 1 },
       { itemId: ItemId.POWER_PLANT_BADGE, chance: 0.1, minQuantity: 1, maxQuantity: 1 },
       { itemId: ItemId.GENERATOR_CONTROL_MODULE, chance: 0.1, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.SMOKE_GRENADE, chance: 0.1, minQuantity: 1, maxQuantity: 2 },
+      { itemId: ItemId.TEAR_GAS, chance: 0.08, minQuantity: 1, maxQuantity: 2 },
+      { itemId: ItemId.POISON_GRENADE, chance: 0.06, minQuantity: 1, maxQuantity: 2 },
+      { itemId: ItemId.AMMO_ROCKET, chance: 0.06, minQuantity: 1, maxQuantity: 2 },
+      { itemId: ItemId.FLASH_BANG, chance: 0.04, minQuantity: 1, maxQuantity: 2 },
+      { itemId: ItemId.KEVLAR_HELMET, chance: 0.04, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.NIGHT_VISION_GOGGLES, chance: 0.04, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.M249, chance: 0.03, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.GRENADE_LAUNCHER, chance: 0.03, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.C4, chance: 0.02, minQuantity: 1, maxQuantity: 2 },
     ],
+    bulletCanPenetrate: true,
     highlight: true,
     sprites: {
       [MapObjectState.INTACT]: 'ammo-crate-stack-variation-1-closed-south',
@@ -1181,12 +1264,26 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
       { itemId: ItemId.SPAM_CAN, chance: 0.5, minQuantity: 1, maxQuantity: 2 },
       { itemId: ItemId.WATER_BOTTLE, chance: 0.5, minQuantity: 1, maxQuantity: 2 },
       { itemId: ItemId.BANDAGE, chance: 0.5, minQuantity: 1, maxQuantity: 3 },
-      { itemId: ItemId.MED_KIT, chance: 0.15, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.MED_KIT, chance: 0.2, minQuantity: 1, maxQuantity: 1, minDifficulty: Difficulty.HOSTILE },
       { itemId: ItemId.BATTERIES, chance: 0.3, minQuantity: 1, maxQuantity: 2 },
       { itemId: ItemId.MILITARY_MRE, chance: 0.35, minQuantity: 1, maxQuantity: 2 },
       { itemId: ItemId.WAREHOUSE_BADGE, chance: 0.1, minQuantity: 1, maxQuantity: 1 },
       { itemId: ItemId.WOODEN_PLANKS, chance: 0.25, minQuantity: 1, maxQuantity: 2 },
+      { itemId: ItemId.MEDICATION, chance: 0.15, minQuantity: 1, maxQuantity: 2 },
+      { itemId: ItemId.SYRINGE, chance: 0.15, minQuantity: 1, maxQuantity: 1, minDifficulty: Difficulty.DANGEROUS },
+      { itemId: ItemId.MORPHINE, chance: 0.12, minQuantity: 1, maxQuantity: 1, minDifficulty: Difficulty.HOSTILE },
+      { itemId: ItemId.HOSPITAL_BADGE, chance: 0.08, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.SLEEPING_BAG, chance: 0.06, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.SLEEPING_BAG_TAN, chance: 0.06, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.BINOCULARS, chance: 0.05, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.WALKIE_TALKIE, chance: 0.05, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.GAS_MASK, chance: 0.05, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.HIKING_BACKPACK, chance: 0.05, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.TACTICAL_CROCS, chance: 0.02, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.WAREHOUSE_DOOR_KEY, chance: 0.04, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.HOSPITAL_DOOR_KEY, chance: 0.03, minQuantity: 1, maxQuantity: 1 },
     ],
+    bulletCanPenetrate: true,
     highlight: true,
     sprites: {
       [MapObjectState.INTACT]: 'supply-crate-stack-variation-1-closed-south',
@@ -1223,6 +1320,13 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
       { itemId: ItemId.WOODEN_PLANKS, chance: 0.3, minQuantity: 1, maxQuantity: 2 },
       { itemId: ItemId.CIRCUIT_BOARD, chance: 0.25, minQuantity: 1, maxQuantity: 1 },
       { itemId: ItemId.MOTOR_CONTROL_MODULE, chance: 0.1, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.CROWBAR, chance: 0.25, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.LIGHTER, chance: 0.15, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.BRASS_KNUCKLES, chance: 0.08, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.HARD_HAT, chance: 0.08, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.HATCHET, chance: 0.06, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.SHOVEL, chance: 0.05, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.HEADLAMP, chance: 0.05, minQuantity: 1, maxQuantity: 1 },
     ],
     highlight: true,
     sprites: {
@@ -1246,8 +1350,23 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
       { itemId: ItemId.COLA_BOTTLE, chance: 0.3, minQuantity: 1, maxQuantity: 1 },
       { itemId: ItemId.MATCHES, chance: 0.3, minQuantity: 1, maxQuantity: 1 },
       { itemId: ItemId.DUCT_TAPE, chance: 0.2, minQuantity: 1, maxQuantity: 1 },
-      { itemId: ItemId.BANDAGE, chance: 0.3, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.BANDAGE, chance: 0.4, minQuantity: 1, maxQuantity: 2 },
+      { itemId: ItemId.CHOCOLATE, chance: 0.25, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.BONE, chance: 0.15, minQuantity: 1, maxQuantity: 2 },
+      { itemId: ItemId.LIGHTER, chance: 0.1, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.NICOTINE_POUCH, chance: 0.1, minQuantity: 1, maxQuantity: 2 },
+      { itemId: ItemId.BEANIE, chance: 0.06, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.SKI_MASK, chance: 0.05, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.BICYCLE_HELMET, chance: 0.05, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.SCHOOL_BAG, chance: 0.05, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.FRYING_PAN, chance: 0.05, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.WHITE_MONSTER, chance: 0.05, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.WINGBULL_DRINK, chance: 0.05, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.VINYL_RECORD, chance: 0.03, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.JOURNAL, chance: 0.03, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.DOOR_KEY, chance: 0.02, minQuantity: 1, maxQuantity: 1 },
     ],
+    bulletCanPenetrate: true,
     highlight: true,
     sprites: {
       [MapObjectState.INTACT]: 'cardboard-box-pile-closed-south',
@@ -1275,8 +1394,9 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
       { itemId: ItemId.WHISKEY, chance: 0.2, minQuantity: 1, maxQuantity: 1 },
       { itemId: ItemId.VINYL_RECORD, chance: 0.15, minQuantity: 1, maxQuantity: 1 },
       { itemId: ItemId.COMPASS, chance: 0.1, minQuantity: 1, maxQuantity: 1 },
-      { itemId: ItemId.MED_KIT, chance: 0.1, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.MED_KIT, chance: 0.1, minQuantity: 1, maxQuantity: 1, minDifficulty: Difficulty.DANGEROUS },
       { itemId: ItemId.REVOLVER, chance: 0.05, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.DOOR_KEY, chance: 0.1, minQuantity: 1, maxQuantity: 1 },
     ],
     highlight: true,
     sprites: {
@@ -1341,7 +1461,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     lootTable: [
       { itemId: ItemId.AMMO_9MM, chance: 0.5, minQuantity: 8, maxQuantity: 20 },
       { itemId: ItemId.BANDAGE, chance: 0.6, minQuantity: 1, maxQuantity: 3 },
-      { itemId: ItemId.MED_KIT, chance: 0.15, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.MED_KIT, chance: 0.15, minQuantity: 1, maxQuantity: 1, minDifficulty: Difficulty.HOSTILE },
       { itemId: ItemId.BATTERIES, chance: 0.4, minQuantity: 1, maxQuantity: 3 },
       { itemId: ItemId.FLASHLIGHT, chance: 0.15, minQuantity: 1, maxQuantity: 1 },
       { itemId: ItemId.DUCT_TAPE, chance: 0.3, minQuantity: 1, maxQuantity: 2 },

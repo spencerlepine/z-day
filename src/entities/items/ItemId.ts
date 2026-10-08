@@ -113,6 +113,7 @@ export enum ItemId {
   MEDICATION = 'medication',
   MORPHINE = 'morphine',
   SPAM_CAN = 'spamCan',
+  RAW_MEAT = 'rawMeat',
   BEANS = 'beans',
   MILITARY_MRE = 'militaryMre',
   RICE = 'rice',

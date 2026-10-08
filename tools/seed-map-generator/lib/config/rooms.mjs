@@ -49,16 +49,18 @@ const MILITARY_CONTAINERS = Object.fromEntries(
 // `lots` (as in `areaTypes[area].structures.lots`): `'street'`, or a list of sheets — those sheets (`'street'`: every
 // sheet `art` rolls) stand on a street lot, their south front facing a path or way in (`streetSpots`).
 // `yardWalls` (as in `buildings.yardWalls` entries) is the wall of every compound holding a sheet building there.
+// `spawn` ({ maxEnemies?, tier? }, `MapSpawnOverride` in MapSystem.ts) bends the chunk's waves off its `difficulty`:
+// a bigger crowd, or a few enemies from a harder tier. Also on a bunker template or level def; never inherited.
 export const rooms = [
   // The start: a forest with a cabin and a pen, its groves the first thing the player walks round.
-  { name: 'Outskirts West', difficulty: 'nightmare', region: Region.FOREST, area: AreaType.FOREST },
+  { name: 'Outskirts West', difficulty: 'moderate', region: Region.FOREST, area: AreaType.FOREST },
   // Shelled: war-torn concrete blocks and ruins (`CONFIG.buildings.sheets`), set per room (Southern Fields shares FIELD).
   { name: 'Outskirts East', difficulty: 'moderate', region: Region.FOREST, area: AreaType.FIELD, patches: SHELLED_PATCHES, containerTypes: MILITARY_CONTAINERS, rail: true,
     art: { 'buildings-concrete': 1, 'buildings-bunkers': 0.5, 'buildings-blast-bunkers': 0.5, 'buildings-quonsets': 0.7, 'buildings-barracks': 0.5, 'buildings-radio': 0.4, 'buildings-motorpools': 0.5, 'buildings-guardshacks': 0.5, 'buildings-vents': 0.3 },
     plateaus: { count: { min: 2, max: 2 }, ground: [Material.ROCK, Material.ASH] } },
   // The industrial chunks floor some yards in metal grate (catwalk decking over drains) besides concrete.
   { name: 'Industrial Zone', difficulty: 'dangerous', region: Region.DOWNTOWN, area: AreaType.TOWN, floors: INDUSTRIAL_FLOORS, walls: INDUSTRIAL_WALLS, interiorWalls: INDUSTRIAL_INTERIORS,
-    art: { 'buildings-warehouses': 3, 'buildings-autoshops': 1.5, 'building-and-door': 0.5, 'buildings-pumphouses': 0.5 },
+    art: { 'buildings-warehouses': 3, 'buildings-autoshops': 1.5, 'buildings-pumphouses': 0.5 },
     lots: ['buildings-autoshops'],
     plateaus: { ground: [Material.GRAVEL] } },
   // The forest between the start and the swamp: one trail through it, north to south.
@@ -67,11 +69,11 @@ export const rooms = [
   // that keeps the wall-ring pipeline exercised and verified.
   // Main-street storefronts (`CONFIG.buildings.sheets['buildings-shops']`), a small share of the grey template.
   { name: 'Town Center', difficulty: 'dangerous', region: Region.DOWNTOWN, area: AreaType.DESERT,
-    art: { 'buildings-shops': 3, 'building-and-door': 0.5, 'buildings-gunshops': 2, 'buildings-diners': 0.6, 'buildings-police': 1, 'buildings-firestations': 0.5, 'buildings-clinics': 0.5, 'buildings-kiosks': 0.3, 'buildings-gas-canopies': 0.5, 'buildings-motels': 0.5 },
+    art: { 'buildings-shops': 3, 'buildings-gunshops': 2, 'buildings-diners': 0.6, 'buildings-police': 1, 'buildings-firestations': 0.5, 'buildings-clinics': 0.5, 'buildings-kiosks': 0.3, 'buildings-gas-canopies': 0.5, 'buildings-motels': 0.5 },
     // Storefronts along the streets; a compound round one of its buildings is the desert town's sandstone.
     lots: 'street', yardWalls: { materials: { sandstone: 3, concrete: 1 }, damage: 'heavy' } },
   { name: 'Factory Grounds', difficulty: 'hostile', region: Region.DOWNTOWN, area: AreaType.TOWN, floors: INDUSTRIAL_FLOORS, walls: INDUSTRIAL_WALLS, interiorWalls: INDUSTRIAL_INTERIORS, patches: SHELLED_PATCHES, containerTypes: MILITARY_CONTAINERS,
-    art: { 'buildings-concrete': 2, 'building-and-door': 1, 'buildings-bunkers': 1, 'buildings-warehouses': 2, 'buildings-blast-bunkers': 0.5, 'buildings-quonsets': 0.5, 'buildings-pumphouses': 0.5, 'buildings-motorpools': 0.3, 'buildings-guardshacks': 0.5 },
+    art: { 'buildings-concrete': 2, 'buildings-bunkers': 1, 'buildings-warehouses': 2, 'buildings-blast-bunkers': 0.5, 'buildings-quonsets': 0.5, 'buildings-pumphouses': 0.5, 'buildings-motorpools': 0.3, 'buildings-guardshacks': 0.5 },
     plateaus: { count: { min: 2, max: 2 }, ground: [Material.ASH, Material.DIRT] } },
   // The swamp's plateaus are mud (bog) and dead grass. Red barns and greenhouses (`CONFIG.buildings.sheets`), never
   // the grey template; set here, not on AreaType.FIELD, which Outskirts East (shelled, military) shares. One more
@@ -95,7 +97,7 @@ export const rooms = [
     plateaus: { count: { min: 2, max: 2 }, ground: [Material.DEAD_GRASS, Material.GRASS], overgrownChance: 1 } },
   // The far north under the Ridge Mountains, the last chunk on the way from the start: snowed over.
   { name: 'Warehouse District', difficulty: 'dangerous', region: Region.DOWNTOWN, area: AreaType.TOWN, interiorWalls: INDUSTRIAL_INTERIORS, patches: [{ material: Material.SNOW, frequency: 0.04, threshold: 0.6, noiseOffset: 2900 }],
-    art: { 'buildings-warehouses': 4, 'buildings-autoshops': 0.5, 'building-and-door': 1 },
+    art: { 'buildings-warehouses': 4, 'buildings-autoshops': 0.5 },
     lots: ['buildings-autoshops'],
     plateaus: { count: { min: 1, max: 2 }, ground: [Material.SNOW] } },
   // Shelled ruins along the river: its own building count (RIVER has none) and the concrete sheet.

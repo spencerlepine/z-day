@@ -73,6 +73,7 @@ MATERIALS = [
         name='hedge',
         label='Hedge',
         summary='overgrown privet hedge, dark blue-green, clumped leaves; dies back to brown and bare twigs',
+        bullet_can_penetrate=True,
         outline=(22, 30, 26),
         face=dict(kind='leaves', ramp=[(30, 40, 34), (40, 54, 44), (52, 68, 54), (66, 84, 64), (86, 102, 76)]),
         cap=dict(kind='leaves', ramp=[(40, 54, 44), (54, 72, 56), (70, 90, 66), (92, 110, 80)]),

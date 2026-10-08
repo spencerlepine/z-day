@@ -18,6 +18,7 @@ const tilesets = {
   isLiquid: (gid: number) => gid === WATER,
   isDeck: (gid: number) => gid === DECK,
   isBulletPenetrable: () => false,
+  getBulletOutward: () => -1,
   getTileColliders: () => null,
 } as unknown as TilesetSystem;
 

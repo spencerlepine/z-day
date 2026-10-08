@@ -1,7 +1,7 @@
 /**
  * EnemyTypes — type definitions, stats, spawn configuration, and difficulty scaling.
  *
- * Defines the Difficulty enum (used by map chunks), per-difficulty enemy caps and
+ * Re-exports the Difficulty enum (used by map chunks; declared in world/Difficulty.ts), per-difficulty enemy caps and
  * wave timing, and per-enemy-type stat blocks (health, damage, speed, hitbox, etc.).
  * SPAWN_WEIGHTS_BY_DIFFICULTY controls the probability distribution for random enemy selection.
  *
@@ -24,21 +24,13 @@ import {
 import { DeathAnimationKind, type DeathAnimationSet } from '../DeathAnimation';
 import type { EntitySounds } from '../EntitySounds';
 import { ItemId } from '../items/ItemId';
-import { Rarity, type LootTableEntry } from '../items/Rarity';
+import type { LootTableEntry } from '../items/Rarity';
 import type { SprintConfig, StaminaConfig } from '../traits/Stamina';
+import { Difficulty } from '../world/Difficulty';
 import { CHARACTERS, CharacterId, StorySceneId, type DialogSceneDef } from '../world/StoryScenes';
 export type { EntitySounds } from '../EntitySounds';
 export { Rarity, type LootTableEntry } from '../items/Rarity';
-
-/** Danger tier declared per map chunk; drives enemy cap and wave pacing. */
-export enum Difficulty {
-  SAFE = 'safe',
-  MODERATE = 'moderate',
-  DANGEROUS = 'dangerous',
-  HOSTILE = 'hostile',
-  NIGHTMARE = 'nightmare',
-  HELL = 'hell',
-}
+export { Difficulty } from '../world/Difficulty';
 
 /** Ceiling on simultaneously alive enemies per difficulty. SAFE (0) disables spawning. */
 export const MAX_ENEMY_COUNT: Record<Difficulty, number> = {
@@ -50,8 +42,12 @@ export const MAX_ENEMY_COUNT: Record<Difficulty, number> = {
   [Difficulty.HELL]: 99,
 };
 
-/** Indoor rooms allow one enemy per this many tiles, so a small room can't hold the full cap. */
-export const INDOOR_TILES_PER_ENEMY = 30;
+/**
+ * Indoor rooms allow one enemy per this many tiles, so a small room can't hold the full cap — an
+ * 8×8 cellar holds one, a 24×16 hall seven. That cap is also the room's whole spawn budget for a
+ * visit (`EnemySystem.spawnForChunk`), so a room can be cleared rather than refilling forever.
+ */
+export const INDOOR_TILES_PER_ENEMY = 50;
 
 /**
  * Ceiling on live enemies within `SPAWN_RING_TILES.max + NEARBY_MARGIN_TILES` of the player.
@@ -262,6 +258,12 @@ export interface EnemyTypeDef {
   lootTable: LootTableEntry[];
   maxDrops: number;
   /**
+   * Chance (0..1) that a kill rolls its `lootTable` at all. Zombies are for XP, not loot — the
+   * containers are the supply line — so an ordinary type keeps this to a few percent and only a
+   * boss is a guaranteed drop.
+   */
+  dropChance: number;
+  /**
    * Chance (0..1) that one of this type's **melee** strikes opens a bleeding wound on the player —
    * `DebuffType.BLEED`, rolled per landed hit in `EnemySystem.executeAbility`.
    *
@@ -411,6 +413,9 @@ const GENERATED_ZOMBIE_SOUNDS: EntitySounds = {
   idleSoundInterval: [4, 8],
 };
 
+/** What an ordinary zombie can turn out to have had in its pockets — oddities, never gear. */
+const ZOMBIE_POCKET_LOOT: LootTableEntry[] = [ItemId.WHITE_MONSTER, ItemId.VINYL_RECORD, ItemId.NICOTINE_POUCH];
+
 /** A basic walk-up-and-bite zombie from the generator: no abilities, so its melee is `stats`. */
 function generatedZombie(
   folder: string,
@@ -440,8 +445,9 @@ function generatedZombie(
       hitboxOffsetY: GENERATED_ZOMBIE_GROUND_ROW_PX - 14,
     },
     run: { speed: tuning.speed, frameDuration: GENERATED_ZOMBIE_RUN_FRAME_DURATION },
-    lootTable: [Rarity.COMMON],
-    maxDrops: 2,
+    lootTable: ZOMBIE_POCKET_LOOT,
+    maxDrops: 1,
+    dropChance: 0.03,
     biteCausesBleed: tuning.biteCausesBleed,
     deathAnimations: {
       [DeathAnimationKind.DEFAULT]: {
@@ -486,8 +492,9 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
       hitboxOffsetY: 9,
     },
     run: { speed: 0.8, frameDuration: ENEMY_RUN_FRAME_DURATION },
-    lootTable: [Rarity.COMMON],
-    maxDrops: 2,
+    lootTable: ZOMBIE_POCKET_LOOT,
+    maxDrops: 1,
+    dropChance: 0.03,
     // The commonest enemy, so the lowest chance: a bite that bleeds every third swing from the
     // type you meet in packs would leave the player permanently wounded.
     biteCausesBleed: 0.15,
@@ -521,8 +528,9 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
       hitboxOffsetY: 9,
     },
     run: { speed: 0.6, frameDuration: ENEMY_RUN_FRAME_DURATION },
-    lootTable: [Rarity.COMMON, Rarity.RARE],
-    maxDrops: 3,
+    lootTable: ZOMBIE_POCKET_LOOT,
+    maxDrops: 1,
+    dropChance: 0.03,
     // Slow and uncommon, and its melee is only the filler between grenades — so a solid chance
     // on the rare occasion it does land one.
     biteCausesBleed: 0.3,
@@ -586,8 +594,9 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
       idleSoundInterval: [5, 9],
     },
     stats: {
-      health: 500,
-      attack: 99,
+      // The nightmare elite: ~4s against an epic gun (~100/s), and six hits to put a full player down.
+      health: 400,
+      attack: 40,
       speed: 1.2,
       attackRadius: 1.5,
       attackCooldown: 1.0,
@@ -598,8 +607,10 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
       hitboxOffsetY: 9,
     },
     run: { speed: 1.2, frameDuration: ENEMY_RUN_FRAME_DURATION },
-    lootTable: [Rarity.COMMON, Rarity.RARE, Rarity.EPIC, Rarity.LEGENDARY],
-    maxDrops: 5,
+    lootTable: ZOMBIE_POCKET_LOOT,
+    maxDrops: 1,
+    // The hardest ordinary kill, so a better shot at the pocket roll — still never gear.
+    dropChance: 0.15,
     // Tears rather than gnaws: the highest chance of any type, on top of the hardest hit.
     biteCausesBleed: 0.4,
   },
@@ -633,8 +644,9 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
       hitboxOffsetY: 9,
     },
     run: { speed: 3.0, frameDuration: ENEMY_RUN_FRAME_DURATION },
-    lootTable: [Rarity.COMMON, Rarity.RARE],
+    lootTable: ZOMBIE_POCKET_LOOT,
     maxDrops: 1,
+    dropChance: 0.03,
     // A lunging bite connects properly when it connects at all — though this type is `passive`
     // and never attacks today, so the value sits inert until that changes.
     biteCausesBleed: 0.35,
@@ -698,8 +710,10 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
       hitboxOffsetY: 12,
     },
     run: { speed: 0.7, frameDuration: ENEMY_RUN_FRAME_DURATION },
-    lootTable: [Rarity.COMMON, Rarity.RARE, Rarity.EPIC, Rarity.LEGENDARY, Rarity.LEGENDARY],
-    maxDrops: 6,
+    // The one guaranteed drop: a reward for the fight, not a gear roll.
+    lootTable: [ItemId.MED_KIT, ItemId.MILITARY_MRE, ItemId.ANTIDOTE_VIAL, ItemId.VINYL_RECORD],
+    maxDrops: 3,
+    dropChance: 1,
     // No `biteCausesBleed` on purpose. A boss's threat is its abilities, and a 200-damage bleed
     // stacked on a ground smash during a minutes-long fight is not a fight — it is a death
     // sentence for anyone out of bandages. Bleeding is a hazard of the horde, not of the boss.
@@ -840,13 +854,13 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
     'hunchback-zombie',
     'Hunchback',
     'Bent double, long arms dragging — slow, but it takes a beating.',
-    { health: 80, attack: 7, speed: 0.6, awarenessRadius: 3.5, biteCausesBleed: 0.15 },
+    { health: 120, attack: 12, speed: 0.6, awarenessRadius: 3.5, biteCausesBleed: 0.15 },
   ),
   [EnemyType.LURCHER_ZOMBIE]: generatedZombie(
     'lurcher-zombie',
     'Lurcher',
     'A dead soldier listing to one side, head cocked, still walking a patrol.',
-    { health: 60, attack: 6, speed: 0.75, awarenessRadius: 5, biteCausesBleed: 0.15 },
+    { health: 60, attack: 8, speed: 0.75, awarenessRadius: 5, biteCausesBleed: 0.15 },
   ),
   [EnemyType.SWAMP_ZOMBIE]: {
     name: 'Swamp Zombie',
@@ -887,8 +901,9 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
       hitboxOffsetY: GENERATED_ZOMBIE_GROUND_ROW_PX - 10,
     },
     run: { speed: 0, frameDuration: ENEMY_RUN_FRAME_DURATION },
-    lootTable: [Rarity.COMMON],
+    lootTable: ZOMBIE_POCKET_LOOT,
     maxDrops: 1,
+    dropChance: 0.03,
     abilities: [
       {
         kind: AbilityKind.POISON_BALL,
@@ -921,6 +936,19 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
 /**
  * Probability distribution used to pick a type for each spawned enemy, per difficulty tier:
  * harder zones swap the fodder for tougher types. Weights are relative (`rollWeighted` sums them).
+ *
+ * **Combat alignment.** Enemy health is per type, never scaled per area — a tier is harder because
+ * of *which* types it rolls here, so a shambler reads the same everywhere. Each tier is tuned
+ * against the weapon rarity a player reaching it should be holding (damage per second =
+ * `attackStat / attackCooldown`; fists 12):
+ *
+ * | Tier      | Weapon (dps)     | Fodder hp → time to kill | Tank / elite hp   | Hit (vs 250 hp) |
+ * |-----------|------------------|--------------------------|-------------------|-----------------|
+ * | moderate  | common (20-30)   | 40-50 → ~2s              | —                 | 5-6             |
+ * | dangerous | common/rare      | 60 → ~2s                 | —                 | 8               |
+ * | hostile   | rare (45-55)     | 60 → ~1s                 | 120-150 → ~3s     | 12-30           |
+ * | nightmare | epic (95-115)    | 60-120 → ~1s             | Revenant 400 → 4s | 40              |
+ * | boss      | legendary (120+) | —                        | Brute 2000 → 15s  | 25-45           |
  */
 // Boss types are deliberately absent: a boss is placed on a specific tile of a specific map
 // (see MapBoss in MapSystem.ts) and must never turn up in a random wave.

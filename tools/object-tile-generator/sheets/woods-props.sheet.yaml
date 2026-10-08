@@ -15,5 +15,5 @@ objects:
   - {model: ../models/woods-props/rowboat-beached-horizontal.object.yaml}
   - {model: ../models/woods-props/rowboat-flipped-horizontal.object.yaml}
   - {model: ../models/woods-props/rowboat-half-sunk-horizontal.object.yaml}
-  - {model: ../models/woods-props/tarp-lean-to.object.yaml}
-  - {model: ../models/woods-props/tarp-lean-to-ripped.object.yaml}
+  - {model: ../models/woods-props/tarp-lean-to.object.yaml, bullet_can_penetrate: true}
+  - {model: ../models/woods-props/tarp-lean-to-ripped.object.yaml, bullet_can_penetrate: true}

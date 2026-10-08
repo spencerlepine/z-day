@@ -177,6 +177,7 @@ def sheet_json(mat, template, obj_name, obj, pieces, firstgid):
         'size': {'x': 4, 'y': 4 * len(BLOCKS)},
         'firstgid': firstgid,
         'objects': objects,
+        **({'bulletCanPenetrate': True} if mat.get('bullet_can_penetrate') else {}),
     }
 
 

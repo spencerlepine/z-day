@@ -675,7 +675,8 @@
             "height": 6
           }
         }
-      }
+      },
+      "bulletCanPenetrate": true
     },
     "topiary-cone-overgrown": {
       "description": "A yew cone topiary gone shaggy, untrimmed shoots bursting out of its outline, weeds in the planter.",
@@ -734,7 +735,8 @@
             "height": 6
           }
         }
-      }
+      },
+      "bulletCanPenetrate": true
     },
     "topiary-cone-dead": {
       "description": "A dead, browned yew cone topiary, holes through to bare twigs, in a mossy limestone planter.",
@@ -793,7 +795,8 @@
             "height": 6
           }
         }
-      }
+      },
+      "bulletCanPenetrate": true
     },
     "topiary-ball": {
       "description": "A clipped box-ball lollipop topiary on a bare stem in a weathered stone urn.",
@@ -852,7 +855,8 @@
             "height": 5
           }
         }
-      }
+      },
+      "bulletCanPenetrate": true
     },
     "topiary-ball-overgrown": {
       "description": "A lollipop topiary gone shaggy, the ball a ragged mop of shoots, suckers on the stem.",
@@ -911,7 +915,8 @@
             "height": 5
           }
         }
-      }
+      },
+      "bulletCanPenetrate": true
     },
     "topiary-ball-dead": {
       "description": "A dead lollipop topiary, the ball browned and holed to bare twigs, in a weathered stone urn.",
@@ -970,7 +975,8 @@
             "height": 5
           }
         }
-      }
+      },
+      "bulletCanPenetrate": true
     },
     "hedge": {
       "description": "A clipped dark box hedge length, flat-topped and square-shouldered, for lining garden walks.",
@@ -1067,7 +1073,8 @@
             "height": 6
           }
         }
-      }
+      },
+      "bulletCanPenetrate": true
     },
     "hedge-overgrown": {
       "description": "An untrimmed box hedge length, shaggy shoots bulging over its top and shoulders.",
@@ -1164,7 +1171,8 @@
             "height": 6
           }
         }
-      }
+      },
+      "bulletCanPenetrate": true
     },
     "hedge-dead": {
       "description": "A dead, browned box hedge length, gaps through to bare grey stems.",
@@ -1261,7 +1269,8 @@
             "height": 6
           }
         }
-      }
+      },
+      "bulletCanPenetrate": true
     },
     "urn-planter": {
       "description": "A limestone campana urn on a pedestal, full of dead brown bedding plants.",
@@ -1438,7 +1447,8 @@
             "height": 6
           }
         }
-      }
+      },
+      "bulletCanPenetrate": true
     },
     "palm-tub-cracked": {
       "description": "A dead palm in a cracked terracotta tub, a shard broken out and soil spilling, fronds collapsed.",
@@ -1497,7 +1507,8 @@
             "height": 6
           }
         }
-      }
+      },
+      "bulletCanPenetrate": true
     },
     "raised-bed": {
       "description": "A brick-edged raised flower bed with a stone coping, overgrown with weeds and brambles.",
@@ -1626,7 +1637,8 @@
             }
           ]
         }
-      }
+      },
+      "bulletCanPenetrate": true
     },
     "raised-bed-dead": {
       "description": "A brick-edged raised flower bed of dead, flattened straw-brown weeds and grey stalks.",
@@ -1755,7 +1767,8 @@
             }
           ]
         }
-      }
+      },
+      "bulletCanPenetrate": true
     },
     "raised-bed-dug": {
       "description": "A brick-edged raised bed dug over into dark heaps, uprooted weeds tossed aside, a spade left in it.",
@@ -1884,7 +1897,8 @@
             }
           ]
         }
-      }
+      },
+      "bulletCanPenetrate": true
     },
     "rose-arbor": {
       "description": "A black wrought-iron rose arbor arch smothered in a dead climbing rose.",
@@ -2073,7 +2087,8 @@
             }
           ]
         }
-      }
+      },
+      "bulletCanPenetrate": true
     },
     "rose-arbor-collapsed": {
       "description": "A collapsed rose arbor, the east posts snapped and the dead-rose-smothered arch tipped down.",
@@ -2262,7 +2277,8 @@
             }
           ]
         }
-      }
+      },
+      "bulletCanPenetrate": true
     },
     "trellis": {
       "description": "A weathered diamond-lattice trellis panel between two posts, a dead climbing rose knotted through it.",
@@ -2359,7 +2375,8 @@
             "height": 4
           }
         }
-      }
+      },
+      "bulletCanPenetrate": true
     },
     "trellis-fallen": {
       "description": "A trellis panel blown down flat on the ground before its snapped posts, the dead rose canes crushed with it.",
@@ -3236,7 +3253,8 @@
             "height": 6
           }
         }
-      }
+      },
+      "bulletCanPenetrate": true
     },
     "garden-gate-arch": {
       "description": "The garden entrance, brick piers with ball finials, a wrought-iron overthrow with a blank name plate, the gates swung open.",

@@ -20,7 +20,7 @@
  *
  * ### What the keys do, and why a tap is one item
  *
- * **Holding** the transfer key for {@link HOLD_SECONDS} moves the whole stack, with a ring winding
+ * **Holding** the transfer key for {@link HoldTap} moves the whole stack, with a ring winding
  * up over the cell to show it coming; **releasing early** moves a single unit. Both intents are
  * then cheap on one key — splitting off two bandages is two taps, dumping 200 rounds into a stash
  * is one hold — with no modifier and no quantity prompt. Note the press resolves on *release*,
@@ -50,7 +50,6 @@ import { globalStore } from '../../state/globalStore';
 import { SoundSystem } from '../../systems/audio/SoundSystem';
 import {
   CELL_GAP_U,
-  CELL_SIZE_U,
   GRID_COLS,
   type GridCell,
   gridPanelSizeU,
@@ -60,6 +59,7 @@ import {
   VISIBLE_ROWS,
   voidCellHtml,
 } from '../components/ItemGrid';
+import { HoldTap, HOLDING_CELL_CLASS } from '../components/HoldTap';
 import { showWarningPopup } from '../components/Popups';
 import { menuKeyHint, HintSource } from '../MenuKeyHintHUD';
 import { UILayer } from '../Layers';
@@ -72,23 +72,6 @@ enum ChestGrid {
   CHEST = 'chest',
   INVENTORY = 'inventory',
 }
-
-/**
- * Seconds the transfer key must be held for the whole stack to move. Long enough that an ordinary
- * tap can't reach it, short enough that emptying a chest doesn't feel like a chore.
- */
-const HOLD_SECONDS = 0.45;
-
-/**
- * How long the key must be down before the ring appears.
- *
- * **A press is resolved on release, not on the way down** — the whole-stack hold is the expected
- * gesture and the single unit is the fallback, so a tap must not send one item and *then* have the
- * hold send the rest. That means a tap has no visible effect until it ends, and without this delay
- * every tap would flash a sliver of ring on its way past. Short enough that a genuine hold still
- * gets feedback almost immediately.
- */
-const RING_DELAY_SECONDS = 0.12;
 
 /**
  * What each grid is called, above it. Named per `ChestGrid` rather than written into the markup, so
@@ -126,18 +109,7 @@ export class ChestOverlay implements Screen {
   private cursorCol = 0;
   /** Top visible row of the *inventory* grid. The chest is exactly its window tall. */
   private scrollOffset = 0;
-  /** Seconds the transfer key has been held on the current cell, or 0 when it isn't. */
-  private holdElapsed = 0;
-  /**
-   * Set once a hold has fired, and cleared only when the key comes back up — without it the timer
-   * would re-arm on the very next frame and drain a stack one whole-stack transfer at a time.
-   */
-  private holdSpent = false;
-  /**
-   * Whether a press is in flight on the current cell. Distinct from the key simply being down: a
-   * press that started elsewhere (or before the overlay opened) must not resolve as a tap here.
-   */
-  private holdActive = false;
+  private hold = new HoldTap();
 
   constructor(input: Input, soundSystem: SoundSystem) {
     this.input = input;
@@ -169,7 +141,7 @@ export class ChestOverlay implements Screen {
     this.cursorRow = 0;
     this.cursorCol = 0;
     this.scrollOffset = 0;
-    this.resetHold();
+    this.hold.reset();
     if (def.chestSounds?.open) this.soundSystem.play(def.chestSounds.open);
   }
 
@@ -270,7 +242,7 @@ export class ChestOverlay implements Screen {
 
     const moved = this.moveCursor();
     // Moving the cursor abandons a hold in progress: the ring belongs to the cell it started on.
-    if (moved) this.resetHold();
+    if (moved) this.hold.reset();
 
     this.handleTransfer(dt);
     if (this.input.justPressed(Action.CONSUME)) this.takeAll();
@@ -348,39 +320,16 @@ export class ChestOverlay implements Screen {
     if (this.cursorRow < this.scrollOffset) this.scrollOffset = this.cursorRow;
   }
 
-  private resetHold() {
-    this.holdElapsed = 0;
-    this.holdSpent = false;
-    this.holdActive = false;
-  }
-
-  /**
-   * The tap-or-hold transfer on the cursor's cell.
-   *
-   * **Resolved on release.** Holding past {@link HOLD_SECONDS} moves the whole stack the moment the
-   * timer matures; letting go before that moves one unit. Nothing happens on the way down, which is
-   * the point — the alternative sends one item and then the rest, so asking for a stack of five
-   * lands as "one… and four more", and every press has to pay for the possibility of a hold.
-   */
+  /** The tap-or-hold transfer on the cursor's cell; the timing lives in {@link HoldTap}. */
   private handleTransfer(dt: number) {
-    const held = this.input.isActive(Action.ATTACK);
-
-    if (!held) {
-      // The release: a press that never matured into a hold is the single-unit tap.
-      if (this.holdActive && !this.holdSpent) this.transfer(TAP_QUANTITY);
-      this.resetHold();
-      return;
-    }
-
-    if (this.input.justPressed(Action.ATTACK)) this.holdActive = true;
-    if (!this.holdActive || this.holdSpent || !this.cursorSlot()) return;
-
-    this.holdElapsed += dt;
-    if (this.holdElapsed < HOLD_SECONDS) return;
-    // Spent, not reset: the ring stays full until the key comes up, so the transfer reads as
-    // finished rather than as a timer that could run again under the same press.
-    this.holdSpent = true;
-    this.transfer(Infinity);
+    this.hold.update(
+      this.input.isActive(Action.ATTACK),
+      this.input.justPressed(Action.ATTACK),
+      !!this.cursorSlot(),
+      dt,
+      () => this.transfer(TAP_QUANTITY),
+      () => this.transfer(Infinity),
+    );
   }
 
   /**
@@ -525,29 +474,15 @@ export class ChestOverlay implements Screen {
           continue;
         }
         const isCursor = this.grid === grid && row === this.cursorRow && col === this.cursorCol;
-        const ring = isCursor ? this.holdRingHtml() : '';
+        const ring = isCursor ? this.hold.ringHtml() : '';
         html += itemCellHtml(cells[idx].slot, {
           cursor: isCursor,
           overlay: ring,
-          className: ring ? 'chest-cell--holding' : undefined,
+          className: ring ? HOLDING_CELL_CLASS : undefined,
         });
       }
     }
     return html + '</div></div>';
-  }
-
-  /**
-   * The hold indicator: a ring winding up over the cell being drained, drawn *inside* it as a
-   * passenger on the shared cell renderer. It was briefly a sibling placed into the same grid
-   * track, which is what added a phantom row to the panel — a grid lays out what you give it.
-   *
-   * Empty until {@link RING_DELAY_SECONDS}, so a tap doesn't flash one on its way past. A conic
-   * gradient, like the buff countdown rings, so it costs one angle per frame and no canvas.
-   */
-  private holdRingHtml(): string {
-    if (this.holdElapsed < RING_DELAY_SECONDS) return '';
-    const sweep = Math.min(1, this.holdElapsed / HOLD_SECONDS) * 360;
-    return `<div class="chest-hold-ring" style="--sweep:${sweep.toFixed(0)}deg"></div>`;
   }
 
   /**
@@ -602,33 +537,6 @@ export class ChestOverlay implements Screen {
        */
       .chest-section .ui-window__body {
         padding: 0;
-      }
-      /*
-       * Centred inside its cell and inset, so the item under it stays readable while the ring
-       * fills — the ring is a progress report, not a cover. The item is knocked back a little
-       * (below) instead, which reads as "this stack is being moved".
-       */
-      .chest-cell--holding .slot-cell__icon,
-      .chest-cell--holding .slot-cell__rarity {
-        opacity: 0.45;
-      }
-      .chest-hold-ring {
-        position: absolute;
-        top: 50%;
-        left: 50%;
-        transform: translate(-50%, -50%);
-        width: ${uiPx(CELL_SIZE_U - 16)};
-        height: ${uiPx(CELL_SIZE_U - 16)};
-        border-radius: 50%;
-        pointer-events: none;
-        z-index: 5;
-        background-image: conic-gradient(
-          var(--ui-text-accent) 0deg var(--sweep, 0deg),
-          transparent var(--sweep, 0deg) 360deg
-        );
-        /* Hollow: the lit arc is the whole indicator, and a filled disc would hide the icon. */
-        mask: radial-gradient(circle, transparent 58%, #000 60%);
-        -webkit-mask: radial-gradient(circle, transparent 58%, #000 60%);
       }
     `;
     document.head.appendChild(style);

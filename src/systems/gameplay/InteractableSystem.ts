@@ -12,7 +12,8 @@ import { Action, Input, InputMode } from '../../components/Input';
 import { AABB } from '../../components/Physics';
 import { debugRuntime, TILE_SIZE } from '../../constants';
 import { Direction, vectorFromDirection } from '../../entities/Direction';
-import { DestroyedBehavior, INTERACTABLE_DEFS, InteractableDef, InteractAction, MapInteractable } from '../../entities/world/InteractableRegistry';
+import { Difficulty } from '../../entities/world/Difficulty';
+import { DestroyedBehavior, INTERACTABLE_DEFS, InteractableDef, InteractAction, lootEntryRollsOn, MapInteractable } from '../../entities/world/InteractableRegistry';
 import { type TransitionZone, transitionZoneOf } from '../../entities/world/MapTransition';
 import { isCollectible, ITEM_REGISTRY } from '../../entities/items/ItemRegistry';
 
@@ -101,7 +102,7 @@ export class InteractableSystem {
   private itemSystem: ItemSystem;
   private particleSystem: ParticleSystem | null = null;
   private cachedColliders: AABB[] = [];
-  /** The members of `cachedColliders` a strong bullet passes through (fences). Same objects. */
+  /** The members of `cachedColliders` a bullet passes through (fences, bushes). Same objects. */
   private bulletPenetrable = new Set<AABB>();
   private cachedDoors: TransitionZone[] = [];
   /**
@@ -117,6 +118,8 @@ export class InteractableSystem {
   private playerSystem: PlayerSystem | null = null;
   private onDialog: ((pages: string[]) => void) | null = null;
   private onOpenChest: ((mapId: string, chestId: string, def: InteractableDef) => void) | null = null;
+  /** The loaded map's tier, for `lootEntryRollsOn`. */
+  private difficulty = Difficulty.SAFE;
   /** Tracks keyed interactables already auto-processed this proximity visit. */
   private autoInteracted = new Set<string>();
   /**
@@ -319,10 +322,12 @@ export class InteractableSystem {
    * Objects already destroyed-and-removed are skipped entirely.
    *
    * `cameFrom` is the map the player just walked in from: the door back to it is opened first,
-   * so a door opened on one side is never found shut on the other.
+   * so a door opened on one side is never found shut on the other. `difficulty` is the map's tier,
+   * which gates the loot entries that declare a `minDifficulty`.
    */
-  spawnForChunk(mapId: string, interactables: MapInteractable[], cameFrom?: string | null) {
+  spawnForChunk(mapId: string, interactables: MapInteractable[], difficulty: Difficulty | undefined, cameFrom?: string | null) {
     this.clearAll();
+    this.difficulty = difficulty ?? Difficulty.SAFE;
     const store = globalStore.getState();
 
     const doorBack = cameFrom ? interactables.find((it) => it.destination === cameFrom && it.arrival) : undefined;
@@ -396,7 +401,7 @@ export class InteractableSystem {
   }
 
   /**
-   * Whether `box` — one of this frame's dynamic colliders — belongs to an object a strong bullet
+   * Whether `box` — one of this frame's dynamic colliders — belongs to an object a bullet
    * passes through. Identity, not value: `CollisionWorld` merges these very objects.
    */
   isBulletPenetrable(box: AABB): boolean {
@@ -637,7 +642,7 @@ export class InteractableSystem {
   private rollChestContents(def: InteractableDef): (InventorySlot | null)[] {
     const contents: (InventorySlot | null)[] = [];
     for (const loot of def.lootTable ?? []) {
-      if (simRandom() >= loot.chance) continue;
+      if (!lootEntryRollsOn(loot, this.difficulty) || simRandom() >= loot.chance) continue;
       const quantity = Math.floor(simRandom() * (loot.maxQuantity - loot.minQuantity + 1)) + loot.minQuantity;
       contents.push({ itemId: loot.itemId, quantity });
     }
@@ -731,7 +736,7 @@ export class InteractableSystem {
         && def.lootTable && !def.chestSlots) {
       const center = this.objectCenter(entry.instance);
       for (const loot of def.lootTable) {
-        if (simRandom() < loot.chance) {
+        if (lootEntryRollsOn(loot, this.difficulty) && simRandom() < loot.chance) {
           const qty = Math.floor(simRandom() * (loot.maxQuantity - loot.minQuantity + 1)) + loot.minQuantity;
           this.itemSystem.spawnDrop(loot.itemId, qty, center.x, center.y);
         }
@@ -838,7 +843,7 @@ export class InteractableSystem {
 
       // Opened doors become walkable transition zones
       if (entry.state !== MapObjectState.INTACT && entry.instance.destination && def.removesColliderOnDamage) {
-        this.cachedDoors.push({ ...transitionZoneOf(entry.instance, entry.instance.destination), opened: true });
+        this.cachedDoors.push({ ...transitionZoneOf(entry.instance, entry.instance.destination), opened: true, ...(def.wallDoor ? { grace: true } : {}) });
       }
 
       // Skip collider if destroyed+removed

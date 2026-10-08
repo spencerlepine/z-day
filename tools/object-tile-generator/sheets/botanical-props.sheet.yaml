@@ -14,25 +14,25 @@ objects:
   - {model: ../models/botanical-props/fountain-tiered-broken.object.yaml}
   - {model: ../models/botanical-props/birdbath.object.yaml}
   - {model: ../models/botanical-props/birdbath-toppled.object.yaml}
-  - {model: ../models/botanical-props/topiary-cone.object.yaml}
-  - {model: ../models/botanical-props/topiary-cone-overgrown.object.yaml}
-  - {model: ../models/botanical-props/topiary-cone-dead.object.yaml}
-  - {model: ../models/botanical-props/topiary-ball.object.yaml}
-  - {model: ../models/botanical-props/topiary-ball-overgrown.object.yaml}
-  - {model: ../models/botanical-props/topiary-ball-dead.object.yaml}
-  - {model: ../models/botanical-props/hedge.object.yaml}
-  - {model: ../models/botanical-props/hedge-overgrown.object.yaml}
-  - {model: ../models/botanical-props/hedge-dead.object.yaml}
+  - {model: ../models/botanical-props/topiary-cone.object.yaml, bullet_can_penetrate: true}
+  - {model: ../models/botanical-props/topiary-cone-overgrown.object.yaml, bullet_can_penetrate: true}
+  - {model: ../models/botanical-props/topiary-cone-dead.object.yaml, bullet_can_penetrate: true}
+  - {model: ../models/botanical-props/topiary-ball.object.yaml, bullet_can_penetrate: true}
+  - {model: ../models/botanical-props/topiary-ball-overgrown.object.yaml, bullet_can_penetrate: true}
+  - {model: ../models/botanical-props/topiary-ball-dead.object.yaml, bullet_can_penetrate: true}
+  - {model: ../models/botanical-props/hedge.object.yaml, bullet_can_penetrate: true}
+  - {model: ../models/botanical-props/hedge-overgrown.object.yaml, bullet_can_penetrate: true}
+  - {model: ../models/botanical-props/hedge-dead.object.yaml, bullet_can_penetrate: true}
   - {model: ../models/botanical-props/urn-planter.object.yaml}
   - {model: ../models/botanical-props/urn-planter-toppled.object.yaml}
-  - {model: ../models/botanical-props/palm-tub.object.yaml}
-  - {model: ../models/botanical-props/palm-tub-cracked.object.yaml}
-  - {model: ../models/botanical-props/raised-bed.object.yaml}
-  - {model: ../models/botanical-props/raised-bed-dead.object.yaml}
-  - {model: ../models/botanical-props/raised-bed-dug.object.yaml}
-  - {model: ../models/botanical-props/rose-arbor.object.yaml}
-  - {model: ../models/botanical-props/rose-arbor-collapsed.object.yaml}
-  - {model: ../models/botanical-props/trellis.object.yaml}
+  - {model: ../models/botanical-props/palm-tub.object.yaml, bullet_can_penetrate: true}
+  - {model: ../models/botanical-props/palm-tub-cracked.object.yaml, bullet_can_penetrate: true}
+  - {model: ../models/botanical-props/raised-bed.object.yaml, bullet_can_penetrate: true}
+  - {model: ../models/botanical-props/raised-bed-dead.object.yaml, bullet_can_penetrate: true}
+  - {model: ../models/botanical-props/raised-bed-dug.object.yaml, bullet_can_penetrate: true}
+  - {model: ../models/botanical-props/rose-arbor.object.yaml, bullet_can_penetrate: true}
+  - {model: ../models/botanical-props/rose-arbor-collapsed.object.yaml, bullet_can_penetrate: true}
+  - {model: ../models/botanical-props/trellis.object.yaml, bullet_can_penetrate: true}
   - {model: ../models/botanical-props/trellis-fallen.object.yaml}
   - {model: ../models/botanical-props/sundial.object.yaml}
   - {model: ../models/botanical-props/sundial-toppled.object.yaml}
@@ -48,7 +48,7 @@ objects:
   - {model: ../models/botanical-props/wheelbarrow-tipped.object.yaml}
   - {model: ../models/botanical-props/hose-reel.object.yaml}
   - {model: ../models/botanical-props/hose-reel-spilled.object.yaml}
-  - {model: ../models/botanical-props/compost-heap.object.yaml}
+  - {model: ../models/botanical-props/compost-heap.object.yaml, bullet_can_penetrate: true}
   - {model: ../models/botanical-props/garden-gate-arch.object.yaml}
   - {model: ../models/botanical-props/garden-gate-arch-chained.object.yaml}
   - {model: ../models/botanical-props/garden-gate-arch-broken.object.yaml}

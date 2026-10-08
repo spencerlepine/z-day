@@ -88,7 +88,7 @@ const SOUND_CREDITS: SoundCredit[] = [
   { author: 'JustInvoke', license: CreditLicense.CC0, works: ['"Splat"'] },
   { author: 'kevinkace', license: CreditLicense.CC0, works: ['"Barrel Break 1.wav"'] },
   { author: 'kijjaz', license: CreditLicense.CC0, works: ['"bubbles-03.aif"'] },
-  { author: 'Kinoton', license: CreditLicense.CC0, works: ['"Pigeon, Flies Away, Flapping Wings"'] },
+  { author: 'Kinoton', license: CreditLicense.CC0, works: ['"Pigeon, Flies Away, Flapping Wings"', '"Whoosh #1"'] },
   { author: 'korry999', license: CreditLicense.CC0, works: ['"buckle clipping.wav"'] },
   { author: 'kvgarlic', license: CreditLicense.CC0, works: ['"Hot summer woods hawk Deer snort Little Grassy RTR Trail July 2 2025"'] },
   { author: 'kyles', license: CreditLicense.CC0, works: ['"metal crank groan.flac"', '"door metal big heavy close kinda slam thud echo offmic.wav"', '"water sewer trickle stream.flac"'] },

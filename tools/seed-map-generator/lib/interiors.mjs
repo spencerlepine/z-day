@@ -219,6 +219,7 @@ export function placeBunker(cfg, mapId, spawnX, spawnY, isValidSpawn, interactab
             parentId: mapId,
             depth: 1,
             difficulty: cfg.difficulty ?? difficulty,
+            ...(cfg.spawn ? { spawn: cfg.spawn } : {}),
             name: cfg.name,
             material: cfg.material,
             // `network`: the hatch leads straight into a COMPLEX-network (`CONFIG.networks`), its ladder back `exitType`.
@@ -436,7 +437,7 @@ function linkKeepsFloorConnected(open, cut, width, height) {
  */
 export function levelSpec(spec, { def, link, destId }) {
   const base = {
-    id: destId, parentId: spec.id, depth: spec.depth + 1, difficulty: def.difficulty ?? spec.difficulty,
+    id: destId, parentId: spec.id, depth: spec.depth + 1, difficulty: def.difficulty ?? spec.difficulty, ...(def.spawn ? { spawn: def.spawn } : {}),
     name: `${spec.name} — ${def.name ?? link.name}`, globalX: spec.globalX, globalY: spec.globalY,
   };
   const exit = { exitType: def.exitType ?? link.back, ...(def.backZone ? { exitZone: def.backZone } : {}), ...((def.style ?? link.style) ? { exitStyle: def.style ?? link.style } : {}) };
@@ -1071,6 +1072,8 @@ export function generateInteriorRoom(spec, budget) {
     height,
     tileSize: 16,
     difficulty: spec.difficulty,
+    // The map's own wave override (`MapSpawnOverride`) — set per level/bunker, never inherited.
+    ...(spec.spawn ? { spawn: spec.spawn } : {}),
     // The flag that makes this a room rather than a chunk. MapOverlay opens an indoor map in
     // MapView.ROOM and refuses to escalate to WORLD view, and gen-minimap.mjs skips it, so a
     // room never appears as a green square on the world map.

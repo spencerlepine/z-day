@@ -32,7 +32,16 @@ export interface TransitionZone {
    * a threshold or exit, open from the start. Opening one is what discovers it for the map markers.
    */
   opened?: boolean;
+  /** Padded by `DOOR_GRACE` when tested against the player: a wall door, not a hatch, ladder or exit. */
+  grace?: boolean;
 }
+
+/**
+ * How far, in tiles, a wall door's trigger reaches past its tile: to each side (into the wall, which
+ * is static) and below (the side the player approaches from). Not above: nothing walks in from there.
+ * Below stays short of the arrival tile, two down, so landing never re-triggers the door.
+ */
+export const DOOR_GRACE = { side: 0.375, below: 0.5 };
 
 /** The tile rectangle `door` transitions to `destination` from. Doors without a size are one tile. */
 export function transitionZoneOf(door: MapInteractable, destination: string): TransitionZone {
@@ -42,13 +51,14 @@ export function transitionZoneOf(door: MapInteractable, destination: string): Tr
 /** Whether a pixel box (the player's hitbox) overlaps a zone's tiles. Touching edges do not count. */
 export function overlapsZone(
   box: { x: number; y: number; width: number; height: number },
-  zone: Pick<TransitionZone, 'x' | 'y' | 'width' | 'height'>,
+  zone: Pick<TransitionZone, 'x' | 'y' | 'width' | 'height' | 'grace'>,
   tileSize: number,
 ): boolean {
-  const zx = zone.x * tileSize;
+  const g = zone.grace ? DOOR_GRACE : { side: 0, below: 0 };
+  const zx = (zone.x - g.side) * tileSize;
   const zy = zone.y * tileSize;
-  return box.x < zx + zone.width * tileSize && box.x + box.width > zx
-    && box.y < zy + zone.height * tileSize && box.y + box.height > zy;
+  return box.x < zx + (zone.width + 2 * g.side) * tileSize && box.x + box.width > zx
+    && box.y < zy + (zone.height + g.below) * tileSize && box.y + box.height > zy;
 }
 
 /**

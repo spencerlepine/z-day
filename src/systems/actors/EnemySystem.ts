@@ -5,6 +5,8 @@
  *  - Each chunk declares a Difficulty; this selects the enemy types, wave pacing and caps.
  *  - Initial batch spawns on chunk load, then periodic waves top up the enemies *near the player*
  *    (NEARBY_ENEMY_CAP), bounded by a room-wide max — so a big room never leaves the player alone.
+ *    Indoors the waves stop once the room has spawned its cap's worth, so a room can be cleared.
+ *  - A map's `spawn` override replaces the cap and/or the tier its waves roll from.
  *  - Enemies spawn on open tiles in a ring around the player (SPAWN_RING_TILES).
  *
  * AI State Machine (per enemy): spawning → idle ↔ wander ↔ chase → attack → chase
@@ -319,6 +321,8 @@ export class EnemySystem {
   private nextSpawnDelay = 0;
   private currentMaxCount = 0;
   private currentNearbyCap = 0;
+  /** Wave enemies this visit may still spawn — finite indoors, see `spawnForChunk`. */
+  private spawnBudget = 0;
   private currentDifficulty = Difficulty.SAFE;
   private currentWaveConfig: SpawnWaveConfig | null = null;
   private currentChunkRef: MapChunk | null = null;
@@ -496,9 +500,9 @@ export class EnemySystem {
     // Authored placements are likewise content, not part of the wave roll.
     this.spawnPlaced(chunk);
 
-    const diff = chunk.difficulty ?? Difficulty.SAFE;
-    let maxCount = MAX_ENEMY_COUNT[diff] ?? 0;
-    if (maxCount > 0 && chunk.indoor) {
+    const diff = chunk.spawn?.tier ?? chunk.difficulty ?? Difficulty.SAFE;
+    let maxCount = chunk.spawn?.maxEnemies ?? MAX_ENEMY_COUNT[diff] ?? 0;
+    if (maxCount > 0 && chunk.indoor && chunk.spawn?.maxEnemies === undefined) {
       const roomCap = Math.max(1, Math.floor((chunk.width * chunk.height) / INDOOR_TILES_PER_ENEMY));
       maxCount = Math.min(maxCount, roomCap);
     }
@@ -509,9 +513,12 @@ export class EnemySystem {
     this.currentNearbyCap = Math.min(NEARBY_ENEMY_CAP[diff], maxCount);
     this.currentDifficulty = diff;
     this.currentWaveConfig = waveConfig;
+    // A room holds one cap's worth per visit and then stays cleared; outdoors the waves never end.
+    this.spawnBudget = chunk.indoor ? maxCount : Infinity;
 
     if (saved) {
       for (const mob of saved) if (mob.kind === ActorKind.ENEMY) this.reviveEnemy(mob);
+      this.spawnBudget -= this.waveEnemyCount();
     } else {
       this.spawnBatch(chunk, Math.min(waveConfig.initialCount, maxCount));
     }
@@ -570,6 +577,7 @@ export class EnemySystem {
       SPAWN_RING_TILES.max,
     );
     positions.forEach((pos, i) => this.createEnemy(types[i], pos.x, pos.y));
+    this.spawnBudget -= positions.length;
   }
 
   /**
@@ -766,6 +774,7 @@ export class EnemySystem {
     this.currentChunkRef = null;
     this.currentMaxCount = 0;
     this.currentNearbyCap = 0;
+    this.spawnBudget = 0;
   }
 
   getEnemies(): Enemy[] {
@@ -796,7 +805,7 @@ export class EnemySystem {
    * obstacles and rebuilt two arrays every frame to say so.
    */
   update(dt: number) {
-    if (this.currentWaveConfig && this.currentChunkRef
+    if (this.currentWaveConfig && this.currentChunkRef && this.spawnBudget > 0
       && this.waveEnemyCount() < this.currentMaxCount && this.nearbyEnemyCount() < this.currentNearbyCap) {
       this.spawnTimer += dt;
       if (this.spawnTimer >= this.nextSpawnDelay) {
@@ -805,6 +814,7 @@ export class EnemySystem {
         const remaining = Math.min(
           this.currentMaxCount - this.waveEnemyCount(),
           this.currentNearbyCap - this.nearbyEnemyCount(),
+          this.spawnBudget,
         );
         this.spawnBatch(this.currentChunkRef, Math.min(batchSize, remaining));
         this.scheduleNextSpawn();

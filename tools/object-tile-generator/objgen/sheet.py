@@ -162,6 +162,9 @@ def build_sheet(sheet_path, workers=None):
             "footprint": _footprint_doc(boxes),
             "tiles": tdefs,
         }
+        # Game flag: bullets pass through this object's solid tiles (a sheet-wide flag covers all).
+        if e.get("bullet_can_penetrate"):
+            out["objects"][obj.name]["bulletCanPenetrate"] = True
     return out, sheet, images, warnings, tiles, objs, places
 
 

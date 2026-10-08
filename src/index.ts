@@ -562,6 +562,7 @@ async function bootGame() {
   // here rather than an edit at each collision call site.
   collisionWorld.registerColliderProvider('interactables', () => interactableSystem.getColliders());
   collisionWorld.registerColliderProvider('placedObjects', () => placingSystem.getColliders());
+  collisionWorld.registerActorBlockerProvider('transitions', () => interactableSystem.getActorBlockers());
 
   // Actor bodies register the same way, one provider per ActorKind; who blocks whom is the
   // table in entities/actors/ActorCollision.ts, read through `bodiesFor` / `separation`.
@@ -766,6 +767,9 @@ async function bootGame() {
   minimapHud.setMap(gameStore.getState().currentMap, chunk?._void === true);
 
   const inventoryMenu = new InventoryOverlay(input, soundSystem);
+  // Lets the menu draw its weapon row as the live HUD bar, bottom-of-screen, instead of a
+  // second copy of its own — see InventoryOverlay.weaponMenuState.
+  inventoryMenu.setSlotBarHud(hudSlotBar);
   /*
    * Shown and hidden DIRECTLY, never through `pushOverlay`/`popOverlay` — the same rule the pause
    * menu follows (see `ScreenManager.setKeyHintsFor`). Popping an overlay reports the screen now in
@@ -817,9 +821,14 @@ async function bootGame() {
    * `keepStatCard` is the inventory's: it hides everything else but leaves the stat card up, in
    * its values mode — that card, with its numbers, is the inventory's stat readout. Every other
    * call turns values mode back off, so no exit path (Back, pause, quit) can leave it on.
+   *
+   * `keepSlotBar` is the inventory's too: the menu draws its weapon row as this same bar rather
+   * than a copy of its own (see `InventoryOverlay.setSlotBarHud`), so the bar has to stay up and
+   * lifted over the inventory's backdrop instead of hiding like it does for every other overlay.
    */
-  const setGameplayHudHidden = (hidden: boolean, keepStatCard = false) => {
-    hudSlotBar.setVisible(!hidden);
+  const setGameplayHudHidden = (hidden: boolean, keepStatCard = false, keepSlotBar = false) => {
+    hudSlotBar.setVisible(!hidden || keepSlotBar);
+    hudSlotBar.setLifted(hidden && keepSlotBar);
     statHud.setVisible(!hidden || keepStatCard);
     statHud.setShowValues(hidden && keepStatCard);
     minimapHud.setVisible(!hidden);
@@ -1214,9 +1223,11 @@ async function bootGame() {
   // Refused — already complete, or a dialog scene rather than a cutscene (a boss taunt retriggers
   // on proximity and needs no resume). Drop the id so the check doesn't run again every boot.
   if (pendingSceneId && !resumedCutscene) gameStore.getState().setPendingScene(null);
-  const initialCutsceneOpened = resumedCutscene || (chunk?.cutscene
-    ? storyDirector.playCutscene(chunk.cutscene)
-    : false);
+  // TODO: re-enable commentary — intro cutscene disabled temporarily
+  // const initialCutsceneOpened = resumedCutscene || (chunk?.cutscene
+  //   ? storyDirector.playCutscene(chunk.cutscene)
+  //   : false);
+  const initialCutsceneOpened = resumedCutscene;
   // Only when no scene opened — an open one has already stepped the HUD aside, and its close
   // brings it back.
   if (!initialCutsceneOpened) {
@@ -1438,7 +1449,7 @@ async function bootGame() {
       soundSystem.play(INVENTORY_OPEN_SOUND);
       input.setMode(InputMode.INVENTORY);
       inventoryMenu.open();
-      setGameplayHudHidden(true, true);
+      setGameplayHudHidden(true, true, true);
       debugRuntime.log('[DEBUG] screen: gameplay → inventory');
     }
 

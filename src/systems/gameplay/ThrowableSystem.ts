@@ -259,6 +259,8 @@ interface ThrowableEntity {
   shadow: Graphics | null;
   /** The pulsing `BlastWarningRing` where it will go off — a grenade's fuse, a rocket's target. */
   warningRing: Sprite | null;
+  /** `_hideWarningRing` — opts a grenade out of the landing-spot ring. */
+  hideWarningRing: boolean;
   baseScale: number;
   /** A rocket's sideways weave off its line (see `ProjectileFlight`); absent for everything else. */
   wobble?: FlatWobble;
@@ -623,6 +625,7 @@ export class ThrowableSystem {
       debugHitbox: null,
       shadow: null,
       warningRing: null,
+      hideWarningRing: !!meta._hideWarningRing,
       baseScale: 1,
       nativeSprite,
       trail: meta._trailParticle ? { effect: meta._trailParticle, emitter: new DistanceEmitter(TRAIL_SPACING_PX) } : null,
@@ -866,7 +869,7 @@ export class ThrowableSystem {
       case ThrowType.GRENADE:
         e.state = ThrowableState.FUSE;
         e.timer = 0;
-        this.showWarningRing(e, e.x, e.y);
+        if (!e.hideWarningRing) this.showWarningRing(e, e.x, e.y);
         if (debugRuntime.overlayEnabled) this.showDebugRadius(e, e.blastRadius, DEBUG_RADIUS_COLORS.grenadeBlast);
         break;
       case ThrowType.MOLOTOV:

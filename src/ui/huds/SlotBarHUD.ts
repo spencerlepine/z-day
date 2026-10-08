@@ -24,20 +24,26 @@ import type { PlacingSystem } from '../../systems/gameplay/PlacingSystem';
 import { consumeInventoryItem } from '../../systems/gameplay/ItemConsumption';
 import { ItemSystem } from '../../systems/gameplay/ItemSystem';
 import { SoundSystem } from '../../systems/audio/SoundSystem';
+import { injectItemGridStyles } from '../components/ItemGrid';
 import {
   equippedSlotCount,
   injectSlotCellStyles,
+  OFFHAND_SILHOUETTE_SRC,
+  OFFHAND_SLOT_INDEX,
   SLOT_GAP_U,
+  type SlotBarMenuHost,
+  type SlotBarMenuState,
   slotIconHtml,
   slotKeyHtml,
   slotQtyHtml,
   slotRarityHtml,
+  slotSilhouetteHtml,
 } from '../components/SlotCell';
 import { UI_THEME, uiPx } from '../styles/SharedStyles';
 import { UILayer } from '../Layers';
 import { safeAreaRoot } from '../SafeArea';
 
-export class SlotBarHUD {
+export class SlotBarHUD implements SlotBarMenuHost {
   private container: HTMLDivElement;
   private row: HTMLDivElement;
   private slots: HTMLDivElement[] = [];
@@ -62,11 +68,18 @@ export class SlotBarHUD {
    * which is what keeps the first render after boot or a save load silent.
    */
   private lastSlotCounts = new Map<number, { itemId: string; count: number }>();
+  /**
+   * Set while the inventory menu is driving this bar; see `setMenuState`. `update()` clears it the
+   * moment gameplay owns the bar again, so the menu never has to hand it back.
+   */
+  private menuState: SlotBarMenuState | null = null;
 
   constructor(input: Input, soundSystem: SoundSystem) {
     this.input = input;
     this.soundSystem = soundSystem;
     injectSlotCellStyles();
+    // The menu's dim treatment is the grid's — see setMenuState.
+    injectItemGridStyles();
     this.container = document.createElement('div');
     this.container.id = 'hud-slot-bar';
     this.container.innerHTML = `
@@ -82,6 +95,10 @@ export class SlotBarHUD {
           transform: translateX(-50%);
           z-index: ${UILayer.HUD};
           pointer-events: none;
+        }
+        /* Over the inventory's backdrop while it borrows this bar — see setLifted. */
+        #hud-slot-bar.hud-slot-bar--lifted {
+          z-index: ${UILayer.MENU_HUD};
         }
         #hud-slot-bar .hud-slot-row {
           display: flex;
@@ -115,10 +132,10 @@ export class SlotBarHUD {
     this.row.className = 'hud-slot-row';
     this.container.appendChild(this.row);
 
-    for (let i = 0; i < WEAPON_SLOT_COUNT; i++) {
+    // The weapon slots, then the off-hand cell at OFFHAND_SLOT_INDEX.
+    for (let i = 0; i <= OFFHAND_SLOT_INDEX; i++) {
       const slot = document.createElement('div');
       slot.className = 'slot-cell';
-      slot.innerHTML = slotKeyHtml(i + 1);
       this.row.appendChild(slot);
       this.slots.push(slot);
     }
@@ -150,6 +167,8 @@ export class SlotBarHUD {
     }
 
     if (this.input.getMode() !== InputMode.GAMEPLAY) return;
+    // Gameplay owns the bar again — any cursor state the inventory menu borrowed is stale.
+    this.menuState = null;
 
     if (this.input.justPressed(Action.SLOT_LEFT)) {
       gameStore.getState().cycleActiveSlot(-1);
@@ -220,26 +239,45 @@ export class SlotBarHUD {
   }
 
   /**
+   * Lets the inventory menu borrow this bar for its own weapon-row cursor, so there is one slot
+   * bar on screen whichever side is driving it, rather than a second copy inside the menu. Called
+   * once per frame while the menu is open; `update()` hands the bar back the moment gameplay
+   * resumes, so nothing here has to be told when the menu closes.
+   */
+  setMenuState(state: SlotBarMenuState) {
+    this.menuState = state;
+    this.render();
+  }
+
+  /** The DOM element behind slot `index`, so the inventory menu can anchor its tooltip to it. */
+  getSlotElement(index: number): HTMLElement | null {
+    return this.slots[index] ?? null;
+  }
+
+  /**
    * Redraws the slot bar. Guarded by a key built from the rendered state, since this
    * runs every frame and rebuilding the DOM needlessly is wasteful.
    */
   private render() {
     const state = gameStore.getState();
     const { equippedSlots, activeSlotIndex, inventory } = state;
+    const menu = this.menuState;
 
-    const key = activeSlotIndex + '|' + equippedSlots.join(',') + '|' + inventory.map(s => s ? s.itemId + s.quantity : "-").join(',');
+    const menuKey = menu ? `${menu.highlightIndex}|${menu.isDestination}|${menu.dimmed}|${menu.holdRingHtml}` : '-';
+    const key = activeSlotIndex + '|' + equippedSlots.join(',') + '|' + state.equippedOffhand + '|' + inventory.map(s => s ? s.itemId + s.quantity : "-").join(',') + '|' + menuKey;
     if (key === this.lastRenderKey) return;
     this.lastRenderKey = key;
 
     for (let i = 0; i < WEAPON_SLOT_COUNT; i++) {
       const slot = this.slots[i];
       const itemId = equippedSlots[i];
-      slot.className = i === activeSlotIndex ? 'slot-cell slot-cell--lit' : 'slot-cell';
+      const isHighlighted = this.applyCellClass(slot, i, i === activeSlotIndex);
 
       const keySpan = slotKeyHtml(i + 1);
+      const ringHtml = isHighlighted ? (menu?.holdRingHtml ?? '') : '';
 
       if (!itemId) {
-        slot.innerHTML = keySpan;
+        slot.innerHTML = keySpan + ringHtml;
         this.lastSlotCounts.delete(i);
         continue;
       }
@@ -248,7 +286,7 @@ export class SlotBarHUD {
       const invSlot = inventory.find((s) => s?.itemId === itemId);
 
       if (!def || !invSlot) {
-        slot.innerHTML = keySpan;
+        slot.innerHTML = keySpan + ringHtml;
         this.lastSlotCounts.delete(i);
         continue;
       }
@@ -261,8 +299,39 @@ export class SlotBarHUD {
       } else {
         this.lastSlotCounts.delete(i);
       }
+      html += ringHtml;
       slot.innerHTML = html;
     }
+
+    this.renderOffhand(state);
+  }
+
+  /**
+   * The off-hand cell: the worn item's icon, or the off-hand silhouette when it is empty. It has no
+   * key number and is never the active slot, so in gameplay it is never lit.
+   */
+  private renderOffhand(state: ReturnType<typeof gameStore.getState>) {
+    const slot = this.slots[OFFHAND_SLOT_INDEX];
+    const isHighlighted = this.applyCellClass(slot, OFFHAND_SLOT_INDEX, false);
+    const ringHtml = isHighlighted ? (this.menuState?.holdRingHtml ?? '') : '';
+    const itemId = state.equippedOffhand;
+    const def = itemId && state.hasItem(itemId) ? ITEM_REGISTRY[itemId] : undefined;
+    slot.innerHTML = (def ? slotIconHtml(def) + slotRarityHtml(def) : slotSilhouetteHtml(OFFHAND_SILHOUETTE_SRC)) + ringHtml;
+  }
+
+  /**
+   * Sets cell `index`'s classes and returns whether it is lit. The menu's cursor replaces the live
+   * active slot as what gets lit, and only while it is actually on this bar — see SlotBarMenuState.
+   */
+  private applyCellClass(slot: HTMLDivElement, index: number, isActive: boolean): boolean {
+    const menu = this.menuState;
+    const isHighlighted = menu ? menu.highlightIndex === index : isActive;
+    const classes = ['slot-cell'];
+    if (isHighlighted) classes.push('slot-cell--lit');
+    if (isHighlighted && menu?.isDestination) classes.push('destination');
+    if (menu?.dimmed && !isHighlighted) classes.push('dimmed');
+    slot.className = classes.join(' ');
+    return isHighlighted;
   }
 
   /**
@@ -282,6 +351,11 @@ export class SlotBarHUD {
   setVisible(visible: boolean) {
     this.visible = visible;
     this.applyDisplay();
+  }
+
+  /** Lifts the bar over a menu's backdrop while it borrows this bar — see InventoryOverlay. */
+  setLifted(lifted: boolean) {
+    this.container.classList.toggle('hud-slot-bar--lifted', lifted);
   }
 
   private applyDisplay() {

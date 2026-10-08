@@ -250,7 +250,7 @@ export class RodentSystem {
 
   /** Advances every on-screen rodent's AI, movement, and animation. */
   update(dt: number) {
-    const colliders = this.collisionWorld.dynamicColliders;
+    const colliders = this.collisionWorld.actorColliders;
 
     for (const rodent of this.rodents) {
       if (!isNearCamera(rodent, this.camera)) continue;

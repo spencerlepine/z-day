@@ -76,6 +76,7 @@ import { planWorld } from './lib/biome.mjs';
 import { generateInteriorRoom, joinSharedLevels } from './lib/interiors.mjs';
 import { generateRoom } from './lib/room.mjs';
 import { joinSharedNetwork } from './lib/networks.mjs';
+import { dropUnpairedWaysBack } from './lib/stairs.mjs';
 
 // Re-exported so `verify-maps.mjs` and `gen-minimap.mjs` keep importing them from here.
 export { linkCrossesBarrier } from './lib/world-layout.mjs';
@@ -152,6 +153,9 @@ function main() {
     interiorQueue.push(...childSpecs);
     outputs.push(map);
   }
+
+  // A spare join slot nobody claimed is one more way back to its parent: dropped where it is not the stairs' pair.
+  dropUnpairedWaysBack(outputs);
 
   if (interiorBudget.sealed > 0) {
     console.log(`\n${interiorBudget.sealed} building door(s) sealed back into wall — capped by `

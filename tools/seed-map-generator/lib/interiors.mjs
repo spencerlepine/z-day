@@ -20,6 +20,7 @@ import {
 } from './houses.mjs';
 import { generateNetworkRoom } from './networks.mjs';
 import { infectDecor, paintInfectionFloor, placeInfectionObjects } from './infection.mjs';
+import { pairedStair, stairCandidates, stairFootprint, stairShape } from './stairs.mjs';
 
 // Indoor rooms
 //
@@ -360,13 +361,12 @@ function linkSprites(type, style) {
 
 /**
  * A free floor cell for a floor link (trapdoor, hole, stair well, ladder hole) in `zone` (else
- * anywhere): open floor with nothing on it, the arrival cell below it and — for a tall piece
- * (`floorTypes` rows 2, the stair well) — the cell above too; off the passages, two cells from every
- * other link and its arrival; and not cutting the floor in two once it is a transition.
+ * anywhere): open floor with nothing on it under the link and its approach (`floorLinkFootprint`);
+ * off the passages, two cells from every other link and its arrival; and not cutting the floor in two
+ * once it is a transition. Returns the link's near cell.
  */
 export function placeFloorLink(ctx, type, zone, roll, def = null) {
   const { spec, width, height, baseLayer, structureLayer, objectLayer, passages, interactables } = ctx;
-  const rows = CONFIG.interiors.levels.floorTypes[type] ?? 1;
   const house = spec.house ?? null;
   const passage = new Set(passages);
   const open = (x, y) => x > 0 && y > 0 && x < width - 1 && y < height - 1 && baseLayer[y * width + x] !== 0
@@ -374,9 +374,10 @@ export function placeFloorLink(ctx, type, zone, roll, def = null) {
   const near = (x, y, p) => Math.max(Math.abs(x - p.x), Math.abs(y - p.y)) < 2;
   const fits = (x, y, inZone, pinned = false) => {
     if (inZone && house && ![zone].flat().includes(house.zoneGrid[y * width + x])) return false;
-    for (let dy = 1 - rows; dy <= 2; dy++) if (!open(x, y + dy) || (!pinned && passage.has((y + dy) * width + x))) return false;
-    if (interactables.some((it) => near(x, y, it) || (it.arrival && near(x, y, it.arrival)))) return false;
-    return linkKeepsFloorConnected(open, Array.from({ length: rows }, (_, k) => (y - k) * width + x), width, height);
+    const { cells, clear } = floorLinkFootprint(type, x, y);
+    for (const c of clear) if (!open(c.x, c.y) || (!pinned && passage.has(c.y * width + c.x))) return false;
+    if (interactables.some((it) => cells.some((c) => near(c.x, c.y, it)) || (it.arrival && near(x, y, it.arrival)))) return false;
+    return linkKeepsFloorConnected(open, cells.map((c) => c.y * width + c.x), width, height);
   };
   // A level pinned to a spot goes there or nowhere (`pinnedLinkCells`); a stamp's own cells may be passages.
   const pinned = pinnedLinkCells(ctx, def);
@@ -390,6 +391,45 @@ export function placeFloorLink(ctx, type, zone, roll, def = null) {
     if (cells.length) return cells[Math.floor(roll() * cells.length)];
   }
   return null;
+}
+
+/**
+ * A floor link with its near cell on (x, y) — see `stairFootprint`, which floor stairs use. Any other type
+ * covers its `floorTypes` rows up from (x, y), approached from the south: its arrival two cells below.
+ */
+export function floorLinkFootprint(type, x, y) {
+  if (stairShape(type)) return stairFootprint(type, x, y);
+  const rows = CONFIG.interiors.levels.floorTypes[type] ?? 1;
+  const cells = Array.from({ length: rows }, (_, k) => ({ x, y: y - k }));
+  return { cells, clear: [...cells, { x, y: y + 1 }, { x, y: y + 2 }], anchor: { x, y }, arrival: { x, y: y + 2 }, arrivalFacing: Facing.DOWN };
+}
+
+/**
+ * Places a floor link (`placeFloorLink`) of the first of `types` that fits, its cells and approach joining
+ * the passages and its own cells `linkCells`. Returns the type placed, else null. A level's link rolls its
+ * candidates with `levelLinkTypes` and takes the placed one with `placedLevelLink`.
+ */
+export function putFloorLink(ctx, types, zone, roll, def, idCounter, destination, style, linkCells) {
+  for (const type of [types].flat()) {
+    const at = placeFloorLink(ctx, type, zone, roll, def);
+    if (!at) continue;
+    const { cells, clear, anchor, arrival, arrivalFacing } = floorLinkFootprint(type, at.x, at.y);
+    ctx.interactables.push({ ...levelLink(ctx.spec, idCounter, type, anchor.x, anchor.y, destination, style), arrival, arrivalFacing });
+    for (const c of clear) ctx.passages.push(c.y * ctx.width + c.x);
+    for (const c of cells) linkCells.add(c.y * ctx.width + c.x);
+    return type;
+  }
+  return null;
+}
+
+/** The types a level's floor link may be: a stair link's shapes (`link.stairs`, shuffled), else its one type. */
+export function levelLinkTypes(level, roll) {
+  return level.link.stairs ? stairCandidates(level.link.stairs, roll, level.def.stairShapes) : level.link.type;
+}
+
+/** A level's link once `type` is placed: a flight of stairs leads to the paired flight. */
+export function placedLevelLink(level, type) {
+  return stairShape(type) ? { ...level, link: { ...level.link, type, back: pairedStair(type) } } : level;
 }
 
 /**
@@ -812,11 +852,11 @@ function assertRoomConnected(baseLayer, structureLayer, width, height, spawnX, s
   }
 
   // A door SPRITE faces south, so it is used from the tile below it and that is the tile that has to be
-  // reachable. A THRESHOLD has no facing and is walked onto directly, so for one the cell that matters
-  // is its own — and its own cell is floor, which the fill above already walked.
+  // reachable. A THRESHOLD or floor link has no facing and is walked onto directly, so for one the cell
+  // that matters is its own — and its own cell is floor, which the fill above already walked.
   for (const door of interactables) {
     if (!door.destination) continue;
-    const threshold = door.type === CONFIG.interiors.doorwayType;
+    const threshold = door.type === CONFIG.interiors.doorwayType || CONFIG.interiors.levels.floorTypes[door.type] !== undefined;
     const target = threshold ? door.y * width + door.x : (door.y + 1) * width + door.x;
     if (!seen[target]) {
       throw new Error(`${mapId}: ${threshold ? 'threshold' : 'door'} ${door.id} at (${door.x}, `
@@ -937,25 +977,21 @@ export function generateInteriorRoom(spec, budget) {
   const placeFloorLinks = () => {
     const linkRoll = createRng(rngSeed ^ hashString(spec.id) ^ CONFIG.interiors.levels.seedSalt ^ 0xF100);
     const linkCtx = { spec, width, height, baseLayer, structureLayer, objectLayer, overlayLayer, passages, interactables };
-    const put = (type, zone, destination, style, def = null) => {
-      const at = placeFloorLink(linkCtx, type, zone, linkRoll, def);
-      if (!at) return false;
-      interactables.push(levelLink(spec, idCounter, type, at.x, at.y, destination, style));
-      for (let y = at.y + 1 - (CONFIG.interiors.levels.floorTypes[type] ?? 1); y <= at.y + 2; y++) {
-        passages.push(y * width + at.x);
-        if (y <= at.y) linkCells.add(y * width + at.x);
-      }
-      return true;
-    };
+    const put = (types, zone, destination, style, def = null) =>
+      putFloorLink(linkCtx, types, zone, linkRoll, def, idCounter, destination, style, linkCells);
     if (exitOnFloor && !put(exitType, authored?.exitZone, spec.parentId, authored?.exitStyle)) {
       throw new Error(`${spec.id}: no floor cell for its ${exitType} back to ${spec.parentId}`);
     }
-    for (const level of levels) {
-      if (level.link.at === 'floor' && !put(level.link.type, level.def.zone, level.destId, level.def.style ?? level.link.style, level.def)) {
-        // A pinned level whose stamp / pin never got laid is simply absent.
-        if (!level.def.onStamp && !level.def.underLore) console.warn(`  ${spec.id}: WARNING no floor cell for the ${level.def.link} — level skipped`);
-        if (!level.def.shared) budget.remaining++;
-        continue;
+    for (let level of levels) {
+      if (level.link.at === 'floor') {
+        const placed = put(levelLinkTypes(level, linkRoll), level.def.zone, level.destId, level.def.style ?? level.link.style, level.def);
+        if (!placed) {
+          // A pinned level whose stamp / pin never got laid is simply absent.
+          if (!level.def.onStamp && !level.def.underLore) console.warn(`  ${spec.id}: WARNING no floor cell for the ${level.def.link} — level skipped`);
+          if (!level.def.shared) budget.remaining++;
+          continue;
+        }
+        level = placedLevelLink(level, placed);
       }
       childSpecs.push(levelSpec(spec, level));
       console.log(`  ${spec.id}: ${level.def.link} -> ${level.destId} (${level.def.template ?? level.def.kind})`);

@@ -547,7 +547,7 @@ export class DogSystem {
    * had to pass an identical copy to both AI systems.
    */
   update(dt: number) {
-    const colliders = this.collisionWorld.dynamicColliders as AABB[];
+    const colliders = this.collisionWorld.actorColliders as AABB[];
     this.removeWildDogsLeavingMap();
 
     for (const dog of this.dogs) {

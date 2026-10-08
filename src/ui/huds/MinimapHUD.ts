@@ -79,6 +79,12 @@ const MINIMAP_RADAR_RANGE_TILES = 18;
 /** Seconds per blip re-sample. */
 const MINIMAP_RADAR_SWEEP_INTERVAL = 2;
 
+/** Radar mode is on only while the radar is worn in the off-hand slot (and still carried). */
+function radarEquipped(): boolean {
+  const state = gameStore.getState();
+  return state.equippedOffhand === ItemId.RADAR && state.hasItem(ItemId.RADAR);
+}
+
 /** The bezel's thickness: the map screen sits this far in from the HUD's outer edge. */
 const BEZEL_ART = MAP_FRAME_COMPACT_INSET_ART;
 
@@ -388,8 +394,8 @@ ${bunkerBevelCss('#hud-minimap .minimap-radar-icon', { chamfer: 2, frame: 1, pos
       this.applyDisplay();
     }
 
-    // Diffed: the only reason to touch the radar badge and blips is the instant it's found.
-    const unlocked = gameStore.getState().hasCollected(ItemId.RADAR);
+    // Diffed: the only reason to touch the radar badge and blips is the instant it's equipped or taken off.
+    const unlocked = radarEquipped();
     if (unlocked !== this.radarUnlocked) {
       this.radarUnlocked = unlocked;
       this.applyRadarMode();
@@ -478,7 +484,7 @@ ${bunkerBevelCss('#hud-minimap .minimap-radar-icon', { chamfer: 2, frame: 1, pos
   setVisible(visible: boolean) {
     this.wantVisible = visible;
     // Re-read here as well as in `update`, so the frame the HUD comes up is already laid out.
-    this.radarUnlocked = gameStore.getState().hasCollected(ItemId.RADAR);
+    this.radarUnlocked = radarEquipped();
     this.applyRadarMode();
     this.applyDisplay();
   }

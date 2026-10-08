@@ -32,14 +32,14 @@ describe('the fresh game a script-driven run starts', () => {
   // contract's empty start — a script-driven run doesn't need a separate state constructor.
   const episode = freshDefaultState();
 
-  it('has an empty inventory, no weapons, no gear and no collectibles', () => {
+  it('has an empty inventory, no weapons and no gear', () => {
     expect(episode.inventory.filter((slot) => slot !== null)).toEqual([]);
     expect(episode.equippedSlots.every((slot) => slot === null)).toBe(true);
     expect(episode.equippedHeadgear).toBeNull();
     expect(episode.equippedArmor).toBeNull();
     expect(episode.equippedShoes).toBeNull();
     expect(episode.equippedBackpack).toBeNull();
-    expect(episode.collectedItems).toEqual({});
+    expect(episode.equippedOffhand).toBeNull();
   });
 });
 

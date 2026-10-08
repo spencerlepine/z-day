@@ -139,7 +139,7 @@ export const bunkerTemplates = {
   // A farm's storm cellar (tornado country): the same bones, hatch-entered. `hatchType` overrides
   // `bunkerHatchType`; `floorSet` lays its floor from `CONFIG.floorSets` as one `floor` zone.
   'storm-cellar': {
-    material: 'shored-earth', width: 8, height: 8, northDepth: 0, exitType: 'cellar_ladder',
+    material: 'shored-earth', width: 8, height: 8, northDepth: 0, exitType: 'stairs_up',
     hatchType: 'cellar_hatch', floorSet: 'cellar',
     lore: [{ decor: 'emergency_poster', x: 4 }, { decor: 'shelter_sign', x: 6 }],
     // Sitting out the storm (sheets/cellar-props): benches along the north and both side walls, the
@@ -363,7 +363,7 @@ export const bunkerTemplates = {
   },
   // A farm's root cellar (also the cabin cellar): the storm cellar's bones and hatch, lined with food stores.
   'root-cellar': {
-    material: 'shored-earth', width: 8, height: 8, northDepth: 0, exitType: 'cellar_ladder',
+    material: 'shored-earth', width: 8, height: 8, northDepth: 0, exitType: 'stairs_up',
     hatchType: 'cellar_hatch', floorSet: 'cellar',
     lore: [{ decor: 'root_tendrils', x: 4 }, { decor: 'root_tendrils_hanging', x: 6 }],
     // The food stash (sheets/cellar-props): preserve-jar shelves along the north and both side walls,

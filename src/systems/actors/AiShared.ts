@@ -201,7 +201,7 @@ export function moveWithCollision(
   bodies?: readonly AABB[],
 ) {
   const box: AABB = { x: agent.x, y: agent.y, width: agent.hitboxW, height: agent.hitboxH };
-  const resolved = collisionWorld.resolve(box, { x: vx, y: vy }, buf, bodies);
+  const resolved = collisionWorld.resolve(box, { x: vx, y: vy }, buf, bodies, true);
   agent.x += resolved.x;
   agent.y += resolved.y;
 }
@@ -311,6 +311,9 @@ export function canSteerDirect(
   bodies?: readonly AABB[],
 ): boolean {
   if (!collisionWorld.isSegmentClear(agent.centerX, agent.centerY, toX, toY)) return false;
+  for (const blocker of collisionWorld.actorBlockers) {
+    if (Physics.segmentIntersects(agent.centerX, agent.centerY, toX, toY, blocker)) return false;
+  }
   if (bodies) {
     for (const body of bodies) {
       if (Physics.segmentIntersects(agent.centerX, agent.centerY, toX, toY, body)) return false;
@@ -409,7 +412,7 @@ export function separateFromBodies(
   const push = world.separation(kind, agent, box, scratch.push);
   if (push.x === 0 && push.y === 0) return;
   const hard = world.bodiesFor(kind, agent, scratch.hard);
-  const moved = world.resolve(box, push, buf, hard);
+  const moved = world.resolve(box, push, buf, hard, true);
   agent.x += moved.x;
   agent.y += moved.y;
 }

@@ -183,9 +183,9 @@ export const houseUpstairsInteriors = {
   floorSet: 'house-upstairs',
   furnitureSet: 'house-upstairs',
   // The banister round the stair well (west / east of it, `_top` beside its upper cell, across its head),
-  // snapped when ransacked; a mat at its top step.
+  // snapped when ransacked; a mat at its top step. Drawn for the north-facing flight of 2 only.
   linkDecals: {
-    stairs_down: [
+    stairs_down_n2: [
       { dx: -1, dy: 0, sheet: 'stair-floor-decals', kind: { default: { stairwell_rail_west: 1 }, ransacked: { stairwell_rail_west: 0.55, stairwell_rail_west_broken: 0.45 } } },
       { dx: 1, dy: 0, sheet: 'stair-floor-decals', kind: { default: { stairwell_rail_east: 1 }, ransacked: { stairwell_rail_east: 0.55, stairwell_rail_east_broken: 0.45 } } },
       { dx: -1, dy: -1, sheet: 'stair-floor-decals', kind: { default: { stairwell_rail_west_top: 1 }, ransacked: { stairwell_rail_west_top: 0.6, stairwell_rail_west_broken: 0.4 } } },

@@ -35,6 +35,21 @@ Non-launch-blocking art redraws, moved from TASK-TODO.md.
 - **Needs design doc:** no
 - **Open questions:** Effort, model and design-doc fields filled from my recommendation (you only said "medium"); confirm. Exact problem with the current stairs art not specified.
 
+### Model the floor stair shapes (replace placeholders) [STATUS: TODO]
+- **Description:** The floor stairs (`stairs_<down|up>_<facing><length>`, `stairDefs` in InteractableRegistry.ts) come in 16 shapes. Only `stairs-down-n2` has art (it reuses `stairs-down` from the vertical-links atlas). The other 15 draw the placeholder icon in every cell, from `src/assets/sprites/tiles/objects/interactable/stairs-placeholder.png`, written by `tools/object-tile-generator/placeholders/stairs-placeholder.py`. Model each one in `models/vertical-links/` and add it to `sheets/vertical-links.sheet.yaml` under the same frame name. Then delete it from the placeholder script's `SHAPES` and rerun the script. Facing is the way the player walks onto the flight. A down flight sinks away in that direction; an up flight rises. Frame sizes: length 1 = 16x16; length 2 = 16x32 (n/s) or 32x16 (e/w). Every frame has `solid: []`. Do this together with "Redraw stairs up/down sprites" so all the stairs share one look.
+  - Down, length 1: `stairs-down-n1`, `stairs-down-s1`, `stairs-down-e1`, `stairs-down-w1`
+  - Down, length 2: `stairs-down-s2`, `stairs-down-e2`, `stairs-down-w2`
+  - Up, length 1: `stairs-up-n1`, `stairs-up-s1`, `stairs-up-e1`, `stairs-up-w1`
+  - Up, length 2: `stairs-up-n2`, `stairs-up-s2`, `stairs-up-e2`, `stairs-up-w2`
+- **Effort:** M
+- **Parallelizable:** yes
+- **Model:** smart
+- **Type:** art/sprite pipeline
+- **Needs design doc:** no
+- **Styles (decided):** every shape in every style, i.e. 45 more frames on top of the 15 above. For each of `stone`, `concrete` and `steel`, add all 15 shapes as `stairs-<down|up>-<facing><length>-<style>` (e.g. `stairs-up-e2-steel`), matching the existing `stairs-down-stone` naming. Map each one in `CONFIG.interiors.levels.styles` (tools/seed-map-generator `lib/config/interiors.mjs`) under its type, e.g. `stairs_up_e2: 'stairs-up-e2-steel'`. Today each style maps only `stairs_down_n2`.
+- **Mirroring (decided):** each east frame can be a horizontally flipped copy of its west frame (and the reverse), so only one of each e/w pair needs modelling. North and south can NOT be flipped: the 3/4 view makes them different drawings, so model both.
+- **Open questions:** None.
+
 ### Replace boilerplate gray door interactable sprite [STATUS: TODO]
 - **Description:** The generic door interactable (indoor/overworld) still uses a boilerplate gray door sprite. Replace it with themed door variants (wood, steel, etc.). The agent should propose mockups and I pick before anything ships. Sibling task covers the wall-decor doors in interior-wall-generator.
 - **Effort:** M

@@ -853,7 +853,7 @@ export class EnemySystem {
     const playerCY = player.centerY;
     // Dynamic obstacles only. Static tile colliders are broadphase-queried per enemy
     // inside moveWithCollision rather than handed over as one ~600-entry list.
-    const colliders = this.collisionWorld.dynamicColliders as AABB[];
+    const colliders = this.collisionWorld.actorColliders as AABB[];
 
     for (let i = this.enemies.length - 1; i >= 0; i--) {
       const enemy = this.enemies[i];

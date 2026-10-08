@@ -33,7 +33,7 @@ import { DEBUG_MODE, GAME_VERSION } from '../constants';
 import { MAX_TAMED_DOGS } from '../entities/actors/DogTypes';
 import { type BuffRecord, playerBuffs } from '../entities/traits/Buffs';
 import { type DebuffRecord, playerDebuffs } from '../entities/traits/Debuffs';
-import { EquipType, getItemCutscene, getStatMultiplier, isCollectible, ITEM_REGISTRY, ItemId, NEUTRAL_MULTIPLIER, Rarity, StatMultiplier } from '../entities/items/ItemRegistry';
+import { EquipType, getItemCutscene, getStatMultiplier, ITEM_REGISTRY, ItemId, NEUTRAL_MULTIPLIER, Rarity, StatMultiplier } from '../entities/items/ItemRegistry';
 import type { StorySceneId } from '../entities/world/StoryScenes';
 import type { EnemyType } from '../entities/actors/EnemyTypes';
 import { CATEGORY_SORT_ORDER, ItemCategory } from '../entities/items/ItemCategory';
@@ -182,7 +182,7 @@ function isSlotBarItem(itemId: string): boolean {
   const def = ITEM_REGISTRY[itemId];
   if (!def) return false;
   const meta = def.metadata;
-  if (meta?._equipType) return false;
+  if (meta?._equipType || meta?._offhand) return false;
   return def.consumable
     || meta?.attackStat !== undefined
     || meta?._throwType !== undefined
@@ -194,46 +194,25 @@ function isSlotBarItem(itemId: string): boolean {
 // Applied only when DEBUG_MODE is true; a fresh game otherwise starts truly empty, so AI
 // training (which always runs with DEBUG_MODE off) and human play share one default.
 /**
- * DEV TESTING: a full stack of **every** non-collectible item, so all art, every stat card and
- * each rarity outline is visible in the inventory without scavenging for it first.
+ * DEV TESTING: a full stack of **every** item, so all art, every stat card and each rarity
+ * outline is visible in the inventory — and every collectible-gated feature (the minimap's radar
+ * mode, the MAP and JOURNAL tabs, all four locked door types) is reachable — without scavenging.
  *
- * Derived from the registry rather than listed by hand, for the same reason
- * `DEV_INITIAL_COLLECTED` is: the hand-written list drifted badly, sitting at 44 of the 88
- * items while art was added for the rest, so the newest sprites were the ones a play test
- * could not see. A new item now appears here the moment it is declared.
- *
- * **Collectibles are excluded** — a collectible never occupies an inventory slot, and starts in
- * `DEV_INITIAL_COLLECTED` below instead.
+ * Derived from the registry rather than listed by hand: the hand-written list drifted badly,
+ * sitting at 44 of the 88 items while art was added for the rest, so the newest sprites were the
+ * ones a play test could not see. A new item now appears here the moment it is declared.
  *
  * This deliberately exceeds `BASE_INVENTORY_SLOTS`: the dev start wears the Assault Pack
- * (`equippedBackpack` in `freshDefaultState`), so capacity is 128 against 88 entries. Dropping
+ * (`equippedBackpack` in `freshDefaultState`), so capacity is 128 against every item. Dropping
  * that pack from the defaults would need this trimmed to 10.
  */
 const DEV_INITIAL_INVENTORY: InventorySlot[] = [
   ...Object.keys(ITEM_REGISTRY)
-    .filter((id) => !isCollectible(id))
     .map((id) => ({ itemId: id, quantity: ITEM_REGISTRY[id].maxStack })),
   // DEV TESTING: a deliberate second .556 stack, to eyeball that spending from one stack
   // leaves the other untouched and doesn't slide it into the emptied cell.
   { itemId: ItemId.AMMO_556, quantity: 30 },
 ];
-
-/**
- * DEV TESTING: the collectibles a fresh game already counts as found.
- *
- * The counterpart of `DEV_INITIAL_INVENTORY` for progression items — "one of each", so every
- * gated feature (the minimap's radar mode, the MAP and JOURNAL tabs, all four locked door types) is
- * reachable without hunting the world first. Derived from the registry flag rather than listed
- * by hand, so an eighth collectible is unlocked here the moment it is declared.
- *
- * **Empty this to play the actual progression.** Nothing else reads it, and every gate already
- * tolerates the field being absent, so `{}` is a valid and fully-locked start.
- */
-const DEV_INITIAL_COLLECTED: Record<string, boolean> = Object.fromEntries(
-  Object.keys(ITEM_REGISTRY)
-    .filter((id) => isCollectible(id))
-    .map((id) => [id, true]),
-);
 
 // Padded/truncated to WEAPON_SLOT_COUNT, so this list doesn't have to be re-edited when
 // the slot count changes.
@@ -273,6 +252,7 @@ export function freshDefaultState() {
     equippedArmor: null as string | null,
     equippedShoes: (DEBUG_MODE ? ItemId.TACTICAL_CROCS : null) as string | null,
     equippedBackpack: (DEBUG_MODE ? ItemId.ASSAULT_PACK : null) as string | null,
+    equippedOffhand: (DEBUG_MODE ? ItemId.RADAR : null) as string | null,
     lastSaveTimestamp: null as number | null,
     createdTimestamp: null as number | null,
     visitedLocations: {} as Record<string, boolean>,
@@ -283,7 +263,6 @@ export function freshDefaultState() {
     activeBuffs: [] as BuffRecord[],
     activeDebuffs: [] as DebuffRecord[],
     completedScenes: {} as Record<string, boolean>,
-    collectedItems: (DEBUG_MODE ? { ...DEV_INITIAL_COLLECTED } : {}) as Record<string, boolean>,
     pendingSceneId: null as string | null,
   };
 }
@@ -361,6 +340,11 @@ export interface GameState {
   /** Footwear (`EquipType.BOOTS`) — its own gear slot, stacking with the armor slot. */
   equippedShoes: string | null;
   equippedBackpack: string | null;
+  /**
+   * The slot bar's off-hand slot — only `_offhand` items go here. Separate from `equippedSlots`,
+   * so it is never the active slot and slot cycling never lands on it.
+   */
+  equippedOffhand: string | null;
   lastSaveTimestamp: number | null;
   /** When this save was first written; absent in a save older than the field, so readers fall back to `lastSaveTimestamp`. */
   createdTimestamp: number | null;
@@ -427,19 +411,6 @@ export interface GameState {
    */
   completedScenes: Record<string, boolean>;
   /**
-   * Progression collectibles the player has found, keyed by `ItemId` — see
-   * `ItemMetadata._collectible`. Sparse like `completedScenes`: absence means "not found".
-   *
-   * **This is where an unlock lives, and deliberately not the inventory.** A collectible has no
-   * slot, no stack and no drop, so a gate that read `hasItem` could be undone by a full bag or a
-   * chest deposit; reading a flag here cannot. Written once per collectible, by `collectItem`.
-   *
-   * Every read goes through `hasCollected` because the field is **absent in an older save** —
-   * there is no persist `version` and no `migrate` (see the store docblock), so tolerating
-   * `undefined` is the migration.
-   */
-  collectedItems: Record<string, boolean>;
-  /**
    * The scene currently on screen, or null. Persisted purely so a refresh mid-cutscene resumes
    * it: an interrupted scene is *not* in `completedScenes` (that only records reaching the end
    * or skipping), so without this a collectible's one-time reward could be lost to a reload.
@@ -484,6 +455,8 @@ export interface GameState {
   unequipShoes: () => void;
   equipBackpack: (itemId: string) => boolean;
   unequipBackpack: () => InventorySlot[] | null;
+  equipOffhand: (itemId: string) => void;
+  unequipOffhand: () => void;
   evictInventoryOverflow: () => InventorySlot[];
   moveItemToEnd: (itemId: string) => void;
   sortInventory: () => void;
@@ -524,13 +497,6 @@ export interface GameState {
   markSceneComplete: (sceneId: string) => void;
   isSceneComplete: (sceneId: string) => boolean;
   setPendingScene: (sceneId: string | null) => void;
-  /**
-   * Records a collectible as found. Idempotent, and returns whether this call was the *first*
-   * time — which is what the caller uses to decide whether to play the unlock cutscene, so a
-   * second copy of the same item is silently free.
-   */
-  collectItem: (itemId: string) => boolean;
-  hasCollected: (itemId: string) => boolean;
   tameDog: (dog: DogSave) => boolean;
   removeDog: (id: string) => void;
   getTamedDogs: () => DogSave[];
@@ -617,24 +583,10 @@ export const gameStore = createStore<GameState>()(
       };
 
       /**
-       * The whole of what finding a collectible does: record it, and — only the first time —
-       * announce it. One helper so both transfer paths into the inventory behave identically,
-       * and so "what happens when you find one" is a single place to extend.
-       */
-      const collectCollectible = (itemId: string) => {
-        if (!get().collectItem(itemId)) return;
-        announceFound(itemId);
-      };
-
-      /**
        * Plays this item's find-it cutscene, if it declares one. Called from every path that puts
        * an item in the player's hands, and safe to call from all of them: `StoryDirector` refuses
        * a scene already in `completedScenes`, so the "once, ever" rule is not this function's job
        * and a second Desert Eagle announces nothing.
-       *
-       * Unlike `collectCollectible` it records no flag of its own — a weapon is an ordinary item
-       * that happens to have a ceremony, and giving it a second bookkeeping field would be a
-       * `collectedItems` entry for something that lives in the bag.
        */
       const announceFound = (itemId: string) => {
         const sceneId = getItemCutscene(itemId);
@@ -657,16 +609,6 @@ export const gameStore = createStore<GameState>()(
       addToInventory: (itemId, quantity = 1) => {
         const def = ITEM_REGISTRY[itemId];
         if (!def) return false;
-
-        // A collectible is redirected here rather than at each pickup site, because *this* is what
-        // "acquiring an item" means to every caller — the ground pickup, a chest transfer and
-        // taking a placed object back all reach it. Reporting success is what makes the pickup
-        // read normally: the ground item is removed, the sound plays, the bag is untouched.
-        // Quantity is dropped on purpose; a collectible has no count.
-        if (isCollectible(itemId)) {
-          collectCollectible(itemId);
-          return true;
-        }
 
         const state = get();
         const inv = [...state.inventory];
@@ -786,6 +728,9 @@ export const gameStore = createStore<GameState>()(
         if (state.equippedShoes && ITEM_REGISTRY[state.equippedShoes]?.droppable) {
           updates.equippedShoes = null;
         }
+        if (state.equippedOffhand && ITEM_REGISTRY[state.equippedOffhand]?.droppable) {
+          updates.equippedOffhand = null;
+        }
         set(updates);
         // Losing gear can lower the HP ceiling; recompute from whatever is still worn.
         reclampHealthToGear();
@@ -800,6 +745,7 @@ export const gameStore = createStore<GameState>()(
           equippedArmor: defaults.equippedArmor,
           equippedShoes: defaults.equippedShoes,
           equippedBackpack: defaults.equippedBackpack,
+          equippedOffhand: defaults.equippedOffhand,
           maxHealth: defaults.maxHealth,
         });
       },
@@ -946,6 +892,16 @@ export const gameStore = createStore<GameState>()(
         if (!state.equippedBackpack) return null;
         set({ equippedBackpack: null });
         return get().evictInventoryOverflow();
+      },
+
+      equipOffhand: (itemId) => {
+        if (!ITEM_REGISTRY[itemId]?.metadata?._offhand) return;
+        set({ equippedOffhand: itemId });
+      },
+
+      unequipOffhand: () => {
+        if (!get().equippedOffhand) return;
+        set({ equippedOffhand: null });
       },
 
       /**
@@ -1237,20 +1193,6 @@ export const gameStore = createStore<GameState>()(
 
         const move = Math.min(quantity, source.quantity);
 
-        // A chest may *hold* a collectible; taking one out of it doesn't fill a slot. So the grid
-        // is left alone and the chest cell drains as normal — the transfer still "moved" what the
-        // caller asked for, which is what keeps the overlay's warning for a genuinely failed
-        // transfer meaningful.
-        if (isCollectible(source.itemId)) {
-          const nextChest = [...chest];
-          const left = source.quantity - move;
-          nextChest[index] = left > 0 ? { ...source, quantity: left } : null;
-          world.setChestContents(mapId, chestId, nextChest);
-          collectCollectible(source.itemId);
-          reportChestTake(mapId, chestId, source.itemId, move);
-          return move;
-        }
-
         const { grid: inventory, placed } = placeIntoGrid(
           state.inventory, state.getInventoryCapacity(), source.itemId, move,
         );
@@ -1315,15 +1257,6 @@ export const gameStore = createStore<GameState>()(
       isSceneComplete: (sceneId) => get().completedScenes[sceneId] === true,
 
       setPendingScene: (sceneId) => set({ pendingSceneId: sceneId }),
-
-      collectItem: (itemId) => {
-        if (get().collectedItems?.[itemId] === true) return false;
-        set({ collectedItems: { ...get().collectedItems, [itemId]: true } });
-        return true;
-      },
-
-      // Optional-chained against an older save, which hydrates with the field missing entirely.
-      hasCollected: (itemId) => get().collectedItems?.[itemId] === true,
 
       setMasterVolume: (v) => set({ masterVolume: Math.min(1.0, Math.max(0, v)) }),
       setMusicEnabled: (v) => set({ musicEnabled: !!v }),

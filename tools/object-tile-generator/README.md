@@ -423,4 +423,5 @@ palettes/      objects.yaml, the shared colours
 models/<kind>/ one .object.yaml per object
 sheets/        one .sheet.yaml per game sheet
 output/        previews (git-ignored); the sheets themselves are written into src/assets
+placeholders/  stand-in atlases for objects not modelled yet (stairs-placeholder.py: the floor stair shapes)
 ```

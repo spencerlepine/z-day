@@ -17,8 +17,9 @@
  * equip — is each surface's call; they opt in by adding `slot-cell--lit` and their own classes beside `slot-cell`.
  */
 import { ITEM_REGISTRY, Rarity, type ItemDef } from '../../entities/items/ItemRegistry';
-import type { gameStore } from '../../state/gameStore';
+import { type gameStore, WEAPON_SLOT_COUNT } from '../../state/gameStore';
 import { spriteIconHtml } from '../../systems/render/SpriteAtlas';
+import { resolveAssetPath } from '../../utils/assetPath';
 import { artPx, BUNKER_TEXTURE, bunkerBevelCss, injectBunkerStyles, steppedCorners } from '../styles/BunkerStyles';
 import { uiPx } from '../styles/SharedStyles';
 
@@ -39,6 +40,45 @@ const ICON_INSET_ART_PX = 2;
 export const SLOT_CELL_U = SLOT_ART_PX * SLOT_ART_U;
 export const SLOT_GAP_U = SLOT_GAP_ART_PX * SLOT_ART_U;
 export const SLOT_ICON_INSET_U = ICON_INSET_ART_PX * SLOT_ART_U;
+
+/** An empty typed slot's silhouette art size, in art pixels — one texel per `--ui-art`. */
+const SILHOUETTE_ART_PX = 16;
+
+/**
+ * The slot bar's off-hand cell, drawn after the weapon slots. It holds `gameStore.equippedOffhand`
+ * rather than an `equippedSlots` entry, so it is never the active slot.
+ */
+export const OFFHAND_SLOT_INDEX = WEAPON_SLOT_COUNT;
+/** The off-hand cell's empty-slot silhouette. A copy of the boots placeholder until it gets its own art. */
+export const OFFHAND_SILHOUETTE_SRC = '/sprites/ui/16x16-silhouette-offhand.png';
+
+/**
+ * The inventory menu's borrowed state for the HUD slot bar — see `InventoryOverlay`'s "One cursor
+ * over three regions". `highlightIndex` is the one slot the menu's cursor (or a pending equip's
+ * destination) is on, or null when the menu's cursor is elsewhere entirely, in which case nothing
+ * on the bar lights up. `OFFHAND_SLOT_INDEX` is the off-hand cell.
+ */
+export interface SlotBarMenuState {
+  highlightIndex: number | null;
+  /** The destination of a pending equip — the lit slot plus the brass "destination" ring. */
+  isDestination: boolean;
+  /** Outside DEFAULT every slot but the highlighted one dims, same rule as the grid and armor row. */
+  dimmed: boolean;
+  /** The drop-hold ring markup, drawn over the highlighted slot while a hold is in flight. */
+  holdRingHtml: string;
+}
+
+/** What the inventory menu needs of the HUD slot bar it borrows — `SlotBarHUD` implements it. */
+export interface SlotBarMenuHost {
+  setMenuState(state: SlotBarMenuState): void;
+  /** The DOM element behind slot `index`, so the menu can anchor its tooltip to it. */
+  getSlotElement(index: number): HTMLElement | null;
+}
+
+/** The pixel silhouette an empty typed slot (a gear slot, the off-hand) draws as its hint. */
+export function slotSilhouetteHtml(src: string): string {
+  return `<div class="slot-cell__silhouette" style="background-image:url(${resolveAssetPath(src)})"></div>`;
+}
 
 /** The item's sprite, inset inside the ring. */
 export function slotIconHtml(def: ItemDef | undefined): string {
@@ -184,6 +224,15 @@ ${bunkerBevelCss('.slot-cell', { chamfer: 2, frame: 1, frameLayers: [BUNKER_TEXT
     }
     .slot-cell--lit .slot-cell__key {
       color: var(--ui-button-text-hover);
+    }
+    .slot-cell__silhouette {
+      width: ${artPx(SILHOUETTE_ART_PX)};
+      height: ${artPx(SILHOUETTE_ART_PX)};
+      background: center / 100% 100% no-repeat;
+      image-rendering: pixelated;
+    }
+    .slot-cell--lit .slot-cell__silhouette {
+      filter: brightness(1.35);
     }
   `;
   document.head.appendChild(style);

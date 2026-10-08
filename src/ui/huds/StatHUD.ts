@@ -199,8 +199,11 @@ function injectStatHudStyles() {
     .stat-hud--top-left { left: 0; }
     .stat-hud--top-right { right: 0; }
     .stat-hud--top-center { left: 50%; transform: translateX(-50%); }
-    /* Over a menu's backdrop rather than under it — see setShowValues. */
-    .stat-hud--values { z-index: ${UILayer.MENU_HUD}; }
+    /* Over a menu's backdrop rather than under it, with bars half their gameplay length — see setShowValues. */
+    .stat-hud--values {
+      z-index: ${UILayer.MENU_HUD};
+      width: calc(var(--stat-hud-width) / 2);
+    }
 
     /*
      * The values mode's "160/420", laid over the bar and right-aligned inside it, for health and

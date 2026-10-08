@@ -112,7 +112,7 @@ export class TitleScreenUI implements Screen {
         justify-content: center;
         font-family: var(--font-game);
         color: var(--ui-text);
-        background: var(--ui-bg) url('/sprites/branding/title-screen-bg.jpg') left center / auto 100% no-repeat;
+        background: var(--ui-bg) url('/sprites/branding/title-screen-bg.gif') left center / auto 100% no-repeat;
         background-position: center;
       }
       /* One centered column — logo, buttons — sitting in the right half, over the

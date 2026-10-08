@@ -15,7 +15,7 @@ import { Direction, vectorFromDirection } from '../../entities/Direction';
 import { Difficulty } from '../../entities/world/Difficulty';
 import { DestroyedBehavior, INTERACTABLE_DEFS, InteractableDef, InteractAction, lootEntryRollsOn, MapInteractable } from '../../entities/world/InteractableRegistry';
 import { type TransitionZone, transitionZoneOf } from '../../entities/world/MapTransition';
-import { isCollectible, ITEM_REGISTRY } from '../../entities/items/ItemRegistry';
+import { ITEM_REGISTRY } from '../../entities/items/ItemRegistry';
 
 /**
  * An item's display name for a "Requires X" message, falling back to the raw id. One helper
@@ -105,6 +105,8 @@ export class InteractableSystem {
   /** The members of `cachedColliders` a bullet passes through (fences, bushes). Same objects. */
   private bulletPenetrable = new Set<AABB>();
   private cachedDoors: TransitionZone[] = [];
+  /** The tile boxes of every door, hatch, stair and ladder with a `destination`: solid to every actor but the player. */
+  private cachedActorBlockers: AABB[] = [];
   /**
    * The chunk's `invisible` instances (area exits). Held apart from `active` because they are not
    * objects: they have no sprite, so nothing that walks `active` — culling, reach, highlight, blast
@@ -413,6 +415,17 @@ export class InteractableSystem {
     if (!this.dirty) return this.cachedColliders;
     this.rebuildCaches();
     return this.cachedColliders;
+  }
+
+  /**
+   * Every transition the player walks through — an opened door, a hatch, a stair, a ladder — as a
+   * box over its whole drawn art, which no other actor may enter. Area exits are not in it: wandering actors leave
+   * the map through those.
+   */
+  getActorBlockers(): AABB[] {
+    if (!this.dirty) return this.cachedActorBlockers;
+    this.rebuildCaches();
+    return this.cachedActorBlockers;
   }
 
   /**
@@ -789,15 +802,9 @@ export class InteractableSystem {
    * Whether the player holds the key an object demands — **the single resolution of
    * `requiresKey`**, so the auto-unlock, the interact press and the proximity hint can never
    * disagree about whether a door is open to you.
-   *
-   * A collectible key is answered from `collectedItems` rather than the inventory, because it
-   * never enters the bag at all (see `ItemMetadata._collectible`); a plain item key is still an
-   * ordinary `hasItem`. Keyed off the flag rather than off a list of key ids, so a fourth lock is
-   * a registry entry and nothing here changes.
    */
   private hasRequiredKey(keyId: string): boolean {
-    const state = gameStore.getState();
-    return isCollectible(keyId) ? state.hasCollected(keyId) : state.hasItem(keyId);
+    return gameStore.getState().hasItem(keyId);
   }
 
   /** Anchor over an object's top edge, for a tooltip that talks about it. */
@@ -822,10 +829,22 @@ export class InteractableSystem {
     return this.cachedDoors;
   }
 
+  /** The pixel box of an instance's whole drawn art: its tile rectangle, raised to the def's `tileHeight`. */
+  private artBoxOf(def: InteractableDef, instance: MapInteractable): AABB {
+    const height = Math.max(instance.height ?? 1, def.tileHeight);
+    return {
+      x: instance.x * TILE_SIZE,
+      y: (instance.y - (def.tileHeight - 1)) * TILE_SIZE,
+      width: Math.max(instance.width ?? 1, def.tileWidth ?? 1) * TILE_SIZE,
+      height: height * TILE_SIZE,
+    };
+  }
+
   private rebuildCaches() {
     this.cachedColliders = [];
     this.bulletPenetrable.clear();
     this.cachedDoors = [];
+    this.cachedActorBlockers = [];
     for (const instance of this.invisible) {
       if (instance.destination) this.cachedDoors.push(transitionZoneOf(instance, instance.destination));
     }
@@ -836,13 +855,15 @@ export class InteractableSystem {
       // wait for. Handled before the state tests below precisely so none of them apply to it.
       if (def.alwaysOpen) {
         if (entry.instance.destination) {
-          this.cachedDoors.push(transitionZoneOf(entry.instance, entry.instance.destination));
+          this.cachedActorBlockers.push(this.artBoxOf(def, entry.instance));
+          this.cachedDoors.push({ ...transitionZoneOf(entry.instance, entry.instance.destination), ...(def.triggerInset ? { inset: def.triggerInset } : {}) });
         }
         continue;
       }
 
       // Opened doors become walkable transition zones
       if (entry.state !== MapObjectState.INTACT && entry.instance.destination && def.removesColliderOnDamage) {
+        this.cachedActorBlockers.push(this.artBoxOf(def, entry.instance));
         this.cachedDoors.push({ ...transitionZoneOf(entry.instance, entry.instance.destination), opened: true, ...(def.wallDoor ? { grace: true } : {}) });
       }
 

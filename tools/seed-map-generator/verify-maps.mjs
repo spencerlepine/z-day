@@ -39,6 +39,7 @@ import {
 } from './generate-maps.mjs';
 import { sunkenKeyedCells, waterKey } from './lib/sunken-water.mjs';
 import { gamePlayerBox } from './lib/config.mjs';
+import { STAIR_TYPES, stairsMismatch } from './lib/stairs.mjs';
 import { PATH_SHEETS, pathPieceGid } from './lib/tiles.mjs';
 
 const ASSETS_DIR = join(import.meta.dirname, '..', '..', 'src', 'assets');
@@ -359,7 +360,8 @@ if (CONFIG.border.forest.player.w !== PLAYER_W || CONFIG.border.forest.player.h 
  * MULTI-LEVEL floor links (`CONFIG.interiors.levels`: a hole, a stair well, a ladder hole).
  * Neither blocks, neither faces anywhere. `alwaysOpen` in InteractableRegistry.ts, restated here.
  */
-const THRESHOLD_TYPES = new Set(['doorway', 'area_exit', 'floor_hole', 'stairs_down', 'ladder_hole', 'ladder_hole_dirt', 'ladder_hole_grate', 'mine_ore_pass', 'mine_rope_descent']);
+const THRESHOLD_TYPES = new Set(['doorway', 'area_exit', 'floor_hole', 'stairs_down', 'ladder_hole', 'ladder_hole_dirt', 'ladder_hole_grate', 'mine_ore_pass', 'mine_rope_descent',
+  ...STAIR_TYPES.down, ...STAIR_TYPES.up]);
 /** The tile rectangle an interactable covers: `width`×`height` from (x, y), one tile when unsized. */
 const rectOf = (it) => ({ x: it.x, y: it.y, w: it.width ?? 1, h: it.height ?? 1 });
 /** Positions are sampled every 2px. Finer only slows it down; the gaps that matter are >= 8px. */
@@ -412,6 +414,9 @@ const INTERACTABLE_FRAMES = {
   floor_hole: 'floor-hole',
   stairs_down: 'stairs-down',
   stairs_up: 'stairs-up',
+  // The floor stairs (InteractableRegistry `stairDefs`): the north flight of 2 down is `stairs-down`, the rest placeholders.
+  ...Object.fromEntries([...STAIR_TYPES.down, ...STAIR_TYPES.up].map((t) => [t,
+    t === 'stairs_down_n2' ? 'stairs-down' : `stairs-${t.slice('stairs_'.length).replace('_', '-')}`])),
   ladder_up: 'ladder-up',
   ladder_hole: 'ladder-hole',
   ladder_hole_dirt: 'ladder-hole-dirt',
@@ -1053,6 +1058,11 @@ for (const file of allMapFiles) {
     } else if (OVERWORLD_PATTERN.test(file) && OVERWORLD_PATTERN.test(`${door.destination}.json`)
       && !doorsByMap.get(door.destination).some((back) => back.destination === map.id && back.arrival)) {
       console.log(`${file}: door ${door.id} leads to ${door.destination}, whose door back has no arrival — the player would land on its spawn`);
+      linkProblems++;
+    }
+    for (const back of (doorsByMap.get(door.destination) ?? []).filter((it) => it.destination === map.id)) {
+      if (!stairsMismatch(door.type, back.type)) continue;
+      console.log(`${file}: ${door.type} ${door.id} leads to ${door.destination}, whose way back is a ${back.type} — stairs pair only with stairs`);
       linkProblems++;
     }
   }

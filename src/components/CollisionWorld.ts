@@ -148,6 +148,12 @@ export interface LineOfSightOptions {
 export class CollisionWorld {
   private mapSystem: MapSystem;
   private providers: { name: string; get: ColliderProvider }[] = [];
+  private actorBlockerProviders: { name: string; get: ColliderProvider }[] = [];
+
+  /** `merged` plus every actor blocker — what a non-player mover treats as solid. Same frame contract. */
+  private actorMerged: AABB[] = [];
+  /** The actor blockers alone, this frame. */
+  private actorBlockerList: AABB[] = [];
 
   /** Reused merge target — see the frame contract in the class docblock. */
   private merged: AABB[] = [];
@@ -196,6 +202,14 @@ export class CollisionWorld {
     this.providers.push({ name, get });
   }
 
+  /**
+   * Registers a source of boxes solid to every actor except the player — the doors, stairs and
+   * hatches only the player may walk through. Read through `actorColliders` and `resolve(…, actor)`.
+   */
+  registerActorBlockerProvider(name: string, get: ColliderProvider): void {
+    this.actorBlockerProviders.push({ name, get });
+  }
+
   /** The chunk collision is resolved against. Set on load and on every map transition. */
   setActiveChunk(chunk: MapChunk | null): void {
     this.activeChunk = chunk;
@@ -216,6 +230,14 @@ export class CollisionWorld {
       const list = provider.get();
       for (let i = 0; i < list.length; i++) this.merged.push(list[i]);
     }
+    this.actorBlockerList.length = 0;
+    for (const provider of this.actorBlockerProviders) {
+      const list = provider.get();
+      for (let i = 0; i < list.length; i++) this.actorBlockerList.push(list[i]);
+    }
+    this.actorMerged.length = 0;
+    for (let i = 0; i < this.merged.length; i++) this.actorMerged.push(this.merged[i]);
+    for (let i = 0; i < this.actorBlockerList.length; i++) this.actorMerged.push(this.actorBlockerList[i]);
     for (const kind of Object.values(ActorKind)) this.bodies[kind].reset();
     for (const provider of this.bodyProviders) provider.write(this.bodies[provider.kind]);
   }
@@ -291,6 +313,16 @@ export class CollisionWorld {
     return this.merged;
   }
 
+  /** `dynamicColliders` plus the actor blockers: every dynamic obstacle to a non-player actor. Same lifetime. */
+  get actorColliders(): readonly AABB[] {
+    return this.actorMerged;
+  }
+
+  /** The actor blockers alone (see `registerActorBlockerProvider`). Same lifetime. */
+  get actorBlockers(): readonly AABB[] {
+    return this.actorBlockerList;
+  }
+
   /**
    * Solid tile colliders overlapping a world-pixel rect. Thin pass-through to MapSystem's
    * broadphase; `out` is the caller's reused buffer.
@@ -328,12 +360,16 @@ export class CollisionWorld {
    * player, a roll that started overlapping), and either blocking on or pushing out of the
    * other would shove both around. Skipping it lets them walk apart under their own
    * movement, while two bodies that start apart can never walk into each other.
+   *
+   * `actor` is set for every mover but the player: the actor blockers then count as world
+   * geometry, blocked on and pushed out of like a crate.
    */
   resolve(
     box: AABB,
     velocity: { x: number; y: number },
     buf: AABB[],
     extra?: readonly AABB[],
+    actor = false,
   ): Translation {
     const tiles = this.tileCollidersInRect(
       Math.min(box.x, box.x + velocity.x) - TILE_SIZE,
@@ -344,14 +380,15 @@ export class CollisionWorld {
     );
 
     // World geometry only — the `extra` bodies are deliberately not in this list.
-    const push = this.depenetrateAgainst(box, tiles, this.merged);
+    const world = actor ? this.actorMerged : this.merged;
+    const push = this.depenetrateAgainst(box, tiles, world);
     const cur: AABB = { x: box.x + push.x, y: box.y + push.y, width: box.width, height: box.height };
 
-    let dynamic: readonly AABB[] = this.merged;
+    let dynamic: readonly AABB[] = world;
     if (extra && extra.length > 0) {
       const bodies = this.extraBuf;
       bodies.length = 0;
-      for (let i = 0; i < this.merged.length; i++) bodies.push(this.merged[i]);
+      for (let i = 0; i < world.length; i++) bodies.push(world[i]);
       for (let i = 0; i < extra.length; i++) {
         if (!Physics.intersects(cur, extra[i])) bodies.push(extra[i]);
       }

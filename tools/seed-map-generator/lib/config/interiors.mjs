@@ -1,6 +1,7 @@
 // `CONFIG.interiors`, `CONFIG.interiorMaterials` — the indoor maps, shared by every building interior.
 
 import { Region } from '../vocabulary.mjs';
+import { STAIR_TYPES, stairShape } from '../stairs.mjs';
 
 // Indoor rooms — the interiors behind building doors.
 //
@@ -133,19 +134,21 @@ export const interiors = {
     seedSalt: 0x1E7E1,
     maxDepth: 8,
     // `at`: 'floor', a free floor cell of the zone (the cell south of it is the arrival), or 'wall', a
-    // slot cut through the zone's north run like a door. `back`: the child's exit type.
+    // slot cut through the zone's north run like a door. `back`: the child's exit type. `stairs` ('down' |
+    // 'up'): a flight of floor stairs, whichever of its shapes fits (lib/stairs.mjs; a level's `stairShapes`,
+    // e.g. ['n2', 'e1'], narrows them), the child's way back the paired flight — `type` / `back` then only name it.
     links: {
       trapdoor: { type: 'trapdoor', at: 'floor', back: 'ladder_up', name: 'Cellar' },
       hole: { type: 'floor_hole', at: 'floor', back: 'ladder_up', name: 'Below' },
-      'stairs-down': { type: 'stairs_down', at: 'floor', back: 'stairs_up', name: 'Downstairs' },
-      'stairs-up': { type: 'stairs_up', at: 'wall', back: 'stairs_down', name: 'Upstairs' },
+      'stairs-down': { type: 'stairs_down', stairs: 'down', at: 'floor', back: 'stairs_up', name: 'Downstairs' },
+      'stairs-up': { type: 'stairs_up', stairs: 'up', at: 'floor', back: 'stairs_down', name: 'Upstairs' },
       'ladder-up': { type: 'ladder_up', at: 'wall', back: 'ladder_hole', name: 'Loft' },
       // The indoor plank-floor ladder hole going DOWN (a loft's way back, used the other way), a ladder back up.
       'ladder-down': { type: 'ladder_hole', at: 'floor', back: 'ladder_up', name: 'Below' },
       'dirt-hole': { type: 'ladder_hole_dirt', at: 'floor', back: 'ladder_up', name: 'Below' },
       'grate-hole': { type: 'ladder_hole_grate', at: 'floor', back: 'ladder_up', name: 'Below' },
       // the bunker's riveted steel stairs: `stairs-down` in the `steel` style (a link's `style` is its levels' default)
-      'bunker-stairs-down': { type: 'stairs_down', at: 'floor', back: 'stairs_up', name: 'Downstairs', style: 'steel' },
+      'bunker-stairs-down': { type: 'stairs_down', stairs: 'down', at: 'floor', back: 'stairs_up', name: 'Downstairs', style: 'steel' },
       // The vestibule's jammed-open blast door on to Level 1: an open threshold in the north-wall slot, both ways.
       'bunker-bulkhead': { type: 'doorway', at: 'wall', back: 'doorway', name: 'Level 1' },
       // The farmhouse kitchen's cellar door: an artless threshold on the floor at the foot of the
@@ -167,6 +170,8 @@ export const interiors = {
     floorTypes: {
       trapdoor: 1, floor_hole: 1, stairs_down: 2, ladder_hole: 1, ladder_hole_dirt: 1, ladder_hole_grate: 1,
       mine_ladder_hole: 1, mine_winze_hatch: 1, mine_ore_pass: 1, mine_rope_descent: 1,
+      // The floor stairs, every shape; their cells come from lib/stairs.mjs `stairFootprint`, not this count.
+      ...Object.fromEntries([...STAIR_TYPES.down, ...STAIR_TYPES.up].map((t) => [t, stairShape(t).length])),
     },
     // Wall-slot types drawn two cells tall (`tileHeight: 2`: the mine ladder, the cage gate): a network stands the link on
     // its slot's lower cell, the art up over both (lib/networks.mjs `wallLink`).
@@ -174,9 +179,9 @@ export const interiors = {
     // A level's `style`: the stair frames (vertical-links atlas) its link and the child's way back draw,
     // as a per-instance `sprites` override; absent, the wooden stairs.
     styles: {
-      stone: { stairs_down: 'stairs-down-stone', stairs_up: 'stairs-up-stone' },
-      concrete: { stairs_down: 'stairs-down-concrete', stairs_up: 'stairs-up-concrete' },
-      steel: { stairs_down: 'stairs-down-steel', stairs_up: 'stairs-up-steel' },
+      stone: { stairs_down: 'stairs-down-stone', stairs_up: 'stairs-up-stone', stairs_down_n2: 'stairs-down-stone' },
+      concrete: { stairs_down: 'stairs-down-concrete', stairs_up: 'stairs-up-concrete', stairs_down_n2: 'stairs-down-concrete' },
+      steel: { stairs_down: 'stairs-down-steel', stairs_up: 'stairs-up-steel', stairs_down_n2: 'stairs-down-steel' },
     },
   },
 };

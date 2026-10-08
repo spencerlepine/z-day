@@ -304,7 +304,7 @@ export class DeerSystem {
 
   /** Advances every on-screen deer's AI, movement, and animation. */
   update(dt: number) {
-    const colliders = this.collisionWorld.dynamicColliders;
+    const colliders = this.collisionWorld.actorColliders;
 
     for (const deer of this.deer) {
       if (!isNearCamera(deer, this.camera)) continue;

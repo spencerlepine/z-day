@@ -34,6 +34,8 @@ export interface TransitionZone {
   opened?: boolean;
   /** Padded by `DOOR_GRACE` when tested against the player: a wall door, not a hatch, ladder or exit. */
   grace?: boolean;
+  /** Tiles the trigger is shrunk by on every side, so the player must stand well on it: stairs, whose art is larger than a door's. */
+  inset?: number;
 }
 
 /**
@@ -51,14 +53,15 @@ export function transitionZoneOf(door: MapInteractable, destination: string): Tr
 /** Whether a pixel box (the player's hitbox) overlaps a zone's tiles. Touching edges do not count. */
 export function overlapsZone(
   box: { x: number; y: number; width: number; height: number },
-  zone: Pick<TransitionZone, 'x' | 'y' | 'width' | 'height' | 'grace'>,
+  zone: Pick<TransitionZone, 'x' | 'y' | 'width' | 'height' | 'grace' | 'inset'>,
   tileSize: number,
 ): boolean {
   const g = zone.grace ? DOOR_GRACE : { side: 0, below: 0 };
-  const zx = (zone.x - g.side) * tileSize;
-  const zy = zone.y * tileSize;
-  return box.x < zx + (zone.width + 2 * g.side) * tileSize && box.x + box.width > zx
-    && box.y < zy + (zone.height + g.below) * tileSize && box.y + box.height > zy;
+  const i = zone.inset ?? 0;
+  const zx = (zone.x - g.side + i) * tileSize;
+  const zy = (zone.y + i) * tileSize;
+  return box.x < zx + (zone.width + 2 * g.side - 2 * i) * tileSize && box.x + box.width > zx
+    && box.y < zy + (zone.height + g.below - 2 * i) * tileSize && box.y + box.height > zy;
 }
 
 /**

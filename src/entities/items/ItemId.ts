@@ -85,6 +85,7 @@ export enum ItemId {
   DUCT_TAPE = 'ductTape',
   BATTERIES = 'batteries',
   FLASHLIGHT = 'flashlight',
+  LAMP = 'lamp',
   ROPE = 'rope',
   COMPASS = 'compass',
   WALKIE_TALKIE = 'walkieTalkie',

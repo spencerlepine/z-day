@@ -48,9 +48,8 @@ export enum StorySceneId {
   FOUND_BIOLAB_DOOR_KEY = 'foundBiolabDoorKey',
 
   // --- Legendary finds. One per Legendary-tier weapon, named on its `_cutscene`. ---
-  // The same reward ceremony as a collectible's, on the legendary plate. A weapon is NOT a
-  // collectible — it goes in the bag and can be dropped — so what makes this play once is only
-  // `completedScenes`, checked by `StoryDirector.playCutscene`.
+  // The same reward ceremony as a collectible's, on the legendary plate. What makes this play once
+  // is `completedScenes`, checked by `StoryDirector.playCutscene`.
   FOUND_DEAGLE = 'foundDeagle',
 }
 

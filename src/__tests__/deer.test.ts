@@ -119,6 +119,8 @@ function makeSystem(hasForest = true): Harness {
   const collisionWorld = {
     chunk: CHUNK,
     dynamicColliders: [],
+    actorColliders: [],
+    actorBlockers: [],
     refresh: () => {},
     isBoxClear: (box: AABB) => isBoxClear(box),
     isSegmentClear: () => true,

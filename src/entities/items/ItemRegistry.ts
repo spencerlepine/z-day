@@ -197,21 +197,12 @@ export interface ItemMetadata {
 
   // --- Progression ---
   /**
-   * This item is a **collectible**: a one-time progression pickup that unlocks a feature and
-   * never enters the inventory at all.
+   * This item is a **collectible**: a progression find that unlocks a feature while it is carried.
+   * It is an ordinary inventory item in every other way — every gate reads `hasItem`.
    *
-   * The flag is what makes the whole class data rather than a subtype. Finding one records
-   * `gameStore.collectedItems[id]` and nothing else — there is no stack, no slot, no drop and no
-   * use, because the only question a collectible answers is "found: yes/no". A second copy is
-   * therefore a silent no-op rather than a duplicate, and every gate reads the store instead of
-   * the inventory (see `hasCollected`), so an unlock can't be lost by rearranging a bag.
-   *
-   * Three behaviours key off it, all at choke points that already existed: the two transfers
-   * into the player inventory redirect to `collectItem`, and a collectible lying on the ground
-   * is given an infinite lifetime — losing one would be unrecoverable, so it must not despawn.
-   *
-   * Pair it with `droppable: false` and an `_cutscene`. `_`-prefixed, so the inventory stat
-   * panel doesn't list a bare `true` at the player.
+   * The one behaviour keyed off it is that a collectible lying on the ground never despawns —
+   * losing one would be unrecoverable. Pair it with `droppable: false` (so death can't take it) and
+   * an `_cutscene`. `_`-prefixed, so the inventory stat panel doesn't list a bare `true` at the player.
    */
   _collectible?: boolean;
   /**
@@ -231,7 +222,7 @@ export interface ItemMetadata {
    * It is the *whole* reward ceremony: `StoryDirector` already refuses to replay a completed
    * scene, so "once, ever" needs no flag of its own beyond the `completedScenes` record the
    * scene id is keyed under. That is also why it is **not** tied to `_collectible` — a Legendary
-   * weapon goes in the bag and can be dropped, yet its find still has to announce itself once.
+   * weapon can be dropped, yet its find still has to announce itself once.
    * `addToInventory` fires it for anything that declares one, from the single place that means
    * "this item was acquired".
    */
@@ -325,6 +316,8 @@ export interface ItemMetadata {
   _throwSound?: string;
   _blastRadius?: number;
   _fuseTimer?: number;
+  /** Opts a grenade out of the landing-spot warning ring — the poison grenade's. */
+  _hideWarningRing?: boolean;
   _burnRadius?: number;
   _burnDuration?: number;
   _burnTickRate?: number;
@@ -337,6 +330,11 @@ export interface ItemMetadata {
 
   // --- Equipment & worn effects ---
   _equipType?: EquipType;
+  /**
+   * Equips only into the slot bar's off-hand slot (`gameStore.equippedOffhand`), never a weapon
+   * slot — the slot bar's counterpart of `_equipType`.
+   */
+  _offhand?: boolean;
   /** Inventory slot count granted by a backpack. See getInventorySlots in gameStore. */
   inventorySize?: number;
   /**
@@ -481,10 +479,7 @@ export function getStatMultiplier(itemId: string | null | undefined, stat: StatM
 /**
  * Whether this item is a progression collectible — see `ItemMetadata._collectible`.
  *
- * **The single predicate every collectible behaviour keys off**, so the class stays one flag
- * rather than a list of ids maintained in four places: the two inventory transfers redirect
- * through it, and the ground-item lifetime and the store's expiry sweep both exempt on it.
- * Tolerates an unknown id (a save naming a since-deleted item) by answering "no".
+ * The ground-item lifetime and the store's expiry sweep both exempt on it. Tolerates an unknown id (a save naming a since-deleted item) by answering "no".
  */
 export function isCollectible(itemId: string | null | undefined): boolean {
   if (!itemId) return false;
@@ -951,6 +946,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
       // tube-drinking Brute takes the reduced blast and none of the cloud.
       _debuff: { type: DebuffType.POISON },
       attackCooldown: 0.2, _blastRadius: 2.0, _fuseTimer: 1.5, _throwRange: 5, _throwSpeed: 15,
+      _hideWarningRing: true,
     },
   },
   [ItemId.GRENADE_LAUNCHER]: {
@@ -1037,8 +1033,6 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     name: 'Door Key',
     description: 'A rusty key. Opens a locked door somewhere.',
     sprite: 'door-key',
-    // Not droppable, and `stackable: false` with a max of 1: a collectible never reaches the
-    // inventory, so a stack of keys was a shape that could not occur.
     droppable: false,
     consumable: false,
     stackable: false,
@@ -1589,7 +1583,20 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     maxStack: 1,
     // TODO-HUMAN: implement this item — needs a light/vision-radius system,
     // which the renderer has no notion of today.
-    metadata: { _rarity: Rarity.RARE, _migrationStatus: 'imageCreated' },
+    metadata: { _rarity: Rarity.RARE, _offhand: true, _migrationStatus: 'imageCreated' },
+  },
+  [ItemId.LAMP]: {
+    id: ItemId.LAMP,
+    category: ItemCategory.TOOL,
+    name: 'Lamp',
+    description: 'A battered camping lantern. Throws a warm circle of light.',
+    sprite: 'lamp',
+    droppable: true,
+    consumable: false,
+    stackable: false,
+    maxStack: 1,
+    // TODO-HUMAN: implement this item — like the Flashlight, it needs a light radius. Art is a placeholder.
+    metadata: { _rarity: Rarity.COMMON, _offhand: true },
   },
   [ItemId.ROPE]: {
     id: ItemId.ROPE,
@@ -1614,8 +1621,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: false,
     stackable: false,
     maxStack: 1,
-    // Finding it unlocks the inventory's MAP tab — the gate reads
-    // `hasCollected`, so the compass is never carried and can never be lost.
+    // Carrying it unlocks the inventory's MAP tab.
     metadata: {
       _rarity: Rarity.RARE,
       _collectible: true,
@@ -1646,11 +1652,11 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: false,
     stackable: false,
     maxStack: 1,
-    // Finding this switches on the minimap's radar mode (`src/ui/huds/MinimapHUD.ts`), so the
-    // radar is a *permanent* unlock rather than a held device.
+    // Equipped in the off-hand slot, this switches on the minimap's radar mode (`src/ui/huds/MinimapHUD.ts`).
     metadata: {
       _rarity: Rarity.LEGENDARY,
       _collectible: true,
+      _offhand: true,
       _cutscene: StorySceneId.FOUND_RADAR, _migrationStatus: 'imageCreated'
     },
   },

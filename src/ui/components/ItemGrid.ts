@@ -37,7 +37,7 @@ export const GRID_COLS = 6;
  * Rows visible at once. The inventory scrolls this window by cursor position; the chest is exactly
  * this tall and so never scrolls — `CHEST_SLOTS` is `GRID_COLS * VISIBLE_ROWS`.
  */
-export const VISIBLE_ROWS = 3;
+export const VISIBLE_ROWS = 4;
 
 /**
  * Cell size (UI units) — the shared slot box, so a grid cell and a HUD slot are the same object.
@@ -102,6 +102,7 @@ export function equippedItemIds(state: ReturnType<typeof gameStore.getState>): S
   if (state.equippedArmor) ids.add(state.equippedArmor);
   if (state.equippedShoes) ids.add(state.equippedShoes);
   if (state.equippedBackpack) ids.add(state.equippedBackpack);
+  if (state.equippedOffhand) ids.add(state.equippedOffhand);
   return ids;
 }
 

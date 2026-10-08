@@ -127,7 +127,6 @@ describe('new game (clearSave)', () => {
     state().modifyHunger(-40);
     state().markLocationVisited('001_overworld');
     state().recordEnemyKill(EnemyType.SHAMBLER);
-    state().collectItem('store_test_collectible');
     state().clearSave();
     expect(JSON.parse(JSON.stringify(pickPersisted()))).toEqual(JSON.parse(JSON.stringify(freshDefaultState())));
   });
@@ -212,13 +211,35 @@ describe('tamed dog cap', () => {
   });
 });
 
-describe('collectibles and monsterdex are idempotent writes', () => {
-  it('collectItem reports only the first collection', () => {
-    expect(state().collectItem('store_test_c')).toBe(true);
-    expect(state().collectItem('store_test_c')).toBe(false);
-    expect(state().hasCollected('store_test_c')).toBe(true);
+describe('collectibles are ordinary inventory items', () => {
+  it('a collectible pickup lands in the inventory', () => {
+    register('store_test_collectible', { droppable: false, metadata: { _collectible: true } });
+    expect(state().addToInventory('store_test_collectible')).toBe(true);
+    expect(state().hasItem('store_test_collectible')).toBe(true);
+  });
+});
+
+describe('the off-hand slot', () => {
+  it('equips only an _offhand item', () => {
+    register('store_test_offhand', { metadata: { _offhand: true } });
+    state().equipOffhand(SOLO);
+    expect(state().equippedOffhand).toBeNull();
+    state().equipOffhand('store_test_offhand');
+    expect(state().equippedOffhand).toBe('store_test_offhand');
+    state().unequipOffhand();
+    expect(state().equippedOffhand).toBeNull();
   });
 
+  it('is never auto-equipped on pickup', () => {
+    register('store_test_offhand_auto', { consumable: true, metadata: { _offhand: true } });
+    state().addToInventory('store_test_offhand_auto');
+    expect(state().autoEquipToSlot('store_test_offhand_auto')).toBe(false);
+    expect(state().equippedOffhand).toBeNull();
+    expect(state().equippedSlots).not.toContain('store_test_offhand_auto');
+  });
+});
+
+describe('monsterdex is an idempotent write', () => {
   it('recordEnemyKill stores a type once', () => {
     state().recordEnemyKill(EnemyType.SHAMBLER);
     const first = state().discoveredEnemies;

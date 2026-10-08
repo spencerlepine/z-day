@@ -9,7 +9,7 @@ import { hashString, placeRoomContainers } from './containers.mjs';
 import { weightedKey } from './biome-objects.mjs';
 import { decalGid, isLiquidGid, paintZoneFloors } from './floors.mjs';
 import { placeZoneFurniture } from './furniture.mjs';
-import { indoorSheet, levelLink, levelSpec, placeFloorLink, skinInteriorWalls, withExtSheets } from './interiors.mjs';
+import { indoorSheet, levelLink, levelLinkTypes, levelSpec, placedLevelLink, putFloorLink, skinInteriorWalls, withExtSheets } from './interiors.mjs';
 import { paintInfectionFloor, placeInfectionObjects, rollInfection, infectCorners, infectDecor, infectedMaterial } from './infection.mjs';
 
 const DIRS = { n: [0, -1], s: [0, 1], w: [-1, 0], e: [1, 0] };
@@ -663,16 +663,8 @@ export function generateNetworkRoom(spec, budget) {
   // Floor links: the way back when it is one, then the floor-type exits.
   const linkCells = new Set();
   const linkCtx = { spec: { ...spec, house: { zoneGrid: zone } }, width, height, baseLayer, structureLayer, objectLayer, overlayLayer, passages, interactables };
-  const putFloor = (type, z, destination, style, def = null) => {
-    const at = placeFloorLink(linkCtx, type, z, roll, def);
-    if (!at) return false;
-    interactables.push(levelLink(spec, idCounter, type, at.x, at.y, destination, style));
-    for (let y = at.y + 1 - (levelsCfg.floorTypes[type] ?? 1); y <= at.y + 2; y++) {
-      passages.push(y * width + at.x);
-      if (y <= at.y) linkCells.add(y * width + at.x);
-    }
-    return true;
-  };
+  const putFloor = (types, z, destination, style, def = null) =>
+    putFloorLink(linkCtx, types, z, roll, def, idCounter, destination, style, linkCells);
   if (exitOnFloor && !putFloor(exitType, spec.exit?.exitZone ?? cfg.entrance?.zone, spec.parentId, spec.exit?.exitStyle)) {
     throw new Error(`${spec.id}: no floor cell for its ${exitType} back to ${spec.parentId}`);
   }
@@ -680,11 +672,12 @@ export function generateNetworkRoom(spec, budget) {
     if (!putFloor(out.type, cfg.entrance?.zone, out.destination)) throw new Error(`${spec.id}: no floor cell for its ${out.type} up to ${out.destination}`);
   }
   for (const level of floorLevels) {
-    if (!putFloor(level.link.type, level.def.zone, level.destId, level.def.style ?? level.link.style, level.def)) {
+    const placed = putFloor(levelLinkTypes(level, roll), level.def.zone, level.destId, level.def.style ?? level.link.style, level.def);
+    if (!placed) {
       console.warn(`  ${spec.id}: WARNING no floor cell for the ${level.def.link} — level skipped`);
       if (!level.def.shared) budget.remaining++;
       children.splice(children.indexOf(level), 1);
-    }
+    } else children[children.indexOf(level)] = placedLevelLink(level, placed);
   }
   if (infection) {
     addSheets(paintInfectionFloor({

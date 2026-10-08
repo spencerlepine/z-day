@@ -62,9 +62,9 @@ function walk(dir: string, out: string[] = []): string[] {
     return out;
   }
   for (const entry of entries) {
-    // `cdk.out` is gitignored build output holding a stale COPY of src/assets — scanning it
-    // would make deleted or renamed assets look like they're still referenced.
-    if (entry === 'node_modules' || entry === 'dist' || entry === 'cdk.out') continue;
+    // `cdk.out` and `game-build` are gitignored build output holding a stale COPY of the game —
+    // scanning them would make deleted or renamed assets look like they're still referenced.
+    if (entry === 'node_modules' || entry === 'dist' || entry === 'cdk.out' || entry === 'game-build') continue;
     if (entry.startsWith('.')) continue;
     const full = join(dir, entry);
     if (statSync(full).isDirectory()) walk(full, out);

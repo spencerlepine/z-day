@@ -1,0 +1,15 @@
+{
+  "image": "/sprites/items/tools/lamp.png",
+  "size": {
+    "w": 16,
+    "h": 16
+  },
+  "frames": {
+    "lamp": {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+    }
+  }
+}

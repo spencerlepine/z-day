@@ -109,6 +109,27 @@ export enum InteractableType {
   STAIRS_DOWN = 'stairs_down',
   /** The foot of a staircase up, in a slot through the north wall. */
   STAIRS_UP = 'stairs_up',
+  /**
+   * Floor stairs, one type per shape: `stairs_<down|up>_<facing><length>`. The facing is the way the
+   * player walks onto them, the length 1 or 2 cells along it. A flight always leads to a flight of the
+   * same length facing the other way (tools/seed-map-generator `lib/stairs.mjs`). See `stairDefs`.
+   */
+  STAIRS_DOWN_N1 = 'stairs_down_n1',
+  STAIRS_DOWN_N2 = 'stairs_down_n2',
+  STAIRS_DOWN_S1 = 'stairs_down_s1',
+  STAIRS_DOWN_S2 = 'stairs_down_s2',
+  STAIRS_DOWN_E1 = 'stairs_down_e1',
+  STAIRS_DOWN_E2 = 'stairs_down_e2',
+  STAIRS_DOWN_W1 = 'stairs_down_w1',
+  STAIRS_DOWN_W2 = 'stairs_down_w2',
+  STAIRS_UP_N1 = 'stairs_up_n1',
+  STAIRS_UP_N2 = 'stairs_up_n2',
+  STAIRS_UP_S1 = 'stairs_up_s1',
+  STAIRS_UP_S2 = 'stairs_up_s2',
+  STAIRS_UP_E1 = 'stairs_up_e1',
+  STAIRS_UP_E2 = 'stairs_up_e2',
+  STAIRS_UP_W1 = 'stairs_up_w1',
+  STAIRS_UP_W2 = 'stairs_up_w2',
   /** A wooden ladder up, in a slot through the north wall. */
   LADDER_UP = 'ladder_up',
   /** A hole in the floor with a ladder going down: a loft's way back down. */
@@ -201,6 +222,8 @@ export interface InteractableDef {
   removesColliderOnDamage?: boolean;
   /** A door set in a south-facing wall run: its transition zone is padded so the player need not line up exactly. See `DOOR_GRACE`. */
   wallDoor?: boolean;
+  /** Shrinks the transition trigger by this many tiles on every side. See `TransitionZone.inset`. */
+  triggerInset?: number;
   /**
    * Never blocks and is a map transition from the moment it spawns — no opening, no damage state,
    * no key. A threshold rather than a door.
@@ -392,6 +415,42 @@ function keyedDoorDefs(): Record<KeyedDoorType, InteractableDef> {
   }])) as Record<KeyedDoorType, InteractableDef>;
 }
 
+/** The floor stair types, one def per (direction, facing, length) — see `InteractableType.STAIRS_DOWN_N1`. */
+type StairType = `stairs_${'down' | 'up'}_${'n' | 's' | 'e' | 'w'}${1 | 2}`;
+
+/**
+ * The floor stair defs. A vertical flight of 2 is drawn up from its cell like STAIRS_DOWN, a horizontal one
+ * east from it. Only the north-facing flight of 2 down has art (STAIRS_DOWN's); the rest draw the
+ * `stairs-placeholder` atlas's frames until they are modelled in tools/object-tile-generator.
+ */
+function stairDefs(): Record<StairType, InteractableDef> {
+  const defs: [StairType, InteractableDef][] = [];
+  for (const kind of ['down', 'up'] as const) {
+    for (const facing of ['n', 's', 'e', 'w'] as const) {
+      for (const length of [1, 2] as const) {
+        const type = `stairs_${kind}_${facing}${length}` as StairType;
+        const vertical = facing === 'n' || facing === 's';
+        const frame = type === InteractableType.STAIRS_DOWN_N2 ? 'stairs-down' : `stairs-${kind}-${facing}${length}`;
+        defs.push([type, {
+          type: type as unknown as InteractableType,
+          durability: 1,
+          minState: MapObjectState.INTACT,
+          destroyedBehavior: DestroyedBehavior.PERSIST,
+          alwaysOpen: true,
+          flat: true,
+          triggerInset: 0.25,
+          sprites: { [MapObjectState.INTACT]: frame, [MapObjectState.DAMAGED]: frame },
+          fallbackColor: { intact: 0x4a3c2c, damaged: 0x4a3c2c },
+          tileHeight: vertical ? length : 1,
+          ...(!vertical && length === 2 ? { tileWidth: 2 } : {}),
+          interactSound: '/sfx/footsteps/dirt.ogg',
+        }]);
+      }
+    }
+  }
+  return Object.fromEntries(defs) as Record<StairType, InteractableDef>;
+}
+
 export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
   // ── Doors ──
   // All three door types share ONE sprite pair, `door-south-closed` / `door-south-open`, from
@@ -445,6 +504,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
   // only in the key they demand and the line they refuse with, and spelling out three near-copies
   // of the industrial door is exactly how the two would drift apart.
   ...keyedDoorDefs(),
+  ...stairDefs(),
   /**
    * A bunker hatch — a door that lies flat. One press opens it (`durability` 1, no tool needed), which
    * moves it to DAMAGED: `removesColliderOnDamage` is what makes an opened door a transition, so the
@@ -816,6 +876,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
   },
   [InteractableType.STAIRS_DOWN]: {
     type: InteractableType.STAIRS_DOWN,
+    triggerInset: 0.25,
     durability: 1,
     minState: MapObjectState.INTACT,
     destroyedBehavior: DestroyedBehavior.PERSIST,
@@ -831,6 +892,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
   },
   [InteractableType.STAIRS_UP]: {
     type: InteractableType.STAIRS_UP,
+    triggerInset: 0.25,
     durability: 1,
     minState: MapObjectState.INTACT,
     destroyedBehavior: DestroyedBehavior.PERSIST,
@@ -1074,7 +1136,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
       { itemId: ItemId.BREAD, chance: 0.55, minQuantity: 1, maxQuantity: 2 },
       { itemId: ItemId.POTATO, chance: 0.45, minQuantity: 1, maxQuantity: 1 },
       { itemId: ItemId.RICE, chance: 0.2, minQuantity: 1, maxQuantity: 1 },
-      { itemId: ItemId.BANDAGE, chance: 0.4, minQuantity: 1, maxQuantity: 2 },
+      { itemId: ItemId.BANDAGE, chance: 0.5, minQuantity: 1, maxQuantity: 2 },
       { itemId: ItemId.AMMO_9MM, chance: 0.4, minQuantity: 5, maxQuantity: 10 },
       { itemId: ItemId.AMMO_22LR, chance: 0.4, minQuantity: 10, maxQuantity: 20 },
       { itemId: ItemId.CROWBAR, chance: 0.1, minQuantity: 1, maxQuantity: 1 },
@@ -1493,6 +1555,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
       { itemId: ItemId.MED_KIT, chance: 0.15, minQuantity: 1, maxQuantity: 1, minDifficulty: Difficulty.HOSTILE },
       { itemId: ItemId.BATTERIES, chance: 0.4, minQuantity: 1, maxQuantity: 3 },
       { itemId: ItemId.FLASHLIGHT, chance: 0.15, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.LAMP, chance: 0.08, minQuantity: 1, maxQuantity: 1 },
       { itemId: ItemId.DUCT_TAPE, chance: 0.3, minQuantity: 1, maxQuantity: 2 },
       { itemId: ItemId.HOSPITAL_DOOR_KEY, chance: 0.05, minQuantity: 1, maxQuantity: 1 },
       { itemId: ItemId.POWER_PLANT_DOOR_KEY, chance: 0.05, minQuantity: 1, maxQuantity: 1 },

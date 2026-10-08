@@ -16,11 +16,9 @@ import { ContainerSite, ContainerType } from '../vocabulary.mjs';
 // distance from where the player arrives however the terrain scattered this seed. The
 // generator searches outward from that tile for a valid one, and warns if it finds none.
 // ───────────────────────────────────────────────────────────────────────────
-export const bosses = {
-  // TODO-DEV-TESTING: the Brute is pinned to the starting chunk so the fight is reachable
-  // without crossing the map. Move or remove this once boss rooms are placed properly.
-  0: { type: 'brute', offsetX: 8, offsetY: -6 },
-};
+// Empty until boss rooms are placed: the Brute was pinned to the starting chunk for testing,
+// which put a boss fight in front of a player holding nothing but their fists.
+export const bosses = {};
 
 // Optional cutscenes keyed by overworld map index. The scene plays once when that map is
 // entered, before its location card appears.

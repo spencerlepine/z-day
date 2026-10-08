@@ -372,7 +372,9 @@ export class DeerSystem {
     const index = this.deer.indexOf(deer);
     if (index >= 0) this.deer.splice(index, 1);
     this.destroyDisplay(deer);
-    this.lootDropper?.dropLoot(resolveLootTable(deer.typeDef.lootTable, deer.typeDef.maxDrops), deer.centerX, deer.centerY);
+    if (simRandom() < deer.typeDef.dropChance) {
+      this.lootDropper?.dropLoot(resolveLootTable(deer.typeDef.lootTable, deer.typeDef.maxDrops), deer.centerX, deer.centerY);
+    }
     emit(ContractEventType.ANIMAL_KILLED, { animal_type: deer.typeName });
     debugRuntime.log(`[DEBUG] deer killed: ${deer.id} (${deer.typeName})`);
   }

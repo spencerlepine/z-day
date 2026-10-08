@@ -143,7 +143,8 @@
             "height": 5
           }
         }
-      }
+      },
+      "bulletCanPenetrate": true
     },
     "lattice-tower-tall-dark": {
       "description": "A tall three-legged steel lattice radio tower gone dark: dead beacons, rust bleeding through the faded bands.",
@@ -278,7 +279,8 @@
             "height": 5
           }
         }
-      }
+      },
+      "bulletCanPenetrate": true
     },
     "lattice-tower-leaning": {
       "description": "A tall steel lattice radio tower leaning hard to the east off its cracked pad, faded bands rusting, beacon dead.",
@@ -527,7 +529,8 @@
             "height": 5
           }
         }
-      }
+      },
+      "bulletCanPenetrate": true
     },
     "lattice-tower-snapped": {
       "description": "A steel lattice radio tower snapped above its first sections, the broken top folded over and hanging down its side, debris and a dead beacon at its foot.",
@@ -662,7 +665,8 @@
             "height": 5
           }
         }
-      }
+      },
+      "bulletCanPenetrate": true
     },
     "lattice-tower-collapsed": {
       "description": "A tall steel lattice radio tower toppled flat across the ground, kinked where it hit, its stump and torn legs still bolted to the pad.",
@@ -1067,7 +1071,8 @@
             }
           ]
         }
-      }
+      },
+      "bulletCanPenetrate": true
     },
     "lattice-tower-giant": {
       "description": "A big four-legged self-supporting steel lattice broadcast tower on concrete piers, X-braced, faded red and white bands, two platforms, panel antennas, a dish, an FM pole and lit red aviation beacons.",
@@ -1520,7 +1525,8 @@
             }
           ]
         }
-      }
+      },
+      "bulletCanPenetrate": true
     },
     "lattice-tower-giant-dark": {
       "description": "A big four-legged steel lattice broadcast tower gone dark: dead beacons, rust through the paint.",
@@ -1973,7 +1979,8 @@
             }
           ]
         }
-      }
+      },
+      "bulletCanPenetrate": true
     },
     "guyed-mast": {
       "description": "A slender guyed steel lattice mast, faded red and white bands, three levels of guy wires to three concrete anchors, FM bays and lit red aviation beacons.",
@@ -3065,7 +3072,8 @@
             }
           ]
         }
-      }
+      },
+      "bulletCanPenetrate": true
     },
     "guyed-mast-dark": {
       "description": "A slender guyed steel lattice mast gone dark: dead beacons, rust, one guy wire snapped and lying slack on the ground.",
@@ -4157,7 +4165,8 @@
             }
           ]
         }
-      }
+      },
+      "bulletCanPenetrate": true
     },
     "microwave-relay-tower": {
       "description": "A square steel lattice microwave relay tower with three drum-shrouded microwave dishes, waveguides running down its legs, a work platform and a lit red beacon.",

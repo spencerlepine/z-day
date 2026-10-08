@@ -98,6 +98,11 @@ The world is flat: a plateau is art plus colliders, and the game knows nothing a
 ## Rules
 
 - Never edit the PNG or JSON; edit the model or palette and rebuild with `--ship`.
+- **Cliff facing.** A cliff piece (and a water piece drawn purely for a 2-3 row cliff) carries `bulletOutward`, a compass
+  point away from the raised ground, derived from its keys by `bullet_outward.py` (the generators call it). The game
+  lets a bullet past only when it heads that way, so a shot from the plateau flies out over the cliff and one from the
+  ground stops on it. `python3 bullet_outward.py` stamps it onto the shipped sheets without a rebuild. Edge pieces and
+  half-height water banks carry `bulletCanPenetrate` instead and never stop a bullet.
 - **Gids are append-only.** Each edge piece's slot is fixed in `pieces.lock.json` (cliff pieces' in
   `cliff-pieces.lock.json`, from gid 9057: their block, 9025-10048, starts with 32 kept for hand-drawn
   cliff pieces); stair pieces are in `PIECES` order. Commit the lock files and `ledges.keys.json` with the sheet. Only `--ship` writes the

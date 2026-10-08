@@ -82,7 +82,7 @@ import { exitZonesOf, playableMask, transitionZonesOf } from '../../entities/wor
 import type { MapMountedWeapon } from '../../entities/world/MountedWeaponRegistry';
 import type { MapWorldEffect } from '../../entities/world/WorldEffectRegistry';
 import { debugRuntime, TILE_SIZE } from '../../constants';
-import { TileCollider, TilesetSystem } from './TilesetSystem';
+import { COMPASS8, TileCollider, TilesetSystem } from './TilesetSystem';
 import { resolveAssetPath } from '../../utils/assetPath';
 
 /** The ground-tile sheet the generator paints under a whole forest (`Material.FOREST_FLOOR`). */
@@ -154,6 +154,8 @@ export interface MapChunk {
   boss?: MapBoss;
   /** Enemies authored onto fixed tiles (swamp zombies in water); absent on most maps. */
   placedEnemies?: MapPlacedEnemy[];
+  /** Per-map override of the wave roll its `difficulty` would pick; absent on most maps. */
+  spawn?: MapSpawnOverride;
   /** Mounted guns standing on this map (`MountedWeaponSystem`); absent on most maps. */
   mountedWeapons?: MapMountedWeapon[];
   /** Ambient smoulders and steam (`WorldEffectSystem`); absent on a map with none. */
@@ -204,6 +206,35 @@ export interface MapPlacedEnemy {
   /** Tile coordinates, not pixels. */
   x: number;
   y: number;
+}
+
+/**
+ * Bends one map's waves away from its tier's defaults — a big room with a crowd, or a quiet room
+ * holding two Revenants (`{ maxEnemies: 2, tier: Difficulty.NIGHTMARE }`). Set per area or interior
+ * in the generator config (`spawn`), like `difficulty`, and not inherited by the rooms behind it.
+ */
+export interface MapSpawnOverride {
+  /** Room-wide cap on live wave enemies, replacing `MAX_ENEMY_COUNT` and the indoor area cap. */
+  maxEnemies?: number;
+  /** Tier whose enemy types and pacing the waves roll, in place of the map's `difficulty`. */
+  tier?: Difficulty;
+}
+
+/** A bullet grid cell: 0 open, 1 blocks every bullet, `BULLET_FACING_BASE + i` a cliff facing `COMPASS8[i]`. */
+export const BULLET_FACING_BASE = 2;
+
+/** Whether a bullet heading (dirX, dirY) gets past a cliff cell of the given grid value. */
+export function bulletPassesFacing(cell: number, dirX: number, dirY: number): boolean {
+  const facing = COMPASS8[cell - BULLET_FACING_BASE];
+  return facing !== undefined && facing.x * dirX + facing.y * dirY > 0.01;
+}
+
+/** Two layers' bullet cells stacked on one tile: either hard stays hard, and two different facings are hard. */
+function mergeBulletCell(a: number, b: number): number {
+  if (a === 1 || b === 1) return 1;
+  if (a === 0) return b;
+  if (b === 0) return a;
+  return a === b ? a : 1;
 }
 
 export class MapSystem {
@@ -356,7 +387,7 @@ export class MapSystem {
           grid[i] = 1;
           if (!this.tilesets.isLiquid(gid)) {
             projectileGrid[i] = 1;
-            if (!this.tilesets.isBulletPenetrable(gid)) bulletGrid[i] = 1;
+            bulletGrid[i] = mergeBulletCell(bulletGrid[i], this.bulletCellOf(gid));
           }
           const boxes = this.tilesets.getTileColliders(gid);
           if (boxes) {
@@ -399,9 +430,18 @@ export class MapSystem {
     return this.projectileSolidGridCache.get(chunk.id)!;
   }
 
+  /** One tile's bullet cell: 0 for a penetrable one, a facing code for a cliff, 1 otherwise. */
+  private bulletCellOf(gid: number): number {
+    if (this.tilesets.isBulletPenetrable(gid)) return 0;
+    const facing = this.tilesets.getBulletOutward(gid);
+    return facing >= 0 ? BULLET_FACING_BASE + facing : 1;
+  }
+
   /**
    * Like `getProjectileSolidGrid`, for a bullet: tiles of a `bulletCanPenetrate`
-   * sheet (trees) read as open too. A cell holding a tree and a wall stays blocked.
+   * sheet (trees) read as open too. A cell holding a tree and a wall stays blocked. A cliff
+   * cell holds `BULLET_FACING_BASE` plus the `COMPASS8` index it faces: a bullet passes it only
+   * heading that way (see `bulletPassesFacing`), so it is hard from below but not from the top.
    */
   getBulletSolidGrid(chunk: MapChunk): Uint8Array {
     if (!this.bulletSolidGridCache.has(chunk.id)) this.getSolidGrid(chunk);

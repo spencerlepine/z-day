@@ -192,6 +192,33 @@ ${bunkerBevelCss('.inv-grid-panel', { chamfer: 2, frame: 1, recess: 0 })}
       grid-template-rows: repeat(var(--grid-rows, ${VISIBLE_ROWS}), ${uiPx(CELL_SIZE_U)});
       gap: ${uiPx(CELL_GAP_U)};
     }
+      /*
+       * Centred inside its cell and inset, so the item under it stays readable while the ring
+       * fills — the ring is a progress report, not a cover. The item is knocked back a little
+       * (below) instead, which reads as "this stack is being moved".
+       */
+      .inv-cell--holding .slot-cell__icon,
+      .inv-cell--holding .slot-cell__rarity {
+        opacity: 0.45;
+      }
+      .inv-hold-ring {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: ${uiPx(CELL_SIZE_U - 16)};
+        height: ${uiPx(CELL_SIZE_U - 16)};
+        border-radius: 50%;
+        pointer-events: none;
+        z-index: 5;
+        background-image: conic-gradient(
+          var(--ui-text-accent) 0deg var(--sweep, 0deg),
+          transparent var(--sweep, 0deg) 360deg
+        );
+        /* Hollow: the lit arc is the whole indicator, and a filled disc would hide the icon. */
+        mask: radial-gradient(circle, transparent 58%, #000 60%);
+        -webkit-mask: radial-gradient(circle, transparent 58%, #000 60%);
+      }
     /*
      * Fill hierarchy on the cell face (SlotCell sets empty and occupied): hover lighter, the cursor
      * lightest. That, not an alternating checkerboard, is what makes the matrix legible at a glance.

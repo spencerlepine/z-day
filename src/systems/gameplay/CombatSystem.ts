@@ -44,10 +44,11 @@ import { DustSystem } from '../feedback/DustSystem';
 import type { DeerSystem } from '../actors/DeerSystem';
 import { EnemySystem } from '../actors/EnemySystem';
 import { InteractableSystem } from './InteractableSystem';
+import type { PlacingSystem } from './PlacingSystem';
 import type { SleepSystem } from './SleepSystem';
 import type { ItemSystem } from './ItemSystem';
 import { CrosshairIndicator, CrosshairTarget } from '../feedback/CrosshairIndicator';
-import { MapSystem } from '../world/MapSystem';
+import { bulletPassesFacing, MapSystem } from '../world/MapSystem';
 import { breakCamouflage, updateCamouflage } from '../actors/PlayerCamouflage';
 import { PlayerSystem } from '../actors/PlayerSystem';
 import { SoundSystem } from '../audio/SoundSystem';
@@ -233,6 +234,7 @@ export class CombatSystem {
   private dustSystem: DustSystem | null = null;
   private deerSystem: DeerSystem | null = null;
   private interactableSystem: InteractableSystem | null = null;
+  private placingSystem: PlacingSystem | null = null;
   private sleepSystem: SleepSystem | null = null;
 
   private worldContainer: Container;
@@ -323,6 +325,10 @@ export class CombatSystem {
 
   setInteractableSystem(interactableSystem: InteractableSystem) {
     this.interactableSystem = interactableSystem;
+  }
+
+  setPlacingSystem(placingSystem: PlacingSystem) {
+    this.placingSystem = placingSystem;
   }
 
   /** A bed in reach owns the attack key like an attack interactable does — see `SleepSystem`. */
@@ -732,6 +738,7 @@ export class CombatSystem {
     this.spawnRound(ammoMeta._throwType, fromX, fromY, { x: toX, y: toY }, {
       ...ammoMeta,
       _sprite: ammoDef.sprite,
+      _throwSound: undefined,
       attackStat: damage,
       _blastRadius: impactRadiusTiles,
       _impactRadius: impactRadiusTiles,
@@ -767,7 +774,7 @@ export class CombatSystem {
     const playerCY = player.centerY;
 
     const target = this.getThrowTarget(playerCX, playerCY, meta._throwRange ?? DEFAULT_THROW_RANGE_TILES);
-    const enrichedMeta = { ...meta, _sprite: def.sprite };
+    const enrichedMeta = { ...meta, _sprite: def.sprite, attackStat: meta._handThrowDamage ?? meta.attackStat };
 
     this.spawnRound(meta._throwType, playerCX, playerCY, target, enrichedMeta);
     return true;
@@ -831,6 +838,7 @@ export class CombatSystem {
     const launchMeta = {
       ...ammoMeta,
       _sprite: ammoDef.sprite,
+      _throwSound: undefined,
       _throwRange: rangeTiles,
       _throwSpeed: meta._throwSpeed ?? ammoMeta._throwSpeed,
     };
@@ -1253,7 +1261,8 @@ export class CombatSystem {
         const col = Math.floor(rx / TILE_SIZE);
         const row = Math.floor(ry / TILE_SIZE);
         if (col < 0 || col >= gridWidth || row < 0 || row >= chunk.height) return RayStop.END;
-        if (solidGrid[row * gridWidth + col] === 1) return RayStop.BLOCKED;
+        const cell = solidGrid[row * gridWidth + col];
+        if (cell === 1 || (cell > 1 && !bulletPassesFacing(cell, dirX, dirY))) return RayStop.BLOCKED;
 
         // A shootable container (propane tank) stops the bullet and cooks off. The blast is
         // queued rather than immediate, so it can't disturb the enemy indices collected below.
@@ -1306,7 +1315,7 @@ export class CombatSystem {
    */
   private isDynamicColliderAt(x: number, y: number): boolean {
     for (const c of this.collisionWorld.dynamicColliders) {
-      if (this.interactableSystem?.isBulletPenetrable(c)) continue;
+      if (this.interactableSystem?.isBulletPenetrable(c) || this.placingSystem?.isBulletPenetrable(c)) continue;
       if (x >= c.x && x < c.x + c.width && y >= c.y && y < c.y + c.height) return true;
     }
     return false;

@@ -3,7 +3,7 @@
 
 import { readFileSync } from 'fs';
 import { join } from 'path';
-import { BUILDING, gidFor, isWaterGid, Material, PERIMETER_MARK, Tile, WALL, WALL_FIRSTGID } from './tiles.mjs';
+import { gidFor, isWaterGid, Material, PERIMETER_MARK, Tile, WALL, WALL_FIRSTGID } from './tiles.mjs';
 import { Facing } from './vocabulary.mjs';
 import { CONFIG, GAME_ROOT } from './config.mjs';
 import { createRng, pick, randInt, rng, rngSeed, weightedPick } from './rng.mjs';
@@ -470,43 +470,11 @@ function straightWallRuns(wall, isWall, width) {
 }
 
 /**
- * Stamps square buildings from the `building-and-door` nine-slice.
+ * Places the chunk's sheet buildings (`CONFIG.buildings.sheets`); there is no generic template building.
  *
- * Square, and at least 3×3, because that is what the art can draw: every cell of a 3×3
- * is a corner or an edge piece, and a larger building is the same ring with the middle
- * row and column repeated. A non-square footprint would need no new art, but a 2-wide
- * one has no middle row at all, so the shell would be corners only.
- *
- * A building of N STOREYS is the same roof with N - 1 more rows of facade under it (`storeys`, weights
- * per count, from the chunk's area type). Each row is `BUILDING.CENTER` across the full width, corners
- * included. The roof fill is the same plain grey
- * as the 12px of facade under the roof's south edge, so it continues the wall seamlessly. (Repeating
- * `BUILDING.B` instead would draw its roof-edge strip a second time, mid-wall.) The door goes in the
- * lowest row as on every other building. Because the standard door art carries the roof-edge strip
- * in its top 4px, such a door is flagged `lowerStorey`, and `attachBuildingInteriors` gives it the
- * plain-topped `DOOR_LOWER_STOREY_SPRITES` instead.
- *
- * A building's door goes in its BOTTOM (south) wall run and nowhere else, because that is the
- * only face the door art is drawn for — the same rule the perimeter follows. It is no longer a
- * decorative tile: the cell is left EMPTY on the structures layer and a real door interactable
- * is placed on it by the caller, which is what lets the door open, block while closed, and carry
- * a `destination` into an interior room. The building's own `BUILDING.DOOR` tile survives in the
- * sheet only as the source of the `door-south-closed` frame the interactable draws.
- *
- * Returns the cells that want a door, in placement order, so `generateRoom` can decide which
- * ones get an interior wired up.
- *
- * A building asks the ground plan only to stay CLEAN — its roof is solid, so it needs no floor of
- * its own, and the one thing it wants from Layer 2 is that no patch runs under it and out the other
- * side. The ground in front of a surviving door is laid separately by `planDoorApron`, once
- * `attachBuildingInteriors` has decided which doors are real.
- *
- * Each building's shell is pushed onto `placedRects` as `{ x, y, side, depth }` — the record the
- * container pass stands barrels and crates against its side and south walls from.
- *
- * `perRoom` (`{ min, max }`) and `storeys` (storey count → weight) are the chunk's area type's, and so
- * is `art` (`structures.art`): weights per sheet in `CONFIG.buildings.sheets`, `building-and-door` for
- * this nine-slice. Each sheet a building was placed from is added to `sheets`, for the map's tilesets.
+ * `perRoom` (`{ min, max }`) is the chunk's area type's, and so is `art` (`structures.art`): weights per sheet in
+ * `CONFIG.buildings.sheets` (absent: no buildings beyond `landmarks`). Each sheet a building was placed from is added to
+ * `sheets`, for the map's tilesets.
  * `lots` (optional, sprite corners `{ x, y }`, a forest path's `planAreaTrail` lot) pin the b-th sheet
  * building to that spot instead of a random one. `shore` (`{ wet, reserve }`: the planned water and the
  * margin `markPlannedWaterOccupied` reserved round it) is what a water-edge sheet (`anchor`) stands by.
@@ -517,13 +485,11 @@ function straightWallRuns(wall, isWall, width) {
  * `street` (`{ cells, sheets }`, a `rooms[].lots: 'street'` chunk's: road cell index -> its material, and the
  * sheets that front them, null for every one) stands the sheets `art` rolls on a street lot (`streetSpots`), and
  * keeps every other building's `spacing` ring off the road cells too, so the roads stay open.
+ * Returns the cells that want a door, in placement order.
  */
-export function placeBuildings(structureLayer, width, height, occupancy, interior, plan, { perRoom, storeys, art, lots = [], shore = null, landmarks = [], roads = [], street = null }, placedRects = [], sheets = new Set()) {
-  const { size, spacing, doorChance } = CONFIG.buildings;
+export function placeBuildings(structureLayer, width, height, occupancy, interior, plan, { perRoom, art, lots = [], shore = null, landmarks = [], roads = [], street = null }, placedRects = [], sheets = new Set()) {
   const count = Math.max(randInt(perRoom.min, perRoom.max), landmarks.length);
   const doorCells = [];
-  const storeyCounts = Object.keys(storeys).map(Number);
-  const storeyWeights = storeyCounts.map((n) => storeys[n]);
   // Sheets placed so far in this chunk, for a sheet's `perChunk` cap (a church: one per chunk).
   const placedPerSheet = {};
   const capped = (key) => (placedPerSheet[key] ?? 0) >= (CONFIG.buildings.sheets[key]?.perChunk ?? Infinity);
@@ -532,104 +498,23 @@ export function placeBuildings(structureLayer, width, height, occupancy, interio
     // A sheet building where the area type's `art` rolls one. No `art`, no roll: the template only.
     // A landmark `{ sheet, models }` rolls its own models (the mines' headframe).
     const landmark = b < landmarks.length && typeof landmarks[b] === 'object' ? landmarks[b] : null;
-    let sheet = landmark ? landmark.sheet : b < landmarks.length ? landmarks[b] : art ? weightedKey(art, Object.keys(art), rng()) : TEMPLATE_ART;
+    let sheet = landmark ? landmark.sheet : b < landmarks.length ? landmarks[b] : art ? weightedKey(art, Object.keys(art), rng()) : undefined;
     // A capped sheet already placed re-rolls among the rest (no extra rng until a cap is reached).
-    if (b >= landmarks.length && sheet !== TEMPLATE_ART && capped(sheet)) sheet = weightedKey(art, Object.keys(art).filter((k) => !capped(k)), rng()) ?? TEMPLATE_ART;
-    if (sheet !== TEMPLATE_ART) {
-      const companionDoors = [];
-      // A landmark fronts a street only when its sheet is listed by name (`rooms[].lots`: the airfield's hangars).
-      const front = Boolean(street) && (b >= landmarks.length ? !street.sheets || street.sheets.has(sheet) : Boolean(street.sheets?.has(sheet)));
-      const door = placeSheetBuilding(structureLayer, width, height, occupancy, interior, plan, sheet, placedRects, sheets, null, lots[b], shore, companionDoors, roads,
-        street && { cells: street.cells, front }, landmark?.models);
-      if (door !== undefined) { sheets.add(sheet); placedPerSheet[sheet] = (placedPerSheet[sheet] ?? 0) + 1; }
-      if (door) doorCells.push(door);
-      // An enterable companion's door after its anchor's, so the anchor keeps first call on the chunk's interiors.
-      doorCells.push(...companionDoors);
-      continue;
-    }
-    const side = randInt(size.min, size.max);
-    // Footprint depth: the square roof, plus a facade row per storey above the first.
-    const depth = side + weightedPick(storeyCounts, storeyWeights) - 1;
-
-    for (let attempt = 0; attempt < 60; attempt++) {
-      const bx = randInt(interior.minX, Math.max(interior.minX, interior.maxX - side));
-      const by = randInt(interior.minY, Math.max(interior.minY, interior.maxY - depth));
-
-      // The footprint plus its spacing ring must all be free interior floor, so a
-      // building can never seal a corridor, overlap water or swallow a container.
-      if (!footprintInside(interior, width, height, bx - spacing, by - spacing,
-        side + spacing * 2, depth + spacing * 2)) continue;
-
-      let fits = true;
-      for (let x = bx - spacing; x < bx + side + spacing && fits; x++) {
-        for (let y = by - spacing; y < by + depth + spacing && fits; y++) {
-          const i = idx(x, y, width);
-          if (structureLayer[i] !== 0 || occupancy[i] || street?.cells.has(i)) fits = false;
-        }
-      }
-      if (!fits) continue;
-
-      // One bottom-run cell becomes the door. Chosen before the stamp so the loop can
-      // just look the gid up per cell rather than overwriting afterwards.
-      const doorX = rng() < doorChance ? randInt(bx + 1, bx + side - 2) : -1;
-      const doorY = by + depth - 1;
-
-      for (let x = bx; x < bx + side; x++) {
-        for (let y = by; y < by + depth; y++) {
-          // The upper storeys' facade rows, below the roof's south edge.
-          if (y >= by + side) {
-            structureLayer[idx(x, y, width)] = x === doorX ? 0 : BUILDING.CENTER;
-            continue;
-          }
-          const north = y === by;
-          const south = y === by + side - 1;
-          const west = x === bx;
-          const east = x === bx + side - 1;
-
-          let gid;
-          if (north && west) gid = BUILDING.TL;
-          else if (north && east) gid = BUILDING.TR;
-          else if (south && west) gid = BUILDING.BL;
-          else if (south && east) gid = BUILDING.BR;
-          else if (north) gid = BUILDING.T;
-          // The door cell stays EMPTY. A door is an interactable, so its collider is dynamic and
-          // clears when it opens; a tile here would block forever behind it.
-          else if (south) gid = x === doorX && y === doorY ? 0 : BUILDING.B;
-          else if (west) gid = BUILDING.L;
-          else if (east) gid = BUILDING.R;
-          else gid = BUILDING.CENTER;
-
-          structureLayer[idx(x, y, width)] = gid;
-        }
-      }
-
-      // Reserve the spacing ring too, so the next building keeps its distance.
-      for (let x = bx - spacing; x < bx + side + spacing; x++) {
-        for (let y = by - spacing; y < by + depth + spacing; y++) {
-          if (inBounds(x, y, width, height)) occupancy[idx(x, y, width)] = true;
-        }
-      }
-
-      // Nothing on the ground under or beside the shell. `planStructureGround` leaves any floor
-      // already planned here alone, so a building stamped in a compound's courtyard stands ON the
-      // yard rather than punching a ring of grass out of it.
-      planStructureGround(plan, width, height,
-        { minX: bx, minY: by, maxX: bx + side - 1, maxY: by + depth - 1 },
-        CONFIG.structureGround.apron, () => false, null);
-
-      // Reported after the occupancy sweep, which marks the whole footprint including the
-      // doorway — nothing else may spawn on a door cell and block the entrance.
-      if (doorX >= 0) doorCells.push({ x: doorX, y: doorY, lowerStorey: depth > side });
-      placedRects.push({ x: bx, y: by, side, depth });
-      break;
-    }
+    if (b >= landmarks.length && sheet && capped(sheet)) sheet = weightedKey(art, Object.keys(art).filter((k) => !capped(k)), rng());
+    if (!sheet) continue;
+    const companionDoors = [];
+    // A landmark fronts a street only when its sheet is listed by name (`rooms[].lots`: the airfield's hangars).
+    const front = Boolean(street) && (b >= landmarks.length ? !street.sheets || street.sheets.has(sheet) : Boolean(street.sheets?.has(sheet)));
+    const door = placeSheetBuilding(structureLayer, width, height, occupancy, interior, plan, sheet, placedRects, sheets, null, lots[b], shore, companionDoors, roads,
+      street && { cells: street.cells, front }, landmark?.models);
+    if (door !== undefined) { sheets.add(sheet); placedPerSheet[sheet] = (placedPerSheet[sheet] ?? 0) + 1; }
+    if (door) doorCells.push(door);
+    // An enterable companion's door after its anchor's, so the anchor keeps first call on the chunk's interiors.
+    doorCells.push(...companionDoors);
   }
 
   return doorCells;
 }
-
-/** `art` key for the `building-and-door` nine-slice, as opposed to a `CONFIG.buildings.sheets` sheet. */
-const TEMPLATE_ART = 'building-and-door';
 
 /** A `CONFIG.buildings.sheets` sheet's JSON, read once per sheet. */
 const buildingSheets = new Map();

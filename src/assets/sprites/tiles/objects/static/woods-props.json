@@ -648,7 +648,8 @@
             "height": 10
           }
         }
-      }
+      },
+      "bulletCanPenetrate": true
     },
     "tarp-lean-to-ripped": {
       "description": "An abandoned survivor's lean-to, its faded blue tarp ripped through and a torn strip hanging off the ridge, nothing left under it.",
@@ -745,7 +746,8 @@
             "height": 10
           }
         }
-      }
+      },
+      "bulletCanPenetrate": true
     }
   }
 }

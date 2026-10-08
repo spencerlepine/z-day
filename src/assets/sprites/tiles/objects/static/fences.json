@@ -48,7 +48,8 @@
             "height": 3
           }
         }
-      }
+      },
+      "bulletCanPenetrate": true
     },
     "picket-fence-vertical": {
       "description": "A weathered off-white picket fence running north-south; tiles end to end.",
@@ -88,7 +89,8 @@
             "height": 16
           }
         }
-      }
+      },
+      "bulletCanPenetrate": true
     },
     "picket-fence-corner-east-south": {
       "description": "A picket fence corner post; the fence runs east and south from it (the north-west corner of a yard).",
@@ -142,7 +144,8 @@
             }
           ]
         }
-      }
+      },
+      "bulletCanPenetrate": true
     },
     "picket-fence-corner-west-south": {
       "description": "A picket fence corner post; the fence runs west and south from it (the north-east corner of a yard).",
@@ -196,7 +199,8 @@
             }
           ]
         }
-      }
+      },
+      "bulletCanPenetrate": true
     },
     "picket-fence-corner-east-north": {
       "description": "A picket fence corner post; the fence runs east and north from it (the south-west corner of a yard).",
@@ -250,7 +254,8 @@
             }
           ]
         }
-      }
+      },
+      "bulletCanPenetrate": true
     },
     "picket-fence-corner-west-north": {
       "description": "A picket fence corner post; the fence runs west and north from it (the south-east corner of a yard).",
@@ -304,7 +309,8 @@
             }
           ]
         }
-      }
+      },
+      "bulletCanPenetrate": true
     },
     "picket-fence-broken-horizontal": {
       "description": "A smashed gap in an east-west picket fence: snapped rails and stubs, one picket lying in the grass. Walkable.",
@@ -332,7 +338,8 @@
           },
           "solid": false
         }
-      }
+      },
+      "bulletCanPenetrate": true
     },
     "picket-fence-broken-vertical": {
       "description": "A smashed gap in a north-south picket fence: snapped rails and stubs, one picket lying in the grass. Walkable.",
@@ -360,7 +367,8 @@
           },
           "solid": false
         }
-      }
+      },
+      "bulletCanPenetrate": true
     },
     "stone-wall-tight-horizontal": {
       "description": "A waist-high dry-stacked fieldstone wall (small, closely fitted grey and buff fieldstones in three even courses): running east-west; tiles side by side.",
@@ -1424,7 +1432,8 @@
             "height": 3
           }
         }
-      }
+      },
+      "bulletCanPenetrate": true
     },
     "picket-fence-end-east": {
       "description": "Picket fence end post: the east end of an east-west run (the fence continues west).",
@@ -1464,7 +1473,8 @@
             "height": 3
           }
         }
-      }
+      },
+      "bulletCanPenetrate": true
     },
     "picket-fence-end-north": {
       "description": "Picket fence end post: the north end of a north-south run (the fence continues south).",
@@ -1504,7 +1514,8 @@
             "height": 5
           }
         }
-      }
+      },
+      "bulletCanPenetrate": true
     },
     "picket-fence-end-south": {
       "description": "Picket fence end post: the south end of a north-south run (the fence continues north).",
@@ -1544,7 +1555,8 @@
             "height": 14
           }
         }
-      }
+      },
+      "bulletCanPenetrate": true
     },
     "farm-fence-horizontal": {
       "description": "A waist-high farm fence of wooden stakes and two weathered planks: running east-west; tiles side by side.",
@@ -1584,7 +1596,8 @@
             "height": 3
           }
         }
-      }
+      },
+      "bulletCanPenetrate": true
     },
     "farm-fence-vertical": {
       "description": "A waist-high farm fence of wooden stakes and two weathered planks: running north-south; tiles end to end.",
@@ -1624,7 +1637,8 @@
             "height": 16
           }
         }
-      }
+      },
+      "bulletCanPenetrate": true
     },
     "farm-fence-corner-ne": {
       "description": "A waist-high farm fence of wooden stakes and two weathered planks: a corner stake; the fence runs north and east from it.",
@@ -1678,7 +1692,8 @@
             }
           ]
         }
-      }
+      },
+      "bulletCanPenetrate": true
     },
     "farm-fence-corner-nw": {
       "description": "A waist-high farm fence of wooden stakes and two weathered planks: a corner stake; the fence runs north and west from it.",
@@ -1732,7 +1747,8 @@
             }
           ]
         }
-      }
+      },
+      "bulletCanPenetrate": true
     },
     "farm-fence-corner-se": {
       "description": "A waist-high farm fence of wooden stakes and two weathered planks: a corner stake; the fence runs south and east from it.",
@@ -1786,7 +1802,8 @@
             }
           ]
         }
-      }
+      },
+      "bulletCanPenetrate": true
     },
     "farm-fence-corner-sw": {
       "description": "A waist-high farm fence of wooden stakes and two weathered planks: a corner stake; the fence runs south and west from it.",
@@ -1840,7 +1857,8 @@
             }
           ]
         }
-      }
+      },
+      "bulletCanPenetrate": true
     },
     "farm-fence-end-west": {
       "description": "A waist-high farm fence of wooden stakes and two weathered planks: the west end stake of an east-west run (the fence continues east).",
@@ -1880,7 +1898,8 @@
             "height": 3
           }
         }
-      }
+      },
+      "bulletCanPenetrate": true
     },
     "farm-fence-end-east": {
       "description": "A waist-high farm fence of wooden stakes and two weathered planks: the east end stake of an east-west run (the fence continues west).",
@@ -1920,7 +1939,8 @@
             "height": 3
           }
         }
-      }
+      },
+      "bulletCanPenetrate": true
     },
     "farm-fence-end-north": {
       "description": "A waist-high farm fence of wooden stakes and two weathered planks: the north end stake of a north-south run (the fence continues south).",
@@ -1960,7 +1980,8 @@
             "height": 5
           }
         }
-      }
+      },
+      "bulletCanPenetrate": true
     },
     "farm-fence-end-south": {
       "description": "A waist-high farm fence of wooden stakes and two weathered planks: the south end stake of a north-south run (the fence continues north).",
@@ -2000,7 +2021,8 @@
             "height": 14
           }
         }
-      }
+      },
+      "bulletCanPenetrate": true
     },
     "farm-fence-gap-horizontal": {
       "description": "A waist-high farm fence of wooden stakes and two weathered planks: a walk-through gap in an east-west run, its planks fallen in the grass.",
@@ -2028,7 +2050,8 @@
           },
           "solid": false
         }
-      }
+      },
+      "bulletCanPenetrate": true
     },
     "farm-fence-gap-vertical": {
       "description": "A waist-high farm fence of wooden stakes and two weathered planks: a walk-through gap in a north-south run, its planks fallen in the grass.",
@@ -2056,7 +2079,8 @@
           },
           "solid": false
         }
-      }
+      },
+      "bulletCanPenetrate": true
     },
     "iron-fence-horizontal": {
       "description": "A waist-high wrought-iron churchyard railing of spear-topped bars: running east-west; tiles side by side.",
@@ -2096,7 +2120,8 @@
             "height": 3
           }
         }
-      }
+      },
+      "bulletCanPenetrate": true
     },
     "iron-fence-vertical": {
       "description": "A waist-high wrought-iron churchyard railing of spear-topped bars: running north-south; tiles end to end.",
@@ -2136,7 +2161,8 @@
             "height": 16
           }
         }
-      }
+      },
+      "bulletCanPenetrate": true
     },
     "iron-fence-corner-east-south": {
       "description": "A waist-high wrought-iron churchyard railing of spear-topped bars: a corner post; the railing runs east and south from it (a yard's north-west corner).",
@@ -2190,7 +2216,8 @@
             }
           ]
         }
-      }
+      },
+      "bulletCanPenetrate": true
     },
     "iron-fence-corner-west-south": {
       "description": "A waist-high wrought-iron churchyard railing of spear-topped bars: a corner post; the railing runs west and south from it (a yard's north-east corner).",
@@ -2244,7 +2271,8 @@
             }
           ]
         }
-      }
+      },
+      "bulletCanPenetrate": true
     },
     "iron-fence-corner-east-north": {
       "description": "A waist-high wrought-iron churchyard railing of spear-topped bars: a corner post; the railing runs east and north from it (a yard's south-west corner).",
@@ -2298,7 +2326,8 @@
             }
           ]
         }
-      }
+      },
+      "bulletCanPenetrate": true
     },
     "iron-fence-corner-west-north": {
       "description": "A waist-high wrought-iron churchyard railing of spear-topped bars: a corner post; the railing runs west and north from it (a yard's south-east corner).",
@@ -2352,7 +2381,8 @@
             }
           ]
         }
-      }
+      },
+      "bulletCanPenetrate": true
     },
     "iron-fence-broken-horizontal": {
       "description": "A waist-high wrought-iron churchyard railing of spear-topped bars: a walk-through gap in an east-west run, its panel torn down into the grass.",
@@ -2380,7 +2410,8 @@
           },
           "solid": false
         }
-      }
+      },
+      "bulletCanPenetrate": true
     },
     "iron-fence-broken-vertical": {
       "description": "A waist-high wrought-iron churchyard railing of spear-topped bars: a walk-through gap in a north-south run, its panel torn down into the grass.",
@@ -2408,7 +2439,8 @@
           },
           "solid": false
         }
-      }
+      },
+      "bulletCanPenetrate": true
     },
     "iron-fence-gate-horizontal": {
       "description": "A waist-high wrought-iron churchyard railing of spear-topped bars: the churchyard gate in an east-west run, its leaf swung half open (walk-through).",
@@ -2436,7 +2468,8 @@
           },
           "solid": false
         }
-      }
+      },
+      "bulletCanPenetrate": true
     }
   }
 }

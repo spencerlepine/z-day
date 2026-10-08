@@ -42,8 +42,8 @@ objects:
   - {model: ../models/greenhouse-props/heating-pipes-vertical.object.yaml}
   - {model: ../models/greenhouse-props/heating-pipes-burst-horizontal.object.yaml}
   - {model: ../models/greenhouse-props/heating-pipes-burst-vertical.object.yaml}
-  - {model: ../models/greenhouse-props/tropical-bed.object.yaml}
-  - {model: ../models/greenhouse-props/tropical-bed-overgrown.object.yaml}
+  - {model: ../models/greenhouse-props/tropical-bed.object.yaml, bullet_can_penetrate: true}
+  - {model: ../models/greenhouse-props/tropical-bed-overgrown.object.yaml, bullet_can_penetrate: true}
   - {model: ../models/greenhouse-props/lily-pond.object.yaml}
   - {model: ../models/greenhouse-props/lily-pond-drained.object.yaml}
   - {model: ../models/greenhouse-props/coal-boiler.object.yaml}

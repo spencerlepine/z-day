@@ -38,6 +38,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw
 
+import bullet_outward
 import heightfield
 import outline
 
@@ -415,6 +416,9 @@ def build_sheet(slots, empty):
                 'position': {'x': col * T, 'y': row * T}, 'size': {'x': T, 'y': T},
                 'solid': solid_json(boxes),
                 **({'minimapColor': MINIMAP} if boxes else {}),
+                # A bullet flies over a half-height bank, but not a vertical cliff (B2 / B3 keys).
+                **({'bulletCanPenetrate': True} if all(k.startswith('b:') for k in keys) else {}),
+                **({'bulletOutward': bullet_outward.water_cliff_facing(keys)} if boxes and bullet_outward.water_cliff_facing(keys) else {}),
             }
             key_tiles.setdefault(shore['name'], []).append({'name': name, 'gid': FIRSTGID + index, 'keys': keys})
         objects[shore['name']] = {

@@ -2,7 +2,7 @@
  * Item Registry — hard-coded item definitions and loot table types.
  *
  * Every item in the game is defined here with its properties (stackable, consumable, droppable).
- * Loot tables reference item IDs from this registry and are attached to enemy types.
+ * Loot tables reference item IDs from this registry and are attached to containers and enemy types.
  * Use ItemId enum for all references to avoid magic strings.
  */
 
@@ -291,6 +291,8 @@ export interface ItemMetadata {
    * Absent = cleared on detonation.
    */
   _impactLingerSeconds?: number;
+  /** Scales a rocket's sideways weave; 1 when unset, 0 flies dead straight. */
+  _wobbleScale?: number;
   /**
    * On a round that lies on the ground after landing (the flare): the looping sheet drawn in its
    * place while it lies there, replacing the projectile sprite.
@@ -314,6 +316,13 @@ export interface ItemMetadata {
   _throwType?: ThrowType;
   _throwRange?: number;
   _throwSpeed?: number;
+  /**
+   * Damage when thrown by hand, overriding `attackStat` — which stays the hit when a launcher
+   * fires the same item as its ammo (the potato: a weak lob, a hard launch).
+   */
+  _handThrowDamage?: number;
+  /** Sound played when this is thrown by hand, in place of the generic throw whoosh. */
+  _throwSound?: string;
   _blastRadius?: number;
   _fuseTimer?: number;
   _burnRadius?: number;
@@ -364,6 +373,8 @@ export interface ItemMetadata {
    * passes straight through. Sized by `_placedHitbox`.
    */
   _placedSolid?: boolean;
+  /** Bullets pass through this placed instance's `_placedSolid` collider (barbwire). Absent means they stop on it. */
+  _bulletCanPenetrate?: boolean;
   /**
    * Damage a placed instance deals to anything overlapping it, once per damage tick.
    * Absent means the placement is harmless to touch.
@@ -437,6 +448,16 @@ export interface ItemDef {
   droppable: boolean;
   consumable: boolean;
   stackable: boolean;
+  /**
+   * **The slot cost of an item, and so the main inventory-balance lever.** With 10 base slots
+   * (`BASE_INVENTORY_SLOTS`) every slot is a decision, so a stack is sized to hold roughly one
+   * slot's worth of value rather than as much as fits:
+   *  - survival (food, medicine) stacks small — a slot of bread is ~35 minutes of hunger, a med
+   *    kit is a slot on its own;
+   *  - ammo stacks by fights, not rounds — a few magazines for its gun's fire rate;
+   *  - materials stack low on purpose, so early scrap is what gets dropped to make room.
+   * Every container roll must fit in one stack — `lootTables.test.ts` holds that.
+   */
   maxStack: number;
   metadata?: ItemMetadata;
 }
@@ -732,7 +753,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: false,
     stackable: false,
     maxStack: 1,
-    metadata: { _rarity: Rarity.COMMON, attackStat: 8, _weaponType: WeaponType.MELEE, _critChance: 0.10, _critMultiplier: 1.5, _migrationStatus: 'imageCreated' },
+    metadata: { _rarity: Rarity.COMMON, attackStat: 8, attackCooldown: 0.4, _weaponType: WeaponType.MELEE, _critChance: 0.10, _critMultiplier: 1.5, _migrationStatus: 'imageCreated' },
   },
   [ItemId.BANDAGE]: {
     id: ItemId.BANDAGE,
@@ -743,7 +764,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     droppable: true,
     consumable: true,
     stackable: true,
-    maxStack: 10,
+    maxStack: 5,
     // The description was always a promise; `_stopsBleeding` is it being kept. It heals *and*
     // cures, because effects compose in the consume path rather than excluding each other.
     metadata: { healAmount: 15, _stopsBleeding: true, _consumeSound: '/sfx/items/bandage.ogg', _migrationStatus: 'imageCreated' },
@@ -757,7 +778,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     droppable: true,
     consumable: true,
     stackable: true,
-    maxStack: 10,
+    maxStack: 4,
     // Food feeds hunger and nothing else — see `ItemMetadata.healAmount`. 25 points is a quarter
     // of the meter, ~7.5 minutes of drain (PlayerConfig.ts), which is what makes a loaf worth a slot.
     metadata: { hungerRestore: 25, _consumeSound: '/sfx/items/eat.ogg', _migrationStatus: 'imageCreated' },
@@ -773,7 +794,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     droppable: true,
     consumable: true,
     stackable: true,
-    maxStack: 10,
+    maxStack: 5,
     // A gnawed bone is barely food — the smallest restore in the game, and it is really the dog's.
     metadata: { _rarity: Rarity.COMMON, attackStat: 3, hungerRestore: 5, _consumeSound: '/sfx/items/eat.ogg' },
   },
@@ -786,7 +807,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     droppable: true,
     consumable: false,
     stackable: true,
-    maxStack: 256,
+    maxStack: 60,
     metadata: { _migrationStatus: 'imageCreated' },
   },
   [ItemId.AMMO_12G]: {
@@ -798,7 +819,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     droppable: true,
     consumable: false,
     stackable: true,
-    maxStack: 256,
+    maxStack: 24,
     metadata: { _migrationStatus: 'imageCreated' },
   },
   [ItemId.AMMO_44MAG]: {
@@ -811,7 +832,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: false,
     stackable: true,
     // Scarcer than 9mm by design — it is what the two hardest-hitting handguns eat.
-    maxStack: 128,
+    maxStack: 30,
     metadata: { _migrationStatus: 'imageCreated' },
   },
   [ItemId.AMMO_22LR]: {
@@ -823,7 +844,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     droppable: true,
     consumable: false,
     stackable: true,
-    maxStack: 256,
+    maxStack: 100,
     metadata: { _migrationStatus: 'imageCreated' },
   },
   [ItemId.AMMO_ROCKET]: {
@@ -836,7 +857,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: false,
     stackable: true,
     // A handful at most — they are bulky, and the launcher they feed is Legendary.
-    maxStack: 5,
+    maxStack: 2,
     // No loot-table entry anywhere yet. Like every other ammo item it declares no `_rarity`, which
     // keeps it out of random rarity rolls — ammo drops only where a loot table names it.
     // The round itself: a flat-flying `ThrowType.ROCKET` whose blast is the grenade's path, bigger
@@ -866,7 +887,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
       attackStat: 260, _throwType: ThrowType.ROCKET, _blastRadius: 1.75,
       _projectileSprite: 'tank-shell', _trailParticle: VfxEffect.ROCKET_SMOKE,
       _explosionEffect: VfxEffect.ROCKET_EXPLOSION, _explosionSound: '/sfx/explosives/tank-shell-explosion.ogg',
-      _shakeIntensity: 6, _shakeDuration: 0.45, _impactLingerSeconds: 0.3,
+      _shakeIntensity: 6, _shakeDuration: 0.45, _impactLingerSeconds: 0.3, _wobbleScale: 0.1,
       _migrationStatus: 'imageCreated',
     },
   },
@@ -879,16 +900,16 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     droppable: true,
     consumable: false,
     stackable: true,
-    maxStack: 20,
+    maxStack: 5,
     metadata: {
       _rarity: Rarity.COMMON, _placeable: true, _retrievable: true,
-      _placedSolid: true, _placedContactDamage: 5, _destroyedByBlast: true,
+      _placedSolid: true, _bulletCanPenetrate: true, _placedContactDamage: 5, _destroyedByBlast: true,
       _migrationStatus: 'imageCreated',
     },
   },
   [ItemId.SHOTGUN]: makeWeapon(WEAPON_BASE.shotgun, ItemId.SHOTGUN, Rarity.EPIC, { attackStat: 45, attackCooldown: 0.6, _detectionRange: 6 }, 'A custom-built shotgun. Short range, high spread, obliterates anything in its path.'),
-  [ItemId.GLOCK]: makeWeapon(WEAPON_BASE.glock, ItemId.GLOCK, Rarity.COMMON, { attackStat: 10, attackCooldown: 0.5, _detectionRange: 6 }, 'A standard 9mm handgun. Reliable and lightweight.'),
-  [ItemId.DEAGLE]: makeWeapon(WEAPON_BASE.deagle, ItemId.DEAGLE, Rarity.LEGENDARY, { attackStat: 120, attackCooldown: 1.5, _detectionRange: 12 }, 'A .50 caliber hand cannon. Slow as a sledgehammer, and every shot is worth the wait.', StorySceneId.FOUND_DEAGLE),
+  [ItemId.GLOCK]: makeWeapon(WEAPON_BASE.glock, ItemId.GLOCK, Rarity.COMMON, { attackStat: 10, attackCooldown: 0.4, _detectionRange: 6 }, 'A standard 9mm handgun. Reliable and lightweight.'),
+  [ItemId.DEAGLE]: makeWeapon(WEAPON_BASE.deagle, ItemId.DEAGLE, Rarity.LEGENDARY, { attackStat: 120, attackCooldown: 0.9, _detectionRange: 12 }, 'A .50 caliber hand cannon. Slow as a sledgehammer, and every shot is worth the wait.', StorySceneId.FOUND_DEAGLE),
   [ItemId.GRENADE]: {
     id: ItemId.GRENADE,
     category: ItemCategory.THROWABLE,
@@ -898,7 +919,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     droppable: true,
     consumable: false,
     stackable: true,
-    maxStack: 99, // TODO-DEV-TESTING
+    maxStack: 3, // TODO-DEV-TESTING
     metadata: { _rarity: Rarity.RARE, attackStat: 50, _weaponType: WeaponType.THROWABLE, _throwType: ThrowType.GRENADE, attackCooldown: 0.2, _blastRadius: 2.0, _fuseTimer: 1.5, _throwRange: 5, _throwSpeed: 15, _migrationStatus: 'imageCreated' },
   },
   [ItemId.POISON_GRENADE]: {
@@ -912,7 +933,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     droppable: true,
     consumable: false,
     stackable: true,
-    maxStack: 99, // TODO-DEV-TESTING
+    maxStack: 3, // TODO-DEV-TESTING
     /*
      * The frag grenade's stats verbatim, plus one field: `_damageType`. That is the whole of what
      * makes it an elemental weapon — the throw, the fuse, the blast, the water sinking and the
@@ -955,12 +976,17 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     description: 'A tactical potato. Zombies hate potatoes.',
     sprite: 'potato',
     droppable: true,
-    consumable: false,
+    consumable: true,
     stackable: true,
-    maxStack: 99,
-    // Ammo for the potato launcher, not a hand weapon (no `_weaponType`). The round's
-    // hit lives here: 25 damage to anything within a tile of where it lands, no blast.
-    metadata: { _rarity: Rarity.COMMON, attackStat: 25, _throwType: ThrowType.IMPACT, _impactRadius: 1.0 },
+    maxStack: 10,
+    // Food, launcher ammo and a hand throw at once. The launched round's hit lives here: 25
+    // damage to anything within a tile of where it lands, no blast. By hand it is a weak, short
+    // lob for 5 — the launcher's own `_throwRange` / `_throwSpeed` replace the hand ones.
+    metadata: {
+      _rarity: Rarity.COMMON, attackStat: 25, _weaponType: WeaponType.THROWABLE, _throwType: ThrowType.IMPACT,
+      _impactRadius: 1.0, _handThrowDamage: 5, attackCooldown: 0.5, _throwRange: 3, _throwSpeed: 10,
+      hungerRestore: 10, _consumeSound: '/sfx/items/eat.ogg', _throwSound: '/sfx/items/potato-toss.ogg',
+    },
   },
   [ItemId.POTATO_LAUNCHER]: {
     id: ItemId.POTATO_LAUNCHER,
@@ -983,7 +1009,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     droppable: true,
     consumable: false,
     stackable: true,
-    maxStack: 10,
+    maxStack: 3,
     // Mechanically a grenade — thrown, then a fuse, then a blast — so it declares
     // ThrowType.GRENADE rather than a type of its own, and shares the whoosh, blast sound
     // and explosion animation. Only the numbers differ: a bigger, harder-hitting blast,
@@ -999,7 +1025,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     droppable: true,
     consumable: false,
     stackable: true,
-    maxStack: 99, // TODO-DEV-TESTING
+    maxStack: 3, // TODO-DEV-TESTING
     // `_debuff` is what makes the fire *stick*: every burn tick inside the zone re-applies (and so
     // refreshes) BURN, and walking out is what finally lets those two seconds run down. The fire
     // zone itself needs no notion of who has left it.
@@ -1144,7 +1170,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     droppable: true,
     consumable: false,
     stackable: true,
-    maxStack: 10,
+    maxStack: 2,
     metadata: {
       _placeable: true, _retrievable: true,
       // A small collider rather than a full tile, so the can reads as an object you bump
@@ -1163,7 +1189,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     droppable: true,
     consumable: false,
     stackable: true,
-    maxStack: 5,
+    maxStack: 2,
     metadata: {
       _rarity: Rarity.RARE,
       // Everything the fuel can has, plus a bullet trigger — the tank is the version you
@@ -1220,7 +1246,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     droppable: true,
     consumable: true,
     stackable: true,
-    maxStack: 5,
+    maxStack: 3,
     metadata: { healAmount: 50, _rarity: Rarity.RARE, _consumeSound: '/sfx/items/syringe.ogg', _migrationStatus: 'imageCreated' },
   },
   [ItemId.C4]: {
@@ -1232,7 +1258,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     droppable: true,
     consumable: false,
     stackable: true,
-    maxStack: 15,
+    maxStack: 3,
     metadata: {
       _rarity: Rarity.LEGENDARY,
       // Placed from build mode like barbwire, but it is a bomb, not a wall: the charge
@@ -1257,7 +1283,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     droppable: true,
     consumable: true,
     stackable: true,
-    maxStack: 10,
+    maxStack: 8,
     metadata: { hungerRestore: 12, _consumeSound: '/sfx/items/eat.ogg', _migrationStatus: 'imageCreated' },
   },
   [ItemId.MED_KIT]: {
@@ -1269,17 +1295,17 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     droppable: true,
     consumable: true,
     stackable: true,
-    maxStack: 3,
+    maxStack: 1,
     // Stops bleeding like the bandage — a kit that patches up serious wounds can hardly do less
     // than a roll of gauze. It is the expensive version of that answer: five times the heal on a
     // stack of three, so the bandage stays the thing you carry ten of for the bleeding alone.
     metadata: { healAmount: 75, _stopsBleeding: true, _rarity: Rarity.RARE, _consumeSound: '/sfx/items/bandage.ogg', _migrationStatus: 'imageCreated' },
   },
-  [ItemId.AXE]: makeMelee(MELEE_BASE.axe, ItemId.AXE, Rarity.RARE, { attackStat: 26, attackCooldown: 0.4, _critChance: 0.20, _critMultiplier: 2.0 }, 'A sharpened fire axe. Heavy swings that cleave through bone.'),
+  [ItemId.AXE]: makeMelee(MELEE_BASE.axe, ItemId.AXE, Rarity.RARE, { attackStat: 26, attackCooldown: 0.5, _critChance: 0.20, _critMultiplier: 2.0 }, 'A sharpened fire axe. Heavy swings that cleave through bone.'),
   [ItemId.BASEBALL_BAT]: makeMelee(MELEE_BASE.baseballBat, ItemId.BASEBALL_BAT, Rarity.COMMON, { attackStat: 12, attackCooldown: 0.5 }, 'An aluminum bat. Good reach, satisfying swing.'),
-  [ItemId.KNIFE]: makeMelee(MELEE_BASE.knife, ItemId.KNIFE, Rarity.COMMON, { attackStat: 10, attackCooldown: 0.25 }, 'A hunting knife. Fast stabs, low damage.'),
-  [ItemId.FRYING_PAN]: makeMelee(MELEE_BASE.fryingPan, ItemId.FRYING_PAN, Rarity.RARE, { attackStat: 22, attackCooldown: 0.4, _critChance: 0.25, _critMultiplier: 2.2 }, 'A seasoned cast iron skillet. Surprisingly effective — dents skulls on contact.'),
-  [ItemId.M4A4]: makeWeapon(WEAPON_BASE.m4a4, ItemId.M4A4, Rarity.EPIC, { attackStat: 35, attackCooldown: 0.05, _detectionRange: 12 }, 'A masterwork assault rifle. Full auto, laser-precise and devastating.'),
+  [ItemId.KNIFE]: makeMelee(MELEE_BASE.knife, ItemId.KNIFE, Rarity.COMMON, { attackStat: 10, attackCooldown: 0.35 }, 'A hunting knife. Fast stabs, low damage.'),
+  [ItemId.FRYING_PAN]: makeMelee(MELEE_BASE.fryingPan, ItemId.FRYING_PAN, Rarity.RARE, { attackStat: 22, attackCooldown: 0.45, _critChance: 0.25, _critMultiplier: 2.2 }, 'A seasoned cast iron skillet. Surprisingly effective — dents skulls on contact.'),
+  [ItemId.M4A4]: makeWeapon(WEAPON_BASE.m4a4, ItemId.M4A4, Rarity.EPIC, { attackStat: 35, attackCooldown: 0.35, _detectionRange: 12 }, 'A masterwork assault rifle. Full auto, laser-precise and devastating.'),
   [ItemId.WATER_BOTTLE]: {
     id: ItemId.WATER_BOTTLE,
     category: ItemCategory.CONSUMABLE,
@@ -1289,7 +1315,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     droppable: true,
     consumable: true,
     stackable: true,
-    maxStack: 10,
+    maxStack: 4,
     // A drink's restore is a token 5 — it is not a meal, and water carries no buff to earn more.
     metadata: { hungerRestore: 5, _consumeSound: '/sfx/items/drink.ogg', _migrationStatus: 'imageCreated' },
   },
@@ -1375,7 +1401,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     droppable: true,
     consumable: true,
     stackable: true,
-    maxStack: 10,
+    maxStack: 4,
     metadata: { hungerRestore: 25, _consumeSound: '/sfx/items/eat.ogg', _migrationStatus: 'imageCreated' },
   },
   [ItemId.AMMO_556]: {
@@ -1387,7 +1413,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     droppable: true,
     consumable: false,
     stackable: true,
-    maxStack: 999,
+    maxStack: 150,
     metadata: { _migrationStatus: 'imageCreated' },
   },
   [ItemId.WIRE_CUTTERS]: {
@@ -1437,7 +1463,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     droppable: true,
     consumable: true,
     stackable: true,
-    maxStack: 10,
+    maxStack: 3,
     // The first power-up: no heal at all, just the buff. 30s is long enough to cross a chunk at a
     // sprint and short enough that it's a decision rather than a permanent upgrade.
     metadata: {
@@ -1505,7 +1531,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     droppable: true,
     consumable: false,
     stackable: true,
-    maxStack: 10,
+    maxStack: 5,
     // TODO-HUMAN: implement this item — an ignition source (lighting a
     // molotov, a campfire, a fuse) has no system behind it yet.
     metadata: { _rarity: Rarity.COMMON, _migrationStatus: 'imageCreated' },
@@ -1532,7 +1558,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     droppable: true,
     consumable: false,
     stackable: true,
-    maxStack: 5,
+    maxStack: 3,
     // TODO-HUMAN: implement this item — intended as a crafting/repair
     // material, and there is no crafting system yet.
     metadata: { _rarity: Rarity.COMMON, _migrationStatus: 'imageCreated' },
@@ -1546,7 +1572,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     droppable: true,
     consumable: false,
     stackable: true,
-    maxStack: 20,
+    maxStack: 8,
     // TODO-HUMAN: implement this item — the power source the Flashlight,
     // Walkie Talkie and Radar would consume.
     metadata: { _rarity: Rarity.COMMON, _migrationStatus: 'imageCreated' },
@@ -1574,7 +1600,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     droppable: true,
     consumable: false,
     stackable: true,
-    maxStack: 5,
+    maxStack: 2,
     // TODO-HUMAN: implement this item.
     metadata: { _rarity: Rarity.COMMON, _migrationStatus: 'imageCreated' },
   },
@@ -1656,7 +1682,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     droppable: true,
     consumable: false,
     stackable: true,
-    maxStack: 20,
+    maxStack: 5,
     // TODO-HUMAN: implement this item — a crafting/repair material, and there is no crafting system yet.
     metadata: { _rarity: Rarity.COMMON, _material: true, _migrationStatus: 'imageCreated' },
   },
@@ -1670,7 +1696,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     droppable: true,
     consumable: false,
     stackable: true,
-    maxStack: 30,
+    maxStack: 20,
     // TODO-HUMAN: implement this item — a crafting/repair material, and there is no crafting system yet.
     metadata: { _rarity: Rarity.COMMON, _material: true, _migrationStatus: 'imageCreated' },
   },
@@ -1683,7 +1709,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     droppable: true,
     consumable: false,
     stackable: true,
-    maxStack: 10,
+    maxStack: 3,
     // TODO-HUMAN: implement this item — a crafting/repair material, and there is no crafting system yet.
     metadata: { _rarity: Rarity.COMMON, _material: true, _migrationStatus: 'imageCreated' },
   },
@@ -1696,7 +1722,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     droppable: true,
     consumable: false,
     stackable: true,
-    maxStack: 10,
+    maxStack: 3,
     // TODO-HUMAN: implement this item — a crafting/repair material, and there is no crafting system yet.
     metadata: { _rarity: Rarity.COMMON, _material: true, _migrationStatus: 'imageCreated' },
   },
@@ -1709,7 +1735,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     droppable: true,
     consumable: false,
     stackable: true,
-    maxStack: 10,
+    maxStack: 3,
     // TODO-HUMAN: implement this item — a crafting/repair material, and there is no crafting system yet.
     metadata: { _rarity: Rarity.COMMON, _material: true, _migrationStatus: 'imageCreated' },
   },
@@ -1722,7 +1748,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     droppable: true,
     consumable: false,
     stackable: true,
-    maxStack: 10,
+    maxStack: 3,
     // TODO-HUMAN: implement this item — a crafting/repair material, and there is no crafting system yet.
     metadata: { _rarity: Rarity.COMMON, _material: true, _migrationStatus: 'imageCreated' },
   },
@@ -1774,7 +1800,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     droppable: true,
     consumable: true,
     stackable: true,
-    maxStack: 3,
+    maxStack: 2,
     // TODO-HUMAN: ties into the serum plot; for now drinking it is a long poison resistance.
     metadata: { _rarity: Rarity.EPIC, _buff: { type: BuffType.POISON_RESIST, durationSeconds: 60 }, _migrationStatus: 'imageCreated' },
   },
@@ -1854,7 +1880,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     droppable: true,
     consumable: true,
     stackable: true,
-    maxStack: 10,
+    maxStack: 4,
     metadata: { hungerRestore: 8, _consumeSound: '/sfx/items/drink.ogg', _migrationStatus: 'imageCreated' },
   },
   [ItemId.WHITE_MONSTER]: {
@@ -1866,7 +1892,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     droppable: true,
     consumable: true,
     stackable: true,
-    maxStack: 10,
+    maxStack: 3,
     // ELECTRICITY is the speed buff (BUFF_DEFS). `_buff` holds exactly one application, so the
     // stamina half of "speed + stamina" isn't expressible yet.
     // TODO-FEATURE: let `_buff` take a list so one drink can grant ELECTRICITY *and*
@@ -1906,7 +1932,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     droppable: true,
     consumable: true,
     stackable: true,
-    maxStack: 5,
+    maxStack: 6,
     // A short stamina dose — the cheap, brief counterpart to the Wingbull Drink's 30s.
     metadata: {
       _rarity: Rarity.COMMON,
@@ -1923,7 +1949,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     droppable: true,
     consumable: true,
     stackable: true,
-    maxStack: 3,
+    maxStack: 2,
     // A drip, not a patch-up: 6 HP/s for 10s is the same 60 health the flat heal used to give, paid
     // out over the fight instead of before it. That is what an auto-injector that 'blots out damage
     // you have no time for' should feel like — and it makes the syringe, which heals 50 at once, a
@@ -1943,8 +1969,21 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     droppable: true,
     consumable: true,
     stackable: true,
-    maxStack: 10,
+    maxStack: 4,
     metadata: { hungerRestore: 25, _consumeSound: '/sfx/items/eat.ogg', _migrationStatus: 'imageCreated' },
+  },
+  [ItemId.RAW_MEAT]: {
+    id: ItemId.RAW_MEAT,
+    category: ItemCategory.CONSUMABLE,
+    name: 'Raw Meat',
+    description: 'A cut of fresh venison. Edible, if you are not picky.',
+    // TODO-HUMAN: replace the shared placeholder sprite with real raw meat art.
+    sprite: 'PLACEHOLDER-SLUG',
+    droppable: true,
+    consumable: true,
+    stackable: true,
+    maxStack: 5,
+    metadata: { hungerRestore: 10, _consumeSound: '/sfx/items/eat.ogg' },
   },
   [ItemId.BEANS]: {
     id: ItemId.BEANS,
@@ -1955,7 +1994,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     droppable: true,
     consumable: true,
     stackable: true,
-    maxStack: 10,
+    maxStack: 4,
     metadata: { hungerRestore: 20, _consumeSound: '/sfx/items/eat.ogg', _migrationStatus: 'imageCreated' },
   },
   [ItemId.MILITARY_MRE]: {
@@ -1967,7 +2006,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     droppable: true,
     consumable: true,
     stackable: true,
-    maxStack: 5,
+    maxStack: 2,
     metadata: { hungerRestore: 45, _rarity: Rarity.RARE, _consumeSound: '/sfx/items/eat.ogg', _migrationStatus: 'imageCreated' },
   },
   [ItemId.RICE]: {
@@ -1979,7 +2018,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     droppable: true,
     consumable: true,
     stackable: true,
-    maxStack: 10,
+    maxStack: 3,
     // The biggest restore in the game, at the cost of being a bag of dry rice: 'chewy, filling,
     // endless' is a full third of the meter.
     metadata: { hungerRestore: 30, _consumeSound: '/sfx/items/eat.ogg', _migrationStatus: 'imageCreated' },
@@ -1993,7 +2032,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     droppable: true,
     consumable: true,
     stackable: true,
-    maxStack: 5,
+    maxStack: 2,
     // TODO-FEATURE: drinking it should SLOW the player. Not expressible today: `_debuff`
     // afflictions only bill damage per tick (see Debuffs.ts) and there is no stat-scaling
     // debuff — a slow needs either a `multipliers` field on `DebuffDef` (mirroring `BuffDef`)
@@ -2004,11 +2043,11 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
 
   // --- Melee weapons -------------------------------------------------------------------------
   // Fully functional — `makeMelee` needs nothing but numbers.
-  [ItemId.SPIKED_BAT]: makeMelee(MELEE_BASE.spikedBat, ItemId.SPIKED_BAT, Rarity.RARE, { attackStat: 16, attackCooldown: 0.5 }, 'A bat with nails driven through it. Everything the aluminum one does, and it bites.'),
-  [ItemId.SHOVEL]: makeMelee(MELEE_BASE.shovel, ItemId.SHOVEL, Rarity.RARE, { attackStat: 20, attackCooldown: 0.55 }, 'A steel garden spade. Long reach, and the flat of it rings off a skull.'),
-  [ItemId.HATCHET]: makeMelee(MELEE_BASE.hatchet, ItemId.HATCHET, Rarity.RARE, { attackStat: 24, attackCooldown: 0.35, _critChance: 0.18, _critMultiplier: 1.9 }, 'A short camping hatchet. Quicker than the fire axe, nearly as mean.'),
-  [ItemId.PIPE_WRENCH]: makeMelee(MELEE_BASE.pipeWrench, ItemId.PIPE_WRENCH, Rarity.COMMON, { attackStat: 11, attackCooldown: 0.6 }, 'A heavy plumber\'s wrench. Slow, awkward, and it does dent things.'),
-  [ItemId.BRASS_KNUCKLES]: makeMelee(MELEE_BASE.brassKnuckles, ItemId.BRASS_KNUCKLES, Rarity.COMMON, { attackStat: 9, attackCooldown: 0.2 }, 'A worn set of brass knuckles. Barely a weapon — but fast, and always on you.'),
+  [ItemId.SPIKED_BAT]: makeMelee(MELEE_BASE.spikedBat, ItemId.SPIKED_BAT, Rarity.RARE, { attackStat: 16, attackCooldown: 0.35 }, 'A bat with nails driven through it. Everything the aluminum one does, and it bites.'),
+  [ItemId.SHOVEL]: makeMelee(MELEE_BASE.shovel, ItemId.SHOVEL, Rarity.RARE, { attackStat: 20, attackCooldown: 0.45 }, 'A steel garden spade. Long reach, and the flat of it rings off a skull.'),
+  [ItemId.HATCHET]: makeMelee(MELEE_BASE.hatchet, ItemId.HATCHET, Rarity.RARE, { attackStat: 24, attackCooldown: 0.45, _critChance: 0.18, _critMultiplier: 1.9 }, 'A short camping hatchet. Quicker than the fire axe, nearly as mean.'),
+  [ItemId.PIPE_WRENCH]: makeMelee(MELEE_BASE.pipeWrench, ItemId.PIPE_WRENCH, Rarity.COMMON, { attackStat: 11, attackCooldown: 0.45 }, 'A heavy plumber\'s wrench. Slow, awkward, and it does dent things.'),
+  [ItemId.BRASS_KNUCKLES]: makeMelee(MELEE_BASE.brassKnuckles, ItemId.BRASS_KNUCKLES, Rarity.COMMON, { attackStat: 9, attackCooldown: 0.3 }, 'A worn set of brass knuckles. Barely a weapon — but fast, and always on you.'),
   [ItemId.FIRE_EXTINGUISHER]: {
     id: ItemId.FIRE_EXTINGUISHER,
     category: ItemCategory.HANDHELD_WEAPONS,
@@ -2040,12 +2079,12 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
 
   // --- Firearms ------------------------------------------------------------------------------
   // The six guns below, then the rocket launcher, the flamethrower (a `SPRAY`) and the flare gun.
-  [ItemId.RUGER_10_22]: makeWeapon(WEAPON_BASE.ruger1022, ItemId.RUGER_10_22, Rarity.RARE, { attackStat: 24, attackCooldown: 0.25, _detectionRange: 13 }, 'A rimfire hunting rifle. The rounds are small, but it puts them where you point it, quickly.'),
-  [ItemId.M1911]: makeWeapon(WEAPON_BASE.m1911, ItemId.M1911, Rarity.RARE, { attackStat: 28, attackCooldown: 0.45, _detectionRange: 7 }, 'A well-kept service automatic. More gun than the 9mm it shares rounds with.'),
+  [ItemId.RUGER_10_22]: makeWeapon(WEAPON_BASE.ruger1022, ItemId.RUGER_10_22, Rarity.RARE, { attackStat: 24, attackCooldown: 0.45, _detectionRange: 13 }, 'A rimfire hunting rifle. The rounds are small, but it puts them where you point it, quickly.'),
+  [ItemId.M1911]: makeWeapon(WEAPON_BASE.m1911, ItemId.M1911, Rarity.RARE, { attackStat: 28, attackCooldown: 0.55, _detectionRange: 7 }, 'A well-kept service automatic. More gun than the 9mm it shares rounds with.'),
   [ItemId.REVOLVER]: makeWeapon(WEAPON_BASE.revolver, ItemId.REVOLVER, Rarity.RARE, { attackStat: 32, attackCooldown: 0.7, _detectionRange: 7 }, 'A six-shot wheel gun. Six chances, then a long reload.'),
-  [ItemId.AK47]: makeWeapon(WEAPON_BASE.ak47, ItemId.AK47, Rarity.EPIC, { attackStat: 38, attackCooldown: 0.11, _detectionRange: 11 }, 'The rifle that outlived its century. Heavy rounds, heavier recoil.'),
-  [ItemId.M249]: makeWeapon(WEAPON_BASE.m249, ItemId.M249, Rarity.EPIC, { attackStat: 40, attackCooldown: 0.06, _detectionRange: 12 }, 'A belt-fed squad machine gun. It does not stop, so neither should you.'),
-  [ItemId.MAGNUM]: makeWeapon(WEAPON_BASE.magnum, ItemId.MAGNUM, Rarity.LEGENDARY, { attackStat: 60, attackCooldown: 1.0, _detectionRange: 10 }, 'A long-barrelled magnum. Punches through a zombie and whatever stood behind it.'),
+  [ItemId.AK47]: makeWeapon(WEAPON_BASE.ak47, ItemId.AK47, Rarity.EPIC, { attackStat: 38, attackCooldown: 0.35, _detectionRange: 11 }, 'The rifle that outlived its century. Heavy rounds, heavier recoil.'),
+  [ItemId.M249]: makeWeapon(WEAPON_BASE.m249, ItemId.M249, Rarity.EPIC, { attackStat: 40, attackCooldown: 0.35, _detectionRange: 12 }, 'A belt-fed squad machine gun. It does not stop, so neither should you.'),
+  [ItemId.MAGNUM]: makeWeapon(WEAPON_BASE.magnum, ItemId.MAGNUM, Rarity.LEGENDARY, { attackStat: 60, attackCooldown: 0.5, _detectionRange: 10 }, 'A long-barrelled magnum. Punches through a zombie and whatever stood behind it.'),
   [ItemId.ROCKET_LAUNCHER]: {
     id: ItemId.ROCKET_LAUNCHER,
     category: ItemCategory.GUNS,
@@ -2132,7 +2171,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     droppable: true,
     consumable: false,
     stackable: true,
-    maxStack: 10,
+    maxStack: 5,
     // This one item is also the Flare Gun's ammo — thrown by hand, or fired further by the gun.
     // Deliberately not a second cartridge item: there is one flare, and the gun is a way to
     // deliver it.
@@ -2156,7 +2195,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     droppable: true,
     consumable: false,
     stackable: true,
-    maxStack: 10,
+    maxStack: 3,
     // TODO-HUMAN: implement this item — inert (no `_throwType`). The insertion point is already
     // named in AGENTS.md: a lingering cloud is the molotov's refresh-per-tick zone with a
     // debuff instead of fire, so it needs a GAS ThrowType in ThrowableSystem.
@@ -2171,7 +2210,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     droppable: true,
     consumable: false,
     stackable: true,
-    maxStack: 10,
+    maxStack: 3,
     // TODO-HUMAN: implement this item — inert. Wants a cloud that breaks enemy line of sight
     // (CollisionWorld.hasLineOfSight) rather than one that deals damage.
     metadata: { _rarity: Rarity.RARE, _migrationStatus: 'imageCreated' },
@@ -2185,7 +2224,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     droppable: true,
     consumable: false,
     stackable: true,
-    maxStack: 10,
+    maxStack: 3,
     // TODO-HUMAN: implement this item — inert. Wants a blast that stuns instead of damaging
     // (an enemy state stall plus a screen flash), which is a new ThrowType, not a stat tweak.
     metadata: { _rarity: Rarity.EPIC, _migrationStatus: 'imageCreated' },
@@ -2333,8 +2372,8 @@ export const RARITY_WEIGHTS: Record<Rarity, number> = {
  */
 const SPECIFIC_ENTRY_WEIGHT = 0.1;
 
-/** Cap on the quantity rolled for a stackable drop, regardless of its maxStack. */
-const MAX_STACKABLE_DROP_QUANTITY = 5;
+/** Cap on the quantity rolled for a stackable drop, regardless of its maxStack — a corpse is a pocket, not a crate. */
+const MAX_STACKABLE_DROP_QUANTITY = 2;
 
 function getItemsByRarity(rarity: string): ItemDef[] {
   return Object.values(ITEM_REGISTRY).filter(
@@ -2412,13 +2451,13 @@ export const ITEM_USE_ACTIONS: Record<ItemUseKind, Action> = {
 };
 
 /**
- * Rolls the drops for a killed enemy: 1..maxDrops rolls against its loot table,
- * each resolving to a random item of the chosen rarity (or the named item).
- * Failed rolls are simply skipped, so a kill can yield fewer drops than rolls.
+ * Rolls the drops for a killed enemy: nothing unless its `dropChance` hits, then 1..maxDrops
+ * rolls against its loot table, each resolving to a random item of the chosen rarity (or the
+ * named item). Failed rolls are simply skipped, so a kill can yield fewer drops than rolls.
  */
 export function resolveLoot(enemyType: EnemyType): LootDrop[] {
   const def = ENEMY_TYPES[enemyType];
-  if (!def) return [];
+  if (!def || simRandom() >= def.dropChance) return [];
   return resolveLootTable(def.lootTable, def.maxDrops);
 }
 

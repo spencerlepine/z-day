@@ -1,0 +1,10 @@
+File: potato-toss.ogg
+
+Title:   "Whoosh #1"
+Author:  Kinoton
+License: CC0 1.0 Universal (Public Domain Dedication)
+         https://creativecommons.org/publicdomain/zero/1.0/
+Source:  https://freesound.org/people/Kinoton/sounds/427823/
+Note:    high-passed and cut to 0.4 s for a light, lazy lob
+
+Changes: edited for Z-Day (trimmed, faded, level-adjusted) and converted to Ogg Vorbis, 44.1 kHz.

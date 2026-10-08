@@ -67,7 +67,8 @@
             "height": 3
           }
         }
-      }
+      },
+      "bulletCanPenetrate": true
     },
     "clothesline-rags-vertical": {
       "description": "A sagging backyard clothesline running north-south between two rusted T-posts, faded rags pegged on it.",
@@ -142,7 +143,8 @@
             }
           ]
         }
-      }
+      },
+      "bulletCanPenetrate": true
     },
     "propane-tank-horizontal": {
       "description": "A grimy off-white residential propane tank on two block saddles, rust streaking its belly, the valve dome on top.",
@@ -437,7 +439,8 @@
             "height": 3
           }
         }
-      }
+      },
+      "bulletCanPenetrate": true
     },
     "basketball-hoop-pole-rusted": {
       "description": "An abandoned '90s driveway basketball hoop, the pole and rim rusted, the backboard yellowed and grimy, the net rotted grey.",
@@ -496,7 +499,8 @@
             "height": 3
           }
         }
-      }
+      },
+      "bulletCanPenetrate": true
     },
     "field-hay-bale": {
       "description": "A square straw bale left out in the field, tied with two strands of faded orange twine.",
@@ -1200,7 +1204,8 @@
             "height": 3
           }
         }
-      }
+      },
+      "bulletCanPenetrate": true
     },
     "scarecrow-rotted": {
       "description": "A rotted field scarecrow slumped on its leaning cross post, the flannel faded to wet olive, its straw grey with mould.",
@@ -1259,7 +1264,8 @@
             "height": 3
           }
         }
-      }
+      },
+      "bulletCanPenetrate": true
     },
     "scarecrow-fallen-horizontal": {
       "description": "A field scarecrow fallen face-up in the dirt, its cross post snapped at the ground, the faded flannel and straw sodden.",
@@ -1318,7 +1324,8 @@
             "height": 5
           }
         }
-      }
+      },
+      "bulletCanPenetrate": true
     }
   }
 }

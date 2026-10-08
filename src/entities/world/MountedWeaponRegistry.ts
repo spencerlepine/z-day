@@ -296,7 +296,7 @@ const TANK = {
   // Unused: the hull is what collides.
   baseBox: { width: 0, height: 0, bottom: 0 },
   // Past the shell's own blast, so a shot at the cursor's nearest never catches the tank.
-  cursor: { speed: 130, minRangeTiles: 5, maxRangeTiles: 14 },
+  cursor: { speed: 60, minRangeTiles: 5, maxRangeTiles: 14 },
   // Three shells from cold, then a long lockout.
   heat: { ...COOLING, heatPerShot: 34, overheatDuration: 4 },
 };
@@ -332,7 +332,7 @@ const HUMVEE = {
   dismountStepPx: 3,
   // Unused: the hull is what collides.
   baseBox: { width: 0, height: 0, bottom: 0 },
-  cursor: { speed: 160, minRangeTiles: 1.5, maxRangeTiles: 9 },
+  cursor: { speed: 110, minRangeTiles: 1.5, maxRangeTiles: 9 },
   heat: { ...COOLING, heatPerShot: 4 },
 };
 const HUMVEE_HULL_HORIZONTAL = { x: -23, y: -8, width: 49, height: 14 };
@@ -534,7 +534,7 @@ export const MOUNTED_WEAPON_DEFS: Record<MountedWeaponId, MountedWeaponDef> = {
     spreadRadians: 0.08,
     fireSound: '/sfx/firearms/launcher.ogg',
     muzzleLength: 15,
-    _projectileSpacer: 15,
+    _projectileSpacer: 21,
     tracerSkipPx: 14,
     // One rocket from each pod (+-0.6 m off the axis in the model).
     round: { ammo: ItemId.AMMO_ROCKET, throwSpeed: 18, count: 2, spacingPx: 16 },

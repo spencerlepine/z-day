@@ -21,15 +21,15 @@ objects:
   - {model: ../models/mine-deep/drowned-miner-horizontal.object.yaml}
   - {model: ../models/mine-deep/staff-gauge.object.yaml}
   - {model: ../models/mine-deep/hose-winze-horizontal.object.yaml}
-  - {model: ../models/mine-deep/crystal-small-variation-1.object.yaml}
-  - {model: ../models/mine-deep/crystal-small-variation-2.object.yaml}
-  - {model: ../models/mine-deep/crystal-medium.object.yaml}
-  - {model: ../models/mine-deep/crystal-large.object.yaml}
+  - {model: ../models/mine-deep/crystal-small-variation-1.object.yaml, bullet_can_penetrate: true}
+  - {model: ../models/mine-deep/crystal-small-variation-2.object.yaml, bullet_can_penetrate: true}
+  - {model: ../models/mine-deep/crystal-medium.object.yaml, bullet_can_penetrate: true}
+  - {model: ../models/mine-deep/crystal-large.object.yaml, bullet_can_penetrate: true}
   - {model: ../models/mine-deep/crystal-boulder-horizontal.object.yaml}
-  - {model: ../models/mine-deep/crystal-stump.object.yaml}
+  - {model: ../models/mine-deep/crystal-stump.object.yaml, bullet_can_penetrate: true}
   - {model: ../models/mine-deep/crystal-timber-set-horizontal.object.yaml}
-  - {model: ../models/mine-deep/amber-fungus-post.object.yaml}
-  - {model: ../models/mine-deep/giant-mushroom.object.yaml}
+  - {model: ../models/mine-deep/amber-fungus-post.object.yaml, bullet_can_penetrate: true}
+  - {model: ../models/mine-deep/giant-mushroom.object.yaml, bullet_can_penetrate: true}
   - {model: ../models/mine-deep/mushroom-ring-horizontal.object.yaml}
   - {model: ../models/mine-deep/dripstone-column.object.yaml}
   - {model: ../models/mine-deep/motherlode-geode.object.yaml}

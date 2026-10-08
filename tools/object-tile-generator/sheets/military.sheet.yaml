@@ -20,9 +20,9 @@ objects:
   - {model: ../models/military/sandbag-wall-end-east.object.yaml}
   - {model: ../models/military/sandbag-wall-end-north.object.yaml}
   - {model: ../models/military/sandbag-wall-end-south.object.yaml}
-  - {model: ../models/military/concertina-wire-horizontal.object.yaml}
-  - {model: ../models/military/concertina-wire-vertical.object.yaml}
-  - {model: ../models/military/concertina-wire-single.object.yaml}
+  - {model: ../models/military/concertina-wire-horizontal.object.yaml, bullet_can_penetrate: true}
+  - {model: ../models/military/concertina-wire-vertical.object.yaml, bullet_can_penetrate: true}
+  - {model: ../models/military/concertina-wire-single.object.yaml, bullet_can_penetrate: true}
   - {model: ../models/military/guard-tower-wooden.object.yaml}
   - {model: ../models/military/army-tent-horizontal.object.yaml}
   - {model: ../models/military/army-tent-vertical.object.yaml}

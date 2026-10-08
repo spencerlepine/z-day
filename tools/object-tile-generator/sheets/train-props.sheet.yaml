@@ -19,15 +19,15 @@ objects:
   - {model: ../models/train-props/baggage-cart-tipped-horizontal.object.yaml}
   - {model: ../models/train-props/ticket-booth.object.yaml}
   - {model: ../models/train-props/ticket-booth-smashed.object.yaml}
-  - {model: ../models/train-props/platform-lamp.object.yaml}
-  - {model: ../models/train-props/platform-lamp-broken.object.yaml}
-  - {model: ../models/train-props/semaphore-signal-stop.object.yaml}
-  - {model: ../models/train-props/semaphore-signal-clear.object.yaml}
-  - {model: ../models/train-props/semaphore-signal-broken.object.yaml}
-  - {model: ../models/train-props/colour-light-signal.object.yaml}
-  - {model: ../models/train-props/colour-light-signal-smashed.object.yaml}
-  - {model: ../models/train-props/crossbuck.object.yaml}
-  - {model: ../models/train-props/crossbuck-bent.object.yaml}
+  - {model: ../models/train-props/platform-lamp.object.yaml, bullet_can_penetrate: true}
+  - {model: ../models/train-props/platform-lamp-broken.object.yaml, bullet_can_penetrate: true}
+  - {model: ../models/train-props/semaphore-signal-stop.object.yaml, bullet_can_penetrate: true}
+  - {model: ../models/train-props/semaphore-signal-clear.object.yaml, bullet_can_penetrate: true}
+  - {model: ../models/train-props/semaphore-signal-broken.object.yaml, bullet_can_penetrate: true}
+  - {model: ../models/train-props/colour-light-signal.object.yaml, bullet_can_penetrate: true}
+  - {model: ../models/train-props/colour-light-signal-smashed.object.yaml, bullet_can_penetrate: true}
+  - {model: ../models/train-props/crossbuck.object.yaml, bullet_can_penetrate: true}
+  - {model: ../models/train-props/crossbuck-bent.object.yaml, bullet_can_penetrate: true}
   - {model: ../models/train-props/crossing-gate-lowered-horizontal.object.yaml}
   - {model: ../models/train-props/crossing-gate-lowered-vertical.object.yaml}
   - {model: ../models/train-props/crossing-gate-raised.object.yaml}

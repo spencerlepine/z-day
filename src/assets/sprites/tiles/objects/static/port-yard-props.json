@@ -3199,7 +3199,8 @@
             "height": 4
           }
         }
-      }
+      },
+      "bulletCanPenetrate": true
     },
     "quay-floodlight-mast-bent": {
       "description": "A tall flood-light mast buckled over to the east, its lamps hanging askew and smashed.",
@@ -3277,7 +3278,8 @@
             "height": 4
           }
         }
-      }
+      },
+      "bulletCanPenetrate": true
     },
     "quay-floodlight-mast-broken": {
       "description": "A flood-light mast snapped off at a jagged stump, its lamp head fallen and smashed on the quay.",
@@ -3336,7 +3338,8 @@
             "height": 4
           }
         }
-      }
+      },
+      "bulletCanPenetrate": true
     }
   }
 }

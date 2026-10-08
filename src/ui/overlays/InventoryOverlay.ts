@@ -49,7 +49,7 @@
  *    `D` on an empty cell does nothing at all.
  *  - **ITEM_ACTION** — entered by `D` on a cell holding something. The cell is force-selected
  *    (arrows are inert), everything else greys out, and the item tooltip appears beside a key popup
- *    offering only what applies: Consume/Equip/Drop for an inventory item, and **Unequip** alone
+ *    offering only what applies: Consume/Equip/Drop for an inventory item, and Consume, **Unequip** and Drop
  *    for a slot in the player section. Consume/Drop decrement the stack and stay here while it
  *    still has items.
  *  - **SLOT_SELECT** — entered by `D` (Equip) from a *grid* ITEM_ACTION. Arrows drive one
@@ -76,6 +76,7 @@ import { EquipType, ITEM_REGISTRY, NEUTRAL_MULTIPLIER, Rarity, StatMultiplier } 
 import { ItemId } from '../../entities/items/ItemId';
 import { ENEMY_TYPES } from '../../entities/actors/EnemyTypes';
 import { gameStore, InventorySlot, lastPickedUpItemId, WEAPON_SLOT_COUNT } from '../../state/gameStore';
+import { HoldTap, HOLDING_CELL_CLASS } from '../components/HoldTap';
 import { consumeInventoryItem } from '../../systems/gameplay/ItemConsumption';
 import { SoundSystem } from '../../systems/audio/SoundSystem';
 import { spriteIconHtml } from '../../systems/render/SpriteAtlas';
@@ -380,6 +381,7 @@ function equippedInSlot(
 }
 
 export class InventoryOverlay {
+  private hold = new HoldTap();
   private overlay: HTMLDivElement;
   private input: Input;
   private soundSystem: SoundSystem;
@@ -829,7 +831,7 @@ export class InventoryOverlay {
    * Drives whichever cursor context is live for the tab and mode, then renders.
    * Called once per frame while the menu is open.
    */
-  update() {
+  update(dt = 0) {
     if (!this.isOpen) return;
 
     /*
@@ -860,9 +862,12 @@ export class InventoryOverlay {
       return;
     }
 
+    // A drop press belongs to the ITEM_ACTION it started in.
+    if (this.mode !== InventoryMode.ITEM_ACTION) this.hold.reset();
+
     switch (this.mode) {
       case InventoryMode.SLOT_SELECT: this.updateSlotSelect(); return;
-      case InventoryMode.ITEM_ACTION: this.updateItemAction(); return;
+      case InventoryMode.ITEM_ACTION: this.updateItemAction(dt); return;
       case InventoryMode.DEFAULT: this.updateGrid(); return;
     }
   }
@@ -883,7 +888,7 @@ export class InventoryOverlay {
    * all. Each action is gated exactly as the hints are, and a stack that still has items
    * keeps the mode — only the last one drops back to DEFAULT.
    */
-  private updateItemAction() {
+  private updateItemAction(dt: number) {
     const state = gameStore.getState();
 
     /*
@@ -891,11 +896,18 @@ export class InventoryOverlay {
      * slotted, so there is nothing to equip it into and nothing to drop from here.
      */
     if (this.region !== CursorRegion.GRID) {
-      if (!this.highlightedItemId(state)) this.exitToDefault();
-      else if (this.input.justPressed(Action.ATTACK)) {
-        if (this.region === CursorRegion.ARMOR) this.unequipHighlightedGear();
-        else this.unequipHighlightedWeaponSlot();
-        this.exitToDefault();
+      const heldId = this.highlightedItemId(state);
+      if (!heldId) this.exitToDefault();
+      else if (this.input.justPressed(Action.CONSUME) && ITEM_REGISTRY[heldId]?.consumable) {
+        if (consumeInventoryItem(heldId, this.soundSystem)) this.cleanEquippedSlots();
+        this.exitIfCellEmptied();
+      } else {
+        this.updateDropHold(dt, state.inventory.findIndex((s) => s?.itemId === heldId), heldId);
+        if (this.mode === InventoryMode.ITEM_ACTION && this.input.justPressed(Action.ATTACK)) {
+          if (this.region === CursorRegion.ARMOR) this.unequipHighlightedGear();
+          else this.unequipHighlightedWeaponSlot();
+          this.exitToDefault();
+        }
       }
       this.render();
       return;
@@ -935,24 +947,41 @@ export class InventoryOverlay {
       return;
     }
 
-    if (this.input.justPressed(Action.INVENTORY_OPEN) && def?.droppable) {
-      state.removeFromInventoryAt(slotIndex, 1);
-      // cleanEquippedSlots takes the pack off if that's what was just dropped, which
-      // shrinks capacity — so evict the overflow before deciding what hits the ground.
-      this.cleanEquippedSlots();
-      const evicted = gameStore.getState().evictInventoryOverflow();
-      // The dropped item goes last so it lands nearest the player and is the first
-      // thing picked back up, rather than sitting behind the pile it displaced.
-      this.dropSlots([...evicted, { itemId: slot.itemId, quantity: 1 }]);
-      if (evicted.length > 0) {
-        showWarningPopup(`Dropped ${evicted.length} more item${evicted.length === 1 ? '' : 's'}`);
-      }
-      this.exitIfCellEmptied();
-      this.render();
-      return;
-    }
-
+    this.updateDropHold(dt, slotIndex, slot.itemId);
     this.render();
+  }
+
+  /**
+   * The drop key, shared by the grid and the player-section slots: a tap drops one, holding drops
+   * the whole stack. The timing is `HoldTap`'s, the same as the chest's transfer key.
+   */
+  private updateDropHold(dt: number, slotIndex: number, itemId: string) {
+    const droppable = slotIndex >= 0 && !!ITEM_REGISTRY[itemId]?.droppable;
+    this.hold.update(
+      this.input.isActive(Action.INVENTORY_OPEN),
+      this.input.justPressed(Action.INVENTORY_OPEN),
+      droppable,
+      dt,
+      () => this.dropFromStack(slotIndex, itemId, 1),
+      () => this.dropFromStack(slotIndex, itemId, gameStore.getState().inventory[slotIndex]?.quantity ?? 1),
+    );
+    this.exitIfCellEmptied();
+  }
+
+  /** Drops `quantity` from the stack at `slotIndex`. */
+  private dropFromStack(slotIndex: number, itemId: string, quantity: number) {
+    if (!gameStore.getState().inventory[slotIndex]) return;
+    gameStore.getState().removeFromInventoryAt(slotIndex, quantity);
+    // cleanEquippedSlots takes the pack off if that's what was just dropped, which
+    // shrinks capacity — so evict the overflow before deciding what hits the ground.
+    this.cleanEquippedSlots();
+    const evicted = gameStore.getState().evictInventoryOverflow();
+    // The dropped item goes last so it lands nearest the player and is the first
+    // thing picked back up, rather than sitting behind the pile it displaced.
+    this.dropSlots([...evicted, { itemId, quantity }]);
+    if (evicted.length > 0) {
+      showWarningPopup(`Dropped ${evicted.length} more item${evicted.length === 1 ? '' : 's'}`);
+    }
   }
 
   /**
@@ -1575,6 +1604,7 @@ export class InventoryOverlay {
         }
         const isCursor = this.region === CursorRegion.GRID
           && row === this.cursorRow && col === this.cursorCol;
+        const ring = isCursor && this.mode === InventoryMode.ITEM_ACTION ? this.hold.ringHtml() : '';
         // Only the cursor's own row can be dimmed by column, so an off-cursor row is dimmed
         // wholesale in the action modes.
         html += itemCellHtml(cells[idx].slot, {
@@ -1582,7 +1612,8 @@ export class InventoryOverlay {
           dimmed: !isCursor && this.mode !== InventoryMode.DEFAULT,
           // Free room the cursor deliberately can't reach — still drawn, so the player can see the
           // space they have. See the block above `occupiedCellIndices`.
-          className: cells[idx].slot ? '' : 'inv-cell--inactive',
+          className: cells[idx].slot ? (ring ? HOLDING_CELL_CLASS : '') : 'inv-cell--inactive',
+          overlay: ring,
         });
       }
     }
@@ -1621,7 +1652,7 @@ export class InventoryOverlay {
       const inner = def
         ? slotIconHtml(def) + slotRarityHtml(def)
         : `<div class="gear-silhouette" style="background-image:url(${resolveAssetPath(silhouette)})"></div>`;
-      html += `<div class="${this.slotEntryClass(CursorRegion.ARMOR, i, 'gear-slot')}">${inner}</div>`;
+      html += `<div class="${this.slotEntryClass(CursorRegion.ARMOR, i, 'gear-slot')}">${inner}${this.slotHoldRing(CursorRegion.ARMOR, i)}</div>`;
     });
     return html + '</div>';
   }
@@ -1640,9 +1671,16 @@ export class InventoryOverlay {
       const def = ITEM_REGISTRY[itemId];
       const count = equippedSlotCount(state, itemId);
       const qtyBadge = count !== null ? slotQtyHtml(count) : '';
-      html += `<div class="${cls}">${slotKeyHtml(i + 1)}${slotIconHtml(def)}${slotRarityHtml(def)}${qtyBadge}</div>`;
+      html += `<div class="${cls}">${slotKeyHtml(i + 1)}${slotIconHtml(def)}${slotRarityHtml(def)}${qtyBadge}${this.slotHoldRing(CursorRegion.SLOT_BAR, i)}</div>`;
     }
     return html + '</div>';
+  }
+
+  /** The drop-hold ring for a player-section slot, when it is the one the popup belongs to. */
+  private slotHoldRing(region: CursorRegion, col: number): string {
+    const frozen = this.mode === InventoryMode.ITEM_ACTION
+      && this.region === region && this.regionCol() === col;
+    return frozen ? this.hold.ringHtml() : '';
   }
 
   /**
@@ -1664,6 +1702,7 @@ export class InventoryOverlay {
     return ['inv-slot-entry slot-cell', extra,
       isCursor || isDestination || isFrozen ? 'cursor slot-cell--lit' : '',
       isDestination ? 'destination' : '',
+      isFrozen && this.hold.showing ? HOLDING_CELL_CLASS : '',
       this.isDimmed(region, col) ? 'dimmed' : '',
     ].filter(Boolean).join(' ');
   }
@@ -1718,13 +1757,16 @@ export class InventoryOverlay {
    * The keys live in the current mode, spelled out where the tooltip was. Only the actions that
    * apply are listed, mirroring the guards in `updateItemAction` — a non-consumable shows no
    * Consume line, an undroppable item no Drop line, and a slot in the player section offers
-   * Unequip alone.
+   * Unequip in place of Equip.
    */
   private actionPopupHtml(state: ReturnType<typeof gameStore.getState>): string {
     const entries: { action: Action; label: string }[] = [];
 
     if (this.mode === InventoryMode.ITEM_ACTION && this.region !== CursorRegion.GRID) {
+      const heldId = this.highlightedItemId(state);
+      if (heldId && ITEM_REGISTRY[heldId]?.consumable) entries.push({ action: Action.CONSUME, label: 'Consume' });
       entries.push({ action: Action.ATTACK, label: 'Unequip' });
+      if (heldId && ITEM_REGISTRY[heldId]?.droppable) entries.push({ action: Action.INVENTORY_OPEN, label: 'Drop' });
     } else if (this.mode === InventoryMode.ITEM_ACTION) {
       const itemId = this.highlightedItemId(state);
       const def = itemId ? ITEM_REGISTRY[itemId] : undefined;

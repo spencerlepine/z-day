@@ -18,6 +18,28 @@ export enum FlatFlightResult {
   ARRIVED = 'arrived',
 }
 
+/** One sine of a flat flight's sideways weave: `amp` px off the line, `freq` radians per px travelled. */
+export interface WobbleWave {
+  amp: number;
+  freq: number;
+  phase: number;
+}
+
+/** Two summed sines of sideways offset from the straight line, plus the line's own position. */
+export interface FlatWobble {
+  /** Where the straight line stands — `x`/`y` are this plus the sideways offset. */
+  baseX: number;
+  baseY: number;
+  waves: [WobbleWave, WobbleWave];
+}
+
+/** Sideways offset at `dist` px travelled; 0 at launch, so the round leaves the muzzle on the line. */
+export function wobbleOffset(w: FlatWobble, dist: number): number {
+  let offset = 0;
+  for (const { amp, freq, phase } of w.waves) offset += amp * (Math.sin(dist * freq + phase) - Math.sin(phase));
+  return offset;
+}
+
 export interface FlatFlight {
   x: number;
   y: number;
@@ -28,6 +50,8 @@ export interface FlatFlight {
   speed: number;
   distTraveled: number;
   maxDist: number;
+  /** Optional sideways weave; absent flies dead straight. */
+  wobble?: FlatWobble;
 }
 
 /**
@@ -46,8 +70,18 @@ export function advanceFlatFlight(
     if (f.distTraveled >= f.maxDist) return FlatFlightResult.ARRIVED;
     const step = Math.min(FLAT_FLIGHT_SUBSTEP, remaining, f.maxDist - f.distTraveled);
     remaining -= step;
-    const nx = f.x + f.dirX * step;
-    const ny = f.y + f.dirY * step;
+    let nx: number;
+    let ny: number;
+    if (f.wobble) {
+      f.wobble.baseX += f.dirX * step;
+      f.wobble.baseY += f.dirY * step;
+      const side = wobbleOffset(f.wobble, f.distTraveled + step);
+      nx = f.wobble.baseX - f.dirY * side;
+      ny = f.wobble.baseY + f.dirX * side;
+    } else {
+      nx = f.x + f.dirX * step;
+      ny = f.y + f.dirY * step;
+    }
     if (isSolid(nx, ny)) return FlatFlightResult.BLOCKED;
     f.x = nx;
     f.y = ny;

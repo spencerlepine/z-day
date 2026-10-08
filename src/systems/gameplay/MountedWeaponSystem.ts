@@ -47,7 +47,7 @@ import { CollisionWorld } from '../../components/CollisionWorld';
 import { HitFlash, HitFlashColor } from '../../components/HitFlash';
 import { Action, Input, InputMode } from '../../components/Input';
 import { AABB } from '../../components/Physics';
-import { CAMERA_SHAKE_INTENSITY, debugRuntime, TILE_SIZE } from '../../constants';
+import { CAMERA_SHAKE_INTENSITY, DEBUG_MODE, debugRuntime, TILE_SIZE } from '../../constants';
 import { PLAYER_FRAME_ANCHOR, PLAYER_STATS } from '../../entities/actors/PlayerConfig';
 import { player } from '../../entities/actors/Player';
 import { angleFromDirection, Direction, facing8FromAngle } from '../../entities/Direction';
@@ -169,27 +169,27 @@ const CURSOR_START_DISTANCE: [number, number] = [0.25, 0.6];
 // (the eight tank/humvee variants, plus the rest), hard-coded for play-testing them, each on clear
 // ground. Real placements come from the map generator (`mountedWeapons` on a map).
 const DEV_TEST_PLACEMENTS: Record<string, MapMountedWeapon[]> = {
-  // '001_overworld': [
-  //   { id: 'dev_tank_olive_horizontal', type: MountedWeaponId.TANK_OLIVE_HORIZONTAL, x: 62, y: 47, facing: Direction.RIGHT },
-  //   { id: 'dev_tank_tan_horizontal', type: MountedWeaponId.TANK_TAN_HORIZONTAL, x: 69, y: 47, facing: Direction.RIGHT },
-  //   { id: 'dev_tank_tan_vertical', type: MountedWeaponId.TANK_TAN_VERTICAL, x: 78, y: 47, facing: Direction.DOWN },
-  //   { id: 'dev_tank_olive_vertical', type: MountedWeaponId.TANK_OLIVE_VERTICAL, x: 54, y: 54, facing: Direction.DOWN },
-  //   { id: 'dev_humvee_olive_horizontal', type: MountedWeaponId.HUMVEE_OLIVE_HORIZONTAL, x: 60, y: 52, facing: Direction.RIGHT },
-  //   { id: 'dev_humvee_tan_horizontal', type: MountedWeaponId.HUMVEE_TAN_HORIZONTAL, x: 67, y: 52, facing: Direction.RIGHT },
-  //   { id: 'dev_humvee_olive_vertical', type: MountedWeaponId.HUMVEE_OLIVE_VERTICAL, x: 61, y: 58, facing: Direction.DOWN },
-  //   { id: 'dev_humvee_tan_vertical', type: MountedWeaponId.HUMVEE_TAN_VERTICAL, x: 66, y: 58, facing: Direction.DOWN },
-  //   { id: 'dev_50cal', type: MountedWeaponId.FIFTY_CAL, x: 80, y: 52 },
-  //   { id: 'dev_minigun', type: MountedWeaponId.MINIGUN, x: 75, y: 54 },
-  //   { id: 'dev_mk19', type: MountedWeaponId.MK19, x: 72, y: 55 },
-  //   { id: 'dev_twin_aa', type: MountedWeaponId.TWIN_AA, x: 78, y: 55 },
-  //   { id: 'dev_potato_cannon', type: MountedWeaponId.POTATO_CANNON, x: 81, y: 55 },
-  //   { id: 'dev_scrap_ballista', type: MountedWeaponId.SCRAP_BALLISTA, x: 70, y: 58 },
-  //   { id: 'dev_recoilless', type: MountedWeaponId.RECOILLESS, x: 79, y: 58 },
-  //   { id: 'dev_cupola', type: MountedWeaponId.CUPOLA, x: 50, y: 59 },
-  //   { id: 'dev_rocket_pods', type: MountedWeaponId.ROCKET_PODS, x: 55, y: 60 },
-  //   { id: 'dev_sonic_dish', type: MountedWeaponId.SONIC_DISH, x: 75, y: 60 },
-  //   { id: 'dev_sentry_m1919', type: MountedWeaponId.SENTRY_M1919, x: 78, y: 61 },
-  // ],
+  '001_overworld': [
+    { id: 'dev_tank_olive_horizontal', type: MountedWeaponId.TANK_OLIVE_HORIZONTAL, x: 62, y: 47, facing: Direction.RIGHT },
+    { id: 'dev_tank_tan_horizontal', type: MountedWeaponId.TANK_TAN_HORIZONTAL, x: 69, y: 47, facing: Direction.RIGHT },
+    { id: 'dev_tank_tan_vertical', type: MountedWeaponId.TANK_TAN_VERTICAL, x: 78, y: 47, facing: Direction.DOWN },
+    { id: 'dev_tank_olive_vertical', type: MountedWeaponId.TANK_OLIVE_VERTICAL, x: 54, y: 54, facing: Direction.DOWN },
+    { id: 'dev_humvee_olive_horizontal', type: MountedWeaponId.HUMVEE_OLIVE_HORIZONTAL, x: 60, y: 52, facing: Direction.RIGHT },
+    { id: 'dev_humvee_tan_horizontal', type: MountedWeaponId.HUMVEE_TAN_HORIZONTAL, x: 67, y: 52, facing: Direction.RIGHT },
+    { id: 'dev_humvee_olive_vertical', type: MountedWeaponId.HUMVEE_OLIVE_VERTICAL, x: 61, y: 58, facing: Direction.DOWN },
+    { id: 'dev_humvee_tan_vertical', type: MountedWeaponId.HUMVEE_TAN_VERTICAL, x: 66, y: 58, facing: Direction.DOWN },
+    { id: 'dev_50cal', type: MountedWeaponId.FIFTY_CAL, x: 80, y: 52 },
+    { id: 'dev_minigun', type: MountedWeaponId.MINIGUN, x: 75, y: 54 },
+    { id: 'dev_mk19', type: MountedWeaponId.MK19, x: 72, y: 55 },
+    { id: 'dev_twin_aa', type: MountedWeaponId.TWIN_AA, x: 78, y: 55 },
+    { id: 'dev_potato_cannon', type: MountedWeaponId.POTATO_CANNON, x: 81, y: 55 },
+    { id: 'dev_scrap_ballista', type: MountedWeaponId.SCRAP_BALLISTA, x: 70, y: 58 },
+    { id: 'dev_recoilless', type: MountedWeaponId.RECOILLESS, x: 79, y: 58 },
+    { id: 'dev_cupola', type: MountedWeaponId.CUPOLA, x: 50, y: 59 },
+    { id: 'dev_rocket_pods', type: MountedWeaponId.ROCKET_PODS, x: 55, y: 60 },
+    { id: 'dev_sonic_dish', type: MountedWeaponId.SONIC_DISH, x: 75, y: 60 },
+    { id: 'dev_sentry_m1919', type: MountedWeaponId.SENTRY_M1919, x: 78, y: 61 },
+  ],
 };
 
 interface MountedGun {
@@ -355,7 +355,7 @@ export class MountedWeaponSystem {
   /** Replaces the guns with the chunk's. Called from the three chunk-load sites in `index.ts`. */
   spawnForChunk(chunk: MapChunk) {
     this.clearAll();
-    for (const placement of [...(chunk.mountedWeapons ?? []), ...(DEV_TEST_PLACEMENTS[chunk.id] ?? [])]) {
+    for (const placement of [...(chunk.mountedWeapons ?? []), ...(DEBUG_MODE ? DEV_TEST_PLACEMENTS[chunk.id] ?? [] : [])]) {
       const def = MOUNTED_WEAPON_DEFS[placement.type as MountedWeaponId];
       if (!def) {
         console.warn(`[mounted] unknown mounted weapon type '${placement.type}' (${placement.id})`);

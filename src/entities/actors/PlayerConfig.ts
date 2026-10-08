@@ -26,11 +26,16 @@ import type { GaitConfig } from './AiConfig';
  * that art, so swapping the sprite moved no collision and changed no feel.
  */
 export const PLAYER_STATS = {
-  // health: 250, // TODO-TEMP: hard-coded for dev testing
-  health: 1000, // TODO-TEMP: hard-coded for dev testing
+  // 250, pinned between the threats: an untreated bleed (200) must not kill from full — the first
+  // bite comes before the first bandage — but does kill a hurt player; a Revenant (40) takes seven
+  // hits; a shambler (5) fifty. Starving from full takes ~2 minutes. The containers stock healing
+  // against this — see the healing budget in `lootTables.test.ts`. Weapon and enemy tiers are
+  // aligned to it in the combat note on `SPAWN_WEIGHTS_BY_DIFFICULTY` (`EnemyTypes.ts`).
+  health: 250,
   attackRadius: 1.5,
   attackCooldown: 0.5,
-  damage: 25,
+  // Bare fists: 12 damage/s, under every weapon (commons deal 20-30/s), so the first pickup is an upgrade.
+  damage: 6,
   speed: 60,
   // speed: 100,
   hitboxW: 14,

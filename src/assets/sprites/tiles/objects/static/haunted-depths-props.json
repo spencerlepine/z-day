@@ -48,7 +48,8 @@
             "height": 4
           }
         }
-      }
+      },
+      "bulletCanPenetrate": true
     },
     "stalagmite-broken": {
       "description": "A dripstone stalagmite snapped off half way, its broken tip lying beside it.",
@@ -88,7 +89,8 @@
             "height": 4
           }
         }
-      }
+      },
+      "bulletCanPenetrate": true
     },
     "stalagmite-cluster-horizontal": {
       "description": "Dripstone stalagmites of different heights grown together from one flowstone mound.",
@@ -147,7 +149,8 @@
             "height": 5
           }
         }
-      }
+      },
+      "bulletCanPenetrate": true
     },
     "skull-on-rock": {
       "description": "A yellowed skull set on a lump of dark cave rock, a long bone propped against it.",

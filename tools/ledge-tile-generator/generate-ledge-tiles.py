@@ -34,6 +34,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw
 
+import bullet_outward
 import heightfield
 import outline
 
@@ -954,6 +955,8 @@ def build_one_sheet(sheet_name, firstgid, materials, entries, cliff_entries, key
                 'size': {'x': T, 'y': T},
                 'solid': solid_json(boxes),
                 **({'minimapColor': material['minimap']} if boxes else {}),
+                # Which way the cliff faces: a bullet passes it only heading that way (see bullet_outward.py).
+                **({'bulletOutward': bullet_outward.ledge_cliff_facing(ckeys)} if boxes and ckeys and bullet_outward.ledge_cliff_facing(ckeys) else {}),
             }
             key_tiles.setdefault(material['name'], []).append({'name': name, 'gid': firstgid + index, 'keys': [], 'levelKeys': [],
                                                                'cliffKeys': ckeys})

@@ -1,10 +1,7 @@
 ## Play-Testing bugs
 
-- Default building sprite is still present, and the default outdoor building (mini sheds)
-- Door hitboxes larger, so i don't have to perfectly line up
 - Split up "wall" decal art into a new tool? Decouple it, stop manually drawing it on ALL wall pieces at build time. We can add simple in-game logic for static layering - wall (Bg), decal (fg)
 - Need to create north-facing door openings - it doesn't show a literal door, but it's light or a hallway enough gap that it's obivous we can walk through. Like the haunted house entrance for example, a south facing door, leading to a south facing door.. hmm..
-- Turret turn speed (based on weapon metadata, some are slower!!!)
  
 ## Guidelines
 

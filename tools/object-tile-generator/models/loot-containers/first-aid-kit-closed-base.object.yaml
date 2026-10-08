@@ -1,0 +1,50 @@
+# Steel first-aid case (the `first_aid_kit` interactable: opens by hand). Include source only, never
+# listed in a sheet: the facing files spin it with `turn`. A footlocker-sized case, 0.4 m wide x
+# 0.26 m deep, body 0.16 m, hinged lid to 0.22 m, short carry handle on top. Yellowed enamel white
+# with a faded red cross on the lid and the front, scuffed to bare steel at the corners. Front
+# (south): a steel latch clasp. Back: hinge strip. Centred on the pivot (0, 0.28).
+name: first-aid-kit-closed-base
+description: A scuffed white steel first-aid case, a red cross on the lid, latched shut.
+cells: [1, 1]
+foot: [8, 15]
+box: [12, 10]
+shadow: {rx: 5, ry: 1.5, dy: -1}
+seed: 1
+render: {margin: 2, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  paint: {ramp: church-linen, bands: [-0.3, 0.2, 0.7]}
+  lid:   {ramp: church-linen, bands: [-0.5, 0.0, 0.55]}
+  cross: {ramp: command-stamp, bands: [-0.3, 0.3], priority: 3}
+  scuff: {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 2}
+  iron:  {ramp: stone_dark, bands: [-0.2, 0.3, 0.8], priority: 3}
+  clasp: {ramp: payphone-steel, bands: [-0.6, -0.2, 0.3], priority: 4}
+
+groups:
+  box: {k: 0.0}
+  lid: {k: 0.0, join: 0.0}
+  fit: {k: 0.0, join: 0.0}
+
+parts:
+  - group: box
+    mat: paint
+    box: {c: [0, 0.28, 0.08], half: [0.195, 0.13, 0.08], radius: 0.006}
+    regions:
+      - {where: "z < 0.02", mat: scuff}
+      - {where: "(abs(x) > 0.17) & (z < 0.09)", mat: scuff}
+      - {where: "(y < 0.16) & (((abs(x - 0.06) < 0.03) & (abs(z - 0.09) < 0.055)) | ((abs(x - 0.06) < 0.065) & (abs(z - 0.09) < 0.025)))", mat: cross}
+  # hinged lid, a red cross on its top
+  - group: lid
+    mat: lid
+    box: {c: [0, 0.28, 0.19], half: [0.2, 0.135, 0.03], radius: 0.01}
+    regions:
+      - {where: "(z > 0.2) & (((abs(x) < 0.05) & (abs(y - 0.28) < 0.12)) | ((abs(x) < 0.14) & (abs(y - 0.28) < 0.05)))", mat: cross}
+      - {where: "(abs(x) > 0.17) & (abs(y - 0.28) > 0.1)", mat: scuff}
+  # carry handle on two posts
+  - {group: fit, mat: iron, box: {c: [-0.1, 0.28, 0.25], half: [0.02, 0.02, 0.03]}}
+  - {group: fit, mat: iron, box: {c: [0.1, 0.28, 0.25], half: [0.02, 0.02, 0.03]}}
+  - {group: fit, mat: clasp, cone: {a: [-0.1, 0.28, 0.285], b: [0.1, 0.28, 0.285], r1: 0.025, r2: 0.025}}
+  # front latch clasp
+  - {group: fit, mat: clasp, box: {c: [0, 0.145, 0.15], half: [0.035, 0.015, 0.045]}}
+  # back hinge strip
+  - {group: fit, mat: iron, box: {c: [0, 0.415, 0.17], half: [0.15, 0.012, 0.025]}}

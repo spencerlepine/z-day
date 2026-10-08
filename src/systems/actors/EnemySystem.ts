@@ -5,7 +5,9 @@
  *  - Each chunk declares a Difficulty; this selects the enemy types, wave pacing and caps.
  *  - Initial batch spawns on chunk load, then periodic waves top up the enemies *near the player*
  *    (NEARBY_ENEMY_CAP), bounded by a room-wide max — so a big room never leaves the player alone.
- *    Indoors the waves stop once the room has spawned its cap's worth, so a room can be cleared.
+ *    Indoors the waves stop once the room has spawned its cap's worth, so a room can be cleared,
+ *    and a room emptied of wave enemies waits ROOM_CLEARED_RESPAWN_DELAY before its next wave.
+ *  - At night the caps scale up by NIGHT_SPAWN_CAP_MULTIPLIER — same tiers, a little denser.
  *  - A map's `spawn` override replaces the cap and/or the tier its waves roll from.
  *  - Enemies spawn on open tiles in a ring around the player (SPAWN_RING_TILES).
  *
@@ -69,6 +71,8 @@ import {
   SPAWN_RING_TILES,
   NEARBY_ENEMY_CAP,
   NEARBY_MARGIN_TILES,
+  nightScaledCap,
+  ROOM_CLEARED_RESPAWN_DELAY,
   SpawnWaveConfig,
   type SubmergedConfig,
 } from '../../entities/actors/EnemyTypes';
@@ -131,6 +135,7 @@ import { MusicPriority, MusicSystem } from '../audio/MusicSystem';
 import { SoundSystem } from '../audio/SoundSystem';
 import { ThrowableSystem, THROWABLE_HITBOX } from '../gameplay/ThrowableSystem';
 import { cosmeticRandom, simRandom } from '../../Rng';
+import { isSleepTime } from '../../entities/world/SleepRegistry';
 
 // Spawn sheets are a 10-frame emergence (empty → dirt mound → zombie crawls up).
 // Hold the enemy in 'spawning' until the full sequence has played before it
@@ -323,6 +328,8 @@ export class EnemySystem {
   private currentNearbyCap = 0;
   /** Wave enemies this visit may still spawn — finite indoors, see `spawnForChunk`. */
   private spawnBudget = 0;
+  /** Whether an indoor room had wave enemies last frame — its drop to none starts the cleared delay. */
+  private roomOccupied = false;
   private currentDifficulty = Difficulty.SAFE;
   private currentWaveConfig: SpawnWaveConfig | null = null;
   private currentChunkRef: MapChunk | null = null;
@@ -514,15 +521,19 @@ export class EnemySystem {
     this.currentDifficulty = diff;
     this.currentWaveConfig = waveConfig;
     // A room holds one cap's worth per visit and then stays cleared; outdoors the waves never end.
-    this.spawnBudget = chunk.indoor ? maxCount : Infinity;
+    const night = this.isNight();
+    this.spawnBudget = chunk.indoor ? nightScaledCap(maxCount, night) : Infinity;
 
     if (saved) {
       for (const mob of saved) if (mob.kind === ActorKind.ENEMY) this.reviveEnemy(mob);
       this.spawnBudget -= this.waveEnemyCount();
     } else {
-      this.spawnBatch(chunk, Math.min(waveConfig.initialCount, maxCount));
+      this.spawnBatch(chunk, Math.min(waveConfig.initialCount, nightScaledCap(maxCount, night)));
     }
     this.scheduleNextSpawn();
+    // Coming back into a room left cleared holds off its next wave just like clearing it in place.
+    if (chunk.indoor && saved && this.waveEnemyCount() === 0) this.nextSpawnDelay = ROOM_CLEARED_RESPAWN_DELAY;
+    this.roomOccupied = this.waveEnemyCount() > 0;
   }
 
   /** Puts a snapshotted enemy back where it stood, already risen — no emergence, no spawn cry. */
@@ -546,6 +557,10 @@ export class EnemySystem {
       });
     }
     return mobs;
+  }
+
+  private isNight(): boolean {
+    return isSleepTime(globalStore.getState().timeOfDay);
   }
 
   private scheduleNextSpawn() {
@@ -775,6 +790,7 @@ export class EnemySystem {
     this.currentMaxCount = 0;
     this.currentNearbyCap = 0;
     this.spawnBudget = 0;
+    this.roomOccupied = false;
   }
 
   getEnemies(): Enemy[] {
@@ -805,15 +821,26 @@ export class EnemySystem {
    * obstacles and rebuilt two arrays every frame to say so.
    */
   update(dt: number) {
+    if (this.currentChunkRef?.indoor) {
+      const occupied = this.waveEnemyCount() > 0;
+      if (this.roomOccupied && !occupied) {
+        this.spawnTimer = 0;
+        this.nextSpawnDelay = ROOM_CLEARED_RESPAWN_DELAY;
+      }
+      this.roomOccupied = occupied;
+    }
+    const night = this.isNight();
+    const maxCount = nightScaledCap(this.currentMaxCount, night);
+    const nearbyCap = nightScaledCap(this.currentNearbyCap, night);
     if (this.currentWaveConfig && this.currentChunkRef && this.spawnBudget > 0
-      && this.waveEnemyCount() < this.currentMaxCount && this.nearbyEnemyCount() < this.currentNearbyCap) {
+      && this.waveEnemyCount() < maxCount && this.nearbyEnemyCount() < nearbyCap) {
       this.spawnTimer += dt;
       if (this.spawnTimer >= this.nextSpawnDelay) {
         const { batchMin, batchMax } = this.currentWaveConfig;
         const batchSize = batchMin + Math.floor(simRandom() * (batchMax - batchMin + 1));
         const remaining = Math.min(
-          this.currentMaxCount - this.waveEnemyCount(),
-          this.currentNearbyCap - this.nearbyEnemyCount(),
+          maxCount - this.waveEnemyCount(),
+          nearbyCap - this.nearbyEnemyCount(),
           this.spawnBudget,
         );
         this.spawnBatch(this.currentChunkRef, Math.min(batchSize, remaining));

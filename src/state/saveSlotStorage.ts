@@ -6,7 +6,7 @@
  * passes a slot id around: whatever slot is active is what every read and write lands in.
  * Changing slots is `switchSaveSlot` (saveSlots.ts), never a bare `setActiveSaveSlotId`.
  *
- * IndexedDB keys are `<storeName>:<slotId>`, e.g. `rpg-game-state:3f2b…` (a random UUID v4).
+ * IndexedDB keys are `<storeName>:<slotId>`, e.g. `rpg-game-state:3485-3f2b…` (four random digits, then a UUID v4).
  * Which UUID sits in which of the menu's positions is the slot registry (saveSlots.ts).
  *
  * A leaf on purpose (no store imports), since both stores import it.
@@ -24,8 +24,13 @@ export const SAVE_SLOT_COUNT = 3;
  */
 export const DEFAULT_SAVE_SLOT_ID = 'no-slot';
 
-/** A fresh, globally unique slot id (UUID v4). */
+/** A fresh, globally unique slot id: four random digits (shown in the menu label), a dash, then a UUID v4. */
 export function newSaveSlotId(): string {
+  const digits = String(crypto.getRandomValues(new Uint16Array(1))[0] % 10000).padStart(4, '0');
+  return `${digits}-${newUuid()}`;
+}
+
+function newUuid(): string {
   if (typeof crypto.randomUUID === 'function') return crypto.randomUUID();
   // `randomUUID` is limited to secure contexts; a plain-http LAN dev server lacks it.
   const b = crypto.getRandomValues(new Uint8Array(16));

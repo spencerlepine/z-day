@@ -1,0 +1,6 @@
+name: first-aid-kit-closed-south
+description: A scuffed white steel first-aid case, closed, front facing south.
+cells: [1, 1]
+render: {margin: 2, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+instances:
+  - {include: first-aid-kit-closed-base.object.yaml, foot: [8, 15], turn: 0, pivot: [0, 0.29]}

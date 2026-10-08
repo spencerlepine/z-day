@@ -260,6 +260,7 @@ export const ContainerType = {
   AMMO_CRATE_STACK: 'ammo_crate_stack',
   SUPPLY_CRATE_STACK: 'supply_crate_stack',
   TOOLBOX: 'toolbox',
+  FIRST_AID_KIT: 'first_aid_kit',
   CARDBOARD_BOX_PILE: 'cardboard_box_pile',
   WOODEN_CHEST: 'wooden_chest',
   /** 1x2, standing only against a wall to its north (`CONFIG.containers.northWallTypes`). */

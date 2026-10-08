@@ -1439,7 +1439,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     stackable: false,
     maxStack: 1,
     // TODO-HUMAN: replace the placeholder recolor with real school bag art
-    metadata: { _rarity: Rarity.COMMON, _equipType: EquipType.BACKPACK, inventorySize: 20, _migrationStatus: 'imageCreated' },
+    metadata: { _rarity: Rarity.COMMON, _equipType: EquipType.BACKPACK, inventorySize: 25, _migrationStatus: 'imageCreated' },
   },
   [ItemId.HIKING_BACKPACK]: {
     id: ItemId.HIKING_BACKPACK,

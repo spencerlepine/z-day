@@ -414,6 +414,9 @@ export const connections = {
   // footprints are at most this many empty tiles apart — so loops close within a region, and a
   // second road between two regions never appears.
   maxLoopGap: 10,
+  // Every pair of chunks at most this many empty tiles apart is linked too, so a region has more than one way
+  // through it. Not a `place`d chunk, which keeps its one link.
+  loopGap: 30,
   // Columns kept between two doors on the same arc, so a room with three links reads as three
   // gates rather than as one long hole. A PREFERENCE — relaxed when the arc is too short for it,
   // since losing a connection is worse than crowding one.

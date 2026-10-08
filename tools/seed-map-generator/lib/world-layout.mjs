@@ -299,7 +299,7 @@ export function scatterRoomPositions(rooms) {
  * can't place would be a one-way door, or for a tree edge a chunk cut off entirely.
  */
 export function findConnections(placedRooms) {
-  const { maxLoopGap } = CONFIG.connections;
+  const { maxLoopGap, loopGap } = CONFIG.connections;
   const count = placedRooms.length;
   const connections = [];
   const degree = new Array(count).fill(0);
@@ -343,12 +343,21 @@ export function findConnections(placedRooms) {
   }
 
   // Add extra connections for loops
+  const linked = (i, j) => connections.some(([a, b]) => (a === i && b === j) || (a === j && b === i));
   for (let i = 0; i < count; i++) {
     for (let j = i + 1; j < count; j++) {
       if (gap[i][j] <= maxLoopGap && rng() < 0.3 && open[i][j] && hasRoom(i) && hasRoom(j)) {
-        const exists = connections.some(([a, b]) => (a === i && b === j) || (a === j && b === i));
-        if (!exists) link(i, j);
+        if (!linked(i, j)) link(i, j);
       }
+    }
+  }
+
+  // Then every remaining pair within `loopGap`, with no `rng()` call so the stream every later pass reads is unchanged.
+  // A `place`d chunk is left out: it is appended to a finished layout with its one link.
+  for (let i = 0; i < count; i++) {
+    for (let j = i + 1; j < count; j++) {
+      if (placedRooms[i].place || placedRooms[j].place) continue;
+      if (gap[i][j] <= loopGap && open[i][j] && hasRoom(i) && hasRoom(j) && !linked(i, j)) link(i, j);
     }
   }
 

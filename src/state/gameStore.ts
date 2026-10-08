@@ -125,7 +125,7 @@ function placeIntoGrid(
  * cap to that backpack's `inventorySize`; pickups past the cap fail with an
  * "Inventory full" warning.
  */
-export const BASE_INVENTORY_SLOTS = 10;
+export const BASE_INVENTORY_SLOTS = 15;
 
 /**
  * Number of weapon slots on the HUD slot bar. The inventory menu shows one extra

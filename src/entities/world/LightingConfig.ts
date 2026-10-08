@@ -7,7 +7,7 @@
  * (`LightMap.ts`); everything here that varies with the hour is a per-frame tint or alpha, so
  * nothing is rebuilt as time passes.
  *
- * Purely cosmetic: nothing in gameplay reads the clock or the weather.
+ * Cosmetic apart from the clock's night window (`isSleepTime`), which sleep and the enemy spawn caps read.
  */
 
 /** What a tile is, for the ambient map. Interior is decided by the flood fill, not by this. */

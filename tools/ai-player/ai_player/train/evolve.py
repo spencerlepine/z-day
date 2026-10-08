@@ -26,7 +26,7 @@ from ..models import promote, write_json
 from ..policy import init_params, layer_sizes, load_params, param_count, save_params
 from .workers import WorkerPool, member_task
 
-CSV_FIELDS = ["generation", "best", "mean", "median", "max_ticks", "cap_hits", "best_rooms", "best_kills", "best_items", "best_minutes", "wall_seconds"]
+CSV_FIELDS = ["generation", "best", "mean", "median", "max_ticks", "cap_hits", "best_rooms", "best_kills", "best_items", "best_minutes", "wall_seconds", "sigma"]
 
 
 def fetch_meta(cfg: dict) -> dict:
@@ -46,6 +46,7 @@ def _new_state(cfg: dict, meta: dict, sizes: list[int]) -> dict:
         "encoder_version": ENCODER_VERSION,
         "action_repeat": cfg["episode"]["action_repeat"],
         "governor": cfg["episode"].get("governor"),
+        "fitness": cfg["fitness"],
         "best": {"fitness": float("-inf"), "generation": -1, "max_ticks": cfg["episode"]["max_ticks"]},
         "history": [],
         "created": datetime.now(timezone.utc).isoformat(timespec="seconds"),
@@ -75,6 +76,17 @@ def _select(cfg: dict, members: list[np.ndarray], fitness: np.ndarray) -> np.nda
     return members[order[0]].copy()
 
 
+def _adapt(pop: dict, stale: int) -> tuple[float, int]:
+    """Mutation sigma and fresh random members for a generation `stale` generations past the last new top score."""
+    ad = pop.get("adaptive") or {}
+    if not ad.get("enabled") or stale < ad["patience"]:
+        return pop["mutation_sigma"], 0
+    steps = stale // ad["patience"]
+    sigma = min(pop["mutation_sigma"] * ad["sigma_factor"] ** steps, ad["sigma_max"])
+    fresh = int(ad["catastrophe_fraction"] * pop["size"]) if stale % ad["patience"] == 0 else 0
+    return sigma, min(fresh, pop["size"] - 1)
+
+
 def train(cfg: dict, run: str, generations: int | None = None) -> None:
     ensure_server(cfg["game"]["url"], cfg["game"]["serve"], cfg["game"].get("build_dir", "game-build"), restart=True)
     paths = RunPaths.for_run(run)
@@ -89,6 +101,12 @@ def train(cfg: dict, run: str, generations: int | None = None) -> None:
             print(f"input governor changed ({state.get('governor')} -> {governor}); best-ever fitness reset")
             state["governor"] = governor
             state["best"] = {**state["best"], "fitness": float("-inf")}
+        if state.get("fitness") != cfg["fitness"]:
+            # A new scoring scale: best-ever and the plateau both restart from the next generation.
+            print(f"fitness weights changed ({state.get('fitness')} -> {cfg['fitness']}); best-ever fitness and plateau reset")
+            state["fitness"] = cfg["fitness"]
+            state["best"] = {**state["best"], "fitness": float("-inf")}
+            state["plateau"] = {"fitness": float("-inf"), "generation": state["generation"]}
     else:
         sizes = layer_sizes(Encoder(live), cfg["network"]["hidden"])
         state = _new_state(cfg, live, sizes)
@@ -108,13 +126,18 @@ def train(cfg: dict, run: str, generations: int | None = None) -> None:
         while generations is None or done_here < generations:
             gen = state["generation"] + 1
             max_ticks = state["max_ticks"]
+            # The top generation score since adaptive mutation started; best-ever may predate a fitness change.
+            plateau = state.setdefault("plateau", {"fitness": float("-inf"), "generation": gen - 1})
+            sigma, fresh = _adapt(pop, gen - 1 - plateau["generation"])
             if parent is None:
                 members = [init_params(sizes, rng) for _ in range(pop["size"])]
             else:
                 members = [parent] + [
-                    (parent + pop["mutation_sigma"] * rng.standard_normal(parent.size)).astype(np.float32)
-                    for _ in range(pop["size"] - 1)
-                ]
+                    (parent + sigma * rng.standard_normal(parent.size)).astype(np.float32)
+                    for _ in range(pop["size"] - 1 - fresh)
+                ] + [init_params(sizes, rng) for _ in range(fresh)]
+            if sigma != pop["mutation_sigma"] or fresh:
+                print(f"  no new top score since generation {plateau['generation']}: sigma {sigma:.4f}, {fresh} fresh random members")
             started = time.monotonic()
             games = pop["games_per_member"]
             played: list[list[dict]] = [[] for _ in members]
@@ -146,6 +169,8 @@ def train(cfg: dict, run: str, generations: int | None = None) -> None:
                     "generation": gen, "max_ticks": max_ticks, "best_index": best_i, "game_commit": commit,
                     "sizes": sizes, "meta": state["meta"], "results": results,
                 })
+            if best["fitness"] > plateau["fitness"]:
+                state["plateau"] = {"fitness": best["fitness"], "generation": gen}
             if best["fitness"] > state["best"]["fitness"]:
                 save_params(paths.best, sizes, members[best_i])
                 state["best"] = {"fitness": best["fitness"], "generation": gen, "max_ticks": max_ticks}
@@ -155,7 +180,7 @@ def train(cfg: dict, run: str, generations: int | None = None) -> None:
                 "generation": gen, "best": round(float(fitness.max()), 4), "mean": round(float(fitness.mean()), 4),
                 "median": round(float(np.median(fitness)), 4), "max_ticks": max_ticks, "cap_hits": cap_hits,
                 "best_rooms": best["rooms"], "best_kills": best["kills"], "best_items": best["items"],
-                "best_minutes": best["minutes_alive"], "wall_seconds": round(wall, 1),
+                "best_minutes": best["minutes_alive"], "wall_seconds": round(wall, 1), "sigma": round(sigma, 5),
             }
             state["history"].append(row)
             if auto["enabled"] and cap_hits >= auto["fraction"] * len(tasks) and max_ticks < auto["max_ticks"]:

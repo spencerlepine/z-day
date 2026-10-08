@@ -13,6 +13,10 @@ import { INFECTION_FURNITURE } from './infection.mjs';
 import { LAIR_FURNITURE } from './lair.mjs';
 import { HAUNTED_FURNITURE } from './haunted.mjs';
 import { MINES_FURNITURE } from './mines.mjs';
+import { AIRPORT_FURNITURE } from './airport.mjs';
+import { BOTANICAL_FURNITURE } from './botanical.mjs';
+import { CITY_FURNITURE } from './city.mjs';
+import { BROADCAST_FURNITURE } from './broadcast.mjs';
 
 export const furnitureSets = {
   ...RESIDENTIAL_FURNITURE,
@@ -28,4 +32,8 @@ export const furnitureSets = {
   ...LAIR_FURNITURE,
   ...HAUNTED_FURNITURE,
   ...MINES_FURNITURE,
+  ...AIRPORT_FURNITURE,
+  ...BOTANICAL_FURNITURE,
+  ...CITY_FURNITURE,
+  ...BROADCAST_FURNITURE,
 };

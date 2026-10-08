@@ -39,7 +39,7 @@ export const STREET_FAMILIES = [
     // The motel's roadside sign on its pole (dead neon MOTEL with strokes broken out; or leaning with a
     // corner smashed out): one by the road out front of a motel row or its office, else beside its flank.
     name: 'motel-sign', sheet: 'roadside-signs', match: /^motel-sign-/,
-    where: { areas: [AreaType.TOWN, AreaType.DESERT] },
+    where: { areas: [AreaType.TOWN, AreaType.DESERT, AreaType.CITY] },
     buildings: ['buildings-motels', 'buildings-motel-offices'],
     anchors: { [PropAnchor.BUILDING_PATH]: 0.6, [PropAnchor.BUILDING_SIDE]: 0.4 },
     groups: { min: 1, max: 1 }, groupSize: { min: 1, max: 1 }, groupGap: 0,
@@ -50,7 +50,7 @@ export const STREET_FAMILIES = [
     // The diner's roadside sign on its pole (dead neon EAT; or leaning, smashed, most strokes gone): one
     // by the road out front of a diner, else beside its flank.
     name: 'diner-sign', sheet: 'roadside-signs', match: /^diner-sign-/,
-    where: { areas: [AreaType.TOWN, AreaType.DESERT] },
+    where: { areas: [AreaType.TOWN, AreaType.DESERT, AreaType.CITY] },
     buildings: ['buildings-diners'],
     anchors: { [PropAnchor.BUILDING_PATH]: 0.6, [PropAnchor.BUILDING_SIDE]: 0.4 },
     groups: { min: 1, max: 1 }, groupSize: { min: 1, max: 1 }, groupGap: 0,
@@ -72,7 +72,7 @@ export const STREET_FAMILIES = [
     // Coin-op newspaper vending boxes (faded blue, red, mustard, green): now and then one, or two
     // side by side, by the walk out front of a diner, a storefront or a sidewalk newsstand.
     name: 'newspaper-box', sheet: 'street-props', match: /^newspaper-box-/,
-    where: { areas: [AreaType.TOWN, AreaType.DESERT] },
+    where: { areas: [AreaType.TOWN, AreaType.DESERT, AreaType.CITY] },
     buildings: ['buildings-diners', 'buildings-shops', 'buildings-kiosks'],
     anchors: { [PropAnchor.BUILDING_PATH]: 0.6, [PropAnchor.BUILDING_SOUTH]: 0.4 },
     groups: { min: 0, max: 1 }, groupSize: { min: 1, max: 2 }, groupGap: 0,
@@ -83,7 +83,7 @@ export const STREET_FAMILIES = [
     // Small cast-iron street lamps (painted, rusted, one bent by a crash), unlit: a few along the
     // painted paths of every town chunk, now and then two in a row down the same street.
     name: 'lamp-post-small', sheet: 'street-props', match: /^lamp-post-small/,
-    where: { areas: [AreaType.TOWN, AreaType.DESERT] },
+    where: { areas: [AreaType.TOWN, AreaType.DESERT, AreaType.CITY] },
     anchors: { [PropAnchor.PATH]: 1 },
     groups: { min: 2, max: 4 }, groupSize: { min: 1, max: 2 }, groupGap: 6,
     footings: [Footing.PAVED, Footing.FULL_GRASS, Footing.FULL_DIRT],
@@ -93,7 +93,7 @@ export const STREET_FAMILIES = [
     // Galvanized street trash cans (lid on, open, knocked over, rusted): set out against a
     // building's south or side wall, now and then by a path, alone or two side by side.
     name: 'trash-can', sheet: 'street-props', match: /^trash-can-/,
-    where: { areas: [AreaType.TOWN, AreaType.DESERT] },
+    where: { areas: [AreaType.TOWN, AreaType.DESERT, AreaType.CITY] },
     anchors: { [PropAnchor.BUILDING_SOUTH]: 0.45, [PropAnchor.BUILDING_SIDE]: 0.35, [PropAnchor.PATH]: 0.2 },
     groups: { min: 1, max: 3 }, groupSize: { min: 1, max: 2 }, groupGap: 0,
     footings: [Footing.PAVED, Footing.FULL_GRASS, Footing.FULL_DIRT],
@@ -103,7 +103,7 @@ export const STREET_FAMILIES = [
     // Box-shaped wheelie bins (faded green, slate grey), lid shut: wheeled out against a
     // building's south or side wall, alone or a pair side by side; sparser than the cans.
     name: 'trash-bin-box', sheet: 'street-props', match: /^trash-bin-box-/,
-    where: { areas: [AreaType.TOWN, AreaType.DESERT] },
+    where: { areas: [AreaType.TOWN, AreaType.DESERT, AreaType.CITY] },
     anchors: { [PropAnchor.BUILDING_SOUTH]: 0.6, [PropAnchor.BUILDING_SIDE]: 0.4 },
     groups: { min: 1, max: 2 }, groupSize: { min: 1, max: 2 }, groupGap: 0,
     footings: [Footing.PAVED, Footing.FULL_GRASS, Footing.FULL_DIRT],
@@ -113,7 +113,8 @@ export const STREET_FAMILIES = [
     // Orange traffic cones (standing, grimy, one knocked over): a short row of two to four set
     // out beside a downtown or industrial path, a tile apart, a couple of rows per chunk.
     name: 'traffic-cone', sheet: 'street-props', match: /^traffic-cone-/,
-    where: { regions: [Region.DOWNTOWN] },
+    // Not on WKZD's hill road (`AreaType.BROADCAST`).
+    where: { regions: [Region.DOWNTOWN], areas: [AreaType.TOWN, AreaType.DESERT, AreaType.CITY] },
     anchors: { [PropAnchor.PATH]: 1 },
     groups: { min: 2, max: 4 }, groupSize: { min: 2, max: 4 }, groupGap: 1,
     footings: [Footing.PAVED, Footing.FULL_GRASS, Footing.FULL_DIRT],
@@ -175,7 +176,7 @@ export const STREET_FAMILIES = [
   {
     // Towns: a few down the painted paths, now and then two in a row a long block apart.
     name: 'telephone-pole-town', sheet: 'street-props', match: /^telephone-pole-/,
-    where: { areas: [AreaType.TOWN, AreaType.DESERT] },
+    where: { areas: [AreaType.TOWN, AreaType.DESERT, AreaType.CITY] },
     anchors: { [PropAnchor.PATH]: 1 },
     groups: { min: 1, max: 3 }, groupSize: { min: 1, max: 2 }, groupGap: 8,
     footings: [Footing.PAVED, Footing.FULL_GRASS, Footing.FULL_DIRT],
@@ -194,7 +195,7 @@ export const STREET_FAMILIES = [
     // Heaped garbage bags (dark-grey and olive, one 2×1 heap): dumped beside the street cans
     // and wheelie bins, or slumped against a building's south or side wall, in town chunks.
     name: 'trash-bag-pile', sheet: 'junk', match: /^trash-bag-pile-/,
-    where: { areas: [AreaType.TOWN, AreaType.DESERT] },
+    where: { areas: [AreaType.TOWN, AreaType.DESERT, AreaType.CITY] },
     anchors: { [PropAnchor.KIN]: 0.5, [PropAnchor.BUILDING_SOUTH]: 0.3, [PropAnchor.BUILDING_SIDE]: 0.2 },
     kin: ['trash-can', 'trash-bin-box'],
     groups: { min: 1, max: 3 }, groupSize: { min: 1, max: 2 }, groupGap: 0,
@@ -206,7 +207,7 @@ export const STREET_FAMILIES = [
   {
     // Towns: now and then one shoved against a building's side wall (the alley), less often its front.
     name: 'dumpster-town', sheet: 'street-props', match: /^dumpster-/,
-    where: { areas: [AreaType.TOWN, AreaType.DESERT] },
+    where: { areas: [AreaType.TOWN, AreaType.DESERT, AreaType.CITY] },
     anchors: { [PropAnchor.BUILDING_SIDE]: 0.7, [PropAnchor.BUILDING_SOUTH]: 0.3 },
     groups: { min: 1, max: 1 }, groupSize: { min: 1, max: 1 }, groupGap: 0,
     footings: [Footing.PAVED, Footing.FULL_GRASS, Footing.FULL_DIRT],
@@ -225,7 +226,7 @@ export const STREET_FAMILIES = [
     // Rusty ground-level AC condensers (faded off-white, grimy olive): set against a home's
     // or storefront's side wall, less often its front, one or two per town chunk.
     name: 'ac-condenser', sheet: 'street-props', match: /^ac-condenser-/,
-    where: { areas: [AreaType.TOWN, AreaType.DESERT] },
+    where: { areas: [AreaType.TOWN, AreaType.DESERT, AreaType.CITY] },
     anchors: { [PropAnchor.BUILDING_SIDE]: 0.7, [PropAnchor.BUILDING_SOUTH]: 0.3 },
     groups: { min: 1, max: 2 }, groupSize: { min: 1, max: 1 }, groupGap: 0,
     footings: [Footing.PAVED, Footing.FULL_GRASS, Footing.FULL_DIRT],
@@ -235,7 +236,7 @@ export const STREET_FAMILIES = [
     // Wooden sawhorse road barricades (striped plank; east-west, north-south, one knocked over):
     // set out beside a town or industrial street, never on it, alone or two a tile apart, sparse.
     name: 'road-barricade', sheet: 'barriers', match: /^road-barricade-/,
-    where: { areas: [AreaType.TOWN, AreaType.DESERT] },
+    where: { areas: [AreaType.TOWN, AreaType.DESERT, AreaType.CITY] },
     anchors: { [PropAnchor.PATH]: 1 },
     groups: { min: 1, max: 2 }, groupSize: { min: 1, max: 2 }, groupGap: 1,
     footings: [Footing.PAVED, Footing.FULL_GRASS, Footing.FULL_DIRT],
@@ -246,7 +247,8 @@ export const STREET_FAMILIES = [
   {
     // Downtown and industrial streets: a short run beside the path, never on it, sparse.
     name: 'jersey-barrier-street', sheet: 'barriers', match: /^jersey-barrier-/,
-    where: { regions: [Region.DOWNTOWN] },
+    // Not on WKZD's hill road (`AreaType.BROADCAST`).
+    where: { regions: [Region.DOWNTOWN], areas: [AreaType.TOWN, AreaType.DESERT, AreaType.CITY] },
     anchors: { [PropAnchor.PATH]: 1 },
     groups: { min: 1, max: 2 }, groupSize: { min: 1, max: 2 }, groupGap: 0,
     footings: [Footing.PAVED, Footing.FULL_GRASS, Footing.FULL_DIRT],
@@ -265,7 +267,7 @@ export const STREET_FAMILIES = [
     // Cast-iron fire hydrants (chipped red, mustard yellow): one now and then beside a town
     // street, never on it, always alone — sparse, at most two per chunk.
     name: 'fire-hydrant', sheet: 'street-props', match: /^fire-hydrant-/,
-    where: { areas: [AreaType.TOWN, AreaType.DESERT] },
+    where: { areas: [AreaType.TOWN, AreaType.DESERT, AreaType.CITY] },
     anchors: { [PropAnchor.PATH]: 1 },
     groups: { min: 0, max: 2 }, groupSize: { min: 1, max: 1 }, groupGap: 0,
     footings: [Footing.PAVED, Footing.FULL_GRASS, Footing.FULL_DIRT],
@@ -314,7 +316,7 @@ export const STREET_FAMILIES = [
     // A 90s pedestal payphone under its steel hood, handset dangling: now and then one beside a
     // town street or against a building's side wall, always alone — rare, at most one per chunk.
     name: 'payphone', sheet: 'street-props', match: /^payphone-/,
-    where: { areas: [AreaType.TOWN, AreaType.DESERT] },
+    where: { areas: [AreaType.TOWN, AreaType.DESERT, AreaType.CITY] },
     anchors: { [PropAnchor.PATH]: 0.6, [PropAnchor.BUILDING_SIDE]: 0.4 },
     groups: { min: 0, max: 1 }, groupSize: { min: 1, max: 1 }, groupGap: 0,
     footings: [Footing.PAVED, Footing.FULL_GRASS, Footing.FULL_DIRT],
@@ -324,7 +326,7 @@ export const STREET_FAMILIES = [
     // Stop signs and green street-name signs on galvanized posts (upright, or bent by an
     // impact): one or two beside a town street, always alone (`spacing` 2 — street edges are crowded).
     name: 'street-sign', sheet: 'street-props', match: /^(stop|street-name)-sign-/,
-    where: { areas: [AreaType.TOWN, AreaType.DESERT] },
+    where: { areas: [AreaType.TOWN, AreaType.DESERT, AreaType.CITY] },
     anchors: { [PropAnchor.PATH]: 1 },
     groups: { min: 1, max: 2 }, groupSize: { min: 1, max: 1 }, groupGap: 0,
     footings: [Footing.PAVED, Footing.FULL_GRASS, Footing.FULL_DIRT],
@@ -334,7 +336,7 @@ export const STREET_FAMILIES = [
     // Weathered park benches (slats on cast-iron ends; east-west 2×1, north-south 1×2): beside a
     // town street, or on the open ground / walk just south of a building, alone, one or two a chunk.
     name: 'bench', sheet: 'street-props', match: /^bench-/,
-    where: { areas: [AreaType.TOWN, AreaType.DESERT] },
+    where: { areas: [AreaType.TOWN, AreaType.DESERT, AreaType.CITY] },
     anchors: { [PropAnchor.PATH]: 0.5, [PropAnchor.BUILDING_PATH]: 0.25, [PropAnchor.BUILDING_FRONT]: 0.25 },
     groups: { min: 1, max: 2 }, groupSize: { min: 1, max: 1 }, groupGap: 0,
     footings: [Footing.PAVED, Footing.FULL_GRASS, Footing.FULL_DIRT],
@@ -344,7 +346,7 @@ export const STREET_FAMILIES = [
     // A 3×3 bus-stop shelter (corrugated roof, bench inside, a cracked pane): beside a town
     // street (else open ground), rare — at most one per chunk, often none.
     name: 'bus-stop-shelter', sheet: 'street-props', match: /^bus-stop-shelter/,
-    where: { areas: [AreaType.TOWN, AreaType.DESERT] },
+    where: { areas: [AreaType.TOWN, AreaType.DESERT, AreaType.CITY] },
     anchors: { [PropAnchor.PATH]: 0.6, [PropAnchor.BUILDING_PATH]: 0.2, [PropAnchor.OPEN]: 0.2 },
     groups: { min: 0, max: 1 }, groupSize: { min: 1, max: 1 }, groupGap: 0,
     footings: [Footing.PAVED, Footing.FULL_GRASS, Footing.FULL_DIRT],
@@ -355,7 +357,7 @@ export const STREET_FAMILIES = [
   {
     // Towns: left in front of a building or out on open ground, alone, sparse.
     name: 'shopping-cart-town', sheet: 'street-props', match: /^shopping-cart-/,
-    where: { areas: [AreaType.TOWN, AreaType.DESERT] },
+    where: { areas: [AreaType.TOWN, AreaType.DESERT, AreaType.CITY] },
     anchors: { [PropAnchor.BUILDING_FRONT]: 0.5, [PropAnchor.OPEN]: 0.3, [PropAnchor.BUILDING_SOUTH]: 0.2 },
     groups: { min: 0, max: 2 }, groupSize: { min: 1, max: 1 }, groupGap: 0,
     footings: [Footing.PAVED, Footing.FULL_GRASS, Footing.FULL_DIRT],

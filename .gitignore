@@ -156,3 +156,6 @@ nwjs/node_modules/
 
 # Raw Gemini output from tools/gemini-image-creation/gemini-image.mjs
 tools/gemini-image-creation/output/
+
+# Map generator run cache (tools/seed-map-generator/cache)
+tools/seed-map-generator/.cache/

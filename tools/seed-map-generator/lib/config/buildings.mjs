@@ -62,6 +62,11 @@ export const buildings = {
     'buildings-guardshacks': { materials: { concrete: 1 }, damage: 'heavy' },
     'buildings-lab': { materials: { concrete: 1 }, damage: 'heavy' },
     'buildings-vents': { materials: { concrete: 1 }, damage: 'heavy' },
+    'buildings-airport': { materials: { concrete: 2, brick: 1 }, damage: 'partial' },
+    'buildings-airfield': { materials: { concrete: 1 }, damage: 'heavy' },
+    'buildings-botanical': { materials: { hedge: 2, brick: 1 }, damage: 'partial', overgrown: 0.5 },
+    'buildings-city-grocery': { materials: { concrete: 2, brick: 1 }, damage: 'heavy' },
+    'buildings-city-blocks': { materials: { brick: 2, concrete: 1 }, damage: 'heavy' },
   },
   // Sheet buildings: whole building sprites from tools/outdoor-building-generator, placed where an
   // area type's `structures.art` rolls the sheet (`placeSheetBuilding`). Per sheet, weights of the
@@ -292,6 +297,98 @@ export const buildings = {
       facings: { S: 6, E: 1, W: 1 },
       heights: { 1: 3, 2: 1, 3: 1 },
       conditions: { intact: 0.5, 'abandoned-1': 2, 'abandoned-2': 2, damaged: 1.5, burnt: 0.4, collapsed: 0.6, 'mossy-1': 0.5, 'mossy-2': 0.3, 'fortified-2': 0.3 },
+    },
+    // Hollis County Airport's civil side (`.dev/features/AIRPORT-AIRFIELD-DESIGN.md`): the terminal (13x6 h2: glass
+    // barrel-vault hall, vestibule door, baggage wing, glazed rotunda) and the control tower (5x5: concrete shaft, glass
+    // cab) are the room's `landmarks`; `art` rolls only the curbside canopy (8x2 facade). S only, so the landmarks'
+    // doors are real. The terminal leads into the check-in / security / lounge / baggage hall, the tower into its ops
+    // room and up the stairs to the cab (config/interiors/airport.mjs).
+    'buildings-airport': {
+      models: { 'airport-curb-canopy': 1 },
+      interiorKinds: { 'airport-terminal': 'airport-terminal', 'airport-control-tower': 'airport-tower' },
+      facings: { S: 1 },
+      heights: { 1: 1, 2: 1 },
+      conditions: { intact: 0.5, 'abandoned-1': 2, 'abandoned-2': 2, damaged: 1.5, burnt: 0.6, collapsed: 0.5 },
+    },
+    // The military airfield: the barrel-vault maintenance hangar (10x7 h2, a `landmark`), the camouflaged arch hangar
+    // (8x8 h3) and the hardened aircraft shelter (9x8 h2) rolled by `art`, and the MP gatehouse (7x3, a `landmark`)
+    // stood by the way in (`anchors`: by the north trail to Fort Ridgeway). Each into its own house kind.
+    'buildings-airfield': {
+      models: { 'airport-hangar-arch': 2, 'airport-hardened-shelter': 1.5, 'airport-hangar-barrel': 0.5 },
+      interiorKinds: {
+        'airport-hangar-barrel': 'airport-hangar', 'airport-hangar-arch': 'airport-hangar', 'airport-hardened-shelter': 'airport-shelter',
+        'airport-gatehouse': 'airport-gatehouse',
+      },
+      anchors: { 'airport-gatehouse': 'opening' },
+      facings: { S: 1 },
+      heights: { 1: 1, 2: 1, 3: 1 },
+      conditions: { intact: 0.5, 'abandoned-1': 2, 'abandoned-2': 2, damaged: 1.5, burnt: 0.6, collapsed: 0.5 },
+    },
+    // Hollis Conservatory Gardens (`.dev/features/BOTANICAL-GARDEN-DESIGN.md`): the palm house (13x5, domed rotunda
+    // between two glass wings), the curvilinear range (7x4) and the bandstand (4x4 h2 facade) are the `botanical-garden`
+    // district's (per-entry `models`), the ticket kiosk (2x2 facade) a landmark stood by the way in (`anchors`); `art`
+    // rolls the long greenhouse, the potting shed and now and then a second range outside its fence. S only, so every
+    // door is real. Each glasshouse into its own house kind (config/interiors/botanical.mjs), named (`interiorNames`).
+    'buildings-botanical': {
+      models: { 'botanical-long-greenhouse': 2, 'botanical-potting-shed': 0.5, 'botanical-curved-range': 0.4 },
+      interiorKinds: {
+        'botanical-palm-house': 'botanical-palm-house', 'botanical-curved-range': 'botanical-glasshouse',
+        'botanical-long-greenhouse': 'botanical-glasshouse', 'botanical-potting-shed': 'botanical-potting-shed',
+      },
+      interiorNames: {
+        'botanical-palm-house': 'Palm House', 'botanical-curved-range': 'Curvilinear Range',
+        'botanical-long-greenhouse': 'Long Greenhouse', 'botanical-potting-shed': 'Potting Shed',
+      },
+      anchors: { 'botanical-ticket-kiosk': 'opening' },
+      facings: { S: 1 },
+      heights: { 1: 1, 2: 1 },
+      conditions: { intact: 0.4, 'abandoned-1': 2, 'abandoned-2': 2, damaged: 1.5, burnt: 0.3, collapsed: 0.5 },
+    },
+    // Hollis Old City (`.dev/features/ABANDONED-CITY-DESIGN.md`): Hollis Food King (13x7 h2: glass sales wings behind the
+    // sign tower, the loading-dock wing east), the anchor of the `city-market` district's fenced parking lot. S only, so
+    // its door is real; into the supermarket (config/interiors/city.mjs), named (`interiorNames`).
+    'buildings-city-grocery': {
+      models: { 'city-supermarket': 1 },
+      interiorKinds: { 'city-supermarket': 'city-supermarket' },
+      interiorNames: { 'city-supermarket': 'Hollis Food King' },
+      perChunk: 1,
+      facings: { S: 1 },
+      heights: { 2: 1 },
+      conditions: { intact: 0.3, 'abandoned-1': 2, 'abandoned-2': 2, damaged: 1.5, burnt: 0.5, collapsed: 0.3 },
+    },
+    // The city's blocks: walk-up apartments (6x4 h4, + a shelled twin), the corner shop (5x5 h2 turret), the bank (6x4
+    // h2 portico), the office tower stub (6x6 h5) and the parking garage (7x5 h3, a facade): the `city-avenue` district's
+    // (per-entry `models`) and `art` round it (turned facings are facades). Walk-ups into a flat (`house`), the shelled
+    // one into a ruin, the corner shop into a storefront, the office stub into the storefront's office (`city-office`).
+    // The bank's door is art only (`facades`): its portico steps under the door are solid in every variant.
+    'buildings-city-blocks': {
+      models: { 'city-apartments': 2, 'city-apartments-shelled': 1.5, 'city-corner-shop': 1, 'city-bank': 0.5, 'city-office-stub': 0.6, 'city-parking-garage': 0.8 },
+      interiorKinds: { 'city-apartments': 'house', 'city-apartments-shelled': 'ruin', 'city-corner-shop': 'storefront', 'city-office-stub': 'city-office' },
+      interiorNames: { 'city-apartments': 'Walk-up Apartments', 'city-apartments-shelled': 'Shelled Walk-up', 'city-corner-shop': 'Corner Shop', 'city-office-stub': 'Office Tower' },
+      facades: ['city-bank'],
+      facings: { S: 4, E: 1, W: 1, N: 1 },
+      heights: { 2: 1, 3: 1, 4: 1, 5: 1 },
+      conditions: { intact: 0.3, 'abandoned-1': 2, 'abandoned-2': 2, damaged: 1.5, burnt: 1, collapsed: 0.6 },
+    },
+    // WKZD 1340 AM (`.dev/features/RADIO-BROADCAST-DESIGN.md`): the art-deco transmitter hall (9x5, its fin tower and
+    // spire mast making a 9x13 sprite, so it stands across the back of the `broadcast-station` yard where its crown rows
+    // overhang only the fence), the streamline studio wing (7x4), the generator shed (3x2) and the helix house (2x2) at a
+    // tower's foot — all the district's (per-entry `models`). S only, so every door is real; the hall, the studio and the
+    // shed into their own house kinds (config/interiors/broadcast.mjs), named (`interiorNames`). The helix house is too
+    // small for a room: its door is art only (`facades`).
+    'buildings-broadcast': {
+      models: { 'broadcast-generator-shed': 1 },
+      interiorKinds: {
+        'broadcast-transmitter-hall': 'broadcast-transmitter-hall', 'broadcast-studio': 'broadcast-studio',
+        'broadcast-generator-shed': 'broadcast-generator-shed',
+      },
+      interiorNames: {
+        'broadcast-transmitter-hall': 'Transmitter Hall', 'broadcast-studio': 'Studio A', 'broadcast-generator-shed': 'Generator Shed',
+      },
+      facades: ['broadcast-helix-house'],
+      facings: { S: 1 },
+      heights: { 1: 1, 2: 1 },
+      conditions: { intact: 0.4, 'abandoned-1': 2, 'abandoned-2': 2, damaged: 1.2, burnt: 0.5 },
     },
     // Cold War concrete pillboxes (3x3) and bunkers (5x3), h1 facades with firing slits, no doors: standing
     // (intact / abandoned / damaged / burnt) and blasted by `ruin_edge` (intact / abandoned-1 / burnt; missing

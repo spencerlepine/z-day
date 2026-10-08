@@ -60,6 +60,14 @@ export const AreaType = {
   GRAVEYARD: 'graveyard',
   /** A mine's surface plant in the hills: bare dirt, gravel and rock, many cliffed plateaus, the mine buildings, a railway. */
   MINES: 'mines',
+  /** An airport and military airfield: flat grass verges, an asphalt runway and apron (`rooms[].runway`), hangars and the terminal. */
+  AIRFIELD: 'airfield',
+  /** A municipal botanical garden: lawns, gravel walks, an iron-fenced glasshouse garden (`CONFIG.districts`), hedges. */
+  BOTANICAL: 'botanical',
+  /** The dead city past downtown: cracked paved streets and sidewalks, tall blocks along an avenue (`CONFIG.districts`), the supermarket. */
+  CITY: 'city',
+  /** A radio station on high ground: rocky hilltop grass, cliffed outcrops, a fenced transmitter compound (`CONFIG.districts`), tall towers. */
+  BROADCAST: 'broadcast',
 };
 
 /**

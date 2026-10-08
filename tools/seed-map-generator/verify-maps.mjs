@@ -1098,18 +1098,38 @@ function doorsReachableFrom(map, rules, tx, ty, solid = () => true) {
   const { width: W, height: H, tileSize: TS } = map;
   const pxW = W * TS;
   const pxH = H * TS;
-  const blocked = new Uint8Array(pxW * pxH);
-  const mark = (x, y, w, h) => {
-    for (let py = Math.max(0, y); py < Math.min(pxH, y + h); py++) blocked.fill(1, py * pxW + Math.max(0, x), py * pxW + Math.min(pxW, x + w));
+  // In box space: every top-left the player box may not take. The game tests a tile's boxes only against a box
+  // touching that tile's cell (`MapSystem.getCollidersInRect` queries the cells under the box), so a sheet object's
+  // box drawn from a cell far from the one it overhangs — a building's roof row, whose box is the whole footprint, over
+  // its own empty door cell — blocks nothing there. An interactable's boxes are tested wherever they are.
+  const SW = pxW - PLAYER_W + 1;
+  const SH = pxH - PLAYER_H + 1;
+  const diff = new Int32Array((SW + 1) * (SH + 1));
+  const forbid = (x0, y0, x1, y1) => {
+    x0 = Math.max(0, x0); y0 = Math.max(0, y0); x1 = Math.min(SW - 1, x1); y1 = Math.min(SH - 1, y1);
+    if (x0 > x1 || y0 > y1) return;
+    diff[y0 * (SW + 1) + x0]++;
+    diff[y0 * (SW + 1) + x1 + 1]--;
+    diff[(y1 + 1) * (SW + 1) + x0]--;
+    diff[(y1 + 1) * (SW + 1) + x1 + 1]++;
+  };
+  // Box positions overlapping (x, y, w, h); with a cell (cx, cy), only those whose query takes in that cell.
+  const mark = (x, y, w, h, cx = null, cy = null) => {
+    let [x0, x1, y0, y1] = [x - PLAYER_W + 1, x + w - 1, y - PLAYER_H + 1, y + h - 1];
+    if (cx !== null) {
+      x0 = Math.max(x0, cx * TS - PLAYER_W); x1 = Math.min(x1, cx * TS + TS - 1);
+      y0 = Math.max(y0, cy * TS - PLAYER_H); y1 = Math.min(y1, cy * TS + TS - 1);
+    }
+    forbid(x0, y0, x1, y1);
   };
   for (const layer of map.layers) {
     for (let i = 0; i < layer.data.length; i++) {
       const rule = rules.get(layer.data[i]);
       if (!rule) continue;
-      const x = (i % W) * TS;
-      const y = Math.floor(i / W) * TS;
-      if (rule === true) mark(x, y, TS, TS);
-      else for (const box of rule) mark(x + box.x, y + box.y, box.width, box.height);
+      const cx = i % W;
+      const cy = Math.floor(i / W);
+      if (rule === true) mark(cx * TS, cy * TS, TS, TS, cx, cy);
+      else for (const box of rule) mark(cx * TS + box.x, cy * TS + box.y, box.width, box.height, cx, cy);
     }
   }
   const zones = [];
@@ -1124,17 +1144,13 @@ function doorsReachableFrom(map, rules, tx, ty, solid = () => true) {
     if (shaped) for (const box of shaped) mark(it.x * TS + box.x, it.y * TS + box.y, box.width, box.height);
     else mark(it.x * TS, it.y * TS, TS, TS);
   }
-  const sumW = pxW + 1;
-  const sum = new Int32Array(sumW * (pxH + 1));
-  for (let y = 0; y < pxH; y++) {
-    let rowSum = 0;
-    for (let x = 0; x < pxW; x++) {
-      rowSum += blocked[y * pxW + x];
-      sum[(y + 1) * sumW + x + 1] = sum[y * sumW + x + 1] + rowSum;
+  for (let y = 0; y < SH; y++) {
+    for (let x = 0; x < SW; x++) {
+      const k = y * (SW + 1) + x;
+      diff[k] += (x > 0 ? diff[k - 1] : 0) + (y > 0 ? diff[k - SW - 1] : 0) - (x > 0 && y > 0 ? diff[k - SW - 2] : 0);
     }
   }
-  const clear = (x, y) => x >= 0 && y >= 0 && x + PLAYER_W <= pxW && y + PLAYER_H <= pxH
-    && sum[(y + PLAYER_H) * sumW + x + PLAYER_W] - sum[y * sumW + x + PLAYER_W] - sum[(y + PLAYER_H) * sumW + x] + sum[y * sumW + x] === 0;
+  const clear = (x, y) => x >= 0 && y >= 0 && x < SW && y < SH && diff[y * (SW + 1) + x] === 0;
   const touching = (x, y) => zones.filter((z) => x < z.x1 && x + PLAYER_W > z.x0 && y < z.y1 && y + PLAYER_H > z.y0);
 
   const sx = tx * TS;
@@ -1955,8 +1971,17 @@ console.log(`No water crosses a chunk's border, and all ${biome.rivers.length} r
     }
     const compounds = new Set(pieces.map((_, j) => find(j))).size;
     const buildings = components((i) => structures[i] >= BUILDING_SHELL_FIRSTGID && structures[i] < BUILDING_SHELL_FIRSTGID + BUILDING_SHELL_COUNT, false).length;
-    const fenceAt = new Set((map.interactables ?? []).filter((it) => it.type.startsWith('metal_fence_')).map((it) => it.y * W + it.x));
-    const pens = components((i) => fenceAt.has(i), true).length;
+    const fenceAt = new Map((map.interactables ?? []).filter((it) => it.type.startsWith('metal_fence_')).map((it) => [it.y * W + it.x, it.type]));
+    // A pen is one piece of ring, all four corners, at most 6 tiles a side (`placeFenceEnclosure`): a bigger chain-link
+    // run, or a piece missing a corner, is a fenced district's ring (`CONFIG.districts` `fence`: the junkyard, the
+    // supermarket lot) or a piece of one its gates cut off, not a pen.
+    const pens = components((i) => fenceAt.has(i), true).filter((cells) => {
+      const xs = cells.map((i) => i % W);
+      const ys = cells.map((i) => Math.floor(i / W));
+      const corners = new Set(cells.map((i) => fenceAt.get(i)));
+      return Math.max(...xs) - Math.min(...xs) <= 5 && Math.max(...ys) - Math.min(...ys) <= 5
+        && ['tl', 'tr', 'bl', 'br'].every((c) => corners.has(`metal_fence_${c}`));
+    }).length;
     for (const [kind, n] of [['compounds', compounds], ['buildings', buildings], ['pens', pens]]) {
       const { min, max } = profile.structures[kind];
       if (n > max) report(id, `${n} ${kind}, more than its ${room.area} profile's ${max}`);

@@ -7,7 +7,7 @@ import { rooms } from './config/rooms.mjs';
 import { areaTypes } from './config/area-types.mjs';
 import { world, biome, seed } from './config/world.mjs';
 import {
-  groundBase, perimeter, border, groundVariants, groundOverlay, regionGround, rail, paths, structureGround,
+  groundBase, perimeter, border, groundVariants, groundOverlay, regionGround, rail, runway, streets, paths, structureGround,
 } from './config/ground.mjs';
 import { containers } from './config/containers.mjs';
 import { props } from './config/props/index.mjs';
@@ -47,6 +47,12 @@ import { hauntedNetworks } from './config/haunted.mjs';
 import { hauntedRoomInteriors, hauntedVestryInteriors } from './config/interiors/haunted.mjs';
 import { minesNetworks } from './config/mines.mjs';
 import { mineSurfaceInteriors } from './config/interiors/mines.mjs';
+import {
+  airportTerminalInteriors, airportTowerInteriors, airportTowerCabInteriors, airportHangarInteriors, airportGatehouseInteriors,
+} from './config/interiors/airport.mjs';
+import { botanicalPalmHouseInteriors, botanicalGlasshouseInteriors, botanicalPottingShedInteriors } from './config/interiors/botanical.mjs';
+import { citySupermarketInteriors, cityOfficeInteriors } from './config/interiors/city.mjs';
+import { broadcastTransmitterHallInteriors, broadcastStudioInteriors, broadcastGeneratorShedInteriors } from './config/interiors/broadcast.mjs';
 import { regionAmbience, interiorAmbience } from './config/ambience.mjs';
 import { infection } from './config/infection.mjs';
 
@@ -69,6 +75,8 @@ export const CONFIG = {
   groundOverlay,
   regionGround,
   rail,
+  runway,
+  streets,
   paths,
   structureGround,
   containers,
@@ -119,6 +127,19 @@ export const CONFIG = {
   hauntedRoomInteriors,
   hauntedVestryInteriors,
   mineSurfaceInteriors,
+  airportTerminalInteriors,
+  airportTowerInteriors,
+  airportTowerCabInteriors,
+  airportHangarInteriors,
+  airportGatehouseInteriors,
+  botanicalPalmHouseInteriors,
+  botanicalGlasshouseInteriors,
+  botanicalPottingShedInteriors,
+  citySupermarketInteriors,
+  cityOfficeInteriors,
+  broadcastTransmitterHallInteriors,
+  broadcastStudioInteriors,
+  broadcastGeneratorShedInteriors,
   mausoleumInteriors,
   basementInteriors,
   cryptInteriors,

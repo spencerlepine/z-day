@@ -76,7 +76,8 @@ export const MINES_FURNITURE = {
       alcove: [
         { object: { 'mine-charged-rock-face-horizontal': 0.5, 'mine-blast-rubble-horizontal': 0.5 }, sheet: 'mine-blasting-props', at: ['wall', 'south'], chance: 0.55 },
         { object: { 'mine-jackleg-drill': 0.6, 'mine-drill-steel-rack-horizontal': 0.4 }, sheet: 'mine-blasting-props', at: ['side', 'wall'], chance: 0.45 },
-        { object: { 'mine-choked-raise': 0.5, 'cave-in': 0.5 }, at: ['wall', 'south', 'side'], chance: 0.3 },
+        { object: 'mine-choked-raise', at: ['wall', 'south', 'side'], chance: 0.2 },
+        { object: 'cave-in', sheet: 'mine-props', at: ['wall', 'south', 'side'], chance: 0.2 },
         { object: ORE_ROCK, at: ['side', 'wall', 'south'], chance: 0.5 },
         { object: { 'mine-plunger-detonator': 0.4, 'mine-plunger-detonator-fired': 0.3, 'mine-firing-wire-coil': 0.3 }, sheet: 'mine-blasting-props', at: ['side', 'wall', 'open'], chance: 0.35 },
       ],

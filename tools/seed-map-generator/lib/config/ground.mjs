@@ -60,7 +60,8 @@ export const border = {
   // (`skinWalls`). Either way the trees stand behind and the leak test and its caps hold it shut.
   runs: {
     boulders: { pieces: /^(rock-(large|cluster-[23])|rock-mossy-(large|cluster-2)|log-horizontal)-/, depth: { min: 1, max: 2 } },
-    deadwood: { pieces: /^(swamp|oak|hemlock|fir)-tree-(medium|large)-dead|-stump-small$|^log-/, depth: { min: 1, max: 3 } },
+    // Logs, not the broadcast station's `log-periodic-antenna` (`broadcast-yard-props`).
+    deadwood: { pieces: /^(swamp|oak|hemlock|fir)-tree-(medium|large)-dead|-stump-small$|^log-(?!periodic)/, depth: { min: 1, max: 3 } },
     junk: { pieces: /^(scrap-pile|tire-pile-[23]|trash-bag-pile|oil-drum-rusty-cluster)-/, depth: { min: 1, max: 2 } },
     barriers: { pieces: /^(jersey-barrier|road-barricade)-(horizontal|vertical)/, depth: { min: 1, max: 1 } },
     containers: { pieces: /^shipping-container-/, depth: { min: 2, max: 3 } },
@@ -289,6 +290,33 @@ export const regionGround = {
 // centre column — see tools/path-tile-generator), how far in from the playable area's edge its
 // turn sits, and the salt of the hash that places it.
 export const rail = { width: 3, inset: 14, salt: 9100 };
+// An airfield's runway (`rooms[].runway`, lib/runway.mjs; `true`, or keys over these): `width` rows of asphalt, at
+// least `minLength` long once `endInset` columns are trimmed off each end, its middle row nearest `rowShare` of the
+// way down the playable area; the `apron` (`w` x `h`, narrowed to `minW`) on a `taxiway` north of it. `markings`:
+// threshold bars `thresholdDepth` columns deep, the centreline's `dash` (cells on / off), a stand every `stands` columns.
+export const runway = {
+  width: 7, minLength: 36, endInset: 2, rowShare: 0.62, salt: 9300,
+  apron: { w: 28, minW: 14, h: 9 }, taxiway: { width: 3, length: 4 },
+  markings: { thresholdDepth: 2, dash: { on: 2, off: 2 }, stands: 7 },
+  // The broken-up airliner (`placeRunwayWreck`): its sections west to east from `offset` columns east of the runway's
+  // centre, `gap` columns apart, each sprite's top row `top` rows below the runway's. Only the wing section: the nose and
+  // tail sections' crown rows over their thin bodies put the player 2+ tiles under objects, which `capCanopy` refuses.
+  wreck: {
+    offset: 4, gap: 1,
+    sections: [
+      { object: 'airliner-wing-section-horizontal', top: 0 },
+    ],
+  },
+};
+
+// A city's street grid (`rooms[].streets`: `true` or keys over this, lib/streets.mjs): straight `material` roads `width`
+// wide across the playable area, laid after the districts, before every other structure. The lines run through the
+// districts' lanes (an avenue carries on across the city) and the openings' trails, then every `spacing` tiles from
+// them; each line is cut wherever it would cross a structure, a district's block, water or another floor, or come
+// within a tile of another material, and only runs of `minRun`+ cells are kept. Its cells are a path (`plan.path`) and
+// a street for the street lots, held free of structures until the buildings are down, then open ground for the props.
+// `access: true` lays no grid: one road from each opening's trail round to a district gate's lane (WKZD's hill road).
+export const streets = { material: Material.PAVED_ROAD, width: 3, spacing: 19, minRun: 8 };
 
 export const paths = {
   // Must stay >= groundOverlay.minThickness. A 1-wide path cannot be ragged on

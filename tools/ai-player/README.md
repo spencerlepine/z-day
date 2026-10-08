@@ -1,20 +1,3 @@
-```bash
-# Bootstrap
-cd tools/ai-player
-uv sync
-uv run playwright install chromium chromium-headless-shell
-
-cd ~/workplace/z-day && npm run build:ai-training-dist
-cp -r dist/. tools/ai-player/game-build/
-```
-
-```bash
-# Continuous
-cd  ~/workplace/z-day/tools/ai-player && while true; do uv run python -m ai_player train; [ $? -eq 130 ] && break; echo "restarting in 10s"; sleep 10; done
-
-cd ~/workplace/z-day/tools/ai-player && uv run python -m ai_player record
-```
-
 # AI player
 
 A neural network evolved to play Z-Day through the frozen agent contract (`src/contract/`,
@@ -22,7 +5,7 @@ A neural network evolved to play Z-Day through the frozen agent contract (`src/c
 a background recorder turns each recorded generation into MP4s; play mode loads a committed model
 and plays live. Design: `.dev/features/ai-training/RPG Agent Headless Training & Replay Design.md`.
 
-## Setup
+## Setup / Bootstrap
 
 ```bash
 # Python 3.12 via uv
@@ -31,7 +14,8 @@ uv sync
 uv run playwright install chromium chromium-headless-shell   # see note below on older Linux
 
 # The game, as a record build (has the bridge), from the repo root
-cd .. && npm run build:ai-training-dist
+cd ~/workplace/z-day && npm run build:ai-training-dist
+cp -r dist/. tools/ai-player/game-build/
 ```
 
 Commands start `npx vite preview` on `game-build/` themselves when `game.url` doesn't answer
@@ -40,6 +24,15 @@ Commands start `npx vite preview` on `game-build/` themselves when `game.url` do
 On hosts older than glibc 2.28 (Amazon Linux 2), Playwright's bundled Node won't start; the tool
 then uses the system `node` via `PLAYWRIGHT_NODEJS_PATH`. Export that yourself for the
 `playwright install` step: `PLAYWRIGHT_NODEJS_PATH=$(which node) uv run playwright install …`.
+
+## Usage
+
+```bash
+# Continuous
+cd  ~/workplace/z-day/tools/ai-player && while true; do uv run python -m ai_player train; [ $? -eq 130 ] && break; echo "restarting in 10s"; sleep 10; done
+
+cd ~/workplace/z-day/tools/ai-player && uv run python -m ai_player record
+```
 
 ## Commands
 
@@ -59,9 +52,11 @@ uv run python -m ai_player promote                    # parent → models/latest
 Each generation: the parent unchanged plus 24 mutated copies (generation 0: 25 random networks)
 play fresh games; the best (or the mean of the top 5, `population.selection`) is the next parent.
 
-Fitness = minutes alive (world time) + `w_rooms` × unique rooms + `w_tiles` × unique (room, tile)
+Fitness = minutes alive (world time) + `w_rooms` × unique rooms past the starting one + `w_tiles` × unique (room, tile)
 cells + `w_kills` × enemy kills + `w_items` × first-collected items − `w_idle` × idle minutes (world
-time within 1.5 tiles of one spot, past the first 5 s). An episode ends at death, at `max_ticks` (every tick counts,
+time within 1.5 tiles of one spot, past the first 5 s) − `w_frozen` once if the episode ends frozen
+(a menu left open freezes the world, dodging death and idle time). Changing the `fitness` weights on
+resume resets the run's best-ever fitness and the adaptive-mutation plateau. An episode ends at death, at `max_ticks` (every tick counts,
 paused or not), after `max_frozen_ticks` with the world frozen (an agent sitting in a menu or
 dialog earns nothing more), or after `max_stale_ticks` of world time without a new room (`stuck`). The new-game intro cutscene is skipped with B before the first decision
 (`game.skip_intro`); later dialogs are the agent's to page through.

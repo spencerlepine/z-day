@@ -1,6 +1,6 @@
 """
-fitness — the one reward: minutes alive (world time) plus weighted rooms, tiles, kills and items,
-minus weighted idle minutes.
+fitness — the one reward: minutes alive (world time) plus weighted rooms past the starting one,
+tiles, kills and items, minus weighted idle minutes and a flat penalty for a frozen ending.
 
 `EpisodeStats` is fed every step's observation and events and counts the terms the way the
 design fixes them: survival in world ticks only (menus and dialogs pause it), unique rooms per
@@ -9,7 +9,8 @@ game, every hostile kill the player caused as 1 (dog and enemy-grenade kills exc
 Hiding and running laps in a safe room are what a pure survival score breeds, so two more terms
 push against them: unique (room, tile) cells stepped on, which a lap stops earning after one pass,
 and idle minutes, the world time spent within `IDLE_RADIUS_TILES` of one spot past
-`IDLE_GRACE_TICKS` in a row.
+`IDLE_GRACE_TICKS` in a row. Opening a menu and leaving it open freezes the world, so it dodges
+both death and idle time; the frozen penalty makes that ending score below playing.
 """
 from __future__ import annotations
 
@@ -32,12 +33,14 @@ class FitnessWeights:
     items: float = 0.1
     tiles: float = 0.0
     idle: float = 0.0
+    frozen: float = 0.0
 
     @classmethod
     def from_config(cls, cfg: dict) -> "FitnessWeights":
         return cls(
             rooms=cfg["w_rooms"], kills=cfg["w_kills"], items=cfg["w_items"],
             tiles=cfg.get("w_tiles", 0.0), idle=cfg.get("w_idle", 0.0),
+            frozen=cfg.get("w_frozen", 0.0),
         )
 
 
@@ -107,8 +110,9 @@ class EpisodeStats:
 
     def fitness(self, w: FitnessWeights) -> float:
         return (
-            self.minutes_alive + w.rooms * len(self.rooms) + w.tiles * len(self.tiles)
+            self.minutes_alive + w.rooms * max(0, len(self.rooms) - 1) + w.tiles * len(self.tiles)
             + w.kills * self.kills + w.items * self.items - w.idle * self.idle_minutes
+            - w.frozen * (self.end_reason == "frozen")
         )
 
     def summary(self, w: FitnessWeights) -> dict:

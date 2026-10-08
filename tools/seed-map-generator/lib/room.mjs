@@ -34,7 +34,9 @@ import { finishHoleFloors, placePlateaus, skinPlateaus } from './plateaus.mjs';
 import { placeSunkenWater } from './sunken-water.mjs';
 import { dressPathSheets, roadHeading } from './path-dressing.mjs';
 import { planRail } from './rail.mjs';
+import { paintRunwayMarkings, placeRunwayWreck, planRunway } from './runway.mjs';
 import { districtsFor, placeDistricts, remainingArt } from './districts.mjs';
+import { planStreets } from './streets.mjs';
 
 /** `plan.forestFloor`'s value inside the ring, per `InteriorFloor` (see `createGroundPlan`). */
 // The ground sheets every outdoor chunk lists; any other `Material` is listed only where the chunk draws it.
@@ -58,6 +60,39 @@ const FOREST_FLOOR_RULE ={ [InteriorFloor.BIOME]: 0, [InteriorFloor.GRASS]: -1, 
  * its plain run without its districts.
  */
 export function generateRoom(roomConfig, allRooms, roomIdx, connections, interiorBudget, biome) {
+  // A `place`d chunk (appended to a finished layout, `scatterRoomPositions`) puts the shared `rng()` stream back where it
+  // found it, so the interiors after it roll as they did without it.
+  if (roomConfig.place) {
+    const start = rng.state();
+    const map = generateChunk(roomConfig, allRooms, roomIdx, connections, interiorBudget, biome);
+    rng.restore(start);
+    return map;
+  }
+  // A chunk linked to a `place`d one is generated without that link first, silently, to learn where the chunk leaves the
+  // stream and the interior budget without it; then for real, after which both are put back (as for street lots below).
+  // So appending a chunk re-rolls only the one it hangs off.
+  const appended = connections.filter(([a, b]) => (a === roomIdx || b === roomIdx) && allRooms[a === roomIdx ? b : a].place);
+  if (!appended.length) return generateChunk(roomConfig, allRooms, roomIdx, connections, interiorBudget, biome);
+  const start = rng.state();
+  const plainBudget = { ...interiorBudget };
+  const { log, warn } = console;
+  console.log = console.warn = () => {};
+  try {
+    generateChunk(roomConfig, allRooms, roomIdx, connections.filter((c) => !appended.includes(c)), plainBudget, biome);
+  } finally {
+    console.log = log;
+    console.warn = warn;
+  }
+  const end = rng.state();
+  rng.restore(start);
+  const map = generateChunk(roomConfig, allRooms, roomIdx, connections, interiorBudget, biome);
+  Object.assign(interiorBudget, plainBudget);
+  rng.restore(end);
+  return map;
+}
+
+/** `generateRoom` for every chunk: street lots and districts as below. */
+function generateChunk(roomConfig, allRooms, roomIdx, connections, interiorBudget, biome) {
   const lots = roomConfig.lots ?? areaProfile(roomConfig).structures.lots ?? null;
   if (!lots && !districtsFor(roomConfig).length) return buildRoom(roomConfig, allRooms, roomIdx, connections, interiorBudget, biome, null);
   const start = rng.state();
@@ -108,7 +143,8 @@ function buildRoom(roomConfig, allRooms, roomIdx, connections, interiorBudget, b
   const regional = CONFIG.regionGround[roomConfig.region] ?? null;
   const plan = createGroundPlan(width, height, {
     ...profile.ground,
-    patches: [...(roomConfig.patches ?? []), ...(regional?.patches ?? []), ...(profile.ground.patches ?? CONFIG.groundOverlay.patches)],
+    // `rooms[].regionPatches: false` keeps the region's patches out (the airfield's drained ground: no swamp bog).
+    patches: [...(roomConfig.patches ?? []), ...(roomConfig.regionPatches === false ? [] : regional?.patches ?? []), ...(profile.ground.patches ?? CONFIG.groundOverlay.patches)],
     floors: roomConfig.floors ?? regional?.floors ?? null,
   });
 
@@ -201,7 +237,7 @@ function buildRoom(roomConfig, allRooms, roomIdx, connections, interiorBudget, b
         type: opening.type, x: rect.x, y: rect.y, width: rect.w, height: rect.h,
         destination: o.destId, arrival: { x: o.arrival.x, y: o.arrival.y }, arrivalFacing: INWARD_FACING[o.side],
       });
-      trailPlans.push(planTrail(plan, o, biomeGround, baseLayer, width, height));
+      trailPlans.push(planTrail(plan, o, biomeGround, baseLayer, width, height, profile.ground.trail));
     }
     // After the trails, so their floors are planned before the dressing's ground keeps patches off.
     const dressing = dressOpenings(roomConfig, placed.openings, { baseLayer, objectLayer }, occupancy, zones, biomeGround, plan);
@@ -222,6 +258,14 @@ function buildRoom(roomConfig, allRooms, roomIdx, connections, interiorBudget, b
   // The room's railway, if it has one (`rooms[].rail`): planned like a trail, before anything is built.
   const rail = planRail(roomConfig, plan, occupancy, interior, biomeGround);
   if (rail) console.log(`  ${mapId}: railway — ${rail.cells.length} bed cells, turning at (${rail.turn.x}, ${rail.turn.y}) to the ${rail.turn.toward.join(' and ')}`);
+  // An airfield's runway, taxiway and apron (`rooms[].runway`, lib/runway.mjs): planned the same way, and a path, so the
+  // props that stand beside paths (its edge lights) line it.
+  const runway = planRunway(roomConfig, plan, occupancy, interior, biomeGround);
+  if (runway) {
+    for (const i of runway.cells) plan.path[i] = 1;
+    const { runway: r, apron: a } = runway;
+    console.log(`  ${mapId}: runway — ${r.x1 - r.x0 + 1}x${r.y1 - r.y0 + 1} at (${r.x0}, ${r.y0}), ${a ? `a ${a.x1 - a.x0 + 1}x${a.y1 - a.y0 + 1} apron at (${a.x0}, ${a.y0})` : 'no apron'}`);
+  }
 
   // 3. The water the structural passes have to keep out of. A pre-image, because Layer 2 is now
   // built AFTER them — see `markPlannedWaterOccupied` for why that inversion is necessary and what
@@ -268,6 +312,10 @@ function buildRoom(roomConfig, allRooms, roomIdx, connections, interiorBudget, b
   // draw, for a room with none.
   const districts = withDistricts ? placeDistricts({ mapId, room: roomConfig, width, height, interior, occupancy, plan,
     structureLayer, objectLayer, interactables, idCounter, openings, placedDoors }) : null;
+  // 4b'. A city's street grid (`rooms[].streets`, lib/streets.mjs): the districts' lanes and the trails carried on across
+  // the chunk, before every structure but the districts. Null, and nothing laid, for a room with none.
+  const streets = planStreets(roomConfig, { width, height, interior, plan, occupancy, structureLayer, objectLayer, biomeGround, openings, districts });
+  if (streets) console.log(`  ${mapId}: street grid — ${streets.cells.size} cells`);
 
   // 4c. Plateaus and holes (`CONFIG.plateaus`, `lib/plateaus.mjs`): raised ground with ledges and
   // stairs. Before the other structures — a plateau three levels high needs the most open ground of
@@ -305,6 +353,10 @@ function buildRoom(roomConfig, allRooms, roomIdx, connections, interiorBudget, b
       if (structureLayer[i] === 0 && plan.floor[i] === null && !plan.blocked[i] && biomeGround[i] !== Material.WATER) cells.set(i, material);
     }
     for (const c of roads) cells.set(idx(c.x, c.y, width), plan.floor[idx(c.x, c.y, width)]);
+    // The runway and apron are streets too: the hangars and the terminal front them.
+    for (const i of runway?.cells ?? []) cells.set(i, plan.floor[i]);
+    // And the street grid: the city's blocks front it.
+    for (const i of streets?.cells ?? []) cells.set(i, plan.floor[i]);
     street = { cells, sheets: lots === 'street' ? null : new Set(lots) };
   }
   const buildingDoorCells = placeBuildings(structureLayer, width, height, occupancy, interior, plan,
@@ -396,9 +448,18 @@ function buildRoom(roomConfig, allRooms, roomIdx, connections, interiorBudget, b
     : null;
   if (riverPlugs) console.log(`  ${mapId}: river sealed with ${riverPlugs.placed.length} plug(s) round its ends`);
 
+  // The runway, held free of structures until now, is open ground again for the props (the aircraft) and what follows.
+  for (const i of runway?.cells ?? []) if (!isWaterGid(overlayLayer[i])) occupancy[i] = false;
+  // So is the street grid (its abandoned buses and trucks).
+  for (const i of streets?.cells ?? []) if (!isWaterGid(overlayLayer[i])) occupancy[i] = false;
+
   // 10. Seal off any floor the player cannot reach, so nothing below is placed there.
   const strandedCells = markUnreachableOccupied(structureLayer, overlayLayer, occupancy, width, height, interior);
   if (strandedCells > 0) console.log(`  ${mapId}: ${strandedCells} unreachable floor cells sealed`);
+
+  // 10a. The runway's airliner wreck and paint (lib/runway.mjs), the wreck, thresholds and designators kept clear of the props.
+  const runwayLayers = { width, overlayLayer, decorLayer, objectLayer, structureLayer, occupancy };
+  const runwaySheets = [...placeRunwayWreck(runway, runwayLayers), ...paintRunwayMarkings(runway, runwayLayers)];
 
   // 10b. Man-made props (`CONFIG.props`): against the structures above and beside the paths — after
   // the finished water and the unreachable sweep, which they are held to, and before the containers
@@ -408,6 +469,9 @@ function buildRoom(roomConfig, allRooms, roomIdx, connections, interiorBudget, b
     layers: { baseLayer, underlayLayer, overlayLayer, decorLayer, objectLayer, structureLayer },
     structures: { compounds: compoundRects, buildings: buildingRects, pens, trails: [...trailPlans.map((t) => t.cells), ...(trail ? [[...trail.cells]] : [])], path: plan.path },
   });
+  for (const sheet of runwaySheets) props.sheets.add(sheet);
+  // A styled district fence's pieces and gate arches (`placeFenceRing`: the botanical garden's wrought iron).
+  for (const sheet of districts?.propSheets ?? []) props.sheets.add(sheet);
 
   // 11. Containers, against the walls of the structures above (and a little open ground) — after
   // the finished water and the unreachable sweep, which they are held to, and before the signs, the
@@ -507,8 +571,7 @@ function buildRoom(roomConfig, allRooms, roomIdx, connections, interiorBudget, b
   // list is built so everything after keeps off their hatches and the tiles a player climbs out onto.
   const groundAt = (x, y, material) => inBounds(x, y, width, height) && isMaterialGid(overlayLayer[idx(x, y, width)], material);
   for (const cfg of bunkersFor(roomIdx)) {
-    const bunker = placeBunker(cfg, mapId, spawnX, spawnY, isValidSpawn, interactables, idCounter, difficulty, interiorSpecs.length, groundAt,
-      (x, y) => inBounds(x, y, width, height) && interior.mask[idx(x, y, width)]);
+    const bunker = placeBunker(cfg, mapId, spawnX, spawnY, isValidSpawn, interactables, idCounter, difficulty, interiorSpecs.length, groundAt);
     if (!bunker) continue;
     interactables.push(bunker.entrance);
     interiorSpecs.push(bunker.spec);

@@ -8,6 +8,8 @@ import { randInt, rng } from './rng.mjs';
 import { CARDINAL_OFFSETS, idx, inBounds } from './grid.mjs';
 import { planStructureGround } from './ground-plan.mjs';
 import { buildingSheet, placeFenceEnclosure, placeSheetBuilding, stampWallCompound } from './structures.mjs';
+import { PROP_CATALOGUE, weightedKey } from './biome-objects.mjs';
+import { FencePiece } from './vocabulary.mjs';
 
 /** The `CONFIG.districts` entries hosted by `room` (`districts[*].rooms`), as `[name, spec]`, in config order. */
 export function districtsFor(room) {
@@ -22,8 +24,8 @@ export function districtsFor(room) {
  * Each district takes a `size` rectangle (shrunk 2 at a time, height first, to its minimum where none fits) whose cells and a
  * `MARGIN` ring round them are all free, walkable interior in the region the chunk's ways in reach: so the
  * ring is a walkway round the block, and laying it can cut nothing off. `place: 'edge'` takes one nearest the
- * playable edge. A `walls` district is a wall compound on that rectangle (`stampWallCompound`) with its gates
- * where the lanes run out (`gates`), skinned in its own material; `yard: 'grass'` keeps its courtyard grass
+ * playable edge, `place: 'far'` one farthest from the chunk's ways in. A `walls` district is a wall compound on that
+ * rectangle (`stampWallCompound`) with its gates where the lanes run out (`gates`), skinned in its own material; `yard: 'grass'` keeps its courtyard grass
  * rather than the compound's rolled floor. Its `lane` (`{ material, width }`) is laid on the ground plan and
  * reserved, and its buildings (`CONFIG.buildings.sheets` sheets, `placeSheetBuilding`) go where its `layout`
  * says. A `fence` district is the same on a chain-link ring (`placeFenceRing`) instead of a wall. Afterwards
@@ -35,7 +37,9 @@ export function placeDistricts(ctx) {
   const specs = districtsFor(ctx.room);
   if (!specs.length) return null;
   const out = {
-    compounds: [], buildings: [], sheets: new Set(), doors: [], pens: [], placedPerSheet: {}, openYards: [],
+    compounds: [], buildings: [], sheets: new Set(), propSheets: new Set(), doors: [], pens: [], placedPerSheet: {}, openYards: [],
+    // Each block's rectangle and its lanes' lines (`{ axis, at, width }`), for a city's street grid (lib/streets.mjs).
+    rects: [], streets: [],
     maxInteriors: ctx.room.maxInteriors ?? CONFIG.interiors.maxPerMap,
   };
   const reach = reachedRegion(ctx);
@@ -63,6 +67,12 @@ export function remainingArt(districts, art) {
 
 /** Free tiles kept round a district's rectangle: the walkway round the block, its lanes' run-out, its gates' approach. */
 const MARGIN = 1;
+/** A `place: 'far'` block's least distance, in tiles, from the playable edge (`findRect`). */
+const FAR_EDGE_CLEARANCE = 5;
+/** A styled fence ring's corner pieces (`placeFenceRing`), by its rectangle corner (`t`/`b` + `l`/`r`): named for their two arms. */
+const FENCE_CORNERS = {
+  tl: FencePiece.CORNER_EAST_SOUTH, tr: FencePiece.CORNER_WEST_SOUTH, bl: FencePiece.CORNER_EAST_NORTH, br: FencePiece.CORNER_WEST_NORTH,
+};
 
 function placeDistrict(ctx, name, spec, out, reach, edge) {
   const { width, height, structureLayer, occupancy, plan } = ctx;
@@ -134,7 +144,7 @@ function placeDistrict(ctx, name, spec, out, reach, edge) {
       sideGates.push({ side, cells });
     }
     const shape = spec.fence
-      ? placeFenceRing(ctx, rect, gates, spec.fence)
+      ? placeFenceRing(ctx, rect, gates, spec.fence, sideGates, out)
       : stampWallCompound(structureLayer, width, height, occupancy, plan, rect.x, rect.y, rect.w, rect.h, gates);
     out.compounds.push({ x: rect.x, y: rect.y, width: rect.w, height: rect.h, ...shape, walls: spec.walls, district: name, containerTypes: spec.containerTypes });
     if (spec.yard === 'grass') {
@@ -190,8 +200,9 @@ function placeDistrict(ctx, name, spec, out, reach, edge) {
   // `walk`: the street-lot walk (`planDoorWalk`) from a door down to its lane, for a building fronting one.
   const place = (entry, at, roads = null, walk = null) => {
     const extra = [];
+    // An entry's `models`: its own model weights over the sheet's (the botanical garden's palm house, its bandstand).
     const door = placeSheetBuilding(structureLayer, width, height, occupancy, area, plan, entry.sheet, out.buildings, out.sheets,
-      null, at, null, extra, roads);
+      null, at, null, extra, roads, null, entry.models ?? null);
     if (door === undefined) return false;
     out.sheets.add(entry.sheet);
     out.placedPerSheet[entry.sheet] = (out.placedPerSheet[entry.sheet] ?? 0) + 1;
@@ -236,7 +247,9 @@ function placeDistrict(ctx, name, spec, out, reach, edge) {
       for (let x = Math.min(gx, anchorDoor.x); x <= Math.max(gx + laneWidth - 1, anchorDoor.x); x++) lane.add(idx(x, y, width));
     }
     for (const i of lane) occupancy[i] = true;
+    out.streets.push({ axis: 'v', at: gx, width: laneWidth });
   }
+  for (const row of laneWidth ? rows : []) out.streets.push({ axis: 'h', at: row.laneTop, width: laneWidth });
   for (const entry of queue.filter((e) => !e.gate && !e.anchor)) {
     if (capped(entry.sheet)) continue;
     if (spec.layout === 'rows') {
@@ -295,6 +308,7 @@ function placeDistrict(ctx, name, spec, out, reach, edge) {
     }
   }
 
+  out.rects.push({ ...rect });
   return { rect, count: out.buildings.length - before, bySheet, doors, pens, gates: sideGates.length + (walled && rows.length && laneWidth ? (spec.gates ?? []).filter((s) => s === 'W' || s === 'E').length : 0) };
 }
 
@@ -302,14 +316,42 @@ function placeDistrict(ctx, name, spec, out, reach, edge) {
  * A `fence` district's chain-link ring: the `metal_fence_*` nine-slice (as a pen's, `placeFenceEnclosure`) round
  * the rectangle's edge, open at its `gates`, the whole footprint floored in `fence.floor`. Returns the compound's
  * shape, `{ yard, wall, gaps }`, as `stampWallCompound` does: the fence cells stand in for its wall.
+ *
+ * `fence.style` (a `fences` sheet style, `iron-fence`) rings it in that style's 1x1 `FencePiece`s on `objects`
+ * instead (the botanical garden's wrought iron), and `fence.gate` (object weights) stands an arch prop over each S
+ * gate: its foot one cell west of the gate on the fence row, its posts on the fence row either side of the gate, its
+ * crown over the yard behind. Their sheets join `out.propSheets`, for the chunk's `tilesets`.
  */
-function placeFenceRing(ctx, rect, gates, fence) {
-  const { width, height, occupancy, plan, interactables, mapId, idCounter } = ctx;
+function placeFenceRing(ctx, rect, gates, fence, sideGates = [], out = null) {
+  const { width, height, occupancy, plan, interactables, mapId, idCounter, objectLayer } = ctx;
   const x1 = rect.x + rect.w - 1;
   const y1 = rect.y + rect.h - 1;
   const gaps = new Set(gates);
   const yard = [];
   const wall = [];
+  const propOf = (name) => {
+    const object = PROP_CATALOGUE.find((o) => o.name === name);
+    if (!object) throw new Error(`district fence: no prop "${name}" in CONFIG.props.sheets`);
+    return object;
+  };
+  const stamp = (object, fx, fy) => {
+    for (const c of object.cells) {
+      objectLayer[idx(fx + c.dx, fy + c.dy, width)] = c.gid;
+      occupancy[idx(fx + c.dx, fy + c.dy, width)] = true;
+    }
+    out?.propSheets.add(object.sheet);
+  };
+  // The arches first: their posts take the fence cells beside each S gate.
+  const arched = new Set();
+  for (const { side, cells } of fence.gate ? sideGates : []) {
+    if (side !== 'S') continue;
+    const name = weightedKey(fence.gate, Object.keys(fence.gate), rng());
+    const arch = propOf(name);
+    const fx = cells[0].x - 1;
+    if (arch.w !== cells.length + 2) throw new Error(`district fence: "${name}" is ${arch.w} wide, not its ${cells.length}-cell gate + 2 posts`);
+    stamp(arch, fx, y1);
+    for (const c of arch.cells) if (c.dy === 0) arched.add(idx(fx + c.dx, y1, width));
+  }
   for (let y = rect.y; y <= y1; y++) {
     for (let x = rect.x; x <= x1; x++) {
       const i = idx(x, y, width);
@@ -320,13 +362,37 @@ function placeFenceRing(ctx, rect, gates, fence) {
         continue;
       }
       if (gaps.has(i)) continue;
-      interactables.push({ id: `${mapId}_${String(idCounter[0]++).padStart(3, '0')}`, type: `metal_fence_${v}${h}`, x, y });
       occupancy[i] = true;
       wall.push(i);
+      if (arched.has(i)) continue;
+      if (fence.style) {
+        const piece = v && h ? FENCE_CORNERS[v + h] : v ? FencePiece.HORIZONTAL : FencePiece.VERTICAL;
+        stamp(propOf(`${fence.style}-${piece}`), x, y);
+        continue;
+      }
+      interactables.push({ id: `${mapId}_${String(idCounter[0]++).padStart(3, '0')}`, type: `metal_fence_${v}${h}`, x, y });
     }
   }
   const bounds = { minX: rect.x, minY: rect.y, maxX: x1, maxY: y1 };
   planStructureGround(plan, width, height, bounds, CONFIG.structureGround.apron, () => true, fence.floor, true);
+  // `fence.walk` ({ material, width }): a walk round the outside of the fence, `width` tiles, on every free interior
+  // cell not yet floored — never worn, a path (`plan.path`, so the props that stand beside paths line it), occupied.
+  if (fence.walk) {
+    const { interior, structureLayer } = ctx;
+    const w = fence.walk.width;
+    for (let y = rect.y - w; y <= y1 + w; y++) {
+      for (let x = rect.x - w; x <= x1 + w; x++) {
+        if ((x >= rect.x && x <= x1 && y >= rect.y && y <= y1) || !inBounds(x, y, width, height)) continue;
+        const i = idx(x, y, width);
+        if (!interior.mask[i] || structureLayer[i] !== 0 || occupancy[i] || plan.floor[i] !== null) continue;
+        plan.floor[i] = fence.walk.material;
+        plan.blocked[i] = 0;
+        plan.wearable[i] = 0;
+        plan.path[i] = 1;
+        occupancy[i] = true;
+      }
+    }
+  }
   // The gate mouths never wear to grass (as a wall compound's).
   for (const i of gates) {
     const gx = i % width;
@@ -431,6 +497,8 @@ function spriteHeight(sheets, facing) {
  */
 function findRect(ctx, w, h, place, reach, edge) {
   const { width, height, interior, occupancy, structureLayer } = ctx;
+  const ways = [...(ctx.openings ?? []).map((o) => o.arrival), ...(ctx.placedDoors ?? []).map((d) => ({ x: d.x, y: d.y + 2 }))];
+  if (place === 'far' && !ways.length) ways.push({ x: width / 2, y: height / 2 });
   const W = width + 1;
   const sat = new Int32Array(W * (height + 1));
   for (let y = 0; y < height; y++) {
@@ -450,6 +518,15 @@ function findRect(ctx, w, h, place, reach, edge) {
         score = Infinity;
         for (let k = 0; k < w; k++) score = Math.min(score, edge[idx(x + k, y, width)], edge[idx(x + k, y + h - 1, width)]);
         for (let k = 0; k < h; k++) score = Math.min(score, edge[idx(x, y + k, width)], edge[idx(x + w - 1, y + k, width)]);
+      }
+      // 'far': as far from every way in as the block can stand (WKZD's station, at the top of its road), `FAR_EDGE_CLEARANCE`
+      // tiles off the playable edge, so its floor's apron never runs under the border's trees and boulders.
+      if (place === 'far') {
+        let near = Infinity;
+        for (let k = 0; k < w; k++) near = Math.min(near, edge[idx(x + k, y, width)], edge[idx(x + k, y + h - 1, width)]);
+        for (let k = 0; k < h; k++) near = Math.min(near, edge[idx(x, y + k, width)], edge[idx(x + w - 1, y + k, width)]);
+        if (near < FAR_EDGE_CLEARANCE) continue;
+        score = -Math.round(Math.min(...ways.map((c) => Math.hypot(c.x - (x + w / 2), c.y - (y + h / 2)))));
       }
       fits.push({ x, y, score });
     }

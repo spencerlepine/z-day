@@ -25,7 +25,12 @@ const HOUSE_KINDS = { house: 'houseInteriors', trailer: 'trailerInteriors', cabi
   'specimen-hall': 'labL3Interiors', vivisection: 'labL3Interiors', 'lab-cold-storage': 'labL3Interiors', 'animal-pens': 'labL3Interiors', 'growing-nursery': 'labL3Interiors',
   'barn-loft': 'barnLoftInteriors', 'control-room': 'controlRoomInteriors', 'fire-dorm': 'fireDormInteriors',
   ruin: 'ruinInteriors', basement: 'basementInteriors',
-  'mine-office': 'mineSurfaceInteriors', 'mine-assay': 'mineSurfaceInteriors', 'mine-hoist': 'mineSurfaceInteriors', 'mine-change': 'mineSurfaceInteriors' };
+  'mine-office': 'mineSurfaceInteriors', 'mine-assay': 'mineSurfaceInteriors', 'mine-hoist': 'mineSurfaceInteriors', 'mine-change': 'mineSurfaceInteriors',
+  'airport-terminal': 'airportTerminalInteriors', 'airport-tower': 'airportTowerInteriors', 'airport-tower-cab': 'airportTowerCabInteriors',
+  'airport-hangar': 'airportHangarInteriors', 'airport-shelter': 'airportHangarInteriors', 'airport-gatehouse': 'airportGatehouseInteriors',
+  'botanical-palm-house': 'botanicalPalmHouseInteriors', 'botanical-glasshouse': 'botanicalGlasshouseInteriors', 'botanical-potting-shed': 'botanicalPottingShedInteriors',
+  'city-supermarket': 'citySupermarketInteriors', 'city-office': 'cityOfficeInteriors',
+  'broadcast-transmitter-hall': 'broadcastTransmitterHallInteriors', 'broadcast-studio': 'broadcastStudioInteriors', 'broadcast-generator-shed': 'broadcastGeneratorShedInteriors' };
 
 /** A rolled house's config block (`CONFIG.houseInteriors`, `CONFIG.trailerInteriors`, `CONFIG.cabinInteriors`). */
 export function houseConfig(house) {

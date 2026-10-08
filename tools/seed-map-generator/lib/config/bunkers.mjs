@@ -39,8 +39,7 @@ export const bossPlacementSearchRadius = 12;
 // kind from tools/interior-wall-generator's `DECOR`, kept off the exit door's column and the two
 // beside it.
 //
-// A chunk may list several (an array); each is placed in turn, keeping off the hatches before it. `searchRadius` widens
-// the search past `bossPlacementSearchRadius` (a hatch among a forest path's groves).
+// A chunk may list several (an array); each is placed in turn, keeping off the hatches before it.
 //
 export const bunkerHatchType = 'bunker_hatch';
 
@@ -52,7 +51,7 @@ export const bunkers = {
   // the old mine's boarded-up shaft in the trees (`mine`).
   3: [
     { template: 'veteran-dead', name: 'Hidden Bunker', offsetX: 14, offsetY: -10 },
-    { template: 'survivor-cache', name: 'Dug Cache', offsetX: -18, offsetY: 6, searchRadius: 20 },
+    { template: 'survivor-cache', name: 'Dug Cache', offsetX: -18, offsetY: 6 },
     { template: 'mine', name: 'Old Mine', offsetX: -12, offsetY: -16 },
   ],
   7: [

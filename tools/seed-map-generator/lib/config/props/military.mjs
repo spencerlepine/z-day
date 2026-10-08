@@ -7,9 +7,9 @@ export const MILITARY_FAMILIES = [
     // Khaki and olive sandbag walls (straights, corners, end caps that join into runs): an
     // abandoned army checkpoint's firing positions — a short line, an L or a U whose front faces
     // the road beside it, open at the back. Where the army held the line: the Dead Zone, the eastern
-    // outskirts, the factory edge and the military base (Fort Ridgeway). Rare: one per chunk where it fits.
+    // outskirts, the factory edge, the military base (Fort Ridgeway) and the Guard's ration line (Hollis Old City). Rare: one per chunk where it fits.
     name: 'sandbag-emplacement', sheet: 'military', match: /^sandbag-wall-/,
-    where: { rooms: ['The Dead Zone', 'Outskirts East', 'Factory Grounds', 'Fort Ridgeway'] },
+    where: { rooms: ['The Dead Zone', 'Outskirts East', 'Factory Grounds', 'Fort Ridgeway', 'Hollis County Airport', 'Hollis Old City'] },
     anchors: { [PropAnchor.PATH]: 0.8, [PropAnchor.OPEN]: 0.2 },
     emplacement: {
       style: 'sandbag-wall',
@@ -25,7 +25,7 @@ export const MILITARY_FAMILIES = [
   {
     // A coil or two strung a free tile off the sandbag emplacement, guarding its flanks.
     name: 'concertina-wire-kin', sheet: 'military', match: /^concertina-wire-/,
-    where: { rooms: ['The Dead Zone', 'Outskirts East', 'Factory Grounds', 'Fort Ridgeway'] },
+    where: { rooms: ['The Dead Zone', 'Outskirts East', 'Factory Grounds', 'Fort Ridgeway', 'Hollis County Airport', 'Hollis Old City'] },
     anchors: { [PropAnchor.KIN]: 1 },
     kin: ['sandbag-emplacement'],
     groups: { min: 1, max: 2 }, groupSize: { min: 1, max: 1 }, groupGap: 0,
@@ -36,7 +36,7 @@ export const MILITARY_FAMILIES = [
     // A short east-west run beside the road (never on it; the route check keeps it from closing
     // a way through): runs grow east, so only the east-west and single coils join one.
     name: 'concertina-wire-run', sheet: 'military', match: /^concertina-wire-(horizontal|single)$/,
-    where: { rooms: ['The Dead Zone', 'Outskirts East', 'Factory Grounds', 'Fort Ridgeway'] },
+    where: { rooms: ['The Dead Zone', 'Outskirts East', 'Factory Grounds', 'Fort Ridgeway', 'Hollis County Airport'] },
     anchors: { [PropAnchor.PATH]: 0.8, [PropAnchor.OPEN]: 0.2 },
     groups: { min: 1, max: 2 }, groupSize: { min: 2, max: 3 }, groupGap: 0,
     footings: [Footing.PAVED, Footing.FULL_GRASS, Footing.FULL_DIRT],
@@ -47,7 +47,7 @@ export const MILITARY_FAMILIES = [
     // tan, east-west / north-south; only the hull collides): the army's last stand, left at the
     // checkpoint chunks on open ground or by the road. Very rare: at most one a chunk, most chunks none.
     name: 'army-vehicle', sheet: 'military', match: /^(tank|humvee)-(olive|tan)-static-/,
-    where: { rooms: ['The Dead Zone', 'Outskirts East', 'Factory Grounds', 'Fort Ridgeway'] },
+    where: { rooms: ['The Dead Zone', 'Outskirts East', 'Factory Grounds', 'Fort Ridgeway', 'Hollis County Airport'] },
     anchors: { [PropAnchor.OPEN]: 0.5, [PropAnchor.PATH]: 0.5 },
     groups: { min: 0, max: 1 }, groupSize: { min: 1, max: 1 }, groupGap: 0,
     footings: [Footing.PAVED, Footing.FULL_GRASS, Footing.FULL_DIRT],
@@ -149,7 +149,7 @@ export const MILITARY_FAMILIES = [
     // past under the cabin): overlooking a checkpoint's sandbags, or standing inside a walled
     // compound in the same chunks. Very rare: at most one a chunk, most chunks none.
     name: 'guard-tower', sheet: 'military', match: /^guard-tower-/,
-    where: { rooms: ['The Dead Zone', 'Outskirts East', 'Factory Grounds', 'Fort Ridgeway'] },
+    where: { rooms: ['The Dead Zone', 'Outskirts East', 'Factory Grounds', 'Fort Ridgeway', 'Hollis County Airport'] },
     anchors: { [PropAnchor.KIN]: 0.7, [PropAnchor.COMPOUND]: 0.3 },
     kin: ['sandbag-emplacement'],
     groups: { min: 0, max: 1 }, groupSize: { min: 1, max: 1 }, groupGap: 0,
@@ -174,7 +174,7 @@ export const MILITARY_FAMILIES = [
   {
     // At the abandoned checkpoints by the road: at most one a chunk, most chunks none.
     name: 'boom-gate-checkpoint', sheet: 'barriers', match: /^boom-gate-/,
-    where: { rooms: ['The Dead Zone', 'Outskirts East', 'Factory Grounds', 'Fort Ridgeway'] },
+    where: { rooms: ['The Dead Zone', 'Outskirts East', 'Factory Grounds', 'Fort Ridgeway', 'Hollis County Airport'] },
     anchors: { [PropAnchor.PATH]: 1 },
     orientByPath: { ns: 'horizontal', ew: 'vertical' },
     groups: { min: 0, max: 1 }, groupSize: { min: 1, max: 1 }, groupGap: 0,
@@ -186,7 +186,7 @@ export const MILITARY_FAMILIES = [
     // the canvas footprint collides): the checkpoint's billet, pitched by its sandbags, else
     // on open ground in the same chunks. Rare: at most one a chunk.
     name: 'army-tent', sheet: 'military', match: /^army-tent-/,
-    where: { rooms: ['The Dead Zone', 'Outskirts East', 'Factory Grounds', 'Fort Ridgeway'] },
+    where: { rooms: ['The Dead Zone', 'Outskirts East', 'Factory Grounds', 'Fort Ridgeway', 'Hollis County Airport'] },
     anchors: { [PropAnchor.KIN]: 0.6, [PropAnchor.OPEN]: 0.4 },
     kin: ['sandbag-emplacement'],
     groups: { min: 0, max: 1 }, groupSize: { min: 1, max: 1 }, groupGap: 0,
@@ -198,7 +198,7 @@ export const MILITARY_FAMILIES = [
     // with the lens smashed): sweeping the road from beside the checkpoint's sandbags, else
     // inside a walled compound in the same chunks. Rare: at most one a chunk.
     name: 'searchlight', sheet: 'military', match: /^searchlight-/,
-    where: { rooms: ['The Dead Zone', 'Outskirts East', 'Factory Grounds', 'Fort Ridgeway'] },
+    where: { rooms: ['The Dead Zone', 'Outskirts East', 'Factory Grounds', 'Fort Ridgeway', 'Hollis County Airport'] },
     anchors: { [PropAnchor.KIN]: 0.7, [PropAnchor.COMPOUND]: 0.3 },
     kin: ['sandbag-emplacement'],
     groups: { min: 0, max: 1 }, groupSize: { min: 1, max: 1 }, groupGap: 0,
@@ -211,7 +211,7 @@ export const MILITARY_FAMILIES = [
     // Posted beside the checkpoint's sandbags, by the road or inside a walled compound in the
     // same chunks. Sparse: at most one a chunk.
     name: 'warning-sign-checkpoint', sheet: 'military', match: /^warning-sign-/,
-    where: { rooms: ['The Dead Zone', 'Outskirts East', 'Factory Grounds', 'Fort Ridgeway'] },
+    where: { rooms: ['The Dead Zone', 'Outskirts East', 'Factory Grounds', 'Fort Ridgeway', 'Hollis County Airport'] },
     anchors: { [PropAnchor.KIN]: 0.5, [PropAnchor.PATH]: 0.3, [PropAnchor.COMPOUND]: 0.2 },
     kin: ['sandbag-emplacement'],
     groups: { min: 0, max: 1 }, groupSize: { min: 1, max: 1 }, groupGap: 0,

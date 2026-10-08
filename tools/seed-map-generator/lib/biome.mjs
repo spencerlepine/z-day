@@ -185,12 +185,16 @@ export function cellHash(x, y, salt) {
  */
 function planBiome(placedRooms) {
   const { margin, lakes: lakeCfg, rivers: riverCfg, forests: forestCfg } = CONFIG.biome;
-  const bounds = {
-    minX: Math.min(...placedRooms.map((r) => r.globalX)) - margin,
-    minY: Math.min(...placedRooms.map((r) => r.globalY)) - margin,
-    maxX: Math.max(...placedRooms.map((r) => r.globalX + r.width)) + margin,
-    maxY: Math.max(...placedRooms.map((r) => r.globalY + r.height)) + margin,
-  };
+  const boundsOf = (rooms) => ({
+    minX: Math.min(...rooms.map((r) => r.globalX)) - margin,
+    minY: Math.min(...rooms.map((r) => r.globalY)) - margin,
+    maxX: Math.max(...rooms.map((r) => r.globalX + r.width)) + margin,
+    maxY: Math.max(...rooms.map((r) => r.globalY + r.height)) + margin,
+  });
+  // The terrain covers every chunk; the lakes, rivers and forests are drawn over the layout's own (`rooms[].place`d chunks
+  // appended to it left out), so appending one moves none of them.
+  const terrain = boundsOf(placedRooms);
+  const bounds = boundsOf(placedRooms.filter((r) => !r.place));
   const ringRadius = (r) => borderReach(r);
   const anywhere = () => ({ x: randFloat(bounds.minX, bounds.maxX), y: randFloat(bounds.minY, bounds.maxY) });
 
@@ -264,7 +268,7 @@ function planBiome(placedRooms) {
   // Not drawn from `rng()`: which region's flora grows on a tile is its nearest chunk's (`regionAt`).
   const regionSeeds = placedRooms.map((r) => ({ x: r.centerX, y: r.centerY, region: r.region }));
 
-  return { bounds, lakes, rivers, forests, deserts, treeSalt, regionSeeds };
+  return { bounds: terrain, lakes, rivers, forests, deserts, treeSalt, regionSeeds };
 }
 
 function isLakeWater(lake, x, y) {

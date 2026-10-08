@@ -537,7 +537,8 @@ export function placeBuildings(structureLayer, width, height, occupancy, interio
     if (b >= landmarks.length && sheet !== TEMPLATE_ART && capped(sheet)) sheet = weightedKey(art, Object.keys(art).filter((k) => !capped(k)), rng()) ?? TEMPLATE_ART;
     if (sheet !== TEMPLATE_ART) {
       const companionDoors = [];
-      const front = Boolean(street) && b >= landmarks.length && (!street.sheets || street.sheets.has(sheet));
+      // A landmark fronts a street only when its sheet is listed by name (`rooms[].lots`: the airfield's hangars).
+      const front = Boolean(street) && (b >= landmarks.length ? !street.sheets || street.sheets.has(sheet) : Boolean(street.sheets?.has(sheet)));
       const door = placeSheetBuilding(structureLayer, width, height, occupancy, interior, plan, sheet, placedRects, sheets, null, lots[b], shore, companionDoors, roads,
         street && { cells: street.cells, front }, landmark?.models);
       if (door !== undefined) { sheets.add(sheet); placedPerSheet[sheet] = (placedPerSheet[sheet] ?? 0) + 1; }
@@ -677,7 +678,7 @@ export function buildingSheet(name) {
 export function placeSheetBuilding(structureLayer, width, height, occupancy, interior, plan, sheetName, placedRects, sheets, near = null, at = null, shore = null, doors = null, roads = null, street = null, modelWeights = null) {
   // A district's block (`lib/districts.mjs`) stands its buildings closer: its sub-interior names the spacing.
   const spacing = interior.spacing ?? CONFIG.buildings.spacing;
-  const { models: sheetModels, facings, heights, conditions, companions, anchor, layers } = CONFIG.buildings.sheets[sheetName];
+  const { models: sheetModels, facings, heights, conditions, companions, anchor: sheetAnchor, anchors, layers, facades } = CONFIG.buildings.sheets[sheetName];
   // `modelWeights`: a `{ sheet, models }` landmark's own (`rooms[].landmarks`).
   const models = modelWeights ?? sheetModels;
   const sheet = buildingSheet(sheetName);
@@ -695,6 +696,10 @@ export function placeSheetBuilding(structureLayer, width, height, occupancy, int
   }
   const object = variant(name);
   if (!object) throw new Error(`${sheetName}: no variant "${name}" (CONFIG.buildings.sheets)`);
+  // `anchors` (model -> anchor): one model of the sheet anchored apart from the rest (the airfield's gatehouse by the way in).
+  const anchor = anchors?.[model] ?? sheetAnchor;
+  // `facades` (model names): that model's door is art only, kept as its tile (the city bank's, over solid portico steps).
+  const enterable = object.door && object.entry !== 'facade' && !facades?.includes(model);
 
   const { tileWidth: tw, tileHeight: th } = sheet;
   const { x: w, y: h } = object.size;
@@ -717,7 +722,7 @@ export function placeSheetBuilding(structureLayer, width, height, occupancy, int
   if (roadside?.length) spots = roadside;
   const streetside = street?.front && !anchor && !at && !near
     ? streetSpots(structureLayer, width, height, occupancy, interior, street.cells, w, h, foot, spacing,
-      object.door && object.entry !== 'facade' ? object.door.cell[0] : null) : null;
+      enterable ? object.door.cell[0] : null) : null;
   if (streetside?.length) spots = streetside;
 
   for (let attempt = 0; attempt < (at || spots ? 1 : 60); attempt++) {
@@ -737,8 +742,7 @@ export function placeSheetBuilding(structureLayer, width, height, occupancy, int
     }
     if (!fits && !spots) continue;
 
-    const doorAt = object.door && object.entry !== 'facade'
-      ? { x: bx + object.door.cell[0], y: by + object.door.cell[1] } : null;
+    const doorAt = enterable ? { x: bx + object.door.cell[0], y: by + object.door.cell[1] } : null;
     let sealGid = 0;
     for (const c of cells) {
       const x = bx + c.cx;
@@ -774,7 +778,7 @@ export function placeSheetBuilding(structureLayer, width, height, occupancy, int
     placedRects.push({ x: bx + foot.x0, y: by + foot.y0, side: foot.x1 - foot.x0, depth: foot.y1 - foot.y0, sheet: sheetName, ...(streetside?.length ? { street: true } : {}) });
     if (!doorAt) return null;
     const { closed, open, highlight } = object.door.frames;
-    const { interiorKind: sheetKind, interiorKinds, heightKinds, interiorNetwork: sheetNetwork, interiorNetworks } = CONFIG.buildings.sheets[sheetName];
+    const { interiorKind: sheetKind, interiorKinds, heightKinds, interiorNetwork: sheetNetwork, interiorNetworks, interiorNames } = CONFIG.buildings.sheets[sheetName];
     // `heightKinds` (storeys -> house kind): a two-storey home's door leads into the two-story house.
     const interiorKind = interiorKinds?.[model] ?? heightKinds?.[/-h(\d+)-/.exec(name)?.[1]] ?? sheetKind;
     // `interiorNetworks` (model -> { network, exitType, shared }): that model's door straight into a network level (the
@@ -782,7 +786,9 @@ export function placeSheetBuilding(structureLayer, width, height, occupancy, int
     const net = interiorNetworks?.[model];
     const interiorNetwork = net?.network ?? sheetNetwork;
     return { ...doorAt, sealGid, sheet: sheetName, sprites: { intact: closed, damaged: open, highlight }, ...(interiorKind && !net ? { interiorKind } : {}), ...(interiorNetwork ? { interiorNetwork } : {}),
-      ...(net?.exitType ? { interiorExit: net.exitType } : {}), ...(net?.shared ? { interiorShared: net.shared } : {}), ...(net?.name ? { interiorName: net.name } : {}), ...(walk ? { walk } : {}) };
+      ...(net?.exitType ? { interiorExit: net.exitType } : {}), ...(net?.shared ? { interiorShared: net.shared } : {}),
+      // `interiorNames` (model -> name): that model's interior is named for it (the botanical garden's palm house).
+      ...(net?.name ?? interiorNames?.[model] ? { interiorName: net?.name ?? interiorNames[model] } : {}), ...(walk ? { walk } : {}) };
   }
   return undefined;
 }

@@ -122,7 +122,7 @@ def test_fitness_counts_world_time_unique_rooms_kills_and_first_items():
     assert s.minutes_alive == 1.0
     assert len(s.rooms) == 2 and s.kills == 2 and s.items == 3
     w = FitnessWeights(rooms=1.0, kills=0.25, items=0.1)
-    assert s.fitness(w) == pytest.approx(1.0 + 2 + 0.5 + 0.3)
+    assert s.fitness(w) == pytest.approx(1.0 + 1 + 0.5 + 0.3)
     assert s.ticks == 4000
 
 
@@ -145,6 +145,15 @@ def test_fitness_idle_counts_world_time_in_one_spot_past_the_grace():
     assert s.idle_minutes == 1.0
     w = FitnessWeights(rooms=0, idle=2.0)
     assert s.fitness(w) == pytest.approx(s.minutes_alive - 2.0)
+
+
+def test_fitness_frozen_ending_pays_the_flat_penalty():
+    s = EpisodeStats(tick_rate=60)
+    s.update(obs_at(0), [event("room_entered", room_id="a", first_visit=True)])
+    w = FitnessWeights(rooms=5.0, frozen=5.0)
+    assert s.fitness(w) == 0
+    s.end_reason = "frozen"
+    assert s.fitness(w) == -5.0
 
 
 def test_fitness_tiles_count_once_per_room():
@@ -230,3 +239,15 @@ def test_agent_previous_action_is_the_governed_one():
     frame = agent.act(OBS, EVENTS)
     assert frame == {"dpad": "none", "pressed": []}
     assert enc.prev_action == (0, 0)
+
+
+def test_adaptive_mutation_steps_and_catastrophe():
+    from ai_player.train.evolve import _adapt
+    pop = {"size": 25, "mutation_sigma": 0.02,
+           "adaptive": {"enabled": True, "patience": 20, "sigma_factor": 1.5, "sigma_max": 0.04, "catastrophe_fraction": 0.9}}
+    assert _adapt(pop, 19) == (0.02, 0)
+    assert _adapt(pop, 20) == pytest.approx((0.03, 22))
+    assert _adapt(pop, 21) == pytest.approx((0.03, 0))
+    assert _adapt(pop, 60) == pytest.approx((0.04, 22))
+    assert _adapt({**pop, "adaptive": {**pop["adaptive"], "enabled": False}}, 60) == (0.02, 0)
+    assert _adapt({k: v for k, v in pop.items() if k != "adaptive"}, 60) == (0.02, 0)

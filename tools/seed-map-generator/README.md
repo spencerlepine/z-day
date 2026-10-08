@@ -9,7 +9,7 @@ runtime — the game only ever reads the committed JSON these scripts produce.
 # Install dependencies (pngjs, for the minimap)
 npm install
 
-# Generate the 10 overworld maps (deletes the old generated map files first)
+# Generate the 17 overworld maps and their rooms (deletes the old generated map files first)
 node generate-maps.mjs
 
 # Check the ground invariants, reachability, and that the player can't leave the map
@@ -29,6 +29,25 @@ Output is **deterministic** — `CONFIG.seed` in `lib/config.mjs` is a fixed num
 and re-running produces byte-identical JSON. Every `rng()` call feeds one stream, so
 adding, removing or reordering calls changes all downstream output; a diff touching
 maps you didn't mean to change usually means an rng call moved.
+
+## Caching
+
+`npm run release` (and so `npm run build:maps`) goes through `cache/run-cached.mjs`, which skips the whole
+generate + minimap step when nothing it depends on has changed.
+
+- **Inputs are discovered, not listed.** Both scripts run under `cache/track.mjs` (`node --import`), which records
+  every file read (`readFileSync`, `existsSync`, `statSync`, `fs.promises.readFile`), every directory listed (the sorted
+  listing, so an added or removed sheet counts), every module loaded (so new `lib/` files and their `package.json`s
+  count) and every file written (the outputs). A new `readFileSync` from a new folder, or a new `.mjs` import, is
+  picked up with no edits here.
+- **Manifest:** `.cache/manifest.json` (gitignored) holds sha256 hashes of every input file, directory listing and
+  output, plus the Node version and the commands run. It is written only after both scripts succeed.
+- **Skip** only if every input hash, listing and output hash matches, every output exists, and the Node version and
+  commands match. Otherwise it regenerates and logs the first thing that changed.
+- **Force a regen:** `MAPGEN_NO_CACHE=1 npm run release`, `MAPGEN_NO_CACHE=1`, or delete `.cache/`.
+  `npm run release:uncached` runs the scripts with no tracking.
+- **Never needs updating** when generator code, config or assets are added. Per-chunk caching is deliberately not done:
+  every chunk draws from one shared `rng()` stream.
 
 ## Where the code lives
 
@@ -67,6 +86,8 @@ scripts); everything else is in `lib/`, one module per phase, imported in a one-
 | `lib/furniture.mjs` | indoor furniture sets (`CONFIG.furnitureSets`, `placeZoneFurniture`): `house-furniture` / `trailer-furniture` / `cabin-furniture` / `motel-furniture` / `station-furniture` / `garage-props` / `retail-props` / `diner-props` / `dock-props` / `church-props` / `police-props` / `comms-props` / `utility-props` / `factory-props` pieces per named zone on `objects` (a piece's `sheet` overrides the set's) — against the back, a side or the south wall, beside, in front of or at the foot of another piece, or free-standing, optionally kept off or centred on the front door's column (`doorColumn`) — the skin swapping in ransacked variants; never strands floor or a doorway |
 | `lib/plateaus.mjs` | raised ground and holes: level maps (1–3 levels per area type, holes with dirt floors), vertical cliffs (`growCliff`: 2–3 rows with the rock bump at the foot, on the ground, on a slope hill or with a terrace on top), ledge pieces by key from `tools/ledge-tile-generator/ledges.keys.json` (cliff keys near a cliff), and a stair per step — a south stair takes a whole cliff face; stone, dirt or log, or a weighted roll of them per plateau (`CONFIG.plateaus`, `cliffs` and `stairStyle` per area type); each plateau's ground (`ground`: grass, or a patch of rock, gravel, dirt, dead grass, bog, snow or ash planned under it, drawn in that ledge material; `overgrownChance`; `rooms[].plateaus` per chunk), and `skinPlateaus` redraws pieces on forest floor or desert sand in their material |
 | `lib/sunken-water.mjs` | sunken water: a chunk's ponds of `minCells`+ drawn below the ground behind a half-height bank or a 2-3 row cliff (`CONFIG.sunkenWater`, `kinds` per area type), every cell the full water tile and the bank pieces by key from `tools/ledge-tile-generator/water-ledges.keys.json`; a pond that can't be drawn (shape, mixed shore, crowded, a key the sheet lacks) stays flat, as do the world's lakes and rivers and swamp water |
+| `lib/runway.mjs` | an airfield's runway, taxiway and apron (`rooms[].runway`, `CONFIG.runway`): planned like the rail bed, fronted by street-lot buildings, its airliner wreck and `airfield-decals` paint (thresholds, 09 / 27, centreline, stands) laid before the props |
+| `lib/streets.mjs` | a city's street grid (`rooms[].streets`, `CONFIG.streets`): straight paved roads through its districts' lanes and its trails, then every `spacing` tiles, cut short of structures, blocks, water and other floors; laid after the districts, a street for the street lots, open ground for the props once the buildings are down. With `access: true` no grid: one road from each opening's trail round to a district gate's lane (the cheapest straight-legged route of a `width`-square brush; WKZD's hill road) |
 | `lib/room.mjs` | `generateRoom`, center variants, biome object placement, boss |
 
 ## The layered ground system (V2)
@@ -436,6 +457,9 @@ the `buildings-ranger` sheet's `ranger-station` (`CONFIG.rangerInteriors`: offic
 the `buildings-shanties` sheet's `shanty` (`CONFIG.shantyInteriors`: one cramped dirt-floor room).
 A chunk's `rooms[].interiorKinds` (sheet -> kind) overrides it there: Southern Fields' homes lead into a
 `farmhouse` (`CONFIG.farmhouseInteriors` — the house floorplans with farm floor / wall / furniture sets).
+A sheet's `interiorNames` (model -> name) names that model's interior (`Hollis Conservatory Gardens — Palm House`)
+instead of `Interior N`. A sheet's `facades` (model names) keep those models' doors as art: no door cell, no interior
+(the city bank, whose portico steps under the door are solid in every variant).
 Each building door gets its own interior (`NNN-001_room`, `NNN-002_room`, …) up to `CONFIG.interiors.maxPerMap`
 (5; a chunk's `rooms[].maxInteriors` overrides it) and the world-wide `maxTotal`; the rest are sealed. Every
 door without an explicit kind rolls its own (`rollHouseKind`), never a second of a `CONFIG.interiors.uniquePerMap`
@@ -607,12 +631,17 @@ them like the chunk's own.
 | `military-base` | Outskirts East, The Dead Zone | 22-30 x 16-26, concrete wall (heavy damage), gate S, the compound's floored yard | guard shack inside the gate, then yard rows of motor pool, barracks, Quonsets, radio shack, bunkers |
 | `army-post` | Fort Ridgeway | 26-36 x 18-28, concrete wall (heavy damage), gates W + E + S | the military base: guard shack inside the S gate, 2 rows facing a paved parade road out the W + E gates — HQ and mess hall (barracks with an entry `interiorKind`: `command` / `mess-hall`), barracks, motor pool, Quonsets, radio shack, blast bunker (armory), pillbox |
 | `downtown` | Warehouse District | 38-46 x 17, open | a 3-wide paved main street: police, fire station, clinic, gun shop, diner and storefronts facing it from the north, storefront facades (N facing) across it |
+| `botanical-garden` | Hollis Conservatory Gardens | 34-40 x 24-28, wrought-iron fence (`fence.style`), gates S (under the entrance arch, `fence.gate`) + E, grass yard, a gravel walk round the railings (`fence.walk`) | the palm house across the back, the gravel walk up to its door from the S gate, the curvilinear range, the bandstand and maybe the potting shed (per-entry `models`); `district: 'botanical-garden'` prop families fill the lawn (fountain court, beds, hedges, topiary, arbors) |
 | `junkyard` | Industrial Zone | 20-26 x 14-18, chain-link fence (`fence`), gate S, gravel yard | the scrap shanty office across the back, a gravel drive up from the gate, a shed; `district: 'junkyard'` prop families fill the yard (aisles of crushed car stacks, scrap, tires, burnt wrecks, drums, a burn barrel, oil stains) and its crates run to toolboxes / metal boxes (`containerTypes`) |
+| `city-avenue` | Hollis Old City | 50-58 x 27, open | a 3-wide paved avenue: two walk-ups, the corner shop, the bank (facade), the office stub, maybe the parking garage and a shelled or standing walk-up facing it from the north (per-entry `models`), 3-4 N-facing facades (walk-ups, the garage, the office) across it; the city's street grid carries the avenue on across the chunk |
+| `broadcast-station` | WKZD Radio Hill | 36-40 x 26-30, chain-link fence, gate S, gravel yard, `place: 'far'` (farthest from the ways in, 5+ tiles off the playable edge) | the transmitter hall across the back (its 9x13 sprite's crown rows against the north fence, where no prop could stand anyway), the studio wing, the generator shed and the helix house (a facade) round the yard (per-entry `models`); `district: 'broadcast-station'` prop families fill it (guyed mast, giant tower, uplink dish, antennas, cabinets, ice bridge, transformers, drums, small masts) |
+| `city-market` | Hollis Old City | 26-32 x 22-26, chain-link fence, gates S + W, paved (asphalt) lot | Hollis Food King across the back, the paved drive up to its doors from the S gate; `district: 'city-market'` prop families fill the lot (cart corrals, cart trains, loose carts, the fallen sign letters, the Guard's barricades) |
 
 - **The rectangle** is rolled from `size` and shrunk 2 at a time (height first) to its minimum until one fits:
   it and a 1-tile ring round it all free interior (unoccupied, no structure) in the region the chunk's ways in
   reach. That ring is a walkway round the block, so laying it can never cut off anything outside; `place: 'edge'`
-  takes one of those nearest the playable edge. None fitting skips the district with a log line (The Dead Zone's
+  takes one of those nearest the playable edge, `place: 'far'` one farthest from the chunk's ways in (openings' arrivals, wall
+  doors) and at least 5 tiles off the playable edge. None fitting skips the district with a log line (The Dead Zone's
   river usually leaves no room for the base).
 - **Walls**: a district with `walls` is a wall compound on the rectangle (`stampWallCompound` with fixed `gates`
   instead of rolled ones and no corner cut), skinned in its own material (`compound.walls`, which
@@ -621,6 +650,12 @@ them like the chunk's own.
   `metal_fence_*` interactables round the rectangle, open at its `gates`, the footprint floored in `floor`), recorded
   as a compound whose `wall` is the fence cells — so the props' `COMPOUND` anchor and the compound crates line it.
   Its free yard is handed back after the pens (`openYards`), for the props (`district` families keep to it) and crates.
+  `fence.style` (a `fences` sheet style, `iron-fence`) draws the ring in that style's 1x1 `FencePiece`s on `objects` instead
+  of the chain-link interactables; `fence.gate` (prop weights) stands an arch prop over each S gate (its posts on the fence row
+  either side, `gateWidth` 2 + 2 posts wide); `fence.walk` (`{ material, width }`) floors a path (`plan.path`, occupied) round
+  the outside of the ring; `fence.floor: null` leaves the footprint unfloored. Their sheets join the chunk's `tilesets`
+  (`propSheets`). A tile-flood playable mask treats the arch's middle tiles as solid (each tile lists the posts' boxes), so a
+  garden with an arch needs a second, plain gate (the botanical garden's E service gate).
 - **Lanes** (`lane: { material, width }`) are reserved before any building and floored on the plan (`plan.path`
   too, so path props line them); a gate's approach, inside and out, is reserved likewise.
 - **Buildings** are `CONFIG.buildings.sheets` sheets placed with `placeSheetBuilding` against a sub-interior (the
@@ -629,7 +664,8 @@ them like the chunk's own.
   (`back` entries: N facings across the lane); a yard with no lane opens its next row below the tallest building of
   the last. `cluster`: the `anchor` across the back of the yard (the lane is then laid up to its door), the rest
   anywhere in the yard. A `gate` entry (the guard shack) stands by the gate's approach first (`anchor: 'opening'`).
-  An entry's `interiorKind` sends its door into that house kind instead of the sheet's (the base's HQ barracks).
+  An entry's `interiorKind` sends its door into that house kind instead of the sheet's (the base's HQ barracks); its
+  `models` are its own model weights over the sheet's (the botanical garden's palm house, its bandstand).
   Sheets a district fills to `perChunk` are dropped from the room's `art` (`remainingArt`), so there is one church.
 - **After**: the block is occupied (all but the strip inside its wall, which the containers line) and its unfloored
   ground blocked, so none of the chunk's structures, patches or painted paths (street lots' roads) run into it.
@@ -849,6 +885,20 @@ and a new one is a new profile:
 | 010 The Dead Zone | RIVER | a swamp crossed by a river |
 | 011 Fort Ridgeway | FIELD | the military base before the lab: the `army-post` district, military `art`, shelled concrete / gravel patches |
 | 012 Haunted Graveyard | GRAVEYARD | Residential South's planted border and trees, no compounds / pens / signs / template buildings: gravel paths, the haunted church (`landmarks`) and a few headstones |
+| 013 Vesper Mine | MINES | the mine's surface plant: forest-floor earth under dirt / gravel / rock patches, 6-7 cliffed plateaus, a railway, `buildings-mines` only (the headframe and the magazine as `{ sheet, models }` `landmarks`), the `mine-yard-*` prop families (props/mines.mjs); its portals, collar and hatch are `bunkers` 12, its levels the `mines-*` networks (config/mines.mjs) |
+| 015 Hollis Conservatory Gardens | BOTANICAL | the botanical garden north of Residential South (its one link): lawns, dead-grass verges, small dug-over dirt beds, gravel-path walks, the town's oak / prunus border with hedge `wall` runs; the iron-fenced `botanical-garden` district (palm house, curvilinear range, bandstand, potting shed; `buildings-botanical` into the `botanical-*` house kinds, config/interiors/botanical.mjs), the ticket kiosk by the way in (a `landmark`, `anchors`), long greenhouses out in the grounds (`art`), the `botanical-*` prop families (props/botanical.mjs) |
+| 014 Hollis County Airport | AIRFIELD | the airport and military airfield south of Fort Ridgeway (its one link): grass and dead-grass verges, no plateaus, `regionPatches: false` (no swamp bog), the asphalt runway / taxiway / apron (`rooms[].runway`, lib/runway.mjs) the terminal, tower and hangars front as street lots (a landmark fronts one when `lots` names its sheet), the MP gatehouse by the north trail (`buildings-airfield` `anchors`: per-model anchor), `buildings-airport` / `-airfield` into the `airport-*` house kinds (config/interiors/airport.mjs), the `airfield-*` prop families (props/airport.mjs) |
+| 016 Hollis Old City | CITY | the abandoned city north of the Warehouse District (downtown's main street; its one link): concrete lots, dead-grass verges and ash under a street grid of paved roads (`rooms[].streets`, lib/streets.mjs; the trail in is paved, `ground.trail`), the town's border with concrete wall, junk and barrier runs; the `city-avenue` and `city-market` districts (walk-ups, corner shop, bank, office stub, parking garage; Hollis Food King in its fenced lot), more `buildings-city-blocks`, storefronts and shelled ruins on street lots (`art`, `lots`), the supermarket into `city-supermarket`, the office stub into `city-office` (config/interiors/city.mjs), the `city-*` prop families (props/city.mjs) and the town's street furniture (`AreaType.CITY` in those families' `areas`) |
+| 017 WKZD Radio Hill | BROADCAST | the radio station on a hill on the world's east edge, east of Factory Grounds (its one link): dead grass, bare rock and dirt under 2-3 cliffed outcrops (`plateaus.areas`), a conifer border with boulder runs; the fenced `broadcast-station` district (`buildings-broadcast` into the `broadcast-*` house kinds, config/interiors/broadcast.mjs), the gravel road up from the trail to its gate (`rooms[].streets.access`), relay towers / poles along it and wrecked masts on the slopes (props/broadcast.mjs) |
+
+**Appending a chunk** (`rooms[].place`, `{ x, y }` world tiles): a chunk added to a finished world is pinned there instead of
+sampled — its size rolled with the shared `rng()` stream put back, left out of compaction — and the lakes, rivers and forests
+are drawn over the layout without it (the terrain still covers it). Its chunk and its rooms put the stream back as they
+found it, and the chunk it links to is generated first without that link, silently, to learn where the stream would have
+been (as street lots are). Keep it more than `connections.maxLoopGap` tiles from every chunk (no loop roll is drawn for it)
+and every other map stays byte-identical; only the chunk it hangs off re-rolls. Vesper Mine is placed so, and Hollis County
+Airport, Hollis Conservatory Gardens, Hollis Old City and WKZD Radio Hill (each its own `rooms[].chunkSize`, rolled with the stream put back like
+its size).
 
 **Groves** (`lib/area-content.mjs`) are the forest types' dense, uncrossable stands INSIDE the ring.
 The biome's own objects can't be that — inside a ring each footprint keeps a ring of walkable floor,
@@ -955,7 +1005,8 @@ things about whether a map is *playable*:
   `max` (and one at least where `min` asks), clusters inside the ring (`chunkInterior`) only where it
   grows groves, a forest path's walkable area a narrow trail (no 7×7-open ground outside its clearing,
   bar 1%), a desert's floor 85%+ sand, and a river's course water off its ford, with the flood from the
-  spawn on one bank when the ford is blocked and on both when it is open.
+  spawn on one bank when the ford is blocked and on both when it is open. A pen is one 6-tile-max piece of
+  chain-link with all four corners; a fenced district's ring (and the pieces its gates cut it into) is not one.
 - **Plateaus** — read back from the `ledges` gids: every plateau has a stair, every stair faces south,
   east or west with the top behind it and clear ground in front, and (pixel flood, real colliders)
   per stair: with every stair blocked its landing and its approach never meet, and with the stairs open the approach reaches the landing.
@@ -967,3 +1018,8 @@ things about whether a map is *playable*:
 - **The way back** — for every transition A → B on every map, rooms included: from where the player
   lands in B, the 14×10 pixel flood reaches a door back to A without passing a keyed door (no key is
   placed in the world, so every keyed door is shut). And no link between two chunks needs a key.
+  This flood (and the containers' one) tests a tile's collider boxes as the game does
+  (`MapSystem.getCollidersInRect`): only against a player box touching that tile's cell. A sheet building's roof tiles
+  carry its whole footprint as their box, so a flood marking every box everywhere shut each building door whose
+  footprint takes in the door's row (the door cell is empty, but the roof rows' boxes overhang it); the game never
+  tests a roof tile that far from the player.

@@ -1,8 +1,8 @@
 ## Play-Testing bugs
 
+- door hitboxes larger, so i don't have to perfectly line up
+- gray outline shader for doors when we're close
 - Bullets cannot penetrate bushes? need class of hitbox, like mob_collider vs projectile_collider class?
--Check the map previews as it builds new areas
--Map generation caching? If nothing changed in a chunk/room, don't recalculate it? The build is starting to take a while!! Update map gen tool with caching, Run it once to seed it, then run second build and verify it's faster because of the cache
 - Split up "wall" decal art into a new tool? Decouple it, stop manually drawing it on ALL wall pieces at build time. We can add simple in-game logic for static layering - wall (Bg), decal (fg)
 - Need to create north-facing door openings - it doesn't show a literal door, but it's light or a hallway enough gap that it's obivous we can walk through. Like the haunted house entrance for example, a south facing door, leading to a south facing door.. hmm..
 - Turret turn speed (based on weapon metadata, some are slower!!!)
@@ -580,16 +580,6 @@ If you need human approval, use the built-in question tool: render short title s
 - **Needs design doc:** yes
 - **Open questions:** Chunk grid size; how existing 12 chunks map onto the route.
 
-### Add shipping port area [STATUS: TODO-HUMAN-REVIEW-PREVIEWS]
-- **Description:** A city port map area along the water (ocean border): lots of shipping containers, fences, waterfront, warehouses. Container art and forklifts already exist, but the area still needs new warehouse buildings and big garages built out, plus indoor rooms with conveyor belts etc. We're expanding the whole map size as new areas are added; don't worry about placement or progression yet, just spawn it somewhere. Append new rooms to the end of the rooms list so chunk indices (bosses, cutscenes, bunkers) stay stable. Building art ships without mockup approval. Needs a 1-page design doc first: buildings, props, enemies, boss, interiors.
-- **Effort:** L
-- **Parallelizable:** no (map generation, world tree, new buildings)
-- **Model:** smart
-- **Type:** new map area (new category)
-- **Needs design doc:** yes
-- **Open questions:** Contents decided in the doc.
-- **Art result:** design doc `.dev/features/SHIPPING-PORT-DESIGN.md`. Sheets (all shipped to `src/assets/sprites/tiles/objects/static/`, art only, not placed): `buildings-port-warehouses` 3100001-3104944 (transit shed 10x4, bonded brick 7x5 h3, cold storage 6x5, sawtooth container freight station 8x4 S/N only; + `-doors` atlas), `buildings-port-garages` 3110001-3114032 (truck shed 8x5 h3, open straddle-carrier shed 7x4, harbor master 4x3, customs shed 5x3; + `-doors` atlas), `port-props` 3150001-3150080 (north-south belt conveyors + crates/jammed, turntable corners/tees, roller conveyors + broken, north-south racks stocked/sparse/empty, export crates/stack, sack/drum pallets, cable reel, hand truck + tipped, dock leveler, safety bollard, forklift charger + broken, dispatch desk, baggage lockers, customs table, each + ransacked), `port-yard-props` 3151001-3151144 (container stacks 2-3 high, open-door / reefer / rusted / crushed containers, gantry crane portal + collapsed, bollards, bitt, cleat, hawser coil, anchor chain, anchor, buoys, life-ring post, quay flood-light masts). Previews: `tools/outdoor-building-generator/output/mockups/port/overview-3x.png`, `.../mockups/port/conditions-3x.png`, `.../output/sheets/buildings-port-{warehouses,garages}-{preview-2x,maptest-3x}.png`, `tools/object-tile-generator/output/sheets/port-props.png`, `tools/object-tile-generator/output/sheets/port-yard-props.png`. Reused, not redrawn: single containers, pallets, drums (`industrial-props`), forklift / pallet jack / east-west racks (`warehouse-props`), east-west belt conveyors (`factory-props`), chain-link fence, boom gates, rope coil, piers; walls `corrugated` etc. (no new material). Also: opt-in `remat` instance option added to `objgen/model.py` (README documented). `npm test` passes (641). Follow-ups: sounds (cranes, container doors, gulls/foghorn, water, conveyor hum); map-generator wiring (rooms, `rooms[].art`, `CONFIG.props`, `furnitureSets`); weak spots: chain heaps and green buoy low-contrast, turntable corners look alike at 1x, transit-shed ridge vent heavy.
-
 ### Add hospital area and hospital building [STATUS: TODO]
 - **Description:** An area built around a real hospital building (today the clinic stands in for it; a clinic interior exists). Home of the zombie scientist boss. We're expanding the whole map size as new areas are added; don't worry about placement or progression yet, just spawn it somewhere. Append new rooms to the end of the rooms list so chunk indices (bosses, cutscenes, bunkers) stay stable. Building art ships without mockup approval. Needs a 1-page design doc first: buildings, props, enemies, boss, interiors.
 - **Effort:** L
@@ -598,36 +588,6 @@ If you need human approval, use the built-in question tool: render short title s
 - **Type:** new map area (new category)
 - **Needs design doc:** yes
 - **Open questions:** Contents decided in the doc.
-
-### Add airport and military airfield area [STATUS: TODO-HUMAN-REVIEW-PREVIEWS]
-- **Description:** An airport / airfield area; its military airfield section is the entrance to the military base. We're expanding the whole map size as new areas are added; don't worry about placement or progression yet, just spawn it somewhere. Append new rooms to the end of the rooms list so chunk indices (bosses, cutscenes, bunkers) stay stable. Building art ships without mockup approval. Needs a 1-page design doc first: buildings, props, enemies, boss, interiors.
-- **Effort:** L
-- **Parallelizable:** no (map generation, world tree, new buildings)
-- **Model:** smart
-- **Type:** new map area (new category)
-- **Needs design doc:** yes
-- **Open questions:** Contents decided in the doc.
-- **Art result:** design doc `.dev/features/AIRPORT-AIRFIELD-DESIGN.md` (block 3300001-3399999). Sheets (all shipped to `src/assets/sprites/tiles/objects/static/`, art only, not placed): `buildings-airport` 3310001-3314800 (terminal 13x6: arched glass barrel-vault hall, glass vestibule door, baggage wing, glazed stepped rotunda; control tower 5x5: tapered octagonal shaft, flared 12-facet glass cab, catwalk, beacon; curbside canopy 8x2 facade; + `-doors` atlas), `buildings-airfield` 3320001-3327872 (barrel-vault maintenance hangar 10x7 with olive sliding doors (one open) and vault ribs, camouflaged arch hangar 8x8 h3 with a half-raised door, hardened aircraft shelter 9x8 with blast-door leaves, MP gatehouse 7x3 S/E/N with a half-hex glazed sentry bay and red-banded pylon; + `-doors` atlas), `airfield-aircraft` 3300001-3300800 (wrecked commuter jet in 3 end-to-end sections + engine / wing / seat debris, parked commuter jet nose-north 15x11, C-130-like transport ramp down 13x12, Huey-like helicopter + crashed, Cobra-like + burnt, Phantom-like fighter + burnt, light plane + flipped), `airfield-props` 3305001-3305240 (baggage tug, curtained baggage dolly, pushback tug, stair truck, belt loader, fuel bowser, GPU, chocks, jet bridge colliding on rotunda + leg (+ collapsed), windsock, runway / taxiway edge lights, taxiway sign, PAPI, beacon tower, ASR bar radar, fuel tanks large / small / skid, pump stand, fuel bladder, wedge barrier raised / lowered, dragon's teeth, czech hedgehog, gate warning board, bomb trailer; wrecked twins), `airfield-decals` 3307001-3307064 (tile-exact painted by `models/airfield-decals/paint-decals.py`: runway centreline / edge / threshold, numbers 18 36 09 27, taxiway lines, curves, tees, holding bars, stand stop bar and number box, skid marks, jet-blast scorch, asphalt seams / patch), `airport-props` 3306001-3306112 (check-in counter, kiosk, gate podium, foreshortened baggage carousel (+ luggage, jammed), X-ray scanner, walk-through detector (walkable), CRT flight-info pylon, luggage trolley; tower cab ATC consoles + corner, radar scope, light gun, flight-strip board, binoculars; hangar jet engine stand, tripod jack, bomb cart, drop-tank dolly, parachute table, flight-gear rack, wheel dolly; ransacked twins). Previews: `tools/outdoor-building-generator/output/mockups/airport/overview-3x.png`, `.../mockups/airport/{conditions,facings,heights,street}-3x.png`, `.../output/sheets/buildings-{airport,airfield}-{preview-2x,maptest-3x}.png`, `tools/object-tile-generator/output/sheets/{airfield-aircraft,airfield-props,airfield-decals,airport-props}.png`. Reused, not redrawn: jersey barriers / boom gates (`barriers`), sandbag runs / concertina / tents / humvees / tanks (`military`), chain-link fence, guard shacks, drums, oil stains (`decals`), clinic waiting chairs, lab-entrance stanchions / luggage, retail gondolas, comms racks, station lockers, garage tool chests; interior walls drywall-commercial / glass / corrugated / quonset-olive / bunker-concrete / military-block (no new material). Engine (opt-in, README documented, existing sheets byte-identical, checked on `buildings-quonsets`): bldgen `prism` parts (n-sided / tapered / elliptical / clipped prisms) and collider-only `kind: footprint` blocks. Follow-ups: map-generator wiring (rooms, `rooms[].art`, `CONFIG.props`, decal runs, `furnitureSets`); sounds (rotor thump, windsock wind, tower radio static, hangar door groan); beacon blink animation; N-S facings for apron vehicles. Weak spots: hardened shelter's long arch reads tall (depth projects up), curb canopy plain, gatehouse pylon lamp a blob; parked jet plain from above, light plane wing a bar, cargo plane bottom rows mostly shadow; wrecked radar a jumble, edge lights read as bollards at 1x; toppled metal detector reads upright.
-
-### Add botanical garden area and mutant plant lab [STATUS: TODO-HUMAN-REVIEW-PREVIEWS]
-- **Description:** A botanical garden map area with a lab inside full of mutant plants and a plant boss. Greenhouse art exists. We're expanding the whole map size as new areas are added; don't worry about placement or progression yet, just spawn it somewhere. Append new rooms to the end of the rooms list so chunk indices (bosses, cutscenes, bunkers) stay stable. Building art ships without mockup approval. Needs a 1-page design doc first: buildings, props, enemies, boss, interiors.
-- **Effort:** L
-- **Parallelizable:** no (map generation, world tree, new buildings)
-- **Model:** smart
-- **Type:** new map area (new category)
-- **Needs design doc:** yes
-- **Open questions:** Contents decided in the doc.
-- **Art result:** design doc `.dev/features/BOTANICAL-GARDEN-DESIGN.md` (scope: garden area + greenhouse interiors only; **mutant plant lab and plant boss deferred**, lore hook only). Gid block 3400001-3499999. Sheets (all shipped to `src/assets/sprites/tiles/objects/static/`, art only, not placed): `buildings-botanical` 3410001-3414288 (96 variants: Victorian palm house 13x5 — octagonal glass rotunda with a dome and lantern between two curved-roof glass wings; curvilinear three-span glasshouse range 7x4; long glass greenhouse 7x3 with propped ridge top-lights and a brick boiler house; brick potting shed 4x3 with a glass lean-to; open octagonal bandstand 4x4 (facade, S only); octagonal ticket kiosk 2x2 (facade, S only); conditions intact / abandoned-1/-2 / damaged / collapsed (+ burnt for shed, bandstand, kiosk); `-doors` atlas in `interactable/`), `botanical-props` 3400001-3400160 (42: tiered fountain 3x3 + dry / broken, birdbath, cone / ball topiary (+ overgrown, dead), hedge, urn planter, dead palm tub, raised brick beds, rose arbor (posts-only collider), trellis, sundial, statue, visitor map board, signpost, plant labels, wheelbarrow, hose reel, compost heap, entrance gate arch 4x3 open / chained / forced), `greenhouse-props` 3405001-3405096 (38: staging benches E-W / N-S + overturned / collapsed, seed-tray stacks and racks, hanging-basket stand, shepherd's hook, mister standpipe and pump drum, compost bin / tumbler, soil sacks, hose reel, terracotta pot cluster, cast-iron heating pipe runs + burst, tropical bed + overgrown, lily pond + drained, coal boiler), `botanical-decals` 3406001-3406032 (20 walk-over 1x1: leaf litter, wet leaves, gravel spill, stepping stones, pot shards, dead petals, moss, clippings, mud prints, trampled weeds). Engine (opt-in, existing sheets verified byte-identical): bldgen `dome` roof (+ `lantern`, `cap_mat`), `chamfer` walls (octagons), part `uncut`; `Solid.vertices()` batched (a dome has ~100 planes; same output). Generators: `models/botanical/botanical-gen.py`, `models/greenhouse-props/greenhouse-props-gen.py`, `models/botanical-decals/botanical-decals-gen.py`, `models/botanical-props/garden-ironwork-gen.py`. Previews: `tools/outdoor-building-generator/output/mockups/botanical/{overview,conditions,facings,street}-3x.png`, `.../mockups/botanical/garden-scene-3x.png` (mock garden layout, script `tmp/botanical-scene.py`), `.../output/sheets/buildings-botanical-{preview-2x,maptest-3x}.png`, `tools/object-tile-generator/output/sheets/{botanical-props,greenhouse-props,botanical-decals}.png`. Reused, not redrawn: `buildings-greenhouses` (gable glass / poly hoop house), `farmhouse-furniture` planter rows / potting benches / seed shelf / watering cans / clay pots, `street-props` benches / lamp posts, `train-props` benches, `fences` iron fence + gate, `cabin-furniture` tool board; interiors use the existing `glass-greenhouse` wall material + decor (`pane_cracked`, `pane_shattered`, `pane_misted`, `vine_creep`, `hose_hanging`) and `gravel-floor` + `greenhouse-floor-decals`; ground `grass` / `dead-grass` / `gravel-path` / `stone-flag` (no new wall or floor material). Two object ramps added (`botanical-pond-scum`, `botanical-clipped`). `tileGids` + `assetUsage` tests pass. Follow-ups: **mutant plant lab + plant boss (deferred)**; map wiring (rooms, `rooms[].art`, `CONFIG.props`, `CONFIG.furnitureSets`); sounds (glass creak / drip, wind through panes). Weak spots: palm house E/W collapsed shows a pale inner pane in the dome hole; bandstand interior reads as a dark shaded void, posts thin at 1x; kiosk cap reads like a ribbed dome; staging benches / seed racks read as frames at 1x; heating pipes merge into one band; dead topiary / hedge, toppled birdbath / sundial / statue read weakly; mud footprints look like puddles; compost tumbler is a dark blob.
-
-### Add mines area [STATUS: TODO-HUMAN-REVIEW-PREVIEWS]
-- **Description:** A big mines area with ledges and cliffs, a bit of a maze, with enterable mineshafts. The shafts go far with nested layers like the sewer system, but here overworld doors can lead straight down to deep layers (e.g. a door straight to mineshaft layer 3), with ladders and hatches leading back up to layer 1, all doors connected. A mine adit entrance and the Old Mine interior already exist. Use the Haunted House (church, graveyard and its dungeon layers) as the reference for how detailed the area should be and how many items it should have, JUST for this map area. We're expanding the whole map size as new areas are added; don't worry about placement or progression yet, just spawn it somewhere. Append new rooms to the end of the rooms list so chunk indices (bosses, cutscenes, bunkers) stay stable. Building art ships without mockup approval. Needs a 1-page design doc first: buildings, props, enemies, boss, interiors.
-- **Effort:** L
-- **Parallelizable:** no (map generation, world tree, new buildings)
-- **Model:** smart
-- **Type:** new map area (new category)
-- **Needs design doc:** yes
-- **Open questions:** Contents decided in the doc.
-- **Art result:** Design doc `.dev/features/MINES-DESIGN.md` (L0 overworld + L1 galleries, L2 ore workings, L3 flooded deep, L4 Motherlode boss cavern; shortcut doors to L2/L3, escapeway ladders to L1). Object sheets (tools/object-tile-generator, in `src/assets/sprites/tiles/objects/static/`): `mine-blasting-props` 3200001-3200048 (24 objects: dynamite crate stacks / full / tipped, sticks, bundle, plunger detonators, wire coil, powder kegs + stack, cap tins, magazine shelves, DANGER sign, jackleg drill, drill-steel rack, charged face, blast rubble), `mine-workings-props` 3201001-3201112 (30: ore-vein rocks, rail curves / switch / crossing / broken / turntable, windlass, hoist drum, chain hoist, cage + crashed, jaw crusher + broken, stamp mill, sluices, timber sets, post, crib jack, choked raise, hand / beam pumps, pipe valve), `mine-camp-props` 3202001-3202080 (33: foreman's desk, plan table, payroll safe, shift board, stove, lockers, basket hoist, bunks, footlocker, lamp rack, check-tag board, assay bench, sample shelf, card table, lunch pails, coffee crate, first-aid box, stretcher), `mine-deep-props` 3203001-3203080 (26: pools, seeps, sunk cart, drowned timbers / miner, staff gauge, hose, crystals, fungus, dripstone column, Motherlode geode 3x3, boss nest, crushed cage, offering circle), `mine-yard-props` 3204001-3204112 (24 outdoor: tailings, slag, waste dump, rail trestles, carts, cable reel, boiler, ore chute, wagon wreck, mule skeleton, signs, bell post, sheave wheel, timbers). Interactable atlases (no gids, `objects/interactable/`): `mine-links` (9 frames: ladder up, ladder hole, winze hatch, ore pass, cage gate, rope descent) and `mine-entrances` (10: timber / boarded / caved / concrete portals, shaft collar, cliff ladder, ground hatch). Buildings: `buildings-mines` 3210001-3213312 (131 variants, shipped: timber + steel headframes, ore bin / tipple, office, assay shed, powder magazine, hoist house, change house). Walls (shipped): `indoor-rooms-mine-wet-rock` 3230001-3231000 and `indoor-rooms-mine-crystal` 3231001-3232000 (their decor `-ext` sheets sit at 5230001-5230066 / 5231001-5231066, fixed by the tool's 2,000,000 ext offset, outside the Mines block). Reused: mine-rock / shored-earth walls, mine-stone floor + rail decals, mine-props, haunted-depths-props, mine-adit, vertical-links. Previews: `tools/object-tile-generator/output/sheets/mine-{blasting,workings,camp,deep,yard}-props.png`, `.../mine-links.png`, `.../mine-entrances.png`; `tools/outdoor-building-generator/output/mockups/mines/overview-3x.png`, `conditions-3x.png`, `output/sheets/buildings-mines-preview-2x.png` / `-maptest-3x.png`; `tools/interior-wall-generator/output/mockups/mine-wet-rock-rooms-3x.png`, `mine-crystal-rooms-3x.png`. `npm test` passes (49 files). Follow-ups: map wiring (`mines.mjs` networks, room, props / furniture / floor sets, `InteractableRegistry` defs for the link and entrance frames; the 2x2 portals need `tileWidth: 2`), extra rail curves (north-edge turns), a ground-block wet/flooded floor terrain if the pools aren't enough, sounds (mine ambience bed, drips, cage bell / hoist, distant blasting, creaking timbers, cart rumble), enemies (miner zombie, blaster, drowned miner, crystal-grown dead) and the boss (Foreman Rook, the Motherlode).
 
 ### Add dedicated swamp area [STATUS: TODO]
 - **Description:** A real swamp map area. Southern Fields is region SWAMP but is farmland; bog and swamp-water ground already exist. Home of the swamp zombie and swamp boss. We're expanding the whole map size as new areas are added; don't worry about placement or progression yet, just spawn it somewhere. Append new rooms to the end of the rooms list so chunk indices (bosses, cutscenes, bunkers) stay stable. Building art ships without mockup approval. Needs a 1-page design doc first: buildings, props, enemies, boss, interiors.
@@ -665,16 +625,6 @@ If you need human approval, use the built-in question tool: render short title s
 - **Needs design doc:** yes (fight phases, attacks, reward)
 - **Open questions:** Fight mechanics; reward; whether it drops a key or lore item.
 
-### Add abandoned city area and big grocery store [STATUS: TODO-HUMAN-REVIEW-PREVIEWS]
-- **Description:** An abandoned city area past downtown, plus a big grocery store building (downtown has small storefronts only). We're expanding the whole map size as new areas are added; don't worry about placement or progression yet, just spawn it somewhere. Append new rooms to the end of the rooms list so chunk indices (bosses, cutscenes, bunkers) stay stable. Building art ships without mockup approval. Needs a 1-page design doc first: buildings, props, enemies, boss, interiors.
-- **Effort:** L
-- **Parallelizable:** no (map generation, world tree, new buildings)
-- **Model:** smart
-- **Type:** new map area (new category)
-- **Needs design doc:** yes
-- **Open questions:** Contents decided in the doc.
-- **Art result:** design doc `.dev/features/ABANDONED-CITY-DESIGN.md`. Sheets (all shipped to `src/assets/sprites/tiles/objects/static/`, art only, not placed; whole gid block 3500001-3599999): `buildings-city-grocery` 3500001-3503744 (Food King supermarket 13x7: glass-fronted sales wings set back behind a 4-storey sign tower with painted name band + rooftop lit-box sign, roof monitor, low oxide-ribbed loading-dock wing with dock doors / apron / bumpers; 6 conditions x 4 facings; + `-doors` atlas), `buildings-city-blocks` 3510001-3517824 (walk-up apartments 6x4 h4, U front round a light well with a stacked fire escape, + shelled twin; corner shop 5x5 L round a mansard turret; bank 6x4 with a pedimented column portico; office tower stub 6x6, podium + set-back 5-storey ribbon-window tower blown off at the top; parking garage 7x5 with open decks, rooftop cars, front ramp and P stair tower (facade); + `-doors` atlas), `city-street-props` 3550001-3550064 (traffic lights pole / bent / down, cobra streetlight + toppled, parking meter + snapped, cart corral empty / full, cart train, concrete planter + smashed, subway entrance + chained, fallen sign letters, bollard, dead street tree in grate), `city-vehicles` 3552001-3552176 (city bus E-W 7x3 + burnt + on its side, N-S 2x6 + burnt; box truck E-W 5x3 + burnt, N-S 2x5 + burnt), `grocery-props` 3555001-3555112 (aisle gondolas stocked / sparse / looted / toppled, endcaps, checkout lanes, chest-freezer islands, wall freezer rows, produce bins, deli counter, bread racks, milk / produce crates, U-boat cart, baler, spills). Previews: `tools/outdoor-building-generator/output/mockups/abandoned-city/overview-3x.png` (street scene), `.../abandoned-city/grocery-interior-3x.png`, `.../abandoned-city/{buildings-overview,conditions,facings}-3x.png`, `tools/outdoor-building-generator/output/sheets/buildings-city-{grocery,blocks}-{preview-2x,maptest-3x}.png`, `tools/object-tile-generator/output/sheets/{city-street-props,city-vehicles,grocery-props}.png`. Reused, not redrawn: shopping carts, hydrants, news boxes, bus shelter, cones, dumpsters (`street-props`), barricades / jersey barriers (`barriers`), police cruiser / ambulance (`vehicles`), retail gondolas / drink coolers / stock racks, warehouse pallets, diner freezer shelving, rubble (`ruin-props`); walls `drywall-commercial` / `corrugated` / `glass`, floors `vinyl-checker` / `freezer-floor` / `concrete-floor` (no new material or ground). Generator: opt-in `max_height` (blocks taller than 3) and `ramp` parts (sloped box top) in `bldgen/model.py`, README documented; existing models unaffected. Zero warnings on all five sheets. Follow-ups: map-generator wiring (rooms appended, `rooms[].art`, `CONFIG.props`, `CONFIG.furnitureSets.grocery`), apartment / bank / office interiors, sounds (fluorescent buzz, freezer hum, cart rattle, bus door hiss), civilian car wrecks stay with the lootable-trunk task. Weak spots: rooftop signs and dock doors low-contrast at 1x; fire escape reads as slabs more than grating; office stub's E/W/N ruin bites show pale patches; looted gondola shelf reads as a ramp, toppled gondola plain; corral carts and fallen letters small at 1x; bus-on-side underside plain.
-
 ### Add military satellite dishes and radar domes [STATUS: TODO]
 - **Description:** Military base additions: large ground satellite dishes and white radar domes as static world objects, placed through the military props families (Fort Ridgeway and the checkpoint chunks).
 - **Effort:** M
@@ -684,25 +634,86 @@ If you need human approval, use the built-in question tool: render short title s
 - **Needs design doc:** no
 - **Open questions:** Sizes; intact/damaged variants.
 
-### Add tall radio towers [STATUS: TODO-HUMAN-REVIEW-PREVIEWS]
-- **Description:** Tall radio/lattice towers as static world objects placed like telephone poles, taller than the existing 1x4 radio mast.
-- **Effort:** M
-- **Parallelizable:** no (props config)
-- **Model:** fast
-- **Type:** new world object
-- **Needs design doc:** no
-- **Open questions:** Height; whether they pair with the broadcast tower building.
-- **Art result:** heights in `.dev/features/RADIO-BROADCAST-DESIGN.md` (block 3600001-3699999 is the broadcast station's). Sheet `radio-towers` 3600001-3600240 (block to 3601000; shipped to `src/assets/sprites/tiles/objects/static/`, not placed): three-legged lattice tower 1x6 (lit red beacons / dark rusted), leaning 2x6, snapped 2x3, collapsed east-west 7x2; four-legged broadcast tower 2x8 (lit / dark); guyed mast 3x9 with three anchors (lit / dark, one guy snapped slack); microwave relay tower 2x7 (+ damaged); guy anchor, equipment cabinet (+ smashed) 1x1; coax ice bridge 3x1. All generated by `tools/object-tile-generator/models/radio-towers/radio-towers-gen.py`, reusing `radio-mast-gen`'s leg / brace radii, bands, steel and pad so they read as the 1x4 mast's family; only feet collide (every cell sorts at the foot). Previews: `tools/object-tile-generator/output/sheets/radio-towers.png`, `tools/object-tile-generator/output/<model>/preview.png`, site mock `tools/outdoor-building-generator/output/mockups/broadcast/station-overview-3x.png`. Reused: `industrial-props` 1x3 / 1x4 masts stay the small ones, fences `chain-link-fence`. New palette ramps `radio-beacon-lit` (+ `radio-console`, `radio-foam`, `radio-tube-glow`). Follow-ups: wire into `CONFIG.props` (roadside relays, the station compound), beacon blink animation, wind-in-guys sound. Weak spots: microwave dishes read small at 1x, guy wires are 3 px thick, the north guy hides behind the mast, upper banded lattice reads fairly solid.
-
-### Add radio broadcast tower building [STATUS: TODO-HUMAN-REVIEW-PREVIEWS]
-- **Description:** A big radio signal tower building used for broadcasting, as a landmark (GAME-IDEA calls it a map area). Built with tools/outdoor-building-generator; building art ships without mockup approval.
+### Add Foreman Rook boss (Vesper Mine) [STATUS: TODO]
+- **Description:** Foreman Rook, the Motherlode: the foreman fused with the geode heart, crystal limbs, fought in the L4 geode cavern (`mines-motherlode` arena). Phases: crystal spikes from the floor, ceiling collapse with cave-in telegraphs, calling the night shift. Reward: Rook's blasting log / key to the sealed east portal. Sprites via the character-sprite-generator, a data-driven boss def and arena wiring. Design in `.dev/features/MINES-DESIGN.md`. Needs sounds.
 - **Effort:** L
-- **Parallelizable:** no (building sheets, map-gen placement)
+- **Parallelizable:** partly (sprites and sounds in parallel with the boss def)
 - **Model:** smart
-- **Type:** outdoor building change
+- **Type:** boss
+- **Needs design doc:** yes (fight phases, attacks, reward)
+- **Open questions:** Reward; whether the east portal shortcut is built.
+
+### Add Burnt Pilot boss (airport hangar) [STATUS: TODO]
+- **Description:** The Burnt Pilot, fought in a hangar at Hollis County Airport. Design in `.dev/features/AIRPORT-AIRFIELD-DESIGN.md`. Sprites via the character-sprite-generator, a data-driven boss def and arena wiring in the hangar interior. Needs sounds.
+- **Effort:** L
+- **Parallelizable:** partly (sprites and sounds in parallel with the boss def)
+- **Model:** smart
+- **Type:** boss
+- **Needs design doc:** yes (fight phases, attacks, reward)
+- **Open questions:** Which hangar; reward; whether it drops the airfield gate key.
+
+### Add the Manager boss (Food King grocery) [STATUS: TODO]
+- **Description:** The Manager, boss of the Food King supermarket in Hollis Old City. Design in `.dev/features/ABANDONED-CITY-DESIGN.md`. Sprites via the character-sprite-generator, a data-driven boss def and arena wiring in the supermarket interior (storeroom?). Needs sounds.
+- **Effort:** L
+- **Parallelizable:** partly (sprites and sounds in parallel with the boss def)
+- **Model:** smart
+- **Type:** boss
+- **Needs design doc:** yes (fight phases, attacks, reward)
+- **Open questions:** Arena; reward; the unplaced story clues (ration-line roster, teller log).
+
+### Add mutant plant lab and plant boss (botanical garden) [STATUS: TODO]
+- **Description:** The deferred mutant half of the botanical garden: a lab inside full of mutant plants and a plant boss. Needs art (mutant plants, lab interior, boss sprites), enemy defs, interior wiring in the Hollis Conservatory Gardens and a boss. Design note in `.dev/features/BOTANICAL-GARDEN-DESIGN.md`. Needs sounds.
+- **Effort:** L
+- **Parallelizable:** partly (art, sprites in parallel; map wiring can't)
+- **Model:** smart
+- **Type:** new map area content + boss
+- **Needs design doc:** yes
+- **Open questions:** Lab entrance (palm house basement?); boss mechanics.
+
+### Add enemies for the new map areas [STATUS: TODO]
+- **Description:** Mines (miner zombie, blaster, drowned miner, crystal-grown dead), airport (airfield guards/pilot zombies), botanical garden (overgrown/gardener zombies, no mutants), abandoned city (city zombies, shoppers) and the WKZD radio station. Concept lists are in each area's design doc (`MINES-DESIGN.md`, `AIRPORT-AIRFIELD-DESIGN.md`, `ABANDONED-CITY-DESIGN.md`, `BOTANICAL-GARDEN-DESIGN.md`). Sprites via the character-sprite-generator, data-driven enemy defs, placed enemies per room.
+- **Effort:** L
+- **Parallelizable:** yes (per area)
+- **Model:** smart
+- **Type:** new enemies
 - **Needs design doc:** no
-- **Open questions:** Enterable or facade; which chunk.
-- **Art result:** design doc `.dev/features/RADIO-BROADCAST-DESIGN.md` (WKZD station, site layout, optional interior, enemies). Sheets (shipped to `src/assets/sprites/tiles/objects/static/`, art only, not placed): `buildings-broadcast` 3610001-3613072 (block to 3620000; 80 variants: art-deco transmitter hall 9x5 with rounded streamline wings, ziggurat portal pavilion, h5 fin tower with WKZD letters, three setbacks, spire + red/white mast + lit beacon (dead when abandoned, snapped when damaged / burnt); streamline studio wing 7x4 h2 with a half-round end and ribbon windows round the curve, pylon spire, STL dish; generator shed 3x2; helix house 2x2; intact / abandoned-1/-2 / damaged / burnt x S/E/W/N; S door enterable, `-doors` atlas in `interactable/`), `broadcast-yard-props` 3601001-3601080 (uplink dish 3x3 + damaged, log-periodic antenna 2x4 + rusted, whip antennas 1x2, wire dipole on two `include`d telephone poles 4x4, deco entrance sign with WKZD letters 3x2 + broken), `broadcast-props` 3602001-3602064 (transmitter bank 3x2 lit / dead / smashed, mixing console 3x2 + ransacked, studio desk with boom mic 2x1 + ransacked, mic stand 1x2 + knocked over, tape reel shelf 2x2 + spilled, ON AIR light box on a stand 3x2 lit / dark, floor cable runs). Previews: `tools/outdoor-building-generator/output/mockups/broadcast/overview-3x.png`, `.../station-overview-3x.png` (site mock), `.../conditions-3x.png`, `.../facings-3x.png`, `tools/outdoor-building-generator/output/sheets/buildings-broadcast-{preview-2x,maptest-3x}.png`, `tools/object-tile-generator/output/sheets/broadcast-{yard-props,props}.png`. Mockups live in `mockups/broadcast/` (not `mockups/radio/`: that folder is the existing radio-shack family). No bldgen code change: the curves use the opt-in `prism` parts, `kind: footprint` blocks and `max_height` added (uncommitted) by another agent; new materials `bc_*` in `palettes/buildings.yaml`. Reused, not redrawn: `comms-props` racks, `lab-office-props` reel-to-reel / server cabinets, `utility-props` generators / switchgear, `station-furniture` chairs, telephone poles; walls `drywall` / `military-block` (no new interior material). Follow-ups: map wiring (room, `rooms[].art`, `CONFIG.props`, `furnitureSets`, interior), ON AIR / acoustic foam wall decor in interior-wall-generator (skipped: decor slot numbering is shared and busy), sounds (static hiss, tape loop). Weak spots: E/W facings of the hall are mostly roof deck, the hall's spire makes a 9x13 sprite whose top rows block other objects, the mixing console's faders and the mic stand read small at 1x, the `prism`-based parts depend on another agent's uncommitted bldgen change landing.
+- **Open questions:** Which existing zombies to reuse per area; spawn counts.
+
+### Add sounds for the new map areas [STATUS: TODO]
+- **Description:** Ambience and effects for the mines (mine ambience bed, dripping water, cage bell, hoist winding, distant blasting, creaking timbers, cart rumble), airport (jet idle hum, wind, runway lights buzz), botanical garden (fountain, birds, glass creaks), abandoned city (wind, distant sirens, store fridge hum) and the radio station (static, beacon hum, mast creak). Sound Design Agent.
+- **Effort:** M
+- **Parallelizable:** yes
+- **Model:** smart
+- **Type:** sound design
+- **Needs design doc:** no
+- **Open questions:** Which areas get ambience beds vs one-shots.
+
+### Add dynamite and cave-in mechanics (mines) [STATUS: TODO]
+- **Description:** Lit dynamite/blasting mechanics for the mine: dynamite crates and sticks as throwables or placeables, chain explosions between crates, the Blaster zombie's satchel explosion, charged rock faces, and clearable cave-ins. Overlaps with "Make cave-ins clearable blockers" and the potato/grenade throwables: check those first. Art exists in `mine-blasting-props`.
+- **Effort:** L
+- **Parallelizable:** no (projectile/explosion system, world objects)
+- **Model:** smart
+- **Type:** new game mechanic
+- **Needs design doc:** yes
+- **Open questions:** Which of the existing explosion systems to reuse; whether cave-ins are scripted.
+
+### Fix bank art so the abandoned city bank has an interior [STATUS: TODO]
+- **Description:** The bank in `buildings-city-blocks` has solid portico steps under its door in every art variant, so its door can't be reached. Fix the building model (open the steps/door cell), re-ship the sheet, then remove the `facades` sheet option for the bank and add a bank interior (counter, vault, teller log story clue) in Hollis Old City.
+- **Effort:** M
+- **Parallelizable:** no (building model, then map-gen)
+- **Model:** smart
+- **Type:** outdoor building change + interior
+- **Needs design doc:** no
+- **Open questions:** Vault door as a locked door/key?
+
+### Place the airliner nose and tail sections (airport) [STATUS: TODO]
+- **Description:** Only the wing of the wrecked airliner lies on the Hollis County runway: the nose and tail sections' open tops leave the player standing more than 2 tiles under objects, which the map generator refuses. Make them placeable (closed-top/lower art, a generator exemption for fuselage pieces, or mark them walk-under) and place the full wreck on the runway/apron. Also attach the jet bridge to the terminal rotunda.
+- **Effort:** M
+- **Parallelizable:** no (art or generator rule, then placement)
+- **Model:** smart
+- **Type:** world object placement
+- **Needs design doc:** no
+- **Open questions:** Art fix vs generator exemption.
 
 ### Add skull zombie enemy [STATUS: TODO]
 - **Description:** A skull / Halloween-style zombie that fits the gothic graveyard theme. 8-directional sprites via the character-sprite-generator and a data-driven enemy definition. Needs sounds (Sound Design Agent).

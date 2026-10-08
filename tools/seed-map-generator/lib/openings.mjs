@@ -355,7 +355,7 @@ export function dressOpenings(roomConfig, openings, layers, occupancy, zones, bi
  * not apply to it — with every other cell within a tile of it blocked, keeping other ground off it.
  * Returns `{ material, cells }`, `cells` the trail's cell indices (a `ContainerSite.TRAIL` reads them).
  */
-export function planTrail(plan, opening, biomeGround, baseLayer, width, height) {
+export function planTrail(plan, opening, biomeGround, baseLayer, width, height, override = null) {
   const { material, desertMaterial } = CONFIG.border.forest.opening.path;
   const wet = (x, y) => {
     for (let dy = -1; dy <= 1; dy++) {
@@ -377,7 +377,8 @@ export function planTrail(plan, opening, biomeGround, baseLayer, width, height) 
     }
     return kept;
   }).flat();
-  const chosen = cells.some((c) => plan.desert[idx(c.x, c.y, width)]) ? desertMaterial : material;
+  // `override`: the area type's own trail material (`ground.trail`: a city's trails are paved).
+  const chosen = cells.some((c) => plan.desert[idx(c.x, c.y, width)]) ? desertMaterial : override ?? material;
   const onTrail = new Set(cells.map((c) => idx(c.x, c.y, width)));
   for (const i of onTrail) {
     plan.floor[i] = chosen;

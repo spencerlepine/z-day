@@ -185,6 +185,7 @@ function compactTowardRegions(placed, distanceToCentreSq, isValid) {
   for (let moved = true; moved;) {
     moved = false;
     for (const chunk of placed) {
+      if (chunk.pinned) continue;
       const from = { gx: chunk.gx, gy: chunk.gy };
       let best = { ...from, distanceSq: distanceToCentreSq(chunk) };
       for (const { dx, dy } of COMPACTION_STEPS) {
@@ -228,9 +229,20 @@ export function scatterRoomPositions(rooms) {
     const region = regions[room.region];
     if (!region) throw new Error(`rooms[${i}] (${room.name}): unknown region "${room.region}"`);
     const border = borderKindOf(room);
-    const { w, h } = rollRoomSize(region.chunkSize, region.name, border);
+    // `place` ({ x, y }, world tiles): a chunk appended to a finished layout, pinned at that top-left corner — its
+    // size rolled without moving the shared `rng()` stream, no spot sampled, left out of compaction — so every chunk
+    // before it, and every roll after the layout, stays where it was. Such a chunk may roll its own `chunkSize`.
+    const before = room.place ? rng.state() : null;
+    const { w, h } = rollRoomSize((room.place && room.chunkSize) || region.chunkSize, region.name, border);
+    if (room.place) rng.restore(before);
     const chunk = { region: room.region, gx: 0, gy: 0, w, h, shape: chunkShape(w, h, border) };
 
+    if (room.place) {
+      Object.assign(chunk, { gx: room.place.x, gy: room.place.y, pinned: true });
+      if (!isValid(chunk, placed)) throw new Error(`rooms[${i}] (${room.name}): its \`place\` (${room.place.x}, ${room.place.y}) breaks a gap or a barrier`);
+      placed.push(chunk);
+      continue;
+    }
     let found = false;
     for (let attempt = 0; attempt < placementAttempts && !found; attempt++) {
       // Uniform over the disc: the square root keeps samples from bunching at the centre.

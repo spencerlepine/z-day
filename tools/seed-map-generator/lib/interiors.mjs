@@ -176,10 +176,8 @@ export function bunkersFor(roomIdx) {
  * `difficulty` overrides the chunk's for the room below; `network` leads straight into a COMPLEX
  * network; `shared` joins every entry of that key into one level (`joinSharedLevels`).
  */
-export function placeBunker(cfg, mapId, spawnX, spawnY, isValidSpawnTile, interactables, idCounter, difficulty, childIndex, groundAt = null, inside = null) {
+export function placeBunker(cfg, mapId, spawnX, spawnY, isValidSpawn, interactables, idCounter, difficulty, childIndex, groundAt = null) {
   if (!cfg) return null;
-  // Kept to the playable area (`inside`, the ring's interior), never out in a forest band's pockets past it.
-  const isValidSpawn = inside ? (x, y) => isValidSpawnTile(x, y) && inside(x, y) : isValidSpawnTile;
   const taken = (x, y) => interactables.some((it) => it.type !== 'area_exit' && x >= it.x && x < it.x + (it.width ?? 1) && it.y === y);
   // `hatchWidth` (a 2x2 mine portal, `tileWidth` 2): every cell of its bottom row and the row below free, the instance that wide.
   const span = cfg.hatchWidth ?? 1;
@@ -189,11 +187,9 @@ export function placeBunker(cfg, mapId, spawnX, spawnY, isValidSpawnTile, intera
   const near = (x, y, p) => p && Math.max(Math.abs(x - p.x), Math.abs(y - p.y)) <= 2;
   const offApron = (x, y) => !interactables.some((it) => it.destination && (near(x, y, it) || near(x, y, it.arrival)));
   const onGround = (x, y) => cfg.ground.some((m) => groundAt(x, y, m)) && cfg.ground.some((m) => groundAt(x, y + 1, m)) && offApron(x, y) && offApron(x, y + 1);
-  // `searchRadius`: how far the any-ground pass looks (a hatch among a forest path's groves may need further than a boss).
-  const anyRadius = cfg.searchRadius ?? CONFIG.bossPlacementSearchRadius;
   const passes = cfg.ground && groundAt
-    ? [{ radius: cfg.groundRadius ?? CONFIG.bunkerGroundSearchRadius, fits: onGround }, { radius: anyRadius, fits: null }]
-    : [{ radius: anyRadius, fits: null }];
+    ? [{ radius: cfg.groundRadius ?? CONFIG.bunkerGroundSearchRadius, fits: onGround }, { radius: CONFIG.bossPlacementSearchRadius, fits: null }]
+    : [{ radius: CONFIG.bossPlacementSearchRadius, fits: null }];
 
   for (const { radius, fits } of passes) for (let r = 0; r <= radius; r++) {
     for (let dy = -r; dy <= r; dy++) {
@@ -235,7 +231,7 @@ export function placeBunker(cfg, mapId, spawnX, spawnY, isValidSpawnTile, intera
       }
     }
   }
-  console.warn(`  ${mapId}: WARNING no valid bunker tile within ${anyRadius} of (${wantX},${wantY}) — no bunker placed`);
+  console.warn(`  ${mapId}: WARNING no valid bunker tile within ${CONFIG.bossPlacementSearchRadius} of (${wantX},${wantY}) — no bunker placed`);
   return null;
 }
 

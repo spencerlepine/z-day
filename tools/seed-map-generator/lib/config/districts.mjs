@@ -5,8 +5,8 @@ import { AreaType, ContainerType, Footing, WorldEffect } from '../vocabulary.mjs
 
 // Districts (`lib/districts.mjs`): a planned block inside an existing chunk, laid before its compounds and
 // buildings, which fill in round it. Per district: `rooms` (chunk names) that host one; `size` (`w` / `h`
-// ranges, shrunk 2 at a time to the minimum where none fits); `place` ('edge': nearest the playable edge, else
-// anywhere); `walls` (as in `areaTypes[area].structures.walls`, null for an open block): a wall compound on the
+// ranges, shrunk 2 at a time to the minimum where none fits); `place` ('edge': nearest the playable edge, 'far':
+// farthest from the chunk's ways in, else anywhere); `walls` (as in `areaTypes[area].structures.walls`, null for an open block): a wall compound on the
 // rectangle in that material, its `gates` on those sides ('W' / 'E' of a `rows` block: where its lanes run
 // out; any other side: one gate at a random spot), `yard: 'grass'` keeping its courtyard unfloored; `lane`
 // (`{ material, width }`, or none): the road the buildings face; `layout` — 'rows' (rows of buildings facing
@@ -17,7 +17,10 @@ import { AreaType, ContainerType, Footing, WorldEffect } from '../vocabulary.mjs
 // `interiorKind`: its door leads into that house kind instead of the sheet's);
 // `pens` (fence pens in the yard); `interiors`, added to the room's `maxInteriors` for its doors.
 // `fence` (`{ floor }`, instead of `walls`): a chain-link ring (the pens' `metal_fence_*`) on the rectangle,
-// open at its `gates`, the footprint floored in `floor`, and the yard left free for its props (`district` families).
+// open at its `gates`, the footprint floored in `floor`, and the yard left free for its props (`district` families);
+// `floor: null` leaves its ground unfloored; `style` rings it in that `fences` sheet style's pieces instead, `gate` (prop
+// weights) an arch over each S gate, `walk` (`{ material, width }`) a path round the outside of it.
+// `gateWidth` (else the lane's width, else 3) is how wide each gate is. A `buildings` entry's `models` are its own model weights.
 // `containerTypes` (weights per `ContainerType`) weigh in over the `COMPOUND` site's for the crates inside its wall.
 export const districts = {
   // A walled farmstead: the barn across the back (its silo / shed / outhouse companions), a greenhouse, a
@@ -173,6 +176,100 @@ export const districts = {
     containerTypes: { [ContainerType.TOOLBOX]: 0.5, [ContainerType.METAL_BOX]: 0.4 },
     interiors: 1,
   },
+  // Hollis Conservatory Gardens' glasshouse garden (`.dev/features/BOTANICAL-GARDEN-DESIGN.md`): a wrought-iron fence
+  // (`fence.style`, the `fences` sheet's `iron-fence` pieces) on a lawn, its one S gate under the brick-piered entrance arch
+  // (`fence.gate`), a gravel walk round the railings (`fence.walk`) and up from the gate to the palm house across the
+  // back, the curvilinear range, the bandstand and maybe the potting shed round the lawn; a plain service gate on the E
+  // side (the arch's middle tiles carry its posts' boxes, so the game's tile-flood playable mask needs a second way out).
+  // Its fountain court, hedges, topiary, beds and arbors are `district: 'botanical-garden'` prop families (props/botanical.mjs).
+  'botanical-garden': {
+    rooms: ['Hollis Conservatory Gardens'],
+    size: { w: { min: 34, max: 40 }, h: { min: 24, max: 28 } },
+    place: 'any',
+    spacing: 1,
+    fence: {
+      floor: null, style: 'iron-fence', gate: { 'garden-gate-arch': 2, 'garden-gate-arch-broken': 1 },
+      walk: { material: Material.GRAVEL_PATH, width: 2 },
+    },
+    gates: ['S', 'E'],
+    gateWidth: 2,
+    yard: 'grass',
+    lane: { material: Material.GRAVEL_PATH, width: 2 },
+    layout: 'cluster',
+    buildings: [
+      { sheet: 'buildings-botanical', models: { 'botanical-palm-house': 1 }, count: { min: 1, max: 1 }, anchor: true },
+      { sheet: 'buildings-botanical', models: { 'botanical-curved-range': 1 }, count: { min: 1, max: 1 } },
+      { sheet: 'buildings-botanical', models: { 'botanical-bandstand': 1 }, count: { min: 1, max: 1 } },
+      { sheet: 'buildings-botanical', models: { 'botanical-potting-shed': 1 }, count: { min: 0, max: 1 } },
+    ],
+    interiors: 3,
+  },
+  // Hollis Old City's avenue (`.dev/features/ABANDONED-CITY-DESIGN.md`): a 3-wide paved avenue, the walk-ups, the corner
+  // shop, the bank, the office stub and maybe the parking garage facing it from the north (per-entry `models`), more
+  // walk-ups, a shelled block and the garage's backs across it (N-facing facades). The buses, traffic lights and
+  // streetlights line it (props/city.mjs, `PropAnchor.PATH`).
+  'city-avenue': {
+    rooms: ['Hollis Old City'],
+    size: { w: { min: 50, max: 58 }, h: { min: 27, max: 27 } },
+    place: 'any',
+    spacing: 1,
+    lane: { material: Material.PAVED_ROAD, width: 3 },
+    layout: 'rows',
+    rows: { max: 1 },
+    buildings: [
+      { sheet: 'buildings-city-blocks', models: { 'city-apartments': 1 }, count: { min: 2, max: 2 } },
+      { sheet: 'buildings-city-blocks', models: { 'city-corner-shop': 1 }, count: { min: 1, max: 1 } },
+      { sheet: 'buildings-city-blocks', models: { 'city-bank': 1 }, count: { min: 1, max: 1 } },
+      { sheet: 'buildings-city-blocks', models: { 'city-office-stub': 1 }, count: { min: 1, max: 1 } },
+      { sheet: 'buildings-city-blocks', models: { 'city-parking-garage': 1 }, count: { min: 0, max: 1 } },
+      { sheet: 'buildings-city-blocks', models: { 'city-apartments-shelled': 1, 'city-apartments': 1 }, count: { min: 1, max: 1 } },
+      { sheet: 'buildings-city-blocks', models: { 'city-apartments': 1, 'city-apartments-shelled': 1, 'city-parking-garage': 0.6, 'city-office-stub': 0.4 }, count: { min: 3, max: 4 }, back: true },
+    ],
+    interiors: 5,
+  },
+  // Hollis Food King's parking lot, where the Guard ran the ration line: a chain-link lot floored in asphalt, the
+  // supermarket across the back with the paved drive up to its doors from the S gate, a W gate onto the street. Its
+  // cart corrals, carts, the Guard's barricades and sandbags and the fallen sign letters are `district: 'city-market'`
+  // prop families (props/city.mjs).
+  'city-market': {
+    rooms: ['Hollis Old City'],
+    size: { w: { min: 26, max: 32 }, h: { min: 22, max: 26 } },
+    place: 'any',
+    spacing: 1,
+    fence: { floor: Material.PAVED_ROAD },
+    gates: ['S', 'W'],
+    gateWidth: 3,
+    lane: { material: Material.PAVED_ROAD, width: 3 },
+    layout: 'cluster',
+    buildings: [
+      { sheet: 'buildings-city-grocery', count: { min: 1, max: 1 }, anchor: true },
+    ],
+    interiors: 1,
+  },
+  // WKZD's compound (`.dev/features/RADIO-BROADCAST-DESIGN.md`): a chain-link yard on gravel, its S gate where the gravel
+  // road up the hill arrives (the room's `streets` carry the lane on out of it), the transmitter hall across the back
+  // (anchor; its 9x13 sprite's crown rows stand against the north fence, where nothing else could go), the studio wing,
+  // the generator shed and the helix house round the yard. Its guyed mast and anchors, the giant tower, the uplink dish,
+  // the antennas, the cabinets and the ice bridge are `district: 'broadcast-station'` prop families (props/broadcast.mjs).
+  'broadcast-station': {
+    rooms: ['WKZD Radio Hill'],
+    size: { w: { min: 36, max: 40 }, h: { min: 26, max: 30 } },
+    place: 'far',
+    spacing: 1,
+    fence: { floor: Material.GRAVEL },
+    gates: ['S'],
+    gateWidth: 3,
+    lane: { material: Material.GRAVEL, width: 3 },
+    layout: 'cluster',
+    buildings: [
+      { sheet: 'buildings-broadcast', models: { 'broadcast-transmitter-hall': 1 }, count: { min: 1, max: 1 }, anchor: true },
+      { sheet: 'buildings-broadcast', models: { 'broadcast-studio': 1 }, count: { min: 1, max: 1 } },
+      { sheet: 'buildings-broadcast', models: { 'broadcast-generator-shed': 1 }, count: { min: 1, max: 1 } },
+      { sheet: 'buildings-broadcast', models: { 'broadcast-helix-house': 1 }, count: { min: 1, max: 1 } },
+    ],
+    containerTypes: { [ContainerType.METAL_BOX]: 0.6, [ContainerType.TOOLBOX]: 0.4 },
+    interiors: 3,
+  },
 };
 
 // Mounted guns (`MountedWeaponSystem` in the game), written to a map's `mountedWeapons`. Meant for
@@ -276,6 +373,7 @@ export const worldEffects = {
         [AreaType.DESERT]: { min: 2, max: 3 },
         [AreaType.FIELD]: { min: 1, max: 2 },
         [AreaType.RIVER]: { min: 0, max: 1 },
+        [AreaType.CITY]: { min: 2, max: 4 },
       },
       spacing: 12,
     },

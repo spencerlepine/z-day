@@ -41,6 +41,11 @@ const MILITARY_CONTAINERS = Object.fromEntries(
 // `rail: true` runs a railway across the chunk (`CONFIG.rail`, lib/rail.mjs).
 // `landmarks` (sheet names) are placed first, one each, before `art` rolls the rest (`placeBuildings`): a one-off building.
 // A landmark may be `{ sheet, models }`, its own model weights over the sheet's (the mines' headframe, its magazine).
+// `place` ({ x, y }, world tiles) pins an appended chunk there, leaving every other map as it was (README "Appending a chunk");
+// such a chunk may roll its own `chunkSize` (as `world.regions[*].chunkSize`).
+// `runway: true` (or keys over `CONFIG.runway`) lays an airfield's asphalt runway, taxiway and apron (lib/runway.mjs).
+// `streets: true` (or keys over `CONFIG.streets`) lays a city's street grid through its districts' lanes (lib/streets.mjs).
+// `regionPatches: false` leaves the region's own ground patches (`CONFIG.regionGround`, the swamp's bog) out of the chunk.
 // `lots` (as in `areaTypes[area].structures.lots`): `'street'`, or a list of sheets — those sheets (`'street'`: every
 // sheet `art` rolls) stand on a street lot, their south front facing a path or way in (`streetSpots`).
 // `yardWalls` (as in `buildings.yardWalls` entries) is the wall of every compound holding a sheet building there.
@@ -121,10 +126,63 @@ export const rooms = [
   // ground and a railway; the headframe (its cage straight down to L3) and the powder magazine (into L1) are `landmarks`
   // (one model each), the office row rolled after them (`CONFIG.buildings.sheets['buildings-mines']`); the portals, shaft
   // collar and ground hatch into the levels are `CONFIG.bunkers` 12, the levels `CONFIG.networks` (config/mines.mjs),
-  // the yard props `CONFIG.props` (props/mines.mjs). Appended last so every chunk before it keeps its index.
-  { name: 'Vesper Mine', difficulty: 'hostile', region: Region.FOREST, area: AreaType.MINES, rail: true, maxInteriors: 8,
+  // the yard props `CONFIG.props` (props/mines.mjs). Appended last so every chunk before it keeps its index, and `place`d
+  // west of the Haunted Graveyard (its one link), over `connections.maxLoopGap` from every chunk, so no other map moves.
+  { name: 'Vesper Mine', difficulty: 'hostile', region: Region.FOREST, area: AreaType.MINES, rail: true, maxInteriors: 8, place: { x: -181, y: 170 },
     landmarks: [
       { sheet: 'buildings-mines', models: { 'mines-headframe-timber': 2, 'mines-headframe-steel': 1 } },
       { sheet: 'buildings-mines', models: { 'mines-powder-magazine': 1 } },
     ] },
+  // The airport and military airfield (`.dev/features/AIRPORT-AIRFIELD-DESIGN.md`, Hollis County Regional Airport): the
+  // asphalt runway, taxiway and apron (`runway`, lib/runway.mjs) the hangars and the terminal front (`lots`), the
+  // terminal, control tower and barrel hangar as `landmarks`, the MP gatehouse by the trail north into Fort Ridgeway (its
+  // one link; `buildings-airfield`'s `anchors`), the arch hangar, hardened shelter and curb canopy rolled by `art`, the
+  // aircraft, apron vehicles, runway lights, fuel farm and gate barriers `CONFIG.props` (props/airport.mjs). Appended
+  // last and `place`d south of Fort Ridgeway, over `connections.maxLoopGap` from every chunk, so no other map moves; its
+  // own `chunkSize`, bigger than the swamp's, for the runway.
+  { name: 'Hollis County Airport', difficulty: 'hostile', region: Region.SWAMP, area: AreaType.AIRFIELD, containerTypes: MILITARY_CONTAINERS,
+    place: { x: 53, y: 380 }, chunkSize: { min: 104, max: 110 }, runway: true, regionPatches: false, maxInteriors: 8, buildings: { min: 7, max: 9 },
+    floors: { materials: [Material.CONCRETE_FLOOR, Material.GRAVEL], weights: [0.7, 0.3] },
+    art: { 'buildings-airfield': 2, 'buildings-airport': 0.8, 'buildings-quonsets': 0.5, 'buildings-guardshacks': 0.3 },
+    lots: ['buildings-airport', 'buildings-airfield'],
+    landmarks: [
+      { sheet: 'buildings-airport', models: { 'airport-terminal': 1 } },
+      { sheet: 'buildings-airfield', models: { 'airport-gatehouse': 1 } },
+      { sheet: 'buildings-airport', models: { 'airport-control-tower': 1 } },
+      { sheet: 'buildings-airfield', models: { 'airport-hangar-barrel': 1 } },
+    ] },
+  // The botanical garden (`.dev/features/BOTANICAL-GARDEN-DESIGN.md`, Hollis Conservatory Gardens): lawns, dug-over beds
+  // and gravel walks inside a planted oak / prunus and hedge border (`AreaType.BOTANICAL`), the iron-fenced glasshouse
+  // garden — palm house, curvilinear range, bandstand, potting shed behind its arched gate — the `botanical-garden` district
+  // (`CONFIG.districts`), the ticket kiosk by the way in (`landmarks`), long greenhouses out in the grounds (`art`), the fountain, hedges,
+  // topiary, beds, benches and statues `CONFIG.props` (props/botanical.mjs). No mutant plants, lab or boss yet (deferred).
+  // Appended last and `place`d north of Residential South (its one link), over `connections.maxLoopGap` from every chunk,
+  // so no other map moves; its own `chunkSize`, bigger than the forest's, for the fenced garden.
+  { name: 'Hollis Conservatory Gardens', difficulty: 'moderate', region: Region.FOREST, area: AreaType.BOTANICAL,
+    place: { x: -10, y: -168 }, chunkSize: { min: 96, max: 100 }, buildings: { min: 2, max: 3 },
+    art: { 'buildings-botanical': 2, 'buildings-greenhouses': 0.5 },
+    // The ticket kiosk by the way in (`buildings-botanical`'s `anchors`: beside the trail up from Residential South).
+    landmarks: [{ sheet: 'buildings-botanical', models: { 'botanical-ticket-kiosk': 1 } }] },
+  // The abandoned city past downtown (`.dev/features/ABANDONED-CITY-DESIGN.md`): a grid of paved streets (`streets`) over
+  // concrete lots and dead verges (`AreaType.CITY`), the avenue of walk-ups, the corner shop, the bank, the office stub
+  // and the parking garage (the `city-avenue` district), Hollis Food King behind its fenced parking lot (`city-market`),
+  // more blocks, storefronts and shelled ruins rolled round them on street lots (`art`, `lots`), the buses, box trucks,
+  // traffic lights, streetlights, cart corrals and rubble `CONFIG.props` (props/city.mjs). No enemies or boss yet.
+  // Appended last and `place`d north of the Warehouse District (downtown's main street; its one link), over
+  // `connections.maxLoopGap` from every chunk, so no other map moves; its own `chunkSize`, bigger than downtown's.
+  { name: 'Hollis Old City', difficulty: 'dangerous', region: Region.DOWNTOWN, area: AreaType.CITY,
+    place: { x: 228, y: -200 }, chunkSize: { min: 100, max: 104 }, streets: true, buildings: { min: 6, max: 9 }, maxInteriors: 5,
+    floors: { materials: [Material.CONCRETE_FLOOR, Material.GRAVEL], weights: [0.8, 0.2] },
+    art: { 'buildings-city-blocks': 2, 'buildings-shops': 0.6, 'buildings-concrete': 0.8 },
+    lots: ['buildings-city-blocks', 'buildings-shops'] },
+  // WKZD 1340 AM (`.dev/features/RADIO-BROADCAST-DESIGN.md`): a hilltop past the industrial edge of town — dead grass,
+  // bare rock and cliffed outcrops inside a conifer-and-boulder border (`AreaType.BROADCAST`) — its fenced station the
+  // `broadcast-station` district (transmitter hall, studio wing, generator shed, helix house, the antenna farm), the
+  // gravel road up from the trail round to its gate the room's access road (`streets.access`, lib/streets.mjs), relay
+  // towers along the road and wrecked masts on the slopes `CONFIG.props` (props/broadcast.mjs). No enemies or boss yet. Appended last and `place`d on the world's east edge, due east of
+  // Factory Grounds (its one link), over `connections.maxLoopGap` from every chunk, so no other map moves.
+  { name: 'WKZD Radio Hill', difficulty: 'hostile', region: Region.DOWNTOWN, area: AreaType.BROADCAST,
+    place: { x: 505, y: 30 }, chunkSize: { min: 96, max: 100 },
+    streets: { material: Material.GRAVEL, width: 3, access: true },
+    floors: { materials: [Material.GRAVEL], weights: [1] } },
 ];

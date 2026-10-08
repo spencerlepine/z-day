@@ -10,7 +10,8 @@ import { AreaType, BorderKind, ContainerSite, InteriorFloor, ObjectRole, Region 
 //    `border.forest.regions` lattice and edge species the band takes, null for the chunk's own).
 //  - `ground`: `desert` anchors a world desert on the chunk (`biome.deserts`); `floor` an
 //    `InteriorFloor` for the playable area's underlay; `patches` the noise blobs of
-//    `groundOverlay.patches` (null for those); `paths` how many of `paths` and of which materials.
+//    `groundOverlay.patches` (null for those); `paths` how many of `paths` and of which materials;
+//    `trail` (optional) the openings' trails' material instead of `border.forest.opening.path`'s.
 //  - `objects`: `inside`, per `ObjectRole`, the chance per block INSIDE the ring (the region's
 //    `flora` chance where a role is absent; a role the region does not grow never appears); `groves`,
 //    dense uncrossable groups of lattice clusters inside the ring (`lib/area-content.mjs`) — `noise`
@@ -167,6 +168,135 @@ export const areaTypes = {
       walls: { materials: { stone: 1 }, damage: 'heavy', overgrown: 0.2 },
     },
     // No crates out on open ground: the conservative tile flood can't climb a cliffed plateau to one on its top.
+    containers: { [ContainerSite.OPEN]: 0 },
+    river: null,
+    trail: null,
+  },
+  [AreaType.AIRFIELD]: {
+    // The airport and military airfield (`.dev/features/AIRPORT-AIRFIELD-DESIGN.md`): grass verges and dead grass round
+    // the asphalt runway and apron (`rooms[].runway`, lib/runway.mjs), a perimeter of concrete wall, jersey barriers
+    // and the town's trees, no plateaus (`plateaus.areas` has none) and hardly a tree inside. Its buildings are the
+    // room's (`landmarks`, `art`, `buildings`); 0 here, as FIELD's.
+    border: { kind: null, species: Region.DOWNTOWN, runs: { length: { min: 5, max: 12 }, weights: { trees: 2, wall: 3, barriers: 2, containers: 0.5 } } },
+    ground: {
+      desert: false,
+      floor: InteriorFloor.GRASS,
+      patches: [
+        { material: Material.DEAD_GRASS, frequency: 0.07, threshold: 0.36, noiseOffset: 7100 },
+        { material: Material.CONCRETE_FLOOR, frequency: 0.05, threshold: 0.3, noiseOffset: 7500 },
+      ],
+      paths: { count: { min: 1, max: 2 }, material: [Material.PAVED_ROAD, Material.SIDEWALK] },
+    },
+    objects: {
+      inside: { [ObjectRole.CLUSTER]: 0, [ObjectRole.TREE]: 0.03, [ObjectRole.DEAD]: 0.02, [ObjectRole.SCATTER]: 0.05, [ObjectRole.GROUND_COVER]: 0.12 },
+      groves: null,
+    },
+    structures: {
+      compounds: { min: 0, max: 0 }, buildings: { min: 0, max: 0 }, storeys: { 1: 1 },
+      art: { 'buildings-airfield': 1 },
+      pens: { min: 0, max: 0 },
+      signs: { min: 1, max: 1, art: { 'sign-road-metal': 2, 'sign-road-metal-side': 1 } },
+      walls: { materials: { concrete: 1 }, damage: 'heavy', overgrown: 0.1 },
+    },
+    containers: {},
+    river: null,
+    trail: null,
+  },
+  [AreaType.BOTANICAL]: {
+    // A Victorian botanical garden gone to seed (`.dev/features/BOTANICAL-GARDEN-DESIGN.md`): the town's planted oak and
+    // prunus border with clipped hedge runs, lawns gone to dead grass, bare dirt beds and gravel walks; the glasshouse
+    // garden itself is the iron-fenced `botanical-garden` district (`CONFIG.districts`). No plateaus (`plateaus.areas`
+    // has none). Its buildings are the room's (`buildings`, `art`) and the district's; 0 here, as FIELD's.
+    border: { kind: null, species: Region.DOWNTOWN, runs: { length: { min: 4, max: 10 }, weights: { trees: 3, wall: 2, boulders: 0.5 } } },
+    ground: {
+      desert: false,
+      floor: InteriorFloor.GRASS,
+      patches: [
+        { material: Material.DEAD_GRASS, frequency: 0.07, threshold: 0.34, noiseOffset: 8100 },
+        // Planting beds dug over and left bare.
+        { material: Material.DIRT, frequency: 0.14, threshold: 0.3, noiseOffset: 8500 },
+      ],
+      paths: { count: { min: 2, max: 3 }, material: [Material.GRAVEL_PATH] },
+    },
+    objects: {
+      inside: { [ObjectRole.CLUSTER]: 0, [ObjectRole.TREE]: 0.08, [ObjectRole.DEAD]: 0.04, [ObjectRole.SCATTER]: 0.1, [ObjectRole.GROUND_COVER]: 0.25 },
+      groves: null,
+    },
+    structures: {
+      compounds: { min: 0, max: 0 }, buildings: { min: 0, max: 0 }, storeys: { 1: 1 },
+      art: { 'buildings-botanical': 1 },
+      pens: { min: 0, max: 0 },
+      signs: { min: 1, max: 1, art: { 'sign-wooden': 2, 'sign-wooden-side': 1 } },
+      walls: { materials: { hedge: 1 }, damage: 'partial', overgrown: 0.5 },
+    },
+    containers: {},
+    river: null,
+    trail: null,
+  },
+  [AreaType.CITY]: {
+    // The abandoned city past downtown (`.dev/features/ABANDONED-CITY-DESIGN.md`): the town's planted border with concrete
+    // wall, junk and barrier runs, the ground paved over — concrete lots, dead verges, ash round the burnt blocks — and
+    // crossed by sidewalks; hardly a tree. Its streets are the room's grid (`rooms[].streets`), the avenue's blocks and the
+    // supermarket lot districts (`CONFIG.districts`), the room's `buildings` / `art` the rest. No plateaus.
+    border: { kind: null, species: Region.DOWNTOWN, runs: { length: { min: 4, max: 10 }, weights: { trees: 1, wall: 3, junk: 2, barriers: 3, containers: 1 } } },
+    ground: {
+      desert: false,
+      floor: InteriorFloor.GRASS,
+      patches: [
+        { material: Material.CONCRETE_FLOOR, frequency: 0.05, threshold: 0.46, noiseOffset: 9300 },
+        { material: Material.DEAD_GRASS, frequency: 0.07, threshold: 0.4, noiseOffset: 9700 },
+        { material: Material.ASH, frequency: 0.09, threshold: 0.24, noiseOffset: 9900 },
+      ],
+      paths: { count: { min: 1, max: 2 }, material: [Material.SIDEWALK] },
+      // The way in is a paved road, carried on by the room's street grid (`rooms[].streets`).
+      trail: Material.PAVED_ROAD,
+    },
+    objects: {
+      inside: { [ObjectRole.CLUSTER]: 0, [ObjectRole.TREE]: 0.03, [ObjectRole.DEAD]: 0.04, [ObjectRole.SCATTER]: 0.05, [ObjectRole.GROUND_COVER]: 0.12 },
+      groves: null,
+    },
+    structures: {
+      compounds: { min: 0, max: 1 }, buildings: { min: 0, max: 0 }, storeys: { 1: 1 },
+      art: { 'buildings-city-blocks': 1 },
+      pens: { min: 0, max: 0 },
+      signs: { min: 1, max: 2, art: { 'sign-road-metal': 2, 'sign-road-metal-side': 1 } },
+      walls: { materials: { concrete: 2, brick: 1 }, damage: 'heavy', overgrown: 0.05 },
+    },
+    containers: { [ContainerSite.OPEN]: 0.5 },
+    river: null,
+    trail: null,
+  },
+  [AreaType.BROADCAST]: {
+    // WKZD's hilltop (`.dev/features/RADIO-BROADCAST-DESIGN.md`): a border of conifers and boulders on the slopes, the
+    // crown wind-scoured — dead grass, bare rock and dirt — under a few cliffed outcrops (`plateaus.areas`), a gravel
+    // road up from the trail (`rooms[].streets`); the station is the fenced `broadcast-station` district
+    // (`CONFIG.districts`), its relay towers and wrecked masts `CONFIG.props` (props/broadcast.mjs). No buildings of its
+    // own (0 here, as FIELD's).
+    border: { kind: null, species: Region.FOREST, runs: { length: { min: 4, max: 10 }, weights: { trees: 3, boulders: 4, deadwood: 1 } } },
+    ground: {
+      desert: false,
+      floor: InteriorFloor.GRASS,
+      patches: [
+        { material: Material.DEAD_GRASS, frequency: 0.07, threshold: 0.38, noiseOffset: 10100 },
+        { material: Material.ROCK, frequency: 0.08, threshold: 0.34, noiseOffset: 10500 },
+        { material: Material.DIRT, frequency: 0.1, threshold: 0.26, noiseOffset: 10900 },
+      ],
+      paths: { count: { min: 0, max: 1 }, material: [Material.GRAVEL_PATH] },
+      // The way in is the station's gravel road, carried on to its gate by the room's street lines (`rooms[].streets`).
+      trail: Material.GRAVEL,
+    },
+    objects: {
+      inside: { [ObjectRole.CLUSTER]: 0, [ObjectRole.TREE]: 0.04, [ObjectRole.DEAD]: 0.04, [ObjectRole.SCATTER]: 0.22, [ObjectRole.GROUND_COVER]: 0.18 },
+      groves: null,
+    },
+    structures: {
+      compounds: { min: 0, max: 0 }, buildings: { min: 0, max: 0 }, storeys: { 1: 1 },
+      art: { 'buildings-broadcast': 1 },
+      pens: { min: 0, max: 0 },
+      signs: { min: 1, max: 1, art: { 'sign-road-metal': 2, 'sign-road-metal-side': 1 } },
+      walls: { materials: { stone: 1 }, damage: 'heavy', overgrown: 0.2 },
+    },
+    // No crates out on open ground: the conservative tile flood can't climb a cliffed outcrop to one on its top.
     containers: { [ContainerSite.OPEN]: 0 },
     river: null,
     trail: null,

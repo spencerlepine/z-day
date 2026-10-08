@@ -24,7 +24,7 @@
     {
       "label": "cc",
       "type": "shell",
-      "command": "claude --dangerously-skip-permissions",
+      "command": "t z-day-claude claude --dangerously-skip-permissions",
       "options": {
         "shell": {
           "executable": "${env:SHELL}",

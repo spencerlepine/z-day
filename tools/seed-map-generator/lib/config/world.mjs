@@ -21,7 +21,7 @@ export const world = {
   // holds and how big they roll. `chunkSize` is that w/h range, and is what makes a region read
   // as big or small on the map. Keep a region's disc on its own side of every barrier.
   regions: {
-    [Region.FOREST]: { name: 'Forest', center: { x: 115, y: 110 }, radius: 210, chunkSize: { min: 72, max: 86 } },
+    [Region.FOREST]: { name: 'Forest', center: { x: 115, y: 110 }, radius: 170, chunkSize: { min: 72, max: 86 } },
     [Region.DOWNTOWN]: { name: 'Downtown', center: { x: 295, y: 110 }, radius: 190, chunkSize: { min: 90, max: 104 } },
     [Region.SWAMP]: { name: 'Swamp', center: { x: 205, y: 300 }, radius: 120, chunkSize: { min: 60, max: 66 } },
   },

@@ -2,7 +2,7 @@
 /**
  * World Map Generator for Z-Day — V2 layered ground system.
  *
- * Generates 12 interconnected map chunks with organic circular shapes, scattered
+ * Generates 15 interconnected map chunks with organic circular shapes, scattered
  * across the world like towns rather than a grid, plus the indoor `*_room` maps behind their
  * building doors (see the "Indoor rooms" section).
  *
@@ -63,15 +63,15 @@
  * overlay. There is deliberately no general n-layer blending engine here.
  *
  * Usage: node generate-maps.mjs
- * Output: ../../src/assets/maps/NNN_overworld.json (11 files) plus their NNN-NNN_room.json interiors
+ * Output: ../../src/assets/maps/NNN_overworld.json (15 files) plus their NNN-NNN_room.json interiors
  */
 
 import { readdirSync, rmSync, writeFileSync } from 'fs';
 import { join, resolve } from 'path';
 import { fileURLToPath } from 'url';
-import { Footing, GENERATED_MAP_PATTERN } from './lib/vocabulary.mjs';
+import { Footing, GENERATED_MAP_PATTERN, overworldMapId } from './lib/vocabulary.mjs';
 import { CONFIG } from './lib/config.mjs';
-import { rngSeed } from './lib/rng.mjs';
+import { rng, rngSeed } from './lib/rng.mjs';
 import { planWorld } from './lib/biome.mjs';
 import { generateInteriorRoom, joinSharedLevels } from './lib/interiors.mjs';
 import { generateRoom } from './lib/room.mjs';
@@ -136,11 +136,17 @@ function main() {
   const generatedRooms = [];
   // Shared networks built so far by `shared` key: a deeper level linking into one joins it instead (`joinSharedNetwork`).
   const sharedNetworks = new Map();
+  // A `place`d chunk's rooms (appended to a finished layout, `scatterRoomPositions`) put the shared `rng()` stream back
+  // where they found it, so every other chunk's rooms roll as they did before it was added.
+  const appended = placedRooms.flatMap((r, i) => (r.place ? [`${overworldMapId(i).split('_')[0]}-`] : []));
   while (interiorQueue.length > 0) {
     const spec = interiorQueue.shift();
     const owner = spec.shared && sharedNetworks.get(spec.shared);
     if (owner && joinSharedNetwork(spec, owner, outputs)) continue;
+    const isolated = appended.some((prefix) => spec.id.startsWith(prefix));
+    const before = isolated ? rng.state() : null;
     const { map, childSpecs, joinSlots } = generateInteriorRoom(spec, interiorBudget);
+    if (isolated) rng.restore(before);
     if (spec.shared && !owner) sharedNetworks.set(spec.shared, { map, joinSlots: joinSlots ?? [] });
     generatedRooms.push(map);
     interiorQueue.push(...childSpecs);

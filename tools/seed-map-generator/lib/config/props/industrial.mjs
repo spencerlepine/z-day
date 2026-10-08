@@ -164,7 +164,7 @@ export const INDUSTRIAL_FAMILIES = [
   {
     // Towns: beside the garbage bags, against a building's side wall, now and then by a path.
     name: 'burn-barrel-town', sheet: 'junk', match: /^burn-barrel-/,
-    where: { areas: [AreaType.TOWN, AreaType.DESERT] },
+    where: { areas: [AreaType.TOWN, AreaType.DESERT, AreaType.CITY] },
     anchors: { [PropAnchor.KIN]: 0.4, [PropAnchor.BUILDING_SIDE]: 0.4, [PropAnchor.PATH]: 0.2 },
     kin: ['trash-bag-pile'],
     groups: { min: 0, max: 1 }, groupSize: { min: 1, max: 1 }, groupGap: 0,

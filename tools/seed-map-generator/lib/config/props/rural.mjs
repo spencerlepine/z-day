@@ -132,7 +132,7 @@ export const RURAL_FAMILIES = [
   // yards of town and desert chunks. Open ground, path cells included; sparse.
   {
     name: 'decal-blood', sheet: 'decals', match: /^blood-/,
-    where: { areas: [AreaType.TOWN, AreaType.DESERT] },
+    where: { areas: [AreaType.TOWN, AreaType.DESERT, AreaType.CITY] },
     anchors: { [PropAnchor.OPEN]: 1 },
     groups: { min: 1, max: 2 }, groupSize: { min: 1, max: 1 }, groupGap: 0,
     footings: [Footing.PAVED, Footing.FULL_DIRT],
@@ -141,7 +141,7 @@ export const RURAL_FAMILIES = [
   {
     // Where cars stood: roads, lots and the industrial yards.
     name: 'decal-oil-stain', sheet: 'decals', match: /^oil-stain-/,
-    where: { areas: [AreaType.TOWN, AreaType.DESERT] },
+    where: { areas: [AreaType.TOWN, AreaType.DESERT, AreaType.CITY] },
     anchors: { [PropAnchor.OPEN]: 1 },
     groups: { min: 1, max: 3 }, groupSize: { min: 1, max: 1 }, groupGap: 0,
     footings: [Footing.PAVED],
@@ -149,7 +149,7 @@ export const RURAL_FAMILIES = [
   },
   {
     name: 'decal-scorch', sheet: 'decals', match: /^scorch-mark-/,
-    where: { areas: [AreaType.TOWN, AreaType.DESERT] },
+    where: { areas: [AreaType.TOWN, AreaType.DESERT, AreaType.CITY] },
     anchors: { [PropAnchor.OPEN]: 1 },
     groups: { min: 0, max: 2 }, groupSize: { min: 1, max: 1 }, groupGap: 0,
     footings: [Footing.PAVED, Footing.FULL_DIRT],
@@ -158,7 +158,7 @@ export const RURAL_FAMILIES = [
   {
     // Blown newspaper, now and then two sheets a tile apart.
     name: 'decal-newspaper', sheet: 'decals', match: /^newspaper-litter-/,
-    where: { areas: [AreaType.TOWN] },
+    where: { areas: [AreaType.TOWN, AreaType.CITY] },
     anchors: { [PropAnchor.OPEN]: 1 },
     groups: { min: 1, max: 3 }, groupSize: { min: 1, max: 2 }, groupGap: 1,
     footings: [Footing.PAVED, Footing.FULL_DIRT, Footing.FULL_GRASS],
@@ -167,7 +167,7 @@ export const RURAL_FAMILIES = [
   {
     // A firefight's brass, next to the blood now and then.
     name: 'decal-shell-casings', sheet: 'decals', match: /^shell-casings/,
-    where: { areas: [AreaType.TOWN, AreaType.DESERT] },
+    where: { areas: [AreaType.TOWN, AreaType.DESERT, AreaType.CITY] },
     anchors: { [PropAnchor.KIN]: 0.5, [PropAnchor.OPEN]: 0.5 },
     kin: ['decal-blood'],
     groups: { min: 0, max: 1 }, groupSize: { min: 1, max: 1 }, groupGap: 0,
@@ -179,7 +179,7 @@ export const RURAL_FAMILIES = [
     // interactable, `bunkerTemplates.sewers`). Downtown pavement (roads and
     // lots, path cells included) only, 0-2 a chunk.
     name: 'decal-manhole', sheet: 'decals', match: /^manhole-closed/,
-    where: { regions: [Region.DOWNTOWN], areas: [AreaType.TOWN, AreaType.DESERT] },
+    where: { regions: [Region.DOWNTOWN], areas: [AreaType.TOWN, AreaType.DESERT, AreaType.CITY] },
     anchors: { [PropAnchor.OPEN]: 1 },
     groups: { min: 0, max: 2 }, groupSize: { min: 1, max: 1 }, groupGap: 0,
     footings: [Footing.PAVED],
@@ -189,7 +189,7 @@ export const RURAL_FAMILIES = [
     // Storm-drain grates (sheets/decals, models/drain-grates/; + rusted), flush with the pavement: walked over.
     // Any town's roads, sidewalks and lots, 0-3 a chunk, well apart.
     name: 'decal-storm-drain', sheet: 'decals', match: /^storm-drain-grate/,
-    where: { areas: [AreaType.TOWN, AreaType.DESERT] },
+    where: { areas: [AreaType.TOWN, AreaType.DESERT, AreaType.CITY] },
     anchors: { [PropAnchor.OPEN]: 1 },
     groups: { min: 0, max: 3 }, groupSize: { min: 1, max: 1 }, groupGap: 0,
     footings: [Footing.PAVED],

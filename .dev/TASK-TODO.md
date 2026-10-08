@@ -1,5 +1,8 @@
 ## Play-Testing bugs
 
+-> Game balancing loot - need backpacks/progression? Currnetly i play a while with inventory. Need to increase to 15 or something at minimum, then check and see if we can add backpacks to loot tables better.
+-> The "special" item sunray popup appears before we actually have it in the inventory - if inventory is full, it still renders the overlay, even when we don't end up aqcuireing it!
+-> Special items like COMPASS/RADAR still should take up an inventory slot, so we can SEE that they are present. By then, in later game, we already have huge backpack
 - Split up "wall" decal art into a new tool? Decouple it, stop manually drawing it on ALL wall pieces at build time. We can add simple in-game logic for static layering - wall (Bg), decal (fg)
 - Need to create north-facing door openings - it doesn't show a literal door, but it's light or a hallway enough gap that it's obivous we can walk through. Like the haunted house entrance for example, a south facing door, leading to a south facing door.. hmm..
  

@@ -248,9 +248,9 @@ export interface EnemyTypeDef {
    * a frame of the walk sheet, so it can be drawn with detail the 32×32 sprite has no room for.
    * Omitted leaves the portrait hole empty (the Monsterdex keeps a blank square of the same size).
    *
-   * **Naming convention:** `/sprites/characters/enemy/<folder>/<folder>-profile-pic.png`, where
+   * **Naming convention:** `/sprites/characters/enemy/<folder>/128x128-profile-pic.png`, where
    * `<folder>` is the last segment of this type's `sprite` path — e.g. the Brute's
-   * `brute/brute-profile-pic.png`. Never point it at a file that doesn't exist yet:
+   * `brute/128x128-profile-pic.png`. Never point it at a file that doesn't exist yet:
    * `assetUsage.test.ts` fails the build on a rooted path to a missing file.
    *
    * It lives here rather than on `BossDef` so an ordinary enemy can have one too: the card is
@@ -442,6 +442,7 @@ function generatedZombie(
     // TODO-HUMAN: placeholder flavour copy.
     description,
     sprite,
+    portrait: `${sprite}128x128-profile-pic.png`,
     attackSprite: `${sprite}16x16-attack-sheet.png`,
     sounds: GENERATED_ZOMBIE_SOUNDS,
     stats: {
@@ -478,7 +479,7 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
     name: 'Shambler',
     // TODO-HUMAN: placeholder flavour copy.
     description: 'A slow, dead-eyed wanderer that drifts toward noise — harmless alone, lethal in a crowd.',
-    portrait: '/sprites/characters/enemy/shambler/shambler-profile-pic.jpeg',
+    portrait: '/sprites/characters/enemy/shambler/128x128-profile-pic.png',
     sprite: '/sprites/characters/enemy/shambler/',
     attackSprite: '/sprites/characters/enemy/shambler/16x16-attack-sheet.png',
     sounds: {
@@ -516,7 +517,7 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
     name: 'Bloater',
     // TODO-HUMAN: placeholder flavour copy.
     description: 'A swollen corpse that keeps its distance and lobs grenades, then shuffles off to throw again.',
-    portrait: '/sprites/characters/enemy/bloater/bloater-profile-pic.jpeg',
+    portrait: '/sprites/characters/enemy/bloater/128x128-profile-pic.png',
     sprite: '/sprites/characters/enemy/bloater/',
     attackSprite: '/sprites/characters/enemy/bloater/16x16-attack-sheet.png',
     sounds: {
@@ -595,7 +596,7 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
     // TODO-HUMAN: placeholder flavour copy.
     description: 'A relentless dead thing that tears rather than gnaws — the hardest hit and the deepest wounds of the horde.',
     sprite: '/sprites/characters/enemy/revenant/',
-    portrait: '/sprites/characters/enemy/revenant/revenant-profile-pic.jpeg',
+    portrait: '/sprites/characters/enemy/revenant/128x128-profile-pic.png',
     attackSprite: '/sprites/characters/enemy/revenant/16x16-attack-sheet.png',
     sounds: {
       attackSound: '/sfx/voice/revenant/attack.ogg',
@@ -632,7 +633,7 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
     // TODO-HUMAN: placeholder flavour copy.
     description: 'A fresh corpse that charges at full tilt the moment it spots you, until its lungs give out.',
     sprite: '/sprites/characters/enemy/sprinter/',
-    portrait: '/sprites/characters/enemy/sprinter/sprinter-profile-pic.jpeg',
+    portrait: '/sprites/characters/enemy/sprinter/128x128-profile-pic.png',
     attackSprite: '/sprites/characters/enemy/sprinter/16x16-attack-sheet.png',
     sounds: {
       attackSound: '/sfx/voice/sprinter/attack.ogg',
@@ -692,7 +693,7 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
     description: 'A towering boss that hurls fireballs as it closes, then flattens everything around it with a ground slam.',
     sprite: '/sprites/characters/enemy/brute/',
     attackSprite: '/sprites/characters/enemy/brute/32x32-attack-sheet.png',
-    portrait: '/sprites/characters/enemy/brute/brute-profile-pic.png',
+    portrait: '/sprites/characters/enemy/brute/128x128-profile-pic.png',
     sounds: {
       attackSound: '/sfx/voice/brute/attack.ogg',
       hurtSound: '/sfx/voice/brute/hurt.ogg',
@@ -880,6 +881,7 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
     // TODO-HUMAN: placeholder flavour copy.
     description: 'A drowned rotter that never leaves the water. It watches from below, then lobs poison.',
     sprite: '/sprites/characters/enemy/swamp-zombie/',
+    portrait: '/sprites/characters/enemy/swamp-zombie/128x128-profile-pic.png',
     attackSprite: '/sprites/characters/enemy/swamp-zombie/16x16-throw-sheet.png',
     animations: ['underwater', 'emerge', 'creep', 'notice', 'throw', 'plop'],
     submerged: {

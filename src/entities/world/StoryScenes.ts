@@ -87,7 +87,7 @@ export const CHARACTERS: Record<CharacterId, CharacterDef> = {
   [CharacterId.PLAYER]: { name: 'You', portrait: null, side: PortraitSide.LEFT },
   [CharacterId.BRUTE]: {
     name: 'The Brute',
-    portrait: '/sprites/characters/enemy/brute/brute-dialog-portrait.png',
+    portrait: '/sprites/characters/enemy/brute/64x64-potrait.png',
     side: PortraitSide.RIGHT,
   },
 };

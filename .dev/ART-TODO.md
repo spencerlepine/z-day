@@ -1,5 +1,9 @@
 # Art TODO
 
+Cut-scene art, generate a bunch of 2d full-screen art scenes
+Boss concept art - 2d sketches
+Biome areas concept art..
+
 Non-launch-blocking art redraws, moved from TASK-TODO.md.
 
 ### Design item sprite art style and pipeline [STATUS: DOC READY, IMPLEMENTATION TODO]

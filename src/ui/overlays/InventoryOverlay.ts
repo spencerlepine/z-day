@@ -9,7 +9,7 @@
  * see `syncTabScroll`.
  *  - INVENTORY: the scrollable item grid (`GRID_COLS` wide, `VISIBLE_ROWS` tall) with a
  *    decorative scrollbar, and beneath it the player section — the armor slot row and the weapon
- *    slot bar left-aligned under the grid, with one 1:2 portrait spanning both on their right.
+ *    slot bar left-aligned under the grid.
  *  - There is no player tab. The live stat card (`StatHUD`) stays up over the inventory instead,
  *    with its numbers showing — see `setGameplayHudHidden` in index.ts.
  *  - JOURNAL: one card per enemy type the player has killed, in order of first kill
@@ -105,7 +105,6 @@ import {
 } from '../components/SlotCell';
 import { menuKeyHint, HintSource } from '../MenuKeyHintHUD';
 import { showWarningPopup } from '../components/Popups';
-import { PLAYER_STANDING_PORTRAIT } from '../components/PlayerPortrait';
 import { UILayer } from '../Layers';
 import {
   artPx,
@@ -296,9 +295,8 @@ const GRID_PANEL_WIDTH_U =
 const SLOT_BAR_WIDTH_U =
   WEAPON_SLOT_COUNT * CELL_SIZE_U + (WEAPON_SLOT_COUNT - 1) * CELL_GAP_U;
 
-/** The small portrait on the inventory tab: 1:2, exactly as tall as the two slot rows (UI units). */
-const SMALL_PORTRAIT_HEIGHT_U = CELL_SIZE_U * 2 + CELL_GAP_U;
-const SMALL_PORTRAIT_WIDTH_U = Math.round(SMALL_PORTRAIT_HEIGHT_U / 2);
+/** The gear box on the inventory tab: exactly as tall as the two slot rows (UI units). */
+const GEAR_HEIGHT_U = CELL_SIZE_U * 2 + CELL_GAP_U;
 
 /**
  * Every frame's inner width, fixed rather than derived per tab, so the overlay can't jump
@@ -312,7 +310,7 @@ const SMALL_PORTRAIT_WIDTH_U = Math.round(SMALL_PORTRAIT_HEIGHT_U / 2);
 const FRAME_WIDTH_U = Math.max(
   GRID_PANEL_WIDTH_U + SECTION_GAP_U + SCROLLBAR_WIDTH_U,
   // The player section is indented to line its slots up with the grid cells — see its margin-left.
-  GRID_PANEL_CHROME_U + SLOT_BAR_WIDTH_U + SECTION_GAP_U + SMALL_PORTRAIT_WIDTH_U,
+  GRID_PANEL_CHROME_U + SLOT_BAR_WIDTH_U,
 );
 
 /**
@@ -329,7 +327,7 @@ const FRAME_PADDING_HEIGHT_U = SECTION_GAP_U * 2;
 const INVENTORY_TAB_HEIGHT_U =
   GRID_PANEL_HEIGHT_U + FRAME_PADDING_HEIGHT_U
   + FRAME_SPLIT_GAP_U
-  + SMALL_PORTRAIT_HEIGHT_U + FRAME_PADDING_HEIGHT_U;
+  + GEAR_HEIGHT_U + FRAME_PADDING_HEIGHT_U;
 
 /**
  * The single-frame tabs (Journal, Skills) are shorter than the inventory tab's two frames:
@@ -1553,7 +1551,6 @@ export class InventoryOverlay {
         </div>
         <div class="inv-frame inv-frame--gear">
           <div class="inv-player-section">
-            <div class="inv-portrait-bay"><img class="inv-portrait-small" src="${PLAYER_STANDING_PORTRAIT}" alt="player" /></div>
             ${this.armorRowHtml(state)}
             ${this.weaponRowHtml(state)}
           </div>
@@ -1863,7 +1860,7 @@ ${bunkerBevelCss('.inv-frame', {
         height: ${uiPx(GRID_PANEL_HEIGHT_U)};
       }
       .inv-frame--gear {
-        height: ${uiPx(SMALL_PORTRAIT_HEIGHT_U)};
+        height: ${uiPx(GEAR_HEIGHT_U)};
         margin-top: ${uiPx(FRAME_SPLIT_GAP_U)};
       }
       /* A single-frame tab: one box, shorter than the inventory tab's two — see
@@ -1936,18 +1933,10 @@ ${bunkerBevelCss('.inv-capacity', { chamfer: 1, frame: 1, positioned: false })}
         --bv-face: var(--ui-danger-bg);
         color: var(--ui-danger-text-hover);
       }
-      /*
-       * Portrait beside two rows of slots, the portrait spanning both — one 1:2 figure rather
-       * than a copy per row, so the armor a player is wearing is shown next to the slots that
-       * hold it.
-       */
+      /* Two rows of slots: armor, then weapons. */
       .inv-player-section {
         display: grid;
-        /* Slots first, portrait second — the rows read left to right off the grid above them, and
-           the figure closes the block on the right. */
-        grid-template-columns: auto ${uiPx(SMALL_PORTRAIT_WIDTH_U)};
         grid-template-rows: ${uiPx(CELL_SIZE_U)} ${uiPx(CELL_SIZE_U)};
-        column-gap: ${uiPx(SECTION_GAP_U)};
         row-gap: ${uiPx(CELL_GAP_U)};
         /*
          * Indented by the grid recess's own chrome, so the slot boxes line up with the grid
@@ -1955,29 +1944,6 @@ ${bunkerBevelCss('.inv-capacity', { chamfer: 1, frame: 1, positioned: false })}
          * follows down the column.
          */
         margin-left: ${uiPx(GRID_PANEL_CHROME_U)};
-      }
-      /* The figure stands in a recessed bay, so it reads as part of the panel rather than pasted on. */
-      .inv-portrait-bay {
-        --bv-outline: var(--ui-border-dark);
-        --bv-frame-top: var(--ui-bg-black);
-        --bv-frame: var(--ui-bg-black);
-        --bv-frame-shade: var(--ui-metal);
-        --bv-recess: var(--ui-inventory-recess);
-        --bv-face: var(--ui-panel-dark);
-        --bv-face-shade: var(--ui-inventory-recess);
-        grid-column: 2;
-        grid-row: 1 / span 2;
-        width: ${uiPx(SMALL_PORTRAIT_WIDTH_U)};
-        height: ${uiPx(SMALL_PORTRAIT_HEIGHT_U)};
-      }
-${bunkerBevelCss('.inv-portrait-bay', { chamfer: 2, frame: 1, recess: 0, faceLayers: [BUNKER_TEXTURE.grid] })}
-      .inv-portrait-small {
-        position: absolute;
-        inset: ${artPx(3)};
-        width: calc(100% - ${artPx(6)});
-        height: calc(100% - ${artPx(6)});
-        object-fit: contain;
-        image-rendering: pixelated;
       }
       /*
        * The tab strip. Deliberately *unchromed*: no background, no border, no bar behind the tabs —

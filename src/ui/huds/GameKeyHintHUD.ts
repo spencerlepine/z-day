@@ -1,16 +1,17 @@
 /**
- * GameKeyHintHUD — the in-game key legend: four fixed cells in the bottom-right corner, each lit
- * when its press would do something right now and greyed out when it wouldn't.
+ * GameKeyHintHUD — the in-game key legend: four fixed cells, each lit when its press would do
+ * something right now and greyed out when it wouldn't.
  *
  * ```
- *   hand   map          hand:  a world prompt is up (door, chest, loot, dog), badged with
- *   item   backpack            whichever key that prompt is asking for
- *                       map, backpack: always lit
- *                       item:  what the held item does — use, or build for a placeable
+ *   backpack        hand          hand:  a world prompt is up (door, chest, loot, dog), badged
+ *                   item   map           with whichever key that prompt is asking for
+ *                                  map, backpack: always lit
+ *                                  item:  what the held item does — use, or build for a placeable
  * ```
  *
- * Always four cells, never a list that grows and shrinks: the corner keeps its shape, so the
- * player learns where to look and reads state by brightness alone. Icons only — no labels.
+ * Backpack sits alone in the bottom-left corner; hand, item, and map cluster in the bottom-right.
+ * Always the same four cells, never a list that grows and shrinks: each corner keeps its shape,
+ * so the player learns where to look and reads state by brightness alone. Icons only — no labels.
  *
  * Its counterpart for menus and modes is `MenuKeyHintHUD`, the labelled strip in the same corner.
  * Whenever that strip is up — a dialog, a sign, build mode's legend — this grid steps aside
@@ -74,13 +75,22 @@ const ICON_FRAMES: Record<KeyHintIcon, string> = {
 
 /** The icon box, in art px — the same 12px a slot gives its item, so the corner matches the bar. */
 const ICON_ART_PX = 12;
-const ICON_U = ICON_ART_PX * SLOT_ART_U;
+/** Exported so other bottom-left HUDs (the pickup log) can clear the backpack cell's height. */
+export const ICON_U = ICON_ART_PX * SLOT_ART_U;
+
+/**
+ * The backpack sprite's own left padding within its icon box — measured off
+ * `72x72-key-hint-icons.png`'s `key-hint-backpack` frame (64px wide, art trimmed to 46px starting
+ * at x=9). Exported so the pickup log's text can start where the glyph itself starts, not where
+ * its box does.
+ */
+export const BACKPACK_ICON_LEFT_INSET_U = ICON_U * (9 / 64);
 
 /**
  * Space between neighbouring icons (UI units). Each cell is exactly its icon — no slot ring or
  * margin around it — so this is the whole gap, and the bottom row sits flush on the safe area.
  */
-const ICON_GAP_U = 16;
+export const ICON_GAP_U = 16;
 
 /** Side of the key badge on each lit icon (UI units). */
 const KEY_BADGE_U = 20;
@@ -92,26 +102,35 @@ const KEY_BADGE_U = 20;
  */
 const KEY_GLYPH_LIFT_PADDING_EM = 0.09;
 
-function cellHtml(cell: HintCell): string {
+/** Grid area name within `#hud-game-key-hint`, one per cluster cell. */
+type ClusterArea = 'hand' | 'item' | 'map';
+
+function cellHtml(cell: HintCell, area?: ClusterArea): string {
   const lit = cell.action !== null;
   const key = lit
     ? `<span class="game-key-hint__key">${getKeyForAction(cell.action!)}</span>` : '';
   const icon = `<div class="game-key-hint__icon">${spriteIconHtml(ICON_FRAMES[cell.icon])}</div>`;
-  return `<div class="game-key-hint__cell${lit ? '' : ' game-key-hint__cell--off'}">${icon}${key}</div>`;
+  const areaClass = area ? ` game-key-hint__cell--${area}` : '';
+  return `<div class="game-key-hint__cell${areaClass}${lit ? '' : ' game-key-hint__cell--off'}">${icon}${key}</div>`;
 }
 
 export class GameKeyHintHUD {
   private container: HTMLDivElement;
+  private backpackContainer: HTMLDivElement;
   private placingSystem: PlacingSystem | null = null;
   private visible = false;
   /** Rendered markup, so an unchanged legend doesn't touch the DOM every frame. */
   private currentHtml = '';
+  private currentBackpackHtml = '';
 
   constructor() {
     injectStyles();
     this.container = document.createElement('div');
     this.container.id = 'hud-game-key-hint';
     safeAreaRoot().appendChild(this.container);
+    this.backpackContainer = document.createElement('div');
+    this.backpackContainer.id = 'hud-game-key-hint-backpack';
+    safeAreaRoot().appendChild(this.backpackContainer);
     menuKeyHint.onVisibilityChange(() => this.applyDisplay());
     // Hidden until boot finishes, like the slot bar — see `SlotBarHUD`'s constructor.
     this.setVisible(false);
@@ -146,17 +165,24 @@ export class GameKeyHintHUD {
       item = { icon: ITEM_ICONS[useKind], action: usable ? unlessClaimed(ITEM_USE_ACTIONS[useKind]) : null };
     }
 
-    // Grid order: top-left, top-right, bottom-left, bottom-right.
+    // Right-hand cluster: top-right hand, bottom-left item, bottom-right map.
     const html = [
-      { icon: KeyHintIcon.HAND, action: claimed },
-      { icon: KeyHintIcon.MAP, action: Action.MAP_OPEN },
-      item,
-      { icon: KeyHintIcon.BACKPACK, action: Action.INVENTORY_OPEN },
-    ].map(cellHtml).join('');
+      cellHtml({ icon: KeyHintIcon.HAND, action: claimed }, 'hand'),
+      cellHtml(item, 'item'),
+      cellHtml({ icon: KeyHintIcon.MAP, action: Action.MAP_OPEN }, 'map'),
+    ].join('');
 
-    if (html === this.currentHtml) return;
-    this.currentHtml = html;
-    this.container.innerHTML = html;
+    if (html !== this.currentHtml) {
+      this.currentHtml = html;
+      this.container.innerHTML = html;
+    }
+
+    // Backpack stands alone in the bottom-left corner.
+    const backpackHtml = cellHtml({ icon: KeyHintIcon.BACKPACK, action: Action.INVENTORY_OPEN });
+    if (backpackHtml !== this.currentBackpackHtml) {
+      this.currentBackpackHtml = backpackHtml;
+      this.backpackContainer.innerHTML = backpackHtml;
+    }
   }
 
   setVisible(visible: boolean) {
@@ -168,6 +194,7 @@ export class GameKeyHintHUD {
   private applyDisplay() {
     const shown = this.visible && !menuKeyHint.isShowing();
     this.container.style.display = shown ? 'grid' : 'none';
+    this.backpackContainer.style.display = shown ? 'block' : 'none';
   }
 }
 
@@ -186,14 +213,29 @@ function injectStyles() {
       bottom: 0;
       display: none;
       grid-template-columns: repeat(2, ${uiPx(ICON_U)});
-      grid-auto-rows: ${uiPx(ICON_U)};
+      grid-template-rows: repeat(2, ${uiPx(ICON_U)});
+      grid-template-areas:
+        ".    hand"
+        "item map";
       gap: ${uiPx(ICON_GAP_U)};
+      z-index: ${UILayer.HUD};
+      pointer-events: none;
+    }
+    /* Flush with the safe area's bottom-left corner, standing apart from the right-hand cluster. */
+    #hud-game-key-hint-backpack {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      display: none;
       z-index: ${UILayer.HUD};
       pointer-events: none;
     }
     .game-key-hint__cell {
       position: relative;
     }
+    .game-key-hint__cell--hand { grid-area: hand; }
+    .game-key-hint__cell--item { grid-area: item; }
+    .game-key-hint__cell--map { grid-area: map; }
     .game-key-hint__icon {
       width: ${uiPx(ICON_U)};
       height: ${uiPx(ICON_U)};

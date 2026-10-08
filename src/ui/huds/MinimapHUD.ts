@@ -82,6 +82,9 @@ const MINIMAP_RADAR_SWEEP_INTERVAL = 2;
 /** The bezel's thickness: the map screen sits this far in from the HUD's outer edge. */
 const BEZEL_ART = MAP_FRAME_COMPACT_INSET_ART;
 
+/** The frame's full height, in art pixels — exported so other top-right HUDs can sit below it. */
+export const MINIMAP_FRAME_H_ART = SCREEN_H_ART + BEZEL_ART * 2;
+
 /** Blip size — a touch over one tile, so a contact reads at a glance. */
 const BLIP_ART = 4;
 /** How far each corner of a blip is cut, making it a stepped plus-square rather than a box. */

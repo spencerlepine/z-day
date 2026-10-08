@@ -1,17 +1,21 @@
 /**
- * PickupLogHUD — plain-text names of just-collected items, in the bottom-left corner.
+ * PickupLogHUD — plain-text names of just-collected items, in the bottom-left corner, stacked
+ * above the key hint's backpack icon so the two don't overlap, and left-aligned to the backpack
+ * glyph itself rather than its icon box (see `BACKPACK_ICON_LEFT_INSET_U`).
  *
  * The loot tooltip shows only the key, so this is where the player reads what they picked up.
- * Each pickup adds a line; lines stack upward with the earliest at the bottom, and each expires
- * on its own timer, so the oldest leaves first. No chrome — the same plain text as the title
- * screen's version string.
+ * Each line is prefixed `+ `, so a stack of pickups reads as additions. Each pickup adds a line;
+ * lines stack upward with the earliest at the bottom, and each expires on its own timer, so the
+ * oldest leaves first. No chrome — the same plain text as the title screen's version string.
  *
  * Timed by `update(dt)` from the game loop rather than `setTimeout`, so a line doesn't expire
  * behind the inventory or a pause.
  */
 import { ITEM_REGISTRY, Rarity } from '../../entities/items/ItemRegistry';
+import { BACKPACK_ICON_LEFT_INSET_U, ICON_GAP_U, ICON_U } from './GameKeyHintHUD';
 import { UILayer } from '../Layers';
 import { safeAreaRoot } from '../SafeArea';
+import { uiPx } from '../styles/SharedStyles';
 
 /** Seconds a line stays up, the last `FADE_DURATION` of it fading out. */
 const LINE_DURATION = 2;
@@ -45,7 +49,7 @@ export class PickupLogHUD {
     const el = document.createElement('div');
     // Common and unrated stay white; the rest wear the slot ring's `--ui-rarity-*` colour.
     el.className = rarity && rarity !== Rarity.COMMON ? `pickup-log__line pickup-log__line--${rarity}` : 'pickup-log__line';
-    el.textContent = quantity > 1 ? `${name} x${quantity}` : name;
+    el.textContent = quantity > 1 ? `+ ${name} x${quantity}` : `+ ${name}`;
     this.container.appendChild(el);
     this.lines.push({ el, remaining: LINE_DURATION });
     while (this.lines.length > MAX_LINES) this.lines.shift()!.el.remove();
@@ -78,11 +82,14 @@ function injectStyles() {
 
   const style = document.createElement('style');
   style.textContent = `
-    /* Flush with the safe area's bottom-left corner. Reversed, so the first line sits at the bottom. */
+    /*
+     * Flush with the safe area's bottom-left corner, lifted clear of the key hint's backpack
+     * icon below it. Reversed, so the first line sits at the bottom.
+     */
     #hud-pickup-log {
       position: absolute;
-      left: 0;
-      bottom: 0;
+      left: ${uiPx(BACKPACK_ICON_LEFT_INSET_U)};
+      bottom: ${uiPx(ICON_U + ICON_GAP_U)};
       display: none;
       flex-direction: column-reverse;
       align-items: flex-start;

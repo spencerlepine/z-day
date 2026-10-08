@@ -1,5 +1,5 @@
 /**
- * MountedWeaponHUD — the name of the gun being manned, in plain text in the bottom-left corner.
+ * MountedWeaponHUD — the name of the gun being manned, in plain text at the top center.
  *
  * Shown while mounted and hidden otherwise. No chrome — the same plain text as the pickup log.
  */
@@ -50,11 +50,12 @@ function injectStyles() {
 
   const style = document.createElement('style');
   style.textContent = `
-    /* Flush with the safe area's bottom-left corner. */
+    /* Flush with the safe area's top edge, centered. */
     #hud-mounted-weapon {
       position: absolute;
-      left: 0;
-      bottom: 0;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
       display: none;
       z-index: ${UILayer.HUD};
       pointer-events: none;

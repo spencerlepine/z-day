@@ -62,6 +62,7 @@ const FACED_FRAMES = {
   [ContainerType.AMMO_CRATE_STACK]: { prefix: 'ammo-crate-stack', variations: 3 },
   [ContainerType.SUPPLY_CRATE_STACK]: { prefix: 'supply-crate-stack', variations: 3 },
   [ContainerType.TOOLBOX]: { prefix: 'toolbox', variations: 1 },
+  [ContainerType.FIRST_AID_KIT]: { prefix: 'first-aid-kit', variations: 1 },
   [ContainerType.CARDBOARD_BOX_PILE]: { prefix: 'cardboard-box-pile', variations: 1 },
   [ContainerType.WOODEN_CHEST]: { prefix: 'wooden-chest', variations: 1 },
 };

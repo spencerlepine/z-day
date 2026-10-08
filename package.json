@@ -10,7 +10,7 @@
     "test": "vitest run",
     "build": "tsc && npm run test && vite build",
     "build:maps": "cd tools/seed-map-generator && npm run release",
-    "build:ai-training-dist": "vite build --mode record",
+    "build:ai-training-dist": "vite build --mode record && rm -rf tools/ai-player/game-build && cp -r dist tools/ai-player/game-build",
     "deploy": "cd cdk && npm run deploy",
     "build:all": "rm -rf dist && npm install && npm run build:maps && npm run build",
     "release": "npm run build:all && npm run deploy"

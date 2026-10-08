@@ -64,6 +64,19 @@ export const NEARBY_ENEMY_CAP: Record<Difficulty, number> = {
   [Difficulty.HELL]: 8,
 };
 
+/**
+ * At night (`isSleepTime`) every tier's caps — `MAX_ENEMY_COUNT`, `NEARBY_ENEMY_CAP` and an indoor
+ * room's budget — are scaled by this, so the dark is a little more crowded without a second table.
+ */
+export const NIGHT_SPAWN_CAP_MULTIPLIER = 1.25;
+
+export function nightScaledCap(cap: number, night: boolean): number {
+  return night ? Math.round(cap * NIGHT_SPAWN_CAP_MULTIPLIER) : cap;
+}
+
+/** Seconds an indoor room stays quiet after its last wave enemy dies, before the next wave. */
+export const ROOM_CLEARED_RESPAWN_DELAY = 900;
+
 /** Wave enemies appear this many tiles (Chebyshev) from the player: out of reach, near enough to matter. */
 export const SPAWN_RING_TILES = { min: 6, max: 14 };
 

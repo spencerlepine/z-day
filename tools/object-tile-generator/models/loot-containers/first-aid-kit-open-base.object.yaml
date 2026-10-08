@@ -1,0 +1,50 @@
+# The `first_aid_kit` opened (see first-aid-kit-closed-base): the lid hinged up and back, its red
+# cross turned to the front, the tray inside lined with a few gauze rolls and a dark well. Include
+# source only; centred on the pivot (0, 0.28) like the closed case.
+name: first-aid-kit-open-base
+description: A scuffed white steel first-aid case, opened, the lid standing up behind it.
+cells: [1, 1]
+foot: [8, 15]
+box: [12, 10]
+shadow: {rx: 5, ry: 1.5, dy: -1}
+seed: 1
+render: {margin: 2, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  paint: {ramp: church-linen, bands: [-0.3, 0.2, 0.7]}
+  lid:   {ramp: church-linen, bands: [-0.5, 0.0, 0.55]}
+  cross: {ramp: command-stamp, bands: [-0.3, 0.3], priority: 3}
+  scuff: {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 2}
+  iron:  {ramp: stone_dark, bands: [-0.2, 0.3, 0.8], priority: 3}
+  well:  {ramp: stone_dark, bands: [5, 6, 7], priority: 3}
+  gauze: {ramp: church-linen, bands: [-0.1, 0.4, 0.9], priority: 4}
+  clasp: {ramp: payphone-steel, bands: [-0.6, -0.2, 0.3], priority: 4}
+
+groups:
+  box: {k: 0.0}
+  lid: {k: 0.0, join: 0.0}
+  fit: {k: 0.0, join: 0.0}
+
+parts:
+  - group: box
+    mat: paint
+    box: {c: [0, 0.28, 0.08], half: [0.195, 0.13, 0.08], radius: 0.006}
+    regions:
+      - {where: "z < 0.02", mat: scuff}
+      - {where: "(abs(x) > 0.17) & (z < 0.09)", mat: scuff}
+      - {where: "(abs(x) < 0.165) & (abs(y - 0.28) < 0.1) & (z > 0.02)", mat: well}
+  - {group: box, mat: paint, op: subtract, box: {c: [0, 0.28, 0.13], half: [0.17, 0.1, 0.07]}}
+  # lid standing up behind the case, its cross facing the front
+  - group: lid
+    mat: lid
+    box: {c: [0, 0.43, 0.25], half: [0.2, 0.015, 0.13], radius: 0.008}
+    regions:
+      - {where: "(y < 0.44) & (((abs(x) < 0.04) & (abs(z - 0.25) < 0.11)) | ((abs(x) < 0.12) & (abs(z - 0.25) < 0.04)))", mat: cross}
+      - {where: "(abs(x) > 0.17) & (z < 0.15)", mat: scuff}
+  # gauze rolls and a folded dressing in the tray
+  - {group: fit, mat: gauze, cone: {a: [-0.14, 0.24, 0.1], b: [-0.14, 0.32, 0.1], r1: 0.04, r2: 0.04}}
+  - {group: fit, mat: gauze, cone: {a: [-0.04, 0.24, 0.1], b: [-0.04, 0.32, 0.1], r1: 0.04, r2: 0.04}}
+  - {group: fit, mat: gauze, box: {c: [0.1, 0.28, 0.095], half: [0.07, 0.07, 0.025]}}
+  - {group: fit, mat: cross, box: {c: [0.1, 0.28, 0.122], half: [0.02, 0.02, 0.004]}}
+  # latch clasp hanging open at the front
+  - {group: fit, mat: clasp, box: {c: [0, 0.14, 0.07], half: [0.035, 0.012, 0.04]}}

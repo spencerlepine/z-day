@@ -45,9 +45,9 @@ describe('save slots', () => {
     expect(db.has(`rpg-game-state:${DEFAULT_SAVE_SLOT_ID}`)).toBe(true);
   });
 
-  it('mints one stable UUID v4 per claimed position', async () => {
+  it('mints one stable digits-prefixed UUID v4 per claimed position', async () => {
     const id = await claimSaveSlot(0);
-    expect(id).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
+    expect(id).toMatch(/^\d{4}-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
     expect(await claimSaveSlot(0)).toBe(id);
     expect((await listSaveSlots())[0]).toEqual({ id, createdAt: null });
   });

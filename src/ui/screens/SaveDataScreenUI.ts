@@ -1,5 +1,5 @@
 import { getActiveSaveSlotId } from '../../state/saveSlotStorage';
-import { claimSaveSlot, deleteSaveSlot, formatSaveDate, listSaveSlots, type SaveSlotInfo, switchSaveSlot } from '../../state/saveSlots';
+import { claimSaveSlot, deleteSaveSlot, formatSaveLabel, listSaveSlots, type SaveSlotInfo, switchSaveSlot } from '../../state/saveSlots';
 import { exportSave, importSave, pickSaveFile } from '../../state/saveTransfer';
 import { ConfirmModal } from '../components/ConfirmModal';
 import { MenuNavigation } from '../components/MenuNavigation';
@@ -143,7 +143,7 @@ export class SaveDataScreenUI implements Screen {
     const slotRows = this.slots.map(({ id, createdAt }, i) => {
       const isFilled = id !== null && createdAt !== null;
       const slotBtn = menuEntryHtml({
-        label: isFilled ? `Save ${i + 1} (${formatSaveDate(createdAt)})` : 'Empty',
+        label: isFilled ? formatSaveLabel(id, createdAt) : 'Empty',
         data: { action: 'slot', ...(isFilled && { filled: 'true' }) },
         variant: isFilled ? ButtonVariant.CONFIRM : ButtonVariant.PRIMARY,
         disabled: true,

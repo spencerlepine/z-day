@@ -1,4 +1,4 @@
-import { claimSaveSlot, formatSaveDate, listSaveSlots, switchSaveSlot } from '../../state/saveSlots';
+import { claimSaveSlot, formatSaveLabel, listSaveSlots, switchSaveSlot } from '../../state/saveSlots';
 import { MenuNavigation } from '../components/MenuNavigation';
 import type { Screen } from '../ScreenManager';
 import { ScreenId, screenManager } from '../ScreenManager';
@@ -42,9 +42,9 @@ export class ChooseSlotScreenUI implements Screen {
   private async render() {
     const slots = await listSaveSlots();
 
-    const slotButtons = slots.map(({ createdAt }, i) =>
+    const slotButtons = slots.map(({ id, createdAt }, i) =>
       menuEntryHtml({
-        label: createdAt !== null ? `Save ${i + 1} (${formatSaveDate(createdAt)})` : 'New Mission',
+        label: id !== null && createdAt !== null ? formatSaveLabel(id, createdAt) : 'New Mission',
         data: { action: 'slot', position: String(i) },
       }),
     ).join('');

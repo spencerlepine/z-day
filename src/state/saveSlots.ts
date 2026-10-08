@@ -90,10 +90,15 @@ export async function getSaveSlotCreatedAt(slotId: string): Promise<number | nul
   }
 }
 
-/** `YYYY-MM-DD` in local time. */
+/** `MM/DD/YY` in local time. */
 export function formatSaveDate(timestamp: number): string {
   const d = new Date(timestamp);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  return `${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')}/${String(d.getFullYear()).slice(-2)}`;
+}
+
+/** `MSN #<first four chars of the slot id> (MM/DD/YY)`. */
+export function formatSaveLabel(slotId: string, createdAt: number): string {
+  return `MSN #${slotId.slice(0, 4)} (${formatSaveDate(createdAt)})`;
 }
 
 export async function isSaveSlotFilled(slotId: string): Promise<boolean> {

@@ -1,10 +1,18 @@
 ## Play-Testing bugs
+-> Can we make medical/first-aid kits like chests! they store bandages too
 
--> Game balancing loot - need backpacks/progression? Currnetly i play a while with inventory. Need to increase to 15 or something at minimum, then check and see if we can add backpacks to loot tables better.
+
+
+-> name the save: "Mission #3485" (MM/DD/YY)
+-> Dog setting - defensive vs attack mode (so they don't kill themselves) In journal??
+-> Why do I have to smash so many doors?s
+-> AI mode should spawn in random map - to avoid memorizing!
+- Feet are below player hitbox? Some overlap on the art with ledges..
 -> The "special" item sunray popup appears before we actually have it in the inventory - if inventory is full, it still renders the overlay, even when we don't end up aqcuireing it!
 -> Special items like COMPASS/RADAR still should take up an inventory slot, so we can SEE that they are present. By then, in later game, we already have huge backpack
 - Split up "wall" decal art into a new tool? Decouple it, stop manually drawing it on ALL wall pieces at build time. We can add simple in-game logic for static layering - wall (Bg), decal (fg)
 - Need to create north-facing door openings - it doesn't show a literal door, but it's light or a hallway enough gap that it's obivous we can walk through. Like the haunted house entrance for example, a south facing door, leading to a south facing door.. hmm..
+-> need to Fix the hallway sprites so they don't use the default gray scale art. I think the indoor art tool never created a section for the hallway pieces. /home/spenlep/workplace/z-day/tools/ground-tile-generator - /home/spenlep/workplace/z-day/tools/interior-wall-generator
  
 ## Guidelines
 
@@ -200,7 +208,7 @@ If you need human approval, use the built-in question tool: render short title s
 - **Open questions:** Where in the base the sidewalks run.
 
 ### Add mounted gun HUD (ammo and heat) [STATUS: TODO]
-- **Description:** While on a mounted gun, show in the bottom-left corner of the UI a little ammo bullet icon (showing the bullet type) with the ammo count, or an infinity symbol for infinite mounts, plus a temperature thermometer for overheat. Reads existing mounted weapon state. Follows the Bunker UI theme rules in AGENTS.md.
+- **Description:** While on a mounted gun, show in the bottom-left corner of the UI a little ammo bullet icon (showing the bullet type) with the ammo count, or an infinity symbol for infinite mounts, above the item name text. We already render the temperature thermometer for overheating inline - we don't need to duplicate that. Reads existing mounted weapon state. Follows the Bunker UI theme rules in AGENTS.md.
 - **Effort:** S
 - **Parallelizable:** yes
 - **Model:** fast

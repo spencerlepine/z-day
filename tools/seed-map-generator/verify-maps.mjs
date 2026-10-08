@@ -401,6 +401,7 @@ const INTERACTABLE_FRAMES = {
   ammo_crate_stack: 'ammo-crate-stack-variation-1-closed-south',
   supply_crate_stack: 'supply-crate-stack-variation-1-closed-south',
   toolbox: 'toolbox-closed-south',
+  first_aid_kit: 'first-aid-kit-closed-south',
   bunker_hatch: 'bunker-hatch-closed',
   bunker_ladder: 'bunker-ladder-up',
   cellar_hatch: 'cellar-hatch-closed',

@@ -68,7 +68,7 @@ export const infirmaryInteriors = {
   // Medical stores: metal boxes, supply crates, cartons of dressings; no barrels.
   containerTypes: {
     [ContainerSite.INTERIOR_WALL]: {
-      [ContainerType.METAL_BOX]: 1.2, [ContainerType.SUPPLY_CRATE_STACK]: 0.8, [ContainerType.CARDBOARD_BOX_PILE]: 0.8,
+      [ContainerType.METAL_BOX]: 1.2, [ContainerType.FIRST_AID_KIT]: 0.4, [ContainerType.SUPPLY_CRATE_STACK]: 0.8, [ContainerType.CARDBOARD_BOX_PILE]: 0.8,
       [ContainerType.AMMO_CRATE_STACK]: 0.15, [ContainerType.WOODEN_BARREL]: 0, [ContainerType.METAL_BARREL]: 0, [ContainerType.TOOLBOX]: 0,
     },
   },
@@ -192,7 +192,7 @@ export const clinicInteriors = {
   // Clinic stores: steel boxes, cartons of dressings, supply crates; no barrels or ammo.
   containerTypes: {
     [ContainerSite.INTERIOR_WALL]: {
-      [ContainerType.METAL_BOX]: 1.2, [ContainerType.CARDBOARD_BOX_PILE]: 1, [ContainerType.SUPPLY_CRATE_STACK]: 0.6,
+      [ContainerType.METAL_BOX]: 1.2, [ContainerType.FIRST_AID_KIT]: 0.4, [ContainerType.CARDBOARD_BOX_PILE]: 1, [ContainerType.SUPPLY_CRATE_STACK]: 0.6,
       [ContainerType.AMMO_CRATE_STACK]: 0, [ContainerType.WOODEN_BARREL]: 0, [ContainerType.METAL_BARREL]: 0, [ContainerType.TOOLBOX]: 0,
     },
   },

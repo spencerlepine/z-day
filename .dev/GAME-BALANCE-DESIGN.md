@@ -169,6 +169,20 @@ The early game has very few slots, so **stack size is the slot cost of an item**
 **Principle:** if players hoard something trivially, its stack is too big; if they never carry
 it, it's too small or too weak for its slot.
 
+### Backpack progression
+
+The base inventory is just big enough for early play without constant triage. Backpacks are the
+progression on top of it: each tier is a clear step up and is gated by `minDifficulty`, so a
+late-game pack can't drop on the first safe map.
+
+- **Early (all tiers):** a small pack from common containers, so the first upgrade comes quickly.
+- **Mid (moderate+):** a mid-size pack from rarer containers.
+- **Late (hostile+):** a huge pack. Extra space is mostly for collectables and materials, not
+  weapons.
+
+**Principle:** a backpack should feel like a milestone. If a big one drops before its tier, the
+inventory pressure disappears too early.
+
 ---
 
 ## 9. Enforcing the floors with tests

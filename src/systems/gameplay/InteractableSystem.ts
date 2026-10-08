@@ -37,7 +37,7 @@ import { ItemSystem } from './ItemSystem';
 import type { PlayerSystem } from '../actors/PlayerSystem';
 import { SoundSystem } from '../audio/SoundSystem';
 import { spriteAtlas } from '../render/SpriteAtlas';
-import { createOutlineTexture, OUTLINE_COLOR } from '../render/SpriteOutline';
+import { createOutlineTexture, OUTLINE_COLOR, OUTLINE_COLOR_SECONDARY } from '../render/SpriteOutline';
 import { simRandom } from '../../Rng';
 
 /** The def's frames with the instance's `sprites` override applied. */
@@ -81,6 +81,9 @@ const BEHIND_TOLERANCE = TILE_SIZE / 2;
 /** The in-reach rim: the same white one-art-pixel outline as a tameable dog's (see SpriteOutline). */
 const HIGHLIGHT_OUTLINE_COLOR = OUTLINE_COLOR;
 
+/** The rim for a map transition — door, stair, ladder, hatch, mine portal: the secondary grey. */
+const TRANSITION_OUTLINE_COLOR = OUTLINE_COLOR_SECONDARY;
+
 /** zIndex fraction that sorts the highlight outline just behind its own object's sprite. */
 const HIGHLIGHT_OUTLINE_DEPTH_BIAS = -0.25;
 
@@ -99,7 +102,7 @@ export class InteractableSystem {
   private particleSystem: ParticleSystem | null = null;
   private cachedColliders: AABB[] = [];
   /** The members of `cachedColliders` a strong bullet passes through (fences). Same objects. */
-  private strongPenetrable = new Set<AABB>();
+  private bulletPenetrable = new Set<AABB>();
   private cachedDoors: TransitionZone[] = [];
   /**
    * The chunk's `invisible` instances (area exits). Held apart from `active` because they are not
@@ -121,8 +124,8 @@ export class InteractableSystem {
    * ever highlighted. Its texture follows that object's drawn frame, each frame traced once.
    */
   private highlightOutline = new Sprite(Texture.EMPTY);
-  /** Per frame, its outline silhouette — or null where the pixels couldn't be read. */
-  private highlightOutlineCache = new WeakMap<Texture, Texture | null>();
+  /** Per rim colour, then per frame, its outline silhouette — or null where the pixels couldn't be read. */
+  private highlightOutlineCache = new Map<number, WeakMap<Texture, Texture | null>>();
 
   constructor(
     worldContainer: Container,
@@ -396,8 +399,8 @@ export class InteractableSystem {
    * Whether `box` — one of this frame's dynamic colliders — belongs to an object a strong bullet
    * passes through. Identity, not value: `CollisionWorld` merges these very objects.
    */
-  isStrongBulletPenetrable(box: AABB): boolean {
-    return this.strongPenetrable.has(box);
+  isBulletPenetrable(box: AABB): boolean {
+    return this.bulletPenetrable.has(box);
   }
 
   /** Solid boxes for currently-blocking objects; recomputed only when state changes. */
@@ -525,14 +528,21 @@ export class InteractableSystem {
   /**
    * Draws the white outline behind the nearest intact interactable in reach, and only that one —
    * the standard "this can be interacted with" telegraph. One sprite serves every object, so
-   * walking from one crate straight to the next can't leave two outlined. A definition without
-   * `highlight` simply gets no outline; nothing else about it changes.
+   * walking from one crate straight to the next can't leave two outlined. Every map transition
+   * (an instance with a `destination`) is outlined whatever its `highlight` or state, opened doors
+   * included, so a new stair or ladder type needs no flag; any other definition without
+   * `highlight` simply gets no outline.
    */
   private updateHighlight() {
     let nearest: { entry: ActiveInteractable; def: InteractableDef } | null = null;
     let nearestDist = Infinity;
-    for (const candidate of this.intactInReach()) {
-      if (!candidate.def.highlight) continue;
+    for (const entry of this.active) {
+      const def = INTERACTABLE_DEFS[entry.instance.type];
+      if (!def) continue;
+      const isTransition = !!entry.instance.destination;
+      if (!isTransition && !(def.highlight && entry.state === MapObjectState.INTACT)) continue;
+      if (!this.isInReach(entry.instance, def)) continue;
+      const candidate = { entry, def };
       const center = this.objectCenter(candidate.entry.instance);
       const dx = center.x - player.centerX;
       const dy = center.y - player.centerY;
@@ -544,31 +554,41 @@ export class InteractableSystem {
     }
 
     const sprite = nearest?.entry.sprite;
-    const outline = sprite ? this.outlineFor(sprite.texture) : null;
+    const color = nearest?.entry.instance.destination ? TRANSITION_OUTLINE_COLOR : HIGHLIGHT_OUTLINE_COLOR;
+    const outline = sprite ? this.outlineFor(sprite.texture, color) : null;
     if (!sprite || !outline) {
       this.highlightOutline.removeFromParent();
       return;
     }
     // Same parent as the object, just behind it: sorted by zIndex in the depth layer, by child
-    // order in the world container.
+    // order in the world container. The world container gets sorted too once any entity in it
+    // sets a zIndex, and a negative one there would drop the outline beneath the ground layer —
+    // so outside the depth layer it stays 0 and keeps its place by child order.
+    const zIndex = sprite.parent === this.sortedContainer ? sprite.zIndex + HIGHLIGHT_OUTLINE_DEPTH_BIAS : 0;
     if (this.highlightOutline.parent !== sprite.parent) {
       this.highlightOutline.removeFromParent();
+      this.highlightOutline.zIndex = zIndex;
       sprite.parent!.addChildAt(this.highlightOutline, sprite.parent!.getChildIndex(sprite));
     }
     this.highlightOutline.texture = outline;
     this.highlightOutline.position.copyFrom(sprite.position);
     this.highlightOutline.width = sprite.width;
     this.highlightOutline.height = sprite.height;
-    this.highlightOutline.zIndex = sprite.zIndex + HIGHLIGHT_OUTLINE_DEPTH_BIAS;
+    this.highlightOutline.zIndex = zIndex;
   }
 
-  /** A frame's outline, traced on first sight; an object's cells are small, so this is cheap. */
-  private outlineFor(texture: Texture): Texture | null {
-    if (!this.highlightOutlineCache.has(texture)) {
-      const { width, height } = texture.frame;
-      this.highlightOutlineCache.set(texture, createOutlineTexture(texture, HIGHLIGHT_OUTLINE_COLOR, 1 / Math.max(width, height, 1)));
+  /** A frame's outline in `color`, traced on first sight; an object's cells are small, so this is cheap. */
+  private outlineFor(texture: Texture, color: number): Texture | null {
+    let cache = this.highlightOutlineCache.get(color);
+    if (!cache) {
+      cache = new WeakMap();
+      this.highlightOutlineCache.set(color, cache);
     }
-    return this.highlightOutlineCache.get(texture)!;
+    if (!cache.has(texture)) {
+      const { width, height } = texture.frame;
+      cache.set(texture, createOutlineTexture(texture, color, 1 / Math.max(width, height, 1)));
+    }
+    return cache.get(texture)!;
   }
 
   /**
@@ -799,7 +819,7 @@ export class InteractableSystem {
 
   private rebuildCaches() {
     this.cachedColliders = [];
-    this.strongPenetrable.clear();
+    this.bulletPenetrable.clear();
     this.cachedDoors = [];
     for (const instance of this.invisible) {
       if (instance.destination) this.cachedDoors.push(transitionZoneOf(instance, instance.destination));
@@ -845,8 +865,8 @@ export class InteractableSystem {
           });
         }
       }
-      if (def.strongBulletCanPenetrate) {
-        for (let i = firstBox; i < this.cachedColliders.length; i++) this.strongPenetrable.add(this.cachedColliders[i]);
+      if (def.bulletCanPenetrate) {
+        for (let i = firstBox; i < this.cachedColliders.length; i++) this.bulletPenetrable.add(this.cachedColliders[i]);
       }
     }
     this.dirty = false;

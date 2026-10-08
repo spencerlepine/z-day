@@ -297,7 +297,7 @@ png: ../../../src/assets/sprites/tiles/objects/static/16x16-oak-trees.png
 json: ../../../src/assets/sprites/tiles/objects/static/oak-trees.json
 game_image: /sprites/tiles/objects/static/16x16-oak-trees.png
 minimap_color: "#2b4232"        # per-object override: minimap_color on the entry
-strong_bullet_can_penetrate: true   # game flag: rifle rounds / .50 cal pass through (tree sheets)
+bullet_can_penetrate: true   # game flag: bullets pass through (trees, shrubs, rocks, logs)
 description: ...
 objects:
   - {model: ../models/oak/small-variation-1.object.yaml}

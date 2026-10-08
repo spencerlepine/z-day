@@ -217,8 +217,8 @@ export class MapSystem {
    * that travels *over* a water surface — bullets, sight lines, thrown explosives.
    */
   private projectileSolidGridCache = new Map<string, Uint8Array>();
-  /** The same with penetrable (tree) cells cleared too, for strong bullets. */
-  private strongProjectileSolidGridCache = new Map<string, Uint8Array>();
+  /** The same with penetrable (tree) cells cleared too, for bullets. */
+  private bulletSolidGridCache = new Map<string, Uint8Array>();
   /** Per-chunk grid of liquid surface cells (1 = water), built with the solidity grid. */
   private liquidGridCache = new Map<string, Uint8Array>();
   /**
@@ -335,8 +335,8 @@ export class MapSystem {
     // walk: `grid` for movement, `projectileGrid` for anything that travels over the
     // surface. A cell holding both water and a wall stays blocked in both.
     const projectileGrid = new Uint8Array(chunk.width * chunk.height);
-    // And a third time for a strong bullet, which also passes through penetrable sheets (trees).
-    const strongProjectileGrid = new Uint8Array(chunk.width * chunk.height);
+    // And a third time for a bullet, which also passes through penetrable sheets (trees).
+    const bulletGrid = new Uint8Array(chunk.width * chunk.height);
     const liquidGrid = new Uint8Array(chunk.width * chunk.height);
     const subTiles = new Map<number, TileCollider[]>();
     // Cells blocked across their whole footprint by at least one layer. Tracked
@@ -356,7 +356,7 @@ export class MapSystem {
           grid[i] = 1;
           if (!this.tilesets.isLiquid(gid)) {
             projectileGrid[i] = 1;
-            if (!this.tilesets.isStrongBulletPenetrable(gid)) strongProjectileGrid[i] = 1;
+            if (!this.tilesets.isBulletPenetrable(gid)) bulletGrid[i] = 1;
           }
           const boxes = this.tilesets.getTileColliders(gid);
           if (boxes) {
@@ -370,7 +370,7 @@ export class MapSystem {
     }
     this.solidGridCache.set(chunk.id, grid);
     this.projectileSolidGridCache.set(chunk.id, projectileGrid);
-    this.strongProjectileSolidGridCache.set(chunk.id, strongProjectileGrid);
+    this.bulletSolidGridCache.set(chunk.id, bulletGrid);
     this.liquidGridCache.set(chunk.id, liquidGrid);
     this.subTileColliderCache.set(chunk.id, subTiles);
     setChunkColliderTotal(solidCount);
@@ -400,12 +400,12 @@ export class MapSystem {
   }
 
   /**
-   * Like `getProjectileSolidGrid`, for a strong bullet: tiles of a `strongBulletCanPenetrate`
+   * Like `getProjectileSolidGrid`, for a bullet: tiles of a `bulletCanPenetrate`
    * sheet (trees) read as open too. A cell holding a tree and a wall stays blocked.
    */
-  getStrongProjectileSolidGrid(chunk: MapChunk): Uint8Array {
-    if (!this.strongProjectileSolidGridCache.has(chunk.id)) this.getSolidGrid(chunk);
-    return this.strongProjectileSolidGridCache.get(chunk.id)!;
+  getBulletSolidGrid(chunk: MapChunk): Uint8Array {
+    if (!this.bulletSolidGridCache.has(chunk.id)) this.getSolidGrid(chunk);
+    return this.bulletSolidGridCache.get(chunk.id)!;
   }
 
   /**

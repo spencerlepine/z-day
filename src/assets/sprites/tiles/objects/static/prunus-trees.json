@@ -6308,5 +6308,5 @@
       }
     }
   },
-  "strongBulletCanPenetrate": true
+  "bulletCanPenetrate": true
 }

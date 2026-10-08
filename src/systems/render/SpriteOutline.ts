@@ -26,6 +26,9 @@ import { CanvasSource, Rectangle, Texture } from 'pixi.js';
 /** The rim colour for every highlight outline in the game (interactables, loot, mountable guns, tameable dogs, beds): bright, but a notch off pure white. */
 export const OUTLINE_COLOR = 0xf2f2f2;
 
+/** The secondary rim colour, a soft grey: map transitions (doors, stairs, ladders, hatches, mine portals) and mountables (guns, vehicles). */
+export const OUTLINE_COLOR_SECONDARY = 0xb4b4b4;
+
 /** Longest side, in texels, the silhouette is traced at. Larger art is downsampled to it first. */
 const TRACE_MAX_SIZE = 128;
 
@@ -74,6 +77,7 @@ export function dilateSilhouette(src: Uint8ClampedArray, width: number, height: 
  * the white placeholder, a source with no image behind it — so a caller simply shows no outline.
  */
 export function createOutlineTexture(texture: Texture, color: number, widthFraction: number): Texture | null {
+  if (texture === Texture.WHITE) return null;
   const image = texture.source.resource as CanvasImageSource | undefined;
   const { x, y, width, height } = texture.frame;
   const read = document.createElement('canvas').getContext('2d', { willReadFrequently: true });

@@ -650,5 +650,6 @@
         }
       }
     }
-  }
+  },
+  "bulletCanPenetrate": true
 }

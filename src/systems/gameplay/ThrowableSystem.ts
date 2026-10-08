@@ -248,8 +248,6 @@ interface ThrowableEntity {
   burnTickTimer: number;
   fuseTimer: number;
   isExplosive: boolean;
-  /** A strong round (`_strongBullet`) flies through trees, fences and ledges, like a rifle bullet. */
-  strong: boolean;
   debugCircle: Graphics | null;
   debugHitbox: Graphics | null;
   shadow: Graphics | null;
@@ -608,7 +606,6 @@ export class ThrowableSystem {
       burnTickTimer: 0,
       fuseTimer: 0,
       isExplosive: !!meta._blastRadius,
-      strong: !!meta._strongBullet,
       debugCircle: null,
       debugHitbox: null,
       shadow: null,
@@ -704,7 +701,7 @@ export class ThrowableSystem {
 
     // Hitbox collision: the 8x8 box hits the wall rather than the center point, so the
     // projectile stops short of the wall instead of resting a pixel inside it.
-    if (this.isBoxSolid(newX, newY, THROWABLE_WALL_CLEARANCE, e.strong)) {
+    if (this.isBoxSolid(newX, newY, THROWABLE_WALL_CLEARANCE)) {
       this.settleAt(e, newX, newY);
       this.landArc(e);
       return;
@@ -749,7 +746,7 @@ export class ThrowableSystem {
   private updateRocket(e: ThrowableEntity, dt: number) {
     const result = advanceFlatFlight(
       e, dt,
-      (x, y) => this.isBoxSolid(x, y, 0, e.strong),
+      (x, y) => this.isBoxSolid(x, y, 0),
       (x, y) => this.hasEnemyContact(x, y),
     );
     e.sprite.x = e.x;
@@ -797,13 +794,13 @@ export class ThrowableSystem {
   private settleAt(e: ThrowableEntity, x: number, y: number) {
     e.x = x;
     e.y = y;
-    if (!this.isBoxSolid(x, y, THROWABLE_WALL_CLEARANCE, e.strong)) return;
+    if (!this.isBoxSolid(x, y, THROWABLE_WALL_CLEARANCE)) return;
 
     const maxBackstep = Math.ceil(e.distTraveled);
     for (let back = 1; back <= maxBackstep; back++) {
       const bx = x - e.dirX * back;
       const by = y - e.dirY * back;
-      if (!this.isBoxSolid(bx, by, THROWABLE_WALL_CLEARANCE, e.strong)) {
+      if (!this.isBoxSolid(bx, by, THROWABLE_WALL_CLEARANCE)) {
         e.x = bx;
         e.y = by;
         return;
@@ -1190,13 +1187,13 @@ export class ThrowableSystem {
    * overlaps anything solid. Corners are sampled because sub-tile colliders mean a
    * center-point test can miss a wall the box is already inside.
    */
-  private isBoxSolid(x: number, y: number, padding = 0, strong = false): boolean {
+  private isBoxSolid(x: number, y: number, padding = 0): boolean {
     const half = THROWABLE_HITBOX / 2 + padding;
-    return this.isSolidAt(x - half, y - half, strong)
-      || this.isSolidAt(x + half, y - half, strong)
-      || this.isSolidAt(x - half, y + half, strong)
-      || this.isSolidAt(x + half, y + half, strong)
-      || this.isSolidAt(x, y, strong);
+    return this.isSolidAt(x - half, y - half)
+      || this.isSolidAt(x + half, y - half)
+      || this.isSolidAt(x - half, y + half)
+      || this.isSolidAt(x + half, y + half)
+      || this.isSolidAt(x, y);
   }
 
   /** Cyan 8x8 outline showing the collision box; only drawn while the debug overlay is on. */
@@ -1226,11 +1223,10 @@ export class ThrowableSystem {
   }
 
   /**
-   * Whether a world point is blocked by a solid tile, the map edge, or an interactable. A strong
-   * round reads trees and ledges as open (`getStrongProjectileSolidGrid`) and passes the
-   * interactables that allow it (fences).
+   * Whether a world point is blocked by a solid tile, the map edge, or an interactable. Thrown
+   * objects are not bullets, so nothing is penetrable here.
    */
-  private isSolidAt(x: number, y: number, strong = false): boolean {
+  private isSolidAt(x: number, y: number): boolean {
     const state = gameStore.getState();
     const chunk = this.mapSystem.getChunk(state.currentMap);
     if (!chunk) return false;
@@ -1239,14 +1235,13 @@ export class ThrowableSystem {
     if (col < 0 || row < 0 || col >= chunk.width || row >= chunk.height) return true;
     // Water reads as open: a throwable arcs over a river and only then sinks on landing
     // (see `land`), rather than bouncing off the surface as if it were a wall.
-    const grid = strong ? this.mapSystem.getStrongProjectileSolidGrid(chunk) : this.mapSystem.getProjectileSolidGrid(chunk);
+    const grid = this.mapSystem.getProjectileSolidGrid(chunk);
     if (grid[row * chunk.width + col] === 1) return true;
 
     // Every dynamic obstacle, from the one registry — crates, placed barbwire, and the fuel
     // can's small box alike, so a grenade comes to rest against the can instead of sliding
     // underneath it.
     for (const c of this.collisionWorld.dynamicColliders) {
-      if (strong && this.interactableSystem?.isStrongBulletPenetrable(c)) continue;
       if (x >= c.x && x < c.x + c.width && y >= c.y && y < c.y + c.height) return true;
     }
     return false;

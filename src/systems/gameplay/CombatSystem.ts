@@ -141,8 +141,6 @@ const TRACER_LENGTH = 8;
 interface RayOptions {
   /** Keep going through enemies (shotgun, spray) rather than stopping at the first. */
   piercing?: boolean;
-  /** A strong bullet passes through trees and fences (`strongBulletCanPenetrate`); walls still stop it. */
-  strong?: boolean;
   /** Pixels from the start before the tracer is drawn — the ray itself hits from the start. */
   tracerSkip?: number;
   /** An atlas frame (pointing right) flown along the ray in place of the line tracer. */
@@ -617,10 +615,9 @@ export class CombatSystem {
     const impactRadiusPx = meta._impactRadius! * TILE_SIZE;
     const damage = meta.attackStat!;
     const piercing = weaponId === ItemId.SHOTGUN;
-    const strong = ITEM_REGISTRY[ammoType]?.metadata?._strongBullet === true;
 
     this.particleSystem?.emit(VfxEffect.COMBAT_MUZZLE_FLASH, playerCX + dir.x * MUZZLE_FLASH_PX, playerCY + dir.y * MUZZLE_FLASH_PX);
-    this.castRay(playerCX, playerCY, dir.x, dir.y, maxRangePx, impactRadiusPx, damage, { piercing, strong, source: weaponId });
+    this.castRay(playerCX, playerCY, dir.x, dir.y, maxRangePx, impactRadiusPx, damage, { piercing, source: weaponId });
     return true;
   }
 
@@ -702,32 +699,30 @@ export class CombatSystem {
   /**
    * Fires one round from a mounted gun along an exact ray — no ammo, no aim assist, no spread
    * (the gun applies its own). Otherwise the M4's shot: the report, camouflage broken, and the
-   * same hitscan `castRay` with its tracer, wall stops and `damageEnemy` hits. `strong` is the
-   * gun's `strongBullet`: through trees, fences and ledges. `tracerSkip` px of the ray are left undrawn —
+   * same hitscan `castRay` with its tracer, wall stops and `damageEnemy` hits. `tracerSkip` px of the ray are left undrawn —
    * see `MountedWeaponDef.tracerSkipPx`; `tracerSprite` is its `tracerSprite`. The ray starts at
    * `startX/Y` (`_projectileSpacer`); the muzzle flash plays at `flashX/Y` (`muzzleLength`).
    */
   fireMountedShot(
     startX: number, startY: number, dirX: number, dirY: number,
-    maxRangeTiles: number, impactRadiusTiles: number, damage: number, sound: string, strong: boolean,
+    maxRangeTiles: number, impactRadiusTiles: number, damage: number, sound: string,
     tracerSkip: number, flashX: number, flashY: number, tracerSprite?: string,
   ) {
     breakCamouflage();
     this.soundSystem.play(sound, GUNSHOT_PITCH_VARIATION);
     const maxRangePx = maxRangeTiles === Infinity ? UNLIMITED_RANGE_PX : maxRangeTiles * TILE_SIZE;
     this.particleSystem?.emit(VfxEffect.COMBAT_MUZZLE_FLASH, flashX + dirX * MUZZLE_FLASH_PX, flashY + dirY * MUZZLE_FLASH_PX);
-    this.castRay(startX, startY, dirX, dirY, maxRangePx, impactRadiusTiles * TILE_SIZE, damage, { strong, tracerSkip, tracerSprite, source: MOUNTED_WEAPON_SOURCE });
+    this.castRay(startX, startY, dirX, dirY, maxRangePx, impactRadiusTiles * TILE_SIZE, damage, { tracerSkip, tracerSprite, source: MOUNTED_WEAPON_SOURCE });
   }
 
   /**
    * Fires a mounted gun's real round (`MountedWeaponDef.round`) from its muzzle toward a point: the
    * ammo item's flight and blast, as a launcher fires it, with the gun's own hit, radius and reach.
-   * `strong` is the gun's `strongBullet`: through trees, fences and ledges, as in `fireMountedShot`.
    */
   fireMountedRound(
     fromX: number, fromY: number, toX: number, toY: number,
     round: NonNullable<MountedWeaponDef['round']>,
-    maxRangeTiles: number, impactRadiusTiles: number, damage: number, sound: string, strong: boolean,
+    maxRangeTiles: number, impactRadiusTiles: number, damage: number, sound: string,
   ) {
     if (!this.throwableSystem) return;
     breakCamouflage();
@@ -743,7 +738,6 @@ export class CombatSystem {
       _throwRange: maxRangeTiles,
       _throwSpeed: round.throwSpeed,
       _fuseTimer: round.fuseSeconds ?? ammoMeta._fuseTimer,
-      _strongBullet: strong,
     });
   }
 
@@ -1235,7 +1229,7 @@ export class CombatSystem {
     dirX: number, dirY: number,
     maxRange: number, impactRadius: number,
     damage: number,
-    { piercing = false, strong = false, tracerSkip = 0, tracerSprite, bullet = true, debuff = null, source }: RayOptions = {},
+    { piercing = false, tracerSkip = 0, tracerSprite, bullet = true, debuff = null, source }: RayOptions = {},
   ): number {
     const state = gameStore.getState();
     const chunk = this.mapSystem.getChunk(state.currentMap);
@@ -1243,9 +1237,7 @@ export class CombatSystem {
 
     // Water is solid to walking but not to a bullet, so the projectile grid is the right
     // one here — a shot crosses a river and reaches whatever is standing in it.
-    const solidGrid = strong
-      ? this.mapSystem.getStrongProjectileSolidGrid(chunk)
-      : this.mapSystem.getProjectileSolidGrid(chunk);
+    const solidGrid = this.mapSystem.getBulletSolidGrid(chunk);
     const gridWidth = chunk.width;
 
     // Deer ride on the end of the enemy list, so one march stops at whichever is hit first and
@@ -1271,7 +1263,7 @@ export class CombatSystem {
 
         // Dynamic obstacles — crates, chests, barrels, placed objects — stop a bullet the
         // same way a wall does; the shared impact dust spawns at the stop point below.
-        if (this.isDynamicColliderAt(rx, ry, strong)) return RayStop.BLOCKED;
+        if (this.isDynamicColliderAt(rx, ry)) return RayStop.BLOCKED;
         return RayStop.NONE;
       },
     });
@@ -1309,12 +1301,12 @@ export class CombatSystem {
   }
 
   /**
-   * Whether a world point is inside any dynamic collider (crate, barrel, placed object) — for a
-   * strong bullet, any that it doesn't penetrate.
+   * Whether a world point is inside any dynamic collider (crate, barrel, placed object) that a
+   * bullet doesn't penetrate.
    */
-  private isDynamicColliderAt(x: number, y: number, strong: boolean): boolean {
+  private isDynamicColliderAt(x: number, y: number): boolean {
     for (const c of this.collisionWorld.dynamicColliders) {
-      if (strong && this.interactableSystem?.isStrongBulletPenetrable(c)) continue;
+      if (this.interactableSystem?.isBulletPenetrable(c)) continue;
       if (x >= c.x && x < c.x + c.width && y >= c.y && y < c.y + c.height) return true;
     }
     return false;

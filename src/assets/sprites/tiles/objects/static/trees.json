@@ -9,7 +9,7 @@
     "y": 4
   },
   "firstgid": 4301,
-  "strongBulletCanPenetrate": true,
+  "bulletCanPenetrate": true,
   "objects": {
     "prunus-tree-small-variation-1": {
       "description": "A small prunus tree (variation 1): canopy (4301) directly above trunk (4302). Always placed as the pair.",

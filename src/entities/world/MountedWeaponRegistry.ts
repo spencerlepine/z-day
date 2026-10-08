@@ -114,12 +114,6 @@ export interface MountedWeaponDef {
   impactRadiusTiles: number;
   /** Radians a round is randomly deflected within, around the line to the cursor. */
   spreadRadians: number;
-  /**
-   * Rounds pass through trees, fences and ledges (`strongBulletCanPenetrate`), like rifle ammo; walls
-   * and cliffs still stop them. Set per gun, not on the ammo: a gun's `round` ammo is shared with the
-   * player's own launchers, whose rockets are unchanged.
-   */
-  strongBullet: boolean;
   fireSound: string;
   /** Played once as the player takes the gun — the charging handle racked. */
   mountSound: string;
@@ -289,7 +283,6 @@ const TANK = {
   maxRangeTiles: 16,
   impactRadiusTiles: 1.75,
   spreadRadians: 0.01,
-  strongBullet: true,
   fireSound: '/sfx/firearms/tank-cannon.ogg',
   _shakeExplosion: 0.6,
   mountSound: '/sfx/firearms/tank-hatch.ogg',
@@ -330,7 +323,6 @@ const HUMVEE = {
   maxRangeTiles: Infinity,
   impactRadiusTiles: 0.3,
   spreadRadians: 0.05,
-  strongBullet: true,
   fireSound: '/sfx/firearms/heavy-mg.ogg',
   mountSound: '/sfx/firearms/mount.ogg',
   muzzleLength: 20,
@@ -371,7 +363,6 @@ export const MOUNTED_WEAPON_DEFS: Record<MountedWeaponId, MountedWeaponDef> = {
     maxRangeTiles: Infinity,
     impactRadiusTiles: 0.3,
     spreadRadians: 0.05,
-    strongBullet: true,
     fireSound: '/sfx/firearms/heavy-mg.ogg',
     mountSound: '/sfx/firearms/mount.ogg',
     muzzleLength: 16,
@@ -403,7 +394,6 @@ export const MOUNTED_WEAPON_DEFS: Record<MountedWeaponId, MountedWeaponDef> = {
     maxRangeTiles: Infinity,
     impactRadiusTiles: 0.3,
     spreadRadians: 0.09,
-    strongBullet: true,
     fireSound: '/sfx/firearms/heavy-mg.ogg',
     muzzleLength: 17,
     _projectileSpacer: 17,
@@ -423,7 +413,6 @@ export const MOUNTED_WEAPON_DEFS: Record<MountedWeaponId, MountedWeaponDef> = {
     maxRangeTiles: 12,
     impactRadiusTiles: 1.5,
     spreadRadians: 0.04,
-    strongBullet: true,
     fireSound: '/sfx/firearms/launcher.ogg',
     muzzleLength: 14,
     _projectileSpacer: 14,
@@ -444,7 +433,6 @@ export const MOUNTED_WEAPON_DEFS: Record<MountedWeaponId, MountedWeaponDef> = {
     maxRangeTiles: Infinity,
     impactRadiusTiles: 0.35,
     spreadRadians: 0.07,
-    strongBullet: true,
     fireSound: '/sfx/firearms/heavy-mg.ogg',
     muzzleLength: 20,
     _projectileSpacer: 20,
@@ -464,7 +452,6 @@ export const MOUNTED_WEAPON_DEFS: Record<MountedWeaponId, MountedWeaponDef> = {
     maxRangeTiles: 10,
     impactRadiusTiles: 1.0,
     spreadRadians: 0.05,
-    strongBullet: false,
     fireSound: '/sfx/firearms/spud-gun.ogg',
     muzzleLength: 20,
     _projectileSpacer: 20,
@@ -485,7 +472,6 @@ export const MOUNTED_WEAPON_DEFS: Record<MountedWeaponId, MountedWeaponDef> = {
     maxRangeTiles: Infinity,
     impactRadiusTiles: 0.3,
     spreadRadians: 0.01,
-    strongBullet: true,
     fireSound: '/sfx/melee/throw.ogg',
     muzzleLength: 19,
     _projectileSpacer: 19,
@@ -505,7 +491,6 @@ export const MOUNTED_WEAPON_DEFS: Record<MountedWeaponId, MountedWeaponDef> = {
     maxRangeTiles: 14,
     impactRadiusTiles: 2.5,
     spreadRadians: 0,
-    strongBullet: true,
     fireSound: '/sfx/firearms/launcher.ogg',
     muzzleLength: 18,
     _projectileSpacer: 26,
@@ -529,7 +514,6 @@ export const MOUNTED_WEAPON_DEFS: Record<MountedWeaponId, MountedWeaponDef> = {
     maxRangeTiles: Infinity,
     impactRadiusTiles: 0.3,
     spreadRadians: 0.06,
-    strongBullet: true,
     fireSound: '/sfx/firearms/rifle.ogg',
     muzzleLength: 17,
     _projectileSpacer: 17,
@@ -548,7 +532,6 @@ export const MOUNTED_WEAPON_DEFS: Record<MountedWeaponId, MountedWeaponDef> = {
     maxRangeTiles: 12,
     impactRadiusTiles: 1.5,
     spreadRadians: 0.08,
-    strongBullet: true,
     fireSound: '/sfx/firearms/launcher.ogg',
     muzzleLength: 15,
     _projectileSpacer: 15,
@@ -572,7 +555,6 @@ export const MOUNTED_WEAPON_DEFS: Record<MountedWeaponId, MountedWeaponDef> = {
     maxRangeTiles: 6,
     impactRadiusTiles: 1.2,
     spreadRadians: 0,
-    strongBullet: false,
     fireSound: '/sfx/melee/ground-slam.ogg',
     muzzleLength: 12,
     _projectileSpacer: 12,
@@ -599,7 +581,6 @@ export const MOUNTED_WEAPON_DEFS: Record<MountedWeaponId, MountedWeaponDef> = {
     maxRangeTiles: Infinity,
     impactRadiusTiles: 0.3,
     spreadRadians: 0.05,
-    strongBullet: true,
     fireSound: '/sfx/firearms/rifle.ogg',
     muzzleLength: 11,
     _projectileSpacer: 11,

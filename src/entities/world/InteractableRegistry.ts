@@ -210,10 +210,10 @@ export interface InteractableDef {
   requiresInventory?: string;
   requiresKey?: string;
   /**
-   * A strong bullet (`_strongBullet` ammo, a mounted .50 cal) passes through this object's
-   * collider — a chain-link fence, not a crate. Ordinary rounds still stop on it.
+   * Bullets pass through this object's collider — a chain-link fence, not a crate.
+   * Absent means bullets stop on it.
    */
-  strongBulletCanPenetrate?: boolean;
+  bulletCanPenetrate?: boolean;
   interactAction?: InteractAction;
   narrowInteract?: boolean;
   unableToInteractText?: string;
@@ -266,7 +266,8 @@ export interface InteractableDef {
   /**
    * Outlined in white while the player is in reach, so the object telegraphs that it can be
    * interacted with. The rim is traced from the drawn frame at runtime (see SpriteOutline),
-   * never painted into the art; omitted means no highlight.
+   * never painted into the art; omitted means no highlight. Instances with a `destination` are
+   * always outlined, so doors, stairs, ladders and portals need not set this.
    */
   highlight?: boolean;
   /**
@@ -1369,7 +1370,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     interactAction: InteractAction.ATTACK,
     hintLabel: 'to cut',
     narrowInteract: true,
-    strongBulletCanPenetrate: true,
+    bulletCanPenetrate: true,
     // TODO-HUMAN-ADD-ART: no gate art exists, so both states borrow the plain fence
     // run. The gate reads as a section of fence until then, which is why the generator no
     // longer places one — a fence enclosure gets an open gap instead (see
@@ -1451,7 +1452,7 @@ function makeFenceDef(type: InteractableType, variant: string): InteractableDef 
     interactAction: InteractAction.ATTACK,
     hintLabel: 'to cut',
     narrowInteract: true,
-    strongBulletCanPenetrate: true,
+    bulletCanPenetrate: true,
     sprites: {
       [MapObjectState.INTACT]: `chain-link-fence-${variant}`,
       [MapObjectState.DAMAGED]: `chain-link-fence-${variant}`,

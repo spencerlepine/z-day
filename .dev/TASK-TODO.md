@@ -1,6 +1,15 @@
 ## Play-Testing bugs
--> Can we make medical/first-aid kits like chests! they store bandages too
+-> indoor minimap system? need some way, maybe visualize layers above it with overlay??
+  -> just somethign simple so i don't get TOO lost. Or being lost IS the game, for good loot..
 
+-> Bear enemies (they are like deer/rodent/dog, but they actually attack. maybe they fall under enemy category and use their ai anyways.)
+  -> Adult brown bear
+  -> Adult white bear (rare)
+  -> Cub bear
+-> Deer antlers decor
+-> Zombie boss wearing deer antlers deep in woods
+-> Mountain zombie boss throwing rocks (mountain biome, MANY ROCKS)
+-> Miner zombie boss throws dynamite!
 
 
 -> name the save: "Mission #3485" (MM/DD/YY)

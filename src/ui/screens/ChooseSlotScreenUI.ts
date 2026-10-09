@@ -15,6 +15,8 @@ export class ChooseSlotScreenUI implements Screen {
   readonly id = ScreenId.CHOOSE_SLOT;
   private overlay: HTMLDivElement;
   private nav = new MenuNavigation();
+  /** Bumped per `show`/`hide`, so a stale async `show` can't attach over a newer one. */
+  private showToken = 0;
 
   constructor() {
     injectBunkerStyles();
@@ -28,13 +30,15 @@ export class ChooseSlotScreenUI implements Screen {
   }
 
   async show() {
+    const token = ++this.showToken;
     this.overlay.style.display = 'flex';
     await this.render();
-    if (this.overlay.style.display === 'none') return;
-    this.nav.attach(this.overlay, { onBack: () => screenManager.switchTo(ScreenId.TITLE) });
+    if (token !== this.showToken || this.overlay.style.display === 'none') return;
+    this.nav.attach(this.overlay, { onBack: () => screenManager.switchTo(ScreenId.TITLE), startIndex: 0 });
   }
 
   hide() {
+    this.showToken++;
     this.nav.detach();
     this.overlay.style.display = 'none';
   }

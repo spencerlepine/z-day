@@ -1,9 +1,5 @@
 ## Play-Testing bugs
 
--> [PROMPT READY] Music generator, import music into my game!!
-  -> commit -m 'v0.4.5: create music generator tool + theme'
-  -> /home/spenlep/workplace/z-day/.dev/features/INTEGRATE-NEW-MUSIC.md
-
 ## Guidelines
 
 Do not git add or commit anything
@@ -31,27 +27,6 @@ If you need human approval, use the built-in question tool: render short title s
 - **Type:** art/sprite pipeline
 - **Needs design doc:** no
 - **Open questions:** Same as tank. Should run before the Medical Humvee task.
-
-
-### Want
-
-### Make potatoes throwable and consumable [STATUS: TODO]
-- **Description:** Potatoes can be eaten from the inventory (consumable) AND thrown like a grenade when equipped in a slot bar slot. Slot bar supports both: W eats, D throws. Reuse the existing throwable code and the item's existing consume behavior; one ItemId, no new item. Thrown potato does 5 damage, no blast, and is lost after the throw. Needs a throw sound (Sound Design Agent per AGENTS.md) and a small potato projectile sprite.
-- **Effort:** S
-- **Parallelizable:** yes
-- **Model:** fast
-- **Type:** new game mechanic
-- **Needs design doc:** no
-- **Open questions:** none
-
-### Add exploding potato throwable [STATUS: TODO]
-- **Description:** A new throwable weapon like the grenade, but a potato: a loot item with its own new item sprite. Reuse the thrown-potato projectile sprite from the "Make potatoes throwable and consumable" task for flight art. When it lands it explodes immediately (no fuse). One new ItemId mapped to a contract category, added to loot tables. Goes through the existing grenade/explosive code and damage choke points. Needs an explosion sound (Sound Design Agent per AGENTS.md; reuse the grenade explosion if it fits).
-- **Effort:** M
-- **Parallelizable:** no (depends on the thrown-potato sprite task; throwables, items, loot tables)
-- **Model:** fast
-- **Type:** new weapon
-- **Needs design doc:** no
-- **Open questions:** Blast radius/damage (default: grenade values); which containers drop it and how rare.
 
 ### Add mortar mountable weapon [STATUS: TODO]
 - **Description:** New mountable weapon: a mortar that fires indirectly. The player aims at a ground point and a lobbed shell arcs there and explodes with an area blast. Infinite ammo with a cooldown, independent of the Mounted Gun HUD/ammo work. Not one of the five rejected mounted weapons. Needs its own art and sounds (Sound Design Agent per AGENTS.md).

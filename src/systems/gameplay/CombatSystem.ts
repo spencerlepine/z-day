@@ -774,7 +774,7 @@ export class CombatSystem {
     const playerCY = player.centerY;
 
     const target = this.getThrowTarget(playerCX, playerCY, meta._throwRange ?? DEFAULT_THROW_RANGE_TILES);
-    const enrichedMeta = { ...meta, _sprite: def.sprite, attackStat: meta._handThrowDamage ?? meta.attackStat };
+    const enrichedMeta = { ...meta, _sprite: meta._sprite ?? def.sprite, attackStat: meta._handThrowDamage ?? meta.attackStat };
 
     this.spawnRound(meta._throwType, playerCX, playerCY, target, enrichedMeta);
     return true;

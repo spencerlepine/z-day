@@ -56,6 +56,13 @@ const PICKUP_RADIUS = 24;
  */
 const PICKUP_COOLDOWN = 0.1;
 
+/**
+ * Seconds after a pickup during which a fresh use press can't consume the active slot. The item
+ * just collected often lands in that slot, so the press that follows a sweep of the ground would
+ * otherwise eat it.
+ */
+const PICKUP_CONSUME_GRACE = 0.5;
+
 /** Outcome of a single pickup attempt, so the caller can drive hold-to-loot behaviour. */
 enum PickupResult {
   PICKED_UP = 'picked_up',
@@ -131,6 +138,7 @@ export class ItemSystem {
   private soundSystem: SoundSystem;
   private nextId = 0;
   private pickupCooldown = 0;
+  private consumeGraceRemaining = 0;
   private onPickup: ((itemId: string, quantity: number) => void) | null = null;
   private _didPickupThisFrame = false;
   /** True while the current use-key hold has been grabbing loot, so other actions stay suppressed. */
@@ -170,6 +178,8 @@ export class ItemSystem {
   /** Called with each successful pickup, for the HUD's pickup log. */
   setOnPickup(cb: (itemId: string, quantity: number) => void) { this.onPickup = cb; }
   get didPickupThisFrame() { return this._didPickupThisFrame; }
+  /** True for a short grace window after a pickup; see `PICKUP_CONSUME_GRACE`. */
+  get inConsumeGrace() { return this.consumeGraceRemaining > 0; }
   /** The live ground items, for the AI contract's observation. Read-only. */
   getGroundItems(): readonly GroundItem[] { return this.groundItems; }
 
@@ -211,6 +221,7 @@ export class ItemSystem {
     this._didPickupThisFrame = false;
     this._useKeyFreed = false;
     if (this.pickupCooldown > 0) this.pickupCooldown -= dt;
+    if (this.consumeGraceRemaining > 0) this.consumeGraceRemaining -= dt;
 
     // Mounted, the use key is the gun's dismount, so it never sweeps up loot underfoot.
     const useHeld = this.input.getMode() !== InputMode.MOUNTED && this.input.isActive(Action.CONSUME);
@@ -401,6 +412,7 @@ export class ItemSystem {
 
     this._didPickupThisFrame = true;
     this.pickupCooldown = PICKUP_COOLDOWN;
+    this.consumeGraceRemaining = PICKUP_CONSUME_GRACE;
     const success = state.addToInventory(closest.itemId, closest.quantity);
 
     if (success) {

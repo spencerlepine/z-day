@@ -993,6 +993,21 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     // bought with a longer fuse, a shorter throw and a slower re-throw.
     metadata: { _rarity: Rarity.EPIC, attackStat: 110, _weaponType: WeaponType.THROWABLE, _throwType: ThrowType.GRENADE, attackCooldown: 0.6, _blastRadius: 3.0, _fuseTimer: 2.2, _throwRange: 4, _throwSpeed: 13 },
   },
+  [ItemId.EXPLODING_POTATO]: {
+    id: ItemId.EXPLODING_POTATO,
+    category: ItemCategory.THROWABLE,
+    name: 'Exploding Potato',
+    description: 'A potato that has seen things. Goes off the moment it lands.',
+    // TODO-HUMAN-ADD-ART: the icon is a copied placeholder frame; in flight `_sprite` draws the real potato.
+    sprite: 'exploding-potato',
+    droppable: true,
+    consumable: false,
+    stackable: true,
+    maxStack: 3,
+    // The grenade's numbers with no fuse: it blasts on the tick it lands, so the landing-spot
+    // warning ring (which pulses over the fuse) is hidden.
+    metadata: { _rarity: Rarity.RARE, attackStat: 50, _weaponType: WeaponType.THROWABLE, _throwType: ThrowType.GRENADE, attackCooldown: 0.2, _blastRadius: 2.0, _fuseTimer: 0, _hideWarningRing: true, _sprite: 'potato', _throwRange: 5, _throwSpeed: 15, _throwSound: '/sfx/items/potato-toss.ogg' },
+  },
   [ItemId.MOLOTOV]: {
     id: ItemId.MOLOTOV,
     category: ItemCategory.THROWABLE,

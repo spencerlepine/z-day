@@ -203,7 +203,11 @@ export class SlotBarHUD implements SlotBarMenuHost {
     // keys) so W can't also consume the held item.
     const building = !lootHasPriority && !tamed && !mounting && this.placingSystem?.tryEnterBuildMode();
 
-    if (this.input.justPressed(Action.CONSUME) && !lootHasPriority && !tamed && !mounting && !building) {
+    // Just after a pickup the held slot is probably the item that was grabbed; a press then is
+    // most likely another pickup attempt, so eating waits out a short grace window.
+    const inPickupGrace = this.itemSystem?.inConsumeGrace;
+
+    if (this.input.justPressed(Action.CONSUME) && !lootHasPriority && !tamed && !mounting && !building && !inPickupGrace) {
       this.tryConsume();
     }
 

@@ -1,0 +1,15 @@
+{
+  "image": "/sprites/items/throwables/16x16-exploding-potato.png",
+  "size": {
+    "w": 16,
+    "h": 16
+  },
+  "frames": {
+    "exploding-potato": {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+    }
+  }
+}

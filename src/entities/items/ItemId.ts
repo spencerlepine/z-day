@@ -30,6 +30,7 @@ export enum ItemId {
   GRENADE_LAUNCHER = 'grenadeLauncher',
   POTATO = 'potato',
   POTATO_LAUNCHER = 'potatoLauncher',
+  EXPLODING_POTATO = 'explodingPotato',
   DYNAMITE = 'dynamite',
   MOLOTOV = 'molotov',
   DOOR_KEY = 'doorKey',

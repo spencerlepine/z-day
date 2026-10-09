@@ -10,6 +10,7 @@ import { weightedKey } from './biome-objects.mjs';
 import { decalGid, isLiquidGid, paintZoneFloors } from './floors.mjs';
 import { placeZoneFurniture } from './furniture.mjs';
 import { doorSprites } from './door-art.mjs';
+import { placeIndoorLedges } from './indoor-ledges.mjs';
 import { indoorSheet, levelLink, levelLinkTypes, levelSpec, placedLevelLink, putFloorLink, skinInteriorWalls, splitWallDecals, WALL_DECALS_SHEET, withExtSheets } from './interiors.mjs';
 import { paintInfectionFloor, placeInfectionObjects, rollInfection, infectCorners, infectDecor, infectedMaterial } from './infection.mjs';
 
@@ -779,6 +780,16 @@ export function generateNetworkRoom(spec, budget) {
   const lore = [...own, ...(cfg.lore ?? []), ...rollFaceDecor(infectDecor(decor, infection), structureLayer, slots, width, material, roll, new Set(own.map((p) => p.y * width + p.x))),
     ...infectCorners(spec.id, infection, corners)];
   const skinned = skinInteriorWalls(baseLayer, structureLayer, width, height, material, spec.id, lore, null, []);
+  // Half-height ledges (lib/indoor-ledges.mjs) in the open chambers, once the material is known: clear of the
+  // furniture, containers, links and spawn already down, and only where the floor stays connected.
+  const ledgeBlocked = new Set([...passages, ...linkCells, ...interactables.flatMap((it) => [it.y * width + it.x,
+    ...(it.arrival ? [it.arrival.y * width + it.arrival.x] : [])])]);
+  const ledgeHard = new Set([...linkCells, ...interactables.flatMap((it) => [it.y * width + it.x,
+    ...(it.arrival ? [it.arrival.y * width + it.arrival.x] : [])])]);
+  addSheets(placeIndoorLedges({
+    spec, width, height, baseLayer, overlayLayer, decorLayer, objectLayer, structureLayer, blocked: ledgeBlocked, hard: ledgeHard,
+    start: spawn, material,
+  }).sheets);
   // The south entrance's floor sinks into the dark toward the map's edge (the material sheet's ext decor tile).
   const southFade = southEntrance && indoorSheet(material).gidByName.get('floor_plain_b_opening_south_fade');
   if (southFade) {

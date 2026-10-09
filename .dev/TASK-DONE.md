@@ -693,3 +693,15 @@
 - **Needs design doc:** yes
 - **Open questions:** Decal gid/atlas layout and how maps reference the decal layer; migration of existing maps off baked-in decals.
 - **Result:** New tool `tools/wall-decal-generator/` (shared `wall-decals` sheet, firstgid 4000001) + `wall-decor` map layer over `structures`; baked rows kept as base + graded decal. Design doc: `.dev/features/WALL-DECAL-LAYER.md`. Maps need regenerating to move onto the layer.
+
+### Add half-height indoor ledges and holes [STATUS: DONE]
+- **Description:** Indented half-height holes for interiors that add depth: basically an indoor cliff/ledge feature, with a waist-high metal fence along the ledge over a big drop (industrial factory, silo). Needs a design doc.
+- **Effort:** L
+- **Parallelizable:** no (interior generator, collision, rendering depth)
+- **Model:** smart
+- **Type:** indoor room change
+- **Needs design doc:** yes
+- **Open questions:** Fence as part of this task or a follow-up.
+- **Result:** New tool `tools/interior-ledge-generator/` (fork of `ledge-tile-generator`): 44 `indoor-ledges-<material>` sheets (gids 6,000,001 + 10,000 per material, 1:1 with the interior materials, faces painted by `interior-wall-generator`'s own code), 5 corner styles (square, chamfer, round, bevel, rough), half ledges, indents, liquid pools, cliffs (pits to a floor, voids, raised blocks), S/E/W stairs, and the waist-high safety railing as railed twins of the cliff pieces (steel / timber / iron by setting) — fence done in this task, not a follow-up. Map generator: `lib/indoor-ledges.mjs` + `CONFIG.interiorLedges`, placed in warehouse / factory / power-plant rooms, large industrial rooms and network levels (raised tunnel `step`s). Design doc: `.dev/features/INTERIOR-HALF-HEIGHT-LEDGE.md`. Maps need regenerating to show them.
+- **Merged:** "Add half-ledges indoors for depth" (duplicate).
+- **Commit (pending, by hand):** `v0.5.2: add indoor ledges, water, cliffs`

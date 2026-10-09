@@ -16,7 +16,7 @@ A piece is drawn as colour KEYS (`halfledge.py`, the stairs); `Skin.rgba` turns 
 colour. Keys: None transparent, 'O' outline, 'c0'/'c1' cap (shaded/lit), 'cL'/'cD' its bevel highlight and shade,
 'cp' coping (a liquid's rim stone), 'f<n>.<d>' face row d of an n-row face ('g' a facet turned south-east, darker;
 'h' south-west, lighter; a trailing 'w' wet), 'wl' a waterline, 'wh' the ripple on a liquid under it, 'sh' cast
-shadow, 'dk' a pit floor's dark, 'k' void black, 'kf' void black dithered in, 't'/'n'/'r' stair tread, nose and riser.
+shadow, 'dk' a pit floor's dark, 'k' void black, 'kf' void black dithered in, 't'/'n'/'r' stair tread, nose and riser, 'rp'/'rl'/'rd' a safety railing's post and rails (fence.py).
 """
 import sys
 from pathlib import Path
@@ -30,6 +30,8 @@ sys.path.insert(1, str(IWG))
 from materials import MATERIALS, shade  # noqa: E402  (the interior tool's, read-only)
 from paint import paint  # noqa: E402
 from template import CAP, FACE, FLOOR, OUTLINE, Cell, T  # noqa: E402
+
+import fence  # noqa: E402
 
 # A see-through wall makes no sense waist high: those materials borrow a solid sibling's face (their sheet still
 # exists, so every material keeps its 1:1 ledge sheet).
@@ -87,6 +89,7 @@ class Skin:
         self.stair = {'t': tuple(ramp[1]), 'n': shade(ramp[1], 1.12), 'r': shade(tuple(int(v) for v in face0.mean(0)), 0.72),
                       'd': shade(self.outline, 1.3)}
         self.wet = shade(tuple(int(v) for v in self.faces[6][-1].mean(0)), 0.5)
+        self.rail = fence.KINDS[fence.kind_of(material['name'])]
         self._cache = {}
 
     def rgba(self, key, u):
@@ -100,6 +103,8 @@ class Skin:
             c = self.outline + (255,)
         elif key in self.cap:
             c = self.cap[key] + (255,)
+        elif key in self.rail:
+            c = self.rail[key] + (255,)
         elif key in self.stair:
             c = self.stair[key] + (255,)
         elif key == 'dk':

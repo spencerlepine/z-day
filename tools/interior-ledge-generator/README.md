@@ -48,6 +48,10 @@ exactly as the map generator places pieces, over the material's real room art an
   a corner box at a concave corner, a void cell whole. Stairs have none: they are the only way between levels.
   Half pieces never stop a bullet (`bulletCanPenetrate` on the object); cliff pieces carry `bulletOutward`
   (`bullet_outward.py`, forked); void tiles let bullets fly over.
+- **Safety railing** (`fence.py`): every cliff piece with a drop edge has a RAILED twin — its pixels plus a waist-high
+  railing along its drop sides, inside the collider strip they already have, so the twin keeps the piece's collider
+  and bullet rule and the map generator just swaps gids. Steel with a safety-yellow top rail, timber (mines, wood
+  rooms) or black iron (crypts, stone) by material (`fence.kind_of`). Look at `output/railed-3x.png`.
 - **Stairs are drawn by hand** (`stairs.py`): south (rim piece, `-cont` per extra wall row, `-foot` / `-foot-pit`
   on a cliff), east and west (one level) — never north — in the material's cap and face colours.
 
@@ -56,7 +60,8 @@ exactly as the map generator places pieces, over the material's real room art an
 - Never edit the PNG or JSON; edit the model or the styles and rebuild with `--ship`.
 - **Gids are append-only.** `indoor-ledges-<material>` owns `FIRSTGIDS[material]` .. +9,999 (from 6,000,001, one
   10,000 range per material, in the interior tool's material order). Per style, in the material's own order, a
-  span of 1536: 512 half tiles (stairs at 0-31, edge pieces from 32), then 1024 cliff tiles. Edge and cliff slots
+  span of 1536: 512 half tiles (stairs at 0-31, edge pieces from 32), then 1024 cliff tiles; after every style's span,
+  per style a 1024-tile railed block (the cliff slots' railed twins, slot for slot). Edge and cliff slots
   are pinned in `pieces.lock.json`; stairs are `stairs.PIECES` order (append only). Only `--ship` writes the lock.
   A slot whose keys all come to draw nothing is retired (kept blank). Commit the lock and the keys file with the
   sheets.
@@ -68,7 +73,9 @@ exactly as the map generator places pieces, over the material's real room art an
 
 `tools/seed-map-generator/lib/indoor-ledges.mjs` reads `indoor-ledges.keys.json` and the room material's sheet JSON,
 rolls placements (`CONFIG.interiorLedges`, `lib/config/interiors.mjs`: per house kind, else large rooms of the
-industrial / bunker / mine / sewer materials), looks every drawn cell's piece up by key — dropping any placement
+industrial / bunker / mine / sewer materials; network levels by name, where tunnels mostly take a raised `step`),
+looks every drawn cell's piece up by key — dropping any placement
 with a key the sheets lack — lays edge pieces on `objects`, stairs on `decor`, a pool's liquid ground tile on the
-base layer, and keeps the room's floor one connected region. It runs in `generateInteriorRoom` before a house's
-furniture, which then routes round it.
+base layer, a tall drop's railed twins when it rolls `railChance`, and keeps the room's floor one connected region.
+It runs in `generateInteriorRoom` before a house's furniture, which then routes round it, and in `generateNetworkRoom`
+once the level's walls are skinned.

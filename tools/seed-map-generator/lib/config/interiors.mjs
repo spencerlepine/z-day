@@ -311,17 +311,38 @@ export const interiorLedges = {
   // Corner styles, weighted; a material only rolls the ones its sheet ships.
   styles: { square: 3, chamfer: 1.5, round: 1, bevel: 1.5, rough: 1.5 },
   liquid: { water: 1 },
+  // Chance a tall drop (pit, bay, block) takes the waist-high safety railing along its edges; per room as `railChance`.
+  railChance: 0.5,
   shapes: {
     elevation: { size: { w: [4, 7], h: [3, 5] }, cutChance: 0.3, twoLevelChance: 0.35 },
     indent: { size: { w: [4, 7], h: [3, 5] }, cutChance: 0.3, twoLevelChance: 0.25 },
     pool: { size: { w: [3, 6], h: [3, 4] }, cutChance: 0.2 },
     pit: { size: { w: [3, 5], h: [3, 4] }, rows: [1, 2] },
     bay: { size: { w: [4, 6], h: [3, 4] }, rows: [1, 1] },
+    block: { size: { w: [4, 7], h: [3, 4] }, rows: [1, 1] },
+    // A network tunnel's section raised wall to wall, a stair each end (`placeStep`). Raised only: a sunk one's faces
+    // would lie under the tunnel's north wall, leaving nothing but its stairs to see.
+    step: { length: [3, 6], raiseChance: 1 },
   },
   kinds: {
-    warehouse: { chance: 0.7, count: { min: 1, max: 2 }, placements: { elevation: 3, indent: 1.5, pit: 0.7, bay: 0.8 } },
-    factory: { chance: 0.7, count: { min: 1, max: 2 }, placements: { elevation: 2, indent: 2, pool: 1, pit: 0.5 }, liquid: { water: 1, 'radioactive-sludge': 0.6 } },
-    'power-plant': { chance: 0.8, count: { min: 1, max: 2 }, placements: { pool: 3, indent: 1, elevation: 1 }, liquid: { 'radioactive-sludge': 1 } },
+    warehouse: { chance: 0.7, railChance: 0.85, count: { min: 1, max: 2 }, placements: { elevation: 3, indent: 1.5, pit: 0.7, bay: 0.8, block: 1.2 } },
+    factory: { chance: 0.7, railChance: 0.85, count: { min: 1, max: 2 }, placements: { elevation: 2, indent: 2, pool: 1, pit: 0.5, block: 1 }, liquid: { water: 1, 'radioactive-sludge': 0.6 } },
+    'power-plant': { chance: 0.8, railChance: 0.9, count: { min: 1, max: 2 }, placements: { pool: 3, indent: 1, elevation: 1 }, liquid: { 'radioactive-sludge': 1 } },
+  },
+  // Network levels, by `spec.network`: their open chambers (lib/networks.mjs).
+  networks: {
+    sewers: { chance: 0.6, count: { min: 1, max: 2 }, placements: { step: 3, pool: 2, indent: 1, pit: 0.5 }, liquid: { 'sewer-sludge': 1 } },
+    'sewers-main': { chance: 0.6, count: { min: 1, max: 2 }, placements: { step: 3, pool: 2, indent: 1, pit: 0.6 }, liquid: { 'sewer-sludge': 1 } },
+    'power-plant-galleries': { chance: 0.6, count: { min: 1, max: 2 }, placements: { step: 3, pool: 2, elevation: 1, block: 0.6 }, liquid: { 'radioactive-sludge': 1 } },
+    'sludge-galleries': { chance: 0.6, count: { min: 1, max: 2 }, placements: { step: 3, pool: 2, pit: 1, indent: 0.6 }, liquid: { 'radioactive-sludge': 1 } },
+    'bunker-l1': { chance: 0.5, count: { min: 1, max: 1 }, placements: { step: 3, elevation: 2, indent: 1, block: 1 } },
+    'lab-l2': { chance: 0.4, count: { min: 1, max: 1 }, placements: { step: 3, elevation: 1, indent: 1 } },
+    mine: { chance: 0.6, count: { min: 1, max: 2 }, placements: { step: 3, indent: 1.5, bay: 1.2, pit: 1, pool: 0.6 }, liquid: { water: 1 } },
+    'mine-deep': { chance: 0.6, count: { min: 1, max: 2 }, placements: { step: 3, pit: 1.5, bay: 1, pool: 0.8 }, liquid: { water: 1 } },
+    'mines-galleries': { chance: 0.6, count: { min: 1, max: 2 }, placements: { step: 3, indent: 1.5, bay: 1.2, pit: 1, block: 0.5 }, liquid: { water: 1 } },
+    'mines-workings': { chance: 0.6, count: { min: 1, max: 2 }, placements: { step: 3, bay: 1.5, pit: 1.2, indent: 1, block: 0.6 } },
+    'mines-flooded': { chance: 0.7, count: { min: 1, max: 2 }, placements: { step: 3, pool: 2.5, indent: 0.8 }, liquid: { water: 1 } },
+    'mines-motherlode': { chance: 0.5, count: { min: 1, max: 1 }, placements: { step: 3, pit: 1, bay: 1 } },
   },
   large: {
     materials: ['concrete', 'bunker-concrete', 'bunker-steel', 'steel', 'corrugated', 'military-block', 'mine-rock', 'sewer-brick', 'sewer-brick-arch'],

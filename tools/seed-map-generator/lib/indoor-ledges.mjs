@@ -9,7 +9,7 @@
 // file. A key the sheets lack drops the placement; nothing is forced.
 //
 // Ledge pieces are solid (faces, edges); STAIRS are not, and are the only way between levels: south, east or west,
-// never north. Pools and voids get none. Placed conservatively — one or two per eligible room, after furniture and
+// never north. Pools and voids get none. A tall drop may take its safety railing (the pieces' railed twins). Placed conservatively — one or two per eligible room, after furniture and
 // floor links, before the spawn and containers — and only where the room's floor stays one connected region.
 // The rules, keys and windows mirror tools/interior-ledge-generator/outline.py: change both together.
 
@@ -51,7 +51,9 @@ function sheetOf(material) {
   for (const obj of Object.values(data.objects)) for (const t of Object.values(obj.tiles)) if (t.solid) solid.add(t.gid);
   const gid = (style, piece) => entry.firstgid + entry.styles.indexOf(style) * SPAN + (piece.cliff ? KEYS.halfBlock : 0) + piece.slot;
   const stairGid = (style, name) => entry.firstgid + entry.styles.indexOf(style) * SPAN + KEYS.stairs[name];
-  const out = { name: entry.sheet, styles: entry.styles, gid, stairGid, solid };
+  // A cliff piece's twin with a safety railing along its drop edges (same collider), in the railed blocks after every style's span.
+  const railedGid = (style, piece) => entry.firstgid + entry.styles.length * SPAN + entry.styles.indexOf(style) * KEYS.cliffBlock + piece.slot;
+  const out = { name: entry.sheet, styles: entry.styles, gid, stairGid, railedGid, solid };
   tables.set(material, out);
   return out;
 }
@@ -164,7 +166,7 @@ function rectCells(x0, y0, x1, y1) {
   return out;
 }
 
-/** One placement of `kind` at the origin: { levels, liquid, cliffs, steps } — `steps` the level changes stairs must cover. */
+/** One placement of `kind` (elevation, indent, pool, pit, bay, block; a `step` is `placeStep`) at the origin: { levels, liquid, cliffs, steps } — `steps` the level changes stairs must cover. */
 function rollShape(rnd, kind, spec) {
   const [w, h] = [int(rnd, spec.size.w), int(rnd, spec.size.h)];
   const base = new Set(rectCells(0, 0, w - 1, h - 1));
@@ -195,6 +197,11 @@ function rollShape(rnd, kind, spec) {
     const tall = new Set(rectCells(0, 0, w - 1, Math.max(h, rows + 2) - 1));
     for (const k of tall) { levels.set(k, -2 * rows); cliffs.set(k, kind === 'pit' ? 'v' : 'c'); }
     if (kind === 'bay') steps.push([-2 * rows, 0]);
+  } else if (kind === 'block') {
+    // A raised cliff block (a mezzanine, a loading dock): its wall hangs `rows` rows over the floor south of it.
+    const rows = int(rnd, spec.rows ?? [1, 1]);
+    for (const k of base) { levels.set(k, 2 * rows); cliffs.set(k, 'u'); }
+    steps.push([0, 2 * rows]);
   }
   return { levels, liquid, cliffs, steps };
 }
@@ -231,6 +238,27 @@ function stairCandidates(at, facing, lo, hi, length, open) {
 }
 
 
+/**
+ * Where a STEP fits (a network tunnel's section raised or sunk one level across its full width, a stair at each
+ * end): runs of a horizontal tunnel 2-3 cells wide, wall right above and below, at least `minLen` long.
+ */
+function stepRuns(width, height, usable, wallAt, minLen) {
+  const out = [];
+  for (let y = 1; y < height - 1; y++) {
+    for (const h of [2, 3]) {
+      let run = [];
+      const flush = () => { if (run.length >= minLen) out.push({ x0: run[0], x1: run[run.length - 1], y, h }); run = []; };
+      for (let x = 0; x < width; x++) {
+        let ok = wallAt(x, y - 1) && wallAt(x, y + h);
+        for (let r = 0; r < h && ok; r++) ok = usable(x, y + r);
+        if (ok) run.push(x); else flush();
+      }
+      flush();
+    }
+  }
+  return out;
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 // Placing
 // ─────────────────────────────────────────────────────────────────────────────
@@ -242,9 +270,10 @@ function weighted(weights, rnd) {
   return entries[entries.length - 1][0];
 }
 
-/** The ledge config for a room: its house kind's, else the large-room one for its material, else null. */
+/** The ledge config for a room: its network's or house kind's, else the large-room one for its material, else null. */
 function roomConfig(spec, material, openCount) {
   const cfg = CONFIG.interiorLedges;
+  if (spec.network) return cfg.networks[spec.network] ?? null;
   const kind = spec.house?.kind;
   if (kind && cfg.kinds[kind]) return cfg.kinds[kind];
   if (!spec.house && cfg.large.materials.includes(material) && openCount >= cfg.large.minFloorCells) return cfg.large;
@@ -253,11 +282,14 @@ function roomConfig(spec, material, openCount) {
 
 /**
  * Places a room's ledges, if it rolls any. `blocked` is every cell index something else already claims (passages,
- * floor links, door slots, furniture); the cells a placement takes are added to it. Returns { placed, sheets }.
+ * floor links, door slots, furniture), `hard` the part of it a tunnel step must keep off too (default all of it); the
+ * cells a placement takes are added to `blocked`. A network level (sewers, mines,
+ * bunker wings) passes its `material`, rolled after its layout. Returns { placed, sheets }.
  */
-export function placeIndoorLedges({ spec, width, height, baseLayer, overlayLayer, decorLayer, objectLayer, structureLayer, blocked, start }) {
+export function placeIndoorLedges({ spec, width, height, baseLayer, overlayLayer, decorLayer, objectLayer, structureLayer, blocked, hard = blocked, start, material: wallMaterial = null }) {
   const cfg = CONFIG.interiorLedges;
-  const material = spec.material ?? cfg.defaultMaterial;
+  // A network level rolls its wall material late, and passes it in; any other room's is on its spec.
+  const material = wallMaterial ?? spec.material ?? cfg.defaultMaterial;
   const sheet = sheetOf(material);
   const placed = [];
   const sheets = new Set();
@@ -269,6 +301,8 @@ export function placeIndoorLedges({ spec, width, height, baseLayer, overlayLayer
     const i = y * width + x;
     return floorAt(i) && objectLayer[i] === 0 && !blocked.has(i);
   };
+  // A step keeps the way it crosses walkable (its stairs), so only `hard` cells (links, doors, spawns) stop it.
+  const usableStep = (x, y) => inRoom(x, y) && floorAt(y * width + x) && objectLayer[y * width + x] === 0 && !hard.has(y * width + x);
   let openCount = 0;
   for (let i = 0; i < width * height; i++) if (floorAt(i)) openCount++;
   const room = roomConfig(spec, material, openCount);
@@ -287,6 +321,14 @@ export function placeIndoorLedges({ spec, width, height, baseLayer, overlayLayer
     let done = null;
     const dropped = { shape: 0, ground: 0, key: 0, stair: 0, flood: 0 };
     for (let attempt = 0; attempt < cfg.attempts && !done; attempt++) {
+      if (kind === 'step') {
+        const step = placeStep(rnd, spec_, width, height, usableStep, structureLayer, sheet, styles);
+        if (!step) { dropped.ground++; continue; }
+        if (step.unknown) { dropped.key++; continue; }
+        if (!connected(width, height, floorAt, solidCells, step.solidHere, start)) { dropped.flood++; continue; }
+        done = step;
+        continue;
+      }
       const shape = rollShape(rnd, kind, spec_);
       const cells = [...shape.levels.keys()].map(parse);
       const w = Math.max(...cells.map(([x]) => x)) + 1;
@@ -307,6 +349,8 @@ export function placeIndoorLedges({ spec, width, height, baseLayer, overlayLayer
       }
       if (![...reserve].every((k) => usable(...parse(k)))) { dropped.ground++; continue; }
       const style = weighted(styles, rnd);
+      // A tall drop may take the safety railing along its edges (`railChance`): every railed piece's twin.
+      const railed = cliffs.size > 0 && rnd() < (room.railChance ?? cfg.railChance);
       const gids = new Map();
       let unknown = false;
       for (const [x, y] of drawn) {
@@ -321,7 +365,7 @@ export function placeIndoorLedges({ spec, width, height, baseLayer, overlayLayer
           piece = BY_LEVEL.get(k);
         }
         if (!piece) { unknown = true; break; }
-        gids.set(key(x, y), { gid: sheet.gid(style, piece), name: piece.name });
+        gids.set(key(x, y), { gid: railed && piece.railed ? sheet.railedGid(style, piece) : sheet.gid(style, piece), name: piece.name });
       }
       if (unknown) { dropped.key++; continue; }
       // Stairs: every step gets one, on a run the open floor reaches.
@@ -370,16 +414,17 @@ export function placeIndoorLedges({ spec, width, height, baseLayer, overlayLayer
       for (const k of liquid) { const [x, y] = parse(k); solidHere.add(y * width + x); }
       for (const [k, m] of cliffs) if (m === 'v') { const [x, y] = parse(k); solidHere.add(y * width + x); }
       if (!connected(width, height, floorAt, solidCells, solidHere, start)) { dropped.flood++; continue; }
-      done = { levels, liquid, cliffs, gids, stairCells, style, reserve, solidHere };
+      done = { levels, liquid, cliffs, gids, stairCells, style, reserve, solidHere, railed };
     }
     if (!done) {
       console.log(`  ${spec.id}: indoor ledge ${n + 1}/${count} (${kind}) found no room (attempts dropped: ${dropped.shape} undrawable shape, `
         + `${dropped.ground} no open floor, ${dropped.key} a key the sheets lack, ${dropped.stair} no stair run, ${dropped.flood} would cut the floor)`);
       continue;
     }
-    const { levels, liquid, cliffs, gids, stairCells, style, reserve, solidHere } = done;
+    const { levels, liquid, cliffs, gids, stairCells, style, reserve, solidHere, railed } = done;
     for (const [k, { gid }] of gids) {
       const [x, y] = parse(k);
+      if (structureLayer[y * width + x] !== 0) continue;   // a step's edge under its tunnel's wall: hidden anyway
       objectLayer[y * width + x] = stairCells.has(k) ? 0 : gid;
     }
     for (const [k, name] of stairCells) {
@@ -402,12 +447,59 @@ export function placeIndoorLedges({ spec, width, height, baseLayer, overlayLayer
     for (const i of solidHere) solidCells.add(i);
     sheets.add(sheet.name);
     const lv = [...levels.values()];
-    placed.push({ kind, style, cells: levels.size, lo: Math.min(0, ...lv), hi: Math.max(0, ...lv), stairs: stairCells.size, liquid: liquid.size, cliff: cliffs.size ? [...cliffs.values()][0] : null });
+    placed.push({ kind, style, railed, cells: levels.size, lo: Math.min(0, ...lv), hi: Math.max(0, ...lv), stairs: stairCells.size, liquid: liquid.size, cliff: cliffs.size ? [...cliffs.values()][0] : null });
   }
   if (placed.length) {
-    console.log(`  ${spec.id}: ${placed.length} indoor ledge(s) — ${placed.map((p) => `${p.kind} (${p.cells} cells, ${p.lo}..${p.hi}, ${p.style}${p.stairs ? `, ${p.stairs} stair cells` : ''})`).join('; ')}`);
+    console.log(`  ${spec.id}: ${placed.length} indoor ledge(s) — ${placed.map((p) => `${p.kind} (${p.cells} cells, ${p.lo}..${p.hi}, ${p.style}${p.railed ? ', railed' : ''}${p.stairs ? `, ${p.stairs} stair cells` : ''})`).join('; ')}`);
   }
   return { placed, sheets };
+}
+
+/**
+ * A STEP across a horizontal network tunnel: its section x..x+len-1 raised (or sunk) one level wall to wall, an east
+ * and a west stair the tunnel's full width at its ends, so the way through stays open. Null where no run fits.
+ */
+function placeStep(rnd, spec, width, height, usable, structureLayer, sheet, styles) {
+  const wallAt = (x, y) => x >= 0 && y >= 0 && x < width && y < height && structureLayer[y * width + x] !== 0;
+  const len = int(rnd, spec.length);
+  const runs = stepRuns(width, height, usable, wallAt, len + 4);
+  if (!runs.length) return null;
+  const { x0, x1, y, h } = runs[Math.floor(rnd() * runs.length)];
+  const xs = x0 + 2 + Math.floor(rnd() * (x1 - x0 - 3 - len + 1));
+  const xe = xs + len - 1;
+  const sign = rnd() < (spec.raiseChance ?? 0.5) ? 1 : -1;
+  const levels = new Map();
+  for (let x = xs; x <= xe; x++) for (let r = 0; r < h; r++) levels.set(key(x, y + r), sign);
+  const liquid = new Set();
+  const cliffs = new Map();
+  if (problems(levels, liquid, cliffs).length) return null;
+  const at = (x, yy) => levels.get(key(x, yy)) ?? 0;
+  const drawn = keyedCells(levels, cliffs);
+  if (!drawn.every(([x, yy]) => wallAt(x, yy) || usable(x, yy))) return null;
+  const style = weighted(styles, rnd);
+  const gids = new Map();
+  for (const [x, yy] of drawn) {
+    const k = levelKey(at, liquid, x, yy);
+    if (EMPTY_LEVEL.has(k)) continue;
+    const piece = BY_LEVEL.get(k);
+    if (!piece) return { unknown: true };
+    gids.set(key(x, yy), { gid: sheet.gid(style, piece), name: piece.name });
+  }
+  // The stairs, in the higher cells of each end: a raised step's own end columns, a sunk one's floor beside it.
+  const ends = sign > 0 ? [[xs, 'w'], [xe, 'e']] : [[xs - 1, 'e'], [xe + 1, 'w']];
+  const stairCells = new Map();
+  for (const [x, facing] of ends) {
+    for (let r = 0; r < h; r++) {
+      stairCells.set(key(x, y + r), `stair-${facing}-${r === 0 ? 'n' : r === h - 1 ? 's' : 'mid'}`);
+      const front = key(x + (facing === 'e' ? 1 : -1), y + r);
+      if (gids.has(front) && !sheet.solid.has(gids.get(front).gid)) stairCells.set(front, null);
+    }
+  }
+  const solidHere = new Set();
+  for (let i = 0; i < width * height; i++) if (structureLayer[i] !== 0) solidHere.add(i);
+  for (const [k, { gid }] of gids) if (sheet.solid.has(gid) && !stairCells.has(k)) { const [x, yy] = parse(k); solidHere.add(yy * width + x); }
+  const reserve = new Set(drawn.filter(([x, yy]) => !wallAt(x, yy)).map(([x, yy]) => key(x, yy)));
+  return { levels, liquid, cliffs, gids, stairCells, style, reserve, solidHere, railed: false };
 }
 
 /** Whether every floor cell reachable from `start` before (`before` solid) is still reachable (`after` solid), less the newly solid. */

@@ -27,6 +27,7 @@ from pathlib import Path
 from PIL import Image
 
 import bullet_outward
+import fence
 import halfledge
 import outline
 import stairs
@@ -43,6 +44,8 @@ COLUMNS = 16
 HALF_BLOCK = 512     # tiles per style: its half block (stairs, then edge pieces) ...
 CLIFF_BLOCK = 1024   # ... then its cliff block
 SPAN = HALF_BLOCK + CLIFF_BLOCK
+# After every style's span, per style a RAILED block (fence.py): the cliff pieces with a drop edge again, a safety
+# railing along it, slot for slot (gid = firstgid + len(styles) * SPAN + styleIndex * CLIFF_BLOCK + slot).
 AUTO_BASE = 32       # edge pieces start here in a half block; stairs below
 MAPS = int(os.environ.get('LEDGE_MAPS', 1500))
 
@@ -278,7 +281,7 @@ def build_material(material, slots, where, shadows=True):
     skin = Skin(material, shadows)
     styles = styles_of(name)
     firstgid = FIRSTGIDS[name]
-    rows = len(styles) * SPAN // COLUMNS
+    rows = len(styles) * (SPAN + CLIFF_BLOCK) // COLUMNS
     sheet = Image.new('RGBA', (COLUMNS * T, rows * T), (0, 0, 0, 0))
     sheet_name = f'indoor-ledges-{name}'
     objects, images = {}, {}
@@ -322,6 +325,30 @@ def build_material(material, slots, where, shadows=True):
             if not cliff:
                 obj['bulletCanPenetrate'] = True
             objects[f'{style}-cliffs' if cliff else style] = obj
+        # The railed twins: a cliff piece with a drop edge, a safety railing along it, same collider and bullet rule.
+        first = len(styles) * SPAN + si * CLIFF_BLOCK
+        tiles = {}
+        for sname, scliff, keys, lkeys, ckeys, entry in slots:
+            if not (scliff and entry and entry[1] and entry[2]):
+                continue
+            index = first + where[sname][1]
+            col, row = index % COLUMNS, index // COLUMNS
+            arr = skin.image(fence.railed(entry[0][sidx], entry[2]))
+            ims[sname + '+rail'] = arr
+            sheet.paste(Image.fromarray(arr, 'RGBA'), (col * T, row * T))
+            tile = {'name': sname + '-railed', 'gid': firstgid + index, 'position': {'x': col * T, 'y': row * T},
+                    'size': {'x': T, 'y': T}, 'solid': solid_json(entry[1])}
+            if ckeys and bullet_outward.cliff_facing(ckeys):
+                tile['bulletOutward'] = bullet_outward.cliff_facing(ckeys)
+            tiles[f'{sheet_name}-{col}-{row}'] = tile
+        objects[f'{style}-railed'] = {
+            'description': (f"{material['label']} cliff pieces, {style} corners, RAILED: each with a waist-high "
+                            f"{fence.kind_of(name)} safety railing along its drop edges — the same slot, collider and "
+                            '`bulletOutward` as its cliff piece.'),
+            'position': {'x': 0, 'y': first // COLUMNS},
+            'size': {'x': COLUMNS, 'y': CLIFF_BLOCK // COLUMNS},
+            'tiles': tiles,
+        }
         images[style] = ims
     data = {
         'name': sheet_name,
@@ -356,6 +383,8 @@ def keys_json(slots, where, tables, materials):
             'cannot draw. Stairs (`stairs`, name -> slot) are placed by name. Generated with the sheets; never edit.'),
         'keyWindow': 2 * outline.KEY_R + 1,
         'cliffWindow': {'width': 2 * outline.KEY_R + 1, 'up': outline.CLIFF_UP, 'down': outline.KEY_R},
+        'railed': 'A cliff piece with `railed` has a twin with a safety railing along its drop edges (same collider): '
+                  'gid firstgid + len(styles) * (halfBlock + cliffBlock) + styleIndex * cliffBlock + slot.',
         'halfBlock': HALF_BLOCK,
         'cliffBlock': CLIFF_BLOCK,
         'autoBase': AUTO_BASE,
@@ -367,7 +396,8 @@ def keys_json(slots, where, tables, materials):
         'emptyLevelKeys': sorted(tables['level-empty']),
         'emptyCliffKeys': sorted(tables['cliff-empty']),
         'pieces': [{'name': n, 'slot': where[n][1], 'cliff': c, 'keys': k, 'levelKeys': lk, 'cliffKeys': ck,
-                    'edges': e[2] if e else ''} for n, c, k, lk, ck, e in slots],
+                    'edges': e[2] if e else '', **({'railed': True} if c and e and e[1] and e[2] else {})}
+                   for n, c, k, lk, ck, e in slots],
     }
 
 

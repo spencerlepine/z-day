@@ -408,15 +408,6 @@ Biome areas concept art..
 - **Needs design doc:** yes
 - **Open questions:** none
 
-### Add half-height indoor ledges and holes [STATUS: TODO]
-- **Description:** Indented half-height holes for interiors that add depth: basically an indoor cliff/ledge feature, with a waist-high metal fence along the ledge over a big drop (industrial factory, silo). Needs a design doc.
-- **Effort:** L
-- **Parallelizable:** no (interior generator, collision, rendering depth)
-- **Model:** smart
-- **Type:** indoor room change
-- **Needs design doc:** yes
-- **Open questions:** Fence as part of this task or a follow-up.
-
 ### Add per-style window variants and door states for interior walls [STATUS: TODO]
 - **Description:** Remaining work from the shared interior/environment wall sets in tools/interior-wall-generator: more per-style window variants and door states (open/closed/locked/blast/roll-up). Coordinate with the "Replace boilerplate gray door wall decor" task so door looks and states are done together, not twice.
 - **Effort:** M

@@ -1,8 +1,5 @@
 ## In-Progress
 
--> [t indoor-half-ledge] [WIP] ### Add half-height indoor ledges and holes [STATUS: TODO]
-  -> commit -m 'v0.5.2: add indoor ledges, water, cliffs'
-
 ### Add rounder indoor walls (sewer) [STATUS: TODO]
 ### Redraw hedge outdoor wall [STATUS: TODO] (outdoor walls)
 
@@ -693,16 +690,6 @@
 - **Type:** indoor room change
 - **Needs design doc:** yes
 - **Open questions:** Merge with the rounder indoor walls (sewer) entry or keep separate; number of rotations/orientations.
-
-### Add half-ledges indoors for depth [STATUS: TODO]
-- **Description:** Half-ledges indoors (add simple depth to indoor parts!)
-  - Added: Overlaps "Add half-height indoor ledges and holes" (which includes the waist-high fence over big drops).
-- **Effort:** L
-- **Parallelizable:** no (interior generator, collision, rendering depth)
-- **Model:** smart
-- **Type:** indoor room change
-- **Needs design doc:** yes
-- **Open questions:** Merge with the half-height indoor ledges and holes entry or keep separate.
 
 ### Add chamfer/bevel and roughness to outdoor wall edges [STATUS: TODO]
 - **Description:** Outdoor wall edges are TOO perfect, need to add chamfer/bevel to vertical edge, and also add roughness/bumps to actual wall surface (rock walls are a good example, they have more texture)

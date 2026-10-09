@@ -11,6 +11,7 @@ Scenes (output/):
   indent-3x.png              recessed 1-3 levels, a pool at the bottom of one, stairs down
   multilayer-3x.png          pyramid rings: 4 up and 3 down — 8 face / 8 flat / 8 face / 8 flat
   cliffs-3x.png              pits 1-3 rows to a lower floor (cliff stairs) and to a void, a raised block
+  railed-3x.png              the same with the safety railing along every drop, in steel, timber and iron
   liquid-3x.png              square and rocky pools in water, green sludge, brown sludge
   sheet-<material>-4x.png    every piece of the first style, colliders red (walk-behind blue)
   materials-3x.png           one small scene in every interior material: the 1:1 check
@@ -23,6 +24,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 import outline
+from fence import kind_of as fence_kind
 from outline import T, rect
 
 HERE = Path(__file__).resolve().parent
@@ -43,8 +45,8 @@ LIQUIDS = ['water', 'radioactive-sludge', 'sewer-sludge']
 # Placements: (levels, liquid, cliffs, stairs, liquid kind); stairs (cells, facing, rows)
 # ─────────────────────────────────────────────────────────────────────────────
 
-def P(levels, liquid=(), cliffs=None, stairs=(), fluid='sewer-sludge'):
-    return dict(levels=levels, liquid=set(liquid), cliffs=cliffs or {}, stairs=list(stairs), fluid=fluid)
+def P(levels, liquid=(), cliffs=None, stairs=(), fluid='sewer-sludge', railed=False):
+    return dict(levels=levels, liquid=set(liquid), cliffs=cliffs or {}, stairs=list(stairs), fluid=fluid, railed=railed)
 
 
 def fill(cells, v):
@@ -71,7 +73,7 @@ def room_scene():
     out.append(P(fill(rect(3, 9, 8, 12), -1), liquid=rect(3, 9, 8, 12), fluid='radioactive-sludge'))
     # A bottomless pit, two rows of wall.
     pit = rect(17, 10, 21, 13)
-    out.append(P(fill(pit, -4), cliffs=fill(pit, 'v')))
+    out.append(P(fill(pit, -4), cliffs=fill(pit, 'v'), railed=True))
     # A one-row cliff down to a sunken bay, with a stair.
     bay = rect(11, 10, 14, 13)
     out.append(P(fill(bay, -2), cliffs=fill(bay, 'c'), stairs=[([(12, 9), (13, 9)], 's', 1)]))
@@ -121,7 +123,7 @@ def cliff_scene():
         out.append(P(fill(pit, -2 * n), cliffs=fill(pit, 'c'), stairs=[([(x + 2, 1), (x + 3, 1)], 's', n)]))
     for i, n in enumerate((1, 2, 3)):
         x = 2 + i * 9
-        pit = rect(x, 12, x + 6, 12 + n + 2)
+        pit = rect(x, 12, x + 6, 12 + n + 1)
         out.append(P(fill(pit, -2 * n), cliffs=fill(pit, 'v')))
     block = rect(29, 3, 34, 6)
     out.append(P(fill(block, 2), cliffs=fill(block, 'u'), stairs=[([(31, 6), (32, 6)], 's', 1)]))
@@ -227,6 +229,7 @@ def compose(material, images, lookup, W, H, placements, style_of=lambda i: None)
         ims = images[style_of(i) or first]
         for (x, y), name in sorted(lookup.cells(p).items(), key=lambda kv: (kv[0][1], kv[0][0])):
             if 0 <= x < W and 0 <= y < H:
+                name = name + '+rail' if p['railed'] and name + '+rail' in ims else name
                 im.alpha_composite(Image.fromarray(ims[name], 'RGBA'), (x * T, y * T))
     for (x, y), name in sorted(struct.items(), key=lambda kv: (kv[0][1], kv[0][0])):
         im.alpha_composite(room[name], (x * T, y * T))
@@ -292,6 +295,12 @@ def run(by_material, keydata, mats, styles_of, boxes):
             im = compose(m, by_material[m], lookup, W, H, ps, style_of=lambda i: st[1] if i >= 3 and len(st) > 1 else st[0])
             label(im, f'{m} — room: platform + S stair, indent + E stair, sludge pool, void pit (2 rows), cliff bay + stair').save(OUTPUT / f'room-{m}-3x.png')
     base = 'concrete' if 'concrete' in by_material else names[0]
+    W, H, ps = sc['cliffs']
+    rows = []
+    for m in [base] + [x for x in ('mine-rock', 'crypt-stone') if x in by_material and x != base]:
+        rp = [dict(p, railed=True) for p in ps]
+        rows.append(label(compose(m, by_material[m], lookup, W, H, rp), f'{m} - cliffs, railed ({fence_kind(m)} safety railing)'))
+    stack(rows).save(OUTPUT / 'railed-3x.png')
     for scene in ('elevation', 'indent', 'multilayer', 'cliffs', 'liquid'):
         W, H, ps = sc[scene]
         rows = []

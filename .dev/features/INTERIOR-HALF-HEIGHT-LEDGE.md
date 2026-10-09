@@ -205,7 +205,7 @@ keys to pieces:
   is the room floor, so case carries the liquid instead.)
 - `cliffKeys`: for any cell with a cliff cell within `cliffWindow` (5 wide, 4 rows up, 2 down — a 3-row cliff's
   wall hangs past a 5×5): the window's letters, `:`, then per cell `.` none, `c` pit to a lower floor, `v` void, `u` raised cliff block.
-- `edges`: which sides of the cell are a drop edge (`n`,`e`,`s`,`w`) — the hook for a later fence/railing pass.
+- `edges`: which sides of the cell are a drop edge (`n`,`e`,`s`,`w`) — what the railed twins (§8) are drawn from.
 - Lookup is the outdoor one: `cliffKey` near a cliff, else `levelKey`, falling back to `cellKey` for a two-level
   window; a key in an `empty*` list draws nothing; **any other key drops the placement** (never ship a hole).
 - The same slot means the same piece in every material and style; the consumer swaps material or style by gid
@@ -294,28 +294,38 @@ Conservative, the way `placePlateaus` places outdoor ledges:
   placement and tries again; nothing is forced.
 - Rooms are small today; that limits placement and is fine. The goal is the framework and the art.
 
-## 8. Open question — the waist-high safety fence
+## 8. The waist-high safety fence (resolved: built)
 
-**Recommendation: a follow-up task, not this one.** Reasons:
+First recommended as a follow-up (a different art problem, only some edges, purely visual); built in the wrap-up as
+**railed twins** (`fence.py`), which keeps it small:
 
-1. It is a different art problem: a railing nine-slice (posts, top rail, mid rail, corners, ends against a stair) in
-   a few metals, closer to `outdoor-wall-generator`'s fences than to ledge faces.
-2. It belongs only on some edges (cliffs and pits in industrial materials), not on every half ledge — a rule set of
-   its own.
-3. It is purely visual: the ledge already blocks movement, and bullets are already decided per piece.
-4. It slots in without touching this work: every piece's `edges` field in the keys file names its drop sides, so a
-   fence pass can lay railing tiles on the decor layer per cell with no geometry re-derived.
-
-This task ships the hook (`edges`) and leaves room in the stair rows for railing ends.
+- Every cliff piece with a drop edge (`edges`) has a twin: its own pixels plus a waist-high railing along each drop
+  side, drawn INSIDE the collider strip that side already has. Same slot, same collider, same `bulletOutward` — the
+  map generator swaps one gid for the other. No extra layer, nothing new to depth-sort, stairs leave their gap.
+- A south drop's railing stands on the lip (rows 0-7, in front of anyone on the top, which the face tile's depth sort
+  already gets right); a north drop's inside the north strip; east / west rails run down the side strips end-on.
+  Posts every 8 px, so a run tiles.
+- The look follows the setting: galvanised steel with a safety-yellow top rail (industrial, bunkers, labs), timber
+  (mines, caves, barns, wood rooms), black iron (crypts, churches, sewers, stone).
+- Sheet layout: after every style's span, per style a railed block of `cliffBlock` tiles —
+  `gid = firstgid + len(styles) × 1536 + styleIndex × 1024 + slot` (keys file: `railed: true` on the piece). 133 of
+  the 405 cliff pieces have twins. Half ledges stay unrailed: waist high already.
+- Map generator: `railChance` per room config (default 0.5; warehouse / factory 0.85, power plant 0.9) for tall drops
+  (`pit`, `bay`, `block`). Mockup: `output/railed-3x.png`.
 
 ## Status
 
-- Phases 1-4 done. Sheets shipped (`--ship`): 44 `indoor-ledges-<material>` sheets, `pieces.lock.json`,
+- Done. Sheets shipped (`--ship`): 44 `indoor-ledges-<material>` sheets (railed blocks included), `pieces.lock.json`,
   `indoor-ledges.keys.json`; `src/__tests__/tileGids.test.ts` passes.
 - Map generator: `lib/indoor-ledges.mjs`, `CONFIG.interiorLedges` (`lib/config/interiors.mjs`), one call in
-  `generateInteriorRoom`. Kinds placed: `elevation`, `indent` (1-2 levels, stairs), `pool`, `pit` (void, 1-2 rows),
-  `bay` (1-row cliff pit with a stair). Rooms: house kinds `warehouse`, `factory`, `power-plant`, and non-house rooms of
-  the industrial/bunker/mine/sewer materials with 150+ open floor cells. Verified on harness-generated rooms only
-  (render-chunk); the full map generation was not run — regenerate maps to see them in game.
-- Not yet: network rooms (sewers, mines, bunker wings: `generateNetworkRoom`), raised cliff blocks (`u`), the
-  safety fence (follow-up, see §8).
+  `generateInteriorRoom` (before a house's furniture) and one in `generateNetworkRoom` (after its walls are skinned,
+  the material known). Kinds: `elevation`, `indent` (1-2 levels, stairs), `pool`, `pit` (void, 1-2 rows), `bay`
+  (1-row cliff pit with a stair), `block` (a raised cliff block, `u`, with a cliff stair), and for network tunnels
+  `step` (a section of a horizontal tunnel raised one level wall to wall, an east and a west stair at its ends; raised
+  only — a sunk one's faces would lie under the tunnel's north wall). Tall drops may be railed.
+- Rooms: house kinds `warehouse`, `factory`, `power-plant`; non-house rooms of the industrial / bunker / mine / sewer
+  materials with 150+ open floor cells; network levels by name (`networks`: sewers, power-plant and sludge galleries,
+  bunker L1, lab L2, the mines). Network levels are 2-3 cell tunnels, so they mostly take steps, and only where a
+  straight horizontal run is clear; sewer tunnels are liquid channels and rarely fit one.
+- Verified on harness-generated rooms and levels (render-chunk); the full map generation was not run — regenerate
+  maps to see them in game.

@@ -134,11 +134,16 @@ export interface ItemMetadata {
   healthMultiplier?: number;
   attackMultiplier?: number;
   /**
-   * Worn gear that lights a `_void` map's dark (`VoidDarkness.ts`): a fully clear circle, its radius a fraction
+   * Worn gear or off-hand item that lights a `_void` map's dark (`VoidDarkness.ts`): a fully clear circle, its radius a fraction
    * of the viewport's width (0.5 reaches the side edges), the dark's usual rings fading out past it.
    * The widest worn one wins, and its `_shadeColor` with it.
    */
   _lightRadius?: number;
+  /**
+   * Carrying this item (anywhere in the inventory) powers every `_lightRadius` gear. Never used up:
+   * no drain, no charge — present or not.
+   */
+  _powerSource?: boolean;
   /**
    * The light's tint in a `_void` map: the world re-shaded as a brightened monochrome of this colour
    * (`0xRRGGBB`), mixed with its own colours by `_shadeStrength` (0..1). Absent means no tint.
@@ -1556,23 +1561,33 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: false,
     stackable: true,
     maxStack: 8,
-    // TODO-HUMAN: implement this item — the power source the Flashlight,
-    // Walkie Talkie and Radar would consume.
-    metadata: { _rarity: Rarity.COMMON, _migrationStatus: 'imageCreated' },
+    // TODO-HUMAN: the Flashlight, Walkie Talkie and Radar should check `_powerSource` once implemented.
+    metadata: { _rarity: Rarity.COMMON, _powerSource: true, _migrationStatus: 'imageCreated' },
+  },
+  [ItemId.POWER_PACK]: {
+    id: ItemId.POWER_PACK,
+    category: ItemCategory.TOOL,
+    name: 'Power Pack',
+    description: 'A sealed military power cell. Does the work of a pack of batteries.',
+    sprite: 'power-pack',
+    droppable: true,
+    consumable: false,
+    stackable: true,
+    maxStack: 3,
+    metadata: { _rarity: Rarity.RARE, _powerSource: true },
   },
   [ItemId.FLASHLIGHT]: {
     id: ItemId.FLASHLIGHT,
     category: ItemCategory.TOOL,
     name: 'Flashlight',
-    description: 'A rubberized torch. The beam flickers, but it cuts the dark.',
+    description: 'A rubberized torch. The beam flickers, but it cuts the dark. Needs a battery in your pack.',
     sprite: 'flashlight',
     droppable: true,
     consumable: false,
     stackable: false,
     maxStack: 1,
-    // TODO-HUMAN: implement this item — needs a light/vision-radius system,
-    // which the renderer has no notion of today.
-    metadata: { _rarity: Rarity.RARE, _offhand: true, _migrationStatus: 'imageCreated' },
+    // Like the headlamp but off-hand and a much narrower `_lightRadius`.
+    metadata: { _rarity: Rarity.RARE, _offhand: true, _lightRadius: 0.18, _shadeColor: 0xffa040, _shadeStrength: 0.2, _migrationStatus: 'imageCreated' },
   },
   [ItemId.LAMP]: {
     id: ItemId.LAMP,
@@ -2304,7 +2319,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     id: ItemId.NIGHT_VISION_GOGGLES,
     category: ItemCategory.ARMOR,
     name: 'Night Vision Goggles',
-    description: 'A military head-mounted scope rig. Heavy on the neck, and it slows you down a little.',
+    description: 'A military head-mounted scope rig. Heavy on the neck, and it slows you down a little. Needs a battery in your pack.',
     sprite: 'night-vision-goggles',
     droppable: true,
     consumable: false,
@@ -2317,7 +2332,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     id: ItemId.HEADLAMP,
     category: ItemCategory.ARMOR,
     name: 'Headlamp',
-    description: 'A caver\'s elastic-strap headlamp. A beam of light wherever you look, and that is all it does.',
+    description: 'A caver\'s elastic-strap headlamp. A beam of light wherever you look, and that is all it does. Needs a battery in your pack.',
     sprite: 'headlamp',
     droppable: true,
     consumable: false,

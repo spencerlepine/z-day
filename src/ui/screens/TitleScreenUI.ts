@@ -6,6 +6,7 @@ import { UILayer } from '../Layers';
 import { SCREEN_EDGE_INSET_U } from '../SafeArea';
 import { ButtonVariant, menuEntryHtml, UI_THEME, uiPx } from '../styles/SharedStyles';
 import { injectBunkerStyles } from '../styles/BunkerStyles';
+import { hardwareAccelerationHint, hasHardwareWebGL } from '../../utils/gpuSupport';
 
 /**
  * TitleScreenUI — the game's entry screen.
@@ -70,6 +71,12 @@ export class TitleScreenUI implements Screen {
         </div>
       </div>
       <span class="title-version">${GAME_VERSION}</span>
+      ${hasHardwareWebGL() ? '' : `
+        <div class="title-gpu-warning">
+          Hardware acceleration is off, so the game may render a black screen.<br />
+          ${hardwareAccelerationHint()}
+        </div>
+      `}
     `;
 
     this.overlay.querySelectorAll('.ui-btn').forEach((btn) => {
@@ -146,6 +153,19 @@ export class TitleScreenUI implements Screen {
         bottom: ${uiPx(SCREEN_EDGE_INSET_U)};
         font-size: var(--ui-font-caption);
         color: ${UI_THEME.textDim};
+      }
+      /* Informational only: not focusable, not clickable, so menu navigation never lands on it. */
+      .title-gpu-warning {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        padding: var(--ui-space-sm) var(--ui-space-md);
+        background: #d98c1f;
+        color: #1a1206;
+        font-size: var(--ui-font-caption);
+        text-align: center;
+        pointer-events: none;
       }
       /* Small windows (narrow or short) — a half-width panel is too cramped to read, so
          center the panel over a cover-cropped background instead of pinning it right. */

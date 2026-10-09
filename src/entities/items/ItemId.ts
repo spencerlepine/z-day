@@ -85,6 +85,7 @@ export enum ItemId {
   LIGHTER = 'lighter',
   DUCT_TAPE = 'ductTape',
   BATTERIES = 'batteries',
+  POWER_PACK = 'powerPack',
   FLASHLIGHT = 'flashlight',
   LAMP = 'lamp',
   ROPE = 'rope',

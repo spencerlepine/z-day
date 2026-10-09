@@ -1,12 +1,10 @@
-## Play-Testing bugs
-
 ## Guidelines
 
-Do not git add or commit anything
-Do not run full npm run build - it could break other AI agents, or attempt to build incomplete tool code.
-Do not run full map generation script - it could break other AI agents, or attempt to build incomplete tool code.
-When a task is complete, lift & shift the entire bullet point block to this doc: /home/spenlep/workplace/z-day/.dev/TASK-DONE.md
-If you need human approval, use the built-in question tool: render short title summarize what to play-test or validate (like art, with file path links), and then two choices APPROVED/UNAPPROVED/<COMMENTS>
+-Do not git add or commit anything
+-Do not run full npm run build - it could break other AI agents, or attempt to build incomplete tool code.
+-Do not run full map generation script - it could break other AI agents, or attempt to build incomplete tool code.
+-When a task is complete, lift & shift the entire bullet point block to this doc: /home/spenlep/workplace/z-day/.dev/TASK-DONE.md
+-If you need human approval, use the built-in question tool: render short title summarize what to play-test or validate (like art, with file path links), and then two choices APPROVED/UNAPPROVED/<COMMENTS>
 
 ## Ideas
 
@@ -81,24 +79,6 @@ If you need human approval, use the built-in question tool: render short title s
 - **Type:** bug fix
 - **Needs design doc:** no
 - **Open questions:** none
-
-### Rework night vision and headlamp to require a carried battery [STATUS: TODO]
-- **Description:** Night vision goggles and the headlamp currently drain a battery and it runs out too fast early game. Change them so they only work while the player is carrying a battery in the inventory. The battery is never used up and has no drain, timer or tracked percentage (too complex for this game). All batteries behave the same.
-- **Effort:** M
-- **Parallelizable:** no (item use, equipment, HUD, game-store)
-- **Model:** smart
-- **Type:** new game mechanic
-- **Needs design doc:** no
-- **Open questions:** What the HUD shows when no battery is carried; how existing drain code and battery-percent state get removed.
-
-### Add Power Pack battery item [STATUS: TODO]
-- **Description:** Add a "Power Pack" loot item: a second battery item with exactly the same function as the normal battery (carrying it enables night vision and headlamp). Uncommon/rare, dropping from military, industrial and lab containers. One ItemId, mapped to a contract category. Do after the battery rework task.
-- **Effort:** S
-- **Parallelizable:** yes
-- **Model:** fast
-- **Type:** new loot item
-- **Needs design doc:** no
-- **Open questions:** Kept as two tasks by assumption (split question was unanswered); confirm. Depends on the battery rework.
 
 ### Add weapon knock-back on enemies [STATUS: TODO]
 - **Description:** Some weapons knock enemies back when they hit. Data-driven per weapon (a weapon stat, not a code switch), starting with heavy weapons: shotgun, heavy melee, explosives. Enemies only for now; knocking the player back is not included. Goes through the existing enemy damage choke point. Kept separate from the stun task.

@@ -40,7 +40,7 @@ export const SIM_DT = 1 / 60;
  * `viewport.scale` from `systems/ViewportSystem.ts`, which also holds the tuning band.
  */
 /** Enables `[DEBUG]` console logging, hitbox/radius overlays, and the sound overlay. */
-export const DEBUG_MODE = false;
+export const DEBUG_MODE = true;
 
 /**
  * Radius (in tiles) around the player within which world objects — interactables and

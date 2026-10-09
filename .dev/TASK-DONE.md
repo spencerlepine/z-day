@@ -565,3 +565,25 @@
 - **Open questions:** Blast radius/damage (default: grenade values); which containers drop it and how rare.
 
 - **Result:** `ItemId.EXPLODING_POTATO` (THROWABLE category, so it maps to the contract throwable category): `ThrowType.GRENADE` with the grenade's numbers (50 dmg, 2 tile blast) and `_fuseTimer: 0` + `_hideWarningRing`, so it blasts on landing. Reuses the grenade explosion and `potato-toss.ogg` (no new sound). Icon is the copied placeholder `items/throwables/16x16-exploding-potato.{png,json}` (TODO-HUMAN-ADD-ART); in flight `_sprite: 'potato'` draws the real potato (`CombatSystem` now uses `meta._sprite ?? def.sprite`). Loot: wooden crate 5%, metal crate 6% (1-2).
+
+### Rework night vision and headlamp to require a carried battery [STATUS: DONE]
+- **Description:** Night vision goggles and the headlamp currently drain a battery and it runs out too fast early game. Change them so they only work while the player is carrying a battery in the inventory. The battery is never used up and has no drain, timer or tracked percentage (too complex for this game). All batteries behave the same.
+- **Effort:** M
+- **Parallelizable:** no (item use, equipment, HUD, game-store)
+- **Model:** smart
+- **Type:** new game mechanic
+- **Needs design doc:** no
+- **Open questions:** What the HUD shows when no battery is carried; how existing drain code and battery-percent state get removed.
+
+- **Result:** Added `_powerSource` to `ItemMetadata`. `poweredLights` in `gameStore.ts` counts worn `_lightRadius` gear and the equipped off-hand item only while the inventory holds a `_powerSource` item; `getLightRadius` / `getVoidLightItem` use it, so `VoidDarkness` and the minimap follow. No drain code or battery-percent state existed, so nothing was removed. No HUD indicator when unpowered (gear just gives no light); goggles and headlamp descriptions now say they need a battery.
+
+### Add Power Pack battery item [STATUS: DONE]
+- **Description:** Add a "Power Pack" loot item: a second battery item with exactly the same function as the normal battery (carrying it enables night vision and headlamp). Uncommon/rare, dropping from military, industrial and lab containers. One ItemId, mapped to a contract category. Do after the battery rework task. This will have _powerSource metadata, which can be wired to headlamp a battery items! Also, audit for any power related items light flashlight, see what needs to be wired to this. Going forward the player will need a battery present in their inventory to be able to use the flashlight.  In addition to the battery existing one, they could also use a power pack.They aren't going to consume the battery of the power and there's no percentage drain. It's just whether or not it's present in the inventory.
+- **Effort:** S
+- **Parallelizable:** yes
+- **Model:** fast
+- **Type:** new loot item
+- **Needs design doc:** no
+- **Open questions:** Kept as two tasks by assumption (split question was unanswered); confirm. Depends on the battery rework.
+
+- **Result:** `ItemId.POWER_PACK` (TOOL, RARE, stack 3, `_powerSource: true`, contract `tool`). Placeholder art copied to `items/tools/16x16-power-pack.{png,json}` (TODO-HUMAN-ADD-ART). Loot: metal crate 5%, metal tall cabinet 8% (ammo crate stack and toolbox were at the 18-entry chest cap). Audit: Flashlight wired as an off-hand light (`_lightRadius` 0.18, headlamp-style tint, description says it needs a battery); Walkie Talkie and Radar are unimplemented, left a TODO on Batteries.

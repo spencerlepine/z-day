@@ -173,6 +173,15 @@ function wornGear(
   );
 }
 
+/** The worn gear and off-hand item that actually light: `_lightRadius` items work only while a `_powerSource` item is carried. */
+function poweredLights(
+  state: Pick<GameState, 'equippedHeadgear' | 'equippedArmor' | 'equippedShoes' | 'equippedOffhand' | 'inventory'>,
+): string[] {
+  if (!state.inventory.some((s) => s && ITEM_REGISTRY[s.itemId]?.metadata?._powerSource)) return [];
+  const offhand = state.equippedOffhand && state.inventory.some((s) => s?.itemId === state.equippedOffhand) ? [state.equippedOffhand] : [];
+  return [...wornGear(state), ...offhand].filter((itemId) => (ITEM_REGISTRY[itemId]?.metadata?._lightRadius ?? 0) > 0);
+}
+
 /**
  * Whether an item is worth putting on the slot bar. The bar holds things the player
  * *uses* — weapons, melee, throwables, placeables, consumables. Gear belongs in its own
@@ -502,7 +511,7 @@ export interface GameState {
   getPlayerSprintSpeed: () => number;
   getPlayerMaxHealth: () => number;
   getArmorMultiplier: (stat: StatMultiplier) => number;
-  /** The widest `_lightRadius` of the worn gear, 0 for none — read by `VoidDarkness` and the minimap. */
+  /** The widest `_lightRadius` of the powered worn gear or off-hand item (a `_powerSource` is carried), 0 for none — read by `VoidDarkness` and the minimap. */
   getLightRadius: () => number;
   /** The worn gear giving that light, or null — its `_shadeColor` tints the `_void` map. */
   getVoidLightItem: () => string | null;
@@ -1097,12 +1106,12 @@ export const gameStore = createStore<GameState>()(
         );
       },
 
-      getLightRadius: () => wornGear(get()).reduce((widest, itemId) => Math.max(widest, ITEM_REGISTRY[itemId]?.metadata?._lightRadius ?? 0), 0),
+      getLightRadius: () => poweredLights(get()).reduce((widest, itemId) => Math.max(widest, ITEM_REGISTRY[itemId]?.metadata?._lightRadius ?? 0), 0),
 
       getVoidLightItem: () => {
         let best: string | null = null;
         let widest = 0;
-        for (const itemId of wornGear(get())) {
+        for (const itemId of poweredLights(get())) {
           const radius = ITEM_REGISTRY[itemId]?.metadata?._lightRadius ?? 0;
           if (radius > widest) { widest = radius; best = itemId; }
         }

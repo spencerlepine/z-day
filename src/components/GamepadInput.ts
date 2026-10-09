@@ -64,7 +64,7 @@ export const GAMEPAD_BUTTON_CONTROLS: Readonly<Record<number, Control>> = {
   16: Button.PLUS,             // Home (some browsers expose this instead of +)
 };
 
-/** The keyboard has no ZL/ZR, so on the pre-game screens they send L/R's keys, as they always have. */
+/** The pre-game screens don't read ZL's key and the keyboard has no ZR, so they send L/R's keys, as they always have. */
 const SYNTHETIC_ALIASES: Partial<Record<Control, Control>> = {
   [Button.ZL]: Button.L,
   [Button.ZR]: Button.R,

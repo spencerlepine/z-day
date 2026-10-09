@@ -8,7 +8,7 @@ import { meta } from '../../contract/meta';
  * set of values is unchanged.
  */
 const FROZEN_V1 = {
-  schema_version: 1,
+  schema_version: 2,
   tick_rate: 60,
   buttons: ['A', 'B', 'X', 'Y', 'L', 'R', 'ZL', 'ZR', 'PLUS', 'MINUS'],
   dpad: ['none', 'up', 'down', 'left', 'right', 'up_left', 'up_right', 'down_left', 'down_right'],
@@ -46,7 +46,7 @@ const LIST_KEYS = (Object.keys(FROZEN_V1) as (keyof typeof FROZEN_V1)[])
   .filter((k): k is ListKey => Array.isArray(FROZEN_V1[k]));
 
 describe('meta() — frozen v1 snapshot', () => {
-  it('reports schema_version 1, its tick rate and a game version', () => {
+  it('reports schema_version 2, its tick rate and a game version', () => {
     const m = meta();
     expect(m.schema_version).toBe(FROZEN_V1.schema_version);
     expect(m.tick_rate).toBe(FROZEN_V1.tick_rate);

@@ -438,3 +438,84 @@ Non-launch-blocking art redraws, moved from TASK-TODO.md.
 - **Needs design doc:** no
 - **Open questions:** Confirm which tool is missing the hallway section (ground, walls, or both); target materials/themes for hallways.
 - **Context:** Initial grep (not a full read): `tools/ground-tile-generator` has no hallway handling at all; `tools/interior-wall-generator` only mentions hallways as a mockup plan shape (`mockup.py`: `('hallway', room(16, 4, doors=[2]))`, README line 24), not as a themed piece/section. Likely both tools are missing it. Unverified: that the in-game fallback is the default grayscale template (`tools/ground-tile-generator/template-grayscale-16x16.png`).
+
+### Build static wreck variations for the tank [STATUS: TODO]
+- **Description:** Create burnt, damaged and abandoned static variations of the tank, no turret, in both olive and tan colorways and all 4 facings, built from the existing 3D models. Wire them into map generation (the `army-vehicle` props family) and DEV_TEST_PLACEMENTS. Closes the "burnt / damaged variants TODO" noted for the static tank in TASK-DONE.
+- **Effort:** L
+- **Parallelizable:** yes
+- **Model:** fast
+- **Type:** art/sprite pipeline
+- **Needs design doc:** no
+- **Open questions:** Whether wrecks replace or sit alongside the intact stills in the army-vehicle family; spawn weights.
+
+### Build static wreck variations for the humvee [STATUS: TODO]
+- **Description:** Same as the tank wrecks task, for the humvee: burnt, damaged and abandoned static variations, no turret, olive and tan, all 4 facings, wired into map generation and DEV_TEST_PLACEMENTS. The later Medical Humvee task forks from these. The old "Humvee" bullet (finalize art, hull-only/turret variants, static vs mountable spawn) was stale and is dropped.
+- **Effort:** L
+- **Parallelizable:** yes
+- **Model:** fast
+- **Type:** art/sprite pipeline
+- **Needs design doc:** no
+- **Open questions:** Same as tank. Should run before the Medical Humvee task.
+
+### Build static medical humvee [STATUS: TODO]
+- **Description:** A static olive-green "medical" humvee: red cross markings and a stretcher/box on the back, no turret, horizontal and vertical facings only. Ship intact plus burnt and damaged versions, forking from the humvee wreck variations once those exist. Wire into map generation near clinics/infirmary and into DEV_TEST_PLACEMENTS.
+- **Effort:** M
+- **Parallelizable:** no (depends on the humvee wreck variations task; shares the army-vehicle props family)
+- **Model:** fast
+- **Type:** art/sprite pipeline
+- **Needs design doc:** no
+- **Open questions:** Exact placement rules (which chunks/buildings).
+
+### Add water depth shading [STATUS: TODO]
+- **Description:** Regular water (ponds, lakes, rivers) should get darker toward the middle and deeper areas, using more shades than the current one or two fill colors. Swamp water and indoor liquids are out of scope. Needs new ground tile sheets plus map-gen distance-from-shore logic; water edges and sunken-pond pieces must keep working.
+- **Effort:** M
+- **Parallelizable:** no (ground tiles, map generation, water edge pieces)
+- **Model:** smart
+- **Type:** ground tile
+- **Needs design doc:** no
+- **Open questions:** Number of depth steps; whether animated water frames need a variant per shade.
+
+### Add softer-cornered building model variations [STATUS: TODO]
+- **Description:** Buildings always have hard-edged box corners. More CHAMFER/BEVEL on vertical edge corners, and top horizontal edge corners. Add more variation to the building models the generator outputs: footprint variety (chamfered/rounded corners, L/T shapes, stepped or angled walls) combined with softened corner rendering (bevel/rounded edges). Keep the existing hard-edge models and add the new ones alongside (sheets are append-only). Pilot on a few types (warehouses, shops, concrete blocks), then expand. Footprint changes affect lot placement, doors and sheets, and building art ships without waiting for mockup approval.
+- **Effort:** L
+- **Parallelizable:** no (outdoor-building-generator tool, building sheets, map-gen footprints)
+- **Model:** smart
+- **Type:** outdoor building change
+- **Needs design doc:** yes
+- **Open questions:** Which tool features are needed (non-rectangular footprints vs rounded corner shaders); which families after the pilot.
+
+### Add rounder indoor walls (sewer) [STATUS: TODO]
+- **Description:** Indoor walls are hard-cornered. Make them rounder, starting with the sewer, through the indoor wall/room generation. Needs a design doc covering how rounded corners fit the wall sheets and the interior generator.
+- **Effort:** L
+- **Parallelizable:** no (interior wall generator, interior map generation)
+- **Model:** smart
+- **Type:** indoor room change
+- **Needs design doc:** yes
+- **Open questions:** none
+
+### Add bumpy cave walls to the indoor room generator [STATUS: TODO]
+- **Description:** The indoor room generator should produce bumpy, irregular walls for caves (like cliff rocky walls) instead of straight lines. Needs a design doc.
+- **Effort:** L
+- **Parallelizable:** no (interior generator, wall sheets)
+- **Model:** smart
+- **Type:** indoor room change
+- **Needs design doc:** yes
+- **Open questions:** none
+
+### Add half-height indoor ledges and holes [STATUS: TODO]
+- **Description:** Indented half-height holes for interiors that add depth: basically an indoor cliff/ledge feature, with a waist-high metal fence along the ledge over a big drop (industrial factory, silo). Needs a design doc.
+- **Effort:** L
+- **Parallelizable:** no (interior generator, collision, rendering depth)
+- **Model:** smart
+- **Type:** indoor room change
+- **Needs design doc:** yes
+- **Open questions:** Fence as part of this task or a follow-up.
+
+### Add per-style window variants and door states for interior walls [STATUS: TODO]
+- **Description:** Remaining work from the shared interior/environment wall sets in tools/interior-wall-generator: more per-style window variants and door states (open/closed/locked/blast/roll-up). Coordinate with the "Replace boilerplate gray door wall decor" task so door looks and states are done together, not twice.
+- **Effort:** M
+- **Parallelizable:** yes
+- **Model:** fast
+- **Type:** indoor room change
+- **Needs design doc:** no
+- **Open questions:** Which wall styles get which window variants; classification filled from my recommendation; confirm. Sequencing with the gray door task.

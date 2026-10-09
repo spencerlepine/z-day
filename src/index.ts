@@ -810,6 +810,7 @@ async function bootGame() {
   interactionPrompt.setSleepSystem(sleepSystem);
   const gameKeyHint = new GameKeyHintHUD();
   gameKeyHint.setPlacingSystem(placingSystem);
+  gameKeyHint.setCombatSystem(combatSystem);
   const pickupLog = new PickupLogHUD();
   const mountedWeaponHud = new MountedWeaponHUD();
   itemSystem.setOnPickup((itemId, quantity) => pickupLog.push(itemId, quantity));
@@ -1532,6 +1533,7 @@ async function bootGame() {
       mountedWeaponSystem.update(SIM_DT);
       sleepSystem.update();
       playerSystem.setAttacking(combatSystem.playerIsAttacking);
+      playerSystem.setLockOnPoint(combatSystem.getLockOnPoint());
       playerSystem.update(SIM_DT);
       const t3 = stamp();
       enemySystem.update(SIM_DT);

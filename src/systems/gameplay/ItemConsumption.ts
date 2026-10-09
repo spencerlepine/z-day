@@ -18,7 +18,7 @@ import { itemContractCategoryOf } from '../../entities/ContractContent';
 import { ITEM_REGISTRY } from '../../entities/items/ItemRegistry';
 import { gameStore } from '../../state/gameStore';
 import { showHealPopup } from '../../ui/components/Popups';
-import { applyPlayerBuff, stopPlayerBleeding, stopPlayerStarving } from '../actors/PlayerBuffs';
+import { applyPlayerBuff, applyPlayerDebuff, stopPlayerBleeding, stopPlayerStarving } from '../actors/PlayerBuffs';
 import { SoundSystem } from '../audio/SoundSystem';
 
 /** Sound used when a consumable declares none of its own. */
@@ -95,6 +95,10 @@ function applyConsumeEffects(itemId: string) {
   // slow-acting medical items heal: `BuffType.REGENERATION` is a drip rather than a flat
   // `healAmount`, paid out by `updatePlayerBuffs` — see Buffs.ts.
   if (metadata._buff) applyPlayerBuff(metadata._buff);
+
+  // Chance of an affliction (raw food). `applyDebuff` is the gate, so resistance still refuses it.
+  const consumeDebuff = metadata._consumeDebuff;
+  if (consumeDebuff && Math.random() < consumeDebuff.chance) applyPlayerDebuff(consumeDebuff.debuff);
 
   // Cure. The one effect that *removes* something rather than granting it, and the only answer to a
   // damage-over-time affliction anywhere in the game — see `ItemMetadata._stopsBleeding`. Ordered

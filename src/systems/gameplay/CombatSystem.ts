@@ -113,6 +113,12 @@ const AIM_SPREAD_RADIANS = 0.15;
  */
 const AIM_ASSIST_ARC_DEGREES = 270;
 
+/**
+ * Seconds a held lock-on keeps its target after losing it — out of range, out of the aim
+ * rules, or the fight cooling off — so strafing the edge of a fight doesn't snap it in and out.
+ */
+const LOCK_ON_GRACE_SECONDS = 1;
+
 /** Cosine of half the aim-assist arc — the minimum facing·direction dot product for a target. */
 const AIM_ASSIST_MIN_COS = Math.cos((AIM_ASSIST_ARC_DEGREES / 2) * (Math.PI / 180));
 
@@ -252,6 +258,11 @@ export class CombatSystem {
   private candidateDistSq: number[] = [];
   /** Seconds since the player last pressed anything, and the counter it was read from. */
   private idleSeconds = 0;
+  /** This frame's crosshair target — what a held `LOCK_ON` takes hold of. */
+  private crosshairTarget: CrosshairTarget | null = null;
+  /** What a held `LOCK_ON` is facing, kept for `LOCK_ON_GRACE_SECONDS` after the crosshair loses it. */
+  private lockOnTarget: CrosshairTarget | null = null;
+  private lockOnGrace = 0;
   private lastActivityCounter = -1;
   /** Heat of every `_overheat` hand weapon, held or holstered. Transient; reset in `clearAll`. */
   private weaponHeat = new WeaponHeat();
@@ -1139,7 +1150,55 @@ export class CombatSystem {
       );
     }
 
+    this.crosshairTarget = target;
     this.crosshairIndicator.update(target, dt, this.idleSeconds);
+    this.updateLockOn(dt);
+  }
+
+  /**
+   * Takes hold of the crosshair target while `LOCK_ON` is held mid-fight, and keeps it for
+   * `LOCK_ON_GRACE_SECONDS` once that stops being true. A target that dies drops at once.
+   */
+  private updateLockOn(dt: number) {
+    if (!this.input.isActive(Action.LOCK_ON)) {
+      this.lockOnTarget = null;
+      return;
+    }
+    if (this.canLockOn()) {
+      this.lockOnTarget = this.crosshairTarget;
+      this.lockOnGrace = LOCK_ON_GRACE_SECONDS;
+      return;
+    }
+    if (!this.lockOnTarget) return;
+    this.lockOnGrace -= dt;
+    const live = this.lockOnGrace > 0 ? this.trackLockOnTarget(this.lockOnTarget) : null;
+    this.lockOnTarget = live;
+  }
+
+  /**
+   * The lock-on target with its position refreshed, or null once it has died or despawned.
+   * The crosshair's copy is a snapshot, so a moving target is looked up again by id; a placed
+   * object (no sprite) never moves.
+   */
+  private trackLockOnTarget(target: CrosshairTarget): CrosshairTarget | null {
+    if (!target.sprite) return target;
+    const live = this.enemySystem.getEnemies().find((e) => e.id === target.id)
+      ?? this.deerSystem?.getDeer().find((d) => d.id === target.id);
+    if (!live || live.isDead) return null;
+    return { ...target, centerX: live.centerX, centerY: live.centerY };
+  }
+
+  /**
+   * Whether a `LOCK_ON` press would take hold: a fight is on and the crosshair has a target.
+   * Mounted, the crosshair is already dropped, so the gun keeps its manual aim.
+   */
+  canLockOn(): boolean {
+    return this.crosshairTarget !== null && this.enemySystem.isInCombat();
+  }
+
+  /** The point the player must face this frame while `LOCK_ON` is held, or null when not locked. */
+  getLockOnPoint(): { x: number; y: number } | null {
+    return this.lockOnTarget ? { x: this.lockOnTarget.centerX, y: this.lockOnTarget.centerY } : null;
   }
 
   /**
@@ -1163,6 +1222,8 @@ export class CombatSystem {
    */
   clearAll() {
     this.crosshairIndicator.clearAll();
+    this.crosshairTarget = null;
+    this.lockOnTarget = null;
     this.weaponHeat.reset();
     this.heatBar?.hide();
     this.sprayStream = null;

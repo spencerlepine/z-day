@@ -1,3 +1,9 @@
+## In-Progress
+
+Make sure we have unit test coverage for the critical parts of this.
+Then:
+-> ### Add enemy lock-on [STATUS: TODO] - /home/spenlep/workplace/z-day/.dev/TASK-TODO.md -> lift & shift it to here to mark it done:  /home/spenlep/workplace/z-day/.dev/TASK-DONE.md
+
 ## Guidelines
 
 -Do not git add or commit anything
@@ -7,24 +13,6 @@
 -If you need human approval, use the built-in question tool: render short title summarize what to play-test or validate (like art, with file path links), and then two choices APPROVED/UNAPPROVED/<COMMENTS>
 
 ## Ideas
-
-### Build static wreck variations for the tank [STATUS: TODO]
-- **Description:** Create burnt, damaged and abandoned static variations of the tank, no turret, in both olive and tan colorways and all 4 facings, built from the existing 3D models. Wire them into map generation (the `army-vehicle` props family) and DEV_TEST_PLACEMENTS. Closes the "burnt / damaged variants TODO" noted for the static tank in TASK-DONE.
-- **Effort:** L
-- **Parallelizable:** yes
-- **Model:** fast
-- **Type:** art/sprite pipeline
-- **Needs design doc:** no
-- **Open questions:** Whether wrecks replace or sit alongside the intact stills in the army-vehicle family; spawn weights.
-
-### Build static wreck variations for the humvee [STATUS: TODO]
-- **Description:** Same as the tank wrecks task, for the humvee: burnt, damaged and abandoned static variations, no turret, olive and tan, all 4 facings, wired into map generation and DEV_TEST_PLACEMENTS. The later Medical Humvee task forks from these. The old "Humvee" bullet (finalize art, hull-only/turret variants, static vs mountable spawn) was stale and is dropped.
-- **Effort:** L
-- **Parallelizable:** yes
-- **Model:** fast
-- **Type:** art/sprite pipeline
-- **Needs design doc:** no
-- **Open questions:** Same as tank. Should run before the Medical Humvee task.
 
 ### Add mortar mountable weapon [STATUS: TODO]
 - **Description:** New mountable weapon: a mortar that fires indirectly. The player aims at a ground point and a lobbed shell arcs there and explodes with an area blast. Infinite ammo with a cooldown, independent of the Mounted Gun HUD/ammo work. Not one of the five rejected mounted weapons. Needs its own art and sounds (Sound Design Agent per AGENTS.md).
@@ -44,15 +32,6 @@
 - **Needs design doc:** yes
 - **Open questions:** Block cost (stamina?), frontal arc vs full, perfect-block/parry, shield durability, art and sounds.
 
-### Build static medical humvee [STATUS: TODO]
-- **Description:** A static olive-green "medical" humvee: red cross markings and a stretcher/box on the back, no turret, horizontal and vertical facings only. Ship intact plus burnt and damaged versions, forking from the humvee wreck variations once those exist. Wire into map generation near clinics/infirmary and into DEV_TEST_PLACEMENTS.
-- **Effort:** M
-- **Parallelizable:** no (depends on the humvee wreck variations task; shares the army-vehicle props family)
-- **Model:** fast
-- **Type:** art/sprite pipeline
-- **Needs design doc:** no
-- **Open questions:** Exact placement rules (which chunks/buildings).
-
 ### Add big industrial fans with spinning animation [STATUS: TODO]
 - **Description:** Add big industrial fans as static world objects with a spinning animation, animated the way water is. Multiple sizes (2x2 and larger). Place outdoors in the industrial chunks (Industrial Zone, Factory Grounds, Warehouse District) and indoors in factory, power plant and warehouse. Two collision styles: a half-tile-high solid fan with a collider, and a grated/see-through top fan the player can walk over.
 - **Effort:** L
@@ -61,15 +40,6 @@
 - **Type:** new world object
 - **Needs design doc:** no
 - **Open questions:** Whether the animation reuses the water-frames mechanism or needs a new one; sizes; sounds (fan hum) via Sound Design Agent.
-
-### Add water depth shading [STATUS: TODO]
-- **Description:** Regular water (ponds, lakes, rivers) should get darker toward the middle and deeper areas, using more shades than the current one or two fill colors. Swamp water and indoor liquids are out of scope. Needs new ground tile sheets plus map-gen distance-from-shore logic; water edges and sunken-pond pieces must keep working.
-- **Effort:** M
-- **Parallelizable:** no (ground tiles, map generation, water edge pieces)
-- **Model:** smart
-- **Type:** ground tile
-- **Needs design doc:** no
-- **Open questions:** Number of depth steps; whether animated water frames need a variant per shade.
 
 ### Fix door arrival position for same-level transitions [STATUS: TODO]
 - **Description:** Entering a south-facing door spawns the player in the north part of the room. Vertical transitions (hatches, ladders) are fine and out of scope. For same-level transitions (overworld building doors and indoor room-to-room doors) the player must arrive at the matching wall, so entering through a south door lands them in the south part of the room. Fix in map generation by aligning door positions between linked rooms so the horizontal transitions line up logically, then regenerate maps.
@@ -169,15 +139,6 @@
 - **Type:** new game mechanic
 - **Needs design doc:** no
 - **Open questions:** Which mounts are infinite vs consumable; ammo types per mount; depletion rates; AI contract mapping for any new ammo items.
-
-### Add softer-cornered building model variations [STATUS: TODO]
-- **Description:** Buildings always have hard-edged box corners. More CHAMFER/BEVEL on vertical edge corners, and top horizontal edge corners. Add more variation to the building models the generator outputs: footprint variety (chamfered/rounded corners, L/T shapes, stepped or angled walls) combined with softened corner rendering (bevel/rounded edges). Keep the existing hard-edge models and add the new ones alongside (sheets are append-only). Pilot on a few types (warehouses, shops, concrete blocks), then expand. Footprint changes affect lot placement, doors and sheets, and building art ships without waiting for mockup approval.
-- **Effort:** L
-- **Parallelizable:** no (outdoor-building-generator tool, building sheets, map-gen footprints)
-- **Model:** smart
-- **Type:** outdoor building change
-- **Needs design doc:** yes
-- **Open questions:** Which tool features are needed (non-rectangular footprints vs rounded corner shaders); which families after the pilot.
 
 ### Make open garage bays enterable doors [STATUS: TODO]
 - **Description:** It's odd to have a small door next to a big open bay in a building. For buildings that have both an open garage bay and an existing front door, make the bay a second enterable door into the same interior, arriving near the bay. Not every garage needs to be a door, so existing front entrances simply gain a second door. This changes the "exactly one overworld door per building" invariant in AGENTS.md; update it and the map verifier together. Coordinate with the door arrival fix.
@@ -297,7 +258,7 @@
 - **Open questions:** Trench shapes (straight, corners, junctions, ends); sandbag/wood revetment dressing; how actors and pathfinding treat the sunken tiles.
 
 ### Brainstorm Journal page (achievements, stats, tasks, rewards, days alive) [STATUS: TODO]
-- **Description:** Parked idea in case I come back to it: a Journal page showing achievements, stats, tasks, rewards and days alive. Not planned for now (the old Journal is being removed). Brainstorm only.
+- **Description:** Add a new type of info card to the journal page.It can be in line with the enemy cards, I think.I was imagining we create tasks and...  Let me do items here.We can uncover a couple at a time and it can give the players some guidance on what to do next if they're stuck.And then as they complete it, we can market complete, like a little achievement.But it will just be kind of a random checklist and it doesn't give them a reward or anything.And these can be in order — just like chronological order — of when they were accomplished, and then if we ever unlock a boss, that boss card can be in the middle of that list. There's not a strict order.
 - **Effort:** L
 - **Parallelizable:** no (game-store stats tracking, new screen)
 - **Model:** smart
@@ -323,15 +284,6 @@
 - **Needs design doc:** yes
 - **Open questions:** Whether to change the one-sprite-set rule; sprite counts for 8 directions; AI contract impact.
 
-### Add rounder indoor walls (sewer) [STATUS: TODO]
-- **Description:** Indoor walls are hard-cornered. Make them rounder, starting with the sewer, through the indoor wall/room generation. Needs a design doc covering how rounded corners fit the wall sheets and the interior generator.
-- **Effort:** L
-- **Parallelizable:** no (interior wall generator, interior map generation)
-- **Model:** smart
-- **Type:** indoor room change
-- **Needs design doc:** yes
-- **Open questions:** none
-
 ### Add larger scrolling indoor floor maps [STATUS: TODO]
 - **Description:** More advanced indoor rooms: larger floor maps that overflow the viewport (mostly underground or large buildings, not ground-level), so the camera scrolls inside interiors. Needs a design doc.
 - **Effort:** L
@@ -340,24 +292,6 @@
 - **Type:** indoor room change
 - **Needs design doc:** yes
 - **Open questions:** Your split selection listed three parts but the classification answer said all four; I kept this one as a task, confirm.
-
-### Add bumpy cave walls to the indoor room generator [STATUS: TODO]
-- **Description:** The indoor room generator should produce bumpy, irregular walls for caves (like cliff rocky walls) instead of straight lines. Needs a design doc.
-- **Effort:** L
-- **Parallelizable:** no (interior generator, wall sheets)
-- **Model:** smart
-- **Type:** indoor room change
-- **Needs design doc:** yes
-- **Open questions:** none
-
-### Add half-height indoor ledges and holes [STATUS: TODO]
-- **Description:** Indented half-height holes for interiors that add depth: basically an indoor cliff/ledge feature, with a waist-high metal fence along the ledge over a big drop (industrial factory, silo). Needs a design doc.
-- **Effort:** L
-- **Parallelizable:** no (interior generator, collision, rendering depth)
-- **Model:** smart
-- **Type:** indoor room change
-- **Needs design doc:** yes
-- **Open questions:** Fence as part of this task or a follow-up.
 
 ### Brainstorm trains biome [STATUS: TODO-HUMAN-REVIEW-PREVIEWS]
 - **Description:** A new area/biome centered on a train yard or derailed train, with train cars as world objects or buildings. Includes a train station: outdoor only, with wrecked and normal trains, all stationary (merged from GAME-IDEA.md). It is mostly plain outdoor content, not a special area (no special mechanics or interiors). Builds on the existing railroad ground tile and the rail line across Outskirts East. Needs a design doc before implementation.
@@ -485,16 +419,6 @@
 - **Type:** indoor room change
 - **Needs design doc:** no
 - **Open questions:** What the lookout offers (view, loot); which buildings qualify.
-
-### Add per-style window variants and door states for interior walls [STATUS: TODO]
-- **Description:** Remaining work from the shared interior/environment wall sets in tools/interior-wall-generator: more per-style window variants and door states (open/closed/locked/blast/roll-up). Coordinate with the "Replace boilerplate gray door wall decor" task so door looks and states are done together, not twice.
-- **Effort:** M
-- **Parallelizable:** yes
-- **Model:** fast
-- **Type:** indoor room change
-- **Needs design doc:** no
-- **Open questions:** Which wall styles get which window variants; classification filled from my recommendation; confirm. Sequencing with the gray door task.
-
 
 ### Add bridge repair to unlock map areas [STATUS: TODO]
 - **Description:** Broken bridges block some map areas; the player repairs them with wood planks to unlock the area beyond, like the generator repair. Needs broken and repaired bridge art and a map-gen river crossing that stays blocked until repaired, with the repaired state stored sparsely in the save. Treat it as the first repair use case alongside the "Brainstorm repair and minor crafting system" task.

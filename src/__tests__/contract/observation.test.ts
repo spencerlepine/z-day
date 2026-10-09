@@ -125,7 +125,7 @@ describe('fixed shape', () => {
 
   it('reports the player, the world and the inventory', () => {
     const obs = buildObservation(context());
-    expect(obs.schema_version).toBe(1);
+    expect(obs.schema_version).toBe(2);
     expect(obs.player).toMatchObject({ x: 20.5, y: 30.5, facing: Direction.UP, hp: 60, hp_max: 100, hp_frac: 0.6, hunger_frac: 0.25 });
     expect(obs.player.debuffs[0]).toBe(true);
     expect(obs.player.debuffs.slice(1).some(Boolean)).toBe(false);

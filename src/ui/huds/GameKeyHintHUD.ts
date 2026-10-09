@@ -3,15 +3,17 @@
  * something right now and greyed out when it wouldn't.
  *
  * ```
- *   backpack        hand          hand:  a world prompt is up (door, chest, loot, dog), badged
+ *   backpack        lock   hand   hand:  a world prompt is up (door, chest, loot, dog), badged
  *                   item   map           with whichever key that prompt is asking for
  *                                  map, backpack: always lit
  *                                  item:  what the held item does — use, or build for a placeable
+ *                                  lock:  hold to face the crosshair target (`CombatSystem.canLockOn`)
  * ```
  *
  * Backpack sits alone in the bottom-left corner; hand, item, and map cluster in the bottom-right.
  * Always the same four cells, never a list that grows and shrinks: each corner keeps its shape,
  * so the player learns where to look and reads state by brightness alone. Icons only — no labels.
+ * The one exception is lock: it fills the cluster's spare corner, and only mid-fight with a target.
  *
  * Its counterpart for menus and modes is `MenuKeyHintHUD`, the labelled strip in the same corner.
  * Whenever that strip is up — a dialog, a sign, build mode's legend — this grid steps aside
@@ -31,6 +33,7 @@ import { Action, getKeyForAction } from '../../components/Input';
 import { getItemUseKind, ITEM_USE_ACTIONS, ItemUseKind } from '../../entities/items/ItemRegistry';
 import { gameStore } from '../../state/gameStore';
 import type { TooltipPrompt } from '../../systems/feedback/WorldTooltipSystem';
+import type { CombatSystem } from '../../systems/gameplay/CombatSystem';
 import type { PlacingSystem } from '../../systems/gameplay/PlacingSystem';
 import { spriteIconHtml } from '../../systems/render/SpriteAtlas';
 import { SLOT_ART_U } from '../components/SlotCell';
@@ -48,6 +51,7 @@ export enum KeyHintIcon {
   EAT = 'eat',
   BUILD = 'build',
   BACKPACK = 'backpack',
+  LOCK_ON = 'lock_on',
 }
 
 /** One cell's state. `action` null means greyed out. */
@@ -71,6 +75,7 @@ const ICON_FRAMES: Record<KeyHintIcon, string> = {
   [KeyHintIcon.EAT]: 'key-hint-eat',
   [KeyHintIcon.BUILD]: 'key-hint-build',
   [KeyHintIcon.BACKPACK]: 'key-hint-backpack',
+  [KeyHintIcon.LOCK_ON]: 'key-hint-lock-on',
 };
 
 /** The icon box, in art px — the same 12px a slot gives its item, so the corner matches the bar. */
@@ -103,7 +108,7 @@ const KEY_BADGE_U = 20;
 const KEY_GLYPH_LIFT_PADDING_EM = 0.09;
 
 /** Grid area name within `#hud-game-key-hint`, one per cluster cell. */
-type ClusterArea = 'hand' | 'item' | 'map';
+type ClusterArea = 'lock' | 'hand' | 'item' | 'map';
 
 function cellHtml(cell: HintCell, area?: ClusterArea): string {
   const lit = cell.action !== null;
@@ -118,6 +123,7 @@ export class GameKeyHintHUD {
   private container: HTMLDivElement;
   private backpackContainer: HTMLDivElement;
   private placingSystem: PlacingSystem | null = null;
+  private combatSystem: CombatSystem | null = null;
   private visible = false;
   /** Rendered markup, so an unchanged legend doesn't touch the DOM every frame. */
   private currentHtml = '';
@@ -137,6 +143,7 @@ export class GameKeyHintHUD {
   }
 
   setPlacingSystem(sys: PlacingSystem) { this.placingSystem = sys; }
+  setCombatSystem(sys: CombatSystem) { this.combatSystem = sys; }
 
   /**
    * Re-derives all four cells. Call every gameplay frame, after the interaction prompt has
@@ -165,8 +172,11 @@ export class GameKeyHintHUD {
       item = { icon: ITEM_ICONS[useKind], action: usable ? unlessClaimed(ITEM_USE_ACTIONS[useKind]) : null };
     }
 
-    // Right-hand cluster: top-right hand, bottom-left item, bottom-right map.
+    // Right-hand cluster: top-left lock (only while it would take hold or is holding), top-right hand,
+    // bottom-left item, bottom-right map.
     const html = [
+      this.combatSystem && (this.combatSystem.canLockOn() || this.combatSystem.getLockOnPoint())
+        ? cellHtml({ icon: KeyHintIcon.LOCK_ON, action: Action.LOCK_ON }, 'lock') : '',
       cellHtml({ icon: KeyHintIcon.HAND, action: claimed }, 'hand'),
       cellHtml(item, 'item'),
       cellHtml({ icon: KeyHintIcon.MAP, action: Action.MAP_OPEN }, 'map'),
@@ -215,7 +225,7 @@ function injectStyles() {
       grid-template-columns: repeat(2, ${uiPx(ICON_U)});
       grid-template-rows: repeat(2, ${uiPx(ICON_U)});
       grid-template-areas:
-        ".    hand"
+        "lock hand"
         "item map";
       gap: ${uiPx(ICON_GAP_U)};
       z-index: ${UILayer.HUD};
@@ -233,6 +243,7 @@ function injectStyles() {
     .game-key-hint__cell {
       position: relative;
     }
+    .game-key-hint__cell--lock { grid-area: lock; }
     .game-key-hint__cell--hand { grid-area: hand; }
     .game-key-hint__cell--item { grid-area: item; }
     .game-key-hint__cell--map { grid-area: map; }

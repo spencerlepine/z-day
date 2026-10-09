@@ -37,7 +37,7 @@ import {
     SMOOTH_CAMERA,
     TILE_SIZE,
 } from '../../constants';
-import { animationRow, applyDirectionalMirror, Direction, facing8FromVector } from '../../entities/Direction';
+import { animationRow, applyDirectionalMirror, Direction, facing8FromAngle, facing8FromVector } from '../../entities/Direction';
 import { DebuffType, playerDebuffs } from '../../entities/traits/Debuffs';
 import {
     PLAYER_DASH_STAMINA_COST,
@@ -123,6 +123,8 @@ export class PlayerSystem {
   /** Reused per frame — the one runtime exception `ActorCollision` consults (the roll). */
   private moverFlags: MoverFlags = { rolling: false };
   private isAttacking = false;
+  /** Set each frame by `CombatSystem.getLockOnPoint` — while non-null the player faces it. */
+  private lockOnPoint: { x: number; y: number } | null = null;
   private soundSystem: SoundSystem;
   private enemySystem: EnemySystem | null = null;
   private dustSystem: DustSystem | null = null;
@@ -436,6 +438,10 @@ export class PlayerSystem {
     this.isAttacking = attacking;
   }
 
+  setLockOnPoint(point: { x: number; y: number } | null) {
+    this.lockOnPoint = point;
+  }
+
   setVisible(visible: boolean) {
     this.sprite.visible = visible;
   }
@@ -562,6 +568,14 @@ export class PlayerSystem {
     }
 
     this.updateRollState(movement, this.consumeDoubleTap(dt));
+
+    // Locked on, walking steers but the target holds the facing. After the roll check, so a roll
+    // still faces (and travels) the way it's pressed.
+    if (this.lockOnPoint && !this.rolling) {
+      const dx = this.lockOnPoint.x - player.centerX;
+      const dy = this.lockOnPoint.y - player.centerY;
+      if (dx !== 0 || dy !== 0) player.direction = facing8FromAngle(dx, dy);
+    }
     this.updateSprintState(movement, dt);
 
     // Read per frame, never cached: equipment can change between frames and the store is

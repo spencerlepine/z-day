@@ -24,7 +24,7 @@ const EXPECTED: Record<InputMode, Partial<Record<Button | 'up' | 'down' | 'left'
   [InputMode.GAMEPLAY]: {
     up: Action.UP, down: Action.DOWN, left: Action.LEFT, right: Action.RIGHT,
     A: Action.ATTACK, B: Action.MISC, X: Action.CONSUME, Y: Action.INVENTORY_OPEN,
-    L: Action.SLOT_LEFT, ZL: Action.SLOT_LEFT, R: Action.SLOT_RIGHT, ZR: Action.SLOT_RIGHT,
+    L: Action.SLOT_LEFT, ZL: Action.LOCK_ON, R: Action.SLOT_RIGHT, ZR: Action.SLOT_RIGHT,
     PLUS: Action.PAUSE, MINUS: Action.MAP_OPEN,
   },
   [InputMode.INVENTORY]: {
@@ -247,7 +247,7 @@ describe('keyboard and gamepad produce the same frames', () => {
   it('holds two arrows as a diagonal, and cancels opposite ones', () => {
     expect(keyboardFrame(['ArrowUp', 'ArrowRight']).dpad).toBe(Dpad.UP_RIGHT);
     expect(keyboardFrame(['ArrowLeft', 'ArrowRight']).dpad).toBe(Dpad.NONE);
-    expect(keyboardFrame(['KeyZ']).pressed).toEqual([]);
+    expect(keyboardFrame(['KeyS']).pressed).toEqual([]);
   });
 
   it('binds a d-pad direction only through the d-pad', () => {

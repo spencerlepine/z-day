@@ -21,7 +21,7 @@
 import { debuffContractCategory } from '../../contract/Categories';
 import { ContractEventType, emit } from '../../contract/Events';
 import { BuffType, playerBuffs, updateEntityBuffs, type BuffApplication } from '../../entities/traits/Buffs';
-import { DEBUFF_DEFS, DebuffType, playerDebuffs, type DebuffTick } from '../../entities/traits/Debuffs';
+import { applyDebuff, DEBUFF_DEFS, DebuffType, playerDebuffs, type DebuffApplication, type DebuffTick } from '../../entities/traits/Debuffs';
 import { player } from '../../entities/actors/Player';
 import { gameStore } from '../../state/gameStore';
 import { showHealPopup } from '../../ui/components/Popups';
@@ -188,6 +188,11 @@ export function stopPlayerStarving(): boolean {
 export function applyPlayerBuff(application: BuffApplication) {
   playerBuffs.apply(application);
   persist();
+}
+
+/** Inflicts an affliction on the player (unless resisted) and saves it. */
+export function applyPlayerDebuff(application: DebuffApplication) {
+  if (applyDebuff(player, application)) persist();
 }
 
 /**

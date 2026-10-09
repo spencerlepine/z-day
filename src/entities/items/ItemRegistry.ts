@@ -188,6 +188,14 @@ export interface ItemMetadata {
    */
   _debuff?: DebuffApplication;
   /**
+   * The affliction consuming this item *may* inflict on the player, with the odds — spoiled or
+   * raw food. Rolled once per consume, through `applyDebuff`, so resistance still refuses it.
+   *
+   * Unlike `_debuff` (what a hit leaves on a target), this is what eating the item does to you.
+   * `_`-prefixed, so the inventory panel doesn't list it; say it in the `description` instead.
+   */
+  _consumeDebuff?: { debuff: DebuffApplication; chance: number };
+  /**
    * Consuming this item ends `DebuffType.BLEED` outright — the bandage.
    *
    * The counter-half of `_debuff`, and the only *cure* in the game: afflictions otherwise just run
@@ -1983,14 +1991,19 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     id: ItemId.RAW_MEAT,
     category: ItemCategory.CONSUMABLE,
     name: 'Raw Meat',
-    description: 'A cut of fresh venison. Edible, if you are not picky.',
+    description: 'A cut of fresh venison. Fills the belly, but eating it raw risks food poisoning.',
     // TODO-HUMAN: replace the shared placeholder sprite with real raw meat art.
     sprite: 'PLACEHOLDER-SLUG',
     droppable: true,
     consumable: true,
     stackable: true,
     maxStack: 5,
-    metadata: { hungerRestore: 10, _consumeSound: '/sfx/items/eat.ogg' },
+    // Food poisoning is the existing poison debuff, reused: a 15% roll for 20s per bite.
+    metadata: {
+      hungerRestore: 10,
+      _consumeDebuff: { debuff: { type: DebuffType.POISON, durationSeconds: 20 }, chance: 0.15 },
+      _consumeSound: '/sfx/items/eat.ogg',
+    },
   },
   [ItemId.BEANS]: {
     id: ItemId.BEANS,

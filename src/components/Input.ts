@@ -16,6 +16,7 @@
  * B (KeyX, Escape): roll in gameplay (equip when standing still), back/close in menus
  * L (KeyQ): scroll slot left
  * R (KeyE): scroll slot right
+ * ZL (KeyZ): hold to lock facing onto the crosshair target in gameplay; scroll slot left elsewhere
  * PLUS (KeyP, =): pause; in the map, zoom in
  * MINUS (KeyM, -): open the world map; in the map, zoom out
  *
@@ -53,6 +54,8 @@ export enum Action {
   AIM_DOWN = 'aim_down',
   AIM_LEFT = 'aim_left',
   AIM_RIGHT = 'aim_right',
+  /** Gameplay only, held: the player keeps facing the crosshair target while in combat. */
+  LOCK_ON = 'lock_on',
 }
 
 /**
@@ -124,6 +127,7 @@ const SHOULDERS: ControlMap = {
 const GAMEPLAY_MAP: ControlMap = {
   ...DPAD_WALK,
   ...SHOULDERS,
+  [Button.ZL]: Action.LOCK_ON,
   [Button.A]: Action.ATTACK,
   [Button.X]: Action.CONSUME,
   [Button.Y]: Action.INVENTORY_OPEN,
@@ -201,6 +205,7 @@ export const KEYBOARD_TO_CONTROL: Readonly<Record<string, Control>> = {
   KeyA: Button.Y,
   KeyQ: Button.L,
   KeyE: Button.R,
+  KeyZ: Button.ZL,
   KeyP: Button.PLUS,
   Equal: Button.PLUS,
   NumpadAdd: Button.PLUS,
@@ -209,7 +214,7 @@ export const KEYBOARD_TO_CONTROL: Readonly<Record<string, Control>> = {
   NumpadSubtract: Button.MINUS,
 };
 
-/** The first key code bound to a control, or null when the keyboard has none (ZL, ZR). */
+/** The first key code bound to a control, or null when the keyboard has none (ZR). */
 export function keyCodeForControl(control: Control): string | null {
   for (const [code, bound] of Object.entries(KEYBOARD_TO_CONTROL)) {
     if (bound === control) return code;

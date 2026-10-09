@@ -1,18 +1,27 @@
 ## Play-Testing bugs
--> indoor minimap system? need some way, maybe visualize layers above it with overlay??
-  -> just somethign simple so i don't get TOO lost. Or being lost IS the game, for good loot..
 
--> Bear enemies (they are like deer/rodent/dog, but they actually attack. maybe they fall under enemy category and use their ai anyways.)
+-> [WIP] commit -m 'v0.4.5: improve room connecting paths, add variation'
+-> Music generator, import music into my game!!
+  -> commit -m 'v0.4.5: create music generator tool + theme'
+  -> /home/spenlep/workplace/z-day/.dev/features/INTEGRATE-NEW-MUSIC.md
+-> [WIP] Bear enemies (they are like deer/rodent/dog, but they actually attack. maybe they fall under enemy category and use their ai anyways.)
+  -> Art has been generated: /home/spenlep/workplace/z-day/tools/character-sprite-generator/output/brown-bear
+  -> commit -m 'v0.4.6: bear hostile mob'
   -> Adult brown bear
   -> Adult white bear (rare)
   -> Cub bear
--> Deer antlers decor
--> Zombie boss wearing deer antlers deep in woods
--> Mountain zombie boss throwing rocks (mountain biome, MANY ROCKS)
--> Miner zombie boss throws dynamite!
+  -> Drops raw meat (same as deer), and drops "bear claw" item (low chance though), a weapon with 99 attack! bear is super strong but drops a useful weapon
 
-
--> name the save: "Mission #3485" (MM/DD/YY)
+-> UX Improvemnt: indoor minimap system? 
+  -> need some way to visualize layers above it with overlay??
+  -> just somethign simple so i don't get not lost in the game. Or being lost IS the challenge of the game, and it's a gamble to get good loot
+  -> How does pokemon handle dungeons?
+-> Vynils play jazz music (play jazz in the log cabin at start of the game)
+  -> we aquire vynils throughout the game (pre-war relics!)
+  -> you can find record players around the map in homes/secret areas
+  -> if you're holding one in slot bar and in range, and press "D", it plays the song of that vynil!
+  -> Make sure to stop GLOBAL music background via the system, and it plays a one-time loop of the vynil record (like minecraft jukeboxes)
+  -> It stays in the inventory, no need to consume it or put it IN the jukebox, that's not necessary, we can always come back and add that later
 -> Dog setting - defensive vs attack mode (so they don't kill themselves) In journal??
 -> Why do I have to smash so many doors?s
 -> AI mode should spawn in random map - to avoid memorizing!
@@ -757,3 +766,39 @@ If you need human approval, use the built-in question tool: render short title s
 - **Type:** new game mechanic
 - **Needs design doc:** no
 - **Open questions:** Material set (wood, metal, concrete, glass, flesh); default sound for objects without metadata; sound for penetration vs stop; rate limiting for rapid fire.
+
+### Brainstorm Western town area/biome [STATUS: TODO]
+- **Description:** Brainstorm only. A Western town area/biome: saloon, sheriff's office, dusty main street, and the like. Design doc covering the theme, which buildings and props it needs, enemy and loot flavor, where it sits on the world map, and how it fits the existing biome and map-gen pipeline.
+- **Effort:** L
+- **Parallelizable:** yes
+- **Model:** smart
+- **Type:** brainstorm/misc
+- **Needs design doc:** yes
+- **Open questions:** Placement on the world map; building and prop list; art reuse vs new sprites; unique enemies, loot or boss.
+
+### Brainstorm tamed dog defensive vs attack mode [STATUS: TODO]
+- **Description:** Brainstorm only. A per-tamed-dog setting the player can switch between two modes so dogs don't get themselves killed. Defensive: the dog flees enemies that are too strong. Attack: full aggression, always attacks no matter how strong the enemy is. Basically a pet feature I might do. Open idea: surface the setting in the Journal (or another UI) for each tamed dog.
+- **Effort:** M
+- **Parallelizable:** no (pet AI, tame state, UI)
+- **Model:** smart
+- **Type:** brainstorm/misc
+- **Needs design doc:** yes
+- **Open questions:** Where the toggle lives (Journal, W interaction on the dog, other); how "too strong" is judged; whether the mode persists in the save; default mode; flee behavior and recovery.
+
+### Add "Ground Items" section to the inventory UI [STATUS: TODO]
+- **Description:** When the player stands near loot items on the ground within pickup range, the inventory UI shows a new "Ground Items" section listing them, like a chest panel. The player can quickly pick up from the pile or drop/deposit into it, so sifting through gear and choosing what to take is much faster. Reuse the existing chest/container UI pattern and the loot pickup code. Follows the Bunker UI theme rules in AGENTS.md; input through `Input.ts` Actions only, with controller and mobile mapping.
+- **Effort:** M
+- **Parallelizable:** no (inventory UI, loot pickup, input)
+- **Model:** smart
+- **Type:** UI feature
+- **Needs design doc:** no
+- **Open questions:** Pickup radius for the list; list ordering and stacking of identical items; whether the section replaces or sits beside the chest panel; behavior when the inventory is full.
+
+### Brainstorm auto-contrast player highlight [STATUS: TODO]
+- **Description:** Brainstorm only. Replace the player's current white highlight with a new highlight shape that auto-contrasts against what's underneath. On dark ground or dark levels (e.g. standing on a black tile) it draws a lighter gray outline; the darker the surroundings, the lighter the outline gets, and the reverse on light ground. Needs a design doc covering how to sample the background (ground tile color under/around the player vs the final lit pixels), how to map luminance to outline color, and the new shape. Visual only: no effect on the AI contract.
+- **Effort:** M
+- **Parallelizable:** yes
+- **Model:** smart
+- **Type:** brainstorm/misc
+- **Needs design doc:** yes
+- **Open questions:** What the new shape is (outline, ring, glow); whether "the white one" is the player outline or a ground ring (I assumed the player highlight, confirm); sample per-tile vs per-pixel; cost per frame; interaction with night/darkness lighting.

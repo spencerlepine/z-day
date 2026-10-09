@@ -1,5 +1,11 @@
 ## 10/6 Phone Brain Dump
 
+-> Deer antlers decor
+-> Zombie boss wearing deer antlers deep in woods
+-> Mountain zombie boss throwing rocks (mountain biome, MANY ROCKS)
+-> Miner zombie boss throws dynamite!
+- "Junkyard Titan"
+
 Shipping port- containers, fence, along the water, warehouses
   - lots of shipping containers, existing forklifts
   - still need to build: warehouse buildings + big garages

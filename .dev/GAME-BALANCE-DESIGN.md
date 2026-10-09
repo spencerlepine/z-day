@@ -146,8 +146,7 @@ against the player's max health.
 - Loot can be **tier-gated**: an entry can require a minimum map difficulty. This is how stronger
   medicine (and anything else "late") arrives later even though one container type serves every
   area.
-- Collectible progression items (keys, unlocks) may sit in random loot; finding a second copy does
-  nothing.
+- Progression items (keys, unlocks) may sit in random loot; a second copy takes another slot.
 
 **Principle:** reason about loot as *expected value per region* (average yield of each container ×
 how many are placed), not per container.

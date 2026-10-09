@@ -409,3 +409,30 @@ Non-launch-blocking art redraws, moved from TASK-TODO.md.
 - **Type:** UI bug
 - **Needs design doc:** no
 - **Open questions:** Target palette (how much to desaturate and darken); mockups before regenerating everything.
+
+### Decouple wall decal art from wall pieces into its own tool [STATUS: TODO]
+- **Description:** Wall decal art is currently drawn manually onto ALL wall pieces at build time in tools/interior-wall-generator. Split it into a new, separate tool so decals are generated independently of the wall pieces. In game, add simple static layering logic: wall (background layer), decal (foreground layer). Sheets are append-only; keep existing gids stable. Related: "Adjust interior wall decal color palette and regenerate all" (do this first or fold it in, since the decal sheets get regenerated either way).
+- **Effort:** L
+- **Parallelizable:** no (touches every interior wall sheet and the map layering)
+- **Model:** smart
+- **Type:** art/sprite pipeline
+- **Needs design doc:** yes
+- **Open questions:** Decal gid/atlas layout and how maps reference the decal layer; migration of existing maps off baked-in decals.
+
+### Add north-facing door openings (interior-wall-generator) [STATUS: TODO]
+- **Description:** Create north-facing door openings. They don't show a literal door; they are a light or hallway-like gap that makes it obvious the player can walk through. Example: the haunted house entrance, a south-facing door leading to a south-facing door. Needs a design pass on how the opening reads when viewed from the south side in 3/4 perspective. The agent should propose mockups for me to pick before shipping.
+- **Effort:** M
+- **Parallelizable:** yes
+- **Model:** smart
+- **Type:** art/sprite pipeline
+- **Needs design doc:** no
+- **Open questions:** Exact look of the gap (light spill vs. dark hallway); how it pairs with the south-facing door in the haunted house case.
+
+### Fix hallway sprites using default grayscale art [STATUS: TODO]
+- **Description:** The hallway pieces fall back to the default grayscale art. I think the indoor art tools never created a section for the hallway pieces. Add hallway sections to the generators and regenerate with proper themed art. Tools: `tools/ground-tile-generator` and `tools/interior-wall-generator`. Keep existing gids stable (sheets are append-only).
+- **Effort:** M
+- **Parallelizable:** yes
+- **Model:** smart
+- **Type:** art/sprite pipeline
+- **Needs design doc:** no
+- **Open questions:** Confirm which tool is missing the hallway section (ground, walls, or both); target materials/themes for hallways.

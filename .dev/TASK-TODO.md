@@ -1,9 +1,5 @@
 ## In-Progress
 
-Make sure we have unit test coverage for the critical parts of this.
-Then:
--> ### Add enemy lock-on [STATUS: TODO] - /home/spenlep/workplace/z-day/.dev/TASK-TODO.md -> lift & shift it to here to mark it done:  /home/spenlep/workplace/z-day/.dev/TASK-DONE.md
-
 ## Guidelines
 
 -Do not git add or commit anything

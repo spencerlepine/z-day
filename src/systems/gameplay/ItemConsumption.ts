@@ -13,6 +13,7 @@
  * `applyConsumeEffects` — the hunger restore was exactly that, and it brought the starvation cure
  * with it because a cure is a consequence of the effect rather than a fourth kind.
  */
+import { simRandom } from '../../Rng';
 import { ContractEventType, emit } from '../../contract/Events';
 import { itemContractCategoryOf } from '../../entities/ContractContent';
 import { ITEM_REGISTRY } from '../../entities/items/ItemRegistry';
@@ -98,7 +99,7 @@ function applyConsumeEffects(itemId: string) {
 
   // Chance of an affliction (raw food). `applyDebuff` is the gate, so resistance still refuses it.
   const consumeDebuff = metadata._consumeDebuff;
-  if (consumeDebuff && Math.random() < consumeDebuff.chance) applyPlayerDebuff(consumeDebuff.debuff);
+  if (consumeDebuff && simRandom() < consumeDebuff.chance) applyPlayerDebuff(consumeDebuff.debuff);
 
   // Cure. The one effect that *removes* something rather than granting it, and the only answer to a
   // damage-over-time affliction anywhere in the game — see `ItemMetadata._stopsBleeding`. Ordered

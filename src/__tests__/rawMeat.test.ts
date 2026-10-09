@@ -6,6 +6,12 @@ vi.mock('idb-keyval', () => ({
   del: vi.fn(async () => undefined),
 }));
 
+vi.mock('../Rng', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../Rng')>()),
+  simRandom: vi.fn(() => 0.5),
+}));
+
+import { simRandom } from '../Rng';
 import { ItemId } from '../entities/items/ItemId';
 import { ITEM_REGISTRY } from '../entities/items/ItemRegistry';
 import { BuffType, playerBuffs } from '../entities/traits/Buffs';
@@ -26,7 +32,7 @@ describe('raw meat food poisoning', () => {
     resetPlayerBuffs();
     gameStore.getState().modifyHunger(-50);
   });
-  afterEach(() => vi.restoreAllMocks());
+  afterEach(() => vi.mocked(simRandom).mockReset());
 
   it('declares a 15% chance of 20s poison', () => {
     expect(ITEM_REGISTRY[ItemId.RAW_MEAT].metadata?._consumeDebuff).toEqual({
@@ -36,7 +42,7 @@ describe('raw meat food poisoning', () => {
   });
 
   it('feeds and poisons when the roll lands under the chance', () => {
-    vi.spyOn(Math, 'random').mockReturnValue(0.14);
+    vi.mocked(simRandom).mockReturnValue(0.14);
     const hunger = gameStore.getState().hunger;
     expect(eat()).toBe(true);
     expect(gameStore.getState().hunger).toBeGreaterThan(hunger);
@@ -44,7 +50,7 @@ describe('raw meat food poisoning', () => {
   });
 
   it('feeds without poisoning when the roll misses', () => {
-    vi.spyOn(Math, 'random').mockReturnValue(0.15);
+    vi.mocked(simRandom).mockReturnValue(0.15);
     const hunger = gameStore.getState().hunger;
     eat();
     expect(gameStore.getState().hunger).toBeGreaterThan(hunger);
@@ -52,7 +58,7 @@ describe('raw meat food poisoning', () => {
   });
 
   it('is refused by poison resistance', () => {
-    vi.spyOn(Math, 'random').mockReturnValue(0);
+    vi.mocked(simRandom).mockReturnValue(0);
     playerBuffs.apply({ type: BuffType.POISON_RESIST, durationSeconds: 30 });
     eat();
     expect(playerDebuffs.remainingOf(DebuffType.POISON)).toBe(0);

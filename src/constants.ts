@@ -7,7 +7,7 @@
  * `entities/InteractableRegistry.ts`.
  */
 
-export const GAME_VERSION = 'v0.4.8';
+export const GAME_VERSION = 'v0.4.9';
 
 /** Pixel size of one world tile. All world distances are expressed as multiples of this. */
 export const TILE_SIZE = 16;
@@ -40,7 +40,7 @@ export const SIM_DT = 1 / 60;
  * `viewport.scale` from `systems/ViewportSystem.ts`, which also holds the tuning band.
  */
 /** Enables `[DEBUG]` console logging, hitbox/radius overlays, and the sound overlay. */
-export const DEBUG_MODE = true;
+export const DEBUG_MODE = false;
 
 /**
  * Radius (in tiles) around the player within which world objects — interactables and

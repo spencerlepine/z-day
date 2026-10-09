@@ -62,9 +62,9 @@ function walk(dir: string, out: string[] = []): string[] {
     return out;
   }
   for (const entry of entries) {
-    // `cdk.out` and `game-build` are gitignored build output holding a stale COPY of the game —
+    // `cdk.out`, `game-build` and `output` (playtest scratch) are gitignored output holding a stale COPY of the game —
     // scanning them would make deleted or renamed assets look like they're still referenced.
-    if (entry === 'node_modules' || entry === 'dist' || entry === 'cdk.out' || entry === 'game-build') continue;
+    if (entry === 'node_modules' || entry === 'dist' || entry === 'cdk.out' || entry === 'game-build' || entry === 'output') continue;
     if (entry.startsWith('.')) continue;
     const full = join(dir, entry);
     if (statSync(full).isDirectory()) walk(full, out);

@@ -7,19 +7,174 @@ import {
 import { MenuNavigation } from '../components/MenuNavigation';
 import type { Screen } from '../ScreenManager';
 import { ScreenId, screenManager } from '../ScreenManager';
-import { ButtonVariant, keycapHtml, KeycapPlacement, menuEntryHtml, uiPx, uiPxValue } from '../styles/SharedStyles';
+import { ButtonVariant, menuEntryHtml, uiPx, uiPxValue } from '../styles/SharedStyles';
 import { artPx, BUNKER_TEXTURE, bunkerBevelCss, injectBunkerStyles, windowHtml } from '../styles/BunkerStyles';
 import { UILayer } from '../Layers';
+import { resolveAssetPath } from '../../utils/assetPath';
 
 /**
- * GuideScreenUI — controls reference and survival tips.
+ * GuideScreenUI — the controls diagram, then one illustrated slide per topic, scrolled through.
  *
- * Key labels are resolved through getKeyForAction rather than hardcoded, so the guide
- * stays accurate if a binding changes in Input.ts.
+ * Each slide is an in-game screenshot (captured and composed by
+ * `tools/browser-play-tester/guide-slides.mjs`) with no words or key letters in it. Captions and
+ * key prompts are DOM overlays placed by percentage, so they stay on their scene at every scale,
+ * resolve their letters through getKeyForAction (following a rebind and the active input device),
+ * and take their words from GUIDE_TEXT, the one table a localization pass replaces.
  *
  * Reached from the pause menu, which sets a one-shot back target via setOnBack so Back
  * returns to the paused game; with none set, Back falls through to the title screen.
  */
+
+/** Every word the slides show, by slide. */
+const GUIDE_TEXT = {
+  movement: { title: 'Movement', move: 'Move Around', roll: 'Roll', taps: 'x2' },
+  loot: { title: 'Loot', find: 'Find loot', pickUp: 'Pick up', eat: 'Heal / Eat' },
+  combat: { title: 'Combat', avoid: 'Avoid enemies!', attack: 'Attack' },
+  explore: {
+    title: 'Explore',
+    caption: 'Explore new areas, find better gear',
+  },
+  bosses: { title: 'Bosses', fight: 'Fight bosses', loot: 'Rare loot drops' },
+  mountedWeapons: { title: 'Mounted Weapons', caption: 'Stand down to no one' },
+};
+
+enum OverlayKind {
+  /** Outlined text over the scene; Prompts and tap counts use the small size. */
+  CAPTION = 'caption',
+  /** One button, held down; `double` adds the dimmed first tap and the tap count. */
+  KEY = 'key',
+  /** The four direction buttons, in a cross. */
+  ARROWS = 'arrows',
+  /** A world prompt, as the game draws one: a button, then what it does. */
+  PROMPT = 'prompt',
+}
+
+/** `x`/`y` are the overlay's centre, as a percentage of its slide. */
+type SlideOverlay = { x: number; y: number } & (
+  | { kind: OverlayKind.CAPTION; text: string }
+  | { kind: OverlayKind.KEY; action: Action; double?: boolean }
+  | { kind: OverlayKind.ARROWS }
+  | { kind: OverlayKind.PROMPT; action: Action; text: string }
+);
+
+interface SlideDef {
+  title: string;
+  image: string;
+  overlays: SlideOverlay[];
+}
+
+/** Overlay positions are matched to each image's scene by eye; a regenerated slide may move them. */
+const SLIDES: SlideDef[] = [
+  {
+    title: GUIDE_TEXT.movement.title,
+    image: '/sprites/ui/guide/movement.png',
+    overlays: [
+      { kind: OverlayKind.CAPTION, x: 25, y: 12, text: GUIDE_TEXT.movement.move },
+      { kind: OverlayKind.ARROWS, x: 26, y: 72 },
+      { kind: OverlayKind.CAPTION, x: 75, y: 12, text: GUIDE_TEXT.movement.roll },
+      { kind: OverlayKind.KEY, x: 77, y: 72, action: Action.MISC, double: true },
+    ],
+  },
+  {
+    title: GUIDE_TEXT.loot.title,
+    image: '/sprites/ui/guide/loot.png',
+    overlays: [
+      { kind: OverlayKind.CAPTION, x: 25, y: 12, text: GUIDE_TEXT.loot.find },
+      { kind: OverlayKind.PROMPT, x: 24, y: 80, action: Action.CONSUME, text: GUIDE_TEXT.loot.pickUp },
+      { kind: OverlayKind.CAPTION, x: 75, y: 30, text: GUIDE_TEXT.loot.eat },
+      { kind: OverlayKind.KEY, x: 86, y: 50, action: Action.CONSUME },
+    ],
+  },
+  {
+    title: GUIDE_TEXT.combat.title,
+    image: '/sprites/ui/guide/combat.png',
+    overlays: [
+      { kind: OverlayKind.CAPTION, x: 25, y: 12, text: GUIDE_TEXT.combat.avoid },
+      { kind: OverlayKind.CAPTION, x: 76, y: 12, text: GUIDE_TEXT.combat.attack },
+      { kind: OverlayKind.KEY, x: 70, y: 70, action: Action.ATTACK },
+    ],
+  },
+  {
+    title: GUIDE_TEXT.explore.title,
+    image: '/sprites/ui/guide/explore.png',
+    overlays: [
+      { kind: OverlayKind.CAPTION, x: 30, y: 86, text: GUIDE_TEXT.explore.caption },
+    ],
+  },
+  {
+    title: GUIDE_TEXT.bosses.title,
+    image: '/sprites/ui/guide/bosses.png',
+    overlays: [
+      { kind: OverlayKind.CAPTION, x: 24, y: 9, text: GUIDE_TEXT.bosses.fight },
+      { kind: OverlayKind.CAPTION, x: 75, y: 9, text: GUIDE_TEXT.bosses.loot },
+    ],
+  },
+  {
+    title: GUIDE_TEXT.mountedWeapons.title,
+    image: '/sprites/ui/guide/mounted-weapons.png',
+    overlays: [{ kind: OverlayKind.CAPTION, x: 50, y: 12, text: GUIDE_TEXT.mountedWeapons.caption }],
+  },
+];
+
+/** The slides' native width in px; they render at a whole multiple of it (half, on the smallest screens). */
+const SLIDE_WIDTH_PX = 384;
+
+/**
+ * A disc on an 8×8 grid as clip-path points, half-widths per row: the slide buttons are round, but
+ * in whole steps like the rest of the chrome rather than anti-aliased.
+ */
+const DISC_ROWS = [2, 3, 4, 4, 4, 4, 3, 2];
+const DISC_CLIP = (() => {
+  const pct = (n: number) => `${(n / DISC_ROWS.length) * 100}%`;
+  const mid = DISC_ROWS.length / 2;
+  const right = DISC_ROWS.flatMap((w, y) => [`${pct(mid + w)} ${pct(y)}`, `${pct(mid + w)} ${pct(y + 1)}`]);
+  const left = DISC_ROWS.flatMap((w, y) => [`${pct(mid - w)} ${pct(y)}`, `${pct(mid - w)} ${pct(y + 1)}`]).reverse();
+  return `polygon(${[...right, ...left].join(', ')})`;
+})();
+
+/** A slide button's arrow glyph, in UI units. */
+const SLIDE_ARROW_U = 10;
+
+/** A round slide button showing a letter or an arrow glyph. */
+const slideButtonHtml = (content: string, pressed: boolean, extraClass = '') =>
+  `<span class="guide-btn${pressed ? ' guide-btn--pressed' : ''}${extraClass}">${content}</span>`;
+
+const captionHtml = (text: string, small = false) =>
+  `<span class="guide-caption${small ? ' guide-caption--small' : ''}">${text}</span>`;
+
+function overlayHtml(o: SlideOverlay): string {
+  let inner: string;
+  switch (o.kind) {
+    case OverlayKind.CAPTION:
+      inner = captionHtml(o.text);
+      break;
+    case OverlayKind.KEY: {
+      const key = getKeyForAction(o.action);
+      inner = o.double
+        ? `<span class="guide-double">${slideButtonHtml(key, false, ' guide-btn--first-tap')}${slideButtonHtml(key, true)}${captionHtml(GUIDE_TEXT.movement.taps, true)}</span>`
+        : slideButtonHtml(key, true);
+      break;
+    }
+    case OverlayKind.ARROWS:
+      inner = `<span class="guide-arrows">
+        ${slideButtonHtml(arrowSvg('8,2 14,14 2,14', SLIDE_ARROW_U), false, ' guide-arrows__up')}
+        ${slideButtonHtml(arrowSvg('2,8 14,2 14,14', SLIDE_ARROW_U), false, ' guide-arrows__left')}
+        ${slideButtonHtml(arrowSvg('14,8 2,2 2,14', SLIDE_ARROW_U), false, ' guide-arrows__right')}
+        ${slideButtonHtml(arrowSvg('8,14 2,2 14,2', SLIDE_ARROW_U), false, ' guide-arrows__down')}
+      </span>`;
+      break;
+    case OverlayKind.PROMPT:
+      inner = `<span class="guide-prompt">${slideButtonHtml(getKeyForAction(o.action), false)}${captionHtml(o.text, true)}</span>`;
+      break;
+  }
+  return `<div class="guide-slide__overlay" style="left: ${o.x}%; top: ${o.y}%;">${inner}</div>`;
+}
+
+const slideHtml = (slide: SlideDef) => `
+  <div class="guide-slide">
+    <img class="guide-slide__image" src="${resolveAssetPath(slide.image)}" alt="">
+    ${slide.overlays.map(overlayHtml).join('')}
+  </div>`;
 
 /** One arrow press scrolls the content pane this far, in UI units. */
 const SCROLL_STEP_U = 60;
@@ -31,24 +186,57 @@ interface LegendKeyDef {
 }
 
 /**
- * `sizeU` is the key's side in UI units. The look is `.guide-key` (a stepped bunker cap); the face
- * buttons add `.guide-key--action`. Only placement is inline, since it is per key.
+ * `widthU`/`heightU` are the key's dimensions in UI units (square unless `heightU` is given,
+ * e.g. the Q/E shoulder keys). The look is `.guide-key` (a stepped bunker cap); the face buttons
+ * add `.guide-key--action`. Placement (grid position, or absolute offsets) is the caller's job.
  */
-function makeLegendKey(def: LegendKeyDef, sizeU: number, action = false): HTMLDivElement {
+function makeLegendKey(def: LegendKeyDef, widthU: number, heightU = widthU, action = false): HTMLDivElement {
   const el = document.createElement('div');
   el.className = action ? 'guide-key guide-key--action' : 'guide-key';
   if (def.html) el.innerHTML = def.html;
   else el.textContent = def.label;
-  el.style.cssText = `position: absolute; width: ${uiPx(sizeU)}; height: ${uiPx(sizeU)};`;
+  // `.guide-key`'s bevel is drawn by absolutely-positioned ::before/::after, so the key itself
+  // needs its own positioning context; shoulder keys override this to `absolute` afterward.
+  el.style.position = 'relative';
+  el.style.width = uiPx(widthU);
+  el.style.height = uiPx(heightU);
   return el;
 }
 
-/** A static key badge for a control row. */
-const rowKey = (action: Action) => keycapHtml(action, { placement: KeycapPlacement.STATIC, small: true });
+/**
+ * A 3x3 CSS grid sized from fixed `size`/`gap` tracks — real content, so flexbox can't crush it
+ * to zero width the way it could an all-`position:absolute` box (those have no intrinsic size).
+ * `addCrossKey` below places the four cross keys by spanning the opposite axis and centering,
+ * which reproduces the old plus-shape math exactly without hand-rolled coordinates.
+ */
+function buildCrossGrid(size: number, gap: number): HTMLDivElement {
+  const grid = document.createElement('div');
+  grid.className = 'legend-cross';
+  grid.style.gridTemplateColumns = `${uiPx(size)} ${uiPx(gap)} ${uiPx(size)}`;
+  grid.style.gridTemplateRows = `${uiPx(size)} ${uiPx(gap)} ${uiPx(size)}`;
+  return grid;
+}
+
+type CrossPosition = 'top' | 'bottom' | 'left' | 'right';
+
+/** Places one key at a side of a `buildCrossGrid` grid, centered across the opposite axis. */
+function addCrossKey(grid: HTMLDivElement, def: LegendKeyDef, size: number, position: CrossPosition, action: boolean) {
+  const btn = makeLegendKey(def, size, size, action);
+  if (position === 'top' || position === 'bottom') {
+    btn.style.gridColumn = '1 / 4';
+    btn.style.gridRow = position === 'top' ? '1' : '3';
+    btn.style.justifySelf = 'center';
+  } else {
+    btn.style.gridRow = '1 / 4';
+    btn.style.gridColumn = position === 'left' ? '1' : '3';
+    btn.style.alignSelf = 'center';
+  }
+  grid.appendChild(btn);
+}
 
 /** A pixel arrow glyph; `crispEdges` keeps its diagonals stepped rather than anti-aliased. */
-const arrowSvg = (points: string) =>
-  `<svg style="width: ${uiPx(18)}; height: ${uiPx(18)};" viewBox="0 0 16 16" shape-rendering="crispEdges"><polygon points="${points}" fill="currentColor"/></svg>`;
+const arrowSvg = (points: string, sizeU = 18) =>
+  `<svg style="width: ${uiPx(sizeU)}; height: ${uiPx(sizeU)};" viewBox="0 0 16 16" shape-rendering="crispEdges"><polygon points="${points}" fill="currentColor"/></svg>`;
 
 export class GuideScreenUI implements Screen {
   readonly id = ScreenId.GUIDE;
@@ -134,126 +322,81 @@ export class GuideScreenUI implements Screen {
     const useKey = getKeyForAction(Action.CONSUME);
     const invKey = getKeyForAction(Action.INVENTORY_OPEN);
     const backKey = getKeyForAction(Action.BACK);
-
-    const control = (keys: string, label: string) =>
-      `<div class="guide-control"><span class="guide-control__keys">${keys}</span><span>${label}</span></div>`;
+    const slotLeftKey = getKeyForAction(Action.SLOT_LEFT);
+    const slotRightKey = getKeyForAction(Action.SLOT_RIGHT);
 
     this.overlay.innerHTML = `
       <div class="guide-content">
-        ${windowHtml({
-          title: 'How to Play',
-          extraClass: 'guide-window',
-          body: `
-          <div class="guide-body">
-            <div class="guide-section">
-              <h3>Controls</h3>
-              ${control('<span class="ui-keycap ui-keycap--static ui-keycap--small guide-keycap--wide"><span class="ui-keycap__glyph">Arrows</span></span>', 'Move / Navigate menus')}
-              ${control(rowKey(Action.ATTACK), 'Attack / Select')}
-              ${control(rowKey(Action.CONSUME), 'Use / Interact / Pickup')}
-              ${control(rowKey(Action.INVENTORY_OPEN), 'Inventory')}
-              ${control(rowKey(Action.BACK), 'Back / Close')}
-              ${control(`${rowKey(Action.SLOT_LEFT)}<span class="guide-control__slash">/</span>${rowKey(Action.SLOT_RIGHT)}`, 'Cycle slots / Navigate menus')}
-              ${control(rowKey(Action.PAUSE), 'Pause')}
-            </div>
-            <div class="guide-section">
-              <h3>Survival Tips</h3>
-              <p class="guide-tip">Scavenge containers for supplies.</p>
-              <p class="guide-tip">Equip weapons from inventory to fight.</p>
-              <p class="guide-tip">Use consumables to heal.</p>
-              <p class="guide-tip">Watch your ammo count.</p>
-            </div>
-          </div>`,
-        })}
         <div class="controls-legend" id="guide-controls-legend"></div>
+        ${SLIDES.map((slide) => windowHtml({ title: slide.title, extraClass: 'guide-window', body: slideHtml(slide) })).join('')}
         <div class="ui-menu">
           ${menuEntryHtml({ label: 'Back', data: { action: 'back' }, variant: ButtonVariant.BACK })}
         </div>
       </div>
     `;
 
-    this.buildControllerLegend(useKey, invKey, attackKey, backKey);
+    this.buildControllerLegend(useKey, invKey, attackKey, backKey, slotLeftKey, slotRightKey);
 
     this.overlay.querySelector('[data-action="back"]')?.addEventListener('click', () => {
       this.goBack();
     });
   }
 
-  private buildControllerLegend(useKey: string, invKey: string, attackKey: string, backKey: string) {
+  private buildControllerLegend(
+    useKey: string,
+    invKey: string,
+    attackKey: string,
+    backKey: string,
+    slotLeftKey: string,
+    slotRightKey: string
+  ) {
     const legend = this.overlay.querySelector('#guide-controls-legend') as HTMLElement | null;
     if (!legend) return;
 
     // UI units, emitted through uiPx() so the diagram follows the live scale.
     const SIZE = 40;
     const GAP = SIZE * 0.5;
-    const SUBLABEL_U = 16;
+    const SHOULDER_HEIGHT = SIZE * 0.75;
 
-    const dpadDefs: LegendKeyDef[] = [
-      { label: '', html: arrowSvg('8,2 14,14 2,14') },
-      { label: '', html: arrowSvg('8,14 2,2 14,2') },
-      { label: '', html: arrowSvg('2,8 14,2 14,14') },
-      { label: '', html: arrowSvg('14,8 2,2 2,14') },
-    ];
+    // D-pad group: a real grid, so it can't be squeezed to zero width by a flex ancestor the
+    // way an all-absolutely-positioned box could (see buildCrossGrid).
+    const dpadGroup = buildCrossGrid(SIZE, GAP);
+    addCrossKey(dpadGroup, { label: '', html: arrowSvg('8,2 14,14 2,14') }, SIZE, 'top', false);
+    addCrossKey(dpadGroup, { label: '', html: arrowSvg('8,14 2,2 14,2') }, SIZE, 'bottom', false);
+    addCrossKey(dpadGroup, { label: '', html: arrowSvg('2,8 14,2 14,14') }, SIZE, 'left', false);
+    addCrossKey(dpadGroup, { label: '', html: arrowSvg('14,8 2,2 2,14') }, SIZE, 'right', false);
 
-    const actionDefs: (LegendKeyDef & { sublabel: string })[] = [
-      { label: useKey, sublabel: 'Use' },
-      { label: backKey, sublabel: 'Back' },
-      { label: invKey, sublabel: 'Inv' },
-      { label: attackKey, sublabel: 'Atk' },
-    ];
-
-    // D-pad group
-    const dpadGroup = document.createElement('div');
-    dpadGroup.style.cssText = `position: relative; width: ${uiPx(SIZE * 2 + GAP)}; height: ${uiPx(SIZE * 2 + GAP)};`;
-
-    const dpadPositions = [
-      { x: (SIZE + GAP) / 2, y: 0 },
-      { x: (SIZE + GAP) / 2, y: SIZE + GAP },
-      { x: 0, y: (SIZE + GAP) / 2 },
-      { x: SIZE + GAP, y: (SIZE + GAP) / 2 },
-    ];
-
-    for (let i = 0; i < dpadDefs.length; i++) {
-      const btn = makeLegendKey(dpadDefs[i], SIZE);
-      btn.style.left = uiPx(dpadPositions[i].x);
-      btn.style.top = uiPx(dpadPositions[i].y);
-      dpadGroup.appendChild(btn);
-    }
+    // Action group: W/A/D/X in the same cross layout as the d-pad.
+    const actGroup = buildCrossGrid(SIZE, GAP);
+    addCrossKey(actGroup, { label: useKey }, SIZE, 'top', true);
+    addCrossKey(actGroup, { label: backKey }, SIZE, 'bottom', true);
+    addCrossKey(actGroup, { label: invKey }, SIZE, 'left', true);
+    addCrossKey(actGroup, { label: attackKey }, SIZE, 'right', true);
 
     // Divider
     const divider = document.createElement('div');
     divider.className = 'controls-legend__divider';
     divider.style.height = uiPx(SIZE * 2 + GAP);
 
-    // Action group
-    const actGroup = document.createElement('div');
-    actGroup.style.cssText = `position: relative; width: ${uiPx(SIZE * 2 + GAP)}; height: ${uiPx(SIZE * 2 + GAP + SUBLABEL_U)};`;
-
-    const actPositions = [
-      { x: (SIZE + GAP) / 2, y: 0 },
-      { x: (SIZE + GAP) / 2, y: SIZE + GAP },
-      { x: 0, y: (SIZE + GAP) / 2 },
-      { x: SIZE + GAP, y: (SIZE + GAP) / 2 },
-    ];
-
-    for (let i = 0; i < actionDefs.length; i++) {
-      const wrapper = document.createElement('div');
-      wrapper.style.cssText = `position: absolute; left: ${uiPx(actPositions[i].x)}; top: ${uiPx(actPositions[i].y)}; display: flex; flex-direction: column; align-items: center;`;
-
-      const btn = makeLegendKey(actionDefs[i], SIZE, true);
-      btn.style.position = 'relative';
-
-      const sub = document.createElement('span');
-      sub.className = 'controls-legend__sublabel';
-      sub.textContent = actionDefs[i].sublabel;
-
-      wrapper.appendChild(btn);
-      wrapper.appendChild(sub);
-      actGroup.appendChild(wrapper);
-    }
-
     legend.appendChild(dpadGroup);
     legend.appendChild(divider);
     legend.appendChild(actGroup);
+
+    // Q/E shoulder keys — perched at the top-left/top-right corners of the whole panel, above
+    // both groups. Inset off the literal edge so they clear the panel's own chamfered corner
+    // (sitting flush at 0/0 lets the two corner clips overlap and cut into each other).
+    const CORNER_INSET = 8;
+    const shoulderLeft = makeLegendKey({ label: slotLeftKey }, SIZE, SHOULDER_HEIGHT, true);
+    shoulderLeft.style.position = 'absolute';
+    shoulderLeft.style.left = uiPx(CORNER_INSET);
+    shoulderLeft.style.top = uiPx(CORNER_INSET);
+    legend.appendChild(shoulderLeft);
+
+    const shoulderRight = makeLegendKey({ label: slotRightKey }, SIZE, SHOULDER_HEIGHT, true);
+    shoulderRight.style.position = 'absolute';
+    shoulderRight.style.right = uiPx(CORNER_INSET);
+    shoulderRight.style.top = uiPx(CORNER_INSET);
+    legend.appendChild(shoulderRight);
   }
 
   private injectStyles() {
@@ -275,7 +418,7 @@ export class GuideScreenUI implements Screen {
         align-items: center;
         gap: var(--ui-space-lg);
         width: 100%;
-        max-width: ${uiPx(640)};
+        max-width: ${uiPx(720)};
         height: 100%;
         padding: var(--ui-space-xl) var(--ui-space-lg);
         box-sizing: border-box;
@@ -289,61 +432,95 @@ export class GuideScreenUI implements Screen {
         width: 100%;
         flex-shrink: 0;
       }
-      .guide-body {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: var(--ui-space-xl);
+      /* Native width, or the largest whole multiple that fits; half on the smallest screens. */
+      .guide-slide {
+        position: relative;
+        width: max(${SLIDE_WIDTH_PX / 2}px, round(down, 100%, ${SLIDE_WIDTH_PX}px));
+        margin: 0 auto;
       }
-      .guide-section h3 {
+      .guide-slide__image {
+        display: block;
+        width: 100%;
+        image-rendering: pixelated;
+      }
+      .guide-slide__overlay {
+        position: absolute;
+        translate: -50% -50%;
+        pointer-events: none;
+      }
+      /* Outlined in whole UI lines, eight ways, so it reads over any scene without a soft shadow. */
+      .guide-caption {
+        display: block;
+        font-size: var(--ui-font-heading);
+        color: var(--ui-text);
+        white-space: nowrap;
+        text-shadow:
+          var(--ui-line) 0 0 var(--ui-bg-black), calc(-1 * var(--ui-line)) 0 0 var(--ui-bg-black),
+          0 var(--ui-line) 0 var(--ui-bg-black), 0 calc(-1 * var(--ui-line)) 0 var(--ui-bg-black),
+          var(--ui-line) var(--ui-line) 0 var(--ui-bg-black), calc(-1 * var(--ui-line)) var(--ui-line) 0 var(--ui-bg-black),
+          var(--ui-line) calc(-1 * var(--ui-line)) 0 var(--ui-bg-black), calc(-1 * var(--ui-line)) calc(-1 * var(--ui-line)) 0 var(--ui-bg-black);
+      }
+      .guide-caption--small {
         font-size: var(--ui-font-body);
-        font-weight: normal;
-        color: var(--ui-text-accent);
-        margin: 0 0 var(--ui-space-sm);
-        text-transform: uppercase;
-        letter-spacing: 0.06em;
       }
-      .guide-section p {
-        font-size: var(--ui-font-body);
-        color: var(--ui-text-primary);
-        margin: var(--ui-space-xs) 0;
-        line-height: 1.3;
-      }
-      /* A fixed key column, so every label starts on the same line. */
-      .guide-control {
+      /* A dark rim, then the face clipped one art pixel inside it, its lower edge in shade. */
+      .guide-btn {
+        position: relative;
         display: flex;
         align-items: center;
-        gap: var(--ui-space-sm);
-        margin: var(--ui-space-xs) 0;
+        justify-content: center;
+        width: ${artPx(16)};
+        height: ${artPx(16)};
+        flex: none;
         font-size: var(--ui-font-body);
-        color: var(--ui-text-primary);
+        color: var(--ui-text);
+        text-transform: uppercase;
+        background: var(--ui-border-dark);
+        clip-path: ${DISC_CLIP};
+        isolation: isolate;
       }
-      .guide-control__keys {
+      .guide-btn::before {
+        content: '';
+        position: absolute;
+        inset: ${artPx(1)};
+        z-index: -1;
+        background: linear-gradient(var(--ui-button-frame) 70%, var(--ui-metal-shade) 70%);
+        clip-path: ${DISC_CLIP};
+      }
+      /* Held down: sunk an art pixel, the shade gone, the face and rim lit. */
+      .guide-btn--pressed {
+        background: var(--ui-button-text-hover);
+        translate: 0 ${artPx(1)};
+      }
+      .guide-btn--pressed::before {
+        background: var(--ui-button-frame-hover);
+      }
+      .guide-double {
+        display: flex;
+        align-items: center;
+      }
+      /* The first tap, behind the second and mostly hidden by it. */
+      .guide-btn--first-tap {
+        opacity: 0.45;
+        margin-right: ${artPx(-11)};
+        translate: 0 ${artPx(-3)};
+      }
+      .guide-double .guide-caption {
+        margin-left: var(--ui-space-xs);
+      }
+      .guide-arrows {
+        display: grid;
+        grid-template-columns: repeat(3, ${artPx(16)});
+        grid-template-rows: repeat(3, ${artPx(16)});
+      }
+      .guide-arrows__up { grid-area: 1 / 2; }
+      .guide-arrows__left { grid-area: 2 / 1; }
+      .guide-arrows__right { grid-area: 2 / 3; }
+      .guide-arrows__down { grid-area: 3 / 2; }
+      .guide-prompt {
         display: flex;
         align-items: center;
         gap: var(--ui-space-xs);
-        flex: none;
-        width: ${uiPx(64)};
-      }
-      .guide-control__slash {
-        color: var(--ui-text-dim);
-      }
-      .guide-keycap--wide {
-        width: auto;
-        padding: 0 var(--ui-space-xs);
-      }
-      /* A brass bullet per tip. */
-      .guide-tip {
-        position: relative;
-        padding-left: var(--ui-space-md);
-      }
-      .guide-tip::before {
-        content: '';
-        position: absolute;
-        left: 0;
-        top: 0.5em;
-        width: ${artPx(3)};
-        height: ${artPx(3)};
-        background: var(--ui-brass);
       }
       .controls-legend {
         --bv-outline: var(--ui-border-dark);
@@ -363,12 +540,14 @@ export class GuideScreenUI implements Screen {
 ${bunkerBevelCss('.controls-legend', { chamfer: 2, frame: 1, faceLayers: [BUNKER_TEXTURE.grid] })}
       .controls-legend__divider {
         width: ${artPx(1)};
+        flex-shrink: 0;
         background: var(--ui-inner-line);
       }
-      .controls-legend__sublabel {
-        margin-top: ${uiPx(2)};
-        font-size: var(--ui-font-caption);
-        color: var(--ui-text-muted);
+      /* Fixed-size grid tracks give this real intrinsic size, so a tight flex ancestor can't
+         crush it to zero width and send its keys spilling into the next group. */
+      .legend-cross {
+        display: grid;
+        flex-shrink: 0;
       }
       .guide-key {
         --bv-outline: var(--ui-border-dark);

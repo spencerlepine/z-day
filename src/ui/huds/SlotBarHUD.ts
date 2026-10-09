@@ -24,6 +24,7 @@ import type { PlacingSystem } from '../../systems/gameplay/PlacingSystem';
 import { consumeInventoryItem } from '../../systems/gameplay/ItemConsumption';
 import { ItemSystem } from '../../systems/gameplay/ItemSystem';
 import { SoundSystem } from '../../systems/audio/SoundSystem';
+import { consumeGhostHtml, consumeGhostVersion, injectConsumeGhostStyles, spawnConsumeGhost } from '../components/ConsumeGhost';
 import { injectItemGridStyles } from '../components/ItemGrid';
 import {
   equippedSlotCount,
@@ -39,7 +40,7 @@ import {
   slotRarityHtml,
   slotSilhouetteHtml,
 } from '../components/SlotCell';
-import { UI_THEME, uiPx } from '../styles/SharedStyles';
+import { cornerMarksHtml, UI_THEME, uiPx } from '../styles/SharedStyles';
 import { UILayer } from '../Layers';
 import { safeAreaRoot } from '../SafeArea';
 
@@ -80,6 +81,7 @@ export class SlotBarHUD implements SlotBarMenuHost {
     injectSlotCellStyles();
     // The menu's dim treatment is the grid's — see setMenuState.
     injectItemGridStyles();
+    injectConsumeGhostStyles();
     this.container = document.createElement('div');
     this.container.id = 'hud-slot-bar';
     this.container.innerHTML = `
@@ -228,6 +230,7 @@ export class SlotBarHUD implements SlotBarMenuHost {
     if (!itemId) return;
 
     if (!consumeInventoryItem(itemId, this.soundSystem)) return;
+    spawnConsumeGhost(`bar:${state.activeSlotIndex}`, itemId);
 
     if (!gameStore.getState().inventory.some((s) => s?.itemId === itemId)) {
       const slots = [...gameStore.getState().equippedSlots];
@@ -264,7 +267,7 @@ export class SlotBarHUD implements SlotBarMenuHost {
     const menu = this.menuState;
 
     const menuKey = menu ? `${menu.highlightIndex}|${menu.isDestination}|${menu.dimmed}|${menu.holdRingHtml}` : '-';
-    const key = activeSlotIndex + '|' + equippedSlots.join(',') + '|' + state.equippedOffhand + '|' + inventory.map(s => s ? s.itemId + s.quantity : "-").join(',') + '|' + menuKey;
+    const key = activeSlotIndex + '|' + equippedSlots.join(',') + '|' + state.equippedOffhand + '|' + inventory.map(s => s ? s.itemId + s.quantity : "-").join(',') + '|' + menuKey + '|' + consumeGhostVersion();
     if (key === this.lastRenderKey) return;
     this.lastRenderKey = key;
 
@@ -274,7 +277,9 @@ export class SlotBarHUD implements SlotBarMenuHost {
       const isHighlighted = this.applyCellClass(slot, i, i === activeSlotIndex);
 
       const keySpan = slotKeyHtml(i + 1);
-      const ringHtml = isHighlighted ? (menu?.holdRingHtml ?? '') : '';
+      // The ghost rides with the ring: both are overlays every branch below has to keep.
+      const ringHtml = (isHighlighted ? (menu?.holdRingHtml ?? '') : '') + this.destinationMarksHtml(isHighlighted)
+        + consumeGhostHtml(`bar:${i}`);
 
       if (!itemId) {
         slot.innerHTML = keySpan + ringHtml;
@@ -313,10 +318,16 @@ export class SlotBarHUD implements SlotBarMenuHost {
   private renderOffhand(state: ReturnType<typeof gameStore.getState>) {
     const slot = this.slots[OFFHAND_SLOT_INDEX];
     const isHighlighted = this.applyCellClass(slot, OFFHAND_SLOT_INDEX, false);
-    const ringHtml = isHighlighted ? (this.menuState?.holdRingHtml ?? '') : '';
+    const ringHtml = (isHighlighted ? (this.menuState?.holdRingHtml ?? '') : '') + this.destinationMarksHtml(isHighlighted)
+      + consumeGhostHtml(`bar:${OFFHAND_SLOT_INDEX}`);
     const itemId = state.equippedOffhand;
     const def = itemId && state.hasItem(itemId) ? ITEM_REGISTRY[itemId] : undefined;
     slot.innerHTML = (def ? slotIconHtml(def) + slotRarityHtml(def) : slotSilhouetteHtml(OFFHAND_SILHOUETTE_SRC)) + ringHtml;
+  }
+
+  /** The cursor brackets on a pending equip's destination slot. */
+  private destinationMarksHtml(isHighlighted: boolean): string {
+    return isHighlighted && this.menuState?.isDestination ? cornerMarksHtml() : '';
   }
 
   /**

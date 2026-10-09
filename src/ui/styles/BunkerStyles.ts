@@ -439,7 +439,8 @@ ${bunkerBevelCss(`.ui-btn--mini`, { chamfer: 1, frame: 1, frameLayers: [BUNKER_T
     }
 
     /* ═══ Cursor brackets — stepped art-pixel L-arms just outside the row; the corner-most pixel is left out ═══ */
-    .ui-corner-marks::before {
+    .ui-corner-marks::before,
+    .ui-corner-marks__frame {
       --arm: ${artPx(5)};
       --t: ${artPx(2)};
       --c: ${artPx(1)};

@@ -27,6 +27,7 @@ const ALLOWED: Allowed[] = [
   { file: 'components/GamepadInput.ts', call: 'requestAnimationFrame', count: 2, reason: 'polls pads into key events for the pre-game DOM screens only' },
   { file: 'ui/components/MenuNavigation.ts', call: 'setTimeout', count: 1, reason: 'cosmetic button-press flash, also on pre-game screens where no tick runs' },
   { file: 'ui/debug/SoundDebugHUD.ts', call: 'setTimeout', count: 1, reason: 'debug overlay line expiry' },
+  { file: 'ui/components/ConsumeGhost.ts', call: 'performance.now', count: 2, reason: 'cosmetic consume silhouette: ages a CSS animation, which runs on the wall clock anyway; no gameplay reads it' },
   { file: 'ui/overlays/BootOverlay.ts', call: 'performance.now', count: 2, reason: 'boot phase timing log, before play' },
   { file: 'systems/audio/MusicSystem.ts', call: 'setTimeout', count: 1, reason: 'ambient sound scheduling: audio only, and record mode is muted' },
   { file: 'state/gameStore.ts', call: 'Date.now', count: 1, reason: 'lastSaveTimestamp: the real date shown on the save screen' },

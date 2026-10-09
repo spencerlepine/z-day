@@ -46,9 +46,10 @@
  * `InventoryMode` replaced a boolean `selectMode`, because confirming an item is now two steps
  * rather than one, and every action key used to be live on the grid at once:
  *
- *  - **DEFAULT** — the cursor walks the three regions, with no tooltip. `W` raises the
- *    sort confirmation (the shared `ConfirmModal`, which owns the keyboard while it is up).
- *    `D` on an empty cell does nothing at all.
+ *  - **DEFAULT** — the cursor walks the regions, with no tooltip. `W` consumes the highlighted
+ *    item if it is consumable. `D` on the sort button (left of the grid) raises the sort
+ *    confirmation (the shared `ConfirmModal`, which owns the keyboard while it is up), and on an
+ *    empty cell does nothing at all.
  *  - **ITEM_ACTION** — entered by `D` on a cell holding something. The cell is force-selected
  *    (arrows are inert), everything else greys out, and the item tooltip appears beside a key popup
  *    offering only what applies: Consume/Equip/Drop for an inventory item, and Consume, **Unequip** and Drop
@@ -73,8 +74,9 @@
  */
 import { Action, Input } from '../../components/Input';
 import { debugRuntime } from '../../constants';
-import { InventorySubMode, MenuCursorRegion } from '../../contract/Categories';
-import { EquipType, ITEM_REGISTRY, NEUTRAL_MULTIPLIER, Rarity, StatMultiplier } from '../../entities/items/ItemRegistry';
+import { InventorySubMode, ItemCategoryContract, MenuCursorRegion } from '../../contract/Categories';
+import { itemContractCategoryOf } from '../../entities/ContractContent';
+import { EquipType, ItemCategory, ITEM_REGISTRY, NEUTRAL_MULTIPLIER, Rarity, StatMultiplier } from '../../entities/items/ItemRegistry';
 import { ItemId } from '../../entities/items/ItemId';
 import { ENEMY_TYPES } from '../../entities/actors/EnemyTypes';
 import { gameStore, InventorySlot, lastPickedUpItemId, WEAPON_SLOT_COUNT } from '../../state/gameStore';
@@ -84,6 +86,7 @@ import { SoundSystem } from '../../systems/audio/SoundSystem';
 import { spriteIconHtml } from '../../systems/render/SpriteAtlas';
 import { resolveAssetPath } from '../../utils/assetPath';
 import { ConfirmModal } from '../components/ConfirmModal';
+import { consumeGhostHtml, injectConsumeGhostStyles, spawnConsumeGhost } from '../components/ConsumeGhost';
 import { injectScrollBarStyles, SCROLLBAR_WIDTH_U, scrollBarHtml, syncScrollBarToPane } from '../components/ScrollBar';
 import {
   CELL_GAP_U,
@@ -104,6 +107,7 @@ import {
   type SlotBarMenuState,
   slotIconHtml,
   slotRarityHtml,
+  SLOT_CELL_U,
   slotSilhouetteHtml,
 } from '../components/SlotCell';
 import { menuKeyHint, HintSource } from '../MenuKeyHintHUD';
@@ -116,7 +120,7 @@ import {
   injectBunkerStyles,
   steppedCorners,
   } from '../styles/BunkerStyles';
-import { keycapHtml, KeycapPlacement, uiPx, uiPxValue } from '../styles/SharedStyles';
+import { cornerMarksHtml, keycapHtml, KeycapPlacement, UI_SIZE, uiPx, uiPxValue } from '../styles/SharedStyles';
 
 /** The tabs of the menu, switched with the slot-scroll keys. */
 enum InventoryTab {
@@ -164,7 +168,51 @@ enum CursorRegion {
   GRID = 'grid',
   ARMOR = 'armor',
   SLOT_BAR = 'slot_bar',
+  /** The button column on the grid's left edge — `INVENTORY_BUTTONS`. */
+  BUTTONS = 'buttons',
 }
+
+/**
+ * The button column left of the grid, top to bottom. Sort is a one-press action; every button with
+ * a `matches` is a filter toggle, pressed in or not. With any filter on, the grid shows only the
+ * items matching *one or more* of them — the slot bar and armor slots are never filtered. Icons are
+ * copies of the boots placeholder until they get their own art.
+ */
+const INVENTORY_BUTTONS: readonly {
+  label: string;
+  icon: string;
+  matches?: (itemId: string) => boolean;
+}[] = [
+  { label: 'Sort', icon: '/sprites/ui/16x16-icon-sort-inventory.png' },
+  {
+    label: 'Healing',
+    icon: '/sprites/ui/16x16-icon-filter-healing.png',
+    matches: (id) => [ItemCategoryContract.BANDAGE, ItemCategoryContract.MEDICINE].includes(itemContractCategoryOf(id)),
+  },
+  {
+    label: 'Food',
+    icon: '/sprites/ui/16x16-icon-filter-food.png',
+    matches: (id) => itemContractCategoryOf(id) === ItemCategoryContract.FOOD,
+  },
+  {
+    label: 'Weapon',
+    icon: '/sprites/ui/16x16-icon-filter-weapon.png',
+    matches: (id) => [
+      ItemCategoryContract.MELEE, ItemCategoryContract.FIREARM, ItemCategoryContract.THROWABLE, ItemCategoryContract.AMMO,
+    ].includes(itemContractCategoryOf(id)),
+  },
+  {
+    label: 'Materials',
+    icon: '/sprites/ui/16x16-icon-filter-materials.png',
+    matches: (id) => ITEM_REGISTRY[id]?.category === ItemCategory.MATERIAL || !!ITEM_REGISTRY[id]?.metadata?._material,
+  },
+];
+
+/** `INVENTORY_BUTTONS` index of the sort button. */
+const SORT_BUTTON_INDEX = 0;
+
+/** A side button's side: halfway between the tab strip's small key cap and a grid cell (UI units). */
+const SIDE_BUTTON_U = (UI_SIZE.keycapSmall + SLOT_CELL_U) / 2;
 
 /** The backpack icon on the inventory tab's chip — the same frame the key-hint corner draws. */
 const INVENTORY_TAB_ICON_FRAME = 'key-hint-backpack';
@@ -300,6 +348,11 @@ const GRID_PANEL_WIDTH_U =
 const GEAR_WIDTH_U = CELL_SIZE_U;
 const GEAR_HEIGHT_U = EQUIPMENT_SLOTS.length * CELL_SIZE_U + (EQUIPMENT_SLOTS.length - 1) * CELL_GAP_U;
 
+/** SLOT_SELECT's floating item preview, as a fraction of the destination cell's side. */
+const EQUIP_PREVIEW_SCALE = 0.6;
+/** How far the preview is pushed further out from the cell's corner, in UI units. */
+const EQUIP_PREVIEW_NUDGE_U = 4;
+
 /**
  * Every main frame's inner width, fixed rather than derived per tab, so the overlay can't jump
  * sideways when the tab changes — a portrait sized to its own content used to do exactly that.
@@ -390,6 +443,13 @@ export class InventoryOverlay {
   private slotCursor = 0;
   /** Index into EQUIPMENT_SLOTS, the same way `slotCursor` serves the weapon bar. */
   private armorCursor = 0;
+  /** Index into INVENTORY_BUTTONS, the same way `armorCursor` serves the armor column. */
+  private buttonCursor = 0;
+  /**
+   * The filter buttons pressed in, as INVENTORY_BUTTONS indices. Kept across open/close for the
+   * session, so the bag reopens the way the player left it; the pressed caps show it.
+   */
+  private activeFilters = new Set<number>();
   /**
    * Scroll position of the active tab's scroll pane, in px — today only the
    * Journal's. One field, so a second scrolling tab shares it; `setTab` resets it.
@@ -420,6 +480,12 @@ export class InventoryOverlay {
   /** The selected item's details — shown only in ITEM_ACTION, beside the key popup. */
   private itemTooltip = new AnchoredTooltip();
   private actionPopup = new AnchoredTooltip('inv-action-popup');
+  /**
+   * SLOT_SELECT's floating copy of the pending item, hung off the destination's outer corner on the
+   * side away from the key popup — a preview of what lands there, swaps included.
+   */
+  private equipPreview: HTMLDivElement;
+  private equipPreviewItemId: string | null = null;
   /** The "Sort inventory?" prompt. Owns the keyboard for as long as it is up — see `update`. */
   private confirmModal = new ConfirmModal();
   private static EQUIP_SOUND = '/sfx/items/equip-weapon.ogg';
@@ -439,8 +505,13 @@ export class InventoryOverlay {
     this.overlay.style.display = 'none';
     injectItemGridStyles();
     injectScrollBarStyles();
+    injectConsumeGhostStyles();
     this.injectStyles();
-    (document.getElementById('game-container') || document.body).appendChild(this.overlay);
+    this.equipPreview = document.createElement('div');
+    this.equipPreview.className = 'inv-equip-preview';
+    this.equipPreview.style.display = 'none';
+    const container = document.getElementById('game-container') || document.body;
+    container.append(this.overlay, this.equipPreview);
   }
 
   setOnDrop(cb: (drops: InventorySlot[]) => void) {
@@ -481,6 +552,8 @@ export class InventoryOverlay {
       }
       case CursorRegion.ARMOR: return { ...base, region: MenuCursorRegion.ARMOR_ROW, row: 0, col: this.armorCursor };
       case CursorRegion.SLOT_BAR: return { ...base, region: MenuCursorRegion.WEAPON_ROW, row: 0, col: this.slotCursor };
+      // A one-button column; reported as a list rather than adding a region to the contract schema.
+      case CursorRegion.BUTTONS: return { ...base, region: MenuCursorRegion.LIST, row: this.buttonCursor, col: 0 };
     }
   }
 
@@ -520,6 +593,7 @@ export class InventoryOverlay {
     this.syncGlobalKeyHint();
     this.hideItemTooltip();
     this.actionPopup.hide();
+    this.hideEquipPreview();
     this.overlay.style.display = 'none';
   }
 
@@ -558,18 +632,20 @@ export class InventoryOverlay {
    * back", not "close the inventory" — and the anchored key popup already spells out every key
    * for that mode, so a second, contradictory prompt is worse than none.
    *
-   * `Select` is offered only when the cursor is on something. Confirm does nothing on an empty
-   * cell, and a hint should never advertise a press that will be swallowed — the same rule the
-   * tame prompt follows.
+   * `Select` is offered only when the cursor is on something, and `Consume` only when that is
+   * consumable. A hint should never advertise a press that will be swallowed — the same rule the
+   * tame prompt follows. On the button column, confirm reads as that button's action.
    */
   private syncGlobalKeyHint() {
     const inDefault = this.isOpen && this.mode === InventoryMode.DEFAULT;
     let hints = null;
     if (inDefault && this.tab === InventoryTab.INVENTORY) {
       const highlighted = this.highlightedItemId(gameStore.getState());
+      const confirmLabel = this.region === CursorRegion.BUTTONS ? this.buttonActionLabel()
+        : highlighted ? 'Select' : null;
       hints = [
-        ...(highlighted ? [{ action: Action.ATTACK, label: 'Select' }] : []),
-        { action: Action.CONSUME, label: 'Sort' },
+        ...(confirmLabel ? [{ action: Action.ATTACK, label: confirmLabel }] : []),
+        ...(highlighted && ITEM_REGISTRY[highlighted]?.consumable ? [{ action: Action.CONSUME, label: 'Consume' }] : []),
         { action: Action.BACK, label: 'Close' },
       ];
     } else if (inDefault) {
@@ -580,7 +656,7 @@ export class InventoryOverlay {
 
   /**
    * Returns to DEFAULT, handing the keys back to the cursor. The cursor itself is left exactly
-   * where it was — after unequipping a slot, the player is still looking at that slot.
+   * where it was — an equip or unequip moves it to where the item landed before calling this.
    */
   private exitToDefault() {
     this.mode = InventoryMode.DEFAULT;
@@ -614,6 +690,7 @@ export class InventoryOverlay {
       case CursorRegion.GRID: return GRID_COLS;
       case CursorRegion.ARMOR: return EQUIPMENT_SLOTS.length;
       case CursorRegion.SLOT_BAR: return OFFHAND_SLOT_INDEX + 1;
+      case CursorRegion.BUTTONS: return 1;
     }
   }
 
@@ -623,6 +700,7 @@ export class InventoryOverlay {
       case CursorRegion.GRID: return this.cursorCol;
       case CursorRegion.ARMOR: return this.armorCursor;
       case CursorRegion.SLOT_BAR: return this.slotCursor;
+      case CursorRegion.BUTTONS: return 0;
     }
   }
 
@@ -631,6 +709,7 @@ export class InventoryOverlay {
       case CursorRegion.GRID: this.cursorCol = col; return;
       case CursorRegion.ARMOR: this.armorCursor = col; return;
       case CursorRegion.SLOT_BAR: this.slotCursor = col; return;
+      case CursorRegion.BUTTONS: return;
     }
   }
 
@@ -708,25 +787,6 @@ export class InventoryOverlay {
   }
 
   /**
-   * LEFT/RIGHT within the grid: one step through the occupied cells in drawn order, wrapping. It
-   * walks the flat order rather than staying inside the row, because a row can be entirely empty
-   * and a cursor that refused to leave its row would then have nowhere to go.
-   */
-  private stepGridCell(delta: 1 | -1) {
-    const occupied = this.occupiedCellIndices();
-    if (occupied.length === 0) return;
-    const current = this.cursorCellIndex();
-    // Not `indexOf`: the cursor can be sitting on an emptied cell this frame, so step from the
-    // nearest occupied one instead of failing to find itself.
-    let at = occupied.findIndex((i) => i >= current);
-    if (at === -1) at = occupied.length - 1;
-    else if (occupied[at] !== current && delta < 0) at -= 1;
-    const next = occupied[(at + delta + occupied.length) % occupied.length];
-    this.cursorRow = Math.floor(next / GRID_COLS);
-    this.cursorCol = next % GRID_COLS;
-  }
-
-  /**
    * Pulls the cursor off an empty cell onto the nearest occupied one. Called before the grid reads
    * its keys, so any *state* change that emptied the cell — a consume, a drop, an equip, a
    * capacity shrink — is corrected without every one of those paths knowing about the cursor.
@@ -750,6 +810,7 @@ export class InventoryOverlay {
       case CursorRegion.GRID: return this.gridSlotAt(state, this.cursorCellIndex())?.itemId ?? null;
       case CursorRegion.ARMOR: return equippedInSlot(state, EQUIPMENT_SLOTS[this.armorCursor]);
       case CursorRegion.SLOT_BAR: return slotBarItemAt(state, this.slotCursor);
+      case CursorRegion.BUTTONS: return null;
     }
   }
 
@@ -780,7 +841,12 @@ export class InventoryOverlay {
     // The derivation itself lives in `components/ItemGrid.ts`: the chest overlay draws the same
     // grid, and a second copy of this rule is how one of the two would end up showing the armor
     // off the player's back as a spare.
-    return inventoryGridCells(state);
+    const cells = inventoryGridCells(state);
+    if (this.activeFilters.size === 0) return cells;
+    // A filtered grid is just the matching items, packed — holes and spare room are not "healing".
+    // Each cell keeps its store index, so every write still lands on the right stack.
+    const filters = [...this.activeFilters].map((i) => INVENTORY_BUTTONS[i].matches);
+    return cells.filter((c) => c.slot && filters.some((matches) => matches?.(c.slot!.itemId)));
   }
 
   /** What the drawn cell at `cellIndex` holds, or null when it reads as empty. */
@@ -827,6 +893,7 @@ export class InventoryOverlay {
      * already settled before anything is placed. See `moveItemToEnd`.
      */
     gameStore.getState().moveItemToEnd(itemId);
+    this.moveGridCursorToItem(itemId);
     this.soundSystem.play(InventoryOverlay.UNEQUIP_ARMOR_SOUND);
   }
 
@@ -902,7 +969,10 @@ export class InventoryOverlay {
       const heldId = this.highlightedItemId(state);
       if (!heldId) this.exitToDefault();
       else if (this.input.justPressed(Action.CONSUME) && ITEM_REGISTRY[heldId]?.consumable) {
-        if (consumeInventoryItem(heldId, this.soundSystem)) this.cleanEquippedSlots();
+        if (consumeInventoryItem(heldId, this.soundSystem)) {
+          this.spawnCursorGhost(heldId);
+          this.cleanEquippedSlots();
+        }
         this.exitIfCellEmptied();
       } else {
         this.updateDropHold(dt, state.inventory.findIndex((s) => s?.itemId === heldId), heldId);
@@ -943,6 +1013,7 @@ export class InventoryOverlay {
       // than whichever stack of the same item happens to come first. Every effect lives in
       // `consumeInventoryItem`, shared with the slot bar's consume press.
       if (consumeInventoryItem(slot.itemId, this.soundSystem, slotIndex)) {
+        this.spawnCursorGhost(slot.itemId, slotIndex);
         this.cleanEquippedSlots();
       }
       this.exitIfCellEmptied();
@@ -997,17 +1068,18 @@ export class InventoryOverlay {
   }
 
   /**
-   * Scrolls the grid window so the cell holding `itemId` is visible, and touches nothing else —
-   * not `cursorRow`/`cursorCol`, not `region`, not `slotCursor`. Unequipping sends the item to the
-   * back of the grid, which is usually below the window; without this the player sees no sign of
-   * where it went, and moving the cursor there instead would silently abandon the slot they are
-   * still looking at.
+   * Moves the cursor onto the grid cell holding `itemId` and scrolls the window to it. Unequipping
+   * sends the item to the back of the grid, usually below the window, so the cursor follows it to
+   * show where it landed. Left alone when a filter hides the item.
    */
-  private scrollGridToItem(itemId: string) {
+  private moveGridCursorToItem(itemId: string) {
     const cells = this.gridCells(gameStore.getState());
     const cellIndex = cells.findIndex((c) => c.slot?.itemId === itemId);
     if (cellIndex === -1) return;
     const row = Math.floor(cellIndex / GRID_COLS);
+    this.region = CursorRegion.GRID;
+    this.cursorRow = row;
+    this.cursorCol = cellIndex % GRID_COLS;
     const totalRows = this.getTotalRows();
     const maxOffset = Math.max(0, totalRows - VISIBLE_ROWS);
     if (row >= this.scrollOffset + VISIBLE_ROWS) {
@@ -1025,7 +1097,7 @@ export class InventoryOverlay {
     else gameStore.getState().unequipSlot(this.slotCursor);
     // Back of the grid, for the same reason as gear — see `unequipHighlightedGear`.
     gameStore.getState().moveItemToEnd(itemId);
-    this.scrollGridToItem(itemId);
+    this.moveGridCursorToItem(itemId);
     this.soundSystem.play(InventoryOverlay.UNEQUIP_SOUND);
     debugRuntime.log(`[DEBUG] inventory unequip slot:${this.slotCursor}`);
   }
@@ -1057,8 +1129,8 @@ export class InventoryOverlay {
   }
 
   /**
-   * DEFAULT: the one cursor walks the grid and the two slot rows beneath it, `D` commits to
-   * whatever it is on, and `W` sorts.
+   * DEFAULT: the one cursor walks the grid and the slots and button around it, `D` commits to
+   * whatever it is on, and `W` consumes it.
    */
   private updateGrid() {
     // Before the keys are read: whatever emptied the cell under the cursor last frame doesn't have
@@ -1067,6 +1139,7 @@ export class InventoryOverlay {
     const prevRegion = this.region;
     const prevCol = this.regionCol();
     const prevRow = this.cursorRow;
+    const prevButton = this.buttonCursor;
     const totalRows = this.getTotalRows();
 
     /*
@@ -1078,17 +1151,24 @@ export class InventoryOverlay {
     if (this.input.justPressed(Action.DOWN)) this.stepRegion(1, totalRows);
 
     const cols = this.regionCols();
-    // In the grid a step is one *occupied* cell, not one column — see stepGridCell. The armor
-    // column sits to the grid's right, so RIGHT off a row's last item enters it and LEFT leaves it.
-    // The weapon bar still wraps by column, because every one of its slots is always selectable.
+    // In the grid a step is one *occupied* cell in the row, not one column — see stepGridCellInRow.
+    // Off a row's last item RIGHT enters the armor column on the grid's right, and off its first
+    // item LEFT reaches the sort button on its left; each steps back the other way. The weapon bar
+    // still wraps by column, because every one of its slots is always selectable.
     if (this.input.justPressed(Action.LEFT)) {
-      if (this.region === CursorRegion.GRID) this.stepGridCell(-1);
-      else if (this.region === CursorRegion.ARMOR) this.leaveArmorToGrid();
-      else this.setRegionCol((this.regionCol() - 1 + cols) % cols);
+      if (this.region === CursorRegion.GRID) {
+        if (!this.stepGridCellInRow(-1)) this.enterButtonsFromGrid();
+      } else if (this.region === CursorRegion.ARMOR) {
+        this.leaveArmorToGrid();
+      } else if (this.region === CursorRegion.SLOT_BAR) {
+        this.setRegionCol((this.regionCol() - 1 + cols) % cols);
+      }
     }
     if (this.input.justPressed(Action.RIGHT)) {
       if (this.region === CursorRegion.GRID) {
-        if (!this.stepGridCellRightInRow()) this.enterArmorFromGrid();
+        if (!this.stepGridCellInRow(1)) this.enterArmorFromGrid();
+      } else if (this.region === CursorRegion.BUTTONS) {
+        this.leaveButtonsToGrid();
       } else if (this.region === CursorRegion.SLOT_BAR) {
         this.setRegionCol((this.regionCol() + 1) % cols);
       }
@@ -1098,7 +1178,10 @@ export class InventoryOverlay {
       // Keep the cursor off void cells past the last drawn one — snap back to it. Bounded by the
       // drawn count rather than raw capacity, since equipping shrinks the grid.
       const cellCount = this.gridCells(gameStore.getState()).length;
-      if (this.cursorCellIndex() >= cellCount) {
+      // A filter can leave the grid with no cells at all (the last matching item consumed), and
+      // then there is nowhere in it to stand — so the cursor goes back to the button column.
+      if (cellCount === 0) this.region = CursorRegion.BUTTONS;
+      else if (this.cursorCellIndex() >= cellCount) {
         const lastIdx = cellCount - 1;
         this.cursorRow = Math.floor(lastIdx / GRID_COLS);
         this.cursorCol = lastIdx % GRID_COLS;
@@ -1111,14 +1194,20 @@ export class InventoryOverlay {
       }
     }
 
-    const moved = this.region !== prevRegion || this.regionCol() !== prevCol || this.cursorRow !== prevRow;
+    const moved = this.region !== prevRegion || this.regionCol() !== prevCol || this.cursorRow !== prevRow
+      || this.buttonCursor !== prevButton;
     if (debugRuntime.overlayEnabled && moved) this.logCursors();
 
-    if (this.input.justPressed(Action.CONSUME)) {
-      this.confirmSortInventory();
-      // The prompt now owns the keys, so nothing below should read this frame's presses.
-      this.render();
-      return;
+    if (this.input.justPressed(Action.CONSUME)) this.consumeHighlighted();
+
+    if (this.region === CursorRegion.BUTTONS && this.input.justPressed(Action.ATTACK)) {
+      if (this.buttonCursor === SORT_BUTTON_INDEX) {
+        // The sort confirmation now owns the keys, so nothing below should read this frame's presses.
+        this.confirmSortInventory();
+        this.render();
+        return;
+      }
+      this.toggleFilter(this.buttonCursor);
     }
 
     /*
@@ -1164,6 +1253,10 @@ export class InventoryOverlay {
         case CursorRegion.SLOT_BAR:
           this.enterGrid(totalRows - 1, -1);
           return;
+        // The button column is walked button by button and stops at both ends.
+        case CursorRegion.BUTTONS:
+          this.buttonCursor = Math.max(0, this.buttonCursor - 1);
+          return;
       }
     }
     switch (this.region) {
@@ -1183,19 +1276,102 @@ export class InventoryOverlay {
       case CursorRegion.SLOT_BAR:
         this.enterGrid(0, 1);
         return;
+      case CursorRegion.BUTTONS:
+        this.buttonCursor = Math.min(INVENTORY_BUTTONS.length - 1, this.buttonCursor + 1);
+        return;
     }
   }
 
   /**
-   * RIGHT within the grid: the next occupied cell in the cursor's own row. Returns false when
-   * there is none, which is the signal to cross into the armor column.
+   * LEFT/RIGHT within the grid: the next occupied cell in `dir`'s direction in the cursor's own
+   * row. Returns false when there is none, which is the signal to cross out of the grid — into the
+   * armor column on the right, or the sort button on the left.
    */
-  private stepGridCellRightInRow(): boolean {
-    const next = this.occupiedCellIndices().find((i) =>
-      Math.floor(i / GRID_COLS) === this.cursorRow && i % GRID_COLS > this.cursorCol);
+  private stepGridCellInRow(dir: 1 | -1): boolean {
+    const cols = this.occupiedCellIndices()
+      .filter((i) => Math.floor(i / GRID_COLS) === this.cursorRow)
+      .map((i) => i % GRID_COLS);
+    const next = dir > 0
+      ? cols.find((c) => c > this.cursorCol)
+      : cols.reverse().find((c) => c < this.cursorCol);
     if (next === undefined) return false;
-    this.cursorCol = next % GRID_COLS;
+    this.cursorCol = next;
     return true;
+  }
+
+  /**
+   * LEFT off a row's first item: into the button column, on the button with the same index as the
+   * cursor's on-screen row — the same straight-across mapping as the armor column on the right.
+   */
+  private enterButtonsFromGrid() {
+    const visibleRow = this.cursorRow - this.scrollOffset;
+    this.region = CursorRegion.BUTTONS;
+    this.buttonCursor = Math.max(0, Math.min(INVENTORY_BUTTONS.length - 1, visibleRow));
+  }
+
+  /**
+   * RIGHT off a button: back to the grid row with the same on-screen index, on that row's leftmost
+   * item. An empty row searches downward, then upward, for one with items; a grid with none at all
+   * (everything filtered out) keeps the cursor on the button.
+   */
+  private leaveButtonsToGrid() {
+    const fromRow = Math.min(this.scrollOffset + this.buttonCursor, this.getTotalRows() - 1);
+    let row = this.findRowWithItems(fromRow, 1);
+    if (row === -1) row = this.findRowWithItems(fromRow, -1);
+    if (row === -1) return;
+    this.region = CursorRegion.GRID;
+    this.cursorRow = row;
+    this.cursorCol = this.nearestOccupiedCol(row, 0);
+  }
+
+  /**
+   * Presses a filter button in or lets it back out. The grid's scroll goes back to the top, since
+   * the cells it was scrolled to are no longer the ones drawn.
+   */
+  private toggleFilter(index: number) {
+    if (this.activeFilters.has(index)) this.activeFilters.delete(index);
+    else this.activeFilters.add(index);
+    this.scrollOffset = 0;
+    this.soundSystem.play(PAGE_SCROLL_SOUND);
+    debugRuntime.log(`[DEBUG] inventory filter: ${INVENTORY_BUTTONS[index].label} ${this.activeFilters.has(index) ? 'on' : 'off'}`);
+  }
+
+  /** What confirm does on the highlighted button, for the hint strip. */
+  private buttonActionLabel(): string {
+    if (this.buttonCursor === SORT_BUTTON_INDEX) return 'Sort';
+    return this.activeFilters.has(this.buttonCursor) ? 'Unfilter' : 'Filter';
+  }
+
+  /**
+   * `W` in DEFAULT: consumes the item under the cursor, wherever it is, if it is consumable — the
+   * same effect as ITEM_ACTION's Consume, without the two-step. A grid cell passes its store index,
+   * so the highlighted stack is the one that drains.
+   */
+  private consumeHighlighted() {
+    const state = gameStore.getState();
+    const itemId = this.highlightedItemId(state);
+    if (!itemId || !ITEM_REGISTRY[itemId]?.consumable) return;
+    const storeIndex = this.region === CursorRegion.GRID
+      ? this.gridCells(state)[this.cursorCellIndex()]?.storeIndex
+      : undefined;
+    if (consumeInventoryItem(itemId, this.soundSystem, storeIndex)) {
+      this.spawnCursorGhost(itemId, storeIndex);
+      this.cleanEquippedSlots();
+    }
+  }
+
+  /**
+   * Floats a consumed item's silhouette out of the cell the cursor is on — see `ConsumeGhost`. A
+   * grid cell is keyed by store index (the cell a consumed-out stack leaves behind keeps it), a
+   * weapon or off-hand slot by its index on the HUD bar, which draws it.
+   */
+  private spawnCursorGhost(itemId: string, storeIndex?: number) {
+    switch (this.region) {
+      case CursorRegion.GRID: if (storeIndex !== undefined) spawnConsumeGhost(`grid:${storeIndex}`, itemId); return;
+      case CursorRegion.SLOT_BAR: spawnConsumeGhost(`bar:${this.slotCursor}`, itemId); return;
+      case CursorRegion.ARMOR: spawnConsumeGhost(`armor:${this.armorCursor}`, itemId); return;
+      case CursorRegion.BUTTONS: return;
+    }
   }
 
   /**
@@ -1343,6 +1519,8 @@ export class InventoryOverlay {
         console.log(`[DEBUG] inventory equip: ${this.pendingItemId} → slot:${after.activeSlotIndex} (slots:[${after.equippedSlots.map((s) => s ?? '-').join(',')}])`);
       }
     }
+    // The cursor follows the item to the slot it just landed in.
+    this.region = this.slotRow === SlotRow.ARMOR ? CursorRegion.ARMOR : CursorRegion.SLOT_BAR;
     this.exitToDefault();
   }
 
@@ -1396,7 +1574,9 @@ export class InventoryOverlay {
     const highlighted = this.highlightedItemId(state) ?? 'empty';
     const where = this.region === CursorRegion.GRID
       ? `grid:${this.cursorCellIndex()}/${this.gridCells(state).length - 1}`
-      : `${this.region}:${this.regionCol()}`;
+      : this.region === CursorRegion.BUTTONS
+        ? `button:${INVENTORY_BUTTONS[this.buttonCursor].label}${this.activeFilters.has(this.buttonCursor) ? '(on)' : ''}`
+        : `${this.region}:${this.regionCol()}`;
     console.log(`[DEBUG] inventory cursor: tab:${this.tab} mode:${this.mode} highlighted:${highlighted} ${where}`);
   }
 
@@ -1551,6 +1731,7 @@ export class InventoryOverlay {
 
     this.hideItemTooltip();
     this.actionPopup.hide();
+    this.hideEquipPreview();
     this.syncTabScroll();
     this.syncPaneScroll();
   }
@@ -1571,6 +1752,7 @@ export class InventoryOverlay {
 
     this.hideItemTooltip();
     this.actionPopup.hide();
+    this.hideEquipPreview();
     this.syncTabScroll();
   }
 
@@ -1612,6 +1794,7 @@ export class InventoryOverlay {
         <div class="inv-frame inv-frame--gear">
           ${this.armorRowHtml(state)}
         </div>
+        ${this.buttonColumnHtml()}
       </div>
     `;
 
@@ -1656,7 +1839,8 @@ export class InventoryOverlay {
           html += voidCellHtml();
           continue;
         }
-        const isCursor = this.region === CursorRegion.GRID
+        // SLOT_SELECT moves the highlight to the destination slot, so the source cell lets go of it.
+        const isCursor = this.mode !== InventoryMode.SLOT_SELECT && this.region === CursorRegion.GRID
           && row === this.cursorRow && col === this.cursorCol;
         const ring = isCursor && this.mode === InventoryMode.ITEM_ACTION ? this.hold.ringHtml() : '';
         // Only the cursor's own row can be dimmed by column, so an off-cursor row is dimmed
@@ -1667,7 +1851,7 @@ export class InventoryOverlay {
           // Free room the cursor deliberately can't reach — still drawn, so the player can see the
           // space they have. See the block above `occupiedCellIndices`.
           className: cells[idx].slot ? (ring ? HOLDING_CELL_CLASS : '') : 'inv-cell--inactive',
-          overlay: ring,
+          overlay: ring + consumeGhostHtml(`grid:${cells[idx].storeIndex}`),
         });
       }
     }
@@ -1694,6 +1878,23 @@ export class InventoryOverlay {
   }
 
   /**
+   * The button column, left of the grid frame: one key cap (the tab strip's Q/E look) per
+   * INVENTORY_BUTTONS entry, holding its icon. Lit when the cursor is on it, pressed in while its
+   * filter is on, and dimmed with everything else in the action modes.
+   */
+  private buttonColumnHtml(): string {
+    const buttons = INVENTORY_BUTTONS.map(({ icon }, i) => {
+      const cls = ['ui-keycap ui-keycap--static inv-side-button',
+        this.mode === InventoryMode.DEFAULT && this.region === CursorRegion.BUTTONS && this.buttonCursor === i ? 'cursor' : '',
+        this.activeFilters.has(i) ? 'inv-side-button--on' : '',
+        this.mode !== InventoryMode.DEFAULT ? 'dimmed' : '',
+      ].filter(Boolean).join(' ');
+      return `<div class="${cls}">${slotSilhouetteHtml(icon)}</div>`;
+    }).join('');
+    return `<div class="inv-button-column">${buttons}</div>`;
+  }
+
+  /**
    * The headgear, vest, boot, and backpack slots. Highlighted only when the cursor is actually on
    * one, or when it is a pending gear equip's destination — see `isDimmed`.
    */
@@ -1706,7 +1907,10 @@ export class InventoryOverlay {
       const inner = def
         ? slotIconHtml(def) + slotRarityHtml(def)
         : slotSilhouetteHtml(silhouette);
-      html += `<div class="${this.slotEntryClass(CursorRegion.ARMOR, i, 'gear-slot')}">${inner}${this.slotHoldRing(CursorRegion.ARMOR, i)}</div>`;
+      const isDestination = this.mode === InventoryMode.SLOT_SELECT
+        && this.slotRow === SlotRow.ARMOR && i === this.armorCursor;
+      const marks = isDestination ? cornerMarksHtml() : '';
+      html += `<div class="${this.slotEntryClass(CursorRegion.ARMOR, i, 'gear-slot')}">${inner}${this.slotHoldRing(CursorRegion.ARMOR, i)}${marks}${consumeGhostHtml(`armor:${i}`)}</div>`;
     });
     return html + '</div>';
   }
@@ -1743,7 +1947,8 @@ export class InventoryOverlay {
       ? this.slotRow !== SlotRow.ARMOR
       : this.region === CursorRegion.SLOT_BAR;
     if (onWeaponBar) return this.slotBarHud?.getSlotElement(this.slotCursor) ?? null;
-    return this.overlay.querySelector('.cursor') as HTMLElement | null;
+    const selector = this.mode === InventoryMode.SLOT_SELECT ? '.destination' : '.cursor';
+    return this.overlay.querySelector(selector) as HTMLElement | null;
   }
 
   /** The drop-hold ring for a player-section slot, when it is the one the popup belongs to. */
@@ -1788,7 +1993,9 @@ export class InventoryOverlay {
     // A grid or armor cell carries `.cursor` inside this overlay; a weapon slot is a cell on the
     // live `SlotBarHUD` instead — see `cursorAnchorElement`.
     const cell = this.cursorAnchorElement();
+    if (this.mode !== InventoryMode.SLOT_SELECT) this.hideEquipPreview();
     if (!cell) {
+      this.hideEquipPreview();
       this.hideItemTooltip();
       this.actionPopup.hide();
       return;
@@ -1815,12 +2022,41 @@ export class InventoryOverlay {
       this.actionPopup.show(anchor, this.actionPopupHtml(state), { prefer: popupSide, avoid: infoSide });
     } else {
       this.hideItemTooltip();
-      this.actionPopup.show(anchor, this.actionPopupHtml(state));
+      const popupSide = this.actionPopup.show(anchor, this.actionPopupHtml(state));
+      if (this.mode === InventoryMode.SLOT_SELECT) this.showEquipPreview(anchor, popupSide);
     }
   }
 
   private hideItemTooltip() {
     this.itemTooltip.hide();
+  }
+
+  /** Floats the pending item over the destination's top corner opposite `popupSide`. */
+  private showEquipPreview(anchor: DOMRect, popupSide: TooltipPlacement) {
+    const def = this.pendingItemId ? ITEM_REGISTRY[this.pendingItemId] : undefined;
+    if (!def) {
+      this.hideEquipPreview();
+      return;
+    }
+    if (this.equipPreviewItemId !== this.pendingItemId) {
+      this.equipPreviewItemId = this.pendingItemId;
+      this.equipPreview.innerHTML = spriteIconHtml(def.sprite || '');
+    }
+    const size = anchor.width * EQUIP_PREVIEW_SCALE;
+    // Overlaps the corner by a quarter of its size, so it reads as attached to the cell.
+    const overlap = size / 4 - uiPxValue(EQUIP_PREVIEW_NUDGE_U);
+    const left = popupSide === TooltipPlacement.LEFT
+      ? anchor.right - overlap
+      : anchor.left - size + overlap;
+    this.equipPreview.style.display = 'block';
+    this.equipPreview.style.width = `${Math.round(size)}px`;
+    this.equipPreview.style.height = `${Math.round(size)}px`;
+    this.equipPreview.style.left = `${Math.round(left)}px`;
+    this.equipPreview.style.top = `${Math.round(anchor.top - size + overlap)}px`;
+  }
+
+  private hideEquipPreview() {
+    this.equipPreview.style.display = 'none';
   }
 
   /**
@@ -1863,6 +2099,18 @@ export class InventoryOverlay {
   private injectStyles() {
     const style = document.createElement('style');
     style.textContent = `
+      .inv-equip-preview {
+        position: fixed;
+        z-index: ${UILayer.MENU_TOOLTIP};
+        pointer-events: none;
+        image-rendering: pixelated;
+        /* A hard one-art-pixel outline around the sprite's silhouette, so it reads over any cell. */
+        filter:
+          drop-shadow(${artPx(1)} 0 0 var(--ui-text-secondary))
+          drop-shadow(${artPx(-1)} 0 0 var(--ui-text-secondary))
+          drop-shadow(0 ${artPx(1)} 0 var(--ui-text-secondary))
+          drop-shadow(0 ${artPx(-1)} 0 var(--ui-text-secondary));
+      }
       #inventory-overlay {
         position: fixed;
         inset: 0;
@@ -1935,6 +2183,47 @@ ${bunkerBevelCss('.inv-frame', {
         left: calc(100% + ${uiPx(FRAME_SPLIT_GAP_U)});
         width: ${uiPx(GEAR_WIDTH_U)};
         height: ${uiPx(GEAR_HEIGHT_U)};
+      }
+      /*
+       * No frame of its own: the column sits the same gap off the grid frame's left edge as the gear
+       * box does off its right, its first button level with the grid's top row — the frame's padding
+       * and chrome, plus the grid recess's own chrome.
+       */
+      .inv-button-column {
+        position: absolute;
+        right: calc(100% + ${uiPx(FRAME_SPLIT_GAP_U)});
+        top: calc(${uiPx(SECTION_GAP_U + GRID_PANEL_CHROME_U)} + ${artPx(FRAME_CHROME_ART)});
+        display: flex;
+        flex-direction: column;
+        gap: ${uiPx(CELL_GAP_U)};
+      }
+      .ui-keycap.inv-side-button {
+        width: ${uiPx(SIDE_BUTTON_U)};
+        height: ${uiPx(SIDE_BUTTON_U)};
+      }
+      /*
+       * A filter that is on reads as pressed in: the lit top edge goes dark and the face sinks to the
+       * recess shade, with the icon nudged down an art pixel. A brass frame says "on" at a glance.
+       */
+      .ui-keycap.inv-side-button--on {
+        --bv-frame-top: var(--ui-metal-shade);
+        --bv-frame: var(--ui-brass);
+        --bv-frame-shade: var(--ui-brass-light);
+        --bv-face: var(--ui-panel-dark);
+        --bv-face-shade: var(--ui-panel-dark-shade);
+      }
+      .inv-side-button--on .slot-cell__silhouette {
+        transform: translateY(${artPx(1)});
+      }
+      /* Lit like a slot under the cursor — the same bone outline and frame. */
+      .ui-keycap.inv-side-button.cursor {
+        --bv-outline: var(--ui-text);
+        --bv-frame-top: var(--ui-corner-mark);
+        --bv-frame: var(--ui-corner-mark);
+        --bv-frame-shade: var(--ui-text-dim);
+      }
+      .inv-side-button.cursor .slot-cell__silhouette {
+        filter: brightness(1.35);
       }
       /* A single-frame tab: one box, sized off its width — see SHORT_FRAME_HEIGHT_U. */
       .inv-frame--short {

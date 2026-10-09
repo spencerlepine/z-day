@@ -619,6 +619,14 @@ export function menuEntryHtml(opts: MenuEntryOptions): string {
 }
 
 /**
+ * The same cursor brackets as `.ui-corner-marks`, as a child element, for a host whose own
+ * `::before` is already taken (a bevelled `.slot-cell`). Always visible: render it only when lit.
+ */
+export function cornerMarksHtml(): string {
+  return '<span class="ui-corner-marks__frame"></span>';
+}
+
+/**
  * Injects the shared stylesheet used by every menu screen and HUD element: the tokens and each
  * component's *structure* (size, layout, type). Its chrome — frames, plates, every state's look — is
  * BunkerStyles.ts, injected after this. Screens call `injectBunkerStyles()`, which calls this; extra
@@ -861,10 +869,13 @@ ${themeVariablesCss()}
      * positive tucks it inside (a tab flush against its neighbours, where an outside frame
      * would collide with them). --corner-arm is the length of each bracket arm.
      */
-    .ui-corner-marks::before {
+    .ui-corner-marks::before,
+    .ui-corner-marks__frame {
       content: "";
       position: absolute;
       pointer-events: none;
+    }
+    .ui-corner-marks::before {
       opacity: 0;
       transition: opacity 80ms linear;
     }

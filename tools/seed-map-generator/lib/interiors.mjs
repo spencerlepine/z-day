@@ -79,7 +79,7 @@ export function attachBuildingInteriors(interactables, structureLayer, width, he
     const destId = childMapId(mapId, specs.length);
     interactables.push({
       id: `${mapId}_${String(idCounter[0]++).padStart(3, '0')}`,
-      type: CONFIG.interiors.doorType,
+      type: createRng(rngSeed ^ hashString(destId) ^ CONFIG.interiors.boardedDoorSeedSalt)() < CONFIG.interiors.boardedDoorChance ? CONFIG.interiors.boardedDoorType : CONFIG.interiors.doorType,
       x: cell.x,
       y: cell.y,
       destination: destId,
@@ -997,7 +997,7 @@ export function generateInteriorRoom(spec, budget) {
       console.log(`  ${spec.id}: ${level.def.link} -> ${level.destId} (${level.def.template ?? level.def.kind})`);
     }
   };
-  const furnitureSheets = placeFurniture(objectLayer, baseLayer, structureLayer, width, height, authored?.furniture ?? [], passages, spec.id);
+  const furnitureSheets = placeFurniture(objectLayer, baseLayer, structureLayer, width, height, authored?.furniture ?? [], passages, spec.id, interactables);
   // A house's per-zone floors and furniture (`spec.house.zones` / `zoneGrid`), before anything is skinned.
   if (house) {
     const ctx = { spec, house, width, height, baseLayer, overlayLayer, decorLayer, objectLayer, structureLayer, passages, linkCells, interactables };
@@ -1232,15 +1232,28 @@ function objectSheet(name) {
 
 /**
  * An authored room's furniture (`spec.authored.furniture`: `{ sheet, object, x, y }`, the object's
- * top-left cell). Each piece goes on the objects layer whole or not at all: every cell must be open
+ * top-left cell; or `{ container, sprites, x, y }`, a lootable container of that `InteractableType`
+ * on that cell, drawn from the `sprites` frames, which is added to `interactables` instead). Each piece goes on the objects layer whole or not at all: every cell must be open
  * floor, off every passage and off another piece — a piece that does not fit is skipped with a
  * warning rather than half-drawn. Its cells then join `passages`, so no container lands on it.
  * Returns the sheets drawn from, for the room's `tilesets`.
  */
-function placeFurniture(objectLayer, baseLayer, structureLayer, width, height, furniture, passages, mapId) {
+function placeFurniture(objectLayer, baseLayer, structureLayer, width, height, furniture, passages, mapId, interactables) {
   const sheets = new Set();
+  let serial = 1;
   const blocked = new Set(passages);
   for (const piece of furniture) {
+    if (piece.container) {
+      const i = piece.y * width + piece.x;
+      if (baseLayer[i] === 0 || structureLayer[i] !== 0 || objectLayer[i] !== 0 || blocked.has(i)) {
+        console.warn(`  ${mapId}: WARNING container "${piece.container}" does not fit at (${piece.x},${piece.y}) — skipped`);
+        continue;
+      }
+      interactables.push({ id: `${mapId}_fixed_${String(serial++).padStart(3, '0')}`, type: piece.container, x: piece.x, y: piece.y, sprites: piece.sprites });
+      passages.push(i);
+      blocked.add(i);
+      continue;
+    }
     const sheet = objectSheet(piece.sheet);
     const cells = sheet.cellsOf.get(piece.object);
     if (!cells) throw new Error(`${mapId}: furniture "${piece.object}" is not an object in ${piece.sheet}.json`);

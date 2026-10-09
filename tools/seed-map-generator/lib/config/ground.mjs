@@ -169,7 +169,11 @@ export const border = {
       // into the trees either side — the first of these that leaves the border shut, since a cut
       // through the lattice can leave a crown pocket running alongside it. Overlapping a tree is
       // harmless; the player only ever touches the part they can stand in.
-      trigger: { inset: 2, depth: 2, flank: [0, 1, 2, 3] },
+      // `inset` is the least; each trigger stands as far out as `far` tiles at most, where the ground still reaches
+      // a view (and `slack`) beyond it, the corridor is dry and the border stays shut — so a player walks the trail
+      // as far toward the next chunk as the map's ground allows — and a player coming in lands `landing` tiles
+      // short of that chunk's trigger, so the two ends of a link are as close as they can be.
+      trigger: { inset: 2, far: 12, landing: 2, slack: 1, depth: 2, flank: [0, 1, 2, 3] },
       // Tiles inside the playable edge, on the trail, that a player coming in lands on.
       arrival: 2,
       // Lanes of the corridor kept clear, from its first: the trail's and a strip beside it — the gap's
@@ -179,6 +183,38 @@ export const border = {
       // and west — see `openingAt`), from `inward` tiles inside the playable
       // edge out to the end of the ground (never over water): a rutted dirt road, gravel in a desert.
       path: { width: 3, inward: 7, material: Material.DIRT_ROAD, desertMaterial: Material.GRAVEL },
+      // What a link is (`linkStyle`, hashed from the two chunks, so both ends match; a chunk's own `ground.trail`
+      // makes it a trail): a `trail` laid in one of `styles`, a plain `gap` — the corridor and its trigger on the
+      // ground as it is — or a `ledge` (`ledge`, lib/link-ledge.mjs), its other end a gap.
+      kinds: { trail: 1, gap: 1, ledge: 1 },
+      // A trail's material. `curve`: a trail that wanders (`lead`, `link`); the others run straight.
+      salt: 7300,
+      styles: [
+        { name: 'dirt', material: Material.DIRT_ROAD, curve: true, weight: 2 },
+        { name: 'gravel', material: Material.GRAVEL_PATH, curve: true, weight: 3 },
+        { name: 'road', material: Material.PAVED_ROAD, curve: false, weight: 3 },
+        { name: 'rail', material: Material.RAIL_ROAD, curve: false, weight: 2 },
+      ],
+      // The trail carried on inside the ring past `path.inward` (`planLeadIn`): `length` tiles, and for a curving
+      // style a sine of `amplitude` tiles either side and `period` tiles long, eased in over `ramp` tiles.
+      lead: { salt: 7400, length: { min: 10, max: 22 }, amplitude: { min: 2, max: 4.5 }, period: { min: 14, max: 24 }, ramp: 5 },
+      // The link's path across the gap on the world map (lib/world-links.mjs): a curving style bows out of each trail
+      // end by `reach` tiles (at most, at least) and sways `wander` tiles on `bends` waves.
+      link: { salt: 7500, reach: { min: 3, max: 16 }, wander: 2.5, bends: 1.5 },
+      // A ledge link's plateau (`placePlateaus`'s `pin`, keys as `CONFIG.plateaus.areas`): one or two levels, no hole
+      // or cliff, at the ring's edge facing the neighbour, its stair climbing away from the edge. Its trigger is a 2x2
+      // across the top's outer end; a player coming in lands `landing` tiles clear of it, on the top.
+      ledge: {
+        salt: 7600,
+        landing: 2,
+        plateau: {
+          count: { min: 1, max: 1 },
+          size: { w: { min: 10, max: 14 }, h: { min: 9, max: 12 } }, parts: { min: 1, max: 1 }, cutChance: 0.4,
+          levels: { 1: 3, 2: 1 }, holeChance: 0, holeDepth: { 1: 1 },
+          // Grass only: the band's ground (`planBorderGround`) runs right up to it.
+          stairs: { length: { min: 2, max: 3 } }, stairStyle: { dirt: 2, log: 1, stone: 1 }, overgrownChance: 0.4,
+        },
+      },
       // The flanks' dressing (`dressOpenings`): trees and bushes on every free cell within `reach`
       // tiles of a corridor, so the cut reads `width` wide however many lattice clusters it took out.
       dressing: { reach: 4 },

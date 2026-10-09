@@ -3,6 +3,9 @@
 import { Material } from '../tiles.mjs';
 import { ContainerSite, ContainerType } from '../vocabulary.mjs';
 
+// The red emergency kit, the lootable container's own frames (the `loot-containers` atlas).
+const EMERGENCY_KIT_SPRITES = { intact: 'emergency-kit-closed-south', damaged: 'emergency-kit-open-south' };
+
 // ───────────────────────────────────────────────────────────────────────────
 // BOSSES — authored placements, keyed by chunk index (0-based; chunk 0 is `001_overworld`).
 //
@@ -146,14 +149,15 @@ export const bunkerTemplates = {
     // lantern between them, the water and the kits by the walls, the radio in the corner; the
     // south-west corner is left for the supplies.
     furniture: [
-      { sheet: 'cellar-props', object: 'emergency-kit', x: 1, y: 1 },
+      { container: ContainerType.FIRST_AID_KIT, sprites: EMERGENCY_KIT_SPRITES, x: 1, y: 1 },
       { sheet: 'cellar-props', object: 'bench-horizontal', x: 3, y: 1 },
       { sheet: 'cellar-props', object: 'water-jug-crate-horizontal', x: 5, y: 1 },
       { sheet: 'cellar-props', object: 'bench-vertical', x: 1, y: 3 },
       { sheet: 'cellar-props', object: 'bench-vertical', x: 6, y: 3 },
       { sheet: 'cellar-props', object: 'battery-lantern', x: 3, y: 4 },
       { sheet: 'cellar-props', object: 'water-jugs', x: 6, y: 5 },
-      { sheet: 'cellar-props', object: 'emergency-kit-stack-horizontal', x: 4, y: 6 },
+      { sheet: 'cellar-props', object: 'emergency-kit-tote', x: 4, y: 6 },
+      { container: ContainerType.FIRST_AID_KIT, sprites: EMERGENCY_KIT_SPRITES, x: 5, y: 6 },
       { sheet: 'cellar-props', object: 'weather-radio-crate', x: 6, y: 6 },
     ],
     // Loot tier: a few supply boxes, mostly cardboard.
@@ -200,7 +204,7 @@ export const bunkerTemplates = {
   // wooden doors (mine-camp-props / mine-workings-props). The lamp room: the lamp rack and the brass check-tag board with
   // every night-shift tag still hanging, the pine lockers, a triple bunk, lunch pails and the first-aid box.
   'mine-lamp-room': {
-    material: 'shored-earth', width: 9, height: 8, northDepth: 0, exitType: 'wooden_door', floorSet: 'mines-room',
+    material: 'shored-earth', width: 9, height: 8, northDepth: 0, exitType: 'door', floorSet: 'mines-room',
     lore: [{ decor: 'hard_hat_hooks', x: 4 }, { decor: 'sign_out_board', x: 6 }],
     furniture: [
       { sheet: 'mine-camp-props', object: 'mine-lamp-rack-horizontal', x: 4, y: 1 },
@@ -215,7 +219,7 @@ export const bunkerTemplates = {
   // Amos Rook's office underground: his ransacked desk under the survey map, the shift board, the plan table with the
   // Motherlode circled, the payroll safe (blown) and the cold stove.
   'mine-foreman-office': {
-    material: 'shored-earth', width: 9, height: 8, northDepth: 0, exitType: 'wooden_door', floorSet: 'mines-room',
+    material: 'shored-earth', width: 9, height: 8, northDepth: 0, exitType: 'door', floorSet: 'mines-room',
     lore: [{ decor: 'wall_map', x: 5 }, { decor: 'tally_marks', x: 7 }],
     furniture: [
       { sheet: 'mine-camp-props', object: 'mine-foreman-desk-ransacked-horizontal', x: 4, y: 1 },
@@ -229,7 +233,7 @@ export const bunkerTemplates = {
   // Rook's powder magazine under the hill (`networks['mines-galleries'].rooms`): dynamite crate stacks and kegs on the
   // magazine shelves (one looted), the plunger detonator and its wire, the cap tins, the DANGER sign by the door.
   'mines-magazine-room': {
-    material: 'mine-rock', width: 9, height: 8, northDepth: 0, exitType: 'wooden_door', floorSet: 'mines-room',
+    material: 'mine-rock', width: 9, height: 8, northDepth: 0, exitType: 'door', floorSet: 'mines-room',
     lore: [{ decor: 'mine_warning_sign', x: 4 }, { decor: 'warning_signs', x: 7 }],
     furniture: [
       { sheet: 'mine-blasting-props', object: 'mine-powder-magazine-shelf-horizontal', x: 5, y: 1 },
@@ -243,7 +247,7 @@ export const bunkerTemplates = {
   },
   // The ore workings' hoist room: the hoist drum and the chain hoist, a windlass over the old winze, the beam pump.
   'mine-hoist-room': {
-    material: 'mine-rock', width: 10, height: 8, northDepth: 0, exitType: 'wooden_door', floorSet: 'mines-room',
+    material: 'mine-rock', width: 10, height: 8, northDepth: 0, exitType: 'door', floorSet: 'mines-room',
     lore: [{ decor: 'mine_warning_sign', x: 5 }, { decor: 'lantern_hook', x: 8 }],
     furniture: [
       { sheet: 'mine-workings-props', object: 'mine-hoist-drum', x: 5, y: 1 },
@@ -257,7 +261,7 @@ export const bunkerTemplates = {
   // The mine's powder magazine (`networks.mine.rooms`), behind a wooden door off a gallery: a rock-cut room of
   // old dynamite crates, a picked-over pickaxe rack, a timber pile and the foreman's lantern.
   'mine-powder-magazine': {
-    material: 'mine-rock', width: 8, height: 8, northDepth: 0, exitType: 'wooden_door', floorSet: 'cellar',
+    material: 'mine-rock', width: 8, height: 8, northDepth: 0, exitType: 'door', floorSet: 'cellar',
     lore: [{ decor: 'mine_warning_sign', x: 5 }],
     furniture: [
       { sheet: 'mine-props', object: 'dynamite-crate', x: 5, y: 1 },
@@ -279,7 +283,7 @@ export const bunkerTemplates = {
   // The sewers' drain valve room (`networks.sewers.rooms`), behind a metal door off a tunnel: sewer brick,
   // the city's drain valves and gauges on the north wall, a wrecked sump pump, a pipe stub dripping by the door.
   'storm-drain': {
-    material: 'sewer-brick', width: 8, height: 8, northDepth: 0, exitType: 'metal_door',
+    material: 'sewer-brick', width: 8, height: 8, northDepth: 0, exitType: 'door',
     lore: [{ decor: 'pipe', x: 5 }, { decor: 'drip_pipe', x: 2 }],
     furniture: [
       { sheet: 'utility-props', object: 'gauge-panel', x: 4, y: 1 },
@@ -295,7 +299,7 @@ export const bunkerTemplates = {
   // valve station and a sluice gate wheel, a gauge panel on the east wall, the dead diesel generator in the corner
   // (`utility-props`, static: no interactable in an authored room), a crate of spare parts.
   'sewer-maintenance': {
-    material: 'sewer-brick', width: 9, height: 8, northDepth: 0, exitType: 'metal_door',
+    material: 'sewer-brick', width: 9, height: 8, northDepth: 0, exitType: 'door',
     lore: [{ decor: 'hard_hat_hooks', x: 3 }, { decor: 'breaker_panel', x: 6 }],
     furniture: [
       { sheet: 'utility-props', object: 'valve-station', x: 1, y: 1 },
@@ -388,7 +392,7 @@ export const bunkerTemplates = {
     hatchType: 'ladder_hole_dirt', floorSet: 'cellar',
     lore: [{ decor: 'scrawled_notes', x: 3 }, { decor: 'tally_marks', x: 5 }],
     furniture: [
-      { sheet: 'cellar-props', object: 'emergency-kit', x: 5, y: 1 },
+      { container: ContainerType.FIRST_AID_KIT, sprites: EMERGENCY_KIT_SPRITES, x: 5, y: 1 },
       { sheet: 'cellar-props', object: 'battery-lantern', x: 4, y: 3 },
       { sheet: 'bunker-props', object: 'sleeping-bag-vertical', x: 5, y: 3 },
       { sheet: 'cellar-props', object: 'water-jugs', x: 1, y: 5 },

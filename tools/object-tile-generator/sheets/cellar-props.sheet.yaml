@@ -26,3 +26,4 @@ objects:
   - {model: ../models/cellar-props/produce-crate-stack-horizontal.object.yaml}
   - {model: ../models/cellar-props/herb-drying-rack-horizontal.object.yaml}
   - {model: ../models/cellar-props/cider-barrel-crock-horizontal.object.yaml}
+  - {model: ../models/cellar-props/emergency-kit-tote.object.yaml}

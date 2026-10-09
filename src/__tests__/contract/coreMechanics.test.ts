@@ -175,6 +175,7 @@ describe('sleep', () => {
 
 const TOOL_DOOR = 'contract_tool_door' as InteractableType;
 const KEY_DOOR = 'contract_key_door' as InteractableType;
+const PLAIN_DOOR = 'contract_plain_door' as InteractableType;
 
 /** Two synthetic locks: a door a tool pries open with A, and one a key opens with X. */
 function registerDoors() {
@@ -186,6 +187,7 @@ function registerDoors() {
   const defs = INTERACTABLE_DEFS as Record<string, InteractableDef>;
   defs[TOOL_DOOR] = { ...base, type: TOOL_DOOR, requiresInventory: DUMMY_TOOL, interactAction: InteractAction.ATTACK };
   defs[KEY_DOOR] = { ...base, type: KEY_DOOR, requiresKey: DUMMY_KEY, interactAction: InteractAction.CONSUME };
+  defs[PLAIN_DOOR] = { ...base, type: PLAIN_DOOR, interactAction: InteractAction.AUTO_OPEN };
 }
 registerDoors();
 
@@ -228,6 +230,13 @@ describe('locked doors', () => {
     press(Button.X);
     expect(state()).toBe(MapObjectState.DAMAGED);
     expect(drained(ContractEventType.DOOR_UNLOCKED).map((e) => e.data.item_id)).toEqual([DUMMY_KEY]);
+  });
+
+  it('a plain door opens on approach, with no button pressed', () => {
+    const { doors, state } = doorHarness(PLAIN_DOOR);
+    doors.update(1 / 60);
+    expect(state()).toBe(MapObjectState.DAMAGED);
+    expect(drained(ContractEventType.DOOR_UNLOCKED)).toHaveLength(0);
   });
 
   it('shows on the tile grid as locked, then open', () => {

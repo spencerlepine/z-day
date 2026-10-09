@@ -38,6 +38,7 @@ const MILITARY_CONTAINERS = Object.fromEntries(
 // `maxInteriors` overrides `CONFIG.interiors.maxPerMap`: how many of its building doors open.
 // `buildings` (as in `areaTypes[area].structures.buildings`, `{ min, max }`) overrides its building count.
 // `containerTypes` (per `ContainerSite`, weights per `ContainerType`) adds to that site's `types` there.
+// `containers` (per `ContainerSite`, as `areaTypes[area].containers`) keys a factor on that site's `chance` over the area type's.
 // `rail: true` runs a railway across the chunk (`CONFIG.rail`, lib/rail.mjs).
 // `landmarks` (sheet names) are placed first, one each, before `art` rolls the rest (`placeBuildings`): a one-off building.
 // A landmark may be `{ sheet, models }`, its own model weights over the sheet's (the mines' headframe, its magazine).
@@ -52,8 +53,9 @@ const MILITARY_CONTAINERS = Object.fromEntries(
 // `spawn` ({ maxEnemies?, tier? }, `MapSpawnOverride` in MapSystem.ts) bends the chunk's waves off its `difficulty`:
 // a bigger crowd, or a few enemies from a harder tier. Also on a bunker template or level def; never inherited.
 export const rooms = [
-  // The start: a forest with a cabin and a pen, its groves the first thing the player walks round.
-  { name: 'Outskirts West', difficulty: 'moderate', region: Region.FOREST, area: AreaType.FOREST },
+  // The start: a forest with a cabin and a pen, its groves the first thing the player walks round. A group of
+  // containers by every way in, so the first region keeps its 15 minutes of food and healing (lootTables.test.ts).
+  { name: 'Outskirts West', difficulty: 'moderate', region: Region.FOREST, area: AreaType.FOREST, containers: { [ContainerSite.TRAIL]: 1 / 0.6 } },
   // Shelled: war-torn concrete blocks and ruins (`CONFIG.buildings.sheets`), set per room (Southern Fields shares FIELD).
   { name: 'Outskirts East', difficulty: 'moderate', region: Region.FOREST, area: AreaType.FIELD, patches: SHELLED_PATCHES, containerTypes: MILITARY_CONTAINERS, rail: true,
     art: { 'buildings-concrete': 1, 'buildings-bunkers': 0.5, 'buildings-blast-bunkers': 0.5, 'buildings-quonsets': 0.7, 'buildings-barracks': 0.5, 'buildings-radio': 0.4, 'buildings-motorpools': 0.5, 'buildings-guardshacks': 0.5, 'buildings-vents': 0.3 },

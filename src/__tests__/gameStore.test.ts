@@ -11,12 +11,14 @@ import { PLAYER_STATS } from '../entities/actors/PlayerConfig';
 import { BuffType, playerBuffs } from '../entities/traits/Buffs';
 import { ItemCategory } from '../entities/items/ItemCategory';
 import { ITEM_REGISTRY, type ItemDef } from '../entities/items/ItemRegistry';
+import { StorySceneId } from '../entities/world/StoryScenes';
 import { StatMultiplier } from '../entities/traits/StatMultiplier';
 import {
   BASE_INVENTORY_SLOTS,
   freshDefaultState,
   gameStore,
   normalizeSlots,
+  setItemCutsceneHandler,
   WEAPON_SLOT_COUNT,
 } from '../state/gameStore';
 import { MAX_TAMED_DOGS } from '../entities/actors/DogTypes';
@@ -83,6 +85,18 @@ describe('inventory grid', () => {
     expect(state().inventory).toHaveLength(BASE_INVENTORY_SLOTS);
   });
 
+  it('plays an item\'s find cutscene only once it is actually in the grid', () => {
+    register('store_test_scene', { metadata: { _cutscene: StorySceneId.FOUND_COMPASS } });
+    const played = vi.fn();
+    setItemCutsceneHandler(played);
+    for (let i = 0; i < BASE_INVENTORY_SLOTS; i++) state().addToInventory(SOLO);
+    expect(state().addToInventory('store_test_scene')).toBe(false);
+    expect(played).not.toHaveBeenCalled();
+    state().removeFromInventoryAt(0);
+    expect(state().addToInventory('store_test_scene')).toBe(true);
+    expect(played).toHaveBeenCalledTimes(1);
+  });
+
   it('refuses an unknown item id', () => {
     expect(state().addToInventory('store_test_missing')).toBe(false);
     expect(state().inventory).toEqual([]);
@@ -128,7 +142,10 @@ describe('new game (clearSave)', () => {
     state().markLocationVisited('001_overworld');
     state().recordEnemyKill(EnemyType.SHAMBLER);
     state().clearSave();
-    expect(JSON.parse(JSON.stringify(pickPersisted()))).toEqual(JSON.parse(JSON.stringify(freshDefaultState())));
+    // The start map and position are random per new game (see freshNewGameState).
+    const { currentMap: _m, playerPosition: _p, ...persisted } = pickPersisted();
+    const { currentMap: _dm, playerPosition: _dp, ...defaults } = freshDefaultState();
+    expect(JSON.parse(JSON.stringify(persisted))).toEqual(JSON.parse(JSON.stringify(defaults)));
   });
 
   it('clears the runtime buff set, which outlives any save', () => {
@@ -211,9 +228,9 @@ describe('tamed dog cap', () => {
   });
 });
 
-describe('collectibles are ordinary inventory items', () => {
-  it('a collectible pickup lands in the inventory', () => {
-    register('store_test_collectible', { droppable: false, metadata: { _collectible: true } });
+describe('progression items are ordinary inventory items', () => {
+  it('a non-droppable item pickup lands in the inventory', () => {
+    register('store_test_collectible', { droppable: false });
     expect(state().addToInventory('store_test_collectible')).toBe(true);
     expect(state().hasItem('store_test_collectible')).toBe(true);
   });

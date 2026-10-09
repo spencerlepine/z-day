@@ -17,7 +17,7 @@
  *    (`gameStore.discoveredEnemies`). Always present, and read-only — no cursor, and UP/DOWN
  *    scroll it (`paneScroll`). The map is not a tab: it is its own full-screen `MapOverlay`.
  *  - SKILLS: an empty placeholder pane (`renderSkillsTab`); nothing to select.
- *  - A tab may be **gated on a collectible** (`TABS.unlockedBy`): a locked tab is absent from the
+ *  - A tab may be **gated on a held item** (`TABS.unlockedBy`): a locked tab is absent from the
  *    strip entirely, not greyed out. No tab uses it at the moment.
  *
  * ### One cursor over three regions
@@ -235,7 +235,7 @@ const TABS: readonly {
   label: string;
   icon: () => string;
   /**
-   * The collectible that reveals this tab, or absent for one that is always there.
+   * The item that reveals this tab, or absent for one that is always there.
    *
    * A locked tab is **filtered out of the strip entirely** rather than greyed out or skipped by
    * the Q/E walk, because a visible-but-dead chip would advertise a feature and a per-site `if`

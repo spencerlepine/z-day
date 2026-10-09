@@ -29,7 +29,7 @@
  */
 import { persist } from 'zustand/middleware';
 import { createStore } from 'zustand/vanilla';
-import { DEBUG_MODE, GAME_VERSION } from '../constants';
+import { DEBUG_MODE, GAME_VERSION, TILE_SIZE } from '../constants';
 import { MAX_TAMED_DOGS } from '../entities/actors/DogTypes';
 import { type BuffRecord, playerBuffs } from '../entities/traits/Buffs';
 import { type DebuffRecord, playerDebuffs } from '../entities/traits/Debuffs';
@@ -39,6 +39,7 @@ import type { EnemyType } from '../entities/actors/EnemyTypes';
 import { CATEGORY_SORT_ORDER, ItemCategory } from '../entities/items/ItemCategory';
 import { RARITY_SORT_ORDER } from '../entities/items/Rarity';
 import { PLAYER_INITIAL_HUNGER, PLAYER_MAX_HUNGER, PLAYER_SPRINT, PLAYER_STATS } from '../entities/actors/PlayerConfig';
+import { mintWorldSeed } from '../Rng';
 import { saveSlotPersistOptions } from './saveSlotStorage';
 import { globalStore, LOCAL_PLAYER_ID } from './globalStore';
 import { MapObjectState } from '../entities/world/MapObjectState';
@@ -195,7 +196,7 @@ function isSlotBarItem(itemId: string): boolean {
 // training (which always runs with DEBUG_MODE off) and human play share one default.
 /**
  * DEV TESTING: a full stack of **every** item, so all art, every stat card and each rarity
- * outline is visible in the inventory — and every collectible-gated feature (the minimap's radar
+ * outline is visible in the inventory — and every item-gated feature (the minimap's radar
  * mode, the MAP and JOURNAL tabs, all four locked door types) is reachable — without scavenging.
  *
  * Derived from the registry rather than listed by hand: the hand-written list drifted badly,
@@ -266,6 +267,34 @@ export function freshDefaultState() {
     activeDebuffs: [] as DebuffRecord[],
     completedScenes: {} as Record<string, boolean>,
     pendingSceneId: null as string | null,
+  };
+}
+
+/**
+ * Every overworld map's `spawnX`/`spawnY` (tiles), from `assets/maps/<id>.json` — kept in step by
+ * `spawnPosition.test.ts`. A new game starts on a random one.
+ */
+const OVERWORLD_SPAWNS: ReadonlyArray<readonly [mapId: string, spawnX: number, spawnY: number]> = [
+  ['001_overworld', 55, 48], ['002_overworld', 54, 47], ['003_overworld', 63, 56],
+  ['004_overworld', 55, 48], ['005_overworld', 66, 59], ['006_overworld', 65, 58],
+  ['007_overworld', 49, 42], ['008_overworld', 56, 49], ['009_overworld', 65, 58],
+  ['010_overworld', 49, 48], ['011_overworld', 50, 43], ['012_overworld', 55, 48],
+  ['013_overworld', 58, 51], ['014_overworld', 69, 62], ['015_overworld', 65, 58],
+  ['016_overworld', 67, 70], ['017_overworld', 61, 61],
+];
+
+/**
+ * `freshDefaultState()` placed on a random overworld's spawn point. Kept apart from the canonical
+ * default so the default stays deterministic; entropy comes from `mintWorldSeed`, the one place a
+ * new world draws it.
+ */
+// TODO-DEV-TESTING: random start map is temporary — switch back to `freshDefaultState()` (001_overworld) later.
+export function freshNewGameState() {
+  const [currentMap, spawnX, spawnY] = OVERWORLD_SPAWNS[mintWorldSeed() % OVERWORLD_SPAWNS.length];
+  return {
+    ...freshDefaultState(),
+    currentMap,
+    playerPosition: { x: spawnX * TILE_SIZE, y: spawnY * TILE_SIZE },
   };
 }
 
@@ -419,7 +448,7 @@ export interface GameState {
   /**
    * The scene currently on screen, or null. Persisted purely so a refresh mid-cutscene resumes
    * it: an interrupted scene is *not* in `completedScenes` (that only records reaching the end
-   * or skipping), so without this a collectible's one-time reward could be lost to a reload.
+   * or skipping), so without this an item's one-time reward could be lost to a reload.
    *
    * Checked against `isSceneComplete` before being acted on at boot, which is what stops a stale
    * id — written by a build that crashed before clearing it — replaying a scene forever.
@@ -544,7 +573,7 @@ function reportChestTake(mapId: string, chestId: string, itemId: string, count: 
 }
 
 /**
- * Plays the find-it cutscene for a freshly-acquired item — a collectible's unlock, or a
+ * Plays the find-it cutscene for a freshly-acquired item — a progression item's unlock, or a
  * Legendary weapon's fanfare.
  *
  * Injected rather than imported: the scene is rendered by `StoryDirector`, which lives in `ui/`
@@ -602,7 +631,7 @@ export const gameStore = createStore<GameState>()(
       };
 
       return {
-      ...freshDefaultState(),
+      ...freshNewGameState(),
 
       modifyHealth: (amount) =>
         set((state) => ({
@@ -1304,7 +1333,7 @@ export const gameStore = createStore<GameState>()(
 
       clearSave: () => {
         // freshDefaultState deep-copies everything mutable, so no per-field copies here.
-        set(freshDefaultState());
+        set(freshNewGameState());
         // Single player: the shared world is per-save, so a new game resets it too. (The
         // multiplayer world is persistent and never cleared from the client — phase 2 swaps
         // this out along with the rest of the globalStore wiring.)
@@ -1340,7 +1369,7 @@ export const gameStore = createStore<GameState>()(
     },
     {
       // Partitioned by the active save slot — see saveSlotStorage.ts.
-      ...saveSlotPersistOptions<GameState>('rpg-game-state', freshDefaultState),
+      ...saveSlotPersistOptions<GameState>('rpg-game-state', freshNewGameState),
       // Resizes a save written under a different WEAPON_SLOT_COUNT. Persist merges the
       // stored object over the defaults key-by-key, so a shorter/longer stored
       // `equippedSlots` array arrives verbatim and has to be reconciled here.

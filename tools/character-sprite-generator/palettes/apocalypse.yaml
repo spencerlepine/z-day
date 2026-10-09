@@ -22,6 +22,9 @@ ramps:
   crow_beak:      [[62, 54, 48],   [98, 88, 76],    [136, 124, 106]]   # a warmer, lighter dark so the beak reads against the head
   bat_fur:        [[70, 52, 40],   [98, 74, 54],    [126, 98, 72]]     # bat body: a warm mid-brown, lighter than its wings so the body reads inside them
   bat_wing:       [[34, 28, 28],   [52, 43, 41],    [76, 64, 58]]      # bat membrane and ears: a worn near-black, warmer than crow_black
+  bear_coat:      [[70, 46, 30],   [100, 68, 42],   [132, 96, 62]]     # brown bear: a deep warm brown, darker and redder than the deer
+  bear_dark:      [[40, 29, 23],   [58, 42, 31],    [80, 59, 43]]      # legs, ears, paws: a step under the coat so limbs part from the body
+  bear_muzzle:    [[106, 80, 54],  [140, 108, 74],  [168, 136, 96]]    # pale muzzle and hump tips
 
   # --- skin
   skin_light:     [[150, 104, 82], [190, 140, 110], [214, 170, 138]]

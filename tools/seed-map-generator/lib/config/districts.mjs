@@ -409,7 +409,7 @@ export const connections = {
   // nothing places a key in the world — a keyed door here let a player in by a trail and never out.
   // A wooden door is smashed open by hand, and draws the same south-facing door art.
   // `verify-maps.mjs` asserts no link between chunks needs a key.
-  doorType: 'wooden_door',
+  doorType: 'door',
   // An extra (loop) link, on top of the spanning tree, is considered only between chunks whose
   // footprints are at most this many empty tiles apart — so loops close within a region, and a
   // second road between two regions never appears.

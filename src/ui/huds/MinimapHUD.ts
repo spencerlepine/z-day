@@ -1,7 +1,7 @@
 /**
  * MinimapHUD — the landscape pixel-art map at top-right: a crop of the current map (overworld chunk
  * or indoor room) with the player held at the centre, a few edge-pinned location markers, and —
- * once the radar collectible is found — latched hostile blips.
+ * while the radar item is held — latched hostile blips.
  *
  * **Data strategy: decode the whole map once per map change, then slide it.** On every map
  * change the current map's manifest entry is decoded once, at 1px per tile, straight into the
@@ -62,7 +62,7 @@ import { safeAreaRoot } from '../SafeArea';
 /*
  * The panel follows the UI scale through the art pixel (`--ui-art`), so everything below is in art
  * pixels: CSS writes it through `artPx()`, and JS that positions by number multiplies by `art`
- * (whole px at every scale step). At 1280×720 one art pixel is 2px — a 6px tile, a 180×120 screen.
+ * (whole px at every scale step). At 1280×720 one art pixel is 2px — an 8px tile, a 240×160 screen.
  */
 /** The screen's size, in art pixels. */
 const SCREEN_W_ART = MINIMAP_VIEWPORT_TILES_WIDE * MINIMAP_TILE_ART;
@@ -126,7 +126,7 @@ export class MinimapHUD {
   private isVoid = false;
   private dark = false;
   /**
-   * Kept apart: the game loop's intent, and whether the radar collectible is found. The unlock
+   * Kept apart: the game loop's intent, and whether the radar item is held. The unlock
    * doesn't hide anything — it only switches radar mode on.
    */
   private wantVisible = false;

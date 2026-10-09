@@ -870,7 +870,7 @@ async function bootGame() {
   interactableSystem.setOnDialog((pages) => storyDirector.showSign(pages));
 
   /**
-   * Acquiring an item that declares a `_cutscene` — a progression collectible, or a Legendary
+   * Acquiring an item that declares a `_cutscene` — a progression item, or a Legendary
    * weapon — plays its find-it scene. Injected into the store because the moment that counts as
    * "acquired" is the inventory transfer itself (see `addToInventory`), and the store must not
    * reach into `ui/`.
@@ -1224,7 +1224,7 @@ async function bootGame() {
   // is already active before the browser can paint a gameplay frame; completed scenes simply
   // return false and gameplay starts normally.
   // A scene interrupted by a refresh takes priority over the map's own first-entry scene: it was
-  // already on screen, and for a collectible's unlock it is the only time it will ever play.
+  // already on screen, and for a progression item's unlock it is the only time it will ever play.
   // `playCutscene` re-checks `isSceneComplete` itself, so a stale pending id — one written by a
   // build that died before clearing it — is refused here rather than replaying forever.
   const pendingSceneId = gameStore.getState().pendingSceneId as StorySceneId | null;

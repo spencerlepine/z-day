@@ -85,11 +85,11 @@ export const hauntedNetworks = {
     lore: [{ decor: 'stained_glass_tall_haunted', on: ['mass'] }, { decor: 'wick_sigil', on: ['mass'] }],
     // The Vesper rooms behind doors off the halls (config/interiors/haunted.mjs).
     rooms: [
-      { kind: 'haunted-gallery', chance: 1, name: 'Portrait Gallery', door: 'wooden_door' },
-      { kind: 'haunted-library', chance: 1, name: 'Library', door: 'wooden_door' },
-      { kind: 'haunted-dining', chance: 1, name: 'Dining Hall', door: 'wooden_door' },
-      { kind: 'haunted-parlour', chance: 0.8, name: 'Parlour', door: 'wooden_door' },
-      { kind: 'haunted-vestry', chance: 1, name: 'Vestry', door: 'wooden_door' },
+      { kind: 'haunted-gallery', chance: 1, name: 'Portrait Gallery', door: 'door' },
+      { kind: 'haunted-library', chance: 1, name: 'Library', door: 'door' },
+      { kind: 'haunted-dining', chance: 1, name: 'Dining Hall', door: 'door' },
+      { kind: 'haunted-parlour', chance: 0.8, name: 'Parlour', door: 'door' },
+      { kind: 'haunted-vestry', chance: 1, name: 'Vestry', door: 'door' },
     ],
     levels: [
       { link: 'stairs-down', network: 'haunted-crypt', shared: 'haunted-crypt', zone: 'apse', style: 'stone', name: 'Crypt' },
@@ -129,7 +129,7 @@ export const hauntedNetworks = {
     },
     lore: [{ decor: 'crypt_niche', on: ['mass'] }, { decor: 'iron_gate', on: ['mass'] }],
     // The Vesper family vault, behind an iron-strapped door off the galleries.
-    rooms: [{ kind: 'crypt', chance: 1, name: 'Vesper Family Vault', door: 'wooden_door' }],
+    rooms: [{ kind: 'crypt', chance: 1, name: 'Vesper Family Vault', door: 'door' }],
     levels: [
       { link: 'hole', network: 'haunted-catacombs', shared: 'haunted-catacombs', zone: 'junction', name: 'Catacombs' },
       { link: 'hole', network: 'haunted-catacombs', shared: 'haunted-catacombs', zone: ['alcove', 'tunnel'], name: 'Catacombs' },
@@ -169,7 +169,7 @@ export const hauntedNetworks = {
     },
     lore: [{ decor: 'wick_sigil', on: ['mass'] }, { decor: 'ossuary_wall', on: ['mass'] }],
     // An old catacomb gallery behind a door, its dead on bone shelves.
-    rooms: [{ kind: 'catacomb', chance: 0.9, name: 'Burial Gallery', door: 'wooden_door' }],
+    rooms: [{ kind: 'catacomb', chance: 0.9, name: 'Burial Gallery', door: 'door' }],
     levels: [
       { link: 'dirt-hole', network: 'the-hollow', shared: 'the-hollow', zone: 'alcove', name: 'The Hollow' },
       { link: 'dirt-hole', network: 'the-hollow', shared: 'the-hollow', zone: ['junction', 'tunnel'], name: 'The Hollow' },

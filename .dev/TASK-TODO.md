@@ -1,37 +1,9 @@
 ## Play-Testing bugs
 
--> [WIP] commit -m 'v0.4.5: improve room connecting paths, add variation'
--> Music generator, import music into my game!!
+-> [PROMPT READY] Music generator, import music into my game!!
   -> commit -m 'v0.4.5: create music generator tool + theme'
   -> /home/spenlep/workplace/z-day/.dev/features/INTEGRATE-NEW-MUSIC.md
--> [WIP] Bear enemies (they are like deer/rodent/dog, but they actually attack. maybe they fall under enemy category and use their ai anyways.)
-  -> Art has been generated: /home/spenlep/workplace/z-day/tools/character-sprite-generator/output/brown-bear
-  -> commit -m 'v0.4.6: bear hostile mob'
-  -> Adult brown bear
-  -> Adult white bear (rare)
-  -> Cub bear
-  -> Drops raw meat (same as deer), and drops "bear claw" item (low chance though), a weapon with 99 attack! bear is super strong but drops a useful weapon
 
--> UX Improvemnt: indoor minimap system? 
-  -> need some way to visualize layers above it with overlay??
-  -> just somethign simple so i don't get not lost in the game. Or being lost IS the challenge of the game, and it's a gamble to get good loot
-  -> How does pokemon handle dungeons?
--> Vynils play jazz music (play jazz in the log cabin at start of the game)
-  -> we aquire vynils throughout the game (pre-war relics!)
-  -> you can find record players around the map in homes/secret areas
-  -> if you're holding one in slot bar and in range, and press "D", it plays the song of that vynil!
-  -> Make sure to stop GLOBAL music background via the system, and it plays a one-time loop of the vynil record (like minecraft jukeboxes)
-  -> It stays in the inventory, no need to consume it or put it IN the jukebox, that's not necessary, we can always come back and add that later
--> Dog setting - defensive vs attack mode (so they don't kill themselves) In journal??
--> Why do I have to smash so many doors?s
--> AI mode should spawn in random map - to avoid memorizing!
-- Feet are below player hitbox? Some overlap on the art with ledges..
--> The "special" item sunray popup appears before we actually have it in the inventory - if inventory is full, it still renders the overlay, even when we don't end up aqcuireing it!
--> Special items like COMPASS/RADAR still should take up an inventory slot, so we can SEE that they are present. By then, in later game, we already have huge backpack
-- Split up "wall" decal art into a new tool? Decouple it, stop manually drawing it on ALL wall pieces at build time. We can add simple in-game logic for static layering - wall (Bg), decal (fg)
-- Need to create north-facing door openings - it doesn't show a literal door, but it's light or a hallway enough gap that it's obivous we can walk through. Like the haunted house entrance for example, a south facing door, leading to a south facing door.. hmm..
--> need to Fix the hallway sprites so they don't use the default gray scale art. I think the indoor art tool never created a section for the hallway pieces. /home/spenlep/workplace/z-day/tools/ground-tile-generator - /home/spenlep/workplace/z-day/tools/interior-wall-generator
- 
 ## Guidelines
 
 Do not git add or commit anything
@@ -802,3 +774,118 @@ If you need human approval, use the built-in question tool: render short title s
 - **Type:** brainstorm/misc
 - **Needs design doc:** yes
 - **Open questions:** What the new shape is (outline, ring, glow); whether "the white one" is the player outline or a ground ring (I assumed the player highlight, confirm); sample per-tile vs per-pixel; cost per frame; interaction with night/darkness lighting.
+
+### Add bear hostile mobs (brown, white, cub) [STATUS: TODO]
+- **Description:** Bear enemies (they are like deer/rodent/dog AI, but they actually attack. maybe they fall under enemy category and use their ai.)
+  - Art has been generated: /home/spenlep/workplace/z-day/tools/character-sprite-generator/output/brown-bear
+  - commit -m 'v0.4.6: bear hostile mob'
+  - Adult brown bear (DONE, need to use this for variation)
+  - Adult white bear (rare)
+  - Cub bear
+  - Drops raw meat (same as deer), and drops "bear claw" item (low chance though), a weapon with 99 attack! bear is super strong but drops a useful weapon
+  - Added: one hostile mob family with three variants; the bear claw is a new ItemId mapped to a contract category, added to bear drops only. Goes through the existing enemy AI, damage choke points and drop code.
+- **Effort:** L
+- **Parallelizable:** yes
+- **Model:** smart
+- **Type:** new enemies
+- **Needs design doc:** no
+- **Open questions:** White bear and cub art still to generate (sprite generator); where each variant spawns and spawn weights; bear claw drop chance; whether cubs are passive or hostile.
+
+### Add layered mine area with downward depth, cliffs and maze [STATUS: TODO]
+- **Description:** Mine area needs downward depth and a lot of cliffs. Need to be like a maze too with stairs and ladders, like the pokemon mountain/mine areas. Currently, it only has UP ledges/cliffs - not good.
+  - Added (your notes): Uses the existing outdoor ledge/cliff art; the update is in the `tools/seed-map-generator` map gen tool, adding layers to the outdoor world. Lower "layers" can link straight to lower-layer indoor rooms. The outdoor world is always flat, but with illusions we can make it layered. With the cliffs, that can be an entirely new layer deeper. It's like in real life how mines have rings, and they go layers deeper as they mine, and then there are ledges, like the pyramids with steps and ledges downwards.
+- **Effort:** L
+- **Parallelizable:** no (seed-map-generator, cliff/ledge rendering, stairs/ladders, room links)
+- **Model:** smart
+- **Type:** outdoor room change
+- **Needs design doc:** yes
+- **Open questions:** How downward cliffs render with the existing up-ledge art; how layers connect to lower indoor rooms; ladder vs stairs placement; overlaps the bumpy cave walls and half-height ledges entries.
+
+### Add bumpy indoor walls (cliff-bottom style) [STATUS: TODO]
+- **Description:** Need to make bumpy indoor walls like cliff bottom pieces (some areas are sublte bumpy, mines are larger bumps like cliffs)
+  - Added: Bump size varies by room theme (subtle for most, large for mines). Overlaps "Add bumpy cave walls to the indoor room generator", which covers caves only; this entry is the general indoor wall version.
+- **Effort:** L
+- **Parallelizable:** no (interior generator, wall sheets)
+- **Model:** smart
+- **Type:** indoor room change
+- **Needs design doc:** yes
+- **Open questions:** Merge with the bumpy cave walls entry or keep separate; which themes get subtle vs large bumps.
+
+### Add diagonal rounded indoor wall corners with rotation [STATUS: TODO]
+- **Description:** Indoor walls need a diagonal rounded corner w/ rotation system, to be smoother that hard edges
+  - Added: Overlaps "Add rounder indoor walls (sewer)", which starts with the sewer; this entry is the diagonal corner piece plus rotation system.
+- **Effort:** L
+- **Parallelizable:** no (interior wall generator, wall sheets)
+- **Model:** smart
+- **Type:** indoor room change
+- **Needs design doc:** yes
+- **Open questions:** Merge with the rounder indoor walls (sewer) entry or keep separate; number of rotations/orientations.
+
+### Add half-ledges indoors for depth [STATUS: TODO]
+- **Description:** Half-ledges indoors (add simple depth to indoor parts!)
+  - Added: Overlaps "Add half-height indoor ledges and holes" (which includes the waist-high fence over big drops).
+- **Effort:** L
+- **Parallelizable:** no (interior generator, collision, rendering depth)
+- **Model:** smart
+- **Type:** indoor room change
+- **Needs design doc:** yes
+- **Open questions:** Merge with the half-height indoor ledges and holes entry or keep separate.
+
+### Add chamfer/bevel and roughness to outdoor wall edges [STATUS: TODO]
+- **Description:** Outdoor wall edges are TOO perfect, need to add chamfer/bevel to vertical edge, and also add roughness/bumps to actual wall surface (rock walls are a good example, they have more texture)
+  - Added: Done in `tools/outdoor-wall-generator` as new append-only sheet variants. Related to (but not the same as) "Add softer-cornered building model variations", which covers building models.
+- **Effort:** M
+- **Parallelizable:** yes
+- **Model:** fast
+- **Type:** art/sprite pipeline
+- **Needs design doc:** no
+- **Open questions:** Which wall materials first (rock walls are the reference); replace existing sheets or add variants alongside.
+
+### Loosen room connections with diagonal links and more openings [STATUS: TODO]
+- **Description:** Room connections improvement: add diagonal connnections, bascially, make it a lot less strict and more openings.
+- **Effort:** L
+- **Parallelizable:** no (interior generator, room graph, collision)
+- **Model:** smart
+- **Type:** indoor room change
+- **Needs design doc:** yes
+- **Open questions:** Whether diagonal connections apply to doorways, corridors or both; how many extra openings per room; impact on existing generated maps.
+
+### Brainstorm interiors on the minimap [STATUS: TODO]
+- **Description:** UX Improvemnt: render interiors on minimap?
+  - Indoor rooms are hard to navigate in this game, since we can't see a floorplan layout and we don't know how deep we are
+  - Option 1: Render silouhette of current floorplan, or one floor above us?
+  - Option 2: show indoor area on full screenmap instead of overworld, when we're underground
+  - Option 3: show the level/layer number? Like "Lvl 2" on minimap bottom left corner?
+  - need some way to visualize layers above it with overlay??
+  - just somethign simple so i don't get not lost in the game. Or being lost IS the challenge of the game, and it's a gamble to get good loot
+  - How does pokemon handle dungeons?
+- **Effort:** M
+- **Parallelizable:** no (minimap, full screenmap, interior state)
+- **Model:** smart
+- **Type:** brainstorm/misc
+- **Needs design doc:** yes
+- **Open questions:** Which option (or combination); whether being lost is intended; how Pokemon handles dungeons (agent should look at that for reference); related to "Add larger scrolling indoor floor maps".
+
+### Add vinyl records and record players (jazz) [STATUS: TODO]
+- **Description:** Vynils play jazz music (play jazz in the log cabin at start of the game)
+  - we aquire vynils throughout the game (pre-war relics!)
+  - you can find record players around the map in homes/secret areas
+  - if you're holding one in slot bar and in range, and press "D", it plays the song of that vynil!
+  - Make sure to stop GLOBAL music background via the system, and it plays a one-time loop of the vynil record (like minecraft jukeboxes)
+  - It stays in the inventory, no need to consume it or put it IN the jukebox, that's not necessary, we can always come back and add that later
+  - Added: Depends on the music generator task (still in Play-Testing, `.dev/features/INTEGRATE-NEW-MUSIC.md`) for the jazz tracks. Vinyls are new loot items; record players are new world objects.
+- **Effort:** L
+- **Parallelizable:** no (depends on the music generator; audio system, items, loot tables, world objects)
+- **Model:** smart
+- **Type:** new game mechanic
+- **Needs design doc:** no
+- **Open questions:** Vinyl count and track list; record player art and placement; vinyl item art; what happens to global music when the record ends.
+
+### Split wall decal art into a separate tool [STATUS: TODO]
+- **Description:** Split up "wall" decal art into a new tool? Decouple it, stop manually drawing it on ALL wall pieces at build time. We can add simple in-game logic for static layering - wall (Bg), decal (fg)
+- **Effort:** L
+- **Parallelizable:** no (outdoor-wall-generator, wall sheets, render layering)
+- **Model:** smart
+- **Type:** art/sprite pipeline
+- **Needs design doc:** yes
+- **Open questions:** Whether existing wall sheets are regenerated without decals (gids are append-only); how this relates to the graffiti restart task.

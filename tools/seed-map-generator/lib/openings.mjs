@@ -46,10 +46,12 @@ import { borderLeakTest, capBorderLeaks, placeForestBorder } from './forest-bord
  *             `cells` minus these is what is kept clear
  *   reach     the corridor's cells up to one past the trigger — what the player can get into
  *   trigger   `(flank)` → the trigger's rectangle `{ x, y, w, h }`, `flank` tiles wider each side
- *   arrival   the cell a player coming in lands on: `arrival` tiles inside the edge, on the trail
+ *   inset     tiles past the mouth the trigger stands (`planOpenings` goes as far out as the ground allows)
+ *   arrival   `arrival` tiles inside the edge, on the trail: the opening's anchor inside the ring
+ *   landing   the cell a player coming in lands on: `trigger.landing` tiles short of the trigger, on the trail
  *   trail     per trail lane, its cells from `path.inward` inside the edge outward to the map's edge
  */
-function openingAt(interior, width, height, globalX, bearing) {
+function openingAt(interior, width, height, globalX, bearing, inset = CONFIG.border.forest.opening.trigger.inset) {
   const { columnWidth, opening } = CONFIG.border.forest;
   const { width: across, trigger, arrival, path } = opening;
   const dx = Math.cos(bearing);
@@ -87,7 +89,7 @@ function openingAt(interior, width, height, globalX, bearing) {
 
   const cells = new Set();
   const reach = new Set();
-  const lastReach = mouth + trigger.inset + trigger.depth;
+  const lastReach = mouth + inset + trigger.depth;
   lanes.forEach((lane, k) => {
     for (let u = edges[k] + 1; inMap(lane, u); u++) {
       cells.add(at(lane, u));
@@ -97,8 +99,8 @@ function openingAt(interior, width, height, globalX, bearing) {
   if (!inMap(lanes[0], lastReach)) return null;
 
   const triggerAt = (flank) => {
-    const a = toCell(first - flank, mouth + trigger.inset);
-    const b = toCell(first + across - 1 + flank, mouth + trigger.inset + trigger.depth - 1);
+    const a = toCell(first - flank, mouth + inset);
+    const b = toCell(first + across - 1 + flank, mouth + inset + trigger.depth - 1);
     return { x: Math.min(a.x, b.x), y: Math.min(a.y, b.y), w: Math.abs(a.x - b.x) + 1, h: Math.abs(a.y - b.y) + 1 };
   };
   // Where the trail runs across the corridor: its middle north and south (lanes 1-2 of 4), its north
@@ -108,6 +110,8 @@ function openingAt(interior, width, height, globalX, bearing) {
   const mid = firstTrail + Math.floor(path.width / 2);
   const arrivalCell = toCell(lanes[mid], edges[mid] - (arrival - 1));
   if (!inBounds(arrivalCell.x, arrivalCell.y, width, height) || !interior.mask[idx(arrivalCell.x, arrivalCell.y, width)]) return null;
+  // Where a player coming in lands: `trigger.landing` tiles short of this trigger, on the trail.
+  const landing = toCell(lanes[mid], mouth + inset - trigger.landing);
 
   // The corridor's cells past its first `clear` lanes (the trail's and the strip beside it). Trees may
   // stand in them — the cut is only kept clear that wide — so a cut reads as narrow as the trail plus whatever strip the trees leave, however many
@@ -125,7 +129,7 @@ function openingAt(interior, width, height, globalX, bearing) {
     for (let u = edges[k] - path.inward + 1; inMap(lane, u); u++) run.push(toCell(lane, u));
     return run;
   });
-  return { side, lanes, edges, mouth, cells, beside, reach, triggerAt, arrival: arrivalCell, trail, edgeOf: (cell) => edges[lanes.indexOf(toAxes(cell.x, cell.y).lane)], uOf: (cell) => toAxes(cell.x, cell.y).u };
+  return { side, lanes, edges, mouth, inset, cells, beside, reach, triggerAt, arrival: arrivalCell, landing, trail, edgeOf: (cell) => edges[lanes.indexOf(toAxes(cell.x, cell.y).lane)], uOf: (cell) => toAxes(cell.x, cell.y).u };
 }
 
 /**
@@ -135,9 +139,10 @@ function openingAt(interior, width, height, globalX, bearing) {
  * are passed over for link k — how `placeForestOpenings` moves a corridor that leaks. Throws when a
  * link has nowhere left.
  */
-function planOpenings(links, roomConfig, interior, biomeGround, mapId, skip) {
+function planOpenings(links, roomConfig, interior, baseLayer, biomeGround, mapId, skip, cap, reserved) {
   const { width, height, globalX } = roomConfig;
-  const { sweep, spacing } = CONFIG.border.forest.opening;
+  const { sweep, spacing, trigger } = CONFIG.border.forest.opening;
+  const { view } = CONFIG.border.forest;
   const wetNear = (x, y, r) => {
     for (let dy = -r; dy <= r; dy++) {
       for (let dx = -r; dx <= r; dx++) {
@@ -147,6 +152,13 @@ function planOpenings(links, roomConfig, interior, biomeGround, mapId, skip) {
     return false;
   };
   const cellOf = (i) => ({ x: i % width, y: Math.floor(i / width) });
+  // Whether the ground (`ground-base`) reaches a view's width and height (and `slack` more) round every corner of `rect`.
+  const groundAround = (rect, view, slack) => [rect.x, rect.x + rect.w - 1].every((cx) => [rect.y, rect.y + rect.h - 1].every((cy) => (
+    [-1, 0, 1].every((sx) => [-1, 0, 1].every((sy) => {
+      const x = cx + sx * (view.x + slack), y = cy + sy * (view.y + slack);
+      return inBounds(x, y, width, height) && baseLayer[idx(x, y, width)] !== 0;
+    }))
+  )));
   const taken = new Uint8Array(width * height);
   const claim = (opening) => {
     const claimed = [...opening.cells, ...opening.trail.flat().map((c) => idx(c.x, c.y, width))];
@@ -161,11 +173,20 @@ function planOpenings(links, roomConfig, interior, biomeGround, mapId, skip) {
     const bearing = Math.atan2(neighbor.centerY - roomConfig.centerY, neighbor.centerX - roomConfig.centerX);
     let passed = 0;
     for (const degrees of sweep) {
-      const opening = openingAt(interior, width, height, globalX, bearing + (degrees * Math.PI) / 180);
+      const at = bearing + (degrees * Math.PI) / 180;
+      // The farthest trigger that keeps ground a whole view beyond it and the corridor dry; `trigger.inset` always stands.
+      let opening = null;
+      for (let inset = Math.min(cap[k], trigger.far); inset >= trigger.inset && !opening; inset--) {
+        const candidate = openingAt(interior, width, height, globalX, at, inset);
+        if (!candidate) continue;
+        if (inset > trigger.inset && !groundAround(candidate.triggerAt(trigger.flank.at(-1)), view, trigger.slack)) continue;
+        const trailInside = candidate.trail.flat().filter((c) => candidate.uOf(c) <= candidate.edgeOf(c));
+        if ([...candidate.reach].some((i) => wetNear(cellOf(i).x, cellOf(i).y, 2))) continue;
+        if ([candidate.arrival, candidate.landing, ...trailInside].some((c) => wetNear(c.x, c.y, 1))) continue;
+        if ([candidate.arrival, candidate.landing, ...trailInside].some((c) => reserved.has(idx(c.x, c.y, width)))) continue;
+        opening = candidate;
+      }
       if (!opening) continue;
-      const trailInside = opening.trail.flat().filter((c) => opening.uOf(c) <= opening.edgeOf(c));
-      if ([...opening.reach].some((i) => wetNear(cellOf(i).x, cellOf(i).y, 2))) continue;
-      if ([opening.arrival, ...trailInside].some((c) => wetNear(c.x, c.y, 1))) continue;
       if ([...opening.cells, ...opening.trail.flat().map((c) => idx(c.x, c.y, width))].some((i) => taken[i])) continue;
       if (passed++ < skip[k]) continue;
       claim(opening);
@@ -190,19 +211,24 @@ function planOpenings(links, roomConfig, interior, biomeGround, mapId, skip) {
  *
  * `sealedLater` are cells the flood treats as solid because a later pass closes them for itself —
  * the band round a chunk river's ends, which `sealRiver` plugs (and checks) once the ground is final.
+ * `reserved` are cells a ledge link's plateau stands in (lib/link-ledge.mjs): no trail or arrival goes there, and
+ * the objects already on the map (its pieces) stay through every re-pack.
  */
-export function placeForestOpenings(biome, roomConfig, layers, occupancy, interior, zones, biomeGround, links, mapId, sealedLater = []) {
+export function placeForestOpenings(biome, roomConfig, layers, occupancy, interior, zones, biomeGround, links, mapId, sealedLater = [], reserved = new Set()) {
   const { width, height } = roomConfig;
+  const objectsBefore = layers.objectLayer.slice();
   const { flank } = CONFIG.border.forest.opening.trigger;
   const occupancyBefore = occupancy.slice();
   const structuresBefore = layers.structureLayer.slice();
   const rectPx = (r) => ({ x0: r.x * CELL_PX, y0: r.y * CELL_PX, x1: (r.x + r.w) * CELL_PX, y1: (r.y + r.h) * CELL_PX });
   const skip = links.map(() => 0);
+  // Per link, the farthest trigger tried: a corridor that leaks is first brought in a step, then turned to its next bearing.
+  const cap = links.map(() => Infinity);
   const guard = sealedLater.map((i) => rectPx({ x: i % width, y: Math.floor(i / width), w: 1, h: 1 }));
 
   for (;;) {
-    const openings = planOpenings(links, roomConfig, interior, biomeGround, mapId, skip);
-    layers.objectLayer.fill(0);
+    const openings = planOpenings(links, roomConfig, interior, layers.baseLayer, biomeGround, mapId, skip, cap, reserved);
+    for (let i = 0; i < objectsBefore.length; i++) layers.objectLayer[i] = objectsBefore[i];
     for (let i = 0; i < occupancy.length; i++) occupancy[i] = occupancyBefore[i];
     const keepOut = new Set(openings.flatMap((o) => [...o.cells].filter((i) => !o.beside.has(i))));
     // A `wall` run's ring cells (`borderRuns`) give way to water and, within the dressing's reach, to every
@@ -230,8 +256,10 @@ export function placeForestOpenings(biome, roomConfig, layers, occupancy, interi
     for (const i of keepOut) occupancy[i] = true;
     for (const o of openings) {
       for (const c of o.trail.flat()) occupancy[idx(c.x, c.y, width)] = true;
-      for (let dy = -1; dy <= 1; dy++) {
-        for (let dx = -1; dx <= 1; dx++) if (inBounds(o.arrival.x + dx, o.arrival.y + dy, width, height)) occupancy[idx(o.arrival.x + dx, o.arrival.y + dy, width)] = true;
+      for (const at of [o.arrival, o.landing]) {
+        for (let dy = -1; dy <= 1; dy++) {
+          for (let dx = -1; dx <= 1; dx++) if (inBounds(at.x + dx, at.y + dy, width, height)) occupancy[idx(at.x + dx, at.y + dy, width)] = true;
+        }
       }
     }
     const border = placeForestBorder(biome, roomConfig, layers, occupancy, zones, keepOut, biomeGround);
@@ -255,9 +283,15 @@ export function placeForestOpenings(biome, roomConfig, layers, occupancy, interi
       throw new Error(`${mapId}: the forest border leaks — a player-sized box gets out to (${escape.x}, ${escape.y}). `
         + 'Raise border.forest.depth, or check the region\'s lattice (bands / shift) in border.forest.regions');
     }
+    const { trigger } = CONFIG.border.forest.opening;
+    if (openings[culprit].inset > trigger.inset) {
+      cap[culprit] = openings[culprit].inset - 1;
+      continue;
+    }
     console.log(`  ${mapId}: the opening toward ${openings[culprit].destId} at ${openings[culprit].degrees}° leaks past its trigger `
       + `at (${escape.x}, ${escape.y}) — trying the next bearing`);
     skip[culprit]++;
+    cap[culprit] = Infinity;
   }
 }
 

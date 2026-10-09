@@ -111,9 +111,13 @@ export const interiors = {
   // Depth 1 is a room off the street; depth 2 is the back room behind it.
   nestedChance: 0.45,
   maxDepth: 2,
-  // Doors are smash-to-open rather than key-locked: a locked building would need a key drop
-  // wired up to be enterable at all, and there is none yet.
-  doorType: 'wooden_door',
+  // Doors open by themselves. A building's entrance is `boardedDoorType` instead with this chance:
+  // smash it, or pry it with a crowbar.
+  doorType: 'door',
+  boardedDoorType: 'wooden_door',
+  boardedDoorChance: 0.15,
+  // Its own stream (as `interiorMaterials.seedSalt`), so rolling it moves nothing the shared `rng` draws.
+  boardedDoorSeedSalt: 0xd00f,
   // Columns between the door back out and the door deeper in, so the two never touch.
   doorSpacing: 4,
   // MULTI-LEVEL: a level above or below a room is its own nested map one depth deeper, reached through

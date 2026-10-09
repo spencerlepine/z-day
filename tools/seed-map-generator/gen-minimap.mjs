@@ -38,6 +38,7 @@ import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'fs
 import { join, resolve } from 'path';
 import { PNG } from 'pngjs';
 import { biomeTerrain, planWorld } from './generate-maps.mjs';
+import { paintLinkPaths } from './lib/world-links.mjs';
 
 // ---------------------------------------------------------------------------
 // Configuration
@@ -455,6 +456,8 @@ function generateMinimap() {
   // The biome terrain under the whole world. Replayed, not read from disk: `planWorld` is a pure
   // function of the seed, so it hands back the exact plan `generate-maps.mjs` built these maps from.
   const terrainMap = biomeTerrain(planWorld().biome);
+  // The links' paths across the gaps between chunks, so each trail meets its neighbour's on the world map.
+  console.log(`Link paths: ${paintLinkPaths(terrainMap, maps)} drawn across the gaps`);
 
   // Compute world bounds in tiles — the terrain's rim reaches past the outermost chunks.
   let minX = terrainMap.x, minY = terrainMap.y;

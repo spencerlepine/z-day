@@ -35,7 +35,7 @@ export enum ItemId {
   DOOR_KEY = 'doorKey',
   /**
    * The three themed keys, each opening exactly one door type. They are ordinary
-   * collectibles (`_collectible`) rather than a key *system*: a door names the id it wants
+   * items rather than a key *system*: a door names the id it wants
    * through `requiresKey`, so a fourth lock is a key id, a registry entry and a door def —
    * never a new mechanism. Each has its own keycard sprite.
    */

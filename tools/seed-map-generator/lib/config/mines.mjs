@@ -134,9 +134,9 @@ export const minesNetworks = {
     },
     lore: [{ decor: 'mine_warning_sign', on: ['mass'] }],
     rooms: [
-      { template: 'mine-lamp-room', chance: 1, name: 'Lamp Room', door: 'wooden_door' },
-      { template: 'mine-foreman-office', chance: 1, name: "Foreman's Office", door: 'wooden_door' },
-      { template: 'mines-magazine-room', chance: 0.8, name: 'Powder Magazine', door: 'wooden_door' },
+      { template: 'mine-lamp-room', chance: 1, name: 'Lamp Room', door: 'door' },
+      { template: 'mine-foreman-office', chance: 1, name: "Foreman's Office", door: 'door' },
+      { template: 'mines-magazine-room', chance: 0.8, name: 'Powder Magazine', door: 'door' },
     ],
     levels: [
       { link: 'mine-ladder-hole', network: 'mines-workings', shared: 'mines-workings', zone: 'junction', name: 'Ore Workings' },
@@ -180,7 +180,7 @@ export const minesNetworks = {
       },
     },
     lore: [{ decor: 'ore_vein_glint', on: ['mass'] }, { decor: 'mine_warning_sign', on: ['mass'] }],
-    rooms: [{ template: 'mine-hoist-room', chance: 1, name: 'Hoist Room', door: 'wooden_door' }],
+    rooms: [{ template: 'mine-hoist-room', chance: 1, name: 'Hoist Room', door: 'door' }],
     levels: [
       { link: 'mine-ore-pass', network: 'mines-flooded', shared: 'mines-flooded', zone: ['alcove', 'junction'], name: 'Flooded Deep' },
       { link: 'mine-ladder-hole', network: 'mines-flooded', shared: 'mines-flooded', zone: 'junction', name: 'Flooded Deep' },

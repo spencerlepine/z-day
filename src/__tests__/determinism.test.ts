@@ -27,7 +27,9 @@ import { enemySystem, freshGame } from './contract/fixtures';
 
 const persisted = () => {
   const live = gameStore.getState() as unknown as Record<string, unknown>;
-  return JSON.stringify(Object.keys(freshDefaultState()).map((k) => [k, live[k]]));
+  // The start map and position are random per new game (see freshNewGameState), not sim output.
+  const keys = Object.keys(freshDefaultState()).filter((k) => k !== 'currentMap' && k !== 'playerPosition');
+  return JSON.stringify(keys.map((k) => [k, live[k]]));
 };
 
 const LOOTER = Object.keys(ENEMY_TYPES).find((t) => ENEMY_TYPES[t as EnemyType].lootTable.length > 0) as EnemyType;

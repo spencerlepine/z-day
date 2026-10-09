@@ -1,0 +1,41 @@
+# Emergency supplies against the cellar wall (1x1): a white plastic supply tote with a red cross on
+# its front and the red first-aid kit of `emergency-kit` stacked on its lid, a pack of batteries beside
+# it. The tote half of `emergency-kit-stack-horizontal`; the second kit that stood beside it is now
+# the lootable `emergency-kit` container. Collides on its footprint.
+name: emergency-kit-tote
+description: A white emergency supply tote with a red first-aid kit on it and a pack of batteries.
+cells: [1, 1]
+foot: [8, 15]
+box: [12, 6]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  tote:   {ramp: picket-fence-paint, bands: [-0.3, 0.3, 0.92]}
+  case:   {ramp: fire-hydrant-red, bands: [-0.3, 0.3, 0.92]}
+  cross:  {ramp: picket-fence-paint, bands: [-0.3, 0.3, 0.92], priority: 3}
+  red:    {ramp: fire-hydrant-red, bands: [-0.3, 0.3, 0.92], priority: 3}
+  metal:  {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 2}
+  batt:   {ramp: fire-hydrant-yellow, bands: [-0.3, 0.2, 0.7], priority: 3}
+
+groups:
+  base: {k: 0.0}
+  top: {k: 0.0, join: 0.0}
+  things: {k: 0.0, join: 0.0}
+
+parts:
+  # the tote, its lid lip and the red cross on its front
+  - group: base
+    mat: tote
+    box: {c: [0, 0.32, 0.15], half: [0.36, 0.22, 0.15], radius: 0.03}
+    regions:
+      - {where: "(y < 0.13) & (((abs(x) < 0.06) & (abs(z - 0.14) < 0.1)) | ((abs(x) < 0.15) & (abs(z - 0.14) < 0.05)))", mat: red}
+  - {group: base, mat: tote, box: {c: [0, 0.32, 0.305], half: [0.38, 0.235, 0.02], radius: 0.01}}
+  # the kit on its lid, a pack of batteries beside it
+  - group: top
+    mat: case
+    box: {c: [-0.12, 0.36, 0.41], half: [0.2, 0.15, 0.09], radius: 0.02}
+    regions:
+      - {where: "(z > 0.48) & (((abs(x + 0.12) < 0.05) & (abs(y - 0.36) < 0.12)) | ((abs(x + 0.12) < 0.13) & (abs(y - 0.36) < 0.05)))", mat: cross}
+  - {group: things, mat: batt, box: {c: [0.22, 0.3, 0.36], half: [0.09, 0.07, 0.04], radius: 0.01}}

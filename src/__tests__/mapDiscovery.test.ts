@@ -14,14 +14,12 @@ import type { MinimapManifest, MinimapRoom } from '../ui/components/MapData';
 import {
   decodeCells,
   DISCOVERY_CELL_TILES,
-  DISCOVERY_RADIUS_TILES,
   DiscoveryGrid,
   encodeCells,
   MapDiscovery,
   paintFog,
   type DiscoveryStore,
 } from '../ui/components/MapDiscovery';
-import { MINIMAP_VIEWPORT_TILES_WIDE } from '../ui/components/MinimapViewport';
 
 /** A manifest with one 100×80 chunk at the world's origin — all `MapDiscovery` reads. */
 function fakeManifest(worldId = 'world-a'): MinimapManifest {
@@ -61,7 +59,8 @@ describe('discovery cells: base64 bitset', () => {
 
   it('round-trips a grid through its persisted form', () => {
     const grid = new DiscoveryGrid(439, 374, 1);
-    grid.revealCircle(200, 150, 30);
+    grid.reveal(200, 150);
+    grid.reveal(230, 150);
     const copy = new DiscoveryGrid(439, 374, 1, grid.encode());
     for (let row = 0; row < grid.rows; row++) {
       for (let col = 0; col < grid.cols; col++) expect(copy.has(col, row)).toBe(grid.has(col, row));
@@ -70,56 +69,71 @@ describe('discovery cells: base64 bitset', () => {
 
   it('sizes the current world to a few hundred bytes', () => {
     const grid = new DiscoveryGrid(439, 374, 1);
-    expect([grid.cols, grid.rows]).toEqual([55, 47]);
-    expect(grid.byteLength).toBe(324);
+    expect([grid.cols, grid.rows]).toEqual([37, 36]);
+    expect(grid.byteLength).toBe(167);
+  });
+
+  it('reads a save from the square grid as empty', () => {
+    const grid = new DiscoveryGrid(439, 374, 1, encodeCells(new Uint8Array(324).fill(255)));
+    expect(grid.isRevealedAt(200, 150)).toBe(false);
   });
 });
 
-describe('DiscoveryGrid.revealCircle', () => {
-  it('clips a circle at the world\'s top-left corner to the cells that exist', () => {
+describe('DiscoveryGrid hexagons', () => {
+  it('maps every pixel to the hexagon whose centre is nearest, centres included', () => {
     const grid = new DiscoveryGrid(439, 374, 1);
-    // Cell centres within 15px of (0,0): (0,0) at 5.7, (1,0) and (0,1) at 12.6 — (1,1) is 17.0.
-    expect(grid.revealCircle(0, 0, 15)).toBe(true);
-    expect(grid.has(0, 0) && grid.has(1, 0) && grid.has(0, 1)).toBe(true);
-    expect(grid.has(1, 1)).toBe(false);
-    expect(grid.has(-1, 0)).toBe(false);
-    // Nothing new the second time.
-    expect(grid.revealCircle(0, 0, 15)).toBe(false);
+    for (const [col, row] of [[0, 0], [5, 4], [5, 5], [36, 35]]) {
+      const c = grid.centerOf(col, row);
+      expect(grid.cellAt(c.x, c.y)).toEqual({ col, row });
+      expect(grid.cellAt(c.x + 4, c.y + 2)).toEqual({ col, row });
+    }
   });
 
-  it('clips at the bottom-right corner, including the partial last cell', () => {
+  it('shifts odd rows half a hexagon right', () => {
     const grid = new DiscoveryGrid(439, 374, 1);
-    expect(grid.revealCircle(438.9, 373.9, DISCOVERY_RADIUS_TILES)).toBe(true);
-    expect(grid.has(grid.cols - 1, grid.rows - 1)).toBe(true);
-    expect(grid.has(grid.cols, grid.rows - 1)).toBe(false);
-    expect(grid.isRevealedAt(438, 373)).toBe(true);
-    expect(grid.isRevealedAt(500, 373)).toBe(false);
+    expect(grid.centerOf(3, 1).x - grid.centerOf(3, 0).x).toBe(grid.cellPx / 2);
   });
 
-  it('measures cells in map pixels when a pixel spans several tiles', () => {
+  it('measures hexagons in map pixels when a pixel spans several tiles', () => {
     expect(new DiscoveryGrid(439, 374, 2).cellPx).toBe(DISCOVERY_CELL_TILES / 2);
   });
 });
 
-describe('discovery radius', () => {
-  it('is half the minimap viewport\'s width, in tiles', () => {
-    expect(DISCOVERY_RADIUS_TILES).toBe(MINIMAP_VIEWPORT_TILES_WIDE / 2);
+describe('DiscoveryGrid.reveal', () => {
+  it('uncovers only the hexagon stepped into, once', () => {
+    const grid = new DiscoveryGrid(439, 374, 1);
+    expect(grid.reveal(200, 150)).toBe(true);
+    expect(grid.reveal(201, 151)).toBe(false);
+    expect(grid.isRevealedAt(200, 150)).toBe(true);
+    expect(grid.isRevealedAt(200 + grid.cellPx, 150)).toBe(false);
+  });
+
+  it('clamps at the world\'s corners', () => {
+    const grid = new DiscoveryGrid(439, 374, 1);
+    expect(grid.reveal(0, 0)).toBe(true);
+    expect(grid.has(0, 0)).toBe(true);
+    expect(grid.reveal(438.9, 373.9)).toBe(true);
+    expect(grid.has(-1, 0)).toBe(false);
   });
 });
 
 describe('paintFog', () => {
-  it('clears every pixel of an uncovered cell and leaves the rest at the fog alpha', () => {
-    const grid = new DiscoveryGrid(32, 32, 1);
-    grid.revealCircle(12, 12, 1); // only cell (1,1): pixels 8..15
-    const data = new Uint8ClampedArray(32 * 32 * 4);
-    paintFog(grid, data, 32, 32, [7, 8, 4], 255);
-    const alpha = (x: number, y: number) => data[(y * 32 + x) * 4 + 3];
-    for (let y = 8; y < 16; y++) for (let x = 8; x < 16; x++) expect(alpha(x, y)).toBe(0);
+  it('clears a hexagon around an uncovered cell and leaves the rest at the fog alpha', () => {
+    const grid = new DiscoveryGrid(64, 64, 1);
+    grid.reveal(32, 32);
+    const { col, row } = grid.cellAt(32, 32);
+    const c = grid.centerOf(col, row);
+    const data = new Uint8ClampedArray(64 * 64 * 4);
+    paintFog(grid, data, 64, 64, [7, 8, 4], 255);
+    const alpha = (x: number, y: number) => data[(Math.floor(y) * 64 + Math.floor(x)) * 4 + 3];
+    expect(alpha(c.x, c.y)).toBe(0);
+    // Flat sides at the half-width; the top and bottom corners at the radius.
+    expect(alpha(c.x + grid.cellPx / 2 - 1, c.y)).toBe(0);
+    expect(alpha(c.x, c.y - grid.radiusPx + 1)).toBe(0);
+    // A hexagon, not a square: the bounding box's corner stays fogged.
+    expect(alpha(c.x + grid.cellPx / 2 - 1, c.y - grid.radiusPx + 1)).toBe(255);
     expect(alpha(0, 0)).toBe(255);
-    expect(alpha(31, 31)).toBe(255);
-    // A disc, not a square: a little past the cell's edge midpoint, but not past its corner.
-    expect(alpha(16, 12)).toBe(0);
-    expect(alpha(17, 17)).toBe(255);
+    expect(alpha(63, 63)).toBe(255);
     expect([data[0], data[1], data[2]]).toEqual([7, 8, 4]);
   });
 });
@@ -159,7 +173,7 @@ describe('MapDiscovery', () => {
 
   it('discards cells saved against a different world, and overwrites them on the next reveal', () => {
     const old = new DiscoveryGrid(439, 374, 1);
-    old.revealCircle(300, 300, 40);
+    old.reveal(300, 300);
     const { state, store } = fakeStore({ worldId: 'world-old', cells: old.encode() });
     const discovery = new MapDiscovery(store);
     const grid = discovery.gridFor(fakeManifest('world-new'));

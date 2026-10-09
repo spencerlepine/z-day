@@ -38,7 +38,7 @@
  * The world starts black and is uncovered as the player walks the overworld: `MapDiscovery`
  * (`ui/components/`, ticked from the game loop) owns which cells are uncovered and persists them.
  * This surface only draws them — one canvas at the world image's resolution, rebuilt on every
- * opening (the world is frozen while it is up), black with a hard-edged disc cleared per
+ * opening (the world is frozen while it is up), black with a hard-edged hexagon cleared per
  * uncovered cell, and scaled with the terrain so its edge steps in whole map pixels. It sits over
  * the terrain and under everything else. A chunk's pin and name show once the player has *entered*
  * that chunk (`visitedLocations`), not when its pin's pixel is uncovered; doors (once discovered —
@@ -327,7 +327,7 @@ export class MapOverlay {
   }
 
   /**
-   * Paints the fog for this opening: `bgBlack` over the whole world image, a disc cleared around
+   * Paints the fog for this opening: `bgBlack` over the whole world image, a hexagon cleared for
    * every uncovered cell (`paintFog`). At the world image's own resolution, so `draw()` scales it
    * with the terrain and its pixel-stepped edge lands on whole map pixels.
    */

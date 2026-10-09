@@ -840,7 +840,8 @@ for (const file of readdirSync(MAPS_DIR).filter((f) => OVERWORLD_PATTERN.test(f)
   const { width: W, height: H } = map;
   const objects = map.layers.find((l) => l.name === 'objects').data;
   const open = (x, y) => x >= 0 && y >= 0 && x < W && y < H && objects[y * W + x] === 0;
-  for (const exit of (map.interactables ?? []).filter((it) => it.type === 'area_exit')) {
+  // A ledge link's trigger stands on a plateau's top, not in a corridor through the trees.
+  for (const exit of (map.interactables ?? []).filter((it) => it.type === 'area_exit' && it.link !== 'ledge')) {
     const r = rectOf(exit);
     const eastWest = r.h > r.w;
     // Outward is from the arrival toward the trigger.

@@ -41,6 +41,9 @@ const LABEL_FADE_MS = 300;
  */
 const SETTLE_TICKS = 2;
 
+/** Extra milliseconds held fully black after the map loads, so the new room's mobs can spawn. */
+const SPAWN_HOLD_MS = 150;
+
 /** Whole ticks in `ms` milliseconds of game time. */
 const ticksFor = (ms: number) => Math.round(ms / 1000 / SIM_DT);
 
@@ -109,7 +112,7 @@ export class TransitionSystem {
     // that samples it. Yielding for a couple of frames while the overlay is still fully
     // opaque means the first frame the player can see is already complete, instead of
     // the new map's walls popping in a frame or two into the fade.
-    await this.wait(SETTLE_TICKS);
+    await this.wait(SETTLE_TICKS + ticksFor(SPAWN_HOLD_MS));
 
     // The fade is above story UI, so lower it before opening the cutscene. Keep the transition
     // gate released while the story is paging so the game loop can drive its input.

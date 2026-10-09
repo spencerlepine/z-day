@@ -120,12 +120,13 @@ export class AnimationSystem {
   /**
    * Switches an entity to an animation, restarting from frame 0. Re-requesting the
    * animation already playing is a no-op, so callers can call this every frame.
+   * `startFrame` begins the animation partway in instead of at frame 0.
    */
-  play(entityId: string, animation: string, setName?: string) {
+  play(entityId: string, animation: string, setName?: string, startFrame = 0) {
     const current = this.states.get(entityId);
     if (current?.animation === animation) return;
     const resolvedSet = setName ?? animation.split('_')[0];
-    this.states.set(entityId, { animation, setName: resolvedSet, elapsed: 0, frameIndex: 0, finished: false });
+    this.states.set(entityId, { animation, setName: resolvedSet, elapsed: 0, frameIndex: startFrame, finished: false });
   }
 
   /** Test-only: live animation-state count, used by the perf harness to detect leaks. */

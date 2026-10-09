@@ -292,7 +292,7 @@ export const buildings = {
       interiorNetworks: {
         'mines-headframe-timber': { network: 'mines-flooded', shared: 'mines-flooded', exitType: 'mine_cage_gate', name: 'Flooded Deep' },
         'mines-headframe-steel': { network: 'mines-flooded', shared: 'mines-flooded', exitType: 'mine_cage_gate', name: 'Flooded Deep' },
-        'mines-powder-magazine': { network: 'mines-galleries', shared: 'mines-galleries', exitType: 'wooden_door', name: 'Upper Galleries' },
+        'mines-powder-magazine': { network: 'mines-galleries', shared: 'mines-galleries', exitType: 'door', name: 'Upper Galleries' },
       },
       facings: { S: 6, E: 1, W: 1 },
       heights: { 1: 3, 2: 1, 3: 1 },

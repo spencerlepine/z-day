@@ -35,9 +35,7 @@ export class GroundItem {
   /** The rarity burst behind the outline, centred on the art — null below rare. */
   rays: Sprite | null;
   /**
-   * Seconds left before this drop despawns. `Infinity` for a progression collectible, which is
-   * how "never despawns" is expressed — no branch below has to know about the item class, and the
-   * fade-out is skipped for free since `Infinity` never falls under `FADE_OUT_DURATION`.
+   * Seconds left before this drop despawns.
    */
   lifetime: number;
   elapsed = 0;

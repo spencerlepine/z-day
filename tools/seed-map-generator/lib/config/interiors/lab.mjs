@@ -193,7 +193,7 @@ export const labL3Interiors = {
   },
   floorSet: 'lab-l3-rooms',
   furnitureSet: 'lab-l3-rooms',
-  exitType: 'metal_door',
+  exitType: 'door',
   // Zone pins only where no plan pins (each plan pins its first zone's north run — viewing windows, labels, panels,
   // cage banks, body drawers — per skin: intact / cracked / breached).
   lore: [

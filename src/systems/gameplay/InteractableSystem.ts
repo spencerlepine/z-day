@@ -489,6 +489,13 @@ export class InteractableSystem {
       }
     }
 
+    // Unlocked doors open as soon as the player is in reach; the opened state is persisted like any other.
+    for (const { entry, def } of this.intactInReach()) {
+      if (def.interactAction !== InteractAction.AUTO_OPEN) continue;
+      this.damageToMinState(entry, def);
+      return;
+    }
+
     // Chests first, and in their own loop: this one sees an already-opened chest, which the
     // generator below cannot. Handled ahead of it so an INTACT chest can't fall through to the
     // ordinary ATTACK branch and be smashed instead of opened.

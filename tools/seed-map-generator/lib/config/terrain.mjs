@@ -72,8 +72,8 @@ export const networks = {
       kinds: { default: { water_main: 0.6, water_main_leaking: 0.4 }, ransacked: { water_main_leaking: 0.7, water_main: 0.3 } },
     },
     rooms: [
-      { template: 'sewer-maintenance', chance: 0.7, name: 'Maintenance Room', door: 'metal_door' },
-      { template: 'storm-drain', chance: 0.6, name: 'Drain Valve Room', door: 'metal_door' },
+      { template: 'sewer-maintenance', chance: 0.7, name: 'Maintenance Room', door: 'door' },
+      { template: 'storm-drain', chance: 0.6, name: 'Drain Valve Room', door: 'door' },
     ],
     levels: [{ link: 'grate-hole', network: 'sewers-main', zone: 'junction', name: 'Sewers — Main Line' }],
     containers: { [ContainerSite.INTERIOR_WALL]: 1.3 },
@@ -119,7 +119,7 @@ export const networks = {
       kinds: { default: { water_main: 0.5, water_main_leaking: 0.5 }, ransacked: { water_main_leaking: 0.75, water_main: 0.25 } },
     },
     rooms: [
-      { template: 'sewer-maintenance', chance: 0.85, name: 'Maintenance Room', door: 'metal_door' },
+      { template: 'sewer-maintenance', chance: 0.85, name: 'Maintenance Room', door: 'door' },
     ],
     containers: { [ContainerSite.INTERIOR_WALL]: 1.3 },
     containerTypes: {
@@ -259,10 +259,10 @@ export const networks = {
     },
     decor: { chance: 0.12, kinds: { stain: 3, crack: 1.5, poster: 0.4, wall_map: 0.3, calendar: 0.2, level_stencil: 0.6 } },
     rooms: [
-      { kind: 'barracks', chance: 1, name: 'Dormitory', door: 'metal_door', windowless: true, sign: 'wing_sign_dorms' },
-      { kind: 'armory', chance: 0.85, name: 'Armory', door: 'metal_door', windowless: true, sign: 'wing_sign_armory' },
-      { kind: 'mess-hall', chance: 0.8, name: 'Mess', door: 'metal_door', windowless: true, sign: 'wing_sign_mess' },
-      { kind: 'pump-house', chance: 1, name: 'Generator Room', door: 'metal_door', windowless: true, sign: 'wing_sign_power' },
+      { kind: 'barracks', chance: 1, name: 'Dormitory', door: 'door', windowless: true, sign: 'wing_sign_dorms' },
+      { kind: 'armory', chance: 0.85, name: 'Armory', door: 'door', windowless: true, sign: 'wing_sign_armory' },
+      { kind: 'mess-hall', chance: 0.8, name: 'Mess', door: 'door', windowless: true, sign: 'wing_sign_mess' },
+      { kind: 'pump-house', chance: 1, name: 'Generator Room', door: 'door', windowless: true, sign: 'wing_sign_power' },
     ],
     levels: [
       { link: 'bunker-stairs-down', network: 'lab-l2', name: 'Level 2 — Research Offices' },
@@ -300,11 +300,11 @@ export const networks = {
     // The B2 RESEARCH wayfinding plate rolls along the corridors' mass faces (`wing_sign`).
     decor: { chance: 0.2, kinds: { vent: 2, pipe: 2, stain: 2, crack: 1.5, poster: 0.4, wall_map: 0.3, calendar: 0.3, wing_sign: 3 } },
     rooms: [
-      { kind: 'lab-records', chance: 1, name: 'Records Room', door: 'metal_door' },
-      { kind: 'lab-meeting', chance: 1, name: 'Meeting Room', door: 'metal_door' },
-      { kind: 'lab-servers', chance: 1, name: 'Computer Room', door: 'metal_door' },
-      { kind: 'lab-office', chance: 1, name: 'Offices', door: 'metal_door' },
-      { kind: 'lab-office', chance: 0.5, name: 'Offices', door: 'metal_door' },
+      { kind: 'lab-records', chance: 1, name: 'Records Room', door: 'door' },
+      { kind: 'lab-meeting', chance: 1, name: 'Meeting Room', door: 'door' },
+      { kind: 'lab-servers', chance: 1, name: 'Computer Room', door: 'door' },
+      { kind: 'lab-office', chance: 1, name: 'Offices', door: 'door' },
+      { kind: 'lab-office', chance: 0.5, name: 'Offices', door: 'door' },
     ],
     levels: [
       { link: 'bunker-stairs-down', network: 'lab-l3', zone: 'junction', name: 'Level 3 — Experiment Labs' },
@@ -356,11 +356,11 @@ export const networks = {
     },
     // Each room's door `sign`: the tank hall's viewing window beside it, beacons / status panels by the others.
     rooms: [
-      { kind: 'specimen-hall', chance: 1, name: 'Specimen Tank Hall', door: 'metal_door', sign: 'containment_window' },
-      { kind: 'vivisection', chance: 0.8, name: 'Vivisection Theater', door: 'metal_door', sign: 'emergency_light' },
-      { kind: 'lab-cold-storage', chance: 0.7, name: 'Cold Storage', door: 'metal_door' },
-      { kind: 'animal-pens', chance: 0.75, name: 'Animal Pens', door: 'metal_door', sign: { default: 'containment_panel', breached: 'containment_panel_alarm' } },
-      { kind: 'growing-nursery', chance: 0.7, name: 'Growing-Tube Nursery', door: 'metal_door', sign: { default: 'containment_panel', breached: 'containment_panel_alarm' } },
+      { kind: 'specimen-hall', chance: 1, name: 'Specimen Tank Hall', door: 'door', sign: 'containment_window' },
+      { kind: 'vivisection', chance: 0.8, name: 'Vivisection Theater', door: 'door', sign: 'emergency_light' },
+      { kind: 'lab-cold-storage', chance: 0.7, name: 'Cold Storage', door: 'door' },
+      { kind: 'animal-pens', chance: 0.75, name: 'Animal Pens', door: 'door', sign: { default: 'containment_panel', breached: 'containment_panel_alarm' } },
+      { kind: 'growing-nursery', chance: 0.7, name: 'Growing-Tube Nursery', door: 'door', sign: { default: 'containment_panel', breached: 'containment_panel_alarm' } },
     ],
     levels: [
       { link: 'wall-vent', network: 'vent-crawl', shared: 'vent-crawl', zone: ['alcove', 'tunnel'], sign: 'wall_vent_cover', name: 'Ventilation Ducts' },
@@ -428,8 +428,8 @@ export const networks = {
       },
     ],
     rooms: [
-      { kind: 'lab-office', chance: 0.9, name: "The Doctor's Study", door: 'metal_door', zone: ['tunnel', 'junction'] },
-      { kind: 'growing-nursery', chance: 0.6, name: 'Brood Nursery', door: 'metal_door', zone: ['tunnel', 'junction'] },
+      { kind: 'lab-office', chance: 0.9, name: "The Doctor's Study", door: 'door', zone: ['tunnel', 'junction'] },
+      { kind: 'growing-nursery', chance: 0.6, name: 'Brood Nursery', door: 'door', zone: ['tunnel', 'junction'] },
     ],
     levels: [
       { link: 'ladder-up', network: 'boss-lair-catwalk', zone: 'lab', exitType: 'ladder_hole_grate', name: 'Catwalk Ring' },
@@ -504,7 +504,7 @@ export const networks = {
       },
     },
     lore: [{ decor: 'mine_warning_sign', on: ['mass'] }],
-    rooms: [{ template: 'mine-powder-magazine', chance: 0.8, name: 'Powder Magazine', door: 'wooden_door' }],
+    rooms: [{ template: 'mine-powder-magazine', chance: 0.8, name: 'Powder Magazine', door: 'door' }],
     levels: [{ link: 'dirt-hole', network: 'mine-deep', zone: ['junction', 'alcove'], name: 'Lower Gallery' }],
     containers: { [ContainerSite.INTERIOR_WALL]: 0.9 },
     containerTypes: {

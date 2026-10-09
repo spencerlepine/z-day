@@ -427,6 +427,7 @@ Non-launch-blocking art redraws, moved from TASK-TODO.md.
 - **Type:** art/sprite pipeline
 - **Needs design doc:** no
 - **Open questions:** Exact look of the gap (light spill vs. dark hallway); how it pairs with the south-facing door in the haunted house case.
+- **Context:** Motivating case is the haunted house entrance: a south-facing door leads to another south-facing door, so the inner one needs a north-facing opening. It should not draw a literal door; a light or hallway-like gap that makes it obvious the player can walk through. Tool: `tools/interior-wall-generator`.
 
 ### Fix hallway sprites using default grayscale art [STATUS: TODO]
 - **Description:** The hallway pieces fall back to the default grayscale art. I think the indoor art tools never created a section for the hallway pieces. Add hallway sections to the generators and regenerate with proper themed art. Tools: `tools/ground-tile-generator` and `tools/interior-wall-generator`. Keep existing gids stable (sheets are append-only).
@@ -436,3 +437,4 @@ Non-launch-blocking art redraws, moved from TASK-TODO.md.
 - **Type:** art/sprite pipeline
 - **Needs design doc:** no
 - **Open questions:** Confirm which tool is missing the hallway section (ground, walls, or both); target materials/themes for hallways.
+- **Context:** Initial grep (not a full read): `tools/ground-tile-generator` has no hallway handling at all; `tools/interior-wall-generator` only mentions hallways as a mockup plan shape (`mockup.py`: `('hallway', room(16, 4, doors=[2]))`, README line 24), not as a themed piece/section. Likely both tools are missing it. Unverified: that the in-game fallback is the default grayscale template (`tools/ground-tile-generator/template-grayscale-16x16.png`).

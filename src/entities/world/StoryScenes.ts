@@ -32,9 +32,9 @@ export enum StorySceneId {
   /** The Brute's pre-fight taunt. Lives on its `EnemyTypeDef.dialogScene`. */
   BRUTE_TAUNT = 'bruteTaunt',
 
-  // --- Collectible unlocks. One per progression item, named on its `_cutscene`. ---
-  // The scene is the reward ceremony for finding a collectible, and it plays exactly once
-  // because `completedScenes` is keyed by these ids. A collectible added later brings its own
+  // --- Progression item unlocks. One per progression item, named on its `_cutscene`. ---
+  // The scene is the reward ceremony for finding a progression item, and it plays exactly once
+  // because `completedScenes` is keyed by these ids. A progression item added later brings its own
   // member and entry here — that pair *is* the feature, with no branching anywhere.
   FOUND_JOURNAL = 'foundJournal',
   FOUND_COMPASS = 'foundCompass',
@@ -48,7 +48,7 @@ export enum StorySceneId {
   FOUND_BIOLAB_DOOR_KEY = 'foundBiolabDoorKey',
 
   // --- Legendary finds. One per Legendary-tier weapon, named on its `_cutscene`. ---
-  // The same reward ceremony as a collectible's, on the legendary plate. What makes this play once
+  // The same reward ceremony as a progression item's, on the legendary plate. What makes this play once
   // is `completedScenes`, checked by `StoryDirector.playCutscene`.
   FOUND_DEAGLE = 'foundDeagle',
 }
@@ -135,7 +135,7 @@ const COLLECTIBLE_PLATE_LEGENDARY = '/sprites/cutscene/cutscene-sunburst-fullscr
 
 /**
  * The find-an-item scenes, built from a table so they can't drift apart. Two kinds share it,
- * because the ceremony is identical and only the trigger differs: every **collectible**, and
+ * because the ceremony is identical and only the trigger differs: every **progression item**, and
  * every **Legendary-tier weapon**.
  *
  * Each is a **single slide: the sunburst plate, the item's own sprite held up in the middle of

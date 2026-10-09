@@ -15,7 +15,7 @@ import type { GaitConfig } from './AiConfig';
  * `attackRadius` is in tiles (melee reach and the radius used for `attack`
  * interactables); `speed` is world units per second; `damage` is the fallback used
  * when no weapon is equipped. The hitbox is much smaller than the 32×32 sprite frame:
- * it's a feet box, 14×10 (x=9..22, y=17..26), so collision is decided by where the player
+ * it's a feet box, 14×10 (x=9..22, y=19..28), so collision is decided by where the player
  * is standing rather than by the whole body.
  *
  * The offsets are **where the box sits inside the sprite cell** — `PlayerSystem` places the
@@ -41,7 +41,7 @@ export const PLAYER_STATS = {
   hitboxW: 14,
   hitboxH: 10,
   hitboxOffsetX: 9,
-  hitboxOffsetY: 17,
+  hitboxOffsetY: 19,
 };
 
 /**
@@ -85,6 +85,19 @@ export const PLAYER_WALK_PITCH_VARIATION = 0.08;
  */
 export const PLAYER_ROLL_DURATION = 7 / 12;
 export const PLAYER_ROLL_DISTANCE_TILES = 5.5;
+
+/**
+ * How lopsided the roll's speed curve is, 0..1. Speed falls linearly across the roll from
+ * `1 + k` times the average at launch to `1 - k` times at the end, so the dash bursts out and
+ * settles. The total distance and duration are unchanged; 0 is the old constant speed.
+ */
+export const PLAYER_ROLL_SPEED_CURVE = 0.8;
+
+/**
+ * Roll frames skipped at the start, so the dive reads as already under way when the player
+ * launches. The remaining frames are spread over `PLAYER_ROLL_DURATION`.
+ */
+export const PLAYER_ROLL_START_FRAME = 1;
 
 /** World units per second during a roll — derived so the distance lands in exactly the duration. */
 export const PLAYER_ROLL_SPEED = (PLAYER_ROLL_DISTANCE_TILES * TILE_SIZE) / PLAYER_ROLL_DURATION;

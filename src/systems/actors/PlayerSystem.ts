@@ -48,7 +48,9 @@ import {
     PLAYER_ROLL_DURATION,
     PLAYER_ROLL_DOUBLE_TAP_WINDOW,
     PLAYER_ROLL_SOUND,
+    PLAYER_ROLL_START_FRAME,
     PLAYER_ROLL_SPEED,
+    PLAYER_ROLL_SPEED_CURVE,
     PLAYER_SPRINT_HOLD_THRESHOLD,
     PLAYER_SPRINT,
     PLAYER_RUN_GAIT,
@@ -140,6 +142,8 @@ export class PlayerSystem {
   private rollDirX = 0;
   private rollDirY = 0;
   private rollRemaining = 0;
+  /** Seconds into the current roll, which positions it on the speed curve. */
+  private rollElapsed = 0;
   /**
    * Seconds per frame of the roll sheet, so the whole dive fits in the roll's own duration
    * rather than the global cadence. Measured from the loaded sheet in `init`; the default is
@@ -317,6 +321,7 @@ export class PlayerSystem {
   cancelRoll() {
     this.rolling = false;
     this.rollRemaining = 0;
+    this.rollElapsed = 0;
     // A sprint is dropped alongside the roll: the same non-gameplay transitions (menu,
     // death, map change) that must not leave a roll running must not leave a sprint
     // running either. `miscHeldTime` is left alone so a roll that ends naturally with the
@@ -369,7 +374,7 @@ export class PlayerSystem {
     // Read from the sheet, not hand-entered, so re-cutting the roll to more or fewer frames
     // needs no code change — the same way `playInteractAnimation` sizes its hold.
     const rollFrames = this.animationSystem.getSet('roll')?.frameCounts['roll_down'] ?? 0;
-    if (rollFrames > 0) this.rollFrameDuration = PLAYER_ROLL_DURATION / rollFrames;
+    if (rollFrames > 0) this.rollFrameDuration = PLAYER_ROLL_DURATION / Math.max(1, rollFrames - PLAYER_ROLL_START_FRAME);
 
     const initialTexture = this.animationSystem.getSet('idle')!.textures['idle_down_0'];
     this.sprite = new Sprite(initialTexture);
@@ -563,10 +568,21 @@ export class PlayerSystem {
     // the authority on both figures.
     const moveSpeed = (this.sprinting ? state.getPlayerSprintSpeed() : state.getPlayerSpeed()) * this.moveSpeedScale();
 
+    // Distance this frame is the integral of the linear speed curve over the frame's slice of
+    // the roll, so the curve covers exactly the roll distance in exactly the roll duration.
+    let rollStep = 0;
+    if (this.rolling) {
+      const k = PLAYER_ROLL_SPEED_CURVE;
+      const u0 = Math.min(1, this.rollElapsed / PLAYER_ROLL_DURATION);
+      this.rollElapsed += dt;
+      const u1 = Math.min(1, this.rollElapsed / PLAYER_ROLL_DURATION);
+      rollStep = PLAYER_ROLL_SPEED * PLAYER_ROLL_DURATION * ((u1 - u0) * (1 + k) - k * (u1 * u1 - u0 * u0));
+    }
+
     const velocity = this.rolling
       ? {
-          x: this.rollDirX * PLAYER_ROLL_SPEED * dt,
-          y: this.rollDirY * PLAYER_ROLL_SPEED * dt,
+          x: this.rollDirX * rollStep,
+          y: this.rollDirY * rollStep,
         }
       : {
           x: movement.x * moveSpeed * dt,
@@ -671,7 +687,7 @@ export class PlayerSystem {
       animKey = this.anchored ? `mounted_${lookupDir}` : `idle_${lookupDir}`;
     }
 
-    this.animationSystem.play('player', animKey);
+    this.animationSystem.play('player', animKey, undefined, this.rolling ? PLAYER_ROLL_START_FRAME : 0);
     // Cadence per animation, because the three cases want different things. The roll spreads
     // its whole sheet over the roll's fixed duration; a gait plays at the rate ITS OWN sheet was
     // drawn for, scaled by the speed actually being travelled at — so the run is not played at
@@ -746,6 +762,7 @@ export class PlayerSystem {
     this.rollDirX = movement.x / len;
     this.rollDirY = movement.y / len;
     this.rollRemaining = PLAYER_ROLL_DISTANCE_TILES * TILE_SIZE;
+    this.rollElapsed = 0;
     // play() ignores a re-request of the animation already running, so rolling twice in
     // the same direction would otherwise resume mid-sequence instead of restarting.
     this.animationSystem.reset('player');

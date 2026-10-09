@@ -45,11 +45,13 @@ export function lootEntryRollsOn(entry: LootEntry, difficulty: Difficulty): bool
 export const CHEST_SLOTS = 18;
 
 export enum InteractableType {
+  /** The plain unlocked door: opens by itself when the player comes in reach. */
+  DOOR = 'door',
   METAL_DOOR = 'metal_door',
   INDUSTRIAL_DOOR = 'industrial_door',
   WOODEN_DOOR = 'wooden_door',
   /**
-   * The three collectible-keyed doors. Each is `INDUSTRIAL_DOOR` with a different `requiresKey`
+   * The three item-keyed doors. Each is `INDUSTRIAL_DOOR` with a different `requiresKey`
    * and refusal line — a lock is which key it names, so these needed no new mechanism and no new
    * art (all doors share the one south-facing sprite pair).
    */
@@ -198,6 +200,8 @@ export enum InteractAction {
   ATTACK = 'attack',
   /** Use key — consumes a required key item to open. */
   CONSUME = 'consume',
+  /** No input — opens by itself the first time the player is in reach (unlocked doors). */
+  AUTO_OPEN = 'auto_open',
   /** Attack key — opens a dialog instead of dealing damage (signs, NPCs). */
   DIALOG = 'dialog',
 }
@@ -373,7 +377,7 @@ export interface MapInteractable {
 
 
 /**
- * The collectible-keyed doors, one def per (type, key) pair.
+ * The item-keyed doors, one def per (type, key) pair.
  *
  * A table because a lock is entirely described by the key it names: everything else — durability,
  * the shared sprite pair, the CONSUME action that auto-unlocks on approach — is the industrial
@@ -459,6 +463,22 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
   // them. The types still differ in how you get through one — a crowbar, a key, or brute force —
   // which is the part that matters to the player. Per-material door art can reintroduce
   // per-type sprites later without touching anything else here.
+  [InteractableType.DOOR]: {
+    type: InteractableType.DOOR,
+    wallDoor: true,
+    durability: 1,
+    minState: MapObjectState.DAMAGED,
+    destroyedBehavior: DestroyedBehavior.PERSIST,
+    removesColliderOnDamage: true,
+    interactAction: InteractAction.AUTO_OPEN,
+    sprites: {
+      [MapObjectState.INTACT]: 'door-south-closed',
+      [MapObjectState.DAMAGED]: 'door-south-open',
+    },
+    fallbackColor: { intact: 0x8a6a4a, damaged: 0x5a4632 },
+    tileHeight: 1,
+    interactSound: '/sfx/world/door-metal.ogg',
+  },
   [InteractableType.METAL_DOOR]: {
     type: InteractableType.METAL_DOOR,
     wallDoor: true,

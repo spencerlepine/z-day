@@ -985,6 +985,46 @@
           }
         }
       }
+    },
+    "emergency-kit-tote": {
+      "description": "A white emergency supply tote with a red first-aid kit on it and a pack of batteries.",
+      "position": {
+        "x": 9,
+        "y": 1
+      },
+      "size": {
+        "x": 1,
+        "y": 1
+      },
+      "footprint": [
+        {
+          "x": 2,
+          "y": 9,
+          "width": 12,
+          "height": 6
+        }
+      ],
+      "tiles": {
+        "cellar-props-9-1": {
+          "name": "emergency-kit-tote-0-0",
+          "gid": 90026,
+          "minimapColor": "#4a4034",
+          "position": {
+            "x": 144,
+            "y": 16
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 2,
+            "y": 9,
+            "width": 12,
+            "height": 6
+          }
+        }
+      }
     }
   }
 }

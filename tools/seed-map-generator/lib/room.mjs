@@ -15,6 +15,9 @@ import {
 } from './perimeter.mjs';
 import { borderRuns, borderZones, capCanopy } from './forest-border.mjs';
 import { dressOpenings, placeForestOpenings, planBorderGround, planTrail } from './openings.mjs';
+import { linkStyle } from './link-style.mjs';
+import { planLeadIn } from './trail-lead.mjs';
+import { placeLedgeLink } from './link-ledge.mjs';
 import { createGroundPlan } from './ground-plan.mjs';
 import { generateGroundOverlay, pathCells, planPaths } from './ground-overlay.mjs';
 import {
@@ -222,10 +225,29 @@ function buildRoom(roomConfig, allRooms, roomIdx, connections, interiorBudget, b
   // Each opening's trail (`planTrail`): its material and its cells, which the containers read.
   const trailPlans = [];
   let openings = [];
+  // Ledge links climbed in this chunk (lib/link-ledge.mjs): each one's plateau, trigger and arrival.
+  const ledges = [];
   if (border === BorderKind.FOREST) {
     const { opening } = CONFIG.border.forest;
+    const links = myConnections.map(linkOf);
+    const neighborOf = new Map(links.map((l) => [l.destId, l.neighbor]));
+    const myId = parseInt(mapId, 10);
+    const styleOf = (destId) => linkStyle({ id: myId, trail: profile.ground.trail }, { id: parseInt(destId, 10), trail: areaProfile(neighborOf.get(destId)).ground.trail });
+    // A ledge's plateau first, so the border is packed (and checked shut) round it and no opening's trail runs into
+    // it. One that finds no room is a plain gap instead, which is what its other end already is — as is one in a
+    // forest path (`trail`), whose groves are meant to leave only the trail open.
+    for (const l of links) {
+      const style = styleOf(l.destId);
+      if (style.kind !== 'ledge' || style.climb !== myId || profile.trail) continue;
+      const bearing = Math.atan2(l.neighbor.centerY - roomConfig.centerY, l.neighbor.centerX - roomConfig.centerX);
+      const ledge = placeLedgeLink({ mapId, roomIdx, room: roomConfig, width, height, interior, occupancy, plan, baseLayer, objectLayer, decorLayer, structureLayer, biomeGround },
+        l.destId, bearing);
+      if (ledge) ledges.push({ ...ledge, destId: l.destId });
+      else console.log(`  ${mapId}: no room for a ledge toward ${l.destId} — a plain gap instead`);
+    }
+    const reserved = new Set(ledges.flatMap((l) => [...l.cells]));
     const placed = placeForestOpenings(biome, roomConfig, { baseLayer, objectLayer, structureLayer }, occupancy, interior,
-      zones, biomeGround, myConnections.map(linkOf), mapId, river ? riverGuard(river, roomConfig, zones) : []);
+      zones, biomeGround, links.filter((l) => !ledges.some((e) => e.destId === l.destId)), mapId, river ? riverGuard(river, roomConfig, zones) : [], reserved);
     forestBorder = placed.border;
     openings = placed.openings;
     planBorderGround(plan, zones);
@@ -235,9 +257,26 @@ function buildRoom(roomConfig, allRooms, roomIdx, connections, interiorBudget, b
       interactables.push({
         id: `${mapId}_${String(idCounter[0]++).padStart(3, '0')}`,
         type: opening.type, x: rect.x, y: rect.y, width: rect.w, height: rect.h,
-        destination: o.destId, arrival: { x: o.arrival.x, y: o.arrival.y }, arrivalFacing: INWARD_FACING[o.side],
+        destination: o.destId, arrival: { x: o.landing.x, y: o.landing.y }, arrivalFacing: INWARD_FACING[o.side],
       });
-      trailPlans.push(planTrail(plan, o, biomeGround, baseLayer, width, height, profile.ground.trail));
+      const style = styleOf(o.destId);
+      // A gap (or a ledge's far end, or one that found no room) is the corridor on the ground as it is: no trail. Its
+      // trail lanes still mark the way in, for the containers that stand beside one (`ContainerSite.TRAIL`).
+      if (style.kind !== 'trail') {
+        trailPlans.push({ material: null, cells: o.trail.flat().map((c) => idx(c.x, c.y, width)) });
+        continue;
+      }
+      const trailPlan = planTrail(plan, o, biomeGround, baseLayer, width, height, style.material);
+      // A forest path's own trail (`planAreaTrail`) carries the opening's on inside.
+      if (!areaProfile(roomConfig).trail) trailPlan.cells.push(...planLeadIn(roomConfig, o, style, trailPlan.material, plan, occupancy, interior, biomeGround));
+      trailPlans.push(trailPlan);
+    }
+    for (const l of ledges) {
+      interactables.push({
+        id: `${mapId}_${String(idCounter[0]++).padStart(3, '0')}`,
+        type: opening.type, x: l.trigger.x, y: l.trigger.y, width: l.trigger.w, height: l.trigger.h,
+        destination: l.destId, arrival: l.arrival, arrivalFacing: INWARD_FACING[l.side], link: 'ledge',
+      });
     }
     // After the trails, so their floors are planned before the dressing's ground keeps patches off.
     const dressing = dressOpenings(roomConfig, placed.openings, { baseLayer, objectLayer }, occupancy, zones, biomeGround, plan);
@@ -245,7 +284,8 @@ function buildRoom(roomConfig, allRooms, roomIdx, connections, interiorBudget, b
     console.log(`  ${mapId}: forest border — ${forestBorder.runs} run pieces + ${forestBorder.seal} clusters + ${forestBorder.deep} deep-fill trees + ${forestBorder.placed.length - forestBorder.runs - forestBorder.seal - forestBorder.deep - forestBorder.capPieces} edge trees and bushes `
       + `+ ${forestBorder.caps} caps (${forestBorder.capPieces} logs and rocks), `
       + `shut against a ${CONFIG.border.forest.player.w}x${CONFIG.border.forest.player.h} box with ${placed.openings.length} opening(s): `
-      + placed.openings.map((o, k) => `${o.side} toward ${o.destId} (${o.degrees}° off, ${trailPlans[k].cells.length}-cell ${trailPlans[k].material} trail)`).join(', ')
+      + placed.openings.map((o, k) => `${o.side} toward ${o.destId} (${o.degrees}° off, trigger ${o.inset} out, ${trailPlans[k].material ? `${trailPlans[k].cells.length}-cell ${trailPlans[k].material} trail` : 'a plain gap'})`).join(', ')
+      + ledges.map((l) => `, a ledge ${l.side} toward ${l.destId} (${l.degrees}° off)`).join('')
       + (placed.openings.length ? `; triggers flank ${placed.flank}, ${dressing.placed.length} trees and bushes dressing their flanks` : ''));
   }
 
@@ -324,6 +364,11 @@ function buildRoom(roomConfig, allRooms, roomIdx, connections, interiorBudget, b
   // plan keeps off them.
   const plateaus = placePlateaus({ mapId, roomIdx, room: roomConfig, width, height, interior, occupancy, plan,
     baseLayer, objectLayer, decorLayer, structureLayer });
+  // With the ledge links' own, placed back at 2b.
+  for (const l of ledges) {
+    plateaus.placed.push(...l.placed);
+    for (const sheet of l.sheets) plateaus.sheets.add(sheet);
+  }
 
   // 5. Walled compounds. First of the structural passes, since they are the largest thing
   // placed and the least able to find a gap once the room is busy — a compound is several
@@ -480,7 +525,7 @@ function buildRoom(roomConfig, allRooms, roomIdx, connections, interiorBudget, b
     mapId, roomIdx, width, height, interior, occupancy, interactables,
     layers: { baseLayer, overlayLayer, decorLayer, objectLayer, structureLayer },
     structures: { pens, compounds: compoundRects, buildings: buildingRects, trails: [...trailPlans.map((t) => t.cells), ...(trail ? [[...trail.cells]] : [])] },
-    siteScale: profile.containers,
+    siteScale: { ...profile.containers, ...roomConfig.containers },
     siteTypes: roomConfig.containerTypes,
   });
   console.log(`  ${mapId}: ${Object.values(containers).reduce((a, b) => a + b, 0)} containers — `

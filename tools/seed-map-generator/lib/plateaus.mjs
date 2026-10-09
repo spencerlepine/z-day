@@ -558,23 +558,28 @@ function stairFootprint(facing, st, depth) {
  * gids to `objectLayer` and stair gids to `decorLayer`, plans the ground (grass round them, dirt on a
  * hole's floor), occupies the ledge cells and the stairs' approaches and landings. Returns
  * { placed: [{ levels, stairs }], sheets }.
+ *
+ * `pin` (a ledge link, lib/link-ledge.mjs) places one plateau of its own `spec` instead, on a stream of its own
+ * (`salt`): each try's offset from `place(xs, ys, k)` (the shape's cells, the try's index among a shape's
+ * `positions`; null skips it), and a placement kept only if `accept({ at, gids, stairs, levels })` returns its link.
  */
-export function placePlateaus({ mapId, roomIdx, room, width, height, interior, occupancy, plan, baseLayer, objectLayer, decorLayer, structureLayer }) {
+export function placePlateaus({ mapId, roomIdx, room, width, height, interior, occupancy, plan, baseLayer, objectLayer, decorLayer, structureLayer, pin = null }) {
   const cfg = CONFIG.plateaus;
   // The area type's, with the room's own keys over it (`rooms[].plateaus`).
-  const spec = cfg.areas[room.area] && { ...cfg.areas[room.area], ...room.plateaus };
+  const spec = pin ? pin.spec : cfg.areas[room.area] && { ...cfg.areas[room.area], ...room.plateaus };
   const placed = [];
   if (!spec) return { placed, sheets: new Set() };
   // Its own stream: a plateau re-rolled moves nothing in any other chunk.
-  const rnd = createRng((CONFIG.seed ?? 0) + cfg.seedSalt + roomIdx * 7919);
+  const stream = (CONFIG.seed ?? 0) + cfg.seedSalt + (pin ? pin.salt : roomIdx * 7919);
+  const rnd = createRng(stream);
   // And the look of each one placed (its ground, overgrown) another, so it moves no placement.
-  const look = createRng((CONFIG.seed ?? 0) + cfg.seedSalt + roomIdx * 7919 + 1);
+  const look = createRng(stream + 1);
   const int = (a, b) => a + Math.floor(rnd() * (b - a + 1));
   const { byKey, byLevelKey, byCliffKey, byName } = materialTable(cfg.material);
   // A style, or weights of styles rolled per plateau (`{ dirt: 1, log: 1 }`: either, now and then).
   const rollStyle = () => (typeof spec.stairStyle === 'string' ? spec.stairStyle : weighted(spec.stairStyle, rnd));
   const sheets = new Set();
-  const count = int(spec.count.min, spec.count.max);
+  const count = pin ? 1 : int(spec.count.min, spec.count.max);
   const dropped = { shape: 0, ground: 0, key: 0, stair: 0 };
 
   const usable = (x, y) => {
@@ -622,8 +627,10 @@ export function placePlateaus({ mapId, roomIdx, room, width, height, interior, o
       const cells = [...shape.keys()].map((k) => k.split(',').map(Number));
       const xs = cells.map(([x]) => x);
       const ys = cells.map(([, y]) => y);
-      const ox = int(interior.minX, interior.maxX - (Math.max(...xs) - Math.min(...xs))) - Math.min(...xs);
-      const oy = int(interior.minY, interior.maxY - (Math.max(...ys) - Math.min(...ys))) - Math.min(...ys);
+      const offset = pin ? pin.place(xs, ys, attempt % cfg.positions) : null;
+      if (pin && !offset) { dropped.ground++; continue; }
+      const ox = pin ? offset[0] : int(interior.minX, interior.maxX - (Math.max(...xs) - Math.min(...xs))) - Math.min(...xs);
+      const oy = pin ? offset[1] : int(interior.minY, interior.maxY - (Math.max(...ys) - Math.min(...ys))) - Math.min(...ys);
       const levels = new Map([...shape].map(([k, v]) => {
         const [x, y] = k.split(',').map(Number);
         return [key(x + ox, y + oy), v];
@@ -699,7 +706,9 @@ export function placePlateaus({ mapId, roomIdx, room, width, height, interior, o
         for (let lv = found.top - found.rows + 1; lv <= found.top; lv++) covered.add(lv);
       }
       if (steps.some((lv) => !covered.has(lv))) { dropped.stair++; continue; }
-      done = { levels, at, gids, stairs, drawn, cliff: cliffRoll ? shapeCliffs : null };
+      const link = pin ? pin.accept({ at, gids, stairs, levels }) : null;
+      if (pin && !link) { dropped.ground++; continue; }
+      done = { levels, at, gids, stairs, drawn, cliff: cliffRoll ? shapeCliffs : null, link };
     }
     if (!done) {
       console.log(`  ${mapId}: plateau ${n + 1}/${count} found no room`);
@@ -707,7 +716,7 @@ export function placePlateaus({ mapId, roomIdx, room, width, height, interior, o
     }
     // Draw: ledges on `objects`; a stair replaces its cells' pieces and clears the sliver of rock a
     // neighbouring wall spills in front of it, so nothing stands across its foot.
-    const { levels, at, gids, stairs, drawn, cliff } = done;
+    const { levels, at, gids, stairs, drawn, cliff, link } = done;
     // Its look: a ground of its own (`spec.ground`, weights, or one per plateau in turn; grass keeps the ground round it, which
     // `skinPlateaus` follows later), drawn in that ground's material — or, on grass, overgrown.
     const ground = Array.isArray(spec.ground) ? spec.ground[placed.length % spec.ground.length]
@@ -766,6 +775,7 @@ export function placePlateaus({ mapId, roomIdx, room, width, height, interior, o
       stairs: stairs.map(({ facing, cells, rows, top }) => ({ facing, cells, rows, top })),
       cliff: cliff && { rows: cliff.rows, bump: cliff.bump, kind: cliff.kind },
       material,
+      ...(link ? { link } : {}),
     });
   }
   if (placed.length || count) {
@@ -777,7 +787,7 @@ export function placePlateaus({ mapId, roomIdx, room, width, height, interior, o
         + (p.cliff ? ` with a ${p.cliff.rows}-row cliff${p.cliff.bump ? ' (bump)' : ''}${p.cliff.kind === 'plain' ? '' : ` ${p.cliff.kind}`}` : '');
       return `${what} (${p.levels.length} cells, ${p.material}), ${p.stairs.map((s) => `${s.cells.length}-wide ${s.facing}${s.rows > 1 ? ` ${s.rows}-level` : ''} ${p.style} stair`).join(' + ')}`;
     };
-    console.log(`  ${mapId}: ${placed.length}/${count} plateau(s) — ${placed.map(describe).join('; ') || 'none'}`
+    console.log(`  ${mapId}: ${placed.length}/${count} ${pin ? 'ledge ' : ''}plateau(s) — ${placed.map(describe).join('; ') || 'none'}`
       + ` (attempts dropped: ${dropped.shape} undrawable shape, ${dropped.ground} no open ground, ${dropped.key} a key the sheet lacks, ${dropped.stair} no stair run)`);
   }
   return { placed, sheets };

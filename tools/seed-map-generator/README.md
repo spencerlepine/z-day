@@ -844,8 +844,20 @@ south), a room's exit door the tile below it (facing into the room, south — th
 wall), a room's threshold one tile in. No key on any link between chunks: a trail is not a door, and a
 wall chunk's doors are `wooden_door`s (smashed open by hand, the same art) — nothing places a key.
 
+**Link kinds.** `linkStyle` (lib/link-style.mjs) hashes each link's two chunk ids, so both ends agree, into
+one of `opening.kinds`: a `trail` laid in one of `opening.styles` (dirt and gravel wander — `planLeadIn` carries
+them on inside the ring, lib/trail-lead.mjs — paved road and rail run straight), a plain `gap` (the corridor and
+its trigger on the band's own ground, no trail), or a `ledge` (lib/link-ledge.mjs): at one end, a plateau
+(`opening.ledge.plateau`, `placePlateaus`'s `pin`) just inside the ring facing the neighbour, its stair climbing
+away from the edge, the trigger a 2x2 across the top's outer end (tagged `link: 'ledge'`) and the arrival on the
+top; no corridor is cut there. The other end is a gap — up there is already its level. A ledge that finds no
+room, or falls in a forest path, is a gap. A chunk whose area type has its own `ground.trail` makes every link a
+trail. Each trigger stands as far out down its corridor as `trigger.far`, the ground a view beyond it and the
+seal allow; a player coming in lands `trigger.landing` tiles short of the neighbour's.
+
 Two chunks' trails need not meet — the one out of A and the one into B face each other across the gap,
-and the trip between them is imagined. `chunkShape`'s `doorCapacity` for a forest chunk counts
+and the trip between them is imagined. On the world map `gen-minimap.mjs` draws each trail link's path across
+the gap between the two trail ends (lib/world-links.mjs), so they read as one. `chunkShape`'s `doorCapacity` for a forest chunk counts
 corridors per side.
 
 **The seal is checked, not argued.** `borderLeakTest` floods the chunk from every interior cell with

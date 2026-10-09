@@ -17,8 +17,8 @@ import { VfxEffect } from '../VfxEffect';
 // Narrowed to what the loot resolver genuinely needs from the enemy roster: `resolveLoot`
 // reads ENEMY_TYPES, and `_camouflageFrom` names enemy types. Rarity is a leaf of its own.
 import { ENEMY_TYPES, EnemyType } from '../actors/EnemyTypes';
-// A one-directional edge into a leaf: `StoryScenes` imports nothing at all, so naming a
-// collectible's unlock cutscene here closes no cycle. Kept that way deliberately — a scene must
+// A one-directional edge into a leaf: `StoryScenes` imports nothing at all, so naming an
+// item's find cutscene here closes no cycle. Kept that way deliberately — a scene must
 // never come to know about items.
 import { StorySceneId } from '../world/StoryScenes';
 import { Rarity, type LootTableEntry } from './Rarity';
@@ -197,15 +197,6 @@ export interface ItemMetadata {
 
   // --- Progression ---
   /**
-   * This item is a **collectible**: a progression find that unlocks a feature while it is carried.
-   * It is an ordinary inventory item in every other way — every gate reads `hasItem`.
-   *
-   * The one behaviour keyed off it is that a collectible lying on the ground never despawns —
-   * losing one would be unrecoverable. Pair it with `droppable: false` (so death can't take it) and
-   * an `_cutscene`. `_`-prefixed, so the inventory stat panel doesn't list a bare `true` at the player.
-   */
-  _collectible?: boolean;
-  /**
    * A key whose lock isn't placed yet (a door key or an access badge — badges are keys with
    * different art). A lock's `requiresKey` already makes an item a key for the AI contract
    * (`ContractContent.ts`); this says so before the lock exists.
@@ -221,8 +212,8 @@ export interface ItemMetadata {
    *
    * It is the *whole* reward ceremony: `StoryDirector` already refuses to replay a completed
    * scene, so "once, ever" needs no flag of its own beyond the `completedScenes` record the
-   * scene id is keyed under. That is also why it is **not** tied to `_collectible` — a Legendary
-   * weapon can be dropped, yet its find still has to announce itself once.
+   * scene id is keyed under. Any item can declare one — a Legendary weapon can be dropped, yet
+   * its find still has to announce itself once.
    * `addToInventory` fires it for anything that declares one, from the single place that means
    * "this item was acquired".
    */
@@ -474,16 +465,6 @@ export interface LootDrop {
 export function getStatMultiplier(itemId: string | null | undefined, stat: StatMultiplier): number {
   if (!itemId) return NEUTRAL_MULTIPLIER;
   return ITEM_REGISTRY[itemId]?.metadata?.[stat] ?? NEUTRAL_MULTIPLIER;
-}
-
-/**
- * Whether this item is a progression collectible — see `ItemMetadata._collectible`.
- *
- * The ground-item lifetime and the store's expiry sweep both exempt on it. Tolerates an unknown id (a save naming a since-deleted item) by answering "no".
- */
-export function isCollectible(itemId: string | null | undefined): boolean {
-  if (!itemId) return false;
-  return ITEM_REGISTRY[itemId]?.metadata?._collectible === true;
 }
 
 /**
@@ -1039,8 +1020,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     maxStack: 1,
     metadata: {
       _rarity: Rarity.RARE,
-      _collectible: true,
-      _cutscene: StorySceneId.FOUND_DOOR_KEY,
+        _cutscene: StorySceneId.FOUND_DOOR_KEY,
       _migrationStatus: 'imageCreated',
     },
   },
@@ -1058,8 +1038,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     maxStack: 1,
     metadata: {
       _rarity: Rarity.EPIC,
-      _collectible: true,
-      _cutscene: StorySceneId.FOUND_VAULT_DOOR_KEY,
+        _cutscene: StorySceneId.FOUND_VAULT_DOOR_KEY,
       _migrationStatus: 'imageCreated',
     },
   },
@@ -1075,8 +1054,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     maxStack: 1,
     metadata: {
       _rarity: Rarity.RARE,
-      _collectible: true,
-      _cutscene: StorySceneId.FOUND_WAREHOUSE_DOOR_KEY,
+        _cutscene: StorySceneId.FOUND_WAREHOUSE_DOOR_KEY,
       _migrationStatus: 'imageCreated',
     },
   },
@@ -1092,8 +1070,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     maxStack: 1,
     metadata: {
       _rarity: Rarity.LEGENDARY,
-      _collectible: true,
-      _cutscene: StorySceneId.FOUND_LAB_DOOR_KEY,
+        _cutscene: StorySceneId.FOUND_LAB_DOOR_KEY,
       _migrationStatus: 'imageCreated',
     },
   },
@@ -1109,8 +1086,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     maxStack: 1,
     metadata: {
       _rarity: Rarity.RARE,
-      _collectible: true,
-      _cutscene: StorySceneId.FOUND_HOSPITAL_DOOR_KEY,
+        _cutscene: StorySceneId.FOUND_HOSPITAL_DOOR_KEY,
       _isKey: true,
       _migrationStatus: 'imageCreated',
     },
@@ -1127,8 +1103,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     maxStack: 1,
     metadata: {
       _rarity: Rarity.RARE,
-      _collectible: true,
-      _cutscene: StorySceneId.FOUND_POWER_PLANT_DOOR_KEY,
+        _cutscene: StorySceneId.FOUND_POWER_PLANT_DOOR_KEY,
       _isKey: true,
       _migrationStatus: 'imageCreated',
     },
@@ -1145,8 +1120,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     maxStack: 1,
     metadata: {
       _rarity: Rarity.LEGENDARY,
-      _collectible: true,
-      _cutscene: StorySceneId.FOUND_BIOLAB_DOOR_KEY,
+        _cutscene: StorySceneId.FOUND_BIOLAB_DOOR_KEY,
       _isKey: true,
       _migrationStatus: 'imageCreated',
     },
@@ -1624,8 +1598,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     // Carrying it unlocks the inventory's MAP tab.
     metadata: {
       _rarity: Rarity.RARE,
-      _collectible: true,
-      _cutscene: StorySceneId.FOUND_COMPASS, _migrationStatus: 'imageCreated'
+        _cutscene: StorySceneId.FOUND_COMPASS, _migrationStatus: 'imageCreated'
     },
   },
   [ItemId.WALKIE_TALKIE]: {
@@ -1655,8 +1628,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     // Equipped in the off-hand slot, this switches on the minimap's radar mode (`src/ui/huds/MinimapHUD.ts`).
     metadata: {
       _rarity: Rarity.LEGENDARY,
-      _collectible: true,
-      _offhand: true,
+        _offhand: true,
       _cutscene: StorySceneId.FOUND_RADAR, _migrationStatus: 'imageCreated'
     },
   },
@@ -1670,12 +1642,11 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: false,
     stackable: false,
     maxStack: 1,
-    // Finding it unlocks the inventory's JOURNAL tab (the monster pokédex),
+    // Holding it unlocks the inventory's JOURNAL tab (the monster pokédex),
     // which is why it stays MISC rather than becoming a TOOL you carry.
     metadata: {
       _rarity: Rarity.RARE,
-      _collectible: true,
-      _cutscene: StorySceneId.FOUND_JOURNAL, _migrationStatus: 'imageCreated'
+        _cutscene: StorySceneId.FOUND_JOURNAL, _migrationStatus: 'imageCreated'
     },
   },
 

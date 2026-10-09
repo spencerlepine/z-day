@@ -253,9 +253,10 @@ export function sealRiver(course, river, roomConfig, layers, occupancy, interact
       if (baseLayer[i] === 0 || x < 2 || y < 2 || x >= width - 2 || y >= height - 2) world.blockCells(x, y);
     }
     // Out: further into the band than any pocket of it may reach — the map is only sized for that much
-    // (`chunkMapSize`), so past it the camera would show the void.
+    // (`chunkMapSize`), so past it the camera would show the void. An opening's corridor (`keepOut`) runs out to its
+    // trigger, which is plugged, and has ground a view beyond it.
     const { pocketSlack } = CONFIG.border.forest;
-    const out = (x, y) => zones !== null && zones.distOut[idx(x, y, width)] > pocketSlack;
+    const out = (x, y) => zones !== null && zones.distOut[idx(x, y, width)] > pocketSlack && !keepOut.has(idx(x, y, width));
     // Across from one bank, or out of the band from either.
     const route = world.flood(seeds[1], (x, y) => bankOf[idx(x, y, width)] === -1 || out(x, y)) ?? world.flood(seeds[-1], out);
     if (!route) break;

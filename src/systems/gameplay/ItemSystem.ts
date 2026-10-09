@@ -29,7 +29,7 @@ import { ContractEventType, emit } from '../../contract/Events';
 import { itemContractCategoryOf } from '../../entities/ContractContent';
 import { Enemy } from '../../entities/actors/Enemy';
 import { GROUND_ITEM_LIFETIME, GroundItem } from '../../entities/items/GroundItem';
-import { isCollectible, ITEM_REGISTRY, type LootDrop, resolveLoot } from '../../entities/items/ItemRegistry';
+import { ITEM_REGISTRY, type LootDrop, resolveLoot } from '../../entities/items/ItemRegistry';
 import { player } from '../../entities/actors/Player';
 import { gameStore } from '../../state/gameStore';
 import { getWorldClock, globalStore, type GroundItemSave } from '../../state/globalStore';
@@ -514,11 +514,7 @@ export class ItemSystem {
   spawnForChunk(mapId: string) {
     const now = getWorldClock();
     for (const rec of globalStore.getState().getGroundItemsForMap(mapId)) {
-      // A collectible never expires (see `groundLifetime`), so its record is restored however
-      // long ago it was dropped rather than being read as a stale entry.
-      const remaining = isCollectible(rec.itemId)
-        ? Infinity
-        : GROUND_ITEM_LIFETIME - Math.max(0, now - rec.spawnedAt);
+      const remaining = GROUND_ITEM_LIFETIME - Math.max(0, now - rec.spawnedAt);
       if (remaining <= 0) continue;
       this.spawnGroundItem(rec.itemId, rec.quantity, rec.x, rec.y, { id: rec.id, lifetime: remaining });
     }
@@ -580,11 +576,7 @@ export class ItemSystem {
     // wall-clock salt is what keeps a fresh drop's id clear of a restored one's. Not a timer: the
     // world clock can resume behind a save's stamps, so it can't be the salt.
     const id = restored?.id ?? `ground_item_${Date.now()}_${this.nextId++}`;
-    // `Infinity` for a collectible, so the exemption is expressed once as a lifetime rather than
-    // as a condition inside the per-frame expiry — `GroundItem.update` then never reaches its
-    // fade-out branch (`Infinity - dt` is still `Infinity`) and the item simply bobs forever.
-    const lifetime = isCollectible(itemId) ? Infinity : restored?.lifetime;
-    const groundItem = new GroundItem(id, itemId, quantity, x, y, sprite, outline, lifetime, rays);
+    const groundItem = new GroundItem(id, itemId, quantity, x, y, sprite, outline, restored?.lifetime, rays);
     if (playerDropped) this.playerDroppedIds.add(id);
     groundItem.playerDropped = this.playerDroppedIds.has(id);
     this.groundItems.push(groundItem);

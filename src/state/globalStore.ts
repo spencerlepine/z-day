@@ -25,7 +25,6 @@
 import { persist } from 'zustand/middleware';
 import { createStore } from 'zustand/vanilla';
 import { GROUND_ITEM_LIFETIME } from '../entities/items/GroundItem';
-import { isCollectible } from '../entities/items/ItemRegistry';
 import type { EnemyInventoryEntry } from '../entities/actors/EnemyTypes';
 import type { ActorKind } from '../entities/actors/ActorCollision';
 import { MapObjectState } from '../entities/world/MapObjectState';
@@ -321,12 +320,10 @@ export const globalStore = createStore<GlobalState>()(
         const swept: Record<string, GroundItemSave[]> = {};
         const existing = get().groundItems;
         for (const id of Object.keys(existing)) {
-          // A collectible is exempt from the sweep, and from the countdown in `GroundItem` that
-          // mirrors it: losing a one-time unlock to a 30s timer would be unrecoverable, so one
-          // lying on the floor waits indefinitely. A stamp ahead of the clock (a pre-world-clock
-          // `Date.now()` one, or a clock resumed behind) is pulled back to now: spawned just now.
+          // A stamp ahead of the clock (a pre-world-clock `Date.now()` one, or a clock resumed
+          // behind) is pulled back to now: spawned just now.
           const kept = existing[id]
-            .filter((it) => it.spawnedAt > cutoff || isCollectible(it.itemId))
+            .filter((it) => it.spawnedAt > cutoff)
             .map((it) => (it.spawnedAt > now ? { ...it, spawnedAt: now } : it));
           if (kept.length > 0) swept[id] = kept;
         }

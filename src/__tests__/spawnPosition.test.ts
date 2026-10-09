@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { readFileSync } from 'fs';
+import { readdirSync, readFileSync } from 'fs';
 import { resolve } from 'path';
-import { DEFAULT_GAME_STATE } from '../state/gameStore';
+import { DEFAULT_GAME_STATE, freshNewGameState } from '../state/gameStore';
 import { buildComponentGrid } from '../components/Pathfinding';
 import { pickSpawnPositions } from '../systems/actors/AiShared';
 import type { SpawnField } from '../systems/actors/AiShared';
@@ -16,6 +16,24 @@ describe('default player position matches spawn in default map', () => {
 
     expect(DEFAULT_GAME_STATE.playerPosition.x).toBe(map.spawnX * TILE_SIZE);
     expect(DEFAULT_GAME_STATE.playerPosition.y).toBe(map.spawnY * TILE_SIZE);
+  });
+});
+
+describe('freshNewGameState', () => {
+  it('starts on an overworld at that map\'s spawn point', () => {
+    for (let i = 0; i < 60; i++) {
+      const { currentMap, playerPosition } = freshNewGameState();
+      expect(currentMap).toMatch(/^\d+_overworld$/);
+      const map = JSON.parse(readFileSync(resolve(__dirname, `../assets/maps/${currentMap}.json`), 'utf-8'));
+      expect(playerPosition).toEqual({ x: map.spawnX * TILE_SIZE, y: map.spawnY * TILE_SIZE });
+    }
+  });
+
+  it('can start on every overworld map', () => {
+    const maps = readdirSync(resolve(__dirname, '../assets/maps')).filter((f) => f.endsWith('_overworld.json'));
+    const seen = new Set<string>();
+    for (let i = 0; i < 2000; i++) seen.add(freshNewGameState().currentMap);
+    expect([...seen].sort()).toEqual(maps.map((f) => f.replace('.json', '')).sort());
   });
 });
 

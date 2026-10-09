@@ -41,7 +41,7 @@ interface SoundCredit {
 }
 
 /** Kevin MacLeod (incompetech.com), all CC BY 4.0 — credited in his requested wording below. */
-const MUSIC_TRACKS = ['Wounded', 'Wretched Destroyer', 'Grave Matters', 'Hero Theme'];
+const MUSIC_TRACKS = ['Wounded', 'Grave Matters', 'Hero Theme'];
 
 const SOUND_CREDITS: SoundCredit[] = [
   { author: 'Alex Kingsley (@alexyquest)', license: CreditLicense.CC_BY_4, works: ['"Rat Scurry"'] },
@@ -175,6 +175,7 @@ export class CreditsScreenUI implements Screen {
         <h3 class="section-title">Music</h3>
         <p>${MUSIC_TRACKS.map((t) => `"${escapeHtml(t)}"`).join(', ')}<br>Kevin MacLeod (incompetech.com)<br>
           Licensed under Creative Commons: By Attribution 4.0<br>http://creativecommons.org/licenses/by/4.0/</p>
+        <p>Original score<br>Spencer Lepine</p>
         <h3 class="section-title">Sound</h3>
         ${SOUND_CREDITS.map(soundCreditHtml).join('\n        ')}
         <h3 class="section-title">Art</h3>

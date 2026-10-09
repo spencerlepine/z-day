@@ -13,7 +13,7 @@ import { ContainerSite, ContainerType } from '../vocabulary.mjs';
 // Below ground: drips and grinding rock over the underground bed, the old hoist creaking somewhere.
 export const MINE_AMBIENCE = {
   ambientSounds: ['/sfx/ambient/oneshots/drip.ogg', '/sfx/ambient/oneshots/stone-grind.ogg', '/sfx/ambient/oneshots/far-scrape.ogg', '/sfx/ambient/oneshots/metal-creak.ogg'],
-  ambientMusic: '/sfx/ambient/loops/underground.ogg',
+  ambientBed: '/sfx/ambient/loops/underground.ogg',
 };
 
 // The mine company's stores: wooden crates, toolboxes and barrels; little metal, no cardboard.

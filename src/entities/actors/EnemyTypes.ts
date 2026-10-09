@@ -782,7 +782,7 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
     },
     boss: {
       autoHealPerSecond: 4,
-      music: '/sfx/music/boss.ogg',
+      music: '/sfx/music/boss-3-overload.ogg',
       defeatSting: '/sfx/music/victory-sting.ogg',
       // One name for the boss everywhere: the health-bar label reads the dialog cast's.
       name: CHARACTERS[CharacterId.BRUTE].name,

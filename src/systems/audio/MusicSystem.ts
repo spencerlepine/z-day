@@ -1,15 +1,17 @@
 /**
  * MusicSystem — looping background music plus intermittent ambient one-shots.
  *
- * Two independent layers:
+ * Three independent layers:
  *  - Music: one looping track at a time, crossfaded on change. Each map declares its
  *    own track, and a higher-priority override (combat, boss) can take over
  *    temporarily and then hand back to the map's ambient track.
+ *  - Bed: one quiet looping recording (rain, wind, room tone) under the music, crossfaded on
+ *    change and mixed apart from it so the two balance independently.
  *  - Ambient sounds: a pool of one-shots played at random intervals to keep a map
  *    from feeling static (distant screams, creaking metal).
  *
  * Both are fed by `setAmbience` from the map's fields, filtered by the weather: the `rain*` bed
- * and one-shots play only while `weatherRuntime` says rain, and a change re-applies them.
+ * (which replaces `ambientBed`) and one-shots play only while `weatherRuntime` says rain, and a change re-applies them.
  *
  * Playback is gated on the first user gesture, since browsers block audio before
  * then; requests made earlier are queued and flushed once unlocked.
@@ -42,10 +44,14 @@ interface MusicTrack {
 /** A map's ambient audio — the `MapChunk` fields of the same names. */
 export interface MapAmbience {
   ambientMusic?: string;
+  ambientBed?: string;
   ambientSounds?: string[];
-  rainMusic?: string;
+  rainBed?: string;
   rainSounds?: string[];
 }
+
+/** Volume for the bed — it sits under the music, not on top of it. */
+const BED_VOLUME = 0.3;
 
 /** Volume for ambient one-shots — mixed below music so they sit in the background. */
 const AMBIENT_VOLUME = 0.25;
@@ -68,6 +74,9 @@ export class MusicSystem {
   private musicAmbient: MusicTrack | null = null;
   private cache = new Map<string, Howl>();
   private ambience: MapAmbience = {};
+
+  private bed: { path: string; howl: Howl } | null = null;
+  private pendingBed: string | null = null;
 
   private ambientSounds: string[] = [];
   private ambientTimer: ReturnType<typeof setTimeout> | null = null;
@@ -97,6 +106,10 @@ export class MusicSystem {
         this.playMusic(this.pendingMusic);
         this.pendingMusic = null;
       }
+      if (this.pendingBed !== null) {
+        this.playBed(this.pendingBed);
+        this.pendingBed = null;
+      }
       if (this.pendingAmbient.length > 0) {
         this.setAmbientSounds(this.pendingAmbient);
         this.pendingAmbient = [];
@@ -115,9 +128,44 @@ export class MusicSystem {
   /** Picks the bed and one-shot pool for the current weather; unchanged layers keep playing. */
   private applyAmbience() {
     const raining = weatherRuntime.weather === Weather.RAIN;
-    const { ambientMusic, ambientSounds = [], rainMusic, rainSounds = [] } = this.ambience;
-    this.playMusic((raining ? rainMusic : undefined) ?? ambientMusic ?? null);
+    const { ambientMusic, ambientBed, ambientSounds = [], rainBed, rainSounds = [] } = this.ambience;
+    this.playMusic(ambientMusic ?? null);
+    this.playBed((raining ? rainBed : undefined) ?? ambientBed ?? null);
     this.setAmbientSounds(raining ? [...ambientSounds, ...rainSounds] : ambientSounds);
+  }
+
+  // --- Bed layer (loops forever, under the music) ---
+
+  /** Sets the looping bed (null stops it), fading the old one out and the new one in. */
+  private playBed(path: string | null) {
+    if (!this.unlocked) {
+      this.pendingBed = path;
+      return;
+    }
+    if (this.bed?.path === path) return;
+    if (this.bed) {
+      const outgoing = this.bed.howl;
+      outgoing.fade(this.getHowlVolume(outgoing), 0, MUSIC_FADE_MS);
+      outgoing.once('fade', () => {
+        if (this.bed?.howl !== outgoing) outgoing.stop();
+      });
+      this.bed = null;
+    }
+    if (!path) return;
+    const howl = this.getOrLoad(path);
+    this.bed = { path, howl };
+    howl.loop(true);
+    if (!howl.playing()) {
+      howl.volume(0);
+      howl.play();
+      const seekRandom = () => {
+        const dur = howl.duration();
+        if (dur > 0) howl.seek(cosmeticRandom() * dur);
+      };
+      if (howl.state() === 'loaded') seekRandom();
+      else howl.once('load', seekRandom);
+    }
+    howl.fade(this.getHowlVolume(howl), this.musicEnabled ? BED_VOLUME : 0, MUSIC_FADE_MS);
   }
 
   // --- Music layer (loops forever) ---
@@ -185,6 +233,8 @@ export class MusicSystem {
     this.ambience = {};
     this.pendingMusic = null;
     this.pendingAmbient = [];
+    this.pendingBed = null;
+    this.playBed(null);
     this.musicAmbient = null;
     this.fadeOutCurrent();
     this.stopAmbientSounds();
@@ -288,6 +338,7 @@ export class MusicSystem {
   }
 
   private syncMusicState(enabled: boolean) {
+    if (this.bed) this.bed.howl.fade(this.getHowlVolume(this.bed.howl), enabled ? BED_VOLUME : 0, MUSIC_FADE_MS);
     if (!enabled) {
       if (this.current) {
         this.current.howl.fade(this.getHowlVolume(this.current.howl), 0, MUSIC_FADE_MS);

@@ -771,6 +771,7 @@ function buildRoom(roomConfig, allRooms, roomIdx, connections, interiorBudget, b
     ...(effects.length ? { effects } : {}),
     ...(CONFIG.cutscenes[roomIdx] ? { cutscene: CONFIG.cutscenes[roomIdx] } : {}),
     ...(CONFIG.regionAmbience[roomConfig.region] ?? CONFIG.regionAmbience[Region.FOREST]),
+    ambientMusic: CONFIG.music.overworld[roomIdx],
   };
 }
 

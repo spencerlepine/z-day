@@ -53,7 +53,7 @@ import {
 import { botanicalPalmHouseInteriors, botanicalGlasshouseInteriors, botanicalPottingShedInteriors } from './config/interiors/botanical.mjs';
 import { citySupermarketInteriors, cityOfficeInteriors } from './config/interiors/city.mjs';
 import { broadcastTransmitterHallInteriors, broadcastStudioInteriors, broadcastGeneratorShedInteriors } from './config/interiors/broadcast.mjs';
-import { regionAmbience, interiorAmbience } from './config/ambience.mjs';
+import { regionAmbience, interiorAmbience, music } from './config/ambience.mjs';
 import { infection } from './config/infection.mjs';
 
 export { GAME_ROOT, gamePlayerBox } from './config/game.mjs';
@@ -175,5 +175,6 @@ export const CONFIG = {
   sunkenWater,
   regionAmbience,
   interiorAmbience,
+  music,
   infection,
 };

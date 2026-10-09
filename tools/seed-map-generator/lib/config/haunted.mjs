@@ -35,11 +35,11 @@ const NAVE = [
 // The levels' ambience (`ambience`, over `CONFIG.interiorAmbience`): the nave's bed and one-shots, then the underground's.
 export const CHURCH_AMBIENCE = {
   ambientSounds: ['/sfx/ambient/oneshots/church-bell-far.ogg', '/sfx/ambient/oneshots/ghost-whisper.ogg', '/sfx/ambient/oneshots/door-creak-far.ogg'],
-  ambientMusic: '/sfx/ambient/loops/church-nave.ogg',
+  ambientBed: '/sfx/ambient/loops/church-nave.ogg',
 };
 const UNDERGROUND_AMBIENCE = {
   ambientSounds: ['/sfx/ambient/oneshots/drip.ogg', '/sfx/ambient/oneshots/bones-settle.ogg', '/sfx/ambient/oneshots/stone-grind.ogg', '/sfx/ambient/oneshots/far-scrape.ogg'],
-  ambientMusic: '/sfx/ambient/loops/underground.ogg',
+  ambientBed: '/sfx/ambient/loops/underground.ogg',
 };
 
 const WOOD_STORES = {

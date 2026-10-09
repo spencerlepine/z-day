@@ -97,6 +97,17 @@ export { areaProfile } from './lib/area-profile.mjs';
 
 export { CONFIG, Footing };
 
+/**
+ * An interior's music (`CONFIG.music`): its network's, template's or house kind's own, else the room it
+ * hangs off (`interiorMusicById`), else its chunk's, read off the chunk number at the front of its id.
+ */
+function interiorMusic(spec, interiorMusicById) {
+  const { byNetwork, byTemplate, byKind, interior, overworld } = CONFIG.music;
+  const chunk = parseInt(spec.id, 10) - 1;
+  return byNetwork[spec.network] ?? byTemplate[spec.template] ?? byKind[spec.house?.kind]
+    ?? interiorMusicById.get(spec.parentId) ?? interior[chunk] ?? overworld[chunk];
+}
+
 function main() {
   console.log(`Using seed: ${rngSeed}`);
   console.log(`Generating ${CONFIG.rooms.length} maps...`);
@@ -137,6 +148,8 @@ function main() {
   const generatedRooms = [];
   // Shared networks built so far by `shared` key: a deeper level linking into one joins it instead (`joinSharedNetwork`).
   const sharedNetworks = new Map();
+  // Each interior's music by map id, for the rooms nested behind it (`interiorMusic`).
+  const interiorMusicById = new Map();
   // A `place`d chunk's rooms (appended to a finished layout, `scatterRoomPositions`) put the shared `rng()` stream back
   // where they found it, so every other chunk's rooms roll as they did before it was added.
   const appended = placedRooms.flatMap((r, i) => (r.place ? [`${overworldMapId(i).split('_')[0]}-`] : []));
@@ -149,6 +162,8 @@ function main() {
     const { map, childSpecs, joinSlots } = generateInteriorRoom(spec, interiorBudget);
     if (isolated) rng.restore(before);
     if (spec.shared && !owner) sharedNetworks.set(spec.shared, { map, joinSlots: joinSlots ?? [] });
+    map.ambientMusic = interiorMusic(spec, interiorMusicById);
+    interiorMusicById.set(spec.id, map.ambientMusic);
     generatedRooms.push(map);
     interiorQueue.push(...childSpecs);
     outputs.push(map);

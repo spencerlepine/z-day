@@ -160,11 +160,13 @@ export interface MapChunk {
   mountedWeapons?: MapMountedWeapon[];
   /** Ambient smoulders and steam (`WorldEffectSystem`); absent on a map with none. */
   effects?: MapWorldEffect[];
-  /** The ambient bed and one-shot pool in clear weather. */
+  /** The map's music track, in any weather. */
   ambientMusic?: string;
+  /** The quiet looping bed under it, and the one-shot pool, in clear weather. */
+  ambientBed?: string;
   ambientSounds?: string[];
-  /** While it rains: the bed that replaces `ambientMusic`, and one-shots added to the pool. */
-  rainMusic?: string;
+  /** While it rains: the bed that replaces `ambientBed`, and one-shots added to the pool. */
+  rainBed?: string;
   rainSounds?: string[];
 }
 

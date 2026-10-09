@@ -226,6 +226,7 @@ export function placeBunker(cfg, mapId, spawnX, spawnY, isValidSpawn, interactab
             // `network`: the hatch leads straight into a COMPLEX-network (`CONFIG.networks`), its ladder back `exitType`.
             ...(cfg.network ? { network: cfg.network, exit: { exitType: cfg.exitType } } : { authored: templateAuthored(cfg) }),
             ...(cfg.shared ? { shared: cfg.shared } : {}),
+            ...(cfg.template ? { template: cfg.template } : {}),
             globalX: 0,
             globalY: 0,
           },
@@ -484,7 +485,7 @@ export function levelSpec(spec, { def, link, destId }) {
   if (def.template) {
     const cfg = CONFIG.bunkerTemplates[def.template];
     if (!cfg) throw new Error(`${spec.id}: unknown level template "${def.template}" (CONFIG.bunkerTemplates)`);
-    return { ...base, material: cfg.material, authored: { ...templateAuthored(cfg), ...exit } };
+    return { ...base, template: def.template, material: cfg.material, authored: { ...templateAuthored(cfg), ...exit } };
   }
   // A COMPLEX-network level (`CONFIG.networks`, lib/networks.mjs) takes its way back as `spec.exit`.
   if (def.network) return { ...base, network: def.network, exit, ...(def.shared ? { shared: def.shared } : {}) };

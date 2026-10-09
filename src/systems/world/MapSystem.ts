@@ -168,12 +168,9 @@ export interface MapChunk {
 	effects?: MapWorldEffect[];
 	/** The map's music track, in any weather. */
 	ambientMusic?: string;
-	/** The quiet looping bed under it, and the one-shot pool, in clear weather. */
+	/** The quiet looping bed under it, and the one-shot pool. Rain audio is global (`RAIN_AUDIO`). */
 	ambientBed?: string;
 	ambientSounds?: string[];
-	/** While it rains: the bed that replaces `ambientBed`, and one-shots added to the pool. */
-	rainBed?: string;
-	rainSounds?: string[];
 }
 
 /**

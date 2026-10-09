@@ -14,7 +14,7 @@ import { props } from './config/props/index.mjs';
 import { buildings, wallMaterials, wallCompounds } from './config/buildings.mjs';
 import { districts, mountedWeapons, waterEnemies, worldEffects, decor, connections } from './config/districts.mjs';
 import { doorArt } from './config/doors.mjs';
-import { interiors, interiorMaterials } from './config/interiors.mjs';
+import { interiors, interiorMaterials, interiorLedges } from './config/interiors.mjs';
 import {
   houseInteriors, house2StoryInteriors, houseUpstairsInteriors, farmhouseInteriors, trailerInteriors, cabinInteriors, rangerInteriors, basementInteriors,
 } from './config/interiors/residential.mjs';
@@ -94,6 +94,7 @@ export const CONFIG = {
   doorArt,
   interiors,
   interiorMaterials,
+  interiorLedges,
   houseInteriors,
   house2StoryInteriors,
   houseUpstairsInteriors,

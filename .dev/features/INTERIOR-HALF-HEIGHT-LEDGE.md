@@ -53,7 +53,7 @@ Levels nest: every cell at level ≥ k has all eight neighbours at level ≥ k�
 one cell wide gives exactly **8 face → 8 flat → 8 face → 8 flat** down the screen, because every ring cell is 8 px of
 top over 8 px of face. Up (elevation, levels +1..+3) or down (indents, −1..−3) alike: only relative levels matter, so
 a raised plateau and an indent of the same outline share pieces. N+ levels are a matter of nesting; the enumeration
-covers 3 up and 3 down.
+covers 4 up and 3 down.
 
 A face that drops more than one level at once (Δ ≥ 2) is a **cliff** (variation 3), never a stacked slope: ledge
 maps keep Δ = 1 on every edge.
@@ -108,13 +108,13 @@ the ledge collider: logically the player walks straight through, visually they c
 |---|---|---|
 | `stair-s-{w,mid,e}` | the rim cell's bottom half (Δ = 1), over the face band | two 4 px steps (nose in cap light, tread in cap, riser in face shade, shadow); 3 px kerbs on the outer columns |
 | `stair-s-{w,mid,e}-cont` | a full cell of a cliff's wall (Δ ≥ 3) | four steps, kerbs full height |
-| `stair-s-{w,mid,e}-foot` | the top half of a cliff's last cell (Δ ≥ 2) | two steps, kerbs, the lower floor below |
+| `stair-s-{w,mid,e}-foot` / `-foot-pit` | the top half of a cliff's last cell (Δ ≥ 2) | two steps, kerbs, the lower floor below (`-pit`: a pit's darkened floor) |
 | `stair-e-{n,mid,s}`, `stair-w-{n,mid,s}` | the east/west edge column, x 8-15 (Δ = 1 only) | two 4 px treads across the lip, a kerb at the north and south ends, the north kerb showing a sliver of the cut |
 
 Rules (as outdoor): a stair sits on a straight plain run with a plain cell either side; south stairs may climb a
 cliff (top + `-cont` × (N−1)… + `-foot`); side stairs climb one level. Stairs are painted in the material's own cap
-and face colours, so a steel bunker gets steel steps and a mine rock-cut ones. The cell south of a south stair (a
-plain shadow piece) is cleared so no shadow line crosses its foot.
+and face colours, so a steel bunker gets steel steps and a mine rock-cut ones. The cell south of a south stair (the
+plain `shadow-s` piece) and the one beside a side stair (`shadow-e`) are cleared, so no shadow line crosses its foot.
 
 ## 2. Art and tooling approach
 
@@ -128,8 +128,9 @@ plain shadow piece) is cleared so no shadow line crosses its foot.
 | `outline.py` | `outline.py` | the same 5×5 `cell_key`, `level_key` (case = liquid, not hole), `cliff_key` (markers `c` cliff, `v` void); symmetric shape rules; indoor families (rooms are small: shapes 2-10 cells) |
 | `halfledge.py` | replaces `heightfield.py` | a rectilinear raster renderer (no 3D bank, no boulders): footprint masks per level, corner styles, faces hung by Δ, lips, shadows, waterlines, void |
 | `skin.py` | new | material swatches painted by `interior-wall-generator`'s `paint()`; key → RGBA |
+| `stairs.py` | the stair half of `generate-ledge-tiles.py` | half-size stairs in material colours |
 | `bullet_outward.py` | `bullet_outward.py` | letter parsing for the indoor key alphabet |
-| `mockup.py` | new | demo rooms assembled from the shipped `indoor-rooms-<material>` room art + the ledge sheet, by key, exactly as the map generator will place them |
+| `scenes.py` | new | demo rooms assembled from the shipped `indoor-rooms-<material>` room art + the ledge sheet, by key, exactly as the map generator will place them |
 
 The pipeline is the outdoor one: render whole random placements (a *family*) → cut into 16 px cells → key each cell
 by its window → assert one key never draws two ways (the key is provably big enough) → group keys by what they draw
@@ -165,11 +166,12 @@ room sheets. Not on the `indoor-rooms-<material>` sheets, because:
 Maintainability holds anyway: the material list is the interior tool's, the sheet name is the material's
 (`indoor-rooms-concrete` ↔ `indoor-ledges-concrete`), and the files live side by side.
 
-**Gids.** `indoor-ledges-<material>` firstgid = `4_000_001 + 10_000 × i`, `i` pinned per material in the tool's
-append-only `FIRSTGIDS` (free range: 3,610,001 broadcast ends below it, 5,230,001 mine ext above). Inside a sheet,
-per style in the material's own style order: a **half block** (ledges + stairs, `BLOCK` tiles) then a **cliff block**
-(`BLOCK` tiles). `gid = firstgid + (2 × styleIndex + isCliff) × BLOCK + slot`. Stairs take slots 0-31 of the half
-block; edge pieces start at `AUTO_BASE` 32; cliff pieces at 0 of the cliff block. Sheets are 16 columns wide.
+**Gids.** `indoor-ledges-<material>` firstgid = `6_000_001 + 10_000 × i`, `i` pinned per material in the tool's
+append-only `FIRSTGIDS` (free range: 5,231,001 mine ext ends below it; 4,000,001+ is `wall-decals`). Inside a sheet,
+per style in the material's own style order: a **half block** (ledges + stairs, 512 tiles) then a **cliff block**
+(1024 tiles). `gid = firstgid + styleIndex × 1536 + (isCliff ? 512 : 0) + slot`. Stairs take slots 0-31 of the half
+block; edge pieces start at `AUTO_BASE` 32; cliff pieces at 0 of the cliff block. Sheets are 16 columns wide. As built (1500 maps per family): 18 stairs, 179 half and 444
+cliff slots; the half count has converged, the cliff count still creeps with more maps, hence its larger block.
 Tile JSON stays lean (name, gid, position, size, solid — descriptions only on stairs and the four plain pieces),
 because every object-sheet JSON is bundled.
 
@@ -185,9 +187,9 @@ keys to pieces:
   "description": "...",
   "keyWindow": 5,
   "cliffWindow": { "width": 5, "up": 4, "down": 2 },
-  "block": 512, "autoBase": 32,
+  "halfBlock": 512, "cliffBlock": 1024, "autoBase": 32,
   "styles": ["square", "chamfer", "round", "bevel", "rough"],
-  "sheets": { "<material>": { "sheet": "indoor-ledges-<material>", "firstgid": 4000001, "styles": ["square", "chamfer"] } },
+  "sheets": { "<material>": { "sheet": "indoor-ledges-<material>", "firstgid": 6000001, "styles": ["square", "chamfer"] } },
   "emptyKeys": [...], "emptyLevelKeys": [...], "emptyCliffKeys": [...],
   "pieces": [      // ONE list for every material and style: slots are shared (restyle)
     { "name": "edge-012", "slot": 44, "cliff": false, "keys": [...], "levelKeys": [...], "cliffKeys": [], "edges": "s" }
@@ -202,7 +204,7 @@ keys to pieces:
   **upper case floor, lower case liquid**. (Outdoor uses lower case for a hole's dirt floor; indoors a hole's floor
   is the room floor, so case carries the liquid instead.)
 - `cliffKeys`: for any cell with a cliff cell within `cliffWindow` (5 wide, 4 rows up, 2 down — a 3-row cliff's
-  wall hangs past a 5×5): the window's letters, `:`, then per cell `.` none, `c` cliff, `v` void.
+  wall hangs past a 5×5): the window's letters, `:`, then per cell `.` none, `c` pit to a lower floor, `v` void, `u` raised cliff block.
 - `edges`: which sides of the cell are a drop edge (`n`,`e`,`s`,`w`) — the hook for a later fence/railing pass.
 - Lookup is the outdoor one: `cliffKey` near a cliff, else `levelKey`, falling back to `cellKey` for a two-level
   window; a key in an `empty*` list draws nothing; **any other key drops the placement** (never ship a hole).
@@ -234,12 +236,13 @@ Tall drops, Δ = 2N (N = 1-3 rows): the **top piece** is the half-ledge rim (top
 pieces** (the face texture continued down, depth-periodic so it tiles), then the **bottom piece**:
 
 - `c` (to a lower floor — mine, cave, a sunken loading bay): the wall's foot outline and cast shadow, the lower floor
-  below; reachable by a south cliff stair.
+  below under a translucent dark (it lies a row or more below the room's; the marker keeps that window-determined);
+  reachable by a south cliff stair.
 - `v` (bottomless — a warehouse hole, a silo pit, a mine shaft): the wall's last 8 px dither into black and every pit
   cell is opaque black and solid. Inaccessible.
 
 Only the north rim (facing the camera) shows wall; the east and west rims are lips, the south rim a north edge.
-Raised cliff blocks (a mezzanine 1-2 rows up) fall out of the same renderer and are enumerated, but the map generator
+Raised cliff blocks (`u`, a mezzanine 1-2 rows up) fall out of the same renderer and are enumerated, but the map generator
 places pits first. Cliff pieces keep their own block so they can carry `bulletOutward`.
 
 ## 5. Rules (`outline.py`, mirrored in `indoor-ledges.mjs`)
@@ -283,8 +286,9 @@ Conservative, the way `placePlateaus` places outdoor ledges:
   `warehouse*`, `factory*`, `turbine-hall*`, bunker/sewer/mine templates) a `chance`, `count {min:1, max:2}`,
   kind weights (`indent`, `elevation`, `pool`, `pit`), style weights (filtered by the material's styles), liquid
   terrain per kind (`sewer-sludge`, `radioactive-sludge`, `water`), `margin`, `minFloorCells`.
-- Called in `generateInteriorRoom` after furniture, house floors and floor links, before the spawn and containers
-  (they then avoid it): own RNG stream (no other roll moves), edge pieces on `objects`, stairs on `decor`, a pool's
+- Called in `generateInteriorRoom` after the house floors and floor links and BEFORE a house's furniture (a platform
+  is architecture; the big floorplans are wall-to-wall shelving by the time furniture is down), so furniture, the
+  spawn and containers route round it through `passages`: own RNG stream (no other roll moves), edge pieces on `objects`, stairs on `decor`, a pool's
   liquid full tile on `overlay`, `indoor-ledges-<material>` added to the room's `tilesets`. Every cell it touches
   joins `passages`-style occupancy. A key the sheet lacks, a broken connectivity flood, or no stair run drops the
   placement and tries again; nothing is forced.
@@ -303,3 +307,15 @@ Conservative, the way `placePlateaus` places outdoor ledges:
    fence pass can lay railing tiles on the decor layer per cell with no geometry re-derived.
 
 This task ships the hook (`edges`) and leaves room in the stair rows for railing ends.
+
+## Status
+
+- Phases 1-4 done. Sheets shipped (`--ship`): 44 `indoor-ledges-<material>` sheets, `pieces.lock.json`,
+  `indoor-ledges.keys.json`; `src/__tests__/tileGids.test.ts` passes.
+- Map generator: `lib/indoor-ledges.mjs`, `CONFIG.interiorLedges` (`lib/config/interiors.mjs`), one call in
+  `generateInteriorRoom`. Kinds placed: `elevation`, `indent` (1-2 levels, stairs), `pool`, `pit` (void, 1-2 rows),
+  `bay` (1-row cliff pit with a stair). Rooms: house kinds `warehouse`, `factory`, `power-plant`, and non-house rooms of
+  the industrial/bunker/mine/sewer materials with 150+ open floor cells. Verified on harness-generated rooms only
+  (render-chunk); the full map generation was not run — regenerate maps to see them in game.
+- Not yet: network rooms (sewers, mines, bunker wings: `generateNetworkRoom`), raised cliff blocks (`u`), the
+  safety fence (follow-up, see §8).

@@ -4,31 +4,23 @@ import { Region } from '../vocabulary.mjs';
 
 // Ambient
 // `ambientBed` is a quiet looping bed under the map's music (`music`, below); `ambientSounds` are
-// far-off one-shots played over both at random. The `rain*` pair replaces the bed and joins the
-// one-shot pool only while the weather is rain — every bed recorded so far has rain in it, so for
-// now clear weather has no bed. Overworlds look theirs up by `region`; every interior shares
+// far-off one-shots played over both at random. Rain audio is global (`RAIN_AUDIO` in `MusicSystem`),
+// not per map. Overworlds look theirs up by `region`; every interior shares
 // `interiorAmbience`. A region missing here falls back to the forest.
 export const regionAmbience = {
   [Region.FOREST]: {
     ambientSounds: ['/sfx/ambient/oneshots/distant-groan.ogg', '/sfx/ambient/oneshots/tree-creak.ogg', '/sfx/ambient/oneshots/crow-far.ogg'],
-    rainBed: '/sfx/ambient/loops/forest.ogg',
-    rainSounds: ['/sfx/ambient/oneshots/thunder-far.ogg'],
   },
   [Region.DOWNTOWN]: {
     ambientSounds: ['/sfx/ambient/oneshots/distant-groan.ogg', '/sfx/ambient/oneshots/metal-creak.ogg', '/sfx/ambient/oneshots/crow-far.ogg'],
-    rainBed: '/sfx/ambient/loops/town.ogg',
-    rainSounds: ['/sfx/ambient/oneshots/thunder-far.ogg'],
   },
   [Region.SWAMP]: {
     ambientSounds: ['/sfx/ambient/oneshots/distant-groan.ogg', '/sfx/ambient/oneshots/tree-creak.ogg'],
-    rainBed: '/sfx/ambient/loops/swamp.ogg',
-    rainSounds: ['/sfx/ambient/oneshots/thunder-far.ogg'],
   },
 };
 
 export const interiorAmbience = {
   ambientSounds: ['/sfx/ambient/oneshots/metal-creak.ogg', '/sfx/ambient/oneshots/drip.ogg', '/sfx/ambient/oneshots/pipe-knock.ogg'],
-  rainBed: '/sfx/ambient/loops/interior.ogg',
 };
 
 // Music — one `/sfx/music/<name>.ogg` per map, in clear weather and rain alike (`ambientMusic`).

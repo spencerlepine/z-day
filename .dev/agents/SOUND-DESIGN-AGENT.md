@@ -296,8 +296,8 @@ Follow the recipes under "Tooling". Then match loudness to the family (see "Loud
 **Map ambience fields.** Each region entry has these fields:
 - `ambientMusic`: the bed in clear weather. **None exists yet**, so clear weather has no bed.
 - `ambientSounds`: always-on one-shots.
-- `rainMusic` / `rainSounds`: these replace the bed and join the one-shot pool while it rains.
-  `MusicSystem` swaps them on weather change.
+- Rain audio is not a map field: `MusicSystem` has one global outdoor bed, one indoor bed (by `indoor`)
+  and a rain one-shot list (`RAIN_AUDIO`), swapped in on weather change.
 
 New ambience reaches the maps on the next regeneration.
 

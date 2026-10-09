@@ -19,6 +19,7 @@ import {
   rollHouse, rollHouseKind,
 } from './houses.mjs';
 import { generateNetworkRoom } from './networks.mjs';
+import { placeIndoorLedges } from './indoor-ledges.mjs';
 import { boardedSprites, doorSprites, lowerStoreySprites } from './door-art.mjs';
 import { infectDecor, paintInfectionFloor, placeInfectionObjects } from './infection.mjs';
 import { pairedStair, stairCandidates, stairFootprint, stairShape } from './stairs.mjs';
@@ -1005,11 +1006,24 @@ export function generateInteriorRoom(spec, budget) {
     }
   };
   const furnitureSheets = placeFurniture(objectLayer, baseLayer, structureLayer, width, height, authored?.furniture ?? [], passages, spec.id, interactables);
+  // Half-height ledges (lib/indoor-ledges.mjs): architecture, so after the floor links and before a house's
+  // furniture, clear of every passage, door and link; furniture, the spawn and containers then keep off them.
+  const placeLedges = () => {
+    const blocked = new Set([...passages, ...linkCells, ...interactables.flatMap((it) => [it.y * width + it.x,
+      ...(it.arrival ? [it.arrival.y * width + it.arrival.x] : [])])]);
+    const ledges = placeIndoorLedges({
+      spec, width, height, baseLayer, overlayLayer, decorLayer, objectLayer, structureLayer, blocked,
+      start: interactables.find((it) => it.destination === spec.parentId)?.arrival ?? null,
+    });
+    for (const name of ledges.sheets) if (!furnitureSheets.includes(name)) furnitureSheets.push(name);
+    for (const i of blocked) { passages.push(i); linkCells.add(i); }
+  };
   // A house's per-zone floors and furniture (`spec.house.zones` / `zoneGrid`), before anything is skinned.
   if (house) {
     const ctx = { spec, house, width, height, baseLayer, overlayLayer, decorLayer, objectLayer, structureLayer, passages, linkCells, interactables };
     furnitureSheets.push(...paintHouseFloors(ctx));
     placeFloorLinks();
+    placeLedges();
     // A room left down a floor link reaches its furniture from that link's arrival, not a front door.
     if (exitOnFloor) ctx.start = interactables.find((it) => it.destination === spec.parentId).arrival;
     const placed = placeHouseFurniture(ctx);
@@ -1029,7 +1043,7 @@ export function generateInteriorRoom(spec, budget) {
       if (!furnitureSheets.includes(name)) furnitureSheets.push(name);
     }
   }
-  if (!house) placeFloorLinks();
+  if (!house) { placeFloorLinks(); placeLedges(); }
   // An authored room's floor set (`authored.floorSet`): the whole interior is one `floor` zone.
   if (authored?.floorSet) {
     const zone = { x: 1, y: 1 + northDepth, w: width - 2, h: height - 2 - northDepth };

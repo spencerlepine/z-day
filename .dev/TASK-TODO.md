@@ -1,6 +1,7 @@
 ## In-Progress
 
 -> [t indoor-half-ledge] [WIP] ### Add half-height indoor ledges and holes [STATUS: TODO]
+  -> commit -m 'v0.5.2: add indoor ledges, water, cliffs'
 
 ### Add rounder indoor walls (sewer) [STATUS: TODO]
 ### Redraw hedge outdoor wall [STATUS: TODO] (outdoor walls)

@@ -295,3 +295,40 @@ export const interiorMaterials = {
   },
   partitionShare: 0.5,
 };
+
+// `CONFIG.interiorLedges` — half-height indoor ledges (lib/indoor-ledges.mjs, the `indoor-ledges-<material>` sheets
+// of tools/interior-ledge-generator): raised platforms, indents, liquid pools, cliff pits. Conservative: one or two
+// per eligible room. A room is eligible by its house kind (`kinds`), else, outside houses, by its material and open
+// floor (`large`). Its own stream, so rolling it moves nothing else.
+export const interiorLedges = {
+  seedSalt: 0x1ED6E,
+  attempts: 80,
+  // Plain floor kept round every cell a placement draws into (so a ledge stands two cells clear of any wall).
+  margin: 1,
+  defaultMaterial: 'drywall',
+  facings: ['s', 'e', 'w'],
+  stairLength: [2, 3],
+  // Corner styles, weighted; a material only rolls the ones its sheet ships.
+  styles: { square: 3, chamfer: 1.5, round: 1, bevel: 1.5, rough: 1.5 },
+  liquid: { water: 1 },
+  shapes: {
+    elevation: { size: { w: [4, 7], h: [3, 5] }, cutChance: 0.3, twoLevelChance: 0.35 },
+    indent: { size: { w: [4, 7], h: [3, 5] }, cutChance: 0.3, twoLevelChance: 0.25 },
+    pool: { size: { w: [3, 6], h: [3, 4] }, cutChance: 0.2 },
+    pit: { size: { w: [3, 5], h: [3, 4] }, rows: [1, 2] },
+    bay: { size: { w: [4, 6], h: [3, 4] }, rows: [1, 1] },
+  },
+  kinds: {
+    warehouse: { chance: 0.7, count: { min: 1, max: 2 }, placements: { elevation: 3, indent: 1.5, pit: 0.7, bay: 0.8 } },
+    factory: { chance: 0.7, count: { min: 1, max: 2 }, placements: { elevation: 2, indent: 2, pool: 1, pit: 0.5 }, liquid: { water: 1, 'radioactive-sludge': 0.6 } },
+    'power-plant': { chance: 0.8, count: { min: 1, max: 2 }, placements: { pool: 3, indent: 1, elevation: 1 }, liquid: { 'radioactive-sludge': 1 } },
+  },
+  large: {
+    materials: ['concrete', 'bunker-concrete', 'bunker-steel', 'steel', 'corrugated', 'military-block', 'mine-rock', 'sewer-brick', 'sewer-brick-arch'],
+    minFloorCells: 150,
+    chance: 0.35,
+    count: { min: 1, max: 1 },
+    placements: { elevation: 2, indent: 2, pool: 0.6 },
+    liquid: { water: 1, 'sewer-sludge': 0.6 },
+  },
+};

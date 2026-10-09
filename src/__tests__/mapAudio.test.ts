@@ -2,10 +2,11 @@ import { existsSync, readdirSync, readFileSync } from 'fs';
 import { join } from 'path';
 import { describe, expect, it } from 'vitest';
 import { ENEMY_TYPES } from '../entities/actors/EnemyTypes';
+import { pickAmbience, RAIN_AUDIO } from '../systems/audio/MusicSystem';
 
 const ASSETS_DIR = join(__dirname, '..', 'assets');
 const MAPS_DIR = join(ASSETS_DIR, 'maps');
-const AUDIO_FIELDS = ['ambientMusic', 'ambientBed', 'rainBed'] as const;
+const AUDIO_FIELDS = ['ambientMusic', 'ambientBed'] as const;
 
 const onDisk = (path: string) => existsSync(join(ASSETS_DIR, path));
 
@@ -38,5 +39,41 @@ describe('map audio', () => {
 			if (music)
 				expect(onDisk(music), `${type} boss.music: ${music}`).toBe(true);
 		}
+	});
+
+	it('points every global rain sound at a file on disk', () => {
+		for (const path of [
+			RAIN_AUDIO.outdoorBed,
+			RAIN_AUDIO.indoorBed,
+			...RAIN_AUDIO.sounds,
+		])
+			expect(onDisk(path), path).toBe(true);
+	});
+
+	it('plays no bed and only the map one-shots in clear weather', () => {
+		const sounds = ['/sfx/ambient/oneshots/drip.ogg'];
+		for (const indoor of [true, false])
+			expect(pickAmbience({ ambientSounds: sounds, indoor }, false)).toEqual({
+				bed: null,
+				sounds,
+			});
+	});
+
+	it('plays the outdoor or indoor rain bed by `indoor`, plus the rain one-shots', () => {
+		const sounds = ['/sfx/ambient/oneshots/drip.ogg'];
+		expect(pickAmbience({ ambientSounds: sounds }, true)).toEqual({
+			bed: RAIN_AUDIO.outdoorBed,
+			sounds: [...sounds, ...RAIN_AUDIO.sounds],
+		});
+		expect(pickAmbience({ ambientSounds: sounds, indoor: true }, true)).toEqual(
+			{ bed: RAIN_AUDIO.indoorBed, sounds: [...sounds, ...RAIN_AUDIO.sounds] },
+		);
+	});
+
+	it('keeps a bed the map sets itself in rain', () => {
+		const ambientBed = '/sfx/ambient/loops/underground.ogg';
+		expect(pickAmbience({ ambientBed, indoor: true }, true).bed).toBe(
+			ambientBed,
+		);
 	});
 });

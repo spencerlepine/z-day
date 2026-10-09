@@ -10,8 +10,9 @@
  *  - Ambient sounds: a pool of one-shots played at random intervals to keep a map
  *    from feeling static (distant screams, creaking metal).
  *
- * Both are fed by `setAmbience` from the map's fields, filtered by the weather: the `rain*` bed
- * (which replaces `ambientBed`) and one-shots play only while `weatherRuntime` says rain, and a change re-applies them.
+ * Both are fed by `setAmbience` from the map's fields, filtered by the weather: while `weatherRuntime`
+ * says rain, a global rain bed (outdoor or indoor, by the map's `indoor`) stands in where the map has no
+ * `ambientBed`, rain one-shots join the pool, and a change re-applies them (`pickAmbience`).
  *
  * Playback is gated on the first user gesture, since browsers block audio before
  * then; requests made earlier are queued and flushed once unlocked.
@@ -46,8 +47,27 @@ export interface MapAmbience {
 	ambientMusic?: string;
 	ambientBed?: string;
 	ambientSounds?: string[];
-	rainBed?: string;
-	rainSounds?: string[];
+	indoor?: boolean;
+}
+
+/** Rain audio, global to every map: the bed by `indoor`, and the one-shots added to the pool. */
+export const RAIN_AUDIO = {
+	outdoorBed: '/sfx/ambient/loops/forest.ogg',
+	indoorBed: '/sfx/ambient/loops/interior.ogg',
+	sounds: ['/sfx/ambient/oneshots/thunder-far.ogg'],
+};
+
+/** The bed and one-shot pool for a map in the given weather. */
+export function pickAmbience(
+	{ ambientBed, ambientSounds = [], indoor }: MapAmbience,
+	raining: boolean,
+): { bed: string | null; sounds: string[] } {
+	if (!raining) return { bed: ambientBed ?? null, sounds: ambientSounds };
+	const rainBed = indoor ? RAIN_AUDIO.indoorBed : RAIN_AUDIO.outdoorBed;
+	return {
+		bed: ambientBed ?? rainBed,
+		sounds: [...ambientSounds, ...RAIN_AUDIO.sounds],
+	};
 }
 
 /** Volume for the bed — it sits under the music, not on top of it. */
@@ -128,18 +148,10 @@ export class MusicSystem {
 	/** Picks the bed and one-shot pool for the current weather; unchanged layers keep playing. */
 	private applyAmbience() {
 		const raining = weatherRuntime.weather === Weather.RAIN;
-		const {
-			ambientMusic,
-			ambientBed,
-			ambientSounds = [],
-			rainBed,
-			rainSounds = [],
-		} = this.ambience;
-		this.playMusic(ambientMusic ?? null);
-		this.playBed((raining ? rainBed : undefined) ?? ambientBed ?? null);
-		this.setAmbientSounds(
-			raining ? [...ambientSounds, ...rainSounds] : ambientSounds,
-		);
+		const { bed, sounds } = pickAmbience(this.ambience, raining);
+		this.playMusic(this.ambience.ambientMusic ?? null);
+		this.playBed(bed);
+		this.setAmbientSounds(sounds);
 	}
 
 	// --- Bed layer (loops forever, under the music) ---

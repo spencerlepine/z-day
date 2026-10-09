@@ -16,6 +16,7 @@ export const LayerName = {
   GROUND_DECOR: 'ground-decor',
   OBJECTS: 'objects',
   STRUCTURES: 'structures',
+  WALL_DECOR: 'wall-decor',
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -359,18 +360,6 @@ export const WALL = {
 };
 
 export const BUILDING = { ...nineSlice(4161), DOOR: 4170 };
-
-/**
- * A door's frame override (`MapInteractable.sprites`) for the bottom row of a two-storey building:
- * the same door with plain wall where the standard art draws the roof-edge strip. Keyed by
- * `MapObjectState` ('intact' / 'damaged'). The highlight is replaced too, because the sheet's
- * highlight frame is the standard door.
- */
-export const DOOR_LOWER_STOREY_SPRITES = {
-  intact: 'door-south-closed-lower-storey',
-  damaged: 'door-south-open-lower-storey',
-  highlight: 'door-south-closed-lower-storey',
-};
 
 /**
  * Interior floor — `floor_plain_b` of the `indoor-rooms` sheet (4201-4300), at sheet row 6 /

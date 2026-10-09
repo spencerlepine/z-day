@@ -1,25 +1,22 @@
 ## In-Progress
 
+-> [t indoor-half-ledge] [WIP] ### Add half-height indoor ledges and holes [STATUS: TODO]
+
+### Add rounder indoor walls (sewer) [STATUS: TODO]
+### Redraw hedge outdoor wall [STATUS: TODO] (outdoor walls)
+
 ## Guidelines
 
 -Do not git add or commit anything
 -Do not run full npm run build - it could break other AI agents, or attempt to build incomplete tool code.
 -Do not run full map generation script - it could break other AI agents, or attempt to build incomplete tool code.
+- Puase when you finish generating the art, I'll preview all of it
 -When a task is complete, lift & shift the entire bullet point block to this doc: /home/spenlep/workplace/z-day/.dev/TASK-DONE.md
 -If you need human approval, use the built-in question tool: render short title summarize what to play-test or validate (like art, with file path links), and then two choices APPROVED/UNAPPROVED/<COMMENTS>
 
 ## Ideas
 
-### Add mortar mountable weapon [STATUS: TODO]
-- **Description:** New mountable weapon: a mortar that fires indirectly. The player aims at a ground point and a lobbed shell arcs there and explodes with an area blast. Infinite ammo with a cooldown, independent of the Mounted Gun HUD/ammo work. Not one of the five rejected mounted weapons. Needs its own art and sounds (Sound Design Agent per AGENTS.md).
-- **Effort:** L
-- **Parallelizable:** no (touches mounted-weapon code, projectiles/damage choke points, sound, art)
-- **Model:** smart
-- **Type:** new weapon
-- **Needs design doc:** yes
-- **Open questions:** Targeting UX (cursor vs reticle range), blast radius/damage, whether blast hurts the player, minimum range.
-
-### Add off-hand slot with hold-to-block shield [STATUS: TODO]
+### Brainstorm: Add off-hand slot with hold-to-block shield [STATUS: TODO]
 - **Description:** Add a generic off-hand equipment slot, with a shield as the first item. The player holds a key to block, which makes combat a little easier. Other off-hand items (torch, knife, etc.) can come later. Original question was how Core Keeper handles blocking; the agent should look at that for reference in the design doc. Needs equipment, input, damage choke point, and AI contract category mapping to be considered.
 - **Effort:** L
 - **Parallelizable:** no (player, input, equipment/inventory, damage choke point, AI contract)

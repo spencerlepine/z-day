@@ -1,10 +1,10 @@
 // Indoor rooms: the `*_room` maps behind building doors.
 
 import {
-  BUILDING, DOOR_LOWER_STOREY_SPRITES, INDOOR_COLUMN, INDOOR_FACES, INDOOR_FLOOR, INDOOR_MASS, INDOOR_OPENINGS, INDOOR_PIERS,
+  BUILDING, INDOOR_COLUMN, INDOOR_FACES, INDOOR_FLOOR, INDOOR_MASS, INDOOR_OPENINGS, INDOOR_PIERS,
   INDOOR_WALLS, LayerName,
 } from './tiles.mjs';
-import { existsSync, readFileSync } from 'fs';
+import { existsSync, readdirSync, readFileSync } from 'fs';
 import { join } from 'path';
 import { childMapId, ContainerSite, Facing } from './vocabulary.mjs';
 import { CONFIG, GAME_ROOT } from './config.mjs';
@@ -19,6 +19,7 @@ import {
   rollHouse, rollHouseKind,
 } from './houses.mjs';
 import { generateNetworkRoom } from './networks.mjs';
+import { boardedSprites, doorSprites, lowerStoreySprites } from './door-art.mjs';
 import { infectDecor, paintInfectionFloor, placeInfectionObjects } from './infection.mjs';
 import { pairedStair, stairCandidates, stairFootprint, stairShape } from './stairs.mjs';
 
@@ -77,9 +78,11 @@ export function attachBuildingInteriors(interactables, structureLayer, width, he
     else if (apron) planDoorApron(plan, width, height, cell.x, cell.y);
 
     const destId = childMapId(mapId, specs.length);
+    const boarded = createRng(rngSeed ^ hashString(destId) ^ CONFIG.interiors.boardedDoorSeedSalt)() < CONFIG.interiors.boardedDoorChance;
+    const doorType = boarded ? CONFIG.interiors.boardedDoorType : CONFIG.interiors.doorType;
     interactables.push({
       id: `${mapId}_${String(idCounter[0]++).padStart(3, '0')}`,
-      type: createRng(rngSeed ^ hashString(destId) ^ CONFIG.interiors.boardedDoorSeedSalt)() < CONFIG.interiors.boardedDoorChance ? CONFIG.interiors.boardedDoorType : CONFIG.interiors.doorType,
+      type: doorType,
       x: cell.x,
       y: cell.y,
       destination: destId,
@@ -87,8 +90,8 @@ export function attachBuildingInteriors(interactables, structureLayer, width, he
       // of the trigger, so a direction still held from the way in does not walk them straight back.
       arrival: { x: cell.x, y: cell.y + 2 },
       arrivalFacing: Facing.DOWN,
-      // A sheet building's door draws its own variant's frames (`placeSheetBuilding`).
-      ...(cell.sprites ? { sprites: cell.sprites } : cell.lowerStorey ? { sprites: DOOR_LOWER_STOREY_SPRITES } : {}),
+      // A sheet building's door draws its own variant's frames (`placeSheetBuilding`), boarded up when it is a boarded door.
+      ...(cell.sprites ? { sprites: boarded ? boardedSprites(cell.sprites) : cell.sprites } : cell.lowerStorey ? { sprites: lowerStoreySprites(doorType) } : {}),
     });
     specs.push({
       id: destId,
@@ -777,7 +780,7 @@ function openPerimeterPassage(baseLayer, structureLayer, width, height, doorXs, 
     wall(x - 1, last.y, INDOOR_OPENINGS.SOUTH_JAMB_W);
     wall(x + 1, last.y, INDOOR_OPENINGS.SOUTH_JAMB_E);
     baseLayer[last.y * width + x] = INDOOR_FLOOR.PLAIN;
-    return { x, y: last.y, inward: { x: 0, y: -1 }, facing: Facing.UP };
+    return { x, y: last.y, inward: { x: 0, y: -1 }, facing: Facing.UP, south: true };
   }
   if (sideRows.length === 0) return null;
 
@@ -871,7 +874,8 @@ function assertRoomConnected(baseLayer, structureLayer, width, height, spawnX, s
  *
  * The floor goes on GROUND_BASE and the walls on STRUCTURES, both written by
  * `paintRoomPerimeter`. The other three layers are emitted empty to honour the five-layer contract
- * (`MapLayerName` in MapSystem.ts), not because anything is expected to fill them yet.
+ * (`MapLayerName` in MapSystem.ts), not because anything is expected to fill them yet. A sixth, `wall-decor`,
+ * is emitted only when a wall wears a decal.
  *
  * Both doors sit on the room's NORTH edge row — row 0, which is the perimeter's north run —
  * because a door needs walkable floor DIRECTLY BELOW it for the player to stand on and face it,
@@ -925,6 +929,8 @@ export function generateInteriorRoom(spec, budget) {
   // placed once the spawn is known instead of in the north wall.
   const exitType = authored?.exitType ?? doorType;
   const exitOnFloor = CONFIG.interiors.levels.floorTypes[exitType] !== undefined;
+  // A stair-style link's frames, else a door drawn in this room's walls (`CONFIG.doorArt`).
+  const exitSprites = linkSprites(exitType, authored?.exitStyle) ?? doorSprites(exitType, spec.material);
   if (!exitOnFloor) {
     interactables.push({
       id: `${spec.id}_${String(idCounter[0]++).padStart(3, '0')}`,
@@ -936,7 +942,7 @@ export function generateInteriorRoom(spec, budget) {
       // Coming in from outside: two cells below this north-wall door, facing into the room (south).
       arrival: { x: exitX, y: doorY + 2 },
       arrivalFacing: Facing.DOWN,
-      ...(linkSprites(exitType, authored?.exitStyle) ? { sprites: linkSprites(exitType, authored?.exitStyle) } : {}),
+      ...(exitSprites ? { sprites: exitSprites } : {}),
     });
   }
 
@@ -1037,9 +1043,12 @@ export function generateInteriorRoom(spec, budget) {
   // The room deeper in is reached through a passage cut in the perimeter, with a DOORWAY threshold on
   // the floor tile at its mouth. A threshold rather than a second south-facing door, so the passage can
   // leave through a side wall as readily as through the south one.
+  let southMouth = null;
   if (childId) {
     const mouth = openPerimeterPassage(baseLayer, structureLayer, width, height, doorXs, pierCols, northDepth);
     if (mouth) {
+      // A south passage in a skinned room draws its own floor (`opening_south_fade`), so its threshold's floor-copy frame is cleared.
+      if (mouth.south && spec.material) southMouth = mouth;
       interactables.push({
         id: `${spec.id}_${String(idCounter[0]++).padStart(3, '0')}`,
         type: CONFIG.interiors.doorwayType,
@@ -1049,6 +1058,7 @@ export function generateInteriorRoom(spec, budget) {
         // Coming back from the room beyond: one tile in from the threshold, facing into this room.
         arrival: { x: mouth.x + mouth.inward.x, y: mouth.y + mouth.inward.y },
         arrivalFacing: mouth.facing,
+        ...(southMouth ? { sprites: { intact: 'doorway-clear', damaged: 'doorway-clear' } } : {}),
       });
       childSpecs.push({
         id: childId,
@@ -1096,11 +1106,15 @@ export function generateInteriorRoom(spec, budget) {
   const lore = [...(authored?.lore ?? []), ...(spec.lore ?? []), ...(house?.lore ?? [])];
   const linkXs = interactables.filter((it) => it.y === 0 && it.destination !== spec.parentId).map((it) => it.x);
   const skin = skinInteriorWalls(baseLayer, structureLayer, width, height, spec.material, spec.id, lore, house, linkXs);
+  // The south passage's floor sinks into the dark toward the map's edge (the material sheet's ext decor tile).
+  const southFade = southMouth && indoorSheet(spec.material).gidByName.get('floor_plain_b_opening_south_fade');
+  if (southFade) baseLayer[southMouth.y * width + southMouth.x] = southFade;
   if (house) console.log(`  ${spec.id}: ${house.kind} "${house.floorplan}"${house.mirrored ? ' (mirrored)' : ''}, ${house.skin}`);
   console.log(`  ${spec.id}: ${skin.cells} cells drawn in ${skin.sheets.join(' + ')} (north wall ${northDepth + 1} high), `
     + `${skin.decor} decor, ${skin.weathered} weathered`
     + (skin.partitions.length ? `, ${skin.partitions.join(', ')} partition(s)` : ''));
 
+  const wallDecor = splitWallDecals(structureLayer);
   const map = {
     id: spec.id,
     globalPosistion: { x: spec.globalX, y: spec.globalY },
@@ -1117,13 +1131,14 @@ export function generateInteriorRoom(spec, budget) {
     indoor: true,
     spawnX,
     spawnY,
-    tilesets: withExtSheets([...skin.sheets, ...furnitureSheets]),
+    tilesets: withExtSheets([...skin.sheets, ...furnitureSheets]).concat(wallDecor ? [WALL_DECALS_SHEET] : []),
     layers: [
       { name: LayerName.GROUND_BASE, data: baseLayer },
       { name: LayerName.GROUND_OVERLAY, data: overlayLayer },
       { name: LayerName.GROUND_DECOR, data: decorLayer },
       { name: LayerName.OBJECTS, data: objectLayer },
       { name: LayerName.STRUCTURES, data: structureLayer },
+      ...(wallDecor ? [{ name: LayerName.WALL_DECOR, data: wallDecor }] : []),
     ],
     interactables,
     // A house kind's own `ambience` (the haunted church's side rooms), else every interior's.
@@ -1273,6 +1288,49 @@ function placeFurniture(objectLayer, baseLayer, structureLayer, width, height, f
     sheets.add(sheet.name);
   }
   return [...sheets];
+}
+
+/**
+ * Wall decals live in their own sheet (`wall-decals`, tools/wall-decal-generator) on their own layer over the
+ * wall. The skin above still picks decor by name from the material sheets (the baked decor rows), so the split
+ * happens last: a baked decor gid becomes its base piece's gid on `structures` plus the decal's gid on a new
+ * `wall-decor` layer. The baked name `<piece>_<decor>` is the decal's name too, and the decal's `base` is the piece.
+ */
+export const WALL_DECALS_SHEET = 'wall-decals';
+let decalSplit = null;
+function wallDecalSplit() {
+  if (decalSplit) return decalSplit;
+  const dir = join(GAME_ROOT, 'src', 'assets', 'sprites', 'tiles', 'objects', 'static');
+  const tilesOf = (file) => Object.values(Object.values(JSON.parse(readFileSync(join(dir, file), 'utf-8')).objects)[0].tiles);
+  decalSplit = new Map();
+  if (!existsSync(join(dir, `${WALL_DECALS_SHEET}.json`))) return decalSplit;
+  const decals = new Map(tilesOf(`${WALL_DECALS_SHEET}.json`).map((t) => [t.name, t]));
+  const files = readdirSync(dir).filter((f) => /^indoor-rooms-.+\.json$/.test(f));
+  for (const file of files.filter((f) => !f.endsWith('-ext.json'))) {
+    const tiles = tilesOf(file);
+    const ext = file.replace(/\.json$/, '-ext.json');
+    const named = new Map([...tiles, ...(files.includes(ext) ? tilesOf(ext) : [])].map((t) => [t.name, t.gid]));
+    for (const [name, gid] of named) {
+      const decal = decals.get(name);
+      if (decal && named.has(decal.base)) decalSplit.set(gid, { base: named.get(decal.base), decal: decal.gid });
+    }
+  }
+  return decalSplit;
+}
+
+/** Splits baked decor out of `structureLayer` in place; returns the wall-decor layer (null when none). */
+export function splitWallDecals(structureLayer) {
+  const split = wallDecalSplit();
+  const decals = createLayer(structureLayer.length, 1);
+  let used = 0;
+  for (let i = 0; i < structureLayer.length; i++) {
+    const s = split.get(structureLayer[i]);
+    if (!s) continue;
+    structureLayer[i] = s.base;
+    decals[i] = s.decal;
+    used++;
+  }
+  return used ? decals : null;
 }
 
 /**

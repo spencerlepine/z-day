@@ -385,7 +385,7 @@ export interface MapInteractable {
  * The item-keyed doors, one def per (type, key) pair.
  *
  * A table because a lock is entirely described by the key it names: everything else — durability,
- * the shared sprite pair, the CONSUME action that auto-unlocks on approach — is the industrial
+ * the CONSUME action that auto-unlocks on approach — is the industrial
  * door's behaviour, which these deliberately inherit rather than restate. A fourth lock is a row
  * here plus an `InteractableType`, and no code anywhere reads these types by name.
  */
@@ -422,8 +422,8 @@ function keyedDoorDefs(): Record<KeyedDoorType, InteractableDef> {
 				unableToInteractText: refusal,
 				highlight: true,
 				sprites: {
-					[MapObjectState.INTACT]: 'door-south-closed',
-					[MapObjectState.DAMAGED]: 'door-south-open',
+					[MapObjectState.INTACT]: `doors-type-${type}-closed`,
+					[MapObjectState.DAMAGED]: `doors-type-${type}-open`,
 				},
 				fallbackColor: { intact: 0x4a4a4a, damaged: 0x333333 },
 				tileHeight: 1,
@@ -480,12 +480,11 @@ function stairDefs(): Record<StairType, InteractableDef> {
 
 export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
 	// ── Doors ──
-	// All three door types share ONE sprite pair, `door-south-closed` / `door-south-open`, from
-	// `world/objects/building-and-door.json`. There is only south-facing door art, so a door is
-	// only ever drawn in a south-facing wall run; the map generator enforces that when placing
-	// them. The types still differ in how you get through one — a crowbar, a key, or brute force —
-	// which is the part that matters to the player. Per-material door art can reintroduce
-	// per-type sprites later without touching anything else here.
+	// Each door type has its own closed / open frames in `interactable/doors.json` (tools/door-generator),
+	// on the template building shell. There is only south-facing door art, so a door is only ever drawn
+	// in a south-facing wall run; the map generator enforces that when placing them, and overrides the
+	// frames per instance with the room's wall material (`MapInteractable.sprites`). The types differ
+	// in how you get through one — a crowbar, a key, or brute force — which is the part that matters.
 	[InteractableType.DOOR]: {
 		type: InteractableType.DOOR,
 		wallDoor: true,
@@ -495,8 +494,8 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
 		removesColliderOnDamage: true,
 		interactAction: InteractAction.AUTO_OPEN,
 		sprites: {
-			[MapObjectState.INTACT]: 'door-south-closed',
-			[MapObjectState.DAMAGED]: 'door-south-open',
+			[MapObjectState.INTACT]: 'doors-type-door-closed',
+			[MapObjectState.DAMAGED]: 'doors-type-door-open',
 		},
 		fallbackColor: { intact: 0x8a6a4a, damaged: 0x5a4632 },
 		tileHeight: 1,
@@ -514,8 +513,8 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
 		hintLabel: 'to pry open',
 		highlight: true,
 		sprites: {
-			[MapObjectState.INTACT]: 'door-south-closed',
-			[MapObjectState.DAMAGED]: 'door-south-open',
+			[MapObjectState.INTACT]: 'doors-type-metal_door-closed',
+			[MapObjectState.DAMAGED]: 'doors-type-metal_door-open',
 		},
 		fallbackColor: { intact: 0x6b6b6b, damaged: 0x4a4a4a },
 		tileHeight: 1,
@@ -534,8 +533,8 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
 		unableToInteractText: 'I need a key',
 		highlight: true,
 		sprites: {
-			[MapObjectState.INTACT]: 'door-south-closed',
-			[MapObjectState.DAMAGED]: 'door-south-open',
+			[MapObjectState.INTACT]: 'doors-type-industrial_door-closed',
+			[MapObjectState.DAMAGED]: 'doors-type-industrial_door-open',
 		},
 		fallbackColor: { intact: 0x4a4a4a, damaged: 0x333333 },
 		tileHeight: 1,
@@ -1114,8 +1113,8 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
 		hintLabel: 'to smash',
 		highlight: true,
 		sprites: {
-			[MapObjectState.INTACT]: 'door-south-closed',
-			[MapObjectState.DAMAGED]: 'door-south-open',
+			[MapObjectState.INTACT]: 'doors-type-wooden_door-closed',
+			[MapObjectState.DAMAGED]: 'doors-type-wooden_door-open',
 		},
 		fallbackColor: { intact: 0xa0522d, damaged: 0x654321 },
 		tileHeight: 1,

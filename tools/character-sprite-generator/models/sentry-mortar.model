@@ -1,0 +1,152 @@
+# SENTRY MORTAR: a fixed 60 mm-style mortar on a battered baseplate and bipod. The base never
+# turns; only the elevated tube traverses inside a 90 degree total cone. It is placed facing one
+# cardinal direction, and the gunner stands behind the baseplate in one fixed spot.
+#
+# The game-facing rows are cut by scripts/sentry-weapons/make-sheets.py:
+# seven cone steps, -45 through +45 degrees in 15 degree increments. The mortar is intentionally
+# short and high so the tube reads as an indirect-fire weapon rather than a conventional cannon.
+#
+# Authoring space: +x = the mortar's forward direction, +y = its left, origin = the baseplate
+# centre on the ground. The `top` bone pivots at the tube hinge and carries the traversing tube.
+
+name: sentry-mortar
+description: A fixed military mortar on a battered baseplate and bipod, with a short elevated tube and shell crate; the gunner stands behind it.
+palette: apocalypse
+frame: [56, 56]
+stylize: [1.3, 1.3, 1.3]
+
+sentry:
+  gunner: [-0.48, 0.02]
+  cone: 45
+  step: 15
+
+camera:
+  elevation: 35
+  scale: 10.2
+  anchor: [28, 36.5]
+  fit: [idle, traverse, fire]
+
+output:
+  sheet_name: "56x56-{anim}-sheet"
+  columns: 7
+  required: [idle, traverse]
+
+materials:
+  armor:  {ramp: olive_drab}
+  webbing: {ramp: olive_webbing}
+  steel:  {ramp: gunmetal}
+  plate:  {ramp: steel}
+  wood:   {ramp: cargo_brown}
+  brass:  {ramp: brass, priority: 2}
+  black:  {ramp: tactical_black}
+  hole:   {color: nose, priority: 2}
+  fwhite: {color: flash_white, priority: 6}
+  forange: {color: flash_orange, priority: 5}
+  smoke:  {ramp: dummy_grey, priority: 2}
+
+groups:
+  floor:  {k: 0.0}
+  base:   {k: 0.02, join: 0.0}
+  top:    {k: 0.0, join: 0.0}
+  crate:  {k: 0.0, join: 0.0}
+  flash:  {k: 0.0, join: 0.0}
+  smoke:  {k: 0.04, join: 0.0}
+
+bones:
+  - {name: root, pivot: [0, 0, 0]}
+  - {name: top, parent: root, pivot: [0, 0, 0.46]}
+  - {name: flash, parent: top, pivot: [0.78, 0, 1.06], scale: 0.001}
+  - {name: smoke, parent: top, pivot: [0.78, 0, 1.06], scale: 0.001}
+
+parts:
+  # --- ground plate: broad, low, and heavy enough to read in the down-facing view
+  - {name: plate, bone: root, group: floor, mat: plate,
+     ellipsoid: {c: [0, 0, 0.035], r: [0.38, 0.31, 0.035]}}
+  - {name: plate_edge, bone: root, group: floor, mat: armor,
+     cone: {a: [-0.28, 0, 0.06], b: [0.26, 0, 0.06], r1: 0.05, r2: 0.05}}
+  - {name: front_spade, bone: root, group: base, mat: steel,
+     box: {c: [0.38, 0, 0.045], half: [0.09, 0.12, 0.035], radius: 0.02}}
+  - {name: rear_spade, bone: root, group: base, mat: steel,
+     box: {c: [-0.32, 0, 0.045], half: [0.08, 0.1, 0.035], radius: 0.02}}
+
+  # --- fixed bipod and hinge: these never move when the tube traverses
+  - {name: leg_left, bone: root, group: base, mat: armor,
+     cone: {a: [0, 0.08, 0.42], b: [0.3, 0.29, 0.08], r1: 0.05, r2: 0.04}}
+  - {name: leg_right, bone: root, group: base, mat: armor, mirror: true,
+     cone: {a: [0, 0.08, 0.42], b: [0.3, 0.29, 0.08], r1: 0.05, r2: 0.04}}
+  - {name: leg_crossbar, bone: root, group: base, mat: steel,
+     cone: {a: [0.24, -0.24, 0.17], b: [0.24, 0.24, 0.17], r1: 0.035, r2: 0.035}}
+  - {name: hinge, bone: root, group: base, mat: steel,
+     ellipsoid: {c: [0, 0, 0.47], r: [0.1, 0.1, 0.1]}}
+  - {name: elevation_wheel, bone: root, group: base, mat: steel,
+     ellipsoid: {c: [-0.02, 0.17, 0.38], r: [0.08, 0.025, 0.08]}}
+  - {name: wheel_handle, bone: root, group: base, mat: black,
+     cone: {a: [-0.02, 0.18, 0.44], b: [-0.02, 0.24, 0.44], r1: 0.025, r2: 0.025}}
+
+  # --- traversing tube: the high angle is the mortar's signature
+  - {name: cradle, bone: top, group: top, mat: steel,
+     box: {c: [0.02, 0, 0.51], half: [0.12, 0.1, 0.06], radius: 0.02}}
+  - {name: breech, bone: top, group: top, mat: armor,
+     cone: {a: [-0.12, 0, 0.51], b: [0.1, 0, 0.51], r1: 0.13, r2: 0.13}}
+  - {name: breech_band, bone: top, group: top, mat: steel,
+     cone: {a: [-0.12, 0, 0.51], b: [-0.07, 0, 0.51], r1: 0.14, r2: 0.14}}
+  - name: tube
+    bone: top
+    group: top
+    mat: armor
+    regions:
+      - {where: "abs(x - 0.42) < 0.035", mat: webbing}
+      - {where: "x > 0.69", mat: steel}
+    cone: {a: [0.06, 0, 0.54], b: [0.72, 0, 1.03], r1: 0.09, r2: 0.075}
+  - {name: muzzle, bone: top, group: top, mat: steel,
+     cone: {a: [0.69, 0, 1.01], b: [0.78, 0, 1.075], r1: 0.1, r2: 0.1}}
+  - {name: muzzle_hole, bone: top, group: top, mat: hole,
+     ellipsoid: {c: [0.79, 0, 1.08], r: [0.045, 0.045, 0.045]}}
+  - {name: sight, bone: top, group: top, mat: black,
+     box: {c: [0.3, 0.1, 0.79], half: [0.06, 0.035, 0.06], radius: 0.01}}
+  - {name: sight_post, bone: top, group: top, mat: brass,
+     cone: {a: [0.32, 0.1, 0.82], b: [0.32, 0.1, 0.93], r1: 0.018, r2: 0.018}}
+
+  # --- shell crate at the gunner's left; fixed with the base
+  - {name: shell_crate, bone: root, group: crate, mat: wood,
+     box: {c: [-0.1, 0.4, 0.13], half: [0.18, 0.12, 0.12], radius: 0.01}}
+  - {name: shell_a, bone: root, group: crate, mat: brass,
+     cone: {a: [-0.16, 0.39, 0.2], b: [-0.16, 0.39, 0.42], r1: 0.035, r2: 0.035}}
+  - {name: shell_b, bone: root, group: crate, mat: brass, mirror: true,
+     cone: {a: [-0.08, 0.4, 0.2], b: [-0.08, 0.4, 0.42], r1: 0.035, r2: 0.035}}
+
+  # --- shot effect at the tube mouth: a brief hot bloom and a hanging smoke puff
+  - {name: flash_core, bone: flash, group: flash, mat: fwhite,
+     ellipsoid: {c: [0.82, 0, 1.1], r: [0.11, 0.1, 0.1]}}
+  - {name: flash_tongue, bone: flash, group: flash, mat: forange,
+     cone: {a: [0.82, 0, 1.1], b: [1.04, 0, 1.26], r1: 0.08, r2: 0.035}}
+  - {name: flash_side, bone: flash, group: flash, mat: forange, mirror: true,
+     cone: {a: [0.82, 0, 1.1], b: [0.91, 0.14, 1.14], r1: 0.06, r2: 0.025}}
+  - {name: smoke_a, bone: smoke, group: smoke, mat: smoke,
+     ellipsoid: {c: [0.85, 0, 1.16], r: [0.14, 0.12, 0.13]}}
+  - {name: smoke_b, bone: smoke, group: smoke, mat: smoke,
+     ellipsoid: {c: [0.98, 0, 1.3], r: [0.12, 0.11, 0.11]}}
+
+animations:
+  idle:
+    fps: 1
+    loop: true
+    frames: 1
+    channels: {}
+  traverse:
+    fps: 8
+    loop: false
+    frames: 7
+    channels:
+      top.yaw: "-45 + 15*f"
+  fire:
+    fps: 18
+    loop: false
+    # Six flash frames at each of the seven traverse steps: the sentry sheet cutter expects
+    # flash-frame-major ordering, so frame = flash * 7 + cone step.
+    frames: 42
+    channels:
+      top.yaw: "-45 + 15*(f % 7)"
+      flash.scale: "seq(f // 7, [850, 1150, 850, 400, 1, 1])"
+      smoke.scale: "seq(f // 7, [1, 1, 650, 950, 1100, 850])"
+      smoke.ty: "seq(f // 7, [0, 0, 0.02, 0.06, 0.1, 0.14])"

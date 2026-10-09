@@ -16,6 +16,7 @@ import {
 import { borderRuns, borderZones, capCanopy } from './forest-border.mjs';
 import { dressOpenings, placeForestOpenings, planBorderGround, planTrail } from './openings.mjs';
 import { linkStyle } from './link-style.mjs';
+import { doorSprites } from './door-art.mjs';
 import { planLeadIn } from './trail-lead.mjs';
 import { placeLedgeLink } from './link-ledge.mjs';
 import { createGroundPlan } from './ground-plan.mjs';
@@ -319,6 +320,7 @@ function buildRoom(roomConfig, allRooms, roomIdx, connections, interiorBudget, b
 
   // 4. WALL: connection doors (interactables, punched through the ring's NORTH arc only — a door needs
   // floor below it, see `doorwayRingCells`). A forest chunk's links are its openings, above.
+  const linkDoors = [];
   if (border === BorderKind.WALL) {
     for (const link of myConnections) {
       const { neighbor, destId } = linkOf(link);
@@ -329,6 +331,7 @@ function buildRoom(roomConfig, allRooms, roomIdx, connections, interiorBudget, b
         // and the neighbour may already have placed its half, which would ship as a one-way door.
         throw new Error(`${mapId}: no usable north-arc wall run left for the link to ${destId}`);
       }
+      linkDoors.push(interactables[interactables.length - 1]);
     }
 
     // Punching a door clears its cell plus two inward and can leave a one-cell fragment of
@@ -689,7 +692,13 @@ function buildRoom(roomConfig, allRooms, roomIdx, connections, interiorBudget, b
   // A compound's wall after the building in its courtyard (`CONFIG.buildings.yardWalls`, `rooms[].yardWalls`).
   const pairedWalls = pairCompoundWalls(compoundRects, buildingRects, width, roomConfig.yardWalls);
   if (pairedWalls) console.log(`  ${mapId}: ${pairedWalls} compound wall(s) paired with the building inside`);
-  const skinned = skinWalls(structureLayer, compoundRects, roomConfig.walls ?? profile.structures.walls, mapId, wallSheets);
+  const ring = {};
+  const skinned = skinWalls(structureLayer, compoundRects, roomConfig.walls ?? profile.structures.walls, mapId, wallSheets, ring);
+  // The links through the ring, drawn in the material it was skinned in (`CONFIG.doorArt`).
+  for (const door of linkDoors) {
+    const sprites = doorSprites(door.type, ring.material, 'outdoor');
+    if (sprites) door.sprites = sprites;
+  }
   console.log(`  ${mapId}: ${skinned} wall cells drawn in ${[...wallSheets].join(', ') || 'no material'}`);
 
   // Texture, LAST: every pass above reads a full tile as the plain CENTER gid, and none of them

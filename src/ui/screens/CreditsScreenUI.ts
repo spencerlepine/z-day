@@ -310,7 +310,7 @@ const SOUND_CREDITS: SoundCredit[] = [
 	{
 		author: 'magnuswaker',
 		license: CreditLicense.CC0,
-		works: ['"Gore Impact - LOT OF HEART"'],
+		works: ['"Gore Impact - LOT OF HEART"', '"Explosion 1"'],
 	},
 	{
 		author: 'mccormick_iain',
@@ -354,6 +354,7 @@ const SOUND_CREDITS: SoundCredit[] = [
 			'"Ambiance_Fire_Bushes_Loop_Stereo.wav"',
 			'"Weapon_Revolver_DryFire_Mono.wav"',
 			'"Foley_Object_Toolbox_Metal_Drop_Mono.wav"',
+			'"Explosion_Debris_Short_Stereo.wav"',
 		],
 	},
 	{
@@ -381,6 +382,7 @@ const SOUND_CREDITS: SoundCredit[] = [
 			'"Dog Teeth Clattering Clicking"',
 			'"Malinois Dog Whining"',
 			'"Dog Running Past"',
+			'"M-327 Mortar Shots.flac"',
 			'"Explosion"',
 			'"Cannon Shot"',
 			'"Explosive.flac"',

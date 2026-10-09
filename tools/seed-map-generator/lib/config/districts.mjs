@@ -296,6 +296,7 @@ export const mountedWeapons = {
     mounted_rocket_pods: 1,
     mounted_sonic_dish: 1,
     sentry_m1919: 2,
+    sentry_mortar: 2,
     mounted_tank_olive_horizontal: 1,
     mounted_tank_olive_vertical: 1,
     mounted_tank_tan_horizontal: 1,
@@ -306,7 +307,7 @@ export const mountedWeapons = {
     mounted_humvee_tan_vertical: 1,
   },
   // Kinds with a fixed cone: placed with a `facing` (the cone's centre) instead of turning full circle.
-  coned: ['sentry_m1919'],
+  coned: ['sentry_m1919', 'sentry_mortar'],
   // The tanks and humvees: only where the army made its stand (the static `tank-*` / `humvee-*`
   // props' rooms), and room for the hull (the tank's 4x3 / 3x4, the humvee's smaller) plus a tile to
   // step off onto all round.

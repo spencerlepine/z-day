@@ -950,6 +950,31 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
 			_migrationStatus: 'imageCreated',
 		},
 	},
+	[ItemId.AMMO_MORTAR_SHELL]: {
+		id: ItemId.AMMO_MORTAR_SHELL,
+		category: ItemCategory.GUNS,
+		name: 'Mortar Shell',
+		description:
+			'A high-explosive mortar round. It only fits the fixed mortar mount.',
+		sprite: 'mortar-shell',
+		// The mortar has infinite ammo; this non-droppable definition is only the projectile's
+		// data carrier for MountedWeaponSystem.fireMountedRound.
+		droppable: false,
+		consumable: false,
+		stackable: true,
+		maxStack: 1,
+		metadata: {
+			attackStat: 180,
+			_throwType: ThrowType.GRENADE,
+			_blastRadius: 2.25,
+			_projectileSprite: 'mortar-shell',
+			_explosionEffect: VfxEffect.GRENADE_EXPLOSION,
+			_explosionSound: '/sfx/explosives/mortar-blast.ogg',
+			_shakeIntensity: 5,
+			_shakeDuration: 0.35,
+			_migrationStatus: 'imageCreated',
+		},
+	},
 	[ItemId.BARBWIRE]: {
 		id: ItemId.BARBWIRE,
 		category: ItemCategory.PLACEABLE,

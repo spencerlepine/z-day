@@ -30,6 +30,8 @@ import {
 const NOT_LOOT: ReadonlySet<string> = new Set([
 	// Fed straight to the mounted tank / carried by the Brute — see their registry comments.
 	ItemId.AMMO_TANK_SHELL,
+	// Fed straight to the infinite-ammo mortar mount — never an inventory drop.
+	ItemId.AMMO_MORTAR_SHELL,
 	ItemId.POISON_TUBE,
 ]);
 

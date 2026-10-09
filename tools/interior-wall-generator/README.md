@@ -1,6 +1,6 @@
 # interior-wall-generator
 
-Redraws the grayscale `indoor-rooms` interior tileset (`template/`) in real materials — drywall,
+Redraws the grayscale `indoor-rooms` interior tileset (`source/`) in real materials — drywall,
 wood panelling, cinder block, bunker concrete, timber-shored earth (cellars, mines) — into
 `src/assets/sprites/tiles/objects/static/16x16-indoor-rooms-<material>.png` + `indoor-rooms-<material>.json`
 (sheet name `indoor-rooms-<material>`), and can replace the canonical `16x16-indoor-rooms.*` sheet
@@ -27,11 +27,11 @@ assembles them), and `output/mockups/compare-3x.png` (every material beside the 
 ## How it works
 
 - **The template is the source of truth, strictly.** `template.py` reads
-  `template/16x16-indoor-rooms.png` by its SEVEN exact colours — outline `#3A3A50`, two cap whites,
+  `source/16x16-indoor-rooms.png` by its SEVEN exact colours — outline `#3A3A50`, two cap whites,
   three face sages, two floor greys — so the template's own shading variants (the alt side runs, the
-  grout) survive every re-skin, and `template/16x16-indoor-rooms.json` for pieces, names,
+  grout) survive every re-skin, and `source/16x16-indoor-rooms.json` for pieces, names,
   descriptions and colliders. Nothing about a piece's shape is in code. The 32px authoring sheet
-  (`template/32x32-walls-palette.*`) is the editing master: change it, re-halve, rerun.
+  (`source/32x32-walls-palette.*`) is the editing master: change it, re-halve, rerun.
 - **Indoor walls are flush, full-tile art.** Unlike the outdoor walls there is no damage pass that
   removes pixels: a material only recolours classes and draws texture INSIDE them (seams, courses,
   baseboard, grime), and the build fails if a painted piece's silhouette differs from the template's
@@ -43,7 +43,11 @@ assembles them), and `output/mockups/compare-3x.png` (every material beside the 
 - **Shadows are a flag.** `--shadows-enabled true|false` (default true) gates every baked shading
   touch — the under-cap face shade, the wall-base contact shadow, the cap's south lip — so the whole
   set can be regenerated flat later without touching art code.
-- **Decor is baked variants, not openings** (`decor.py`). Fake windows (boarded / curtained / dark),
+- **Decor is baked variants, not openings** (`decor.py`; the decals themselves are extracted, graded and shipped
+  as an overlay sheet by `tools/wall-decal-generator`, and these baked rows are base piece + graded decal).
+The exception is the floor-cell passages in ext slots 1066+: `opening_{dark,light,corridor}[_tall_top|_tall_foot]` (a north-wall
+gap seen from the south, no door leaf; 1-high / 2-high) and `opening_south_fade[_tall_top|_tall_foot]` (the floor sinking into
+the dark through a south-wall `wall_south_opening_jamb_*` U). Applied to `floor_plain_b`; not wired into the map generator yet. Fake windows (boarded / curtained / dark),
   posters, vents, grime streaks, riser pipes with a valve, hairline cracks, and the lore set — wall
   calendar, blood symbol, pinned area map, and the veteran bunkers' checklist / tally marks / last
   words / bare outline / empty brackets, and the shelter set's tornado-safety `emergency_poster` and
@@ -123,7 +127,7 @@ assembles them), and `output/mockups/compare-3x.png` (every material beside the 
 ## Rules
 
 - Never edit a generated PNG or JSON; edit the template, a palette or a texture recipe and rerun.
-- Never delete `template/` — it is the only copy of the grayscale master; the shipped
+- Never delete `source/` — it is the only copy of the grayscale master; the shipped
   `16x16-indoor-rooms.*` gets overwritten by `--ship-base`.
 - Rooms are 1 or 2 walls tall at most (`wh1`/`wh2` in `.dev/features/INDOOR-ROOM-CHECKLIST.md`).
 

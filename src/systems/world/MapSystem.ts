@@ -105,6 +105,8 @@ export enum MapLayerName {
 	GROUND_DECOR = 'ground-decor',
 	OBJECTS = 'objects',
 	STRUCTURES = 'structures',
+	/** Wall decals (posters, vents, grime), drawn over the `structures` tile in the same cell. */
+	WALL_DECOR = 'wall-decor',
 }
 
 export interface MapLayer {

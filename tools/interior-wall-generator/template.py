@@ -14,8 +14,8 @@ import numpy as np
 from PIL import Image
 
 HERE = Path(__file__).resolve().parent
-TEMPLATE_PNG = HERE / 'template' / '16x16-indoor-rooms.png'
-TEMPLATE_JSON = HERE / 'template' / '16x16-indoor-rooms.json'
+TEMPLATE_PNG = HERE / 'source' / '16x16-indoor-rooms.png'
+TEMPLATE_JSON = HERE / 'source' / '16x16-indoor-rooms.json'
 T = 16
 
 EMPTY, OUTLINE, CAP, FACE, FLOOR = 0, 1, 2, 3, 4

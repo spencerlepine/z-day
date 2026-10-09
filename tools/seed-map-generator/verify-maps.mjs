@@ -377,10 +377,12 @@ const ESCAPE_MARGIN_TILES = 2;
  * A frame with no `solid` is absent, and absent means it blocks its whole cell.
  */
 const FRAME_COLLIDERS = new Map();
+const ALL_FRAMES = new Set();
 for (const entry of readdirSync(OBJECTS_DIR, { recursive: true })) {
   if (!entry.endsWith('.json')) continue;
   const sheet = JSON.parse(readFileSync(join(OBJECTS_DIR, entry), 'utf-8'));
   for (const [name, frame] of Object.entries(sheet.frames ?? {})) {
+    ALL_FRAMES.add(name);
     if (frame.solid) FRAME_COLLIDERS.set(name, [frame.solid].flat());
   }
 }
@@ -947,6 +949,12 @@ function checkDoorOrientation(file, map, rules) {
   // — and asserting it would forbid the east-west corridors and openings thresholds serve.
   const facing = (it) => it.destination && !THRESHOLD_TYPES.has(it.type);
   for (const door of (map.interactables ?? []).filter(facing)) {
+    // A door's own frames (`CONFIG.doorArt`) must exist in an atlas, or it draws nothing.
+    for (const frame of Object.values(door.sprites ?? {})) {
+      if (ALL_FRAMES.has(frame)) continue;
+      console.log(`${file}: door ${door.id} at (${door.x}, ${door.y}) draws unknown frame "${frame}"`);
+      bad++;
+    }
     // The door's own cell must be clear of tiles. A door draws its own sprite and owns a dynamic
     // collider, so a tile here both hides it and blocks the doorway permanently — which is what a
     // flanking run piece written over a neighbouring door would do.
@@ -2369,4 +2377,38 @@ console.log(`No water crosses a chunk's border, and all ${biome.rivers.length} r
     process.exit(1);
   }
   console.log(`Every sunken pond is full, solid water drawn with exactly its shape's bank pieces:\n${summary.join('\n') || '  (no sunken ponds)'}`);
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Wall decals: a `wall-decor` cell must sit on the wall piece the decal was drawn for (its `base`).
+// ─────────────────────────────────────────────────────────────────────────────
+{
+  const staticDir = join(OBJECTS_DIR, 'static');
+  const tileByGid = new Map();
+  for (const f of readdirSync(staticDir).filter((n) => /^(indoor-rooms-.*|wall-decals)\.json$/.test(n))) {
+    const sheet = JSON.parse(readFileSync(join(staticDir, f), 'utf-8'));
+    for (const t of Object.values(Object.values(sheet.objects)[0].tiles)) tileByGid.set(t.gid, t);
+  }
+  let decalProblems = 0;
+  let decalCells = 0;
+  for (const file of readdirSync(MAPS_DIR).filter((f) => f.endsWith('.json') && !f.startsWith('world-minimap'))) {
+    const map = JSON.parse(readFileSync(join(MAPS_DIR, file), 'utf-8'));
+    const decals = map.layers.find((l) => l.name === 'wall-decor');
+    if (!decals) continue;
+    const structures = map.layers.find((l) => l.name === 'structures').data;
+    decals.data.forEach((gid, i) => {
+      if (!gid) return;
+      decalCells++;
+      const decal = tileByGid.get(gid);
+      const wall = tileByGid.get(structures[i]);
+      if (!decal?.base || !wall || decal.base !== wall.name) {
+        if (decalProblems++ < 10) console.log(`${file}: wall decal ${decal?.name ?? gid} at ${i % map.width},${Math.floor(i / map.width)} is not on its ${decal?.base ?? 'base'} wall (${wall?.name ?? 'nothing'})`);
+      }
+    });
+  }
+  if (decalProblems > 0) {
+    console.log(`\n${decalProblems} wall decal problem(s).`);
+    process.exit(1);
+  }
+  console.log(`Every wall decal sits on the wall piece it was drawn for (${decalCells} decal cell(s)).`);
 }

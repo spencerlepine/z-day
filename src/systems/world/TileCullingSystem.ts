@@ -73,6 +73,11 @@ interface CulledTileLayer {
 	 * Null when no sorted layer was supplied, in which case those tiles draw normally.
 	 */
 	sortedContainer: Container | null;
+	/**
+	 * Set on a wall-decor layer: the `structures` data it draws over. A decal takes its wall's depth
+	 * baseline (plus a hair) so it sorts with the wall rather than under it.
+	 */
+	underData: number[] | null;
 }
 
 /** Which of setChunk's containers a layer draws into. */
@@ -93,6 +98,8 @@ const LAYER_CONTAINERS: Record<MapLayerName, LayerSlot> = {
 	[MapLayerName.GROUND_DECOR]: LayerSlot.DECOR,
 	[MapLayerName.OBJECTS]: LayerSlot.WALL,
 	[MapLayerName.STRUCTURES]: LayerSlot.WALL,
+	// After `structures` in the chunk's layer order, so it draws over the wall in the same container.
+	[MapLayerName.WALL_DECOR]: LayerSlot.WALL,
 };
 
 interface VisibleRect {
@@ -169,6 +176,11 @@ export class TileCullingSystem {
 					LAYER_CONTAINERS[layer.name as MapLayerName] ?? LayerSlot.WALL
 				],
 			sortedContainer: sortedContainer ?? null,
+			underData:
+				layer.name === MapLayerName.WALL_DECOR
+					? (chunk.layers.find((l) => l.name === MapLayerName.STRUCTURES)
+							?.data ?? null)
+					: null,
 		}));
 
 		this.pool.prewarm(
@@ -371,9 +383,12 @@ export class TileCullingSystem {
 		// Assigned unconditionally because sprites come from a pool and would otherwise
 		// inherit the zIndex of whatever tile used them last.
 		const baseline = layer.sortedContainer
-			? this.tilesets.getDepthBaseline(gid)
+			? this.tilesets.getDepthBaseline(layer.underData?.[index] ?? gid)
 			: null;
-		sprite.zIndex = baseline === null ? 0 : row * this.tileSize + baseline;
+		sprite.zIndex =
+			baseline === null
+				? 0
+				: row * this.tileSize + baseline + (layer.underData ? 0.5 : 0);
 
 		const target = baseline === null ? layer.container : layer.sortedContainer!;
 		target.addChild(sprite);

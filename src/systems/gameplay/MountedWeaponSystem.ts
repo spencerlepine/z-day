@@ -279,6 +279,13 @@ const DEV_TEST_PLACEMENTS: Record<string, MapMountedWeapon[]> = {
 			x: 78,
 			y: 61,
 		},
+		{
+			id: 'dev_mortar',
+			type: MountedWeaponId.MORTAR,
+			x: 84,
+			y: 61,
+			facing: Direction.RIGHT,
+		},
 	],
 };
 

@@ -1,7 +1,7 @@
 // COMPLEX-network interiors: tunnels, junctions and chambers carved out of solid rock (`CONFIG.networks`).
 
-import { INDOOR_FACES, INDOOR_FLOOR, INDOOR_MASS, INDOOR_PIERS, LayerName } from './tiles.mjs';
-import { childMapId, ContainerSite } from './vocabulary.mjs';
+import { INDOOR_FACES, INDOOR_FLOOR, INDOOR_MASS, INDOOR_OPENINGS, INDOOR_PIERS, LayerName } from './tiles.mjs';
+import { childMapId, ContainerSite, Facing } from './vocabulary.mjs';
 import { CONFIG } from './config.mjs';
 import { createRng, rngSeed } from './rng.mjs';
 import { createLayer } from './grid.mjs';
@@ -9,7 +9,8 @@ import { hashString, placeRoomContainers } from './containers.mjs';
 import { weightedKey } from './biome-objects.mjs';
 import { decalGid, isLiquidGid, paintZoneFloors } from './floors.mjs';
 import { placeZoneFurniture } from './furniture.mjs';
-import { indoorSheet, levelLink, levelLinkTypes, levelSpec, placedLevelLink, putFloorLink, skinInteriorWalls, withExtSheets } from './interiors.mjs';
+import { doorSprites } from './door-art.mjs';
+import { indoorSheet, levelLink, levelLinkTypes, levelSpec, placedLevelLink, putFloorLink, skinInteriorWalls, splitWallDecals, WALL_DECALS_SHEET, withExtSheets } from './interiors.mjs';
 import { paintInfectionFloor, placeInfectionObjects, rollInfection, infectCorners, infectDecor, infectedMaterial } from './infection.mjs';
 
 const DIRS = { n: [0, -1], s: [0, 1], w: [-1, 0], e: [1, 0] };
@@ -490,6 +491,29 @@ function slotCandidates(cls, zone, width, height) {
 }
 
 /**
+ * The gap cell for an entrance through the SOUTH wall (`entrance.side: 'south'`): the cap row right under the
+ * bottom of `zoneName`'s floor, with floor on both sides above it and rock clear of floor for two rows below, so
+ * the `wall_south_opening_jamb_*` pair can close it. `{ x, y }` (y the gap's row), the one nearest the zone's
+ * horizontal middle, or null.
+ */
+function southSlot(cls, zone, width, height, zoneName) {
+  const at = (x, y) => (x >= 0 && y >= 0 && x < width && y < height ? cls[y * width + x] : CLS.VOID);
+  const xs = [];
+  for (let i = 0; i < width * height; i++) if (zone[i] === zoneName && cls[i] === CLS.FLOOR) xs.push(i % width);
+  if (!xs.length) return null;
+  const mid = xs.reduce((a, b) => a + b, 0) / xs.length;
+  let best = null;
+  for (let y = 0; y < height - 3; y++) {
+    for (let x = 2; x < width - 2; x++) {
+      if ([x - 1, x, x + 1].some((xx) => at(xx, y - 1) !== CLS.FLOOR || zone[(y - 1) * width + xx] !== zoneName)) continue;
+      if ([x - 2, x - 1, x, x + 1, x + 2].some((xx) => at(xx, y) === CLS.FLOOR || at(xx, y + 1) === CLS.FLOOR || at(xx, y + 2) === CLS.FLOOR)) continue;
+      if (!best || Math.abs(x - mid) < Math.abs(best.x - mid) || (Math.abs(x - mid) === Math.abs(best.x - mid) && y > best.y)) best = { x, y };
+    }
+  }
+  return best;
+}
+
+/**
  * Builds one COMPLEX-network interior (`spec.network`, a `CONFIG.networks` key) — the counterpart of
  * `generateInteriorRoom` for maps that are not a box: tunnels, junctions, chambers and alcoves carved
  * out of rock and walled with the shared interior pieces, so any wall material draws it. The way back
@@ -510,16 +534,20 @@ export function generateNetworkRoom(spec, budget) {
   const landings = (exitOnFloor ? 1 : 0) + rolledExits.filter((def) => levelsCfg.links[def.link]?.at === 'floor').length;
   // A layout whose ways out need wall slots is re-rolled until it has enough.
   const joinType = cfg.joins?.type ?? exitType;
-  const wallSlots = [exitType, ...(spec.surfaceExits ?? []).map((o) => o.exitType ?? exitType), ...Array(cfg.joins?.count ?? 0).fill(joinType)]
+  // `entrance.side: 'south'`: the way back is a passage out through the bottom of the entrance zone, not a north-wall slot.
+  const southEntrance = cfg.entrance?.side === 'south' && !exitOnFloor;
+  const wallSlots = [...(southEntrance ? [] : [exitType]), ...(spec.surfaceExits ?? []).map((o) => o.exitType ?? exitType), ...Array(cfg.joins?.count ?? 0).fill(joinType)]
     .filter((t) => levelsCfg.floorTypes[t] === undefined).length;
   let net;
   let cls;
   let candidates;
+  let south = null;
   for (let attempt = 0; ; attempt++) {
     net = carveNetwork(cfg, roll, growGraph(cfg, roll), landings);
     cls = classify(net.floor, net.width, net.height, cfg.rockDepth ?? 1);
     candidates = slotCandidates(cls, net.zone, net.width, net.height);
-    if (candidates.length >= wallSlots) break;
+    south = southEntrance ? southSlot(cls, net.zone, net.width, net.height, cfg.entrance.zone) : null;
+    if (candidates.length >= wallSlots && (!southEntrance || south)) break;
     if (attempt >= 20) throw new Error(`${spec.id}: network "${spec.network}" never rolled a north wall for its ${exitType}`);
   }
   const { width, height, zone } = net;
@@ -557,7 +585,24 @@ export function generateNetworkRoom(spec, budget) {
     return null;
   };
 
-  if (!exitOnFloor) {
+  if (southEntrance) {
+    // A doorway threshold in the gap, arrival one tile in, facing north into the room.
+    const g = south.y * width + south.x;
+    slots.add(g);
+    zone[g] = cfg.entrance.zone;
+    passages.push(g, g - width);
+    taken.push({ x: south.x, y: south.y - 2 });
+    interactables.push({
+      id: `${spec.id}_${String(idCounter[0]++).padStart(3, '0')}`,
+      type: CONFIG.interiors.doorwayType,
+      x: south.x,
+      y: south.y,
+      destination: spec.parentId,
+      arrival: { x: south.x, y: south.y - 1 },
+      arrivalFacing: Facing.UP,
+      sprites: { intact: 'doorway-clear', damaged: 'doorway-clear' },
+    });
+  } else if (!exitOnFloor) {
     const c = pickSlot(spec.exit?.exitZone ?? cfg.entrance?.zone, net.start);
     cut(c);
     if (cfg.entrance?.sign) signs.push({ c, decor: cfg.entrance.sign });
@@ -631,6 +676,12 @@ export function generateNetworkRoom(spec, budget) {
   const voidGid = indoorSheet(null).gidByName.get('void_fill');
   paintWalls(structureLayer, cls, slots, width, height, voidGid);
   for (let i = 0; i < width * height; i++) if (cls[i] === CLS.FLOOR || slots.has(i)) baseLayer[i] = INDOOR_FLOOR.PLAIN;
+  if (southEntrance) {
+    // The jamb pair closes the gap's cap row; the rock below it and beside the gap goes to void, so the passage runs off the map.
+    structureLayer[south.y * width + south.x - 1] = INDOOR_OPENINGS.SOUTH_JAMB_W;
+    structureLayer[south.y * width + south.x + 1] = INDOOR_OPENINGS.SOUTH_JAMB_E;
+    for (let y = south.y + 1; y < height; y++) for (let x = south.x - 1; x <= south.x + 1; x++) structureLayer[y * width + x] = voidGid;
+  }
 
   const objectLayer = createLayer(width, height, 0);
   const overlayLayer = createLayer(width, height, 0);
@@ -714,6 +765,11 @@ export function generateNetworkRoom(spec, budget) {
   // An infected level's walls may swap to the infested material (`CONFIG.infection.walls[level].material`, own stream).
   const material = infectedMaterial(typeof cfg.material === 'string' ? cfg.material : weightedKey(cfg.material, Object.keys(cfg.material), roll()), infection, spec.id);
   const own = facePins(cfg, skin, structureLayer, slots, taken, signs, width, material, roll, zoneOf);
+  // The level's doors, drawn in its walls: placed before the material rolled, so they take it here.
+  for (const it of interactables) {
+    const sprites = it.sprites ? undefined : doorSprites(it.type, material);
+    if (sprites) it.sprites = sprites;
+  }
   // `skinDecor[skin]` ({ <kind>: multiplier }) retunes `decor.kinds` per skin, as a house kind's does.
   const boost = cfg.skinDecor?.[skin];
   const decor = cfg.decor && boost ? { ...cfg.decor, kinds: Object.fromEntries(Object.entries(cfg.decor.kinds).map(([k, w]) => [k, w * (boost[k] ?? 1)])) } : cfg.decor;
@@ -723,9 +779,18 @@ export function generateNetworkRoom(spec, budget) {
   const lore = [...own, ...(cfg.lore ?? []), ...rollFaceDecor(infectDecor(decor, infection), structureLayer, slots, width, material, roll, new Set(own.map((p) => p.y * width + p.x))),
     ...infectCorners(spec.id, infection, corners)];
   const skinned = skinInteriorWalls(baseLayer, structureLayer, width, height, material, spec.id, lore, null, []);
+  // The south entrance's floor sinks into the dark toward the map's edge (the material sheet's ext decor tile).
+  const southFade = southEntrance && indoorSheet(material).gidByName.get('floor_plain_b_opening_south_fade');
+  if (southFade) {
+    // Nothing is laid over the gap (the floor passes' carpet runner starts at the arrival and would run on through it).
+    const g = south.y * width + south.x;
+    baseLayer[g] = southFade;
+    overlayLayer[g] = decorLayer[g] = objectLayer[g] = 0;
+  }
   console.log(`  ${spec.id}: network "${spec.network}" ${width}x${height}, ${net.corridorWidth}-wide tunnels, `
     + `${children.length} nested, ${containers[ContainerSite.INTERIOR_WALL]} containers, ${skinned.decor} decor (${skin}${infection ? `, infection ${infection}` : ''})`);
 
+  const wallDecor = splitWallDecals(structureLayer);
   const map = {
     id: spec.id,
     globalPosistion: { x: spec.globalX, y: spec.globalY },
@@ -739,13 +804,14 @@ export function generateNetworkRoom(spec, budget) {
     ...(cfg._void ? { _void: true } : {}),
     spawnX: spawn.x,
     spawnY: spawn.y,
-    tilesets: withExtSheets([...skinned.sheets, ...sheets]),
+    tilesets: withExtSheets([...skinned.sheets, ...sheets]).concat(wallDecor ? [WALL_DECALS_SHEET] : []),
     layers: [
       { name: LayerName.GROUND_BASE, data: baseLayer },
       { name: LayerName.GROUND_OVERLAY, data: overlayLayer },
       { name: LayerName.GROUND_DECOR, data: decorLayer },
       { name: LayerName.OBJECTS, data: objectLayer },
       { name: LayerName.STRUCTURES, data: structureLayer },
+      ...(wallDecor ? [{ name: LayerName.WALL_DECOR, data: wallDecor }] : []),
     ],
     interactables,
     // `ambience`: the network's own bed and one-shots (the haunted church's), else every interior's.
@@ -935,7 +1001,7 @@ function assertNetworkConnected({ baseLayer, structureLayer, objectLayer, width,
   }
   for (const it of interactables) {
     if (!it.destination) continue;
-    const target = CONFIG.interiors.levels.floorTypes[it.type] !== undefined ? it.y * width + it.x : (it.y + 1) * width + it.x;
+    const target = CONFIG.interiors.levels.floorTypes[it.type] !== undefined || it.type === CONFIG.interiors.doorwayType ? it.y * width + it.x : (it.y + 1) * width + it.x;
     if (!seen[target]) throw new Error(`${mapId}: ${it.type} ${it.id} at (${it.x}, ${it.y}) cannot be reached from the spawn`);
   }
 }

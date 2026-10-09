@@ -20,6 +20,7 @@ export enum ItemId {
 	AMMO_22LR = 'ammo22lr',
 	AMMO_ROCKET = 'ammoRocket',
 	AMMO_TANK_SHELL = 'ammoTankShell',
+	AMMO_MORTAR_SHELL = 'ammoMortarShell',
 	BARBWIRE = 'barbwire',
 	SHOTGUN = 'shotgun',
 	GLOCK = 'glock',

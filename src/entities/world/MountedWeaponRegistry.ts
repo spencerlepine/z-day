@@ -31,6 +31,7 @@ export enum MountedWeaponId {
 	ROCKET_PODS = 'mounted_rocket_pods',
 	SONIC_DISH = 'mounted_sonic_dish',
 	SENTRY_M1919 = 'sentry_m1919',
+	MORTAR = 'sentry_mortar',
 	TANK_OLIVE_HORIZONTAL = 'mounted_tank_olive_horizontal',
 	TANK_OLIVE_VERTICAL = 'mounted_tank_olive_vertical',
 	TANK_TAN_HORIZONTAL = 'mounted_tank_tan_horizontal',
@@ -268,6 +269,17 @@ const SENTRY_RIGHT_FACINGS: MountedWeaponDef['facings'] = [
 	{ row: 'cone_8', screenAngle: -29.8 },
 	{ row: 'cone_9', screenAngle: -44.8 },
 	{ row: 'cone_10', screenAngle: -65.0 },
+];
+
+/** The mortar's 90-degree cone: seven rows at 15-degree traverse steps. */
+const MORTAR_RIGHT_FACINGS: MountedWeaponDef['facings'] = [
+	{ row: 'cone_0', screenAngle: 29.8 },
+	{ row: 'cone_1', screenAngle: 18.3 },
+	{ row: 'cone_2', screenAngle: 8.7 },
+	{ row: 'cone_3', screenAngle: 0 },
+	{ row: 'cone_4', screenAngle: -8.7 },
+	{ row: 'cone_5', screenAngle: -18.3 },
+	{ row: 'cone_6', screenAngle: -29.8 },
 ];
 
 /** What the generator-built guns share with the 50cal: frame, footprint, mounting, cursor feel. */
@@ -627,6 +639,34 @@ export const MOUNTED_WEAPON_DEFS: Record<MountedWeaponId, MountedWeaponDef> = {
 		tracerSkipPx: 12,
 		cursor: { speed: 160, minRangeTiles: 1.5, maxRangeTiles: 10 },
 		heat: { ...COOLING, heatPerShot: 3 },
+	},
+	[MountedWeaponId.MORTAR]: {
+		...GENERATED_GUN,
+		id: MountedWeaponId.MORTAR,
+		name: 'Mortar',
+		sprite: '/sprites/mounted-weapons/sentry-mortar/',
+		floor: false,
+		frameAnchor: { x: 28, y: 36.5 },
+		facings: MORTAR_RIGHT_FACINGS,
+		_directionFacing: Direction.RIGHT,
+		_coneDegreeSize: 90,
+		flashFrameDuration: 1 / 18,
+		damage: 180,
+		fireInterval: 1.8,
+		maxRangeTiles: 12,
+		impactRadiusTiles: 2.25,
+		spreadRadians: 0,
+		fireSound: '/sfx/firearms/mortar-fire.ogg',
+		muzzleLength: 9,
+		_projectileSpacer: 12,
+		tracerSkipPx: 0,
+		round: {
+			ammo: ItemId.AMMO_MORTAR_SHELL,
+			throwSpeed: 24,
+			fuseSeconds: 0.1,
+		},
+		cursor: { speed: 135, minRangeTiles: 3, maxRangeTiles: 12 },
+		heat: { ...COOLING, heatPerShot: 20, overheatDuration: 3.5 },
 	},
 	[MountedWeaponId.TANK_OLIVE_HORIZONTAL]: {
 		...TANK,

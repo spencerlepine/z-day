@@ -2,5 +2,8 @@
 __pycache__/
 *.egg-info/
 *.tmp
-runs/
+runs/*
+!runs/main/
+runs/main/*
+!runs/main/state/
 game-build/

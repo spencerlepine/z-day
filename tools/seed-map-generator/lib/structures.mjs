@@ -1195,9 +1195,9 @@ export function pairCompoundWalls(compounds, buildings, width, override = null) 
  * left over is the chunk's perimeter ring and rolls one for all of it. Damage is rolled per cell, and only moves a cell to the
  * same piece in another block, so the autotiler's choice and the colliders stand. Last of the passes
  * that read the structure layer, so none of them needs to know a wall can be anything but `walls`.
- * Adds the sheets it drew from to `sheets`. Returns the count of cells redrawn.
+ * Adds the sheets it drew from to `sheets` and the ring's material to `ring.material`. Returns the count of cells redrawn.
  */
-export function skinWalls(structureLayer, compounds, walls, mapId, sheets) {
+export function skinWalls(structureLayer, compounds, walls, mapId, sheets, ring = {}) {
   const cfg = CONFIG.wallMaterials;
   const levelOf = (damage) => {
     if (!cfg.levels[damage]) throw new Error(`${mapId}: wall damage "${damage}" is not a wallMaterials.levels key`);
@@ -1223,9 +1223,11 @@ export function skinWalls(structureLayer, compounds, walls, mapId, sheets) {
       sheets.add(sheet.name);
       n++;
     }
+    return sheet;
   };
 
   for (const compound of compounds) skin(compound.wall, compound.walls);
-  skin(structureLayer.keys());
+  // The chunk's ring is skinned last, in one material: `ring.material` is the one its link doors are drawn in.
+  ring.material = skin(structureLayer.keys()).name.replace(/^walls-/, '');
   return n;
 }

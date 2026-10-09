@@ -6,6 +6,12 @@
 -> Miner zombie boss throws dynamite!
 - "Junkyard Titan"
 
+Scotty pilgrim sunray style pop-ups
+Town names are inspired by james bond references
+Gotham city area, where sewers are
+Western town
+Indiana Jones
+
 Shipping port- containers, fence, along the water, warehouses
   - lots of shipping containers, existing forklifts
   - still need to build: warehouse buildings + big garages

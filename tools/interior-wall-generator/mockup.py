@@ -180,3 +180,66 @@ def sheet_preview(images, pieces, decor=(), s=4):
         cells.append(label(big, f"{p['index']} {p['name'][:14]}", 12))
     rows = [cells[i:i + 6] for i in range(0, len(cells), 6)]
     return grid(rows, 3)
+
+
+def opening_plan(kind, tall, trim):
+    """A small room whose north wall is cut by an opening of look `kind` (1-high or tall wall), the jambs
+    wearing the `trim` decor — a doorway with no door leaf."""
+    plan = room(7, 6, doors=[3])
+    w, h, floor, struct = plan
+    if tall:
+        for x in range(1, w - 1):
+            if x != 3:
+                struct[(x, 1)] = 'face_end'
+        struct[(2, 1)], struct[(4, 1)] = f'face_end_east_{trim}', f'face_end_west_{trim}'
+        floor[(3, 0)], floor[(3, 1)] = f'floor_plain_b_opening_{kind}_tall_top', f'floor_plain_b_opening_{kind}_tall_foot'
+    else:
+        floor[(3, 0)] = f'floor_plain_b_opening_{kind}'
+    struct[(2, 0)], struct[(4, 0)] = f'wall_run_north_end_east_{trim}', f'wall_run_north_west_end_faced_{trim}'
+    spill = f'floor_plain_b_opening_{kind}_spill'
+    if kind == 'light':
+        floor[(3, 2 if tall else 1)] = spill
+    return plan
+
+
+def opening_strip(images, by_name, material_label, trim, scale=4):
+    """Every opening look, 1-high wall beside tall wall, one row per look."""
+    rows = []
+    for kind, title in (('dark', 'A dark hallway'), ('light', 'B light spill'), ('corridor', 'C dim corridor')):
+        rows.append([label(draw_plan(opening_plan(kind, tall, trim), images, by_name, scale),
+                           f"{material_label} - {title} ({'tall' if tall else '1-high'} wall)") for tall in (False, True)])
+    return grid(rows)
+
+
+def south_opening_plan(look, tall):
+    """A small room whose SOUTH wall is cut by an opening: the jambs turn south (the U), and under a 2-thick wall
+    their stripes carry on down a second row. `look` None is the plain floor the map generator lays today."""
+    h = 7 if tall else 6
+    plan = room(7, h)
+    w, _, floor, struct = plan
+    wy = 5
+    gap = (lambda part: f'floor_plain_b_opening_south_{look}' + (f'_{part}' if part else '')) if look else (lambda part: FLOOR_PLAIN)
+    if tall:
+        for x in range(w):
+            struct.pop((x, 6), None)
+            floor.pop((x, 6), None)
+        struct[(0, 5)], struct[(w - 1, 5)] = SW, SE
+        for x in range(1, w - 1):
+            struct[(x, 5)] = S
+            floor.pop((x, 5), None)
+        struct[(2, 6)], struct[(4, 6)] = W, E
+    struct.pop((3, wy))
+    struct[(2, wy)], struct[(4, wy)] = 'wall_south_opening_jamb_west', 'wall_south_opening_jamb_east'
+    floor[(3, wy)] = gap('tall_top' if tall else '')
+    if tall:
+        floor[(3, 6)] = gap('tall_foot')
+    return plan
+
+
+def south_opening_strip(images, by_name, material_label, scale=4):
+    """Every south-opening look, 1-thick wall beside 2-thick wall, one row per look."""
+    rows = []
+    for look, title in ((None, 'plain gap (before)'), ('fade', 'fade to dark')):
+        rows.append([label(draw_plan(south_opening_plan(look, tall), images, by_name, scale),
+                           f"{material_label} - {title} ({'2-high' if tall else '1-high'})") for tall in (False, True)])
+    return grid(rows)

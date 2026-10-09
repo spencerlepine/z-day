@@ -1,0 +1,27 @@
+# door-generator
+
+Draws the door interactable frames onto the wall art they sit in, so a door matches its walls. Writes
+`doors` and `doors-boarded` atlases (PNG + JSON) to `output/`, and with `--ship` into
+`src/assets/sprites/tiles/objects/interactable/` (auto-discovered by `SpriteAtlas.ts`).
+
+```bash
+cd tools/door-generator
+python3 generate-doors.py          # sheets + output/preview-6x.png
+python3 generate-doors.py --ship   # also into src/assets
+```
+
+Needs numpy and pillow (`pip install -r requirements.txt`; `tools/character-sprite-generator/.venv` has both).
+
+## Frames
+
+All 16x16, south-facing, no `solid` (a door blocks its cell, as before). Each has `-closed`, `-open` (the
+dark gap, the leaf swung to the hinge) and `-highlight`.
+
+- `doors-type-<type>-*`: the registry defaults (`InteractableRegistry.ts`), on the template building shell
+  of `building-and-door`. `door` and `wooden_door` also have `-closed-lower-storey` / `-open-lower-storey`.
+- `doors-indoor-<material>-*`: one per `indoor-rooms-<material>` sheet, on its `wall_run_north` piece. Materials
+  are grouped into themes (`INDOOR_THEMES`): house, commercial, steel, clinical, stone, mine, sewer, plank, infested.
+- `doors-outdoor-<material>-*`: district links in an outdoor wall ring, on `top_middle_wall_edge`.
+- `doors-boarded`: every `buildings-*-doors` frame with planks nailed across it, `<frame>-boarded`.
+
+The map generator picks frames by name (`tools/seed-map-generator/lib/config/doors.mjs`).

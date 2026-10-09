@@ -14,7 +14,7 @@ import math
 import numpy as np
 
 from materials import ihash, shade
-from template import FACE, T
+from template import FACE, FLOOR, T
 
 # What each decor applies to. `wall_run_north` is the 1-high wall (face in its own cell, y6-15);
 # `face_fill` is a tall wall's middle cell (full-height face); `face_end` is the bottom cell, where
@@ -787,6 +787,24 @@ DECOR = [
     ('iron_gate', ('mass_face_start', 'mass_face_start_west', 'mass_face_start_east'), 1060),
     ('ossuary_wall', ('mass_face_start', 'face_end'), 1063),
     ('ossuary_wall_collapsed', ('mass_face_start',), 1065),
+    # North-wall door OPENINGS (phase 1: candidate looks, one will be picked): a passage painted over the FLOOR cell
+    # a doorway leaves in the north wall, no door leaf. Per look: the 1-high wall's cell, a tall wall's two cells
+    # (`_tall_top` over the run row, `_tall_foot` over its end row), and for `light` the floor cell it spills onto.
+    ('opening_dark', ('floor_plain_b',), 1066),
+    ('opening_dark_tall_top', ('floor_plain_b',), 1067),
+    ('opening_dark_tall_foot', ('floor_plain_b',), 1068),
+    ('opening_light', ('floor_plain_b',), 1069),
+    ('opening_light_tall_top', ('floor_plain_b',), 1070),
+    ('opening_light_tall_foot', ('floor_plain_b',), 1071),
+    ('opening_light_spill', ('floor_plain_b',), 1072),
+    ('opening_corridor', ('floor_plain_b',), 1073),
+    ('opening_corridor_tall_top', ('floor_plain_b',), 1074),
+    ('opening_corridor_tall_foot', ('floor_plain_b',), 1075),
+    # South-wall opening: the floor running out through a gap in the SOUTH wall, between the existing
+    # `wall_south_opening_jamb_*` U, sinking into the dark toward the map's edge.
+    ('opening_south_fade', ('floor_plain_b',), 1076),
+    ('opening_south_fade_tall_top', ('floor_plain_b',), 1077),
+    ('opening_south_fade_tall_foot', ('floor_plain_b',), 1078),
 ]
 
 PIPE = [(92, 86, 78), (120, 112, 100), (68, 62, 56)]  # body, highlight, shadow
@@ -11652,6 +11670,102 @@ def ossuary_wall_foot(img, cell, by1):
         put(img, cell, x, by1, BONE[1] if h == 0 else BONE[2] if h == 1 else NICHE_VOID[1])
 
 
+OPENING_VOID = [(10, 11, 18), (20, 22, 32), (44, 48, 64)]  # the dark beyond, its reveal shadow, a faint far edge
+OPENING_LIGHT = (255, 214, 140)  # lamplight from the room beyond
+
+
+def _mix(a, b, t):
+    return tuple(int(round(p * (1 - t) + q * t)) for p, q in zip(a, b))
+
+
+def opening_px(base, kind, x, Y, total):
+    """One pixel of a north-wall opening whose passage spans `total` rows (16: the 1-high wall's cell; 32: a
+    tall wall's two). Seen from the south in 3/4 view: dark reveal at each side, the passage floor receding
+    to the far end as a trapezoid that narrows upward, and the last 3 rows the threshold, easing into the room's floor."""
+    d = abs(x - 7.5)
+    thr = total - 3
+    far = total // 4
+    if Y >= thr:
+        k = (0.62, 0.82, 1.0)[Y - thr]
+        px = shade(base, k)
+        if kind == 'light' and Y == thr:
+            px = _mix(px, OPENING_LIGHT, 0.22 * max(0.0, 1 - d / 8))
+        return px
+    prog = max(0.0, (Y - far) / max(1, thr - far))  # 0 at the far end, 1 at the threshold
+    hw = 1.5 + 5.5 * prog  # half-width of the receding floor
+    lit = max(0.0, 1 - d / 8)
+    if kind == 'dark':
+        px = OPENING_VOID[0]
+        if d > 6:
+            px = OPENING_VOID[1]
+        if Y >= far and d < hw:
+            px = _mix(OPENING_VOID[0], shade(base, 0.5), 0.35 + 0.35 * prog)
+        if Y < far and d < 3 and (x + Y) % 2 == 0:
+            px = OPENING_VOID[2]
+        return px
+    if kind == 'light':
+        glow = lit * (1 - 0.45 * prog)
+        px = _mix(OPENING_VOID[0], OPENING_LIGHT, 0.2 + 0.6 * glow)
+        if d > 6:
+            px = _mix(px, OPENING_VOID[1], 0.6)
+        if Y >= far and d < hw:
+            px = _mix(px, shade(base, 0.9), 0.45)
+        return px
+    # corridor: dark walls converging on a small, distant, lit end
+    px = OPENING_VOID[0]
+    if d > 6:
+        px = OPENING_VOID[1]
+    end_hw = 2.5
+    if Y <= far + 1 and d < end_hw + 0.5 and Y >= far - 4:
+        px = _mix(OPENING_VOID[0], OPENING_LIGHT, 0.75 if d < end_hw - 1 else 0.4)
+    elif Y > far + 1 and d < hw:
+        px = _mix(OPENING_VOID[0], shade(base, 0.7), 0.45 + 0.3 * prog)
+        px = _mix(px, OPENING_LIGHT, 0.18 * (1 - prog) * max(0.0, 1 - d / hw))
+    elif Y > far + 1:
+        wall_edge = hw + 1.0
+        if d < wall_edge:
+            px = OPENING_VOID[2]
+    return px
+
+
+def opening_south_px(base, x, Y, total):
+    """One floor pixel of a south-wall opening whose passage spans `total` rows from the wall line (Y 0) to the
+    map's edge: the jambs' stripes shade the gap's sides and the floor sinks into the dark."""
+    t = Y / max(1, total - 1)
+    side = 0.78 if x in (0, 15) else 0.9 if x in (1, 14) else 1.0
+    return _mix(shade(base, side), OPENING_VOID[0], min(1.0, 0.1 + 0.85 * t ** 1.3))
+
+
+def opening_south(img, cell, part):
+    base_img = np.array(img, copy=True)
+    total = 32 if part else 16
+    for y in range(T):
+        for x in range(T):
+            if cell.c[y, x] == FLOOR:
+                Y = y + (16 if part == 'tall_foot' else 0)
+                img[y, x] = (*opening_south_px(tuple(int(v) for v in base_img[y, x][:3]), x, Y, total), 255)
+
+
+def opening(img, cell, kind, part, seed):
+    """A north-wall opening painted over a copy of the floor cell. `part`: '' the 1-high wall's cell,
+    'tall_top' / 'tall_foot' the two cells of a tall wall, 'spill' the floor cell in front (light only)."""
+    base_img = np.array(img, copy=True)
+    for y in range(T):
+        for x in range(T):
+            if cell.c[y, x] != FLOOR:
+                continue
+            base = tuple(int(v) for v in base_img[y, x][:3])
+            if part == 'spill':
+                d = abs(x - 7.5)
+                reach = 6.0 + 1.2 * y  # the pool widens as it travels south, foreshortened (never a circle)
+                a = max(0.0, 1 - d / reach) * max(0.0, 1 - y / 12)
+                img[y, x] = (*_mix(base, OPENING_LIGHT, 0.34 * a), 255)
+                continue
+            total = 16 if not part else 32
+            Y = y + (16 if part == 'tall_foot' else 0)
+            img[y, x] = (*opening_px(base, kind, x, Y, total), 255)
+
+
 def apply(name, base, cell, seed):
     """Decor `name` baked over a copy of the painted base piece."""
     img = np.array(base, copy=True)
@@ -12240,6 +12354,11 @@ def apply(name, base, cell, seed):
         inverted_cross(img, cell, seed)
     elif name == 'wax_drip_wall':
         wax_drip_wall(img, cell, seed)
+    elif name.startswith('opening_south_'):
+        opening_south(img, cell, name[len('opening_south_fade_'):])
+    elif name.startswith('opening_'):
+        kind, _, part = name[len('opening_'):].partition('_')
+        opening(img, cell, kind, part, seed)
     else:
         raise SystemExit(f'decor {name}: no painter')
     return img

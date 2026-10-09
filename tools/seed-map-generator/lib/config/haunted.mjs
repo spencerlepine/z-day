@@ -7,28 +7,28 @@
 
 import { ContainerSite, ContainerType } from '../vocabulary.mjs';
 
-// The nave (`n`) down from the door, the crossing (`c`) between the transept arms (`w` / `e`), the apse (`a`) at the
-// far end; corners cut at 45 degrees. The start node (the crossing's middle, `anchor`) links only east and west, so
+// The nave (`n`) up from the door in the bottom wall (`entrance.side: 'south'`), the crossing (`c`) between the transept arms
+// (`w` / `e`), the apse (`a`) at the far north end; corners cut at 45 degrees. The start node (the crossing's middle, `anchor`) links only east and west, so
 // the halls leave through the arms' ends and the nave and apse stay whole.
 const NAVE = [
-  '       nnnnnnnnn       ',
-  '       nnnnnnnnn       ',
-  '       nnnnnnnnn       ',
-  '       nnnnnnnnn       ',
-  '       nnnnnnnnn       ',
-  '      nnnnnnnnnnn      ',
-  '   wwwwccccccccceeee   ',
-  '  wwwwwccccccccceeeee  ',
-  ' wwwwwwccccccccceeeeee ',
-  ' wwwwwwccccccccceeeeee ',
-  ' wwwwwwccccccccceeeeee ',
-  ' wwwwwwccccccccceeeeee ',
-  '  wwwwwccccccccceeeee  ',
-  '      aaaaaaaaaaa      ',
-  '       aaaaaaaaa       ',
-  '       aaaaaaaaa       ',
-  '        aaaaaaa        ',
   '         aaaaa         ',
+  '        aaaaaaa        ',
+  '       aaaaaaaaa       ',
+  '       aaaaaaaaa       ',
+  '      aaaaaaaaaaa      ',
+  '  wwwwwccccccccceeeee  ',
+  ' wwwwwwccccccccceeeeee ',
+  ' wwwwwwccccccccceeeeee ',
+  ' wwwwwwccccccccceeeeee ',
+  ' wwwwwwccccccccceeeeee ',
+  '  wwwwwccccccccceeeee  ',
+  '   wwwwccccccccceeee   ',
+  '      nnnnnnnnnnn      ',
+  '       nnnnnnnnn       ',
+  '       nnnnnnnnn       ',
+  '       nnnnnnnnn       ',
+  '       nnnnnnnnn       ',
+  '       nnnnnnnnn       ',
 ];
 
 // Iron-banded chests, crates and barrels; nothing metal down here.
@@ -66,9 +66,9 @@ export const hauntedNetworks = {
     corridorWidth: 2,
     chambers: { chance: 0.7, size: { min: 6, max: 8 }, chamfer: 2 },
     alcoves: { chance: 0.3, depth: 2, width: 2 },
-    arena: { node: 'start', mask: NAVE, anchor: [11, 9], seal: 3, legend: { n: 'nave', c: 'crossing', w: 'west-arm', e: 'east-arm', a: 'apse' } },
+    arena: { node: 'start', mask: NAVE, anchor: [11, 8], seal: 3, legend: { n: 'nave', c: 'crossing', w: 'west-arm', e: 'east-arm', a: 'apse' } },
     startLinks: ['e', 'w'],
-    entrance: { zone: 'nave' },
+    entrance: { zone: 'nave', side: 'south' },
     floorSet: 'haunted-church',
     furnitureSet: 'haunted-church',
     floorsFromExit: true,

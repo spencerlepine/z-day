@@ -15,12 +15,15 @@ import sys
 import numpy as np
 from PIL import Image
 
-from decor import DECOR, apply as apply_decor
 from materials import MATERIALS
-from mockup import PLANS, decor_plan, draw_plan, grid, label, sheet_preview
+from mockup import PLANS, decor_plan, draw_plan, grid, label, opening_strip, sheet_preview, south_opening_strip
 from paint import check, paint
 from template import HERE, T, Cell, load_classes, load_pieces
 from weather import OFFSET as WEATHERED, check as check_weathered, weather
+
+sys.path.insert(0, str(HERE.parent / 'wall-decal-generator'))
+from matte import composite, decals, load_cells  # noqa: E402
+from slots import DECOR_END, DECOR_EXT, DECOR_OVERFLOW, EXT_OFFSET, decor_pieces  # noqa: E402
 
 ROOT = HERE.parent.parent
 STATIC = ROOT / 'src' / 'assets' / 'sprites' / 'tiles' / 'objects' / 'static'
@@ -48,48 +51,6 @@ FIRSTGIDS = {'drywall': 60001, 'wood-panel': 61001, 'cinderblock': 62001, 'concr
              'mine-wet-rock': 3230001, 'mine-crystal': 3231001,
              # --- end mines ---
              }
-
-# Decor overflow: the first 100 decor tiles sit at 100-199 (rows 10-19); the next 100 at 300-399
-# (rows 30-39), after the weathered rows, so no shipped gid moves; past 399 they run on (rows 40+) up
-# to the material's 1000-gid block. Slots 1000-1999 live in the material's EXTENSION sheet
-# (`indoor-rooms-<material>-ext`, firstgid EXT_OFFSET + the material's firstgid): slot k is its cell k - 1000.
-DECOR_OVERFLOW = 300
-DECOR_EXT = 1000
-DECOR_END = 2000
-EXT_OFFSET = 2_000_000
-
-
-def decor_pieces(pieces):
-    """The decor tiles' metadata: appended after the template's 100 cells, rows 10+ (append-only). An entry
-    `(name, applies, at)` pins its tiles to decor indices at, at + 1, ... (a reserved slot range); the
-    sequential entries skip those indices, so entries appended out of slot order never shift each other."""
-    by_name = {p['name']: p for p in pieces}
-    claimed = {e[2] + j for e in DECOR if len(e) > 2 for j in range(len(e[1]))}
-    out = []
-    k = 0
-    for dname, applies, *at in DECOR:
-        for j, pname in enumerate(applies):
-            base = by_name[pname]
-            if at:
-                index = at[0] + j
-            else:
-                while True:
-                    index = 100 + k if k < WEATHERED - 100 else DECOR_OVERFLOW + k - (WEATHERED - 100)
-                    k += 1
-                    if index not in claimed:
-                        break
-            local = index - DECOR_EXT if index >= DECOR_EXT else index
-            out.append(dict(name=f'{pname}_{dname}', decor=dname, base=base, index=index, ext=index >= DECOR_EXT,
-                            cx=local % 10, cy=local // 10, solid=base['solid'],
-                            description=f"{base['name']} with a baked {dname.replace('_', ' ')} decal on its face — "
-                                        f"same silhouette, connecting edges and collider as the base piece, which "
-                                        f"its description explains. A fake window is a decal, not an opening."))
-    if len({d['index'] for d in out}) != len(out):
-        raise SystemExit('two decor tiles share a slot (a pinned `at` range overlaps another entry)')
-    if out and max(d['index'] for d in out) >= DECOR_END:
-        raise SystemExit(f'{len(out)} decor tiles overflow the decor rows (100-{WEATHERED - 1}, '
-                         f'{DECOR_OVERFLOW}-{DECOR_EXT - 1}, ext {DECOR_EXT}-{DECOR_END - 1})')
-    return out
 
 
 def weathered_pieces(pieces):
@@ -131,7 +92,7 @@ def build(mat, classes, tones, scales, pieces, decor, weathered, shadows):
         sheet[p['cy'] * T:(p['cy'] + 1) * T, p['cx'] * T:(p['cx'] + 1) * T] = im
     for d in decor:
         cell = cells[d['base']['name']]
-        im = apply_decor(d['decor'], images[d['base']['index']], cell, d['index'])
+        im = composite(images[d['base']['index']], d['image'])
         check(cell, im, mat['name'])
         images[d['index']] = im
         (ext if d['ext'] else sheet)[d['cy'] * T:(d['cy'] + 1) * T, d['cx'] * T:(d['cx'] + 1) * T] = im
@@ -238,14 +199,14 @@ def main():
 
     classes, tones, scales = load_classes()
     template, obj_name, obj, pieces = load_pieces()
-    decor = decor_pieces(pieces)
+    decor = decals(decor_pieces(pieces), load_cells(classes, tones, scales, pieces))
     weathered = weathered_pieces(pieces)
     by_name = {p['name']: p['index'] for p in pieces}
     by_name.update({d['name']: d['index'] for d in decor})
     MOCKUPS.mkdir(parents=True, exist_ok=True)
 
     template_images = {}
-    tpl = np.array(Image.open(HERE / 'template' / f'{T}x{T}-indoor-rooms.png').convert('RGBA'))
+    tpl = np.array(Image.open(HERE / 'source' / f'{T}x{T}-indoor-rooms.png').convert('RGBA'))
     for p in pieces:
         template_images[p['index']] = tpl[p['cy'] * T:(p['cy'] + 1) * T, p['cx'] * T:(p['cx'] + 1) * T]
 
@@ -268,6 +229,8 @@ def main():
         plans = PLANS + [('decor-demo', decor_plan([d['name'] for d in decor]))]
         rows = [[label(draw_plan(plan, images, by_name), f"{mat['label']} — {pname}")] for pname, plan in plans]
         grid(rows).save(MOCKUPS / f"{mat['name']}-rooms-3x.png")
+        opening_strip(images, by_name, mat['label'], 'arch_trim' if mat['name'] in ('haunted-wallpaper', 'gothic-stone') else 'door_trim').save(MOCKUPS / f"{mat['name']}-north-opening-4x.png")
+        south_opening_strip(images, by_name, mat['label']).save(MOCKUPS / f"{mat['name']}-south-opening-4x.png")
 
         if ship_base == mat['name']:
             # Replace the canonical grayscale sheet in-game: same gids (4201-4300), names, image path —
@@ -276,7 +239,7 @@ def main():
             base = copy.deepcopy(template)
             base['description'] = (f"GENERATED by tools/interior-wall-generator ({mat['label']}; baked shadows "
                                    f"{'on' if shadows else 'off'}) — never hand-edit; the grayscale master lives in "
-                                   f"that tool's template/. Decor variants (fake windows, posters, vents) are only in "
+                                   f"that tool's source/. Decor variants (fake windows, posters, vents) are only in "
                                    f"the per-material `indoor-rooms-<material>` sheets.\n\n{template['description']}")
             sheet.crop((0, 0, 10 * T, 10 * T)).save(STATIC / f'{T}x{T}-indoor-rooms.png')
             (STATIC / '16x16-indoor-rooms.json').write_text(json.dumps(base, separators=(',', ':')) + '\n')

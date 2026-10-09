@@ -117,6 +117,25 @@ def tank_shell():
     ], key).crop((0, 0, 14, 4))
 
 
+def mortar_shell():
+    key = {
+        "t": rgba("b84a18", 170),  # hot tracer tail
+        "o": rgba("e56a24"),       # hot body
+        "b": rgba("9b7a32"),       # brass driving band
+        "g": rgba("4d5140"),       # olive body
+        "G": rgba("70755a"),       # olive highlight
+        "s": rgba("8d9290"),       # steel nose
+        "S": rgba("d4d8cf"),       # steel nose highlight
+    }
+    return from_rows([
+        "...bGGs...",
+        "ttobggSS..",
+        "ttobggss..",
+        "...bbgg...",
+        "..........",
+    ], key).crop((0, 0, 10, 4))
+
+
 def write(name, im):
     im.save(os.path.join(OUT, f"{name}.png"))
     atlas = {
@@ -135,3 +154,4 @@ if __name__ == "__main__":
     write("sonic-wave", sonic_wave())
     write("twin-tracer", twin_tracer())
     write("tank-shell", tank_shell())
+    write("mortar-shell", mortar_shell())

@@ -259,6 +259,8 @@ export function freshDefaultState() {
     traversedPassages: {} as Record<string, boolean>,
     dogs: [] as DogSave[],
     discoveredEnemies: [] as EnemyType[],
+    killCount: 0,
+    daysAlive: 0,
     mapDiscovery: { worldId: '', cells: '' } as MapDiscoverySave,
     activeBuffs: [] as BuffRecord[],
     activeDebuffs: [] as DebuffRecord[],
@@ -373,6 +375,10 @@ export interface GameState {
    * Written once per type, ever, by `recordEnemyKill`.
    */
   discoveredEnemies: EnemyType[];
+  /** Every enemy killed this life, bosses included — the Journal's kill count. `?? 0` on read. */
+  killCount: number;
+  /** Midnights survived this life, by the clock or by sleeping through — the Journal's tally. `?? 0` on read. */
+  daysAlive: number;
   /**
    * The player's in-flight power-ups, so a buff survives a reload or a room change — see Buffs.ts.
    *
@@ -490,10 +496,12 @@ export interface GameState {
   setMusicEnabled: (v: boolean) => void;
   setScreenShake: (v: boolean) => void;
   /**
-   * Appends `type` to `discoveredEnemies` on its first kill; a no-op on every kill after, so the
-   * store is written once per type. Called only from `EnemySystem.damageEnemy`'s kill path.
+   * Bumps `killCount`, and appends `type` to `discoveredEnemies` on its first kill. Called only
+   * from `EnemySystem.damageEnemy`'s kill path.
    */
   recordEnemyKill: (type: EnemyType) => void;
+  /** Bumps `daysAlive`. Called when the live clock wraps midnight and when a sleep wakes past it. */
+  recordDayPassed: () => void;
   markSceneComplete: (sceneId: string) => void;
   isSceneComplete: (sceneId: string) => boolean;
   setPendingScene: (sceneId: string | null) => void;
@@ -1241,9 +1249,15 @@ export const gameStore = createStore<GameState>()(
       recordEnemyKill: (type) => {
         // `?? []` against an older save, which hydrates with the field missing entirely.
         const discovered = get().discoveredEnemies ?? [];
-        if (discovered.includes(type)) return;
-        set({ discoveredEnemies: [...discovered, type] });
+        const killCount = (get().killCount ?? 0) + 1;
+        if (discovered.includes(type)) {
+          set({ killCount });
+          return;
+        }
+        set({ killCount, discoveredEnemies: [...discovered, type] });
       },
+
+      recordDayPassed: () => set({ daysAlive: (get().daysAlive ?? 0) + 1 }),
 
       /**
        * Records a story scene as watched, so it never plays again. Called from one place —

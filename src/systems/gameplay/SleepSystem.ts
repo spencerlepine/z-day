@@ -205,6 +205,8 @@ export class SleepSystem {
       state.modifyHealth(state.maxHealth);
       restored = gameStore.getState().health - before;
       if (restored > 0) emit(ContractEventType.HEALED, { amount: restored, source: SLEEP_HEAL_SOURCE });
+      // Waking at morning from any later hour means the night's midnight was slept through.
+      if (globalStore.getState().timeOfDay > WAKE_TIME_OF_DAY) state.recordDayPassed();
       globalStore.getState().setTimeOfDay(WAKE_TIME_OF_DAY);
       player.setPosition(standX, standY);
       this.playerSystem.syncSprite();

@@ -53,6 +53,7 @@ import {
 } from '../../entities/world/LightingConfig';
 import { deriveLightMap, type LightMapSource } from '../../entities/world/LightMap';
 import { Weather, weatherRuntime } from '../../entities/world/Weather';
+import { gameStore } from '../../state/gameStore';
 import { globalStore } from '../../state/globalStore';
 import { cosmeticRandom } from '../../Rng';
 
@@ -259,7 +260,9 @@ export class LightingSystem {
       this.persistedTime = stored;
     }
 
-    this.time = wrap01(this.time + dt / DAY_LENGTH_SECONDS);
+    const next = this.time + dt / DAY_LENGTH_SECONDS;
+    if (next >= 1) gameStore.getState().recordDayPassed();
+    this.time = wrap01(next);
     this.persistClock();
 
     const target = weatherRuntime.weather === Weather.RAIN && !this.indoor ? 1 : 0;

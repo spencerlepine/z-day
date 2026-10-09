@@ -85,6 +85,7 @@ import { consumeInventoryItem } from '../../systems/gameplay/ItemConsumption';
 import { SoundSystem } from '../../systems/audio/SoundSystem';
 import { spriteIconHtml } from '../../systems/render/SpriteAtlas';
 import { resolveAssetPath } from '../../utils/assetPath';
+import { createRng } from '../../Rng';
 import { ConfirmModal } from '../components/ConfirmModal';
 import { consumeGhostHtml, injectConsumeGhostStyles, spawnConsumeGhost } from '../components/ConsumeGhost';
 import { injectScrollBarStyles, SCROLLBAR_WIDTH_U, scrollBarHtml, syncScrollBarToPane } from '../components/ScrollBar';
@@ -384,6 +385,34 @@ const SHORT_FRAME_HEIGHT_U = Math.round((FRAME_WIDTH_U * 33) / 100) * 2;
  * (UI units; converted to real px on use).
  */
 const PANE_SCROLL_STEP_U = 32;
+
+/**
+ * `count` as hand-drawn tally marks: groups of four strokes with a fifth slashed through, then
+ * the remainder. Each stroke's wobble is seeded by its index, so the marks differ from one
+ * another but hold still across re-renders.
+ */
+function tallyMarksHtml(count: number): string {
+  const stroke = (index: number, cls: string) => {
+    const rand = createRng(index + 1);
+    const jitter = (amount: number) => (rand() * 2 - 1) * amount;
+    const style = [
+      `--tally-tilt: ${jitter(cls === 'inv-tally-slash' ? 6 : 5).toFixed(1)}deg`,
+      `--tally-shift: ${jitter(6).toFixed(1)}%`,
+      `--tally-length: ${(88 + jitter(10)).toFixed(1)}%`,
+      `clip-path: polygon(${(rand() * 30).toFixed(0)}% 0, ${(70 + rand() * 30).toFixed(0)}% 0, 100% 100%, 0 100%)`,
+    ].join('; ');
+    return `<span class="${cls}" style="${style}"></span>`;
+  };
+  const groups: string[] = [];
+  for (let start = 0; start < count; start += 5) {
+    const size = Math.min(5, count - start);
+    let marks = '';
+    for (let i = 0; i < Math.min(size, 4); i++) marks += stroke(start + i, 'inv-tally-stroke');
+    if (size === 5) marks += stroke(start + 4, 'inv-tally-slash');
+    groups.push(`<span class="inv-tally-group">${marks}</span>`);
+  }
+  return groups.join('');
+}
 
 /** The Journal card's portrait square (UI units). The 128×128 profile pics scale down into it. */
 const DEX_PORTRAIT_U = 56;
@@ -1718,12 +1747,25 @@ export class InventoryOverlay {
         </div>`;
     }).join('');
     const body = cards || '<div class="ui-panel-content inv-dex-empty">No monsters recorded yet.</div>';
+    const { daysAlive, killCount } = gameStore.getState();
+    const header = `
+      <div class="ui-panel-content inv-dex-header-row">
+        <span class="inv-dex-stat-label">Days alive:</span>
+        <span class="inv-tally">${tallyMarksHtml(daysAlive ?? 0)}</span>
+      </div>
+      <div class="ui-panel-content inv-dex-header-row">
+        <span class="inv-dex-stat-label">Kills:</span>
+        <span>${killCount ?? 0}</span>
+      </div>`;
 
     this.overlay.innerHTML = `
       <div class="inv-content">
         ${this.renderTabBar()}
         <div class="inv-frame inv-frame--short">
-          <div class="inv-dex-scroll inv-scroll-pane">${body}</div>
+          <div class="inv-dex-scroll inv-scroll-pane">
+            <div class="inv-dex-header">${header}</div>
+            ${body}
+          </div>
           ${scrollBarHtml()}
         </div>
       </div>
@@ -2437,6 +2479,62 @@ ${bunkerBevelCss('.inv-tab', { chamfer: 2, frame: 1, recess: 0, faceLayers: [BUN
         display: flex;
         flex-direction: column;
         gap: ${uiPx(SECTION_GAP_U)};
+      }
+      /* Text rows, roughly a quarter of the pane tall, then a line break before the cards.
+         Part of the scrolling content, so it scrolls away with the cards. */
+      .inv-dex-header {
+        flex: 0 0 auto;
+        min-height: 25%;
+        display: flex;
+        flex-direction: column;
+        gap: ${uiPx(SECTION_GAP_U)};
+        padding-bottom: ${uiPx(SECTION_GAP_U)};
+        border-bottom: ${artPx(1)} solid var(--ui-border-dark);
+      }
+      .inv-dex-header-row {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        gap: ${uiPx(10)};
+        padding-left: ${uiPx(12)};
+        color: var(--ui-text-primary);
+      }
+      .inv-dex-stat-label {
+        color: var(--ui-text-accent-light);
+      }
+      /* Days alive as pencilled tally marks — see tallyMarksHtml for the per-stroke wobble. */
+      .inv-tally {
+        display: flex;
+        flex-wrap: wrap;
+        gap: ${uiPx(4)} ${uiPx(12)};
+      }
+      .inv-tally-group {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        gap: ${uiPx(5)};
+        height: 1.4em;
+      }
+      .inv-tally-stroke,
+      .inv-tally-slash {
+        display: block;
+        background: var(--ui-brass-light);
+        border-radius: 40% / 8%;
+        opacity: 0.92;
+      }
+      .inv-tally-stroke {
+        width: ${uiPx(3)};
+        height: var(--tally-length);
+        transform: translateY(var(--tally-shift)) rotate(var(--tally-tilt));
+      }
+      /* The fifth mark, struck corner to corner across the four. */
+      .inv-tally-slash {
+        position: absolute;
+        left: -15%;
+        top: 50%;
+        width: 130%;
+        height: ${uiPx(3)};
+        transform: translateY(var(--tally-shift)) rotate(calc(-28deg + var(--tally-tilt)));
       }
       .inv-dex-empty {
         margin: auto;

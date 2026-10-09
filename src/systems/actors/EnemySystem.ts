@@ -1964,8 +1964,7 @@ export class EnemySystem {
         // Music, so the music toggle silences it — same rule as the death sting.
         if (gameStore.getState().musicEnabled) this.soundSystem.play(enemy.typeDef.boss!.defeatSting);
       }
-      // The Monsterdex entry, here for the same reason — bosses included. Idempotent, so only a
-      // type's first kill ever writes the store.
+      // The kill count and Monsterdex entry, here for the same reason — bosses included.
       gameStore.getState().recordEnemyKill(enemy.typeName);
       // The contract's kill event, here for the same reason: every hostile type and every boss
       // dies through this branch, so a new enemy counts with no further change.

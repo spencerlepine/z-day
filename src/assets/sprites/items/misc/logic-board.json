@@ -1,15 +1,15 @@
 {
   "image": "/sprites/items/misc/logic-board.png",
   "size": {
-    "w": 128,
-    "h": 128
+    "w": 24,
+    "h": 24
   },
   "frames": {
     "logic-board": {
       "x": 0,
       "y": 0,
-      "w": 128,
-      "h": 128
+      "w": 24,
+      "h": 24
     }
   }
 }

@@ -1,0 +1,32 @@
+# Floor stair up, facing west, 1 cell (`stairs_up_w1`): the player walks west onto it, so the first
+# step is the east end and the flight climbs WEST, seen side on: the stepped profile, the risers' east faces
+# in shadow, a dark stairwell wall behind, the top step lit warm by the floor above (up = light at the far
+# end). No handrail. `stairs-up-e1` is its mirror file. Walked over: `box: null`.
+name: stairs-up-w1
+description: A short wooden flight climbing west, seen side on, its top step lit warm.
+cells: [1, 1]
+foot: [8, 15]
+box: null
+shadow: null
+seed: 1
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+materials:
+  shaft:    {ramp: oil_slick, bands: [9, 9, 9]}
+  light:    {ramp: dial-glow, bands: [-9, -9]}
+  tread:    {ramp: cabin-pine}
+  stringer: {ramp: telephone-pole-creosote, priority: 2}
+
+groups:
+  back: {k: 0.0}
+  stairs: {k: 0.0, join: 0.0}
+
+parts:
+  # the dark stairwell wall behind (north of) the high west half
+  - {group: back, mat: shaft, box: {c: [-0.210, 0.5, 0.166], half: [0.210, 0.02, 0.166]}}
+  # solid steps, the first at the east end, rising west; their east faces (the risers) in shadow
+  - {group: stairs, mat: tread, box: {c: [0.280, 0.28, 0.065], half: [0.140, 0.2, 0.065]}}
+  - {group: stairs, mat: tread, box: {c: [0.000, 0.28, 0.130], half: [0.140, 0.2, 0.130]}}
+  - {group: stairs, mat: tread, box: {c: [-0.280, 0.28, 0.195], half: [0.140, 0.2, 0.195]}, regions: [{where: "z > 0.370", mat: light}]}
+  # stringer along the south foot
+  - {group: stairs, mat: stringer, box: {c: [0, 0.07, 0.02], half: [0.420, 0.02, 0.02]}}

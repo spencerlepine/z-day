@@ -1,0 +1,18 @@
+name: chocolate
+render: {inner_lines: selout, depth_jump: 0.12, ao: {strength: 0.6, threshold: 0.35}}
+materials:
+  wrap: {ramp: signal_red}
+  choc: {ramp: wood}
+  groove: {ramp: wood, bands: [0.55, 0.9, 0.99], priority: 2}
+  foil: {ramp: steel, priority: 2}
+groups:
+  bar: {k: 0.0}
+parts:
+  - name: bar
+    group: bar
+    mat: wrap
+    box: {c: [0, 0, 0.5], half: [0.34, 0.08, 0.5], radius: 0.03}
+    regions:
+      - {where: "(z > 0.5) & (z < 0.97)", mat: choc}
+      - {where: "(z > 0.5) & (z < 0.97) & (((x + 0.34) % 0.227 < 0.045) | ((z - 0.5) % 0.235 < 0.045))", mat: groove}
+      - {where: "(z > 0.42) & (z < 0.5)", mat: foil}

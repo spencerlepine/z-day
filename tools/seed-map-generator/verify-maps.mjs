@@ -414,7 +414,7 @@ const INTERACTABLE_FRAMES = {
   floor_hole: 'floor-hole',
   stairs_down: 'stairs-down',
   stairs_up: 'stairs-up',
-  // The floor stairs (InteractableRegistry `stairDefs`): the north flight of 2 down is `stairs-down`, the rest placeholders.
+  // The floor stairs (InteractableRegistry `stairDefs`): the north flight of 2 down is `stairs-down`, the rest are their own `vertical-links` frames.
   ...Object.fromEntries([...STAIR_TYPES.down, ...STAIR_TYPES.up].map((t) => [t,
     t === 'stairs_down_n2' ? 'stairs-down' : `stairs-${t.slice('stairs_'.length).replace('_', '-')}`])),
   ladder_up: 'ladder-up',

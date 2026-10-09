@@ -1,0 +1,34 @@
+# Concrete floor stair up, facing west, 1 cell (`stairs_up_w1`, `concrete` style): the wood
+# `stairs-up-w1` in poured concrete. The player walks west onto it, so the first step is the east end and
+# the flight climbs WEST, seen side on: the stepped profile, the risers' east faces in shadow, a yellow
+# hazard nosing on each step's east edge, a grimy plinth along the south foot, a dark stairwell wall
+# behind, the top step lit cold by the floor above. No handrail. `stairs-up-e1-concrete` is its mirror file.
+name: stairs-up-w1-concrete
+description: A short poured concrete flight with yellow hazard nosing climbing west, seen side on, its top step lit cold.
+cells: [1, 1]
+foot: [8, 15]
+box: null
+shadow: null
+seed: 1
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+materials:
+  shaft:    {ramp: oil_slick, bands: [9, 9, 9]}
+  light:    {ramp: clinic-lightbox, bands: [-9, -9]}
+  tread:    {ramp: jersey_barrier_concrete}
+  nose:     {ramp: fire-hydrant-yellow, bands: [-9, -9, 9], priority: 3}
+  stringer: {ramp: jersey_barrier_grime, priority: 2}
+
+groups:
+  back: {k: 0.0}
+  stairs: {k: 0.0, join: 0.0}
+
+parts:
+  # the dark stairwell wall behind (north of) the high west half
+  - {group: back, mat: shaft, box: {c: [-0.210, 0.5, 0.166], half: [0.210, 0.02, 0.166]}}
+  # solid poured steps, the first at the east end, rising west; their east faces (the risers) in shadow
+  - {group: stairs, mat: tread, box: {c: [0.280, 0.28, 0.065], half: [0.140, 0.2, 0.065]}, regions: [{where: "(x > 0.360) & (z > 0.100)", mat: nose}]}
+  - {group: stairs, mat: tread, box: {c: [0.000, 0.28, 0.130], half: [0.140, 0.2, 0.130]}, regions: [{where: "(x > 0.080) & (z > 0.230)", mat: nose}]}
+  - {group: stairs, mat: tread, box: {c: [-0.280, 0.28, 0.195], half: [0.140, 0.2, 0.195]}, regions: [{where: "z > 0.370", mat: light}]}
+  # grimy plinth along the south foot
+  - {group: stairs, mat: stringer, box: {c: [0, 0.07, 0.02], half: [0.420, 0.02, 0.02]}}

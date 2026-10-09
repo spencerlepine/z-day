@@ -1,0 +1,16 @@
+name: '1911'
+render: {inner_lines: selout, depth_jump: 0.08, ao: {strength: 0.5, threshold: 0.35}}
+materials:
+  slide: {ramp: steel}
+  frame: {ramp: steel, bands: [0.2, 0.45, 0.7, 0.9]}
+  grip: {ramp: wood}
+  dark: {ramp: polymer}
+groups:
+  gun: {k: 0.0}
+parts:
+  - {name: slide, group: gun, mat: slide, box: {c: [0.08, 0, 0.62], half: [0.42, 0.07, 0.085], radius: 0.015}}
+  - {name: frame, group: gun, mat: frame, box: {c: [0.1, 0, 0.5], half: [0.34, 0.06, 0.05], radius: 0.015}}
+  - {name: grip, group: gun, mat: grip, box: {c: [-0.22, 0, 0.3], half: [0.1, 0.07, 0.22], radius: 0.02}, rot: [-12, 0, 0]}
+  - {name: hammer, group: gun, mat: dark, box: {c: [-0.43, 0, 0.76], half: [0.06, 0.035, 0.07], radius: 0.01}}
+  - {name: guard, group: gun, mat: frame, box: {c: [0.04, 0, 0.38], half: [0.12, 0.035, 0.08], radius: 0.03}}
+  - {name: guard-hole, group: gun, mat: frame, op: subtract, box: {c: [0.04, 0, 0.395], half: [0.07, 0.2, 0.045], radius: 0.01}}

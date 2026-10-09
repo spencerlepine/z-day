@@ -1,9 +1,9 @@
 # The foot of a concrete staircase up (the `stairs_up` interactable's `concrete` style: a police / clinic
-# basement): stairs-up's flight in poured concrete, a yellow hazard nosing on every step, climbing
-# northward into the slot through the north wall, a dark stairwell above the top step, a steel pipe
-# handrail either side. Same cells, foot and `box: null` as stairs-up: walked into, never blocks.
+# basement), the wood `stairs-up` flight in poured concrete: three steps climbing north between grimy
+# concrete cheek walls with a steel pipe handrail, a yellow hazard nosing on every step, into a dark
+# slot lit cold from the floor above (up = light at the far end). Walked into, never blocks: `box: null`.
 name: stairs-up-concrete
-description: The bottom of a poured concrete staircase with yellow hazard nosing and steel pipe handrails, climbing into the dark.
+description: The bottom of a poured concrete staircase with yellow hazard nosing and steel pipe handrails, climbing north into a cold-lit stairwell.
 cells: [1, 1]
 foot: [8, 15]
 box: null
@@ -12,23 +12,29 @@ seed: 1
 render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
 
 materials:
-  shaft:  {ramp: oil_slick, bands: [9, 9, 9]}
-  tread:  {ramp: jersey_barrier_concrete}
-  nose:   {ramp: fire-hydrant-yellow, priority: 3}
-  rail:   {ramp: payphone-steel, priority: 2}
+  shaft: {ramp: oil_slick, bands: [9, 9, 9]}
+  light: {ramp: clinic-lightbox, bands: [-9, -9]}
+  tread: {ramp: jersey_barrier_concrete, bands: [-0.3, 0.2, 0.7]}
+  nose:  {ramp: fire-hydrant-yellow, bands: [-9, -9, 9], priority: 3}
+  cheek: {ramp: jersey_barrier_grime, bands: [-0.3, 0.2, 0.7]}
+  rail:  {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 2}
 
 groups:
   shaft: {k: 0.0}
+  light: {k: 0.0, join: 0.0}
   stairs: {k: 0.0, join: 0.0}
   rail: {k: 0.0, join: 0.0}
 
 parts:
-  - {group: shaft, mat: shaft, box: {c: [0, 0.76, 0.32], half: [0.3, 0.02, 0.14]}}
-  - {group: stairs, mat: tread, box: {c: [0, 0.2, 0.045], half: [0.27, 0.09, 0.045]}, regions: [{where: "(y < 0.15) & (z > 0.07)", mat: nose}]}
-  - {group: stairs, mat: tread, box: {c: [0, 0.38, 0.135], half: [0.27, 0.09, 0.135]}, regions: [{where: "(y < 0.33) & (z > 0.25)", mat: nose}]}
-  - {group: stairs, mat: tread, box: {c: [0, 0.56, 0.225], half: [0.27, 0.09, 0.225]}, regions: [{where: "(y < 0.51) & (z > 0.43)", mat: nose}]}
-  # steel pipe handrails rising with the flight, on a post at the foot
-  - {group: rail, mat: rail, cone: {a: [-0.33, 0.12, 0.34], b: [-0.33, 0.62, 0.58], r1: 0.028, r2: 0.028}}
-  - {group: rail, mat: rail, cone: {a: [0.33, 0.12, 0.34], b: [0.33, 0.62, 0.58], r1: 0.028, r2: 0.028}}
-  - {group: rail, mat: rail, cone: {a: [-0.33, 0.12, 0.0], b: [-0.33, 0.12, 0.34], r1: 0.028, r2: 0.028}}
-  - {group: rail, mat: rail, cone: {a: [0.33, 0.12, 0.0], b: [0.33, 0.12, 0.34], r1: 0.028, r2: 0.028}}
+  # the dark slot behind the top step, and the cold light of the floor above in it
+  - {group: shaft, mat: shaft, box: {c: [0, 0.52, 0.36], half: [0.26, 0.02, 0.34]}}
+  - {group: light, mat: light, box: {c: [0, 0.5, 0.6], half: [0.24, 0.02, 0.08]}}
+  # three poured steps, risers facing the camera, a hazard nosing on each front edge
+  - {group: stairs, mat: tread, box: {c: [0, 0.14, 0.05], half: [0.24, 0.08, 0.05]}, regions: [{where: "(y < 0.110) & (z > 0.070)", mat: nose}]}
+  - {group: stairs, mat: tread, box: {c: [0, 0.3, 0.1], half: [0.24, 0.08, 0.1]}, regions: [{where: "(y < 0.270) & (z > 0.170)", mat: nose}]}
+  - {group: stairs, mat: tread, box: {c: [0, 0.44, 0.15], half: [0.24, 0.06, 0.15]}, regions: [{where: "(y < 0.430) & (z > 0.270)", mat: nose}]}
+  # low cheek walls either side, a steel pipe handrail on top
+  - {group: stairs, mat: cheek, box: {c: [-0.33, 0.32, 0.2], half: [0.07, 0.24, 0.2]}}
+  - {group: stairs, mat: cheek, box: {c: [0.33, 0.32, 0.2], half: [0.07, 0.24, 0.2]}}
+  - {group: rail, mat: rail, cone: {a: [-0.33, 0.1, 0.42], b: [-0.33, 0.52, 0.42], r1: 0.035, r2: 0.035}}
+  - {group: rail, mat: rail, cone: {a: [0.33, 0.1, 0.42], b: [0.33, 0.52, 0.42], r1: 0.035, r2: 0.035}}

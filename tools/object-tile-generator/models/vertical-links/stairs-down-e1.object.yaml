@@ -1,0 +1,10 @@
+# The 1-cell floor stair down east (`stairs_down_e1`): `stairs-down-w1` mirrored in 3D (open to the
+# west, sinking east), re-rendered so the upper-left light still falls the right way.
+name: stairs-down-e1
+description: A short railed stair well in the floor, wooden treads stepping down east into the dark.
+cells: [1, 1]
+foot: [8, 15]
+box: null
+shadow: null
+instances:
+  - {include: stairs-down-w1.object.yaml, mirror: true, foot: [8, 15], box: null, shadow: null}

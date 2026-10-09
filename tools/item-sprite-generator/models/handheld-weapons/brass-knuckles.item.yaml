@@ -1,0 +1,18 @@
+name: brass-knuckles
+render: {inner_lines: selout, depth_jump: 0.1, ao: {strength: 0.5, threshold: 0.35}}
+materials:
+  brass: {ramp: brass}
+groups:
+  k: {k: 0.0}
+tilt: [0, -45]
+yaw: 0
+parts:
+  - {name: r1, group: k, mat: brass, cone: {a: [-0.5, 0.0, 0.02], b: [-0.5, 0.0, 0.12], r1: 0.2, r2: 0.2}}
+  - {name: r2, group: k, mat: brass, cone: {a: [-0.17, -0.05, 0.02], b: [-0.17, -0.05, 0.12], r1: 0.2, r2: 0.2}}
+  - {name: r3, group: k, mat: brass, cone: {a: [0.17, -0.05, 0.02], b: [0.17, -0.05, 0.12], r1: 0.2, r2: 0.2}}
+  - {name: r4, group: k, mat: brass, cone: {a: [0.5, 0.0, 0.02], b: [0.5, 0.0, 0.12], r1: 0.2, r2: 0.2}}
+  - {name: bar, group: k, mat: brass, box: {c: [0, 0.22, 0.13], half: [0.55, 0.05, 0.08], radius: 0.05}}
+  - {name: h1, group: k, mat: brass, op: subtract, cone: {a: [-0.5, 0.0, -0.1], b: [-0.5, 0.0, 0.6], r1: 0.118, r2: 0.118}}
+  - {name: h2, group: k, mat: brass, op: subtract, cone: {a: [-0.17, -0.05, -0.1], b: [-0.17, -0.05, 0.6], r1: 0.118, r2: 0.118}}
+  - {name: h3, group: k, mat: brass, op: subtract, cone: {a: [0.17, -0.05, -0.1], b: [0.17, -0.05, 0.6], r1: 0.118, r2: 0.118}}
+  - {name: h4, group: k, mat: brass, op: subtract, cone: {a: [0.5, 0.0, -0.1], b: [0.5, 0.0, 0.6], r1: 0.118, r2: 0.118}}

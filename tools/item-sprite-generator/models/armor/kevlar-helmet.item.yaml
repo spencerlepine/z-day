@@ -1,0 +1,19 @@
+name: kevlar-helmet
+render: {inner_lines: selout, depth_jump: 0.1, ao: {strength: 0.6, threshold: 0.35}}
+materials:
+  shell: {ramp: olive_drab}
+  rim: {ramp: steel, priority: 2}
+  mount: {ramp: steel, priority: 3}
+groups:
+  h: {k: 0.0}
+  m: {k: 0.0, join: 0.0}
+parts:
+  - name: dome
+    group: h
+    mat: shell
+    ellipsoid: {c: [0, 0, 0.0], r: [0.5, 0.56, 0.58]}
+    regions:
+      - {where: "z < 0.15", mat: rim}
+  - {name: flare, group: h, mat: rim, ellipsoid: {c: [0, -0.02, 0.05], r: [0.56, 0.62, 0.1]}}
+  - {name: cut, group: h, mat: shell, op: subtract, box: {c: [0, 0, -0.5], half: [1, 1, 0.5]}}
+  - {name: mount, group: m, mat: mount, box: {c: [0, -0.5, 0.36], half: [0.11, 0.06, 0.1], radius: 0.02}}

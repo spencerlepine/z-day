@@ -1,0 +1,23 @@
+name: grenade-launcher
+render: {inner_lines: selout, depth_jump: 0.08, ao: {strength: 0.5, threshold: 0.35}}
+materials:
+  body: {ramp: polymer}
+  top: {ramp: gunmetal}
+  barrel: {ramp: steel}
+  wood: {ramp: wood}
+  accent: {ramp: brass, priority: 2}
+tilt: [38, 0]
+lift: 1
+groups:
+  gun: {k: 0.0}
+parts:
+  - {name: barrel, group: gun, mat: barrel, cone: {a: [0.0, 0, 0.75], b: [0.62, 0, 0.75], r1: 0.2, r2: 0.2}}
+  - {name: muzzle, group: gun, mat: top, cone: {a: [0.56, 0, 0.75], b: [0.72, 0, 0.75], r1: 0.25, r2: 0.25}}
+  - {name: bore, group: gun, mat: body, op: subtract, cone: {a: [0.66, 0, 0.75], b: [0.8, 0, 0.75], r1: 0.13, r2: 0.13}}
+  - {name: band, group: gun, mat: accent, cone: {a: [0.22, 0, 0.75], b: [0.38, 0, 0.75], r1: 0.225, r2: 0.225}}
+  - {name: receiver, group: gun, mat: top, box: {c: [-0.12, 0, 0.72], half: [0.2, 0.13, 0.2], radius: 0.04}}
+  - {name: sight, group: gun, mat: top, box: {c: [0.1, 0, 1.0], half: [0.04, 0.03, 0.08], radius: 0.01}}
+  - {name: foregrip, group: gun, mat: wood, box: {c: [0.2, 0, 0.5], half: [0.14, 0.09, 0.07], radius: 0.03}}
+  - {name: grip, group: gun, mat: body, box: {c: [-0.28, 0, 0.4], half: [0.07, 0.08, 0.17], radius: 0.02}, rot: [-18, 0, 0]}
+  - {name: stock, group: gun, mat: wood, box: {c: [-0.62, 0, 0.7], half: [0.3, 0.09, 0.17], radius: 0.04}, rot: [-8, 0, 0]}
+  - {name: butt, group: gun, mat: body, box: {c: [-0.92, 0, 0.66], half: [0.04, 0.09, 0.2], radius: 0.015}}

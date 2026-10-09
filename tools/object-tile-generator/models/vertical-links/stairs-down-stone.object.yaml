@@ -1,39 +1,62 @@
-# The stone stair well going down (the `stairs_down` interactable's `stone` style: a crypt / catacomb),
-# 1x2: stairs-down's well in a flagstone frame, worn limestone treads stepping down northward into the
-# dark, each a shade darker, a low stone curb along each side instead of the wooden rail. Same cells,
-# foot and `box: null` as stairs-down: walked onto, never blocks.
+# The stone stair well going down (the `stairs_down` interactable's `stone` style and the floor
+# `stairs_down_n2` in a crypt / catacomb), 1x2, `stairs-down`'s Look B "deep well" in stone: open to
+# the south (the top step flush with the floor), `stone_dark` curbs W / E / N with a low dressed
+# limestone parapet on them instead of the wooden rail; the far inner wall lit at its lip and falling
+# into shadow, five worn limestone treads stepping down north (shallower + darker, each with a pale
+# nosing, the top ones hollowed in the middle where feet wore them). Walked onto, never blocks.
 name: stairs-down-stone
-description: A stair well in a stone floor, worn limestone steps going down into the dark between low stone curbs.
+description: A stair well in a crypt floor, worn limestone steps going down north into the dark behind a low stone parapet.
 cells: [1, 2]
 foot: [8, 31]
 box: null
 shadow: null
 seed: 1
-render: {margin: 1, depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
-
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.4, threshold: 0.3}}
 materials:
-  frame:  {ramp: stone_dark}
-  curb:   {ramp: crypt-limestone, priority: 2}
-  shaft:  {ramp: oil_slick, bands: [9, 9, 9]}
-  tread3: {ramp: crypt-limestone, bands: [-9, -9, -9]}
-  tread2: {ramp: crypt-limestone, bands: [-9, -9, 9]}
-  tread1: {ramp: crypt-limestone, bands: [-9, 9, 9]}
-  tread0: {ramp: stone_dark, bands: [-9, 9, 9]}
-  wear:   {ramp: stone_dark, bands: [-9, -9, 9], priority: 3}
-
+  curb:  {ramp: stone_dark, bands: [-0.3, 0.2, 0.7]}
+  wall:  {ramp: crypt-limestone, bands: [-0.3, 0.2, 0.7]}
+  joint: {ramp: stone_dark, bands: [9, 9, 9], priority: 2}
+  dark:  {ramp: oil_slick, bands: [9, 9, 9]}
+  lip:   {ramp: crypt-limestone, bands: [-9, -9, 9], priority: 2}
+  w2:    {ramp: stone_dark, bands: [9, 9, 9], priority: 2}
+  n0:    {ramp: crypt-limestone, bands: [-9, -9, -9], priority: 3}
+  n1:    {ramp: crypt-limestone, bands: [-9, -9, 9], priority: 3}
+  n2:    {ramp: crypt-limestone, bands: [-9, 9, 9], priority: 3}
+  n3:    {ramp: stone_dark, bands: [-9, -9, 9], priority: 3}
+  n4:    {ramp: stone_dark, bands: [-9, 9, 9], priority: 3}
+  t0:    {ramp: crypt-limestone, bands: [-9, 9, 9], priority: 2}
+  t1:    {ramp: stone_dark, bands: [-9, -9, 9], priority: 2}
+  t2:    {ramp: stone_dark, bands: [-9, 9, 9], priority: 2}
+  t3:    {ramp: stone_dark, bands: [9, 9, 9], priority: 2}
+  t4:    {ramp: oil_slick, bands: [-9, -9, 9], priority: 2}
+  wr0:   {ramp: crypt-limestone, bands: [-9, -9, 9], priority: 3}
+  wr1:   {ramp: crypt-limestone, bands: [-9, 9, 9], priority: 3}
+  wr2:   {ramp: crypt-limestone, bands: [9, 9, 9], priority: 3}
 groups:
-  frame: {k: 0.0}
-  well: {k: 0.0, join: 0.0}
-  curb: {k: 0.0, join: 0.0}
-
+  well: {k: 0.0}
+  steps: {k: 0.0, join: 0.0}
+  wall: {k: 0.0, join: 0.0}
 parts:
-  - {group: frame, mat: frame, box: {c: [0, 1.6, 0.012], half: [0.43, 1.5, 0.012], radius: 0.006}}
-  - {group: well, mat: shaft, box: {c: [0, 1.62, 0.026], half: [0.3, 1.36, 0.003]}}
-  # each tread hollowed in the middle where feet wore it
-  - {group: well, mat: tread3, box: {c: [0, 0.42, 0.03], half: [0.3, 0.16, 0.004]}, regions: [{where: "(abs(x) < 0.1) & (y < 0.36)", mat: wear}]}
-  - {group: well, mat: tread2, box: {c: [0, 0.9, 0.03], half: [0.3, 0.16, 0.004]}}
-  - {group: well, mat: tread1, box: {c: [0, 1.38, 0.03], half: [0.3, 0.16, 0.004]}}
-  - {group: well, mat: tread0, box: {c: [0, 1.86, 0.03], half: [0.3, 0.16, 0.004]}}
-  # a low dressed-stone curb along each side of the well
-  - {group: curb, mat: curb, box: {c: [-0.37, 1.62, 0.05], half: [0.06, 1.38, 0.05], radius: 0.01}}
-  - {group: curb, mat: curb, box: {c: [0.37, 1.62, 0.05], half: [0.06, 1.38, 0.05], radius: 0.01}}
+  - {group: well, mat: curb, box: {c: [-0.37, 1.33, 0.04], half: [0.07, 1.27, 0.04], radius: 0.01}}
+  - {group: well, mat: curb, box: {c: [0.37, 1.33, 0.04], half: [0.07, 1.27, 0.04], radius: 0.01}}
+  - {group: well, mat: curb, box: {c: [0, 2.54, 0.04], half: [0.44, 0.07, 0.04], radius: 0.01}}
+  - {group: well, mat: dark, box: {c: [0, 1.28, 0.004], half: [0.3, 1.2, 0.004]}}
+  # far inner wall, lit at its lip under the north curb
+  - {group: steps, mat: lip, box: {c: [0, 2.43, 0.012], half: [0.3, 0.06, 0.004]}}
+  - {group: steps, mat: w2, box: {c: [0, 2.31, 0.012], half: [0.3, 0.06, 0.004]}}
+  # treads, butted, each shallower + darker; a pale nosing on every south edge (2 tones over its
+  # tread), the top three's dipped a tone in the middle where feet wore them
+  - {group: steps, mat: t0, box: {c: [0, 0.270, 0.01], half: [0.30, 0.210, 0.006]}}
+  - {group: steps, mat: n0, box: {c: [0, 0.120, 0.016], half: [0.30, 0.06, 0.004]}, regions: [{where: "abs(x) < 0.1", mat: wr0}]}
+  - {group: steps, mat: t1, box: {c: [0, 0.650, 0.01], half: [0.29, 0.170, 0.006]}}
+  - {group: steps, mat: n1, box: {c: [0, 0.540, 0.016], half: [0.29, 0.06, 0.004]}, regions: [{where: "abs(x) < 0.1", mat: wr1}]}
+  - {group: steps, mat: t2, box: {c: [0, 0.960, 0.01], half: [0.28, 0.140, 0.006]}}
+  - {group: steps, mat: n2, box: {c: [0, 0.880, 0.016], half: [0.28, 0.06, 0.004]}, regions: [{where: "abs(x) < 0.1", mat: wr2}]}
+  - {group: steps, mat: t3, box: {c: [0, 1.220, 0.01], half: [0.27, 0.120, 0.006]}}
+  - {group: steps, mat: n3, box: {c: [0, 1.160, 0.016], half: [0.27, 0.06, 0.004]}}
+  - {group: steps, mat: t4, box: {c: [0, 1.440, 0.01], half: [0.26, 0.100, 0.006]}}
+  - {group: steps, mat: n4, box: {c: [0, 1.400, 0.016], half: [0.26, 0.06, 0.004]}}
+  # low dressed limestone parapet on the curbs round W / N / E, a joint at the middle of the north run
+  - {group: wall, mat: wall, box: {c: [-0.37, 1.33, 0.17], half: [0.05, 1.25, 0.09], radius: 0.01}}
+  - {group: wall, mat: wall, box: {c: [0.37, 1.33, 0.17], half: [0.05, 1.25, 0.09], radius: 0.01}}
+  - {group: wall, mat: wall, box: {c: [0, 2.54, 0.17], half: [0.42, 0.05, 0.09], radius: 0.01}, regions: [{where: "abs(x) < 0.03", mat: joint}]}

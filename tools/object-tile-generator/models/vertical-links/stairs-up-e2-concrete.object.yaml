@@ -1,0 +1,12 @@
+# Concrete floor stair up, facing east, 2 cells (`stairs_up_e2`, `concrete` style): `stairs-up-w2-concrete`
+# mirrored in 3D (re-rendered, so the light still comes from the upper left): the first step is the west
+# end, the flight climbs EAST.
+name: stairs-up-e2-concrete
+description: A poured concrete flight of five steps with yellow hazard nosing climbing east, seen side on, its top step lit cold.
+cells: [2, 1]
+foot: [16, 15]
+box: null
+shadow: null
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+instances:
+  - {include: stairs-up-w2-concrete.object.yaml, mirror: true, foot: [16, 15], box: null, shadow: null}

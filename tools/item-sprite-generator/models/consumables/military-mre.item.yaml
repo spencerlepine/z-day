@@ -1,0 +1,18 @@
+name: military-mre
+render: {inner_lines: selout, depth_jump: 0.12, ao: {strength: 0.6, threshold: 0.35}}
+materials:
+  pouch: {ramp: khaki}
+  label: {ramp: paper, priority: 2}
+  stripe: {ramp: signal_red, priority: 3}
+  crimp: {ramp: steel, priority: 2}
+groups:
+  pouch: {k: 0.0}
+parts:
+  - name: pouch
+    group: pouch
+    mat: pouch
+    box: {c: [0, 0, 0.5], half: [0.34, 0.09, 0.5], radius: 0.05}
+    regions:
+      - {where: "(y < -0.04) & (z > 0.3) & (z < 0.75) & (abs(x) < 0.26)", mat: label}
+      - {where: "(y < -0.04) & (z > 0.55) & (z < 0.68) & (abs(x) < 0.26)", mat: stripe}
+      - {where: "z > 0.88", mat: crimp}

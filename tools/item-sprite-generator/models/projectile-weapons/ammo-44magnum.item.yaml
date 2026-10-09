@@ -1,0 +1,32 @@
+name: ammo-44magnum
+render: {inner_lines: selout, depth_jump: 0.1, ao: {strength: 0.5, threshold: 0.35}}
+materials:
+  case: {ramp: brass}
+  slug: {ramp: steel}
+  groove: {ramp: brass, bands: [-0.7, -0.2, 0.3], priority: 2}
+groups:
+  a: {k: 0.0}
+  b: {k: 0.0}
+  c: {k: 0.0}
+parts:
+  - name: a
+    group: a
+    mat: case
+    cone: {a: [-0.2, -0.08, 0], b: [-0.2, -0.08, 0.95], r1: 0.15}
+    regions:
+      - {where: "z > 0.55", mat: slug}
+      - {where: "z < 0.08", mat: groove}
+  - name: b
+    group: b
+    mat: case
+    cone: {a: [0.2, -0.08, 0], b: [0.2, -0.08, 0.95], r1: 0.15}
+    regions:
+      - {where: "z > 0.55", mat: slug}
+      - {where: "z < 0.08", mat: groove}
+  - name: c
+    group: c
+    mat: case
+    cone: {a: [0, 0.2, 0], b: [0, 0.2, 0.95], r1: 0.15}
+    regions:
+      - {where: "z > 0.55", mat: slug}
+      - {where: "z < 0.08", mat: groove}

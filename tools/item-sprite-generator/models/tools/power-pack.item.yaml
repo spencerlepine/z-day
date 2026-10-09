@@ -1,0 +1,20 @@
+name: power-pack
+render: {inner_lines: selout, depth_jump: 0.1, ao: {strength: 0.5, threshold: 0.35}}
+materials:
+  body: {ramp: olive_drab}
+  plate: {ramp: steel, priority: 2}
+  bolt: {ramp: caution_yellow, priority: 3}
+  post: {ramp: steel, priority: 3}
+groups:
+  body: {k: 0.0}
+  post: {k: 0.0, join: 0.0}
+parts:
+  - name: body
+    group: body
+    mat: body
+    box: {c: [0, 0, 0.38], half: [0.42, 0.26, 0.38], radius: 0.05}
+    regions:
+      - {where: "z > 0.62", mat: plate}
+      - {where: "(y < -0.2) & (z > 0.2) & (z < 0.5) & (abs(x) < 0.2)", mat: bolt}
+  - {name: post-l, group: post, mat: post, cone: {a: [-0.2, 0, 0.7], b: [-0.2, 0, 0.92], r1: 0.1}}
+  - {name: post-r, group: post, mat: post, cone: {a: [0.2, 0, 0.7], b: [0.2, 0, 0.92], r1: 0.1}}

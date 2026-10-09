@@ -1,0 +1,18 @@
+name: dynamite
+render: {inner_lines: selout, depth_jump: 0.1, ao: {strength: 0.6, threshold: 0.35}}
+materials:
+  stick: {ramp: signal_red}
+  tape: {ramp: polymer, priority: 2}
+  fuse: {ramp: paper, priority: 2}
+  spark: {ramp: caution_yellow, priority: 3}
+groups:
+  sticks: {k: 0.0}
+  fuse: {k: 0.0, join: 0.0}
+parts:
+  - {name: s1, group: sticks, mat: stick, cone: {a: [-0.2, -0.1, 0], b: [-0.2, -0.1, 1.0], r1: 0.19}, regions: [{where: "(z > 0.4) & (z < 0.56)", mat: tape}]}
+  - {name: s2, group: sticks, mat: stick, cone: {a: [0.2, -0.1, 0], b: [0.2, -0.1, 1.0], r1: 0.19}, regions: [{where: "(z > 0.4) & (z < 0.56)", mat: tape}]}
+  - {name: s3, group: sticks, mat: stick, cone: {a: [0, 0.12, 0], b: [0, 0.12, 1.05], r1: 0.19}, regions: [{where: "(z > 0.4) & (z < 0.56)", mat: tape}]}
+  - {name: wire-l, group: sticks, mat: tape, cone: {a: [-0.2, -0.28, 0.48], b: [0.2, -0.28, 0.48], r1: 0.05}}
+  - {name: fuse1, group: fuse, mat: fuse, cone: {a: [0, 0.12, 1.0], b: [0.05, 0.12, 1.2], r1: 0.05}}
+  - {name: fuse2, group: fuse, mat: fuse, cone: {a: [0.05, 0.12, 1.2], b: [0.2, 0.12, 1.32], r1: 0.05}}
+  - {name: spark, group: fuse, mat: spark, ellipsoid: {c: [0.24, 0.12, 1.38], r: [0.1, 0.1, 0.1]}}

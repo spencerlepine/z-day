@@ -1,0 +1,17 @@
+name: headlamp
+render: {inner_lines: selout, depth_jump: 0.1, ao: {strength: 0.6, threshold: 0.35}}
+materials:
+  band: {ramp: gunmetal}
+  body: {ramp: polymer}
+  lens: {ramp: caution_yellow, priority: 3}
+  beam: {ramp: plastic_white, priority: 3}
+  clip: {ramp: steel, priority: 2}
+groups:
+  r: {k: 0.0}
+  l: {k: 0.0, join: 0.0}
+parts:
+  - {name: band, group: r, mat: band, ellipsoid: {c: [0, 0.1, 0.5], r: [0.66, 0.52, 0.18]}}
+  - {name: band-hole, group: r, mat: band, op: subtract, ellipsoid: {c: [0, 0.1, 0.5], r: [0.54, 0.4, 0.3]}}
+  - {name: housing, group: l, mat: body, box: {c: [0, -0.46, 0.5], half: [0.32, 0.17, 0.26], radius: 0.07}}
+  - {name: lens, group: l, mat: lens, ellipsoid: {c: [0, -0.62, 0.5], r: [0.23, 0.08, 0.19]}, regions: [{where: "(x > 0.0) & (z > 0.5)", mat: beam}]}
+  - {name: clip, group: l, mat: clip, box: {c: [0, -0.46, 0.78], half: [0.14, 0.12, 0.03], radius: 0.01}}

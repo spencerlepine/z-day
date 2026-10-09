@@ -1166,7 +1166,6 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
 		category: ItemCategory.THROWABLE,
 		name: 'Exploding Potato',
 		description: 'A potato that has seen things. Goes off the moment it lands.',
-		// TODO-HUMAN-ADD-ART: the icon is a copied placeholder frame; in flight `_sprite` draws the real potato.
 		sprite: 'exploding-potato',
 		droppable: true,
 		consumable: false,
@@ -2393,8 +2392,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
 		name: 'Raw Meat',
 		description:
 			'A cut of fresh venison. Fills the belly, but eating it raw risks food poisoning.',
-		// TODO-HUMAN: replace the shared placeholder sprite with real raw meat art.
-		sprite: 'PLACEHOLDER-SLUG',
+		sprite: 'raw-meat',
 		droppable: true,
 		consumable: true,
 		stackable: true,

@@ -1,0 +1,62 @@
+# The floor stair down west (`stairs_down_w2`), 2x1, Look B "deep well" seen from the side: open to the
+# east (the top step flush with the floor on the east cell), creosote curbs N / S / W, a low pine
+# guard rail round N / W. Five treads step down west as vertical bands, narrower + darker, a pale
+# nosing on each one's west edge; the north inner wall shows along the length in shadow, deepening
+# westward step by step, and the deep west end falls into black.
+name: stairs-down-w2
+description: A railed stair well in the floor, wooden treads stepping down west into the dark.
+cells: [2, 1]
+foot: [16, 15]
+box: null
+shadow: null
+seed: 1
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.4, threshold: 0.3}}
+materials:
+  curb:  {ramp: telephone-pole-creosote, bands: [-0.3, 0.2, 0.7]}
+  rail:  {ramp: cabin-pine, bands: [-0.3, 0.2, 0.7]}
+  dark:  {ramp: oil_slick, bands: [9, 9, 9]}
+  wd:    {ramp: oil_slick, bands: [9, 9, 9], priority: 4}
+  n0:    {ramp: cabin-pine, bands: [-9, -9, -9], priority: 3}
+  n1:    {ramp: cabin-pine, bands: [-9, -9, 9], priority: 3}
+  n2:    {ramp: cabin-pine, bands: [-9, 9, 9], priority: 3}
+  n3:    {ramp: telephone-pole-creosote, bands: [-9, -9, 9], priority: 3}
+  n4:    {ramp: telephone-pole-creosote, bands: [-9, 9, 9], priority: 3}
+  t0:    {ramp: cabin-pine, bands: [-9, 9, 9], priority: 2}
+  t1:    {ramp: telephone-pole-creosote, bands: [-9, -9, 9], priority: 2}
+  t2:    {ramp: telephone-pole-creosote, bands: [-9, 9, 9], priority: 2}
+  t3:    {ramp: telephone-pole-creosote, bands: [9, 9, 9], priority: 2}
+  t4:    {ramp: oil_slick, bands: [-9, -9, 9], priority: 2}
+groups:
+  well: {k: 0.0}
+  steps: {k: 0.0, join: 0.0}
+  wall: {k: 0.0, join: 0.0}
+  rail: {k: 0.0, join: 0.0}
+parts:
+  - {group: well, mat: curb, box: {c: [0.02, 0.07, 0.04], half: [0.92, 0.07, 0.04], radius: 0.01}}
+  - {group: well, mat: curb, box: {c: [0.02, 0.97, 0.04], half: [0.92, 0.07, 0.04], radius: 0.01}}
+  - {group: well, mat: curb, box: {c: [-0.86, 0.52, 0.04], half: [0.07, 0.38, 0.04], radius: 0.01}}
+  - {group: well, mat: dark, box: {c: [0.06, 0.52, 0.004], half: [0.88, 0.38, 0.004]}}
+  # treads from the top (east) down, butted, each narrower + darker; a pale nosing on every west edge
+  - {group: steps, mat: t0, box: {c: [0.73, 0.52, 0.01], half: [0.21, 0.38, 0.006]}}
+  - {group: steps, mat: n0, box: {c: [0.55, 0.52, 0.016], half: [0.03, 0.38, 0.004]}}
+  - {group: steps, mat: t1, box: {c: [0.35, 0.52, 0.01], half: [0.17, 0.38, 0.006]}}
+  - {group: steps, mat: n1, box: {c: [0.21, 0.52, 0.016], half: [0.03, 0.38, 0.004]}}
+  - {group: steps, mat: t2, box: {c: [0.04, 0.52, 0.01], half: [0.14, 0.38, 0.006]}}
+  - {group: steps, mat: n2, box: {c: [-0.07, 0.52, 0.016], half: [0.03, 0.38, 0.004]}}
+  - {group: steps, mat: t3, box: {c: [-0.22, 0.52, 0.01], half: [0.12, 0.38, 0.006]}}
+  - {group: steps, mat: n3, box: {c: [-0.31, 0.52, 0.016], half: [0.03, 0.38, 0.004]}}
+  - {group: steps, mat: t4, box: {c: [-0.44, 0.52, 0.01], half: [0.10, 0.38, 0.006]}}
+  - {group: steps, mat: n4, box: {c: [-0.51, 0.52, 0.016], half: [0.03, 0.38, 0.004]}}
+  # north inner wall under the north curb, in shadow: one px deeper per step down, so the treads'
+  # tops step down west against it
+  - {group: wall, mat: wd, box: {c: [-0.15, 0.85, 0.022], half: [0.67, 0.05, 0.004]}}
+  - {group: wall, mat: wd, box: {c: [-0.32, 0.75, 0.022], half: [0.50, 0.05, 0.004]}}
+  - {group: wall, mat: wd, box: {c: [-0.48, 0.65, 0.022], half: [0.34, 0.05, 0.004]}}
+  - {group: wall, mat: wd, box: {c: [-0.62, 0.55, 0.022], half: [0.20, 0.05, 0.004]}}
+  # guard rail: posts at the corners and midway, one top rail round N / W; the near side stays open
+  - {group: rail, mat: rail, cone: {a: [-0.86, 0.07, 0.06], b: [-0.86, 0.07, 0.30], r1: 0.03, r2: 0.03}}
+  - {group: rail, mat: rail, cone: {a: [-0.86, 0.97, 0.06], b: [-0.86, 0.97, 0.30], r1: 0.03, r2: 0.03}}
+  - {group: rail, mat: rail, cone: {a: [0.0, 0.97, 0.06], b: [0.0, 0.97, 0.30], r1: 0.03, r2: 0.03}}
+  - {group: rail, mat: rail, cone: {a: [0.88, 0.97, 0.06], b: [0.88, 0.97, 0.30], r1: 0.03, r2: 0.03}}
+  - {group: rail, mat: rail, cone: {a: [-0.86, 0.97, 0.30], b: [0.88, 0.97, 0.30], r1: 0.03, r2: 0.03}}
+  - {group: rail, mat: rail, cone: {a: [-0.86, 0.07, 0.30], b: [-0.86, 0.97, 0.30], r1: 0.03, r2: 0.03}}

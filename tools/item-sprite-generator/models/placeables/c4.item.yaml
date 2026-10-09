@@ -1,0 +1,19 @@
+name: c4
+render: {inner_lines: selout, depth_jump: 0.1, ao: {strength: 0.5, threshold: 0.35}}
+materials:
+  block: {ramp: khaki}
+  cap: {ramp: signal_red, priority: 3}
+  det: {ramp: gunmetal, priority: 2}
+  wrap: {ramp: steel, priority: 2}
+groups:
+  block: {k: 0.0}
+  det: {k: 0.0, join: 0.0}
+parts:
+  - name: brick
+    group: block
+    mat: block
+    box: {c: [0, 0, 0.2], half: [0.5, 0.3, 0.2], radius: 0.05}
+    regions:
+      - {where: "(abs(x + 0.28) < 0.05)", mat: wrap}
+      - {where: "(abs(x - 0.0) < 0.05)", mat: wrap}
+  - {name: det, group: det, mat: det, cone: {a: [0.25, 0, 0.35], b: [0.25, 0, 0.62], r1: 0.12}, regions: [{where: "z > 0.5", mat: cap}]}

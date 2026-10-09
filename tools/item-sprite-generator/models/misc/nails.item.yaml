@@ -1,0 +1,19 @@
+name: nails
+render: {inner_lines: selout, depth_jump: 0.1, ao: {strength: 0.5, threshold: 0.35}}
+materials:
+  shaft: {ramp: steel}
+  rust: {ramp: copper, priority: 2}
+  head: {ramp: steel, bands: [0.4, 0.6, 0.8, 0.9], priority: 3}
+groups:
+  n1: {k: 0.0}
+  n2: {k: 0.0, join: 0.0}
+  n3: {k: 0.0, join: 0.0}
+  n4: {k: 0.0, join: 0.0}
+tilt: [36, 0]
+parts:
+  - {name: s1, group: n1, mat: rust, cone: {a: [-0.45, -0.3, 0.75], b: [0.6, -0.3, 0.75], r1: 0.085, r2: 0.05}}
+  - {name: h1, group: n1, mat: head, cone: {a: [-0.52, -0.3, 0.75], b: [-0.45, -0.3, 0.75], r1: 0.16}}
+  - {name: s2, group: n2, mat: shaft, cone: {a: [-0.5, 0.0, 0.8], b: [0.55, 0.0, 0.8], r1: 0.085, r2: 0.05}, rot: [0, 14, 0]}
+  - {name: h2, group: n2, mat: head, cone: {a: [-0.57, 0.0, 0.8], b: [-0.5, 0.0, 0.8], r1: 0.16}}
+  - {name: s3, group: n3, mat: rust, cone: {a: [-0.4, 0.3, 0.75], b: [0.65, 0.3, 0.75], r1: 0.085, r2: 0.05}, rot: [0, -14, 0]}
+  - {name: h3, group: n3, mat: head, cone: {a: [-0.47, 0.3, 0.75], b: [-0.4, 0.3, 0.75], r1: 0.16}}

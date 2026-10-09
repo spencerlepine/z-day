@@ -1,0 +1,24 @@
+name: night-vision-goggles
+render: {inner_lines: selout, depth_jump: 0.1, ao: {strength: 0.6, threshold: 0.35}}
+materials:
+  body: {ramp: gunmetal}
+  glow: {ramp: glass_green, priority: 3}
+  strap: {ramp: polymer}
+  mount: {ramp: steel, priority: 2}
+groups:
+  t: {k: 0.0}
+  s: {k: 0.0, join: 0.0}
+parts:
+  - name: tube-l
+    group: t
+    mat: body
+    cone: {a: [-0.27, 0.15, 0.4], b: [-0.27, -0.35, 0.4], r1: 0.21}
+    regions: [{where: "y < -0.28", mat: glow}]
+  - name: tube-r
+    group: t
+    mat: body
+    cone: {a: [0.27, 0.15, 0.4], b: [0.27, -0.35, 0.4], r1: 0.21}
+    regions: [{where: "y < -0.28", mat: glow}]
+  - {name: bridge, group: t, mat: body, box: {c: [0, -0.05, 0.4], half: [0.12, 0.12, 0.1]}}
+  - {name: mount, group: s, mat: mount, box: {c: [0, -0.1, 0.68], half: [0.1, 0.1, 0.1], radius: 0.02}}
+  - {name: band, group: s, mat: strap, box: {c: [0, 0.2, 0.55], half: [0.5, 0.05, 0.07], radius: 0.02}}

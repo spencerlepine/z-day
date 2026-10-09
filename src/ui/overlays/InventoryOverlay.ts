@@ -1741,7 +1741,13 @@ export class InventoryOverlay {
 			this.slotCursor = OFFHAND_SLOT_INDEX;
 		} else {
 			this.slotRow = SlotRow.WEAPON;
-			this.slotCursor = gameStore.getState().activeSlotIndex;
+			// First open weapon slot, or 0 when the bar is full.
+			const { equippedSlots } = gameStore.getState();
+			const firstOpen = Array.from(
+				{ length: WEAPON_SLOT_COUNT },
+				(_, i) => i,
+			).find((i) => !equippedSlots[i]);
+			this.slotCursor = firstOpen ?? 0;
 		}
 		debugRuntime.log(
 			`[DEBUG] inventory mode: slot-select ${itemId} row:${this.slotRow}`,

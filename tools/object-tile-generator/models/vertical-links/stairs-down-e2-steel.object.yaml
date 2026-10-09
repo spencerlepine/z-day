@@ -1,0 +1,10 @@
+# The bunker floor stair down east (`stairs_down_e2`, `steel` style), 2x1: `stairs-down-w2-steel`
+# mirrored in 3D (open to the west, sinking east), re-rendered so the upper-left light still falls the right way.
+name: stairs-down-e2-steel
+description: A railed steel stair well in the floor, diamond-plate treads stepping down east into the dark.
+cells: [2, 1]
+foot: [16, 15]
+box: null
+shadow: null
+instances:
+  - {include: stairs-down-w2-steel.object.yaml, mirror: true, foot: [16, 15], box: null, shadow: null}

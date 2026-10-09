@@ -1,8 +1,9 @@
-# The foot of a bunker staircase up (the `stairs_up` link in the `steel` level style): riveted steel
-# treads with hazard-yellow nosings stepping up northward into the slot through the north wall, a dark
-# stairwell above the top step, an olive steel stringer either side. Walked into, never blocks: `box: null`.
+# The foot of a bunker staircase up (the `stairs_up` link in the `steel` level style, in a slot through the
+# north wall), `stairs-up`'s shape: three diamond-plate steel steps with hazard-yellow nosings climbing
+# north between low riveted olive cheek walls with a yellow pipe handrail, into a dark slot lit cold from
+# the floor above (up = light at the far end). Walked into, never blocks: `box: null`.
 name: stairs-up-steel
-description: The bottom of a riveted steel bunker staircase, hazard-striped nosings, climbing up into the dark through the wall.
+description: The bottom of a riveted steel bunker staircase climbing north between cheek walls, hazard nosings, cold light from the floor above at its top.
 cells: [1, 1]
 foot: [8, 15]
 box: null
@@ -11,30 +12,31 @@ seed: 1
 render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
 
 materials:
-  shaft:    {ramp: oil_slick, bands: [9, 9, 9]}
-  tread:    {ramp: payphone-steel, bands: [-0.4, 0.1, 0.6]}
-  nose:     {ramp: fire-hydrant-yellow, bands: [-0.3, 0.2, 0.7], priority: 2}
-  stringer: {ramp: shipping-container-olive, bands: [-0.3, 0.2, 0.7], priority: 2}
-  rivet:    {ramp: payphone-steel, bands: [-0.9, -0.5, 0.0], priority: 3}
+  shaft: {ramp: oil_slick, bands: [9, 9, 9]}
+  light: {ramp: clinic-lightbox, bands: [-9, -9]}
+  tread: {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7]}
+  plate: {ramp: payphone-steel, bands: [-9, -9, -9], priority: 2}
+  nose:  {ramp: fire-hydrant-yellow, bands: [-0.3, 0.2, 0.7], priority: 2}
+  cheek: {ramp: shipping-container-olive, bands: [-0.3, 0.2, 0.7]}
+  rivet: {ramp: payphone-steel, bands: [-9, -9, 9], priority: 2}
+  rail:  {ramp: fire-hydrant-yellow, bands: [-0.3, 0.2, 0.7], priority: 2}
 
 groups:
   shaft: {k: 0.0}
+  light: {k: 0.0, join: 0.0}
   stairs: {k: 0.0, join: 0.0}
+  rail: {k: 0.0, join: 0.0}
 
 parts:
-  - {group: shaft, mat: shaft, box: {c: [0, 0.76, 0.32], half: [0.3, 0.02, 0.14]}}
-  - {group: stairs, mat: tread, box: {c: [0, 0.2, 0.045], half: [0.27, 0.09, 0.045]}}
-  - {group: stairs, mat: nose, box: {c: [0, 0.12, 0.088], half: [0.27, 0.025, 0.006]}}
-  - {group: stairs, mat: tread, box: {c: [0, 0.38, 0.135], half: [0.27, 0.09, 0.135]}}
-  - {group: stairs, mat: nose, box: {c: [0, 0.3, 0.268], half: [0.27, 0.025, 0.006]}}
-  - {group: stairs, mat: tread, box: {c: [0, 0.56, 0.225], half: [0.27, 0.09, 0.225]}}
-  - group: stairs
-    mat: stringer
-    box: {c: [-0.31, 0.42, 0.18], half: [0.04, 0.32, 0.18]}
-    regions:
-      - {where: "(x < -0.3) & (np.floor(z * 12) % 3 == 0) & (np.floor(y * 12) % 3 == 0)", mat: rivet}
-  - group: stairs
-    mat: stringer
-    box: {c: [0.31, 0.42, 0.18], half: [0.04, 0.32, 0.18]}
-    regions:
-      - {where: "(x > 0.3) & (np.floor(z * 12) % 3 == 0) & (np.floor(y * 12) % 3 == 0)", mat: rivet}
+  # the dark slot behind the top step, and the cold light of the floor above in it
+  - {group: shaft, mat: shaft, box: {c: [0, 0.52, 0.36], half: [0.26, 0.02, 0.34]}}
+  - {group: light, mat: light, box: {c: [0, 0.5, 0.6], half: [0.24, 0.02, 0.08]}}
+  # three diamond-plate steps, risers facing the camera, a yellow nosing on each front edge
+  - {group: stairs, mat: tread, box: {c: [0, 0.14, 0.05], half: [0.24, 0.08, 0.05]}, regions: [{where: "(z > 0.09) & (np.floor(x * 16) % 3 == 1) & (np.floor(y * 9) % 2 == 0)", mat: plate}, {where: "(z > 0.07) & (y < 0.10)", mat: nose}]}
+  - {group: stairs, mat: tread, box: {c: [0, 0.30, 0.1], half: [0.24, 0.08, 0.1]}, regions: [{where: "(z > 0.19) & (np.floor(x * 16) % 3 == 1) & (np.floor(y * 9) % 2 == 0)", mat: plate}, {where: "(z > 0.17) & (y < 0.26)", mat: nose}]}
+  - {group: stairs, mat: tread, box: {c: [0, 0.44, 0.15], half: [0.24, 0.06, 0.15]}, regions: [{where: "(z > 0.27) & (y < 0.42)", mat: nose}]}
+  # low riveted cheek walls either side, a pipe handrail on top
+  - {group: stairs, mat: cheek, box: {c: [-0.33, 0.32, 0.2], half: [0.07, 0.24, 0.2]}, regions: [{where: "(x < -0.39) & (np.floor(z * 10) % 3 == 1) & (np.floor(y * 10) % 3 == 1)", mat: rivet}]}
+  - {group: stairs, mat: cheek, box: {c: [0.33, 0.32, 0.2], half: [0.07, 0.24, 0.2]}, regions: [{where: "(x > 0.39) & (np.floor(z * 10) % 3 == 1) & (np.floor(y * 10) % 3 == 1)", mat: rivet}]}
+  - {group: rail, mat: rail, cone: {a: [-0.33, 0.1, 0.42], b: [-0.33, 0.52, 0.42], r1: 0.035, r2: 0.035}}
+  - {group: rail, mat: rail, cone: {a: [0.33, 0.1, 0.42], b: [0.33, 0.52, 0.42], r1: 0.035, r2: 0.035}}

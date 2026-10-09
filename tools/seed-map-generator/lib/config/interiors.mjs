@@ -3,11 +3,21 @@
 import { Region } from '../vocabulary.mjs';
 import { STAIR_TYPES, stairShape } from '../stairs.mjs';
 
+/** A level style's stair frames: the classic three, plus every floor stair shape's `stairs-<kind>-<facing><length>-<style>`. */
+function styleStairs(style) {
+  const shapes = [...STAIR_TYPES.down, ...STAIR_TYPES.up].filter((t) => t !== 'stairs_down_n2');
+  return {
+    stairs_down: `stairs-down-${style}`, stairs_up: `stairs-up-${style}`, stairs_down_n2: `stairs-down-${style}`,
+    ...Object.fromEntries(shapes.map((t) => [t, `stairs-${t.slice('stairs_'.length).replace('_', '-')}-${style}`])),
+  };
+}
+
 // Indoor rooms — the interiors behind building doors.
 //
 // A room is a floor rectangle inside a closed wall perimeter, with a door back to its parent and
 // sometimes one deeper in, so the graph of overworld chunk -> building -> room -> nested room is
 // exercised end to end. The perimeter is uniform and there is no interior subdivision yet.
+
 export const interiors = {
   size: { min: 10, max: 16 },
 
@@ -183,9 +193,9 @@ export const interiors = {
     // A level's `style`: the stair frames (vertical-links atlas) its link and the child's way back draw,
     // as a per-instance `sprites` override; absent, the wooden stairs.
     styles: {
-      stone: { stairs_down: 'stairs-down-stone', stairs_up: 'stairs-up-stone', stairs_down_n2: 'stairs-down-stone' },
-      concrete: { stairs_down: 'stairs-down-concrete', stairs_up: 'stairs-up-concrete', stairs_down_n2: 'stairs-down-concrete' },
-      steel: { stairs_down: 'stairs-down-steel', stairs_up: 'stairs-up-steel', stairs_down_n2: 'stairs-down-steel' },
+      stone: styleStairs('stone'),
+      concrete: styleStairs('concrete'),
+      steel: styleStairs('steel'),
     },
   },
 };

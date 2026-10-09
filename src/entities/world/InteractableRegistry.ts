@@ -438,8 +438,8 @@ type StairType = `stairs_${'down' | 'up'}_${'n' | 's' | 'e' | 'w'}${1 | 2}`;
 
 /**
  * The floor stair defs. A vertical flight of 2 is drawn up from its cell like STAIRS_DOWN, a horizontal one
- * east from it. Only the north-facing flight of 2 down has art (STAIRS_DOWN's); the rest draw the
- * `stairs-placeholder` atlas's frames until they are modelled in tools/object-tile-generator.
+ * east from it. The north-facing flight of 2 down draws STAIRS_DOWN's frame; the rest draw their own
+ * `stairs-<kind>-<facing><length>` frames from the `vertical-links` atlas (tools/object-tile-generator).
  */
 function stairDefs(): Record<StairType, InteractableDef> {
 	const defs: [StairType, InteractableDef][] = [];

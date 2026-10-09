@@ -1,0 +1,23 @@
+name: radar
+render: {inner_lines: selout, depth_jump: 0.1, ao: {strength: 0.5, threshold: 0.35}}
+materials:
+  body: {ramp: gunmetal}
+  face: {ramp: steel, priority: 2}
+  screen: {ramp: pcb_green, bands: [0.3, 0.5, 0.7], priority: 3}
+  ring: {ramp: pcb_green, bands: [0.7, 0.8, 0.9], priority: 4}
+  ant: {ramp: steel}
+groups:
+  r: {k: 0.0}
+  ant: {k: 0.0, join: 0.0}
+yaw: -10
+parts:
+  - name: body
+    group: r
+    mat: body
+    box: {c: [0, 0, 0.18], half: [0.5, 0.4, 0.18], radius: 0.07}
+    regions:
+      - {where: "(z > 0.28) & (x**2 + y**2 < 0.3)", mat: face}
+      - {where: "(z > 0.28) & (x**2 + y**2 < 0.24)", mat: screen}
+      - {where: "(z > 0.28) & (abs(np.sqrt(x**2 + y**2) - 0.14) < 0.03)", mat: ring}
+      - {where: "(z > 0.28) & (abs(x + y * 0.3) < 0.03) & (y > 0) & (x**2 + y**2 < 0.24)", mat: ring}
+  - {name: antenna, group: ant, mat: ant, cone: {a: [-0.38, 0.28, 0.3], b: [-0.38, 0.28, 0.75], r1: 0.06, r2: 0.045}}

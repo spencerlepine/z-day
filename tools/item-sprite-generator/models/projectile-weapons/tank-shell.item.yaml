@@ -1,0 +1,16 @@
+name: tank-shell
+frame: [18, 7]
+render: {inner_lines: selout, depth_jump: 0.1, ao: {strength: 0.5, threshold: 0.35}}
+materials:
+  case: {ramp: brass}
+  band: {ramp: gunmetal, priority: 2}
+  body: {ramp: steel}
+groups:
+  s: {k: 0.0}
+parts:
+  # a 105 mm round pointing right (+x): brass case, dark driving band, steel body, pointed nose
+  - {name: case, group: s, mat: case, cone: {a: [-0.5, 0, 0.5], b: [-0.2, 0, 0.5], r1: 0.1, r2: 0.1}}
+  - {name: rim, group: s, mat: case, cone: {a: [-0.52, 0, 0.5], b: [-0.46, 0, 0.5], r1: 0.115, r2: 0.115}}
+  - {name: band, group: s, mat: band, cone: {a: [-0.2, 0, 0.5], b: [-0.08, 0, 0.5], r1: 0.108, r2: 0.108}}
+  - {name: body, group: s, mat: body, cone: {a: [-0.08, 0, 0.5], b: [0.2, 0, 0.5], r1: 0.1, r2: 0.1}}
+  - {name: nose, group: s, mat: body, cone: {a: [0.2, 0, 0.5], b: [0.55, 0, 0.5], r1: 0.1, r2: 0.02}}

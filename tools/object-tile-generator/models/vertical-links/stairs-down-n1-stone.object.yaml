@@ -1,0 +1,48 @@
+# The 1-cell floor stair down north in stone (`stairs_down_n1`, crypt / catacomb), `stairs-down-n1`'s
+# Look B "deep well" at half length: open to the south (the top step flush with the floor),
+# `stone_dark` curbs W / E / N, a low dressed limestone parapet on the W / E curbs over the near half
+# (the far end stays open to the dark); three worn limestone treads stepping down north, the far inner
+# wall lit at its lip.
+name: stairs-down-n1-stone
+description: A short stair well in a crypt floor, worn limestone steps going down north into the dark.
+cells: [1, 1]
+foot: [8, 15]
+box: null
+shadow: null
+seed: 1
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.4, threshold: 0.3}}
+materials:
+  curb:  {ramp: stone_dark, bands: [-0.3, 0.2, 0.7]}
+  wall:  {ramp: crypt-limestone, bands: [-0.3, 0.2, 0.7]}
+  dark:  {ramp: oil_slick, bands: [9, 9, 9]}
+  lip:   {ramp: crypt-limestone, bands: [-9, -9, 9], priority: 2}
+  n0:    {ramp: crypt-limestone, bands: [-9, -9, -9], priority: 3}
+  n1:    {ramp: crypt-limestone, bands: [-9, -9, 9], priority: 3}
+  n3:    {ramp: stone_dark, bands: [-9, -9, 9], priority: 3}
+  t0:    {ramp: crypt-limestone, bands: [-9, 9, 9], priority: 2}
+  t1:    {ramp: stone_dark, bands: [-9, -9, 9], priority: 2}
+  t3:    {ramp: stone_dark, bands: [9, 9, 9], priority: 2}
+  wr0:   {ramp: crypt-limestone, bands: [-9, -9, 9], priority: 3}
+  wr1:   {ramp: crypt-limestone, bands: [-9, 9, 9], priority: 3}
+groups:
+  well: {k: 0.0}
+  steps: {k: 0.0, join: 0.0}
+  wall: {k: 0.0, join: 0.0}
+parts:
+  - {group: well, mat: curb, box: {c: [-0.37, 0.65, 0.04], half: [0.07, 0.59, 0.04], radius: 0.01}}
+  - {group: well, mat: curb, box: {c: [0.37, 0.65, 0.04], half: [0.07, 0.59, 0.04], radius: 0.01}}
+  - {group: well, mat: curb, box: {c: [0, 1.17, 0.04], half: [0.44, 0.07, 0.04], radius: 0.01}}
+  - {group: well, mat: dark, box: {c: [0, 0.58, 0.004], half: [0.3, 0.52, 0.004]}}
+  # far inner wall: a lit lip under the north curb, then black
+  - {group: steps, mat: lip, box: {c: [0, 1.065, 0.012], half: [0.3, 0.035, 0.004]}}
+  # three treads, butted, each shallower + darker, a pale nosing on every south edge, the top two's
+  # dipped a tone in the middle where feet wore them
+  - {group: steps, mat: t0, box: {c: [0, 0.21, 0.01], half: [0.30, 0.15, 0.006]}}
+  - {group: steps, mat: n0, box: {c: [0, 0.09, 0.016], half: [0.30, 0.03, 0.004]}, regions: [{where: "abs(x) < 0.1", mat: wr0}]}
+  - {group: steps, mat: t1, box: {c: [0, 0.47, 0.01], half: [0.29, 0.11, 0.006]}}
+  - {group: steps, mat: n1, box: {c: [0, 0.39, 0.016], half: [0.29, 0.03, 0.004]}, regions: [{where: "abs(x) < 0.1", mat: wr1}]}
+  - {group: steps, mat: t3, box: {c: [0, 0.65, 0.01], half: [0.28, 0.07, 0.006]}}
+  - {group: steps, mat: n3, box: {c: [0, 0.61, 0.016], half: [0.28, 0.03, 0.004]}}
+  # low dressed limestone parapet on the W / E curbs over the near half
+  - {group: wall, mat: wall, box: {c: [-0.37, 0.41, 0.14], half: [0.05, 0.34, 0.06], radius: 0.01}}
+  - {group: wall, mat: wall, box: {c: [0.37, 0.41, 0.14], half: [0.05, 0.34, 0.06], radius: 0.01}}

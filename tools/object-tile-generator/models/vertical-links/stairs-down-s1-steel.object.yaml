@@ -1,0 +1,52 @@
+# The 1-cell bunker floor stair down south (`stairs_down_s1`, `steel` style), `stairs-down-s1`'s shape,
+# sinking toward the camera: open to the north (the top step flush with the floor, its striped lip),
+# riveted olive curbs W / E / S, a low hazard-yellow pipe rail round the near half (W / S / E). Three
+# diamond-plate treads step down south, darker each time, a yellow nosing and a dark riser at each drop,
+# and the deep end vanishes into black under the near lip.
+name: stairs-down-s1-steel
+description: A short railed steel stair well in the floor, diamond-plate treads stepping down south into the dark.
+cells: [1, 1]
+foot: [8, 15]
+box: null
+shadow: null
+seed: 1
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.4, threshold: 0.3}}
+materials:
+  curb:   {ramp: shipping-container-olive, bands: [-0.3, 0.2, 0.7]}
+  rivet:  {ramp: payphone-steel, bands: [-9, -9, 9], priority: 2}
+  rail:   {ramp: fire-hydrant-yellow, bands: [-0.3, 0.2, 0.7]}
+  dark:   {ramp: oil_slick, bands: [9, 9, 9]}
+  t0:     {ramp: payphone-steel, bands: [-9, -9, 9], priority: 2}
+  d0:     {ramp: payphone-steel, bands: [-9, -9, -9], priority: 2}
+  t1:     {ramp: payphone-steel, bands: [-9, 9, 9], priority: 2}
+  d1:     {ramp: payphone-steel, bands: [-9, -9, 9], priority: 2}
+  t3:     {ramp: oil_slick, bands: [-9, -9, 9], priority: 2}
+  sy:     {ramp: fire-hydrant-yellow, bands: [-9, -9, -9], priority: 3}
+  sk:     {ramp: oil_slick, bands: [-9, 9, 9], priority: 3}
+  n1:     {ramp: fire-hydrant-yellow, bands: [-9, -9, 9], priority: 3}
+  r0:     {ramp: shipping-container-olive, bands: [9, 9, 9], priority: 3}
+  r1:     {ramp: oil_slick, bands: [-9, 9, 9], priority: 3}
+groups:
+  well: {k: 0.0}
+  steps: {k: 0.0, join: 0.0}
+  rail: {k: 0.0, join: 0.0}
+parts:
+  - {group: well, mat: curb, box: {c: [-0.37, 0.62, 0.04], half: [0.07, 0.62, 0.04], radius: 0.01}, regions: [{where: "(z > 0.07) & (np.floor(y * 10) % 3 == 1)", mat: rivet}]}
+  - {group: well, mat: curb, box: {c: [0.37, 0.62, 0.04], half: [0.07, 0.62, 0.04], radius: 0.01}, regions: [{where: "(z > 0.07) & (np.floor(y * 10) % 3 == 1)", mat: rivet}]}
+  - {group: well, mat: curb, box: {c: [0, 0.07, 0.04], half: [0.44, 0.07, 0.04], radius: 0.01}, regions: [{where: "(z > 0.07) & (np.floor(x * 10) % 3 == 1)", mat: rivet}]}
+  - {group: well, mat: dark, box: {c: [0, 0.68, 0.004], half: [0.3, 0.56, 0.004]}}
+  # treads from the top (north) down: diamond plate, the nosing on the south edge, dark riser below it
+  - {group: steps, mat: t0, box: {c: [0, 1.12, 0.01], half: [0.30, 0.12, 0.006]}, regions: [{where: "(np.floor(x * 16) % 3 == 0) & (np.floor(y * 9) % 2 == 0)", mat: d0}]}
+  - {group: steps, mat: sy, box: {c: [0, 1.03, 0.016], half: [0.30, 0.03, 0.004]}, regions: [{where: "np.floor((x + 0.02) * 6.25) % 2 == 1", mat: sk}]}
+  - {group: steps, mat: r0, box: {c: [0, 0.97, 0.016], half: [0.30, 0.03, 0.004]}}
+  - {group: steps, mat: t1, box: {c: [0, 0.84, 0.01], half: [0.29, 0.10, 0.006]}, regions: [{where: "(np.floor(x * 16) % 3 == 0) & (np.floor(y * 9) % 2 == 0)", mat: d1}]}
+  - {group: steps, mat: n1, box: {c: [0, 0.77, 0.016], half: [0.29, 0.03, 0.004]}}
+  - {group: steps, mat: r1, box: {c: [0, 0.71, 0.016], half: [0.29, 0.03, 0.004]}}
+  - {group: steps, mat: t3, box: {c: [0, 0.62, 0.01], half: [0.28, 0.06, 0.006]}}
+  # low pipe rail round the near half: W / S / E, its near run low across the black
+  - {group: rail, mat: rail, cone: {a: [-0.37, 0.07, 0.06], b: [-0.37, 0.07, 0.24], r1: 0.03, r2: 0.03}}
+  - {group: rail, mat: rail, cone: {a: [-0.37, 0.56, 0.06], b: [-0.37, 0.56, 0.24], r1: 0.03, r2: 0.03}}
+  - {group: rail, mat: rail, cone: {a: [0.37, 0.07, 0.06], b: [0.37, 0.07, 0.24], r1: 0.03, r2: 0.03}}
+  - {group: rail, mat: rail, cone: {a: [0.37, 0.56, 0.06], b: [0.37, 0.56, 0.24], r1: 0.03, r2: 0.03}}
+  - {group: rail, mat: rail, cone: {a: [-0.37, 0.07, 0.24], b: [-0.37, 0.56, 0.24], r1: 0.03, r2: 0.03}}
+  - {group: rail, mat: rail, cone: {a: [0.37, 0.07, 0.24], b: [0.37, 0.56, 0.24], r1: 0.03, r2: 0.03}}

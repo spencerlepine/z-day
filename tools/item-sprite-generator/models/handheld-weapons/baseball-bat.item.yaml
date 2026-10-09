@@ -1,0 +1,18 @@
+name: baseball-bat
+render: {inner_lines: selout, depth_jump: 0.1, ao: {strength: 0.5, threshold: 0.35}}
+materials:
+  wood: {ramp: wood}
+  tape: {ramp: signal_red, priority: 2}
+  knob: {ramp: wood, bands: [0.4, 0.7, 0.9]}
+tilt: [38, 0]
+groups:
+  bat: {k: 0.0}
+parts:
+  - name: barrel
+    group: bat
+    mat: wood
+    cone: {a: [-0.62, 0, 0.75], b: [0.62, 0, 0.75], r1: 0.055, r2: 0.14}
+    regions:
+      - {where: "(x < -0.32) & (x > -0.55)", mat: tape}
+  - {name: end, group: bat, mat: wood, ellipsoid: {c: [0.6, 0, 0.75], r: [0.06, 0.14, 0.14]}}
+  - {name: knob, group: bat, mat: knob, ellipsoid: {c: [-0.64, 0, 0.75], r: [0.06, 0.085, 0.085]}}

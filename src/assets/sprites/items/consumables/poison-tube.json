@@ -1,7 +1,15 @@
 {
   "image": "/sprites/items/consumables/poison-tube.png",
-  "size": { "w": 128, "h": 128 },
+  "size": {
+    "w": 24,
+    "h": 24
+  },
   "frames": {
-    "poison-tube": { "x": 0, "y": 0, "w": 128, "h": 128 }
+    "poison-tube": {
+      "x": 0,
+      "y": 0,
+      "w": 24,
+      "h": 24
+    }
   }
 }

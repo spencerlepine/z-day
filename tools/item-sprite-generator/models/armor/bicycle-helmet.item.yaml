@@ -1,0 +1,20 @@
+name: bicycle-helmet
+render: {inner_lines: selout, depth_jump: 0.1, ao: {strength: 0.6, threshold: 0.35}}
+materials:
+  shell: {ramp: signal_blue}
+  vent: {ramp: polymer, priority: 2}
+  visor: {ramp: polymer, priority: 2}
+groups:
+  h: {k: 0.0}
+  v: {k: 0.0, join: 0.0}
+yaw: -20
+parts:
+  # long front-to-back dome; the vents are slots running front to back across the top
+  - name: dome
+    group: h
+    mat: shell
+    ellipsoid: {c: [0, 0.05, 0.0], r: [0.42, 0.62, 0.5]}
+    regions:
+      - {where: "(z > 0.18) & (abs(y - 0.05) < 0.42) & ((abs(abs(x) - 0.13) < 0.045) | (abs(abs(x) - 0.31) < 0.04))", mat: vent}
+  - {name: cut, group: h, mat: shell, op: subtract, box: {c: [0, 0, -0.5], half: [1.5, 1.5, 0.5]}}
+  - {name: visor, group: v, mat: visor, box: {c: [0, -0.6, 0.2], half: [0.3, 0.1, 0.035], radius: 0.02}, rot: [0, 0, -20]}

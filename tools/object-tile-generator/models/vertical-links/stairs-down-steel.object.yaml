@@ -1,51 +1,70 @@
-# The bunker stair well going down (the `stairs_down` link in the `steel` level style), 1x2: a riveted
-# olive steel frame round an opening in the deck, diamond-plate steel treads stepping down northward from
-# the top step on the lower cell (the link's own cell) into the dark on the upper one, each tread a shade
-# darker, a hazard-yellow nosing on the first two, a yellow-and-black striped lip at the south edge and a
-# low steel pipe railing either side. Walked onto, never blocks (`box: null`).
+# The bunker stair well going down (the `stairs_down` link in the `steel` level style, and its floor
+# `stairs_down_n2`), 1x2, Look B "deep well" as `stairs-down`: an opening in the deck, open to the south
+# (the top step flush with the floor, a yellow-and-black striped lip on it), riveted olive steel curbs
+# W / E / N, a hazard-yellow pipe guard rail on posts round W / N / E; the far inner wall lit at its lip
+# and falling into shadow, five diamond-plate steel treads stepping down north (shallower + darker,
+# each with a hazard-yellow nosing). Walked onto, never blocks (`box: null`).
 name: stairs-down-steel
-description: A riveted steel bunker stair well in the floor, hazard-striped nosing, railed, stepping down into the dark.
+description: A railed steel bunker stair well in the floor, diamond-plate treads with hazard nosings stepping down north into the dark.
 cells: [1, 2]
 foot: [8, 31]
 box: null
 shadow: null
 seed: 1
-render: {margin: 1, depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
-
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.4, threshold: 0.3}}
 materials:
-  frame:  {ramp: shipping-container-olive, bands: [-0.3, 0.2, 0.7]}
-  rivet:  {ramp: payphone-steel, bands: [-0.9, -0.5, 0.0], priority: 2}
-  stripe: {ramp: fire-hydrant-yellow, bands: [-0.3, 0.2, 0.7], priority: 3}
-  black:  {ramp: oil_slick, bands: [-0.3, 0.2, 0.9], priority: 3}
-  rail:   {ramp: fire-hydrant-yellow, bands: [-0.3, 0.2, 0.7], priority: 2}
-  shaft:  {ramp: oil_slick, bands: [9, 9, 9]}
-  tread3: {ramp: payphone-steel, bands: [-9, -9, 9]}
-  tread2: {ramp: payphone-steel, bands: [-9, 9, 9]}
-  tread1: {ramp: payphone-steel, bands: [9, 9, 9]}
-  tread0: {ramp: cabin-iron, bands: [9, 9, 9]}
-  nose3:  {ramp: fire-hydrant-yellow, bands: [-9, -9, 9], priority: 2}
-  nose2:  {ramp: fire-hydrant-yellow, bands: [-9, 9, 9], priority: 2}
-
+  curb:   {ramp: shipping-container-olive, bands: [-0.3, 0.2, 0.7]}
+  rivet:  {ramp: payphone-steel, bands: [-9, -9, 9], priority: 2}
+  rail:   {ramp: fire-hydrant-yellow, bands: [-0.3, 0.2, 0.7]}
+  dark:   {ramp: oil_slick, bands: [9, 9, 9]}
+  lip:    {ramp: payphone-steel, bands: [-9, -9, 9], priority: 2}
+  w2:     {ramp: shipping-container-olive, bands: [9, 9, 9], priority: 2}
+  sy:     {ramp: fire-hydrant-yellow, bands: [-9, -9, -9], priority: 3}
+  sk:     {ramp: oil_slick, bands: [-9, 9, 9], priority: 3}
+  n1:     {ramp: fire-hydrant-yellow, bands: [-9, -9, 9], priority: 3}
+  n2:     {ramp: fire-hydrant-yellow, bands: [-9, 9, 9], priority: 3}
+  n3:     {ramp: fire-hydrant-yellow, bands: [9, 9, 9], priority: 3}
+  n4:     {ramp: payphone-steel, bands: [9, 9, 9], priority: 3}
+  t0:     {ramp: payphone-steel, bands: [-9, -9, 9], priority: 2}
+  d0:     {ramp: payphone-steel, bands: [-9, -9, -9], priority: 2}
+  t1:     {ramp: payphone-steel, bands: [-9, 9, 9], priority: 2}
+  d1:     {ramp: payphone-steel, bands: [-9, -9, 9], priority: 2}
+  t2:     {ramp: payphone-steel, bands: [9, 9, 9], priority: 2}
+  d2:     {ramp: payphone-steel, bands: [-9, 9, 9], priority: 2}
+  t3:     {ramp: oil_slick, bands: [-9, -9, 9], priority: 2}
+  t4:     {ramp: oil_slick, bands: [-9, 9, 9], priority: 2}
 groups:
-  frame: {k: 0.0}
-  well: {k: 0.0, join: 0.0}
+  well: {k: 0.0}
+  steps: {k: 0.0, join: 0.0}
   rail: {k: 0.0, join: 0.0}
-
 parts:
-  - group: frame
-    mat: frame
-    box: {c: [0, 1.6, 0.012], half: [0.43, 1.5, 0.012], radius: 0.006}
-    regions:
-      - {where: "(abs(x) > 0.34) & (np.floor(y * 6) % 2 == 0)", mat: rivet}
-      - {where: "(y < 0.2) & (np.floor((x + y) * 8) % 2 == 0)", mat: stripe}
-      - {where: "(y < 0.2) & (np.floor((x + y) * 8) % 2 == 1)", mat: black}
-  - {group: well, mat: shaft, box: {c: [0, 1.66, 0.026], half: [0.3, 1.32, 0.003]}}
-  - {group: well, mat: tread3, box: {c: [0, 0.46, 0.03], half: [0.3, 0.15, 0.004]}}
-  - {group: well, mat: nose3, box: {c: [0, 0.33, 0.036], half: [0.3, 0.03, 0.003]}}
-  - {group: well, mat: tread2, box: {c: [0, 0.94, 0.03], half: [0.3, 0.15, 0.004]}}
-  - {group: well, mat: nose2, box: {c: [0, 0.81, 0.036], half: [0.3, 0.03, 0.003]}}
-  - {group: well, mat: tread1, box: {c: [0, 1.42, 0.03], half: [0.3, 0.15, 0.004]}}
-  - {group: well, mat: tread0, box: {c: [0, 1.9, 0.03], half: [0.3, 0.15, 0.004]}}
-  # a low steel pipe rail along each side of the well, on stub posts
-  - {group: rail, mat: rail, box: {c: [-0.38, 1.7, 0.09], half: [0.035, 1.3, 0.03]}}
-  - {group: rail, mat: rail, box: {c: [0.38, 1.7, 0.09], half: [0.035, 1.3, 0.03]}}
+  # riveted olive curbs W / E / N
+  - {group: well, mat: curb, box: {c: [-0.37, 1.33, 0.04], half: [0.07, 1.27, 0.04], radius: 0.01}, regions: [{where: "(z > 0.07) & (np.floor(y * 10) % 3 == 1)", mat: rivet}]}
+  - {group: well, mat: curb, box: {c: [0.37, 1.33, 0.04], half: [0.07, 1.27, 0.04], radius: 0.01}, regions: [{where: "(z > 0.07) & (np.floor(y * 10) % 3 == 1)", mat: rivet}]}
+  - {group: well, mat: curb, box: {c: [0, 2.54, 0.04], half: [0.44, 0.07, 0.04], radius: 0.01}, regions: [{where: "(z > 0.07) & (np.floor(x * 10) % 3 == 1)", mat: rivet}]}
+  - {group: well, mat: dark, box: {c: [0, 1.28, 0.004], half: [0.3, 1.2, 0.004]}}
+  # far inner wall, lit at its lip under the north curb
+  - {group: steps, mat: lip, box: {c: [0, 2.43, 0.012], half: [0.3, 0.06, 0.004]}}
+  - {group: steps, mat: w2, box: {c: [0, 2.31, 0.012], half: [0.3, 0.06, 0.004]}}
+  # diamond-plate treads, butted, each shallower + darker; the top step's south edge is the striped
+  # lip, the others carry a hazard-yellow nosing
+  - {group: steps, mat: t0, box: {c: [0, 0.270, 0.01], half: [0.30, 0.210, 0.006]}, regions: [{where: "(np.floor(x * 16) % 3 == 0) & (np.floor(y * 9) % 2 == 0)", mat: d0}]}
+  - {group: steps, mat: sy, box: {c: [0, 0.120, 0.016], half: [0.30, 0.06, 0.004]}, regions: [{where: "np.floor((x + 0.02) * 6.25) % 2 == 1", mat: sk}]}
+  - {group: steps, mat: t1, box: {c: [0, 0.650, 0.01], half: [0.29, 0.170, 0.006]}, regions: [{where: "(np.floor(x * 16) % 3 == 0) & (np.floor(y * 9) % 2 == 0)", mat: d1}]}
+  - {group: steps, mat: n1, box: {c: [0, 0.540, 0.016], half: [0.29, 0.06, 0.004]}}
+  - {group: steps, mat: t2, box: {c: [0, 0.960, 0.01], half: [0.28, 0.140, 0.006]}, regions: [{where: "(np.floor(x * 16) % 3 == 0) & (np.floor(y * 9) % 2 == 0)", mat: d2}]}
+  - {group: steps, mat: n2, box: {c: [0, 0.880, 0.016], half: [0.28, 0.06, 0.004]}}
+  - {group: steps, mat: t3, box: {c: [0, 1.220, 0.01], half: [0.27, 0.120, 0.006]}}
+  - {group: steps, mat: n3, box: {c: [0, 1.160, 0.016], half: [0.27, 0.06, 0.004]}}
+  - {group: steps, mat: t4, box: {c: [0, 1.440, 0.01], half: [0.26, 0.100, 0.006]}}
+  - {group: steps, mat: n4, box: {c: [0, 1.400, 0.016], half: [0.26, 0.06, 0.004]}}
+  # yellow pipe guard rail: posts at the corners and midway, one top rail round W / N / E
+  - {group: rail, mat: rail, cone: {a: [-0.37, 0.12, 0.06], b: [-0.37, 0.12, 0.46], r1: 0.03, r2: 0.03}}
+  - {group: rail, mat: rail, cone: {a: [-0.37, 1.33, 0.06], b: [-0.37, 1.33, 0.46], r1: 0.03, r2: 0.03}}
+  - {group: rail, mat: rail, cone: {a: [-0.37, 2.54, 0.06], b: [-0.37, 2.54, 0.46], r1: 0.03, r2: 0.03}}
+  - {group: rail, mat: rail, cone: {a: [0.37, 0.12, 0.06], b: [0.37, 0.12, 0.46], r1: 0.03, r2: 0.03}}
+  - {group: rail, mat: rail, cone: {a: [0.37, 1.33, 0.06], b: [0.37, 1.33, 0.46], r1: 0.03, r2: 0.03}}
+  - {group: rail, mat: rail, cone: {a: [0.37, 2.54, 0.06], b: [0.37, 2.54, 0.46], r1: 0.03, r2: 0.03}}
+  - {group: rail, mat: rail, cone: {a: [-0.37, 0.12, 0.46], b: [-0.37, 2.54, 0.46], r1: 0.03, r2: 0.03}}
+  - {group: rail, mat: rail, cone: {a: [0.37, 0.12, 0.46], b: [0.37, 2.54, 0.46], r1: 0.03, r2: 0.03}}
+  - {group: rail, mat: rail, cone: {a: [-0.37, 2.54, 0.46], b: [0.37, 2.54, 0.46], r1: 0.03, r2: 0.03}}

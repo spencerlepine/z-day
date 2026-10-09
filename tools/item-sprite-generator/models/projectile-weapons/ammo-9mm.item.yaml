@@ -1,0 +1,24 @@
+name: ammo-9mm
+render: {inner_lines: selout, depth_jump: 0.1, ao: {strength: 0.5, threshold: 0.35}}
+materials:
+  box: {ramp: cardboard}
+  tip: {ramp: brass, priority: 2}
+  label: {ramp: paper, priority: 2}
+groups:
+  box: {k: 0.0}
+  r1: {k: 0.0, join: 0.0}
+  r2: {k: 0.0, join: 0.0}
+  r3: {k: 0.0, join: 0.0}
+  r4: {k: 0.0, join: 0.0}
+parts:
+  - name: box
+    group: box
+    mat: box
+    box: {c: [0, 0, 0.2], half: [0.46, 0.27, 0.2], radius: 0.03}
+    regions:
+      - {where: "(y < -0.2) & (z > 0.1) & (z < 0.32) & (abs(x) < 0.3)", mat: label}
+  - {name: cut, group: box, mat: box, op: subtract, box: {c: [0, 0, 0.5], half: [0.4, 0.2, 0.15]}}
+  - {name: r1, group: r1, mat: tip, cone: {a: [-0.3, -0.05, 0.1], b: [-0.3, -0.05, 0.7], r1: 0.1}}
+  - {name: r2, group: r2, mat: tip, cone: {a: [-0.1, 0.08, 0.1], b: [-0.1, 0.08, 0.76], r1: 0.1}}
+  - {name: r3, group: r3, mat: tip, cone: {a: [0.1, -0.05, 0.1], b: [0.1, -0.05, 0.7], r1: 0.1}}
+  - {name: r4, group: r4, mat: tip, cone: {a: [0.3, 0.08, 0.1], b: [0.3, 0.08, 0.76], r1: 0.1}}

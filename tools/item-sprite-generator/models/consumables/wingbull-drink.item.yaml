@@ -1,0 +1,19 @@
+name: wingbull-drink
+render: {inner_lines: selout, depth_jump: 0.12, ao: {strength: 0.6, threshold: 0.35}}
+materials:
+  can: {ramp: signal_blue}
+  top: {ramp: steel}
+  wing: {ramp: caution_yellow, priority: 2}
+  lid: {ramp: steel, bands: [-0.9, -0.5, -0.2, 0.3]}
+groups:
+  can: {k: 0.0}
+parts:
+  - name: body
+    group: can
+    mat: can
+    cone: {a: [0, 0, -0.3], b: [0, 0, 1.3], r1: 0.28}
+    regions:
+      - {where: "(z > 0.45) & (z < 0.85)", mat: top}
+      - {where: "(z > 0.5) & (z < 0.8) & (y < -0.05) & (abs(x) < 0.12)", mat: wing}
+      - {where: "z > 1.18", mat: lid}
+  - {name: cut-top, group: can, mat: can, op: subtract, box: {c: [0, 0, 1.81], half: [0.5, 0.5, 0.5]}}

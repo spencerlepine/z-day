@@ -1,0 +1,27 @@
+name: motorcycle-helmet
+render: {inner_lines: selout, depth_jump: 0.1, ao: {strength: 0.6, threshold: 0.35}}
+materials:
+  shell: {ramp: signal_red}
+  visor: {ramp: polymer, priority: 2}
+  glint: {ramp: plastic_white, priority: 3}
+  chin: {ramp: gunmetal, priority: 3}
+groups:
+  h: {k: 0.04}
+  v: {k: 0.0, join: 0.0}
+yaw: -35
+parts:
+  - name: dome
+    group: h
+    mat: shell
+    ellipsoid: {c: [-0.05, 0, 0.45], r: [0.52, 0.42, 0.45]}
+    regions:
+      - {where: "(z > 0.74) & (x < 0.1) & (x > -0.2) & (abs(y) < 0.1)", mat: glint}
+  - {name: jaw, group: h, mat: shell, box: {c: [0.28, 0, 0.18], half: [0.3, 0.34, 0.16], radius: 0.1}}
+  - {name: tail, group: h, mat: shell, ellipsoid: {c: [-0.5, 0, 0.3], r: [0.14, 0.3, 0.14]}}
+  - {name: vent, group: h, mat: chin, ellipsoid: {c: [0.56, 0, 0.14], r: [0.1, 0.2, 0.1]}}
+  - name: visor
+    group: v
+    mat: visor
+    ellipsoid: {c: [0.3, 0, 0.5], r: [0.3, 0.4, 0.18]}
+    regions:
+      - {where: "(z > 0.58) & (x > 0.2) & (x < 0.4) & (y < -0.2)", mat: glint}

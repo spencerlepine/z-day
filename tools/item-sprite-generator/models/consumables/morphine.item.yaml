@@ -1,0 +1,20 @@
+name: morphine
+render: {inner_lines: selout, depth_jump: 0.1, ao: {strength: 0.6, threshold: 0.35}}
+materials:
+  glass: {ramp: plastic_white}
+  band: {ramp: signal_blue, priority: 2}
+  label: {ramp: paper, priority: 3}
+  mark: {ramp: polymer, priority: 4}
+groups:
+  a: {k: 0.0}
+parts:
+  - name: body
+    group: a
+    mat: glass
+    cone: {a: [0, 0, 0.2], b: [0, 0, 0.75], r1: 0.3}
+    regions:
+      - {where: "(z > 0.2) & (z < 0.6) & (y < -0.1) & (abs(x) < 0.2)", mat: label}
+      - {where: "(y < -0.2) & (((abs(x) < 0.035) & (abs(z - 0.4) < 0.12)) | ((abs(z - 0.4) < 0.035) & (abs(x) < 0.12)))", mat: mark}
+      - {where: "(z > 0.62) & (z < 0.9)", mat: band}
+  - {name: shoulder, group: a, mat: glass, cone: {a: [0, 0, 0.7], b: [0, 0, 1.0], r1: 0.27, r2: 0.13}, regions: [{where: "z > 0.62", mat: band}]}
+  - {name: neck, group: a, mat: glass, cone: {a: [0, 0, 1.0], b: [0, 0, 1.3], r1: 0.13, r2: 0.09}}

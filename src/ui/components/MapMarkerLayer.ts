@@ -26,6 +26,7 @@ import type { DogSystem } from '../../systems/actors/DogSystem';
 import type { EnemySystem } from '../../systems/actors/EnemySystem';
 import type { InteractableSystem } from '../../systems/gameplay/InteractableSystem';
 import { clampToViewportEdge, type ViewportPoint } from './ViewportEdge';
+import { uiScale } from '../styles/SharedStyles';
 
 /** Indoor rooms are the `*_room` maps; a door into one is never marked, only one that leads to an overworld map. */
 function leadsOutdoors(door: TransitionZone): boolean {
@@ -46,8 +47,13 @@ const MARKER_ICONS: Record<MarkerKind, string> = {
 	[MarkerKind.TAMED_DOG]: 'map-marker-dog',
 };
 
-/** Marker icons are 9×9 art drawn at 2×, integer-scaled so the pixels stay crisp. */
-const MARKER_ICON_PX = 18;
+/** Marker icons are 9×9 art, drawn at an integer multiple so the pixels stay crisp. */
+const MARKER_ART_PX = 9;
+
+/** Twice the UI scale, rounded to a whole multiple (2× at the 1× reference) so it grows with the screen. */
+function markerIconPx(): number {
+	return MARKER_ART_PX * Math.max(2, Math.round(uiScale() * 2));
+}
 
 /** How an off-screen marker sits on the viewport's edge. */
 export enum MarkerEdge {
@@ -234,6 +240,12 @@ export class MapMarkerLayer {
 	}
 
 	private placeOne(m: Marker, project: MarkerProjection, w: number, h: number) {
+		const sizePx = markerIconPx();
+		if (sizePx !== m.sizePx) {
+			m.sizePx = sizePx;
+			m.el.style.width = m.el.style.height = `${sizePx}px`;
+			m.transform = '';
+		}
 		const o = project(m.worldX, m.worldY);
 		const inset = this.edge === MarkerEdge.INSIDE ? m.sizePx : 0;
 		const p = clampToViewportEdge(o.x, o.y, w - inset, h - inset);
@@ -256,7 +268,7 @@ export class MapMarkerLayer {
 	}
 
 	private createMarker(kind: MarkerKind): Marker {
-		const sizePx = MARKER_ICON_PX;
+		const sizePx = markerIconPx();
 		const el = document.createElement('div');
 		el.style.cssText = `position:absolute;left:0;top:0;width:${sizePx}px;height:${sizePx}px;display:none;`;
 		// spriteIconHtml fills the element and sets nearest-neighbour scaling inline.

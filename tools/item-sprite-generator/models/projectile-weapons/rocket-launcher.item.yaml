@@ -1,0 +1,19 @@
+name: rocket-launcher
+render: {inner_lines: selout, depth_jump: 0.08, ao: {strength: 0.5, threshold: 0.35}}
+materials:
+  tube: {ramp: olive_drab}
+  metal: {ramp: gunmetal}
+  steel: {ramp: steel}
+  tip: {ramp: signal_red, priority: 2}
+tilt: [38, 0]
+lift: 1
+groups:
+  gun: {k: 0.0}
+parts:
+  - {name: tube, group: gun, mat: tube, cone: {a: [-0.7, 0, 0.8], b: [0.6, 0, 0.8], r1: 0.3, r2: 0.3}}
+  - {name: flare, group: gun, mat: metal, cone: {a: [-0.95, 0, 0.8], b: [-0.65, 0, 0.8], r1: 0.42, r2: 0.3}}
+  - {name: muzzle-ring, group: gun, mat: metal, cone: {a: [0.5, 0, 0.8], b: [0.68, 0, 0.8], r1: 0.34, r2: 0.34}}
+  - {name: warhead, group: gun, mat: tip, ellipsoid: {c: [0.92, 0, 0.8], r: [0.36, 0.24, 0.24]}}
+  - {name: grip, group: gun, mat: metal, box: {c: [-0.05, 0, 0.35], half: [0.07, 0.07, 0.22], radius: 0.02}, rot: [0, 12, 0]}
+  - {name: grip2, group: gun, mat: metal, box: {c: [0.35, 0, 0.42], half: [0.06, 0.06, 0.15], radius: 0.02}}
+  - {name: sight, group: gun, mat: steel, box: {c: [0.1, 0, 1.18], half: [0.14, 0.04, 0.08], radius: 0.01}}

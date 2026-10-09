@@ -1,0 +1,8 @@
+# Floor stair up, facing east, 2 cells (`stairs_up_e2`): `stairs-up-w2` mirrored in 3D (re-rendered, so the
+# light still comes from the upper left): the first step is the west end, the flight climbs EAST.
+name: stairs-up-e2
+description: A wooden flight of five steps climbing east, seen side on, its top step lit warm.
+cells: [2, 1]
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+instances:
+  - {include: stairs-up-w2.object.yaml, mirror: true, foot: [16, 15], box: null, shadow: null}

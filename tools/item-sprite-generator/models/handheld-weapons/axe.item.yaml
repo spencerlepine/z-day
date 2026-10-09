@@ -1,0 +1,20 @@
+name: axe
+render: {inner_lines: selout, depth_jump: 0.1, ao: {strength: 0.5, threshold: 0.35}}
+materials:
+  wood: {ramp: wood}
+  head: {ramp: steel}
+  edge: {ramp: steel, bands: [0.4, 0.6, 0.8, 0.9], priority: 2}
+groups:
+  haft: {k: 0.0}
+  head: {k: 0.02, join: 0.0}
+tilt: [40, 0]
+parts:
+  - {name: haft, group: haft, mat: wood, cone: {a: [-0.6, 0, 0.75], b: [0.42, 0, 0.75], r1: 0.055, r2: 0.05}}
+  - name: blade
+    group: head
+    mat: head
+    box: {c: [0.36, 0, 0.66], half: [0.1, 0.04, 0.16], radius: 0.02}
+    regions:
+      - {where: "z < 0.55", mat: edge}
+  - {name: bit, group: head, mat: head, ellipsoid: {c: [0.36, 0, 0.52], r: [0.18, 0.035, 0.1]}, regions: [{where: "z < 0.5", mat: edge}]}
+  - {name: poll, group: head, mat: head, box: {c: [0.36, 0, 0.84], half: [0.08, 0.06, 0.06], radius: 0.02}}

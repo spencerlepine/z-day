@@ -1,0 +1,13 @@
+name: glock
+render: {inner_lines: selout, depth_jump: 0.08, ao: {strength: 0.5, threshold: 0.35}}
+materials:
+  slide: {ramp: gunmetal}
+  frame: {ramp: polymer}
+groups:
+  gun: {k: 0.0}
+parts:
+  - {name: slide, group: gun, mat: slide, box: {c: [0.06, 0, 0.62], half: [0.4, 0.07, 0.08], radius: 0.015}}
+  - {name: frame, group: gun, mat: frame, box: {c: [0.1, 0, 0.5], half: [0.32, 0.06, 0.05], radius: 0.015}}
+  - {name: grip, group: gun, mat: frame, box: {c: [-0.2, 0, 0.3], half: [0.1, 0.065, 0.2], radius: 0.02}, rot: [-14, 0, 0]}
+  - {name: guard, group: gun, mat: frame, box: {c: [0.02, 0, 0.38], half: [0.1, 0.035, 0.07], radius: 0.03}}
+  - {name: guard-hole, group: gun, mat: frame, op: subtract, box: {c: [0.02, 0, 0.395], half: [0.06, 0.2, 0.04], radius: 0.01}}

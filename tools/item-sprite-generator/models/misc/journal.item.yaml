@@ -1,0 +1,21 @@
+name: journal
+render: {inner_lines: selout, depth_jump: 0.1, ao: {strength: 0.5, threshold: 0.35}}
+materials:
+  cover: {ramp: leather}
+  pages: {ramp: paper, priority: 2}
+  strap: {ramp: signal_red, priority: 3}
+  label: {ramp: paper, priority: 3}
+  spine: {ramp: leather, bands: [0.3, 0.6, 0.85]}
+groups:
+  book: {k: 0.0}
+yaw: -28
+parts:
+  - name: cover
+    group: book
+    mat: cover
+    box: {c: [0, 0, 0.45], half: [0.33, 0.1, 0.45], radius: 0.03}
+    regions:
+      - {where: "(y > 0.0) | (x > 0.28)", mat: pages}
+      - {where: "(y < -0.07) & (x < -0.24)", mat: spine}
+      - {where: "(y < -0.07) & (x > 0.14) & (x < 0.22)", mat: strap}
+      - {where: "(y < -0.07) & (abs(x + 0.02) < 0.12) & (z > 0.5) & (z < 0.68)", mat: label}

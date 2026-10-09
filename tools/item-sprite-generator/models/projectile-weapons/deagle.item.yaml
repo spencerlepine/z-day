@@ -1,0 +1,18 @@
+name: deagle
+render: {inner_lines: selout, depth_jump: 0.08, ao: {strength: 0.5, threshold: 0.35}}
+materials:
+  slide: {ramp: gunmetal}
+  barrel: {ramp: steel}
+  frame: {ramp: polymer}
+  accent: {ramp: brass}
+groups:
+  gun: {k: 0.0}
+parts:
+  - {name: slide, group: gun, mat: slide, box: {c: [0.0, 0, 0.66], half: [0.4, 0.09, 0.13], radius: 0.02}}
+  - {name: rib, group: gun, mat: barrel, box: {c: [0.1, 0, 0.8], half: [0.48, 0.04, 0.03], radius: 0.01}}
+  - {name: muzzle, group: gun, mat: barrel, box: {c: [0.5, 0, 0.64], half: [0.1, 0.06, 0.1], radius: 0.015}}
+  - {name: frame, group: gun, mat: frame, box: {c: [0.05, 0, 0.47], half: [0.4, 0.08, 0.07], radius: 0.02}}
+  - {name: grip, group: gun, mat: frame, box: {c: [-0.28, 0, 0.27], half: [0.13, 0.08, 0.24], radius: 0.02}, rot: [-12, 0, 0]}
+  - {name: gold, group: gun, mat: accent, box: {c: [-0.28, 0, 0.27], half: [0.05, 0.085, 0.16], radius: 0.01}, rot: [-12, 0, 0]}
+  - {name: guard, group: gun, mat: frame, box: {c: [0.0, 0, 0.35], half: [0.13, 0.04, 0.09], radius: 0.03}}
+  - {name: guard-hole, group: gun, mat: frame, op: subtract, box: {c: [0.0, 0, 0.365], half: [0.08, 0.2, 0.05], radius: 0.01}}

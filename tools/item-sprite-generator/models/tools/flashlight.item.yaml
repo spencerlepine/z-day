@@ -1,0 +1,21 @@
+name: flashlight
+render: {inner_lines: selout, depth_jump: 0.1, ao: {strength: 0.5, threshold: 0.35}}
+materials:
+  body: {ramp: gunmetal}
+  head: {ramp: steel, priority: 2}
+  lens: {ramp: caution_yellow, priority: 3}
+  grip: {ramp: gunmetal, bands: [0.2, 0.5, 0.8, 0.95], priority: 2}
+groups:
+  tube: {k: 0.02}
+  lens: {k: 0.0, join: 0.0}
+tilt: [38, 0]
+yaw: -25
+parts:
+  - name: tube
+    group: tube
+    mat: body
+    cone: {a: [-0.5, 0, 0.75], b: [0.15, 0, 0.75], r1: 0.1}
+    regions:
+      - {where: "(x > -0.3) & (x < -0.12) & (np.sin(x * 70) > 0.0)", mat: grip}
+  - {name: head, group: tube, mat: head, cone: {a: [0.1, 0, 0.75], b: [0.5, 0, 0.75], r1: 0.1, r2: 0.2}}
+  - {name: lens, group: lens, mat: lens, cone: {a: [0.48, 0, 0.75], b: [0.54, 0, 0.75], r1: 0.17}}

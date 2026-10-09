@@ -1,0 +1,19 @@
+name: hard-hat
+render: {inner_lines: selout, depth_jump: 0.1, ao: {strength: 0.6, threshold: 0.35}}
+materials:
+  shell: {ramp: caution_yellow}
+  rib: {ramp: caution_yellow, bands: [-0.1, 0.3, 0.7], priority: 2}
+  band: {ramp: polymer, priority: 2}
+groups:
+  h: {k: 0.0}
+  brim: {k: 0.0, join: 0.0}
+parts:
+  - name: dome
+    group: h
+    mat: shell
+    ellipsoid: {c: [0, 0, 0.1], r: [0.42, 0.46, 0.55]}
+    regions:
+      - {where: "(abs(x) < 0.07) & (z > 0.3)", mat: rib}
+      - {where: "(z < 0.2) & (z > 0.1) & (y < -0.1)", mat: band}
+  - {name: cut, group: h, mat: shell, op: subtract, box: {c: [0, 0, -0.5], half: [1, 1, 0.5]}}
+  - {name: brim, group: brim, mat: shell, ellipsoid: {c: [0, -0.1, 0.06], r: [0.6, 0.68, 0.07]}}

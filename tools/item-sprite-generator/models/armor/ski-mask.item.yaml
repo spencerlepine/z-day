@@ -1,0 +1,23 @@
+name: ski-mask
+render: {inner_lines: selout, depth_jump: 0.1, ao: {strength: 0.6, threshold: 0.35}}
+materials:
+  knit: {ramp: gunmetal}
+  rib: {ramp: gunmetal, bands: [0.5, 0.75, 0.92, 0.98], priority: 1}
+  frame: {ramp: polymer, priority: 2}
+  eyes: {ramp: paper, priority: 3}
+  trim: {ramp: signal_red, priority: 2}
+groups:
+  h: {k: 0.03}
+parts:
+  - name: head
+    group: h
+    mat: knit
+    ellipsoid: {c: [0, 0, 0.62], r: [0.4, 0.34, 0.62]}
+    regions:
+      - {where: "np.sin(x * 36) > 0.3", mat: rib}
+      - {where: "(y < -0.05) & (z > 0.6) & (z < 0.86) & (abs(x) < 0.32)", mat: frame}
+      - {where: "(y < -0.05) & (z > 0.66) & (z < 0.8) & (abs(x) < 0.26)", mat: eyes}
+      - {where: "(y < -0.05) & (z > 0.26) & (z < 0.48) & (abs(x) < 0.16)", mat: frame}
+      - {where: "(y < -0.05) & (z > 0.3) & (z < 0.44) & (abs(x) < 0.1)", mat: eyes}
+      - {where: "z < 0.18", mat: trim}
+  - {name: cut, group: h, mat: knit, op: subtract, box: {c: [0, 0, -0.5], half: [1, 1, 0.5]}}

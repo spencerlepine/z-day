@@ -1,0 +1,36 @@
+name: wooden-planks
+render: {inner_lines: selout, depth_jump: 0.1, ao: {strength: 0.5, threshold: 0.35}}
+materials:
+  wood: {ramp: wood}
+  grain: {ramp: wood, bands: [0.3, 0.6, 0.85], priority: 2}
+  end: {ramp: wood, bands: [0.5, 0.8, 0.95], priority: 2}
+  strap: {ramp: steel, priority: 3}
+groups:
+  p1: {k: 0.0}
+  p2: {k: 0.0, join: 0.0}
+  p3: {k: 0.0, join: 0.0}
+  st: {k: 0.0, join: 0.0}
+tilt: [36, 0]
+parts:
+  - name: b1
+    group: p1
+    mat: wood
+    box: {c: [0.0, -0.15, 0.62], half: [0.62, 0.14, 0.09], radius: 0.015}
+    regions:
+      - {where: "x > 0.54", mat: end}
+      - {where: "(abs(y + 0.15) < 0.02) | (abs(y + 0.07) < 0.012)", mat: grain}
+  - name: b2
+    group: p2
+    mat: wood
+    box: {c: [-0.1, 0.15, 0.62], half: [0.6, 0.14, 0.09], radius: 0.015}
+    regions:
+      - {where: "x > 0.44", mat: end}
+      - {where: "(abs(y - 0.15) < 0.02) | (abs(y - 0.23) < 0.012)", mat: grain}
+  - name: b3
+    group: p3
+    mat: wood
+    box: {c: [0.1, 0.0, 0.8], half: [0.58, 0.14, 0.09], radius: 0.015}
+    regions:
+      - {where: "x > 0.5", mat: end}
+      - {where: "(abs(y) < 0.02) | (abs(y - 0.08) < 0.012)", mat: grain}
+  - {name: strap, group: st, mat: strap, box: {c: [-0.15, 0.0, 0.72], half: [0.05, 0.31, 0.2], radius: 0.01}}

@@ -1,15 +1,15 @@
 {
   "image": "/sprites/items/armor/headlamp.png",
   "size": {
-    "w": 128,
-    "h": 128
+    "w": 24,
+    "h": 24
   },
   "frames": {
     "headlamp": {
       "x": 0,
       "y": 0,
-      "w": 128,
-      "h": 128
+      "w": 24,
+      "h": 24
     }
   }
 }

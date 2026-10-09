@@ -1,0 +1,23 @@
+name: leather-jacket
+render: {inner_lines: selout, depth_jump: 0.1, ao: {strength: 0.6, threshold: 0.35}}
+materials:
+  hide: {ramp: leather}
+  collar: {ramp: leather, bands: [0.2, 0.5, 0.85], priority: 2}
+  zip: {ramp: steel, priority: 3}
+groups:
+  t: {k: 0.05}
+  a: {k: 0.0, join: 0.0}
+parts:
+  - name: torso
+    group: t
+    mat: hide
+    box: {c: [0, 0, 0.55], half: [0.32, 0.16, 0.5], radius: 0.08}
+    regions:
+      - {where: "(y < -0.1) & (abs(x) < 0.05) & (z > 0.1)", mat: zip}
+      - {where: "(y < -0.1) & (abs(x - 0.17) < 0.07) & (abs(z - 0.28) < 0.015)", mat: zip}
+  - {name: lapel-l, group: a, mat: collar, box: {c: [-0.14, -0.16, 0.92], half: [0.12, 0.04, 0.14], radius: 0.02}, rot: [0, 0, 25]}
+  - {name: lapel-r, group: a, mat: collar, box: {c: [0.14, -0.16, 0.92], half: [0.12, 0.04, 0.14], radius: 0.02}, rot: [0, 0, -25]}
+  - {name: sleeve-l, group: a, mat: hide, cone: {a: [-0.34, 0, 0.9], b: [-0.78, 0, 0.3], r1: 0.14, r2: 0.12}}
+  - {name: sleeve-r, group: a, mat: hide, cone: {a: [0.34, 0, 0.9], b: [0.78, 0, 0.3], r1: 0.14, r2: 0.12}}
+  - {name: cuff-l, group: a, mat: collar, cone: {a: [-0.74, 0, 0.34], b: [-0.8, 0, 0.26], r1: 0.13}}
+  - {name: cuff-r, group: a, mat: collar, cone: {a: [0.74, 0, 0.34], b: [0.8, 0, 0.26], r1: 0.13}}

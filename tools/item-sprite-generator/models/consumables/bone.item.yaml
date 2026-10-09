@@ -1,0 +1,16 @@
+name: bone
+render: {inner_lines: selout, depth_jump: 0.12, ao: {strength: 0.6, threshold: 0.35}}
+materials:
+  bone: {ramp: paper}
+  meat: {ramp: meat, priority: 2}
+groups:
+  bone: {k: 0.05}
+  scrap: {k: 0.0, join: 0.0}
+tilt: [38, 0]
+parts:
+  - {name: shaft, group: bone, mat: bone, cone: {a: [-0.4, 0, 0.75], b: [0.4, 0, 0.75], r1: 0.1}}
+  - {name: knob-a1, group: bone, mat: bone, ellipsoid: {c: [-0.52, 0, 0.88], r: [0.14, 0.13, 0.14]}}
+  - {name: knob-a2, group: bone, mat: bone, ellipsoid: {c: [-0.52, 0, 0.62], r: [0.14, 0.13, 0.14]}}
+  - {name: knob-b1, group: bone, mat: bone, ellipsoid: {c: [0.52, 0, 0.88], r: [0.14, 0.13, 0.14]}}
+  - {name: knob-b2, group: bone, mat: bone, ellipsoid: {c: [0.52, 0, 0.62], r: [0.14, 0.13, 0.14]}}
+  - {name: scrap, group: scrap, mat: meat, ellipsoid: {c: [0.1, -0.1, 0.72], r: [0.15, 0.08, 0.1]}}

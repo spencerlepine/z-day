@@ -1,0 +1,15 @@
+name: bread
+render: {inner_lines: selout, depth_jump: 0.12, ao: {strength: 0.6, threshold: 0.35}}
+materials:
+  crust: {ramp: crust}
+  score: {ramp: paper, priority: 2}
+  edge: {ramp: crust, bands: [0.5, 0.8, 0.95], priority: 1}
+groups:
+  loaf: {k: 0.0}
+parts:
+  - name: loaf
+    group: loaf
+    mat: crust
+    ellipsoid: {c: [0, 0, 0.18], r: [0.56, 0.24, 0.26]}
+    regions:
+      - {where: "(z > 0.25) & (np.sin((x + y * 0.8) * 20) > 0.35) & (abs(y) < 0.2)", mat: score}

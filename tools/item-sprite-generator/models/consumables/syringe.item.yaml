@@ -1,0 +1,22 @@
+name: syringe
+render: {inner_lines: selout, depth_jump: 0.1, ao: {strength: 0.4, threshold: 0.35}}
+materials:
+  barrel: {ramp: plastic_white}
+  liquid: {ramp: label_orange, priority: 2}
+  metal: {ramp: steel}
+  plunger: {ramp: polymer}
+groups:
+  s: {k: 0.0}
+tilt: [38, 0]
+parts:
+  - name: barrel
+    group: s
+    mat: barrel
+    cone: {a: [-0.2, 0, 0.75], b: [0.3, 0, 0.75], r1: 0.13}
+    regions:
+      - {where: "(x > -0.1) & (x < 0.27)", mat: liquid}
+  - {name: flange, group: s, mat: barrel, box: {c: [-0.22, 0, 0.75], half: [0.05, 0.24, 0.05], radius: 0.01}}
+  - {name: rod, group: s, mat: plunger, cone: {a: [-0.5, 0, 0.75], b: [-0.2, 0, 0.75], r1: 0.04}}
+  - {name: thumb, group: s, mat: plunger, box: {c: [-0.55, 0, 0.75], half: [0.04, 0.2, 0.1], radius: 0.02}}
+  - {name: hub, group: s, mat: metal, cone: {a: [0.3, 0, 0.75], b: [0.4, 0, 0.75], r1: 0.07, r2: 0.04}}
+  - {name: needle, group: s, mat: metal, cone: {a: [0.4, 0, 0.75], b: [0.7, 0, 0.75], r1: 0.03, r2: 0.025}}

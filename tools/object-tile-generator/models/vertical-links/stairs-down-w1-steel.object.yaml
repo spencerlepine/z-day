@@ -1,0 +1,55 @@
+# The 1-cell bunker floor stair down west (`stairs_down_w1`, `steel` style), `stairs-down-w1`'s shape
+# seen from the side: open to the east (the top step flush with the floor, its striped lip), riveted
+# olive curbs N / S / W, a low hazard-yellow pipe rail round N / W. Three diamond-plate treads step down
+# west as vertical bands, narrower + darker, a yellow nosing on each one's west edge; the north inner wall
+# in shadow deepens westward step by step, and the deep west end falls into black.
+# `stairs-down-e1-steel` is its mirror file.
+name: stairs-down-w1-steel
+description: A short railed steel stair well in the floor, diamond-plate treads stepping down west into the dark.
+cells: [1, 1]
+foot: [8, 15]
+box: null
+shadow: null
+seed: 1
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.4, threshold: 0.3}}
+materials:
+  curb:   {ramp: shipping-container-olive, bands: [-0.3, 0.2, 0.7]}
+  rivet:  {ramp: payphone-steel, bands: [-9, -9, 9], priority: 2}
+  rail:   {ramp: fire-hydrant-yellow, bands: [-0.3, 0.2, 0.7]}
+  dark:   {ramp: oil_slick, bands: [9, 9, 9]}
+  wd:     {ramp: oil_slick, bands: [9, 9, 9], priority: 4}
+  sy:     {ramp: fire-hydrant-yellow, bands: [-9, -9, -9], priority: 3}
+  sk:     {ramp: oil_slick, bands: [-9, 9, 9], priority: 3}
+  n1:     {ramp: fire-hydrant-yellow, bands: [-9, -9, 9], priority: 3}
+  n3:     {ramp: fire-hydrant-yellow, bands: [9, 9, 9], priority: 3}
+  t0:     {ramp: payphone-steel, bands: [-9, -9, 9], priority: 2}
+  d0:     {ramp: payphone-steel, bands: [-9, -9, -9], priority: 2}
+  t1:     {ramp: payphone-steel, bands: [-9, 9, 9], priority: 2}
+  d1:     {ramp: payphone-steel, bands: [-9, -9, 9], priority: 2}
+  t3:     {ramp: oil_slick, bands: [-9, -9, 9], priority: 2}
+groups:
+  well: {k: 0.0}
+  steps: {k: 0.0, join: 0.0}
+  wall: {k: 0.0, join: 0.0}
+  rail: {k: 0.0, join: 0.0}
+parts:
+  - {group: well, mat: curb, box: {c: [0.02, 0.07, 0.04], half: [0.44, 0.07, 0.04], radius: 0.01}, regions: [{where: "(z > 0.07) & (np.floor(x * 10) % 3 == 1)", mat: rivet}]}
+  - {group: well, mat: curb, box: {c: [0.02, 0.97, 0.04], half: [0.44, 0.07, 0.04], radius: 0.01}, regions: [{where: "(z > 0.07) & (np.floor(x * 10) % 3 == 1)", mat: rivet}]}
+  - {group: well, mat: curb, box: {c: [-0.38, 0.52, 0.04], half: [0.07, 0.38, 0.04], radius: 0.01}, regions: [{where: "(z > 0.07) & (np.floor(y * 10) % 3 == 1)", mat: rivet}]}
+  - {group: well, mat: dark, box: {c: [0.06, 0.52, 0.004], half: [0.40, 0.38, 0.004]}}
+  # treads from the top (east) down, butted, each narrower + darker; the striped lip, then yellow nosings
+  - {group: steps, mat: t0, box: {c: [0.34, 0.52, 0.01], half: [0.12, 0.38, 0.006]}, regions: [{where: "(np.floor(x * 16) % 3 == 1) & (np.floor(y * 9) % 3 == 1)", mat: d0}]}
+  - {group: steps, mat: sy, box: {c: [0.25, 0.52, 0.016], half: [0.03, 0.38, 0.004]}, regions: [{where: "np.floor(y * 9) % 2 == 1", mat: sk}]}
+  - {group: steps, mat: t1, box: {c: [0.12, 0.52, 0.01], half: [0.10, 0.38, 0.006]}, regions: [{where: "(np.floor(x * 16) % 3 == 1) & (np.floor(y * 9) % 3 == 1)", mat: d1}]}
+  - {group: steps, mat: n1, box: {c: [0.05, 0.52, 0.016], half: [0.03, 0.38, 0.004]}}
+  - {group: steps, mat: t3, box: {c: [-0.06, 0.52, 0.01], half: [0.08, 0.38, 0.006]}}
+  - {group: steps, mat: n3, box: {c: [-0.11, 0.52, 0.016], half: [0.03, 0.38, 0.004]}}
+  # north inner wall under the north curb, in shadow: one px deeper per step down
+  - {group: wall, mat: wd, box: {c: [-0.13, 0.85, 0.022], half: [0.25, 0.05, 0.004]}}
+  - {group: wall, mat: wd, box: {c: [-0.23, 0.75, 0.022], half: [0.15, 0.05, 0.004]}}
+  # low pipe rail round N / W; the near side stays open
+  - {group: rail, mat: rail, cone: {a: [-0.38, 0.07, 0.06], b: [-0.38, 0.07, 0.30], r1: 0.03, r2: 0.03}}
+  - {group: rail, mat: rail, cone: {a: [-0.38, 0.97, 0.06], b: [-0.38, 0.97, 0.30], r1: 0.03, r2: 0.03}}
+  - {group: rail, mat: rail, cone: {a: [0.42, 0.97, 0.06], b: [0.42, 0.97, 0.30], r1: 0.03, r2: 0.03}}
+  - {group: rail, mat: rail, cone: {a: [-0.38, 0.97, 0.30], b: [0.42, 0.97, 0.30], r1: 0.03, r2: 0.03}}
+  - {group: rail, mat: rail, cone: {a: [-0.38, 0.07, 0.30], b: [-0.38, 0.97, 0.30], r1: 0.03, r2: 0.03}}

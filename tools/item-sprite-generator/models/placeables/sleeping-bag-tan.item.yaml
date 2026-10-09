@@ -1,0 +1,17 @@
+name: sleeping-bag-tan
+render: {inner_lines: selout, depth_jump: 0.1, ao: {strength: 0.5, threshold: 0.35}}
+materials:
+  roll: {ramp: khaki}
+  strap: {ramp: steel, priority: 2}
+  end: {ramp: khaki, bands: [0.0, 0.4, 0.8], priority: 2}
+groups:
+  roll: {k: 0.0}
+tilt: [38, 0]
+parts:
+  - name: roll
+    group: roll
+    mat: roll
+    cone: {a: [-0.45, 0, 0.75], b: [0.45, 0, 0.75], r1: 0.3}
+    regions:
+      - {where: "(abs(x + 0.22) < 0.05) | (abs(x - 0.22) < 0.05)", mat: strap}
+      - {where: "x > 0.4", mat: end}

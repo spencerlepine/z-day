@@ -1,0 +1,22 @@
+name: tear-gas
+render: {inner_lines: selout, depth_jump: 0.1, ao: {strength: 0.6, threshold: 0.35}}
+materials:
+  can: {ramp: steel}
+  band: {ramp: caution_yellow, priority: 2}
+  top: {ramp: gunmetal, priority: 2}
+  vent: {ramp: polymer, priority: 3}
+  spoon: {ramp: steel}
+groups:
+  c: {k: 0.0}
+  lever: {k: 0.0, join: 0.0}
+parts:
+  - name: body
+    group: c
+    mat: can
+    cone: {a: [0, 0, -0.3], b: [0, 0, 1.3], r1: 0.27}
+    regions:
+      - {where: "(z > 0.3) & (z < 0.75)", mat: band}
+      - {where: "z > 1.02", mat: top}
+      - {where: "(z > 1.02) & (np.cos(np.arctan2(y, x) * 3) > 0.9) & (x**2 + y**2 > 0.01)", mat: vent}
+  - {name: cut-top, group: c, mat: can, op: subtract, box: {c: [0, 0, 1.45], half: [0.5, 0.5, 0.2]}}
+  - {name: spoon, group: lever, mat: spoon, box: {c: [0.27, 0, 0.95], half: [0.03, 0.06, 0.26], radius: 0.015}}

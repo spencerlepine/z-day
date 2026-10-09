@@ -1,0 +1,17 @@
+name: pipe-wrench
+render: {inner_lines: selout, depth_jump: 0.1, ao: {strength: 0.5, threshold: 0.35}}
+materials:
+  handle: {ramp: steel}
+  head: {ramp: signal_red}
+  teeth: {ramp: steel, priority: 3}
+groups:
+  handle: {k: 0.0}
+  head: {k: 0.02, join: 0.0}
+  cut: {k: 0.0}
+tilt: [38, 0]
+parts:
+  - {name: handle, group: handle, mat: handle, cone: {a: [-0.7, 0, 0.8], b: [0.1, 0, 0.8], r1: 0.085, r2: 0.1}}
+  - {name: body, group: head, mat: head, box: {c: [0.2, 0, 0.8], half: [0.13, 0.07, 0.4], radius: 0.04}}
+  - {name: hook, group: head, mat: head, box: {c: [0.45, 0, 1.1], half: [0.25, 0.07, 0.09], radius: 0.03}}
+  - {name: jaw, group: head, mat: head, box: {c: [0.4, 0, 0.5], half: [0.2, 0.07, 0.08], radius: 0.03}}
+  - {name: nut, group: head, mat: teeth, ellipsoid: {c: [0.28, 0, 0.42], r: [0.11, 0.1, 0.1]}}

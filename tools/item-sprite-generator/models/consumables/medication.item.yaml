@@ -1,0 +1,19 @@
+name: medication
+render: {inner_lines: selout, depth_jump: 0.12, ao: {strength: 0.6, threshold: 0.35}}
+materials:
+  bottle: {ramp: glass_amber}
+  cap: {ramp: plastic_white}
+  label: {ramp: paper, priority: 2}
+  ink: {ramp: polymer, priority: 3}
+groups:
+  b: {k: 0.0}
+  cap: {k: 0.0, join: 0.0}
+parts:
+  - name: body
+    group: b
+    mat: bottle
+    box: {c: [0, 0, 0.35], half: [0.3, 0.3, 0.35], radius: 0.12}
+    regions:
+      - {where: "(z > 0.14) & (z < 0.52) & (y < -0.12) & (abs(x) < 0.2)", mat: label}
+      - {where: "(z > 0.26) & (z < 0.34) & (y < -0.2) & (abs(x) < 0.12)", mat: ink}
+  - {name: cap, group: cap, mat: cap, box: {c: [0, 0, 0.84], half: [0.33, 0.33, 0.14], radius: 0.06}}

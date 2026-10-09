@@ -1,0 +1,21 @@
+name: whiskey
+render: {inner_lines: selout, depth_jump: 0.12, ao: {strength: 0.6, threshold: 0.35}}
+materials:
+  glass: {ramp: glass_amber}
+  label: {ramp: paper, priority: 2}
+  stripe: {ramp: signal_red, priority: 3}
+  cork: {ramp: leather}
+groups:
+  bottle: {k: 0.04}
+  cork: {k: 0.0, join: 0.0}
+parts:
+  - name: body
+    group: bottle
+    mat: glass
+    box: {c: [0, 0, 0.42], half: [0.38, 0.28, 0.42], radius: 0.1}
+    regions:
+      - {where: "(y < -0.15) & (z > 0.22) & (z < 0.65) & (abs(x) < 0.34)", mat: label}
+      - {where: "(y < -0.15) & (z > 0.34) & (z < 0.44) & (abs(x) < 0.34)", mat: stripe}
+  - {name: shoulder, group: bottle, mat: glass, cone: {a: [0, 0, 0.8], b: [0, 0, 1.0], r1: 0.26, r2: 0.14}}
+  - {name: neck, group: bottle, mat: glass, cone: {a: [0, 0, 1.0], b: [0, 0, 1.2], r1: 0.14}}
+  - {name: cork, group: cork, mat: cork, cone: {a: [0, 0, 1.2], b: [0, 0, 1.34], r1: 0.16}}

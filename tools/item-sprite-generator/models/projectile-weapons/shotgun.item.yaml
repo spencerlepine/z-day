@@ -1,0 +1,21 @@
+name: shotgun
+render: {inner_lines: selout, depth_jump: 0.08, ao: {strength: 0.5, threshold: 0.35}}
+materials:
+  metal: {ramp: gunmetal}
+  barrel: {ramp: steel}
+  wood: {ramp: wood}
+  pump: {ramp: wood, bands: [0.4, 0.7, 0.9], priority: 2}
+tilt: [38, 0]
+lift: 1
+groups:
+  gun: {k: 0.0}
+parts:
+  - {name: barrel, group: gun, mat: barrel, cone: {a: [0.0, 0, 0.92], b: [1.45, 0, 0.92], r1: 0.09, r2: 0.09}}
+  - {name: tube, group: gun, mat: metal, cone: {a: [0.0, 0, 0.62], b: [0.85, 0, 0.62], r1: 0.085, r2: 0.085}}
+  - {name: cap, group: gun, mat: barrel, cone: {a: [0.83, 0, 0.62], b: [0.93, 0, 0.62], r1: 0.11, r2: 0.11}}
+  - {name: receiver, group: gun, mat: metal, box: {c: [-0.12, 0, 0.78], half: [0.3, 0.1, 0.2], radius: 0.04}}
+  - {name: pump, group: gun, mat: pump, box: {c: [0.5, 0, 0.62], half: [0.22, 0.13, 0.2], radius: 0.06}}
+  - {name: bead, group: gun, mat: barrel, box: {c: [1.42, 0, 1.04], half: [0.04, 0.04, 0.08], radius: 0.005}}
+  - {name: grip, group: gun, mat: wood, box: {c: [-0.45, 0, 0.46], half: [0.1, 0.09, 0.24], radius: 0.04}, rot: [0, 25, 0]}
+  - {name: stock, group: gun, mat: wood, box: {c: [-0.85, 0, 0.66], half: [0.4, 0.09, 0.22], radius: 0.06}, rot: [0, -14, 0]}
+  - {name: butt, group: gun, mat: metal, box: {c: [-1.25, 0, 0.56], half: [0.04, 0.1, 0.26], radius: 0.015}, rot: [0, -14, 0]}

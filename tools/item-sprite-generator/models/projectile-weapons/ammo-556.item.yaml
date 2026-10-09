@@ -1,0 +1,20 @@
+name: ammo-556
+render: {inner_lines: selout, depth_jump: 0.1, ao: {strength: 0.5, threshold: 0.35}}
+materials:
+  case: {ramp: brass}
+  tip: {ramp: copper, priority: 2}
+  clip: {ramp: steel, priority: 2}
+groups:
+  c0: {k: 0.0}
+  c1: {k: 0.0}
+  c2: {k: 0.0}
+  c3: {k: 0.0}
+  c4: {k: 0.0}
+  clip: {k: 0.0}
+parts:
+  - {name: c0, group: c0, mat: case, cone: {a: [-0.4, 0, 0], b: [-0.4, 0, 1.0], r1: 0.1}, regions: [{where: "z > 0.62", mat: tip}]}
+  - {name: c1, group: c1, mat: case, cone: {a: [-0.2, 0, 0], b: [-0.2, 0, 1.0], r1: 0.1}, regions: [{where: "z > 0.62", mat: tip}]}
+  - {name: c2, group: c2, mat: case, cone: {a: [0, 0, 0], b: [0, 0, 1.0], r1: 0.1}, regions: [{where: "z > 0.62", mat: tip}]}
+  - {name: c3, group: c3, mat: case, cone: {a: [0.2, 0, 0], b: [0.2, 0, 1.0], r1: 0.1}, regions: [{where: "z > 0.62", mat: tip}]}
+  - {name: c4, group: c4, mat: case, cone: {a: [0.4, 0, 0], b: [0.4, 0, 1.0], r1: 0.1}, regions: [{where: "z > 0.62", mat: tip}]}
+  - {name: clip, group: clip, mat: clip, box: {c: [0, -0.02, 0.22], half: [0.52, 0.1, 0.08], radius: 0.02}}

@@ -1,0 +1,24 @@
+name: vinyl-record
+render: {inner_lines: selout, depth_jump: 0.1, ao: {strength: 0.5, threshold: 0.35}}
+materials:
+  sleeve: {ramp: paper}
+  disc: {ramp: gunmetal}
+  groove: {ramp: polymer, priority: 2}
+  label: {ramp: signal_red, priority: 3}
+  hole: {ramp: polymer, priority: 4}
+  sheen: {ramp: gunmetal, bands: [0.0, 0.1, 0.25, 0.4], priority: 2}
+groups:
+  s: {k: 0.0}
+  d: {k: 0.0, join: 0.0}
+yaw: 15
+parts:
+  - {name: sleeve, group: s, mat: sleeve, box: {c: [-0.1, 0.0, 0.42], half: [0.4, 0.04, 0.4], radius: 0.015}}
+  - name: disc
+    group: d
+    mat: disc
+    ellipsoid: {c: [0.2, -0.07, 0.55], r: [0.5, 0.045, 0.5]}
+    regions:
+      - {where: "(abs(np.sqrt((x-0.2)**2 + (z-0.55)**2) - 0.36) < 0.025) | (abs(np.sqrt((x-0.2)**2 + (z-0.55)**2) - 0.26) < 0.02)", mat: groove}
+      - {where: "(x-0.2)**2 + (z-0.55)**2 < 0.045**2", mat: hole}
+      - {where: "(x-0.2)**2 + (z-0.55)**2 < 0.2**2", mat: label}
+      - {where: "((x-0.2)*(z-0.55) < 0) & (abs((x-0.2)**2 + (z-0.55)**2 - 0.35**2) < 0.05)", mat: sheen}

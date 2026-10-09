@@ -1,0 +1,26 @@
+name: barbwire
+render: {inner_lines: selout, depth_jump: 0.1, ao: {strength: 0.5, threshold: 0.35}}
+materials:
+  wire: {ramp: steel}
+  barb: {ramp: steel, priority: 3}
+groups:
+  r0: {k: 0.0, join: 0.0}
+  r1: {k: 0.0, join: 0.0}
+  r2: {k: 0.0, join: 0.0}
+  r3: {k: 0.0, join: 0.0}
+  barb: {k: 0.0, join: 0.0}
+parts:
+  - {name: ring0, group: r0, mat: wire, ellipsoid: {c: [0, -0.3, 0.55], r: [0.55, 0.07, 0.55]}}
+  - {name: hole0, group: r0, mat: wire, op: subtract, ellipsoid: {c: [0, -0.3, 0.55], r: [0.4, 0.3, 0.4]}}
+  - {name: ring1, group: r1, mat: wire, ellipsoid: {c: [0, -0.1, 0.55], r: [0.55, 0.07, 0.55]}}
+  - {name: hole1, group: r1, mat: wire, op: subtract, ellipsoid: {c: [0, -0.1, 0.55], r: [0.4, 0.3, 0.4]}}
+  - {name: ring2, group: r2, mat: wire, ellipsoid: {c: [0, 0.1, 0.55], r: [0.55, 0.07, 0.55]}}
+  - {name: hole2, group: r2, mat: wire, op: subtract, ellipsoid: {c: [0, 0.1, 0.55], r: [0.4, 0.3, 0.4]}}
+  - {name: ring3, group: r3, mat: wire, ellipsoid: {c: [0, 0.3, 0.55], r: [0.55, 0.07, 0.55]}}
+  - {name: hole3, group: r3, mat: wire, op: subtract, ellipsoid: {c: [0, 0.3, 0.55], r: [0.4, 0.3, 0.4]}}
+  - {name: b0, group: barb, mat: barb, cone: {a: [0.52, -0.34, 0.74], b: [0.75, -0.34, 0.82], r1: 0.09, r2: 0.015}}
+  - {name: b1, group: barb, mat: barb, cone: {a: [0.14, -0.34, 1.08], b: [0.21, -0.34, 1.32], r1: 0.09, r2: 0.015}}
+  - {name: b2, group: barb, mat: barb, cone: {a: [-0.48, -0.34, 0.82], b: [-0.69, -0.34, 0.95], r1: 0.09, r2: 0.015}}
+  - {name: b3, group: barb, mat: barb, cone: {a: [-0.50, -0.34, 0.32], b: [-0.72, -0.34, 0.21], r1: 0.09, r2: 0.015}}
+  - {name: b4, group: barb, mat: barb, cone: {a: [-0.10, -0.34, 0.01], b: [-0.14, -0.34, -0.24], r1: 0.09, r2: 0.015}}
+  - {name: b5, group: barb, mat: barb, cone: {a: [0.48, -0.34, 0.27], b: [0.69, -0.34, 0.15], r1: 0.09, r2: 0.015}}

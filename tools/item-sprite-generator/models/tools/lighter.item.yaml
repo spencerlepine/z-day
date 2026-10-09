@@ -1,0 +1,20 @@
+name: lighter
+render: {inner_lines: selout, depth_jump: 0.1, ao: {strength: 0.5, threshold: 0.35}}
+materials:
+  body: {ramp: signal_red}
+  hood: {ramp: steel, priority: 2}
+  wheel: {ramp: gunmetal, priority: 3}
+  flame: {ramp: caution_yellow, priority: 3}
+groups:
+  body: {k: 0.0}
+  hood: {k: 0.0, join: 0.0}
+  flame: {k: 0.0, join: 0.0}
+yaw: -15
+parts:
+  - name: body
+    group: body
+    mat: body
+    box: {c: [0, 0, 0.32], half: [0.2, 0.12, 0.32], radius: 0.05}
+  - {name: hood, group: hood, mat: hood, box: {c: [0, 0, 0.74], half: [0.21, 0.13, 0.12], radius: 0.04}}
+  - {name: wheel, group: hood, mat: wheel, cone: {a: [-0.14, 0, 0.92], b: [0.14, 0, 0.92], r1: 0.09}}
+  - {name: flame, group: flame, mat: flame, ellipsoid: {c: [0.0, 0, 1.12], r: [0.1, 0.07, 0.2]}}

@@ -1,0 +1,8 @@
+# Bunker floor stair up, facing east, 2 cells (`stairs_up_e2`, `steel` style): `stairs-up-w2-steel` mirrored
+# in 3D (re-rendered, so the light still comes from the upper left): the first step is the west end, the flight climbs EAST.
+name: stairs-up-e2-steel
+description: A riveted steel flight of five steps with hazard nosings climbing east, seen side on, its top step lit cold.
+cells: [2, 1]
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+instances:
+  - {include: stairs-up-w2-steel.object.yaml, mirror: true, foot: [16, 15], box: null, shadow: null}

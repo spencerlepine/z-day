@@ -1,15 +1,15 @@
 {
   "image": "/sprites/items/tools/lighter.png",
   "size": {
-    "w": 1024,
-    "h": 1024
+    "w": 24,
+    "h": 24
   },
   "frames": {
     "lighter": {
       "x": 0,
       "y": 0,
-      "w": 1024,
-      "h": 1024
+      "w": 24,
+      "h": 24
     }
   }
 }

@@ -1,0 +1,25 @@
+name: m4a4
+render: {inner_lines: selout, depth_jump: 0.08, ao: {strength: 0.5, threshold: 0.35}}
+materials:
+  body: {ramp: polymer}
+  top: {ramp: gunmetal}
+  barrel: {ramp: gunmetal, bands: [0.2, 0.4, 0.7, 0.9]}
+groups:
+  gun: {k: 0.0}
+tilt: [38, 0]
+lift: 1
+parts:
+  - {name: receiver, group: gun, mat: body, box: {c: [-0.2, 0, 0.75], half: [0.3, 0.09, 0.13], radius: 0.02}}
+  - {name: upper, group: gun, mat: top, box: {c: [-0.1, 0, 0.88], half: [0.4, 0.06, 0.03], radius: 0.01}}
+  - {name: handle-bar, group: gun, mat: top, box: {c: [-0.2, 0, 1.08], half: [0.28, 0.06, 0.05], radius: 0.02}}
+  - {name: handle-front, group: gun, mat: top, box: {c: [0.06, 0, 0.98], half: [0.05, 0.06, 0.12], radius: 0.01}}
+  - {name: handle-rear, group: gun, mat: top, box: {c: [-0.46, 0, 0.98], half: [0.05, 0.06, 0.12], radius: 0.01}}
+  - {name: guard, group: gun, mat: body, box: {c: [0.38, 0, 0.75], half: [0.3, 0.1, 0.12], radius: 0.04}}
+  - {name: guardtop, group: gun, mat: top, box: {c: [0.38, 0, 0.88], half: [0.3, 0.06, 0.02], radius: 0.01}}
+  - {name: barrel, group: gun, mat: barrel, cone: {a: [0.6, 0, 0.77], b: [1.05, 0, 0.77], r1: 0.07, r2: 0.07}}
+  - {name: brake, group: gun, mat: top, box: {c: [1.05, 0, 0.77], half: [0.07, 0.07, 0.09], radius: 0.01}}
+  - {name: sight, group: gun, mat: top, box: {c: [0.82, 0, 0.98], half: [0.04, 0.04, 0.12], radius: 0.005}}
+  - {name: mag, group: gun, mat: body, box: {c: [0.04, 0, 0.34], half: [0.12, 0.08, 0.34], radius: 0.015}, rot: [8, 0, 0]}
+  - {name: grip, group: gun, mat: body, box: {c: [-0.4, 0, 0.48], half: [0.09, 0.08, 0.22], radius: 0.02}, rot: [-20, 0, 0]}
+  - {name: stock, group: gun, mat: body, box: {c: [-0.78, 0, 0.7], half: [0.3, 0.09, 0.17], radius: 0.03}, rot: [6, 0, 0]}
+  - {name: butt, group: gun, mat: top, box: {c: [-1.07, 0, 0.64], half: [0.05, 0.09, 0.2], radius: 0.015}}

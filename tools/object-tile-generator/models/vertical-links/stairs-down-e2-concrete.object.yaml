@@ -1,0 +1,33 @@
+# The concrete floor stair down east (`stairs_down_e2`, `concrete` style): `stairs-down-w2-concrete`
+# mirrored in 3D (open to the west, sinking east), re-rendered so the upper-left light still falls the
+# right way. An include can't take an include, so this takes the wood `stairs-down-w2` with the same
+# `remat` and materials as `stairs-down-w2-concrete`.
+name: stairs-down-e2-concrete
+description: A stair well in a concrete floor, poured treads with yellow hazard nosing stepping down east into the dark, steel pipe guard rail.
+cells: [2, 1]
+foot: [16, 15]
+box: null
+shadow: null
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.4, threshold: 0.3}}
+materials:
+  ccurb: {ramp: jersey_barrier_concrete, bands: [-0.3, 0.2, 0.7]}
+  crail: {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7]}
+  clip:  {ramp: jersey_barrier_concrete, bands: [-9, -9, -9], priority: 2}
+  cw2:   {ramp: jersey_barrier_grime, bands: [9, 9, 9], priority: 2}
+  ct0:   {ramp: jersey_barrier_concrete, bands: [-9, 9, 9], priority: 2}
+  ct1:   {ramp: jersey_barrier_grime, bands: [-9, -9, 9], priority: 2}
+  ct2:   {ramp: jersey_barrier_grime, bands: [-9, 9, 9], priority: 2}
+  ct3:   {ramp: jersey_barrier_grime, bands: [9, 9, 9], priority: 2}
+  ct4:   {ramp: oil_slick, bands: [-9, -9, 9], priority: 2}
+  cn0:   {ramp: fire-hydrant-yellow, bands: [-9, -9, -9], priority: 3}
+  cn1:   {ramp: fire-hydrant-yellow, bands: [-9, -9, 9], priority: 3}
+  cn2:   {ramp: fire-hydrant-yellow, bands: [-9, 9, 9], priority: 3}
+  cn3:   {ramp: fire-hydrant-yellow, bands: [9, 9, 9], priority: 3}
+  cn4:   {ramp: jersey_barrier_grime, bands: [-9, -9, 9], priority: 3}
+  cr0:   {ramp: jersey_barrier_grime, bands: [9, 9, 9], priority: 3}
+  cr1:   {ramp: oil_slick, bands: [-9, -9, -9], priority: 3}
+  cr2:   {ramp: oil_slick, bands: [-9, 9, 9], priority: 3}
+  cr3:   {ramp: oil_slick, bands: [9, 9, 9], priority: 3}
+instances:
+  - {include: stairs-down-w2.object.yaml, mirror: true, foot: [16, 15], box: null, shadow: null,
+     remat: {curb: ccurb, rail: crail, lip: clip, w2: cw2, t0: ct0, t1: ct1, t2: ct2, t3: ct3, t4: ct4, n0: cn0, n1: cn1, n2: cn2, n3: cn3, n4: cn4, r0: cr0, r1: cr1, r2: cr2, r3: cr3}}

@@ -1,0 +1,31 @@
+name: binoculars
+render: {inner_lines: selout, depth_jump: 0.1, ao: {strength: 0.5, threshold: 0.35}}
+materials:
+  tube: {ramp: gunmetal}
+  rim: {ramp: steel, priority: 2}
+  glass: {ramp: signal_blue, priority: 3}
+  eye: {ramp: polymer, priority: 2}
+  bridge: {ramp: steel}
+groups:
+  b: {k: 0.0}
+  br: {k: 0.0, join: 0.0}
+tilt: [0, -15]
+parts:
+  - name: barl
+    group: b
+    mat: tube
+    cone: {a: [-0.28, 0, 0.0], b: [-0.28, 0, 1.0], r1: 0.2, r2: 0.28}
+    regions:
+      - {where: "z < 0.25", mat: eye}
+      - {where: "z > 0.8", mat: rim}
+      - {where: "(z > 0.9) & ((x + 0.28)**2 + y**2 < 0.03)", mat: glass}
+  - name: barr
+    group: b
+    mat: tube
+    cone: {a: [0.28, 0, 0.0], b: [0.28, 0, 1.0], r1: 0.2, r2: 0.28}
+    regions:
+      - {where: "z < 0.25", mat: eye}
+      - {where: "z > 0.8", mat: rim}
+      - {where: "(z > 0.9) & ((x - 0.28)**2 + y**2 < 0.03)", mat: glass}
+  - {name: cut-top, group: b, mat: tube, op: subtract, box: {c: [0, 0, 1.4], half: [1, 1, 0.5]}}
+  - {name: bridge, group: br, mat: bridge, box: {c: [0, 0, 0.5], half: [0.14, 0.08, 0.08], radius: 0.03}}

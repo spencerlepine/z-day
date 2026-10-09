@@ -1,0 +1,34 @@
+name: ammo-22lr
+render: {inner_lines: selout, depth_jump: 0.1, ao: {strength: 0.5, threshold: 0.35}}
+materials:
+  box: {ramp: plastic_white}
+  label: {ramp: label_orange, priority: 2}
+  ink: {ramp: gunmetal, priority: 3}
+  tip: {ramp: steel, priority: 2}
+groups:
+  box: {k: 0.0}
+  g1: {k: 0.0, join: 0.0}
+  g2: {k: 0.0, join: 0.0}
+  g3: {k: 0.0, join: 0.0}
+  g4: {k: 0.0, join: 0.0}
+  g5: {k: 0.0, join: 0.0}
+  g6: {k: 0.0, join: 0.0}
+  g7: {k: 0.0, join: 0.0}
+  g8: {k: 0.0, join: 0.0}
+parts:
+  - name: box
+    group: box
+    mat: box
+    box: {c: [0, 0, 0.17], half: [0.46, 0.3, 0.17], radius: 0.04}
+    regions:
+      - {where: "(y < -0.2) & (z > 0.08) & (z < 0.28)", mat: label}
+      - {where: "(y < -0.2) & (z > 0.13) & (z < 0.22) & (abs(x) < 0.2)", mat: ink}
+  - {name: cut, group: box, mat: box, op: subtract, box: {c: [0, 0, 0.5], half: [0.4, 0.24, 0.2]}}
+  - {name: r1, group: g1, mat: tip, cone: {a: [-0.3, -0.08, 0.1], b: [-0.3, -0.08, 0.4], r1: 0.085}}
+  - {name: r2, group: g2, mat: tip, cone: {a: [-0.3, 0.12, 0.1], b: [-0.3, 0.12, 0.4], r1: 0.085}}
+  - {name: r3, group: g3, mat: tip, cone: {a: [-0.1, -0.08, 0.1], b: [-0.1, -0.08, 0.4], r1: 0.085}}
+  - {name: r4, group: g4, mat: tip, cone: {a: [-0.1, 0.12, 0.1], b: [-0.1, 0.12, 0.4], r1: 0.085}}
+  - {name: r5, group: g5, mat: tip, cone: {a: [0.1, -0.08, 0.1], b: [0.1, -0.08, 0.4], r1: 0.085}}
+  - {name: r6, group: g6, mat: tip, cone: {a: [0.1, 0.12, 0.1], b: [0.1, 0.12, 0.4], r1: 0.085}}
+  - {name: r7, group: g7, mat: tip, cone: {a: [0.3, -0.08, 0.1], b: [0.3, -0.08, 0.4], r1: 0.085}}
+  - {name: r8, group: g8, mat: tip, cone: {a: [0.3, 0.12, 0.1], b: [0.3, 0.12, 0.4], r1: 0.085}}

@@ -1,0 +1,21 @@
+name: rice
+render: {inner_lines: selout, depth_jump: 0.12, ao: {strength: 0.6, threshold: 0.35}}
+materials:
+  sack: {ramp: khaki}
+  band: {ramp: label_orange, priority: 2}
+  grain: {ramp: paper, priority: 3}
+  tie: {ramp: leather, priority: 2}
+groups:
+  sack: {k: 0.12}
+  top: {k: 0.03, join: 0.03}
+parts:
+  - name: belly
+    group: sack
+    mat: sack
+    ellipsoid: {c: [0, 0, 0.32], r: [0.5, 0.34, 0.34]}
+    regions:
+      - {where: "(y < -0.1) & (z > 0.2) & (z < 0.5) & (abs(x) < 0.3)", mat: band}
+      - {where: "(y < -0.08) & (z > 0.28) & (z < 0.42) & (abs(x) < 0.15)", mat: grain}
+  - {name: shoulder, group: sack, mat: sack, cone: {a: [0, 0, 0.5], b: [0, 0, 0.8], r1: 0.38, r2: 0.12}, regions: [{where: "(y < -0.1) & (z > 0.4) & (z < 0.5) & (abs(x) < 0.3)", mat: band}]}
+  - {name: tie, group: top, mat: tie, cone: {a: [0, 0, 0.82], b: [0, 0, 0.9], r1: 0.14}}
+  - {name: ruffle, group: top, mat: sack, ellipsoid: {c: [0, 0, 1.0], r: [0.32, 0.12, 0.16]}}

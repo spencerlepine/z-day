@@ -1,0 +1,48 @@
+# The 1-cell floor stair down west in stone (`stairs_down_w1`, crypt / catacomb), `stairs-down-w1`'s
+# Look B "deep well" seen from the side at half length: open to the east (the top step flush with the
+# floor), `stone_dark` curbs N / S / W, a low dressed limestone parapet round N / W. Three worn
+# limestone treads step down west as vertical bands, narrower + darker, a pale nosing on each one's
+# west edge; the north inner wall in shadow deepens westward step by step, and the deep west end falls
+# into black. `stairs-down-e1-stone` is its mirror file.
+name: stairs-down-w1-stone
+description: A short stair well in a crypt floor, worn limestone steps going down west into the dark.
+cells: [1, 1]
+foot: [8, 15]
+box: null
+shadow: null
+seed: 1
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.4, threshold: 0.3}}
+materials:
+  curb:  {ramp: stone_dark, bands: [-0.3, 0.2, 0.7]}
+  wall:  {ramp: crypt-limestone, bands: [-0.3, 0.2, 0.7]}
+  dark:  {ramp: oil_slick, bands: [9, 9, 9]}
+  wd:    {ramp: oil_slick, bands: [9, 9, 9], priority: 4}
+  n0:    {ramp: crypt-limestone, bands: [-9, -9, -9], priority: 3}
+  n1:    {ramp: crypt-limestone, bands: [-9, -9, 9], priority: 3}
+  n3:    {ramp: stone_dark, bands: [-9, -9, 9], priority: 3}
+  t0:    {ramp: crypt-limestone, bands: [-9, 9, 9], priority: 2}
+  t1:    {ramp: stone_dark, bands: [-9, -9, 9], priority: 2}
+  t3:    {ramp: stone_dark, bands: [9, 9, 9], priority: 2}
+groups:
+  well: {k: 0.0}
+  steps: {k: 0.0, join: 0.0}
+  wall: {k: 0.0, join: 0.0}
+  parapet: {k: 0.0, join: 0.0}
+parts:
+  - {group: well, mat: curb, box: {c: [0.02, 0.07, 0.04], half: [0.44, 0.07, 0.04], radius: 0.01}}
+  - {group: well, mat: curb, box: {c: [0.02, 0.97, 0.04], half: [0.44, 0.07, 0.04], radius: 0.01}}
+  - {group: well, mat: curb, box: {c: [-0.38, 0.52, 0.04], half: [0.07, 0.38, 0.04], radius: 0.01}}
+  - {group: well, mat: dark, box: {c: [0.06, 0.52, 0.004], half: [0.40, 0.38, 0.004]}}
+  # treads from the top (east) down, butted, each narrower + darker; a pale nosing on every west edge
+  - {group: steps, mat: t0, box: {c: [0.34, 0.52, 0.01], half: [0.12, 0.38, 0.006]}}
+  - {group: steps, mat: n0, box: {c: [0.25, 0.52, 0.016], half: [0.03, 0.38, 0.004]}}
+  - {group: steps, mat: t1, box: {c: [0.12, 0.52, 0.01], half: [0.10, 0.38, 0.006]}}
+  - {group: steps, mat: n1, box: {c: [0.05, 0.52, 0.016], half: [0.03, 0.38, 0.004]}}
+  - {group: steps, mat: t3, box: {c: [-0.06, 0.52, 0.01], half: [0.08, 0.38, 0.006]}}
+  - {group: steps, mat: n3, box: {c: [-0.11, 0.52, 0.016], half: [0.03, 0.38, 0.004]}}
+  # north inner wall under the north curb, in shadow: one px deeper per step down
+  - {group: wall, mat: wd, box: {c: [-0.13, 0.85, 0.022], half: [0.25, 0.05, 0.004]}}
+  - {group: wall, mat: wd, box: {c: [-0.23, 0.75, 0.022], half: [0.15, 0.05, 0.004]}}
+  # low dressed limestone parapet on the N / W curbs; the near side stays open
+  - {group: parapet, mat: wall, box: {c: [0.02, 0.97, 0.14], half: [0.42, 0.05, 0.06], radius: 0.01}}
+  - {group: parapet, mat: wall, box: {c: [-0.38, 0.50, 0.14], half: [0.05, 0.42, 0.06], radius: 0.01}}

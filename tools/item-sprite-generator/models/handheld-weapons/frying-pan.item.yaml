@@ -1,0 +1,23 @@
+name: frying-pan
+render: {inner_lines: selout, depth_jump: 0.1, ao: {strength: 0.5, threshold: 0.35}}
+materials:
+  pan: {ramp: gunmetal}
+  rim: {ramp: steel, priority: 2}
+  inside: {ramp: polymer, bands: [3.0, 4.0, 5.0], priority: 2}
+  grip: {ramp: signal_red, priority: 3}
+groups:
+  pan: {k: 0.0}
+  handle: {k: 0.02, join: 0.0}
+tilt: [15, -25]
+parts:
+  - name: body
+    group: pan
+    mat: pan
+    cone: {a: [0, 0, 0.55], b: [0, 0, 1.1], r1: 0.5, r2: 0.5}
+    regions:
+      - {where: "(z > 0.9) & ((x**2 + y**2) > 0.45**2)", mat: rim}
+      - {where: "(z > 0.9) & ((x**2 + y**2) <= 0.45**2)", mat: inside}
+  - {name: cut-top, group: pan, mat: pan, op: subtract, box: {c: [0, 0, 1.45], half: [1, 1, 0.5]}}
+  - {name: cut-bot, group: pan, mat: pan, op: subtract, box: {c: [0, 0, 0.05], half: [1, 1, 0.5]}}
+  - {name: shank, group: handle, mat: pan, cone: {a: [0.4, 0, 0.74], b: [0.6, 0, 0.74], r1: 0.07}}
+  - {name: grip, group: handle, mat: grip, cone: {a: [0.6, 0, 0.74], b: [1.05, 0, 0.74], r1: 0.085, r2: 0.08}}

@@ -1,0 +1,27 @@
+name: fire-extinguisher
+render: {inner_lines: selout, depth_jump: 0.1, ao: {strength: 0.5, threshold: 0.35}}
+materials:
+  tank: {ramp: signal_red}
+  label: {ramp: plastic_white, priority: 2}
+  metal: {ramp: steel, priority: 2}
+  hose: {ramp: polymer, priority: 2}
+groups:
+  body: {k: 0.0}
+  head: {k: 0.02, join: 0.0}
+  hose: {k: 0.0, join: 0.0}
+yaw: 20
+parts:
+  - name: tank
+    group: body
+    mat: tank
+    cone: {a: [0, 0, 0.0], b: [0, 0, 0.95], r1: 0.26, r2: 0.26}
+    regions:
+      - {where: "(z > 0.4) & (z < 0.7)", mat: label}
+  - {name: shoulder, group: body, mat: tank, ellipsoid: {c: [0, 0, 0.95], r: [0.26, 0.26, 0.16]}}
+  - {name: neck, group: head, mat: metal, cone: {a: [0, 0, 1.05], b: [0, 0, 1.2], r1: 0.1, r2: 0.1}}
+  - {name: valve, group: head, mat: metal, box: {c: [0.05, 0, 1.25], half: [0.2, 0.07, 0.07], radius: 0.03}}
+  - {name: lever, group: head, mat: metal, box: {c: [-0.05, 0, 1.38], half: [0.24, 0.05, 0.03], radius: 0.015}}
+  - {name: gauge, group: head, mat: label, cone: {a: [-0.1, -0.07, 1.22], b: [-0.1, -0.12, 1.22], r1: 0.06}}
+  - {name: hose1, group: hose, mat: hose, cone: {a: [0.24, 0, 1.25], b: [0.42, 0, 1.1], r1: 0.05, r2: 0.05}}
+  - {name: hose2, group: hose, mat: hose, cone: {a: [0.42, 0, 1.1], b: [0.4, 0, 0.55], r1: 0.05, r2: 0.05}}
+  - {name: nozzle, group: hose, mat: hose, cone: {a: [0.4, 0, 0.55], b: [0.4, 0, 0.35], r1: 0.05, r2: 0.09}}

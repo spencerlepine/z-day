@@ -1,8 +1,8 @@
-# The foot of a staircase up (the `stairs_up` interactable): plank treads stepping up northward into the
-# slot through the north wall, a dark stairwell above the top step, a stringer either side. Walked
-# into, never blocks: `box: null` — the way up to the floor above.
+# The foot of a staircase up (the `stairs_up` interactable, in a slot through the north wall): three pine
+# steps climbing north between low creosote cheek walls with a pine handrail, into a dark slot lit warm
+# from the floor above (up = light at the far end). Walked into, never blocks: `box: null`.
 name: stairs-up
-description: The bottom of a wooden staircase climbing up into the dark through the wall.
+description: The bottom of a wooden staircase climbing north between cheek walls, warm light from the floor above at its top.
 cells: [1, 1]
 foot: [8, 15]
 box: null
@@ -11,18 +11,28 @@ seed: 1
 render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
 
 materials:
-  shaft:    {ramp: oil_slick, bands: [9, 9, 9]}
-  tread:    {ramp: cabin-pine}
-  stringer: {ramp: telephone-pole-creosote, priority: 2}
+  shaft: {ramp: oil_slick, bands: [9, 9, 9]}
+  light: {ramp: dial-glow, bands: [-9, -9]}
+  tread: {ramp: cabin-pine, bands: [-0.3, 0.2, 0.7]}
+  cheek: {ramp: telephone-pole-creosote, bands: [-0.3, 0.2, 0.7]}
+  rail:  {ramp: cabin-pine, bands: [-0.3, 0.2, 0.7], priority: 2}
 
 groups:
   shaft: {k: 0.0}
+  light: {k: 0.0, join: 0.0}
   stairs: {k: 0.0, join: 0.0}
+  rail: {k: 0.0, join: 0.0}
 
 parts:
-  - {group: shaft, mat: shaft, box: {c: [0, 0.76, 0.32], half: [0.3, 0.02, 0.14]}}
-  - {group: stairs, mat: tread, box: {c: [0, 0.2, 0.045], half: [0.27, 0.09, 0.045]}}
-  - {group: stairs, mat: tread, box: {c: [0, 0.38, 0.135], half: [0.27, 0.09, 0.135]}}
-  - {group: stairs, mat: tread, box: {c: [0, 0.56, 0.225], half: [0.27, 0.09, 0.225]}}
-  - {group: stairs, mat: stringer, box: {c: [-0.31, 0.42, 0.18], half: [0.04, 0.32, 0.18]}}
-  - {group: stairs, mat: stringer, box: {c: [0.31, 0.42, 0.18], half: [0.04, 0.32, 0.18]}}
+  # the dark slot behind the top step, and the warm light of the floor above in it
+  - {group: shaft, mat: shaft, box: {c: [0, 0.52, 0.36], half: [0.26, 0.02, 0.34]}}
+  - {group: light, mat: light, box: {c: [0, 0.5, 0.6], half: [0.24, 0.02, 0.08]}}
+  # three steps, risers facing the camera
+  - {group: stairs, mat: tread, box: {c: [0, 0.14, 0.05], half: [0.24, 0.08, 0.05]}}
+  - {group: stairs, mat: tread, box: {c: [0, 0.30, 0.1], half: [0.24, 0.08, 0.1]}}
+  - {group: stairs, mat: tread, box: {c: [0, 0.44, 0.15], half: [0.24, 0.06, 0.15]}}
+  # low cheek walls either side, a handrail on top
+  - {group: stairs, mat: cheek, box: {c: [-0.33, 0.32, 0.2], half: [0.07, 0.24, 0.2]}}
+  - {group: stairs, mat: cheek, box: {c: [0.33, 0.32, 0.2], half: [0.07, 0.24, 0.2]}}
+  - {group: rail, mat: rail, cone: {a: [-0.33, 0.1, 0.42], b: [-0.33, 0.52, 0.42], r1: 0.035, r2: 0.035}}
+  - {group: rail, mat: rail, cone: {a: [0.33, 0.1, 0.42], b: [0.33, 0.52, 0.42], r1: 0.035, r2: 0.035}}

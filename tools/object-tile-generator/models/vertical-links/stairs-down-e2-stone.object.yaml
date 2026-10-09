@@ -1,0 +1,11 @@
+# The floor stair down east in stone (`stairs_down_e2`, crypt / catacomb): `stairs-down-w2-stone`
+# mirrored in 3D (open to the west, sinking east), re-rendered so the upper-left light still falls the
+# right way.
+name: stairs-down-e2-stone
+description: A stair well in a crypt floor, worn limestone steps going down east into the dark.
+cells: [2, 1]
+foot: [16, 15]
+box: null
+shadow: null
+instances:
+  - {include: stairs-down-w2-stone.object.yaml, mirror: true, foot: [16, 15], box: null, shadow: null}

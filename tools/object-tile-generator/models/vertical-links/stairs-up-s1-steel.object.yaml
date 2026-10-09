@@ -1,0 +1,41 @@
+# Bunker floor stair up, facing south, 1 cell (`stairs_up_s1`, `steel` style), `stairs-up-s1`'s shape: the
+# first step is the north end and the flight climbs SOUTH toward the camera, so the risers face away:
+# diamond-plate tread tops stepping up south and brightening toward the top, a hazard-yellow nosing on
+# each lower step's north edge, riveted olive cheek walls stepping up toward the camera, the top step lit
+# cold (up = light at the far end). Walked over: `box: null`.
+name: stairs-up-s1-steel
+description: A short riveted steel flight climbing south toward the camera between cheek walls, its top step lit cold.
+cells: [1, 1]
+foot: [8, 15]
+box: null
+shadow: null
+seed: 1
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+materials:
+  light: {ramp: clinic-lightbox, bands: [-9, -9]}
+  tread: {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7]}
+  t1:    {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7]}
+  t3:    {ramp: cabin-iron, bands: [-0.3, 0.2, 0.7]}
+  plate: {ramp: payphone-steel, bands: [-9, -9, -9]}
+  nose:  {ramp: fire-hydrant-yellow, bands: [-0.3, 0.2, 0.7]}
+  nose3: {ramp: fire-hydrant-yellow, bands: [0.0, 0.6, 9]}
+  cheek: {ramp: shipping-container-olive, bands: [-0.1, 0.5, 9]}
+  rivet: {ramp: payphone-steel, bands: [-9, 9, 9]}
+
+groups:
+  stairs: {k: 0.0}
+
+parts:
+  # steps from the high south end (its top lit cold by the floor above) down to the first step north,
+  # each lower tread a shade darker, away from the light; shallow rises so every tread top shows
+  - {group: stairs, mat: tread, box: {c: [0, 0.300, 0.120], half: [0.24, 0.200, 0.120]}, regions: [{where: "z > 0.220", mat: light}]}
+  - {group: stairs, mat: t1, box: {c: [0, 0.700, 0.080], half: [0.24, 0.200, 0.080]}, regions: [{where: "(z > 0.15) & (np.floor(x * 16) % 3 == 1) & (np.floor(y * 9) % 2 == 0)", mat: plate}, {where: "(z > 0.13) & (y > 0.80)", mat: nose}]}
+  - {group: stairs, mat: t3, box: {c: [0, 1.100, 0.040], half: [0.24, 0.200, 0.040]}, regions: [{where: "(z > 0.05) & (y > 1.20)", mat: nose3}]}
+  # riveted cheek walls stepping down with the flight from the high south end
+  - {group: stairs, mat: cheek, box: {c: [-0.31, 0.300, 0.150], half: [0.06, 0.200, 0.150]}, regions: [{where: "(z > 0.27) & (np.floor(y * 10) % 3 == 1)", mat: rivet}]}
+  - {group: stairs, mat: cheek, box: {c: [0.31, 0.300, 0.150], half: [0.06, 0.200, 0.150]}, regions: [{where: "(z > 0.27) & (np.floor(y * 10) % 3 == 1)", mat: rivet}]}
+  - {group: stairs, mat: cheek, box: {c: [-0.31, 0.700, 0.110], half: [0.06, 0.200, 0.110]}, regions: [{where: "(z > 0.19) & (np.floor(y * 10) % 3 == 1)", mat: rivet}]}
+  - {group: stairs, mat: cheek, box: {c: [0.31, 0.700, 0.110], half: [0.06, 0.200, 0.110]}, regions: [{where: "(z > 0.19) & (np.floor(y * 10) % 3 == 1)", mat: rivet}]}
+  - {group: stairs, mat: cheek, box: {c: [-0.31, 1.100, 0.070], half: [0.06, 0.200, 0.070]}}
+  - {group: stairs, mat: cheek, box: {c: [0.31, 1.100, 0.070], half: [0.06, 0.200, 0.070]}}

@@ -1,0 +1,48 @@
+# Floor stair up, facing south, 2 cells (`stairs_up_s2`): the first step is the north end and the flight
+# climbs SOUTH toward the camera, so the risers face away: tread tops stepping up south and brightening
+# toward the top, the high end's shadowed south face, cheek walls stepping up toward the camera, the top
+# step lit warm (up = light at the far end). Not a flip of `stairs-up-n2`. Walked over: `box: null`.
+name: stairs-up-s2
+description: A wooden flight of six steps climbing south toward the camera between cheek walls, its top step lit warm.
+cells: [1, 2]
+foot: [8, 31]
+box: null
+shadow: null
+seed: 1
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+materials:
+  light: {ramp: dial-glow, bands: [-9, -9]}
+  tread: {ramp: cabin-pine, bands: [-0.3, 0.2, 0.7]}
+  t1: {ramp: cabin-pine, bands: [-0.3, 0.2, 0.7]}
+  t2: {ramp: cabin-pine, bands: [-0.15, 0.4, 0.9]}
+  t3: {ramp: telephone-pole-creosote, bands: [-0.3, 0.2, 0.7]}
+  t4: {ramp: telephone-pole-creosote, bands: [-0.15, 0.4, 0.9]}
+  t5: {ramp: telephone-pole-creosote, bands: [0.0, 0.6, 9]}
+  cheek: {ramp: telephone-pole-creosote, bands: [-0.1, 0.5, 9]}
+
+groups:
+  stairs: {k: 0.0}
+
+parts:
+  # steps from the high south end (its top lit warm by the floor above) down to the first step north,
+  # each lower tread a shade darker, away from the light; shallow rises so every tread top shows
+  - {group: stairs, mat: tread, box: {c: [0, 0.310, 0.240], half: [0.24, 0.210, 0.240]}, regions: [{where: "z > 0.460", mat: light}]}
+  - {group: stairs, mat: t1, box: {c: [0, 0.730, 0.200], half: [0.24, 0.210, 0.200]}}
+  - {group: stairs, mat: t2, box: {c: [0, 1.150, 0.160], half: [0.24, 0.210, 0.160]}}
+  - {group: stairs, mat: t3, box: {c: [0, 1.570, 0.120], half: [0.24, 0.210, 0.120]}}
+  - {group: stairs, mat: t4, box: {c: [0, 1.990, 0.080], half: [0.24, 0.210, 0.080]}}
+  - {group: stairs, mat: t5, box: {c: [0, 2.410, 0.040], half: [0.24, 0.210, 0.040]}}
+  # cheek walls stepping down with the flight from the high south end
+  - {group: stairs, mat: cheek, box: {c: [-0.31, 0.310, 0.270], half: [0.06, 0.210, 0.270]}}
+  - {group: stairs, mat: cheek, box: {c: [0.31, 0.310, 0.270], half: [0.06, 0.210, 0.270]}}
+  - {group: stairs, mat: cheek, box: {c: [-0.31, 0.730, 0.230], half: [0.06, 0.210, 0.230]}}
+  - {group: stairs, mat: cheek, box: {c: [0.31, 0.730, 0.230], half: [0.06, 0.210, 0.230]}}
+  - {group: stairs, mat: cheek, box: {c: [-0.31, 1.150, 0.190], half: [0.06, 0.210, 0.190]}}
+  - {group: stairs, mat: cheek, box: {c: [0.31, 1.150, 0.190], half: [0.06, 0.210, 0.190]}}
+  - {group: stairs, mat: cheek, box: {c: [-0.31, 1.570, 0.150], half: [0.06, 0.210, 0.150]}}
+  - {group: stairs, mat: cheek, box: {c: [0.31, 1.570, 0.150], half: [0.06, 0.210, 0.150]}}
+  - {group: stairs, mat: cheek, box: {c: [-0.31, 1.990, 0.110], half: [0.06, 0.210, 0.110]}}
+  - {group: stairs, mat: cheek, box: {c: [0.31, 1.990, 0.110], half: [0.06, 0.210, 0.110]}}
+  - {group: stairs, mat: cheek, box: {c: [-0.31, 2.410, 0.070], half: [0.06, 0.210, 0.070]}}
+  - {group: stairs, mat: cheek, box: {c: [0.31, 2.410, 0.070], half: [0.06, 0.210, 0.070]}}

@@ -1,0 +1,19 @@
+name: batteries
+render: {inner_lines: selout, depth_jump: 0.1, ao: {strength: 0.5, threshold: 0.35}}
+materials:
+  body: {ramp: polymer}
+  top: {ramp: copper}
+  cap: {ramp: steel, bands: [-0.9, -0.5, -0.2, 0.3]}
+groups:
+  cell: {k: 0.0}
+  nub: {k: 0.0, join: 0.0}
+parts:
+  - name: body
+    group: cell
+    mat: body
+    cone: {a: [0, 0, -0.3], b: [0, 0, 1.25], r1: 0.25}
+    regions:
+      - {where: "z > 0.5", mat: top}
+      - {where: "z > 0.88", mat: cap}
+  - {name: cut-top, group: cell, mat: body, op: subtract, box: {c: [0, 0, 1.4], half: [0.5, 0.5, 0.5]}}
+  - {name: nub, group: nub, mat: cap, cone: {a: [0, 0, 0.85], b: [0, 0, 0.96], r1: 0.08}}

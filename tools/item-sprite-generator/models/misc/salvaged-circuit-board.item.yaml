@@ -1,0 +1,25 @@
+name: salvaged-circuit-board
+render: {inner_lines: selout, depth_jump: 0.1, ao: {strength: 0.5, threshold: 0.35}}
+materials:
+  pcb: {ramp: pcb_green}
+  burnt: {ramp: gunmetal, priority: 2}
+  trace: {ramp: pcb_green, bands: [0.5, 0.8, 0.95], priority: 2}
+  wire: {ramp: copper, priority: 3}
+  pin: {ramp: steel, priority: 3}
+groups:
+  b: {k: 0.0}
+  w: {k: 0.0, join: 0.0}
+yaw: 25
+parts:
+  - name: board
+    group: b
+    mat: pcb
+    box: {c: [0, 0, 0.4], half: [0.55, 0.045, 0.4], radius: 0.02}
+    regions:
+      - {where: "((x - 0.2)**2 + (z - 0.5)**2 < 0.22**2) | (z > 0.7 + 0.2*x)", mat: burnt}
+      - {where: "(y < 0) & ((((x + 2*z) % 0.3) < 0.06))", mat: trace}
+  - {name: crack, group: b, mat: pcb, op: subtract, box: {c: [0.55, 0, 0.78], half: [0.28, 0.2, 0.2]}, rot: [0, 0, 30]}
+  - {name: bite, group: b, mat: pcb, op: subtract, box: {c: [-0.5, 0, 0.0], half: [0.14, 0.2, 0.14]}, rot: [0, 0, 40]}
+  - {name: w1, group: w, mat: wire, cone: {a: [0.3, -0.04, 0.2], b: [0.62, -0.1, 0.05], r1: 0.05}}
+  - {name: w2, group: w, mat: wire, cone: {a: [-0.2, -0.04, 0.3], b: [-0.45, -0.12, 0.1], r1: 0.05}}
+  - {name: pin, group: w, mat: pin, box: {c: [-0.1, -0.08, 0.5], half: [0.14, 0.05, 0.05]}}

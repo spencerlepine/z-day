@@ -1,0 +1,28 @@
+name: logic-board
+render: {inner_lines: selout, depth_jump: 0.1, ao: {strength: 0.5, threshold: 0.35}}
+materials:
+  pcb: {ramp: navy}
+  trace: {ramp: navy, bands: [0.5, 0.8, 0.95], priority: 2}
+  chip: {ramp: polymer, priority: 3}
+  pin: {ramp: steel, priority: 3}
+  coil: {ramp: copper, priority: 3}
+groups:
+  b: {k: 0.0}
+  c: {k: 0.0, join: 0.0}
+  t: {k: 0.0, join: 0.0}
+yaw: -22
+parts:
+  - name: board
+    group: b
+    mat: pcb
+    box: {c: [0, 0, 0.45], half: [0.42, 0.05, 0.45], radius: 0.02}
+    regions:
+      - {where: "(y < 0) & ((((x + z) % 0.45) < 0.04) | (((x - z) % 0.5) < 0.04))", mat: trace}
+  - {name: chip, group: c, mat: chip, box: {c: [0.14, -0.1, 0.3], half: [0.2, 0.07, 0.15], radius: 0.015}}
+  - {name: pins, group: c, mat: pin, box: {c: [0.14, -0.1, 0.3], half: [0.25, 0.05, 0.1]}}
+  - name: coil
+    group: t
+    mat: coil
+    ellipsoid: {c: [-0.1, -0.12, 0.66], r: [0.27, 0.12, 0.27]}
+    regions:
+      - {where: "(x + 0.1)**2 + (z - 0.66)**2 < 0.11**2", mat: chip}

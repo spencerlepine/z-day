@@ -1,0 +1,35 @@
+# Item palette (approved in .dev/mockups/item-sprites): the worn 90s family of
+# tools/object-tile-generator/palettes/objects.yaml, but every ramp spans >= ~100 luma (darkest
+# <= ~60, lightest >= ~175) so loot pops off grass / forest floor / dirt / concrete. An item carries
+# ONE saturated accent. Darkest -> lightest. Add new ramps here, never inline in a model.
+outline: [18, 16, 14]
+shadow: [18, 16, 14, 110]
+ramps:
+  steel:        [[40, 43, 48], [78, 83, 90], [128, 134, 140], [184, 189, 190], [232, 233, 226]]
+  gunmetal:     [[22, 23, 26], [44, 46, 52], [74, 78, 86], [118, 124, 132], [170, 176, 180]]
+  # span 78: only for the black parts of a gun or battery; the item's other material carries the highlight
+  polymer:      [[20, 20, 20], [38, 38, 38], [62, 62, 60], [98, 98, 94]]
+  wood:         [[56, 32, 20], [98, 60, 34], [146, 96, 54], [196, 144, 88]]
+  plastic_white: [[92, 92, 88], [150, 150, 142], [206, 204, 192], [242, 240, 228]]
+  signal_red:   [[74, 18, 16], [132, 30, 26], [184, 52, 40], [226, 104, 80]]
+  label_orange: [[92, 46, 18], [152, 84, 28], [204, 132, 48], [238, 186, 100]]
+  # military items only, and they need a steel accent
+  olive_drab:   [[36, 42, 26], [64, 74, 40], [100, 112, 60], [144, 154, 92]]
+  brass:        [[74, 52, 20], [130, 96, 38], [190, 150, 64], [238, 210, 124]]
+  copper:       [[84, 38, 18], [146, 72, 32], [204, 116, 54], [240, 172, 104]]
+  # added for the full item pack, same rules (span >= ~100 luma)
+  leather:      [[46, 26, 18], [86, 50, 30], [132, 82, 48], [182, 128, 82]]
+  khaki:        [[60, 52, 32], [108, 96, 62], [160, 146, 100], [212, 200, 150]]
+  cardboard:    [[64, 44, 26], [112, 82, 50], [164, 126, 80], [210, 176, 124]]
+  crust:        [[78, 44, 18], [140, 86, 36], [198, 142, 70], [240, 206, 140]]
+  paper:        [[96, 92, 80], [150, 146, 128], [204, 198, 176], [244, 240, 222]]
+  navy:         [[22, 28, 48], [38, 58, 96], [66, 100, 150], [120, 160, 204]]
+  signal_blue:  [[18, 34, 70], [30, 64, 130], [52, 104, 190], [120, 170, 236]]
+  caution_yellow: [[80, 62, 10], [150, 118, 20], [210, 172, 36], [246, 226, 110]]
+  glass_green:  [[20, 48, 28], [36, 88, 48], [70, 140, 78], [150, 210, 150]]
+  glass_amber:  [[62, 30, 10], [120, 64, 20], [180, 110, 36], [236, 182, 96]]
+  pcb_green:    [[16, 44, 36], [28, 84, 62], [48, 130, 92], [120, 190, 140]]
+  meat:         [[80, 24, 28], [146, 52, 56], [200, 96, 96], [240, 170, 160]]
+  toxic_purple: [[40, 18, 52], [76, 34, 100], [120, 64, 150], [184, 130, 210]]
+singles:
+  ink: [18, 16, 14]

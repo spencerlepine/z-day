@@ -1,0 +1,53 @@
+# Bunker floor stair up, facing south, 2 cells (`stairs_up_s2`, `steel` style), `stairs-up-s2`'s shape: the
+# first step is the north end and the flight climbs SOUTH toward the camera, so the risers face away:
+# diamond-plate tread tops stepping up south and brightening toward the top, a hazard-yellow nosing on
+# each lower step's north edge, riveted olive cheek walls stepping up toward the camera, the top step lit
+# cold (up = light at the far end). Walked over: `box: null`.
+name: stairs-up-s2-steel
+description: A riveted steel flight of six steps climbing south toward the camera between cheek walls, its top step lit cold.
+cells: [1, 2]
+foot: [8, 31]
+box: null
+shadow: null
+seed: 1
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+materials:
+  light: {ramp: clinic-lightbox, bands: [-9, -9]}
+  tread: {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7]}
+  t1:    {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7]}
+  t2:    {ramp: payphone-steel, bands: [-0.15, 0.4, 0.9]}
+  t3:    {ramp: cabin-iron, bands: [-0.3, 0.2, 0.7]}
+  t4:    {ramp: cabin-iron, bands: [-0.15, 0.4, 0.9]}
+  t5:    {ramp: cabin-iron, bands: [0.0, 0.6, 9]}
+  plate: {ramp: payphone-steel, bands: [-9, -9, -9]}
+  nose:  {ramp: fire-hydrant-yellow, bands: [-0.3, 0.2, 0.7]}
+  nose3: {ramp: fire-hydrant-yellow, bands: [0.0, 0.6, 9]}
+  cheek: {ramp: shipping-container-olive, bands: [-0.1, 0.5, 9]}
+  rivet: {ramp: payphone-steel, bands: [-9, 9, 9]}
+
+groups:
+  stairs: {k: 0.0}
+
+parts:
+  # steps from the high south end (its top lit cold by the floor above) down to the first step north,
+  # each lower tread a shade darker, away from the light; shallow rises so every tread top shows
+  - {group: stairs, mat: tread, box: {c: [0, 0.310, 0.240], half: [0.24, 0.210, 0.240]}, regions: [{where: "z > 0.460", mat: light}]}
+  - {group: stairs, mat: t1, box: {c: [0, 0.730, 0.200], half: [0.24, 0.210, 0.200]}, regions: [{where: "(z > 0.39) & (np.floor(x * 16) % 3 == 1) & (np.floor(y * 9) % 2 == 0)", mat: plate}, {where: "(z > 0.37) & (y > 0.84)", mat: nose}]}
+  - {group: stairs, mat: t2, box: {c: [0, 1.150, 0.160], half: [0.24, 0.210, 0.160]}, regions: [{where: "(z > 0.31) & (np.floor(x * 16) % 3 == 1) & (np.floor(y * 9) % 2 == 0)", mat: plate}, {where: "(z > 0.29) & (y > 1.26)", mat: nose}]}
+  - {group: stairs, mat: t3, box: {c: [0, 1.570, 0.120], half: [0.24, 0.210, 0.120]}, regions: [{where: "(z > 0.21) & (y > 1.68)", mat: nose3}]}
+  - {group: stairs, mat: t4, box: {c: [0, 1.990, 0.080], half: [0.24, 0.210, 0.080]}, regions: [{where: "(z > 0.13) & (y > 2.10)", mat: nose3}]}
+  - {group: stairs, mat: t5, box: {c: [0, 2.410, 0.040], half: [0.24, 0.210, 0.040]}}
+  # riveted cheek walls stepping down with the flight from the high south end
+  - {group: stairs, mat: cheek, box: {c: [-0.31, 0.310, 0.270], half: [0.06, 0.210, 0.270]}, regions: [{where: "(z > 0.51) & (np.floor(y * 10) % 3 == 1)", mat: rivet}]}
+  - {group: stairs, mat: cheek, box: {c: [0.31, 0.310, 0.270], half: [0.06, 0.210, 0.270]}, regions: [{where: "(z > 0.51) & (np.floor(y * 10) % 3 == 1)", mat: rivet}]}
+  - {group: stairs, mat: cheek, box: {c: [-0.31, 0.730, 0.230], half: [0.06, 0.210, 0.230]}, regions: [{where: "(z > 0.43) & (np.floor(y * 10) % 3 == 1)", mat: rivet}]}
+  - {group: stairs, mat: cheek, box: {c: [0.31, 0.730, 0.230], half: [0.06, 0.210, 0.230]}, regions: [{where: "(z > 0.43) & (np.floor(y * 10) % 3 == 1)", mat: rivet}]}
+  - {group: stairs, mat: cheek, box: {c: [-0.31, 1.150, 0.190], half: [0.06, 0.210, 0.190]}, regions: [{where: "(z > 0.35) & (np.floor(y * 10) % 3 == 1)", mat: rivet}]}
+  - {group: stairs, mat: cheek, box: {c: [0.31, 1.150, 0.190], half: [0.06, 0.210, 0.190]}, regions: [{where: "(z > 0.35) & (np.floor(y * 10) % 3 == 1)", mat: rivet}]}
+  - {group: stairs, mat: cheek, box: {c: [-0.31, 1.570, 0.150], half: [0.06, 0.210, 0.150]}}
+  - {group: stairs, mat: cheek, box: {c: [0.31, 1.570, 0.150], half: [0.06, 0.210, 0.150]}}
+  - {group: stairs, mat: cheek, box: {c: [-0.31, 1.990, 0.110], half: [0.06, 0.210, 0.110]}}
+  - {group: stairs, mat: cheek, box: {c: [0.31, 1.990, 0.110], half: [0.06, 0.210, 0.110]}}
+  - {group: stairs, mat: cheek, box: {c: [-0.31, 2.410, 0.070], half: [0.06, 0.210, 0.070]}}
+  - {group: stairs, mat: cheek, box: {c: [0.31, 2.410, 0.070], half: [0.06, 0.210, 0.070]}}

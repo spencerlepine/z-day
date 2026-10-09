@@ -1,0 +1,19 @@
+name: flare
+render: {inner_lines: selout, depth_jump: 0.1, ao: {strength: 0.4, threshold: 0.35}}
+materials:
+  body: {ramp: signal_red}
+  band: {ramp: plastic_white, priority: 2}
+  cap: {ramp: polymer}
+  tip: {ramp: caution_yellow, priority: 3}
+groups:
+  f: {k: 0.0}
+tilt: [38, 0]
+parts:
+  - name: tube
+    group: f
+    mat: body
+    cone: {a: [-0.5, 0, 0.75], b: [0.35, 0, 0.75], r1: 0.13}
+    regions:
+      - {where: "(x > -0.08) & (x < 0.05)", mat: band}
+  - {name: cap, group: f, mat: cap, cone: {a: [-0.62, 0, 0.75], b: [-0.45, 0, 0.75], r1: 0.15}}
+  - {name: tip, group: f, mat: tip, cone: {a: [0.35, 0, 0.75], b: [0.55, 0, 0.75], r1: 0.1, r2: 0.07}}

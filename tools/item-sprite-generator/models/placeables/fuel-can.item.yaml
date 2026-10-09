@@ -1,0 +1,21 @@
+name: fuel-can
+render: {inner_lines: selout, depth_jump: 0.1, ao: {strength: 0.5, threshold: 0.35}}
+materials:
+  can: {ramp: signal_red}
+  emboss: {ramp: signal_red, bands: [0.5, 0.75, 0.9], priority: 2}
+  steel: {ramp: steel, priority: 2}
+  handle: {ramp: gunmetal, priority: 2}
+groups:
+  can: {k: 0.0}
+  spout: {k: 0.02, join: 0.0}
+parts:
+  - name: body
+    group: can
+    mat: can
+    box: {c: [0, 0, 0.45], half: [0.42, 0.2, 0.45], radius: 0.07}
+    regions:
+      - {where: "(y < -0.1) & ((abs(abs(x) * 1.0 - abs(z - 0.45) * 0.9) < 0.05) | (abs(x) > 0.34) | (abs(z - 0.45) > 0.38))", mat: emboss}
+  - {name: grip-l, group: spout, mat: handle, cone: {a: [-0.15, 0, 0.85], b: [-0.15, 0, 1.12], r1: 0.05}}
+  - {name: grip-r, group: spout, mat: handle, cone: {a: [0.12, 0, 0.85], b: [0.12, 0, 1.12], r1: 0.05}}
+  - {name: grip, group: spout, mat: handle, cone: {a: [-0.15, 0, 1.12], b: [0.12, 0, 1.12], r1: 0.055}}
+  - {name: spout, group: spout, mat: steel, cone: {a: [0.3, 0, 0.9], b: [0.3, 0, 1.15], r1: 0.09}}

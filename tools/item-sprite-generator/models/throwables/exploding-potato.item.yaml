@@ -1,0 +1,26 @@
+name: exploding-potato
+render: {inner_lines: selout, depth_jump: 0.1, ao: {strength: 0.6, threshold: 0.35}}
+materials:
+  skin: {ramp: khaki}
+  eye: {ramp: leather, priority: 2}
+  stick: {ramp: signal_red, priority: 2}
+  tape: {ramp: polymer, priority: 3}
+  fuse: {ramp: paper, priority: 3}
+  spark: {ramp: caution_yellow, priority: 4}
+groups:
+  p: {k: 0.05}
+  charge: {k: 0.0, join: 0.0}
+  fuse: {k: 0.0, join: 0.0}
+parts:
+  - {name: body, group: p, mat: skin, ellipsoid: {c: [-0.12, 0, 0.36], r: [0.48, 0.36, 0.36]}, regions: [{where: "(y < -0.1) & (z > 0.45) & (((x + 0.35)**2 + (z - 0.5)**2 < 0.004) | ((x - 0.1)**2 + (z - 0.52)**2 < 0.004))", mat: eye}]}
+  - {name: bump, group: p, mat: skin, ellipsoid: {c: [-0.45, 0.0, 0.3], r: [0.17, 0.2, 0.18]}}
+  - {name: lump, group: p, mat: skin, ellipsoid: {c: [0.15, 0.0, 0.3], r: [0.17, 0.2, 0.18]}}
+  - name: charge
+    group: charge
+    mat: stick
+    cone: {a: [0.4, -0.3, 0.1], b: [0.4, -0.3, 0.8], r1: 0.14}
+    regions:
+      - {where: "(z > 0.3) & (z < 0.4)", mat: tape}
+  - {name: fuse1, group: fuse, mat: fuse, cone: {a: [0.4, -0.3, 0.8], b: [0.46, -0.3, 0.95], r1: 0.05}}
+  - {name: fuse2, group: fuse, mat: fuse, cone: {a: [0.46, -0.3, 0.95], b: [0.38, -0.3, 1.1], r1: 0.05}}
+  - {name: spark, group: fuse, mat: spark, ellipsoid: {c: [0.36, -0.3, 1.18], r: [0.1, 0.1, 0.1]}}

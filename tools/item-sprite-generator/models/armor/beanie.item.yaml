@@ -1,0 +1,24 @@
+name: beanie
+render: {inner_lines: selout, depth_jump: 0.1, ao: {strength: 0.6, threshold: 0.35}}
+materials:
+  knit: {ramp: signal_red}
+  rib: {ramp: signal_red, bands: [0.5, 0.75, 0.9], priority: 2}
+  cuff: {ramp: gunmetal}
+  cuffrib: {ramp: gunmetal, bands: [0.3, 0.55, 0.8, 0.95], priority: 2}
+groups:
+  h: {k: 0.0}
+  c: {k: 0.0, join: 0.0}
+parts:
+  - name: dome
+    group: h
+    mat: knit
+    ellipsoid: {c: [0, 0, 0.15], r: [0.46, 0.46, 0.55]}
+    regions:
+      - {where: "(z > 0.2) & (np.sin(np.arctan2(y, x) * 7) > 0.5)", mat: rib}
+  - {name: cut, group: h, mat: knit, op: subtract, box: {c: [0, 0, -0.5], half: [1, 1, 0.5]}}
+  - name: cuff
+    group: c
+    mat: cuff
+    ellipsoid: {c: [0, 0, 0.12], r: [0.52, 0.52, 0.2]}
+    regions:
+      - {where: "np.sin(np.arctan2(y, x) * 9) > 0.4", mat: cuffrib}

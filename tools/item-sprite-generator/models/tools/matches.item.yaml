@@ -1,0 +1,24 @@
+name: matches
+render: {inner_lines: selout, depth_jump: 0.1, ao: {strength: 0.5, threshold: 0.35}}
+materials:
+  cover: {ramp: paper}
+  strike: {ramp: gunmetal, priority: 2}
+  head: {ramp: signal_red, priority: 3}
+  stick: {ramp: wood, priority: 2}
+groups:
+  book: {k: 0.0}
+  m0: {k: 0.0, join: 0.0}
+  m1: {k: 0.0, join: 0.0}
+  m2: {k: 0.0, join: 0.0}
+  m3: {k: 0.0, join: 0.0}
+parts:
+  - name: book
+    group: book
+    mat: cover
+    box: {c: [0, 0, 0.25], half: [0.4, 0.1, 0.25], radius: 0.02}
+    regions:
+      - {where: "(y < -0.05) & (z < 0.17)", mat: strike}
+  - {name: m0, group: m0, mat: stick, cone: {a: [-0.27, 0, 0.4], b: [-0.27, 0, 0.9], r1: 0.06}, regions: [{where: "z > 0.74", mat: head}]}
+  - {name: m1, group: m1, mat: stick, cone: {a: [-0.09, 0, 0.4], b: [-0.09, 0, 0.98], r1: 0.06}, regions: [{where: "z > 0.82", mat: head}]}
+  - {name: m2, group: m2, mat: stick, cone: {a: [0.09, 0, 0.4], b: [0.09, 0, 0.9], r1: 0.06}, regions: [{where: "z > 0.74", mat: head}]}
+  - {name: m3, group: m3, mat: stick, cone: {a: [0.27, 0, 0.4], b: [0.27, 0, 0.98], r1: 0.06}, regions: [{where: "z > 0.82", mat: head}]}

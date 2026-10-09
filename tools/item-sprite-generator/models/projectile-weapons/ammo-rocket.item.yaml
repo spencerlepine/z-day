@@ -1,0 +1,24 @@
+name: ammo-rocket
+render: {inner_lines: selout, depth_jump: 0.1, ao: {strength: 0.5, threshold: 0.35}}
+materials:
+  body: {ramp: olive_drab}
+  band: {ramp: steel, priority: 2}
+  nose: {ramp: signal_red, priority: 2}
+  fin: {ramp: steel}
+groups:
+  body: {k: 0.02}
+  fins: {k: 0.0, join: 0.0}
+tilt: [38, 0]
+parts:
+  - name: tube
+    group: body
+    mat: body
+    cone: {a: [-0.2, 0, 0.75], b: [0.35, 0, 0.75], r1: 0.14}
+    regions:
+      - {where: "abs(x - 0.0) < 0.04", mat: band}
+  - {name: nose, group: body, mat: nose, cone: {a: [0.3, 0, 0.75], b: [0.62, 0, 0.75], r1: 0.14, r2: 0.02}}
+  - {name: nozzle, group: body, mat: fin, cone: {a: [-0.36, 0, 0.75], b: [-0.2, 0, 0.75], r1: 0.1, r2: 0.14}}
+  - {name: fin-top, group: fins, mat: fin, box: {c: [-0.3, 0, 0.9], half: [0.1, 0.03, 0.12], radius: 0.01}, rot: [0, 0, 0]}
+  - {name: fin-bot, group: fins, mat: fin, box: {c: [-0.3, 0, 0.6], half: [0.1, 0.03, 0.12], radius: 0.01}}
+  - {name: fin-l, group: fins, mat: fin, box: {c: [-0.3, -0.15, 0.75], half: [0.1, 0.12, 0.03], radius: 0.01}}
+  - {name: fin-r, group: fins, mat: fin, box: {c: [-0.3, 0.15, 0.75], half: [0.1, 0.12, 0.03], radius: 0.01}}

@@ -1,0 +1,27 @@
+name: generator-control-module
+render: {inner_lines: selout, depth_jump: 0.1, ao: {strength: 0.5, threshold: 0.35}}
+materials:
+  case: {ramp: gunmetal}
+  lid: {ramp: steel}
+  plate: {ramp: caution_yellow, bands: [-0.9, -0.3, 0.2], priority: 2}
+  bolt: {ramp: polymer, priority: 3}
+  stud: {ramp: steel, priority: 3}
+groups:
+  c: {k: 0.0}
+  s: {k: 0.0, join: 0.0}
+yaw: -15
+parts:
+  - name: case
+    group: c
+    mat: case
+    box: {c: [0, 0, 0.36], half: [0.55, 0.27, 0.36], radius: 0.04}
+    regions:
+      - {where: "z > 0.62", mat: lid}
+      - {where: "(y < -0.18) & (z > 0.12) & (z < 0.56) & (abs(x) < 0.4)", mat: plate}
+      - {where: "(y < -0.18) & (abs(x + 0.02*(z-0.3)/0.1) < 0.045) & (z > 0.2) & (z < 0.5)", mat: bolt}
+      - {where: "(y < -0.18) & (abs(z - 0.35) < 0.04) & (abs(x) < 0.15)", mat: bolt}
+  - {name: ear-l, group: c, mat: case, box: {c: [-0.6, 0, 0.1], half: [0.07, 0.2, 0.05]}}
+  - {name: ear-r, group: c, mat: case, box: {c: [0.6, 0, 0.1], half: [0.07, 0.2, 0.05]}}
+  - {name: s1, group: s, mat: stud, cone: {a: [-0.3, 0, 0.7], b: [-0.3, 0, 0.88], r1: 0.1}}
+  - {name: s2, group: s, mat: stud, cone: {a: [0, 0, 0.7], b: [0, 0, 0.88], r1: 0.1}}
+  - {name: s3, group: s, mat: stud, cone: {a: [0.3, 0, 0.7], b: [0.3, 0, 0.88], r1: 0.1}}

@@ -1,0 +1,21 @@
+name: bandage
+render: {inner_lines: selout, depth_jump: 0.1, ao: {strength: 0.6, threshold: 0.35}}
+materials:
+  gauze: {ramp: plastic_white}
+  layer: {ramp: plastic_white, bands: [0.2, 0.5, 0.8], priority: 2}
+  tape: {ramp: signal_red, priority: 2}
+  core: {ramp: polymer, priority: 3}
+groups:
+  roll: {k: 0.0}
+  tail: {k: 0.0, join: 0.0}
+parts:
+  - name: roll
+    group: roll
+    mat: gauze
+    cone: {a: [0, 0, 0], b: [0, 0, 0.5], r1: 0.42}
+    regions:
+      - {where: "(z > 0.3) & (x**2 + y**2 < 0.022)", mat: core}
+      - {where: "(z > 0.3) & (abs(np.sqrt(x**2 + y**2) - 0.28) < 0.02)", mat: layer}
+      - {where: "(z > 0.14) & (z < 0.3)", mat: tape}
+  - {name: cut-top, group: roll, mat: gauze, op: subtract, box: {c: [0, 0, 0.67], half: [0.6, 0.6, 0.2]}}
+  - {name: flap, group: tail, mat: gauze, box: {c: [0.34, -0.4, 0.08], half: [0.3, 0.12, 0.04], radius: 0.02}, rot: [0, 0, -20]}

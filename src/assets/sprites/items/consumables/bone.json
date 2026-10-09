@@ -1,7 +1,15 @@
 {
   "image": "/sprites/items/consumables/bone.png",
-  "size": { "w": 16, "h": 16 },
+  "size": {
+    "w": 24,
+    "h": 24
+  },
   "frames": {
-    "bone": { "x": 0, "y": 0, "w": 16, "h": 16 }
+    "bone": {
+      "x": 0,
+      "y": 0,
+      "w": 24,
+      "h": 24
+    }
   }
 }

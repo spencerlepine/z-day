@@ -1,0 +1,23 @@
+name: spiked-bat
+render: {inner_lines: selout, depth_jump: 0.1, ao: {strength: 0.5, threshold: 0.35}}
+materials:
+  wood: {ramp: wood}
+  nail: {ramp: steel, priority: 3}
+  tape: {ramp: steel, bands: [0.2, 0.4, 0.6, 0.8]}
+groups:
+  bat: {k: 0.0}
+  nails: {k: 0.0, join: 0.0}
+parts:
+  - name: barrel
+    group: bat
+    mat: wood
+    cone: {a: [-0.62, 0, 0.75], b: [0.62, 0, 0.75], r1: 0.05, r2: 0.12}
+    regions:
+      - {where: "(x < -0.32) & (x > -0.55)", mat: tape}
+  - {name: end, group: bat, mat: wood, ellipsoid: {c: [0.6, 0, 0.75], r: [0.06, 0.12, 0.12]}}
+  - {name: n1, group: nails, mat: nail, cone: {a: [0.15, 0, 0.8], b: [0.2, 0, 1.0], r1: 0.05, r2: 0.012}}
+  - {name: n2, group: nails, mat: nail, cone: {a: [0.38, 0, 0.82], b: [0.46, 0, 1.04], r1: 0.05, r2: 0.012}}
+  - {name: n3, group: nails, mat: nail, cone: {a: [0.3, 0, 0.7], b: [0.36, 0, 0.5], r1: 0.05, r2: 0.012}}
+  - {name: n4, group: nails, mat: nail, cone: {a: [0.52, 0, 0.7], b: [0.6, 0, 0.5], r1: 0.05, r2: 0.012}}
+  - {name: n5, group: nails, mat: nail, cone: {a: [0.55, 0, 0.82], b: [0.7, 0, 0.95], r1: 0.05, r2: 0.012}}
+tilt: [38, 0]

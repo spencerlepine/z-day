@@ -1,0 +1,20 @@
+name: gas-mask
+render: {inner_lines: selout, depth_jump: 0.1, ao: {strength: 0.6, threshold: 0.35}}
+materials:
+  rubber: {ramp: polymer}
+  lens: {ramp: plastic_white, priority: 2}
+  rim: {ramp: gunmetal, priority: 2}
+  can: {ramp: label_orange, priority: 2}
+  strap: {ramp: gunmetal}
+groups:
+  f: {k: 0.05}
+  g: {k: 0.0, join: 0.0}
+parts:
+  - {name: face, group: f, mat: rubber, ellipsoid: {c: [0, 0, 0.5], r: [0.46, 0.3, 0.5]}}
+  - {name: chin, group: f, mat: rubber, ellipsoid: {c: [0, -0.05, 0.12], r: [0.3, 0.25, 0.22]}}
+  - {name: rim-l, group: g, mat: rim, ellipsoid: {c: [-0.26, -0.2, 0.6], r: [0.19, 0.12, 0.19]}}
+  - {name: rim-r, group: g, mat: rim, ellipsoid: {c: [0.26, -0.2, 0.6], r: [0.19, 0.12, 0.19]}}
+  - {name: lens-l, group: g, mat: lens, ellipsoid: {c: [-0.26, -0.26, 0.6], r: [0.14, 0.08, 0.14]}}
+  - {name: lens-r, group: g, mat: lens, ellipsoid: {c: [0.26, -0.26, 0.6], r: [0.14, 0.08, 0.14]}}
+  - {name: filter, group: g, mat: can, cone: {a: [0, -0.2, 0.14], b: [0, -0.62, 0.14], r1: 0.18}, regions: [{where: "y < -0.5", mat: rim}]}
+  - {name: strap, group: g, mat: strap, box: {c: [0, 0.1, 0.92], half: [0.3, 0.12, 0.05], radius: 0.02}}

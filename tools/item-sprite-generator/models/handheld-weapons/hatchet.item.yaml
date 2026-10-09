@@ -1,0 +1,25 @@
+name: hatchet
+render: {inner_lines: selout, depth_jump: 0.1, ao: {strength: 0.5, threshold: 0.35}}
+materials:
+  wood: {ramp: wood}
+  head: {ramp: steel}
+  edge: {ramp: steel, bands: [0.4, 0.6, 0.8, 0.9], priority: 2}
+  grip: {ramp: signal_red, priority: 2}
+groups:
+  haft: {k: 0.0}
+  head: {k: 0.03, join: 0.0}
+tilt: [38, 0]
+parts:
+  - name: haft
+    group: haft
+    mat: wood
+    cone: {a: [-0.5, 0, 0.75], b: [0.2, 0, 0.75], r1: 0.075, r2: 0.065}
+    regions:
+      - {where: "x < -0.2", mat: grip}
+  - {name: poll, group: head, mat: head, box: {c: [0.15, 0, 0.75], half: [0.12, 0.08, 0.15], radius: 0.03}}
+  - name: blade
+    group: head
+    mat: head
+    ellipsoid: {c: [0.38, 0, 0.75], r: [0.17, 0.035, 0.24]}
+    regions:
+      - {where: "x > 0.45", mat: edge}

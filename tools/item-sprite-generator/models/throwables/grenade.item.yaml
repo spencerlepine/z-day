@@ -1,0 +1,20 @@
+name: grenade
+render: {inner_lines: selout, depth_jump: 0.1, ao: {strength: 0.6, threshold: 0.35}}
+materials:
+  body: {ramp: olive_drab}
+  groove: {ramp: olive_drab, bands: [0.55, 0.9, 0.99], priority: 2}
+  fuse: {ramp: steel}
+groups:
+  body: {k: 0.0}
+  fuse: {k: 0.02, join: 0.0}
+parts:
+  - name: body
+    group: body
+    mat: body
+    ellipsoid: {c: [0, 0, 0.36], r: [0.27, 0.27, 0.34]}
+    regions:
+      - {where: "(np.sin(z * 30) > 0.6) | (np.cos(np.arctan2(y, x) * 6) > 0.8)", mat: groove}
+  - {name: neck, group: fuse, mat: fuse, cone: {a: [0, 0, 0.62], b: [0, 0, 0.78], r1: 0.09, r2: 0.08}}
+  - {name: spoon, group: fuse, mat: fuse, box: {c: [0.2, 0, 0.5], half: [0.035, 0.05, 0.2], radius: 0.015}}
+  - {name: ring, group: fuse, mat: fuse, ellipsoid: {c: [-0.16, -0.02, 0.76], r: [0.09, 0.025, 0.09]}}
+  - {name: ring-hole, group: fuse, mat: fuse, op: subtract, ellipsoid: {c: [-0.16, -0.02, 0.76], r: [0.05, 0.2, 0.05]}}

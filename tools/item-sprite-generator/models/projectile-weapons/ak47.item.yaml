@@ -1,0 +1,24 @@
+name: ak47
+render: {inner_lines: selout, depth_jump: 0.08, ao: {strength: 0.5, threshold: 0.35}}
+materials:
+  metal: {ramp: gunmetal}
+  wood: {ramp: wood}
+  dark: {ramp: polymer}
+  barrel: {ramp: gunmetal, bands: [0.2, 0.4, 0.7, 0.9]}
+groups:
+  gun: {k: 0.0}
+tilt: [38, 0]
+lift: 1
+parts:
+  - {name: receiver, group: gun, mat: metal, box: {c: [-0.2, 0, 0.75], half: [0.32, 0.085, 0.12], radius: 0.02}}
+  - {name: cover, group: gun, mat: metal, box: {c: [-0.15, 0, 0.88], half: [0.3, 0.065, 0.04], radius: 0.015}}
+  - {name: lower-wood, group: gun, mat: wood, box: {c: [0.45, 0, 0.69], half: [0.28, 0.09, 0.11], radius: 0.03}}
+  - {name: upper-wood, group: gun, mat: wood, box: {c: [0.42, 0, 0.9], half: [0.2, 0.07, 0.05], radius: 0.02}}
+  - {name: gastube, group: gun, mat: metal, cone: {a: [0.5, 0, 0.99], b: [0.88, 0, 0.9], r1: 0.05, r2: 0.05}}
+  - {name: barrel, group: gun, mat: barrel, cone: {a: [0.7, 0, 0.77], b: [1.05, 0, 0.77], r1: 0.065, r2: 0.065}}
+  - {name: sight, group: gun, mat: metal, box: {c: [0.95, 0, 0.92], half: [0.04, 0.04, 0.12], radius: 0.005}}
+  - {name: mag1, group: gun, mat: dark, box: {c: [0.06, 0, 0.42], half: [0.12, 0.08, 0.24], radius: 0.015}, rot: [-8, 0, 0]}
+  - {name: mag2, group: gun, mat: dark, box: {c: [0.3, 0, 0.1], half: [0.12, 0.08, 0.22], radius: 0.015}, rot: [-45, 0, 0]}
+  - {name: grip, group: gun, mat: wood, box: {c: [-0.42, 0, 0.5], half: [0.09, 0.08, 0.22], radius: 0.02}, rot: [-20, 0, 0]}
+  - {name: stock, group: gun, mat: wood, box: {c: [-0.8, 0, 0.68], half: [0.3, 0.09, 0.17], radius: 0.03}, rot: [6, 0, 0]}
+  - {name: butt, group: gun, mat: wood, box: {c: [-1.08, 0, 0.62], half: [0.05, 0.09, 0.2], radius: 0.015}}

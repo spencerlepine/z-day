@@ -1,0 +1,26 @@
+name: school-bag
+render: {inner_lines: selout, depth_jump: 0.1, ao: {strength: 0.6, threshold: 0.35}}
+materials:
+  body: {ramp: signal_red}
+  pocket: {ramp: gunmetal, bands: [0.2, 0.45, 0.7, 0.9]}
+  strap: {ramp: polymer, priority: 2}
+  zip: {ramp: steel, priority: 3}
+groups:
+  b: {k: 0.03}
+  s: {k: 0.0, join: 0.0}
+parts:
+  - name: body
+    group: b
+    mat: body
+    box: {c: [0, 0, 0.45], half: [0.4, 0.2, 0.45], radius: 0.12}
+    regions:
+      - {where: "(y < -0.1) & (z > 0.68) & (z < 0.72)", mat: zip}
+  - name: pocket
+    group: b
+    mat: pocket
+    box: {c: [0, -0.2, 0.28], half: [0.3, 0.1, 0.2], radius: 0.07}
+    regions:
+      - {where: "(y < -0.25) & (z > 0.4) & (z < 0.45)", mat: zip}
+  - {name: handle, group: s, mat: strap, cone: {a: [-0.14, 0, 0.88], b: [-0.14, 0, 1.02], r1: 0.05}}
+  - {name: handle2, group: s, mat: strap, cone: {a: [0.14, 0, 0.88], b: [0.14, 0, 1.02], r1: 0.05}}
+  - {name: handle3, group: s, mat: strap, cone: {a: [-0.14, 0, 1.02], b: [0.14, 0, 1.02], r1: 0.05}}

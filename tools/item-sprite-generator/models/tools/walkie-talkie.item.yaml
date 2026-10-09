@@ -1,0 +1,25 @@
+name: walkie-talkie
+render: {inner_lines: selout, depth_jump: 0.1, ao: {strength: 0.5, threshold: 0.35}}
+materials:
+  body: {ramp: gunmetal}
+  grille: {ramp: steel, bands: [0.2, 0.4, 0.6, 0.8], priority: 2}
+  slot: {ramp: polymer, priority: 3}
+  knob: {ramp: label_orange, priority: 2}
+  ant: {ramp: steel}
+groups:
+  r: {k: 0.0}
+  ant: {k: 0.0, join: 0.0}
+yaw: 12
+parts:
+  - name: body
+    group: r
+    mat: body
+    box: {c: [0, 0, 0.5], half: [0.24, 0.13, 0.5], radius: 0.07}
+    regions:
+      - {where: "(y < -0.08) & (z > 0.6) & (z < 0.88) & (abs(x) < 0.17)", mat: grille}
+      - {where: "(y < -0.08) & (z > 0.66) & (z < 0.7) & (abs(x) < 0.17)", mat: slot}
+      - {where: "(y < -0.08) & (z > 0.76) & (z < 0.8) & (abs(x) < 0.17)", mat: slot}
+      - {where: "(y < -0.08) & (z > 0.2) & (z < 0.5) & (abs(x) < 0.15)", mat: knob}
+  - {name: ptt, group: r, mat: knob, box: {c: [-0.26, 0, 0.7], half: [0.04, 0.09, 0.14], radius: 0.02}}
+  - {name: dial, group: ant, mat: knob, cone: {a: [0.1, 0, 1.0], b: [0.1, 0, 1.12], r1: 0.09}}
+  - {name: antenna, group: ant, mat: ant, cone: {a: [-0.12, 0, 1.0], b: [-0.12, 0, 1.55], r1: 0.06, r2: 0.045}}

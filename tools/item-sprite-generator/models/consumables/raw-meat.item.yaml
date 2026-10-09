@@ -1,0 +1,27 @@
+name: raw-meat
+render: {inner_lines: selout, depth_jump: 0.1, ao: {strength: 0.5, threshold: 0.35}}
+materials:
+  meat: {ramp: meat}
+  fat: {ramp: plastic_white, priority: 2}
+  bone: {ramp: paper, priority: 3}
+  marble: {ramp: meat, bands: [0.4, 0.75, 0.9], priority: 1}
+groups:
+  steak: {k: 0.07}
+  bone: {k: 0.02, join: 0.0}
+parts:
+  - name: lobe-a
+    group: steak
+    mat: meat
+    ellipsoid: {c: [-0.2, 0, 0.52], r: [0.3, 0.13, 0.4]}
+    noise: {amp: 0.015, freq: 7, seed: 3}
+    regions:
+      - {where: "(((x + 0.2) / 0.3) ** 2 + ((z - 0.52) / 0.4) ** 2 > 0.78)", mat: fat}
+      - {where: "(y < -0.05) & (np.sin(x * 22 + z * 11) > 0.85)", mat: marble}
+  - name: lobe-b
+    group: steak
+    mat: meat
+    ellipsoid: {c: [0.2, 0, 0.45], r: [0.34, 0.13, 0.33]}
+    regions:
+      - {where: "(((x - 0.2) / 0.34) ** 2 + ((z - 0.45) / 0.33) ** 2 > 0.78)", mat: fat}
+  - {name: bar, group: bone, mat: bone, box: {c: [0.0, -0.09, 0.5], half: [0.065, 0.04, 0.4], radius: 0.02}}
+  - {name: stem, group: bone, mat: bone, box: {c: [0.2, -0.09, 0.46], half: [0.2, 0.04, 0.065], radius: 0.02}}

@@ -587,3 +587,42 @@
 - **Open questions:** Kept as two tasks by assumption (split question was unanswered); confirm. Depends on the battery rework.
 
 - **Result:** `ItemId.POWER_PACK` (TOOL, RARE, stack 3, `_powerSource: true`, contract `tool`). Placeholder art copied to `items/tools/16x16-power-pack.{png,json}` (TODO-HUMAN-ADD-ART). Loot: metal crate 5%, metal tall cabinet 8% (ammo crate stack and toolbox were at the 18-entry chest cap). Audit: Flashlight wired as an off-hand light (`_lightRadius` 0.18, headlamp-style tint, description says it needs a battery); Walkie Talkie and Radar are unimplemented, left a TODO on Batteries.
+
+### From ART-TODO.md
+
+### Redraw stairs up/down sprites [STATUS: DONE]
+- **Description:** The stairs up/down sprites (wood, steel, stone, concrete in the vertical-links atlas) should read clearly as vertical transitions, in the same spirit as the ladder-up fix. Sized as a medium feature, separate from the ladder task. Agent should propose mockups before shipping.
+- **Effort:** M
+- **Parallelizable:** yes
+- **Model:** smart
+- **Type:** art/sprite pipeline
+- **Needs design doc:** no
+- **Open questions:** Effort, model and design-doc fields filled from my recommendation (you only said "medium"); confirm. Exact problem with the current stairs art not specified.
+- **Result:** Redrew `stairs-down` / `stairs-up` in all four styles (wood, stone, concrete, steel) with the "deep well" look: up = light at the far end, down = darkness at the far end with an inner wall and curbs. Before/after: `.dev/tmp/stairs/review/before-after-3x.png`; old art in `.dev/tmp/stairs/before/`. Plan + decisions: `.dev/features/STAIR-DESIGN-PLAN.md`. Weak spot: up-n1 has only ~5 px for the steps, so the glow and dark slot carry the read.
+
+### Model the floor stair shapes (replace placeholders) [STATUS: DONE]
+- **Description:** The floor stairs (`stairs_<down|up>_<facing><length>`, `stairDefs` in InteractableRegistry.ts) come in 16 shapes. Only `stairs-down-n2` has art (it reuses `stairs-down` from the vertical-links atlas). The other 15 draw the placeholder icon in every cell, from `src/assets/sprites/tiles/objects/interactable/stairs-placeholder.png`, written by `tools/object-tile-generator/placeholders/stairs-placeholder.py`. Model each one in `models/vertical-links/` and add it to `sheets/vertical-links.sheet.yaml` under the same frame name. Then delete it from the placeholder script's `SHAPES` and rerun the script. Facing is the way the player walks onto the flight. A down flight sinks away in that direction; an up flight rises. Frame sizes: length 1 = 16x16; length 2 = 16x32 (n/s) or 32x16 (e/w). Every frame has `solid: []`. Do this together with "Redraw stairs up/down sprites" so all the stairs share one look.
+  - Down, length 1: `stairs-down-n1`, `stairs-down-s1`, `stairs-down-e1`, `stairs-down-w1`
+  - Down, length 2: `stairs-down-s2`, `stairs-down-e2`, `stairs-down-w2`
+  - Up, length 1: `stairs-up-n1`, `stairs-up-s1`, `stairs-up-e1`, `stairs-up-w1`
+  - Up, length 2: `stairs-up-n2`, `stairs-up-s2`, `stairs-up-e2`, `stairs-up-w2`
+- **Effort:** M
+- **Parallelizable:** yes
+- **Model:** smart
+- **Type:** art/sprite pipeline
+- **Needs design doc:** no
+- **Styles (decided):** every shape in every style, i.e. 45 more frames on top of the 15 above. For each of `stone`, `concrete` and `steel`, add all 15 shapes as `stairs-<down|up>-<facing><length>-<style>` (e.g. `stairs-up-e2-steel`), matching the existing `stairs-down-stone` naming. Map each one in `CONFIG.interiors.levels.styles` (tools/seed-map-generator `lib/config/interiors.mjs`) under its type, e.g. `stairs_up_e2: 'stairs-up-e2-steel'`. Today each style maps only `stairs_down_n2`.
+- **Mirroring (decided):** each east frame can be a horizontally flipped copy of its west frame (and the reverse), so only one of each e/w pair needs modelling. North and south can NOT be flipped: the 3/4 view makes them different drawings, so model both.
+- **Open questions:** None.
+- **Result:** 60 new frames (15 shapes x wood/stone/concrete/steel) in `vertical-links.{png,json}` (now 72 frames, all `solid: []`); e frames are `mirror: true` re-renders of the w models. Placeholder script/atlas deleted; `interiors.mjs` `levels.styles` maps all shapes per style. Review images: `.dev/tmp/stairs/review/{grid-1x,grid-3x,pairs-3x}.png`; atlas preview `tools/object-tile-generator/output/sheets/vertical-links.png`. Not play-tested and maps not regenerated. Weak frames: `stairs-up-s1` (box with a lid), `stairs-up-s2` (cheeks read as rungs), `stairs-down-s2` (can pass for up-n), `stairs-down-n1`/`s1` look alike.
+
+### Design item sprite art style and pipeline [STATUS: DONE]
+- **Description:** Item sprites (loot drops and inventory items) need their own style: a palette like the other art but with more contrast, since world objects (trees, ground) share one style and items need to stand out. Black outlines are an open question; the agent should mock items with and without outlines for me to pick. Current item art is a mess: mixed sizes (24x24, 32x, all AI-generated), some good but needing a resize, some needing a full redraw, some good but with weak contrast and a samey green/grunge palette. Produce a 1-page design doc covering palette and contrast rules, sizing standard, outline decision and the pipeline plan for task "Build item-sprite-generator". No game code.
+- **Effort:** M
+- **Parallelizable:** yes
+- **Model:** smart
+- **Type:** art/sprite pipeline
+- **Needs design doc:** yes
+- **Open questions:** Outline vs no outline (mockups decide); target sprite size.
+- **Design doc (approved):** `.dev/features/ITEM-SPRITE-STYLE-AND-PIPELINE.md`. Decided: 24×24 px, dark 1 px outline `#12100e`, palette `.dev/mockups/item-sprites/palettes/items.yaml` (mockups and scratch renderer in `.dev/mockups/item-sprites/`). This is a NEW tool, `tools/item-sprite-generator/`, which reuses the object-tile-generator renderer (objgen). It is not an extension of object-tile-generator. Continue from that doc and build out the tool.
+- **Result:** Tool built at `tools/item-sprite-generator/` (README, CLAUDE.md, `palettes/items.yaml`, `models/<category>/<sprite>.item.yaml`; `render`, `contact`, `import`). All 119 item sprites redrawn at 24×24 and imported over the old art; checklist in `tools/item-sprite-generator/ITEM-CHECKLIST.md`. Long guns use the diagonal `tilt` + `lift: 1` pattern. `AGENTS.md` points agents at the tool.

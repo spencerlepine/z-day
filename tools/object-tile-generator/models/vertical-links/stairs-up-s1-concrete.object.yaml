@@ -1,0 +1,38 @@
+# Concrete floor stair up, facing south, 1 cell (`stairs_up_s1`, `concrete` style): the wood
+# `stairs-up-s1` in poured concrete. The first step is the north end and the flight climbs SOUTH toward the
+# camera, so the risers face away: tread tops stepping up south and brightening toward the top, each lower
+# step's north edge hazard-nosed yellow, grimy cheek walls stepping up toward the camera, the top step lit
+# cold (up = light at the far end). Walked over: `box: null`.
+name: stairs-up-s1-concrete
+description: A short poured concrete flight with yellow hazard nosing climbing south toward the camera between cheek walls, its top step lit cold.
+cells: [1, 1]
+foot: [8, 15]
+box: null
+shadow: null
+seed: 1
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+materials:
+  light: {ramp: clinic-lightbox, bands: [-9, -9]}
+  nose:  {ramp: fire-hydrant-yellow, bands: [-9, -9, 9], priority: 3}
+  tread: {ramp: jersey_barrier_concrete, bands: [-0.3, 0.2, 0.7]}
+  t1:    {ramp: jersey_barrier_concrete, bands: [-0.15, 0.4, 0.9]}
+  t3:    {ramp: jersey_barrier_grime, bands: [-0.3, 0.2, 0.7]}
+  cheek: {ramp: jersey_barrier_grime, bands: [-0.1, 0.5, 9]}
+
+groups:
+  stairs: {k: 0.0}
+
+parts:
+  # steps from the high south end (its top lit cold by the floor above) down to the first step north,
+  # each lower tread a shade darker, away from the light; a hazard nosing on each lower step's north edge
+  - {group: stairs, mat: tread, box: {c: [0, 0.300, 0.120], half: [0.24, 0.200, 0.120]}, regions: [{where: "z > 0.220", mat: light}]}
+  - {group: stairs, mat: t1, box: {c: [0, 0.700, 0.080], half: [0.24, 0.200, 0.080]}, regions: [{where: "(y > 0.850) & (z > 0.130)", mat: nose}]}
+  - {group: stairs, mat: t3, box: {c: [0, 1.100, 0.040], half: [0.24, 0.200, 0.040]}, regions: [{where: "(y > 1.250) & (z > 0.050)", mat: nose}]}
+  # cheek walls stepping down with the flight from the high south end
+  - {group: stairs, mat: cheek, box: {c: [-0.31, 0.300, 0.150], half: [0.06, 0.200, 0.150]}}
+  - {group: stairs, mat: cheek, box: {c: [0.31, 0.300, 0.150], half: [0.06, 0.200, 0.150]}}
+  - {group: stairs, mat: cheek, box: {c: [-0.31, 0.700, 0.110], half: [0.06, 0.200, 0.110]}}
+  - {group: stairs, mat: cheek, box: {c: [0.31, 0.700, 0.110], half: [0.06, 0.200, 0.110]}}
+  - {group: stairs, mat: cheek, box: {c: [-0.31, 1.100, 0.070], half: [0.06, 0.200, 0.070]}}
+  - {group: stairs, mat: cheek, box: {c: [0.31, 1.100, 0.070], half: [0.06, 0.200, 0.070]}}

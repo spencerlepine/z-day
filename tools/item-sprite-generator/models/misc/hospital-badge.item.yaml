@@ -1,0 +1,24 @@
+name: hospital-badge
+render: {inner_lines: selout, depth_jump: 0.1, ao: {strength: 0.5, threshold: 0.35}}
+materials:
+  card: {ramp: plastic_white}
+  band: {ramp: glass_green, priority: 2}
+  photo: {ramp: steel, priority: 3}
+  line: {ramp: polymer, priority: 3}
+  clip: {ramp: steel, priority: 2}
+groups:
+  card: {k: 0.0}
+  clip: {k: 0.02, join: 0.0}
+parts:
+  - name: card
+    group: card
+    mat: card
+    box: {c: [0, 0, 0.45], half: [0.32, 0.05, 0.44], radius: 0.05}
+    regions:
+      - {where: "z > 0.62", mat: band}
+      - {where: "(y < -0.02) & (z > 0.3) & (z < 0.58) & (x < -0.02) & (x > -0.26)", mat: photo}
+      - {where: "(y < -0.02) & (z > 0.4) & (z < 0.5) & (x > 0.06) & (x < 0.26)", mat: line}
+      - {where: "(y < -0.02) & (z > 0.2) & (z < 0.28) & (abs(x) < 0.26)", mat: line}
+  - {name: clip, group: clip, mat: clip, box: {c: [0, 0, 0.93], half: [0.1, 0.045, 0.06], radius: 0.02}}
+  - {name: loop, group: clip, mat: clip, ellipsoid: {c: [0, 0, 1.0], r: [0.12, 0.045, 0.1]}}
+  - {name: loop-hole, group: clip, mat: clip, op: subtract, ellipsoid: {c: [0, 0, 1.0], r: [0.05, 0.2, 0.045]}}

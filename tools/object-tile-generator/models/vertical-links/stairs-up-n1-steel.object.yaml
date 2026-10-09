@@ -1,0 +1,9 @@
+# Bunker floor stair up, facing north, 1 cell (`stairs_up_n1`, `steel` style): the wall-slot
+# `stairs-up-steel`'s flight standing in the room, climbing north into the dark stairwell, cold light from
+# the floor above at its top.
+name: stairs-up-n1-steel
+description: A short riveted steel flight with hazard nosings climbing north between cheek walls, cold light at its top.
+cells: [1, 1]
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+instances:
+  - {include: stairs-up-steel.object.yaml, foot: [8, 15], box: null, shadow: null}

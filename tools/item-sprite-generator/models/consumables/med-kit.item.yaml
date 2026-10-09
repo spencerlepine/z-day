@@ -1,0 +1,22 @@
+name: med-kit
+render: {inner_lines: selout, depth_jump: 0.12, ao: {strength: 0.6, threshold: 0.35}}
+materials:
+  shell: {ramp: plastic_white}
+  cross: {ramp: signal_red, priority: 3}
+  handle: {ramp: polymer}
+  latch: {ramp: steel, priority: 2}
+groups:
+  box: {k: 0.0}
+  handle: {k: 0.02, join: 0.0}
+parts:
+  - name: case
+    group: box
+    mat: shell
+    box: {c: [0, 0, 0.3], half: [0.46, 0.26, 0.28], radius: 0.06}
+    regions:
+      - {where: "(y < -0.2) & (((abs(x) < 0.07) & (abs(z - 0.3) < 0.2)) | ((abs(z - 0.3) < 0.07) & (abs(x) < 0.2)))", mat: cross}
+      - {where: "(z > 0.5) & (((abs(x) < 0.07) & (abs(y) < 0.2)) | ((abs(y) < 0.07) & (abs(x) < 0.2)))", mat: cross}
+      - {where: "(y < -0.2) & (abs(z - 0.5) < 0.025)", mat: latch}
+  - {name: grip, group: handle, mat: handle, cone: {a: [-0.17, 0, 0.66], b: [0.17, 0, 0.66], r1: 0.045}}
+  - {name: leg-l, group: handle, mat: handle, cone: {a: [-0.17, 0, 0.55], b: [-0.17, 0, 0.66], r1: 0.04}}
+  - {name: leg-r, group: handle, mat: handle, cone: {a: [0.17, 0, 0.55], b: [0.17, 0, 0.66], r1: 0.04}}

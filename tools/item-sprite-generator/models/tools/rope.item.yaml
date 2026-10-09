@@ -1,0 +1,40 @@
+name: rope
+render: {inner_lines: selout, depth_jump: 0.1, ao: {strength: 0.5, threshold: 0.35}}
+materials:
+  rope: {ramp: khaki}
+  tie: {ramp: signal_red, priority: 3}
+groups:
+  coil: {k: 0.02}
+  tie: {k: 0.0, join: 0.0}
+tilt: [0, -35]
+parts:
+  - {name: c0, group: coil, mat: rope, ellipsoid: {c: [0.223, 0.332, 0.14], r: [0.12, 0.12, 0.11]}}
+  - {name: c1, group: coil, mat: rope, ellipsoid: {c: [0.057, 0.396, 0.14], r: [0.12, 0.12, 0.11]}}
+  - {name: c2, group: coil, mat: rope, ellipsoid: {c: [-0.121, 0.381, 0.14], r: [0.12, 0.12, 0.11]}}
+  - {name: c3, group: coil, mat: rope, ellipsoid: {c: [-0.274, 0.291, 0.14], r: [0.12, 0.12, 0.11]}}
+  - {name: c4, group: coil, mat: rope, ellipsoid: {c: [-0.373, 0.143, 0.14], r: [0.12, 0.12, 0.11]}}
+  - {name: c5, group: coil, mat: rope, ellipsoid: {c: [-0.399, -0.033, 0.14], r: [0.12, 0.12, 0.11]}}
+  - {name: c6, group: coil, mat: rope, ellipsoid: {c: [-0.345, -0.203, 0.14], r: [0.12, 0.12, 0.11]}}
+  - {name: c7, group: coil, mat: rope, ellipsoid: {c: [-0.223, -0.332, 0.14], r: [0.12, 0.12, 0.11]}}
+  - {name: c8, group: coil, mat: rope, ellipsoid: {c: [-0.057, -0.396, 0.14], r: [0.12, 0.12, 0.11]}}
+  - {name: c9, group: coil, mat: rope, ellipsoid: {c: [0.121, -0.381, 0.14], r: [0.12, 0.12, 0.11]}}
+  - {name: c10, group: coil, mat: rope, ellipsoid: {c: [0.274, -0.291, 0.14], r: [0.12, 0.12, 0.11]}}
+  - {name: c11, group: coil, mat: rope, ellipsoid: {c: [0.373, -0.143, 0.14], r: [0.12, 0.12, 0.11]}}
+  - {name: c12, group: coil, mat: rope, ellipsoid: {c: [0.399, 0.033, 0.14], r: [0.12, 0.12, 0.11]}}
+  - {name: c13, group: coil, mat: rope, ellipsoid: {c: [0.345, 0.203, 0.14], r: [0.12, 0.12, 0.11]}}
+  - {name: c14, group: coil, mat: rope, ellipsoid: {c: [-0.275, 0.262, 0.34], r: [0.12, 0.12, 0.11]}}
+  - {name: c15, group: coil, mat: rope, ellipsoid: {c: [-0.365, 0.104, 0.34], r: [0.12, 0.12, 0.11]}}
+  - {name: c16, group: coil, mat: rope, ellipsoid: {c: [-0.372, -0.077, 0.34], r: [0.12, 0.12, 0.11]}}
+  - {name: c17, group: coil, mat: rope, ellipsoid: {c: [-0.293, -0.241, 0.34], r: [0.12, 0.12, 0.11]}}
+  - {name: c18, group: coil, mat: rope, ellipsoid: {c: [-0.148, -0.350, 0.34], r: [0.12, 0.12, 0.11]}}
+  - {name: c19, group: coil, mat: rope, ellipsoid: {c: [0.032, -0.379, 0.34], r: [0.12, 0.12, 0.11]}}
+  - {name: c20, group: coil, mat: rope, ellipsoid: {c: [0.204, -0.320, 0.34], r: [0.12, 0.12, 0.11]}}
+  - {name: c21, group: coil, mat: rope, ellipsoid: {c: [0.330, -0.189, 0.34], r: [0.12, 0.12, 0.11]}}
+  - {name: c22, group: coil, mat: rope, ellipsoid: {c: [0.380, -0.014, 0.34], r: [0.12, 0.12, 0.11]}}
+  - {name: c23, group: coil, mat: rope, ellipsoid: {c: [0.343, 0.164, 0.34], r: [0.12, 0.12, 0.11]}}
+  - {name: c24, group: coil, mat: rope, ellipsoid: {c: [0.227, 0.305, 0.34], r: [0.12, 0.12, 0.11]}}
+  - {name: c25, group: coil, mat: rope, ellipsoid: {c: [0.060, 0.375, 0.34], r: [0.12, 0.12, 0.11]}}
+  - {name: c26, group: coil, mat: rope, ellipsoid: {c: [-0.122, 0.360, 0.34], r: [0.12, 0.12, 0.11]}}
+  - {name: hole, group: coil, mat: rope, op: subtract, cone: {a: [0, 0, 0.0], b: [0, 0, 0.9], r1: 0.2, r2: 0.2}}
+  - {name: tail1, group: coil, mat: rope, cone: {a: [0.38, -0.2, 0.34], b: [0.55, -0.34, 0.16], r1: 0.09, r2: 0.08}}
+  - {name: whip, group: tie, mat: tie, cone: {a: [0.5, -0.31, 0.2], b: [0.8, -0.5, 0.1], r1: 0.115, r2: 0.1}}

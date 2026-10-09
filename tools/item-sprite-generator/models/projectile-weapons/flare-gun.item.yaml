@@ -1,0 +1,16 @@
+name: flare-gun
+render: {inner_lines: selout, depth_jump: 0.08, ao: {strength: 0.5, threshold: 0.35}}
+materials:
+  plastic: {ramp: label_orange}
+  dark: {ramp: polymer}
+  steel: {ramp: steel}
+groups:
+  gun: {k: 0.0}
+parts:
+  - {name: barrel, group: gun, mat: plastic, cone: {a: [-0.1, 0, 0.68], b: [0.65, 0, 0.68], r1: 0.13, r2: 0.13}}
+  - {name: muzzle, group: gun, mat: dark, cone: {a: [0.6, 0, 0.68], b: [0.7, 0, 0.68], r1: 0.14, r2: 0.14}}
+  - {name: frame, group: gun, mat: plastic, box: {c: [-0.22, 0, 0.56], half: [0.18, 0.09, 0.15], radius: 0.04}}
+  - {name: grip, group: gun, mat: plastic, box: {c: [-0.34, 0, 0.3], half: [0.12, 0.085, 0.24], radius: 0.04}, rot: [-18, 0, 0]}
+  - {name: hammer, group: gun, mat: steel, box: {c: [-0.42, 0, 0.82], half: [0.05, 0.03, 0.07], radius: 0.01}}
+  - {name: guard, group: gun, mat: plastic, box: {c: [-0.05, 0, 0.36], half: [0.12, 0.04, 0.08], radius: 0.03}}
+  - {name: guard-hole, group: gun, mat: plastic, op: subtract, box: {c: [-0.05, 0, 0.375], half: [0.07, 0.2, 0.045], radius: 0.01}}

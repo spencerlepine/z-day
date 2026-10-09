@@ -1,0 +1,19 @@
+name: water-bottle
+render: {inner_lines: selout, depth_jump: 0.12, ao: {strength: 0.6, threshold: 0.35}}
+materials:
+  body: {ramp: plastic_white}
+  water: {ramp: signal_blue}
+  cap: {ramp: signal_blue, priority: 2}
+groups:
+  bottle: {k: 0.05}
+  cap: {k: 0.0, join: 0.0}
+parts:
+  - name: belly
+    group: bottle
+    mat: body
+    cone: {a: [0, 0, 0.2], b: [0, 0, 0.75], r1: 0.36}
+    regions:
+      - {where: "z < 0.6", mat: water}
+  - {name: shoulder, group: bottle, mat: body, cone: {a: [0, 0, 0.85], b: [0, 0, 1.05], r1: 0.28, r2: 0.15}}
+  - {name: neck, group: bottle, mat: body, cone: {a: [0, 0, 1.05], b: [0, 0, 1.2], r1: 0.15}}
+  - {name: cap, group: cap, mat: cap, cone: {a: [0, 0, 1.2], b: [0, 0, 1.33], r1: 0.18}}

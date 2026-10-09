@@ -1,15 +1,15 @@
 {
   "image": "/sprites/items/misc/door-key-warehouse.png",
   "size": {
-    "w": 128,
-    "h": 128
+    "w": 24,
+    "h": 24
   },
   "frames": {
     "door-key-warehouse": {
       "x": 0,
       "y": 0,
-      "w": 128,
-      "h": 128
+      "w": 24,
+      "h": 24
     }
   }
 }

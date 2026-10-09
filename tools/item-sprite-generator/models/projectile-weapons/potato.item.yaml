@@ -1,0 +1,17 @@
+name: potato
+render: {inner_lines: selout, depth_jump: 0.1, ao: {strength: 0.6, threshold: 0.35}}
+materials:
+  skin: {ramp: khaki}
+  eye: {ramp: leather, priority: 2}
+groups:
+  p: {k: 0.05}
+parts:
+  - name: body
+    group: p
+    mat: skin
+    ellipsoid: {c: [0, 0, 0.32], r: [0.44, 0.3, 0.3]}
+    noise: {amp: 0.03, freq: 6, seed: 3}
+    regions:
+      - {where: "(y < -0.1) & (((x + 0.17)**2 + (z - 0.38)**2 < 0.0045) | ((x - 0.12)**2 + (z - 0.27)**2 < 0.0045) | ((x - 0.28)**2 + (z - 0.4)**2 < 0.003))", mat: eye}
+  - {name: bump, group: p, mat: skin, ellipsoid: {c: [-0.3, -0.05, 0.28], r: [0.18, 0.15, 0.17]}}
+  - {name: lump, group: p, mat: skin, ellipsoid: {c: [0.28, 0.0, 0.3], r: [0.17, 0.2, 0.18]}}

@@ -1,0 +1,8 @@
+# Floor stair up, facing north, 1 cell (`stairs_up_n1`): the wall-slot `stairs-up`'s flight standing in
+# the room, climbing north into the dark stairwell, warm light from the floor above at its top.
+name: stairs-up-n1
+description: A short wooden flight climbing north between cheek walls, warm light at its top.
+cells: [1, 1]
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+instances:
+  - {include: stairs-up.object.yaml, foot: [8, 15], box: null, shadow: null}

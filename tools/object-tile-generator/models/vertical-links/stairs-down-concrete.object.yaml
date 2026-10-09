@@ -1,43 +1,33 @@
-# The concrete stair well going down (the `stairs_down` interactable's `concrete` style: a police / clinic
-# basement), 1x2: stairs-down's well in a poured-concrete frame, concrete treads stepping down northward
-# into the dark, each a shade darker, a yellow hazard nosing on every edge, a steel pipe handrail on
-# posts along each side. Same cells, foot and `box: null` as stairs-down: walked onto, never blocks.
+# The concrete floor stair down north (the `stairs_down` interactable and the floor `stairs_down_n2`), `concrete` style (police / clinic basement): the
+# wood `stairs-down` well (Look B "deep well") re-coloured: poured-concrete curbs, concrete treads going
+# grimy and dark as they sink, a yellow hazard nosing on every step fading into the dark, a steel pipe
+# guard rail on posts. Same cells, foot and `box: null` as the wood: walked onto, never blocks.
 name: stairs-down-concrete
-description: A stair well in a concrete floor, poured steps with yellow hazard nosing going down between steel pipe handrails.
+description: A stair well in a concrete floor, poured treads with yellow hazard nosing stepping down north into the dark, steel pipe guard rail.
 cells: [1, 2]
 foot: [8, 31]
 box: null
 shadow: null
-seed: 1
-render: {margin: 1, depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
-
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.4, threshold: 0.3}}
 materials:
-  frame:  {ramp: jersey_barrier_concrete}
-  rail:   {ramp: payphone-steel, priority: 2}
-  shaft:  {ramp: oil_slick, bands: [9, 9, 9]}
-  tread3: {ramp: jersey_barrier_concrete, bands: [-9, -9, -9]}
-  tread2: {ramp: jersey_barrier_concrete, bands: [-9, -9, 9]}
-  tread1: {ramp: jersey_barrier_concrete, bands: [-9, 9, 9]}
-  tread0: {ramp: jersey_barrier_grime, bands: [-9, 9, 9]}
-  nose:   {ramp: fire-hydrant-yellow, bands: [-9, -9, 9], priority: 3}
-  nose1:  {ramp: fire-hydrant-yellow, bands: [-9, 9, 9], priority: 3}
-
-groups:
-  frame: {k: 0.0}
-  well: {k: 0.0, join: 0.0}
-  rail: {k: 0.0, join: 0.0}
-
-parts:
-  - {group: frame, mat: frame, box: {c: [0, 1.6, 0.012], half: [0.43, 1.5, 0.012], radius: 0.006}, regions: [{where: "y < 0.16", mat: nose}]}
-  - {group: well, mat: shaft, box: {c: [0, 1.62, 0.026], half: [0.3, 1.36, 0.003]}}
-  - {group: well, mat: tread3, box: {c: [0, 0.42, 0.03], half: [0.3, 0.16, 0.004]}, regions: [{where: "y < 0.32", mat: nose}]}
-  - {group: well, mat: tread2, box: {c: [0, 0.9, 0.03], half: [0.3, 0.16, 0.004]}, regions: [{where: "y < 0.8", mat: nose1}]}
-  - {group: well, mat: tread1, box: {c: [0, 1.38, 0.03], half: [0.3, 0.16, 0.004]}}
-  - {group: well, mat: tread0, box: {c: [0, 1.86, 0.03], half: [0.3, 0.16, 0.004]}}
-  # steel pipe handrails on short posts along each side
-  - {group: rail, mat: rail, cone: {a: [-0.38, 0.35, 0.14], b: [-0.38, 2.9, 0.14], r1: 0.03, r2: 0.03}}
-  - {group: rail, mat: rail, cone: {a: [0.38, 0.35, 0.14], b: [0.38, 2.9, 0.14], r1: 0.03, r2: 0.03}}
-  - {group: rail, mat: rail, cone: {a: [-0.38, 0.35, 0.0], b: [-0.38, 0.35, 0.14], r1: 0.028, r2: 0.028}}
-  - {group: rail, mat: rail, cone: {a: [0.38, 0.35, 0.0], b: [0.38, 0.35, 0.14], r1: 0.028, r2: 0.028}}
-  - {group: rail, mat: rail, cone: {a: [-0.38, 1.6, 0.0], b: [-0.38, 1.6, 0.14], r1: 0.028, r2: 0.028}}
-  - {group: rail, mat: rail, cone: {a: [0.38, 1.6, 0.0], b: [0.38, 1.6, 0.14], r1: 0.028, r2: 0.028}}
+  ccurb: {ramp: jersey_barrier_concrete, bands: [-0.3, 0.2, 0.7]}
+  crail: {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7]}
+  clip:  {ramp: jersey_barrier_concrete, bands: [-9, -9, -9], priority: 2}
+  cw2:   {ramp: jersey_barrier_grime, bands: [9, 9, 9], priority: 2}
+  ct0:   {ramp: jersey_barrier_concrete, bands: [-9, 9, 9], priority: 2}
+  ct1:   {ramp: jersey_barrier_grime, bands: [-9, -9, 9], priority: 2}
+  ct2:   {ramp: jersey_barrier_grime, bands: [-9, 9, 9], priority: 2}
+  ct3:   {ramp: jersey_barrier_grime, bands: [9, 9, 9], priority: 2}
+  ct4:   {ramp: oil_slick, bands: [-9, -9, 9], priority: 2}
+  cn0:   {ramp: fire-hydrant-yellow, bands: [-9, -9, -9], priority: 3}
+  cn1:   {ramp: fire-hydrant-yellow, bands: [-9, -9, 9], priority: 3}
+  cn2:   {ramp: fire-hydrant-yellow, bands: [-9, 9, 9], priority: 3}
+  cn3:   {ramp: fire-hydrant-yellow, bands: [9, 9, 9], priority: 3}
+  cn4:   {ramp: jersey_barrier_grime, bands: [-9, -9, 9], priority: 3}
+  cr0:   {ramp: jersey_barrier_grime, bands: [9, 9, 9], priority: 3}
+  cr1:   {ramp: oil_slick, bands: [-9, -9, -9], priority: 3}
+  cr2:   {ramp: oil_slick, bands: [-9, 9, 9], priority: 3}
+  cr3:   {ramp: oil_slick, bands: [9, 9, 9], priority: 3}
+instances:
+  - {include: stairs-down.object.yaml, foot: [8, 31], box: null, shadow: null,
+     remat: {curb: ccurb, rail: crail, lip: clip, w2: cw2, t0: ct0, t1: ct1, t2: ct2, t3: ct3, t4: ct4, n0: cn0, n1: cn1, n2: cn2, n3: cn3, n4: cn4, r0: cr0, r1: cr1, r2: cr2, r3: cr3}}

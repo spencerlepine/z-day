@@ -176,7 +176,7 @@ describe('ActorCollision matrix', () => {
 
   it('gives rodents, crows and deer an all-NONE row and column, and crowds a SOFT diagonal', () => {
     for (const kind of Object.values(ActorKind)) {
-      for (const ambient of [ActorKind.RODENT, ActorKind.CROW, ActorKind.DEER]) {
+      for (const ambient of [ActorKind.RODENT, ActorKind.CROW, ActorKind.BAT, ActorKind.DEER]) {
         expect(ACTOR_BLOCKS[ambient][kind]).toBe(BodyRule.NONE);
         expect(ACTOR_BLOCKS[kind][ambient]).toBe(BodyRule.NONE);
       }

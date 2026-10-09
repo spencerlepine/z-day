@@ -37,6 +37,7 @@ import { isSleepTime } from '../../entities/world/SleepRegistry';
 import { MapObjectState } from '../../entities/world/MapObjectState';
 import { gameStore } from '../../state/gameStore';
 import { globalStore } from '../../state/globalStore';
+import type { BatSystem } from '../actors/BatSystem';
 import type { CrowSystem } from '../actors/CrowSystem';
 import type { DeerSystem } from '../actors/DeerSystem';
 import type { DogSystem } from '../actors/DogSystem';
@@ -71,6 +72,7 @@ export interface ObservationSystems {
   deerSystem: DeerSystem;
   rodentSystem: RodentSystem;
   crowSystem: CrowSystem;
+  batSystem: BatSystem;
   itemSystem: ItemSystem;
   interactableSystem: InteractableSystem;
   placingSystem: PlacingSystem;
@@ -124,7 +126,7 @@ export class ObservationSource {
     const s = this.sys;
     return [
       ...s.enemySystem.getEnemies(), ...s.dogSystem.getDogs(), ...s.deerSystem.getDeer(),
-      ...s.rodentSystem.getRodents(), ...s.crowSystem.getCrows(),
+      ...s.rodentSystem.getRodents(), ...s.crowSystem.getCrows(), ...s.batSystem.getBats(),
     ];
   }
 
@@ -259,6 +261,7 @@ export class ObservationSource {
     const critters = [
       ...s.rodentSystem.getRodents().map((r) => ({ c: r, speed: r.typeDef.stats.speed })),
       ...s.crowSystem.getCrows().map((c) => ({ c, speed: c.typeDef.stats.flySpeed })),
+      ...s.batSystem.getBats().map((c) => ({ c, speed: c.typeDef.stats.flySpeed })),
     ];
     for (const { c: critter, speed } of critters) {
       out.push({

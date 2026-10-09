@@ -1,0 +1,125 @@
+# Bat - ambient wildlife, roosting in the ruins. It never stands: it hangs upside down (idle) or flies.
+# Units: metres. Authoring space: +x = nose direction, +y = bat's LEFT, +z = up,
+# origin on the ground under the middle of the body. See README.md.
+#
+# Built on the crow (same 16x16 frame, wings authored SPREAD so `wing.roll` flaps them), but at 18 px/m
+# with a shorter span: at the crow's 13.7 the hanging bat's ears were sub-pixel. Authored in its flying
+# attitude (body level, legs trailing back); `idle` turns the whole bat head-down around its feet (root
+# pivot moved to the feet) and wraps the folded wings round it, so `rest.png` shows the flying shape.
+#
+# At this size the signatures are exaggerated: a 1.6x head with tall ears, and a fur body a clear
+# step lighter than the near-black membrane, so the body reads inside the wings and the hanging
+# bundle isn't one dark blob.
+
+name: bat
+description: Small brown bat, near-black membrane wings and tall ears; hangs head-down or flies.
+palette: apocalypse
+frame: [16, 16]
+
+stylize: [1.4, 1.25, 1.0]
+
+camera:
+  elevation: 35
+  scale: 18             # bigger than the crow's 13.7: at that scale the hanging bat's ears were sub-pixel
+  anchor: [8, 12]
+  fit: [idle, fly]
+
+output:
+  required: [idle, fly]
+
+materials:
+  fur:      {ramp: bat_fur}
+  membrane: {ramp: bat_wing}
+  eye:      {color: eye_amber, priority: 3}
+
+groups:
+  body:   {k: 0.04}
+  head:   {k: 0.025, join: 0.03}
+  ear:    {k: 0.0,   join: 0.012}
+  wing:   {k: 0.012, join: 0.015}
+  leg:    {k: 0.0,   join: 0.015}
+  detail: {k: 0.0,   join: 0.0}
+
+bones:
+  - {name: root,     pivot: [0, 0, 0]}
+  - {name: body,     parent: root, pivot: [0, 0, 0.10]}
+  - {name: head,     parent: body, pivot: [0.09, 0, 0.11], scale: 1.6}
+  - {name: ear,      parent: head, pivot: [0.11, 0.016, 0.135], mirror: true}
+  - {name: fold,     parent: body, pivot: [0.05, 0.045, 0.11], mirror: true}   # idle only: wraps the folded wing round the body
+  - {name: wing,     parent: fold, pivot: [0.05, 0.045, 0.11], mirror: true}   # shoulder
+  - {name: wing_tip, parent: wing, pivot: [0.05, 0.155, 0.11],  mirror: true}   # wrist
+  - {name: leg,      parent: body, pivot: [-0.09, 0.025, 0.095], mirror: true}
+
+parts:
+  # body: a furry egg, level in flight
+  - {name: torso, bone: body, group: body, mat: fur,
+     ellipsoid: {c: [-0.005, 0, 0.10], r: [0.105, 0.055, 0.05]}}
+
+  # head: round, snub nose, tall ears
+  - {name: skull, bone: head, group: head, mat: fur,
+     ellipsoid: {c: [0.115, 0, 0.11], r: [0.035, 0.033, 0.03]}}
+  - {name: snout, bone: head, group: head, mat: fur,
+     ellipsoid: {c: [0.145, 0, 0.104], r: [0.018, 0.016, 0.014]}}
+  - {name: ear, bone: ear, mirror: true, group: ear, mat: membrane,
+     cone: {a: [0.11, 0.018, 0.13], b: [0.10, 0.036, 0.205], r1: 0.019, r2: 0.01},
+     squash: {center: [0.105, 0.027, 0.17], scale: [0.6, 1, 1]}}
+  - {name: eye, bone: head, mirror: true, group: detail, mat: eye,
+     ellipsoid: {c: [0.138, 0.022, 0.118], r: [0.009, 0.008, 0.009]}}
+
+  # wings, spread: arm membrane from the flank + the long-fingered hand
+  - {name: arm, bone: wing, mirror: true, group: wing, mat: membrane, far_shade: true,
+     ellipsoid: {c: [0.005, 0.10, 0.11], r: [0.075, 0.07, 0.014]}}
+  - {name: hand, bone: wing_tip, mirror: true, group: wing, mat: membrane, far_shade: true,
+     ellipsoid: {c: [0.0, 0.235, 0.11], r: [0.075, 0.085, 0.012], rot: [0, 18, 0]}}
+
+  # legs: short, trailing behind the body; they grip the roost in `idle`
+  - {name: leg, bone: leg, mirror: true, group: leg, mat: membrane, far_shade: true,
+     cone: {a: [-0.09, 0.025, 0.095], b: [-0.15, 0.03, 0.095], r1: 0.018, r2: 0.016}}
+
+animations:
+  idle:                      # hanging head-down from the feet, wings wrapped round the body
+    fps: 6
+    loop: true
+    frames: {down: 4, right: 12, up: 4}
+    pivots:
+      root: [-0.15, 0, 0.095]                     # the feet: the bat turns over around its grip
+    vars:
+      breath: "0.5 - 0.5*cos(tau*f/4)"
+      sway: "sin(tau*f/12) if dir == 'right' else 0"   # a slow pendulum swing over the 12 right frames
+      glance: "keys(f, [[3, 0], [5, 1], [7, 1], [8, 0]]) if dir == 'right' else 0"
+    channels:
+      root.pitch: "-90 + 3*sway"                  # nose down: the bat hangs from its feet...
+      root.yaw: 180                               # ...belly to the viewer it faces
+      root.tz: 0.43                               # feet near the top of the frame; this height also lands the ears on 2 clean pixels in `down`
+      body.swell: "1 + 0.06*breath"
+      head.pitch: "-70 + 25*glance"               # face cocked toward the viewer, ears pointing down
+      head.yaw: "30*glance"
+      ear.pitch: -60                              # - pitch tips an upright ear forward: down past the chin...
+      ear.roll: 25                                # ...and spread, so the two read apart below the head
+      wing.pitch: 78                              # folded flat along the flanks, as the crow's...
+      wing.yaw: 180
+      wing.roll: 90
+      wing_tip.yaw: -165
+      fold.roll: -30                              # ...then wrapped forward round the belly, a cloak
+      fold.pitch: 10                              # with its lower end pulled in under the chin
+      wing.swell: 0.8                             # folded membrane bunches up smaller than it spreads
+      wing_tip.swell: 0.8
+
+  fly:                       # a looping flap: wings high (f0), down-stroke, low (f3), folded up-stroke
+    fps: 12
+    loop: true
+    frames: 6
+    vars:
+      ph: "tau*f/6"
+      up: "cos(ph)"
+      rec: "max(0, -sin(ph))"
+      amp: "0.6 if dir == 'right' else 1.0"
+      bias: "6"
+      lift: "0.22 if dir == 'right' else 0.26"   # the raised wings rise straight up the frame in `right`
+    channels:
+      root.tz: "lift - 0.03*up"
+      ear.pitch: 25                               # swept back a little
+      wing.roll: "-(bias + amp*50*up)"
+      wing.yaw: "8*rec"
+      wing_tip.roll: "-36*sin(ph)"                # bats bend the hand hard on both strokes
+      wing_tip.yaw: "45*rec"

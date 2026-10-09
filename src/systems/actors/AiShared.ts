@@ -618,6 +618,23 @@ export interface LandingSearch {
   region: number;
   /** A point the spot's centre must stay clear of — the player, so it doesn't land beside them. */
   avoid?: { x: number; y: number; radiusPx: number };
+  /**
+   * A flyer that perches *against* something (a bat hanging off a wall, a tree, a crate) rather
+   * than on open ground: each sample is slid up to this many px in each of the four directions
+   * until it is flush against a collider (`flushAgainstSolid`), and a sample with nothing that
+   * close is rejected. Absent means open ground will do.
+   */
+  perchReachPx?: number;
+  /** The slide directions `perchReachPx` may use; absent means all four. See `PerchSlide`. */
+  perchSlides?: readonly PerchSlide[];
+  /** How far the solid it leans on must extend beyond the contact (`perchDepthOk`); absent means any depth. */
+  perchDepthPx?: number;
+  /**
+   * The straight flight from the flyer to the spot must be clear of colliders along its whole
+   * length (`isFlightClear`), for a flyer that is indoors under a ceiling and can't pass over a
+   * wall. Absent means nothing is in the way of something airborne.
+   */
+  flightClear?: boolean;
 }
 
 /**
@@ -628,6 +645,8 @@ export interface LandingSearch {
  * nothing between here and there is in the way of something airborne, and every rule is about
  * the spot itself instead — on the map, every tile under the box grounded and in `region`,
  * outside `avoid`, and the box clear of colliders (dynamic ones included, so not on a crate).
+ * With `perchReachPx` the sample is first slid flush against a collider, and the rules apply there.
+ * With `flightClear` the straight line there must be free of colliders too.
  */
 export function pickLandingSpot(
   field: LandingField,
@@ -644,15 +663,101 @@ export function pickLandingSpot(
     const dist = randomInRange(search.legTiles) * TILE_SIZE;
     const cx = from.x + Math.cos(angle) * dist;
     const cy = from.y + Math.sin(angle) * dist;
-    const box: AABB = { x: cx - body.hitboxW / 2, y: cy - body.hitboxH / 2, width: body.hitboxW, height: body.hitboxH };
+    const sampled: AABB = { x: cx - body.hitboxW / 2, y: cy - body.hitboxH / 2, width: body.hitboxW, height: body.hitboxH };
+    const box = search.perchReachPx === undefined ? sampled : flushAgainstSolid(field, sampled, search.perchReachPx, search.perchSlides, search.perchDepthPx);
+    if (!box) continue;
     // Off-map positions have no colliders and would read as "clear".
     if (box.x < 0 || box.y < 0 || box.x + box.width > mapW || box.y + box.height > mapH) continue;
-    if (search.avoid && Math.hypot(cx - search.avoid.x, cy - search.avoid.y) < search.avoid.radiusPx) continue;
+    if (search.avoid && Math.hypot(box.x + box.width / 2 - search.avoid.x, box.y + box.height / 2 - search.avoid.y)
+        < search.avoid.radiusPx) continue;
     if (!isGroundedIn(field, box, search.region)) continue;
     if (!field.isBoxClear(box)) continue;
+    if (search.flightClear && !isFlightClear(field, from, box)) continue;
     return { x: box.x, y: box.y };
   }
   return null;
+}
+
+/** Px between the boxes `isFlightClear` tests along a flight; under the thinnest hitbox, so no wall is stepped over. */
+const FLIGHT_STEP_PX = 3;
+
+/**
+ * Whether a body flying in a straight line from centre `from` to the box `to` (its end position)
+ * never overlaps a collider: its box, the size of `to`, is tested every `FLIGHT_STEP_PX` along the way.
+ */
+export function isFlightClear(
+  field: Pick<LandingField, 'isBoxClear'>, from: { x: number; y: number }, to: AABB,
+): boolean {
+  const x0 = from.x - to.width / 2;
+  const y0 = from.y - to.height / 2;
+  const steps = Math.ceil(Math.hypot(to.x - x0, to.y - y0) / FLIGHT_STEP_PX);
+  for (let i = 1; i < steps; i++) {
+    const t = i / steps;
+    if (!field.isBoxClear({ x: x0 + (to.x - x0) * t, y: y0 + (to.y - y0) * t, width: to.width, height: to.height })) return false;
+  }
+  return true;
+}
+
+/**
+ * A 1 px step `flushAgainstSolid` slides along, as [dx, dy] (y-down). The step names the solid's
+ * face that ends up touched, from the other side: sliding up the screen ([0, -1]) meets a solid's
+ * south face, sliding down ([0, 1]) its north face.
+ */
+export type PerchSlide = readonly [number, number];
+export const ALL_PERCH_SLIDES: readonly PerchSlide[] = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+
+/**
+ * `box` slid in a straight line (the `slides` tried in random order) until the next 1 px
+ * would put it inside a collider, or null when no collider is within `reachPx` along any of `slides`
+ * or `box` itself isn't clear. The result is clear and touches a collider on the side it slid to,
+ * which is `depthPx` deep there (`perchDepthOk`).
+ */
+export function flushAgainstSolid(
+  field: Pick<LandingField, 'isBoxClear'>, box: AABB, reachPx: number, slides: readonly PerchSlide[] = ALL_PERCH_SLIDES,
+  depthPx = 0,
+): AABB | null {
+  if (!field.isBoxClear(box)) return null;
+  const first = Math.floor(simRandom() * slides.length);
+  for (let i = 0; i < slides.length; i++) {
+    const [dx, dy] = slides[(first + i) % slides.length];
+    for (let d = 1; d <= reachPx; d++) {
+      if (!field.isBoxClear({ ...box, x: box.x + dx * d, y: box.y + dy * d })) {
+        const flush = { ...box, x: box.x + dx * (d - 1), y: box.y + dy * (d - 1) };
+        // Too shallow a ledge to hang off (a sliver at a wall's edge): try the next direction.
+        if (perchDepthOk(field, flush, [dx, dy], depthPx)) return flush;
+        break;
+      }
+    }
+  }
+  return null;
+}
+
+/** Whether a clear box has a collider 1 px off one of `slides`' sides, `depthPx` deep — still perched against it. */
+export function touchesSolid(
+  field: Pick<LandingField, 'isBoxClear'>, box: AABB, slides: readonly PerchSlide[] = ALL_PERCH_SLIDES, depthPx = 0,
+): boolean {
+  return slides.some((slide) => !field.isBoxClear({ ...box, x: box.x + slide[0], y: box.y + slide[1] })
+    && perchDepthOk(field, box, slide, depthPx));
+}
+
+/**
+ * Whether the solid a box touches on its `slide` side keeps going for `depthPx` beyond the contact,
+ * across the side's width: probed at the near edge and `depthPx` out, at both ends and the middle of
+ * the side. A box hanging under a wall must have 8 px of wall above its top, not the wall's last pixel.
+ */
+export function perchDepthOk(
+  field: Pick<LandingField, 'isBoxClear'>, box: AABB, slide: PerchSlide, depthPx: number,
+): boolean {
+  if (depthPx <= 0) return true;
+  const [dx, dy] = slide;
+  for (const t of [0, 0.5, 1]) {
+    for (const d of [1, depthPx]) {
+      const x = dx === 0 ? box.x + t * (box.width - 1) : dx > 0 ? box.x + box.width - 1 + d : box.x - d;
+      const y = dy === 0 ? box.y + t * (box.height - 1) : dy > 0 ? box.y + box.height - 1 + d : box.y - d;
+      if (field.isBoxClear({ x: Math.floor(x), y: Math.floor(y), width: 1, height: 1 })) return false;
+    }
+  }
+  return true;
 }
 
 /** Every tile a box touches has ground and, unless `region` is `SOLID_COMPONENT`, lies in it. */

@@ -199,6 +199,7 @@ export function liveSource(overrides: Partial<ObservationSystems> = {}) {
     deerSystem: { getDeer: () => [] } as unknown as ObservationSystems['deerSystem'],
     rodentSystem: { getRodents: () => [] } as unknown as ObservationSystems['rodentSystem'],
     crowSystem: { getCrows: () => [] } as unknown as ObservationSystems['crowSystem'],
+    batSystem: { getBats: () => [] } as unknown as ObservationSystems['batSystem'],
     itemSystem: { getGroundItems: () => [] } as unknown as ObservationSystems['itemSystem'],
     interactableSystem: { *observed() {} } as unknown as ObservationSystems['interactableSystem'],
     placingSystem: { getObservedCursor: () => null } as unknown as ObservationSystems['placingSystem'],

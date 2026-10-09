@@ -8,6 +8,7 @@
  * past that the room rolls fresh. Bosses are not part of it — they have `bossHealth`.
  */
 import { getWorldClock, globalStore, ROOM_MOB_SNAPSHOT_TTL, type MobSave } from '../../state/globalStore';
+import type { BatSystem } from '../actors/BatSystem';
 import type { CrowSystem } from '../actors/CrowSystem';
 import type { DeerSystem } from '../actors/DeerSystem';
 import type { DogSystem } from '../actors/DogSystem';
@@ -24,6 +25,7 @@ export class RoomMobSnapshots {
     private dogs: DogSystem,
     private rodents: RodentSystem,
     private crows: CrowSystem,
+    private bats: BatSystem,
     private deer: DeerSystem,
   ) {}
 
@@ -40,6 +42,7 @@ export class RoomMobSnapshots {
       ...this.dogs.snapshotMobs(),
       ...this.rodents.snapshotMobs(),
       ...this.crows.snapshotMobs(),
+      ...this.bats.snapshotMobs(),
       ...this.deer.snapshotMobs(),
     ];
     globalStore.getState().recordRoomMobs(mapId, mobs);
@@ -56,6 +59,6 @@ export class RoomMobSnapshots {
 
   private liveCount(): number {
     return this.enemies.getEnemies().length + this.dogs.getDogs().length + this.rodents.getRodents().length
-      + this.crows.getCrows().length + this.deer.getDeer().length;
+      + this.crows.getCrows().length + this.bats.getBats().length + this.deer.getDeer().length;
   }
 }

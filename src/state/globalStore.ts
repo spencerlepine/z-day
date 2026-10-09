@@ -84,7 +84,7 @@ export interface GroundItemSave {
  */
 export const ROOM_MOB_SNAPSHOT_TTL = 30;
 
-/** One live mob as captured in a `RoomMobSnapshot`. `health` is null for rodents and crows. */
+/** One live mob as captured in a `RoomMobSnapshot`. `health` is null for rodents, crows and bats. */
 export interface MobSave {
   kind: ActorKind;
   type: string;

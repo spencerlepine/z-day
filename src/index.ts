@@ -20,6 +20,7 @@ import { playerBuffs } from './entities/traits/Buffs';
 import { playerDebuffs } from './entities/traits/Debuffs';
 import { DogSystem } from './systems/actors/DogSystem';
 import { RodentSystem } from './systems/actors/RodentSystem';
+import { BatSystem } from './systems/actors/BatSystem';
 import { CrowSystem } from './systems/actors/CrowSystem';
 import { DeerSystem } from './systems/actors/DeerSystem';
 import { CombatSystem } from './systems/gameplay/CombatSystem';
@@ -509,6 +510,9 @@ async function bootGame() {
   const crowSystem = new CrowSystem(animationSystem, mapSystem, collisionWorld, camera, soundSystem, worldContainer, entityLayer);
   // Test hook: lets the play-test harness find a crow to walk up to and startle.
   (window as unknown as { __crowSystem: CrowSystem }).__crowSystem = crowSystem;
+  // Ambient bats: the crow's sibling, roosting against walls — and, unlike it, in mine rooms too.
+  const batSystem = new BatSystem(animationSystem, mapSystem, collisionWorld, camera, soundSystem, worldContainer, entityLayer);
+  (window as unknown as { __batSystem: BatSystem }).__batSystem = batSystem;
   // Forest deer: ambient like the rodents, but shootable — the player's attacks reach them through
   // `DeerSystem.damageDeer` (wired to combat, throwables and placed objects below).
   const deerSystem = new DeerSystem(animationSystem, mapSystem, collisionWorld, camera, soundSystem, worldContainer, entityLayer);
@@ -524,6 +528,7 @@ async function bootGame() {
     dogSystem.init(),
     rodentSystem.init(),
     crowSystem.init(),
+    batSystem.init(),
     deerSystem.init(),
     playerSystem.init(renderer.stage, entityLayer),
   ]);
@@ -592,7 +597,7 @@ async function bootGame() {
   // all, so a dog could land inside a wall or a crate on boot.
   // A room left (or a page reloaded) under ROOM_MOB_SNAPSHOT_TTL ago comes back as it was — see
   // RoomMobSnapshots. Restored at all three population sites; a null snapshot rolls fresh.
-  const roomMobs = new RoomMobSnapshots(enemySystem, dogSystem, rodentSystem, crowSystem, deerSystem);
+  const roomMobs = new RoomMobSnapshots(enemySystem, dogSystem, rodentSystem, crowSystem, batSystem, deerSystem);
   if (chunk) {
     collisionWorld.refresh();
     const savedMobs = roomMobs.restoreFor(chunk.id);
@@ -600,6 +605,7 @@ async function bootGame() {
     dogSystem.spawnForChunk(chunk, savedMobs);
     rodentSystem.spawnForChunk(chunk, savedMobs);
     crowSystem.spawnForChunk(chunk, savedMobs);
+    batSystem.spawnForChunk(chunk, savedMobs);
     deerSystem.spawnForChunk(chunk, savedMobs);
   }
 
@@ -614,6 +620,7 @@ async function bootGame() {
       dogSystem.spawnForChunk(currentChunk);
       rodentSystem.spawnForChunk(currentChunk);
       crowSystem.spawnForChunk(currentChunk);
+      batSystem.spawnForChunk(currentChunk);
       deerSystem.spawnForChunk(currentChunk);
     }
   }, worldContainer, entityLayer);
@@ -998,6 +1005,7 @@ async function bootGame() {
     dogSystem.clearAll();
     rodentSystem.clearAll();
     crowSystem.clearAll();
+    batSystem.clearAll();
     deerSystem.clearAll();
     combatSystem.clearAll();
     mountedWeaponSystem.clearAll();
@@ -1038,6 +1046,7 @@ async function bootGame() {
       dogSystem.spawnForChunk(newChunk, savedMobs);
       rodentSystem.spawnForChunk(newChunk, savedMobs);
       crowSystem.spawnForChunk(newChunk, savedMobs);
+      batSystem.spawnForChunk(newChunk, savedMobs);
       deerSystem.spawnForChunk(newChunk, savedMobs);
       mountedWeaponSystem.spawnForChunk(newChunk);
       sleepSystem.spawnForChunk(newChunk);
@@ -1070,6 +1079,7 @@ async function bootGame() {
         dogSystem.clearAll();
         rodentSystem.clearAll();
         crowSystem.clearAll();
+        batSystem.clearAll();
         deerSystem.clearAll();
         combatSystem.clearAll();
         mountedWeaponSystem.clearAll();
@@ -1123,6 +1133,7 @@ async function bootGame() {
         dogSystem.spawnForChunk(newChunk, savedMobs);
         rodentSystem.spawnForChunk(newChunk, savedMobs);
         crowSystem.spawnForChunk(newChunk, savedMobs);
+        batSystem.spawnForChunk(newChunk, savedMobs);
         deerSystem.spawnForChunk(newChunk, savedMobs);
         mountedWeaponSystem.spawnForChunk(newChunk);
         sleepSystem.spawnForChunk(newChunk);
@@ -1287,7 +1298,7 @@ async function bootGame() {
   };
 
   const observationSource = new ObservationSource({
-    input, mapSystem, collisionWorld, playerSystem, enemySystem, dogSystem, deerSystem, rodentSystem, crowSystem,
+    input, mapSystem, collisionWorld, playerSystem, enemySystem, dogSystem, deerSystem, rodentSystem, crowSystem, batSystem,
     itemSystem, interactableSystem, placingSystem, sleepSystem, mountedWeaponSystem,
     menu: observedMenu,
     isDead: () => deathWatch.isDead,
@@ -1354,6 +1365,7 @@ async function bootGame() {
       dogSystem.update(SIM_DT);
       rodentSystem.update(SIM_DT);
       crowSystem.update(SIM_DT);
+      batSystem.update(SIM_DT);
       deerSystem.update(SIM_DT);
       bloodSystem.update(SIM_DT);
       dustSystem.update(SIM_DT);
@@ -1526,6 +1538,7 @@ async function bootGame() {
       dogSystem.update(SIM_DT);
       rodentSystem.update(SIM_DT);
       crowSystem.update(SIM_DT);
+      batSystem.update(SIM_DT);
       deerSystem.update(SIM_DT);
       roomMobs.update(gameStore.getState().currentMap);
       // After every mover has stepped, so the observation's velocities describe this tick.

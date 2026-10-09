@@ -30,6 +30,7 @@ export enum ActorKind {
   DOG = 'dog',
   RODENT = 'rodent',
   CROW = 'crow',
+  BAT = 'bat',
   DEER = 'deer',
 }
 
@@ -56,18 +57,19 @@ export interface MoverFlags {
 
 /**
  * `ACTOR_BLOCKS[mover][other]`: does the *mover* (row) treat the *other* (column) as solid,
- * and how. Rows and columns are the seven kinds, in enum order.
+ * and how. Rows and columns are the eight kinds, in enum order.
  *
- *                Player  Enemy  Boss  Dog  Rodent  Crow  Deer
- *   Player         —      S      H     S     ·      ·     ·    (S → · while rolling)
- *   Enemy          S      S      S     S     ·      ·     ·
- *   Boss           H      S      —     S     ·      ·     ·
- *   Dog            S      S      S     S     ·      ·     ·
- *   Rodent         ·      ·      ·     ·     ·      ·     ·
- *   Crow           ·      ·      ·     ·     ·      ·     ·
- *   Deer           ·      ·      ·     ·     ·      ·     ·
+ *                Player  Enemy  Boss  Dog  Rodent  Crow  Bat  Deer
+ *   Player         —      S      H     S     ·      ·     ·     ·    (S → · while rolling)
+ *   Enemy          S      S      S     S     ·      ·     ·     ·
+ *   Boss           H      S      —     S     ·      ·     ·     ·
+ *   Dog            S      S      S     S     ·      ·     ·     ·
+ *   Rodent         ·      ·      ·     ·     ·      ·     ·     ·
+ *   Crow           ·      ·      ·     ·     ·      ·     ·     ·
+ *   Bat            ·      ·      ·     ·     ·      ·     ·     ·
+ *   Deer           ·      ·      ·     ·     ·      ·     ·     ·
  *
- * Rodents, crows and deer collide with nothing and block nothing — an explicit row and column
+ * Rodents, crows, bats and deer collide with nothing and block nothing — an explicit row and column
  * of NONE each, rather than their absence, so the rule is visible. (A deer is shootable, but
  * that is `DeerSystem`'s hit tests, not a body: a herd must never pin the player.) (A crow doesn't even meet
  * walls in flight; see CrowSystem.) The diagonal is SOFT where a kind
@@ -81,6 +83,7 @@ export const ACTOR_BLOCKS: Readonly<Record<ActorKind, Readonly<Record<ActorKind,
     [ActorKind.DOG]: BodyRule.SOFT,
     [ActorKind.RODENT]: BodyRule.NONE,
     [ActorKind.CROW]: BodyRule.NONE,
+    [ActorKind.BAT]: BodyRule.NONE,
     [ActorKind.DEER]: BodyRule.NONE,
   },
   [ActorKind.ENEMY]: {
@@ -90,6 +93,7 @@ export const ACTOR_BLOCKS: Readonly<Record<ActorKind, Readonly<Record<ActorKind,
     [ActorKind.DOG]: BodyRule.SOFT,
     [ActorKind.RODENT]: BodyRule.NONE,
     [ActorKind.CROW]: BodyRule.NONE,
+    [ActorKind.BAT]: BodyRule.NONE,
     [ActorKind.DEER]: BodyRule.NONE,
   },
   [ActorKind.BOSS]: {
@@ -99,6 +103,7 @@ export const ACTOR_BLOCKS: Readonly<Record<ActorKind, Readonly<Record<ActorKind,
     [ActorKind.DOG]: BodyRule.SOFT,
     [ActorKind.RODENT]: BodyRule.NONE,
     [ActorKind.CROW]: BodyRule.NONE,
+    [ActorKind.BAT]: BodyRule.NONE,
     [ActorKind.DEER]: BodyRule.NONE,
   },
   [ActorKind.DOG]: {
@@ -108,6 +113,7 @@ export const ACTOR_BLOCKS: Readonly<Record<ActorKind, Readonly<Record<ActorKind,
     [ActorKind.DOG]: BodyRule.SOFT,
     [ActorKind.RODENT]: BodyRule.NONE,
     [ActorKind.CROW]: BodyRule.NONE,
+    [ActorKind.BAT]: BodyRule.NONE,
     [ActorKind.DEER]: BodyRule.NONE,
   },
   [ActorKind.RODENT]: {
@@ -117,6 +123,7 @@ export const ACTOR_BLOCKS: Readonly<Record<ActorKind, Readonly<Record<ActorKind,
     [ActorKind.DOG]: BodyRule.NONE,
     [ActorKind.RODENT]: BodyRule.NONE,
     [ActorKind.CROW]: BodyRule.NONE,
+    [ActorKind.BAT]: BodyRule.NONE,
     [ActorKind.DEER]: BodyRule.NONE,
   },
   [ActorKind.CROW]: {
@@ -126,6 +133,17 @@ export const ACTOR_BLOCKS: Readonly<Record<ActorKind, Readonly<Record<ActorKind,
     [ActorKind.DOG]: BodyRule.NONE,
     [ActorKind.RODENT]: BodyRule.NONE,
     [ActorKind.CROW]: BodyRule.NONE,
+    [ActorKind.BAT]: BodyRule.NONE,
+    [ActorKind.DEER]: BodyRule.NONE,
+  },
+  [ActorKind.BAT]: {
+    [ActorKind.PLAYER]: BodyRule.NONE,
+    [ActorKind.ENEMY]: BodyRule.NONE,
+    [ActorKind.BOSS]: BodyRule.NONE,
+    [ActorKind.DOG]: BodyRule.NONE,
+    [ActorKind.RODENT]: BodyRule.NONE,
+    [ActorKind.CROW]: BodyRule.NONE,
+    [ActorKind.BAT]: BodyRule.NONE,
     [ActorKind.DEER]: BodyRule.NONE,
   },
   [ActorKind.DEER]: {
@@ -135,6 +153,7 @@ export const ACTOR_BLOCKS: Readonly<Record<ActorKind, Readonly<Record<ActorKind,
     [ActorKind.DOG]: BodyRule.NONE,
     [ActorKind.RODENT]: BodyRule.NONE,
     [ActorKind.CROW]: BodyRule.NONE,
+    [ActorKind.BAT]: BodyRule.NONE,
     [ActorKind.DEER]: BodyRule.NONE,
   },
 };
@@ -153,7 +172,7 @@ export function bodyRuleFor(mover: ActorKind, other: ActorKind, flags?: MoverFla
  * Relative mass, for splitting a soft push. A mover's share of the correction is
  * `otherMass / (selfMass + otherMass)` — so against a shambler the player takes a quarter and
  * the shambler three quarters; against a boss an enemy takes eight ninths. Rodents,
- * crows and deer never take part in a push (every rule involving them is NONE), so their entries are nominal.
+ * crows, bats and deer never take part in a push (every rule involving them is NONE), so their entries are nominal.
  */
 export const ACTOR_MASS: Readonly<Record<ActorKind, number>> = {
   [ActorKind.BOSS]: 8,
@@ -162,6 +181,7 @@ export const ACTOR_MASS: Readonly<Record<ActorKind, number>> = {
   [ActorKind.ENEMY]: 1,
   [ActorKind.RODENT]: 1,
   [ActorKind.CROW]: 1,
+  [ActorKind.BAT]: 1,
   [ActorKind.DEER]: 1,
 };
 

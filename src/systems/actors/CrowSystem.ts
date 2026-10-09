@@ -516,7 +516,7 @@ function crowCentre(crow: Crow): { x: number; y: number } {
  * layer counts as grounded everywhere, so the rule can only ever narrow a landing, never forbid
  * every one.
  */
-function groundTestFor(chunk: MapChunk): (col: number, row: number) => boolean {
+export function groundTestFor(chunk: MapChunk): (col: number, row: number) => boolean {
   const base = chunk.layers.find((l) => l.name === MapLayerName.GROUND_BASE);
   if (!base) return () => true;
   return (col, row) => col >= 0 && row >= 0 && col < chunk.width && row < chunk.height

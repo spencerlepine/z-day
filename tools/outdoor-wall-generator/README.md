@@ -39,6 +39,8 @@ rail — intact, heavily damaged and overgrown, on grass, dirt, gravel and sand)
   0 intact, 1 weathered, 2-4 partly damaged, 5-7 heavily damaged, 8 overgrown, 9 damaged and
   overgrown (`BLOCKS`). Piece k of block b is `firstgid + 16b + k`; tile names are the template's
   plus `_weathered`, `_damaged_N`, `_overgrown_N`.
+- **Lumpy edges** (`lumpy.py`): a material with a `lumpy` profile (hedge) has its straight outer edges bumped out
+  by that 16-periodic profile before painting; base and connecting edges stay flat.
 - **Colliders are copied** from the template JSON into every block; a crumbling wall still blocks.
 
 ## Rules

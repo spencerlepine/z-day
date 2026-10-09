@@ -15,6 +15,7 @@ import sys
 import numpy as np
 from PIL import Image, ImageDraw
 
+from lumpy import lumpify
 from materials import MATERIALS
 from paint import Damage, paint
 from template import CAP, FILL, HERE, OUTLINE, T, Cell, load_classes, load_pieces
@@ -115,6 +116,8 @@ def damage(cell, mat, intact, b, seed):
 
 def build(mat, classes, pieces):
     """The material's sheet image and every piece's image per block: {(block, index): array}."""
+    if mat.get('lumpy'):
+        classes = lumpify(classes, mat['lumpy'])
     images = {}
     sheet = np.zeros((len(BLOCKS) * 4 * T, 4 * T, 4), np.uint8)
     for p in pieces:

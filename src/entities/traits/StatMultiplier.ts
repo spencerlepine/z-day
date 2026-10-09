@@ -14,9 +14,9 @@
 
 /** The three stats an item or a buff can scale. */
 export enum StatMultiplier {
-  SPEED = 'speedMultiplier',
-  HEALTH = 'healthMultiplier',
-  ATTACK = 'attackMultiplier',
+	SPEED = 'speedMultiplier',
+	HEALTH = 'healthMultiplier',
+	ATTACK = 'attackMultiplier',
 }
 
 /** A multiplier of 1 leaves the stat untouched — the value used whenever none is declared. */

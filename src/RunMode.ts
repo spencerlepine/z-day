@@ -13,26 +13,29 @@
  * Decided once, at import, because the store picks its storage when it is created.
  */
 export enum RunMode {
-  NORMAL = 'normal',
-  RECORD = 'record',
-  LIVE = 'live',
+	NORMAL = 'normal',
+	RECORD = 'record',
+	LIVE = 'live',
 }
 
 /** Whether this build carries `window.__zdayAgent`. */
 export const AGENT_BRIDGE_AVAILABLE: boolean =
-  import.meta.env.DEV || import.meta.env.VITE_AGENT_BRIDGE === '1';
+	import.meta.env.DEV || import.meta.env.VITE_AGENT_BRIDGE === '1';
 
 /** The run mode a page with this query string gets. */
-export function parseRunMode(search: string, bridgeAvailable: boolean): RunMode {
-  if (!bridgeAvailable) return RunMode.NORMAL;
-  const params = new URLSearchParams(search);
-  if (params.get('record') !== '1') return RunMode.NORMAL;
-  return params.get('live') === '1' ? RunMode.LIVE : RunMode.RECORD;
+export function parseRunMode(
+	search: string,
+	bridgeAvailable: boolean,
+): RunMode {
+	if (!bridgeAvailable) return RunMode.NORMAL;
+	const params = new URLSearchParams(search);
+	if (params.get('record') !== '1') return RunMode.NORMAL;
+	return params.get('live') === '1' ? RunMode.LIVE : RunMode.RECORD;
 }
 
 export const runMode: RunMode = parseRunMode(
-  typeof location === 'undefined' ? '' : location.search,
-  AGENT_BRIDGE_AVAILABLE,
+	typeof location === 'undefined' ? '' : location.search,
+	AGENT_BRIDGE_AVAILABLE,
 );
 
 /** True in both script-driven modes: fresh game, bridge-driven ticks, in-memory save. */

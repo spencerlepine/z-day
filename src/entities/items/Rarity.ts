@@ -17,10 +17,10 @@
 
 /** Item quality tier — drives loot roll weighting and the inventory outline color. */
 export enum Rarity {
-  COMMON = 'common',
-  RARE = 'rare',
-  EPIC = 'epic',
-  LEGENDARY = 'legendary',
+	COMMON = 'common',
+	RARE = 'rare',
+	EPIC = 'epic',
+	LEGENDARY = 'legendary',
 }
 
 /**
@@ -29,7 +29,7 @@ export enum Rarity {
  * *descending* — see `sortInventory` in `gameStore`.
  */
 export const RARITY_SORT_ORDER: Record<Rarity, number> = Object.fromEntries(
-  Object.values(Rarity).map((rarity, index) => [rarity, index])
+	Object.values(Rarity).map((rarity, index) => [rarity, index]),
 ) as Record<Rarity, number>;
 
 /** A loot table slot: a Rarity tier (random item of that tier) or a literal ItemId. */

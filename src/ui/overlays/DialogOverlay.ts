@@ -1,10 +1,22 @@
 import { ScreenId } from '../ScreenManager';
 import { uiPx } from '../styles/SharedStyles';
-import { artPx, BUNKER_TEXTURE, bunkerBevelCss, injectBunkerStyles, plateCss } from '../styles/BunkerStyles';
+import {
+	artPx,
+	BUNKER_TEXTURE,
+	bunkerBevelCss,
+	injectBunkerStyles,
+	plateCss,
+} from '../styles/BunkerStyles';
 import { resolveAssetPath } from '../../utils/assetPath';
 import { UILayer } from '../Layers';
 import { StoryOverlay } from './StoryOverlay';
-import { CHARACTERS, PortraitSide, type CharacterId, type DialogLine, type DialogSceneDef } from '../../entities/world/StoryScenes';
+import {
+	CHARACTERS,
+	PortraitSide,
+	type CharacterId,
+	type DialogLine,
+	type DialogSceneDef,
+} from '../../entities/world/StoryScenes';
 import { PLAYER_PORTRAIT } from '../components/PlayerPortrait';
 import { SLOT_CELL_U } from '../components/SlotCell';
 import { SCREEN_EDGE_INSET_U } from '../SafeArea';
@@ -25,32 +37,32 @@ import { SCREEN_EDGE_INSET_U } from '../SafeArea';
  * frame looks like.
  */
 export class DialogOverlay extends StoryOverlay<DialogFrame> {
-  readonly id = ScreenId.DIALOG;
+	readonly id = ScreenId.DIALOG;
 
-  private overlay: HTMLDivElement;
-  private portrait: HTMLImageElement;
-  private nameEl: HTMLDivElement;
-  private textEl: HTMLDivElement;
-  /** "2/3" on a multi-page sign. */
-  private pagesEl: HTMLDivElement;
-  /**
-   * Who spoke the previous frame, so the slide-in only plays when the speaker actually changes.
-   * Reset on every open, or the first line of a scene would skip its entrance whenever the last
-   * scene happened to end on the same character.
-   */
-  private lastSpeaker: CharacterId | null = null;
+	private overlay: HTMLDivElement;
+	private portrait: HTMLImageElement;
+	private nameEl: HTMLDivElement;
+	private textEl: HTMLDivElement;
+	/** "2/3" on a multi-page sign. */
+	private pagesEl: HTMLDivElement;
+	/**
+	 * Who spoke the previous frame, so the slide-in only plays when the speaker actually changes.
+	 * Reset on every open, or the first line of a scene would skip its entrance whenever the last
+	 * scene happened to end on the same character.
+	 */
+	private lastSpeaker: CharacterId | null = null;
 
-  constructor() {
-    super();
-    injectBunkerStyles();
-    this.overlay = document.createElement('div');
-    this.overlay.id = 'dialog-overlay';
-    // Shared screen fade-in — see .ui-screen in ui-styles.ts.
-    this.overlay.classList.add('ui-screen');
-    this.overlay.style.display = 'none';
-    injectDialogStyles();
+	constructor() {
+		super();
+		injectBunkerStyles();
+		this.overlay = document.createElement('div');
+		this.overlay.id = 'dialog-overlay';
+		// Shared screen fade-in — see .ui-screen in ui-styles.ts.
+		this.overlay.classList.add('ui-screen');
+		this.overlay.style.display = 'none';
+		injectDialogStyles();
 
-    this.overlay.innerHTML = `
+		this.overlay.innerHTML = `
       <div class="dialog-stage">
         <img class="dialog-portrait" alt="" />
       </div>
@@ -61,80 +73,93 @@ export class DialogOverlay extends StoryOverlay<DialogFrame> {
       </div>
     `;
 
-    this.portrait = this.overlay.querySelector('.dialog-portrait') as HTMLImageElement;
-    this.nameEl = this.overlay.querySelector('.dialog-name') as HTMLDivElement;
-    this.textEl = this.overlay.querySelector('.dialog-text') as HTMLDivElement;
-    this.pagesEl = this.overlay.querySelector('.dialog-pages') as HTMLDivElement;
+		this.portrait = this.overlay.querySelector(
+			'.dialog-portrait',
+		) as HTMLImageElement;
+		this.nameEl = this.overlay.querySelector('.dialog-name') as HTMLDivElement;
+		this.textEl = this.overlay.querySelector('.dialog-text') as HTMLDivElement;
+		this.pagesEl = this.overlay.querySelector(
+			'.dialog-pages',
+		) as HTMLDivElement;
 
-    (document.getElementById('game-container') || document.body).appendChild(this.overlay);
-    this.attach(this.overlay);
-  }
+		(document.getElementById('game-container') || document.body).appendChild(
+			this.overlay,
+		);
+		this.attach(this.overlay);
+	}
 
-  /**
-   * Opens a sign or any other speakerless narration: one frame per page, no portrait.
-   *
-   * This is the path `InteractableSystem.setOnDialog` drives, and it is deliberately *not*
-   * scene-tracked — a sign is re-readable, so it carries no `StorySceneId` and touches no store.
-   */
-  showSign(pages: string[]): boolean {
-    this.lastSpeaker = null;
-    return this.begin(pages.map((text) => ({ text })));
-  }
+	/**
+	 * Opens a sign or any other speakerless narration: one frame per page, no portrait.
+	 *
+	 * This is the path `InteractableSystem.setOnDialog` drives, and it is deliberately *not*
+	 * scene-tracked — a sign is re-readable, so it carries no `StorySceneId` and touches no store.
+	 */
+	showSign(pages: string[]): boolean {
+		this.lastSpeaker = null;
+		return this.begin(pages.map((text) => ({ text })));
+	}
 
-  /** Opens an authored conversation. Completion is recorded by the caller's close handler. */
-  showScene(scene: DialogSceneDef): boolean {
-    this.lastSpeaker = null;
-    return this.begin(scene.lines.map((line: DialogLine) => ({ text: line.text, speaker: line.speaker })));
-  }
+	/** Opens an authored conversation. Completion is recorded by the caller's close handler. */
+	showScene(scene: DialogSceneDef): boolean {
+		this.lastSpeaker = null;
+		return this.begin(
+			scene.lines.map((line: DialogLine) => ({
+				text: line.text,
+				speaker: line.speaker,
+			})),
+		);
+	}
 
-  /**
-   * Draws the speaker and their line.
-   *
-   * The portrait's slide-in is re-triggered by toggling a class off and forcing a reflow before
-   * adding it back — a CSS animation does not restart on an element that merely changed `src`,
-   * so without this only the first speaker would animate.
-   *
-   * It fires **only when the speaker changes.** The entrance means "someone new is talking"; a
-   * character delivering two lines in a row is already on screen, and re-animating them would
-   * make them twitch on every page turn of a monologue.
-   */
-  protected renderFrame(frame: DialogFrame) {
-    this.textEl.textContent = frame.text;
-    // Only a sign counts its pages — a conversation's beats aren't pages.
-    const counted = frame.speaker === undefined && this.frames.length > 1;
-    this.pagesEl.textContent = counted ? `${this.frameIndex + 1}/${this.frames.length}` : '';
+	/**
+	 * Draws the speaker and their line.
+	 *
+	 * The portrait's slide-in is re-triggered by toggling a class off and forcing a reflow before
+	 * adding it back — a CSS animation does not restart on an element that merely changed `src`,
+	 * so without this only the first speaker would animate.
+	 *
+	 * It fires **only when the speaker changes.** The entrance means "someone new is talking"; a
+	 * character delivering two lines in a row is already on screen, and re-animating them would
+	 * make them twitch on every page turn of a monologue.
+	 */
+	protected renderFrame(frame: DialogFrame) {
+		this.textEl.textContent = frame.text;
+		// Only a sign counts its pages — a conversation's beats aren't pages.
+		const counted = frame.speaker === undefined && this.frames.length > 1;
+		this.pagesEl.textContent = counted
+			? `${this.frameIndex + 1}/${this.frames.length}`
+			: '';
 
-    if (frame.speaker === undefined) {
-      this.portrait.removeAttribute('src');
-      this.overlay.classList.add('dialog-overlay--no-speaker');
-      this.nameEl.textContent = '';
-      this.lastSpeaker = null;
-      return;
-    }
+		if (frame.speaker === undefined) {
+			this.portrait.removeAttribute('src');
+			this.overlay.classList.add('dialog-overlay--no-speaker');
+			this.nameEl.textContent = '';
+			this.lastSpeaker = null;
+			return;
+		}
 
-    const character = CHARACTERS[frame.speaker];
-    this.overlay.classList.remove('dialog-overlay--no-speaker');
-    this.nameEl.textContent = character.name;
-    // A null portrait means "it's the player" — one portrait, whatever they are wearing, and
-    // the same constant the inventory and stat card read.
-    this.portrait.src = resolveAssetPath(character.portrait ?? PLAYER_PORTRAIT);
+		const character = CHARACTERS[frame.speaker];
+		this.overlay.classList.remove('dialog-overlay--no-speaker');
+		this.nameEl.textContent = character.name;
+		// A null portrait means "it's the player" — one portrait, whatever they are wearing, and
+		// the same constant the inventory and stat card read.
+		this.portrait.src = resolveAssetPath(character.portrait ?? PLAYER_PORTRAIT);
 
-    const fromRight = character.side === PortraitSide.RIGHT;
-    this.overlay.classList.toggle('dialog-overlay--right', fromRight);
+		const fromRight = character.side === PortraitSide.RIGHT;
+		this.overlay.classList.toggle('dialog-overlay--right', fromRight);
 
-    if (frame.speaker !== this.lastSpeaker) {
-      this.portrait.classList.remove('dialog-portrait--enter');
-      void this.portrait.offsetWidth;
-      this.portrait.classList.add('dialog-portrait--enter');
-      this.lastSpeaker = frame.speaker;
-    }
-  }
+		if (frame.speaker !== this.lastSpeaker) {
+			this.portrait.classList.remove('dialog-portrait--enter');
+			void this.portrait.offsetWidth;
+			this.portrait.classList.add('dialog-portrait--enter');
+			this.lastSpeaker = frame.speaker;
+		}
+	}
 }
 
 /** One rendered beat. `speaker` absent is a sign — the box with nobody in it. */
 interface DialogFrame {
-  text: string;
-  speaker?: CharacterId;
+	text: string;
+	speaker?: CharacterId;
 }
 
 /** The box's width, in UI units — capped to the window by `max-width` below. */
@@ -153,11 +178,11 @@ const SLOT_BAR_CLEARANCE_U = SLOT_CELL_U + SCREEN_EDGE_INSET_U + 16;
 let stylesInjected = false;
 
 function injectDialogStyles() {
-  if (stylesInjected) return;
-  stylesInjected = true;
+	if (stylesInjected) return;
+	stylesInjected = true;
 
-  const style = document.createElement('style');
-  style.textContent = `
+	const style = document.createElement('style');
+	style.textContent = `
     /*
      * The dim belongs to the overlay itself rather than to a separate backdrop element: this is
      * a full-viewport flex column whose own background is the tint, so the gameplay it pauses
@@ -238,10 +263,14 @@ function injectDialogStyles() {
       padding: calc(${artPx(5)} + ${uiPx(16)}) calc(${artPx(5)} + ${uiPx(24)});
     }
 ${bunkerBevelCss('.dialog-box', {
-  chamfer: 3,
-  frame: 3,
-  frameLayers: [...BUNKER_TEXTURE.smallRivets, BUNKER_TEXTURE.grimeFrame, BUNKER_TEXTURE.rust],
-  faceLayers: [BUNKER_TEXTURE.grimeFace, BUNKER_TEXTURE.grid],
+	chamfer: 3,
+	frame: 3,
+	frameLayers: [
+		...BUNKER_TEXTURE.smallRivets,
+		BUNKER_TEXTURE.grimeFrame,
+		BUNKER_TEXTURE.rust,
+	],
+	faceLayers: [BUNKER_TEXTURE.grimeFace, BUNKER_TEXTURE.grid],
 })}
     #dialog-overlay.dialog-overlay--no-speaker .dialog-box {
       --bv-band: ${BUNKER_TEXTURE.hazardBand};
@@ -273,5 +302,5 @@ ${plateCss('.dialog-name')}
       color: var(--ui-text-dim);
     }
   `;
-  document.head.appendChild(style);
+	document.head.appendChild(style);
 }

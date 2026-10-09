@@ -31,15 +31,20 @@
  * this one is DOM.
  */
 import { uiPx, uiPxValue } from '../styles/SharedStyles';
-import { artPx, BUNKER_TEXTURE, bunkerBevelCss, injectBunkerStyles } from '../styles/BunkerStyles';
+import {
+	artPx,
+	BUNKER_TEXTURE,
+	bunkerBevelCss,
+	injectBunkerStyles,
+} from '../styles/BunkerStyles';
 import { UILayer } from '../Layers';
 
 /** Which side of the anchor the box ended up on. The tail always points back at the anchor. */
 export enum TooltipPlacement {
-  RIGHT = 'ui-atip--right',
-  LEFT = 'ui-atip--left',
-  BELOW = 'ui-atip--below',
-  ABOVE = 'ui-atip--above',
+	RIGHT = 'ui-atip--right',
+	LEFT = 'ui-atip--left',
+	BELOW = 'ui-atip--below',
+	ABOVE = 'ui-atip--above',
 }
 
 /*
@@ -69,139 +74,158 @@ const TAIL_EDGE_INSET_U = 5;
 let stylesInjected = false;
 
 function clamp(value: number, min: number, max: number): number {
-  // max can fall below min for a box taller than the viewport; the low edge wins there.
-  return Math.max(min, Math.min(Math.max(min, max), value));
+	// max can fall below min for a box taller than the viewport; the low edge wins there.
+	return Math.max(min, Math.min(Math.max(min, max), value));
 }
 
 export class AnchoredTooltip {
-  private el: HTMLDivElement;
-  private tail: HTMLDivElement;
-  private body: HTMLDivElement;
-  /** Kept so `show()` can rebuild `className` from scratch without losing the caller's class. */
-  private extraClass: string;
-  /** Rebuilt into `className` for the same reason — see `setFaded`. */
-  private faded = false;
+	private el: HTMLDivElement;
+	private tail: HTMLDivElement;
+	private body: HTMLDivElement;
+	/** Kept so `show()` can rebuild `className` from scratch without losing the caller's class. */
+	private extraClass: string;
+	/** Rebuilt into `className` for the same reason — see `setFaded`. */
+	private faded = false;
 
-  /** `extraClass` lets a caller restyle one instance (see the inventory's action popup). */
-  constructor(extraClass = '') {
-    injectBunkerStyles();
-    injectStyles();
-    this.extraClass = extraClass;
-    this.el = document.createElement('div');
-    this.el.className = `ui-atip${extraClass ? ` ${extraClass}` : ''}`;
-    this.el.style.display = 'none';
-    this.tail = document.createElement('div');
-    this.tail.className = 'ui-atip__tail';
-    this.body = document.createElement('div');
-    this.body.className = 'ui-atip__body';
-    this.el.append(this.tail, this.body);
-    (document.getElementById('game-container') || document.body).appendChild(this.el);
-  }
+	/** `extraClass` lets a caller restyle one instance (see the inventory's action popup). */
+	constructor(extraClass = '') {
+		injectBunkerStyles();
+		injectStyles();
+		this.extraClass = extraClass;
+		this.el = document.createElement('div');
+		this.el.className = `ui-atip${extraClass ? ` ${extraClass}` : ''}`;
+		this.el.style.display = 'none';
+		this.tail = document.createElement('div');
+		this.tail.className = 'ui-atip__tail';
+		this.body = document.createElement('div');
+		this.body.className = 'ui-atip__body';
+		this.el.append(this.tail, this.body);
+		(document.getElementById('game-container') || document.body).appendChild(
+			this.el,
+		);
+	}
 
-  /**
-   * Shows `html` anchored to `anchor`, picking whichever placement keeps the whole box on
-   * screen. Safe to call every render — the box is measured after the content is written, so
-   * a taller tooltip re-flips rather than growing off the bottom.
-   */
-  show(
-    anchor: DOMRect,
-    html: string,
-    { prefer = TooltipPlacement.RIGHT, avoid }: { prefer?: TooltipPlacement; avoid?: TooltipPlacement } = {},
-  ): TooltipPlacement {
-    this.body.innerHTML = html;
-    this.el.style.display = 'block';
-    // Measured from a known origin: a stale left/top could push the box past the viewport and
-    // let a wrapping line change its height mid-measurement.
-    this.el.style.left = '0px';
-    this.el.style.top = '0px';
+	/**
+	 * Shows `html` anchored to `anchor`, picking whichever placement keeps the whole box on
+	 * screen. Safe to call every render — the box is measured after the content is written, so
+	 * a taller tooltip re-flips rather than growing off the bottom.
+	 */
+	show(
+		anchor: DOMRect,
+		html: string,
+		{
+			prefer = TooltipPlacement.RIGHT,
+			avoid,
+		}: { prefer?: TooltipPlacement; avoid?: TooltipPlacement } = {},
+	): TooltipPlacement {
+		this.body.innerHTML = html;
+		this.el.style.display = 'block';
+		// Measured from a known origin: a stale left/top could push the box past the viewport and
+		// let a wrapping line change its height mid-measurement.
+		this.el.style.left = '0px';
+		this.el.style.top = '0px';
 
-    const margin = uiPxValue(VIEWPORT_MARGIN_U);
-    const tailDepth = uiPxValue(TAIL_DEPTH_U);
-    const tailSpan = uiPxValue(TAIL_SPAN_U);
-    const tailInset = uiPxValue(TAIL_EDGE_INSET_U);
+		const margin = uiPxValue(VIEWPORT_MARGIN_U);
+		const tailDepth = uiPxValue(TAIL_DEPTH_U);
+		const tailSpan = uiPxValue(TAIL_SPAN_U);
+		const tailInset = uiPxValue(TAIL_EDGE_INSET_U);
 
-    const width = this.el.offsetWidth;
-    const height = this.el.offsetHeight;
-    const viewW = window.innerWidth;
-    const viewH = window.innerHeight;
+		const width = this.el.offsetWidth;
+		const height = this.el.offsetHeight;
+		const viewW = window.innerWidth;
+		const viewH = window.innerHeight;
 
-    const rightLeft = anchor.right + tailDepth;
-    const leftLeft = anchor.left - tailDepth - width;
-    const fits = (side: TooltipPlacement) => side !== avoid
-      && (side === TooltipPlacement.RIGHT ? rightLeft + width <= viewW - margin : leftLeft >= margin);
-    const other = prefer === TooltipPlacement.LEFT ? TooltipPlacement.RIGHT : TooltipPlacement.LEFT;
+		const rightLeft = anchor.right + tailDepth;
+		const leftLeft = anchor.left - tailDepth - width;
+		const fits = (side: TooltipPlacement) =>
+			side !== avoid &&
+			(side === TooltipPlacement.RIGHT
+				? rightLeft + width <= viewW - margin
+				: leftLeft >= margin);
+		const other =
+			prefer === TooltipPlacement.LEFT
+				? TooltipPlacement.RIGHT
+				: TooltipPlacement.LEFT;
 
-    let placement: TooltipPlacement;
-    let left: number;
-    if (fits(prefer) || fits(other)) {
-      placement = fits(prefer) ? prefer : other;
-      left = placement === TooltipPlacement.RIGHT ? rightLeft : leftLeft;
-    } else {
-      // Neither flank fits (or one is taken) — go vertical, preferring below so the box doesn't
-      // cover the rows the player is about to walk onto.
-      placement = anchor.bottom + tailDepth + height <= viewH - margin
-        ? TooltipPlacement.BELOW
-        : TooltipPlacement.ABOVE;
-      left = 0;
-    }
+		let placement: TooltipPlacement;
+		let left: number;
+		if (fits(prefer) || fits(other)) {
+			placement = fits(prefer) ? prefer : other;
+			left = placement === TooltipPlacement.RIGHT ? rightLeft : leftLeft;
+		} else {
+			// Neither flank fits (or one is taken) — go vertical, preferring below so the box doesn't
+			// cover the rows the player is about to walk onto.
+			placement =
+				anchor.bottom + tailDepth + height <= viewH - margin
+					? TooltipPlacement.BELOW
+					: TooltipPlacement.ABOVE;
+			left = 0;
+		}
 
-    let top: number;
-    if (placement === TooltipPlacement.RIGHT || placement === TooltipPlacement.LEFT) {
-      // Top-aligned with the anchor, flipping to bottom-aligned when that would overflow.
-      top = anchor.top;
-      if (top + height > viewH - margin) top = anchor.bottom - height;
-      top = clamp(top, margin, viewH - margin - height);
-    } else {
-      left = anchor.left + anchor.width / 2 - width / 2;
-      left = clamp(left, margin, viewW - margin - width);
-      top = placement === TooltipPlacement.BELOW
-        ? anchor.bottom + tailDepth
-        : anchor.top - tailDepth - height;
-      top = clamp(top, margin, viewH - margin - height);
-    }
+		let top: number;
+		if (
+			placement === TooltipPlacement.RIGHT ||
+			placement === TooltipPlacement.LEFT
+		) {
+			// Top-aligned with the anchor, flipping to bottom-aligned when that would overflow.
+			top = anchor.top;
+			if (top + height > viewH - margin) top = anchor.bottom - height;
+			top = clamp(top, margin, viewH - margin - height);
+		} else {
+			left = anchor.left + anchor.width / 2 - width / 2;
+			left = clamp(left, margin, viewW - margin - width);
+			top =
+				placement === TooltipPlacement.BELOW
+					? anchor.bottom + tailDepth
+					: anchor.top - tailDepth - height;
+			top = clamp(top, margin, viewH - margin - height);
+		}
 
-    this.el.className = `ui-atip ${placement}${this.extraClass ? ` ${this.extraClass}` : ''}${this.faded ? ' ui-atip--faded' : ''}`;
-    this.el.style.left = `${Math.round(left)}px`;
-    this.el.style.top = `${Math.round(top)}px`;
+		this.el.className = `ui-atip ${placement}${this.extraClass ? ` ${this.extraClass}` : ''}${this.faded ? ' ui-atip--faded' : ''}`;
+		this.el.style.left = `${Math.round(left)}px`;
+		this.el.style.top = `${Math.round(top)}px`;
 
-    /*
-     * The tail stays centred on the anchor's edge rather than on the box's, which is what keeps
-     * it touching the cell after the cross axis has been clamped along a screen edge.
-     */
-    this.tail.style.top = '';
-    this.tail.style.left = '';
-    if (placement === TooltipPlacement.RIGHT || placement === TooltipPlacement.LEFT) {
-      const centre = anchor.top + anchor.height / 2 - top - tailSpan / 2;
-      this.tail.style.top = `${Math.round(clamp(centre, tailInset, height - tailSpan - tailInset))}px`;
-    } else {
-      const centre = anchor.left + anchor.width / 2 - left - tailSpan / 2;
-      this.tail.style.left = `${Math.round(clamp(centre, tailInset, width - tailSpan - tailInset))}px`;
-    }
-    return placement;
-  }
+		/*
+		 * The tail stays centred on the anchor's edge rather than on the box's, which is what keeps
+		 * it touching the cell after the cross axis has been clamped along a screen edge.
+		 */
+		this.tail.style.top = '';
+		this.tail.style.left = '';
+		if (
+			placement === TooltipPlacement.RIGHT ||
+			placement === TooltipPlacement.LEFT
+		) {
+			const centre = anchor.top + anchor.height / 2 - top - tailSpan / 2;
+			this.tail.style.top = `${Math.round(clamp(centre, tailInset, height - tailSpan - tailInset))}px`;
+		} else {
+			const centre = anchor.left + anchor.width / 2 - left - tailSpan / 2;
+			this.tail.style.left = `${Math.round(clamp(centre, tailInset, width - tailSpan - tailInset))}px`;
+		}
+		return placement;
+	}
 
-  /**
-   * Fades the box out (or back in) without unmounting it, for a caller that keeps calling `show()`
-   * every frame — a timed-out tooltip. It stays laid out and measured; only its opacity changes,
-   * so the transition isn't restarted by the re-`show()` that follows on the next frame.
-   */
-  setFaded(faded: boolean) {
-    if (this.faded === faded) return;
-    this.faded = faded;
-    this.el.classList.toggle('ui-atip--faded', faded);
-  }
+	/**
+	 * Fades the box out (or back in) without unmounting it, for a caller that keeps calling `show()`
+	 * every frame — a timed-out tooltip. It stays laid out and measured; only its opacity changes,
+	 * so the transition isn't restarted by the re-`show()` that follows on the next frame.
+	 */
+	setFaded(faded: boolean) {
+		if (this.faded === faded) return;
+		this.faded = faded;
+		this.el.classList.toggle('ui-atip--faded', faded);
+	}
 
-  hide() {
-    this.el.style.display = 'none';
-  }
+	hide() {
+		this.el.style.display = 'none';
+	}
 }
 
 /** Which way a tail points (towards its anchor). */
 enum TailSide {
-  LEFT,
-  RIGHT,
-  UP,
-  DOWN,
+	LEFT,
+	RIGHT,
+	UP,
+	DOWN,
 }
 
 /** Art pixels from a tail's base to its tip — it fits `TAIL_DEPTH_U` × `TAIL_SPAN_U` at every scale step. */
@@ -212,28 +236,35 @@ const TAIL_STEPS = 5;
  * span: each step in is one art pixel narrower on both sides, ending in a two-pixel tip.
  */
 function steppedTail(side: TailSide): string {
-  const pts: Array<[depth: number, offset: number]> = [];
-  for (let k = 0; k < TAIL_STEPS; k++) pts.push([k, -(TAIL_STEPS - k)], [k + 1, -(TAIL_STEPS - k)]);
-  for (let k = TAIL_STEPS - 1; k >= 0; k--) pts.push([k + 1, TAIL_STEPS - k], [k, TAIL_STEPS - k]);
-  const along = (offset: number) => `calc(50% + ${artPx(offset)})`;
-  const fromEnd = (depth: number) => (depth === 0 ? '100%' : `calc(100% - ${artPx(depth)})`);
-  const point = ([depth, offset]: [number, number]) => {
-    switch (side) {
-      case TailSide.LEFT: return `${fromEnd(depth)} ${along(offset)}`;
-      case TailSide.RIGHT: return `${artPx(depth)} ${along(offset)}`;
-      case TailSide.UP: return `${along(offset)} ${fromEnd(depth)}`;
-      case TailSide.DOWN: return `${along(offset)} ${artPx(depth)}`;
-    }
-  };
-  return `polygon(${pts.map(point).join(', ')})`;
+	const pts: Array<[depth: number, offset: number]> = [];
+	for (let k = 0; k < TAIL_STEPS; k++)
+		pts.push([k, -(TAIL_STEPS - k)], [k + 1, -(TAIL_STEPS - k)]);
+	for (let k = TAIL_STEPS - 1; k >= 0; k--)
+		pts.push([k + 1, TAIL_STEPS - k], [k, TAIL_STEPS - k]);
+	const along = (offset: number) => `calc(50% + ${artPx(offset)})`;
+	const fromEnd = (depth: number) =>
+		depth === 0 ? '100%' : `calc(100% - ${artPx(depth)})`;
+	const point = ([depth, offset]: [number, number]) => {
+		switch (side) {
+			case TailSide.LEFT:
+				return `${fromEnd(depth)} ${along(offset)}`;
+			case TailSide.RIGHT:
+				return `${artPx(depth)} ${along(offset)}`;
+			case TailSide.UP:
+				return `${along(offset)} ${fromEnd(depth)}`;
+			case TailSide.DOWN:
+				return `${along(offset)} ${artPx(depth)}`;
+		}
+	};
+	return `polygon(${pts.map(point).join(', ')})`;
 }
 
 function injectStyles() {
-  if (stylesInjected) return;
-  stylesInjected = true;
+	if (stylesInjected) return;
+	stylesInjected = true;
 
-  const style = document.createElement('style');
-  style.textContent = `
+	const style = document.createElement('style');
+	style.textContent = `
     /*
      * The bubble. Fixed-position and its own layer, because it is allowed to overflow the
      * frame of whatever anchored it — see the docblock. Never interactive: it is a caption.
@@ -301,5 +332,5 @@ ${bunkerBevelCss('.ui-atip', { chamfer: 2, frame: 2, positioned: false, frameLay
       clip-path: ${steppedTail(TailSide.DOWN)};
     }
   `;
-  document.head.appendChild(style);
+	document.head.appendChild(style);
 }

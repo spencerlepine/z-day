@@ -14,27 +14,27 @@ const DUST_DURATION = 0.48;
 const DUST_SPREAD = 2;
 
 export class DustSystem extends EffectSystem {
-  private worldContainer: Container;
-  private effectsLayer: Container | null = null;
+	private worldContainer: Container;
+	private effectsLayer: Container | null = null;
 
-  constructor(worldContainer: Container, animationSystem: AnimationSystem) {
-    super(animationSystem, {
-      sheetName: 'dust',
-      sheetPath: '/sprites/effects/dust.json',
-      animationName: 'dust_0',
-      duration: DUST_DURATION,
-      spread: DUST_SPREAD,
-    });
-    this.worldContainer = worldContainer;
-  }
+	constructor(worldContainer: Container, animationSystem: AnimationSystem) {
+		super(animationSystem, {
+			sheetName: 'dust',
+			sheetPath: '/sprites/effects/dust.json',
+			animationName: 'dust_0',
+			duration: DUST_DURATION,
+			spread: DUST_SPREAD,
+		});
+		this.worldContainer = worldContainer;
+	}
 
-  /** Ground-level layer so puffs render beneath walls; falls back to the world container. */
-  setEffectsLayer(effectsLayer: Container) {
-    this.effectsLayer = effectsLayer;
-  }
+	/** Ground-level layer so puffs render beneath walls; falls back to the world container. */
+	setEffectsLayer(effectsLayer: Container) {
+		this.effectsLayer = effectsLayer;
+	}
 
-  /** Spawns a dust puff at a bullet impact point. */
-  spawn(x: number, y: number) {
-    this.spawnEffect(x, y, this.effectsLayer ?? this.worldContainer);
-  }
+	/** Spawns a dust puff at a bullet impact point. */
+	spawn(x: number, y: number) {
+		this.spawnEffect(x, y, this.effectsLayer ?? this.worldContainer);
+	}
 }

@@ -62,13 +62,17 @@ import { DEBUG_MODE, debugRuntime } from '../../constants';
 import { player } from '../../entities/actors/Player';
 import { gameStore } from '../../state/gameStore';
 import {
-  chunkToMapPoint,
-  drawWorldImage,
-  loadMinimapManifest,
-  type MinimapManifest,
-  type MinimapRoom,
+	chunkToMapPoint,
+	drawWorldImage,
+	loadMinimapManifest,
+	type MinimapManifest,
+	type MinimapRoom,
 } from '../components/MapData';
-import { DiscoveryGrid, paintFog, type MapDiscovery } from '../components/MapDiscovery';
+import {
+	DiscoveryGrid,
+	paintFog,
+	type MapDiscovery,
+} from '../components/MapDiscovery';
 // Type-only: the systems are injected after construction rather than via the constructor.
 import type { DogSystem } from '../../systems/actors/DogSystem';
 import type { EnemySystem } from '../../systems/actors/EnemySystem';
@@ -77,8 +81,20 @@ import { MapMarkerLayer, MarkerEdge } from '../components/MapMarkerLayer';
 import { clampToViewportEdge } from '../components/ViewportEdge';
 import { UILayer } from '../Layers';
 import { HintSource, menuKeyHint, type KeyHint } from '../MenuKeyHintHUD';
-import { MAP_FRAME_LARGE_INSET_PX, MapFrameSize, UI_THEME, uiPx, uiPxValue } from '../styles/SharedStyles';
-import { artPx, bunkerBevelCss, injectBunkerStyles, PLATE_ART, plateCss } from '../styles/BunkerStyles';
+import {
+	MAP_FRAME_LARGE_INSET_PX,
+	MapFrameSize,
+	UI_THEME,
+	uiPx,
+	uiPxValue,
+} from '../styles/SharedStyles';
+import {
+	artPx,
+	bunkerBevelCss,
+	injectBunkerStyles,
+	PLATE_ART,
+	plateCss,
+} from '../styles/BunkerStyles';
 
 /**
  * Zoom steps, as multiples of the largest whole scale at which the entire world fits the panel.
@@ -108,22 +124,15 @@ const HINT_STRIP_RESERVE_U = 24;
 const RETICLE_CELL_PX = 48;
 
 const HINTS: KeyHint[] = [
-  { action: Action.ZOOM_OUT, pairedAction: Action.ZOOM_IN, label: 'Zoom' },
-  { action: Action.BACK, label: 'Close' },
+	{ action: Action.ZOOM_OUT, pairedAction: Action.ZOOM_IN, label: 'Zoom' },
+	{ action: Action.BACK, label: 'Close' },
 ];
 
 /**
  * The area pin, as pixel art: `R` body, `H` highlight, `S` stem; the bottom row's stem is the tip
  * that sits on the area's centre.
  */
-const PIN_ART = [
-  '.RRR.',
-  'RRHRR',
-  'RRRRR',
-  '.RRR.',
-  '..S..',
-  '..S..',
-];
+const PIN_ART = ['.RRR.', 'RRHRR', 'RRRRR', '.RRR.', '..S..', '..S..'];
 
 /** CSS px per pin art pixel — rounded to whole device pixels when drawn. */
 const PIN_PIXEL_PX = 2;
@@ -139,50 +148,50 @@ const FOG_ALPHA = 255;
 const FOG_DEBUG_ALPHA = 128;
 
 export class MapOverlay {
-  private input: Input;
-  private root: HTMLDivElement;
-  private canvas: HTMLCanvasElement;
-  private ctx: CanvasRenderingContext2D;
-  private manifest: MinimapManifest | null = null;
-  /** The terrain and every outdoor chunk, composited once at 1px per map pixel; each frame crops and scales it. */
-  private world: HTMLCanvasElement | null = null;
-  private isOpen = false;
-  private zoomIndex = DEFAULT_ZOOM_INDEX;
-  /** Camera centre, in map pixels. */
-  private centerX = 0;
-  private centerY = 0;
-  /** The player's mark, in map pixels, or null when there is nowhere to put it. */
-  private mark: { x: number; y: number } | null = null;
-  /** What was last drawn, so a still frame doesn't redraw the canvas. */
-  private drawnKey = '';
-  /** One name label per outdoor chunk, built once the manifest loads, repositioned by `draw()`. */
-  private labelLayer: HTMLElement;
-  private labels: { room: MinimapRoom; el: HTMLElement }[] = [];
-  /** Doors, the boss and tamed dogs, in map pixels — gathered on open, since the world is frozen. */
-  private markers = new MapMarkerLayer(MarkerEdge.INSIDE);
-  /** The chunk the markers stand on, or null indoors, where they are hidden. */
-  private markerChunk: MinimapRoom | null = null;
-  /** Injected by `index.ts`; until it is, nothing is uncovered and the whole map is fogged. */
-  private discovery: MapDiscovery | null = null;
-  /** The uncovered cells as of this opening — the world is frozen while the map is up. */
-  private grid: DiscoveryGrid | null = null;
-  /** The fog over the world image, at its resolution — rebuilt on every opening. */
-  private fog: HTMLCanvasElement | null = null;
-  /** The debug view, read once per opening: see-through fog, every pin and marker shown. */
-  private seeThrough = false;
-  /** Each pin's head as last drawn, in canvas (device) px — what a `DEBUG_MODE` click hit-tests. */
-  private pinHeads: { mapId: string; x: number; y: number }[] = [];
-  /** `DEBUG_MODE` only: a click on a pin hands its chunk here. Injected by `index.ts`. */
-  private onDebugTeleport: ((mapId: string) => void) | null = null;
+	private input: Input;
+	private root: HTMLDivElement;
+	private canvas: HTMLCanvasElement;
+	private ctx: CanvasRenderingContext2D;
+	private manifest: MinimapManifest | null = null;
+	/** The terrain and every outdoor chunk, composited once at 1px per map pixel; each frame crops and scales it. */
+	private world: HTMLCanvasElement | null = null;
+	private isOpen = false;
+	private zoomIndex = DEFAULT_ZOOM_INDEX;
+	/** Camera centre, in map pixels. */
+	private centerX = 0;
+	private centerY = 0;
+	/** The player's mark, in map pixels, or null when there is nowhere to put it. */
+	private mark: { x: number; y: number } | null = null;
+	/** What was last drawn, so a still frame doesn't redraw the canvas. */
+	private drawnKey = '';
+	/** One name label per outdoor chunk, built once the manifest loads, repositioned by `draw()`. */
+	private labelLayer: HTMLElement;
+	private labels: { room: MinimapRoom; el: HTMLElement }[] = [];
+	/** Doors, the boss and tamed dogs, in map pixels — gathered on open, since the world is frozen. */
+	private markers = new MapMarkerLayer(MarkerEdge.INSIDE);
+	/** The chunk the markers stand on, or null indoors, where they are hidden. */
+	private markerChunk: MinimapRoom | null = null;
+	/** Injected by `index.ts`; until it is, nothing is uncovered and the whole map is fogged. */
+	private discovery: MapDiscovery | null = null;
+	/** The uncovered cells as of this opening — the world is frozen while the map is up. */
+	private grid: DiscoveryGrid | null = null;
+	/** The fog over the world image, at its resolution — rebuilt on every opening. */
+	private fog: HTMLCanvasElement | null = null;
+	/** The debug view, read once per opening: see-through fog, every pin and marker shown. */
+	private seeThrough = false;
+	/** Each pin's head as last drawn, in canvas (device) px — what a `DEBUG_MODE` click hit-tests. */
+	private pinHeads: { mapId: string; x: number; y: number }[] = [];
+	/** `DEBUG_MODE` only: a click on a pin hands its chunk here. Injected by `index.ts`. */
+	private onDebugTeleport: ((mapId: string) => void) | null = null;
 
-  constructor(input: Input) {
-    injectBunkerStyles();
-    injectStyles();
-    this.input = input;
+	constructor(input: Input) {
+		injectBunkerStyles();
+		injectStyles();
+		this.input = input;
 
-    this.root = document.createElement('div');
-    this.root.id = 'map-overlay';
-    this.root.innerHTML = `
+		this.root = document.createElement('div');
+		this.root.id = 'map-overlay';
+		this.root.innerHTML = `
       <div class="map-overlay__plate">Field Map</div>
       <div class="map-overlay__frame ui-map-frame ${MapFrameSize.LARGE}">
         <div class="ui-map-frame__screen map-overlay__screen">
@@ -192,366 +201,443 @@ export class MapOverlay {
           <div class="map-overlay__legend"><i class="map-overlay__swatch"></i>You</div>
         </div>
       </div>`;
-    this.canvas = this.root.querySelector('canvas')!;
-    this.labelLayer = this.root.querySelector('.map-overlay__labels')!;
-    // Under the town labels, so a name stays legible over a marker standing on it.
-    this.labelLayer.before(this.markers.el);
-    this.ctx = this.canvas.getContext('2d')!;
-    if (DEBUG_MODE) {
-      const screen = this.root.querySelector<HTMLElement>('.map-overlay__screen')!;
-      screen.addEventListener('click', (e) => this.handleDebugClick(e));
-      screen.addEventListener('mousemove', (e) => {
-        screen.style.cursor = this.pinAt(e) ? 'pointer' : '';
-      });
-    }
-    (document.getElementById('game-container') || document.body).appendChild(this.root);
+		this.canvas = this.root.querySelector('canvas')!;
+		this.labelLayer = this.root.querySelector('.map-overlay__labels')!;
+		// Under the town labels, so a name stays legible over a marker standing on it.
+		this.labelLayer.before(this.markers.el);
+		this.ctx = this.canvas.getContext('2d')!;
+		if (DEBUG_MODE) {
+			const screen = this.root.querySelector<HTMLElement>(
+				'.map-overlay__screen',
+			)!;
+			screen.addEventListener('click', (e) => this.handleDebugClick(e));
+			screen.addEventListener('mousemove', (e) => {
+				screen.style.cursor = this.pinAt(e) ? 'pointer' : '';
+			});
+		}
+		(document.getElementById('game-container') || document.body).appendChild(
+			this.root,
+		);
 
-    void this.load();
-  }
+		void this.load();
+	}
 
-  private async load() {
-    const manifest = await loadMinimapManifest();
-    const world = document.createElement('canvas');
-    world.width = manifest.imageWidth;
-    world.height = manifest.imageHeight;
-    const ctx = world.getContext('2d')!;
-    drawWorldImage(manifest, ctx);
-    this.manifest = manifest;
-    this.world = world;
-    for (const room of manifest.rooms) {
-      const el = document.createElement('div');
-      el.className = 'map-overlay__label';
-      el.textContent = room.name;
-      this.labelLayer.appendChild(el);
-      this.labels.push({ room, el });
-    }
-    // Opened before the manifest arrived: centre now that there is something to centre on.
-    if (this.isOpen) this.recentre();
-  }
+	private async load() {
+		const manifest = await loadMinimapManifest();
+		const world = document.createElement('canvas');
+		world.width = manifest.imageWidth;
+		world.height = manifest.imageHeight;
+		const ctx = world.getContext('2d')!;
+		drawWorldImage(manifest, ctx);
+		this.manifest = manifest;
+		this.world = world;
+		for (const room of manifest.rooms) {
+			const el = document.createElement('div');
+			el.className = 'map-overlay__label';
+			el.textContent = room.name;
+			this.labelLayer.appendChild(el);
+			this.labels.push({ room, el });
+		}
+		// Opened before the manifest arrived: centre now that there is something to centre on.
+		if (this.isOpen) this.recentre();
+	}
 
-  setEnemySystem(sys: EnemySystem) { this.markers.setEnemySystem(sys); }
+	setEnemySystem(sys: EnemySystem) {
+		this.markers.setEnemySystem(sys);
+	}
 
-  setDogSystem(sys: DogSystem) { this.markers.setDogSystem(sys); }
+	setDogSystem(sys: DogSystem) {
+		this.markers.setDogSystem(sys);
+	}
 
-  setInteractableSystem(sys: InteractableSystem) { this.markers.setInteractableSystem(sys); }
+	setInteractableSystem(sys: InteractableSystem) {
+		this.markers.setInteractableSystem(sys);
+	}
 
-  setMapDiscovery(discovery: MapDiscovery) { this.discovery = discovery; }
+	setMapDiscovery(discovery: MapDiscovery) {
+		this.discovery = discovery;
+	}
 
-  /** Dev-only: clicking a pin teleports to its chunk. Never wired outside `DEBUG_MODE`. */
-  setOnDebugTeleport(cb: (mapId: string) => void) { this.onDebugTeleport = cb; }
+	/** Dev-only: clicking a pin teleports to its chunk. Never wired outside `DEBUG_MODE`. */
+	setOnDebugTeleport(cb: (mapId: string) => void) {
+		this.onDebugTeleport = cb;
+	}
 
-  /** The pin under a mouse event, by the same radius the crosshair hover uses, or null. */
-  private pinAt(e: MouseEvent): string | null {
-    const rect = this.canvas.getBoundingClientRect();
-    const dpr = this.dpr();
-    const x = (e.clientX - rect.left) * dpr;
-    const y = (e.clientY - rect.top) * dpr;
-    let best = (uiPxValue(PIN_HOVER_RADIUS_U) * dpr) ** 2;
-    let hit: string | null = null;
-    for (const pin of this.pinHeads) {
-      const d2 = (pin.x - x) ** 2 + (pin.y - y) ** 2;
-      if (d2 <= best) {
-        best = d2;
-        hit = pin.mapId;
-      }
-    }
-    return hit;
-  }
+	/** The pin under a mouse event, by the same radius the crosshair hover uses, or null. */
+	private pinAt(e: MouseEvent): string | null {
+		const rect = this.canvas.getBoundingClientRect();
+		const dpr = this.dpr();
+		const x = (e.clientX - rect.left) * dpr;
+		const y = (e.clientY - rect.top) * dpr;
+		let best = (uiPxValue(PIN_HOVER_RADIUS_U) * dpr) ** 2;
+		let hit: string | null = null;
+		for (const pin of this.pinHeads) {
+			const d2 = (pin.x - x) ** 2 + (pin.y - y) ** 2;
+			if (d2 <= best) {
+				best = d2;
+				hit = pin.mapId;
+			}
+		}
+		return hit;
+	}
 
-  private handleDebugClick(e: MouseEvent) {
-    if (!this.isOpen || !this.onDebugTeleport) return;
-    const mapId = this.pinAt(e);
-    if (!mapId) return;
-    debugRuntime.log(`[DEBUG] map teleport → ${mapId}`);
-    this.onDebugTeleport(mapId);
-  }
+	private handleDebugClick(e: MouseEvent) {
+		if (!this.isOpen || !this.onDebugTeleport) return;
+		const mapId = this.pinAt(e);
+		if (!mapId) return;
+		debugRuntime.log(`[DEBUG] map teleport → ${mapId}`);
+		this.onDebugTeleport(mapId);
+	}
 
-  /** Shows the map centred on the player, zoomed to fit the area they are in. */
-  open() {
-    this.isOpen = true;
-    this.root.style.display = 'flex';
-    this.recentre();
-    menuKeyHint.set(HintSource.MAP, HINTS);
-  }
+	/** Shows the map centred on the player, zoomed to fit the area they are in. */
+	open() {
+		this.isOpen = true;
+		this.root.style.display = 'flex';
+		this.recentre();
+		menuKeyHint.set(HintSource.MAP, HINTS);
+	}
 
-  close() {
-    this.isOpen = false;
-    this.root.style.display = 'none';
-    menuKeyHint.set(HintSource.MAP, null);
-  }
+	close() {
+		this.isOpen = false;
+		this.root.style.display = 'none';
+		menuKeyHint.set(HintSource.MAP, null);
+	}
 
-  /** Zoom and pan for this frame, then redraw if anything moved. */
-  update(dt: number) {
-    if (!this.isOpen) return;
-    // Re-asserted every frame (it diffs), so a keyboard→controller switch relabels the keys.
-    menuKeyHint.set(HintSource.MAP, HINTS);
-    this.fitCanvas();
+	/** Zoom and pan for this frame, then redraw if anything moved. */
+	update(dt: number) {
+		if (!this.isOpen) return;
+		// Re-asserted every frame (it diffs), so a keyboard→controller switch relabels the keys.
+		menuKeyHint.set(HintSource.MAP, HINTS);
+		this.fitCanvas();
 
-    if (this.input.justPressed(Action.ZOOM_IN)) this.zoomIndex = Math.min(this.zoomIndex + 1, ZOOM_LEVELS.length - 1);
-    if (this.input.justPressed(Action.ZOOM_OUT)) this.zoomIndex = Math.max(this.zoomIndex - 1, 0);
+		if (this.input.justPressed(Action.ZOOM_IN))
+			this.zoomIndex = Math.min(this.zoomIndex + 1, ZOOM_LEVELS.length - 1);
+		if (this.input.justPressed(Action.ZOOM_OUT))
+			this.zoomIndex = Math.max(this.zoomIndex - 1, 0);
 
-    const step = ((PAN_SPEED_PX * this.dpr()) / this.scale()) * dt;
-    if (this.input.isActive(Action.LEFT)) this.centerX -= step;
-    if (this.input.isActive(Action.RIGHT)) this.centerX += step;
-    if (this.input.isActive(Action.UP)) this.centerY -= step;
-    if (this.input.isActive(Action.DOWN)) this.centerY += step;
-    this.clampCamera();
-    this.draw();
-  }
+		const step = ((PAN_SPEED_PX * this.dpr()) / this.scale()) * dt;
+		if (this.input.isActive(Action.LEFT)) this.centerX -= step;
+		if (this.input.isActive(Action.RIGHT)) this.centerX += step;
+		if (this.input.isActive(Action.UP)) this.centerY -= step;
+		if (this.input.isActive(Action.DOWN)) this.centerY += step;
+		this.clampCamera();
+		this.draw();
+	}
 
-  /** Puts the camera on the player, zooms to their area, and refreshes their mark. */
-  private recentre() {
-    this.buildFog();
-    this.mark = this.playerPoint();
-    this.collectMarkers();
-    const area = this.areaChunk();
-    const fallback = this.manifest
-      ? { x: this.manifest.imageWidth / 2, y: this.manifest.imageHeight / 2 } : { x: 0, y: 0 };
-    ({ x: this.centerX, y: this.centerY } = this.mark ?? fallback);
-    this.fitCanvas();
-    this.zoomIndex = area ? this.fitAreaZoomIndex(area) : DEFAULT_ZOOM_INDEX;
-    this.clampCamera();
-    this.drawnKey = '';
-    this.draw();
-  }
+	/** Puts the camera on the player, zooms to their area, and refreshes their mark. */
+	private recentre() {
+		this.buildFog();
+		this.mark = this.playerPoint();
+		this.collectMarkers();
+		const area = this.areaChunk();
+		const fallback = this.manifest
+			? { x: this.manifest.imageWidth / 2, y: this.manifest.imageHeight / 2 }
+			: { x: 0, y: 0 };
+		({ x: this.centerX, y: this.centerY } = this.mark ?? fallback);
+		this.fitCanvas();
+		this.zoomIndex = area ? this.fitAreaZoomIndex(area) : DEFAULT_ZOOM_INDEX;
+		this.clampCamera();
+		this.drawnKey = '';
+		this.draw();
+	}
 
-  /** The outdoor chunk the player is standing in, or null indoors. */
-  private currentChunk(): MinimapRoom | null {
-    const { currentMap } = gameStore.getState();
-    return this.manifest?.rooms.find((r) => r.mapId === currentMap) ?? null;
-  }
+	/** The outdoor chunk the player is standing in, or null indoors. */
+	private currentChunk(): MinimapRoom | null {
+		const { currentMap } = gameStore.getState();
+		return this.manifest?.rooms.find((r) => r.mapId === currentMap) ?? null;
+	}
 
-  /** A world-pixel point on the current chunk, as map pixels on the world image. */
-  private toMap(chunk: MinimapRoom, worldX: number, worldY: number): { x: number; y: number } {
-    return chunkToMapPoint(this.manifest!, chunk, worldX, worldY);
-  }
+	/** A world-pixel point on the current chunk, as map pixels on the world image. */
+	private toMap(
+		chunk: MinimapRoom,
+		worldX: number,
+		worldY: number,
+	): { x: number; y: number } {
+		return chunkToMapPoint(this.manifest!, chunk, worldX, worldY);
+	}
 
-  /**
-   * Paints the fog for this opening: `bgBlack` over the whole world image, a hexagon cleared for
-   * every uncovered cell (`paintFog`). At the world image's own resolution, so `draw()` scales it
-   * with the terrain and its pixel-stepped edge lands on whole map pixels.
-   */
-  private buildFog() {
-    const manifest = this.manifest;
-    if (!manifest) return;
-    this.seeThrough = debugRuntime.overlayEnabled;
-    this.grid = this.discovery?.gridFor(manifest)
-      ?? new DiscoveryGrid(manifest.imageWidth, manifest.imageHeight, manifest.tilesPerPixel);
-    if (!this.fog) {
-      this.fog = document.createElement('canvas');
-      this.fog.width = manifest.imageWidth;
-      this.fog.height = manifest.imageHeight;
-    }
-    const ctx = this.fog.getContext('2d')!;
-    const image = ctx.createImageData(manifest.imageWidth, manifest.imageHeight);
-    const rgb = [1, 3, 5].map((o) => parseInt(UI_THEME.bgBlack.slice(o, o + 2), 16)) as [number, number, number];
-    const alpha = this.seeThrough ? FOG_DEBUG_ALPHA : FOG_ALPHA;
-    paintFog(this.grid, image.data, image.width, image.height, rgb, alpha);
-    ctx.putImageData(image, 0, 0);
-  }
+	/**
+	 * Paints the fog for this opening: `bgBlack` over the whole world image, a hexagon cleared for
+	 * every uncovered cell (`paintFog`). At the world image's own resolution, so `draw()` scales it
+	 * with the terrain and its pixel-stepped edge lands on whole map pixels.
+	 */
+	private buildFog() {
+		const manifest = this.manifest;
+		if (!manifest) return;
+		this.seeThrough = debugRuntime.overlayEnabled;
+		this.grid =
+			this.discovery?.gridFor(manifest) ??
+			new DiscoveryGrid(
+				manifest.imageWidth,
+				manifest.imageHeight,
+				manifest.tilesPerPixel,
+			);
+		if (!this.fog) {
+			this.fog = document.createElement('canvas');
+			this.fog.width = manifest.imageWidth;
+			this.fog.height = manifest.imageHeight;
+		}
+		const ctx = this.fog.getContext('2d')!;
+		const image = ctx.createImageData(
+			manifest.imageWidth,
+			manifest.imageHeight,
+		);
+		const rgb = [1, 3, 5].map((o) =>
+			parseInt(UI_THEME.bgBlack.slice(o, o + 2), 16),
+		) as [number, number, number];
+		const alpha = this.seeThrough ? FOG_DEBUG_ALPHA : FOG_ALPHA;
+		paintFog(this.grid, image.data, image.width, image.height, rgb, alpha);
+		ctx.putImageData(image, 0, 0);
+	}
 
-  /** Whether a point on the current chunk is uncovered — always, in the debug view. */
-  private isRevealed = (worldX: number, worldY: number): boolean => {
-    if (this.seeThrough) return true;
-    if (!this.grid || !this.markerChunk) return false;
-    const p = this.toMap(this.markerChunk, worldX, worldY);
-    return this.grid.isRevealedAt(p.x, p.y);
-  };
+	/** Whether a point on the current chunk is uncovered — always, in the debug view. */
+	private isRevealed = (worldX: number, worldY: number): boolean => {
+		if (this.seeThrough) return true;
+		if (!this.grid || !this.markerChunk) return false;
+		const p = this.toMap(this.markerChunk, worldX, worldY);
+		return this.grid.isRevealedAt(p.x, p.y);
+	};
 
-  /**
-   * Syncs the shared markers once per opening — the world is frozen while the map is up.
-   * Outdoors only: an interior has no place on the world image to put its occupants.
-   */
-  private collectMarkers() {
-    this.markerChunk = this.currentChunk();
-    if (this.markerChunk) this.markers.sync();
-    else this.markers.clear();
-  }
+	/**
+	 * Syncs the shared markers once per opening — the world is frozen while the map is up.
+	 * Outdoors only: an interior has no place on the world image to put its occupants.
+	 */
+	private collectMarkers() {
+		this.markerChunk = this.currentChunk();
+		if (this.markerChunk) this.markers.sync();
+		else this.markers.clear();
+	}
 
-  /** The player's spot on the world image, in map pixels. */
-  private playerPoint(): { x: number; y: number } | null {
-    if (!this.manifest) return null;
-    const { currentMap } = gameStore.getState();
-    const chunk = this.currentChunk();
-    if (chunk) return this.toMap(chunk, player.centerX, player.centerY);
-    // Indoors: the overworld door the building was entered by (see the docblock).
-    return this.manifest.interiors.find((r) => r.mapId === currentMap)?.entrance ?? null;
-  }
+	/** The player's spot on the world image, in map pixels. */
+	private playerPoint(): { x: number; y: number } | null {
+		if (!this.manifest) return null;
+		const { currentMap } = gameStore.getState();
+		const chunk = this.currentChunk();
+		if (chunk) return this.toMap(chunk, player.centerX, player.centerY);
+		// Indoors: the overworld door the building was entered by (see the docblock).
+		return (
+			this.manifest.interiors.find((r) => r.mapId === currentMap)?.entrance ??
+			null
+		);
+	}
 
-  /**
-   * The outdoor chunk the player is in — or, indoors, the one their building's door is on: the
-   * first segment of the map id (`001-002_room` → `001_overworld`).
-   */
-  private areaChunk(): MinimapRoom | null {
-    if (!this.manifest) return null;
-    const chunkId = `${gameStore.getState().currentMap.split(/[-_]/)[0]}_overworld`;
-    return this.manifest.rooms.find((r) => r.mapId === chunkId) ?? null;
-  }
+	/**
+	 * The outdoor chunk the player is in — or, indoors, the one their building's door is on: the
+	 * first segment of the map id (`001-002_room` → `001_overworld`).
+	 */
+	private areaChunk(): MinimapRoom | null {
+		if (!this.manifest) return null;
+		const chunkId = `${gameStore.getState().currentMap.split(/[-_]/)[0]}_overworld`;
+		return this.manifest.rooms.find((r) => r.mapId === chunkId) ?? null;
+	}
 
-  /**
-   * Device pixels per map pixel at the current zoom — always a whole number. The base is the
-   * largest whole scale at which the entire world fits the panel's *shorter* fit, so zoom index 0
-   * shows all of it whatever the panel's shape.
-   */
-  private scale(zoomIndex = this.zoomIndex): number {
-    if (!this.manifest) return 1;
-    const fit = Math.floor(Math.min(
-      this.canvas.width / this.manifest.imageWidth,
-      this.canvas.height / this.manifest.imageHeight,
-    ));
-    return Math.max(1, fit) * ZOOM_LEVELS[zoomIndex];
-  }
+	/**
+	 * Device pixels per map pixel at the current zoom — always a whole number. The base is the
+	 * largest whole scale at which the entire world fits the panel's *shorter* fit, so zoom index 0
+	 * shows all of it whatever the panel's shape.
+	 */
+	private scale(zoomIndex = this.zoomIndex): number {
+		if (!this.manifest) return 1;
+		const fit = Math.floor(
+			Math.min(
+				this.canvas.width / this.manifest.imageWidth,
+				this.canvas.height / this.manifest.imageHeight,
+			),
+		);
+		return Math.max(1, fit) * ZOOM_LEVELS[zoomIndex];
+	}
 
-  /** The closest zoom step at which the whole of `area` still fits the panel. */
-  private fitAreaZoomIndex(area: MinimapRoom): number {
-    for (let i = ZOOM_LEVELS.length - 1; i > 0; i--) {
-      const scale = this.scale(i);
-      if (area.rect.w * scale <= this.canvas.width && area.rect.h * scale <= this.canvas.height) return i;
-    }
-    return 0;
-  }
+	/** The closest zoom step at which the whole of `area` still fits the panel. */
+	private fitAreaZoomIndex(area: MinimapRoom): number {
+		for (let i = ZOOM_LEVELS.length - 1; i > 0; i--) {
+			const scale = this.scale(i);
+			if (
+				area.rect.w * scale <= this.canvas.width &&
+				area.rect.h * scale <= this.canvas.height
+			)
+				return i;
+		}
+		return 0;
+	}
 
-  private dpr(): number {
-    return window.devicePixelRatio || 1;
-  }
+	private dpr(): number {
+		return window.devicePixelRatio || 1;
+	}
 
-  /** Keeps the canvas backing store the panel's on-screen size in device pixels. */
-  private fitCanvas() {
-    const frame = this.canvas.parentElement!;
-    const w = Math.round(frame.clientWidth * this.dpr());
-    const h = Math.round(frame.clientHeight * this.dpr());
-    if (w === this.canvas.width && h === this.canvas.height) return;
-    this.canvas.width = w;
-    this.canvas.height = h;
-    this.drawnKey = '';
-  }
+	/** Keeps the canvas backing store the panel's on-screen size in device pixels. */
+	private fitCanvas() {
+		const frame = this.canvas.parentElement!;
+		const w = Math.round(frame.clientWidth * this.dpr());
+		const h = Math.round(frame.clientHeight * this.dpr());
+		if (w === this.canvas.width && h === this.canvas.height) return;
+		this.canvas.width = w;
+		this.canvas.height = h;
+		this.drawnKey = '';
+	}
 
-  /**
-   * Holds the camera *centre* inside the world, not the whole view, so any point on the map —
-   * the player's mark beside the world's edge included — can sit dead centre.
-   */
-  private clampCamera() {
-    if (!this.manifest) return;
-    this.centerX = Math.min(Math.max(this.centerX, 0), this.manifest.imageWidth);
-    this.centerY = Math.min(Math.max(this.centerY, 0), this.manifest.imageHeight);
-  }
+	/**
+	 * Holds the camera *centre* inside the world, not the whole view, so any point on the map —
+	 * the player's mark beside the world's edge included — can sit dead centre.
+	 */
+	private clampCamera() {
+		if (!this.manifest) return;
+		this.centerX = Math.min(
+			Math.max(this.centerX, 0),
+			this.manifest.imageWidth,
+		);
+		this.centerY = Math.min(
+			Math.max(this.centerY, 0),
+			this.manifest.imageHeight,
+		);
+	}
 
-  private draw() {
-    if (!this.world || this.canvas.width === 0) return;
-    const scale = this.scale();
-    // Snapped to whole device pixels, so a pan never lands map pixels on a half-pixel and shimmers.
-    const left = Math.round(this.centerX * scale - this.canvas.width / 2);
-    const top = Math.round(this.centerY * scale - this.canvas.height / 2);
-    const key = `${left},${top},${scale},${this.canvas.width},${this.canvas.height}`;
-    if (key === this.drawnKey) return;
-    this.drawnKey = key;
+	private draw() {
+		if (!this.world || this.canvas.width === 0) return;
+		const scale = this.scale();
+		// Snapped to whole device pixels, so a pan never lands map pixels on a half-pixel and shimmers.
+		const left = Math.round(this.centerX * scale - this.canvas.width / 2);
+		const top = Math.round(this.centerY * scale - this.canvas.height / 2);
+		const key = `${left},${top},${scale},${this.canvas.width},${this.canvas.height}`;
+		if (key === this.drawnKey) return;
+		this.drawnKey = key;
 
-    const ctx = this.ctx;
-    ctx.imageSmoothingEnabled = false;
-    ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
-    // The whole world image, placed so the camera centre lands mid-canvas; the canvas clips it.
-    ctx.drawImage(this.world, -left, -top, this.world.width * scale, this.world.height * scale);
-    // The fog, over the terrain and under everything drawn on it.
-    if (this.fog) ctx.drawImage(this.fog, -left, -top, this.fog.width * scale, this.fog.height * scale);
+		const ctx = this.ctx;
+		ctx.imageSmoothingEnabled = false;
+		ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+		// The whole world image, placed so the camera centre lands mid-canvas; the canvas clips it.
+		ctx.drawImage(
+			this.world,
+			-left,
+			-top,
+			this.world.width * scale,
+			this.world.height * scale,
+		);
+		// The fog, over the terrain and under everything drawn on it.
+		if (this.fog)
+			ctx.drawImage(
+				this.fog,
+				-left,
+				-top,
+				this.fog.width * scale,
+				this.fog.height * scale,
+			);
 
-    this.drawPins(scale, left, top);
-    this.placeMarkers(scale, left, top);
+		this.drawPins(scale, left, top);
+		this.placeMarkers(scale, left, top);
 
-    if (this.mark) {
-      const outline = Math.round(this.dpr());
-      const size = Math.max(Math.round(PLAYER_MARK_MIN_PX * this.dpr()), scale);
-      const box = size + outline * 2;
-      const w = this.canvas.width;
-      const h = this.canvas.height;
-      // Panned away, the mark pins to the screen's edge on the line towards the player — inset by
-      // its own box, since the screen clips and a half-hidden mark reads as a glitch.
-      const p = clampToViewportEdge(this.mark.x * scale - left - w / 2, this.mark.y * scale - top - h / 2, w - box, h - box);
-      const x = Math.round(w / 2 + p.x - size / 2);
-      const y = Math.round(h / 2 + p.y - size / 2);
-      ctx.fillStyle = UI_THEME.bgBlack;
-      ctx.fillRect(x - outline, y - outline, box, box);
-      // The darker edge, then the fill one hairline in — the minimap dot's two-tone build.
-      ctx.fillStyle = UI_THEME.mapPlayerMarkEdge;
-      ctx.fillRect(x, y, size, size);
-      ctx.fillStyle = UI_THEME.mapPlayerMark;
-      ctx.fillRect(x + outline, y + outline, size - outline * 2, size - outline * 2);
-    }
-  }
+		if (this.mark) {
+			const outline = Math.round(this.dpr());
+			const size = Math.max(Math.round(PLAYER_MARK_MIN_PX * this.dpr()), scale);
+			const box = size + outline * 2;
+			const w = this.canvas.width;
+			const h = this.canvas.height;
+			// Panned away, the mark pins to the screen's edge on the line towards the player — inset by
+			// its own box, since the screen clips and a half-hidden mark reads as a glitch.
+			const p = clampToViewportEdge(
+				this.mark.x * scale - left - w / 2,
+				this.mark.y * scale - top - h / 2,
+				w - box,
+				h - box,
+			);
+			const x = Math.round(w / 2 + p.x - size / 2);
+			const y = Math.round(h / 2 + p.y - size / 2);
+			ctx.fillStyle = UI_THEME.bgBlack;
+			ctx.fillRect(x - outline, y - outline, box, box);
+			// The darker edge, then the fill one hairline in — the minimap dot's two-tone build.
+			ctx.fillStyle = UI_THEME.mapPlayerMarkEdge;
+			ctx.fillRect(x, y, size, size);
+			ctx.fillStyle = UI_THEME.mapPlayerMark;
+			ctx.fillRect(
+				x + outline,
+				y + outline,
+				size - outline * 2,
+				size - outline * 2,
+			);
+		}
+	}
 
-  /** Projects the markers through this frame's camera, in CSS px from the screen's centre. */
-  private placeMarkers(scale: number, left: number, top: number) {
-    const chunk = this.markerChunk;
-    if (!chunk) return;
-    const dpr = this.dpr();
-    const w = this.canvas.width;
-    const h = this.canvas.height;
-    this.markers.place((worldX, worldY) => {
-      const p = this.toMap(chunk, worldX, worldY);
-      return { x: (p.x * scale - left - w / 2) / dpr, y: (p.y * scale - top - h / 2) / dpr };
-    }, w / dpr, h / dpr, this.isRevealed);
-  }
+	/** Projects the markers through this frame's camera, in CSS px from the screen's centre. */
+	private placeMarkers(scale: number, left: number, top: number) {
+		const chunk = this.markerChunk;
+		if (!chunk) return;
+		const dpr = this.dpr();
+		const w = this.canvas.width;
+		const h = this.canvas.height;
+		this.markers.place(
+			(worldX, worldY) => {
+				const p = this.toMap(chunk, worldX, worldY);
+				return {
+					x: (p.x * scale - left - w / 2) / dpr,
+					y: (p.y * scale - top - h / 2) / dpr,
+				};
+			},
+			w / dpr,
+			h / dpr,
+			this.isRevealed,
+		);
+	}
 
-  /**
-   * Paints a pin on the centre of each outdoor chunk the player has entered at least once, and
-   * shows the name of the one pin the crosshair is hovering — the nearest within
-   * `PIN_HOVER_RADIUS_U` — above it. One at most, so names never collide however far out the map
-   * is zoomed. A chunk never entered has neither, whatever of it is uncovered; the debug view
-   * shows them all.
-   */
-  private drawPins(scale: number, left: number, top: number) {
-    const ctx = this.ctx;
-    const dpr = this.dpr();
-    const px = Math.max(1, Math.round(PIN_PIXEL_PX * dpr));
-    const artW = PIN_ART[0].length * px;
-    const artH = PIN_ART.length * px;
-    const colors: Record<string, string> = {
-      R: UI_THEME.radarBlipHostile,
-      H: UI_THEME.text,
-      S: UI_THEME.bgBlack,
-    };
-    const cx = this.canvas.width / 2;
-    const cy = this.canvas.height / 2;
-    let hoverDist2 = (uiPxValue(PIN_HOVER_RADIUS_U) * dpr) ** 2;
-    let hovered: HTMLElement | null = null;
-    const { visitedLocations } = gameStore.getState();
-    this.pinHeads = [];
-    for (const { room, el } of this.labels) {
-      el.style.display = 'none';
-      if (!this.seeThrough && !visitedLocations[room.mapId]) continue;
-      // The tip sits on the centre of the pin pixel; the art rises above it.
-      const tipX = Math.round((room.pinX + 0.5) * scale - left);
-      const tipY = Math.round((room.pinY + 0.5) * scale - top);
-      const x0 = tipX - Math.floor(artW / 2);
-      const y0 = tipY - artH;
-      PIN_ART.forEach((row, r) => {
-        for (let c = 0; c < row.length; c++) {
-          const color = colors[row[c]];
-          if (!color) continue;
-          ctx.fillStyle = color;
-          ctx.fillRect(x0 + c * px, y0 + r * px, px, px);
-        }
-      });
-      el.style.transform = `translate(${tipX / dpr}px, ${y0 / dpr}px) translate(-50%, -100%)`;
-      this.pinHeads.push({ mapId: room.mapId, x: tipX, y: tipY - artH / 2 });
-      // Measured to the pin's head, the part the eye aims the crosshair at.
-      const d2 = (tipX - cx) ** 2 + (tipY - artH / 2 - cy) ** 2;
-      if (d2 <= hoverDist2) {
-        hoverDist2 = d2;
-        hovered = el;
-      }
-    }
-    if (hovered) hovered.style.display = '';
-  }
+	/**
+	 * Paints a pin on the centre of each outdoor chunk the player has entered at least once, and
+	 * shows the name of the one pin the crosshair is hovering — the nearest within
+	 * `PIN_HOVER_RADIUS_U` — above it. One at most, so names never collide however far out the map
+	 * is zoomed. A chunk never entered has neither, whatever of it is uncovered; the debug view
+	 * shows them all.
+	 */
+	private drawPins(scale: number, left: number, top: number) {
+		const ctx = this.ctx;
+		const dpr = this.dpr();
+		const px = Math.max(1, Math.round(PIN_PIXEL_PX * dpr));
+		const artW = PIN_ART[0].length * px;
+		const artH = PIN_ART.length * px;
+		const colors: Record<string, string> = {
+			R: UI_THEME.radarBlipHostile,
+			H: UI_THEME.text,
+			S: UI_THEME.bgBlack,
+		};
+		const cx = this.canvas.width / 2;
+		const cy = this.canvas.height / 2;
+		let hoverDist2 = (uiPxValue(PIN_HOVER_RADIUS_U) * dpr) ** 2;
+		let hovered: HTMLElement | null = null;
+		const { visitedLocations } = gameStore.getState();
+		this.pinHeads = [];
+		for (const { room, el } of this.labels) {
+			el.style.display = 'none';
+			if (!this.seeThrough && !visitedLocations[room.mapId]) continue;
+			// The tip sits on the centre of the pin pixel; the art rises above it.
+			const tipX = Math.round((room.pinX + 0.5) * scale - left);
+			const tipY = Math.round((room.pinY + 0.5) * scale - top);
+			const x0 = tipX - Math.floor(artW / 2);
+			const y0 = tipY - artH;
+			PIN_ART.forEach((row, r) => {
+				for (let c = 0; c < row.length; c++) {
+					const color = colors[row[c]];
+					if (!color) continue;
+					ctx.fillStyle = color;
+					ctx.fillRect(x0 + c * px, y0 + r * px, px, px);
+				}
+			});
+			el.style.transform = `translate(${tipX / dpr}px, ${y0 / dpr}px) translate(-50%, -100%)`;
+			this.pinHeads.push({ mapId: room.mapId, x: tipX, y: tipY - artH / 2 });
+			// Measured to the pin's head, the part the eye aims the crosshair at.
+			const d2 = (tipX - cx) ** 2 + (tipY - artH / 2 - cy) ** 2;
+			if (d2 <= hoverDist2) {
+				hoverDist2 = d2;
+				hovered = el;
+			}
+		}
+		if (hovered) hovered.style.display = '';
+	}
 }
 
 let stylesInjected = false;
 
 function injectStyles() {
-  if (stylesInjected) return;
-  stylesInjected = true;
+	if (stylesInjected) return;
+	stylesInjected = true;
 
-  const style = document.createElement('style');
-  style.textContent = `
+	const style = document.createElement('style');
+	style.textContent = `
     /* The veil: the frozen game stays faintly visible behind it, so the map reads as an overlay. */
     #map-overlay {
       position: fixed;
@@ -680,5 +766,5 @@ ${bunkerBevelCss('.map-overlay__legend', { chamfer: 1, frame: 1, positioned: fal
         0 0 0 var(--ui-line) var(--ui-bg-black);
     }
   `;
-  document.head.appendChild(style);
+	document.head.appendChild(style);
 }

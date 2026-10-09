@@ -7,7 +7,7 @@
  * `entities/InteractableRegistry.ts`.
  */
 
-export const GAME_VERSION = 'v0.4.9';
+export const GAME_VERSION = 'v0.5.0';
 
 /** Pixel size of one world tile. All world distances are expressed as multiples of this. */
 export const TILE_SIZE = 16;
@@ -95,31 +95,31 @@ export const LIGHTING_LAYER_Z = 500;
  * outside the per-frame update must subscribe and redraw.
  */
 export const debugRuntime = {
-  overlayEnabled: DEBUG_MODE,
-  _graphics: new Set<{ visible: boolean }>(),
-  _listeners: new Set<(enabled: boolean) => void>(),
+	overlayEnabled: DEBUG_MODE,
+	_graphics: new Set<{ visible: boolean }>(),
+	_listeners: new Set<(enabled: boolean) => void>(),
 
-  register(g: { visible: boolean }) {
-    g.visible = this.overlayEnabled;
-    this._graphics.add(g);
-  },
-  deregister(g: { visible: boolean }) {
-    this._graphics.delete(g);
-  },
-  /** Subscribes a redraw callback, invoked after every toggle. Returns an unsubscribe fn. */
-  onChange(fn: (enabled: boolean) => void): () => void {
-    this._listeners.add(fn);
-    return () => this._listeners.delete(fn);
-  },
-  setOverlay(enabled: boolean) {
-    this.overlayEnabled = enabled;
-    for (const g of this._graphics) g.visible = enabled;
-    // After the visibility pass, so a subscriber's redraw wins over the blanket flip.
-    for (const fn of this._listeners) fn(enabled);
-  },
-  log(...args: unknown[]) {
-    if (this.overlayEnabled) console.log(...args);
-  },
+	register(g: { visible: boolean }) {
+		g.visible = this.overlayEnabled;
+		this._graphics.add(g);
+	},
+	deregister(g: { visible: boolean }) {
+		this._graphics.delete(g);
+	},
+	/** Subscribes a redraw callback, invoked after every toggle. Returns an unsubscribe fn. */
+	onChange(fn: (enabled: boolean) => void): () => void {
+		this._listeners.add(fn);
+		return () => this._listeners.delete(fn);
+	},
+	setOverlay(enabled: boolean) {
+		this.overlayEnabled = enabled;
+		for (const g of this._graphics) g.visible = enabled;
+		// After the visibility pass, so a subscriber's redraw wins over the blanket flip.
+		for (const fn of this._listeners) fn(enabled);
+	},
+	log(...args: unknown[]) {
+		if (this.overlayEnabled) console.log(...args);
+	},
 };
 
 /**
@@ -138,19 +138,19 @@ export const LIGHTING_ENABLED = true;
  * renders exactly as it did before the feature existed.
  */
 export const lightingRuntime = {
-  enabled: LIGHTING_ENABLED,
-  _listeners: new Set<(enabled: boolean) => void>(),
+	enabled: LIGHTING_ENABLED,
+	_listeners: new Set<(enabled: boolean) => void>(),
 
-  /** Subscribes to every toggle. Returns an unsubscribe fn. */
-  onChange(fn: (enabled: boolean) => void): () => void {
-    this._listeners.add(fn);
-    return () => this._listeners.delete(fn);
-  },
-  setEnabled(enabled: boolean) {
-    if (enabled === this.enabled) return;
-    this.enabled = enabled;
-    for (const fn of this._listeners) fn(enabled);
-  },
+	/** Subscribes to every toggle. Returns an unsubscribe fn. */
+	onChange(fn: (enabled: boolean) => void): () => void {
+		this._listeners.add(fn);
+		return () => this._listeners.delete(fn);
+	},
+	setEnabled(enabled: boolean) {
+		if (enabled === this.enabled) return;
+		this.enabled = enabled;
+		for (const fn of this._listeners) fn(enabled);
+	},
 };
 
 // Smooth camera follow — when true, the camera eases toward the player instead of
@@ -165,7 +165,9 @@ export const CAMERA_MAX_LAG = 4;
 
 // Screen shake toggle — when false, Camera.shake() is a no-op.
 export let screenShakeEnabled = true;
-export function setScreenShakeEnabled(enabled: boolean) { screenShakeEnabled = enabled; }
+export function setScreenShakeEnabled(enabled: boolean) {
+	screenShakeEnabled = enabled;
+}
 
 // Camera shake defaults (used by explosions and any future trigger).
 // Intensity is the max displacement in world units; duration is in seconds.
@@ -192,9 +194,8 @@ export const HEALTH_BAR_VISIBLE_DURATION = 0.5;
  * awareness radius.
  */
 export const ALERT_ICON_COLORS = {
-  fill: 0xdd2222,
-  border: 0x551111,
+	fill: 0xdd2222,
+	border: 0x551111,
 };
 export const ALERT_ICON_VISIBLE_DURATION = 0.8;
 export const ALERT_ICON_COOLDOWN = 8;
-

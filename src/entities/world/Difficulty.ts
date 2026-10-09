@@ -11,15 +11,15 @@
 
 /** Danger tier declared per map chunk; drives enemy cap and wave pacing. */
 export enum Difficulty {
-  SAFE = 'safe',
-  MODERATE = 'moderate',
-  DANGEROUS = 'dangerous',
-  HOSTILE = 'hostile',
-  NIGHTMARE = 'nightmare',
-  HELL = 'hell',
+	SAFE = 'safe',
+	MODERATE = 'moderate',
+	DANGEROUS = 'dangerous',
+	HOSTILE = 'hostile',
+	NIGHTMARE = 'nightmare',
+	HELL = 'hell',
 }
 
 /** Rank of each tier, derived from the declaration order above. Higher is harder. */
 export const DIFFICULTY_RANK: Record<Difficulty, number> = Object.fromEntries(
-  Object.values(Difficulty).map((difficulty, index) => [difficulty, index])
+	Object.values(Difficulty).map((difficulty, index) => [difficulty, index]),
 ) as Record<Difficulty, number>;

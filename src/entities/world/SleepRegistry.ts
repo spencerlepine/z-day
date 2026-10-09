@@ -8,22 +8,22 @@
  */
 
 export const SLEEP_SPOT_OBJECTS: ReadonlySet<string> = new Set([
-  'sleeping-bag-vertical',
-  'sleeping-bag-tan-vertical',
-  'cot-vertical',
-  'cot-bare-vertical',
-  'triage-cot-vertical',
-  'triage-cot-bloodied-vertical',
-  'single-bed-vertical',
-  'single-bed-ransacked-vertical',
-  'narrow-bed-vertical',
-  'narrow-bed-ransacked-vertical',
-  'double-bed-vertical',
-  'double-bed-ransacked-vertical',
-  'bunk-bed-vertical',
-  'bunk-bed-head-south-vertical',
-  'bunk-bed-stripped-vertical',
-  'bunk-bed-stripped-head-south-vertical',
+	'sleeping-bag-vertical',
+	'sleeping-bag-tan-vertical',
+	'cot-vertical',
+	'cot-bare-vertical',
+	'triage-cot-vertical',
+	'triage-cot-bloodied-vertical',
+	'single-bed-vertical',
+	'single-bed-ransacked-vertical',
+	'narrow-bed-vertical',
+	'narrow-bed-ransacked-vertical',
+	'double-bed-vertical',
+	'double-bed-ransacked-vertical',
+	'bunk-bed-vertical',
+	'bunk-bed-head-south-vertical',
+	'bunk-bed-stripped-vertical',
+	'bunk-bed-stripped-head-south-vertical',
 ]);
 
 /**
@@ -36,11 +36,13 @@ export const SLEEP_RANGE_PX = 10;
  * When sleep is allowed: from dusk until dawn (`LIGHTING_CYCLE`), wrapping past midnight. Outside
  * it a press is refused, so the clock can't be spun back to morning over and over in daylight.
  */
-export const SLEEP_FROM_TIME_OF_DAY = 0.70;
+export const SLEEP_FROM_TIME_OF_DAY = 0.7;
 export const SLEEP_UNTIL_TIME_OF_DAY = 0.22;
 
 export function isSleepTime(timeOfDay: number): boolean {
-  return timeOfDay >= SLEEP_FROM_TIME_OF_DAY || timeOfDay < SLEEP_UNTIL_TIME_OF_DAY;
+	return (
+		timeOfDay >= SLEEP_FROM_TIME_OF_DAY || timeOfDay < SLEEP_UNTIL_TIME_OF_DAY
+	);
 }
 
 /** The clock on waking: the morning keyframe of `LIGHTING_CYCLE`, where a new game starts too. */

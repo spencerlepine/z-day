@@ -27,44 +27,47 @@ let version = 0;
 
 /** Starts a ghost of `itemId` in cell `key`. */
 export function spawnConsumeGhost(key: string, itemId: string): void {
-  const sprite = ITEM_REGISTRY[itemId]?.sprite;
-  if (!sprite) return;
-  const now = performance.now();
-  const live = (ghosts.get(key) ?? []).filter((g) => now - g.start < GHOST_MS);
-  live.push({ sprite, start: now });
-  ghosts.set(key, live);
-  version++;
+	const sprite = ITEM_REGISTRY[itemId]?.sprite;
+	if (!sprite) return;
+	const now = performance.now();
+	const live = (ghosts.get(key) ?? []).filter((g) => now - g.start < GHOST_MS);
+	live.push({ sprite, start: now });
+	ghosts.set(key, live);
+	version++;
 }
 
 /** The live ghosts for cell `key`, as markup to put inside the cell. Drops expired ones. */
 export function consumeGhostHtml(key: string): string {
-  const live = ghosts.get(key);
-  if (!live) return '';
-  const now = performance.now();
-  const current = live.filter((g) => now - g.start < GHOST_MS);
-  if (current.length === 0) {
-    ghosts.delete(key);
-    return '';
-  }
-  ghosts.set(key, current);
-  return current.map((g) =>
-    `<div class="slot-cell__ghost" style="animation-delay:${-(now - g.start)}ms">${spriteIconHtml(g.sprite)}</div>`,
-  ).join('');
+	const live = ghosts.get(key);
+	if (!live) return '';
+	const now = performance.now();
+	const current = live.filter((g) => now - g.start < GHOST_MS);
+	if (current.length === 0) {
+		ghosts.delete(key);
+		return '';
+	}
+	ghosts.set(key, current);
+	return current
+		.map(
+			(g) =>
+				`<div class="slot-cell__ghost" style="animation-delay:${-(now - g.start)}ms">${spriteIconHtml(g.sprite)}</div>`,
+		)
+		.join('');
 }
 
 /** Changes whenever a ghost spawns — fold it into a render guard's key. */
 export function consumeGhostVersion(): number {
-  return version;
+	return version;
 }
 
 let stylesInjected = false;
 
 /** Registers the ghost CSS. Idempotent. */
 export function injectConsumeGhostStyles(): void {
-  if (stylesInjected) return;
-  stylesInjected = true;
-  const style = document.createElement('style');
-  style.textContent = `
+	if (stylesInjected) return;
+	stylesInjected = true;
+	const style = document.createElement('style');
+	style.textContent = `
     /* Over the cell's face (z -1) and under its icon (z 1) — see the docblock. */
     .slot-cell__ghost {
       position: absolute;
@@ -87,5 +90,5 @@ export function injectConsumeGhostStyles(): void {
       }
     }
   `;
-  document.head.appendChild(style);
+	document.head.appendChild(style);
 }

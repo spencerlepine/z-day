@@ -49,13 +49,32 @@ import type { DogSystem } from '../../systems/actors/DogSystem';
 import type { EnemySystem } from '../../systems/actors/EnemySystem';
 import type { InteractableSystem } from '../../systems/gameplay/InteractableSystem';
 import type { MountedWeaponSystem } from '../../systems/gameplay/MountedWeaponSystem';
-import { decodeRoomPixels, findMinimapRoom, loadMinimapManifest } from '../components/MapData';
+import {
+	decodeRoomPixels,
+	findMinimapRoom,
+	loadMinimapManifest,
+} from '../components/MapData';
 import { MapMarkerLayer, MarkerEdge } from '../components/MapMarkerLayer';
-import { MINIMAP_TILE_ART, MINIMAP_VIEWPORT_TILES, MINIMAP_VIEWPORT_TILES_WIDE } from '../components/MinimapViewport';
+import {
+	MINIMAP_TILE_ART,
+	MINIMAP_VIEWPORT_TILES,
+	MINIMAP_VIEWPORT_TILES_WIDE,
+} from '../components/MinimapViewport';
 import { RadarSampler } from '../components/RadarSampler';
 import { clampToViewportEdge } from '../components/ViewportEdge';
-import { artPx, bunkerBevelCss, injectBunkerStyles } from '../styles/BunkerStyles';
-import { MAP_FRAME_COMPACT_INSET_ART, MapFrameSize, onUiScaleChange, UI_THEME, uiArtFor, uiScale } from '../styles/SharedStyles';
+import {
+	artPx,
+	bunkerBevelCss,
+	injectBunkerStyles,
+} from '../styles/BunkerStyles';
+import {
+	MAP_FRAME_COMPACT_INSET_ART,
+	MapFrameSize,
+	onUiScaleChange,
+	UI_THEME,
+	uiArtFor,
+	uiScale,
+} from '../styles/SharedStyles';
 import { UILayer } from '../Layers';
 import { safeAreaRoot } from '../SafeArea';
 
@@ -81,8 +100,8 @@ const MINIMAP_RADAR_SWEEP_INTERVAL = 2;
 
 /** Radar mode is on only while the radar is worn in the off-hand slot (and still carried). */
 function radarEquipped(): boolean {
-  const state = gameStore.getState();
-  return state.equippedOffhand === ItemId.RADAR && state.hasItem(ItemId.RADAR);
+	const state = gameStore.getState();
+	return state.equippedOffhand === ItemId.RADAR && state.hasItem(ItemId.RADAR);
 }
 
 /** The bezel's thickness: the map screen sits this far in from the HUD's outer edge. */
@@ -110,59 +129,66 @@ const RADAR_TAB_OVERHANG_ART = 5;
 const RADAR_BADGE_ART = 10;
 const RADAR_BADGE_SRC = '/sprites/ui/10x10-radar-badge.png';
 
-
 export class MinimapHUD {
-  private container: HTMLDivElement;
-  private terrain: HTMLCanvasElement;
-  private blipLayer: HTMLDivElement;
-  private markers = new MapMarkerLayer(MarkerEdge.OVERHANG);
-  private radarIcon: HTMLDivElement;
-  /** Blip elements, reused across sweeps; surplus are hidden, not removed. */
-  private blipEls: HTMLDivElement[] = [];
-  private sampler = new RadarSampler(player, MINIMAP_RADAR_RANGE_TILES, MINIMAP_RADAR_SWEEP_INTERVAL);
-  /** The map the terrain canvas currently holds, so a stale async decode can tell it lost. */
-  private mapId = '';
-  /** Whether the current map is `_void`, and whether it is dark right now (no night vision). */
-  private isVoid = false;
-  private dark = false;
-  /**
-   * Kept apart: the game loop's intent, and whether the radar item is held. The unlock
-   * doesn't hide anything — it only switches radar mode on.
-   */
-  private wantVisible = false;
-  private radarUnlocked = false;
-  /**
-   * Manning a gun steps the minimap aside on its own, without touching `wantVisible` — so every
-   * path that restores the gameplay HUD still lands right, mounted or not. Diffed in `update`.
-   */
-  private mountedWeaponSystem: MountedWeaponSystem | null = null;
-  private mounted = false;
-  /**
-   * The player position the terrain and blips were last placed against. Both only move when the
-   * player does (or on a sweep, which clears this), so a frame standing still costs one
-   * comparison instead of a style write per element. Markers diff their own transforms.
-   */
-  private placedAtX = NaN;
-  private placedAtY = NaN;
-  /** Reused by every `markers.place` call, so the per-frame projection allocates no closure. */
-  private projectFromX = 0;
-  private projectFromY = 0;
-  /** Screen px per art pixel at the live UI scale. Read after the shared styles set the scale. */
-  private art: number;
-  /** The decoded room's size in manifest pixels, and how many tiles each spans — kept to re-size on a scale change. */
-  private terrainSource: { w: number; h: number; tilesPerPixel: number } | null = null;
-  private project = (worldX: number, worldY: number) => ({
-    x: (worldX - this.projectFromX) * this.pxPerWorldPx(),
-    y: (worldY - this.projectFromY) * this.pxPerWorldPx(),
-  });
+	private container: HTMLDivElement;
+	private terrain: HTMLCanvasElement;
+	private blipLayer: HTMLDivElement;
+	private markers = new MapMarkerLayer(MarkerEdge.OVERHANG);
+	private radarIcon: HTMLDivElement;
+	/** Blip elements, reused across sweeps; surplus are hidden, not removed. */
+	private blipEls: HTMLDivElement[] = [];
+	private sampler = new RadarSampler(
+		player,
+		MINIMAP_RADAR_RANGE_TILES,
+		MINIMAP_RADAR_SWEEP_INTERVAL,
+	);
+	/** The map the terrain canvas currently holds, so a stale async decode can tell it lost. */
+	private mapId = '';
+	/** Whether the current map is `_void`, and whether it is dark right now (no night vision). */
+	private isVoid = false;
+	private dark = false;
+	/**
+	 * Kept apart: the game loop's intent, and whether the radar item is held. The unlock
+	 * doesn't hide anything — it only switches radar mode on.
+	 */
+	private wantVisible = false;
+	private radarUnlocked = false;
+	/**
+	 * Manning a gun steps the minimap aside on its own, without touching `wantVisible` — so every
+	 * path that restores the gameplay HUD still lands right, mounted or not. Diffed in `update`.
+	 */
+	private mountedWeaponSystem: MountedWeaponSystem | null = null;
+	private mounted = false;
+	/**
+	 * The player position the terrain and blips were last placed against. Both only move when the
+	 * player does (or on a sweep, which clears this), so a frame standing still costs one
+	 * comparison instead of a style write per element. Markers diff their own transforms.
+	 */
+	private placedAtX = NaN;
+	private placedAtY = NaN;
+	/** Reused by every `markers.place` call, so the per-frame projection allocates no closure. */
+	private projectFromX = 0;
+	private projectFromY = 0;
+	/** Screen px per art pixel at the live UI scale. Read after the shared styles set the scale. */
+	private art: number;
+	/** The decoded room's size in manifest pixels, and how many tiles each spans — kept to re-size on a scale change. */
+	private terrainSource: {
+		w: number;
+		h: number;
+		tilesPerPixel: number;
+	} | null = null;
+	private project = (worldX: number, worldY: number) => ({
+		x: (worldX - this.projectFromX) * this.pxPerWorldPx(),
+		y: (worldY - this.projectFromY) * this.pxPerWorldPx(),
+	});
 
-  constructor() {
-    injectBunkerStyles();
-    this.art = uiArtFor(uiScale());
+	constructor() {
+		injectBunkerStyles();
+		this.art = uiArtFor(uiScale());
 
-    this.container = document.createElement('div');
-    this.container.id = 'hud-minimap';
-    this.container.innerHTML = `
+		this.container = document.createElement('div');
+		this.container.id = 'hud-minimap';
+		this.container.innerHTML = `
       <style>
         #hud-minimap {
           position: absolute;
@@ -267,237 +293,246 @@ ${bunkerBevelCss('#hud-minimap .minimap-radar-icon', { chamfer: 2, frame: 1, pos
       </style>
     `;
 
-    const frame = document.createElement('div');
-    frame.className = `ui-map-frame ${MapFrameSize.COMPACT}`;
-    const screen = document.createElement('div');
-    screen.className = 'ui-map-frame__screen';
-    frame.appendChild(screen);
-    this.container.appendChild(frame);
+		const frame = document.createElement('div');
+		frame.className = `ui-map-frame ${MapFrameSize.COMPACT}`;
+		const screen = document.createElement('div');
+		screen.className = 'ui-map-frame__screen';
+		frame.appendChild(screen);
+		this.container.appendChild(frame);
 
-    // Bottom to top: terrain and the player's dot inside the clipped screen; then, above the
-    // whole frame, blips under markers, so the boss's skull stays legible over its own contact.
-    this.terrain = document.createElement('canvas');
-    this.terrain.className = 'minimap-terrain';
-    this.terrain.style.display = 'none';
-    screen.appendChild(this.terrain);
+		// Bottom to top: terrain and the player's dot inside the clipped screen; then, above the
+		// whole frame, blips under markers, so the boss's skull stays legible over its own contact.
+		this.terrain = document.createElement('canvas');
+		this.terrain.className = 'minimap-terrain';
+		this.terrain.style.display = 'none';
+		screen.appendChild(this.terrain);
 
-    const dot = document.createElement('div');
-    dot.className = 'minimap-player';
-    screen.appendChild(dot);
+		const dot = document.createElement('div');
+		dot.className = 'minimap-player';
+		screen.appendChild(dot);
 
-    const pins = document.createElement('div');
-    pins.className = 'minimap-pins';
-    this.container.appendChild(pins);
+		const pins = document.createElement('div');
+		pins.className = 'minimap-pins';
+		this.container.appendChild(pins);
 
-    this.blipLayer = document.createElement('div');
-    this.blipLayer.className = 'minimap-layer';
-    pins.appendChild(this.blipLayer);
-    pins.appendChild(this.markers.el);
+		this.blipLayer = document.createElement('div');
+		this.blipLayer.className = 'minimap-layer';
+		pins.appendChild(this.blipLayer);
+		pins.appendChild(this.markers.el);
 
-    this.radarIcon = document.createElement('div');
-    this.radarIcon.className = 'minimap-radar-icon';
-    this.radarIcon.innerHTML = '<div class="minimap-radar-badge"></div>';
-    this.container.appendChild(this.radarIcon);
+		this.radarIcon = document.createElement('div');
+		this.radarIcon.className = 'minimap-radar-icon';
+		this.radarIcon.innerHTML = '<div class="minimap-radar-badge"></div>';
+		this.container.appendChild(this.radarIcon);
 
-    safeAreaRoot().appendChild(this.container);
+		safeAreaRoot().appendChild(this.container);
 
-    // Hidden until `index.ts` finishes booting and turns the gameplay HUD on — see SlotBarHUD.
-    this.setVisible(false);
+		// Hidden until `index.ts` finishes booting and turns the gameplay HUD on — see SlotBarHUD.
+		this.setVisible(false);
 
-    // The CSS follows the art pixel by itself; the numbers JS positions by need re-reading.
-    onUiScaleChange((scale) => {
-      this.art = uiArtFor(scale);
-      this.sizeTerrain();
-      this.placedAtX = NaN;
-    });
-  }
+		// The CSS follows the art pixel by itself; the numbers JS positions by need re-reading.
+		onUiScaleChange((scale) => {
+			this.art = uiArtFor(scale);
+			this.sizeTerrain();
+			this.placedAtX = NaN;
+		});
+	}
 
-  /** Screen px per world pixel: a tile is `MINIMAP_TILE_ART` art pixels across. */
-  private pxPerWorldPx(): number {
-    return (MINIMAP_TILE_ART * this.art) / TILE_SIZE;
-  }
+	/** Screen px per world pixel: a tile is `MINIMAP_TILE_ART` art pixels across. */
+	private pxPerWorldPx(): number {
+		return (MINIMAP_TILE_ART * this.art) / TILE_SIZE;
+	}
 
-  /** The screen's size in screen px, at the live scale. */
-  private screenW(): number {
-    return SCREEN_W_ART * this.art;
-  }
+	/** The screen's size in screen px, at the live scale. */
+	private screenW(): number {
+		return SCREEN_W_ART * this.art;
+	}
 
-  private screenH(): number {
-    return SCREEN_H_ART * this.art;
-  }
+	private screenH(): number {
+		return SCREEN_H_ART * this.art;
+	}
 
-  /** Scales the decoded terrain canvas up to the live tile size. */
-  private sizeTerrain() {
-    if (!this.terrainSource) return;
-    const { w, h, tilesPerPixel } = this.terrainSource;
-    // A manifest pixel spans `tilesPerPixel` tiles; the CSS size is what scales it up.
-    const pxPerSourcePixel = tilesPerPixel * TILE_SIZE * this.pxPerWorldPx();
-    this.terrain.style.width = `${w * pxPerSourcePixel}px`;
-    this.terrain.style.height = `${h * pxPerSourcePixel}px`;
-  }
+	/** Scales the decoded terrain canvas up to the live tile size. */
+	private sizeTerrain() {
+		if (!this.terrainSource) return;
+		const { w, h, tilesPerPixel } = this.terrainSource;
+		// A manifest pixel spans `tilesPerPixel` tiles; the CSS size is what scales it up.
+		const pxPerSourcePixel = tilesPerPixel * TILE_SIZE * this.pxPerWorldPx();
+		this.terrain.style.width = `${w * pxPerSourcePixel}px`;
+		this.terrain.style.height = `${h * pxPerSourcePixel}px`;
+	}
 
-  setEnemySystem(sys: EnemySystem) {
-    this.markers.setEnemySystem(sys);
-    // Hostiles only: no dog or rodent system is handed to the sampler, so none are sampled.
-    this.sampler.setEnemySystem(sys);
-  }
+	setEnemySystem(sys: EnemySystem) {
+		this.markers.setEnemySystem(sys);
+		// Hostiles only: no dog or rodent system is handed to the sampler, so none are sampled.
+		this.sampler.setEnemySystem(sys);
+	}
 
-  setInteractableSystem(sys: InteractableSystem) { this.markers.setInteractableSystem(sys); }
+	setInteractableSystem(sys: InteractableSystem) {
+		this.markers.setInteractableSystem(sys);
+	}
 
-  setDogSystem(sys: DogSystem) { this.markers.setDogSystem(sys); }
+	setDogSystem(sys: DogSystem) {
+		this.markers.setDogSystem(sys);
+	}
 
-  setMountedWeaponSystem(sys: MountedWeaponSystem) { this.mountedWeaponSystem = sys; }
+	setMountedWeaponSystem(sys: MountedWeaponSystem) {
+		this.mountedWeaponSystem = sys;
+	}
 
-  /**
-   * Re-initialises for a new map. Called from each place `index.ts` populates a chunk (boot,
-   * resume, door transition), rather than by polling `currentMap` every frame.
-   */
-  setMap(mapId: string, isVoid = false) {
-    this.mapId = mapId;
-    this.isVoid = isVoid;
-    this.terrain.style.display = 'none';
-    // Every latched contact and every door marker belongs to the map just left.
-    this.sampler.clear();
-    this.markers.reset();
-    this.placedAtX = NaN;
-    void this.decodeTerrain(mapId);
-  }
+	/**
+	 * Re-initialises for a new map. Called from each place `index.ts` populates a chunk (boot,
+	 * resume, door transition), rather than by polling `currentMap` every frame.
+	 */
+	setMap(mapId: string, isVoid = false) {
+		this.mapId = mapId;
+		this.isVoid = isVoid;
+		this.terrain.style.display = 'none';
+		// Every latched contact and every door marker belongs to the map just left.
+		this.sampler.clear();
+		this.markers.reset();
+		this.placedAtX = NaN;
+		void this.decodeTerrain(mapId);
+	}
 
-  /** Decodes `mapId`'s pixels into the terrain canvas, once, and greys out its buildings. */
-  private async decodeTerrain(mapId: string) {
-    const manifest = await loadMinimapManifest();
-    // The manifest is fetched once and cached, but the first call is async — a second map
-    // change can land while it is in flight, and the older decode must not overwrite it.
-    if (mapId !== this.mapId) return;
-    const room = findMinimapRoom(manifest, mapId);
-    if (!room) return;
+	/** Decodes `mapId`'s pixels into the terrain canvas, once, and greys out its buildings. */
+	private async decodeTerrain(mapId: string) {
+		const manifest = await loadMinimapManifest();
+		// The manifest is fetched once and cached, but the first call is async — a second map
+		// change can land while it is in flight, and the older decode must not overwrite it.
+		if (mapId !== this.mapId) return;
+		const room = findMinimapRoom(manifest, mapId);
+		if (!room) return;
 
-    const { w, h } = room.rect;
-    this.terrain.width = w;
-    this.terrain.height = h;
-    const ctx = this.terrain.getContext('2d')!;
-    decodeRoomPixels(room, ctx, 0, 0);
-    ctx.fillStyle = UI_THEME.minimapNoData;
-    for (const [x, y, runW] of room.blocked) ctx.fillRect(x, y, runW, 1);
+		const { w, h } = room.rect;
+		this.terrain.width = w;
+		this.terrain.height = h;
+		const ctx = this.terrain.getContext('2d')!;
+		decodeRoomPixels(room, ctx, 0, 0);
+		ctx.fillStyle = UI_THEME.minimapNoData;
+		for (const [x, y, runW] of room.blocked) ctx.fillRect(x, y, runW, 1);
 
-    this.terrainSource = { w, h, tilesPerPixel: manifest.tilesPerPixel };
-    this.sizeTerrain();
-    this.terrain.style.display = 'block';
-    this.placedAtX = NaN;
-  }
+		this.terrainSource = { w, h, tilesPerPixel: manifest.tilesPerPixel };
+		this.sizeTerrain();
+		this.terrain.style.display = 'block';
+		this.placedAtX = NaN;
+	}
 
-  /** Repositions everything around the player. Nothing here creates DOM except on a change. */
-  update(dt: number) {
-    const mounted = this.mountedWeaponSystem?.isMounted() ?? false;
-    if (mounted !== this.mounted) {
-      this.mounted = mounted;
-      this.applyDisplay();
-    }
+	/** Repositions everything around the player. Nothing here creates DOM except on a change. */
+	update(dt: number) {
+		const mounted = this.mountedWeaponSystem?.isMounted() ?? false;
+		if (mounted !== this.mounted) {
+			this.mounted = mounted;
+			this.applyDisplay();
+		}
 
-    // Diffed: the only reason to touch the radar badge and blips is the instant it's equipped or taken off.
-    const unlocked = radarEquipped();
-    if (unlocked !== this.radarUnlocked) {
-      this.radarUnlocked = unlocked;
-      this.applyRadarMode();
-    }
+		// Diffed: the only reason to touch the radar badge and blips is the instant it's equipped or taken off.
+		const unlocked = radarEquipped();
+		if (unlocked !== this.radarUnlocked) {
+			this.radarUnlocked = unlocked;
+			this.applyRadarMode();
+		}
 
-    const dark = this.isVoid && gameStore.getState().getLightRadius() === 0;
-    if (dark !== this.dark) {
-      this.dark = dark;
-      this.container.classList.toggle('minimap-dark', dark);
-      this.markers.setDoorsOnly(dark);
-    }
+		const dark = this.isVoid && gameStore.getState().getLightRadius() === 0;
+		if (dark !== this.dark) {
+			this.dark = dark;
+			this.container.classList.toggle('minimap-dark', dark);
+			this.markers.setDoorsOnly(dark);
+		}
 
-    // Hoisted: `player` is a façade over the store, so each read is a store read.
-    const playerCX = player.centerX;
-    const playerCY = player.centerY;
+		// Hoisted: `player` is a façade over the store, so each read is a store read.
+		const playerCX = player.centerX;
+		const playerCY = player.centerY;
 
-    // Without the unlock there is no radar work at all — and the sampler's clock doesn't run, so
-    // finding the radar mid-run starts a fresh sweep instead of revealing blips latched at boot.
-    if (unlocked && this.sampler.update(dt)) this.placedAtX = NaN;
+		// Without the unlock there is no radar work at all — and the sampler's clock doesn't run, so
+		// finding the radar mid-run starts a fresh sweep instead of revealing blips latched at boot.
+		if (unlocked && this.sampler.update(dt)) this.placedAtX = NaN;
 
-    if (playerCX !== this.placedAtX || playerCY !== this.placedAtY) {
-      this.placedAtX = playerCX;
-      this.placedAtY = playerCY;
-      this.placeTerrain(playerCX, playerCY);
-      if (unlocked) this.placeBlips(playerCX, playerCY);
-    }
+		if (playerCX !== this.placedAtX || playerCY !== this.placedAtY) {
+			this.placedAtX = playerCX;
+			this.placedAtY = playerCY;
+			this.placeTerrain(playerCX, playerCY);
+			if (unlocked) this.placeBlips(playerCX, playerCY);
+		}
 
-    // The boss and dogs move on their own, so markers sync and place every frame; the layer
-    // writes only what actually moved.
-    this.markers.sync();
-    this.projectFromX = playerCX;
-    this.projectFromY = playerCY;
-    this.markers.place(this.project, this.screenW(), this.screenH());
-  }
+		// The boss and dogs move on their own, so markers sync and place every frame; the layer
+		// writes only what actually moved.
+		this.markers.sync();
+		this.projectFromX = playerCX;
+		this.projectFromY = playerCY;
+		this.markers.place(this.project, this.screenW(), this.screenH());
+	}
 
-  /** The terrain moves opposite to the player so their spot stays under the centre dot. */
-  private placeTerrain(playerCX: number, playerCY: number) {
-    // Rounded to whole px so the pixelated canvas doesn't shimmer between screen pixels.
-    const left = Math.round(this.screenW() / 2 - playerCX * this.pxPerWorldPx());
-    const top = Math.round(this.screenH() / 2 - playerCY * this.pxPerWorldPx());
-    this.terrain.style.transform = `translate(${left}px, ${top}px)`;
-  }
+	/** The terrain moves opposite to the player so their spot stays under the centre dot. */
+	private placeTerrain(playerCX: number, playerCY: number) {
+		// Rounded to whole px so the pixelated canvas doesn't shimmer between screen pixels.
+		const left = Math.round(
+			this.screenW() / 2 - playerCX * this.pxPerWorldPx(),
+		);
+		const top = Math.round(this.screenH() / 2 - playerCY * this.pxPerWorldPx());
+		this.terrain.style.transform = `translate(${left}px, ${top}px)`;
+	}
 
-  /** Re-projects every latched contact against where the player is *now*. */
-  private placeBlips(playerCX: number, playerCY: number) {
-    const contacts = this.sampler.contacts;
-    for (let i = 0; i < contacts.length; i++) {
-      let el = this.blipEls[i];
-      if (!el) {
-        el = document.createElement('div');
-        el.className = 'minimap-blip';
-        this.blipLayer.appendChild(el);
-        this.blipEls.push(el);
-      }
-      el.style.display = 'block';
-      const scale = this.pxPerWorldPx();
-      const p = clampToViewportEdge(
-        (contacts[i].worldX - playerCX) * scale,
-        (contacts[i].worldY - playerCY) * scale,
-        this.screenW(),
-        this.screenH(),
-      );
-      const half = (BLIP_ART * this.art) / 2;
-      const x = Math.round(this.screenW() / 2 + p.x - half);
-      const y = Math.round(this.screenH() / 2 + p.y - half);
-      el.style.transform = `translate(${x}px, ${y}px)`;
-    }
-    for (let i = contacts.length; i < this.blipEls.length; i++) {
-      this.blipEls[i].style.display = 'none';
-    }
-  }
+	/** Re-projects every latched contact against where the player is *now*. */
+	private placeBlips(playerCX: number, playerCY: number) {
+		const contacts = this.sampler.contacts;
+		for (let i = 0; i < contacts.length; i++) {
+			let el = this.blipEls[i];
+			if (!el) {
+				el = document.createElement('div');
+				el.className = 'minimap-blip';
+				this.blipLayer.appendChild(el);
+				this.blipEls.push(el);
+			}
+			el.style.display = 'block';
+			const scale = this.pxPerWorldPx();
+			const p = clampToViewportEdge(
+				(contacts[i].worldX - playerCX) * scale,
+				(contacts[i].worldY - playerCY) * scale,
+				this.screenW(),
+				this.screenH(),
+			);
+			const half = (BLIP_ART * this.art) / 2;
+			const x = Math.round(this.screenW() / 2 + p.x - half);
+			const y = Math.round(this.screenH() / 2 + p.y - half);
+			el.style.transform = `translate(${x}px, ${y}px)`;
+		}
+		for (let i = contacts.length; i < this.blipEls.length; i++) {
+			this.blipEls[i].style.display = 'none';
+		}
+	}
 
-  /**
-   * The radar unlock's one visible effect beyond the blips: the corner badge appears. Nothing
-   * else about the minimap changes in radar mode.
-   */
-  private applyRadarMode() {
-    this.placedAtX = NaN;
-    this.radarIcon.style.display = this.radarUnlocked ? '' : 'none';
-    if (!this.radarUnlocked) {
-      for (const el of this.blipEls) el.style.display = 'none';
-    }
-  }
+	/**
+	 * The radar unlock's one visible effect beyond the blips: the corner badge appears. Nothing
+	 * else about the minimap changes in radar mode.
+	 */
+	private applyRadarMode() {
+		this.placedAtX = NaN;
+		this.radarIcon.style.display = this.radarUnlocked ? '' : 'none';
+		if (!this.radarUnlocked) {
+			for (const el of this.blipEls) el.style.display = 'none';
+		}
+	}
 
-  /** Shows or hides the minimap as far as the game loop is concerned. */
-  setVisible(visible: boolean) {
-    this.wantVisible = visible;
-    // Re-read here as well as in `update`, so the frame the HUD comes up is already laid out.
-    this.radarUnlocked = radarEquipped();
-    this.applyRadarMode();
-    this.applyDisplay();
-  }
+	/** Shows or hides the minimap as far as the game loop is concerned. */
+	setVisible(visible: boolean) {
+		this.wantVisible = visible;
+		// Re-read here as well as in `update`, so the frame the HUD comes up is already laid out.
+		this.radarUnlocked = radarEquipped();
+		this.applyRadarMode();
+		this.applyDisplay();
+	}
 
-  private applyDisplay() {
-    this.container.style.display = this.wantVisible && !this.mounted ? 'block' : 'none';
-  }
+	private applyDisplay() {
+		this.container.style.display =
+			this.wantVisible && !this.mounted ? 'block' : 'none';
+	}
 }
 
 /** A blip's outline: a square with each corner cut `BLIP_CUT_ART` in — a stepped plus. */
 function blipShape(): string {
-  const a = artPx(BLIP_CUT_ART);
-  const b = artPx(BLIP_ART - BLIP_CUT_ART);
-  const e = artPx(BLIP_ART);
-  return `polygon(${a} 0, ${b} 0, ${b} ${a}, ${e} ${a}, ${e} ${b}, ${b} ${b}, ${b} ${e}, ${a} ${e}, ${a} ${b}, 0 ${b}, 0 ${a}, ${a} ${a})`;
+	const a = artPx(BLIP_CUT_ART);
+	const b = artPx(BLIP_ART - BLIP_CUT_ART);
+	const e = artPx(BLIP_ART);
+	return `polygon(${a} 0, ${b} 0, ${b} ${a}, ${e} ${a}, ${e} ${b}, ${b} ${b}, ${b} ${e}, ${a} ${e}, ${a} ${b}, 0 ${b}, 0 ${a}, ${a} ${a})`;
 }

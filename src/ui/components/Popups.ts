@@ -40,44 +40,44 @@ const healPopups: { el: HTMLElement; age: number }[] = [];
  * Node run), so the systems that heal stay runnable there.
  */
 export function showHealPopup(amount: number) {
-  if (typeof document === 'undefined') return;
-  injectHealPopupStyles();
-  const el = document.createElement('div');
-  el.textContent = `+${amount}`;
-  // The font comes from GAME_TEXT_CLASS; `.ui-heal-popup` puts it on the UI scale and swaps its
-  // white-and-black stroke for the palette — see the rule below.
-  el.className = `${GAME_TEXT_CLASS} ui-heal-popup`;
-  (document.getElementById('game-container') || document.body).appendChild(el);
-  healPopups.push({ el, age: 0 });
+	if (typeof document === 'undefined') return;
+	injectHealPopupStyles();
+	const el = document.createElement('div');
+	el.textContent = `+${amount}`;
+	// The font comes from GAME_TEXT_CLASS; `.ui-heal-popup` puts it on the UI scale and swaps its
+	// white-and-black stroke for the palette — see the rule below.
+	el.className = `${GAME_TEXT_CLASS} ui-heal-popup`;
+	(document.getElementById('game-container') || document.body).appendChild(el);
+	healPopups.push({ el, age: 0 });
 }
 
 /** Rises and fades every heal popup by `dt`, removing those that are done. Called every tick. */
 export function updateHealPopups(dt: number) {
-  for (let i = healPopups.length - 1; i >= 0; i--) {
-    const popup = healPopups[i];
-    popup.age += dt;
-    const t = Math.min(1, popup.age / HEAL_POPUP_DURATION);
-    if (t >= 1) {
-      popup.el.remove();
-      healPopups.splice(i, 1);
-      continue;
-    }
-    // Ease-out, as the CSS animation this replaced.
-    const p = 1 - (1 - t) * (1 - t);
-    popup.el.style.opacity = String(1 - p);
-    popup.el.style.transform = `translate(-50%, calc(${uiPx(-HEAL_POPUP_RISE)} * ${p}))`;
-  }
+	for (let i = healPopups.length - 1; i >= 0; i--) {
+		const popup = healPopups[i];
+		popup.age += dt;
+		const t = Math.min(1, popup.age / HEAL_POPUP_DURATION);
+		if (t >= 1) {
+			popup.el.remove();
+			healPopups.splice(i, 1);
+			continue;
+		}
+		// Ease-out, as the CSS animation this replaced.
+		const p = 1 - (1 - t) * (1 - t);
+		popup.el.style.opacity = String(1 - p);
+		popup.el.style.transform = `translate(-50%, calc(${uiPx(-HEAL_POPUP_RISE)} * ${p}))`;
+	}
 }
 
 /** Options for {@link showWarningPopup}. */
 export interface WarningPopupOptions {
-  /**
-   * Suppress the bubble while enemies are actively fighting the player. Defaults to
-   * `true`: warnings are informational chatter ("Requires crowbar") and reading them
-   * mid-fight is noise, since the same key doubles as the attack. Pass `false` for a
-   * warning that explains why a deliberate action was refused *because* of combat.
-   */
-  hideWhileInCombat?: boolean;
+	/**
+	 * Suppress the bubble while enemies are actively fighting the player. Defaults to
+	 * `true`: warnings are informational chatter ("Requires crowbar") and reading them
+	 * mid-fight is noise, since the same key doubles as the attack. Pass `false` for a
+	 * warning that explains why a deliberate action was refused *because* of combat.
+	 */
+	hideWhileInCombat?: boolean;
 }
 
 /**
@@ -88,8 +88,8 @@ let combatStateProvider: (() => boolean) | null = null;
 
 /** Wires the combat check used to suppress warnings mid-fight. Called once from `index.ts`. */
 export function setWarningPopupCombatProvider(provider: () => boolean) {
-  combatStateProvider = provider;
-  worldTooltipSystem.setCombatStateProvider(provider);
+	combatStateProvider = provider;
+	worldTooltipSystem.setCombatStateProvider(provider);
 }
 
 /**
@@ -101,18 +101,21 @@ export function setWarningPopupCombatProvider(provider: () => boolean) {
  *
  * Suppressed during combat unless `hideWhileInCombat: false` — see the option's docs.
  */
-export function showWarningPopup(message: string, options: WarningPopupOptions = {}) {
-  const { hideWhileInCombat = true } = options;
-  if (hideWhileInCombat && combatStateProvider?.()) return;
-  worldTooltipSystem.showWarning(message);
+export function showWarningPopup(
+	message: string,
+	options: WarningPopupOptions = {},
+) {
+	const { hideWhileInCombat = true } = options;
+	if (hideWhileInCombat && combatStateProvider?.()) return;
+	worldTooltipSystem.showWarning(message);
 }
 
 /** Injected on the first popup rather than at import, so importing this module needs no DOM. */
 function injectHealPopupStyles() {
-  if (document.getElementById('heal-float-style')) return;
-  const style = document.createElement('style');
-  style.id = 'heal-float-style';
-  style.textContent = `
+	if (document.getElementById('heal-float-style')) return;
+	const style = document.createElement('style');
+	style.id = 'heal-float-style';
+	style.textContent = `
     /*
      * Body type on the UI scale, so the receipt reads at the HUD's size on a large screen. The
      * outline is a hard one-art-pixel ring of four zero-blur shadows plus a drop line, in bgBlack —
@@ -135,5 +138,5 @@ function injectHealPopupStyles() {
       z-index: ${UILayer.HUD_POPUP};
     }
   `;
-  document.head.appendChild(style);
+	document.head.appendChild(style);
 }

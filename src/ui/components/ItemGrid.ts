@@ -19,12 +19,12 @@ import { gameStore, type InventorySlot } from '../../state/gameStore';
 import { artPx, bunkerBevelCss, steppedCorners } from '../styles/BunkerStyles';
 import { uiPx } from '../styles/SharedStyles';
 import {
-  injectSlotCellStyles,
-  SLOT_CELL_U,
-  SLOT_GAP_U,
-  slotIconHtml,
-  slotQtyHtml,
-  slotRarityHtml,
+	injectSlotCellStyles,
+	SLOT_CELL_U,
+	SLOT_GAP_U,
+	slotIconHtml,
+	slotQtyHtml,
+	slotRarityHtml,
 } from './SlotCell';
 
 /**
@@ -55,27 +55,32 @@ export const CELL_GAP_U = SLOT_GAP_U;
 export const GRID_PANEL_CHROME_U = 5;
 
 /** Outer size of a grid recess `cols` × `rows` cells big, including its chrome (UI units). */
-export function gridPanelSizeU(cols: number, rows: number): { width: number; height: number } {
-  return {
-    width: cols * CELL_SIZE_U + (cols - 1) * CELL_GAP_U + GRID_PANEL_CHROME_U * 2,
-    height: rows * CELL_SIZE_U + (rows - 1) * CELL_GAP_U + GRID_PANEL_CHROME_U * 2,
-  };
+export function gridPanelSizeU(
+	cols: number,
+	rows: number,
+): { width: number; height: number } {
+	return {
+		width:
+			cols * CELL_SIZE_U + (cols - 1) * CELL_GAP_U + GRID_PANEL_CHROME_U * 2,
+		height:
+			rows * CELL_SIZE_U + (rows - 1) * CELL_GAP_U + GRID_PANEL_CHROME_U * 2,
+	};
 }
 
 /** How a cell is drawn. Every field is the surface's decision — see the module docblock. */
 export interface CellOptions {
-  /** The cursor is on this cell: the lit ring plus the brightest fill. */
-  cursor?: boolean;
-  /** Not what the keys can affect right now — dimmed and desaturated, never hidden. */
-  dimmed?: boolean;
-  /**
-   * Markup drawn *inside* the cell, over the item — a hold-progress ring, say. A passenger rather
-   * than a sibling, because the cells are laid out by a CSS grid and anything placed beside them
-   * has to claim a track of its own, which is how an extra row appears out of nowhere.
-   */
-  overlay?: string;
-  /** Extra class on the cell, for a state only one surface has. */
-  className?: string;
+	/** The cursor is on this cell: the lit ring plus the brightest fill. */
+	cursor?: boolean;
+	/** Not what the keys can affect right now — dimmed and desaturated, never hidden. */
+	dimmed?: boolean;
+	/**
+	 * Markup drawn *inside* the cell, over the item — a hold-progress ring, say. A passenger rather
+	 * than a sibling, because the cells are laid out by a CSS grid and anything placed beside them
+	 * has to claim a track of its own, which is how an extra row appears out of nowhere.
+	 */
+	overlay?: string;
+	/** Extra class on the cell, for a state only one surface has. */
+	className?: string;
 }
 
 /**
@@ -90,20 +95,22 @@ export interface CellOptions {
  * yet. `addToInventory` decides what index that becomes, not this view.
  */
 export interface GridCell {
-  slot: InventorySlot | null;
-  storeIndex: number;
+	slot: InventorySlot | null;
+	storeIndex: number;
 }
 
 /** Every item id currently worn or slotted, and so drawn outside the grid. */
-export function equippedItemIds(state: ReturnType<typeof gameStore.getState>): Set<string> {
-  const ids = new Set<string>();
-  for (const itemId of state.equippedSlots) if (itemId) ids.add(itemId);
-  if (state.equippedHeadgear) ids.add(state.equippedHeadgear);
-  if (state.equippedArmor) ids.add(state.equippedArmor);
-  if (state.equippedShoes) ids.add(state.equippedShoes);
-  if (state.equippedBackpack) ids.add(state.equippedBackpack);
-  if (state.equippedOffhand) ids.add(state.equippedOffhand);
-  return ids;
+export function equippedItemIds(
+	state: ReturnType<typeof gameStore.getState>,
+): Set<string> {
+	const ids = new Set<string>();
+	for (const itemId of state.equippedSlots) if (itemId) ids.add(itemId);
+	if (state.equippedHeadgear) ids.add(state.equippedHeadgear);
+	if (state.equippedArmor) ids.add(state.equippedArmor);
+	if (state.equippedShoes) ids.add(state.equippedShoes);
+	if (state.equippedBackpack) ids.add(state.equippedBackpack);
+	if (state.equippedOffhand) ids.add(state.equippedOffhand);
+	return ids;
 }
 
 /**
@@ -113,21 +120,24 @@ export function equippedItemIds(state: ReturnType<typeof gameStore.getState>): S
  * Shared by the inventory menu and the chest, so the two can't disagree about whether a worn suit
  * is in the grid — one of them showing it would let the player deposit the armor off their back.
  */
-export function inventoryGridCells(state: ReturnType<typeof gameStore.getState>): GridCell[] {
-  const capacity = state.getInventoryCapacity();
-  const equipped = equippedItemIds(state);
-  const cells: GridCell[] = [];
-  let hidden = 0;
-  for (let i = 0; i < capacity; i++) {
-    const slot = state.inventory[i] ?? null;
-    if (slot && equipped.has(slot.itemId)) {
-      hidden++;
-      continue;
-    }
-    cells.push({ slot, storeIndex: i });
-  }
-  while (cells.length < capacity - hidden) cells.push({ slot: null, storeIndex: -1 });
-  return cells;
+export function inventoryGridCells(
+	state: ReturnType<typeof gameStore.getState>,
+): GridCell[] {
+	const capacity = state.getInventoryCapacity();
+	const equipped = equippedItemIds(state);
+	const cells: GridCell[] = [];
+	let hidden = 0;
+	for (let i = 0; i < capacity; i++) {
+		const slot = state.inventory[i] ?? null;
+		if (slot && equipped.has(slot.itemId)) {
+			hidden++;
+			continue;
+		}
+		cells.push({ slot, storeIndex: i });
+	}
+	while (cells.length < capacity - hidden)
+		cells.push({ slot: null, storeIndex: -1 });
+	return cells;
 }
 
 /**
@@ -137,15 +147,22 @@ export function inventoryGridCells(state: ReturnType<typeof gameStore.getState>)
  * thing as {@link voidCellHtml} — the visible empty box is how a grid shows the capacity the
  * player has, so it is never transparent.
  */
-export function itemCellHtml(slot: InventorySlot | null, opts: CellOptions = {}): string {
-  const cls = 'inv-cell slot-cell' + (opts.cursor ? ' cursor slot-cell--lit' : '')
-    + (opts.dimmed ? ' dimmed' : '') + (opts.className ? ` ${opts.className}` : '');
-  const overlay = opts.overlay ?? '';
-  if (!slot) return `<div class="${cls}">${overlay}</div>`;
+export function itemCellHtml(
+	slot: InventorySlot | null,
+	opts: CellOptions = {},
+): string {
+	const cls =
+		'inv-cell slot-cell' +
+		(opts.cursor ? ' cursor slot-cell--lit' : '') +
+		(opts.dimmed ? ' dimmed' : '') +
+		(opts.className ? ` ${opts.className}` : '');
+	const overlay = opts.overlay ?? '';
+	if (!slot) return `<div class="${cls}">${overlay}</div>`;
 
-  const def = ITEM_REGISTRY[slot.itemId];
-  const qtyBadge = def && def.stackable && slot.quantity > 1 ? slotQtyHtml(slot.quantity) : '';
-  return `<div class="${cls}">${slotIconHtml(def)}${slotRarityHtml(def)}${qtyBadge}${overlay}</div>`;
+	const def = ITEM_REGISTRY[slot.itemId];
+	const qtyBadge =
+		def && def.stackable && slot.quantity > 1 ? slotQtyHtml(slot.quantity) : '';
+	return `<div class="${cls}">${slotIconHtml(def)}${slotRarityHtml(def)}${qtyBadge}${overlay}</div>`;
 }
 
 /**
@@ -153,7 +170,7 @@ export function itemCellHtml(slot: InventorySlot | null, opts: CellOptions = {})
  * unavailable rather than as free room. Still an element, because the CSS grid needs the cell.
  */
 export function voidCellHtml(): string {
-  return '<div class="inv-cell inv-cell-void"></div>';
+	return '<div class="inv-cell inv-cell-void"></div>';
 }
 
 let stylesInjected = false;
@@ -166,12 +183,12 @@ let stylesInjected = false;
  * above — that is what lets one class serve a scrolling window and a fixed chest.
  */
 export function injectItemGridStyles() {
-  if (stylesInjected) return;
-  stylesInjected = true;
-  injectSlotCellStyles();
+	if (stylesInjected) return;
+	stylesInjected = true;
+	injectSlotCellStyles();
 
-  const style = document.createElement('style');
-  style.textContent = `
+	const style = document.createElement('style');
+	style.textContent = `
     /*
      * The grid recess — a sunken well, darker than any panel, lit along its bottom-right and shaded
      * top-left, so the matrix of cells reads as physically sunk into the console.
@@ -257,5 +274,5 @@ ${bunkerBevelCss('.inv-grid-panel', { chamfer: 2, frame: 1, recess: 0 })}
       filter: grayscale(1) brightness(0.5);
     }
   `;
-  document.head.appendChild(style);
+	document.head.appendChild(style);
 }

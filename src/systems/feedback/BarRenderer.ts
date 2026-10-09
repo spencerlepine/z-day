@@ -20,14 +20,14 @@ import { viewport } from '../render/ViewportSystem';
 
 /** One bar's look. `fill` is its rows top to bottom — one colour per row of the track. */
 export interface BarStyle {
-  rimLit: string;
-  rim: string;
-  rimShade: string;
-  fill: string[];
-  /** Fraction of the track between segment ticks; a long bar reads its value by them. */
-  tickEvery?: number;
-  /** A thermometer bulb on the left end, always full of the fill's colours. */
-  bulb?: boolean;
+	rimLit: string;
+	rim: string;
+	rimShade: string;
+	fill: string[];
+	/** Fraction of the track between segment ticks; a long bar reads its value by them. */
+	tickEvery?: number;
+	/** A thermometer bulb on the left end, always full of the fill's colours. */
+	bulb?: boolean;
 }
 
 /** The ring and the rim, each one bar pixel, around every side of the track. */
@@ -37,7 +37,16 @@ const CHROME = 2;
 const MIN_TRACK = 4;
 
 /** The bulb's outline, as [x start, width] per row of an 8×8 grid; its rim and fill are this inset by one and two. */
-const BULB_RING: [number, number][] = [[2, 4], [1, 6], [0, 8], [0, 8], [0, 8], [0, 8], [1, 6], [2, 4]];
+const BULB_RING: [number, number][] = [
+	[2, 4],
+	[1, 6],
+	[0, 8],
+	[0, 8],
+	[0, 8],
+	[0, 8],
+	[1, 6],
+	[2, 4],
+];
 const BULB_SIZE = BULB_RING.length;
 /** Columns the bulb shares with the bar's left end, so its fill runs into the track. */
 const BULB_OVERLAP = 2;
@@ -46,31 +55,59 @@ const BULB_CORNER_SHADE = 0.8;
 /** How far the bulb stands proud of the bar, above and below. */
 const BULB_PAD = (BULB_SIZE - (2 + CHROME * 2)) / 2;
 
-const METAL_RIM = { rimLit: UI_THEME.metalLight, rim: UI_THEME.metal, rimShade: UI_THEME.metalShade };
+const METAL_RIM = {
+	rimLit: UI_THEME.metalLight,
+	rim: UI_THEME.metal,
+	rimShade: UI_THEME.metalShade,
+};
 
 export const BAR_STYLES = {
-  health: { ...METAL_RIM, fill: [UI_THEME.statBarHpLit, UI_THEME.statBarHp] },
-  /** A boss: a row taller, with ticks every tenth — the fight is long, so the bar is read often. */
-  boss: { ...METAL_RIM, fill: [UI_THEME.statBarHpLit, UI_THEME.statBarHp, UI_THEME.statBarHpShade], tickEvery: 0.1 },
-  /** Heat low: green — the gun has room. */
-  heatCool: { ...METAL_RIM, bulb: true, fill: [UI_THEME.heatCoolLit, UI_THEME.heatCool] },
-  /** Heat climbing: orange. */
-  heat: { ...METAL_RIM, bulb: true, fill: [UI_THEME.heatWarmLit, UI_THEME.heatWarm] },
-  /** Heat near the cap: red, as a warning that the next shots will lock the gun out. */
-  heatHot: { ...METAL_RIM, bulb: true, fill: [UI_THEME.heatHotLit, UI_THEME.heatHot] },
-  /** The cap blink and the lockout: the fill goes white-hot; the rim stays metal. */
-  heatPeak: { ...METAL_RIM, bulb: true, fill: [UI_THEME.heatWhiteLit, UI_THEME.heatWhite] },
+	health: { ...METAL_RIM, fill: [UI_THEME.statBarHpLit, UI_THEME.statBarHp] },
+	/** A boss: a row taller, with ticks every tenth — the fight is long, so the bar is read often. */
+	boss: {
+		...METAL_RIM,
+		fill: [UI_THEME.statBarHpLit, UI_THEME.statBarHp, UI_THEME.statBarHpShade],
+		tickEvery: 0.1,
+	},
+	/** Heat low: green — the gun has room. */
+	heatCool: {
+		...METAL_RIM,
+		bulb: true,
+		fill: [UI_THEME.heatCoolLit, UI_THEME.heatCool],
+	},
+	/** Heat climbing: orange. */
+	heat: {
+		...METAL_RIM,
+		bulb: true,
+		fill: [UI_THEME.heatWarmLit, UI_THEME.heatWarm],
+	},
+	/** Heat near the cap: red, as a warning that the next shots will lock the gun out. */
+	heatHot: {
+		...METAL_RIM,
+		bulb: true,
+		fill: [UI_THEME.heatHotLit, UI_THEME.heatHot],
+	},
+	/** The cap blink and the lockout: the fill goes white-hot; the rim stays metal. */
+	heatPeak: {
+		...METAL_RIM,
+		bulb: true,
+		fill: [UI_THEME.heatWhiteLit, UI_THEME.heatWhite],
+	},
 } satisfies Record<string, BarStyle>;
 
 /** `color` with each channel scaled by `factor` (`Color.multiply` takes a colour, not a number). */
 function shade(color: string, factor: number): number {
-  const [r, g, b] = new Color(color).toArray();
-  return new Color([r * factor, g * factor, b * factor]).toNumber();
+	const [r, g, b] = new Color(color).toArray();
+	return new Color([r * factor, g * factor, b * factor]).toNumber();
 }
 
 /** A bar's height in world px — for the callers that stack things above it. */
 export function barHeight(style: BarStyle): number {
-  return ((style.fill.length + CHROME * 2 + (style.bulb ? BULB_PAD * 2 : 0)) * uiSizedWorldText().pixel) / viewport.scale;
+	return (
+		((style.fill.length + CHROME * 2 + (style.bulb ? BULB_PAD * 2 : 0)) *
+			uiSizedWorldText().pixel) /
+		viewport.scale
+	);
 }
 
 /**
@@ -80,55 +117,91 @@ export function barHeight(style: BarStyle): number {
  *
  * Does not set `g.x` / `g.y` or `g.visible` — the caller owns placement and visibility.
  */
-export function drawBar(g: Graphics, width: number, fraction: number, style: BarStyle): { width: number; height: number } {
-  const { pixel } = uiSizedWorldText();
-  const zoom = viewport.scale;
-  const w = Math.max(MIN_TRACK + CHROME * 2, Math.round((width * zoom) / pixel));
-  const h = style.fill.length + CHROME * 2;
-  const track = w - CHROME * 2;
-  const filled = Math.round(track * Math.max(0, Math.min(1, fraction)));
+export function drawBar(
+	g: Graphics,
+	width: number,
+	fraction: number,
+	style: BarStyle,
+): { width: number; height: number } {
+	const { pixel } = uiSizedWorldText();
+	const zoom = viewport.scale;
+	const w = Math.max(
+		MIN_TRACK + CHROME * 2,
+		Math.round((width * zoom) / pixel),
+	);
+	const h = style.fill.length + CHROME * 2;
+	const track = w - CHROME * 2;
+	const filled = Math.round(track * Math.max(0, Math.min(1, fraction)));
 
-  const ox = style.bulb ? BULB_SIZE - BULB_OVERLAP : 0;
-  const oy = style.bulb ? BULB_PAD : 0;
+	const ox = style.bulb ? BULB_SIZE - BULB_OVERLAP : 0;
+	const oy = style.bulb ? BULB_PAD : 0;
 
-  g.clear();
-  if (style.bulb) BULB_RING.forEach(([x, bw], row) => g.rect(x, row, bw, 1).fill({ color: UI_THEME.bgBlack }));
-  // The ring, its corner pixel cut — the stepped chamfer, as two rects.
-  g.rect(ox + 1, oy, w - 2, h).rect(ox, oy + 1, w, h - 2).fill({ color: UI_THEME.bgBlack });
-  g.rect(ox + 1, oy + 1, w - 2, h - 2).fill({ color: style.rim });
-  g.rect(ox + 1, oy + 1, w - 2, 1).fill({ color: style.rimLit });
-  g.rect(ox + 1, oy + h - 2, w - 2, 1).fill({ color: style.rimShade });
-  g.rect(ox + CHROME, oy + CHROME, track, h - CHROME * 2).fill({ color: UI_THEME.bgBlack });
-  style.fill.forEach((color, row) => {
-    if (filled > 0) g.rect(ox + CHROME, oy + CHROME + row, filled, 1).fill({ color });
-  });
-  if (style.tickEvery) {
-    for (let t = style.tickEvery; t < 1 - 1e-6; t += style.tickEvery) {
-      const x = CHROME + Math.round(track * t);
-      if (x < CHROME + filled) g.rect(ox + x, oy + CHROME, 1, h - CHROME * 2).fill({ color: UI_THEME.bgBlack });
-    }
-  }
-  if (style.bulb) {
-    // The ring first, so the bar's chrome draws over it; then the rim and fill over the bar's left
-    // end, which is what lets the bulb's fill run into the track.
-    const lastRow = BULB_SIZE - 1;
-    const fillAt = (row: number) => style.fill[Math.min(style.fill.length - 1, Math.max(0, row - (oy + CHROME)))];
-    BULB_RING.forEach(([x, bw], row) => {
-      const color = row <= oy + 1 ? style.rimLit : row >= oy + h - 2 ? style.rimShade : style.rim;
-      if (row > 0 && row < lastRow) g.rect(x + 1, row, bw - 2, 1).fill({ color });
-    });
-    for (let row = CHROME; row < BULB_SIZE - CHROME; row++) {
-      const [x, bw] = BULB_RING[row];
-      const reach = row >= oy + CHROME && row < oy + CHROME + style.fill.length ? BULB_SIZE : x + bw - 2;
-      g.rect(x + 2, row, reach - (x + 2), 1).fill({ color: fillAt(row) });
-    }
-    // The fill's left corners a shade darker, so the 4×4 reads round.
-    for (const row of [CHROME, lastRow - CHROME]) {
-      g.rect(BULB_RING[row][0] + 2, row, 1, 1).fill({ color: shade(fillAt(row), BULB_CORNER_SHADE) });
-    }
-  }
-  g.scale.set(pixel / zoom);
-  return { width: ((w + ox) * pixel) / zoom, height: ((h + oy * 2) * pixel) / zoom };
+	g.clear();
+	if (style.bulb)
+		BULB_RING.forEach(([x, bw], row) =>
+			g.rect(x, row, bw, 1).fill({ color: UI_THEME.bgBlack }),
+		);
+	// The ring, its corner pixel cut — the stepped chamfer, as two rects.
+	g.rect(ox + 1, oy, w - 2, h)
+		.rect(ox, oy + 1, w, h - 2)
+		.fill({ color: UI_THEME.bgBlack });
+	g.rect(ox + 1, oy + 1, w - 2, h - 2).fill({ color: style.rim });
+	g.rect(ox + 1, oy + 1, w - 2, 1).fill({ color: style.rimLit });
+	g.rect(ox + 1, oy + h - 2, w - 2, 1).fill({ color: style.rimShade });
+	g.rect(ox + CHROME, oy + CHROME, track, h - CHROME * 2).fill({
+		color: UI_THEME.bgBlack,
+	});
+	style.fill.forEach((color, row) => {
+		if (filled > 0)
+			g.rect(ox + CHROME, oy + CHROME + row, filled, 1).fill({ color });
+	});
+	if (style.tickEvery) {
+		for (let t = style.tickEvery; t < 1 - 1e-6; t += style.tickEvery) {
+			const x = CHROME + Math.round(track * t);
+			if (x < CHROME + filled)
+				g.rect(ox + x, oy + CHROME, 1, h - CHROME * 2).fill({
+					color: UI_THEME.bgBlack,
+				});
+		}
+	}
+	if (style.bulb) {
+		// The ring first, so the bar's chrome draws over it; then the rim and fill over the bar's left
+		// end, which is what lets the bulb's fill run into the track.
+		const lastRow = BULB_SIZE - 1;
+		const fillAt = (row: number) =>
+			style.fill[
+				Math.min(style.fill.length - 1, Math.max(0, row - (oy + CHROME)))
+			];
+		BULB_RING.forEach(([x, bw], row) => {
+			const color =
+				row <= oy + 1
+					? style.rimLit
+					: row >= oy + h - 2
+						? style.rimShade
+						: style.rim;
+			if (row > 0 && row < lastRow)
+				g.rect(x + 1, row, bw - 2, 1).fill({ color });
+		});
+		for (let row = CHROME; row < BULB_SIZE - CHROME; row++) {
+			const [x, bw] = BULB_RING[row];
+			const reach =
+				row >= oy + CHROME && row < oy + CHROME + style.fill.length
+					? BULB_SIZE
+					: x + bw - 2;
+			g.rect(x + 2, row, reach - (x + 2), 1).fill({ color: fillAt(row) });
+		}
+		// The fill's left corners a shade darker, so the 4×4 reads round.
+		for (const row of [CHROME, lastRow - CHROME]) {
+			g.rect(BULB_RING[row][0] + 2, row, 1, 1).fill({
+				color: shade(fillAt(row), BULB_CORNER_SHADE),
+			});
+		}
+	}
+	g.scale.set(pixel / zoom);
+	return {
+		width: ((w + ox) * pixel) / zoom,
+		height: ((h + oy * 2) * pixel) / zoom,
+	};
 }
 
 /**
@@ -138,13 +211,13 @@ export function drawBar(g: Graphics, width: number, fraction: number, style: Bar
  * grid smears its one-pixel ring. See `WorldTooltipSystem.syncPosition` for the same snap.
  */
 export function placeBar(g: Graphics, x: number, y: number) {
-  g.onRender = () => {
-    const parent = g.parent;
-    if (!parent) return;
-    const zoom = viewport.scale;
-    g.x = (Math.round(parent.x + x * zoom) - parent.x) / zoom;
-    g.y = (Math.round(parent.y + y * zoom) - parent.y) / zoom;
-  };
-  g.x = x;
-  g.y = y;
+	g.onRender = () => {
+		const parent = g.parent;
+		if (!parent) return;
+		const zoom = viewport.scale;
+		g.x = (Math.round(parent.x + x * zoom) - parent.x) / zoom;
+		g.y = (Math.round(parent.y + y * zoom) - parent.y) / zoom;
+	};
+	g.x = x;
+	g.y = y;
 }

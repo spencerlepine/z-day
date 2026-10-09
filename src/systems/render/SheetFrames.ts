@@ -9,7 +9,7 @@ import { FRAME_DURATION, type AnimationSet } from './AnimationSystem';
 
 /** Frames per second a set plays at — its `meta.fps`, else the global `FRAME_DURATION`. */
 export function setFps(set: Pick<AnimationSet, 'fps'>): number {
-  return set.fps ?? 1 / FRAME_DURATION;
+	return set.fps ?? 1 / FRAME_DURATION;
 }
 
 /**
@@ -17,15 +17,19 @@ export function setFps(set: Pick<AnimationSet, 'fps'>): number {
  * `startFrame` offsets the clock, so a looping effect can begin mid-cycle.
  */
 export function frameIndexAt(
-  frameCount: number, fps: number, elapsed: number, loop: boolean, startFrame = 0,
+	frameCount: number,
+	fps: number,
+	elapsed: number,
+	loop: boolean,
+	startFrame = 0,
 ): number | null {
-  if (frameCount <= 0) return null;
-  const frame = Math.floor(elapsed * fps + 1e-9) + startFrame;
-  if (loop) return frame % frameCount;
-  return frame < frameCount ? frame : null;
+	if (frameCount <= 0) return null;
+	const frame = Math.floor(elapsed * fps + 1e-9) + startFrame;
+	if (loop) return frame % frameCount;
+	return frame < frameCount ? frame : null;
 }
 
 /** Seconds a one-shot animation runs, last frame included. */
 export function oneShotDuration(frameCount: number, fps: number): number {
-  return frameCount / fps;
+	return frameCount / fps;
 }

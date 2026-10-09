@@ -45,7 +45,8 @@ const MIN_SCALE = 1;
  */
 const MAX_SCALE = 12;
 
-const clamp = (v: number, lo: number, hi: number) => Math.min(Math.max(v, lo), hi);
+const clamp = (v: number, lo: number, hi: number) =>
+	Math.min(Math.max(v, lo), hi);
 
 /**
  * Picks the integer zoom for a canvas size.
@@ -54,27 +55,27 @@ const clamp = (v: number, lo: number, hi: number) => Math.min(Math.max(v, lo), h
  * band can be verified without a DOM.
  */
 function computeScale(canvasWidth: number, canvasHeight: number): number {
-  // Most zoomed-in scale that still shows at least MIN tiles on both axes. Floored, so
-  // the tile count only ever lands at or above the minimum, never a fraction below it.
-  const zoomedIn = Math.floor(
-    Math.min(
-      canvasWidth / (MIN_VISIBLE_TILES_X * TILE_SIZE),
-      canvasHeight / (MIN_VISIBLE_TILES_Y * TILE_SIZE),
-    ),
-  );
+	// Most zoomed-in scale that still shows at least MIN tiles on both axes. Floored, so
+	// the tile count only ever lands at or above the minimum, never a fraction below it.
+	const zoomedIn = Math.floor(
+		Math.min(
+			canvasWidth / (MIN_VISIBLE_TILES_X * TILE_SIZE),
+			canvasHeight / (MIN_VISIBLE_TILES_Y * TILE_SIZE),
+		),
+	);
 
-  // Least zoom needed to keep the tile count at or under MAX on both axes. Ceiled for
-  // the same reason, in the opposite direction.
-  const capVisible = Math.ceil(
-    Math.max(
-      canvasWidth / (MAX_VISIBLE_TILES_X * TILE_SIZE),
-      canvasHeight / (MAX_VISIBLE_TILES_Y * TILE_SIZE),
-    ),
-  );
+	// Least zoom needed to keep the tile count at or under MAX on both axes. Ceiled for
+	// the same reason, in the opposite direction.
+	const capVisible = Math.ceil(
+		Math.max(
+			canvasWidth / (MAX_VISIBLE_TILES_X * TILE_SIZE),
+			canvasHeight / (MAX_VISIBLE_TILES_Y * TILE_SIZE),
+		),
+	);
 
-  // capVisible wins a conflict: on a viewport too small to satisfy both, showing too
-  // much world is the worse failure, and MIN_SCALE still backstops the result.
-  return clamp(Math.max(zoomedIn, capVisible, MIN_SCALE), MIN_SCALE, MAX_SCALE);
+	// capVisible wins a conflict: on a viewport too small to satisfy both, showing too
+	// much world is the worse failure, and MIN_SCALE still backstops the result.
+	return clamp(Math.max(zoomedIn, capVisible, MIN_SCALE), MIN_SCALE, MAX_SCALE);
 }
 
 type ScaleListener = (scale: number) => void;
@@ -86,24 +87,24 @@ type ScaleListener = (scale: number) => void;
  * stale the moment the window is resized, leaving sprites the wrong size.
  */
 class Viewport {
-  /** Current integer world zoom. Read this instead of a hard-coded constant. */
-  scale = MIN_SCALE;
+	/** Current integer world zoom. Read this instead of a hard-coded constant. */
+	scale = MIN_SCALE;
 
-  private listeners: ScaleListener[] = [];
+	private listeners: ScaleListener[] = [];
 
-  /** Recomputes from a canvas size. Returns true when the scale actually changed. */
-  recompute(canvasWidth: number, canvasHeight: number): boolean {
-    const next = computeScale(canvasWidth, canvasHeight);
-    if (next === this.scale) return false;
-    this.scale = next;
-    this.listeners.forEach((fn) => fn(next));
-    return true;
-  }
+	/** Recomputes from a canvas size. Returns true when the scale actually changed. */
+	recompute(canvasWidth: number, canvasHeight: number): boolean {
+		const next = computeScale(canvasWidth, canvasHeight);
+		if (next === this.scale) return false;
+		this.scale = next;
+		this.listeners.forEach((fn) => fn(next));
+		return true;
+	}
 
-  /** Registers a callback fired whenever the scale changes. */
-  onScaleChange(fn: ScaleListener) {
-    this.listeners.push(fn);
-  }
+	/** Registers a callback fired whenever the scale changes. */
+	onScaleChange(fn: ScaleListener) {
+		this.listeners.push(fn);
+	}
 }
 
 export const viewport = new Viewport();

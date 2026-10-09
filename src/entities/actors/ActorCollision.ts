@@ -24,24 +24,24 @@
 
 /** The actor families collision tells apart. A boss is an enemy with its own row. */
 export enum ActorKind {
-  PLAYER = 'player',
-  ENEMY = 'enemy',
-  BOSS = 'boss',
-  DOG = 'dog',
-  RODENT = 'rodent',
-  CROW = 'crow',
-  BAT = 'bat',
-  DEER = 'deer',
+	PLAYER = 'player',
+	ENEMY = 'enemy',
+	BOSS = 'boss',
+	DOG = 'dog',
+	RODENT = 'rodent',
+	CROW = 'crow',
+	BAT = 'bat',
+	DEER = 'deer',
 }
 
 /** How a mover treats another actor's body. */
 export enum BodyRule {
-  /** Passes straight through. */
-  NONE = 'none',
-  /** A solid, like a wall — `resolve` blocks on it. */
-  HARD = 'hard',
-  /** Overlap produces a push apart, shared by mass. */
-  SOFT = 'soft',
+	/** Passes straight through. */
+	NONE = 'none',
+	/** A solid, like a wall — `resolve` blocks on it. */
+	HARD = 'hard',
+	/** Overlap produces a push apart, shared by mass. */
+	SOFT = 'soft',
 }
 
 /**
@@ -52,7 +52,7 @@ export enum BodyRule {
  * returns no body at all while dead, so it never has to be checked here.
  */
 export interface MoverFlags {
-  rolling?: boolean;
+	rolling?: boolean;
 }
 
 /**
@@ -75,87 +75,89 @@ export interface MoverFlags {
  * walls in flight; see CrowSystem.) The diagonal is SOFT where a kind
  * has several members (enemies, dogs) and NONE where there is only ever one.
  */
-export const ACTOR_BLOCKS: Readonly<Record<ActorKind, Readonly<Record<ActorKind, BodyRule>>>> = {
-  [ActorKind.PLAYER]: {
-    [ActorKind.PLAYER]: BodyRule.NONE,
-    [ActorKind.ENEMY]: BodyRule.SOFT,
-    [ActorKind.BOSS]: BodyRule.HARD,
-    [ActorKind.DOG]: BodyRule.SOFT,
-    [ActorKind.RODENT]: BodyRule.NONE,
-    [ActorKind.CROW]: BodyRule.NONE,
-    [ActorKind.BAT]: BodyRule.NONE,
-    [ActorKind.DEER]: BodyRule.NONE,
-  },
-  [ActorKind.ENEMY]: {
-    [ActorKind.PLAYER]: BodyRule.SOFT,
-    [ActorKind.ENEMY]: BodyRule.SOFT,
-    [ActorKind.BOSS]: BodyRule.SOFT,
-    [ActorKind.DOG]: BodyRule.SOFT,
-    [ActorKind.RODENT]: BodyRule.NONE,
-    [ActorKind.CROW]: BodyRule.NONE,
-    [ActorKind.BAT]: BodyRule.NONE,
-    [ActorKind.DEER]: BodyRule.NONE,
-  },
-  [ActorKind.BOSS]: {
-    [ActorKind.PLAYER]: BodyRule.HARD,
-    [ActorKind.ENEMY]: BodyRule.SOFT,
-    [ActorKind.BOSS]: BodyRule.NONE,
-    [ActorKind.DOG]: BodyRule.SOFT,
-    [ActorKind.RODENT]: BodyRule.NONE,
-    [ActorKind.CROW]: BodyRule.NONE,
-    [ActorKind.BAT]: BodyRule.NONE,
-    [ActorKind.DEER]: BodyRule.NONE,
-  },
-  [ActorKind.DOG]: {
-    [ActorKind.PLAYER]: BodyRule.SOFT,
-    [ActorKind.ENEMY]: BodyRule.SOFT,
-    [ActorKind.BOSS]: BodyRule.SOFT,
-    [ActorKind.DOG]: BodyRule.SOFT,
-    [ActorKind.RODENT]: BodyRule.NONE,
-    [ActorKind.CROW]: BodyRule.NONE,
-    [ActorKind.BAT]: BodyRule.NONE,
-    [ActorKind.DEER]: BodyRule.NONE,
-  },
-  [ActorKind.RODENT]: {
-    [ActorKind.PLAYER]: BodyRule.NONE,
-    [ActorKind.ENEMY]: BodyRule.NONE,
-    [ActorKind.BOSS]: BodyRule.NONE,
-    [ActorKind.DOG]: BodyRule.NONE,
-    [ActorKind.RODENT]: BodyRule.NONE,
-    [ActorKind.CROW]: BodyRule.NONE,
-    [ActorKind.BAT]: BodyRule.NONE,
-    [ActorKind.DEER]: BodyRule.NONE,
-  },
-  [ActorKind.CROW]: {
-    [ActorKind.PLAYER]: BodyRule.NONE,
-    [ActorKind.ENEMY]: BodyRule.NONE,
-    [ActorKind.BOSS]: BodyRule.NONE,
-    [ActorKind.DOG]: BodyRule.NONE,
-    [ActorKind.RODENT]: BodyRule.NONE,
-    [ActorKind.CROW]: BodyRule.NONE,
-    [ActorKind.BAT]: BodyRule.NONE,
-    [ActorKind.DEER]: BodyRule.NONE,
-  },
-  [ActorKind.BAT]: {
-    [ActorKind.PLAYER]: BodyRule.NONE,
-    [ActorKind.ENEMY]: BodyRule.NONE,
-    [ActorKind.BOSS]: BodyRule.NONE,
-    [ActorKind.DOG]: BodyRule.NONE,
-    [ActorKind.RODENT]: BodyRule.NONE,
-    [ActorKind.CROW]: BodyRule.NONE,
-    [ActorKind.BAT]: BodyRule.NONE,
-    [ActorKind.DEER]: BodyRule.NONE,
-  },
-  [ActorKind.DEER]: {
-    [ActorKind.PLAYER]: BodyRule.NONE,
-    [ActorKind.ENEMY]: BodyRule.NONE,
-    [ActorKind.BOSS]: BodyRule.NONE,
-    [ActorKind.DOG]: BodyRule.NONE,
-    [ActorKind.RODENT]: BodyRule.NONE,
-    [ActorKind.CROW]: BodyRule.NONE,
-    [ActorKind.BAT]: BodyRule.NONE,
-    [ActorKind.DEER]: BodyRule.NONE,
-  },
+export const ACTOR_BLOCKS: Readonly<
+	Record<ActorKind, Readonly<Record<ActorKind, BodyRule>>>
+> = {
+	[ActorKind.PLAYER]: {
+		[ActorKind.PLAYER]: BodyRule.NONE,
+		[ActorKind.ENEMY]: BodyRule.SOFT,
+		[ActorKind.BOSS]: BodyRule.HARD,
+		[ActorKind.DOG]: BodyRule.SOFT,
+		[ActorKind.RODENT]: BodyRule.NONE,
+		[ActorKind.CROW]: BodyRule.NONE,
+		[ActorKind.BAT]: BodyRule.NONE,
+		[ActorKind.DEER]: BodyRule.NONE,
+	},
+	[ActorKind.ENEMY]: {
+		[ActorKind.PLAYER]: BodyRule.SOFT,
+		[ActorKind.ENEMY]: BodyRule.SOFT,
+		[ActorKind.BOSS]: BodyRule.SOFT,
+		[ActorKind.DOG]: BodyRule.SOFT,
+		[ActorKind.RODENT]: BodyRule.NONE,
+		[ActorKind.CROW]: BodyRule.NONE,
+		[ActorKind.BAT]: BodyRule.NONE,
+		[ActorKind.DEER]: BodyRule.NONE,
+	},
+	[ActorKind.BOSS]: {
+		[ActorKind.PLAYER]: BodyRule.HARD,
+		[ActorKind.ENEMY]: BodyRule.SOFT,
+		[ActorKind.BOSS]: BodyRule.NONE,
+		[ActorKind.DOG]: BodyRule.SOFT,
+		[ActorKind.RODENT]: BodyRule.NONE,
+		[ActorKind.CROW]: BodyRule.NONE,
+		[ActorKind.BAT]: BodyRule.NONE,
+		[ActorKind.DEER]: BodyRule.NONE,
+	},
+	[ActorKind.DOG]: {
+		[ActorKind.PLAYER]: BodyRule.SOFT,
+		[ActorKind.ENEMY]: BodyRule.SOFT,
+		[ActorKind.BOSS]: BodyRule.SOFT,
+		[ActorKind.DOG]: BodyRule.SOFT,
+		[ActorKind.RODENT]: BodyRule.NONE,
+		[ActorKind.CROW]: BodyRule.NONE,
+		[ActorKind.BAT]: BodyRule.NONE,
+		[ActorKind.DEER]: BodyRule.NONE,
+	},
+	[ActorKind.RODENT]: {
+		[ActorKind.PLAYER]: BodyRule.NONE,
+		[ActorKind.ENEMY]: BodyRule.NONE,
+		[ActorKind.BOSS]: BodyRule.NONE,
+		[ActorKind.DOG]: BodyRule.NONE,
+		[ActorKind.RODENT]: BodyRule.NONE,
+		[ActorKind.CROW]: BodyRule.NONE,
+		[ActorKind.BAT]: BodyRule.NONE,
+		[ActorKind.DEER]: BodyRule.NONE,
+	},
+	[ActorKind.CROW]: {
+		[ActorKind.PLAYER]: BodyRule.NONE,
+		[ActorKind.ENEMY]: BodyRule.NONE,
+		[ActorKind.BOSS]: BodyRule.NONE,
+		[ActorKind.DOG]: BodyRule.NONE,
+		[ActorKind.RODENT]: BodyRule.NONE,
+		[ActorKind.CROW]: BodyRule.NONE,
+		[ActorKind.BAT]: BodyRule.NONE,
+		[ActorKind.DEER]: BodyRule.NONE,
+	},
+	[ActorKind.BAT]: {
+		[ActorKind.PLAYER]: BodyRule.NONE,
+		[ActorKind.ENEMY]: BodyRule.NONE,
+		[ActorKind.BOSS]: BodyRule.NONE,
+		[ActorKind.DOG]: BodyRule.NONE,
+		[ActorKind.RODENT]: BodyRule.NONE,
+		[ActorKind.CROW]: BodyRule.NONE,
+		[ActorKind.BAT]: BodyRule.NONE,
+		[ActorKind.DEER]: BodyRule.NONE,
+	},
+	[ActorKind.DEER]: {
+		[ActorKind.PLAYER]: BodyRule.NONE,
+		[ActorKind.ENEMY]: BodyRule.NONE,
+		[ActorKind.BOSS]: BodyRule.NONE,
+		[ActorKind.DOG]: BodyRule.NONE,
+		[ActorKind.RODENT]: BodyRule.NONE,
+		[ActorKind.CROW]: BodyRule.NONE,
+		[ActorKind.BAT]: BodyRule.NONE,
+		[ActorKind.DEER]: BodyRule.NONE,
+	},
 };
 
 /**
@@ -163,9 +165,14 @@ export const ACTOR_BLOCKS: Readonly<Record<ActorKind, Readonly<Record<ActorKind,
  * is the single lookup `CollisionWorld` makes — nothing else reads `ACTOR_BLOCKS` directly,
  * so the roll exception is expressed exactly once.
  */
-export function bodyRuleFor(mover: ActorKind, other: ActorKind, flags?: MoverFlags): BodyRule {
-  if (flags?.rolling && mover === ActorKind.PLAYER && other === ActorKind.ENEMY) return BodyRule.NONE;
-  return ACTOR_BLOCKS[mover][other];
+export function bodyRuleFor(
+	mover: ActorKind,
+	other: ActorKind,
+	flags?: MoverFlags,
+): BodyRule {
+	if (flags?.rolling && mover === ActorKind.PLAYER && other === ActorKind.ENEMY)
+		return BodyRule.NONE;
+	return ACTOR_BLOCKS[mover][other];
 }
 
 /**
@@ -175,14 +182,14 @@ export function bodyRuleFor(mover: ActorKind, other: ActorKind, flags?: MoverFla
  * crows, bats and deer never take part in a push (every rule involving them is NONE), so their entries are nominal.
  */
 export const ACTOR_MASS: Readonly<Record<ActorKind, number>> = {
-  [ActorKind.BOSS]: 8,
-  [ActorKind.PLAYER]: 3,
-  [ActorKind.DOG]: 2,
-  [ActorKind.ENEMY]: 1,
-  [ActorKind.RODENT]: 1,
-  [ActorKind.CROW]: 1,
-  [ActorKind.BAT]: 1,
-  [ActorKind.DEER]: 1,
+	[ActorKind.BOSS]: 8,
+	[ActorKind.PLAYER]: 3,
+	[ActorKind.DOG]: 2,
+	[ActorKind.ENEMY]: 1,
+	[ActorKind.RODENT]: 1,
+	[ActorKind.CROW]: 1,
+	[ActorKind.BAT]: 1,
+	[ActorKind.DEER]: 1,
 };
 
 /**
@@ -196,6 +203,6 @@ export const ACTOR_MASS: Readonly<Record<ActorKind, number>> = {
  *   under `MAX_RESOLVE_STEP` so it never costs an extra resolve slice.
  */
 export const SEPARATION = {
-  strength: 0.5,
-  maxPushPerFrame: 2,
+	strength: 0.5,
+	maxPushPerFrame: 2,
 } as const;

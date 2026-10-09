@@ -20,30 +20,31 @@
  * far end of the grid.
  */
 export enum ItemCategory {
-  /** Firearms and launchers, and the rounds and projectiles they fire. */
-  GUNS = 'guns',
-  /** Melee weapons — what you swing rather than what you shoot. */
-  HANDHELD_WEAPONS = 'handheldWeapons',
-  /** Hand-thrown explosives and incendiaries. */
-  THROWABLE = 'throwable',
-  /** Set down in the world via build mode — traps and explosive containers. */
-  PLACEABLE = 'placeable',
-  /** Eaten, drunk, or injected: heals and power-up buffs. */
-  CONSUMABLE = 'consumable',
-  /** Worn gear — body armor, boots, and backpacks. */
-  ARMOR = 'armor',
-  /** Used on the world rather than on an enemy (wire cutters, and future utilities). */
-  TOOL = 'tool',
-  /** Crafting and repair parts — scrap metal, nails, circuit boards. */
-  MATERIAL = 'material',
-  /** Quest and key items, and anything with no better home. */
-  MISC = 'misc',
+	/** Firearms and launchers, and the rounds and projectiles they fire. */
+	GUNS = 'guns',
+	/** Melee weapons — what you swing rather than what you shoot. */
+	HANDHELD_WEAPONS = 'handheldWeapons',
+	/** Hand-thrown explosives and incendiaries. */
+	THROWABLE = 'throwable',
+	/** Set down in the world via build mode — traps and explosive containers. */
+	PLACEABLE = 'placeable',
+	/** Eaten, drunk, or injected: heals and power-up buffs. */
+	CONSUMABLE = 'consumable',
+	/** Worn gear — body armor, boots, and backpacks. */
+	ARMOR = 'armor',
+	/** Used on the world rather than on an enemy (wire cutters, and future utilities). */
+	TOOL = 'tool',
+	/** Crafting and repair parts — scrap metal, nails, circuit boards. */
+	MATERIAL = 'material',
+	/** Quest and key items, and anything with no better home. */
+	MISC = 'misc',
 }
 
 /**
  * Rank of each category in the inventory sort, derived from the declaration order above so the
  * enum stays the single place the order is stated.
  */
-export const CATEGORY_SORT_ORDER: Record<ItemCategory, number> = Object.fromEntries(
-  Object.values(ItemCategory).map((category, index) => [category, index])
-) as Record<ItemCategory, number>;
+export const CATEGORY_SORT_ORDER: Record<ItemCategory, number> =
+	Object.fromEntries(
+		Object.values(ItemCategory).map((category, index) => [category, index]),
+	) as Record<ItemCategory, number>;

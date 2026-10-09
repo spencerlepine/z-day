@@ -47,28 +47,34 @@ const SILHOUETTE_ALPHA = 32;
  *
  * Pure array work, kept apart from the canvas plumbing so it can be tested without a DOM.
  */
-export function dilateSilhouette(src: Uint8ClampedArray, width: number, height: number, radius: number, alphaThreshold = 1): Uint8Array {
-  const outW = width + radius * 2;
-  const outH = height + radius * 2;
-  const out = new Uint8Array(outW * outH);
-  const offsets: Array<[number, number]> = [];
-  for (let dy = -radius; dy <= radius; dy++) {
-    for (let dx = -radius; dx <= radius; dx++) {
-      if (dx * dx + dy * dy <= radius * radius) offsets.push([dx, dy]);
-    }
-  }
+export function dilateSilhouette(
+	src: Uint8ClampedArray,
+	width: number,
+	height: number,
+	radius: number,
+	alphaThreshold = 1,
+): Uint8Array {
+	const outW = width + radius * 2;
+	const outH = height + radius * 2;
+	const out = new Uint8Array(outW * outH);
+	const offsets: Array<[number, number]> = [];
+	for (let dy = -radius; dy <= radius; dy++) {
+		for (let dx = -radius; dx <= radius; dx++) {
+			if (dx * dx + dy * dy <= radius * radius) offsets.push([dx, dy]);
+		}
+	}
 
-  // Stamped from each opaque texel rather than searched from each output one: the art is
-  // usually a small part of its frame, so most of the grid is never visited.
-  for (let y = 0; y < height; y++) {
-    for (let x = 0; x < width; x++) {
-      if (src[(y * width + x) * 4 + 3] < alphaThreshold) continue;
-      for (const [dx, dy] of offsets) {
-        out[(y + radius + dy) * outW + (x + radius + dx)] = 1;
-      }
-    }
-  }
-  return out;
+	// Stamped from each opaque texel rather than searched from each output one: the art is
+	// usually a small part of its frame, so most of the grid is never visited.
+	for (let y = 0; y < height; y++) {
+		for (let x = 0; x < width; x++) {
+			if (src[(y * width + x) * 4 + 3] < alphaThreshold) continue;
+			for (const [dx, dy] of offsets) {
+				out[(y + radius + dy) * outW + (x + radius + dx)] = 1;
+			}
+		}
+	}
+	return out;
 }
 
 /**
@@ -76,45 +82,60 @@ export function dilateSilhouette(src: Uint8ClampedArray, width: number, height: 
  * `color` (see the module doc for how to draw it). Null when the frame's pixels can't be read —
  * the white placeholder, a source with no image behind it — so a caller simply shows no outline.
  */
-export function createOutlineTexture(texture: Texture, color: number, widthFraction: number): Texture | null {
-  if (texture === Texture.WHITE) return null;
-  const image = texture.source.resource as CanvasImageSource | undefined;
-  const { x, y, width, height } = texture.frame;
-  const read = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
-  if (!image || !read || width === 0 || height === 0) return null;
+export function createOutlineTexture(
+	texture: Texture,
+	color: number,
+	widthFraction: number,
+): Texture | null {
+	if (texture === Texture.WHITE) return null;
+	const image = texture.source.resource as CanvasImageSource | undefined;
+	const { x, y, width, height } = texture.frame;
+	const read = document
+		.createElement('canvas')
+		.getContext('2d', { willReadFrequently: true });
+	if (!image || !read || width === 0 || height === 0) return null;
 
-  const scale = Math.min(1, TRACE_MAX_SIZE / Math.max(width, height));
-  const traceW = Math.max(1, Math.round(width * scale));
-  const traceH = Math.max(1, Math.round(height * scale));
-  const radius = Math.max(1, Math.round(widthFraction * Math.max(traceW, traceH)));
-  read.canvas.width = traceW;
-  read.canvas.height = traceH;
-  read.drawImage(image, x, y, width, height, 0, 0, traceW, traceH);
-  const alphaThreshold = scale < 1 ? SILHOUETTE_ALPHA : 1;
-  const mask = dilateSilhouette(read.getImageData(0, 0, traceW, traceH).data, traceW, traceH, radius, alphaThreshold);
+	const scale = Math.min(1, TRACE_MAX_SIZE / Math.max(width, height));
+	const traceW = Math.max(1, Math.round(width * scale));
+	const traceH = Math.max(1, Math.round(height * scale));
+	const radius = Math.max(
+		1,
+		Math.round(widthFraction * Math.max(traceW, traceH)),
+	);
+	read.canvas.width = traceW;
+	read.canvas.height = traceH;
+	read.drawImage(image, x, y, width, height, 0, 0, traceW, traceH);
+	const alphaThreshold = scale < 1 ? SILHOUETTE_ALPHA : 1;
+	const mask = dilateSilhouette(
+		read.getImageData(0, 0, traceW, traceH).data,
+		traceW,
+		traceH,
+		radius,
+		alphaThreshold,
+	);
 
-  const outW = traceW + radius * 2;
-  const outH = traceH + radius * 2;
-  const canvas = document.createElement('canvas');
-  canvas.width = outW;
-  canvas.height = outH;
-  const write = canvas.getContext('2d')!;
-  const pixels = write.createImageData(outW, outH);
-  const r = (color >> 16) & 0xff;
-  const g = (color >> 8) & 0xff;
-  const b = color & 0xff;
-  for (let i = 0; i < mask.length; i++) {
-    if (!mask[i]) continue;
-    pixels.data[i * 4] = r;
-    pixels.data[i * 4 + 1] = g;
-    pixels.data[i * 4 + 2] = b;
-    pixels.data[i * 4 + 3] = 0xff;
-  }
-  write.putImageData(pixels, 0, 0);
+	const outW = traceW + radius * 2;
+	const outH = traceH + radius * 2;
+	const canvas = document.createElement('canvas');
+	canvas.width = outW;
+	canvas.height = outH;
+	const write = canvas.getContext('2d')!;
+	const pixels = write.createImageData(outW, outH);
+	const r = (color >> 16) & 0xff;
+	const g = (color >> 8) & 0xff;
+	const b = color & 0xff;
+	for (let i = 0; i < mask.length; i++) {
+		if (!mask[i]) continue;
+		pixels.data[i * 4] = r;
+		pixels.data[i * 4 + 1] = g;
+		pixels.data[i * 4 + 2] = b;
+		pixels.data[i * 4 + 3] = 0xff;
+	}
+	write.putImageData(pixels, 0, 0);
 
-  return new Texture({
-    source: new CanvasSource({ resource: canvas, scaleMode: 'nearest' }),
-    orig: new Rectangle(0, 0, traceW, traceH),
-    trim: new Rectangle(-radius, -radius, outW, outH),
-  });
+	return new Texture({
+		source: new CanvasSource({ resource: canvas, scaleMode: 'nearest' }),
+		orig: new Rectangle(0, 0, traceW, traceH),
+		trim: new Rectangle(-radius, -radius, outW, outH),
+	});
 }

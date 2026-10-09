@@ -8,48 +8,52 @@ import { safeAreaRoot } from '../SafeArea';
 
 /** Capitalises the first letter of each word; the rest of a word is left as written ("M2" stays "M2"). */
 function titleCase(text: string): string {
-  return text.replace(/(^|\s)(\S)/g, (_, space: string, letter: string) => space + letter.toUpperCase());
+	return text.replace(
+		/(^|\s)(\S)/g,
+		(_, space: string, letter: string) => space + letter.toUpperCase(),
+	);
 }
 
 export class MountedWeaponHUD {
-  private container: HTMLDivElement;
-  private shownName: string | null = null;
-  private visible = true;
+	private container: HTMLDivElement;
+	private shownName: string | null = null;
+	private visible = true;
 
-  constructor() {
-    injectStyles();
-    this.container = document.createElement('div');
-    this.container.id = 'hud-mounted-weapon';
-    safeAreaRoot().appendChild(this.container);
-    this.render();
-  }
+	constructor() {
+		injectStyles();
+		this.container = document.createElement('div');
+		this.container.id = 'hud-mounted-weapon';
+		safeAreaRoot().appendChild(this.container);
+		this.render();
+	}
 
-  /** The manned gun's name, or null when dismounted. Cheap to call every frame. */
-  setWeaponName(name: string | null) {
-    if (name === this.shownName) return;
-    this.shownName = name;
-    this.container.textContent = name ? titleCase(name) : '';
-    this.render();
-  }
+	/** The manned gun's name, or null when dismounted. Cheap to call every frame. */
+	setWeaponName(name: string | null) {
+		if (name === this.shownName) return;
+		this.shownName = name;
+		this.container.textContent = name ? titleCase(name) : '';
+		this.render();
+	}
 
-  setVisible(visible: boolean) {
-    this.visible = visible;
-    this.render();
-  }
+	setVisible(visible: boolean) {
+		this.visible = visible;
+		this.render();
+	}
 
-  private render() {
-    this.container.style.display = this.visible && this.shownName ? 'block' : 'none';
-  }
+	private render() {
+		this.container.style.display =
+			this.visible && this.shownName ? 'block' : 'none';
+	}
 }
 
 let stylesInjected = false;
 
 function injectStyles() {
-  if (stylesInjected) return;
-  stylesInjected = true;
+	if (stylesInjected) return;
+	stylesInjected = true;
 
-  const style = document.createElement('style');
-  style.textContent = `
+	const style = document.createElement('style');
+	style.textContent = `
     /* Flush with the safe area's top edge, centered. */
     #hud-mounted-weapon {
       position: absolute;
@@ -65,5 +69,5 @@ function injectStyles() {
       white-space: nowrap;
     }
   `;
-  document.head.appendChild(style);
+	document.head.appendChild(style);
 }

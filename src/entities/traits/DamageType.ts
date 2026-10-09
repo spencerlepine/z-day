@@ -15,14 +15,14 @@
  * takes full damage from everything else. See Buffs.ts.
  */
 export enum DamageType {
-  /** Bullets, blades, blunt force, explosions. The default for anything that declares none. */
-  PHYSICAL = 'physical',
-  /**
-   * Toxins and sludge. The first non-physical type, and the one the resistance system was built
-   * around: a sewer boss standing in its own poison should be immune to it, and the player who
-   * drinks a poison tube should shrug most of it off.
-   */
-  POISON = 'poison',
+	/** Bullets, blades, blunt force, explosions. The default for anything that declares none. */
+	PHYSICAL = 'physical',
+	/**
+	 * Toxins and sludge. The first non-physical type, and the one the resistance system was built
+	 * around: a sewer boss standing in its own poison should be immune to it, and the player who
+	 * drinks a poison tube should shrug most of it off.
+	 */
+	POISON = 'poison',
 }
 
 /** The type an attack that declares none deals — see the note above. */

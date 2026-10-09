@@ -29,18 +29,29 @@ import { Container, Graphics, Sprite } from 'pixi.js';
 import { CollisionWorld } from '../../components/CollisionWorld';
 import { AABB, Physics, Translation } from '../../components/Physics';
 import type { ActorKind } from '../../entities/actors/ActorCollision';
-import { ALERT_ICON_COOLDOWN, ALERT_ICON_VISIBLE_DURATION, debugRuntime, TILE_SIZE } from '../../constants';
-import { animationRow, applyDirectionalMirror, Direction, facing8FromAngle, facingFromVelocity } from '../../entities/Direction';
+import {
+	ALERT_ICON_COOLDOWN,
+	ALERT_ICON_VISIBLE_DURATION,
+	debugRuntime,
+	TILE_SIZE,
+} from '../../constants';
+import {
+	animationRow,
+	applyDirectionalMirror,
+	Direction,
+	facing8FromAngle,
+	facingFromVelocity,
+} from '../../entities/Direction';
 import { HeadingJitter, PathStatus, PathStep } from '../../entities/Entity';
 import {
-  randomInRange,
-  rollWithPersonality,
-  type FleeConfig,
-  type FleeSearchConfig,
-  type GaitConfig,
-  type PathingConfig,
-  type Range,
-  type WanderConfig,
+	randomInRange,
+	rollWithPersonality,
+	type FleeConfig,
+	type FleeSearchConfig,
+	type GaitConfig,
+	type PathingConfig,
+	type Range,
+	type WanderConfig,
 } from '../../entities/actors/AiConfig';
 import type { SprintConfig, StaminaPool } from '../../entities/traits/Stamina';
 import { positionAlertIcon } from '../feedback/AlertIcon';
@@ -53,18 +64,23 @@ import { simRandom } from '../../Rng';
  * all satisfy it structurally.
  */
 export interface PathAgent {
-  x: number;
-  y: number;
-  readonly centerX: number;
-  readonly centerY: number;
-  hitboxW: number;
-  hitboxH: number;
-  path: PathStep[] | null;
+	x: number;
+	y: number;
+	readonly centerX: number;
+	readonly centerY: number;
+	hitboxW: number;
+	hitboxH: number;
+	path: PathStep[] | null;
 }
 
 /** Anything that can play a sound at a world position — `SoundSystem`, or a test stub. */
 export interface PositionalSoundPlayer {
-  playAt: (sound: string, x: number, y: number, pitchVariation?: number) => void;
+	playAt: (
+		sound: string,
+		x: number,
+		y: number,
+		pitchVariation?: number,
+	) => void;
 }
 
 // ---------------------------------------------------------------------------------------
@@ -77,25 +93,34 @@ export interface PositionalSoundPlayer {
  * around crates and fences the same way they bend around walls.
  */
 export function buildIsSolid(
-  mapSystem: MapSystem,
-  chunk: MapChunk,
-  colliders: readonly AABB[],
+	mapSystem: MapSystem,
+	chunk: MapChunk,
+	colliders: readonly AABB[],
 ): (col: number, row: number) => boolean {
-  const solidGrid = mapSystem.getSolidGrid(chunk);
-  const gridWidth = chunk.width;
-  const blockedTiles = new Set<number>();
-  for (const c of colliders) {
-    blockedTiles.add(Math.floor(c.y / TILE_SIZE) * gridWidth + Math.floor(c.x / TILE_SIZE));
-  }
-  return (col: number, row: number) =>
-    solidGrid[row * gridWidth + col] === 1 || blockedTiles.has(row * gridWidth + col);
+	const solidGrid = mapSystem.getSolidGrid(chunk);
+	const gridWidth = chunk.width;
+	const blockedTiles = new Set<number>();
+	for (const c of colliders) {
+		blockedTiles.add(
+			Math.floor(c.y / TILE_SIZE) * gridWidth + Math.floor(c.x / TILE_SIZE),
+		);
+	}
+	return (col: number, row: number) =>
+		solidGrid[row * gridWidth + col] === 1 ||
+		blockedTiles.has(row * gridWidth + col);
 }
 
 /** Component id of a tile, or `SOLID_COMPONENT` for one that is solid or off the grid. */
-function componentAt(grid: Int32Array, width: number, col: number, row: number): number {
-  const height = grid.length / width;
-  if (col < 0 || col >= width || row < 0 || row >= height) return SOLID_COMPONENT;
-  return grid[row * width + col];
+function componentAt(
+	grid: Int32Array,
+	width: number,
+	col: number,
+	row: number,
+): number {
+	const height = grid.length / width;
+	if (col < 0 || col >= width || row < 0 || row >= height)
+		return SOLID_COMPONENT;
+	return grid[row * width + col];
 }
 
 /**
@@ -105,11 +130,16 @@ function componentAt(grid: Int32Array, width: number, col: number, row: number):
  * was, and a solid goal is refused by `findPath` itself on its first line.
  */
 function crossComponent(
-  grid: Int32Array, width: number, col1: number, row1: number, col2: number, row2: number,
+	grid: Int32Array,
+	width: number,
+	col1: number,
+	row1: number,
+	col2: number,
+	row2: number,
 ): boolean {
-  const a = componentAt(grid, width, col1, row1);
-  const b = componentAt(grid, width, col2, row2);
-  return a !== SOLID_COMPONENT && b !== SOLID_COMPONENT && a !== b;
+	const a = componentAt(grid, width, col1, row1);
+	const b = componentAt(grid, width, col2, row2);
+	return a !== SOLID_COMPONENT && b !== SOLID_COMPONENT && a !== b;
 }
 
 /**
@@ -120,20 +150,39 @@ function crossComponent(
  * that into a back-off.
  */
 export function findRoute(
-  agent: PathAgent,
-  goalX: number,
-  goalY: number,
-  chunk: MapChunk,
-  componentGrid: Int32Array,
-  isSolid: (col: number, row: number) => boolean,
-  maxExpansions: number,
+	agent: PathAgent,
+	goalX: number,
+	goalY: number,
+	chunk: MapChunk,
+	componentGrid: Int32Array,
+	isSolid: (col: number, row: number) => boolean,
+	maxExpansions: number,
 ): PathStep[] | null {
-  const startCol = Math.floor(agent.centerX / TILE_SIZE);
-  const startRow = Math.floor(agent.centerY / TILE_SIZE);
-  const goalCol = Math.floor(goalX / TILE_SIZE);
-  const goalRow = Math.floor(goalY / TILE_SIZE);
-  if (crossComponent(componentGrid, chunk.width, startCol, startRow, goalCol, goalRow)) return null;
-  return findPath(startCol, startRow, goalCol, goalRow, chunk.width, chunk.height, isSolid, { maxExpansions });
+	const startCol = Math.floor(agent.centerX / TILE_SIZE);
+	const startRow = Math.floor(agent.centerY / TILE_SIZE);
+	const goalCol = Math.floor(goalX / TILE_SIZE);
+	const goalRow = Math.floor(goalY / TILE_SIZE);
+	if (
+		crossComponent(
+			componentGrid,
+			chunk.width,
+			startCol,
+			startRow,
+			goalCol,
+			goalRow,
+		)
+	)
+		return null;
+	return findPath(
+		startCol,
+		startRow,
+		goalCol,
+		goalRow,
+		chunk.width,
+		chunk.height,
+		isSolid,
+		{ maxExpansions },
+	);
 }
 
 /**
@@ -147,37 +196,53 @@ export function findRoute(
  * the map through a forest opening.
  */
 export function pickFleeRoute(
-  agent: PathAgent,
-  chunk: MapChunk,
-  isSolid: (col: number, row: number) => boolean,
-  componentGrid: Int32Array,
-  awayFromX: number,
-  awayFromY: number,
-  search: FleeSearchConfig,
-  maxExpansions: number,
-  playable?: Uint8Array,
+	agent: PathAgent,
+	chunk: MapChunk,
+	isSolid: (col: number, row: number) => boolean,
+	componentGrid: Int32Array,
+	awayFromX: number,
+	awayFromY: number,
+	search: FleeSearchConfig,
+	maxExpansions: number,
+	playable?: Uint8Array,
 ): PathStep[] | null {
-  const awayAngle = Math.atan2(agent.centerY - awayFromY, agent.centerX - awayFromX);
-  const startCol = Math.floor(agent.centerX / TILE_SIZE);
-  const startRow = Math.floor(agent.centerY / TILE_SIZE);
-  // Break ties between the mirrored samples so agents don't all veer the same way.
-  const flip = simRandom() < 0.5 ? 1 : -1;
+	const awayAngle = Math.atan2(
+		agent.centerY - awayFromY,
+		agent.centerX - awayFromX,
+	);
+	const startCol = Math.floor(agent.centerX / TILE_SIZE);
+	const startRow = Math.floor(agent.centerY / TILE_SIZE);
+	// Break ties between the mirrored samples so agents don't all veer the same way.
+	const flip = simRandom() < 0.5 ? 1 : -1;
 
-  for (const distScale of search.distanceFallbacks) {
-    const dist = search.distanceTiles * distScale;
-    for (const sample of search.angleSamples) {
-      const angle = awayAngle + sample * flip * search.coneHalfAngle;
-      const col = Math.round(startCol + Math.cos(angle) * dist);
-      const row = Math.round(startRow + Math.sin(angle) * dist);
-      if (col < 0 || col >= chunk.width || row < 0 || row >= chunk.height) continue;
-      if (isSolid(col, row)) continue;
-      if (playable && !playable[row * chunk.width + col]) continue;
-      if (crossComponent(componentGrid, chunk.width, startCol, startRow, col, row)) continue;
-      const path = findPath(startCol, startRow, col, row, chunk.width, chunk.height, isSolid, { maxExpansions });
-      if (path && path.length > 0) return path;
-    }
-  }
-  return null;
+	for (const distScale of search.distanceFallbacks) {
+		const dist = search.distanceTiles * distScale;
+		for (const sample of search.angleSamples) {
+			const angle = awayAngle + sample * flip * search.coneHalfAngle;
+			const col = Math.round(startCol + Math.cos(angle) * dist);
+			const row = Math.round(startRow + Math.sin(angle) * dist);
+			if (col < 0 || col >= chunk.width || row < 0 || row >= chunk.height)
+				continue;
+			if (isSolid(col, row)) continue;
+			if (playable && !playable[row * chunk.width + col]) continue;
+			if (
+				crossComponent(componentGrid, chunk.width, startCol, startRow, col, row)
+			)
+				continue;
+			const path = findPath(
+				startCol,
+				startRow,
+				col,
+				row,
+				chunk.width,
+				chunk.height,
+				isSolid,
+				{ maxExpansions },
+			);
+			if (path && path.length > 0) return path;
+		}
+	}
+	return null;
 }
 
 // ---------------------------------------------------------------------------------------
@@ -193,17 +258,28 @@ export function pickFleeRoute(
  * caller's rule, not this helper's.
  */
 export function moveWithCollision(
-  agent: PathAgent,
-  vx: number,
-  vy: number,
-  collisionWorld: CollisionWorld,
-  buf: AABB[],
-  bodies?: readonly AABB[],
+	agent: PathAgent,
+	vx: number,
+	vy: number,
+	collisionWorld: CollisionWorld,
+	buf: AABB[],
+	bodies?: readonly AABB[],
 ) {
-  const box: AABB = { x: agent.x, y: agent.y, width: agent.hitboxW, height: agent.hitboxH };
-  const resolved = collisionWorld.resolve(box, { x: vx, y: vy }, buf, bodies, true);
-  agent.x += resolved.x;
-  agent.y += resolved.y;
+	const box: AABB = {
+		x: agent.x,
+		y: agent.y,
+		width: agent.hitboxW,
+		height: agent.hitboxH,
+	};
+	const resolved = collisionWorld.resolve(
+		box,
+		{ x: vx, y: vy },
+		buf,
+		bodies,
+		true,
+	);
+	agent.x += resolved.x;
+	agent.y += resolved.y;
 }
 
 /**
@@ -211,37 +287,43 @@ export function moveWithCollision(
  * player needs them too and it is not an AI agent. Re-exported here so the AI systems
  * can keep taking all their movement helpers from one import.
  */
-export { applyDirectionalMirror, facingFromVelocity } from '../../entities/Direction';
+export {
+	applyDirectionalMirror,
+	facingFromVelocity,
+} from '../../entities/Direction';
 
 /**
  * Seconds per frame that plays a gait's sheet at the cadence `speedPx` calls for. A sheet drawn
  * for 1.6 tiles/s shown while moving at 0.8 holds each frame twice as long, so the feet keep
  * pace with the ground. Undefined (the global cadence) when not moving at all.
  */
-export function gaitFrameDuration(gait: GaitConfig, speedPx: number): number | undefined {
-  if (speedPx <= 0) return undefined;
-  return gait.frameDuration * ((gait.speed * TILE_SIZE) / speedPx);
+export function gaitFrameDuration(
+	gait: GaitConfig,
+	speedPx: number,
+): number | undefined {
+	if (speedPx <= 0) return undefined;
+	return gait.frameDuration * ((gait.speed * TILE_SIZE) / speedPx);
 }
 
 /** Everything one frame of stepping needs besides the heading and speed. */
 export interface StepOptions {
-  collisionWorld: CollisionWorld;
-  /** The caller's reused tile-collider scratch buffer. */
-  buf: AABB[];
-  /** Actor bodies solid to this mover this frame — the caller's rule. */
-  bodies?: readonly AABB[];
-  animationSystem: AnimationSystem;
-  /** Animation-set prefix for this agent's sheets (`enemy_shambler_`, `dog_stray_tamed_`). */
-  setPrefix: string;
-  /** Movement animation to play (`run`, `walk`). */
-  animation: string;
-  /** How that animation was authored, so its cadence tracks `speedPx`. */
-  gait: GaitConfig;
-  walkSound: string | null;
-  walkSoundInterval: number;
-  soundSystem: PositionalSoundPlayer;
-  /** Face the nearest of eight directions rather than four — only for a type with diagonal art. */
-  eightWay?: boolean;
+	collisionWorld: CollisionWorld;
+	/** The caller's reused tile-collider scratch buffer. */
+	buf: AABB[];
+	/** Actor bodies solid to this mover this frame — the caller's rule. */
+	bodies?: readonly AABB[];
+	animationSystem: AnimationSystem;
+	/** Animation-set prefix for this agent's sheets (`enemy_shambler_`, `dog_stray_tamed_`). */
+	setPrefix: string;
+	/** Movement animation to play (`run`, `walk`). */
+	animation: string;
+	/** How that animation was authored, so its cadence tracks `speedPx`. */
+	gait: GaitConfig;
+	walkSound: string | null;
+	walkSoundInterval: number;
+	soundSystem: PositionalSoundPlayer;
+	/** Face the nearest of eight directions rather than four — only for a type with diagonal art. */
+	eightWay?: boolean;
 }
 
 /**
@@ -255,22 +337,42 @@ export interface StepOptions {
  * allocated per frame.
  */
 export function stepAgent(
-  agent: AiActorAgent & { id: string },
-  nx: number,
-  ny: number,
-  speedPx: number,
-  dt: number,
-  opts: StepOptions,
+	agent: AiActorAgent & { id: string },
+	nx: number,
+	ny: number,
+	speedPx: number,
+	dt: number,
+	opts: StepOptions,
 ): number {
-  agent.direction = opts.eightWay ? facing8FromAngle(nx, ny) : facingFromVelocity(nx, ny);
-  const fromX = agent.x;
-  const fromY = agent.y;
-  moveWithCollision(agent, nx * speedPx * dt, ny * speedPx * dt, opts.collisionWorld, opts.buf, opts.bodies);
-  playDirectionalAnimation(
-    opts.animationSystem, agent, opts.setPrefix, opts.animation, dt, gaitFrameDuration(opts.gait, speedPx),
-  );
-  tickWalkSound(agent, dt, opts.walkSound, opts.walkSoundInterval, opts.soundSystem);
-  return Math.hypot(agent.x - fromX, agent.y - fromY);
+	agent.direction = opts.eightWay
+		? facing8FromAngle(nx, ny)
+		: facingFromVelocity(nx, ny);
+	const fromX = agent.x;
+	const fromY = agent.y;
+	moveWithCollision(
+		agent,
+		nx * speedPx * dt,
+		ny * speedPx * dt,
+		opts.collisionWorld,
+		opts.buf,
+		opts.bodies,
+	);
+	playDirectionalAnimation(
+		opts.animationSystem,
+		agent,
+		opts.setPrefix,
+		opts.animation,
+		dt,
+		gaitFrameDuration(opts.gait, speedPx),
+	);
+	tickWalkSound(
+		agent,
+		dt,
+		opts.walkSound,
+		opts.walkSoundInterval,
+		opts.soundSystem,
+	);
+	return Math.hypot(agent.x - fromX, agent.y - fromY);
 }
 
 /**
@@ -284,17 +386,17 @@ export function stepAgent(
  * `base` is the caller's: the enemy folds its speed buff in, the dog passes its plain speed.
  */
 export function sprintSpeed(
-  stamina: StaminaPool | null,
-  sprint: SprintConfig | undefined,
-  base: number,
-  dt: number,
+	stamina: StaminaPool | null,
+	sprint: SprintConfig | undefined,
+	base: number,
+	dt: number,
 ): number {
-  if (!sprint || !stamina || !stamina.canExert) {
-    stamina?.upkeep(dt);
-    return base;
-  }
-  stamina.drain(sprint.drainPerSecond * dt);
-  return base * sprint.speedMultiplier;
+	if (!sprint || !stamina || !stamina.canExert) {
+		stamina?.upkeep(dt);
+		return base;
+	}
+	stamina.drain(sprint.drainPerSecond * dt);
+	return base * sprint.speedMultiplier;
 }
 
 /**
@@ -304,22 +406,29 @@ export function sprintSpeed(
  * grinds there until the next search, and against a body it can't pass it never arrives.
  */
 export function canSteerDirect(
-  agent: PathAgent,
-  toX: number,
-  toY: number,
-  collisionWorld: CollisionWorld,
-  bodies?: readonly AABB[],
+	agent: PathAgent,
+	toX: number,
+	toY: number,
+	collisionWorld: CollisionWorld,
+	bodies?: readonly AABB[],
 ): boolean {
-  if (!collisionWorld.isSegmentClear(agent.centerX, agent.centerY, toX, toY)) return false;
-  for (const blocker of collisionWorld.actorBlockers) {
-    if (Physics.segmentIntersects(agent.centerX, agent.centerY, toX, toY, blocker)) return false;
-  }
-  if (bodies) {
-    for (const body of bodies) {
-      if (Physics.segmentIntersects(agent.centerX, agent.centerY, toX, toY, body)) return false;
-    }
-  }
-  return true;
+	if (!collisionWorld.isSegmentClear(agent.centerX, agent.centerY, toX, toY))
+		return false;
+	for (const blocker of collisionWorld.actorBlockers) {
+		if (
+			Physics.segmentIntersects(agent.centerX, agent.centerY, toX, toY, blocker)
+		)
+			return false;
+	}
+	if (bodies) {
+		for (const body of bodies) {
+			if (
+				Physics.segmentIntersects(agent.centerX, agent.centerY, toX, toY, body)
+			)
+				return false;
+		}
+	}
+	return true;
 }
 
 // ---------------------------------------------------------------------------------------
@@ -328,10 +437,10 @@ export function canSteerDirect(
 
 /** The four numbers a contact test needs; `Entity` and `player` both have them. */
 export interface Body {
-  readonly centerX: number;
-  readonly centerY: number;
-  readonly hitboxW: number;
-  readonly hitboxH: number;
+	readonly centerX: number;
+	readonly centerY: number;
+	readonly hitboxW: number;
+	readonly hitboxH: number;
 }
 
 /**
@@ -345,9 +454,9 @@ export interface Body {
  * is still easing out of an overlap doesn't step back in and fight it.
  */
 export function contactGap(a: Body, b: Body): number {
-  const gapX = Math.abs(a.centerX - b.centerX) - (a.hitboxW + b.hitboxW) / 2;
-  const gapY = Math.abs(a.centerY - b.centerY) - (a.hitboxH + b.hitboxH) / 2;
-  return Math.max(gapX, gapY);
+	const gapX = Math.abs(a.centerX - b.centerX) - (a.hitboxW + b.hitboxW) / 2;
+	const gapY = Math.abs(a.centerY - b.centerY) - (a.hitboxH + b.hitboxH) / 2;
+	return Math.max(gapX, gapY);
 }
 
 /**
@@ -356,23 +465,27 @@ export function contactGap(a: Body, b: Body): number {
  * the SOFT push `CollisionWorld.separation` fills. One per system, rewritten per actor per frame.
  */
 export interface BodyScratch {
-  box: AABB;
-  hard: AABB[];
-  push: Translation;
+	box: AABB;
+	hard: AABB[];
+	push: Translation;
 }
 
 export function createBodyScratch(): BodyScratch {
-  return { box: { x: 0, y: 0, width: 0, height: 0 }, hard: [], push: { x: 0, y: 0 } };
+	return {
+		box: { x: 0, y: 0, width: 0, height: 0 },
+		hard: [],
+		push: { x: 0, y: 0 },
+	};
 }
 
 /** Writes the agent's current hitbox into `scratch.box` and returns it. */
 function agentBox(agent: PathAgent, scratch: BodyScratch): AABB {
-  const box = scratch.box;
-  box.x = agent.x;
-  box.y = agent.y;
-  box.width = agent.hitboxW;
-  box.height = agent.hitboxH;
-  return box;
+	const box = scratch.box;
+	box.x = agent.x;
+	box.y = agent.y;
+	box.width = agent.hitboxW;
+	box.height = agent.hitboxH;
+	return box;
 }
 
 /**
@@ -381,12 +494,12 @@ function agentBox(agent: PathAgent, scratch: BodyScratch): AABB {
  * refuses to steer through. Valid until the next `refresh()`.
  */
 export function hardBodiesFor(
-  agent: PathAgent,
-  kind: ActorKind,
-  world: CollisionWorld,
-  scratch: BodyScratch,
+	agent: PathAgent,
+	kind: ActorKind,
+	world: CollisionWorld,
+	scratch: BodyScratch,
 ): readonly AABB[] {
-  return world.bodiesFor(kind, agent, scratch.hard);
+	return world.bodiesFor(kind, agent, scratch.hard);
 }
 
 /**
@@ -402,19 +515,19 @@ export function hardBodiesFor(
  * overlapping, which is a few frames.
  */
 export function separateFromBodies(
-  agent: PathAgent,
-  kind: ActorKind,
-  world: CollisionWorld,
-  buf: AABB[],
-  scratch: BodyScratch,
+	agent: PathAgent,
+	kind: ActorKind,
+	world: CollisionWorld,
+	buf: AABB[],
+	scratch: BodyScratch,
 ): void {
-  const box = agentBox(agent, scratch);
-  const push = world.separation(kind, agent, box, scratch.push);
-  if (push.x === 0 && push.y === 0) return;
-  const hard = world.bodiesFor(kind, agent, scratch.hard);
-  const moved = world.resolve(box, push, buf, hard, true);
-  agent.x += moved.x;
-  agent.y += moved.y;
+	const box = agentBox(agent, scratch);
+	const push = world.separation(kind, agent, box, scratch.push);
+	if (push.x === 0 && push.y === 0) return;
+	const hard = world.bodiesFor(kind, agent, scratch.hard);
+	const moved = world.resolve(box, push, buf, hard, true);
+	agent.x += moved.x;
+	agent.y += moved.y;
 }
 
 // ---------------------------------------------------------------------------------------
@@ -425,35 +538,39 @@ export function separateFromBodies(
  * Every walkable tile of the chunk's playable area (`MapSystem.getPlayableMask` — never past a
  * forest opening's trigger), excluding tiles occupied by interactables.
  */
-export function getOpenTiles(mapSystem: MapSystem, chunk: MapChunk): PathStep[] {
-  const open: PathStep[] = [];
-  const { width, height } = chunk;
-  const playable = mapSystem.getPlayableMask(chunk);
+export function getOpenTiles(
+	mapSystem: MapSystem,
+	chunk: MapChunk,
+): PathStep[] {
+	const open: PathStep[] = [];
+	const { width, height } = chunk;
+	const playable = mapSystem.getPlayableMask(chunk);
 
-  const occupied = new Set<number>();
-  if (chunk.interactables) {
-    for (const obj of chunk.interactables) {
-      for (let dy = 0; dy < (obj.height ?? 1); dy++) {
-        for (let dx = 0; dx < (obj.width ?? 1); dx++) occupied.add((obj.y + dy) * width + obj.x + dx);
-      }
-    }
-  }
+	const occupied = new Set<number>();
+	if (chunk.interactables) {
+		for (const obj of chunk.interactables) {
+			for (let dy = 0; dy < (obj.height ?? 1); dy++) {
+				for (let dx = 0; dx < (obj.width ?? 1); dx++)
+					occupied.add((obj.y + dy) * width + obj.x + dx);
+			}
+		}
+	}
 
-  for (let row = 0; row < height; row++) {
-    for (let col = 0; col < width; col++) {
-      const idx = row * width + col;
-      if (occupied.has(idx) || !playable[idx]) continue;
-      let solid = false;
-      for (const layer of chunk.layers) {
-        if (layer.data[idx] && mapSystem.isTileSolid(layer.data[idx])) {
-          solid = true;
-          break;
-        }
-      }
-      if (!solid) open.push({ col, row });
-    }
-  }
-  return open;
+	for (let row = 0; row < height; row++) {
+		for (let col = 0; col < width; col++) {
+			const idx = row * width + col;
+			if (occupied.has(idx) || !playable[idx]) continue;
+			let solid = false;
+			for (const layer of chunk.layers) {
+				if (layer.data[idx] && mapSystem.isTileSolid(layer.data[idx])) {
+					solid = true;
+					break;
+				}
+			}
+			if (!solid) open.push({ col, row });
+		}
+	}
+	return open;
 }
 
 /**
@@ -467,25 +584,25 @@ export function getOpenTiles(mapSystem: MapSystem, chunk: MapChunk): PathStep[] 
  * and a small body still needs it — see that method for why a tile-solidity test isn't enough.
  */
 export function tileCenteredSpawnPosition(
-  col: number,
-  row: number,
-  hitboxW: number,
-  hitboxH: number,
+	col: number,
+	row: number,
+	hitboxW: number,
+	hitboxH: number,
 ): { x: number; y: number } {
-  return {
-    x: col * TILE_SIZE + (TILE_SIZE - hitboxW) / 2,
-    y: row * TILE_SIZE + (TILE_SIZE - hitboxH) / 2,
-  };
+	return {
+		x: col * TILE_SIZE + (TILE_SIZE - hitboxW) / 2,
+		y: row * TILE_SIZE + (TILE_SIZE - hitboxH) / 2,
+	};
 }
 
 /** Fisher-Yates shuffle on a copy, used to randomise spawn-tile pick order. */
 export function shuffled<T>(items: readonly T[]): T[] {
-  const out = items.slice();
-  for (let i = out.length - 1; i > 0; i--) {
-    const j = Math.floor(simRandom() * (i + 1));
-    [out[i], out[j]] = [out[j], out[i]];
-  }
-  return out;
+	const out = items.slice();
+	for (let i = out.length - 1; i > 0; i--) {
+		const j = Math.floor(simRandom() * (i + 1));
+		[out[i], out[j]] = [out[j], out[i]];
+	}
+	return out;
 }
 
 /**
@@ -493,23 +610,27 @@ export function shuffled<T>(items: readonly T[]): T[] {
  * from an ASCII map. `spawnFieldFor` assembles it from the live systems.
  */
 export interface SpawnField {
-  width: number;
-  height: number;
-  openTiles: readonly PathStep[];
-  /** `MapSystem.getComponentGrid` — walking regions over static solidity. */
-  componentGrid: Int32Array;
-  /** The clearance test a body must pass, static and dynamic obstacles both. */
-  isBoxClear: (box: AABB) => boolean;
+	width: number;
+	height: number;
+	openTiles: readonly PathStep[];
+	/** `MapSystem.getComponentGrid` — walking regions over static solidity. */
+	componentGrid: Int32Array;
+	/** The clearance test a body must pass, static and dynamic obstacles both. */
+	isBoxClear: (box: AABB) => boolean;
 }
 
-export function spawnFieldFor(mapSystem: MapSystem, collisionWorld: CollisionWorld, chunk: MapChunk): SpawnField {
-  return {
-    width: chunk.width,
-    height: chunk.height,
-    openTiles: getOpenTiles(mapSystem, chunk),
-    componentGrid: mapSystem.getComponentGrid(chunk),
-    isBoxClear: (box) => collisionWorld.isBoxClear(box, true),
-  };
+export function spawnFieldFor(
+	mapSystem: MapSystem,
+	collisionWorld: CollisionWorld,
+	chunk: MapChunk,
+): SpawnField {
+	return {
+		width: chunk.width,
+		height: chunk.height,
+		openTiles: getOpenTiles(mapSystem, chunk),
+		componentGrid: mapSystem.getComponentGrid(chunk),
+		isBoxClear: (box) => collisionWorld.isBoxClear(box, true),
+	};
 }
 
 /**
@@ -517,14 +638,29 @@ export function spawnFieldFor(mapSystem: MapSystem, collisionWorld: CollisionWor
  * calls solid, because of a sub-tile collider) the first open neighbour's. `SOLID_COMPONENT`
  * when nothing nearby is open.
  */
-export function componentNear(field: Pick<SpawnField, 'width' | 'componentGrid'>, x: number, y: number): number {
-  const col = Math.floor(x / TILE_SIZE);
-  const row = Math.floor(y / TILE_SIZE);
-  for (const [dc, dr] of [[0, 0], [0, -1], [1, 0], [0, 1], [-1, 0]]) {
-    const id = componentAt(field.componentGrid, field.width, col + dc, row + dr);
-    if (id !== SOLID_COMPONENT) return id;
-  }
-  return SOLID_COMPONENT;
+export function componentNear(
+	field: Pick<SpawnField, 'width' | 'componentGrid'>,
+	x: number,
+	y: number,
+): number {
+	const col = Math.floor(x / TILE_SIZE);
+	const row = Math.floor(y / TILE_SIZE);
+	for (const [dc, dr] of [
+		[0, 0],
+		[0, -1],
+		[1, 0],
+		[0, 1],
+		[-1, 0],
+	]) {
+		const id = componentAt(
+			field.componentGrid,
+			field.width,
+			col + dc,
+			row + dr,
+		);
+		if (id !== SOLID_COMPONENT) return id;
+	}
+	return SOLID_COMPONENT;
 }
 
 /**
@@ -544,43 +680,55 @@ export function componentNear(field: Pick<SpawnField, 'width' | 'componentGrid'>
  * arrive, only cost a flooding search every time it notices the player.
  */
 export function pickSpawnPositions(
-  field: SpawnField,
-  origin: { x: number; y: number },
-  count: number,
-  safetyRadiusTiles: number,
-  hitboxFor: (i: number) => { hitboxW: number; hitboxH: number },
-  maxRadiusTiles = Infinity,
+	field: SpawnField,
+	origin: { x: number; y: number },
+	count: number,
+	safetyRadiusTiles: number,
+	hitboxFor: (i: number) => { hitboxW: number; hitboxH: number },
+	maxRadiusTiles = Infinity,
 ): { x: number; y: number }[] {
-  const placed: { x: number; y: number }[] = [];
-  if (count <= 0 || field.openTiles.length === 0) return placed;
+	const placed: { x: number; y: number }[] = [];
+	if (count <= 0 || field.openTiles.length === 0) return placed;
 
-  const originCol = Math.floor(origin.x / TILE_SIZE);
-  const originRow = Math.floor(origin.y / TILE_SIZE);
-  const region = componentNear(field, origin.x, origin.y);
-  const reachable = region === SOLID_COMPONENT
-    ? field.openTiles
-    : field.openTiles.filter((t) => componentAt(field.componentGrid, field.width, t.col, t.row) === region);
-  const isSafe = (t: PathStep) =>
-    Math.abs(t.col - originCol) > safetyRadiusTiles || Math.abs(t.row - originRow) > safetyRadiusTiles;
-  const isNear = (t: PathStep) =>
-    Math.abs(t.col - originCol) <= maxRadiusTiles && Math.abs(t.row - originRow) <= maxRadiusTiles;
+	const originCol = Math.floor(origin.x / TILE_SIZE);
+	const originRow = Math.floor(origin.y / TILE_SIZE);
+	const region = componentNear(field, origin.x, origin.y);
+	const reachable =
+		region === SOLID_COMPONENT
+			? field.openTiles
+			: field.openTiles.filter(
+					(t) =>
+						componentAt(field.componentGrid, field.width, t.col, t.row) ===
+						region,
+				);
+	const isSafe = (t: PathStep) =>
+		Math.abs(t.col - originCol) > safetyRadiusTiles ||
+		Math.abs(t.row - originRow) > safetyRadiusTiles;
+	const isNear = (t: PathStep) =>
+		Math.abs(t.col - originCol) <= maxRadiusTiles &&
+		Math.abs(t.row - originRow) <= maxRadiusTiles;
 
-  // Prefer reachable-and-safe-and-near; on a map with nowhere that is all three, degrade one
-  // rule at a time rather than silently skipping the spawn.
-  let pool: readonly PathStep[] = reachable.filter((t) => isSafe(t) && isNear(t));
-  if (pool.length === 0) pool = reachable.filter(isSafe);
-  if (pool.length === 0) pool = reachable;
-  if (pool.length === 0) pool = field.openTiles.filter(isSafe);
-  if (pool.length === 0) pool = field.openTiles;
+	// Prefer reachable-and-safe-and-near; on a map with nowhere that is all three, degrade one
+	// rule at a time rather than silently skipping the spawn.
+	let pool: readonly PathStep[] = reachable.filter(
+		(t) => isSafe(t) && isNear(t),
+	);
+	if (pool.length === 0) pool = reachable.filter(isSafe);
+	if (pool.length === 0) pool = reachable;
+	if (pool.length === 0) pool = field.openTiles.filter(isSafe);
+	if (pool.length === 0) pool = field.openTiles;
 
-  for (const tile of shuffled(pool)) {
-    if (placed.length >= count) break;
-    const { hitboxW, hitboxH } = hitboxFor(placed.length);
-    const pos = tileCenteredSpawnPosition(tile.col, tile.row, hitboxW, hitboxH);
-    if (!field.isBoxClear({ x: pos.x, y: pos.y, width: hitboxW, height: hitboxH })) continue;
-    placed.push(pos);
-  }
-  return placed;
+	for (const tile of shuffled(pool)) {
+		if (placed.length >= count) break;
+		const { hitboxW, hitboxH } = hitboxFor(placed.length);
+		const pos = tileCenteredSpawnPosition(tile.col, tile.row, hitboxW, hitboxH);
+		if (
+			!field.isBoxClear({ x: pos.x, y: pos.y, width: hitboxW, height: hitboxH })
+		)
+			continue;
+		placed.push(pos);
+	}
+	return placed;
 }
 
 /**
@@ -588,53 +736,53 @@ export function pickSpawnPositions(
  * (a flyer samples points rather than enumerating tiles), plus a ground test.
  */
 export interface LandingField {
-  width: number;
-  height: number;
-  /** `MapSystem.getComponentGrid` — walking regions over static solidity. */
-  componentGrid: Int32Array;
-  /** The clearance test a body must pass, static and dynamic obstacles both. */
-  isBoxClear: (box: AABB) => boolean;
-  /**
-   * Whether a tile has ground drawn on it. The static grid calls an empty cell open, and past a
-   * map's grass margin every cell is empty — a body set down there would stand on the void.
-   */
-  hasGround: (col: number, row: number) => boolean;
+	width: number;
+	height: number;
+	/** `MapSystem.getComponentGrid` — walking regions over static solidity. */
+	componentGrid: Int32Array;
+	/** The clearance test a body must pass, static and dynamic obstacles both. */
+	isBoxClear: (box: AABB) => boolean;
+	/**
+	 * Whether a tile has ground drawn on it. The static grid calls an empty cell open, and past a
+	 * map's grass margin every cell is empty — a body set down there would stand on the void.
+	 */
+	hasGround: (col: number, row: number) => boolean;
 }
 
 export interface LandingSearch {
-  /** [min, max] tiles from the flyer's centre to the spot's. */
-  legTiles: Range;
-  /** Random samples tried before giving up. */
-  attempts: number;
-  /** Aim the samples along this heading (radians, y-down) — absent means any direction. */
-  heading?: number;
-  /** Half-angle (radians) of the cone around `heading`. Ignored without a heading. */
-  coneHalfAngle?: number;
-  /**
-   * Walking region (`componentNear`) every tile under the spot must belong to — the player's,
-   * so a bird never settles somewhere the player could never reach or see it from.
-   * `SOLID_COMPONENT` lifts the rule.
-   */
-  region: number;
-  /** A point the spot's centre must stay clear of — the player, so it doesn't land beside them. */
-  avoid?: { x: number; y: number; radiusPx: number };
-  /**
-   * A flyer that perches *against* something (a bat hanging off a wall, a tree, a crate) rather
-   * than on open ground: each sample is slid up to this many px in each of the four directions
-   * until it is flush against a collider (`flushAgainstSolid`), and a sample with nothing that
-   * close is rejected. Absent means open ground will do.
-   */
-  perchReachPx?: number;
-  /** The slide directions `perchReachPx` may use; absent means all four. See `PerchSlide`. */
-  perchSlides?: readonly PerchSlide[];
-  /** How far the solid it leans on must extend beyond the contact (`perchDepthOk`); absent means any depth. */
-  perchDepthPx?: number;
-  /**
-   * The straight flight from the flyer to the spot must be clear of colliders along its whole
-   * length (`isFlightClear`), for a flyer that is indoors under a ceiling and can't pass over a
-   * wall. Absent means nothing is in the way of something airborne.
-   */
-  flightClear?: boolean;
+	/** [min, max] tiles from the flyer's centre to the spot's. */
+	legTiles: Range;
+	/** Random samples tried before giving up. */
+	attempts: number;
+	/** Aim the samples along this heading (radians, y-down) — absent means any direction. */
+	heading?: number;
+	/** Half-angle (radians) of the cone around `heading`. Ignored without a heading. */
+	coneHalfAngle?: number;
+	/**
+	 * Walking region (`componentNear`) every tile under the spot must belong to — the player's,
+	 * so a bird never settles somewhere the player could never reach or see it from.
+	 * `SOLID_COMPONENT` lifts the rule.
+	 */
+	region: number;
+	/** A point the spot's centre must stay clear of — the player, so it doesn't land beside them. */
+	avoid?: { x: number; y: number; radiusPx: number };
+	/**
+	 * A flyer that perches *against* something (a bat hanging off a wall, a tree, a crate) rather
+	 * than on open ground: each sample is slid up to this many px in each of the four directions
+	 * until it is flush against a collider (`flushAgainstSolid`), and a sample with nothing that
+	 * close is rejected. Absent means open ground will do.
+	 */
+	perchReachPx?: number;
+	/** The slide directions `perchReachPx` may use; absent means all four. See `PerchSlide`. */
+	perchSlides?: readonly PerchSlide[];
+	/** How far the solid it leans on must extend beyond the contact (`perchDepthOk`); absent means any depth. */
+	perchDepthPx?: number;
+	/**
+	 * The straight flight from the flyer to the spot must be clear of colliders along its whole
+	 * length (`isFlightClear`), for a flyer that is indoors under a ceiling and can't pass over a
+	 * wall. Absent means nothing is in the way of something airborne.
+	 */
+	flightClear?: boolean;
 }
 
 /**
@@ -649,33 +797,60 @@ export interface LandingSearch {
  * With `flightClear` the straight line there must be free of colliders too.
  */
 export function pickLandingSpot(
-  field: LandingField,
-  from: { x: number; y: number },
-  body: { hitboxW: number; hitboxH: number },
-  search: LandingSearch,
+	field: LandingField,
+	from: { x: number; y: number },
+	body: { hitboxW: number; hitboxH: number },
+	search: LandingSearch,
 ): { x: number; y: number } | null {
-  const mapW = field.width * TILE_SIZE;
-  const mapH = field.height * TILE_SIZE;
-  for (let attempt = 0; attempt < search.attempts; attempt++) {
-    const angle = search.heading === undefined
-      ? simRandom() * Math.PI * 2
-      : search.heading + (simRandom() * 2 - 1) * (search.coneHalfAngle ?? 0);
-    const dist = randomInRange(search.legTiles) * TILE_SIZE;
-    const cx = from.x + Math.cos(angle) * dist;
-    const cy = from.y + Math.sin(angle) * dist;
-    const sampled: AABB = { x: cx - body.hitboxW / 2, y: cy - body.hitboxH / 2, width: body.hitboxW, height: body.hitboxH };
-    const box = search.perchReachPx === undefined ? sampled : flushAgainstSolid(field, sampled, search.perchReachPx, search.perchSlides, search.perchDepthPx);
-    if (!box) continue;
-    // Off-map positions have no colliders and would read as "clear".
-    if (box.x < 0 || box.y < 0 || box.x + box.width > mapW || box.y + box.height > mapH) continue;
-    if (search.avoid && Math.hypot(box.x + box.width / 2 - search.avoid.x, box.y + box.height / 2 - search.avoid.y)
-        < search.avoid.radiusPx) continue;
-    if (!isGroundedIn(field, box, search.region)) continue;
-    if (!field.isBoxClear(box)) continue;
-    if (search.flightClear && !isFlightClear(field, from, box)) continue;
-    return { x: box.x, y: box.y };
-  }
-  return null;
+	const mapW = field.width * TILE_SIZE;
+	const mapH = field.height * TILE_SIZE;
+	for (let attempt = 0; attempt < search.attempts; attempt++) {
+		const angle =
+			search.heading === undefined
+				? simRandom() * Math.PI * 2
+				: search.heading + (simRandom() * 2 - 1) * (search.coneHalfAngle ?? 0);
+		const dist = randomInRange(search.legTiles) * TILE_SIZE;
+		const cx = from.x + Math.cos(angle) * dist;
+		const cy = from.y + Math.sin(angle) * dist;
+		const sampled: AABB = {
+			x: cx - body.hitboxW / 2,
+			y: cy - body.hitboxH / 2,
+			width: body.hitboxW,
+			height: body.hitboxH,
+		};
+		const box =
+			search.perchReachPx === undefined
+				? sampled
+				: flushAgainstSolid(
+						field,
+						sampled,
+						search.perchReachPx,
+						search.perchSlides,
+						search.perchDepthPx,
+					);
+		if (!box) continue;
+		// Off-map positions have no colliders and would read as "clear".
+		if (
+			box.x < 0 ||
+			box.y < 0 ||
+			box.x + box.width > mapW ||
+			box.y + box.height > mapH
+		)
+			continue;
+		if (
+			search.avoid &&
+			Math.hypot(
+				box.x + box.width / 2 - search.avoid.x,
+				box.y + box.height / 2 - search.avoid.y,
+			) < search.avoid.radiusPx
+		)
+			continue;
+		if (!isGroundedIn(field, box, search.region)) continue;
+		if (!field.isBoxClear(box)) continue;
+		if (search.flightClear && !isFlightClear(field, from, box)) continue;
+		return { x: box.x, y: box.y };
+	}
+	return null;
 }
 
 /** Px between the boxes `isFlightClear` tests along a flight; under the thinnest hitbox, so no wall is stepped over. */
@@ -686,16 +861,26 @@ const FLIGHT_STEP_PX = 3;
  * never overlaps a collider: its box, the size of `to`, is tested every `FLIGHT_STEP_PX` along the way.
  */
 export function isFlightClear(
-  field: Pick<LandingField, 'isBoxClear'>, from: { x: number; y: number }, to: AABB,
+	field: Pick<LandingField, 'isBoxClear'>,
+	from: { x: number; y: number },
+	to: AABB,
 ): boolean {
-  const x0 = from.x - to.width / 2;
-  const y0 = from.y - to.height / 2;
-  const steps = Math.ceil(Math.hypot(to.x - x0, to.y - y0) / FLIGHT_STEP_PX);
-  for (let i = 1; i < steps; i++) {
-    const t = i / steps;
-    if (!field.isBoxClear({ x: x0 + (to.x - x0) * t, y: y0 + (to.y - y0) * t, width: to.width, height: to.height })) return false;
-  }
-  return true;
+	const x0 = from.x - to.width / 2;
+	const y0 = from.y - to.height / 2;
+	const steps = Math.ceil(Math.hypot(to.x - x0, to.y - y0) / FLIGHT_STEP_PX);
+	for (let i = 1; i < steps; i++) {
+		const t = i / steps;
+		if (
+			!field.isBoxClear({
+				x: x0 + (to.x - x0) * t,
+				y: y0 + (to.y - y0) * t,
+				width: to.width,
+				height: to.height,
+			})
+		)
+			return false;
+	}
+	return true;
 }
 
 /**
@@ -704,7 +889,12 @@ export function isFlightClear(
  * south face, sliding down ([0, 1]) its north face.
  */
 export type PerchSlide = readonly [number, number];
-export const ALL_PERCH_SLIDES: readonly PerchSlide[] = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+export const ALL_PERCH_SLIDES: readonly PerchSlide[] = [
+	[0, -1],
+	[1, 0],
+	[0, 1],
+	[-1, 0],
+];
 
 /**
  * `box` slid in a straight line (the `slides` tried in random order) until the next 1 px
@@ -713,31 +903,44 @@ export const ALL_PERCH_SLIDES: readonly PerchSlide[] = [[0, -1], [1, 0], [0, 1],
  * which is `depthPx` deep there (`perchDepthOk`).
  */
 export function flushAgainstSolid(
-  field: Pick<LandingField, 'isBoxClear'>, box: AABB, reachPx: number, slides: readonly PerchSlide[] = ALL_PERCH_SLIDES,
-  depthPx = 0,
+	field: Pick<LandingField, 'isBoxClear'>,
+	box: AABB,
+	reachPx: number,
+	slides: readonly PerchSlide[] = ALL_PERCH_SLIDES,
+	depthPx = 0,
 ): AABB | null {
-  if (!field.isBoxClear(box)) return null;
-  const first = Math.floor(simRandom() * slides.length);
-  for (let i = 0; i < slides.length; i++) {
-    const [dx, dy] = slides[(first + i) % slides.length];
-    for (let d = 1; d <= reachPx; d++) {
-      if (!field.isBoxClear({ ...box, x: box.x + dx * d, y: box.y + dy * d })) {
-        const flush = { ...box, x: box.x + dx * (d - 1), y: box.y + dy * (d - 1) };
-        // Too shallow a ledge to hang off (a sliver at a wall's edge): try the next direction.
-        if (perchDepthOk(field, flush, [dx, dy], depthPx)) return flush;
-        break;
-      }
-    }
-  }
-  return null;
+	if (!field.isBoxClear(box)) return null;
+	const first = Math.floor(simRandom() * slides.length);
+	for (let i = 0; i < slides.length; i++) {
+		const [dx, dy] = slides[(first + i) % slides.length];
+		for (let d = 1; d <= reachPx; d++) {
+			if (!field.isBoxClear({ ...box, x: box.x + dx * d, y: box.y + dy * d })) {
+				const flush = {
+					...box,
+					x: box.x + dx * (d - 1),
+					y: box.y + dy * (d - 1),
+				};
+				// Too shallow a ledge to hang off (a sliver at a wall's edge): try the next direction.
+				if (perchDepthOk(field, flush, [dx, dy], depthPx)) return flush;
+				break;
+			}
+		}
+	}
+	return null;
 }
 
 /** Whether a clear box has a collider 1 px off one of `slides`' sides, `depthPx` deep — still perched against it. */
 export function touchesSolid(
-  field: Pick<LandingField, 'isBoxClear'>, box: AABB, slides: readonly PerchSlide[] = ALL_PERCH_SLIDES, depthPx = 0,
+	field: Pick<LandingField, 'isBoxClear'>,
+	box: AABB,
+	slides: readonly PerchSlide[] = ALL_PERCH_SLIDES,
+	depthPx = 0,
 ): boolean {
-  return slides.some((slide) => !field.isBoxClear({ ...box, x: box.x + slide[0], y: box.y + slide[1] })
-    && perchDepthOk(field, box, slide, depthPx));
+	return slides.some(
+		(slide) =>
+			!field.isBoxClear({ ...box, x: box.x + slide[0], y: box.y + slide[1] }) &&
+			perchDepthOk(field, box, slide, depthPx),
+	);
 }
 
 /**
@@ -746,33 +949,58 @@ export function touchesSolid(
  * the side. A box hanging under a wall must have 8 px of wall above its top, not the wall's last pixel.
  */
 export function perchDepthOk(
-  field: Pick<LandingField, 'isBoxClear'>, box: AABB, slide: PerchSlide, depthPx: number,
+	field: Pick<LandingField, 'isBoxClear'>,
+	box: AABB,
+	slide: PerchSlide,
+	depthPx: number,
 ): boolean {
-  if (depthPx <= 0) return true;
-  const [dx, dy] = slide;
-  for (const t of [0, 0.5, 1]) {
-    for (const d of [1, depthPx]) {
-      const x = dx === 0 ? box.x + t * (box.width - 1) : dx > 0 ? box.x + box.width - 1 + d : box.x - d;
-      const y = dy === 0 ? box.y + t * (box.height - 1) : dy > 0 ? box.y + box.height - 1 + d : box.y - d;
-      if (field.isBoxClear({ x: Math.floor(x), y: Math.floor(y), width: 1, height: 1 })) return false;
-    }
-  }
-  return true;
+	if (depthPx <= 0) return true;
+	const [dx, dy] = slide;
+	for (const t of [0, 0.5, 1]) {
+		for (const d of [1, depthPx]) {
+			const x =
+				dx === 0
+					? box.x + t * (box.width - 1)
+					: dx > 0
+						? box.x + box.width - 1 + d
+						: box.x - d;
+			const y =
+				dy === 0
+					? box.y + t * (box.height - 1)
+					: dy > 0
+						? box.y + box.height - 1 + d
+						: box.y - d;
+			if (
+				field.isBoxClear({
+					x: Math.floor(x),
+					y: Math.floor(y),
+					width: 1,
+					height: 1,
+				})
+			)
+				return false;
+		}
+	}
+	return true;
 }
 
 /** Every tile a box touches has ground and, unless `region` is `SOLID_COMPONENT`, lies in it. */
 function isGroundedIn(field: LandingField, box: AABB, region: number): boolean {
-  const col0 = Math.floor(box.x / TILE_SIZE);
-  const row0 = Math.floor(box.y / TILE_SIZE);
-  const col1 = Math.floor((box.x + box.width - 1) / TILE_SIZE);
-  const row1 = Math.floor((box.y + box.height - 1) / TILE_SIZE);
-  for (let row = row0; row <= row1; row++) {
-    for (let col = col0; col <= col1; col++) {
-      if (!field.hasGround(col, row)) return false;
-      if (region !== SOLID_COMPONENT && componentAt(field.componentGrid, field.width, col, row) !== region) return false;
-    }
-  }
-  return true;
+	const col0 = Math.floor(box.x / TILE_SIZE);
+	const row0 = Math.floor(box.y / TILE_SIZE);
+	const col1 = Math.floor((box.x + box.width - 1) / TILE_SIZE);
+	const row1 = Math.floor((box.y + box.height - 1) / TILE_SIZE);
+	for (let row = row0; row <= row1; row++) {
+		for (let col = col0; col <= col1; col++) {
+			if (!field.hasGround(col, row)) return false;
+			if (
+				region !== SOLID_COMPONENT &&
+				componentAt(field.componentGrid, field.width, col, row) !== region
+			)
+				return false;
+		}
+	}
+	return true;
 }
 
 // ---------------------------------------------------------------------------------------
@@ -785,27 +1013,27 @@ function isGroundedIn(field: LandingField, box: AABB, region: number): boolean {
  * all satisfy it without any of them importing another.
  */
 export interface AiActorAgent extends PathAgent {
-  pathTimer: number;
-  pathStatus: PathStatus;
-  pathBackoff: number;
-  direction: Direction;
-  sprite: Sprite;
-  hitboxOffsetX: number;
-  hitboxOffsetY: number;
-  debugBox: Graphics | null;
-  debugRadius: Graphics | null;
-  alertIcon: Graphics;
-  alertIconTimer: number;
-  alertIconCooldown: number;
-  jitter: HeadingJitter;
-  stuckTimer: number;
-  stuckLastX: number;
-  stuckLastY: number;
-  wanderTargetX: number;
-  wanderTargetY: number;
-  wanderSeed: number;
-  wanderLegSpeedFactor: number;
-  walkSoundTimer: number;
+	pathTimer: number;
+	pathStatus: PathStatus;
+	pathBackoff: number;
+	direction: Direction;
+	sprite: Sprite;
+	hitboxOffsetX: number;
+	hitboxOffsetY: number;
+	debugBox: Graphics | null;
+	debugRadius: Graphics | null;
+	alertIcon: Graphics;
+	alertIconTimer: number;
+	alertIconCooldown: number;
+	jitter: HeadingJitter;
+	stuckTimer: number;
+	stuckLastX: number;
+	stuckLastY: number;
+	wanderTargetX: number;
+	wanderTargetY: number;
+	wanderSeed: number;
+	wanderLegSpeedFactor: number;
+	walkSoundTimer: number;
 }
 
 /**
@@ -814,16 +1042,18 @@ export interface AiActorAgent extends PathAgent {
  *
  * Shared because every AI system had a byte-identical `pickRandomType`.
  */
-export function rollWeighted<T>(entries: ReadonlyArray<{ type: T; weight: number }>): T {
-  let total = 0;
-  for (const entry of entries) total += entry.weight;
-  const r = simRandom() * total;
-  let cumulative = 0;
-  for (const entry of entries) {
-    cumulative += entry.weight;
-    if (r <= cumulative) return entry.type;
-  }
-  return entries[0].type;
+export function rollWeighted<T>(
+	entries: ReadonlyArray<{ type: T; weight: number }>,
+): T {
+	let total = 0;
+	for (const entry of entries) total += entry.weight;
+	const r = simRandom() * total;
+	let cumulative = 0;
+	for (const entry of entries) {
+		cumulative += entry.weight;
+		if (r <= cumulative) return entry.type;
+	}
+	return entries[0].type;
 }
 
 /**
@@ -837,18 +1067,19 @@ export function rollWeighted<T>(entries: ReadonlyArray<{ type: T; weight: number
  * `pitchVariation` is `SoundSystem.playAt`'s: a ± rate jitter so one sample reads as several voices.
  */
 export function tickIntervalSound(
-  timer: number,
-  dt: number,
-  range: Range,
-  sound: string | null,
-  agent: PathAgent,
-  soundSystem: PositionalSoundPlayer,
-  pitchVariation = 0,
+	timer: number,
+	dt: number,
+	range: Range,
+	sound: string | null,
+	agent: PathAgent,
+	soundSystem: PositionalSoundPlayer,
+	pitchVariation = 0,
 ): number {
-  timer -= dt;
-  if (timer > 0) return timer;
-  if (sound) soundSystem.playAt(sound, agent.centerX, agent.centerY, pitchVariation);
-  return randomInRange(range);
+	timer -= dt;
+	if (timer > 0) return timer;
+	if (sound)
+		soundSystem.playAt(sound, agent.centerX, agent.centerY, pitchVariation);
+	return randomInRange(range);
 }
 
 // ---------------------------------------------------------------------------------------
@@ -857,32 +1088,46 @@ export function tickIntervalSound(
 
 /** The things a wander target must be clear of. `CollisionWorld` satisfies it. */
 export interface WanderClearance {
-  readonly chunk: MapChunk | null;
-  isBoxClear(box: AABB, includeDynamic?: boolean): boolean;
-  isSegmentClear(fromX: number, fromY: number, toX: number, toY: number): boolean;
+	readonly chunk: MapChunk | null;
+	isBoxClear(box: AABB, includeDynamic?: boolean): boolean;
+	isSegmentClear(
+		fromX: number,
+		fromY: number,
+		toX: number,
+		toY: number,
+	): boolean;
 }
 
 export interface WanderTargetOptions {
-  /** A body the agent cannot walk through (the player, for the dog): no target in or behind it. */
-  excludeBody?: AABB;
-  /** Keep the target within `radiusPx` of a point — the tamed dog's leash to its owner. */
-  leash?: { x: number; y: number; radiusPx: number };
-  /**
-   * Keep the target's centre on a tile of this mask (`MapSystem.getPlayableMask`, width = the
-   * chunk's) — so a wild actor never picks a leg out through a forest opening.
-   */
-  playable?: Uint8Array;
+	/** A body the agent cannot walk through (the player, for the dog): no target in or behind it. */
+	excludeBody?: AABB;
+	/** Keep the target within `radiusPx` of a point — the tamed dog's leash to its owner. */
+	leash?: { x: number; y: number; radiusPx: number };
+	/**
+	 * Keep the target's centre on a tile of this mask (`MapSystem.getPlayableMask`, width = the
+	 * chunk's) — so a wild actor never picks a leg out through a forest opening.
+	 */
+	playable?: Uint8Array;
 }
 
 /**
  * Whether an agent's box overlaps one of the map's exits (`MapSystem.getExitBoxes`) — the moment a
  * wild actor that strayed into a forest opening has left the map, and its owner removes it.
  */
-export function isLeavingMap(agent: { x: number; y: number; hitboxW: number; hitboxH: number }, exits: readonly AABB[]): boolean {
-  for (const e of exits) {
-    if (agent.x < e.x + e.width && agent.x + agent.hitboxW > e.x && agent.y < e.y + e.height && agent.y + agent.hitboxH > e.y) return true;
-  }
-  return false;
+export function isLeavingMap(
+	agent: { x: number; y: number; hitboxW: number; hitboxH: number },
+	exits: readonly AABB[],
+): boolean {
+	for (const e of exits) {
+		if (
+			agent.x < e.x + e.width &&
+			agent.x + agent.hitboxW > e.x &&
+			agent.y < e.y + e.height &&
+			agent.y + agent.hitboxH > e.y
+		)
+			return true;
+	}
+	return false;
 }
 
 /**
@@ -900,63 +1145,102 @@ export function isLeavingMap(agent: { x: number; y: number; hitboxW: number; hit
  * it respects the caller's body exclusion, leash and playable mask.
  */
 export function pickClearWanderTarget(
-  agent: AiActorAgent,
-  cfg: WanderConfig,
-  world: WanderClearance,
-  opts: WanderTargetOptions = {},
+	agent: AiActorAgent,
+	cfg: WanderConfig,
+	world: WanderClearance,
+	opts: WanderTargetOptions = {},
 ): boolean {
-  resetStallDetector(agent);
-  agent.wanderLegSpeedFactor = rollWithPersonality(cfg.speedFactor, agent.wanderSeed, cfg.personalityWeight);
+	resetStallDetector(agent);
+	agent.wanderLegSpeedFactor = rollWithPersonality(
+		cfg.speedFactor,
+		agent.wanderSeed,
+		cfg.personalityWeight,
+	);
 
-  const chunk = world.chunk;
-  const fromX = agent.centerX;
-  const fromY = agent.centerY;
-  if (chunk) {
-    const mapW = chunk.width * TILE_SIZE;
-    const mapH = chunk.height * TILE_SIZE;
-    for (let attempt = 0; attempt < cfg.targetAttempts; attempt++) {
-      const angle = simRandom() * Math.PI * 2;
-      const dist = rollWithPersonality(cfg.legTiles, agent.wanderSeed, cfg.personalityWeight) * TILE_SIZE;
-      const toX = fromX + Math.cos(angle) * dist;
-      const toY = fromY + Math.sin(angle) * dist;
-      const box: AABB = { x: toX - agent.hitboxW / 2, y: toY - agent.hitboxH / 2, width: agent.hitboxW, height: agent.hitboxH };
-      // Off-map positions have no colliders and would read as "clear".
-      if (box.x < 0 || box.y < 0 || box.x + box.width > mapW || box.y + box.height > mapH) continue;
-      if (opts.leash && Math.hypot(toX - opts.leash.x, toY - opts.leash.y) > opts.leash.radiusPx) continue;
-      if (opts.playable && !opts.playable[Math.floor(toY / TILE_SIZE) * chunk.width + Math.floor(toX / TILE_SIZE)]) continue;
-      if (!world.isBoxClear(box, true)) continue;
-      if (!world.isSegmentClear(fromX, fromY, toX, toY)) continue;
-      if (opts.excludeBody) {
-        if (Physics.intersects(box, opts.excludeBody)) continue;
-        if (Physics.segmentIntersects(fromX, fromY, toX, toY, opts.excludeBody)) continue;
-      }
-      agent.wanderTargetX = box.x;
-      agent.wanderTargetY = box.y;
-      return true;
-    }
-  }
-  agent.wanderTargetX = agent.x;
-  agent.wanderTargetY = agent.y;
-  return false;
+	const chunk = world.chunk;
+	const fromX = agent.centerX;
+	const fromY = agent.centerY;
+	if (chunk) {
+		const mapW = chunk.width * TILE_SIZE;
+		const mapH = chunk.height * TILE_SIZE;
+		for (let attempt = 0; attempt < cfg.targetAttempts; attempt++) {
+			const angle = simRandom() * Math.PI * 2;
+			const dist =
+				rollWithPersonality(
+					cfg.legTiles,
+					agent.wanderSeed,
+					cfg.personalityWeight,
+				) * TILE_SIZE;
+			const toX = fromX + Math.cos(angle) * dist;
+			const toY = fromY + Math.sin(angle) * dist;
+			const box: AABB = {
+				x: toX - agent.hitboxW / 2,
+				y: toY - agent.hitboxH / 2,
+				width: agent.hitboxW,
+				height: agent.hitboxH,
+			};
+			// Off-map positions have no colliders and would read as "clear".
+			if (
+				box.x < 0 ||
+				box.y < 0 ||
+				box.x + box.width > mapW ||
+				box.y + box.height > mapH
+			)
+				continue;
+			if (
+				opts.leash &&
+				Math.hypot(toX - opts.leash.x, toY - opts.leash.y) > opts.leash.radiusPx
+			)
+				continue;
+			if (
+				opts.playable &&
+				!opts.playable[
+					Math.floor(toY / TILE_SIZE) * chunk.width +
+						Math.floor(toX / TILE_SIZE)
+				]
+			)
+				continue;
+			if (!world.isBoxClear(box, true)) continue;
+			if (!world.isSegmentClear(fromX, fromY, toX, toY)) continue;
+			if (opts.excludeBody) {
+				if (Physics.intersects(box, opts.excludeBody)) continue;
+				if (Physics.segmentIntersects(fromX, fromY, toX, toY, opts.excludeBody))
+					continue;
+			}
+			agent.wanderTargetX = box.x;
+			agent.wanderTargetY = box.y;
+			return true;
+		}
+	}
+	agent.wanderTargetX = agent.x;
+	agent.wanderTargetY = agent.y;
+	return false;
 }
 
 /**
  * Seconds to stand before the next leg, biased by disposition (a lazy agent pauses longer), or
  * zero with `cfg.skipPauseChance` so some legs run straight into the next.
  */
-export function rollWanderPause(agent: AiActorAgent, cfg: WanderConfig): number {
-  if (simRandom() < cfg.skipPauseChance) return 0;
-  return rollWithPersonality(cfg.pause, 1 - agent.wanderSeed, cfg.personalityWeight);
+export function rollWanderPause(
+	agent: AiActorAgent,
+	cfg: WanderConfig,
+): number {
+	if (simRandom() < cfg.skipPauseChance) return 0;
+	return rollWithPersonality(
+		cfg.pause,
+		1 - agent.wanderSeed,
+		cfg.personalityWeight,
+	);
 }
 
 /** What one frame of a wander leg did. The owning system decides what each means. */
 export enum WanderLegEvent {
-  /** Stepped toward the target. */
-  MOVING = 'moving',
-  /** Within `arrivalTolerance` of the target — the leg is over. */
-  ARRIVED = 'arrived',
-  /** The step covered less than `blockedFraction` of what it tried — something is in the way. */
-  BLOCKED = 'blocked',
+	/** Stepped toward the target. */
+	MOVING = 'moving',
+	/** Within `arrivalTolerance` of the target — the leg is over. */
+	ARRIVED = 'arrived',
+	/** The step covered less than `blockedFraction` of what it tried — something is in the way. */
+	BLOCKED = 'blocked',
 }
 
 /**
@@ -971,21 +1255,23 @@ export enum WanderLegEvent {
  * rodent ground against a wall until something else moved them. Both now get the dog's rule.
  */
 export function tickWanderLeg(
-  agent: AiActorAgent,
-  dt: number,
-  speedPx: number,
-  cfg: WanderConfig,
-  step: (nx: number, ny: number, speedPx: number) => number,
+	agent: AiActorAgent,
+	dt: number,
+	speedPx: number,
+	cfg: WanderConfig,
+	step: (nx: number, ny: number, speedPx: number) => number,
 ): WanderLegEvent {
-  const dx = agent.wanderTargetX - agent.x;
-  const dy = agent.wanderTargetY - agent.y;
-  const dist = Math.hypot(dx, dy);
-  if (dist < cfg.arrivalTolerance) return WanderLegEvent.ARRIVED;
-  if (dt <= 0 || speedPx <= 0) return WanderLegEvent.MOVING;
+	const dx = agent.wanderTargetX - agent.x;
+	const dy = agent.wanderTargetY - agent.y;
+	const dist = Math.hypot(dx, dy);
+	if (dist < cfg.arrivalTolerance) return WanderLegEvent.ARRIVED;
+	if (dt <= 0 || speedPx <= 0) return WanderLegEvent.MOVING;
 
-  const stepPx = Math.min(speedPx * dt, dist);
-  const moved = step(dx / dist, dy / dist, stepPx / dt);
-  return moved < stepPx * cfg.blockedFraction ? WanderLegEvent.BLOCKED : WanderLegEvent.MOVING;
+	const stepPx = Math.min(speedPx * dt, dist);
+	const moved = step(dx / dist, dy / dist, stepPx / dt);
+	return moved < stepPx * cfg.blockedFraction
+		? WanderLegEvent.BLOCKED
+		: WanderLegEvent.MOVING;
 }
 
 // ---------------------------------------------------------------------------------------
@@ -1002,37 +1288,43 @@ export function tickWanderLeg(
  * caller that needs to re-target on arrival (fleeing) can.
  */
 export function followPath(
-  agent: PathAgent,
-  tolerance: number,
-  fallback: { x: number; y: number },
+	agent: PathAgent,
+	tolerance: number,
+	fallback: { x: number; y: number },
 ): { x: number; y: number; arrived: boolean } {
-  if (!agent.path || agent.path.length === 0) {
-    return { x: fallback.x, y: fallback.y, arrived: false };
-  }
+	if (!agent.path || agent.path.length === 0) {
+		return { x: fallback.x, y: fallback.y, arrived: false };
+	}
 
-  const waypoint = agent.path[0];
-  const targetX = waypoint.col * TILE_SIZE + TILE_SIZE / 2;
-  const targetY = waypoint.row * TILE_SIZE + TILE_SIZE / 2;
+	const waypoint = agent.path[0];
+	const targetX = waypoint.col * TILE_SIZE + TILE_SIZE / 2;
+	const targetY = waypoint.row * TILE_SIZE + TILE_SIZE / 2;
 
-  if (Math.abs(targetX - agent.centerX) < tolerance && Math.abs(targetY - agent.centerY) < tolerance) {
-    agent.path.shift();
-    return { x: targetX, y: targetY, arrived: agent.path.length === 0 };
-  }
-  return { x: targetX, y: targetY, arrived: false };
+	if (
+		Math.abs(targetX - agent.centerX) < tolerance &&
+		Math.abs(targetY - agent.centerY) < tolerance
+	) {
+		agent.path.shift();
+		return { x: targetX, y: targetY, arrived: agent.path.length === 0 };
+	}
+	return { x: targetX, y: targetY, arrived: false };
 }
 
 /** What `repathIfDue` did this frame. */
 export enum RepathResult {
-  /** A search ran and found a route; `agent.path` holds it. */
-  SEARCHED = 'searched',
-  /** Not due — the agent keeps following whatever it already holds. */
-  SKIPPED = 'skipped',
-  /** A search ran and found nothing; the next attempt is `agent.pathBackoff` seconds away. */
-  UNREACHABLE = 'unreachable',
+	/** A search ran and found a route; `agent.path` holds it. */
+	SEARCHED = 'searched',
+	/** Not due — the agent keeps following whatever it already holds. */
+	SKIPPED = 'skipped',
+	/** A search ran and found nothing; the next attempt is `agent.pathBackoff` seconds away. */
+	UNREACHABLE = 'unreachable',
 }
 
 /** The two timings a route search is gated on — the half of `PathingConfig` the gate reads. */
-export type RepathConfig = Pick<PathingConfig, 'pathRecalcInterval' | 'pathUnreachableBackoff'>;
+export type RepathConfig = Pick<
+	PathingConfig,
+	'pathRecalcInterval' | 'pathUnreachableBackoff'
+>;
 
 /**
  * Ticks the repath clock and runs `search` only when a search is actually due:
@@ -1052,31 +1344,36 @@ export type RepathConfig = Pick<PathingConfig, 'pathRecalcInterval' | 'pathUnrea
  * for it on the frames nothing runs.
  */
 export function repathIfDue(
-  agent: AiActorAgent,
-  dt: number,
-  cfg: RepathConfig,
-  search: () => PathStep[] | null,
+	agent: AiActorAgent,
+	dt: number,
+	cfg: RepathConfig,
+	search: () => PathStep[] | null,
 ): RepathResult {
-  agent.pathTimer += dt;
-  const wait = agent.pathStatus === PathStatus.UNREACHABLE ? agent.pathBackoff : cfg.pathRecalcInterval;
-  const scheduled = agent.pathTimer >= wait;
-  if (agent.pathStatus !== PathStatus.NONE && !scheduled) return RepathResult.SKIPPED;
-  if (scheduled) agent.pathTimer = 0;
+	agent.pathTimer += dt;
+	const wait =
+		agent.pathStatus === PathStatus.UNREACHABLE
+			? agent.pathBackoff
+			: cfg.pathRecalcInterval;
+	const scheduled = agent.pathTimer >= wait;
+	if (agent.pathStatus !== PathStatus.NONE && !scheduled)
+		return RepathResult.SKIPPED;
+	if (scheduled) agent.pathTimer = 0;
 
-  const path = search();
-  if (path === null) {
-    const [first, cap] = cfg.pathUnreachableBackoff;
-    agent.path = null;
-    agent.pathStatus = PathStatus.UNREACHABLE;
-    agent.pathBackoff = agent.pathBackoff === 0 ? first : Math.min(agent.pathBackoff * 2, cap);
-    // The back-off counts from the failure, whatever phase the clock was at.
-    agent.pathTimer = 0;
-    return RepathResult.UNREACHABLE;
-  }
-  agent.path = path;
-  agent.pathStatus = PathStatus.FOUND;
-  agent.pathBackoff = 0;
-  return RepathResult.SEARCHED;
+	const path = search();
+	if (path === null) {
+		const [first, cap] = cfg.pathUnreachableBackoff;
+		agent.path = null;
+		agent.pathStatus = PathStatus.UNREACHABLE;
+		agent.pathBackoff =
+			agent.pathBackoff === 0 ? first : Math.min(agent.pathBackoff * 2, cap);
+		// The back-off counts from the failure, whatever phase the clock was at.
+		agent.pathTimer = 0;
+		return RepathResult.UNREACHABLE;
+	}
+	agent.path = path;
+	agent.pathStatus = PathStatus.FOUND;
+	agent.pathBackoff = 0;
+	return RepathResult.SEARCHED;
 }
 
 /**
@@ -1085,10 +1382,10 @@ export function repathIfDue(
  * phase instead, which is what a chase entry does so a group doesn't repath in step.
  */
 export function resetPathState(agent: AiActorAgent, seedInterval = 0) {
-  agent.path = null;
-  agent.pathStatus = PathStatus.NONE;
-  agent.pathBackoff = 0;
-  if (seedInterval > 0) agent.pathTimer = simRandom() * seedInterval;
+	agent.path = null;
+	agent.pathStatus = PathStatus.NONE;
+	agent.pathBackoff = 0;
+	if (seedInterval > 0) agent.pathTimer = simRandom() * seedInterval;
 }
 
 /**
@@ -1101,11 +1398,16 @@ export function resetPathState(agent: AiActorAgent, seedInterval = 0) {
  * Only a route it *holds* is dropped. A stall with no route is the UNREACHABLE case already on
  * its back-off, and resetting that would retry the flooding search on every stall window.
  */
-export function stallRepath(agent: AiActorAgent, dt: number, cfg: PathingConfig): boolean {
-  if (!hasStalled(agent, dt, cfg.stuckTimeout, cfg.stuckMinTravel)) return false;
-  if (agent.pathStatus !== PathStatus.FOUND) return false;
-  resetPathState(agent);
-  return true;
+export function stallRepath(
+	agent: AiActorAgent,
+	dt: number,
+	cfg: PathingConfig,
+): boolean {
+	if (!hasStalled(agent, dt, cfg.stuckTimeout, cfg.stuckMinTravel))
+		return false;
+	if (agent.pathStatus !== PathStatus.FOUND) return false;
+	resetPathState(agent);
+	return true;
 }
 
 /**
@@ -1118,8 +1420,13 @@ export function stallRepath(agent: AiActorAgent, dt: number, cfg: PathingConfig)
  * between the two radii is the hysteresis that stops that; a one-frame excursion past the
  * detection radius no longer costs anything.
  */
-export function withinHysteresis(dist: number, radius: number, loseFactor: number, engaged: boolean): boolean {
-  return dist <= (engaged ? radius * loseFactor : radius);
+export function withinHysteresis(
+	dist: number,
+	radius: number,
+	loseFactor: number,
+	engaged: boolean,
+): boolean {
+	return dist <= (engaged ? radius * loseFactor : radius);
 }
 
 // ---------------------------------------------------------------------------------------
@@ -1128,14 +1435,14 @@ export function withinHysteresis(dist: number, radius: number, loseFactor: numbe
 
 /** What one frame of fleeing did. The owning system decides when fleeing starts and ends. */
 export enum FleeEvent {
-  /** No escape route is held and none is due to be searched for yet — standing. */
-  BOXED_IN = 'boxed_in',
-  /** Stepped along the route. */
-  MOVING = 'moving',
-  /** Reached the escape tile; the next tick searches for a fresh one. */
-  ARRIVED = 'arrived',
-  /** Stopped making progress; the route was dropped and the next tick searches afresh. */
-  STALLED = 'stalled',
+	/** No escape route is held and none is due to be searched for yet — standing. */
+	BOXED_IN = 'boxed_in',
+	/** Stepped along the route. */
+	MOVING = 'moving',
+	/** Reached the escape tile; the next tick searches for a fresh one. */
+	ARRIVED = 'arrived',
+	/** Stopped making progress; the route was dropped and the next tick searches afresh. */
+	STALLED = 'stalled',
 }
 
 /**
@@ -1150,36 +1457,51 @@ export enum FleeEvent {
  * enemy re-picked every frame while its first pick kept failing, the other two on an interval.
  */
 export function tickFleeRoute(
-  agent: AiActorAgent,
-  dt: number,
-  speedPx: number,
-  cfg: FleeConfig,
-  pathing: PathingConfig,
-  search: () => PathStep[] | null,
-  step: (nx: number, ny: number, speedPx: number) => void,
+	agent: AiActorAgent,
+	dt: number,
+	speedPx: number,
+	cfg: FleeConfig,
+	pathing: PathingConfig,
+	search: () => PathStep[] | null,
+	step: (nx: number, ny: number, speedPx: number) => void,
 ): FleeEvent {
-  if (!agent.path || agent.path.length === 0) {
-    // A route walked to its end is finished, not unreachable: search again at once.
-    if (agent.pathStatus === PathStatus.FOUND) resetPathState(agent);
-    const result = repathIfDue(agent, dt, pathing, search);
-    if (result !== RepathResult.SEARCHED || !agent.path || agent.path.length === 0) return FleeEvent.BOXED_IN;
-    resetStallDetector(agent);
-  }
+	if (!agent.path || agent.path.length === 0) {
+		// A route walked to its end is finished, not unreachable: search again at once.
+		if (agent.pathStatus === PathStatus.FOUND) resetPathState(agent);
+		const result = repathIfDue(agent, dt, pathing, search);
+		if (
+			result !== RepathResult.SEARCHED ||
+			!agent.path ||
+			agent.path.length === 0
+		)
+			return FleeEvent.BOXED_IN;
+		resetStallDetector(agent);
+	}
 
-  const waypoint = followPath(agent, pathing.waypointArrivalTolerance, { x: agent.centerX, y: agent.centerY });
-  if (waypoint.arrived) return FleeEvent.ARRIVED;
+	const waypoint = followPath(agent, pathing.waypointArrivalTolerance, {
+		x: agent.centerX,
+		y: agent.centerY,
+	});
+	if (waypoint.arrived) return FleeEvent.ARRIVED;
 
-  const dx = waypoint.x - agent.centerX;
-  const dy = waypoint.y - agent.centerY;
-  const len = Math.hypot(dx, dy) || 1;
-  const { nx, ny } = jitterHeading(dx / len, dy / len, dt, cfg.jitterInterval, cfg.jitterMaxAngle, agent.jitter);
-  step(nx, ny, speedPx);
+	const dx = waypoint.x - agent.centerX;
+	const dy = waypoint.y - agent.centerY;
+	const len = Math.hypot(dx, dy) || 1;
+	const { nx, ny } = jitterHeading(
+		dx / len,
+		dy / len,
+		dt,
+		cfg.jitterInterval,
+		cfg.jitterMaxAngle,
+		agent.jitter,
+	);
+	step(nx, ny, speedPx);
 
-  if (hasStalled(agent, dt, cfg.stuckTimeout, cfg.stuckMinTravel)) {
-    resetPathState(agent);
-    return FleeEvent.STALLED;
-  }
-  return FleeEvent.MOVING;
+	if (hasStalled(agent, dt, cfg.stuckTimeout, cfg.stuckMinTravel)) {
+		resetPathState(agent);
+		return FleeEvent.STALLED;
+	}
+	return FleeEvent.MOVING;
 }
 
 // ---------------------------------------------------------------------------------------
@@ -1196,21 +1518,21 @@ export function tickFleeRoute(
  * deflection behind for the next chase.
  */
 export function jitterHeading(
-  nx: number,
-  ny: number,
-  dt: number,
-  interval: number,
-  maxAngle: number,
-  state: HeadingJitter,
+	nx: number,
+	ny: number,
+	dt: number,
+	interval: number,
+	maxAngle: number,
+	state: HeadingJitter,
 ): { nx: number; ny: number } {
-  state.timer += dt;
-  if (state.timer >= interval) {
-    state.timer = 0;
-    state.angle = (simRandom() - 0.5) * 2 * maxAngle;
-  }
-  const cos = Math.cos(state.angle);
-  const sin = Math.sin(state.angle);
-  return { nx: nx * cos - ny * sin, ny: nx * sin + ny * cos };
+	state.timer += dt;
+	if (state.timer >= interval) {
+		state.timer = 0;
+		state.angle = (simRandom() - 0.5) * 2 * maxAngle;
+	}
+	const cos = Math.cos(state.angle);
+	const sin = Math.sin(state.angle);
+	return { nx: nx * cos - ny * sin, ny: nx * sin + ny * cos };
 }
 
 /**
@@ -1223,26 +1545,29 @@ export function jitterHeading(
  * out. Resets its own baseline, so the caller only has to react to `true`.
  */
 export function hasStalled(
-  agent: AiActorAgent,
-  dt: number,
-  timeout: number,
-  minTravel: number,
+	agent: AiActorAgent,
+	dt: number,
+	timeout: number,
+	minTravel: number,
 ): boolean {
-  agent.stuckTimer += dt;
-  if (agent.stuckTimer < timeout) return false;
+	agent.stuckTimer += dt;
+	if (agent.stuckTimer < timeout) return false;
 
-  const travelled = Math.hypot(agent.x - agent.stuckLastX, agent.y - agent.stuckLastY);
-  agent.stuckTimer = 0;
-  agent.stuckLastX = agent.x;
-  agent.stuckLastY = agent.y;
-  return travelled < minTravel;
+	const travelled = Math.hypot(
+		agent.x - agent.stuckLastX,
+		agent.y - agent.stuckLastY,
+	);
+	agent.stuckTimer = 0;
+	agent.stuckLastX = agent.x;
+	agent.stuckLastY = agent.y;
+	return travelled < minTravel;
 }
 
 /** Re-baselines the stall detector. Call when starting a fresh leg. */
 export function resetStallDetector(agent: AiActorAgent) {
-  agent.stuckTimer = 0;
-  agent.stuckLastX = agent.x;
-  agent.stuckLastY = agent.y;
+	agent.stuckTimer = 0;
+	agent.stuckLastX = agent.x;
+	agent.stuckLastY = agent.y;
 }
 
 // ---------------------------------------------------------------------------------------
@@ -1254,9 +1579,9 @@ export function resetStallDetector(agent: AiActorAgent) {
  * re-firing every time an agent re-engages after a wander leg.
  */
 export function triggerAlertIcon(agent: AiActorAgent) {
-  if (agent.alertIconCooldown > 0) return;
-  agent.alertIconTimer = ALERT_ICON_VISIBLE_DURATION;
-  agent.alertIconCooldown = ALERT_ICON_COOLDOWN;
+	if (agent.alertIconCooldown > 0) return;
+	agent.alertIconTimer = ALERT_ICON_VISIBLE_DURATION;
+	agent.alertIconCooldown = ALERT_ICON_COOLDOWN;
 }
 
 /**
@@ -1264,15 +1589,25 @@ export function triggerAlertIcon(agent: AiActorAgent) {
  * the hitbox: the enemy passes its health bar's height so the two never overlap, the dog a
  * flat gap since it has no bar.
  */
-export function tickAlertIcon(agent: AiActorAgent, dt: number, clearance: number) {
-  if (agent.alertIconCooldown > 0) agent.alertIconCooldown -= dt;
-  if (agent.alertIconTimer > 0) {
-    agent.alertIconTimer -= dt;
-    positionAlertIcon(agent.alertIcon, agent.x, agent.y, agent.hitboxW, clearance);
-    agent.alertIcon.visible = true;
-  } else {
-    agent.alertIcon.visible = false;
-  }
+export function tickAlertIcon(
+	agent: AiActorAgent,
+	dt: number,
+	clearance: number,
+) {
+	if (agent.alertIconCooldown > 0) agent.alertIconCooldown -= dt;
+	if (agent.alertIconTimer > 0) {
+		agent.alertIconTimer -= dt;
+		positionAlertIcon(
+			agent.alertIcon,
+			agent.x,
+			agent.y,
+			agent.hitboxW,
+			clearance,
+		);
+		agent.alertIcon.visible = true;
+	} else {
+		agent.alertIcon.visible = false;
+	}
 }
 
 /**
@@ -1284,17 +1619,21 @@ export function tickAlertIcon(agent: AiActorAgent, dt: number, clearance: number
  * cadence, used to scale a run animation to actual ground speed.
  */
 export function playDirectionalAnimation(
-  animationSystem: AnimationSystem,
-  agent: AiActorAgent & { id: string },
-  setPrefix: string,
-  animation: string,
-  dt: number,
-  frameDuration?: number,
+	animationSystem: AnimationSystem,
+	agent: AiActorAgent & { id: string },
+	setPrefix: string,
+	animation: string,
+	dt: number,
+	frameDuration?: number,
 ) {
-  animationSystem.play(agent.id, `${animation}_${animationRow(agent.direction)}`, `${setPrefix}${animation}`);
-  const tex = animationSystem.update(agent.id, dt, frameDuration);
-  if (tex) agent.sprite.texture = tex;
-  applyDirectionalMirror(agent.sprite, agent.direction);
+	animationSystem.play(
+		agent.id,
+		`${animation}_${animationRow(agent.direction)}`,
+		`${setPrefix}${animation}`,
+	);
+	const tex = animationSystem.update(agent.id, dt, frameDuration);
+	if (tex) agent.sprite.texture = tex;
+	applyDirectionalMirror(agent.sprite, agent.direction);
 }
 
 /**
@@ -1302,18 +1641,18 @@ export function playDirectionalAnimation(
  * A null `sound` is the "this type is silent" case, not an error.
  */
 export function tickWalkSound(
-  agent: AiActorAgent,
-  dt: number,
-  sound: string | null,
-  interval: number,
-  soundSystem: PositionalSoundPlayer,
+	agent: AiActorAgent,
+	dt: number,
+	sound: string | null,
+	interval: number,
+	soundSystem: PositionalSoundPlayer,
 ) {
-  if (!sound) return;
-  agent.walkSoundTimer += dt;
-  if (agent.walkSoundTimer >= interval) {
-    agent.walkSoundTimer = 0;
-    soundSystem.playAt(sound, agent.centerX, agent.centerY);
-  }
+	if (!sound) return;
+	agent.walkSoundTimer += dt;
+	if (agent.walkSoundTimer >= interval) {
+		agent.walkSoundTimer = 0;
+		soundSystem.playAt(sound, agent.centerX, agent.centerY);
+	}
 }
 
 /**
@@ -1324,14 +1663,19 @@ export function tickWalkSound(
  * view — a strict test makes enemies visibly "wake up" at the screen edge.
  */
 export function isNearCamera(
-  agent: PathAgent,
-  camera: { viewportWidth: number; isVisible: (x: number, y: number, w: number, h: number) => boolean },
+	agent: PathAgent,
+	camera: {
+		viewportWidth: number;
+		isVisible: (x: number, y: number, w: number, h: number) => boolean;
+	},
 ): boolean {
-  const margin = camera.viewportWidth;
-  return camera.isVisible(
-    agent.x - margin, agent.y - margin,
-    agent.hitboxW + margin * 2, agent.hitboxH + margin * 2,
-  );
+	const margin = camera.viewportWidth;
+	return camera.isVisible(
+		agent.x - margin,
+		agent.y - margin,
+		agent.hitboxW + margin * 2,
+		agent.hitboxH + margin * 2,
+	);
 }
 
 // ---------------------------------------------------------------------------------------
@@ -1340,9 +1684,9 @@ export function isNearCamera(
 
 /** One labelled debug circle: a radius in tiles plus how to stroke it. */
 export interface DebugRadiusSpec {
-  radiusTiles: number;
-  color: number;
-  alpha: number;
+	radiusTiles: number;
+	color: number;
+	alpha: number;
 }
 
 /**
@@ -1354,30 +1698,34 @@ export interface DebugRadiusSpec {
  * in teardown. `destroyAgentDisplay` is the other half.
  */
 export function createDebugOverlays(
-  agent: AiActorAgent,
-  worldContainer: Container,
-  hitboxColor: number,
-  radii: ReadonlyArray<DebugRadiusSpec>,
+	agent: AiActorAgent,
+	worldContainer: Container,
+	hitboxColor: number,
+	radii: ReadonlyArray<DebugRadiusSpec>,
 ) {
-  const radius = new Graphics();
-  for (const spec of radii) {
-    radius.circle(agent.hitboxW / 2, agent.hitboxH / 2, spec.radiusTiles * TILE_SIZE);
-    radius.stroke({ color: spec.color, width: 0.5, alpha: spec.alpha });
-  }
-  radius.x = agent.x;
-  radius.y = agent.y;
-  worldContainer.addChild(radius);
-  debugRuntime.register(radius);
-  agent.debugRadius = radius;
+	const radius = new Graphics();
+	for (const spec of radii) {
+		radius.circle(
+			agent.hitboxW / 2,
+			agent.hitboxH / 2,
+			spec.radiusTiles * TILE_SIZE,
+		);
+		radius.stroke({ color: spec.color, width: 0.5, alpha: spec.alpha });
+	}
+	radius.x = agent.x;
+	radius.y = agent.y;
+	worldContainer.addChild(radius);
+	debugRuntime.register(radius);
+	agent.debugRadius = radius;
 
-  const box = new Graphics();
-  box.rect(0, 0, agent.hitboxW, agent.hitboxH);
-  box.stroke({ color: hitboxColor, width: 0.5 });
-  box.x = agent.x;
-  box.y = agent.y;
-  worldContainer.addChild(box);
-  debugRuntime.register(box);
-  agent.debugBox = box;
+	const box = new Graphics();
+	box.rect(0, 0, agent.hitboxW, agent.hitboxH);
+	box.stroke({ color: hitboxColor, width: 0.5 });
+	box.x = agent.x;
+	box.y = agent.y;
+	worldContainer.addChild(box);
+	debugRuntime.register(box);
+	agent.debugBox = box;
 }
 
 /**
@@ -1390,22 +1738,22 @@ export function createDebugOverlays(
  * `extras` covers display objects only some agent types have (the enemy's health bar).
  */
 export function destroyAgentDisplay(
-  agent: AiActorAgent & { id: string },
-  worldContainer: Container,
-  animationSystem: AnimationSystem,
-  extras: ReadonlyArray<Container | null> = [],
+	agent: AiActorAgent & { id: string },
+	worldContainer: Container,
+	animationSystem: AnimationSystem,
+	extras: ReadonlyArray<Container | null> = [],
 ) {
-  // From its own parent, not from `worldContainer`: the enemy's sprite lives in the
-  // depth-sorted entity layer while the rest of its display objects don't.
-  agent.sprite.removeFromParent();
-  for (const g of [agent.debugBox, agent.debugRadius]) {
-    if (!g) continue;
-    worldContainer.removeChild(g);
-    debugRuntime.deregister(g);
-  }
-  // From its own parent too: the dog's "!" is depth-sorted in the entity layer, an enemy's isn't.
-  agent.alertIcon.removeFromParent();
-  // From their own parents, like the sprite: the enemy's bar and name sit in the entity layer.
-  for (const g of extras) g?.removeFromParent();
-  animationSystem.reset(agent.id);
+	// From its own parent, not from `worldContainer`: the enemy's sprite lives in the
+	// depth-sorted entity layer while the rest of its display objects don't.
+	agent.sprite.removeFromParent();
+	for (const g of [agent.debugBox, agent.debugRadius]) {
+		if (!g) continue;
+		worldContainer.removeChild(g);
+		debugRuntime.deregister(g);
+	}
+	// From its own parent too: the dog's "!" is depth-sorted in the entity layer, an enemy's isn't.
+	agent.alertIcon.removeFromParent();
+	// From their own parents, like the sprite: the enemy's bar and name sit in the entity layer.
+	for (const g of extras) g?.removeFromParent();
+	animationSystem.reset(agent.id);
 }

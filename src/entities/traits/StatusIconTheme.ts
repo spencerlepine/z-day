@@ -12,11 +12,11 @@
 
 /** A debuff's cell: the fill only. Every affliction shares one danger-red border, set in CSS. */
 export interface StatusIconFill {
-  /** Behind the icon, and the level that drains as a buff runs out. */
-  fill: string;
+	/** Behind the icon, and the level that drains as a buff runs out. */
+	fill: string;
 }
 
 /** A buff's cell: its own border color, around its fill. */
 export interface StatusIconTheme extends StatusIconFill {
-  border: string;
+	border: string;
 }

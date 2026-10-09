@@ -15,13 +15,17 @@
  * shared danger-red border, and a flash as each ends. One component, two opposite meanings, so a
  * power-up and an affliction can never drift into looking like unrelated features.
  */
-import { BUFF_DEFS, buffRemaining, type BuffRecord } from '../../entities/traits/Buffs';
 import {
-  DEBUFF_DEFS,
-  DEBUFF_FLASH_THRESHOLD,
-  DebuffType,
-  debuffRemaining,
-  type DebuffRecord,
+	BUFF_DEFS,
+	buffRemaining,
+	type BuffRecord,
+} from '../../entities/traits/Buffs';
+import {
+	DEBUFF_DEFS,
+	DEBUFF_FLASH_THRESHOLD,
+	DebuffType,
+	debuffRemaining,
+	type DebuffRecord,
 } from '../../entities/traits/Debuffs';
 import { spriteIconHtml } from '../../systems/render/SpriteAtlas';
 
@@ -36,20 +40,21 @@ const BODY_CLASS = 'ui-buff__body';
  * dividing by zero.
  */
 function remainingPercent(record: BuffRecord): string {
-  const remaining = record.duration > 0
-    ? Math.max(0, Math.min(1, buffRemaining(record) / record.duration))
-    : 0;
-  return `${remaining * 100}%`;
+	const remaining =
+		record.duration > 0
+			? Math.max(0, Math.min(1, buffRemaining(record) / record.duration))
+			: 0;
+	return `${remaining * 100}%`;
 }
 
 /** The fill + icon inside a cell's body, for one sprite frame. */
 function bodyContentHtml(sprite: string): string {
-  return `<div class="ui-buff__fill"></div>${spriteIconHtml(sprite, ICON_CLASS)}`;
+	return `<div class="ui-buff__fill"></div>${spriteIconHtml(sprite, ICON_CLASS)}`;
 }
 
 /** An empty buff cell, for `syncBuffCell` to fill — the cells outlive any particular buff. */
 export function buffCellHtml(): string {
-  return `<div class="ui-buff"><div class="${BODY_CLASS}"></div></div>`;
+	return `<div class="ui-buff"><div class="${BODY_CLASS}"></div></div>`;
 }
 
 /**
@@ -60,15 +65,17 @@ export function buffCellHtml(): string {
  * churn.
  */
 export function syncBuffCell(cell: HTMLElement, record: BuffRecord) {
-  const def = BUFF_DEFS[record.type];
-  if (cell.dataset.buff !== record.type) {
-    cell.dataset.buff = record.type;
-    cell.title = def.name;
-    cell.style.setProperty('--buff-border', def.theme.border);
-    cell.style.setProperty('--buff-fill', def.theme.fill);
-    (cell.firstElementChild as HTMLElement).innerHTML = bodyContentHtml(def.sprite);
-  }
-  cell.style.setProperty('--remaining', remainingPercent(record));
+	const def = BUFF_DEFS[record.type];
+	if (cell.dataset.buff !== record.type) {
+		cell.dataset.buff = record.type;
+		cell.title = def.name;
+		cell.style.setProperty('--buff-border', def.theme.border);
+		cell.style.setProperty('--buff-fill', def.theme.fill);
+		(cell.firstElementChild as HTMLElement).innerHTML = bodyContentHtml(
+			def.sprite,
+		);
+	}
+	cell.style.setProperty('--remaining', remainingPercent(record));
 }
 
 /** `DebuffType`'s declaration order — the stable order affliction rows are drawn in. */
@@ -82,8 +89,12 @@ const DEBUFF_ORDER: readonly DebuffType[] = Object.values(DebuffType);
  * and bleed trading places as their clocks crossed — two icons swapping every second. Sorted by
  * type, each one holds its place for as long as it lasts. Freshly allocated.
  */
-export function sortDebuffsForDisplay(records: readonly DebuffRecord[]): DebuffRecord[] {
-  return [...records].sort((a, b) => DEBUFF_ORDER.indexOf(a.type) - DEBUFF_ORDER.indexOf(b.type));
+export function sortDebuffsForDisplay(
+	records: readonly DebuffRecord[],
+): DebuffRecord[] {
+	return [...records].sort(
+		(a, b) => DEBUFF_ORDER.indexOf(a.type) - DEBUFF_ORDER.indexOf(b.type),
+	);
 }
 
 /**
@@ -91,7 +102,7 @@ export function sortDebuffsForDisplay(records: readonly DebuffRecord[]): DebuffR
  * border in place of a per-type one — for `syncDebuffCell` to fill and flash.
  */
 export function debuffCellHtml(): string {
-  return `<div class="ui-buff ui-buff--debuff"><div class="${BODY_CLASS}"></div></div>`;
+	return `<div class="ui-buff ui-buff--debuff"><div class="${BODY_CLASS}"></div></div>`;
 }
 
 /**
@@ -99,12 +110,17 @@ export function debuffCellHtml(): string {
  * timer to drain, so the only per-frame work is toggling the flash as the affliction runs out.
  */
 export function syncDebuffCell(cell: HTMLElement, record: DebuffRecord) {
-  const def = DEBUFF_DEFS[record.type];
-  if (cell.dataset.debuff !== record.type) {
-    cell.dataset.debuff = record.type;
-    cell.title = def.name;
-    cell.style.setProperty('--buff-fill', def.theme.fill);
-    (cell.firstElementChild as HTMLElement).innerHTML = bodyContentHtml(def.sprite);
-  }
-  cell.classList.toggle('ui-buff--flash', debuffRemaining(record) <= DEBUFF_FLASH_THRESHOLD);
+	const def = DEBUFF_DEFS[record.type];
+	if (cell.dataset.debuff !== record.type) {
+		cell.dataset.debuff = record.type;
+		cell.title = def.name;
+		cell.style.setProperty('--buff-fill', def.theme.fill);
+		(cell.firstElementChild as HTMLElement).innerHTML = bodyContentHtml(
+			def.sprite,
+		);
+	}
+	cell.classList.toggle(
+		'ui-buff--flash',
+		debuffRemaining(record) <= DEBUFF_FLASH_THRESHOLD,
+	);
 }

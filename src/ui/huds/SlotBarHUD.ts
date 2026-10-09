@@ -24,67 +24,72 @@ import type { PlacingSystem } from '../../systems/gameplay/PlacingSystem';
 import { consumeInventoryItem } from '../../systems/gameplay/ItemConsumption';
 import { ItemSystem } from '../../systems/gameplay/ItemSystem';
 import { SoundSystem } from '../../systems/audio/SoundSystem';
-import { consumeGhostHtml, consumeGhostVersion, injectConsumeGhostStyles, spawnConsumeGhost } from '../components/ConsumeGhost';
+import {
+	consumeGhostHtml,
+	consumeGhostVersion,
+	injectConsumeGhostStyles,
+	spawnConsumeGhost,
+} from '../components/ConsumeGhost';
 import { injectItemGridStyles } from '../components/ItemGrid';
 import {
-  equippedSlotCount,
-  injectSlotCellStyles,
-  OFFHAND_SILHOUETTE_SRC,
-  OFFHAND_SLOT_INDEX,
-  SLOT_GAP_U,
-  type SlotBarMenuHost,
-  type SlotBarMenuState,
-  slotIconHtml,
-  slotKeyHtml,
-  slotQtyHtml,
-  slotRarityHtml,
-  slotSilhouetteHtml,
+	equippedSlotCount,
+	injectSlotCellStyles,
+	OFFHAND_SILHOUETTE_SRC,
+	OFFHAND_SLOT_INDEX,
+	SLOT_GAP_U,
+	type SlotBarMenuHost,
+	type SlotBarMenuState,
+	slotIconHtml,
+	slotKeyHtml,
+	slotQtyHtml,
+	slotRarityHtml,
+	slotSilhouetteHtml,
 } from '../components/SlotCell';
 import { cornerMarksHtml, UI_THEME, uiPx } from '../styles/SharedStyles';
 import { UILayer } from '../Layers';
 import { safeAreaRoot } from '../SafeArea';
 
 export class SlotBarHUD implements SlotBarMenuHost {
-  private container: HTMLDivElement;
-  private row: HTMLDivElement;
-  private slots: HTMLDivElement[] = [];
-  private input: Input;
-  private soundSystem: SoundSystem;
-  private itemSystem: ItemSystem | null = null;
-  private dogSystem: DogSystem | null = null;
-  private placingSystem: PlacingSystem | null = null;
-  private mountedWeaponSystem: MountedWeaponSystem | null = null;
-  /** `setVisible`'s verdict; the bar also steps aside while mounted (see `update`). */
-  private visible = true;
-  private hiddenByMount = false;
-  private lastRenderKey = '';
-  /**
-   * What each slot's count badge said last render, keyed by slot index, so the *direction* of
-   * a change is known. `lastRenderKey` only reports that something changed, not what — and
-   * only a rise gets the pop.
-   *
-   * The itemId is stored alongside the count because a slot swapping to a different item is
-   * not a quantity change: equipping 30 rounds over a stack of 2 bandages would otherwise
-   * pop as though something had been picked up. Absent means "nothing to compare against",
-   * which is what keeps the first render after boot or a save load silent.
-   */
-  private lastSlotCounts = new Map<number, { itemId: string; count: number }>();
-  /**
-   * Set while the inventory menu is driving this bar; see `setMenuState`. `update()` clears it the
-   * moment gameplay owns the bar again, so the menu never has to hand it back.
-   */
-  private menuState: SlotBarMenuState | null = null;
+	private container: HTMLDivElement;
+	private row: HTMLDivElement;
+	private slots: HTMLDivElement[] = [];
+	private input: Input;
+	private soundSystem: SoundSystem;
+	private itemSystem: ItemSystem | null = null;
+	private dogSystem: DogSystem | null = null;
+	private placingSystem: PlacingSystem | null = null;
+	private mountedWeaponSystem: MountedWeaponSystem | null = null;
+	/** `setVisible`'s verdict; the bar also steps aside while mounted (see `update`). */
+	private visible = true;
+	private hiddenByMount = false;
+	private lastRenderKey = '';
+	/**
+	 * What each slot's count badge said last render, keyed by slot index, so the *direction* of
+	 * a change is known. `lastRenderKey` only reports that something changed, not what — and
+	 * only a rise gets the pop.
+	 *
+	 * The itemId is stored alongside the count because a slot swapping to a different item is
+	 * not a quantity change: equipping 30 rounds over a stack of 2 bandages would otherwise
+	 * pop as though something had been picked up. Absent means "nothing to compare against",
+	 * which is what keeps the first render after boot or a save load silent.
+	 */
+	private lastSlotCounts = new Map<number, { itemId: string; count: number }>();
+	/**
+	 * Set while the inventory menu is driving this bar; see `setMenuState`. `update()` clears it the
+	 * moment gameplay owns the bar again, so the menu never has to hand it back.
+	 */
+	private menuState: SlotBarMenuState | null = null;
 
-  constructor(input: Input, soundSystem: SoundSystem) {
-    this.input = input;
-    this.soundSystem = soundSystem;
-    injectSlotCellStyles();
-    // The menu's dim treatment is the grid's — see setMenuState.
-    injectItemGridStyles();
-    injectConsumeGhostStyles();
-    this.container = document.createElement('div');
-    this.container.id = 'hud-slot-bar';
-    this.container.innerHTML = `
+	constructor(input: Input, soundSystem: SoundSystem) {
+		this.input = input;
+		this.soundSystem = soundSystem;
+		injectSlotCellStyles();
+		// The menu's dim treatment is the grid's — see setMenuState.
+		injectItemGridStyles();
+		injectConsumeGhostStyles();
+		this.container = document.createElement('div');
+		this.container.id = 'hud-slot-bar';
+		this.container.innerHTML = `
       <style>
         /*
          * No backing panel: the slots float over the world, each carrying its own ring. Flush
@@ -130,250 +135,299 @@ export class SlotBarHUD implements SlotBarMenuHost {
       </style>
     `;
 
-    this.row = document.createElement('div');
-    this.row.className = 'hud-slot-row';
-    this.container.appendChild(this.row);
+		this.row = document.createElement('div');
+		this.row.className = 'hud-slot-row';
+		this.container.appendChild(this.row);
 
-    // The weapon slots, then the off-hand cell at OFFHAND_SLOT_INDEX.
-    for (let i = 0; i <= OFFHAND_SLOT_INDEX; i++) {
-      const slot = document.createElement('div');
-      slot.className = 'slot-cell';
-      this.row.appendChild(slot);
-      this.slots.push(slot);
-    }
+		// The weapon slots, then the off-hand cell at OFFHAND_SLOT_INDEX.
+		for (let i = 0; i <= OFFHAND_SLOT_INDEX; i++) {
+			const slot = document.createElement('div');
+			slot.className = 'slot-cell';
+			this.row.appendChild(slot);
+			this.slots.push(slot);
+		}
 
-    safeAreaRoot().appendChild(this.container);
+		safeAreaRoot().appendChild(this.container);
 
-    this.render();
-    // Hidden until `index.ts` finishes booting and calls setVisible(true). The bar is built
-    // mid-boot and its z-index outranks #loading-screen's, so a visible default paints the
-    // HUD over the loading overlay.
-    this.setVisible(false);
-  }
+		this.render();
+		// Hidden until `index.ts` finishes booting and calls setVisible(true). The bar is built
+		// mid-boot and its z-index outranks #loading-screen's, so a visible default paints the
+		// HUD over the loading overlay.
+		this.setVisible(false);
+	}
 
-  setItemSystem(sys: ItemSystem) { this.itemSystem = sys; }
+	setItemSystem(sys: ItemSystem) {
+		this.itemSystem = sys;
+	}
 
-  setDogSystem(sys: DogSystem) { this.dogSystem = sys; }
+	setDogSystem(sys: DogSystem) {
+		this.dogSystem = sys;
+	}
 
-  setPlacingSystem(sys: PlacingSystem) { this.placingSystem = sys; }
+	setPlacingSystem(sys: PlacingSystem) {
+		this.placingSystem = sys;
+	}
 
-  setMountedWeaponSystem(sys: MountedWeaponSystem) { this.mountedWeaponSystem = sys; }
+	setMountedWeaponSystem(sys: MountedWeaponSystem) {
+		this.mountedWeaponSystem = sys;
+	}
 
-  /** Handles slot cycling and the consume action, then re-renders if anything changed. */
-  update() {
-    // On a gun the slots can't be used or scrolled, so the bar steps aside like the key hints do.
-    const mounted = this.mountedWeaponSystem?.isMounted() ?? false;
-    if (mounted !== this.hiddenByMount) {
-      this.hiddenByMount = mounted;
-      this.applyDisplay();
-    }
+	/** Handles slot cycling and the consume action, then re-renders if anything changed. */
+	update() {
+		// On a gun the slots can't be used or scrolled, so the bar steps aside like the key hints do.
+		const mounted = this.mountedWeaponSystem?.isMounted() ?? false;
+		if (mounted !== this.hiddenByMount) {
+			this.hiddenByMount = mounted;
+			this.applyDisplay();
+		}
 
-    if (this.input.getMode() !== InputMode.GAMEPLAY) return;
-    // Gameplay owns the bar again — any cursor state the inventory menu borrowed is stale.
-    this.menuState = null;
+		if (this.input.getMode() !== InputMode.GAMEPLAY) return;
+		// Gameplay owns the bar again — any cursor state the inventory menu borrowed is stale.
+		this.menuState = null;
 
-    if (this.input.justPressed(Action.SLOT_LEFT)) {
-      gameStore.getState().cycleActiveSlot(-1);
-      if (debugRuntime.overlayEnabled) this.logActiveSlot();
-    }
-    if (this.input.justPressed(Action.SLOT_RIGHT)) {
-      gameStore.getState().cycleActiveSlot(1);
-      if (debugRuntime.overlayEnabled) this.logActiveSlot();
-    }
+		if (this.input.justPressed(Action.SLOT_LEFT)) {
+			gameStore.getState().cycleActiveSlot(-1);
+			if (debugRuntime.overlayEnabled) this.logActiveSlot();
+		}
+		if (this.input.justPressed(Action.SLOT_RIGHT)) {
+			gameStore.getState().cycleActiveSlot(1);
+			if (debugRuntime.overlayEnabled) this.logActiveSlot();
+		}
 
-    // Loot takes priority over eating: a press with items underfoot picks them up, and a
-    // hold that's sweeping up a pile never spills into consuming the active slot. Unlike
-    // interactables, consuming needs a genuine new press — silently eating food the moment
-    // the ground runs dry would waste a scarce item.
-    const lootHasPriority = this.itemSystem?.didPickupThisFrame
-      || this.itemSystem?.pickupHoldActive
-      || this.itemSystem?.hasLootInRange();
+		// Loot takes priority over eating: a press with items underfoot picks them up, and a
+		// hold that's sweeping up a pile never spills into consuming the active slot. Unlike
+		// interactables, consuming needs a genuine new press — silently eating food the moment
+		// the ground runs dry would waste a scarce item.
+		const lootHasPriority =
+			this.itemSystem?.didPickupThisFrame ||
+			this.itemSystem?.pickupHoldActive ||
+			this.itemSystem?.hasLootInRange();
 
-    // Taming outranks eating: a bone is both consumable and the taming item, so without
-    // this a press next to a dog would eat the bone instead of befriending the dog. The
-    // dog system owns the press when it takes it (it also warns when no bone is held).
-    const tamed = !lootHasPriority && this.dogSystem?.tryTameNearbyDog();
+		// Taming outranks eating: a bone is both consumable and the taming item, so without
+		// this a press next to a dog would eat the bone instead of befriending the dog. The
+		// dog system owns the press when it takes it (it also warns when no bone is held).
+		const tamed = !lootHasPriority && this.dogSystem?.tryTameNearbyDog();
 
-    // A mounted gun in reach outranks building and eating: the press climbs on. Dismounting is
-    // the gun's own (this chain doesn't run in MOUNTED mode — see the guard above).
-    const mounting = !lootHasPriority && !tamed && this.mountedWeaponSystem?.tryMount();
+		// A mounted gun in reach outranks building and eating: the press climbs on. Dismounting is
+		// the gun's own (this chain doesn't run in MOUNTED mode — see the guard above).
+		const mounting =
+			!lootHasPriority && !tamed && this.mountedWeaponSystem?.tryMount();
 
-    // Build mode outranks eating: a press with a placeable held opens placement instead,
-    // and while it's open the placing system owns the press entirely (it reads its own
-    // keys) so W can't also consume the held item.
-    const building = !lootHasPriority && !tamed && !mounting && this.placingSystem?.tryEnterBuildMode();
+		// Build mode outranks eating: a press with a placeable held opens placement instead,
+		// and while it's open the placing system owns the press entirely (it reads its own
+		// keys) so W can't also consume the held item.
+		const building =
+			!lootHasPriority &&
+			!tamed &&
+			!mounting &&
+			this.placingSystem?.tryEnterBuildMode();
 
-    // Just after a pickup the held slot is probably the item that was grabbed; a press then is
-    // most likely another pickup attempt, so eating waits out a short grace window.
-    const inPickupGrace = this.itemSystem?.inConsumeGrace;
+		// Just after a pickup the held slot is probably the item that was grabbed; a press then is
+		// most likely another pickup attempt, so eating waits out a short grace window.
+		const inPickupGrace = this.itemSystem?.inConsumeGrace;
 
-    if (this.input.justPressed(Action.CONSUME) && !lootHasPriority && !tamed && !mounting && !building && !inPickupGrace) {
-      this.tryConsume();
-    }
+		if (
+			this.input.justPressed(Action.CONSUME) &&
+			!lootHasPriority &&
+			!tamed &&
+			!mounting &&
+			!building &&
+			!inPickupGrace
+		) {
+			this.tryConsume();
+		}
 
-    this.render();
-  }
+		this.render();
+	}
 
-  /** Play-test debug log for the gameplay-mode active slot (Q/E scroll). */
-  private logActiveSlot() {
-    const state = gameStore.getState();
-    const itemId = state.equippedSlots[state.activeSlotIndex] ?? 'empty';
-    console.log(`[DEBUG] active slot: ${state.activeSlotIndex} item:${itemId}`);
-  }
+	/** Play-test debug log for the gameplay-mode active slot (Q/E scroll). */
+	private logActiveSlot() {
+		const state = gameStore.getState();
+		const itemId = state.equippedSlots[state.activeSlotIndex] ?? 'empty';
+		console.log(`[DEBUG] active slot: ${state.activeSlotIndex} item:${itemId}`);
+	}
 
-  /**
-   * Consumes the item in the active slot, and clears the slot once the last one is used up.
-   *
-   * *What* consuming does — heal, power-up buff, and whatever comes next — belongs to
-   * `consumeInventoryItem`, shared with the inventory menu's consume press. This method only
-   * picks the item and tidies the slot afterwards.
-   */
-  private tryConsume() {
-    const state = gameStore.getState();
-    const itemId = state.equippedSlots[state.activeSlotIndex];
-    if (!itemId) return;
+	/**
+	 * Consumes the item in the active slot, and clears the slot once the last one is used up.
+	 *
+	 * *What* consuming does — heal, power-up buff, and whatever comes next — belongs to
+	 * `consumeInventoryItem`, shared with the inventory menu's consume press. This method only
+	 * picks the item and tidies the slot afterwards.
+	 */
+	private tryConsume() {
+		const state = gameStore.getState();
+		const itemId = state.equippedSlots[state.activeSlotIndex];
+		if (!itemId) return;
 
-    if (!consumeInventoryItem(itemId, this.soundSystem)) return;
-    spawnConsumeGhost(`bar:${state.activeSlotIndex}`, itemId);
+		if (!consumeInventoryItem(itemId, this.soundSystem)) return;
+		spawnConsumeGhost(`bar:${state.activeSlotIndex}`, itemId);
 
-    if (!gameStore.getState().inventory.some((s) => s?.itemId === itemId)) {
-      const slots = [...gameStore.getState().equippedSlots];
-      for (let i = 0; i < slots.length; i++) {
-        if (slots[i] === itemId) slots[i] = null;
-      }
-      gameStore.setState({ equippedSlots: slots });
-    }
-  }
+		if (!gameStore.getState().inventory.some((s) => s?.itemId === itemId)) {
+			const slots = [...gameStore.getState().equippedSlots];
+			for (let i = 0; i < slots.length; i++) {
+				if (slots[i] === itemId) slots[i] = null;
+			}
+			gameStore.setState({ equippedSlots: slots });
+		}
+	}
 
-  /**
-   * Lets the inventory menu borrow this bar for its own weapon-row cursor, so there is one slot
-   * bar on screen whichever side is driving it, rather than a second copy inside the menu. Called
-   * once per frame while the menu is open; `update()` hands the bar back the moment gameplay
-   * resumes, so nothing here has to be told when the menu closes.
-   */
-  setMenuState(state: SlotBarMenuState) {
-    this.menuState = state;
-    this.render();
-  }
+	/**
+	 * Lets the inventory menu borrow this bar for its own weapon-row cursor, so there is one slot
+	 * bar on screen whichever side is driving it, rather than a second copy inside the menu. Called
+	 * once per frame while the menu is open; `update()` hands the bar back the moment gameplay
+	 * resumes, so nothing here has to be told when the menu closes.
+	 */
+	setMenuState(state: SlotBarMenuState) {
+		this.menuState = state;
+		this.render();
+	}
 
-  /** The DOM element behind slot `index`, so the inventory menu can anchor its tooltip to it. */
-  getSlotElement(index: number): HTMLElement | null {
-    return this.slots[index] ?? null;
-  }
+	/** The DOM element behind slot `index`, so the inventory menu can anchor its tooltip to it. */
+	getSlotElement(index: number): HTMLElement | null {
+		return this.slots[index] ?? null;
+	}
 
-  /**
-   * Redraws the slot bar. Guarded by a key built from the rendered state, since this
-   * runs every frame and rebuilding the DOM needlessly is wasteful.
-   */
-  private render() {
-    const state = gameStore.getState();
-    const { equippedSlots, activeSlotIndex, inventory } = state;
-    const menu = this.menuState;
+	/**
+	 * Redraws the slot bar. Guarded by a key built from the rendered state, since this
+	 * runs every frame and rebuilding the DOM needlessly is wasteful.
+	 */
+	private render() {
+		const state = gameStore.getState();
+		const { equippedSlots, activeSlotIndex, inventory } = state;
+		const menu = this.menuState;
 
-    const menuKey = menu ? `${menu.highlightIndex}|${menu.isDestination}|${menu.dimmed}|${menu.holdRingHtml}` : '-';
-    const key = activeSlotIndex + '|' + equippedSlots.join(',') + '|' + state.equippedOffhand + '|' + inventory.map(s => s ? s.itemId + s.quantity : "-").join(',') + '|' + menuKey + '|' + consumeGhostVersion();
-    if (key === this.lastRenderKey) return;
-    this.lastRenderKey = key;
+		const menuKey = menu
+			? `${menu.highlightIndex}|${menu.isDestination}|${menu.dimmed}|${menu.holdRingHtml}`
+			: '-';
+		const key =
+			activeSlotIndex +
+			'|' +
+			equippedSlots.join(',') +
+			'|' +
+			state.equippedOffhand +
+			'|' +
+			inventory.map((s) => (s ? s.itemId + s.quantity : '-')).join(',') +
+			'|' +
+			menuKey +
+			'|' +
+			consumeGhostVersion();
+		if (key === this.lastRenderKey) return;
+		this.lastRenderKey = key;
 
-    for (let i = 0; i < WEAPON_SLOT_COUNT; i++) {
-      const slot = this.slots[i];
-      const itemId = equippedSlots[i];
-      const isHighlighted = this.applyCellClass(slot, i, i === activeSlotIndex);
+		for (let i = 0; i < WEAPON_SLOT_COUNT; i++) {
+			const slot = this.slots[i];
+			const itemId = equippedSlots[i];
+			const isHighlighted = this.applyCellClass(slot, i, i === activeSlotIndex);
 
-      const keySpan = slotKeyHtml(i + 1);
-      // The ghost rides with the ring: both are overlays every branch below has to keep.
-      const ringHtml = (isHighlighted ? (menu?.holdRingHtml ?? '') : '') + this.destinationMarksHtml(isHighlighted)
-        + consumeGhostHtml(`bar:${i}`);
+			const keySpan = slotKeyHtml(i + 1);
+			// The ghost rides with the ring: both are overlays every branch below has to keep.
+			const ringHtml =
+				(isHighlighted ? (menu?.holdRingHtml ?? '') : '') +
+				this.destinationMarksHtml(isHighlighted) +
+				consumeGhostHtml(`bar:${i}`);
 
-      if (!itemId) {
-        slot.innerHTML = keySpan + ringHtml;
-        this.lastSlotCounts.delete(i);
-        continue;
-      }
+			if (!itemId) {
+				slot.innerHTML = keySpan + ringHtml;
+				this.lastSlotCounts.delete(i);
+				continue;
+			}
 
-      const def = ITEM_REGISTRY[itemId];
-      const invSlot = inventory.find((s) => s?.itemId === itemId);
+			const def = ITEM_REGISTRY[itemId];
+			const invSlot = inventory.find((s) => s?.itemId === itemId);
 
-      if (!def || !invSlot) {
-        slot.innerHTML = keySpan + ringHtml;
-        this.lastSlotCounts.delete(i);
-        continue;
-      }
+			if (!def || !invSlot) {
+				slot.innerHTML = keySpan + ringHtml;
+				this.lastSlotCounts.delete(i);
+				continue;
+			}
 
-      let html = keySpan;
-      html += slotIconHtml(def) + slotRarityHtml(def);
-      const count = equippedSlotCount(state, itemId);
-      if (count !== null) {
-        html += this.qtyBadgeHtml(i, itemId, count);
-      } else {
-        this.lastSlotCounts.delete(i);
-      }
-      html += ringHtml;
-      slot.innerHTML = html;
-    }
+			let html = keySpan;
+			html += slotIconHtml(def) + slotRarityHtml(def);
+			const count = equippedSlotCount(state, itemId);
+			if (count !== null) {
+				html += this.qtyBadgeHtml(i, itemId, count);
+			} else {
+				this.lastSlotCounts.delete(i);
+			}
+			html += ringHtml;
+			slot.innerHTML = html;
+		}
 
-    this.renderOffhand(state);
-  }
+		this.renderOffhand(state);
+	}
 
-  /**
-   * The off-hand cell: the worn item's icon, or the off-hand silhouette when it is empty. It has no
-   * key number and is never the active slot, so in gameplay it is never lit.
-   */
-  private renderOffhand(state: ReturnType<typeof gameStore.getState>) {
-    const slot = this.slots[OFFHAND_SLOT_INDEX];
-    const isHighlighted = this.applyCellClass(slot, OFFHAND_SLOT_INDEX, false);
-    const ringHtml = (isHighlighted ? (this.menuState?.holdRingHtml ?? '') : '') + this.destinationMarksHtml(isHighlighted)
-      + consumeGhostHtml(`bar:${OFFHAND_SLOT_INDEX}`);
-    const itemId = state.equippedOffhand;
-    const def = itemId && state.hasItem(itemId) ? ITEM_REGISTRY[itemId] : undefined;
-    slot.innerHTML = (def ? slotIconHtml(def) + slotRarityHtml(def) : slotSilhouetteHtml(OFFHAND_SILHOUETTE_SRC)) + ringHtml;
-  }
+	/**
+	 * The off-hand cell: the worn item's icon, or the off-hand silhouette when it is empty. It has no
+	 * key number and is never the active slot, so in gameplay it is never lit.
+	 */
+	private renderOffhand(state: ReturnType<typeof gameStore.getState>) {
+		const slot = this.slots[OFFHAND_SLOT_INDEX];
+		const isHighlighted = this.applyCellClass(slot, OFFHAND_SLOT_INDEX, false);
+		const ringHtml =
+			(isHighlighted ? (this.menuState?.holdRingHtml ?? '') : '') +
+			this.destinationMarksHtml(isHighlighted) +
+			consumeGhostHtml(`bar:${OFFHAND_SLOT_INDEX}`);
+		const itemId = state.equippedOffhand;
+		const def =
+			itemId && state.hasItem(itemId) ? ITEM_REGISTRY[itemId] : undefined;
+		slot.innerHTML =
+			(def
+				? slotIconHtml(def) + slotRarityHtml(def)
+				: slotSilhouetteHtml(OFFHAND_SILHOUETTE_SRC)) + ringHtml;
+	}
 
-  /** The cursor brackets on a pending equip's destination slot. */
-  private destinationMarksHtml(isHighlighted: boolean): string {
-    return isHighlighted && this.menuState?.isDestination ? cornerMarksHtml() : '';
-  }
+	/** The cursor brackets on a pending equip's destination slot. */
+	private destinationMarksHtml(isHighlighted: boolean): string {
+		return isHighlighted && this.menuState?.isDestination
+			? cornerMarksHtml()
+			: '';
+	}
 
-  /**
-   * Sets cell `index`'s classes and returns whether it is lit. The menu's cursor replaces the live
-   * active slot as what gets lit, and only while it is actually on this bar — see SlotBarMenuState.
-   */
-  private applyCellClass(slot: HTMLDivElement, index: number, isActive: boolean): boolean {
-    const menu = this.menuState;
-    const isHighlighted = menu ? menu.highlightIndex === index : isActive;
-    const classes = ['slot-cell'];
-    if (isHighlighted) classes.push('slot-cell--lit');
-    if (isHighlighted && menu?.isDestination) classes.push('destination');
-    if (menu?.dimmed && !isHighlighted) classes.push('dimmed');
-    slot.className = classes.join(' ');
-    return isHighlighted;
-  }
+	/**
+	 * Sets cell `index`'s classes and returns whether it is lit. The menu's cursor replaces the live
+	 * active slot as what gets lit, and only while it is actually on this bar — see SlotBarMenuState.
+	 */
+	private applyCellClass(
+		slot: HTMLDivElement,
+		index: number,
+		isActive: boolean,
+	): boolean {
+		const menu = this.menuState;
+		const isHighlighted = menu ? menu.highlightIndex === index : isActive;
+		const classes = ['slot-cell'];
+		if (isHighlighted) classes.push('slot-cell--lit');
+		if (isHighlighted && menu?.isDestination) classes.push('destination');
+		if (menu?.dimmed && !isHighlighted) classes.push('dimmed');
+		slot.className = classes.join(' ');
+		return isHighlighted;
+	}
 
-  /**
-   * The count badge for slot `index`, popping when the count has risen since the last render.
-   *
-   * Only a rise on a slot that already held *this same item* pops. A slot changing item, a
-   * count falling, and the very first render each pass silently — the effect is there to
-   * confirm a pickup landed, and firing it on an equip or a reload would spend its meaning.
-   */
-  private qtyBadgeHtml(index: number, itemId: string, count: number): string {
-    const previous = this.lastSlotCounts.get(index);
-    const increased = previous?.itemId === itemId && count > previous.count;
-    this.lastSlotCounts.set(index, { itemId, count });
-    return slotQtyHtml(count, increased ? 'qty-bump' : '');
-  }
+	/**
+	 * The count badge for slot `index`, popping when the count has risen since the last render.
+	 *
+	 * Only a rise on a slot that already held *this same item* pops. A slot changing item, a
+	 * count falling, and the very first render each pass silently — the effect is there to
+	 * confirm a pickup landed, and firing it on an equip or a reload would spend its meaning.
+	 */
+	private qtyBadgeHtml(index: number, itemId: string, count: number): string {
+		const previous = this.lastSlotCounts.get(index);
+		const increased = previous?.itemId === itemId && count > previous.count;
+		this.lastSlotCounts.set(index, { itemId, count });
+		return slotQtyHtml(count, increased ? 'qty-bump' : '');
+	}
 
-  setVisible(visible: boolean) {
-    this.visible = visible;
-    this.applyDisplay();
-  }
+	setVisible(visible: boolean) {
+		this.visible = visible;
+		this.applyDisplay();
+	}
 
-  /** Lifts the bar over a menu's backdrop while it borrows this bar — see InventoryOverlay. */
-  setLifted(lifted: boolean) {
-    this.container.classList.toggle('hud-slot-bar--lifted', lifted);
-  }
+	/** Lifts the bar over a menu's backdrop while it borrows this bar — see InventoryOverlay. */
+	setLifted(lifted: boolean) {
+		this.container.classList.toggle('hud-slot-bar--lifted', lifted);
+	}
 
-  private applyDisplay() {
-    this.container.style.display = this.visible && !this.hiddenByMount ? 'block' : 'none';
-  }
+	private applyDisplay() {
+		this.container.style.display =
+			this.visible && !this.hiddenByMount ? 'block' : 'none';
+	}
 }

@@ -31,12 +31,24 @@
  * **A prompt is also delayed and a warning is not** — see `PROMPT_DELAY_MS`. Both fade and
  * rise into place on appearing (`APPEAR_DURATION`); nothing animates on the way out.
  */
-import { Assets, Container, NineSliceSprite, Sprite, Texture, TilingSprite } from 'pixi.js';
+import {
+	Assets,
+	Container,
+	NineSliceSprite,
+	Sprite,
+	Texture,
+	TilingSprite,
+} from 'pixi.js';
 import { Action, getKeyForAction } from '../../components/Input';
 import { PLAYER_STATS } from '../../entities/actors/PlayerConfig';
 import { gameStore } from '../../state/gameStore';
 import { TILE_SIZE } from '../../constants';
-import { createWorldText, uiSizedWorldText, WorldTextSize, worldTextStyle } from '../../ui/styles/GameText';
+import {
+	createWorldText,
+	uiSizedWorldText,
+	WorldTextSize,
+	worldTextStyle,
+} from '../../ui/styles/GameText';
 import { UI_THEME } from '../../ui/styles/SharedStyles';
 import { resolveAssetPath } from '../../utils/assetPath';
 import { viewport } from '../render/ViewportSystem';
@@ -50,14 +62,14 @@ export type AnchorProvider = () => { x: number; y: number };
 
 /** A prompt: a key press that would succeed right now, and what it does. */
 export interface TooltipPrompt {
-  /** `null` renders the label alone, with no `(K)` prefix. An empty label renders the key cap alone. */
-  action: Action | null;
-  label: string;
-  anchor: AnchorProvider;
-  /** Claims its key for the key-hint grid but draws no bubble — loot, which highlights instead. */
-  silent?: boolean;
-  /** Stays up during combat, when proximity prompts are otherwise hidden (`_alwaysOverrideTooltip`). */
-  showInCombat?: boolean;
+	/** `null` renders the label alone, with no `(K)` prefix. An empty label renders the key cap alone. */
+	action: Action | null;
+	label: string;
+	anchor: AnchorProvider;
+	/** Claims its key for the key-hint grid but draws no bubble — loot, which highlights instead. */
+	silent?: boolean;
+	/** Stays up during combat, when proximity prompts are otherwise hidden (`_alwaysOverrideTooltip`). */
+	showInCombat?: boolean;
 }
 
 /** Milliseconds a warning stays up before the underlying prompt returns. */
@@ -107,27 +119,33 @@ const KEYCAP_GAP = 3;
  * sideways. Its size is a placeholder: each bubble clones it at `uiSizedWorldText().fontSize`.
  */
 const TOOLTIP_TEXT_STYLE = worldTextStyle({
-  size: WorldTextSize.SMALL,
-  fill: UI_THEME.text,
-  outline: false,
+	size: WorldTextSize.SMALL,
+	fill: UI_THEME.text,
+	outline: false,
 });
-TOOLTIP_TEXT_STYLE.dropShadow = { color: UI_THEME.bgBlack, alpha: 1, blur: 0, angle: Math.PI / 4, distance: Math.SQRT2 };
+TOOLTIP_TEXT_STYLE.dropShadow = {
+	color: UI_THEME.bgBlack,
+	alpha: 1,
+	blur: 0,
+	angle: Math.PI / 4,
+	distance: Math.SQRT2,
+};
 
 /** The key cap's letter: the menu keycap's, with no drop — the cap is its own depth. */
 const KEYCAP_TEXT_STYLE = worldTextStyle({
-  size: WorldTextSize.SMALL,
-  fill: UI_THEME.textAccentLight,
-  outline: false,
+	size: WorldTextSize.SMALL,
+	fill: UI_THEME.textAccentLight,
+	outline: false,
 });
 
 /** The bubble's textures, once loaded. */
 interface BubbleTextures {
-  bubble: Texture;
-  bubbleWarn: Texture;
-  tail: Texture;
-  tailWarn: Texture;
-  keycap: Texture;
-  grime: Texture;
+	bubble: Texture;
+	bubbleWarn: Texture;
+	tail: Texture;
+	tailWarn: Texture;
+	keycap: Texture;
+	grime: Texture;
 }
 
 /** Seconds of a warning's lifetime spent fading out at the end. */
@@ -163,15 +181,19 @@ const APPEAR_RISE = 3;
  * is not gated by it.
  */
 const REDUCED_MOTION =
-  typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
+	typeof window !== 'undefined' &&
+	window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
 
 /** World pixels a tooltip sinks into the top of its target, so it reads as attached rather than floating above. */
 export const TOOLTIP_TOP_INSET = 6;
 
 /** Top-centre of the player's sprite, sunk slightly — the anchor for warnings and player-side prompts. */
 export function playerHeadAnchor(): { x: number; y: number } {
-  const { x, y } = gameStore.getState().playerPosition;
-  return { x: x + PLAYER_STATS.hitboxW / 2, y: y - PLAYER_STATS.hitboxOffsetY + TOOLTIP_TOP_INSET };
+	const { x, y } = gameStore.getState().playerPosition;
+	return {
+		x: x + PLAYER_STATS.hitboxW / 2,
+		y: y - PLAYER_STATS.hitboxOffsetY + TOOLTIP_TOP_INSET,
+	};
 }
 
 /**
@@ -181,281 +203,351 @@ export function playerHeadAnchor(): { x: number; y: number } {
  */
 const TILE_OBJECT_ANCHOR_DEPTH = 0.4;
 
-export function tileObjectAnchor(tileX: number, tileY: number, tileHeight = 1): { x: number; y: number } {
-  return {
-    x: tileX * TILE_SIZE + TILE_SIZE / 2,
-    y: (tileY - (tileHeight - 1) + tileHeight * TILE_OBJECT_ANCHOR_DEPTH) * TILE_SIZE,
-  };
+export function tileObjectAnchor(
+	tileX: number,
+	tileY: number,
+	tileHeight = 1,
+): { x: number; y: number } {
+	return {
+		x: tileX * TILE_SIZE + TILE_SIZE / 2,
+		y:
+			(tileY - (tileHeight - 1) + tileHeight * TILE_OBJECT_ANCHOR_DEPTH) *
+			TILE_SIZE,
+	};
 }
 
 interface ActiveTooltip {
-  /** The composed `(K) label` — what the rebuild diff compares, so a rebind relabels the bubble. */
-  text: string;
-  label: string;
-  /** The key the prompt asks for, drawn as a cap; `null` for a bare label or a warning. */
-  key: string | null;
-  warning: boolean;
-  anchor: AnchorProvider;
+	/** The composed `(K) label` — what the rebuild diff compares, so a rebind relabels the bubble. */
+	text: string;
+	label: string;
+	/** The key the prompt asks for, drawn as a cap; `null` for a bare label or a warning. */
+	key: string | null;
+	warning: boolean;
+	anchor: AnchorProvider;
 }
 
 export class WorldTooltipSystem {
-  private layer: Container | null = null;
-  /** Null until loaded — nothing is drawn before then, and the next frame retries. */
-  private textures: BubbleTextures | null = null;
-  private combatStateProvider: (() => boolean) | null = null;
-  private bubble: Container | null = null;
-  /** Text currently rasterized into `bubble`, for the rebuild diff. */
-  private renderedText: string | null = null;
-  /** The `uiSizedWorldText()` the bubble was rasterized for — a UI-scale step rebuilds it. */
-  private renderedPixel = 0;
-  private renderedFontSize = 0;
-  private prompt: TooltipPrompt | null = null;
-  private warning: ActiveTooltip | null = null;
-  private warningLifetime = 0;
-  /** The prompt text the delay timer is counting for, so a changed prompt re-arms it. */
-  private pendingPromptText: string | null = null;
-  private promptDelay = 0;
-  /** Seconds since the visible bubble was built — drives the appear fade and rise. */
-  private appearElapsed = 0;
+	private layer: Container | null = null;
+	/** Null until loaded — nothing is drawn before then, and the next frame retries. */
+	private textures: BubbleTextures | null = null;
+	private combatStateProvider: (() => boolean) | null = null;
+	private bubble: Container | null = null;
+	/** Text currently rasterized into `bubble`, for the rebuild diff. */
+	private renderedText: string | null = null;
+	/** The `uiSizedWorldText()` the bubble was rasterized for — a UI-scale step rebuilds it. */
+	private renderedPixel = 0;
+	private renderedFontSize = 0;
+	private prompt: TooltipPrompt | null = null;
+	private warning: ActiveTooltip | null = null;
+	private warningLifetime = 0;
+	/** The prompt text the delay timer is counting for, so a changed prompt re-arms it. */
+	private pendingPromptText: string | null = null;
+	private promptDelay = 0;
+	/** Seconds since the visible bubble was built — drives the appear fade and rise. */
+	private appearElapsed = 0;
 
-  /** Called once at boot with the camera-transformed tooltip layer. */
-  init(layer: Container) {
-    this.layer = layer;
-    const load = (src: string) =>
-      Assets.load<Texture>(resolveAssetPath(src)).then((texture) => {
-        texture.source.scaleMode = 'nearest';
-        return texture;
-      });
-    void Promise.all([BUBBLE_SRC, BUBBLE_WARN_SRC, TAIL_SRC, TAIL_WARN_SRC, KEYCAP_SRC, GRIME_SRC].map(load))
-      .then(([bubble, bubbleWarn, tail, tailWarn, keycap, grime]) => {
-        this.textures = { bubble, bubbleWarn, tail, tailWarn, keycap, grime };
-      });
-  }
+	/** Called once at boot with the camera-transformed tooltip layer. */
+	init(layer: Container) {
+		this.layer = layer;
+		const load = (src: string) =>
+			Assets.load<Texture>(resolveAssetPath(src)).then((texture) => {
+				texture.source.scaleMode = 'nearest';
+				return texture;
+			});
+		void Promise.all(
+			[
+				BUBBLE_SRC,
+				BUBBLE_WARN_SRC,
+				TAIL_SRC,
+				TAIL_WARN_SRC,
+				KEYCAP_SRC,
+				GRIME_SRC,
+			].map(load),
+		).then(([bubble, bubbleWarn, tail, tailWarn, keycap, grime]) => {
+			this.textures = { bubble, bubbleWarn, tail, tailWarn, keycap, grime };
+		});
+	}
 
-  /** Wires the gameplay combat state without importing the enemy system. */
-  setCombatStateProvider(provider: () => boolean) {
-    this.combatStateProvider = provider;
-  }
+	/** Wires the gameplay combat state without importing the enemy system. */
+	setCombatStateProvider(provider: () => boolean) {
+		this.combatStateProvider = provider;
+	}
 
-  /**
-   * Records the prompt to show while nothing more urgent is up. Idempotent: passing an
-   * equal hint changes nothing, because the Pixi objects are only rebuilt in `update()`
-   * and only when the composed text differs from what is already drawn.
-   */
-  setPrompt(prompt: TooltipPrompt | null) {
-    this.prompt = prompt;
-  }
+	/**
+	 * Records the prompt to show while nothing more urgent is up. Idempotent: passing an
+	 * equal hint changes nothing, because the Pixi objects are only rebuilt in `update()`
+	 * and only when the composed text differs from what is already drawn.
+	 */
+	setPrompt(prompt: TooltipPrompt | null) {
+		this.prompt = prompt;
+	}
 
-  /** Shows a self-expiring warning, pre-empting the prompt for its lifetime. */
-  showWarning(message: string, anchor: AnchorProvider = playerHeadAnchor) {
-    this.warning = { text: message, label: message, key: null, warning: true, anchor };
-    this.warningLifetime = 0;
-  }
+	/** Shows a self-expiring warning, pre-empting the prompt for its lifetime. */
+	showWarning(message: string, anchor: AnchorProvider = playerHeadAnchor) {
+		this.warning = {
+			text: message,
+			label: message,
+			key: null,
+			warning: true,
+			anchor,
+		};
+		this.warningLifetime = 0;
+	}
 
-  /** Advances the warning's lifetime, then redraws and re-anchors the visible tooltip. */
-  update(dt: number) {
-    if (this.warning) {
-      this.warningLifetime += dt;
-      if (this.warningLifetime >= WARNING_POPUP_DURATION_MS / 1000) this.warning = null;
-    }
+	/** Advances the warning's lifetime, then redraws and re-anchors the visible tooltip. */
+	update(dt: number) {
+		if (this.warning) {
+			this.warningLifetime += dt;
+			if (this.warningLifetime >= WARNING_POPUP_DURATION_MS / 1000)
+				this.warning = null;
+		}
 
-    this.tickPromptDelay(dt);
+		this.tickPromptDelay(dt);
 
-    // Proximity prompts and ordinary warnings are noise during a fight, unless the prompt opts out
-    // (`showInCombat`). Combat-caused refusal warnings are already filtered at their call site and
-    // remain visible.
-    if (this.combatStateProvider?.() && !this.warning && !this.prompt?.showInCombat) {
-      this.destroyBubble();
-      return;
-    }
+		// Proximity prompts and ordinary warnings are noise during a fight, unless the prompt opts out
+		// (`showInCombat`). Combat-caused refusal warnings are already filtered at their call site and
+		// remain visible.
+		if (
+			this.combatStateProvider?.() &&
+			!this.warning &&
+			!this.prompt?.showInCombat
+		) {
+			this.destroyBubble();
+			return;
+		}
 
-    const active = this.resolveActive();
-    if (!active) {
-      this.destroyBubble();
-      return;
-    }
+		const active = this.resolveActive();
+		if (!active) {
+			this.destroyBubble();
+			return;
+		}
 
-    const sizing = uiSizedWorldText();
-    if (
-      active.text !== this.renderedText
-      || sizing.pixel !== this.renderedPixel
-      || sizing.fontSize !== this.renderedFontSize
-    ) {
-      this.rebuild(active, sizing.pixel, sizing.fontSize);
-    }
-    if (!this.bubble) return;
-    this.appearElapsed += dt;
+		const sizing = uiSizedWorldText();
+		if (
+			active.text !== this.renderedText ||
+			sizing.pixel !== this.renderedPixel ||
+			sizing.fontSize !== this.renderedFontSize
+		) {
+			this.rebuild(active, sizing.pixel, sizing.fontSize);
+		}
+		if (!this.bubble) return;
+		this.appearElapsed += dt;
 
-    // Warnings fade out at the end of their life; a prompt is either up or it isn't. Both
-    // fade *in*, and the lower of the two alphas wins so a warning that starts mid-fade-in
-    // and immediately begins expiring can't jump to opaque.
-    let alpha = 1;
-    if (this.warning) {
-      const remaining = WARNING_POPUP_DURATION_MS / 1000 - this.warningLifetime;
-      if (remaining < FADE_DURATION) alpha = remaining / FADE_DURATION;
-    }
-    this.bubble.alpha = Math.min(alpha, this.appearProgress());
+		// Warnings fade out at the end of their life; a prompt is either up or it isn't. Both
+		// fade *in*, and the lower of the two alphas wins so a warning that starts mid-fade-in
+		// and immediately begins expiring can't jump to opaque.
+		let alpha = 1;
+		if (this.warning) {
+			const remaining = WARNING_POPUP_DURATION_MS / 1000 - this.warningLifetime;
+			if (remaining < FADE_DURATION) alpha = remaining / FADE_DURATION;
+		}
+		this.bubble.alpha = Math.min(alpha, this.appearProgress());
 
-    this.syncPosition(active.anchor);
-  }
+		this.syncPosition(active.anchor);
+	}
 
-  /**
-   * Runs the prompt's appearance delay. The timer restarts whenever the composed text
-   * changes — including on the frame the prompt first appears and on the frame it goes away
-   * — so nothing is ever inherited by the next prompt.
-   */
-  private tickPromptDelay(dt: number) {
-    const text = this.composePromptText();
-    if (text !== this.pendingPromptText) {
-      this.pendingPromptText = text;
-      this.promptDelay = 0;
-      return;
-    }
-    if (text !== null) this.promptDelay += dt;
-  }
+	/**
+	 * Runs the prompt's appearance delay. The timer restarts whenever the composed text
+	 * changes — including on the frame the prompt first appears and on the frame it goes away
+	 * — so nothing is ever inherited by the next prompt.
+	 */
+	private tickPromptDelay(dt: number) {
+		const text = this.composePromptText();
+		if (text !== this.pendingPromptText) {
+			this.pendingPromptText = text;
+			this.promptDelay = 0;
+			return;
+		}
+		if (text !== null) this.promptDelay += dt;
+	}
 
-  /** 0→1 over `APPEAR_DURATION`, or a flat 1 when the OS asks for reduced motion. */
-  private appearProgress(): number {
-    if (REDUCED_MOTION) return 1;
-    return Math.min(1, this.appearElapsed / APPEAR_DURATION);
-  }
+	/** 0→1 over `APPEAR_DURATION`, or a flat 1 when the OS asks for reduced motion. */
+	private appearProgress(): number {
+		if (REDUCED_MOTION) return 1;
+		return Math.min(1, this.appearElapsed / APPEAR_DURATION);
+	}
 
-  /** Drops the prompt and any live warning (map change, death, respawn). */
-  clear() {
-    this.prompt = null;
-    this.warning = null;
-    this.pendingPromptText = null;
-    this.promptDelay = 0;
-    this.destroyBubble();
-  }
+	/** Drops the prompt and any live warning (map change, death, respawn). */
+	clear() {
+		this.prompt = null;
+		this.warning = null;
+		this.pendingPromptText = null;
+		this.promptDelay = 0;
+		this.destroyBubble();
+	}
 
-  /**
-   * The tooltip to draw this frame. The prompt's text is *recomposed* every frame rather
-   * than cached by its caller, which is what keeps the key letter honest: a
-   * keyboard→gamepad switch changes `getKeyForAction`, the composed text changes with it,
-   * and the diff in `update()` picks up the relabel.
-   */
-  private resolveActive(): ActiveTooltip | null {
-    if (this.warning) return this.warning;
-    if (!this.prompt) return null;
-    // Held back until the delay has elapsed. `tickPromptDelay` must already have run this
-    // frame, which is why it sits at the top of `update()` rather than in here.
-    if (this.promptDelay < PROMPT_DELAY_MS / 1000) return null;
-    const text = this.composePromptText();
-    if (text === null) return null;
-    const { action, label, anchor } = this.prompt;
-    return { text, label, key: action === null ? null : getKeyForAction(action), warning: false, anchor };
-  }
+	/**
+	 * The tooltip to draw this frame. The prompt's text is *recomposed* every frame rather
+	 * than cached by its caller, which is what keeps the key letter honest: a
+	 * keyboard→gamepad switch changes `getKeyForAction`, the composed text changes with it,
+	 * and the diff in `update()` picks up the relabel.
+	 */
+	private resolveActive(): ActiveTooltip | null {
+		if (this.warning) return this.warning;
+		if (!this.prompt) return null;
+		// Held back until the delay has elapsed. `tickPromptDelay` must already have run this
+		// frame, which is why it sits at the top of `update()` rather than in here.
+		if (this.promptDelay < PROMPT_DELAY_MS / 1000) return null;
+		const text = this.composePromptText();
+		if (text === null) return null;
+		const { action, label, anchor } = this.prompt;
+		return {
+			text,
+			label,
+			key: action === null ? null : getKeyForAction(action),
+			warning: false,
+			anchor,
+		};
+	}
 
-  /** The prompt's `(K) label`, recomposed from the live binding. `null` if there is none. */
-  private composePromptText(): string | null {
-    if (!this.prompt) return null;
-    const { action, label } = this.prompt;
-    return action === null ? label : `(${getKeyForAction(action)}) ${label}`;
-  }
+	/** The prompt's `(K) label`, recomposed from the live binding. `null` if there is none. */
+	private composePromptText(): string | null {
+		if (!this.prompt) return null;
+		const { action, label } = this.prompt;
+		return action === null ? label : `(${getKeyForAction(action)}) ${label}`;
+	}
 
-  /** Builds `active` into a fresh bubble, replacing whatever was drawn before. */
-  private rebuild(active: ActiveTooltip, pixel: number, fontSize: number) {
-    this.destroyBubble();
-    const tex = this.textures;
-    if (!this.layer || !tex) return;
+	/** Builds `active` into a fresh bubble, replacing whatever was drawn before. */
+	private rebuild(active: ActiveTooltip, pixel: number, fontSize: number) {
+		this.destroyBubble();
+		const tex = this.textures;
+		if (!this.layer || !tex) return;
 
-    // Nearest sampling: the text is rasterized at exactly the on-screen size, so each texel is one
-    // screen pixel, and linear sampling could only soften it.
-    const style = TOOLTIP_TEXT_STYLE.clone();
-    style.fontSize = fontSize;
-    const label = active.label ? createWorldText(active.label, style, pixel, { nearest: true }) : null;
+		// Nearest sampling: the text is rasterized at exactly the on-screen size, so each texel is one
+		// screen pixel, and linear sampling could only soften it.
+		const style = TOOLTIP_TEXT_STYLE.clone();
+		style.fontSize = fontSize;
+		const label = active.label
+			? createWorldText(active.label, style, pixel, { nearest: true })
+			: null;
 
-    let cap: Container | null = null;
-    let capW = 0;
-    if (active.key !== null) {
-      const glyphStyle = KEYCAP_TEXT_STYLE.clone();
-      glyphStyle.fontSize = fontSize;
-      const glyph = createWorldText(active.key, glyphStyle, pixel, { nearest: true });
-      capW = Math.max(KEYCAP_SIZE, Math.ceil(glyph.width) + KEYCAP_PAD * 2);
-      cap = new Container();
-      cap.addChild(nineSlice(tex.keycap, KEYCAP_SLICE, capW, KEYCAP_SIZE));
-      glyph.position.set(Math.round((capW - glyph.width) / 2), Math.round((KEYCAP_SIZE - glyph.height) / 2));
-      cap.addChild(glyph);
-    }
+		let cap: Container | null = null;
+		let capW = 0;
+		if (active.key !== null) {
+			const glyphStyle = KEYCAP_TEXT_STYLE.clone();
+			glyphStyle.fontSize = fontSize;
+			const glyph = createWorldText(active.key, glyphStyle, pixel, {
+				nearest: true,
+			});
+			capW = Math.max(KEYCAP_SIZE, Math.ceil(glyph.width) + KEYCAP_PAD * 2);
+			cap = new Container();
+			cap.addChild(nineSlice(tex.keycap, KEYCAP_SLICE, capW, KEYCAP_SIZE));
+			glyph.position.set(
+				Math.round((capW - glyph.width) / 2),
+				Math.round((KEYCAP_SIZE - glyph.height) / 2),
+			);
+			cap.addChild(glyph);
+		}
 
-    // Ceil so the box always fully contains the glyphs while its chrome and tail still land on
-    // whole bubble pixels; even, so the tail (an even width) centres exactly.
-    const padX = label ? PADDING_X : KEY_ONLY_PADDING;
-    const padY = label ? PADDING_Y : KEY_ONLY_PADDING;
-    const rowH = Math.max(label ? Math.ceil(label.height) : 0, cap ? KEYCAP_SIZE : 0);
-    const contentW = (cap ? capW + (label ? KEYCAP_GAP : 0) : 0) + (label ? Math.ceil(label.width) : 0);
-    let boxW = contentW + (CHROME + padX) * 2;
-    if (boxW % 2) boxW += 1;
-    const boxH = rowH + (CHROME + padY) * 2;
-    const left = CHROME + padX;
-    const top = CHROME + padY;
-    if (cap) cap.position.set(left + Math.floor((boxW - (CHROME + padX) * 2 - contentW) / 2), top + Math.round((rowH - KEYCAP_SIZE) / 2));
-    label?.position.set(left + (cap ? capW + KEYCAP_GAP : 0), top + Math.round((rowH - label.height) / 2));
+		// Ceil so the box always fully contains the glyphs while its chrome and tail still land on
+		// whole bubble pixels; even, so the tail (an even width) centres exactly.
+		const padX = label ? PADDING_X : KEY_ONLY_PADDING;
+		const padY = label ? PADDING_Y : KEY_ONLY_PADDING;
+		const rowH = Math.max(
+			label ? Math.ceil(label.height) : 0,
+			cap ? KEYCAP_SIZE : 0,
+		);
+		const contentW =
+			(cap ? capW + (label ? KEYCAP_GAP : 0) : 0) +
+			(label ? Math.ceil(label.width) : 0);
+		let boxW = contentW + (CHROME + padX) * 2;
+		if (boxW % 2) boxW += 1;
+		const boxH = rowH + (CHROME + padY) * 2;
+		const left = CHROME + padX;
+		const top = CHROME + padY;
+		if (cap)
+			cap.position.set(
+				left + Math.floor((boxW - (CHROME + padX) * 2 - contentW) / 2),
+				top + Math.round((rowH - KEYCAP_SIZE) / 2),
+			);
+		label?.position.set(
+			left + (cap ? capW + KEYCAP_GAP : 0),
+			top + Math.round((rowH - label.height) / 2),
+		);
 
-    const mid = boxW / 2;
-    const box = nineSlice(active.warning ? tex.bubbleWarn : tex.bubble, BUBBLE_SLICE, boxW, boxH);
-    const grime = new TilingSprite({ texture: tex.grime, width: boxW - CHROME * 2, height: boxH - CHROME * 2 });
-    grime.position.set(CHROME, CHROME);
-    const tail = new Sprite(active.warning ? tex.tailWarn : tex.tail);
-    tail.position.set(mid - TAIL_W / 2, boxH - 1);
+		const mid = boxW / 2;
+		const box = nineSlice(
+			active.warning ? tex.bubbleWarn : tex.bubble,
+			BUBBLE_SLICE,
+			boxW,
+			boxH,
+		);
+		const grime = new TilingSprite({
+			texture: tex.grime,
+			width: boxW - CHROME * 2,
+			height: boxH - CHROME * 2,
+		});
+		grime.position.set(CHROME, CHROME);
+		const tail = new Sprite(active.warning ? tex.tailWarn : tex.tail);
+		tail.position.set(mid - TAIL_W / 2, boxH - 1);
 
-    const bubble = new Container();
-    bubble.addChild(box, grime, tail);
-    if (cap) bubble.addChild(cap);
-    if (label) bubble.addChild(label);
-    // Anchor at the tail tip so positioning only needs the target's top-centre point.
-    bubble.pivot.set(mid, boxH + TAIL_DROP);
+		const bubble = new Container();
+		bubble.addChild(box, grime, tail);
+		if (cap) bubble.addChild(cap);
+		if (label) bubble.addChild(label);
+		// Anchor at the tail tip so positioning only needs the target's top-centre point.
+		bubble.pivot.set(mid, boxH + TAIL_DROP);
 
-    this.layer.addChild(bubble);
-    this.bubble = bubble;
-    this.renderedText = active.text;
-    this.renderedPixel = pixel;
-    this.renderedFontSize = fontSize;
-    // A fresh bubble replays the appear animation — including when a warning pre-empts a
-    // prompt, which is a new thing being said and should land the same way.
-    this.appearElapsed = 0;
-  }
+		this.layer.addChild(bubble);
+		this.bubble = bubble;
+		this.renderedText = active.text;
+		this.renderedPixel = pixel;
+		this.renderedFontSize = fontSize;
+		// A fresh bubble replays the appear animation — including when a warning pre-empts a
+		// prompt, which is a new thing being said and should land the same way.
+		this.appearElapsed = 0;
+	}
 
-  private destroyBubble() {
-    if (!this.bubble) return;
-    this.bubble.parent?.removeChild(this.bubble);
-    this.bubble.destroy({ children: true });
-    this.bubble = null;
-    this.renderedText = null;
-  }
+	private destroyBubble() {
+		if (!this.bubble) return;
+		this.bubble.parent?.removeChild(this.bubble);
+		this.bubble.destroy({ children: true });
+		this.bubble = null;
+		this.renderedText = null;
+	}
 
-  /**
-   * Places the tail tip `HEAD_GAP` above the anchor point.
-   *
-   * Snapped to whole **screen** pixels, not world pixels. Anchors are fractional — the player's
-   * position while walking, a ground item mid-bob — and so is the layer itself, which follows the
-   * camera (`-camera.x × zoom`). A bubble on a half pixel shimmers its border and samples its
-   * text between texels, which is what blurs it; rounding in world units alone can't fix that,
-   * because the layer's own offset is still fractional.
-   */
-  private syncPosition(anchor: AnchorProvider) {
-    if (!this.bubble || !this.layer) return;
-    const { x, y } = anchor();
-    // The appear rise: the bubble starts APPEAR_RISE px low and settles.
-    const rise = APPEAR_RISE * (1 - this.appearProgress());
-    const zoom = viewport.scale;
-    const snap = (world: number, layerOffset: number) =>
-      (Math.round(layerOffset + world * zoom) - layerOffset) / zoom;
-    this.bubble.x = snap(x, this.layer.x);
-    this.bubble.y = snap(y - HEAD_GAP + rise, this.layer.y);
-    // Re-applied every frame rather than at build time, because the world zoom can change under a
-    // bubble that stays up (a resize) without its text or the UI scale changing.
-    this.bubble.scale.set(this.renderedPixel / zoom);
-  }
+	/**
+	 * Places the tail tip `HEAD_GAP` above the anchor point.
+	 *
+	 * Snapped to whole **screen** pixels, not world pixels. Anchors are fractional — the player's
+	 * position while walking, a ground item mid-bob — and so is the layer itself, which follows the
+	 * camera (`-camera.x × zoom`). A bubble on a half pixel shimmers its border and samples its
+	 * text between texels, which is what blurs it; rounding in world units alone can't fix that,
+	 * because the layer's own offset is still fractional.
+	 */
+	private syncPosition(anchor: AnchorProvider) {
+		if (!this.bubble || !this.layer) return;
+		const { x, y } = anchor();
+		// The appear rise: the bubble starts APPEAR_RISE px low and settles.
+		const rise = APPEAR_RISE * (1 - this.appearProgress());
+		const zoom = viewport.scale;
+		const snap = (world: number, layerOffset: number) =>
+			(Math.round(layerOffset + world * zoom) - layerOffset) / zoom;
+		this.bubble.x = snap(x, this.layer.x);
+		this.bubble.y = snap(y - HEAD_GAP + rise, this.layer.y);
+		// Re-applied every frame rather than at build time, because the world zoom can change under a
+		// bubble that stays up (a resize) without its text or the UI scale changing.
+		this.bubble.scale.set(this.renderedPixel / zoom);
+	}
 }
 
 /** Shared instance — UI helpers call this without threading the system through. */
 export const worldTooltipSystem = new WorldTooltipSystem();
 
 /** A nine-slice of `texture` with `inset` texels kept whole on every side, sized `w` × `h`. */
-function nineSlice(texture: Texture, inset: number, w: number, h: number): NineSliceSprite {
-  return new NineSliceSprite({
-    texture, leftWidth: inset, topHeight: inset, rightWidth: inset, bottomHeight: inset, width: w, height: h,
-  });
+function nineSlice(
+	texture: Texture,
+	inset: number,
+	w: number,
+	h: number,
+): NineSliceSprite {
+	return new NineSliceSprite({
+		texture,
+		leftWidth: inset,
+		topHeight: inset,
+		rightWidth: inset,
+		bottomHeight: inset,
+		width: w,
+		height: h,
+	});
 }

@@ -8,8 +8,8 @@
  * while the game is paused, a menu is open, a room is loading or build mode is up.
  */
 import {
-  PLAYER_HUNGER_DRAIN_PER_SECOND,
-  PLAYER_HUNGER_SPRINT_MULTIPLIER,
+	PLAYER_HUNGER_DRAIN_PER_SECOND,
+	PLAYER_HUNGER_SPRINT_MULTIPLIER,
 } from '../../entities/actors/PlayerConfig';
 import { player } from '../../entities/actors/Player';
 import { gameStore } from '../../state/gameStore';
@@ -25,26 +25,26 @@ import { refreshPlayerStarving, updatePlayerBuffs } from './PlayerBuffs';
  * discrete efforts (a dash) queued since the last frame.
  */
 export function tickPlayerVitals(
-  dt: number,
-  sprinting: boolean,
-  extraHungerCost: number,
-  enemySystem: Pick<EnemySystem, 'damagePlayer'> | null,
+	dt: number,
+	sprinting: boolean,
+	extraHungerCost: number,
+	enemySystem: Pick<EnemySystem, 'damagePlayer'> | null,
 ) {
-  const debuffTicks = updatePlayerBuffs(dt);
-  drainHunger(dt, sprinting, extraHungerCost);
-  // Afflictions are paid through `damagePlayer`, the same choke point an enemy's swing uses, so a
-  // burn tick gets the floating number, the blood and the hit flash — and is subject to the
-  // player's resistances, which is how an antitoxin drunk mid-poisoning blunts the rest of it.
-  // The hurt cry is silenced: a tick every 0.3s would be a stream of yelps.
-  if (debuffTicks.length > 0 && enemySystem) {
-    for (const tick of debuffTicks) {
-      enemySystem.damagePlayer(tick.damage, player.centerX, player.centerY, {
-        sound: null,
-        damageType: tick.damageType,
-        source: tick.type,
-      });
-    }
-  }
+	const debuffTicks = updatePlayerBuffs(dt);
+	drainHunger(dt, sprinting, extraHungerCost);
+	// Afflictions are paid through `damagePlayer`, the same choke point an enemy's swing uses, so a
+	// burn tick gets the floating number, the blood and the hit flash — and is subject to the
+	// player's resistances, which is how an antitoxin drunk mid-poisoning blunts the rest of it.
+	// The hurt cry is silenced: a tick every 0.3s would be a stream of yelps.
+	if (debuffTicks.length > 0 && enemySystem) {
+		for (const tick of debuffTicks) {
+			enemySystem.damagePlayer(tick.damage, player.centerX, player.centerY, {
+				sound: null,
+				damageType: tick.damageType,
+				source: tick.type,
+			});
+		}
+	}
 }
 
 /**
@@ -60,9 +60,11 @@ export function tickPlayerVitals(
  * from becoming a save write per frame.
  */
 function drainHunger(dt: number, sprinting: boolean, extraCost: number) {
-  const rate = PLAYER_HUNGER_DRAIN_PER_SECOND * (sprinting ? PLAYER_HUNGER_SPRINT_MULTIPLIER : 1);
-  // One store write a frame, whatever the player is doing — the meter is fractional precisely so
-  // these sub-point amounts accumulate rather than rounding away to nothing.
-  gameStore.getState().modifyHunger(-(rate * dt) - extraCost);
-  if (gameStore.getState().hunger <= 0) refreshPlayerStarving();
+	const rate =
+		PLAYER_HUNGER_DRAIN_PER_SECOND *
+		(sprinting ? PLAYER_HUNGER_SPRINT_MULTIPLIER : 1);
+	// One store write a frame, whatever the player is doing — the meter is fractional precisely so
+	// these sub-point amounts accumulate rather than rounding away to nothing.
+	gameStore.getState().modifyHunger(-(rate * dt) - extraCost);
+	if (gameStore.getState().hunger <= 0) refreshPlayerStarving();
 }

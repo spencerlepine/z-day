@@ -16,87 +16,118 @@ import { join } from 'path';
 
 const ASSETS = join(__dirname, '..', 'assets', 'sprites', 'tiles');
 
-interface Block { name: string; first: number; count: number }
+interface Block {
+	name: string;
+	first: number;
+	count: number;
+}
 
 function objectSheets(): { file: string; sheet: any }[] {
-  const out: { file: string; sheet: any }[] = [];
-  for (const sub of ['static', 'interactable']) {
-    const dir = join(ASSETS, 'objects', sub);
-    for (const f of readdirSync(dir).filter((n) => n.endsWith('.json'))) {
-      const sheet = JSON.parse(readFileSync(join(dir, f), 'utf-8'));
-      if (typeof sheet.firstgid === 'number' && sheet.objects) out.push({ file: `${sub}/${f}`, sheet });
-    }
-  }
-  return out;
+	const out: { file: string; sheet: any }[] = [];
+	for (const sub of ['static', 'interactable']) {
+		const dir = join(ASSETS, 'objects', sub);
+		for (const f of readdirSync(dir).filter((n) => n.endsWith('.json'))) {
+			const sheet = JSON.parse(readFileSync(join(dir, f), 'utf-8'));
+			if (typeof sheet.firstgid === 'number' && sheet.objects)
+				out.push({ file: `${sub}/${f}`, sheet });
+		}
+	}
+	return out;
 }
 
 function blocks(): Block[] {
-  const out: Block[] = [];
-  const terrain = JSON.parse(readFileSync(join(ASSETS, 'ground', 'tilesets.json'), 'utf-8'));
-  for (const ts of terrain.tilesets ?? terrain) {
-    out.push({ name: `tilesets.json:${ts.name}`, first: ts.firstgid, count: ts.columns * ts.rows });
-  }
-  for (const { file, sheet } of objectSheets()) {
-    out.push({ name: file, first: sheet.firstgid, count: sheet.size.x * sheet.size.y });
-  }
-  return out;
+	const out: Block[] = [];
+	const terrain = JSON.parse(
+		readFileSync(join(ASSETS, 'ground', 'tilesets.json'), 'utf-8'),
+	);
+	for (const ts of terrain.tilesets ?? terrain) {
+		out.push({
+			name: `tilesets.json:${ts.name}`,
+			first: ts.firstgid,
+			count: ts.columns * ts.rows,
+		});
+	}
+	for (const { file, sheet } of objectSheets()) {
+		out.push({
+			name: file,
+			first: sheet.firstgid,
+			count: sheet.size.x * sheet.size.y,
+		});
+	}
+	return out;
 }
 
 describe('tile gid blocks', () => {
-  it('never overlap', () => {
-    const sorted = blocks().sort((a, b) => a.first - b.first);
-    for (let i = 1; i < sorted.length; i++) {
-      const prev = sorted[i - 1];
-      expect(
-        sorted[i].first,
-        `${sorted[i].name} starts at ${sorted[i].first}, inside ${prev.name} [${prev.first}, ${prev.first + prev.count})`
-      ).toBeGreaterThanOrEqual(prev.first + prev.count);
-    }
-  });
+	it('never overlap', () => {
+		const sorted = blocks().sort((a, b) => a.first - b.first);
+		for (let i = 1; i < sorted.length; i++) {
+			const prev = sorted[i - 1];
+			expect(
+				sorted[i].first,
+				`${sorted[i].name} starts at ${sorted[i].first}, inside ${prev.name} [${prev.first}, ${prev.first + prev.count})`,
+			).toBeGreaterThanOrEqual(prev.first + prev.count);
+		}
+	});
 
-  // Ground terrain owns [1001, 4161): one 20-gid sheet per material (see "GID allocation" in
-  // tools/seed-map-generator/lib/tiles.mjs), so terrain can grow without ever running into an object
-  // sheet. `rocks` is the legacy 64×64 decor sheet at 3205, not a terrain; its 3201-3220 slot stays its own.
-  it('keep ground terrain inside its reserved block, and everything else out of it', () => {
-    const GROUND = { first: 1001, end: 4161 };
-    for (const b of blocks()) {
-      if (b.name === 'tilesets.json:rocks') continue;
-      const isTerrain = b.name.startsWith('tilesets.json:');
-      const inside = b.first >= GROUND.first && b.first + b.count <= GROUND.end;
-      const outside = b.first + b.count <= GROUND.first || b.first >= GROUND.end;
-      expect(isTerrain ? inside : outside, `${b.name} [${b.first}, ${b.first + b.count})`).toBe(true);
-    }
-  });
+	// Ground terrain owns [1001, 4161): one 20-gid sheet per material (see "GID allocation" in
+	// tools/seed-map-generator/lib/tiles.mjs), so terrain can grow without ever running into an object
+	// sheet. `rocks` is the legacy 64×64 decor sheet at 3205, not a terrain; its 3201-3220 slot stays its own.
+	it('keep ground terrain inside its reserved block, and everything else out of it', () => {
+		const GROUND = { first: 1001, end: 4161 };
+		for (const b of blocks()) {
+			if (b.name === 'tilesets.json:rocks') continue;
+			const isTerrain = b.name.startsWith('tilesets.json:');
+			const inside = b.first >= GROUND.first && b.first + b.count <= GROUND.end;
+			const outside =
+				b.first + b.count <= GROUND.first || b.first >= GROUND.end;
+			expect(
+				isTerrain ? inside : outside,
+				`${b.name} [${b.first}, ${b.first + b.count})`,
+			).toBe(true);
+		}
+	});
 
-  // Thousands of tiles: collect mismatches and assert once (a per-tile `expect` is slow enough to time out).
-  it("match each object tile's position in its sheet", () => {
-    const mismatches: string[] = [];
-    for (const { file, sheet } of objectSheets()) {
-      for (const [objName, obj] of Object.entries<any>(sheet.objects)) {
-        for (const [key, tile] of Object.entries<any>(obj.tiles)) {
-          const col = tile.position.x / sheet.tileWidth;
-          const row = tile.position.y / sheet.tileHeight;
-          const expected = sheet.firstgid + row * sheet.size.x + col;
-          if (tile.gid !== expected) mismatches.push(`${file} ${objName}.${key}: gid ${tile.gid}, position says ${expected}`);
-        }
-      }
-    }
-    expect(mismatches).toEqual([]);
-  });
+	// Thousands of tiles: collect mismatches and assert once (a per-tile `expect` is slow enough to time out).
+	it("match each object tile's position in its sheet", () => {
+		const mismatches: string[] = [];
+		for (const { file, sheet } of objectSheets()) {
+			for (const [objName, obj] of Object.entries<any>(sheet.objects)) {
+				for (const [key, tile] of Object.entries<any>(obj.tiles)) {
+					const col = tile.position.x / sheet.tileWidth;
+					const row = tile.position.y / sheet.tileHeight;
+					const expected = sheet.firstgid + row * sheet.size.x + col;
+					if (tile.gid !== expected)
+						mismatches.push(
+							`${file} ${objName}.${key}: gid ${tile.gid}, position says ${expected}`,
+						);
+				}
+			}
+		}
+		expect(mismatches).toEqual([]);
+	});
 
-  // `TilesetSystem` slices a terrain sheet at its image size / `columns` x `rows`, so a declared grid that
-  // disagrees with the PNG samples every tile off by a few pixels (a regenerated sheet that shrank).
-  it('declare the grid their terrain image actually has', () => {
-    const terrain = JSON.parse(readFileSync(join(ASSETS, 'ground', 'tilesets.json'), 'utf-8'));
-    const mismatches: string[] = [];
-    for (const ts of terrain.tilesets ?? terrain) {
-      const png = readFileSync(join(ASSETS, '..', '..', ts.image.replace(/^\//, '')));
-      const width = png.readUInt32BE(16);
-      const height = png.readUInt32BE(20);
-      if (width !== ts.columns * ts.tileWidth || height !== ts.rows * ts.tileHeight) {
-        mismatches.push(`${ts.name}: declares ${ts.columns}x${ts.rows}, image is ${width}x${height}px`);
-      }
-    }
-    expect(mismatches).toEqual([]);
-  });
+	// `TilesetSystem` slices a terrain sheet at its image size / `columns` x `rows`, so a declared grid that
+	// disagrees with the PNG samples every tile off by a few pixels (a regenerated sheet that shrank).
+	it('declare the grid their terrain image actually has', () => {
+		const terrain = JSON.parse(
+			readFileSync(join(ASSETS, 'ground', 'tilesets.json'), 'utf-8'),
+		);
+		const mismatches: string[] = [];
+		for (const ts of terrain.tilesets ?? terrain) {
+			const png = readFileSync(
+				join(ASSETS, '..', '..', ts.image.replace(/^\//, '')),
+			);
+			const width = png.readUInt32BE(16);
+			const height = png.readUInt32BE(20);
+			if (
+				width !== ts.columns * ts.tileWidth ||
+				height !== ts.rows * ts.tileHeight
+			) {
+				mismatches.push(
+					`${ts.name}: declares ${ts.columns}x${ts.rows}, image is ${width}x${height}px`,
+				);
+			}
+		}
+		expect(mismatches).toEqual([]);
+	});
 });

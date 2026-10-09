@@ -12,38 +12,45 @@
  *
  * Each point also carries how early it goes out: the outer flames die first and the centre
  * last, over `fadeSeconds`, so the burn shrinks inward instead of vanishing at full size.
- */import { cosmeticRandom } from '../../Rng';
+ */ import { cosmeticRandom } from '../../Rng';
 
 export interface FlamePoint {
-  /** Offset from the burn centre, px. */
-  x: number;
-  y: number;
-  /** Seconds before the end of the burn this flame goes out (0 for the centre). */
-  endEarly: number;
+	/** Offset from the burn centre, px. */
+	x: number;
+	y: number;
+	/** Seconds before the end of the burn this flame goes out (0 for the centre). */
+	endEarly: number;
 }
 
 /** Placement tries per flame before giving up on it — a crowded cluster just gets fewer flames. */
 const PLACE_ATTEMPTS = 12;
 
 export function fireLayout(
-  count: number,
-  spreadPx: number,
-  minGapPx: number,
-  fadeSeconds: number,
-  rand: () => number = cosmeticRandom,
+	count: number,
+	spreadPx: number,
+	minGapPx: number,
+	fadeSeconds: number,
+	rand: () => number = cosmeticRandom,
 ): FlamePoint[] {
-  const points: FlamePoint[] = [{ x: 0, y: 0, endEarly: 0 }];
-  for (let n = 1; n < count; n++) {
-    for (let attempt = 0; attempt < PLACE_ATTEMPTS; attempt++) {
-      // Uniform over the disk (sqrt), so the cluster isn't bunched at its centre.
-      const angle = rand() * Math.PI * 2;
-      const dist = Math.sqrt(rand()) * spreadPx;
-      const x = Math.round(Math.cos(angle) * dist);
-      const y = Math.round(Math.sin(angle) * dist);
-      if (points.some((p) => Math.hypot(p.x - x, p.y - y) < minGapPx)) continue;
-      points.push({ x, y, endEarly: spreadPx > 0 ? fadeSeconds * Math.min(1, Math.hypot(x, y) / spreadPx) : 0 });
-      break;
-    }
-  }
-  return points;
+	const points: FlamePoint[] = [{ x: 0, y: 0, endEarly: 0 }];
+	for (let n = 1; n < count; n++) {
+		for (let attempt = 0; attempt < PLACE_ATTEMPTS; attempt++) {
+			// Uniform over the disk (sqrt), so the cluster isn't bunched at its centre.
+			const angle = rand() * Math.PI * 2;
+			const dist = Math.sqrt(rand()) * spreadPx;
+			const x = Math.round(Math.cos(angle) * dist);
+			const y = Math.round(Math.sin(angle) * dist);
+			if (points.some((p) => Math.hypot(p.x - x, p.y - y) < minGapPx)) continue;
+			points.push({
+				x,
+				y,
+				endEarly:
+					spreadPx > 0
+						? fadeSeconds * Math.min(1, Math.hypot(x, y) / spreadPx)
+						: 0,
+			});
+			break;
+		}
+	}
+	return points;
 }

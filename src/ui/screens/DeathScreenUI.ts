@@ -13,57 +13,61 @@ import { UILayer } from '../Layers';
  */
 
 export class DeathScreenUI implements Screen {
-  readonly id = ScreenId.DEATH;
-  private overlay: HTMLDivElement;
-  private nav = new MenuNavigation();
-  private onMainMenu: (() => void) | null = null;
+	readonly id = ScreenId.DEATH;
+	private overlay: HTMLDivElement;
+	private nav = new MenuNavigation();
+	private onMainMenu: (() => void) | null = null;
 
-  constructor() {
-    injectBunkerStyles();
-    this.overlay = document.createElement('div');
-    this.overlay.id = 'death-screen';
-    // Shared screen fade-in — see .ui-screen in ui-styles.ts.
-    this.overlay.classList.add('ui-screen');
-    this.overlay.style.display = 'none';
-    this.injectStyles();
-    (document.getElementById('game-container') || document.body).appendChild(this.overlay);
-    this.render();
-  }
+	constructor() {
+		injectBunkerStyles();
+		this.overlay = document.createElement('div');
+		this.overlay.id = 'death-screen';
+		// Shared screen fade-in — see .ui-screen in ui-styles.ts.
+		this.overlay.classList.add('ui-screen');
+		this.overlay.style.display = 'none';
+		this.injectStyles();
+		(document.getElementById('game-container') || document.body).appendChild(
+			this.overlay,
+		);
+		this.render();
+	}
 
-  setOnMainMenu(cb: () => void) {
-    this.onMainMenu = cb;
-  }
+	setOnMainMenu(cb: () => void) {
+		this.onMainMenu = cb;
+	}
 
-  show() {
-    this.overlay.style.display = 'flex';
-    // Shown directly by index.ts on death, not through a screen transition — so the hint
-    // has to be published here. Same reason as PauseScreenUI.
-    screenManager.setKeyHintsFor(ScreenId.DEATH);
-    this.nav.attach(this.overlay);
-  }
+	show() {
+		this.overlay.style.display = 'flex';
+		// Shown directly by index.ts on death, not through a screen transition — so the hint
+		// has to be published here. Same reason as PauseScreenUI.
+		screenManager.setKeyHintsFor(ScreenId.DEATH);
+		this.nav.attach(this.overlay);
+	}
 
-  hide() {
-    this.nav.detach();
-    screenManager.setKeyHintsFor(null);
-    this.overlay.style.display = 'none';
-  }
+	hide() {
+		this.nav.detach();
+		screenManager.setKeyHintsFor(null);
+		this.overlay.style.display = 'none';
+	}
 
-  private render() {
-    this.overlay.innerHTML = `
+	private render() {
+		this.overlay.innerHTML = `
       <div class="death-content">
         <h1 class="death-heading">You Died</h1>
         ${menuEntryHtml({ label: 'Main Menu', data: { action: 'menu' }, variant: ButtonVariant.DANGER })}
       </div>
     `;
 
-    this.overlay.querySelector('[data-action="menu"]')?.addEventListener('click', () => {
-      this.onMainMenu?.();
-    });
-  }
+		this.overlay
+			.querySelector('[data-action="menu"]')
+			?.addEventListener('click', () => {
+				this.onMainMenu?.();
+			});
+	}
 
-  private injectStyles() {
-    const style = document.createElement('style');
-    style.textContent = `
+	private injectStyles() {
+		const style = document.createElement('style');
+		style.textContent = `
       #death-screen {
         position: fixed;
         inset: 0;
@@ -94,6 +98,6 @@ export class DeathScreenUI implements Screen {
           ${artPx(1)} ${artPx(2)} 0 var(--ui-death-title-shadow);
       }
     `;
-    document.head.appendChild(style);
-  }
+		document.head.appendChild(style);
+	}
 }

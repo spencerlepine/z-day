@@ -8,21 +8,21 @@
 import { ContractEventType, emit } from '../../contract/Events';
 
 export class PlayerDeathWatch {
-  private dead = false;
+	private dead = false;
 
-  get isDead(): boolean {
-    return this.dead;
-  }
+	get isDead(): boolean {
+		return this.dead;
+	}
 
-  /** True only on the first check that finds the player dead. */
-  check(health: number, cause: string): boolean {
-    if (this.dead || health > 0) return false;
-    this.dead = true;
-    emit(ContractEventType.PLAYER_DIED, { cause });
-    return true;
-  }
+	/** True only on the first check that finds the player dead. */
+	check(health: number, cause: string): boolean {
+		if (this.dead || health > 0) return false;
+		this.dead = true;
+		emit(ContractEventType.PLAYER_DIED, { cause });
+		return true;
+	}
 
-  reset() {
-    this.dead = false;
-  }
+	reset() {
+		this.dead = false;
+	}
 }

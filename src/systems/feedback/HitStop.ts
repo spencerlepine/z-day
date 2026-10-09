@@ -27,38 +27,38 @@
 export const HIT_STOP_DURATION = 0.055;
 
 class HitStopController {
-  private remaining = 0;
+	private remaining = 0;
 
-  /**
-   * Starts (or restarts) the freeze. Assignment, not addition — overlapping hits must not
-   * stack into a long stall, and the cap is therefore `HIT_STOP_DURATION` by construction.
-   */
-  trigger() {
-    this.remaining = HIT_STOP_DURATION;
-  }
+	/**
+	 * Starts (or restarts) the freeze. Assignment, not addition — overlapping hits must not
+	 * stack into a long stall, and the cap is therefore `HIT_STOP_DURATION` by construction.
+	 */
+	trigger() {
+		this.remaining = HIT_STOP_DURATION;
+	}
 
-  /**
-   * Bills `dt` against the freeze and reports whether this frame should be frozen.
-   *
-   * Called once per frame at the top of the live-gameplay branch. The frozen frames cannot
-   * accumulate into one giant `dt` when the freeze ends, because the loop advances `lastTime`
-   * every frame regardless of which branch it takes — each frozen frame's elapsed time is
-   * spent here and never handed to a system afterwards.
-   */
-  consume(dt: number): boolean {
-    if (this.remaining <= 0) return false;
-    this.remaining -= dt;
-    return true;
-  }
+	/**
+	 * Bills `dt` against the freeze and reports whether this frame should be frozen.
+	 *
+	 * Called once per frame at the top of the live-gameplay branch. The frozen frames cannot
+	 * accumulate into one giant `dt` when the freeze ends, because the loop advances `lastTime`
+	 * every frame regardless of which branch it takes — each frozen frame's elapsed time is
+	 * spent here and never handed to a system afterwards.
+	 */
+	consume(dt: number): boolean {
+		if (this.remaining <= 0) return false;
+		this.remaining -= dt;
+		return true;
+	}
 
-  /**
-   * Ends any freeze in progress. Called from the loop's "not live gameplay" choke point, so a
-   * freeze can never survive a pause, a death, a menu, or a map transition and thaw into a
-   * frame the player has already moved on from.
-   */
-  clear() {
-    this.remaining = 0;
-  }
+	/**
+	 * Ends any freeze in progress. Called from the loop's "not live gameplay" choke point, so a
+	 * freeze can never survive a pause, a death, a menu, or a map transition and thaw into a
+	 * frame the player has already moved on from.
+	 */
+	clear() {
+		this.remaining = 0;
+	}
 }
 
 /** Shared instance — the freeze is global to the simulation, so there is only ever one. */

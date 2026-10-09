@@ -16,16 +16,16 @@
  * of the same enemy type doesn't chorus in sync.
  */
 export interface EntitySounds {
-  walkSound: string | null;
-  attackSound: string;
-  hurtSound: string;
-  deathSound: string | null;
-  spawnSound: string | null;
-  idleSound: string | null;
-  idleSoundInterval: [number, number];
-  /**
-   * Played once when the entity first notices the player and starts chasing. Omit to
-   * use the shared default; set `null` to stay silent on spotting.
-   */
-  spotSound?: string | null;
+	walkSound: string | null;
+	attackSound: string;
+	hurtSound: string;
+	deathSound: string | null;
+	spawnSound: string | null;
+	idleSound: string | null;
+	idleSoundInterval: [number, number];
+	/**
+	 * Played once when the entity first notices the player and starts chasing. Omit to
+	 * use the shared default; set `null` to stay silent on spotting.
+	 */
+	spotSound?: string | null;
 }

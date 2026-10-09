@@ -27,30 +27,30 @@
  * a sign deliberately has none.
  */
 export enum StorySceneId {
-  /** The opening cutscene, played once on a fresh save. */
-  INTRO = 'intro',
-  /** The Brute's pre-fight taunt. Lives on its `EnemyTypeDef.dialogScene`. */
-  BRUTE_TAUNT = 'bruteTaunt',
+	/** The opening cutscene, played once on a fresh save. */
+	INTRO = 'intro',
+	/** The Brute's pre-fight taunt. Lives on its `EnemyTypeDef.dialogScene`. */
+	BRUTE_TAUNT = 'bruteTaunt',
 
-  // --- Progression item unlocks. One per progression item, named on its `_cutscene`. ---
-  // The scene is the reward ceremony for finding a progression item, and it plays exactly once
-  // because `completedScenes` is keyed by these ids. A progression item added later brings its own
-  // member and entry here — that pair *is* the feature, with no branching anywhere.
-  FOUND_JOURNAL = 'foundJournal',
-  FOUND_COMPASS = 'foundCompass',
-  FOUND_RADAR = 'foundRadar',
-  FOUND_DOOR_KEY = 'foundDoorKey',
-  FOUND_VAULT_DOOR_KEY = 'foundVaultDoorKey',
-  FOUND_WAREHOUSE_DOOR_KEY = 'foundWarehouseDoorKey',
-  FOUND_LAB_DOOR_KEY = 'foundLabDoorKey',
-  FOUND_HOSPITAL_DOOR_KEY = 'foundHospitalDoorKey',
-  FOUND_POWER_PLANT_DOOR_KEY = 'foundPowerPlantDoorKey',
-  FOUND_BIOLAB_DOOR_KEY = 'foundBiolabDoorKey',
+	// --- Progression item unlocks. One per progression item, named on its `_cutscene`. ---
+	// The scene is the reward ceremony for finding a progression item, and it plays exactly once
+	// because `completedScenes` is keyed by these ids. A progression item added later brings its own
+	// member and entry here — that pair *is* the feature, with no branching anywhere.
+	FOUND_JOURNAL = 'foundJournal',
+	FOUND_COMPASS = 'foundCompass',
+	FOUND_RADAR = 'foundRadar',
+	FOUND_DOOR_KEY = 'foundDoorKey',
+	FOUND_VAULT_DOOR_KEY = 'foundVaultDoorKey',
+	FOUND_WAREHOUSE_DOOR_KEY = 'foundWarehouseDoorKey',
+	FOUND_LAB_DOOR_KEY = 'foundLabDoorKey',
+	FOUND_HOSPITAL_DOOR_KEY = 'foundHospitalDoorKey',
+	FOUND_POWER_PLANT_DOOR_KEY = 'foundPowerPlantDoorKey',
+	FOUND_BIOLAB_DOOR_KEY = 'foundBiolabDoorKey',
 
-  // --- Legendary finds. One per Legendary-tier weapon, named on its `_cutscene`. ---
-  // The same reward ceremony as a progression item's, on the legendary plate. What makes this play once
-  // is `completedScenes`, checked by `StoryDirector.playCutscene`.
-  FOUND_DEAGLE = 'foundDeagle',
+	// --- Legendary finds. One per Legendary-tier weapon, named on its `_cutscene`. ---
+	// The same reward ceremony as a progression item's, on the legendary plate. What makes this play once
+	// is `completedScenes`, checked by `StoryDirector.playCutscene`.
+	FOUND_DEAGLE = 'foundDeagle',
 }
 
 /**
@@ -59,22 +59,22 @@ export enum StorySceneId {
  * writes `CharacterId.BRUTE`, never a `.png`.
  */
 export enum CharacterId {
-  PLAYER = 'player',
-  BRUTE = 'brute',
+	PLAYER = 'player',
+	BRUTE = 'brute',
 }
 
 /** Which edge a portrait is anchored to, and therefore which way it slides in. */
 export enum PortraitSide {
-  LEFT = 'left',
-  RIGHT = 'right',
+	LEFT = 'left',
+	RIGHT = 'right',
 }
 
 export interface CharacterDef {
-  /** Display name shown above the dialog box. */
-  name: string;
-  /** Root-relative portrait path (`/sprites/...`), or null to resolve at runtime. */
-  portrait: string | null;
-  side: PortraitSide;
+	/** Display name shown above the dialog box. */
+	name: string;
+	/** Root-relative portrait path (`/sprites/...`), or null to resolve at runtime. */
+	portrait: string | null;
+	side: PortraitSide;
 }
 
 /**
@@ -83,23 +83,27 @@ export interface CharacterDef {
  * stat card read.
  */
 export const CHARACTERS: Record<CharacterId, CharacterDef> = {
-  [CharacterId.PLAYER]: { name: 'You', portrait: null, side: PortraitSide.LEFT },
-  [CharacterId.BRUTE]: {
-    name: 'The Brute',
-    portrait: '/sprites/characters/enemy/brute/64x64-potrait.png',
-    side: PortraitSide.RIGHT,
-  },
+	[CharacterId.PLAYER]: {
+		name: 'You',
+		portrait: null,
+		side: PortraitSide.LEFT,
+	},
+	[CharacterId.BRUTE]: {
+		name: 'The Brute',
+		portrait: '/sprites/characters/enemy/brute/64x64-potrait.png',
+		side: PortraitSide.RIGHT,
+	},
 };
 
 /** One frame of a conversation: a speaker and everything they say in that beat. */
 export interface DialogLine {
-  speaker: CharacterId;
-  text: string;
+	speaker: CharacterId;
+	text: string;
 }
 
 export interface DialogSceneDef {
-  id: StorySceneId;
-  lines: DialogLine[];
+	id: StorySceneId;
+	lines: DialogLine[];
 }
 
 /**
@@ -108,20 +112,20 @@ export interface DialogSceneDef {
  * — the text and the art are deliberately not one-to-one.
  */
 export interface CutsceneSlide {
-  bgImage: string;
-  fgImage?: string;
-  /**
-   * Draws `fgImage` as a small nearest-neighbour plate in the middle of the frame rather than
-   * full-bleed. Set it for a 16×16 item sprite — a story plate is a photograph and wants
-   * smoothing and the whole screen; an item sprite wants neither.
-   */
-  fgIsItemSprite?: boolean;
-  text: string;
+	bgImage: string;
+	fgImage?: string;
+	/**
+	 * Draws `fgImage` as a small nearest-neighbour plate in the middle of the frame rather than
+	 * full-bleed. Set it for a 16×16 item sprite — a story plate is a photograph and wants
+	 * smoothing and the whole screen; an item sprite wants neither.
+	 */
+	fgIsItemSprite?: boolean;
+	text: string;
 }
 
 export interface CutsceneDef {
-  id: StorySceneId;
-  slides: CutsceneSlide[];
+	id: StorySceneId;
+	slides: CutsceneSlide[];
 }
 
 /**
@@ -130,8 +134,10 @@ export interface CutsceneDef {
  * tier colour, and which one an item gets is the `legendary` column of the table below (kept in
  * step with that item's `_rarity` by hand, for the same imports-nothing reason the names are).
  */
-const COLLECTIBLE_PLATE = '/sprites/cutscene/cutscene-sunburst-fullscreen-collectible.png';
-const COLLECTIBLE_PLATE_LEGENDARY = '/sprites/cutscene/cutscene-sunburst-fullscreen-legendary.png';
+const COLLECTIBLE_PLATE =
+	'/sprites/cutscene/cutscene-sunburst-fullscreen-collectible.png';
+const COLLECTIBLE_PLATE_LEGENDARY =
+	'/sprites/cutscene/cutscene-sunburst-fullscreen-legendary.png';
 
 /**
  * The find-an-item scenes, built from a table so they can't drift apart. Two kinds share it,
@@ -148,36 +154,94 @@ const COLLECTIBLE_PLATE_LEGENDARY = '/sprites/cutscene/cutscene-sunburst-fullscr
  * path `<img>` can take. Every item sheet listed is a single-frame file, which is what makes that
  * safe; a multi-frame sheet would need a real atlas lookup.
  */
-const FOUND_ITEM_CUTSCENES: Partial<Record<StorySceneId, CutsceneDef>> = Object.fromEntries(
-  (
-    [
-      [StorySceneId.FOUND_JOURNAL, 'Journal', '/sprites/items/16x16-placeholder-image-sprite.png', false],
-      [StorySceneId.FOUND_COMPASS, 'Compass', '/sprites/items/16x16-placeholder-image-sprite.png', false],
-      [StorySceneId.FOUND_RADAR, 'Radar', '/sprites/items/16x16-placeholder-image-sprite.png', true],
-      [StorySceneId.FOUND_DOOR_KEY, 'Door Key', '/sprites/items/misc/door-key.png', false],
-      [StorySceneId.FOUND_VAULT_DOOR_KEY, 'Vault Door Key', '/sprites/items/misc/door-key.png', false],
-      [StorySceneId.FOUND_WAREHOUSE_DOOR_KEY, 'Warehouse Door Key', '/sprites/items/misc/door-key-warehouse.png', false],
-      [StorySceneId.FOUND_LAB_DOOR_KEY, 'Lab Door Key', '/sprites/items/misc/door-key-lab.png', true],
-      [StorySceneId.FOUND_HOSPITAL_DOOR_KEY, 'Hospital Door Key', '/sprites/items/misc/door-key-hospital.png', false],
-      [StorySceneId.FOUND_POWER_PLANT_DOOR_KEY, 'Power Plant Door Key', '/sprites/items/misc/door-key-power-plant.png', false],
-      [StorySceneId.FOUND_BIOLAB_DOOR_KEY, 'Biolab Door Key', '/sprites/items/misc/door-key-biolab.png', true],
-      [StorySceneId.FOUND_DEAGLE, 'Desert Eagle', '/sprites/items/projectile-weapons/deagle.png', true],
-    ] as const
-  ).map(([id, name, fgImage, legendary]) => [
-    id,
-    {
-      id,
-      slides: [
-        {
-          bgImage: legendary ? COLLECTIBLE_PLATE_LEGENDARY : COLLECTIBLE_PLATE,
-          fgImage,
-          fgIsItemSprite: true,
-          text: `Obtained: ${name}`,
-        },
-      ],
-    },
-  ]),
-);
+const FOUND_ITEM_CUTSCENES: Partial<Record<StorySceneId, CutsceneDef>> =
+	Object.fromEntries(
+		(
+			[
+				[
+					StorySceneId.FOUND_JOURNAL,
+					'Journal',
+					'/sprites/items/16x16-placeholder-image-sprite.png',
+					false,
+				],
+				[
+					StorySceneId.FOUND_COMPASS,
+					'Compass',
+					'/sprites/items/16x16-placeholder-image-sprite.png',
+					false,
+				],
+				[
+					StorySceneId.FOUND_RADAR,
+					'Radar',
+					'/sprites/items/16x16-placeholder-image-sprite.png',
+					true,
+				],
+				[
+					StorySceneId.FOUND_DOOR_KEY,
+					'Door Key',
+					'/sprites/items/misc/door-key.png',
+					false,
+				],
+				[
+					StorySceneId.FOUND_VAULT_DOOR_KEY,
+					'Vault Door Key',
+					'/sprites/items/misc/door-key.png',
+					false,
+				],
+				[
+					StorySceneId.FOUND_WAREHOUSE_DOOR_KEY,
+					'Warehouse Door Key',
+					'/sprites/items/misc/door-key-warehouse.png',
+					false,
+				],
+				[
+					StorySceneId.FOUND_LAB_DOOR_KEY,
+					'Lab Door Key',
+					'/sprites/items/misc/door-key-lab.png',
+					true,
+				],
+				[
+					StorySceneId.FOUND_HOSPITAL_DOOR_KEY,
+					'Hospital Door Key',
+					'/sprites/items/misc/door-key-hospital.png',
+					false,
+				],
+				[
+					StorySceneId.FOUND_POWER_PLANT_DOOR_KEY,
+					'Power Plant Door Key',
+					'/sprites/items/misc/door-key-power-plant.png',
+					false,
+				],
+				[
+					StorySceneId.FOUND_BIOLAB_DOOR_KEY,
+					'Biolab Door Key',
+					'/sprites/items/misc/door-key-biolab.png',
+					true,
+				],
+				[
+					StorySceneId.FOUND_DEAGLE,
+					'Desert Eagle',
+					'/sprites/items/projectile-weapons/deagle.png',
+					true,
+				],
+			] as const
+		).map(([id, name, fgImage, legendary]) => [
+			id,
+			{
+				id,
+				slides: [
+					{
+						bgImage: legendary
+							? COLLECTIBLE_PLATE_LEGENDARY
+							: COLLECTIBLE_PLATE,
+						fgImage,
+						fgIsItemSprite: true,
+						text: `Obtained: ${name}`,
+					},
+				],
+			},
+		]),
+	);
 
 /**
  * Authored cutscenes. Dialog scenes are *not* registered here — they hang off whatever
@@ -185,18 +249,24 @@ const FOUND_ITEM_CUTSCENES: Partial<Record<StorySceneId, CutsceneDef>> = Object.
  * the thing that starts it. A cutscene has no such owner, so this is its home.
  */
 export const CUTSCENES: Partial<Record<StorySceneId, CutsceneDef>> = {
-  [StorySceneId.INTRO]: {
-    id: StorySceneId.INTRO,
-    slides: [
-      { bgImage: '/sprites/cutscene/intro-1-bg.jpeg', text: 'Once upon a time..' },
-      {
-        bgImage: '/sprites/cutscene/intro-1-bg.jpeg',
-        fgImage: '/sprites/cutscene/intro-3-fg.png',
-        text: 'It was a sunny day',
-      },
-      { bgImage: '/sprites/cutscene/intro-2-bg.jpeg', text: 'Render image 2' },
-      { bgImage: '/sprites/cutscene/intro-4-bg.jpeg', text: 'Then we rendered image 3!' },
-    ],
-  },
-  ...FOUND_ITEM_CUTSCENES,
+	[StorySceneId.INTRO]: {
+		id: StorySceneId.INTRO,
+		slides: [
+			{
+				bgImage: '/sprites/cutscene/intro-1-bg.jpeg',
+				text: 'Once upon a time..',
+			},
+			{
+				bgImage: '/sprites/cutscene/intro-1-bg.jpeg',
+				fgImage: '/sprites/cutscene/intro-3-fg.png',
+				text: 'It was a sunny day',
+			},
+			{ bgImage: '/sprites/cutscene/intro-2-bg.jpeg', text: 'Render image 2' },
+			{
+				bgImage: '/sprites/cutscene/intro-4-bg.jpeg',
+				text: 'Then we rendered image 3!',
+			},
+		],
+	},
+	...FOUND_ITEM_CUTSCENES,
 };

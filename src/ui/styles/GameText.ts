@@ -40,11 +40,11 @@ export const GAME_FONT_FAMILY = 'GameFont, monospace';
  * DotGothic16 is permanently baked with the monospace fallback. Called once at boot.
  */
 export async function loadGameFont(): Promise<void> {
-  try {
-    await document.fonts.load(`16px ${JSON.stringify('GameFont')}`);
-  } catch {
-    // Font loading is best-effort — the monospace fallback still renders.
-  }
+	try {
+		await document.fonts.load(`16px ${JSON.stringify('GameFont')}`);
+	} catch {
+		// Font loading is best-effort — the monospace fallback still renders.
+	}
 }
 
 /**
@@ -52,12 +52,12 @@ export async function loadGameFont(): Promise<void> {
  * Deliberately a short scale: a new pop-up picks one of these rather than inventing a size.
  */
 export enum WorldTextSize {
-  /** Ambient labels that shouldn't compete with the action — loot names, speech bubbles. */
-  SMALL = 7,
-  /** Default for text that reports an event, e.g. a damage number. */
-  NORMAL = 8,
-  /** Emphasis, e.g. a critical hit. */
-  LARGE = 10,
+	/** Ambient labels that shouldn't compete with the action — loot names, speech bubbles. */
+	SMALL = 7,
+	/** Default for text that reports an event, e.g. a damage number. */
+	NORMAL = 8,
+	/** Emphasis, e.g. a critical hit. */
+	LARGE = 10,
 }
 
 /**
@@ -77,27 +77,36 @@ const WORLD_TEXT_STROKE_COLOR = '#000000';
  * and changes on resize, so a constant would rasterize for the wrong zoom.
  */
 export function worldTextResolution(screenPxPerUnit = viewport.scale): number {
-  return screenPxPerUnit * (window.devicePixelRatio || 1);
+	return screenPxPerUnit * (window.devicePixelRatio || 1);
 }
 
 interface WorldTextStyleOptions {
-  size?: WorldTextSize;
-  fill?: string;
-  /** Set false only for text on an opaque background (the speech bubble), which needs no outline. */
-  outline?: boolean;
+	size?: WorldTextSize;
+	fill?: string;
+	/** Set false only for text on an opaque background (the speech bubble), which needs no outline. */
+	outline?: boolean;
 }
 
 /** Builds the shared world-space text style. Hoist the result — styles are reusable. */
 export function worldTextStyle(options: WorldTextStyleOptions = {}): TextStyle {
-  const { size = WorldTextSize.NORMAL, fill = '#ffffff', outline = true } = options;
-  return new TextStyle({
-    fontFamily: GAME_FONT_FAMILY,
-    fontSize: size,
-    fill,
-    ...(outline
-      ? { stroke: { color: WORLD_TEXT_STROKE_COLOR, width: WORLD_TEXT_STROKE_WIDTH } }
-      : {}),
-  });
+	const {
+		size = WorldTextSize.NORMAL,
+		fill = '#ffffff',
+		outline = true,
+	} = options;
+	return new TextStyle({
+		fontFamily: GAME_FONT_FAMILY,
+		fontSize: size,
+		fill,
+		...(outline
+			? {
+					stroke: {
+						color: WORLD_TEXT_STROKE_COLOR,
+						width: WORLD_TEXT_STROKE_WIDTH,
+					},
+				}
+			: {}),
+	});
 }
 
 /**
@@ -108,20 +117,22 @@ export function worldTextStyle(options: WorldTextStyleOptions = {}): TextStyle {
  * zoom unless the caller counter-scales its container (see `uiSizedWorldText`).
  */
 export function createWorldText(
-  text: string,
-  style: TextStyle,
-  screenPxPerUnit = viewport.scale,
-  options: { nearest?: boolean } = {},
+	text: string,
+	style: TextStyle,
+	screenPxPerUnit = viewport.scale,
+	options: { nearest?: boolean } = {},
 ): Text {
-  return new Text({
-    text,
-    style,
-    resolution: worldTextResolution(screenPxPerUnit),
-    // Opt-in: right for text that is drawn at exactly its rasterized size on a whole-pixel
-    // position (the prompt bubble), wrong for anything that scale-animates (damage numbers pop),
-    // where nearest sampling turns the in-between frames jagged.
-    ...(options.nearest ? { textureStyle: { scaleMode: 'nearest' as const } } : {}),
-  });
+	return new Text({
+		text,
+		style,
+		resolution: worldTextResolution(screenPxPerUnit),
+		// Opt-in: right for text that is drawn at exactly its rasterized size on a whole-pixel
+		// position (the prompt bubble), wrong for anything that scale-animates (damage numbers pop),
+		// where nearest sampling turns the in-between frames jagged.
+		...(options.nearest
+			? { textureStyle: { scaleMode: 'nearest' as const } }
+			: {}),
+	});
 }
 
 /**
@@ -140,13 +151,14 @@ export function createWorldText(
  *   where `pixel` doesn't move.
  */
 export function uiSizedWorldText(): { pixel: number; fontSize: number } {
-  const pixel = Math.max(1, Math.round(uiScale() * 2));
-  // Snapped onto DotGothic16's grid in *device* pixels: the nearest whole multiple of 16 to the
-  // heading size, so every glyph pixel is a whole number of screen pixels and the text is crisp
-  // with no hinting to lean on (macOS has none, which is where off-grid sizes visibly smear).
-  // That is 32px at 1080p (heading would be 35) and, on a 2× display, any multiple of 8 CSS px.
-  const dpr = window.devicePixelRatio || 1;
-  const grid = 16 / dpr;
-  const onGrid = Math.max(1, Math.round(uiPxValue(UI_TYPE.heading) / grid)) * grid;
-  return { pixel, fontSize: onGrid / pixel };
+	const pixel = Math.max(1, Math.round(uiScale() * 2));
+	// Snapped onto DotGothic16's grid in *device* pixels: the nearest whole multiple of 16 to the
+	// heading size, so every glyph pixel is a whole number of screen pixels and the text is crisp
+	// with no hinting to lean on (macOS has none, which is where off-grid sizes visibly smear).
+	// That is 32px at 1080p (heading would be 35) and, on a 2× display, any multiple of 8 CSS px.
+	const dpr = window.devicePixelRatio || 1;
+	const grid = 16 / dpr;
+	const onGrid =
+		Math.max(1, Math.round(uiPxValue(UI_TYPE.heading) / grid)) * grid;
+	return { pixel, fontSize: onGrid / pixel };
 }

@@ -17,28 +17,36 @@ const CULL_RADIUS_SQ = CULL_RADIUS_PX * CULL_RADIUS_PX;
 
 /** Player centre in world pixels — the origin every cull test measures from. */
 export function playerCenter(): { x: number; y: number } {
-  return {
-    x: player.centerX,
-    y: player.centerY,
-  };
+	return {
+		x: player.centerX,
+		y: player.centerY,
+	};
 }
 
 /**
  * True when a world-pixel point is inside the cull radius. Compares squared distances
  * so no sqrt runs per object per frame.
  */
-export function isNearPlayer(worldX: number, worldY: number, center = playerCenter()): boolean {
-  const dx = worldX - center.x;
-  const dy = worldY - center.y;
-  return dx * dx + dy * dy <= CULL_RADIUS_SQ;
+export function isNearPlayer(
+	worldX: number,
+	worldY: number,
+	center = playerCenter(),
+): boolean {
+	const dx = worldX - center.x;
+	const dy = worldY - center.y;
+	return dx * dx + dy * dy <= CULL_RADIUS_SQ;
 }
 
 /** Live counts of objects that survived the cull, keyed by the reporting system. */
 const counts = new Map<string, { visible: number; total: number }>();
 
 /** Called once per frame by each culling system with its post-cull tally. */
-export function reportObjectCounts(source: string, visible: number, total: number): void {
-  counts.set(source, { visible, total });
+export function reportObjectCounts(
+	source: string,
+	visible: number,
+	total: number,
+): void {
+	counts.set(source, { visible, total });
 }
 
 /**
@@ -51,19 +59,19 @@ let collidersTestedThisFrame = 0;
 let collidersInChunk = 0;
 
 export function reportColliderQuery(tested: number): void {
-  collidersTestedThisFrame += tested;
+	collidersTestedThisFrame += tested;
 }
 
 export function setChunkColliderTotal(total: number): void {
-  collidersInChunk = total;
+	collidersInChunk = total;
 }
 
 export function resetColliderCounter(): void {
-  collidersTestedThisFrame = 0;
+	collidersTestedThisFrame = 0;
 }
 
 export function getColliderCounts(): { tested: number; total: number } {
-  return { tested: collidersTestedThisFrame, total: collidersInChunk };
+	return { tested: collidersTestedThisFrame, total: collidersInChunk };
 }
 
 /**
@@ -73,20 +81,34 @@ export function getColliderCounts(): { tested: number; total: number } {
  */
 let tileCounts = { visible: 0, total: 0, cols: 0, rows: 0 };
 
-export function reportTileCounts(visible: number, total: number, cols: number, rows: number): void {
-  tileCounts = { visible, total, cols, rows };
+export function reportTileCounts(
+	visible: number,
+	total: number,
+	cols: number,
+	rows: number,
+): void {
+	tileCounts = { visible, total, cols, rows };
 }
 
-export function getTileCounts(): { visible: number; total: number; cols: number; rows: number } {
-  return tileCounts;
+export function getTileCounts(): {
+	visible: number;
+	total: number;
+	cols: number;
+	rows: number;
+} {
+	return tileCounts;
 }
 
-export function getObjectCounts(): { visible: number; total: number; bySource: Map<string, { visible: number; total: number }> } {
-  let visible = 0;
-  let total = 0;
-  for (const entry of counts.values()) {
-    visible += entry.visible;
-    total += entry.total;
-  }
-  return { visible, total, bySource: counts };
+export function getObjectCounts(): {
+	visible: number;
+	total: number;
+	bySource: Map<string, { visible: number; total: number }>;
+} {
+	let visible = 0;
+	let total = 0;
+	for (const entry of counts.values()) {
+		visible += entry.visible;
+		total += entry.total;
+	}
+	return { visible, total, bySource: counts };
 }

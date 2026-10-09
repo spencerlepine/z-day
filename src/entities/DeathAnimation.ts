@@ -28,8 +28,8 @@
 
 /** Which tier of death animation an entity is about to play. */
 export enum DeathAnimationKind {
-  DEFAULT = 'default',
-  EXPLOSION = 'explosion',
+	DEFAULT = 'default',
+	EXPLOSION = 'explosion',
 }
 
 /**
@@ -43,27 +43,27 @@ export const EXPLOSION_DEATH_DAMAGE_FRACTION = 0.7;
 
 /** One death sheet: where its atlas is, and what its frames are called. */
 export interface DeathAnimationDef {
-  /**
-   * Root-relative path to the sheet's atlas JSON (`/sprites/...`). Doubles as the
-   * `AnimationSystem` set name, so two types pointing at one sheet share a single load.
-   */
-  atlas: string;
-  /** Frame-name base; the atlas declares `<animation>_down_N` / `_right_N` / `_up_N`. */
-  animation: string;
-  /** Seconds per frame. Omit for the global `FRAME_DURATION`. */
-  frameDuration?: number;
-  /**
-   * Pixel row of the cell the feet stand on, so the corpse lands where the living sprite stood.
-   * Omit for a sheet whose feet are on the cell's bottom edge.
-   */
-  groundRowPx?: number;
+	/**
+	 * Root-relative path to the sheet's atlas JSON (`/sprites/...`). Doubles as the
+	 * `AnimationSystem` set name, so two types pointing at one sheet share a single load.
+	 */
+	atlas: string;
+	/** Frame-name base; the atlas declares `<animation>_down_N` / `_right_N` / `_up_N`. */
+	animation: string;
+	/** Seconds per frame. Omit for the global `FRAME_DURATION`. */
+	frameDuration?: number;
+	/**
+	 * Pixel row of the cell the feet stand on, so the corpse lands where the living sprite stood.
+	 * Omit for a sheet whose feet are on the cell's bottom edge.
+	 */
+	groundRowPx?: number;
 }
 
 /** The death sheets one entity type ships. `explosion` is optional; without it, every death
  *  plays `default` however hard the killing blow landed. */
 export interface DeathAnimationSet {
-  [DeathAnimationKind.DEFAULT]: DeathAnimationDef;
-  [DeathAnimationKind.EXPLOSION]?: DeathAnimationDef;
+	[DeathAnimationKind.DEFAULT]: DeathAnimationDef;
+	[DeathAnimationKind.EXPLOSION]?: DeathAnimationDef;
 }
 
 /**
@@ -75,20 +75,20 @@ export interface DeathAnimationSet {
  * pointing that type's `deathAnimations` at its own folder; nothing else changes.
  */
 export const PLACEHOLDER_DEATH_ANIMATIONS: DeathAnimationSet = {
-  [DeathAnimationKind.DEFAULT]: {
-    atlas: '/sprites/characters/enemy/revenant/death.json',
-    animation: 'death',
-  },
-  [DeathAnimationKind.EXPLOSION]: {
-    atlas: '/sprites/characters/enemy/revenant/explosion-death.json',
-    animation: 'explosion-death',
-  },
+	[DeathAnimationKind.DEFAULT]: {
+		atlas: '/sprites/characters/enemy/revenant/death.json',
+		animation: 'death',
+	},
+	[DeathAnimationKind.EXPLOSION]: {
+		atlas: '/sprites/characters/enemy/revenant/explosion-death.json',
+		animation: 'explosion-death',
+	},
 };
 
 /** The sheet to play for `kind`, falling back to the default tier when a type ships only one. */
 export function resolveDeathAnimation(
-  set: DeathAnimationSet,
-  kind: DeathAnimationKind,
+	set: DeathAnimationSet,
+	kind: DeathAnimationKind,
 ): DeathAnimationDef {
-  return set[kind] ?? set[DeathAnimationKind.DEFAULT];
+	return set[kind] ?? set[DeathAnimationKind.DEFAULT];
 }

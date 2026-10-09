@@ -14,30 +14,34 @@ import { maxOnTargetJitter } from './RayMarch';
 import { simRandom } from '../../Rng';
 
 export interface SprayConeConfig {
-  /** Radians either side of the aim a tick may wander. */
-  halfAngle: number;
-  /** 0..1: the most a tick's reach is shortened, as a fraction of the full range. */
-  lengthJitter: number;
+	/** Radians either side of the aim a tick may wander. */
+	halfAngle: number;
+	/** 0..1: the most a tick's reach is shortened, as a fraction of the full range. */
+	lengthJitter: number;
 }
 
 /** An auto-aim lock: how far away the target is and how close to its centre the ray must pass. */
 export interface SprayLock {
-  distPx: number;
-  keepWithinPx: number;
+	distPx: number;
+	keepWithinPx: number;
 }
 
 export function jitterSpray(
-  baseAngle: number,
-  rangePx: number,
-  cone: SprayConeConfig,
-  lock: SprayLock | null,
-  rand: () => number = simRandom,
+	baseAngle: number,
+	rangePx: number,
+	cone: SprayConeConfig,
+	lock: SprayLock | null,
+	rand: () => number = simRandom,
 ): { angle: number; rangePx: number; halfAngle: number } {
-  const halfAngle = lock
-    ? Math.min(cone.halfAngle, maxOnTargetJitter(lock.distPx, lock.keepWithinPx))
-    : cone.halfAngle;
-  const angle = baseAngle + (rand() * 2 - 1) * halfAngle;
-  let reach = rangePx * (1 - rand() * cone.lengthJitter);
-  if (lock) reach = Math.max(reach, Math.min(rangePx, lock.distPx + lock.keepWithinPx));
-  return { angle, rangePx: reach, halfAngle };
+	const halfAngle = lock
+		? Math.min(
+				cone.halfAngle,
+				maxOnTargetJitter(lock.distPx, lock.keepWithinPx),
+			)
+		: cone.halfAngle;
+	const angle = baseAngle + (rand() * 2 - 1) * halfAngle;
+	let reach = rangePx * (1 - rand() * cone.lengthJitter);
+	if (lock)
+		reach = Math.max(reach, Math.min(rangePx, lock.distPx + lock.keepWithinPx));
+	return { angle, rangePx: reach, halfAngle };
 }

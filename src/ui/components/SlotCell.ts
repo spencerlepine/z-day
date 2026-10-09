@@ -16,11 +16,21 @@
  * the quantity badge, and the slot number. What a cell *means* — cursor, dimmed, a pending
  * equip — is each surface's call; they opt in by adding `slot-cell--lit` and their own classes beside `slot-cell`.
  */
-import { ITEM_REGISTRY, Rarity, type ItemDef } from '../../entities/items/ItemRegistry';
+import {
+	ITEM_REGISTRY,
+	Rarity,
+	type ItemDef,
+} from '../../entities/items/ItemRegistry';
 import { type gameStore, WEAPON_SLOT_COUNT } from '../../state/gameStore';
 import { spriteIconHtml } from '../../systems/render/SpriteAtlas';
 import { resolveAssetPath } from '../../utils/assetPath';
-import { artPx, BUNKER_TEXTURE, bunkerBevelCss, injectBunkerStyles, steppedCorners } from '../styles/BunkerStyles';
+import {
+	artPx,
+	BUNKER_TEXTURE,
+	bunkerBevelCss,
+	injectBunkerStyles,
+	steppedCorners,
+} from '../styles/BunkerStyles';
 import { uiPx } from '../styles/SharedStyles';
 
 /** UI units per art pixel. Must stay a multiple of 4 — see the docblock. */
@@ -50,7 +60,8 @@ const SILHOUETTE_ART_PX = 16;
  */
 export const OFFHAND_SLOT_INDEX = WEAPON_SLOT_COUNT;
 /** The off-hand cell's empty-slot silhouette. A copy of the boots placeholder until it gets its own art. */
-export const OFFHAND_SILHOUETTE_SRC = '/sprites/ui/16x16-silhouette-offhand.png';
+export const OFFHAND_SILHOUETTE_SRC =
+	'/sprites/ui/16x16-silhouette-offhand.png';
 
 /**
  * The inventory menu's borrowed state for the HUD slot bar — see `InventoryOverlay`'s "One cursor
@@ -59,47 +70,48 @@ export const OFFHAND_SILHOUETTE_SRC = '/sprites/ui/16x16-silhouette-offhand.png'
  * on the bar lights up. `OFFHAND_SLOT_INDEX` is the off-hand cell.
  */
 export interface SlotBarMenuState {
-  highlightIndex: number | null;
-  /** The destination of a pending equip — the lit slot plus the brass "destination" ring. */
-  isDestination: boolean;
-  /** Outside DEFAULT every slot but the highlighted one dims, same rule as the grid and armor row. */
-  dimmed: boolean;
-  /** The drop-hold ring markup, drawn over the highlighted slot while a hold is in flight. */
-  holdRingHtml: string;
+	highlightIndex: number | null;
+	/** The destination of a pending equip — the lit slot plus the brass "destination" ring. */
+	isDestination: boolean;
+	/** Outside DEFAULT every slot but the highlighted one dims, same rule as the grid and armor row. */
+	dimmed: boolean;
+	/** The drop-hold ring markup, drawn over the highlighted slot while a hold is in flight. */
+	holdRingHtml: string;
 }
 
 /** What the inventory menu needs of the HUD slot bar it borrows — `SlotBarHUD` implements it. */
 export interface SlotBarMenuHost {
-  setMenuState(state: SlotBarMenuState): void;
-  /** The DOM element behind slot `index`, so the menu can anchor its tooltip to it. */
-  getSlotElement(index: number): HTMLElement | null;
+	setMenuState(state: SlotBarMenuState): void;
+	/** The DOM element behind slot `index`, so the menu can anchor its tooltip to it. */
+	getSlotElement(index: number): HTMLElement | null;
 }
 
 /** The pixel silhouette an empty typed slot (a gear slot, the off-hand) draws as its hint. */
 export function slotSilhouetteHtml(src: string): string {
-  return `<div class="slot-cell__silhouette" style="background-image:url(${resolveAssetPath(src)})"></div>`;
+	return `<div class="slot-cell__silhouette" style="background-image:url(${resolveAssetPath(src)})"></div>`;
 }
 
 /** The item's sprite, inset inside the ring. */
 export function slotIconHtml(def: ItemDef | undefined): string {
-  return `<div class="slot-cell__icon">${spriteIconHtml(def?.sprite || '')}</div>`;
+	return `<div class="slot-cell__icon">${spriteIconHtml(def?.sprite || '')}</div>`;
 }
 
 /** A non-common item's rarity ring, drawn over the slot's own. Empty for common or unrated. */
 export function slotRarityHtml(def: ItemDef | undefined): string {
-  const rarity = def?.metadata?._rarity;
-  return rarity && rarity !== Rarity.COMMON
-    ? `<span class="slot-cell__rarity slot-cell__rarity--${rarity}"></span>` : '';
+	const rarity = def?.metadata?._rarity;
+	return rarity && rarity !== Rarity.COMMON
+		? `<span class="slot-cell__rarity slot-cell__rarity--${rarity}"></span>`
+		: '';
 }
 
 /** The count in the bottom-right corner. `extraClass` is for a surface's own effect on it. */
 export function slotQtyHtml(count: number, extraClass = ''): string {
-  return `<span class="slot-cell__qty${extraClass ? ` ${extraClass}` : ''}">${count}</span>`;
+	return `<span class="slot-cell__qty${extraClass ? ` ${extraClass}` : ''}">${count}</span>`;
 }
 
 /** The slot number in the top-left corner. */
 export function slotKeyHtml(label: string | number): string {
-  return `<span class="slot-cell__key">${label}</span>`;
+	return `<span class="slot-cell__key">${label}</span>`;
 }
 
 /**
@@ -107,27 +119,27 @@ export function slotKeyHtml(label: string | number): string {
  * the grenade launcher), the whole stack for a stackable, and nothing for a single item.
  */
 export function equippedSlotCount(
-  state: ReturnType<typeof gameStore.getState>,
-  itemId: string,
+	state: ReturnType<typeof gameStore.getState>,
+	itemId: string,
 ): number | null {
-  const def = ITEM_REGISTRY[itemId];
-  if (def?.metadata?._weaponType !== undefined && def.metadata._ammoType) {
-    return state.getItemCount(def.metadata._ammoType as string);
-  }
-  return def?.stackable ? state.getItemCount(itemId) : null;
+	const def = ITEM_REGISTRY[itemId];
+	if (def?.metadata?._weaponType !== undefined && def.metadata._ammoType) {
+		return state.getItemCount(def.metadata._ammoType as string);
+	}
+	return def?.stackable ? state.getItemCount(itemId) : null;
 }
 
 let stylesInjected = false;
 
 /** Registers the slot CSS. Idempotent, so every surface calls it from its constructor. */
 export function injectSlotCellStyles() {
-  if (stylesInjected) return;
-  stylesInjected = true;
+	if (stylesInjected) return;
+	stylesInjected = true;
 
-  injectBunkerStyles();
+	injectBunkerStyles();
 
-  const style = document.createElement('style');
-  style.textContent = `
+	const style = document.createElement('style');
+	style.textContent = `
     .slot-cell {
       --bv-outline: var(--ui-border-dark);
       --bv-frame-top: var(--ui-border);
@@ -235,5 +247,5 @@ ${bunkerBevelCss('.slot-cell', { chamfer: 2, frame: 1, frameLayers: [BUNKER_TEXT
       filter: brightness(1.35);
     }
   `;
-  document.head.appendChild(style);
+	document.head.appendChild(style);
 }

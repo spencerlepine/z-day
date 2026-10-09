@@ -7,22 +7,22 @@
  * play-test harness, via `window.__weather`).
  */
 export enum Weather {
-  CLEAR = 'clear',
-  RAIN = 'rain',
+	CLEAR = 'clear',
+	RAIN = 'rain',
 }
 
 export const weatherRuntime = {
-  weather: Weather.CLEAR,
-  _listeners: new Set<(weather: Weather) => void>(),
+	weather: Weather.CLEAR,
+	_listeners: new Set<(weather: Weather) => void>(),
 
-  /** Subscribes to every change. Returns an unsubscribe fn. */
-  onChange(fn: (weather: Weather) => void): () => void {
-    this._listeners.add(fn);
-    return () => this._listeners.delete(fn);
-  },
-  set(weather: Weather) {
-    if (weather === this.weather) return;
-    this.weather = weather;
-    for (const fn of this._listeners) fn(weather);
-  },
+	/** Subscribes to every change. Returns an unsubscribe fn. */
+	onChange(fn: (weather: Weather) => void): () => void {
+		this._listeners.add(fn);
+		return () => this._listeners.delete(fn);
+	},
+	set(weather: Weather) {
+		if (weather === this.weather) return;
+		this.weather = weather;
+		for (const fn of this._listeners) fn(weather);
+	},
 };

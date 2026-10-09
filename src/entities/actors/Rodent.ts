@@ -30,29 +30,39 @@ import { RODENT_AI_CONFIG, RodentType, RodentTypeDef } from './RodentTypes';
  * every transition out of the state is concerned.
  */
 export enum RodentState {
-  WANDER = 'wander',
-  /** Bolting away from the player after being startled. */
-  SCURRY = 'scurry',
+	WANDER = 'wander',
+	/** Bolting away from the player after being startled. */
+	SCURRY = 'scurry',
 }
 
 export class Rodent extends AiActor(Entity) {
-  typeName: RodentType;
-  typeDef: RodentTypeDef;
-  state: RodentState = RodentState.WANDER;
+	typeName: RodentType;
+	typeDef: RodentTypeDef;
+	state: RodentState = RodentState.WANDER;
 
-  /** Seconds left of the frozen pause between wander legs. */
-  wanderPauseTimer = 0;
+	/** Seconds left of the frozen pause between wander legs. */
+	wanderPauseTimer = 0;
 
-  /** Seconds until the next idle peep. */
-  peepTimer = 0;
+	/** Seconds until the next idle peep. */
+	peepTimer = 0;
 
-  constructor(id: string, typeName: RodentType, typeDef: RodentTypeDef, x: number, y: number) {
-    super(id, x, y, typeDef.stats);
-    this.typeName = typeName;
-    this.typeDef = typeDef;
-    this.peepTimer = randomInRange(typeDef.sounds.peepIntervalRange);
-    // Biased by this rodent's disposition like every later pause — see `AiShared.rollWanderPause`.
-    const { wander } = RODENT_AI_CONFIG;
-    this.wanderPauseTimer = rollWithPersonality(wander.pause, 1 - this.wanderSeed, wander.personalityWeight);
-  }
+	constructor(
+		id: string,
+		typeName: RodentType,
+		typeDef: RodentTypeDef,
+		x: number,
+		y: number,
+	) {
+		super(id, x, y, typeDef.stats);
+		this.typeName = typeName;
+		this.typeDef = typeDef;
+		this.peepTimer = randomInRange(typeDef.sounds.peepIntervalRange);
+		// Biased by this rodent's disposition like every later pause — see `AiShared.rollWanderPause`.
+		const { wander } = RODENT_AI_CONFIG;
+		this.wanderPauseTimer = rollWithPersonality(
+			wander.pause,
+			1 - this.wanderSeed,
+			wander.personalityWeight,
+		);
+	}
 }

@@ -25,12 +25,22 @@ const ALERT_ICON_HEIGHT = ALERT_ICON_STEM_HEIGHT + 1 + ALERT_ICON_DOT_HEIGHT;
  * and then only touch `visible` / `x` / `y` per frame.
  */
 export function drawAlertIcon(g: Graphics) {
-  const dotY = ALERT_ICON_STEM_HEIGHT + 1;
-  g.clear();
-  g.rect(0, 0, ALERT_ICON_WIDTH, ALERT_ICON_STEM_HEIGHT).fill({ color: ALERT_ICON_COLORS.fill });
-  g.rect(0.5, dotY, ALERT_ICON_WIDTH - 1, ALERT_ICON_DOT_HEIGHT).fill({ color: ALERT_ICON_COLORS.fill });
-  g.rect(0, 0, ALERT_ICON_WIDTH, ALERT_ICON_STEM_HEIGHT).stroke({ color: ALERT_ICON_COLORS.border, width: 0.5 });
-  g.rect(0.5, dotY, ALERT_ICON_WIDTH - 1, ALERT_ICON_DOT_HEIGHT).stroke({ color: ALERT_ICON_COLORS.border, width: 0.5 });
+	const dotY = ALERT_ICON_STEM_HEIGHT + 1;
+	g.clear();
+	g.rect(0, 0, ALERT_ICON_WIDTH, ALERT_ICON_STEM_HEIGHT).fill({
+		color: ALERT_ICON_COLORS.fill,
+	});
+	g.rect(0.5, dotY, ALERT_ICON_WIDTH - 1, ALERT_ICON_DOT_HEIGHT).fill({
+		color: ALERT_ICON_COLORS.fill,
+	});
+	g.rect(0, 0, ALERT_ICON_WIDTH, ALERT_ICON_STEM_HEIGHT).stroke({
+		color: ALERT_ICON_COLORS.border,
+		width: 0.5,
+	});
+	g.rect(0.5, dotY, ALERT_ICON_WIDTH - 1, ALERT_ICON_DOT_HEIGHT).stroke({
+		color: ALERT_ICON_COLORS.border,
+		width: 0.5,
+	});
 }
 
 /**
@@ -40,12 +50,12 @@ export function drawAlertIcon(g: Graphics) {
  * has no health bar, passes a flat gap.
  */
 export function positionAlertIcon(
-  g: Graphics,
-  entityX: number,
-  entityY: number,
-  hitboxW: number,
-  clearance: number,
+	g: Graphics,
+	entityX: number,
+	entityY: number,
+	hitboxW: number,
+	clearance: number,
 ) {
-  g.x = entityX + hitboxW / 2 - ALERT_ICON_WIDTH / 2;
-  g.y = entityY - ALERT_ICON_HEIGHT - clearance;
+	g.x = entityX + hitboxW / 2 - ALERT_ICON_WIDTH / 2;
+	g.y = entityY - ALERT_ICON_HEIGHT - clearance;
 }

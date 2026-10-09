@@ -30,15 +30,15 @@ export const HIT_FLASH_DURATION = 0.05;
 const FLASH_COOLDOWN = 0.28;
 
 export enum HitFlashColor {
-  WHITE = 'white',
-  RED = 'red',
-  ORANGE = 'orange',
+	WHITE = 'white',
+	RED = 'red',
+	ORANGE = 'orange',
 }
 
 const FLASH_TINTS: Record<HitFlashColor, number> = {
-  [HitFlashColor.WHITE]: 0xffffff,
-  [HitFlashColor.RED]: 0xff0000,
-  [HitFlashColor.ORANGE]: 0xff8a1c,
+	[HitFlashColor.WHITE]: 0xffffff,
+	[HitFlashColor.RED]: 0xff0000,
+	[HitFlashColor.ORANGE]: 0xff8a1c,
 };
 
 /**
@@ -53,55 +53,55 @@ const FLASH_TINTS: Record<HitFlashColor, number> = {
  * bringing an additive blend back.
  */
 const FLASH_ALPHAS: Record<HitFlashColor, number> = {
-  [HitFlashColor.WHITE]: 0.55,
-  [HitFlashColor.RED]: 0.8,
-  [HitFlashColor.ORANGE]: 0.7,
+	[HitFlashColor.WHITE]: 0.55,
+	[HitFlashColor.RED]: 0.8,
+	[HitFlashColor.ORANGE]: 0.7,
 };
 
 export class HitFlash {
-  private timer = 0;
-  /** Counts down through the flash AND the dead window after it — see FLASH_COOLDOWN. */
-  private cooldown = 0;
-  private overlay = new Sprite(Texture.EMPTY);
+	private timer = 0;
+	/** Counts down through the flash AND the dead window after it — see FLASH_COOLDOWN. */
+	private cooldown = 0;
+	private overlay = new Sprite(Texture.EMPTY);
 
-  constructor(color: HitFlashColor = HitFlashColor.WHITE) {
-    this.overlay.tint = FLASH_TINTS[color];
-    this.overlay.alpha = FLASH_ALPHAS[color];
-    this.overlay.visible = false;
-  }
+	constructor(color: HitFlashColor = HitFlashColor.WHITE) {
+		this.overlay.tint = FLASH_TINTS[color];
+		this.overlay.alpha = FLASH_ALPHAS[color];
+		this.overlay.visible = false;
+	}
 
-  /**
-   * Starts the flash, or *holds* one already running. Call from wherever damage is applied.
-   *
-   * Three cases, and the middle one is the whole point: a hit while the tint is already up
-   * extends it rather than restarting the on/off cycle, so back-to-back hits become one sustained
-   * tint instead of a strobe. A hit in the dead window after that gets no flash at all — the
-   * damage number and the blood carry it.
-   */
-  trigger(): void {
-    if (this.timer > 0) {
-      this.timer = HIT_FLASH_DURATION;
-      this.cooldown = HIT_FLASH_DURATION + FLASH_COOLDOWN;
-      return;
-    }
-    if (this.cooldown > 0) return;
-    this.timer = HIT_FLASH_DURATION;
-    this.cooldown = HIT_FLASH_DURATION + FLASH_COOLDOWN;
-  }
+	/**
+	 * Starts the flash, or *holds* one already running. Call from wherever damage is applied.
+	 *
+	 * Three cases, and the middle one is the whole point: a hit while the tint is already up
+	 * extends it rather than restarting the on/off cycle, so back-to-back hits become one sustained
+	 * tint instead of a strobe. A hit in the dead window after that gets no flash at all — the
+	 * damage number and the blood carry it.
+	 */
+	trigger(): void {
+		if (this.timer > 0) {
+			this.timer = HIT_FLASH_DURATION;
+			this.cooldown = HIT_FLASH_DURATION + FLASH_COOLDOWN;
+			return;
+		}
+		if (this.cooldown > 0) return;
+		this.timer = HIT_FLASH_DURATION;
+		this.cooldown = HIT_FLASH_DURATION + FLASH_COOLDOWN;
+	}
 
-  /**
-   * Ticks the timers and toggles a tinted copy of the current frame above `sprite`.
-   *
-   * The overlay is a child of the entity sprite, so it follows animation texture changes,
-   * position, scale, depth sorting, and camera transforms without another layer to maintain.
-   */
-  update(dt: number, sprite: Sprite): void {
-    if (this.timer > 0) this.timer -= dt;
-    if (this.cooldown > 0) this.cooldown -= dt;
+	/**
+	 * Ticks the timers and toggles a tinted copy of the current frame above `sprite`.
+	 *
+	 * The overlay is a child of the entity sprite, so it follows animation texture changes,
+	 * position, scale, depth sorting, and camera transforms without another layer to maintain.
+	 */
+	update(dt: number, sprite: Sprite): void {
+		if (this.timer > 0) this.timer -= dt;
+		if (this.cooldown > 0) this.cooldown -= dt;
 
-    if (this.overlay.parent !== sprite) sprite.addChild(this.overlay);
-    this.overlay.texture = sprite.texture;
-    this.overlay.anchor.set(sprite.anchor.x, sprite.anchor.y);
-    this.overlay.visible = this.timer > 0;
-  }
+		if (this.overlay.parent !== sprite) sprite.addChild(this.overlay);
+		this.overlay.texture = sprite.texture;
+		this.overlay.anchor.set(sprite.anchor.x, sprite.anchor.y);
+		this.overlay.visible = this.timer > 0;
+	}
 }

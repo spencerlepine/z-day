@@ -15,27 +15,27 @@ import { OverheatGauge } from '../traits/Overheat';
 import { ITEM_REGISTRY } from './ItemRegistry';
 
 export class WeaponHeat {
-  private gauges = new Map<string, OverheatGauge>();
+	private gauges = new Map<string, OverheatGauge>();
 
-  /** The item's gauge, created cold on first ask; null for an item with no `_overheat`. */
-  gaugeFor(itemId: string | null | undefined): OverheatGauge | null {
-    if (!itemId) return null;
-    const existing = this.gauges.get(itemId);
-    if (existing) return existing;
-    const config = ITEM_REGISTRY[itemId]?.metadata?._overheat;
-    if (!config) return null;
-    const gauge = new OverheatGauge(config);
-    this.gauges.set(itemId, gauge);
-    return gauge;
-  }
+	/** The item's gauge, created cold on first ask; null for an item with no `_overheat`. */
+	gaugeFor(itemId: string | null | undefined): OverheatGauge | null {
+		if (!itemId) return null;
+		const existing = this.gauges.get(itemId);
+		if (existing) return existing;
+		const config = ITEM_REGISTRY[itemId]?.metadata?._overheat;
+		if (!config) return null;
+		const gauge = new OverheatGauge(config);
+		this.gauges.set(itemId, gauge);
+		return gauge;
+	}
 
-  /** Cools every gauge, in hand or holstered. Call once per frame, before the frame's attacks. */
-  update(dt: number): void {
-    for (const gauge of this.gauges.values()) gauge.update(dt);
-  }
+	/** Cools every gauge, in hand or holstered. Call once per frame, before the frame's attacks. */
+	update(dt: number): void {
+		for (const gauge of this.gauges.values()) gauge.update(dt);
+	}
 
-  /** Every weapon back to cold. */
-  reset(): void {
-    this.gauges.clear();
-  }
+	/** Every weapon back to cold. */
+	reset(): void {
+		this.gauges.clear();
+	}
 }

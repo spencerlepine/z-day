@@ -7,7 +7,10 @@ import { ContractEventType, emit } from '../../contract/Events';
 import { gameStore } from '../../state/gameStore';
 
 export function enterRoom(mapId: string) {
-  const state = gameStore.getState();
-  emit(ContractEventType.ROOM_ENTERED, { room_id: mapId, first_visit: !state.isLocationVisited(mapId) });
-  state.markLocationVisited(mapId);
+	const state = gameStore.getState();
+	emit(ContractEventType.ROOM_ENTERED, {
+		room_id: mapId,
+		first_visit: !state.isLocationVisited(mapId),
+	});
+	state.markLocationVisited(mapId);
 }

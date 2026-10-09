@@ -29,39 +29,39 @@
 
 /** A seeded mulberry32 generator over [0, 1). For pure functions and tests; the game uses `simRandom`. */
 export function createRng(seed: number): () => number {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
+	let a = seed >>> 0;
+	return () => {
+		a = (a + 0x6d2b79f5) >>> 0;
+		let t = a;
+		t = Math.imul(t ^ (t >>> 15), t | 1);
+		t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+		return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+	};
 }
 
 /** A fresh 32-bit world seed. The one place a new world draws its entropy. */
 export function mintWorldSeed(): number {
-  return Math.floor(Math.random() * 0x100000000);
+	return Math.floor(Math.random() * 0x100000000);
 }
 
 /** Folds a resume point into a world seed — the integer bits of `salt` decide the result. */
 export function mixSeed(seed: number, salt: number): number {
-  return Math.imul((seed ^ Math.floor(salt * 1000)) >>> 0, 0x9e3779b1) >>> 0;
+	return Math.imul((seed ^ Math.floor(salt * 1000)) >>> 0, 0x9e3779b1) >>> 0;
 }
 
 let sim = createRng(mintWorldSeed());
 
 /** Restarts the sim stream at `seed`. Called by `globalStore` whenever the world it holds changes. */
 export function seedSimRandom(seed: number): void {
-  sim = createRng(seed);
+	sim = createRng(seed);
 }
 
 /** The simulation's roll over [0, 1): anything gameplay reads back or the save stores. */
 export function simRandom(): number {
-  return sim();
+	return sim();
 }
 
 /** A presentation-only roll over [0, 1): never feeds back into gameplay. */
 export function cosmeticRandom(): number {
-  return Math.random();
+	return Math.random();
 }

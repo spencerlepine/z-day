@@ -12,8 +12,8 @@
  * untouched, and the function is idempotent.
  */
 export function resolveAssetPath(path: string): string {
-  if (!path) return path;
-  if (/^[a-z][a-z0-9+.-]*:/i.test(path)) return path;
-  if (!path.startsWith('/')) return path;
-  return new URL(path.slice(1), document.baseURI).href;
+	if (!path) return path;
+	if (/^[a-z][a-z0-9+.-]*:/i.test(path)) return path;
+	if (!path.startsWith('/')) return path;
+	return new URL(path.slice(1), document.baseURI).href;
 }

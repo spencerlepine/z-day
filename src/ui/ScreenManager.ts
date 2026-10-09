@@ -341,26 +341,26 @@ import { menuKeyHint, HintSource, type KeyHint } from './MenuKeyHintHUD';
 import { cosmeticRandom } from '../Rng';
 
 export enum ScreenId {
-  TITLE = 'title',
-  LOAD_GAME = 'loadGame',
-  CHOOSE_SLOT = 'chooseSlot',
-  LAN_OPTIONS = 'lanOptions',
-  GUIDE = 'guide',
-  CREDITS = 'credits',
-  SETTINGS = 'settings',
-  GAME = 'game',
-  PAUSE = 'pause',
-  INVENTORY = 'inventory',
-  /**
-   * The chest looting surface — see `ChestOverlay`. Its `SCREEN_AUDIO` entry is deliberately
-   * empty: a chest's open/close pair is per *chest type* (`chestSounds` on its
-   * `InteractableDef`), and this table is keyed by screen, so it structurally could not vary.
-   */
-  CHEST = 'chest',
-  DIALOG = 'dialog',
-  /** Full-screen story slideshow — see `CutsceneOverlay`, the one story surface that is not a dim. */
-  CUTSCENE = 'cutscene',
-  DEATH = 'death',
+	TITLE = 'title',
+	LOAD_GAME = 'loadGame',
+	CHOOSE_SLOT = 'chooseSlot',
+	LAN_OPTIONS = 'lanOptions',
+	GUIDE = 'guide',
+	CREDITS = 'credits',
+	SETTINGS = 'settings',
+	GAME = 'game',
+	PAUSE = 'pause',
+	INVENTORY = 'inventory',
+	/**
+	 * The chest looting surface — see `ChestOverlay`. Its `SCREEN_AUDIO` entry is deliberately
+	 * empty: a chest's open/close pair is per *chest type* (`chestSounds` on its
+	 * `InteractableDef`), and this table is keyed by screen, so it structurally could not vary.
+	 */
+	CHEST = 'chest',
+	DIALOG = 'dialog',
+	/** Full-screen story slideshow — see `CutsceneOverlay`, the one story surface that is not a dim. */
+	CUTSCENE = 'cutscene',
+	DEATH = 'death',
 }
 
 /**
@@ -370,26 +370,38 @@ export enum ScreenId {
  * belongs to `MusicSystem` and the title track must not play underneath it.
  */
 export interface ScreenAudio {
-  openSound: string;
-  closeSound: string;
-  backgroundTrack: string | null;
+	openSound: string;
+	closeSound: string;
+	backgroundTrack: string | null;
 }
 
 const SCREEN_AUDIO: Record<ScreenId, ScreenAudio> = {
-  [ScreenId.TITLE]:     { openSound: '', closeSound: '', backgroundTrack: '/sfx/music/title.ogg' },
-  [ScreenId.LOAD_GAME]: { openSound: '', closeSound: '', backgroundTrack: '' },
-  [ScreenId.CHOOSE_SLOT]: { openSound: '', closeSound: '', backgroundTrack: '' },
-  [ScreenId.LAN_OPTIONS]: { openSound: '', closeSound: '', backgroundTrack: '' },
-  [ScreenId.GUIDE]:     { openSound: '', closeSound: '', backgroundTrack: '' },
-  [ScreenId.CREDITS]:   { openSound: '', closeSound: '', backgroundTrack: '' },
-  [ScreenId.SETTINGS]:  { openSound: '', closeSound: '', backgroundTrack: '' },
-  [ScreenId.GAME]:      { openSound: '', closeSound: '', backgroundTrack: null },
-  [ScreenId.PAUSE]:     { openSound: '', closeSound: '', backgroundTrack: '' },
-  [ScreenId.INVENTORY]: { openSound: '', closeSound: '', backgroundTrack: '' },
-  [ScreenId.CHEST]:     { openSound: '', closeSound: '', backgroundTrack: '' },
-  [ScreenId.DIALOG]:    { openSound: '', closeSound: '', backgroundTrack: '' },
-  [ScreenId.CUTSCENE]:  { openSound: '', closeSound: '', backgroundTrack: '' },
-  [ScreenId.DEATH]:     { openSound: '', closeSound: '', backgroundTrack: '' },
+	[ScreenId.TITLE]: {
+		openSound: '',
+		closeSound: '',
+		backgroundTrack: '/sfx/music/title.ogg',
+	},
+	[ScreenId.LOAD_GAME]: { openSound: '', closeSound: '', backgroundTrack: '' },
+	[ScreenId.CHOOSE_SLOT]: {
+		openSound: '',
+		closeSound: '',
+		backgroundTrack: '',
+	},
+	[ScreenId.LAN_OPTIONS]: {
+		openSound: '',
+		closeSound: '',
+		backgroundTrack: '',
+	},
+	[ScreenId.GUIDE]: { openSound: '', closeSound: '', backgroundTrack: '' },
+	[ScreenId.CREDITS]: { openSound: '', closeSound: '', backgroundTrack: '' },
+	[ScreenId.SETTINGS]: { openSound: '', closeSound: '', backgroundTrack: '' },
+	[ScreenId.GAME]: { openSound: '', closeSound: '', backgroundTrack: null },
+	[ScreenId.PAUSE]: { openSound: '', closeSound: '', backgroundTrack: '' },
+	[ScreenId.INVENTORY]: { openSound: '', closeSound: '', backgroundTrack: '' },
+	[ScreenId.CHEST]: { openSound: '', closeSound: '', backgroundTrack: '' },
+	[ScreenId.DIALOG]: { openSound: '', closeSound: '', backgroundTrack: '' },
+	[ScreenId.CUTSCENE]: { openSound: '', closeSound: '', backgroundTrack: '' },
+	[ScreenId.DEATH]: { openSound: '', closeSound: '', backgroundTrack: '' },
 };
 
 /**
@@ -412,15 +424,15 @@ const SELECT_HINT: KeyHint = { action: Action.ATTACK, label: 'Select' };
 const CLOSE_HINT: KeyHint = { action: Action.BACK, label: 'Close' };
 
 const SCREEN_KEY_HINTS: Partial<Record<ScreenId, KeyHint[]>> = {
-  [ScreenId.TITLE]: [SELECT_HINT],
-  [ScreenId.PAUSE]: [SELECT_HINT],
-  [ScreenId.LOAD_GAME]: [CLOSE_HINT, SELECT_HINT],
-  [ScreenId.CHOOSE_SLOT]: [CLOSE_HINT, SELECT_HINT],
-  [ScreenId.LAN_OPTIONS]: [CLOSE_HINT, SELECT_HINT],
-  [ScreenId.SETTINGS]: [CLOSE_HINT, SELECT_HINT],
-  [ScreenId.GUIDE]: [CLOSE_HINT, SELECT_HINT],
-  [ScreenId.CREDITS]: [CLOSE_HINT, SELECT_HINT],
-  [ScreenId.DEATH]: [SELECT_HINT],
+	[ScreenId.TITLE]: [SELECT_HINT],
+	[ScreenId.PAUSE]: [SELECT_HINT],
+	[ScreenId.LOAD_GAME]: [CLOSE_HINT, SELECT_HINT],
+	[ScreenId.CHOOSE_SLOT]: [CLOSE_HINT, SELECT_HINT],
+	[ScreenId.LAN_OPTIONS]: [CLOSE_HINT, SELECT_HINT],
+	[ScreenId.SETTINGS]: [CLOSE_HINT, SELECT_HINT],
+	[ScreenId.GUIDE]: [CLOSE_HINT, SELECT_HINT],
+	[ScreenId.CREDITS]: [CLOSE_HINT, SELECT_HINT],
+	[ScreenId.DEATH]: [SELECT_HINT],
 };
 
 /**
@@ -438,9 +450,9 @@ const SCREEN_KEY_HINTS: Partial<Record<ScreenId, KeyHint[]>> = {
  * `.ui-screen` in `ui-styles.ts` for that rule and for why the hide stays instant.
  */
 export interface Screen {
-  readonly id: ScreenId;
-  show(): void;
-  hide(): void;
+	readonly id: ScreenId;
+	show(): void;
+	hide(): void;
 }
 
 type ScreenChangeCallback = (from: ScreenId | null, to: ScreenId) => void;
@@ -454,217 +466,231 @@ type ScreenChangeCallback = (from: ScreenId | null, to: ScreenId) => void;
  * than rebooted.
  */
 export class ScreenManager {
-  private screens = new Map<ScreenId, Screen>();
-  private activeScreen: ScreenId | null = null;
-  private overlayStack: ScreenId[] = [];
-  private onChange: ScreenChangeCallback | null = null;
+	private screens = new Map<ScreenId, Screen>();
+	private activeScreen: ScreenId | null = null;
+	private overlayStack: ScreenId[] = [];
+	private onChange: ScreenChangeCallback | null = null;
 
-  private bgTrack: Howl | null = null;
-  private bgTrackPath: string | null = null;
-  private soundCache = new Map<string, Howl>();
+	private bgTrack: Howl | null = null;
+	private bgTrackPath: string | null = null;
+	private soundCache = new Map<string, Howl>();
 
-  constructor() {
-    gameStore.subscribe((state, prev) => {
-      if (state.musicEnabled === prev.musicEnabled) return;
-      this.applyMusicSetting(state.musicEnabled);
-    });
-  }
+	constructor() {
+		gameStore.subscribe((state, prev) => {
+			if (state.musicEnabled === prev.musicEnabled) return;
+			this.applyMusicSetting(state.musicEnabled);
+		});
+	}
 
-  register(screen: Screen) {
-    this.screens.set(screen.id, screen);
-  }
+	register(screen: Screen) {
+		this.screens.set(screen.id, screen);
+	}
 
-  setChangeCallback(cb: ScreenChangeCallback) {
-    this.onChange = cb;
-  }
+	setChangeCallback(cb: ScreenChangeCallback) {
+		this.onChange = cb;
+	}
 
-  /**
-   * Makes `id` the base screen, closing every overlay first. Fires the change
-   * callback, which is how index.ts knows to boot or resume the game.
-   */
-  switchTo(id: ScreenId) {
-    const prev = this.activeScreen;
+	/**
+	 * Makes `id` the base screen, closing every overlay first. Fires the change
+	 * callback, which is how index.ts knows to boot or resume the game.
+	 */
+	switchTo(id: ScreenId) {
+		const prev = this.activeScreen;
 
-    for (const overlayId of this.overlayStack) {
-      this.playCloseSound(overlayId);
-      this.screens.get(overlayId)?.hide();
-    }
-    this.overlayStack = [];
+		for (const overlayId of this.overlayStack) {
+			this.playCloseSound(overlayId);
+			this.screens.get(overlayId)?.hide();
+		}
+		this.overlayStack = [];
 
-    if (this.activeScreen) {
-      this.playCloseSound(this.activeScreen);
-      this.screens.get(this.activeScreen)?.hide();
-    }
+		if (this.activeScreen) {
+			this.playCloseSound(this.activeScreen);
+			this.screens.get(this.activeScreen)?.hide();
+		}
 
-    this.activeScreen = id;
-    this.playOpenSound(id);
-    this.transitionBackgroundTrack(id);
-    const screen = this.screens.get(id);
-    if (screen) screen.show();
-    this.refreshKeyHints();
-    this.logTransition(prev, id);
-    this.onChange?.(prev, id);
-  }
+		this.activeScreen = id;
+		this.playOpenSound(id);
+		this.transitionBackgroundTrack(id);
+		const screen = this.screens.get(id);
+		if (screen) screen.show();
+		this.refreshKeyHints();
+		this.logTransition(prev, id);
+		this.onChange?.(prev, id);
+	}
 
-  /** Layers a screen over the current one without hiding what's beneath it. */
-  pushOverlay(id: ScreenId) {
-    const prev = this.getActive();
-    this.overlayStack.push(id);
-    this.playOpenSound(id);
-    this.screens.get(id)?.show();
-    this.refreshKeyHints();
-    this.logTransition(prev, id);
-    this.onChange?.(this.activeScreen, id);
-  }
+	/** Layers a screen over the current one without hiding what's beneath it. */
+	pushOverlay(id: ScreenId) {
+		const prev = this.getActive();
+		this.overlayStack.push(id);
+		this.playOpenSound(id);
+		this.screens.get(id)?.show();
+		this.refreshKeyHints();
+		this.logTransition(prev, id);
+		this.onChange?.(this.activeScreen, id);
+	}
 
-  /** Closes the top overlay and reports the screen now in focus. */
-  popOverlay(): ScreenId | null {
-    const id = this.overlayStack.pop();
-    if (id) {
-      this.playCloseSound(id);
-      this.screens.get(id)?.hide();
-      this.refreshKeyHints();
-      const top = this.overlayStack[this.overlayStack.length - 1] ?? this.activeScreen;
-      if (top) {
-        this.logTransition(id, top);
-        this.onChange?.(id, top);
-      }
-    }
-    return id ?? null;
-  }
+	/** Closes the top overlay and reports the screen now in focus. */
+	popOverlay(): ScreenId | null {
+		const id = this.overlayStack.pop();
+		if (id) {
+			this.playCloseSound(id);
+			this.screens.get(id)?.hide();
+			this.refreshKeyHints();
+			const top =
+				this.overlayStack[this.overlayStack.length - 1] ?? this.activeScreen;
+			if (top) {
+				this.logTransition(id, top);
+				this.onChange?.(id, top);
+			}
+		}
+		return id ?? null;
+	}
 
-  popAllOverlays() {
-    while (this.overlayStack.length > 0) {
-      const id = this.overlayStack.pop()!;
-      this.playCloseSound(id);
-      this.screens.get(id)?.hide();
-      const top = this.overlayStack[this.overlayStack.length - 1] ?? this.activeScreen;
-      if (top) this.logTransition(id, top);
-    }
-    this.refreshKeyHints();
-  }
+	popAllOverlays() {
+		while (this.overlayStack.length > 0) {
+			const id = this.overlayStack.pop()!;
+			this.playCloseSound(id);
+			this.screens.get(id)?.hide();
+			const top =
+				this.overlayStack[this.overlayStack.length - 1] ?? this.activeScreen;
+			if (top) this.logTransition(id, top);
+		}
+		this.refreshKeyHints();
+	}
 
-  /**
-   * Publishes `id`'s entry from SCREEN_KEY_HINTS to the global strip, or clears it for null.
-   *
-   * Public because two screens — pause and death — are shown by calling `show()` on them
-   * directly rather than through `switchTo`/`pushOverlay`, so no transition runs and
-   * `getActive()` still reports GAME. They call this from their own `show()`/`hide()`
-   * instead. Going through here rather than touching `menuKeyHint` themselves keeps
-   * SCREEN_KEY_HINTS the single place any screen's hint is written down.
-   */
-  setKeyHintsFor(id: ScreenId | null) {
-    menuKeyHint.set(HintSource.SCREEN, id ? SCREEN_KEY_HINTS[id] ?? null : null);
-  }
+	/**
+	 * Publishes `id`'s entry from SCREEN_KEY_HINTS to the global strip, or clears it for null.
+	 *
+	 * Public because two screens — pause and death — are shown by calling `show()` on them
+	 * directly rather than through `switchTo`/`pushOverlay`, so no transition runs and
+	 * `getActive()` still reports GAME. They call this from their own `show()`/`hide()`
+	 * instead. Going through here rather than touching `menuKeyHint` themselves keeps
+	 * SCREEN_KEY_HINTS the single place any screen's hint is written down.
+	 */
+	setKeyHintsFor(id: ScreenId | null) {
+		menuKeyHint.set(
+			HintSource.SCREEN,
+			id ? (SCREEN_KEY_HINTS[id] ?? null) : null,
+		);
+	}
 
-  /**
-   * Points the global hint strip at whichever screen is now in focus. Every transition
-   * ends here, so the strip can't be left advertising a screen that has closed.
-   */
-  private refreshKeyHints() {
-    this.setKeyHintsFor(this.getActive());
-  }
+	/**
+	 * Points the global hint strip at whichever screen is now in focus. Every transition
+	 * ends here, so the strip can't be left advertising a screen that has closed.
+	 */
+	private refreshKeyHints() {
+		this.setKeyHintsFor(this.getActive());
+	}
 
-  private logTransition(from: ScreenId | null, to: ScreenId) {
-    debugRuntime.log(`[DEBUG] screen: ${from ?? 'none'} → ${to}`);
-  }
+	private logTransition(from: ScreenId | null, to: ScreenId) {
+		debugRuntime.log(`[DEBUG] screen: ${from ?? 'none'} → ${to}`);
+	}
 
-  /** The screen currently in focus — the top overlay if any, else the base screen. */
-  getActive(): ScreenId | null {
-    return this.overlayStack[this.overlayStack.length - 1] ?? this.activeScreen;
-  }
+	/** The screen currently in focus — the top overlay if any, else the base screen. */
+	getActive(): ScreenId | null {
+		return this.overlayStack[this.overlayStack.length - 1] ?? this.activeScreen;
+	}
 
-  /** The base screen, ignoring any overlays stacked on top of it. */
-  getBaseScreen(): ScreenId | null {
-    return this.activeScreen;
-  }
+	/** The base screen, ignoring any overlays stacked on top of it. */
+	getBaseScreen(): ScreenId | null {
+		return this.activeScreen;
+	}
 
-  hasOverlay(id: ScreenId): boolean {
-    return this.overlayStack.includes(id);
-  }
+	hasOverlay(id: ScreenId): boolean {
+		return this.overlayStack.includes(id);
+	}
 
-  getAudioConfig(id: ScreenId): ScreenAudio {
-    return SCREEN_AUDIO[id];
-  }
+	getAudioConfig(id: ScreenId): ScreenAudio {
+		return SCREEN_AUDIO[id];
+	}
 
-  private playOpenSound(id: ScreenId) {
-    const path = SCREEN_AUDIO[id].openSound;
-    if (path) this.playSfx(path);
-  }
+	private playOpenSound(id: ScreenId) {
+		const path = SCREEN_AUDIO[id].openSound;
+		if (path) this.playSfx(path);
+	}
 
-  private playCloseSound(id: ScreenId) {
-    const path = SCREEN_AUDIO[id].closeSound;
-    if (path) this.playSfx(path);
-  }
+	private playCloseSound(id: ScreenId) {
+		const path = SCREEN_AUDIO[id].closeSound;
+		if (path) this.playSfx(path);
+	}
 
-  /**
-   * Plays a UI one-shot at the SFX mix level. Public for the menus (`MenuNavigation`), which run
-   * on the title screen before the game's SoundSystem exists — this cache lives for the page.
-   */
-  playSfx(path: string) {
-    let howl = this.soundCache.get(path);
-    if (!howl) {
-      howl = new Howl({ src: [resolveAssetPath(path)], volume: SOUND_CONFIG.masterVolume });
-      this.soundCache.set(path, howl);
-    }
-    howl.play();
-  }
+	/**
+	 * Plays a UI one-shot at the SFX mix level. Public for the menus (`MenuNavigation`), which run
+	 * on the title screen before the game's SoundSystem exists — this cache lives for the page.
+	 */
+	playSfx(path: string) {
+		let howl = this.soundCache.get(path);
+		if (!howl) {
+			howl = new Howl({
+				src: [resolveAssetPath(path)],
+				volume: SOUND_CONFIG.masterVolume,
+			});
+			this.soundCache.set(path, howl);
+		}
+		howl.play();
+	}
 
-  /**
-   * Crossfades to a screen's background track. Screens that declare no track leave
-   * the current one playing, `null` fades it out, and re-entering a screen with the
-   * same track is a no-op so the music doesn't restart.
-   */
-  private getHowlVolume(howl: Howl): number {
-    return (howl as any)._volume ?? 0;
-  }
+	/**
+	 * Crossfades to a screen's background track. Screens that declare no track leave
+	 * the current one playing, `null` fades it out, and re-entering a screen with the
+	 * same track is a no-op so the music doesn't restart.
+	 */
+	private getHowlVolume(howl: Howl): number {
+		return (howl as unknown as { _volume?: number })._volume ?? 0;
+	}
 
-  private transitionBackgroundTrack(id: ScreenId) {
-    const path = SCREEN_AUDIO[id].backgroundTrack;
-    if (path === '' || path === this.bgTrackPath) return;
+	private transitionBackgroundTrack(id: ScreenId) {
+		const path = SCREEN_AUDIO[id].backgroundTrack;
+		if (path === '' || path === this.bgTrackPath) return;
 
-    if (this.bgTrack) {
-      const outgoing = this.bgTrack;
-      outgoing.fade(this.getHowlVolume(outgoing), 0, MUSIC_FADE_MS);
-      // Guarded: if this track is re-selected mid-fade, the listener fires on its fade-in instead.
-      outgoing.once('fade', () => {
-        if (this.bgTrack !== outgoing) outgoing.stop();
-      });
-    }
+		if (this.bgTrack) {
+			const outgoing = this.bgTrack;
+			outgoing.fade(this.getHowlVolume(outgoing), 0, MUSIC_FADE_MS);
+			// Guarded: if this track is re-selected mid-fade, the listener fires on its fade-in instead.
+			outgoing.once('fade', () => {
+				if (this.bgTrack !== outgoing) outgoing.stop();
+			});
+		}
 
-    this.bgTrackPath = path;
-    if (!path) {
-      this.bgTrack = null;
-      return;
-    }
+		this.bgTrackPath = path;
+		if (!path) {
+			this.bgTrack = null;
+			return;
+		}
 
-    let howl = this.soundCache.get(path);
-    if (!howl) {
-      howl = new Howl({ src: [resolveAssetPath(path)], loop: true, volume: 0 });
-      this.soundCache.set(path, howl);
-    }
+		let howl = this.soundCache.get(path);
+		if (!howl) {
+			howl = new Howl({ src: [resolveAssetPath(path)], loop: true, volume: 0 });
+			this.soundCache.set(path, howl);
+		}
 
-    howl.volume(0);
-    howl.loop(true);
-    if (!howl.playing()) {
-      howl.play();
-      const seekRandom = () => {
-        const dur = howl!.duration();
-        if (dur > 0) howl!.seek(cosmeticRandom() * dur);
-      };
-      if (howl.state() === 'loaded') seekRandom();
-      else howl.once('load', seekRandom);
-    }
-    const targetVolume = gameStore.getState().musicEnabled ? getMusicPlaybackVolume() : 0;
-    howl.fade(0, targetVolume, MUSIC_FADE_MS);
-    this.bgTrack = howl;
-  }
+		howl.volume(0);
+		howl.loop(true);
+		if (!howl.playing()) {
+			howl.play();
+			const seekRandom = () => {
+				const dur = howl!.duration();
+				if (dur > 0) howl!.seek(cosmeticRandom() * dur);
+			};
+			if (howl.state() === 'loaded') seekRandom();
+			else howl.once('load', seekRandom);
+		}
+		const targetVolume = gameStore.getState().musicEnabled
+			? getMusicPlaybackVolume()
+			: 0;
+		howl.fade(0, targetVolume, MUSIC_FADE_MS);
+		this.bgTrack = howl;
+	}
 
-  private applyMusicSetting(enabled: boolean) {
-    if (!this.bgTrack) return;
-    const targetVolume = enabled ? getMusicPlaybackVolume() : 0;
-    this.bgTrack.fade(this.getHowlVolume(this.bgTrack), targetVolume, MUSIC_FADE_MS);
-  }
+	private applyMusicSetting(enabled: boolean) {
+		if (!this.bgTrack) return;
+		const targetVolume = enabled ? getMusicPlaybackVolume() : 0;
+		this.bgTrack.fade(
+			this.getHowlVolume(this.bgTrack),
+			targetVolume,
+			MUSIC_FADE_MS,
+		);
+	}
 }
 
 export const screenManager = new ScreenManager();

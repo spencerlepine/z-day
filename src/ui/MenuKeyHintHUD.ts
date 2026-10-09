@@ -33,13 +33,13 @@ import { safeAreaRoot } from './SafeArea';
 
 /** One `[key] Label` pair. The letter is resolved at render time, never hardcoded. */
 export interface KeyHint {
-  action: Action;
-  label: string;
-  /**
-   * A second key for the same label, drawn after a slash — `[-]/[+] Zoom`. For a pair of keys
-   * that are two directions of one control, where two separate hints would read as two features.
-   */
-  pairedAction?: Action;
+	action: Action;
+	label: string;
+	/**
+	 * A second key for the same label, drawn after a slash — `[-]/[+] Zoom`. For a pair of keys
+	 * that are two directions of one control, where two separate hints would read as two features.
+	 */
+	pairedAction?: Action;
 }
 
 /**
@@ -47,20 +47,20 @@ export interface KeyHint {
  * {@link SOURCE_PRIORITY}, so that one array is the only place to look.
  */
 export enum HintSource {
-  /** A menu screen, driven by `ScreenManager` from its `SCREEN_KEY_HINTS` table. */
-  SCREEN = 'screen',
-  /**
-   * A story overlay — sign, dialog scene, cutscene. Its own slot rather than SCREEN's because
-   * the hint changes *per slide* (`Next` becomes `Close` on the last one), so it is written by
-   * the screen itself as it pages rather than looked up once from `SCREEN_KEY_HINTS`.
-   */
-  STORY = 'story',
-  /** The inventory menu, which is not a `ScreenManager` screen and so drives its own. */
-  INVENTORY = 'inventory',
-  /** The full-screen world map — also not a `ScreenManager` screen. */
-  MAP = 'map',
-  /** In-world modes with no menu attached (build mode). */
-  GAMEPLAY = 'gameplay',
+	/** A menu screen, driven by `ScreenManager` from its `SCREEN_KEY_HINTS` table. */
+	SCREEN = 'screen',
+	/**
+	 * A story overlay — sign, dialog scene, cutscene. Its own slot rather than SCREEN's because
+	 * the hint changes *per slide* (`Next` becomes `Close` on the last one), so it is written by
+	 * the screen itself as it pages rather than looked up once from `SCREEN_KEY_HINTS`.
+	 */
+	STORY = 'story',
+	/** The inventory menu, which is not a `ScreenManager` screen and so drives its own. */
+	INVENTORY = 'inventory',
+	/** The full-screen world map — also not a `ScreenManager` screen. */
+	MAP = 'map',
+	/** In-world modes with no menu attached (build mode). */
+	GAMEPLAY = 'gameplay',
 }
 
 /**
@@ -69,110 +69,112 @@ export enum HintSource {
  * cutscene covers the whole frame, so no other slot's hint could still be true.
  */
 const SOURCE_PRIORITY: HintSource[] = [
-  HintSource.STORY,
-  HintSource.SCREEN,
-  HintSource.MAP,
-  HintSource.INVENTORY,
-  HintSource.GAMEPLAY,
+	HintSource.STORY,
+	HintSource.SCREEN,
+	HintSource.MAP,
+	HintSource.INVENTORY,
+	HintSource.GAMEPLAY,
 ];
 
 const CONTAINER_ID = 'global-key-hint';
 
 class MenuKeyHintHUD {
-  private el: HTMLDivElement | null = null;
-  private slots = new Map<HintSource, KeyHint[]>();
-  /** Rendered markup, kept so an unchanged hint doesn't touch the DOM every frame. */
-  private currentHtml: string | null = null;
-  private visibilityListeners: Array<(showing: boolean) => void> = [];
+	private el: HTMLDivElement | null = null;
+	private slots = new Map<HintSource, KeyHint[]>();
+	/** Rendered markup, kept so an unchanged hint doesn't touch the DOM every frame. */
+	private currentHtml: string | null = null;
+	private visibilityListeners: Array<(showing: boolean) => void> = [];
 
-  /** Whether the strip is on screen — some source is claiming it. */
-  isShowing(): boolean {
-    return !!this.currentHtml;
-  }
+	/** Whether the strip is on screen — some source is claiming it. */
+	isShowing(): boolean {
+		return !!this.currentHtml;
+	}
 
-  /**
-   * Called whenever the strip appears or disappears. `GameKeyHintHUD` shares this corner and
-   * steps aside while the strip is up; it has to be told, because menus freeze the game loop
-   * that would otherwise let it notice.
-   */
-  onVisibilityChange(listener: (showing: boolean) => void) {
-    this.visibilityListeners.push(listener);
-  }
+	/**
+	 * Called whenever the strip appears or disappears. `GameKeyHintHUD` shares this corner and
+	 * steps aside while the strip is up; it has to be told, because menus freeze the game loop
+	 * that would otherwise let it notice.
+	 */
+	onVisibilityChange(listener: (showing: boolean) => void) {
+		this.visibilityListeners.push(listener);
+	}
 
-  /**
-   * Claims or releases `source`'s slot. Safe to call every frame — the DOM is only
-   * touched when the resulting hint actually changes.
-   */
-  set(source: HintSource, hints: KeyHint[] | null) {
-    if (hints && hints.length > 0) this.slots.set(source, hints);
-    else this.slots.delete(source);
-    this.render();
-  }
+	/**
+	 * Claims or releases `source`'s slot. Safe to call every frame — the DOM is only
+	 * touched when the resulting hint actually changes.
+	 */
+	set(source: HintSource, hints: KeyHint[] | null) {
+		if (hints && hints.length > 0) this.slots.set(source, hints);
+		else this.slots.delete(source);
+		this.render();
+	}
 
-  private render() {
-    const hints = this.resolve();
-    // Labels are written in Title Case at the call site and rendered as-is — no
-    // text-transform, so `Place/Pickup` keeps its capital P and reads as prose.
-    const keycap = (action: Action) => keycapHtml(action, { placement: KeycapPlacement.STATIC, small: true });
-    const html = hints
-      .map((h) => {
-        const keys = h.pairedAction
-          ? `${keycap(h.action)}<span class="global-key-hint__slash">/</span>${keycap(h.pairedAction)}`
-          : keycap(h.action);
-        return `<span class="global-key-hint__pair">${keys}<span class="global-key-hint__label">${h.label}</span></span>`;
-      })
-      .join('');
+	private render() {
+		const hints = this.resolve();
+		// Labels are written in Title Case at the call site and rendered as-is — no
+		// text-transform, so `Place/Pickup` keeps its capital P and reads as prose.
+		const keycap = (action: Action) =>
+			keycapHtml(action, { placement: KeycapPlacement.STATIC, small: true });
+		const html = hints
+			.map((h) => {
+				const keys = h.pairedAction
+					? `${keycap(h.action)}<span class="global-key-hint__slash">/</span>${keycap(h.pairedAction)}`
+					: keycap(h.action);
+				return `<span class="global-key-hint__pair">${keys}<span class="global-key-hint__label">${h.label}</span></span>`;
+			})
+			.join('');
 
-    if (html === this.currentHtml) return;
-    const wasShowing = this.isShowing();
-    this.currentHtml = html;
+		if (html === this.currentHtml) return;
+		const wasShowing = this.isShowing();
+		this.currentHtml = html;
 
-    const el = this.ensureElement();
-    el.innerHTML = html;
-    el.style.display = html ? 'flex' : 'none';
-    if (this.isShowing() !== wasShowing) {
-      for (const listener of this.visibilityListeners) listener(this.isShowing());
-    }
-  }
+		const el = this.ensureElement();
+		el.innerHTML = html;
+		el.style.display = html ? 'flex' : 'none';
+		if (this.isShowing() !== wasShowing) {
+			for (const listener of this.visibilityListeners)
+				listener(this.isShowing());
+		}
+	}
 
-  /** The winning slot's hints, or an empty list when nothing is claiming the strip. */
-  private resolve(): KeyHint[] {
-    for (const source of SOURCE_PRIORITY) {
-      const hints = this.slots.get(source);
-      if (hints) return hints;
-    }
-    return [];
-  }
+	/** The winning slot's hints, or an empty list when nothing is claiming the strip. */
+	private resolve(): KeyHint[] {
+		for (const source of SOURCE_PRIORITY) {
+			const hints = this.slots.get(source);
+			if (hints) return hints;
+		}
+		return [];
+	}
 
-  private ensureElement(): HTMLDivElement {
-    if (this.el) return this.el;
-    injectBunkerStyles();
-    injectStyles();
+	private ensureElement(): HTMLDivElement {
+		if (this.el) return this.el;
+		injectBunkerStyles();
+		injectStyles();
 
-    const div = document.createElement('div');
-    div.id = CONTAINER_ID;
-    /*
-     * No panel behind the strip — a filled container reads as a button and invites a click
-     * on something that is only a caption. The key badges keep their own chrome (they are
-     * standing in for a physical key, so they should look like one) and the labels get a
-     * black outline instead, which is what keeps them legible over both a lit menu panel
-     * and a dark world tile.
-     */
-    div.style.display = 'none';
-    safeAreaRoot().appendChild(div);
-    this.el = div;
-    return div;
-  }
+		const div = document.createElement('div');
+		div.id = CONTAINER_ID;
+		/*
+		 * No panel behind the strip — a filled container reads as a button and invites a click
+		 * on something that is only a caption. The key badges keep their own chrome (they are
+		 * standing in for a physical key, so they should look like one) and the labels get a
+		 * black outline instead, which is what keeps them legible over both a lit menu panel
+		 * and a dark world tile.
+		 */
+		div.style.display = 'none';
+		safeAreaRoot().appendChild(div);
+		this.el = div;
+		return div;
+	}
 }
 
 let stylesInjected = false;
 
 function injectStyles() {
-  if (stylesInjected) return;
-  stylesInjected = true;
+	if (stylesInjected) return;
+	stylesInjected = true;
 
-  const style = document.createElement('style');
-  style.textContent = `
+	const style = document.createElement('style');
+	style.textContent = `
     /*
      * Pinned above everything: it labels whichever screen is on top, so it has to outrank
      * them all rather than sit inside any one of them. That means clearing the whole screen
@@ -225,7 +227,7 @@ function injectStyles() {
         0 var(--ui-line) 0 var(--ui-bg-black), 0 calc(var(--ui-line) * -1) 0 var(--ui-bg-black);
     }
   `;
-  document.head.appendChild(style);
+	document.head.appendChild(style);
 }
 
 export const menuKeyHint = new MenuKeyHintHUD();

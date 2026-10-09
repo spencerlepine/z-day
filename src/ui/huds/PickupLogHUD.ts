@@ -12,7 +12,11 @@
  * behind the inventory or a pause.
  */
 import { ITEM_REGISTRY, Rarity } from '../../entities/items/ItemRegistry';
-import { BACKPACK_ICON_LEFT_INSET_U, ICON_GAP_U, ICON_U } from './GameKeyHintHUD';
+import {
+	BACKPACK_ICON_LEFT_INSET_U,
+	ICON_GAP_U,
+	ICON_U,
+} from './GameKeyHintHUD';
 import { UILayer } from '../Layers';
 import { safeAreaRoot } from '../SafeArea';
 import { uiPx } from '../styles/SharedStyles';
@@ -24,64 +28,70 @@ const FADE_DURATION = 0.4;
 const MAX_LINES = 6;
 
 interface LogLine {
-  el: HTMLDivElement;
-  remaining: number;
+	el: HTMLDivElement;
+	remaining: number;
 }
 
 export class PickupLogHUD {
-  private container: HTMLDivElement;
-  /** Oldest first. */
-  private lines: LogLine[] = [];
+	private container: HTMLDivElement;
+	/** Oldest first. */
+	private lines: LogLine[] = [];
 
-  constructor() {
-    injectStyles();
-    this.container = document.createElement('div');
-    this.container.id = 'hud-pickup-log';
-    safeAreaRoot().appendChild(this.container);
-    this.setVisible(false);
-  }
+	constructor() {
+		injectStyles();
+		this.container = document.createElement('div');
+		this.container.id = 'hud-pickup-log';
+		safeAreaRoot().appendChild(this.container);
+		this.setVisible(false);
+	}
 
-  /** Logs a pickup of `quantity` × `itemId`. */
-  push(itemId: string, quantity: number) {
-    const def = ITEM_REGISTRY[itemId];
-    const name = def?.name ?? itemId;
-    const rarity = def?.metadata?._rarity;
-    const el = document.createElement('div');
-    // Common and unrated stay white; the rest wear the slot ring's `--ui-rarity-*` colour.
-    el.className = rarity && rarity !== Rarity.COMMON ? `pickup-log__line pickup-log__line--${rarity}` : 'pickup-log__line';
-    el.textContent = quantity > 1 ? `+ ${name} x${quantity}` : `+ ${name}`;
-    this.container.appendChild(el);
-    this.lines.push({ el, remaining: LINE_DURATION });
-    while (this.lines.length > MAX_LINES) this.lines.shift()!.el.remove();
-  }
+	/** Logs a pickup of `quantity` × `itemId`. */
+	push(itemId: string, quantity: number) {
+		const def = ITEM_REGISTRY[itemId];
+		const name = def?.name ?? itemId;
+		const rarity = def?.metadata?._rarity;
+		const el = document.createElement('div');
+		// Common and unrated stay white; the rest wear the slot ring's `--ui-rarity-*` colour.
+		el.className =
+			rarity && rarity !== Rarity.COMMON
+				? `pickup-log__line pickup-log__line--${rarity}`
+				: 'pickup-log__line';
+		el.textContent = quantity > 1 ? `+ ${name} x${quantity}` : `+ ${name}`;
+		this.container.appendChild(el);
+		this.lines.push({ el, remaining: LINE_DURATION });
+		while (this.lines.length > MAX_LINES) this.lines.shift()!.el.remove();
+	}
 
-  update(dt: number) {
-    for (const line of this.lines) {
-      line.remaining -= dt;
-      line.el.style.opacity = String(Math.max(0, Math.min(1, line.remaining / FADE_DURATION)));
-    }
-    while (this.lines.length && this.lines[0].remaining <= 0) this.lines.shift()!.el.remove();
-  }
+	update(dt: number) {
+		for (const line of this.lines) {
+			line.remaining -= dt;
+			line.el.style.opacity = String(
+				Math.max(0, Math.min(1, line.remaining / FADE_DURATION)),
+			);
+		}
+		while (this.lines.length && this.lines[0].remaining <= 0)
+			this.lines.shift()!.el.remove();
+	}
 
-  /** Drops every line (map change, death, respawn). */
-  clear() {
-    for (const line of this.lines) line.el.remove();
-    this.lines = [];
-  }
+	/** Drops every line (map change, death, respawn). */
+	clear() {
+		for (const line of this.lines) line.el.remove();
+		this.lines = [];
+	}
 
-  setVisible(visible: boolean) {
-    this.container.style.display = visible ? 'flex' : 'none';
-  }
+	setVisible(visible: boolean) {
+		this.container.style.display = visible ? 'flex' : 'none';
+	}
 }
 
 let stylesInjected = false;
 
 function injectStyles() {
-  if (stylesInjected) return;
-  stylesInjected = true;
+	if (stylesInjected) return;
+	stylesInjected = true;
 
-  const style = document.createElement('style');
-  style.textContent = `
+	const style = document.createElement('style');
+	style.textContent = `
     /*
      * Flush with the safe area's bottom-left corner, lifted clear of the key hint's backpack
      * icon below it. Reversed, so the first line sits at the bottom.
@@ -106,5 +116,5 @@ function injectStyles() {
     .pickup-log__line--epic { color: var(--ui-rarity-epic); }
     .pickup-log__line--legendary { color: var(--ui-rarity-legendary); }
   `;
-  document.head.appendChild(style);
+	document.head.appendChild(style);
 }

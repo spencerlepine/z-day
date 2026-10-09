@@ -33,12 +33,29 @@ import { DEBUG_MODE, GAME_VERSION, TILE_SIZE } from '../constants';
 import { MAX_TAMED_DOGS } from '../entities/actors/DogTypes';
 import { type BuffRecord, playerBuffs } from '../entities/traits/Buffs';
 import { type DebuffRecord, playerDebuffs } from '../entities/traits/Debuffs';
-import { EquipType, getItemCutscene, getStatMultiplier, ITEM_REGISTRY, ItemId, NEUTRAL_MULTIPLIER, Rarity, StatMultiplier } from '../entities/items/ItemRegistry';
+import {
+	EquipType,
+	getItemCutscene,
+	getStatMultiplier,
+	ITEM_REGISTRY,
+	ItemId,
+	NEUTRAL_MULTIPLIER,
+	Rarity,
+	StatMultiplier,
+} from '../entities/items/ItemRegistry';
 import type { StorySceneId } from '../entities/world/StoryScenes';
 import type { EnemyType } from '../entities/actors/EnemyTypes';
-import { CATEGORY_SORT_ORDER, ItemCategory } from '../entities/items/ItemCategory';
+import {
+	CATEGORY_SORT_ORDER,
+	ItemCategory,
+} from '../entities/items/ItemCategory';
 import { RARITY_SORT_ORDER } from '../entities/items/Rarity';
-import { PLAYER_INITIAL_HUNGER, PLAYER_MAX_HUNGER, PLAYER_SPRINT, PLAYER_STATS } from '../entities/actors/PlayerConfig';
+import {
+	PLAYER_INITIAL_HUNGER,
+	PLAYER_MAX_HUNGER,
+	PLAYER_SPRINT,
+	PLAYER_STATS,
+} from '../entities/actors/PlayerConfig';
 import { mintWorldSeed } from '../Rng';
 import { saveSlotPersistOptions } from './saveSlotStorage';
 import { globalStore, LOCAL_PLAYER_ID } from './globalStore';
@@ -48,8 +65,8 @@ import { ContractEventType, emit } from '../contract/Events';
 import { itemContractCategoryOf } from '../entities/ContractContent';
 
 export interface InventorySlot {
-  itemId: string;
-  quantity: number;
+	itemId: string;
+	quantity: number;
 }
 
 /**
@@ -82,43 +99,43 @@ export type InventoryGrid = (InventorySlot | null)[];
  * changes, so untouched stacks keep their identity.
  */
 function placeIntoGrid(
-  grid: InventoryGrid,
-  capacity: number,
-  itemId: string,
-  quantity: number,
+	grid: InventoryGrid,
+	capacity: number,
+	itemId: string,
+	quantity: number,
 ): { grid: InventoryGrid; placed: number } {
-  const def = ITEM_REGISTRY[itemId];
-  if (!def || quantity <= 0) return { grid, placed: 0 };
+	const def = ITEM_REGISTRY[itemId];
+	if (!def || quantity <= 0) return { grid, placed: 0 };
 
-  const next = [...grid];
-  let remaining = quantity;
+	const next = [...grid];
+	let remaining = quantity;
 
-  if (def.stackable) {
-    for (let i = 0; i < next.length && remaining > 0; i++) {
-      const slot = next[i];
-      if (slot?.itemId !== itemId) continue;
-      const space = def.maxStack - slot.quantity;
-      if (space <= 0) continue;
-      const add = Math.min(remaining, space);
-      next[i] = { ...slot, quantity: slot.quantity + add };
-      remaining -= add;
-    }
-  }
+	if (def.stackable) {
+		for (let i = 0; i < next.length && remaining > 0; i++) {
+			const slot = next[i];
+			if (slot?.itemId !== itemId) continue;
+			const space = def.maxStack - slot.quantity;
+			if (space <= 0) continue;
+			const add = Math.min(remaining, space);
+			next[i] = { ...slot, quantity: slot.quantity + add };
+			remaining -= add;
+		}
+	}
 
-  while (remaining > 0) {
-    let target = next.indexOf(null);
-    if (target === -1) {
-      if (next.length >= capacity) break;
-      next.push(null);
-      target = next.length - 1;
-    }
-    // A non-stackable item occupies a whole slot per unit, so each pass places exactly one.
-    const add = def.stackable ? Math.min(remaining, def.maxStack) : 1;
-    next[target] = { itemId, quantity: add };
-    remaining -= add;
-  }
+	while (remaining > 0) {
+		let target = next.indexOf(null);
+		if (target === -1) {
+			if (next.length >= capacity) break;
+			next.push(null);
+			target = next.length - 1;
+		}
+		// A non-stackable item occupies a whole slot per unit, so each pass places exactly one.
+		const add = def.stackable ? Math.min(remaining, def.maxStack) : 1;
+		next[target] = { itemId, quantity: add };
+		remaining -= add;
+	}
 
-  return { grid: next, placed: quantity - remaining };
+	return { grid: next, placed: quantity - remaining };
 }
 
 /**
@@ -146,18 +163,22 @@ export const WEAPON_SLOT_COUNT = 5;
  * weapon live in combat that the HUD never draws.
  */
 export function normalizeSlots(
-  slots: (string | null)[] | undefined,
-  activeSlotIndex: number | undefined,
+	slots: (string | null)[] | undefined,
+	activeSlotIndex: number | undefined,
 ): { equippedSlots: (string | null)[]; activeSlotIndex: number } {
-  const source = Array.isArray(slots) ? slots : [];
-  const next: (string | null)[] = [];
-  for (let i = 0; i < WEAPON_SLOT_COUNT; i++) {
-    next.push(source[i] ?? null);
-  }
-  const index = typeof activeSlotIndex === 'number' && Number.isFinite(activeSlotIndex)
-    ? Math.min(Math.max(Math.trunc(activeSlotIndex), 0), WEAPON_SLOT_COUNT - 1)
-    : 0;
-  return { equippedSlots: next, activeSlotIndex: index };
+	const source = Array.isArray(slots) ? slots : [];
+	const next: (string | null)[] = [];
+	for (let i = 0; i < WEAPON_SLOT_COUNT; i++) {
+		next.push(source[i] ?? null);
+	}
+	const index =
+		typeof activeSlotIndex === 'number' && Number.isFinite(activeSlotIndex)
+			? Math.min(
+					Math.max(Math.trunc(activeSlotIndex), 0),
+					WEAPON_SLOT_COUNT - 1,
+				)
+			: 0;
+	return { equippedSlots: next, activeSlotIndex: index };
 }
 
 /**
@@ -166,20 +187,46 @@ export function normalizeSlots(
  * slots contribute stats, so adding a fourth gear slot is one entry here.
  */
 function wornGear(
-  state: Pick<GameState, 'equippedHeadgear' | 'equippedArmor' | 'equippedShoes' | 'inventory'>,
+	state: Pick<
+		GameState,
+		'equippedHeadgear' | 'equippedArmor' | 'equippedShoes' | 'inventory'
+	>,
 ): string[] {
-  return [state.equippedHeadgear, state.equippedArmor, state.equippedShoes].filter(
-    (itemId): itemId is string => !!itemId && state.inventory.some((s) => s?.itemId === itemId),
-  );
+	return [
+		state.equippedHeadgear,
+		state.equippedArmor,
+		state.equippedShoes,
+	].filter(
+		(itemId): itemId is string =>
+			!!itemId && state.inventory.some((s) => s?.itemId === itemId),
+	);
 }
 
 /** The worn gear and off-hand item that actually light: `_lightRadius` items work only while a `_powerSource` item is carried. */
 function poweredLights(
-  state: Pick<GameState, 'equippedHeadgear' | 'equippedArmor' | 'equippedShoes' | 'equippedOffhand' | 'inventory'>,
+	state: Pick<
+		GameState,
+		| 'equippedHeadgear'
+		| 'equippedArmor'
+		| 'equippedShoes'
+		| 'equippedOffhand'
+		| 'inventory'
+	>,
 ): string[] {
-  if (!state.inventory.some((s) => s && ITEM_REGISTRY[s.itemId]?.metadata?._powerSource)) return [];
-  const offhand = state.equippedOffhand && state.inventory.some((s) => s?.itemId === state.equippedOffhand) ? [state.equippedOffhand] : [];
-  return [...wornGear(state), ...offhand].filter((itemId) => (ITEM_REGISTRY[itemId]?.metadata?._lightRadius ?? 0) > 0);
+	if (
+		!state.inventory.some(
+			(s) => s && ITEM_REGISTRY[s.itemId]?.metadata?._powerSource,
+		)
+	)
+		return [];
+	const offhand =
+		state.equippedOffhand &&
+		state.inventory.some((s) => s?.itemId === state.equippedOffhand)
+			? [state.equippedOffhand]
+			: [];
+	return [...wornGear(state), ...offhand].filter(
+		(itemId) => (ITEM_REGISTRY[itemId]?.metadata?._lightRadius ?? 0) > 0,
+	);
 }
 
 /**
@@ -189,14 +236,16 @@ function poweredLights(
  * be auto-assigned a slot by `autoEquipToSlot`.
  */
 function isSlotBarItem(itemId: string): boolean {
-  const def = ITEM_REGISTRY[itemId];
-  if (!def) return false;
-  const meta = def.metadata;
-  if (meta?._equipType || meta?._offhand) return false;
-  return def.consumable
-    || meta?.attackStat !== undefined
-    || meta?._throwType !== undefined
-    || meta?._placeable === true;
+	const def = ITEM_REGISTRY[itemId];
+	if (!def) return false;
+	const meta = def.metadata;
+	if (meta?._equipType || meta?._offhand) return false;
+	return (
+		def.consumable ||
+		meta?.attackStat !== undefined ||
+		meta?._throwType !== undefined ||
+		meta?._placeable === true
+	);
 }
 
 // --- DEV TESTING: initial game state ---
@@ -217,18 +266,20 @@ function isSlotBarItem(itemId: string): boolean {
  * that pack from the defaults would need this trimmed to 10.
  */
 const DEV_INITIAL_INVENTORY: InventorySlot[] = [
-  ...Object.keys(ITEM_REGISTRY)
-    .map((id) => ({ itemId: id, quantity: ITEM_REGISTRY[id].maxStack })),
-  // DEV TESTING: a deliberate second .556 stack, to eyeball that spending from one stack
-  // leaves the other untouched and doesn't slide it into the emptied cell.
-  { itemId: ItemId.AMMO_556, quantity: 30 },
+	...Object.keys(ITEM_REGISTRY).map((id) => ({
+		itemId: id,
+		quantity: ITEM_REGISTRY[id].maxStack,
+	})),
+	// DEV TESTING: a deliberate second .556 stack, to eyeball that spending from one stack
+	// leaves the other untouched and doesn't slide it into the emptied cell.
+	{ itemId: ItemId.AMMO_556, quantity: 30 },
 ];
 
 // Padded/truncated to WEAPON_SLOT_COUNT, so this list doesn't have to be re-edited when
 // the slot count changes.
 const DEV_INITIAL_EQUIPPED: (string | null)[] = normalizeSlots(
-  [ItemId.M4A4, ItemId.DEAGLE, ItemId.BONE, ItemId.MOLOTOV, ItemId.GRENADE],
-  0,
+	[ItemId.M4A4, ItemId.DEAGLE, ItemId.BONE, ItemId.MOLOTOV, ItemId.GRENADE],
+	0,
 ).equippedSlots;
 
 /**
@@ -240,56 +291,74 @@ const DEV_INITIAL_EQUIPPED: (string | null)[] = normalizeSlots(
  */
 /** The `traversedPassages` key of the passage between two maps — the same in either direction. */
 export function passageKey(mapIdA: string, mapIdB: string): string {
-  return mapIdA < mapIdB ? `${mapIdA}|${mapIdB}` : `${mapIdB}|${mapIdA}`;
+	return mapIdA < mapIdB ? `${mapIdA}|${mapIdB}` : `${mapIdB}|${mapIdA}`;
 }
 
 export function freshDefaultState() {
-  return {
-    version: GAME_VERSION,
-    masterVolume: 1.0,
-    musicEnabled: true,
-    screenShake: true,
-    health: PLAYER_STATS.health,
-    maxHealth: PLAYER_STATS.health,
-    hunger: PLAYER_INITIAL_HUNGER,
-    maxHunger: PLAYER_MAX_HUNGER,
-    currentMap: '001_overworld', // TODO-DEV-TESTING
-    playerPosition: { x: 880, y: 768 }, // spawnX:55 * 16, spawnY:48 * 16 from 001_overworld.json
-    inventory: (DEBUG_MODE ? DEV_INITIAL_INVENTORY.map((s) => ({ ...s })) : []) as InventoryGrid,
-    equippedSlots: DEBUG_MODE ? [...DEV_INITIAL_EQUIPPED] : normalizeSlots([], 0).equippedSlots,
-    activeSlotIndex: 0,
-    equippedHeadgear: null as string | null,
-    equippedArmor: null as string | null,
-    equippedShoes: (DEBUG_MODE ? ItemId.TACTICAL_CROCS : null) as string | null,
-    equippedBackpack: (DEBUG_MODE ? ItemId.ASSAULT_PACK : null) as string | null,
-    equippedOffhand: (DEBUG_MODE ? ItemId.RADAR : null) as string | null,
-    lastSaveTimestamp: null as number | null,
-    createdTimestamp: null as number | null,
-    visitedLocations: {} as Record<string, boolean>,
-    traversedPassages: {} as Record<string, boolean>,
-    dogs: [] as DogSave[],
-    discoveredEnemies: [] as EnemyType[],
-    killCount: 0,
-    daysAlive: 0,
-    mapDiscovery: { worldId: '', cells: '' } as MapDiscoverySave,
-    activeBuffs: [] as BuffRecord[],
-    activeDebuffs: [] as DebuffRecord[],
-    completedScenes: {} as Record<string, boolean>,
-    pendingSceneId: null as string | null,
-  };
+	return {
+		version: GAME_VERSION,
+		masterVolume: 1.0,
+		musicEnabled: true,
+		screenShake: true,
+		health: PLAYER_STATS.health,
+		maxHealth: PLAYER_STATS.health,
+		hunger: PLAYER_INITIAL_HUNGER,
+		maxHunger: PLAYER_MAX_HUNGER,
+		currentMap: '001_overworld', // TODO-DEV-TESTING
+		playerPosition: { x: 880, y: 768 }, // spawnX:55 * 16, spawnY:48 * 16 from 001_overworld.json
+		inventory: (DEBUG_MODE
+			? DEV_INITIAL_INVENTORY.map((s) => ({ ...s }))
+			: []) as InventoryGrid,
+		equippedSlots: DEBUG_MODE
+			? [...DEV_INITIAL_EQUIPPED]
+			: normalizeSlots([], 0).equippedSlots,
+		activeSlotIndex: 0,
+		equippedHeadgear: null as string | null,
+		equippedArmor: null as string | null,
+		equippedShoes: (DEBUG_MODE ? ItemId.TACTICAL_CROCS : null) as string | null,
+		equippedBackpack: (DEBUG_MODE ? ItemId.ASSAULT_PACK : null) as
+			string | null,
+		equippedOffhand: (DEBUG_MODE ? ItemId.RADAR : null) as string | null,
+		lastSaveTimestamp: null as number | null,
+		createdTimestamp: null as number | null,
+		visitedLocations: {} as Record<string, boolean>,
+		traversedPassages: {} as Record<string, boolean>,
+		dogs: [] as DogSave[],
+		discoveredEnemies: [] as EnemyType[],
+		killCount: 0,
+		daysAlive: 0,
+		mapDiscovery: { worldId: '', cells: '' } as MapDiscoverySave,
+		activeBuffs: [] as BuffRecord[],
+		activeDebuffs: [] as DebuffRecord[],
+		completedScenes: {} as Record<string, boolean>,
+		pendingSceneId: null as string | null,
+	};
 }
 
 /**
  * Every overworld map's `spawnX`/`spawnY` (tiles), from `assets/maps/<id>.json` — kept in step by
  * `spawnPosition.test.ts`. A new game starts on a random one.
  */
-const OVERWORLD_SPAWNS: ReadonlyArray<readonly [mapId: string, spawnX: number, spawnY: number]> = [
-  ['001_overworld', 55, 48], ['002_overworld', 54, 47], ['003_overworld', 63, 56],
-  ['004_overworld', 55, 48], ['005_overworld', 66, 59], ['006_overworld', 65, 58],
-  ['007_overworld', 49, 42], ['008_overworld', 56, 49], ['009_overworld', 65, 58],
-  ['010_overworld', 49, 48], ['011_overworld', 50, 43], ['012_overworld', 55, 48],
-  ['013_overworld', 58, 51], ['014_overworld', 69, 62], ['015_overworld', 65, 58],
-  ['016_overworld', 67, 70], ['017_overworld', 61, 61],
+const OVERWORLD_SPAWNS: ReadonlyArray<
+	readonly [mapId: string, spawnX: number, spawnY: number]
+> = [
+	['001_overworld', 55, 48],
+	['002_overworld', 54, 47],
+	['003_overworld', 63, 56],
+	['004_overworld', 55, 48],
+	['005_overworld', 66, 59],
+	['006_overworld', 65, 58],
+	['007_overworld', 49, 42],
+	['008_overworld', 56, 49],
+	['009_overworld', 65, 58],
+	['010_overworld', 49, 48],
+	['011_overworld', 50, 43],
+	['012_overworld', 55, 48],
+	['013_overworld', 58, 51],
+	['014_overworld', 69, 62],
+	['015_overworld', 65, 58],
+	['016_overworld', 67, 70],
+	['017_overworld', 61, 61],
 ];
 
 /**
@@ -299,12 +368,13 @@ const OVERWORLD_SPAWNS: ReadonlyArray<readonly [mapId: string, spawnX: number, s
  */
 // TODO-DEV-TESTING: random start map is temporary — switch back to `freshDefaultState()` (001_overworld) later.
 export function freshNewGameState() {
-  const [currentMap, spawnX, spawnY] = OVERWORLD_SPAWNS[mintWorldSeed() % OVERWORLD_SPAWNS.length];
-  return {
-    ...freshDefaultState(),
-    currentMap,
-    playerPosition: { x: spawnX * TILE_SIZE, y: spawnY * TILE_SIZE },
-  };
+	const [currentMap, spawnX, spawnY] =
+		OVERWORLD_SPAWNS[mintWorldSeed() % OVERWORLD_SPAWNS.length];
+	return {
+		...freshDefaultState(),
+		currentMap,
+		playerPosition: { x: spawnX * TILE_SIZE, y: spawnY * TILE_SIZE },
+	};
 }
 
 /**
@@ -329,226 +399,237 @@ export type SaveSnapshot = typeof DEFAULT_GAME_STATE;
  * than misread. The grid itself — cell size, radius, encoding — is `ui/components/MapDiscovery.ts`.
  */
 export interface MapDiscoverySave {
-  worldId: string;
-  cells: string;
+	worldId: string;
+	cells: string;
 }
 
 export interface DogSave {
-  /** Stable identifier, so a future multi-dog build can tell one entry from another. */
-  id: string;
-  attackStat: number;
-  tameDate: number;
+	/** Stable identifier, so a future multi-dog build can tell one entry from another. */
+	id: string;
+	attackStat: number;
+	tameDate: number;
 }
 
 export { MapObjectState };
 
 export interface GameState {
-  version: string;
-  masterVolume: number;
-  musicEnabled: boolean;
-  screenShake: boolean;
-  health: number;
-  maxHealth: number;
-  /**
-   * The hunger meter, 0..`maxHunger`. **Persisted, unlike stamina** — and that contrast is the
-   * whole shape of the feature: a stamina pool starts full on every load because exertion is a
-   * moment-to-moment thing, whereas hunger accumulates across a session and closing the game must
-   * not undo it. Drained by `PLAYER_HUNGER_DRAIN_PER_SECOND` from `PlayerSystem.update` and
-   * refilled only by eating; at zero the player is `DebuffType.STARVING`.
-   */
-  hunger: number;
-  /**
-   * The hunger ceiling. A stored field rather than a read of `PLAYER_MAX_HUNGER` so it can be
-   * raised later the way `maxHealth` is by gear, and so `modifyHunger` has one thing to clamp to.
-   */
-  maxHunger: number;
-  currentMap: string;
-  playerPosition: { x: number; y: number };
-  inventory: InventoryGrid;
-  equippedSlots: (string | null)[];
-  activeSlotIndex: number;
-  /**
-   * Headgear (`EquipType.HEADGEAR`) — masks and helmets. Its own gear slot, stacking with the
-   * rest; nothing is drawn on the player for it yet.
-   */
-  equippedHeadgear: string | null;
-  /**
-   * The vest slot (`EquipType.VEST`) — torso armor only; footwear lives in `equippedShoes`.
-   * The field keeps its old name so existing saves still restore what the player is wearing.
-   */
-  equippedArmor: string | null;
-  /** Footwear (`EquipType.BOOTS`) — its own gear slot, stacking with the armor slot. */
-  equippedShoes: string | null;
-  equippedBackpack: string | null;
-  /**
-   * The slot bar's off-hand slot — only `_offhand` items go here. Separate from `equippedSlots`,
-   * so it is never the active slot and slot cycling never lands on it.
-   */
-  equippedOffhand: string | null;
-  lastSaveTimestamp: number | null;
-  /** When this save was first written; absent in a save older than the field, so readers fall back to `lastSaveTimestamp`. */
-  createdTimestamp: number | null;
-  visitedLocations: Record<string, boolean>;
-  /**
-   * Every passage the player has walked through, keyed by `passageKey` of the two maps it joins —
-   * so coming through a door also discovers the door back. The map markers show a doorway or a
-   * trail's exit only once it is in here (a door the player opened is discovered by opening it).
-   * Sparse: absent means undiscovered.
-   */
-  traversedPassages: Record<string, boolean>;
-  /**
-   * Tamed dogs. 0 or 1 entry today — `MAX_TAMED_DOGS` caps it. The array shape is
-   * deliberate: raising that cap must not require another persist migration.
-   */
-  dogs: DogSave[];
-  /**
-   * Every enemy type the player has killed at least once, **in order of first kill** — the
-   * Monsterdex tab draws one card per entry, top to bottom. Append-only: never sorted, never
-   * reordered, never pruned (only `clearSave` empties it).
-   *
-   * Holds only what has actually died. There is deliberately no full roster of `false` values,
-   * so a save file never reveals an enemy the player hasn't met — and no dev seed either.
-   *
-   * Absent in an older save (no `migrate`, see the store docblock), so every read is `?? []`.
-   * Written once per type, ever, by `recordEnemyKill`.
-   */
-  discoveredEnemies: EnemyType[];
-  /** Every enemy killed this life, bosses included — the Journal's kill count. `?? 0` on read. */
-  killCount: number;
-  /** Midnights survived this life, by the clock or by sleeping through — the Journal's tally. `?? 0` on read. */
-  daysAlive: number;
-  /**
-   * The player's in-flight power-ups, so a buff survives a reload or a room change — see Buffs.ts.
-   *
-   * **The runtime `playerBuffs` set is authoritative while the game is running**; this is where it
-   * is written on every structural change (a buff applied, refreshed, or expired) and read back
-   * once, at boot, by `hydratePlayerBuffs`. It is not touched per frame: the store is backed by
-   * IndexedDB, and each record carries its own `elapsed` progress precisely so it doesn't have to
-   * be. Load-time cleanup drops anything already finished, so expired buffs can never accumulate.
-   *
-   * Note what is *not* here: no buffed stat value is ever persisted. The store holds base state
-   * and buffs are applied on read (see `getPlayerSpeed`), so a save can't bake a boost in
-   * permanently — there is no migration path to undo one if it did.
-   */
-  /**
-   * The uncovered part of the full-screen map (see `MapDiscoverySave`). Empty on a fresh save, and
-   * written only when the player uncovers a new cell — never per frame, since the store is IndexedDB.
-   */
-  mapDiscovery: MapDiscoverySave;
-  activeBuffs: BuffRecord[];
-  /**
-   * The player's in-flight afflictions — burning, poisoned. Persisted for the opposite reason the
-   * buffs are: **so they can't be escaped.** A debuff has no cure, and pausing or refreshing the
-   * page must not be one either, so each record is saved with the progress it had and resumes on
-   * load. Written on structural change only, exactly like `activeBuffs`.
-   */
-  activeDebuffs: DebuffRecord[];
-  /**
-   * Story scenes the player has watched all the way through, keyed by `StorySceneId`. Sparse
-   * like `visitedLocations`: absence means "never played", so a fresh save starts empty and
-   * nothing is written until a scene actually finishes.
-   *
-   * **Recorded when the player chooses to be done** — reaching the last slide or pressing Skip,
-   * which are the same intent. An *interrupted* scene is deliberately not recorded: refreshing
-   * mid-conversation replays it intact rather than leaving it half-consumed. See
-   * `markSceneComplete`'s single call site.
-   */
-  completedScenes: Record<string, boolean>;
-  /**
-   * The scene currently on screen, or null. Persisted purely so a refresh mid-cutscene resumes
-   * it: an interrupted scene is *not* in `completedScenes` (that only records reaching the end
-   * or skipping), so without this an item's one-time reward could be lost to a reload.
-   *
-   * Checked against `isSceneComplete` before being acted on at boot, which is what stops a stale
-   * id — written by a build that crashed before clearing it — replaying a scene forever.
-   */
-  pendingSceneId: string | null;
-  modifyHealth: (amount: number) => void;
-  /**
-   * Adds to (or drains from) the hunger meter, clamped into `0..maxHunger` — the mirror of
-   * `modifyHealth`, and the only way the field is written.
-   *
-   * Called with a fraction of a point every frame by the drain and with a whole `hungerRestore`
-   * by the consume path, so it deliberately does no rounding: the bar reads a fraction and the
-   * accumulated drain would otherwise floor to zero every frame and never move.
-   */
-  modifyHunger: (amount: number) => void;
-  addToInventory: (itemId: string, quantity?: number) => boolean;
-  removeFromInventory: (itemId: string, quantity?: number) => boolean;
-  removeFromInventoryAt: (index: number, quantity?: number) => boolean;
-  getItemCount: (itemId: string) => number;
-  hasItem: (itemId: string) => boolean;
-  /**
-   * Spends one of `itemId`. `slotIndex` names *which* stack when the caller has one under a
-   * cursor, so draining the highlighted stack can't quietly decrement a different one; the
-   * slot bar omits it and takes the first stack found.
-   */
-  consumeItem: (itemId: string, slotIndex?: number) => boolean;
-  dropAllDroppable: () => void;
-  resetInventoryDev: () => void;
-  updatePosition: (coords: { x: number; y: number }) => void;
-  setCurrentMap: (mapId: string) => void;
-  equipToSlot: (itemId: string) => void;
-  autoEquipToSlot: (itemId: string) => boolean;
-  unequipSlot: (slotIndex: number) => void;
-  equipHeadgear: (itemId: string) => void;
-  unequipHeadgear: () => void;
-  equipArmor: (itemId: string) => void;
-  unequipArmor: () => void;
-  equipShoes: (itemId: string) => void;
-  unequipShoes: () => void;
-  equipBackpack: (itemId: string) => boolean;
-  unequipBackpack: () => InventorySlot[] | null;
-  equipOffhand: (itemId: string) => void;
-  unequipOffhand: () => void;
-  evictInventoryOverflow: () => InventorySlot[];
-  moveItemToEnd: (itemId: string) => void;
-  sortInventory: () => void;
-  getInventoryCapacity: () => number;
-  cycleActiveSlot: (direction: -1 | 1) => void;
-  getEquippedDamage: () => number;
-  getPlayerSpeed: () => number;
-  getPlayerSprintSpeed: () => number;
-  getPlayerMaxHealth: () => number;
-  getArmorMultiplier: (stat: StatMultiplier) => number;
-  /** The widest `_lightRadius` of the powered worn gear or off-hand item (a `_powerSource` is carried), 0 for none — read by `VoidDarkness` and the minimap. */
-  getLightRadius: () => number;
-  /** The worn gear giving that light, or null — its `_shadeColor` tints the `_void` map. */
-  getVoidLightItem: () => string | null;
-  setActiveBuffs: (buffs: BuffRecord[]) => void;
-  setActiveDebuffs: (debuffs: DebuffRecord[]) => void;
-  markLocationVisited: (mapId: string) => void;
-  markPassageTraversed: (fromMapId: string, toMapId: string) => void;
-  isPassageTraversed: (mapIdA: string, mapIdB: string) => boolean;
-  setMapDiscovery: (discovery: MapDiscoverySave) => void;
-  isLocationVisited: (mapId: string) => boolean;
-  /**
-   * Moves items between a chest (world state, in `globalStore`) and the player's inventory
-   * (here). These two live on the store that owns the inventory half because the inventory
-   * grid math is here; the chest grid is read and written through `globalStore` — exactly the
-   * seam where the multiplayer client will talk to the authority server.
-   */
-  takeFromChest: (mapId: string, chestId: string, index: number, quantity: number) => number;
-  depositToChest: (mapId: string, chestId: string, chestSlots: number, invIndex: number, quantity: number) => number;
-  setMasterVolume: (v: number) => void;
-  setMusicEnabled: (v: boolean) => void;
-  setScreenShake: (v: boolean) => void;
-  /**
-   * Bumps `killCount`, and appends `type` to `discoveredEnemies` on its first kill. Called only
-   * from `EnemySystem.damageEnemy`'s kill path.
-   */
-  recordEnemyKill: (type: EnemyType) => void;
-  /** Bumps `daysAlive`. Called when the live clock wraps midnight and when a sleep wakes past it. */
-  recordDayPassed: () => void;
-  markSceneComplete: (sceneId: string) => void;
-  isSceneComplete: (sceneId: string) => boolean;
-  setPendingScene: (sceneId: string | null) => void;
-  tameDog: (dog: DogSave) => boolean;
-  removeDog: (id: string) => void;
-  getTamedDogs: () => DogSave[];
-  touchSaveTimestamp: () => void;
-  clearSave: () => void;
-  replaceSave: (snapshot: SaveSnapshot) => void;
+	version: string;
+	masterVolume: number;
+	musicEnabled: boolean;
+	screenShake: boolean;
+	health: number;
+	maxHealth: number;
+	/**
+	 * The hunger meter, 0..`maxHunger`. **Persisted, unlike stamina** — and that contrast is the
+	 * whole shape of the feature: a stamina pool starts full on every load because exertion is a
+	 * moment-to-moment thing, whereas hunger accumulates across a session and closing the game must
+	 * not undo it. Drained by `PLAYER_HUNGER_DRAIN_PER_SECOND` from `PlayerSystem.update` and
+	 * refilled only by eating; at zero the player is `DebuffType.STARVING`.
+	 */
+	hunger: number;
+	/**
+	 * The hunger ceiling. A stored field rather than a read of `PLAYER_MAX_HUNGER` so it can be
+	 * raised later the way `maxHealth` is by gear, and so `modifyHunger` has one thing to clamp to.
+	 */
+	maxHunger: number;
+	currentMap: string;
+	playerPosition: { x: number; y: number };
+	inventory: InventoryGrid;
+	equippedSlots: (string | null)[];
+	activeSlotIndex: number;
+	/**
+	 * Headgear (`EquipType.HEADGEAR`) — masks and helmets. Its own gear slot, stacking with the
+	 * rest; nothing is drawn on the player for it yet.
+	 */
+	equippedHeadgear: string | null;
+	/**
+	 * The vest slot (`EquipType.VEST`) — torso armor only; footwear lives in `equippedShoes`.
+	 * The field keeps its old name so existing saves still restore what the player is wearing.
+	 */
+	equippedArmor: string | null;
+	/** Footwear (`EquipType.BOOTS`) — its own gear slot, stacking with the armor slot. */
+	equippedShoes: string | null;
+	equippedBackpack: string | null;
+	/**
+	 * The slot bar's off-hand slot — only `_offhand` items go here. Separate from `equippedSlots`,
+	 * so it is never the active slot and slot cycling never lands on it.
+	 */
+	equippedOffhand: string | null;
+	lastSaveTimestamp: number | null;
+	/** When this save was first written; absent in a save older than the field, so readers fall back to `lastSaveTimestamp`. */
+	createdTimestamp: number | null;
+	visitedLocations: Record<string, boolean>;
+	/**
+	 * Every passage the player has walked through, keyed by `passageKey` of the two maps it joins —
+	 * so coming through a door also discovers the door back. The map markers show a doorway or a
+	 * trail's exit only once it is in here (a door the player opened is discovered by opening it).
+	 * Sparse: absent means undiscovered.
+	 */
+	traversedPassages: Record<string, boolean>;
+	/**
+	 * Tamed dogs. 0 or 1 entry today — `MAX_TAMED_DOGS` caps it. The array shape is
+	 * deliberate: raising that cap must not require another persist migration.
+	 */
+	dogs: DogSave[];
+	/**
+	 * Every enemy type the player has killed at least once, **in order of first kill** — the
+	 * Monsterdex tab draws one card per entry, top to bottom. Append-only: never sorted, never
+	 * reordered, never pruned (only `clearSave` empties it).
+	 *
+	 * Holds only what has actually died. There is deliberately no full roster of `false` values,
+	 * so a save file never reveals an enemy the player hasn't met — and no dev seed either.
+	 *
+	 * Absent in an older save (no `migrate`, see the store docblock), so every read is `?? []`.
+	 * Written once per type, ever, by `recordEnemyKill`.
+	 */
+	discoveredEnemies: EnemyType[];
+	/** Every enemy killed this life, bosses included — the Journal's kill count. `?? 0` on read. */
+	killCount: number;
+	/** Midnights survived this life, by the clock or by sleeping through — the Journal's tally. `?? 0` on read. */
+	daysAlive: number;
+	/**
+	 * The player's in-flight power-ups, so a buff survives a reload or a room change — see Buffs.ts.
+	 *
+	 * **The runtime `playerBuffs` set is authoritative while the game is running**; this is where it
+	 * is written on every structural change (a buff applied, refreshed, or expired) and read back
+	 * once, at boot, by `hydratePlayerBuffs`. It is not touched per frame: the store is backed by
+	 * IndexedDB, and each record carries its own `elapsed` progress precisely so it doesn't have to
+	 * be. Load-time cleanup drops anything already finished, so expired buffs can never accumulate.
+	 *
+	 * Note what is *not* here: no buffed stat value is ever persisted. The store holds base state
+	 * and buffs are applied on read (see `getPlayerSpeed`), so a save can't bake a boost in
+	 * permanently — there is no migration path to undo one if it did.
+	 */
+	/**
+	 * The uncovered part of the full-screen map (see `MapDiscoverySave`). Empty on a fresh save, and
+	 * written only when the player uncovers a new cell — never per frame, since the store is IndexedDB.
+	 */
+	mapDiscovery: MapDiscoverySave;
+	activeBuffs: BuffRecord[];
+	/**
+	 * The player's in-flight afflictions — burning, poisoned. Persisted for the opposite reason the
+	 * buffs are: **so they can't be escaped.** A debuff has no cure, and pausing or refreshing the
+	 * page must not be one either, so each record is saved with the progress it had and resumes on
+	 * load. Written on structural change only, exactly like `activeBuffs`.
+	 */
+	activeDebuffs: DebuffRecord[];
+	/**
+	 * Story scenes the player has watched all the way through, keyed by `StorySceneId`. Sparse
+	 * like `visitedLocations`: absence means "never played", so a fresh save starts empty and
+	 * nothing is written until a scene actually finishes.
+	 *
+	 * **Recorded when the player chooses to be done** — reaching the last slide or pressing Skip,
+	 * which are the same intent. An *interrupted* scene is deliberately not recorded: refreshing
+	 * mid-conversation replays it intact rather than leaving it half-consumed. See
+	 * `markSceneComplete`'s single call site.
+	 */
+	completedScenes: Record<string, boolean>;
+	/**
+	 * The scene currently on screen, or null. Persisted purely so a refresh mid-cutscene resumes
+	 * it: an interrupted scene is *not* in `completedScenes` (that only records reaching the end
+	 * or skipping), so without this an item's one-time reward could be lost to a reload.
+	 *
+	 * Checked against `isSceneComplete` before being acted on at boot, which is what stops a stale
+	 * id — written by a build that crashed before clearing it — replaying a scene forever.
+	 */
+	pendingSceneId: string | null;
+	modifyHealth: (amount: number) => void;
+	/**
+	 * Adds to (or drains from) the hunger meter, clamped into `0..maxHunger` — the mirror of
+	 * `modifyHealth`, and the only way the field is written.
+	 *
+	 * Called with a fraction of a point every frame by the drain and with a whole `hungerRestore`
+	 * by the consume path, so it deliberately does no rounding: the bar reads a fraction and the
+	 * accumulated drain would otherwise floor to zero every frame and never move.
+	 */
+	modifyHunger: (amount: number) => void;
+	addToInventory: (itemId: string, quantity?: number) => boolean;
+	removeFromInventory: (itemId: string, quantity?: number) => boolean;
+	removeFromInventoryAt: (index: number, quantity?: number) => boolean;
+	getItemCount: (itemId: string) => number;
+	hasItem: (itemId: string) => boolean;
+	/**
+	 * Spends one of `itemId`. `slotIndex` names *which* stack when the caller has one under a
+	 * cursor, so draining the highlighted stack can't quietly decrement a different one; the
+	 * slot bar omits it and takes the first stack found.
+	 */
+	consumeItem: (itemId: string, slotIndex?: number) => boolean;
+	dropAllDroppable: () => void;
+	resetInventoryDev: () => void;
+	updatePosition: (coords: { x: number; y: number }) => void;
+	setCurrentMap: (mapId: string) => void;
+	equipToSlot: (itemId: string) => void;
+	autoEquipToSlot: (itemId: string) => boolean;
+	unequipSlot: (slotIndex: number) => void;
+	equipHeadgear: (itemId: string) => void;
+	unequipHeadgear: () => void;
+	equipArmor: (itemId: string) => void;
+	unequipArmor: () => void;
+	equipShoes: (itemId: string) => void;
+	unequipShoes: () => void;
+	equipBackpack: (itemId: string) => boolean;
+	unequipBackpack: () => InventorySlot[] | null;
+	equipOffhand: (itemId: string) => void;
+	unequipOffhand: () => void;
+	evictInventoryOverflow: () => InventorySlot[];
+	moveItemToEnd: (itemId: string) => void;
+	sortInventory: () => void;
+	getInventoryCapacity: () => number;
+	cycleActiveSlot: (direction: -1 | 1) => void;
+	getEquippedDamage: () => number;
+	getPlayerSpeed: () => number;
+	getPlayerSprintSpeed: () => number;
+	getPlayerMaxHealth: () => number;
+	getArmorMultiplier: (stat: StatMultiplier) => number;
+	/** The widest `_lightRadius` of the powered worn gear or off-hand item (a `_powerSource` is carried), 0 for none — read by `VoidDarkness` and the minimap. */
+	getLightRadius: () => number;
+	/** The worn gear giving that light, or null — its `_shadeColor` tints the `_void` map. */
+	getVoidLightItem: () => string | null;
+	setActiveBuffs: (buffs: BuffRecord[]) => void;
+	setActiveDebuffs: (debuffs: DebuffRecord[]) => void;
+	markLocationVisited: (mapId: string) => void;
+	markPassageTraversed: (fromMapId: string, toMapId: string) => void;
+	isPassageTraversed: (mapIdA: string, mapIdB: string) => boolean;
+	setMapDiscovery: (discovery: MapDiscoverySave) => void;
+	isLocationVisited: (mapId: string) => boolean;
+	/**
+	 * Moves items between a chest (world state, in `globalStore`) and the player's inventory
+	 * (here). These two live on the store that owns the inventory half because the inventory
+	 * grid math is here; the chest grid is read and written through `globalStore` — exactly the
+	 * seam where the multiplayer client will talk to the authority server.
+	 */
+	takeFromChest: (
+		mapId: string,
+		chestId: string,
+		index: number,
+		quantity: number,
+	) => number;
+	depositToChest: (
+		mapId: string,
+		chestId: string,
+		chestSlots: number,
+		invIndex: number,
+		quantity: number,
+	) => number;
+	setMasterVolume: (v: number) => void;
+	setMusicEnabled: (v: boolean) => void;
+	setScreenShake: (v: boolean) => void;
+	/**
+	 * Bumps `killCount`, and appends `type` to `discoveredEnemies` on its first kill. Called only
+	 * from `EnemySystem.damageEnemy`'s kill path.
+	 */
+	recordEnemyKill: (type: EnemyType) => void;
+	/** Bumps `daysAlive`. Called when the live clock wraps midnight and when a sleep wakes past it. */
+	recordDayPassed: () => void;
+	markSceneComplete: (sceneId: string) => void;
+	isSceneComplete: (sceneId: string) => boolean;
+	setPendingScene: (sceneId: string | null) => void;
+	tameDog: (dog: DogSave) => boolean;
+	removeDog: (id: string) => void;
+	getTamedDogs: () => DogSave[];
+	touchSaveTimestamp: () => void;
+	clearSave: () => void;
+	replaceSave: (snapshot: SaveSnapshot) => void;
 }
 
 /** The last item ID successfully added to the inventory. Not persisted; resets on page load. */
@@ -561,24 +642,35 @@ export let lastPickedUpItemId: string | null = null;
  */
 const depositedToChests = new Map<string, number>();
 
-const depositKey = (mapId: string, chestId: string, itemId: string) => `${mapId}/${chestId}/${itemId}`;
+const depositKey = (mapId: string, chestId: string, itemId: string) =>
+	`${mapId}/${chestId}/${itemId}`;
 
 /**
  * Reports a chest → inventory transfer as the contract's `item_picked_up`. The player's own
  * deposits come back out first and are not first collections; anything beyond them is the chest's
  * own loot. A take that spans both is reported as one event of each.
  */
-function reportChestTake(mapId: string, chestId: string, itemId: string, count: number) {
-  const key = depositKey(mapId, chestId, itemId);
-  const returned = Math.min(depositedToChests.get(key) ?? 0, count);
-  const report = (n: number, first: boolean) => emit(ContractEventType.ITEM_PICKED_UP, {
-    item_id: itemId, count: n, item_category: itemContractCategoryOf(itemId), source: PickupSource.CHEST, first_collection: first,
-  });
-  if (returned > 0) {
-    depositedToChests.set(key, (depositedToChests.get(key) ?? 0) - returned);
-    report(returned, false);
-  }
-  if (count > returned) report(count - returned, true);
+function reportChestTake(
+	mapId: string,
+	chestId: string,
+	itemId: string,
+	count: number,
+) {
+	const key = depositKey(mapId, chestId, itemId);
+	const returned = Math.min(depositedToChests.get(key) ?? 0, count);
+	const report = (n: number, first: boolean) =>
+		emit(ContractEventType.ITEM_PICKED_UP, {
+			item_id: itemId,
+			count: n,
+			item_category: itemContractCategoryOf(itemId),
+			source: PickupSource.CHEST,
+			first_collection: first,
+		});
+	if (returned > 0) {
+		depositedToChests.set(key, (depositedToChests.get(key) ?? 0) - returned);
+		report(returned, false);
+	}
+	if (count > returned) report(count - returned, true);
 }
 
 /**
@@ -594,813 +686,893 @@ function reportChestTake(mapId: string, chestId: string, itemId: string, count: 
 let itemCutsceneHandler: ((sceneId: StorySceneId) => void) | null = null;
 
 /** Wired once, from `index.ts`, after the overlays exist. See `itemCutsceneHandler`. */
-export function setItemCutsceneHandler(fn: (sceneId: StorySceneId) => void): void {
-  itemCutsceneHandler = fn;
+export function setItemCutsceneHandler(
+	fn: (sceneId: StorySceneId) => void,
+): void {
+	itemCutsceneHandler = fn;
 }
 
 export const gameStore = createStore<GameState>()(
-  persist(
-    (set, get) => {
-      /**
-       * Recomputes the max-HP ceiling from the currently worn gear and clamps current
-       * health down into it. Current health is only ever clamped down, never topped up,
-       * so a gear change can't act as a free heal.
-       */
-      const reclampHealthToGear = () => {
-        const maxHealth = get().getPlayerMaxHealth();
-        set({ maxHealth, health: Math.min(get().health, maxHealth) });
-      };
-
-      /**
-       * Writes this player's durable presence into the shared world store — see
-       * `PlayerPresence`. Single player feeds the schema the multiplayer server will consume;
-       * nothing reads it back yet. Called on map changes and save touches, never per frame.
-       */
-      const syncLocalPresence = () => {
-        const s = get();
-        globalStore.getState().recordPlayerPresence({
-          playerId: LOCAL_PLAYER_ID,
-          mapId: s.currentMap,
-          x: s.playerPosition.x,
-          y: s.playerPosition.y,
-          health: s.health,
-          maxHealth: s.maxHealth,
-        });
-      };
-
-      /**
-       * Plays this item's find-it cutscene, if it declares one. Called from every path that puts
-       * an item in the player's hands, and safe to call from all of them: `StoryDirector` refuses
-       * a scene already in `completedScenes`, so the "once, ever" rule is not this function's job
-       * and a second Desert Eagle announces nothing.
-       */
-      const announceFound = (itemId: string) => {
-        const sceneId = getItemCutscene(itemId);
-        if (sceneId) itemCutsceneHandler?.(sceneId);
-      };
-
-      return {
-      ...freshNewGameState(),
-
-      modifyHealth: (amount) =>
-        set((state) => ({
-          health: Math.min(state.maxHealth, Math.max(0, state.health + amount)),
-        })),
-
-      modifyHunger: (amount) =>
-        set((state) => ({
-          hunger: Math.min(state.maxHunger, Math.max(0, state.hunger + amount)),
-        })),
-
-      addToInventory: (itemId, quantity = 1) => {
-        const def = ITEM_REGISTRY[itemId];
-        if (!def) return false;
-
-        const state = get();
-        const inv = [...state.inventory];
-        const capacity = state.getInventoryCapacity();
-
-        // A pickup is the one thing that refills the holes consuming and dropping leave
-        // behind — see `InventoryGrid`. Returns -1 when the grid is full.
-        const claimFreeSlot = (): number => {
-          const hole = inv.indexOf(null);
-          if (hole !== -1) return hole;
-          if (inv.length >= capacity) return -1;
-          inv.push(null);
-          return inv.length - 1;
-        };
-
-        if (def.stackable) {
-          let remaining = quantity;
-          for (const slot of inv) {
-            if (slot?.itemId !== itemId) continue;
-            const space = def.maxStack - slot.quantity;
-            if (space <= 0) continue;
-            const add = Math.min(remaining, space);
-            slot.quantity += add;
-            remaining -= add;
-            if (remaining <= 0) break;
-          }
-          while (remaining > 0) {
-            const target = claimFreeSlot();
-            if (target === -1) {
-              set({ inventory: inv });
-              return false;
-            }
-            const add = Math.min(remaining, def.maxStack);
-            inv[target] = { itemId, quantity: add };
-            remaining -= add;
-          }
-          set({ inventory: inv });
-          lastPickedUpItemId = itemId;
-          announceFound(itemId);
-          return true;
-        } else {
-          const target = claimFreeSlot();
-          if (target === -1) return false;
-          inv[target] = { itemId, quantity: 1 };
-          set({ inventory: inv });
-          lastPickedUpItemId = itemId;
-          announceFound(itemId);
-          return true;
-        }
-      },
-
-      removeFromInventory: (itemId, quantity = 1) => {
-        const idx = get().inventory.findIndex((s) => s?.itemId === itemId);
-        if (idx === -1) return false;
-        return get().removeFromInventoryAt(idx, quantity);
-      },
-
-      /**
-       * Spends from one named slot. An emptied slot becomes a hole rather than being
-       * spliced out, so every stack to its right keeps its cell — see `InventoryGrid`.
-       */
-      removeFromInventoryAt: (index, quantity = 1) => {
-        const state = get();
-        const inv = [...state.inventory];
-        const slot = inv[index];
-        if (index < 0 || !slot) return false;
-
-        const remaining = slot.quantity - quantity;
-        inv[index] = remaining > 0 ? { ...slot, quantity: remaining } : null;
-        set({ inventory: inv });
-        return true;
-      },
-
-      getItemCount: (itemId) => {
-        const state = get();
-        let count = 0;
-        for (const slot of state.inventory) {
-          if (slot?.itemId === itemId) count += slot.quantity;
-        }
-        return count;
-      },
-
-      hasItem: (itemId) => {
-        return get().inventory.some((s) => s?.itemId === itemId);
-      },
-
-      consumeItem: (itemId, slotIndex) => {
-        // Only honour the index when it really holds the item asked for — a stale cursor
-        // must fall back to the by-id search rather than draining the wrong stack.
-        if (slotIndex !== undefined && get().inventory[slotIndex]?.itemId === itemId) {
-          return get().removeFromInventoryAt(slotIndex, 1);
-        }
-        return get().removeFromInventory(itemId, 1);
-      },
-
-      dropAllDroppable: () => {
-        const state = get();
-        // Dropped slots become holes, so whatever is kept (the crowbar and friends) stays
-        // in the cell the player last saw it in.
-        const kept = state.inventory.map((s) => {
-          if (!s) return null;
-          const def = ITEM_REGISTRY[s.itemId];
-          return def && !def.droppable ? s : null;
-        });
-        const updates: Partial<GameState> = { inventory: kept };
-        // The pack itself is dropped on death, so capacity falls back to the base slots.
-        if (state.equippedBackpack) {
-          const backpackDef = ITEM_REGISTRY[state.equippedBackpack];
-          if (backpackDef?.droppable) updates.equippedBackpack = null;
-        }
-        if (state.equippedHeadgear && ITEM_REGISTRY[state.equippedHeadgear]?.droppable) {
-          updates.equippedHeadgear = null;
-        }
-        if (state.equippedArmor && ITEM_REGISTRY[state.equippedArmor]?.droppable) {
-          updates.equippedArmor = null;
-        }
-        if (state.equippedShoes && ITEM_REGISTRY[state.equippedShoes]?.droppable) {
-          updates.equippedShoes = null;
-        }
-        if (state.equippedOffhand && ITEM_REGISTRY[state.equippedOffhand]?.droppable) {
-          updates.equippedOffhand = null;
-        }
-        set(updates);
-        // Losing gear can lower the HP ceiling; recompute from whatever is still worn.
-        reclampHealthToGear();
-      },
-
-      resetInventoryDev: () => {
-        const defaults = freshDefaultState();
-        set({
-          inventory: defaults.inventory,
-          equippedSlots: defaults.equippedSlots,
-          equippedHeadgear: defaults.equippedHeadgear,
-          equippedArmor: defaults.equippedArmor,
-          equippedShoes: defaults.equippedShoes,
-          equippedBackpack: defaults.equippedBackpack,
-          equippedOffhand: defaults.equippedOffhand,
-          maxHealth: defaults.maxHealth,
-        });
-      },
-
-      updatePosition: (coords) => set({ playerPosition: coords }),
-
-      setCurrentMap: (mapId) => {
-        set({ currentMap: mapId });
-        // Mirror the player into the shared world on every map change — durable presence
-        // only (see `PlayerPresence`), never per frame. Position may still be the old map's
-        // arrival-pending one; the save-timestamp touch that follows a transition corrects it.
-        syncLocalPresence();
-      },
-
-      equipToSlot: (itemId) => {
-        const state = get();
-        const slots = [...state.equippedSlots];
-        // Remove from any existing slot first (move semantics)
-        for (let i = 0; i < slots.length; i++) {
-          if (slots[i] === itemId) slots[i] = null;
-        }
-        slots[state.activeSlotIndex] = itemId;
-        set({ equippedSlots: slots });
-      },
-
-      /**
-       * Gives a just-acquired item a free slot so early-game pickups are usable without a
-       * trip through the inventory. Gear goes to its own equipment slot when that slot is
-       * empty; everything else goes to the slot bar. There it prefers the active slot when it's empty —
-       * that makes the pickup immediately usable — otherwise the first empty slot.
-       * Returns false (leaving the bar alone) when the bar is full, when the item is
-       * already on it, or when it isn't slot-bar material. Never displaces an equipped
-       * item, so it can't take a weapon out of the player's hands mid-fight.
-       */
-      autoEquipToSlot: (itemId) => {
-        const state = get();
-        // Gear has its own slot; fill it only while it's empty, so a pickup never
-        // silently swaps out armor the player chose to wear.
-        const equipType = ITEM_REGISTRY[itemId]?.metadata?._equipType;
-        if (equipType) {
-          if (equipType === EquipType.HEADGEAR && !state.equippedHeadgear) {
-            state.equipHeadgear(itemId);
-            return true;
-          }
-          if (equipType === EquipType.VEST && !state.equippedArmor) {
-            state.equipArmor(itemId);
-            return true;
-          }
-          if (equipType === EquipType.BOOTS && !state.equippedShoes) {
-            state.equipShoes(itemId);
-            return true;
-          }
-          if (equipType === EquipType.BACKPACK && !state.equippedBackpack) {
-            return state.equipBackpack(itemId);
-          }
-          return false;
-        }
-        if (!isSlotBarItem(itemId)) return false;
-        if (state.equippedSlots.includes(itemId)) return false;
-        const target = state.equippedSlots[state.activeSlotIndex] === null
-          ? state.activeSlotIndex
-          : state.equippedSlots.indexOf(null);
-        if (target === -1) return false;
-        const slots = [...state.equippedSlots];
-        slots[target] = itemId;
-        set({ equippedSlots: slots });
-        return true;
-      },
-
-      unequipSlot: (slotIndex) => {
-        const state = get();
-        const slots = [...state.equippedSlots];
-        slots[slotIndex] = null;
-        set({ equippedSlots: slots });
-      },
-
-      /**
-       * Equips headgear into the head slot. Same shape as `equipArmor` — one action per gear
-       * slot, so a mask can't displace a vest (and vice versa); every slot stacks.
-       */
-      equipHeadgear: (itemId) => {
-        const def = ITEM_REGISTRY[itemId];
-        if (def?.metadata?._equipType !== EquipType.HEADGEAR) return;
-        set({ equippedHeadgear: itemId });
-        reclampHealthToGear();
-      },
-
-      unequipHeadgear: () => {
-        const state = get();
-        if (!state.equippedHeadgear) return;
-        set({ equippedHeadgear: null });
-        reclampHealthToGear();
-      },
-
-      equipArmor: (itemId) => {
-        const def = ITEM_REGISTRY[itemId];
-        if (def?.metadata?._equipType !== EquipType.VEST) return;
-        // Commit the armor first so `getPlayerMaxHealth` sees it, then resize max HP from
-        // the newly worn armor. Current health is only ever clamped down, never topped up,
-        // so swapping into roomier armor doesn't act as a free heal.
-        set({ equippedArmor: itemId });
-        reclampHealthToGear();
-      },
-
-      /**
-       * Equips footwear into the shoe slot. Separate from `equipArmor` so a pair of boots
-       * can't displace body armor (and vice versa); the two slots stack.
-       */
-      equipShoes: (itemId) => {
-        const def = ITEM_REGISTRY[itemId];
-        if (def?.metadata?._equipType !== EquipType.BOOTS) return;
-        set({ equippedShoes: itemId });
-        reclampHealthToGear();
-      },
-
-      unequipShoes: () => {
-        const state = get();
-        if (!state.equippedShoes) return;
-        set({ equippedShoes: null });
-        reclampHealthToGear();
-      },
-
-      /**
-       * Equips a backpack, widening the inventory to its `inventorySize`. Only one is
-       * worn at a time; equipping a second simply replaces the first.
-       */
-      equipBackpack: (itemId) => {
-        const def = ITEM_REGISTRY[itemId];
-        if (def?.metadata?._equipType !== EquipType.BACKPACK) return false;
-        set({ equippedBackpack: itemId });
-        return true;
-      },
-
-      /**
-       * Takes the backpack off, shrinking capacity back to BASE_INVENTORY_SLOTS. Anything
-       * that no longer fits is evicted and handed back to the caller, whose job it is to
-       * put those slots on the ground — the player has no storage, so silently keeping
-       * them would leave items in slots the grid can't show.
-       *
-       * Returns null when no backpack was worn.
-       */
-      unequipBackpack: () => {
-        const state = get();
-        if (!state.equippedBackpack) return null;
-        set({ equippedBackpack: null });
-        return get().evictInventoryOverflow();
-      },
-
-      equipOffhand: (itemId) => {
-        if (!ITEM_REGISTRY[itemId]?.metadata?._offhand) return;
-        set({ equippedOffhand: itemId });
-      },
-
-      unequipOffhand: () => {
-        if (!get().equippedOffhand) return;
-        set({ equippedOffhand: null });
-      },
-
-      /**
-       * Trims the inventory down to the current capacity, removing from the last slot
-       * backwards, and returns the removed slots in removal order (last slot first).
-       * Called whenever capacity shrinks; a no-op returning `[]` when it already fits.
-       *
-       * The worn backpack is skipped over — evicting the very pack that grants the
-       * capacity would cascade into another shrink.
-       */
-      evictInventoryOverflow: () => {
-        const state = get();
-        const capacity = state.getInventoryCapacity();
-        if (state.inventory.length <= capacity) return [];
-        const inv = [...state.inventory];
-        const evicted: InventorySlot[] = [];
-        // Empty slots go first — losing one costs the player nothing, so a grid with holes
-        // shrinks without dropping anything on the ground.
-        for (let i = inv.length - 1; i >= 0 && inv.length > capacity; i--) {
-          if (inv[i] === null) inv.splice(i, 1);
-        }
-        for (let i = inv.length - 1; i >= 0 && inv.length > capacity; i--) {
-          const slot = inv[i]!;
-          if (slot.itemId === state.equippedBackpack) continue;
-          evicted.push(slot);
-          inv.splice(i, 1);
-        }
-        set({ inventory: inv });
-        return evicted;
-      },
-
-      /**
-       * Relocates every stack of `itemId` to the back of the grid, filling from just past the last
-       * occupied slot.
-       *
-       * Exists for unequipping: an item taken out of a slot has to reappear *somewhere* in the
-       * grid, and reappearing at the index it silently kept while it was equipped puts it back in
-       * the middle of the pack — where the player, who has not seen it there for a while, will not
-       * look for it. The back of the grid is where a thing you just put down belongs.
-       *
-       * Deliberately the opposite of `addToInventory`, which fills the first hole: that is right
-       * for a pickup, which should be compact, and wrong here, where "it went back to the end" is
-       * the whole point. Holes it leaves behind stay holes — this is a positional grid.
-       *
-       * A no-op when there is nowhere past the last occupied slot to put it, so a full inventory
-       * leaves the item exactly where it was rather than dropping it.
-       */
-      moveItemToEnd: (itemId) => {
-        const state = get();
-        const capacity = state.getInventoryCapacity();
-        const inv = [...state.inventory];
-        const moved: InventorySlot[] = [];
-        for (let i = 0; i < inv.length; i++) {
-          if (inv[i]?.itemId === itemId) {
-            moved.push(inv[i]!);
-            inv[i] = null;
-          }
-        }
-        if (moved.length === 0) return;
-
-        let lastFilled = -1;
-        for (let i = 0; i < inv.length; i++) if (inv[i]) lastFilled = i;
-
-        let cursor = lastFilled + 1;
-        const placed: InventorySlot[] = [];
-        for (const slot of moved) {
-          // The array is allowed to grow up to capacity — a grid shorter than the backpack's
-          // size still owns those slots, it just hasn't written to them yet.
-          while (cursor < capacity && cursor < inv.length && inv[cursor]) cursor++;
-          if (cursor >= capacity) break;
-          if (cursor >= inv.length) inv.length = cursor + 1;
-          inv[cursor] = slot;
-          placed.push(slot);
-          cursor++;
-        }
-        // Nowhere to put them: leave the grid untouched rather than losing anything.
-        if (placed.length !== moved.length) return;
-        // Trailing holes the move opened up are normalized away, so the array stays the tidy
-        // "slots up to the last item" shape the rest of the store expects.
-        while (inv.length > 0 && inv[inv.length - 1] === null) inv.pop();
-        set({ inventory: inv });
-      },
-
-      /**
-       * One-time tidy of the whole grid: category, then rarity, then quantity — the first
-       * ascending (see `CATEGORY_SORT_ORDER`), the other two descending, so the best and
-       * biggest of each kind sit at the front of their run.
-       *
-       * **The only thing besides `addToInventory` that compacts the grid, and it compacts it
-       * completely**: every `null` hole is closed rather than preserved. That is the deliberate
-       * exception to the positional-grid rule in AGENTS.md — the player asked for it, so nothing
-       * is sliding under the cursor unbidden. The whole array is written back through the store
-       * rather than spliced in place.
-       *
-       * Equipped items are sorted along with everything else. They still live at their own index
-       * here — equipping only changes where an item is *drawn* — so leaving them out would mean
-       * either holes or a grid whose order changes again the moment something is unequipped.
-       * Slot and armor references are by item id, so none of them can be invalidated by a move.
-       *
-       * `sort` is stable, so items matching on all three keys keep their relative order.
-       */
-      sortInventory: () => {
-        const items = get().inventory.filter((slot): slot is InventorySlot => slot !== null);
-        items.sort((a, b) => {
-          // Defaulted rather than asserted: an id from an older save with no definition still has
-          // to land somewhere rather than sorting as NaN and scrambling the run around it.
-          const defA = ITEM_REGISTRY[a.itemId];
-          const defB = ITEM_REGISTRY[b.itemId];
-          const byCategory = CATEGORY_SORT_ORDER[defA?.category ?? ItemCategory.MISC]
-            - CATEGORY_SORT_ORDER[defB?.category ?? ItemCategory.MISC];
-          if (byCategory !== 0) return byCategory;
-          const rarityA = RARITY_SORT_ORDER[defA.metadata?._rarity ?? Rarity.COMMON];
-          const rarityB = RARITY_SORT_ORDER[defB.metadata?._rarity ?? Rarity.COMMON];
-          if (rarityA !== rarityB) return rarityB - rarityA;
-          return b.quantity - a.quantity;
-        });
-        set({ inventory: items });
-      },
-
-      /** Current inventory slot cap: the worn backpack's size, or the bare-handed base. */
-      getInventoryCapacity: () => {
-        const { equippedBackpack } = get();
-        if (!equippedBackpack) return BASE_INVENTORY_SLOTS;
-        const def = ITEM_REGISTRY[equippedBackpack];
-        return def?.metadata?.inventorySize ?? BASE_INVENTORY_SLOTS;
-      },
-
-      unequipArmor: () => {
-        const state = get();
-        if (!state.equippedArmor) return;
-        set({ equippedArmor: null });
-        // Bare-handed max HP is the unmodified base; clamp current health into it so
-        // taking off health-granting armor can't leave the player above their ceiling.
-        reclampHealthToGear();
-      },
-
-      cycleActiveSlot: (direction) => {
-        const state = get();
-        let next = state.activeSlotIndex + direction;
-        if (next < 0) next = WEAPON_SLOT_COUNT - 1;
-        if (next > WEAPON_SLOT_COUNT - 1) next = 0;
-        set({ activeSlotIndex: next });
-      },
-
-      /**
-       * The combined multiplier the worn gear applies to a stat, or 1 when nothing
-       * relevant is worn. The armor and shoe slots stack multiplicatively. Gear whose item
-       * has fallen out of the inventory counts as unequipped — the same rule the HUD and
-       * the armor sprite sync already use.
-       */
-      getArmorMultiplier: (stat) => {
-        const state = get();
-        return wornGear(state).reduce(
-          (product, itemId) => product * getStatMultiplier(itemId, stat),
-          NEUTRAL_MULTIPLIER,
-        );
-      },
-
-      getLightRadius: () => poweredLights(get()).reduce((widest, itemId) => Math.max(widest, ITEM_REGISTRY[itemId]?.metadata?._lightRadius ?? 0), 0),
-
-      getVoidLightItem: () => {
-        let best: string | null = null;
-        let widest = 0;
-        for (const itemId of poweredLights(get())) {
-          const radius = ITEM_REGISTRY[itemId]?.metadata?._lightRadius ?? 0;
-          if (radius > widest) { widest = radius; best = itemId; }
-        }
-        return best;
-      },
-
-      /**
-       * Persists the player's buff set. Called only from `PlayerBuffs.ts`, on a structural
-       * change — never per frame.
-       */
-      setActiveBuffs: (buffs) => set({ activeBuffs: buffs }),
-
-      /** Persists the player's afflictions. Called only from `PlayerBuffs.ts`, on a change. */
-      setActiveDebuffs: (debuffs) => set({ activeDebuffs: debuffs }),
-
-      getEquippedDamage: () => {
-        const state = get();
-        const equipped = state.equippedSlots[state.activeSlotIndex];
-        const base = (() => {
-          if (!equipped) return PLAYER_STATS.damage;
-          const def = ITEM_REGISTRY[equipped];
-          if (!def || !def.metadata?.attackStat) return PLAYER_STATS.damage;
-          if (!state.inventory.some((s) => s?.itemId === equipped)) return PLAYER_STATS.damage;
-          return def.metadata.attackStat;
-        })();
-        // A STRENGTH buff lands here, multiplicative with the gear bonus, and this is the whole
-        // wiring — one term.
-        //
-        // It is also, deliberately, the *narrow* insertion point: bullets and explosives take
-        // their damage from the weapon's or the throwable's own metadata in CombatSystem and
-        // ThrowableSystem, not from the player attack stat, so applying the buff here gives
-        // "strength affects melee only" for free rather than by an exclusion list. It looks like
-        // an oversight otherwise — it isn't.
-        return base
-          * state.getArmorMultiplier(StatMultiplier.ATTACK)
-          * playerBuffs.multiplier(StatMultiplier.ATTACK);
-      },
-
-      getPlayerSpeed: () => {
-        const state = get();
-        // Gear and buffs stack multiplicatively rather than one overriding the other, so a speed
-        // buff adds to the crocs instead of replacing them. Written generically over
-        // `StatMultiplier` so it is the same one term for every present and future buff.
-        return PLAYER_STATS.speed
-          * state.getArmorMultiplier(StatMultiplier.SPEED)
-          * playerBuffs.multiplier(StatMultiplier.SPEED)
-          // A slowing affliction means the same thing on the player as on an enemy.
-          * playerDebuffs.multiplier(StatMultiplier.SPEED);
-      },
-
-      /**
-       * Sprint speed — the walk speed above, multiplied. Composed here rather than in
-       * PlayerSystem so the one place that knows how equipment and sprint stack is the
-       * same place that already knows how equipment stacks.
-       */
-      getPlayerSprintSpeed: () => {
-        const state = get();
-        return state.getPlayerSpeed() * PLAYER_SPRINT.speedMultiplier;
-      },
-
-      /**
-       * Max HP from the worn gear: the health multiplier applied to the base, plus any
-       * legacy flat `healthBoost` on top. Both are supported because `healthBoost` was
-       * the original spelling and may still sit in a persisted save's armor.
-       */
-      /*
-       * Note there is no buff term here, unlike `getPlayerSpeed` and `getEquippedDamage`.
-       * `maxHealth` is *stored* on the state and recomputed only when gear changes, so a timed
-       * `StatMultiplier.HEALTH` buff wouldn't take effect until the next armor swap, and on
-       * expiry current health would be left sitting above the ceiling. A health buff needs an
-       * explicit reclamp on apply and on expire — see `BuffType.HEALTH`, which is inert for
-       * exactly this reason.
-       */
-      getPlayerMaxHealth: () => {
-        const state = get();
-        const scaled = PLAYER_STATS.health * state.getArmorMultiplier(StatMultiplier.HEALTH);
-        const boost = wornGear(state).reduce(
-          (sum, itemId) => sum + (ITEM_REGISTRY[itemId]?.metadata?.healthBoost ?? 0),
-          0,
-        );
-        return Math.round(scaled + boost);
-      },
-
-      markLocationVisited: (mapId) => {
-        set((state) => ({
-          visitedLocations: { ...state.visitedLocations, [mapId]: true },
-        }));
-      },
-
-      isLocationVisited: (mapId) => {
-        return !!get().visitedLocations[mapId];
-      },
-
-      markPassageTraversed: (fromMapId, toMapId) => {
-        const key = passageKey(fromMapId, toMapId);
-        // Written only on a first traversal — the store is IndexedDB.
-        if (get().traversedPassages[key]) return;
-        set((state) => ({ traversedPassages: { ...state.traversedPassages, [key]: true } }));
-      },
-
-      isPassageTraversed: (mapIdA, mapIdB) => {
-        return !!get().traversedPassages[passageKey(mapIdA, mapIdB)];
-      },
-
-      /** Called only by `MapDiscovery`, when a reveal uncovers at least one new cell. */
-      setMapDiscovery: (discovery) => set({ mapDiscovery: discovery }),
-
-      /**
-       * Moves up to `quantity` from one chest slot into the player's inventory, and reports how
-       * much moved — 0 when nothing fit, which is the caller's cue to warn rather than to retry.
-       *
-       * The chest grid lives in `globalStore` (shared world state) and the inventory here, so
-       * the transfer is two writes — chest side first, inventory second — rather than the one
-       * atomic `set` it was before the shard. That is the multiplayer seam: the chest write is
-       * what will go to the authority server. The chest slot it drains becomes a `null` hole
-       * rather than being spliced out: the stacks either side of it keep their cells, so nothing
-       * slides under the cursor mid-transfer.
-       */
-      takeFromChest: (mapId, chestId, index, quantity) => {
-        const state = get();
-        const world = globalStore.getState();
-        const chest = world.getChestContents(mapId, chestId);
-        const source = chest?.[index];
-        if (!chest || !source) return 0;
-
-        const move = Math.min(quantity, source.quantity);
-
-        const { grid: inventory, placed } = placeIntoGrid(
-          state.inventory, state.getInventoryCapacity(), source.itemId, move,
-        );
-        if (placed <= 0) return 0;
-
-        const nextChest = [...chest];
-        const left = source.quantity - placed;
-        nextChest[index] = left > 0 ? { ...source, quantity: left } : null;
-
-        world.setChestContents(mapId, chestId, nextChest);
-        set({ inventory });
-        // Scrolls the inventory grid to wherever it landed the next time the menu opens, the same
-        // way a ground pickup does — see `lastPickedUpItemId`.
-        lastPickedUpItemId = source.itemId;
-        // This path places into the grid itself rather than calling `addToInventory`, so the
-        // fanfare has to be fired by hand here — taking a Legendary out of a chest is as much a
-        // find as picking one off the floor.
-        announceFound(source.itemId);
-        reportChestTake(mapId, chestId, source.itemId, placed);
-        return placed;
-      },
-
-      /** The mirror of `takeFromChest`: inventory slot → chest, bounded by the def's `chestSlots`. */
-      depositToChest: (mapId, chestId, chestSlots, invIndex, quantity) => {
-        const state = get();
-        const world = globalStore.getState();
-        const source = state.inventory[invIndex];
-        const chest = world.getChestContents(mapId, chestId);
-        if (!source || !chest) return 0;
-
-        const move = Math.min(quantity, source.quantity);
-        const { grid: nextChest, placed } = placeIntoGrid(chest, chestSlots, source.itemId, move);
-        if (placed <= 0) return 0;
-
-        const inventory = [...state.inventory];
-        const left = source.quantity - placed;
-        inventory[invIndex] = left > 0 ? { ...source, quantity: left } : null;
-
-        world.setChestContents(mapId, chestId, nextChest);
-        set({ inventory });
-        const key = depositKey(mapId, chestId, source.itemId);
-        depositedToChests.set(key, (depositedToChests.get(key) ?? 0) + placed);
-        return placed;
-      },
-
-      recordEnemyKill: (type) => {
-        // `?? []` against an older save, which hydrates with the field missing entirely.
-        const discovered = get().discoveredEnemies ?? [];
-        const killCount = (get().killCount ?? 0) + 1;
-        if (discovered.includes(type)) {
-          set({ killCount });
-          return;
-        }
-        set({ killCount, discoveredEnemies: [...discovered, type] });
-      },
-
-      recordDayPassed: () => set({ daysAlive: (get().daysAlive ?? 0) + 1 }),
-
-      /**
-       * Records a story scene as watched, so it never plays again. Called from one place —
-       * `StoryDirector`'s close handler, and only when the player closed on the *last* slide.
-       * Bailing out early deliberately records nothing; see `completedScenes`.
-       */
-      markSceneComplete: (sceneId) => {
-        set({ completedScenes: { ...get().completedScenes, [sceneId]: true } });
-      },
-
-      isSceneComplete: (sceneId) => get().completedScenes[sceneId] === true,
-
-      setPendingScene: (sceneId) => set({ pendingSceneId: sceneId }),
-
-      setMasterVolume: (v) => set({ masterVolume: Math.min(1.0, Math.max(0, v)) }),
-      setMusicEnabled: (v) => set({ musicEnabled: !!v }),
-      setScreenShake: (v) => set({ screenShake: v }),
-
-      /**
-       * Records a newly tamed dog. Returns false and changes nothing when the player is
-       * already at `MAX_TAMED_DOGS` — this is the persistence-side half of the cap, so a
-       * save can never end up holding more dogs than the game allows.
-       */
-      tameDog: (dog) => {
-        const state = get();
-        if (state.dogs.length >= MAX_TAMED_DOGS) return false;
-        set({ dogs: [...state.dogs, dog] });
-        return true;
-      },
-
-      removeDog: (id) => {
-        set({ dogs: get().dogs.filter((d) => d.id !== id) });
-      },
-
-      getTamedDogs: () => get().dogs,
-
-      touchSaveTimestamp: () => {
-        const now = Date.now();
-        set({ lastSaveTimestamp: now, createdTimestamp: get().createdTimestamp ?? now });
-        // A save touch is the "position is settled" moment after a map transition, so it is
-        // also where the shared world's presence record picks up the final coordinates.
-        syncLocalPresence();
-      },
-
-      clearSave: () => {
-        // freshDefaultState deep-copies everything mutable, so no per-field copies here.
-        set(freshNewGameState());
-        // Single player: the shared world is per-save, so a new game resets it too. (The
-        // multiplayer world is persistent and never cleared from the client — phase 2 swaps
-        // this out along with the rest of the globalStore wiring.)
-        globalStore.getState().clearGlobalSave();
-        depositedToChests.clear();
-        // The persisted `activeBuffs` is reset by the line above, but the *runtime* set is a
-        // module singleton that outlives any save — so a buff drunk before "new game" would still
-        // be in force in the fresh one. Cleared here rather than at each caller of clearSave, so
-        // it cannot be forgotten by a new one.
-        playerBuffs.clear();
-        playerDebuffs.clear();
-      },
-
-      /**
-       * Overwrites every persisted field from an imported save. The snapshot is
-       * expected to already be merged against DEFAULT_GAME_STATE (see
-       * saveTransfer.ts), so this trusts it and does no validation of its own.
-       */
-      replaceSave: (snapshot) => {
-        // Slot reconciliation happens here rather than in saveTransfer's merge, which
-        // replaces arrays wholesale and so can't resize one against WEAPON_SLOT_COUNT.
-        set({
-          ...snapshot,
-          ...normalizeSlots(snapshot.equippedSlots, snapshot.activeSlotIndex),
-        });
-        // Same reasoning as `clearSave`: the runtime buff set is not part of the state object, so
-        // an import has to push the snapshot's buffs into it or the previous save's would persist.
-        // `replaceAll` drops anything already finished, so an old export can't restore a dead buff.
-        playerBuffs.replaceAll(snapshot.activeBuffs ?? []);
-        playerDebuffs.replaceAll(snapshot.activeDebuffs ?? []);
-      },
-      };
-    },
-    {
-      // Partitioned by the active save slot — see saveSlotStorage.ts.
-      ...saveSlotPersistOptions<GameState>('rpg-game-state', freshNewGameState),
-      // Resizes a save written under a different WEAPON_SLOT_COUNT. Persist merges the
-      // stored object over the defaults key-by-key, so a shorter/longer stored
-      // `equippedSlots` array arrives verbatim and has to be reconciled here.
-      onRehydrateStorage: () => (state) => {
-        if (!state) return;
-        // A slot switch rehydrates too; the previous slot's deposits mean nothing in this one.
-        depositedToChests.clear();
-        const { equippedSlots, activeSlotIndex } = normalizeSlots(state.equippedSlots, state.activeSlotIndex);
-        if (equippedSlots.length !== state.equippedSlots.length || activeSlotIndex !== state.activeSlotIndex) {
-          gameStore.setState({ equippedSlots, activeSlotIndex });
-        }
-      },
-    }
-  )
+	persist(
+		(set, get) => {
+			/**
+			 * Recomputes the max-HP ceiling from the currently worn gear and clamps current
+			 * health down into it. Current health is only ever clamped down, never topped up,
+			 * so a gear change can't act as a free heal.
+			 */
+			const reclampHealthToGear = () => {
+				const maxHealth = get().getPlayerMaxHealth();
+				set({ maxHealth, health: Math.min(get().health, maxHealth) });
+			};
+
+			/**
+			 * Writes this player's durable presence into the shared world store — see
+			 * `PlayerPresence`. Single player feeds the schema the multiplayer server will consume;
+			 * nothing reads it back yet. Called on map changes and save touches, never per frame.
+			 */
+			const syncLocalPresence = () => {
+				const s = get();
+				globalStore.getState().recordPlayerPresence({
+					playerId: LOCAL_PLAYER_ID,
+					mapId: s.currentMap,
+					x: s.playerPosition.x,
+					y: s.playerPosition.y,
+					health: s.health,
+					maxHealth: s.maxHealth,
+				});
+			};
+
+			/**
+			 * Plays this item's find-it cutscene, if it declares one. Called from every path that puts
+			 * an item in the player's hands, and safe to call from all of them: `StoryDirector` refuses
+			 * a scene already in `completedScenes`, so the "once, ever" rule is not this function's job
+			 * and a second Desert Eagle announces nothing.
+			 */
+			const announceFound = (itemId: string) => {
+				const sceneId = getItemCutscene(itemId);
+				if (sceneId) itemCutsceneHandler?.(sceneId);
+			};
+
+			return {
+				...freshNewGameState(),
+
+				modifyHealth: (amount) =>
+					set((state) => ({
+						health: Math.min(
+							state.maxHealth,
+							Math.max(0, state.health + amount),
+						),
+					})),
+
+				modifyHunger: (amount) =>
+					set((state) => ({
+						hunger: Math.min(
+							state.maxHunger,
+							Math.max(0, state.hunger + amount),
+						),
+					})),
+
+				addToInventory: (itemId, quantity = 1) => {
+					const def = ITEM_REGISTRY[itemId];
+					if (!def) return false;
+
+					const state = get();
+					const inv = [...state.inventory];
+					const capacity = state.getInventoryCapacity();
+
+					// A pickup is the one thing that refills the holes consuming and dropping leave
+					// behind — see `InventoryGrid`. Returns -1 when the grid is full.
+					const claimFreeSlot = (): number => {
+						const hole = inv.indexOf(null);
+						if (hole !== -1) return hole;
+						if (inv.length >= capacity) return -1;
+						inv.push(null);
+						return inv.length - 1;
+					};
+
+					if (def.stackable) {
+						let remaining = quantity;
+						for (const slot of inv) {
+							if (slot?.itemId !== itemId) continue;
+							const space = def.maxStack - slot.quantity;
+							if (space <= 0) continue;
+							const add = Math.min(remaining, space);
+							slot.quantity += add;
+							remaining -= add;
+							if (remaining <= 0) break;
+						}
+						while (remaining > 0) {
+							const target = claimFreeSlot();
+							if (target === -1) {
+								set({ inventory: inv });
+								return false;
+							}
+							const add = Math.min(remaining, def.maxStack);
+							inv[target] = { itemId, quantity: add };
+							remaining -= add;
+						}
+						set({ inventory: inv });
+						lastPickedUpItemId = itemId;
+						announceFound(itemId);
+						return true;
+					} else {
+						const target = claimFreeSlot();
+						if (target === -1) return false;
+						inv[target] = { itemId, quantity: 1 };
+						set({ inventory: inv });
+						lastPickedUpItemId = itemId;
+						announceFound(itemId);
+						return true;
+					}
+				},
+
+				removeFromInventory: (itemId, quantity = 1) => {
+					const idx = get().inventory.findIndex((s) => s?.itemId === itemId);
+					if (idx === -1) return false;
+					return get().removeFromInventoryAt(idx, quantity);
+				},
+
+				/**
+				 * Spends from one named slot. An emptied slot becomes a hole rather than being
+				 * spliced out, so every stack to its right keeps its cell — see `InventoryGrid`.
+				 */
+				removeFromInventoryAt: (index, quantity = 1) => {
+					const state = get();
+					const inv = [...state.inventory];
+					const slot = inv[index];
+					if (index < 0 || !slot) return false;
+
+					const remaining = slot.quantity - quantity;
+					inv[index] = remaining > 0 ? { ...slot, quantity: remaining } : null;
+					set({ inventory: inv });
+					return true;
+				},
+
+				getItemCount: (itemId) => {
+					const state = get();
+					let count = 0;
+					for (const slot of state.inventory) {
+						if (slot?.itemId === itemId) count += slot.quantity;
+					}
+					return count;
+				},
+
+				hasItem: (itemId) => {
+					return get().inventory.some((s) => s?.itemId === itemId);
+				},
+
+				consumeItem: (itemId, slotIndex) => {
+					// Only honour the index when it really holds the item asked for — a stale cursor
+					// must fall back to the by-id search rather than draining the wrong stack.
+					if (
+						slotIndex !== undefined &&
+						get().inventory[slotIndex]?.itemId === itemId
+					) {
+						return get().removeFromInventoryAt(slotIndex, 1);
+					}
+					return get().removeFromInventory(itemId, 1);
+				},
+
+				dropAllDroppable: () => {
+					const state = get();
+					// Dropped slots become holes, so whatever is kept (the crowbar and friends) stays
+					// in the cell the player last saw it in.
+					const kept = state.inventory.map((s) => {
+						if (!s) return null;
+						const def = ITEM_REGISTRY[s.itemId];
+						return def && !def.droppable ? s : null;
+					});
+					const updates: Partial<GameState> = { inventory: kept };
+					// The pack itself is dropped on death, so capacity falls back to the base slots.
+					if (state.equippedBackpack) {
+						const backpackDef = ITEM_REGISTRY[state.equippedBackpack];
+						if (backpackDef?.droppable) updates.equippedBackpack = null;
+					}
+					if (
+						state.equippedHeadgear &&
+						ITEM_REGISTRY[state.equippedHeadgear]?.droppable
+					) {
+						updates.equippedHeadgear = null;
+					}
+					if (
+						state.equippedArmor &&
+						ITEM_REGISTRY[state.equippedArmor]?.droppable
+					) {
+						updates.equippedArmor = null;
+					}
+					if (
+						state.equippedShoes &&
+						ITEM_REGISTRY[state.equippedShoes]?.droppable
+					) {
+						updates.equippedShoes = null;
+					}
+					if (
+						state.equippedOffhand &&
+						ITEM_REGISTRY[state.equippedOffhand]?.droppable
+					) {
+						updates.equippedOffhand = null;
+					}
+					set(updates);
+					// Losing gear can lower the HP ceiling; recompute from whatever is still worn.
+					reclampHealthToGear();
+				},
+
+				resetInventoryDev: () => {
+					const defaults = freshDefaultState();
+					set({
+						inventory: defaults.inventory,
+						equippedSlots: defaults.equippedSlots,
+						equippedHeadgear: defaults.equippedHeadgear,
+						equippedArmor: defaults.equippedArmor,
+						equippedShoes: defaults.equippedShoes,
+						equippedBackpack: defaults.equippedBackpack,
+						equippedOffhand: defaults.equippedOffhand,
+						maxHealth: defaults.maxHealth,
+					});
+				},
+
+				updatePosition: (coords) => set({ playerPosition: coords }),
+
+				setCurrentMap: (mapId) => {
+					set({ currentMap: mapId });
+					// Mirror the player into the shared world on every map change — durable presence
+					// only (see `PlayerPresence`), never per frame. Position may still be the old map's
+					// arrival-pending one; the save-timestamp touch that follows a transition corrects it.
+					syncLocalPresence();
+				},
+
+				equipToSlot: (itemId) => {
+					const state = get();
+					const slots = [...state.equippedSlots];
+					// Remove from any existing slot first (move semantics)
+					for (let i = 0; i < slots.length; i++) {
+						if (slots[i] === itemId) slots[i] = null;
+					}
+					slots[state.activeSlotIndex] = itemId;
+					set({ equippedSlots: slots });
+				},
+
+				/**
+				 * Gives a just-acquired item a free slot so early-game pickups are usable without a
+				 * trip through the inventory. Gear goes to its own equipment slot when that slot is
+				 * empty; everything else goes to the slot bar. There it prefers the active slot when it's empty —
+				 * that makes the pickup immediately usable — otherwise the first empty slot.
+				 * Returns false (leaving the bar alone) when the bar is full, when the item is
+				 * already on it, or when it isn't slot-bar material. Never displaces an equipped
+				 * item, so it can't take a weapon out of the player's hands mid-fight.
+				 */
+				autoEquipToSlot: (itemId) => {
+					const state = get();
+					// Gear has its own slot; fill it only while it's empty, so a pickup never
+					// silently swaps out armor the player chose to wear.
+					const equipType = ITEM_REGISTRY[itemId]?.metadata?._equipType;
+					if (equipType) {
+						if (equipType === EquipType.HEADGEAR && !state.equippedHeadgear) {
+							state.equipHeadgear(itemId);
+							return true;
+						}
+						if (equipType === EquipType.VEST && !state.equippedArmor) {
+							state.equipArmor(itemId);
+							return true;
+						}
+						if (equipType === EquipType.BOOTS && !state.equippedShoes) {
+							state.equipShoes(itemId);
+							return true;
+						}
+						if (equipType === EquipType.BACKPACK && !state.equippedBackpack) {
+							return state.equipBackpack(itemId);
+						}
+						return false;
+					}
+					if (!isSlotBarItem(itemId)) return false;
+					if (state.equippedSlots.includes(itemId)) return false;
+					const target =
+						state.equippedSlots[state.activeSlotIndex] === null
+							? state.activeSlotIndex
+							: state.equippedSlots.indexOf(null);
+					if (target === -1) return false;
+					const slots = [...state.equippedSlots];
+					slots[target] = itemId;
+					set({ equippedSlots: slots });
+					return true;
+				},
+
+				unequipSlot: (slotIndex) => {
+					const state = get();
+					const slots = [...state.equippedSlots];
+					slots[slotIndex] = null;
+					set({ equippedSlots: slots });
+				},
+
+				/**
+				 * Equips headgear into the head slot. Same shape as `equipArmor` — one action per gear
+				 * slot, so a mask can't displace a vest (and vice versa); every slot stacks.
+				 */
+				equipHeadgear: (itemId) => {
+					const def = ITEM_REGISTRY[itemId];
+					if (def?.metadata?._equipType !== EquipType.HEADGEAR) return;
+					set({ equippedHeadgear: itemId });
+					reclampHealthToGear();
+				},
+
+				unequipHeadgear: () => {
+					const state = get();
+					if (!state.equippedHeadgear) return;
+					set({ equippedHeadgear: null });
+					reclampHealthToGear();
+				},
+
+				equipArmor: (itemId) => {
+					const def = ITEM_REGISTRY[itemId];
+					if (def?.metadata?._equipType !== EquipType.VEST) return;
+					// Commit the armor first so `getPlayerMaxHealth` sees it, then resize max HP from
+					// the newly worn armor. Current health is only ever clamped down, never topped up,
+					// so swapping into roomier armor doesn't act as a free heal.
+					set({ equippedArmor: itemId });
+					reclampHealthToGear();
+				},
+
+				/**
+				 * Equips footwear into the shoe slot. Separate from `equipArmor` so a pair of boots
+				 * can't displace body armor (and vice versa); the two slots stack.
+				 */
+				equipShoes: (itemId) => {
+					const def = ITEM_REGISTRY[itemId];
+					if (def?.metadata?._equipType !== EquipType.BOOTS) return;
+					set({ equippedShoes: itemId });
+					reclampHealthToGear();
+				},
+
+				unequipShoes: () => {
+					const state = get();
+					if (!state.equippedShoes) return;
+					set({ equippedShoes: null });
+					reclampHealthToGear();
+				},
+
+				/**
+				 * Equips a backpack, widening the inventory to its `inventorySize`. Only one is
+				 * worn at a time; equipping a second simply replaces the first.
+				 */
+				equipBackpack: (itemId) => {
+					const def = ITEM_REGISTRY[itemId];
+					if (def?.metadata?._equipType !== EquipType.BACKPACK) return false;
+					set({ equippedBackpack: itemId });
+					return true;
+				},
+
+				/**
+				 * Takes the backpack off, shrinking capacity back to BASE_INVENTORY_SLOTS. Anything
+				 * that no longer fits is evicted and handed back to the caller, whose job it is to
+				 * put those slots on the ground — the player has no storage, so silently keeping
+				 * them would leave items in slots the grid can't show.
+				 *
+				 * Returns null when no backpack was worn.
+				 */
+				unequipBackpack: () => {
+					const state = get();
+					if (!state.equippedBackpack) return null;
+					set({ equippedBackpack: null });
+					return get().evictInventoryOverflow();
+				},
+
+				equipOffhand: (itemId) => {
+					if (!ITEM_REGISTRY[itemId]?.metadata?._offhand) return;
+					set({ equippedOffhand: itemId });
+				},
+
+				unequipOffhand: () => {
+					if (!get().equippedOffhand) return;
+					set({ equippedOffhand: null });
+				},
+
+				/**
+				 * Trims the inventory down to the current capacity, removing from the last slot
+				 * backwards, and returns the removed slots in removal order (last slot first).
+				 * Called whenever capacity shrinks; a no-op returning `[]` when it already fits.
+				 *
+				 * The worn backpack is skipped over — evicting the very pack that grants the
+				 * capacity would cascade into another shrink.
+				 */
+				evictInventoryOverflow: () => {
+					const state = get();
+					const capacity = state.getInventoryCapacity();
+					if (state.inventory.length <= capacity) return [];
+					const inv = [...state.inventory];
+					const evicted: InventorySlot[] = [];
+					// Empty slots go first — losing one costs the player nothing, so a grid with holes
+					// shrinks without dropping anything on the ground.
+					for (let i = inv.length - 1; i >= 0 && inv.length > capacity; i--) {
+						if (inv[i] === null) inv.splice(i, 1);
+					}
+					for (let i = inv.length - 1; i >= 0 && inv.length > capacity; i--) {
+						const slot = inv[i]!;
+						if (slot.itemId === state.equippedBackpack) continue;
+						evicted.push(slot);
+						inv.splice(i, 1);
+					}
+					set({ inventory: inv });
+					return evicted;
+				},
+
+				/**
+				 * Relocates every stack of `itemId` to the back of the grid, filling from just past the last
+				 * occupied slot.
+				 *
+				 * Exists for unequipping: an item taken out of a slot has to reappear *somewhere* in the
+				 * grid, and reappearing at the index it silently kept while it was equipped puts it back in
+				 * the middle of the pack — where the player, who has not seen it there for a while, will not
+				 * look for it. The back of the grid is where a thing you just put down belongs.
+				 *
+				 * Deliberately the opposite of `addToInventory`, which fills the first hole: that is right
+				 * for a pickup, which should be compact, and wrong here, where "it went back to the end" is
+				 * the whole point. Holes it leaves behind stay holes — this is a positional grid.
+				 *
+				 * A no-op when there is nowhere past the last occupied slot to put it, so a full inventory
+				 * leaves the item exactly where it was rather than dropping it.
+				 */
+				moveItemToEnd: (itemId) => {
+					const state = get();
+					const capacity = state.getInventoryCapacity();
+					const inv = [...state.inventory];
+					const moved: InventorySlot[] = [];
+					for (let i = 0; i < inv.length; i++) {
+						if (inv[i]?.itemId === itemId) {
+							moved.push(inv[i]!);
+							inv[i] = null;
+						}
+					}
+					if (moved.length === 0) return;
+
+					let lastFilled = -1;
+					for (let i = 0; i < inv.length; i++) if (inv[i]) lastFilled = i;
+
+					let cursor = lastFilled + 1;
+					const placed: InventorySlot[] = [];
+					for (const slot of moved) {
+						// The array is allowed to grow up to capacity — a grid shorter than the backpack's
+						// size still owns those slots, it just hasn't written to them yet.
+						while (cursor < capacity && cursor < inv.length && inv[cursor])
+							cursor++;
+						if (cursor >= capacity) break;
+						if (cursor >= inv.length) inv.length = cursor + 1;
+						inv[cursor] = slot;
+						placed.push(slot);
+						cursor++;
+					}
+					// Nowhere to put them: leave the grid untouched rather than losing anything.
+					if (placed.length !== moved.length) return;
+					// Trailing holes the move opened up are normalized away, so the array stays the tidy
+					// "slots up to the last item" shape the rest of the store expects.
+					while (inv.length > 0 && inv[inv.length - 1] === null) inv.pop();
+					set({ inventory: inv });
+				},
+
+				/**
+				 * One-time tidy of the whole grid: category, then rarity, then quantity — the first
+				 * ascending (see `CATEGORY_SORT_ORDER`), the other two descending, so the best and
+				 * biggest of each kind sit at the front of their run.
+				 *
+				 * **The only thing besides `addToInventory` that compacts the grid, and it compacts it
+				 * completely**: every `null` hole is closed rather than preserved. That is the deliberate
+				 * exception to the positional-grid rule in AGENTS.md — the player asked for it, so nothing
+				 * is sliding under the cursor unbidden. The whole array is written back through the store
+				 * rather than spliced in place.
+				 *
+				 * Equipped items are sorted along with everything else. They still live at their own index
+				 * here — equipping only changes where an item is *drawn* — so leaving them out would mean
+				 * either holes or a grid whose order changes again the moment something is unequipped.
+				 * Slot and armor references are by item id, so none of them can be invalidated by a move.
+				 *
+				 * `sort` is stable, so items matching on all three keys keep their relative order.
+				 */
+				sortInventory: () => {
+					const items = get().inventory.filter(
+						(slot): slot is InventorySlot => slot !== null,
+					);
+					items.sort((a, b) => {
+						// Defaulted rather than asserted: an id from an older save with no definition still has
+						// to land somewhere rather than sorting as NaN and scrambling the run around it.
+						const defA = ITEM_REGISTRY[a.itemId];
+						const defB = ITEM_REGISTRY[b.itemId];
+						const byCategory =
+							CATEGORY_SORT_ORDER[defA?.category ?? ItemCategory.MISC] -
+							CATEGORY_SORT_ORDER[defB?.category ?? ItemCategory.MISC];
+						if (byCategory !== 0) return byCategory;
+						const rarityA =
+							RARITY_SORT_ORDER[defA.metadata?._rarity ?? Rarity.COMMON];
+						const rarityB =
+							RARITY_SORT_ORDER[defB.metadata?._rarity ?? Rarity.COMMON];
+						if (rarityA !== rarityB) return rarityB - rarityA;
+						return b.quantity - a.quantity;
+					});
+					set({ inventory: items });
+				},
+
+				/** Current inventory slot cap: the worn backpack's size, or the bare-handed base. */
+				getInventoryCapacity: () => {
+					const { equippedBackpack } = get();
+					if (!equippedBackpack) return BASE_INVENTORY_SLOTS;
+					const def = ITEM_REGISTRY[equippedBackpack];
+					return def?.metadata?.inventorySize ?? BASE_INVENTORY_SLOTS;
+				},
+
+				unequipArmor: () => {
+					const state = get();
+					if (!state.equippedArmor) return;
+					set({ equippedArmor: null });
+					// Bare-handed max HP is the unmodified base; clamp current health into it so
+					// taking off health-granting armor can't leave the player above their ceiling.
+					reclampHealthToGear();
+				},
+
+				cycleActiveSlot: (direction) => {
+					const state = get();
+					let next = state.activeSlotIndex + direction;
+					if (next < 0) next = WEAPON_SLOT_COUNT - 1;
+					if (next > WEAPON_SLOT_COUNT - 1) next = 0;
+					set({ activeSlotIndex: next });
+				},
+
+				/**
+				 * The combined multiplier the worn gear applies to a stat, or 1 when nothing
+				 * relevant is worn. The armor and shoe slots stack multiplicatively. Gear whose item
+				 * has fallen out of the inventory counts as unequipped — the same rule the HUD and
+				 * the armor sprite sync already use.
+				 */
+				getArmorMultiplier: (stat) => {
+					const state = get();
+					return wornGear(state).reduce(
+						(product, itemId) => product * getStatMultiplier(itemId, stat),
+						NEUTRAL_MULTIPLIER,
+					);
+				},
+
+				getLightRadius: () =>
+					poweredLights(get()).reduce(
+						(widest, itemId) =>
+							Math.max(
+								widest,
+								ITEM_REGISTRY[itemId]?.metadata?._lightRadius ?? 0,
+							),
+						0,
+					),
+
+				getVoidLightItem: () => {
+					let best: string | null = null;
+					let widest = 0;
+					for (const itemId of poweredLights(get())) {
+						const radius = ITEM_REGISTRY[itemId]?.metadata?._lightRadius ?? 0;
+						if (radius > widest) {
+							widest = radius;
+							best = itemId;
+						}
+					}
+					return best;
+				},
+
+				/**
+				 * Persists the player's buff set. Called only from `PlayerBuffs.ts`, on a structural
+				 * change — never per frame.
+				 */
+				setActiveBuffs: (buffs) => set({ activeBuffs: buffs }),
+
+				/** Persists the player's afflictions. Called only from `PlayerBuffs.ts`, on a change. */
+				setActiveDebuffs: (debuffs) => set({ activeDebuffs: debuffs }),
+
+				getEquippedDamage: () => {
+					const state = get();
+					const equipped = state.equippedSlots[state.activeSlotIndex];
+					const base = (() => {
+						if (!equipped) return PLAYER_STATS.damage;
+						const def = ITEM_REGISTRY[equipped];
+						if (!def || !def.metadata?.attackStat) return PLAYER_STATS.damage;
+						if (!state.inventory.some((s) => s?.itemId === equipped))
+							return PLAYER_STATS.damage;
+						return def.metadata.attackStat;
+					})();
+					// A STRENGTH buff lands here, multiplicative with the gear bonus, and this is the whole
+					// wiring — one term.
+					//
+					// It is also, deliberately, the *narrow* insertion point: bullets and explosives take
+					// their damage from the weapon's or the throwable's own metadata in CombatSystem and
+					// ThrowableSystem, not from the player attack stat, so applying the buff here gives
+					// "strength affects melee only" for free rather than by an exclusion list. It looks like
+					// an oversight otherwise — it isn't.
+					return (
+						base *
+						state.getArmorMultiplier(StatMultiplier.ATTACK) *
+						playerBuffs.multiplier(StatMultiplier.ATTACK)
+					);
+				},
+
+				getPlayerSpeed: () => {
+					const state = get();
+					// Gear and buffs stack multiplicatively rather than one overriding the other, so a speed
+					// buff adds to the crocs instead of replacing them. Written generically over
+					// `StatMultiplier` so it is the same one term for every present and future buff.
+					return (
+						PLAYER_STATS.speed *
+						state.getArmorMultiplier(StatMultiplier.SPEED) *
+						playerBuffs.multiplier(StatMultiplier.SPEED) *
+						// A slowing affliction means the same thing on the player as on an enemy.
+						playerDebuffs.multiplier(StatMultiplier.SPEED)
+					);
+				},
+
+				/**
+				 * Sprint speed — the walk speed above, multiplied. Composed here rather than in
+				 * PlayerSystem so the one place that knows how equipment and sprint stack is the
+				 * same place that already knows how equipment stacks.
+				 */
+				getPlayerSprintSpeed: () => {
+					const state = get();
+					return state.getPlayerSpeed() * PLAYER_SPRINT.speedMultiplier;
+				},
+
+				/**
+				 * Max HP from the worn gear: the health multiplier applied to the base, plus any
+				 * legacy flat `healthBoost` on top. Both are supported because `healthBoost` was
+				 * the original spelling and may still sit in a persisted save's armor.
+				 */
+				/*
+				 * Note there is no buff term here, unlike `getPlayerSpeed` and `getEquippedDamage`.
+				 * `maxHealth` is *stored* on the state and recomputed only when gear changes, so a timed
+				 * `StatMultiplier.HEALTH` buff wouldn't take effect until the next armor swap, and on
+				 * expiry current health would be left sitting above the ceiling. A health buff needs an
+				 * explicit reclamp on apply and on expire — see `BuffType.HEALTH`, which is inert for
+				 * exactly this reason.
+				 */
+				getPlayerMaxHealth: () => {
+					const state = get();
+					const scaled =
+						PLAYER_STATS.health *
+						state.getArmorMultiplier(StatMultiplier.HEALTH);
+					const boost = wornGear(state).reduce(
+						(sum, itemId) =>
+							sum + (ITEM_REGISTRY[itemId]?.metadata?.healthBoost ?? 0),
+						0,
+					);
+					return Math.round(scaled + boost);
+				},
+
+				markLocationVisited: (mapId) => {
+					set((state) => ({
+						visitedLocations: { ...state.visitedLocations, [mapId]: true },
+					}));
+				},
+
+				isLocationVisited: (mapId) => {
+					return !!get().visitedLocations[mapId];
+				},
+
+				markPassageTraversed: (fromMapId, toMapId) => {
+					const key = passageKey(fromMapId, toMapId);
+					// Written only on a first traversal — the store is IndexedDB.
+					if (get().traversedPassages[key]) return;
+					set((state) => ({
+						traversedPassages: { ...state.traversedPassages, [key]: true },
+					}));
+				},
+
+				isPassageTraversed: (mapIdA, mapIdB) => {
+					return !!get().traversedPassages[passageKey(mapIdA, mapIdB)];
+				},
+
+				/** Called only by `MapDiscovery`, when a reveal uncovers at least one new cell. */
+				setMapDiscovery: (discovery) => set({ mapDiscovery: discovery }),
+
+				/**
+				 * Moves up to `quantity` from one chest slot into the player's inventory, and reports how
+				 * much moved — 0 when nothing fit, which is the caller's cue to warn rather than to retry.
+				 *
+				 * The chest grid lives in `globalStore` (shared world state) and the inventory here, so
+				 * the transfer is two writes — chest side first, inventory second — rather than the one
+				 * atomic `set` it was before the shard. That is the multiplayer seam: the chest write is
+				 * what will go to the authority server. The chest slot it drains becomes a `null` hole
+				 * rather than being spliced out: the stacks either side of it keep their cells, so nothing
+				 * slides under the cursor mid-transfer.
+				 */
+				takeFromChest: (mapId, chestId, index, quantity) => {
+					const state = get();
+					const world = globalStore.getState();
+					const chest = world.getChestContents(mapId, chestId);
+					const source = chest?.[index];
+					if (!chest || !source) return 0;
+
+					const move = Math.min(quantity, source.quantity);
+
+					const { grid: inventory, placed } = placeIntoGrid(
+						state.inventory,
+						state.getInventoryCapacity(),
+						source.itemId,
+						move,
+					);
+					if (placed <= 0) return 0;
+
+					const nextChest = [...chest];
+					const left = source.quantity - placed;
+					nextChest[index] = left > 0 ? { ...source, quantity: left } : null;
+
+					world.setChestContents(mapId, chestId, nextChest);
+					set({ inventory });
+					// Scrolls the inventory grid to wherever it landed the next time the menu opens, the same
+					// way a ground pickup does — see `lastPickedUpItemId`.
+					lastPickedUpItemId = source.itemId;
+					// This path places into the grid itself rather than calling `addToInventory`, so the
+					// fanfare has to be fired by hand here — taking a Legendary out of a chest is as much a
+					// find as picking one off the floor.
+					announceFound(source.itemId);
+					reportChestTake(mapId, chestId, source.itemId, placed);
+					return placed;
+				},
+
+				/** The mirror of `takeFromChest`: inventory slot → chest, bounded by the def's `chestSlots`. */
+				depositToChest: (mapId, chestId, chestSlots, invIndex, quantity) => {
+					const state = get();
+					const world = globalStore.getState();
+					const source = state.inventory[invIndex];
+					const chest = world.getChestContents(mapId, chestId);
+					if (!source || !chest) return 0;
+
+					const move = Math.min(quantity, source.quantity);
+					const { grid: nextChest, placed } = placeIntoGrid(
+						chest,
+						chestSlots,
+						source.itemId,
+						move,
+					);
+					if (placed <= 0) return 0;
+
+					const inventory = [...state.inventory];
+					const left = source.quantity - placed;
+					inventory[invIndex] = left > 0 ? { ...source, quantity: left } : null;
+
+					world.setChestContents(mapId, chestId, nextChest);
+					set({ inventory });
+					const key = depositKey(mapId, chestId, source.itemId);
+					depositedToChests.set(
+						key,
+						(depositedToChests.get(key) ?? 0) + placed,
+					);
+					return placed;
+				},
+
+				recordEnemyKill: (type) => {
+					// `?? []` against an older save, which hydrates with the field missing entirely.
+					const discovered = get().discoveredEnemies ?? [];
+					const killCount = (get().killCount ?? 0) + 1;
+					if (discovered.includes(type)) {
+						set({ killCount });
+						return;
+					}
+					set({ killCount, discoveredEnemies: [...discovered, type] });
+				},
+
+				recordDayPassed: () => set({ daysAlive: (get().daysAlive ?? 0) + 1 }),
+
+				/**
+				 * Records a story scene as watched, so it never plays again. Called from one place —
+				 * `StoryDirector`'s close handler, and only when the player closed on the *last* slide.
+				 * Bailing out early deliberately records nothing; see `completedScenes`.
+				 */
+				markSceneComplete: (sceneId) => {
+					set({
+						completedScenes: { ...get().completedScenes, [sceneId]: true },
+					});
+				},
+
+				isSceneComplete: (sceneId) => get().completedScenes[sceneId] === true,
+
+				setPendingScene: (sceneId) => set({ pendingSceneId: sceneId }),
+
+				setMasterVolume: (v) =>
+					set({ masterVolume: Math.min(1.0, Math.max(0, v)) }),
+				setMusicEnabled: (v) => set({ musicEnabled: !!v }),
+				setScreenShake: (v) => set({ screenShake: v }),
+
+				/**
+				 * Records a newly tamed dog. Returns false and changes nothing when the player is
+				 * already at `MAX_TAMED_DOGS` — this is the persistence-side half of the cap, so a
+				 * save can never end up holding more dogs than the game allows.
+				 */
+				tameDog: (dog) => {
+					const state = get();
+					if (state.dogs.length >= MAX_TAMED_DOGS) return false;
+					set({ dogs: [...state.dogs, dog] });
+					return true;
+				},
+
+				removeDog: (id) => {
+					set({ dogs: get().dogs.filter((d) => d.id !== id) });
+				},
+
+				getTamedDogs: () => get().dogs,
+
+				touchSaveTimestamp: () => {
+					const now = Date.now();
+					set({
+						lastSaveTimestamp: now,
+						createdTimestamp: get().createdTimestamp ?? now,
+					});
+					// A save touch is the "position is settled" moment after a map transition, so it is
+					// also where the shared world's presence record picks up the final coordinates.
+					syncLocalPresence();
+				},
+
+				clearSave: () => {
+					// freshDefaultState deep-copies everything mutable, so no per-field copies here.
+					set(freshNewGameState());
+					// Single player: the shared world is per-save, so a new game resets it too. (The
+					// multiplayer world is persistent and never cleared from the client — phase 2 swaps
+					// this out along with the rest of the globalStore wiring.)
+					globalStore.getState().clearGlobalSave();
+					depositedToChests.clear();
+					// The persisted `activeBuffs` is reset by the line above, but the *runtime* set is a
+					// module singleton that outlives any save — so a buff drunk before "new game" would still
+					// be in force in the fresh one. Cleared here rather than at each caller of clearSave, so
+					// it cannot be forgotten by a new one.
+					playerBuffs.clear();
+					playerDebuffs.clear();
+				},
+
+				/**
+				 * Overwrites every persisted field from an imported save. The snapshot is
+				 * expected to already be merged against DEFAULT_GAME_STATE (see
+				 * saveTransfer.ts), so this trusts it and does no validation of its own.
+				 */
+				replaceSave: (snapshot) => {
+					// Slot reconciliation happens here rather than in saveTransfer's merge, which
+					// replaces arrays wholesale and so can't resize one against WEAPON_SLOT_COUNT.
+					set({
+						...snapshot,
+						...normalizeSlots(snapshot.equippedSlots, snapshot.activeSlotIndex),
+					});
+					// Same reasoning as `clearSave`: the runtime buff set is not part of the state object, so
+					// an import has to push the snapshot's buffs into it or the previous save's would persist.
+					// `replaceAll` drops anything already finished, so an old export can't restore a dead buff.
+					playerBuffs.replaceAll(snapshot.activeBuffs ?? []);
+					playerDebuffs.replaceAll(snapshot.activeDebuffs ?? []);
+				},
+			};
+		},
+		{
+			// Partitioned by the active save slot — see saveSlotStorage.ts.
+			...saveSlotPersistOptions<GameState>('rpg-game-state', freshNewGameState),
+			// Resizes a save written under a different WEAPON_SLOT_COUNT. Persist merges the
+			// stored object over the defaults key-by-key, so a shorter/longer stored
+			// `equippedSlots` array arrives verbatim and has to be reconciled here.
+			onRehydrateStorage: () => (state) => {
+				if (!state) return;
+				// A slot switch rehydrates too; the previous slot's deposits mean nothing in this one.
+				depositedToChests.clear();
+				const { equippedSlots, activeSlotIndex } = normalizeSlots(
+					state.equippedSlots,
+					state.activeSlotIndex,
+				);
+				if (
+					equippedSlots.length !== state.equippedSlots.length ||
+					activeSlotIndex !== state.activeSlotIndex
+				) {
+					gameStore.setState({ equippedSlots, activeSlotIndex });
+				}
+			},
+		},
+	),
 );
 
 /** The gear slots `item_equipped` watches, each with the contract slot it reports. */
-const GEAR_SLOTS: readonly [keyof Pick<GameState, 'equippedHeadgear' | 'equippedArmor' | 'equippedShoes' | 'equippedBackpack'>, EquipSlot][] = [
-  ['equippedHeadgear', EquipSlot.HEADGEAR],
-  ['equippedArmor', EquipSlot.ARMOR],
-  ['equippedShoes', EquipSlot.SHOES],
-  ['equippedBackpack', EquipSlot.BACKPACK],
+const GEAR_SLOTS: readonly [
+	keyof Pick<
+		GameState,
+		'equippedHeadgear' | 'equippedArmor' | 'equippedShoes' | 'equippedBackpack'
+	>,
+	EquipSlot,
+][] = [
+	['equippedHeadgear', EquipSlot.HEADGEAR],
+	['equippedArmor', EquipSlot.ARMOR],
+	['equippedShoes', EquipSlot.SHOES],
+	['equippedBackpack', EquipSlot.BACKPACK],
 ];
 
 /**
@@ -1410,21 +1582,48 @@ const GEAR_SLOTS: readonly [keyof Pick<GameState, 'equippedHeadgear' | 'equipped
  * of a stack — can be missed. An unequip reports `equipped: false`.
  */
 gameStore.subscribe((state, prev) => {
-  if (state.equippedSlots !== prev.equippedSlots) {
-    const count = Math.max(state.equippedSlots.length, prev.equippedSlots.length);
-    for (let i = 0; i < count; i++) {
-      const before = prev.equippedSlots[i] ?? null;
-      const after = state.equippedSlots[i] ?? null;
-      if (before === after) continue;
-      if (before) emit(ContractEventType.ITEM_EQUIPPED, { item_id: before, slot: EquipSlot.WEAPON, slot_index: i, equipped: false });
-      if (after) emit(ContractEventType.ITEM_EQUIPPED, { item_id: after, slot: EquipSlot.WEAPON, slot_index: i, equipped: true });
-    }
-  }
-  for (const [field, slot] of GEAR_SLOTS) {
-    const before = prev[field];
-    const after = state[field];
-    if (before === after) continue;
-    if (before) emit(ContractEventType.ITEM_EQUIPPED, { item_id: before, slot, slot_index: -1, equipped: false });
-    if (after) emit(ContractEventType.ITEM_EQUIPPED, { item_id: after, slot, slot_index: -1, equipped: true });
-  }
+	if (state.equippedSlots !== prev.equippedSlots) {
+		const count = Math.max(
+			state.equippedSlots.length,
+			prev.equippedSlots.length,
+		);
+		for (let i = 0; i < count; i++) {
+			const before = prev.equippedSlots[i] ?? null;
+			const after = state.equippedSlots[i] ?? null;
+			if (before === after) continue;
+			if (before)
+				emit(ContractEventType.ITEM_EQUIPPED, {
+					item_id: before,
+					slot: EquipSlot.WEAPON,
+					slot_index: i,
+					equipped: false,
+				});
+			if (after)
+				emit(ContractEventType.ITEM_EQUIPPED, {
+					item_id: after,
+					slot: EquipSlot.WEAPON,
+					slot_index: i,
+					equipped: true,
+				});
+		}
+	}
+	for (const [field, slot] of GEAR_SLOTS) {
+		const before = prev[field];
+		const after = state[field];
+		if (before === after) continue;
+		if (before)
+			emit(ContractEventType.ITEM_EQUIPPED, {
+				item_id: before,
+				slot,
+				slot_index: -1,
+				equipped: false,
+			});
+		if (after)
+			emit(ContractEventType.ITEM_EQUIPPED, {
+				item_id: after,
+				slot,
+				slot_index: -1,
+				equipped: true,
+			});
+	}
 });

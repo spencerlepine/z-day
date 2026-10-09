@@ -27,68 +27,75 @@ const RING_DELAY_SECONDS = 0.12;
 export const HOLDING_CELL_CLASS = 'inv-cell--holding';
 
 export class HoldTap {
-  /** Seconds the key has been held on the current target, or 0 when it isn't. */
-  private elapsed = 0;
-  /**
-   * Set once a hold has fired, and cleared only when the key comes back up — without it the timer
-   * would re-arm on the very next frame and drain a stack one whole-stack action at a time.
-   */
-  private spent = false;
-  /**
-   * Whether a press is in flight on the current target. Distinct from the key simply being down: a
-   * press that started elsewhere (or before the surface opened) must not resolve as a tap here.
-   */
-  private active = false;
+	/** Seconds the key has been held on the current target, or 0 when it isn't. */
+	private elapsed = 0;
+	/**
+	 * Set once a hold has fired, and cleared only when the key comes back up — without it the timer
+	 * would re-arm on the very next frame and drain a stack one whole-stack action at a time.
+	 */
+	private spent = false;
+	/**
+	 * Whether a press is in flight on the current target. Distinct from the key simply being down: a
+	 * press that started elsewhere (or before the surface opened) must not resolve as a tap here.
+	 */
+	private active = false;
 
-  /**
-   * Call once per frame. `armed` is whether the target can be acted on at all.
-   *
-   * **Resolved on release.** Holding past {@link HOLD_SECONDS} fires `onHold` the moment the timer
-   * matures; letting go before that fires `onTap`. Nothing happens on the way down, which is the
-   * point — the alternative sends one item and then the rest, so asking for a stack of five lands
-   * as "one… and four more".
-   */
-  update(held: boolean, pressed: boolean, armed: boolean, dt: number, onTap: () => void, onHold: () => void) {
-    if (!held) {
-      // The release: a press that never matured into a hold is the single-unit tap.
-      const tap = this.active && !this.spent;
-      this.reset();
-      if (tap) onTap();
-      return;
-    }
+	/**
+	 * Call once per frame. `armed` is whether the target can be acted on at all.
+	 *
+	 * **Resolved on release.** Holding past {@link HOLD_SECONDS} fires `onHold` the moment the timer
+	 * matures; letting go before that fires `onTap`. Nothing happens on the way down, which is the
+	 * point — the alternative sends one item and then the rest, so asking for a stack of five lands
+	 * as "one… and four more".
+	 */
+	update(
+		held: boolean,
+		pressed: boolean,
+		armed: boolean,
+		dt: number,
+		onTap: () => void,
+		onHold: () => void,
+	) {
+		if (!held) {
+			// The release: a press that never matured into a hold is the single-unit tap.
+			const tap = this.active && !this.spent;
+			this.reset();
+			if (tap) onTap();
+			return;
+		}
 
-    if (pressed) this.active = true;
-    if (!this.active || this.spent || !armed) return;
+		if (pressed) this.active = true;
+		if (!this.active || this.spent || !armed) return;
 
-    this.elapsed += dt;
-    if (this.elapsed < HOLD_SECONDS) return;
-    // Spent, not reset: the ring stays full until the key comes up, so the action reads as
-    // finished rather than as a timer that could run again under the same press.
-    this.spent = true;
-    onHold();
-  }
+		this.elapsed += dt;
+		if (this.elapsed < HOLD_SECONDS) return;
+		// Spent, not reset: the ring stays full until the key comes up, so the action reads as
+		// finished rather than as a timer that could run again under the same press.
+		this.spent = true;
+		onHold();
+	}
 
-  /** Abandons a press in flight — the ring belongs to the target it started on. */
-  reset() {
-    this.elapsed = 0;
-    this.spent = false;
-    this.active = false;
-  }
+	/** Abandons a press in flight — the ring belongs to the target it started on. */
+	reset() {
+		this.elapsed = 0;
+		this.spent = false;
+		this.active = false;
+	}
 
-  /** Whether the ring is visible this frame. */
-  get showing(): boolean {
-    return this.elapsed >= RING_DELAY_SECONDS;
-  }
+	/** Whether the ring is visible this frame. */
+	get showing(): boolean {
+		return this.elapsed >= RING_DELAY_SECONDS;
+	}
 
-  /**
-   * The hold indicator: a ring winding up over the cell being drained, drawn *inside* it as a
-   * passenger on the cell renderer. Empty until {@link RING_DELAY_SECONDS}, so a tap doesn't flash
-   * one on its way past. A conic gradient, like the buff countdown rings, so it costs one angle
-   * per frame and no canvas.
-   */
-  ringHtml(): string {
-    if (!this.showing) return '';
-    const sweep = Math.min(1, this.elapsed / HOLD_SECONDS) * 360;
-    return `<div class="inv-hold-ring" style="--sweep:${sweep.toFixed(0)}deg"></div>`;
-  }
+	/**
+	 * The hold indicator: a ring winding up over the cell being drained, drawn *inside* it as a
+	 * passenger on the cell renderer. Empty until {@link RING_DELAY_SECONDS}, so a tap doesn't flash
+	 * one on its way past. A conic gradient, like the buff countdown rings, so it costs one angle
+	 * per frame and no canvas.
+	 */
+	ringHtml(): string {
+		if (!this.showing) return '';
+		const sweep = Math.min(1, this.elapsed / HOLD_SECONDS) * 360;
+		return `<div class="inv-hold-ring" style="--sweep:${sweep.toFixed(0)}deg"></div>`;
+	}
 }

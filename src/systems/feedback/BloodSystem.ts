@@ -24,33 +24,30 @@ const BLOOD_DURATION = 0.6;
 const BLOOD_SPREAD = 4;
 
 export class BloodSystem extends EffectSystem {
-  private entityLayer: Container;
+	private entityLayer: Container;
 
-  constructor(
-    entityLayer: Container,
-    animationSystem: AnimationSystem,
-  ) {
-    super(animationSystem, {
-      sheetName: 'blood',
-      sheetPath: '/sprites/effects/blood.json',
-      animationName: 'blood_0',
-      duration: BLOOD_DURATION,
-      spread: BLOOD_SPREAD,
-    });
-    this.entityLayer = entityLayer;
-  }
+	constructor(entityLayer: Container, animationSystem: AnimationSystem) {
+		super(animationSystem, {
+			sheetName: 'blood',
+			sheetPath: '/sprites/effects/blood.json',
+			animationName: 'blood_0',
+			duration: BLOOD_DURATION,
+			spread: BLOOD_SPREAD,
+		});
+		this.entityLayer = entityLayer;
+	}
 
-  /** Splatter for a hit on the player, sorted directly above the player's sprite. */
-  spawnOnPlayer(centerX: number, centerY: number, zIndex: number) {
-    const particle = this.spawnEffect(centerX, centerY, this.entityLayer);
-    if (!particle) return;
-    particle.sprite.zIndex = zIndex;
-  }
+	/** Splatter for a hit on the player, sorted directly above the player's sprite. */
+	spawnOnPlayer(centerX: number, centerY: number, zIndex: number) {
+		const particle = this.spawnEffect(centerX, centerY, this.entityLayer);
+		if (!particle) return;
+		particle.sprite.zIndex = zIndex;
+	}
 
-  /** Splatter for a hit on an enemy, sorted directly above that enemy's sprite. */
-  spawnOnEnemy(centerX: number, centerY: number, zIndex: number) {
-    const particle = this.spawnEffect(centerX, centerY, this.entityLayer);
-    if (!particle) return;
-    particle.sprite.zIndex = zIndex;
-  }
+	/** Splatter for a hit on an enemy, sorted directly above that enemy's sprite. */
+	spawnOnEnemy(centerX: number, centerY: number, zIndex: number) {
+		const particle = this.spawnEffect(centerX, centerY, this.entityLayer);
+		if (!particle) return;
+		particle.sprite.zIndex = zIndex;
+	}
 }

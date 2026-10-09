@@ -33,63 +33,82 @@ const HEAT_BAR_PEAK_BLINKS = 2;
 
 /** What the bar reads — an `OverheatGauge` satisfies it. */
 export interface HeatReading {
-  readonly fraction: number;
-  readonly isOverheated: boolean;
+	readonly fraction: number;
+	readonly isOverheated: boolean;
 }
 
 export class HeatBar {
-  private bar = new Graphics();
-  private animationSystem: AnimationSystem;
-  /** Seconds the bar stays up — refilled while it should show, then run down. */
-  private visibleTimer = 0;
-  /** Seconds left on the peak blink, from hitting the cap. */
-  private peakBlinkTimer = 0;
+	private bar = new Graphics();
+	private animationSystem: AnimationSystem;
+	/** Seconds the bar stays up — refilled while it should show, then run down. */
+	private visibleTimer = 0;
+	/** Seconds left on the peak blink, from hitting the cap. */
+	private peakBlinkTimer = 0;
 
-  /**
-   * `layer` should be a world-space layer above everything in the world, lighting included — the
-   * bar is UI, and must never sit behind a wall or in the dark.
-   */
-  constructor(layer: Container, animationSystem: AnimationSystem) {
-    this.animationSystem = animationSystem;
-    this.bar.visible = false;
-    layer.addChild(this.bar);
-  }
+	/**
+	 * `layer` should be a world-space layer above everything in the world, lighting included — the
+	 * bar is UI, and must never sit behind a wall or in the dark.
+	 */
+	constructor(layer: Container, animationSystem: AnimationSystem) {
+		this.animationSystem = animationSystem;
+		this.bar.visible = false;
+		layer.addChild(this.bar);
+	}
 
-  /** Starts the white double blink — call on the shot that hit the cap. */
-  flashPeak() {
-    this.peakBlinkTimer = HEAT_BAR_PEAK_BLINK_PHASE * HEAT_BAR_PEAK_BLINKS * 2;
-  }
+	/** Starts the white double blink — call on the shot that hit the cap. */
+	flashPeak() {
+		this.peakBlinkTimer = HEAT_BAR_PEAK_BLINK_PHASE * HEAT_BAR_PEAK_BLINKS * 2;
+	}
 
-  /** Hidden at once, with no linger or blink carried over to the next showing. */
-  hide() {
-    this.bar.visible = false;
-    this.visibleTimer = 0;
-    this.peakBlinkTimer = 0;
-  }
+	/** Hidden at once, with no linger or blink carried over to the next showing. */
+	hide() {
+		this.bar.visible = false;
+		this.visibleTimer = 0;
+		this.peakBlinkTimer = 0;
+	}
 
-  /** When to show the bar, its fill, its colour and its blink. Call every frame its owner is live. */
-  update(dt: number, heat: HeatReading) {
-    const fraction = heat.fraction;
-    if (fraction > HEAT_BAR_SHOW_FRACTION || heat.isOverheated) this.visibleTimer = HEALTH_BAR_VISIBLE_DURATION;
-    else this.visibleTimer = Math.max(0, this.visibleTimer - dt);
-    if (this.peakBlinkTimer > 0) this.peakBlinkTimer = Math.max(0, this.peakBlinkTimer - dt);
+	/** When to show the bar, its fill, its colour and its blink. Call every frame its owner is live. */
+	update(dt: number, heat: HeatReading) {
+		const fraction = heat.fraction;
+		if (fraction > HEAT_BAR_SHOW_FRACTION || heat.isOverheated)
+			this.visibleTimer = HEALTH_BAR_VISIBLE_DURATION;
+		else this.visibleTimer = Math.max(0, this.visibleTimer - dt);
+		if (this.peakBlinkTimer > 0)
+			this.peakBlinkTimer = Math.max(0, this.peakBlinkTimer - dt);
 
-    this.bar.visible = this.visibleTimer > 0;
-    if (!this.bar.visible) return;
+		this.bar.visible = this.visibleTimer > 0;
+		if (!this.bar.visible) return;
 
-    // The cap and the lockout turn the fill white-hot; the peak blink alternates that with the hot
-    // style. Counting down, the odd phases are the lit ones.
-    let style: BarStyle =
-      fraction < HEAT_BAR_WARM_FRACTION ? BAR_STYLES.heatCool : fraction < HEAT_BAR_HOT_FRACTION ? BAR_STYLES.heat : BAR_STYLES.heatHot;
-    if (this.peakBlinkTimer > 0) {
-      if (Math.floor(this.peakBlinkTimer / HEAT_BAR_PEAK_BLINK_PHASE) % 2 === 1) style = BAR_STYLES.heatPeak;
-    } else if (heat.isOverheated || fraction >= 1) {
-      style = BAR_STYLES.heatPeak;
-    }
-    const { width, height } = drawBar(this.bar, HEAT_BAR_WIDTH, fraction, style);
-    // Just above the head itself — the cell top less the art's measured headroom, the way a boss's
-    // bar finds its head.
-    const headY = player.y - PLAYER_STATS.hitboxOffsetY + this.animationSystem.headroom('idle');
-    placeBar(this.bar, player.centerX - width / 2, headY - HEAT_BAR_GAP - height);
-  }
+		// The cap and the lockout turn the fill white-hot; the peak blink alternates that with the hot
+		// style. Counting down, the odd phases are the lit ones.
+		let style: BarStyle =
+			fraction < HEAT_BAR_WARM_FRACTION
+				? BAR_STYLES.heatCool
+				: fraction < HEAT_BAR_HOT_FRACTION
+					? BAR_STYLES.heat
+					: BAR_STYLES.heatHot;
+		if (this.peakBlinkTimer > 0) {
+			if (Math.floor(this.peakBlinkTimer / HEAT_BAR_PEAK_BLINK_PHASE) % 2 === 1)
+				style = BAR_STYLES.heatPeak;
+		} else if (heat.isOverheated || fraction >= 1) {
+			style = BAR_STYLES.heatPeak;
+		}
+		const { width, height } = drawBar(
+			this.bar,
+			HEAT_BAR_WIDTH,
+			fraction,
+			style,
+		);
+		// Just above the head itself — the cell top less the art's measured headroom, the way a boss's
+		// bar finds its head.
+		const headY =
+			player.y -
+			PLAYER_STATS.hitboxOffsetY +
+			this.animationSystem.headroom('idle');
+		placeBar(
+			this.bar,
+			player.centerX - width / 2,
+			headY - HEAT_BAR_GAP - height,
+		);
+	}
 }

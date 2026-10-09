@@ -9,16 +9,21 @@ import { Difficulty } from '../../entities/actors/EnemyTypes';
 import { DIFFICULTY_COLORS } from './MapData';
 import { UILayer } from '../Layers';
 import { uiPx } from '../styles/SharedStyles';
-import { artPx, bunkerBevelCss, injectBunkerStyles, plateCss } from '../styles/BunkerStyles';
+import {
+	artPx,
+	bunkerBevelCss,
+	injectBunkerStyles,
+	plateCss,
+} from '../styles/BunkerStyles';
 
 /** Player-facing name for each difficulty tier, in ascending order — the pips follow it. */
 const DANGER_LABELS: Record<Difficulty, string> = {
-  [Difficulty.SAFE]: 'Safe Zone',
-  [Difficulty.MODERATE]: 'Moderate',
-  [Difficulty.DANGEROUS]: 'Dangerous',
-  [Difficulty.HOSTILE]: 'Hostile',
-  [Difficulty.NIGHTMARE]: 'Nightmare',
-  [Difficulty.HELL]: 'Hell',
+	[Difficulty.SAFE]: 'Safe Zone',
+	[Difficulty.MODERATE]: 'Moderate',
+	[Difficulty.DANGEROUS]: 'Dangerous',
+	[Difficulty.HOSTILE]: 'Hostile',
+	[Difficulty.NIGHTMARE]: 'Nightmare',
+	[Difficulty.HELL]: 'Hell',
 };
 const TIERS = Object.keys(DANGER_LABELS) as Difficulty[];
 
@@ -26,46 +31,53 @@ const TIERS = Object.keys(DANGER_LABELS) as Difficulty[];
 const HOSTILE_TIER = TIERS.indexOf(Difficulty.HOSTILE);
 
 export class LocationCard {
-  private el: HTMLDivElement;
+	private el: HTMLDivElement;
 
-  /** `fadeMs` is the card's own fade in/out. */
-  constructor(fadeMs: number) {
-    injectBunkerStyles();
-    injectStyles(fadeMs);
-    this.el = document.createElement('div');
-    this.el.className = 'ui-location-card';
-    (document.getElementById('game-container') || document.body).appendChild(this.el);
-  }
+	/** `fadeMs` is the card's own fade in/out. */
+	constructor(fadeMs: number) {
+		injectBunkerStyles();
+		injectStyles(fadeMs);
+		this.el = document.createElement('div');
+		this.el.className = 'ui-location-card';
+		(document.getElementById('game-container') || document.body).appendChild(
+			this.el,
+		);
+	}
 
-  show(name: string, difficulty?: Difficulty) {
-    const tier = difficulty ? TIERS.indexOf(difficulty) : -1;
-    const color = difficulty ? DIFFICULTY_COLORS[difficulty] : 'var(--ui-text-dim)';
-    const pips = TIERS.map((_, i) => `<i class="ui-location-card__pip${i <= tier ? ' ui-location-card__pip--lit' : ''}"></i>`).join('');
-    this.el.classList.toggle('ui-location-card--hostile', tier >= HOSTILE_TIER);
-    this.el.style.setProperty('--danger', color);
-    this.el.innerHTML =
-      `<div class="ui-location-card__name">${name}</div>`
-      + '<div class="ui-location-card__danger">'
-      + '<span class="ui-location-card__caption">Danger level</span>'
-      + `<span class="ui-location-card__tier">${difficulty ? DANGER_LABELS[difficulty] : 'Unknown'}</span>`
-      + `<span class="ui-location-card__pips">${pips}</span>`
-      + '</div>';
-    this.el.style.opacity = '1';
-  }
+	show(name: string, difficulty?: Difficulty) {
+		const tier = difficulty ? TIERS.indexOf(difficulty) : -1;
+		const color = difficulty
+			? DIFFICULTY_COLORS[difficulty]
+			: 'var(--ui-text-dim)';
+		const pips = TIERS.map(
+			(_, i) =>
+				`<i class="ui-location-card__pip${i <= tier ? ' ui-location-card__pip--lit' : ''}"></i>`,
+		).join('');
+		this.el.classList.toggle('ui-location-card--hostile', tier >= HOSTILE_TIER);
+		this.el.style.setProperty('--danger', color);
+		this.el.innerHTML =
+			`<div class="ui-location-card__name">${name}</div>` +
+			'<div class="ui-location-card__danger">' +
+			'<span class="ui-location-card__caption">Danger level</span>' +
+			`<span class="ui-location-card__tier">${difficulty ? DANGER_LABELS[difficulty] : 'Unknown'}</span>` +
+			`<span class="ui-location-card__pips">${pips}</span>` +
+			'</div>';
+		this.el.style.opacity = '1';
+	}
 
-  hide() {
-    this.el.style.opacity = '0';
-  }
+	hide() {
+		this.el.style.opacity = '0';
+	}
 }
 
 let stylesInjected = false;
 
 function injectStyles(fadeMs: number) {
-  if (stylesInjected) return;
-  stylesInjected = true;
+	if (stylesInjected) return;
+	stylesInjected = true;
 
-  const style = document.createElement('style');
-  style.textContent = `
+	const style = document.createElement('style');
+	style.textContent = `
     .ui-location-card {
       position: fixed;
       inset: 0;
@@ -124,5 +136,5 @@ ${bunkerBevelCss('.ui-location-card__danger', { chamfer: 1, frame: 1 })}
     }
     .ui-location-card__pip--lit { background: var(--danger); }
   `;
-  document.head.appendChild(style);
+	document.head.appendChild(style);
 }

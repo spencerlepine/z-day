@@ -5,7 +5,7 @@
  * `gameStore`, so existing imports keep working.
  */
 export enum MapObjectState {
-  INTACT = 'intact',
-  DAMAGED = 'damaged',
-  DESTROYED = 'destroyed',
+	INTACT = 'intact',
+	DAMAGED = 'damaged',
+	DESTROYED = 'destroyed',
 }

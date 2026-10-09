@@ -26,22 +26,22 @@ import type { GaitConfig } from './AiConfig';
  * that art, so swapping the sprite moved no collision and changed no feel.
  */
 export const PLAYER_STATS = {
-  // 250, pinned between the threats: an untreated bleed (200) must not kill from full — the first
-  // bite comes before the first bandage — but does kill a hurt player; a Revenant (40) takes seven
-  // hits; a shambler (5) fifty. Starving from full takes ~2 minutes. The containers stock healing
-  // against this — see the healing budget in `lootTables.test.ts`. Weapon and enemy tiers are
-  // aligned to it in the combat note on `SPAWN_WEIGHTS_BY_DIFFICULTY` (`EnemyTypes.ts`).
-  health: 250,
-  attackRadius: 1.5,
-  attackCooldown: 0.5,
-  // Bare fists: 12 damage/s, under every weapon (commons deal 20-30/s), so the first pickup is an upgrade.
-  damage: 6,
-  speed: 60,
-  // speed: 100,
-  hitboxW: 14,
-  hitboxH: 10,
-  hitboxOffsetX: 9,
-  hitboxOffsetY: 19,
+	// 250, pinned between the threats: an untreated bleed (200) must not kill from full — the first
+	// bite comes before the first bandage — but does kill a hurt player; a Revenant (40) takes seven
+	// hits; a shambler (5) fifty. Starving from full takes ~2 minutes. The containers stock healing
+	// against this — see the healing budget in `lootTables.test.ts`. Weapon and enemy tiers are
+	// aligned to it in the combat note on `SPAWN_WEIGHTS_BY_DIFFICULTY` (`EnemyTypes.ts`).
+	health: 250,
+	attackRadius: 1.5,
+	attackCooldown: 0.5,
+	// Bare fists: 12 damage/s, under every weapon (commons deal 20-30/s), so the first pickup is an upgrade.
+	damage: 6,
+	speed: 60,
+	// speed: 100,
+	hitboxW: 14,
+	hitboxH: 10,
+	hitboxOffsetX: 9,
+	hitboxOffsetY: 19,
 };
 
 /**
@@ -59,8 +59,8 @@ export const PLAYER_WALK_SOUND_INTERVAL = 0.4;
  * concrete, everything outdoors is dirt. Picked per map (`MapChunk.indoor`), not per tile.
  */
 export const PLAYER_WALK_SOUND = {
-  outdoor: '/sfx/footsteps/dirt.ogg',
-  indoor: '/sfx/footsteps/concrete.ogg',
+	outdoor: '/sfx/footsteps/dirt.ogg',
+	indoor: '/sfx/footsteps/concrete.ogg',
 };
 
 /** ± playback-rate jitter per footstep, so one sample doesn't read as a metronome. */
@@ -100,7 +100,8 @@ export const PLAYER_ROLL_SPEED_CURVE = 0.8;
 export const PLAYER_ROLL_START_FRAME = 1;
 
 /** World units per second during a roll — derived so the distance lands in exactly the duration. */
-export const PLAYER_ROLL_SPEED = (PLAYER_ROLL_DISTANCE_TILES * TILE_SIZE) / PLAYER_ROLL_DURATION;
+export const PLAYER_ROLL_SPEED =
+	(PLAYER_ROLL_DISTANCE_TILES * TILE_SIZE) / PLAYER_ROLL_DURATION;
 
 /**
  * The player's stamina pool — the shared `StaminaConfig` shape every entity with an exertion
@@ -120,10 +121,10 @@ export const PLAYER_ROLL_SPEED = (PLAYER_ROLL_DISTANCE_TILES * TILE_SIZE) / PLAY
  * pool recovers while travelling at normal speed.
  */
 export const PLAYER_STAMINA: StaminaConfig = {
-  max: 100,
-  regenPerSecond: 35,
-  regenDelay: 0.3,
-  exhaustionDuration: 0.5,
+	max: 100,
+	regenPerSecond: 35,
+	regenDelay: 0.3,
+	exhaustionDuration: 0.5,
 };
 
 /**
@@ -210,10 +211,10 @@ export const PLAYER_HUNGER_DASH_COST = 0.25;
  * `player.model` and a second entry here to give that tier its own art.
  */
 export const PLAYER_DEATH_ANIMATIONS: DeathAnimationSet = {
-  [DeathAnimationKind.DEFAULT]: {
-    atlas: '/sprites/characters/player/death.json',
-    animation: 'death',
-  },
+	[DeathAnimationKind.DEFAULT]: {
+		atlas: '/sprites/characters/player/death.json',
+		animation: 'death',
+	},
 };
 
 /**
@@ -223,8 +224,8 @@ export const PLAYER_DEATH_ANIMATIONS: DeathAnimationSet = {
  * long as the sprint key and a direction are both held, and as long as the pool holds out.
  */
 export const PLAYER_SPRINT: SprintConfig = {
-  speedMultiplier: 1.4,
-  drainPerSecond: 22,
+	speedMultiplier: 1.4,
+	drainPerSecond: 22,
 };
 
 /**
@@ -260,12 +261,12 @@ export const PLAYER_SPRINT_HOLD_THRESHOLD = 0.14;
  * as a fast walk, and the clamp existed to paper over the resulting bad numbers.
  */
 export const PLAYER_WALK_GAIT: GaitConfig = {
-  speed: PLAYER_STATS.speed / TILE_SIZE,
-  frameDuration: 1 / 16,
+	speed: PLAYER_STATS.speed / TILE_SIZE,
+	frameDuration: 1 / 16,
 };
 export const PLAYER_RUN_GAIT: GaitConfig = {
-  speed: (PLAYER_STATS.speed * PLAYER_SPRINT.speedMultiplier) / TILE_SIZE,
-  frameDuration: 1 / 16,
+	speed: (PLAYER_STATS.speed * PLAYER_SPRINT.speedMultiplier) / TILE_SIZE,
+	frameDuration: 1 / 16,
 };
 
 /**
@@ -289,11 +290,11 @@ export const PLAYER_ROLL_COOLDOWN = 1.2;
 export const PLAYER_ATTACK_ANIM_DURATION = 0.36;
 
 export const PLAYER_SOUNDS: EntitySounds = {
-  attackSound: '/sfx/melee/swing.ogg',
-  hurtSound: '/sfx/voice/human/player-hurt.ogg',
-  deathSound: '/sfx/voice/human/player-death.ogg',
-  spawnSound: null,
-  walkSound: null,
-  idleSound: null,
-  idleSoundInterval: [0, 0],
+	attackSound: '/sfx/melee/swing.ogg',
+	hurtSound: '/sfx/voice/human/player-hurt.ogg',
+	deathSound: '/sfx/voice/human/player-death.ogg',
+	spawnSound: null,
+	walkSound: null,
+	idleSound: null,
+	idleSoundInterval: [0, 0],
 };

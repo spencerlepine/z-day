@@ -4,9 +4,17 @@ import type { Screen } from '../ScreenManager';
 import { ScreenId, screenManager } from '../ScreenManager';
 import { UILayer } from '../Layers';
 import { SCREEN_EDGE_INSET_U } from '../SafeArea';
-import { ButtonVariant, menuEntryHtml, UI_THEME, uiPx } from '../styles/SharedStyles';
+import {
+	ButtonVariant,
+	menuEntryHtml,
+	UI_THEME,
+	uiPx,
+} from '../styles/SharedStyles';
 import { injectBunkerStyles } from '../styles/BunkerStyles';
-import { hardwareAccelerationHint, hasHardwareWebGL } from '../../utils/gpuSupport';
+import {
+	hardwareAccelerationHint,
+	hasHardwareWebGL,
+} from '../../utils/gpuSupport';
 
 /**
  * TitleScreenUI — the game's entry screen.
@@ -15,50 +23,53 @@ import { hardwareAccelerationHint, hasHardwareWebGL } from '../../utils/gpuSuppo
  */
 
 export class TitleScreenUI implements Screen {
-  readonly id = ScreenId.TITLE;
-  private overlay: HTMLDivElement;
-  private nav = new MenuNavigation();
+	readonly id = ScreenId.TITLE;
+	private overlay: HTMLDivElement;
+	private nav = new MenuNavigation();
 
-  constructor() {
-    injectBunkerStyles();
-    this.overlay = document.createElement('div');
-    this.overlay.id = 'title-screen';
-    // Deliberately NO .ui-screen fade-in: this screen can replace live gameplay (quit from
-    // the pause menu), and fading in over it flashes the lit world for the fade's duration —
-    // the pause dim is already gone by then. See .ui-screen in ui-styles.ts.
-    this.overlay.style.display = 'none';
-    this.injectStyles();
-    (document.getElementById('game-container') || document.body).appendChild(this.overlay);
-  }
+	constructor() {
+		injectBunkerStyles();
+		this.overlay = document.createElement('div');
+		this.overlay.id = 'title-screen';
+		// Deliberately NO .ui-screen fade-in: this screen can replace live gameplay (quit from
+		// the pause menu), and fading in over it flashes the lit world for the fade's duration —
+		// the pause dim is already gone by then. See .ui-screen in ui-styles.ts.
+		this.overlay.style.display = 'none';
+		this.injectStyles();
+		(document.getElementById('game-container') || document.body).appendChild(
+			this.overlay,
+		);
+	}
 
-  show() {
-    this.render();
-    this.overlay.style.display = 'flex';
-    this.nav.attach(this.overlay);
-  }
+	show() {
+		this.render();
+		this.overlay.style.display = 'flex';
+		this.nav.attach(this.overlay);
+	}
 
-  /**
-   * Instant, like every other screen's hide.
-   *
-   * This screen briefly had a fade-out, to crossfade into the pre-game loading overlay that
-   * appears beneath it. It was removed: the title also exits to Save Data, How to Play, and
-   * Settings, and against a screen that fades *in*, two elements are mid-fade at once and the
-   * near-black backdrop shows through the pair of them — a visible dip. One animation per
-   * screen change is the rule that keeps every path clean, so the incoming screen owns it.
-   *
-   * The loading overlay needs nothing from here anyway: its own background is the same
-   * #0a0f09 as the page behind this screen, so it has nothing to fade in *from* except its
-   * sprite and progress bar, and the handover is already seamless.
-   */
-  hide() {
-    this.nav.detach();
-    this.overlay.style.display = 'none';
-  }
+	/**
+	 * Instant, like every other screen's hide.
+	 *
+	 * This screen briefly had a fade-out, to crossfade into the pre-game loading overlay that
+	 * appears beneath it. It was removed: the title also exits to Save Data, How to Play, and
+	 * Settings, and against a screen that fades *in*, two elements are mid-fade at once and the
+	 * near-black backdrop shows through the pair of them — a visible dip. One animation per
+	 * screen change is the rule that keeps every path clean, so the incoming screen owns it.
+	 *
+	 * The loading overlay needs nothing from here anyway: its own background is the same
+	 * #0a0f09 as the page behind this screen, so it has nothing to fade in *from* except its
+	 * sprite and progress bar, and the handover is already seamless.
+	 */
+	hide() {
+		this.nav.detach();
+		this.overlay.style.display = 'none';
+	}
 
-  private render() {
-    const entry = (action: string, label: string, variant?: ButtonVariant) => menuEntryHtml({ label, data: { action }, variant });
+	private render() {
+		const entry = (action: string, label: string, variant?: ButtonVariant) =>
+			menuEntryHtml({ label, data: { action }, variant });
 
-    this.overlay.innerHTML = `
+		this.overlay.innerHTML = `
       <div class="title-panel">
         <img class="title-logo" src="/sprites/branding/logo-medium-outline.png" alt="Z-Day New Dawn" />
         <div class="ui-menu">
@@ -71,46 +82,50 @@ export class TitleScreenUI implements Screen {
         </div>
       </div>
       <span class="title-version">${GAME_VERSION}</span>
-      ${hasHardwareWebGL() ? '' : `
+      ${
+				hasHardwareWebGL()
+					? ''
+					: `
         <div class="title-gpu-warning">
           Hardware acceleration is off, so the game may render a black screen.<br />
           ${hardwareAccelerationHint()}
         </div>
-      `}
+      `
+			}
     `;
 
-    this.overlay.querySelectorAll('.ui-btn').forEach((btn) => {
-      btn.addEventListener('click', (e) => {
-        const action = (e.currentTarget as HTMLElement).dataset.action;
-        switch (action) {
-          case 'play':
-            screenManager.switchTo(ScreenId.CHOOSE_SLOT);
-            break;
-          // Hidden until LAN is built:
-          // case 'lan':
-          //   screenManager.switchTo(ScreenId.LAN_OPTIONS);
-          //   break;
-          case 'load':
-            screenManager.switchTo(ScreenId.LOAD_GAME);
-            break;
-          case 'guide':
-            // GuideScreenUI's Back defaults to the title screen, so no setOnBack is needed here.
-            screenManager.switchTo(ScreenId.GUIDE);
-            break;
-          case 'credits':
-            screenManager.switchTo(ScreenId.CREDITS);
-            break;
-          case 'settings':
-            screenManager.switchTo(ScreenId.SETTINGS);
-            break;
-        }
-      });
-    });
-  }
+		this.overlay.querySelectorAll('.ui-btn').forEach((btn) => {
+			btn.addEventListener('click', (e) => {
+				const action = (e.currentTarget as HTMLElement).dataset.action;
+				switch (action) {
+					case 'play':
+						screenManager.switchTo(ScreenId.CHOOSE_SLOT);
+						break;
+					// Hidden until LAN is built:
+					// case 'lan':
+					//   screenManager.switchTo(ScreenId.LAN_OPTIONS);
+					//   break;
+					case 'load':
+						screenManager.switchTo(ScreenId.LOAD_GAME);
+						break;
+					case 'guide':
+						// GuideScreenUI's Back defaults to the title screen, so no setOnBack is needed here.
+						screenManager.switchTo(ScreenId.GUIDE);
+						break;
+					case 'credits':
+						screenManager.switchTo(ScreenId.CREDITS);
+						break;
+					case 'settings':
+						screenManager.switchTo(ScreenId.SETTINGS);
+						break;
+				}
+			});
+		});
+	}
 
-  private injectStyles() {
-    const style = document.createElement('style');
-    style.textContent = `
+	private injectStyles() {
+		const style = document.createElement('style');
+		style.textContent = `
       #title-screen {
         position: fixed;
         inset: 0;
@@ -180,6 +195,6 @@ export class TitleScreenUI implements Screen {
         }
       }
     `;
-    document.head.appendChild(style);
-  }
+		document.head.appendChild(style);
+	}
 }

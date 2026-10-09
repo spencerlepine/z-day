@@ -38,100 +38,100 @@ import type { Entity } from '../Entity';
 export const MAX_ACTIVE_BUFFS = 4;
 
 export enum BuffType {
-  /** Deepens the stamina pool and slows what drains it. The Wingbull Drink. */
-  STAMINA_BOOST = 'staminaBoost',
-  /** Multiplies the attack stat. Melee only for the player — see `getEquippedDamage`. */
-  STRENGTH = 'strength',
-  /**
-   * Health-related, and deliberately inert for now: the effect isn't specified yet.
-   *
-   * It cannot simply declare `StatMultiplier.HEALTH`. The player's max HP is *stored*
-   * (`gameStore.maxHealth`, recomputed only when gear changes) rather than resolved on read, so
-   * a timed health multiplier needs an explicit reclamp when it lands and again when it expires
-   * — otherwise it wouldn't take effect until the next armor swap, and on expiry current health
-   * would sit above the ceiling. Regeneration-over-time would be the other reading. Pick one
-   * before giving this def any effect; the icon and the slot machinery already work.
-   */
-  HEALTH = 'health',
-  /**
-   * Resistance to `DamageType.POISON` — it grants no offence at all.
-   *
-   * The first *defensive* buff, and the reason `BuffDef.resistances` exists. It is what lets a
-   * boss that fights in its own filth (a sewer dweller with a poison attack) be immune to the
-   * thing it throws, by carrying the same tube the player can drink. Armor could grant the same
-   * resistance later, but that belongs on the gear path, not here.
-   */
-  POISON_RESIST = 'poisonResist',
-  /** Charged reflexes — faster movement. */
-  ELECTRICITY = 'electricity',
-  /** Hydration: exertion costs less, without deepening the pool the way a stimulant does. */
-  WATER = 'water',
-  /**
-   * Regeneration — health returned in increments over the buff's life. The slow-acting medical
-   * items (morphine, painkillers) grant this instead of a flat `healAmount`.
-   *
-   * **Deliberately not `HEALTH`.** That one is about the *ceiling* and is inert for the reason given
-   * there; this is about the current value, and the two would need opposite implementations. The
-   * distinction is also the point of the item pass: a bandage is instant and this is a drip, so
-   * "patch me up now" and "keep me alive for the next minute" became different items rather than
-   * two sizes of the same number.
-   */
-  REGENERATION = 'regeneration',
+	/** Deepens the stamina pool and slows what drains it. The Wingbull Drink. */
+	STAMINA_BOOST = 'staminaBoost',
+	/** Multiplies the attack stat. Melee only for the player — see `getEquippedDamage`. */
+	STRENGTH = 'strength',
+	/**
+	 * Health-related, and deliberately inert for now: the effect isn't specified yet.
+	 *
+	 * It cannot simply declare `StatMultiplier.HEALTH`. The player's max HP is *stored*
+	 * (`gameStore.maxHealth`, recomputed only when gear changes) rather than resolved on read, so
+	 * a timed health multiplier needs an explicit reclamp when it lands and again when it expires
+	 * — otherwise it wouldn't take effect until the next armor swap, and on expiry current health
+	 * would sit above the ceiling. Regeneration-over-time would be the other reading. Pick one
+	 * before giving this def any effect; the icon and the slot machinery already work.
+	 */
+	HEALTH = 'health',
+	/**
+	 * Resistance to `DamageType.POISON` — it grants no offence at all.
+	 *
+	 * The first *defensive* buff, and the reason `BuffDef.resistances` exists. It is what lets a
+	 * boss that fights in its own filth (a sewer dweller with a poison attack) be immune to the
+	 * thing it throws, by carrying the same tube the player can drink. Armor could grant the same
+	 * resistance later, but that belongs on the gear path, not here.
+	 */
+	POISON_RESIST = 'poisonResist',
+	/** Charged reflexes — faster movement. */
+	ELECTRICITY = 'electricity',
+	/** Hydration: exertion costs less, without deepening the pool the way a stimulant does. */
+	WATER = 'water',
+	/**
+	 * Regeneration — health returned in increments over the buff's life. The slow-acting medical
+	 * items (morphine, painkillers) grant this instead of a flat `healAmount`.
+	 *
+	 * **Deliberately not `HEALTH`.** That one is about the *ceiling* and is inert for the reason given
+	 * there; this is about the current value, and the two would need opposite implementations. The
+	 * distinction is also the point of the item pass: a bandage is instant and this is a drip, so
+	 * "patch me up now" and "keep me alive for the next minute" became different items rather than
+	 * two sizes of the same number.
+	 */
+	REGENERATION = 'regeneration',
 }
 
 /** What a buff is and what it does. Purely declarative — nothing switches on `BuffType`. */
 export interface BuffDef {
-  type: BuffType;
-  /** Shown in the inventory's boost row. */
-  name: string;
-  /** SpriteAtlas frame name (not a file path), from `hud/buff-icons-*.json`. */
-  sprite: string;
-  /**
-   * The cell's border and fill, behind the icon — see StatusIconTheme. Sampled from the reference
-   * sheets in `.dev/assets/hud-icon-art/`, which show each icon on its intended square.
-   */
-  theme: StatusIconTheme;
-  /**
-   * Stat scaling while the buff is up, resolved through `buffMultiplier`. Multiplicative with
-   * the worn-gear multipliers rather than replacing them, so a speed buff stacks on top of the
-   * crocs. Absent entries mean `NEUTRAL_MULTIPLIER`.
-   */
-  multipliers?: Partial<Record<StatMultiplier, number>>;
-  /**
-   * Scales the owner's `StaminaPool` ceiling — 2 is twice the reserves. Applied as a modifier on
-   * the pool rather than by editing `StaminaConfig`, because the config object is shared by
-   * every entity of a type and must stay immutable. See `StaminaPool.setModifiers`.
-   */
-  staminaMaxMultiplier?: number;
-  /** Scales every stamina cost — 0.5 is half-price sprinting. See `StaminaPool.setModifiers`. */
-  staminaDrainMultiplier?: number;
-  /**
-   * Fraction of incoming damage of a given `DamageType` this buff cancels — `0.7` is "takes 70%
-   * less poison damage". Per type, so resisting poison does nothing against a bullet.
-   *
-   * **A resistance is not a `StatMultiplier`.** Those scale a stat the entity *has* (its speed,
-   * its attack); this scales damage arriving from somewhere else, and is applied at the two
-   * damage choke points (`EnemySystem.damagePlayer` and `damageEnemy`) rather than at a stat
-   * getter. Resolved through `BuffSet.damageTaken`.
-   *
-   * Two buffs resisting the same type compound as fractions *remaining* (0.7 and 0.5 leave
-   * 0.3 × 0.5 = 15% getting through), never as a sum — summing reaches total immunity at two
-   * buffs, and immunity should be a deliberate `1.0`, not an accident of stacking.
-   */
-  resistances?: Partial<Record<DamageType, number>>;
-  /**
-   * Health returned per second while this buff is up — the **first buff with a per-frame effect**
-   * rather than a value resolved on read.
-   *
-   * Everything above is a multiplier some getter reaches for when it happens to be asked; this has
-   * to *happen*, so it is resolved through `healPerSecond` below and paid by the owning system's
-   * tick (`updatePlayerBuffs`). That is the only structural difference, and it is why this is a
-   * declared field like the rest instead of a `BuffType` the tick switches on.
-   *
-   * Stacks additively across buffs, unlike the multipliers: two drips deliver both drips, which is
-   * the arithmetic a rate wants — multiplying two rates together is meaningless.
-   */
-  healPerSecond?: number;
+	type: BuffType;
+	/** Shown in the inventory's boost row. */
+	name: string;
+	/** SpriteAtlas frame name (not a file path), from `hud/buff-icons-*.json`. */
+	sprite: string;
+	/**
+	 * The cell's border and fill, behind the icon — see StatusIconTheme. Sampled from the reference
+	 * sheets in `.dev/assets/hud-icon-art/`, which show each icon on its intended square.
+	 */
+	theme: StatusIconTheme;
+	/**
+	 * Stat scaling while the buff is up, resolved through `buffMultiplier`. Multiplicative with
+	 * the worn-gear multipliers rather than replacing them, so a speed buff stacks on top of the
+	 * crocs. Absent entries mean `NEUTRAL_MULTIPLIER`.
+	 */
+	multipliers?: Partial<Record<StatMultiplier, number>>;
+	/**
+	 * Scales the owner's `StaminaPool` ceiling — 2 is twice the reserves. Applied as a modifier on
+	 * the pool rather than by editing `StaminaConfig`, because the config object is shared by
+	 * every entity of a type and must stay immutable. See `StaminaPool.setModifiers`.
+	 */
+	staminaMaxMultiplier?: number;
+	/** Scales every stamina cost — 0.5 is half-price sprinting. See `StaminaPool.setModifiers`. */
+	staminaDrainMultiplier?: number;
+	/**
+	 * Fraction of incoming damage of a given `DamageType` this buff cancels — `0.7` is "takes 70%
+	 * less poison damage". Per type, so resisting poison does nothing against a bullet.
+	 *
+	 * **A resistance is not a `StatMultiplier`.** Those scale a stat the entity *has* (its speed,
+	 * its attack); this scales damage arriving from somewhere else, and is applied at the two
+	 * damage choke points (`EnemySystem.damagePlayer` and `damageEnemy`) rather than at a stat
+	 * getter. Resolved through `BuffSet.damageTaken`.
+	 *
+	 * Two buffs resisting the same type compound as fractions *remaining* (0.7 and 0.5 leave
+	 * 0.3 × 0.5 = 15% getting through), never as a sum — summing reaches total immunity at two
+	 * buffs, and immunity should be a deliberate `1.0`, not an accident of stacking.
+	 */
+	resistances?: Partial<Record<DamageType, number>>;
+	/**
+	 * Health returned per second while this buff is up — the **first buff with a per-frame effect**
+	 * rather than a value resolved on read.
+	 *
+	 * Everything above is a multiplier some getter reaches for when it happens to be asked; this has
+	 * to *happen*, so it is resolved through `healPerSecond` below and paid by the owning system's
+	 * tick (`updatePlayerBuffs`). That is the only structural difference, and it is why this is a
+	 * declared field like the rest instead of a `BuffType` the tick switches on.
+	 *
+	 * Stacks additively across buffs, unlike the multipliers: two drips deliver both drips, which is
+	 * the arithmetic a rate wants — multiplying two rates together is meaningless.
+	 */
+	healPerSecond?: number;
 }
 
 /**
@@ -144,63 +144,63 @@ export interface BuffDef {
  * with armor's own `damageReduction`. Still not a `StatMultiplier`, for the reason given there.
  */
 export const BUFF_DEFS: Record<BuffType, BuffDef> = {
-  [BuffType.STAMINA_BOOST]: {
-    type: BuffType.STAMINA_BOOST,
-    name: 'Stamina Boost',
-    sprite: 'buff-stamina-boost',
-    theme: { border: '#323a46', fill: '#55636f' },
-    // Twice the pool at half the cost — so ~4x the sprinting, which is what an energy drink
-    // should feel like. Expressed as multipliers, never as an override of PLAYER_STAMINA: the
-    // config is shared by every entity of a type and the bar must return to normal on expiry.
-    staminaMaxMultiplier: 2,
-    staminaDrainMultiplier: 0.5,
-  },
-  [BuffType.STRENGTH]: {
-    type: BuffType.STRENGTH,
-    name: 'Strength',
-    sprite: 'buff-strength',
-    theme: { border: '#223321', fill: '#435a43' },
-    multipliers: { [StatMultiplier.ATTACK]: 1.5 },
-  },
-  [BuffType.HEALTH]: {
-    type: BuffType.HEALTH,
-    name: 'Health',
-    sprite: 'buff-health',
-    theme: { border: '#4f2d2b', fill: '#7f4c45' },
-    // Intentionally no effect yet — see BuffType.HEALTH.
-  },
-  [BuffType.POISON_RESIST]: {
-    type: BuffType.POISON_RESIST,
-    name: 'Poison Resist',
-    sprite: 'buff-poison',
-    theme: { border: '#271a2a', fill: '#423145' },
-    // Heavy but deliberately not total: a resisted poison attack still hurts, so a poison weapon
-    // is never *pointless* against a resistant target, only a bad choice.
-    resistances: { [DamageType.POISON]: 0.7 },
-  },
-  [BuffType.ELECTRICITY]: {
-    type: BuffType.ELECTRICITY,
-    name: 'Electricity',
-    sprite: 'buff-electricity',
-    theme: { border: '#1d2e31', fill: '#31484c' },
-    multipliers: { [StatMultiplier.SPEED]: 1.3 },
-  },
-  [BuffType.WATER]: {
-    type: BuffType.WATER,
-    name: 'Water',
-    sprite: 'buff-water',
-    theme: { border: '#263d38', fill: '#41675d' },
-    staminaDrainMultiplier: 0.7,
-  },
-  [BuffType.REGENERATION]: {
-    type: BuffType.REGENERATION,
-    name: 'Regeneration',
-    sprite: 'buff-regen',
-    theme: { border: '#394630', fill: '#6b8258' },
-    // 6 HP/s. The *dose* is the granting item's duration, so this rate is what makes a drip read as
-    // a drip: fast enough to outpace a shambler's chip damage, far too slow to out-heal a fight.
-    healPerSecond: 6,
-  },
+	[BuffType.STAMINA_BOOST]: {
+		type: BuffType.STAMINA_BOOST,
+		name: 'Stamina Boost',
+		sprite: 'buff-stamina-boost',
+		theme: { border: '#323a46', fill: '#55636f' },
+		// Twice the pool at half the cost — so ~4x the sprinting, which is what an energy drink
+		// should feel like. Expressed as multipliers, never as an override of PLAYER_STAMINA: the
+		// config is shared by every entity of a type and the bar must return to normal on expiry.
+		staminaMaxMultiplier: 2,
+		staminaDrainMultiplier: 0.5,
+	},
+	[BuffType.STRENGTH]: {
+		type: BuffType.STRENGTH,
+		name: 'Strength',
+		sprite: 'buff-strength',
+		theme: { border: '#223321', fill: '#435a43' },
+		multipliers: { [StatMultiplier.ATTACK]: 1.5 },
+	},
+	[BuffType.HEALTH]: {
+		type: BuffType.HEALTH,
+		name: 'Health',
+		sprite: 'buff-health',
+		theme: { border: '#4f2d2b', fill: '#7f4c45' },
+		// Intentionally no effect yet — see BuffType.HEALTH.
+	},
+	[BuffType.POISON_RESIST]: {
+		type: BuffType.POISON_RESIST,
+		name: 'Poison Resist',
+		sprite: 'buff-poison',
+		theme: { border: '#271a2a', fill: '#423145' },
+		// Heavy but deliberately not total: a resisted poison attack still hurts, so a poison weapon
+		// is never *pointless* against a resistant target, only a bad choice.
+		resistances: { [DamageType.POISON]: 0.7 },
+	},
+	[BuffType.ELECTRICITY]: {
+		type: BuffType.ELECTRICITY,
+		name: 'Electricity',
+		sprite: 'buff-electricity',
+		theme: { border: '#1d2e31', fill: '#31484c' },
+		multipliers: { [StatMultiplier.SPEED]: 1.3 },
+	},
+	[BuffType.WATER]: {
+		type: BuffType.WATER,
+		name: 'Water',
+		sprite: 'buff-water',
+		theme: { border: '#263d38', fill: '#41675d' },
+		staminaDrainMultiplier: 0.7,
+	},
+	[BuffType.REGENERATION]: {
+		type: BuffType.REGENERATION,
+		name: 'Regeneration',
+		sprite: 'buff-regen',
+		theme: { border: '#394630', fill: '#6b8258' },
+		// 6 HP/s. The *dose* is the granting item's duration, so this rate is what makes a drip read as
+		// a drip: fast enough to outpace a shambler's chip damage, far too slow to out-heal a fight.
+		healPerSecond: 6,
+	},
 };
 
 /**
@@ -208,9 +208,9 @@ export const BUFF_DEFS: Record<BuffType, BuffDef> = {
  * *item* rather than per buff type, so the same effect can come in different strengths of dose.
  */
 export interface BuffApplication {
-  type: BuffType;
-  /** Seconds the buff lasts, counted in game time — see `BuffSet.update`. */
-  durationSeconds: number;
+	type: BuffType;
+	/** Seconds the buff lasts, counted in game time — see `BuffSet.update`. */
+	durationSeconds: number;
 }
 
 /**
@@ -228,16 +228,16 @@ export interface BuffApplication {
  * never accumulate.
  */
 export interface BuffRecord {
-  type: BuffType;
-  /** Seconds of game time this buff has been up. */
-  elapsed: number;
-  /** Seconds it lasts in total, copied from the granting item so a re-tune can't retro-apply. */
-  duration: number;
+	type: BuffType;
+	/** Seconds of game time this buff has been up. */
+	elapsed: number;
+	/** Seconds it lasts in total, copied from the granting item so a re-tune can't retro-apply. */
+	duration: number;
 }
 
 /** Seconds left on a record, floored at 0. */
 export function buffRemaining(record: BuffRecord): number {
-  return Math.max(0, record.duration - record.elapsed);
+	return Math.max(0, record.duration - record.elapsed);
 }
 
 /**
@@ -245,193 +245,213 @@ export function buffRemaining(record: BuffRecord): number {
  * time left, so the icon about to disappear is always the leftmost one.
  */
 export class BuffSet {
-  private records: BuffRecord[] = [];
+	private records: BuffRecord[] = [];
 
-  /**
-   * Bumped by every *structural* change — a buff applied, refreshed, or expired — but never by
-   * ordinary ticking. The player's persistence watches this so the save is written when
-   * something happens rather than on every frame, which matters because the store is backed by
-   * IndexedDB. See PlayerBuffs.ts.
-   */
-  revision = 0;
+	/**
+	 * Bumped by every *structural* change — a buff applied, refreshed, or expired — but never by
+	 * ordinary ticking. The player's persistence watches this so the save is written when
+	 * something happens rather than on every frame, which matters because the store is backed by
+	 * IndexedDB. See PlayerBuffs.ts.
+	 */
+	revision = 0;
 
-  /**
-   * Called once per buff that runs out, with the type that ended.
-   *
-   * This is what makes restocking event-driven instead of polled. An enemy carrying stimulants
-   * would otherwise have to ask "is my poison resist still up?" on every frame of every enemy;
-   * with this it is told, sets a jittered retry timer, and does nothing at all in between. The
-   * owning system decides what to do about it — `EnemySystem` schedules a refill, and the player's
-   * set leaves it unset because a player restocks by pressing a key.
-   *
-   * Deliberately *not* called by `clear()` or `replaceAll()`: those are a death, a new game or a
-   * save load, none of which is "your buff wore off".
-   */
-  onExpired: ((type: BuffType) => void) | null = null;
+	/**
+	 * Called once per buff that runs out, with the type that ended.
+	 *
+	 * This is what makes restocking event-driven instead of polled. An enemy carrying stimulants
+	 * would otherwise have to ask "is my poison resist still up?" on every frame of every enemy;
+	 * with this it is told, sets a jittered retry timer, and does nothing at all in between. The
+	 * owning system decides what to do about it — `EnemySystem` schedules a refill, and the player's
+	 * set leaves it unset because a player restocks by pressing a key.
+	 *
+	 * Deliberately *not* called by `clear()` or `replaceAll()`: those are a death, a new game or a
+	 * save load, none of which is "your buff wore off".
+	 */
+	onExpired: ((type: BuffType) => void) | null = null;
 
-  /** True when nothing is active — the cheap early-out every per-frame resolver takes. */
-  get isEmpty(): boolean {
-    return this.records.length === 0;
-  }
+	/** True when nothing is active — the cheap early-out every per-frame resolver takes. */
+	get isEmpty(): boolean {
+		return this.records.length === 0;
+	}
 
-  /**
-   * The active buffs, **sorted by time left, ascending** — least remaining first.
-   *
-   * That single rule gives both display requirements at once: the icon nearest to expiring sits
-   * leftmost, and a freshly applied buff (which has the most time left of anything of its dose)
-   * lands on the right. Freshly allocated, so the caller may not retain it.
-   */
-  get active(): BuffRecord[] {
-    return [...this.records].sort((a, b) => buffRemaining(a) - buffRemaining(b));
-  }
+	/**
+	 * The active buffs, **sorted by time left, ascending** — least remaining first.
+	 *
+	 * That single rule gives both display requirements at once: the icon nearest to expiring sits
+	 * leftmost, and a freshly applied buff (which has the most time left of anything of its dose)
+	 * lands on the right. Freshly allocated, so the caller may not retain it.
+	 */
+	get active(): BuffRecord[] {
+		return [...this.records].sort(
+			(a, b) => buffRemaining(a) - buffRemaining(b),
+		);
+	}
 
-  has(type: BuffType): boolean {
-    return this.records.some((r) => r.type === type);
-  }
+	has(type: BuffType): boolean {
+		return this.records.some((r) => r.type === type);
+	}
 
-  /** Seconds left on a buff of this type, or 0 when it isn't active. */
-  remainingOf(type: BuffType): number {
-    const record = this.records.find((r) => r.type === type);
-    return record ? buffRemaining(record) : 0;
-  }
+	/** Seconds left on a buff of this type, or 0 when it isn't active. */
+	remainingOf(type: BuffType): number {
+		const record = this.records.find((r) => r.type === type);
+		return record ? buffRemaining(record) : 0;
+	}
 
-  /**
-   * Grants a buff, resolving contention for the four slots in this order:
-   *
-   * 1. **An existing buff of the same type is refilled** — its timer restarts at the new dose.
-   *    First because it is the only outcome that never costs the player another effect, and
-   *    because a second drink should extend the drink rather than displace something else.
-   * 2. **A free slot is filled.**
-   * 3. **The buff with the least time left is replaced** — the cheapest thing to lose, and the
-   *    one the player is closest to losing anyway.
-   *
-   * Always succeeds, which is deliberate: the item is consumed by the caller before this runs,
-   * and an item that vanished without doing anything would read as a bug.
-   */
-  apply(application: BuffApplication): void {
-    const { type, durationSeconds } = application;
+	/**
+	 * Grants a buff, resolving contention for the four slots in this order:
+	 *
+	 * 1. **An existing buff of the same type is refilled** — its timer restarts at the new dose.
+	 *    First because it is the only outcome that never costs the player another effect, and
+	 *    because a second drink should extend the drink rather than displace something else.
+	 * 2. **A free slot is filled.**
+	 * 3. **The buff with the least time left is replaced** — the cheapest thing to lose, and the
+	 *    one the player is closest to losing anyway.
+	 *
+	 * Always succeeds, which is deliberate: the item is consumed by the caller before this runs,
+	 * and an item that vanished without doing anything would read as a bug.
+	 */
+	apply(application: BuffApplication): void {
+		const { type, durationSeconds } = application;
 
-    const existing = this.records.find((r) => r.type === type);
-    if (existing) {
-      existing.elapsed = 0;
-      existing.duration = durationSeconds;
-      this.revision++;
-      return;
-    }
+		const existing = this.records.find((r) => r.type === type);
+		if (existing) {
+			existing.elapsed = 0;
+			existing.duration = durationSeconds;
+			this.revision++;
+			return;
+		}
 
-    const record: BuffRecord = { type, elapsed: 0, duration: durationSeconds };
+		const record: BuffRecord = { type, elapsed: 0, duration: durationSeconds };
 
-    if (this.records.length < MAX_ACTIVE_BUFFS) {
-      this.records.push(record);
-    } else {
-      let weakest = 0;
-      for (let i = 1; i < this.records.length; i++) {
-        if (buffRemaining(this.records[i]) < buffRemaining(this.records[weakest])) weakest = i;
-      }
-      this.records[weakest] = record;
-    }
-    this.revision++;
-  }
+		if (this.records.length < MAX_ACTIVE_BUFFS) {
+			this.records.push(record);
+		} else {
+			let weakest = 0;
+			for (let i = 1; i < this.records.length; i++) {
+				if (
+					buffRemaining(this.records[i]) < buffRemaining(this.records[weakest])
+				)
+					weakest = i;
+			}
+			this.records[weakest] = record;
+		}
+		this.revision++;
+	}
 
-  /**
-   * Advances every buff by a frame of game time and drops the finished ones.
-   *
-   * `dt` is the ordinary frame delta, so this freezes wherever the game loop does — which is
-   * what satisfies "the timer must not run while paused" without a pause flag reaching this file.
-   */
-  update(dt: number): void {
-    if (this.records.length === 0) return;
-    let expired = false;
-    for (const record of this.records) {
-      record.elapsed += dt;
-      if (record.elapsed >= record.duration) expired = true;
-    }
-    if (!expired) return;
+	/**
+	 * Advances every buff by a frame of game time and drops the finished ones.
+	 *
+	 * `dt` is the ordinary frame delta, so this freezes wherever the game loop does — which is
+	 * what satisfies "the timer must not run while paused" without a pause flag reaching this file.
+	 */
+	update(dt: number): void {
+		if (this.records.length === 0) return;
+		let expired = false;
+		for (const record of this.records) {
+			record.elapsed += dt;
+			if (record.elapsed >= record.duration) expired = true;
+		}
+		if (!expired) return;
 
-    const finished = this.records.filter((r) => r.elapsed >= r.duration);
-    this.records = this.records.filter((r) => r.elapsed < r.duration);
-    this.revision++;
-    // After the list is settled, so a listener that applies a fresh buff (an enemy with a spare
-    // tube) is writing into the set the expiry has already left rather than one mid-edit.
-    for (const record of finished) this.onExpired?.(record.type);
-  }
+		const finished = this.records.filter((r) => r.elapsed >= r.duration);
+		this.records = this.records.filter((r) => r.elapsed < r.duration);
+		this.revision++;
+		// After the list is settled, so a listener that applies a fresh buff (an enemy with a spare
+		// tube) is writing into the set the expiry has already left rather than one mid-edit.
+		for (const record of finished) this.onExpired?.(record.type);
+	}
 
-  /** The combined multiplier the active buffs apply to a stat, or 1 when none of them touch it. */
-  multiplier(stat: StatMultiplier): number {
-    if (this.records.length === 0) return NEUTRAL_MULTIPLIER;
-    return this.records.reduce(
-      (product, record) => product * (BUFF_DEFS[record.type].multipliers?.[stat] ?? NEUTRAL_MULTIPLIER),
-      NEUTRAL_MULTIPLIER,
-    );
-  }
+	/** The combined multiplier the active buffs apply to a stat, or 1 when none of them touch it. */
+	multiplier(stat: StatMultiplier): number {
+		if (this.records.length === 0) return NEUTRAL_MULTIPLIER;
+		return this.records.reduce(
+			(product, record) =>
+				product *
+				(BUFF_DEFS[record.type].multipliers?.[stat] ?? NEUTRAL_MULTIPLIER),
+			NEUTRAL_MULTIPLIER,
+		);
+	}
 
-  /** Combined scaling of the owner's stamina ceiling. See `StaminaPool.setModifiers`. */
-  get staminaMaxMultiplier(): number {
-    return this.records.reduce(
-      (product, r) => product * (BUFF_DEFS[r.type].staminaMaxMultiplier ?? NEUTRAL_MULTIPLIER),
-      NEUTRAL_MULTIPLIER,
-    );
-  }
+	/** Combined scaling of the owner's stamina ceiling. See `StaminaPool.setModifiers`. */
+	get staminaMaxMultiplier(): number {
+		return this.records.reduce(
+			(product, r) =>
+				product *
+				(BUFF_DEFS[r.type].staminaMaxMultiplier ?? NEUTRAL_MULTIPLIER),
+			NEUTRAL_MULTIPLIER,
+		);
+	}
 
-  /** Combined scaling of every stamina cost. See `StaminaPool.setModifiers`. */
-  get staminaDrainMultiplier(): number {
-    return this.records.reduce(
-      (product, r) => product * (BUFF_DEFS[r.type].staminaDrainMultiplier ?? NEUTRAL_MULTIPLIER),
-      NEUTRAL_MULTIPLIER,
-    );
-  }
+	/** Combined scaling of every stamina cost. See `StaminaPool.setModifiers`. */
+	get staminaDrainMultiplier(): number {
+		return this.records.reduce(
+			(product, r) =>
+				product *
+				(BUFF_DEFS[r.type].staminaDrainMultiplier ?? NEUTRAL_MULTIPLIER),
+			NEUTRAL_MULTIPLIER,
+		);
+	}
 
-  /**
-   * The fraction of incoming `type` damage that still gets through — 1 with no resistance, 0.3
-   * against a single 70% resistance, 0 at total immunity. Multiply damage by it.
-   *
-   * Compounds as fractions remaining rather than summing the resistances, so stacking can approach
-   * immunity without ever reaching it by accident. See `BuffDef.resistances`.
-   */
-  damageTaken(type: DamageType): number {
-    if (this.records.length === 0) return 1;
-    return this.records.reduce(
-      (through, r) => through * (1 - (BUFF_DEFS[r.type].resistances?.[type] ?? 0)),
-      1,
-    );
-  }
+	/**
+	 * The fraction of incoming `type` damage that still gets through — 1 with no resistance, 0.3
+	 * against a single 70% resistance, 0 at total immunity. Multiply damage by it.
+	 *
+	 * Compounds as fractions remaining rather than summing the resistances, so stacking can approach
+	 * immunity without ever reaching it by accident. See `BuffDef.resistances`.
+	 */
+	damageTaken(type: DamageType): number {
+		if (this.records.length === 0) return 1;
+		return this.records.reduce(
+			(through, r) =>
+				through * (1 - (BUFF_DEFS[r.type].resistances?.[type] ?? 0)),
+			1,
+		);
+	}
 
-  /**
-   * Combined health-per-second the active buffs are dripping, or 0 when none of them heal.
-   *
-   * **Summed, not multiplied** — see `BuffDef.healPerSecond`. Read generically like every other
-   * resolver here, so nothing has to know that `REGENERATION` is the type that happens to declare it.
-   */
-  get healPerSecond(): number {
-    if (this.records.length === 0) return 0;
-    return this.records.reduce((total, r) => total + (BUFF_DEFS[r.type].healPerSecond ?? 0), 0);
-  }
+	/**
+	 * Combined health-per-second the active buffs are dripping, or 0 when none of them heal.
+	 *
+	 * **Summed, not multiplied** — see `BuffDef.healPerSecond`. Read generically like every other
+	 * resolver here, so nothing has to know that `REGENERATION` is the type that happens to declare it.
+	 */
+	get healPerSecond(): number {
+		if (this.records.length === 0) return 0;
+		return this.records.reduce(
+			(total, r) => total + (BUFF_DEFS[r.type].healPerSecond ?? 0),
+			0,
+		);
+	}
 
-  /** Drops everything. Used on a new game and on the player's death. */
-  clear(): void {
-    if (this.records.length === 0) return;
-    this.records = [];
-    this.revision++;
-  }
+	/** Drops everything. Used on a new game and on the player's death. */
+	clear(): void {
+		if (this.records.length === 0) return;
+		this.records = [];
+		this.revision++;
+	}
 
-  /**
-   * Replaces the whole set from persisted records — the load path. Copies each record and
-   * enforces both the slot cap and the "already finished" filter here rather than trusting the
-   * save, since a save written under a smaller `MAX_ACTIVE_BUFFS` (or against a buff type that
-   * has since been removed) has to stay loadable.
-   */
-  replaceAll(records: readonly BuffRecord[]): void {
-    this.records = records
-      .filter((r) => BUFF_DEFS[r.type] !== undefined && r.duration > 0 && r.elapsed < r.duration)
-      .slice(0, MAX_ACTIVE_BUFFS)
-      .map((r) => ({ type: r.type, elapsed: r.elapsed, duration: r.duration }));
-    this.revision++;
-  }
+	/**
+	 * Replaces the whole set from persisted records — the load path. Copies each record and
+	 * enforces both the slot cap and the "already finished" filter here rather than trusting the
+	 * save, since a save written under a smaller `MAX_ACTIVE_BUFFS` (or against a buff type that
+	 * has since been removed) has to stay loadable.
+	 */
+	replaceAll(records: readonly BuffRecord[]): void {
+		this.records = records
+			.filter(
+				(r) =>
+					BUFF_DEFS[r.type] !== undefined &&
+					r.duration > 0 &&
+					r.elapsed < r.duration,
+			)
+			.slice(0, MAX_ACTIVE_BUFFS)
+			.map((r) => ({ type: r.type, elapsed: r.elapsed, duration: r.duration }));
+		this.revision++;
+	}
 
-  /** A persistable copy — plain data, safe to hand to the store. */
-  snapshot(): BuffRecord[] {
-    return this.records.map((r) => ({ ...r }));
-  }
+	/** A persistable copy — plain data, safe to hand to the store. */
+	snapshot(): BuffRecord[] {
+		return this.records.map((r) => ({ ...r }));
+	}
 }
 
 /**
@@ -455,6 +475,9 @@ export const playerBuffs = new BuffSet();
  * the modifiers — must not be done in one place and forgotten in the other.
  */
 export function updateEntityBuffs(entity: Entity, dt: number): void {
-  entity.buffs.update(dt);
-  entity.stamina?.setModifiers(entity.buffs.staminaMaxMultiplier, entity.buffs.staminaDrainMultiplier);
+	entity.buffs.update(dt);
+	entity.stamina?.setModifiers(
+		entity.buffs.staminaMaxMultiplier,
+		entity.buffs.staminaDrainMultiplier,
+	);
 }

@@ -20,240 +20,240 @@ let injected = false;
  * - Depth comes from layered borders (2px dark outer + 1px light inner), not from shadows.
  */
 export const UI_THEME = {
-  // ═══ Backgrounds ═══
-  bg: '#131d19',
-  bgDeep: '#0a0f09',
-  bgBlack: '#070804',
+	// ═══ Backgrounds ═══
+	bg: '#131d19',
+	bgDeep: '#0a0f09',
+	bgBlack: '#070804',
 
-  // ═══ Panels ═══
-  panel: '#272820',
-  panelDark: '#1a201a',
-  panelLight: '#303129',
-  /** The lit top of a window's header strip, which fades down to `panelLight`. */
-  windowHeaderLight: '#3a3b31',
+	// ═══ Panels ═══
+	panel: '#272820',
+	panelDark: '#1a201a',
+	panelLight: '#303129',
+	/** The lit top of a window's header strip, which fades down to `panelLight`. */
+	windowHeaderLight: '#3a3b31',
 
-  /**
-   * The "you are here" corner brackets. Light enough to read as a marker at a glance, but
-   * still warm and off-white rather than a pure gray — see `.ui-corner-marks`.
-   */
-  cornerMark: '#c5c3aa',
+	/**
+	 * The "you are here" corner brackets. Light enough to read as a marker at a glance, but
+	 * still warm and off-white rather than a pure gray — see `.ui-corner-marks`.
+	 */
+	cornerMark: '#c5c3aa',
 
-  // ═══ Borders (outer → inner → highlight) ═══
-  borderDark: '#0a0f09',
-  border: '#4e5245',
-  borderLight: '#606758',
-  borderHighlight: '#767c6a',
-  innerLine: '#3c3d33',
+	// ═══ Borders (outer → inner → highlight) ═══
+	borderDark: '#0a0f09',
+	border: '#4e5245',
+	borderLight: '#606758',
+	borderHighlight: '#767c6a',
+	innerLine: '#3c3d33',
 
-  // ═══ Text ═══
-  text: '#ebecd7',
-  textPrimary: '#e2e4d5',
-  textSecondary: '#c5c3aa',
-  textMuted: '#979d8b',
-  textDim: '#767c6a',
-  /** Warm yellow-green used for headings and field labels. */
-  textAccent: '#c3bd94',
-  textAccentLight: '#dbdabd',
+	// ═══ Text ═══
+	text: '#ebecd7',
+	textPrimary: '#e2e4d5',
+	textSecondary: '#c5c3aa',
+	textMuted: '#979d8b',
+	textDim: '#767c6a',
+	/** Warm yellow-green used for headings and field labels. */
+	textAccent: '#c3bd94',
+	textAccentLight: '#dbdabd',
 
-  // ═══ Buttons ═══
-  /** The face. Hover warms it to olive rather than just lightening it. */
-  buttonBg: '#2a2b24',
-  buttonHover: '#3c4233',
-  /** The raised frame between the outline and the recess; `Light` is its lit top edge. */
-  buttonFrame: '#575949',
-  buttonFrameLight: '#737562',
-  buttonFrameHover: '#80846d',
-  /** The dark line sinking the face into the frame. */
-  buttonRecess: '#12140e',
-  buttonText: '#e6e1bf',
-  /** Amber, not green — hover is "brighter and warmer", never a semantic colour. */
-  buttonTextHover: '#dcc57a',
+	// ═══ Buttons ═══
+	/** The face. Hover warms it to olive rather than just lightening it. */
+	buttonBg: '#2a2b24',
+	buttonHover: '#3c4233',
+	/** The raised frame between the outline and the recess; `Light` is its lit top edge. */
+	buttonFrame: '#575949',
+	buttonFrameLight: '#737562',
+	buttonFrameHover: '#80846d',
+	/** The dark line sinking the face into the frame. */
+	buttonRecess: '#12140e',
+	buttonText: '#e6e1bf',
+	/** Amber, not green — hover is "brighter and warmer", never a semantic colour. */
+	buttonTextHover: '#dcc57a',
 
-  // ═══ Positive / confirm ═══
-  green: '#8f9c7d',
-  greenBright: '#a7b595',
-  greenDark: '#53634d',
-  confirmBg: '#263329',
-  confirmBgHover: '#334337',
-  confirmBorderDark: '#0c110b',
-  confirmBorder: '#6e8766',
-  /** A confirm button's frame at rest — tinted, but dim enough that the cursor's lit frame reads. */
-  confirmFrame: '#3f4c3b',
-  confirmFrameLight: '#53634d',
-  confirmTextRest: '#8a9e80',
-  confirmText: '#a9c79b',
+	// ═══ Positive / confirm ═══
+	green: '#8f9c7d',
+	greenBright: '#a7b595',
+	greenDark: '#53634d',
+	confirmBg: '#263329',
+	confirmBgHover: '#334337',
+	confirmBorderDark: '#0c110b',
+	confirmBorder: '#6e8766',
+	/** A confirm button's frame at rest — tinted, but dim enough that the cursor's lit frame reads. */
+	confirmFrame: '#3f4c3b',
+	confirmFrameLight: '#53634d',
+	confirmTextRest: '#8a9e80',
+	confirmText: '#a9c79b',
 
-  // ═══ Warning / danger ═══
-  red: '#814539',
-  redBright: '#966562',
-  redDark: '#5d302d',
-  dangerBg: '#3e332c',
-  dangerBgHover: '#4a3832',
-  dangerBorderDark: '#0c0e08',
-  dangerBorder: '#734b48',
-  /** A danger button's frame at rest — see `confirmFrame`. */
-  dangerFrame: '#4a3532',
-  dangerFrameLight: '#5d403c',
-  dangerTextRest: '#977061',
-  dangerText: '#b57d61',
-  dangerTextHover: '#c08a73',
+	// ═══ Warning / danger ═══
+	red: '#814539',
+	redBright: '#966562',
+	redDark: '#5d302d',
+	dangerBg: '#3e332c',
+	dangerBgHover: '#4a3832',
+	dangerBorderDark: '#0c0e08',
+	dangerBorder: '#734b48',
+	/** A danger button's frame at rest — see `confirmFrame`. */
+	dangerFrame: '#4a3532',
+	dangerFrameLight: '#5d403c',
+	dangerTextRest: '#977061',
+	dangerText: '#b57d61',
+	dangerTextHover: '#c08a73',
 
-  // ═══ Status ═══
-  health: '#739d50',
-  damage: '#9a4d45',
-  poison: '#729b55',
-  rift: '#a74743',
+	// ═══ Status ═══
+	health: '#739d50',
+	damage: '#9a4d45',
+	poison: '#729b55',
+	rift: '#a74743',
 
-  /*
-   * ═══ Stat HUD bar fills ═══
-   * The HP and STAM bars in the stat card, as a top-lit three-band ramp: a dark edge, a bright
-   * strip across the upper half, the base below it, and a dark bottom edge. `StatHUD` lays them
-   * out as hard gradient stops, never blends, so the fill stays pixel-crisp at any scale.
-   *
-   * Originally sampled row-by-row from the painted bars of the card's old frame art (since
-   * retired for a pure-CSS card), not derived from `health` / `damage` — tints of the flatter
-   * world-space bar tokens read washed out at this size. Kept separate from `health` / `damage`
-   * so the enemy and inventory bars that use those are unaffected. Since desaturated (~40% less
-   * saturation, same hues) to sit in the muted palette; the stat icons in `64x64-stat-icons.png`
-   * were toned down by the same amount, so retune the two together.
-   */
-  statBarHpLit: '#833839',
-  statBarHp: '#6b2223',
-  statBarHpShade: '#572525',
-  statBarStamLit: '#506e4c',
-  statBarStam: '#385432',
-  statBarStamShade: '#435b3d',
-  /*
-   * The hunger bar's ramp, in the same three-band shape. Amber rather than a third green or red:
-   * red is reserved for damage and green for health/stamina (see the semantic-color rule), and a
-   * warm ration-tin amber is the one hue left that still sits inside the card's olive palette.
-   * Hand-mixed to sit beside the two sampled ramps above rather than sampled itself, because the
-   * old frame art never had a third bar to sample from.
-   */
-  statBarHungerLit: '#92764d',
-  statBarHunger: '#6f5431',
-  statBarHungerShade: '#58442a',
-  /*
-   * The damage-flash ramp: the same three HP bands lifted toward white, not white itself. A pure
-   * white fill against the near-black frame is the highest contrast on screen and reads as a
-   * rendering fault rather than a hit; keeping the hue means the bar still reads as the health
-   * bar mid-flash.
-   */
-  statBarHpFlashLit: '#cc7370',
-  statBarHpFlash: '#b65956',
-  statBarHpFlashShade: '#8b5350',
-  /*
-   * The overheat bar's ramp, cool to white-hot. Deliberately saturated, outside the muted palette:
-   * the bar is a warning, and the climb has to read at a glance over a busy fight.
-   */
-  heatCoolLit: '#8ee05a',
-  heatCool: '#4fb22e',
-  heatWarmLit: '#ffb347',
-  heatWarm: '#f07a12',
-  heatHotLit: '#ff5a3c',
-  heatHot: '#d81e12',
-  heatWhiteLit: '#ffffff',
-  heatWhite: '#ffe9a8',
+	/*
+	 * ═══ Stat HUD bar fills ═══
+	 * The HP and STAM bars in the stat card, as a top-lit three-band ramp: a dark edge, a bright
+	 * strip across the upper half, the base below it, and a dark bottom edge. `StatHUD` lays them
+	 * out as hard gradient stops, never blends, so the fill stays pixel-crisp at any scale.
+	 *
+	 * Originally sampled row-by-row from the painted bars of the card's old frame art (since
+	 * retired for a pure-CSS card), not derived from `health` / `damage` — tints of the flatter
+	 * world-space bar tokens read washed out at this size. Kept separate from `health` / `damage`
+	 * so the enemy and inventory bars that use those are unaffected. Since desaturated (~40% less
+	 * saturation, same hues) to sit in the muted palette; the stat icons in `64x64-stat-icons.png`
+	 * were toned down by the same amount, so retune the two together.
+	 */
+	statBarHpLit: '#833839',
+	statBarHp: '#6b2223',
+	statBarHpShade: '#572525',
+	statBarStamLit: '#506e4c',
+	statBarStam: '#385432',
+	statBarStamShade: '#435b3d',
+	/*
+	 * The hunger bar's ramp, in the same three-band shape. Amber rather than a third green or red:
+	 * red is reserved for damage and green for health/stamina (see the semantic-color rule), and a
+	 * warm ration-tin amber is the one hue left that still sits inside the card's olive palette.
+	 * Hand-mixed to sit beside the two sampled ramps above rather than sampled itself, because the
+	 * old frame art never had a third bar to sample from.
+	 */
+	statBarHungerLit: '#92764d',
+	statBarHunger: '#6f5431',
+	statBarHungerShade: '#58442a',
+	/*
+	 * The damage-flash ramp: the same three HP bands lifted toward white, not white itself. A pure
+	 * white fill against the near-black frame is the highest contrast on screen and reads as a
+	 * rendering fault rather than a hit; keeping the hue means the bar still reads as the health
+	 * bar mid-flash.
+	 */
+	statBarHpFlashLit: '#cc7370',
+	statBarHpFlash: '#b65956',
+	statBarHpFlashShade: '#8b5350',
+	/*
+	 * The overheat bar's ramp, cool to white-hot. Deliberately saturated, outside the muted palette:
+	 * the bar is a warning, and the climb has to read at a glance over a busy fight.
+	 */
+	heatCoolLit: '#8ee05a',
+	heatCool: '#4fb22e',
+	heatWarmLit: '#ffb347',
+	heatWarm: '#f07a12',
+	heatHotLit: '#ff5a3c',
+	heatHot: '#d81e12',
+	heatWhiteLit: '#ffffff',
+	heatWhite: '#ffe9a8',
 
-  /*
-   * ═══ Inventory grid ═══
-   * Its own hierarchy, deliberately darker than any panel, so the grid reads as a
-   * physically recessed matrix: recess < empty cell < occupied cell < hover < selected.
-   * These are the cell faces; the ring and the recess's bevel are SlotCell's and ItemGrid's.
-   */
-  inventoryRecess: '#101610',
-  inventoryCellEmpty: '#20241e',
-  inventoryCell: '#292b24',
-  inventoryCellHover: '#3f4438',
-  inventoryCellSelected: '#535947',
+	/*
+	 * ═══ Inventory grid ═══
+	 * Its own hierarchy, deliberately darker than any panel, so the grid reads as a
+	 * physically recessed matrix: recess < empty cell < occupied cell < hover < selected.
+	 * These are the cell faces; the ring and the recess's bevel are SlotCell's and ItemGrid's.
+	 */
+	inventoryRecess: '#101610',
+	inventoryCellEmpty: '#20241e',
+	inventoryCell: '#292b24',
+	inventoryCellHover: '#3f4438',
+	inventoryCellSelected: '#535947',
 
-  /*
-   * ═══ Radar ═══
-   * The hostile contact on the minimap's radar mode. A deeper, more saturated red than `damage`,
-   * because a blip is a few pixels across over busy terrain — and still semantic: red is the
-   * threat. Two tones: the fill, and a darker hairline edge around it.
-   */
-  radarBlipHostile: '#c42412',
-  radarBlipHostileEdge: '#8c190c',
+	/*
+	 * ═══ Radar ═══
+	 * The hostile contact on the minimap's radar mode. A deeper, more saturated red than `damage`,
+	 * because a blip is a few pixels across over busy terrain — and still semantic: red is the
+	 * threat. Two tones: the fill, and a darker hairline edge around it.
+	 */
+	radarBlipHostile: '#c42412',
+	radarBlipHostileEdge: '#8c190c',
 
-  /*
-   * ═══ Minimap ═══
-   * `minimapNoData` is the one flat fill for "nothing to show here": off the edge of the map,
-   * a transparent pixel, and a solid building footprint. Deliberately the same gray for all
-   * three — a building reads as "can't go there", which is what off-map means too. Olive-tinted
-   * and mid-value so it sits apart from both the green terrain and the near-black perimeter wall.
-   * Hostile blips reuse `radarBlipHostile`.
-   */
-  minimapNoData: '#56584e',
-  /**
-   * The player's square on both maps: a light sage fill inside a darker edge, the same two-tone
-   * build as a blip. Green because the player is the "safe" mark (see the semantic-color rule).
-   */
-  mapPlayerMark: '#a9c79b',
-  mapPlayerMarkEdge: '#7c9a6e',
+	/*
+	 * ═══ Minimap ═══
+	 * `minimapNoData` is the one flat fill for "nothing to show here": off the edge of the map,
+	 * a transparent pixel, and a solid building footprint. Deliberately the same gray for all
+	 * three — a building reads as "can't go there", which is what off-map means too. Olive-tinted
+	 * and mid-value so it sits apart from both the green terrain and the near-black perimeter wall.
+	 * Hostile blips reuse `radarBlipHostile`.
+	 */
+	minimapNoData: '#56584e',
+	/**
+	 * The player's square on both maps: a light sage fill inside a darker edge, the same two-tone
+	 * build as a blip. Green because the player is the "safe" mark (see the semantic-color rule).
+	 */
+	mapPlayerMark: '#a9c79b',
+	mapPlayerMarkEdge: '#7c9a6e',
 
-  /*
-   * ═══ Bunker chrome ═══
-   * The stepped, riveted plate-metal look of every surface — see BunkerStyles.ts.
-   */
-  /** A window's frame plate, lit top-left and shaded bottom-right. */
-  metal: '#4a4c40',
-  metalLight: '#6a6d5a',
-  metalShade: '#33352b',
-  /** Corrosion. Decorative only — never a semantic colour. The UI texture PNGs carry the same ramp. */
-  rust: '#7a5236',
-  rustDark: '#58442a',
-  /** Title-plate rims, the slider fill, the hazard band. Warm, but not a warning. */
-  brass: '#92764d',
-  brassLight: '#b59a64',
-  brassShade: '#5c5640',
-  /** The Back button: a cooler bare-steel plate, so a retreat reads without borrowing red. */
-  steel: '#3a3f3c',
-  steelLight: '#5c6560',
-  steelFrame: '#474e4a',
-  steelShade: '#2a2f2c',
-  steelHover: '#485049',
-  steelFrameHover: '#7c8780',
-  /** The one-art-pixel dark line under each face's top edge, per surface and state. */
-  buttonFaceShade: '#1f201a',
-  buttonHoverShade: '#2f3428',
-  buttonPressed: '#1d1e19',
-  buttonFrameHot: '#666955',
-  confirmFaceShade: '#1b241d',
-  confirmFrameShade: '#2a3328',
-  dangerFaceShade: '#2c241f',
-  dangerFrameShade: '#33241f',
-  steelFaceShade: '#262a28',
-  panelShade: '#1d1e18',
-  panelDarkShade: '#141914',
-  insetShade: '#2c2d25',
-  rowActive: '#22281f',
-  thumbHover: '#6a6d58',
-  /** A disabled plate goes dead — a flat face and a dim label, never opacity. */
-  disabledFace: '#1e1f1a',
-  disabledText: '#50523f',
-  /** Screen dims, darkest last. Alpha in the hex so every dim is still a token. */
-  dimOverlay: '#0a0f0980',
-  dimModal: '#0a0f099e',
-  dimPause: '#0a0f09bd',
-  dimDeath: '#300e0ca8',
-  /** The drop line under YOU DIED. */
-  deathTitleShadow: '#2c1210',
-  /**
-   * Item rarity tiers: the slot cell's coloured ring and the tooltip's rarity tag, one hue each, so
-   * the two can't disagree. Desaturated from the usual blue/purple/gold to sit in the muted palette.
-   */
-  rarityRare: '#6d8ba8',
-  rarityEpic: '#8b7bb0',
-  rarityLegendary: '#c3a34e',
-  /** A slot cell's shaded bottom-right bevel edge — darker than any panel shade. */
-  slotFrameShade: '#1a1c16',
-  /**
-   * The gameplay HUD's floating meters: the thin light rim round each stat bar and status cell —
-   * light metal grey, never white — and the subtle break lines across a fill.
-   */
-  hudBarOutline: '#8a8d7c',
-  statBarTick: '#070804a0',
+	/*
+	 * ═══ Bunker chrome ═══
+	 * The stepped, riveted plate-metal look of every surface — see BunkerStyles.ts.
+	 */
+	/** A window's frame plate, lit top-left and shaded bottom-right. */
+	metal: '#4a4c40',
+	metalLight: '#6a6d5a',
+	metalShade: '#33352b',
+	/** Corrosion. Decorative only — never a semantic colour. The UI texture PNGs carry the same ramp. */
+	rust: '#7a5236',
+	rustDark: '#58442a',
+	/** Title-plate rims, the slider fill, the hazard band. Warm, but not a warning. */
+	brass: '#92764d',
+	brassLight: '#b59a64',
+	brassShade: '#5c5640',
+	/** The Back button: a cooler bare-steel plate, so a retreat reads without borrowing red. */
+	steel: '#3a3f3c',
+	steelLight: '#5c6560',
+	steelFrame: '#474e4a',
+	steelShade: '#2a2f2c',
+	steelHover: '#485049',
+	steelFrameHover: '#7c8780',
+	/** The one-art-pixel dark line under each face's top edge, per surface and state. */
+	buttonFaceShade: '#1f201a',
+	buttonHoverShade: '#2f3428',
+	buttonPressed: '#1d1e19',
+	buttonFrameHot: '#666955',
+	confirmFaceShade: '#1b241d',
+	confirmFrameShade: '#2a3328',
+	dangerFaceShade: '#2c241f',
+	dangerFrameShade: '#33241f',
+	steelFaceShade: '#262a28',
+	panelShade: '#1d1e18',
+	panelDarkShade: '#141914',
+	insetShade: '#2c2d25',
+	rowActive: '#22281f',
+	thumbHover: '#6a6d58',
+	/** A disabled plate goes dead — a flat face and a dim label, never opacity. */
+	disabledFace: '#1e1f1a',
+	disabledText: '#50523f',
+	/** Screen dims, darkest last. Alpha in the hex so every dim is still a token. */
+	dimOverlay: '#0a0f0980',
+	dimModal: '#0a0f099e',
+	dimPause: '#0a0f09bd',
+	dimDeath: '#300e0ca8',
+	/** The drop line under YOU DIED. */
+	deathTitleShadow: '#2c1210',
+	/**
+	 * Item rarity tiers: the slot cell's coloured ring and the tooltip's rarity tag, one hue each, so
+	 * the two can't disagree. Desaturated from the usual blue/purple/gold to sit in the muted palette.
+	 */
+	rarityRare: '#6d8ba8',
+	rarityEpic: '#8b7bb0',
+	rarityLegendary: '#c3a34e',
+	/** A slot cell's shaded bottom-right bevel edge — darker than any panel shade. */
+	slotFrameShade: '#1a1c16',
+	/**
+	 * The gameplay HUD's floating meters: the thin light rim round each stat bar and status cell —
+	 * light metal grey, never white — and the subtle break lines across a fill.
+	 */
+	hudBarOutline: '#8a8d7c',
+	statBarTick: '#070804a0',
 };
 
 /*
@@ -327,15 +327,16 @@ const UI_MIN_ASPECT = 4 / 3;
 
 /** The scale for a viewport of `width` × `height` CSS px. Pure, so tests can pin the steps. */
 export function uiScaleFor(width: number, height: number): number {
-  const effective = Math.min(height, width / UI_MIN_ASPECT);
-  const ideal = (effective / UI_SCALE_REFERENCE_HEIGHT_PX) * UI_SCALE_MULTIPLIER;
-  const snapped = Math.floor(ideal / UI_SCALE_QUANTUM) * UI_SCALE_QUANTUM;
-  return Math.min(UI_SCALE_MAX, Math.max(UI_SCALE_MIN, snapped));
+	const effective = Math.min(height, width / UI_MIN_ASPECT);
+	const ideal =
+		(effective / UI_SCALE_REFERENCE_HEIGHT_PX) * UI_SCALE_MULTIPLIER;
+	const snapped = Math.floor(ideal / UI_SCALE_QUANTUM) * UI_SCALE_QUANTUM;
+	return Math.min(UI_SCALE_MAX, Math.max(UI_SCALE_MIN, snapped));
 }
 
 /** Hairline width at `scale`: whole pixels only, and never thinner than one. */
 export function uiLineFor(scale: number): number {
-  return Math.max(1, Math.floor(scale));
+	return Math.max(1, Math.floor(scale));
 }
 
 /**
@@ -344,7 +345,7 @@ export function uiLineFor(scale: number): number {
  * instead of tracking the unit exactly. See BunkerStyles.ts.
  */
 export function uiArtFor(scale: number): number {
-  return Math.max(1, Math.floor(scale * 2));
+	return Math.max(1, Math.floor(scale * 2));
 }
 
 let currentScale = 1;
@@ -352,22 +353,22 @@ const scaleListeners: Array<(scale: number) => void> = [];
 
 /** The live UI scale (CSS px per UI unit). */
 export function uiScale(): number {
-  return currentScale;
+	return currentScale;
 }
 
 /** `n` UI units in CSS px at the live scale — for JS that positions by number. */
 export function uiPxValue(n: number): number {
-  return n * currentScale;
+	return n * currentScale;
 }
 
 /** `n` UI units as a CSS length that follows the live scale. */
 export function uiPx(n: number): string {
-  return `calc(var(--ui-u) * ${n})`;
+	return `calc(var(--ui-u) * ${n})`;
 }
 
 /** Called after the scale changes step (not on every resize). */
 export function onUiScaleChange(listener: (scale: number) => void) {
-  scaleListeners.push(listener);
+	scaleListeners.push(listener);
 }
 
 /**
@@ -376,14 +377,14 @@ export function onUiScaleChange(listener: (scale: number) => void) {
  * every resize; listeners only hear about a change of step.
  */
 function applyUiScale() {
-  const scale = uiScaleFor(window.innerWidth, window.innerHeight);
-  const root = document.documentElement.style;
-  root.setProperty('--ui-scale', String(scale));
-  root.setProperty('--ui-line', `${uiLineFor(scale)}px`);
-  root.setProperty('--ui-art', `${uiArtFor(scale)}px`);
-  if (scale === currentScale) return;
-  currentScale = scale;
-  for (const listener of scaleListeners) listener(scale);
+	const scale = uiScaleFor(window.innerWidth, window.innerHeight);
+	const root = document.documentElement.style;
+	root.setProperty('--ui-scale', String(scale));
+	root.setProperty('--ui-line', `${uiLineFor(scale)}px`);
+	root.setProperty('--ui-art', `${uiArtFor(scale)}px`);
+	if (scale === currentScale) return;
+	currentScale = scale;
+	for (const listener of scaleListeners) listener(scale);
 }
 
 /**
@@ -391,16 +392,16 @@ function applyUiScale() {
  * At 1080p (scale 1.75): 21 / 28 / 35 / 42 / 84px (1.9% / 2.6% / 3.2% / 3.9% / 7.8% of height).
  */
 export const UI_TYPE = {
-  /** Metadata that must not compete: stack counts' slot numbers, timers, version strings. */
-  caption: 12,
-  /** Everything read as prose or a label: buttons, tooltips, dialog, hints, settings. */
-  body: 16,
-  /** A section's own heading, a tooltip's item name. */
-  heading: 20,
-  /** A screen's title (PAUSED, SETTINGS). */
-  title: 24,
-  /** The one-word banner (YOU DIED). */
-  display: 48,
+	/** Metadata that must not compete: stack counts' slot numbers, timers, version strings. */
+	caption: 12,
+	/** Everything read as prose or a label: buttons, tooltips, dialog, hints, settings. */
+	body: 16,
+	/** A section's own heading, a tooltip's item name. */
+	heading: 20,
+	/** A screen's title (PAUSED, SETTINGS). */
+	title: 24,
+	/** The one-word banner (YOU DIED). */
+	display: 48,
 };
 
 /**
@@ -409,23 +410,23 @@ export const UI_TYPE = {
  * through `uiPx()`.
  */
 export const UI_SIZE = {
-  /** A menu button's height: 63px at 1080p, ~6% of height (`ref-game-ui-1.jpeg` is ~5%). */
-  button: 36,
-  /** The dense row button (confirm popups, OK/CANCEL). */
-  buttonSmall: 28,
-  /** The square settings toggle. */
-  buttonMini: 24,
-  /** The vertical menu stack's maximum width. */
-  menuWidth: 256,
-  /**
-   * Key badges. Every cap sits beside a body-size label (the hint strip, the inventory's action
-   * popup, the Q/E tab keys), so the box is sized against that label — a 16u cap read as a speck
-   * next to its own text. The letter stays caption size so it has room inside the border.
-   */
-  keycap: 28,
-  keycapSmall: 24,
-  /** A status (buff/debuff) cell where a surface doesn't stretch it. */
-  buff: 24,
+	/** A menu button's height: 63px at 1080p, ~6% of height (`ref-game-ui-1.jpeg` is ~5%). */
+	button: 36,
+	/** The dense row button (confirm popups, OK/CANCEL). */
+	buttonSmall: 28,
+	/** The square settings toggle. */
+	buttonMini: 24,
+	/** The vertical menu stack's maximum width. */
+	menuWidth: 256,
+	/**
+	 * Key badges. Every cap sits beside a body-size label (the hint strip, the inventory's action
+	 * popup, the Q/E tab keys), so the box is sized against that label — a 16u cap read as a speck
+	 * next to its own text. The letter stays caption size so it has room inside the border.
+	 */
+	keycap: 28,
+	keycapSmall: 24,
+	/** A status (buff/debuff) cell where a surface doesn't stretch it. */
+	buff: 24,
 };
 
 /**
@@ -438,11 +439,11 @@ export const UI_SIZE = {
  * and must not be expressed in these steps.
  */
 export const UI_SPACE = {
-  xs: 4,
-  sm: 8,
-  md: 12,
-  lg: 16,
-  xl: 24,
+	xs: 4,
+	sm: 8,
+	md: 12,
+	lg: 16,
+	xl: 24,
 };
 
 /**
@@ -473,12 +474,12 @@ const UI_BG_TILE_PROPS = `
 
 /** `bgDeep` → `--ui-bg-deep`. */
 function cssVarName(key: string): string {
-  return `--ui-${key.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`;
+	return `--ui-${key.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`;
 }
 
 /** `buttonSmall` → `button-small`. */
 function kebab(key: string): string {
-  return key.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
+	return key.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
 }
 
 /**
@@ -487,16 +488,24 @@ function kebab(key: string): string {
  * here: they are live values, written by `applyUiScale()`.
  */
 function themeVariablesCss(): string {
-  const lines = [
-    ...Object.entries(UI_THEME).map(([key, value]) => `      ${cssVarName(key)}: ${value};`),
-    `      --ui-u: calc(var(--ui-scale, 1) * 1px);`,
-    `      --ui-line-2: calc(var(--ui-line, 1px) * 2);`,
-    `      --ui-slot-art: ${uiPx(4)};`,
-    ...Object.entries(UI_TYPE).map(([key, value]) => `      --ui-font-${key}: ${uiPx(value)};`),
-    ...Object.entries(UI_SIZE).map(([key, value]) => `      --ui-size-${kebab(key)}: ${uiPx(value)};`),
-    ...Object.entries(UI_SPACE).map(([key, value]) => `      --ui-space-${key}: ${uiPx(value)};`),
-  ];
-  return `    :root {\n${lines.join('\n')}\n    }`;
+	const lines = [
+		...Object.entries(UI_THEME).map(
+			([key, value]) => `      ${cssVarName(key)}: ${value};`,
+		),
+		'      --ui-u: calc(var(--ui-scale, 1) * 1px);',
+		'      --ui-line-2: calc(var(--ui-line, 1px) * 2);',
+		`      --ui-slot-art: ${uiPx(4)};`,
+		...Object.entries(UI_TYPE).map(
+			([key, value]) => `      --ui-font-${key}: ${uiPx(value)};`,
+		),
+		...Object.entries(UI_SIZE).map(
+			([key, value]) => `      --ui-size-${kebab(key)}: ${uiPx(value)};`,
+		),
+		...Object.entries(UI_SPACE).map(
+			([key, value]) => `      --ui-space-${key}: ${uiPx(value)};`,
+		),
+	];
+	return `    :root {\n${lines.join('\n')}\n    }`;
 }
 
 /**
@@ -505,8 +514,8 @@ function themeVariablesCss(): string {
  * px. Both are drawn in BunkerStyles.ts.
  */
 export enum MapFrameSize {
-  COMPACT = 'ui-map-frame--compact',
-  LARGE = 'ui-map-frame--large',
+	COMPACT = 'ui-map-frame--compact',
+	LARGE = 'ui-map-frame--large',
 }
 
 /** The LARGE bezel's thickness from its outer edge to its screen — the full map lays out by it. */
@@ -517,12 +526,12 @@ export const MAP_FRAME_COMPACT_INSET_ART = 3;
 
 /** Semantic flavour of a menu button. Empty string is the plain olive default. */
 export enum ButtonVariant {
-  PRIMARY = '',
-  CONFIRM = 'ui-btn--confirm',
-  /** Destructive or exiting: Quit, Clear Data, Cancel. */
-  DANGER = 'ui-btn--danger',
-  /** A retreat to the previous screen. Drawn only by the bunker chrome (steel plate + chevron). */
-  BACK = 'ui-btn--back',
+	PRIMARY = '',
+	CONFIRM = 'ui-btn--confirm',
+	/** Destructive or exiting: Quit, Clear Data, Cancel. */
+	DANGER = 'ui-btn--danger',
+	/** A retreat to the previous screen. Drawn only by the bunker chrome (steel plate + chevron). */
+	BACK = 'ui-btn--back',
 }
 
 /**
@@ -531,25 +540,25 @@ export enum ButtonVariant {
  * this control" rather than as a caption sitting nearby.
  */
 export enum KeycapPlacement {
-  /** Hanging off the bottom-right corner. The default, and what a menu entry uses. */
-  CORNER = '',
-  /** Centred on the left edge — for a key that steps *backwards* along a strip. */
-  EDGE_LEFT = 'ui-keycap--edge-left',
-  /** Centred on the right edge — for a key that steps *forwards* along a strip. */
-  EDGE_RIGHT = 'ui-keycap--edge-right',
-  /**
-   * In normal flow rather than positioned at all — for a hint strip that lays its own caps
-   * out beside their labels (see `GlobalKeyHintHUD`). The only placement that doesn't
-   * overlap anything, because there is no single control for it to point at.
-   */
-  STATIC = 'ui-keycap--static',
+	/** Hanging off the bottom-right corner. The default, and what a menu entry uses. */
+	CORNER = '',
+	/** Centred on the left edge — for a key that steps *backwards* along a strip. */
+	EDGE_LEFT = 'ui-keycap--edge-left',
+	/** Centred on the right edge — for a key that steps *forwards* along a strip. */
+	EDGE_RIGHT = 'ui-keycap--edge-right',
+	/**
+	 * In normal flow rather than positioned at all — for a hint strip that lays its own caps
+	 * out beside their labels (see `GlobalKeyHintHUD`). The only placement that doesn't
+	 * overlap anything, because there is no single control for it to point at.
+	 */
+	STATIC = 'ui-keycap--static',
 }
 
 /** Options for {@link keycapHtml}. */
 export interface KeycapOptions {
-  placement?: KeycapPlacement;
-  /** The 18px size. Use it against anything shorter than a full-height button. */
-  small?: boolean;
+	placement?: KeycapPlacement;
+	/** The 18px size. Use it against anything shorter than a full-height button. */
+	small?: boolean;
 }
 
 /**
@@ -566,28 +575,28 @@ export interface KeycapOptions {
  * `STATIC` caps.
  */
 export function keycapHtml(action: Action, opts: KeycapOptions = {}): string {
-  const { placement = KeycapPlacement.CORNER, small = false } = opts;
-  const classes = ['ui-keycap', placement, small ? 'ui-keycap--small' : '']
-    .filter(Boolean)
-    .join(' ');
-  // The letter gets its own element so the cap-height trim below has a box to apply to.
-  return `<span class="${classes}"><span class="ui-keycap__glyph">${getKeyForAction(action)}</span></span>`;
+	const { placement = KeycapPlacement.CORNER, small = false } = opts;
+	const classes = ['ui-keycap', placement, small ? 'ui-keycap--small' : '']
+		.filter(Boolean)
+		.join(' ');
+	// The letter gets its own element so the cap-height trim below has a box to apply to.
+	return `<span class="${classes}"><span class="ui-keycap__glyph">${getKeyForAction(action)}</span></span>`;
 }
 
 /** Options for {@link menuEntryHtml}. */
 export interface MenuEntryOptions {
-  label: string;
-  /**
-   * `data-*` attributes to put on the button, e.g. `{ action: 'play' }` →
-   * `data-action="play"`. Screens read these back in their click handlers, and the
-   * attribute name varies by screen (`data-action`, `data-confirm`), so it isn't fixed here.
-   */
-  data?: Record<string, string>;
-  variant?: ButtonVariant;
-  /** Renders at the `--small` scale (32px) — for dense rows like a confirmation popup. */
-  small?: boolean;
-  /** Renders inert and unreachable. `MenuNavigation` skips disabled buttons. */
-  disabled?: boolean;
+	label: string;
+	/**
+	 * `data-*` attributes to put on the button, e.g. `{ action: 'play' }` →
+	 * `data-action="play"`. Screens read these back in their click handlers, and the
+	 * attribute name varies by screen (`data-action`, `data-confirm`), so it isn't fixed here.
+	 */
+	data?: Record<string, string>;
+	variant?: ButtonVariant;
+	/** Renders at the `--small` scale (32px) — for dense rows like a confirmation popup. */
+	small?: boolean;
+	/** Renders inert and unreachable. `MenuNavigation` skips disabled buttons. */
+	disabled?: boolean;
 }
 
 /**
@@ -607,12 +616,25 @@ export interface MenuEntryOptions {
  * drawn outside it.
  */
 export function menuEntryHtml(opts: MenuEntryOptions): string {
-  const { label, data = {}, variant = ButtonVariant.PRIMARY, small = false, disabled = false } = opts;
-  const classes = ['ui-btn', variant, small ? 'ui-btn--small' : '', disabled ? 'ui-btn--disabled' : '']
-    .filter(Boolean)
-    .join(' ');
-  const attrs = Object.entries(data).map(([key, value]) => ` data-${key}="${value}"`).join('');
-  return `
+	const {
+		label,
+		data = {},
+		variant = ButtonVariant.PRIMARY,
+		small = false,
+		disabled = false,
+	} = opts;
+	const classes = [
+		'ui-btn',
+		variant,
+		small ? 'ui-btn--small' : '',
+		disabled ? 'ui-btn--disabled' : '',
+	]
+		.filter(Boolean)
+		.join(' ');
+	const attrs = Object.entries(data)
+		.map(([key, value]) => ` data-${key}="${value}"`)
+		.join('');
+	return `
       <div class="ui-menu-row ui-corner-marks">
         <button class="${classes}"${attrs}${disabled ? ' disabled' : ''}>${label}</button>
       </div>`;
@@ -623,7 +645,7 @@ export function menuEntryHtml(opts: MenuEntryOptions): string {
  * `::before` is already taken (a bevelled `.slot-cell`). Always visible: render it only when lit.
  */
 export function cornerMarksHtml(): string {
-  return '<span class="ui-corner-marks__frame"></span>';
+	return '<span class="ui-corner-marks__frame"></span>';
 }
 
 /**
@@ -705,7 +727,7 @@ const METER_BAR_U = { hp: 12, hunger: 12, stam: 8 };
 
 /** A length of `n` meter units. */
 function meterU(n: number): string {
-  return `calc(var(--meter-u, var(--ui-u)) * ${n})`;
+	return `calc(var(--meter-u, var(--ui-u)) * ${n})`;
 }
 
 /**
@@ -716,7 +738,7 @@ function meterU(n: number): string {
  * modern UI rather than pixel art.
  */
 function statBarFill(name: string): string {
-  return `linear-gradient(
+	return `linear-gradient(
         to bottom,
         var(--ui-stat-bar-${name}-lit) 0%, var(--ui-stat-bar-${name}-lit) 50%,
         var(--ui-stat-bar-${name}) 50%, var(--ui-stat-bar-${name}) 88%,
@@ -726,22 +748,22 @@ function statBarFill(name: string): string {
 
 /** A one-hairline cut on every corner — the stat bars' and status cells' chamfer. */
 const LINE_CUT = (() => {
-  const a = 'var(--ui-line)';
-  const b = 'calc(100% - var(--ui-line))';
-  return `polygon(${a} 0, ${b} 0, 100% ${a}, 100% ${b}, ${b} 100%, ${a} 100%, 0 ${b}, 0 ${a})`;
+	const a = 'var(--ui-line)';
+	const b = 'calc(100% - var(--ui-line))';
+	return `polygon(${a} 0, ${b} 0, 100% ${a}, 100% ${b}, ${b} 100%, ${a} 100%, 0 ${b}, 0 ${a})`;
 })();
 
 export function injectSharedUIStyles() {
-  if (injected) return;
-  injected = true;
+	if (injected) return;
+	injected = true;
 
-  // Before any DOM is built, so the first layout is already at the right step.
-  applyUiScale();
-  window.addEventListener('resize', applyUiScale);
+	// Before any DOM is built, so the first layout is already at the right step.
+	applyUiScale();
+	window.addEventListener('resize', applyUiScale);
 
-  const style = document.createElement('style');
-  style.id = 'shared-ui-styles';
-  style.textContent = `
+	const style = document.createElement('style');
+	style.id = 'shared-ui-styles';
+	style.textContent = `
 ${themeVariablesCss()}
 
     /*
@@ -1331,5 +1353,5 @@ ${themeVariablesCss()}
       letter-spacing: 1px;
     }
   `;
-  document.head.appendChild(style);
+	document.head.appendChild(style);
 }

@@ -24,38 +24,44 @@
  */
 import { debugRuntime } from '../constants';
 import { ContractInputMode } from '../contract/Categories';
-import { Button, type ControllerFrame, Dpad, DPAD_AXES, dpadFromAxes } from '../contract/ControllerFrame';
+import {
+	Button,
+	type ControllerFrame,
+	Dpad,
+	DPAD_AXES,
+	dpadFromAxes,
+} from '../contract/ControllerFrame';
 
 /** Logical input an action key maps to, decoupled from the physical key code. */
 export enum Action {
-  UP = 'up',
-  DOWN = 'down',
-  LEFT = 'left',
-  RIGHT = 'right',
-  ATTACK = 'attack',
-  CONSUME = 'consume',
-  INVENTORY_OPEN = 'inventory_open',
-  BACK = 'back',
-  /** Context-dependent gameplay key: rolls in gameplay, exits build mode while placing. */
-  MISC = 'misc',
-  PAUSE = 'pause',
-  SLOT_LEFT = 'slot_left',
-  SLOT_RIGHT = 'slot_right',
-  /** Opens the full-screen world map (`MapOverlay`) from gameplay. */
-  MAP_OPEN = 'map_open',
-  /** Inside the map only. */
-  ZOOM_IN = 'zoom_in',
-  ZOOM_OUT = 'zoom_out',
-  /**
-   * Mounted only: the arrows steer the aiming cursor. Separate actions from UP/DOWN/LEFT/RIGHT so
-   * `getMovementVector` reads zero while mounted and nothing that walks the player has to check.
-   */
-  AIM_UP = 'aim_up',
-  AIM_DOWN = 'aim_down',
-  AIM_LEFT = 'aim_left',
-  AIM_RIGHT = 'aim_right',
-  /** Gameplay only, held: the player keeps facing the crosshair target while in combat. */
-  LOCK_ON = 'lock_on',
+	UP = 'up',
+	DOWN = 'down',
+	LEFT = 'left',
+	RIGHT = 'right',
+	ATTACK = 'attack',
+	CONSUME = 'consume',
+	INVENTORY_OPEN = 'inventory_open',
+	BACK = 'back',
+	/** Context-dependent gameplay key: rolls in gameplay, exits build mode while placing. */
+	MISC = 'misc',
+	PAUSE = 'pause',
+	SLOT_LEFT = 'slot_left',
+	SLOT_RIGHT = 'slot_right',
+	/** Opens the full-screen world map (`MapOverlay`) from gameplay. */
+	MAP_OPEN = 'map_open',
+	/** Inside the map only. */
+	ZOOM_IN = 'zoom_in',
+	ZOOM_OUT = 'zoom_out',
+	/**
+	 * Mounted only: the arrows steer the aiming cursor. Separate actions from UP/DOWN/LEFT/RIGHT so
+	 * `getMovementVector` reads zero while mounted and nothing that walks the player has to check.
+	 */
+	AIM_UP = 'aim_up',
+	AIM_DOWN = 'aim_down',
+	AIM_LEFT = 'aim_left',
+	AIM_RIGHT = 'aim_right',
+	/** Gameplay only, held: the player keeps facing the crosshair target while in combat. */
+	LOCK_ON = 'lock_on',
 }
 
 /**
@@ -64,40 +70,40 @@ export enum Action {
  * while a menu is open.
  */
 export enum InputMode {
-  GAMEPLAY = 'gameplay',
-  INVENTORY = 'inventory',
-  /** The pause menu: PLUS resumes, and the d-pad, L/R, A and B drive its button list. */
-  PAUSE = 'pause',
-  DIALOG = 'dialog',
-  /** The full-screen world map: d-pad pans, MINUS/PLUS zoom, B closes. */
-  MAP = 'map',
-  /**
-   * Live gameplay on a mounted gun: d-pad aims the cursor, attack fires, use dismounts. A
-   * *gameplay* mode — see `Input.setGameplayMode` for how it survives menus and pauses.
-   */
-  MOUNTED = 'mounted',
+	GAMEPLAY = 'gameplay',
+	INVENTORY = 'inventory',
+	/** The pause menu: PLUS resumes, and the d-pad, L/R, A and B drive its button list. */
+	PAUSE = 'pause',
+	DIALOG = 'dialog',
+	/** The full-screen world map: d-pad pans, MINUS/PLUS zoom, B closes. */
+	MAP = 'map',
+	/**
+	 * Live gameplay on a mounted gun: d-pad aims the cursor, attack fires, use dismounts. A
+	 * *gameplay* mode — see `Input.setGameplayMode` for how it survives menus and pauses.
+	 */
+	MOUNTED = 'mounted',
 }
 
 /** Each mode as the AI contract reports it. A `Record`, so a new mode fails `tsc` until mapped. */
 const CONTRACT_INPUT_MODES: Record<InputMode, ContractInputMode> = {
-  [InputMode.GAMEPLAY]: ContractInputMode.GAMEPLAY,
-  [InputMode.INVENTORY]: ContractInputMode.INVENTORY,
-  [InputMode.PAUSE]: ContractInputMode.PAUSE,
-  [InputMode.DIALOG]: ContractInputMode.DIALOG,
-  [InputMode.MAP]: ContractInputMode.MAP,
-  [InputMode.MOUNTED]: ContractInputMode.MOUNTED,
+	[InputMode.GAMEPLAY]: ContractInputMode.GAMEPLAY,
+	[InputMode.INVENTORY]: ContractInputMode.INVENTORY,
+	[InputMode.PAUSE]: ContractInputMode.PAUSE,
+	[InputMode.DIALOG]: ContractInputMode.DIALOG,
+	[InputMode.MAP]: ContractInputMode.MAP,
+	[InputMode.MOUNTED]: ContractInputMode.MOUNTED,
 };
 
 export function contractInputMode(mode: InputMode): ContractInputMode {
-  return CONTRACT_INPUT_MODES[mode];
+	return CONTRACT_INPUT_MODES[mode];
 }
 
 /** One d-pad axis direction. A diagonal frame holds two of these. */
 export enum DpadDirection {
-  UP = 'dpad_up',
-  DOWN = 'dpad_down',
-  LEFT = 'dpad_left',
-  RIGHT = 'dpad_right',
+	UP = 'dpad_up',
+	DOWN = 'dpad_down',
+	LEFT = 'dpad_left',
+	RIGHT = 'dpad_right',
 }
 
 /** One physical control a frame can hold: a button, or one d-pad direction. */
@@ -106,17 +112,17 @@ export type Control = Button | DpadDirection;
 type ControlMap = Partial<Record<Control, Action>>;
 
 const DPAD_WALK: ControlMap = {
-  [DpadDirection.UP]: Action.UP,
-  [DpadDirection.DOWN]: Action.DOWN,
-  [DpadDirection.LEFT]: Action.LEFT,
-  [DpadDirection.RIGHT]: Action.RIGHT,
+	[DpadDirection.UP]: Action.UP,
+	[DpadDirection.DOWN]: Action.DOWN,
+	[DpadDirection.LEFT]: Action.LEFT,
+	[DpadDirection.RIGHT]: Action.RIGHT,
 };
 
 const SHOULDERS: ControlMap = {
-  [Button.L]: Action.SLOT_LEFT,
-  [Button.ZL]: Action.SLOT_LEFT,
-  [Button.R]: Action.SLOT_RIGHT,
-  [Button.ZR]: Action.SLOT_RIGHT,
+	[Button.L]: Action.SLOT_LEFT,
+	[Button.ZL]: Action.SLOT_LEFT,
+	[Button.R]: Action.SLOT_RIGHT,
+	[Button.ZR]: Action.SLOT_RIGHT,
 };
 
 /**
@@ -125,68 +131,70 @@ const SHOULDERS: ControlMap = {
  * only mean equip, and the two uses can never both apply on the same frame.
  */
 const GAMEPLAY_MAP: ControlMap = {
-  ...DPAD_WALK,
-  ...SHOULDERS,
-  [Button.ZL]: Action.LOCK_ON,
-  [Button.A]: Action.ATTACK,
-  [Button.X]: Action.CONSUME,
-  [Button.Y]: Action.INVENTORY_OPEN,
-  [Button.B]: Action.MISC,
-  [Button.MINUS]: Action.MAP_OPEN,
-  [Button.PLUS]: Action.PAUSE,
+	...DPAD_WALK,
+	...SHOULDERS,
+	[Button.ZL]: Action.LOCK_ON,
+	[Button.A]: Action.ATTACK,
+	[Button.X]: Action.CONSUME,
+	[Button.Y]: Action.INVENTORY_OPEN,
+	[Button.B]: Action.MISC,
+	[Button.MINUS]: Action.MAP_OPEN,
+	[Button.PLUS]: Action.PAUSE,
 };
 
 const INVENTORY_MAP: ControlMap = {
-  ...DPAD_WALK,
-  ...SHOULDERS,
-  [Button.A]: Action.ATTACK,
-  [Button.X]: Action.CONSUME,
-  [Button.Y]: Action.INVENTORY_OPEN,
-  [Button.B]: Action.BACK,
-  [Button.PLUS]: Action.PAUSE,
+	...DPAD_WALK,
+	...SHOULDERS,
+	[Button.A]: Action.ATTACK,
+	[Button.X]: Action.CONSUME,
+	[Button.Y]: Action.INVENTORY_OPEN,
+	[Button.B]: Action.BACK,
+	[Button.PLUS]: Action.PAUSE,
 };
 
 /** The pause menu's button list is driven from here (see `MenuNavigation.handleInput`). */
 const PAUSE_MAP: ControlMap = {
-  ...DPAD_WALK,
-  ...SHOULDERS,
-  [Button.A]: Action.ATTACK,
-  [Button.B]: Action.BACK,
-  [Button.PLUS]: Action.PAUSE,
+	...DPAD_WALK,
+	...SHOULDERS,
+	[Button.A]: Action.ATTACK,
+	[Button.B]: Action.BACK,
+	[Button.PLUS]: Action.PAUSE,
 };
 
 const DIALOG_MAP: ControlMap = {
-  [Button.A]: Action.ATTACK,
-  [Button.B]: Action.BACK,
+	[Button.A]: Action.ATTACK,
+	[Button.B]: Action.BACK,
 };
 
 /** In the map PLUS zooms in, so pause is unreachable until it closes. */
 const MAP_MAP: ControlMap = {
-  ...DPAD_WALK,
-  [Button.MINUS]: Action.ZOOM_OUT,
-  [Button.PLUS]: Action.ZOOM_IN,
-  [Button.B]: Action.BACK,
+	...DPAD_WALK,
+	[Button.MINUS]: Action.ZOOM_OUT,
+	[Button.PLUS]: Action.ZOOM_IN,
+	[Button.B]: Action.BACK,
 };
 
 /** Mounted: no walking, no inventory, map or slot scrolling — aim, fire, dismount, pause. */
 const MOUNTED_MAP: ControlMap = {
-  [DpadDirection.UP]: Action.AIM_UP,
-  [DpadDirection.DOWN]: Action.AIM_DOWN,
-  [DpadDirection.LEFT]: Action.AIM_LEFT,
-  [DpadDirection.RIGHT]: Action.AIM_RIGHT,
-  [Button.A]: Action.ATTACK,
-  [Button.X]: Action.CONSUME,
-  [Button.PLUS]: Action.PAUSE,
+	[DpadDirection.UP]: Action.AIM_UP,
+	[DpadDirection.DOWN]: Action.AIM_DOWN,
+	[DpadDirection.LEFT]: Action.AIM_LEFT,
+	[DpadDirection.RIGHT]: Action.AIM_RIGHT,
+	[Button.A]: Action.ATTACK,
+	[Button.X]: Action.CONSUME,
+	[Button.PLUS]: Action.PAUSE,
 };
 
 /** Exported for the contract tests, which pin each mode's bindings. */
-export const CONTROL_MAPS_BY_MODE: Readonly<Record<InputMode, Readonly<ControlMap>>> = {
-  [InputMode.GAMEPLAY]: GAMEPLAY_MAP,
-  [InputMode.INVENTORY]: INVENTORY_MAP,
-  [InputMode.PAUSE]: PAUSE_MAP,
-  [InputMode.DIALOG]: DIALOG_MAP,
-  [InputMode.MAP]: MAP_MAP,
-  [InputMode.MOUNTED]: MOUNTED_MAP,
+export const CONTROL_MAPS_BY_MODE: Readonly<
+	Record<InputMode, Readonly<ControlMap>>
+> = {
+	[InputMode.GAMEPLAY]: GAMEPLAY_MAP,
+	[InputMode.INVENTORY]: INVENTORY_MAP,
+	[InputMode.PAUSE]: PAUSE_MAP,
+	[InputMode.DIALOG]: DIALOG_MAP,
+	[InputMode.MAP]: MAP_MAP,
+	[InputMode.MOUNTED]: MOUNTED_MAP,
 };
 
 /**
@@ -194,86 +202,91 @@ export const CONTROL_MAPS_BY_MODE: Readonly<Record<InputMode, Readonly<ControlMa
  * listed is the one a hint names and the one a synthetic key event uses (see `keyCodeForControl`).
  */
 export const KEYBOARD_TO_CONTROL: Readonly<Record<string, Control>> = {
-  ArrowUp: DpadDirection.UP,
-  ArrowDown: DpadDirection.DOWN,
-  ArrowLeft: DpadDirection.LEFT,
-  ArrowRight: DpadDirection.RIGHT,
-  KeyD: Button.A,
-  KeyX: Button.B,
-  Escape: Button.B,
-  KeyW: Button.X,
-  KeyA: Button.Y,
-  KeyQ: Button.L,
-  KeyE: Button.R,
-  KeyZ: Button.ZL,
-  KeyP: Button.PLUS,
-  Equal: Button.PLUS,
-  NumpadAdd: Button.PLUS,
-  KeyM: Button.MINUS,
-  Minus: Button.MINUS,
-  NumpadSubtract: Button.MINUS,
+	ArrowUp: DpadDirection.UP,
+	ArrowDown: DpadDirection.DOWN,
+	ArrowLeft: DpadDirection.LEFT,
+	ArrowRight: DpadDirection.RIGHT,
+	KeyD: Button.A,
+	KeyX: Button.B,
+	Escape: Button.B,
+	KeyW: Button.X,
+	KeyA: Button.Y,
+	KeyQ: Button.L,
+	KeyE: Button.R,
+	KeyZ: Button.ZL,
+	KeyP: Button.PLUS,
+	Equal: Button.PLUS,
+	NumpadAdd: Button.PLUS,
+	KeyM: Button.MINUS,
+	Minus: Button.MINUS,
+	NumpadSubtract: Button.MINUS,
 };
 
 /** The first key code bound to a control, or null when the keyboard has none (ZR). */
 export function keyCodeForControl(control: Control): string | null {
-  for (const [code, bound] of Object.entries(KEYBOARD_TO_CONTROL)) {
-    if (bound === control) return code;
-  }
-  return null;
+	for (const [code, bound] of Object.entries(KEYBOARD_TO_CONTROL)) {
+		if (bound === control) return code;
+	}
+	return null;
 }
 
 const DIRECTION_AXES: Record<DpadDirection, { x: number; y: number }> = {
-  [DpadDirection.UP]: { x: 0, y: -1 },
-  [DpadDirection.DOWN]: { x: 0, y: 1 },
-  [DpadDirection.LEFT]: { x: -1, y: 0 },
-  [DpadDirection.RIGHT]: { x: 1, y: 0 },
+	[DpadDirection.UP]: { x: 0, y: -1 },
+	[DpadDirection.DOWN]: { x: 0, y: 1 },
+	[DpadDirection.LEFT]: { x: -1, y: 0 },
+	[DpadDirection.RIGHT]: { x: 1, y: 0 },
 };
 
 /**
  * The frame a set of held controls makes. Opposite directions cancel (left + right is no
  * horizontal), exactly as two held arrows always have.
  */
-export function frameFromControls(controls: Iterable<Control>): ControllerFrame {
-  const held = new Set(controls);
-  let x = 0;
-  let y = 0;
-  for (const [direction, axes] of Object.entries(DIRECTION_AXES) as [DpadDirection, { x: number; y: number }][]) {
-    if (!held.has(direction)) continue;
-    x += axes.x;
-    y += axes.y;
-  }
-  return {
-    dpad: dpadFromAxes(x, y),
-    pressed: Object.values(Button).filter((b) => held.has(b)),
-  };
+export function frameFromControls(
+	controls: Iterable<Control>,
+): ControllerFrame {
+	const held = new Set(controls);
+	let x = 0;
+	let y = 0;
+	for (const [direction, axes] of Object.entries(DIRECTION_AXES) as [
+		DpadDirection,
+		{ x: number; y: number },
+	][]) {
+		if (!held.has(direction)) continue;
+		x += axes.x;
+		y += axes.y;
+	}
+	return {
+		dpad: dpadFromAxes(x, y),
+		pressed: Object.values(Button).filter((b) => held.has(b)),
+	};
 }
 
 /** The controls a frame holds: its buttons, plus one direction per non-zero d-pad axis. */
 export function controlsOfFrame(frame: ControllerFrame): Set<Control> {
-  const controls = new Set<Control>(frame.pressed);
-  const { x, y } = DPAD_AXES[frame.dpad] ?? DPAD_AXES[Dpad.NONE];
-  if (x < 0) controls.add(DpadDirection.LEFT);
-  if (x > 0) controls.add(DpadDirection.RIGHT);
-  if (y < 0) controls.add(DpadDirection.UP);
-  if (y > 0) controls.add(DpadDirection.DOWN);
-  return controls;
+	const controls = new Set<Control>(frame.pressed);
+	const { x, y } = DPAD_AXES[frame.dpad] ?? DPAD_AXES[Dpad.NONE];
+	if (x < 0) controls.add(DpadDirection.LEFT);
+	if (x > 0) controls.add(DpadDirection.RIGHT);
+	if (y < 0) controls.add(DpadDirection.UP);
+	if (y > 0) controls.add(DpadDirection.DOWN);
+	return controls;
 }
 
 /** The frame a set of held key codes makes. Unbound codes are ignored. */
 export function keyboardFrame(codes: Iterable<string>): ControllerFrame {
-  const controls: Control[] = [];
-  for (const code of codes) {
-    const control = KEYBOARD_TO_CONTROL[code];
-    if (control) controls.push(control);
-  }
-  return frameFromControls(controls);
+	const controls: Control[] = [];
+	for (const code of codes) {
+		const control = KEYBOARD_TO_CONTROL[code];
+		if (control) controls.push(control);
+	}
+	return frameFromControls(controls);
 }
 
 const ARROW_KEYS: Record<string, Action> = {
-  ArrowUp: Action.UP,
-  ArrowDown: Action.DOWN,
-  ArrowLeft: Action.LEFT,
-  ArrowRight: Action.RIGHT,
+	ArrowUp: Action.UP,
+	ArrowDown: Action.DOWN,
+	ArrowLeft: Action.LEFT,
+	ArrowRight: Action.RIGHT,
 };
 
 /**
@@ -291,15 +304,15 @@ const ARROW_KEYS: Record<string, Action> = {
  * the D-pad or stick without having to know the list's layout.
  */
 export const MENU_KEY_MAP: Record<string, Action> = {
-  KeyQ: Action.SLOT_LEFT,
-  KeyE: Action.SLOT_RIGHT,
-  ArrowUp: Action.SLOT_LEFT,
-  ArrowLeft: Action.SLOT_LEFT,
-  ArrowDown: Action.SLOT_RIGHT,
-  ArrowRight: Action.SLOT_RIGHT,
-  KeyD: Action.ATTACK,
-  KeyX: Action.BACK,
-  Escape: Action.BACK,
+	KeyQ: Action.SLOT_LEFT,
+	KeyE: Action.SLOT_RIGHT,
+	ArrowUp: Action.SLOT_LEFT,
+	ArrowLeft: Action.SLOT_LEFT,
+	ArrowDown: Action.SLOT_RIGHT,
+	ArrowRight: Action.SLOT_RIGHT,
+	KeyD: Action.ATTACK,
+	KeyX: Action.BACK,
+	Escape: Action.BACK,
 };
 
 /**
@@ -307,18 +320,20 @@ export const MENU_KEY_MAP: Record<string, Action> = {
  * (e.g. `GuideScreenUI` scrolls a long content pane with them).
  */
 export const MENU_KEY_MAP_NO_ARROWS: Record<string, Action> = {
-  KeyQ: Action.SLOT_LEFT,
-  KeyE: Action.SLOT_RIGHT,
-  KeyD: Action.ATTACK,
-  KeyX: Action.BACK,
-  Escape: Action.BACK,
+	KeyQ: Action.SLOT_LEFT,
+	KeyE: Action.SLOT_RIGHT,
+	KeyD: Action.ATTACK,
+	KeyX: Action.BACK,
+	Escape: Action.BACK,
 };
 
 /** Resolves a raw key code to a vertical scroll direction, or null if it isn't one. */
-export function getScrollDirectionForKey(code: string): Action.UP | Action.DOWN | null {
-  if (ARROW_KEYS[code] === Action.UP) return Action.UP;
-  if (ARROW_KEYS[code] === Action.DOWN) return Action.DOWN;
-  return null;
+export function getScrollDirectionForKey(
+	code: string,
+): Action.UP | Action.DOWN | null {
+	if (ARROW_KEYS[code] === Action.UP) return Action.UP;
+	if (ARROW_KEYS[code] === Action.DOWN) return Action.DOWN;
+	return null;
 }
 
 /**
@@ -334,19 +349,21 @@ let frameInputLive = false;
 const liveListeners = new Set<(live: boolean) => void>();
 
 export function setFrameInputLive(live: boolean) {
-  if (frameInputLive === live) return;
-  frameInputLive = live;
-  for (const listener of liveListeners) listener(live);
+	if (frameInputLive === live) return;
+	frameInputLive = live;
+	for (const listener of liveListeners) listener(live);
 }
 
 export function isFrameInputLive(): boolean {
-  return frameInputLive;
+	return frameInputLive;
 }
 
 /** Subscribes to `setFrameInputLive` changes. Returns an unsubscribe function. */
-export function onFrameInputLiveChange(listener: (live: boolean) => void): () => void {
-  liveListeners.add(listener);
-  return () => liveListeners.delete(listener);
+export function onFrameInputLiveChange(
+	listener: (live: boolean) => void,
+): () => void {
+	liveListeners.add(listener);
+	return () => liveListeners.delete(listener);
 }
 
 /**
@@ -354,22 +371,22 @@ export function onFrameInputLiveChange(listener: (live: boolean) => void): () =>
  * hints, so a controller player reads `(X) to pick up` rather than the keyboard's `(W)`.
  */
 export enum InputSource {
-  KEYBOARD = 'keyboard',
-  GAMEPAD = 'gamepad',
+	KEYBOARD = 'keyboard',
+	GAMEPAD = 'gamepad',
 }
 
 /** Controller label per button, for the Nintendo layout `GamepadInput` maps. */
 const BUTTON_LABELS: Record<Button, string> = {
-  [Button.A]: 'A',
-  [Button.B]: 'B',
-  [Button.X]: 'X',
-  [Button.Y]: 'Y',
-  [Button.L]: 'L',
-  [Button.R]: 'R',
-  [Button.ZL]: 'ZL',
-  [Button.ZR]: 'ZR',
-  [Button.PLUS]: '+',
-  [Button.MINUS]: '-',
+	[Button.A]: 'A',
+	[Button.B]: 'B',
+	[Button.X]: 'X',
+	[Button.Y]: 'Y',
+	[Button.L]: 'L',
+	[Button.R]: 'R',
+	[Button.ZL]: 'ZL',
+	[Button.ZR]: 'ZR',
+	[Button.PLUS]: '+',
+	[Button.MINUS]: '-',
 };
 
 /**
@@ -377,24 +394,29 @@ const BUTTON_LABELS: Record<Button, string> = {
  * rather than the `P`/`M` that pause and open the map with the same buttons.
  */
 const KEYBOARD_HINT_KEYS: Partial<Record<Action, string>> = {
-  [Action.ZOOM_IN]: 'Equal',
-  [Action.ZOOM_OUT]: 'Minus',
+	[Action.ZOOM_IN]: 'Equal',
+	[Action.ZOOM_OUT]: 'Minus',
 };
 
 /** Modes searched for an action's button, in order. Every action binds to one button across them. */
 const HINT_MODE_ORDER: readonly InputMode[] = [
-  InputMode.GAMEPLAY, InputMode.INVENTORY, InputMode.MAP, InputMode.DIALOG, InputMode.MOUNTED, InputMode.PAUSE,
+	InputMode.GAMEPLAY,
+	InputMode.INVENTORY,
+	InputMode.MAP,
+	InputMode.DIALOG,
+	InputMode.MOUNTED,
+	InputMode.PAUSE,
 ];
 
 /** The first button (never a d-pad direction) bound to an action, or null. */
 function buttonForAction(action: Action): Button | null {
-  for (const mode of HINT_MODE_ORDER) {
-    const map = CONTROL_MAPS_BY_MODE[mode];
-    for (const button of Object.values(Button)) {
-      if (map[button] === action) return button;
-    }
-  }
-  return null;
+	for (const mode of HINT_MODE_ORDER) {
+		const map = CONTROL_MAPS_BY_MODE[mode];
+		for (const button of Object.values(Button)) {
+			if (map[button] === action) return button;
+		}
+	}
+	return null;
 }
 
 /**
@@ -410,19 +432,20 @@ const sourceListeners = new Set<(source: InputSource) => void>();
 
 /** Called by whichever layer observed real input. Notifies listeners only on a change. */
 export function setActiveInputSource(source: InputSource) {
-  if (activeInputSource === source) return;
-  activeInputSource = source;
-  for (const listener of sourceListeners) listener(source);
+	if (activeInputSource === source) return;
+	activeInputSource = source;
+	for (const listener of sourceListeners) listener(source);
 }
-
 
 /**
  * Subscribes to source changes so hints rendered once on `show()` can re-render. Returns
  * an unsubscribe function.
  */
-export function onInputSourceChange(listener: (source: InputSource) => void): () => void {
-  sourceListeners.add(listener);
-  return () => sourceListeners.delete(listener);
+export function onInputSourceChange(
+	listener: (source: InputSource) => void,
+): () => void {
+	sourceListeners.add(listener);
+	return () => sourceListeners.delete(listener);
 }
 
 /**
@@ -438,7 +461,9 @@ export const SYNTHETIC_GAMEPAD_FLAG = '__zdayGamepad';
 
 /** True if this event came from `GamepadInput` rather than a physical key. */
 export function isGamepadEvent(e: KeyboardEvent): boolean {
-  return (e as unknown as Record<string, unknown>)[SYNTHETIC_GAMEPAD_FLAG] === true;
+	return (
+		(e as unknown as Record<string, unknown>)[SYNTHETIC_GAMEPAD_FLAG] === true
+	);
 }
 
 /**
@@ -450,13 +475,15 @@ export function isGamepadEvent(e: KeyboardEvent): boolean {
  * In game, `GamepadInput` reports controller presses itself, since it no longer emits events.
  */
 export function installInputSourceTracking() {
-  window.addEventListener(
-    'keydown',
-    (e) => {
-      setActiveInputSource(isGamepadEvent(e) ? InputSource.GAMEPAD : InputSource.KEYBOARD);
-    },
-    true,
-  );
+	window.addEventListener(
+		'keydown',
+		(e) => {
+			setActiveInputSource(
+				isGamepadEvent(e) ? InputSource.GAMEPAD : InputSource.KEYBOARD,
+			);
+		},
+		true,
+	);
 }
 
 /**
@@ -468,19 +495,19 @@ export function installInputSourceTracking() {
  * hardcoding letters. Both come from the one button an action is bound to.
  */
 export function getKeyForAction(action: Action): string {
-  if (activeInputSource === InputSource.GAMEPAD) {
-    const button = buttonForAction(action);
-    if (button) return BUTTON_LABELS[button];
-  }
-  const code = getKeyCodeForAction(action);
-  if (!code) return '?';
-  return KEY_CODE_LABELS[code] ?? code.replace('Key', '');
+	if (activeInputSource === InputSource.GAMEPAD) {
+		const button = buttonForAction(action);
+		if (button) return BUTTON_LABELS[button];
+	}
+	const code = getKeyCodeForAction(action);
+	if (!code) return '?';
+	return KEY_CODE_LABELS[code] ?? code.replace('Key', '');
 }
 
 /** Codes whose name isn't the character on the key. Letter codes just drop their `Key` prefix. */
 const KEY_CODE_LABELS: Record<string, string> = {
-  Minus: '-',
-  Equal: '+',
+	Minus: '-',
+	Equal: '+',
 };
 
 /**
@@ -491,10 +518,10 @@ const KEY_CODE_LABELS: Record<string, string> = {
  * anything the game reacts to. Returns null when the action has no bound key.
  */
 export function getKeyCodeForAction(action: Action): string | null {
-  const preferred = KEYBOARD_HINT_KEYS[action];
-  if (preferred) return preferred;
-  const button = buttonForAction(action);
-  return button ? keyCodeForControl(button) : null;
+	const preferred = KEYBOARD_HINT_KEYS[action];
+	if (preferred) return preferred;
+	const button = buttonForAction(action);
+	return button ? keyCodeForControl(button) : null;
 }
 
 /**
@@ -506,188 +533,193 @@ export function getKeyCodeForAction(action: Action): string | null {
  * `isFrameInputLive`) are ignored until released.
  */
 export class KeyboardFrameSource {
-  private held = new Set<string>();
-  private tapped = new Set<string>();
-  private suppressed = new Set<string>();
+	private held = new Set<string>();
+	private tapped = new Set<string>();
+	private suppressed = new Set<string>();
 
-  constructor() {
-    window.addEventListener('keydown', (e) => this.keyDown(e));
-    window.addEventListener('keyup', (e) => this.keyUp(e));
-    onFrameInputLiveChange(() => {
-      for (const code of this.held) this.suppressed.add(code);
-      this.tapped.clear();
-    });
-  }
+	constructor() {
+		window.addEventListener('keydown', (e) => this.keyDown(e));
+		window.addEventListener('keyup', (e) => this.keyUp(e));
+		onFrameInputLiveChange(() => {
+			for (const code of this.held) this.suppressed.add(code);
+			this.tapped.clear();
+		});
+	}
 
-  /** This loop iteration's frame. */
-  sample(): ControllerFrame {
-    const codes = new Set([...this.held, ...this.tapped]);
-    for (const code of this.suppressed) codes.delete(code);
-    this.tapped.clear();
-    return keyboardFrame(codes);
-  }
+	/** This loop iteration's frame. */
+	sample(): ControllerFrame {
+		const codes = new Set([...this.held, ...this.tapped]);
+		for (const code of this.suppressed) codes.delete(code);
+		this.tapped.clear();
+		return keyboardFrame(codes);
+	}
 
-  private keyDown(e: KeyboardEvent) {
-    if (isGamepadEvent(e) || !KEYBOARD_TO_CONTROL[e.code]) return;
-    this.held.add(e.code);
-    if (!frameInputLive) {
-      this.suppressed.add(e.code);
-      return;
-    }
-    e.preventDefault();
-    this.tapped.add(e.code);
-  }
+	private keyDown(e: KeyboardEvent) {
+		if (isGamepadEvent(e) || !KEYBOARD_TO_CONTROL[e.code]) return;
+		this.held.add(e.code);
+		if (!frameInputLive) {
+			this.suppressed.add(e.code);
+			return;
+		}
+		e.preventDefault();
+		this.tapped.add(e.code);
+	}
 
-  private keyUp(e: KeyboardEvent) {
-    if (isGamepadEvent(e)) return;
-    this.held.delete(e.code);
-    this.suppressed.delete(e.code);
-  }
+	private keyUp(e: KeyboardEvent) {
+		if (isGamepadEvent(e)) return;
+		this.held.delete(e.code);
+		this.suppressed.delete(e.code);
+	}
 }
 
 export class Input {
-  private activeActions = new Set<Action>();
-  private justPressedActions = new Set<Action>();
-  /** Controls in the last frame, after suppression. */
-  private heldControls = new Set<Control>();
-  /** Controls held when the mode last changed; ignored until released, then usable again. */
-  private suppressedControls = new Set<Control>();
-  private mode: InputMode = InputMode.GAMEPLAY;
-  /** Which mode "back to gameplay" means right now — GAMEPLAY, or MOUNTED while on a gun. */
-  private gameplayMode: InputMode.GAMEPLAY | InputMode.MOUNTED = InputMode.GAMEPLAY;
-  /**
-   * Monotonic count of control presses. Callers that want to know "has the player
-   * done anything lately?" snapshot this and compare — a counter avoids needing a
-   * clock here, and can't drift the way a stored timestamp would across pauses.
-   */
-  private activityCounter = 0;
+	private activeActions = new Set<Action>();
+	private justPressedActions = new Set<Action>();
+	/** Controls in the last frame, after suppression. */
+	private heldControls = new Set<Control>();
+	/** Controls held when the mode last changed; ignored until released, then usable again. */
+	private suppressedControls = new Set<Control>();
+	private mode: InputMode = InputMode.GAMEPLAY;
+	/** Which mode "back to gameplay" means right now — GAMEPLAY, or MOUNTED while on a gun. */
+	private gameplayMode: InputMode.GAMEPLAY | InputMode.MOUNTED =
+		InputMode.GAMEPLAY;
+	/**
+	 * Monotonic count of control presses. Callers that want to know "has the player
+	 * done anything lately?" snapshot this and compare — a counter avoids needing a
+	 * clock here, and can't drift the way a stored timestamp would across pauses.
+	 */
+	private activityCounter = 0;
 
-  /**
-   * Applies this loop iteration's frame. Call once, before anything reads input.
-   *
-   * An action is just pressed when a newly held control maps to it and it wasn't already held
-   * through another control (L then ZL is one SLOT_LEFT press).
-   */
-  setFrame(frame: ControllerFrame) {
-    const raw = controlsOfFrame(frame);
-    for (const control of this.suppressedControls) {
-      if (!raw.has(control)) this.suppressedControls.delete(control);
-    }
-    const now = new Set<Control>();
-    for (const control of raw) if (!this.suppressedControls.has(control)) now.add(control);
+	/**
+	 * Applies this loop iteration's frame. Call once, before anything reads input.
+	 *
+	 * An action is just pressed when a newly held control maps to it and it wasn't already held
+	 * through another control (L then ZL is one SLOT_LEFT press).
+	 */
+	setFrame(frame: ControllerFrame) {
+		const raw = controlsOfFrame(frame);
+		for (const control of this.suppressedControls) {
+			if (!raw.has(control)) this.suppressedControls.delete(control);
+		}
+		const now = new Set<Control>();
+		for (const control of raw)
+			if (!this.suppressedControls.has(control)) now.add(control);
 
-    const map = CONTROL_MAPS_BY_MODE[this.mode];
-    const wasActive = this.activeActions;
-    this.activeActions = new Set();
-    this.justPressedActions = new Set();
-    for (const control of now) {
-      const action = map[control];
-      if (action) this.activeActions.add(action);
-    }
-    for (const control of now) {
-      if (this.heldControls.has(control)) continue;
-      const action = map[control];
-      if (!action) continue;
-      this.activityCounter++;
-      if (!wasActive.has(action)) this.justPressedActions.add(action);
-      if (debugRuntime.overlayEnabled) {
-        console.log(`[DEBUG] press: ${control} → action:${action}  (mode:${this.mode})`);
-      }
-    }
-    this.heldControls = now;
-  }
+		const map = CONTROL_MAPS_BY_MODE[this.mode];
+		const wasActive = this.activeActions;
+		this.activeActions = new Set();
+		this.justPressedActions = new Set();
+		for (const control of now) {
+			const action = map[control];
+			if (action) this.activeActions.add(action);
+		}
+		for (const control of now) {
+			if (this.heldControls.has(control)) continue;
+			const action = map[control];
+			if (!action) continue;
+			this.activityCounter++;
+			if (!wasActive.has(action)) this.justPressedActions.add(action);
+			if (debugRuntime.overlayEnabled) {
+				console.log(
+					`[DEBUG] press: ${control} → action:${action}  (mode:${this.mode})`,
+				);
+			}
+		}
+		this.heldControls = now;
+	}
 
-  /**
-   * Switches the active control map, dropping any held/pending input from the old mode. A control
-   * still held across the switch stays inert until it is released, so the press that opened a menu
-   * can't also act inside it.
-   *
-   * `GAMEPLAY` means "back to live play", so it lands in whichever gameplay mode is current —
-   * MOUNTED while the player is on a gun. That is what lets every menu, pause and dialog that
-   * closes with `setMode(GAMEPLAY)` return a mounted player to the gun without knowing guns exist.
-   */
-  setMode(mode: InputMode) {
-    this.mode = mode === InputMode.GAMEPLAY ? this.gameplayMode : mode;
-    this.suppressHeld();
-  }
+	/**
+	 * Switches the active control map, dropping any held/pending input from the old mode. A control
+	 * still held across the switch stays inert until it is released, so the press that opened a menu
+	 * can't also act inside it.
+	 *
+	 * `GAMEPLAY` means "back to live play", so it lands in whichever gameplay mode is current —
+	 * MOUNTED while the player is on a gun. That is what lets every menu, pause and dialog that
+	 * closes with `setMode(GAMEPLAY)` return a mounted player to the gun without knowing guns exist.
+	 */
+	setMode(mode: InputMode) {
+		this.mode = mode === InputMode.GAMEPLAY ? this.gameplayMode : mode;
+		this.suppressHeld();
+	}
 
-  /** Drops held/pending input; every control held now stays inert until it is released. */
-  suppressHeld() {
-    this.activeActions.clear();
-    this.justPressedActions.clear();
-    for (const control of this.heldControls) this.suppressedControls.add(control);
-    this.heldControls.clear();
-  }
+	/** Drops held/pending input; every control held now stays inert until it is released. */
+	suppressHeld() {
+		this.activeActions.clear();
+		this.justPressedActions.clear();
+		for (const control of this.heldControls)
+			this.suppressedControls.add(control);
+		this.heldControls.clear();
+	}
 
-  /**
-   * Sets what live gameplay is — mounting a gun switches it to MOUNTED, dismounting back. Takes
-   * effect at once if live play is what's on now; otherwise when the open menu closes.
-   */
-  setGameplayMode(mode: InputMode.GAMEPLAY | InputMode.MOUNTED) {
-    this.gameplayMode = mode;
-    if (this.isGameplayMode()) this.setMode(mode);
-  }
+	/**
+	 * Sets what live gameplay is — mounting a gun switches it to MOUNTED, dismounting back. Takes
+	 * effect at once if live play is what's on now; otherwise when the open menu closes.
+	 */
+	setGameplayMode(mode: InputMode.GAMEPLAY | InputMode.MOUNTED) {
+		this.gameplayMode = mode;
+		if (this.isGameplayMode()) this.setMode(mode);
+	}
 
-  /** True in either live-gameplay mode (on foot, or mounted). */
-  isGameplayMode(): boolean {
-    return this.mode === InputMode.GAMEPLAY || this.mode === InputMode.MOUNTED;
-  }
+	/** True in either live-gameplay mode (on foot, or mounted). */
+	isGameplayMode(): boolean {
+		return this.mode === InputMode.GAMEPLAY || this.mode === InputMode.MOUNTED;
+	}
 
-  getMode(): InputMode {
-    return this.mode;
-  }
+	getMode(): InputMode {
+		return this.mode;
+	}
 
-  /** True while the control is held — use for continuous actions like movement. */
-  isActive(action: Action): boolean {
-    return this.activeActions.has(action);
-  }
+	/** True while the control is held — use for continuous actions like movement. */
+	isActive(action: Action): boolean {
+		return this.activeActions.has(action);
+	}
 
-  /** True only on the frame the control went down — use for one-shot actions like menus. */
-  justPressed(action: Action): boolean {
-    return this.justPressedActions.has(action);
-  }
+	/** True only on the frame the control went down — use for one-shot actions like menus. */
+	justPressed(action: Action): boolean {
+		return this.justPressedActions.has(action);
+	}
 
-  /**
-   * Snapshot of the press count. Compare successive reads to detect that the player
-   * pressed something since the last check — see also `isAnyActionHeld`, since holding
-   * a control is one press and would otherwise read as going idle.
-   */
-  getActivityCounter(): number {
-    return this.activityCounter;
-  }
+	/**
+	 * Snapshot of the press count. Compare successive reads to detect that the player
+	 * pressed something since the last check — see also `isAnyActionHeld`, since holding
+	 * a control is one press and would otherwise read as going idle.
+	 */
+	getActivityCounter(): number {
+		return this.activityCounter;
+	}
 
-  /** True while any mapped control is held down. */
-  isAnyActionHeld(): boolean {
-    return this.activeActions.size > 0;
-  }
+	/** True while any mapped control is held down. */
+	isAnyActionHeld(): boolean {
+		return this.activeActions.size > 0;
+	}
 
-  /**
-   * Swallows this frame's presses. Called at the end of every game-loop iteration, and by a
-   * surface that has consumed a press and must stop it acting twice.
-   */
-  clearJustPressed() {
-    this.justPressedActions.clear();
-  }
+	/**
+	 * Swallows this frame's presses. Called at the end of every game-loop iteration, and by a
+	 * surface that has consumed a press and must stop it acting twice.
+	 */
+	clearJustPressed() {
+		this.justPressedActions.clear();
+	}
 
-  /** Held aim directions (mounted only) as an unnormalized vector, like `getMovementVector`. */
-  getAimVector(): { x: number; y: number } {
-    let x = 0;
-    let y = 0;
-    if (this.isActive(Action.AIM_LEFT)) x -= 1;
-    if (this.isActive(Action.AIM_RIGHT)) x += 1;
-    if (this.isActive(Action.AIM_UP)) y -= 1;
-    if (this.isActive(Action.AIM_DOWN)) y += 1;
-    return { x, y };
-  }
+	/** Held aim directions (mounted only) as an unnormalized vector, like `getMovementVector`. */
+	getAimVector(): { x: number; y: number } {
+		let x = 0;
+		let y = 0;
+		if (this.isActive(Action.AIM_LEFT)) x -= 1;
+		if (this.isActive(Action.AIM_RIGHT)) x += 1;
+		if (this.isActive(Action.AIM_UP)) y -= 1;
+		if (this.isActive(Action.AIM_DOWN)) y += 1;
+		return { x, y };
+	}
 
-  /** Held directions as an unnormalized vector; diagonals have both axes set. */
-  getMovementVector(): { x: number; y: number } {
-    let x = 0;
-    let y = 0;
-    if (this.isActive(Action.LEFT)) x -= 1;
-    if (this.isActive(Action.RIGHT)) x += 1;
-    if (this.isActive(Action.UP)) y -= 1;
-    if (this.isActive(Action.DOWN)) y += 1;
-    return { x, y };
-  }
+	/** Held directions as an unnormalized vector; diagonals have both axes set. */
+	getMovementVector(): { x: number; y: number } {
+		let x = 0;
+		let y = 0;
+		if (this.isActive(Action.LEFT)) x -= 1;
+		if (this.isActive(Action.RIGHT)) x += 1;
+		if (this.isActive(Action.UP)) y -= 1;
+		if (this.isActive(Action.DOWN)) y += 1;
+		return { x, y };
+	}
 }

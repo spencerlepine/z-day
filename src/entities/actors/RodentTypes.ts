@@ -19,17 +19,17 @@
  * sprite is clobbered.
  */
 import {
-  DEFAULT_FLEE_SEARCH,
-  DEFAULT_PATHING,
-  type FleeConfig,
-  type GaitConfig,
-  type Range,
-  type WanderConfig,
+	DEFAULT_FLEE_SEARCH,
+	DEFAULT_PATHING,
+	type FleeConfig,
+	type GaitConfig,
+	type Range,
+	type WanderConfig,
 } from './AiConfig';
 
 export enum RodentType {
-  RAT = 'rat',
-  MOUSE = 'mouse',
+	RAT = 'rat',
+	MOUSE = 'mouse',
 }
 
 /**
@@ -37,14 +37,14 @@ export enum RodentType {
  * rodent, which the sound helpers treat as "this type is silent" rather than as an error.
  */
 export interface RodentSounds {
-  /** The occasional idle "peep". */
-  peepSound: string | null;
-  /** Footsteps while moving. */
-  walkSound: string | null;
-  /** One-shot when the rodent startles and bolts. */
-  scurrySound: string | null;
-  /** [min, max] seconds between idle peeps — re-rolled after each one so a nest doesn't chorus. */
-  peepIntervalRange: Range;
+	/** The occasional idle "peep". */
+	peepSound: string | null;
+	/** Footsteps while moving. */
+	walkSound: string | null;
+	/** One-shot when the rodent startles and bolts. */
+	scurrySound: string | null;
+	/** [min, max] seconds between idle peeps — re-rolled after each one so a nest doesn't chorus. */
+	peepIntervalRange: Range;
 }
 
 /**
@@ -52,27 +52,27 @@ export interface RodentSounds {
  * the name says `Px`; `speed` is tiles per second.
  */
 export interface RodentStats {
-  /** Tiles/second while wandering. Scurrying multiplies this by `flee.speedFactor`. */
-  speed: number;
-  /**
-   * How the run sheet was authored — the frames are played in proportion to actual ground
-   * speed, so a wander doesn't skate and a scurry doesn't moonwalk. `speed` is the wander
-   * `speed`, so an ordinary wander plays at the authored rate. See `GaitConfig`.
-   */
-  run: GaitConfig;
-  /** Tiles from the player at which the rodent bolts. Its whole "perception". */
-  startleRadius: number;
-  hitboxW: number;
-  hitboxH: number;
-  hitboxOffsetX: number;
-  hitboxOffsetY: number;
+	/** Tiles/second while wandering. Scurrying multiplies this by `flee.speedFactor`. */
+	speed: number;
+	/**
+	 * How the run sheet was authored — the frames are played in proportion to actual ground
+	 * speed, so a wander doesn't skate and a scurry doesn't moonwalk. `speed` is the wander
+	 * `speed`, so an ordinary wander plays at the authored rate. See `GaitConfig`.
+	 */
+	run: GaitConfig;
+	/** Tiles from the player at which the rodent bolts. Its whole "perception". */
+	startleRadius: number;
+	hitboxW: number;
+	hitboxH: number;
+	hitboxOffsetX: number;
+	hitboxOffsetY: number;
 }
 
 export interface RodentTypeDef {
-  /** Folder holding the per-animation JSON + strip PNGs. */
-  sprite: string;
-  sounds: RodentSounds;
-  stats: RodentStats;
+	/** Folder holding the per-animation JSON + strip PNGs. */
+	sprite: string;
+	sounds: RodentSounds;
+	stats: RodentStats;
 }
 
 /**
@@ -80,53 +80,53 @@ export interface RodentTypeDef {
  * footsteps — the scurry on startling is enough, and a patter per step would be busy.
  */
 const RODENT_SOUNDS: RodentSounds = {
-  peepSound: '/sfx/voice/rat/squeak.ogg',
-  walkSound: null,
-  scurrySound: '/sfx/voice/rat/scurry.ogg',
-  peepIntervalRange: [5, 14],
+	peepSound: '/sfx/voice/rat/squeak.ogg',
+	walkSound: null,
+	scurrySound: '/sfx/voice/rat/scurry.ogg',
+	peepIntervalRange: [5, 14],
 };
 
 /** Seconds per run frame at the authored speed — the global 10fps the rodent strips were laid out at. */
 const RODENT_RUN_FRAME_DURATION = 0.1;
 
 export const RODENT_TYPES: Record<RodentType, RodentTypeDef> = {
-  [RodentType.RAT]: {
-    sprite: '/sprites/characters/rodent/rat/',
-    sounds: RODENT_SOUNDS,
-    stats: {
-      speed: 2.0,
-      run: { speed: 2.0, frameDuration: RODENT_RUN_FRAME_DURATION },
-      startleRadius: 2.5,
-      // 10×10 art whose body sits low in the frame, so the offsets centre
-      // the box horizontally and park it under the rodent — the same relationship the dog and
-      // enemy sheets use. The box hugs the visible body rather than the frame: a rodent is
-      // the smallest thing in the game on purpose, and it only ever collides with walls.
-      hitboxW: 8,
-      hitboxH: 5,
-      hitboxOffsetX: 1,
-      hitboxOffsetY: 5,
-    },
-  },
-  // The mouse is the twitchier of the two: smaller box, quicker, spooks from farther off.
-  [RodentType.MOUSE]: {
-    sprite: '/sprites/characters/rodent/mouse/',
-    sounds: RODENT_SOUNDS,
-    stats: {
-      speed: 2.4,
-      run: { speed: 2.4, frameDuration: RODENT_RUN_FRAME_DURATION },
-      startleRadius: 3.5,
-      hitboxW: 6,
-      hitboxH: 4,
-      hitboxOffsetX: 2,
-      hitboxOffsetY: 6,
-    },
-  },
+	[RodentType.RAT]: {
+		sprite: '/sprites/characters/rodent/rat/',
+		sounds: RODENT_SOUNDS,
+		stats: {
+			speed: 2.0,
+			run: { speed: 2.0, frameDuration: RODENT_RUN_FRAME_DURATION },
+			startleRadius: 2.5,
+			// 10×10 art whose body sits low in the frame, so the offsets centre
+			// the box horizontally and park it under the rodent — the same relationship the dog and
+			// enemy sheets use. The box hugs the visible body rather than the frame: a rodent is
+			// the smallest thing in the game on purpose, and it only ever collides with walls.
+			hitboxW: 8,
+			hitboxH: 5,
+			hitboxOffsetX: 1,
+			hitboxOffsetY: 5,
+		},
+	},
+	// The mouse is the twitchier of the two: smaller box, quicker, spooks from farther off.
+	[RodentType.MOUSE]: {
+		sprite: '/sprites/characters/rodent/mouse/',
+		sounds: RODENT_SOUNDS,
+		stats: {
+			speed: 2.4,
+			run: { speed: 2.4, frameDuration: RODENT_RUN_FRAME_DURATION },
+			startleRadius: 3.5,
+			hitboxW: 6,
+			hitboxH: 4,
+			hitboxOffsetX: 2,
+			hitboxOffsetY: 6,
+		},
+	},
 };
 
 /** Probability distribution used to pick a type for each spawned rodent. */
 export const RODENT_SPAWN_WEIGHTS: { type: RodentType; weight: number }[] = [
-  { type: RodentType.RAT, weight: 0.5 },
-  { type: RodentType.MOUSE, weight: 0.5 },
+	{ type: RodentType.RAT, weight: 0.5 },
+	{ type: RodentType.MOUSE, weight: 0.5 },
 ];
 
 /**
@@ -134,42 +134,42 @@ export const RODENT_SPAWN_WEIGHTS: { type: RodentType; weight: number }[] = [
  * numbers live in each RodentTypeDef's `stats` block above.
  */
 export const RODENT_AI_CONFIG = {
-  /** Rodents never spawn within this many tiles of the player, in either axis. */
-  spawnSafetyRadius: 4,
-  /**
-   * Escape-route search gating — see `PathingConfig`. A rodent only ever paths while scurrying,
-   * so the stall window here is unused; the scurry's own `flee.stuckTimeout` applies instead.
-   */
-  pathing: DEFAULT_PATHING,
-  /**
-   * Aimless movement between freezes — see `WanderConfig`. Twitchy: short quick legs with a
-   * wide pause range, and a fair chance of two legs back to back.
-   */
-  wander: {
-    legTiles: [0.5, 3.5],
-    pause: [0.4, 2.5],
-    speedFactor: [0.8, 1.2],
-    skipPauseChance: 0.25,
-    personalityWeight: 0.5,
-    arrivalTolerance: 1,
-    blockedFraction: 0.5,
-    targetAttempts: 6,
-  } as WanderConfig,
-  /**
-   * SCURRY is the rodent's flee — see `FleeConfig`. Twice its wander speed and a short burst:
-   * a rodent bolts and is gone, it doesn't run laps.
-   */
-  flee: {
-    totalDuration: 2.5,
-    speedFactor: 2.0,
-    jitterInterval: 0.2,
-    jitterMaxAngle: 0.35,
-    stuckTimeout: 0.3,
-    stuckMinTravel: 1,
-    search: DEFAULT_FLEE_SEARCH,
-  } as FleeConfig,
-  /** Seconds between footstep sounds while a rodent is moving. */
-  walkSoundInterval: 0.6,
+	/** Rodents never spawn within this many tiles of the player, in either axis. */
+	spawnSafetyRadius: 4,
+	/**
+	 * Escape-route search gating — see `PathingConfig`. A rodent only ever paths while scurrying,
+	 * so the stall window here is unused; the scurry's own `flee.stuckTimeout` applies instead.
+	 */
+	pathing: DEFAULT_PATHING,
+	/**
+	 * Aimless movement between freezes — see `WanderConfig`. Twitchy: short quick legs with a
+	 * wide pause range, and a fair chance of two legs back to back.
+	 */
+	wander: {
+		legTiles: [0.5, 3.5],
+		pause: [0.4, 2.5],
+		speedFactor: [0.8, 1.2],
+		skipPauseChance: 0.25,
+		personalityWeight: 0.5,
+		arrivalTolerance: 1,
+		blockedFraction: 0.5,
+		targetAttempts: 6,
+	} as WanderConfig,
+	/**
+	 * SCURRY is the rodent's flee — see `FleeConfig`. Twice its wander speed and a short burst:
+	 * a rodent bolts and is gone, it doesn't run laps.
+	 */
+	flee: {
+		totalDuration: 2.5,
+		speedFactor: 2.0,
+		jitterInterval: 0.2,
+		jitterMaxAngle: 0.35,
+		stuckTimeout: 0.3,
+		stuckMinTravel: 1,
+		search: DEFAULT_FLEE_SEARCH,
+	} as FleeConfig,
+	/** Seconds between footstep sounds while a rodent is moving. */
+	walkSoundInterval: 0.6,
 };
 
 /** Odds a map gets rodents at all, and how many it gets if it does. */

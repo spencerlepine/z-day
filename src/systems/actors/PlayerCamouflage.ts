@@ -31,13 +31,18 @@ let breakTimer = 0;
 
 /** The set of types the currently worn armor hides from, rebuilt only when armor changes. */
 function getHiddenFromSet(): ReadonlySet<EnemyType> {
-  const armorId = gameStore.getState().equippedArmor;
-  if (armorId === cachedArmorId) return cachedHiddenFrom;
+	const armorId = gameStore.getState().equippedArmor;
+	if (armorId === cachedArmorId) return cachedHiddenFrom;
 
-  cachedArmorId = armorId;
-  const types = armorId ? ITEM_REGISTRY[armorId]?.metadata?._camouflageFrom : null;
-  cachedHiddenFrom = Array.isArray(types) && types.length > 0 ? new Set<EnemyType>(types) : NO_CAMOUFLAGE;
-  return cachedHiddenFrom;
+	cachedArmorId = armorId;
+	const types = armorId
+		? ITEM_REGISTRY[armorId]?.metadata?._camouflageFrom
+		: null;
+	cachedHiddenFrom =
+		Array.isArray(types) && types.length > 0
+			? new Set<EnemyType>(types)
+			: NO_CAMOUFLAGE;
+	return cachedHiddenFrom;
 }
 
 /**
@@ -46,24 +51,24 @@ function getHiddenFromSet(): ReadonlySet<EnemyType> {
  * an enemy already engaged for other reasons is handled by its own state machine.
  */
 export function isHiddenFrom(enemyType: EnemyType): boolean {
-  if (breakTimer > 0) return false;
-  const hidden = getHiddenFromSet();
-  return hidden !== NO_CAMOUFLAGE && hidden.has(enemyType);
+	if (breakTimer > 0) return false;
+	const hidden = getHiddenFromSet();
+	return hidden !== NO_CAMOUFLAGE && hidden.has(enemyType);
 }
 
 /** Called when the player attacks: suppresses camouflage for `CAMOUFLAGE_BREAK_DURATION`. */
 export function breakCamouflage() {
-  breakTimer = CAMOUFLAGE_BREAK_DURATION;
+	breakTimer = CAMOUFLAGE_BREAK_DURATION;
 }
 
 /** Ticks the break countdown. Called once per frame, not once per enemy. */
 export function updateCamouflage(dt: number) {
-  if (breakTimer > 0) breakTimer = Math.max(0, breakTimer - dt);
+	if (breakTimer > 0) breakTimer = Math.max(0, breakTimer - dt);
 }
 
 /** Clears transient camouflage state — used on new game / save load. */
 export function resetCamouflage() {
-  breakTimer = 0;
-  cachedArmorId = undefined;
-  cachedHiddenFrom = NO_CAMOUFLAGE;
+	breakTimer = 0;
+	cachedArmorId = undefined;
+	cachedHiddenFrom = NO_CAMOUFLAGE;
 }

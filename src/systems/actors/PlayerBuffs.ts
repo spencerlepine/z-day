@@ -20,8 +20,20 @@
  */
 import { debuffContractCategory } from '../../contract/Categories';
 import { ContractEventType, emit } from '../../contract/Events';
-import { BuffType, playerBuffs, updateEntityBuffs, type BuffApplication } from '../../entities/traits/Buffs';
-import { applyDebuff, DEBUFF_DEFS, DebuffType, playerDebuffs, type DebuffApplication, type DebuffTick } from '../../entities/traits/Debuffs';
+import {
+	BuffType,
+	playerBuffs,
+	updateEntityBuffs,
+	type BuffApplication,
+} from '../../entities/traits/Buffs';
+import {
+	applyDebuff,
+	DEBUFF_DEFS,
+	DebuffType,
+	playerDebuffs,
+	type DebuffApplication,
+	type DebuffTick,
+} from '../../entities/traits/Debuffs';
 import { player } from '../../entities/actors/Player';
 import { gameStore } from '../../state/gameStore';
 import { showHealPopup } from '../../ui/components/Popups';
@@ -38,23 +50,31 @@ let persistedDebuffRevision = -1;
 let reportedDebuffs = new Set<DebuffType>();
 
 function reportDebuffChanges() {
-  const now = new Set(playerDebuffs.active.map((d) => d.type));
-  for (const type of now) {
-    if (!reportedDebuffs.has(type)) emit(ContractEventType.DEBUFF_ADDED, { debuff: debuffContractCategory(type), debuff_type: type });
-  }
-  for (const type of reportedDebuffs) {
-    if (!now.has(type)) emit(ContractEventType.DEBUFF_REMOVED, { debuff: debuffContractCategory(type), debuff_type: type });
-  }
-  reportedDebuffs = now;
+	const now = new Set(playerDebuffs.active.map((d) => d.type));
+	for (const type of now) {
+		if (!reportedDebuffs.has(type))
+			emit(ContractEventType.DEBUFF_ADDED, {
+				debuff: debuffContractCategory(type),
+				debuff_type: type,
+			});
+	}
+	for (const type of reportedDebuffs) {
+		if (!now.has(type))
+			emit(ContractEventType.DEBUFF_REMOVED, {
+				debuff: debuffContractCategory(type),
+				debuff_type: type,
+			});
+	}
+	reportedDebuffs = now;
 }
 
 /** Copies the live sets into the store and remembers that we did. */
 function persist() {
-  reportDebuffChanges();
-  persistedBuffRevision = playerBuffs.revision;
-  persistedDebuffRevision = playerDebuffs.revision;
-  gameStore.getState().setActiveBuffs(playerBuffs.snapshot());
-  gameStore.getState().setActiveDebuffs(playerDebuffs.snapshot());
+	reportDebuffChanges();
+	persistedBuffRevision = playerBuffs.revision;
+	persistedDebuffRevision = playerDebuffs.revision;
+	gameStore.getState().setActiveBuffs(playerBuffs.snapshot());
+	gameStore.getState().setActiveDebuffs(playerDebuffs.snapshot());
 }
 
 /**
@@ -67,14 +87,14 @@ function persist() {
  * simply starts with none. The write-back is what prunes those from the save.
  */
 export function hydratePlayerBuffs() {
-  const state = gameStore.getState();
-  playerBuffs.replaceAll(state.activeBuffs ?? []);
-  // The afflictions matter *more* here than the buffs do: the cure for one is an item you have to
-  // spend, so a reload must not be a free substitute. Resuming from the saved progress closes that.
-  playerDebuffs.replaceAll(state.activeDebuffs ?? []);
-  // A save resumed mid-affliction didn't just acquire it.
-  reportedDebuffs = new Set(playerDebuffs.active.map((d) => d.type));
-  persist();
+	const state = gameStore.getState();
+	playerBuffs.replaceAll(state.activeBuffs ?? []);
+	// The afflictions matter *more* here than the buffs do: the cure for one is an item you have to
+	// spend, so a reload must not be a free substitute. Resuming from the saved progress closes that.
+	playerDebuffs.replaceAll(state.activeDebuffs ?? []);
+	// A save resumed mid-affliction didn't just acquire it.
+	reportedDebuffs = new Set(playerDebuffs.active.map((d) => d.type));
+	persist();
 }
 
 /**
@@ -89,19 +109,22 @@ export function hydratePlayerBuffs() {
  * inventory to read how long is left on a boost must not spend the boost.
  */
 export function updatePlayerBuffs(dt: number): readonly DebuffTick[] {
-  // The shared tick, so the player's pool gets its buffed ceiling and costs by exactly the same
-  // path an enemy's does — the only thing added here is the save.
-  updateEntityBuffs(player, dt);
-  applyRegeneration(dt);
-  // Afflictions are ticked in the same call, so the two can't get out of step or be freed by one
-  // caller forgetting the other. The damage owed is handed back rather than applied: this module
-  // has no business knowing how the player takes damage, and `PlayerSystem` already does.
-  const ticks = playerDebuffs.update(dt);
+	// The shared tick, so the player's pool gets its buffed ceiling and costs by exactly the same
+	// path an enemy's does — the only thing added here is the save.
+	updateEntityBuffs(player, dt);
+	applyRegeneration(dt);
+	// Afflictions are ticked in the same call, so the two can't get out of step or be freed by one
+	// caller forgetting the other. The damage owed is handed back rather than applied: this module
+	// has no business knowing how the player takes damage, and `PlayerSystem` already does.
+	const ticks = playerDebuffs.update(dt);
 
-  if (playerBuffs.revision !== persistedBuffRevision || playerDebuffs.revision !== persistedDebuffRevision) {
-    persist();
-  }
-  return ticks;
+	if (
+		playerBuffs.revision !== persistedBuffRevision ||
+		playerDebuffs.revision !== persistedDebuffRevision
+	) {
+		persist();
+	}
+	return ticks;
 }
 
 /**
@@ -125,25 +148,28 @@ let regenCarry = 0;
  * Resolved through `BuffSet.healPerSecond`, so nothing here knows which buff type heals.
  */
 function applyRegeneration(dt: number) {
-  const rate = playerBuffs.healPerSecond;
-  // The common case, and the reason the carry can be left alone rather than decayed: with no drip
-  // running there is nothing to owe.
-  if (rate <= 0) return;
+	const rate = playerBuffs.healPerSecond;
+	// The common case, and the reason the carry can be left alone rather than decayed: with no drip
+	// running there is nothing to owe.
+	if (rate <= 0) return;
 
-  regenCarry += rate * dt;
-  const whole = Math.floor(regenCarry);
-  if (whole <= 0) return;
-  regenCarry -= whole;
+	regenCarry += rate * dt;
+	const whole = Math.floor(regenCarry);
+	if (whole <= 0) return;
+	regenCarry -= whole;
 
-  const before = gameStore.getState().health;
-  gameStore.getState().modifyHealth(whole);
-  const after = gameStore.getState().health;
-  // Silent at full health, matching the consume path's flat heal: an increment that healed nothing
-  // is not worth a number, but the buff keeps running in case damage arrives before it ends.
-  if (after > before) {
-    showHealPopup(after - before);
-    emit(ContractEventType.HEALED, { amount: after - before, source: BuffType.REGENERATION });
-  }
+	const before = gameStore.getState().health;
+	gameStore.getState().modifyHealth(whole);
+	const after = gameStore.getState().health;
+	// Silent at full health, matching the consume path's flat heal: an increment that healed nothing
+	// is not worth a number, but the buff keeps running in case damage arrives before it ends.
+	if (after > before) {
+		showHealPopup(after - before);
+		emit(ContractEventType.HEALED, {
+			amount: after - before,
+			source: BuffType.REGENERATION,
+		});
+	}
 }
 
 /**
@@ -160,10 +186,11 @@ function applyRegeneration(dt: number) {
  * write every second or so — the same coarse-interval trick the boss's auto-heal save uses.
  */
 export function refreshPlayerStarving() {
-  const def = DEBUFF_DEFS[DebuffType.STARVING];
-  if (playerDebuffs.remainingOf(DebuffType.STARVING) > def.durationSeconds / 2) return;
-  playerDebuffs.apply({ type: DebuffType.STARVING });
-  persist();
+	const def = DEBUFF_DEFS[DebuffType.STARVING];
+	if (playerDebuffs.remainingOf(DebuffType.STARVING) > def.durationSeconds / 2)
+		return;
+	playerDebuffs.apply({ type: DebuffType.STARVING });
+	persist();
 }
 
 /**
@@ -175,9 +202,9 @@ export function refreshPlayerStarving() {
  * wound some specific supply answers. So there is no `_curesStarving` to forget on a new food item.
  */
 export function stopPlayerStarving(): boolean {
-  if (!playerDebuffs.remove(DebuffType.STARVING)) return false;
-  persist();
-  return true;
+	if (!playerDebuffs.remove(DebuffType.STARVING)) return false;
+	persist();
+	return true;
 }
 
 /**
@@ -186,13 +213,13 @@ export function stopPlayerStarving(): boolean {
  * `_buff` metadata is read.
  */
 export function applyPlayerBuff(application: BuffApplication) {
-  playerBuffs.apply(application);
-  persist();
+	playerBuffs.apply(application);
+	persist();
 }
 
 /** Inflicts an affliction on the player (unless resisted) and saves it. */
 export function applyPlayerDebuff(application: DebuffApplication) {
-  if (applyDebuff(player, application)) persist();
+	if (applyDebuff(player, application)) persist();
 }
 
 /**
@@ -207,9 +234,9 @@ export function applyPlayerDebuff(application: DebuffApplication) {
  * revision change, because a bandage is exactly the moment a player might close the game.
  */
 export function stopPlayerBleeding(): boolean {
-  if (!playerDebuffs.remove(DebuffType.BLEED)) return false;
-  persist();
-  return true;
+	if (!playerDebuffs.remove(DebuffType.BLEED)) return false;
+	persist();
+	return true;
 }
 
 /**
@@ -218,8 +245,8 @@ export function stopPlayerBleeding(): boolean {
  * answers it; see `stopPlayerBleeding`.
  */
 export function resetPlayerBuffs() {
-  playerBuffs.clear();
-  playerDebuffs.clear();
-  regenCarry = 0;
-  persist();
+	playerBuffs.clear();
+	playerDebuffs.clear();
+	regenCarry = 0;
+	persist();
 }

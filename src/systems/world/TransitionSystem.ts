@@ -19,10 +19,10 @@ import type { StorySceneId } from '../../entities/world/StoryScenes';
 
 /** Details of the newly loaded map, shown on the transition card. */
 interface TransitionInfo {
-  name?: string;
-  difficulty?: Difficulty;
-  cutscene?: StorySceneId;
-  indoor?: boolean;
+	name?: string;
+	difficulty?: Difficulty;
+	cutscene?: StorySceneId;
+	indoor?: boolean;
 }
 
 /** Milliseconds for the fade-out and fade-in halves of a transition. */
@@ -52,134 +52,137 @@ const ease = (t: number) => t * t * (3 - 2 * t);
 
 /** The overlay's opacity moving from `from` to `to` over `total` ticks. */
 interface Fade {
-  from: number;
-  to: number;
-  elapsed: number;
-  total: number;
+	from: number;
+	to: number;
+	elapsed: number;
+	total: number;
 }
 
 export class TransitionSystem {
-  private overlay: HTMLDivElement;
-  private locationCard = new LocationCard(LABEL_FADE_MS);
-  private _transitioning = false;
-  private opacity = 0;
-  private fade: Fade | null = null;
-  /** Pending `wait`s, each with the ticks it still has to wait. */
-  private waits: { ticks: number; resolve: () => void }[] = [];
+	private overlay: HTMLDivElement;
+	private locationCard = new LocationCard(LABEL_FADE_MS);
+	private _transitioning = false;
+	private opacity = 0;
+	private fade: Fade | null = null;
+	/** Pending `wait`s, each with the ticks it still has to wait. */
+	private waits: { ticks: number; resolve: () => void }[] = [];
 
-  get transitioning(): boolean {
-    return this._transitioning;
-  }
+	get transitioning(): boolean {
+		return this._transitioning;
+	}
 
-  constructor() {
-    this.overlay = document.createElement('div');
-    this.overlay.id = 'transition-overlay';
-    this.overlay.style.cssText = `
+	constructor() {
+		this.overlay = document.createElement('div');
+		this.overlay.id = 'transition-overlay';
+		this.overlay.style.cssText = `
       position: fixed; inset: 0; background: var(--ui-bg-deep);
       opacity: 0; pointer-events: none; z-index: ${UILayer.SCENE_FADE};
     `;
-    (document.getElementById('game-container') || document.body).appendChild(this.overlay);
+		(document.getElementById('game-container') || document.body).appendChild(
+			this.overlay,
+		);
+	}
 
+	/**
+	 * Fades to black, swaps the map via the supplied callbacks, then fades back in and
+	 * shows the destination's name and danger level.
+	 *
+	 * `cleanup` tears down the old map's entities; `load` brings up the new one and
+	 * returns its display info. Input stays blocked (via `transitioning`) only until the
+	 * fade-in finishes — the location card then lingers un-awaited so it never holds up
+	 * player control.
+	 */
+	async transition(
+		destination: string,
+		cleanup: () => void,
+		load: (mapId: string) => Promise<TransitionInfo | undefined>,
+		beforeLabel?: (info: TransitionInfo | undefined) => Promise<void>,
+	): Promise<void> {
+		if (this._transitioning) return;
+		this._transitioning = true;
 
-  }
+		await this.fadeTo(1);
 
-  /**
-   * Fades to black, swaps the map via the supplied callbacks, then fades back in and
-   * shows the destination's name and danger level.
-   *
-   * `cleanup` tears down the old map's entities; `load` brings up the new one and
-   * returns its display info. Input stays blocked (via `transitioning`) only until the
-   * fade-in finishes — the location card then lingers un-awaited so it never holds up
-   * player control.
-   */
-  async transition(
-    destination: string,
-    cleanup: () => void,
-    load: (mapId: string) => Promise<TransitionInfo | undefined>,
-    beforeLabel?: (info: TransitionInfo | undefined) => Promise<void>,
-  ): Promise<void> {
-    if (this._transitioning) return;
-    this._transitioning = true;
+		// Swap the map while the screen is fully black, so no pop is visible.
+		cleanup();
+		const info = await load(destination);
 
-    await this.fadeTo(1);
+		// `load` only builds the display list — the renderer hasn't drawn it yet, and a
+		// newly loaded tileset's texture isn't uploaded to the GPU until the first frame
+		// that samples it. Yielding for a couple of frames while the overlay is still fully
+		// opaque means the first frame the player can see is already complete, instead of
+		// the new map's walls popping in a frame or two into the fade.
+		await this.wait(SETTLE_TICKS + ticksFor(SPAWN_HOLD_MS));
 
-    // Swap the map while the screen is fully black, so no pop is visible.
-    cleanup();
-    const info = await load(destination);
+		// The fade is above story UI, so lower it before opening the cutscene. Keep the transition
+		// gate released while the story is paging so the game loop can drive its input.
+		const fadeIn = this.fadeTo(0);
+		this._transitioning = false;
+		if (beforeLabel) await fadeIn;
+		if (beforeLabel) await beforeLabel(info);
 
-    // `load` only builds the display list — the renderer hasn't drawn it yet, and a
-    // newly loaded tileset's texture isn't uploaded to the GPU until the first frame
-    // that samples it. Yielding for a couple of frames while the overlay is still fully
-    // opaque means the first frame the player can see is already complete, instead of
-    // the new map's walls popping in a frame or two into the fade.
-    await this.wait(SETTLE_TICKS + ticksFor(SPAWN_HOLD_MS));
+		// Rooms entered through a door carry no card — only overworld maps announce themselves.
+		if (!info?.indoor)
+			this.locationCard.show(info?.name ?? destination, info?.difficulty);
 
-    // The fade is above story UI, so lower it before opening the cutscene. Keep the transition
-    // gate released while the story is paging so the game loop can drive its input.
-    const fadeIn = this.fadeTo(0);
-    this._transitioning = false;
-    if (beforeLabel) await fadeIn;
-    if (beforeLabel) await beforeLabel(info);
+		await (beforeLabel ? this.fadeTo(0) : fadeIn);
 
-    // Rooms entered through a door carry no card — only overworld maps announce themselves.
-    if (!info?.indoor) this.locationCard.show(info?.name ?? destination, info?.difficulty);
+		// The card lingers over live gameplay, then fades out. Deliberately un-awaited so
+		// it does not hold up player control.
+		void this.wait(ticksFor(LABEL_LINGER_MS)).then(() => {
+			this.locationCard.hide();
+		});
+	}
 
-    await (beforeLabel ? this.fadeTo(0) : fadeIn);
+	/**
+	 * Fades to black, runs `atBlack` while the screen is covered, holds `holdMs`, and fades back
+	 * in — a transition with no map swap and no card. Input is released as the fade-in starts, the
+	 * same as `transition`.
+	 */
+	async fadeThrough(atBlack: () => void, holdMs: number): Promise<void> {
+		if (this._transitioning) return;
+		this._transitioning = true;
 
-    // The card lingers over live gameplay, then fades out. Deliberately un-awaited so
-    // it does not hold up player control.
-    void this.wait(ticksFor(LABEL_LINGER_MS)).then(() => {
-      this.locationCard.hide();
-    });
-  }
+		await this.fadeTo(1);
+		atBlack();
+		await this.wait(ticksFor(holdMs));
 
-  /**
-   * Fades to black, runs `atBlack` while the screen is covered, holds `holdMs`, and fades back
-   * in — a transition with no map swap and no card. Input is released as the fade-in starts, the
-   * same as `transition`.
-   */
-  async fadeThrough(atBlack: () => void, holdMs: number): Promise<void> {
-    if (this._transitioning) return;
-    this._transitioning = true;
+		const fadeIn = this.fadeTo(0);
+		this._transitioning = false;
+		await fadeIn;
+	}
 
-    await this.fadeTo(1);
-    atBlack();
-    await this.wait(ticksFor(holdMs));
+	/** One tick: steps the overlay's fade and counts down every pending wait. */
+	update(): void {
+		if (this.fade) {
+			const f = this.fade;
+			f.elapsed++;
+			this.setOpacity(
+				f.from + (f.to - f.from) * ease(Math.min(1, f.elapsed / f.total)),
+			);
+			if (f.elapsed >= f.total) this.fade = null;
+		}
+		if (this.waits.length === 0) return;
+		const due = this.waits.filter((w) => --w.ticks <= 0);
+		if (due.length === 0) return;
+		this.waits = this.waits.filter((w) => w.ticks > 0);
+		for (const w of due) w.resolve();
+	}
 
-    const fadeIn = this.fadeTo(0);
-    this._transitioning = false;
-    await fadeIn;
-  }
+	/** Starts fading the overlay to `opacity`; resolves once the fade's `FADE_MS` has passed. */
+	private fadeTo(opacity: number): Promise<void> {
+		const total = ticksFor(FADE_MS);
+		this.fade = { from: this.opacity, to: opacity, elapsed: 0, total };
+		return this.wait(total);
+	}
 
-  /** One tick: steps the overlay's fade and counts down every pending wait. */
-  update(): void {
-    if (this.fade) {
-      const f = this.fade;
-      f.elapsed++;
-      this.setOpacity(f.from + (f.to - f.from) * ease(Math.min(1, f.elapsed / f.total)));
-      if (f.elapsed >= f.total) this.fade = null;
-    }
-    if (this.waits.length === 0) return;
-    const due = this.waits.filter((w) => --w.ticks <= 0);
-    if (due.length === 0) return;
-    this.waits = this.waits.filter((w) => w.ticks > 0);
-    for (const w of due) w.resolve();
-  }
+	private setOpacity(opacity: number) {
+		this.opacity = opacity;
+		this.overlay.style.opacity = String(opacity);
+	}
 
-  /** Starts fading the overlay to `opacity`; resolves once the fade's `FADE_MS` has passed. */
-  private fadeTo(opacity: number): Promise<void> {
-    const total = ticksFor(FADE_MS);
-    this.fade = { from: this.opacity, to: opacity, elapsed: 0, total };
-    return this.wait(total);
-  }
-
-  private setOpacity(opacity: number) {
-    this.opacity = opacity;
-    this.overlay.style.opacity = String(opacity);
-  }
-
-  /** Resolves after `ticks` more calls to `update`. */
-  private wait(ticks: number): Promise<void> {
-    return new Promise((resolve) => this.waits.push({ ticks, resolve }));
-  }
+	/** Resolves after `ticks` more calls to `update`. */
+	private wait(ticks: number): Promise<void> {
+		return new Promise((resolve) => this.waits.push({ ticks, resolve }));
+	}
 }

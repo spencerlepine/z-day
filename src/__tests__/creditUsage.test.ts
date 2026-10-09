@@ -7,25 +7,39 @@ const ASSETS_DIR = join(REPO_ROOT, 'src', 'assets');
 const CREDIT_FILE_RE = /(^|\/)\d{3}_CREDIT\.txt$/;
 
 function walk(dir: string, out: string[] = []): string[] {
-  for (const entry of readdirSync(dir)) {
-    const file = join(dir, entry);
-    if (statSync(file).isDirectory()) walk(file, out);
-    else out.push(file);
-  }
-  return out;
+	for (const entry of readdirSync(dir)) {
+		const file = join(dir, entry);
+		if (statSync(file).isDirectory()) walk(file, out);
+		else out.push(file);
+	}
+	return out;
 }
 
 describe('asset credits', () => {
-  it('includes every standardized credit record in Credits', () => {
-    const credits = readFileSync(join(REPO_ROOT, 'src', 'ui', 'screens', 'CreditsScreenUI.ts'), 'utf8');
-    const creditFiles = walk(ASSETS_DIR).filter((file) =>
-      CREDIT_FILE_RE.test(file.slice(ASSETS_DIR.length + 1).split(/[\\/]/).join('/'))
-    );
+	it('includes every standardized credit record in Credits', () => {
+		const credits = readFileSync(
+			join(REPO_ROOT, 'src', 'ui', 'screens', 'CreditsScreenUI.ts'),
+			'utf8',
+		);
+		const creditFiles = walk(ASSETS_DIR).filter((file) =>
+			CREDIT_FILE_RE.test(
+				file
+					.slice(ASSETS_DIR.length + 1)
+					.split(/[\\/]/)
+					.join('/'),
+			),
+		);
 
-    for (const creditFile of creditFiles) {
-      const credit = readFileSync(creditFile, 'utf8').trim();
-      expect(credit, `${creditFile} must contain an official one-line credit`).toMatch(/^[^\r\n]+$/);
-      expect(credits, `${creditFile} is missing from Credits: ${credit}`).toContain(credit);
-    }
-  });
+		for (const creditFile of creditFiles) {
+			const credit = readFileSync(creditFile, 'utf8').trim();
+			expect(
+				credit,
+				`${creditFile} must contain an official one-line credit`,
+			).toMatch(/^[^\r\n]+$/);
+			expect(
+				credits,
+				`${creditFile} is missing from Credits: ${credit}`,
+			).toContain(credit);
+		}
+	});
 });

@@ -30,18 +30,18 @@ const SAFE_AREA_ID = 'ui-safe-area';
  * `pointer-events: none`, which inherits, so a child that should take clicks re-enables them.
  */
 export function safeAreaRoot(): HTMLElement {
-  const existing = document.getElementById(SAFE_AREA_ID);
-  if (existing) return existing;
+	const existing = document.getElementById(SAFE_AREA_ID);
+	if (existing) return existing;
 
-  // The inset is a UI-scale length, which needs the shared `:root` variables.
-  injectSharedUIStyles();
-  const el = document.createElement('div');
-  el.id = SAFE_AREA_ID;
-  Object.assign(el.style, {
-    position: 'absolute',
-    inset: uiPx(SCREEN_EDGE_INSET_U),
-    pointerEvents: 'none',
-  });
-  (document.getElementById('game-container') || document.body).appendChild(el);
-  return el;
+	// The inset is a UI-scale length, which needs the shared `:root` variables.
+	injectSharedUIStyles();
+	const el = document.createElement('div');
+	el.id = SAFE_AREA_ID;
+	Object.assign(el.style, {
+		position: 'absolute',
+		inset: uiPx(SCREEN_EDGE_INSET_U),
+		pointerEvents: 'none',
+	});
+	(document.getElementById('game-container') || document.body).appendChild(el);
+	return el;
 }

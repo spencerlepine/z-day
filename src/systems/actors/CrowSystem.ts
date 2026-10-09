@@ -39,32 +39,35 @@ import { CollisionWorld } from '../../components/CollisionWorld';
 import { debugRuntime, TILE_SIZE } from '../../constants';
 import { ActorKind } from '../../entities/actors/ActorCollision';
 import { Direction, facingFromVelocity } from '../../entities/Direction';
-import { randomInRange, rollWithPersonality } from '../../entities/actors/AiConfig';
+import {
+	randomInRange,
+	rollWithPersonality,
+} from '../../entities/actors/AiConfig';
 import { player } from '../../entities/actors/Player';
 import { Crow, CrowState } from '../../entities/actors/Crow';
 import {
-  CROW_AI_CONFIG,
-  CROW_ANIMATION_FRAME_DURATION,
-  CROW_SPAWN_CHANCE,
-  CROW_SPAWN_COUNT,
-  CROW_SPAWN_WEIGHTS,
-  CROW_TYPES,
-  CrowAnim,
-  CrowType,
+	CROW_AI_CONFIG,
+	CROW_ANIMATION_FRAME_DURATION,
+	CROW_SPAWN_CHANCE,
+	CROW_SPAWN_COUNT,
+	CROW_SPAWN_WEIGHTS,
+	CROW_TYPES,
+	CrowAnim,
+	CrowType,
 } from '../../entities/actors/CrowTypes';
 import {
-  componentNear,
-  createDebugOverlays,
-  destroyAgentDisplay,
-  isNearCamera,
-  LandingField,
-  LandingSearch,
-  pickLandingSpot,
-  pickSpawnPositions,
-  playDirectionalAnimation,
-  rollWeighted,
-  spawnFieldFor,
-  tickIntervalSound,
+	componentNear,
+	createDebugOverlays,
+	destroyAgentDisplay,
+	isNearCamera,
+	LandingField,
+	LandingSearch,
+	pickLandingSpot,
+	pickSpawnPositions,
+	playDirectionalAnimation,
+	rollWeighted,
+	spawnFieldFor,
+	tickIntervalSound,
 } from './AiShared';
 import { AnimationSystem } from '../render/AnimationSystem';
 import { MapChunk, MapLayerName, MapSystem } from '../world/MapSystem';
@@ -74,7 +77,7 @@ import { cosmeticRandom, simRandom } from '../../Rng';
 
 /** AnimationSystem set-name prefix for one crow type's sets. */
 function animPrefix(typeName: CrowType): string {
-  return `crow_${typeName}_`;
+	return `crow_${typeName}_`;
 }
 
 /**
@@ -103,412 +106,548 @@ const DEBUG_STARTLE_COLOR = 0xbb88ff;
 const DEBUG_HITBOX_COLOR = 0xbb88ff;
 
 /** The four facings a crow can spawn looking along. */
-const SPAWN_FACINGS = [Direction.DOWN, Direction.UP, Direction.LEFT, Direction.RIGHT];
+const SPAWN_FACINGS = [
+	Direction.DOWN,
+	Direction.UP,
+	Direction.LEFT,
+	Direction.RIGHT,
+];
 
 /** Max seconds a freshly spawned crow's idle animation is advanced, so a flock doesn't breathe in step. */
 const SPAWN_ANIMATION_DESYNC_SECONDS = 2;
 
 export class CrowSystem {
-  private crows: Crow[] = [];
-  private animationSystem: AnimationSystem;
-  private mapSystem: MapSystem;
-  private collisionWorld: CollisionWorld;
-  private camera: Camera;
-  private soundSystem: SoundSystem;
-  private worldContainer: Container;
-  private entityLayer: Container;
-  private nextId = 0;
-  private assetsLoaded = false;
-  /** The current chunk's landing rules; null when nothing is spawned (indoors, before load). */
-  private landingField: LandingField | null = null;
+	private crows: Crow[] = [];
+	private animationSystem: AnimationSystem;
+	private mapSystem: MapSystem;
+	private collisionWorld: CollisionWorld;
+	private camera: Camera;
+	private soundSystem: SoundSystem;
+	private worldContainer: Container;
+	private entityLayer: Container;
+	private nextId = 0;
+	private assetsLoaded = false;
+	/** The current chunk's landing rules; null when nothing is spawned (indoors, before load). */
+	private landingField: LandingField | null = null;
 
-  constructor(
-    animationSystem: AnimationSystem,
-    mapSystem: MapSystem,
-    collisionWorld: CollisionWorld,
-    camera: Camera,
-    soundSystem: SoundSystem,
-    worldContainer: Container,
-    entityLayer: Container,
-  ) {
-    this.animationSystem = animationSystem;
-    this.mapSystem = mapSystem;
-    this.collisionWorld = collisionWorld;
-    this.camera = camera;
-    this.soundSystem = soundSystem;
-    this.worldContainer = worldContainer;
-    this.entityLayer = entityLayer;
-  }
+	constructor(
+		animationSystem: AnimationSystem,
+		mapSystem: MapSystem,
+		collisionWorld: CollisionWorld,
+		camera: Camera,
+		soundSystem: SoundSystem,
+		worldContainer: Container,
+		entityLayer: Container,
+	) {
+		this.animationSystem = animationSystem;
+		this.mapSystem = mapSystem;
+		this.collisionWorld = collisionWorld;
+		this.camera = camera;
+		this.soundSystem = soundSystem;
+		this.worldContainer = worldContainer;
+		this.entityLayer = entityLayer;
+	}
 
-  async init() {
-    await Promise.all(
-      Object.entries(CROW_TYPES).flatMap(([typeName, typeDef]) =>
-        Object.values(CrowAnim).map((anim) =>
-          this.animationSystem.load(`${animPrefix(typeName as CrowType)}${anim}`, `${typeDef.sprite}${anim}.json`),
-        ),
-      ),
-    );
-    this.assetsLoaded = true;
-  }
+	async init() {
+		await Promise.all(
+			Object.entries(CROW_TYPES).flatMap(([typeName, typeDef]) =>
+				Object.values(CrowAnim).map((anim) =>
+					this.animationSystem.load(
+						`${animPrefix(typeName as CrowType)}${anim}`,
+						`${typeDef.sprite}${anim}.json`,
+					),
+				),
+			),
+		);
+		this.assetsLoaded = true;
+	}
 
-  /**
-   * Clears any existing crows and rolls this chunk's flock. The one choke point for populating
-   * a chunk, as on every actor system. Outdoor maps only — a crow has no business in a room.
-   * A `saved` room snapshot replaces the roll, each crow perched where it was, if there is ground.
-   */
-  spawnForChunk(chunk: MapChunk, saved: readonly MobSave[] | null = null) {
-    this.clearAll();
-    if (!this.assetsLoaded || chunk.indoor) return;
+	/**
+	 * Clears any existing crows and rolls this chunk's flock. The one choke point for populating
+	 * a chunk, as on every actor system. Outdoor maps only — a crow has no business in a room.
+	 * A `saved` room snapshot replaces the roll, each crow perched where it was, if there is ground.
+	 */
+	spawnForChunk(chunk: MapChunk, saved: readonly MobSave[] | null = null) {
+		this.clearAll();
+		if (!this.assetsLoaded || chunk.indoor) return;
 
-    // A transition spawns mid-frame, before the next frame's refresh — without this the
-    // clearance tests would dodge the previous map's crates.
-    this.collisionWorld.refresh();
-    const hasGround = groundTestFor(chunk);
-    this.landingField = {
-      width: chunk.width,
-      height: chunk.height,
-      componentGrid: this.mapSystem.getComponentGrid(chunk),
-      isBoxClear: (box) => this.collisionWorld.isBoxClear(box, true),
-      hasGround,
-    };
+		// A transition spawns mid-frame, before the next frame's refresh — without this the
+		// clearance tests would dodge the previous map's crates.
+		this.collisionWorld.refresh();
+		const hasGround = groundTestFor(chunk);
+		this.landingField = {
+			width: chunk.width,
+			height: chunk.height,
+			componentGrid: this.mapSystem.getComponentGrid(chunk),
+			isBoxClear: (box) => this.collisionWorld.isBoxClear(box, true),
+			hasGround,
+		};
 
-    if (saved) {
-      for (const mob of saved) {
-        if (mob.kind !== ActorKind.CROW || !CROW_TYPES[mob.type as CrowType]) continue;
-        if (hasGround(Math.floor(mob.x / TILE_SIZE), Math.floor(mob.y / TILE_SIZE))) this.spawnSingleCrow(mob.type as CrowType, mob.x, mob.y);
-      }
-      return;
-    }
-    if (simRandom() > CROW_SPAWN_CHANCE) return;
-    const count = Math.round(randomInRange(CROW_SPAWN_COUNT));
-    const types: CrowType[] = [];
-    for (let i = 0; i < count; i++) types.push(rollWeighted(CROW_SPAWN_WEIGHTS));
+		if (saved) {
+			for (const mob of saved) {
+				if (mob.kind !== ActorKind.CROW || !CROW_TYPES[mob.type as CrowType])
+					continue;
+				if (
+					hasGround(
+						Math.floor(mob.x / TILE_SIZE),
+						Math.floor(mob.y / TILE_SIZE),
+					)
+				)
+					this.spawnSingleCrow(mob.type as CrowType, mob.x, mob.y);
+			}
+			return;
+		}
+		if (simRandom() > CROW_SPAWN_CHANCE) return;
+		const count = Math.round(randomInRange(CROW_SPAWN_COUNT));
+		const types: CrowType[] = [];
+		for (let i = 0; i < count; i++)
+			types.push(rollWeighted(CROW_SPAWN_WEIGHTS));
 
-    // The shared picker, with the open tiles narrowed to ones that have ground under them —
-    // the same rule every landing obeys.
-    const field = spawnFieldFor(this.mapSystem, this.collisionWorld, chunk);
-    const positions = pickSpawnPositions(
-      { ...field, openTiles: field.openTiles.filter((t) => hasGround(t.col, t.row)) },
-      { x: player.centerX, y: player.centerY },
-      count,
-      CROW_AI_CONFIG.spawnSafetyRadius,
-      (i) => CROW_TYPES[types[i]].stats,
-    );
-    positions.forEach((pos, i) => this.spawnSingleCrow(types[i], pos.x, pos.y));
-    debugRuntime.log(`[DEBUG] crows spawned: ${positions.length}/${count} on ${chunk.id}`);
-  }
+		// The shared picker, with the open tiles narrowed to ones that have ground under them —
+		// the same rule every landing obeys.
+		const field = spawnFieldFor(this.mapSystem, this.collisionWorld, chunk);
+		const positions = pickSpawnPositions(
+			{
+				...field,
+				openTiles: field.openTiles.filter((t) => hasGround(t.col, t.row)),
+			},
+			{ x: player.centerX, y: player.centerY },
+			count,
+			CROW_AI_CONFIG.spawnSafetyRadius,
+			(i) => CROW_TYPES[types[i]].stats,
+		);
+		positions.forEach((pos, i) => this.spawnSingleCrow(types[i], pos.x, pos.y));
+		debugRuntime.log(
+			`[DEBUG] crows spawned: ${positions.length}/${count} on ${chunk.id}`,
+		);
+	}
 
-  private spawnSingleCrow(typeName: CrowType, x: number, y: number) {
-    const typeDef = CROW_TYPES[typeName];
-    const crow = new Crow(`crow_${this.nextId++}`, typeName, typeDef, x, y);
-    crow.direction = SPAWN_FACINGS[Math.floor(simRandom() * SPAWN_FACINGS.length)];
+	private spawnSingleCrow(typeName: CrowType, x: number, y: number) {
+		const typeDef = CROW_TYPES[typeName];
+		const crow = new Crow(`crow_${this.nextId++}`, typeName, typeDef, x, y);
+		crow.direction =
+			SPAWN_FACINGS[Math.floor(simRandom() * SPAWN_FACINGS.length)];
 
-    const idleSet = this.animationSystem.getSet(`${animPrefix(typeName)}${CrowAnim.IDLE}`);
-    crow.sprite = new Sprite(idleSet?.textures[`${CrowAnim.IDLE}_${Direction.DOWN}_0`]);
-    this.entityLayer.addChild(crow.sprite);
+		const idleSet = this.animationSystem.getSet(
+			`${animPrefix(typeName)}${CrowAnim.IDLE}`,
+		);
+		crow.sprite = new Sprite(
+			idleSet?.textures[`${CrowAnim.IDLE}_${Direction.DOWN}_0`],
+		);
+		this.entityLayer.addChild(crow.sprite);
 
-    const shadow = new Graphics();
-    shadow.ellipse(0, 0, SHADOW_RADIUS_X, SHADOW_RADIUS_Y);
-    shadow.fill({ color: SHADOW_COLOR, alpha: SHADOW_ALPHA });
-    shadow.visible = false;
-    this.worldContainer.addChild(shadow);
-    crow.shadow = shadow;
+		const shadow = new Graphics();
+		shadow.ellipse(0, 0, SHADOW_RADIUS_X, SHADOW_RADIUS_Y);
+		shadow.fill({ color: SHADOW_COLOR, alpha: SHADOW_ALPHA });
+		shadow.visible = false;
+		this.worldContainer.addChild(shadow);
+		crow.shadow = shadow;
 
-    createDebugOverlays(crow, this.worldContainer, DEBUG_HITBOX_COLOR, [
-      { radiusTiles: typeDef.stats.startleRadius, color: DEBUG_STARTLE_COLOR, alpha: 0.3 },
-    ]);
+		createDebugOverlays(crow, this.worldContainer, DEBUG_HITBOX_COLOR, [
+			{
+				radiusTiles: typeDef.stats.startleRadius,
+				color: DEBUG_STARTLE_COLOR,
+				alpha: 0.3,
+			},
+		]);
 
-    // Never drawn — a crow has nothing to be alert about. It exists because the shared
-    // teardown removes one unconditionally, exactly as on the rodent.
-    crow.alertIcon = new Graphics();
-    crow.alertIcon.visible = false;
-    this.worldContainer.addChild(crow.alertIcon);
+		// Never drawn — a crow has nothing to be alert about. It exists because the shared
+		// teardown removes one unconditionally, exactly as on the rodent.
+		crow.alertIcon = new Graphics();
+		crow.alertIcon.visible = false;
+		this.worldContainer.addChild(crow.alertIcon);
 
-    this.playAnimation(crow, CrowAnim.IDLE, cosmeticRandom() * SPAWN_ANIMATION_DESYNC_SECONDS);
-    this.syncDisplay(crow);
-    this.crows.push(crow);
-  }
+		this.playAnimation(
+			crow,
+			CrowAnim.IDLE,
+			cosmeticRandom() * SPAWN_ANIMATION_DESYNC_SECONDS,
+		);
+		this.syncDisplay(crow);
+		this.crows.push(crow);
+	}
 
-  clearAll() {
-    for (const crow of this.crows) this.destroyCrow(crow);
-    this.crows = [];
-    this.landingField = null;
-  }
+	clearAll() {
+		for (const crow of this.crows) this.destroyCrow(crow);
+		this.crows = [];
+		this.landingField = null;
+	}
 
-  /** Every crow that isn't already leaving, as a room snapshot entry. */
-  snapshotMobs(): MobSave[] {
-    return this.crows.filter((c) => c.state !== CrowState.DEPARTING)
-      .map((c) => ({ kind: ActorKind.CROW, type: c.typeName, x: c.x, y: c.y, health: null }));
-  }
+	/** Every crow that isn't already leaving, as a room snapshot entry. */
+	snapshotMobs(): MobSave[] {
+		return this.crows
+			.filter((c) => c.state !== CrowState.DEPARTING)
+			.map((c) => ({
+				kind: ActorKind.CROW,
+				type: c.typeName,
+				x: c.x,
+				y: c.y,
+				health: null,
+			}));
+	}
 
-  /** Every live crow. Read-only view; `crows` stays private. */
-  getCrows(): readonly Crow[] {
-    return this.crows;
-  }
+	/** Every live crow. Read-only view; `crows` stays private. */
+	getCrows(): readonly Crow[] {
+		return this.crows;
+	}
 
-  /** Advances every crow's AI, flight and animation. */
-  update(dt: number) {
-    const field = this.landingField;
-    if (!field) return;
+	/** Advances every crow's AI, flight and animation. */
+	update(dt: number) {
+		const field = this.landingField;
+		if (!field) return;
 
-    // Backwards, because a departure that finishes removes its crow mid-loop.
-    for (let i = this.crows.length - 1; i >= 0; i--) {
-      const crow = this.crows[i];
+		// Backwards, because a departure that finishes removes its crow mid-loop.
+		for (let i = this.crows.length - 1; i >= 0; i--) {
+			const crow = this.crows[i];
 
-      // Ahead of the cull: a departing crow frozen off-camera would never be removed.
-      if (crow.state === CrowState.DEPARTING) {
-        if (this.updateDeparture(crow, dt)) {
-          this.destroyCrow(crow);
-          this.crows.splice(i, 1);
-        }
-        continue;
-      }
-      if (!isNearCamera(crow, this.camera)) continue;
+			// Ahead of the cull: a departing crow frozen off-camera would never be removed.
+			if (crow.state === CrowState.DEPARTING) {
+				if (this.updateDeparture(crow, dt)) {
+					this.destroyCrow(crow);
+					this.crows.splice(i, 1);
+				}
+				continue;
+			}
+			if (!isNearCamera(crow, this.camera)) continue;
 
-      switch (crow.state) {
-        case CrowState.PERCHED:
-          this.updatePerched(crow, field, dt);
-          break;
-        case CrowState.FLYING:
-        case CrowState.FLEEING:
-          this.updateFlight(crow, field, dt);
-          break;
-      }
+			switch (crow.state) {
+				case CrowState.PERCHED:
+					this.updatePerched(crow, field, dt);
+					break;
+				case CrowState.FLYING:
+				case CrowState.FLEEING:
+					this.updateFlight(crow, field, dt);
+					break;
+			}
 
-      this.syncDisplay(crow);
-      const { sounds } = crow.typeDef;
-      crow.cawTimer = tickIntervalSound(
-        crow.cawTimer, dt, sounds.cawIntervalRange, sounds.cawSound, crow, this.soundSystem, sounds.cawPitchVariation,
-      );
-    }
-  }
+			this.syncDisplay(crow);
+			const { sounds } = crow.typeDef;
+			crow.cawTimer = tickIntervalSound(
+				crow.cawTimer,
+				dt,
+				sounds.cawIntervalRange,
+				sounds.cawSound,
+				crow,
+				this.soundSystem,
+				sounds.cawPitchVariation,
+			);
+		}
+	}
 
-  // ---------------------------------------------------------------------------------------
-  // States
-  // ---------------------------------------------------------------------------------------
+	// ---------------------------------------------------------------------------------------
+	// States
+	// ---------------------------------------------------------------------------------------
 
-  /** Sits and idles; takes off for somewhere new once the sit is up, or bolts if the player comes close. */
-  private updatePerched(crow: Crow, field: LandingField, dt: number) {
-    if (this.isPlayerTooClose(crow)) {
-      this.startle(crow, field);
-      return;
-    }
-    this.playAnimation(crow, CrowAnim.IDLE, dt);
-    crow.perchTimer -= dt;
-    if (crow.perchTimer > 0) return;
-    // Nowhere to go from here (hemmed in, or the player is standing on every candidate):
-    // sit a while longer and try again, rather than retrying every frame.
-    if (!this.beginWanderFlight(crow, field)) crow.perchTimer = this.rollPerch(crow);
-  }
+	/** Sits and idles; takes off for somewhere new once the sit is up, or bolts if the player comes close. */
+	private updatePerched(crow: Crow, field: LandingField, dt: number) {
+		if (this.isPlayerTooClose(crow)) {
+			this.startle(crow, field);
+			return;
+		}
+		this.playAnimation(crow, CrowAnim.IDLE, dt);
+		crow.perchTimer -= dt;
+		if (crow.perchTimer > 0) return;
+		// Nowhere to go from here (hemmed in, or the player is standing on every candidate):
+		// sit a while longer and try again, rather than retrying every frame.
+		if (!this.beginWanderFlight(crow, field))
+			crow.perchTimer = this.rollPerch(crow);
+	}
 
-  /**
-   * One frame of a flight toward `wanderTarget`: a straight line at flight speed, climbing to
-   * cruise after take-off and descending over the last `descentTiles` of a flight that lands.
-   */
-  private updateFlight(crow: Crow, field: LandingField, dt: number) {
-    const { flee } = CROW_AI_CONFIG;
-    const dx = crow.wanderTargetX - crow.x;
-    const dy = crow.wanderTargetY - crow.y;
-    const dist = Math.hypot(dx, dy);
-    if (dist <= CROW_AI_CONFIG.wander.arrivalTolerance) {
-      this.arrive(crow, field);
-      return;
-    }
+	/**
+	 * One frame of a flight toward `wanderTarget`: a straight line at flight speed, climbing to
+	 * cruise after take-off and descending over the last `descentTiles` of a flight that lands.
+	 */
+	private updateFlight(crow: Crow, field: LandingField, dt: number) {
+		const { flee } = CROW_AI_CONFIG;
+		const dx = crow.wanderTargetX - crow.x;
+		const dy = crow.wanderTargetY - crow.y;
+		const dist = Math.hypot(dx, dy);
+		if (dist <= CROW_AI_CONFIG.wander.arrivalTolerance) {
+			this.arrive(crow, field);
+			return;
+		}
 
-    const factor = crow.state === CrowState.FLEEING ? flee.speedFactor : crow.wanderLegSpeedFactor;
-    // Clamped so it never overshoots: overshooting flips the heading, and the facing, every frame.
-    const stepPx = Math.min(crow.typeDef.stats.flySpeed * TILE_SIZE * factor * dt, dist);
-    crow.x += (dx / dist) * stepPx;
-    crow.y += (dy / dist) * stepPx;
-    crow.direction = facingFromVelocity(dx, dy);
-    this.climb(crow, dt, crow.landsAtEnd ? dist - stepPx : Infinity);
-    this.playAnimation(crow, CrowAnim.FLY, dt);
-  }
+		const factor =
+			crow.state === CrowState.FLEEING
+				? flee.speedFactor
+				: crow.wanderLegSpeedFactor;
+		// Clamped so it never overshoots: overshooting flips the heading, and the facing, every frame.
+		const stepPx = Math.min(
+			crow.typeDef.stats.flySpeed * TILE_SIZE * factor * dt,
+			dist,
+		);
+		crow.x += (dx / dist) * stepPx;
+		crow.y += (dy / dist) * stepPx;
+		crow.direction = facingFromVelocity(dx, dy);
+		this.climb(crow, dt, crow.landsAtEnd ? dist - stepPx : Infinity);
+		this.playAnimation(crow, CrowAnim.FLY, dt);
+	}
 
-  /**
-   * The end of a flight: chain into another if this one wasn't meant to land, otherwise touch
-   * down — unless the player has come too close (escape instead) or the spot has been taken
-   * since it was picked (fly on to another).
-   */
-  private arrive(crow: Crow, field: LandingField) {
-    if (!crow.landsAtEnd && this.beginWanderFlight(crow, field)) return;
-    if (this.isPlayerTooClose(crow)) {
-      this.startle(crow, field);
-      return;
-    }
-    if (!field.isBoxClear({ x: crow.x, y: crow.y, width: crow.hitboxW, height: crow.hitboxH })
-        && this.beginWanderFlight(crow, field, true)) {
-      return;
-    }
-    crow.altitude = 0;
-    crow.perchTimer = this.rollPerch(crow);
-    this.transition(crow, CrowState.PERCHED);
-    this.playAnimation(crow, CrowAnim.IDLE, 0);
-  }
+	/**
+	 * The end of a flight: chain into another if this one wasn't meant to land, otherwise touch
+	 * down — unless the player has come too close (escape instead) or the spot has been taken
+	 * since it was picked (fly on to another).
+	 */
+	private arrive(crow: Crow, field: LandingField) {
+		if (!crow.landsAtEnd && this.beginWanderFlight(crow, field)) return;
+		if (this.isPlayerTooClose(crow)) {
+			this.startle(crow, field);
+			return;
+		}
+		if (
+			!field.isBoxClear({
+				x: crow.x,
+				y: crow.y,
+				width: crow.hitboxW,
+				height: crow.hitboxH,
+			}) &&
+			this.beginWanderFlight(crow, field, true)
+		) {
+			return;
+		}
+		crow.altitude = 0;
+		crow.perchTimer = this.rollPerch(crow);
+		this.transition(crow, CrowState.PERCHED);
+		this.playAnimation(crow, CrowAnim.IDLE, 0);
+	}
 
-  /**
-   * A straight line out along `depart`, climbing to cruise. Returns true once the crow should
-   * be removed: out of the camera's view, or `departMaxSeconds` in whatever happens.
-   */
-  private updateDeparture(crow: Crow, dt: number): boolean {
-    crow.stateTimer += dt;
-    const stepPx = crow.typeDef.stats.flySpeed * TILE_SIZE * CROW_AI_CONFIG.flee.speedFactor * dt;
-    crow.x += crow.departX * stepPx;
-    crow.y += crow.departY * stepPx;
-    this.climb(crow, dt, Infinity);
-    this.playAnimation(crow, CrowAnim.FLY, dt);
-    this.syncDisplay(crow);
+	/**
+	 * A straight line out along `depart`, climbing to cruise. Returns true once the crow should
+	 * be removed: out of the camera's view, or `departMaxSeconds` in whatever happens.
+	 */
+	private updateDeparture(crow: Crow, dt: number): boolean {
+		crow.stateTimer += dt;
+		const stepPx =
+			crow.typeDef.stats.flySpeed *
+			TILE_SIZE *
+			CROW_AI_CONFIG.flee.speedFactor *
+			dt;
+		crow.x += crow.departX * stepPx;
+		crow.y += crow.departY * stepPx;
+		this.climb(crow, dt, Infinity);
+		this.playAnimation(crow, CrowAnim.FLY, dt);
+		this.syncDisplay(crow);
 
-    if (crow.stateTimer >= CROW_AI_CONFIG.departMaxSeconds) return true;
-    const sprite = crow.sprite;
-    return !this.camera.isVisible(sprite.x - sprite.anchor.x * sprite.texture.width, sprite.y,
-      sprite.texture.width, sprite.texture.height);
-  }
+		if (crow.stateTimer >= CROW_AI_CONFIG.departMaxSeconds) return true;
+		const sprite = crow.sprite;
+		return !this.camera.isVisible(
+			sprite.x - sprite.anchor.x * sprite.texture.width,
+			sprite.y,
+			sprite.texture.width,
+			sprite.texture.height,
+		);
+	}
 
-  // ---------------------------------------------------------------------------------------
-  // Transitions
-  // ---------------------------------------------------------------------------------------
+	// ---------------------------------------------------------------------------------------
+	// Transitions
+	// ---------------------------------------------------------------------------------------
 
-  /** Caws, flaps, and escapes — to a perch away from the player, or off the map entirely. */
-  private startle(crow: Crow, field: LandingField) {
-    const { sounds } = crow.typeDef;
-    this.playSound(crow, sounds.takeoffSound);
-    this.playSound(crow, sounds.cawSound, sounds.cawPitchVariation);
-    // That caw was this interval's — don't follow it with another a moment later.
-    crow.cawTimer = randomInRange(sounds.cawIntervalRange);
+	/** Caws, flaps, and escapes — to a perch away from the player, or off the map entirely. */
+	private startle(crow: Crow, field: LandingField) {
+		const { sounds } = crow.typeDef;
+		this.playSound(crow, sounds.takeoffSound);
+		this.playSound(crow, sounds.cawSound, sounds.cawPitchVariation);
+		// That caw was this interval's — don't follow it with another a moment later.
+		crow.cawTimer = randomInRange(sounds.cawIntervalRange);
 
-    const { flee } = CROW_AI_CONFIG;
-    const away = Math.atan2(crow.centerY - player.centerY, crow.centerX - player.centerX);
-    if (simRandom() < flee.leaveChance) {
-      this.depart(crow, away);
-      return;
-    }
-    const search = this.landingSearch(crow, field, flee.legTiles, flee.targetAttempts);
-    // Away from the player first; then anywhere at all that's far enough from them; then leave.
-    const spot = pickLandingSpot(field, crowCentre(crow), crow, { ...search, heading: away, coneHalfAngle: flee.coneHalfAngle })
-      ?? pickLandingSpot(field, crowCentre(crow), crow, search);
-    if (!spot) {
-      this.depart(crow, away);
-      return;
-    }
-    this.flyTo(crow, spot, CrowState.FLEEING, true);
-  }
+		const { flee } = CROW_AI_CONFIG;
+		const away = Math.atan2(
+			crow.centerY - player.centerY,
+			crow.centerX - player.centerX,
+		);
+		if (simRandom() < flee.leaveChance) {
+			this.depart(crow, away);
+			return;
+		}
+		const search = this.landingSearch(
+			crow,
+			field,
+			flee.legTiles,
+			flee.targetAttempts,
+		);
+		// Away from the player first; then anywhere at all that's far enough from them; then leave.
+		const spot =
+			pickLandingSpot(field, crowCentre(crow), crow, {
+				...search,
+				heading: away,
+				coneHalfAngle: flee.coneHalfAngle,
+			}) ?? pickLandingSpot(field, crowCentre(crow), crow, search);
+		if (!spot) {
+			this.depart(crow, away);
+			return;
+		}
+		this.flyTo(crow, spot, CrowState.FLEEING, true);
+	}
 
-  /**
-   * Starts an unhurried flight to a random perch nearby. Returns false, changing nothing, when
-   * no spot qualified. `mustLand` forces this flight to end on the ground (a re-pick after the
-   * last spot was taken); otherwise `skipPauseChance` decides whether it chains on.
-   */
-  private beginWanderFlight(crow: Crow, field: LandingField, mustLand = false): boolean {
-    const { wander } = CROW_AI_CONFIG;
-    const spot = pickLandingSpot(
-      field, crowCentre(crow), crow, this.landingSearch(crow, field, wander.legTiles, wander.targetAttempts),
-    );
-    if (!spot) return false;
-    crow.wanderLegSpeedFactor = rollWithPersonality(wander.speedFactor, crow.wanderSeed, wander.personalityWeight);
-    this.flyTo(crow, spot, CrowState.FLYING, mustLand || simRandom() >= wander.skipPauseChance);
-    return true;
-  }
+	/**
+	 * Starts an unhurried flight to a random perch nearby. Returns false, changing nothing, when
+	 * no spot qualified. `mustLand` forces this flight to end on the ground (a re-pick after the
+	 * last spot was taken); otherwise `skipPauseChance` decides whether it chains on.
+	 */
+	private beginWanderFlight(
+		crow: Crow,
+		field: LandingField,
+		mustLand = false,
+	): boolean {
+		const { wander } = CROW_AI_CONFIG;
+		const spot = pickLandingSpot(
+			field,
+			crowCentre(crow),
+			crow,
+			this.landingSearch(crow, field, wander.legTiles, wander.targetAttempts),
+		);
+		if (!spot) return false;
+		crow.wanderLegSpeedFactor = rollWithPersonality(
+			wander.speedFactor,
+			crow.wanderSeed,
+			wander.personalityWeight,
+		);
+		this.flyTo(
+			crow,
+			spot,
+			CrowState.FLYING,
+			mustLand || simRandom() >= wander.skipPauseChance,
+		);
+		return true;
+	}
 
-  private flyTo(crow: Crow, spot: { x: number; y: number }, state: CrowState, landsAtEnd: boolean) {
-    crow.wanderTargetX = spot.x;
-    crow.wanderTargetY = spot.y;
-    crow.landsAtEnd = landsAtEnd;
-    this.transition(crow, state);
-  }
+	private flyTo(
+		crow: Crow,
+		spot: { x: number; y: number },
+		state: CrowState,
+		landsAtEnd: boolean,
+	) {
+		crow.wanderTargetX = spot.x;
+		crow.wanderTargetY = spot.y;
+		crow.landsAtEnd = landsAtEnd;
+		this.transition(crow, state);
+	}
 
-  /** Leaves the map for good, roughly along `awayAngle`. */
-  private depart(crow: Crow, awayAngle: number) {
-    const angle = awayAngle + (simRandom() * 2 - 1) * CROW_AI_CONFIG.flee.coneHalfAngle;
-    crow.departX = Math.cos(angle);
-    crow.departY = Math.sin(angle);
-    crow.direction = facingFromVelocity(crow.departX, crow.departY);
-    crow.landsAtEnd = false;
-    this.transition(crow, CrowState.DEPARTING);
-  }
+	/** Leaves the map for good, roughly along `awayAngle`. */
+	private depart(crow: Crow, awayAngle: number) {
+		const angle =
+			awayAngle + (simRandom() * 2 - 1) * CROW_AI_CONFIG.flee.coneHalfAngle;
+		crow.departX = Math.cos(angle);
+		crow.departY = Math.sin(angle);
+		crow.direction = facingFromVelocity(crow.departX, crow.departY);
+		crow.landsAtEnd = false;
+		this.transition(crow, CrowState.DEPARTING);
+	}
 
-  private transition(crow: Crow, state: CrowState) {
-    crow.state = state;
-    crow.stateTimer = 0;
-  }
+	private transition(crow: Crow, state: CrowState) {
+		crow.state = state;
+		crow.stateTimer = 0;
+	}
 
-  // ---------------------------------------------------------------------------------------
-  // Helpers
-  // ---------------------------------------------------------------------------------------
+	// ---------------------------------------------------------------------------------------
+	// Helpers
+	// ---------------------------------------------------------------------------------------
 
-  /** The landing rules shared by every pick: the player's region, and well clear of the player. */
-  private landingSearch(
-    crow: Crow, field: LandingField, legTiles: LandingSearch['legTiles'], attempts: number,
-  ): LandingSearch {
-    const clearanceTiles = crow.typeDef.stats.startleRadius + CROW_AI_CONFIG.landing.playerClearanceTiles;
-    return {
-      legTiles,
-      attempts,
-      region: componentNear(field, player.centerX, player.centerY),
-      avoid: { x: player.centerX, y: player.centerY, radiusPx: clearanceTiles * TILE_SIZE },
-    };
-  }
+	/** The landing rules shared by every pick: the player's region, and well clear of the player. */
+	private landingSearch(
+		crow: Crow,
+		field: LandingField,
+		legTiles: LandingSearch['legTiles'],
+		attempts: number,
+	): LandingSearch {
+		const clearanceTiles =
+			crow.typeDef.stats.startleRadius +
+			CROW_AI_CONFIG.landing.playerClearanceTiles;
+		return {
+			legTiles,
+			attempts,
+			region: componentNear(field, player.centerX, player.centerY),
+			avoid: {
+				x: player.centerX,
+				y: player.centerY,
+				radiusPx: clearanceTiles * TILE_SIZE,
+			},
+		};
+	}
 
-  /**
-   * Eases `altitude` toward cruise at the climb rate, capped by the descent ramp over the last
-   * `descentTiles` before a landing (`remainingPx` is Infinity for a flight that doesn't land).
-   * A cap below the current altitude takes effect at once, which is what makes the descent
-   * track distance rather than time.
-   */
-  private climb(crow: Crow, dt: number, remainingPx: number) {
-    const { cruiseAltitudePx, climbPxPerSecond, descentTiles } = CROW_AI_CONFIG.flight;
-    const cap = Math.min(cruiseAltitudePx, (cruiseAltitudePx * remainingPx) / (descentTiles * TILE_SIZE));
-    crow.altitude = Math.max(0, Math.min(cap, crow.altitude + climbPxPerSecond * dt));
-  }
+	/**
+	 * Eases `altitude` toward cruise at the climb rate, capped by the descent ramp over the last
+	 * `descentTiles` before a landing (`remainingPx` is Infinity for a flight that doesn't land).
+	 * A cap below the current altitude takes effect at once, which is what makes the descent
+	 * track distance rather than time.
+	 */
+	private climb(crow: Crow, dt: number, remainingPx: number) {
+		const { cruiseAltitudePx, climbPxPerSecond, descentTiles } =
+			CROW_AI_CONFIG.flight;
+		const cap = Math.min(
+			cruiseAltitudePx,
+			(cruiseAltitudePx * remainingPx) / (descentTiles * TILE_SIZE),
+		);
+		crow.altitude = Math.max(
+			0,
+			Math.min(cap, crow.altitude + climbPxPerSecond * dt),
+		);
+	}
 
-  /** True when the player is inside this crow's startle radius — its whole perception. */
-  private isPlayerTooClose(crow: Crow): boolean {
-    return crow.distanceTo(player.centerX, player.centerY) <= crow.typeDef.stats.startleRadius * TILE_SIZE;
-  }
+	/** True when the player is inside this crow's startle radius — its whole perception. */
+	private isPlayerTooClose(crow: Crow): boolean {
+		return (
+			crow.distanceTo(player.centerX, player.centerY) <=
+			crow.typeDef.stats.startleRadius * TILE_SIZE
+		);
+	}
 
-  /** Seconds to sit on a perch, biased by disposition (a lazy crow sits longer). */
-  private rollPerch(crow: Crow): number {
-    const { wander } = CROW_AI_CONFIG;
-    return rollWithPersonality(wander.pause, 1 - crow.wanderSeed, wander.personalityWeight);
-  }
+	/** Seconds to sit on a perch, biased by disposition (a lazy crow sits longer). */
+	private rollPerch(crow: Crow): number {
+		const { wander } = CROW_AI_CONFIG;
+		return rollWithPersonality(
+			wander.pause,
+			1 - crow.wanderSeed,
+			wander.personalityWeight,
+		);
+	}
 
-  private playAnimation(crow: Crow, anim: CrowAnim, dt: number) {
-    playDirectionalAnimation(
-      this.animationSystem, crow, animPrefix(crow.typeName), anim, dt, CROW_ANIMATION_FRAME_DURATION[anim],
-    );
-  }
+	private playAnimation(crow: Crow, anim: CrowAnim, dt: number) {
+		playDirectionalAnimation(
+			this.animationSystem,
+			crow,
+			animPrefix(crow.typeName),
+			anim,
+			dt,
+			CROW_ANIMATION_FRAME_DURATION[anim],
+		);
+	}
 
-  /** Places the sprite (lifted by altitude), its depth, the shadow and the debug overlays. */
-  private syncDisplay(crow: Crow) {
-    crow.syncSpriteToPosition();
-    const airborne = crow.state !== CrowState.PERCHED;
-    if (airborne) {
-      crow.sprite.y -= crow.altitude - FLY_SHEET_LIFT_PX;
-      crow.sprite.zIndex = AIRBORNE_DEPTH;
-    }
+	/** Places the sprite (lifted by altitude), its depth, the shadow and the debug overlays. */
+	private syncDisplay(crow: Crow) {
+		crow.syncSpriteToPosition();
+		const airborne = crow.state !== CrowState.PERCHED;
+		if (airborne) {
+			crow.sprite.y -= crow.altitude - FLY_SHEET_LIFT_PX;
+			crow.sprite.zIndex = AIRBORNE_DEPTH;
+		}
 
-    const shadow = crow.shadow;
-    if (!shadow) return;
-    const { cruiseAltitudePx, shadowMinAltitudePx } = CROW_AI_CONFIG.flight;
-    shadow.visible = airborne && crow.altitude > shadowMinAltitudePx;
-    if (!shadow.visible) return;
-    shadow.x = crow.centerX;
-    shadow.y = crow.y + crow.hitboxH;
-    shadow.scale.set(1 - SHADOW_SHRINK_AT_CRUISE * Math.min(1, crow.altitude / cruiseAltitudePx));
-  }
+		const shadow = crow.shadow;
+		if (!shadow) return;
+		const { cruiseAltitudePx, shadowMinAltitudePx } = CROW_AI_CONFIG.flight;
+		shadow.visible = airborne && crow.altitude > shadowMinAltitudePx;
+		if (!shadow.visible) return;
+		shadow.x = crow.centerX;
+		shadow.y = crow.y + crow.hitboxH;
+		shadow.scale.set(
+			1 -
+				SHADOW_SHRINK_AT_CRUISE * Math.min(1, crow.altitude / cruiseAltitudePx),
+		);
+	}
 
-  private playSound(crow: Crow, sound: string | null, pitchVariation = 0) {
-    if (!sound) return;
-    this.soundSystem.playAt(sound, crow.centerX, crow.centerY, pitchVariation);
-  }
+	private playSound(crow: Crow, sound: string | null, pitchVariation = 0) {
+		if (!sound) return;
+		this.soundSystem.playAt(sound, crow.centerX, crow.centerY, pitchVariation);
+	}
 
-  private destroyCrow(crow: Crow) {
-    destroyAgentDisplay(crow, this.worldContainer, this.animationSystem, [crow.shadow]);
-  }
+	private destroyCrow(crow: Crow) {
+		destroyAgentDisplay(crow, this.worldContainer, this.animationSystem, [
+			crow.shadow,
+		]);
+	}
 }
 
 function crowCentre(crow: Crow): { x: number; y: number } {
-  return { x: crow.centerX, y: crow.centerY };
+	return { x: crow.centerX, y: crow.centerY };
 }
 
 /**
@@ -516,9 +655,15 @@ function crowCentre(crow: Crow): { x: number; y: number } {
  * layer counts as grounded everywhere, so the rule can only ever narrow a landing, never forbid
  * every one.
  */
-export function groundTestFor(chunk: MapChunk): (col: number, row: number) => boolean {
-  const base = chunk.layers.find((l) => l.name === MapLayerName.GROUND_BASE);
-  if (!base) return () => true;
-  return (col, row) => col >= 0 && row >= 0 && col < chunk.width && row < chunk.height
-    && base.data[row * chunk.width + col] !== 0;
+export function groundTestFor(
+	chunk: MapChunk,
+): (col: number, row: number) => boolean {
+	const base = chunk.layers.find((l) => l.name === MapLayerName.GROUND_BASE);
+	if (!base) return () => true;
+	return (col, row) =>
+		col >= 0 &&
+		row >= 0 &&
+		col < chunk.width &&
+		row < chunk.height &&
+		base.data[row * chunk.width + col] !== 0;
 }

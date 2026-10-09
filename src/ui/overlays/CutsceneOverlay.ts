@@ -3,7 +3,10 @@ import { injectSharedUIStyles } from '../styles/SharedStyles';
 import { resolveAssetPath } from '../../utils/assetPath';
 import { UILayer } from '../Layers';
 import { StoryOverlay } from './StoryOverlay';
-import type { CutsceneDef, CutsceneSlide } from '../../entities/world/StoryScenes';
+import type {
+	CutsceneDef,
+	CutsceneSlide,
+} from '../../entities/world/StoryScenes';
 
 /**
  * CutsceneOverlay — full-screen story slideshow.
@@ -27,26 +30,26 @@ import type { CutsceneDef, CutsceneSlide } from '../../entities/world/StoryScene
  *   the drift can never expose an edge.
  */
 export class CutsceneOverlay extends StoryOverlay<CutsceneSlide> {
-  readonly id = ScreenId.CUTSCENE;
+	readonly id = ScreenId.CUTSCENE;
 
-  private overlay: HTMLDivElement;
-  private contentEl: HTMLDivElement;
-  private bgEl: HTMLImageElement;
-  private fgEl: HTMLImageElement;
-  private textEl: HTMLDivElement;
+	private overlay: HTMLDivElement;
+	private contentEl: HTMLDivElement;
+	private bgEl: HTMLImageElement;
+	private fgEl: HTMLImageElement;
+	private textEl: HTMLDivElement;
 
-  constructor() {
-    super();
-    injectSharedUIStyles();
-    this.overlay = document.createElement('div');
-    this.overlay.id = 'cutscene-overlay';
-    this.overlay.style.display = 'none';
-    injectCutsceneStyles();
+	constructor() {
+		super();
+		injectSharedUIStyles();
+		this.overlay = document.createElement('div');
+		this.overlay.id = 'cutscene-overlay';
+		this.overlay.style.display = 'none';
+		injectCutsceneStyles();
 
-    // The art and caption sit in their own wrapper so the opening fade can be one animation on
-    // one element. Putting it on the images instead would collide with their drift animations,
-    // which already own the `animation` property on those elements.
-    this.overlay.innerHTML = `
+		// The art and caption sit in their own wrapper so the opening fade can be one animation on
+		// one element. Putting it on the images instead would collide with their drift animations,
+		// which already own the `animation` property on those elements.
+		this.overlay.innerHTML = `
       <div class="cutscene-content">
         <img class="cutscene-bg" alt="" />
         <img class="cutscene-fg" alt="" />
@@ -54,57 +57,66 @@ export class CutsceneOverlay extends StoryOverlay<CutsceneSlide> {
       </div>
     `;
 
-    this.contentEl = this.overlay.querySelector('.cutscene-content') as HTMLDivElement;
-    this.bgEl = this.overlay.querySelector('.cutscene-bg') as HTMLImageElement;
-    this.fgEl = this.overlay.querySelector('.cutscene-fg') as HTMLImageElement;
-    this.textEl = this.overlay.querySelector('.cutscene-text') as HTMLDivElement;
+		this.contentEl = this.overlay.querySelector(
+			'.cutscene-content',
+		) as HTMLDivElement;
+		this.bgEl = this.overlay.querySelector('.cutscene-bg') as HTMLImageElement;
+		this.fgEl = this.overlay.querySelector('.cutscene-fg') as HTMLImageElement;
+		this.textEl = this.overlay.querySelector(
+			'.cutscene-text',
+		) as HTMLDivElement;
 
-    (document.getElementById('game-container') || document.body).appendChild(this.overlay);
-    this.attach(this.overlay);
-  }
+		(document.getElementById('game-container') || document.body).appendChild(
+			this.overlay,
+		);
+		this.attach(this.overlay);
+	}
 
-  /**
-   * Opens a cutscene. The caller is responsible for the played-already check.
-   *
-   * The opening fade is armed here rather than in `renderFrame`, so it runs once on entry and not
-   * again on every page turn — a cutscene fades up from black once, then the slides cut.
-   */
-  play(scene: CutsceneDef): boolean {
-    restartAnimation(this.contentEl, 'cutscene-content--in');
-    return this.begin(scene.slides);
-  }
+	/**
+	 * Opens a cutscene. The caller is responsible for the played-already check.
+	 *
+	 * The opening fade is armed here rather than in `renderFrame`, so it runs once on entry and not
+	 * again on every page turn — a cutscene fades up from black once, then the slides cut.
+	 */
+	play(scene: CutsceneDef): boolean {
+		restartAnimation(this.contentEl, 'cutscene-content--in');
+		return this.begin(scene.slides);
+	}
 
-  /**
-   * Draws one slide.
-   *
-   * The background `src` is only reassigned when it actually changes, so consecutive slides
-   * sharing a background do not re-decode the image or restart its drift — the camera keeps
-   * gliding across the same shot while the caption changes, which is the whole point of letting
-   * text and art be many-to-one.
-   */
-  protected renderFrame(slide: CutsceneSlide) {
-    const bgSrc = resolveAssetPath(slide.bgImage);
-    if (this.bgEl.getAttribute('src') !== bgSrc) {
-      this.bgEl.src = bgSrc;
-      restartAnimation(this.bgEl, 'cutscene-bg--drift');
-    }
+	/**
+	 * Draws one slide.
+	 *
+	 * The background `src` is only reassigned when it actually changes, so consecutive slides
+	 * sharing a background do not re-decode the image or restart its drift — the camera keeps
+	 * gliding across the same shot while the caption changes, which is the whole point of letting
+	 * text and art be many-to-one.
+	 */
+	protected renderFrame(slide: CutsceneSlide) {
+		const bgSrc = resolveAssetPath(slide.bgImage);
+		if (this.bgEl.getAttribute('src') !== bgSrc) {
+			this.bgEl.src = bgSrc;
+			restartAnimation(this.bgEl, 'cutscene-bg--drift');
+		}
 
-    if (slide.fgImage) {
-      const fgSrc = resolveAssetPath(slide.fgImage);
-      this.fgEl.style.display = 'block';
-      this.fgEl.classList.toggle('cutscene-fg--item', slide.fgIsItemSprite === true);
-      if (this.fgEl.getAttribute('src') !== fgSrc) {
-        this.fgEl.src = fgSrc;
-        restartAnimation(this.fgEl, 'cutscene-fg--drift');
-      }
-    } else {
-      this.fgEl.style.display = 'none';
-      this.fgEl.removeAttribute('src');
-      this.fgEl.classList.remove('cutscene-fg--drift');
-    }
+		if (slide.fgImage) {
+			const fgSrc = resolveAssetPath(slide.fgImage);
+			this.fgEl.style.display = 'block';
+			this.fgEl.classList.toggle(
+				'cutscene-fg--item',
+				slide.fgIsItemSprite === true,
+			);
+			if (this.fgEl.getAttribute('src') !== fgSrc) {
+				this.fgEl.src = fgSrc;
+				restartAnimation(this.fgEl, 'cutscene-fg--drift');
+			}
+		} else {
+			this.fgEl.style.display = 'none';
+			this.fgEl.removeAttribute('src');
+			this.fgEl.classList.remove('cutscene-fg--drift');
+		}
 
-    this.textEl.textContent = slide.text;
-  }
+		this.textEl.textContent = slide.text;
+	}
 }
 
 /**
@@ -112,19 +124,19 @@ export class CutsceneOverlay extends StoryOverlay<CutsceneSlide> {
  * re-shown, so the class comes off, a reflow is forced, and it goes back on.
  */
 function restartAnimation(el: HTMLElement, className: string) {
-  el.classList.remove(className);
-  void el.offsetWidth;
-  el.classList.add(className);
+	el.classList.remove(className);
+	void el.offsetWidth;
+	el.classList.add(className);
 }
 
 let stylesInjected = false;
 
 function injectCutsceneStyles() {
-  if (stylesInjected) return;
-  stylesInjected = true;
+	if (stylesInjected) return;
+	stylesInjected = true;
 
-  const style = document.createElement('style');
-  style.textContent = `
+	const style = document.createElement('style');
+	style.textContent = `
     /*
      * Opaque black, not a dim: nothing of the game is meant to show through. It stays below
      * UILayer.KEY_HINT so the bottom-right strip still reads over the art.
@@ -239,5 +251,5 @@ function injectCutsceneStyles() {
         var(--ui-line-2) var(--ui-line-2) 0 #000;
     }
   `;
-  document.head.appendChild(style);
+	document.head.appendChild(style);
 }

@@ -67,6 +67,7 @@ import {
 	pickClearWanderTarget,
 	pickFleeRoute,
 	pickSpawnPositions,
+	playTestingScatterPosition,
 	playDirectionalAnimation,
 	repathIfDue,
 	resetPathState,
@@ -87,6 +88,7 @@ import {
 	WanderLegEvent,
 	withinHysteresis,
 } from './AiShared';
+import { PLAY_TESTING_MAP_ID } from '../../RunMode';
 import { drawAlertIcon } from '../feedback/AlertIcon';
 import {
 	BAR_STYLES,
@@ -298,6 +300,15 @@ export class DogSystem {
 
 		// Wild dogs never spawn in rooms; tamed ones above still follow the player in.
 		if (chunk.indoor) return;
+
+		// DEV TESTING: one of every dog type, all on the spawn tile.
+		if (chunk.id === PLAY_TESTING_MAP_ID) {
+			for (const type of Object.values(DogType)) {
+				const pos = playTestingScatterPosition(DOG_TYPES[type].stats);
+				this.spawnSingleDog(type, pos.x, pos.y);
+			}
+			return;
+		}
 
 		if (saved) {
 			for (const mob of saved) {

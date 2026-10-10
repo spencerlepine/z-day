@@ -1,8 +1,6 @@
 ## Launch Blockers
 
 -> ### Add rounder indoor walls (sewer) [STATUS: TODO]
--> East/West facing outdoor doors. We can support this for buildings, and cave entrances..
--> Profile art for the zombie enemies (currently placeholder) Journal page
 
 ## Guidelines
 
@@ -629,22 +627,6 @@
 - **Type:** brainstorm/misc
 - **Needs design doc:** yes
 - **Open questions:** What the new shape is (outline, ring, glow); whether "the white one" is the player outline or a ground ring (I assumed the player highlight, confirm); sample per-tile vs per-pixel; cost per frame; interaction with night/darkness lighting.
-
-### Add bear hostile mobs (brown, white, cub) [STATUS: TODO]
-- **Description:** Bear enemies (they are like deer/rodent/dog AI, but they actually attack. maybe they fall under enemy category and use their ai.)
-  - Art has been generated: /home/spenlep/workplace/z-day/tools/character-sprite-generator/output/brown-bear
-  - commit -m 'v0.4.6: bear hostile mob'
-  - Adult brown bear (DONE, need to use this for variation)
-  - Adult white bear (rare)
-  - Cub bear
-  - Drops raw meat (same as deer), and drops "bear claw" item (low chance though), a weapon with 99 attack! bear is super strong but drops a useful weapon
-  - Added: one hostile mob family with three variants; the bear claw is a new ItemId mapped to a contract category, added to bear drops only. Goes through the existing enemy AI, damage choke points and drop code.
-- **Effort:** L
-- **Parallelizable:** yes
-- **Model:** smart
-- **Type:** new enemies
-- **Needs design doc:** no
-- **Open questions:** White bear and cub art still to generate (sprite generator); where each variant spawns and spawn weights; bear claw drop chance; whether cubs are passive or hostile.
 
 ### Add layered mine area with downward depth, cliffs and maze [STATUS: TODO]
 - **Description:** Mine area needs downward depth and a lot of cliffs. Need to be like a maze too with stairs and ladders, like the pokemon mountain/mine areas. Currently, it only has UP ledges/cliffs - not good.

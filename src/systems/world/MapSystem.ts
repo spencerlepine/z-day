@@ -85,9 +85,15 @@ import {
 } from '../../entities/world/MapTransition';
 import type { MapMountedWeapon } from '../../entities/world/MountedWeaponRegistry';
 import type { MapWorldEffect } from '../../entities/world/WorldEffectRegistry';
-import { debugRuntime, TILE_SIZE } from '../../constants';
+import {
+	debugRuntime,
+	TILE_SIZE,
+	TOGGLE_DEV_TESTING_WORLD,
+} from '../../constants';
 import { COMPASS8, TileCollider, TilesetSystem } from './TilesetSystem';
+import { PLAY_TESTING_MAP_ID } from '../../RunMode';
 import { resolveAssetPath } from '../../utils/assetPath';
+import { buildDevTestingWorld } from './DevTestingObjects';
 
 /** The ground-tile sheet the generator paints under a whole forest (`Material.FOREST_FLOOR`). */
 const FOREST_FLOOR_TILESET = 'forest-floor';
@@ -306,8 +312,12 @@ export class MapSystem {
 		this.loading.add(chunkId);
 
 		try {
-			const response = await fetch(resolveAssetPath(`/maps/${chunkId}.json`));
-			const chunk: MapChunk = await response.json();
+			const chunk: MapChunk =
+				TOGGLE_DEV_TESTING_WORLD && chunkId === PLAY_TESTING_MAP_ID
+					? buildDevTestingWorld()
+					: await (
+							await fetch(resolveAssetPath(`/maps/${chunkId}.json`))
+						).json();
 
 			if (chunk.tilesets?.length) {
 				await this.tilesets.ensureLoaded(chunk.tilesets);

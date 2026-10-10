@@ -51,7 +51,7 @@ export class TitleScreenUI implements Screen {
 	 * Instant, like every other screen's hide.
 	 *
 	 * This screen briefly had a fade-out, to crossfade into the pre-game loading overlay that
-	 * appears beneath it. It was removed: the title also exits to Save Data, How to Play, and
+	 * appears beneath it. It was removed: the title also exits to Save Slots, How to Play, and
 	 * Settings, and against a screen that fades *in*, two elements are mid-fade at once and the
 	 * near-black backdrop shows through the pair of them — a visible dip. One animation per
 	 * screen change is the rule that keeps every path clean, so the incoming screen owns it.
@@ -75,7 +75,7 @@ export class TitleScreenUI implements Screen {
         <div class="ui-menu">
           ${entry('play', 'Play')}
           ${/* Hidden until LAN is built: entry('lan', 'LAN', ButtonVariant.CONFIRM) */ ''}
-          ${entry('load', 'Save Data')}
+          ${entry('load', 'Save Slots')}
           ${entry('guide', 'How to Play')}
           ${entry('credits', 'Credits')}
           ${entry('settings', 'Settings')}

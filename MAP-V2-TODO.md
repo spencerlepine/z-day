@@ -1,4 +1,3 @@
-3. Add road/paths around the map, and connecting "areas", real transitions
 4. Add props/world objects to the biomes (w/ prop blend)
 5. Enforce a FULL border for a given area, it can spawn more objects as needed
   -> the biome owns the big path gaps
@@ -29,9 +28,9 @@ Layers
   1. [DONE] Terrain - bare bones ground tiles flat
   2. Biome
     - Boime Ground [DONE] - sand, dirt, gravel, rivers, ponds, ...
-    - Biome Depth [TODO] - cliffs, ledges, etc -> /home/spenlep/workplace/z-day/V2-DEPTH.md
+    - Biome Depth [DONE] - cliffs, ledges, etc -> /home/spenlep/workplace/z-day/V2-DEPTH.md
+    - Biome Paths [DONE] - dirt/gravel path, road, rail-road, etc
     - Boime Props [TODO] -  trees, bushes, rocks, locks, ferns, ...
-    - Biome Paths [TODO] - dirt/gravel path, road, rail-road, etc
 
   3. Area - roads/paths, buildings, houses, buildings w/ doors, ladders, hatches, more props like fences, chests, garbage cans (all the interactables!)
   Roads are a bridge between areas and biomes - this is the only time they connect!!

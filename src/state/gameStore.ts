@@ -29,7 +29,11 @@
  */
 import { persist } from 'zustand/middleware';
 import { createStore } from 'zustand/vanilla';
-import { DEBUG_MODE, GAME_VERSION, TILE_SIZE } from '../constants';
+import {
+	GAME_VERSION,
+	TILE_SIZE,
+	TOGGLE_DEV_TESTING_WORLD,
+} from '../constants';
 import { MAX_TAMED_DOGS } from '../entities/actors/DogTypes';
 import { type BuffRecord, playerBuffs } from '../entities/traits/Buffs';
 import { type DebuffRecord, playerDebuffs } from '../entities/traits/Debuffs';
@@ -57,6 +61,11 @@ import {
 	PLAYER_STATS,
 } from '../entities/actors/PlayerConfig';
 import { mintWorldSeed } from '../Rng';
+import {
+	PLAY_TESTING_MAP_ID,
+	PLAY_TESTING_SPAWN,
+	isPlayTesting,
+} from '../RunMode';
 import { saveSlotPersistOptions } from './saveSlotStorage';
 import { globalStore, LOCAL_PLAYER_ID } from './globalStore';
 import { MapObjectState } from '../entities/world/MapObjectState';
@@ -249,9 +258,9 @@ function isSlotBarItem(itemId: string): boolean {
 }
 
 // --- DEV TESTING: initial game state ---
-// Edit this single block to change what a fresh game looks like under DEBUG_MODE.
-// Applied only when DEBUG_MODE is true; a fresh game otherwise starts truly empty, so AI
-// training (which always runs with DEBUG_MODE off) and human play share one default.
+// Edit this single block to change what a fresh game looks like under TOGGLE_DEV_TESTING_WORLD.
+// Applied only when TOGGLE_DEV_TESTING_WORLD is true; a fresh game otherwise starts truly empty, so AI
+// training (which always runs with TOGGLE_DEV_TESTING_WORLD off) and human play share one default.
 /**
  * DEV TESTING: a full stack of **every** item, so all art, every stat card and each rarity
  * outline is visible in the inventory — and every item-gated feature (the minimap's radar
@@ -272,10 +281,12 @@ const DEV_INITIAL_INVENTORY: InventorySlot[] = [
 			itemId: id,
 			quantity: ITEM_REGISTRY[id].maxStack,
 		})),
-	// DEV TESTING: a deliberate second .556 stack, to eyeball that spending from one stack
-	// leaves the other untouched and doesn't slide it into the emptied cell.
-	{ itemId: ItemId.AMMO_556, quantity: 30 },
 ];
+
+/** DEV TESTING: base max health, in place of `PLAYER_STATS.health`, so play tests aren't cut short. */
+const DEV_MAX_HEALTH = 9999;
+const baseMaxHealth = () =>
+	isPlayTesting() ? DEV_MAX_HEALTH : PLAYER_STATS.health;
 
 // Padded/truncated to WEAPON_SLOT_COUNT, so this list doesn't have to be re-edited when
 // the slot count changes.
@@ -302,25 +313,29 @@ export function freshDefaultState() {
 		masterVolume: 1.0,
 		musicEnabled: true,
 		screenShake: true,
-		health: PLAYER_STATS.health,
-		maxHealth: PLAYER_STATS.health,
+		debugMode: false,
+		health: baseMaxHealth(),
+		maxHealth: baseMaxHealth(),
 		hunger: PLAYER_INITIAL_HUNGER,
 		maxHunger: PLAYER_MAX_HUNGER,
 		currentMap: '001_overworld', // TODO-DEV-TESTING
 		playerPosition: { x: 880, y: 768 }, // spawnX:55 * 16, spawnY:48 * 16 from 001_overworld.json
-		inventory: (DEBUG_MODE
+		inventory: (TOGGLE_DEV_TESTING_WORLD
 			? DEV_INITIAL_INVENTORY.map((s) => ({ ...s }))
 			: []) as InventoryGrid,
-		equippedSlots: DEBUG_MODE
+		equippedSlots: TOGGLE_DEV_TESTING_WORLD
 			? [...DEV_INITIAL_EQUIPPED]
 			: normalizeSlots([], 0).equippedSlots,
 		activeSlotIndex: 0,
 		equippedHeadgear: null as string | null,
 		equippedArmor: null as string | null,
-		equippedShoes: (DEBUG_MODE ? ItemId.TACTICAL_CROCS : null) as string | null,
-		equippedBackpack: (DEBUG_MODE ? ItemId.ASSAULT_PACK : null) as
+		equippedShoes: (TOGGLE_DEV_TESTING_WORLD ? ItemId.TACTICAL_CROCS : null) as
 			string | null,
-		equippedOffhand: (DEBUG_MODE ? ItemId.RADAR : null) as string | null,
+		equippedBackpack: (TOGGLE_DEV_TESTING_WORLD
+			? ItemId.ASSAULT_PACK
+			: null) as string | null,
+		equippedOffhand: (TOGGLE_DEV_TESTING_WORLD ? ItemId.RADAR : null) as
+			string | null,
 		lastSaveTimestamp: null as number | null,
 		createdTimestamp: null as number | null,
 		visitedLocations: {} as Record<string, boolean>,
@@ -370,8 +385,9 @@ const OVERWORLD_SPAWNS: ReadonlyArray<
  */
 // TODO-DEV-TESTING: random start map is temporary — switch back to `freshDefaultState()` (001_overworld) later.
 export function freshNewGameState() {
-	const [currentMap, spawnX, spawnY] =
-		OVERWORLD_SPAWNS[mintWorldSeed() % OVERWORLD_SPAWNS.length];
+	const [currentMap, spawnX, spawnY] = isPlayTesting()
+		? [PLAY_TESTING_MAP_ID, PLAY_TESTING_SPAWN.x, PLAY_TESTING_SPAWN.y]
+		: OVERWORLD_SPAWNS[mintWorldSeed() % OVERWORLD_SPAWNS.length];
 	return {
 		...freshDefaultState(),
 		currentMap,
@@ -419,6 +435,8 @@ export interface GameState {
 	masterVolume: number;
 	musicEnabled: boolean;
 	screenShake: boolean;
+	/** Settings toggle: mirrors the Settings debug toggle. See `isDebugMode`. */
+	debugMode: boolean;
 	health: number;
 	maxHealth: number;
 	/**
@@ -616,6 +634,7 @@ export interface GameState {
 	setMasterVolume: (v: number) => void;
 	setMusicEnabled: (v: boolean) => void;
 	setScreenShake: (v: boolean) => void;
+	setDebugMode: (v: boolean) => void;
 	/**
 	 * Bumps `killCount`, and appends `type` to `discoveredEnemies` on its first kill. Called only
 	 * from `EnemySystem.damageEnemy`'s kill path.
@@ -1328,8 +1347,7 @@ export const gameStore = createStore<GameState>()(
 				getPlayerMaxHealth: () => {
 					const state = get();
 					const scaled =
-						PLAYER_STATS.health *
-						state.getArmorMultiplier(StatMultiplier.HEALTH);
+						baseMaxHealth() * state.getArmorMultiplier(StatMultiplier.HEALTH);
 					const boost = wornGear(state).reduce(
 						(sum, itemId) =>
 							sum + (ITEM_REGISTRY[itemId]?.metadata?.healthBoost ?? 0),
@@ -1472,6 +1490,7 @@ export const gameStore = createStore<GameState>()(
 					set({ masterVolume: Math.min(1.0, Math.max(0, v)) }),
 				setMusicEnabled: (v) => set({ musicEnabled: !!v }),
 				setScreenShake: (v) => set({ screenShake: v }),
+				setDebugMode: (v) => set({ debugMode: v }),
 
 				/**
 				 * Records a newly tamed dog. Returns false and changes nothing when the player is
@@ -1504,7 +1523,8 @@ export const gameStore = createStore<GameState>()(
 
 				clearSave: () => {
 					// freshDefaultState deep-copies everything mutable, so no per-field copies here.
-					set(freshNewGameState());
+					// The debug toggle is a developer's choice about the page, not part of a run, so it survives.
+					set({ ...freshNewGameState(), debugMode: get().debugMode });
 					// Single player: the shared world is per-save, so a new game resets it too. (The
 					// multiplayer world is persistent and never cleared from the client — phase 2 swaps
 					// this out along with the rest of the globalStore wiring.)

@@ -94,6 +94,26 @@ export interface Depth extends Rect {
   stats: Record<string, unknown>;
 }
 
+// Roads (lib/roads/): every route over the grid, by tier (lib/config/roads.ts), and the biome cells
+// they link. Routes are grid tile indices; `span` is the drawn stretch (tier 0 draws nothing).
+export interface RoadRoute {
+  tier: number;
+  kind: 'natural' | 'area' | 'branch' | 'paved';
+  from: string; // cell keys, area ids for an 'area' route
+  to: string;
+  path: number[];
+  span: [number, number];
+  material?: string; // its tier's material picked for it
+}
+
+export interface Roads extends Rect {
+  cells: { key: string; biome: string; x: number; y: number }[];
+  links: string[][];
+  routes: RoadRoute[];
+  reserved: number[]; // per grid tile, 1 = keep clear (lib/roads/reserve.ts)
+  stats: Record<string, unknown>;
+}
+
 // The world grid: terrain + biome layers over `bounds`, and the tilesets its tiles use.
 export interface Grid extends Rect {
   tilesets: string[];

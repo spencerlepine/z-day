@@ -1,3 +1,5 @@
+TODO: max item stack count!!
+
 # Game Balance — Design Principles
 
 How survival, combat and loot fit together in Z-Day, and the reasoning behind the current numbers.

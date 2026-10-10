@@ -68,7 +68,8 @@ export function attachBuildingInteriors(interactables, structureLayer, width, he
 
   for (const cell of doorCells) {
     if (budget.remaining <= 0 || specs.length >= maxPerMap) {
-      structureLayer[idx(cell.x, cell.y, width)] = cell.sealGid ?? (cell.lowerStorey ? BUILDING.CENTER : BUILDING.B);
+      // A side door's cell is open ground beside the wall, so there is nothing to seal: it just never gets its door.
+      if (!cell.side) structureLayer[idx(cell.x, cell.y, width)] = cell.sealGid ?? (cell.lowerStorey ? BUILDING.CENTER : BUILDING.B);
       budget.sealed++;
       continue;
     }
@@ -76,11 +77,13 @@ export function attachBuildingInteriors(interactables, structureLayer, width, he
     // A street lot's door (`walk`, `streetSpots`) gets its walk down to the road instead of an apron.
     const apron = rng() < CONFIG.structureGround.doorApronChance;
     if (cell.walk) planDoorWalk(plan, width, height, cell.walk);
-    else if (apron) planDoorApron(plan, width, height, cell.x, cell.y);
+    else if (apron && !cell.side) planDoorApron(plan, width, height, cell.x, cell.y);
 
     const destId = childMapId(mapId, specs.length);
-    const boarded = createRng(rngSeed ^ hashString(destId) ^ CONFIG.interiors.boardedDoorSeedSalt)() < CONFIG.interiors.boardedDoorChance;
-    const doorType = boarded ? CONFIG.interiors.boardedDoorType : CONFIG.interiors.doorType;
+    // A side door has no boarded frames, so it is never boarded up.
+    const boarded = !cell.side && createRng(rngSeed ^ hashString(destId) ^ CONFIG.interiors.boardedDoorSeedSalt)() < CONFIG.interiors.boardedDoorChance;
+    const doorType = cell.side ? CONFIG.interiors.sideDoorType : boarded ? CONFIG.interiors.boardedDoorType : CONFIG.interiors.doorType;
+    const sideArrival = cell.side && sideArrivalOf(cell);
     interactables.push({
       id: `${mapId}_${String(idCounter[0]++).padStart(3, '0')}`,
       type: doorType,
@@ -89,8 +92,9 @@ export function attachBuildingInteriors(interactables, structureLayer, width, he
       destination: destId,
       // Stepping back out of the building: two tiles below its door, facing away from it — a tile clear
       // of the trigger, so a direction still held from the way in does not walk them straight back.
-      arrival: { x: cell.x, y: cell.y + 2 },
-      arrivalFacing: Facing.DOWN,
+      // A side door's is the tile beside it, facing away (east door: east).
+      arrival: sideArrival ? sideArrival.arrival : { x: cell.x, y: cell.y + 2 },
+      arrivalFacing: sideArrival ? sideArrival.facing : Facing.DOWN,
       // A sheet building's door draws its own variant's frames (`placeSheetBuilding`), boarded up when it is a boarded door.
       ...(cell.sprites ? { sprites: boarded ? boardedSprites(cell.sprites) : cell.sprites } : cell.lowerStorey ? { sprites: lowerStoreySprites(doorType) } : {}),
     });
@@ -121,6 +125,12 @@ export function attachBuildingInteriors(interactables, structureLayer, width, he
   }
 
   return specs;
+}
+
+/** Where a player stepping back out of a side door lands: the tile beside it, facing away from the building. */
+function sideArrivalOf(cell) {
+  const east = cell.side === 'east';
+  return { arrival: { x: cell.x + (east ? 1 : -1), y: cell.y }, facing: east ? Facing.RIGHT : Facing.LEFT };
 }
 
 /** Records `kind` as taken in this chunk and returns it. */

@@ -8,6 +8,8 @@
     "regen:minimap": "node scripts/generate-minimap.ts",
     "release": "npm run lint && npm run typecheck && npm run regen:maps && npm run regen:minimap && node scripts/verify-maps.ts",
     "preview": "vite --config preview/vite.config.ts",
+    "render:roads": "node scripts/render-roads.ts",
+    "render:crop": "node scripts/render-crop.ts",
     "typecheck": "tsc --noEmit",
     "lint": "eslint . --ext .ts"
   },

@@ -1,0 +1,48 @@
+{
+  "frames": {
+    "swipe_l_down_0": { "frame": { "x": 0, "y": 0, "w": 32, "h": 32 } },
+    "swipe_l_down_1": { "frame": { "x": 32, "y": 0, "w": 32, "h": 32 } },
+    "swipe_l_down_2": { "frame": { "x": 64, "y": 0, "w": 32, "h": 32 } },
+    "swipe_l_down_3": { "frame": { "x": 96, "y": 0, "w": 32, "h": 32 } },
+    "swipe_l_down_4": { "frame": { "x": 0, "y": 32, "w": 32, "h": 32 } },
+    "swipe_l_down_5": { "frame": { "x": 32, "y": 32, "w": 32, "h": 32 } },
+    "swipe_l_right_0": { "frame": { "x": 64, "y": 32, "w": 32, "h": 32 } },
+    "swipe_l_right_1": { "frame": { "x": 96, "y": 32, "w": 32, "h": 32 } },
+    "swipe_l_right_2": { "frame": { "x": 0, "y": 64, "w": 32, "h": 32 } },
+    "swipe_l_right_3": { "frame": { "x": 32, "y": 64, "w": 32, "h": 32 } },
+    "swipe_l_right_4": { "frame": { "x": 64, "y": 64, "w": 32, "h": 32 } },
+    "swipe_l_right_5": { "frame": { "x": 96, "y": 64, "w": 32, "h": 32 } },
+    "swipe_l_up_0": { "frame": { "x": 0, "y": 96, "w": 32, "h": 32 } },
+    "swipe_l_up_1": { "frame": { "x": 32, "y": 96, "w": 32, "h": 32 } },
+    "swipe_l_up_2": { "frame": { "x": 64, "y": 96, "w": 32, "h": 32 } },
+    "swipe_l_up_3": { "frame": { "x": 96, "y": 96, "w": 32, "h": 32 } },
+    "swipe_l_up_4": { "frame": { "x": 0, "y": 128, "w": 32, "h": 32 } },
+    "swipe_l_up_5": { "frame": { "x": 32, "y": 128, "w": 32, "h": 32 } },
+    "swipe_l_down_right_0": { "frame": { "x": 64, "y": 128, "w": 32, "h": 32 } },
+    "swipe_l_down_right_1": { "frame": { "x": 96, "y": 128, "w": 32, "h": 32 } },
+    "swipe_l_down_right_2": { "frame": { "x": 0, "y": 160, "w": 32, "h": 32 } },
+    "swipe_l_down_right_3": { "frame": { "x": 32, "y": 160, "w": 32, "h": 32 } },
+    "swipe_l_down_right_4": { "frame": { "x": 64, "y": 160, "w": 32, "h": 32 } },
+    "swipe_l_down_right_5": { "frame": { "x": 96, "y": 160, "w": 32, "h": 32 } },
+    "swipe_l_up_right_0": { "frame": { "x": 0, "y": 192, "w": 32, "h": 32 } },
+    "swipe_l_up_right_1": { "frame": { "x": 32, "y": 192, "w": 32, "h": 32 } },
+    "swipe_l_up_right_2": { "frame": { "x": 64, "y": 192, "w": 32, "h": 32 } },
+    "swipe_l_up_right_3": { "frame": { "x": 96, "y": 192, "w": 32, "h": 32 } },
+    "swipe_l_up_right_4": { "frame": { "x": 0, "y": 224, "w": 32, "h": 32 } },
+    "swipe_l_up_right_5": { "frame": { "x": 32, "y": 224, "w": 32, "h": 32 } }
+  },
+  "animations": {
+    "swipe_l_down": ["swipe_l_down_0", "swipe_l_down_1", "swipe_l_down_2", "swipe_l_down_3", "swipe_l_down_4", "swipe_l_down_5"],
+    "swipe_l_right": ["swipe_l_right_0", "swipe_l_right_1", "swipe_l_right_2", "swipe_l_right_3", "swipe_l_right_4", "swipe_l_right_5"],
+    "swipe_l_up": ["swipe_l_up_0", "swipe_l_up_1", "swipe_l_up_2", "swipe_l_up_3", "swipe_l_up_4", "swipe_l_up_5"],
+    "swipe_l_down_right": ["swipe_l_down_right_0", "swipe_l_down_right_1", "swipe_l_down_right_2", "swipe_l_down_right_3", "swipe_l_down_right_4", "swipe_l_down_right_5"],
+    "swipe_l_up_right": ["swipe_l_up_right_0", "swipe_l_up_right_1", "swipe_l_up_right_2", "swipe_l_up_right_3", "swipe_l_up_right_4", "swipe_l_up_right_5"]
+  },
+  "meta": {
+    "image": "32x32-swipe_l-sheet.png",
+    "size": { "w": 128, "h": 256 },
+    "scale": 1,
+    "fps": 12,
+    "loop": false
+  }
+}

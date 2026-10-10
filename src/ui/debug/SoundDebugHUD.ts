@@ -1,5 +1,5 @@
 /**
- * SoundDebugHUD — DEBUG_MODE-only readout of currently playing audio.
+ * SoundDebugHUD — debug-mode-only readout of currently playing audio.
  *
  * Lists each sound's filename in a fixed stack of rows for roughly the duration it
  * plays, making it possible to see what fired (and what's spamming) without a mixer.

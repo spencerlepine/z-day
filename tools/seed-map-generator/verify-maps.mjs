@@ -434,6 +434,9 @@ const INTERACTABLE_FRAMES = {
   mine_portal_timber: 'mine-portal-timber-boarded',
   mine_portal_concrete: 'mine-portal-concrete-closed',
   mine_portal_caved: 'mine-portal-caved',
+  cave_mouth_rock: 'cave-rock-rock-ring-south',
+  cave_mouth_sand: 'cave-sand-rock-ring-south',
+  side_door: 'side-door-log-cabin-bevel-west',
   mine_shaft_collar: 'mine-shaft-collar-capped',
   mine_cliff_ladder: 'mine-cliff-ladder',
   mine_ground_hatch: 'mine-ground-hatch-closed',
@@ -962,6 +965,17 @@ function checkDoorOrientation(file, map, rules) {
     if (layers.some((data) => data[self] !== 0 && rules.get(data[self]) !== undefined)) {
       console.log(`${file}: door ${door.id} at (${door.x}, ${door.y}) has a solid tile on its own cell — buried`);
       bad++;
+      continue;
+    }
+
+    // A side door (east / west wall) is approached from the side: what must be walkable is its `arrival` tile, not the one below.
+    if (door.type === 'side_door') {
+      const a = door.arrival;
+      const ai = a ? a.y * W + a.x : -1;
+      if (!a || a.x < 0 || a.x >= W || a.y < 0 || a.y >= H || fullyBlocked(ai) || isWater(ai)) {
+        console.log(`${file}: side door ${door.id} at (${door.x}, ${door.y}) has no walkable arrival tile beside it`);
+        bad++;
+      }
       continue;
     }
 

@@ -125,6 +125,9 @@ export const interiors = {
   // smash it, or pry it with a crowbar.
   doorType: 'door',
   boardedDoorType: 'wooden_door',
+  // The door in a turned building's side wall (`placeSheetBuilding`'s `side`): opens by itself, is never boarded, and its way
+  // back out lands one tile off it, facing away (`sideArrival` in lib/interiors.mjs).
+  sideDoorType: 'side_door',
   boardedDoorChance: 0.15,
   // Its own stream (as `interiorMaterials.seedSalt`), so rolling it moves nothing the shared `rng` draws.
   boardedDoorSeedSalt: 0xd00f,

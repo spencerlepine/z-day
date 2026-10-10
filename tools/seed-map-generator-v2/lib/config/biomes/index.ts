@@ -41,8 +41,12 @@ const BIOMES: Biome[] = [plains, desert, lake, forest, swamp];
 
 // Ground materials, bottom → top. A higher material draws its ragged edge over a lower one, and the
 // lower one runs on underneath it (so grass meets sand with a grass edge, no dirt seam). Liquids are
-// lowest: land always overlaps them, so shores read right. Dirt is the base under everything.
-const MATERIAL_ORDER: string[] = ['water', 'swamp-water', 'sand', 'gravel', 'bog', 'dead-grass', 'grass', 'forest-floor', 'rock'];
+// lowest: land always overlaps them, so shores read right. Dirt is the base under everything. Road
+// surfaces (lib/roads/) sit on top, so a road's edge always draws over the ground it crosses.
+const MATERIAL_ORDER: string[] = [
+  'water', 'swamp-water', 'sand', 'gravel', 'bog', 'dead-grass', 'grass', 'forest-floor', 'rock',
+  'dirt-path', 'gravel-path', 'dirt-road', 'dock-plank', 'sidewalk', 'paved-road',
+];
 
 // Liquids: a biome's `dirt` share never lands on them.
 const LIQUIDS: (string | null)[] = ['water', 'swamp-water'];

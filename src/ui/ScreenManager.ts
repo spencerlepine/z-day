@@ -5,7 +5,7 @@
 graph TD
     %% --- Top-Level Branch: Title Screen Loop ---
     subgraph TitleScreenGroup [Title Screen System]
-        TitleScreenUI["TitleScreenUI<br>• Play<br>• Save Data<br>• How to Play<br>• Credits<br>• Settings"]
+        TitleScreenUI["TitleScreenUI<br>• Play<br>• Save Slots<br>• How to Play<br>• Credits<br>• Settings"]
         SaveDataScreenUI["SaveDataScreenUI<br>• Export<br>• Delete<br>• Import<br>• Back"]
         LANOptionsScreenUI["LANOptionsScreenUI<br>• Host<br>• Join<br>• Back"]
         ChooseSlotScreenUI["ChooseSlotScreenUI<br>• Save 1-3 / New Mission<br>• Back"]
@@ -21,7 +21,7 @@ graph TD
     TitleScreenUI -->|"Click 'Play'"| ChooseSlotScreenUI
     ChooseSlotScreenUI -->|"Pick a slot"| GameUI
     ChooseSlotScreenUI -->|"Click 'Back'"| TitleScreenUI
-    TitleScreenUI -->|"Click 'Save Data'"| SaveDataScreenUI
+    TitleScreenUI -->|"Click 'Save Slots'"| SaveDataScreenUI
     TitleScreenUI -->|"Click 'How to Play'"| GuideScreenUI
     TitleScreenUI -->|"Click 'Credits'"| CreditsScreenUI
     TitleScreenUI -->|"Click 'Settings'"| SettingsScreenUI
@@ -82,7 +82,7 @@ If the gameStore is empty, render "New Game" text for the first button. If the g
 |                    +-----------------+                    |
 |                    |   New Mission   |                    |
 |                    +-----------------+                    |
-|                    |    Save Data    |                    |
+|                    |    Save Slots    |                    |
 |                    +-----------------+                    |
 |                    |   How to Play   |                    |
 |                    +-----------------+                    |
@@ -106,7 +106,7 @@ If the gameStore is empty, render "New Game" text for the first button. If the g
 |                    +-----------------+                    |
 |                    |      LAN        |                    |
 |                    +-----------------+                    |
-|                    |    Save Data    |                    |
+|                    |    Save Slots    |                    |
 |                    +-----------------+                    |
 |                    |   How to Play   |                    |
 |                    +-----------------+                    |
@@ -168,7 +168,7 @@ Slot labels are read-only; only export, delete, import and back are navigable.
 +-----------------------------------------------------------+
 
 |                                                           |
-|                     [ Save Data UI ]                      |
+|                     [ Save Slots UI ]                      |
 |                                                           |
 |              +-----------------+ +---+ +---+              |
 |              |     Save 1      | | ↓ | | ✕ |              |
@@ -444,7 +444,7 @@ const SCREEN_KEY_HINTS: Partial<Record<ScreenId, KeyHint[]>> = {
  * so `show()` triggers it with no code here.
  *
  * **Opt in only for an overlay** (`pushOverlay`-style: pause, dialog, death) — something is
- * meant to show through it. A base screen (`switchTo`: title, settings, guide, Save Data,
+ * meant to show through it. A base screen (`switchTo`: title, settings, guide, Save Slots,
  * credits) must stay opaque from frame one: the outgoing screen is gone on the same frame, so
  * a fade exposes the bare page, or the lit game world the pause dim had been covering. See
  * `.ui-screen` in `ui-styles.ts` for that rule and for why the hide stays instant.

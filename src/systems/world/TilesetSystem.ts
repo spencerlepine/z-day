@@ -244,7 +244,7 @@ interface ObjectDef {
 	description?: string;
 }
 
-interface ObjectSheetDef {
+export interface ObjectSheetDef {
 	name: string;
 	image: string;
 	tileWidth: number;
@@ -278,6 +278,13 @@ const OBJECT_SHEET_MODULES = import.meta.glob<{ default: ObjectSheetDef }>(
 	],
 	{ eager: true },
 );
+
+/** Every object sheet under `tiles/objects/`, atlases filtered out. */
+export function getObjectSheets(): ObjectSheetDef[] {
+	return Object.values(OBJECT_SHEET_MODULES)
+		.map((mod) => mod.default)
+		.filter(isObjectSheet);
+}
 
 /** An object sheet declares `objects` and a `firstgid`; a sprite atlas declares `frames`. */
 function isObjectSheet(sheet: unknown): sheet is ObjectSheetDef {
@@ -369,9 +376,7 @@ export class TilesetSystem {
 		const response = await fetch(resolveAssetPath(registryPath));
 		const data: { tilesets: TilesetDef[] } = await response.json();
 
-		const sheets = Object.values(OBJECT_SHEET_MODULES)
-			.map((mod) => mod.default)
-			.filter(isObjectSheet);
+		const sheets = getObjectSheets();
 		for (const sheet of sheets) this.indexObjects(sheet);
 
 		this.registry = [...data.tilesets, ...sheets.map(objectSheetToTileset)];

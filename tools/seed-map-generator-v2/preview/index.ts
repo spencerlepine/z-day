@@ -5,6 +5,7 @@
 
 import { loadSheets } from './sheets.ts';
 import { mountDepth, type DepthData } from './depth.ts';
+import { mountRoads, type RoadsData } from './roads.ts';
 import { saveUrl, readUrl } from './url.ts';
 
 interface Layer {
@@ -104,7 +105,7 @@ async function getJson<T>(url: string): Promise<T> {
 // Data
 // ---------------------------------------------------------------------------
 
-const world = await getJson<{ terrain: PreviewMap; depth?: DepthData; objectSheets?: Parameters<typeof loadSheets>[2] }>('./world.json');
+const world = await getJson<{ terrain: PreviewMap; depth?: DepthData; roads?: RoadsData; objectSheets?: Parameters<typeof loadSheets>[2] }>('./world.json');
 const graph = await getJson<WorldGraph>(`${MAPS_DIR}/world-graph.json`);
 const depthOf = (id: string) => (/^(\d+(?:-\d+)*)_/.exec(id)?.[1] ?? '').split('-').length - 1;
 const maps: PreviewMap[] = (await Promise.all(graph.nodes.map(({ id }) => getJson<WorldMap>(`${MAPS_DIR}/${id}.json`)))).map((m) => ({
@@ -121,6 +122,7 @@ const maps: PreviewMap[] = (await Promise.all(graph.nodes.map(({ id }) => getJso
 }));
 const terrain = { ...world.terrain, id: 'terrain', terrain: true };
 const depth = world.depth ? mountDepth(world.depth, () => requestDraw()) : null;
+const roads = world.roads ? mountRoads(world.roads, () => requestDraw()) : null;
 
 const { ensureSheets, sourceOf, colorOf } = await loadSheets(ASSETS, report, world.objectSheets);
 
@@ -428,7 +430,7 @@ function draw() {
 
   for (const v of [overworld, indoor].filter((v): v is View => !!v)) {
     if (v.ready) paint(v, level, targets.get(v)!);
-    if (v === overworld) depth?.draw(ctx, cam, cam.zoom * dpr(), dpr());
+    if (v === overworld) for (const overlay of [depth, roads]) overlay?.draw(ctx, cam, cam.zoom * dpr(), dpr());
     if (state.markers) {
       drawLinks(v);
       if (v === indoor) drawOverworldDoors(v);
@@ -479,7 +481,7 @@ function updateHud() {
     const ty = Math.floor((cam.y + mouse.y / cam.zoom) / T);
     lines.push(`world tile ${tx}, ${ty}`);
   }
-  hud.textContent = lines.join('\n');
+  hud.textContent = [...lines, ...(roads?.hud() ?? [])].join('\n');
 }
 
 // ---------------------------------------------------------------------------

@@ -192,6 +192,9 @@ export enum EnemyType {
 	LURCHER_ZOMBIE = 'lurcher-zombie',
 	/** Placed on swamp water by the map, never rolled from SPAWN_WEIGHTS — see SubmergedConfig. */
 	SWAMP_ZOMBIE = 'swamp-zombie',
+	/** Forest wildlife, rolled by `EnemySystem.spawnBears` and never from SPAWN_WEIGHTS — see BEAR_SPAWN_WEIGHTS. */
+	BROWN_BEAR = 'brown-bear',
+	SPIRIT_BEAR = 'spirit-bear',
 }
 
 /**
@@ -311,6 +314,12 @@ export interface EnemyTypeDef {
 	 */
 	dropChance: number;
 	/**
+	 * Items rolled independently of `lootTable`, each at its own chance, whenever the kill drops at
+	 * all. For a trophy that must stay rare however short the table is — a literal table entry
+	 * competes for weight with its siblings, so it cannot.
+	 */
+	rareDrops?: { itemId: ItemId; chance: number }[];
+	/**
 	 * Chance (0..1) that one of this type's **melee** strikes opens a bleeding wound on the player —
 	 * `DebuffType.BLEED`, rolled per landed hit in `EnemySystem.executeAbility`.
 	 *
@@ -405,6 +414,11 @@ export interface EnemyTypeDef {
 	 * timers: it rushes, gasses out, stands panting, then rushes again once recovered.
 	 */
 	sprint?: SprintConfig;
+	/**
+	 * Roams a map as part of its fauna rather than arriving in a zombie wave: it neither counts
+	 * against the wave caps nor holds a cleared room open. See `EnemySystem.spawnBears`.
+	 */
+	wildlife?: boolean;
 	/** If true, enemy never attacks — charges toward player, stops short, pauses, then flees. */
 	passive?: boolean;
 	/** Tiles away from player where a passive enemy stops its charge. */
@@ -516,6 +530,104 @@ function generatedZombie(
 				animation: 'death',
 				frameDuration: 0.1,
 				groundRowPx: GENERATED_ZOMBIE_GROUND_ROW_PX,
+			},
+		},
+	};
+}
+
+/**
+ * The bears from `tools/character-sprite-generator` (`models/brown-bear.model`, `spirit-bear.model`):
+ * 32×32 cells, eight directions, 12 fps run sheet, own death sheet. Feet sit on row 20 of the cell.
+ * Three strikes — a bite and two claw swipes — rotate through their own cooldowns, so a bear
+ * never repeats one attack back to back.
+ */
+const BEAR_GROUND_ROW_PX = 20;
+const BEAR_HITBOX = { w: 16, h: 12 };
+const BEAR_MELEE_REACH_TILES = 1.5;
+const BEAR_RUN_FRAME_DURATION = 1 / 12;
+
+/** Brute-voiced for now: the closest existing growl. */
+const BEAR_SOUNDS: EntitySounds = {
+	attackSound: '/sfx/voice/brute/attack.ogg',
+	hurtSound: '/sfx/voice/brute/hurt.ogg',
+	deathSound: '/sfx/voice/brute/death.ogg',
+	spawnSound: null,
+	walkSound: '/sfx/voice/deer/hooves.ogg',
+	idleSound: '/sfx/voice/brute/idle.ogg',
+	idleSoundInterval: [8, 16],
+};
+
+const BEAR_LOOT: LootTableEntry[] = [ItemId.RAW_MEAT];
+
+/** Chance (0..1) a bear kill also yields its claw. TODO-HUMAN: dev value. */
+const BEAR_CLAW_DROP_CHANCE = 0.05;
+
+function bear(
+	folder: string,
+	name: string,
+	description: string,
+	tuning: {
+		health: number;
+		attack: number;
+		speed: number;
+		awarenessRadius: number;
+		biteCausesBleed: number;
+	},
+): EnemyTypeDef {
+	const sprite = `/sprites/characters/enemy/${folder}/`;
+	const strike = (
+		id: string,
+		animation: string,
+		damageScale: number,
+	): EnemyAbility => ({
+		kind: AbilityKind.MELEE,
+		id,
+		animation,
+		damage: Math.round(tuning.attack * damageScale),
+		rangeTiles: BEAR_MELEE_REACH_TILES,
+		cooldown: 2.4,
+		cooldownJitter: 0.3,
+		recovery: 0.6,
+		windup: 0.3,
+	});
+	return {
+		name,
+		description,
+		sprite,
+		portrait: `${sprite}128x128-profile-pic.png`,
+		attackSprite: `${sprite}32x32-attack-sheet.png`,
+		animations: ['idle', 'run', 'attack', 'swipe_l', 'swipe_r'],
+		wildlife: true,
+		sounds: BEAR_SOUNDS,
+		stats: {
+			health: tuning.health,
+			attack: tuning.attack,
+			speed: tuning.speed,
+			attackRadius: BEAR_MELEE_REACH_TILES,
+			attackCooldown: 2.4,
+			awarenessRadius: tuning.awarenessRadius,
+			hitboxW: BEAR_HITBOX.w,
+			hitboxH: BEAR_HITBOX.h,
+			hitboxOffsetX: (32 - BEAR_HITBOX.w) / 2,
+			hitboxOffsetY: BEAR_GROUND_ROW_PX - BEAR_HITBOX.h,
+		},
+		run: { speed: tuning.speed, frameDuration: BEAR_RUN_FRAME_DURATION },
+		lootTable: BEAR_LOOT,
+		maxDrops: 2,
+		dropChance: 1,
+		rareDrops: [{ itemId: ItemId.BEAR_CLAW, chance: BEAR_CLAW_DROP_CHANCE }],
+		biteCausesBleed: tuning.biteCausesBleed,
+		abilities: [
+			strike('swipeRight', 'swipe_r', 1),
+			strike('swipeLeft', 'swipe_l', 1),
+			strike('bite', 'attack', 1.2),
+		],
+		deathAnimations: {
+			[DeathAnimationKind.DEFAULT]: {
+				atlas: `${sprite}death.json`,
+				animation: 'death',
+				frameDuration: 0.1,
+				groundRowPx: BEAR_GROUND_ROW_PX,
 			},
 		},
 	};
@@ -1032,6 +1144,31 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
 			},
 		},
 	},
+	// TODO-HUMAN: placeholder tuning and flavour copy.
+	[EnemyType.BROWN_BEAR]: bear(
+		'brown-bear',
+		'Brown Bear',
+		'A scarred old bear gone wrong. Nothing in these woods hits harder.',
+		{
+			health: 250,
+			attack: 30,
+			speed: 1.1,
+			awarenessRadius: 6,
+			biteCausesBleed: 0.3,
+		},
+	),
+	[EnemyType.SPIRIT_BEAR]: bear(
+		'spirit-bear',
+		'Spirit Bear',
+		'A pale bear that turns up once in a long while. It is worse than the brown ones.',
+		{
+			health: 375,
+			attack: 45,
+			speed: 1.2,
+			awarenessRadius: 7,
+			biteCausesBleed: 0.4,
+		},
+	),
 };
 
 /**
@@ -1091,6 +1228,18 @@ export const SPAWN_WEIGHTS_BY_DIFFICULTY: Record<
 		{ type: EnemyType.REVENANT, weight: 3 },
 	],
 };
+
+/**
+ * What a forest bear turns out to be. Kept out of `SPAWN_WEIGHTS_BY_DIFFICULTY` on purpose: bears
+ * are fauna with their own per-chunk roll, not a zombie wave.
+ */
+export const BEAR_SPAWN_WEIGHTS: { type: EnemyType; weight: number }[] = [
+	{ type: EnemyType.BROWN_BEAR, weight: 95 },
+	{ type: EnemyType.SPIRIT_BEAR, weight: 5 },
+];
+
+/** Chance (0..1) that an outdoor chunk with forest floor has a bear at all. TODO-HUMAN: dev value. */
+export const BEAR_SPAWN_CHANCE = 0.25;
 
 /**
  * AI behaviour tuning shared by every enemy type. Per-type numbers (health,

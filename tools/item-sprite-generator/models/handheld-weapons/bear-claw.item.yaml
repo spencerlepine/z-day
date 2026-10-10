@@ -1,0 +1,20 @@
+name: bear-claw
+render: {inner_lines: selout, depth_jump: 0.1, ao: {strength: 0.5, threshold: 0.35}}
+materials:
+  claw: {ramp: paper}
+  tip: {ramp: plastic_white, priority: 2}
+  wrap: {ramp: signal_red, priority: 2}
+groups:
+  claw: {k: 0.03}
+parts:
+  - name: root
+    group: claw
+    mat: claw
+    cone: {a: [-0.5, 0, 0.4], b: [-0.2, 0, 0.56], r1: 0.14, r2: 0.12}
+    regions:
+      - {where: "x < -0.34", mat: wrap}
+  - {name: mid, group: claw, mat: claw, cone: {a: [-0.2, 0, 0.56], b: [0.1, 0, 0.68], r1: 0.12, r2: 0.085}}
+  - {name: upper, group: claw, mat: claw, cone: {a: [0.1, 0, 0.68], b: [0.36, 0, 0.62], r1: 0.085, r2: 0.05}}
+  - {name: point, group: claw, mat: tip, cone: {a: [0.36, 0, 0.62], b: [0.52, 0, 0.44], r1: 0.05, r2: 0.012}}
+tilt: [20, 0]
+lift: 0.2

@@ -11,7 +11,7 @@ const PREVIEW_WORLD = path.join(import.meta.dirname, 'preview/world.json');
 
 const started = Date.now();
 const cache = createCache();
-const { grid, depth, areaMaps, roomMaps, graph } = buildWorld(cache);
+const { grid, depth, roads, areaMaps, roomMaps, graph } = buildWorld(cache);
 cache.prune();
 const maps = [...areaMaps, ...roomMaps];
 
@@ -33,13 +33,14 @@ const graphOut = {
 };
 fs.writeFileSync(path.join(MAPS_DIR, GRAPH_FILE), JSON.stringify(graphOut, null, 2) + '\n');
 
-// Preview only: the world grid (terrain + biome + depth), its depth topology, and the object sheets it
-// uses (the preview can't glob them the way the game does), for preview/index.html.
+// Preview only: the world grid (terrain + biome + depth + roads), its depth topology, the road routes,
+// and the object sheets it uses (the preview can't glob them the way the game does), for preview/index.html.
 const objectSheets = grid.tilesets.filter((t) => !isGroundSheet(t)).map(sheetInfo);
-fs.writeFileSync(PREVIEW_WORLD, JSON.stringify({ terrain: grid, depth, objectSheets }));
+fs.writeFileSync(PREVIEW_WORLD, JSON.stringify({ terrain: grid, depth, roads, objectSheets }));
 console.log(`world: ${grid.width}x${grid.height} from (${grid.x},${grid.y}), ${roomMaps.length} indoor rooms`);
 const { biomes, river, dropped } = grid.biomeStats!;
 console.log(`biomes: ${Object.entries(biomes).map(([id, pct]) => `${id} ${pct}%`).join(', ')}; rivers ${river}%${dropped ? ` (${dropped} tiles lost a 3rd ground layer)` : ''}`);
 console.log(`depth: ${JSON.stringify(depth.stats)}`);
+console.log(`roads: ${JSON.stringify(roads.stats)}`);
 console.log(['cache:', ...cache.report()].join('\n'));
 console.log(`done in ${((Date.now() - started) / 1000).toFixed(1)}s`);

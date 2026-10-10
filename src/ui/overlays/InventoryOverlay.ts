@@ -2,8 +2,8 @@
  * InventoryOverlay — full-screen overlay: a tab strip over one bordered frame.
  *
  * The tabs are swapped in place with no transition by the slot-scroll keys (Q/E), which do nothing
- * else, and the walk stops at both ends — there is no wrap, so Q on the first tab does nothing and
- * its cap isn't drawn. Every tab always shows its icon *and*
+ * else, and the walk stops at both ends — there is no wrap, so Q on the first tab does nothing.
+ * No key caps are drawn on the strip. Every tab always shows its icon *and*
  * its label; the active one takes the lit fill. The strip carries no chrome of its own, is exactly
  * as wide as the frame, and clips rather than shrinks, so a strip wider than the frame slides —
  * see `syncTabScroll`.
@@ -205,6 +205,8 @@ enum CursorRegion {
 	SLOT_BAR = 'slot_bar',
 	/** The button column on the grid's left edge — `INVENTORY_BUTTONS`. */
 	BUTTONS = 'buttons',
+	/** The tab strip above the frame — LEFT/RIGHT switch tabs, DOWN returns to the tab's content. */
+	TABS = 'tabs',
 }
 
 /**
@@ -478,6 +480,8 @@ const DEX_PORTRAIT_U = 56;
 
 /** The atlas frame marking a boss's Journal card — the minimap's boss marker. */
 const DEX_BOSS_ICON_FRAME = 'map-marker-skull';
+/** Stands in for a type's profile pic until it has one (`items/16x16-placeholder-image-sprite`). */
+const DEX_PORTRAIT_PLACEHOLDER_FRAME = 'PLACEHOLDER-SLUG';
 
 /*
  * The rarity tiers the tooltip's tag is coloured for — the same `--ui-rarity-*` tokens as the slot
@@ -668,6 +672,8 @@ export class InventoryOverlay {
 		if (this.tab !== InventoryTab.INVENTORY)
 			return { ...base, region: MenuCursorRegion.NONE };
 		switch (this.region) {
+			case CursorRegion.TABS:
+				return { ...base, region: MenuCursorRegion.NONE };
 			case CursorRegion.GRID: {
 				const cell = this.gridCells(gameStore.getState())[
 					this.cursorCellIndex()
@@ -856,6 +862,7 @@ export class InventoryOverlay {
 			case CursorRegion.SLOT_BAR:
 				return OFFHAND_SLOT_INDEX + 1;
 			case CursorRegion.BUTTONS:
+			case CursorRegion.TABS:
 				return 1;
 		}
 	}
@@ -870,6 +877,7 @@ export class InventoryOverlay {
 			case CursorRegion.SLOT_BAR:
 				return this.slotCursor;
 			case CursorRegion.BUTTONS:
+			case CursorRegion.TABS:
 				return 0;
 		}
 	}
@@ -886,6 +894,7 @@ export class InventoryOverlay {
 				this.slotCursor = col;
 				return;
 			case CursorRegion.BUTTONS:
+			case CursorRegion.TABS:
 				return;
 		}
 	}
@@ -993,6 +1002,7 @@ export class InventoryOverlay {
 			case CursorRegion.SLOT_BAR:
 				return slotBarItemAt(state, this.slotCursor);
 			case CursorRegion.BUTTONS:
+			case CursorRegion.TABS:
 				return null;
 		}
 	}
@@ -1109,6 +1119,15 @@ export class InventoryOverlay {
 			if (this.input.justPressed(Action.SLOT_RIGHT)) this.stepTab(1);
 		}
 
+		// The cursor on the tab strip drives no tab's content, whichever tab is showing.
+		if (
+			this.mode === InventoryMode.DEFAULT &&
+			this.region === CursorRegion.TABS
+		) {
+			this.updateTabStrip();
+			return;
+		}
+
 		// The informational tab: nothing to select, only a pane to scroll.
 		if (this.tab === InventoryTab.JOURNAL) {
 			this.updateScrollTab();
@@ -1119,6 +1138,7 @@ export class InventoryOverlay {
 		// not run for a tab that isn't showing a grid. Rendered every frame like the others, which is
 		// what keeps the tab strip live.
 		if (this.tab === InventoryTab.SKILLS) {
+			if (this.input.justPressed(Action.UP)) this.region = CursorRegion.TABS;
 			this.render();
 			return;
 		}
@@ -1145,11 +1165,37 @@ export class InventoryOverlay {
 	 * modal input path as every other cursor in the menu. Clamped after render, by `syncPaneScroll`.
 	 */
 	private updateScrollTab() {
-		if (this.input.justPressed(Action.UP))
-			this.paneScroll -= uiPxValue(PANE_SCROLL_STEP_U);
+		// UP with the pane already at its top climbs onto the tab strip.
+		if (this.input.justPressed(Action.UP)) {
+			if (this.paneScroll <= 0) this.region = CursorRegion.TABS;
+			else this.paneScroll -= uiPxValue(PANE_SCROLL_STEP_U);
+		}
 		if (this.input.justPressed(Action.DOWN))
 			this.paneScroll += uiPxValue(PANE_SCROLL_STEP_U);
 		this.render();
+	}
+
+	/**
+	 * The cursor on the tab strip: LEFT/RIGHT walk the tabs (stopping at both ends, like Q/E), DOWN
+	 * drops back into the active tab's content — the grid's first row on the inventory tab, or a pane
+	 * that has overflow to scroll; a tab with neither keeps the cursor on the strip.
+	 */
+	private updateTabStrip() {
+		if (this.input.justPressed(Action.LEFT)) this.stepTab(-1);
+		if (this.input.justPressed(Action.RIGHT)) this.stepTab(1);
+		if (this.input.justPressed(Action.DOWN)) {
+			if (this.tab === InventoryTab.INVENTORY) this.enterGrid(0, 1);
+			else if (this.paneOverflows()) this.region = CursorRegion.GRID;
+		}
+		this.render();
+	}
+
+	/** Whether the showing tab has a pane with anything to scroll — else DOWN has nowhere to go. */
+	private paneOverflows(): boolean {
+		const pane = this.overlay.querySelector(
+			'.inv-scroll-pane',
+		) as HTMLElement | null;
+		return !!pane && pane.scrollHeight > pane.clientHeight;
 	}
 
 	/**
@@ -1469,7 +1515,7 @@ export class InventoryOverlay {
 					// Rows with nothing in them are skipped rather than stepped through, and running out of
 					// occupied rows is what carries the cursor out of the grid — see findSelectableRow.
 					const row = this.findSelectableRow(this.cursorRow - 1, -1);
-					if (row === -1) this.enterRegion(CursorRegion.SLOT_BAR);
+					if (row === -1) this.region = CursorRegion.TABS;
 					else {
 						this.cursorCol = this.nearestSelectableCol(row, this.cursorCol);
 						this.cursorRow = row;
@@ -1477,14 +1523,18 @@ export class InventoryOverlay {
 					return;
 				}
 				case CursorRegion.ARMOR:
-					this.armorCursor = Math.max(0, this.armorCursor - 1);
+					if (this.armorCursor === 0) this.region = CursorRegion.TABS;
+					else this.armorCursor -= 1;
 					return;
 				case CursorRegion.SLOT_BAR:
 					this.enterGrid(totalRows - 1, -1);
 					return;
 				// The button column is walked button by button and stops at both ends.
 				case CursorRegion.BUTTONS:
-					this.buttonCursor = Math.max(0, this.buttonCursor - 1);
+					if (this.buttonCursor === 0) this.region = CursorRegion.TABS;
+					else this.buttonCursor -= 1;
+					return;
+				case CursorRegion.TABS:
 					return;
 			}
 		}
@@ -1511,6 +1561,8 @@ export class InventoryOverlay {
 					INVENTORY_BUTTONS.length - 1,
 					this.buttonCursor + 1,
 				);
+				return;
+			case CursorRegion.TABS:
 				return;
 		}
 	}
@@ -1942,37 +1994,19 @@ export class InventoryOverlay {
 	/**
 	 * The tab strip. Every tab shows its icon and label; the active one takes the lit background,
 	 * so the current page is unmistakable. Widths follow the tab count.
-	 *
-	 * **The Q/E keycaps flank the active tab**, in the track just outside its border —
-	 * `prev [Q] [ACTIVE] [E] next`. They are the strip's only affordance, since Q/E do nothing else
-	 * in this menu and the tabs aren't clickable. In the track rather than pinned to the strip's
-	 * ends, so they ride along with the cursor and can never hang past the frame's edge, and the
-	 * strip's slide (`syncTabScroll`) keeps them in view with the tab. **Each is drawn only when that
-	 * way has a tab to go to** — the walk doesn't wrap, so the first tab has no Q and the last no E.
 	 */
 	private renderTabBar(): string {
 		const visible = this.visibleTabs();
-		const activeIndex = this.activeTabIndex();
-		const scrollLeft =
-			activeIndex > 0
-				? keycapHtml(Action.SLOT_LEFT, {
-						placement: KeycapPlacement.STATIC,
-						small: true,
-					})
-				: '';
-		const scrollRight =
-			activeIndex < visible.length - 1
-				? keycapHtml(Action.SLOT_RIGHT, {
-						placement: KeycapPlacement.STATIC,
-						small: true,
-					})
-				: '';
 		const tabs = visible
 			.map(({ tab, label, icon }) => {
 				const body = `${icon()}<span class="inv-tab__label">${label}</span>`;
-				return tab === this.tab
-					? `${scrollLeft}<div class="inv-tab active">${body}</div>${scrollRight}`
-					: `<div class="inv-tab">${body}</div>`;
+				const marks =
+					tab === this.tab &&
+					this.mode === InventoryMode.DEFAULT &&
+					this.region === CursorRegion.TABS
+						? cornerMarksHtml()
+						: '';
+				return `<div class="inv-tab${tab === this.tab ? ' active' : ''}">${body}${marks}</div>`;
 			})
 			.join('');
 		return (
@@ -1990,8 +2024,7 @@ export class InventoryOverlay {
 	 * **It moves only as far as the active tab needs**, from wherever it was left: a tab past the
 	 * right edge is brought in flush with it, a tab past the left edge flush with that, and a tab
 	 * already in view moves nothing. So walking right reveals tabs at the right edge and hides the
-	 * leftmost, and walking back left does the reverse. The span kept in view is the active tab
-	 * *with* its flanking Q/E caps, so a cap is never the part that gets clipped.
+	 * leftmost, and walking back left does the reverse.
 	 *
 	 * Needs measurement, so it runs after the markup lands — the same reason `syncPaneScroll` does.
 	 */
@@ -2004,12 +2037,8 @@ export class InventoryOverlay {
 		) as HTMLElement | null;
 		if (!strip || !active) return;
 		const view = strip.clientWidth;
-		const before = active.previousElementSibling as HTMLElement | null;
-		const after = active.nextElementSibling as HTMLElement | null;
-		const first = before?.classList.contains('ui-keycap') ? before : active;
-		const last = after?.classList.contains('ui-keycap') ? after : active;
-		const left = first.offsetLeft;
-		const right = last.offsetLeft + last.offsetWidth;
+		const left = active.offsetLeft;
+		const right = left + active.offsetWidth;
 		let scroll = this.tabScroll;
 		if (right > scroll + view) scroll = right - view;
 		if (left < scroll) scroll = left;
@@ -2022,8 +2051,8 @@ export class InventoryOverlay {
 	 * kill — exactly the stored order, which is append-only, so nothing here sorts. Nothing is
 	 * selectable, so there is no cursor and no highlighted card; UP/DOWN only scroll.
 	 *
-	 * Every card's art comes off its type def: `portrait` (an empty square of the same size when a
-	 * type has none yet, so the cards line up) and the boss skull whenever `boss` is declared.
+	 * Every card's art comes off its type def: `portrait` (the placeholder sprite when a type has
+	 * none yet, so the cards line up) and the boss skull whenever `boss` is declared.
 	 */
 	private renderJournalTab() {
 		const discovered = gameStore.getState().discoveredEnemies ?? [];
@@ -2032,7 +2061,7 @@ export class InventoryOverlay {
 				const def = ENEMY_TYPES[type];
 				const portrait = def.portrait
 					? `<img src="${resolveAssetPath(def.portrait)}" alt="" />`
-					: '';
+					: `<div class="inv-dex-placeholder">${spriteIconHtml(DEX_PORTRAIT_PLACEHOLDER_FRAME)}</div>`;
 				const skull = def.boss
 					? `<div class="inv-dex-skull">${spriteIconHtml(DEX_BOSS_ICON_FRAME)}</div>`
 					: '';
@@ -2813,6 +2842,7 @@ ${bunkerBevelCss('.inv-capacity', { chamfer: 1, frame: 1, positioned: false })}
          * the screen's centre; the fixed width is what lets the strip clip.
          */
         position: absolute;
+        z-index: 1;
         bottom: 100%;
         left: 0;
         width: 100%;
@@ -2833,6 +2863,9 @@ ${bunkerBevelCss('.inv-capacity', { chamfer: 1, frame: 1, positioned: false })}
         flex: 0 1 auto;
         min-width: 0;
         overflow: hidden;
+        /* Room for the cursor marks to hover outside the active tab; the negative margin cancels it. */
+        padding: ${artPx(2)} ${artPx(2)} ${artPx(4)};
+        margin: ${artPx(-2)} ${artPx(-2)} ${artPx(-4)};
       }
       .inv-tab-track {
         display: flex;
@@ -2843,8 +2876,8 @@ ${bunkerBevelCss('.inv-capacity', { chamfer: 1, frame: 1, positioned: false })}
       }
       /*
        * One tab chip: a plate stepped at its top corners only, its bottom flush on the frame's top
-       * edge. No corner marks: the active tab is already the lit one, so brackets on top of that was a
-       * third signal for the same fact. Widths are content-driven, because every tab shows its label.
+       * edge. Corner marks appear on the active tab only while the cursor is on the strip. Widths are
+       * content-driven, because every tab shows its label.
        */
       .inv-tab {
         --bv-outline: var(--ui-border-dark);
@@ -2890,6 +2923,10 @@ ${bunkerBevelCss('.inv-tab', { chamfer: 2, frame: 1, recess: 0, faceLayers: [BUN
         inset: ${artPx(1)} ${artPx(1)} 0;
         border-bottom-width: 0;
       }
+      /* Hovers just outside the chip, inside the strip's padding so the clip doesn't cut it. */
+      .inv-tab > .ui-corner-marks__frame {
+        inset: ${artPx(-2)};
+      }
       .inv-tab__icon {
         width: ${uiPx(20)};
         height: ${uiPx(20)};
@@ -2901,12 +2938,6 @@ ${bunkerBevelCss('.inv-tab', { chamfer: 2, frame: 1, recess: 0, faceLayers: [BUN
       .inv-tab.active .inv-tab__icon {
         opacity: 1;
         filter: none;
-      }
-      /* The Q/E caps either side of the active tab, outside its border — see renderTabBar(). */
-      .inv-tab-track > .ui-keycap {
-        flex: none;
-        align-self: center;
-        margin: 0 ${uiPx(4)} ${artPx(2)};
       }
       /*
        * The grid recess, its cells and the .dimmed treatment live in components/ItemGrid.ts — the
@@ -3048,6 +3079,11 @@ ${bunkerBevelCss('.inv-dex-portrait', { chamfer: 2, frame: 1, recess: 0 })}
         height: calc(100% - ${artPx(4)});
         clip-path: ${steppedCorners(1)};
         image-rendering: pixelated;
+      }
+      .inv-dex-placeholder {
+        position: absolute;
+        inset: ${artPx(2)};
+        clip-path: ${steppedCorners(1)};
       }
       .inv-dex-text {
         flex: 1;

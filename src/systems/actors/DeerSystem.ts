@@ -64,6 +64,7 @@ import {
 	pickClearWanderTarget,
 	pickFleeRoute,
 	pickSpawnPositions,
+	playTestingScatterPosition,
 	playDirectionalAnimation,
 	resetPathState,
 	rollWanderPause,
@@ -77,6 +78,7 @@ import {
 	tickWanderLeg,
 	WanderLegEvent,
 } from './AiShared';
+import { PLAY_TESTING_MAP_ID } from '../../RunMode';
 import { AnimationSystem } from '../render/AnimationSystem';
 import { BAR_STYLES, drawBar, placeBar } from '../feedback/BarRenderer';
 import { BLOOD_CHANCE, type BloodSystem } from '../feedback/BloodSystem';
@@ -218,6 +220,14 @@ export class DeerSystem {
 		// A transition spawns mid-frame, before the next frame's refresh — without this the
 		// clearance tests would dodge the previous map's crates.
 		this.collisionWorld.refresh();
+		// DEV TESTING: one of every deer type, all on the spawn tile.
+		if (chunk.id === PLAY_TESTING_MAP_ID) {
+			for (const type of Object.values(DeerType)) {
+				const pos = playTestingScatterPosition(DEER_TYPES[type].stats);
+				this.spawnSingleDeer(type, pos.x, pos.y);
+			}
+			return;
+		}
 
 		if (saved) {
 			for (const mob of saved) {

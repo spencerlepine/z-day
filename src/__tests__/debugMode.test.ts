@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { DEBUG_MODE } from '../constants';
+import { TOGGLE_DEV_TESTING_WORLD } from '../constants';
 
 describe('release guard', () => {
-	// This fails the build if DEBUG_MODE is true. It may fail during local development when you
-	// flip DEBUG_MODE on. That's expected: ALWAYS keep this test, it protects the production release.
-	it('DEBUG_MODE is false', () => {
-		expect(DEBUG_MODE).toBe(false);
+	// This fails the build if TOGGLE_DEV_TESTING_WORLD is true. It may fail during local development when you
+	// flip TOGGLE_DEV_TESTING_WORLD on. That's expected: ALWAYS keep this test, it protects the production release.
+	it('TOGGLE_DEV_TESTING_WORLD is false', () => {
+		expect(TOGGLE_DEV_TESTING_WORLD).toBe(false);
 	});
 });

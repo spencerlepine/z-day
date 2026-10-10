@@ -714,3 +714,11 @@
 - **Result:** New tool `tools/interior-ledge-generator/` (fork of `ledge-tile-generator`): 44 `indoor-ledges-<material>` sheets (gids 6,000,001 + 10,000 per material, 1:1 with the interior materials, faces painted by `interior-wall-generator`'s own code), 5 corner styles (square, chamfer, round, bevel, rough), half ledges, indents, liquid pools, cliffs (pits to a floor, voids, raised blocks), S/E/W stairs, and the waist-high safety railing as railed twins of the cliff pieces (steel / timber / iron by setting) — fence done in this task, not a follow-up. Map generator: `lib/indoor-ledges.mjs` + `CONFIG.interiorLedges`, placed in warehouse / factory / power-plant rooms, large industrial rooms and network levels (raised tunnel `step`s). Design doc: `.dev/features/INTERIOR-HALF-HEIGHT-LEDGE.md`. Maps need regenerating to show them.
 - **Merged:** "Add half-ledges indoors for depth" (duplicate).
 - **Commit (pending, by hand):** `v0.5.2: add indoor ledges, water, cliffs`
+
+### Add bear hostile mobs (brown, white) [STATUS: DONE]
+- **What shipped:** Two enemy types, `BROWN_BEAR` (95%) and `SPIRIT_BEAR` (5%), on the existing enemy AI, damage choke points and drop code. Three rotating melee strikes: bite and two claw swipes (`swipe_l`, `swipe_r`). Flagged `wildlife` so they skip the wave caps. Rolled by `EnemySystem.spawnBears` on outdoor forest floor (25% per chunk), separate from `SPAWN_WEIGHTS_BY_DIFFICULTY`; saved rooms restore them. Art installed under `src/assets/sprites/characters/enemy/{brown-bear,spirit-bear}/`.
+- **Drops:** raw meat always; `ItemId.BEAR_CLAW` (legendary melee, 99 attack, `_trophy` so no rarity roll can produce it) via the new `EnemyTypeDef.rareDrops` at 5%. Icon model: `tools/item-sprite-generator/models/handheld-weapons/bear-claw.item.yaml`.
+- **Cub:** scrapped.
+- **Tests:** `src/__tests__/bear.test.ts`; `lootTables.test.ts` updated for `rareDrops` and wildlife.
+- **Placeholders (TODO-HUMAN):** tuning (250/375 hp, 30/45 attack), spawn chance, claw chance, brute-reused sounds.
+- **Commit (pending, by hand):** `v0.6.1: bear hostile mob`

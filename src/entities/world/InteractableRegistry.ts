@@ -94,6 +94,18 @@ export enum InteractableType {
 	/** A timber ladder bolted up a one-row ledge face (1x2). Walked into; not placed by the generator yet. */
 	MINE_CLIFF_LADDER = 'mine_cliff_ladder',
 	/**
+	 * A door in a building's EAST or WEST wall (models/side-doors/, the `side-doors` atlas): a 1x2 bump jutting out of the
+	 * wall, on the cell just outside the footprint. Opened like DOOR, but approached from the side, so no `wallDoor` grace;
+	 * the generator gives each instance its own `sprites` (material set, shape, facing) and an `arrival` beside it.
+	 */
+	SIDE_DOOR = 'side_door',
+	/**
+	 * A cave mouth in a rock face (models/cave-entrances/, the `cave-entrances` atlas): 2x2 like the mine portals, walked
+	 * into. One type per cliff colour (the ledge-tile-generator's rock and sand); the generator places them as bunker hatches.
+	 */
+	CAVE_MOUTH_ROCK = 'cave_mouth_rock',
+	CAVE_MOUTH_SAND = 'cave_mouth_sand',
+	/**
 	 * The mine levels' links (models/mine-links/, `CONFIG.interiors.levels` links `mine-*`). MINE_LADDER_UP and
 	 * MINE_CAGE_GATE stand in a north-wall slot two cells tall (`tileHeight` 2, the link on the slot's lower cell); the
 	 * ladder is walked into, the cage's gate slid up by hand first. MINE_LADDER_HOLE (a grated hole) and MINE_WINZE_HATCH
@@ -704,6 +716,54 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
 			[MapObjectState.DAMAGED]: 'mine-portal-caved',
 		},
 		fallbackColor: { intact: 0x4a3c2c, damaged: 0x4a3c2c },
+		tileHeight: 2,
+		tileWidth: 2,
+		interactSound: '/sfx/footsteps/dirt.ogg',
+	},
+	/** A side door (models/side-doors/): opened on approach like DOOR, drawn 1x2 (the link on the bottom cell). One frame, open or shut. */
+	[InteractableType.SIDE_DOOR]: {
+		type: InteractableType.SIDE_DOOR,
+		durability: 1,
+		minState: MapObjectState.DAMAGED,
+		destroyedBehavior: DestroyedBehavior.PERSIST,
+		removesColliderOnDamage: true,
+		interactAction: InteractAction.AUTO_OPEN,
+		sprites: {
+			[MapObjectState.INTACT]: 'side-door-log-cabin-bevel-west',
+			[MapObjectState.DAMAGED]: 'side-door-log-cabin-bevel-west',
+		},
+		fallbackColor: { intact: 0x5a4632, damaged: 0x3a2e20 },
+		tileHeight: 2,
+		interactSound: '/sfx/world/door-metal.ogg',
+	},
+	/** A cave mouth in a rock cliff's colours (models/cave-entrances/): 2x2, walked into. */
+	[InteractableType.CAVE_MOUTH_ROCK]: {
+		type: InteractableType.CAVE_MOUTH_ROCK,
+		durability: 1,
+		minState: MapObjectState.INTACT,
+		destroyedBehavior: DestroyedBehavior.PERSIST,
+		alwaysOpen: true,
+		sprites: {
+			[MapObjectState.INTACT]: 'cave-rock-rock-ring-south',
+			[MapObjectState.DAMAGED]: 'cave-rock-rock-ring-south',
+		},
+		fallbackColor: { intact: 0x36373c, damaged: 0x36373c },
+		tileHeight: 2,
+		tileWidth: 2,
+		interactSound: '/sfx/footsteps/dirt.ogg',
+	},
+	/** A cave mouth in a sandstone cliff's colours (models/cave-entrances/): 2x2, walked into. */
+	[InteractableType.CAVE_MOUTH_SAND]: {
+		type: InteractableType.CAVE_MOUTH_SAND,
+		durability: 1,
+		minState: MapObjectState.INTACT,
+		destroyedBehavior: DestroyedBehavior.PERSIST,
+		alwaysOpen: true,
+		sprites: {
+			[MapObjectState.INTACT]: 'cave-sand-rock-ring-south',
+			[MapObjectState.DAMAGED]: 'cave-sand-rock-ring-south',
+		},
+		fallbackColor: { intact: 0x74563a, damaged: 0x74563a },
 		tileHeight: 2,
 		tileWidth: 2,
 		interactSound: '/sfx/footsteps/dirt.ogg',

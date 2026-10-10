@@ -22,7 +22,7 @@ import {
 	TileCategory,
 } from './Categories';
 
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 1;
 
 /** Side of the square tile grid centred on the player's tile. Odd, so the player has a centre cell. */
 export const TILE_GRID = 15;

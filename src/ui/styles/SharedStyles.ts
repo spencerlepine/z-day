@@ -773,7 +773,7 @@ ${themeVariablesCss()}
      *
      * **Only an OVERLAY may fade in. A base screen never does.** An overlay (pause, dialog,
      * death) is laid over a world that stays visible underneath, so a fade genuinely reveals
-     * that world and reads as the overlay arriving. A base-screen switch — title to Save Data,
+     * that world and reads as the overlay arriving. A base-screen switch — title to Save Slots,
      * or quitting from gameplay to the title — has nothing legitimate behind it: the outgoing
      * screen is gone on the same frame, so the fade exposes the bare page (or, on a quit, the
      * fully-lit world the pause dim had been covering) for its whole duration. Bright screen →

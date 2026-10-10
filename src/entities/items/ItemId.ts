@@ -58,6 +58,7 @@ export enum ItemId {
 	AXE = 'axe',
 	BASEBALL_BAT = 'baseballBat',
 	KNIFE = 'knife',
+	BEAR_CLAW = 'bearClaw',
 	FRYING_PAN = 'fryingPan',
 	M4A4 = 'm4a4',
 	WATER_BOTTLE = 'waterBottle',

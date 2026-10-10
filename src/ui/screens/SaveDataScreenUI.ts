@@ -189,7 +189,7 @@ export class SaveDataScreenUI implements Screen {
 			: '';
 
 		this.overlay.innerHTML = windowHtml({
-			title: 'Save Data',
+			title: 'Save Slots',
 			extraClass: 'load-content',
 			body: `
         ${feedbackLine}

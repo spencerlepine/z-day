@@ -57,12 +57,14 @@ import {
 	LandingSearch,
 	pickLandingSpot,
 	pickSpawnPositions,
+	playTestingScatterPosition,
 	playDirectionalAnimation,
 	rollWeighted,
 	spawnFieldFor,
 	tickIntervalSound,
 	touchesSolid,
 } from './AiShared';
+import { PLAY_TESTING_MAP_ID } from '../../RunMode';
 import { groundTestFor } from './CrowSystem';
 import { AnimationSystem } from '../render/AnimationSystem';
 import { MapChunk, MapSystem } from '../world/MapSystem';
@@ -169,7 +171,12 @@ export class BatSystem {
 			saved?.filter(
 				(mob) => mob.kind === ActorKind.BAT && BAT_TYPES[mob.type as BatType],
 			) ?? null;
-		if (!savedBats?.length && !batsCanSpawnOn(chunk)) return;
+		if (
+			chunk.id !== PLAY_TESTING_MAP_ID &&
+			!savedBats?.length &&
+			!batsCanSpawnOn(chunk)
+		)
+			return;
 
 		// A transition spawns mid-frame, before the next frame's refresh — without this the
 		// clearance tests would see the previous map's crates.
@@ -183,6 +190,15 @@ export class BatSystem {
 			hasGround,
 		};
 		this.landingField = field;
+
+		// DEV TESTING: one of every bat type, all on the spawn tile.
+		if (chunk.id === PLAY_TESTING_MAP_ID) {
+			for (const type of Object.values(BatType)) {
+				const pos = playTestingScatterPosition(BAT_TYPES[type].stats);
+				this.spawnSingleBat(type, pos.x, pos.y);
+			}
+			return;
+		}
 
 		if (saved) {
 			for (const mob of savedBats ?? []) {

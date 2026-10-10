@@ -1,0 +1,58 @@
+# Side-door shape (see bevel.object.yaml for the contract): a shallow door box under a small
+# canopy. A shed roof of split logs pitched to drain west, carried on two thin posts, overhanging
+# the door by a step's depth. Same origin and wall plane as bevel.object.yaml: door face x = -0.095 m, canopy to x = -0.31 m. Extra slot: post.
+name: side-door-canopy
+description: A shallow plank door under a small split-log shed canopy on two posts, jutting 8 px west.
+cells: [1, 2]
+foot: [8, 30]
+box: [8, 5]
+shadow: {rx: 7, ry: 2, dx: 1, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+materials:
+  body: {ramp: side-door-log_wood}
+  roof: {ramp: side-door-log_wood}
+  post: {ramp: side-door-log_wood, priority: 2}
+  leaf: {ramp: side-door-door_wood, priority: 2}
+  trim: {ramp: side-door-trim_wood, priority: 3}
+  course: {ramp: side-door-log_wood, bands: [9, 9, 9, 9], priority: 1.5}
+  joint:  {ramp: side-door-log_wood, bands: [9, 9, 9, 9], priority: 1.5}
+  rib:    {ramp: side-door-log_wood, bands: [9, 9, 9, 9], priority: 1.5}
+  rline:  {ramp: side-door-log_wood, bands: [9, 9, 9, 9], priority: 1.5}
+  lseam:  {ramp: side-door-door_wood, bands: [9, 9, 9, 9], priority: 2.5}
+  hw:   {ramp: cabin-iron, bands: [-0.2, 0.3, 0.8], priority: 4}
+
+groups:
+  body: {k: 0.0}
+  post: {k: 0.0, join: 0.0}
+  roof: {k: 0.0, join: 0.0}
+  leaf: {k: 0.0, join: 0.0}
+  trim: {k: 0.0, join: 0.0}
+  fit:  {k: 0.0, join: 0.0}
+
+parts:
+  - {group: body, mat: body, box: {c: [0.08, 0.29, 0.4], half: [0.16, 0.29, 0.4], radius: 0.01},
+    regions: [{where: "((x + y) % 0.125) < 0.04", mat: rib},
+              {where: "((x + y + 0.125 * ((z // 0.125) % 2)) % 0.25) < 0.045", mat: joint},
+              {where: "(z % 0.125) < 0.045", mat: course}]}
+  - {group: post, mat: post, cone: {a: [-0.25, -0.01, 0], b: [-0.25, -0.01, 0.86], r1: 0.04, r2: 0.04}}
+  - {group: post, mat: post, cone: {a: [-0.25, 0.59, 0], b: [-0.25, 0.59, 0.86], r1: 0.04, r2: 0.04}}
+  - group: roof
+    mat: roof
+    box: {c: [-0.03, 0.29, 0.93], half: [0.3, 0.36, 0.03], radius: 0.008}
+    rot: [10, 0, 0]
+    regions:
+      - {where: "(y % 0.125) < 0.045", mat: rline}
+  - group: leaf
+    mat: leaf
+    box: {c: [-0.075, 0.29, 0.34], half: [0.015, 0.2, 0.32], radius: 0.004}
+    regions:
+      - {where: "(abs(y - 0.29) < 0.04) | (abs(abs(y - 0.29) - 0.13) < 0.04)", mat: lseam}
+  - {group: trim, mat: trim, box: {c: [-0.08, 0.06, 0.35], half: [0.02, 0.035, 0.37]}}
+  - {group: trim, mat: trim, box: {c: [-0.08, 0.52, 0.35], half: [0.02, 0.035, 0.37]}}
+  - {group: trim, mat: trim, box: {c: [-0.08, 0.29, 0.71], half: [0.02, 0.265, 0.035]}}
+  - {group: trim, mat: trim, box: {c: [-0.18, 0.29, 0.03], half: [0.1, 0.24, 0.03]}}
+  - {group: fit, mat: hw, box: {c: [-0.098, 0.45, 0.34], half: [0.012, 0.02, 0.05]}}
+  - {group: fit, mat: hw, box: {c: [-0.095, 0.29, 0.2], half: [0.012, 0.19, 0.02]}}
+  - {group: fit, mat: hw, box: {c: [-0.095, 0.29, 0.5], half: [0.012, 0.19, 0.02]}}

@@ -58,7 +58,7 @@
  * reticle, which is why it doesn't pan — and a one-line legend for the player's mark.
  */
 import { Action, Input } from '../../components/Input';
-import { DEBUG_MODE, debugRuntime } from '../../constants';
+import { debugRuntime, isDebugMode } from '../../constants';
 import { player } from '../../entities/actors/Player';
 import { gameStore } from '../../state/gameStore';
 import {
@@ -179,9 +179,9 @@ export class MapOverlay {
 	private fog: HTMLCanvasElement | null = null;
 	/** The debug view, read once per opening: see-through fog, every pin and marker shown. */
 	private seeThrough = false;
-	/** Each pin's head as last drawn, in canvas (device) px — what a `DEBUG_MODE` click hit-tests. */
+	/** Each pin's head as last drawn, in canvas (device) px — what a debug-mode click hit-tests. */
 	private pinHeads: { mapId: string; x: number; y: number }[] = [];
-	/** `DEBUG_MODE` only: a click on a pin hands its chunk here. Injected by `index.ts`. */
+	/** debug-mode only: a click on a pin hands its chunk here. Injected by `index.ts`. */
 	private onDebugTeleport: ((mapId: string) => void) | null = null;
 
 	constructor(input: Input) {
@@ -206,7 +206,7 @@ export class MapOverlay {
 		// Under the town labels, so a name stays legible over a marker standing on it.
 		this.labelLayer.before(this.markers.el);
 		this.ctx = this.canvas.getContext('2d')!;
-		if (DEBUG_MODE) {
+		if (isDebugMode()) {
 			const screen = this.root.querySelector<HTMLElement>(
 				'.map-overlay__screen',
 			)!;
@@ -258,7 +258,7 @@ export class MapOverlay {
 		this.discovery = discovery;
 	}
 
-	/** Dev-only: clicking a pin teleports to its chunk. Never wired outside `DEBUG_MODE`. */
+	/** Dev-only: clicking a pin teleports to its chunk. Never wired outside debug-mode. */
 	setOnDebugTeleport(cb: (mapId: string) => void) {
 		this.onDebugTeleport = cb;
 	}

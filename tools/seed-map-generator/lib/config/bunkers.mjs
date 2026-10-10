@@ -75,8 +75,12 @@ export const bunkers = {
   8: [{ template: 'sewers', name: 'Sewers', offsetX: -12, offsetY: 8 }],
   // Town Center: an open utility shaft (a grate ladder hole) on a concrete pad or the pavement, into the same
   // sewers. One hatch per chunk into a shared level: its way back up lands at the chunk's first hatch on it.
-  4: [{ template: 'sewers', hatchType: 'ladder_hole_grate', name: 'Sewers', offsetX: 10, offsetY: -8,
-    ground: [Material.CONCRETE_FLOOR, Material.METAL_GRATE, Material.SIDEWALK, Material.PAVED_ROAD] }],
+  // And the desert's cave mouth in the sand beyond the streets (`bunkerTemplates['desert-cave']`).
+  4: [
+    { template: 'sewers', hatchType: 'ladder_hole_grate', name: 'Sewers', offsetX: 10, offsetY: -8,
+      ground: [Material.CONCRETE_FLOOR, Material.METAL_GRATE, Material.SIDEWALK, Material.PAVED_ROAD] },
+    { template: 'desert-cave', name: 'Desert Cave', offsetX: -16, offsetY: 14 },
+  ],
   // Fort Ridgeway: a vent-shaft housing on the base's open concrete / gravel (`bunkerTemplates['vent-crawl']`), the
   // way into the ventilation crawl network behind the bunker levels.
   10: [{ template: 'vent-crawl', name: 'Ventilation Ducts', offsetX: 14, offsetY: -9 }],
@@ -87,6 +91,7 @@ export const bunkers = {
     { template: 'mines-adit-timber', name: 'Vesper Mine — Timber Adit', offsetX: -20, offsetY: -14 },
     { template: 'mines-adit-concrete', name: 'Vesper Mine — Concrete Adit', offsetX: 20, offsetY: -14 },
     { template: 'mines-adit-caved', name: 'Vesper Mine — Caved Adit', offsetX: 24, offsetY: 12 },
+    { template: 'mines-cave-rock', name: 'Vesper Mine — Quarry Cave', offsetX: -2, offsetY: -22 },
     { template: 'mines-collar', name: 'Vesper Mine — Ore Workings', offsetX: -18, offsetY: 14 },
     { template: 'mines-ground-hatch', name: 'Vesper Mine — Prospect Raise', offsetX: 6, offsetY: 20 },
   ],
@@ -191,6 +196,18 @@ export const bunkerTemplates = {
   'mines-adit-caved': {
     network: 'mines-adit', material: 'mine-rock', exitType: 'doorway', hatchType: 'mine_portal_caved', hatchWidth: 2,
     ground: [Material.ROCK, Material.DIRT, Material.GRASS], difficulty: 'hostile',
+  },
+  // The quarry cave (`cave-entrances` atlas, `cave_mouth_rock`): the same short drift into L1 (`mines-adit`), by a rock-ringed
+  // mouth in the colours of the worked cliffs.
+  'mines-cave-rock': {
+    network: 'mines-adit', material: 'mine-rock', exitType: 'doorway', hatchType: 'cave_mouth_rock', hatchWidth: 2,
+    ground: [Material.ROCK, Material.DIRT, Material.GRAVEL, Material.GRASS], difficulty: 'hostile',
+  },
+  // The desert cave (`cave_mouth_sand`): a sandstone-ringed mouth on the sand, a gallery of its own (`networks.mine`) with a
+  // threshold back out. Falls back to any open ground when the overlay shows no sand under the search (sand is the underlay).
+  'desert-cave': {
+    network: 'mine', material: 'mine-rock', exitType: 'doorway', hatchType: 'cave_mouth_sand', hatchWidth: 2,
+    ground: [Material.SAND, Material.GRAVEL, Material.DIRT], difficulty: 'dangerous',
   },
   'mines-collar': {
     network: 'mines-workings', shared: 'mines-workings', material: 'mine-rock', exitType: 'mine_ladder_up', hatchType: 'mine_shaft_collar', hatchWidth: 2,

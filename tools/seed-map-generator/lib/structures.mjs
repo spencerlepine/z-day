@@ -585,6 +585,12 @@ export function placeSheetBuilding(structureLayer, width, height, occupancy, int
   const anchor = anchors?.[model] ?? sheetAnchor;
   // `facades` (model names): that model's door is art only, kept as its tile (the city bank's, over solid portico steps).
   const enterable = object.door && object.entry !== 'facade' && !facades?.includes(model);
+  // `sideDoor` (a sheet's, `CONFIG.buildings.sheets[].sideDoor`): the door-less east / west wall of a turned building gets a door
+  // from the `side-doors` atlas, on the cell just outside its footprint, unless it is a burnt or collapsed ruin. One roll a building.
+  const sideCfg = CONFIG.buildings.sheets[sheetName].sideDoor;
+  const sideFacing = !enterable && !object.door && sideCfg && !/-(burnt|collapsed)$/.test(name) ? SIDE_FACINGS[object.facing] : undefined;
+  const sideDoor = sideFacing && rng() < sideCfg.chance
+    ? { facing: sideFacing, frame: `side-door-${sideCfg.material}-${roll(sideCfg.shapes)}-${sideFacing}` } : null;
 
   const { tileWidth: tw, tileHeight: th } = sheet;
   const { x: w, y: h } = object.size;
@@ -627,7 +633,11 @@ export function placeSheetBuilding(structureLayer, width, height, occupancy, int
     }
     if (!fits && !spots) continue;
 
-    const doorAt = enterable ? { x: bx + object.door.cell[0], y: by + object.door.cell[1] } : null;
+    // A side door's cell: just past the sprite on the door's side, a row above the footprint's bottom one (not on its corner).
+    const doorAt = enterable ? { x: bx + object.door.cell[0], y: by + object.door.cell[1] } : sideDoor ? {
+      x: sideDoor.facing === 'east' ? bx + Math.max(w, foot.x1) : bx + Math.min(0, foot.x0) - 1,
+      y: by + Math.max(foot.y0, foot.y1 - 2),
+    } : null;
     let sealGid = 0;
     for (const c of cells) {
       const x = bx + c.cx;
@@ -662,7 +672,8 @@ export function placeSheetBuilding(structureLayer, width, height, occupancy, int
     if (!sheet.objects[name]) sheets.add(layers);   // the map loads the overflow sheet's tileset too
     placedRects.push({ x: bx + foot.x0, y: by + foot.y0, side: foot.x1 - foot.x0, depth: foot.y1 - foot.y0, sheet: sheetName, ...(streetside?.length ? { street: true } : {}) });
     if (!doorAt) return null;
-    const { closed, open, highlight } = object.door.frames;
+    // A side door is one frame, open or shut (`side-doors` atlas); a south door has its closed / open / highlight trio.
+    const { closed, open, highlight } = object.door?.frames ?? {};
     const { interiorKind: sheetKind, interiorKinds, heightKinds, interiorNetwork: sheetNetwork, interiorNetworks, interiorNames } = CONFIG.buildings.sheets[sheetName];
     // `heightKinds` (storeys -> house kind): a two-storey home's door leads into the two-story house.
     const interiorKind = interiorKinds?.[model] ?? heightKinds?.[/-h(\d+)-/.exec(name)?.[1]] ?? sheetKind;
@@ -670,13 +681,16 @@ export function placeSheetBuilding(structureLayer, width, height, occupancy, int
     // mines' headframe cage into L3), joined with every other way into it (`shared`, `joinSharedLevels`).
     const net = interiorNetworks?.[model];
     const interiorNetwork = net?.network ?? sheetNetwork;
-    return { ...doorAt, sealGid, sheet: sheetName, sprites: { intact: closed, damaged: open, highlight }, ...(interiorKind && !net ? { interiorKind } : {}), ...(interiorNetwork ? { interiorNetwork } : {}),
+    return { ...doorAt, sealGid, sheet: sheetName, ...(sideDoor ? { side: sideDoor.facing, sprites: { intact: sideDoor.frame, damaged: sideDoor.frame } } : { sprites: { intact: closed, damaged: open, highlight } }), ...(interiorKind && !net ? { interiorKind } : {}), ...(interiorNetwork ? { interiorNetwork } : {}),
       ...(net?.exitType ? { interiorExit: net.exitType } : {}), ...(net?.shared ? { interiorShared: net.shared } : {}),
       // `interiorNames` (model -> name): that model's interior is named for it (the botanical garden's palm house).
       ...(net?.name ?? interiorNames?.[model] ? { interiorName: net?.name ?? interiorNames[model] } : {}), ...(walk ? { walk } : {}) };
   }
   return undefined;
 }
+
+/** A turned sheet building's facing (`object.facing`) -> the facing of the side door in its wall. North and south have none. */
+const SIDE_FACINGS = { E: 'east', W: 'west' };
 
 /** `CONFIG.buildings.sheets[*].anchor`: the footprint on the shore, water directly north of it (under the roof rows). */
 const WATER_NORTH = 'water-north';

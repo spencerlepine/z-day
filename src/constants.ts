@@ -7,7 +7,7 @@
  * `entities/InteractableRegistry.ts`.
  */
 
-export const GAME_VERSION = 'v0.6.0';
+export const GAME_VERSION = 'v0.6.1';
 
 /** Pixel size of one world tile. All world distances are expressed as multiples of this. */
 export const TILE_SIZE = 16;
@@ -39,8 +39,38 @@ export const SIM_DT = 1 / 60;
  * visible tile count stays playable on both phones and large monitors. Read
  * `viewport.scale` from `systems/ViewportSystem.ts`, which also holds the tuning band.
  */
-/** Enables `[DEBUG]` console logging, hitbox/radius overlays, and the sound overlay. */
-export const DEBUG_MODE = false;
+/**
+ * Build-time switch for the dev testing world: boots straight into the flat `debug_001` map on a
+ * wiped `play-testing` save slot with max health, a full inventory, every mounted weapon and one of
+ * every mob (see `RunMode.ts`). Independent of in-game debug mode (`isDebugMode`).
+ */
+export const TOGGLE_DEV_TESTING_WORLD = false;
+
+/**
+ * Whether in-game debug mode is on *this page load*: `[DEBUG]` console logging, hitbox/radius
+ * overlays, the FPS counter, the sound overlay and the map's pin teleport. Set by the Settings
+ * toggle (`gameStore.debugMode`), which lives in IndexedDB and so only finishes loading after this
+ * module: `index.ts` raises `enabled` once both stores have hydrated, before anything reads it.
+ */
+const debugMode = { enabled: false };
+export const isDebugMode = (): boolean => debugMode.enabled;
+
+/**
+ * Mirrors the toggle outside the save: the dev testing world wipes its slot on every launch, which
+ * would otherwise wipe the toggle with it, and the title screen reads a different slot again.
+ */
+const DEBUG_MODE_STORAGE_KEY = 'zday-debug-mode';
+export const readDebugModeSetting = (): boolean =>
+	typeof localStorage !== 'undefined' &&
+	localStorage.getItem(DEBUG_MODE_STORAGE_KEY) === '1';
+
+/** Turns debug mode on or off now, and remembers it for the next page load. */
+export function setDebugMode(enabled: boolean): void {
+	debugMode.enabled = enabled;
+	if (typeof localStorage !== 'undefined')
+		localStorage.setItem(DEBUG_MODE_STORAGE_KEY, enabled ? '1' : '0');
+	debugRuntime.setOverlay(enabled);
+}
 
 /**
  * Radius (in tiles) around the player within which world objects — interactables and
@@ -83,7 +113,7 @@ export const AIM_LAYER_Z = 99999;
 export const LIGHTING_LAYER_Z = 500;
 
 /**
- * Runtime-mutable debug overlay toggle. Seeded from DEBUG_MODE; toggled via Settings.
+ * Runtime-mutable debug overlay toggle. Off until the Settings debug toggle is read at load.
  *
  * `setOverlay` is the single entry point — call it and nothing else. It does two things:
  * flips `visible` on every registered Graphics, then notifies `onChange` subscribers.
@@ -95,7 +125,7 @@ export const LIGHTING_LAYER_Z = 500;
  * outside the per-frame update must subscribe and redraw.
  */
 export const debugRuntime = {
-	overlayEnabled: DEBUG_MODE,
+	overlayEnabled: false,
 	_graphics: new Set<{ visible: boolean }>(),
 	_listeners: new Set<(enabled: boolean) => void>(),
 

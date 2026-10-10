@@ -104,6 +104,8 @@ export enum EquipType {
 export interface ItemMetadata {
 	// --- Player-visible stats ---
 	attackStat?: number;
+	/** Dropped only by the creature it names in `rareDrops`; never rolled for from a rarity tier. */
+	_trophy?: boolean;
 	/**
 	 * Health restored the instant this item is consumed — **medical items only now.**
 	 *
@@ -700,6 +702,12 @@ const MELEE_BASE = {
 	baseballBat: {
 		_name: 'Baseball Bat',
 		_sprite: 'baseball-bat',
+		_weaponType: WeaponType.MELEE,
+	},
+	bearClaw: {
+		_name: 'Bear Claw',
+		_sprite: 'bear-claw',
+		_trophy: true,
 		_weaponType: WeaponType.MELEE,
 	},
 	knife: {
@@ -1833,7 +1841,8 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
 		metadata: {
 			_rarity: Rarity.LEGENDARY,
 			_equipType: EquipType.BACKPACK,
-			inventorySize: 128,
+			// inventorySize: 128,
+			inventorySize: 256, // TODO-HUMAN-DEV-TESTING, keep this for now
 			_migrationStatus: 'imageCreated',
 		},
 	},
@@ -2559,6 +2568,13 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
 		{ attackStat: 9, attackCooldown: 0.3 },
 		'A worn set of brass knuckles. Barely a weapon — but fast, and always on you.',
 	),
+	[ItemId.BEAR_CLAW]: makeMelee(
+		MELEE_BASE.bearClaw,
+		ItemId.BEAR_CLAW,
+		Rarity.LEGENDARY,
+		{ attackStat: 99, attackCooldown: 0.5, _critChance: 0.15 },
+		'A bear claw as long as a hand. Torn from something that should have killed you.',
+	),
 	[ItemId.FIRE_EXTINGUISHER]: {
 		id: ItemId.FIRE_EXTINGUISHER,
 		category: ItemCategory.HANDHELD_WEAPONS,
@@ -3023,7 +3039,10 @@ const MAX_STACKABLE_DROP_QUANTITY = 2;
 
 function getItemsByRarity(rarity: string): ItemDef[] {
 	return Object.values(ITEM_REGISTRY).filter(
-		(item) => item.droppable && item.metadata?._rarity === rarity,
+		(item) =>
+			item.droppable &&
+			item.metadata?._rarity === rarity &&
+			!item.metadata._trophy,
 	);
 }
 
@@ -3107,7 +3126,11 @@ export const ITEM_USE_ACTIONS: Record<ItemUseKind, Action> = {
 export function resolveLoot(enemyType: EnemyType): LootDrop[] {
 	const def = ENEMY_TYPES[enemyType];
 	if (!def || simRandom() >= def.dropChance) return [];
-	return resolveLootTable(def.lootTable, def.maxDrops);
+	const drops = resolveLootTable(def.lootTable, def.maxDrops);
+	for (const rare of def.rareDrops ?? [])
+		if (simRandom() < rare.chance)
+			drops.push({ itemId: rare.itemId, quantity: 1 });
+	return drops;
 }
 
 /**

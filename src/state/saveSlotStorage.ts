@@ -15,7 +15,7 @@ import { createJSONStorage, type StateStorage } from 'zustand/middleware';
 import { scriptDriven } from '../RunMode';
 import { indexedDBStorage, memoryStorage } from './indexedDBStorage';
 
-/** How many slots the Save Data and Choose Slot screens list. */
+/** How many slots the Save Slots and Choose Slot screens list. */
 export const SAVE_SLOT_COUNT = 3;
 
 /**
@@ -23,6 +23,9 @@ export const SAVE_SLOT_COUNT = 3;
  * registry, so it never lists as a save.
  */
 export const DEFAULT_SAVE_SLOT_ID = 'no-slot';
+
+/** The fixed slot a play-testing boot (RunMode.ts) uses; reset on every page load. */
+export const PLAY_TESTING_SAVE_SLOT_ID = 'play-testing';
 
 /** A fresh, globally unique slot id: four random digits (shown in the menu label), a dash, then a UUID v4. */
 export function newSaveSlotId(): string {

@@ -57,6 +57,7 @@ import {
 	pickClearWanderTarget,
 	pickFleeRoute,
 	pickSpawnPositions,
+	playTestingScatterPosition,
 	playDirectionalAnimation,
 	resetPathState,
 	rollWanderPause,
@@ -69,6 +70,7 @@ import {
 	tickWanderLeg,
 	WanderLegEvent,
 } from './AiShared';
+import { PLAY_TESTING_MAP_ID } from '../../RunMode';
 import { AnimationSystem, FRAME_DURATION } from '../render/AnimationSystem';
 import { MapChunk, MapSystem } from '../world/MapSystem';
 import type { MobSave } from '../../state/globalStore';
@@ -167,6 +169,14 @@ export class RodentSystem {
 		// A transition spawns mid-frame, after the new map's interactables but before the next
 		// frame's refresh — so without this, placement would dodge the *previous* map's crates.
 		this.collisionWorld.refresh();
+		// DEV TESTING: one of every rodent type, all on the spawn tile.
+		if (chunk.id === PLAY_TESTING_MAP_ID) {
+			for (const type of Object.values(RodentType)) {
+				const pos = playTestingScatterPosition(RODENT_TYPES[type].stats);
+				this.spawnSingleRodent(type, pos.x, pos.y);
+			}
+			return;
+		}
 
 		if (saved) {
 			for (const mob of saved) {

@@ -113,6 +113,8 @@ describe('loot tables', () => {
 		const reachable = new Set<string>(
 			Object.values(DEER_TYPES).flatMap((d) => d.lootTable),
 		);
+		for (const def of Object.values(ENEMY_TYPES))
+			for (const rare of def.rareDrops ?? []) reachable.add(rare.itemId);
 		for (const type of placedTypes) {
 			for (const e of defOf(type)?.lootTable ?? []) reachable.add(e.itemId);
 		}
@@ -207,9 +209,11 @@ describe('loot tables', () => {
 		expect(checked).toBeGreaterThan(0);
 	});
 
-	it('keeps zombie drops rare — only a boss always drops', () => {
+	it('keeps zombie drops rare — only a boss or wildlife (meat) always drops', () => {
 		for (const [type, def] of Object.entries(ENEMY_TYPES)) {
-			expect(def.dropChance, type).toBeLessThanOrEqual(def.boss ? 1 : 0.2);
+			expect(def.dropChance, type).toBeLessThanOrEqual(
+				def.boss || def.wildlife ? 1 : 0.2,
+			);
 		}
 	});
 });

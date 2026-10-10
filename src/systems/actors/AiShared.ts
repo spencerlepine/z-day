@@ -25,6 +25,7 @@
  * rather than special-casing one caller.
  */
 import { findPath, SOLID_COMPONENT } from '../../components/Pathfinding';
+import { PLAY_TESTING_SPAWN } from '../../RunMode';
 import { Container, Graphics, Sprite } from 'pixi.js';
 import { CollisionWorld } from '../../components/CollisionWorld';
 import { AABB, Physics, Translation } from '../../components/Physics';
@@ -718,14 +719,29 @@ export function pickSpawnPositions(
 	if (pool.length === 0) pool = field.openTiles.filter(isSafe);
 	if (pool.length === 0) pool = field.openTiles;
 
-	for (const tile of shuffled(pool)) {
-		if (placed.length >= count) break;
+	// A tile that rejects one body stays in the pool: a smaller body placed later may still fit.
+	const candidates = shuffled(pool);
+	while (placed.length < count) {
 		const { hitboxW, hitboxH } = hitboxFor(placed.length);
-		const pos = tileCenteredSpawnPosition(tile.col, tile.row, hitboxW, hitboxH);
-		if (
-			!field.isBoxClear({ x: pos.x, y: pos.y, width: hitboxW, height: hitboxH })
-		)
-			continue;
+		let found = -1;
+		let pos = { x: 0, y: 0 };
+		for (let i = 0; i < candidates.length; i++) {
+			const tile = candidates[i];
+			pos = tileCenteredSpawnPosition(tile.col, tile.row, hitboxW, hitboxH);
+			if (
+				field.isBoxClear({
+					x: pos.x,
+					y: pos.y,
+					width: hitboxW,
+					height: hitboxH,
+				})
+			) {
+				found = i;
+				break;
+			}
+		}
+		if (found < 0) break;
+		candidates.splice(found, 1);
 		placed.push(pos);
 	}
 	return placed;
@@ -1756,4 +1772,35 @@ export function destroyAgentDisplay(
 	// From their own parents, like the sprite: the enemy's bar and name sit in the entity layer.
 	for (const g of extras) g?.removeFromParent();
 	animationSystem.reset(agent.id);
+}
+
+/**
+ * DEV TESTING: the pixel position that centres a `stats`-sized hitbox on the play-testing map's
+ * spawn tile, where every dev-spawned mob (`RunMode.ts`) is placed.
+ */
+export function playTestingSpawnPosition(
+	stats: { hitboxW: number; hitboxH: number },
+	tile: { x: number; y: number } = PLAY_TESTING_SPAWN,
+): { x: number; y: number } {
+	return {
+		x: tile.x * TILE_SIZE + (TILE_SIZE - stats.hitboxW) / 2,
+		y: tile.y * TILE_SIZE + (TILE_SIZE - stats.hitboxH) / 2,
+	};
+}
+
+let scatterIndex = 0;
+
+/**
+ * DEV TESTING: like `playTestingSpawnPosition`, but each call takes the next tile of the 5x5
+ * square around the spawn, so the passive mobs of every system stand apart instead of stacked.
+ */
+export function playTestingScatterPosition(stats: {
+	hitboxW: number;
+	hitboxH: number;
+}): { x: number; y: number } {
+	const i = scatterIndex++ % 25;
+	return playTestingSpawnPosition(stats, {
+		x: PLAY_TESTING_SPAWN.x + ((i * 2) % 5) - 2,
+		y: PLAY_TESTING_SPAWN.y + ((3 * i + Math.floor(i / 5)) % 5) - 2,
+	});
 }

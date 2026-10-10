@@ -76,6 +76,8 @@ import {
 	INDOOR_TILES_PER_ENEMY,
 	SPAWN_WAVE_CONFIG,
 	SPAWN_WEIGHTS_BY_DIFFICULTY,
+	BEAR_SPAWN_CHANCE,
+	BEAR_SPAWN_WEIGHTS,
 	SPAWN_RING_TILES,
 	NEARBY_ENEMY_CAP,
 	NEARBY_MARGIN_TILES,
@@ -131,8 +133,10 @@ import {
 	tickWanderLeg,
 	triggerAlertIcon,
 	WanderLegEvent,
+	playTestingSpawnPosition,
 	withinHysteresis,
 } from './AiShared';
+import { PLAY_TESTING_MAP_ID, playTestingEnemyTile } from '../../RunMode';
 import { AnimationSystem, FRAME_DURATION } from '../render/AnimationSystem';
 import {
 	BAR_STYLES,
@@ -253,15 +257,20 @@ const SUBMERGED_ANIMATIONS = {
 	sink: 'plop',
 } as const;
 
-// TODO-HUMAN: remove before release. Swamp zombies standing in the pond beside the first world's
-// spawn, hard-coded for play-testing them; real placements come from the map generator
-// (`placedEnemies` on a map, `CONFIG.waterEnemies`). Tile coordinates, on full water tiles.
-const DEV_TEST_PLACEMENTS: Record<string, MapPlacedEnemy[]> = {
-	'001_overworld': [
-		{ id: 'dev_swamp_zombie_a', type: EnemyType.SWAMP_ZOMBIE, x: 62, y: 43 },
-		{ id: 'dev_swamp_zombie_b', type: EnemyType.SWAMP_ZOMBIE, x: 60, y: 42 },
-	],
-};
+// TODO-HUMAN: remove before release. One of every hostile type spread over the 60-70 tile box on the play-testing map, clear of the player.
+// Derived from `ENEMY_TYPES` so a new type appears here the moment it is declared. A
+// boss is placed by `spawnDevBosses` instead; a `submerged` type is left out, since it can only
+// stand on water and the play-testing map has none.
+function devTestHostileMobPlacements(chunk: MapChunk): MapPlacedEnemy[] {
+	if (chunk.id !== PLAY_TESTING_MAP_ID) return [];
+	return Object.values(EnemyType)
+		.filter((type) => !ENEMY_TYPES[type].boss && !ENEMY_TYPES[type].submerged)
+		.map((type, i) => ({
+			id: `dev_${type}`,
+			type,
+			...playTestingEnemyTile(i),
+		}));
+}
 
 /**
  * Seconds between persisted writes of a boss's health while it is only auto-healing.
@@ -550,8 +559,11 @@ export class EnemySystem {
 		// single choke point that gives every room-transition path boss spawning for free — the
 		// same arrangement DogSystem.spawnForChunk uses for tamed dogs.
 		this.spawnBoss(chunk);
+		this.spawnDevBosses(chunk);
 		// Authored placements are likewise content, not part of the wave roll.
 		this.spawnPlaced(chunk);
+		// Wildlife, likewise not part of the wave roll.
+		this.spawnBears(chunk, saved);
 
 		const diff = chunk.spawn?.tier ?? chunk.difficulty ?? Difficulty.SAFE;
 		let maxCount = chunk.spawn?.maxEnemies ?? MAX_ENEMY_COUNT[diff] ?? 0;
@@ -577,7 +589,11 @@ export class EnemySystem {
 
 		if (saved) {
 			for (const mob of saved)
-				if (mob.kind === ActorKind.ENEMY) this.reviveEnemy(mob);
+				if (
+					mob.kind === ActorKind.ENEMY &&
+					!ENEMY_TYPES[mob.type as EnemyType]?.wildlife
+				)
+					this.reviveEnemy(mob);
 			this.spawnBudget -= this.waveEnemyCount();
 		} else {
 			this.spawnBatch(
@@ -606,6 +622,45 @@ export class EnemySystem {
 			)
 				this.updateSpawning(enemy, SIM_DT);
 		}
+	}
+
+	/**
+	 * Rolls this chunk's bear: outdoor maps with forest floor only, as the deer are. A `saved` room
+	 * snapshot replaces the roll and revives whatever bears it holds.
+	 */
+	private spawnBears(chunk: MapChunk, saved: readonly MobSave[] | null) {
+		if (chunk.indoor) return;
+		if (saved) {
+			for (const mob of saved)
+				if (
+					mob.kind === ActorKind.ENEMY &&
+					ENEMY_TYPES[mob.type as EnemyType]?.wildlife
+				)
+					this.reviveEnemy(mob);
+			return;
+		}
+		const forest = this.mapSystem.getForestMask(chunk);
+		const field = spawnFieldFor(this.mapSystem, this.collisionWorld, chunk);
+		const forestField = {
+			...field,
+			openTiles: field.openTiles.filter(
+				(t) => forest[t.row * chunk.width + t.col],
+			),
+		};
+		if (forestField.openTiles.length === 0) return;
+		if (simRandom() >= BEAR_SPAWN_CHANCE) return;
+
+		const type = rollWeighted(BEAR_SPAWN_WEIGHTS);
+		const [pos] = pickSpawnPositions(
+			forestField,
+			{ x: player.centerX, y: player.centerY },
+			1,
+			SPAWN_RING_TILES.min,
+			() => ENEMY_TYPES[type].stats,
+		);
+		if (!pos) return;
+		const enemy = this.createEnemy(type, pos.x, pos.y, true);
+		this.transition(enemy, EnemyState.IDLE);
 	}
 
 	/** Puts a snapshotted enemy back where it stood, already risen — no emergence, no spawn cry. */
@@ -731,6 +786,29 @@ export class EnemySystem {
 	}
 
 	/**
+	 * TODO-HUMAN: remove before release. One of every boss type on the play-testing map's spawn
+	 * box tile, derived from `ENEMY_TYPES`. A map carries a single authored boss (`chunk.boss`), so these
+	 * are spawned directly, each under its own `dev_boss_<type>` id, and start DORMANT like any boss.
+	 */
+	private spawnDevBosses(chunk: MapChunk) {
+		if (chunk.id !== PLAY_TESTING_MAP_ID) return;
+		const bosses = Object.values(EnemyType).filter((t) => ENEMY_TYPES[t].boss);
+		// Tiles continue after the hostile placements, so a boss never shares one with them.
+		const offset = devTestHostileMobPlacements(chunk).length;
+		bosses.forEach((type, i) => {
+			const { stats } = ENEMY_TYPES[type];
+			const pos = playTestingSpawnPosition(
+				stats,
+				playTestingEnemyTile(offset + i),
+			);
+			const enemy = this.createEnemy(type, pos.x, pos.y);
+			enemy.bossId = `dev_boss_${type}`;
+			enemy.health = stats.health;
+			this.transition(enemy, EnemyState.DORMANT);
+		});
+	}
+
+	/**
 	 * Spawns this map's authored enemies (`chunk.placedEnemies`, plus the dev test table). A
 	 * `submerged` type must stand on liquid — water is solid, so the usual clearance test would
 	 * always refuse it; anything else is held to the ordinary box test.
@@ -738,7 +816,7 @@ export class EnemySystem {
 	private spawnPlaced(chunk: MapChunk) {
 		for (const placement of [
 			...(chunk.placedEnemies ?? []),
-			...(DEV_TEST_PLACEMENTS[chunk.id] ?? []),
+			...devTestHostileMobPlacements(chunk),
 		]) {
 			const typeName = placement.type as EnemyType;
 			const typeDef = ENEMY_TYPES[typeName];
@@ -904,7 +982,12 @@ export class EnemySystem {
 	private waveEnemyCount(): number {
 		let count = 0;
 		for (const enemy of this.enemies)
-			if (enemy.bossId === null && enemy.placementId === null) count++;
+			if (
+				enemy.bossId === null &&
+				enemy.placementId === null &&
+				!enemy.typeDef.wildlife
+			)
+				count++;
 		return count;
 	}
 

@@ -1,6 +1,10 @@
 import { Howler } from 'howler';
 import { onInputSourceChange } from '../../components/Input';
-import { setScreenShakeEnabled } from '../../constants';
+import {
+	isDebugMode,
+	setDebugMode,
+	setScreenShakeEnabled,
+} from '../../constants';
 import { gameStore } from '../../state/gameStore';
 import { MenuNavigation } from '../components/MenuNavigation';
 import type { Screen } from '../ScreenManager';
@@ -118,6 +122,13 @@ export class SettingsScreenUI implements Screen {
           <button class="ui-btn ui-btn--mini ui-btn--disabled" data-action="language" disabled aria-disabled="true">En</button>
         </div>
       </div>`;
+		const debugRow = `
+      <div class="ui-settings-row">
+        <span class="ui-settings-row__label">Debug Mode</span>
+        <div class="ui-settings-row__controls">
+          ${toggleHtml('debug-toggle', isDebugMode())}
+        </div>
+      </div>`;
 
 		// The slider only displays the level; the two steppers either side of it drive it.
 		this.overlay.innerHTML = windowHtml({
@@ -137,6 +148,7 @@ export class SettingsScreenUI implements Screen {
           ${musicRow}
           ${shakeRow}
           ${languageRow}
+          ${debugRow}
           ${menuEntryHtml({ label: 'Back', data: { action: 'back' }, variant: ButtonVariant.BACK })}
         </div>`,
 		});
@@ -173,6 +185,13 @@ export class SettingsScreenUI implements Screen {
 						const next = !gameStore.getState().screenShake;
 						setScreenShake(next);
 						setScreenShakeEnabled(next);
+						setToggle(e.currentTarget as HTMLElement, next);
+						break;
+					}
+					case 'debug-toggle': {
+						const next = !isDebugMode();
+						gameStore.getState().setDebugMode(next);
+						setDebugMode(next);
 						setToggle(e.currentTarget as HTMLElement, next);
 						break;
 					}

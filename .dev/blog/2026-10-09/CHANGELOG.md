@@ -9,7 +9,8 @@ Art overhaul and map rebuild: all item sprites redrawn, indoor ledges and doors,
 - **Map rebuild** — refactor: all maps regenerated and map versions bumped to pick up the new tiles and stairs.
 - **How-to guide** — new: in-game Guide screen reworked with screenshots (movement, combat, loot, explore, mounted weapons, bosses).
 - **ESLint and Prettier** — new: lint and formatting setup, with a codebase-wide formatting pass.
-
+- **Create v2 map tool** - start building out the new map generation tool, with noise + voroni, overhauled to be optimal and maintainable, the v1 was getting to be sphagetti and the AI agents couldn't navigate it.
+ 
 ## Screenshot TODOs
 
 - [ ] **Redrawn item sprites** — all item sprites redrawn. Check out `1737af1` (compare with `1737af1~`). *How to capture:* open the inventory with a broad range of items (or the item-sprite-generator sheet in `tools/item-sprite-generator`); capture before and after. Suggested filename: `item-sprites-overhaul-v0.5.4.png`

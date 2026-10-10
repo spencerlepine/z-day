@@ -118,8 +118,8 @@ export const minesNetworks = {
     chambers: { chance: 0.7, size: { min: 6, max: 7 }, chamfer: 1 },
     alcoves: { chance: 0.45, depth: { min: 2, max: 3 }, width: 2 },
     exitType: 'doorway',
-    // The three adits' drifts in (`mines-adit`); one left over is another threshold out to the surface.
-    joins: { count: 3, type: 'doorway' },
+    // The four adits' drifts in (`mines-adit`: timber, concrete, caved, the quarry cave); one left over is another threshold out to the surface.
+    joins: { count: 4, type: 'doorway' },
     floorSet: 'mines-galleries',
     furnitureSet: 'mines-galleries',
     skins: { abandoned: 0.6, ransacked: 0.4 },

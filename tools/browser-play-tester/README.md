@@ -113,7 +113,7 @@ When implementing a new feature that affects player movement, screen transitions
 - You are unsure if the feature works in the running game
 
 **How to play-test:**
-1. Ensure `DEBUG_MODE = true` in `../../src/constants.ts` (revert to `false` before committing)
+1. Ensure `TOGGLE_DEV_TESTING_WORLD = true` and turn on Debug Mode in Settings in `../../src/constants.ts` (revert to `false` before committing)
 2. Start the dev server in the background: `cd ../.. && npm run dev`
 3. Run the play-test script: `node playtest.mjs`
 4. Tail the live log file: `tail -f output/test-console.log`
@@ -128,7 +128,7 @@ To extend or customise a test, edit `playtest.mjs` directly — all helpers
 **Key files:**
 - `playtest.mjs` — unified play-test driver (inputs, navigation, screenshots, log)
 - `output/test-console.log` — live browser console output
-- `../../src/constants.ts` — `DEBUG_MODE` flag
+- `../../src/constants.ts` — `TOGGLE_DEV_TESTING_WORLD` flag
 
 ---
 

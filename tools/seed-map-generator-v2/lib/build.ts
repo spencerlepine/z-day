@@ -10,6 +10,7 @@ import { paintBiome } from './biome/index.ts';
 import { buildArea } from './area.ts';
 import { buildRoom } from './indoor.ts';
 import { buildDepth } from './depth/index.ts';
+import { buildRoads } from './roads/index.ts';
 import { spawnFor } from './spawn.ts';
 import type { Depth, Rect } from './types.ts';
 import { hash, codeHash, contentHash } from './cache.ts';
@@ -22,6 +23,8 @@ import { artFiles } from './depth/art.ts';
 //   grid     world bounds + terrain/biome code
 //   depth    the grid's key + the depth code + the contents of every ledge / water / void sheet and keys
 //            file it reads; its output is the grid painted with the depth
+//   roads    the depth's key + the roads code + the areas and their links; its output is the grid painted
+//            with the roads, and the keep-clear mask
 //   area     one per area: its slice of the grid + the area/spawn code — a biome edit reruns only
 //            the areas whose slice changed
 //   room     one per room: its config + the indoor code
@@ -47,16 +50,20 @@ function buildWorld(cache: Cache) {
     return g;
   });
   const depthKey = hash(codeHash(import.meta.resolve('./depth/index.ts')), gridKey, contentHash(artFiles()));
-  const { depth, grid: painted } = cache.step('depth', depthKey, () => buildDepth(grid)); // 3. depth
+  const { depth, grid: deep } = cache.step('depth', depthKey, () => buildDepth(grid)); // 3. depth
+  const ids = new Set(areas.map((a) => a.id));
+  const areaLinks = layout.links.filter((l) => ids.has(l.from) && ids.has(l.to)).map((l): [string, string] => [l.from, l.to]);
+  const roadsKey = hash(codeHash(import.meta.resolve('./roads/index.ts')), depthKey, areas, areaLinks);
+  const { roads, grid: painted } = cache.step('roads', roadsKey, () => buildRoads(deep, depth, areas, areaLinks)); // 4. roads
 
   const areaMaps = areas.map((area) => {
     const layers = sliceLayers(painted, area);
     const flat = sliceLevels(depth, area);
     const key = hash(codeHash(import.meta.resolve('./area.ts')), codeHash(import.meta.resolve('./spawn.ts')), area, painted.tilesets, layers, flat);
-    return cache.step('area', key, () => buildArea(area, spawnFor(area, layers, flat), layers, painted.tilesets)); // 4. areas
+    return cache.step('area', key, () => buildArea(area, spawnFor(area, layers, flat), layers, painted.tilesets)); // 5. areas
   });
-  const roomMaps = rooms.map((room) => cache.step('room', hash(codeHash(import.meta.resolve('./indoor.ts')), room), () => buildRoom(room))); // 5. indoor
-  return { grid: painted, depth, areaMaps, roomMaps, graph };
+  const roomMaps = rooms.map((room) => cache.step('room', hash(codeHash(import.meta.resolve('./indoor.ts')), room), () => buildRoom(room))); // 6. indoor
+  return { grid: painted, depth, roads, areaMaps, roomMaps, graph };
 }
 
 // 1 where an area's tile is on level ground (not raised, sunk or in a pond), else 0, row by row.

@@ -64,11 +64,13 @@ import {
 	LandingSearch,
 	pickLandingSpot,
 	pickSpawnPositions,
+	playTestingScatterPosition,
 	playDirectionalAnimation,
 	rollWeighted,
 	spawnFieldFor,
 	tickIntervalSound,
 } from './AiShared';
+import { PLAY_TESTING_MAP_ID } from '../../RunMode';
 import { AnimationSystem } from '../render/AnimationSystem';
 import { MapChunk, MapLayerName, MapSystem } from '../world/MapSystem';
 import type { MobSave } from '../../state/globalStore';
@@ -182,6 +184,15 @@ export class CrowSystem {
 			isBoxClear: (box) => this.collisionWorld.isBoxClear(box, true),
 			hasGround,
 		};
+
+		// DEV TESTING: one of every crow type, all on the spawn tile.
+		if (chunk.id === PLAY_TESTING_MAP_ID) {
+			for (const type of Object.values(CrowType)) {
+				const pos = playTestingScatterPosition(CROW_TYPES[type].stats);
+				this.spawnSingleCrow(type, pos.x, pos.y);
+			}
+			return;
+		}
 
 		if (saved) {
 			for (const mob of saved) {

@@ -12,6 +12,8 @@
  *
  * Decided once, at import, because the store picks its storage when it is created.
  */
+import { TOGGLE_DEV_TESTING_WORLD } from './constants';
+
 export enum RunMode {
 	NORMAL = 'normal',
 	RECORD = 'record',
@@ -40,3 +42,29 @@ export const runMode: RunMode = parseRunMode(
 
 /** True in both script-driven modes: fresh game, bridge-driven ticks, in-memory save. */
 export const scriptDriven = runMode !== RunMode.NORMAL;
+
+/**
+ * TOGGLE_DEV_TESTING_WORLD's play-testing boot: no title screens, straight into the flat `debug_001` map on the
+ * `play-testing` save slot, which is wiped on every page load. Never in a script-driven run or a test.
+ */
+export const isPlayTesting = (): boolean =>
+	TOGGLE_DEV_TESTING_WORLD && !scriptDriven && import.meta.env.MODE !== 'test';
+
+/** The empty 100x100 grass map a play-testing boot starts on. */
+export const PLAY_TESTING_MAP_ID = 'debug_001';
+
+/** Where the player spawns on it, in tiles; every dev-spawned mob stands here too. */
+export const PLAY_TESTING_SPAWN = { x: 50, y: 50 };
+
+const ENEMY_BOX_MIN = 60;
+const ENEMY_BOX_SIZE = 11;
+
+/** The `index`th hostile or boss's tile: spread over the 60-70 box, well clear of the player. */
+export function playTestingEnemyTile(index: number): { x: number; y: number } {
+	return {
+		x: ENEMY_BOX_MIN + ((index * 4) % ENEMY_BOX_SIZE),
+		y:
+			ENEMY_BOX_MIN +
+			((index * 7 + Math.floor(index / ENEMY_BOX_SIZE)) % ENEMY_BOX_SIZE),
+	};
+}

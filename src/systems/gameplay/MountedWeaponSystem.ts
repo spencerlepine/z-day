@@ -49,7 +49,7 @@ import { Action, Input, InputMode } from '../../components/Input';
 import { AABB } from '../../components/Physics';
 import {
 	CAMERA_SHAKE_INTENSITY,
-	DEBUG_MODE,
+	TOGGLE_DEV_TESTING_WORLD,
 	debugRuntime,
 	TILE_SIZE,
 } from '../../constants';
@@ -74,6 +74,7 @@ import {
 	MountedWeaponDef,
 	MountedWeaponId,
 } from '../../entities/world/MountedWeaponRegistry';
+import { PLAY_TESTING_MAP_ID, PLAY_TESTING_SPAWN } from '../../RunMode';
 import { resolveAssetPath } from '../../utils/assetPath';
 import type { PlayerSystem } from '../actors/PlayerSystem';
 import { SoundSystem } from '../audio/SoundSystem';
@@ -190,104 +191,45 @@ function nearestFacing(
  * was facing, at this fraction of the way from the cursor's min to its max range.
  */
 const CURSOR_START_SPREAD_DEGREES = 30;
+
+/** How far below the axis the mounted player's depth key (feet) sits — see `mount`'s positioning. */
+const GUNNER_FEET_BELOW_AXIS =
+	PLAYER_STATS.hitboxOffsetY + PLAYER_STATS.hitboxH - PLAYER_FRAME_ANCHOR.y;
 const CURSOR_START_DISTANCE: [number, number] = [0.25, 0.6];
 
-// TODO-HUMAN: remove before release. One of every mountable weapon beside the first world's spawn
-// (the eight tank/humvee variants, plus the rest), hard-coded for play-testing them, each on clear
-// ground. Real placements come from the map generator (`mountedWeapons` on a map).
-const DEV_TEST_PLACEMENTS: Record<string, MapMountedWeapon[]> = {
-	'001_overworld': [
-		{
-			id: 'dev_tank_olive_horizontal',
-			type: MountedWeaponId.TANK_OLIVE_HORIZONTAL,
-			x: 62,
-			y: 47,
-			facing: Direction.RIGHT,
-		},
-		{
-			id: 'dev_tank_tan_horizontal',
-			type: MountedWeaponId.TANK_TAN_HORIZONTAL,
-			x: 69,
-			y: 47,
-			facing: Direction.RIGHT,
-		},
-		{
-			id: 'dev_tank_tan_vertical',
-			type: MountedWeaponId.TANK_TAN_VERTICAL,
-			x: 78,
-			y: 47,
-			facing: Direction.DOWN,
-		},
-		{
-			id: 'dev_tank_olive_vertical',
-			type: MountedWeaponId.TANK_OLIVE_VERTICAL,
-			x: 54,
-			y: 54,
-			facing: Direction.DOWN,
-		},
-		{
-			id: 'dev_humvee_olive_horizontal',
-			type: MountedWeaponId.HUMVEE_OLIVE_HORIZONTAL,
-			x: 60,
-			y: 52,
-			facing: Direction.RIGHT,
-		},
-		{
-			id: 'dev_humvee_tan_horizontal',
-			type: MountedWeaponId.HUMVEE_TAN_HORIZONTAL,
-			x: 67,
-			y: 52,
-			facing: Direction.RIGHT,
-		},
-		{
-			id: 'dev_humvee_olive_vertical',
-			type: MountedWeaponId.HUMVEE_OLIVE_VERTICAL,
-			x: 61,
-			y: 58,
-			facing: Direction.DOWN,
-		},
-		{
-			id: 'dev_humvee_tan_vertical',
-			type: MountedWeaponId.HUMVEE_TAN_VERTICAL,
-			x: 66,
-			y: 58,
-			facing: Direction.DOWN,
-		},
-		{ id: 'dev_50cal', type: MountedWeaponId.FIFTY_CAL, x: 80, y: 52 },
-		{ id: 'dev_minigun', type: MountedWeaponId.MINIGUN, x: 75, y: 54 },
-		{ id: 'dev_mk19', type: MountedWeaponId.MK19, x: 72, y: 55 },
-		{ id: 'dev_twin_aa', type: MountedWeaponId.TWIN_AA, x: 78, y: 55 },
-		{
-			id: 'dev_potato_cannon',
-			type: MountedWeaponId.POTATO_CANNON,
-			x: 81,
-			y: 55,
-		},
-		{
-			id: 'dev_scrap_ballista',
-			type: MountedWeaponId.SCRAP_BALLISTA,
-			x: 70,
-			y: 58,
-		},
-		{ id: 'dev_recoilless', type: MountedWeaponId.RECOILLESS, x: 79, y: 58 },
-		{ id: 'dev_cupola', type: MountedWeaponId.CUPOLA, x: 50, y: 59 },
-		{ id: 'dev_rocket_pods', type: MountedWeaponId.ROCKET_PODS, x: 55, y: 60 },
-		{ id: 'dev_sonic_dish', type: MountedWeaponId.SONIC_DISH, x: 75, y: 60 },
-		{
-			id: 'dev_sentry_m1919',
-			type: MountedWeaponId.SENTRY_M1919,
-			x: 78,
-			y: 61,
-		},
-		{
-			id: 'dev_mortar',
-			type: MountedWeaponId.MORTAR,
-			x: 84,
-			y: 61,
-			facing: Direction.RIGHT,
-		},
-	],
-};
+// TODO-HUMAN: remove before release. One of every mountable weapon on the play-testing map, derived
+// from `MountedWeaponId` so a new gun appears here the moment it is declared. Laid out on a grid
+// below and left of the spawn (clear of the enemy box), spaced so even the widest hull (4 tiles) and
+// tallest (3) leave two empty tiles to the next gun.
+// Real placements come from the map generator (`mountedWeapons` on a map).
+const DEV_TEST_GRID_COLUMNS = 5;
+const DEV_TEST_GRID_SPACING_X = 6;
+const DEV_TEST_GRID_SPACING_Y = 5;
+
+function devTestMountableWeaponPlacements(chunk: MapChunk): MapMountedWeapon[] {
+	if (chunk.id !== PLAY_TESTING_MAP_ID) return [];
+	return Object.values(MountedWeaponId).map((type, i) => {
+		const facing = type.includes('horizontal')
+			? Direction.RIGHT
+			: type.includes('vertical')
+				? Direction.DOWN
+				: type === MountedWeaponId.MORTAR
+					? Direction.RIGHT
+					: undefined;
+		return {
+			id: `dev_${type}`,
+			type,
+			x:
+				PLAY_TESTING_SPAWN.x -
+				(DEV_TEST_GRID_COLUMNS - 1 - (i % DEV_TEST_GRID_COLUMNS)) *
+					DEV_TEST_GRID_SPACING_X,
+			y:
+				PLAY_TESTING_SPAWN.y +
+				(1 + Math.floor(i / DEV_TEST_GRID_COLUMNS)) * DEV_TEST_GRID_SPACING_Y,
+			facing,
+		};
+	});
+}
 
 interface MountedGun {
 	id: string;
@@ -494,7 +436,9 @@ export class MountedWeaponSystem {
 		this.clearAll();
 		for (const placement of [
 			...(chunk.mountedWeapons ?? []),
-			...(DEBUG_MODE ? (DEV_TEST_PLACEMENTS[chunk.id] ?? []) : []),
+			...(TOGGLE_DEV_TESTING_WORLD
+				? devTestMountableWeaponPlacements(chunk)
+				: []),
 		]) {
 			const def = MOUNTED_WEAPON_DEFS[placement.type as MountedWeaponId];
 			if (!def) {
@@ -1043,14 +987,16 @@ export class MountedWeaponSystem {
 			gun.axisX - gun.def.frameAnchor.x,
 			gun.axisY - gun.def.frameAnchor.y,
 		);
-		// The player's depth key is their feet (`player.y + hitboxH`), which on the axis is just under
-		// it; half a pixel either side puts the gun over or under the gunner. Pointing up-screen, the
+		// The player's depth key is their feet (`player.y + hitboxH`), which standing on the axis is
+		// `GUNNER_FEET_BELOW_AXIS` under it; half a pixel either side of that puts the gun over or under
+		// the gunner. Pointing up-screen, the
 		// gunner's back is nearest the camera, so they draw over the gun. An off-axis gunner doesn't
 		// turn with the gun, so theirs follows the placed facing.
 		const pointsAway =
 			Math.sin((gun.def.gunnerOffset ? gun.restFacing : gun.facing).angle) <
 			-1e-6;
-		gun.sprite.zIndex = gun.axisY + (pointsAway ? 0 : 1);
+		gun.sprite.zIndex =
+			gun.axisY + GUNNER_FEET_BELOW_AXIS + (pointsAway ? -0.5 : 0.5);
 		// A turret always sits on its hull, which sorts at its own bottom edge; a gunner up in the hatch
 		// sorts at + 0.5 between them, so the turret goes a quarter either side of that.
 		if (gun.hull) {

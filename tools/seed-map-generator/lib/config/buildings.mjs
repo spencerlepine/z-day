@@ -84,6 +84,9 @@ export const buildings = {
       conditions: { intact: 2, 'abandoned-1': 2, 'abandoned-2': 2, damaged: 1, burnt: 1, collapsed: 1, 'fortified-1': 0.5, 'fortified-2': 0.3, 'mossy-1': 1, 'mossy-2': 0.5 },
       // An outhouse beside the cabin (`companions`: sheet -> chance, placed `spacing` off its side or back).
       companions: { 'buildings-outhouses': 0.6, 'buildings-sheds': 0.3 },
+      // A turned cabin (E / W; its wall is drawn edge-on, so it has no south door) gets this chance of a door in the
+      // side wall instead: `side-door-<material>-<shape>-<east|west>` frames (models/side-doors/, the `side-doors` atlas).
+      sideDoor: { chance: 0.75, material: 'log-cabin', shapes: { bevel: 1, canopy: 1 } },
     },
     // Survivor scrap shanties (3x2 h1, plywood / corrugated / tarp): forest clearings, now and then Residential South.
     // TODO(swamp): add to Southern Fields' `rooms[].art`.
@@ -132,6 +135,8 @@ export const buildings = {
       companions: { 'buildings-outhouses': 0.4, 'buildings-sheds': 0.5, 'buildings-silos': 0.5 },
       // Every model's door leads into the stall-row barn (`CONFIG.barnInteriors`).
       interiorKind: 'barn',
+      // A turned barn's side wall has a door (see the cabins'): the barn-red set, a canopy over it more often than not.
+      sideDoor: { chance: 1, material: 'barn-red', shapes: { bevel: 1, canopy: 2 } },
     },
     // Farm silos (2x2 h3 facades, round: S only): galvanized grain bin, concrete-stave silo, wooden water tank
     // on a pump house. A companion of a barn, and the `farmstead` district (`CONFIG.districts`).

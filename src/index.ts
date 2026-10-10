@@ -88,6 +88,7 @@ import { advanceWorldTime, FixedStepClock } from './FixedStep';
 import {
 	AGENT_BRIDGE_AVAILABLE,
 	RunMode,
+	isPlayTesting,
 	runMode,
 	scriptDriven,
 } from './RunMode';
@@ -110,10 +111,14 @@ import { InventoryOverlay } from './ui/overlays/InventoryOverlay';
 import { gameStore, setItemCutsceneHandler } from './state/gameStore';
 import { globalStore } from './state/globalStore';
 import { ensurePlayerId } from './state/playerId';
+import { switchSaveSlot } from './state/saveSlots';
+import { PLAY_TESTING_SAVE_SLOT_ID } from './state/saveSlotStorage';
 import type { StorySceneId } from './entities/world/StoryScenes';
 import {
-	DEBUG_MODE,
 	debugRuntime,
+	readDebugModeSetting,
+	setDebugMode,
+	isDebugMode,
 	ENTITY_LAYER_Z,
 	lightingRuntime,
 	SIM_DT,
@@ -178,7 +183,7 @@ const PRE_GAME_SCREENS: ReadonlySet<ScreenId | null> = new Set([
 	ScreenId.SETTINGS,
 ]);
 
-/** Milliseconds between DEBUG_MODE performance reports. */
+/** Milliseconds between debug-mode performance reports. */
 const PERF_REPORT_INTERVAL_MS = 2000;
 
 /** Milliseconds the loading screen takes to fade before it's removed from the DOM. */
@@ -345,6 +350,17 @@ function startScriptDrivenGame() {
 	screenManager.switchTo(ScreenId.GAME);
 }
 
+/** A play-testing boot (see `RunMode.ts`): a freshly wiped `play-testing` slot, straight into the game. */
+async function startPlayTestingGame() {
+	await switchSaveSlot(PLAY_TESTING_SAVE_SLOT_ID);
+	gameStore.getState().clearSave();
+	document.getElementById('loading-screen')?.remove();
+	const { masterVolume, screenShake } = gameStore.getState();
+	Howler.volume(masterVolume);
+	setScreenShakeEnabled(screenShake);
+	screenManager.switchTo(ScreenId.GAME);
+}
+
 /**
  * Controller polling starts at page load, not in `bootGame`, so the pad drives the title
  * and settings menus too. It re-emits buttons as key events, leaving `Input` and every
@@ -362,14 +378,23 @@ installInputSourceTracking();
 // A script-driven run (AI training) never asks for a player id.
 const afterHydration = scriptDriven
 	? startScriptDrivenGame
-	: () => void ensurePlayerId().then(showTitleScreen);
+	: () =>
+			void ensurePlayerId().then(
+				isPlayTesting() ? startPlayTestingGame : showTitleScreen,
+			);
 // Synchronous when both are already hydrated (the in-memory script-driven store), as before.
 const hydrationStores = [gameStore.persist, globalStore.persist];
 const runIfHydrated = () => {
-	if (hydrationStores.every((p) => p.hasHydrated())) afterHydration();
+	if (hydrationStores.every((p) => p.hasHydrated())) onHydrated();
+};
+// The Settings debug toggle is read here, once, so every later `isDebugMode()` sees the final answer.
+const onHydrated = () => {
+	if (readDebugModeSetting() || gameStore.getState().debugMode)
+		setDebugMode(true);
+	afterHydration();
 };
 if (hydrationStores.every((p) => p.hasHydrated())) {
-	afterHydration();
+	onHydrated();
 } else {
 	for (const p of hydrationStores) {
 		if (p.hasHydrated()) continue;
@@ -1031,7 +1056,7 @@ async function bootGame() {
 	mapOverlay.setEnemySystem(enemySystem);
 	mapOverlay.setDogSystem(dogSystem);
 	mapOverlay.setInteractableSystem(interactableSystem);
-	if (DEBUG_MODE) {
+	if (isDebugMode()) {
 		mapOverlay.setOnDebugTeleport((mapId) => {
 			closeMap();
 			travelTo(mapId, null);
@@ -1324,7 +1349,7 @@ async function bootGame() {
 	};
 
 	/**
-	 * Fades to a new chunk and populates it — the door path, and the map's `DEBUG_MODE` pin
+	 * Fades to a new chunk and populates it — the door path, and the map's debug-mode pin
 	 * teleport. `fromMap` picks the destination's door back to arrive on; null lands on its spawn.
 	 */
 	function travelTo(destination: string, fromMap: string | null) {

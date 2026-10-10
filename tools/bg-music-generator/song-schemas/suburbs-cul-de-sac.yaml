@@ -1,0 +1,91 @@
+# =============================================================================
+# Song model: "Cul-de-sac". The suburbs (family A: Dread Synth, color B: piano
+# and a broken music-box lullaby).
+#
+# Story beat: identical houses, swing sets moving with no wind, a tricycle in
+# the road. Home used to look like this. A patient synth ostinato, a low
+# piano, and a child's music-box lullaby in C minor that keeps stopping
+# halfway, like a box running out of spring.
+#
+# Render:  uv run python generate.py song-schemas/suburbs-cul-de-sac.yaml
+# =============================================================================
+
+title: "Cul-de-sac"
+area: suburbs
+family: A_dread_synth
+mood: [empty, nostalgic, uneasy, sad]
+preset: suburbs
+key: C
+mode: aeolian
+tempo: 88
+time_signature: [4, 4]
+steps_per_beat: 4
+transpose: 0
+seed: 1503
+target_length: [45, 90]
+analysis_part: box
+
+parts:
+  arp:    {voice: synth_arp,        role: arp,   volume: 8, pan: -0.3, reverb: 0.4, delay: 0.3, sweep: {bars: 14, lo: 0.5, hi: 1.6}}
+  pad:    {voice: analog_pad,       role: pad,   range: [G2, Eb4], volume: -2, reverb: 0.55}
+  bass:   {voice: tri_bass,         role: bass,  octave: 2, volume: -2, reverb: 0.1}
+  pulse:  {voice: synth_pulse_bass, role: bass,  octave: 2, volume: -7, reverb: 0.15}
+  pianoL: {voice: piano_pedal,      role: piano, octave: 2, volume: -4, pan: -0.15, reverb: 0.45}
+  pianoR: {voice: piano,            role: piano, volume: 1, pan: 0.15, reverb: 0.55, humanize: {time_ms: 10, vel: 0.08}}
+  box:    {voice: music_box,        role: counter, volume: 0, pan: 0.35, reverb: 0.6, delay: 0.25}
+  drums:  {kit: suburbs, role: drums, volume: -2, reverb: 0.4}
+
+progressions:
+  street:  "Cm | Cm | Ab | Ab | Fm | Fm | Gm | Gm"
+  lullaby: "Cm | Ab | Fm | Cm | Cm | Ab | Fm | G"
+  porch:   "Ab | Fm | Cm | Gm | Ab | Fm | Db | G"      # Db = phrygian shadow over the porch
+  back:    "Cm | Ab | Fm | Gm"
+
+phrases:
+  ost:     "C3:2 G3:2 Eb4:2 G3:2 C4:2 G3:2 D4:2 Eb4:2"
+  ost_porch: "C3:2 G3:2 Eb4:2 G3:2 C4:2 G3:2 Db4:2 C4:2"
+  hold:    "ch:16"
+  bass2:   "^1:8 ^3:8"
+  pulse8:  "_^1:2 _^1:2 _^1:2 _^1:2 _^1:2 _^1:2 _^1:2 _^1:2"
+  lh:      "^1:4 ^3:4 ^4:4 ^3:4"
+  # the lullaby: a little waltz-like tune that stops halfway (box running down)
+  lullaby: "G4:4 Eb4:4 C4:4 Eb4:4 | Ab4:8 G4:8 | F4:4 Ab4:4 C5:4 Ab4:4 | G4:16 |
+            G4:4 Eb4:4 C4:4 Eb4:4 | Ab4:8 r:8 | r:16 | r:8 D4:8"
+  rh_porch: "r:8 C4:4 Eb4:4 | F4:12 r:4 | G4:8 Eb4:8 | D4:16 | r:8 C4:4 Eb4:4 | F4:8 Ab4:8 | Ab4:8 F4:8 | D4:16"
+
+grooves:
+  quiet:
+    kick_deep:   "x............... | ................"
+  street:               # a tired heartbeat and a gated snare far away
+    kick_deep:   "x.........x..... | x..............."
+    snare_gated: "................ | ........o......."
+    rim:         "......o......... | ......o.......o."
+  fill_settle:
+    kick_deep:   "x..............."
+
+sections:
+  street:
+    bars: 8
+    chords: street
+    parts: {arp: ost, pad: hold, bass: bass2, drums: quiet}
+    ramp: {arp: [-8, 0]}
+  lullaby:
+    bars: 8
+    chords: lullaby
+    parts: {arp: ost, pad: hold, bass: bass2, box: lullaby, drums: street}
+    gain: {arp: -5}
+  porch:
+    bars: 8
+    chords: porch
+    mode: phrygian        # the Db shadow
+    parts: {arp: ost_porch, pad: hold, pulse: pulse8, pianoL: lh, pianoR: rh_porch, drums: street}
+    gain: {arp: -5}
+  back:
+    bars: 4
+    chords: back
+    parts: {arp: ost, pad: hold, bass: bass2, drums: quiet}
+    ramp: {arp: [0, -4]}
+    fill: fill_settle
+
+arrangement: [street, lullaby, porch, back]
+loop_start: street

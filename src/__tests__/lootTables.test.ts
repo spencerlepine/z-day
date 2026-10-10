@@ -5,7 +5,7 @@ import { PLAYER_HUNGER_DRAIN_PER_SECOND } from '../entities/actors/PlayerConfig'
 import { DEER_TYPES } from '../entities/actors/DeerTypes';
 import { ENEMY_TYPES } from '../entities/actors/EnemyTypes';
 import { ITEM_REGISTRY, ItemId } from '../entities/items/ItemRegistry';
-import { BUFF_DEFS } from '../entities/traits/Buffs';
+import { BUFF_DEFS, buffsOf } from '../entities/traits/Buffs';
 import { Difficulty, DIFFICULTY_RANK } from '../entities/world/Difficulty';
 import {
 	CHEST_SLOTS,
@@ -82,10 +82,11 @@ const placedTypes = new Set<string>(
 /** Instant heal plus everything a regeneration drip returns over its duration. */
 function healthOf(id: string): number {
 	const meta = ITEM_REGISTRY[id]?.metadata;
-	const regen = meta?._buff
-		? (BUFF_DEFS[meta._buff.type].healPerSecond ?? 0) *
-			(meta._buff.durationSeconds ?? 0)
-		: 0;
+	const regen = buffsOf(meta?._buff).reduce(
+		(sum, b) =>
+			sum + (BUFF_DEFS[b.type].healPerSecond ?? 0) * b.durationSeconds,
+		0,
+	);
 	return (meta?.healAmount ?? 0) + regen;
 }
 

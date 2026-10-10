@@ -1,0 +1,3 @@
+preview/renders/*
+!preview/renders/.gitkeep
+preview/world.json

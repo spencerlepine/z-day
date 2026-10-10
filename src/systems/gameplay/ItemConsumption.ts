@@ -17,6 +17,7 @@ import { simRandom } from '../../Rng';
 import { ContractEventType, emit } from '../../contract/Events';
 import { itemContractCategoryOf } from '../../entities/ContractContent';
 import { ITEM_REGISTRY } from '../../entities/items/ItemRegistry';
+import { buffsOf } from '../../entities/traits/Buffs';
 import { gameStore } from '../../state/gameStore';
 import { showHealPopup } from '../../ui/components/Popups';
 import {
@@ -106,7 +107,7 @@ function applyConsumeEffects(itemId: string) {
 	// Timed power-up. `applyPlayerBuff` handles the four-slot contention and the save. Also how the
 	// slow-acting medical items heal: `BuffType.REGENERATION` is a drip rather than a flat
 	// `healAmount`, paid out by `updatePlayerBuffs` — see Buffs.ts.
-	if (metadata._buff) applyPlayerBuff(metadata._buff);
+	for (const buff of buffsOf(metadata._buff)) applyPlayerBuff(buff);
 
 	// Chance of an affliction (raw food). `applyDebuff` is the gate, so resistance still refuses it.
 	const consumeDebuff = metadata._consumeDebuff;

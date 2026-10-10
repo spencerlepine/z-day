@@ -1,0 +1,154 @@
+# =============================================================================
+# Song model: "The Brain Pool". FINAL BOSS: the ZombieDoctor and the
+# radioactive brain (family E: Metal at full intensity, colors B organ +
+# A synth: the mad scientist).
+#
+# Story beat: his lair, a pool of green sludge, the giant brain with arms
+# like an octopus, booby traps and mounted guns. The whole game comes down to
+# this. D hungarian minor (D E F G# A Bb C#: two augmented seconds = his
+# madness), the same key as the lab ("Specimen") so the lab's organ motif
+# returns here, played for real. Organ intro (plays once), then: a toccata
+# riff doubled by organ and humbucker guitars, a half-time "doctor" section,
+# a chromatic assault, a timpani breakdown, a twin-lead climax, and the riff
+# again. Double kick only where it counts.
+#
+# Render:  uv run python generate.py song-schemas/final-boss-zombiedoctor.yaml
+# =============================================================================
+
+title: "The Brain Pool"
+area: final_boss
+family: E_metal
+mood: [apocalyptic, mad, desperate, epic-but-dark]
+preset: final_boss
+key: D
+mode: hungarian_minor
+tempo: 168
+time_signature: [4, 4]
+steps_per_beat: 4
+transpose: 0
+seed: 2210
+target_length: [45, 90]
+analysis_part: lead
+
+parts:
+  organ:  {voice: organ,                 role: pad,    range: [D3, A4], volume: 2, reverb: 0.45}
+  orgriff: {voice: organ,                role: counter, volume: 6, pan: 0.3, reverb: 0.35}
+  synth:  {voice: synth_arp,             role: arp,    volume: 6, pan: -0.3, reverb: 0.3, delay: 0.15, sweep: {bars: 4, lo: 0.6, hi: 2.4}}
+  gtr:    {voice: guitar_humbucker,      role: guitar, octave: 2, volume: 3, pan: -0.35, reverb: 0.08}
+  gtr2:   {voice: guitar_humbucker,      role: guitar, octave: 2, volume: 3, pan: 0.35, reverb: 0.08, humanize: {time_ms: 4}}
+  ring:   {voice: guitar_humbucker_ring, role: guitar, octave: 2, volume: -1, reverb: 0.2}
+  bass:   {voice: bass_fat,              role: bass,   octave: 2, volume: 1}
+  lead:   {voice: guitar_lead,           role: lead,   volume: -2, pan: 0.2, reverb: 0.3, delay: 0.15}
+  lead2:  {voice: guitar_lead,           role: lead,   volume: -5, pan: -0.2, reverb: 0.3, delay: 0.15}
+  drums:  {kit: final, role: drums, volume: 4, reverb: 0.15, humanize: {vel: 0.05}}
+
+progressions:
+  intro:   "Dm | Bb | Dm | A"
+  toccata: "D5 | D5"
+  doctor:  "Dm | Bb | Gm | A | Dm | Bb | E | A"
+  assault: "D5 | Eb5 | D5 | C#5 | D5 | Eb5 | Bb5 | A5"
+  brain:   "D5 | D5 | Bb5 | A5"
+  climax:  "Dm | Bb | Gm | A | Dm | Bb | C#dim | A"
+
+phrases:
+  hold:    "ch:16"
+  # the mad-scientist toccata: organ and guitars play the same riff
+  toccata_org: "D4:1 C#4:1 D4:1 A3:1 D4:1 E4:1 F4:1 E4:1 D4:1 C#4:1 D4:1 A3:1 Bb3:1 A3:1 G#3:1 A3:1 |
+                D4:1 C#4:1 D4:1 A3:1 D4:1 E4:1 F4:1 G#4:1 A4:1 G#4:1 F4:1 E4:1 D4:1 C#4:1 D4:2"
+  toccata_gtr: "D2:2 D2:1 D2:1 D2:2 F2:2 D2:2 D2:1 D2:1 Bb1:2 A1:2 |
+                D2:2 D2:1 D2:1 D2:2 F2:2 G#2:2 A2:2 F2:2 E2:2"
+  # half-time doctor section: ringing chords, chug on the off-beats
+  ring_bar:  "^1:12 ^1:2 ^1:2"
+  chug8:     "^1:2 ^1:2 ^1:2 ^1:2 ^1:2 ^1:2 ^1:2 ^1:2"
+  # chromatic assault (follows the power chords)
+  chug16:    "^1:1 ^1:1 ^1:1 ^1:1 ^1:1 ^1:1 ^1:1 ^1:1 ^1:1 ^1:1 ^1:1 ^1:1 ^1:1 ^1:1 ^1:1 ^1:1"
+  breakdown: "D2:4 r:2 D2:2 r:4 F2:2 D2:2 | D2:4 r:2 D2:2 r:2 Bb1:2 A1:2 G#1:2"
+  synth16:   "D4:1 A3:1 F4:1 A3:1 G#4:1 A3:1 F4:1 A3:1 D4:1 A3:1 F4:1 A3:1 E4:1 A3:1 C#4:1 A3:1"
+  # leads: the lab's theremin phrase returns (A Bb A, G# A, F), now on guitar
+  lead_doc:  "A4:12 Bb4:4 | A4:16 | G#4:8 A4:8 | F4:16 | E4:8 F4:8 | G#4:8 F4:8 | E4:12 C#4:4 | E4:16"
+  twin_hi:   "D5:8 C#5:4 D5:4 | F5:12 D5:4 | Bb4:8 D5:8 | C#5:16 | F5:8 E5:4 F5:4 | G#5:12 F5:4 | E5:8 C#5:8 | A4:16"
+  twin_lo:   "A4:8 G#4:4 A4:4 | D5:12 A4:4 | G4:8 Bb4:8 | A4:16 | D5:8 C#5:4 D5:4 | E5:12 D5:4 | C#5:8 A4:8 | E4:16"
+
+grooves:
+  intro:                # organ + timpani, tension
+    timpani:   "x............... | x............... | x............... | x.......x.x.x.xx"
+    crash:     "x............... | ................ | ................ | ................"
+  intro_end:
+    timpani:    "x...x...x.x.x.xx"
+    snare_rock: "........r.r.rrRR"
+    kick_tight: "x...x...x...x..."
+  toccata:              # double kick 16ths: full intensity
+    kick_tight: "xxxxxxxxxxxxxxxx"
+    snare_rock: "....X.......X..."
+    ride:       "x.x.x.x.x.x.x.x."
+    crash:      "x............... | ................ | ................ | ................"
+  doctor:               # half-time, crash on 1, kick on the chug
+    kick_tight: "x.x...x.x.x...x. | x.x...x.x.x.x.x."
+    snare_rock: "........X....... | ........X......."
+    crash:      "x............... | ................"
+    hat:        "x.x.x.x.x.x.x.x. | x.x.x.x.x.x.x.x."
+  assault:
+    kick_tight: "xxxxxxxxxxxxxxxx"
+    snare_rock: "..X...X...X...X."
+    crash:      "x.......x....... | x.......x......."
+  brain:                # timpani breakdown + tribal toms
+    kick_tight: "x.....x.....x... | x.....x...x.x..."
+    snare_rock: "........X....... | ........X......."
+    timpani:    "x............... | x..............."
+    tom_tribal: "....x.......x... | ....x.......x.xx"
+    crash:      "x............... | x..............."
+  fill_toms:
+    kick_tight: "x.x.x.x........."
+    tom_tribal: "........x.x.x..."
+    tom_floor:  "..............xx"
+    snare_rock: "....X.......X..."
+  fill_snare:
+    kick_tight: "xxxxxxxx........"
+    snare_rock: "....X...r.r.rrRR"
+    crash:      "x..............."
+
+sections:
+  intro:                # plays once: organ + synth + timpani
+    bars: 4
+    chords: intro
+    parts: {organ: hold, synth: synth16, drums: intro}
+    ramp: {synth: [-10, 0]}
+    gain: {organ: 4}
+    fill: intro_end
+  toccata:
+    bars: 8
+    chords: toccata
+    parts: {orgriff: toccata_org, gtr: toccata_gtr, gtr2: toccata_gtr, bass: toccata_gtr, drums: toccata}
+    fill: fill_toms
+  doctor:
+    bars: 8
+    chords: doctor
+    parts: {organ: hold, ring: ring_bar, gtr: chug8, bass: chug8, lead: lead_doc, synth: synth16, drums: doctor}
+    gain: {gtr: -6, synth: -8}
+    fill: fill_snare
+  assault:
+    bars: 8
+    chords: assault
+    parts: {gtr: chug16, gtr2: chug16, bass: chug16, organ: hold, drums: assault}
+    gain: {gtr: -3, gtr2: -3, bass: -3, organ: -4}
+    fill: fill_toms
+  brain:
+    bars: 8
+    chords: brain
+    parts: {gtr: breakdown, gtr2: breakdown, bass: breakdown, organ: hold, drums: brain}
+    fill: fill_snare
+  climax:
+    bars: 8
+    chords: climax
+    parts: {gtr: chug8, gtr2: chug8, bass: chug8, lead: twin_hi, lead2: twin_lo, organ: hold, drums: toccata}
+    gain: {gtr: -5, gtr2: -5, bass: -3, organ: -6, drums: -2}
+    fill: fill_toms
+  toccata2:
+    bars: 8
+    chords: toccata
+    parts: {orgriff: toccata_org, gtr: toccata_gtr, gtr2: toccata_gtr, bass: toccata_gtr, synth: synth16, drums: toccata}
+    gain: {synth: -10}
+    fill: fill_snare
+
+arrangement: [intro, toccata, doctor, assault, brain, climax, toccata2]
+loop_start: toccata

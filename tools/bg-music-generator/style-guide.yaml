@@ -1,0 +1,668 @@
+# =============================================================================
+# style-guide.yaml: the shared "color palette" for the whole soundtrack.
+#
+# Every song model in song-schemas/ inherits from this file. It defines:
+#   - output / loudness targets (identical for every song)
+#   - the instrument palette (synth voices + drum kit)
+#   - allowed scales/modes
+#   - default mix levels per role
+#   - area/mood presets (tempo range, modes, suggested voices, reverb)
+#
+# Identity (see docs/style-analysis.md): a lo-fi, 16-bit-era handheld
+# soundtrack that sounds like a dark 1980s synth score and a drop-tuned rock
+# band squeezed through the same small sound chip. The *sound engine* is
+# borrowed from the DS reference (small band-limited "samples", short
+# envelopes, soft room reverb, rolled-off top end, optional bit-crush); the
+# *music* comes from five dark families (see `families`): A dread synth,
+# B gothic piano/organ, C cave drone, D grunge/shoegaze haze, E metal.
+# Emotional priority: danger > loneliness > mystery > grit/resolve.
+# =============================================================================
+
+output:
+  sample_rate: 44100
+  bit_depth: 16
+  target_lufs: -16.0        # integrated loudness, applied identically to every song
+  true_peak_ceiling: -1.0   # dBTP; a transparent limiter catches anything above
+  ogg_quality: 6            # libvorbis -q:a
+
+master:
+  highpass_hz: 30           # remove sub-rumble
+  lowpass_hz: 12000         # DS-style rolled-off top end (reference: <2% energy above 2 kHz)
+  lowpass_order: 2
+  stereo_width: 1.3         # >1 widens (reference side/mid is about -8 dB)
+
+# Default reverb/delay buses. Presets and songs may override any field.
+reverb:
+  decay: 2.2                # seconds (T60)
+  predelay: 0.018
+  damping_hz: 3500          # above this, the tail decays faster
+  hf_ratio: 0.45            # high-band T60 = decay * hf_ratio
+  return_highpass_hz: 180   # keep lows out of the tail
+  level: 0.0                # dB on the return
+delay:
+  beats: 0.75               # dotted eighth
+  feedback: 0.32
+  lowpass_hz: 3000
+  ping_pong: true
+  level: -3.0
+
+# -----------------------------------------------------------------------------
+# Scales / modes (semitones above tonic). A song or section picks one as `mode`.
+# Notes outside the mode are allowed only if they belong to the chord sounding
+# at that moment (e.g. the raised leading tone in a V chord); everything else
+# is reported as a warning by the renderer.
+# -----------------------------------------------------------------------------
+scales:
+  aeolian:          [0, 2, 3, 5, 7, 8, 10]   # natural minor: lonely, default
+  dorian:           [0, 2, 3, 5, 7, 9, 10]   # minor with hope (raised 6th)
+  phrygian:         [0, 1, 3, 5, 7, 8, 10]   # dread, b2 (gothic / Halloween)
+  harmonic_minor:   [0, 2, 3, 5, 7, 8, 11]   # classic gothic/horror minor
+  phrygian_dominant: [0, 1, 4, 5, 7, 8, 10]  # occult / lab menace
+  hungarian_minor:  [0, 2, 3, 6, 7, 8, 11]   # ZombieDoctor, very sinister
+  locrian:          [0, 1, 3, 5, 6, 8, 10]   # unstable, bosses only
+  minor_pentatonic: [0, 3, 5, 7, 10]         # rock riffs
+  blues:            [0, 3, 5, 6, 7, 10]      # rock riffs with grit
+  mixolydian:       [0, 2, 4, 5, 7, 9, 10]   # military march, heroic-but-gray
+  ionian:           [0, 2, 4, 5, 7, 9, 11]   # rare: safe rooms / ending only
+
+# -----------------------------------------------------------------------------
+# Default mix level (dB) per part role. Part `volume` in a song model is
+# added on top. Final loudness is normalized, so these are *relative*.
+# -----------------------------------------------------------------------------
+mix:
+  lead: -6
+  counter: -11
+  bass: -7
+  pad: -13
+  arp: -14
+  chords: -12
+  drums: -8
+  guitar: -9      # distorted rhythm guitar (family D/E)
+  drone: -12      # pedal tones (family C)
+  piano: -8
+
+# -----------------------------------------------------------------------------
+# Instrument palette.
+#
+# Voice fields (all optional except osc):
+#   osc:      list of layers. Each layer: {wave, level, detune (cents), octave, semitones, pan}
+#             (`semitones: 7` + `octave: 1` layers = a power chord from one note)
+#             wave: sine | triangle | saw | square | pulse | organ | fm | noise | piano
+#               piano:  partials, rolloff, decay (s at middle C), inharm
+#               pulse:  duty (0.125, 0.25, 0.5)
+#               organ:  drawbars {harmonic_number: level}
+#               fm:     ratio, index, index_decay (s); 2-operator FM
+#   env:      {a, d, s, r} seconds / sustain level 0..1 (exponential decay/release)
+#   vibrato:  {rate (Hz), depth (semitones), delay (s)}
+#   glide:    portamento seconds between legato notes (mono leads)
+#   phase_lock: true for sustained pads/drones: shared-clock oscillator phase so
+#             re-attacked notes never cancel each other (also across the loop seam)
+#   lowpass:  Hz (static) or lowpass_keytrack: multiple of note frequency
+#   filter_env: {amount: cutoff multiplier at note start, decay: seconds}
+#   formants: list of [Hz, Q, gain] band-passes (choir vowels)
+#   drive:    tanh saturation amount (0 = clean) for rock grit, applied per note
+#   pre_highpass / post_lowpass / post_highpass: Hz; post_* run after drive ("cabinet")
+#   post_eq:  [[Hz, Q, dB], ...] peaking EQ after drive (pickup / cabinet voicing)
+#   crush:    {bits, rate}: bit-depth / sample-rate reduction ("bit" texture)
+#   breath:   level of a short noise chiff on note attack (flutes/ocarina)
+#   range:    [lowest, highest] comfortable note; outside it gets a warning
+# -----------------------------------------------------------------------------
+voices:
+  # --- leads -----------------------------------------------------------------
+  ocarina:          # lonely exploration lead (soft, breathy, DS-woodwind feel)
+    osc:
+      - {wave: triangle, level: 1.0}
+      - {wave: sine, level: 0.5, octave: 1}
+      - {wave: pulse, duty: 0.5, level: 0.10}
+    env: {a: 0.035, d: 0.30, s: 0.78, r: 0.22}
+    vibrato: {rate: 5.2, depth: 0.16, delay: 0.32}
+    glide: 0.045
+    breath: 0.06
+    lowpass: 6000
+    range: [A3, A5]
+  lead_pulse:       # classic handheld lead; 25% duty, slightly detuned double
+    osc:
+      - {wave: pulse, duty: 0.25, level: 1.0}
+      - {wave: pulse, duty: 0.125, level: 0.35, detune: 7}
+    env: {a: 0.008, d: 0.25, s: 0.62, r: 0.16}
+    vibrato: {rate: 5.8, depth: 0.14, delay: 0.28}
+    glide: 0.03
+    lowpass: 4200
+    crush: {bits: 9, rate: 22050}
+    range: [G3, C6]
+  lead_brass:       # military horn: saw with filter "bite"
+    osc:
+      - {wave: saw, level: 1.0}
+      - {wave: saw, level: 0.6, detune: -9}
+    env: {a: 0.04, d: 0.35, s: 0.75, r: 0.2}
+    lowpass_keytrack: 3.0
+    filter_env: {amount: 3.0, decay: 0.18}
+    vibrato: {rate: 5.0, depth: 0.10, delay: 0.4}
+    range: [C3, F5]
+  lead_rock:        # overdriven square: the "guitar" of the palette
+    osc:
+      - {wave: square, level: 1.0}
+      - {wave: saw, level: 0.6, detune: 10}
+    env: {a: 0.005, d: 0.4, s: 0.7, r: 0.12}
+    drive: 2.5
+    lowpass: 3200
+    vibrato: {rate: 6.0, depth: 0.22, delay: 0.25}
+    glide: 0.02
+    range: [E3, E6]
+
+  # --- color / counter-melody ------------------------------------------------
+  music_box:        # glassy FM bell: memories, hope, Halloween music-box
+    osc:
+      - {wave: fm, ratio: 3.5, index: 2.2, index_decay: 0.25, level: 1.0}
+      - {wave: sine, level: 0.35, octave: 1}
+    env: {a: 0.002, d: 1.6, s: 0.0, r: 0.6}
+    lowpass: 7000
+    range: [C4, C7]
+  harp:             # plucked arpeggio voice (DS harp/kalimba)
+    osc:
+      - {wave: fm, ratio: 2.0, index: 1.4, index_decay: 0.12, level: 1.0}
+      - {wave: triangle, level: 0.4}
+    env: {a: 0.002, d: 0.9, s: 0.0, r: 0.35}
+    lowpass: 5000
+    range: [C3, C6]
+  organ:            # gothic church organ (drawbars 16', 8', 4', 2 2/3')
+    osc:
+      - {wave: organ, drawbars: {1: 1.0, 2: 0.8, 3: 0.35, 4: 0.5, 6: 0.25, 8: 0.2}, level: 1.0}
+      - {wave: organ, drawbars: {1: 1.0, 2: 0.8, 4: 0.5}, level: 0.5, detune: 5}
+    env: {a: 0.06, d: 0.2, s: 0.9, r: 0.3}
+    vibrato: {rate: 6.5, depth: 0.05, delay: 0.0}
+    lowpass: 4500
+    range: [C2, C6]
+  choir:            # "aah" choir pad via formant filters on detuned saws
+    osc:
+      - {wave: saw, level: 1.0, pan: -0.3}
+      - {wave: saw, level: 1.0, detune: 11, pan: 0.3}
+      - {wave: saw, level: 0.7, detune: -13}
+    formants: [[750, 6, 1.0], [1150, 7, 0.5], [2800, 9, 0.25]]
+    env: {a: 0.5, d: 0.5, s: 0.85, r: 0.9}
+    vibrato: {rate: 4.8, depth: 0.07, delay: 0.3}
+    range: [E3, E5]
+
+  # --- pads / chords -----------------------------------------------------------
+  string_pad:       # soft ensemble strings (detuned saws, slow attack, dark)
+    osc:
+      - {wave: saw, level: 1.0, pan: -0.45}
+      - {wave: saw, level: 1.0, detune: 9, pan: 0.45}
+      - {wave: saw, level: 0.6, detune: -6}
+    env: {a: 0.6, d: 0.8, s: 0.8, r: 1.0}
+    lowpass: 1900
+    vibrato: {rate: 4.5, depth: 0.04, delay: 0.4}
+    range: [C3, C6]
+  dark_pulse_pad:   # chiptune-flavored pad (50% pulse, chorused)
+    osc:
+      - {wave: pulse, duty: 0.5, level: 1.0, pan: -0.35}
+      - {wave: pulse, duty: 0.5, level: 1.0, detune: 8, pan: 0.35}
+    env: {a: 0.3, d: 0.6, s: 0.7, r: 0.7}
+    lowpass: 1500
+    range: [C3, C6]
+
+  # --- bass --------------------------------------------------------------------
+  tri_bass:         # round handheld bass (triangle + sub sine)
+    osc:
+      - {wave: triangle, level: 1.0}
+      - {wave: sine, level: 0.4}
+      - {wave: pulse, duty: 0.5, level: 0.06}
+    env: {a: 0.004, d: 0.35, s: 0.7, r: 0.08}
+    lowpass: 2600
+    range: [C1, C4]
+  pick_bass:        # plucky rock bass with a filter snap
+    osc:
+      - {wave: saw, level: 1.0}
+      - {wave: square, level: 0.5, octave: -1}
+    env: {a: 0.003, d: 0.45, s: 0.45, r: 0.07}
+    lowpass_keytrack: 4.0
+    filter_env: {amount: 3.5, decay: 0.09}
+    drive: 1.2
+    range: [B0, C3]
+
+  # ===========================================================================
+  # Dark palette (families A-E, see `families` below). Same engine, same lo-fi
+  # master: these are the "small cartridge samples" of the dark soundtrack.
+  # ===========================================================================
+
+  # --- A. Dread Synth (80s) ---------------------------------------------------
+  synth_arp:        # analog saw/pulse ostinato voice; closed filter that "blips" open
+    osc:
+      - {wave: saw, level: 1.0}
+      - {wave: pulse, duty: 0.25, level: 0.5, detune: 6}
+    env: {a: 0.003, d: 0.28, s: 0.25, r: 0.14}
+    lowpass: 900
+    filter_env: {amount: 2.6, decay: 0.07}
+    range: [C2, C6]
+  synth_pulse_bass: # the "being watched" low 8th-note pulse
+    osc:
+      - {wave: saw, level: 1.0}
+      - {wave: square, level: 0.6, octave: -1}
+    env: {a: 0.003, d: 0.22, s: 0.45, r: 0.08}
+    lowpass: 420
+    filter_env: {amount: 2.2, decay: 0.05}
+    range: [C1, C4]
+  analog_pad:       # slow, cold, detuned two-saw pad
+    phase_lock: true
+    osc:
+      - {wave: saw, level: 1.0, pan: -0.5, detune: -7}
+      - {wave: saw, level: 1.0, pan: 0.5, detune: 7}
+      - {wave: triangle, level: 0.5, octave: -1}
+    env: {a: 0.6, d: 1.0, s: 0.85, r: 2.4}   # short-ish attack + long release: chord changes overlap without dips
+    lowpass: 950
+    vibrato: {rate: 0.25, depth: 0.05, delay: 0.0}   # slow analog drift
+    range: [C2, C5]
+  haze_pad:         # A/D: chorus-wide wall, the shoegaze "guitar" stand-in when clean
+    phase_lock: true
+    osc:
+      - {wave: saw, level: 1.0, pan: -0.7, detune: -14}
+      - {wave: saw, level: 1.0, pan: 0.7, detune: 13}
+      - {wave: saw, level: 0.7, pan: -0.2, detune: 5, octave: 1}
+      - {wave: pulse, duty: 0.5, level: 0.6, pan: 0.2, detune: -4}
+    env: {a: 0.5, d: 1.2, s: 0.8, r: 2.2}
+    lowpass: 1500
+    vibrato: {rate: 0.4, depth: 0.07, delay: 0.0}
+    range: [C3, C6]
+  synth_lead:       # lonely late-entering lead: soft square, slow glide
+    osc:
+      - {wave: square, level: 1.0}
+      - {wave: triangle, level: 0.6, detune: 8}
+    env: {a: 0.06, d: 0.5, s: 0.75, r: 0.5}
+    lowpass: 1700
+    vibrato: {rate: 4.6, depth: 0.12, delay: 0.45}
+    glide: 0.09
+    range: [C3, C6]
+  theremin:         # Twilight Zone color: wobbly sine, long glides, wide vibrato
+    osc:
+      - {wave: sine, level: 1.0}
+      - {wave: triangle, level: 0.25}
+    env: {a: 0.12, d: 0.4, s: 0.9, r: 0.6}
+    vibrato: {rate: 6.3, depth: 0.32, delay: 0.08}
+    glide: 0.22
+    lowpass: 3000
+    range: [G3, G6]
+  sub_drone:        # C: held pedal tone, felt more than heard
+    phase_lock: true
+    osc:
+      - {wave: sine, level: 1.0}
+      - {wave: triangle, level: 0.45, octave: 1}
+      - {wave: saw, level: 0.12, detune: 5}
+    env: {a: 0.35, d: 1.0, s: 1.0, r: 2.5}
+    lowpass: 320
+    vibrato: {rate: 0.18, depth: 0.04, delay: 0.0}
+    range: [A0, C3]
+
+  # --- B. Gothic piano / organ -----------------------------------------------------
+  piano:            # lo-fi struck-string piano (additive, stretched partials, 11-bit)
+    osc:
+      - {wave: piano, partials: 14, rolloff: 1.25, decay: 2.8, inharm: 0.0004, level: 1.0, pan: -0.15}
+      - {wave: piano, partials: 10, rolloff: 1.4, decay: 2.4, inharm: 0.0004, level: 0.7, detune: 3, pan: 0.15}
+    env: {a: 0.002, d: 9.0, s: 0.0, r: 0.45}
+    lowpass: 4200
+    crush: {bits: 11, rate: 22050}
+    range: [A0, C7]
+  piano_pedal:      # same piano with the sustain pedal down: broken chords ring into each other
+    osc:
+      - {wave: piano, partials: 14, rolloff: 1.25, decay: 2.8, inharm: 0.0004, level: 1.0, pan: -0.15}
+      - {wave: piano, partials: 10, rolloff: 1.4, decay: 2.4, inharm: 0.0004, level: 0.7, detune: 3, pan: 0.15}
+    env: {a: 0.002, d: 9.0, s: 0.0, r: 2.2}
+    lowpass: 4200
+    crush: {bits: 11, rate: 22050}
+    range: [A0, C7]
+  clean_guitar:     # Twilight-film indie arpeggio: hazy clean pluck
+    osc:
+      - {wave: saw, level: 1.0, pan: -0.3}
+      - {wave: saw, level: 0.8, detune: 9, pan: 0.3}
+    env: {a: 0.003, d: 1.4, s: 0.0, r: 0.5}
+    lowpass_keytrack: 3.2
+    filter_env: {amount: 2.0, decay: 0.05}
+    vibrato: {rate: 0.8, depth: 0.05, delay: 0.0}   # chorus-ish wobble
+    range: [E2, E5]
+
+  # --- D/E. Guitars (drop-tuned, distortion per note, cabinet filter after drive) --
+  guitar_chug:      # palm-muted power chord (root + 5th + octave), tight and dark
+    osc:
+      - {wave: saw, level: 1.0}
+      - {wave: saw, level: 0.8, semitones: 7, detune: 4}
+      - {wave: saw, level: 0.5, octave: 1, detune: -4}
+    env: {a: 0.002, d: 0.09, s: 0.08, r: 0.04}
+    pre_highpass: 90
+    lowpass: 1400
+    filter_env: {amount: 2.0, decay: 0.03}
+    drive: 14.0
+    post_lowpass: 5200
+    post_highpass: 80
+    range: [A0, E3]
+  guitar_power:     # sustained (ringing) power chord
+    osc:
+      - {wave: saw, level: 1.0}
+      - {wave: saw, level: 0.8, semitones: 7, detune: 5}
+      - {wave: saw, level: 0.5, octave: 1, detune: -6}
+    env: {a: 0.004, d: 1.2, s: 0.7, r: 0.18}
+    pre_highpass: 70
+    lowpass: 2400
+    drive: 10.0
+    post_lowpass: 5200
+    vibrato: {rate: 5.0, depth: 0.03, delay: 0.6}
+    range: [A0, E3]
+  grunge_fuzz:      # D: washed-out fuzz chords (play with `ch` in a mid range)
+    phase_lock: true
+    osc:
+      - {wave: saw, level: 1.0, pan: -0.6, detune: -11}
+      - {wave: saw, level: 1.0, pan: 0.6, detune: 11}
+      - {wave: square, level: 0.5, octave: -1}
+    env: {a: 0.05, d: 1.0, s: 0.85, r: 0.6}
+    lowpass: 1600
+    drive: 3.5
+    post_lowpass: 2600
+    vibrato: {rate: 0.5, depth: 0.06, delay: 0.0}
+    range: [C2, C5]
+  guitar_lead:      # restrained solo voice: singing distortion, slow bends (glide)
+    osc:
+      - {wave: saw, level: 1.0}
+      - {wave: square, level: 0.4, detune: 7}
+    env: {a: 0.01, d: 0.6, s: 0.8, r: 0.25}
+    lowpass: 3000
+    drive: 6.0
+    post_lowpass: 5500
+    vibrato: {rate: 5.4, depth: 0.22, delay: 0.3}
+    glide: 0.07
+    range: [D3, D6]
+  guitar_humbucker: # thick humbucker rhythm tone on the low E string: fat lows, mid hump, darker fizz
+    osc:
+      - {wave: saw, level: 1.0}
+      - {wave: saw, level: 0.9, semitones: 7, detune: 3}
+      - {wave: saw, level: 0.55, octave: 1, detune: -3}
+      - {wave: square, level: 0.25, detune: 6}
+    env: {a: 0.002, d: 0.14, s: 0.18, r: 0.05}
+    pre_highpass: 60
+    lowpass: 1600
+    filter_env: {amount: 1.8, decay: 0.04}
+    drive: 18.0
+    post_highpass: 65
+    post_lowpass: 5400
+    post_eq: [[110, 0.9, 3.0], [650, 0.8, 3.0], [1900, 1.0, 3.0]]
+    range: [A0, E3]
+  guitar_humbucker_ring:   # same pickup, let ring (open power chords, sustained hits)
+    osc:
+      - {wave: saw, level: 1.0}
+      - {wave: saw, level: 0.9, semitones: 7, detune: 4}
+      - {wave: saw, level: 0.55, octave: 1, detune: -5}
+    env: {a: 0.004, d: 1.4, s: 0.75, r: 0.2}
+    pre_highpass: 60
+    lowpass: 2200
+    drive: 14.0
+    post_highpass: 65
+    post_lowpass: 5400
+    post_eq: [[110, 0.9, 3.0], [650, 0.8, 3.0], [1900, 1.0, 2.5]]
+    vibrato: {rate: 5.0, depth: 0.03, delay: 0.6}
+    range: [A0, E3]
+  guitar_djent:     # extreme modern high-gain: tight lows, scooped low-mids, fizzy presence, hard gate
+    osc:
+      - {wave: saw, level: 1.0}
+      - {wave: saw, level: 0.9, detune: 13}
+      - {wave: saw, level: 0.7, semitones: 7, detune: -9}
+      - {wave: saw, level: 0.5, octave: 1, detune: 7}
+      - {wave: square, level: 0.35, detune: -14}
+      - {wave: noise, level: 0.18}                    # pick/string noise: the fizz in high gain
+    env: {a: 0.001, d: 0.2, s: 0.55, r: 0.018}      # r 18 ms = noise-gate snap between chugs
+    pre_highpass: 140                               # tighten before the drive (overdrive-boost style)
+    lowpass: 5500
+    drive: 35.0
+    post_highpass: 70
+    post_lowpass: 7000
+    post_eq: [[100, 0.8, 4.0], [450, 1.0, -4.0], [1500, 1.0, 2.0], [3000, 1.0, 5.0]]
+    range: [A0, E3]
+  guitar_djent_ring:   # same rig, chord let ring
+    osc:
+      - {wave: saw, level: 1.0}
+      - {wave: saw, level: 0.9, detune: 8}
+      - {wave: saw, level: 0.7, semitones: 7, detune: -5}
+      - {wave: saw, level: 0.5, octave: 1, detune: 4}
+      - {wave: noise, level: 0.12}
+    env: {a: 0.003, d: 1.5, s: 0.8, r: 0.25}
+    pre_highpass: 140
+    lowpass: 3800
+    drive: 28.0
+    post_highpass: 70
+    post_lowpass: 7000
+    post_eq: [[100, 0.8, 3.0], [500, 1.0, -3.0], [2800, 1.0, 3.5]]
+    range: [A0, E3]
+  bass_fat:         # "more bass": growly mid + clean sub an octave below the riff
+    osc:
+      - {wave: saw, level: 1.0}
+      - {wave: sine, level: 1.0}
+      - {wave: sine, level: 0.6, octave: -1}
+    env: {a: 0.002, d: 0.4, s: 0.7, r: 0.07}
+    lowpass_keytrack: 6.0
+    filter_env: {amount: 2.0, decay: 0.05}
+    drive: 3.0
+    post_lowpass: 1500
+    post_eq: [[70, 0.8, 3.0], [800, 1.0, 2.0]]
+    range: [A0, C3]
+  metal_bass:       # drop-tuned bass that doubles the riff root
+    osc:
+      - {wave: saw, level: 1.0}
+      - {wave: sine, level: 0.8}
+    env: {a: 0.002, d: 0.3, s: 0.6, r: 0.06}
+    lowpass_keytrack: 5.0
+    filter_env: {amount: 2.0, decay: 0.05}
+    drive: 2.0
+    post_lowpass: 1200
+    range: [E0, G2]
+
+# -----------------------------------------------------------------------------
+# Drum kit (all synthesized). Groove lines in song models reference these names.
+#   type: kick | snare | hat | tom | timpani | cymbal | rim | metal | drip
+#   snare `gate`: seconds of 80s gated-reverb bloom; metal `ratios`: inharmonic partials
+#   tuned: true  -> pitch follows the chord root (timpani)
+# -----------------------------------------------------------------------------
+drums:
+  kick:      {type: kick, pitch: 52, pitch_start: 110, decay: 0.22, click: 0.25, level: 0}
+  kick_soft: {type: kick, pitch: 50, pitch_start: 80, decay: 0.25, click: 0.05, level: -4}
+  snare:     {type: snare, tone: 185, tone_decay: 0.07, noise_decay: 0.16, noise_hp: 1100, noise_lp: 7000, level: -3}
+  snare_mil: {type: snare, tone: 230, tone_decay: 0.05, noise_decay: 0.11, noise_hp: 1800, noise_lp: 8000, rattle: 0.5, level: -5}
+  rim:       {type: rim, tone: 820, decay: 0.03, level: -10}
+  hat:       {type: hat, decay: 0.04, hp: 6500, level: -15}
+  hat_open:  {type: hat, decay: 0.28, hp: 5500, level: -17}
+  shaker:    {type: hat, decay: 0.06, hp: 4200, lp: 9000, level: -18}
+  tom_low:   {type: tom, pitch: 98, decay: 0.35, level: -6}
+  tom_high:  {type: tom, pitch: 146, decay: 0.28, level: -7}
+  timpani:   {type: timpani, tuned: true, octave: 2, decay: 1.4, level: -4}
+  crash:     {type: cymbal, decay: 1.6, hp: 4500, level: -16}
+  china:     {type: cymbal, decay: 0.9, hp: 2400, lp: 9000, level: -13}   # trashy accent cymbal (metal)
+  # dark-palette additions
+  kick_tight:  {type: kick, pitch: 56, pitch_start: 170, decay: 0.13, click: 0.7, level: 0}      # double-kick friendly
+  kick_deep:   {type: kick, pitch: 44, pitch_start: 90, decay: 0.45, click: 0.08, level: -2}     # synth/cave boom
+  snare_gated: {type: snare, tone: 195, tone_decay: 0.06, noise_decay: 0.12, noise_hp: 900, noise_lp: 6000, gate: 0.26, gate_level: 0.7, level: -3}   # 80s gated reverb
+  snare_rock:  {type: snare, tone: 205, tone_decay: 0.08, noise_decay: 0.2, noise_hp: 1000, noise_lp: 7500, level: -1}
+  tom_floor:   {type: tom, pitch: 72, decay: 0.55, level: -4}
+  tom_tribal:  {type: tom, pitch: 118, decay: 0.3, level: -5}
+  bongo:       {type: tom, pitch: 330, decay: 0.1, level: -12, pan: 0.35}                      # Twilight Zone dry taps
+  ride:        {type: hat, decay: 0.45, hp: 4800, lp: 10000, level: -19}
+  wash:        {type: cymbal, decay: 3.2, hp: 3500, level: -20}                                 # shoegaze cymbal swell
+  clank:       {type: metal, pitch: 1350, decay: 0.3, level: -15, pan: 0.4}                     # pick on rock
+  clank_low:   {type: metal, pitch: 480, ratios: [1.0, 2.31, 3.89, 6.1], decay: 0.7, level: -14, pan: -0.3}   # pipe / rail
+  drip:        {type: drip, pitch: 1150, decay: 0.07, level: -17, pan: -0.45}
+
+# -----------------------------------------------------------------------------
+# Genre families: the "umbrella". Every area picks one primary family and may
+# borrow one color from another. Shared glue: same master chain and lo-fi top
+# end, same reverb family, same loudness, dark minor harmony, shared keys
+# (E, D, C, G, A, Bb minor), and the dread-synth pulse as a recurring signature.
+# NOT this soundtrack: happy, bouncy, major-key, heroic fanfare, cute, jazzy,
+# orchestral-epic. No vocals, ever (a choir *pad* under other parts is allowed).
+# -----------------------------------------------------------------------------
+families:
+  A_dread_synth:
+    feel: being watched in an empty place; cold, patient, 80s nostalgic
+    tempo: [80, 118]
+    modes: [aeolian, phrygian, harmonic_minor]
+    voices: [synth_pulse_bass, synth_arp, analog_pad, haze_pad, sub_drone, synth_lead, theremin, piano]
+    drums: [kick_deep, snare_gated, tom_floor, rim]
+    rules: one 1-2 bar ostinato repeated almost unchanged; pads/bass move underneath; lead enters late with few notes; drums absent or minimal; motion via part `sweep` and section `ramp`
+    avoid: busy melodies, bright leads, four-on-the-floor
+  B_gothic_piano:
+    feel: grief, Halloween, haunted beauty, rain on a window (Twilight films piano)
+    tempo: [60, 90]
+    time_signatures: [[3, 4], [6, 8], [4, 4]]
+    modes: [harmonic_minor, aeolian, phrygian]
+    voices: [piano, music_box, organ, choir, string_pad, analog_pad, tri_bass]
+    drums: [timpani, tom_floor, kick_deep]
+    rules: piano broken chords (low left-hand octaves, sparse right-hand melody); organ/choir pad under; timpani for weight; safe rooms = piano + pad only
+    avoid: lush major-7 chords, fast runs, choir as a lead
+  C_cave_drone:
+    feel: claustrophobic, dripping, deep, lost
+    tempo: [70, 96]
+    modes: [phrygian, aeolian, locrian]
+    voices: [sub_drone, analog_pad, music_box, synth_arp, theremin]
+    drums: [clank, clank_low, drip, tom_floor, kick_deep]
+    rules: one pedal bass note held across chord changes; sparse metallic/wooden hits; bell fragments with long delay; longer darker reverb; deeper = lower, slower, emptier
+    avoid: steady full drum kits, melodies longer than a few notes
+  D_grunge_haze:
+    feel: decay, depression, gray rain, numb determination
+    tempo: [84, 118]
+    modes: [aeolian, dorian, minor_pentatonic]
+    voices: [grunge_fuzz, haze_pad, clean_guitar, metal_bass, pick_bass, guitar_lead, synth_lead]
+    drums: [kick, snare_rock, ride, wash, tom_floor]
+    rules: wall of detuned sustained chords; slow heavy root bass; laid-back half-time beat; simple sad lead with glides; loud-quiet-loud inside one loop
+    avoid: bright clean tones, fast drums
+  E_metal:
+    feel: fight-or-die adrenaline, anger, survival (boss fights; restrained in military/industrial)
+    tempo: [120, 190]
+    modes: [phrygian, harmonic_minor, minor_pentatonic, blues, locrian, hungarian_minor, phrygian_dominant]
+    voices: [guitar_chug, guitar_power, guitar_lead, metal_bass, organ, synth_arp]
+    drums: [kick_tight, snare_rock, hat, ride, crash, tom_floor, tom_tribal]
+    rules: drop-tuned chugs/power chords with roots around B0-E2, bass doubling the root; gallops, double-kick 16ths, stop-start syncopation, half-time breakdown; harmonized or sustained lead on top
+    avoid: cheerful power-metal melodies, constant 16th-note leads, vocals
+
+# -----------------------------------------------------------------------------
+# Area / mood presets. A song sets `preset:`; the preset supplies defaults
+# (reverb/delay) and the renderer warns if tempo or mode drift outside it.
+# `family`/`color` point at `families`; `voices` is a suggestion, not a rule.
+# -----------------------------------------------------------------------------
+presets:
+  opening_forest:   # bunker/cabin wake-up -> first walk into the woods
+    family: A_dread_synth
+    color: B piano fragment (Twilight films); ambient, somber, low register
+    tempo: [64, 96]
+    modes: [aeolian, dorian, phrygian]
+    voices: [synth_pulse_bass, analog_pad, piano, synth_lead, ocarina, music_box]
+    reverb: {decay: 2.6, level: 0.0}
+  woods:
+    family: A_dread_synth
+    color: B piano fragment (Twilight films)
+    tempo: [80, 108]
+    modes: [aeolian, phrygian, harmonic_minor]
+    voices: [synth_pulse_bass, synth_arp, analog_pad, piano, synth_lead, sub_drone]
+    reverb: {decay: 2.8}
+  swamp:
+    family: C_cave_drone
+    color: A synth pulse, swung
+    tempo: [70, 90]
+    modes: [phrygian, aeolian]
+    voices: [sub_drone, synth_pulse_bass, analog_pad, theremin, music_box]
+    reverb: {decay: 3.0, damping_hz: 2500}
+  graveyard_church:
+    family: B_gothic_piano
+    color: organ + choir pad
+    tempo: [60, 88]
+    modes: [harmonic_minor, phrygian, aeolian]
+    voices: [piano, organ, choir, music_box, tri_bass, timpani]
+    reverb: {decay: 3.6, predelay: 0.03}
+  river:
+    family: A_dread_synth
+    color: D haze pad, Twilight films piano
+    tempo: [84, 108]
+    modes: [aeolian, dorian]
+    voices: [synth_arp, haze_pad, piano, clean_guitar, tri_bass]
+  mineshaft:        # deeper layers: lower tempo, lower drone, fewer notes
+    family: C_cave_drone
+    color: A low ostinato (deeper layers drop it)
+    tempo: [58, 92]       # layer 1 ~76, layer 2 ~70, layer 3 ~62
+    modes: [phrygian, aeolian, locrian]
+    voices: [sub_drone, analog_pad, music_box, synth_arp, clank, drip]
+    reverb: {decay: 3.4, damping_hz: 2000, predelay: 0.035}
+    delay: {beats: 1.5, feedback: 0.45, lowpass_hz: 2200}
+  railroad:
+    family: D_grunge_haze
+    color: E restrained chug rhythm
+    tempo: [96, 118]
+    modes: [aeolian, dorian, minor_pentatonic]
+    voices: [grunge_fuzz, guitar_chug, metal_bass, haze_pad]
+  suburbs:
+    family: A_dread_synth
+    color: B piano
+    tempo: [84, 104]
+    modes: [aeolian, dorian]
+    voices: [synth_arp, analog_pad, piano, tri_bass]
+  downtown:
+    family: D_grunge_haze
+    color: A synth pulse
+    tempo: [84, 112]
+    modes: [aeolian, dorian, minor_pentatonic]
+    voices: [grunge_fuzz, haze_pad, metal_bass, guitar_lead, synth_arp]
+    reverb: {decay: 2.6}
+  abandoned_city:
+    family: D_grunge_haze
+    color: A synth pulse
+    tempo: [80, 104]
+    modes: [aeolian, phrygian]
+    voices: [haze_pad, grunge_fuzz, synth_lead, metal_bass]
+  sewers:
+    family: C_cave_drone
+    color: E low chug in tense sections
+    tempo: [76, 96]
+    modes: [phrygian, locrian]
+    voices: [sub_drone, guitar_chug, music_box, clank_low, drip]
+    reverb: {decay: 3.2}
+  hospital:
+    family: B_gothic_piano
+    color: A cold synth, Twilight Zone eerie motif
+    tempo: [66, 90]
+    modes: [harmonic_minor, locrian]
+    voices: [music_box, piano, analog_pad, theremin, sub_drone]
+  radio_tower:
+    family: A_dread_synth
+    color: Twilight Zone eerie motif + theremin lead
+    tempo: [80, 104]
+    modes: [phrygian, harmonic_minor]
+    voices: [synth_pulse_bass, theremin, analog_pad, bongo, rim]
+  military_base:
+    family: E_metal
+    color: A synth pulse, military snare (restrained, no double kick)
+    tempo: [104, 128]
+    modes: [aeolian, phrygian, dorian]
+    voices: [guitar_chug, metal_bass, synth_pulse_bass, analog_pad, snare_mil]
+  industrial:   # port, power plant, junkyard, warehouses, airport
+    family: E_metal
+    color: A synth pulse (restrained)
+    tempo: [100, 124]
+    modes: [phrygian, minor_pentatonic]
+    voices: [guitar_chug, metal_bass, synth_arp, clank_low]
+  lab:
+    family: A_dread_synth
+    color: C drone, E stabs, Twilight Zone uncanny motif
+    tempo: [84, 108]
+    modes: [phrygian_dominant, hungarian_minor, locrian]
+    voices: [synth_arp, sub_drone, theremin, guitar_power, organ]
+  safe_room:
+    family: B_gothic_piano
+    color: none (gentlest form)
+    tempo: [60, 84]
+    modes: [aeolian, dorian]
+    voices: [piano, analog_pad]
+  boss:
+    family: E_metal
+    color: tribal toms or synth intro per boss
+    tempo: [110, 190]     # djent/groove bosses sit low (110-125), thrash bosses high
+    modes: [phrygian, harmonic_minor, minor_pentatonic, blues, locrian]
+    voices: [guitar_chug, guitar_power, guitar_lead, metal_bass, synth_arp]
+    reverb: {decay: 1.5, level: -3}
+  final_boss:
+    family: E_metal
+    color: B organ + A synth (mad scientist)
+    tempo: [140, 190]
+    modes: [hungarian_minor, phrygian_dominant]
+    voices: [guitar_chug, guitar_power, guitar_lead, organ, metal_bass, synth_arp]
+    reverb: {decay: 1.6, level: -3}

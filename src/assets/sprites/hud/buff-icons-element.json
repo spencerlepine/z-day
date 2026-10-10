@@ -1,9 +1,27 @@
 {
   "image": "/sprites/hud/buff-icons-element.png",
-  "size": { "w": 500, "h": 273 },
+  "size": {
+    "w": 48,
+    "h": 16
+  },
   "frames": {
-    "buff-poison": { "x": 38, "y": 83, "w": 108, "h": 108 },
-    "buff-electricity": { "x": 188, "y": 72, "w": 124, "h": 124 },
-    "buff-water": { "x": 353, "y": 84, "w": 108, "h": 108 }
+    "buff-electricity": {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+    },
+    "buff-poison": {
+      "x": 16,
+      "y": 0,
+      "w": 16,
+      "h": 16
+    },
+    "buff-water": {
+      "x": 32,
+      "y": 0,
+      "w": 16,
+      "h": 16
+    }
   }
 }

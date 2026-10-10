@@ -3,24 +3,36 @@ render: {inner_lines: selout, depth_jump: 0.1, ao: {strength: 0.6, threshold: 0.
 materials:
   clog: {ramp: khaki}
   hole: {ramp: polymer, priority: 2}
-  strap: {ramp: label_orange, priority: 2}
-  pivot: {ramp: steel, priority: 3}
+  strap: {ramp: polymer, priority: 3}
   sole: {ramp: gunmetal}
-tilt: [0, 40]
+  pouch: {ramp: olive_drab, priority: 3}
+tilt: [0, -55]
 groups:
-  c: {k: 0.06}
+  c: {k: 0.05}
   s: {k: 0.0, join: 0.0}
 parts:
-  - name: body
+  - name: body0
     group: c
     mat: clog
-    ellipsoid: {c: [0.05, 0, 0.5], r: [0.58, 0.34, 0.46]}
+    ellipsoid: {c: [-0.340, 0.050, 0.200], r: [0.3, 0.62, 0.17]}
     regions:
-      - {where: "(y < -0.15) & ((np.hypot(x - 0.5, z - 0.45) < 0.1) | (np.hypot(x - 0.3, z - 0.7) < 0.1) | (np.hypot(x - 0.1, z - 0.45) < 0.1) | (np.hypot(x - 0.3, z - 0.3) < 0.1) | (np.hypot(x - -0.1, z - 0.7) < 0.1) | (np.hypot(x - 0.5, z - 0.65) < 0.1))", mat: hole}
-  - {name: toe, group: c, mat: clog, ellipsoid: {c: [0.42, 0, 0.42], r: [0.26, 0.32, 0.36]}}
-  - {name: heel, group: c, mat: clog, ellipsoid: {c: [-0.4, 0, 0.55], r: [0.2, 0.3, 0.38]}}
-  - {name: cutout, group: c, mat: clog, op: subtract, ellipsoid: {c: [-0.25, 0, 1.0], r: [0.3, 0.24, 0.3]}}
-  - {name: lining, group: s, mat: hole, ellipsoid: {c: [-0.25, 0, 0.7], r: [0.26, 0.2, 0.06]}}
-  - {name: sole, group: s, mat: sole, box: {c: [0.05, 0, 0.12], half: [0.7, 0.36, 0.12], radius: 0.04}}
-  - {name: strap, group: s, mat: strap, cone: {a: [-0.55, 0, 0.9], b: [-0.55, 0, 0.55], r1: 0.06}}
-  - {name: pivot-l, group: s, mat: pivot, ellipsoid: {c: [-0.55, -0.3, 0.55], r: [0.09, 0.05, 0.09]}}
+      - {where: "(z > 0.25) & ((np.hypot(x - -0.440, y - 0.300) < 0.065) | (np.hypot(x - -0.240, y - 0.300) < 0.065) | (np.hypot(x - -0.340, y - 0.500) < 0.065) | (np.hypot(x - -0.470, y - 0.550) < 0.065) | (np.hypot(x - -0.210, y - 0.550) < 0.065) | (np.hypot(x - -0.340, y - 0.100) < 0.065) | (np.hypot(x - -0.460, y - 0.050) < 0.065) | (np.hypot(x - -0.220, y - 0.050) < 0.065))", mat: hole}
+  - {name: toe0, group: c, mat: clog, ellipsoid: {c: [-0.340, 0.420, 0.200], r: [0.29, 0.3, 0.2]}}
+  - {name: heel0, group: c, mat: clog, ellipsoid: {c: [-0.340, -0.400, 0.220], r: [0.3, 0.22, 0.2]}}
+  - {name: open0, group: c, mat: clog, op: subtract, ellipsoid: {c: [-0.340, -0.220, 0.460], r: [0.2, 0.26, 0.26]}}
+  - {name: lining0, group: s, mat: hole, ellipsoid: {c: [-0.340, -0.220, 0.270], r: [0.2, 0.28, 0.07]}}
+  - {name: sole0, group: s, mat: sole, box: {c: [-0.340, 0.050, 0.040], half: [0.32, 0.68, 0.04], radius: 0.03}}
+  - {name: strap0, group: s, mat: strap, cone: {a: [-0.620, -0.500, 0.340], b: [-0.060, -0.500, 0.340], r1: 0.085}}
+  - {name: pouch0, group: s, mat: pouch, box: {c: [-0.040, -0.020, 0.320], half: [0.09, 0.15, 0.13], radius: 0.04}}
+  - name: body1
+    group: c
+    mat: clog
+    ellipsoid: {c: [0.340, 0.050, 0.200], r: [0.3, 0.62, 0.17]}
+    regions:
+      - {where: "(z > 0.25) & ((np.hypot(x - 0.240, y - 0.300) < 0.065) | (np.hypot(x - 0.440, y - 0.300) < 0.065) | (np.hypot(x - 0.340, y - 0.500) < 0.065) | (np.hypot(x - 0.210, y - 0.550) < 0.065) | (np.hypot(x - 0.470, y - 0.550) < 0.065) | (np.hypot(x - 0.340, y - 0.100) < 0.065) | (np.hypot(x - 0.220, y - 0.050) < 0.065) | (np.hypot(x - 0.460, y - 0.050) < 0.065))", mat: hole}
+  - {name: toe1, group: c, mat: clog, ellipsoid: {c: [0.340, 0.420, 0.200], r: [0.29, 0.3, 0.2]}}
+  - {name: heel1, group: c, mat: clog, ellipsoid: {c: [0.340, -0.400, 0.220], r: [0.3, 0.22, 0.2]}}
+  - {name: open1, group: c, mat: clog, op: subtract, ellipsoid: {c: [0.340, -0.220, 0.460], r: [0.2, 0.26, 0.26]}}
+  - {name: lining1, group: s, mat: hole, ellipsoid: {c: [0.340, -0.220, 0.270], r: [0.2, 0.28, 0.07]}}
+  - {name: sole1, group: s, mat: sole, box: {c: [0.340, 0.050, 0.040], half: [0.32, 0.68, 0.04], radius: 0.03}}
+  - {name: strap1, group: s, mat: strap, cone: {a: [0.060, -0.500, 0.340], b: [0.620, -0.500, 0.340], r1: 0.085}}

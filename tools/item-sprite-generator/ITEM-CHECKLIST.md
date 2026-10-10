@@ -136,11 +136,11 @@ dropped; its sprite is the in-flight shell), `rocket-tiny`, `rocket`, `rocket-sm
 
 | done | sprite | category | item IDs | current art | notes |
 |---|---|---|---|---|---|
-| [x] | `door-key-warehouse` | misc | `warehouseDoorKey` (Warehouse Door Key) | 128×128 `misc/door-key-warehouse.json` |  |
-| [x] | `door-key-lab` | misc | `labDoorKey` (Lab Door Key) | 128×128 `misc/door-key-lab.json` |  |
-| [x] | `door-key-hospital` | misc | `hospitalDoorKey` (Hospital Door Key) | 128×128 `misc/door-key-hospital.json` |  |
-| [x] | `door-key-power-plant` | misc | `powerPlantDoorKey` (Power Plant Door Key) | 128×128 `misc/door-key-power-plant.json` |  |
-| [x] | `door-key-biolab` | misc | `biolabDoorKey` (Biolab Door Key) | 128×128 `misc/door-key-biolab.json` |  |
+| [x] | `warehouse-key-card` | misc | `warehouseKeyCard` (Warehouse Key Card) | 24×24 `misc/warehouse-key-card.json` |  |
+| [x] | `lab-key-card` | misc | `labKeyCard` (Lab Key Card) | 24×24 `misc/lab-key-card.json` |  |
+| [x] | `hospital-key-card` | misc | `hospitalKeyCard` (Hospital Key Card) | 24×24 `misc/hospital-key-card.json` |  |
+| [x] | `power-plant-key-card` | misc | `powerPlantKeyCard` (Power Plant Key Card) | 24×24 `misc/power-plant-key-card.json` |  |
+| [x] | `biolab-key-card` | misc | `biolabKeyCard` (Biolab Key Card) | 24×24 `misc/biolab-key-card.json` |  |
 | [x] | `hospital-badge` | misc | `hospitalBadge` (Hospital Staff Badge) | 128×128 `misc/hospital-badge.json` |  |
 | [x] | `lab-badge` | misc | `labBadge` (Lab Security Badge) | 128×128 `misc/lab-badge.json` |  |
 | [x] | `power-plant-badge` | misc | `powerPlantBadge` (Power Plant Badge) | 128×128 `misc/power-plant-badge.json` |  |
@@ -175,4 +175,4 @@ dropped; its sprite is the in-flight shell), `rocket-tiny`, `rocket`, `rocket-sm
 | [x] | `glock` | projectile-weapons | `glock` (Glock) | 1024×1024 `projectile-weapons/glock.json` |  |
 | [x] | `grenade` | throwables | `grenade`, `poisonGrenade` (Grenade; Poison Grenade) | 1024×1024 `throwables/grenade.json` | shared by `grenade` and `poisonGrenade` |
 | [x] | `batteries` | tools | `batteries` (Batteries) | 1024×1024 `tools/batteries.json` |  |
-| [x] | `door-key` | misc | `doorKey`, `vaultDoorKey` (Door Key; Vault Door Key) | 1024×1024 `misc/door-key.json` | shared by `doorKey` and `vaultDoorKey` |
+| [x] | `door-key` | misc | `doorKey` (Door Key) | 1024×1024 `misc/door-key.json` |

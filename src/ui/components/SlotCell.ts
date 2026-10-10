@@ -59,9 +59,9 @@ const SILHOUETTE_ART_PX = 16;
  * rather than an `equippedSlots` entry, so it is never the active slot.
  */
 export const OFFHAND_SLOT_INDEX = WEAPON_SLOT_COUNT;
-/** The off-hand cell's empty-slot silhouette. A copy of the boots placeholder until it gets its own art. */
+/** The off-hand cell's empty-slot silhouette. */
 export const OFFHAND_SILHOUETTE_SRC =
-	'/sprites/ui/16x16-silhouette-offhand.png';
+	'/sprites/ui/24x24-silhouette-offhand.png';
 
 /**
  * The inventory menu's borrowed state for the HUD slot bar — see `InventoryOverlay`'s "One cursor
@@ -176,6 +176,11 @@ ${bunkerBevelCss('.slot-cell', { chamfer: 2, frame: 1, frameLayers: [BUNKER_TEXT
       --bv-face: var(--ui-inventory-cell-selected);
       --bv-face-shade: var(--ui-inventory-cell);
     }
+    /* A gear or off-hand slot with nothing in it lights only its border; the fill stays the empty one. */
+    .slot-cell.slot-cell--lit.slot-cell--hollow:not(:has(.slot-cell__icon)) {
+      --bv-face: var(--ui-inventory-cell-empty);
+      --bv-face-shade: var(--ui-inventory-recess);
+    }
     .slot-cell__icon {
       position: absolute;
       inset: ${uiPx(SLOT_ICON_INSET_U)};
@@ -245,6 +250,10 @@ ${bunkerBevelCss('.slot-cell', { chamfer: 2, frame: 1, frameLayers: [BUNKER_TEXT
     }
     .slot-cell--lit .slot-cell__silhouette {
       filter: brightness(1.35);
+    }
+    /* Gear and off-hand hints stay dim, lit or not, so an empty slot never reads as the active one. */
+    .slot-cell--hollow .slot-cell__silhouette {
+      filter: brightness(0.6);
     }
   `;
 	document.head.appendChild(style);

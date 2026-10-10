@@ -24,12 +24,15 @@ A material is a palette: adding grass/rock or sand is a new `MATERIALS` entry (a
 never move), not a redraw.
 """
 
+import hashlib
 import json
 import math
+import multiprocessing
 import os
+import pickle
 import random
 import sys
-from concurrent.futures import ProcessPoolExecutor
+import time
 from pathlib import Path
 
 from PIL import Image, ImageDraw
@@ -59,6 +62,11 @@ KEYS_FILE = f'{SHEET_NAME}.keys.json'   # the edge pieces' keys, for the map gen
 SHAPES = int(os.environ.get('LEDGE_SHAPES', 1500))   # random plateaus the edge pieces are enumerated from
 LEVEL_MAPS = int(os.environ.get('LEDGE_LEVEL_MAPS', 1200))   # and random level maps (stacked plateaus, holes)
 CLIFF_MAPS = int(os.environ.get('LEDGE_CLIFF_MAPS', 1200))   # and random level maps with cliffs
+ORGANIC_MAPS = int(os.environ.get('LEDGE_ORGANIC_MAPS', 600))   # and organic holes / plateaus (noise snapped to blocks)
+WORKERS = int(os.environ.get('LEDGE_WORKERS', os.cpu_count()))   # processes the maps are rendered over (the result does not depend on it)
+ORGCLIFF_EXTRA_FILE = HERE / 'organic-cliff-extra.json'   # map numbers (of the organic cliff family) run after the counted ones: seeds that draw windows our world has and the counted maps rarely reach
+ORGCLIFF_EXTRA = json.loads(ORGCLIFF_EXTRA_FILE.read_text()) if ORGCLIFF_EXTRA_FILE.exists() else []
+ORGCLIFF_MAPS = int(os.environ.get('LEDGE_ORGCLIFF_MAPS', 300))   # and organic hills with cliffs that meet slopes, step or differ in height
 # Cliff pieces have a block of their own after the materials' (cliffs outnumber what is left of a
 # material's block): a sheet's material m's cliffs are block len(its materials) + m, slotted by their own lock.
 CLIFF_LOCK = HERE / 'cliff-pieces.lock.json'
@@ -683,6 +691,10 @@ def plain_keys():
 
 
 RETIRED = ((None,) * (T * T), ())   # a retired slot's content: blank, no collider
+# A CARRIED cliff slot's content: the enumeration no longer reproduces its keys, so its tile (pixels, collider,
+# facing) is copied from the shipped sheet, never re-rendered (`slot_cliffs`, `old_cliff_tile`).
+CARRIED = (('carried',) * (T * T), ())
+CARRY = [n for a in sys.argv if a.startswith('--carry=') for n in a.split('=', 1)[1].split(',')]   # slots to mark carried
 
 
 def slot_edges(pieces, level_pieces, names_by_key, write_lock, empty=frozenset()):
@@ -753,24 +765,38 @@ def slot_edges(pieces, level_pieces, names_by_key, write_lock, empty=frozenset()
         home[2].update(new_lv)
         placed.update(new)
         placed_lv.update(new_lv)
+    kept = {sl[0]: (sl[1], sl[2]) for sl in slots}
+    for item in lock:
+        for field, i, table in (('keys', 0, pieces), ('levelKeys', 1, level_pieces)):
+            moved = [k for k in item.get(field, []) if k in table and item['name'] in kept and k not in kept[item['name']][i]]
+            if moved and '--ship' in sys.argv:
+                raise SystemExit(f'edge slot {item["name"]}: {len(moved)} locked keys would move to another gid (e.g. {moved[0]!r}): the art of a locked key changed')
     if write_lock:   # only a shipped sheet moves the lock: a preview or quick run never touches it
         LOCK.write_text(json.dumps([{'name': n, 'keys': sorted(k), 'levelKeys': sorted(lk), **({'retired': True} if c is RETIRED else {})}
                                     for n, k, lk, c in slots], indent=0) + '\n')
     return [(n, sorted(k), sorted(lk), c) for n, k, lk, c in slots]
 
 
-def slot_cliffs(cliff_pieces, write_lock, empty=frozenset()):
+def slot_cliffs(cliff_pieces, write_lock, empty=frozenset(), variants=None):
     """
     `slot_edges` for the cliff pieces (keyed by `cliffKeys`) in their own block and lock: every slot
     `cliff-pieces.lock.json` holds is kept (a split slot keeps its majority, an empty one is retired),
-    new content gets new slots. Returns [(name, cliffKeys, (pixels, boxes))].
+    new content gets new slots. Returns [(name, cliffKeys, (pixels, boxes))]. `variants` {key: what the other edge styles draw
+    for it}: two keys that draw alike in the fray style but not in another style cannot share a slot (the styles swap by slot).
     """
+    ident = lambda k: (cliff_pieces[k], variants.get(k) if variants else None)
     lock = json.loads(CLIFF_LOCK.read_text()) if CLIFF_LOCK.exists() else []
     slots, placed = [], set()
     for item in lock:
         keys = [k for k in item['cliffKeys'] if k in cliff_pieces]
+        if item.get('carried') or (not keys and item['name'] in CARRY and not all(k in empty for k in item['cliffKeys'])):
+            if keys:
+                raise SystemExit(f'carried cliff slot {item["name"]} is drawn by the enumeration now: drop its "carried" mark by hand')
+            slots.append([item['name'], set(item['cliffKeys']), CARRIED, None])
+            placed.update(item['cliffKeys'])
+            continue
         if not keys and all(k in empty for k in item['cliffKeys']):
-            slots.append([item['name'], set(), RETIRED])
+            slots.append([item['name'], set(), RETIRED, None])
             continue
         if not keys:
             if '--ship' in sys.argv:
@@ -778,37 +804,45 @@ def slot_cliffs(cliff_pieces, write_lock, empty=frozenset()):
             continue
         groups = {}
         for k in keys:
-            groups.setdefault(cliff_pieces[k], []).append(k)
+            groups.setdefault(ident(k), []).append(k)
         content = max(groups, key=lambda c: len(groups[c]))
-        slots.append([item['name'], set(groups[content]), content])
+        # Keys the enumeration no longer reaches (not drawn, not empty) stay in their slot: a locked key is never dropped.
+        stale = {k for k in item['cliffKeys'] if k not in cliff_pieces and k not in empty}
+        slots.append([item['name'], set(groups[content]) | stale, content[0], content])
         placed.update(groups[content])
+        placed.update(stale)
     by_content = {}
-    for key, entry in cliff_pieces.items():
-        by_content.setdefault(entry, []).append(key)
+    for key in cliff_pieces:
+        by_content.setdefault(ident(key), []).append(key)
     taken = {item['name'] for item in lock}
     for content, keys in sorted(by_content.items(), key=lambda kv: min(kv[1])):
         new = [k for k in keys if k not in placed]
         if not new:
             continue
-        home = next((sl for sl in slots if sl[2] == content), None)
+        home = next((sl for sl in slots if sl[3] == content), None)
         if home is None:
             n = len(slots)
             while f'cliff-{n:03d}' in taken | {sl[0] for sl in slots}:
                 n += 1
-            home = [f'cliff-{n:03d}', set(), content]
+            home = [f'cliff-{n:03d}', set(), content[0], content]
             slots.append(home)
         home[1].update(new)
         placed.update(new)
+    kept = {sl[0]: sl[1] for sl in slots}
+    for item in lock:
+        moved = [k for k in item['cliffKeys'] if item['name'] in kept and k in cliff_pieces and k not in kept[item['name']]]
+        if moved and '--ship' in sys.argv:
+            raise SystemExit(f'cliff slot {item["name"]}: {len(moved)} locked keys would move to another gid (e.g. {moved[0]!r}): the art of a locked key changed')
     if write_lock:
-        CLIFF_LOCK.write_text(json.dumps([{'name': n, 'cliffKeys': sorted(k), **({'retired': True} if c is RETIRED else {})}
-                                          for n, k, c in slots], indent=0) + '\n')
-    return [(n, sorted(k), c) for n, k, c in slots]
+        CLIFF_LOCK.write_text(json.dumps([{'name': n, 'cliffKeys': sorted(k), **({'retired': True} if c is RETIRED else {}), **({'carried': True} if c is CARRIED else {})}
+                                          for n, k, c, _ in slots], indent=0) + '\n')
+    return [(n, sorted(k), c) for n, k, c, _ in slots]
 
 
 def restyle(edges, cliff_edges, drawn):
     """
     The slots of `slot_edges` / `slot_cliffs` with the pixels another edge style draws (`drawn`, that
-    style's `enumerate_all`): the same names, keys and colliders, so a material swaps in piece for
+    style's enumeration, `enumerate_styles`): the same names, keys and colliders, so a material swaps in piece for
     piece; a slot that style draws as nothing is blank. Fails if the style splits a slot.
     """
     pieces, empty, level_pieces, level_empty, cliff_pieces, cliff_empty = drawn
@@ -817,6 +851,8 @@ def restyle(edges, cliff_edges, drawn):
         got = set()
         for k in keys:
             t, e = (table, none) if isinstance(k, int) or table is cliff_pieces else (level_pieces, level_empty)
+            if table is cliff_pieces and k not in t and k not in e:
+                continue   # a locked cliff key the enumeration no longer reaches (`slot_cliffs`)
             assert k in t or k in e, f'key {k} of slot {name} drawn in one edge style only'
             got.add(t[k][0] if k in t else RETIRED[0])
         if len(got) > 1:
@@ -824,7 +860,7 @@ def restyle(edges, cliff_edges, drawn):
         return got.pop() if got else RETIRED[0]
 
     out = [(n, k, lk, c if c is RETIRED else (pixels(n, k + lk, pieces, empty), c[1])) for n, k, lk, c in edges]
-    cliffs = [(n, k, c if c is RETIRED else (pixels(n, k, cliff_pieces, cliff_empty), c[1])) for n, k, c in cliff_edges]
+    cliffs = [(n, k, c if c is RETIRED or c is CARRIED else (pixels(n, k, cliff_pieces, cliff_empty), c[1])) for n, k, c in cliff_edges]
     return out, cliffs
 
 
@@ -864,43 +900,71 @@ def build_sheet(styled, empty, level_empty, cliff_empty):
         entries[edge] += [(AUTO_BASE + j, name, as_grid(pixels), [list(b) for b in boxes], keys, lkeys)
                           for j, (name, keys, lkeys, (pixels, boxes)) in enumerate(edges)]
         assert AUTO_BASE + len(edges) <= BLOCK, f'{len(edges)} edge pieces overflow the {BLOCK}-tile block'
-        cliff_entries[edge] = [(CLIFF_BASE + j, name, as_grid(pixels), [list(b) for b in boxes], ckeys)
+        cliff_entries[edge] = [(CLIFF_BASE + j, name, None if pixels is CARRIED[0] else as_grid(pixels), [list(b) for b in boxes], ckeys)
                                for j, (name, ckeys, (pixels, boxes)) in enumerate(cliff_edges)]
         assert CLIFF_BASE + len(cliff_edges) <= BLOCK, f'{len(cliff_edges)} cliff pieces overflow the {BLOCK}-tile block'
     sheets = []
     images_by_material = {}
-    key_tiles = {}
-    sheet_of = {}
+    gids = {}
     for sheet_name, (firstgid, materials) in sheets_of_materials().items():
-        sheet, data = build_one_sheet(sheet_name, firstgid, materials, entries, cliff_entries, key_tiles, images_by_material)
+        sheet, data = build_one_sheet(sheet_name, firstgid, materials, entries, cliff_entries, images_by_material)
         sheets.append((sheet_name, sheet, data))
-        sheet_of.update({material['name']: sheet_name for material in materials})
+        gids.update({material['name']: {'sheet': sheet_name, 'edgeGid': firstgid + m * BLOCK, 'cliffGid': firstgid + (len(materials) + m) * BLOCK}
+                     for m, material in enumerate(materials)})
     keydata = {
         'description': (
-            "How the map generator finds the `ledges` sheet's EDGE pieces. Per material, per edge piece: `keys` — "
-            'the 25-bit mask of the 5x5 cells round a cell (bit i = cell (x - 2 + i % 5, y - 2 + i // 5) is '
-            "plateau top) — and `levelKeys`, for multi-level ground: the same window as 25 letters, each cell's "
-            "level counted from the window's lowest, upper case for grass, lower case for a hole's dirt floor. "
-            "`cliffKeys`, for cells near a vertical cliff: a window `cliffWindow` cells wide, from `cliffWindow.up` rows "
-            "above to `cliffWindow.down` below, as level letters, ':', then per cell '.' (no cliff), 'c' (a cliff) or 'b' "
-            "(a cliff whose face has the bump at its foot). "
-            "Place the piece whose keys hold the cell's key; `emptyKeys` / `emptyLevelKeys` / `emptyCliffKeys` are cells "
-            'that draw nothing; any other key is a shape the sheet cannot draw. A material past the `ledges` sheet '
-            "is in a sheet of its own, the same layout (`sheets`: material -> sheet). Generated with the sheet; never edit."
+            "How the map generator finds the ledge sheets' pieces. Every material has the same pieces in the same slots: a "
+            "piece's gid is its material's `edgeGid` (`pieces`, `stairs`) or `cliffGid` (`cliffPieces`) plus its `index`. "
+            "An edge piece's `keys`: the 25-bit mask of the 5x5 cells round a cell (bit i = cell (x - 2 + i % 5, y - 2 + i // 5) "
+            "is plateau top); its `levelKeys`, for multi-level ground: the same window as 25 letters, each cell's level counted "
+            "from the window's lowest, upper case for grass, lower case for a hole's dirt floor. A cliff piece's `cliffKeys`, "
+            "for cells near a vertical cliff: a window `cliffWindow.width` cells wide, from `cliffWindow.up` rows above to "
+            "`cliffWindow.down` below, as level letters, ':', then per cell '.' (no cliff), 'c' (a cliff) or 'b' (a cliff whose "
+            "face has the bump at its foot). Place the piece whose keys hold the cell's key; `emptyKeys` / `emptyLevelKeys` / "
+            "`emptyCliffKeys` are cells that draw nothing; any other key is a shape the sheets cannot draw. `stairs` are found "
+            "by name. Generated with the sheets; never edit."
         ),
-        'sheet': SHEET_NAME,
-        'sheets': sheet_of,
         'keyWindow': 2 * outline.KEY_R + 1,
+        'cliffWindow': {'width': 2 * outline.KEY_R + 1, 'up': outline.CLIFF_UP, 'down': outline.KEY_R},
+        'materials': gids,
+        'stairs': {name: i for i, name in enumerate(PIECES)},
+        'pieces': [{'name': name, 'index': i, 'keys': keys, 'levelKeys': lkeys}
+                   for i, name, _, _, keys, lkeys in entries['fray'] if keys is not None],
+        'cliffPieces': [{'name': name, 'index': i, 'cliffKeys': ckeys} for i, name, _, _, ckeys in cliff_entries['fray']],
         'emptyKeys': sorted(empty),
         'emptyLevelKeys': sorted(level_empty),
-        'cliffWindow': {'width': 2 * outline.KEY_R + 1, 'up': outline.CLIFF_UP, 'down': outline.KEY_R},
         'emptyCliffKeys': sorted(cliff_empty),
-        'materials': key_tiles,
     }
     return sheets, keydata, images_by_material
 
 
-def build_one_sheet(sheet_name, firstgid, materials, entries, cliff_entries, key_tiles, images_by_material):
+_OLD_SHEETS = {}
+
+
+def old_cliff_tile(sheet_name, material, name):
+    """A cliff tile of the SHIPPED sheet: (its image, its JSON entry), for a carried slot."""
+    if sheet_name not in _OLD_SHEETS:
+        _OLD_SHEETS[sheet_name] = (Image.open(STATIC / f'{T}x{T}-{sheet_name}.png').convert('RGBA'),
+                                   json.loads((STATIC / f'{sheet_name}.json').read_text()))
+    png, data = _OLD_SHEETS[sheet_name]
+    for tile in data['objects'][f'{material}-cliffs']['tiles'].values():
+        if tile['name'] == name:
+            x, y = tile['position']['x'], tile['position']['y']
+            return png.crop((x, y, x + T, y + T)), tile
+    raise SystemExit(f'carried cliff slot {name} is not in the shipped {sheet_name} sheet ({material})')
+
+
+def shipped_facing(sheet_name, material, name, ckeys):
+    """A cliff slot's `bulletOutward`: the SHIPPED tile's if the slot is already in the shipped sheet (more keys joining a slot never turn
+    a tile that is out in the world), else read from its keys (`bullet_outward`)."""
+    try:
+        old = old_cliff_tile(sheet_name, material, name)[1]
+        return old.get('bulletOutward')
+    except SystemExit:
+        return bullet_outward.ledge_cliff_facing(ckeys) if ckeys else None
+
+
+def build_one_sheet(sheet_name, firstgid, materials, entries, cliff_entries, images_by_material):
     rows = math.ceil(2 * len(materials) * BLOCK / COLUMNS)
     assert rows * COLUMNS <= MAX_TILES
     sheet = Image.new('RGBA', (COLUMNS * T, rows * T), (0, 0, 0, 0))
@@ -927,8 +991,6 @@ def build_one_sheet(sheet_name, firstgid, materials, entries, cliff_entries, key
             described = DESCRIPTIONS.get(name) or EDGE_DESCRIPTIONS.get(name)
             if described:
                 tile['description'] = described
-            if keys is not None:
-                key_tiles.setdefault(material['name'], []).append({'name': name, 'gid': firstgid + index, 'keys': keys, 'levelKeys': lkeys})
             if boxes:
                 tile['minimapColor'] = material['minimap']
             tiles[f'{sheet_name}-{col}-{row}'] = tile
@@ -943,8 +1005,15 @@ def build_one_sheet(sheet_name, firstgid, materials, entries, cliff_entries, key
         # The material's cliff pieces, in their own block.
         tiles = {}
         for i, name, grid, boxes, ckeys in cliff_entries[edge]:
+            facing = shipped_facing(sheet_name, material['name'], name, ckeys)
             index = (len(materials) + m) * BLOCK + i
             col, row = index % COLUMNS, index // COLUMNS
+            if grid is None:   # a carried slot: its shipped tile, as it is
+                im, old = old_cliff_tile(sheet_name, material['name'], name)
+                images[name] = im
+                sheet.paste(im, (col * T, row * T))
+                tiles[f'{sheet_name}-{col}-{row}'] = {**old, 'gid': firstgid + index, 'position': {'x': col * T, 'y': row * T}}
+                continue
             im = render(material, grid)
             images[name] = im
             sheet.paste(im, (col * T, row * T))
@@ -956,10 +1025,8 @@ def build_one_sheet(sheet_name, firstgid, materials, entries, cliff_entries, key
                 'solid': solid_json(boxes),
                 **({'minimapColor': material['minimap']} if boxes else {}),
                 # Which way the cliff faces: a bullet passes it only heading that way (see bullet_outward.py).
-                **({'bulletOutward': bullet_outward.ledge_cliff_facing(ckeys)} if boxes and ckeys and bullet_outward.ledge_cliff_facing(ckeys) else {}),
+                **({'bulletOutward': facing} if boxes and facing else {}),
             }
-            key_tiles.setdefault(material['name'], []).append({'name': name, 'gid': firstgid + index, 'keys': [], 'levelKeys': [],
-                                                               'cliffKeys': ckeys})
         objects[f"{material['name']}-cliffs"] = {
             'description': f"{material['description']} Its vertical cliffs: sheer walls one to three rows tall, found by key like the other edge pieces.",
             'position': {'x': 0, 'y': (len(materials) + m) * BLOCK // COLUMNS},
@@ -1350,25 +1417,322 @@ def compose_cliffs(images, W, H, maps, stairs, by_level_key, level_empty, by_cli
     return im, out
 
 
-def enumerate_all(edge='fray'):
-    """Every edge piece, drawn with the top's edge in style `edge`: the random families and the test scenes."""
-    with heightfield.profile({'EDGE': edge}):
-        pieces, empty = outline.enumerate_pieces(heightfield.render, SHAPES)
-        for shape in test_patch()[3]:
-            if outline.problems(shape):
-                raise SystemExit(f'test shape is not drawable: {outline.problems(shape)[:3]}')
-            outline.add_shape(shape, heightfield.render, pieces, empty)
-        level_pieces, level_empty = outline.enumerate_levels(heightfield.render_levels, LEVEL_MAPS)
-        for scene in (level_scene()[2], log_scene()[2]):
-            if outline.level_problems(scene):
-                raise SystemExit(f'a level scene is not drawable: {outline.level_problems(scene)[:3]}')
-            outline.add_levels(scene, heightfield.render_levels, level_pieces, level_empty)
-        cliff_pieces, cliff_empty = outline.enumerate_cliffs(heightfield.render_levels, CLIFF_MAPS, level_pieces, level_empty)
-        for lv, cl in cliff_scene()[2]:
-            if outline.cliff_problems(lv, cl):
-                raise SystemExit(f'the cliff scene is not drawable: {outline.cliff_problems(lv, cl)[:3]}')
-            outline.add_cliffs(lv, cl, heightfield.render_levels, level_pieces, level_empty, cliff_pieces, cliff_empty)
-    return pieces, empty, level_pieces, level_empty, cliff_pieces, cliff_empty
+OLD_KEYS = json.loads((HERE / KEYS_FILE).read_text()) if (HERE / KEYS_FILE).exists() else None
+
+
+def shipped_veto(edge):
+    """
+    The veto for the edge style `edge`: the keys of a map that it would draw differently from the SHIPPED sheet's tile (read once,
+    lazily, before the new sheet is written) - such a key would leave its slot, and its gid would move - so those keys are left out.
+    """
+    material = next(m for m in MATERIALS if m.get('edge', 'fray') == edge)
+    cache = {}
+    same = {}   # (gid, entry) -> whether the shipped tile is that drawing
+
+    def load():
+        if not cache:
+            first = material.get('firstgid', FIRSTGID)
+            cache['img'] = Image.open(STATIC / f"16x16-{material.get('sheet', SHEET_NAME)}.png").convert('RGBA')
+            cache['first'] = first
+            gids = OLD_KEYS['materials'][material['name']]
+            cache['cliff'] = {k: gids['cliffGid'] + p['index'] for p in OLD_KEYS['cliffPieces'] for k in p['cliffKeys']}
+            cache['level'] = {k: gids['edgeGid'] + p['index'] for p in OLD_KEYS['pieces'] for k in p['levelKeys']}
+        return cache
+
+    def veto(found):
+        """The keys of `found` that the shipped sheet draws differently."""
+        if OLD_KEYS is None:
+            return set()
+        c = load()
+        bad = set()
+        for near, key, entry in found:
+            gid = c['cliff' if near else 'level'].get(key)
+            if gid is None:
+                continue
+            if (gid, entry) not in same:
+                pos = gid - c['first']
+                old = c['img'].crop(((pos % COLUMNS) * T, (pos // COLUMNS) * T, (pos % COLUMNS) * T + T, (pos // COLUMNS) * T + T))
+                new = render(material, as_grid(entry[0])) if entry is not None else Image.new('RGBA', (T, T), (0, 0, 0, 0))
+                same[(gid, entry)] = old.tobytes() == new.tobytes()
+            if not same[(gid, entry)]:
+                bad.add(key)
+        return bad
+    return veto
+
+
+PROGRESS_EVERY = 10   # s between progress lines
+START = time.time()
+
+
+def progress(fraction, what):
+    """A progress line: [ledges] percent of the run, elapsed, a loose estimate of what is left (from the enumeration's rate), and what."""
+    elapsed = time.time() - START
+    left = f', ~{clock(elapsed / fraction * (1 - fraction))} left' if 0.02 < fraction < 1 else ''
+    print(f'[ledges] {100 * fraction:3.0f}% {clock(elapsed)} elapsed{left} - {what}', flush=True)
+
+
+def clock(seconds):
+    return f'{int(seconds) // 60}m{int(seconds) % 60:02d}s'
+
+
+ORGCLIFF_SEED = 5   # organic cliff map n is drawn from seed ORGCLIFF_SEED * 1000003 + n (the seeds the shipped lock was built with)
+
+
+def random_maps(family):
+    """A random family's maps, in order, each family from its own seed (fixed: the lock files were built from them)."""
+    if family == 'shape':
+        rng = random.Random(1)
+        return [outline.valid_shape(rng) for _ in range(SHAPES)]
+    if family == 'levels':
+        rng = random.Random(2)
+        return [outline.random_level_map(rng) for _ in range(LEVEL_MAPS)]
+    if family == 'organic':
+        rng = random.Random(4)
+        return [outline.organic_level_map(rng, sign=-1 if n % 3 else 1) for n in range(ORGANIC_MAPS)]
+    rng = random.Random(3)
+    return [outline.random_cliff_map(rng) for _ in range(CLIFF_MAPS)]
+
+
+def scene_maps():
+    """The test scenes, checked drawable: {family: [map]}, each merged after its family's random maps."""
+    out = {'shape': test_patch()[3], 'levels': [level_scene()[2], log_scene()[2]], 'cliffs': cliff_scene()[2],
+           'composite': outline.composite_scene_maps()}
+    for shape in out['shape']:
+        if outline.problems(shape):
+            raise SystemExit(f'test shape is not drawable: {outline.problems(shape)[:3]}')
+    for scene in out['levels']:
+        if outline.level_problems(scene):
+            raise SystemExit(f'a level scene is not drawable: {outline.level_problems(scene)[:3]}')
+    for lv, cl in out['cliffs']:
+        if outline.cliff_problems(lv, cl):
+            raise SystemExit(f'the cliff scene is not drawable: {outline.cliff_problems(lv, cl)[:3]}')
+    for name, lv, cl in out['composite']:
+        if outline.cliff_problems(lv, cl):
+            raise SystemExit(f'the composite cliff scene {name} is not drawable: {outline.cliff_problems(lv, cl)[:3]}')
+    return out
+
+
+VETOES = {}   # per worker: edge style -> its `shipped_veto`
+
+
+def render_map(job):
+    """
+    Worker: one map drawn in edge style `edges` - or in each of several (a tuple), from one render of what they share - cut into its
+    keyed cells: `found_in` of each style's cells, a dict of them per style when several.
+    """
+    edges, family, m = job
+    with heightfield.profile({'EDGE': edges}):
+        if family == 'shape':
+            found = outline.shape_found(m, heightfield.render)
+        elif family in ('levels', 'organic'):
+            lv = outline.levels_found(m, heightfield.render_levels)
+            shape = outline.shape_found(set(m), heightfield.render) if family == 'organic' and max(m.values()) == 1 else None
+            found = {edge: (lv[edge], shape and shape[edge]) for edge in edges} if isinstance(edges, tuple) else (lv, shape)
+        else:
+            if family == 'orgcliff':
+                m = outline.organic_cliff_map(random.Random(ORGCLIFF_SEED * 1000003 + m))
+            found = outline.cliff_found(*m[-2:], heightfield.render_levels)
+    if isinstance(edges, tuple):
+        return {edge: found_in(edge, family, found[edge]) for edge in edges}
+    return found_in(edges, family, found)
+
+
+def found_in(edge, family, found):
+    """
+    A map's cells in one edge style: (every key it holds, what it found, the keys the shipped sheet draws differently). Found is
+    `outline.shape_found`'s list for a shape, (`levels_found`, `shape_found` or None) for a level map (an organic plateau of one level
+    also goes into the single-level pieces), `cliff_found`'s for a cliff map (an organic one's vetoed keys left out).
+    """
+    if family == 'shape':
+        return tuple({k for k, _ in found}), found, set()
+    if family in ('levels', 'organic'):
+        return tuple({k for k, _ in found[0] + (found[1] or [])}), found, set()
+    keys = tuple({k for _, k, _ in found})
+    vetoed = set()
+    if family in ('composite', 'orgcliff'):
+        vetoed = VETOES.setdefault(edge, shipped_veto(edge))(found)
+        if family == 'orgcliff':
+            found = [f for f in found if f[1] not in vetoed]
+    return keys, found, vetoed
+
+
+def merge(state, family, m, found, vetoed):
+    """Add a map's `render_map` cells to a style's pieces, as the family's `outline` enumeration does."""
+    pieces, empty, level_pieces, level_empty, cliff_pieces, cliff_empty = state
+    if family == 'shape':
+        outline.merge_strict(found, pieces, empty)
+    elif family in ('levels', 'organic'):
+        outline.merge_strict(found[0], level_pieces, level_empty, 'level ')
+        if found[1] is not None:
+            outline.merge_strict(found[1], pieces, empty)
+    elif family == 'cliffs':
+        outline.merge_found(found, level_pieces, level_empty, cliff_pieces, cliff_empty)
+    elif family == 'composite':
+        if vetoed or not outline.merge_found(found, level_pieces, level_empty, cliff_pieces, cliff_empty, strict=False):
+            raise SystemExit(f'the composite cliff scene {m[0]} draws a shipped or earlier key differently')
+    else:
+        outline.merge_found(found, level_pieces, level_empty, cliff_pieces, cliff_empty, strict=False)
+
+
+def map_keys(job):
+    """Worker: the keys a map gives its cells (`outline.cut_keys`), worked out from its shape alone - the keys `render_map` finds."""
+    family, m = job
+    if family == 'shape':
+        return tuple(outline.cut_keys(outline.shape_cut(m)))
+    if family in ('levels', 'organic'):
+        keys = outline.cut_keys(outline.level_cut(m))
+        if family == 'organic' and max(m.values()) == 1:
+            keys |= outline.cut_keys(outline.shape_cut(set(m)))
+        return tuple(keys)
+    if family == 'orgcliff':
+        m = outline.organic_cliff_map(random.Random(ORGCLIFF_SEED * 1000003 + m))
+    return tuple({k for _, k in outline.cut_keys(outline.level_cut(*m[-2:]))})
+
+
+CHECK = '--check' in sys.argv   # render every map in the fray too, so a key drawn two ways anywhere fails the build
+
+
+def enumerate_styles(styles):
+    """
+    Every edge piece, drawn in every edge style `styles` (the fray first): {style: (pieces, empty, level_pieces, level_empty,
+    cliff_pieces, cliff_empty)}, from the random families and the test scenes, merged in order over WORKERS processes (the result
+    does not depend on them).
+
+    A map whose keys a style's pieces all hold already adds nothing to it (a key keeps its first drawing; one that draws two ways
+    fails the build), so a map's keys are worked out from its shape first (`map_keys`) and only the maps that bring a key, and the
+    test scenes, are rendered: in every style at once, from one render of what the styles share (`render_map`). With --check every
+    map is rendered in the fray as well, so a key drawn two ways fails the build wherever it is.
+    """
+    t0 = time.time()
+    with multiprocessing.get_context('fork').Pool(WORKERS) as pool:
+        gens = {f: pool.apply_async(random_maps, (f,)) for f in ('cliffs', 'organic', 'levels', 'shape')}
+        scenes = scene_maps()
+        maps, firsts, always = [], [], set()
+        shares = 0
+
+        def submit(family, ms, scene=False):
+            for m in ms:
+                if scene:
+                    always.add(len(maps))
+                maps.append((family, m))
+                firsts.append(pool.apply_async(render_map, (('fray', family, m),)) if CHECK else pool.apply_async(map_keys, ((family, m),)))
+        for family in ('shape', 'levels'):
+            submit(family, gens[family].get())
+            submit(family, scenes[family], True)
+        submit('organic', gens['organic'].get())
+        submit('cliffs', gens['cliffs'].get())
+        submit('cliffs', scenes['cliffs'], True)
+        submit('composite', scenes['composite'], True)
+        submit('orgcliff', list(range(ORGCLIFF_MAPS)) + sorted(set(ORGCLIFF_EXTRA) - set(range(ORGCLIFF_MAPS))))
+        state = {edge: ({}, set(), {}, set(), {}, set()) for edge in styles}
+        walkers = styles[1:] if CHECK else styles   # the styles merged from the shared renders
+        shared = {}   # map -> [its render in all the walkers (one job), how many of them may still merge it]
+        cursor = dict.fromkeys(walkers, 0)
+        keys_of, seen = [], set()
+        holds = lambda st, keys: all(any(k in t for t in st) for k in keys)
+        done = 0   # shared renders every walker has merged
+        last = [0.0]
+
+        def report(final=False):
+            """Every PROGRESS_EVERY s: how far the run is - the enumeration is most of it: a tenth the first pass over the maps, the rest the renders."""
+            if not final and time.time() - last[0] < PROGRESS_EVERY:
+                return
+            last[0] = time.time()
+            first = len(keys_of) / len(maps)
+            progress(0.95 * (0.1 * first + 0.9 * (done / shares if shares and first == 1 else 0)),
+                     f'maps {len(keys_of)}/{len(maps)}, renders {done}/{shares}' + ('' if first == 1 else '+'))
+
+        def share(i):
+            """Render map i in all the walkers at once, for every one not yet past it."""
+            nonlocal shares
+            shares += 1
+            shared[i] = [pool.apply_async(render_map, ((tuple(walkers),) + maps[i],)), sum(cursor[edge] <= i for edge in walkers)]
+
+        def advance(edge):
+            """Merge a walker's maps in order, as far as they are rendered; a map it turns out to need is sent off."""
+            nonlocal done
+            st = state[edge]
+            while cursor[edge] < len(keys_of):
+                i = cursor[edge]
+                if i not in shared:
+                    if holds(st, keys_of[i]):
+                        cursor[edge] += 1
+                        continue
+                    share(i)
+                job = shared[i]
+                if not job[0].ready():
+                    return
+                keys, found, vetoed = job[0].get()[edge]
+                if set(keys) != set(keys_of[i]):
+                    raise SystemExit(f'map {i} ({maps[i][0]}): map_keys and render_map disagree on its keys')
+                job[1] -= 1
+                if not job[1]:
+                    del shared[i]
+                    done += 1
+                merge(st, *maps[i], found, vetoed)
+                cursor[edge] += 1
+        for i in range(len(firsts)):
+            if CHECK:
+                keys, found, vetoed = firsts[i].get()
+                new = not holds(state['fray'], keys)
+                merge(state['fray'], *maps[i], found, vetoed)
+            else:
+                keys = firsts[i].get()
+                new = not seen.issuperset(keys)
+                seen.update(keys)
+            firsts[i] = None
+            keys_of.append(tuple(sys.intern(k) if isinstance(k, str) else k for k in keys))
+            if walkers and (i in always or new):
+                share(i)
+            for edge in walkers:
+                advance(edge)
+            report()
+        # The styles side by side, so no style's renders pile up while another's are merged.
+        while any(cursor[edge] < len(keys_of) for edge in walkers):
+            for edge in walkers:
+                advance(edge)
+            waiting = [shared[cursor[edge]][0] for edge in walkers if cursor[edge] < len(keys_of)]
+            if waiting:
+                waiting[0].wait(1)
+            report()
+        report(final=True)
+    print(f'enumerated {len(maps)} maps in {time.time() - t0:.0f}s on {WORKERS} workers: {shares} drawn in '
+          + ('the other styles' if CHECK else 'every style') + (', every one in the fray' if CHECK else ''))
+    return state
+
+
+CACHE = HERE / '.cache'   # the last enumeration, keyed by everything it reads
+
+
+def enumeration_hash():
+    """A hash of every input of `enumerate_styles`: the model's code, the counts, and the shipped sheets and keys the veto reads."""
+    h = hashlib.sha256(json.dumps([SHAPES, LEVEL_MAPS, CLIFF_MAPS, ORGANIC_MAPS, ORGCLIFF_MAPS, sorted(ORGCLIFF_EXTRA)]).encode())
+    for path in [HERE / 'outline.py', HERE / 'heightfield.py', Path(__file__).resolve(), HERE / KEYS_FILE,
+                 *sorted(STATIC.glob(f'{T}x{T}-{SHEET_NAME}*.png'))]:
+        if path.exists():
+            h.update(path.name.encode() + path.read_bytes())
+    return h.hexdigest()[:16]
+
+
+def cached_enumeration(styles):
+    """`enumerate_styles`, or the last run's if nothing it reads has changed since (a look, then a --ship, renders once; --check always renders)."""
+    path = CACHE / f'enumeration-{enumeration_hash()}.pickle'
+    if path.exists() and not CHECK:
+        print(f'enumeration from {path.relative_to(HERE)} (delete {CACHE.name}/ to render again)')
+        return pickle.loads(path.read_bytes())
+    drawn = enumerate_styles(styles)
+    # One object per distinct drawing, so the pickle holds each once.
+    canon = {}
+    for st in drawn.values():
+        for table in (st[0], st[2], st[4]):
+            for k, e in table.items():
+                table[k] = canon.setdefault(e, e)
+    CACHE.mkdir(exist_ok=True)
+    for old in CACHE.glob('enumeration-*.pickle'):
+        old.unlink()
+    path.with_suffix('.tmp').write_bytes(pickle.dumps(drawn, protocol=pickle.HIGHEST_PROTOCOL))
+    path.with_suffix('.tmp').rename(path)
+    return drawn
 
 
 def main():
@@ -1376,10 +1740,9 @@ def main():
     LW, LH, scene, scene_stairs = level_scene()
     GW, GH, log_levels, log_stairs = log_scene()
     CW, CH, cliff_maps, cliff_stairs = cliff_scene()
-    # One render of everything per edge style, side by side.
     styles = sorted({material.get('edge', 'fray') for material in MATERIALS}, key=lambda e: e != 'fray')
-    with ProcessPoolExecutor(len(styles)) as pool:
-        drawn = dict(zip(styles, pool.map(enumerate_all, styles)))
+    drawn = cached_enumeration(styles)
+    progress(0.95, 'slotting the pieces')
     pieces, empty, level_pieces, level_empty, cliff_pieces, cliff_empty = drawn['fray']
     for edge in styles[1:]:
         p_, _, lp_, _, cp_, _ = drawn[edge]
@@ -1391,8 +1754,13 @@ def main():
         raise SystemExit(f'the renderer never drew the plain {missing}')
     edges = slot_edges(pieces, level_pieces, names_by_key, write_lock='--ship' in sys.argv,
                         empty=empty | set(level_empty))
-    cliff_edges = slot_cliffs(cliff_pieces, write_lock='--ship' in sys.argv, empty=cliff_empty)
+    variants = {k: tuple(drawn[edge][4].get(k) for edge in styles[1:]) for k in cliff_pieces}
+    cliff_edges = slot_cliffs(cliff_pieces, write_lock='--ship' in sys.argv, empty=cliff_empty, variants=variants)
+    # Likewise an empty cliff key of the shipped keys file that the enumeration no longer reaches stays empty.
+    if (HERE / KEYS_FILE).exists():
+        cliff_empty |= {k for k in json.loads((HERE / KEYS_FILE).read_text()).get('emptyCliffKeys', []) if k not in cliff_pieces}
     styled = {edge: restyle(edges, cliff_edges, drawn[edge]) if edge != 'fray' else (edges, cliff_edges) for edge in styles}
+    progress(0.96, 'drawing the sheets')
     sheets, keydata, by_material = build_sheet(styled, empty, level_empty, cliff_empty)
     images = list(by_material.values())
     OUTPUT.mkdir(exist_ok=True)
@@ -1403,6 +1771,7 @@ def main():
         (dest / f'{sheet_name}.json').write_text(json.dumps(data, separators=(',', ':')) + '\n')
     # The keys only the map generator reads, beside this tool rather than in the bundled sheet.
     (HERE if '--ship' in sys.argv else OUTPUT).joinpath(KEYS_FILE).write_text(json.dumps(keydata, separators=(',', ':')) + '\n')
+    progress(0.98, 'drawing the previews')
     by_key = {k: name for name, keys, _, _ in edges for k in keys}
     patch, used = compose(images[0], W, H, R, stairs, by_key, empty)
     patch.save(OUTPUT / 'patch-1x.png')
@@ -1456,6 +1825,7 @@ def main():
           f'({len(cliff_pieces)} cliff keys, {len(cliff_empty)} empty), gids {FIRSTGID + BLOCK + CLIFF_BASE}-'
           f'{FIRSTGID + BLOCK + CLIFF_BASE + len(cliff_edges) - 1} (per sheet, from its firstgid)')
     print(f'test patch uses {len(set(used.values()))} pieces' + (f'; stairs NOT exercised: {unused}' if unused else ''))
+    progress(1, 'done')
     return 0
 
 

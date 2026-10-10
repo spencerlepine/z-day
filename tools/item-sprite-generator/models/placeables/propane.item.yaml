@@ -2,7 +2,7 @@ name: propane
 render: {inner_lines: selout, depth_jump: 0.1, ao: {strength: 0.5, threshold: 0.35}}
 materials:
   tank: {ramp: plastic_white}
-  band: {ramp: label_orange, priority: 2}
+  band: {ramp: label_light_blue, priority: 2}
   steel: {ramp: steel, priority: 2}
 groups:
   tank: {k: 0.0}
@@ -11,12 +11,12 @@ parts:
   - name: tank
     group: tank
     mat: tank
-    cone: {a: [0, 0, 0.2], b: [0, 0, 0.7], r1: 0.34}
+    cone: {a: [0, 0, 0.2], b: [0, 0, 0.7], r1: 0.44}
     regions:
-      - {where: "(z > 0.36) & (z < 0.56)", mat: band}
-  - {name: dome, group: tank, mat: tank, ellipsoid: {c: [0, 0, 0.7], r: [0.34, 0.34, 0.2]}}
-  - {name: foot, group: tank, mat: tank, ellipsoid: {c: [0, 0, 0.2], r: [0.34, 0.34, 0.2]}}
+      - {where: "(z > 0.33) & (z < 0.6)", mat: band}
+  - {name: dome, group: tank, mat: tank, ellipsoid: {c: [0, 0, 0.7], r: [0.44, 0.44, 0.22]}}
+  - {name: foot, group: tank, mat: tank, ellipsoid: {c: [0, 0, 0.2], r: [0.44, 0.44, 0.22]}}
   - {name: cut-bot, group: tank, mat: tank, op: subtract, box: {c: [0, 0, -0.5], half: [1, 1, 0.5]}}
-  - {name: collar, group: top, mat: steel, cone: {a: [0, 0, 0.82], b: [0, 0, 0.98], r1: 0.17}}
-  - {name: valve, group: top, mat: steel, cone: {a: [0, 0, 0.95], b: [0, 0, 1.12], r1: 0.07}}
-  - {name: knob, group: top, mat: steel, ellipsoid: {c: [0, 0, 1.12], r: [0.16, 0.16, 0.05]}}
+  - {name: collar, group: top, mat: steel, cone: {a: [0, 0, 0.82], b: [0, 0, 1.05], r1: 0.25}}
+  - {name: valve, group: top, mat: steel, cone: {a: [0, 0, 1.0], b: [0, 0, 1.22], r1: 0.11}}
+  - {name: knob, group: top, mat: steel, ellipsoid: {c: [0, 0, 1.22], r: [0.25, 0.25, 0.06]}}

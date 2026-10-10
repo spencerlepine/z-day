@@ -49,6 +49,9 @@ import { cornerMarksHtml, UI_THEME, uiPx } from '../styles/SharedStyles';
 import { UILayer } from '../Layers';
 import { safeAreaRoot } from '../SafeArea';
 
+/** The 24x24 off-hand silhouette's drawn size, matching the inventory's armor-slot ones. */
+const OFFHAND_SILHOUETTE_U = 44;
+
 export class SlotBarHUD implements SlotBarMenuHost {
 	private container: HTMLDivElement;
 	private row: HTMLDivElement;
@@ -110,6 +113,11 @@ export class SlotBarHUD implements SlotBarMenuHost {
         #hud-slot-bar .hud-slot-row {
           display: flex;
           gap: ${uiPx(SLOT_GAP_U)};
+        }
+        /* The 24x24 off-hand silhouette, drawn like the inventory's armor-slot ones. */
+        #hud-slot-bar .slot-cell__silhouette {
+          width: ${uiPx(OFFHAND_SILHOUETTE_U)};
+          height: ${uiPx(OFFHAND_SILHOUETTE_U)};
         }
         /*
          * A one-shot pop when the count goes UP, so a pickup that stacks into a slot the
@@ -395,6 +403,7 @@ export class SlotBarHUD implements SlotBarMenuHost {
 		const menu = this.menuState;
 		const isHighlighted = menu ? menu.highlightIndex === index : isActive;
 		const classes = ['slot-cell'];
+		if (index === OFFHAND_SLOT_INDEX) classes.push('slot-cell--hollow');
 		if (isHighlighted) classes.push('slot-cell--lit');
 		if (isHighlighted && menu?.isDestination) classes.push('destination');
 		if (menu?.dimmed && !isHighlighted) classes.push('dimmed');

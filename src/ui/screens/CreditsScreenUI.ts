@@ -198,13 +198,6 @@ const SOUND_CREDITS: SoundCredit[] = [
 		works: ['"Smash.ogg"', '"Stone.ogg"', '"Thud.ogg"'],
 	},
 	{ author: 'elliotlp', license: CreditLicense.CC0, works: ['"Open Toolbox"'] },
-	{
-		author: 'Fantozzi',
-		license: CreditLicense.CC0,
-		works: [
-			'"Fantozzi-StoneL2" from Fantozzi\'s Footsteps (Grass/Sand & Stone)',
-		],
-	},
 	{ author: 'Flamiffer', license: CreditLicense.CC0, works: ['"Dungeon Air"'] },
 	{
 		author: 'florianreichelt',
@@ -220,6 +213,11 @@ const SOUND_CREDITS: SoundCredit[] = [
 		author: 'GirlWithSoundRecorder',
 		license: CreditLicense.CC0,
 		works: ['"Creaking Tree in Liwa Forest"'],
+	},
+	{
+		author: 'gristi',
+		license: CreditLicense.CC0,
+		works: ['"snd_footsteps_concrete.wav"'],
 	},
 	{
 		author: 'IanStarGem',
@@ -450,16 +448,6 @@ const SOUND_CREDITS: SoundCredit[] = [
 		works: ['"Organ - quiet - C2 (NT5_PedalQuiet_064_rr1.wav)" (VSCO 2 CE)'],
 	},
 	{
-		author: 'silencyo',
-		license: CreditLicense.CC0,
-		works: ['"Silencyo_RAIN_NIGHT_Village_Drips_Courtyard.aif"'],
-	},
-	{
-		author: 'soundsandrebounds',
-		license: CreditLicense.CC0,
-		works: ['"Lake Woods Night Bullfrog Cricket Wind Rustling 6 Minutes.wav"'],
-	},
-	{
 		author: 'spookymodem',
 		license: CreditLicense.CC0,
 		works: ['"Falling Bones.wav"'],
@@ -523,6 +511,11 @@ const SOUND_CREDITS: SoundCredit[] = [
 		author: 'xUMR',
 		license: CreditLicense.CC0,
 		works: ['"thunder.rumble.ogg"'],
+	},
+	{
+		author: 'Yoyodaman234',
+		license: CreditLicense.CC0,
+		works: ['"dirt/gravel footstep 3"'],
 	},
 ];
 

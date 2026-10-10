@@ -1,0 +1,92 @@
+# =============================================================================
+# Song model: "Lantern Depth". Mineshaft layers (family C: Cave & Mine Drone,
+# borrowed color A: a low synth ostinato).
+#
+# Story beat: a dying lantern, wet rock, the rails disappear into the dark.
+# One low C is held under everything; the chords above it drift into
+# phrygian (Db) and then locrian (Gb, a tritone over the pedal) as you go
+# deeper. Percussion is the mine itself: drips, pick-on-rock clinks, a far
+# pipe clank. A music box fragment echoes down the tunnel.
+#
+# Deeper mine layers: fork this file, lower `tempo` (~70), `transpose: -2`,
+# and delete the `ostinato` part from the `deep` section.
+#
+# Render:  uv run python generate.py song-schemas/mineshaft-lantern-depth.yaml
+# =============================================================================
+
+title: "Lantern Depth"
+area: mineshaft
+family: C_cave_drone
+mood: [claustrophobic, lost, dripping, deep]
+preset: mineshaft
+key: C
+mode: phrygian
+tempo: 76
+time_signature: [4, 4]
+steps_per_beat: 4
+transpose: 0
+seed: 503
+target_length: [45, 90]
+analysis_part: bells
+
+parts:
+  drone:    {voice: sub_drone,  role: drone, volume: -1, reverb: 0.1}
+  pad:      {voice: analog_pad, role: pad,   range: [Eb3, Bb4], volume: -1, reverb: 0.6}
+  ostinato: {voice: synth_arp,  role: arp,   volume: 9, pan: -0.25, reverb: 0.45, delay: 0.25, sweep: {bars: 8, lo: 0.5, hi: 1.6}}
+  bells:    {voice: music_box,  role: counter, volume: 4, pan: 0.4, reverb: 0.7, delay: 0.55}
+  drums:    {kit: cave, role: drums, volume: 3, reverb: 0.55}
+
+progressions:
+  shaft:  "Cm | Db | Cm | Db | Ab | Fm | Db | Cm"
+  deeper: "Cm | Db | Bbm | Cm | Fm | Db | Ab | Db"
+  deep:   "Cm | Gb | Cm | Gb | Fm | Db | Ab | Db"     # Gb over the C pedal = tritone (locrian)
+
+phrases:
+  pedal:    "C2:16 | ~:16 | ~:16 | ~:16 | ~:16 | ~:16 | ~:16 | ~:16"   # one C held for the whole section
+  hold:     "ch:16"
+  # low, slow ostinato with gaps (the "A" color): 2 bars, almost unchanged
+  osc_low:  "C3:2 r:2 G3:2 r:2 Ab3:2 r:2 G3:2 r:2 | C3:2 r:2 G3:2 r:2 Db4:4 C4:4"
+  osc_deep: "C3:2 r:2 Gb3:2 r:2 Ab3:2 r:2 Gb3:2 r:2 | C3:2 r:2 Gb3:2 r:2 Db4:4 C4:4"
+  # music box: 3-4 note fragments, long delay does the rest
+  frag_a:   "r:16 | r:8 G5:2 Ab5:2 C6:4 | r:16 | r:16"
+  frag_b:   "r:16 | r:16 | r:8 Eb6:2 Db6:2 C6:4 | r:16"
+  frag_deep: "r:16 | r:8 Gb5:4 C6:4 | r:16 | r:16"
+
+grooves:
+  drip:                 # just water: drips and a far-away clink, irregular across 4 bars
+    drip:      "......x......... | .............x.. | ...x............ | ..........x....."
+    clank:     "................ | ......o......... | ................ | ................"
+    kick_deep: "x............... | ................ | ................ | ................"
+  work:                 # distant picks on rock + a slow floor-tom heartbeat
+    drip:      "......x......... | .............x.. | ...x............ | ..........x....."
+    clank:     "....x.......x... | ....x.....o.x... | ....x.......x... | ....x......ox..."
+    tom_floor: "x.........o..... | x............... | x.........o..... | x..............."
+    clank_low: "................ | ................ | ................ | ..........x....."
+  deep:                 # the floor tom drops out; the pipe clank answers from far away
+    drip:      "......x......... | .............x.. | ...x............ | ..........x....."
+    clank_low: "x............... | ........o....... | ................ | ........x......."
+    kick_deep: "x............... | ................ | x............... | ................"
+  fill_settle:
+    drip:      "......x........."
+    kick_deep: "x..............."
+
+sections:
+  shaft:                # the pedal, a cold pad, water dripping: you are alone
+    bars: 8
+    chords: shaft
+    parts: {drone: pedal, pad: hold, bells: frag_a, drums: drip}
+  work:                 # the low ostinato starts, picks on rock in the distance
+    bars: 8
+    chords: deeper
+    parts: {drone: pedal, pad: hold, ostinato: osc_low, bells: frag_b, drums: work}
+    ramp: {ostinato: [-6, 0]}
+  deep:                 # locrian: tritone over the pedal, emptier, ostinato fades out
+    bars: 8
+    chords: deep
+    mode: locrian
+    parts: {drone: pedal, pad: hold, ostinato: osc_deep, bells: frag_deep, drums: deep}
+    ramp: {ostinato: [0, -14], pad: [1, -2]}
+    fill: fill_settle
+
+arrangement: [shaft, work, deep]
+loop_start: shaft

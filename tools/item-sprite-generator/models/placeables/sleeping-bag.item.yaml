@@ -1,17 +1,19 @@
 name: sleeping-bag
 render: {inner_lines: selout, depth_jump: 0.1, ao: {strength: 0.5, threshold: 0.35}}
 materials:
-  roll: {ramp: olive_drab}
-  strap: {ramp: steel, priority: 2}
-  end: {ramp: olive_drab, bands: [0.0, 0.4, 0.8], priority: 2}
+  bag: {ramp: olive_drab}
+  cord: {ramp: paper, priority: 3}
+  cap: {ramp: olive_drab, bands: [0.0, 0.4, 0.8], priority: 2}
 groups:
-  roll: {k: 0.0}
+  bag: {k: 0.04}
+  cord: {k: 0.0, join: 0.0}
 tilt: [38, 0]
 parts:
-  - name: roll
-    group: roll
-    mat: roll
-    cone: {a: [-0.45, 0, 0.75], b: [0.45, 0, 0.75], r1: 0.3}
-    regions:
-      - {where: "(abs(x + 0.22) < 0.05) | (abs(x - 0.22) < 0.05)", mat: strap}
-      - {where: "x > 0.4", mat: end}
+  - {name: lump0, group: bag, mat: bag, ellipsoid: {c: [-0.36, 0, 0.75], r: [0.17, 0.25, 0.25]}, noise: {amp: 0.018, freq: 9, seed: 1}}
+  - {name: lump1, group: bag, mat: bag, ellipsoid: {c: [-0.12, 0, 0.75], r: [0.14, 0.27, 0.27]}, noise: {amp: 0.018, freq: 9, seed: 2}}
+  - {name: lump2, group: bag, mat: bag, ellipsoid: {c: [0.12, 0, 0.75], r: [0.14, 0.27, 0.27]}, noise: {amp: 0.018, freq: 9, seed: 3}}
+  - {name: lump3, group: bag, mat: bag, ellipsoid: {c: [0.36, 0, 0.75], r: [0.17, 0.25, 0.25]}, noise: {amp: 0.018, freq: 9, seed: 4}}
+  - {name: cord0, group: cord, mat: cord, ellipsoid: {c: [-0.24, 0, 0.75], r: [0.04, 0.265, 0.265]}}
+  - {name: knot0, group: cord, mat: cord, ellipsoid: {c: [-0.24, -0.2, 0.9], r: [0.06, 0.07, 0.07]}}
+  - {name: cord1, group: cord, mat: cord, ellipsoid: {c: [0.24, 0, 0.75], r: [0.04, 0.265, 0.265]}}
+  - {name: knot1, group: cord, mat: cord, ellipsoid: {c: [0.24, -0.2, 0.9], r: [0.06, 0.07, 0.07]}}

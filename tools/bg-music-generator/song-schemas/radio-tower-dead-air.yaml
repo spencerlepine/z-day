@@ -1,0 +1,91 @@
+# =============================================================================
+# Song model: "Dead Air". The radio tower (family A: Dread Synth, color: the
+# Twilight Zone eerie motif + a theremin lead).
+#
+# Story beat: a broadcast tower still blinking red, a control room full of
+# dead equipment, a message nobody answered. A Morse-like synth signal
+# pulses under everything, a theremin circles three notes (A - Bb - Eb: a
+# tritone pull), dry bongo/rim taps, and the signal cuts out for a bar
+# every so often: dead air.
+#
+# Render:  uv run python generate.py song-schemas/radio-tower-dead-air.yaml
+# =============================================================================
+
+title: "Dead Air"
+area: radio_tower
+family: A_dread_synth
+mood: [uncanny, isolated, searching, cold]
+preset: radio_tower
+key: Bb
+mode: harmonic_minor
+tempo: 96
+time_signature: [4, 4]
+steps_per_beat: 4
+transpose: 0
+seed: 1907
+target_length: [45, 90]
+analysis_part: theremin
+
+parts:
+  signal:   {voice: synth_arp,        role: arp,   octave: 4, volume: 7, pan: 0.3, reverb: 0.4, delay: 0.35, sweep: {bars: 4, lo: 0.6, hi: 1.8}}
+  pulse:    {voice: synth_pulse_bass, role: bass,  octave: 2, volume: -4, reverb: 0.15}
+  pad:      {voice: analog_pad,       role: pad,   range: [F2, Db4], volume: -2, reverb: 0.55}
+  theremin: {voice: theremin,         role: lead,  volume: -4, pan: -0.15, reverb: 0.6, delay: 0.3}
+  drums:    {kit: radio, role: drums, volume: 0, reverb: 0.4}
+
+progressions:
+  carrier: "Bbm | Bbm | Gb | F | Bbm | Ebm | Gb | F"
+  message: "Bbm | Gb | Ebm | F | Bbm | Gb | Ebm | F"
+  static:  "Bbm | Bbm | Gb | Gb | Ebm | Ebm | F | F"
+
+phrases:
+  # Morse-like signal (dots and dashes on the tonic), with a missing bar = dead air
+  morse:     "^1:1 r:1 ^1:1 r:1 ^1:3 r:1 ^1:1 r:1 ^1:3 r:3"
+  morse_gap: "^1:1 r:1 ^1:1 r:1 ^1:3 r:1 ^1:1 r:1 ^1:3 r:3 | ^1:1 r:1 ^1:3 r:1 ^1:1 r:1 ^1:1 r:7 |
+              ^1:1 r:1 ^1:1 r:1 ^1:3 r:1 ^1:1 r:1 ^1:3 r:3 | r:16"
+  pulse8:    "_^1:2 _^1:2 _^1:2 _^1:2 _^1:2 _^1:2 _^1:2 _^1:2"
+  hold:      "ch:16"
+  hold_gap:  "ch:16 | ch:16 | ch:16 | r:16"
+  # theremin: the three-note circle (A, Bb, Eb), low and wobbly
+  circle:    "r:16 | A4:8 Bb4:8 | Eb4:16 | ~:8 r:8 | A4:8 Bb4:8 | Db5:8 Bb4:8 | A4:16 | r:16"
+  circle2:   "Bb4:12 A4:4 | Eb4:16 | r:8 Gb4:4 F4:4 | A4:16 | Bb4:8 Eb4:8 | Gb4:8 F4:8 | Eb4:8 Db4:8 | A3:16"
+
+grooves:
+  carrier:              # a slow kick, dry taps like a ticking relay
+    kick_deep: "x............... | ........x......."
+    rim:       "....o.......o... | ....o.......o..."
+    bongo:     "..........x..... | ..x.............  "
+  message:              # adds a gated snare far away
+    kick_deep:   "x............... | ........x......."
+    rim:         "....o.......o... | ....o.......o..."
+    bongo:       "..........x..... | ..x.........x..."
+    snare_gated: "................ | ............o..."
+  dead_air:             # the 4th bar is silent
+    kick_deep: "x............... | ........x....... | x............... | ................"
+    rim:       "....o.......o... | ....o........... | ....o.......o... | ................"
+  fill_settle:
+    kick_deep: "x..............."
+
+sections:
+  carrier:
+    bars: 8
+    chords: carrier
+    parts: {signal: morse, pulse: pulse8, pad: hold, drums: carrier}
+  message:
+    bars: 8
+    chords: message
+    parts: {signal: morse, pulse: pulse8, pad: hold, theremin: circle, drums: message}
+    gain: {signal: -4}
+  static:
+    bars: 8
+    chords: static
+    parts: {signal: morse_gap, pulse: pulse8, pad: hold_gap, theremin: circle2, drums: dead_air}
+    gain: {signal: -3}
+  carrier2:
+    bars: 8
+    chords: carrier
+    parts: {signal: morse, pulse: pulse8, pad: hold, drums: carrier}
+    fill: fill_settle
+
+arrangement: [carrier, message, static, carrier2]
+loop_start: carrier

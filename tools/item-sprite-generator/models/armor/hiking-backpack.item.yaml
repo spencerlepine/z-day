@@ -7,17 +7,16 @@ materials:
   frame: {ramp: steel, priority: 3}
   strap: {ramp: polymer, priority: 2}
 groups:
-  b: {k: 0.03}
+  b: {k: 0.08}
   f: {k: 0.0, join: 0.0}
 parts:
-  - name: body
-    group: b
-    mat: body
-    box: {c: [0, 0, 0.62], half: [0.3, 0.17, 0.6], radius: 0.1}
-    regions:
-      - {where: "z > 0.95", mat: lid}
-  - {name: lid, group: b, mat: lid, box: {c: [0, -0.04, 1.14], half: [0.31, 0.19, 0.1], radius: 0.07}}
-  - {name: pocket, group: b, mat: body, box: {c: [0, -0.17, 0.4], half: [0.22, 0.07, 0.2], radius: 0.05}, regions: [{where: "(y < -0.2) & (z > 0.5)", mat: strap}]}
-  - {name: bedroll, group: b, mat: roll, cone: {a: [-0.32, -0.04, 0.0], b: [0.32, -0.04, 0.0], r1: 0.12}}
-  - {name: frame-l, group: f, mat: frame, cone: {a: [-0.34, 0.02, 0.1], b: [-0.34, 0.02, 1.2], r1: 0.04}}
-  - {name: frame-r, group: f, mat: frame, cone: {a: [0.34, 0.02, 0.1], b: [0.34, 0.02, 1.2], r1: 0.04}}
+  - {name: low, group: b, mat: body, box: {c: [0, 0, 0.26], half: [0.36, 0.19, 0.26], radius: 0.1}}
+  - {name: mid, group: b, mat: body, box: {c: [0, 0, 0.62], half: [0.3, 0.18, 0.22], radius: 0.1}}
+  - {name: top, group: b, mat: body, box: {c: [0, 0, 0.95], half: [0.21, 0.16, 0.2], radius: 0.1}}
+  - {name: lid, group: b, mat: lid, box: {c: [0, -0.03, 1.14], half: [0.22, 0.19, 0.1], radius: 0.08}}
+  - {name: pocket, group: b, mat: body, box: {c: [0, -0.18, 0.36], half: [0.22, 0.07, 0.18], radius: 0.05}, regions: [{where: "(y < -0.22) & (z > 0.45)", mat: strap}]}
+  - {name: side-l, group: b, mat: lid, cone: {a: [-0.37, -0.05, 0.12], b: [-0.34, -0.05, 0.4], r1: 0.09}}
+  - {name: side-r, group: b, mat: lid, cone: {a: [0.37, -0.05, 0.12], b: [0.34, -0.05, 0.4], r1: 0.09}}
+  - {name: bedroll, group: b, mat: roll, cone: {a: [-0.32, -0.04, 0.0], b: [0.32, -0.04, 0.0], r1: 0.11}}
+  - {name: frame-l, group: f, mat: frame, cone: {a: [-0.3, 0.05, 0.9], b: [-0.2, 0.05, 1.25], r1: 0.04}}
+  - {name: frame-r, group: f, mat: frame, cone: {a: [0.3, 0.05, 0.9], b: [0.2, 0.05, 1.25], r1: 0.04}}

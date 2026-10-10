@@ -1,7 +1,8 @@
-## In-Progress
+## Launch Blockers
 
-### Add rounder indoor walls (sewer) [STATUS: TODO]
-### Redraw hedge outdoor wall [STATUS: TODO] (outdoor walls)
+-> ### Add rounder indoor walls (sewer) [STATUS: TODO]
+-> East/West facing outdoor doors. We can support this for buildings, and cave entrances..
+-> Profile art for the zombie enemies (currently placeholder) Journal page
 
 ## Guidelines
 
@@ -13,6 +14,8 @@
 -If you need human approval, use the built-in question tool: render short title summarize what to play-test or validate (like art, with file path links), and then two choices APPROVED/UNAPPROVED/<COMMENTS>
 
 ## Ideas
+
+### Brainstorm: aligator enemy
 
 ### Brainstorm: Add off-hand slot with hold-to-block shield [STATUS: TODO]
 - **Description:** Add a generic off-hand equipment slot, with a shield as the first item. The player holds a key to block, which makes combat a little easier. Other off-hand items (torch, knife, etc.) can come later. Original question was how Core Keeper handles blocking; the agent should look at that for reference in the design doc. Needs equipment, input, damage choke point, and AI contract category mapping to be considered.
@@ -68,15 +71,6 @@
 - **Needs design doc:** no
 - **Open questions:** Exact duration; behavior against walls and during dodge-roll or mounting.
 
-### Add mountable sentry turret weapon [STATUS: TODO]
-- **Description:** New mountable weapon with a big 3D-modelled sentry/turret: a stationary base that doesn't rotate when the weapon aims, and the player operates it. Aiming is a 360 turntable with the base art staying static (an earlier idea of a fixed one-way cone was set aside). Must not be a re-skin of the rejected mounted weapons (flamethrower, tesla-arc, water-cannon, gatling, buzzsaw). Needs sounds (Sound Design Agent per AGENTS.md).
-- **Effort:** L
-- **Parallelizable:** no (mounted weapon code, map gen placement, sounds)
-- **Model:** smart
-- **Type:** new weapon
-- **Needs design doc:** yes
-- **Open questions:** What it fires and how it differs from the existing mounted guns; ammo/overheat (see Mounted Gun HUD); where it spawns.
-
 ### Build LAN multiplayer Phase 2 (network layer) [STATUS: TODO]
 - **Description:** Finish the multiplayer feature by implementing Phase 2 exactly as specified in `.dev/features/MULTIPLAYER-PHASE-2.md` (dumb relay server plus a `src/net/` sync layer, host-client, 2–4 players on a LAN). The design decisions are locked in the design doc; don't re-litigate them. Phase 1 (store split) is done; nothing in Phase 2 is built yet. The spec is the prompt: the agent should read it, stop at its checkpoints, and respect its containment rule (narrow seams in existing files).
 - **Effort:** L
@@ -85,15 +79,6 @@
 - **Type:** new game mechanic
 - **Needs design doc:** no (design doc and spec both exist)
 - **Open questions:** You named `.dev/features/MULTIPLAYER-DESIGN-DOC.md` as the design doc, but the features dir only has `MULTIPLAYER-IDEA.md` (which the spec calls the decision record). Confirm the filename or rename.
-
-### Add enemy lock-on [STATUS: TODO]
-- **Description:** A lock-on key makes the player keep facing the nearest or selected enemy during a battle (Zelda Z-targeting style), toggled or held. Player on foot with all weapons; mounted guns keep manual aim. Needs a new input Action (never raw keys), plus controller and mobile layouts.
-- **Effort:** M
-- **Parallelizable:** no (input, player facing, combat, HUD)
-- **Model:** smart
-- **Type:** new game mechanic
-- **Needs design doc:** yes
-- **Open questions:** Toggle vs hold; target switching; visual indicator on the target; behavior when the target dies or leaves range.
 
 ### Add ground spike traps [STATUS: TODO]
 - **Description:** Floor holes that shoot spikes out when something walks over them, after a tiny telegraphed delay. They hurt both the player and enemies, then retract and re-arm. Needs art, damage through the existing choke points, and sounds (Sound Design Agent). Place via map generation (ruins, military, indoor rooms) and also add to DEV_TEST_PLACEMENTS.
@@ -740,12 +725,3 @@
 - **Type:** new game mechanic
 - **Needs design doc:** no
 - **Open questions:** Vinyl count and track list; record player art and placement; vinyl item art; what happens to global music when the record ends.
-
-### Split wall decal art into a separate tool [STATUS: TODO]
-- **Description:** Split up "wall" decal art into a new tool? Decouple it, stop manually drawing it on ALL wall pieces at build time. We can add simple in-game logic for static layering - wall (Bg), decal (fg)
-- **Effort:** L
-- **Parallelizable:** no (outdoor-wall-generator, wall sheets, render layering)
-- **Model:** smart
-- **Type:** art/sprite pipeline
-- **Needs design doc:** yes
-- **Open questions:** Whether existing wall sheets are regenerated without decals (gids are append-only); how this relates to the graffiti restart task.

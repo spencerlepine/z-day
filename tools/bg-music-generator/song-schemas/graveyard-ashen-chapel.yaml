@@ -1,0 +1,100 @@
+# =============================================================================
+# Song model: "Ashen Chapel". Graveyard + gothic church (family B: Gothic
+# Piano & Organ, borrowed color: organ + choir pad).
+#
+# Story beat: rain on broken stained glass, rows of crooked headstones, a
+# church that is beautiful and wrong. Grief first, menace underneath.
+# A rocking 3/4 piano (Twilight-film intimacy) over a chromatic lament bass;
+# the organ and a wordless choir *pad* rise, a phrygian procession with
+# timpani passes, then the piano is left alone again.
+#
+# Render:  uv run python generate.py song-schemas/graveyard-ashen-chapel.yaml
+# =============================================================================
+
+title: "Ashen Chapel"
+area: graveyard_church
+family: B_gothic_piano
+mood: [grief, haunted, gothic, rainy]
+preset: graveyard_church
+key: A
+mode: harmonic_minor
+tempo: 72
+time_signature: [3, 4]          # 12 steps per bar (16th grid)
+steps_per_beat: 4
+transpose: 0
+seed: 402
+target_length: [45, 90]
+analysis_part: pianoR
+
+parts:
+  pianoL:  {voice: piano_pedal,     role: piano,   octave: 2, volume: -3, pan: -0.15, reverb: 0.45, humanize: {time_ms: 6, vel: 0.06}}
+  pianoR:  {voice: piano,      role: piano,   octave: 4, volume: 0,  pan: 0.15,  reverb: 0.5,  humanize: {time_ms: 10, vel: 0.08}}
+  organ:   {voice: organ,      role: pad,     range: [A3, E5], volume: -3, reverb: 0.55}
+  choir:   {voice: choir,      role: pad,     range: [E3, C5], volume: -5, pan: 0.0, reverb: 0.6}
+  bass:    {voice: tri_bass,   role: bass,    octave: 2, volume: -4, reverb: 0.15}
+  bells:   {voice: music_box,  role: counter, octave: 5, volume: -6, pan: 0.45, reverb: 0.6, delay: 0.3}
+  drums:   {kit: gothic, role: drums, volume: -2, reverb: 0.4, humanize: {vel: 0.05}}
+
+progressions:
+  rain:      "Am | Am | F | F | Dm | Dm | E | E"
+  lament:    "Am | E/G# | Am/G | D/F# | Dm/F | E | F | E"      # chromatic descending bass A-G#-G-F#-F-E
+  procession: "Dm | Am | Bb | E | Dm | Am | Bb | E"            # Bb = phrygian bII: the church turns sinister
+  alone:     "Am | F | Dm | E | Am | F | Dm | E7"
+
+phrases:
+  # left hand: the rocking broken chord (root, 5th, root+8, 3rd+8, 5th+8, 3rd+8), six 8ths per bar
+  rock:      "^1:2 ^3:2 ^4:2 ^5:2 ^6:2 ^5:2"
+  rock_low:  "^1:4 ^3:4 ^4:4"
+  # right hand melodies (sparse, falling, unresolved)
+  rh_rain:   "r:2 E5:6 D5:2 C5:2 | B4:12 | C5:6 A4:6 | F4:12 | D5:6 F5:2 E5:2 D5:2 | C5:8 A4:4 | B4:6 G#4:6 | E4:12"
+  rh_lament: "A5:8 G#5:4 | B5:6 E5:6 | E5:8 C5:4 | A4:6 D5:6 | D5:6 C5:2 B4:4 | G#4:12 | A4:6 C5:6 | B4:12"
+  rh_alone:  "r:4 C5:4 B4:4 | A4:8 r:4 | r:4 F4:4 A4:4 | G#4:12 | r:4 E5:4 D5:4 | C5:8 A4:4 | F4:6 D5:6 | B4:8 G#4:4"
+  hold:      "ch:12"
+  hold2:     "ch:12 | ~:12"
+  bass_dot:  "^1:12"
+  bells_proc: "r:12 | r:6 D6:2 C6:2 A5:2 | r:12 | r:6 Bb5:2 A5:2 G#5:2"
+  bells_lam:  "r:12 | r:12 | r:6 E6:2 D6:2 C6:2 | r:12"
+
+grooves:
+  rain:                 # just a soft low thud on 1 every 2 bars
+    kick_deep: "x........... | ............"
+  dirge:                # timpani on 1, floor tom pickup
+    timpani:   "x........... | x..........."
+    tom_floor: "........o... | ..........o."
+  procession:           # funeral march: timpani + floor toms
+    timpani:   "x.......x... | x..........."
+    tom_floor: "....o...o... | ....o...o.o."
+    kick_deep: "x........... | x..........."
+  fill_roll:            # timpani roll into the last section
+    timpani:   "x...r.r.rRRR"
+    tom_floor: "x..........."
+  fill_settle:
+    kick_deep: "x..........."
+
+sections:
+  rain:                 # piano alone, the rocking pattern + falling melody
+    bars: 8
+    chords: rain
+    parts: {pianoL: rock, pianoR: rh_rain, bass: bass_dot, drums: rain}
+    gain: {bass: -6}
+  lament:               # organ + choir pad rise over the chromatic lament bass
+    bars: 8
+    chords: lament
+    parts: {pianoL: rock, pianoR: rh_lament, organ: hold, choir: hold, bass: bass_dot, bells: bells_lam, drums: dirge}
+    ramp: {organ: [-6, 0], choir: [-8, 0]}
+  procession:           # phrygian bII, timpani funeral march, music box answers
+    bars: 8
+    chords: procession
+    mode: phrygian
+    parts: {pianoL: rock_low, organ: hold, choir: hold, bass: bass_dot, bells: bells_proc, drums: procession}
+    fill: fill_roll
+  alone:                # the church empties: piano alone again, organ fading out
+    bars: 8
+    chords: alone
+    parts: {pianoL: rock, pianoR: rh_alone, organ: hold, bass: bass_dot, drums: rain}
+    ramp: {organ: [-4, -16]}
+    gain: {bass: -4}
+    fill: fill_settle
+
+arrangement: [rain, lament, procession, alone]
+loop_start: rain

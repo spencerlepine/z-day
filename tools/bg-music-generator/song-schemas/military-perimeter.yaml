@@ -1,0 +1,105 @@
+# =============================================================================
+# Song model: "Perimeter". Military base exploration (family E: Metal, the
+# RESTRAINED form; color A: dread-synth pulse, military snare).
+#
+# Story beat: rusted chain-link, dead floodlights, an empty guard tower. The
+# base is where the answers are, and it is dangerous. Rock weight without a
+# fight: palm-muted chugs with lots of space, a march snare, a low synth
+# pulse that never stops. No double kick, no shredding, no fast leads.
+#
+# Render:  uv run python generate.py song-schemas/military-perimeter.yaml
+# =============================================================================
+
+title: "Perimeter"
+area: military_base
+family: E_metal
+mood: [tense, disciplined, ominous, determined]
+preset: military_base
+key: D
+mode: aeolian
+tempo: 108
+time_signature: [4, 4]
+steps_per_beat: 4
+transpose: 0
+seed: 801
+target_length: [45, 90]
+analysis_part: lead
+
+parts:
+  pulse:  {voice: synth_pulse_bass, role: bass,  octave: 2, volume: -3, reverb: 0.15, sweep: {bars: 8, lo: 0.6, hi: 1.8}}
+  pad:    {voice: analog_pad,       role: pad,   range: [F2, A3], volume: -2, reverb: 0.5}
+  gtr:    {voice: guitar_chug,      role: guitar, octave: 2, volume: 0, pan: -0.25, reverb: 0.1}
+  gtr2:   {voice: guitar_chug,      role: guitar, octave: 2, volume: 0, pan: 0.25, reverb: 0.1, humanize: {time_ms: 4}}
+  ring:   {voice: guitar_power,     role: guitar, octave: 2, volume: -3, reverb: 0.25}
+  bass:   {voice: metal_bass,       role: bass,  octave: 1, volume: -1, reverb: 0.0}
+  lead:   {voice: guitar_lead,      role: lead,  volume: -3, pan: 0.15, reverb: 0.45, delay: 0.2}
+  drums:  {kit: military, role: drums, volume: 1, reverb: 0.25, humanize: {vel: 0.06}}
+
+progressions:
+  patrol: "Dm | Dm | Bb | C | Dm | Dm | Bb | A5"
+  fence:  "Dm | Bb | Dm | C | Dm | Bb | Gm | A5"
+  alarm:  "Dm | Eb | Dm | Eb | Bb | C | Eb | A"      # Eb = phrygian bII: something is wrong here
+  watch:  "Dm | Dm | Bb | C | Gm | Gm | Bb | A5"
+
+phrases:
+  pulse8:   ">^1:2 _^1:2 ^1:2 _^1:2 ^1:2 _^1:2 ^1:2 _^1:2"
+  hold:     "ch:16"
+  # restrained chugs: one hit, then space (the rests are the point)
+  chug_sparse: "^1:2 r:6 ^1:1 ^1:1 r:6"
+  chug_march:  "^1:2 r:2 ^1:1 ^1:1 r:2 ^1:2 r:2 ^1:1 ^1:1 r:2"
+  ring_once:   "^1:12 r:4"
+  bass_follow: "^1:2 r:6 ^1:1 ^1:1 r:6"
+  bass_march:  "^1:2 r:2 ^1:1 ^1:1 r:2 ^1:2 r:2 ^1:1 ^1:1 r:2"
+  # sparse sustained lead: a soldier's call that never resolves upward
+  lead_alarm: "D4:12 Eb4:4 | D4:16 | F4:8 Eb4:4 D4:4 | Eb4:16 | Bb3:8 D4:8 | C4:12 E4:4 | Eb4:8 D4:4 C4:4 | C#4:16"
+
+grooves:
+  patrol:               # march snare (ghosts + flam), kick on 1 and 3, no hats
+    kick:      "x.......x....... | x.......x......."
+    snare_mil: "....o.o.f...o.oo | ....o.o.f...r.r."
+    timpani:   "x............... | ................ | ................ | ................"
+  fence:                # rock backbeat, still sparse: chug hits locked to the kick
+    kick:      "x.......xx...... | x.......xx......"
+    snare_mil: "....X.......X... | ....X.......X.o."
+    hat:       "x...x...x...x... | x...x...x...x..."
+    crash:     "x............... | ................ | ................ | ................"
+  alarm:                # half-time weight, floor toms, timpani on the bII
+    kick:      "x.....x.x....... | x.....x........."
+    snare_mil: "........X....... | ........X...r.r."
+    tom_floor: "..............o. | ............o.o."
+    timpani:   "x............... | x..............."
+    crash:     "x............... | ................ | ................ | ................"
+  fill_roll:            # military snare roll
+    kick:      "x.......x......."
+    snare_mil: "....o.o.r.r.rrRR"
+  fill_settle:
+    kick:      "x.......x......."
+    snare_mil: "....o.o.f......."
+
+sections:
+  patrol:               # synth pulse + pad + march snare; guitars only touch the downbeat
+    bars: 8
+    chords: patrol
+    parts: {pulse: pulse8, pad: hold, gtr: chug_sparse, bass: bass_follow, drums: patrol}
+    gain: {gtr: -4}
+  fence:                # the band comes in, restrained: chugs with space, backbeat
+    bars: 8
+    chords: fence
+    parts: {pulse: pulse8, gtr: chug_march, gtr2: chug_march, bass: bass_march, drums: fence}
+    gain: {pulse: -3, gtr: -2.5, gtr2: -2.5, bass: -2.5}
+    fill: fill_roll
+  alarm:                # phrygian bII, ringing chords, a slow sustained lead
+    bars: 8
+    chords: alarm
+    mode: phrygian
+    parts: {pulse: pulse8, pad: hold, ring: ring_once, bass: bass_follow, lead: lead_alarm, drums: alarm}
+    gain: {pulse: -2, lead: -6, ring: -5, drums: -2}
+  watch:                # back to the patrol: guitars thin out, the march carries it home
+    bars: 8
+    chords: watch
+    parts: {pulse: pulse8, pad: hold, gtr: chug_sparse, gtr2: chug_sparse, bass: bass_follow, drums: patrol}
+    ramp: {gtr2: [0, -10]}
+    fill: fill_settle
+
+arrangement: [patrol, fence, alarm, watch]
+loop_start: patrol

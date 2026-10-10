@@ -1,0 +1,84 @@
+# =============================================================================
+# Song model: "The Bottom". Mineshaft layer 3, the deepest (family C: Cave &
+# Mine Drone, with a faint Twilight Zone color).
+#
+# Forked from mineshaft-2-black-vein.yaml. The emptiest track in the game:
+# 62 BPM, a low A drone, pads that change only every two bars, no ostinato at
+# all. Once per loop a wobbly theremin voice circles three notes (A, Bb and
+# the tritone Eb) and gives up. The layer motif appears once more on the
+# music box, now falling instead of rising.
+#
+# Render:  uv run python generate.py song-schemas/mineshaft-3-the-bottom.yaml
+# =============================================================================
+
+title: "The Bottom"
+area: mineshaft
+layer: 3
+family: C_cave_drone
+mood: [abyss, hopeless, uncanny, still]
+preset: mineshaft
+key: A
+mode: phrygian
+tempo: 62
+time_signature: [4, 4]
+steps_per_beat: 4
+transpose: 0
+seed: 523
+target_length: [45, 90]
+analysis_part: voice
+reverb: {decay: 4.2, damping_hz: 1800}
+
+voices:
+  abyss_pad:
+    base: analog_pad
+    lowpass: 560
+    env: {a: 1.0, d: 1.5, s: 0.9, r: 3.0}
+
+parts:
+  drone:  {voice: sub_drone,  role: drone, volume: 0, reverb: 0.1}
+  pad:    {voice: abyss_pad,  role: pad,   range: [C3, G4], volume: 0, reverb: 0.7}
+  voice:  {voice: theremin,   role: lead,  volume: -6, pan: 0.2, reverb: 0.8, delay: 0.4}
+  bells:  {voice: music_box,  role: counter, volume: 6, pan: -0.4, reverb: 0.8, delay: 0.6}
+  drums:  {kit: cave, role: drums, volume: 2, reverb: 0.7}
+
+progressions:
+  floor:  "Am | Am | Bb | Bb | Am | Am | Dm | Bb"
+  breath: "Am | Bb | Gm | Am | Dm | Bb | Eb | Bb"       # Eb = the tritone above A
+  dark:   "Am | Am | Bb | Bb"
+
+phrases:
+  pedal:  "A1:16 | ~:16 | ~:16 | ~:16"
+  hold2:  "ch:16 | ~:16"
+  # three notes circling, never resolving (theremin, low)
+  circle: "r:16 | r:8 A3:8 | Bb3:12 A3:4 | Eb4:16 | ~:8 r:8 | r:16 | r:8 Bb3:8 | A3:12 r:4"
+  # the layer motif, now falling
+  fall:   "r:16 | r:8 E5:4 D5:4 | Bb4:16 | r:16"
+
+grooves:
+  floor:                # a drip and one far floor tom per 4 bars
+    drip:      "......x......... | ................ | ................ | ..........x....."
+    tom_floor: "x............... | ................ | ................ | ................"
+  breath:
+    drip:      "......x......... | ................ | ...x............ | ................"
+    clank_low: "................ | ........o....... | ................ | ................"
+    kick_deep: "x............... | ................ | ................ | ................"
+  dark:
+    tom_floor: "x............... | ................ | ................ | ................"
+
+sections:
+  floor:
+    bars: 8
+    chords: floor
+    parts: {drone: pedal, pad: hold2, drums: floor}
+  breath:
+    bars: 8
+    chords: breath
+    mode: locrian
+    parts: {drone: pedal, pad: hold2, voice: circle, drums: breath}
+  dark:
+    bars: 4
+    chords: dark
+    parts: {drone: pedal, pad: hold2, bells: fall, drums: dark}
+
+arrangement: [floor, breath, dark]
+loop_start: floor

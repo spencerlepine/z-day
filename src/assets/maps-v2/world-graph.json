@@ -1,0 +1,262 @@
+{
+  "nodes": [
+    {
+      "id": "001_overworld",
+      "plane": "overworld"
+    },
+    {
+      "id": "002_overworld",
+      "plane": "overworld"
+    },
+    {
+      "id": "003_overworld",
+      "plane": "overworld"
+    },
+    {
+      "id": "004_overworld",
+      "plane": "overworld"
+    },
+    {
+      "id": "005_overworld",
+      "plane": "overworld"
+    },
+    {
+      "id": "006_overworld",
+      "plane": "overworld"
+    },
+    {
+      "id": "007_overworld",
+      "plane": "overworld"
+    },
+    {
+      "id": "008_overworld",
+      "plane": "overworld"
+    },
+    {
+      "id": "009_overworld",
+      "plane": "overworld"
+    },
+    {
+      "id": "010_overworld",
+      "plane": "overworld"
+    },
+    {
+      "id": "001-001_room",
+      "plane": "indoor:1"
+    },
+    {
+      "id": "001-002_room",
+      "plane": "indoor:1"
+    },
+    {
+      "id": "001-001-001_room",
+      "plane": "indoor:2"
+    },
+    {
+      "id": "001-001-002_room",
+      "plane": "indoor:2"
+    },
+    {
+      "id": "001-001-001-001_room",
+      "plane": "indoor:3"
+    },
+    {
+      "id": "003-001_room",
+      "plane": "indoor:1"
+    },
+    {
+      "id": "003-002_room",
+      "plane": "indoor:1"
+    },
+    {
+      "id": "003-003_room",
+      "plane": "indoor:1"
+    },
+    {
+      "id": "003-004_room",
+      "plane": "indoor:1"
+    },
+    {
+      "id": "003-001-001_room",
+      "plane": "indoor:2"
+    },
+    {
+      "id": "006-001_room",
+      "plane": "indoor:1"
+    },
+    {
+      "id": "006-001-001_room",
+      "plane": "indoor:2"
+    },
+    {
+      "id": "006-001-002_room",
+      "plane": "indoor:2"
+    },
+    {
+      "id": "006-001-003_room",
+      "plane": "indoor:2"
+    },
+    {
+      "id": "006-001-001-001_room",
+      "plane": "indoor:3"
+    },
+    {
+      "id": "006-001-001-002_room",
+      "plane": "indoor:3"
+    },
+    {
+      "id": "004-001_room",
+      "plane": "indoor:1"
+    },
+    {
+      "id": "004-002_room",
+      "plane": "indoor:1"
+    },
+    {
+      "id": "004-003_room",
+      "plane": "indoor:1"
+    },
+    {
+      "id": "004-004_room",
+      "plane": "indoor:1"
+    },
+    {
+      "id": "009-001_room",
+      "plane": "indoor:1"
+    }
+  ],
+  "links": [
+    {
+      "from": "001_overworld",
+      "to": "002_overworld"
+    },
+    {
+      "from": "001_overworld",
+      "to": "003_overworld"
+    },
+    {
+      "from": "001_overworld",
+      "to": "004_overworld"
+    },
+    {
+      "from": "003_overworld",
+      "to": "005_overworld"
+    },
+    {
+      "from": "002_overworld",
+      "to": "006_overworld"
+    },
+    {
+      "from": "004_overworld",
+      "to": "007_overworld"
+    },
+    {
+      "from": "007_overworld",
+      "to": "008_overworld"
+    },
+    {
+      "from": "005_overworld",
+      "to": "009_overworld"
+    },
+    {
+      "from": "003_overworld",
+      "to": "010_overworld"
+    },
+    {
+      "from": "001_overworld",
+      "to": "001-001_room"
+    },
+    {
+      "from": "001-001_room",
+      "to": "001-002_room"
+    },
+    {
+      "from": "001-001_room",
+      "to": "001-001-001_room"
+    },
+    {
+      "from": "001-001-001_room",
+      "to": "001-001-002_room"
+    },
+    {
+      "from": "001-001-001_room",
+      "to": "001-001-001-001_room"
+    },
+    {
+      "from": "003_overworld",
+      "to": "003-001_room"
+    },
+    {
+      "from": "003-001_room",
+      "to": "003-002_room"
+    },
+    {
+      "from": "003-002_room",
+      "to": "003-003_room"
+    },
+    {
+      "from": "003_overworld",
+      "to": "003-004_room"
+    },
+    {
+      "from": "003-001_room",
+      "to": "003-001-001_room"
+    },
+    {
+      "from": "006_overworld",
+      "to": "006-001_room"
+    },
+    {
+      "from": "006-001_room",
+      "to": "006-001-001_room"
+    },
+    {
+      "from": "006-001-001_room",
+      "to": "006-001-002_room"
+    },
+    {
+      "from": "006-001-001_room",
+      "to": "006-001-003_room"
+    },
+    {
+      "from": "006-001-001_room",
+      "to": "006-001-001-001_room"
+    },
+    {
+      "from": "006-001-001-001_room",
+      "to": "006-001-001-002_room"
+    },
+    {
+      "from": "004_overworld",
+      "to": "004-001_room"
+    },
+    {
+      "from": "004-001_room",
+      "to": "004-002_room"
+    },
+    {
+      "from": "004-002_room",
+      "to": "004-003_room"
+    },
+    {
+      "from": "004-003_room",
+      "to": "004-004_room"
+    },
+    {
+      "from": "009_overworld",
+      "to": "009-001_room"
+    },
+    {
+      "from": "001-001-001-001_room",
+      "to": "002_overworld"
+    },
+    {
+      "from": "004-003_room",
+      "to": "004_overworld"
+    },
+    {
+      "from": "004-004_room",
+      "to": "001-002_room"
+    }
+  ]
+}

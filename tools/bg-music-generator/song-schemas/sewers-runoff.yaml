@@ -1,0 +1,112 @@
+# =============================================================================
+# Song model: "Runoff". The sewers (family C: Cave & Mine Drone; color E: a low
+# palm-muted chug in the tense section).
+#
+# Story beat: knee-deep green water, pipes dripping in the dark, rats moving
+# somewhere ahead (the steampunk sewer boss lives down here). Slower and
+# murkier than the mine: a lopsided, wading rhythm (slight swing), pipe
+# clanks that echo down the tunnel, a sludgy low synth, and one section where
+# a low chug says "something is close". Never a full drum kit.
+#
+# Render:  uv run python generate.py song-schemas/sewers-runoff.yaml
+# =============================================================================
+
+title: "Runoff"
+area: sewers
+family: C_cave_drone
+mood: [murky, claustrophobic, wading, threatened]
+preset: sewers
+key: G
+mode: phrygian
+tempo: 84
+time_signature: [4, 4]
+steps_per_beat: 4
+transpose: 0
+seed: 1001
+swing: 0.14                     # lopsided "wading" feel
+target_length: [45, 90]
+analysis_part: bells
+delay: {beats: 1.5, feedback: 0.5, lowpass_hz: 1800}   # long tunnel echo
+
+voices:
+  sludge:                       # song-local fork: wet, wobbly low synth
+    base: synth_pulse_bass
+    lowpass: 300
+    filter_env: {amount: 3.0, decay: 0.12}
+    vibrato: {rate: 0.7, depth: 0.12, delay: 0.0}
+
+parts:
+  drone:  {voice: sub_drone,  role: drone, volume: -4, reverb: 0.1}
+  pad:    {voice: analog_pad, role: pad,   range: [Ab2, Eb4], volume: -2, reverb: 0.6}
+  sludge: {voice: sludge,     role: bass,  octave: 2, volume: -2, reverb: 0.2, sweep: {bars: 4, lo: 0.6, hi: 1.8}}
+  arp:    {voice: synth_arp,  role: arp,   volume: 5, pan: -0.3, reverb: 0.5, delay: 0.35, sweep: {bars: 14, lo: 0.5, hi: 1.5}}
+  bells:  {voice: music_box,  role: counter, volume: 5, pan: 0.45, reverb: 0.75, delay: 0.6}
+  gtr:    {voice: guitar_chug, role: guitar, octave: 2, volume: -3, pan: -0.2, reverb: 0.25}
+  bass:   {voice: metal_bass, role: bass,  octave: 1, volume: -4}
+  drums:  {kit: sewer, role: drums, volume: 2, reverb: 0.6}
+
+progressions:
+  runoff: "Gm | Ab | Gm | Ab | Eb | Cm | Ab | Gm"
+  pipes:  "Gm | Ab | Fm | Gm | Cm | Ab | Bbm | Ab"
+  rats:   "G5 | Ab5 | G5 | Db5 | G5 | Ab5 | Db5 | Ab5"   # Db = tritone over G (locrian)
+  drain:  "Gm | Ab | Gm | Gm"
+
+phrases:
+  drone_g:  "G1:16 | ~:16 | ~:16 | ~:16"
+  hold:     "ch:16"
+  hold2:    "ch:16 | ~:16"
+  # wading: long-short, long-short (swing makes it lopsided)
+  wade:     "^1:3 r:1 ^1:2 r:2 ^1:3 r:1 ^1:2 _^1+:2"
+  wade_slow: "^1:6 r:2 ^1:4 r:4"
+  # low phrygian ostinato, 2 bars
+  arp_pipe: "G2:2 r:2 D3:2 Ab3:2 r:4 G3:2 r:2 | G2:2 r:2 D3:2 Bb3:2 r:2 Ab3:2 G3:4"
+  arp_rats: "G2:2 r:2 Db3:2 Ab3:2 r:4 G3:2 r:2 | G2:2 r:2 Db3:2 Bb3:2 r:2 Ab3:2 G3:4"
+  # music box fragments: three falling notes into the echo
+  frag_a:   "r:16 | r:8 D5:2 C5:2 Bb4:4 | r:16 | r:16"
+  frag_b:   "r:16 | r:16 | r:8 Eb5:2 D5:2 Ab4:4 | r:16"
+  # the tense part: stop-start chugs, silence is part of the riff
+  chug_rats: "^1:2 ^1:1 ^1:1 r:4 ^1:2 r:6 | ^1:2 ^1:1 ^1:1 r:4 ^1:1 ^1:1 ^1:2 r:4"
+
+grooves:
+  runoff:               # drips and an irregular pipe clank, a low thud every 2 bars
+    drip:      "..x............. | ..........x..... | .....x.......... | ................"
+    clank_low: "........o....... | ................ | ................ | ..x.......o....."
+    kick_deep: "x............... | ................"
+  pipes:                # the pipes knock in the wading rhythm, floor tom far off
+    drip:      "..x............. | ..........x..... | .....x.......... | ................"
+    clank_low: "x...o.....x..... | x...o.....x...o. | x...o.....x..... | x...o.....x....."
+    clank:     "......x......... | ................ | ......x......... | .............x.."
+    tom_floor: "x............... | ................ | x............... | ..........o....."
+  rats:                 # kick locked to the chugs, a dry snare on 3, scurrying ticks
+    kick_tight: "x.xx....x....... | x.xx....xxx....."
+    snare_rock: "........X....... | ........X......."
+    hat:        "..o..o..o.o..o.. | .o..o..o..o.o..."
+    clank_low:  "x............... | ................"
+  fill_settle:
+    drip:      "..x............."
+    kick_deep: "x..............."
+
+sections:
+  runoff:               # drone, a sludgy wading bass, drips, a music box down the tunnel
+    bars: 8
+    chords: runoff
+    parts: {drone: drone_g, pad: hold2, sludge: wade_slow, bells: frag_a, drums: runoff}
+  pipes:                # the low ostinato and knocking pipes
+    bars: 8
+    chords: pipes
+    parts: {drone: drone_g, pad: hold, sludge: wade, arp: arp_pipe, bells: frag_b, drums: pipes}
+    ramp: {arp: [-6, 0]}
+  rats:                 # something is close: stop-start low chugs, locrian tritone
+    bars: 8
+    chords: rats
+    mode: locrian
+    parts: {drone: drone_g, pad: hold, sludge: wade, gtr: chug_rats, bass: chug_rats, arp: arp_rats, drums: rats}
+    gain: {arp: -6, sludge: -5, bass: -3, drums: -2, pad: -3}
+  drain:                # it passes: back to drone and drips
+    bars: 4
+    chords: drain
+    parts: {drone: drone_g, pad: hold2, sludge: wade_slow, drums: runoff}
+    fill: fill_settle
+
+arrangement: [runoff, pipes, rats, drain]
+loop_start: runoff

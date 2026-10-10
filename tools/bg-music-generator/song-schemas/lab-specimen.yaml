@@ -1,0 +1,98 @@
+# =============================================================================
+# Song model: "Specimen". The underground lab (family A: Dread Synth + C drone,
+# colors: E power-chord stabs, Twilight Zone uncanny motif, the doctor's organ).
+#
+# Story beat: growth tubes, research papers, pink brain-vines through the
+# walls, radioactive green light. You're close to him. D phrygian dominant
+# (the "occult" major-third minor mode), a 16th-note machine ostinato, a
+# low drone, sudden distorted stabs, a theremin, and in the last section the
+# ZombieDoctor's organ creeping in (hungarian minor), foreshadowing the
+# final boss.
+#
+# Render:  uv run python generate.py song-schemas/lab-specimen.yaml
+# =============================================================================
+
+title: "Specimen"
+area: lab
+family: A_dread_synth
+mood: [sinister, clinical, close, radioactive]
+preset: lab
+key: D
+mode: phrygian_dominant
+tempo: 100
+time_signature: [4, 4]
+steps_per_beat: 4
+transpose: 0
+seed: 2008
+target_length: [45, 90]
+analysis_part: theremin
+
+parts:
+  drone:    {voice: sub_drone,     role: drone, volume: -3, reverb: 0.1}
+  machine:  {voice: synth_arp,     role: arp,   volume: 4, pan: -0.25, reverb: 0.35, delay: 0.2, sweep: {bars: 8, lo: 0.5, hi: 2.0}}
+  pad:      {voice: analog_pad,    role: pad,   range: [D3, A4], volume: -4, reverb: 0.55}
+  stab:     {voice: guitar_power,  role: guitar, octave: 2, volume: -4, reverb: 0.3}
+  theremin: {voice: theremin,      role: lead,  volume: -5, pan: 0.2, reverb: 0.6, delay: 0.3}
+  organ:    {voice: organ,         role: pad,   range: [D3, A4], volume: -6, reverb: 0.6}
+  drums:    {kit: lab, role: drums, volume: 0, reverb: 0.35}
+
+progressions:
+  tubes:   "D | Eb | D | Eb | Gm | Eb | Cm | D"
+  vines:   "D | Eb | Gm | D | Cm | Eb | Gm | D"
+  doctor:  "Dm | Bb | Dm | Bb | Dm | Bb | A | A"       # hungarian minor: the doctor is near
+
+phrases:
+  drone_d: "D2:16 | ~:16 | ~:16 | ~:16"
+  hold:    "ch:16"
+  # 16th machine ostinato: D - A - D - Eb ... the F# (major third) glints in it
+  machine: "D3:1 A3:1 D4:1 Eb4:1 D3:1 A3:1 F#4:1 Eb4:1 D3:1 A3:1 D4:1 Eb4:1 D3:1 A3:1 G4:1 F#4:1"
+  machine_doc: "D3:1 A3:1 D4:1 E4:1 D3:1 A3:1 F4:1 E4:1 D3:1 A3:1 D4:1 E4:1 D3:1 A3:1 G#4:1 A4:1"
+  # distorted stabs: one hit, then silence
+  stab1:   "^1:2 r:14 | r:16"
+  stab2:   "^1:2 r:6 ^1:2 r:6 | r:16"
+  # theremin: slow, sliding, the Eb (b2) and F# (3rd) fighting
+  ghost:   "A4:8 Bb4:8 | A4:16 | F#4:8 G4:4 F#4:4 | Eb4:16 | D4:8 F#4:8 | G4:8 Bb4:8 | A4:12 G4:4 | F#4:16"
+  ghost_doc: "A4:12 Bb4:4 | A4:16 | G#4:8 A4:8 | F4:16 | E4:8 F4:8 | G#4:8 F4:8 | E4:12 C#4:4 | E4:16"
+
+grooves:
+  tubes:                # gated snare on 3 every 2 bars, a lab-machine clank
+    kick_deep:   "x.........x..... | x..............."
+    snare_gated: "................ | ........x......."
+    clank:       "......x......... | ..............o."
+  vines:
+    kick_deep:   "x.........x..... | x.....x........."
+    snare_gated: "........x....... | ........x......."
+    clank:       "......x......... | ..............o."
+    tom_floor:   "................ | ............o.o."
+  doctor:               # half-time weight, timpani on the downbeats
+    kick_deep:   "x............... | x.........x....."
+    snare_gated: "........x....... | ........x......."
+    timpani:     "x............... | x..............."
+  fill_settle:
+    kick_deep:   "x..............."
+    clank:       "......x........."
+
+sections:
+  tubes:
+    bars: 8
+    chords: tubes
+    parts: {drone: drone_d, machine: machine, pad: hold, stab: stab1, drums: tubes}
+  vines:
+    bars: 8
+    chords: vines
+    parts: {drone: drone_d, machine: machine, pad: hold, stab: stab2, theremin: ghost, drums: vines}
+    gain: {machine: -3}
+  doctor:
+    bars: 8
+    chords: doctor
+    mode: hungarian_minor
+    parts: {drone: drone_d, machine: machine_doc, organ: hold, stab: stab1, theremin: ghost_doc, drums: doctor}
+    gain: {machine: -4}
+  tubes2:
+    bars: 8
+    chords: tubes
+    parts: {drone: drone_d, machine: machine, pad: hold, drums: tubes}
+    fill: fill_settle
+
+arrangement: [tubes, vines, doctor, tubes2]
+loop_start: tubes

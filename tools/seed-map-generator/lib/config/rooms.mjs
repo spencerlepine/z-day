@@ -22,6 +22,11 @@ const MILITARY_CONTAINERS = Object.fromEntries(
   [ContainerSite.PEN, ContainerSite.COMPOUND, ContainerSite.BUILDING_SIDE, ContainerSite.BUILDING_SOUTH, ContainerSite.TRAIL, ContainerSite.OPEN]
     .map((site) => [site, { [ContainerType.AMMO_CRATE_STACK]: 0.25, [ContainerType.SUPPLY_CRATE_STACK]: 0.3 }]),
 );
+/** Food-bearing wooden crates and barrels, the gardens' staff left stocked (`rooms[].containerTypes`). */
+const GARDEN_CONTAINERS = Object.fromEntries(
+  [ContainerSite.BUILDING_SIDE, ContainerSite.BUILDING_SOUTH, ContainerSite.TRAIL, ContainerSite.OPEN]
+    .map((site) => [site, { [ContainerType.WOODEN_BARREL]: 4, [ContainerType.WOODEN_CRATE]: 4 }]),
+);
 
 // The overworld chunks, one map each. Index order IS the map id (`001_overworld` is index 0), and
 // `bosses` / `cutscenes` below are keyed by that index — reorder this list and move them with it.
@@ -163,7 +168,8 @@ export const rooms = [
   // Appended last and `place`d north of Residential South (its one link), over `connections.maxLoopGap` from every chunk,
   // so no other map moves; its own `chunkSize`, bigger than the forest's, for the fenced garden.
   { name: 'Hollis Conservatory Gardens', difficulty: 'moderate', region: Region.FOREST, area: AreaType.BOTANICAL,
-    place: { x: -10, y: -168 }, chunkSize: { min: 96, max: 100 }, buildings: { min: 2, max: 3 },
+    place: { x: -10, y: -168 }, chunkSize: { min: 96, max: 100 }, buildings: { min: 5, max: 6 },
+    containerTypes: GARDEN_CONTAINERS,
     art: { 'buildings-botanical': 2, 'buildings-greenhouses': 0.5 },
     // The ticket kiosk by the way in (`buildings-botanical`'s `anchors`: beside the trail up from Residential South).
     landmarks: [{ sheet: 'buildings-botanical', models: { 'botanical-ticket-kiosk': 1 } }] },

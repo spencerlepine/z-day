@@ -2,7 +2,7 @@ name: nicotine-pouch
 render: {inner_lines: selout, depth_jump: 0.12, ao: {strength: 0.6, threshold: 0.35}}
 materials:
   tin: {ramp: steel}
-  lid: {ramp: toxic_purple}
+  lid: {ramp: khaki}
   disc: {ramp: plastic_white, priority: 2}
 groups:
   tin: {k: 0.0}
@@ -10,8 +10,8 @@ parts:
   - name: tin
     group: tin
     mat: tin
-    cone: {a: [0, 0, -0.3], b: [0, 0, 0.4], r1: 0.4}
+    cone: {a: [0, 0, -0.3], b: [0, 0, 0.9], r1: 0.4}
     regions:
-      - {where: "z > 0.12", mat: lid}
-      - {where: "(z > 0.33) & (x ** 2 + y ** 2 < 0.2 ** 2)", mat: disc}
-  - {name: cut-top, group: tin, mat: tin, op: subtract, box: {c: [0, 0, 0.9], half: [0.6, 0.6, 0.5]}}
+      - {where: "z > 0.18", mat: lid}
+      - {where: "(z > 0.18) & (x ** 2 + y ** 2 < 0.2 ** 2)", mat: disc}
+  - {name: cut-top, group: tin, mat: tin, op: subtract, box: {c: [0, 0, 0.85], half: [0.6, 0.6, 0.5]}}

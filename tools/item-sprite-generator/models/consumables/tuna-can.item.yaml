@@ -4,7 +4,7 @@ materials:
   tin: {ramp: steel}
   label: {ramp: signal_red}
   fish: {ramp: plastic_white, priority: 2}
-  lid: {ramp: steel, bands: [-0.9, -0.5, -0.2, 0.3]}
+  lid: {ramp: steel, bands: [-0.9, -0.5, 0.4, 0.97]}
 groups:
   can: {k: 0.0}
   tab: {k: 0.0, join: 0.0}
@@ -12,10 +12,10 @@ parts:
   - name: body
     group: can
     mat: tin
-    cone: {a: [0, 0, -0.3], b: [0, 0, 0.9], r1: 0.38}
+    cone: {a: [0, 0, -0.3], b: [0, 0, 0.4], r1: 0.4}
     regions:
-      - {where: "(z > 0.08) & (z < 0.52)", mat: label}
-      - {where: "(z > 0.18) & (z < 0.42) & (y < -0.1) & (abs(x) < 0.2)", mat: fish}
-      - {where: "z > 0.6", mat: lid}
-  - {name: cut-top, group: can, mat: tin, op: subtract, box: {c: [0, 0, 1.2], half: [0.6, 0.6, 0.5]}}
-  - {name: ring, group: tab, mat: tin, box: {c: [0, 0.05, 0.71], half: [0.05, 0.16, 0.012], radius: 0.01}}
+      - {where: "(z > 0.0) & (z < 0.26)", mat: label}
+      - {where: "(z > 0.06) & (z < 0.2) & (y < -0.1) & (abs(x) < 0.2)", mat: fish}
+      - {where: "z > 0.3", mat: lid}
+  - {name: cut-top, group: can, mat: tin, op: subtract, box: {c: [0, 0, 0.9], half: [0.6, 0.6, 0.5]}}
+  - {name: ring, group: tab, mat: tin, box: {c: [0, 0.05, 0.41], half: [0.05, 0.16, 0.012], radius: 0.01}}

@@ -1,24 +1,175 @@
 name: boots
-render: {inner_lines: selout, depth_jump: 0.1, ao: {strength: 0.6, threshold: 0.35}}
+render:
+  inner_lines: selout
+  depth_jump: 0.1
+  ao:
+    strength: 0.6
+    threshold: 0.35
 materials:
-  upper: {ramp: leather}
-  sole: {ramp: polymer}
-  sole2: {ramp: gunmetal, priority: 2}
-  lace: {ramp: plastic_white, priority: 3}
-  top: {ramp: leather, bands: [0.2, 0.5, 0.85], priority: 2}
+  upper:
+    ramp: leather
+  sole:
+    ramp: polymer
+  sole2:
+    ramp: gunmetal
+    priority: 2
+  lace:
+    ramp: plastic_white
+    priority: 3
+  top:
+    ramp: leather
+    bands:
+    - 0.2
+    - 0.5
+    - 0.85
+    priority: 2
 groups:
-  b: {k: 0.05}
-  s: {k: 0.0, join: 0.0}
-yaw: -30
+  b:
+    k: 0.05
+  s:
+    k: 0.0
+    join: 0.0
+yaw: -70
 parts:
-  - name: shaft
-    group: b
-    mat: upper
-    cone: {a: [-0.22, 0, 0.45], b: [-0.22, 0, 0.95], r1: 0.22}
-    regions:
-      - {where: "z > 0.88", mat: top}
-      - {where: "(y < -0.1) & (x > -0.3) & (x < -0.12) & (z > 0.3) & (z < 0.9) & (np.sin(z * 30) > 0.0)", mat: lace}
-  - {name: foot, group: b, mat: upper, ellipsoid: {c: [0.12, 0, 0.22], r: [0.52, 0.22, 0.2]}}
-  - {name: toe, group: b, mat: upper, ellipsoid: {c: [0.4, 0, 0.18], r: [0.2, 0.2, 0.15]}}
-  - {name: sole, group: s, mat: sole, box: {c: [0.06, 0, 0.04], half: [0.56, 0.25, 0.06], radius: 0.03}, regions: [{where: "z > 0.07", mat: sole2}]}
-  - {name: heel, group: s, mat: sole, box: {c: [-0.36, 0, 0.1], half: [0.14, 0.24, 0.1], radius: 0.02}}
+- name: shaft-L
+  group: b
+  mat: upper
+  cone:
+    a:
+    - -0.22
+    - 0.3
+    - 0.45
+    b:
+    - -0.22
+    - 0.3
+    - 0.95
+    r1: 0.22
+  regions:
+  - where: z > 0.88
+    mat: top
+  - where: ((y-(0.3)) < -0.1) & ((x*1-(0)) > -0.3) & ((x*1-(0)) < -0.12) & (z > 0.3) & (z < 0.9) & (np.sin(z * 30) > 0.0)
+    mat: lace
+- name: foot-L
+  group: b
+  mat: upper
+  ellipsoid:
+    c:
+    - 0.12
+    - 0.3
+    - 0.22
+    r:
+    - 0.52
+    - 0.22
+    - 0.2
+- name: toe-L
+  group: b
+  mat: upper
+  ellipsoid:
+    c:
+    - 0.4
+    - 0.3
+    - 0.18
+    r:
+    - 0.2
+    - 0.2
+    - 0.15
+- name: sole-L
+  group: s
+  mat: sole
+  box:
+    c:
+    - 0.06
+    - 0.3
+    - 0.04
+    half:
+    - 0.56
+    - 0.25
+    - 0.06
+    radius: 0.03
+  regions:
+  - where: z > 0.07
+    mat: sole2
+- name: heel-L
+  group: s
+  mat: sole
+  box:
+    c:
+    - -0.36
+    - 0.3
+    - 0.1
+    half:
+    - 0.14
+    - 0.24
+    - 0.1
+    radius: 0.02
+- name: shaft-R
+  group: b
+  mat: upper
+  cone:
+    a:
+    - -0.22
+    - -0.3
+    - 0.45
+    b:
+    - -0.22
+    - -0.3
+    - 0.95
+    r1: 0.22
+  regions:
+  - where: z > 0.88
+    mat: top
+  - where: ((y-(-0.3)) < -0.1) & ((x*1-(0)) > -0.3) & ((x*1-(0)) < -0.12) & (z > 0.3) & (z < 0.9) & (np.sin(z * 30) > 0.0)
+    mat: lace
+- name: foot-R
+  group: b
+  mat: upper
+  ellipsoid:
+    c:
+    - 0.12
+    - -0.3
+    - 0.22
+    r:
+    - 0.52
+    - 0.22
+    - 0.2
+- name: toe-R
+  group: b
+  mat: upper
+  ellipsoid:
+    c:
+    - 0.4
+    - -0.3
+    - 0.18
+    r:
+    - 0.2
+    - 0.2
+    - 0.15
+- name: sole-R
+  group: s
+  mat: sole
+  box:
+    c:
+    - 0.06
+    - -0.3
+    - 0.04
+    half:
+    - 0.56
+    - 0.25
+    - 0.06
+    radius: 0.03
+  regions:
+  - where: z > 0.07
+    mat: sole2
+- name: heel-R
+  group: s
+  mat: sole
+  box:
+    c:
+    - -0.36
+    - -0.3
+    - 0.1
+    half:
+    - 0.14
+    - 0.24
+    - 0.1
+    radius: 0.02

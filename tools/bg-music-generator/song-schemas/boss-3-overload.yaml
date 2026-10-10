@@ -1,0 +1,150 @@
+# =============================================================================
+# Song model: "Overload". Boss fight #3: djent / modern progressive metal
+# (family E). Fits the zombie-scientist boss in the hospital (zapping,
+# electric, slamming doors); works as a generic heavy boss too.
+#
+# Owner request: "more distorted guitar", loosely after a modern djent
+# reference (patterns only, nothing copied). Measured from that style: a
+# ~117 BPM pulse, low C2-D2 tuning, very noisy/bright distortion (flatness
+# 0.03-0.04, ~10% of energy at 2-6 kHz), syncopated chug groupings over a
+# steady beat, silences as part of the riff, and an ambient shimmer above it.
+#
+# This track: C locrian (the Gb tritone and Db b2 over a low C2), 120 BPM.
+# `guitar_djent` (drive 35, tight lows, scooped low-mids, fizzy presence,
+# hard noise-gate release), a distorted bass doubling every chug, a quiet
+# high shimmer pad, a kick that doubles the guitar exactly, and a china.
+# Riffs are original: shifting 3+2 groupings, a stop-start riff, a half-time
+# breakdown, and one "eye of the storm" section with an atmospheric lead.
+#
+# Render:  uv run python generate.py song-schemas/boss-3-overload.yaml
+# =============================================================================
+
+title: "Overload"
+area: boss
+family: E_metal
+mood: [crushing, mechanical, electric, relentless]
+preset: boss
+key: C
+mode: locrian
+tempo: 120
+time_signature: [4, 4]
+steps_per_beat: 4
+transpose: 0
+seed: 2311
+target_length: [45, 100]
+analysis_part: lead
+
+voices:
+  bass_djent:                   # song-local: the bass gets distorted too, every chug doubled
+    base: bass_fat
+    drive: 6.0
+    post_lowpass: 2600
+
+parts:
+  gtr:     {voice: guitar_djent,      role: guitar, octave: 2, volume: 6, pan: -0.4, reverb: 0.06}
+  gtr2:    {voice: guitar_djent,      role: guitar, octave: 2, volume: 6, pan: 0.4, reverb: 0.06, humanize: {time_ms: 3}}
+  ring:    {voice: guitar_djent_ring, role: guitar, octave: 2, volume: -2, reverb: 0.3}
+  bass:    {voice: bass_djent,        role: bass,   octave: 2, volume: 2}
+  shimmer: {voice: haze_pad,          role: pad,    range: [C4, G5], volume: -8, reverb: 0.8, delay: 0.3}
+  clean:   {voice: clean_guitar,      role: arp,    octave: 3, volume: 2, pan: 0.3, reverb: 0.6, delay: 0.4}
+  lead:    {voice: guitar_lead,       role: lead,   volume: -3, pan: -0.15, reverb: 0.5, delay: 0.35}
+  drums:   {kit: djent, role: drums, volume: 10, reverb: 0.12, humanize: {vel: 0.04}}
+
+progressions:
+  low:     "C5 | C5"
+  eye:     "Cm | Ab | Fm | Db | Cm | Ab | Fm | Gb"      # Gb (tritone) pulls back into the riff
+
+phrases:
+  # riff A: syncopated clusters, the gaps move every bar
+  riff_a:  "C2:2 C2:1 r:2 C2:2 C2:1 r:2 C2:1 C2:1 Db2:3 C2:1 |
+            r:1 C2:2 C2:1 r:2 C2:2 C2:1 r:1 Gb2:2 F2:2 Eb2:2"
+  # riff B: constant chugs grouped 3+2 against the 4/4 beat (polyrhythmic feel)
+  riff_b:  "C2:3 C2:2 C2:3 C2:2 C2:3 C2:3 | C2:2 C2:3 C2:2 C2:3 C2:2 Db2:4"
+  # stop-start: two hits, silence, two hits, a slide down
+  stops:   "C2:1 C2:1 r:6 C2:1 C2:1 r:2 Db2:4 | C2:1 C2:1 r:6 C2:1 C2:1 r:2 Bb1:4"
+  # half-time breakdown: enormous, slow
+  breakdown: "C2:6 r:2 C2:2 r:2 C2:4 | Db2:4 r:2 C2:2 r:4 C2:1 C2:1 C2:2"
+  ring_hold: "^1:16"
+  ring_eye:  "^1:12 r:4"
+  shimmer:   "ch:16"
+  # the eye of the storm: a hazy clean arpeggio and a slow atmospheric lead
+  clean_arp: "^1:2 ^3:2 ^5:2 ^3:2 ^4:2 ^3:2 ^5:2 ^3:2"
+  lead_eye:  "G4:8 Ab4:8 | C5:12 Bb4:4 | Ab4:16 | Db5:8 C5:8 | Eb5:12 Db5:4 | C5:16 | Ab4:8 F4:8 | Gb4:16"
+  chug_eye:  "^1:2 r:14 | r:16"
+
+grooves:
+  intro:                # the shimmer swells, toms build
+    tom_floor:  "................ | ................ | ........x...x... | x...x...x.x.x.xx"
+    china:      "................ | ................ | ................ | x..............."
+  intro_end:
+    kick_tight: "x.x.x.x.x.x.xxxx"
+    snare_rock: "........r.r.rrRR"
+  riff_a:               # kick doubles the guitar exactly; half-time snare on 3
+    kick_tight: "x.x..x.x..xxx..x | .x.x..x.x.x.x.x."
+    snare_rock: "........X....... | ........X......."
+    ride:       "x...x...x...x... | x...x...x...x..."
+    china:      "x............... | ................"
+  riff_b:               # full-time snare against the 3+2 kicks
+    kick_tight: "x..x.x..x.x..x.. | x.x..x.x..x.x..."
+    snare_rock: "....X.......X... | ....X.......X..."
+    hat:        "x.x.x.x.x.x.x.x. | x.x.x.x.x.x.x.x."
+    china:      "x............... | ................ | ................ | ................"
+  stops:                # the band stops with the guitar: only kicks, a snare and the china
+    kick_tight: "xx......xx..x... | xx......xx..x..."
+    snare_rock: "............X... | ............X..."
+    china:      "x.......x....... | x.......x......."
+  breakdown:            # half-time, china every bar, floor toms in the gaps
+    kick_tight: "x.....x.x...x... | x.....x.....xxx."
+    snare_rock: "........X....... | ........X......."
+    china:      "x............... | x..............."
+    tom_floor:  "..............x. | ..........x....."
+  eye:                  # ride and ghost snares, kick only on 1
+    kick_tight: "x............... | x.........x....."
+    snare_rock: "........o....... | ........o.....o."
+    ride:       "x.x.x.x.x.x.x.x. | x.x.x.x.x.x.x.x."
+  fill_toms:
+    kick_tight: "x.x.x.x........."
+    tom_tribal: "........x.x.x..."
+    tom_floor:  "..............xx"
+    snare_rock: "....X.......X..."
+  fill_snare:
+    kick_tight: "xxxxxxxx........"
+    snare_rock: "....X...r.r.rrRR"
+    china:      "x..............."
+
+sections:
+  intro:                # plays once
+    bars: 4
+    chords: low
+    parts: {shimmer: shimmer, ring: ring_hold, drums: intro}
+    ramp: {ring: [-14, -2], shimmer: [-6, 4]}
+    fill: intro_end
+  riff_a:
+    bars: 8
+    chords: low
+    parts: {gtr: riff_a, gtr2: riff_a, bass: riff_a, shimmer: shimmer, drums: riff_a}
+    fill: fill_toms
+  riff_b:
+    bars: 8
+    chords: low
+    parts: {gtr: riff_b, gtr2: riff_b, bass: riff_b, shimmer: shimmer, drums: riff_b}
+    fill: fill_snare
+  stops:
+    bars: 8
+    chords: low
+    parts: {gtr: stops, gtr2: stops, bass: stops, shimmer: shimmer, drums: stops}
+  eye:
+    bars: 8
+    chords: eye
+    mode: phrygian
+    parts: {ring: ring_eye, gtr: chug_eye, gtr2: chug_eye, clean: clean_arp, shimmer: shimmer, lead: lead_eye, bass: chug_eye, drums: eye}
+    gain: {ring: 4, clean: 5, lead: 4, shimmer: 6, drums: 4}
+    fill: fill_toms
+  breakdown:
+    bars: 8
+    chords: low
+    parts: {gtr: breakdown, gtr2: breakdown, bass: breakdown, shimmer: shimmer, drums: breakdown}
+    fill: fill_snare
+
+arrangement: [intro, riff_a, riff_b, stops, eye, breakdown]
+loop_start: riff_a

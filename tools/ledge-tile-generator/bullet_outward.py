@@ -97,11 +97,11 @@ def _dump(path, data, like):
 def apply():
     keys = json.loads((Path(__file__).parent / 'ledges.keys.json').read_text())
     stamped = 0
-    for material, sheet in keys['sheets'].items():
-        path = STATIC / f'{sheet}.json'
+    for material, gids in keys['materials'].items():
+        path = STATIC / f"{gids['sheet']}.json"
         text = path.read_text()
         data = json.loads(text)
-        by_gid = {t['gid']: t for t in keys['materials'][material]}
+        by_gid = {gids['cliffGid'] + t['index']: t for t in keys['cliffPieces']}
         for tile in data['objects'][f'{material}-cliffs']['tiles'].values():
             entry = by_gid.get(tile['gid'])
             facing_ = ledge_cliff_facing(entry['cliffKeys']) if entry and entry.get('cliffKeys') else None

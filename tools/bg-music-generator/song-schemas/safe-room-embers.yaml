@@ -1,0 +1,65 @@
+# =============================================================================
+# Song model: "Embers". Safe rooms / beds where the player sleeps at night
+# (family B: Gothic piano, gentlest form: piano + pad only).
+#
+# Story beat: a locked door, a candle, a sleeping bag. You're safe for one
+# night. Still minor, still sad, but warm: slow pedal-down piano, a soft pad,
+# a simple low melody. The dorian A-major chord is the one moment of warmth.
+# No drums. Nothing sudden. It should be the track players remember.
+#
+# Render:  uv run python generate.py song-schemas/safe-room-embers.yaml
+# =============================================================================
+
+title: "Embers"
+area: safe_room
+family: B_gothic_piano
+mood: [tender, tired, safe-for-now, sad]
+preset: safe_room
+key: E
+mode: aeolian
+tempo: 66
+time_signature: [4, 4]
+steps_per_beat: 4
+transpose: 0
+seed: 2109
+target_length: [45, 90]
+analysis_part: pianoR
+reverb: {decay: 3.0}
+
+parts:
+  pad:    {voice: analog_pad,  role: pad,   range: [E2, B3], volume: -4, reverb: 0.6}
+  pianoL: {voice: piano_pedal, role: piano, octave: 2, volume: -3, pan: -0.15, reverb: 0.5, humanize: {time_ms: 8, vel: 0.06}}
+  pianoR: {voice: piano,       role: piano, volume: 1, pan: 0.15, reverb: 0.55, humanize: {time_ms: 14, vel: 0.08}}
+
+progressions:
+  candle: "Em | C | Am | B7 | Em | C | Am | Bm"
+  warmth: "Em | A | Em | A | C | G | Am | B"            # A major: dorian warmth, once
+  sleep:  "Am | Em | C | Bm"
+
+phrases:
+  hold:    "ch:16"
+  # slow broken chords, pedal down
+  lh:      "^1:4 ^3:4 ^4:4 ^5:4"
+  lh_slow: "^1:8 ^3:8"
+  # simple, low, falling melody
+  mel_a:   "r:4 B3:4 E4:8 | E4:12 D4:4 | C4:8 E4:8 | D#4:16 | B3:8 G4:8 | G4:12 E4:4 | E4:8 C4:8 | B3:16"
+  mel_b:   "G4:8 F#4:8 | E4:16 | G4:8 B4:8 | A4:12 C#4:4 | G4:8 E4:8 | D4:16 | C4:8 E4:8 | D#4:16"
+  mel_end: "r:8 C4:8 | B3:16 | r:8 E4:4 G4:4 | F#4:16"
+
+sections:
+  candle:
+    bars: 8
+    chords: candle
+    parts: {pad: hold, pianoL: lh, pianoR: mel_a}
+  warmth:
+    bars: 8
+    chords: warmth
+    mode: dorian
+    parts: {pad: hold, pianoL: lh, pianoR: mel_b}
+  sleep:
+    bars: 4
+    chords: sleep
+    parts: {pad: hold, pianoL: lh_slow, pianoR: mel_end}
+
+arrangement: [candle, warmth, sleep]
+loop_start: candle

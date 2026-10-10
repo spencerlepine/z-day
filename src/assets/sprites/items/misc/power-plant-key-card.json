@@ -1,0 +1,15 @@
+{
+  "image": "/sprites/items/misc/power-plant-key-card.png",
+  "size": {
+    "w": 24,
+    "h": 24
+  },
+  "frames": {
+    "power-plant-key-card": {
+      "x": 0,
+      "y": 0,
+      "w": 24,
+      "h": 24
+    }
+  }
+}

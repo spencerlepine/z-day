@@ -1,0 +1,94 @@
+# =============================================================================
+# Song model: "Black Vein". Mineshaft layer 2 (family C: Cave & Mine Drone).
+#
+# Forked from mineshaft-lantern-depth.yaml (layer 1). Deeper = lower, slower,
+# emptier: a whole step down (Bb), 70 BPM, the low ostinato now plays at half
+# speed, and the layer-1 music-box motif (up a step, up a third, rising) comes
+# back transposed so the layers feel like one place. Old pipes groan in the
+# distance; the last section slips into locrian (an E/Fb tritone over the Bb).
+#
+# Render:  uv run python generate.py song-schemas/mineshaft-2-black-vein.yaml
+# =============================================================================
+
+title: "Black Vein"
+area: mineshaft
+layer: 2
+family: C_cave_drone
+mood: [deeper, colder, lost, heavy]
+preset: mineshaft
+key: Bb
+mode: phrygian
+tempo: 70
+time_signature: [4, 4]
+steps_per_beat: 4
+transpose: 0
+seed: 512
+target_length: [45, 90]
+analysis_part: bells
+
+voices:
+  cave_pad:                     # layer-local fork: darker, slower pad
+    base: analog_pad
+    lowpass: 700
+    env: {a: 0.8, d: 1.2, s: 0.85, r: 2.8}
+
+parts:
+  drone:    {voice: sub_drone,  role: drone, volume: -1, reverb: 0.1}
+  pad:      {voice: cave_pad,   role: pad,   range: [Db3, Ab4], volume: 0, reverb: 0.65}
+  ostinato: {voice: synth_arp,  role: arp,   volume: 8, pan: -0.25, reverb: 0.5, delay: 0.3, sweep: {bars: 8, lo: 0.4, hi: 1.2}}
+  bells:    {voice: music_box,  role: counter, volume: 3, pan: 0.4, reverb: 0.75, delay: 0.6}
+  drums:    {kit: cave, role: drums, volume: 3, reverb: 0.6}
+
+progressions:
+  vein:  "Bbm | B | Bbm | B | Gb | Ebm | B | Bbm"       # B (= Cb) is the phrygian bII
+  pipes: "Ebm | B | Bbm | Gb | Ebm | Gb | B | B"
+  drown: "Bbm | E | Bbm | E | Ebm | B | Gb | B"         # E (= Fb) over the Bb pedal: tritone
+
+phrases:
+  pedal:    "Bb1:16 | ~:16 | ~:16 | ~:16 | ~:16 | ~:16 | ~:16 | ~:16"
+  hold2:    "ch:16 | ~:16"
+  hold:     "ch:16"
+  # layer-1 ostinato at half speed: fewer notes, more dark between them
+  osc_half: "Bb2:4 r:4 F3:4 r:4 | Bb2:4 r:4 Gb3:4 F3:4"
+  osc_drown: "Bb2:4 r:4 E3:4 r:4 | Bb2:4 r:4 Gb3:4 E3:4"
+  # the layer-1 motif shape (step up, third up), transposed and slower
+  frag_a:   "r:16 | r:8 F5:4 Gb5:4 | Bb5:8 r:8 | r:16"
+  frag_b:   "r:16 | r:16 | r:8 Db6:4 B5:4 | Bb5:16"
+  frag_drown: "r:16 | r:8 E5:8 | Bb5:16 | r:16"
+
+grooves:
+  vein:                 # drips, a far clink, nothing steady
+    drip:      "...x............ | ................ | .........x...... | ................"
+    clank:     "................ | ..........o..... | ................ | ................"
+    kick_deep: "x............... | ................ | ................ | ................"
+  pipes:                # the pipes groan: slow low clanks, a floor tom every 2 bars
+    drip:      "...x............ | ................ | .........x...... | ................"
+    clank_low: "x.........o..... | ................ | x............... | ......o...o....."
+    tom_floor: "x............... | ................ | x............... | ................"
+  drown:
+    drip:      "...x............ | .............x.. | ................ | ................"
+    clank_low: "x............... | ................ | ................ | ........o......."
+    kick_deep: "x............... | ................ | x............... | ................"
+  fill_settle:
+    kick_deep: "x..............."
+
+sections:
+  vein:
+    bars: 8
+    chords: vein
+    parts: {drone: pedal, pad: hold2, bells: frag_a, drums: vein}
+  pipes:
+    bars: 8
+    chords: pipes
+    parts: {drone: pedal, pad: hold, ostinato: osc_half, bells: frag_b, drums: pipes}
+    ramp: {ostinato: [-6, 0]}
+  drown:
+    bars: 8
+    chords: drown
+    mode: locrian
+    parts: {drone: pedal, pad: hold, ostinato: osc_drown, bells: frag_drown, drums: drown}
+    ramp: {ostinato: [0, -14], pad: [0, -2]}
+    fill: fill_settle
+
+arrangement: [vein, pipes, drown]
+loop_start: vein

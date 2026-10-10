@@ -1,0 +1,270 @@
+<!doctype html>
+<!-- TEMP: 3D view of the depth topology (world.json `depth`). Raw WebGL2, no deps. Delete when done. -->
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>z-day depth 3d (temp)</title>
+    <style>
+      html, body { margin: 0; height: 100%; overflow: hidden; background: #18161e; color: #ddd; font: 12px monospace; }
+      canvas { display: block; cursor: grab; }
+      canvas.drag { cursor: grabbing; }
+      #hud { position: fixed; top: 8px; left: 8px; background: rgba(0, 0, 0, 0.7); padding: 6px 8px; border-radius: 4px; white-space: pre; pointer-events: none; }
+      #bar { position: fixed; bottom: 8px; right: 8px; background: rgba(0, 0, 0, 0.7); padding: 6px 8px; border-radius: 4px; display: flex; gap: 10px; align-items: center; }
+    </style>
+  </head>
+  <body>
+    <canvas id="view"></canvas>
+    <div id="hud">loading…</div>
+    <div id="bar">
+      <label>height <input type="range" id="height" min="0.5" max="12" step="0.5" value="3" /> <span id="heightVal">3</span></label>
+      <label><input type="checkbox" id="stairs" checked /> stairs</label>
+      <label><input type="checkbox" id="tint" checked /> water/void tint</label>
+    </div>
+    <script type="module">
+      const T = { stair: [1, 0.85, 0.1], water: [0.25, 0.5, 0.85], void: [0.03, 0.03, 0.03] };
+      const canvas = document.getElementById('view');
+      const hud = document.getElementById('hud');
+      const ui = { height: document.getElementById('height'), heightVal: document.getElementById('heightVal'), stairs: document.getElementById('stairs'), tint: document.getElementById('tint') };
+      const gl = canvas.getContext('webgl2', { antialias: true });
+      if (!gl) throw new Error('WebGL2 not available');
+
+      const { depth } = await (await fetch('./world.json', { cache: 'no-store' })).json();
+      const { width: W, height: H, level, floor, stairs } = depth;
+
+      // Per-tile stair mask: the rim run and the run just below it.
+      const stairAt = new Uint8Array(W * H);
+      for (const s of stairs) {
+        for (let j = 0; j < s.width; j++) {
+          for (let t = 0; t < 2; t++) {
+            const x = s.dir === 's' ? s.x + j : s.dir === 'e' ? s.x + t : s.x - t;
+            const y = s.dir === 's' ? s.y + t : s.y + j;
+            if (x >= 0 && y >= 0 && x < W && y < H) stairAt[y * W + x] = 1;
+          }
+        }
+      }
+
+      // Tile colour: grayscale by level, with optional water / void / stair tints.
+      function tileColor(i, opts) {
+        if (opts.stairs && stairAt[i]) return T.stair;
+        if (opts.tint && floor[i] === 1) return T.water;
+        if (opts.tint && floor[i] === 2) return T.void;
+        const g = 0.32 + (level[i] + 2) * 0.13;
+        return [g, g, g];
+      }
+
+      // Blocky terrain: a flat top per run of same-level same-colour tiles in a row, and a vertical wall
+      // on every tile edge that drops to a lower neighbour. pos.y is the level (scaled in the shader).
+      function buildMesh(opts) {
+        const pos = [], nrm = [], col = [], idx = [];
+        const quad = (a, b, c, d, n, color) => {
+          const base = pos.length / 3;
+          for (const p of [a, b, c, d]) {
+            pos.push(...p);
+            nrm.push(...n);
+            col.push(...color);
+          }
+          idx.push(base, base + 1, base + 2, base, base + 2, base + 3);
+        };
+        for (let y = 0; y < H; y++) {
+          let x = 0;
+          while (x < W) {
+            const i = y * W + x;
+            const lv = level[i];
+            const c = tileColor(i, opts);
+            let x1 = x + 1;
+            while (x1 < W && level[y * W + x1] === lv && tileColor(y * W + x1, opts).join() === c.join()) x1++;
+            quad([x, lv, y], [x, lv, y + 1], [x1, lv, y + 1], [x1, lv, y], [0, 1, 0], c);
+            x = x1;
+          }
+        }
+        const wall = (lv, i) => {
+          const g = 0.32 + (lv + 2) * 0.13;
+          return opts.tint && floor[i] === 2 ? T.void : [g * 0.85, g * 0.85, g * 0.85];
+        };
+        for (let y = 0; y < H; y++) {
+          for (let x = 0; x < W; x++) {
+            const i = y * W + x;
+            const hi = level[i];
+            const c = wall(hi, i);
+            // neighbour lower → wall on that side, from its level up to ours
+            if (x + 1 < W && level[i + 1] < hi) { const lo = level[i + 1]; quad([x + 1, hi, y], [x + 1, hi, y + 1], [x + 1, lo, y + 1], [x + 1, lo, y], [1, 0, 0], c); }
+            if (x > 0 && level[i - 1] < hi) { const lo = level[i - 1]; quad([x, hi, y + 1], [x, hi, y], [x, lo, y], [x, lo, y + 1], [-1, 0, 0], c); }
+            if (y + 1 < H && level[i + W] < hi) { const lo = level[i + W]; quad([x + 1, hi, y + 1], [x, hi, y + 1], [x, lo, y + 1], [x + 1, lo, y + 1], [0, 0, 1], c); }
+            if (y > 0 && level[i - W] < hi) { const lo = level[i - W]; quad([x, hi, y], [x + 1, hi, y], [x + 1, lo, y], [x, lo, y], [0, 0, -1], c); }
+          }
+        }
+        return { pos: new Float32Array(pos), nrm: new Float32Array(nrm), col: new Float32Array(col), idx: new Uint32Array(idx) };
+      }
+
+      // --- GL setup ---
+      const vsSrc = `#version 300 es
+        in vec3 aPos; in vec3 aNrm; in vec3 aCol;
+        uniform mat4 uMvp; uniform float uH;
+        out vec3 vCol; out vec3 vNrm; out float vY;
+        void main() { vCol = aCol; vNrm = aNrm; vY = aPos.y; gl_Position = uMvp * vec4(aPos.x, aPos.y * uH, aPos.z, 1.0); }`;
+      const fsSrc = `#version 300 es
+        precision highp float;
+        in vec3 vCol; in vec3 vNrm; in float vY;
+        out vec4 o;
+        void main() {
+          vec3 L = normalize(vec3(-0.5, 0.9, -0.35));
+          float d = max(dot(normalize(vNrm), L), 0.0);
+          o = vec4(vCol * (0.35 + 0.7 * d), 1.0);
+        }`;
+      const sh = (type, src) => {
+        const s = gl.createShader(type);
+        gl.shaderSource(s, src);
+        gl.compileShader(s);
+        if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+        return s;
+      };
+      const prog = gl.createProgram();
+      gl.attachShader(prog, sh(gl.VERTEX_SHADER, vsSrc));
+      gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, fsSrc));
+      gl.linkProgram(prog);
+      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+      gl.useProgram(prog);
+      const U = { mvp: gl.getUniformLocation(prog, 'uMvp'), h: gl.getUniformLocation(prog, 'uH') };
+
+      const vao = gl.createVertexArray();
+      gl.bindVertexArray(vao);
+      const bufs = { pos: gl.createBuffer(), nrm: gl.createBuffer(), col: gl.createBuffer(), idx: gl.createBuffer() };
+      for (const [name, attr] of [['pos', 'aPos'], ['nrm', 'aNrm'], ['col', 'aCol']]) {
+        const loc = gl.getAttribLocation(prog, attr);
+        gl.bindBuffer(gl.ARRAY_BUFFER, bufs[name]);
+        gl.enableVertexAttribArray(loc);
+        gl.vertexAttribPointer(loc, 3, gl.FLOAT, false, 0, 0);
+      }
+      let count = 0;
+      function upload() {
+        const m = buildMesh({ stairs: ui.stairs.checked, tint: ui.tint.checked });
+        for (const k of ['pos', 'nrm', 'col']) {
+          gl.bindBuffer(gl.ARRAY_BUFFER, bufs[k]);
+          gl.bufferData(gl.ARRAY_BUFFER, m[k], gl.STATIC_DRAW);
+        }
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bufs.idx);
+        gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, m.idx, gl.STATIC_DRAW);
+        count = m.idx.length;
+        requestDraw();
+      }
+      gl.enable(gl.DEPTH_TEST);
+
+      // --- matrices (column-major) ---
+      const mul = (a, b) => {
+        const o = new Float32Array(16);
+        for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) o[c * 4 + r] = a[r] * b[c * 4] + a[4 + r] * b[c * 4 + 1] + a[8 + r] * b[c * 4 + 2] + a[12 + r] * b[c * 4 + 3];
+        return o;
+      };
+      const perspective = (fov, asp, n, f) => {
+        const t = 1 / Math.tan(fov / 2);
+        return new Float32Array([t / asp, 0, 0, 0, 0, t, 0, 0, 0, 0, (f + n) / (n - f), -1, 0, 0, (2 * f * n) / (n - f), 0]);
+      };
+      const lookAt = (e, c, up) => {
+        const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+        const norm = (v) => { const l = Math.hypot(...v); return v.map((x) => x / l); };
+        const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+        const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+        const z = norm(sub(e, c));
+        const x = norm(cross(up, z));
+        const y = cross(z, x);
+        return new Float32Array([x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, -dot(x, e), -dot(y, e), -dot(z, e), 1]);
+      };
+
+      // --- camera: orbit round a target on the ground ---
+      const home = () => ({ tx: W / 2, tz: H / 2, yaw: 0, pitch: 0.9, dist: Math.max(W, H) * 1.1 });
+      let cam = home();
+      function resize() {
+        const dpr = devicePixelRatio || 1;
+        canvas.width = innerWidth * dpr;
+        canvas.height = innerHeight * dpr;
+        canvas.style.width = innerWidth + 'px';
+        canvas.style.height = innerHeight + 'px';
+        requestDraw();
+      }
+      let pending = false;
+      function requestDraw() {
+        if (!pending) { pending = true; requestAnimationFrame(draw); }
+      }
+      function draw() {
+        pending = false;
+        gl.viewport(0, 0, canvas.width, canvas.height);
+        gl.clearColor(0.094, 0.086, 0.118, 1);
+        gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+        const eye = [cam.tx + cam.dist * Math.cos(cam.pitch) * Math.sin(cam.yaw), cam.dist * Math.sin(cam.pitch), cam.tz + cam.dist * Math.cos(cam.pitch) * Math.cos(cam.yaw)];
+        const proj = perspective(0.8, canvas.width / canvas.height, Math.max(0.5, cam.dist / 500), cam.dist * 4 + Math.max(W, H) * 2);
+        gl.uniformMatrix4fv(U.mvp, false, mul(proj, lookAt(eye, [cam.tx, 0, cam.tz], [0, 1, 0])));
+        gl.uniform1f(U.h, Number(ui.height.value));
+        gl.bindVertexArray(vao);
+        gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_INT, 0);
+        hud.textContent = [
+          `world ${W}x${H} from (${depth.x},${depth.y})   yaw ${((cam.yaw * 180) / Math.PI).toFixed(0)}°  pitch ${((cam.pitch * 180) / Math.PI).toFixed(0)}°  dist ${cam.dist.toFixed(0)}`,
+          `depth ${JSON.stringify(depth.stats)}`,
+          'left-drag: rotate   right-drag / shift-drag: pan   wheel: zoom   wasd/arrows: pan   q/e: turn   0: reset',
+        ].join('\n');
+      }
+
+      // --- input ---
+      let drag = null;
+      canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+      canvas.addEventListener('mousedown', (e) => { drag = { x: e.clientX, y: e.clientY, pan: e.button === 2 || e.shiftKey }; canvas.classList.add('drag'); });
+      addEventListener('mouseup', () => { drag = null; canvas.classList.remove('drag'); });
+      function pan(dx, dz) {
+        // screen right/forward projected onto the ground
+        const s = Math.sin(cam.yaw), c = Math.cos(cam.yaw);
+        cam.tx += dx * c + dz * s;
+        cam.tz += -dx * s + dz * c;
+      }
+      addEventListener('mousemove', (e) => {
+        if (!drag) return;
+        const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+        drag.x = e.clientX; drag.y = e.clientY;
+        if (drag.pan) {
+          const k = cam.dist / innerHeight;
+          pan(-dx * k, -dy * k);
+        } else {
+          cam.yaw -= dx * 0.005;
+          cam.pitch = Math.min(1.55, Math.max(0.05, cam.pitch + dy * 0.005));
+        }
+        requestDraw();
+      });
+      canvas.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        cam.dist = Math.min(Math.max(W, H) * 4, Math.max(5, cam.dist * Math.exp(e.deltaY * 0.0015)));
+        requestDraw();
+      }, { passive: false });
+      const held = new Set();
+      addEventListener('keydown', (e) => {
+        if (e.target.tagName === 'INPUT') return;
+        if (e.key === '0') { cam = home(); requestDraw(); return; }
+        if (!held.size) requestAnimationFrame(loop);
+        held.add(e.key);
+      });
+      addEventListener('keyup', (e) => held.delete(e.key));
+      addEventListener('blur', () => held.clear());
+      let last = 0;
+      function loop(t) {
+        if (!held.size) { last = 0; return; }
+        const dt = last ? Math.min(0.05, (t - last) / 1000) : 0;
+        last = t;
+        const step = cam.dist * 0.8 * dt;
+        for (const k of held) {
+          if (k === 'a' || k === 'ArrowLeft') pan(-step, 0);
+          if (k === 'd' || k === 'ArrowRight') pan(step, 0);
+          if (k === 'w' || k === 'ArrowUp') pan(0, -step);
+          if (k === 's' || k === 'ArrowDown') pan(0, step);
+          if (k === 'q') cam.yaw += 1.5 * dt;
+          if (k === 'e') cam.yaw -= 1.5 * dt;
+        }
+        requestDraw();
+        requestAnimationFrame(loop);
+      }
+      ui.height.oninput = () => { ui.heightVal.textContent = ui.height.value; requestDraw(); };
+      ui.stairs.onchange = upload;
+      ui.tint.onchange = upload;
+
+      addEventListener('resize', resize);
+      resize();
+      upload();
+    </script>
+  </body>
+</html>

@@ -139,6 +139,8 @@ import {
 import { menuKeyHint, HintSource } from '../MenuKeyHintHUD';
 import { showWarningPopup } from '../components/Popups';
 import { UILayer } from '../Layers';
+import { BACKPACK_ICON_LEFT_INSET_U } from '../huds/GameKeyHintHUD';
+import { safeAreaRoot } from '../SafeArea';
 import {
 	artPx,
 	BUNKER_TEXTURE,
@@ -216,10 +218,10 @@ const INVENTORY_BUTTONS: readonly {
 	icon: string;
 	matches?: (itemId: string) => boolean;
 }[] = [
-	{ label: 'Sort', icon: '/sprites/ui/16x16-icon-sort-inventory.png' },
+	{ label: 'Sort', icon: '/sprites/ui/24x24-icon-sort.png' },
 	{
 		label: 'Healing',
-		icon: '/sprites/ui/16x16-icon-filter-healing.png',
+		icon: '/sprites/ui/24x24-icon-healing.png',
 		matches: (id) =>
 			[ItemCategoryContract.BANDAGE, ItemCategoryContract.MEDICINE].includes(
 				itemContractCategoryOf(id),
@@ -227,12 +229,12 @@ const INVENTORY_BUTTONS: readonly {
 	},
 	{
 		label: 'Food',
-		icon: '/sprites/ui/16x16-icon-filter-food.png',
+		icon: '/sprites/ui/24x24-icon-food.png',
 		matches: (id) => itemContractCategoryOf(id) === ItemCategoryContract.FOOD,
 	},
 	{
 		label: 'Weapon',
-		icon: '/sprites/ui/16x16-icon-filter-weapon.png',
+		icon: '/sprites/ui/24x24-icon-weapon.png',
 		matches: (id) =>
 			[
 				ItemCategoryContract.MELEE,
@@ -243,7 +245,7 @@ const INVENTORY_BUTTONS: readonly {
 	},
 	{
 		label: 'Materials',
-		icon: '/sprites/ui/16x16-icon-filter-materials.png',
+		icon: '/sprites/ui/24x24-icon-materials.png',
 		matches: (id) =>
 			ITEM_REGISTRY[id]?.category === ItemCategory.MATERIAL ||
 			!!ITEM_REGISTRY[id]?.metadata?._material,
@@ -255,6 +257,12 @@ const SORT_BUTTON_INDEX = 0;
 
 /** A side button's side: halfway between the tab strip's small key cap and a grid cell (UI units). */
 const SIDE_BUTTON_U = (UI_SIZE.keycapSmall + SLOT_CELL_U) / 2;
+
+/** The 24x24 side-button icons, drawn at 1.25 UI units per texel. */
+const SIDE_BUTTON_ICON_U = 30;
+
+/** The 24x24 empty-armor-slot silhouettes, drawn at ~1.8 UI units per texel. */
+const ARMOR_SILHOUETTE_U = 44;
 
 /** The backpack icon on the inventory tab's chip — the same frame the key-hint corner draws. */
 const INVENTORY_TAB_ICON_FRAME = 'key-hint-backpack';
@@ -323,10 +331,10 @@ const EQUIPMENT_SLOTS = [
  */
 const GEAR_SLOT_SILHOUETTES: Record<(typeof EQUIPMENT_SLOTS)[number], string> =
 	{
-		[EquipType.HEADGEAR]: '/sprites/ui/16x16-silhouette-headgear.png',
-		[EquipType.VEST]: '/sprites/ui/16x16-silhouette-vest.png',
-		[EquipType.BOOTS]: '/sprites/ui/16x16-silhouette-boots.png',
-		[EquipType.BACKPACK]: '/sprites/ui/16x16-silhouette-backpack.png',
+		[EquipType.HEADGEAR]: '/sprites/ui/24x24-silhouette-headgear.png',
+		[EquipType.VEST]: '/sprites/ui/24x24-silhouette-vest.png',
+		[EquipType.BOOTS]: '/sprites/ui/24x24-silhouette-boots.png',
+		[EquipType.BACKPACK]: '/sprites/ui/24x24-silhouette-backpack.png',
 	};
 
 /** Capacity at or above this share of the pack reads as "nearly full" — see `capacityHtml`. */
@@ -579,6 +587,11 @@ export class InventoryOverlay {
 	 */
 	private equipPreview: HTMLDivElement;
 	private equipPreviewItemId: string | null = null;
+	/**
+	 * The highlighted item's name in the bottom-left corner, in the pickup log's text style — see
+	 * `syncHighlightName`.
+	 */
+	private highlightName: HTMLDivElement;
 	/** The "Sort inventory?" prompt. Owns the keyboard for as long as it is up — see `update`. */
 	private confirmModal = new ConfirmModal();
 	private static EQUIP_SOUND = '/sfx/items/equip-weapon.ogg';
@@ -606,6 +619,10 @@ export class InventoryOverlay {
 		const container =
 			document.getElementById('game-container') || document.body;
 		container.append(this.overlay, this.equipPreview);
+		this.highlightName = document.createElement('div');
+		this.highlightName.id = 'inv-highlight-name';
+		this.highlightName.style.display = 'none';
+		safeAreaRoot().appendChild(this.highlightName);
 	}
 
 	setOnDrop(cb: (drops: InventorySlot[]) => void) {
@@ -727,6 +744,7 @@ export class InventoryOverlay {
 		this.hideItemTooltip();
 		this.actionPopup.hide();
 		this.hideEquipPreview();
+		this.highlightName.style.display = 'none';
 		this.overlay.style.display = 'none';
 	}
 
@@ -885,38 +903,31 @@ export class InventoryOverlay {
 	}
 
 	/*
-	 * ═══ The grid cursor only lands on cells that hold something ═══
+	 * ═══ The grid cursor lands on every enabled cell, empty or not ═══
 	 *
-	 * An empty cell offers no action — confirm is swallowed and the hint strip drops its Select line
-	 * — so walking the cursor through the spare room a backpack bought was pressing arrow keys to
-	 * inspect nothing. The empty boxes are still *drawn* (that is how the player sees the room they
-	 * have), just greyed out and unreachable, which is what `inv-cell--inactive` says.
+	 * A hole left by dropping or moving an item is still a cell the player owns, and the positional
+	 * grid keeps it in place — so the cursor stops on it (confirm does nothing there, and the hint
+	 * strip drops its Select line). What it can't reach is a *void* cell: capacity the player doesn't
+	 * have, drawn past the last cell of `gridCells` and greyed out.
 	 *
-	 * The whole rule is expressed as "which flat cell indices are occupied", derived per press from
-	 * `gridCells` rather than tracked — so taking an item out of a chest or unequipping a rifle
-	 * reactivates its cell with no bookkeeping, and consuming the last of a stack retires one.
+	 * The whole rule is expressed as "which flat cell indices are drawn", derived per press from
+	 * `gridCells` rather than tracked — so a capacity change needs no bookkeeping here.
 	 *
-	 * The one deliberate exception is a grid with *nothing* in it: the cursor rests on cell 0 anyway
-	 * rather than being locked out of the region entirely, because a cursor with nowhere legal to be
-	 * is worse than one sitting on an inert cell.
+	 * A grid with *no* cells (a filter nothing matches) rests on cell 0 anyway rather than locking the
+	 * cursor out of the region entirely.
 	 */
 
-	/** The drawn grid cells that hold something, as flat cell indices in drawn order. */
-	private occupiedCellIndices(): number[] {
-		const cells = this.gridCells(gameStore.getState());
-		const indices: number[] = [];
-		cells.forEach((cell, i) => {
-			if (cell.slot) indices.push(i);
-		});
-		return indices;
+	/** The enabled grid cells, as flat cell indices in drawn order. */
+	private selectableCellIndices(): number[] {
+		return this.gridCells(gameStore.getState()).map((_, i) => i);
 	}
 
 	/**
 	 * The first row at or beyond `fromRow` in `dir`'s direction that has an occupied cell, or -1 if
 	 * there is none — which is the signal to leave the grid region entirely.
 	 */
-	private findRowWithItems(fromRow: number, dir: 1 | -1): number {
-		const occupied = this.occupiedCellIndices();
+	private findSelectableRow(fromRow: number, dir: 1 | -1): number {
+		const occupied = this.selectableCellIndices();
 		if (occupied.length === 0) return -1;
 		const lastRow = this.getTotalRows() - 1;
 		for (let row = fromRow; row >= 0 && row <= lastRow; row += dir) {
@@ -926,8 +937,8 @@ export class InventoryOverlay {
 	}
 
 	/** The occupied column in `row` closest to `col` — the column the cursor keeps across a step. */
-	private nearestOccupiedCol(row: number, col: number): number {
-		const cols = this.occupiedCellIndices()
+	private nearestSelectableCol(row: number, col: number): number {
+		const cols = this.selectableCellIndices()
 			.filter((i) => Math.floor(i / GRID_COLS) === row)
 			.map((i) => i % GRID_COLS);
 		if (cols.length === 0) return 0;
@@ -945,9 +956,9 @@ export class InventoryOverlay {
 	private enterGrid(fromRow: number, dir: 1 | -1) {
 		const col = this.regionCol();
 		this.region = CursorRegion.GRID;
-		const row = this.findRowWithItems(fromRow, dir);
+		const row = this.findSelectableRow(fromRow, dir);
 		this.cursorRow = row === -1 ? 0 : row;
-		this.cursorCol = row === -1 ? 0 : this.nearestOccupiedCol(row, col);
+		this.cursorCol = row === -1 ? 0 : this.nearestSelectableCol(row, col);
 	}
 
 	/**
@@ -955,9 +966,9 @@ export class InventoryOverlay {
 	 * its keys, so any *state* change that emptied the cell — a consume, a drop, an equip, a
 	 * capacity shrink — is corrected without every one of those paths knowing about the cursor.
 	 */
-	private snapGridCursorToOccupied() {
+	private snapGridCursorToSelectable() {
 		if (this.region !== CursorRegion.GRID) return;
-		const occupied = this.occupiedCellIndices();
+		const occupied = this.selectableCellIndices();
 		if (occupied.length === 0 || occupied.includes(this.cursorCellIndex()))
 			return;
 		const current = this.cursorCellIndex();
@@ -1344,8 +1355,8 @@ export class InventoryOverlay {
 	 */
 	private updateGrid() {
 		// Before the keys are read: whatever emptied the cell under the cursor last frame doesn't have
-		// to know the cursor exists. See snapGridCursorToOccupied.
-		this.snapGridCursorToOccupied();
+		// to know the cursor exists. See snapGridCursorToSelectable.
+		this.snapGridCursorToSelectable();
 		const prevRegion = this.region;
 		const prevCol = this.regionCol();
 		const prevRow = this.cursorRow;
@@ -1456,11 +1467,11 @@ export class InventoryOverlay {
 			switch (this.region) {
 				case CursorRegion.GRID: {
 					// Rows with nothing in them are skipped rather than stepped through, and running out of
-					// occupied rows is what carries the cursor out of the grid — see findRowWithItems.
-					const row = this.findRowWithItems(this.cursorRow - 1, -1);
+					// occupied rows is what carries the cursor out of the grid — see findSelectableRow.
+					const row = this.findSelectableRow(this.cursorRow - 1, -1);
 					if (row === -1) this.enterRegion(CursorRegion.SLOT_BAR);
 					else {
-						this.cursorCol = this.nearestOccupiedCol(row, this.cursorCol);
+						this.cursorCol = this.nearestSelectableCol(row, this.cursorCol);
 						this.cursorRow = row;
 					}
 					return;
@@ -1479,10 +1490,10 @@ export class InventoryOverlay {
 		}
 		switch (this.region) {
 			case CursorRegion.GRID: {
-				const row = this.findRowWithItems(this.cursorRow + 1, 1);
+				const row = this.findSelectableRow(this.cursorRow + 1, 1);
 				if (row === -1) this.enterRegion(CursorRegion.SLOT_BAR);
 				else {
-					this.cursorCol = this.nearestOccupiedCol(row, this.cursorCol);
+					this.cursorCol = this.nearestSelectableCol(row, this.cursorCol);
 					this.cursorRow = row;
 				}
 				return;
@@ -1510,7 +1521,7 @@ export class InventoryOverlay {
 	 * armor column on the right, or the sort button on the left.
 	 */
 	private stepGridCellInRow(dir: 1 | -1): boolean {
-		const cols = this.occupiedCellIndices()
+		const cols = this.selectableCellIndices()
 			.filter((i) => Math.floor(i / GRID_COLS) === this.cursorRow)
 			.map((i) => i % GRID_COLS);
 		const next =
@@ -1545,12 +1556,12 @@ export class InventoryOverlay {
 			this.scrollOffset + this.buttonCursor,
 			this.getTotalRows() - 1,
 		);
-		let row = this.findRowWithItems(fromRow, 1);
-		if (row === -1) row = this.findRowWithItems(fromRow, -1);
+		let row = this.findSelectableRow(fromRow, 1);
+		if (row === -1) row = this.findSelectableRow(fromRow, -1);
 		if (row === -1) return;
 		this.region = CursorRegion.GRID;
 		this.cursorRow = row;
-		this.cursorCol = this.nearestOccupiedCol(row, 0);
+		this.cursorCol = this.nearestSelectableCol(row, 0);
 	}
 
 	/**
@@ -1633,12 +1644,12 @@ export class InventoryOverlay {
 	 */
 	private leaveArmorToGrid() {
 		const fromRow = this.scrollOffset + this.armorCursor;
-		let row = this.findRowWithItems(fromRow, -1);
-		if (row === -1) row = this.findRowWithItems(fromRow, 1);
+		let row = this.findSelectableRow(fromRow, -1);
+		if (row === -1) row = this.findSelectableRow(fromRow, 1);
 		this.region = CursorRegion.GRID;
 		this.cursorRow = row === -1 ? 0 : row;
 		this.cursorCol =
-			row === -1 ? 0 : this.nearestOccupiedCol(row, GRID_COLS - 1);
+			row === -1 ? 0 : this.nearestSelectableCol(row, GRID_COLS - 1);
 	}
 
 	/**
@@ -1673,6 +1684,7 @@ export class InventoryOverlay {
 				this.input.clearJustPressed();
 				this.render();
 			},
+			true,
 		);
 	}
 
@@ -1913,6 +1925,7 @@ export class InventoryOverlay {
 	private render() {
 		this.syncGlobalKeyHint();
 		this.slotBarHud?.setMenuState(this.weaponMenuState());
+		this.syncHighlightName();
 		switch (this.tab) {
 			case InventoryTab.JOURNAL:
 				this.renderJournalTab();
@@ -2042,7 +2055,7 @@ export class InventoryOverlay {
 		const header = `
       <div class="ui-panel-content inv-dex-header-row">
         <span class="inv-dex-stat-label">Days alive:</span>
-        <span class="inv-tally">${tallyMarksHtml(daysAlive ?? 0)}</span>
+        <span class="inv-tally">${tallyMarksHtml((daysAlive ?? 0) + 1)}</span>
       </div>
       <div class="ui-panel-content inv-dex-header-row">
         <span class="inv-dex-stat-label">Kills:</span>
@@ -2201,8 +2214,7 @@ export class InventoryOverlay {
 				html += itemCellHtml(cells[idx].slot, {
 					cursor: isCursor,
 					dimmed: !isCursor && this.mode !== InventoryMode.DEFAULT,
-					// Free room the cursor deliberately can't reach — still drawn, so the player can see the
-					// space they have. See the block above `occupiedCellIndices`.
+					// A hole stays flat under the cursor, which only lights its border. See the block above `selectableCellIndices`.
 					className: cells[idx].slot
 						? ring
 							? HOLDING_CELL_CLASS
@@ -2280,7 +2292,7 @@ export class InventoryOverlay {
 				this.slotRow === SlotRow.ARMOR &&
 				i === this.armorCursor;
 			const marks = isDestination ? cornerMarksHtml() : '';
-			html += `<div class="${this.slotEntryClass(CursorRegion.ARMOR, i, 'gear-slot')}">${inner}${this.slotHoldRing(CursorRegion.ARMOR, i)}${marks}${consumeGhostHtml(`armor:${i}`)}</div>`;
+			html += `<div class="${this.slotEntryClass(CursorRegion.ARMOR, i, 'gear-slot slot-cell--hollow')}">${inner}${this.slotHoldRing(CursorRegion.ARMOR, i)}${marks}${consumeGhostHtml(`armor:${i}`)}</div>`;
 		});
 		return html + '</div>';
 	}
@@ -2443,6 +2455,30 @@ export class InventoryOverlay {
 		}
 	}
 
+	/**
+	 * Names the highlighted item in the bottom-left corner while the cursor just walks, so the title
+	 * is readable without opening the full tooltip. The backpack key hint is gone under the menu, so
+	 * the line sits flush on the safe area's bottom edge rather than above it as the pickup log does.
+	 */
+	private syncHighlightName() {
+		const itemId =
+			this.tab === InventoryTab.INVENTORY && this.mode === InventoryMode.DEFAULT
+				? this.highlightedItemId(gameStore.getState())
+				: null;
+		const def = itemId ? ITEM_REGISTRY[itemId] : undefined;
+		if (!itemId || !def) {
+			this.highlightName.style.display = 'none';
+			return;
+		}
+		const rarity = def.metadata?._rarity;
+		this.highlightName.className =
+			rarity && rarity !== Rarity.COMMON
+				? `pickup-log__line pickup-log__line--${rarity}`
+				: 'pickup-log__line';
+		this.highlightName.textContent = def.name ?? itemId;
+		this.highlightName.style.display = 'block';
+	}
+
 	private hideItemTooltip() {
 		this.itemTooltip.hide();
 	}
@@ -2538,6 +2574,13 @@ export class InventoryOverlay {
 	private injectStyles() {
 		const style = document.createElement('style');
 		style.textContent = `
+      #inv-highlight-name {
+        position: absolute;
+        left: ${uiPx(BACKPACK_ICON_LEFT_INSET_U)};
+        bottom: 0;
+        z-index: ${UILayer.MENU_TOOLTIP};
+        pointer-events: none;
+      }
       .inv-equip-preview {
         position: fixed;
         z-index: ${UILayer.MENU_TOOLTIP};
@@ -2660,6 +2703,14 @@ ${bunkerBevelCss('.inv-frame', {
         --bv-face: var(--ui-panel-dark);
         --bv-face-shade: var(--ui-panel-dark-shade);
       }
+      .inv-side-button .slot-cell__silhouette {
+        width: ${uiPx(SIDE_BUTTON_ICON_U)};
+        height: ${uiPx(SIDE_BUTTON_ICON_U)};
+      }
+      .inv-armor-row .slot-cell__silhouette {
+        width: ${uiPx(ARMOR_SILHOUETTE_U)};
+        height: ${uiPx(ARMOR_SILHOUETTE_U)};
+      }
       .inv-side-button--on .slot-cell__silhouette {
         transform: translateY(${artPx(1)});
       }
@@ -2696,14 +2747,20 @@ ${bunkerBevelCss('.inv-frame', {
         gap: ${uiPx(SECTION_GAP_U)};
       }
       /*
-       * Free room the cursor can't reach: still a visible box, but flat — no lit bevel, the recess's
-       * own shade — so it reads as "space you have" rather than "something you can act on".
+       * A hole in the grid: still a visible box, but flat — no lit bevel, the recess's own shade —
+       * so it reads as "space you have" rather than "something you can act on". The cursor lights
+       * only its border; the fill stays flat.
        */
       .slot-cell.inv-cell--inactive {
         --bv-frame-top: var(--ui-inset-shade);
         --bv-frame: var(--ui-inset-shade);
         --bv-frame-shade: var(--ui-inset-shade);
         --bv-face: var(--ui-inventory-recess);
+      }
+      .slot-cell.inv-cell--inactive.slot-cell--lit {
+        --bv-frame-top: var(--ui-corner-mark);
+        --bv-frame: var(--ui-corner-mark);
+        --bv-frame-shade: var(--ui-text-dim);
       }
       /*
        * How full the pack is: a small plate pinned *across* the grid frame's bottom-right corner — a

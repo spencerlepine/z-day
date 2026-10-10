@@ -25,6 +25,9 @@ ramps:
   bear_coat:      [[70, 46, 30],   [100, 68, 42],   [132, 96, 62]]     # brown bear: a deep warm brown, darker and redder than the deer
   bear_dark:      [[40, 29, 23],   [58, 42, 31],    [80, 59, 43]]      # legs, ears, paws: a step under the coat so limbs part from the body
   bear_muzzle:    [[106, 80, 54],  [140, 108, 74],  [168, 136, 96]]    # pale muzzle and hump tips
+  polar_coat:     [[150, 150, 146],[198, 196, 188], [232, 230, 220]]   # white bear: dirty off-white, shadow stays cool grey so the form reads
+  polar_dark:     [[112, 112, 110],[152, 150, 144], [186, 184, 174]]   # legs, ears, paws: a step under the coat
+  polar_muzzle:   [[158, 148, 128],[190, 178, 154], [216, 204, 178]]   # yellowed muzzle and hump tips
 
   # --- skin
   skin_light:     [[150, 104, 82], [190, 140, 110], [214, 170, 138]]

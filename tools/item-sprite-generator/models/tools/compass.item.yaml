@@ -1,25 +1,24 @@
 name: compass
+category: tools
 render: {inner_lines: selout, depth_jump: 0.1, ao: {strength: 0.5, threshold: 0.35}}
 materials:
-  case: {ramp: brass}
-  rim: {ramp: brass, bands: [0.3, 0.55, 0.8], priority: 2}
+  case: {ramp: steel}
+  rim: {ramp: steel, bands: [0.4, 0.6, 0.8, 0.9], priority: 2}
   dial: {ramp: polymer, priority: 3}
   needle: {ramp: signal_red, priority: 4}
   pin: {ramp: steel, priority: 5}
 groups:
   c: {k: 0.0}
-  ring: {k: 0.02, join: 0.0}
-tilt: [0, -40]
+tilt: [0, -52]
+lift: 0.5
 parts:
   - name: body
     group: c
     mat: case
-    cone: {a: [0, 0, -0.3], b: [0, 0, 0.3], r1: 0.46}
+    box: {c: [0, 0, 0.12], half: [0.4, 0.4, 0.12], radius: 0.08}
     regions:
-      - {where: "(z > 0.2) & (x**2 + y**2 > 0.15)", mat: rim}
-      - {where: "(z > 0.2) & (x**2 + y**2 < 0.15)", mat: dial}
-      - {where: "(z > 0.2) & (abs(x) / 0.13 + abs(y) / 0.36 < 1)", mat: needle}
-      - {where: "(z > 0.2) & (x**2 + y**2 < 0.004)", mat: pin}
-  - {name: cut-top, group: c, mat: case, op: subtract, box: {c: [0, 0, 0.6], half: [0.7, 0.7, 0.3]}}
-  - {name: loop, group: ring, mat: case, ellipsoid: {c: [0, 0.56, 0.1], r: [0.14, 0.14, 0.07]}}
-  - {name: loop-hole, group: ring, mat: case, op: subtract, ellipsoid: {c: [0, 0.56, 0.1], r: [0.07, 0.07, 0.2]}}
+      - {where: "(z > 0.18) & (x**2 + y**2 < 0.13)", mat: rim}
+      - {where: "(z > 0.18) & (x**2 + y**2 < 0.09)", mat: dial}
+      - {where: "(z > 0.18) & (abs(x) / 0.13 + abs(y) / 0.3 < 1)", mat: needle}
+      - {where: "(z > 0.18) & (x**2 + y**2 < 0.004)", mat: pin}
+  - {name: ring, group: c, mat: case, box: {c: [0, 0.46, 0.06], half: [0.1, 0.07, 0.05], radius: 0.04}}

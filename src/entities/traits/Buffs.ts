@@ -213,6 +213,14 @@ export interface BuffApplication {
 	durationSeconds: number;
 }
 
+/** The buffs an item's `_buff` metadata declares — one application or a list, always as a list. */
+export function buffsOf(
+	buff: BuffApplication | readonly BuffApplication[] | undefined,
+): readonly BuffApplication[] {
+	if (!buff) return [];
+	return 'type' in buff ? [buff] : buff;
+}
+
 /**
  * One active buff, and the shape that is persisted for the player.
  *

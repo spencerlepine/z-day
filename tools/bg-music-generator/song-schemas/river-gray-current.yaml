@@ -1,0 +1,92 @@
+# =============================================================================
+# Song model: "Gray Current". The river (family A: Dread Synth, colors D haze
+# pad and the Twilight-film piano).
+#
+# Story beat: a wide, cold river under low cloud; a broken bridge you might
+# need to repair. Beautiful and lonely. 6/8 so it flows: a rolling synth
+# arpeggio like water over stones, a sad low piano melody, a hazy clean
+# guitar. One section turns dorian (the D major chord): grim resolve, not
+# hope. Drums stay soft.
+#
+# Render:  uv run python generate.py song-schemas/river-gray-current.yaml
+# =============================================================================
+
+title: "Gray Current"
+area: river
+family: A_dread_synth
+mood: [lonely, flowing, melancholy, cold]
+preset: river
+key: A
+mode: aeolian
+tempo: 96                       # quarter-note BPM; in 6/8 that is a gentle 2-beat roll
+time_signature: [6, 8]          # 12 steps per bar (16th grid)
+steps_per_beat: 4
+transpose: 0
+seed: 1402
+target_length: [45, 90]
+analysis_part: piano
+
+parts:
+  arp:    {voice: synth_arp,    role: arp,   octave: 3, volume: 9, pan: -0.3, reverb: 0.45, delay: 0.25, sweep: {bars: 12, lo: 0.5, hi: 1.5}, humanize: {vel: 0.06}}
+  haze:   {voice: haze_pad,     role: pad,   range: [A2, E4], volume: -5, reverb: 0.65}
+  bass:   {voice: tri_bass,     role: bass,  octave: 2, volume: -2, reverb: 0.15}
+  piano:  {voice: piano,        role: piano, volume: 2, pan: 0.15, reverb: 0.55, delay: 0.12, humanize: {time_ms: 10, vel: 0.08}}
+  clean:  {voice: clean_guitar, role: arp,   octave: 3, volume: 4, pan: 0.35, reverb: 0.55, delay: 0.3}
+  drums:  {kit: river, role: drums, volume: -1, reverb: 0.4}
+
+progressions:
+  flow:   "Am | Am | F | F | Dm | Dm | Em | Em"
+  piano:  "Am | F | Dm | Am | F | Dm | Em | Em"
+  resolve: "Am | D | Am | D | F | Em | Dm | Em"      # dorian D major: grim resolve, not hope
+  back:   "Am | F | Dm | Em"
+
+phrases:
+  # rolling 6/8 arpeggio: six 8ths up and back like water over stones
+  roll:    "^1:2 ^3:2 ^4:2 ^5:2 ^4:2 ^3:2"
+  roll_lo: "^1:2 ^3:2 ^4:2 ^3:2 ^1:2 ^3:2"
+  hold:    "ch:12"
+  bass6:   "^1:6 ^3:6"
+  bass_dot: "^1:12"
+  # low, sad piano (no high notes)
+  mel:     "E4:6 C4:6 | A3:12 | F4:6 A4:4 D4:2 | C4:12 | C4:6 A3:6 | F3:12 | G3:6 B3:6 | E4:12"
+  mel_res: "A3:6 C4:6 | F#4:12 | E4:6 C4:6 | D4:12 | C4:6 A3:6 | B3:12 | A3:6 F3:4 D4:2 | E4:12"
+  clean_roll: "^1:4 ^3:4 ^4:4"
+
+grooves:
+  still:                # almost nothing: a soft thud every 2 bars
+    kick_deep: "x........... | ............"
+  current:              # brushed: ride on the 6/8 pulse, rim on 4, kick on 1
+    kick_deep: "x........... | x.....x....."
+    ride:      "x.....x..... | x.....x....."
+    rim:       "......o..... | ......o....."
+  fill_settle:
+    kick_deep: "x..........."
+
+sections:
+  flow:
+    bars: 8
+    chords: flow
+    parts: {arp: roll_lo, haze: hold, bass: bass_dot, drums: still}
+  piano:
+    bars: 8
+    chords: piano
+    parts: {arp: roll, haze: hold, bass: bass6, piano: mel, drums: still}
+    gain: {arp: -4}
+  current:
+    bars: 8
+    chords: piano
+    parts: {arp: roll, haze: hold, bass: bass6, clean: clean_roll, drums: current}
+  resolve:
+    bars: 8
+    chords: resolve
+    mode: dorian
+    parts: {arp: roll, haze: hold, bass: bass6, piano: mel_res, clean: clean_roll, drums: current}
+    gain: {clean: -4}
+  back:
+    bars: 4
+    chords: back
+    parts: {arp: roll_lo, haze: hold, bass: bass_dot, drums: still}
+    fill: fill_settle
+
+arrangement: [flow, piano, current, resolve, back]
+loop_start: flow

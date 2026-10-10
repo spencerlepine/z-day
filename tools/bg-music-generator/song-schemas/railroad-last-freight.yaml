@@ -1,0 +1,93 @@
+# =============================================================================
+# Song model: "Last Freight". The railroad (family D: Grunge, color E: a
+# restrained chug).
+#
+# Story beat: wrecked trains, stationary freight cars, tracks running toward
+# the town. Walking the rails. The one area with forward motion: a train-
+# rhythm shuffle (16th hats with accents, slight swing), a low fuzz wall in
+# E power chords, a restrained palm-muted chug that rolls like wheels, and a
+# low slide-guitar lead. Grim, steady, moving on.
+#
+# Render:  uv run python generate.py song-schemas/railroad-last-freight.yaml
+# =============================================================================
+
+title: "Last Freight"
+area: railroad
+family: D_grunge_haze
+mood: [weary, driving, gritty, determined]
+preset: railroad
+key: E
+mode: minor_pentatonic
+tempo: 108
+time_signature: [4, 4]
+steps_per_beat: 4
+transpose: 0
+seed: 1705
+swing: 0.1
+target_length: [45, 90]
+analysis_part: slide
+
+parts:
+  fuzz:   {voice: grunge_fuzz,  role: guitar, range: [E2, B3], volume: -6, reverb: 0.4}
+  chug:   {voice: guitar_chug,  role: guitar, octave: 2, volume: -4, pan: -0.3, reverb: 0.15}
+  bass:   {voice: metal_bass,   role: bass,   octave: 1, volume: 0}
+  slide:  {voice: guitar_lead,  role: lead,   volume: -6, pan: 0.2, reverb: 0.45, delay: 0.2}
+  haze:   {voice: haze_pad,     role: pad,    range: [E3, B4], volume: -6, reverb: 0.6}
+  drums:  {kit: train, role: drums, volume: 2, reverb: 0.3, humanize: {time_ms: 4, vel: 0.08}}
+
+progressions:
+  rails:  "E5 | E5 | G5 | A5 | E5 | E5 | C5 | B5"
+  bridge: "C5 | C5 | G5 | G5 | A5 | A5 | B5 | B5"
+
+phrases:
+  hold:    "ch:16"
+  wall:    "ch:14 ch:2"
+  # wheels on the joints: palm-muted, then space
+  wheels:  "^1:2 ^1:1 ^1:1 ^1:2 ^1:1 ^1:1 r:8"
+  wheels_full: "^1:2 ^1:1 ^1:1 ^1:2 ^1:1 ^1:1 ^1:2 ^1:1 ^1:1 ^1:2 ^1:1 ^1:1"
+  bass_walk: "^1:4 ^1:2 ^2:2 ^1:4 ^1:2 ^2:2"
+  # low slide lead: long notes, glides for the slide
+  slide_a: "B3:8 D4:8 | E4:16 | D4:8 B3:4 A3:4 | B3:16 | G4:12 E4:4 | D4:16 | E4:8 D4:4 B3:4 | B3:16"
+  slide_b: "r:16 | E4:12 G4:4 | D4:16 | r:8 E4:4 D4:4 | A3:16 | B3:8 D4:8 | E4:8 D4:8 | B3:16"
+
+grooves:
+  train:                # the train beat: 16th hats with accents, snare ghosts, backbeat on 2 & 4
+    kick:       "x.......x.x..... | x.......x......."
+    snare_rock: "o.o.X.o.o.o.X.o. | o.o.X.o.o.o.X.oo"
+    hat:        "xoxoxoxoxoxoxoxo | xoxoxoxoxoxoxoxo"
+  rolling:              # bridge: ride replaces the hats, crash every 4 bars
+    kick:       "x.....x.x....... | x.....x.x...x..."
+    snare_rock: "....X.......X... | ....X.......X..."
+    ride:       "x.x.x.x.x.x.x.x. | x.x.x.x.x.x.x.x."
+    crash:      "x............... | ................ | ................ | ................"
+  fill_snare:
+    kick:       "x.......x......."
+    snare_rock: "o.o.X.o.r.r.rrRR"
+  fill_settle:
+    kick:       "x.......x......."
+    snare_rock: "o.o.X.o.o.o.X..."
+    hat:        "xoxoxoxoxoxoxoxo"
+
+sections:
+  rails:
+    bars: 8
+    chords: rails
+    parts: {haze: hold, chug: wheels, bass: bass_walk, drums: train}
+  rails_lead:
+    bars: 8
+    chords: rails
+    parts: {fuzz: wall, chug: wheels, bass: bass_walk, slide: slide_a, drums: train}
+    fill: fill_snare
+  bridge:
+    bars: 8
+    chords: bridge
+    parts: {fuzz: wall, chug: wheels_full, bass: bass_walk, slide: slide_b, drums: rolling}
+    gain: {chug: -5}
+  rails2:
+    bars: 8
+    chords: rails
+    parts: {haze: hold, chug: wheels, bass: bass_walk, drums: train}
+    fill: fill_settle
+
+arrangement: [rails, rails_lead, bridge, rails2]
+loop_start: rails

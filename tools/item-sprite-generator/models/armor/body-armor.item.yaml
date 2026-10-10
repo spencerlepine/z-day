@@ -1,9 +1,9 @@
 name: body-armor
 render: {inner_lines: selout, depth_jump: 0.1, ao: {strength: 0.6, threshold: 0.35}}
 materials:
-  vest: {ramp: gunmetal}
-  plate: {ramp: steel, priority: 2}
-  strap: {ramp: khaki, priority: 2}
+  vest: {ramp: polymer}
+  line: {ramp: gunmetal, bands: [0.4, 0.6, 0.8, 0.92], priority: 2}
+  strap: {ramp: gunmetal, priority: 3}
   mark: {ramp: label_orange, priority: 3}
 groups:
   v: {k: 0.04}
@@ -14,10 +14,14 @@ parts:
     mat: vest
     box: {c: [0, 0, 0.5], half: [0.34, 0.15, 0.46], radius: 0.07}
     regions:
-      - {where: "(y < -0.08) & (abs(x) < 0.24) & (z > 0.3) & (z < 0.84)", mat: plate}
-      - {where: "(y < -0.08) & (abs(x) < 0.24) & (z > 0.56) & (z < 0.66)", mat: mark}
-      - {where: "(y < -0.08) & (abs(x) < 0.03) & (z < 0.3)", mat: strap}
+      - {where: "(y < -0.08) & (abs(x) < 0.27) & (z > 0.78) & (z < 0.83)", mat: line}
+      - {where: "(y < -0.08) & (abs(x) < 0.27) & (z > 0.62) & (z < 0.67)", mat: line}
+      - {where: "(y < -0.08) & (abs(x) < 0.27) & (z > 0.46) & (z < 0.51)", mat: line}
+      - {where: "(y < -0.08) & (abs(x) < 0.04) & (z > 0.4)", mat: line}
+      - {where: "(y < -0.08) & (abs(x) < 0.06) & (z > 0.69) & (z < 0.74)", mat: mark}
   - {name: neck, group: v, mat: vest, op: subtract, ellipsoid: {c: [0, -0.05, 1.0], r: [0.14, 0.2, 0.14]}}
-  - {name: shoulder-l, group: s, mat: strap, box: {c: [-0.25, 0, 0.98], half: [0.09, 0.14, 0.04], radius: 0.015}}
-  - {name: shoulder-r, group: s, mat: strap, box: {c: [0.25, 0, 0.98], half: [0.09, 0.14, 0.04], radius: 0.015}}
-  - {name: cummer, group: s, mat: strap, box: {c: [0, -0.02, 0.18], half: [0.38, 0.17, 0.07], radius: 0.02}}
+  - {name: waist-l, group: v, mat: vest, op: subtract, ellipsoid: {c: [-0.37, 0, 0.3], r: [0.13, 0.3, 0.2]}}
+  - {name: waist-r, group: v, mat: vest, op: subtract, ellipsoid: {c: [0.37, 0, 0.3], r: [0.13, 0.3, 0.2]}}
+  - {name: shoulder-l, group: s, mat: strap, box: {c: [-0.25, -0.03, 0.98], half: [0.06, 0.19, 0.05], radius: 0.015}}
+  - {name: shoulder-r, group: s, mat: strap, box: {c: [0.25, -0.03, 0.98], half: [0.06, 0.19, 0.05], radius: 0.015}}
+  - {name: belt, group: s, mat: strap, box: {c: [0, -0.02, 0.14], half: [0.28, 0.16, 0.035], radius: 0.015}}

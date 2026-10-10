@@ -41,7 +41,10 @@ import { WorldEffectSystem } from './systems/gameplay/WorldEffectSystem';
 import { ItemSystem } from './systems/gameplay/ItemSystem';
 import { InteractableSystem } from './systems/gameplay/InteractableSystem';
 import { PlacingSystem } from './systems/gameplay/PlacingSystem';
-import { TransitionSystem } from './systems/world/TransitionSystem';
+import {
+	TRANSITION_TO_FADE_IN_MS,
+	TransitionSystem,
+} from './systems/world/TransitionSystem';
 import { ThrowableSystem } from './systems/gameplay/ThrowableSystem';
 import { BloodSystem } from './systems/feedback/BloodSystem';
 import { DeathAnimationSystem } from './systems/feedback/DeathAnimationSystem';
@@ -776,6 +779,7 @@ async function bootGame() {
 	// A room left (or a page reloaded) under ROOM_MOB_SNAPSHOT_TTL ago comes back as it was — see
 	// RoomMobSnapshots. Restored at all three population sites; a null snapshot rolls fresh.
 	const roomMobs = new RoomMobSnapshots(
+		mapSystem,
 		enemySystem,
 		dogSystem,
 		rodentSystem,
@@ -1395,7 +1399,13 @@ async function bootGame() {
 				// A direction held through the door would walk them straight back into the one they came out of.
 				input.suppressHeld();
 				const savedMobs = roomMobs.restoreFor(newChunk.id);
-				enemySystem.spawnForChunk(newChunk, savedMobs);
+				enemySystem.spawnForChunk(
+					newChunk,
+					savedMobs,
+					newChunk.indoor === true && roomMobs.isPrewarmed(newChunk.id),
+				);
+				// As if the room had started spawning when the player hit the door, not at black.
+				enemySystem.advanceEmergence(TRANSITION_TO_FADE_IN_MS / 1000);
 				dogSystem.spawnForChunk(newChunk, savedMobs);
 				rodentSystem.spawnForChunk(newChunk, savedMobs);
 				crowSystem.spawnForChunk(newChunk, savedMobs);

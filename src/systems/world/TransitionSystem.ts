@@ -44,6 +44,9 @@ const SETTLE_TICKS = 2;
 /** Extra milliseconds held fully black after the map loads, so the new room's mobs can spawn. */
 const SPAWN_HOLD_MS = 150;
 
+/** Milliseconds from a transition's start to its fade-in: the fade-out plus the black hold. */
+export const TRANSITION_TO_FADE_IN_MS = FADE_MS + SPAWN_HOLD_MS;
+
 /** Whole ticks in `ms` milliseconds of game time. */
 const ticksFor = (ms: number) => Math.round(ms / 1000 / SIM_DT);
 

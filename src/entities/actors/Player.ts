@@ -46,8 +46,6 @@ class PlayerEntity extends CombatEntity {
 		this.buffs = playerBuffs;
 		// Same reasoning for the afflictions — see playerDebuffs.
 		this.debuffs = playerDebuffs;
-		// TODO-HUMAN: add sprite sheet — the player currently dies as a zombie. Point this at a
-		// player death folder once the art exists; the wiring needs no change.
 		this.deathAnimations = PLAYER_DEATH_ANIMATIONS;
 	}
 

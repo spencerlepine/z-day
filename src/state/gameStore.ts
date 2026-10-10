@@ -266,10 +266,12 @@ function isSlotBarItem(itemId: string): boolean {
  * that pack from the defaults would need this trimmed to 10.
  */
 const DEV_INITIAL_INVENTORY: InventorySlot[] = [
-	...Object.keys(ITEM_REGISTRY).map((id) => ({
-		itemId: id,
-		quantity: ITEM_REGISTRY[id].maxStack,
-	})),
+	...Object.keys(ITEM_REGISTRY)
+		.filter((id) => !ITEM_REGISTRY[id].metadata?._projectileOnly)
+		.map((id) => ({
+			itemId: id,
+			quantity: ITEM_REGISTRY[id].maxStack,
+		})),
 	// DEV TESTING: a deliberate second .556 stack, to eyeball that spending from one stack
 	// leaves the other untouched and doesn't slide it into the emptied cell.
 	{ itemId: ItemId.AMMO_556, quantity: 30 },
@@ -351,14 +353,14 @@ const OVERWORLD_SPAWNS: ReadonlyArray<
 	['007_overworld', 49, 42],
 	['008_overworld', 56, 49],
 	['009_overworld', 65, 58],
-	['010_overworld', 49, 48],
+	['010_overworld', 48, 44],
 	['011_overworld', 50, 43],
 	['012_overworld', 55, 48],
 	['013_overworld', 58, 51],
 	['014_overworld', 69, 62],
-	['015_overworld', 65, 58],
-	['016_overworld', 67, 70],
-	['017_overworld', 61, 61],
+	['015_overworld', 65, 52],
+	['016_overworld', 67, 73],
+	['017_overworld', 65, 58],
 ];
 
 /**
@@ -754,7 +756,7 @@ export const gameStore = createStore<GameState>()(
 
 				addToInventory: (itemId, quantity = 1) => {
 					const def = ITEM_REGISTRY[itemId];
-					if (!def) return false;
+					if (!def || def.metadata?._projectileOnly) return false;
 
 					const state = get();
 					const inv = [...state.inventory];

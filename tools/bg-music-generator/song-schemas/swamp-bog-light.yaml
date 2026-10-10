@@ -1,0 +1,90 @@
+# =============================================================================
+# Song model: "Bog Light". The swamp (family C: Cave & Drone, color A: a
+# swung synth pulse).
+#
+# Story beat: black water, roots like fingers, fog. A pale light floats over
+# the bog and you follow it anyway. Lopsided swing (wading through mud), a
+# sludgy low pulse, wooden knocks instead of a kit, and a wobbly theremin
+# "will-o'-wisp" that leads you deeper. E phrygian: the F chord is the bog.
+#
+# Render:  uv run python generate.py song-schemas/swamp-bog-light.yaml
+# =============================================================================
+
+title: "Bog Light"
+area: swamp
+family: C_cave_drone
+mood: [murky, lured, uneasy, damp]
+preset: swamp
+key: E
+mode: phrygian
+tempo: 78
+time_signature: [4, 4]
+steps_per_beat: 4
+transpose: 0
+seed: 1301
+swing: 0.18
+target_length: [45, 90]
+analysis_part: wisp
+
+parts:
+  drone:  {voice: sub_drone,        role: drone, volume: -3, reverb: 0.1}
+  pad:    {voice: analog_pad,       role: pad,   range: [E2, B3], volume: -2, reverb: 0.6}
+  pulse:  {voice: synth_pulse_bass, role: bass,  octave: 2, volume: -3, reverb: 0.2, sweep: {bars: 4, lo: 0.5, hi: 1.6}}
+  wisp:   {voice: theremin,         role: lead,  volume: -5, pan: 0.25, reverb: 0.65, delay: 0.35}
+  bells:  {voice: music_box,        role: counter, volume: 5, pan: -0.4, reverb: 0.75, delay: 0.55}
+  drums:  {kit: swamp, role: drums, volume: 1, reverb: 0.5, humanize: {time_ms: 8, vel: 0.1}}
+
+progressions:
+  murk:  "Em | F | Em | F | Am | Am | F | Em"
+  wade:  "Em | F | Dm | Em | Am | F | Dm | F"
+  light: "Em | F | Em | F | C | Dm | Am | Em"
+  sink:  "Em | F | Em | F"
+
+phrases:
+  drone_e: "E2:16 | ~:16 | ~:16 | ~:16"
+  hold:    "ch:16"
+  hold2:   "ch:16 | ~:16"
+  # swung, lopsided pulse: the mud pulls at every second step
+  wade8:   "^1:2 ^1:2 ^1+:2 ^1:2 r:2 ^1:2 ^1+:2 _^1:2"
+  wade_slow: "^1:4 r:2 ^1:2 r:4 ^1+:2 _^1:2"
+  # the will-o'-wisp: slow, wobbly, always pulling a half step (F) away from home
+  wisp:    "B3:8 C4:8 | B3:16 | E4:12 F4:4 | E4:16 | G4:8 F4:8 | E4:8 D4:8 | C4:8 B3:8 | B3:16"
+  bells_a: "r:16 | r:8 F5:2 E5:2 B4:4 | r:16 | r:16"
+
+grooves:
+  murk:                 # wooden knocks (low toms, rim), a drop of water, a slow thud
+    kick_deep:  "x............... | ................"
+    tom_tribal: "......o.......o. | ......o........."
+    rim:        "..........o..... | ...o......o....."
+    drip:       "................ | .............x.."
+  wade:                 # the knocks fall into the swung pulse
+    kick_deep:  "x.........x..... | x..............."
+    tom_tribal: "....o.o.....o.o. | ....o.o.....o..."
+    tom_floor:  "................ | ..........o....."
+    rim:        "..o.......o..... | ..o.......o....o"
+  fill_settle:
+    kick_deep:  "x..............."
+    rim:        "..........o....."
+
+sections:
+  murk:
+    bars: 8
+    chords: murk
+    parts: {drone: drone_e, pad: hold2, pulse: wade_slow, bells: bells_a, drums: murk}
+  wade:
+    bars: 8
+    chords: wade
+    parts: {drone: drone_e, pad: hold, pulse: wade8, drums: wade}
+  light:                # the light appears: theremin over the pedal
+    bars: 8
+    chords: light
+    parts: {drone: drone_e, pad: hold, pulse: wade8, wisp: wisp, drums: wade}
+    gain: {pulse: -3}
+  sink:
+    bars: 4
+    chords: sink
+    parts: {drone: drone_e, pad: hold2, pulse: wade_slow, drums: murk}
+    fill: fill_settle
+
+arrangement: [murk, wade, light, sink]
+loop_start: murk

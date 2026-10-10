@@ -1,0 +1,113 @@
+# =============================================================================
+# Song model: "Lockdown". Military base, deeper sections: motor pool ->
+# bunkers -> the underground lab entrance (family E: Metal, restrained but
+# TENSER; color A: synth pulse + a slow two-note siren).
+#
+# Forked from military-perimeter.yaml (same key, D, so the two tracks can
+# hand over). Tenser than the perimeter: faster (116), phrygian/locrian, a
+# 16th-note synth pulse that never rests, continuous palm-muted 8ths instead
+# of single hits, and a two-note siren (D <-> Ab, a tritone) over the top.
+# Still restrained: no double kick, no fast leads, the guitars leave space.
+#
+# Render:  uv run python generate.py song-schemas/military-2-lockdown.yaml
+# =============================================================================
+
+title: "Lockdown"
+area: military_base
+layer: 2
+family: E_metal
+mood: [tense, trapped, alarm, ominous]
+preset: military_base
+key: D
+mode: phrygian
+tempo: 116
+time_signature: [4, 4]
+steps_per_beat: 4
+transpose: 0
+seed: 811
+target_length: [45, 90]
+analysis_part: siren
+
+parts:
+  pulse:  {voice: synth_pulse_bass, role: bass,  octave: 2, volume: -4, reverb: 0.15, sweep: {bars: 4, lo: 0.5, hi: 2.2}}
+  pad:    {voice: analog_pad,       role: pad,   range: [F2, A3], volume: -3, reverb: 0.5}
+  siren:  {voice: synth_lead,       role: lead,  volume: -5, pan: 0.2, reverb: 0.55, delay: 0.3}
+  gtr:    {voice: guitar_chug,      role: guitar, octave: 2, volume: -1, pan: -0.25, reverb: 0.1}
+  gtr2:   {voice: guitar_chug,      role: guitar, octave: 2, volume: -1, pan: 0.25, reverb: 0.1, humanize: {time_ms: 4}}
+  ring:   {voice: guitar_power,     role: guitar, octave: 2, volume: -5, reverb: 0.25}
+  bass:   {voice: metal_bass,       role: bass,  octave: 1, volume: -2}
+  lead:   {voice: guitar_lead,      role: lead,  volume: -7, pan: -0.15, reverb: 0.45, delay: 0.2}
+  drums:  {kit: military, role: drums, volume: 0, reverb: 0.25, humanize: {vel: 0.06}}
+
+progressions:
+  clearance: "Dm | Eb | Dm | Eb | Bb | Ab | Bb | A"      # Ab = tritone over D: the alarm chord
+  lockdown:  "D5 | D5 | Eb5 | D5 | D5 | D5 | Bb5 | A5"
+  breach:    "Eb | D5 | C | Bb | Eb | D5 | Ab | A"       # chromatic slide down into the dark
+  corridor:  "Dm | Eb | Dm | Eb | Bb | Ab | Bb | A"
+
+phrases:
+  pulse16:  ">^1:1 ^1:1 _^1:1 ^1:1 >^1:1 ^1:1 _^1:1 ^1:1 >^1:1 ^1:1 _^1:1 ^1:1 >^1:1 ^1:1 _^1:1 ^1:1"
+  hold:     "ch:16"
+  # the siren: two notes a tritone apart, slow, never resolving
+  siren:    "D4:16 | Ab3:16 | D4:16 | Ab3:16 | D4:8 Eb4:8 | D4:8 Ab3:8 | Bb3:16 | A3:16"
+  siren_end: "D4:16 | Ab3:16 | D4:8 Ab3:8 | Eb4:16 | D4:12 r:4 | Ab3:16 | Bb3:8 Ab3:8 | A3:16"
+  siren_hi: "r:16 | D4:12 r:4 | r:16 | Ab3:12 r:4 | r:16 | D4:8 Eb4:8 | r:16 | A3:16"
+  # continuous palm-muted 8ths with an accent pattern (tense, but no 16th shred)
+  chug8:    ">^1:2 ^1:2 ^1:2 >^1:2 ^1:2 ^1:2 >^1:2 ^1:2"
+  chug8_gap: ">^1:2 ^1:2 ^1:2 >^1:2 r:4 >^1:2 ^1:2"
+  ring_hold: "^1:12 r:4"
+  bass8:    "^1:2 ^1:2 ^1:2 ^1:2 ^1:2 ^1:2 ^1:2 ^1:2"
+  bass_hold: "^1:12 r:4"
+  # slow lead over the breach: the perimeter's D-Eb call, now sinking
+  lead_breach: "Eb4:12 D4:4 | D4:16 | E4:8 D4:4 C4:4 | D4:16 | Eb4:8 G4:8 | F4:12 D4:4 | Eb4:8 C4:8 | C#4:16"
+
+grooves:
+  clearance:            # ticking hat, kick on 1, a snare ghost: holding breath
+    kick:      "x............... | x.......x......."
+    hat:       "x.x.x.x.x.x.x.x. | x.x.x.x.x.x.x.x."
+    snare_mil: "............o... | ............o.o."
+  lockdown:             # march backbeat with flams and rolls, kick follows the accents
+    kick:      "x.....x.....x... | x.....x...x....."
+    snare_mil: "....X.......f... | ....X.......r.r."
+    hat:       "x...x...x...x... | x...x...x...x..."
+    crash:     "x............... | ................ | ................ | ................"
+  breach:               # half-time, timpani + floor toms
+    kick:      "x.......x....... | x.....x.x......."
+    snare_mil: "........X....... | ........X...r.r."
+    timpani:   "x............... | x..............."
+    tom_floor: "..............o. | ............o.o."
+  fill_roll:
+    kick:      "x.......x......."
+    snare_mil: "....o.o.r.r.rrRR"
+  fill_settle:
+    kick:      "x..............."
+    snare_mil: "............o.o."
+
+sections:
+  clearance:            # the siren and the 16th pulse; guitars silent: something is coming
+    bars: 8
+    chords: clearance
+    mode: locrian         # holds the Ab (tritone) the siren uses
+    parts: {pulse: pulse16, pad: hold, siren: siren, drums: clearance}
+  lockdown:             # guitars lock in: steady palm-muted 8ths, march backbeat
+    bars: 8
+    chords: lockdown
+    mode: locrian         # holds the Ab (tritone) the siren uses
+    parts: {pulse: pulse16, gtr: chug8, gtr2: chug8, bass: bass8, siren: siren_hi, drums: lockdown}
+    gain: {pulse: -6, siren: -3}
+    fill: fill_roll
+  breach:               # half-time, ringing chords sliding down, a low sinking lead
+    bars: 8
+    chords: breach
+    parts: {pulse: pulse16, pad: hold, ring: ring_hold, bass: bass_hold, lead: lead_breach, drums: breach}
+    gain: {pulse: -5}
+  corridor:             # back to the siren; the chugs break up and fall away
+    bars: 8
+    chords: corridor
+    mode: locrian         # holds the Ab (tritone) the siren uses
+    parts: {pulse: pulse16, pad: hold, siren: siren_end, gtr: chug8_gap, bass: bass8, drums: clearance}
+    ramp: {gtr: [-2, -12], bass: [-2, -10]}
+    fill: fill_settle
+
+arrangement: [clearance, lockdown, breach, corridor]
+loop_start: clearance

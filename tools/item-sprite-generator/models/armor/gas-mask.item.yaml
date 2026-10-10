@@ -16,5 +16,7 @@ parts:
   - {name: rim-r, group: g, mat: rim, ellipsoid: {c: [0.26, -0.2, 0.6], r: [0.19, 0.12, 0.19]}}
   - {name: lens-l, group: g, mat: lens, ellipsoid: {c: [-0.26, -0.26, 0.6], r: [0.14, 0.08, 0.14]}}
   - {name: lens-r, group: g, mat: lens, ellipsoid: {c: [0.26, -0.26, 0.6], r: [0.14, 0.08, 0.14]}}
-  - {name: filter, group: g, mat: can, cone: {a: [0, -0.2, 0.14], b: [0, -0.62, 0.14], r1: 0.18}, regions: [{where: "y < -0.5", mat: rim}]}
-  - {name: strap, group: g, mat: strap, box: {c: [0, 0.1, 0.92], half: [0.3, 0.12, 0.05], radius: 0.02}}
+  - {name: ring-l, group: g, mat: rim, cone: {a: [-0.16, -0.26, 0.28], b: [-0.26, -0.3, 0.28], r1: 0.15}}
+  - {name: ring-r, group: g, mat: rim, cone: {a: [0.16, -0.26, 0.28], b: [0.26, -0.3, 0.28], r1: 0.15}}
+  - {name: tube-l, group: g, mat: can, cone: {a: [-0.26, -0.3, 0.28], b: [-0.52, -0.4, 0.2], r1: 0.14}}
+  - {name: tube-r, group: g, mat: can, cone: {a: [0.26, -0.3, 0.28], b: [0.52, -0.4, 0.2], r1: 0.14}}

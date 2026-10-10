@@ -1,0 +1,15 @@
+{
+  "image": "/sprites/items/misc/warehouse-key-card.png",
+  "size": {
+    "w": 24,
+    "h": 24
+  },
+  "frames": {
+    "warehouse-key-card": {
+      "x": 0,
+      "y": 0,
+      "w": 24,
+      "h": 24
+    }
+  }
+}

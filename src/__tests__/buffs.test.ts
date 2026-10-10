@@ -4,6 +4,7 @@ import {
 	BuffSet,
 	BuffType,
 	buffRemaining,
+	buffsOf,
 	MAX_ACTIVE_BUFFS,
 } from '../entities/traits/Buffs';
 import { DamageType, DEFAULT_DAMAGE_TYPE } from '../entities/traits/DamageType';
@@ -140,12 +141,21 @@ describe('resistance', () => {
 
 describe('buff-bearing items', () => {
 	it('the poison tube grants poison resistance and no offensive stat', () => {
-		const buff = ITEM_REGISTRY[ItemId.POISON_TUBE].metadata?._buff;
+		const [buff] = buffsOf(ITEM_REGISTRY[ItemId.POISON_TUBE].metadata?._buff);
 		expect(buff?.type).toBe(BuffType.POISON_RESIST);
 
 		const def = BUFF_DEFS[BuffType.POISON_RESIST];
 		expect(def.resistances?.[DamageType.POISON]).toBeGreaterThan(0);
 		expect(def.multipliers?.[StatMultiplier.ATTACK]).toBeUndefined();
+	});
+
+	it('the energy drinks grant speed and stamina together', () => {
+		for (const id of [ItemId.WHITE_MONSTER, ItemId.NICOTINE_POUCH]) {
+			const types = buffsOf(ITEM_REGISTRY[id].metadata?._buff).map(
+				(b) => b.type,
+			);
+			expect(types, id).toEqual([BuffType.ELECTRICITY, BuffType.STAMINA_BOOST]);
+		}
 	});
 
 	it('the poison grenade differs from the frag grenade only by its damage type', () => {
@@ -159,7 +169,9 @@ describe('buff-bearing items', () => {
 	});
 
 	it('the Wingbull drink deepens the stamina pool without touching a stat', () => {
-		const buff = ITEM_REGISTRY[ItemId.WINGBULL_DRINK].metadata?._buff;
+		const [buff] = buffsOf(
+			ITEM_REGISTRY[ItemId.WINGBULL_DRINK].metadata?._buff,
+		);
 		expect(buff?.type).toBe(BuffType.STAMINA_BOOST);
 
 		const buffs = new BuffSet();
@@ -404,8 +416,8 @@ describe('regeneration buffs', () => {
 	it('is how the slow-acting medical items heal, instead of a flat heal', () => {
 		// Pinned as a set for the same reason `_stopsBleeding` is: the risk is a food item quietly
 		// picking up a heal, or a drip losing its buff and becoming a no-op consumable.
-		const drips = Object.values(ITEM_REGISTRY).filter(
-			(d) => d.metadata?._buff?.type === BuffType.REGENERATION,
+		const drips = Object.values(ITEM_REGISTRY).filter((d) =>
+			buffsOf(d.metadata?._buff).some((b) => b.type === BuffType.REGENERATION),
 		);
 		expect(drips.map((d) => d.id).sort()).toEqual([ItemId.MORPHINE].sort());
 		for (const def of drips) {
@@ -415,7 +427,9 @@ describe('regeneration buffs', () => {
 				def.metadata?.healAmount,
 				`${def.id} heals flat as well as dripping`,
 			).toBeUndefined();
-			expect(def.metadata?._buff?.durationSeconds).toBeGreaterThan(0);
+			expect(buffsOf(def.metadata?._buff)[0]?.durationSeconds).toBeGreaterThan(
+				0,
+			);
 		}
 	});
 });

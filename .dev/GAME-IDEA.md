@@ -1,16 +1,6 @@
 ## 10/6 Phone Brain Dump
 
--> Deer antlers decor
--> Zombie boss wearing deer antlers deep in woods
--> Mountain zombie boss throwing rocks (mountain biome, MANY ROCKS)
--> Miner zombie boss throws dynamite!
-- "Junkyard Titan"
-
-Scotty pilgrim sunray style pop-ups
-Town names are inspired by james bond references
-Gotham city area, where sewers are
-Western town
-Indiana Jones
+Obstacale course with turret manning zombie (shipping container), need to roll/dodge bullets, need cover
 
 Shipping port- containers, fence, along the water, warehouses
   - lots of shipping containers, existing forklifts
@@ -22,91 +12,28 @@ Train station  - outdoor only, wrecked trains, normal trains, all stationary
 
 Military base additions: satellite dishes, white radar dome things 
 
-Radio towers  - static world, objects, like telephone poles
-
-map area - big radio signal tower building - used for broadcasting stuff.
-
-Graveyard
-
-Swamp
-
-
-Botanical garden map area (also mutant plants inside that lab!! plant boss)
-
-Military/Gothic/Halloween
-
-
-Spawn in indoor of log cabin, in forest biome
+Initial game spawn is in indoor of log cabin, in forest biome
 
 Walk outside and the first boss is there (forced to spawn, teaches player to fight, very weak though) (weak bosses don’t render the title, but logically they have the spawn area and other settings!!)
 
-
-
 Spikes can be spawned always like world objects, PR they can be spawned in temporarily (like rockets spawning). they can have a waitForEntity mode where they don’t spike until stepped on, they could have timerMode, OR they could have a single spike up and they disappear - we can re-use this spike mechanic for ground tiles across the world AND boss fights, special attacks can be launching spikes like air bender
-
-
 
 Mines area, big area with ledges and cliffs, a bit of a maze, can enter mineshafts, then the mine shafts go far with  nested layers like sewer system. This time though, the layers in the overworld can go “downwards” and doors can lead straight to lower levels, like a door going straight to mineshift layer 3 deep, and ladders and hatches can lead back up to layer 1, all doors connected 
   - big overworld area with ledges and cliffs, a bit of a maze
   - overworld layers can go "downwards": doors can lead straight to a deep layer (e.g. door -> mineshaft layer 3), ladders/hatches lead back up to layer 1
   - reference the Haunted House (dungeon layers) for level of detail and item count, JUST for this map area
 
-
-
 wake up in cabin, walk through woods, paths, swamp, graveyard, river area, mineshaft, railroad tracks/trains -> then close in on downtown residential area -> then downtown with store fronts, big grocery store building, sewers -> then leads to abandon city -> medical hospital. if they fork off, they can go to the city port (shipping area), power plant, junk yard, industrial area (lots of warehouses, trucks), airport, air field, military base (air field section for miltiary, that’s the entrance!) motor pool -> large military base with progression, (eg more turrets) has the lab underground.
-
-
-
-border ideas:
-
-large river
-
-mountain side
-
-dense forest
-
-desert area, too difficult to venture through
-
-ocean (where the port is)
-
-
 
 Idea:
 
-Bridges? need to repair to unlock area?
+Bridges? need to repair to unlock area? - interactables that need us to deposit items like WOOD PLANKS to unlock them. Float "D" key and render the wood plank icon
 
-
-
-skull zombies, more halloween likep
-
-
-
-
-
-Elevator ladder!!
-
-
+Elevator ladder type!!
 
 it’s like choose your own adventure, no strict linear progression. Beat the game however you choose, explore areas and gear up as desired. Gamble and run through new areas with low gear/supplies, or keep raiding a map thorughouly to stack up on gear. We don’t need hard/easy difficulty at all - it’s up to the player how much risk they take
 
-
-
-Haunted gothic church, next to graveyard area - reuse church asset, but make it more damaged and dark gray/black
-
- -indoor is very unique though, gothic theme with candles and coffin and mace and knight armor, and weird religious signs
-
--not really important to the game plot, just showing more DEPTH of the world
-
-
-
-
-
-multi-entity bosses? 
-
-an area blocked by 20 zombies, must kill all of them off, or they respawn in that spawn if you reset the room
-
-or a big enemy with minions.
-
+multi-entity bosses? -> "boss entity" which is just 20 zombies, without showing health bar. must kill all of them off, or they respawn in that spawn if you reset the room
 
 ## Art Theme
 
@@ -160,12 +87,6 @@ Other features, not important for the AI
 > some bosses have weaknesses, depending on environment, kinda like
 Pokemon
 
-- Swamp based boss (slime, roots)
-- Water based boss (Steam, sprays water jet)
-- Zombie Scientist boss (Zapping, Electic, closes doors) - In hospital, half human
-- Junk Yard box (throws metal/junk)
-- Steampunk sewer boss (send rats to attack, steam/vents, sludge, green sludge water)
-
 **Buffs/Power-ups**
 - Strength: amplified attack
 - Bullet mania: double bullets? triple-shot?
@@ -183,6 +104,8 @@ Pokemon
 - like in the movie 21 days where the little monkey is sitting in the chair and watching all of these TVs, I could have a cut scene where there’s a zombie strapped out to the chair, watching all of these TVs being trained.
 - Reference: 2-page DNA research paper!
 - Say hello to my little friend” (cut scene, achievement, or first time picking up a weapon, or item description)
+- Scotty pilgrim sunray style pop-ups
+- Town names are inspired by james bond references
 
 ## Theme
 

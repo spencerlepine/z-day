@@ -30,10 +30,15 @@ import {
 	CAMERA_SHAKE_DURATION,
 	CAMERA_SHAKE_INTENSITY,
 	debugRuntime,
+	SIM_DT,
 	TILE_SIZE,
 } from '../../constants';
 import { drawAlertIcon } from '../feedback/AlertIcon';
-import { playerBuffs, updateEntityBuffs } from '../../entities/traits/Buffs';
+import {
+	buffsOf,
+	playerBuffs,
+	updateEntityBuffs,
+} from '../../entities/traits/Buffs';
 import { applyDebuff, DebuffType } from '../../entities/traits/Debuffs';
 import {
 	DamageType,
@@ -523,9 +528,14 @@ export class EnemySystem {
 	 * Clears any existing enemies and starts populating a chunk per its difficulty:
 	 * an initial batch immediately, then recurring waves up to the difficulty's cap.
 	 * A SAFE (or difficulty-less) chunk spawns nothing. A `saved` room snapshot replaces the
-	 * initial batch — see `RoomMobSnapshots`; the waves still top it up to the cap.
+	 * initial batch — see `RoomMobSnapshots`; the waves still top it up to the cap. A `prewarmed`
+	 * room (adjacent to the last one) rolls its initial batch already risen, as if it had been there.
 	 */
-	spawnForChunk(chunk: MapChunk, saved: readonly MobSave[] | null = null) {
+	spawnForChunk(
+		chunk: MapChunk,
+		saved: readonly MobSave[] | null = null,
+		prewarmed = false,
+	) {
 		this.clearAll();
 		if (!this.assetsLoaded) return;
 
@@ -573,6 +583,7 @@ export class EnemySystem {
 			this.spawnBatch(
 				chunk,
 				Math.min(waveConfig.initialCount, nightScaledCap(maxCount, night)),
+				prewarmed,
 			);
 		}
 		this.scheduleNextSpawn();
@@ -580,6 +591,21 @@ export class EnemySystem {
 		if (chunk.indoor && saved && this.waveEnemyCount() === 0)
 			this.nextSpawnDelay = ROOM_CLEARED_RESPAWN_DELAY;
 		this.roomOccupied = this.waveEnemyCount() > 0;
+	}
+
+	/**
+	 * Plays `seconds` of every emergence still in progress at once. The door path spawns at black,
+	 * so this backdates the climb out of the ground to the moment the player hit the door.
+	 */
+	advanceEmergence(seconds: number) {
+		for (const enemy of this.enemies) {
+			for (
+				let t = 0;
+				t < seconds && enemy.state === EnemyState.SPAWNING;
+				t += SIM_DT
+			)
+				this.updateSpawning(enemy, SIM_DT);
+		}
 	}
 
 	/** Puts a snapshotted enemy back where it stood, already risen — no emergence, no spawn cry. */
@@ -632,7 +658,7 @@ export class EnemySystem {
 	 * Types are rolled before placement so the clearance test measures the right hitbox: the
 	 * Brute's box is half again a shambler's.
 	 */
-	private spawnBatch(chunk: MapChunk, count: number) {
+	private spawnBatch(chunk: MapChunk, count: number, risen = false) {
 		if (count <= 0) return;
 		const types: EnemyType[] = [];
 		for (let i = 0; i < count; i++) types.push(this.pickRandomType());
@@ -645,7 +671,10 @@ export class EnemySystem {
 			(i) => ENEMY_TYPES[types[i]].stats,
 			SPAWN_RING_TILES.max,
 		);
-		positions.forEach((pos, i) => this.createEnemy(types[i], pos.x, pos.y));
+		positions.forEach((pos, i) => {
+			const enemy = this.createEnemy(types[i], pos.x, pos.y, risen);
+			if (risen) this.transition(enemy, EnemyState.IDLE);
+		});
 		this.spawnBudget -= positions.length;
 	}
 
@@ -1161,13 +1190,14 @@ export class EnemySystem {
 
 		for (const entry of enemy.inventory) {
 			if (entry.quantity <= 0) continue;
-			const buff = ITEM_REGISTRY[entry.itemId]?.metadata?._buff;
+			const buffs = buffsOf(ITEM_REGISTRY[entry.itemId]?.metadata?._buff);
 			// Not a stimulant, or one it is already under — that second case is what lets an enemy
-			// carrying two different tubes lose one buff and top up only that one.
-			if (!buff || enemy.buffs.has(buff.type)) continue;
+			// carrying two different tubes lose one buff and top up only that one. A multi-buff item
+			// is skipped only while it is under all of them.
+			if (buffs.every((b) => enemy.buffs.has(b.type))) continue;
 
 			entry.quantity--;
-			enemy.buffs.apply(buff);
+			for (const buff of buffs) enemy.buffs.apply(buff);
 			const sound = ITEM_REGISTRY[entry.itemId]?.metadata?._consumeSound;
 			if (sound) this.soundSystem.playAt(sound, enemy.centerX, enemy.centerY);
 			enemy.rollItemUseDelay();

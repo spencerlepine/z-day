@@ -50,7 +50,7 @@ STATIC = ROOT / 'src' / 'assets' / 'sprites' / 'tiles' / 'objects' / 'static'
 T = 16
 
 SHEET_NAME = 'water-ledges'
-FIRSTGID = 11001     # after `military` (10701-10844); the sheet owns 11001-15096
+FIRSTGID = 11001     # after `military` (10701-10892); the sheet owns 11001-15096 (8 shores, full)
 COLUMNS = 8
 BLOCK = 512          # gids per shore palette: piece i of shore m is FIRSTGID + m * BLOCK + i
 MAX_TILES = 4096
@@ -68,6 +68,11 @@ SHORES = [
     {'name': 'sand', 'top': {'base': (168, 148, 106), 'light': (186, 167, 124), 'dark': (152, 133, 94)}},
     {'name': 'dirt', 'top': {'base': (69, 59, 46), 'light': (80, 69, 54), 'dark': (58, 50, 39)}},
     {'name': 'forest-floor', 'top': {'base': (74, 69, 48), 'light': (86, 80, 57), 'dark': (64, 60, 41)}},
+    # Colours as the `ledges-*` materials' tops (= each ground sheet's centre); the shore edge is the fray, as for the four above.
+    {'name': 'bog', 'top': {'base': (59, 56, 40), 'light': (70, 66, 48), 'dark': (50, 47, 34)}},               # = ledges `mud`
+    {'name': 'gravel', 'top': {'base': (126, 123, 121), 'light': (139, 135, 133), 'dark': (113, 111, 109)}},
+    {'name': 'dead-grass', 'top': {'base': (85, 78, 56), 'light': (95, 87, 63), 'dark': (75, 69, 49)}},
+    {'name': 'rock', 'top': {'base': (102, 103, 106), 'light': (118, 119, 122), 'dark': (88, 89, 92)}},
 ]
 EARTH = [(46, 38, 30), (63, 52, 40), (80, 67, 51), (97, 82, 62), (116, 99, 75)]
 OUTLINE = (31, 28, 24)

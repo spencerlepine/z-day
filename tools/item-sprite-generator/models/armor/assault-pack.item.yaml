@@ -7,22 +7,29 @@ materials:
   buckle: {ramp: steel, priority: 3}
   pouchm: {ramp: polymer}
 groups:
-  b: {k: 0.04}
+  t: {k: 0.03}
+  b: {k: 0.04, join: 0.0}
   s: {k: 0.0, join: 0.0}
 parts:
   - name: body
-    group: b
+    group: t
     mat: body
-    box: {c: [0, 0, 0.42], half: [0.38, 0.22, 0.42], radius: 0.1}
+    box: {c: [0, 0, 0.42], half: [0.40, 0.22, 0.42], radius: 0.1}
     regions:
       - {where: "(y < -0.1) & (z > 0.1) & (z < 0.7) & ((np.sin(z * 22) > 0.3))", mat: webbing}
+  - {name: cut-l, group: t, op: subtract, mat: body, box: {c: [-0.527, 0, 0.453], half: [0.2, 0.5, 0.8]}, rot: [-9.5, 0, 0]}
+  - {name: cut-r, group: t, op: subtract, mat: body, box: {c: [0.527, 0, 0.453], half: [0.2, 0.5, 0.8]}, rot: [9.5, 0, 0]}
+  - {name: dome, group: t, mat: body, ellipsoid: {c: [0, 0, 0.8], r: [0.22, 0.2, 0.14]}}
+  - {name: handle, group: s, mat: strap, cone: {a: [-0.08, 0, 0.99], b: [0.08, 0, 0.99], r1: 0.035}}
   - name: pouch
     group: b
     mat: pouchm
-    box: {c: [0, -0.22, 0.28], half: [0.28, 0.1, 0.18], radius: 0.06}
+    box: {c: [0, -0.22, 0.26], half: [0.27, 0.1, 0.17], radius: 0.06}
     regions:
-      - {where: "(y < -0.28) & (abs(z - 0.38) < 0.05) & (abs(x) < 0.12)", mat: buckle}
-  - {name: strap-l, group: s, mat: strap, box: {c: [-0.22, -0.2, 0.55], half: [0.05, 0.03, 0.28], radius: 0.01}}
-  - {name: strap-r, group: s, mat: strap, box: {c: [0.22, -0.2, 0.55], half: [0.05, 0.03, 0.28], radius: 0.01}}
-  - {name: clip-l, group: s, mat: buckle, box: {c: [-0.22, -0.24, 0.82], half: [0.09, 0.04, 0.07]}}
-  - {name: clip-r, group: s, mat: buckle, box: {c: [0.22, -0.24, 0.82], half: [0.09, 0.04, 0.07]}}
+      - {where: "(y < -0.28) & (abs(z - 0.34) < 0.05) & (abs(x) < 0.12)", mat: buckle}
+  - {name: side-l, group: b, mat: pouchm, box: {c: [-0.36, -0.02, 0.2], half: [0.08, 0.14, 0.17], radius: 0.05}}
+  - {name: side-r, group: b, mat: pouchm, box: {c: [0.36, -0.02, 0.2], half: [0.08, 0.14, 0.17], radius: 0.05}}
+  - {name: strap-l, group: s, mat: strap, box: {c: [-0.14, -0.2, 0.55], half: [0.05, 0.03, 0.28], radius: 0.01}}
+  - {name: strap-r, group: s, mat: strap, box: {c: [0.14, -0.2, 0.55], half: [0.05, 0.03, 0.28], radius: 0.01}}
+  - {name: clip-l, group: s, mat: buckle, box: {c: [-0.14, -0.24, 0.80], half: [0.08, 0.04, 0.07]}}
+  - {name: clip-r, group: s, mat: buckle, box: {c: [0.14, -0.24, 0.80], half: [0.08, 0.04, 0.07]}}

@@ -1,0 +1,16 @@
+[project]
+name = "ai-music"
+version = "0.1.0"
+description = "Procedural, seamless-looping retro game music from editable YAML song models"
+requires-python = ">=3.14"
+dependencies = [
+    "numpy>=2.5.3",
+    "pyyaml>=6.0.3",
+    "scipy>=1.18.1",
+]
+
+[dependency-groups]
+dev = [
+    "librosa>=1.0.0",
+    "matplotlib>=3.11.2",
+]

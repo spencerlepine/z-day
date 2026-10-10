@@ -1,0 +1,103 @@
+# =============================================================================
+# Song model: "Day 20". Home / opening area: the bunker hatch and the forest
+# outside (family A: Dread Synth, ambient form; color B: sparse low piano).
+#
+# Story beat: day 20 on the calendar, the last can of beans half empty. The
+# player climbs out of the hatch into gray, dripping woods. Nothing moves.
+# Ambient, sad and somber: no beat to speak of, no bright or high melody,
+# minor v chord instead of a hopeful major V, everything sits low.
+#
+# (v2. The phase-1 Pokémon-style version is archived in tmp/archive/.)
+#
+# Render:  uv run python generate.py song-schemas/day-20.yaml
+# Notation reference: README.md
+# =============================================================================
+
+title: "Day 20"
+area: bunker_forest
+family: A_dread_synth
+mood: [somber, depressed, mysterious, lonely]
+preset: opening_forest
+key: D
+mode: aeolian
+tempo: 70
+time_signature: [4, 4]
+steps_per_beat: 4
+transpose: 0
+seed: 20
+target_length: [60, 180]
+analysis_part: pianoR
+reverb: {decay: 3.4}            # wetter than the preset: wide, empty, foggy
+
+parts:
+  drone:  {voice: sub_drone,        role: drone, volume: 0, reverb: 0.15}
+  pad:    {voice: analog_pad,       role: pad,   range: [F2, A3], volume: -3, reverb: 0.55}
+  haze:   {voice: haze_pad,         role: pad,   range: [A2, D4], volume: -6, reverb: 0.7, sweep: {bars: 16, lo: 0.5, hi: 1.2}}
+  pulse:  {voice: synth_pulse_bass, role: bass,  octave: 1, volume: -4, reverb: 0.15}
+  arp:    {voice: synth_arp,        role: arp,   volume: 6, pan: -0.3, reverb: 0.5, delay: 0.35, sweep: {bars: 32, lo: 0.45, hi: 1.3}, humanize: {vel: 0.08}}
+  pianoL: {voice: piano_pedal,      role: piano, octave: 2, volume: -2, pan: -0.15, reverb: 0.5}
+  pianoR: {voice: piano,            role: piano, volume: 5, pan: 0.15, reverb: 0.6, delay: 0.15, humanize: {time_ms: 12, vel: 0.1}}
+  lead:   {voice: synth_lead,       role: lead,  volume: -6, pan: 0.1, reverb: 0.6, delay: 0.3}
+  bells:  {voice: music_box,        role: counter, volume: 0, pan: 0.45, reverb: 0.75, delay: 0.5}
+  drums:  {kit: dark, role: drums, volume: -3, reverb: 0.5}
+
+progressions:
+  wake:    "Dm | Dm | Bb | Bb | Gm | Gm | Am | Am"     # minor v (Am), never a hopeful A major
+  outside: "Dm | Bb | Gm | Dm | Bb | Gm | Am | Dm"
+  hollow:  "Dm | Eb/D | Dm | Eb/D | Gm | Eb | Gm | Am" # phrygian Eb over the D pedal: mystery
+  fade:    "Bb | Gm | Dm | Dm | Bb | Gm | Am | Am"
+
+phrases:
+  drone_d:  "D2:16 | ~:16 | ~:16 | ~:16"
+  hold2:    "ch:16 | ~:16"
+  hold:     "ch:16"
+  slow_pulse: "_^1:8 _^1:8"                           # half-note pulse: a tired heartbeat
+  arp_slow: "D3:4 A3:4 F3:4 A3:4"                      # quarter-note figure, low and patient
+  arp_hollow: "D3:4 A3:4 Eb3:4 A3:4"
+  lh_low:   "^1:8 ^3:8"
+
+  # piano: low, sparse, falling. Long rests are part of the melody.
+  rh_wake:    "r:16 | r:8 A3:8 | F3:12 r:4 | r:16 | r:8 D4:4 C4:4 | Bb3:16 | r:8 C4:4 A3:4 | A3:12 r:4"
+  rh_outside: "r:8 A4:8 | F4:12 r:4 | G4:8 D4:8 | D4:16 | r:8 F4:4 E4:4 | D4:12 r:4 | C4:8 E4:8 | D4:16"
+  rh_fade:    "D4:12 r:4 | r:8 Bb3:4 A3:4 | D4:8 r:8 | r:16 | F4:8 E4:4 D4:4 | D4:16 | C4:12 r:4 | r:16"
+
+  # low synth voice in the hollow: four notes circling, never resolving upward
+  lead_hollow: "D4:12 Eb4:4 | D4:16 | r:8 C4:4 Bb3:4 | A3:16 | G3:8 Bb3:8 | A3:8 G3:8 | Bb3:12 A3:4 | A3:16"
+  # far-away music box: two notes, then silence (long delay repeats them)
+  bells_far:  "r:16 | r:8 A4:4 D5:4 | r:16 | r:16 | r:16 | r:8 Bb4:4 A4:4 | r:16 | r:16"
+
+grooves:
+  breath:               # almost nothing: a deep thud every 4 bars, a cymbal swell every 8
+    kick_deep: "x............... | ................ | ................ | ................"
+    wash:      "................ | ................ | ................ | ................ |
+                ................ | ................ | ................ | ........x......."
+  heartbeat:            # tired heartbeat on the deep kick, a far floor tom
+    kick_deep: "x..x............ | ................"
+    tom_floor: "................ | ..........o....."
+  fill_settle:
+    kick_deep: "x..............."
+
+sections:
+  wake:                 # inside/at the hatch: drone, cold pad, a few low piano notes
+    bars: 8
+    chords: wake
+    parts: {drone: drone_d, pad: hold2, haze: hold2, pianoR: rh_wake, drums: breath}
+  outside:              # the woods: a tired pulse, a slow low figure, piano melody falling
+    bars: 8
+    chords: outside
+    parts: {drone: drone_d, pad: hold, pulse: slow_pulse, arp: arp_slow, pianoL: lh_low, pianoR: rh_outside, drums: heartbeat}
+    ramp: {arp: [-8, 0]}
+  hollow:               # deeper in: phrygian Eb, a low synth voice, a music box far away
+    bars: 8
+    chords: hollow
+    mode: phrygian
+    parts: {drone: drone_d, pad: hold, haze: hold, pulse: slow_pulse, arp: arp_hollow, lead: lead_hollow, bells: bells_far, drums: heartbeat}
+  fade:                 # it all thins back to the drone and the piano
+    bars: 8
+    chords: fade
+    parts: {drone: drone_d, pad: hold, haze: hold, pianoL: lh_low, pianoR: rh_fade, arp: arp_slow, drums: breath}
+    ramp: {arp: [-4, -16], pianoL: [0, -8]}
+    fill: fill_settle
+
+arrangement: [wake, outside, hollow, fade]
+loop_start: wake

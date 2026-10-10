@@ -26,7 +26,7 @@ import {
 	type EnemyTypeDef,
 } from './actors/EnemyTypes';
 import { ITEM_REGISTRY } from './items/ItemRegistry';
-import { BuffType } from './traits/Buffs';
+import { BuffType, buffsOf } from './traits/Buffs';
 import {
 	DestroyedBehavior,
 	INTERACTABLE_DEFS,
@@ -76,7 +76,9 @@ export function itemContractCategoryOf(itemId: string): ItemCategoryContract {
 		// `_material` rides on `tool`: the contract has no material category yet.
 		isUnlockTool: f.tools.has(itemId) || def.metadata?._material === true,
 		isAmmo: f.ammo.has(itemId),
-		healsOverTime: def.metadata?._buff?.type === BuffType.REGENERATION,
+		healsOverTime: buffsOf(def.metadata?._buff).some(
+			(b) => b.type === BuffType.REGENERATION,
+		),
 	});
 }
 

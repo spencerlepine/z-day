@@ -1,0 +1,33 @@
+# Status-icon palette: the item palette's worn 90s family, lifted. An icon sits on its cell's
+# fill (BUFF_DEFS / DEBUFF_DEFS `theme.fill`, all dark-to-mid, luma ~35-120), so the outline does
+# the dark work and the ramps stay bright: darkest tone >= ~60 luma, lightest >= ~190. Darkest ->
+# lightest, 3-4 tones. Add new ramps here, never inline in an icon.
+outline:
+  color: [18, 16, 14]
+  thickness: 1      # px, added around the art's silhouette; the art gets 16 - 2 * thickness
+  corners: false    # false: 4-neighbour ring (rounded pixel corners); true: 8-neighbour (square)
+ramps:
+  # burn
+  flame:        [[150, 40, 24], [216, 88, 34], [246, 160, 58], [255, 230, 140]]
+  # bleed, health, regen
+  blood:        [[132, 24, 28], [190, 40, 38], [232, 92, 74], [250, 168, 150]]
+  # poison, poison resist
+  toxic:        [[70, 112, 40], [114, 160, 56], [168, 204, 84], [218, 238, 150]]
+  # skulls, bones, the medical cross
+  bone:         [[138, 130, 106], [194, 186, 158], [232, 228, 206], [250, 248, 236]]
+  # shock, electricity
+  spark:        [[56, 104, 188], [100, 162, 232], [168, 214, 250], [236, 250, 255]]
+  # stamina boost: the stamina meter's bolt
+  volt:         [[168, 118, 22], [222, 174, 44], [248, 218, 96], [255, 246, 184]]
+  # starving: the hunger meter's drumstick
+  meat:         [[140, 40, 30], [196, 72, 46], [230, 124, 80], [248, 186, 140]]
+  # strength
+  skin:         [[150, 92, 62], [200, 136, 94], [234, 180, 136], [250, 216, 182]]
+  # water
+  water:        [[40, 112, 142], [70, 160, 190], [138, 210, 228], [214, 244, 248]]
+  # slowed: extinguisher powder
+  powder:       [[120, 134, 150], [172, 186, 198], [218, 226, 232], [248, 250, 252]]
+  # metal parts (shield rim)
+  steel:        [[96, 102, 110], [140, 146, 152], [188, 192, 194], [232, 233, 226]]
+  # radiation: hazard-sign yellow
+  rad:          [[120, 92, 8], [190, 150, 16], [246, 210, 40], [255, 244, 150]]

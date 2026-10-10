@@ -73,13 +73,22 @@ export class ConfirmModal {
 		return this.modal.style.display !== 'none';
 	}
 
-	/** The focused button: 0 Confirm, 1 Cancel. */
+	/** The focused button, by position: left is 0, right is 1 (Confirm on the left unless `confirmOnRight`). */
 	getCursor(): number {
 		return this.nav.getCursor();
 	}
 
-	/** Opens the modal, handing the keyboard to its own cursor with Cancel pre-selected. */
-	open(prompt: string, onConfirm: () => void, onClose?: () => void) {
+	/**
+	 * Opens the modal, handing the keyboard to its own cursor with the right-hand button
+	 * pre-selected — Cancel by default. `confirmOnRight` swaps the order, so Confirm sits on the
+	 * right and is the one pre-selected.
+	 */
+	open(
+		prompt: string,
+		onConfirm: () => void,
+		onClose?: () => void,
+		confirmOnRight = false,
+	) {
 		this.onConfirm = onConfirm;
 		this.onClose = onClose ?? null;
 		const text = this.modal.querySelector('.ui-confirm-text');
@@ -87,17 +96,19 @@ export class ConfirmModal {
 		// Rebuilt per open so the keycaps carry the letters for the live input source.
 		const actions = this.modal.querySelector('.ui-confirm-actions');
 		if (actions) {
-			actions.innerHTML =
-				menuEntryHtml({
-					label: 'Confirm',
-					data: { confirm: 'yes' },
-					variant: ButtonVariant.CONFIRM,
-				}) +
-				menuEntryHtml({
-					label: 'Cancel',
-					data: { confirm: 'no' },
-					variant: ButtonVariant.DANGER,
-				});
+			const confirmBtn = menuEntryHtml({
+				label: 'Confirm',
+				data: { confirm: 'yes' },
+				variant: ButtonVariant.CONFIRM,
+			});
+			const cancelBtn = menuEntryHtml({
+				label: 'Cancel',
+				data: { confirm: 'no' },
+				variant: ButtonVariant.DANGER,
+			});
+			actions.innerHTML = confirmOnRight
+				? cancelBtn + confirmBtn
+				: confirmBtn + cancelBtn;
 		}
 		this.modal.style.display = 'flex';
 		this.nav.attach(this.modal, {

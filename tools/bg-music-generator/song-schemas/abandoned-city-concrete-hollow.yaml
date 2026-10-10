@@ -1,0 +1,88 @@
+# =============================================================================
+# Song model: "Concrete Hollow". The abandoned city (family D: Grunge /
+# Shoegaze Haze, color A: synth pulse).
+#
+# Story beat: after downtown, the city just... stops. Skyscraper shells,
+# wind through broken windows, nobody left. Emptier and more depressed than
+# downtown ("Gray Overpass"): no loud-quiet explosion, just a slow half-time
+# beat, a washed-out wall of haze and low fuzz, and a lonely gliding synth
+# lead. Bb minor, with a phrygian (B = Cb) shadow.
+#
+# Render:  uv run python generate.py song-schemas/abandoned-city-concrete-hollow.yaml
+# =============================================================================
+
+title: "Concrete Hollow"
+area: abandoned_city
+family: D_grunge_haze
+mood: [desolate, numb, depressed, vast]
+preset: abandoned_city
+key: Bb
+mode: aeolian
+tempo: 86
+time_signature: [4, 4]
+steps_per_beat: 4
+transpose: 0
+seed: 1604
+swing: 0.06
+target_length: [45, 90]
+analysis_part: lead
+
+parts:
+  haze:   {voice: haze_pad,         role: pad,    range: [Db3, F4], volume: 0, reverb: 0.7, sweep: {bars: 16, lo: 0.5, hi: 1.3}}
+  fuzz:   {voice: grunge_fuzz,      role: guitar, range: [Bb2, F3], volume: -9, reverb: 0.5}
+  bass:   {voice: metal_bass,       role: bass,   octave: 1, volume: 0, reverb: 0.05}
+  pulse:  {voice: synth_arp,        role: arp,    octave: 3, volume: 8, pan: 0.35, reverb: 0.45, delay: 0.35, sweep: {bars: 8, lo: 0.5, hi: 1.4}}
+  lead:   {voice: synth_lead,       role: lead,   volume: -2, pan: -0.1, reverb: 0.55, delay: 0.3}
+  drums:  {kit: hollow, role: drums, volume: 2, reverb: 0.45, humanize: {time_ms: 6, vel: 0.07}}
+
+progressions:
+  hollow: "Bbm | Bbm | Gb | Gb | Ebm | Ebm | F | F"
+  weight: "Bbm | Gb | Ebm | Bbm | Gb | Ebm | B | F"        # B (= Cb) is the phrygian bII
+  wind:   "Gb | Gb | Bbm | Bbm | Ebm | Ebm | F | F"
+
+phrases:
+  hold:    "ch:16"
+  bass_slow: "^1:8 ^1:6 ^1:2"
+  pulse8:  "^1:2 ^1+:2 ^1:2 ^1+:2 ^1:2 ^1+:2 ^1:2 ^1+:2"
+  fuzz_wall: "ch:14 ch:2"
+  lead_a:  "F4:12 Db4:4 | Bb3:16 | Bb3:8 Db4:8 | Gb4:8 F4:8 | F4:12 Eb4:4 | Db4:16 | Eb4:8 Db4:4 C4:4 | C4:16"
+  lead_b:  "r:16 | Gb4:12 F4:4 | Eb4:16 | r:8 F4:4 Db4:4 | Gb4:8 F4:8 | Eb4:12 Db4:4 | Db4:16 | C4:16"
+
+grooves:
+  sparse:               # half-time, very sparse: ride, rim on 3
+    kick:      "x............... | x.........x....."
+    rim:       "........x....... | ........x......."
+    ride:      "x.......x....... | x.......x......."
+  halftime:             # the weight: snare on 3, washy cymbal every 4 bars
+    kick:       "x.....x......... | x.....x...x....."
+    snare_rock: "........x....... | ........x......."
+    ride:       "x...x...x...x... | x...x...x...x..."
+    wash:       "x............... | ................ | ................ | ................"
+  fill_settle:
+    kick:      "x..............."
+    rim:       "........x......."
+
+sections:
+  hollow:
+    bars: 8
+    chords: hollow
+    parts: {haze: hold, bass: bass_slow, pulse: pulse8, drums: sparse}
+    gain: {pulse: -4}
+  weight:
+    bars: 8
+    chords: weight
+    parts: {haze: hold, fuzz: fuzz_wall, bass: bass_slow, lead: lead_a, drums: halftime}
+  wind:
+    bars: 8
+    chords: wind
+    parts: {haze: hold, fuzz: fuzz_wall, bass: bass_slow, pulse: pulse8, lead: lead_b, drums: halftime}
+    gain: {pulse: -4}
+  hollow2:
+    bars: 8
+    chords: hollow
+    parts: {haze: hold, bass: bass_slow, pulse: pulse8, drums: sparse}
+    ramp: {pulse: [-2, -6]}
+    fill: fill_settle
+
+arrangement: [hollow, weight, wind, hollow2]
+loop_start: hollow

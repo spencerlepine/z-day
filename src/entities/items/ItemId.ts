@@ -41,12 +41,12 @@ export enum ItemId {
 	 * through `requiresKey`, so a fourth lock is a key id, a registry entry and a door def —
 	 * never a new mechanism. Each has its own keycard sprite.
 	 */
-	VAULT_DOOR_KEY = 'vaultDoorKey',
-	WAREHOUSE_DOOR_KEY = 'warehouseDoorKey',
-	LAB_DOOR_KEY = 'labDoorKey',
-	HOSPITAL_DOOR_KEY = 'hospitalDoorKey',
-	POWER_PLANT_DOOR_KEY = 'powerPlantDoorKey',
-	BIOLAB_DOOR_KEY = 'biolabDoorKey',
+	VAULT_KEY_CARD = 'vaultKeyCard',
+	WAREHOUSE_KEY_CARD = 'warehouseKeyCard',
+	LAB_KEY_CARD = 'labKeyCard',
+	HOSPITAL_KEY_CARD = 'hospitalKeyCard',
+	POWER_PLANT_KEY_CARD = 'powerPlantKeyCard',
+	BIOLAB_KEY_CARD = 'biolabKeyCard',
 	FUEL_CAN = 'fuelCan',
 	PROPANE_TANK = 'propaneTank',
 	SLEEPING_BAG = 'sleepingBag',

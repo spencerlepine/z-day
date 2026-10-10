@@ -1,0 +1,18 @@
+name: warehouse-key-card
+render: {inner_lines: selout, depth_jump: 0.1, ao: {strength: 0.4, threshold: 0.35}}
+materials:
+  card: {ramp: gunmetal}
+  stripe: {ramp: signal_blue, priority: 2}
+  chip: {ramp: brass, priority: 3}
+groups:
+  card: {k: 0.0}
+parts:
+  - name: card
+    group: card
+    mat: card
+    box: {c: [0, 0, 0.06], half: [0.32, 0.5, 0.05], radius: 0.03}
+    regions:
+      - {where: "y > 0.26", mat: stripe}
+  - {name: slot, group: card, mat: card, op: subtract, box: {c: [0, 0.4, 0.06], half: [0.1, 0.035, 0.2], radius: 0.02}}
+  - {name: chip, group: card, mat: chip, box: {c: [0, -0.05, 0.11], half: [0.15, 0.15, 0.03], radius: 0.03}}
+yaw: -30

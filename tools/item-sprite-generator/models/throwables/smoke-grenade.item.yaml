@@ -2,8 +2,8 @@ name: smoke-grenade
 render: {inner_lines: selout, depth_jump: 0.1, ao: {strength: 0.6, threshold: 0.35}}
 materials:
   can: {ramp: gunmetal}
-  band: {ramp: signal_blue, priority: 2}
-  top: {ramp: steel, bands: [-0.9, -0.5, -0.2, 0.3]}
+  band: {ramp: smoke_green, priority: 2}
+  top: {ramp: gunmetal, priority: 2}
   vent: {ramp: polymer, priority: 3}
 groups:
   c: {k: 0.0}
@@ -12,11 +12,11 @@ parts:
   - name: body
     group: c
     mat: can
-    cone: {a: [0, 0, -0.3], b: [0, 0, 0.95], r1: 0.4}
+    cone: {a: [0, 0, -0.3], b: [0, 0, 1.1], r1: 0.32}
     regions:
-      - {where: "(z > 0.12) & (z < 0.42)", mat: band}
-      - {where: "z > 0.72", mat: top}
-      - {where: "(z > 0.72) & (x**2 + y**2 < 0.012)", mat: vent}
-  - {name: cut-top, group: c, mat: can, op: subtract, box: {c: [0, 0, 1.1], half: [0.6, 0.6, 0.2]}}
-  - {name: ring, group: ring, mat: top, ellipsoid: {c: [0.0, -0.3, 0.72], r: [0.14, 0.03, 0.14]}}
-  - {name: ring-hole, group: ring, mat: top, op: subtract, ellipsoid: {c: [0.0, -0.3, 0.72], r: [0.07, 0.2, 0.07]}}
+      - {where: "(z > 0.15) & (z < 0.5)", mat: band}
+      - {where: "z > 0.85", mat: top}
+      - {where: "(z > 0.85) & (x**2 + y**2 < 0.01)", mat: vent}
+  - {name: cut-top, group: c, mat: can, op: subtract, box: {c: [0, 0, 1.25], half: [0.6, 0.6, 0.2]}}
+  - {name: ring, group: ring, mat: top, ellipsoid: {c: [0.0, -0.34, 0.85], r: [0.14, 0.03, 0.14]}}
+  - {name: ring-hole, group: ring, mat: top, op: subtract, ellipsoid: {c: [0.0, -0.34, 0.85], r: [0.07, 0.2, 0.07]}}

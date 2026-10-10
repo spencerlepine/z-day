@@ -9,7 +9,7 @@ enumeration that cuts rendered plateaus into keyed sheet pieces. The drawing its
 - `problems(R)` — the shape rules a drawable mask obeys; the map generator applies the same ones.
 - `cell_key(R, x, y)` — what a cell looks like is a function of the 5x5 mask around it (a wall reaches
   at most a cell into its neighbours, a face hangs one row down), so those 25 bits are the piece's key.
-  The map generator computes the same key and finds the piece in the sheet; `add_shape` asserts that
+  The map generator computes the same key and finds the piece in the sheet; `merge_strict` asserts that
   one key never draws two ways, so the key can't silently be too small.
 - `random_shape` — the family of plateaus the pieces are enumerated from.
 
@@ -19,7 +19,6 @@ standing on the plateau) — except a pure north-edge cell, whose box starts a p
 behind it is drawn behind it.
 """
 
-import random
 
 import numpy as np
 
@@ -281,47 +280,88 @@ def valid_shape(rng, tries=200):
     raise RuntimeError('no valid shape')
 
 
-def enumerate_pieces(render, count, seed=1):
+def shape_found(R, render):
     """
-    Render `count` random plateaus and collect, per cell key, the cell's pixels and boxes. Returns
-    (pieces, empty): pieces = {key: (keys16x16 tuple, boxes)}, empty = set of keys that draw nothing.
-    Raises if one key ever draws two different ways — the key would be too small.
+    Render plateau R; its keyed cells as [(cell_key, entry or None)] (None: draws nothing) - a dict of them per edge style when
+    the render draws several (`per_style`).
     """
-    rng = random.Random(seed)
-    pieces, empty = {}, set()
-    for _ in range(count):
-        R = valid_shape(rng)
-        add_shape(R, render, pieces, empty)
-    return pieces, empty
+    (x0, y0, w, h), cells, key_of = shape_cut(R)
+    return per_style(render(R, x0, y0, w, h), lambda keys, solid, behind: cut_cells(keys, solid, behind, x0, y0, w, h, cells, key_of, 'a plateau'))
 
 
-def add_shape(R, render, pieces, empty):
+def shape_cut(R):
+    """What plateau R's render is cut by: the cells it spans (x0, y0, w, h), its keyed cells, and their keys."""
     xs, ys = [x for x, _ in R], [y for _, y in R]
     x0, y0 = min(xs) - 3, min(ys) - 3
-    w, h = max(xs) - x0 + 4, max(ys) - y0 + 5
-    keys, solid, behind = render(R, x0, y0, w, h)
-    cells = set(keyed_cells(R))
+    return (x0, y0, max(xs) - x0 + 4, max(ys) - y0 + 5), set(keyed_cells(R)), remember(lambda x, y: cell_key(R, x, y))
+
+
+def level_cut(levels, cliffs=None):
+    """`shape_cut` for a level map: a cell's key is its `level_key`, or near a cliff (is cliff key, key)."""
+    xs, ys = [x for x, _ in levels], [y for _, y in levels]
+    x0, y0 = min(xs) - 3, min(ys) - 3
+    key_of = (lambda x, y: (True, cliff_key(levels, cliffs, x, y)) if near_cliff(cliffs, x, y) else (False, level_key(levels, x, y))) \
+        if cliffs is not None else (lambda x, y: level_key(levels, x, y))
+    return (x0, y0, max(xs) - x0 + 4, max(ys) - y0 + MAX_RAISE + 6), set(level_keyed_cells(levels)), remember(key_of)
+
+
+def cut_keys(cut):
+    """The keys a render's cut (`shape_cut`, `level_cut`) gives its cells, without rendering: those of `cut_cells`."""
+    (x0, y0, w, h), cells, key_of = cut
+    return {key_of(x, y) for (x, y) in cells if x0 <= x < x0 + w and y0 <= y < y0 + h}
+
+
+def remember(f):
+    """f(x, y), worked out once per cell."""
+    memo = {}
+    return lambda x, y: memo[(x, y)] if (x, y) in memo else memo.setdefault((x, y), f(x, y))
+
+
+def per_style(out, cut):
+    """`cut` of a render's arrays; of each edge style's, as a dict, when the render drew several (heightfield.EDGE a tuple)."""
+    return {edge: cut(*arrays) for edge, arrays in out.items()} if isinstance(out, dict) else cut(*out)
+
+
+def cut_cells(keys, solid, behind, x0, y0, w, h, cells, key_of, what):
+    """A render cut into its keyed `cells`: [(key_of(x, y), (pixels, boxes) or None)]; fails if it drew outside them."""
+    drawn = (keys != None).reshape(h, T, w, T).any(axis=(1, 3))   # noqa: E711 - per pixel
+    found = []
     for cy in range(h):
         for cx in range(w):
             x, y = x0 + cx, y0 + cy
-            k16 = keys[cy * T:(cy + 1) * T, cx * T:(cx + 1) * T]
-            drawn = any(v is not None for v in k16.flat)
             if (x, y) not in cells:
-                if drawn:
-                    raise AssertionError(f'a plateau drew outside its keyed cells at {(x, y)}')
+                if drawn[cy, cx]:
+                    raise AssertionError(f'{what} drew outside its keyed cells at {(x, y)}')
                 continue
-            key = cell_key(R, x, y)
-            if not drawn:
-                if key in pieces:
-                    raise AssertionError(f'key {key} draws both nothing and a piece')
-                empty.add(key)
-                continue
-            if key in empty:
-                raise AssertionError(f'key {key} draws both nothing and a piece')
-            entry = (tuple(k16.flat), tuple(map(tuple, cell_boxes(solid[cy * T:(cy + 1) * T, cx * T:(cx + 1) * T], behind[cy * T:(cy + 1) * T, cx * T:(cx + 1) * T]))))
-            if key in pieces and pieces[key] != entry:
-                raise AssertionError(f'key {key} draws two ways — the 5x5 key is not enough')
-            pieces[key] = entry
+            entry = None
+            if drawn[cy, cx]:
+                at = (slice(cy * T, (cy + 1) * T), slice(cx * T, (cx + 1) * T))
+                entry = (tuple(keys[at].flat), tuple(map(tuple, cell_boxes(solid[at], behind[at]))))
+            found.append((key_of(x, y), entry))
+    return found
+
+
+def dirt_floor(keys, surface):
+    """A hole's floor is dirt: its top-coloured pixels take the dirt ground's colours."""
+    for (j, i) in zip(*np.nonzero(surface < 0)):
+        k = keys[j, i]
+        if k is not None and k[0] == 't':
+            keys[j, i] = 'p' + k[1]
+
+
+def merge_strict(found, pieces, empty, kind=''):
+    """Add a map's `shape_found` / `levels_found` cells to (pieces, empty), in order; raises if a key ever draws two ways."""
+    for key, entry in found:
+        if entry is None:
+            if key in pieces:
+                raise AssertionError(f'{kind}key {key} draws both nothing and a piece')
+            empty.add(key)
+            continue
+        if key in empty:
+            raise AssertionError(f'{kind}key {key} draws both nothing and a piece')
+        if key in pieces and pieces[key] != entry:
+            raise AssertionError(f'{kind}key {key} draws two ways — the 5x5 key is not enough')
+        pieces[key] = entry
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -472,48 +512,127 @@ def random_level_map(rng, tries=200):
     raise RuntimeError('no valid level map')
 
 
-def add_levels(levels, render_levels, pieces, empty):
-    """Render a level map and collect its cells by `level_key` (as `add_shape` does by `cell_key`)."""
-    xs, ys = [x for x, _ in levels], [y for _, y in levels]
-    x0, y0 = min(xs) - 3, min(ys) - 3
-    w, h = max(xs) - x0 + 4, max(ys) - y0 + MAX_RAISE + 6
-    keys, solid, behind, surface = render_levels(levels, x0, y0, w, h)
-    # A hole's floor is dirt: its top-coloured pixels take the dirt ground's colours.
-    for (j, i) in zip(*np.nonzero(surface < 0)):
-        k = keys[j, i]
-        if k is not None and k[0] == 't':
-            keys[j, i] = 'p' + k[1]
-    cells = set(level_keyed_cells(levels))
-    for cy in range(h):
-        for cx in range(w):
-            x, y = x0 + cx, y0 + cy
-            k16 = keys[cy * T:(cy + 1) * T, cx * T:(cx + 1) * T]
-            drawn = any(v is not None for v in k16.flat)
-            if (x, y) not in cells:
-                if drawn:
-                    raise AssertionError(f'a level map drew outside its keyed cells at {(x, y)}')
-                continue
-            key = level_key(levels, x, y)
-            if not drawn:
-                if key in pieces:
-                    raise AssertionError(f'level key {key} draws both nothing and a piece')
-                empty.add(key)
-                continue
-            if key in empty:
-                raise AssertionError(f'level key {key} draws both nothing and a piece')
-            entry = (tuple(k16.flat), tuple(map(tuple, cell_boxes(solid[cy * T:(cy + 1) * T, cx * T:(cx + 1) * T], behind[cy * T:(cy + 1) * T, cx * T:(cx + 1) * T]))))
-            if key in pieces and pieces[key] != entry:
-                raise AssertionError(f'level key {key} draws two ways — the 5x5 key is not enough')
-            pieces[key] = entry
+# ─────────────────────────────────────────────────────────────────────────────
+# Organic holes and plateaus: the way the map generator builds them
+# ─────────────────────────────────────────────────────────────────────────────
+#
+# The map generator takes a smooth noise field, thresholds it per level, snaps each level to aligned
+# blocks of 2, 3 or 4 cells, nests each level inside the one below on all eight sides (a pit inside its
+# hole: its blocks need every neighbouring block in the hole) and removes blocks touching only
+# diagonally. Those shapes have what `random_level_map` lacks: concave corners (ground poking into a
+# hole, a hole's edge stepping sideways), staircases with steps a block long, L / U shapes, notches
+# and peninsulas. `organic_level_map` builds them the same way, so the keys generalise to its maps.
+
+ORGANIC_BLOCKS = (2, 3, 4, 4, 4, 4)
 
 
-def enumerate_levels(render_levels, count, seed=2):
-    """Render `count` random level maps; (pieces, empty) by level key, like `enumerate_pieces`."""
-    rng = random.Random(seed)
-    pieces, empty = {}, set()
-    for _ in range(count):
-        add_levels(random_level_map(rng), render_levels, pieces, empty)
-    return pieces, empty
+def value_noise(rng, bw, bh):
+    """Smooth noise over a bw x bh block grid: two octaves of smoothstepped lattice noise, each at a random scale and offset."""
+    field = [[0.0] * bw for _ in range(bh)]
+    for scale, weight in ((rng.uniform(3.0, 6.0), 1.0), (rng.uniform(1.5, 3.0), rng.uniform(0.2, 0.6))):
+        gw, gh = int(bw / scale) + 3, int(bh / scale) + 3
+        lattice = [[rng.random() for _ in range(gw)] for _ in range(gh)]
+        ox, oy = rng.random() * scale, rng.random() * scale
+        for by in range(bh):
+            for bx in range(bw):
+                u, v = (bx + ox) / scale, (by + oy) / scale
+                i, j = int(u), int(v)
+                fu, fv = u - i, v - j
+                fu, fv = fu * fu * (3 - 2 * fu), fv * fv * (3 - 2 * fv)
+                top = lattice[j][i] * (1 - fu) + lattice[j][i + 1] * fu
+                bottom = lattice[j + 1][i] * (1 - fu) + lattice[j + 1][i + 1] * fu
+                field[by][bx] += weight * (top * (1 - fv) + bottom * fv)
+    return field
+
+
+def drop_diagonals(blocks, allowed, rng):
+    """
+    Remove blocks touching only diagonally: fill one of the two gap blocks (where `allowed(block)` lets),
+    else — or now and then regardless — drop one of the touching blocks.
+    """
+    blocks = set(blocks)
+    for _ in range(60):
+        changed = False
+        xs, ys = [b[0] for b in blocks], [b[1] for b in blocks]
+        if not blocks:
+            break
+        for bx in range(min(xs) - 1, max(xs) + 1):
+            for by in range(min(ys) - 1, max(ys) + 1):
+                a, b, c, e = (bx, by) in blocks, (bx + 1, by) in blocks, (bx, by + 1) in blocks, (bx + 1, by + 1) in blocks
+                if a and e and not b and not c:
+                    gaps, solid = [(bx + 1, by), (bx, by + 1)], [(bx, by), (bx + 1, by + 1)]
+                elif b and c and not a and not e:
+                    gaps, solid = [(bx, by), (bx + 1, by + 1)], [(bx + 1, by), (bx, by + 1)]
+                else:
+                    continue
+                rng.shuffle(gaps)
+                fill = next((g for g in gaps if allowed(g)), None)
+                if fill is not None and rng.random() < 0.75:
+                    blocks.add(fill)
+                else:
+                    blocks.discard(rng.choice(solid))
+                changed = True
+        if not changed:
+            return blocks
+    return blocks
+
+
+def organic_level_map(rng, sign=-1, tries=300):
+    """
+    One level map of the organic family: holes (sign -1, up to MAX_DEPTH deep) or plateaus (sign +1, up
+    to MAX_RAISE high) from a noise field snapped to aligned blocks, each level nested in the one below
+    and cleaned of diagonal-only touches. Rejected until `level_problems` is empty.
+    """
+    for _ in range(tries):
+        S = rng.choice(ORGANIC_BLOCKS)
+        bw, bh = rng.randint(6, 10), rng.randint(5, 9)
+        field = value_noise(rng, bw, bh)
+        values = sorted(v for row in field for v in row)
+        top = 1 + (rng.random() < 0.5 and sign < 0 or rng.random() < 0.6 and sign > 0) * rng.randint(1, MAX_DEPTH if sign < 0 else MAX_RAISE - 1)
+        levels = {}
+        below = None
+        # Each level a higher threshold of the same field (as the map generator's levels are), now and then a field of its own.
+        for k in range(1, top + 1):
+            if k > 1 and rng.random() < 0.3:
+                field = value_noise(rng, bw, bh)
+                values = sorted(v for row in field for v in row)
+            q = rng.uniform(0.3, 0.65) if k == 1 else rng.uniform(0.35, 0.7)
+            cut = values[int(q * (len(values) - 1))]
+            blocks = {(bx, by) for by in range(bh) for bx in range(bw) if field[by][bx] > cut}
+            # A few boundary blocks flipped, for steps and notches the noise alone is slow to make.
+            for _ in range(rng.choice([0, 0, 1, 2, 3])):
+                bx, by = rng.randrange(bw), rng.randrange(bh)
+                near = [(bx + dx, by + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))]
+                if any((n in blocks) != ((bx, by) in blocks) for n in near):
+                    blocks ^= {(bx, by)}
+            cells = lambda bs: {(bx * S + i, by * S + j) for bx, by in bs for i in range(S) for j in range(S)}
+            if below is None:
+                allowed = lambda g: True
+            else:
+                room = inner(below)
+                allowed = lambda g, room=room: all((g[0] * S + i, g[1] * S + j) in room for i in range(S) for j in range(S))
+                blocks = {b for b in blocks if allowed(b)}
+            blocks = drop_diagonals(blocks, allowed, rng)
+            blocks = {b for b in blocks if allowed(b)}
+            if not blocks:
+                break
+            below = cells(blocks)
+            for c in below:
+                levels[c] = sign * k
+        if len(levels) < 2 * S * S or level_problems(levels):
+            continue
+        return levels
+    raise RuntimeError('no valid organic level map')
+
+
+def levels_found(levels, render_levels):
+    """Render a level map; its keyed cells as [(level_key, entry or None)], like `shape_found`."""
+    (x0, y0, w, h), cells, key_of = level_cut(levels)
+
+    def cut(keys, solid, behind, surface):
+        dirt_floor(keys, surface)
+        return cut_cells(keys, solid, behind, x0, y0, w, h, cells, key_of, 'a level map')
+    return per_style(render_levels(levels, x0, y0, w, h), cut)
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -576,8 +695,18 @@ def cliff_key(levels, cliffs, x, y):
             + ''.join('.' if c not in cliffs else 'b' if cliffs[c] else 'c' for c in cells))
 
 
+def cliff_mode(levels, cliffs):
+    """'plain' if the legacy renderer draws the map (every cliff a plain one the old rules allow), else 'composite'."""
+    return 'plain' if cliff_plain(levels, cliffs) and not plain_problems(levels, cliffs) else 'composite'
+
+
 def cliff_problems(levels, cliffs):
     """Why a level map with cliffs can't be drawn (empty if it can)."""
+    return [] if cliff_mode(levels, cliffs) == 'plain' else composite_problems(levels, cliffs)
+
+
+def plain_problems(levels, cliffs):
+    """Why a map of plain cliffs breaks the legacy rules (a cliff stands on one base, ground all round it, the whole outline a wall)."""
     out = []
     at = lambda c: levels.get(c, 0)
     flat = dict(levels)
@@ -638,7 +767,8 @@ def random_cliff_map(rng, tries=400):
                 continue
             levels = {c: 1 for c in hill}
             base = 1
-            room = {(x, y) for (x, y) in inner(hill) if all((x + dx, y + k) in inner(hill) for dx in (-1, 0, 1) for k in range(n + 1))}
+            hill_in = inner(hill)
+            room = {(x, y) for (x, y) in hill_in if all((x + dx, y + k) in hill_in for dx in (-1, 0, 1) for k in range(n + 1))}
             if not room:
                 continue
             xs, ys = [x for x, _ in room], [y for _, y in room]
@@ -666,56 +796,258 @@ def random_cliff_map(rng, tries=400):
             for c in part:
                 levels[c] = base + n + 1
         cliffs = {c: bump for c in cells}
-        if not cliff_problems(levels, cliffs):
+        if cliff_plain(levels, cliffs) and not plain_problems(levels, cliffs):
             return levels, cliffs
     raise RuntimeError('no valid cliff map')
 
 
-def add_cliffs(levels, cliffs, render_levels, level_pieces, level_empty, cliff_pieces, cliff_empty):
+CLIFF_BLOCKS = (3, 4, 4, 4, 4)
+
+
+def organic_cliff_map(rng, tries=400):
     """
-    Render a level map with cliffs and collect its cells: by `cliff_key` near a cliff, by `level_key`
-    elsewhere — into the level pieces, so those must draw as every other level map draws them.
+    One level map the way the map generator builds hills with cliffs (lib/depth `nest`): smooth noise thresholded per level, snapped to
+    aligned blocks, each level inside the one below - one block in from its edge (a terrace), or, in a cliff zone (a second noise field),
+    running right out to the edge so their walls stack into a cliff - diagonal-only touches removed. Returns (levels, cliffs) with the cliffs
+    marked as the generator marks them (`cliff_marks`), rejected until `cliff_problems` is empty.
     """
-    xs, ys = [x for x, _ in levels], [y for _, y in levels]
-    x0, y0 = min(xs) - 3, min(ys) - 3
-    w, h = max(xs) - x0 + 4, max(ys) - y0 + MAX_RAISE + 6
-    keys, solid, behind, surface = render_levels(levels, x0, y0, w, h, cliffs=cliffs)
-    for (j, i) in zip(*np.nonzero(surface < 0)):
-        k = keys[j, i]
-        if k is not None and k[0] == 't':
-            keys[j, i] = 'p' + k[1]
-    cells = set(level_keyed_cells(levels))
-    for cy in range(h):
-        for cx in range(w):
-            x, y = x0 + cx, y0 + cy
-            k16 = keys[cy * T:(cy + 1) * T, cx * T:(cx + 1) * T]
-            drawn = any(v is not None for v in k16.flat)
-            if (x, y) not in cells:
-                if drawn:
-                    raise AssertionError(f'a cliff map drew outside its keyed cells at {(x, y)}')
-                continue
-            if near_cliff(cliffs, x, y):
-                key, pieces, empty = cliff_key(levels, cliffs, x, y), cliff_pieces, cliff_empty
+    for _ in range(tries):
+        S = rng.choice(CLIFF_BLOCKS)
+        bw, bh = rng.randint(6, 11), rng.randint(5, 9)
+        field, zone = value_noise(rng, bw, bh), value_noise(rng, bw, bh)
+        fv, zv = sorted(v for r in field for v in r), sorted(v for r in zone for v in r)
+        zcut = zv[int(rng.uniform(0.25, 0.6) * (len(zv) - 1))]
+        top = rng.choice([2, 3, 3])
+        levels, below = {}, None
+        for k in range(1, top + 1):
+            if k > 1 and rng.random() < 0.5:
+                zone = value_noise(rng, bw, bh)    # this level's own cliff zone
+                zv = sorted(v for r in zone for v in r)
+                zcut = zv[int(rng.uniform(0.15, 0.75) * (len(zv) - 1))]
+            cut = fv[int((rng.uniform(0.25, 0.4) if k == 1 else rng.uniform(0.2, 0.5) + 0.1 * k) * (len(fv) - 1))]
+            want = {(bx, by) for by in range(bh) for bx in range(bw) if field[by][bx] > cut}
+            if below is None:
+                blocks = want
+                allowed = lambda g: True
             else:
-                key, pieces, empty = level_key(levels, x, y), level_pieces, level_empty
-            if not drawn:
-                if key in pieces:
-                    raise AssertionError(f'key {key} draws both nothing and a piece')
-                empty.add(key)
-                continue
-            if key in empty:
-                raise AssertionError(f'key {key} draws both nothing and a piece')
-            entry = (tuple(k16.flat), tuple(map(tuple, cell_boxes(solid[cy * T:(cy + 1) * T, cx * T:(cx + 1) * T], behind[cy * T:(cy + 1) * T, cx * T:(cx + 1) * T]))))
-            if key in pieces and pieces[key] != entry:
-                raise AssertionError(f'key {key} draws two ways — the key window is not enough')
+                nb = lambda b: [(b[0] + dx, b[1] + dy) for dx in (-1, 0, 1) for dy in (-1, 0, 1)]
+                inner = {b for b in want if all(n in below for n in nb(b))}
+                flush = {b for b in want if b in below and zone[b[1]][b[0]] > zcut and any(abs(b[0] - i[0]) <= 2 and abs(b[1] - i[1]) <= 2 for i in inner)}
+                blocks = inner | flush
+                allowed = lambda g, below=below: g in below
+                blocks = drop_diagonals(blocks, allowed, rng)
+                blocks = {b for b in blocks if allowed(b)}
+            if k == 1:
+                blocks = drop_diagonals(blocks, allowed, rng)
+            if len(blocks) < 3:
+                break
+            below = blocks
+            for bx, by in blocks:
+                for i in range(S):
+                    for j in range(S):
+                        levels[(bx * S + i, by * S + j)] = k
+        if len(levels) < 4 * S * S:
+            continue
+        cliffs = cliff_marks(levels)
+        if cliffs and not cliff_problems(levels, cliffs):
+            return levels, cliffs
+    raise RuntimeError('no valid organic cliff map')
+
+
+def cliff_found(levels, cliffs, render_levels):
+    """Render a level map with cliffs; its keyed cells as [(is cliff key, key, entry or None)] (None: draws nothing), like `shape_found`."""
+    (x0, y0, w, h), cells, key_of = level_cut(levels, cliffs)
+
+    def cut(keys, solid, behind, surface):
+        dirt_floor(keys, surface)
+        return [(near, key, entry) for (near, key), entry in cut_cells(keys, solid, behind, x0, y0, w, h, cells, key_of, 'a cliff map')]
+    return per_style(render_levels(levels, x0, y0, w, h, cliffs=cliffs), cut)
+
+
+def merge_found(found, level_pieces, level_empty, cliff_pieces, cliff_empty, strict=True):
+    """
+    Add a map's `cliff_found` cells to the pieces. A key that would draw two ways - against the pieces so far, or in the map itself -
+    raises (strict), or (not strict) is left out alone: the first drawing of a key stays, the map's other cells are kept.
+    Returns True if every cell was kept.
+    """
+    mine, bad = {}, set()
+    for near, key, entry in found:
+        pieces, empty = (cliff_pieces, cliff_empty) if near else (level_pieces, level_empty)
+        clash = (key in mine and mine[key] != entry) or (entry is None and key in pieces) or (entry is not None and (key in empty or (key in pieces and pieces[key] != entry)))
+        if clash:
+            if strict:
+                raise AssertionError(f'key {key} draws two ways - the key window is not enough')
+            bad.add(key)
+        mine[key] = entry
+    for near, key, entry in found:
+        if key in bad:
+            continue
+        pieces, empty = (cliff_pieces, cliff_empty) if near else (level_pieces, level_empty)
+        if entry is None:
+            empty.add(key)
+        else:
             pieces[key] = entry
+    return not bad
 
 
-def enumerate_cliffs(render_levels, count, level_pieces, level_empty, seed=3):
-    """Render `count` random cliff maps; (pieces, empty) by cliff key, adding their other cells to the level pieces."""
-    rng = random.Random(seed)
-    pieces, empty = {}, set()
-    for _ in range(count):
-        levels, cliffs = random_cliff_map(rng)
-        add_cliffs(levels, cliffs, render_levels, level_pieces, level_empty, pieces, empty)
-    return pieces, empty
+# ── Cliffs that meet slopes, step, or differ in height (composite cliffs) ─────
+#
+# A cliff group (`cliff_groups`) whose outline is all one sheer wall on one base is PLAIN and is drawn as one
+# bank (heightfield.cliff_heights). Any other group is COMPOSITE: its outline is a mix of cliff edges (a side
+# neighbour 2-3 levels lower; a "kind" is (top level a, foot level b)) and slope edges (one level lower), and
+# `heightfield.render_levels` draws the map as an ordinary slope render (every level a slope) with, in the
+# cells round each cliff edge (`cliff_zones`), the wall of that kind drawn as a stand-alone cliff.
+
+SIDES = ((1, 0), (-1, 0), (0, 1), (0, -1))
+
+
+def cliff_marks(levels):
+    """The cliffs of a raised level map, as the map generator marks them: for every cell with a side neighbour 2-3
+    levels lower (a hole is no foot), all cells of its top - the 4-connected region at its level or above."""
+    at = lambda c: levels.get(c, 0)
+    uppers = [c for c, v in levels.items() if any(2 <= v - at((c[0] + dx, c[1] + dy)) <= 3 and at((c[0] + dx, c[1] + dy)) >= 0 for dx, dy in SIDES)]
+    marks, seen = {}, set()
+    for u in sorted(uppers):
+        k = levels[u]
+        if (k, u) in seen:
+            continue
+        todo, comp = [u], set()
+        while todo:
+            c = todo.pop()
+            if c in comp or at(c) < k:
+                continue
+            comp.add(c)
+            todo += [(c[0] + dx, c[1] + dy) for dx, dy in SIDES]
+        seen |= {(k, c) for c in comp}
+        for c in comp:
+            marks[c] = True
+    return marks
+
+
+def group_edges(levels, g):
+    """The boundary of a cliff group: [(u, (dx, dy), drop)] for each cell u of g with a side neighbour outside it."""
+    return [(u, d, levels[u] - levels.get((u[0] + d[0], u[1] + d[1]), 0)) for u in sorted(g) for d in SIDES
+            if (u[0] + d[0], u[1] + d[1]) not in g]
+
+
+def cliff_plain(levels, cliffs):
+    """Whether every cliff group is the legacy kind: all its edges drop the cliff's n, all ground round it at its base."""
+    for g, base, top, bump in cliff_groups(levels, cliffs):
+        ring = {(x + dx, y + dy) for x, y in g for dx in (-1, 0, 1) for dy in (-1, 0, 1)} - g
+        if any(levels.get(r, 0) != base or r in cliffs for r in ring) or any(d != top - base for _, _, d in group_edges(levels, g)):
+            return False
+    return True
+
+
+def cliff_zones(levels, cliffs):
+    """
+    For a composite cliff map: (kinds, slope) - kinds = [(a, b, U, bump, core)] per cliff kind in each group (U: the 4-connected
+    cells at level >= a holding its edges; core: the cells that are drawn as its wall: each edge cell, the n rows below a
+    south edge, the row above a north one), slope = the cells of slope edges (the edge cell, the row above and the rows below it).
+    """
+    kinds, slope = [], set()
+    for g, base, top, bump in cliff_groups(levels, cliffs):
+        by = {}
+        for u, d, drop in group_edges(levels, g):
+            v = (u[0] + d[0], u[1] + d[1])
+            if drop >= 2:
+                by.setdefault((levels[u], levels.get(v, 0)), []).append((u, d))
+            else:
+                slope |= {u, v}
+                if d == (0, 1):
+                    slope |= {(u[0], u[1] + k) for k in range(1, MAX_CLIFF + 1)}
+                elif d == (0, -1):
+                    slope.add((u[0], u[1] - 1))
+        for (a, b), edges in sorted(by.items()):
+            seen, comps = set(), []
+            for (u, d) in edges:
+                if u in seen:
+                    continue
+                todo, comp = [u], set()
+                while todo:
+                    c = todo.pop()
+                    if c in comp or c not in g or levels[c] < a:
+                        continue
+                    comp.add(c)
+                    todo += [(c[0] + dx, c[1] + dy) for dx, dy in SIDES]
+                seen |= comp
+                core = set()
+                for (u2, d2) in edges:
+                    if u2 in comp:
+                        core.add(u2)
+                        if d2 == (0, 1):
+                            core |= {(u2[0], u2[1] + k) for k in range(1, a - b + 1)}
+                        elif d2 == (0, -1):
+                            core.add((u2[0], u2[1] - 1))
+                kinds.append((a, b, comp, any(cliffs[c] for c in comp), core))
+    return kinds, slope
+
+
+def composite_problems(levels, cliffs):
+    """
+    Why a composite cliff map (see `cliff_zones`) can't be drawn: every group's edges drop 1-3 levels (a cliff
+    edge, 2-3, stands on ground, not a hole); a cliff's top is a drawable shape; the n rows of ground under a
+    south cliff edge are at its foot level and clear of every cliff; the cells beside them are the cliff itself,
+    the foot's ground, or the slope terrace a wall's end meets.
+    """
+    out = []
+    at = lambda c: levels.get(c, 0)
+    for g, base, top, bump in cliff_groups(levels, cliffs):
+        where = min(g)
+        if base < 0:
+            out.append(f'cliff at {where} stands in a hole')
+        if not 1 <= top - base <= MAX_CLIFF + 1:
+            out.append(f'cliff at {where}: {top - base} levels')
+        if problems(g):
+            out.append(f'cliff at {where}: {problems(g)[0]}')
+        for u, d, drop in group_edges(levels, g):
+            v = (u[0] + d[0], u[1] + d[1])
+            if not 1 <= drop <= MAX_CLIFF:
+                out.append(f'cliff at {where}: an edge at {u} drops {drop}')
+            if drop >= 2 and at(v) < 0:
+                out.append(f'cliff at {where}: its foot at {v} is a hole')
+            if drop >= 2 and d == (0, 1):
+                a = levels[u]
+                for k in range(1, drop + 1):
+                    c = (u[0], u[1] + k)
+                    if at(c) != a - drop or c in cliffs:
+                        out.append(f'cliff at {where}: its face at {c} is not on its foot')
+                    for dx in (-1, 1):
+                        c = (u[0] + dx, u[1] + k)
+                        if c not in g and not 0 <= at(c) <= a - 1:
+                            out.append(f'cliff at {where}: its face at {c} is not on its foot')
+                if (u[0], u[1] + drop + 1) in g:
+                    out.append(f'cliff at {where}: face sandwiched at {(u[0], u[1] + drop)}')
+            if drop >= 2 and d != (0, 1):
+                # a side or north wall's foot ground is flat ground at its own level, two cells out.
+                for k in (1, 2):
+                    c = (u[0] + d[0] * k, u[1] + d[1] * k)
+                    if c not in g and at(c) != at(v) and at(c) != levels[u] - 1:
+                        out.append(f'cliff at {where}: the ground at {c} beside its wall is uneven')
+    return out
+
+
+# The composite test scenes: block art, one char per BLOCK x BLOCK cells, the digit the level (a level flush with the one below it
+# makes a cliff: a lone `2` is a 2-level cliff on the ground). Each is its own level map; see generate-ledge-tiles.py `composite_scene`.
+COMPOSITE_SCENES = {
+    'stepped': ['..2222222222222222..', '..2222222222222222..', '..2222222222222222..', '..2222222222......', '..2222222222......', '..2222222222......'],
+    'notched': ['2222222222222', '2222222222222', '2222222222222', '2222..22222222', '2222..2222222'],
+    'meets-slope': ['1111111111', '1111111111', '1112222111', '1112222111', '1112222111'],
+    'terrace-3': ['.3333333333.', '.3333333333.', '.3333333333.', '.3333333333.'],
+    'cliff-on-terrace': ['1111111111', '1222222221', '1222222221', '1233332221', '1111111111'],
+    'stacked-steps': ['.11111111111.', '.12222222221.', '.12222222221.', '.12233333221.', '.12233333221.'],
+}
+
+
+def block_map(art, block=4, ox=0, oy=0):
+    return {(ox + bx * block + i, oy + by * block + j): int(ch) for by, row in enumerate(art) for bx, ch in enumerate(row) if ch.isdigit()
+            for i in range(block) for j in range(block)}
+
+
+def composite_scene_maps():
+    """[(name, levels, cliffs)] of COMPOSITE_SCENES, cliffs marked as the generator marks them."""
+    out = []
+    for name, art in COMPOSITE_SCENES.items():
+        lv = block_map(art)
+        out.append((name, lv, cliff_marks(lv)))
+    return out

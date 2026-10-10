@@ -9352,6 +9352,47 @@ def rect_sheet(name: str, base: tuple[int, int, int]):
     return sheet, 0, 0, outline
 
 
+# Terrains whose edges fray into loose grains instead of the template's ragged outline (sand, gravel,
+# ash): the border is a wandering line, 3px of it thinning out, with a few stray grains past it.
+SCATTER = ("sand", "gravel", "ash")
+SCATTER_INSET = 2
+SCATTER_WAVE_X = [0, 0, 1, 1, 2, 2, 2, 1, 1, 0, 0, 0, 1, 1, 1, 0]
+SCATTER_WAVE_Y = [1, 1, 0, 0, 0, 1, 1, 2, 2, 2, 1, 1, 0, 0, 0, 1]
+SCATTER_KEEP = (0.0, 0.5, 0.85, 1.0)  # chance a grain survives, by depth in from the edge
+
+
+def scatter_sheet(base: tuple[int, int, int]) -> Image.Image:
+    """A frayed-edge 15-tile sheet for a SCATTER terrain, laid out like the template's."""
+    sheet = Image.new("RGBA", (5 * TILE, 3 * TILE), (0, 0, 0, 0))
+    px = sheet.load()
+    for (col, row), (sides, corners) in RECT_LAYOUT.items():
+        for y in range(TILE):
+            for x in range(TILE):
+                out = (col * TILE + x, row * TILE + y)
+                if not sides and not corners:
+                    px[out] = (*base, 255)
+                    continue
+                gaps = {"N": y - SCATTER_WAVE_X[x], "S": TILE - 1 - y - SCATTER_WAVE_X[(x + 5) % TILE],
+                        "W": x - SCATTER_WAVE_Y[y], "E": TILE - 1 - x - SCATTER_WAVE_Y[(y + 7) % TILE]}
+                d = min([gaps[s] for s in sides] or [TILE])
+                for corner in corners.split():
+                    d = min(d, max(gaps[corner[0]], gaps[corner[1]]))
+                d -= SCATTER_INSET
+                if d < -1:
+                    continue
+                h = pixel_hash(*out, 211)
+                if d == -1:
+                    if h <= 0.14:
+                        px[out] = (*darken(base, 0.82), 255)
+                    continue
+                if h > SCATTER_KEEP[min(d, 3)]:
+                    continue
+                k = pixel_hash(*out, 212)
+                color = darken(base, 0.86) if d < 3 and k < 0.35 else darken(base, 1.07) if d < 3 and k > 0.85 else base
+                px[out] = (*color, 255)
+    return sheet
+
+
 def draw_bear_skin(w: int, h: int) -> Image.Image:
     """A flat bear-skin rug seen from above, head west: body, splayed legs with pale claws, ears,
     a lighter muzzle, a stub tail. Dark-rimmed fur, a hashed lighter/darker coat, 1px clear margin."""
@@ -11405,6 +11446,8 @@ def main(argv: list[str]) -> None:
             continue
         base = hex_to_rgb(color)
         sheet, replaced, mid_replaced, mid_target = rect_sheet(name, base) if name in RECTS else recolor(template, base)
+        if name in SCATTER:
+            sheet = scatter_sheet(base)
         extra = ""
         if name in PATTERNS:
             extra += f" + pattern ({apply_pattern(sheet, name, base)} px)"

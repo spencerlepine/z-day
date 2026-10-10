@@ -182,7 +182,7 @@ export interface ItemMetadata {
 	 * described in the item's `description` instead. A player-facing "STAMINA +30s" line would
 	 * want its own formatted field, not this shape.
 	 */
-	_buff?: BuffApplication;
+	_buff?: BuffApplication | readonly BuffApplication[];
 	/**
 	 * The damage-over-time affliction this item's attacks *leave on what they hit* — see Debuffs.ts.
 	 *
@@ -246,6 +246,11 @@ export interface ItemMetadata {
 	_consumeSound?: string;
 	/** Set on items whose art has been through the sprite pipeline. Non-functional. */
 	_migrationStatus?: string;
+	/**
+	 * A mounted gun's projectile data carrier, never a real item: `addToInventory` refuses it and the
+	 * dev inventory skips it.
+	 */
+	_projectileOnly?: boolean;
 
 	// --- Weapons, all ranges in tiles ---
 	_weaponType?: WeaponType;
@@ -270,6 +275,8 @@ export interface ItemMetadata {
 	_sprayLengthJitter?: number;
 	/** The particle a `SPRAY` streams along its ray while held. Absent = no stream drawn. */
 	_sprayParticle?: VfxEffect;
+	/** Px ahead of the player's centre a `SPRAY`'s particles start; the damage ray still starts at the player. */
+	_sprayParticleStartPx?: number;
 	/**
 	 * On a thrown or launched round: the particle it trails in flight, one every few px of path,
 	 * from its tail (rocket smoke, flare sparks). Absent = no trail.
@@ -939,6 +946,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
 			attackStat: 260,
 			_throwType: ThrowType.ROCKET,
 			_blastRadius: 1.75,
+			_projectileOnly: true,
 			_projectileSprite: 'tank-shell',
 			_trailParticle: VfxEffect.ROCKET_SMOKE,
 			_explosionEffect: VfxEffect.ROCKET_EXPLOSION,
@@ -967,6 +975,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
 			attackStat: 180,
 			_throwType: ThrowType.GRENADE,
 			_blastRadius: 2.25,
+			_projectileOnly: true,
 			_projectileSprite: 'mortar-shell',
 			_explosionEffect: VfxEffect.GRENADE_EXPLOSION,
 			_explosionSound: '/sfx/explosives/mortar-blast.ogg',
@@ -1260,104 +1269,104 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
 	},
 	// The three themed keys. Each is the door key with a different name and scene — same sprite,
 	// same shape — because what distinguishes them is only which `requiresKey` names them.
-	[ItemId.VAULT_DOOR_KEY]: {
-		id: ItemId.VAULT_DOOR_KEY,
+	[ItemId.VAULT_KEY_CARD]: {
+		id: ItemId.VAULT_KEY_CARD,
 		category: ItemCategory.MISC,
-		name: 'Vault Door Key',
+		name: 'Vault Key Card',
 		description: 'A heavy stamped key. Whatever it opens was worth sealing.',
-		sprite: 'door-key',
+		sprite: 'vault-key-card',
 		droppable: false,
 		consumable: false,
 		stackable: false,
 		maxStack: 1,
 		metadata: {
 			_rarity: Rarity.EPIC,
-			_cutscene: StorySceneId.FOUND_VAULT_DOOR_KEY,
+			_cutscene: StorySceneId.FOUND_VAULT_KEY_CARD,
 			_migrationStatus: 'imageCreated',
 		},
 	},
-	[ItemId.WAREHOUSE_DOOR_KEY]: {
-		id: ItemId.WAREHOUSE_DOOR_KEY,
+	[ItemId.WAREHOUSE_KEY_CARD]: {
+		id: ItemId.WAREHOUSE_KEY_CARD,
 		category: ItemCategory.MISC,
-		name: 'Warehouse Door Key',
+		name: 'Warehouse Key Card',
 		description: 'A loading-bay key on a snapped lanyard.',
-		sprite: 'door-key-warehouse',
+		sprite: 'warehouse-key-card',
 		droppable: false,
 		consumable: false,
 		stackable: false,
 		maxStack: 1,
 		metadata: {
 			_rarity: Rarity.RARE,
-			_cutscene: StorySceneId.FOUND_WAREHOUSE_DOOR_KEY,
+			_cutscene: StorySceneId.FOUND_WAREHOUSE_KEY_CARD,
 			_migrationStatus: 'imageCreated',
 		},
 	},
-	[ItemId.LAB_DOOR_KEY]: {
-		id: ItemId.LAB_DOOR_KEY,
+	[ItemId.LAB_KEY_CARD]: {
+		id: ItemId.LAB_KEY_CARD,
 		category: ItemCategory.MISC,
-		name: 'Lab Door Key',
+		name: 'Lab Key Card',
 		description: 'A keycard-shaped blank, still warm. Someone left in a hurry.',
-		sprite: 'door-key-lab',
+		sprite: 'lab-key-card',
 		droppable: false,
 		consumable: false,
 		stackable: false,
 		maxStack: 1,
 		metadata: {
 			_rarity: Rarity.LEGENDARY,
-			_cutscene: StorySceneId.FOUND_LAB_DOOR_KEY,
+			_cutscene: StorySceneId.FOUND_LAB_KEY_CARD,
 			_migrationStatus: 'imageCreated',
 		},
 	},
-	[ItemId.HOSPITAL_DOOR_KEY]: {
-		id: ItemId.HOSPITAL_DOOR_KEY,
+	[ItemId.HOSPITAL_KEY_CARD]: {
+		id: ItemId.HOSPITAL_KEY_CARD,
 		category: ItemCategory.MISC,
-		name: 'Hospital Door Key',
+		name: 'Hospital Key Card',
 		description:
 			'A level-3 keycard, scuffed from use. The hospital never fully locked down.',
-		sprite: 'door-key-hospital',
+		sprite: 'hospital-key-card',
 		droppable: false,
 		consumable: false,
 		stackable: false,
 		maxStack: 1,
 		metadata: {
 			_rarity: Rarity.RARE,
-			_cutscene: StorySceneId.FOUND_HOSPITAL_DOOR_KEY,
+			_cutscene: StorySceneId.FOUND_HOSPITAL_KEY_CARD,
 			_isKey: true,
 			_migrationStatus: 'imageCreated',
 		},
 	},
-	[ItemId.POWER_PLANT_DOOR_KEY]: {
-		id: ItemId.POWER_PLANT_DOOR_KEY,
+	[ItemId.POWER_PLANT_KEY_CARD]: {
+		id: ItemId.POWER_PLANT_KEY_CARD,
 		category: ItemCategory.MISC,
-		name: 'Power Plant Door Key',
+		name: 'Power Plant Key Card',
 		description:
 			'A red level-4 keycard. Whoever carried it kept the lights on.',
-		sprite: 'door-key-power-plant',
+		sprite: 'power-plant-key-card',
 		droppable: false,
 		consumable: false,
 		stackable: false,
 		maxStack: 1,
 		metadata: {
 			_rarity: Rarity.RARE,
-			_cutscene: StorySceneId.FOUND_POWER_PLANT_DOOR_KEY,
+			_cutscene: StorySceneId.FOUND_POWER_PLANT_KEY_CARD,
 			_isKey: true,
 			_migrationStatus: 'imageCreated',
 		},
 	},
-	[ItemId.BIOLAB_DOOR_KEY]: {
-		id: ItemId.BIOLAB_DOOR_KEY,
+	[ItemId.BIOLAB_KEY_CARD]: {
+		id: ItemId.BIOLAB_KEY_CARD,
 		category: ItemCategory.MISC,
-		name: 'Biolab Door Key',
+		name: 'Biolab Key Card',
 		description:
 			'A biolab authorization card. Clearance B, and nothing about it is reassuring.',
-		sprite: 'door-key-biolab',
+		sprite: 'biolab-key-card',
 		droppable: false,
 		consumable: false,
 		stackable: false,
 		maxStack: 1,
 		metadata: {
 			_rarity: Rarity.LEGENDARY,
-			_cutscene: StorySceneId.FOUND_BIOLAB_DOOR_KEY,
+			_cutscene: StorySceneId.FOUND_BIOLAB_KEY_CARD,
 			_isKey: true,
 			_migrationStatus: 'imageCreated',
 		},
@@ -2320,15 +2329,14 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
 		consumable: true,
 		stackable: true,
 		maxStack: 3,
-		// ELECTRICITY is the speed buff (BUFF_DEFS). `_buff` holds exactly one application, so the
-		// stamina half of "speed + stamina" isn't expressible yet.
-		// TODO-FEATURE: let `_buff` take a list so one drink can grant ELECTRICITY *and*
-		// STAMINA_BOOST — `consumeInventoryItem` already applies every effect an item declares, so
-		// this is a shape change in ItemMetadata plus a loop there.
+		// Speed (ELECTRICITY) and the deeper, cheaper stamina pool (STAMINA_BOOST).
 		metadata: {
 			_rarity: Rarity.RARE,
 			hungerRestore: 5,
-			_buff: { type: BuffType.ELECTRICITY, durationSeconds: 20 },
+			_buff: [
+				{ type: BuffType.ELECTRICITY, durationSeconds: 20 },
+				{ type: BuffType.STAMINA_BOOST, durationSeconds: 20 },
+			],
 			_consumeSound: '/sfx/items/drink.ogg',
 			_migrationStatus: 'imageCreated',
 		},
@@ -2344,11 +2352,12 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
 		consumable: true,
 		stackable: true,
 		maxStack: 10,
-		// TODO-FEATURE: same single-`_buff` limit as White Monster — the stamina half awaits a
-		// multi-buff `_buff`. Speed only for now.
 		metadata: {
 			_rarity: Rarity.COMMON,
-			_buff: { type: BuffType.ELECTRICITY, durationSeconds: 15 },
+			_buff: [
+				{ type: BuffType.ELECTRICITY, durationSeconds: 15 },
+				{ type: BuffType.STAMINA_BOOST, durationSeconds: 15 },
+			],
 			_consumeSound: '/sfx/items/eat.ogg',
 			_migrationStatus: 'imageCreated',
 		},
@@ -2689,6 +2698,8 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
 			_sprayConeDegrees: 7,
 			_sprayLengthJitter: 0.15,
 			_sprayParticle: VfxEffect.FLAME_PARTICLE,
+			// The flame appears a little past the nozzle; the damage ray starts at the weapon.
+			_sprayParticleStartPx: 14,
 			_overheat: {
 				max: 100,
 				heatPerShot: 5,

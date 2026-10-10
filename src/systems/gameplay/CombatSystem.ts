@@ -214,7 +214,7 @@ const SPRAY_ON_TARGET_FRACTION = 0.7;
 /** Spray particles emitted per second while a stream is live. */
 const SPRAY_PARTICLE_RATE = 70;
 
-/** Px ahead of the player's centre a spray stream's particles start — about the nozzle. */
+/** Default px ahead of the player's centre a spray stream's particles start — about the nozzle. */
 const SPRAY_MUZZLE_PX = 5;
 
 /** Px ahead of the shooter a muzzle flash is drawn — about the barrel tip. */
@@ -300,6 +300,7 @@ export class CombatSystem {
 		angle: number;
 		length: number;
 		halfAngle: number;
+		startPx: number;
 		remaining: number;
 	} | null = null;
 	private sprayEmitter = new RateEmitter(SPRAY_PARTICLE_RATE);
@@ -808,6 +809,7 @@ export class CombatSystem {
 				angle,
 				length,
 				halfAngle,
+				startPx: meta._sprayParticleStartPx ?? SPRAY_MUZZLE_PX,
 				remaining: tick * SPRAY_STREAM_HOLD_TICKS,
 			};
 		}
@@ -829,7 +831,7 @@ export class CombatSystem {
 		}
 		const count = this.sprayEmitter.advance(dt);
 		if (count === 0 || !this.particleSystem) return;
-		const reach = Math.max(0, stream.length - SPRAY_MUZZLE_PX);
+		const reach = Math.max(0, stream.length - stream.startPx);
 		for (let n = 0; n < count; n++) {
 			const a =
 				stream.angle +
@@ -838,8 +840,8 @@ export class CombatSystem {
 			const dy = Math.sin(a);
 			this.particleSystem.emitStream(
 				stream.effect,
-				player.centerX + dx * SPRAY_MUZZLE_PX,
-				player.centerY + dy * SPRAY_MUZZLE_PX,
+				player.centerX + dx * stream.startPx,
+				player.centerY + dy * stream.startPx,
 				dx,
 				dy,
 				reach,
@@ -1446,7 +1448,7 @@ export class CombatSystem {
 	}
 
 	/**
-	 * Takes hold of the crosshair target while `LOCK_ON` is held mid-fight, and keeps it for
+	 * Takes hold of the crosshair target while `LOCK_ON` is held, and keeps it for
 	 * `LOCK_ON_GRACE_SECONDS` once that stops being true. A target that dies drops at once.
 	 */
 	private updateLockOn(dt: number) {
@@ -1481,11 +1483,12 @@ export class CombatSystem {
 	}
 
 	/**
-	 * Whether a `LOCK_ON` press would take hold: a fight is on and the crosshair has a target.
+	 * Whether a `LOCK_ON` press would take hold: the crosshair has a target, i.e. one is inside the
+	 * weapon's notice radius.
 	 * Mounted, the crosshair is already dropped, so the gun keeps its manual aim.
 	 */
 	canLockOn(): boolean {
-		return this.crosshairTarget !== null && this.enemySystem.isInCombat();
+		return this.crosshairTarget !== null;
 	}
 
 	/** The point the player must face this frame while `LOCK_ON` is held, or null when not locked. */

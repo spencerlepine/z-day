@@ -2,17 +2,25 @@ name: lamp
 render: {inner_lines: selout, depth_jump: 0.1, ao: {strength: 0.5, threshold: 0.35}}
 materials:
   base: {ramp: gunmetal}
-  glass: {ramp: glass_amber}
-  cap: {ramp: steel, priority: 2}
+  glass: {ramp: caution_yellow}
+  cap: {ramp: olive_drab, priority: 3}
+  trim: {ramp: steel, priority: 2}
+  handle: {ramp: gunmetal, priority: 1}
 groups:
   base: {k: 0.0}
   glass: {k: 0.0, join: 0.0}
   cap: {k: 0.0, join: 0.0}
+  trim: {k: 0.0, join: 0.0}
   bail: {k: 0.0, join: 0.0}
 parts:
-  - {name: base, group: base, mat: base, cone: {a: [0, 0, 0], b: [0, 0, 0.24], r1: 0.44, r2: 0.42}}
-  - {name: globe, group: glass, mat: glass, ellipsoid: {c: [0, 0, 0.62], r: [0.42, 0.42, 0.5]}}
-  - {name: cap, group: cap, mat: cap, cone: {a: [0, 0, 1.02], b: [0, 0, 1.14], r1: 0.2, r2: 0.16}}
-  - {name: bail-l, group: bail, mat: cap, cone: {a: [-0.4, 0, 0.7], b: [-0.3, 0, 1.3], r1: 0.07}}
-  - {name: bail-r, group: bail, mat: cap, cone: {a: [0.4, 0, 0.7], b: [0.3, 0, 1.3], r1: 0.07}}
-  - {name: bail-t, group: bail, mat: cap, cone: {a: [-0.3, 0, 1.3], b: [0.3, 0, 1.3], r1: 0.07}}
+  - {name: foot, group: base, mat: base, cone: {a: [0, 0, 0], b: [0, 0, 0.32], r1: 0.48, r2: 0.4}}
+  - {name: rim, group: trim, mat: trim, cone: {a: [0, 0, 0.32], b: [0, 0, 0.42], r1: 0.42, r2: 0.42}}
+  - {name: g1, group: glass, mat: glass, cone: {a: [0, 0, 0.42], b: [0, 0, 0.82], r1: 0.4, r2: 0.4}}
+  - {name: g2, group: glass, mat: glass, cone: {a: [0, 0, 0.82], b: [0, 0, 1.0], r1: 0.4, r2: 0.28}}
+  - {name: g3, group: glass, mat: glass, cone: {a: [0, 0, 1.0], b: [0, 0, 1.18], r1: 0.28, r2: 0.4}}
+  - {name: g4, group: glass, mat: glass, cone: {a: [0, 0, 1.18], b: [0, 0, 1.4], r1: 0.4, r2: 0.38}}
+  - {name: lid, group: cap, mat: cap, cone: {a: [0, 0, 1.4], b: [0, 0, 1.56], r1: 0.42, r2: 0.32}}
+  - {name: knob, group: trim, mat: trim, cone: {a: [0, 0, 1.56], b: [0, 0, 1.68], r1: 0.13, r2: 0.12}}
+  - {name: bail-l, group: bail, mat: handle, cone: {a: [-0.34, 0, 1.5], b: [-0.30, 0, 1.8], r1: 0.07}}
+  - {name: bail-r, group: bail, mat: handle, cone: {a: [0.34, 0, 1.5], b: [0.30, 0, 1.8], r1: 0.07}}
+  - {name: bail-t, group: bail, mat: handle, cone: {a: [-0.30, 0, 1.8], b: [0.30, 0, 1.8], r1: 0.07}}

@@ -5,7 +5,11 @@
  *   Close Chrome completely before running (Chrome locks the profile directory).
  *
  * Usage:
- *   node gemini-image.mjs "<prompt>" [output-name]
+ *   node gemini-image.mjs "<prompt>" [output-name] [--headed] [--keep-bg]
+ *
+ *   Runs headless by default. Use --headed for first-time Google sign-in.
+ *   If a debug-port Chrome is already running, it is reused as-is.
+ *   Use --keep-bg to skip neon green removal and cropping (for full scenes).
  *
  * Examples:
  *   node gemini-image.mjs "16x16 pixel art wire cutters on a neon green background"
@@ -18,7 +22,8 @@
  *   4. Clicks send
  *   5. Waits for the image to generate
  *   6. Downloads it
- *   7. Strips the neon green background and saves it to output/<name>.png
+ *   7. Strips the neon green background, crops to the subject with 20px
+ *      transparent padding, and saves it to output/<name>.png
  */
 
 import puppeteer from 'puppeteer';
@@ -26,7 +31,7 @@ import sharp from 'sharp';
 import { mkdirSync, readdirSync, renameSync, unlinkSync } from 'fs';
 import { join, resolve } from 'path';
 import { setTimeout as sleep } from 'timers/promises';
-import { spawn } from 'child_process';
+import { spawn, execSync } from 'child_process';
 
 const TOOL_DIR = resolve(import.meta.dirname);
 const OUTPUT_DIR = join(TOOL_DIR, 'output');
@@ -34,14 +39,20 @@ const DOWNLOADS_DIR = join(process.env.HOME, 'Downloads');
 const CHROME_PATH = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const PUPPET_PROFILE = join(process.env.HOME, '.chrome-puppeteer-profile');
 
-const promptArg = process.argv[2];
+const CROP_PADDING = 20;
+
+const HEADED = process.argv.includes('--headed');
+const KEEP_BG = process.argv.includes('--keep-bg');
+const positionalArgs = process.argv.slice(2).filter(a => a !== '--headed' && a !== '--keep-bg');
+
+const promptArg = positionalArgs[0];
 if (!promptArg?.trim()) {
-  console.error('Usage: node gemini-image.mjs "<prompt>" [output-name]');
+  console.error('Usage: node gemini-image.mjs "<prompt>" [output-name] [--headed] [--keep-bg]');
   process.exit(1);
 }
 
 const prompt = promptArg.trim().replace(/\n+/g, ' ');
-const outputName = process.argv[3] || 'output';
+const outputName = positionalArgs[1] || 'output';
 mkdirSync(OUTPUT_DIR, { recursive: true });
 
 console.log(`Output name: ${outputName}.png`);
@@ -119,32 +130,52 @@ async function removeNeonGreen(inputPath, outputPath) {
     }
   }
 
-  await sharp(Buffer.from(pixels), { raw: { width, height, channels } })
-    .png()
-    .toFile(outputPath);
+  // Crop to the opaque content bounds, then re-add transparent padding.
+  let minX = width, minY = height, maxX = -1, maxY = -1;
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      if (pixels[(y * width + x) * channels + 3] > 0) {
+        if (x < minX) minX = x;
+        if (x > maxX) maxX = x;
+        if (y < minY) minY = y;
+        if (y > maxY) maxY = y;
+      }
+    }
+  }
+
+  let image = sharp(Buffer.from(pixels), { raw: { width, height, channels } });
+  if (maxX >= 0) {
+    image = image
+      .extract({ left: minX, top: minY, width: maxX - minX + 1, height: maxY - minY + 1 })
+      .extend({
+        top: CROP_PADDING,
+        bottom: CROP_PADDING,
+        left: CROP_PADDING,
+        right: CROP_PADDING,
+        background: { r: 0, g: 0, b: 0, alpha: 0 },
+      });
+  }
+  await image.png().toFile(outputPath);
 }
 
 async function main() {
   const DEBUG_PORT = 9222;
 
-  // Check if Chrome is already running with debug port
-  let alreadyRunning = false;
+  // Kill whatever is listening on the debug port so every run starts fresh
   try {
-    const { get } = await import('http');
-    await new Promise((resolve, reject) => {
-      get(`http://127.0.0.1:${DEBUG_PORT}/json/version`, res => {
-        let body = '';
-        res.on('data', c => body += c);
-        res.on('end', () => resolve(JSON.parse(body)));
-      }).on('error', reject);
-    });
-    alreadyRunning = true;
-    console.log('Chrome already running with debug port. Connecting...');
+    const pids = execSync(`lsof -ti tcp:${DEBUG_PORT}`, { encoding: 'utf8' }).trim().split('\n').filter(Boolean);
+    for (const pid of pids) {
+      try { process.kill(Number(pid), 'SIGKILL'); } catch {}
+    }
+    if (pids.length) {
+      console.log(`Killed existing process(es) on port ${DEBUG_PORT}: ${pids.join(', ')}`);
+      await sleep(1500);
+    }
   } catch {
-    // Not running, need to launch
+    // lsof exits non-zero when nothing is listening
   }
 
-  if (!alreadyRunning) {
+  {
     // Remove stale locks from puppet profile
     for (const f of ['SingletonLock', 'SingletonSocket', 'SingletonCookie']) {
       try { unlinkSync(join(PUPPET_PROFILE, f)); } catch {}
@@ -157,6 +188,7 @@ async function main() {
       '--no-default-browser-check',
       '--disable-blink-features=AutomationControlled',
       `--user-data-dir=${PUPPET_PROFILE}`,
+      ...(HEADED ? [] : ['--headless=new']),
     ], {
       detached: true,
       stdio: 'ignore',
@@ -181,6 +213,12 @@ async function main() {
   // Check if we need to sign in
   const url = page.url();
   if (url.includes('accounts.google.com') || url.includes('/signin')) {
+    if (!HEADED) {
+      console.error('Not signed in. Close the headless Chrome and re-run with --headed to sign in once.');
+      await page.close();
+      browser.disconnect();
+      process.exit(1);
+    }
     console.log('\n========================================');
     console.log('  NOT SIGNED IN — one-time setup needed');
     console.log('  Sign in to Google in the browser window.');
@@ -294,8 +332,12 @@ async function main() {
   const tmpPath = join(OUTPUT_DIR, `${outputName}.tmp.png`);
   renameSync(newFile, tmpPath);
 
-  console.log('Removing neon green background...');
-  await removeNeonGreen(tmpPath, join(OUTPUT_DIR, `${outputName}.png`));
+  if (KEEP_BG) {
+    await sharp(tmpPath).png().toFile(join(OUTPUT_DIR, `${outputName}.png`));
+  } else {
+    console.log('Removing neon green background...');
+    await removeNeonGreen(tmpPath, join(OUTPUT_DIR, `${outputName}.png`));
+  }
   unlinkSync(tmpPath);
 
   const destPath = join(OUTPUT_DIR, `${outputName}.png`);

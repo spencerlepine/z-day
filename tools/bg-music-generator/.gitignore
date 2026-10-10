@@ -1,0 +1,13 @@
+# python / uv
+.venv/
+__pycache__/
+*.pyc
+output
+# scratch analysis: excerpts, spectrograms, test renders
+tmp/
+
+# reference audio (style references only, never redistributed)
+*.mp3
+tmp-songs/
+
+.DS_Store

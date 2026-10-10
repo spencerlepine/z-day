@@ -14,7 +14,6 @@ Writes the "Bunker" menu chrome textures to `src/assets/sprites/ui/`:
 | `5x5-rivet.png` / `4x4-rivet-small.png` | Corner rivets |
 | `4x7-chevron.png` | The Back button's glyph |
 | `8x8-hazard.png` | The confirm modal's hazard band |
-| `16x16-silhouette-{headgear,vest,boots,backpack}.png` | Empty gear-slot hints in the inventory's armor row |
 | `10x10-radar-badge.png` | The minimap's radar-mode tab |
 | `9x9-world-bubble(-warn).png`, `8x4-world-tail(-warn).png`, `5x5-world-keycap.png` | The world tooltip's plate, tail and key cap (nine-sliced by `WorldTooltipSystem`) |
 

@@ -55,7 +55,12 @@ const ASSET_EXTS = [
 ];
 
 /** Files that are never referenced by path because the tooling reads them, not the game. */
-const IGNORED = [/(^|\/)\.DS_Store$/, /\.debug\.png$/, /(^|\/)_debugging-/];
+const IGNORED = [
+	/maps-v2/, // TODO-HUMAN: enable this after migrating to v2 map gen tool
+	/(^|\/)\.DS_Store$/,
+	/\.debug\.png$/,
+	/(^|\/)_debugging-/,
+];
 
 /** Directories scanned for references. Anything outside `src/assets` is a root referrer. */
 const SOURCE_GLOBS = [

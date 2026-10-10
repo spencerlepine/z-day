@@ -396,13 +396,13 @@ type KeyedDoorType =
 
 function keyedDoorDefs(): Record<KeyedDoorType, InteractableDef> {
 	const doors: [KeyedDoorType, ItemId, string][] = [
-		[InteractableType.VAULT_DOOR, ItemId.VAULT_DOOR_KEY, 'The vault is sealed'],
+		[InteractableType.VAULT_DOOR, ItemId.VAULT_KEY_CARD, 'The vault is sealed'],
 		[
 			InteractableType.WAREHOUSE_DOOR,
-			ItemId.WAREHOUSE_DOOR_KEY,
+			ItemId.WAREHOUSE_KEY_CARD,
 			'The loading bay is locked',
 		],
-		[InteractableType.LAB_DOOR, ItemId.LAB_DOOR_KEY, 'The lab is sealed'],
+		[InteractableType.LAB_DOOR, ItemId.LAB_KEY_CARD, 'The lab is sealed'],
 	];
 	// Cast because `Object.fromEntries` widens its keys to `string`; the tuple list above is what
 	// actually guarantees all three are present, and the annotation is what makes a missing one an
@@ -1204,7 +1204,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
 			{ itemId: ItemId.MAGNUM, chance: 0.01, minQuantity: 1, maxQuantity: 1 },
 			{ itemId: ItemId.RADAR, chance: 0.015, minQuantity: 1, maxQuantity: 1 },
 			{
-				itemId: ItemId.VAULT_DOOR_KEY,
+				itemId: ItemId.VAULT_KEY_CARD,
 				chance: 0.02,
 				minQuantity: 1,
 				maxQuantity: 1,
@@ -1478,19 +1478,19 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
 				minDifficulty: Difficulty.HOSTILE,
 			},
 			{
-				itemId: ItemId.POWER_PLANT_DOOR_KEY,
+				itemId: ItemId.POWER_PLANT_KEY_CARD,
 				chance: 0.03,
 				minQuantity: 1,
 				maxQuantity: 1,
 			},
 			{
-				itemId: ItemId.LAB_DOOR_KEY,
+				itemId: ItemId.LAB_KEY_CARD,
 				chance: 0.02,
 				minQuantity: 1,
 				maxQuantity: 1,
 			},
 			{
-				itemId: ItemId.BIOLAB_DOOR_KEY,
+				itemId: ItemId.BIOLAB_KEY_CARD,
 				chance: 0.015,
 				minQuantity: 1,
 				maxQuantity: 1,
@@ -1718,13 +1718,13 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
 				maxQuantity: 1,
 			},
 			{
-				itemId: ItemId.WAREHOUSE_DOOR_KEY,
+				itemId: ItemId.WAREHOUSE_KEY_CARD,
 				chance: 0.04,
 				minQuantity: 1,
 				maxQuantity: 1,
 			},
 			{
-				itemId: ItemId.HOSPITAL_DOOR_KEY,
+				itemId: ItemId.HOSPITAL_KEY_CARD,
 				chance: 0.03,
 				minQuantity: 1,
 				maxQuantity: 1,
@@ -2096,19 +2096,19 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
 			{ itemId: ItemId.LAMP, chance: 0.08, minQuantity: 1, maxQuantity: 1 },
 			{ itemId: ItemId.DUCT_TAPE, chance: 0.3, minQuantity: 1, maxQuantity: 2 },
 			{
-				itemId: ItemId.HOSPITAL_DOOR_KEY,
+				itemId: ItemId.HOSPITAL_KEY_CARD,
 				chance: 0.05,
 				minQuantity: 1,
 				maxQuantity: 1,
 			},
 			{
-				itemId: ItemId.POWER_PLANT_DOOR_KEY,
+				itemId: ItemId.POWER_PLANT_KEY_CARD,
 				chance: 0.05,
 				minQuantity: 1,
 				maxQuantity: 1,
 			},
 			{
-				itemId: ItemId.BIOLAB_DOOR_KEY,
+				itemId: ItemId.BIOLAB_KEY_CARD,
 				chance: 0.03,
 				minQuantity: 1,
 				maxQuantity: 1,

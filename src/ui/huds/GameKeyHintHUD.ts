@@ -13,7 +13,7 @@
  * Backpack sits alone in the bottom-left corner; hand, item, and map cluster in the bottom-right.
  * Always the same four cells, never a list that grows and shrinks: each corner keeps its shape,
  * so the player learns where to look and reads state by brightness alone. Icons only — no labels.
- * The one exception is lock: it fills the cluster's spare corner, and only mid-fight with a target.
+ * The one exception is lock: it fills the cluster's spare corner, and only while the crosshair has a target.
  *
  * Its counterpart for menus and modes is `MenuKeyHintHUD`, the labelled strip in the same corner.
  * Whenever that strip is up — a dialog, a sign, build mode's legend — this grid steps aside

@@ -55,12 +55,12 @@ export const PLAYER_FRAME_ANCHOR = { x: 16, y: 26.5 };
 export const PLAYER_WALK_SOUND_INTERVAL = 0.4;
 
 /**
- * Footstep sounds played on the interval above, by the floor of the current map: interiors are
- * concrete, everything outdoors is dirt. Picked per map (`MapChunk.indoor`), not per tile.
+ * Footstep sounds played on the interval above, by the floor of the current map: one generic
+ * hard-floor step indoors, one generic ground step outdoors. Picked per map (`MapChunk.indoor`), not per tile.
  */
 export const PLAYER_WALK_SOUND = {
-	outdoor: '/sfx/footsteps/dirt.ogg',
-	indoor: '/sfx/footsteps/concrete.ogg',
+	outdoor: '/sfx/footsteps/walk-outdoor.ogg',
+	indoor: '/sfx/footsteps/walk-indoor.ogg',
 };
 
 /** ± playback-rate jitter per footstep, so one sample doesn't read as a metronome. */

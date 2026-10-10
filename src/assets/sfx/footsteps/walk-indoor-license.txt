@@ -1,0 +1,9 @@
+File: walk-indoor.ogg
+
+Title:   "snd_footsteps_concrete.wav"
+Author:  gristi
+License: CC0 1.0 Universal (Public Domain Dedication)
+         https://creativecommons.org/publicdomain/zero/1.0/
+Source:  https://freesound.org/people/gristi/sounds/562192/
+
+Changes: edited for Z-Day (trimmed to a single step, faded, level-adjusted) and converted to Ogg Vorbis, 44.1 kHz.

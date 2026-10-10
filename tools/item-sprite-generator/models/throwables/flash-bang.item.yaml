@@ -4,10 +4,12 @@ materials:
   can: {ramp: steel}
   hole: {ramp: polymer, priority: 3}
   cap: {ramp: signal_red, priority: 2}
-  spoon: {ramp: steel}
+  spoon: {ramp: gunmetal, priority: 3}
+  pin: {ramp: steel, priority: 3}
 groups:
   c: {k: 0.0}
   lever: {k: 0.0, join: 0.0}
+  ring: {k: 0.0, join: 0.0}
 parts:
   - name: body
     group: c
@@ -18,4 +20,7 @@ parts:
       - {where: "(z > 0.5) & (z < 0.66) & (np.cos(np.arctan2(y, x) * 8) > 0.5)", mat: hole}
       - {where: "(z > 0.2) & (z < 0.34) & (np.cos(np.arctan2(y, x) * 8 + 0.4) > 0.5)", mat: hole}
   - {name: cut-top, group: c, mat: can, op: subtract, box: {c: [0, 0, 1.25], half: [0.5, 0.5, 0.2]}}
-  - {name: spoon, group: lever, mat: spoon, box: {c: [0.28, 0, 0.82], half: [0.03, 0.06, 0.24], radius: 0.015}}
+  - {name: spoon, group: lever, mat: spoon, box: {c: [0.37, 0, 0.5], half: [0.06, 0.12, 0.42], radius: 0.025}}
+  - {name: hook, group: lever, mat: spoon, box: {c: [0.18, 0, 0.98], half: [0.24, 0.09, 0.05], radius: 0.02}}
+  - {name: ring, group: ring, mat: pin, ellipsoid: {c: [-0.2, -0.36, 0.92], r: [0.16, 0.04, 0.16]}}
+  - {name: ring-hole, group: ring, mat: pin, op: subtract, ellipsoid: {c: [-0.2, -0.36, 0.92], r: [0.08, 0.2, 0.08]}}

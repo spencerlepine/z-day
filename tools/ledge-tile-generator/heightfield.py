@@ -476,8 +476,12 @@ def render(R, x0, y0, w, h):
     """
     z, ids, shade, rim_row = heights(R, x0, y0, w, h, margin=HEIGHT + 2)
     level = np.where(z > 0, 1, 0)
-    keys, solid, behind, _ = draw_heights(z, ids, shade, rim_row, level, x0, y0, w, h)
-    return keys, solid, behind
+    return each(draw_heights(z, ids, shade, rim_row, level, x0, y0, w, h), lambda keys, solid, behind, _: (keys, solid, behind))
+
+
+def each(out, f):
+    """`f` of a render's arrays: of each style's, when EDGE is several (`draw_heights`)."""
+    return {edge: f(*arrays) for edge, arrays in out.items()} if isinstance(out, dict) else f(*out)
 
 
 MAX_LEVELS = 6    # the most levels one render may span, lowest hole to highest top
@@ -571,13 +575,15 @@ def level_heights(levels, x0, y0, w, h, margin, cliffs=None, walled=None):
     return z, ids, shade, rim_row, level, fields
 
 
-def render_levels(levels, x0, y0, w, h, cliffs=None, walled=None):
+def render_levels(levels, x0, y0, w, h, cliffs=None, walled=None, plain=False):
     """
     Like `render`, for a level map (see `level_heights`): plateaus stacked on plateaus, and holes.
     Returns (keys, solid, behind, surface): `surface` is, per pixel, the absolute level whose TOP a
     top-coloured pixel (grass, its brow, a tuft) belongs to — so a hole's floor can be another ground
     (dirt) with its own edges drawn in its own colours.
     """
+    if cliffs and walled is None and not plain and outline.cliff_mode(levels, cliffs) == 'composite':
+        return render_composite_cliffs(levels, x0, y0, w, h, cliffs)
     z, ids, shade, rim_row, level, fields = level_heights(levels, x0, y0, w, h, margin=(MAX_LEVELS + 1) * HEIGHT + 2,
                                                           cliffs=cliffs, walled=walled)
     low = min(0, *levels.values())
@@ -587,9 +593,55 @@ def render_levels(levels, x0, y0, w, h, cliffs=None, walled=None):
     for (x, y), lv in levels.items():
         if lv < 0 and x0 <= x < x0 + w and y0 <= y < y0 + h:
             floor_cells[(y - y0) * T:(y - y0 + 1) * T, (x - x0) * T:(x - x0 + 1) * T] = True
-    keys, solid, behind, surface = draw_heights(z, ids, shade, rim_row, level, x0, y0, w, h, dirt_below=-low,
-                                                floor_cells=floor_cells, fields=fields)
-    return keys, solid, behind, surface + low
+    return each(draw_heights(z, ids, shade, rim_row, level, x0, y0, w, h, dirt_below=-low, floor_cells=floor_cells, fields=fields),
+                lambda keys, solid, behind, surface: (keys, solid, behind, surface + low))
+
+
+def render_composite_cliffs(levels, x0, y0, w, h, cliffs):
+    """
+    A cliff map whose cliffs meet slopes, step or differ in height (`outline.cliff_zones`): the ordinary slope render of the
+    map, with each cliff kind's wall (a stand-alone plain cliff of its top) cut in over the cells round its edges - its core
+    cells, and the cells beside them where its render differs (the bump wrapping a corner) - except cells of a slope edge.
+    """
+    full = render_levels(levels, x0, y0, w, h)
+    kinds, slope = outline.cliff_zones(levels, cliffs)
+    walls = []     # per kind: a render over the top's own bounding box, and that box
+    for a, b, U, bump, core in kinds:
+        cx0, cy0 = max(x0, min(x for x, _ in U) - 3), max(y0, min(y for _, y in U) - 3)
+        cx1, cy1 = min(x0 + w, max(x for x, _ in U) + 5), min(y0 + h, max(y for _, y in U) + 8)
+        walls.append((render_levels({c: min(levels[c], a) - b for c in U}, cx0, cy0, cx1 - cx0, cy1 - cy0, cliffs={c: bump for c in U}, plain=True), (cx0, cy0, cx1, cy1)))
+    cut = lambda full, renders: cut_in_walls(levels, x0, y0, w, h, kinds, slope, full, renders)
+    if isinstance(full, dict):
+        return {edge: cut(full[edge], [(r[edge],) + box for r, box in walls]) for edge in full}
+    return cut(full, [(r,) + box for r, box in walls])
+
+
+def cut_in_walls(levels, x0, y0, w, h, kinds, slope, full, renders):
+    """`render_composite_cliffs` in one edge style: `full` the map's slope render, `renders` per kind (its render, cx0, cy0, cx1, cy1)."""
+    keys, solid, behind, surface = [a.copy() for a in full]
+    base = keys.copy()
+    owner = {}
+    for i, (a, b, U, bump, core) in enumerate(kinds):
+        owner.update({c: i for c in core})
+    sl = lambda cy, cx: (slice(cy * T, (cy + 1) * T), slice(cx * T, (cx + 1) * T))
+    inside = lambda i, c: renders[i][1] <= c[0] < renders[i][3] and renders[i][2] <= c[1] < renders[i][4]
+    cell = lambda i, c: sl(c[1] - renders[i][2], c[0] - renders[i][1])
+    for i, (a, b, U, bump, core) in enumerate(kinds):
+        for (x, y) in sorted(core):
+            for dx in (-1, 0, 1):
+                for dy in (-1, 0, 1):
+                    c = (x + dx, y + dy)
+                    if c in owner or c in slope or levels.get(c, 0) != b or not inside(i, c) or not (x0 <= c[0] < x0 + w and y0 <= c[1] < y0 + h):
+                        continue
+                    if dx and (levels.get((c[0], c[1] - 1), 0) != b or levels.get((c[0], c[1] + 1), 0) != b):
+                        continue    # beside a wall's corner only: not where other ground's own edge runs
+                    if (renders[i][0][0][cell(i, c)] != base[sl(c[1] - y0, c[0] - x0)]).any():
+                        owner[c] = i
+    for c, i in owner.items():
+        if inside(i, c) and x0 <= c[0] < x0 + w and y0 <= c[1] < y0 + h:
+            for dst, src in zip((keys, solid, behind, surface), renders[i][0]):
+                dst[sl(c[1] - y0, c[0] - x0)] = src[cell(i, c)]
+    return keys, solid, behind, surface
 
 
 def draw_heights(z, ids, shade, rim_row, level, x0, y0, w, h, dirt_below=0, floor_cells=None, fields=None):
@@ -597,16 +649,17 @@ def draw_heights(z, ids, shade, rim_row, level, x0, y0, w, h, dirt_below=0, floo
     Hs, Ws = h * T, w * T
     rows = z.shape[0]
     # Painter's, north to south: world row j, height k, draws at screen row j - k.
+    # A pixel shows the last that draws it, i.e. the one from the southernmost world row: per height k, all rows at once.
     src = np.full((Hs, Ws), -1, int)
-    drawk = np.zeros((Hs, Ws), int)
     zi = np.floor(z + 0.5).astype(int)
-    for j in range(rows):
-        for k in range(0, int(zi[j].max()) + 1):
-            yy = j - k
-            if 0 <= yy < Hs:
-                m = (zi[j] >= k) & (z[j] > 0)
-                src[yy, m] = j
-                drawk[yy, m] = k
+    pos = z > 0
+    rows_j = np.arange(rows)[:, None]
+    for k in range(0, int(zi.max()) + 1):
+        j1 = min(rows, Hs + k)
+        if k < j1:
+            seg = src[0:j1 - k]
+            np.maximum(seg, np.where((zi[k:j1] >= k) & pos[k:j1], rows_j[k:j1], -1), out=seg)
+    drawk = np.where(src >= 0, src - np.arange(Hs)[:, None], 0)
     drawn = src >= 0
     sj = np.clip(src, 0, rows - 1)
     ci = np.arange(Ws)[None, :].repeat(Hs, 0)
@@ -679,95 +732,102 @@ def draw_heights(z, ids, shade, rim_row, level, x0, y0, w, h, dirt_below=0, floo
     brow = top & ((shifted(own, 1, 0, False) & (shifted(lvl, 1, 0, 0) == lvl)) | (shifted(own, 0, 1, False) & (shifted(lvl, 0, 1, 0) == lvl))
                   | (shifted(own, 0, -1, False) & (shifted(lvl, 0, -1, 0) == lvl)) | (shifted(own, -1, 0, False) & (shifted(lvl, -1, 0, 0) == lvl)))
     keys[brow] = 't2'
-    # A ragged brow: along the edge, the grass hangs over the rock in rounded clumps (BROW_HANG px,
-    # by the coordinate along the edge, 16-periodic so it tiles), its highlight on the clumps' tips.
-    # Painted here, inline: the ground tiles under the top are never touched.
-    style = EDGES.get(EDGE, {})
+    base = keys
 
-    def hang_into(cells, step, along):
-        for yy, xx in cells:
-            h_ = style.get('hang', BROW_HANG)[along(yy, xx) % T]
-            if not style.get('brow', [1] * T)[along(yy, xx) % T]:
-                keys[yy, xx] = style.get('notch', 't0')
-            if h_ > 0:
-                keys[yy, xx] = 't1'      # the highlight moves down onto the clump's tip
-            for k in range(1, h_ + 1):
-                ty, tx = yy + step[0] * k, xx + step[1] * k
-                if not (0 <= ty < Hs and 0 <= tx < Ws) or not wall[ty, tx]:
-                    break
-                keys[ty, tx] = 't1' if k < h_ else 't2'
-                oy, ox = ty + step[0], tx + step[1]
-                if 0 <= oy < Hs and 0 <= ox < Ws and wall[oy, ox] and k == h_:
-                    keys[oy, ox] = 'O'
-            # A vine or icicle down a south face, from under the lip, over the rock only, in its cell.
-            n_ = style.get('drip', {}).get(along(yy, xx) % T, 0) if step == (1, 0) else 0
-            for k in range(1, (style['moss'][along(yy, xx) % T] if 'moss' in style and step == (1, 0) else 0) + 1):
-                ty = yy + h_ + k
-                if ty // T != yy // T or not wall[ty, xx]:
-                    break
-                if keys[ty, xx] != 'O':
-                    keys[ty, xx] = 'a1' if k == 1 else 'a0'
-            for k in range(1, n_ + 1):
-                ty = yy + h_ + k
-                if ty // T != yy // T or not wall[ty, xx]:
-                    break
-                keys[ty, xx] = style['drip_keys'][k == n_ or k % 3 == 0]
+    def finish(edge):
+        """The rest, in edge style `edge`: what the edge styles (EDGES) draw differently is all past this point."""
+        keys = base.copy()
+        style = EDGES.get(edge, {})
+        # A ragged brow: along the edge, the grass hangs over the rock in rounded clumps (BROW_HANG px,
+        # by the coordinate along the edge, 16-periodic so it tiles), its highlight on the clumps' tips.
+        # Painted here, inline: the ground tiles under the top are never touched.
 
-    wx_ = lambda yy, xx: x0 * T + xx
-    wy_ = lambda yy, xx: y0 * T + yy
-    hang_into(zip(*np.nonzero(brow & shifted(wall, 1, 0, False))), (1, 0), wx_)
-    hang_into(zip(*np.nonzero(brow & shifted(wall, 0, 1, False) & ~shifted(wall, 1, 0, False))), (0, 1), wy_)
-    hang_into(zip(*np.nonzero(brow & shifted(wall, 0, -1, False) & ~shifted(wall, 1, 0, False))), (0, -1), wy_)
-    # The north edge frays like the south brow: rounded clumps of the top's grass bulge past its edge
-    # over the low ground behind (NORTH_FRAY px per column along the edge, 16-periodic so it tiles),
-    # their tips lit, and the outline is traced round them, so it stays one unbroken line.
-    tuft = np.zeros((Hs, Ws), bool)
-    surface = lvl.copy()
-    lower_north = lower(-1, 0)
-    # A hole's floor cells are the dirt ground's full tile, but past them — between a rim's outline and
-    # the edge of its own cell — the ground is grass: floor within FLOOR_PAINT px of anything of a
-    # higher level, outside the floor cells, is painted solid in the floor's own colour (levels below
-    # `dirt_below` are dirt floors), the same colour as the full tile, so it joins it unseen.
-    if dirt_below:
-        higher = drawn & ~(top & (lvl < dirt_below))
-        near = higher.copy()
-        for _ in range(FLOOR_PAINT):
-            near = near | shifted(near, 1, 0, False) | shifted(near, -1, 0, False) | shifted(near, 0, 1, False) | shifted(near, 0, -1, False)
-        empty = np.vectorize(lambda k: k is None, otypes=[bool])(keys)
-        floor = empty & (ground | top) & (lvl < dirt_below) & near & ~floor_cells
-        keys[floor] = 't1'
-    stones = []
-    for yy, xx in zip(*np.nonzero(north & (keys == 'O') & lower_north)):
-        f = style.get('north', NORTH_FRAY)[(x0 * T + xx) % T]
-        if (x0 * T + xx) % T in style.get('stones', {}):
-            stones.append((yy - 2, xx, yy))
-        if f < 0 and yy + 1 < Hs and north[yy + 1, xx]:
-            keys[yy, xx], keys[yy + 1, xx] = None, 'O'
-        if f <= 0:
-            continue
-        keys[yy, xx] = 't1'
-        for k in range(1, f + 1):
-            ty = yy - k
-            if ty < 0 or not (ground[ty, xx] or (top[ty, xx] and lvl[ty, xx] < lvl[yy, xx])):
-                break
-            keys[ty, xx] = 't2' if k == f else 't1'
-            tuft[ty, xx] = True
-            surface[ty, xx] = lvl[yy, xx]
-    under = ground | top
-    ring = under & ~tuft & ~brow & (shifted(tuft, 1, 0, False) | shifted(tuft, -1, 0, False) | shifted(tuft, 0, 1, False) | shifted(tuft, 0, -1, False))
-    keys[ring] = 'O'
-    for ty, xx, yy in stones:
-        if ty >= 0 and keys[ty, xx] is None and keys[ty + 1, xx] is None and (ground[ty, xx] or (top[ty, xx] and lvl[ty, xx] < lvl[yy, xx])):
-            keys[ty, xx] = style['stones'][(x0 * T + xx) % T]
-    # Cast shadow under the foot: on the ground, or on the lower top a higher face stands on.
-    shadow = (ground | (top & (shifted(lvl, -1, 0, 0) > lvl))) & shifted(wall, -1, 0, False) & ~tuft & ~ring
-    keys[shadow] = 'sh'
-    rows_ = np.arange(Hs)[:, None]
-    for d, puddle in enumerate(style.get('foot', [])):
-        at = shifted(shadow, -d, 0, False) & (rows_ // T == (rows_ - d) // T)
-        if d:
-            at &= np.vectorize(lambda k: k is None, otypes=[bool])(keys)
-        for u, k in puddle.items():
-            keys[at & ((x0 * T + np.arange(Ws)[None, :]) % T == u)] = k
-    solid = wall | brow
-    return keys, solid, north | tuft | ring, surface
+        def hang_into(cells, step, along):
+            for yy, xx in cells:
+                h_ = style.get('hang', BROW_HANG)[along(yy, xx) % T]
+                if not style.get('brow', [1] * T)[along(yy, xx) % T]:
+                    keys[yy, xx] = style.get('notch', 't0')
+                if h_ > 0:
+                    keys[yy, xx] = 't1'      # the highlight moves down onto the clump's tip
+                for k in range(1, h_ + 1):
+                    ty, tx = yy + step[0] * k, xx + step[1] * k
+                    if not (0 <= ty < Hs and 0 <= tx < Ws) or not wall[ty, tx]:
+                        break
+                    keys[ty, tx] = 't1' if k < h_ else 't2'
+                    oy, ox = ty + step[0], tx + step[1]
+                    if 0 <= oy < Hs and 0 <= ox < Ws and wall[oy, ox] and k == h_:
+                        keys[oy, ox] = 'O'
+                # A vine or icicle down a south face, from under the lip, over the rock only, in its cell.
+                n_ = style.get('drip', {}).get(along(yy, xx) % T, 0) if step == (1, 0) else 0
+                for k in range(1, (style['moss'][along(yy, xx) % T] if 'moss' in style and step == (1, 0) else 0) + 1):
+                    ty = yy + h_ + k
+                    if ty // T != yy // T or not wall[ty, xx]:
+                        break
+                    if keys[ty, xx] != 'O':
+                        keys[ty, xx] = 'a1' if k == 1 else 'a0'
+                for k in range(1, n_ + 1):
+                    ty = yy + h_ + k
+                    if ty // T != yy // T or not wall[ty, xx]:
+                        break
+                    keys[ty, xx] = style['drip_keys'][k == n_ or k % 3 == 0]
+
+        wx_ = lambda yy, xx: x0 * T + xx
+        wy_ = lambda yy, xx: y0 * T + yy
+        hang_into(zip(*np.nonzero(brow & shifted(wall, 1, 0, False))), (1, 0), wx_)
+        hang_into(zip(*np.nonzero(brow & shifted(wall, 0, 1, False) & ~shifted(wall, 1, 0, False))), (0, 1), wy_)
+        hang_into(zip(*np.nonzero(brow & shifted(wall, 0, -1, False) & ~shifted(wall, 1, 0, False))), (0, -1), wy_)
+        # The north edge frays like the south brow: rounded clumps of the top's grass bulge past its edge
+        # over the low ground behind (NORTH_FRAY px per column along the edge, 16-periodic so it tiles),
+        # their tips lit, and the outline is traced round them, so it stays one unbroken line.
+        tuft = np.zeros((Hs, Ws), bool)
+        surface = lvl.copy()
+        lower_north = lower(-1, 0)
+        # A hole's floor cells are the dirt ground's full tile, but past them — between a rim's outline and
+        # the edge of its own cell — the ground is grass: floor within FLOOR_PAINT px of anything of a
+        # higher level, outside the floor cells, is painted solid in the floor's own colour (levels below
+        # `dirt_below` are dirt floors), the same colour as the full tile, so it joins it unseen.
+        if dirt_below:
+            higher = drawn & ~(top & (lvl < dirt_below))
+            near = higher.copy()
+            for _ in range(FLOOR_PAINT):
+                near = near | shifted(near, 1, 0, False) | shifted(near, -1, 0, False) | shifted(near, 0, 1, False) | shifted(near, 0, -1, False)
+            empty = (keys == None)   # noqa: E711 - per pixel
+            floor = empty & (ground | top) & (lvl < dirt_below) & near & ~floor_cells
+            keys[floor] = 't1'
+        stones = []
+        for yy, xx in zip(*np.nonzero(north & (keys == 'O') & lower_north)):
+            f = style.get('north', NORTH_FRAY)[(x0 * T + xx) % T]
+            if (x0 * T + xx) % T in style.get('stones', {}):
+                stones.append((yy - 2, xx, yy))
+            if f < 0 and yy + 1 < Hs and north[yy + 1, xx]:
+                keys[yy, xx], keys[yy + 1, xx] = None, 'O'
+            if f <= 0:
+                continue
+            keys[yy, xx] = 't1'
+            for k in range(1, f + 1):
+                ty = yy - k
+                if ty < 0 or not (ground[ty, xx] or (top[ty, xx] and lvl[ty, xx] < lvl[yy, xx])):
+                    break
+                keys[ty, xx] = 't2' if k == f else 't1'
+                tuft[ty, xx] = True
+                surface[ty, xx] = lvl[yy, xx]
+        under = ground | top
+        ring = under & ~tuft & ~brow & (shifted(tuft, 1, 0, False) | shifted(tuft, -1, 0, False) | shifted(tuft, 0, 1, False) | shifted(tuft, 0, -1, False))
+        keys[ring] = 'O'
+        for ty, xx, yy in stones:
+            if ty >= 0 and keys[ty, xx] is None and keys[ty + 1, xx] is None and (ground[ty, xx] or (top[ty, xx] and lvl[ty, xx] < lvl[yy, xx])):
+                keys[ty, xx] = style['stones'][(x0 * T + xx) % T]
+        # Cast shadow under the foot: on the ground, or on the lower top a higher face stands on.
+        shadow = (ground | (top & (shifted(lvl, -1, 0, 0) > lvl))) & shifted(wall, -1, 0, False) & ~tuft & ~ring
+        keys[shadow] = 'sh'
+        rows_ = np.arange(Hs)[:, None]
+        for d, puddle in enumerate(style.get('foot', [])):
+            at = shifted(shadow, -d, 0, False) & (rows_ // T == (rows_ - d) // T)
+            if d:
+                at &= (keys == None)   # noqa: E711 - per pixel
+            for u, k in puddle.items():
+                keys[at & ((x0 * T + np.arange(Ws)[None, :]) % T == u)] = k
+        solid = wall | brow
+        return keys, solid, north | tuft | ring, surface
+    # EDGE may be several styles: the arrays per style, the shared pass drawn once.
+    return {edge: finish(edge) for edge in EDGE} if isinstance(EDGE, tuple) else finish(EDGE)

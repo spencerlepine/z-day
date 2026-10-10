@@ -290,15 +290,6 @@ export interface EnemyTypeDef {
 	 * Hand-authored portrait for the enemy stat card and the Monsterdex — a 128×128 face crop, not
 	 * a frame of the walk sheet, so it can be drawn with detail the 32×32 sprite has no room for.
 	 * Omitted leaves the portrait hole empty (the Monsterdex keeps a blank square of the same size).
-	 *
-	 * **Naming convention:** `/sprites/characters/enemy/<folder>/128x128-profile-pic.png`, where
-	 * `<folder>` is the last segment of this type's `sprite` path — e.g. the Brute's
-	 * `brute/128x128-profile-pic.png`. Never point it at a file that doesn't exist yet:
-	 * `assetUsage.test.ts` fails the build on a rooted path to a missing file.
-	 *
-	 * It lives here rather than on `BossDef` so an ordinary enemy can have one too: the card is
-	 * a HUD concern, and nothing about a portrait is boss machinery.
-	 * TODO-HUMAN-ADD-ART: only the Brute's is drawn so far.
 	 */
 	portrait?: string;
 	sounds: EntitySounds;

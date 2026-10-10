@@ -12,15 +12,17 @@ parts:
   - name: body
     group: b
     mat: body
-    box: {c: [0, 0, 0.45], half: [0.4, 0.2, 0.45], radius: 0.12}
+    box: {c: [0, 0, 0.5], half: [0.52, 0.2, 0.5], radius: 0.12}
     regions:
-      - {where: "(y < -0.1) & (z > 0.68) & (z < 0.72)", mat: zip}
+      - {where: "(y < -0.1) & (z > 0.76) & (z < 0.80)", mat: zip}
+  - {name: cutl, group: b, mat: body, op: subtract, box: {c: [-0.663, 0, 0.533], half: [0.3, 0.6, 0.8]}, rot: [-6.28, 0, 0]}
+  - {name: cutr, group: b, mat: body, op: subtract, box: {c: [0.663, 0, 0.533], half: [0.3, 0.6, 0.8]}, rot: [6.28, 0, 0]}
   - name: pocket
     group: b
     mat: pocket
-    box: {c: [0, -0.2, 0.28], half: [0.3, 0.1, 0.2], radius: 0.07}
+    box: {c: [0, -0.2, 0.3], half: [0.3, 0.1, 0.2], radius: 0.07}
     regions:
       - {where: "(y < -0.25) & (z > 0.4) & (z < 0.45)", mat: zip}
-  - {name: handle, group: s, mat: strap, cone: {a: [-0.14, 0, 0.88], b: [-0.14, 0, 1.02], r1: 0.05}}
-  - {name: handle2, group: s, mat: strap, cone: {a: [0.14, 0, 0.88], b: [0.14, 0, 1.02], r1: 0.05}}
-  - {name: handle3, group: s, mat: strap, cone: {a: [-0.14, 0, 1.02], b: [0.14, 0, 1.02], r1: 0.05}}
+  - {name: handle, group: s, mat: strap, cone: {a: [-0.12, 0, 0.98], b: [-0.12, 0, 1.1400000000000001], r1: 0.05}}
+  - {name: handle2, group: s, mat: strap, cone: {a: [0.12, 0, 0.98], b: [0.12, 0, 1.1400000000000001], r1: 0.05}}
+  - {name: handle3, group: s, mat: strap, cone: {a: [-0.12, 0, 1.1400000000000001], b: [0.12, 0, 1.1400000000000001], r1: 0.05}}

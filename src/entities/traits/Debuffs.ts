@@ -195,8 +195,8 @@ export const DEBUFF_DEFS: Record<DebuffType, DebuffDef> = {
 		type: DebuffType.STARVING,
 		name: 'Starving',
 		sprite: 'debuff-starving',
-		// The hunger bar's lit band (`statBarHungerLit`), so the affliction reads as that meter.
-		theme: { fill: '#92764d' },
+		// The hunger bar's tan, darkened so the drumstick stands off it.
+		theme: { fill: '#5e4a2e' },
 		// Physical, like BURN and BLEED: hunger is not an element and a `DamageType.HUNGER` nothing
 		// resists would only add a type with no counter. Food is the counter, and it is a cure.
 		damageType: DamageType.PHYSICAL,
@@ -214,8 +214,7 @@ export const DEBUFF_DEFS: Record<DebuffType, DebuffDef> = {
 	[DebuffType.SLOWED]: {
 		type: DebuffType.SLOWED,
 		name: 'Slowed',
-		// TODO-HUMAN-ADD-ART: no slow/frost icon in `hud/debuff-icons` yet; shock's stands in.
-		sprite: 'debuff-shock',
+		sprite: 'debuff-slowed',
 		theme: { fill: '#3a4650' },
 		// Physical, so nothing resists it — there is no cold or powder damage type to answer.
 		damageType: DamageType.PHYSICAL,

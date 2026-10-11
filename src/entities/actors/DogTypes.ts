@@ -103,7 +103,7 @@ export interface DogStats {
 	 * The dog flees an enemy whose current health exceeds
 	 * `attackStat * fleeHealthThresholdMultiplier` — i.e. anything it can't chew through
 	 * in a reasonable number of bites. At 15 attack × 6 the cut-off is 90 HP, so the dog
-	 * fights shamblers (50) and sprinters (30) and flees bloaters (150) and revenants (500).
+	 * fights shamblers (50) and sprinters (30) and flees bloaters (150).
 	 */
 	fleeHealthThresholdMultiplier: number;
 	hitboxW: number;

@@ -384,6 +384,9 @@ All have no outline (see [style rules](#style-rules)) and `scale` 16 px/m.
 | - | `poison-ball-glob` | 8×8 | 2 | 4 | yes | - | 4, 4 | 0 | the Bloater's poison ball: opaque toxic-green sludge glob, dark green outline; frame 0 is the `poison-ball` projectile sprite (`items/throwables/`) |
 | - | `poison-ball-drip` | 8×8 | 6 | 12 | no | 3 | 4, 4 | 0 | sludge droplets shed along the ball's flight, shrink and break up |
 | - | `poison-ball-splash` | 28×28 | 9 | 12 | no | - | 14, 22 | 2 | burst on landing: pale green flash, flung sludge droplets, translucent `toxic_gas` puff; empty 8 |
+| - | `fireball-glob` | 8×8 | 2 | 4 | yes | - | 4, 4 | 0 | the Sand Golem's fireball: ragged emissive ball with a flame tongue, ember outline; frame 0 is the `fireball` projectile sprite (`items/throwables/`) |
+| - | `fireball-trail` | 8×8 | 6 | 12 | no | 3 | 4, 4 | 0 | cinders shed along the ball's flight, cool to dark red, rise and break up |
+| - | `fireball-burst` | 24×24 | 9 | 14 | no | - | 12, 18 | 1 | burst on landing: flash, low flames rolling out, flung sparks, a puff of soot; empty 8 |
 
 (alpha levels = distinct translucent alphas in the sheet; 0 = fully opaque.)
 

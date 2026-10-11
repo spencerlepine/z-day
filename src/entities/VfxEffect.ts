@@ -30,6 +30,8 @@ export enum VfxEffect {
 	COMBAT_MUZZLE_FLASH = 'combat-muzzle-flash',
 	POISON_BALL_DRIP = 'poison-ball-drip',
 	POISON_BALL_SPLASH = 'poison-ball-splash',
+	FIREBALL_TRAIL = 'fireball-trail',
+	FIREBALL_BURST = 'fireball-burst',
 }
 
 export const VFX_SHEET_PATHS: Record<VfxEffect, string> = {
@@ -63,4 +65,6 @@ export const VFX_SHEET_PATHS: Record<VfxEffect, string> = {
 		'/sprites/vfx/poison-ball-drip/poison-ball-drip.json',
 	[VfxEffect.POISON_BALL_SPLASH]:
 		'/sprites/vfx/poison-ball-splash/poison-ball-splash.json',
+	[VfxEffect.FIREBALL_TRAIL]: '/sprites/vfx/fireball-trail/fireball-trail.json',
+	[VfxEffect.FIREBALL_BURST]: '/sprites/vfx/fireball-burst/fireball-burst.json',
 };

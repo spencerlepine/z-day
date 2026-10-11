@@ -1,0 +1,65 @@
+# FIREBALL-TRAIL: a cinder shed from a flying fireball. TRAIL PARTICLE (one-shot, floating):
+# dropped along the flight path and played once; a line of them is a sparse trail of embers
+# that rise as they die. 3 seeded variants (rows fireball-trail_<v>_<i>), the last frame empty.
+#
+#   frame 0-1   a small hot orange cinder, with a spark beside it
+#   frames 2-4  they cool to dark red, drift up and break up
+#   frame 5     empty
+
+name: fireball-trail
+description: Fireball flight trail - a few cinders that cool and rise.
+palette: vfx
+frame: [8, 8]
+
+camera:
+  elevation: 35
+  scale: 16
+  anchor: [4, 4]
+
+render:
+  outline: false
+  ground_clip: false
+  bands: [0.0, 0.55]
+
+animation:
+  frames: 6
+  fps: 12
+  loop: false
+  variants: 3
+
+materials:
+  hot:   {ramp: fire_hot, emissive: true}
+  dying: {ramp: ember, emissive: true}
+
+groups:
+  cinders: {k: 0.03}
+
+emitters:
+  cinder:
+    group: cinders
+    seed: 5
+    count: 1
+    spawn: 0
+    life: [0.36, 0.4]
+    vars:
+      a: "v*2.1 + 0.5"
+      r0: [0.08, 0.1]
+    pos: ["0.04*cos(a)", "0.03*sin(a)", "0.02 + 0.2*u"]
+    radius: "r0 * (1 - 0.6*u**2)"
+    breakup: "smooth((u - 0.4) / 0.6)"
+    mat: hot
+    rough: 0.15
+  spark:
+    group: cinders
+    seed: 6
+    count: 1
+    spawn: 0
+    life: [0.3, 0.36]
+    vars:
+      a: "v*2.1 + 3.4"
+      r0: [0.05, 0.065]
+    pos: ["0.09*cos(a)", "0.07*sin(a)", "0.04 + 0.28*u"]
+    radius: "r0 * (1 - 0.5*u)"
+    breakup: "smooth((u - 0.3) / 0.7)"
+    mat: dying
+    rough: 0.1

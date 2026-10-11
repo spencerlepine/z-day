@@ -115,10 +115,10 @@ describe('maxAbilityRangeTiles', () => {
 });
 
 describe('the grenade throw ability', () => {
-	const grenade = ENEMY_TYPES.bloater.abilities!.find(
+	const grenade = ENEMY_TYPES['soldier-zombie'].abilities!.find(
 		(a): a is ThrowGrenadeAbility => a.kind === AbilityKind.THROW_GRENADE,
 	)!;
-	const bloater = ENEMY_TYPES.bloater.abilities!;
+	const bloater = ENEMY_TYPES['soldier-zombie'].abilities!;
 
 	it('is declared by the bloater with a finite charge count and a post-throw shuffle', () => {
 		expect(grenade.maxUses).toBeGreaterThan(0);
@@ -200,14 +200,14 @@ describe('rollAbilityCooldown', () => {
 describe('enemyAnimPrefix', () => {
 	// Regression: this was a hand-written match against a `characters/enemy/<name>` path.
 	// When that folder was renamed to `entities/`, every type silently fell through to the
-	// shambler's animations, so the bloater and revenant art was loaded and never shown.
+	// shambler's animations, so the bloater and placeholder-zombie art was loaded and never shown.
 	it('derives the prefix from the sprite folder for every registered type', () => {
 		expect(enemyAnimPrefix('/sprites/characters/enemy/bloater/')).toBe(
 			'enemy_bloater_',
 		);
-		expect(enemyAnimPrefix('/sprites/characters/enemy/revenant/')).toBe(
-			'enemy_revenant_',
-		);
+		expect(
+			enemyAnimPrefix('/sprites/characters/enemy/placeholder-zombie/'),
+		).toBe('enemy_placeholder-zombie_');
 		expect(enemyAnimPrefix('/sprites/characters/enemy/shambler/')).toBe(
 			'enemy_shambler_',
 		);
@@ -218,9 +218,9 @@ describe('enemyAnimPrefix', () => {
 		expect(new Set(prefixes).size).toBe(prefixes.length);
 	});
 
-	it('resolves a distinct prefix for the bloater and the shambler', () => {
-		expect(enemyAnimPrefix(ENEMY_TYPES.bloater.sprite)).not.toBe(
-			enemyAnimPrefix(ENEMY_TYPES.shambler.sprite),
+	it('resolves a distinct prefix for the sand golem and the walker', () => {
+		expect(enemyAnimPrefix(ENEMY_TYPES['sand-golem-boss'].sprite)).not.toBe(
+			enemyAnimPrefix(ENEMY_TYPES['walker-zombie'].sprite),
 		);
 	});
 });

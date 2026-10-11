@@ -10,42 +10,82 @@
 
 ### Hostile
 
+Need to port these to EnemyType list
+
 **Enemies**
-- Bear (Brown, White, Cub)
-- Walker
-- Crawler
-- Sprinter
-- Bomber - throws grenades
-- Stuck (stationary in corner, can't move, only swipes, jump scare)
-- Sleeper (sleeps until you walk in notice range)
-- Baby Zombie
-- Tank - 1.5 size fat/strong one, very slow though
-- Swamp Lurker
-- Headless/Skeleton
-- Lab Scientist (White Lab Coat)
-- Construction Worker
-- Miner - throws dynamite
-- Rags/Blue Cold Region Zombie
-- Sunburnt / Raggy Dessert Zombie
-- Gray/Pale Zombie, graveyard
-- Prison Uniform Zombie
-- Soldier Zombie
+- [x] Bear (Brown, White)
+  - grizzly-bear
+  - spirit-bear
+  - Attack: swipe, bite
+- [ ] Headless Zombie - headless-zombie
+  - runs around aimlessly, drops very little xp, very random jitters and AI, like headless chicken, can have fake AI that runs near the player but stops too, faking them out
+  - Attack: none
+- [x] Walker - walker-zombie
+  - default zombie, medium build, medium speed, default strength
+  - Attack: swipe, bite
+- [x] Hunchback - hunchback-zombie
+  - slowish, but strong
+  - Attack: swipe, bite
+- [x] Crawler - crawler-zombie
+  - Slow, has no legs, crawls on ground, pauses for breath
+  - Attack: swipe, bite
+- [x] Sprinter - sprinter-zombie
+  -> Carries knife!?
+  -> Just one bite then runs? High chance of bite
+  - Attack: none
+- [x] Soldier - soldier-zombie (throws grenades)
+  -> Replace current art, keep existing enemy
+- [ ] Kamakazee - kamakazee-zombie (s vest's itself, runs up to you and explodes like creeper)
+  -> New mechanic
+  -> Attack: run up to player and blow up
+- [x] Lazy Harry - lazy-zombie (stationary in corner, can't move, only swipes, jump scare)
+  -> Just like the crawler, but it has speed: 0
+- [ ] Sleeper - sleeper-zombie (sleeps until you walk in notice range)
+  ->  New mechanic
+- [ ] Baby Zombie - youngin-zombie
+  -> Just like the SPRINTER
+- [x] Tank - tank-zombie (1.5 size fat/strong one, very slow though)
+  -> Brand new enemy!!
+- [x] Swamp Lurker - swamp-lurker-zombie
+  -> Just need to rename SWAMP_ZOMBIE to SWAMP_LURKER_ZOMBIE
+- [ ] Mud Lurker - mud-lurker-zombie
+  -> Just like SWAMP_LURKER
+  -> New enemy, fork the swamp lurker, but throws mud balls
+- [x] Headless/Skeletonk - skele-zombie
+  -> Brand new enemy!!
+- [x] Lab Scientist - lab-zombie (White Lab Coat)
+  -> Replace existing art
+- [x] Construction Worker - construction-zombie
+  -> Brand new enemy!!
+- [ ] Miner - miner-zombie (throws dynamite)
+  -> Brand new enemy!!, similar logic to bomber, it just throws dynamite instead
+  -> Just like SOLDIER_
+- [x] Rags/Blue Cold Region Zombie - tundra-zombie
+  -> Brand new enemy!!
+- [x] Sunburnt / Raggy Dessert Zombie - sundried-zombie
+  -> Brand new enemy!!
+- [x] Gray/Pale Zombie, graveyard - graveyard-zombie
+  -> Brand new enemy!!
+- [x] Prison Uniform Zombie - prison-zombie
+  -> Brand new enemy!!
 
 **Bosses**
-- Woods Antler Boss (Forest)
+- FOREST_DRUID_BOSS - Woods Antler Boss (Forest) Druid
   -> use mounted cross-bow to attack him. deep in woods
   -> shoots up roots
-- Junkyard Titan, throws cars/metal/junk
-- Mt. Rock Boss, throws rocks
-- Sewer Steam Boss, pipes, steam, water jets. (send rats to attack, steam/vents, sludge, green sludge water?)
-- Poision Bog Boss, large poison bombs, sludge on ground you get stuck in
-- Fire Zombie / Dessert
-- Phsyco Skinny/lanky zombie boss (like green goblin with einstien hair)
-- Buff tank Brute, pure muscle, just fights (runs into walls like the spike mushroom in core keeper)
-- Mine/Cave Boss, get stuck in webs, rocks fall on you
-- Boss spawning minions!?
-- Boss Spawning mutant plants/venus fly trap (botanical area)
-- Final Lab Boss (zapping/electric powers, closes doors, half-human)
+- JUNYARK_TITAN - Junkyard Titan, throws cars/metal/junk
+- MT_ROCKY_BOSS- Mt. Rock Boss, throws rocks
+- SEWER_SLUDGE_BOSS - Sewer Steam Boss, pipes, steam, water jets. (send rats to attack, steam/vents, sludge, green sludge water?)
+- SWAMP_BOSS - Poision Bog Boss, large poison bombs, sludge on ground you get stuck in
+- [x] Fire Zombie / Dessert
+- TRICKSTER_BOSS - Phsyco Skinny/lanky zombie boss (like green goblin with einstien hair)
+- BUFF_TANK_BOSS - Buff tank, pure muscle, just fights (runs into walls like the spike mushroom in core keeper), rocky armor?
+- MINER_CAVE_BOSS - Mine/Cave Boss, get stuck in webs, rocks fall on you
+- MUTANT_PLANT_BOSS - Boss Spawning mutant plants/venus fly trap (botanical area)
+- MAD_SCIENTIST - Final Lab Boss (zapping/electric powers, closes doors, half-human)
+- Idea: Boss spawning minions!?
+
+
 ## World Border Ideas
 
 - Large river

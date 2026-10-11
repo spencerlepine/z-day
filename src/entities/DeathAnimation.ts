@@ -76,12 +76,10 @@ export interface DeathAnimationSet {
  */
 export const PLACEHOLDER_DEATH_ANIMATIONS: DeathAnimationSet = {
 	[DeathAnimationKind.DEFAULT]: {
-		atlas: '/sprites/characters/enemy/revenant/death.json',
+		atlas:
+			'/sprites/characters/enemy/placeholder-zombie/16x16-death-sheet.json',
 		animation: 'death',
-	},
-	[DeathAnimationKind.EXPLOSION]: {
-		atlas: '/sprites/characters/enemy/revenant/explosion-death.json',
-		animation: 'explosion-death',
+		groundRowPx: 18,
 	},
 };
 

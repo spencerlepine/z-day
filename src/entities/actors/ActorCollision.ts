@@ -4,7 +4,7 @@
  * Three systems used to each hand-write their slice of this ("the player is solid to a boss
  * but walks through a horde, except while rolling…"), and the slices had already drifted
  * out of agreement: the dog stayed solid against a dead player while the boss did not, and
- * nothing at all kept a dog out of the Brute. This file is the whole rule set as data;
+ * nothing at all kept a dog out of the Sand Golem. This file is the whole rule set as data;
  * `CollisionWorld.bodiesFor` / `.separation` are the only readers, and every mover goes
  * through them.
  *

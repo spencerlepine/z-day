@@ -33,7 +33,7 @@ const DEPTH = {
   // blocks (the shapes the ledge sheets were cut from); ponds and hills/holes stay `apart` tiles apart;
   // ponds under `minPond` tiles are dropped; every feature stands in a patch of one ground, `patch` tiles
   // past every cell its art draws into; ground → ledge sheet material where they differ.
-  art: { block: 4, apart: 4, minPond: 16, patch: 3, ledgeMaterial: { grass: 'grass-dirt', bog: 'mud' } as Record<string, string> },
+  art: { block: 4, apart: 4, minPond: 16, patch: 3, ledgeMaterial: { grass: 'grass-dirt', bog: 'mud', 'packed-dirt': 'dirt' } as Record<string, string> },
   // A valley's deepest floor, by weight (a biome may override `depth.floors`). Water and void floors
   // need no stairs. Void stays rare.
   floors: { land: 0.6, water: 0.35, void: 0.05 },

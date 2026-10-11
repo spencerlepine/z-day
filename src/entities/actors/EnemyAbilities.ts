@@ -135,7 +135,7 @@ interface AbilityBase {
 	 *
 	 * **Free is the default and the norm.** An ordinary swing and a thrown grenade cost nothing —
 	 * stamina is for *movement* and the occasional heavy one-off, so it never becomes a tax on
-	 * simply fighting back. Price only a signature effort: the Brute's ground slam is the one
+	 * simply fighting back. Price only a signature effort: the Sand Golem's ground slam is the one
 	 * ability in the game that pays.
 	 *
 	 * Where it is set, it is a second limiter orthogonal to `cooldown`, and that is the point: a
@@ -230,6 +230,8 @@ export interface FireballAbility extends AbilityBase {
 	fuseTimer: number;
 	blastRadius: number;
 	damage: number;
+	/** Overrides the default `{ type: DebuffType.BURN }`, e.g. a shorter duration. */
+	debuff?: DebuffApplication;
 }
 
 /**

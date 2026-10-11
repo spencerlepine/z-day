@@ -50,6 +50,7 @@ const TRAIL_EFFECTS: VfxEffect[] = [
 	VfxEffect.COMBAT_BULLET_IMPACT,
 	VfxEffect.COMBAT_MUZZLE_FLASH,
 	VfxEffect.POISON_BALL_DRIP,
+	VfxEffect.FIREBALL_TRAIL,
 ];
 
 /**
@@ -85,6 +86,8 @@ const TRAIL_STYLE: Record<
 	[VfxEffect.COMBAT_MUZZLE_FLASH]: { jitter: 0, drag: 0 },
 	// Sludge shed in flight stays where it fell off the ball.
 	[VfxEffect.POISON_BALL_DRIP]: { jitter: 1, drag: 0 },
+	// Cinders shed in flight stay where they fell off the ball.
+	[VfxEffect.FIREBALL_TRAIL]: { jitter: 1, drag: 0 },
 };
 
 export interface EmitOptions {

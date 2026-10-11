@@ -116,7 +116,6 @@ import { PLAY_TESTING_SAVE_SLOT_ID } from './state/saveSlotStorage';
 import type { StorySceneId } from './entities/world/StoryScenes';
 import {
 	debugRuntime,
-	readDebugModeSetting,
 	setDebugMode,
 	isDebugMode,
 	ENTITY_LAYER_Z,
@@ -354,6 +353,8 @@ function startScriptDrivenGame() {
 async function startPlayTestingGame() {
 	await switchSaveSlot(PLAY_TESTING_SAVE_SLOT_ID);
 	gameStore.getState().clearSave();
+	// Settings saves the toggle to this slot, so the runtime flag must follow it, not the boot slot.
+	setDebugMode(gameStore.getState().debugMode === true);
 	document.getElementById('loading-screen')?.remove();
 	const { masterVolume, screenShake } = gameStore.getState();
 	Howler.volume(masterVolume);
@@ -389,7 +390,7 @@ const runIfHydrated = () => {
 };
 // The Settings debug toggle is read here, once, so every later `isDebugMode()` sees the final answer.
 const onHydrated = () => {
-	if (readDebugModeSetting() || gameStore.getState().debugMode)
+	if (!isPlayTesting() && gameStore.getState().debugMode === true)
 		setDebugMode(true);
 	afterHydration();
 };

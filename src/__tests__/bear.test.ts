@@ -186,7 +186,7 @@ async function spawnedSystem(): Promise<EnemySystem> {
 	return system;
 }
 
-const BEARS = [EnemyType.BROWN_BEAR, EnemyType.SPIRIT_BEAR];
+const BEARS = [EnemyType.GRIZZLY_BEAR, EnemyType.SPIRIT_BEAR];
 
 describe('bear spawning', () => {
 	beforeEach(() => {
@@ -226,13 +226,14 @@ describe('bear spawning', () => {
 	it('rolls roughly 95% brown and 5% spirit, and never from the zombie wave tables', async () => {
 		const system = makeSystem();
 		await system.init();
-		const counts = { [EnemyType.BROWN_BEAR]: 0, [EnemyType.SPIRIT_BEAR]: 0 };
+		const counts = { [EnemyType.GRIZZLY_BEAR]: 0, [EnemyType.SPIRIT_BEAR]: 0 };
 		for (let i = 0; i < 4000; i++) {
 			system.spawnForChunk(CHUNK);
 			for (const e of system.getEnemies())
 				counts[e.typeName as keyof typeof counts]++;
 		}
-		const total = counts[EnemyType.BROWN_BEAR] + counts[EnemyType.SPIRIT_BEAR];
+		const total =
+			counts[EnemyType.GRIZZLY_BEAR] + counts[EnemyType.SPIRIT_BEAR];
 		expect(total).toBeGreaterThan(500);
 		expect(counts[EnemyType.SPIRIT_BEAR] / total).toBeGreaterThan(0.02);
 		expect(counts[EnemyType.SPIRIT_BEAR] / total).toBeLessThan(0.09);
@@ -308,10 +309,10 @@ describe('bear combat', () => {
 	});
 
 	it('is far tougher than a zombie, and the spirit bear tougher than the brown', () => {
-		const brown = ENEMY_TYPES[EnemyType.BROWN_BEAR].stats;
+		const brown = ENEMY_TYPES[EnemyType.GRIZZLY_BEAR].stats;
 		const spirit = ENEMY_TYPES[EnemyType.SPIRIT_BEAR].stats;
 		expect(brown.health).toBeGreaterThan(
-			ENEMY_TYPES[EnemyType.SHAMBLER].stats.health * 3,
+			ENEMY_TYPES[EnemyType.WALKER_ZOMBIE].stats.health * 3,
 		);
 		expect(spirit.health).toBeGreaterThan(brown.health);
 		expect(spirit.attack).toBeGreaterThan(brown.attack);
@@ -357,7 +358,7 @@ describe('bear drops', () => {
 		let claws = 0;
 		const kills = 4000;
 		for (let i = 0; i < kills; i++) {
-			const drops = resolveLoot(EnemyType.BROWN_BEAR);
+			const drops = resolveLoot(EnemyType.GRIZZLY_BEAR);
 			expect(drops.some((d) => d.itemId === ItemId.RAW_MEAT)).toBe(true);
 			if (drops.some((d) => d.itemId === ItemId.BEAR_CLAW)) claws++;
 		}

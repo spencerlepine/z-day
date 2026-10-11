@@ -30,6 +30,7 @@ import type { EntitySounds } from '../EntitySounds';
 import { ItemId } from '../items/ItemId';
 import type { LootTableEntry } from '../items/Rarity';
 import type { SprintConfig, StaminaConfig } from '../traits/Stamina';
+import { DebuffType } from '../traits/Debuffs';
 import { Difficulty } from '../world/Difficulty';
 import {
 	CHARACTERS,
@@ -179,23 +180,47 @@ export interface EnemyStats {
 	hitboxOffsetY: number;
 }
 
-export enum EnemyType {
-	SHAMBLER = 'shambler',
-	BLOATER = 'bloater',
-	REVENANT = 'revenant',
-	SPRINTER = 'sprinter',
-	/** The boss. Authored onto a map by id, never rolled from SPAWN_WEIGHTS — see BossDef. */
-	BRUTE = 'brute',
-	SCIENTIST_ZOMBIE = 'scientist-zombie',
-	NAKED_ZOMBIE = 'naked-zombie',
-	HUNCHBACK_ZOMBIE = 'hunchback-zombie',
-	LURCHER_ZOMBIE = 'lurcher-zombie',
+/** Ordinary mobs: zombies, swamp lurkers and wildlife. Add new non-boss mobs here. */
+export enum HostileMobType {
+	WALKER_ZOMBIE = 'walker-zombie', // bite
+	SOLDIER_ZOMBIE = 'soldier-zombie', // grenade throw, bite
+	SPRINTER_ZOMBIE = 'sprinter-zombie', // bite
+	LAZY_ZOMBIE = 'lazy-zombie', // bite, never moves
+	HUNCHBACK_ZOMBIE = 'hunchback-zombie', // bite
+	CRAWLER_ZOMBIE = 'crawler-zombie', // bite
+	TANK_ZOMBIE = 'tank-zombie', // bite
+	SKELE_ZOMBIE = 'skele-zombie', // bite
+	LAB_ZOMBIE = 'lab-zombie', // bite
+	CONSTRUCTION_ZOMBIE = 'construction-zombie', // bite
+	TUNDRA_ZOMBIE = 'tundra-zombie', // bite
+	SUNDRIED_ZOMBIE = 'sundried-zombie', // bite
+	GRAVEYARD_ZOMBIE = 'graveyard-zombie', // bite
+	PRISON_ZOMBIE = 'prison-zombie', // bite
 	/** Placed on swamp water by the map, never rolled from SPAWN_WEIGHTS — see SubmergedConfig. */
-	SWAMP_ZOMBIE = 'swamp-zombie',
+	SWAMP_LURKER_ZOMBIE = 'swamp-lurker-zombie', // poison ball
 	/** Forest wildlife, rolled by `EnemySystem.spawnBears` and never from SPAWN_WEIGHTS — see BEAR_SPAWN_WEIGHTS. */
-	BROWN_BEAR = 'brown-bear',
-	SPIRIT_BEAR = 'spirit-bear',
+	GRIZZLY_BEAR = 'grizzly-bear', // swipe, bite
+	SPIRIT_BEAR = 'spirit-bear', // swipe, bite
 }
+
+/** Bosses. Authored onto a map by id, never rolled from SPAWN_WEIGHTS — see BossDef. */
+export enum BossMobType {
+	SAND_GOLEM_BOSS = 'sand-golem-boss', // ground smash, fireball, swing
+	FOREST_DRUID_BOSS = 'forest-druid-boss', // TODO: mechanics not implemented, see its ENEMY_TYPES entry
+	JUNKYARD_TITAN = 'junkyard-titan-boss', // TODO: mechanics not implemented, see its ENEMY_TYPES entry
+	MT_ROCKY_BOSS = 'mt-rocky-boss', // TODO: mechanics not implemented, see its ENEMY_TYPES entry
+	SEWER_SLUDGE_BOSS = 'sewer-sludge-boss', // TODO: mechanics not implemented, see its ENEMY_TYPES entry
+	SWAMP_BOSS = 'swamp-boss', // TODO: mechanics not implemented, see its ENEMY_TYPES entry
+	TRICKSTER_BOSS = 'trickster-boss', // TODO: mechanics not implemented, see its ENEMY_TYPES entry
+	BUFF_TANK_BOSS = 'buff-tank-boss', // TODO: mechanics not implemented, see its ENEMY_TYPES entry
+	MINER_CAVE_BOSS = 'miner-cave-boss', // TODO: mechanics not implemented, see its ENEMY_TYPES entry
+	MUTANT_PLANT_BOSS = 'mutant-plant-boss', // TODO: mechanics not implemented, see its ENEMY_TYPES entry
+	MAD_SCIENTIST = 'mad-scientist-boss', // TODO: mechanics not implemented, see its ENEMY_TYPES entry
+}
+
+/** Every mob type: `HostileMobType | BossMobType`, usable as both a type and a value (`EnemyType.SAND_GOLEM_BOSS`). */
+export type EnemyType = HostileMobType | BossMobType;
+export const EnemyType = { ...HostileMobType, ...BossMobType } as const;
 
 /**
  * What makes an enemy type a *boss*, as a block on its type definition.
@@ -243,9 +268,9 @@ export interface BossDef {
  * Today the only thing an enemy does with its inventory is drink a power-up (see
  * `EnemySystem.updateItemUse`): any entry whose item declares `_buff` is a stimulant it will
  * take when it isn't already under that buff. The shape is a stack rather than a plain id so a
- * finite supply is expressible — a Brute with 3 tubes runs out; one with 99 does not.
+ * finite supply is expressible — a Sand Golem with 3 tubes runs out; one with 99 does not.
  *
- * Deliberately separate from `lootTable`. A carried item is not a dropped item: the Brute's
+ * Deliberately separate from `lootTable`. A carried item is not a dropped item: the Sand Golem's
  * poison tubes are `droppable: false` precisely so they can't be farmed off its corpse.
  */
 export interface EnemyInventoryEntry {
@@ -324,7 +349,7 @@ export interface EnemyTypeDef {
 	 * `DebuffType.BLEED`, rolled per landed hit in `EnemySystem.executeAbility`.
 	 *
 	 * **Entirely optional, and absent means never**, which is what keeps the whole feature off the
-	 * update path of any type that doesn't want it (the Brute declares none: a boss's damage comes
+	 * update path of any type that doesn't want it (the Sand Golem declares none: a boss's damage comes
 	 * from its abilities, and a 200-damage bleed on top of a ground smash is not a fight). Tune it
 	 * per type here — a lunging sprinter bites more reliably than a shambling corpse.
 	 *
@@ -429,8 +454,8 @@ export interface EnemyTypeDef {
 
 /**
  * AnimationSystem set-name prefix for an enemy type's animation sets, derived from the
- * last segment of its `sprite` folder — `/sprites/characters/enemy/bloater/` becomes
- * `enemy_bloater_`.
+ * last segment of its `sprite` folder — `/sprites/characters/enemy/placeholder-zombie/` becomes
+ * `enemy_placeholder-zombie_`.
  *
  * Derived rather than declared so it cannot fall out of sync with the folder the art
  * actually lives in. It previously *was* a hand-written string match against
@@ -464,6 +489,14 @@ const ENEMY_RUN_FRAME_DURATION = 0.1;
 const GENERATED_ZOMBIE_RUN_FRAME_DURATION = 1 / 12;
 const GENERATED_ZOMBIE_GROUND_ROW_PX = 18;
 
+/** The body's footprint in the 24×24 cell, measured off the sheets: 12×17, feet on the ground row. */
+const GENERATED_ZOMBIE_HITBOX = {
+	hitboxW: 12,
+	hitboxH: 17,
+	hitboxOffsetX: 6,
+	hitboxOffsetY: GENERATED_ZOMBIE_GROUND_ROW_PX - 17,
+};
+
 const GENERATED_ZOMBIE_SOUNDS: EntitySounds = {
 	attackSound: '/sfx/voice/zombie/attack.ogg',
 	hurtSound: '/sfx/voice/zombie/hurt.ogg',
@@ -474,6 +507,56 @@ const GENERATED_ZOMBIE_SOUNDS: EntitySounds = {
 	idleSoundInterval: [4, 8],
 };
 
+/**
+ * Folders whose sheets are named `<cell>x<cell>-<anim>-sheet.json` rather than the legacy
+ * `<anim>.json`, with that cell size. Their portraits follow suit: `128x128-dialog-potrait.png`
+ * and `64x64-profile-pic.png`.
+ */
+const PLACEHOLDER_ZOMBIE_FOLDER =
+	'/sprites/characters/enemy/placeholder-zombie/';
+const PLACEHOLDER_BOSS_FOLDER = '/sprites/characters/enemy/placeholder-boss/';
+const SHEET_NAMED_FOLDERS = new Map([
+	[PLACEHOLDER_ZOMBIE_FOLDER, 16],
+	[PLACEHOLDER_BOSS_FOLDER, 40],
+]);
+
+/** URL of one animation atlas inside an enemy sprite folder, per that folder's naming scheme. */
+export function enemyAnimAtlasUrl(folder: string, anim: string): string {
+	const cell = SHEET_NAMED_FOLDERS.get(folder);
+	return cell
+		? `${folder}${cell}x${cell}-${anim}-sheet.json`
+		: `${folder}${anim}.json`;
+}
+
+/** Feet sit on row 28 of the placeholder boss's 40×40 cell. */
+const PLACEHOLDER_BOSS_GROUND_ROW_PX = 28;
+
+/** The body's footprint in the 40×40 cell, measured off the sheets: 20×26, feet on the ground row. */
+const PLACEHOLDER_BOSS_HITBOX = {
+	hitboxW: 20,
+	hitboxH: 26,
+	hitboxOffsetX: 10,
+	hitboxOffsetY: PLACEHOLDER_BOSS_GROUND_ROW_PX - 26,
+};
+
+const PLACEHOLDER_BOSS_DEATH_ANIMATIONS: DeathAnimationSet = {
+	[DeathAnimationKind.DEFAULT]: {
+		atlas: `${PLACEHOLDER_BOSS_FOLDER}40x40-death-sheet.json`,
+		animation: 'death',
+		frameDuration: 0.1,
+		groundRowPx: PLACEHOLDER_BOSS_GROUND_ROW_PX,
+	},
+};
+
+const PLACEHOLDER_ZOMBIE_DEATH_ANIMATIONS: DeathAnimationSet = {
+	[DeathAnimationKind.DEFAULT]: {
+		atlas: `${PLACEHOLDER_ZOMBIE_FOLDER}16x16-death-sheet.json`,
+		animation: 'death',
+		frameDuration: 0.1,
+		groundRowPx: GENERATED_ZOMBIE_GROUND_ROW_PX,
+	},
+};
+
 /** What an ordinary zombie can turn out to have had in its pockets — oddities, never gear. */
 const ZOMBIE_POCKET_LOOT: LootTableEntry[] = [
 	ItemId.WHITE_MONSTER,
@@ -481,62 +564,8 @@ const ZOMBIE_POCKET_LOOT: LootTableEntry[] = [
 	ItemId.NICOTINE_POUCH,
 ];
 
-/** A basic walk-up-and-bite zombie from the generator: no abilities, so its melee is `stats`. */
-function generatedZombie(
-	folder: string,
-	name: string,
-	description: string,
-	tuning: {
-		health: number;
-		attack: number;
-		speed: number;
-		awarenessRadius: number;
-		biteCausesBleed: number;
-	},
-): EnemyTypeDef {
-	const sprite = `/sprites/characters/enemy/${folder}/`;
-	return {
-		name,
-		// TODO-HUMAN: placeholder flavour copy.
-		description,
-		sprite,
-		portrait: `${sprite}128x128-profile-pic.png`,
-		attackSprite: `${sprite}16x16-attack-sheet.png`,
-		sounds: GENERATED_ZOMBIE_SOUNDS,
-		stats: {
-			health: tuning.health,
-			attack: tuning.attack,
-			speed: tuning.speed,
-			// Same corner-contact reasoning as the shambler's — see `contactGapPx`.
-			attackRadius: 1.25,
-			attackCooldown: 1.0,
-			awarenessRadius: tuning.awarenessRadius,
-			hitboxW: 12,
-			hitboxH: 14,
-			hitboxOffsetX: 6,
-			hitboxOffsetY: GENERATED_ZOMBIE_GROUND_ROW_PX - 14,
-		},
-		run: {
-			speed: tuning.speed,
-			frameDuration: GENERATED_ZOMBIE_RUN_FRAME_DURATION,
-		},
-		lootTable: ZOMBIE_POCKET_LOOT,
-		maxDrops: 1,
-		dropChance: 0.03,
-		biteCausesBleed: tuning.biteCausesBleed,
-		deathAnimations: {
-			[DeathAnimationKind.DEFAULT]: {
-				atlas: `${sprite}death.json`,
-				animation: 'death',
-				frameDuration: 0.1,
-				groundRowPx: GENERATED_ZOMBIE_GROUND_ROW_PX,
-			},
-		},
-	};
-}
-
 /**
- * The bears from `tools/character-sprite-generator` (`models/brown-bear.model`, `spirit-bear.model`):
+ * The bears from `tools/character-sprite-generator` (`models/grizzly-bear.model`, `spirit-bear.model`):
  * 32×32 cells, eight directions, 12 fps run sheet, own death sheet. Feet sit on row 20 of the cell.
  * Three strikes — a bite and two claw swipes — rotate through their own cooldowns, so a bear
  * never repeats one attack back to back.
@@ -546,14 +575,14 @@ const BEAR_HITBOX = { w: 16, h: 12 };
 const BEAR_MELEE_REACH_TILES = 1.5;
 const BEAR_RUN_FRAME_DURATION = 1 / 12;
 
-/** Brute-voiced for now: the closest existing growl. */
+/** Sand Golem-voiced for now: the closest existing growl. */
 const BEAR_SOUNDS: EntitySounds = {
-	attackSound: '/sfx/voice/brute/attack.ogg',
-	hurtSound: '/sfx/voice/brute/hurt.ogg',
-	deathSound: '/sfx/voice/brute/death.ogg',
+	attackSound: '/sfx/voice/sand-golem-boss/attack.ogg',
+	hurtSound: '/sfx/voice/sand-golem-boss/hurt.ogg',
+	deathSound: '/sfx/voice/sand-golem-boss/death.ogg',
 	spawnSound: null,
 	walkSound: '/sfx/voice/deer/hooves.ogg',
-	idleSound: '/sfx/voice/brute/idle.ogg',
+	idleSound: '/sfx/voice/sand-golem-boss/idle.ogg',
 	idleSoundInterval: [8, 16],
 };
 
@@ -633,39 +662,78 @@ function bear(
 	};
 }
 
+/**
+ * A boss registered ahead of its art and mechanics: the placeholder boss sheets, the Sand Golem's
+ * voice and music, and the default melee. Nothing places these on a map yet.
+ */
+function placeholderBoss(
+	name: string,
+	description: string,
+	health: number,
+): EnemyTypeDef {
+	return {
+		name,
+		// TODO-HUMAN: placeholder flavour copy and tuning.
+		description,
+		sprite: PLACEHOLDER_BOSS_FOLDER,
+		attackSprite: `${PLACEHOLDER_BOSS_FOLDER}40x40-attack-sheet.png`,
+		portrait: `${PLACEHOLDER_BOSS_FOLDER}128x128-dialog-potrait.png`,
+		sounds: {
+			attackSound: '/sfx/voice/sand-golem-boss/attack.ogg',
+			hurtSound: '/sfx/voice/sand-golem-boss/hurt.ogg',
+			deathSound: '/sfx/voice/sand-golem-boss/death.ogg',
+			spawnSound: '/sfx/voice/sand-golem-boss/idle.ogg',
+			walkSound: '/sfx/footsteps/stomp.ogg',
+			idleSound: '/sfx/voice/sand-golem-boss/idle.ogg',
+			idleSoundInterval: [3, 6],
+		},
+		stats: {
+			health,
+			attack: 20,
+			speed: 0.7,
+			attackRadius: 1.8,
+			attackCooldown: 1.2,
+			awarenessRadius: 7,
+			...PLACEHOLDER_BOSS_HITBOX,
+		},
+		run: { speed: 0.7, frameDuration: GENERATED_ZOMBIE_RUN_FRAME_DURATION },
+		deathAnimations: PLACEHOLDER_BOSS_DEATH_ANIMATIONS,
+		lootTable: [ItemId.MED_KIT],
+		maxDrops: 1,
+		dropChance: 1,
+		boss: {
+			autoHealPerSecond: 4,
+			music: '/sfx/music/boss-3-overload.ogg',
+			defeatSting: '/sfx/music/victory-sting.ogg',
+			name,
+			healthBarScale: 2.5,
+		},
+	};
+}
+
 export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
-	[EnemyType.SHAMBLER]: {
-		name: 'Shambler',
+	[EnemyType.WALKER_ZOMBIE]: {
+		name: 'Walker',
 		// TODO-HUMAN: placeholder flavour copy.
 		description:
 			'A slow, dead-eyed wanderer that drifts toward noise — harmless alone, lethal in a crowd.',
-		portrait: '/sprites/characters/enemy/shambler/128x128-profile-pic.png',
-		sprite: '/sprites/characters/enemy/shambler/',
-		attackSprite: '/sprites/characters/enemy/shambler/16x16-attack-sheet.png',
-		sounds: {
-			attackSound: '/sfx/voice/zombie/attack.ogg',
-			hurtSound: '/sfx/voice/zombie/hurt.ogg',
-			deathSound: '/sfx/voice/zombie/death.ogg',
-			spawnSound: '/sfx/voice/zombie/idle.ogg',
-			walkSound: '/sfx/footsteps/shuffle.ogg',
-			idleSound: '/sfx/voice/zombie/idle.ogg',
-			idleSoundInterval: [4, 8],
-		},
+		portrait: `${PLACEHOLDER_ZOMBIE_FOLDER}128x128-dialog-potrait.png`,
+		sprite: PLACEHOLDER_ZOMBIE_FOLDER,
+		attackSprite: `${PLACEHOLDER_ZOMBIE_FOLDER}16x16-attack-sheet.png`,
+		sounds: GENERATED_ZOMBIE_SOUNDS,
 		stats: {
 			health: 50,
 			attack: 5,
 			speed: 0.8,
-			// 1.25, not 1.0: the chase parks at contact (`ENEMY_AI_CONFIG.contactGapPx`), and a 1.0-tile
+			// 1.3, not 1.0: the chase parks at contact (`ENEMY_AI_CONFIG.contactGapPx`), and a 1.0-tile
 			// reach falls 3 px short of the player's centre from a corner-to-corner contact.
-			attackRadius: 1.25,
+			attackRadius: 1.3,
 			attackCooldown: 1.0,
 			awarenessRadius: 4,
-			hitboxW: 12,
-			hitboxH: 14,
-			hitboxOffsetX: 6,
-			hitboxOffsetY: 9,
+			...GENERATED_ZOMBIE_HITBOX,
 		},
-		run: { speed: 0.8, frameDuration: ENEMY_RUN_FRAME_DURATION },
+		run: { speed: 0.8, frameDuration: GENERATED_ZOMBIE_RUN_FRAME_DURATION },
+		deathAnimations: PLACEHOLDER_ZOMBIE_DEATH_ANIMATIONS,
 		lootTable: ZOMBIE_POCKET_LOOT,
 		maxDrops: 1,
 		dropChance: 0.03,
@@ -673,21 +741,294 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
 		// type you meet in packs would leave the player permanently wounded.
 		biteCausesBleed: 0.15,
 	},
-	[EnemyType.BLOATER]: {
-		name: 'Bloater',
+	[EnemyType.HUNCHBACK_ZOMBIE]: {
+		name: 'Hunchback',
+		// TODO-HUMAN: placeholder flavour copy and tuning.
+		description:
+			'Bent double, long arms dragging — slow, but it takes a beating.',
+		portrait: `${PLACEHOLDER_ZOMBIE_FOLDER}128x128-dialog-potrait.png`,
+		sprite: PLACEHOLDER_ZOMBIE_FOLDER,
+		attackSprite: `${PLACEHOLDER_ZOMBIE_FOLDER}16x16-attack-sheet.png`,
+		sounds: GENERATED_ZOMBIE_SOUNDS,
+		stats: {
+			health: 120,
+			attack: 12,
+			speed: 0.6,
+			attackRadius: 1.3,
+			attackCooldown: 1.0,
+			awarenessRadius: 3.5,
+			...GENERATED_ZOMBIE_HITBOX,
+		},
+		run: { speed: 0.6, frameDuration: GENERATED_ZOMBIE_RUN_FRAME_DURATION },
+		deathAnimations: PLACEHOLDER_ZOMBIE_DEATH_ANIMATIONS,
+		lootTable: ZOMBIE_POCKET_LOOT,
+		maxDrops: 1,
+		dropChance: 0.03,
+		biteCausesBleed: 0.15,
+	},
+	[EnemyType.CRAWLER_ZOMBIE]: {
+		name: 'Crawler',
+		// TODO-HUMAN: placeholder flavour copy and tuning.
+		description:
+			'Legs gone, it drags itself across the ground after anything warm.',
+		portrait: `${PLACEHOLDER_ZOMBIE_FOLDER}128x128-dialog-potrait.png`,
+		sprite: PLACEHOLDER_ZOMBIE_FOLDER,
+		attackSprite: `${PLACEHOLDER_ZOMBIE_FOLDER}16x16-attack-sheet.png`,
+		sounds: GENERATED_ZOMBIE_SOUNDS,
+		stats: {
+			health: 30,
+			attack: 6,
+			speed: 1.1,
+			attackRadius: 1.3,
+			attackCooldown: 1.0,
+			awarenessRadius: 5,
+			...GENERATED_ZOMBIE_HITBOX,
+		},
+		run: { speed: 1.1, frameDuration: GENERATED_ZOMBIE_RUN_FRAME_DURATION },
+		deathAnimations: PLACEHOLDER_ZOMBIE_DEATH_ANIMATIONS,
+		lootTable: ZOMBIE_POCKET_LOOT,
+		maxDrops: 1,
+		dropChance: 0.03,
+		biteCausesBleed: 0.15,
+	},
+	[EnemyType.TANK_ZOMBIE]: {
+		name: 'Tank',
+		// TODO-HUMAN: placeholder flavour copy and tuning.
+		description:
+			'A hulking corpse that shrugs off punishment — strong, but slow.',
+		portrait: `${PLACEHOLDER_ZOMBIE_FOLDER}128x128-dialog-potrait.png`,
+		sprite: PLACEHOLDER_ZOMBIE_FOLDER,
+		attackSprite: `${PLACEHOLDER_ZOMBIE_FOLDER}16x16-attack-sheet.png`,
+		sounds: GENERATED_ZOMBIE_SOUNDS,
+		stats: {
+			health: 250,
+			attack: 20,
+			speed: 0.4,
+			attackRadius: 1.3,
+			attackCooldown: 1.0,
+			awarenessRadius: 4,
+			...GENERATED_ZOMBIE_HITBOX,
+		},
+		run: { speed: 0.4, frameDuration: GENERATED_ZOMBIE_RUN_FRAME_DURATION },
+		deathAnimations: PLACEHOLDER_ZOMBIE_DEATH_ANIMATIONS,
+		lootTable: ZOMBIE_POCKET_LOOT,
+		maxDrops: 1,
+		dropChance: 0.03,
+		biteCausesBleed: 0.15,
+	},
+	[EnemyType.SKELE_ZOMBIE]: {
+		name: 'Skeleton',
+		// TODO-HUMAN: placeholder flavour copy and tuning.
+		description: 'Little left but bone and sinew, rattling after the living.',
+		portrait: `${PLACEHOLDER_ZOMBIE_FOLDER}128x128-dialog-potrait.png`,
+		sprite: PLACEHOLDER_ZOMBIE_FOLDER,
+		attackSprite: `${PLACEHOLDER_ZOMBIE_FOLDER}16x16-attack-sheet.png`,
+		sounds: GENERATED_ZOMBIE_SOUNDS,
+		stats: {
+			health: 35,
+			attack: 7,
+			speed: 1.0,
+			attackRadius: 1.3,
+			attackCooldown: 1.0,
+			awarenessRadius: 4.5,
+			...GENERATED_ZOMBIE_HITBOX,
+		},
+		run: { speed: 1.0, frameDuration: GENERATED_ZOMBIE_RUN_FRAME_DURATION },
+		deathAnimations: PLACEHOLDER_ZOMBIE_DEATH_ANIMATIONS,
+		lootTable: ZOMBIE_POCKET_LOOT,
+		maxDrops: 1,
+		dropChance: 0.03,
+		biteCausesBleed: 0.15,
+	},
+	[EnemyType.LAB_ZOMBIE]: {
+		name: 'Lab Scientist',
+		// TODO-HUMAN: placeholder flavour copy and tuning.
+		description:
+			'A lab worker still in a bloodied coat, shuffling through the halls it once ran.',
+		portrait: `${PLACEHOLDER_ZOMBIE_FOLDER}128x128-dialog-potrait.png`,
+		sprite: PLACEHOLDER_ZOMBIE_FOLDER,
+		attackSprite: `${PLACEHOLDER_ZOMBIE_FOLDER}16x16-attack-sheet.png`,
+		sounds: GENERATED_ZOMBIE_SOUNDS,
+		stats: {
+			health: 45,
+			attack: 6,
+			speed: 0.8,
+			attackRadius: 1.3,
+			attackCooldown: 1.0,
+			awarenessRadius: 4,
+			...GENERATED_ZOMBIE_HITBOX,
+		},
+		run: { speed: 0.8, frameDuration: GENERATED_ZOMBIE_RUN_FRAME_DURATION },
+		deathAnimations: PLACEHOLDER_ZOMBIE_DEATH_ANIMATIONS,
+		lootTable: ZOMBIE_POCKET_LOOT,
+		maxDrops: 1,
+		dropChance: 0.03,
+		biteCausesBleed: 0.15,
+	},
+	[EnemyType.CONSTRUCTION_ZOMBIE]: {
+		name: 'Construction Worker',
+		// TODO-HUMAN: placeholder flavour copy and tuning.
+		description:
+			'A site worker in a battered hard hat, still swinging at everything that moves.',
+		portrait: `${PLACEHOLDER_ZOMBIE_FOLDER}128x128-dialog-potrait.png`,
+		sprite: PLACEHOLDER_ZOMBIE_FOLDER,
+		attackSprite: `${PLACEHOLDER_ZOMBIE_FOLDER}16x16-attack-sheet.png`,
+		sounds: GENERATED_ZOMBIE_SOUNDS,
+		stats: {
+			health: 90,
+			attack: 10,
+			speed: 0.7,
+			attackRadius: 1.3,
+			attackCooldown: 1.0,
+			awarenessRadius: 4,
+			...GENERATED_ZOMBIE_HITBOX,
+		},
+		run: { speed: 0.7, frameDuration: GENERATED_ZOMBIE_RUN_FRAME_DURATION },
+		deathAnimations: PLACEHOLDER_ZOMBIE_DEATH_ANIMATIONS,
+		lootTable: ZOMBIE_POCKET_LOOT,
+		maxDrops: 1,
+		dropChance: 0.03,
+		biteCausesBleed: 0.15,
+	},
+	[EnemyType.TUNDRA_ZOMBIE]: {
+		name: 'Tundra Zombie',
+		// TODO-HUMAN: placeholder flavour copy and tuning.
+		description:
+			'Frozen blue and wrapped in rags, it keeps walking long after the cold should have stopped it.',
+		portrait: `${PLACEHOLDER_ZOMBIE_FOLDER}128x128-dialog-potrait.png`,
+		sprite: PLACEHOLDER_ZOMBIE_FOLDER,
+		attackSprite: `${PLACEHOLDER_ZOMBIE_FOLDER}16x16-attack-sheet.png`,
+		sounds: GENERATED_ZOMBIE_SOUNDS,
+		stats: {
+			health: 60,
+			attack: 7,
+			speed: 0.8,
+			attackRadius: 1.3,
+			attackCooldown: 1.0,
+			awarenessRadius: 4,
+			...GENERATED_ZOMBIE_HITBOX,
+		},
+		run: { speed: 0.8, frameDuration: GENERATED_ZOMBIE_RUN_FRAME_DURATION },
+		deathAnimations: PLACEHOLDER_ZOMBIE_DEATH_ANIMATIONS,
+		lootTable: ZOMBIE_POCKET_LOOT,
+		maxDrops: 1,
+		dropChance: 0.03,
+		biteCausesBleed: 0.15,
+	},
+	[EnemyType.SUNDRIED_ZOMBIE]: {
+		name: 'Sundried Zombie',
+		// TODO-HUMAN: placeholder flavour copy and tuning.
+		description: 'Sunburnt and shredded, baked leathery by the desert sun.',
+		portrait: `${PLACEHOLDER_ZOMBIE_FOLDER}128x128-dialog-potrait.png`,
+		sprite: PLACEHOLDER_ZOMBIE_FOLDER,
+		attackSprite: `${PLACEHOLDER_ZOMBIE_FOLDER}16x16-attack-sheet.png`,
+		sounds: GENERATED_ZOMBIE_SOUNDS,
+		stats: {
+			health: 45,
+			attack: 8,
+			speed: 0.9,
+			attackRadius: 1.3,
+			attackCooldown: 1.0,
+			awarenessRadius: 4.5,
+			...GENERATED_ZOMBIE_HITBOX,
+		},
+		run: { speed: 0.9, frameDuration: GENERATED_ZOMBIE_RUN_FRAME_DURATION },
+		deathAnimations: PLACEHOLDER_ZOMBIE_DEATH_ANIMATIONS,
+		lootTable: ZOMBIE_POCKET_LOOT,
+		maxDrops: 1,
+		dropChance: 0.03,
+		biteCausesBleed: 0.15,
+	},
+	[EnemyType.GRAVEYARD_ZOMBIE]: {
+		name: 'Graveyard Zombie',
+		// TODO-HUMAN: placeholder flavour copy and tuning.
+		description: 'Grey and pale, freshly clawed out of the ground.',
+		portrait: `${PLACEHOLDER_ZOMBIE_FOLDER}128x128-dialog-potrait.png`,
+		sprite: PLACEHOLDER_ZOMBIE_FOLDER,
+		attackSprite: `${PLACEHOLDER_ZOMBIE_FOLDER}16x16-attack-sheet.png`,
+		sounds: GENERATED_ZOMBIE_SOUNDS,
+		stats: {
+			health: 70,
+			attack: 9,
+			speed: 0.7,
+			attackRadius: 1.3,
+			attackCooldown: 1.0,
+			awarenessRadius: 4,
+			...GENERATED_ZOMBIE_HITBOX,
+		},
+		run: { speed: 0.7, frameDuration: GENERATED_ZOMBIE_RUN_FRAME_DURATION },
+		deathAnimations: PLACEHOLDER_ZOMBIE_DEATH_ANIMATIONS,
+		lootTable: ZOMBIE_POCKET_LOOT,
+		maxDrops: 1,
+		dropChance: 0.03,
+		biteCausesBleed: 0.15,
+	},
+	[EnemyType.PRISON_ZOMBIE]: {
+		name: 'Inmate',
+		// TODO-HUMAN: placeholder flavour copy and tuning.
+		description:
+			'Still in its prison uniform, and still looking for a way out.',
+		portrait: `${PLACEHOLDER_ZOMBIE_FOLDER}128x128-dialog-potrait.png`,
+		sprite: PLACEHOLDER_ZOMBIE_FOLDER,
+		attackSprite: `${PLACEHOLDER_ZOMBIE_FOLDER}16x16-attack-sheet.png`,
+		sounds: GENERATED_ZOMBIE_SOUNDS,
+		stats: {
+			health: 65,
+			attack: 8,
+			speed: 0.85,
+			attackRadius: 1.3,
+			attackCooldown: 1.0,
+			awarenessRadius: 4,
+			...GENERATED_ZOMBIE_HITBOX,
+		},
+		run: { speed: 0.85, frameDuration: GENERATED_ZOMBIE_RUN_FRAME_DURATION },
+		deathAnimations: PLACEHOLDER_ZOMBIE_DEATH_ANIMATIONS,
+		lootTable: ZOMBIE_POCKET_LOOT,
+		maxDrops: 1,
+		dropChance: 0.03,
+		biteCausesBleed: 0.15,
+	},
+	[EnemyType.LAZY_ZOMBIE]: {
+		name: 'Lazy Harry',
+		// TODO-HUMAN: placeholder flavour copy and tuning.
+		description:
+			"Too lazy to get up — it won't chase you, but stay out of arm's reach.",
+		portrait: `${PLACEHOLDER_ZOMBIE_FOLDER}128x128-dialog-potrait.png`,
+		sprite: PLACEHOLDER_ZOMBIE_FOLDER,
+		attackSprite: `${PLACEHOLDER_ZOMBIE_FOLDER}16x16-attack-sheet.png`,
+		sounds: GENERATED_ZOMBIE_SOUNDS,
+		stats: {
+			health: 50,
+			attack: 5,
+			speed: 0,
+			attackRadius: 1.3,
+			attackCooldown: 1.0,
+			awarenessRadius: 4,
+			...GENERATED_ZOMBIE_HITBOX,
+		},
+		// The gait's reference pace, not its movement: `gaitFrameDuration` divides by it.
+		run: { speed: 0.8, frameDuration: GENERATED_ZOMBIE_RUN_FRAME_DURATION },
+		deathAnimations: PLACEHOLDER_ZOMBIE_DEATH_ANIMATIONS,
+		lootTable: ZOMBIE_POCKET_LOOT,
+		maxDrops: 1,
+		dropChance: 0.03,
+		biteCausesBleed: 0.15,
+	},
+	[EnemyType.SOLDIER_ZOMBIE]: {
+		name: 'Soldier',
 		// TODO-HUMAN: placeholder flavour copy.
 		description:
 			'A swollen corpse that keeps its distance and lobs grenades, then shuffles off to throw again.',
-		portrait: '/sprites/characters/enemy/bloater/128x128-profile-pic.png',
-		sprite: '/sprites/characters/enemy/bloater/',
-		attackSprite: '/sprites/characters/enemy/bloater/16x16-attack-sheet.png',
+		portrait: `${PLACEHOLDER_ZOMBIE_FOLDER}128x128-dialog-potrait.png`,
+		sprite: PLACEHOLDER_ZOMBIE_FOLDER,
+		attackSprite: `${PLACEHOLDER_ZOMBIE_FOLDER}16x16-attack-sheet.png`,
 		sounds: {
-			attackSound: '/sfx/voice/bloater/attack.ogg',
-			hurtSound: '/sfx/voice/bloater/hurt.ogg',
-			deathSound: '/sfx/voice/bloater/death.ogg',
-			spawnSound: '/sfx/voice/bloater/spawn.ogg',
+			attackSound: '/sfx/voice/soldier-zombie/attack.ogg',
+			hurtSound: '/sfx/voice/soldier-zombie/hurt.ogg',
+			deathSound: '/sfx/voice/soldier-zombie/death.ogg',
+			spawnSound: '/sfx/voice/soldier-zombie/spawn.ogg',
 			walkSound: '/sfx/footsteps/shuffle.ogg',
-			idleSound: '/sfx/voice/bloater/idle.ogg',
+			idleSound: '/sfx/voice/soldier-zombie/idle.ogg',
 			idleSoundInterval: [4, 9],
 		},
 		stats: {
@@ -697,12 +1038,10 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
 			attackRadius: 1.5,
 			attackCooldown: 1.5,
 			awarenessRadius: 5,
-			hitboxW: 12,
-			hitboxH: 14,
-			hitboxOffsetX: 6,
-			hitboxOffsetY: 9,
+			...GENERATED_ZOMBIE_HITBOX,
 		},
-		run: { speed: 0.6, frameDuration: ENEMY_RUN_FRAME_DURATION },
+		run: { speed: 0.6, frameDuration: GENERATED_ZOMBIE_RUN_FRAME_DURATION },
+		deathAnimations: PLACEHOLDER_ZOMBIE_DEATH_ANIMATIONS,
 		lootTable: ZOMBIE_POCKET_LOOT,
 		maxDrops: 1,
 		dropChance: 0.03,
@@ -752,59 +1091,21 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
 			},
 		],
 	},
-	[EnemyType.REVENANT]: {
-		name: 'Revenant',
-		// TODO-HUMAN: placeholder flavour copy.
-		description:
-			'A relentless dead thing that tears rather than gnaws — the hardest hit and the deepest wounds of the horde.',
-		sprite: '/sprites/characters/enemy/revenant/',
-		portrait: '/sprites/characters/enemy/revenant/128x128-profile-pic.png',
-		attackSprite: '/sprites/characters/enemy/revenant/16x16-attack-sheet.png',
-		sounds: {
-			attackSound: '/sfx/voice/revenant/attack.ogg',
-			hurtSound: '/sfx/voice/revenant/hurt.ogg',
-			deathSound: '/sfx/voice/revenant/death.ogg',
-			spawnSound: '/sfx/voice/revenant/idle.ogg',
-			walkSound: '/sfx/voice/revenant/walk.ogg',
-			idleSound: '/sfx/voice/revenant/idle.ogg',
-			idleSoundInterval: [5, 9],
-		},
-		stats: {
-			// The nightmare elite: ~4s against an epic gun (~100/s), and six hits to put a full player down.
-			health: 400,
-			attack: 40,
-			speed: 1.2,
-			attackRadius: 1.5,
-			attackCooldown: 1.0,
-			awarenessRadius: 8,
-			hitboxW: 12,
-			hitboxH: 14,
-			hitboxOffsetX: 6,
-			hitboxOffsetY: 9,
-		},
-		run: { speed: 1.2, frameDuration: ENEMY_RUN_FRAME_DURATION },
-		lootTable: ZOMBIE_POCKET_LOOT,
-		maxDrops: 1,
-		// The hardest ordinary kill, so a better shot at the pocket roll — still never gear.
-		dropChance: 0.15,
-		// Tears rather than gnaws: the highest chance of any type, on top of the hardest hit.
-		biteCausesBleed: 0.4,
-	},
-	[EnemyType.SPRINTER]: {
+	[EnemyType.SPRINTER_ZOMBIE]: {
 		name: 'Sprinter',
 		// TODO-HUMAN: placeholder flavour copy.
 		description:
 			'A fresh corpse that charges at full tilt the moment it spots you, until its lungs give out.',
-		sprite: '/sprites/characters/enemy/sprinter/',
-		portrait: '/sprites/characters/enemy/sprinter/128x128-profile-pic.png',
-		attackSprite: '/sprites/characters/enemy/sprinter/16x16-attack-sheet.png',
+		sprite: PLACEHOLDER_ZOMBIE_FOLDER,
+		portrait: `${PLACEHOLDER_ZOMBIE_FOLDER}128x128-dialog-potrait.png`,
+		attackSprite: `${PLACEHOLDER_ZOMBIE_FOLDER}16x16-attack-sheet.png`,
 		sounds: {
-			attackSound: '/sfx/voice/sprinter/attack.ogg',
-			hurtSound: '/sfx/voice/sprinter/hurt.ogg',
-			deathSound: '/sfx/voice/sprinter/death.ogg',
-			spawnSound: '/sfx/voice/sprinter/idle.ogg',
+			attackSound: '/sfx/voice/sprinter-zombie/attack.ogg',
+			hurtSound: '/sfx/voice/sprinter-zombie/hurt.ogg',
+			deathSound: '/sfx/voice/sprinter-zombie/death.ogg',
+			spawnSound: '/sfx/voice/sprinter-zombie/idle.ogg',
 			walkSound: '/sfx/footsteps/shuffle.ogg',
-			idleSound: '/sfx/voice/sprinter/idle.ogg',
+			idleSound: '/sfx/voice/sprinter-zombie/idle.ogg',
 			idleSoundInterval: [3, 6],
 		},
 		stats: {
@@ -812,15 +1113,13 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
 			attack: 0,
 			speed: 3.0,
 			// Same corner-contact reasoning as the shambler's — see `contactGapPx`.
-			attackRadius: 1.25,
+			attackRadius: 1.3,
 			attackCooldown: 1.0,
 			awarenessRadius: 6,
-			hitboxW: 12,
-			hitboxH: 14,
-			hitboxOffsetX: 6,
-			hitboxOffsetY: 9,
+			...GENERATED_ZOMBIE_HITBOX,
 		},
-		run: { speed: 3.0, frameDuration: ENEMY_RUN_FRAME_DURATION },
+		run: { speed: 3.0, frameDuration: GENERATED_ZOMBIE_RUN_FRAME_DURATION },
+		deathAnimations: PLACEHOLDER_ZOMBIE_DEATH_ANIMATIONS,
 		lootTable: ZOMBIE_POCKET_LOOT,
 		maxDrops: 1,
 		dropChance: 0.03,
@@ -841,8 +1140,80 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
 		passiveStopDistance: 2.5,
 		passivePauseDuration: 0.5,
 	},
+	// Woods boss (Forest): an antlered druid, found deep in the woods.
+	// Fight: the player attacks it with a mounted crossbow (a new MountedWeapon, placed near the lair).
+	// Attack: shoots roots up out of the ground (a ground-targeted telegraphed hazard, like GROUND_SMASH).
+	[EnemyType.FOREST_DRUID_BOSS]: placeholderBoss(
+		'Antler Druid',
+		'An antlered druid of the deep woods, wreathed in bark and moss, who calls the forest up against intruders.',
+		1000,
+	),
+	// Junkyard boss: a titan built out of scrap.
+	// Attack: throws cars, metal and junk (a lobbed projectile ability, several junk variants).
+	[EnemyType.JUNKYARD_TITAN]: placeholderBoss(
+		'Junkyard Titan',
+		'A hulking heap of scrap and wrecked cars, hurling its own junk at anyone who comes near.',
+		1000,
+	),
+	// Mountain boss (Mt. Rocky): a rock giant.
+	// Attack: throws rocks (a lobbed projectile ability).
+	[EnemyType.MT_ROCKY_BOSS]: placeholderBoss(
+		'Mountain Crusher',
+		'A living slab of mountain that tears loose boulders and hurls them down on the valley.',
+		1000,
+	),
+	// Sewer boss: sludge and steam, themed on the pipes.
+	// Attacks: steam vents and water jets from the pipes; sludge pools / green sludge water on the floor;
+	// sends rats to attack the player.
+	[EnemyType.SEWER_SLUDGE_BOSS]: placeholderBoss(
+		'Sludge King',
+		'A bloated tyrant of the sewers, wired into the pipes and wading in its own filth.',
+		1000,
+	),
+	// Swamp boss: the poison bog boss.
+	// Attacks: large poison bombs (a bigger POISON_BALL); leaves sludge on the ground that the player gets stuck in (a slow / root zone).
+	[EnemyType.SWAMP_BOSS]: placeholderBoss(
+		'Bog Horror',
+		'A poison-sodden horror of the bog, lobbing bloated bombs of venom.',
+		1000,
+	),
+	// Psycho boss: a skinny, lanky zombie with Einstein hair; think Green Goblin.
+	// Mechanics not designed yet.
+	[EnemyType.TRICKSTER_BOSS]: placeholderBoss(
+		'The Trickster',
+		'A skeletal, lanky lunatic with wild white hair and a manic grin, cackling as it stalks its prey.',
+		1000,
+	),
+	// Brawler boss: pure muscle, possibly with rocky armour.
+	// No ranged attacks, it just fights: charges and runs into walls, like the spike mushroom in Core Keeper (stunned on impact).
+	[EnemyType.BUFF_TANK_BOSS]: placeholderBoss(
+		'Ironhide',
+		'Pure muscle wrapped in rocky armour, with nothing on its mind but charging straight through you.',
+		1000,
+	),
+	// Mine / cave boss.
+	// Attacks: webs that get the player stuck (a slow / root zone); rocks fall on the player from the ceiling (ground-targeted hazard).
+	[EnemyType.MINER_CAVE_BOSS]: placeholderBoss(
+		'Cave Weaver',
+		'A thing that lives in the mine, strung with webbing and dropping the roof on trespassers.',
+		1000,
+	),
+	// Botanical-area boss: a giant mutant plant / Venus flytrap.
+	// Attack: spawns mutant plants (minions).
+	[EnemyType.MUTANT_PLANT_BOSS]: placeholderBoss(
+		'Overgrowth',
+		'A monstrous Venus flytrap grown huge in the botanical gardens, spitting out lesser plants.',
+		1000,
+	),
+	// Final lab boss: half-human.
+	// Attacks: zapping / electric powers; closes doors (locks the arena).
+	[EnemyType.MAD_SCIENTIST]: placeholderBoss(
+		'The Mad Doctor',
+		'Half man, half experiment, crackling with current at the heart of the lab.',
+		1000,
+	),
 	/**
-	 * The Brute — the first boss. A slow, enormously durable bruiser with three attacks whose
+	 * The Sand Golem — the first boss. A slow, enormously durable bruiser with three attacks whose
 	 * priorities *are* its AI: it lobs fireballs while closing, slams the ground the moment that
 	 * comes off cooldown, and swings between the two.
 	 *
@@ -850,21 +1221,21 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
 	 * fields every type declares; the `boss` block is what adds persisted health, auto-heal,
 	 * music and the movement gate.
 	 */
-	[EnemyType.BRUTE]: {
-		name: CHARACTERS[CharacterId.BRUTE].name,
+	[EnemyType.SAND_GOLEM_BOSS]: {
+		name: CHARACTERS[CharacterId.SAND_GOLEM_BOSS].name,
 		// TODO-HUMAN: placeholder flavour copy.
 		description:
 			'A towering boss that hurls fireballs as it closes, then flattens everything around it with a ground slam.',
-		sprite: '/sprites/characters/enemy/brute/',
-		attackSprite: '/sprites/characters/enemy/brute/32x32-attack-sheet.png',
-		portrait: '/sprites/characters/enemy/brute/128x128-profile-pic.png',
+		sprite: PLACEHOLDER_BOSS_FOLDER,
+		attackSprite: `${PLACEHOLDER_BOSS_FOLDER}40x40-attack-sheet.png`,
+		portrait: `${PLACEHOLDER_BOSS_FOLDER}128x128-dialog-potrait.png`,
 		sounds: {
-			attackSound: '/sfx/voice/brute/attack.ogg',
-			hurtSound: '/sfx/voice/brute/hurt.ogg',
-			deathSound: '/sfx/voice/brute/death.ogg',
-			spawnSound: '/sfx/voice/brute/idle.ogg',
+			attackSound: '/sfx/voice/sand-golem-boss/attack.ogg',
+			hurtSound: '/sfx/voice/sand-golem-boss/hurt.ogg',
+			deathSound: '/sfx/voice/sand-golem-boss/death.ogg',
+			spawnSound: '/sfx/voice/sand-golem-boss/idle.ogg',
 			walkSound: '/sfx/footsteps/stomp.ogg',
-			idleSound: '/sfx/voice/brute/idle.ogg',
+			idleSound: '/sfx/voice/sand-golem-boss/idle.ogg',
 			idleSoundInterval: [3, 6],
 		},
 		stats: {
@@ -880,14 +1251,10 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
 			// Doubles as the boss-music trigger: the override starts when the boss first notices the
 			// player, which is this radius.
 			awarenessRadius: 7,
-			// Sized to the 32x32 cell rather than the 16x16 one every other enemy uses: the body
-			// occupies the lower-middle of the frame, registered on its feet by the sheet builder.
-			hitboxW: 18,
-			hitboxH: 20,
-			hitboxOffsetX: 7,
-			hitboxOffsetY: 12,
+			...PLACEHOLDER_BOSS_HITBOX,
 		},
-		run: { speed: 0.7, frameDuration: ENEMY_RUN_FRAME_DURATION },
+		run: { speed: 0.7, frameDuration: GENERATED_ZOMBIE_RUN_FRAME_DURATION },
+		deathAnimations: PLACEHOLDER_BOSS_DEATH_ANIMATIONS,
 		// The one guaranteed drop: a reward for the fight, not a gear roll.
 		lootTable: [
 			ItemId.MED_KIT,
@@ -902,24 +1269,27 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
 		// sentence for anyone out of bandages. Bleeding is a hazard of the horde, not of the boss.
 
 		/*
-		 * The Brute's taunt. Placeholder copy — rewrite it freely, but do NOT change the scene's
+		 * The Sand Golem's taunt. Placeholder copy — rewrite it freely, but do NOT change the scene's
 		 * `id`: it is the key this scene is recorded under, so renaming it makes every existing save
 		 * forget the conversation was played and it fires again.
 		 */
 		dialogScene: {
-			id: StorySceneId.BRUTE_TAUNT,
+			id: StorySceneId.SAND_GOLEM_BOSS_TAUNT,
 			lines: [
-				{ speaker: CharacterId.BRUTE, text: "Hello, I'll defeat you" },
-				{ speaker: CharacterId.PLAYER, text: 'Never!' },
-				{ speaker: CharacterId.BRUTE, text: 'Wanna bet?' },
 				{
-					speaker: CharacterId.BRUTE,
+					speaker: CharacterId.SAND_GOLEM_BOSS,
+					text: "Hello, I'll defeat you",
+				},
+				{ speaker: CharacterId.PLAYER, text: 'Never!' },
+				{ speaker: CharacterId.SAND_GOLEM_BOSS, text: 'Wanna bet?' },
+				{
+					speaker: CharacterId.SAND_GOLEM_BOSS,
 					text: "I'll have you on your knees! Muahahaha",
 				},
 			],
 		},
 		/*
-		 * The Brute self-medicates, and carries one of each kind of thing to take: an antitoxin that
+		 * The Sand Golem self-medicates, and carries one of each kind of thing to take: an antitoxin that
 		 * makes it resistant to poison damage, and an energy drink that deepens the pool its ground
 		 * slam spends. Effectively endless supplies, so over a minutes-long fight it is buffed most of
 		 * the time, with a jittered gap each time one lapses — `EnemySystem.updateItemUse` tops up one
@@ -933,15 +1303,12 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
 			{ itemId: ItemId.POISON_TUBE, quantity: 99 },
 			{ itemId: ItemId.WINGBULL_DRINK, quantity: 99 },
 		],
-		// The pack's Second-Attack, built as its own sheet so the smash doesn't reuse the swing's
-		// animation — see tools/sprite-generation/build-brute-sheets.py.
-		extraAnimations: ['smash'],
 		// The slam's budget, and nothing else — the fireball and the swing are free, like every
 		// throw and every ordinary attack. Two slams' worth of reserves that take ~9s to rebuild
 		// one, so the slam is paced by breath rather than only by its own 7s cooldown, and the
 		// gaps are filled by the cheap attacks.
 		//
-		// No `movementDrainPerSecond` deliberately: the Brute lumbers, and billing it for the walk
+		// No `movementDrainPerSecond` deliberately: the Sand Golem lumbers, and billing it for the walk
 		// would pin the pool near empty for a minutes-long fight and retire the slam after the
 		// first one. Something built to charge (see the sprinter) is what movement drain is for.
 		stamina: {
@@ -957,7 +1324,7 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
 			music: '/sfx/music/boss-3-overload.ogg',
 			defeatSting: '/sfx/music/victory-sting.ogg',
 			// One name for the boss everywhere: the health-bar label reads the dialog cast's.
-			name: CHARACTERS[CharacterId.BRUTE].name,
+			name: CHARACTERS[CharacterId.SAND_GOLEM_BOSS].name,
 			healthBarScale: 2.5,
 		},
 		abilities: [
@@ -985,11 +1352,12 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
 				shakeIntensity: 4.5,
 				shakeDuration: 0.45,
 				staminaCost: 80,
-				animation: 'smash',
+				// TODO-HUMAN-ADD-ART: a dedicated smash sheet; the swing's `attack` stands in until then.
+				animation: 'attack',
 				priority: 20,
 			},
 			// Reaches most of the way across a room, so it is what the boss does on the approach.
-			// No `holdAtRange`: unlike the bloater the Brute is meant to close, and the fireball is
+			// No `holdAtRange`: unlike the bloater the Sand Golem is meant to close, and the fireball is
 			// pressure while it does, not a reason to stand still. Free, like every throw and every
 			// ordinary swing — its own cooldown paces it, and stamina is reserved for the slam.
 			{
@@ -1009,11 +1377,13 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
 				throwSpeed: 14,
 				// Near-instant on landing — a fireball that sat fizzing would read as a grenade.
 				fuseTimer: 0.15,
-				blastRadius: 1.8,
+				// Small: the burn is for whoever it hits or lands beside, not a room-wide blast.
+				blastRadius: 1.2,
+				debuff: { type: DebuffType.BURN, durationSeconds: 1.5 },
 			},
 			// Filler, at the default priority: it only wins when both of the above are cooling down.
 			// Deliberately free: it is the fallback the boss drops to when it can't afford anything
-			// else, so pricing it could leave the Brute with no usable attack at all.
+			// else, so pricing it could leave the Sand Golem with no usable attack at all.
 			{
 				kind: AbilityKind.MELEE,
 				id: 'swing',
@@ -1024,63 +1394,16 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
 			},
 		],
 	},
-	[EnemyType.SCIENTIST_ZOMBIE]: generatedZombie(
-		'scientist-zombie',
-		'Scientist',
-		'A lab worker still in a bloodied coat, shuffling through the halls it once ran.',
-		{
-			health: 50,
-			attack: 5,
-			speed: 0.8,
-			awarenessRadius: 4,
-			biteCausesBleed: 0.15,
-		},
-	),
-	[EnemyType.NAKED_ZOMBIE]: generatedZombie(
-		'naked-zombie',
-		'Rotter',
-		'Stripped to its rags and torn open, it lurches after anything warm.',
-		{
-			health: 40,
-			attack: 6,
-			speed: 0.9,
-			awarenessRadius: 4,
-			biteCausesBleed: 0.2,
-		},
-	),
-	[EnemyType.HUNCHBACK_ZOMBIE]: generatedZombie(
-		'hunchback-zombie',
-		'Hunchback',
-		'Bent double, long arms dragging — slow, but it takes a beating.',
-		{
-			health: 120,
-			attack: 12,
-			speed: 0.6,
-			awarenessRadius: 3.5,
-			biteCausesBleed: 0.15,
-		},
-	),
-	[EnemyType.LURCHER_ZOMBIE]: generatedZombie(
-		'lurcher-zombie',
-		'Lurcher',
-		'A dead soldier listing to one side, head cocked, still walking a patrol.',
-		{
-			health: 60,
-			attack: 8,
-			speed: 0.75,
-			awarenessRadius: 5,
-			biteCausesBleed: 0.15,
-		},
-	),
-	[EnemyType.SWAMP_ZOMBIE]: {
-		name: 'Swamp Zombie',
+	[EnemyType.SWAMP_LURKER_ZOMBIE]: {
+		name: 'Swamp Lurker',
 		// TODO-HUMAN: placeholder flavour copy.
 		description:
 			'A drowned rotter that never leaves the water. It watches from below, then lobs poison.',
-		sprite: '/sprites/characters/enemy/swamp-zombie/',
-		portrait: '/sprites/characters/enemy/swamp-zombie/128x128-profile-pic.png',
+		sprite: '/sprites/characters/enemy/swamp-lurker-zombie/',
+		portrait:
+			'/sprites/characters/enemy/swamp-lurker-zombie/128x128-profile-pic.png',
 		attackSprite:
-			'/sprites/characters/enemy/swamp-zombie/16x16-throw-sheet.png',
+			'/sprites/characters/enemy/swamp-lurker-zombie/16x16-throw-sheet.png',
 		animations: ['underwater', 'emerge', 'creep', 'notice', 'throw', 'plop'],
 		submerged: {
 			emergeRadius: 6,
@@ -1138,16 +1461,16 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
 		],
 		deathAnimations: {
 			[DeathAnimationKind.DEFAULT]: {
-				atlas: '/sprites/characters/enemy/swamp-zombie/plop.json',
+				atlas: '/sprites/characters/enemy/swamp-lurker-zombie/plop.json',
 				animation: 'plop',
 				groundRowPx: GENERATED_ZOMBIE_GROUND_ROW_PX,
 			},
 		},
 	},
 	// TODO-HUMAN: placeholder tuning and flavour copy.
-	[EnemyType.BROWN_BEAR]: bear(
-		'brown-bear',
-		'Brown Bear',
+	[EnemyType.GRIZZLY_BEAR]: bear(
+		'grizzly-bear',
+		'Grizzly Bear',
 		'A scarred old bear gone wrong. Nothing in these woods hits harder.',
 		{
 			health: 250,
@@ -1160,7 +1483,7 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
 	[EnemyType.SPIRIT_BEAR]: bear(
 		'spirit-bear',
 		'Spirit Bear',
-		'A pale bear that turns up once in a long while. It is worse than the brown ones.',
+		'A pale bear that turns up once in a long while. It is worse than the grizzly ones.',
 		{
 			health: 375,
 			attack: 45,
@@ -1185,8 +1508,8 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
  * | moderate  | common (20-30)   | 40-50 → ~2s              | —                 | 5-6             |
  * | dangerous | common/rare      | 60 → ~2s                 | —                 | 8               |
  * | hostile   | rare (45-55)     | 60 → ~1s                 | 120-150 → ~3s     | 12-30           |
- * | nightmare | epic (95-115)    | 60-120 → ~1s             | Revenant 400 → 4s | 40              |
- * | boss      | legendary (120+) | —                        | Brute 2000 → 15s  | 25-45           |
+ * | nightmare | epic (95-115)    | 60-120 → ~1s             | —                 | 40              |
+ * | boss      | legendary (120+) | —                        | Sand Golem 2000 → 15s  | 25-45           |
  */
 // Boss types are deliberately absent: a boss is placed on a specific tile of a specific map
 // (see MapBoss in MapSystem.ts) and must never turn up in a random wave.
@@ -1195,37 +1518,23 @@ export const SPAWN_WEIGHTS_BY_DIFFICULTY: Record<
 	{ type: EnemyType; weight: number }[]
 > = {
 	[Difficulty.SAFE]: [],
-	[Difficulty.MODERATE]: [
-		{ type: EnemyType.NAKED_ZOMBIE, weight: 4 },
-		{ type: EnemyType.SCIENTIST_ZOMBIE, weight: 3 },
-		{ type: EnemyType.SHAMBLER, weight: 3 },
-	],
+	[Difficulty.MODERATE]: [{ type: EnemyType.WALKER_ZOMBIE, weight: 3 }],
 	[Difficulty.DANGEROUS]: [
-		{ type: EnemyType.NAKED_ZOMBIE, weight: 2 },
-		{ type: EnemyType.SCIENTIST_ZOMBIE, weight: 2 },
-		{ type: EnemyType.SHAMBLER, weight: 3 },
-		{ type: EnemyType.LURCHER_ZOMBIE, weight: 2 },
-		{ type: EnemyType.SPRINTER, weight: 1 },
+		{ type: EnemyType.WALKER_ZOMBIE, weight: 3 },
+		{ type: EnemyType.SPRINTER_ZOMBIE, weight: 1 },
 	],
 	[Difficulty.HOSTILE]: [
-		{ type: EnemyType.SHAMBLER, weight: 2 },
-		{ type: EnemyType.LURCHER_ZOMBIE, weight: 3 },
-		{ type: EnemyType.HUNCHBACK_ZOMBIE, weight: 2 },
-		{ type: EnemyType.SPRINTER, weight: 2 },
-		{ type: EnemyType.BLOATER, weight: 1 },
+		{ type: EnemyType.WALKER_ZOMBIE, weight: 2 },
+		{ type: EnemyType.SPRINTER_ZOMBIE, weight: 2 },
+		{ type: EnemyType.SOLDIER_ZOMBIE, weight: 1 },
 	],
 	[Difficulty.NIGHTMARE]: [
-		{ type: EnemyType.LURCHER_ZOMBIE, weight: 2 },
-		{ type: EnemyType.HUNCHBACK_ZOMBIE, weight: 3 },
-		{ type: EnemyType.SPRINTER, weight: 3 },
-		{ type: EnemyType.BLOATER, weight: 2 },
-		{ type: EnemyType.REVENANT, weight: 1 },
+		{ type: EnemyType.SPRINTER_ZOMBIE, weight: 3 },
+		{ type: EnemyType.SOLDIER_ZOMBIE, weight: 2 },
 	],
 	[Difficulty.HELL]: [
-		{ type: EnemyType.HUNCHBACK_ZOMBIE, weight: 2 },
-		{ type: EnemyType.SPRINTER, weight: 3 },
-		{ type: EnemyType.BLOATER, weight: 3 },
-		{ type: EnemyType.REVENANT, weight: 3 },
+		{ type: EnemyType.SPRINTER_ZOMBIE, weight: 3 },
+		{ type: EnemyType.SOLDIER_ZOMBIE, weight: 3 },
 	],
 };
 
@@ -1234,7 +1543,7 @@ export const SPAWN_WEIGHTS_BY_DIFFICULTY: Record<
  * are fauna with their own per-chunk roll, not a zombie wave.
  */
 export const BEAR_SPAWN_WEIGHTS: { type: EnemyType; weight: number }[] = [
-	{ type: EnemyType.BROWN_BEAR, weight: 95 },
+	{ type: EnemyType.GRIZZLY_BEAR, weight: 95 },
 	{ type: EnemyType.SPIRIT_BEAR, weight: 5 },
 ];
 

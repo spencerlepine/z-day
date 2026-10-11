@@ -69,6 +69,7 @@ import {
 	Difficulty,
 	ENEMY_AI_CONFIG,
 	ENEMY_TYPES,
+	enemyAnimAtlasUrl,
 	enemyAnimPrefix,
 	enemySpriteFolders,
 	EnemyType,
@@ -508,7 +509,7 @@ export class EnemySystem {
 				loads.push(
 					this.animationSystem.load(
 						`${prefix}${anim}`,
-						`${folder}${anim}.json`,
+						enemyAnimAtlasUrl(folder, anim),
 					),
 				);
 			}
@@ -711,7 +712,7 @@ export class EnemySystem {
 	 * stand there. A wave is short when the map runs out of clear tiles — never wedged.
 	 *
 	 * Types are rolled before placement so the clearance test measures the right hitbox: the
-	 * Brute's box is half again a shambler's.
+	 * Sand Golem's box is half again a shambler's.
 	 */
 	private spawnBatch(chunk: MapChunk, count: number, risen = false) {
 		if (count <= 0) return;
@@ -1240,7 +1241,7 @@ export class EnemySystem {
 	 * The enemy half of the power-up loop: drink a stimulant from `enemy.inventory` when the buff it
 	 * grants isn't already in force.
 	 *
-	 * **It reuses the item registry rather than an "enemy buff" table.** The tube the Brute drinks
+	 * **It reuses the item registry rather than an "enemy buff" table.** The tube the Sand Golem drinks
 	 * is an ordinary consumable whose `_buff` metadata says what it does, so the player could drink
 	 * the same thing and get the same effect — which is the point of routing every buff through an
 	 * item. What differs is only the trigger: a key press for the player, this for an enemy.
@@ -1291,7 +1292,7 @@ export class EnemySystem {
 		}
 
 		// Nothing usable — out of stock, or everything it carries is already in force. Stop looking
-		// until the next expiry says otherwise; without this a Brute that has run its tubes dry would
+		// until the next expiry says otherwise; without this a Sand Golem that has run its tubes dry would
 		// re-scan its inventory forever.
 		enemy.restockPending = false;
 	}
@@ -2355,11 +2356,14 @@ export class EnemySystem {
 				_fuseTimer: ability.fuseTimer,
 				_throwRange: ability.rangeTiles,
 				_throwSpeed: ability.throwSpeed,
-				// TODO-HUMAN-ADD-ART: the fireball borrows the molotov's lit-bottle sprite. There is no
-				// fireball art yet, and a real path is required — an invented one would 404 silently and
-				// fall back to a tinted white square.
-				_sprite: ability.kind === AbilityKind.FIREBALL ? 'molotov' : 'grenade',
+				_sprite: 'grenade',
 				_hostile: true,
+				...(ability.kind === AbilityKind.FIREBALL && {
+					_projectileSprite: 'fireball',
+					_trailParticle: VfxEffect.FIREBALL_TRAIL,
+					_explosionEffect: VfxEffect.FIREBALL_BURST,
+					_debuff: ability.debuff ?? { type: DebuffType.BURN },
+				}),
 				...(poison && {
 					_projectileSprite: 'poison-ball',
 					_trailParticle: VfxEffect.POISON_BALL_DRIP,

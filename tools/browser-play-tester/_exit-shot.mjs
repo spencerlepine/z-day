@@ -45,7 +45,7 @@ const count = () => page.evaluate(() => window.__enemySystem.getEnemies().length
 await page.evaluate(() => {
   const es = window.__enemySystem;
   for (const e of [...es.getEnemies()]) es['removeQuietly'](es.getEnemies().indexOf(e));
-  es['createEnemy']('shambler', 20 * 16 + 4, 47 * 16 + 2);
+  es['createEnemy']('walker-zombie', 20 * 16 + 4, 47 * 16 + 2);
 });
 const shots = [];
 for (let k = 0; k < 10; k++) {

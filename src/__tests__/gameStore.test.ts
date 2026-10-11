@@ -152,7 +152,7 @@ describe('new game (clearSave)', () => {
 		state().modifyHealth(-40);
 		state().modifyHunger(-40);
 		state().markLocationVisited('001_overworld');
-		state().recordEnemyKill(EnemyType.SHAMBLER);
+		state().recordEnemyKill(EnemyType.WALKER_ZOMBIE);
 		state().clearSave();
 		// The start map and position are random per new game (see freshNewGameState).
 		const {
@@ -302,9 +302,9 @@ describe('the off-hand slot', () => {
 
 describe('monsterdex is an idempotent write', () => {
 	it('recordEnemyKill stores a type once', () => {
-		state().recordEnemyKill(EnemyType.SHAMBLER);
+		state().recordEnemyKill(EnemyType.WALKER_ZOMBIE);
 		const first = state().discoveredEnemies;
-		state().recordEnemyKill(EnemyType.SHAMBLER);
+		state().recordEnemyKill(EnemyType.WALKER_ZOMBIE);
 		expect(state().discoveredEnemies).toBe(first);
 	});
 });

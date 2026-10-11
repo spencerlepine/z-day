@@ -1,6 +1,10 @@
 ## Launch Blockers
 
 -> ### Add rounder indoor walls (sewer) [STATUS: TODO]
+-> Bomb suit to protect against explosives!
+-> Alligators
+-> Enemy spawn tables for the game? Like loot tables? We add an enemy to the registery, And then the game automatically pulls it into the correct difficulty spawn table?
+-> Dense forests? initial props were VERY light.. lol
 
 ## Guidelines
 

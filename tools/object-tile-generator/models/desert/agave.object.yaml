@@ -1,0 +1,34 @@
+# Agave, 1x1: a flat rosette of broad blue-grey leaves fanning out around a tight central spike. Round floor art, so it is squashed (about 0.45 tall as wide) and leaves lie low.
+name: agave
+description: An agave, a low rosette of fat powder-blue leaves.
+cells: [1, 1]
+foot: [8, 14]
+box: [6, 4]
+shadow: {rx: 7, ry: 2.2, dy: -0.5}
+seed: 5
+render: {depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.9, threshold: 0.35}}
+
+materials:
+  leaf: {ramp: agave_leaf, bands: [-0.25, 0.1, 0.5]}
+
+groups:
+  rosette: {k: 0.0}
+
+parts:
+  - {name: heart, group: rosette, mat: leaf, ellipsoid: {c: [0, 0.1, 0.15], r: [0.1, 0.09, 0.12]}}
+  - {name: out0, group: rosette, mat: leaf, cone: {a: [0.00, 0.10, 0.10], b: [0.01, 0.43, 0.16], r1: 0.095, r2: 0.06}}
+  - {name: out1, group: rosette, mat: leaf, cone: {a: [0.00, 0.10, 0.10], b: [-0.26, 0.28, 0.22], r1: 0.095, r2: 0.06}}
+  - {name: out2, group: rosette, mat: leaf, cone: {a: [0.00, 0.10, 0.10], b: [-0.34, 0.10, 0.15], r1: 0.095, r2: 0.06}}
+  - {name: out3, group: rosette, mat: leaf, cone: {a: [0.00, 0.10, 0.10], b: [-0.13, -0.15, 0.21], r1: 0.095, r2: 0.06}}
+  - {name: out4, group: rosette, mat: leaf, cone: {a: [0.00, 0.10, 0.10], b: [0.12, -0.20, 0.13], r1: 0.095, r2: 0.06}}
+  - {name: out5, group: rosette, mat: leaf, cone: {a: [0.00, 0.10, 0.10], b: [0.29, 0.02, 0.17], r1: 0.095, r2: 0.06}}
+  - {name: out6, group: rosette, mat: leaf, cone: {a: [0.00, 0.10, 0.10], b: [0.28, 0.27, 0.17], r1: 0.095, r2: 0.06}}
+  - {name: mid0, group: rosette, mat: leaf, cone: {a: [0.00, 0.10, 0.14], b: [-0.07, 0.31, 0.31], r1: 0.085, r2: 0.055}}
+  - {name: mid1, group: rosette, mat: leaf, cone: {a: [0.00, 0.10, 0.14], b: [-0.22, 0.14, 0.32], r1: 0.085, r2: 0.055}}
+  - {name: mid2, group: rosette, mat: leaf, cone: {a: [0.00, 0.10, 0.14], b: [-0.09, -0.10, 0.31], r1: 0.085, r2: 0.055}}
+  - {name: mid3, group: rosette, mat: leaf, cone: {a: [0.00, 0.10, 0.14], b: [0.18, -0.03, 0.34], r1: 0.085, r2: 0.055}}
+  - {name: mid4, group: rosette, mat: leaf, cone: {a: [0.00, 0.10, 0.14], b: [0.19, 0.24, 0.30], r1: 0.085, r2: 0.055}}
+  - {name: in0, group: rosette, mat: leaf, cone: {a: [0.00, 0.10, 0.18], b: [-0.06, 0.21, 0.42], r1: 0.075, r2: 0.05}}
+  - {name: in1, group: rosette, mat: leaf, cone: {a: [0.00, 0.10, 0.18], b: [-0.06, 0.07, 0.43], r1: 0.075, r2: 0.05}}
+  - {name: in2, group: rosette, mat: leaf, cone: {a: [0.00, 0.10, 0.18], b: [0.04, 0.00, 0.40], r1: 0.075, r2: 0.05}}
+  - {name: in3, group: rosette, mat: leaf, cone: {a: [0.00, 0.10, 0.18], b: [0.07, 0.14, 0.41], r1: 0.075, r2: 0.05}}

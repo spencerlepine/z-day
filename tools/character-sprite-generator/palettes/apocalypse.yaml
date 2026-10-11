@@ -22,7 +22,7 @@ ramps:
   crow_beak:      [[62, 54, 48],   [98, 88, 76],    [136, 124, 106]]   # a warmer, lighter dark so the beak reads against the head
   bat_fur:        [[70, 52, 40],   [98, 74, 54],    [126, 98, 72]]     # bat body: a warm mid-brown, lighter than its wings so the body reads inside them
   bat_wing:       [[34, 28, 28],   [52, 43, 41],    [76, 64, 58]]      # bat membrane and ears: a worn near-black, warmer than crow_black
-  bear_coat:      [[70, 46, 30],   [100, 68, 42],   [132, 96, 62]]     # brown bear: a deep warm brown, darker and redder than the deer
+  bear_coat:      [[70, 46, 30],   [100, 68, 42],   [132, 96, 62]]     # grizzly bear: a deep warm brown, darker and redder than the deer
   bear_dark:      [[40, 29, 23],   [58, 42, 31],    [80, 59, 43]]      # legs, ears, paws: a step under the coat so limbs part from the body
   bear_muzzle:    [[106, 80, 54],  [140, 108, 74],  [168, 136, 96]]    # pale muzzle and hump tips
   polar_coat:     [[150, 150, 146],[198, 196, 188], [232, 230, 220]]   # white bear: dirty off-white, shadow stays cool grey so the form reads
@@ -60,6 +60,10 @@ ramps:
   dummy_pale:     [[158, 152, 138],[206, 200, 184], [232, 227, 212]]
   dummy_grey:     [[104, 102, 96], [140, 138, 128], [170, 167, 154]]
 
+  ph_light:       [[118, 118, 122],[170, 170, 174], [214, 214, 218]]
+  ph_mid:         [[78, 78, 82],   [124, 124, 128], [168, 168, 172]]
+  ph_dark:        [[40, 40, 44],   [72, 72, 76],    [108, 108, 112]]
+
   # --- materials / environment
   gunmetal:       [[40, 44, 48],   [62, 68, 74],    [92, 100, 106]]
   steel:          [[74, 80, 86],   [108, 114, 120], [146, 152, 156]]
@@ -90,6 +94,7 @@ ramps:
   swamp_ripple:   [[64, 72, 54],   [86, 96, 74],    [110, 118, 94]]    # rings on swamp water, a step above the swamp-water tile (59, 67, 52)
 
 singles:
+  placeholder_white: [250, 250, 250]  # motion vfx
   eye_amber:  [164, 112, 48]
   eye_white:  [196, 192, 176]
   eye_glow:   [196, 212, 120]

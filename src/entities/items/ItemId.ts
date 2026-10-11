@@ -77,7 +77,7 @@ export enum ItemId {
 	/** Energy drink — the first power-up consumable. Applies `BuffType.STAMINA_BOOST`. */
 	WINGBULL_DRINK = 'wingbullDrink',
 	/**
-	 * The Brute's own stimulant, carried in its starting `inventory` and never dropped
+	 * The Sand Golem's own stimulant, carried in its starting `inventory` and never dropped
 	 * (`droppable: false`, in no loot table) — it exists so an enemy can buff itself.
 	 */
 	POISON_TUBE = 'poisonTube',

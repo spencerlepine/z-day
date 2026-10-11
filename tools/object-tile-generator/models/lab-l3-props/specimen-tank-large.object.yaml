@@ -1,8 +1,8 @@
-# The large specimen tank (2x2): specimen-tank widened round a hulking brute specimen (the same model
+# The large specimen tank (2x2): specimen-tank widened round a hulking specimen (the same model
 # stretched: a broad plinth, a fat fluid column, the body painted through it twice as wide). Collides
 # on its footprint (the plinth).
 name: specimen-tank-large
-description: A large 2x2 specimen tank, a hulking brute specimen floating in murky green fluid on a wide steel plinth, hoses off the cap.
+description: A large 2x2 specimen tank, a hulking specimen floating in murky green fluid on a wide steel plinth, hoses off the cap.
 cells: [2, 2]
 collider: bbox
 instances:

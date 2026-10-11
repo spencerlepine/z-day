@@ -1,0 +1,59 @@
+# FIREBALL-GLOB: the Sand Golem's hurled fireball, seen in flight and lying on the ground before it
+# bursts. STATIC, tiny (8x8): frame 0 is copied into the items atlas as the `fireball`
+# projectile sprite; the second frame licks the tongue a pixel for a loop preview. A hot
+# ragged core with a flame tongue streaming off the upper left (the way a thrown ball of fire
+# sheds), emissive, with a dark ember outline so it reads on grass, concrete and dirt.
+
+name: fireball-glob
+description: Fireball projectile - a small ball of fire with a flame tongue.
+palette: vfx
+outline: [58, 22, 18]
+frame: [8, 8]
+
+camera:
+  elevation: 35
+  scale: 16
+  anchor: [4, 4]
+
+render:
+  outline: true
+  ground_clip: false
+  bands: [0.1, 0.62]
+
+animation:
+  frames: 2
+  fps: 4
+  loop: true
+
+materials:
+  core:   {ramp: fire_hot, emissive: true}
+  flame:  {ramp: fire, emissive: true}
+
+groups:
+  ball: {k: 0.06}
+
+emitters:
+  body:
+    group: ball
+    seed: 2
+    count: 1
+    spawn: 0
+    life: "100*T"
+    pos: ["0.025", "0.0", "-0.015"]
+    radius: "0.085"
+    mat: core
+    rough: 0.15
+    noise_freq: 1.6
+  tongue:
+    group: ball
+    seed: 3
+    count: 2
+    spawn: 0
+    life: "100*T"
+    vars:
+      s: "i + 1"
+    pos: ["-0.04*s", "0.0", "0.032*s + 0.012*sin(tau*time/T + i*2.0)"]
+    radius: "0.07 - 0.02*i"
+    mat: flame
+    rough: 0.2
+    noise_freq: 1.6

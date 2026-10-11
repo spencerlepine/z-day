@@ -173,7 +173,7 @@ describe('fixed shape', () => {
 		expect(obs.inventory_capacity).toBe(INVENTORY_SLOTS);
 	});
 
-  // TODO-DEV-TESTING-REENABLE THIS
+	// TODO-DEV-TESTING-REENABLE THIS
 	it.skip('covers the largest inventory any backpack gives', () => {
 		const sizes = Object.values(ITEM_REGISTRY)
 			.filter((d) => d.metadata?._equipType === EquipType.BACKPACK)

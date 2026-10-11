@@ -19,7 +19,7 @@ const EMERGENCY_KIT_SPRITES = { intact: 'emergency-kit-closed-south', damaged: '
 // distance from where the player arrives however the terrain scattered this seed. The
 // generator searches outward from that tile for a valid one, and warns if it finds none.
 // ───────────────────────────────────────────────────────────────────────────
-// Empty until boss rooms are placed: the Brute was pinned to the starting chunk for testing,
+// Empty until boss rooms are placed: the Sand Golem was pinned to the starting chunk for testing,
 // which put a boss fight in front of a player holding nothing but their fists.
 export const bosses = {};
 

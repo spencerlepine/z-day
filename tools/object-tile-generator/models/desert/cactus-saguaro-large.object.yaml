@@ -1,0 +1,27 @@
+# Large saguaro, 2x4 (std large-tree footprint): a mature thick candelabra, trunk centred on the
+# seam, a high pair of arms on one side, one low arm on the other, bumpy where limbs join.
+name: cactus-saguaro-large
+description: A large mature saguaro cactus with a thick ribbed trunk and several upturned arms.
+cells: [2, 4]
+foot: [16, 61]
+box: [8, 5]
+shadow: {rx: 8, ry: 2.8}
+seed: 3
+render: {depth_jump: 0.25, inner_lines: selout, ao: {strength: 0.9, threshold: 0.3}}
+
+materials:
+  skin: {ramp: cactus_green, bands: [-0.3, 0.1, 0.5, 0.85]}
+  rib: {ramp: cactus_green, bands: [-0.6, -0.2, 0.2, 0.6]}
+
+groups:
+  body: {k: 0.035}
+
+parts:
+  - {name: trunk, group: body, mat: skin, cone: {a: [0, 0, 0.05], b: [0, 0, 3.35], r1: 0.2, r2: 0.17}, regions: [{where: "np.sin(np.arctan2(y, x) * 6 + 0.4) > 0.84", mat: rib}]}
+  - {name: flare, group: body, mat: skin, ellipsoid: {c: [0, 0, 0.05], r: [0.25, 0.22, 0.09]}}
+  - {name: e-out, group: body, mat: skin, cone: {a: [0.12, 0, 1.3], b: [0.55, 0, 1.36], r1: 0.115, r2: 0.115}}
+  - {name: e-up, group: body, mat: skin, cone: {a: [0.55, 0, 1.36], b: [0.58, 0, 2.55], r1: 0.115, r2: 0.105}, regions: [{where: "np.sin(np.arctan2(y, x - 0.56) * 5) > 0.82", mat: rib}]}
+  - {name: w-out, group: body, mat: skin, cone: {a: [-0.12, 0, 1.85], b: [-0.58, 0, 1.9], r1: 0.105, r2: 0.105}}
+  - {name: w-up, group: body, mat: skin, cone: {a: [-0.58, 0, 1.9], b: [-0.61, 0, 2.95], r1: 0.105, r2: 0.095}, regions: [{where: "np.sin(np.arctan2(y, x + 0.6) * 5) > 0.82", mat: rib}]}
+  - {name: w2-out, group: body, mat: skin, cone: {a: [-0.14, 0, 0.95], b: [-0.38, 0, 0.98], r1: 0.085, r2: 0.085}}
+  - {name: w2-up, group: body, mat: skin, cone: {a: [-0.38, 0, 0.98], b: [-0.39, 0, 1.5], r1: 0.085, r2: 0.078}}

@@ -7,10 +7,13 @@ import { layoutWorld } from './layout.ts';
 import { createGraph, addNode, addLink } from './graph.ts';
 import { paintTerrain } from './terrain.ts';
 import { paintBiome } from './biome/index.ts';
+import { ensureBiomeCoverage } from './biome/voronoi.ts';
 import { buildArea } from './area.ts';
 import { buildRoom } from './indoor.ts';
 import { buildDepth } from './depth/index.ts';
 import { buildRoads } from './roads/index.ts';
+import { buildProps } from './props/index.ts';
+import { propFiles } from './props/catalog.ts';
 import { spawnFor } from './spawn.ts';
 import type { Depth, Rect } from './types.ts';
 import { hash, codeHash, contentHash } from './cache.ts';
@@ -25,6 +28,8 @@ import { artFiles } from './depth/art.ts';
 //            file it reads; its output is the grid painted with the depth
 //   roads    the depth's key + the roads code + the areas and their links; its output is the grid painted
 //            with the roads, and the keep-clear mask
+//   props    the roads' key + the props code + the contents of every prop sheet; its output is the grid
+//            painted with the trees, bushes, rocks … (and the roads' keep-clear mask respected)
 //   area     one per area: its slice of the grid + the area/spawn code — a biome edit reruns only
 //            the areas whose slice changed
 //   room     one per room: its config + the indoor code
@@ -42,7 +47,8 @@ function buildWorld(cache: Cache) {
   const rng = seeded('world:padding');
   const [n, e, s, w] = [0, 0, 0, 0].map(() => rng.int(PADDING.min, PADDING.max));
   const bounds = worldBounds(areas, { n, e, s, w });
-  const gridKey = hash(codeHash(import.meta.resolve('./terrain.ts')), codeHash(import.meta.resolve('./biome/index.ts')), bounds);
+  ensureBiomeCoverage(bounds, areas); // every biome at least once, before any step samples
+  const gridKey = hash(codeHash(import.meta.resolve('./terrain.ts')), codeHash(import.meta.resolve('./biome/index.ts')), bounds, areas);
   const grid = cache.step('grid', gridKey, () => {
     const g = createGrid(bounds);
     paintTerrain(g); // 1. terrain
@@ -56,14 +62,17 @@ function buildWorld(cache: Cache) {
   const roadsKey = hash(codeHash(import.meta.resolve('./roads/index.ts')), depthKey, areas, areaLinks);
   const { roads, grid: painted } = cache.step('roads', roadsKey, () => buildRoads(deep, depth, areas, areaLinks)); // 4. roads
 
+  const propsKey = hash(codeHash(import.meta.resolve('./props/index.ts')), roadsKey, contentHash(propFiles()));
+  const { props, grid: planted } = cache.step('props', propsKey, () => buildProps(painted, depth, roads)); // 5. props
+
   const areaMaps = areas.map((area) => {
-    const layers = sliceLayers(painted, area);
+    const layers = sliceLayers(planted, area);
     const flat = sliceLevels(depth, area);
-    const key = hash(codeHash(import.meta.resolve('./area.ts')), codeHash(import.meta.resolve('./spawn.ts')), area, painted.tilesets, layers, flat);
-    return cache.step('area', key, () => buildArea(area, spawnFor(area, layers, flat), layers, painted.tilesets)); // 5. areas
+    const key = hash(codeHash(import.meta.resolve('./area.ts')), codeHash(import.meta.resolve('./spawn.ts')), area, planted.tilesets, layers, flat);
+    return cache.step('area', key, () => buildArea(area, spawnFor(area, layers, flat), layers, planted.tilesets)); // 6. areas
   });
-  const roomMaps = rooms.map((room) => cache.step('room', hash(codeHash(import.meta.resolve('./indoor.ts')), room), () => buildRoom(room))); // 6. indoor
-  return { grid: painted, depth, roads, areaMaps, roomMaps, graph };
+  const roomMaps = rooms.map((room) => cache.step('room', hash(codeHash(import.meta.resolve('./indoor.ts')), room), () => buildRoom(room))); // 7. indoor
+  return { grid: planted, depth, roads, props, areaMaps, roomMaps, graph };
 }
 
 // 1 where an area's tile is on level ground (not raised, sunk or in a pond), else 0, row by row.

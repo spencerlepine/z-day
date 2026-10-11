@@ -5,6 +5,7 @@ import { hashAt } from '../random.ts';
 import { noise } from './noise.ts';
 import { BIOMES, WORLD } from '../config/biomes/index.ts';
 import type { Biome } from '../config/biomes/index.ts';
+import type { Rect } from '../types.ts';
 
 interface Cell {
   x: number;
@@ -38,21 +39,62 @@ function climateBiome(temp: number, moisture: number): Biome {
 const TEMPERATURE = noise('biome:temperature');
 const MOISTURE = noise('biome:moisture');
 
-// Grid cell (cx, cy): its feature point, jittered inside the square, and the biome its climate picks.
+// Grid cell (cx, cy): its feature point, jittered inside the square, and the biome its climate picks
+// (or the biome the coverage pass forced on it).
 const cells = new Map<string, Cell>();
+const forced = new Map<string, Biome>(); // ensureBiomeCoverage overrides, by cell key
+function rawCell(cx: number, cy: number): Omit<Cell, 'biome'> & { temp: number; moisture: number } {
+  const s = WORLD.cellSize;
+  const j = WORLD.jitter;
+  const px = (cx + 0.5 + (hashAt('biome:cell-jx', cx, cy) - 0.5) * j) * s;
+  const py = (cy + 0.5 + (hashAt('biome:cell-jy', cx, cy) - 0.5) * j) * s;
+  const climateScale = 1 / WORLD.climateFreq;
+  return { x: px, y: py, temp: TEMPERATURE.field(px, py, climateScale), moisture: MOISTURE.field(px, py, climateScale) };
+}
 function cellAt(cx: number, cy: number): Cell {
   const key = `${cx},${cy}`;
   if (!cells.has(key)) {
-    const s = WORLD.cellSize;
-    const j = WORLD.jitter;
-    const px = (cx + 0.5 + (hashAt('biome:cell-jx', cx, cy) - 0.5) * j) * s;
-    const py = (cy + 0.5 + (hashAt('biome:cell-jy', cx, cy) - 0.5) * j) * s;
-    const climateScale = 1 / WORLD.climateFreq;
-    const temp = TEMPERATURE.field(px, py, climateScale);
-    const moisture = MOISTURE.field(px, py, climateScale);
-    cells.set(key, { x: px, y: py, biome: climateBiome(temp, moisture) });
+    const { x, y, temp, moisture } = rawCell(cx, cy);
+    cells.set(key, { x, y, biome: forced.get(key) ?? climateBiome(temp, moisture) });
   }
   return cells.get(key)!;
+}
+
+// Every biome at least once: any BIOMES entry no in-bounds cell picks by climate is forced onto the
+// unclaimed cell with the nearest climate — preferring cells not under an area, so a forced lake or
+// ocean never swallows one. Deterministic from (WORLD_SEED, bounds, avoid); build.ts calls it once,
+// before any step samples, so every step sees the same world.
+function ensureBiomeCoverage(bounds: Rect, avoid: Rect[]): void {
+  forced.clear();
+  cells.clear();
+  const s = WORLD.cellSize;
+  const margin = s / 2; // the forced cell's tiles must actually land on the map
+  interface Candidate { key: string; temp: number; moisture: number; underArea: boolean }
+  const candidates: Candidate[] = [];
+  const present = new Set<Biome>();
+  for (let cy = Math.floor(bounds.y / s); cy <= Math.floor((bounds.y + bounds.height) / s); cy++) {
+    for (let cx = Math.floor(bounds.x / s); cx <= Math.floor((bounds.x + bounds.width) / s); cx++) {
+      const c = rawCell(cx, cy);
+      if (c.x < bounds.x + margin || c.x >= bounds.x + bounds.width - margin || c.y < bounds.y + margin || c.y >= bounds.y + bounds.height - margin) continue;
+      const underArea = avoid.some((a) => c.x >= a.x && c.x < a.x + a.width && c.y >= a.y && c.y < a.y + a.height);
+      candidates.push({ key: `${cx},${cy}`, temp: c.temp, moisture: c.moisture, underArea });
+      present.add(climateBiome(c.temp, c.moisture));
+    }
+  }
+  const used = new Set<string>();
+  for (const biome of BIOMES) {
+    if (present.has(biome)) continue;
+    let best: Candidate | null = null;
+    let bestD = Infinity;
+    for (const c of candidates) {
+      if (used.has(c.key)) continue;
+      const d = (biome.climate.temp - c.temp) ** 2 + (biome.climate.moisture - c.moisture) ** 2 + (c.underArea ? 10 : 0);
+      if (d < bestD) [best, bestD] = [c, d];
+    }
+    if (!best) throw new Error(`biomes: no free cell to guarantee '${biome.id}' — the world needs more areas`);
+    used.add(best.key);
+    forced.set(best.key, biome);
+  }
 }
 
 // The biome at tile (x, y), plus `borderDist`: tiles (in warped space) to the nearest border with a
@@ -83,4 +125,4 @@ function sampleBiome(x: number, y: number) {
   return { biome: own.c.biome, borderDist, neighbor, wx: q.x, wy: q.y };
 }
 
-export { sampleBiome, cellAt };
+export { sampleBiome, cellAt, ensureBiomeCoverage };

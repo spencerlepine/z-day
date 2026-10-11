@@ -1,0 +1,19 @@
+# Barrel cactus, 1x1: one squat ribbed ball half-sunk in the sand, a ring of pale-green ribs over a flattened crown. Round floor art, so the dome is squashed to ~0.7 as tall as it is wide. Top ~y 4.
+name: cactus-barrel-variation-1
+description: A barrel cactus, a squat ribbed green ball.
+cells: [1, 1]
+foot: [8, 14]
+box: [6, 4]
+shadow: {rx: 6, ry: 2.2, dy: -0.5}
+seed: 1
+render: {depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.9, threshold: 0.35}}
+
+materials:
+  skin: {ramp: cactus_green, bands: [-0.3, 0.1, 0.5, 0.85]}
+  rib: {ramp: cactus_green, bands: [5, 6, 7, 8]}
+
+groups:
+  body: {k: 0.0}
+
+parts:
+  - {name: barrel, group: body, mat: skin, ellipsoid: {c: [0, 0.1, 0.2], r: [0.34, 0.34, 0.28]}, regions: [{where: "np.sin(np.arctan2(y - 0.1, x) * 7) > 0.72", mat: rib}]}

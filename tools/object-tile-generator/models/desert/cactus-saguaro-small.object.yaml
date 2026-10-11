@@ -1,0 +1,22 @@
+# Small saguaro, 1x2 (std small-tree footprint): a young ribbed column with one short arm,
+# a dusty sage green. Arms sprout from the trunk, run out level, then turn up.
+name: cactus-saguaro-small
+description: A small saguaro cactus, a ribbed grey-green column with one short arm.
+cells: [1, 2]
+foot: [8, 29]
+box: [6, 4]
+shadow: {rx: 5, ry: 1.8}
+seed: 1
+render: {depth_jump: 0.25, inner_lines: selout, ao: {strength: 0.9, threshold: 0.3}}
+
+materials:
+  skin: {ramp: cactus_green, bands: [-0.3, 0.1, 0.5, 0.85]}
+  rib: {ramp: cactus_green, bands: [-0.6, -0.2, 0.2, 0.6]}
+
+groups:
+  body: {k: 0.03}
+
+parts:
+  - {name: trunk, group: body, mat: skin, cone: {a: [0, 0, 0.05], b: [0, 0, 1.6], r1: 0.115, r2: 0.105}, regions: [{where: "np.sin(np.arctan2(y, x) * 5 + 0.4) > 0.82", mat: rib}]}
+  - {name: arm-out, group: body, mat: skin, cone: {a: [0.05, 0, 0.78], b: [0.27, 0, 0.8], r1: 0.075, r2: 0.075}}
+  - {name: arm-up, group: body, mat: skin, cone: {a: [0.27, 0, 0.8], b: [0.28, 0, 1.28], r1: 0.075, r2: 0.07}, regions: [{where: "np.sin(np.arctan2(y, x - 0.27) * 4) > 0.8", mat: rib}]}

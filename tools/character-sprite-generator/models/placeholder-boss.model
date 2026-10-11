@@ -1,0 +1,30 @@
+# Placeholder boss: the placeholder zombie, scaled up to a hulking ~2.7 m giant (1.7 tiles) with a smaller head.
+# Not real art: it only exists so the entity can be seen running around the game.
+
+include: placeholder-zombie.model
+
+name: placeholder-boss
+description: grey placeholder boss, bigger and broader than the player and regular zombies; stand-in until the real sprite is drawn.
+frame: [40, 40]
+stylize: [1.4, 1.5, 1.7]
+
+output:
+  sheet_name: "40x40-{anim}-sheet"
+  eight_directions: true
+  required: [idle, walk, run, spawn, attack, throw_left_arm, throw_right_arm, knockback, death]
+
+bones:
+  - {name: root,    pivot: [0, 0, 0]}
+  - {name: pelvis,  parent: root,   pivot: [0, 0, 0.34]}
+  - {name: chest,   parent: pelvis, pivot: [0, 0, 0.484]}
+  - {name: head,    parent: chest,  pivot: [0, 0, 0.9968], scale: 0.8}
+  - {name: arm,     parent: chest,  pivot: [0, 0.43, 0.82], mirror: true}
+  - {name: forearm, parent: arm,    pivot: [0, 0.43, 0.6016], mirror: true}
+  - {name: leg,     parent: pelvis, pivot: [0, 0.19, 0.34], mirror: true}
+  - {name: shin,    parent: leg,    pivot: [0, 0.19, 0.1666], mirror: true}
+  - {name: swipe,   parent: chest,  pivot: [0, 0, 0.7]}
+
+animations:
+  attack:
+    channels:
+      swipe.tz: "5.1*vis"     # vfx is parked 3 m (authored) underground, stylize z 1.7 stretches that to 5.1

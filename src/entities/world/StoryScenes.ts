@@ -29,8 +29,8 @@
 export enum StorySceneId {
 	/** The opening cutscene, played once on a fresh save. */
 	INTRO = 'intro',
-	/** The Brute's pre-fight taunt. Lives on its `EnemyTypeDef.dialogScene`. */
-	BRUTE_TAUNT = 'bruteTaunt',
+	/** The Sand Golem's pre-fight taunt. Lives on its `EnemyTypeDef.dialogScene`. */
+	SAND_GOLEM_BOSS_TAUNT = 'sandGolemBossTaunt',
 
 	// --- Progression item unlocks. One per progression item, named on its `_cutscene`. ---
 	// The scene is the reward ceremony for finding a progression item, and it plays exactly once
@@ -56,11 +56,11 @@ export enum StorySceneId {
 /**
  * Who is speaking a dialog line. A line names a character rather than an image path so the
  * portrait *and* the side it slides in from are decided in one table below — a scene author
- * writes `CharacterId.BRUTE`, never a `.png`.
+ * writes `CharacterId.SAND_GOLEM_BOSS`, never a `.png`.
  */
 export enum CharacterId {
 	PLAYER = 'player',
-	BRUTE = 'brute',
+	SAND_GOLEM_BOSS = 'sand-golem-boss',
 }
 
 /** Which edge a portrait is anchored to, and therefore which way it slides in. */
@@ -88,9 +88,10 @@ export const CHARACTERS: Record<CharacterId, CharacterDef> = {
 		portrait: null,
 		side: PortraitSide.LEFT,
 	},
-	[CharacterId.BRUTE]: {
-		name: 'The Brute',
-		portrait: '/sprites/characters/enemy/brute/64x64-potrait.png',
+	[CharacterId.SAND_GOLEM_BOSS]: {
+		name: 'Sand Golem',
+		portrait:
+			'/sprites/characters/enemy/placeholder-boss/128x128-dialog-potrait.png',
 		side: PortraitSide.RIGHT,
 	},
 };

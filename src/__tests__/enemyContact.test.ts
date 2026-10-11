@@ -105,8 +105,8 @@ function systemWithStubs(): { system: EnemySystem; sounds: string[] } {
 function enemyIn(state: EnemyState): Enemy {
 	const enemy = new Enemy(
 		'e',
-		EnemyType.SHAMBLER,
-		ENEMY_TYPES[EnemyType.SHAMBLER],
+		EnemyType.WALKER_ZOMBIE,
+		ENEMY_TYPES[EnemyType.WALKER_ZOMBIE],
 		64,
 		64,
 	);

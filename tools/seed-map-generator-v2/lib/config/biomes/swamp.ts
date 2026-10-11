@@ -1,5 +1,6 @@
 // Swamp — bog, swamp-water pools, dead-grass hummocks.
 import type { Biome } from './index.ts';
+import { WET_SOIL } from '../props.ts';
 
 export default {
   id: 'swamp',
@@ -9,5 +10,12 @@ export default {
     { material: 'bog', base: true },
     { material: 'swamp-water', patches: { scale: 22, coverage: 0.22 } },
     { material: 'dead-grass', patches: { scale: 18, coverage: 0.1 } },
+  ],
+  props: [
+    { block: 6, chance: 0.3, on: WET_SOIL, objects: { 'swamp-tree-large-dead*': 4, 'swamp-tree-medium-dead*': 4, 'hemlock-tree-large-dead': 1, 'oak-tree-large-dead': 1, 'hemlock-tree-medium-dead': 1 } },
+    { block: 4, chance: 0.2, on: WET_SOIL, objects: { 'oak-tree-small-dead': 1, 'hemlock-tree-small-dead': 1, 'prunus-stump-small': 1, 'log-*': 4, 'bush-dead-*': 2, 'rock-mossy-*': 1 } },
+    { block: 3, chance: 0.4, objects: { 'mushroom-cluster-swamp': 2, 'tall-grass-dry': 2, 'fern-clump-*': 1, 'puddle-small-*': 0.5 } },
+    { block: 3, chance: 0.5, shore: 2, canCross: false, objects: { 'cattails-*': 3, 'reeds-*': 3 } },
+    { block: 3, chance: 0.25, water: true, canCross: false, objects: { 'lily-pad-*': 3 } },
   ],
 } satisfies Biome;

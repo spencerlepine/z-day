@@ -712,36 +712,36 @@
     "spriteHash": "7b061677d47f4deb9ccd3b03261446ab52dff265"
   },
   {
-    "itemId": "swamp-zombie",
-    "itemTitle": "swamp-zombie",
-    "artGeneratorFilePath": "tools/character-sprite-generator/output/swamp-zombie",
+    "itemId": "swamp-lurker-zombie",
+    "itemTitle": "swamp-lurker-zombie",
+    "artGeneratorFilePath": "tools/character-sprite-generator/output/swamp-lurker-zombie",
     "images": [
       {
-        "file": "swamp-zombie/preview/creep.gif",
+        "file": "swamp-lurker-zombie/preview/creep.gif",
         "scale": 1
       },
       {
-        "file": "swamp-zombie/preview/emerge.gif",
+        "file": "swamp-lurker-zombie/preview/emerge.gif",
         "scale": 1
       },
       {
-        "file": "swamp-zombie/preview/notice.gif",
+        "file": "swamp-lurker-zombie/preview/notice.gif",
         "scale": 1
       },
       {
-        "file": "swamp-zombie/preview/plop.gif",
+        "file": "swamp-lurker-zombie/preview/plop.gif",
         "scale": 1
       },
       {
-        "file": "swamp-zombie/preview/throw.gif",
+        "file": "swamp-lurker-zombie/preview/throw.gif",
         "scale": 1
       },
       {
-        "file": "swamp-zombie/preview/turntable.gif",
+        "file": "swamp-lurker-zombie/preview/turntable.gif",
         "scale": 1
       },
       {
-        "file": "swamp-zombie/preview/underwater.gif",
+        "file": "swamp-lurker-zombie/preview/underwater.gif",
         "scale": 1
       }
     ],

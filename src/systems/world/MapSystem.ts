@@ -185,7 +185,7 @@ export interface MapChunk {
  *
  * This is the same precedent as `interactables` — authored per-map content that needs no
  * runtime plumbing beyond being read. It sits on the map rather than on the enemy type
- * because placement and behaviour are independent: `EnemyType.BRUTE` says what a boss does,
+ * because placement and behaviour are independent: `EnemyType.SAND_GOLEM_BOSS` says what a boss does,
  * this says which room it headlines.
  *
  * **It must be emitted by `tools/seed-map-generator/generate-maps.mjs`, not typed into a map

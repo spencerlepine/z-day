@@ -5,7 +5,7 @@
  * **Every buff comes from an item.** There is deliberately no way to grant one except by
  * consuming an item whose `_buff` metadata declares it (see `ItemMetadata._buff`), which is what
  * makes the whole feature data: a new power-up is a registry entry, and *who* can use it is
- * whoever can consume an item. That is the player today and the Brute, which carries stimulants in
+ * whoever can consume an item. That is the player today and the Sand Golem, which carries stimulants in
  * its starting `inventory` and tops one up when `onExpired` tells it that buff has lapsed.
  *
  * **This is `Entity` state, not player state** — `entity.buffs` hangs off `Entity` for the same

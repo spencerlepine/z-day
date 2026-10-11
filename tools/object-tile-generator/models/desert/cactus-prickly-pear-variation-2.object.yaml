@@ -1,0 +1,28 @@
+# Prickly pear in fruit, 1x1: a lower, wider fan of pads with a row of dull red fruit along their top edges. Top ~y 3.
+name: cactus-prickly-pear-variation-2
+description: A prickly pear with dull red fruit along the pad edges.
+cells: [1, 1]
+foot: [8, 14]
+box: [6, 4]
+shadow: {rx: 6.5, ry: 2.2, dy: -0.5}
+seed: 4
+render: {depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.9, threshold: 0.35}}
+
+materials:
+  pad: {ramp: cactus_pad, bands: [-0.2, 0.15, 0.55]}
+  fruit: {ramp: cactus_fruit, bands: [-0.3, 0.2, 0.6], priority: 2}
+
+groups:
+  back: {k: 0.0}
+  mid: {k: 0.0, join: 0.0}
+  front: {k: 0.0, join: 0.0}
+  fruit: {k: 0.0, join: 0.0}
+
+parts:
+  - {name: w, group: back, mat: pad, ellipsoid: {c: [-0.2, 0.1, 0.22], r: [0.2, 0.055, 0.15]}, rot: [10, 0, 0]}
+  - {name: e, group: back, mat: pad, ellipsoid: {c: [0.22, 0.08, 0.2], r: [0.18, 0.055, 0.14]}, rot: [-12, 0, 0]}
+  - {name: up-w, group: mid, mat: pad, ellipsoid: {c: [-0.16, 0.12, 0.5], r: [0.11, 0.05, 0.16]}, rot: [24, 0, 0]}
+  - {name: up-e, group: mid, mat: pad, ellipsoid: {c: [0.2, 0.1, 0.46], r: [0.11, 0.05, 0.15]}, rot: [-24, 0, 0]}
+  - {name: f0, group: fruit, mat: fruit, ellipsoid: {c: [-0.22, 0.12, 0.7], r: [0.055, 0.055, 0.055]}}
+  - {name: f1, group: fruit, mat: fruit, ellipsoid: {c: [-0.08, 0.14, 0.66], r: [0.055, 0.055, 0.055]}}
+  - {name: f2, group: fruit, mat: fruit, ellipsoid: {c: [0.27, 0.12, 0.62], r: [0.055, 0.055, 0.055]}}

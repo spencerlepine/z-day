@@ -1078,7 +1078,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
 		 * whichever `damageEnemy` / `damagePlayer` call the blast reaches.
 		 *
 		 * So it hits the player for full (nothing resists poison unless it drank for it) and lands at
-		 * 30% on a Brute, which carries a poison tube. Feeding it to the launcher would need an
+		 * 30% on a Sand Golem, which carries a poison tube. Feeding it to the launcher would need an
 		 * `_ammoType` on that launcher; today it is a hand throw only.
 		 */
 		metadata: {
@@ -1088,7 +1088,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
 			_throwType: ThrowType.GRENADE,
 			_damageType: DamageType.POISON,
 			// The lingering half of the weapon. Cancelled outright on a poison-resistant target, so a
-			// tube-drinking Brute takes the reduced blast and none of the cloud.
+			// tube-drinking Sand Golem takes the reduced blast and none of the cloud.
 			_debuff: { type: DebuffType.POISON },
 			attackCooldown: 0.2,
 			_blastRadius: 2.0,
@@ -1687,7 +1687,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
 		metadata: {
 			_rarity: Rarity.LEGENDARY,
 			_equipType: EquipType.VEST,
-			_camouflageFrom: [EnemyType.SHAMBLER],
+			_camouflageFrom: [EnemyType.WALKER_ZOMBIE],
 			// Ambush bonus: striking from cover hits harder. Offers no protection at all.
 			attackMultiplier: 1.25,
 		},
@@ -1814,14 +1814,14 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
 			'A sealed vial of antitoxin. Whatever drinks it shrugs off poison for a while.',
 		sprite: 'poison-tube',
 		// `droppable: false` is doing two jobs: it keeps the tube out of every rarity roll (so it
-		// cannot turn up as loot despite being a normal registry entry) and it means the Brute's
+		// cannot turn up as loot despite being a normal registry entry) and it means the Sand Golem's
 		// stack is never dropped on death. The enemy carries it to *use*, not to give away.
 		droppable: false,
 		consumable: true,
 		stackable: true,
 		maxStack: 99,
 		// No `_rarity` either, so nothing can reach it through a loot table. Its only source is
-		// `EnemyTypeDef.inventory` — see the Brute in EnemyTypes.ts.
+		// `EnemyTypeDef.inventory` — see the Sand Golem in EnemyTypes.ts.
 		metadata: {
 			_buff: { type: BuffType.POISON_RESIST, durationSeconds: 20 },
 			_consumeSound: '/sfx/items/drink.ogg',

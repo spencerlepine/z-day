@@ -192,7 +192,7 @@ export class Enemy extends AiActor(CombatEntity) {
 	/**
 	 * What this enemy is carrying and can use on itself, copied from `typeDef.inventory` at spawn
 	 * so consuming one depletes *this* enemy's stack rather than the shared type definition.
-	 * Empty for every type that declares none, which is all of them but the Brute.
+	 * Empty for every type that declares none, which is all of them but the Sand Golem.
 	 */
 	inventory: EnemyInventoryEntry[] = [];
 
@@ -202,7 +202,7 @@ export class Enemy extends AiActor(CombatEntity) {
 	 * The pair is what keeps item use event-driven rather than polled. `restockPending` is set at
 	 * spawn and then only by the buff set's `onExpired` notification — "your poison resist just ran
 	 * out, go find another tube" — and cleared once a dose is taken or the supply proves useless. So
-	 * a Brute that is fully buffed does nothing here at all, rather than re-scanning its inventory
+	 * a Sand Golem that is fully buffed does nothing here at all, rather than re-scanning its inventory
 	 * on every frame of every enemy update.
 	 *
 	 * `itemUseTimer` is the jitter in front of each attempt (`ENEMY_AI_CONFIG.itemUseDelay`), so a
@@ -266,7 +266,7 @@ export class Enemy extends AiActor(CombatEntity) {
 		// keeps every stamina check inert for a type that never gets winded.
 		if (typeDef.stamina) this.stamina = new StaminaPool(typeDef.stamina);
 
-		// Copied per instance — two Brutes must not share (and deplete) one array.
+		// Copied per instance — two Sand Golems must not share (and deplete) one array.
 		this.inventory = (typeDef.inventory ?? []).map((entry) => ({ ...entry }));
 		// A type carrying nothing never sets the flag, so it can never reach the item-use path.
 		this.restockPending = this.inventory.length > 0;

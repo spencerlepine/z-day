@@ -160,7 +160,7 @@ const SCENES = {
 
   async chase({ page, tick, at }) {
     await tick(40);
-    await spawnEnemy(page, 'shambler', at(2.2, 0), 'chase');
+    await spawnEnemy(page, 'walker-zombie', at(2.2, 0), 'chase');
     await page.evaluate(() => { for (const e of window.__enemySystem.getEnemies()) e.alertIconTimer = 1e9; });
     await muteWorldText(page);
     await tick(22, { dpad: 'left', pressed: [] });
@@ -174,7 +174,7 @@ const SCENES = {
       window.__gameStore.setState({ equippedSlots: ['m4a4', null, null, null, null], activeSlotIndex: 0 });
     });
     await tick(40);
-    await spawnEnemy(page, 'shambler', at(2.6, -0.3), 'idle');
+    await spawnEnemy(page, 'walker-zombie', at(2.6, -0.3), 'idle');
     await page.evaluate(() => {
       const es = window.__enemySystem;
       for (const e of es.getEnemies()) e.health = e.maxHealth = 1e6;
@@ -246,13 +246,13 @@ const SCENES = {
   },
 
   async boss({ page, tick, at }) {
-    await page.evaluate(() => window.__gameStore.getState().markSceneComplete('bruteTaunt'));
+    await page.evaluate(() => window.__gameStore.getState().markSceneComplete('sandGolemBossTaunt'));
     await tick(40);
     const b = at(1.6, -1);
     await page.evaluate((b) => {
       const es = window.__enemySystem;
-      const e = es.createEnemy('brute', b.x, b.y, true);
-      e.bossId = 'guide_brute';
+      const e = es.createEnemy('sand-golem-boss', b.x, b.y, true);
+      e.bossId = 'guide_sand_golem_boss';
       es.transition(e, 'idle');
     }, b);
     await muteWorldText(page);
@@ -266,13 +266,13 @@ const SCENES = {
   },
 
   async bossLoot({ page, tick, at }) {
-    await page.evaluate(() => window.__gameStore.getState().markSceneComplete('bruteTaunt'));
+    await page.evaluate(() => window.__gameStore.getState().markSceneComplete('sandGolemBossTaunt'));
     await tick(40);
     const b = at(1.6, -1);
     const idx = await page.evaluate((b) => {
       const es = window.__enemySystem;
-      const e = es.createEnemy('brute', b.x, b.y, true);
-      e.bossId = 'guide_brute';
+      const e = es.createEnemy('sand-golem-boss', b.x, b.y, true);
+      e.bossId = 'guide_sand_golem_boss';
       es.transition(e, 'idle');
       return es.getEnemies().indexOf(e);
     }, b);

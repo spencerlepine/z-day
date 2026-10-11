@@ -63,7 +63,7 @@ export interface StaminaConfig {
 	 * Points per second that ordinary movement costs — walking for the player, closing on a
 	 * target for an NPC. **Movement is the baseline drain: travelling at all is what empties the
 	 * pool, and standing still is what refills it.** Omit (or 0) for an entity whose ordinary
-	 * movement is free, which is right for something slow and heavy like the Brute.
+	 * movement is free, which is right for something slow and heavy like the Sand Golem.
 	 *
 	 * Spent through `upkeep`, not `drain`, so it can never trigger the breather — see there.
 	 * *Which* movement counts is the owning system's call: the player pays for walking, an

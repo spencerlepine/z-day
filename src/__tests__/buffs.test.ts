@@ -332,7 +332,7 @@ describe('bleeding and the bandage', () => {
 
 /**
  * `biteCausesBleed` is optional, and the two things worth pinning are that it stays a probability
- * and that the boss stays out of it — a `1.2` or a Brute that bleeds you would both be a quiet
+ * and that the boss stays out of it — a `1.2` or a Sand Golem that bleeds you would both be a quiet
  * balance catastrophe rather than a crash.
  */
 describe('bite-causes-bleed chances', () => {

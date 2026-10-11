@@ -24,7 +24,7 @@ import { join, relative, dirname, posix } from 'path';
  *    a computed folder and the map chunks fetched by id. A pattern that collapses
  *    to nothing but a wildcard plus an extension (`*.json`) is rejected as too
  *    broad to mean anything.
- *  - **A directory literal** (`'/sprites/characters/enemy/bloater/'`, the `sprite`
+ *  - **A directory literal** (`'/sprites/characters/enemy/placeholder-zombie/'`, the `sprite`
  *    field of an `EnemyTypeDef`) marks that whole directory used. Referencing a
  *    folder IS how those sheets are consumed.
  *

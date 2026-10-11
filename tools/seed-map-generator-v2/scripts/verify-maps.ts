@@ -35,6 +35,8 @@ for (const m of maps) {
   const i = m.spawnY * m.width + m.spawnX;
   const liquid = m.layers.map((l) => groundMaterialOf(l.data[i])).find((mat) => LIQUIDS.includes(mat));
   if (liquid) failures.push(`spawn: ${m.id} spawns on ${liquid} at (${m.spawnX},${m.spawnY})`);
+  const stood = m.layers.find((l) => ['objects', 'structures'].includes(l.name) && l.data[i]);
+  if (!m.indoor && stood) failures.push(`spawn: ${m.id} spawns on a ${stood.name} tile at (${m.spawnX},${m.spawnY})`);
 }
 
 // The graph and the map files describe the same maps.

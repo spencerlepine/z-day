@@ -1,0 +1,24 @@
+# Tumbleweed, 1x1: a loose ball of dry straw twigs resting on the sand, hollow so the gaps show the ground through the tangle. Walked into and bounced off like any bush, so it keeps the bush foot box. Top ~y 3.
+name: tumbleweed
+description: A tumbleweed, a tangled ball of dry straw twigs.
+cells: [1, 1]
+foot: [8, 14]
+box: [6, 4]
+shadow: {rx: 6, ry: 2.2, dy: -0.5}
+seed: 5
+render: {depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.9, threshold: 0.35}}
+
+materials:
+  straw: {ramp: tall_grass_dry, bands: [-0.2, 0.2, 0.6]}
+
+groups:
+  ball: {k: 0.0}
+
+parts:
+  - scatter: {seed: 1, count: 16, within: {c: [0, 0.1, 0.32], r: [0.31, 0.31, 0.31]}, shell: 1.0, size: [0.06, 0.085], zmin: -0.5}
+    group: ball
+    mat: straw
+  - {name: t0, group: ball, mat: straw, cone: {a: [-0.28, 0.1, 0.25], b: [0.28, 0.1, 0.4], r1: 0.045, r2: 0.045}}
+  - {name: t1, group: ball, mat: straw, cone: {a: [-0.2, 0.28, 0.5], b: [0.2, -0.1, 0.16], r1: 0.045, r2: 0.045}}
+  - {name: t2, group: ball, mat: straw, cone: {a: [0.2, 0.28, 0.45], b: [-0.18, -0.1, 0.18], r1: 0.045, r2: 0.045}}
+  - {name: t3, group: ball, mat: straw, cone: {a: [0.0, 0.1, 0.62], b: [0.0, 0.1, 0.06], r1: 0.045, r2: 0.045}}

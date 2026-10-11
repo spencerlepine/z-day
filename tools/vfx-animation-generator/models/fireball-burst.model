@@ -1,0 +1,122 @@
+# FIREBALL-BURST: a fireball bursting on the ground: a hot flash, low flames rolling out
+# across the ground, sparks flung on short arcs, and a small puff of soot. Smaller and quicker
+# than the grenade blast (about a tile of reach), and dry - no gas bloom. World effect,
+# ONE-SHOT; the last frame is empty. Damage and the burn belong to the thrown entity.
+#
+# Timeline at 14 fps (frame f = f/14 s):
+#   0     flash    one ragged emissive ball, flash ramp
+#   0-5   flames   fire_hot blobs rolling out flat along the ground, cooling to ember
+#   0-4   sparks   small hot cinders on high short arcs
+#   3-7   soot     a few translucent soot puffs that rise and break up
+#   8     empty
+#
+# Anchored on the ground point under the ball. No outline: emissive with its own ember rim.
+
+name: fireball-burst
+description: Fireball burst - flash, flames rolling out low, sparks, a puff of soot.
+palette: vfx
+frame: [24, 24]
+
+camera:
+  elevation: 35
+  scale: 16
+  anchor: [12, 18]       # ground zero
+
+render:
+  outline: false
+  edge_alpha: 0.45
+  thin_alpha: 0.6
+  thin_depth: 0.2
+
+animation:
+  frames: 9
+  fps: 14
+  loop: false
+
+materials:
+  flash:  {ramp: flash, emissive: true}
+  hot:    {ramp: fire_hot, emissive: true}
+  flame:  {ramp: fire, emissive: true}
+  dying:  {ramp: ember, emissive: true}
+  soot:   {ramp: soot, alpha: 0.75}
+
+groups:
+  fire:  {k: 0.06}
+  spark: {k: 0.0, join: 0.0}
+  smoke: {k: 0.03, join: 0.0}
+
+emitters:
+  flash:
+    group: fire
+    seed: 1
+    count: 1
+    spawn: 0
+    life: 0.07
+    pos: ["0", "0", "0.18"]
+    radius: ["0.26", "0.26", "0.2"]
+    mat: flash
+    rough: 0.12
+
+  rolling:
+    group: fire
+    seed: 2
+    count: 7
+    spawn: [0.0, 0.05]
+    life: [0.3, 0.4]
+    vars:
+      a: "i*0.9 + 0.4"
+      sp: [0.3, 0.52]
+      r0: [0.14, 0.18]
+    pos: ["sp*sqrt(u)*cos(a)", "sp*sqrt(u)*sin(a)*0.8", "0.1 + 0.1*u"]
+    radius: "r0 * (1 - 0.5*u**2)"
+    breakup: "smooth((u - 0.6) / 0.4)"
+    mat: hot
+    rough: 0.18
+
+  embers:
+    group: fire
+    seed: 3
+    count: 5
+    spawn: [0.04, 0.12]
+    life: [0.3, 0.38]
+    vars:
+      a: "i*1.3 + 2.0"
+      sp: [0.25, 0.4]
+      r0: [0.1, 0.13]
+    pos: ["sp*u*cos(a)*1.1", "sp*u*sin(a)*0.9", "0.12 + 0.12*u"]
+    radius: "r0 * (1 - 0.4*u)"
+    breakup: "smooth((u - 0.5) / 0.5)"
+    mat: dying
+    rough: 0.18
+
+  sparks:
+    group: spark
+    seed: 4
+    count: 7
+    spawn: [0.0, 0.06]
+    life: [0.28, 0.36]
+    vars:
+      a: "i*2.1 + 0.3"
+      sp: [0.35, 0.6]
+      hi: [0.35, 0.6]
+      r0: [0.05, 0.07]
+    pos: ["sp*u*cos(a)", "sp*u*sin(a)*0.8", "0.1 + 4*hi*u*(1 - u)"]
+    radius: "r0 * min(1, 6*(1 - u) + 0.2)"
+    mat: hot
+    rough: 0.05
+
+  soot:
+    group: smoke
+    seed: 5
+    count: 4
+    spawn: [0.18, 0.24]
+    life: [0.26, 0.3]
+    vars:
+      a: "i*1.6 + 0.8"
+      sp: [0.1, 0.25]
+      r0: [0.11, 0.15]
+    pos: ["sp*cos(a)", "sp*sin(a)*0.8", "0.2 + 0.3*u"]
+    radius: "r0 * (0.7 + 0.5*u) * min(1, 5*u)"
+    breakup: "clamp((u - 0.5) / 0.5)"
+    mat: soot
+    noise_freq: 1.5

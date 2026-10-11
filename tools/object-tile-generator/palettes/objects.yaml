@@ -41,6 +41,13 @@ ramps:
   tall_grass_dry:   [[52, 44, 32], [74, 63, 44], [98, 85, 59], [124, 110, 78]]                # faded straw-brown
   fern_frond:       [[34, 42, 33], [46, 57, 41], [61, 74, 50], [80, 94, 63]]                  # deep shaded fern green
 
+  # --- desert flora (dusty, sun-bleached; nothing saturated)
+  cactus_green:  [[32, 43, 36], [46, 62, 49], [64, 82, 63], [86, 104, 80], [110, 126, 98]]    # saguaro / barrel: grey-sage green
+  cactus_pad:    [[40, 50, 40], [56, 70, 54], [76, 92, 68], [98, 114, 82]]                     # prickly pear pads, a bit yellower than cactus_green
+  cactus_fruit:  [[62, 30, 36], [90, 44, 48], [118, 62, 60], [142, 86, 78]]                    # prickly pear fruit: dull dried-blood red
+  yucca_leaf:    [[38, 46, 38], [54, 66, 50], [76, 88, 62], [100, 110, 78]]                    # stiff dusty blue-olive blades
+  agave_leaf:    [[34, 46, 48], [50, 68, 68], [72, 94, 90], [98, 120, 112]]                    # powdery blue-grey rosette
+
   # --- mossy rocks (rock-mossy-*): moss cushions on boulders, forest (olive) and swamp (wet, greyer)
   mossy_rocks_moss_forest: [[40, 46, 33], [55, 63, 42], [72, 81, 52], [92, 100, 64]]           # dusky olive moss
   mossy_rocks_moss_swamp:  [[40, 47, 37], [56, 67, 49], [74, 86, 60], [96, 106, 74]]            # wet grey-green swamp moss

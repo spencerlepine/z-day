@@ -10,6 +10,26 @@ import desert from './desert.ts';
 import lake from './lake.ts';
 import forest from './forest.ts';
 import swamp from './swamp.ts';
+import mangrove from './mangrove.ts';
+import ocean from './ocean.ts';
+import stone from './stone.ts';
+import deepMountain from './deep-mountain.ts';
+import rockySnow from './rocky-snow.ts';
+import tundra from './tundra.ts';
+import mountainPass from './mountain-pass.ts';
+import badlands from './badlands.ts';
+import savanna from './savanna.ts';
+import scrubland from './scrubland.ts';
+import basalt from './basalt.ts';
+import volcano from './volcano.ts';
+import ashland from './ashland.ts';
+import meadow from './meadow.ts';
+import autumnWood from './autumn-wood.ts';
+import denseForest from './dense-forest.ts';
+import taiga from './taiga.ts';
+import pineBarrens from './pine-barrens.ts';
+import deadForest from './dead-forest.ts';
+import urban from './urban.ts';
 
 // One ground rule of a biome's recipe: `base` fills the biome, `patches` scatter noise blobs, `border`
 // grows inward from the biome's edge (`within` tiles, or a [min, max] range wandering along a field).
@@ -27,6 +47,26 @@ export interface BiomeDepth {
   stairs?: 'dirt' | 'stone' | 'log';
 }
 
+// One props rule of a biome (lib/props/): the world is cut into `block`-tile squares; each square rolls
+// `chance` for one prop, picked by weight from `objects` and jittered inside the square.
+//   objects   sheet object name → weight; a `*` pattern (`fir-tree-small-*`) shares its weight among
+//             the objects it matches
+//   block     square size; at least the largest object + 2 * PROPS.ring (blocking) so props never touch
+//   on        ground materials it may stand on (default: any land, or any water with `water`)
+//   water     stands on water (lily pads) instead of land
+//   shore     only within this many tiles of water
+//   canCross  may spread into the neighbouring biome's blend band (default true)
+// Rules run largest `block` first, so big trees claim their ground before the small stuff.
+export interface PropRule {
+  objects: Partial<Record<string, number>>;
+  block: number;
+  chance: number;
+  on?: string[];
+  water?: boolean;
+  shore?: number;
+  canCross?: boolean;
+}
+
 export interface Biome {
   id: string;
   // `mountainous`: how much height the biome gets, 0 flat … 1 mountainous (lib/depth/).
@@ -35,16 +75,22 @@ export interface Biome {
   dirt: number;
   riverSource?: Partial<typeof RIVERS>;
   ground: GroundRule[];
+  props?: PropRule[];
 }
 
-const BIOMES: Biome[] = [plains, desert, lake, forest, swamp];
+const BIOMES: Biome[] = [
+  plains, desert, lake, forest, swamp,
+  mangrove, ocean, stone, deepMountain, rockySnow, tundra, mountainPass,
+  badlands, savanna, scrubland, basalt, volcano, ashland,
+  meadow, autumnWood, denseForest, taiga, pineBarrens, deadForest, urban,
+];
 
 // Ground materials, bottom → top. A higher material draws its ragged edge over a lower one, and the
 // lower one runs on underneath it (so grass meets sand with a grass edge, no dirt seam). Liquids are
 // lowest: land always overlaps them, so shores read right. Dirt is the base under everything. Road
 // surfaces (lib/roads/) sit on top, so a road's edge always draws over the ground it crosses.
 const MATERIAL_ORDER: string[] = [
-  'water', 'swamp-water', 'sand', 'gravel', 'bog', 'dead-grass', 'grass', 'forest-floor', 'rock',
+  'water', 'swamp-water', 'sand', 'gravel', 'bog', 'packed-dirt', 'dead-grass', 'grass', 'forest-floor', 'ash', 'rock', 'snow',
   'dirt-path', 'gravel-path', 'dirt-road', 'dock-plank', 'sidewalk', 'paved-road',
 ];
 

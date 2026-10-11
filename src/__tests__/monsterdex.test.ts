@@ -18,31 +18,31 @@ describe('Monsterdex kill record', () => {
 	});
 
 	it('appends a type on its first kill', () => {
-		gameStore.getState().recordEnemyKill(EnemyType.SHAMBLER);
+		gameStore.getState().recordEnemyKill(EnemyType.WALKER_ZOMBIE);
 		expect(gameStore.getState().discoveredEnemies).toEqual([
-			EnemyType.SHAMBLER,
+			EnemyType.WALKER_ZOMBIE,
 		]);
 	});
 
 	it('treats a repeat kill as a no-op, without writing the store', () => {
-		gameStore.getState().recordEnemyKill(EnemyType.SHAMBLER);
+		gameStore.getState().recordEnemyKill(EnemyType.WALKER_ZOMBIE);
 		const before = gameStore.getState().discoveredEnemies;
-		gameStore.getState().recordEnemyKill(EnemyType.SHAMBLER);
+		gameStore.getState().recordEnemyKill(EnemyType.WALKER_ZOMBIE);
 		expect(gameStore.getState().discoveredEnemies).toBe(before);
-		expect(before).toEqual([EnemyType.SHAMBLER]);
+		expect(before).toEqual([EnemyType.WALKER_ZOMBIE]);
 	});
 
 	it('keeps first-kill order across several types, never sorting', () => {
 		const record = gameStore.getState().recordEnemyKill;
-		record(EnemyType.SPRINTER);
-		record(EnemyType.BRUTE);
-		record(EnemyType.SPRINTER);
-		record(EnemyType.BLOATER);
-		record(EnemyType.BRUTE);
+		record(EnemyType.SPRINTER_ZOMBIE);
+		record(EnemyType.SAND_GOLEM_BOSS);
+		record(EnemyType.SPRINTER_ZOMBIE);
+		record(EnemyType.SOLDIER_ZOMBIE);
+		record(EnemyType.SAND_GOLEM_BOSS);
 		expect(gameStore.getState().discoveredEnemies).toEqual([
-			EnemyType.SPRINTER,
-			EnemyType.BRUTE,
-			EnemyType.BLOATER,
+			EnemyType.SPRINTER_ZOMBIE,
+			EnemyType.SAND_GOLEM_BOSS,
+			EnemyType.SOLDIER_ZOMBIE,
 		]);
 	});
 
@@ -50,15 +50,15 @@ describe('Monsterdex kill record', () => {
 		gameStore.setState({
 			discoveredEnemies: undefined as unknown as EnemyType[],
 		});
-		gameStore.getState().recordEnemyKill(EnemyType.REVENANT);
+		gameStore.getState().recordEnemyKill(EnemyType.SPRINTER_ZOMBIE);
 		expect(gameStore.getState().discoveredEnemies).toEqual([
-			EnemyType.REVENANT,
+			EnemyType.SPRINTER_ZOMBIE,
 		]);
 	});
 
 	it('is emptied by clearSave', () => {
-		gameStore.getState().recordEnemyKill(EnemyType.SHAMBLER);
-		gameStore.getState().recordEnemyKill(EnemyType.BLOATER);
+		gameStore.getState().recordEnemyKill(EnemyType.WALKER_ZOMBIE);
+		gameStore.getState().recordEnemyKill(EnemyType.SOLDIER_ZOMBIE);
 		gameStore.getState().clearSave();
 		expect(gameStore.getState().discoveredEnemies).toEqual([]);
 	});

@@ -7,7 +7,7 @@
  * `entities/InteractableRegistry.ts`.
  */
 
-export const GAME_VERSION = 'v0.6.1';
+export const GAME_VERSION = 'v0.6.2';
 
 /** Pixel size of one world tile. All world distances are expressed as multiples of this. */
 export const TILE_SIZE = 16;
@@ -55,20 +55,9 @@ export const TOGGLE_DEV_TESTING_WORLD = false;
 const debugMode = { enabled: false };
 export const isDebugMode = (): boolean => debugMode.enabled;
 
-/**
- * Mirrors the toggle outside the save: the dev testing world wipes its slot on every launch, which
- * would otherwise wipe the toggle with it, and the title screen reads a different slot again.
- */
-const DEBUG_MODE_STORAGE_KEY = 'zday-debug-mode';
-export const readDebugModeSetting = (): boolean =>
-	typeof localStorage !== 'undefined' &&
-	localStorage.getItem(DEBUG_MODE_STORAGE_KEY) === '1';
-
-/** Turns debug mode on or off now, and remembers it for the next page load. */
+/** Turns debug mode on or off now. The next page load reads `gameStore.debugMode` only. */
 export function setDebugMode(enabled: boolean): void {
 	debugMode.enabled = enabled;
-	if (typeof localStorage !== 'undefined')
-		localStorage.setItem(DEBUG_MODE_STORAGE_KEY, enabled ? '1' : '0');
 	debugRuntime.setOverlay(enabled);
 }
 

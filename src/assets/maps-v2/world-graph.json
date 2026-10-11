@@ -9,19 +9,43 @@
       "plane": "overworld"
     },
     {
+      "id": "011_overworld",
+      "plane": "overworld"
+    },
+    {
+      "id": "012_overworld",
+      "plane": "overworld"
+    },
+    {
+      "id": "013_overworld",
+      "plane": "overworld"
+    },
+    {
       "id": "003_overworld",
       "plane": "overworld"
     },
     {
-      "id": "004_overworld",
+      "id": "014_overworld",
       "plane": "overworld"
     },
     {
-      "id": "005_overworld",
+      "id": "015_overworld",
       "plane": "overworld"
     },
     {
-      "id": "006_overworld",
+      "id": "016_overworld",
+      "plane": "overworld"
+    },
+    {
+      "id": "017_overworld",
+      "plane": "overworld"
+    },
+    {
+      "id": "018_overworld",
+      "plane": "overworld"
+    },
+    {
+      "id": "019_overworld",
       "plane": "overworld"
     },
     {
@@ -29,7 +53,23 @@
       "plane": "overworld"
     },
     {
-      "id": "008_overworld",
+      "id": "010_overworld",
+      "plane": "overworld"
+    },
+    {
+      "id": "020_overworld",
+      "plane": "overworld"
+    },
+    {
+      "id": "021_overworld",
+      "plane": "overworld"
+    },
+    {
+      "id": "022_overworld",
+      "plane": "overworld"
+    },
+    {
+      "id": "023_overworld",
       "plane": "overworld"
     },
     {
@@ -37,7 +77,107 @@
       "plane": "overworld"
     },
     {
-      "id": "010_overworld",
+      "id": "024_overworld",
+      "plane": "overworld"
+    },
+    {
+      "id": "025_overworld",
+      "plane": "overworld"
+    },
+    {
+      "id": "008_overworld",
+      "plane": "overworld"
+    },
+    {
+      "id": "026_overworld",
+      "plane": "overworld"
+    },
+    {
+      "id": "027_overworld",
+      "plane": "overworld"
+    },
+    {
+      "id": "006_overworld",
+      "plane": "overworld"
+    },
+    {
+      "id": "028_overworld",
+      "plane": "overworld"
+    },
+    {
+      "id": "029_overworld",
+      "plane": "overworld"
+    },
+    {
+      "id": "030_overworld",
+      "plane": "overworld"
+    },
+    {
+      "id": "031_overworld",
+      "plane": "overworld"
+    },
+    {
+      "id": "032_overworld",
+      "plane": "overworld"
+    },
+    {
+      "id": "033_overworld",
+      "plane": "overworld"
+    },
+    {
+      "id": "005_overworld",
+      "plane": "overworld"
+    },
+    {
+      "id": "034_overworld",
+      "plane": "overworld"
+    },
+    {
+      "id": "035_overworld",
+      "plane": "overworld"
+    },
+    {
+      "id": "036_overworld",
+      "plane": "overworld"
+    },
+    {
+      "id": "004_overworld",
+      "plane": "overworld"
+    },
+    {
+      "id": "037_overworld",
+      "plane": "overworld"
+    },
+    {
+      "id": "038_overworld",
+      "plane": "overworld"
+    },
+    {
+      "id": "039_overworld",
+      "plane": "overworld"
+    },
+    {
+      "id": "040_overworld",
+      "plane": "overworld"
+    },
+    {
+      "id": "041_overworld",
+      "plane": "overworld"
+    },
+    {
+      "id": "042_overworld",
+      "plane": "overworld"
+    },
+    {
+      "id": "043_overworld",
+      "plane": "overworld"
+    },
+    {
+      "id": "044_overworld",
+      "plane": "overworld"
+    },
+    {
+      "id": "045_overworld",
       "plane": "overworld"
     },
     {
@@ -132,35 +272,175 @@
     },
     {
       "from": "001_overworld",
-      "to": "003_overworld"
+      "to": "011_overworld"
     },
     {
       "from": "001_overworld",
-      "to": "004_overworld"
+      "to": "012_overworld"
     },
     {
-      "from": "003_overworld",
-      "to": "005_overworld"
+      "from": "011_overworld",
+      "to": "013_overworld"
     },
     {
       "from": "002_overworld",
-      "to": "006_overworld"
+      "to": "003_overworld"
     },
     {
-      "from": "004_overworld",
-      "to": "007_overworld"
+      "from": "012_overworld",
+      "to": "014_overworld"
     },
     {
-      "from": "007_overworld",
-      "to": "008_overworld"
-    },
-    {
-      "from": "005_overworld",
-      "to": "009_overworld"
+      "from": "002_overworld",
+      "to": "015_overworld"
     },
     {
       "from": "003_overworld",
+      "to": "016_overworld"
+    },
+    {
+      "from": "016_overworld",
+      "to": "017_overworld"
+    },
+    {
+      "from": "014_overworld",
+      "to": "018_overworld"
+    },
+    {
+      "from": "013_overworld",
+      "to": "019_overworld"
+    },
+    {
+      "from": "015_overworld",
+      "to": "007_overworld"
+    },
+    {
+      "from": "001_overworld",
       "to": "010_overworld"
+    },
+    {
+      "from": "010_overworld",
+      "to": "020_overworld"
+    },
+    {
+      "from": "017_overworld",
+      "to": "021_overworld"
+    },
+    {
+      "from": "018_overworld",
+      "to": "022_overworld"
+    },
+    {
+      "from": "016_overworld",
+      "to": "023_overworld"
+    },
+    {
+      "from": "007_overworld",
+      "to": "009_overworld"
+    },
+    {
+      "from": "017_overworld",
+      "to": "024_overworld"
+    },
+    {
+      "from": "023_overworld",
+      "to": "025_overworld"
+    },
+    {
+      "from": "022_overworld",
+      "to": "008_overworld"
+    },
+    {
+      "from": "023_overworld",
+      "to": "026_overworld"
+    },
+    {
+      "from": "023_overworld",
+      "to": "027_overworld"
+    },
+    {
+      "from": "026_overworld",
+      "to": "006_overworld"
+    },
+    {
+      "from": "003_overworld",
+      "to": "028_overworld"
+    },
+    {
+      "from": "014_overworld",
+      "to": "029_overworld"
+    },
+    {
+      "from": "022_overworld",
+      "to": "030_overworld"
+    },
+    {
+      "from": "015_overworld",
+      "to": "031_overworld"
+    },
+    {
+      "from": "030_overworld",
+      "to": "032_overworld"
+    },
+    {
+      "from": "024_overworld",
+      "to": "033_overworld"
+    },
+    {
+      "from": "020_overworld",
+      "to": "005_overworld"
+    },
+    {
+      "from": "005_overworld",
+      "to": "034_overworld"
+    },
+    {
+      "from": "005_overworld",
+      "to": "035_overworld"
+    },
+    {
+      "from": "035_overworld",
+      "to": "036_overworld"
+    },
+    {
+      "from": "021_overworld",
+      "to": "004_overworld"
+    },
+    {
+      "from": "018_overworld",
+      "to": "037_overworld"
+    },
+    {
+      "from": "032_overworld",
+      "to": "038_overworld"
+    },
+    {
+      "from": "032_overworld",
+      "to": "039_overworld"
+    },
+    {
+      "from": "020_overworld",
+      "to": "040_overworld"
+    },
+    {
+      "from": "004_overworld",
+      "to": "041_overworld"
+    },
+    {
+      "from": "036_overworld",
+      "to": "042_overworld"
+    },
+    {
+      "from": "032_overworld",
+      "to": "043_overworld"
+    },
+    {
+      "from": "001_overworld",
+      "to": "044_overworld"
+    },
+    {
+      "from": "019_overworld",
+      "to": "045_overworld"
     },
     {
       "from": "001_overworld",
@@ -248,7 +528,7 @@
     },
     {
       "from": "001-001-001-001_room",
-      "to": "002_overworld"
+      "to": "011_overworld"
     },
     {
       "from": "004-003_room",
@@ -256,7 +536,7 @@
     },
     {
       "from": "004-004_room",
-      "to": "001-002_room"
+      "to": "041_overworld"
     }
   ]
 }

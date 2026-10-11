@@ -335,7 +335,7 @@ export const mountedWeapons = {
 // from one another and `keepClearRadius` from the spawn, the boss and the doors. Rolled from its own
 // seeded stream (`seedSalt`), so turning this on or retuning it re-rolls nothing else on the map.
 export const waterEnemies = {
-  type: 'swamp-zombie',
+  type: 'swamp-lurker-zombie',
   tilesPerEnemy: 20,
   maxPerRoom: 4,
   minSpacing: 6,

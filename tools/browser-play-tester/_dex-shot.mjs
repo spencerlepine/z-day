@@ -14,7 +14,7 @@ const pending = () => page.evaluate(() => window.__gameStore.getState().pendingS
 for (let i = 0; i < 8; i++) { await press('KeyX', 140); await sleep(700); }
 let clear = 0;
 for (let i = 0; i < 30 && clear < 4; i++) { if (await pending()) { clear = 0; await press('KeyX', 140); } else clear++; await sleep(500); }
-await page.evaluate(() => { const s = window.__gameStore.getState(); for (const t of ['shambler','bloater','revenant','sprinter','brute']) s.recordEnemyKill(t); });
+await page.evaluate(() => { const s = window.__gameStore.getState(); for (const t of ['walker-zombie','soldier-zombie','sprinter-zombie','sand-golem-boss']) s.recordEnemyKill(t); });
 await press('KeyA'); await sleep(500);
 for (let i = 0; i < 4; i++) { await press('KeyE'); }
 await sleep(500);

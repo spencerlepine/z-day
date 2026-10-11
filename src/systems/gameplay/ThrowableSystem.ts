@@ -137,6 +137,7 @@ const OWN_EFFECTS: VfxEffect[] = [
 	VfxEffect.MOLOTOV_FIRE,
 	VfxEffect.FLARE_BURN,
 	VfxEffect.POISON_BALL_SPLASH,
+	VfxEffect.FIREBALL_BURST,
 ];
 
 /**

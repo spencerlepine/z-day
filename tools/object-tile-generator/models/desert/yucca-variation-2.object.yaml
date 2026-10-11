@@ -1,0 +1,38 @@
+# Yucca with a flower stalk, 1x1: a shorter, tighter blade rosette on a stubby dead-leaf skirt, one thin straw flower spike with pale bell blooms rising out of it. Top ~y 2.
+name: yucca-variation-2
+description: A yucca in bloom, a rosette of blades with one tall straw flower spike.
+cells: [1, 1]
+foot: [8, 14]
+box: [6, 4]
+shadow: {rx: 5.5, ry: 2.2, dy: -0.5}
+seed: 2
+render: {depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.9, threshold: 0.35}}
+
+materials:
+  blade: {ramp: yucca_leaf, bands: [-0.2, 0.15, 0.55]}
+  stalk: {ramp: tall_grass_dry, bands: [-0.3, 0.2, 0.6]}
+  bloom: {ramp: bone, bands: [-0.3, 0.2, 0.6]}
+
+groups:
+  rosette: {k: 0.0}
+  spike: {k: 0.0, join: 0.0}
+
+parts:
+  - {name: heart, group: rosette, mat: blade, ellipsoid: {c: [0, 0.1, 0.12], r: [0.09, 0.08, 0.1]}}
+  - {name: lo0, group: rosette, mat: blade, cone: {a: [0.00, 0.10, 0.12], b: [0.20, 0.31, 0.17], r1: 0.055, r2: 0.045}}
+  - {name: lo1, group: rosette, mat: blade, cone: {a: [0.00, 0.10, 0.12], b: [-0.04, 0.34, 0.26], r1: 0.055, r2: 0.045}}
+  - {name: lo2, group: rosette, mat: blade, cone: {a: [0.00, 0.10, 0.12], b: [-0.19, 0.30, 0.23], r1: 0.055, r2: 0.045}}
+  - {name: lo3, group: rosette, mat: blade, cone: {a: [0.00, 0.10, 0.12], b: [-0.29, 0.09, 0.20], r1: 0.055, r2: 0.045}}
+  - {name: lo4, group: rosette, mat: blade, cone: {a: [0.00, 0.10, 0.12], b: [-0.15, -0.13, 0.26], r1: 0.055, r2: 0.045}}
+  - {name: lo5, group: rosette, mat: blade, cone: {a: [0.00, 0.10, 0.12], b: [0.00, -0.20, 0.23], r1: 0.055, r2: 0.045}}
+  - {name: lo6, group: rosette, mat: blade, cone: {a: [0.00, 0.10, 0.12], b: [0.24, -0.09, 0.19], r1: 0.055, r2: 0.045}}
+  - {name: lo7, group: rosette, mat: blade, cone: {a: [0.00, 0.10, 0.12], b: [0.26, 0.10, 0.28], r1: 0.055, r2: 0.045}}
+  - {name: hi0, group: rosette, mat: blade, cone: {a: [0.00, 0.10, 0.18], b: [0.09, 0.30, 0.45], r1: 0.055, r2: 0.045}}
+  - {name: hi1, group: rosette, mat: blade, cone: {a: [0.00, 0.10, 0.18], b: [-0.08, 0.23, 0.49], r1: 0.055, r2: 0.045}}
+  - {name: hi2, group: rosette, mat: blade, cone: {a: [0.00, 0.10, 0.18], b: [-0.25, 0.03, 0.44], r1: 0.055, r2: 0.045}}
+  - {name: hi3, group: rosette, mat: blade, cone: {a: [0.00, 0.10, 0.18], b: [-0.08, -0.07, 0.46], r1: 0.055, r2: 0.045}}
+  - {name: hi4, group: rosette, mat: blade, cone: {a: [0.00, 0.10, 0.18], b: [0.08, -0.02, 0.48], r1: 0.055, r2: 0.045}}
+  - {name: hi5, group: rosette, mat: blade, cone: {a: [0.00, 0.10, 0.18], b: [0.25, 0.17, 0.44], r1: 0.055, r2: 0.045}}
+  - {name: stem, group: spike, mat: stalk, cone: {a: [0.0, 0.1, 0.2], b: [0.03, 0.1, 0.6], r1: 0.05, r2: 0.045}}
+  - {group: spike, mat: bloom, ellipsoid: {c: [0.03, 0.1, 0.68], r: [0.085, 0.075, 0.1]}, noise: {amp: 0.02, freq: 12}}
+  - {group: spike, mat: bloom, ellipsoid: {c: [0.04, 0.1, 0.52], r: [0.075, 0.07, 0.07]}, noise: {amp: 0.02, freq: 12}}

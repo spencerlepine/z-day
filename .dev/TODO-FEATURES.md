@@ -1,10 +1,22 @@
 ## Launch Blockers
 
--> ### Add rounder indoor walls (sewer) [STATUS: TODO]
+-> ### Add rounder indoor walls (sewer) [STATUS: PROG]  [t indoor]
+-> ### Add rounder building edges [STATUS: PROG]  [t outdoor]
 -> Bomb suit to protect against explosives!
--> Alligators
 -> Enemy spawn tables for the game? Like loot tables? We add an enemy to the registery, And then the game automatically pulls it into the correct difficulty spawn table?
 -> Dense forests? initial props were VERY light.. lol
+-> Dead dear sprite (like shopping cart art)
+-> Bear carpet floor decal for spawn cabin!
+
+N. TODO-BIOME.md
+  -> draw art for all remaining biomes
+  -> Launch agent for one area: COMPLETE-A-BIOME.md
+
+N. TODO-AREAS.md
+  -> Make sure ALL art is drawn for a given area (buildings, outdoor walls, objects, indoors)
+  -> Launch agent for one area: POPULATE-AN-AREA.md
+
+N. MAP-V2-TODO.md -> finish the new map generator (just need room transitions..)
 
 ## Guidelines
 

@@ -11,7 +11,8 @@
     "render:roads": "node scripts/render-roads.ts",
     "render:crop": "node scripts/render-crop.ts",
     "typecheck": "tsc --noEmit",
-    "lint": "eslint . --ext .ts"
+    "lint": "eslint . --ext .ts",
+    "render:areas": "node scripts/render-areas.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.5",

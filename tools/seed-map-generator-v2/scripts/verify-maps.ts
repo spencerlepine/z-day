@@ -37,6 +37,20 @@ for (const m of maps) {
   if (liquid) failures.push(`spawn: ${m.id} spawns on ${liquid} at (${m.spawnX},${m.spawnY})`);
   const stood = m.layers.find((l) => ['objects', 'structures'].includes(l.name) && l.data[i]);
   if (!m.indoor && stood) failures.push(`spawn: ${m.id} spawns on a ${stood.name} tile at (${m.spawnX},${m.spawnY})`);
+  // Foundations (building ground, MAP-V2-AREAS-DESIGN.md) sit inside the map and hold no props.
+  for (const f of m.foundations ?? []) {
+    if (f.x < 0 || f.y < 0 || f.x + f.width > m.width || f.y + f.height > m.height) failures.push(`foundations: ${m.id} has one outside the map`);
+    const objLayer = m.layers.find((l) => l.name === 'objects')!;
+    for (let y = f.y; y < f.y + f.height; y++) {
+      for (let x = f.x; x < f.x + f.width; x++) {
+        if (objLayer.data[y * m.width + x]) {
+          failures.push(`foundations: ${m.id} has a blocked tile at (${x},${y})`);
+          y = f.y + f.height;
+          break;
+        }
+      }
+    }
+  }
 }
 
 // The graph and the map files describe the same maps.

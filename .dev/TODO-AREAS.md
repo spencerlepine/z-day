@@ -1,0 +1,947 @@
+# Z-Day: map areas — art master checklist (v2 generator)
+
+Source plan: `.dev/WORLD.md`. Generator: `tools/seed-map-generator-v2` — areas in `lib/config/areas.ts`, indoor rooms in `lib/config/indoors.ts`.
+
+Phase 1 (brainstorm area list): done. **Phase 2 (art): this checklist.** Phase 3 (wire into world / building generator): out of scope here.
+
+Legend: `[x]` = art exists, `[TODO]` = art to make. An area is `[x]` only when everything under it is `[x]`. `(reuse)` = an existing sheet covers it, no new art. `(new)` = brainstormed filler, not in any plan yet — drop freely. `(redraw)` = exists but queued in `.dev/TODO-ART.md`.
+
+Items are unique types only. Colourways, facings, damage / moss / burnt / ransacked conditions are variations and are not listed. Building sizes are footprints in tiles.
+
+Audit sources (2026-10-10): building models `tools/outdoor-building-generator/models/`, object sheets `tools/object-tile-generator/sheets/` (shipped to `src/assets/sprites/tiles/objects/{static,interactable}/`), interior wall materials `tools/interior-wall-generator/`, outdoor walls `tools/outdoor-wall-generator/` (brick, concrete, hedge, sandstone, stone), v1 interior / furniture sets `tools/seed-map-generator/lib/config/{interiors,furniture}/`.
+
+## Shared kit (used by many areas, not repeated below)
+
+- Objects
+  - [x] Loot containers (crates, barrels, cabinets, chests, kits, ammo / supply stacks) — `loot-containers`
+  - [x] Doors, boarded doors, side doors, doorways, readable signs — `doors*`, `side-doors`, `signs`
+  - [x] Level links (ladder holes, manholes, cellar / bunker hatches, cave + mine entrances, vent links) — interactable sheets
+  - [x] Trees (oak, fir, hemlock, prunus, swamp), shrubs, boulders, logs, ground cover (grass, ferns, reeds, cattails, lily pads, puddles, oil spills), desert flora — tree / flora sheets
+  - [x] Ground decals (blood, oil, scorch, newspaper, brass) — `decals`
+  - [x] Street furniture (lamp posts, trash cans / bins / dumpsters, hydrant, mailbox, payphone, bus shelter, bench, news boxes, telephone pole, stop / street signs, cones, flagpole, AC condenser) — `street-props`
+  - [x] Road barriers (sawhorse, jersey barrier, boom gate) — `barriers`
+  - [x] Military perimeter (sandbag walls, concertina wire, searchlight, warning signs) — `military`
+  - [x] Junk (tires, tire piles, trash bags, scrap piles, crushed car stacks, burn barrels, campfire ring) — `junk`
+  - [x] Industrial (shipping containers, transformers, caged substation, pipe runs) — `industrial-props`
+  - [x] Utility machinery (generator, pump block, gauge panel, valve station, switchgear) — `utility-props`
+  - [x] Emergency vehicles (police cruiser, ambulance, fire engine) (redraw) — `vehicles`
+  - [TODO] Civilian car wrecks (sedan, pickup, minivan, station wagon) with lootable trunks — referenced by ART-TODO "Add car wrecks with lootable trunks"; sedan base model exists, no sheet entry
+- Outdoor Walls / Fences
+  - [x] Outdoor wall materials: brick, concrete, hedge (redraw), sandstone, stone
+  - [x] Fences: picket, fieldstone (tight / chunky), farm post-and-rail, wrought iron (+ gate), chain-link
+
+## Area checklist
+
+### Wilderness / start
+
+- [x] Log Cabin / Player Mini-Bunker — `001` · fits: forest
+  - Objects
+    - [x] Cabin furniture (bed, plank table + chairs, wood stove, cupboard, pantry shelf, rifle rack, record player, flour sacks) — `cabin-furniture`
+    - [x] Side-shed tool board — `cabin-furniture`
+    - [x] Cellar stores (benches, supply totes, water jugs, lantern, weather radio, preserve shelves, root crates, herb rack, cider barrel) — `cellar-props`
+    - [x] Player mini-bunker kit (sleeping bag, plank desk, tool shelf) — `bunker-props`
+    - [x] Backwoods props (firewood stack, chopping block, rowboat, tarp lean-to) — `woods-props`
+  - Indoor Rooms
+    - [x] Cabin main room
+    - [x] Cabin bedroom
+    - [x] Cabin cellar
+    - [x] Cabin pantry
+    - [x] Cellar tunnel (`shored-earth`, `tunnel-rock`)
+  - Outdoor Buildings
+    - [x] Log cabin (4x3)
+    - [x] Log cabin with lean-to shed (6x3)
+    - [x] Outhouse (1x1)
+    - [x] Wood shed (2x2)
+  - Outdoor Walls
+    - [x] Picket / farm fence (reuse)
+- [x] Secret mini mineshaft — `011` · fits: forest, mountain
+  - Objects
+    - [x] Mine adit collar (boarded / open) — `mine-adit`
+    - [x] Mine portal entrances — `mine-entrances`
+    - [x] Tunnel set (ore carts, tool rack, lantern post, timbers, cave-ins, dynamite crate, ore sacks, buffer stop, miner skeleton) — `mine-props`
+    - [x] Rail track pieces (curves, switch, crossing) — `mine-workings-props`
+  - Indoor Rooms
+    - [x] Mine tunnel (`mine-rock`, `shored-earth`)
+    - [x] Deep chamber (`mine-deep` set)
+  - Outdoor Buildings
+    - [x] Timber headframe (4x4) (reuse, optional)
+- [TODO] Hidden Temple (Indiana Jones easter egg) — `012` · fits: dense forest
+  - Objects
+    - [TODO] Golden idol on a pedestal (set piece)
+    - [TODO] Carved stone pillars
+    - [TODO] Trap set (spike pit, dart wall, pressure plate, rolling boulder)
+    - [TODO] Stone braziers / wall torches
+    - [TODO] Serpent-head / guardian statues
+    - [TODO] Hanging vines and roots over stonework
+    - [TODO] Treasure pile / offering urns
+    - [x] Skeletons, skull piles, stalagmites, mossy boulders (reuse `mine-props`, `haunted-crypt-props`, `haunted-depths-props`, `boulders`)
+  - Indoor Rooms
+    - [TODO] Trap corridor
+    - [TODO] Idol chamber
+    - [TODO] Collapsed antechamber
+    - [TODO] Underground cenote / flooded cavern (new)
+    - [TODO] Mossy temple-stone interior wall material (`crypt-stone` / `stone` as stand-in)
+  - Outdoor Buildings
+    - [TODO] Overgrown step-pyramid temple mouth (~8x6)
+    - [TODO] Small ruined shrine (3x3)
+    - [TODO] Vine-covered stone archway gate (new)
+  - Outdoor Walls
+    - [x] Stone wall (reuse)
+    - [TODO] Mossy jungle-stone wall material (new)
+- [TODO] Stone Ruins (mysterious) — `002` · fits: forest, plains
+  - Objects
+    - [x] Fieldstone walls tight / chunky + rubble gaps — `fences`
+    - [x] Mossy boulders — `boulders`
+    - [x] Brick rubble heaps, fallen slabs (reuse `ruin-props`)
+    - [TODO] Standing-stone / menhir circle
+    - [TODO] Carved runestone (lore)
+    - [TODO] Broken stone columns
+    - [TODO] Fieldstone rubble heap (stone, not concrete)
+    - [TODO] Outdoor stone altar slab
+  - Indoor Rooms
+    - [x] Crypt / vault under the ruins (reuse sacred crypt + catacomb sets, `crypt-stone`)
+  - Outdoor Buildings
+    - [x] Ruined fieldstone chapel (5x6)
+    - [TODO] Ruined stone tower / keep stub (3x3)
+    - [TODO] Collapsed stone archway (3x1)
+    - [TODO] Roofless stone cottage shell, walk-in (4x3)
+  - Outdoor Walls
+    - [x] Stone wall (damaged blocks)
+- [TODO] Ranger Station — `013` · fits: forest, taiga
+  - Objects
+    - [x] Station furniture (ranger desk + radio, logbook desk, bunk, filing cabinet, gun locker) — `station-furniture`
+    - [x] Cabin furniture, backwoods props (reuse)
+    - [TODO] Trailhead map board / park welcome sign (2x2)
+    - [TODO] Ranger pickup truck wreck
+    - [TODO] Fire-finder table (lookout cab)
+  - Indoor Rooms
+    - [x] Ranger station office + bunk room
+    - [x] Hunting cabin
+    - [TODO] Fire lookout cab
+  - Outdoor Buildings
+    - [x] Ranger station (4x3)
+    - [x] Hunting cabin (4x3)
+    - [x] Outhouse, sheds (reuse)
+    - [TODO] Fire lookout tower (2x2 base, tall)
+  - Outdoor Walls
+    - [x] Farm fence (reuse)
+
+### Farm / rural
+
+- [TODO] Farm — `003` · fits: plains, meadow
+  - Objects
+    - [x] Barn set (bales, stall dividers, manger, stock tank, saddle stand, tack trunk, tractor tire, disc harrow) — `barn-props`
+    - [x] Yard set (clothesline, propane tank, satellite dish, hay pyramids, field trough, scarecrow) — `yard-props`
+    - [x] Farmhouse kitchen table, planter beds, potting bench, seed shelf, watering can — `farmhouse-furniture`
+    - [x] Tractor wreck — `vehicles`
+    - [TODO] Farm implements (plow, seed drill, hay wagon)
+    - [TODO] Hand-pump water well
+    - [TODO] Animal pens / chicken run fixtures (feeders, nesting boxes) (new)
+    - [TODO] Farm pickup truck wreck
+  - Indoor Rooms
+    - [x] Farmhouse (living, bedroom, bath, kitchen, study)
+    - [x] Farmhouse attic (reuse `basement-props`, `house-upstairs-props`)
+    - [x] Root cellar — `cellar-props`
+    - [x] Barn floor (stalls, aisle) + hay loft
+    - [x] Greenhouse
+    - [x] Tool shed
+    - [TODO] Chicken coop interior (new)
+  - Outdoor Buildings
+    - [x] Barns: small gambrel (5x4), medium gambrel (6x5), arched (6x5)
+    - [x] Grain bin silo (2x2)
+    - [x] Concrete stave silo (2x2)
+    - [x] Water tank on pump house (2x2)
+    - [x] Greenhouses: glass, poly hoop (4x3)
+    - [x] Sheds, garages, outhouse (reuse)
+    - [TODO] Farmhouse, dedicated 2-storey (~5x4) — homes stand in today (`rooms.mjs` "no farmhouse sheet yet")
+    - [TODO] Chicken coop (2x2)
+    - [TODO] Windmill water pump (2x2 base, tall)
+    - [TODO] Open-front equipment pole barn (6x3) (new)
+    - [TODO] Corn crib (2x3) (new)
+  - Outdoor Walls
+    - [x] Farm post-and-rail, fieldstone walls
+    - [TODO] Barbed-wire pasture fence (new)
+- [TODO] Abandoned Farm — `014` · fits: plains, meadow
+  - Objects
+    - [x] Farm sets in rotted / spoiled conditions (reuse)
+    - [x] Junk, tire piles (reuse)
+    - [TODO] Dead corn stalk rows (1x2) (new)
+    - [TODO] Combine harvester wreck (~4x3) (new)
+  - Indoor Rooms
+    - [x] Farmhouse / barn interiors, weathered (reuse)
+    - [x] Squatter camp in the barn (reuse `shanty-props`)
+  - Outdoor Buildings
+    - [x] Barns, silos (incl. abandoned variants), sheds (reuse)
+    - [TODO] Farmhouse (same model as Farm, damage variations)
+  - Outdoor Walls
+    - [x] Farm fence, fieldstone (reuse)
+- [TODO] Hedge Maze — `015` · fits: plains, meadow
+  - Objects
+    - [x] Garden set (fountain, birdbath, topiaries, urns, statue, sundial, arbor, trellis) (reuse `botanical-props`)
+    - [x] Garden bench (reuse `street-props`)
+    - [TODO] Hedge archway (hedge walls can't do arches)
+    - [TODO] Maze-centre pedestal / prize chest dressing (new)
+  - Outdoor Buildings
+    - [x] Bandstand as the maze centrepiece (4x4) (reuse)
+    - [TODO] Stone garden folly / gazebo (3x3) (new)
+  - Outdoor Walls
+    - [x] Hedge wall (redraw)
+    - [x] Iron fence perimeter (reuse)
+- [TODO] Botanical Gardens + mutant plant lab — `016` · fits: forest, swamp
+  - Objects
+    - [x] Garden set (fountain, birdbath, topiaries, box hedges, urns, potted palm, raised beds, arbor, trellis, sundial, statue) — `botanical-props`
+    - [x] Garden ground decals — `botanical-decals`
+    - [x] Glasshouse set (staging benches, seed trays, basket stands, misting, compost, hose reel, heating pipes, tropical bed, lily pond, boiler) — `greenhouse-props`
+    - [TODO] Mutant plant lab props (giant flytrap pod, mutated vines, plant specimen pods, grow lamps, sprayers)
+    - [TODO] Mutant Plant boss arena dressing (thorn walls, root mass)
+  - Indoor Rooms
+    - [x] Palm house (rotunda, wings, beds)
+    - [x] Glasshouse range (staging, beds)
+    - [x] Potting shed
+    - [TODO] Mutant plant lab (hidden, under the conservatory)
+    - [TODO] Boss arena (overgrown rotunda)
+  - Outdoor Buildings
+    - [x] Victorian palm house (13x5)
+    - [x] Curvilinear glasshouse range (7x4)
+    - [x] Long greenhouse + boiler house (7x3)
+    - [x] Potting shed (4x3)
+    - [x] Bandstand (4x4)
+    - [x] Ticket kiosk (2x2)
+    - [TODO] Garden entrance gates in stone piers (new)
+    - [TODO] Visitor café / gift shop (new)
+  - Outdoor Walls
+    - [x] Iron fence, hedge, brick (reuse)
+- [TODO] Prison (dirt road in, full fence, wire cutter) — `017` · fits: plains, scrubland
+  - Objects
+    - [x] Cell bunk, cell toilet-sink — `police-props`
+    - [x] Armory racks, bullpen desks (reuse `police-props`, `armory-props`)
+    - [x] Mess hall set (reuse `mess-props`)
+    - [x] CCTV monitor bank (reuse `lab-entrance-props`)
+    - [x] Wooden guard tower, searchlights, concertina (reuse `military`)
+    - [x] Basketball hoop (reuse `yard-props`)
+    - [TODO] Yard weight bench / weight rack
+    - [TODO] Bolted steel picnic tables
+    - [TODO] Visitation booth (glass partition + phones)
+    - [TODO] Industrial laundry machines (laundromat washers as stand-in)
+    - [TODO] Riot gear locker (shields, batons, helmets)
+    - [TODO] Prison bus wreck
+    - [TODO] Contraband stash (shiv, cigarettes, hollowed mattress) (new)
+  - Indoor Rooms
+    - [x] Holding cells (`cage` walls)
+    - [x] Cafeteria (reuse mess hall)
+    - [x] Infirmary (reuse)
+    - [x] Guard control room (reuse CCTV + consoles)
+    - [x] Warden's office (reuse command / CO desk)
+    - [TODO] Cell block tier (two levels, catwalk)
+    - [TODO] Solitary confinement
+    - [TODO] Visitation room
+    - [TODO] Laundry
+    - [TODO] Workshop (license plate shop) (new)
+  - Outdoor Buildings
+    - [x] Checkpoint booth (2x2) (reuse guard shacks)
+    - [TODO] Cell block (~10x6, h2)
+    - [TODO] Admin / intake building (~6x4)
+    - [TODO] Concrete guard tower (2x2, tall)
+    - [TODO] Sally-port gatehouse (~6x3)
+  - Outdoor Walls
+    - [x] Concrete wall, chain-link + concertina (reuse)
+- [TODO] Asylum — `018` · fits: forest, urban
+  - Objects
+    - [x] Ward beds with restraints, gurney, med cabinet, exam table, screen — `medical-props`
+    - [x] Operating table, surgical lamp, wheelchair, reception counter — `clinic-props`
+    - [TODO] Restraint chair / straitjacket on a hook
+    - [TODO] Electroshock (ECT) machine cart
+    - [TODO] Hydrotherapy tub with canvas cover
+    - [TODO] Padded-cell floor mattress
+    - [TODO] Patient scrawl wall decals (new)
+  - Indoor Rooms
+    - [x] Ward (reuse medical)
+    - [x] Cafeteria (reuse mess hall)
+    - [x] Chapel (reuse church)
+    - [x] Morgue (reuse)
+    - [x] Director's office (reuse command)
+    - [TODO] Padded cell (needs a `padded` interior wall material)
+    - [TODO] Treatment / ECT room
+    - [TODO] Hydrotherapy room
+  - Outdoor Buildings
+    - [TODO] Victorian asylum main block (~14x6, h3)
+    - [TODO] Asylum ward wing (~8x4)
+    - [TODO] Gate lodge (3x3)
+  - Outdoor Walls
+    - [x] Brick wall, iron fence (reuse)
+
+### Spooky
+
+- [TODO] Graveyard + Haunted House / Gothic Church — `019` · fits: dead forest
+  - Objects
+    - [x] Headstones, open graves, grave mounds — `cemetery`
+    - [x] Church set (pews, altar, pulpit, candelabra, organ, wardrobe, family tomb, sarcophagi, urn) — `church-props`
+    - [x] Haunted church set (knight armor, iron candelabrum, wax candles, skull candle) — `haunted-church-props`
+    - [x] Crypt / catacomb set (coffins, bone + skull piles, iron maiden, gibbet, rack, stocks, Wick altar) — `haunted-crypt-props`
+    - [x] The Hollow set (stalagmites, bone altar, bone throne, tallow pillar, glowing mushrooms) — `haunted-depths-props`
+    - [TODO] Dead / gnarled tree set for the dead forest
+    - [TODO] Angel statues and obelisk grave markers (new)
+    - [TODO] Gravedigger props (wheelbarrow, lantern post) (new)
+  - Indoor Rooms
+    - [x] Haunted church nave, vestry
+    - [x] Haunted house rooms (parlour, library, gallery, dining)
+    - [x] Crypt (L1), catacombs / ossuary (L2), The Hollow (L3)
+    - [x] Mausoleum chamber
+    - [TODO] Belfry (new)
+  - Outdoor Buildings
+    - [x] Gothic church (9x6)
+    - [x] Chapels: brick, stone, white clapboard, ruined (5x6)
+    - [x] Mausoleums: fieldstone, flat, granite, open (3x3)
+    - [TODO] Victorian haunted mansion (~7x5, h2) — interior set exists, no building
+    - [TODO] Grand family crypt entrance (~5x4) (new)
+    - [TODO] Lychgate (2x1) (new)
+  - Outdoor Walls
+    - [x] Iron fence + gate, stone, fieldstone (reuse)
+
+### Rail / industrial
+
+- [TODO] Train Yard — `007` · fits: plains, forest
+  - Objects
+    - [x] Rolling stock (diesel loco, boxcar, coach, tank car, flatcar, caboose) — `train-cars`
+    - [x] Depot set (benches, baggage wagon, ticket booth, platform lamp, semaphore, colour signal, crossbuck, crossing gate, coal, tie stack) — `train-props`
+    - [x] Water tank (reuse `silos`)
+    - [TODO] Handcar / rail maintenance cart (new)
+    - [TODO] Yard turntable (full size) (new)
+  - Indoor Rooms
+    - [TODO] Depot waiting room + ticket office (the station houses are facade-only today)
+    - [TODO] Signal box lever room
+    - [TODO] Engine shed interior (inspection pit, workbenches)
+    - [TODO] Boxcar hobo camp (new)
+  - Outdoor Buildings
+    - [x] Station house: brick, clapboard (6x4)
+    - [x] Signal box (3x3)
+    - [x] Platform shelters (5x2, 8x2)
+    - [TODO] Engine shed / roundhouse (~8x5)
+    - [TODO] Freight goods shed (~6x4)
+    - [TODO] Coaling tower (3x3, tall) (new)
+  - Outdoor Walls
+    - [x] Chain-link, concrete (reuse)
+- [x] Radio Tower / broadcast station — `010` · fits: forest, mountain
+  - Objects
+    - [x] Studio + transmitter set (transmitter bank, mixing console, studio desk, mic stand, tape shelf, ON AIR sign, cable runs) — `broadcast-props`
+    - [x] Antenna yard (uplink dish, log-periodic, whip cluster, wire dipole, deco WKZD sign) — `broadcast-yard-props`
+    - [x] Towers (lattice, self-supporting, guyed mast, microwave relay, guy anchor, equipment cabinet, ice bridge) — `radio-towers`
+    - [x] Comms racks + desks — `comms-props`
+  - Indoor Rooms
+    - [x] Transmitter hall (floor, control)
+    - [x] Studio (booth, control)
+    - [x] Generator shed
+    - [x] Comms hut (reuse radio shack)
+  - Outdoor Buildings
+    - [x] Art-deco transmitter hall (9x5)
+    - [x] Streamline studio wing (7x4)
+    - [x] Helix / tuning house (2x2)
+    - [x] Generator shed (3x2)
+    - [x] Comms huts (3x3)
+  - Outdoor Walls
+    - [x] Chain-link (reuse)
+- [TODO] Abandoned Nuclear Power Plant — `020` · fits: plains, lake
+  - Objects
+    - [x] Plant set (turbine-generator, reactor console, sludge vat, waste drums, workstation, sludge feeder, manifold, chem-suit stand) — `power-plant-props`
+    - [x] Pipe gallery set (maintenance cart, gauge post, chem-suit cabinet, overpack drums, repair kit) — `sludge-gallery-props`
+    - [x] Pipes, transformers, substation, radiation signs (reuse)
+    - [TODO] Reactor core / containment vessel set piece (~4x4)
+    - [TODO] Spent fuel pool + fuel rod racks
+    - [TODO] High-voltage transmission pylon (tall) (new)
+  - Indoor Rooms
+    - [x] Turbine hall
+    - [x] Control room
+    - [x] Workshop
+    - [x] Pipe / sludge galleries
+    - [TODO] Reactor containment room
+    - [TODO] Spent fuel pool room
+  - Outdoor Buildings
+    - [x] Substation house, pump house (3x3) (reuse)
+    - [x] Security booth (reuse guard shacks)
+    - [TODO] Cooling tower (round, ~8x8)
+    - [TODO] Containment dome (~8x8)
+    - [TODO] Turbine hall building (~12x6)
+    - [TODO] Exhaust stack (2x2, tall)
+  - Outdoor Walls
+    - [x] Concrete, chain-link + concertina (reuse)
+- [TODO] Construction Zone — `021` · fits: urban
+  - Objects
+    - [TODO] Scaffolding (straight, corner, collapsed)
+    - [TODO] Tower crane (tall)
+    - [TODO] Heavy equipment wrecks (excavator, bulldozer, cement mixer truck, dump truck)
+    - [TODO] Material stacks (rebar bundles, I-beams, lumber, cinder-block pallets)
+    - [TODO] Portable toilet
+    - [TODO] Wheelbarrow, small cement mixer
+    - [x] Cones, sawhorses, jersey barriers, pallets, cable reel, drums (reuse)
+  - Indoor Rooms
+    - [TODO] Unfinished floor (bare studs `stud-plywood`, no furniture, debris)
+    - [TODO] Site office trailer (plan table, blueprint rack)
+  - Outdoor Buildings
+    - [x] Concrete foundation slab, walk-in (6x4, 4x3) (redraw)
+    - [x] Storage containers (reuse `industrial-props`)
+    - [TODO] Unfinished steel-frame building (~8x6, open floors)
+    - [TODO] Site office trailer (4x2)
+  - Outdoor Walls
+    - [x] Chain-link (reuse)
+    - [TODO] Plywood site hoarding wall material (new)
+- [TODO] Industrial Wasteland (factory, smokestacks) — `022` · fits: urban, ashland
+  - Objects
+    - [x] Factory floor set (stamping press, lathe, injection molder, drill press, conveyors, totes, control console) — `factory-props`
+    - [x] Warehouse set, drums, pallets, containers, pipes (reuse)
+    - [x] Fuel / chemical tanks (reuse `airfield-props` fuel farm)
+    - [x] Slag heaps (reuse `mine-yard-props`)
+    - [TODO] Overhead pipe rack bridge (walk-under)
+  - Indoor Rooms
+    - [x] Factory floor
+    - [x] Control room
+    - [x] Warehouse floor + dock
+    - [x] Locker room / office (industrial zones)
+  - Outdoor Buildings
+    - [x] Warehouses: barrel, two-bay, galvanized, steel hall + office, small garage (6x4, 4x3)
+    - [x] Concrete blocks (reuse)
+    - [TODO] Large factory hall, brick sawtooth (~12x6)
+    - [TODO] Smokestack (2x2, tall)
+    - [TODO] Boiler house (~4x4)
+  - Outdoor Walls
+    - [x] Concrete, brick, chain-link (reuse)
+- [TODO] Warehouse District (warehouses, garages, semi-trucks) — `023` · fits: urban
+  - Objects
+    - [x] Warehouse set (pallet racks, forklift, pallet jack, crate stack, wrapped pallet) — `warehouse-props`
+    - [x] Garage / auto shop set (workbench, shelving, car on blocks (redraw), lift, engine crane, tool chest, compressor) — `garage-props`
+    - [x] Box truck — `city-vehicles`
+    - [x] Dock leveler, bollards (reuse `port-props`)
+    - [TODO] Semi-truck: cab, trailer, jackknifed rig
+  - Indoor Rooms
+    - [x] Warehouse floor + dock
+    - [x] Garage
+    - [x] Auto shop (bays, pit, parts, office)
+  - Outdoor Buildings
+    - [x] Warehouses (reuse)
+    - [x] Auto repair shops: blue / white block (redraw), brick shed (6x3)
+    - [x] Garages 1-car (3x3), 2-car (5x3)
+    - [x] Truck maintenance shed (8x5) (reuse `port`)
+  - Outdoor Walls
+    - [x] Chain-link, concrete (reuse)
+- [TODO] Junkyard / scrapyard — `009` · fits: urban
+  - Objects
+    - [x] Junk set, shanty set, tractor wreck (reuse)
+    - [TODO] Car crusher machine
+    - [TODO] Scrap magnet crane
+    - [TODO] Stacked rusted car wrecks, 2-3 high (not bales)
+    - [TODO] Junkyard Titan boss arena dressing (car-pile mounds)
+    - [TODO] Doghouse + chain (new)
+  - Indoor Rooms
+    - [x] Shack (reuse shanty)
+    - [x] Yard office (reuse trailer)
+  - Outdoor Buildings
+    - [x] Shanties (3x2), trailers (6x2), sheds (reuse)
+    - [TODO] Junkyard office shack with a big sign (~4x3)
+  - Outdoor Walls
+    - [x] Chain-link (reuse)
+    - [TODO] Corrugated scrap-metal wall material (indoor `corrugated` / `scrap-patchwork` exist, no outdoor version)
+- [TODO] Oil Field / Refinery — `024` · fits: desert, scrubland
+  - Objects
+    - [TODO] Pumpjack
+    - [TODO] Oil derrick (tall lattice)
+    - [TODO] Wellhead valve tree
+    - [TODO] Flare stack (static flame)
+    - [TODO] Tanker truck wreck
+    - [x] Storage tanks (reuse `airfield-props` fuel farm)
+    - [x] Pipe runs, drums, oil spill ground cover (reuse)
+  - Indoor Rooms
+    - [x] Refinery control room (reuse)
+    - [x] Crew bunkhouse (reuse barracks / mine change house)
+  - Outdoor Buildings
+    - [TODO] Distillation column / cracking tower
+    - [TODO] Refinery process unit block
+    - [x] Field office (reuse trailers / shanties)
+    - [x] Pump houses (reuse)
+  - Outdoor Walls
+    - [x] Chain-link (reuse)
+
+### Dry / mining / western
+
+- [TODO] Quarry Mines + mineshaft network (Miner boss) — `025` · fits: badlands, mountain
+  - Objects
+    - [x] Tunnel set — `mine-props`
+    - [x] Surface yard (tailings, slag, waste rock, rail trestle, cable reel, boiler) — `mine-yard-props`
+    - [x] Camp set (foreman desk, mine-plan table, payroll safe, shift board, stove, lockers, basket hoist, bunks) — `mine-camp-props`
+    - [x] Workings (ore rock, rail curves / switch / turntable, windlass) — `mine-workings-props`
+    - [x] Blasting set (dynamite, powder kegs, detonator, cap tins, magazine shelf, warning sign) — `mine-blasting-props`
+    - [x] Deep levels (flood pools, drowned miner, staff gauge, crystals) — `mine-deep-props`
+    - [TODO] Quarry rock crusher + conveyor gantry (new)
+    - [TODO] Cut-stone block stacks (new)
+    - [TODO] Ore haul truck (new)
+  - Indoor Rooms
+    - [x] L1 upper galleries
+    - [x] L2 ore workings
+    - [x] L3 flooded levels
+    - [x] L4 Motherlode geode cavern (`mine-crystal`)
+    - [x] Surface: foreman office, change house / bunkhouse, lamp room, assay office, hoist room, powder magazine
+  - Outdoor Buildings
+    - [x] Timber headframe (4x4), steel headframe (4x3)
+    - [x] Ore bin tipple (3x3)
+    - [x] Mine office (4x3)
+    - [x] Assay shed (3x2)
+    - [x] Powder magazine (4x3)
+    - [x] Hoist house (4x3)
+    - [x] Change house (6x3)
+    - [TODO] Stamp mill (~6x5) (new)
+- [TODO] Western Town / ghost town — `008` · fits: badlands, desert
+  - Objects
+    - [TODO] Saloon set (bar counter, back-bar shelf, poker table, upright piano, swinging doors)
+    - [TODO] Hitching post
+    - [TODO] Wanted-poster board
+    - [TODO] Covered wagon, wagon wheel
+    - [TODO] Gallows (new)
+    - [TODO] General store set (barrels, sacks, counter with scale)
+    - [TODO] Blacksmith set (anvil, forge, quench barrel) (new)
+    - [TODO] Cattle skull / bones decals
+    - [x] Desert flora (saguaro, tumbleweed), water trough, campfire (reuse)
+  - Indoor Rooms
+    - [TODO] Saloon (bar floor + upstairs rooms)
+    - [TODO] Sheriff office + jail (cells can reuse `police-props`)
+    - [TODO] General store
+    - [TODO] Bank (teller cage, vault)
+    - [x] Interior walls `weathered-plank` (reuse)
+  - Outdoor Buildings
+    - [TODO] Saloon, false-front 2-storey (~6x4)
+    - [TODO] Sheriff office + jail (~4x3)
+    - [TODO] General store (~5x3)
+    - [TODO] Bank (~4x3)
+    - [TODO] Hotel, 2-storey (~6x4)
+    - [TODO] Livery stable (~6x4)
+    - [TODO] Blacksmith open shed (~4x3) (new)
+    - [TODO] Undertaker (~3x3) (new)
+    - [x] White chapel, water tank, outhouses, mine-office false front (reuse)
+  - Outdoor Walls
+    - [x] Sandstone wall, farm fence (reuse)
+    - [TODO] Plank boardwalk pieces (new)
+- [TODO] Glacier / Ice Caves — `026` · fits: rocky/snow
+  - Objects
+    - [TODO] Ice stalagmites / icicles
+    - [TODO] Ice crystals / ice blocks
+    - [TODO] Ice / snow cave entrance (cave entrances are rock, sand, dirt only)
+    - [TODO] Snow-covered boulder and tree variants
+    - [TODO] Frozen explorer camp (tent, frozen corpse, gear)
+    - [x] Snow ground, snow ledges (reuse)
+  - Indoor Rooms
+    - [TODO] Ice cave wall material (interior walls + ledges)
+    - [TODO] Ice cavern chamber
+    - [TODO] Frozen underground lake
+    - [TODO] Weather station interior (new)
+  - Outdoor Buildings
+    - [TODO] Weather / research station hut (3x3) (new)
+- [TODO] Rock Cave system — `027` · fits: stone, deep mountain
+  - Objects
+    - [x] Rock cave mouths — `cave-entrances`
+    - [x] Boulders, stalagmites, glowing mushrooms, crystals, seep pools (reuse)
+    - [TODO] Spider webs (Miner cave boss)
+    - [TODO] Bat roost + guano piles
+    - [TODO] Mt. Rocky boss arena rockfall dressing (new)
+  - Indoor Rooms
+    - [x] Cave chamber (`mine-rock`, `tunnel-rock`, `mine-wet-rock`, `mine-crystal`)
+    - [TODO] Bumpy cave walls (ART-TODO "Add bumpy cave walls")
+    - [TODO] Underground river cavern (new)
+
+### Military
+
+- [TODO] Military Base / bunker entrances — `006` · fits: mountain pass
+  - Objects
+    - [x] Military set (sandbags, concertina, guard tower, army tents, searchlights, signs) — `military`
+    - [x] Tank + humvee static stills — `military`
+    - [x] Bunker set (player + veteran bunkers) — `bunker-props`
+    - [x] L1 guard post set (guard desk, sandbag nests, desk barricade, staging rack, work light) — `bunker-l1-props`
+    - [x] Blast vestibule decon set — `vestibule-props`
+    - [x] Armory set — `armory-props`
+    - [TODO] Tank / humvee wrecks (ART-TODO)
+    - [TODO] Medical humvee (ART-TODO)
+    - [TODO] Cargo truck, deuce-and-a-half (new)
+  - Indoor Rooms
+    - [x] Bunker entrance
+    - [x] Level 1 guard wing
+    - [x] Level 2, barracks, armory
+    - [x] Level 3 + reactor (reuse power plant)
+    - [x] Vent crawl
+  - Outdoor Buildings
+    - [x] Blast bunker (4x3) (redraw)
+    - [x] Bunker (5x3), pillbox (3x3)
+    - [x] Ventilation shaft housings (2x2)
+    - [x] Checkpoint booths (2x2)
+    - [TODO] Main gate checkpoint arch (new)
+  - Outdoor Walls
+    - [x] Concrete, chain-link + concertina, sandbag walls (reuse)
+- [TODO] Military Barracks / downtown base — `028` · fits: mountain pass
+  - Objects
+    - [x] Station furniture (bunks, lockers, footlockers, CO desk, flag, arms rack) — `station-furniture`
+    - [x] Mess hall set — `mess-props`
+    - [x] Command set (briefing table, projector, screen, records bank, safe, typewriter desk) — `command-props`
+    - [x] Comms set — `comms-props`
+    - [x] Field set (triage cot, IV, camp tables, heater, supply crates, medical chest) — `quonset-props`
+    - [TODO] Obstacle course (climbing wall, balance beam, pull-up bars) (new)
+  - Indoor Rooms
+    - [x] Barracks bunk room
+    - [x] Mess hall (hall, kitchen, pantry)
+    - [x] Armory
+    - [x] Radio shack
+    - [x] Command (briefing, CO office, records)
+    - [x] Infirmary
+    - [x] Quonset (supply depot, triage)
+    - [TODO] Showers / latrine (new)
+  - Outdoor Buildings
+    - [x] Barracks: block, olive, white (8x3)
+    - [x] Quonset huts (4x6)
+    - [x] Comms huts (3x3)
+    - [TODO] HQ / command building, 2-storey (~7x4)
+    - [TODO] Mess hall building (~8x4)
+    - [TODO] Military water tower (new)
+  - Outdoor Walls
+    - [x] Chain-link + concertina, sandbags (reuse)
+- [TODO] Motorpool — `029` · fits: mountain pass
+  - Objects
+    - [x] Tanks, humvees (reuse)
+    - [x] Garage / motor pool set (jerry cans + rack, tool chest, engine crane) (reuse)
+    - [x] Fuel bladder (reuse `airfield-props`)
+    - [TODO] Cargo truck (shared with Military Base)
+    - [TODO] Jeep / APC (new)
+    - [TODO] Vehicle wash rack (new)
+  - Indoor Rooms
+    - [x] Motor pool bays
+  - Outdoor Buildings
+    - [x] Motor pool garages: galvanized barrel, olive gable, olive rust (6x4)
+    - [x] Fuel point canopy (reuse gas canopy)
+  - Outdoor Walls
+    - [x] Chain-link (reuse)
+- [x] Military Airfield — `030` · fits: plains
+  - Objects
+    - [x] Aircraft (military transport, utility + attack helicopters, fighter, prop plane) — `airfield-aircraft`
+    - [x] Runway / taxiway / apron paint — `airfield-decals`
+    - [x] Apron + gate set (GSE, windsock, edge lights, PAPI, beacon, ASR radar, fuel farm, anti-ram wedge, dragon's teeth, hedgehog, munitions trailer) — `airfield-props`
+    - [x] Hangar set (turbofan cradle, aircraft jack, bomb cart, drop tank, parachute table, flight-gear rack) — `airport-props`
+  - Indoor Rooms
+    - [x] Hangar
+    - [x] Gatehouse MP post
+    - [x] Ready room / ops
+  - Outdoor Buildings
+    - [x] Barrel-vault hangar (10x7)
+    - [x] Camo arch hangar (8x8)
+    - [x] Hardened aircraft shelter (9x8)
+    - [x] MP gatehouse (7x3)
+  - Outdoor Walls
+    - [x] Chain-link + concertina (reuse)
+- [TODO] Radar Domes / satellite dishes — `031` · fits: mountain
+  - Objects
+    - [x] Uplink dish (3x3) (reuse `broadcast-yard-props`)
+    - [x] ASR radar, microwave relay tower (reuse)
+    - [TODO] Giant steerable satellite dish (~6x6)
+  - Indoor Rooms
+    - [x] Radar ops room (reuse ATC consoles, comms racks)
+  - Outdoor Buildings
+    - [TODO] Radome, golf-ball dome on a base (~6x6)
+    - [x] Comms huts, generator shed (reuse)
+  - Outdoor Walls
+    - [x] Chain-link (reuse)
+- [TODO] Underground lab entrance / brain hub lair — indoor only, under the bunker network
+  - Objects
+    - [x] Lab entrance set (checkpoint counter, CCTV bank, turnstile, keycard reader, evacuee luggage, crates, stanchions, sealed stairwell) — `lab-entrance-props`
+    - [x] Research office set — `lab-office-props`
+    - [x] Experiment lab set (specimen tanks, growing tubes, lab tables, chemical shelves, centrifuge, animal cages, rat cage, console) — `lab-l3-props`
+    - [x] Boss lair set (brain-stalk anchors, MG emplacements, doctor's workstation, brain jar, chalkboard, traps) — `boss-lair-props`
+    - [x] Infection set — `infection-props`
+    - [TODO] Mad Scientist final arena dressing (operating chair, power cabling, sealed doors) (new)
+  - Indoor Rooms
+    - [x] Lobby, checkpoint, vault
+    - [x] Blast vestibule / decon
+    - [x] L2 offices, records, servers, meeting
+    - [x] L3 tanks, nursery, kennel, pens, theatre, cold store
+    - [x] L4 boss lair + catwalk
+    - [TODO] Mad Scientist arena
+  - Outdoor Buildings
+    - [x] Lab surface entrance: concrete, panel, vestibule (4x4) (redraw)
+- [TODO] Bunker network (extensive underground facility) — indoor only
+  - Objects
+    - [x] Bunker, L1, vent crawl, vestibule, armory, comms sets (reuse)
+    - [TODO] Freight elevator platform + cage (new)
+  - Indoor Rooms
+    - [x] Entrance, L1, L2, barracks, armory, L3, reactor, vent crawl
+    - [TODO] Huge facility hall (tall walls, grated walkways, big drops) — `catwalk-grating` floor exists
+    - [TODO] Elevator shaft room (new)
+    - [TODO] Tram tunnel / platform (new)
+
+### Town / city
+
+- [TODO] Highway — `032` · fits: any
+  - Objects
+    - [x] Roadside signs (gas price, motel / diner) — `roadside-signs`
+    - [x] Stop / street signs, telephone poles (reuse)
+    - [TODO] Guardrail runs (straight, end, crashed)
+    - [TODO] Overhead highway sign gantry
+    - [TODO] Billboard (2-3 wide)
+    - [TODO] Reflector posts / mile markers (new)
+  - Outdoor Buildings
+    - [x] Gas station kiosk + canopy (reuse)
+    - [TODO] Rest-stop restroom block (~4x3) (new)
+- [TODO] Highway Graveyard (jammed cars) — `033` · fits: plains, urban
+  - Objects
+    - [x] City bus, box truck — `city-vehicles`
+    - [x] Police cruiser, ambulance, fire engine (redraw)
+    - [x] Roadblocks (reuse barriers, sandbags)
+    - [x] Abandoned luggage (reuse `lab-entrance-props`)
+    - [TODO] Civilian car wrecks (shared kit)
+    - [TODO] Semi-truck (shared with Warehouse District)
+    - [TODO] RV / camper (new)
+- [TODO] Suburbs / residential — `005` · fits: plains, urban
+  - Objects
+    - [x] House furniture (living, bedroom, kitchen, bath) — `house-furniture`
+    - [x] Upstairs extras (kid room, landing) — `house-upstairs-props`
+    - [x] Basement set (water heater, washer-dryer, shelves, furnace, stash trunk) — `basement-props`
+    - [x] Yard set (clothesline, propane, dish, basketball hoop) — `yard-props`
+    - [TODO] Playground (swing set, slide, sandbox)
+    - [TODO] Backyard set (BBQ grill, patio set, kiddie pool, trampoline)
+    - [TODO] Above-ground pool
+    - [TODO] Doghouse (shared with Junkyard)
+  - Indoor Rooms
+    - [x] Living, bedroom, kitchen, bathroom, hall
+    - [x] Kid bedroom, landing
+    - [x] Basement
+    - [x] Garage
+  - Outdoor Buildings
+    - [x] Homes: box, attached-garage, L, T (5x4 to 6x5)
+    - [x] Fortified houses (layers)
+    - [x] Detached garages, sheds (reuse)
+    - [TODO] Elementary school (~10x6) (new)
+  - Outdoor Walls
+    - [x] Picket fence, hedge (reuse)
+    - [TODO] Wooden privacy fence (new)
+- [TODO] Downtown / Main St. — `034` · fits: urban
+  - Objects
+    - [x] Retail set (gondolas, checkout, pallet racks; per-shop pieces for video, pharmacy, liquor, gas kiosk, gun shop, arcade (redraw), pawn, laundromat) — `retail-props`
+    - [x] Supermarket set — `grocery-props`
+    - [x] Diner set (booth (redraw)) — `diner-props`
+    - [x] City street set (traffic signal, streetlight, parking meter, cart corral, planter, subway stairs, bollard, street tree) — `city-street-props`
+    - [x] Fire station set — `firehouse-props`
+    - [x] Police station set — `police-props`
+    - [x] Motel set — `motel-furniture`
+    - [TODO] Bar set (bar counter, stools, pool table, dartboard)
+    - [TODO] Bank set (teller counter, vault door, safe-deposit wall)
+  - Indoor Rooms
+    - [x] Storefront (sales, stock, back)
+    - [x] Supermarket (aisles, deli, freezer, produce, storeroom)
+    - [x] Diner (dining, kitchen, walk-in)
+    - [x] Gas kiosk
+    - [x] Gun shop
+    - [x] Police (lobby, bullpen, cells, armory) + evidence room
+    - [x] Fire station (bay, kitchen) + dorm
+    - [x] Motel room + office
+    - [x] City office
+    - [TODO] Bank (hall, vault)
+    - [TODO] Bar / tavern
+  - Outdoor Buildings
+    - [x] Shops: arcade, laundromat, liquor, office, pawn, pharmacy, restaurant, video (4x3 / 6x3)
+    - [x] Supermarket (13x7)
+    - [x] Bank (6x4)
+    - [x] Corner shop (5x5)
+    - [x] Diners: flat, railcar, vestibule (6x3) (redraw)
+    - [x] Gas kiosks (4x3) + canopies (6x4)
+    - [x] Kiosks: hot-dog, key booth, newsstand, ticket booth
+    - [x] Gun shop, fortified gun shop, sporting goods (4x3)
+    - [x] Fire stations (6x4)
+    - [x] Police stations (6x4) (redraw)
+    - [TODO] Bar / tavern (~5x3)
+    - [TODO] Town hall / courthouse (~8x5) (new)
+    - [TODO] Movie theater with marquee (~7x4) (new)
+    - [TODO] Hardware store (~6x3) (new)
+    - [TODO] Post office (~5x3) (new)
+- [TODO] Hospital — `035` · fits: urban
+  - Objects
+    - [x] Ward / exam set — `medical-props`
+    - [x] Surgery / waiting set — `clinic-props`
+    - [x] Morgue set (autopsy table, body bag, organ scale) — `lower-level-props`
+    - [x] Outdoor triage tents + cots (reuse)
+    - [TODO] ICU monitor + ventilator cart
+    - [TODO] CT / MRI scanner set piece (new)
+    - [TODO] Helipad decal (H circle) (new)
+  - Indoor Rooms
+    - [x] Waiting, exam, surgery, ward, pharmacy, isolation, cooler, morgue, corridor
+    - [TODO] ER trauma bay
+    - [TODO] Radiology (new)
+  - Outdoor Buildings
+    - [x] Small clinics, 1 / 2 storey (6x4)
+    - [TODO] Large hospital, multi-storey (~12x6, h4) with an ER ambulance canopy
+- [TODO] Downtown Ruins (collapsed skyscraper, blast zones) — `036` · fits: urban
+  - Objects
+    - [x] Ruin set (rubble, slabs, beams, furniture husks, sandbag positions, broken stairs) — `ruin-props`
+    - [x] Debris cones — `level-props`
+    - [x] Burnt buses / trucks, czech hedgehogs (reuse)
+    - [TODO] Toppled skyscraper section (~8x6 set piece)
+    - [TODO] Bomb crater (new)
+  - Indoor Rooms
+    - [x] Ruin interior (`concrete-shelled`, `concrete-scorched`)
+    - [x] Ruin basement
+  - Outdoor Buildings
+    - [x] Concrete blocks: intact, blown, shelled, gutted, stub, foundations (4x3 / 6x4)
+    - [x] Ruins: broken front, corner west, shelled block (redraw)
+    - [x] Shelled walk-up apartments (6x4)
+    - [x] Office tower stub (6x6)
+    - [x] Parking garage (7x5)
+    - [TODO] Collapsed skyscraper base (~8x8)
+  - Outdoor Walls
+    - [x] Concrete, brick (reuse)
+- [TODO] Gotham City town (leads to sewers) — `004` · fits: urban
+  - Objects
+    - [x] Manholes, city street set (reuse)
+    - [TODO] Gothic dressing (gargoyles, tall cast-iron lamps, street clock)
+    - [TODO] Fire escapes on building faces (new)
+  - Indoor Rooms
+    - [x] Sewer entrance, tunnel, junction, outflow
+    - [x] Storm drain
+    - [x] Apartment unit (reuse house)
+  - Outdoor Buildings
+    - [x] Walk-up apartments, bank, corner shop, office stub (reuse)
+    - [TODO] Brownstone row houses (~4x4)
+    - [TODO] Gothic tenement tower (~6x5, h5)
+    - [TODO] Clock tower (new)
+  - Outdoor Walls
+    - [x] Brick (reuse)
+- [TODO] Large sewer network / steampunk pipe city (Steampunk Sewer boss) — indoor only, under Gotham City
+  - Objects
+    - [x] Sewer set (cave-ins, maintenance locker, rat nest, debris, survivor stash, sluice gate) — `sewer-props`
+    - [x] Pipe gallery set, manifolds (reuse)
+    - [TODO] Steampunk machinery (boilers, giant valve wheels, gears, pressure tanks, static steam vents)
+    - [TODO] Sewer boss arena dressing (steam jets, pipe walls)
+  - Indoor Rooms
+    - [x] Storm drain level, main line, maintenance room (`sewer-brick`, `sewer-brick-arch`)
+    - [TODO] Pumping station hall
+    - [TODO] Steampunk pipe city hub
+    - [TODO] Boss arena
+    - [TODO] Rounder sewer walls (ART-TODO "Add rounder indoor walls")
+- [TODO] Trailer Park / shanty town — `037` · fits: desert, plains
+  - Objects
+    - [x] Trailer furniture — `trailer-furniture`
+    - [x] Shanty set — `shanty-props`
+    - [x] Yard set, junk (reuse)
+    - [TODO] Trailer yard clutter (lawn chairs, plastic flamingos, charcoal grill)
+    - [TODO] RV / camper (shared with Highway Graveyard)
+  - Indoor Rooms
+    - [x] Trailer
+    - [x] Shanty
+  - Outdoor Buildings
+    - [x] Mobile homes (6x2), tipped trailer (redraw)
+    - [x] Scrap shanties (3x2)
+    - [TODO] Park office / laundry block (~4x3) (new)
+  - Outdoor Walls
+    - [x] Chain-link, picket (reuse)
+- [TODO] Roadside Motel + diner — `038` · fits: plains, desert, highway
+  - Objects
+    - [x] Motel set (dresser, suitcase, check-in counter, soda machine) — `motel-furniture`
+    - [x] Motel / diner pole signs, ice machine (reuse)
+    - [TODO] Empty motel pool (diving board, lounge chairs, ladder) (new)
+  - Indoor Rooms
+    - [x] Motel room
+    - [x] Motel office
+    - [x] Diner
+  - Outdoor Buildings
+    - [x] Motel room rows: block, mint, stucco (8x3)
+    - [x] Motel offices: flat, mansard (3x3)
+    - [x] Diners, gas station (reuse)
+- [x] Airport (airstrip + terminal) — `039` · fits: plains
+  - Objects
+    - [x] Terminal set (check-in counter, ticket kiosk, gate podium, carousel, X-ray, metal detector, CRT pylon, luggage trolley) — `airport-props`
+    - [x] Tower cab set (ATC consoles, radar scope, signal light gun, strip board, binoculars) — `airport-props`
+    - [x] Commuter jet intact + wrecked sections and debris — `airfield-aircraft`
+    - [x] GSE, jet bridge, runway paint (reuse)
+  - Indoor Rooms
+    - [x] Terminal (check-in, security, baggage, lounge)
+    - [x] Control tower base + cab
+    - [x] Hangar
+  - Outdoor Buildings
+    - [x] Terminal (13x6)
+    - [x] Control tower (5x5)
+    - [x] Curbside canopy (8x2)
+    - [x] Hangars (reuse airfield)
+  - Outdoor Walls
+    - [x] Chain-link (reuse)
+
+### Water / port
+
+- [TODO] Harbor / shipping port / shipyard — `040` · fits: ocean, lake shore
+  - Objects
+    - [x] Port interior set (conveyors, roller conveyors, crates, sacks, cable reel, hand truck, dock leveler, bollard, battery charger, dispatch desk, baggage lockers, customs table) — `port-props`
+    - [x] Quay set (container stacks, gantry crane, bollards, bitts, cleats, hawser, anchor chain, anchor, buoys, life-ring post, floodlight mast) — `port-yard-props`
+    - [x] Dock set — `dock-props`
+    - [x] Piers + dock planks — `shore-props`
+    - [TODO] Cargo ship hull at the quay (huge set piece)
+    - [TODO] Tugboat / fishing trawler (+ sunk)
+    - [TODO] Fish market crates + ice bins (new)
+  - Indoor Rooms
+    - [x] Port warehouse, transit shed, container freight station, cold store, customs, harbor master office
+    - [TODO] Ship hold (new)
+  - Outdoor Buildings
+    - [x] Bonded brick warehouse (7x5)
+    - [x] Cold storage (6x5)
+    - [x] Customs shed (5x3)
+    - [x] Harbor master office (4x3)
+    - [x] Sawtooth freight station (8x4)
+    - [x] Straddle-carrier shed (7x4)
+    - [x] Transit shed (10x4)
+    - [x] Truck maintenance shed (8x5)
+    - [TODO] Lighthouse (2x2, tall)
+    - [TODO] Dry dock / slipway (huge) (new)
+  - Outdoor Walls
+    - [x] Chain-link, concrete (reuse)
+- [TODO] Shipping Container Yard — `041` · fits: ocean shore
+  - Objects
+    - [x] Container stacks, open / reefer / holed / crushed containers, gantry crane — `port-yard-props`
+    - [TODO] Straddle carrier / reach stacker vehicle (new)
+  - Outdoor Buildings
+    - [x] Customs shed, straddle shed (reuse)
+  - Outdoor Walls
+    - [x] Chain-link (reuse)
+- [TODO] Ocean Island with a tree — `042` · fits: ocean
+  - Objects
+    - [x] Trees, boulders, rowboat, tarp lean-to, campfire (reuse)
+    - [TODO] Palm tree
+    - [TODO] Beach flotsam (driftwood, washed-up crates, message in a bottle)
+    - [TODO] SOS rocks / castaway camp marker (new)
+- [TODO] Broken Bridge (blown in half, island cut off) — `043` · fits: lake, ocean
+  - Objects
+    - [x] Barriers, cones (reuse)
+    - [TODO] Bridge deck pieces (straight, broken end, collapsed span)
+    - [TODO] Bridge piers / pylons
+    - [TODO] Suspension tower + cables (new)
+    - [TODO] Guardrail (shared with Highway)
+- [TODO] Boathouses / Lake Docks — `044` · fits: lake
+  - Objects
+    - [x] Dock set (rowboat in slip, tackle box, rope, cleaning table, crab traps, bait bucket, hermit journal crate) — `dock-props`
+    - [x] Piers + dock planks — `shore-props`
+    - [TODO] Canoe / kayak rack (new)
+  - Indoor Rooms
+    - [x] Boathouse slip
+    - [x] Stilt shack
+  - Outdoor Buildings
+    - [x] Boathouses: lean-to, shake, tin (4x3)
+    - [TODO] Stilt shack (~3x3) — furniture set exists, no building
+    - [TODO] Bait shop / fishing shack (~3x2) (new)
+- [TODO] Pump House / water works — `045` · fits: lake, river
+  - Objects
+    - [x] Pump machinery, gauges, valves, switchgear, pipes — `utility-props`, `industrial-props`
+    - [TODO] Settling tank / clarifier basin (round, large)
+    - [TODO] Spillway / sluice gate (outdoor) (new)
+  - Indoor Rooms
+    - [x] Pump room
+  - Outdoor Buildings
+    - [x] Pump houses: block, brick (3x3)
+    - [x] Concrete substation house (3x3)
+    - [TODO] Municipal water tower (2x2, tall)
+  - Outdoor Walls
+    - [x] Chain-link (reuse)
+
+## Summary (2026-10-10)
+
+- 45 overworld areas + 3 indoor-only networks. Fully covered: Log Cabin, Secret mini mineshaft, Radio Tower, Military Airfield, Airport.
+- Nearly covered (only `(new)` fillers left): Botanical Gardens, Quarry Mines, Military Barracks, Roadside Motel, Container Yard, Hedge Maze, Abandoned Farm.
+- No area-specific art yet: Hidden Temple, Prison (buildings), Asylum, Construction Zone, Oil Field, Western Town, Glacier Caves.
+- Biggest building gaps: farmhouse, prison cell block, asylum, haunted mansion, nuclear cooling tower / dome, factory hall + smokestack, western town set, large hospital, lighthouse, stilt shack.
+- Biggest object gaps: civilian car wrecks, semi-truck, construction equipment + scaffolding, oil pumpjack / derrick, saloon set, ice cave set, steampunk sewer machinery.
+- `.dev/TODO-ART.md` is mostly redraws of existing art (vehicles, diner / lab / police / ruins buildings, hedge wall, floor decals), marked `(redraw)` above. Its only new art is the tank / humvee wrecks and medical humvee (Military Base).
+- Phase 3 notes: carry indoor `door:` ids with each area (`001`, `003`, `004`, `006`, `009` have rooms in `indoors.ts`). Each area needs a hole-less border. Building sheets are `src/assets/sprites/tiles/objects/static/buildings-*.json`.

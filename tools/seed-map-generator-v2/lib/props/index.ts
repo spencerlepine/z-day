@@ -4,15 +4,22 @@
 import { materialsOf, buildWalk } from '../roads/walk.ts';
 import { getLayer, addTileset } from '../world.ts';
 import { placeProps } from './place.ts';
-import type { Depth, Grid, Roads } from '../types.ts';
+import type { Depth, Grid, Node, Roads } from '../types.ts';
 
-function buildProps(source: Grid, depth: Depth, roads: Roads): { props: { stats: Record<string, unknown> }; grid: Grid } {
+function buildProps(source: Grid, depth: Depth, roads: Roads, areas: Node[]): { props: { stats: Record<string, unknown> }; grid: Grid } {
   const grid = structuredClone(source);
+  // Keep every building foundation clear (lib/areas/place.ts): props there would be under a building.
+  const reserved = [...roads.reserved];
+  for (const area of areas) {
+    for (const f of area.foundations ?? []) {
+      for (let y = f.y - grid.y; y < f.y - grid.y + f.height; y++) reserved.fill(1, y * grid.width + f.x - grid.x, y * grid.width + f.x - grid.x + f.width);
+    }
+  }
   const objects = getLayer(grid, 'objects')!.data;
   const decor = getLayer(grid, 'ground-decor')!.data;
   const materials = materialsOf(grid);
   const walk = buildWalk(grid, depth, materials);
-  const placed = placeProps({ grid, walk, materials, objects: [...objects], decor: [...decor], reserved: roads.reserved });
+  const placed = placeProps({ grid, walk, materials, objects: [...objects], decor: [...decor], reserved });
 
   const byBiome: Record<string, number> = {};
   const bySheet: Record<string, number> = {};

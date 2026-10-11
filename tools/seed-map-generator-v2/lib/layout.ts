@@ -1,5 +1,5 @@
 import type { Random } from './random.ts';
-import type { AreaConfig, Graph, Node, Point, Rect, RoomConfig } from './types.ts';
+import type { Graph, Link, Node, Point, Rect, RoomConfig } from './types.ts';
 import { seeded } from './random.ts';
 import { overlaps } from './world.ts';
 import { center, createGraph, addNode, addLink, canPlace } from './graph.ts';
@@ -63,23 +63,6 @@ function place(graph: Graph, area: Unplaced, attempts: number, attempt: (i: numb
   return spot;
 }
 
-// Overworld: each area without `x`/`y` goes off a random earlier area and links to it, so the overworld
-// grows as a tree out from the fixed areas.
-function layoutOverworld(graph: Graph, rng: Random, areas: AreaConfig[], config: LayoutConfig): Node[] {
-  const placed = areas.filter((a) => a.x !== undefined).map((a) => ({ ...a, plane: 'overworld' })) as Node[];
-  if (!placed.length) throw new Error('layout needs at least one area with a fixed x/y');
-  placed.forEach((a) => addNode(graph, a));
-
-  for (const area of areas.filter((a) => a.x === undefined)) {
-    const spot = place(graph, { ...area, plane: 'overworld' }, config.attempts, () => {
-      const anchor = rng.pick(placed);
-      return { ...sideSpot(rng, anchor, area, gapFor(rng, config)), from: anchor.id };
-    }, true);
-    placed.push(spot);
-  }
-  return areas.map((a) => graph.nodes.get(a.id)!);
-}
-
 // Indoor: each depth is its own plane. A `door` room starts a cluster near the center of what it is
 // entered from (widening the search if crowded) and links to it across planes; a `link` room goes off
 // a side of its same-level neighbour and links to it on the plane. `exits` add doors out (lib/exits.ts).
@@ -106,14 +89,14 @@ function layoutRooms(graph: Graph, rng: Random, rooms: RoomConfig[], config: Lay
   return rooms.map((r) => graph.nodes.get(r.id)!);
 }
 
-// Lays out the overworld, then the indoor rooms, each from its own seeded stream (lib/random.ts).
-function layoutWorld(areas: AreaConfig[], rooms: RoomConfig[], config: LayoutConfig) {
+// Lays out the indoor rooms around the already-placed areas (lib/areas/place.ts does the overworld).
+// Returns the rooms and the full link list (area links + room doors/links/exits).
+function layoutIndoor(areas: Node[], areaLinks: Link[], rooms: RoomConfig[], config: LayoutConfig) {
   const graph = createGraph();
-  return {
-    areas: layoutOverworld(graph, seeded('layout:overworld'), areas, config),
-    rooms: layoutRooms(graph, seeded('layout:indoor'), rooms, config),
-    graph,
-  };
+  areas.forEach((a) => addNode(graph, a));
+  areaLinks.forEach((l) => addLink(graph, l.from, l.to));
+  const placed = layoutRooms(graph, seeded('layout:indoor'), rooms, config);
+  return { rooms: placed, links: graph.links };
 }
 
-export { layoutWorld };
+export { layoutIndoor };

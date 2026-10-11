@@ -1,29 +1,20 @@
-1. Indoor rooms task, get ref art
-2. Area audit - buildings, objects, indoors -> list in AREAS_MISSING.md [PROG]
-3. Once We have complete biome list + area list, go back to falbe: claude --resume  e0067d1f-2ae9-4f51-b6cb-149196cc8d31
- -> Areas need to target OPEN spots on the map, clear markers like road clear markers.
- -> they'll need space for buildings and man-made structures
- -> Here's an overview of what buildings/content each area will have: AREA_MISSING.md
- -> Some areas require more space for content than others. The content could be gloved and grouped together, or it could be chunks split up around the given area. Like a forest could have a couple clusters of cabins — not one big group, and it can be integrated like within the forest, so there could be multiple clear markers throughout the world.
- -> The rain generator could come up with clear markers and then the area generator obey that with, and then dynamically place buildings  In that size. The area generator could Respect the constraints given and try to fit as many buildings as it can inside of the clear marker space.
-  -> Plans it out, lays clear foundation within clear markers and roads
-  -> The areas can have their own are for road/paths - But these don't always have to integrate with the actual terrain roads. Those roads could just be smaller pieces and are to like a downtown area. It doesn't have to  Then call it every time. If it's something big like a road leading to a highway, it could connect to that though.
+- Area-internal paths between chunks: [TODO]
+  Context for the implementer:
+  -> An area is one rect holding 1+ "foundations" — clear markers it claimed as building ground
+     (lib/areas/place.ts, MAP-V2-AREAS-DESIGN.md). A split area (e.g. cabin clusters in forest) has
+     multiple foundations with raw terrain between them; nothing connects them today.
+  -> Goal: small dirt/gravel paths joining an area's own foundations (and later its building doors).
+     These are LOCAL paths — they do NOT have to join the terrain road network (lib/roads/). Only big
+     areas beside a highway-tier road should optionally connect to it.
+  -> Reuse the roads machinery: walk/route over one area's slice (lib/roads/walk.ts findRoute obeys
+     levels + stairs), paint with the path materials (lib/roads/paint.ts pattern; `dirt-path` /
+     `gravel-path` are already in MATERIAL_ORDER, drawn over ground, under buildings).
+  -> Run it inside the area step (lib/area.ts), after buildings are stamped so paths can end at doors;
+     keep every roll positional (hashAt) — no Math.random (lint enforces).
+  -> Watch: paths must not cross foundations diagonally through future building cells; stamp buildings
+     first, then route around their solid cells.
 
-
-
-look at current building sprites vs areas, what buildings are MISSING
-
----
-
-BIOMES_MISSING - master list of what art to create
-AREAS_MISSING - master list of objects + buildings + indoors to create
-
-
-
----
-
-
-5. Enforce a FULL border for a given area, it can spawn more objects as needed
+3. Enforce a FULL border for a given area, it can spawn more objects as needed
   -> the biome owns the big path gaps
   -> the "area" owns it's "border transiations" and borders, enforce no gap w/ unit tests
   each “area” must have hole-less border - player cannot escape
@@ -31,6 +22,8 @@ AREAS_MISSING - master list of objects + buildings + indoors to create
     ->some paths far out, others connect closely
 6. Build "Areas": Place buildings, place fences, outdoor walls, cabins, roads, paths
   -> They all fit WITHIN the confines of the open space provided by the biome, dynamic size
+  -> [DONE 2026-10-10] terrain-first placement + clear-marker foundations (MAP-V2-AREAS-DESIGN.md);
+     buildings themselves still TODO (lib/area.ts, lib/config/area-content.ts `buildings`)
 7. Add "door transiations" to outdoor buildings leading to indoor rooms - doors, hatches, ledders, stairs, etc
 8. Create Indoor rooms! Wire them all together, nested indoor rooms (more "door transitions"), indoor ledges, etc..
 9. Place chests/interactables everywhere (outdoor + indoor buildings)

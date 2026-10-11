@@ -39,6 +39,7 @@ export interface Node extends Rect {
   name: string;
   plane: Plane;
   depth?: number;
+  foundations?: Rect[]; // overworld areas: claimed clear markers, world tiles (lib/areas/place.ts)
 }
 
 export interface Link {
@@ -136,4 +137,5 @@ export interface GameMap {
   tilesets: string[];
   layers: Layer[];
   interactables: unknown[];
+  foundations?: Rect[]; // map-local open squares reserved for buildings (MAP-V2-AREAS-DESIGN.md); overworld only
 }

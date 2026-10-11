@@ -7130,12 +7130,6 @@
           "size": {
             "x": 16,
             "y": 16
-          },
-          "solid": {
-            "x": -48,
-            "y": 32,
-            "width": 96,
-            "height": 64
           }
         },
         "buildings-quonsets-32-6": {

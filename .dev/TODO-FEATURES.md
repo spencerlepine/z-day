@@ -1,7 +1,5 @@
 ## Launch Blockers
 
--> ### Add rounder indoor walls (sewer) [STATUS: PROG]  [t indoor]
--> ### Add rounder building edges [STATUS: PROG]  [t outdoor]
 -> Bomb suit to protect against explosives!
 -> Enemy spawn tables for the game? Like loot tables? We add an enemy to the registery, And then the game automatically pulls it into the correct difficulty spawn table?
 -> Dense forests? initial props were VERY light.. lol
@@ -157,14 +155,16 @@ N. MAP-V2-TODO.md -> finish the new map generator (just need room transitions..)
 - **Needs design doc:** yes
 - **Open questions:** Which doors and gates lock; key placement; blast doors.
 
-### Make cave-ins clearable blockers [STATUS: TODO]
-- **Description:** Cave-in blockers (3x2 / 2x3 in sewers and mines) are art only. Make them real blockers that explosives or a heavy tool can clear, and otherwise permanent, so they gate areas.
-- **Effort:** M
-- **Parallelizable:** no (new interactable, collision, damage, map data)
+### Make cave-ins clearable blockers and add dynamite/blasting mechanics (mines) [STATUS: TODO]
+- **Description:** Cave-in blockers (3x2 / 2x3 in sewers and mines) are art only. Make them real blockers that explosives or a heavy tool can clear, and otherwise permanent, so they gate areas. Together with the mine blasting mechanics: dynamite crates and sticks as throwables or placeables, chain explosions between crates, the Blaster zombie's satchel explosion, and charged rock faces. Check the potato/grenade throwables first (dynamite already exists as a grenade-type throwable); art exists in `mine-blasting-props`.
+  - Added: Reuse the EXISTING systems, like the fences that already track blast damage. A cave-in or rock face is the same kind of object with a much higher damage threshold: rocks just need WAY MORE damage to break.
+  - Added: Merged from "Add dynamite and cave-in mechanics (mines)", which overlapped this entry.
+- **Effort:** L
+- **Parallelizable:** no (new interactable, collision, damage, projectile/explosion system, map data)
 - **Model:** smart
-- **Type:** new world object
-- **Needs design doc:** no
-- **Open questions:** Which tool/explosive clears them; whether they respawn.
+- **Type:** new world object + game mechanic
+- **Needs design doc:** yes
+- **Open questions:** Which tool/explosive clears them and how much damage a cave-in takes; whether they respawn; whether cave-ins are scripted or placed by the map generator.
 
 ### Make boss close and open the boss lair doors [STATUS: TODO]
 - **Description:** The boss lair's closing boss doors exist as static states (sealed, half-down, open) with no AI. Have the boss AI close and open them during the fight.
@@ -246,15 +246,6 @@ N. MAP-V2-TODO.md -> finish the new map generator (just need room transitions..)
 - **Type:** ground tile
 - **Needs design doc:** no
 - **Open questions:** Trench shapes (straight, corners, junctions, ends); sandbag/wood revetment dressing; how actors and pathfinding treat the sunken tiles.
-
-### Brainstorm Journal page (achievements, stats, tasks, rewards, days alive) [STATUS: TODO]
-- **Description:** Add a new type of info card to the journal page.It can be in line with the enemy cards, I think.I was imagining we create tasks and...  Let me do items here.We can uncover a couple at a time and it can give the players some guidance on what to do next if they're stuck.And then as they complete it, we can market complete, like a little achievement.But it will just be kind of a random checklist and it doesn't give them a reward or anything.And these can be in order — just like chronological order — of when they were accomplished, and then if we ever unlock a boss, that boss card can be in the middle of that list. There's not a strict order.
-- **Effort:** L
-- **Parallelizable:** no (game-store stats tracking, new screen)
-- **Model:** smart
-- **Type:** brainstorm/misc
-- **Needs design doc:** yes
-- **Open questions:** Everything; low priority.
 
 ### Add sleeper zombie [STATUS: TODO]
 - **Description:** A zombie that spawns asleep and wakes when it hears the player's footsteps nearby. Built as a data-driven enemy trait (opt-in by data, not a code switch) with a sleeping pose, and a wake radius scaled by player noise (sprinting louder than sneaking). Needs lying-down idle frame(s) and a wake-up animation from the character sprite generator, plus sounds via the Sound Design Agent.
@@ -554,15 +545,6 @@ N. MAP-V2-TODO.md -> finish the new map generator (just need room transitions..)
 - **Needs design doc:** no
 - **Open questions:** Which areas get ambience beds vs one-shots.
 
-### Add dynamite and cave-in mechanics (mines) [STATUS: TODO]
-- **Description:** Lit dynamite/blasting mechanics for the mine: dynamite crates and sticks as throwables or placeables, chain explosions between crates, the Blaster zombie's satchel explosion, charged rock faces, and clearable cave-ins. Overlaps with "Make cave-ins clearable blockers" and the potato/grenade throwables: check those first. Art exists in `mine-blasting-props`.
-- **Effort:** L
-- **Parallelizable:** no (projectile/explosion system, world objects)
-- **Model:** smart
-- **Type:** new game mechanic
-- **Needs design doc:** yes
-- **Open questions:** Which of the existing explosion systems to reuse; whether cave-ins are scripted.
-
 ### Fix bank art so the abandoned city bank has an interior [STATUS: TODO]
 - **Description:** The bank in `buildings-city-blocks` has solid portico steps under its door in every art variant, so its door can't be reached. Fix the building model (open the steps/door cell), re-ship the sheet, then remove the `facades` sheet option for the bank and add a bank interior (counter, vault, teller log story clue) in Hollis Old City.
 - **Effort:** M
@@ -653,26 +635,6 @@ N. MAP-V2-TODO.md -> finish the new map generator (just need room transitions..)
 - **Type:** outdoor room change
 - **Needs design doc:** yes
 - **Open questions:** How downward cliffs render with the existing up-ledge art; how layers connect to lower indoor rooms; ladder vs stairs placement; overlaps the bumpy cave walls and half-height ledges entries.
-
-### Add bumpy indoor walls (cliff-bottom style) [STATUS: TODO]
-- **Description:** Need to make bumpy indoor walls like cliff bottom pieces (some areas are sublte bumpy, mines are larger bumps like cliffs)
-  - Added: Bump size varies by room theme (subtle for most, large for mines). Overlaps "Add bumpy cave walls to the indoor room generator", which covers caves only; this entry is the general indoor wall version.
-- **Effort:** L
-- **Parallelizable:** no (interior generator, wall sheets)
-- **Model:** smart
-- **Type:** indoor room change
-- **Needs design doc:** yes
-- **Open questions:** Merge with the bumpy cave walls entry or keep separate; which themes get subtle vs large bumps.
-
-### Add diagonal rounded indoor wall corners with rotation [STATUS: TODO]
-- **Description:** Indoor walls need a diagonal rounded corner w/ rotation system, to be smoother that hard edges
-  - Added: Overlaps "Add rounder indoor walls (sewer)", which starts with the sewer; this entry is the diagonal corner piece plus rotation system.
-- **Effort:** L
-- **Parallelizable:** no (interior wall generator, wall sheets)
-- **Model:** smart
-- **Type:** indoor room change
-- **Needs design doc:** yes
-- **Open questions:** Merge with the rounder indoor walls (sewer) entry or keep separate; number of rotations/orientations.
 
 ### Add chamfer/bevel and roughness to outdoor wall edges [STATUS: TODO]
 - **Description:** Outdoor wall edges are TOO perfect, need to add chamfer/bevel to vertical edge, and also add roughness/bumps to actual wall surface (rock walls are a good example, they have more texture)

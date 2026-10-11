@@ -630,6 +630,22 @@ MATERIALS = [
 ]
 
 
+# The wall SHAPES each material ships besides its flat sheet (`flat-90`, always present). A material left out
+# ships `flat-90` only. Shapes are not materials: `shapes/` reshapes any material's painted pieces, and each
+# (material, shape) is its own sheet `indoor-rooms-<material>--<shape>`. See README.md.
+_BRICK = ['flat-90', 'rounded-top', 'bevel-chamfer', 'rough-damaged']
+_CONCRETE = ['flat-90', 'rounded-top', 'rough-damaged']
+_ROCK = ['flat-90', 'rounded-top', 'rough-damaged', 'bumpy-varying', 'rocky-low-poly']
+SHAPE_LISTS = {**{m: _BRICK for m in ('sewer-brick', 'sewer-brick-arch', 'stone', 'gothic-stone', 'crypt-stone')},
+               **{m: _CONCRETE for m in ('concrete', 'concrete-shelled', 'concrete-scorched', 'bunker-concrete')},
+               **{m: _ROCK for m in ('mine-rock', 'mine-wet-rock', 'mine-crystal', 'tunnel-rock', 'shored-earth',
+                                     'ossuary-bone')}}
+
+
+def shapes_of(name):
+    return SHAPE_LISTS.get(name, ['flat-90'])
+
+
 def ihash(*args):
     """A small deterministic integer hash (Python's own `hash` is salted per run for strings)."""
     h = 2166136261

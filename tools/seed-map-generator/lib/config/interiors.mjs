@@ -215,6 +215,34 @@ export const interiors = {
 // listed in `windowless` never rolls a `window_*` (no fake windows in a sewer or a bunker).
 export const interiorMaterials = {
   seedSalt: 0x1D00,
+  // WALL SHAPES (tools/interior-wall-generator `shapes/`, lib/wall-shapes.mjs): a room of one of these materials may
+  // draw its walls in a shaped variant of the sheet, picked by weight (`flat-90` is the plain sheet). Only caves, mines,
+  // sewers and catacombs roll one; every other room stays flat. `decals`: the only shapes that carry baked decor,
+  // lore pins or decals (the rest are too bumpy for a flat overlay to read), so a room that needs decor rolls from these.
+  // NIBBLE walls (lib/nibble-walls.mjs, tools/interior-wall-smoothing): a mass-wall room with a baked patch steps its wall
+  // corners in 8px instead of 16px with probability `chance` (own stream); `bevel` is the share of those that also chamfer the
+  // steps with a lit/shaded rim. Such a room draws its walls flat, with no shape.
+  nibble: { seedSalt: 0x71B1, chance: 0.6, bevel: 0.6, chanceByRoom: { '012-001_room': 1 }, bevelByRoom: { '012-001_room': 1 } },
+  shapes: {
+    seedSalt: 0x5A9E,
+    decals: ['flat-90', 'rough-damaged'],
+    // Lore pins that are scenery, not clues: on a shape without decor they are dropped, never forcing the room flat.
+    optionalLore: ['mine_warning_sign', 'ore_vein', 'ore_vein_glint', 'water_seep', 'timber_frame'],
+    // The chance a plain run cell takes one of its variants instead (split evenly between them).
+    variantChance: 0.67,
+    byMaterial: {
+      'mine-rock': { 'flat-90': 0.1, 'rounded-top': 0.1, 'rough-damaged': 0.25, 'bumpy-varying': 0.25, 'rocky-low-poly': 0.3 },
+      'mine-wet-rock': { 'flat-90': 0.1, 'rounded-top': 0.1, 'rough-damaged': 0.25, 'bumpy-varying': 0.25, 'rocky-low-poly': 0.3 },
+      'mine-crystal': { 'flat-90': 0.1, 'rounded-top': 0.1, 'rough-damaged': 0.25, 'bumpy-varying': 0.25, 'rocky-low-poly': 0.3 },
+      'tunnel-rock': { 'flat-90': 0.1, 'rounded-top': 0.1, 'rough-damaged': 0.25, 'bumpy-varying': 0.25, 'rocky-low-poly': 0.3 },
+      'shored-earth': { 'flat-90': 0.2, 'rounded-top': 0.1, 'rough-damaged': 0.3, 'bumpy-varying': 0.2, 'rocky-low-poly': 0.2 },
+      'ossuary-bone': { 'flat-90': 0.2, 'rounded-top': 0.1, 'rough-damaged': 0.3, 'bumpy-varying': 0.2, 'rocky-low-poly': 0.2 },
+      'sewer-brick': { 'flat-90': 0.25, 'rounded-top': 0.15, 'bevel-chamfer': 0.3, 'rough-damaged': 0.3 },
+      'sewer-brick-arch': { 'flat-90': 0.25, 'rounded-top': 0.15, 'bevel-chamfer': 0.3, 'rough-damaged': 0.3 },
+      'crypt-stone': { 'flat-90': 0.2, 'rounded-top': 0.15, 'bevel-chamfer': 0.25, 'rough-damaged': 0.4 },
+      stone: { 'flat-90': 0.2, 'rounded-top': 0.15, 'bevel-chamfer': 0.25, 'rough-damaged': 0.4 },
+    },
+  },
   byRegion: {
     [Region.FOREST]: { 'wood-panel': 0.45, drywall: 0.3, wallpaper: 0.25 },
     [Region.DOWNTOWN]: { drywall: 0.35, wallpaper: 0.2, cinderblock: 0.25, clinical: 0.1, concrete: 0.1 },

@@ -74,7 +74,6 @@ class Skin:
         mat = BY_NAME[FACE_FROM.get(material['name'], material['name'])]
         self.face_mat = mat
         self.shadows = shadows
-        self.outline = tuple(material['outline'][0])
         ramp = material['cap']['ramp']
         self.cap = {'c0': tuple(ramp[0]), 'c1': tuple(ramp[1]), 'cL': shade(ramp[1], 1.1), 'cD': shade(ramp[0], 0.8),
                     'cp': tuple(ramp[0])}
@@ -86,6 +85,8 @@ class Skin:
                 out += [im[y, :, :3] for y in rows]
             self.faces[n] = np.array(out)
         face0 = self.faces[6][2]
+        # No hard outline (as in interior-wall-generator's outline_colour): a step darker than the face itself.
+        self.outline = shade(tuple(int(v) for v in face0.mean(0)), 0.8)
         self.stair = {'t': tuple(ramp[1]), 'n': shade(ramp[1], 1.12), 'r': shade(tuple(int(v) for v in face0.mean(0)), 0.72),
                       'd': shade(self.outline, 1.3)}
         self.wet = shade(tuple(int(v) for v in self.faces[6][-1].mean(0)), 0.5)

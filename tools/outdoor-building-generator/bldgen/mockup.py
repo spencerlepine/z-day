@@ -120,4 +120,8 @@ def table(rows, col_titles, row_titles, gap=8):
 def save(img, path):
     Path(path).parent.mkdir(parents=True, exist_ok=True)
     img.save(path)
-    print("wrote", Path(path).relative_to(ROOT))
+    try:
+        path = Path(path).relative_to(ROOT)
+    except ValueError:
+        pass
+    print("wrote", path)

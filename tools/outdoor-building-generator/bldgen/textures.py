@@ -219,6 +219,84 @@ def fieldstone(u, w, seed):
     return np.where(joint, -1, np.clip(out, -1, 1))
 
 
+def _indent_out(line, below, unit_t, jitter):
+    """Shared tail of the indent patterns: shadow on the joint, a lit lip on the row under a course line
+    (light is high, so a recess's lower edge catches it), and optionally a per-unit tone drift."""
+    j = 0 if not jitter else np.where(unit_t < 0.25, -1, np.where(unit_t > 0.75, 1, 0)) * int(jitter)
+    return np.where(line, -1, np.where(below, 1, j))
+
+
+def indent_brick(u, w, seed, jitter=0):
+    """Running bond like `brick`, but real 1 px indent lines: the mortar course is the shadow, the row
+    under it a highlight. `jitter` n: each brick drifts up to n tones on its own."""
+    course = w // 4
+    shift = (course % 2) * 4
+    uu = u + shift
+    hline = w % 4 == 0
+    line = hline | (uu % 8 == 0)
+    below = (w % 4 == 1) & ~line
+    return _indent_out(line, below, hash01(uu // 8, course, seed), jitter)
+
+
+def indent_course(u, w, seed, jitter=0):
+    """Cut stone in courses of 4 / 8 / 4 px (period 16), the stones 8 or 16 px long and staggered. The
+    base course (the bottom 8 px) is rusticated: 8 x 8 bossed blocks, deep joints and a lit top lip."""
+    base = w < 8
+    k = w % 16
+    cstart = np.where(k < 4, 0, np.where(k < 12, 4, 12))
+    course = w // 16 * 3 + (k >= 4).astype(int) + (k >= 12).astype(int)
+    tall = (k >= 4) & (k < 12)
+    length = np.where(tall, 16, 8)
+    shift = (course % 2) * (length // 2)
+    uu = u + shift
+    hline = (w - (w // 16) * 16) == cstart
+    vline = uu % length == 0
+    # rusticated base: 8 x 8 blocks, joints 1 px, top-edge lip, chipped face
+    bline = (w % 8 == 0) | (u % 8 == 0) | (w % 8 == 7)
+    bbelow = (w % 8 == 1) & (u % 8 != 0)
+    unit = np.where(base, hash01(u // 8, 99, seed), hash01(uu // length, course, seed))
+    line = np.where(base, bline, hline | vline)
+    below = np.where(base, bbelow, (w % 16 == cstart + 1) & ~vline)
+    out = _indent_out(line, below, unit, jitter)
+    chip = base & ~line & (hash01(u, w, seed + 5) < 0.12)
+    return np.where(chip, -1, out)
+
+
+INDENTS = {f.__name__: f for f in (indent_brick, indent_course)}
+
+
+# ramp selectors of a `varied` material: 0 the material's ramp, then these
+VARIED_OFF, VARIED_QUOIN, VARIED_MORTAR = 1, 2, 3
+
+
+def brick_varied(u, w, seed, spread=3.2, off=0.07, x0=None, x1=None):
+    """Individually varied brick (round 2): the `brick` bond with a tone per brick drawn from a triangular
+    spread (half-tone steps of a 9-tone ramp, up to +-3), now and then an off-hue brick, light mortar.
+    With the wall's x extent (x0, x1) the corner columns become quoins: light stone blocks 8 px high,
+    alternately 8 and 4 px wide, a joint row under each and a lit top row. Returns (tone offsets, ramp selector)."""
+    course = w // 4
+    uu = u + (course % 2) * 4
+    mortar = (w % 4 == 0) | (uu % 8 == 0)
+    bi = uu // 8
+    a = hash01(bi, course, seed) + hash01(bi, course, seed + 31) - 1
+    pat = np.clip(np.round(a * spread), -3, 3).astype(int)
+    sel = np.where(hash01(bi, course, seed + 57) < off, VARIED_OFF, 0)
+    pat = np.where(mortar, 0, pat)
+    sel = np.where(mortar, VARIED_MORTAR, sel)
+    if x0 is not None:
+        blk = w // 8
+        wide = np.where(blk % 2 == 0, 8, 4)
+        du, de = u - x0, (x1 - 1) - u
+        side = du > de
+        d = np.minimum(du, de)
+        q = (d < wide) & (x1 - x0 > 2 * wide)
+        t = hash01(blk, side.astype(int) + 2 * (u // 16), seed + 71)
+        qp = np.where(t < 0.2, -1, np.where(t > 0.85, 1, 0)) + np.where(w % 8 == 0, -2, np.where(w % 8 == 7, 1, 0))
+        pat = np.where(q, qp, pat)
+        sel = np.where(q, VARIED_QUOIN, sel)
+    return pat, sel
+
+
 PATTERNS = {f.__name__: f for f in (clapboard, planks, brick, cinder, corrugated, door_planks,
                                      door_panel, rollup, boards, glass, slats,
                                      lettering, stripes, logs, shingles, tin, sod, roof_logs, tar, gravel, mesh,

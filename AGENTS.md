@@ -145,6 +145,10 @@ for values genuinely shared across domains.
   node generate-maps.mjs && node verify-maps.mjs && node gen-minimap.mjs
   ```
   The minimap manifest is committed and **not** rebuilt by `npm run build`.
+  **Nibble walls** (mass-wall rooms with 8px corner steps): the art is baked offline, not by the generator. If a room's
+  layout changes, run `NIBBLE_OFF=1 node generate-maps.mjs`, then `tools/interior-wall-smoothing/bake-nibble.py`
+  (`tools/character-sprite-generator/.venv/bin/python`), then the usual steps; a stale patch is skipped with a warning
+  and the room stays on the 16px grid.
 - Map ids encode the world tree (`001_overworld`, `001-002_room`, `001-002-001_room`).
 - Destructibles, doors and transition triggers are `interactables`, never tiles. The only door art
   faces south, so every door needs walkable floor directly below it (artless thresholds — `doorway`,

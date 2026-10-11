@@ -120,8 +120,8 @@ def plan(model, cond, blocks, shell, rim, parapet, fascia, flat=None):
             # still leaning into it, beams fallen across, rubble on the floor
             hw = max(6, int((W - 2 * inset) * rng.uniform(0.6, 0.85)))
             hd = max(6, int((D - 2 * inset) * rng.uniform(0.6, 0.85)))
-            feats.append({"type": "roof_hole", "block": i, "x": int(rng.integers(inset, W - inset - hw + 1)),
-                          "y": int(rng.integers(inset, D - inset - hd + 1)), "w": hw, "d": hd,
+            feats.append({"type": "roof_hole", "block": i, "x": int(rng.integers(inset, max(inset, W - inset - hw) + 1)),
+                          "y": int(rng.integers(inset, max(inset, D - inset - hd) + 1)), "w": hw, "d": hd,
                           "beams": 3, "slabs": 1, "debris": 10, "seed": int(rng.integers(1 << 30))})
         for _ in range(r["roof_holes"]):
             hw, hd = int(rng.integers(6, 12)), int(rng.integers(5, 10))

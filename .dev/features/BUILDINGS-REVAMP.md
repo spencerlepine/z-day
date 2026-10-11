@@ -188,3 +188,58 @@ Diagnose each one in Phase 1 and propose a fix in Phase 2. Outputs are under
 - `ruins-broken-front`
 - `ruins-shelled-block`
 - `trailers-trailer-tipped`
+
+Found in Phase 1 audit (same W1-W5 treatment plus the round-2 items; `concrete-foundation` and
+`trailers-trailer-tipped` above are the same group):
+
+- `bunkers-bunker-medium`
+- `bunkers-bunker-medium-blasted`
+- `bunkers-pillbox-small`
+- `bunkers-pillbox-small-blasted`
+- `concrete-foundation-small`
+- `concrete-medium-block`
+- `concrete-medium-blown`
+- `concrete-medium-shelled`
+- `concrete-medium-stub`
+- `concrete-small-block`
+- `concrete-small-gutted`
+- `concrete-small-shelled`
+- `trailers-trailer-cream`
+- `trailers-trailer-rusted`
+- `trailers-trailer-white`
+- `roof-accessories-abandoned-store`
+- `roof-accessories-flat-store`
+- `roof-accessories-gable-house`
+- `roof-accessories-radio-shack`
+- `roof-accessories-scatter-house`
+- `roof-accessories-small-shop`
+- `roof-accessories-warehouse`
+
+## Rejected
+
+- W5-C (round / V-cut end, `footprint-c`): rejected. The generator code is kept; no model or sheet uses it.
+
+## Round 2 status
+
+Implemented behind flags; mockups in `tools/outdoor-building-generator/output/mockups/revamp/round2`;
+nothing shipped. Flags are global (`bldgen/flags.py`). **Defaults decided** (approved to ship in place for all
+buildings, same gids): lip inset-wide (3/2), ledges (w 2, storeys), base seeded, round-px on, varied brick
+normal strength without quoins, corner-half where a model has `corner_r`; chamfer and cap off (lip wins).
+`--legacy` turns all of it off (old pixels, the regression baseline); `--round2` is the full preset.
+Not shipped yet.
+
+| # | Feature | Keys | Flag |
+|---|---|---|---|
+| 1 | Inset roof lip | `roof.lip: inset`, `lip_w`, `lip_h` | `--roof-lip inset-wide\|inset-tall` |
+| 2 | Wide roof chamfer | `roof.edge: chamfer`, `edge_w` 4-6, `edge_blend` | `--roof-chamfer 4..6` |
+| 3 | Storey ledges | `ledge: {w, mat, storeys}` | `--ledges` |
+| 4 | Dark roof cap | `roof.cap: overhang`, `cap_w`, `cap_mat` | `--roof-cap dark` |
+| 5 | Half-size corner cuts | `corner_r: 6`, `cut_step: 2` | `--corner-half` |
+| 6 | Seeded base elements | `base: {kinds, seed}` | `--base seeded` |
+| 7 | Rounded silhouette corner pixels | `round_px` | `--round-px` |
+| 8 | Varied brick (+ quoins) | material `brick_varied`, `quoin` | `--brick-varied`, `--brick-quoin`, `--brick-strength` |
+| 9 | All-buildings preview | none | `mockups-all`, `mockups-contact` |
+
+Item 1 wins over item 4 when both are on. Full run: `mockups-all --out output/mockups/baseline` (no
+flags) and `mockups-all --round2 --out output/mockups/round2`, then `mockups-contact`
+(`round2/contact-<group>-{1x,3x}.png`, `round2/overview-round2-3x.png`).

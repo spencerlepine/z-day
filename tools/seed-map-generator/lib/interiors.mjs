@@ -23,6 +23,8 @@ import { placeIndoorLedges } from './indoor-ledges.mjs';
 import { boardedSprites, doorSprites, lowerStoreySprites } from './door-art.mjs';
 import { infectDecor, paintInfectionFloor, placeInfectionObjects } from './infection.mjs';
 import { pairedStair, stairCandidates, stairFootprint, stairShape } from './stairs.mjs';
+import { applyNibble, layoutHash, rollNibble } from './nibble-walls.mjs';
+import { contextKey, extrasSheet, needsShapeDecor, placeWallSpill, rollWallShape, shapeAllowsDecor, shapeSheetName, shapeTable } from './wall-shapes.mjs';
 
 // Indoor rooms
 //
@@ -941,7 +943,10 @@ export function generateInteriorRoom(spec, budget) {
   const exitType = authored?.exitType ?? doorType;
   const exitOnFloor = CONFIG.interiors.levels.floorTypes[exitType] !== undefined;
   // A stair-style link's frames, else a door drawn in this room's walls (`CONFIG.doorArt`).
-  const exitSprites = linkSprites(exitType, authored?.exitStyle) ?? doorSprites(exitType, spec.material);
+  // The walls' SHAPE (lib/wall-shapes.mjs): its own roll, so the material, the layout and every other stream are untouched.
+  const nibble = rollNibble(spec.id);
+  const wallShape = nibble ? null : rollWallShape(spec.material, spec.id, { house: spec.house, needsDecor: needsShapeDecor([...(authored?.lore ?? []), ...(spec.lore ?? [])]) });
+  const exitSprites = linkSprites(exitType, authored?.exitStyle) ?? doorSprites(exitType, spec.material, 'indoor', wallShape);
   if (!exitOnFloor) {
     interactables.push({
       id: `${spec.id}_${String(idCounter[0]++).padStart(3, '0')}`,
@@ -1129,9 +1134,11 @@ export function generateInteriorRoom(spec, budget) {
   // Material and decor LAST, once every pass that compares against the template gids is done.
   const lore = [...(authored?.lore ?? []), ...(spec.lore ?? []), ...(house?.lore ?? [])];
   const linkXs = interactables.filter((it) => it.y === 0 && it.destination !== spec.parentId).map((it) => it.x);
-  const skin = skinInteriorWalls(baseLayer, structureLayer, width, height, spec.material, spec.id, lore, house, linkXs);
+  const pieces = nibble ? templatePieceNames(structureLayer) : null;
+  const nibbleHash = nibble ? layoutHash(baseLayer, (i) => pieces[i], width, height) : null;
+  const skin = skinInteriorWalls(baseLayer, structureLayer, width, height, spec.material, spec.id, lore, house, linkXs, wallShape);
   // The south passage's floor sinks into the dark toward the map's edge (the material sheet's ext decor tile).
-  const southFade = southMouth && indoorSheet(spec.material).gidByName.get('floor_plain_b_opening_south_fade');
+  const southFade = southMouth && (skin.mainSheet ?? indoorSheet(spec.material)).gidByName.get('floor_plain_b_opening_south_fade');
   if (southFade) baseLayer[southMouth.y * width + southMouth.x] = southFade;
   if (house) console.log(`  ${spec.id}: ${house.kind} "${house.floorplan}"${house.mirrored ? ' (mirrored)' : ''}, ${house.skin}`);
   console.log(`  ${spec.id}: ${skin.cells} cells drawn in ${skin.sheets.join(' + ')} (north wall ${northDepth + 1} high), `
@@ -1139,6 +1146,8 @@ export function generateInteriorRoom(spec, budget) {
     + (skin.partitions.length ? `, ${skin.partitions.join(', ')} partition(s)` : ''));
 
   const wallDecor = splitWallDecals(structureLayer);
+  const wallSpill = skin.shape ? placeWallSpill({ material: spec.material, shape: skin.shape, width, height, baseLayer, structureLayer, objectLayer, tile: (i) => skin.shapedCells.get(i) }) : [];
+  const nibbled = nibble ? applyNibble(nibble, { mapId: spec.id, hash: nibbleHash, material: spec.material, width, height, baseLayer, structureLayer, objectLayer, wallDecor, interactables, spawn: { x: spawnX, y: spawnY } }) : null;
   const map = {
     id: spec.id,
     globalPosistion: { x: spec.globalX, y: spec.globalY },
@@ -1155,11 +1164,13 @@ export function generateInteriorRoom(spec, budget) {
     indoor: true,
     spawnX,
     spawnY,
-    tilesets: withExtSheets([...skin.sheets, ...furnitureSheets]).concat(wallDecor ? [WALL_DECALS_SHEET] : []),
+    tilesets: withExtSheets([...skin.sheets, ...furnitureSheets]).concat(wallDecor ? [WALL_DECALS_SHEET] : []).concat(nibbled?.sheet ? [nibbled.sheet] : []),
     layers: [
       { name: LayerName.GROUND_BASE, data: baseLayer },
       { name: LayerName.GROUND_OVERLAY, data: overlayLayer },
       { name: LayerName.GROUND_DECOR, data: decorLayer },
+      ...wallSpill,
+      ...(nibbled?.spill ?? []),
       { name: LayerName.OBJECTS, data: objectLayer },
       { name: LayerName.STRUCTURES, data: structureLayer },
       ...(wallDecor ? [{ name: LayerName.WALL_DECOR, data: wallDecor }] : []),
@@ -1363,6 +1374,13 @@ export function splitWallDecals(structureLayer) {
  * `extName` names it for `withExtSheets`.
  */
 const indoorSheets = new Map();
+
+/** Each cell's template piece name before the skin (null where none), for `layoutHash` (lib/nibble-walls.mjs). */
+export function templatePieceNames(structureLayer) {
+  const base = indoorSheet(null);
+  const span = Object.keys(Object.values(base.objects)[0].tiles).length;
+  return structureLayer.map((g) => (g >= base.firstgid && g < base.firstgid + span ? pieceName(base, g) ?? null : null));
+}
 export function indoorSheet(material) {
   const key = material ?? '';
   if (!indoorSheets.has(key)) {
@@ -1411,11 +1429,16 @@ function rollInteriorMaterial(weights, roll) {
  * Rolled from the room's own stream, so the shared `rng` draws nothing here. A room with no material
  * stays on the base sheet. Returns `{ sheets, cells, decor, weathered, partitions }`.
  */
-export function skinInteriorWalls(baseLayer, structureLayer, width, height, material, mapId, lore = [], house = null, linkXs = []) {
+export function skinInteriorWalls(baseLayer, structureLayer, width, height, material, mapId, lore = [], house = null, linkXs = [], wallShape = null) {
   const cfg = CONFIG.interiorMaterials;
   const base = indoorSheet(null);
   if (!material) return { sheets: [base.name], cells: 0, decor: 0, partitions: [] };
-  const sheet = indoorSheet(material);
+  // A WALL SHAPE (lib/wall-shapes.mjs): the same layout in `<material>--<shape>`, plus extra tiles picked by a cell's surroundings.
+  const shape = wallShape && !house ? wallShape : null;
+  const shaped = shape ? { table: shapeTable(shape), extras: extrasSheet(material, shape) } : null;
+  const sheet = indoorSheet(shape ? shapeSheetName(material, shape) : material);
+  // A shape that carries no decor drops the random decor pins a network rolled against the flat sheet.
+  if (shape && !shapeAllowsDecor(shape)) lore = lore.map((p) => ({ ...p, optional: true }));
   const span = Object.keys(Object.values(base.objects)[0].tiles).length;
   const isPiece = (gid) => gid >= base.firstgid && gid < base.firstgid + span;
   const roll = createRng(rngSeed ^ hashString(mapId) ^ cfg.seedSalt ^ 0x5EED);
@@ -1488,7 +1511,24 @@ export function skinInteriorWalls(baseLayer, structureLayer, width, height, mate
     return zoneDecor.get(zone);
   };
   const pinned = resolveLorePins(lore, structureLayer, width, sheet, base, cellSheet, mapId);
-  const sheets = new Set([sheet.name]);
+  const sheets = new Set([sheet.name, ...(shaped ? [shaped.extras.name] : [])]);
+  // Shaped walls, read off the template gids before anything is skinned: each wall cell's tile by its surroundings.
+  const shapedCells = new Map();
+  const ctxTile = new Map();
+  const shapeRoll = createRng(rngSeed ^ hashString(mapId) ^ cfg.shapes.seedSalt ^ 0x5A9F);
+  if (shaped) {
+    const pieceAt = (i) => {
+      const name = isPiece(structureLayer[i]) ? pieceName(base, structureLayer[i]) : null;
+      return name && !name.startsWith('floor_') && !name.startsWith('unused_') ? name : null;
+    };
+    const names = Array.from({ length: structureLayer.length }, (_, i) => pieceAt(i));
+    const floor = baseLayer.map((g) => (g === 0 ? 0 : 1));
+    for (let i = 0; i < names.length; i++) {
+      if (!names[i]) continue;
+      const key = contextKey(floor, (j) => names[j], width, height, i % width, Math.floor(i / width));
+      if (shaped.table.ctx[key] !== undefined) ctxTile.set(i, shaped.table.ctx[key]);
+    }
+  }
   const decorAt = new Map();
   // A house's `decor.runs` ([{ kinds, extend, west, east, single, inner? }]): a run kind rolled on the north run
   // carries on into the next plain run cell with chance `extend`, then each stretch takes its end pieces
@@ -1518,6 +1558,14 @@ export function skinInteriorWalls(baseLayer, structureLayer, width, height, mate
       let to = target.firstgid + gid - base.firstgid;
       let kind = null;
       if (onStructures && gid === INDOOR_FACES.END && !cellSheet.has(i)) faceEnds.set(i, target);
+      // A shaped cell whose surroundings change its edges takes that tile, plain: decor and weathering would not join.
+      const ctxIdx = shaped && onStructures && !own ? ctxTile.get(i) : undefined;
+      if (ctxIdx !== undefined) {
+        layer[i] = shaped.extras.firstgid + ctxIdx;
+        shapedCells.set(i, { name: pieceName(base, gid), variant: 0 });
+        cells++;
+        continue;
+      }
       if (onStructures && !cellSheet.has(i)) {
         const x = i % width;
         const y = Math.floor(i / width);
@@ -1550,6 +1598,17 @@ export function skinInteriorWalls(baseLayer, structureLayer, width, height, mate
         const twin = target.gidByName.get(`${pieceName(base, gid)}_weathered`);
         if (twin) { to = twin; weathered++; }
       }
+      if (shaped && onStructures && !own) {
+        // A plain run cell may take one of its piece's interchangeable variants (own stream: no other roll moves).
+        const name = pieceName(base, gid);
+        const variants = shaped.table.variants[name];
+        let variant = 0;
+        if (variants && to === target.firstgid + gid - base.firstgid && shapeRoll() < cfg.shapes.variantChance) {
+          variant = 1 + Math.floor(shapeRoll() * variants.length);
+          to = shaped.extras.firstgid + variants[variant - 1];
+        }
+        shapedCells.set(i, { name, variant });
+      }
       layer[i] = to;
       sheets.add(target.name);
       cells++;
@@ -1577,7 +1636,7 @@ export function skinInteriorWalls(baseLayer, structureLayer, width, height, mate
       }
     }
   }
-  return { sheets: [...sheets], cells, decor, weathered, partitions };
+  return { sheets: [...sheets], cells, decor, weathered, partitions, shape, mainSheet: sheet, shapedCells };
 }
 
 /**

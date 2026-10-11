@@ -9,10 +9,11 @@ const frames = (prefix, suffix = '') => ({
 });
 
 /** The door of `type` drawn in a wall of `material` (`side`: 'indoor' room, 'outdoor' chunk ring), or undefined for a type that keeps its default art. */
-export function doorSprites(type, material, side = 'indoor') {
+export function doorSprites(type, material, side = 'indoor', shape = null) {
   const { themedTypes, indoorPrefix, outdoorPrefix } = CONFIG.doorArt;
   if (!material || !themedTypes.includes(type)) return undefined;
-  return frames(`${side === 'indoor' ? indoorPrefix : outdoorPrefix}${material}`);
+  // A shaped room's door is cut from its shaped `wall_run_north` (`doors-indoor-<material>--<shape>`).
+  return frames(`${side === 'indoor' ? indoorPrefix : outdoorPrefix}${material}${shape ? `--${shape}` : ''}`);
 }
 
 /** A bottom-storey building door of `type`: plain wall where the standard art has the roof-edge strip. */

@@ -13,6 +13,8 @@ import itertools
 import numpy as np
 
 EPS = 1e-4
+# a `shield`ed solid (a roof lip's deck, lower than the wall top) survives every cut but these roof-cutting ones
+ROOF_CUTS = {"roof-hole", "hatch", "skylight", "flue", "ruin", "ruin-floor", "rim-bite"}
 
 
 class Solid:
@@ -48,6 +50,10 @@ class Solid:
         out.face_mats = getattr(self, "face_mats", None)   # [(outward normal, mat)]: walls of a roof solid
         out.axis = getattr(self, "axis", None)             # a roof's ridge direction, for flat facets
         out.smooth = getattr(self, "smooth", False)        # no inner lines across one of its faces
+        out.tone = getattr(self, "tone", 0)                # tones added to every pixel of it (a coping lip)
+        out.bands = getattr(self, "bands", None)           # its own light bands (a rounded coping)
+        out.shield = getattr(self, "shield", False)        # survives wall cuts (a lowered roof deck)
+        out.no_cast = getattr(self, "no_cast", False)      # throws no shadow (a coping cap's overhang)
         return out
 
     def clipped(self, planes):
@@ -117,6 +123,13 @@ class Scene:
         for s in self.solids:
             if getattr(s, "uncut", False):
                 add |= s.inside(p)
+        for s in self.solids:
+            if getattr(s, "shield", False) and not s.subtract:
+                keep = s.inside(p)
+                for c in self.solids:
+                    if c.subtract and c.tag in ROOF_CUTS:
+                        keep &= ~c.inside(p)
+                add |= keep
         return add
 
     def cast(self, o, d, tmin=0.0):
@@ -148,6 +161,8 @@ class Scene:
         return best_t, best_s, best_n
 
     def occluded(self, p, d):
+        if any(getattr(s, "no_cast", False) for s in self.solids):
+            return Scene([s for s in self.solids if not getattr(s, "no_cast", False)]).occluded(p, d)
         t, _, _ = self.cast(p, d, tmin=1e-3)
         return np.isfinite(t)
 

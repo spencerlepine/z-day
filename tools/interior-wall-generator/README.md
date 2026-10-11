@@ -32,6 +32,12 @@ assembles them), and `output/mockups/compare-3x.png` (every material beside the 
   grout) survive every re-skin, and `source/16x16-indoor-rooms.json` for pieces, names,
   descriptions and colliders. Nothing about a piece's shape is in code. The 32px authoring sheet
   (`source/32x32-walls-palette.*`) is the editing master: change it, re-halve, rerun.
+- **The template's outline is a dev artifact and is never painted as a line.** Its 1px `#3A3A50` outline is how
+  the grayscale master shows its seams while it is drawn. `paint.outline_colour` keeps reading the class (the
+  under-cap shade, base shadow, `rough` rim and scree still key off where OUTLINE sits) but colours it from the
+  material itself: the cap's lip over the face (a step of the cap), the cap running straight through a corner post,
+  a subtle step of the nearest wall colour against floor or void, a contact shadow at a face's foot. Only a solid
+  `void_fill` stays dark. `paint.check` fails the build if a hard outline colour is left beside a wall.
 - **Indoor walls are flush, full-tile art.** Unlike the outdoor walls there is no damage pass that
   removes pixels: a material only recolours classes and draws texture INSIDE them (seams, courses,
   baseboard, grime), and the build fails if a painted piece's silhouette differs from the template's
@@ -124,6 +130,67 @@ the dark through a south-wall `wall_south_opening_jamb_*` U). Applied to `floor_
   registers every `static/*.json` (`SpriteAtlas.ts` glob), so a shipped material sheet is live as
   soon as a map uses its gids. Currently shipped base: **drywall**.
 
+## Wall shapes
+
+Walls come in more shapes than the flat, hard-90-degree v1 art. A **shape** is a pixel-level variation of any
+material's painted pieces; it is not a material (`MATERIALS` stays as it is, `ledge`/decor/door tables keep keying on
+the material string). `materials.SHAPE_LISTS` is each material's list; a material left out ships `flat-90` only, which
+is the flat sheet, unchanged (byte-identical to its sheet before shapes existed).
+
+| Shape | Look | Spills onto the floor | Decals |
+|---|---|---|---|
+| `flat-90` | the flat sheet | no | yes |
+| `rounded-top` | radius-3 rounding on every convex silhouette corner, new edge lit NW / shaded SE | no | no |
+| `bevel-chamfer` | a 1px cap bevel: NW lit, SE and the cap's lip shaded | no | no |
+| `rough-damaged` | chips on the silhouette as two planes of exposed broken stone, hairline cracks across the face | no | yes |
+| `bumpy-varying` | rounded 8px lobes, up to 4px deep, pushed out over the floor at the foot; side walls wobble 0-2px into the room | yes | no |
+| `rocky-low-poly` | faceted walls, a row of rounded stones along the foot and up the floor side of the walls, like the outdoor cliff's foot | yes | no |
+
+Brick / stone (`sewer-brick`, `sewer-brick-arch`, `stone`, `gothic-stone`, `crypt-stone`) ship `rounded-top`,
+`bevel-chamfer`, `rough-damaged`; concrete (`concrete`, `concrete-shelled`, `concrete-scorched`, `bunker-concrete`)
+`rounded-top`, `rough-damaged`; rock / cave (`mine-rock`, `mine-wet-rock`, `mine-crystal`, `tunnel-rock`,
+`shored-earth`, `ossuary-bone`) `rounded-top`, `rough-damaged`, `bumpy-varying`, `rocky-low-poly`. Wall decals and
+baked decor exist only on `flat-90` and `rough-damaged` (`shapes.shipped.DECALS`): the other shapes' sheets have no decor
+rows and the map generator never rolls decor there (`CONFIG.interiorMaterials.shapes.decals`).
+
+```bash
+python3 generate-wall-shapes.py                           # every material x shape, to output/
+python3 generate-wall-shapes.py mine-rock --shapes rocky-low-poly
+python3 generate-wall-shapes.py --ship                    # sheets into src/assets, shape-tables/ for the map generator
+```
+
+**How a shape is built** (`shapes/`). A shape is drawn across a whole floorplan, not per tile (`shapes/shipped.py`),
+so a shape may change the silhouette and paint pixels the template leaves empty, in the floor cell beside a wall. Shape is
+shown only with cel shading of the material's own colours (lit NW, shaded SE) and by adding or removing wall pixels,
+never with outline-coloured pixels. Light and the 3/4 view match the rest of the game. The result is cut into tiles:
+
+- the **default tile** of every wall piece sits at the flat sheet's index, so the skin maps `firstgid + (gid - base.firstgid)` unchanged. The sheet is
+  `indoor-rooms-<material>--<shape>` (decor rows only on decal shapes, weathered twins at +200, decor extension at +2,000,000).
+- a piece's edges depend on what it joins (a partition meeting a side wall, a pier meeting a band), so a piece also has
+  **context tiles**: the 8 neighbours of a cell (`shapes/contexts.py` `context_key`, mirrored in `lib/wall-shapes.mjs`)
+  pick the tile. The set of contexts comes from every interior map and the floorplans in `shapes/plans.py`; only the contexts
+  that change a tile are kept (`shape-tables/<shape>.json` `ctx`). Rebuild the sheets after a map layout changes.
+- the run pieces (`shapes.shipped.RUN_PIECES`) of `rough-damaged`, `bumpy-varying` and `rocky-low-poly` have **2 variants**
+  that hide the 16px repeat. Features that differ between variants stay clear of the cell edges they join on.
+- a **spill** is what a wall piece paints in the bare floor cell south, west or east of it, a separate tile per (piece, variant,
+  side), placed on the `wall-spill` / `wall-spill-w` / `wall-spill-e` layers (above the floor, below furniture, walls and the
+  player). Each is contained in its piece's own columns (or rows), so no two walls ever paint one pixel.
+  Spill tiles are **not solid**: the map generator's connectivity checks and the game's tile-level collision grid read whole
+  cells, so a partly-solid footing would block a whole cell. The footings are scenery the player walks over.
+
+The context, variant and spill tiles are in `indoor-wall-extras-<material>--<shape>` (`firstgid` of the shaped sheet + 4,000,000).
+The sheet blocks: `generate-wall-shapes.py` `SLOTS` (append-only, one 1000-gid block per pair from 7,000,001; the pairs are
+listed there in order, the decor extension at +2,000,000 and the extras sheet at +4,000,000).
+
+**Build-time checks.** For every material and shape, every context of a group must come out the same as its representative;
+every variant must match its default on the edges it joins; and floorplans and real maps (`CHECK_PLANS`), rebuilt from tiles
+alone the way the map generator lays them (`build.rebuild`), must equal the shape drawn across the whole plan, pixel for pixel.
+This replaces the flat sheets' "silhouette equals the template's" check for shaped pieces, which may differ from the template on purpose.
+
+**Doors and ledges.** `door-generator` draws `doors-indoor-<material>--<shape>-*` on each shaped sheet's `wall_run_north`;
+`doorSprites(type, material, side, shape)` picks them. The interior ledge sheets are flat and keyed by material: a ledge
+keeps a clear cell between itself and a wall, and spills never land on a ledge cell, so they do not meet.
+
 ## Rules
 
 - Never edit a generated PNG or JSON; edit the template, a palette or a texture recipe and rerun.
@@ -174,6 +241,14 @@ may stand free MASS walls (`interiors.masses`, `paintMasses`): a cap row, maybe 
 row and a face end — each placed only where it leaves the floor one connected region. Authored rooms
 take `exitType` (the bunker climbs out by the `bunker_ladder`) and `furniture` on the objects layer
 (`{ sheet, object, x, y }`, e.g. tools/object-tile-generator's `bunker-props`).
+
+**Shapes in the map generator** (`lib/wall-shapes.mjs`, `CONFIG.interiorMaterials.shapes`). A room of a cave, mine, sewer or catacomb
+material rolls a shape by weight from its own stream (`seedSalt` 0x5A9E; no other roll moves, and a room that rolls `flat-90`
+is byte-identical to before), kept in `spec.wallShape` separate from `spec.material`. The skin then draws the room in
+`indoor-rooms-<material>--<shape>`, swaps a wall cell to its context tile and, for a plain run cell, to a variant, and
+`placeWallSpill` lays the spill tiles on the three `wall-spill*` layers once ledges and furniture are down. Decor, lore pins and
+decals never land on a shape without decor rows: scenery lore (`shapes.optionalLore`) is dropped there, a room with a real
+clue rolls only `flat-90` / `rough-damaged`, and a house never takes a shape. Doors take the shaped frames.
 
 ## TODO (next checkpoints)
 

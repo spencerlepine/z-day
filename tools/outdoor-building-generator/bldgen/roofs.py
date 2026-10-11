@@ -20,6 +20,7 @@ Eaves overhang by insetting the walls, so the roof still sits exactly on the foo
 """
 import numpy as np
 
+from .corners import corner_planes
 from .geometry import Solid
 
 
@@ -312,10 +313,8 @@ def pitched(rect, Hw, spec, mats):
     if spec.get("chamfer"):
         # opt-in: the walls' four corners cut off at 45 degrees, `chamfer` px along each wall (an
         # octagonal rotunda, pavilion or kiosk); only the wall solid, so the roof decides its own plan
-        c = float(spec["chamfer"])
-        wx0, wy0, wx1, wy1 = walls
-        S[0] = S[0].clipped(np.array([[1, 1, 0, wx1 + wy1 - c], [-1, 1, 0, -wx0 + wy1 - c],
-                                      [1, -1, 0, wx1 - wy0 - c], [-1, -1, 0, -wx0 - wy0 - c]], float))
+        S[0] = S[0].clipped(np.array([p for ps in corner_planes(walls, "chamfer", float(spec["chamfer"])).values()
+                                      for p in ps], float))
     return S, D, {"top": top, "deck": top - 6, "wall_top": Hw, "walls": walls, "surface": surface(S[1:])}
 
 

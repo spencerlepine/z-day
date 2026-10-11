@@ -874,6 +874,32 @@ def floor_colour(mat, cell, x, y):
     return mat['floor'][cell.t[y, x]]
 
 
+# How far the template's OUTLINE pixels step down from the material colour beside them. The template draws
+# a 1px outline round every piece only so its seams show while it is authored: shipped, it is read for
+# position (see Cell.is_face_base / is_under_cap) and recoloured from the material's own cap and face.
+OUTLINE_STEP = dict(lip=0.84, cap_edge=0.85, face_edge=0.80, base=0.70, base_flat=0.80)
+
+
+def outline_colour(mat, cell, x, y, shadows):
+    """What an OUTLINE pixel of the template becomes: no hard line, only a step of the material's own colour."""
+    up, down = cell.at(x, y - 1), cell.at(x, y + 1)
+    if up == CAP and down == CAP:  # the band line across a corner post: the cap runs straight through
+        return cap_colour(mat, cell, x, y, shadows)
+    if up == CAP and down == FACE:  # cap/face boundary: the cap's lip over the face
+        return shade(cap_colour(mat, cell, x, y - 1, shadows), OUTLINE_STEP['lip'])
+    if up == FACE and down not in (CAP, FACE):  # the face's foot against the floor: contact shadow
+        return shade(face_colour(mat, cell, x, y - 1, shadows), OUTLINE_STEP['base' if shadows else 'base_flat'])
+    for r in (1, 2):  # silhouette against floor or void: the nearest wall pixel, a step darker
+        near = [(abs(dx) + abs(dy), dx, dy) for dx in range(-r, r + 1) for dy in range(-r, r + 1)
+                if (dx or dy) and cell.at(x + dx, y + dy) in (CAP, FACE)]
+        if near:
+            _, dx, dy = min(near, key=lambda n: (n[0], cell.at(x + n[1], y + n[2]) != CAP, n[1:]))
+            if cell.at(x + dx, y + dy) == CAP:
+                return shade(cap_colour(mat, cell, x + dx, y + dy, shadows), OUTLINE_STEP['cap_edge'])
+            return shade(face_colour(mat, cell, x + dx, y + dy, shadows), OUTLINE_STEP['face_edge'])
+    return mat['outline'][0]  # void
+
+
 def paint(cell, mat, shadows=True):
     """The cell re-skinned in `mat`, as an RGBA array."""
     out = np.zeros((T, T, 4), np.uint8)
@@ -883,7 +909,7 @@ def paint(cell, mat, shadows=True):
             if cls == EMPTY:
                 continue
             if cls == OUTLINE:
-                col = mat['outline'][0]
+                col = outline_colour(mat, cell, x, y, shadows)
             elif cls == CAP:
                 col = cap_colour(mat, cell, x, y, shadows)
             elif cls == FACE:
@@ -899,10 +925,16 @@ def paint(cell, mat, shadows=True):
     return out
 
 
-def check(cell, im, mname):
-    """The painted piece is opaque exactly where the template is."""
+def check(cell, im, mname, mat=None):
+    """The painted piece is opaque exactly where the template is, and keeps no hard outline colour."""
     if ((cell.c == EMPTY) != (im[..., 3] == 0)).any():
         raise SystemExit(f'{mname} {cell.name}: painted silhouette differs from the template')
+    if mat is not None and (cell.c == CAP).any() | (cell.c == FACE).any():
+        hard = (cell.c == OUTLINE) & (im[..., :3] == np.array(mat['outline'][0], np.uint8)).all(-1)
+        near = np.array([[any(cell.at(x + dx, y + dy) in (CAP, FACE) for dx in (-1, 0, 1) for dy in (-1, 0, 1))
+                          for x in range(T)] for y in range(T)])
+        if (hard & near).any():
+            raise SystemExit(f'{mname} {cell.name}: hard outline colour left beside the wall')
 
 
 # --- mines ---

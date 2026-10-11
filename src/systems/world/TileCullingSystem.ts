@@ -100,6 +100,10 @@ const LAYER_CONTAINERS: Record<MapLayerName, LayerSlot> = {
 	[MapLayerName.STRUCTURES]: LayerSlot.WALL,
 	// After `structures` in the chunk's layer order, so it draws over the wall in the same container.
 	[MapLayerName.WALL_DECOR]: LayerSlot.WALL,
+	// On the floor in front of a wall, under furniture and entities.
+	[MapLayerName.WALL_SPILL]: LayerSlot.DECOR,
+	[MapLayerName.WALL_SPILL_W]: LayerSlot.DECOR,
+	[MapLayerName.WALL_SPILL_E]: LayerSlot.DECOR,
 };
 
 interface VisibleRect {

@@ -11,6 +11,7 @@ src/systems/world/TilesetSystem.ts), as tools/object-tile-generator writes it. A
   space, so the copies are the same world rectangle), and the box's y > 0 makes the cell sort at the
   footprint's south edge, so an entity standing behind the building is drawn behind its roof.
 * Cells with no building pixels (an L's notch, only shadow) have no collider: walkable ground.
+* A shaped footprint (`cut_colliders`) has strips: a half-filled cell lists its boxes (`cell_solid_cut`).
 * WALKABLE cells (a model's `walkable` tile rects: a ruin's open floor slab) have no collider either, so
   they are not depth sorted and draw under entities; the footprint's solid part is cut into rects round them.
 
@@ -31,6 +32,7 @@ import numpy as np
 import yaml
 from PIL import Image
 
+from .footprint import strips
 from .model import ROOT, TILE, build, load_model, load_palette
 from .render import render
 
@@ -73,6 +75,8 @@ def _door_frames(model, height, condition, b, img, pal, shadows):
     # round the doorway matches the sheet exactly
     m = copy.deepcopy(model)
     m["door"] = {**m["door"], "state": "open", "force": True}
+    if "_pristine" in m:
+        m["_pristine"]["door"] = m["door"]
     bo = build(m, "S", height, condition)
     io, _ = render(bo["scene"], bo["decals"], *bo["size"], pal["materials"], pal, m["seed"], shadows=shadows)
     closed = img.crop(cell)
@@ -139,6 +143,28 @@ def cell_solid(colliders, img, cx, cy, walkable=()):
     return {"x": bx - x0, "y": by - y0, "width": bw, "height": bh}
 
 
+def cell_solid_cut(colliders, img, cx, cy):
+    """`cell_solid` for a shaped footprint (`cut_colliders`; strips from bldgen/footprint.py): True for a cell
+    the plan fills, a list of boxes (cell-local) for a half-filled cell, for roof over open ground the strips
+    under its columns (the lowest one's bottom is the depth line), None for open ground."""
+    x0, y0 = cx * TILE, cy * TILE
+    cover = np.zeros((TILE, TILE), bool)
+    for bx, by, bw, bh in colliders:
+        a, b = max(bx, x0), max(by, y0)
+        c, d = min(bx + bw, x0 + TILE), min(by + bh, y0 + TILE)
+        if c > a and d > b:
+            cover[b - y0:d - y0, a - x0:c - x0] = True
+    if cover.all():
+        return True
+    if cover.any():
+        return [{"x": c0, "y": r0, "width": c1 - c0, "height": r1 - r0} for c0, r0, c1, r1 in strips(cover)]
+    if not (np.asarray(img)[y0:y0 + TILE, x0:x0 + TILE, 3] == 255).any():
+        return None
+    below = [{"x": bx - x0, "y": by - y0, "width": bw, "height": bh} for bx, by, bw, bh in colliders
+             if bx < x0 + TILE and bx + bw > x0 and by >= y0 + TILE]
+    return below or "orphan"
+
+
 def build_sheet(sheet_path, workers=None, shadows=True):
     base = os.path.dirname(os.path.abspath(sheet_path))
     spec = yaml.safe_load(open(sheet_path))
@@ -166,12 +192,15 @@ def build_sheet(sheet_path, workers=None, shadows=True):
     color = spec.get("minimap_color", "#5a5650")
     for (name, model, facing, h, cond), (img, b, door), (c0, r0) in zip(jobs, res, places):
         warnings += b["warnings"]
+        if b.get("legacy_fallback"):
+            print(f"{spec['name']}: {name}: legacy geometry (the new look would change its size)")
         sheet.alpha_composite(img, (c0 * TILE, r0 * TILE))
         w, hh = sizes[names.index(name)]
         tiles = {}
         for cy in range(hh):
             for cx in range(w):
-                solid = cell_solid(b["colliders"], img, cx, cy, b.get("walkable", ()))
+                solid = (cell_solid_cut(b["colliders"], img, cx, cy) if b.get("cut")
+                         else cell_solid(b["colliders"], img, cx, cy, b.get("walkable", ())))
                 if solid == "orphan":
                     warnings.append(f"{name}: cell {cx},{cy} has art but no footprint below it")
                     solid = None
@@ -187,6 +216,8 @@ def build_sheet(sheet_path, workers=None, shadows=True):
                "footprint": [{"x": x, "y": y, "width": ww, "height": hh2} for x, y, ww, hh2 in b["colliders"]],
                "door": None, "tiles": tiles}
         if door:
+            if b.get("cut") and cell_solid_cut(b["colliders"], img, *door["cell"]) is not True:
+                warnings.append(f"{name}: the door cell is not wholly inside the shaped footprint")
             if door["spans_two"]:
                 warnings.append(f"{name}: the door straddles two cells; move its x")
             obj["door"] = {"cell": door["cell"], "frames": {s: f"{name}-door-{s}" for s in ("closed", "open", "highlight")}}

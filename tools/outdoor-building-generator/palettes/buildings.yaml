@@ -31,6 +31,7 @@ ramps:
   log_wood:        [[40, 31, 25], [60, 46, 36], [82, 64, 48], [104, 84, 64], [124, 104, 82]]      # dark weathered logs
 
   # --- trim, doors
+  cap_dark:        [[16, 16, 19], [27, 27, 31], [41, 41, 47], [62, 62, 70], [92, 92, 102]]       # roof cap ring: cool near-black, clearly darker than any wall (opt-in `roof.cap`)
   trim_concrete:   [[50, 50, 48], [72, 72, 69], [96, 95, 90], [122, 120, 112], [146, 144, 134]]   # parapet coping, sills
   trim_wood:       [[40, 35, 30], [58, 51, 43], [78, 69, 57], [100, 90, 74], [122, 111, 92]]      # dark-stained fascia boards
   door_wood:       [[36, 28, 24], [52, 40, 32], [70, 54, 42], [90, 71, 55], [110, 89, 70]]        # dark brown door
@@ -137,6 +138,20 @@ ramps:
   bc_band:         [[28, 36, 36], [40, 52, 52], [56, 70, 68], [74, 90, 86], [96, 110, 102]]         # broadcast station: dark verdigris-teal deco bands and spandrels
   bc_beacon:       [[110, 30, 26], [160, 46, 34], [204, 76, 52], [230, 120, 86], [244, 160, 120]]   # broadcast station: a lit red aviation beacon (static art)
   bc_mast_red:     [[54, 26, 24], [80, 36, 30], [106, 48, 38], [128, 62, 50], [146, 78, 64]]        # broadcast station: faded aviation-red mast bands
+  # round 2 item 8, varied brick: 9-tone ramps (index 4 = the plain brick's lit wall tone; the material has `offset: 2`, a lit south wall being tone 2),
+  # main = the brick ramp with half steps, off = an off-hue brick, mortar = light mortar, stone = quoin blocks
+  brickv_red: [[48, 32, 28], [60, 38, 32], [72, 44, 36], [84, 52, 41], [96, 60, 46], [107, 69, 53], [118, 78, 60], [127, 89, 70], [136, 100, 80]]
+  brickv_red_off: [[53, 30, 18], [69, 40, 23], [88, 50, 29], [107, 61, 36], [126, 72, 42], [141, 81, 47], [158, 90, 52], [174, 99, 58], [189, 108, 63]]
+  brickv_red_mortar: [[57, 48, 41], [75, 63, 54], [95, 80, 69], [116, 97, 83], [136, 114, 98], [152, 128, 110], [170, 142, 122], [188, 157, 135], [204, 171, 147]]
+  brickv_red_stone: [[63, 57, 50], [82, 75, 66], [105, 95, 84], [128, 116, 102], [150, 136, 120], [168, 152, 134], [188, 170, 150], [207, 188, 166], [225, 204, 180]]
+  brickv_buff: [[58, 50, 38], [71, 61, 46], [84, 72, 54], [97, 83, 62], [110, 95, 70], [121, 105, 79], [132, 116, 88], [141, 125, 96], [150, 134, 104]]
+  brickv_buff_off: [[55, 36, 27], [73, 47, 35], [92, 60, 45], [112, 73, 54], [132, 86, 64], [148, 96, 72], [165, 108, 80], [182, 119, 88], [198, 129, 96]]
+  brickv_buff_mortar: [[62, 56, 45], [81, 74, 59], [104, 94, 76], [126, 114, 92], [148, 134, 108], [166, 150, 121], [185, 168, 135], [204, 185, 149], [222, 201, 162]]
+  brickv_buff_stone: [[66, 64, 57], [87, 84, 75], [111, 106, 95], [134, 129, 116], [158, 152, 136], [177, 170, 152], [198, 190, 170], [218, 210, 188], [237, 228, 204]]
+  brickv_brown: [[42, 32, 28], [51, 39, 33], [60, 46, 38], [70, 54, 44], [80, 62, 50], [90, 71, 57], [100, 80, 64], [109, 89, 72], [118, 98, 80]]
+  brickv_brown_off: [[42, 24, 19], [55, 31, 25], [70, 39, 32], [85, 48, 39], [100, 56, 46], [112, 63, 52], [125, 70, 58], [138, 77, 63], [150, 84, 69]]
+  brickv_brown_mortar: [[51, 45, 38], [67, 58, 50], [85, 74, 63], [104, 90, 76], [122, 106, 90], [137, 119, 101], [152, 132, 112], [168, 146, 124], [183, 159, 135]]
+  brickv_brown_stone: [[56, 55, 53], [74, 73, 69], [94, 92, 88], [114, 112, 107], [134, 132, 126], [150, 148, 141], [168, 165, 158], [185, 182, 174], [201, 198, 189]]
 
 # Materials: a ramp plus how it is textured. `pattern` is a wall-face pattern in (u, w) = (px along
 # the face, px up from the ground); `top_pattern` the same on top faces in (x, y). Patterns live in
@@ -426,3 +441,28 @@ materials:
   bc_beacon:     {ramp: bc_beacon, shadow: 0, prop: true}                                  # a lit red aviation beacon on the spire
   bc_mast_red:   {ramp: bc_mast_red, bevel: 1, prop: true}                                 # the spire mast's faded red bands
   bc_mast_white: {ramp: equip_grey, offset: 1, bevel: 1, prop: true}                       # the spire mast's grimy white bands
+  # masonry depth (opt-in `indent`: real 1 px joint lines, shadow in the joint and a lit lip under it; `jitter` n: per-unit tone drift)
+  brick_indent:  {ramp: brick_red, indent: indent_brick, prop: true}                 # brick with indented mortar courses
+  brick_jitter:  {ramp: brick_red, indent: indent_brick, jitter: 1, prop: true}      # the same, each brick a tone off its neighbours
+  stone_course:  {ramp: limestone, indent: indent_course, prop: true}                # cut stone courses, rusticated base course
+  # roof cap (opt-in `roof.cap: overhang`): a near-black coping ring that overhangs the facade; `cap_shadow` drops the wall a tone under it
+  cap_dark:      {ramp: cap_dark, bevel: 1}
+  cap_shadow:    {ramp: trim_concrete, darken: 1}
+  # wall base (opt-in `base`): plinth / footing / curb / bevel / panels at the foot of the wall; the generator picks a pale base on a dark wall and a dark one on a light wall
+  base_pale:     {ramp: trim_concrete, offset: 1, bevel: 1, prop: true}      # pale poured plinth
+  base_stone:    {ramp: stone, bevel: 1, prop: true}                         # grey fieldstone-coloured plinth
+  base_dark:     {ramp: cinder_block, offset: -1, bevel: 1, prop: true}      # dark footing / plinth under a light wall
+  base_dark2:    {ramp: concrete, offset: -1, bevel: 1, prop: true}
+  base_curb:     {ramp: canopy_white, bevel: 1, prop: true}                  # a pale sidewalk-edge lip
+  base_panel:    {ramp: plank_wood, pattern: planks, offset: -1, prop: true} # weathered board skirt panels
+  ledge_shadow:  {ramp: trim_concrete, darken: 1}                            # the wall a tone darker under a storey ledge (opt-in `ledge`)
+
+
+  # round 2 item 8: individually varied bricks (`varied`: per-brick tone spread, off-hue bricks, light mortar, optional quoins).
+  # --brick-varied remaps the plain brick materials to these; a model opts in with `brick_varied: true|quoin`
+  brick_varied: {ramp: brickv_red, offset: 2, prop: true, varied: {spread: 3.2, off: 0.07, quoin: false, ramps: {off: brickv_red_off, mortar: brickv_red_mortar, quoin: brickv_red_stone}}}
+  brick_varied_quoin: {ramp: brickv_red, offset: 2, prop: true, varied: {spread: 3.2, off: 0.07, quoin: true, ramps: {off: brickv_red_off, mortar: brickv_red_mortar, quoin: brickv_red_stone}}}
+  brick_buff_varied: {ramp: brickv_buff, offset: 2, prop: true, varied: {spread: 3.2, off: 0.07, quoin: false, ramps: {off: brickv_buff_off, mortar: brickv_buff_mortar, quoin: brickv_buff_stone}}}
+  brick_buff_varied_quoin: {ramp: brickv_buff, offset: 2, prop: true, varied: {spread: 3.2, off: 0.07, quoin: true, ramps: {off: brickv_buff_off, mortar: brickv_buff_mortar, quoin: brickv_buff_stone}}}
+  brick_brown_varied: {ramp: brickv_brown, offset: 2, prop: true, varied: {spread: 3.2, off: 0.07, quoin: false, ramps: {off: brickv_brown_off, mortar: brickv_brown_mortar, quoin: brickv_brown_stone}}}
+  brick_brown_varied_quoin: {ramp: brickv_brown, offset: 2, prop: true, varied: {spread: 3.2, off: 0.07, quoin: true, ramps: {off: brickv_brown_off, mortar: brickv_brown_mortar, quoin: brickv_brown_stone}}}

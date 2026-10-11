@@ -16,6 +16,8 @@ door atlases (`sheet`, not shipped). Sheet packing / gids / shipping to `src/ass
 cd tools/outdoor-building-generator
 python3 -m bldgen mockups                         # the box family -> output/mockups/box/*.png
 python3 -m bldgen mockups models/shapes           # any family folder -> output/mockups/<folder>/
+python3 -m bldgen mockups-all --out DIR            # EVERY models/<family>/ folder's sheets -> DIR/<family>/ + DIR/failures.log
+python3 -m bldgen mockups-contact --before D --after D   # every model, flags off | on, contact sheets -> <after>/contact-*
 python3 -m bldgen overlays                        # every overlay on the test house -> output/mockups/overlays/
 python3 -m bldgen mockups --shadow-enabled false  # any command: no cast shadows (building or ground)
 python3 -m bldgen render models/box/small.building.yaml --condition burnt   # one condition variant
@@ -170,6 +172,87 @@ streaks running down; `darken: 1` keeps the wall and drops a tone (grime) instea
 
 Game note: the door in these sprites is art; the game's door is an interactable in the door cell,
 south walls only. Cutting that cell out (and the open/closed frames) comes with sheet packing.
+
+Flat-roof coping (opt-in, `roof.edge`, flat roofs only): `bevel` = a lit 1 px top lip over a dark under-lip
+(`edge_w` = lip px); `chamfer` = a 45 degree cut, `edge_w` px legs (default 2), foreshortened like any
+prism; `round` = three facets (lit, mid, shaded) of radius `edge_w` (default 2). Chamfer and round cut
+only the edge that faces the camera in that facing, so the sprite still fills its cells. Prototypes:
+`output/mockups/revamp/models/`.
+
+Flat-roof ring styles (opt-in, flat roofs only, round 2; one wins: lip, then wide chamfer, then cap, then `edge`; the sprite
+size and the `deck` / `rim` / `parapet` the roof features read stay consistent; prototypes `output/mockups/revamp/round2/models/`):
+
+- `lip: inset` (+ `lip_w` ring px, default 3; `lip_h` px from the ring top down to the deck, default 2): a chunky raised ring
+  grown inward from the edge, the deck recessed. Its top is a tone lighter; the far side's inner wall (the face the camera sees)
+  a tone darker, so the height reads. `lip_h` over `fascia` lowers the deck below the wall top (a door recess or hole cannot cut it).
+  Flags `--roof-lip inset-wide` (3 / 2) and `inset-tall` (2 / 4).
+- `edge: chamfer` + `edge_blend: true` (+ `edge_w` 4..6, `edge_rise` default half of `edge_w`, at most `fascia`): the ring is `edge_w`
+  px wide and its top falls from the roof height at the inside to `edge_rise` px lower at the outer edge, on the camera side and the
+  two sides (the far side stays square, so the sprite height is unchanged; the top corners are cut). The outer half of the facet is the
+  wall material, the inner half the roof material, mitred at the corners. It covers the top `edge_rise` px of the facade. Flag `--roof-chamfer N`.
+- `cap: overhang` (+ `cap_w` default 1: overhang is `cap_w + 1` px on the camera side, 1 px on the sides where the sprite clip
+  swallows it; `cap_h` default 2; `cap_mat` default `cap_dark`): a dark coping ring over the parapet that overhangs the facade. The
+  cap throws no cast shadow (that would drop a detached band down the wall); a 2 px shade band sits under it instead (`cap_shadow`).
+  It hides the top of the facade (a sign in the top 4 px). Flag `--roof-cap dark`.
+
+Vertical corners (opt-in, flat-roofed blocks; keys on a block or the model): `corner: chamfer|round|notch`,
+`corner_r` px (chamfer: leg along each wall; round: radius, 3 tangent facets; notch: square side, default 16 =
+one cell; others default 8), `corner_which: [sw, se, nw, ne]` (default all, model-local). Vertical prisms, so
+they foreshorten like any wall; the cut goes through wall, deck and parapet and the parapet is rebuilt along
+it (plain trim, no `roof.edge` coping there). A corner touching another block is an error; keep doors and
+windows off the cut. Pitched blocks keep `roof.chamfer` (same planes, `bldgen/corners.py`). Prototypes
+`corner-a|b|c` in `output/mockups/revamp/models/`.
+
+Shaped footprints (opt-in, `cut_colliders: true` on the model; `bldgen/footprint.py`): the colliders follow the plan
+instead of one rect per block. The plan is each block's rect minus its `corner` cuts (chamfer / round / notch, so
+chamfered front corners are `corner: chamfer, corner_which: [sw, se]` plus the key), plus any prism part with
+`collide: true` (a rounded end, an angled half-hex bay: stand the prism on a `kind: footprint` block, whose own rect
+then adds nothing). L / T / setback wings are plain blocks (`h: "h-1"` steps one down). It is sampled on a `cut_step`
+px grid (default 4, divides 16) and cut into vertical strips (`colliders_px`, the sheet's `footprint`). In a sheet a cell
+the plan fills is `solid: true`, a half-filled cell lists its strips as `solid: [boxes]`, and roof cells over open
+ground carry every strip under their columns. Strips are vertical so depth sorting stays right: a notch open to the
+south leaves strips touching the cell top (never sorted, so an entity in the notch stands in front), one open to the
+north leaves strips on the cell floor (sorted at the cell bottom, so an entity there stands behind). The collider is a
+staircase (up to `cut_step` px inside or outside the art). Keep the door cell whole (the sheet warns), and the plan
+must still span its bounds (the build warns). Not with `walkable`. Map placement: `placeSheetBuilding` takes the
+footprint bbox of the strips, which is the block bounds, so nothing changes for it; the cut cells keep their tiles
+(ground shows through, no collider), so props and spacing treat the corner as built-up. Prototypes `footprint-a|b|c`
+(chamfered front corners, T with a stepped wing and notched back, diner with rounded end and angled bay) in
+`output/mockups/revamp/models/`.
+
+Wall relief (opt-in, `bldgen/walls.py`; built on the wall that faces the camera, so every facing has it; not on quonset blocks or
+blocks with `corner` cuts; flags `--ledges`, `--base seeded`; prototypes `output/mockups/revamp/round2/models/`):
+
+- `ledge: {w: 1-3, mat, storeys}` a real cornice box at each storey line `k * 16` of a multi-storey block (h1 has none): `w` px out of
+  the wall, lit top face (material `bevel`), 1-2 px front face, the wall a tone darker under it (`ledge_shadow` decal; the solid throws no
+  cast shadow, a 3 px cornice's would run 10 px down the wall). `mat` defaults to the block's `trim`; `storeys` is `true` or a list of k.
+  It sits in the free band between window rows (rows `k*16-3 .. k*16+1`, shifted up to 3 px to clear a sign or door) and stops short of
+  doors, windows, signs and holes (and where another block stands against the wall). It replaces the decal `storey_band` on that storey.
+  Side walls are edge-on in a facing, so the ends run flush with the sprite edge (no clip warning). Doors taller than 12 px leave a gap.
+- `base: {kinds: [plinth, footing, curb, bevel, panels], seed}` the foot of the wall is cut into seeded 6-16 px segments (same in every
+  facing), each plain, one of the enabled kinds, or stepped up: `plinth` (3-5 px), `footing` (2-3), `curb` (a pale lip), `bevel` (a splayed
+  plinth) stand 1 px proud with a lit top row; `panels` are 5-9 px skirt panels, proud or flush with the wall bottom raised 1-2 px. A
+  stepped-up segment (`footing`, `curb` or `panels` enabled) has the wall cut away below 1-2 px (the ground shows), so the silhouette
+  steps instead of one dead-straight line. Height is capped under window sills, signs and parts near the ground, and the door's whole
+  cell, a bay door and anything not open air stay clear. Footprint rows, colliders and sprite size do not change (nothing goes more than
+  1 px out). Materials `base_*` pick pale on dark walls and dark on light ones (override with `mats: {plinth, footing, curb, panels}`).
+
+Masonry depth (opt-in material keys): `indent: indent_brick|indent_course` replaces `pattern` on walls with real
+1 px joint lines (shadow in the joint, a lit lip on the row under it); `jitter: n` drifts each unit up to n tones.
+`indent_course` is cut stone in 4 / 8 / 4 px courses with a rusticated bottom 8 px (bossed 8 x 8 blocks, deep
+joints). Materials `brick_indent`, `brick_jitter`, `stone_course` (`prop: true`); prototypes `masonry-a|b|c`
+in `output/mockups/revamp/models/`.
+
+Varied brick (opt-in, round 2; `bldgen/textures.py` `brick_varied`, `render._varied`): individually toned bricks in the same
+8 x 4 running bond. Each brick draws its tone from a triangular spread on a 9-tone ramp (half-tone steps, up to +-3, so most
+bricks sit within a step of the plain one), now and then (`off`) a brick takes an off-hue ramp, and the mortar is a light ramp.
+With `quoin: true` the wall's two end columns are light stone blocks, 8 px high, alternately 8 and 4 px wide, a joint row
+under each and a lit top row (cel-shaded, no outline; the ends are the wall solid's x extent, so a wall under a gable or
+cut by other blocks may show a partial quoin, a door recess never does). Materials `brick_varied`, `brick_buff_varied`,
+`brick_brown_varied` and `*_quoin` (`prop: true`, ramps `brickv_*`; key `varied: {spread, off, quoin, ramps: {off, mortar, quoin}}`,
+`offset: 2` because a lit south wall is tone 2). Use on a model with `brick_varied: true|quoin` (swaps the wall material of the
+model and its blocks), or for a whole run with `--brick-varied` (+ `--brick-quoin`, `--brick-strength`). A paint decal laid
+over a varied wall (blood smear) loses the mortar pattern. Mockups: `output/mockups/revamp/round2/make_8.py`.
 
 ## Roofs (`bldgen/roofs.py`)
 
@@ -461,6 +544,62 @@ Shipping: `--ship` writes `16x16-<sheet>.png` + `<sheet>.json` into
 `src/assets/sprites/tiles/objects/static/` and the door atlas into `.../interactable/`. Don't ship a
 sheet until the map generator places it: `src/__tests__/assetUsage.test.ts` fails the build on an
 asset nothing references.
+
+## Preview flags (`bldgen/flags.py`)
+
+Global flags for the round-2 revamp, accepted before or after any subcommand (`render`,
+`sheet`, `mockups`). **The round-2 look is the default** (roof lip inset-wide, ledges, seeded base,
+round-px, varied brick at normal strength without quoins, half corner cuts where a model has a
+`corner_r`; chamfer and cap off, the lip wins over them). `--legacy` turns every round-2 behaviour
+off and reproduces the old pixels exactly; A variant whose sprite size, footprint or wall rects would change under the new look (roof equipment re-placed by the wider lip) is built with the old geometry (`model.build` falls back to the pristine model; the sheet run prints `legacy geometry` for it), so gids never move. `--legacy` renders of all sheets are the regression
+baseline (compare byte for byte against a previous `--legacy` run). Flags with a value take `off`
+(`--roof-lip off`, `--base off`, `--roof-chamfer off`); boolean flags take `on|off` (`--round-px off`,
+`--ledges off`). A model with `legacy: true` skips the model-level flags (not the palette ones). A set flag FORCES its model / material keys, overriding
+per-model values, so a whole family can be previewed without editing models. The flags live in
+`flags.FLAGS` (set once in `cli.main`, inherited by forked workers) and are applied at the end of
+`load_model` / `load_palette`. Keys a feature has not implemented are ignored.
+
+| flag | forces |
+|---|---|
+| `--roof-lip inset-wide\|inset-tall` | `roof.lip: inset`, `lip_w`, `lip_h` |
+| `--roof-chamfer 4..6` | `roof.edge: chamfer`, `edge_w`, `edge_blend` |
+| `--ledges` | `ledge` |
+| `--roof-cap dark` | `roof.cap`, `cap_w`, `cap_mat` |
+| `--corner-half` | `corner_r: 6`, `cut_step: 2` (models that have a `corner_r`) |
+| `--base seeded` | `base` |
+| `--round-px` | render-stage pass (also read directly from `flags.FLAGS`): clears the outermost pixel of every convex 90-degree corner of the sprite silhouette whose two arms run straight >= 3 px, before the outline is drawn so the outline follows the bevel; door pixels and diagonal (chamfered) corners are left alone; footprints and colliders unchanged |
+| `--brick-varied` | palette: every `pattern: brick` material on a brick ramp (brick, brick_buff, brick_brown) becomes its varied twin (see Varied brick) |
+| `--brick-quoin` | with `--brick-varied`: stone quoins on the wall corners |
+| `--brick-strength soft\|normal\|bold` | with `--brick-varied`: tone spread and off-hue rate (2.4 / 0.04, 3.2 / 0.07, 4.2 / 0.12) |
+| `--legacy` | everything above off |
+| `--round2` | the full preset: the defaults plus `--roof-chamfer 5` and `--roof-cap dark` |
+
+`--roof-lip` and `--roof-cap` are exclusive: with both on, the lip wins on flat roofs and the cap
+keys are not set.
+
+## All-buildings preview (`mockups-all`, `mockups-contact`)
+
+`mockups-all [--out DIR] [--jobs N] [flags]` walks every `models/<family>/` folder (all dirs, demo
+dirs included) and writes the per-family `mockups` sheets (overview, facings, heights, materials,
+grid, conditions, street) into `DIR/<family>/` (default `output/mockups/all`). `mockups` itself is
+unchanged (byte-identical output). Families run in parallel (fork Pool, `--jobs`, default 8; flags
+are inherited), results are collected in family order. A model that fails to load or render is
+skipped, a failing sheet step is skipped; nothing aborts the run. Everything is logged to
+`DIR/failures.log` (tab separated: `family model kind text`; `kind` is `ERROR` or `WARNING`,
+warnings de-duplicated per model, `[sheet <step>]` marks a failed sheet). The end of the run prints
+models, families, failures, warnings and the wall time. A full run takes about 5 minutes (288 s flags off, 321 s `--round2`; 246 models, 16 cores)
+at `--jobs 8`; `mockups-contact` about 2.5 minutes.
+
+```
+python3 -m bldgen mockups-all --legacy --out output/mockups/baseline     # old look
+python3 -m bldgen mockups-all --out output/mockups/round2                # new defaults
+python3 -m bldgen mockups-contact --before output/mockups/baseline --after output/mockups/round2
+```
+
+`mockups-contact` renders every model directly (south facing, default height, intact, on grass, no
+players), legacy | flags on (the given flags, defaults when none), captioned `family-model`, as
+`<after>/contact-<first>..<last>-{1x,3x}.png`. The families are grouped alphabetically so no image
+exceeds ~4200 px on a side (4 groups). `--before` is only the label of the baseline; it is not read.
 
 ## Outputs (`output/`, git-ignored)
 

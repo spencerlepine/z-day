@@ -324,6 +324,87 @@ Biome areas concept art..
 - **Needs design doc:** no
 - **Open questions:** Style vs colors: decide when picked up.
 
+### Place existing props around outdoor building fronts [STATUS: TODO]
+- **Description:** Most buildings stand bare; the haunted church works because of its baked hedge and fence. Dress building fronts with props that already exist in `tools/object-tile-generator/models/`, no new art. Per family: diners (diner-sign-faded/broken, dumpster-green, trash-can-knocked-over, newspaper-box-red, bench-horizontal), lab (chain-link-fence with gate gap, keycard-reader-post-locked, jersey-barrier-cracked, boom-gate-lowered, generator-running), police (police-cruiser, jersey-barrier, road-barricade-toppled, flagpole-tattered, concrete-bollard), shops/city (shopping-cart-tipped, cart-corral, newspaper-box, bench, concrete-planter-smashed, payphone-pole, parking-meter), clinics (ambulance, wheelchair-tipped, gurney-overturned, biohazard-bin, bus-stop-shelter), firestations (fire-truck-wrecked, fire-hydrant, hose-rack, flagpole-tattered-half-mast), gas/autoshops (gas-pump-island-smashed, gas-price-sign-broken, ice-machine, jerry-can-rack, car-on-blocks, tire-pile, oil-drum-cluster), warehouses/motorpools (pallet stacks, crate-stack-wooden, forklift-husk, container stacks, tractor-wreck, engine-hoist), bunkers (sandbag-wall set, concertina-wire, searchlight-tripod, warning-sign-restricted, ammo/supply crates), trailers/homes/cabins (propane-tank, clothesline, mailbox, burn-barrel, picket-fence-broken, firewood-stack, chopping-block-axe), churches/mausoleums (iron-fence set, gravestones, hedge, statues, lamp-post-small-rusted), barns/silos/sheds (farm-fence, hay-bale-stack, water-trough, scarecrow, tall-grass-dry), port/boathouses (mooring-bollard, hawser-coil, life-ring-post, rowboats, dock-planks), motels (motel-sign, ice-machine, vending-machine, suitcase), mines/train-station/airport (existing mine-yard, platform and apron prop sets). Open question per family is whether to bake them into the building model (like the haunted church) or place them through the map generator's `buildings:` prop families.
+- **Effort:** L
+- **Parallelizable:** yes
+- **Model:** smart
+- **Type:** map generator config / tile placement
+- **Needs design doc:** yes
+- **Open questions:** Bake into building models vs. map-generator prop families? Which families get a front set first (suggest the Phase 1 pilots: shops, warehouses, concrete)?
+
+### Storefront and facility signposts (new props) [STATUS: TODO]
+- **Description:** New sign objects for building fronts, in `tools/object-tile-generator`: A-frame / sandwich board (diners, shops, kiosks, city), hand-painted GUNS & AMMO board (gunshops), red-cross sign on post (clinics), hazmat warning sign on post (lab, pumphouses/vents; check `warning-sign-restricted` first and reuse if it fits), station-number sign post (firestations), precinct sign post with blue lamp (police), hanging garage sign board (autoshops; check `roadside-signs` coverage first), churchyard signboard with service times (churches), motel room-number plaques, awning/shop-sign post per trade, flyer-covered pillar (kiosks), umbrella/awning pole for market stalls (kiosks). Each in a worn/faded variant.
+- **Effort:** M
+- **Parallelizable:** yes
+- **Model:** smart
+- **Type:** art/sprite pipeline
+- **Needs design doc:** no
+- **Open questions:** Which of these already exist in `roadside-signs` / `signs` / `street-props` (the audit only checked names)?
+
+### Heavy vehicle husks (new props) [STATUS: TODO]
+- **Description:** New vehicle objects in `tools/object-tile-generator` for industrial and military front yards: tow-truck wreck (hook and boom; horizontal and vertical, for autoshops), olive 2.5-ton military truck husk (motorpools), box/semi trailer parked at a dock door (warehouses). Reuse the existing `vehicles/` and `city-vehicles/` conventions (burnt/wrecked variants).
+- **Effort:** M
+- **Parallelizable:** yes
+- **Model:** smart
+- **Type:** art/sprite pipeline
+- **Needs design doc:** no
+- **Open questions:** Horizontal and vertical orientation for each, or horizontal only to start?
+
+### Bay, dock and entrance fixtures (new props) [STATUS: TODO]
+- **Description:** New fixtures at building entrances: loading-dock bumper row with yellow bollards (warehouses), concrete blast-door apron slab / ramp (blast-bunkers, bunkers), stubby concrete bollard pair (box, concrete), ambulance bay canopy (clinics), decon tent / airlock canopy (lab; `decon-shower` already exists in `vestibule-props`, check it first), curbside drop-off canopy sign (airport), picnic table for pavilion canopies, squeegee bucket stand (gas canopies). Check `concrete-bollard` and the `canopies` models first.
+- **Effort:** M
+- **Parallelizable:** yes
+- **Model:** smart
+- **Type:** art/sprite pipeline
+- **Needs design doc:** no
+- **Open questions:** Which are canopies (building models) and which are objects?
+
+### Ground stain and wear decals for building fronts (new) [STATUS: TODO]
+- **Description:** New ground decals in front of buildings: skid-mark apron (autoshops, motorpools, gas canopies; `oil-stain-variation-*` already exists in `decals/`, reuse it), sludge-puddle runoff (pumphouses; `puddles/` may already cover it), worn dirt path to the door (outhouses, trailers, homes), overgrown / dead lawn patch (homes), yellow platform-edge line (train-station), ground-radial copper mesh (radio and broadcast compounds). Draw as 3/4-view foreshortened ground decals. Check `tools/ground-decal*` and the decal sheets in "Section: ground decal sheets" first, to reuse what exists.
+- **Effort:** M
+- **Parallelizable:** yes
+- **Model:** smart
+- **Type:** art/sprite pipeline
+- **Needs design doc:** no
+- **Open questions:** Do any of these belong in the existing ground decal sheets rather than as objects?
+
+### Barriers and war-damage extras (new props) [STATUS: TODO]
+- **Description:** New defensive and ruin pieces: czech-hedgehog tank trap for bunkers (`czech-hedgehog` already exists in `airfield-props`: reuse it, only a cluster variant would be new), low sandbag revetment curve at an arch door (quonsets; first check whether the existing `sandbag-wall-*` set covers curves, which would make this a placement task for police, gunshops and guardshacks), sagging camo net draped over a building end (quonsets), floodlight on pole (guardshacks), scorched tree stump (ruins), rebar wall stub sticking from rubble (ruins).
+- **Effort:** M
+- **Parallelizable:** yes
+- **Model:** smart
+- **Type:** art/sprite pipeline
+- **Needs design doc:** no
+- **Open questions:** Reuse existing `sandbag-wall-*` and `rubble-pile-*` before drawing anything here.
+
+### Yard and porch furniture (new props) [STATUS: TODO]
+- **Description:** New residential and small-farm yard objects: front-stoop slab and wooden porch steps (homes, trailers), broken porch swing (homes), folding / plastic lawn chair pair (trailers, motels), plastic kiddie pool (trailers), tipped outdoor patio table and chairs (diners), rain barrel (greenhouses), split-log woodpile against a wall (sheds), tipped wheelbarrow (sheds, barns; `wheelbarrow` exists in the botanical set, so reuse it first), toilet-paper roll nailed on a post and lime bucket (outhouses), grease / cooking-oil drum (diners).
+- **Effort:** M
+- **Parallelizable:** yes
+- **Model:** smart
+- **Type:** art/sprite pipeline
+- **Needs design doc:** no
+- **Open questions:** Which porch pieces are baked `kind: porch` blocks in the building model instead of objects?
+
+### Farm, shanty and waterfront props (new) [STATUS: TODO]
+- **Description:** New objects for rural and waterfront buildings: blue tarp lean-to wing on poles (shanties; `tarp-lean-to` already exists in `woods-props`, reuse it, only a blue variant would be new), pallets nailed upright as a yard fence (shanties), rotted grain-spill heap at the silo chute (silos), grain auger leaning into a silo (silos), slumped feed-sack pile (silos), overturned boat hull on trestles (boathouses).
+- **Effort:** M
+- **Parallelizable:** yes
+- **Model:** smart
+- **Type:** art/sprite pipeline
+- **Needs design doc:** no
+- **Open questions:** None.
+
+### Wall-mounted building fixtures (new) [STATUS: TODO]
+- **Description:** New fixtures that sit on a building's wall rather than on the ground: exterior service ladder with cage (roof-accessories), downspout run at the wall edge, wall-mounted conduit runs (box, concrete), tall rusted exhaust vent stack (vents), boarded-window plywood decals (city, shops), barred-window shutter / roll-down grate decals (gunshops), coiled hose on the pavement (firestations; `hose-reel` already exists in `greenhouse-props` and `botanical-props`, check it first), stone lantern / cemetery torch post (mausoleums). Wall-mounted ones may be better as building-generator `parts` or `wall_decal` features than as objects.
+- **Effort:** M
+- **Parallelizable:** yes
+- **Model:** smart
+- **Type:** art/sprite pipeline
+- **Needs design doc:** no
+- **Open questions:** Which of these are generator `parts` (building model) and which are object tiles?
+
 ### Section: outdoor walls
 
 ### Redraw hedge outdoor wall [STATUS: TODO]
@@ -380,33 +461,6 @@ Biome areas concept art..
 - **Type:** ground tile
 - **Needs design doc:** no
 - **Open questions:** Number of depth steps; whether animated water frames need a variant per shade.
-
-### Add softer-cornered building model variations [STATUS: TODO]
-- **Description:** Buildings always have hard-edged box corners. More CHAMFER/BEVEL on vertical edge corners, and top horizontal edge corners. Add more variation to the building models the generator outputs: footprint variety (chamfered/rounded corners, L/T shapes, stepped or angled walls) combined with softened corner rendering (bevel/rounded edges). Keep the existing hard-edge models and add the new ones alongside (sheets are append-only). Pilot on a few types (warehouses, shops, concrete blocks), then expand. Footprint changes affect lot placement, doors and sheets, and building art ships without waiting for mockup approval.
-- **Effort:** L
-- **Parallelizable:** no (outdoor-building-generator tool, building sheets, map-gen footprints)
-- **Model:** smart
-- **Type:** outdoor building change
-- **Needs design doc:** yes
-- **Open questions:** Which tool features are needed (non-rectangular footprints vs rounded corner shaders); which families after the pilot.
-
-### Add rounder indoor walls (sewer) [STATUS: TODO]
-- **Description:** Indoor walls are hard-cornered. Make them rounder, starting with the sewer, through the indoor wall/room generation. Needs a design doc covering how rounded corners fit the wall sheets and the interior generator.
-- **Effort:** L
-- **Parallelizable:** no (interior wall generator, interior map generation)
-- **Model:** smart
-- **Type:** indoor room change
-- **Needs design doc:** yes
-- **Open questions:** none
-
-### Add bumpy cave walls to the indoor room generator [STATUS: TODO]
-- **Description:** The indoor room generator should produce bumpy, irregular walls for caves (like cliff rocky walls) instead of straight lines. Needs a design doc.
-- **Effort:** L
-- **Parallelizable:** no (interior generator, wall sheets)
-- **Model:** smart
-- **Type:** indoor room change
-- **Needs design doc:** yes
-- **Open questions:** none
 
 ### Add per-style window variants and door states for interior walls [STATUS: TODO]
 - **Description:** Remaining work from the shared interior/environment wall sets in tools/interior-wall-generator: more per-style window variants and door states (open/closed/locked/blast/roll-up). Coordinate with the "Replace boilerplate gray door wall decor" task so door looks and states are done together, not twice.

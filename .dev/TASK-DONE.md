@@ -722,3 +722,75 @@
 - **Tests:** `src/__tests__/bear.test.ts`; `lootTables.test.ts` updated for `rareDrops` and wildlife.
 - **Placeholders (TODO-HUMAN):** tuning (250/375 hp, 30/45 attack), spawn chance, claw chance, brute-reused sounds.
 - **Commit (pending, by hand):** `v0.6.1: bear hostile mob`
+
+## From TODO-FEATURES.md / TODO-ART.md (indoor wall shapes)
+
+### Add rounder indoor walls (sewer) [STATUS: DONE]
+- **Description:** Indoor walls are hard-cornered. Make them rounder, starting with the sewer, through the indoor wall/room generation. Needs a design doc covering how rounded corners fit the wall sheets and the interior generator.
+- **Effort:** L
+- **Parallelizable:** no (interior wall generator, interior map generation)
+- **Model:** smart
+- **Type:** indoor room change
+- **Needs design doc:** yes
+- **Open questions:** none
+- **Result:** Wall shapes from `tools/interior-wall-generator/shapes/` (`generate-wall-shapes.py`): 47 shaped sheets `indoor-rooms-<material>--<shape>` (gids 7,000,001+, extras +4,000,000) for brick/stone, concrete and rock materials; rolled per room by `lib/wall-shapes.mjs` (`CONFIG.interiorMaterials.shapes`), non-solid spill tiles on new `wall-spill*` layers. Decals only on `flat-90` and `rough-damaged`. Nibble (8px corner steps) and bevel (45-degree chamfer plus lit/shaded rim) looks, baked per room by `tools/interior-wall-smoothing/bake-nibble.py` (sheets `indoor-nibble-<map>` / `indoor-bevel-<map>`, gid 20,000,001+, patches applied by `lib/nibble-walls.mjs`, `CONFIG.interiorMaterials.nibble`). The template's hard 1px outline was removed from all generated walls, doors and ledges first (`paint.outline_colour`). Sewer materials (`sewer-brick`, `sewer-brick-arch`) have rounded-top, bevel-chamfer and rough-damaged; a room only wears a look if it rolls it.
+- **Commit (pending, by hand):** `wall shapes, nibble + bevel walls`
+
+### Add bumpy indoor walls (cliff-bottom style) [STATUS: DONE]
+- **Description:** Need to make bumpy indoor walls like cliff bottom pieces (some areas are sublte bumpy, mines are larger bumps like cliffs)
+  - Added: Bump size varies by room theme (subtle for most, large for mines). Overlaps "Add bumpy cave walls to the indoor room generator", which covers caves only; this entry is the general indoor wall version.
+- **Effort:** L
+- **Parallelizable:** no (interior generator, wall sheets)
+- **Model:** smart
+- **Type:** indoor room change
+- **Needs design doc:** yes
+- **Open questions:** Merge with the bumpy cave walls entry or keep separate; which themes get subtle vs large bumps.
+- **Result:** `bumpy-varying` (rounded lobes, wobbling side walls) and `rocky-low-poly` (faceted walls, cliff-foot stones) for the rock/cave materials. Wall shapes from `tools/interior-wall-generator/shapes/` (`generate-wall-shapes.py`): 47 shaped sheets `indoor-rooms-<material>--<shape>` (gids 7,000,001+, extras +4,000,000) for brick/stone, concrete and rock materials; rolled per room by `lib/wall-shapes.mjs` (`CONFIG.interiorMaterials.shapes`), non-solid spill tiles on new `wall-spill*` layers. Decals only on `flat-90` and `rough-damaged`.
+- **Commit (pending, by hand):** `wall shapes, nibble + bevel walls`
+
+### Add bumpy cave walls to the indoor room generator [STATUS: DONE]
+- **Description:** The indoor room generator should produce bumpy, irregular walls for caves (like cliff rocky walls) instead of straight lines. Needs a design doc.
+- **Effort:** L
+- **Parallelizable:** no (interior generator, wall sheets)
+- **Model:** smart
+- **Type:** indoor room change
+- **Needs design doc:** yes
+- **Open questions:** none
+- **Result:** Same work as "Add bumpy indoor walls (cliff-bottom style)": Wall shapes from `tools/interior-wall-generator/shapes/` (`generate-wall-shapes.py`): 47 shaped sheets `indoor-rooms-<material>--<shape>` (gids 7,000,001+, extras +4,000,000) for brick/stone, concrete and rock materials; rolled per room by `lib/wall-shapes.mjs` (`CONFIG.interiorMaterials.shapes`), non-solid spill tiles on new `wall-spill*` layers. Decals only on `flat-90` and `rough-damaged`.
+- **Commit (pending, by hand):** `wall shapes, nibble + bevel walls`
+
+### Add diagonal rounded indoor wall corners with rotation [STATUS: DONE]
+- **Description:** Indoor walls need a diagonal rounded corner w/ rotation system, to be smoother that hard edges
+  - Added: Overlaps "Add rounder indoor walls (sewer)", which starts with the sewer; this entry is the diagonal corner piece plus rotation system.
+- **Effort:** L
+- **Parallelizable:** no (interior wall generator, wall sheets)
+- **Model:** smart
+- **Type:** indoor room change
+- **Needs design doc:** yes
+- **Open questions:** Merge with the rounder indoor walls (sewer) entry or keep separate; number of rotations/orientations.
+- **Result:** Delivered as 8px nibble steps and 45-degree bevel/chamfer corners on mass-wall rooms. Nibble (8px corner steps) and bevel (45-degree chamfer plus lit/shaded rim) looks, baked per room by `tools/interior-wall-smoothing/bake-nibble.py` (sheets `indoor-nibble-<map>` / `indoor-bevel-<map>`, gid 20,000,001+, patches applied by `lib/nibble-walls.mjs`, `CONFIG.interiorMaterials.nibble`). The template's hard 1px outline was removed from all generated walls, doors and ledges first (`paint.outline_colour`). Not built: literal rotated corner pieces; diagonals are chamfered steps.
+- **Commit (pending, by hand):** `wall shapes, nibble + bevel walls`
+
+## From TODO-FEATURES.md / TODO-ART.md (outdoor building revamp)
+
+### Add rounder building edges [STATUS: DONE]
+- **Description:** Outdoor buildings look too alike: same box silhouettes, hard 90 degree edges, templates reused across unrelated types. Make them more varied and less boxy through opt-in additions to the outdoor building generator (see `.dev/features/BUILDINGS-REVAMP.md`).
+- **Effort:** L
+- **Parallelizable:** no (outdoor-building-generator tool, building sheets)
+- **Model:** smart
+- **Type:** outdoor building change
+- **Needs design doc:** yes
+- **Open questions:** none
+- **Result:** Opt-in generator features in `tools/outdoor-building-generator` (documented in its README): flat-roof edge styles (`roof.edge` bevel/chamfer/round, inward `roof.lip`, dark overhanging `roof.cap`), vertical corners (`corner` chamfer/round/notch), shaped footprints with strip colliders (`cut_colliders`), masonry depth and varied bricks (`indent`, `jitter`, `brick_varied`, optional quoins), storey ledges and a seeded base (plinth/footing/curb/bevel/panels), and clearing of the four outermost silhouette pixels. The round-2 look is the default (`--legacy` restores the old pixels); the round chamfer end (`footprint-c`) was rejected and is used by no model. Shipped in place (same gids) to 53 building sheets in `src/assets/sprites/tiles/objects/static/`; 10 variants keep the old roof because the lip would change their sprite size. Previews: `tools/outdoor-building-generator/output/mockups/` (`revamp/`, `round2/`, `baseline/`). Prop ideas for building fronts went to TODO-ART.md. Build and map checks were run by hand.
+- **Commit (pending, by hand):** `buildings revamp: round-2 edges, ledges, base, brick variation`
+
+### Add softer-cornered building model variations [STATUS: DONE]
+- **Description:** Buildings always have hard-edged box corners. More chamfer/bevel on vertical edge corners and top horizontal edge corners, plus footprint variety (chamfered/rounded corners, L/T shapes, stepped or angled walls) in the outdoor building generator.
+- **Effort:** L
+- **Parallelizable:** no (outdoor-building-generator tool, building sheets, map-gen footprints)
+- **Model:** smart
+- **Type:** outdoor building change
+- **Needs design doc:** yes
+- **Open questions:** none
+- **Result:** Delivered as generator features, not as extra models: see "Add rounder building edges". Corner and edge softening plus chamfered footprints with real colliders exist as opt-in keys (`corner`, `roof.edge`, `cut_colliders`); the round-2 look is applied to all shipped building sheets in place. No shipped model uses `corner:` or `cut_colliders` yet; add them per model if wanted.
+- **Commit (pending, by hand):** `buildings revamp: round-2 edges, ledges, base, brick variation`

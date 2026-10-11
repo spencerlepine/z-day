@@ -4,7 +4,7 @@
   "image": "/sprites/tiles/objects/interactable/16x16-doors.png",
   "size": {
     "w": 512,
-    "h": 96
+    "h": 160
   },
   "frames": {
     "doors-type-door-closed": {
@@ -409,633 +409,1479 @@
       "w": 16,
       "h": 16
     },
-    "doors-indoor-concrete-scorched-closed": {
+    "doors-indoor-concrete--rough-damaged-closed": {
       "x": 48,
+      "y": 32,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-concrete--rough-damaged-open": {
+      "x": 64,
+      "y": 32,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-concrete--rough-damaged-highlight": {
+      "x": 80,
+      "y": 32,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-concrete--rounded-top-closed": {
+      "x": 96,
+      "y": 32,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-concrete--rounded-top-open": {
+      "x": 112,
+      "y": 32,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-concrete--rounded-top-highlight": {
+      "x": 128,
+      "y": 32,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-concrete-scorched-closed": {
+      "x": 144,
       "y": 32,
       "w": 16,
       "h": 16
     },
     "doors-indoor-concrete-scorched-open": {
-      "x": 64,
+      "x": 160,
       "y": 32,
       "w": 16,
       "h": 16
     },
     "doors-indoor-concrete-scorched-highlight": {
-      "x": 80,
+      "x": 176,
+      "y": 32,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-concrete-scorched--rough-damaged-closed": {
+      "x": 192,
+      "y": 32,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-concrete-scorched--rough-damaged-open": {
+      "x": 208,
+      "y": 32,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-concrete-scorched--rough-damaged-highlight": {
+      "x": 224,
+      "y": 32,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-concrete-scorched--rounded-top-closed": {
+      "x": 240,
+      "y": 32,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-concrete-scorched--rounded-top-open": {
+      "x": 256,
+      "y": 32,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-concrete-scorched--rounded-top-highlight": {
+      "x": 272,
       "y": 32,
       "w": 16,
       "h": 16
     },
     "doors-indoor-concrete-shelled-closed": {
-      "x": 96,
+      "x": 288,
       "y": 32,
       "w": 16,
       "h": 16
     },
     "doors-indoor-concrete-shelled-open": {
-      "x": 112,
+      "x": 304,
       "y": 32,
       "w": 16,
       "h": 16
     },
     "doors-indoor-concrete-shelled-highlight": {
-      "x": 128,
+      "x": 320,
+      "y": 32,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-concrete-shelled--rough-damaged-closed": {
+      "x": 336,
+      "y": 32,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-concrete-shelled--rough-damaged-open": {
+      "x": 352,
+      "y": 32,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-concrete-shelled--rough-damaged-highlight": {
+      "x": 368,
+      "y": 32,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-concrete-shelled--rounded-top-closed": {
+      "x": 384,
+      "y": 32,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-concrete-shelled--rounded-top-open": {
+      "x": 400,
+      "y": 32,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-concrete-shelled--rounded-top-highlight": {
+      "x": 416,
       "y": 32,
       "w": 16,
       "h": 16
     },
     "doors-indoor-glass-closed": {
-      "x": 144,
+      "x": 432,
       "y": 32,
       "w": 16,
       "h": 16
     },
     "doors-indoor-glass-open": {
-      "x": 160,
+      "x": 448,
       "y": 32,
       "w": 16,
       "h": 16
     },
     "doors-indoor-glass-highlight": {
-      "x": 176,
+      "x": 464,
       "y": 32,
       "w": 16,
       "h": 16
     },
     "doors-indoor-glass-greenhouse-closed": {
-      "x": 192,
+      "x": 480,
       "y": 32,
       "w": 16,
       "h": 16
     },
     "doors-indoor-glass-greenhouse-open": {
-      "x": 208,
+      "x": 496,
       "y": 32,
       "w": 16,
       "h": 16
     },
     "doors-indoor-glass-greenhouse-highlight": {
-      "x": 224,
-      "y": 32,
+      "x": 0,
+      "y": 48,
       "w": 16,
       "h": 16
     },
     "doors-indoor-corrugated-closed": {
-      "x": 240,
-      "y": 32,
+      "x": 16,
+      "y": 48,
       "w": 16,
       "h": 16
     },
     "doors-indoor-corrugated-open": {
-      "x": 256,
-      "y": 32,
+      "x": 32,
+      "y": 48,
       "w": 16,
       "h": 16
     },
     "doors-indoor-corrugated-highlight": {
-      "x": 272,
-      "y": 32,
+      "x": 48,
+      "y": 48,
       "w": 16,
       "h": 16
     },
     "doors-indoor-scrap-patchwork-closed": {
-      "x": 288,
-      "y": 32,
+      "x": 64,
+      "y": 48,
       "w": 16,
       "h": 16
     },
     "doors-indoor-scrap-patchwork-open": {
-      "x": 304,
-      "y": 32,
+      "x": 80,
+      "y": 48,
       "w": 16,
       "h": 16
     },
     "doors-indoor-scrap-patchwork-highlight": {
-      "x": 320,
-      "y": 32,
+      "x": 96,
+      "y": 48,
       "w": 16,
       "h": 16
     },
     "doors-indoor-steel-closed": {
-      "x": 336,
-      "y": 32,
+      "x": 112,
+      "y": 48,
       "w": 16,
       "h": 16
     },
     "doors-indoor-steel-open": {
-      "x": 352,
-      "y": 32,
+      "x": 128,
+      "y": 48,
       "w": 16,
       "h": 16
     },
     "doors-indoor-steel-highlight": {
-      "x": 368,
-      "y": 32,
+      "x": 144,
+      "y": 48,
       "w": 16,
       "h": 16
     },
     "doors-indoor-bunker-steel-closed": {
-      "x": 384,
-      "y": 32,
+      "x": 160,
+      "y": 48,
       "w": 16,
       "h": 16
     },
     "doors-indoor-bunker-steel-open": {
-      "x": 400,
-      "y": 32,
+      "x": 176,
+      "y": 48,
       "w": 16,
       "h": 16
     },
     "doors-indoor-bunker-steel-highlight": {
-      "x": 416,
-      "y": 32,
+      "x": 192,
+      "y": 48,
       "w": 16,
       "h": 16
     },
     "doors-indoor-bunker-concrete-closed": {
-      "x": 432,
-      "y": 32,
+      "x": 208,
+      "y": 48,
       "w": 16,
       "h": 16
     },
     "doors-indoor-bunker-concrete-open": {
-      "x": 448,
-      "y": 32,
+      "x": 224,
+      "y": 48,
       "w": 16,
       "h": 16
     },
     "doors-indoor-bunker-concrete-highlight": {
-      "x": 464,
-      "y": 32,
+      "x": 240,
+      "y": 48,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-bunker-concrete--rough-damaged-closed": {
+      "x": 256,
+      "y": 48,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-bunker-concrete--rough-damaged-open": {
+      "x": 272,
+      "y": 48,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-bunker-concrete--rough-damaged-highlight": {
+      "x": 288,
+      "y": 48,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-bunker-concrete--rounded-top-closed": {
+      "x": 304,
+      "y": 48,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-bunker-concrete--rounded-top-open": {
+      "x": 320,
+      "y": 48,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-bunker-concrete--rounded-top-highlight": {
+      "x": 336,
+      "y": 48,
       "w": 16,
       "h": 16
     },
     "doors-indoor-military-block-closed": {
-      "x": 480,
-      "y": 32,
+      "x": 352,
+      "y": 48,
       "w": 16,
       "h": 16
     },
     "doors-indoor-military-block-open": {
-      "x": 496,
-      "y": 32,
+      "x": 368,
+      "y": 48,
       "w": 16,
       "h": 16
     },
     "doors-indoor-military-block-highlight": {
-      "x": 0,
+      "x": 384,
       "y": 48,
       "w": 16,
       "h": 16
     },
     "doors-indoor-quonset-closed": {
-      "x": 16,
+      "x": 400,
       "y": 48,
       "w": 16,
       "h": 16
     },
     "doors-indoor-quonset-open": {
-      "x": 32,
+      "x": 416,
       "y": 48,
       "w": 16,
       "h": 16
     },
     "doors-indoor-quonset-highlight": {
-      "x": 48,
+      "x": 432,
       "y": 48,
       "w": 16,
       "h": 16
     },
     "doors-indoor-quonset-olive-closed": {
-      "x": 64,
+      "x": 448,
       "y": 48,
       "w": 16,
       "h": 16
     },
     "doors-indoor-quonset-olive-open": {
-      "x": 80,
+      "x": 464,
       "y": 48,
       "w": 16,
       "h": 16
     },
     "doors-indoor-quonset-olive-highlight": {
-      "x": 96,
+      "x": 480,
       "y": 48,
       "w": 16,
       "h": 16
     },
     "doors-indoor-duct-steel-closed": {
-      "x": 112,
+      "x": 496,
       "y": 48,
       "w": 16,
       "h": 16
     },
     "doors-indoor-duct-steel-open": {
-      "x": 128,
-      "y": 48,
+      "x": 0,
+      "y": 64,
       "w": 16,
       "h": 16
     },
     "doors-indoor-duct-steel-highlight": {
-      "x": 144,
-      "y": 48,
+      "x": 16,
+      "y": 64,
       "w": 16,
       "h": 16
     },
     "doors-indoor-cage-closed": {
-      "x": 160,
-      "y": 48,
+      "x": 32,
+      "y": 64,
       "w": 16,
       "h": 16
     },
     "doors-indoor-cage-open": {
-      "x": 176,
-      "y": 48,
+      "x": 48,
+      "y": 64,
       "w": 16,
       "h": 16
     },
     "doors-indoor-cage-highlight": {
-      "x": 192,
-      "y": 48,
+      "x": 64,
+      "y": 64,
       "w": 16,
       "h": 16
     },
     "doors-indoor-clinical-closed": {
-      "x": 208,
-      "y": 48,
-      "w": 16,
-      "h": 16
-    },
-    "doors-indoor-clinical-open": {
-      "x": 224,
-      "y": 48,
-      "w": 16,
-      "h": 16
-    },
-    "doors-indoor-clinical-highlight": {
-      "x": 240,
-      "y": 48,
-      "w": 16,
-      "h": 16
-    },
-    "doors-indoor-stone-closed": {
-      "x": 256,
-      "y": 48,
-      "w": 16,
-      "h": 16
-    },
-    "doors-indoor-stone-open": {
-      "x": 272,
-      "y": 48,
-      "w": 16,
-      "h": 16
-    },
-    "doors-indoor-stone-highlight": {
-      "x": 288,
-      "y": 48,
-      "w": 16,
-      "h": 16
-    },
-    "doors-indoor-gothic-stone-closed": {
-      "x": 304,
-      "y": 48,
-      "w": 16,
-      "h": 16
-    },
-    "doors-indoor-gothic-stone-open": {
-      "x": 320,
-      "y": 48,
-      "w": 16,
-      "h": 16
-    },
-    "doors-indoor-gothic-stone-highlight": {
-      "x": 336,
-      "y": 48,
-      "w": 16,
-      "h": 16
-    },
-    "doors-indoor-crypt-stone-closed": {
-      "x": 352,
-      "y": 48,
-      "w": 16,
-      "h": 16
-    },
-    "doors-indoor-crypt-stone-open": {
-      "x": 368,
-      "y": 48,
-      "w": 16,
-      "h": 16
-    },
-    "doors-indoor-crypt-stone-highlight": {
-      "x": 384,
-      "y": 48,
-      "w": 16,
-      "h": 16
-    },
-    "doors-indoor-ossuary-bone-closed": {
-      "x": 400,
-      "y": 48,
-      "w": 16,
-      "h": 16
-    },
-    "doors-indoor-ossuary-bone-open": {
-      "x": 416,
-      "y": 48,
-      "w": 16,
-      "h": 16
-    },
-    "doors-indoor-ossuary-bone-highlight": {
-      "x": 432,
-      "y": 48,
-      "w": 16,
-      "h": 16
-    },
-    "doors-indoor-mine-rock-closed": {
-      "x": 448,
-      "y": 48,
-      "w": 16,
-      "h": 16
-    },
-    "doors-indoor-mine-rock-open": {
-      "x": 464,
-      "y": 48,
-      "w": 16,
-      "h": 16
-    },
-    "doors-indoor-mine-rock-highlight": {
-      "x": 480,
-      "y": 48,
-      "w": 16,
-      "h": 16
-    },
-    "doors-indoor-mine-wet-rock-closed": {
-      "x": 496,
-      "y": 48,
-      "w": 16,
-      "h": 16
-    },
-    "doors-indoor-mine-wet-rock-open": {
-      "x": 0,
-      "y": 64,
-      "w": 16,
-      "h": 16
-    },
-    "doors-indoor-mine-wet-rock-highlight": {
-      "x": 16,
-      "y": 64,
-      "w": 16,
-      "h": 16
-    },
-    "doors-indoor-mine-crystal-closed": {
-      "x": 32,
-      "y": 64,
-      "w": 16,
-      "h": 16
-    },
-    "doors-indoor-mine-crystal-open": {
-      "x": 48,
-      "y": 64,
-      "w": 16,
-      "h": 16
-    },
-    "doors-indoor-mine-crystal-highlight": {
-      "x": 64,
-      "y": 64,
-      "w": 16,
-      "h": 16
-    },
-    "doors-indoor-tunnel-rock-closed": {
       "x": 80,
       "y": 64,
       "w": 16,
       "h": 16
     },
-    "doors-indoor-tunnel-rock-open": {
+    "doors-indoor-clinical-open": {
       "x": 96,
       "y": 64,
       "w": 16,
       "h": 16
     },
-    "doors-indoor-tunnel-rock-highlight": {
+    "doors-indoor-clinical-highlight": {
       "x": 112,
       "y": 64,
       "w": 16,
       "h": 16
     },
-    "doors-indoor-shored-earth-closed": {
+    "doors-indoor-stone-closed": {
       "x": 128,
       "y": 64,
       "w": 16,
       "h": 16
     },
-    "doors-indoor-shored-earth-open": {
+    "doors-indoor-stone-open": {
       "x": 144,
       "y": 64,
       "w": 16,
       "h": 16
     },
-    "doors-indoor-shored-earth-highlight": {
+    "doors-indoor-stone-highlight": {
       "x": 160,
       "y": 64,
       "w": 16,
       "h": 16
     },
-    "doors-indoor-sewer-brick-closed": {
+    "doors-indoor-stone--bevel-chamfer-closed": {
       "x": 176,
       "y": 64,
       "w": 16,
       "h": 16
     },
-    "doors-indoor-sewer-brick-open": {
+    "doors-indoor-stone--bevel-chamfer-open": {
       "x": 192,
       "y": 64,
       "w": 16,
       "h": 16
     },
-    "doors-indoor-sewer-brick-highlight": {
+    "doors-indoor-stone--bevel-chamfer-highlight": {
       "x": 208,
       "y": 64,
       "w": 16,
       "h": 16
     },
-    "doors-indoor-sewer-brick-arch-closed": {
+    "doors-indoor-stone--rough-damaged-closed": {
       "x": 224,
       "y": 64,
       "w": 16,
       "h": 16
     },
-    "doors-indoor-sewer-brick-arch-open": {
+    "doors-indoor-stone--rough-damaged-open": {
       "x": 240,
       "y": 64,
       "w": 16,
       "h": 16
     },
-    "doors-indoor-sewer-brick-arch-highlight": {
+    "doors-indoor-stone--rough-damaged-highlight": {
       "x": 256,
       "y": 64,
       "w": 16,
       "h": 16
     },
-    "doors-indoor-barn-board-closed": {
+    "doors-indoor-stone--rounded-top-closed": {
       "x": 272,
       "y": 64,
       "w": 16,
       "h": 16
     },
-    "doors-indoor-barn-board-open": {
+    "doors-indoor-stone--rounded-top-open": {
       "x": 288,
       "y": 64,
       "w": 16,
       "h": 16
     },
-    "doors-indoor-barn-board-highlight": {
+    "doors-indoor-stone--rounded-top-highlight": {
       "x": 304,
       "y": 64,
       "w": 16,
       "h": 16
     },
-    "doors-indoor-weathered-plank-closed": {
+    "doors-indoor-gothic-stone-closed": {
       "x": 320,
       "y": 64,
       "w": 16,
       "h": 16
     },
-    "doors-indoor-weathered-plank-open": {
+    "doors-indoor-gothic-stone-open": {
       "x": 336,
       "y": 64,
       "w": 16,
       "h": 16
     },
-    "doors-indoor-weathered-plank-highlight": {
+    "doors-indoor-gothic-stone-highlight": {
       "x": 352,
       "y": 64,
       "w": 16,
       "h": 16
     },
-    "doors-indoor-stud-plywood-closed": {
+    "doors-indoor-gothic-stone--bevel-chamfer-closed": {
       "x": 368,
       "y": 64,
       "w": 16,
       "h": 16
     },
-    "doors-indoor-stud-plywood-open": {
+    "doors-indoor-gothic-stone--bevel-chamfer-open": {
       "x": 384,
       "y": 64,
       "w": 16,
       "h": 16
     },
-    "doors-indoor-stud-plywood-highlight": {
+    "doors-indoor-gothic-stone--bevel-chamfer-highlight": {
       "x": 400,
       "y": 64,
       "w": 16,
       "h": 16
     },
-    "doors-indoor-bunker-infested-closed": {
+    "doors-indoor-gothic-stone--rough-damaged-closed": {
       "x": 416,
       "y": 64,
       "w": 16,
       "h": 16
     },
-    "doors-indoor-bunker-infested-open": {
+    "doors-indoor-gothic-stone--rough-damaged-open": {
       "x": 432,
       "y": 64,
       "w": 16,
       "h": 16
     },
-    "doors-indoor-bunker-infested-highlight": {
+    "doors-indoor-gothic-stone--rough-damaged-highlight": {
       "x": 448,
       "y": 64,
       "w": 16,
       "h": 16
     },
-    "doors-outdoor-brick-closed": {
+    "doors-indoor-gothic-stone--rounded-top-closed": {
       "x": 464,
       "y": 64,
       "w": 16,
       "h": 16
     },
-    "doors-outdoor-brick-open": {
+    "doors-indoor-gothic-stone--rounded-top-open": {
       "x": 480,
       "y": 64,
       "w": 16,
       "h": 16
     },
-    "doors-outdoor-brick-highlight": {
+    "doors-indoor-gothic-stone--rounded-top-highlight": {
       "x": 496,
       "y": 64,
       "w": 16,
       "h": 16
     },
-    "doors-outdoor-concrete-closed": {
+    "doors-indoor-crypt-stone-closed": {
       "x": 0,
       "y": 80,
       "w": 16,
       "h": 16
     },
-    "doors-outdoor-concrete-open": {
+    "doors-indoor-crypt-stone-open": {
       "x": 16,
       "y": 80,
       "w": 16,
       "h": 16
     },
-    "doors-outdoor-concrete-highlight": {
+    "doors-indoor-crypt-stone-highlight": {
       "x": 32,
       "y": 80,
       "w": 16,
       "h": 16
     },
-    "doors-outdoor-stone-closed": {
+    "doors-indoor-crypt-stone--bevel-chamfer-closed": {
       "x": 48,
       "y": 80,
       "w": 16,
       "h": 16
     },
-    "doors-outdoor-stone-open": {
+    "doors-indoor-crypt-stone--bevel-chamfer-open": {
       "x": 64,
       "y": 80,
       "w": 16,
       "h": 16
     },
-    "doors-outdoor-stone-highlight": {
+    "doors-indoor-crypt-stone--bevel-chamfer-highlight": {
       "x": 80,
       "y": 80,
       "w": 16,
       "h": 16
     },
-    "doors-outdoor-sandstone-closed": {
+    "doors-indoor-crypt-stone--rough-damaged-closed": {
       "x": 96,
       "y": 80,
       "w": 16,
       "h": 16
     },
-    "doors-outdoor-sandstone-open": {
+    "doors-indoor-crypt-stone--rough-damaged-open": {
       "x": 112,
       "y": 80,
       "w": 16,
       "h": 16
     },
-    "doors-outdoor-sandstone-highlight": {
+    "doors-indoor-crypt-stone--rough-damaged-highlight": {
       "x": 128,
       "y": 80,
       "w": 16,
       "h": 16
     },
-    "doors-outdoor-hedge-closed": {
+    "doors-indoor-crypt-stone--rounded-top-closed": {
       "x": 144,
       "y": 80,
       "w": 16,
       "h": 16
     },
-    "doors-outdoor-hedge-open": {
+    "doors-indoor-crypt-stone--rounded-top-open": {
       "x": 160,
       "y": 80,
       "w": 16,
       "h": 16
     },
-    "doors-outdoor-hedge-highlight": {
+    "doors-indoor-crypt-stone--rounded-top-highlight": {
       "x": 176,
       "y": 80,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-ossuary-bone-closed": {
+      "x": 192,
+      "y": 80,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-ossuary-bone-open": {
+      "x": 208,
+      "y": 80,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-ossuary-bone-highlight": {
+      "x": 224,
+      "y": 80,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-ossuary-bone--bumpy-varying-closed": {
+      "x": 240,
+      "y": 80,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-ossuary-bone--bumpy-varying-open": {
+      "x": 256,
+      "y": 80,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-ossuary-bone--bumpy-varying-highlight": {
+      "x": 272,
+      "y": 80,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-ossuary-bone--rocky-low-poly-closed": {
+      "x": 288,
+      "y": 80,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-ossuary-bone--rocky-low-poly-open": {
+      "x": 304,
+      "y": 80,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-ossuary-bone--rocky-low-poly-highlight": {
+      "x": 320,
+      "y": 80,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-ossuary-bone--rough-damaged-closed": {
+      "x": 336,
+      "y": 80,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-ossuary-bone--rough-damaged-open": {
+      "x": 352,
+      "y": 80,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-ossuary-bone--rough-damaged-highlight": {
+      "x": 368,
+      "y": 80,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-ossuary-bone--rounded-top-closed": {
+      "x": 384,
+      "y": 80,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-ossuary-bone--rounded-top-open": {
+      "x": 400,
+      "y": 80,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-ossuary-bone--rounded-top-highlight": {
+      "x": 416,
+      "y": 80,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-mine-rock-closed": {
+      "x": 432,
+      "y": 80,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-mine-rock-open": {
+      "x": 448,
+      "y": 80,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-mine-rock-highlight": {
+      "x": 464,
+      "y": 80,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-mine-rock--bumpy-varying-closed": {
+      "x": 480,
+      "y": 80,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-mine-rock--bumpy-varying-open": {
+      "x": 496,
+      "y": 80,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-mine-rock--bumpy-varying-highlight": {
+      "x": 0,
+      "y": 96,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-mine-rock--rocky-low-poly-closed": {
+      "x": 16,
+      "y": 96,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-mine-rock--rocky-low-poly-open": {
+      "x": 32,
+      "y": 96,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-mine-rock--rocky-low-poly-highlight": {
+      "x": 48,
+      "y": 96,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-mine-rock--rough-damaged-closed": {
+      "x": 64,
+      "y": 96,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-mine-rock--rough-damaged-open": {
+      "x": 80,
+      "y": 96,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-mine-rock--rough-damaged-highlight": {
+      "x": 96,
+      "y": 96,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-mine-rock--rounded-top-closed": {
+      "x": 112,
+      "y": 96,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-mine-rock--rounded-top-open": {
+      "x": 128,
+      "y": 96,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-mine-rock--rounded-top-highlight": {
+      "x": 144,
+      "y": 96,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-mine-wet-rock-closed": {
+      "x": 160,
+      "y": 96,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-mine-wet-rock-open": {
+      "x": 176,
+      "y": 96,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-mine-wet-rock-highlight": {
+      "x": 192,
+      "y": 96,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-mine-wet-rock--bumpy-varying-closed": {
+      "x": 208,
+      "y": 96,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-mine-wet-rock--bumpy-varying-open": {
+      "x": 224,
+      "y": 96,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-mine-wet-rock--bumpy-varying-highlight": {
+      "x": 240,
+      "y": 96,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-mine-wet-rock--rocky-low-poly-closed": {
+      "x": 256,
+      "y": 96,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-mine-wet-rock--rocky-low-poly-open": {
+      "x": 272,
+      "y": 96,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-mine-wet-rock--rocky-low-poly-highlight": {
+      "x": 288,
+      "y": 96,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-mine-wet-rock--rough-damaged-closed": {
+      "x": 304,
+      "y": 96,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-mine-wet-rock--rough-damaged-open": {
+      "x": 320,
+      "y": 96,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-mine-wet-rock--rough-damaged-highlight": {
+      "x": 336,
+      "y": 96,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-mine-wet-rock--rounded-top-closed": {
+      "x": 352,
+      "y": 96,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-mine-wet-rock--rounded-top-open": {
+      "x": 368,
+      "y": 96,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-mine-wet-rock--rounded-top-highlight": {
+      "x": 384,
+      "y": 96,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-mine-crystal-closed": {
+      "x": 400,
+      "y": 96,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-mine-crystal-open": {
+      "x": 416,
+      "y": 96,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-mine-crystal-highlight": {
+      "x": 432,
+      "y": 96,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-mine-crystal--bumpy-varying-closed": {
+      "x": 448,
+      "y": 96,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-mine-crystal--bumpy-varying-open": {
+      "x": 464,
+      "y": 96,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-mine-crystal--bumpy-varying-highlight": {
+      "x": 480,
+      "y": 96,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-mine-crystal--rocky-low-poly-closed": {
+      "x": 496,
+      "y": 96,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-mine-crystal--rocky-low-poly-open": {
+      "x": 0,
+      "y": 112,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-mine-crystal--rocky-low-poly-highlight": {
+      "x": 16,
+      "y": 112,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-mine-crystal--rough-damaged-closed": {
+      "x": 32,
+      "y": 112,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-mine-crystal--rough-damaged-open": {
+      "x": 48,
+      "y": 112,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-mine-crystal--rough-damaged-highlight": {
+      "x": 64,
+      "y": 112,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-mine-crystal--rounded-top-closed": {
+      "x": 80,
+      "y": 112,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-mine-crystal--rounded-top-open": {
+      "x": 96,
+      "y": 112,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-mine-crystal--rounded-top-highlight": {
+      "x": 112,
+      "y": 112,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-tunnel-rock-closed": {
+      "x": 128,
+      "y": 112,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-tunnel-rock-open": {
+      "x": 144,
+      "y": 112,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-tunnel-rock-highlight": {
+      "x": 160,
+      "y": 112,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-tunnel-rock--bumpy-varying-closed": {
+      "x": 176,
+      "y": 112,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-tunnel-rock--bumpy-varying-open": {
+      "x": 192,
+      "y": 112,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-tunnel-rock--bumpy-varying-highlight": {
+      "x": 208,
+      "y": 112,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-tunnel-rock--rocky-low-poly-closed": {
+      "x": 224,
+      "y": 112,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-tunnel-rock--rocky-low-poly-open": {
+      "x": 240,
+      "y": 112,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-tunnel-rock--rocky-low-poly-highlight": {
+      "x": 256,
+      "y": 112,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-tunnel-rock--rough-damaged-closed": {
+      "x": 272,
+      "y": 112,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-tunnel-rock--rough-damaged-open": {
+      "x": 288,
+      "y": 112,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-tunnel-rock--rough-damaged-highlight": {
+      "x": 304,
+      "y": 112,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-tunnel-rock--rounded-top-closed": {
+      "x": 320,
+      "y": 112,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-tunnel-rock--rounded-top-open": {
+      "x": 336,
+      "y": 112,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-tunnel-rock--rounded-top-highlight": {
+      "x": 352,
+      "y": 112,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-shored-earth-closed": {
+      "x": 368,
+      "y": 112,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-shored-earth-open": {
+      "x": 384,
+      "y": 112,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-shored-earth-highlight": {
+      "x": 400,
+      "y": 112,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-shored-earth--bumpy-varying-closed": {
+      "x": 416,
+      "y": 112,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-shored-earth--bumpy-varying-open": {
+      "x": 432,
+      "y": 112,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-shored-earth--bumpy-varying-highlight": {
+      "x": 448,
+      "y": 112,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-shored-earth--rocky-low-poly-closed": {
+      "x": 464,
+      "y": 112,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-shored-earth--rocky-low-poly-open": {
+      "x": 480,
+      "y": 112,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-shored-earth--rocky-low-poly-highlight": {
+      "x": 496,
+      "y": 112,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-shored-earth--rough-damaged-closed": {
+      "x": 0,
+      "y": 128,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-shored-earth--rough-damaged-open": {
+      "x": 16,
+      "y": 128,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-shored-earth--rough-damaged-highlight": {
+      "x": 32,
+      "y": 128,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-shored-earth--rounded-top-closed": {
+      "x": 48,
+      "y": 128,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-shored-earth--rounded-top-open": {
+      "x": 64,
+      "y": 128,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-shored-earth--rounded-top-highlight": {
+      "x": 80,
+      "y": 128,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-sewer-brick-closed": {
+      "x": 96,
+      "y": 128,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-sewer-brick-open": {
+      "x": 112,
+      "y": 128,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-sewer-brick-highlight": {
+      "x": 128,
+      "y": 128,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-sewer-brick--bevel-chamfer-closed": {
+      "x": 144,
+      "y": 128,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-sewer-brick--bevel-chamfer-open": {
+      "x": 160,
+      "y": 128,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-sewer-brick--bevel-chamfer-highlight": {
+      "x": 176,
+      "y": 128,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-sewer-brick--rough-damaged-closed": {
+      "x": 192,
+      "y": 128,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-sewer-brick--rough-damaged-open": {
+      "x": 208,
+      "y": 128,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-sewer-brick--rough-damaged-highlight": {
+      "x": 224,
+      "y": 128,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-sewer-brick--rounded-top-closed": {
+      "x": 240,
+      "y": 128,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-sewer-brick--rounded-top-open": {
+      "x": 256,
+      "y": 128,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-sewer-brick--rounded-top-highlight": {
+      "x": 272,
+      "y": 128,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-sewer-brick-arch-closed": {
+      "x": 288,
+      "y": 128,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-sewer-brick-arch-open": {
+      "x": 304,
+      "y": 128,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-sewer-brick-arch-highlight": {
+      "x": 320,
+      "y": 128,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-sewer-brick-arch--bevel-chamfer-closed": {
+      "x": 336,
+      "y": 128,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-sewer-brick-arch--bevel-chamfer-open": {
+      "x": 352,
+      "y": 128,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-sewer-brick-arch--bevel-chamfer-highlight": {
+      "x": 368,
+      "y": 128,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-sewer-brick-arch--rough-damaged-closed": {
+      "x": 384,
+      "y": 128,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-sewer-brick-arch--rough-damaged-open": {
+      "x": 400,
+      "y": 128,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-sewer-brick-arch--rough-damaged-highlight": {
+      "x": 416,
+      "y": 128,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-sewer-brick-arch--rounded-top-closed": {
+      "x": 432,
+      "y": 128,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-sewer-brick-arch--rounded-top-open": {
+      "x": 448,
+      "y": 128,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-sewer-brick-arch--rounded-top-highlight": {
+      "x": 464,
+      "y": 128,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-barn-board-closed": {
+      "x": 480,
+      "y": 128,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-barn-board-open": {
+      "x": 496,
+      "y": 128,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-barn-board-highlight": {
+      "x": 0,
+      "y": 144,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-weathered-plank-closed": {
+      "x": 16,
+      "y": 144,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-weathered-plank-open": {
+      "x": 32,
+      "y": 144,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-weathered-plank-highlight": {
+      "x": 48,
+      "y": 144,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-stud-plywood-closed": {
+      "x": 64,
+      "y": 144,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-stud-plywood-open": {
+      "x": 80,
+      "y": 144,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-stud-plywood-highlight": {
+      "x": 96,
+      "y": 144,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-bunker-infested-closed": {
+      "x": 112,
+      "y": 144,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-bunker-infested-open": {
+      "x": 128,
+      "y": 144,
+      "w": 16,
+      "h": 16
+    },
+    "doors-indoor-bunker-infested-highlight": {
+      "x": 144,
+      "y": 144,
+      "w": 16,
+      "h": 16
+    },
+    "doors-outdoor-brick-closed": {
+      "x": 160,
+      "y": 144,
+      "w": 16,
+      "h": 16
+    },
+    "doors-outdoor-brick-open": {
+      "x": 176,
+      "y": 144,
+      "w": 16,
+      "h": 16
+    },
+    "doors-outdoor-brick-highlight": {
+      "x": 192,
+      "y": 144,
+      "w": 16,
+      "h": 16
+    },
+    "doors-outdoor-concrete-closed": {
+      "x": 208,
+      "y": 144,
+      "w": 16,
+      "h": 16
+    },
+    "doors-outdoor-concrete-open": {
+      "x": 224,
+      "y": 144,
+      "w": 16,
+      "h": 16
+    },
+    "doors-outdoor-concrete-highlight": {
+      "x": 240,
+      "y": 144,
+      "w": 16,
+      "h": 16
+    },
+    "doors-outdoor-stone-closed": {
+      "x": 256,
+      "y": 144,
+      "w": 16,
+      "h": 16
+    },
+    "doors-outdoor-stone-open": {
+      "x": 272,
+      "y": 144,
+      "w": 16,
+      "h": 16
+    },
+    "doors-outdoor-stone-highlight": {
+      "x": 288,
+      "y": 144,
+      "w": 16,
+      "h": 16
+    },
+    "doors-outdoor-sandstone-closed": {
+      "x": 304,
+      "y": 144,
+      "w": 16,
+      "h": 16
+    },
+    "doors-outdoor-sandstone-open": {
+      "x": 320,
+      "y": 144,
+      "w": 16,
+      "h": 16
+    },
+    "doors-outdoor-sandstone-highlight": {
+      "x": 336,
+      "y": 144,
+      "w": 16,
+      "h": 16
+    },
+    "doors-outdoor-hedge-closed": {
+      "x": 352,
+      "y": 144,
+      "w": 16,
+      "h": 16
+    },
+    "doors-outdoor-hedge-open": {
+      "x": 368,
+      "y": 144,
+      "w": 16,
+      "h": 16
+    },
+    "doors-outdoor-hedge-highlight": {
+      "x": 384,
+      "y": 144,
       "w": 16,
       "h": 16
     }

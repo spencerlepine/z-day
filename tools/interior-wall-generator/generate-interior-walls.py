@@ -87,13 +87,13 @@ def build(mat, classes, tones, scales, pieces, decor, weathered, shadows):
         cell = Cell(classes[box], tones[box], scales[box], p['name'])
         cells[p['name']] = cell
         im = paint(cell, mat, shadows)
-        check(cell, im, mat['name'])
+        check(cell, im, mat['name'], mat)
         images[p['index']] = im
         sheet[p['cy'] * T:(p['cy'] + 1) * T, p['cx'] * T:(p['cx'] + 1) * T] = im
     for d in decor:
         cell = cells[d['base']['name']]
         im = composite(images[d['base']['index']], d['image'])
-        check(cell, im, mat['name'])
+        check(cell, im, mat['name'], mat)
         images[d['index']] = im
         (ext if d['ext'] else sheet)[d['cy'] * T:(d['cy'] + 1) * T, d['cx'] * T:(d['cx'] + 1) * T] = im
     for w in weathered:

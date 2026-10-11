@@ -8,8 +8,9 @@ Rays go (0, +1, -1): north and down.
 import numpy as np
 from PIL import Image
 
+from . import flags
 from .geometry import Scene
-from .textures import COVERAGE, PATTERNS
+from .textures import COVERAGE, INDENTS, PATTERNS, VARIED_MORTAR, VARIED_OFF, VARIED_QUOIN, brick_varied
 
 # Towards the light: from the south-west, high. A roof lands on tone 3, a south wall on 2; a parapet
 # throws a thin shadow on the deck along its west and south rims.
@@ -48,6 +49,11 @@ def _pattern(mat, p, n, m, south, top, axes, seed):
         w = np.floor(p[m, 2]).astype(int)
         pw = PATTERNS[mat["pattern"]](u, w, seed)
         pat = np.where(south[m], pw, pat)
+    if mat.get("indent"):
+        # opt-in masonry depth: indent lines (shadow in the joint, highlight under it), optional jitter
+        w = np.floor(p[m, 2]).astype(int)
+        pw = INDENTS[mat["indent"]](u, w, seed, mat.get("jitter", 0))
+        pat = np.where(south[m], pw, pat)
     if mat.get("top_pattern"):
         y = np.floor(p[m, 1]).astype(int)
         pt = PATTERNS[mat["top_pattern"]](u, y, seed)
@@ -58,6 +64,53 @@ def _pattern(mat, p, n, m, south, top, axes, seed):
         pr = PATTERNS[mat["roof_pattern"]](along, down, seed)
         pat = np.where(n[m, 2] > 0.2, pr, pat)
     return pat
+
+
+def _xbounds(s):
+    """(x0, x1) of an additive wall box (its x planes; extra cuts are ignored), else (nan, nan). A door recess
+    is subtractive: not a wall end."""
+    pl = s.planes
+    px = (np.abs(pl[:, 0]) == 1) & (np.abs(pl[:, 1:3]).max(1) == 0)
+    hi, lo = pl[px & (pl[:, 0] == 1), 3], pl[px & (pl[:, 0] == -1), 3]
+    if s.subtract or not len(hi) or not len(lo):
+        return np.nan, np.nan
+    return -lo.max(), hi.min()
+
+
+def _varied(mat, p, m, south, si, solids, seed):
+    """`varied` materials (individually varied brick): tone offsets and ramp selector per pixel in mask m."""
+    v = mat["varied"]
+    u = np.floor(p[m, 0]).astype(int)
+    w = np.floor(p[m, 2]).astype(int)
+    x0 = x1 = None
+    if v.get("quoin"):
+        b = np.array([_xbounds(s) for s in solids] + [(np.nan, np.nan)])[si[m]]
+        ok = np.isfinite(b[:, 0])
+        x0, x1 = np.where(ok, b[:, 0], 1e9).astype(int), np.where(ok, b[:, 1], 1e9).astype(int)
+    pat, sel = brick_varied(u, w, seed, v.get("spread", 3.2), v.get("off", 0.07), x0, x1)
+    return np.where(south[m], pat, 0), np.where(south[m], sel, 0)
+
+
+def _corner_px(h, names):
+    """The outermost pixel of every convex 90-degree corner of the silhouette `h` whose two arms each run
+    straight for at least 3 px (1-px details survive; diagonal chamfers are left alone). Door pixels stay."""
+    out = np.zeros_like(h)
+    for fr, fc in ((False, False), (False, True), (True, False), (True, True)):
+        g = h[::-1] if fr else h
+        g = g[:, ::-1] if fc else g
+        gp = np.pad(g, 3)
+        H, W = g.shape
+
+        def at(dr, dc):
+            return gp[3 + dr:3 + dr + H, 3 + dc:3 + dc + W]
+        ok = g & ~at(-1, 0) & ~at(0, -1)
+        for k in (1, 2):
+            ok &= at(0, k) & ~at(-1, k) & at(k, 0) & ~at(k, -1)
+        ok = ok[::-1] if fr else ok
+        ok = ok[:, ::-1] if fc else ok
+        out |= ok
+    door = np.array([("door" in n or n == "void") if n else False for n in names.ravel()]).reshape(names.shape)
+    return out & ~door
 
 
 def render(scene: Scene, decals, W, H, mats, palette, seed=0, shadows=True):
@@ -81,6 +134,7 @@ def render(scene: Scene, decals, W, H, mats, palette, seed=0, shadows=True):
             mat_name[(si == i) & (n @ v > 0.9)] = fm
     uncut = np.array([getattr(s, "uncut", False) for s in scene.solids] + [False])
     darken = np.zeros(H * W, int)
+    dtone = np.zeros(H * W, int)          # tones a decal adds to what it repaints (`tone` on the decal: an edge band)
     under = None          # what `over` decals (paint) were laid on, for its pattern
     for dec in decals:
         # a decal paints the wall, never boards or a door leaf standing in front of it
@@ -104,6 +158,8 @@ def render(scene: Scene, decals, W, H, mats, palette, seed=0, shadows=True):
             mat_name[inside] = dec.mat
         else:
             mat_name[inside] = dec.mat
+            if getattr(dec, "tone", 0):
+                dtone[inside] += dec.tone
             if under is not None:
                 under[inside] = dec.mat
 
@@ -117,6 +173,7 @@ def render(scene: Scene, decals, W, H, mats, palette, seed=0, shadows=True):
     ndl = n @ LIGHT
 
     tone = np.zeros(H * W, int)
+    rsel = np.zeros(H * W, int)           # per-pixel ramp choice of `varied` materials
     for name in set(mat_name[hit]):
         m = hit & (mat_name == name)
         mat = mats[name]
@@ -130,12 +187,23 @@ def render(scene: Scene, decals, W, H, mats, palette, seed=0, shadows=True):
                 mk = m.copy()
                 mk[m] = k
                 pat[k] = _pattern(mats[un], p, n, mk, south, top, axes, seed)
+        elif mat.get("varied"):
+            pat, rsel[m] = _varied(mat, p, m, south, si, scene.solids, seed)
         else:
             pat = _pattern(mat, p, n, m, south, top, axes, seed)
-        tt = tt + pat - shade[m] * int(mat.get("shadow", 1)) + int(mat.get("offset", 0)) - darken[m]
+        tt = tt + pat - shade[m] * int(mat.get("shadow", 1)) + int(mat.get("offset", 0)) - darken[m] + dtone[m]
         tone[m] = tt
 
+    # per-solid tone (roof.edge coping): an offset, or its own light bands
+    for i, sd in enumerate(scene.solids):
+        if getattr(sd, "tone", 0) or getattr(sd, "bands", None):
+            m = hit & (si == i)
+            if getattr(sd, "bands", None):
+                tone[m] += _tone({"bands": sd.bands}, ndl[m]) - _tone(mats[sd.mat], ndl[m])
+            tone[m] += getattr(sd, "tone", 0)
+
     tone = tone.reshape(H, W)
+    rsel = rsel.reshape(H, W)
     hit2 = hit.reshape(H, W)
     t2 = np.where(hit, t, np.inf).reshape(H, W)
     top2, south2 = top.reshape(H, W), south.reshape(H, W)
@@ -191,6 +259,9 @@ def render(scene: Scene, decals, W, H, mats, palette, seed=0, shadows=True):
                 far |= hit2 & ((t2 - nb) > INNER_JUMP) & ~same
 
     # silhouette: the outermost filled pixels, inside the sprite (a building fills its cells exactly)
+    hit_in = hit2
+    if flags.FLAGS["round_px"]:                      # round2 item 7: the 4 outermost corner pixels are cleared
+        hit2 = hit2 & ~_corner_px(hit2, names)
     hp = np.pad(hit2, 1)
     edge = hit2 & ~(hp[:-2, 1:-1] & hp[2:, 1:-1] & hp[1:-1, :-2] & hp[1:-1, 2:])
 
@@ -200,6 +271,13 @@ def render(scene: Scene, decals, W, H, mats, palette, seed=0, shadows=True):
         ramp = np.asarray(palette["ramps"][mats[name]["ramp"]], np.uint8)
         k = np.clip(tone[m], 0, len(ramp) - 1)
         rgb[m] = ramp[k]
+        if mats[name].get("varied"):
+            vr = mats[name]["varied"]["ramps"]
+            for code, key in ((VARIED_OFF, "off"), (VARIED_QUOIN, "quoin"), (VARIED_MORTAR, "mortar")):
+                mm = m & (rsel == code)
+                if key in vr and mm.any():
+                    r2 = np.asarray(palette["ramps"][vr[key]], np.uint8)
+                    rgb[mm] = r2[np.clip(tone[mm], 0, len(r2) - 1)]
         fm = m & far
         rgb[fm] = ramp[0]
     rgb[edge] = palette["outline"]
@@ -217,6 +295,6 @@ def render(scene: Scene, decals, W, H, mats, palette, seed=0, shadows=True):
         rgb[gs] = sh[:3]
         a[gs] = sh[3]
     img = Image.fromarray(np.dstack([rgb, a]), "RGBA")
-    buffers = {"hit": hit2, "t": t2, "top": top2, "south": south2, "mat": names, "shade": shade.reshape(H, W),
+    buffers = {"hit": hit_in, "t": t2, "top": top2, "south": south2, "mat": names, "shade": shade.reshape(H, W),
                "p": p.reshape(H, W, 3)}
     return img, buffers

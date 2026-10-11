@@ -17,6 +17,10 @@ export const LayerName = {
   OBJECTS: 'objects',
   STRUCTURES: 'structures',
   WALL_DECOR: 'wall-decor',
+  // What a shaped wall paints on the floor beside it (south, west, east of it); see lib/wall-shapes.mjs.
+  WALL_SPILL: 'wall-spill',
+  WALL_SPILL_W: 'wall-spill-w',
+  WALL_SPILL_E: 'wall-spill-e',
 };
 
 // ─────────────────────────────────────────────────────────────────────────────

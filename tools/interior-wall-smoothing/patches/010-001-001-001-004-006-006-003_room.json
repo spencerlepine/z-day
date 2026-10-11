@@ -1,0 +1,20 @@
+{
+ "mapId": "010-001-001-001-004-006-006-003_room",
+ "style": "nibble",
+ "layoutHash": "a70467cecdce988157c78e557278cb29cacd872a",
+ "material": "bunker-infested",
+ "sheet": "indoor-nibble-010-001-001-001-004-006-006-003_room",
+ "firstgid": 20007001,
+ "structure": {
+  "29": 0,
+  "59": 1,
+  "90": 2,
+  "121": 3,
+  "122": 4
+ },
+ "floorFrom": {},
+ "fills": [
+  121
+ ],
+ "spill": {}
+}

@@ -10,8 +10,10 @@ import { weightedKey } from './biome-objects.mjs';
 import { decalGid, isLiquidGid, paintZoneFloors } from './floors.mjs';
 import { placeZoneFurniture } from './furniture.mjs';
 import { doorSprites } from './door-art.mjs';
+import { applyNibble, layoutHash, rollNibble } from './nibble-walls.mjs';
+import { needsShapeDecor, placeWallSpill, rollWallShape } from './wall-shapes.mjs';
 import { placeIndoorLedges } from './indoor-ledges.mjs';
-import { indoorSheet, levelLink, levelLinkTypes, levelSpec, placedLevelLink, putFloorLink, skinInteriorWalls, splitWallDecals, WALL_DECALS_SHEET, withExtSheets } from './interiors.mjs';
+import { indoorSheet, templatePieceNames, levelLink, levelLinkTypes, levelSpec, placedLevelLink, putFloorLink, skinInteriorWalls, splitWallDecals, WALL_DECALS_SHEET, withExtSheets } from './interiors.mjs';
 import { paintInfectionFloor, placeInfectionObjects, rollInfection, infectCorners, infectDecor, infectedMaterial } from './infection.mjs';
 
 const DIRS = { n: [0, -1], s: [0, 1], w: [-1, 0], e: [1, 0] };
@@ -766,9 +768,12 @@ export function generateNetworkRoom(spec, budget) {
   // An infected level's walls may swap to the infested material (`CONFIG.infection.walls[level].material`, own stream).
   const material = infectedMaterial(typeof cfg.material === 'string' ? cfg.material : weightedKey(cfg.material, Object.keys(cfg.material), roll()), infection, spec.id);
   const own = facePins(cfg, skin, structureLayer, slots, taken, signs, width, material, roll, zoneOf);
+  // The walls' SHAPE (lib/wall-shapes.mjs), from its own stream. A level with authored lore (a clue) takes only a shape that carries decor; its trims, strips and signs are scenery and drop.
+  const nibble = rollNibble(spec.id);
+  const wallShape = nibble ? null : rollWallShape(material, spec.id, { needsDecor: needsShapeDecor(cfg.lore ?? []) });
   // The level's doors, drawn in its walls: placed before the material rolled, so they take it here.
   for (const it of interactables) {
-    const sprites = it.sprites ? undefined : doorSprites(it.type, material);
+    const sprites = it.sprites ? undefined : doorSprites(it.type, material, 'indoor', wallShape);
     if (sprites) it.sprites = sprites;
   }
   // `skinDecor[skin]` ({ <kind>: multiplier }) retunes `decor.kinds` per skin, as a house kind's does.
@@ -779,7 +784,9 @@ export function generateNetworkRoom(spec, budget) {
     ? [{ decor: 'biomass_corner', x: i % width, y: Math.floor(i / width) }] : [])) : [];
   const lore = [...own, ...(cfg.lore ?? []), ...rollFaceDecor(infectDecor(decor, infection), structureLayer, slots, width, material, roll, new Set(own.map((p) => p.y * width + p.x))),
     ...infectCorners(spec.id, infection, corners)];
-  const skinned = skinInteriorWalls(baseLayer, structureLayer, width, height, material, spec.id, lore, null, []);
+  const pieces = nibble ? templatePieceNames(structureLayer) : null;
+  const nibbleHash = nibble ? layoutHash(baseLayer, (i) => pieces[i], width, height) : null;
+  const skinned = skinInteriorWalls(baseLayer, structureLayer, width, height, material, spec.id, lore, null, [], wallShape);
   // Half-height ledges (lib/indoor-ledges.mjs) in the open chambers, once the material is known: clear of the
   // furniture, containers, links and spawn already down, and only where the floor stays connected.
   const ledgeBlocked = new Set([...passages, ...linkCells, ...interactables.flatMap((it) => [it.y * width + it.x,
@@ -791,7 +798,7 @@ export function generateNetworkRoom(spec, budget) {
     start: spawn, material,
   }).sheets);
   // The south entrance's floor sinks into the dark toward the map's edge (the material sheet's ext decor tile).
-  const southFade = southEntrance && indoorSheet(material).gidByName.get('floor_plain_b_opening_south_fade');
+  const southFade = southEntrance && (skinned.mainSheet ?? indoorSheet(material)).gidByName.get('floor_plain_b_opening_south_fade');
   if (southFade) {
     // Nothing is laid over the gap (the floor passes' carpet runner starts at the arrival and would run on through it).
     const g = south.y * width + south.x;
@@ -802,6 +809,8 @@ export function generateNetworkRoom(spec, budget) {
     + `${children.length} nested, ${containers[ContainerSite.INTERIOR_WALL]} containers, ${skinned.decor} decor (${skin}${infection ? `, infection ${infection}` : ''})`);
 
   const wallDecor = splitWallDecals(structureLayer);
+  const wallSpill = skinned.shape ? placeWallSpill({ material, shape: skinned.shape, width, height, baseLayer, structureLayer, objectLayer, tile: (i) => skinned.shapedCells.get(i) }) : [];
+  const nibbled = nibble ? applyNibble(nibble, { mapId: spec.id, hash: nibbleHash, material, width, height, baseLayer, structureLayer, objectLayer, wallDecor, interactables, spawn }) : null;
   const map = {
     id: spec.id,
     globalPosistion: { x: spec.globalX, y: spec.globalY },
@@ -815,11 +824,13 @@ export function generateNetworkRoom(spec, budget) {
     ...(cfg._void ? { _void: true } : {}),
     spawnX: spawn.x,
     spawnY: spawn.y,
-    tilesets: withExtSheets([...skinned.sheets, ...sheets]).concat(wallDecor ? [WALL_DECALS_SHEET] : []),
+    tilesets: withExtSheets([...skinned.sheets, ...sheets]).concat(wallDecor ? [WALL_DECALS_SHEET] : []).concat(nibbled?.sheet ? [nibbled.sheet] : []),
     layers: [
       { name: LayerName.GROUND_BASE, data: baseLayer },
       { name: LayerName.GROUND_OVERLAY, data: overlayLayer },
       { name: LayerName.GROUND_DECOR, data: decorLayer },
+      ...wallSpill,
+      ...(nibbled?.spill ?? []),
       { name: LayerName.OBJECTS, data: objectLayer },
       { name: LayerName.STRUCTURES, data: structureLayer },
       ...(wallDecor ? [{ name: LayerName.WALL_DECOR, data: wallDecor }] : []),

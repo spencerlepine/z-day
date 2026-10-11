@@ -1,45 +1,43 @@
-- Area-internal paths between chunks: [TODO]
-  Context for the implementer:
-  -> An area is one rect holding 1+ "foundations" — clear markers it claimed as building ground
-     (lib/areas/place.ts, MAP-V2-AREAS-DESIGN.md). A split area (e.g. cabin clusters in forest) has
-     multiple foundations with raw terrain between them; nothing connects them today.
-  -> Goal: small dirt/gravel paths joining an area's own foundations (and later its building doors).
-     These are LOCAL paths — they do NOT have to join the terrain road network (lib/roads/). Only big
-     areas beside a highway-tier road should optionally connect to it.
-  -> Reuse the roads machinery: walk/route over one area's slice (lib/roads/walk.ts findRoute obeys
-     levels + stairs), paint with the path materials (lib/roads/paint.ts pattern; `dirt-path` /
-     `gravel-path` are already in MATERIAL_ORDER, drawn over ground, under buildings).
-  -> Run it inside the area step (lib/area.ts), after buildings are stamped so paths can end at doors;
-     keep every roll positional (hashAt) — no Math.random (lint enforces).
-  -> Watch: paths must not cross foundations diagonally through future building cells; stamp buildings
-     first, then route around their solid cells.
+```
+Okay, this leads us to our next feature.
 
-3. Enforce a FULL border for a given area, it can spawn more objects as needed
-  -> the biome owns the big path gaps
-  -> the "area" owns it's "border transiations" and borders, enforce no gap w/ unit tests
-  each “area” must have hole-less border - player cannot escape
-    -> either trees (rock, log), walls, ledge, cliff, water, building, or TRANSITION
-    ->some paths far out, others connect closely
-6. Build "Areas": Place buildings, place fences, outdoor walls, cabins, roads, paths
-  -> They all fit WITHIN the confines of the open space provided by the biome, dynamic size
-  -> [DONE 2026-10-10] terrain-first placement + clear-marker foundations (MAP-V2-AREAS-DESIGN.md);
-     buildings themselves still TODO (lib/area.ts, lib/config/area-content.ts `buildings`)
-7. Add "door transiations" to outdoor buildings leading to indoor rooms - doors, hatches, ledders, stairs, etc
-8. Create Indoor rooms! Wire them all together, nested indoor rooms (more "door transitions"), indoor ledges, etc..
-9. Place chests/interactables everywhere (outdoor + indoor buildings)
-  -> Needs fine tuning for game balancing
-10. Difficulty for each map area, which hostile/enemies spawn there, which passive mobs spawn there
-  -> Assign a BOSS to an overworld/room, give it dynamic valid spawn point (based on seed)
-  -> Monster spawning is based on biome now?! Can have multiple types in one single "Area" if the area spans two biomes..
-11. Game source code unit test
-  -> Enforce valid health/food/supplies for the entire map, make sure it's logically playable (with buffer depending on tuning..)
-  - only “contract” is chests at that point,
-    -set a best guess number in the map gen tool 
-    -game source code imports those maps and cross-refs loot tables, throws and error if the game balance is off in unit test
-    -iterate/tweak map gen based on that
-    -that’s the only way to enforce it, one of the tools needs to read actual loot tables
+Every single "area" must have a fully closed border - no gaps. We can valid with unit tests to enforce it too, you don't need to go crazy.
+
+It must have a hole-less border so player cannot escape. If they escape an area and walk around the raw boimes, they could escape the entire map.
+
+We box them in with either:
+transiations (existig), trees/forest (rock, log), walls, ledge, cliff, water, building
 
 ---
+
+Now, we haven't really built out the forest feature in the game — biomes. We might need to take a step back and implement those forests too. When the forest are getting really dense, they can be fully tiled and have no gaps in them. Which could act like a border. And then another way we can have borders is like cliffs and walls, so logically the player  can't walk past it. 
+
+Keep in mind, 
+
+A game map must optimize for navigation, pacing, sightlines, landmarks, encounter placement and player comprehension.
+
+A procedurally realistic mountain range might block the only route to a required quest. A river might create an impassable barrier. A realistic town layout might be tedious to navigate.
+
+I'd add a gameplay-aware pass after terrain generation that can reshape, annotate or reject a map.
+
+
+The goal is not to have complex code here. The goal is to build a playable game.
+```
+
+
+
+
+
+
+
+
+2. Area-internal paths between chunks: [WIP]
+3. Enforce a FULL border for a given "area", it can spawn more objects as needed
+
+---
+
+Fix excessive roads errrywhere
+Fix too many ground patches (layered patch ONTOP of ground where buildingds/areas are?)
 
 
 each “area”
@@ -62,6 +60,9 @@ only “contract” is chests at that point,
 
 that’s the only way to enforce it, one of the tools needs to read actual loot tables
 
+Interactables will never be outside the bounds of a room, the only spawn within rooms.
+
+An "area" needs to cover the entire viewport of the player + buffer terrain gap fill is only important for the map full screen mode!
 
 ---
 
@@ -72,14 +73,9 @@ Layers
     - Biome Depth [DONE] - cliffs, ledges, etc -> /home/spenlep/workplace/z-day/V2-DEPTH.md
     - Biome Paths [DONE] - dirt/gravel path, road, rail-road, etc
     - Boime Props [DONE] -  trees, bushes, rocks, locks, ferns, ...
-
-  3. Area - roads/paths, buildings, houses, buildings w/ doors, ladders, hatches, more props like fences, chests, garbage cans (all the interactables!)
+  3. Area [DONE] - roads/paths, buildings, houses, buildings w/ doors, ladders, hatches, more props like fences, chests, garbage cans (all the interactables!)
   Roads are a bridge between areas and biomes - this is the only time they connect!!
-  4. Indoor - accessible via doors/hatches, it's own room [will be flesh out later], but this doesn't get rendered on the overworld, it's it's own this, just treat it as a single "area", and has many more door transiations to other indoor areas or floor-level buiding. Indoor room can be ground level, or nested rooms can lead to attic, or basements (up and down nesting)
-
-Interactables will never be outside the bounds of a room, the only spawn within rooms.
-
-An "area" needs to cover the entire viewport of the player + buffer terrain gap fill is only important for the map full screen mode!
+  4. Indoor [TODO] - accessible via doors/hatches, it's own room [will be flesh out later], but this doesn't get rendered on the overworld, it's it's own this, just treat it as a single "area", and has many more door transiations to other indoor areas or floor-level buiding. Indoor room can be ground level, or nested rooms can lead to attic, or basements (up and down nesting)
 
 ```
 Terrain (background color)

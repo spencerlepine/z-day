@@ -7,9 +7,10 @@ import { findOverlaps } from '../lib/world.ts';
 import { homeOf } from '../lib/graph.ts';
 import { groundMaterialOf } from '../lib/tiles.ts';
 import { LIQUIDS } from '../lib/config/biomes/index.ts';
+import { unreachable } from '../lib/reach.ts';
 
 import { MAPS_DIR, GRAPH_FILE, MINIMAP_FILE } from '../lib/paths.ts';
-import type { GameMap, Link } from '../lib/types.ts';
+import type { AreaExit, GameMap, Link } from '../lib/types.ts';
 import type { Manifest, ManifestRoom } from '../lib/minimap/manifest.ts';
 
 const readJson = (f: string) => JSON.parse(fs.readFileSync(path.join(MAPS_DIR, f), 'utf-8'));
@@ -26,7 +27,7 @@ const overworlds = maps
   .map((m) => ({ id: m.id, x: m.globalPosistion.x, y: m.globalPosistion.y, width: m.width, height: m.height }));
 for (const [a, b] of findOverlaps(overworlds)) failures.push(`overlap: ${a} and ${b}`);
 
-// Every spawn is inside its map and never on (or at the edge of) a liquid.
+// Every spawn is inside its map and never on (or at the edge of) a liquid, or on void.
 for (const m of maps) {
   if (!(m.spawnX >= 0 && m.spawnX < m.width && m.spawnY >= 0 && m.spawnY < m.height)) {
     failures.push(`spawn: ${m.id} spawn (${m.spawnX},${m.spawnY}) is outside the map`);
@@ -35,8 +36,16 @@ for (const m of maps) {
   const i = m.spawnY * m.width + m.spawnX;
   const liquid = m.layers.map((l) => groundMaterialOf(l.data[i])).find((mat) => LIQUIDS.includes(mat));
   if (liquid) failures.push(`spawn: ${m.id} spawns on ${liquid} at (${m.spawnX},${m.spawnY})`);
+  if (!m.layers.some((l) => l.name.startsWith('ground') && l.data[i])) failures.push(`spawn: ${m.id} spawns on void at (${m.spawnX},${m.spawnY})`);
   const stood = m.layers.find((l) => ['objects', 'structures'].includes(l.name) && l.data[i]);
   if (!m.indoor && stood) failures.push(`spawn: ${m.id} spawns on a ${stood.name} tile at (${m.spawnX},${m.spawnY})`);
+  // Nor on building art (blocking cells go to structures, the rest to ground-decor), in a building lot, or on a door.
+  const decor = m.layers.find((l) => l.name === 'ground-decor' && l.data[i]);
+  if (!m.indoor && decor) failures.push(`spawn: ${m.id} spawns on a ground-decor tile at (${m.spawnX},${m.spawnY})`);
+  const lot = (m.foundations ?? []).find((f) => m.spawnX >= f.x && m.spawnX < f.x + f.width && m.spawnY >= f.y && m.spawnY < f.y + f.height);
+  if (lot) failures.push(`spawn: ${m.id} spawns inside a building lot at (${m.spawnX},${m.spawnY})`);
+  const door = m.interactables.find((d) => d.type === 'door' && d.x === m.spawnX && d.y === m.spawnY);
+  if (door) failures.push(`spawn: ${m.id} spawns on a door at (${m.spawnX},${m.spawnY})`);
   // Foundations (building ground, MAP-V2-AREAS-DESIGN.md) sit inside the map and hold no props.
   for (const f of m.foundations ?? []) {
     if (f.x < 0 || f.y < 0 || f.x + f.width > m.width || f.y + f.height > m.height) failures.push(`foundations: ${m.id} has one outside the map`);
@@ -75,6 +84,62 @@ for (const { from, to } of graph.links) {
   if (nodeIds.has(from) && nodeIds.has(to) && !areaLinked(homeOf(from), homeOf(to))) {
     failures.push(`graph: link ${from} → ${to} jumps between unlinked areas ${homeOf(from)} and ${homeOf(to)}`);
   }
+}
+
+// Transitions: each overworld link has `area_exit` bands at both ends, every rect inside its map, exactly
+// one rect per destination holding the arrival — on free ground, outside every transition — and the two
+// ends the same size or one apart (small ↔ small | medium, medium ↔ medium, large ↔ large).
+const PAIRS = new Set(['small-small', 'medium-small', 'medium-medium', 'large-large']);
+const exitsOf = (m: GameMap) => m.interactables.filter((i) => i.type === 'area_exit') as unknown as AreaExit[];
+const overworldMaps = new Map(maps.filter((m) => !m.indoor).map((m) => [m.id, m]));
+for (const m of overworldMaps.values()) {
+  const all = exitsOf(m);
+  const inAny = (p: { x: number; y: number }) => all.some((r) => p.x >= r.x && p.x < r.x + r.width && p.y >= r.y && p.y < r.y + r.height);
+  const byDest = new Map<string, AreaExit[]>();
+  for (const e of all) {
+    if (e.x < 0 || e.y < 0 || e.x + e.width > m.width || e.y + e.height > m.height) failures.push(`transitions: ${m.id} ${e.id} lies outside the map`);
+    byDest.set(e.destination, [...(byDest.get(e.destination) ?? []), e]);
+  }
+  for (const [dest, group] of byDest) {
+    const where = `transitions: ${m.id} → ${dest}`;
+    const primary = group.filter((e) => e.arrival);
+    if (primary.length !== 1) {
+      failures.push(`${where} has ${primary.length} arrivals, needs exactly 1`);
+      continue;
+    }
+    const e = primary[0]!;
+    const a = e.arrival!;
+    if (a.x < 0 || a.y < 0 || a.x >= m.width || a.y >= m.height) failures.push(`${where} arrives outside the map`);
+    else {
+      if (inAny(a)) failures.push(`${where} arrives inside a transition`);
+      if (m.layers.some((l) => ['objects', 'structures'].includes(l.name) && l.data[a.y * m.width + a.x])) failures.push(`${where} arrives on a blocked tile`);
+    }
+    // The zone faces its neighbour: its weight centre lies on the neighbour's side of this map's middle.
+    const other = overworldMaps.get(dest);
+    if (other) {
+      let [cx, cy, n] = [0, 0, 0];
+      for (const r of group) {
+        cx += (r.x + r.width / 2) * r.width * r.height;
+        cy += (r.y + r.height / 2) * r.width * r.height;
+        n += r.width * r.height;
+      }
+      // In the map's own stretched coordinates, as the 8 slices are cut (a 200×60 strip is as wide as it is tall).
+      const [zx, zy] = [(cx / n - m.width / 2) / (m.width / 2), (cy / n - m.height / 2) / (m.height / 2)];
+      const [nx, ny] = [(other.globalPosistion.x + other.width / 2 - (m.globalPosistion.x + m.width / 2)) / (m.width / 2), (other.globalPosistion.y + other.height / 2 - (m.globalPosistion.y + m.height / 2)) / (m.height / 2)];
+      if (zx * nx + zy * ny <= 0) failures.push(`${where} lies on the far side of the map from ${dest}`);
+    }
+    const back = other && exitsOf(other).find((b) => b.destination === m.id && b.arrival);
+    if (!back) failures.push(`${where} has no exit back`);
+    else if (!PAIRS.has([e.size, back.size].sort().join('-'))) failures.push(`${where} (${e.size}) ↔ ${back.size} is not an allowed pair`);
+  }
+}
+for (const { from, to } of graph.links) {
+  if (overworldMaps.has(from) && overworldMaps.has(to) && !exitsOf(overworldMaps.get(from)!).some((e) => e.destination === to)) failures.push(`transitions: ${from} has no exit to ${to}`);
+}
+
+// Reachability (lib/reach.ts): from its spawn, a player can walk to every one of an overworld map's transitions.
+for (const m of maps.filter((m) => !m.indoor)) {
+  for (const d of unreachable(m as Parameters<typeof unreachable>[0])) failures.push(`reach: ${m.id} cannot reach its transition to ${d} from the spawn`);
 }
 
 // Every map can be reached from every other.

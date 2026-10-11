@@ -104,8 +104,8 @@ parts:
 Opt-in, for taller and sloped city buildings (`models/city/`; unused keys change nothing):
 `max_height: 5` on a model lifts the 1..3 clamp on its blocks' `h` (an office tower h5 behind a
 podium h1, the sprite grows to `D + 5` rows); `ramp: east|west|north|south` on a part slopes its
-box's top down from `z1` at that end to `low` px above `z0` at the other (a parking garage ramp; pair
-with `uncut: true` to stand it in a cut-away block, `models/city/parking-garage`).
+box's top down from `z1` at that end to `low` px above `z0` at the other (a ramp; pair
+with `uncut: true` to stand it in a cut-away block).
 
 A shaped building's sprite is still its bounds' cells; cells no block covers are transparent ground
 (collider: one rect per block, `colliders_px` in the per-sprite JSON; red in `grid-4x.png`).
@@ -536,7 +536,7 @@ wall materials, 50001-54160):
 | `buildings-airport` | 3310001 | 72 | 4800 (shipped, art only; not yet placed by the map generator; airport: passenger terminal 13x6 (arched glass barrel-vault hall, vestibule door, baggage wing, glazed stepped rotunda), control tower 5x5 (tapered octagonal shaft, flared glass cab, `prism` parts), curbside canopy 8x2 (facade); S door enterable; block 3310001-3320000, whole 3300001-3399999 is the airfield's) |
 | `buildings-airfield` | 3320001 | 90 | 7872 (shipped, art only; not yet placed; military airfield: barrel-vault maintenance hangar 10x7, camouflaged arch hangar 8x8 h3, hardened aircraft shelter 9x8, MP gatehouse 7x3 (S/E/N; glazed half-hex sentry bay, red-banded pylon); S person door enterable, hangar doors art; block 3320001-3340000) |
 | `buildings-city-grocery` | 3500001 | 24 | 3744 (shipped, art only; not yet placed by the map generator; abandoned city: Food King supermarket 13x7, glass-fronted sales wings behind a sign tower (h4), loading-dock wing; S glass entry door enterable; block 3500001-3510000, whole 3500001-3599999 is the abandoned city's) |
-| `buildings-city-blocks` | 3510001 | 144 | 7824 (shipped, art only; not yet placed; abandoned city, `models/city/`: walk-up apartments 6x4 h4 (+ shelled twin), corner shop with mansard turret 5x5, bank with pedimented portico 6x4, office tower stub 6x6 h5, parking garage 7x5 with ramp (facade); S front doors enterable; block 3510001-3540000) |
+| `buildings-city-blocks` | 3510001 | 144 | 7824 (shipped, art only; not yet placed; abandoned city, `models/city/`: walk-up apartments 6x4 h4 (+ shelled twin), corner shop with mansard turret 5x5, bank with pedimented portico 6x4, office tower stub 6x6 h5; S front doors enterable; block 3510001-3540000) |
 | `buildings-broadcast` | 3610001 | 80 | 3072 (shipped, art only; not yet placed by the map generator; radio broadcast station WKZD: art-deco transmitter hall 9x5 (h5 fin tower, spire mast + lit beacon, rounded wings via `prism` drums on `kind: footprint` blocks), streamline studio 7x4 h2 (half-round end), generator shed 3x2, helix house 2x2; S door enterable; block 3610001-3620000) |
 | `buildings-mines` | 3210001 | 131 | 3312 (shipped, art only; not yet placed by the map generator; the Mines, `.dev/features/MINES-DESIGN.md`: timber headframe + shaft house 4x4 and steel headframe 4x3 (S only, door = the cage to L3), ore bin / tipple 3x3 (facade), mine office, assay shed, powder magazine (S only), hoist house h1/h2, change house 6x3) |
 

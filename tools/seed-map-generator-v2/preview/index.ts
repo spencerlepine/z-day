@@ -5,7 +5,7 @@
 
 import { loadSheets } from './sheets.ts';
 import { mountDepth, type DepthData } from './depth.ts';
-import { mountRoads, type RoadsData } from './roads.ts';
+import { mountRoads, mountTransitions, type RoadsData } from './roads.ts';
 import { saveUrl, readUrl } from './url.ts';
 
 interface Layer {
@@ -122,7 +122,7 @@ const maps: PreviewMap[] = (await Promise.all(graph.nodes.map(({ id }) => getJso
 }));
 const terrain = { ...world.terrain, id: 'terrain', terrain: true };
 const depth = world.depth ? mountDepth(world.depth, () => requestDraw()) : null;
-const roads = world.roads ? mountRoads(world.roads, () => requestDraw()) : null;
+const [roads, transitions] = [world.roads ? mountRoads(world.roads, () => requestDraw()) : null, await mountTransitions(() => requestDraw(), MAPS_DIR, maps)];
 
 const { ensureSheets, sourceOf, colorOf } = await loadSheets(ASSETS, report, world.objectSheets);
 
@@ -430,7 +430,7 @@ function draw() {
 
   for (const v of [overworld, indoor].filter((v): v is View => !!v)) {
     if (v.ready) paint(v, level, targets.get(v)!);
-    if (v === overworld) for (const overlay of [depth, roads]) overlay?.draw(ctx, cam, cam.zoom * dpr(), dpr());
+    if (v === overworld) for (const overlay of [depth, roads, transitions]) overlay?.draw(ctx, cam, cam.zoom * dpr(), dpr());
     if (state.markers) {
       drawLinks(v);
       if (v === indoor) drawOverworldDoors(v);

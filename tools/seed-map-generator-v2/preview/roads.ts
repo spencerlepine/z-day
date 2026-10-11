@@ -126,3 +126,6 @@ function mountRoads(roads: RoadsData, redraw: () => void) {
 }
 
 export { mountRoads };
+
+// The transitions overlay (./transitions.ts) is mounted beside this one.
+export { mountTransitions } from './transitions.ts';

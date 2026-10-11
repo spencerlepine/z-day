@@ -174,8 +174,8 @@ export const rooms = [
     // The ticket kiosk by the way in (`buildings-botanical`'s `anchors`: beside the trail up from Residential South).
     landmarks: [{ sheet: 'buildings-botanical', models: { 'botanical-ticket-kiosk': 1 } }] },
   // The abandoned city past downtown (`.dev/features/ABANDONED-CITY-DESIGN.md`): a grid of paved streets (`streets`) over
-  // concrete lots and dead verges (`AreaType.CITY`), the avenue of walk-ups, the corner shop, the bank, the office stub
-  // and the parking garage (the `city-avenue` district), Hollis Food King behind its fenced parking lot (`city-market`),
+  // concrete lots and dead verges (`AreaType.CITY`), the avenue of walk-ups, the corner shop, the bank and the office
+  // stub (the `city-avenue` district), Hollis Food King behind its fenced parking lot (`city-market`),
   // more blocks, storefronts and shelled ruins rolled round them on street lots (`art`, `lots`), the buses, box trucks,
   // traffic lights, streetlights, cart corrals and rubble `CONFIG.props` (props/city.mjs). No enemies or boss yet.
   // Appended last and `place`d north of the Warehouse District (downtown's main street; its one link), over

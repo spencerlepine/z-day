@@ -122,6 +122,37 @@ export interface Grid extends Rect {
   biomeStats?: BiomeStats;
 }
 
+// A door interactable (the game's MapInteractable, src/entities/world/InteractableRegistry.ts): `arrival`
+// is the tile off the door's own where a player stepping back out through its partner lands.
+export interface Door {
+  id: string;
+  type: 'door';
+  x: number;
+  y: number;
+  destination: string;
+  arrival: Point;
+  arrivalFacing: 'up' | 'down' | 'left' | 'right';
+  sprites: { intact: string; damaged: string; highlight: string };
+}
+
+// An invisible overworld transition (the game's `area_exit`, src/entities/world/InteractableRegistry.ts): walking
+// into its rectangle carries the player to `destination`, arriving by that map's exit back to this one.
+// A destination may be served by several rects (bands, split bands, Ls); exactly one holds the `arrival`
+// players from there land on. `size` is the generator's class (lib/config/transitions.ts), for the preview
+// and verify-maps.
+export interface AreaExit {
+  id: string;
+  type: 'area_exit';
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  destination: string;
+  arrival?: Point;
+  arrivalFacing?: 'up' | 'down' | 'left' | 'right';
+  size: 'small' | 'medium' | 'large';
+}
+
 // A map in the game's JSON contract.
 export interface GameMap {
   id: string;
@@ -136,6 +167,7 @@ export interface GameMap {
   spawnY: number;
   tilesets: string[];
   layers: Layer[];
-  interactables: unknown[];
+  interactables: (Door | AreaExit | Record<string, unknown>)[];
   foundations?: Rect[]; // map-local open squares reserved for buildings (MAP-V2-AREAS-DESIGN.md); overworld only
+  stats?: Record<string, number>; // what the area stamper placed (lib/areas/stamp.ts); overworld only, for the log
 }

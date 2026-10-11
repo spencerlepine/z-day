@@ -1,4 +1,4 @@
-# Building sheet: the abandoned city's taller blocks: walk-up apartments (+ shelled), corner shop with turret, bank, office tower stub, parking garage.
+# Building sheet: the abandoned city's taller blocks: walk-up apartments (+ shelled), corner shop with turret, bank, office tower stub.
 # APPEND entries only: gids are first-fit in listed order, and an entry expands condition x height x facing, so
 # editing an entry's lists moves every later variant.
 name: buildings-city-blocks
@@ -23,4 +23,3 @@ entries:
   - {model: ../models/city/corner-shop.building.yaml, conditions: [intact, abandoned-1, abandoned-2, damaged, burnt, collapsed]}
   - {model: ../models/city/bank.building.yaml, conditions: [intact, abandoned-1, abandoned-2, damaged, burnt, collapsed]}
   - {model: ../models/city/office-stub.building.yaml, conditions: [intact, abandoned-1, abandoned-2, damaged, burnt, collapsed]}
-  - {model: ../models/city/parking-garage.building.yaml, conditions: [intact, abandoned-1, abandoned-2, damaged, burnt, collapsed]}

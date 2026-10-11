@@ -8,6 +8,7 @@ import { materialsOf, buildWalk } from './walk.ts';
 import { buildNetwork } from './network.ts';
 import { paintRoads } from './paint.ts';
 import { reserve } from './reserve.ts';
+import { FEATURES } from '../config/features.ts';
 import type { Depth, Grid, Node, Roads } from '../types.ts';
 
 // `areas`: the overworld areas; `links`: the overworld links between them, each to get a route.
@@ -16,9 +17,15 @@ function buildRoads(source: Grid, depth: Depth, areas: Node[], links: [string, s
   const materials = materialsOf(grid);
   const walk = buildWalk(grid, depth, materials);
   const local = areas.map((a) => ({ id: a.id, x: a.x - grid.x, y: a.y - grid.y, width: a.width, height: a.height }));
-  const { cells, links: cellLinks, routes, dropped, areas: areaStats } = buildNetwork(grid, walk, local, links);
-  const { tiles, bridges, painted } = paintRoads(grid, walk, materials, routes);
-  const reserved = reserve(walk, routes, painted);
+  // The areas' foundations (lib/areas/place.ts): routes go round them, so buildings are not cut by a road.
+  const buildable = new Uint8Array(walk.w * walk.h);
+  for (const f of areas.flatMap((a) => a.foundations ?? [])) {
+    for (let y = f.y - grid.y; y < f.y - grid.y + f.height; y++) buildable.fill(1, y * walk.w + f.x - grid.x, y * walk.w + f.x - grid.x + f.width);
+  }
+  const { cells, links: cellLinks, routes, dropped, areas: areaStats } = buildNetwork(grid, walk, local, links, buildable);
+  // Roads off (lib/config/features.ts): the routes stand (the transitions read them), nothing is drawn or kept clear.
+  const { tiles, bridges, painted } = FEATURES.roads ? paintRoads(grid, walk, materials, routes) : { tiles: 0, bridges: 0, painted: new Uint8Array(walk.w * walk.h) };
+  const reserved = FEATURES.roads ? reserve(walk, routes, painted) : new Uint8Array(walk.w * walk.h);
   const pct = (n: number) => +((n / (grid.width * grid.height)) * 100).toFixed(2);
   const byTier = routes.reduce<Record<number, number>>((acc, r) => ({ ...acc, [r.tier]: (acc[r.tier] ?? 0) + 1 }), {});
   const roads: Roads = {

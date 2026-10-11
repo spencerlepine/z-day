@@ -1,80 +1,77 @@
+import { WILDERNESS } from './area-content/wilderness.ts';
+import { FARM } from './area-content/farm.ts';
+import { INDUSTRIAL } from './area-content/industrial.ts';
+import { INDUSTRIAL2 } from './area-content/industrial-2.ts';
+import { DRY } from './area-content/dry.ts';
+import { MILITARY } from './area-content/military.ts';
+import { TOWN } from './area-content/town.ts';
+import { TOWN2 } from './area-content/town-2.ts';
+import { WATER } from './area-content/water.ts';
+
 // What each area needs from the terrain (MAP-V2-AREAS-DESIGN.md). An area claims `chunks` clear
 // markers — same-level open squares (lib/areas/openings.ts) — as its building foundations.
 //   chunks     squares it needs, biggest first: { size, count } (tiles per side)
 //   fits       biomes whose terrain matches its buildings (MAP-V2-MISSING-AREAS.md "Fits" column);
 //              empty/omitted = any biome
 //   nearWater  prefers foundations beside water (docks, harbors, pump houses)
-//   buildings  TODO(user): the building list to stamp into the foundations (lib/area.ts) — names from
-//              src/assets/sprites/tiles/objects/static/buildings-*.json. Empty until each area is built out.
+//   buildings  the buildings to stamp into the foundations (lib/areas/stamp.ts), biggest footprint first
+//              wins its spot; empty until the area is built out. Per entry:
+//                sheet   the object sheet (static/<sheet>.json, src/assets/sprites/tiles/objects)
+//                pick    object names in it (`*` patterns); one variant is rolled per area
+//                enter   room id its door leads to (an `entry: enter` variant; else the door is art only)
+//   zones      paved ground laid before anything else (lib/areas/zones.ts); buildings keep off it
+//                runway  an east-west strip along the `side` edge of a foundation, with its paint
+//                apron   a whole foundation, with taxi line and stands
+//                taxiway a 3-wide strip (an L) between two zones, `joins: [from, to]`
+//   paths      walkways from every building's door to its foundation's south edge (lib/areas/paths.ts), in a ground `material`
+//              (dirt-path, gravel-path, dirt-road, paved-road, sidewalk), `width` 1 or 2 tiles (default 2)
 export interface AreaChunk {
   size: number;
   count: number;
+}
+
+export interface BuildingSpec {
+  sheet: string;
+  pick: string[];
+  enter?: string;
+}
+
+export interface ZoneSpec {
+  id: string;
+  kind: 'runway' | 'apron' | 'taxiway';
+  foundation: number; // not used by a taxiway
+  side?: 'n' | 's'; // runway only
+  joins?: [string, string]; // taxiway only: the zones it links, an L of legs from the first's middle to the second's
+}
+
+export interface PathSpec {
+  material: string;
+  width?: number;
 }
 
 export interface AreaContent {
   chunks: AreaChunk[];
   fits?: string[];
   nearWater?: boolean;
-  buildings: string[];
+  buildings: BuildingSpec[];
+  zones?: ZoneSpec[];
+  paths?: PathSpec;
 }
 
 // How much of the world square the areas should fill — lower = roomier world, more biome between areas.
 const FILL = 0.28;
 
+// Per-area content lives in area-content/<group>.ts, merged here.
 const CONTENT: Record<string, AreaContent> = {
-  // Wilderness / start
-  '001_overworld': { chunks: [{ size: 16, count: 2 }], fits: ['forest'], buildings: [] },
-  '002_overworld': { chunks: [{ size: 24, count: 1 }], fits: ['forest', 'plains', 'meadow'], buildings: [] },
-  '011_overworld': { chunks: [{ size: 16, count: 1 }], fits: ['forest', 'stone', 'deep-mountain'], buildings: [] },
-  '012_overworld': { chunks: [{ size: 24, count: 1 }], fits: ['dense-forest', 'forest'], buildings: [] },
-  '013_overworld': { chunks: [{ size: 16, count: 1 }], fits: ['forest', 'taiga'], buildings: [] },
-  // Farm / rural
-  '003_overworld': { chunks: [{ size: 32, count: 1 }, { size: 16, count: 2 }], fits: ['plains', 'meadow'], buildings: [] },
-  '014_overworld': { chunks: [{ size: 32, count: 1 }, { size: 16, count: 1 }], fits: ['plains', 'meadow', 'dead-forest'], buildings: [] },
-  '015_overworld': { chunks: [{ size: 32, count: 1 }], fits: ['plains', 'meadow'], buildings: [] },
-  '016_overworld': { chunks: [{ size: 24, count: 2 }], fits: ['forest', 'swamp', 'plains'], buildings: [] },
-  '017_overworld': { chunks: [{ size: 48, count: 1 }], fits: ['plains', 'scrubland'], buildings: [] },
-  '018_overworld': { chunks: [{ size: 32, count: 1 }], fits: ['forest', 'urban', 'dead-forest'], buildings: [] },
-  // Spooky
-  '019_overworld': { chunks: [{ size: 32, count: 1 }, { size: 16, count: 1 }], fits: ['dead-forest', 'autumn-wood'], buildings: [] },
-  // Rail / industrial
-  '007_overworld': { chunks: [{ size: 48, count: 1 }], fits: ['plains', 'forest', 'urban'], buildings: [] },
-  '010_overworld': { chunks: [{ size: 16, count: 1 }], fits: ['forest', 'stone', 'mountain-pass'], buildings: [] },
-  '020_overworld': { chunks: [{ size: 48, count: 1 }, { size: 24, count: 1 }], fits: ['plains', 'lake', 'urban'], nearWater: true, buildings: [] },
-  '021_overworld': { chunks: [{ size: 32, count: 1 }], fits: ['urban', 'plains', 'meadow'], buildings: [] },
-  '022_overworld': { chunks: [{ size: 48, count: 1 }, { size: 24, count: 1 }], fits: ['urban', 'ashland'], buildings: [] },
-  '023_overworld': { chunks: [{ size: 48, count: 1 }], fits: ['urban', 'plains', 'meadow'], buildings: [] },
-  '009_overworld': { chunks: [{ size: 32, count: 1 }], fits: ['urban', 'scrubland'], buildings: [] },
-  '024_overworld': { chunks: [{ size: 32, count: 2 }], fits: ['desert', 'scrubland', 'badlands'], buildings: [] },
-  // Dry / mining / western
-  '025_overworld': { chunks: [{ size: 32, count: 2 }], fits: ['badlands', 'stone', 'deep-mountain'], buildings: [] },
-  '008_overworld': { chunks: [{ size: 48, count: 1 }], fits: ['badlands', 'desert', 'scrubland'], buildings: [] },
-  '026_overworld': { chunks: [{ size: 24, count: 1 }], fits: ['rocky-snow', 'tundra'], buildings: [] },
-  '027_overworld': { chunks: [{ size: 16, count: 2 }], fits: ['stone', 'deep-mountain', 'rocky-snow'], buildings: [] },
-  // Military
-  '006_overworld': { chunks: [{ size: 32, count: 1 }, { size: 16, count: 1 }], fits: ['mountain-pass', 'stone', 'tundra'], buildings: [] },
-  '028_overworld': { chunks: [{ size: 32, count: 1 }], fits: ['mountain-pass', 'plains'], buildings: [] },
-  '029_overworld': { chunks: [{ size: 24, count: 1 }], fits: ['mountain-pass', 'plains'], buildings: [] },
-  '030_overworld': { chunks: [{ size: 64, count: 1 }, { size: 24, count: 1 }], fits: ['plains', 'meadow', 'savanna'], buildings: [] },
-  '031_overworld': { chunks: [{ size: 16, count: 2 }], fits: ['stone', 'mountain-pass', 'rocky-snow'], buildings: [] },
-  // Town / city
-  '032_overworld': { chunks: [{ size: 24, count: 2 }], fits: ['plains', 'urban', 'savanna'], buildings: [] },
-  '033_overworld': { chunks: [{ size: 32, count: 1 }], fits: ['plains', 'urban'], buildings: [] },
-  '005_overworld': { chunks: [{ size: 48, count: 1 }, { size: 24, count: 2 }], fits: ['urban', 'plains', 'meadow'], buildings: [] },
-  '034_overworld': { chunks: [{ size: 64, count: 1 }, { size: 32, count: 1 }], fits: ['urban', 'plains', 'meadow'], buildings: [] },
-  '035_overworld': { chunks: [{ size: 32, count: 1 }], fits: ['urban', 'plains', 'meadow'], buildings: [] },
-  '036_overworld': { chunks: [{ size: 48, count: 1 }], fits: ['urban', 'ashland'], buildings: [] },
-  '004_overworld': { chunks: [{ size: 64, count: 1 }, { size: 24, count: 1 }], fits: ['urban', 'plains', 'meadow'], buildings: [] },
-  '037_overworld': { chunks: [{ size: 32, count: 1 }], fits: ['desert', 'plains', 'scrubland'], buildings: [] },
-  '038_overworld': { chunks: [{ size: 24, count: 1 }], fits: ['plains', 'desert', 'scrubland'], buildings: [] },
-  '039_overworld': { chunks: [{ size: 64, count: 1 }, { size: 24, count: 1 }], fits: ['plains', 'meadow', 'savanna'], buildings: [] },
-  // Water / port
-  '040_overworld': { chunks: [{ size: 48, count: 1 }], fits: ['ocean', 'lake'], nearWater: true, buildings: [] },
-  '041_overworld': { chunks: [{ size: 32, count: 1 }], fits: ['ocean', 'lake', 'urban'], nearWater: true, buildings: [] },
-  '042_overworld': { chunks: [{ size: 12, count: 1 }], fits: ['ocean', 'lake'], nearWater: true, buildings: [] },
-  '043_overworld': { chunks: [{ size: 24, count: 1 }], fits: ['lake', 'ocean'], nearWater: true, buildings: [] },
-  '044_overworld': { chunks: [{ size: 16, count: 1 }], fits: ['lake'], nearWater: true, buildings: [] },
-  '045_overworld': { chunks: [{ size: 12, count: 1 }], fits: ['lake'], nearWater: true, buildings: [] },
+  ...WILDERNESS,
+  ...FARM,
+  ...INDUSTRIAL,
+  ...INDUSTRIAL2,
+  ...DRY,
+  ...MILITARY,
+  ...TOWN,
+  ...TOWN2,
+  ...WATER,
 };
 
 export { CONTENT, FILL };

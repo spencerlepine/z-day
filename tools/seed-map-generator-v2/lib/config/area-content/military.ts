@@ -1,0 +1,96 @@
+import type { AreaContent } from '../area-content.ts';
+
+export const MILITARY: Record<string, AreaContent> = {
+  '006_overworld': {
+    chunks: [
+      { size: 32, count: 1 },
+      { size: 24, count: 1 },
+    ],
+    fits: ['mountain-pass', 'stone', 'tundra'],
+    buildings: [
+      { sheet: 'buildings-blast-bunkers', pick: ['blast-bunkers-blast-bunker-s-h1-intact'] },
+      { sheet: 'buildings-bunkers', pick: ['bunkers-bunker-medium-s-h1-intact'] },
+      { sheet: 'buildings-bunkers', pick: ['bunkers-bunker-medium-s-h1-intact'] },
+      { sheet: 'buildings-bunkers', pick: ['bunkers-pillbox-small-s-h1-intact'] },
+      { sheet: 'buildings-bunkers', pick: ['bunkers-pillbox-small-s-h1-intact'] },
+      { sheet: 'buildings-vents', pick: ['vents-vent-concrete-s-h1-intact', 'vents-vent-louvred-s-h1-intact', 'vents-vent-panel-s-h1-intact'] },
+      { sheet: 'buildings-vents', pick: ['vents-vent-concrete-s-h1-intact', 'vents-vent-louvred-s-h1-intact', 'vents-vent-panel-s-h1-intact'] },
+      { sheet: 'buildings-guardshacks', pick: ['guardshacks-guardshack-steel-s-h1-intact', 'guardshacks-guardshack-block-s-h1-intact'] },
+      { sheet: 'buildings-guardshacks', pick: ['guardshacks-guardshack-steel-s-h1-intact', 'guardshacks-guardshack-block-s-h1-intact'] },
+    ],
+    paths: { material: 'gravel-path', width: 2 },
+  },
+  '028_overworld': {
+    chunks: [
+      { size: 32, count: 2 },
+      { size: 24, count: 2 },
+    ],
+    fits: ['mountain-pass', 'plains'],
+    buildings: [
+      { sheet: 'buildings-barracks', pick: ['barracks-barracks-olive-s-h1-intact'] },
+      { sheet: 'buildings-barracks', pick: ['barracks-barracks-white-s-h1-intact'] },
+      { sheet: 'buildings-barracks', pick: ['barracks-barracks-block-s-h1-intact'] },
+      { sheet: 'buildings-quonsets', pick: ['quonsets-quonset-olive-s-h2-intact', 'quonsets-quonset-galv-s-h2-intact'] },
+      { sheet: 'buildings-quonsets', pick: ['quonsets-quonset-olive-s-h2-intact', 'quonsets-quonset-rust-s-h2-intact'] },
+      { sheet: 'buildings-quonsets', pick: ['quonsets-quonset-olive-s-h2-intact', 'quonsets-quonset-galv-s-h2-intact'] },
+      { sheet: 'buildings-quonsets', pick: ['quonsets-quonset-olive-s-h2-intact'] },
+      { sheet: 'buildings-quonsets', pick: ['quonsets-quonset-galv-s-h2-intact', 'quonsets-quonset-rust-s-h2-intact'] },
+      { sheet: 'buildings-radio', pick: ['radio-radio-*-s-h1-intact'] },
+      { sheet: 'buildings-radio', pick: ['radio-radio-*-s-h1-intact'] },
+      { sheet: 'buildings-radio', pick: ['radio-radio-*-s-h1-intact'] },
+      { sheet: 'buildings-guardshacks', pick: ['guardshacks-guardshack-steel-s-h1-intact', 'guardshacks-guardshack-block-s-h1-intact'] },
+      { sheet: 'buildings-guardshacks', pick: ['guardshacks-guardshack-steel-s-h1-intact', 'guardshacks-guardshack-block-s-h1-intact'] },
+      { sheet: 'buildings-bunkers', pick: ['bunkers-bunker-medium-s-h1-intact'] },
+    ],
+    paths: { material: 'gravel-path', width: 2 },
+  },
+  '029_overworld': {
+    chunks: [{ size: 48, count: 1 }],
+    fits: ['mountain-pass', 'plains'],
+    buildings: [
+      { sheet: 'buildings-motorpools', pick: ['motorpools-olive-gable-s-h2-intact'] },
+      { sheet: 'buildings-motorpools', pick: ['motorpools-galv-barrel-s-h2-intact'] },
+      { sheet: 'buildings-motorpools', pick: ['motorpools-olive-rust-s-h2-intact'] },
+      { sheet: 'buildings-motorpools', pick: ['motorpools-olive-gable-s-h2-intact'] },
+      { sheet: 'buildings-motorpools', pick: ['motorpools-galv-barrel-s-h2-intact'] },
+      { sheet: 'buildings-gas-canopies', pick: ['gas-canopy-red-s-h2-intact', 'gas-canopy-blue-s-h2-intact'] },
+    ],
+    paths: { material: 'gravel-path', width: 2 },
+  },
+  '030_overworld': {
+    chunks: [
+      { size: 64, count: 1 },
+      { size: 32, count: 1 },
+    ],
+    fits: ['plains', 'meadow', 'savanna'],
+    buildings: [
+      { sheet: 'buildings-airfield', pick: ['airport-hangar-barrel-s-h2-intact'] },
+      { sheet: 'buildings-airfield', pick: ['airport-hangar-arch-s-h3-intact'] },
+      { sheet: 'buildings-airfield', pick: ['airport-hardened-shelter-s-h2-intact'] },
+      { sheet: 'buildings-airfield', pick: ['airport-gatehouse-s-h1-intact'] },
+      { sheet: 'buildings-airfield', pick: ['airport-hangar-barrel-s-h2-intact'] },
+      { sheet: 'buildings-airfield', pick: ['airport-hangar-arch-s-h3-intact'] },
+      { sheet: 'buildings-airfield', pick: ['airport-hardened-shelter-s-h2-intact'] },
+      { sheet: 'buildings-airfield', pick: ['airport-gatehouse-s-h1-intact'] },
+    ],
+    zones: [
+      { id: 'runway', kind: 'runway', foundation: 0, side: 's' },
+      { id: 'apron', kind: 'apron', foundation: 1 },
+      { id: 'taxiway', kind: 'taxiway', foundation: 0, joins: ['apron', 'runway'] },
+    ],
+    paths: { material: 'gravel-path', width: 2 },
+  },
+  '031_overworld': {
+    chunks: [{ size: 24, count: 2 }],
+    fits: ['stone', 'mountain-pass', 'rocky-snow'],
+    buildings: [
+      { sheet: 'buildings-radio', pick: ['radio-radio-grey-s-h1-intact', 'radio-radio-block-s-h1-intact'] },
+      { sheet: 'buildings-radio', pick: ['radio-radio-steel-s-h1-intact'] },
+      { sheet: 'buildings-broadcast', pick: ['broadcast-generator-shed-s-h1-intact'] },
+      { sheet: 'buildings-radio', pick: ['radio-radio-block-s-h1-intact', 'radio-radio-grey-s-h1-intact'] },
+      { sheet: 'buildings-guardshacks', pick: ['guardshacks-guardshack-block-s-h1-intact', 'guardshacks-guardshack-steel-s-h1-intact'] },
+      { sheet: 'buildings-broadcast', pick: ['broadcast-generator-shed-s-h1-intact'] },
+    ],
+    paths: { material: 'gravel-path', width: 2 },
+  },
+};

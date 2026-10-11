@@ -205,8 +205,8 @@ export const districts = {
     interiors: 3,
   },
   // Hollis Old City's avenue (`.dev/features/ABANDONED-CITY-DESIGN.md`): a 3-wide paved avenue, the walk-ups, the corner
-  // shop, the bank, the office stub and maybe the parking garage facing it from the north (per-entry `models`), more
-  // walk-ups, a shelled block and the garage's backs across it (N-facing facades). The buses, traffic lights and
+  // shop, the bank and the office stub facing it from the north (per-entry `models`), more
+  // walk-ups, a shelled block and the office stub's back across it (N-facing facades). The buses, traffic lights and
   // streetlights line it (props/city.mjs, `PropAnchor.PATH`).
   'city-avenue': {
     rooms: ['Hollis Old City'],
@@ -221,9 +221,8 @@ export const districts = {
       { sheet: 'buildings-city-blocks', models: { 'city-corner-shop': 1 }, count: { min: 1, max: 1 } },
       { sheet: 'buildings-city-blocks', models: { 'city-bank': 1 }, count: { min: 1, max: 1 } },
       { sheet: 'buildings-city-blocks', models: { 'city-office-stub': 1 }, count: { min: 1, max: 1 } },
-      { sheet: 'buildings-city-blocks', models: { 'city-parking-garage': 1 }, count: { min: 0, max: 1 } },
       { sheet: 'buildings-city-blocks', models: { 'city-apartments-shelled': 1, 'city-apartments': 1 }, count: { min: 1, max: 1 } },
-      { sheet: 'buildings-city-blocks', models: { 'city-apartments': 1, 'city-apartments-shelled': 1, 'city-parking-garage': 0.6, 'city-office-stub': 0.4 }, count: { min: 3, max: 4 }, back: true },
+      { sheet: 'buildings-city-blocks', models: { 'city-apartments': 1, 'city-apartments-shelled': 1, 'city-office-stub': 0.4 }, count: { min: 3, max: 4 }, back: true },
     ],
     interiors: 5,
   },

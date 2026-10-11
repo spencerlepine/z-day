@@ -22,15 +22,16 @@ const inside = (walk: Walk, r: Rect, t: number) => {
   return x >= r.x && y >= r.y && x < r.x + r.width && y < r.y + r.height;
 };
 
-// A walkable tile inside `area`: near a random point of its inner part (`inset` of it trimmed off each
-// side), else the walkable tile of it nearest its middle. Null if none of it is walkable.
-function endIn(rng: Random, walk: Walk, area: AreaRect): number | null {
+// A walkable tile inside `area`, off its `buildable` foundations: near a random point of its inner part
+// (`inset` of it trimmed off each side), else the walkable tile of it nearest its middle. Null if none of it is
+// walkable.
+function endIn(rng: Random, walk: Walk, area: AreaRect, buildable: Uint8Array): number | null {
   const { inset, tries } = ROADS.areas;
   for (let k = 0; k < tries; k++) {
     const x = area.x + area.width * range(rng, [inset, 1 - inset]);
     const y = area.y + area.height * range(rng, [inset, 1 - inset]);
     const t = nearestOpen(walk, x, y, Math.min(area.width, area.height) / 2);
-    if (t !== null && inside(walk, area, t)) return t;
+    if (t !== null && inside(walk, area, t) && !buildable[t]) return t;
   }
   let best: number | null = null;
   let bestD = Infinity;
@@ -46,7 +47,7 @@ function endIn(rng: Random, walk: Walk, area: AreaRect): number | null {
 }
 
 // One route per linked pair of areas, added to `routes` (and `onRoad`, so later ones share it).
-function connectAreas(walk: Walk, natural: Float32Array, bridged: Float32Array, areas: AreaRect[], links: [string, string][], routes: RoadRoute[], onRoad: Uint8Array) {
+function connectAreas(walk: Walk, natural: Float32Array, bridged: Float32Array, areas: AreaRect[], links: [string, string][], routes: RoadRoute[], onRoad: Uint8Array, buildable: Uint8Array) {
   const rng = seeded('roads:areas');
   const byId = new Map(areas.map((a) => [a.id, a]));
   const failed: string[] = [];
@@ -54,8 +55,8 @@ function connectAreas(walk: Walk, natural: Float32Array, bridged: Float32Array, 
   for (const [from, to] of links) {
     const A = byId.get(from)!;
     const B = byId.get(to)!;
-    const start = endIn(rng, walk, A);
-    const end = endIn(rng, walk, B);
+    const start = endIn(rng, walk, A, buildable);
+    const end = endIn(rng, walk, B, buildable);
     if (start === null || end === null) {
       failed.push(`${from}→${to}: no walkable ground`);
       continue;

@@ -36,7 +36,8 @@ fs.writeFileSync(path.join(MAPS_DIR, GRAPH_FILE), JSON.stringify(graphOut, null,
 
 // Preview only: the world grid (terrain + biome + depth + roads), its depth topology, the road routes,
 // and the object sheets it uses (the preview can't glob them the way the game does), for preview/index.html.
-const objectSheets = grid.tilesets.filter((t) => !isGroundSheet(t)).map(sheetInfo);
+// The area maps add sheets the grid lacks (stamped buildings, lib/areas/stamp.ts).
+const objectSheets = [...new Set([...grid.tilesets, ...areaMaps.flatMap((m) => m.tilesets)])].filter((t) => !isGroundSheet(t)).map(sheetInfo);
 fs.writeFileSync(PREVIEW_WORLD, JSON.stringify({ terrain: grid, depth, roads, objectSheets, areas }));
 console.log(`world: ${grid.width}x${grid.height} from (${grid.x},${grid.y}), ${roomMaps.length} indoor rooms`);
 const { biomes, river, dropped } = grid.biomeStats!;
@@ -47,5 +48,6 @@ console.log(`depth: ${JSON.stringify(depth.stats)}`);
 console.log(`roads: ${JSON.stringify(roads.stats)}`);
 console.log(`props: ${JSON.stringify(props.stats)}`);
 console.log(`areas: ${JSON.stringify(areaStats)}`);
+console.log(`stamped: ${areaMaps.reduce((n, m) => n + (m.stats?.buildings ?? 0), 0)} buildings, biome props ${JSON.stringify(props.stats.total)}`);
 console.log(['cache:', ...cache.report()].join('\n'));
 console.log(`done in ${((Date.now() - started) / 1000).toFixed(1)}s`);

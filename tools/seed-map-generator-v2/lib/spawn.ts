@@ -9,13 +9,14 @@ const MARGIN = 4; // tiles kept clear of the area's edge
 const TRIES = 200;
 
 const GROUND_LAYERS = ['ground-base', 'ground-underlay', 'ground-overlay'];
-const OCCUPIED_LAYERS = ['ground-decor', 'objects'];
+const OCCUPIED_LAYERS = ['ground-decor', 'objects', 'structures'];
 
-// True if no ground layer at local tile (x, y) is a liquid sheet, nothing stands on it (a ledge, a stair)
-// and it lies on level ground (`flat`, 1 per tile).
+// True if some ground layer has a tile at local tile (x, y) (not void), no ground layer there is a liquid
+// sheet, nothing stands on it (a ledge, a stair) and it lies on level ground (`flat`, 1 per tile).
 function onLand(area: Rect, layers: Layer[], flat: number[], x: number, y: number): boolean {
   const i = y * area.width + x;
   if (!flat[i]) return false;
+  if (!layers.some((l) => GROUND_LAYERS.includes(l.name) && l.data[i])) return false;
   return layers.every((l) =>
     GROUND_LAYERS.includes(l.name) ? !l.data[i] || !LIQUIDS.includes(groundMaterialOf(l.data[i])!) : !OCCUPIED_LAYERS.includes(l.name) || !l.data[i],
   );

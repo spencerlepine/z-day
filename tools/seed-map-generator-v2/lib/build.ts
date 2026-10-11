@@ -3,7 +3,7 @@ import { AREAS, LAYOUT, PADDING } from './config/areas.ts';
 import { CONTENT, FILL } from './config/area-content.ts';
 import { seeded } from './random.ts';
 import { ROOMS } from './config/indoors.ts';
-import { assertNoOverlap, createGrid, sliceLayers } from './world.ts';
+import { assertNoOverlap, createGrid, getLayer, sliceLayers } from './world.ts';
 import { layoutIndoor } from './layout.ts';
 import { placeAreas } from './areas/place.ts';
 import { createGraph, addNode, addLink } from './graph.ts';
@@ -15,9 +15,10 @@ import { buildRoom } from './indoor.ts';
 import { buildDepth } from './depth/index.ts';
 import { buildRoads } from './roads/index.ts';
 import { buildProps } from './props/index.ts';
+import { buildTransitions } from './transitions.ts';
 import { propFiles } from './props/catalog.ts';
-import { spawnFor } from './spawn.ts';
-import type { Depth, Rect } from './types.ts';
+import { sheetFiles } from './areas/buildings.ts';
+import type { Depth, Door, Rect } from './types.ts';
 import { hash, codeHash, contentHash } from './cache.ts';
 import { artFiles } from './depth/art.ts';
 
@@ -38,7 +39,7 @@ import { artFiles } from './depth/art.ts';
 //            painted with the trees, bushes, rocks … (keeps off roads and foundations)
 //   area     one per area: its slice of the grid + the area/spawn code — a biome edit reruns only
 //            the areas whose slice changed
-//   room     one per room: its config + the indoor code
+//   room     one per room: its config + the indoor code + the map whose door enters it
 function buildWorld(cache: Cache) {
   // 1. bounds: a square round the origin the areas fill ~FILL of, plus seeded padding each side.
   const rng = seeded('world:padding');
@@ -73,14 +74,46 @@ function buildWorld(cache: Cache) {
   const propsKey = hash(codeHash(import.meta.resolve('./props/index.ts')), roadsKey, contentHash(propFiles()));
   const { props, grid: planted } = cache.step('props', propsKey, () => buildProps(painted, depth, roads, areas)); // 6. props
 
+  const exitsKey = hash(codeHash(import.meta.resolve('./transitions.ts')), propsKey, areas, placedLinks);
+  const exits = cache.step('transitions', exitsKey, () => buildTransitions(areas, placedLinks, roads, depth, planted)); // 6b. transitions
+
   const areaMaps = areas.map((area) => {
     const layers = sliceLayers(planted, area);
     const flat = sliceLevels(depth, area);
-    const key = hash(codeHash(import.meta.resolve('./area.ts')), codeHash(import.meta.resolve('./spawn.ts')), area, planted.tilesets, layers, flat);
-    return cache.step('area', key, () => buildArea(area, spawnFor(area, layers, flat), layers, planted.tilesets)); // 7. areas
+    const keep = sliceMask(planted, roads.reserved, area);
+    const transitions = exits[area.id] ?? [];
+    for (const t of transitions) {
+      for (let y = t.y; y < t.y + t.height; y++) keep.fill(1, y * area.width + t.x, y * area.width + t.x + t.width);
+      // The landing tile and its ring stay clear too, so nothing is stamped where arriving players stand.
+      if (t.arrival) {
+        for (let y = Math.max(0, t.arrival.y - 1); y <= Math.min(area.height - 1, t.arrival.y + 1); y++) {
+          keep.fill(1, y * area.width + Math.max(0, t.arrival.x - 1), y * area.width + Math.min(area.width - 1, t.arrival.x + 1) + 1);
+        }
+      }
+    }
+    // Ledge levels and stairs (the stairs are the ground-decor before props added walk-through ones), for the area's own paths.
+    const terrain = { level: sliceMask(depth, depth.level, area), floor: sliceMask(depth, depth.floor, area), stair: sliceMask(painted, getLayer(painted, 'ground-decor')!.data, area) };
+    const sheets = contentHash(sheetFiles((CONTENT[area.id]?.buildings ?? []).map((b) => b.sheet)));
+    const key = hash(codeHash(import.meta.resolve('./area.ts')), area, planted.tilesets, layers, flat, keep, terrain, transitions, sheets);
+    return cache.step('area', key, () => buildArea(area, layers, planted.tilesets, flat, keep, terrain, transitions)); // 7. areas
   });
-  const roomMaps = rooms.map((room) => cache.step('room', hash(codeHash(import.meta.resolve('./indoor.ts')), room), () => buildRoom(room))); // 8. indoor
+  // Rooms entered through a stamped building door get the door back out, onto that door's map.
+  const entered = new Map(areaMaps.flatMap((m) => (m.interactables as Door[]).filter((d) => d.type === 'door').map((d): [string, string] => [d.destination, m.id])));
+  const roomMaps = rooms.map((room) => {
+    const from = entered.get(room.id) ?? null;
+    return cache.step('room', hash(codeHash(import.meta.resolve('./indoor.ts')), room, from), () => buildRoom(room, from)); // 8. indoor
+  });
   return { grid: planted, depth, roads, props, areas, areaStats, areaMaps, roomMaps, graph };
+}
+
+// `mask` (per grid tile) cut down to `rect`, row by row.
+function sliceMask(grid: Rect, mask: number[], rect: Rect): number[] {
+  const out: number[] = [];
+  for (let y = rect.y - grid.y; y < rect.y - grid.y + rect.height; y++) {
+    const start = y * grid.width + rect.x - grid.x;
+    out.push(...mask.slice(start, start + rect.width));
+  }
+  return out;
 }
 
 // 1 where an area's tile is on land (any level — plateau tops and valley floors are playable; areas

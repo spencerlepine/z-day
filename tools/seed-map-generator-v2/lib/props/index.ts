@@ -4,6 +4,7 @@
 import { materialsOf, buildWalk } from '../roads/walk.ts';
 import { getLayer, addTileset } from '../world.ts';
 import { placeProps } from './place.ts';
+import { FEATURES } from '../config/features.ts';
 import type { Depth, Grid, Node, Roads } from '../types.ts';
 
 function buildProps(source: Grid, depth: Depth, roads: Roads, areas: Node[]): { props: { stats: Record<string, unknown> }; grid: Grid } {
@@ -19,7 +20,7 @@ function buildProps(source: Grid, depth: Depth, roads: Roads, areas: Node[]): { 
   const decor = getLayer(grid, 'ground-decor')!.data;
   const materials = materialsOf(grid);
   const walk = buildWalk(grid, depth, materials);
-  const placed = placeProps({ grid, walk, materials, objects: [...objects], decor: [...decor], reserved });
+  const placed = FEATURES.props ? placeProps({ grid, walk, materials, objects: [...objects], decor: [...decor], reserved }) : [];
 
   const byBiome: Record<string, number> = {};
   const bySheet: Record<string, number> = {};

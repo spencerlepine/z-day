@@ -40,7 +40,7 @@ const ROADS = {
   // `nearDist` of a road × `near` (so they never run alongside one); a tile within `avoidDist` of an
   // earlier route of the same link × `avoid` (its other routes go another way). Water is a ford: `water` per tile, and a route
   // with a run over `maxFord` is dropped.
-  cost: { wander: 5, scale: 22, edge: 3, edgeDist: 2, reuse: 0.4, near: 1.8, nearDist: 4, avoid: 3, avoidDist: 14, water: 14, maxFord: 4 },
+  cost: { wander: 5, scale: 22, edge: 3, edgeDist: 2, reuse: 0.4, near: 1.8, nearDist: 4, avoid: 3, avoidDist: 14, water: 14, maxFord: 4, foundation: 12 },
 
   // Margin round water: land within `small` tiles of a stream / pond, or `large` of open water over
   // `largeWidth` across, costs up to `cost` more per tile, most at the edge. Routes keep that far off, and

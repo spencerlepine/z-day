@@ -54,7 +54,9 @@ Audit sources (2026-10-10): building models `tools/outdoor-building-generator/mo
     - [x] Wood shed (2x2)
   - Outdoor Walls
     - [x] Picket / farm fence (reuse)
+  - Map v2 (2026-10-11): chunks 2x16; 3 buildings (1 cabins, 1 sheds, 1 outhouses); fence picket round 2 foundation(s); dirt-path paths (2 wide) door to gate; 7 prop groups. Not placed: picket fence enclosure, rowboat (needs water), dirt path between the buildings (area-internal paths still TODO), furniture in the rooms; rooms `001-002`, cellar, pantry and tunnel still have no doors. Known generator limits: fences and paths clipped where terrain roads cross, one fence style per area, gates only on south edges.
 - [x] Secret mini mineshaft — `011` · fits: forest, mountain
+  - Map v2 (2026-10-11): chunks 1x32; 4 buildings (4 mines); fence chain-link round 1 foundation(s); gravel-path paths (2 wide) door to gate; 19 prop groups. Not placed: mine adit / portal entrances and tunnel + deep chamber rooms (no `enter`/rooms wired). Known generator limits: fences and paths clipped where terrain roads cross, one fence style per area, gates only on south edges.
   - Objects
     - [x] Mine adit collar (boarded / open) — `mine-adit`
     - [x] Mine portal entrances — `mine-entrances`
@@ -89,6 +91,7 @@ Audit sources (2026-10-10): building models `tools/outdoor-building-generator/mo
     - [x] Stone wall (reuse)
     - [TODO] Mossy jungle-stone wall material (new)
 - [TODO] Stone Ruins (mysterious) — `002` · fits: forest, plains
+  - Map v2 (2026-10-11): chunks 1x32; 4 buildings (4 mines); fence chain-link round 1 foundation(s); gravel-path paths (2 wide) door to gate; 19 prop groups. Not placed: crypt room, stone-wall ring (outdoor walls unsupported). Known generator limits: fences and paths clipped where terrain roads cross, one fence style per area, gates only on south edges.
   - Objects
     - [x] Fieldstone walls tight / chunky + rubble gaps — `fences`
     - [x] Mossy boulders — `boulders`
@@ -108,6 +111,7 @@ Audit sources (2026-10-10): building models `tools/outdoor-building-generator/mo
   - Outdoor Walls
     - [x] Stone wall (damaged blocks)
 - [TODO] Ranger Station — `013` · fits: forest, taiga
+  - Map v2 (2026-10-11): chunks 1x32; 4 buildings (4 mines); fence chain-link round 1 foundation(s); gravel-path paths (2 wide) door to gate; 19 prop groups. Not placed: farm fence, indoor rooms. Known generator limits: fences and paths clipped where terrain roads cross, one fence style per area, gates only on south edges.
   - Objects
     - [x] Station furniture (ranger desk + radio, logbook desk, bunk, filing cabinet, gun locker) — `station-furniture`
     - [x] Cabin furniture, backwoods props (reuse)
@@ -129,6 +133,7 @@ Audit sources (2026-10-10): building models `tools/outdoor-building-generator/mo
 ### Farm / rural
 
 - [TODO] Farm — `003` · fits: plains, meadow
+  - Map v2 (2026-10-11): chunks 1x32; 4 buildings (4 mines); fence chain-link round 1 foundation(s); gravel-path paths (2 wide) door to gate; 19 prop groups. Not placed: post-and-rail / fieldstone walls, barn stall / manger / saddle props, indoor rooms. Known generator limits: fences and paths clipped where terrain roads cross, one fence style per area, gates only on south edges.
   - Objects
     - [x] Barn set (bales, stall dividers, manger, stock tank, saddle stand, tack trunk, tractor tire, disc harrow) — `barn-props`
     - [x] Yard set (clothesline, propane tank, satellite dish, hay pyramids, field trough, scarecrow) — `yard-props`
@@ -162,6 +167,7 @@ Audit sources (2026-10-10): building models `tools/outdoor-building-generator/mo
     - [x] Farm post-and-rail, fieldstone walls
     - [TODO] Barbed-wire pasture fence (new)
 - [TODO] Abandoned Farm — `014` · fits: plains, meadow
+  - Map v2 (2026-10-11): chunks 1x32; 4 buildings (4 mines); fence chain-link round 1 foundation(s); gravel-path paths (2 wide) door to gate; 19 prop groups. Not placed: fieldstone fence, squatter-camp props, interiors. Known generator limits: fences and paths clipped where terrain roads cross, one fence style per area, gates only on south edges.
   - Objects
     - [x] Farm sets in rotted / spoiled conditions (reuse)
     - [x] Junk, tire piles (reuse)
@@ -176,6 +182,7 @@ Audit sources (2026-10-10): building models `tools/outdoor-building-generator/mo
   - Outdoor Walls
     - [x] Farm fence, fieldstone (reuse)
 - [TODO] Hedge Maze — `015` · fits: plains, meadow
+  - Map v2 (2026-10-11): chunks 1x32; 4 buildings (4 mines); fence chain-link round 1 foundation(s); gravel-path paths (2 wide) door to gate; 19 prop groups. Not placed: hedge-wall maze (redraw art missing), iron fence perimeter (walls unsupported). Known generator limits: fences and paths clipped where terrain roads cross, one fence style per area, gates only on south edges.
   - Objects
     - [x] Garden set (fountain, birdbath, topiaries, urns, statue, sundial, arbor, trellis) (reuse `botanical-props`)
     - [x] Garden bench (reuse `street-props`)
@@ -188,6 +195,7 @@ Audit sources (2026-10-10): building models `tools/outdoor-building-generator/mo
     - [x] Hedge wall (redraw)
     - [x] Iron fence perimeter (reuse)
 - [TODO] Botanical Gardens + mutant plant lab — `016` · fits: forest, swamp
+  - Map v2 (2026-10-11): chunks 1x32; 4 buildings (4 mines); fence chain-link round 1 foundation(s); gravel-path paths (2 wide) door to gate; 19 prop groups. Not placed: iron fence / hedge / brick walls, ground decals, indoor rooms. Known generator limits: fences and paths clipped where terrain roads cross, one fence style per area, gates only on south edges.
   - Objects
     - [x] Garden set (fountain, birdbath, topiaries, box hedges, urns, potted palm, raised beds, arbor, trellis, sundial, statue) — `botanical-props`
     - [x] Garden ground decals — `botanical-decals`
@@ -212,6 +220,7 @@ Audit sources (2026-10-10): building models `tools/outdoor-building-generator/mo
   - Outdoor Walls
     - [x] Iron fence, hedge, brick (reuse)
 - [TODO] Prison (dirt road in, full fence, wire cutter) — `017` · fits: plains, scrubland
+  - Map v2 (2026-10-11): chunks 1x32; 4 buildings (4 mines); fence chain-link round 1 foundation(s); gravel-path paths (2 wide) door to gate; 19 prop groups. Not placed: indoor rooms and interactable-only art (out of scope). Known generator limits: fences and paths clipped where terrain roads cross, one fence style per area, gates only on south edges.
   - Objects
     - [x] Cell bunk, cell toilet-sink — `police-props`
     - [x] Armory racks, bullpen desks (reuse `police-props`, `armory-props`)
@@ -246,6 +255,7 @@ Audit sources (2026-10-10): building models `tools/outdoor-building-generator/mo
   - Outdoor Walls
     - [x] Concrete wall, chain-link + concertina (reuse)
 - [TODO] Asylum — `018` · fits: forest, urban
+  - Map v2 (2026-10-11): chunks 1x32; 4 buildings (4 mines); fence chain-link round 1 foundation(s); gravel-path paths (2 wide) door to gate; 19 prop groups. Not placed: buildings, brick / iron fence, indoor rooms. Known generator limits: fences and paths clipped where terrain roads cross, one fence style per area, gates only on south edges.
   - Objects
     - [x] Ward beds with restraints, gurney, med cabinet, exam table, screen — `medical-props`
     - [x] Operating table, surgical lamp, wheelchair, reception counter — `clinic-props`
@@ -273,6 +283,7 @@ Audit sources (2026-10-10): building models `tools/outdoor-building-generator/mo
 ### Spooky
 
 - [TODO] Graveyard + Haunted House / Gothic Church — `019` · fits: dead forest
+  - Map v2 (2026-10-11): chunks 1x32; 4 buildings (4 mines); fence chain-link round 1 foundation(s); gravel-path paths (2 wide) door to gate; 19 prop groups. Not placed: churches / chapels / mausoleums buildings, fences, indoor rooms. Known generator limits: fences and paths clipped where terrain roads cross, one fence style per area, gates only on south edges.
   - Objects
     - [x] Headstones, open graves, grave mounds — `cemetery`
     - [x] Church set (pews, altar, pulpit, candelabra, organ, wardrobe, family tomb, sarcophagi, urn) — `church-props`
@@ -301,6 +312,7 @@ Audit sources (2026-10-10): building models `tools/outdoor-building-generator/mo
 ### Rail / industrial
 
 - [TODO] Train Yard — `007` · fits: plains, forest
+  - Map v2 (2026-10-11): chunks 1x32; 4 buildings (4 mines); fence chain-link round 1 foundation(s); gravel-path paths (2 wide) door to gate; 19 prop groups. Not placed: concrete walls, tracks / sidings. Known generator limits: fences and paths clipped where terrain roads cross, one fence style per area, gates only on south edges.
   - Objects
     - [x] Rolling stock (diesel loco, boxcar, coach, tank car, flatcar, caboose) — `train-cars`
     - [x] Depot set (benches, baggage wagon, ticket booth, platform lamp, semaphore, colour signal, crossbuck, crossing gate, coal, tie stack) — `train-props`
@@ -340,7 +352,9 @@ Audit sources (2026-10-10): building models `tools/outdoor-building-generator/mo
     - [x] Comms huts (3x3)
   - Outdoor Walls
     - [x] Chain-link (reuse)
+  - Map v2 (2026-10-11): chunks 1x32, 2x24; 6 buildings (4 broadcast, 2 radio); fence chain-link intact round 3 foundation(s); gravel-path paths (2 wide) door to gate; 17 prop groups. Not placed: indoor rooms and interactable-only art (out of scope). Known generator limits: fences and paths clipped where terrain roads cross, one fence style per area, gates only on south edges.
 - [TODO] Abandoned Nuclear Power Plant — `020` · fits: plains, lake
+  - Map v2 (2026-10-11): chunks 1x32, 2x24; 6 buildings (4 broadcast, 2 radio); fence chain-link intact round 3 foundation(s); gravel-path paths (2 wide) door to gate; 17 prop groups. Not placed: concrete / concertina walls, reactor / dome / cooling tower (TODO art). Known generator limits: fences and paths clipped where terrain roads cross, one fence style per area, gates only on south edges.
   - Objects
     - [x] Plant set (turbine-generator, reactor console, sludge vat, waste drums, workstation, sludge feeder, manifold, chem-suit stand) — `power-plant-props`
     - [x] Pipe gallery set (maintenance cart, gauge post, chem-suit cabinet, overpack drums, repair kit) — `sludge-gallery-props`
@@ -365,6 +379,7 @@ Audit sources (2026-10-10): building models `tools/outdoor-building-generator/mo
   - Outdoor Walls
     - [x] Concrete, chain-link + concertina (reuse)
 - [TODO] Construction Zone — `021` · fits: urban
+  - Map v2 (2026-10-11): chunks 1x32, 2x24; 6 buildings (4 broadcast, 2 radio); fence chain-link intact round 3 foundation(s); gravel-path paths (2 wide) door to gate; 17 prop groups. Not placed: sawhorses, TODO art (scaffolding, crane, site trailer). Known generator limits: fences and paths clipped where terrain roads cross, one fence style per area, gates only on south edges.
   - Objects
     - [TODO] Scaffolding (straight, corner, collapsed)
     - [TODO] Tower crane (tall)
@@ -385,6 +400,7 @@ Audit sources (2026-10-10): building models `tools/outdoor-building-generator/mo
     - [x] Chain-link (reuse)
     - [TODO] Plywood site hoarding wall material (new)
 - [TODO] Industrial Wasteland (factory, smokestacks) — `022` · fits: urban, ashland
+  - Map v2 (2026-10-11): chunks 1x32, 2x24; 6 buildings (4 broadcast, 2 radio); fence chain-link intact round 3 foundation(s); gravel-path paths (2 wide) door to gate; 17 prop groups. Not placed: warehouse buildings, concrete blocks, fences, indoor rooms. Known generator limits: fences and paths clipped where terrain roads cross, one fence style per area, gates only on south edges.
   - Objects
     - [x] Factory floor set (stamping press, lathe, injection molder, drill press, conveyors, totes, control console) — `factory-props`
     - [x] Warehouse set, drums, pallets, containers, pipes (reuse)
@@ -405,6 +421,7 @@ Audit sources (2026-10-10): building models `tools/outdoor-building-generator/mo
   - Outdoor Walls
     - [x] Concrete, brick, chain-link (reuse)
 - [TODO] Warehouse District (warehouses, garages, semi-trucks) — `023` · fits: urban
+  - Map v2 (2026-10-11): chunks 1x32, 2x24; 6 buildings (4 broadcast, 2 radio); fence chain-link intact round 3 foundation(s); gravel-path paths (2 wide) door to gate; 17 prop groups. Not placed: concrete walls, garage lift, indoor rooms. Known generator limits: fences and paths clipped where terrain roads cross, one fence style per area, gates only on south edges.
   - Objects
     - [x] Warehouse set (pallet racks, forklift, pallet jack, crate stack, wrapped pallet) — `warehouse-props`
     - [x] Garage / auto shop set (workbench, shelving, car on blocks (redraw), lift, engine crane, tool chest, compressor) — `garage-props`
@@ -423,6 +440,7 @@ Audit sources (2026-10-10): building models `tools/outdoor-building-generator/mo
   - Outdoor Walls
     - [x] Chain-link, concrete (reuse)
 - [TODO] Junkyard / scrapyard — `009` · fits: urban
+  - Map v2 (2026-10-11): chunks 1x32, 2x24; 6 buildings (4 broadcast, 2 radio); fence chain-link intact round 3 foundation(s); gravel-path paths (2 wide) door to gate; 17 prop groups. Not placed: TODO art (car crusher, magnet crane, stacked wrecks), interiors. Known generator limits: fences and paths clipped where terrain roads cross, one fence style per area, gates only on south edges.
   - Objects
     - [x] Junk set, shanty set, tractor wreck (reuse)
     - [TODO] Car crusher machine
@@ -440,6 +458,7 @@ Audit sources (2026-10-10): building models `tools/outdoor-building-generator/mo
     - [x] Chain-link (reuse)
     - [TODO] Corrugated scrap-metal wall material (indoor `corrugated` / `scrap-patchwork` exist, no outdoor version)
 - [TODO] Oil Field / Refinery — `024` · fits: desert, scrubland
+  - Map v2 (2026-10-11): chunks 1x32, 2x24; 6 buildings (4 broadcast, 2 radio); fence chain-link intact round 3 foundation(s); gravel-path paths (2 wide) door to gate; 17 prop groups. Not placed: control room / bunkhouse interiors. Known generator limits: fences and paths clipped where terrain roads cross, one fence style per area, gates only on south edges.
   - Objects
     - [TODO] Pumpjack
     - [TODO] Oil derrick (tall lattice)
@@ -462,6 +481,7 @@ Audit sources (2026-10-10): building models `tools/outdoor-building-generator/mo
 ### Dry / mining / western
 
 - [TODO] Quarry Mines + mineshaft network (Miner boss) — `025` · fits: badlands, mountain
+  - Map v2 (2026-10-11): chunks 1x32, 2x24; 6 buildings (4 broadcast, 2 radio); fence chain-link intact round 3 foundation(s); gravel-path paths (2 wide) door to gate; 17 prop groups. Not placed: TODO art (rock crusher, stamp mill, haul truck), indoor rooms. Known generator limits: fences and paths clipped where terrain roads cross, one fence style per area, gates only on south edges.
   - Objects
     - [x] Tunnel set — `mine-props`
     - [x] Surface yard (tailings, slag, waste rock, rail trestle, cable reel, boiler) — `mine-yard-props`
@@ -488,6 +508,7 @@ Audit sources (2026-10-10): building models `tools/outdoor-building-generator/mo
     - [x] Change house (6x3)
     - [TODO] Stamp mill (~6x5) (new)
 - [TODO] Western Town / ghost town — `008` · fits: badlands, desert
+  - Map v2 (2026-10-11): chunks 1x32, 2x24; 6 buildings (4 broadcast, 2 radio); fence chain-link intact round 3 foundation(s); gravel-path paths (2 wide) door to gate; 17 prop groups. Not placed: chapel, water tank, outhouses, false-front office, sandstone / farm fences. Known generator limits: fences and paths clipped where terrain roads cross, one fence style per area, gates only on south edges.
   - Objects
     - [TODO] Saloon set (bar counter, back-bar shelf, poker table, upright piano, swinging doors)
     - [TODO] Hitching post
@@ -518,6 +539,7 @@ Audit sources (2026-10-10): building models `tools/outdoor-building-generator/mo
     - [x] Sandstone wall, farm fence (reuse)
     - [TODO] Plank boardwalk pieces (new)
 - [TODO] Glacier / Ice Caves — `026` · fits: rocky/snow
+  - Map v2 (2026-10-11): chunks 1x32, 2x24; 6 buildings (4 broadcast, 2 radio); fence chain-link intact round 3 foundation(s); gravel-path paths (2 wide) door to gate; 17 prop groups. Not placed: indoor rooms and interactable-only art (out of scope). Known generator limits: fences and paths clipped where terrain roads cross, one fence style per area, gates only on south edges.
   - Objects
     - [TODO] Ice stalagmites / icicles
     - [TODO] Ice crystals / ice blocks
@@ -533,6 +555,7 @@ Audit sources (2026-10-10): building models `tools/outdoor-building-generator/mo
   - Outdoor Buildings
     - [TODO] Weather / research station hut (3x3) (new)
 - [TODO] Rock Cave system — `027` · fits: stone, deep mountain
+  - Map v2 (2026-10-11): chunks 1x32, 2x24; 6 buildings (4 broadcast, 2 radio); fence chain-link intact round 3 foundation(s); gravel-path paths (2 wide) door to gate; 17 prop groups. Not placed: indoor rooms and interactable-only art (out of scope). Known generator limits: fences and paths clipped where terrain roads cross, one fence style per area, gates only on south edges.
   - Objects
     - [x] Rock cave mouths — `cave-entrances`
     - [x] Boulders, stalagmites, glowing mushrooms, crystals, seep pools (reuse)
@@ -547,6 +570,7 @@ Audit sources (2026-10-10): building models `tools/outdoor-building-generator/mo
 ### Military
 
 - [TODO] Military Base / bunker entrances — `006` · fits: mountain pass
+  - Map v2 (2026-10-11): chunks 1x32, 2x24; 6 buildings (4 broadcast, 2 radio); fence chain-link intact round 3 foundation(s); gravel-path paths (2 wide) door to gate; 17 prop groups. Not placed: bunker / vestibule / armory props, concrete walls, indoor rooms. Known generator limits: fences and paths clipped where terrain roads cross, one fence style per area, gates only on south edges.
   - Objects
     - [x] Military set (sandbags, concertina, guard tower, army tents, searchlights, signs) — `military`
     - [x] Tank + humvee static stills — `military`
@@ -572,6 +596,7 @@ Audit sources (2026-10-10): building models `tools/outdoor-building-generator/mo
   - Outdoor Walls
     - [x] Concrete, chain-link + concertina, sandbag walls (reuse)
 - [TODO] Military Barracks / downtown base — `028` · fits: mountain pass
+  - Map v2 (2026-10-11): chunks 1x32, 2x24; 6 buildings (4 broadcast, 2 radio); fence chain-link intact round 3 foundation(s); gravel-path paths (2 wide) door to gate; 17 prop groups. Not placed: sandbag walls, indoor rooms. Known generator limits: fences and paths clipped where terrain roads cross, one fence style per area, gates only on south edges.
   - Objects
     - [x] Station furniture (bunks, lockers, footlockers, CO desk, flag, arms rack) — `station-furniture`
     - [x] Mess hall set — `mess-props`
@@ -598,6 +623,7 @@ Audit sources (2026-10-10): building models `tools/outdoor-building-generator/mo
   - Outdoor Walls
     - [x] Chain-link + concertina, sandbags (reuse)
 - [TODO] Motorpool — `029` · fits: mountain pass
+  - Map v2 (2026-10-11): chunks 1x32, 2x24; 6 buildings (4 broadcast, 2 radio); fence chain-link intact round 3 foundation(s); gravel-path paths (2 wide) door to gate; 17 prop groups. Not placed: motor pool bays room. Known generator limits: fences and paths clipped where terrain roads cross, one fence style per area, gates only on south edges.
   - Objects
     - [x] Tanks, humvees (reuse)
     - [x] Garage / motor pool set (jerry cans + rack, tool chest, engine crane) (reuse)
@@ -629,7 +655,9 @@ Audit sources (2026-10-10): building models `tools/outdoor-building-generator/mo
     - [x] MP gatehouse (7x3)
   - Outdoor Walls
     - [x] Chain-link + concertina (reuse)
+  - Map v2 (2026-10-11): chunks 1x64, 1x32; 8 buildings (8 airfield); fence chain-link round 2 foundation(s); gravel-path paths (2 wide) door to gate; zones runway, apron; 29 prop groups. Not placed: taxiway linking runway to apron, cargo plane (13x12). Known generator limits: fences and paths clipped where terrain roads cross, one fence style per area, gates only on south edges.
 - [TODO] Radar Domes / satellite dishes — `031` · fits: mountain
+  - Map v2 (2026-10-11): chunks 1x64, 1x32; 8 buildings (8 airfield); fence chain-link round 2 foundation(s); gravel-path paths (2 wide) door to gate; zones runway, apron; 29 prop groups. Not placed: indoor rooms and interactable-only art (out of scope). Known generator limits: fences and paths clipped where terrain roads cross, one fence style per area, gates only on south edges.
   - Objects
     - [x] Uplink dish (3x3) (reuse `broadcast-yard-props`)
     - [x] ASR radar, microwave relay tower (reuse)
@@ -671,6 +699,7 @@ Audit sources (2026-10-10): building models `tools/outdoor-building-generator/mo
 ### Town / city
 
 - [TODO] Highway — `032` · fits: any
+  - Map v2 (2026-10-11): chunks 1x64, 1x32; 8 buildings (8 airfield); fence chain-link round 2 foundation(s); gravel-path paths (2 wide) door to gate; zones runway, apron; 29 prop groups. Not placed: TODO art (guardrails, gantry, billboard). Known generator limits: fences and paths clipped where terrain roads cross, one fence style per area, gates only on south edges.
   - Objects
     - [x] Roadside signs (gas price, motel / diner) — `roadside-signs`
     - [x] Stop / street signs, telephone poles (reuse)
@@ -682,6 +711,7 @@ Audit sources (2026-10-10): building models `tools/outdoor-building-generator/mo
     - [x] Gas station kiosk + canopy (reuse)
     - [TODO] Rest-stop restroom block (~4x3) (new)
 - [TODO] Highway Graveyard (jammed cars) — `033` · fits: plains, urban
+  - Map v2 (2026-10-11): chunks 1x64, 1x32; 8 buildings (8 airfield); fence chain-link round 2 foundation(s); gravel-path paths (2 wide) door to gate; zones runway, apron; 29 prop groups. Not placed: indoor rooms and interactable-only art (out of scope). Known generator limits: fences and paths clipped where terrain roads cross, one fence style per area, gates only on south edges.
   - Objects
     - [x] City bus, box truck — `city-vehicles`
     - [x] Police cruiser, ambulance, fire engine (redraw)
@@ -691,6 +721,7 @@ Audit sources (2026-10-10): building models `tools/outdoor-building-generator/mo
     - [TODO] Semi-truck (shared with Warehouse District)
     - [TODO] RV / camper (new)
 - [TODO] Suburbs / residential — `005` · fits: plains, urban
+  - Map v2 (2026-10-11): chunks 1x64, 1x32; 8 buildings (8 airfield); fence chain-link round 2 foundation(s); gravel-path paths (2 wide) door to gate; zones runway, apron; 29 prop groups. Not placed: picket fence / hedge walls, indoor rooms. Known generator limits: fences and paths clipped where terrain roads cross, one fence style per area, gates only on south edges.
   - Objects
     - [x] House furniture (living, bedroom, kitchen, bath) — `house-furniture`
     - [x] Upstairs extras (kid room, landing) — `house-upstairs-props`
@@ -714,6 +745,7 @@ Audit sources (2026-10-10): building models `tools/outdoor-building-generator/mo
     - [x] Picket fence, hedge (reuse)
     - [TODO] Wooden privacy fence (new)
 - [TODO] Downtown / Main St. — `034` · fits: urban
+  - Map v2 (2026-10-11): chunks 1x64, 1x32; 8 buildings (8 airfield); fence chain-link round 2 foundation(s); gravel-path paths (2 wide) door to gate; zones runway, apron; 29 prop groups. Not placed: shops, supermarket, bank, diners, police / fire stations (no outdoor building art placed), retail props, indoor rooms. Known generator limits: fences and paths clipped where terrain roads cross, one fence style per area, gates only on south edges.
   - Objects
     - [x] Retail set (gondolas, checkout, pallet racks; per-shop pieces for video, pharmacy, liquor, gas kiosk, gun shop, arcade (redraw), pawn, laundromat) — `retail-props`
     - [x] Supermarket set — `grocery-props`
@@ -753,6 +785,7 @@ Audit sources (2026-10-10): building models `tools/outdoor-building-generator/mo
     - [TODO] Hardware store (~6x3) (new)
     - [TODO] Post office (~5x3) (new)
 - [TODO] Hospital — `035` · fits: urban
+  - Map v2 (2026-10-11): chunks 1x64, 1x32; 8 buildings (8 airfield); fence chain-link round 2 foundation(s); gravel-path paths (2 wide) door to gate; zones runway, apron; 29 prop groups. Not placed: morgue props, indoor rooms. Known generator limits: fences and paths clipped where terrain roads cross, one fence style per area, gates only on south edges.
   - Objects
     - [x] Ward / exam set — `medical-props`
     - [x] Surgery / waiting set — `clinic-props`
@@ -769,6 +802,7 @@ Audit sources (2026-10-10): building models `tools/outdoor-building-generator/mo
     - [x] Small clinics, 1 / 2 storey (6x4)
     - [TODO] Large hospital, multi-storey (~12x6, h4) with an ER ambulance canopy
 - [TODO] Downtown Ruins (collapsed skyscraper, blast zones) — `036` · fits: urban
+  - Map v2 (2026-10-11): chunks 1x64, 1x32; 8 buildings (8 airfield); fence chain-link round 2 foundation(s); gravel-path paths (2 wide) door to gate; zones runway, apron; 29 prop groups. Not placed: TODO art (toppled skyscraper, crater). Known generator limits: fences and paths clipped where terrain roads cross, one fence style per area, gates only on south edges.
   - Objects
     - [x] Ruin set (rubble, slabs, beams, furniture husks, sandbag positions, broken stairs) — `ruin-props`
     - [x] Debris cones — `level-props`
@@ -788,6 +822,7 @@ Audit sources (2026-10-10): building models `tools/outdoor-building-generator/mo
   - Outdoor Walls
     - [x] Concrete, brick (reuse)
 - [TODO] Gotham City town (leads to sewers) — `004` · fits: urban
+  - Map v2 (2026-10-11): chunks 1x64, 1x32; 8 buildings (8 airfield); fence chain-link round 2 foundation(s); gravel-path paths (2 wide) door to gate; zones runway, apron; 29 prop groups. Not placed: manholes, `enter` to the sewer rooms. Known generator limits: fences and paths clipped where terrain roads cross, one fence style per area, gates only on south edges.
   - Objects
     - [x] Manholes, city street set (reuse)
     - [TODO] Gothic dressing (gargoyles, tall cast-iron lamps, street clock)
@@ -816,6 +851,7 @@ Audit sources (2026-10-10): building models `tools/outdoor-building-generator/mo
     - [TODO] Boss arena
     - [TODO] Rounder sewer walls (ART-TODO "Add rounder indoor walls")
 - [TODO] Trailer Park / shanty town — `037` · fits: desert, plains
+  - Map v2 (2026-10-11): chunks 1x64, 1x32; 8 buildings (8 airfield); fence chain-link round 2 foundation(s); gravel-path paths (2 wide) door to gate; zones runway, apron; 29 prop groups. Not placed: trailers, shanties, fence, indoor rooms. Known generator limits: fences and paths clipped where terrain roads cross, one fence style per area, gates only on south edges.
   - Objects
     - [x] Trailer furniture — `trailer-furniture`
     - [x] Shanty set — `shanty-props`
@@ -832,6 +868,7 @@ Audit sources (2026-10-10): building models `tools/outdoor-building-generator/mo
   - Outdoor Walls
     - [x] Chain-link, picket (reuse)
 - [TODO] Roadside Motel + diner — `038` · fits: plains, desert, highway
+  - Map v2 (2026-10-11): chunks 1x64, 1x32; 8 buildings (8 airfield); fence chain-link round 2 foundation(s); gravel-path paths (2 wide) door to gate; zones runway, apron; 29 prop groups. Not placed: pool (TODO), indoor rooms. Known generator limits: fences and paths clipped where terrain roads cross, one fence style per area, gates only on south edges.
   - Objects
     - [x] Motel set (dresser, suitcase, check-in counter, soda machine) — `motel-furniture`
     - [x] Motel / diner pole signs, ice machine (reuse)
@@ -864,7 +901,9 @@ Audit sources (2026-10-10): building models `tools/outdoor-building-generator/mo
 
 ### Water / port
 
+  - Map v2 (2026-10-11): chunks 1x64, 1x24; 5 buildings (2 airport, 3 airfield); fence chain-link round 2 foundation(s); paved-road paths (2 wide) door to gate; zones runway, apron; 37 prop groups. Not placed: taxiway, jet bridge. Known generator limits: fences and paths clipped where terrain roads cross, one fence style per area, gates only on south edges.
 - [TODO] Harbor / shipping port / shipyard — `040` · fits: ocean, lake shore
+  - Map v2 (2026-10-11): chunks 1x64, 1x24; 5 buildings (2 airport, 3 airfield); fence chain-link round 2 foundation(s); paved-road paths (2 wide) door to gate; zones runway, apron; 37 prop groups. Not placed: piers / dock props at the water edge, port interiors. Known generator limits: fences and paths clipped where terrain roads cross, one fence style per area, gates only on south edges.
   - Objects
     - [x] Port interior set (conveyors, roller conveyors, crates, sacks, cable reel, hand truck, dock leveler, bollard, battery charger, dispatch desk, baggage lockers, customs table) — `port-props`
     - [x] Quay set (container stacks, gantry crane, bollards, bitts, cleats, hawser, anchor chain, anchor, buoys, life-ring post, floodlight mast) — `port-yard-props`
@@ -890,6 +929,7 @@ Audit sources (2026-10-10): building models `tools/outdoor-building-generator/mo
   - Outdoor Walls
     - [x] Chain-link, concrete (reuse)
 - [TODO] Shipping Container Yard — `041` · fits: ocean shore
+  - Map v2 (2026-10-11): chunks 1x64, 1x24; 5 buildings (2 airport, 3 airfield); fence chain-link round 2 foundation(s); paved-road paths (2 wide) door to gate; zones runway, apron; 37 prop groups. Not placed: straddle carrier (TODO). Known generator limits: fences and paths clipped where terrain roads cross, one fence style per area, gates only on south edges.
   - Objects
     - [x] Container stacks, open / reefer / holed / crushed containers, gantry crane — `port-yard-props`
     - [TODO] Straddle carrier / reach stacker vehicle (new)
@@ -898,12 +938,14 @@ Audit sources (2026-10-10): building models `tools/outdoor-building-generator/mo
   - Outdoor Walls
     - [x] Chain-link (reuse)
 - [TODO] Ocean Island with a tree — `042` · fits: ocean
+  - Map v2 (2026-10-11): chunks 1x64, 1x24; 5 buildings (2 airport, 3 airfield); fence chain-link round 2 foundation(s); paved-road paths (2 wide) door to gate; zones runway, apron; 37 prop groups. Not placed: palm tree, beach flotsam (TODO). Known generator limits: fences and paths clipped where terrain roads cross, one fence style per area, gates only on south edges.
   - Objects
     - [x] Trees, boulders, rowboat, tarp lean-to, campfire (reuse)
     - [TODO] Palm tree
     - [TODO] Beach flotsam (driftwood, washed-up crates, message in a bottle)
     - [TODO] SOS rocks / castaway camp marker (new)
 - [TODO] Broken Bridge (blown in half, island cut off) — `043` · fits: lake, ocean
+  - Map v2 (2026-10-11): chunks 1x64, 1x24; 5 buildings (2 airport, 3 airfield); fence chain-link round 2 foundation(s); paved-road paths (2 wide) door to gate; zones runway, apron; 37 prop groups. Not placed: bridge deck / piers / tower (TODO). Known generator limits: fences and paths clipped where terrain roads cross, one fence style per area, gates only on south edges.
   - Objects
     - [x] Barriers, cones (reuse)
     - [TODO] Bridge deck pieces (straight, broken end, collapsed span)
@@ -911,6 +953,7 @@ Audit sources (2026-10-10): building models `tools/outdoor-building-generator/mo
     - [TODO] Suspension tower + cables (new)
     - [TODO] Guardrail (shared with Highway)
 - [TODO] Boathouses / Lake Docks — `044` · fits: lake
+  - Map v2 (2026-10-11): chunks 1x64, 1x24; 5 buildings (2 airport, 3 airfield); fence chain-link round 2 foundation(s); paved-road paths (2 wide) door to gate; zones runway, apron; 37 prop groups. Not placed: boathouse slip / stilt shack rooms, TODO art. Known generator limits: fences and paths clipped where terrain roads cross, one fence style per area, gates only on south edges.
   - Objects
     - [x] Dock set (rowboat in slip, tackle box, rope, cleaning table, crab traps, bait bucket, hermit journal crate) — `dock-props`
     - [x] Piers + dock planks — `shore-props`
@@ -923,6 +966,7 @@ Audit sources (2026-10-10): building models `tools/outdoor-building-generator/mo
     - [TODO] Stilt shack (~3x3) — furniture set exists, no building
     - [TODO] Bait shop / fishing shack (~3x2) (new)
 - [TODO] Pump House / water works — `045` · fits: lake, river
+  - Map v2 (2026-10-11): chunks 1x64, 1x24; 5 buildings (2 airport, 3 airfield); fence chain-link round 2 foundation(s); paved-road paths (2 wide) door to gate; zones runway, apron; 37 prop groups. Not placed: pump room interior. Known generator limits: fences and paths clipped where terrain roads cross, one fence style per area, gates only on south edges.
   - Objects
     - [x] Pump machinery, gauges, valves, switchgear, pipes — `utility-props`, `industrial-props`
     - [TODO] Settling tank / clarifier basin (round, large)

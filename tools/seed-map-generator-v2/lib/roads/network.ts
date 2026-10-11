@@ -158,14 +158,14 @@ function flatRegion(walk: Walk): Uint8Array {
   return Uint8Array.from(label, (l) => (l === big ? 1 : 0));
 }
 
-function buildNetwork(grid: Grid, walk: Walk, areas: AreaRect[], areaLinks: [string, string][]) {
+function buildNetwork(grid: Grid, walk: Walk, areas: AreaRect[], areaLinks: [string, string][], buildable: Uint8Array) {
   const { cells, pairs, cellOf } = cellsOf(grid, walk);
   const rng = seeded('roads:network');
   const links = chooseLinks(rng, cells, pairs);
   const routes: Route[] = [];
   const onRoad = new Uint8Array(walk.kind.length);
   const mark = (path: number[]) => path.forEach((i) => (onRoad[i] = 1));
-  const natural = baseCost(grid, walk, 'roads:wander', ROADS.cost.wander, ROADS.cost.water, ROADS.cost.edge);
+  const natural = baseCost(grid, walk, buildable, 'roads:wander', ROADS.cost.wander, ROADS.cost.water, ROADS.cost.edge);
   const minCost = ROADS.cost.reuse;
   let dropped = 0;
   const junctions: number[] = [];
@@ -207,8 +207,8 @@ function buildNetwork(grid: Grid, walk: Walk, areas: AreaRect[], areaLinks: [str
   }
 
   // 3. Areas.
-  const bridged = baseCost(grid, walk, 'roads:wander', ROADS.cost.wander, ROADS.paved.water, ROADS.cost.edge);
-  const areaStats = connectAreas(walk, natural, bridged, areas, areaLinks, routes, onRoad);
+  const bridged = baseCost(grid, walk, buildable, 'roads:wander', ROADS.cost.wander, ROADS.paved.water, ROADS.cost.edge);
+  const areaStats = connectAreas(walk, natural, bridged, areas, areaLinks, routes, onRoad, buildable);
 
   // 4. Upgrades.
   const { weights, partialChance, partial } = ROADS.upgrade;
@@ -222,7 +222,7 @@ function buildNetwork(grid: Grid, walk: Walk, areas: AreaRect[], areaLinks: [str
   }
 
   // 5. Branches off every drawn route.
-  const branchCost = baseCost(grid, walk, 'roads:branch', ROADS.cost.wander, Infinity, ROADS.cost.edge);
+  const branchCost = baseCost(grid, walk, buildable, 'roads:branch', ROADS.cost.wander, Infinity, ROADS.cost.edge);
   for (const parent of routes.filter((r) => r.tier > 0)) {
     for (let k = 0; k < ROADS.branches.max; k++) {
       if (rng.next() >= ROADS.branches.chance) continue;
@@ -253,7 +253,7 @@ function buildNetwork(grid: Grid, walk: Walk, areas: AreaRect[], areaLinks: [str
 
   // 6. Paved roads and highways.
   const { count, minSpan, wander, turn, water, maxBridge, highwayChance } = ROADS.paved;
-  const pavedCost = baseCost(grid, walk, 'roads:paved', wander, water, 0.5);
+  const pavedCost = baseCost(grid, walk, buildable, 'roads:paved', wander, water, 0.5);
   // Both ends on the largest stretch of one level (they never take stairs), on tiles of it in their cells.
   const flat = flatRegion(walk);
   const usable = cells

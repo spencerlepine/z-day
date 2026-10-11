@@ -362,12 +362,12 @@ export const buildings = {
       conditions: { intact: 0.3, 'abandoned-1': 2, 'abandoned-2': 2, damaged: 1.5, burnt: 0.5, collapsed: 0.3 },
     },
     // The city's blocks: walk-up apartments (6x4 h4, + a shelled twin), the corner shop (5x5 h2 turret), the bank (6x4
-    // h2 portico), the office tower stub (6x6 h5) and the parking garage (7x5 h3, a facade): the `city-avenue` district's
+    // h2 portico) and the office tower stub (6x6 h5): the `city-avenue` district's
     // (per-entry `models`) and `art` round it (turned facings are facades). Walk-ups into a flat (`house`), the shelled
     // one into a ruin, the corner shop into a storefront, the office stub into the storefront's office (`city-office`).
     // The bank's door is art only (`facades`): its portico steps under the door are solid in every variant.
     'buildings-city-blocks': {
-      models: { 'city-apartments': 2, 'city-apartments-shelled': 1.5, 'city-corner-shop': 1, 'city-bank': 0.5, 'city-office-stub': 0.6, 'city-parking-garage': 0.8 },
+      models: { 'city-apartments': 2, 'city-apartments-shelled': 1.5, 'city-corner-shop': 1, 'city-bank': 0.5, 'city-office-stub': 0.6 },
       interiorKinds: { 'city-apartments': 'house', 'city-apartments-shelled': 'ruin', 'city-corner-shop': 'storefront', 'city-office-stub': 'city-office' },
       interiorNames: { 'city-apartments': 'Walk-up Apartments', 'city-apartments-shelled': 'Shelled Walk-up', 'city-corner-shop': 'Corner Shop', 'city-office-stub': 'Office Tower' },
       facades: ['city-bank'],

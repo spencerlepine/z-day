@@ -13,8 +13,16 @@ const GAP = 8; // tiles kept between two area rects
 const MARGIN = 6; // tiles kept between an area rect and the world edge
 
 interface Placed extends Node {
-  foundations: Rect[]; // world tiles, each a claimed marker (buildings go here; lib/area.ts TODO)
+  foundations: Rect[]; // world tiles, each a square carved from a claimed marker (lib/areas/stamp.ts stamps into them)
   fitShare: number;
+}
+
+// A claimed marker and the size of the chunk it serves: the foundation is that square, centred in the marker
+// (a marker is clear all over, so any square in it is). A water area keeps the whole marker: its shore is
+// the marker's edge.
+interface Pick {
+  marker: Marker;
+  size: number;
 }
 
 const overlapsPad = (a: Rect, b: Rect, pad: number): boolean =>
@@ -27,10 +35,10 @@ function markersIn(markers: Marker[], claimed: Set<Marker>, rect: Rect): Marker[
 
 // Picks markers satisfying every chunk (biggest chunk first; smallest sufficient marker first, so big
 // markers stay for big chunks), preferring fitting biomes and — when asked — water. Null if short.
-function satisfy(content: AreaContent, inside: Marker[]): Marker[] | null {
+function satisfy(content: AreaContent, inside: Marker[]): Pick[] | null {
   const chunks = [...content.chunks].sort((a, b) => b.size - a.size);
   const free = [...inside];
-  const picked: Marker[] = [];
+  const picked: Pick[] = [];
   for (const chunk of chunks) {
     for (let c = 0; c < chunk.count; c++) {
       const usable = free.filter((m) => m.size >= chunk.size);
@@ -40,25 +48,25 @@ function satisfy(content: AreaContent, inside: Marker[]): Marker[] | null {
         const water = content.nearWater ? +b.nearWater - +a.nearWater : 0;
         return fit || water || a.size - b.size || a.y - b.y || a.x - b.x;
       });
-      picked.push(usable[0]!);
+      picked.push({ marker: usable[0]!, size: chunk.size });
       free.splice(free.indexOf(usable[0]!), 1);
     }
   }
   return picked;
 }
 
-function score(content: AreaContent, picked: Marker[]): number {
-  const fit = content.fits?.length ? picked.filter((m) => content.fits!.includes(m.biome)).length / picked.length : 1;
-  const water = content.nearWater ? picked.filter((m) => m.nearWater).length / picked.length : 0;
+function score(content: AreaContent, picked: Pick[]): number {
+  const fit = content.fits?.length ? picked.filter((p) => content.fits!.includes(p.marker.biome)).length / picked.length : 1;
+  const water = content.nearWater ? picked.filter((p) => p.marker.nearWater).length / picked.length : 0;
   return fit * 3 + water * 2;
 }
 
 // How well the claim fits, for the stats: biome fit, or water nearness for water areas (whichever is
 // kinder — a harbor on plains-but-on-the-shore is a good harbor).
-function shareOf(content: AreaContent, picked: Marker[]): number {
+function shareOf(content: AreaContent, picked: Pick[]): number {
   if (!picked.length) return 0;
-  const fit = content.fits?.length ? picked.filter((m) => content.fits!.includes(m.biome)).length / picked.length : 1;
-  const water = content.nearWater ? picked.filter((m) => m.nearWater).length / picked.length : 0;
+  const fit = content.fits?.length ? picked.filter((p) => content.fits!.includes(p.marker.biome)).length / picked.length : 1;
+  const water = content.nearWater ? picked.filter((p) => p.marker.nearWater).length / picked.length : 0;
   return Math.max(fit, water);
 }
 
@@ -68,8 +76,8 @@ function placeAreas(grid: Grid, depth: Depth, areas: AreaConfig[], content: Reco
   const claimed = new Set<Marker>();
   const placed: Placed[] = [];
 
-  const claim = (area: AreaConfig, rect: Rect, picked: Marker[], fitShare: number): void => {
-    picked.forEach((m) => claimed.add(m));
+  const claim = (area: AreaConfig, rect: Rect, picked: Pick[], fitShare: number, keepWhole: boolean): void => {
+    picked.forEach((p) => claimed.add(p.marker));
     placed.push({
       id: area.id,
       name: area.name,
@@ -78,7 +86,11 @@ function placeAreas(grid: Grid, depth: Depth, areas: AreaConfig[], content: Reco
       y: rect.y + grid.y,
       width: rect.width,
       height: rect.height,
-      foundations: picked.map((m) => ({ x: m.x + grid.x, y: m.y + grid.y, width: m.size, height: m.size })),
+      foundations: picked.map(({ marker: m, size }) => {
+        const side = keepWhole ? m.size : size;
+        const off = (m.size - side) >> 1;
+        return { x: m.x + off + grid.x, y: m.y + off + grid.y, width: side, height: side };
+      }),
       fitShare,
     });
   };
@@ -89,7 +101,7 @@ function placeAreas(grid: Grid, depth: Depth, areas: AreaConfig[], content: Reco
     const rect = { x: area.x! - grid.x, y: area.y! - grid.y, width: area.width, height: area.height };
     const c = content[area.id] ?? { chunks: [{ size: 12, count: 1 }], buildings: [] };
     const picked = satisfy(c, markersIn(markers, claimed, rect)) ?? [];
-    claim(area, rect, picked, shareOf(c, picked));
+    claim(area, rect, picked, shareOf(c, picked), !!c.nearWater);
   }
 
   // The rest: water areas first (shoreline markers are the scarce resource), then biggest demand first.
@@ -100,7 +112,7 @@ function placeAreas(grid: Grid, depth: Depth, areas: AreaConfig[], content: Reco
     const need = Math.max(...c.chunks.map((ch) => ch.size));
     const fitting = markers.filter((m) => !claimed.has(m) && m.size >= need && ((!c.fits?.length || c.fits.includes(m.biome)) || (c.nearWater && m.nearWater)) && (!c.nearWater || m.nearWater));
     const any = markers.filter((m) => !claimed.has(m) && m.size >= need);
-    let best: { rect: Rect; picked: Marker[]; s: number } | null = null;
+    let best: { rect: Rect; picked: Pick[]; s: number } | null = null;
     // Fitting anchors first; if none yields a spot (all taken or crowded out), fall back to any biome.
     for (const anchors of [fitting, any]) {
       if (best) break;
@@ -120,7 +132,7 @@ function placeAreas(grid: Grid, depth: Depth, areas: AreaConfig[], content: Reco
       }
     }
     if (!best) throw new Error(`areas: no clear spot for ${area.id} (${area.name}) — grow the world (FILL) or shrink its chunks`);
-    claim(area, best.rect, best.picked, shareOf(c, best.picked));
+    claim(area, best.rect, best.picked, shareOf(c, best.picked), !!c.nearWater);
   }
 
   // Links: minimum spanning tree over centres, so roads join every area with no crossings-by-design.

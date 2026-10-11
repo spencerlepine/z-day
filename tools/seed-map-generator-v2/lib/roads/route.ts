@@ -15,8 +15,9 @@ function weighted(rng: Random, weights: readonly number[]): number {
 }
 
 // Per-tile walking cost (Infinity on blocked ground and open water): 1 + `wander` × noise + the shore
-// margin on land, `water` on streams and rivers, + `edge` beside blocked ground.
-function baseCost(grid: Grid, walk: Walk, salt: string, wander: number, water: number, edge: number): Float32Array {
+// margin on land, `water` on streams and rivers, + `edge` beside blocked ground; × `foundation` on
+// `buildable` tiles (an area's foundations, which routes go round rather than through).
+function baseCost(grid: Grid, walk: Walk, buildable: Uint8Array, salt: string, wander: number, water: number, edge: number): Float32Array {
   const field = noise(salt);
   const { scale, edgeDist } = ROADS.cost;
   const cost = new Float32Array(walk.kind.length);
@@ -28,7 +29,8 @@ function baseCost(grid: Grid, walk: Walk, salt: string, wander: number, water: n
     }
     const x = i % walk.w;
     const y = (i - x) / walk.w;
-    cost[i] = (k === KIND.water ? water : 1 + wander * field.field(grid.x + x, grid.y + y, scale) + ROADS.shore.cost * walk.shore[i]!) + (walk.open[i]! <= edgeDist ? edge : 0);
+    const step = (k === KIND.water ? water : 1 + wander * field.field(grid.x + x, grid.y + y, scale) + ROADS.shore.cost * walk.shore[i]!) + (walk.open[i]! <= edgeDist ? edge : 0);
+    cost[i] = buildable[i] ? step * ROADS.cost.foundation : step;
   }
   return cost;
 }

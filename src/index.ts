@@ -81,14 +81,14 @@ import {
 	drainEvents,
 	emit,
 } from './contract/Events';
-import type { AgentHandle } from './contract/AgentBridge';
-import type { ContractEvent } from './contract/Events';
-import type { Observation } from './contract/Observation';
+import { buildHandle } from './contract/Api';
+import { coreCommands, type TickResult } from './contract/CoreCommands';
+import { debugCommands } from './contract/DebugCommands';
 import { advanceWorldTime, FixedStepClock } from './FixedStep';
 import {
-	AGENT_BRIDGE_AVAILABLE,
-	RunMode,
 	isPlayTesting,
+	liveView,
+	LLM_MODE_AVAILABLE,
 	runMode,
 	scriptDriven,
 } from './RunMode';
@@ -196,39 +196,21 @@ const LOADING_SCREEN_FADE_MS = 400;
 const RECORD_MODE_STYLES =
 	'*, *::before, *::after { animation: none !important; transition: none !important; }';
 
-/** What `tick(n)` hands back: the observation after the last tick and every event of the `n`. */
-interface TickResult {
-	observation: Observation;
-	events: ContractEvent[];
-	done: boolean;
-}
-
-/**
- * `window.__zdayAgent`: the contract bridge (`AgentHandle`), plus `ready()`, and in a
- * script-driven run (`RunMode.ts`) `tick(n)`, the only thing that advances time there.
- */
-interface DriverHandle extends AgentHandle {
-	/** Resolves once assets are loaded and the first tick can run. */
-	ready(): Promise<void>;
-	/** Runs `n` ticks on the current frame, then renders once unless `render` is false. */
-	tick(n: number, options?: { render?: boolean }): TickResult;
-}
-
 let resolveBooted!: () => void;
 const booted = new Promise<void>((resolve) => {
 	resolveBooted = resolve;
 });
 
 /**
- * Exposed from page load, holding only `ready()` until boot fills in the rest, so a driver can
- * wait on it before the engine exists. Builds without the bridge (`AGENT_BRIDGE_AVAILABLE`) never
- * have it.
+ * `window.__zdayAgent`, in a script-driven run only (`RunMode.ts`): every command its mode carries,
+ * from the one registry in `contract/Api.ts`. Exposed from page load holding only `ready()`, so a
+ * driver can wait on it before the engine exists; boot fills in the rest.
  */
-const agentHandle: Partial<DriverHandle> | null = AGENT_BRIDGE_AVAILABLE
+const agentHandle: Record<string, unknown> | null = scriptDriven
 	? { ready: () => booted }
 	: null;
 if (agentHandle)
-	(window as unknown as { __zdayAgent: Partial<DriverHandle> }).__zdayAgent =
+	(window as unknown as { __zdayAgent: Record<string, unknown> }).__zdayAgent =
 		agentHandle;
 
 /**
@@ -297,19 +279,6 @@ screenManager.setChangeCallback((_from, to) => {
 // A script-driven run keeps its save in memory and has nothing to protect.
 if (!scriptDriven) requestPersistentStorage();
 
-// Test hook: lets the perf harness in tools/browser-play-tester toggle the debug overlay
-// before entering the game. Read-only handle on the store — mutations still go
-// through store actions.
-(window as unknown as { __gameStore: typeof gameStore }).__gameStore =
-	gameStore;
-(window as unknown as { __globalStore: typeof globalStore }).__globalStore =
-	globalStore;
-(window as unknown as { __debugRuntime: typeof debugRuntime }).__debugRuntime =
-	debugRuntime;
-(
-	window as unknown as { __lightingRuntime: typeof lightingRuntime }
-).__lightingRuntime = lightingRuntime;
-
 /** Dismisses the loading screen and shows the title once state has rehydrated. */
 function showTitleScreen() {
 	// A save written while the player was dead (page refreshed on the death screen instead of
@@ -332,12 +301,12 @@ function showTitleScreen() {
 
 /**
  * A script-driven run's boot (see `RunMode.ts`): no title, load, guide or settings screen and no
- * loading fade — straight into the fresh game the in-memory store already holds. Record mode also
- * mutes audio and pins every CSS animation (`RECORD_MODE_STYLES`); live play keeps both.
+ * loading fade — straight into the fresh game the in-memory store already holds. Unless `&live=1`,
+ * it also mutes audio and pins every CSS animation (`RECORD_MODE_STYLES`).
  */
 function startScriptDrivenGame() {
 	document.getElementById('loading-screen')?.remove();
-	if (runMode === RunMode.RECORD) {
+	if (!liveView) {
 		Howler.mute(true);
 		const style = document.createElement('style');
 		style.textContent = RECORD_MODE_STYLES;
@@ -525,8 +494,6 @@ async function bootGame() {
 		renderer.app.screen.height,
 		viewport.scale,
 	);
-	// Test hooks: let the play-test harness drive the lighting and set the weather.
-	(window as unknown as { __lighting: LightingSystem }).__lighting = lighting;
 	// A `_void` map's pitch dark, above the grade — gameplay, so not behind `lightingRuntime`.
 	// `_shadeColor` re-shades the world and the entity layer, not the tooltips or the HUD.
 	const voidDarkness = new VoidDarkness(
@@ -536,8 +503,6 @@ async function bootGame() {
 		[worldContainer, entityLayer],
 	);
 	const weatherSystem = new WeatherSystem();
-	(window as unknown as { __weather: typeof weatherRuntime }).__weather =
-		weatherRuntime;
 
 	/**
 	 * What the light map needs from a chunk. The tile-id judgements live here rather than in
@@ -622,14 +587,6 @@ async function bootGame() {
 		entityLayer,
 	);
 
-	// Test hooks: let the perf harness stress-spawn enemies past the difficulty cap
-	// and sample the animation-state count for leak detection.
-	(window as unknown as { __enemySystem: EnemySystem }).__enemySystem =
-		enemySystem;
-	(
-		window as unknown as { __animationSystem: AnimationSystem }
-	).__animationSystem = animationSystem;
-
 	const dogSystem = new DogSystem(
 		animationSystem,
 		mapSystem,
@@ -663,8 +620,6 @@ async function bootGame() {
 		worldContainer,
 		entityLayer,
 	);
-	// Test hook: lets the play-test harness find a crow to walk up to and startle.
-	(window as unknown as { __crowSystem: CrowSystem }).__crowSystem = crowSystem;
 	// Ambient bats: the crow's sibling, roosting against walls — and, unlike it, in mine rooms too.
 	const batSystem = new BatSystem(
 		animationSystem,
@@ -675,7 +630,6 @@ async function bootGame() {
 		worldContainer,
 		entityLayer,
 	);
-	(window as unknown as { __batSystem: BatSystem }).__batSystem = batSystem;
 	// Forest deer: ambient like the rodents, but shootable — the player's attacks reach them through
 	// `DeerSystem.damageDeer` (wired to combat, throwables and placed objects below).
 	const deerSystem = new DeerSystem(
@@ -687,7 +641,6 @@ async function bootGame() {
 		worldContainer,
 		entityLayer,
 	);
-	(window as unknown as { __deerSystem: DeerSystem }).__deerSystem = deerSystem;
 	const playerSystem = new PlayerSystem(
 		animationSystem,
 		collisionWorld,
@@ -722,8 +675,6 @@ async function bootGame() {
 		input,
 		soundSystem,
 	);
-	// Test hook: lets the perf harness drop loot at a known position to verify pickup.
-	(window as unknown as { __itemSystem: ItemSystem }).__itemSystem = itemSystem;
 	itemSystem.setPlayerSystem(playerSystem);
 
 	const dialogUI = new DialogOverlay();
@@ -878,9 +829,6 @@ async function bootGame() {
 	collisionWorld.registerColliderProvider('mountedWeapons', () =>
 		mountedWeaponSystem.getColliders(),
 	);
-	(
-		window as unknown as { __mountedWeaponSystem: MountedWeaponSystem }
-	).__mountedWeaponSystem = mountedWeaponSystem;
 
 	// Beds and sleeping bags. Its rim draws in the decorations layer, under the bed's own tiles.
 	const sleepSystem = new SleepSystem(
@@ -975,11 +923,6 @@ async function bootGame() {
 	throwableSystem.setParticleSystem(particleSystem);
 	interactableSystem.setParticleSystem(particleSystem);
 	playerSystem.setParticleSystem(particleSystem);
-	(window as unknown as { __particleSystem: ParticleSystem }).__particleSystem =
-		particleSystem;
-	(
-		window as unknown as { __throwableSystem: ThrowableSystem }
-	).__throwableSystem = throwableSystem;
 
 	// Warning bubbles stay quiet mid-fight unless they opt out — see WarningPopupOptions.
 	setWarningPopupCombatProvider(() => enemySystem.isInCombat());
@@ -1670,7 +1613,7 @@ async function bootGame() {
 		isDead: () => deathWatch.isDead,
 	});
 	/** While attached, its frames replace human input (`AgentBridge.select`). */
-	const agentBridge = new AgentBridge(() => observationSource.observe());
+	const agentBridge = new AgentBridge();
 
 	/**
 	 * This iteration's controller frame: keyboard and pad merged, unless the bridge is attached.
@@ -2030,10 +1973,13 @@ async function bootGame() {
 	/**
 	 * The browser driver: banks each animation frame's wall-clock gap and runs the whole ticks it
 	 * buys (see FixedStep.ts), then draws. The pad is latched every frame, since a fast display
-	 * can show several frames between two ticks.
+	 * can show several frames between two ticks. A script-driven run only has it while
+	 * `debug.time.realtime(true)` is on; turning that off ends the chain at the next frame.
 	 */
-	const clock = new FixedStepClock();
+	let clock = new FixedStepClock();
+	let realtime = !scriptDriven;
 	function browserFrame(now: number) {
+		if (!realtime) return;
 		gamepadInput.latch();
 		const ticks = clock.advance(now);
 		for (let i = 0; i < ticks; i++) runTick();
@@ -2043,6 +1989,10 @@ async function bootGame() {
 
 	/** The bridge's `tick(n)`: the only clock a script-driven run has. */
 	const tick = (n: number, options: { render?: boolean } = {}): TickResult => {
+		if (realtime)
+			throw new Error(
+				'tick(n): the browser loop is running (debug.time.realtime(true)); turn it off first',
+			);
 		if (!Number.isInteger(n) || n < 1)
 			throw new Error(`tick(n): n must be a positive integer, got ${n}`);
 		for (let i = 0; i < n; i++) runTick();
@@ -2057,8 +2007,83 @@ async function bootGame() {
 	if (agentHandle)
 		Object.assign(
 			agentHandle,
-			agentBridge.handle(),
-			scriptDriven ? { tick } : {},
+			buildHandle(
+				[
+					...coreCommands({
+						bridge: agentBridge,
+						ready: () => booted,
+						observe: () => observationSource.observe(),
+						tick,
+					}),
+					// A compile-time false outside the dev server, so a release bundle drops debug.* entirely.
+					...(LLM_MODE_AVAILABLE
+						? debugCommands({
+								bridge: agentBridge,
+								tick,
+								realtime: {
+									get: () => realtime,
+									set: (on) => {
+										if (on === realtime) return;
+										realtime = on;
+										if (on) {
+											clock = new FixedStepClock();
+											requestAnimationFrame(browserFrame);
+										}
+									},
+								},
+								travel: (mapId) => travelTo(mapId, null),
+								transitionSettled: () => transitionSystem.settled,
+								snapCamera: () => {
+									camera.follow(player.centerX, player.centerY);
+									syncCameraTransform();
+								},
+								enemySystem,
+								map: () => {
+									const chunk = collisionWorld.chunk;
+									if (!chunk) return null;
+									return {
+										id: chunk.id,
+										name: chunk.name ?? null,
+										width: chunk.width,
+										height: chunk.height,
+										indoor: chunk.indoor === true,
+										spawn: { x: chunk.spawnX, y: chunk.spawnY },
+										interactables: (chunk.interactables ?? []).map((i) => ({
+											id: i.id,
+											type: i.type,
+											x: i.x,
+											y: i.y,
+											width: i.width ?? 1,
+											height: i.height ?? 1,
+											destination: i.destination ?? null,
+										})),
+										tileAt: observationSource.tileLookup(),
+									};
+								},
+								internals: {
+									gameStore,
+									globalStore,
+									debugRuntime,
+									lightingRuntime,
+									weatherRuntime,
+									player,
+									camera,
+									lighting,
+									enemySystem,
+									animationSystem,
+									crowSystem,
+									batSystem,
+									deerSystem,
+									itemSystem,
+									mountedWeaponSystem,
+									particleSystem,
+									throwableSystem,
+								},
+							})
+						: []),
+				],
+				runMode,
+			),
 		);
 
 	// Every layer and system that bakes in the zoom is re-synced here. Order matters:

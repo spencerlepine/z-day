@@ -13,12 +13,14 @@ cd tools/ai-player
 uv sync
 uv run playwright install chromium chromium-headless-shell   # see note below on older Linux
 
-# The game, as a record build (has the bridge), from the repo root
-cd ~/workplace/z-day && npm run build:ai-training-dist
+# A frozen snapshot of the normal build, from the repo root
+cd ~/workplace/z-day && npx vite build --outDir tools/ai-player/game-build --emptyOutDir
 ```
 
 Commands start `npx vite preview` on `game-build/` themselves when `game.url` doesn't answer
-(`game.serve`). After game changes, rebuild with `npm run build:ai-training-dist`.
+(`game.serve`), and open it on `?mode=ai` (`src/RunMode.ts`): the same build players get, with only
+the core contract exposed (`window.__zdayAgent.help()` lists it). After game changes, rebuild with
+`npx vite build --outDir tools/ai-player/game-build --emptyOutDir`.
 
 On hosts older than glibc 2.28 (Amazon Linux 2), Playwright's bundled Node won't start; the tool
 then uses the system `node` via `PLAYWRIGHT_NODEJS_PATH`. Export that yourself for the

@@ -367,17 +367,13 @@ describe('the AI bridge', () => {
 	const human = frame(Dpad.LEFT, Button.A);
 
 	it('passes human frames through while detached', () => {
-		const bridge = new AgentBridge(() => {
-			throw new Error('unused');
-		});
+		const bridge = new AgentBridge();
 		bridge.setFrame({ dpad: 'up', pressed: [] });
 		expect(bridge.select(human)).toBe(human);
 	});
 
 	it('replaces human frames entirely while attached, holding its last frame', () => {
-		const bridge = new AgentBridge(() => {
-			throw new Error('unused');
-		});
+		const bridge = new AgentBridge();
 		bridge.attach();
 		expect(bridge.select(human)).toEqual(EMPTY_FRAME);
 		bridge.setFrame({ dpad: 'up', pressed: ['X'] });
@@ -396,9 +392,7 @@ describe('the AI bridge', () => {
 	});
 
 	it('rejects an invalid frame', () => {
-		const bridge = new AgentBridge(() => {
-			throw new Error('unused');
-		});
+		const bridge = new AgentBridge();
 		expect(() => bridge.setFrame({ dpad: 'up', pressed: ['START'] })).toThrow();
 	});
 });

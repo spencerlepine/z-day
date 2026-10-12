@@ -1,5 +1,5 @@
 """
-browser — launching Chromium through Playwright, and making sure a frozen record build (game-build/) is being served.
+browser — launching Chromium through Playwright, and making sure a frozen build (game-build/) is being served.
 
 Playwright's bundled Node needs glibc 2.28; on older hosts (Amazon Linux 2) it falls back to the
 system `node`, which the game repo needs anyway.
@@ -62,7 +62,7 @@ def ensure_server(url: str, serve: bool, build_dir: str = "game-build", *, resta
     """
     Makes sure `url` answers. With `serve`, starts `npx vite preview` on the URL's port (with `restart`,
     first force-kills whatever already holds it, so a stray server can't shadow the build), serving `build_dir` (a relative path is under the tool folder) — a
-    frozen copy of the repo's `dist/` from `npm run build:ai-training-dist` — and stops it when
+    frozen build of the repo (`npx vite build --outDir tools/ai-player/game-build --emptyOutDir`) — and stops it when
     this process exits. Call once per process start, not per browser launch.
     """
     if _reachable(url) and not (serve and restart):
@@ -71,7 +71,7 @@ def ensure_server(url: str, serve: bool, build_dir: str = "game-build", *, resta
     if not serve:
         raise SystemExit(f"{url} is not reachable: serve {out_dir} (e.g. `npx vite preview --outDir {out_dir}` in {REPO_ROOT})")
     if not (out_dir / "index.html").exists():
-        raise SystemExit(f"no build in {out_dir}: run `npm run build:ai-training-dist` in {REPO_ROOT}, then copy dist/. into it")
+        raise SystemExit(f"no build in {out_dir}: run `npx vite build --outDir tools/ai-player/game-build --emptyOutDir` in {REPO_ROOT}")
     port = urlparse(url).port or 4173
     if restart:
         _free_port(port)

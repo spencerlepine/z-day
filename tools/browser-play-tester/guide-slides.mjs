@@ -8,14 +8,13 @@
  *   --only          capture just these slides (the rest are recomposed from their saved captures).
  *   --compose-only  skip the browser captures and rebuild the slides from `.dev/assets/guide/` —
  *                   for tuning a part's `focus` or a divider without re-staging anything.
- *   url             a record build (default http://localhost:4173/?record=1):
- *                   `npm run build:ai-training-dist`, then from the repo root
- *                   `npx vite preview --outDir tools/ai-player/game-build --port 4173`.
+ *   url             the dev server (default http://localhost:5173), opened on `?mode=llm`.
  *
- * Record mode (`?record=1`, see `src/RunMode.ts`) is what makes the scenes stageable: the game only
- * advances on the bridge's `tick(n)`, so a scene is set up through the `window.__*` hooks, stepped
+ * LLM mode (`?mode=llm`, see `src/RunMode.ts`) is what makes the scenes stageable: the game only
+ * advances on the bridge's `tick(n)`, so a scene is set up through `debug.*` and
+ * `debug.internals()`, stepped
  * to the exact frame wanted and held there for the screenshot. `Math.random` is replaced before the
- * page loads, so every run boots the same overworld (Hollis Old City's open field, `FIELD`) and plays out
+ * page loads, and the run is put on Hollis Old City's open field (`FIELD`), so every run plays out
  * the same way.
  *
  * Each part is one 1024×768 capture (zoom 4: one art pixel is 4 screen px, a HUD art pixel 2),
@@ -32,7 +31,7 @@
  *
  * Headless shell + SwiftShader, so it runs on a host with no GPU and no display.
  */
-import puppeteer from 'puppeteer';
+import { launchBrowser, openGame } from './lib.mjs';
 import { mkdirSync, readFileSync, writeFileSync } from 'fs';
 import { join, resolve } from 'path';
 
@@ -46,7 +45,7 @@ const argv = process.argv.slice(2);
 const flag = (n) => { const i = argv.indexOf(n); return i >= 0 ? argv[i + 1] : null; };
 const ONLY = flag('--only')?.split(',') ?? null;
 const COMPOSE_ONLY = argv.includes('--compose-only');
-const URL = argv.find((a) => a.startsWith('http')) || 'http://localhost:4173/?record=1';
+const URL = argv.find((a) => a.startsWith('http')) || 'http://localhost:5173';
 
 const CAPTURE = { w: 1024, h: 768 };
 /** Screen px per slide px. */
@@ -65,8 +64,6 @@ const TILE = 16;
 /** Screen px per world px at this capture size. */
 const ZOOM = 4;
 
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-
 // ---------------------------------------------------------------------------------------------
 // Scenes. Each runs in a fresh game with the player on the field, gets `{ page, tick, at }`, and
 // returns once the frame to capture is on screen. `at(dx, dy)` is the world position `dx`,`dy`
@@ -75,12 +72,12 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /** Hides an enemy's floating number and the boss's name, which are Pixi text. */
 const muteWorldText = (page) => page.evaluate(() => {
-  window.__enemySystem.damageNumbers.spawnOnEnemy = () => {};
-  for (const e of window.__enemySystem.getEnemies()) if (e.nameLabel) e.nameLabel.alpha = 0;
+  window.__zdayAgent.debug.internals().enemySystem.damageNumbers.spawnOnEnemy = () => {};
+  for (const e of window.__zdayAgent.debug.internals().enemySystem.getEnemies()) if (e.nameLabel) e.nameLabel.alpha = 0;
 });
 
 const spawnEnemy = (page, type, p, state) => page.evaluate((type, p, state) => {
-  const es = window.__enemySystem;
+  const es = window.__zdayAgent.debug.internals().enemySystem;
   const e = es.createEnemy(type, p.x, p.y, true);
   es.transition(e, state);
   return es.getEnemies().indexOf(e);
@@ -124,15 +121,15 @@ const SCENES = {
   async loot({ page, tick, at }) {
     const crate = at(1, -1);
     await page.evaluate((crate) => {
-      const it = window.__throwableSystem.interactableSystem;
-      const ch = window.__itemSystem.mapSystem.getChunk(window.__gameStore.getState().currentMap);
+      const it = window.__zdayAgent.debug.internals().throwableSystem.interactableSystem;
+      const ch = window.__zdayAgent.debug.internals().itemSystem.mapSystem.getChunk(window.__zdayAgent.debug.internals().gameStore.getState().currentMap);
       it.spawnForChunk(ch.id, [...ch.interactables, { id: 'guide_crate', type: 'wooden_crate', x: crate.x / 16, y: crate.y / 16 }], ch.difficulty);
     }, crate);
     await tick(30);
     await page.evaluate((crate) => {
-      window.__throwableSystem.interactableSystem.applyExplosionDamage(crate.x + 8, crate.y + 8, 8, 9999);
+      window.__zdayAgent.debug.internals().throwableSystem.interactableSystem.applyExplosionDamage(crate.x + 8, crate.y + 8, 8, 9999);
       // The crate's own roll can come up empty; these make sure there is a spread to pick from.
-      const is_ = window.__itemSystem;
+      const is_ = window.__zdayAgent.debug.internals().itemSystem;
       is_.spawnGroundItem('beans', 1, crate.x - 10, crate.y + 20);
       is_.spawnGroundItem('bandage', 1, crate.x + 14, crate.y + 14);
       is_.spawnGroundItem('chocolate', 1, crate.x + 2, crate.y + 30);
@@ -143,9 +140,9 @@ const SCENES = {
 
   async eat({ page, tick }) {
     await page.evaluate(() => {
-      const s = window.__gameStore.getState();
+      const s = window.__zdayAgent.debug.internals().gameStore.getState();
       s.addToInventory('chocolate', 3);
-      window.__gameStore.setState({ equippedSlots: ['chocolate', null, null, null, null], activeSlotIndex: 0 });
+      window.__zdayAgent.debug.internals().gameStore.setState({ equippedSlots: ['chocolate', null, null, null, null], activeSlotIndex: 0 });
       s.modifyHealth(s.getPlayerMaxHealth() * 0.45 - s.health);
     });
     // Three slots under the player, the meters above them, all inside this part's half.
@@ -161,22 +158,22 @@ const SCENES = {
   async chase({ page, tick, at }) {
     await tick(40);
     await spawnEnemy(page, 'walker-zombie', at(2.2, 0), 'chase');
-    await page.evaluate(() => { for (const e of window.__enemySystem.getEnemies()) e.alertIconTimer = 1e9; });
+    await page.evaluate(() => { for (const e of window.__zdayAgent.debug.internals().enemySystem.getEnemies()) e.alertIconTimer = 1e9; });
     await muteWorldText(page);
     await tick(22, { dpad: 'left', pressed: [] });
   },
 
   async fire({ page, tick, at }) {
     await page.evaluate(() => {
-      const s = window.__gameStore.getState();
+      const s = window.__zdayAgent.debug.internals().gameStore.getState();
       s.addToInventory('m4a4', 1);
       s.addToInventory('ammo556', 200);
-      window.__gameStore.setState({ equippedSlots: ['m4a4', null, null, null, null], activeSlotIndex: 0 });
+      window.__zdayAgent.debug.internals().gameStore.setState({ equippedSlots: ['m4a4', null, null, null, null], activeSlotIndex: 0 });
     });
     await tick(40);
     await spawnEnemy(page, 'walker-zombie', at(2.6, -0.3), 'idle');
     await page.evaluate(() => {
-      const es = window.__enemySystem;
+      const es = window.__zdayAgent.debug.internals().enemySystem;
       for (const e of es.getEnemies()) e.health = e.maxHealth = 1e6;
       es.update = () => {};
     });
@@ -191,7 +188,7 @@ const SCENES = {
     // The discovery tracker writes its own grid back on its first reveal, so that goes first.
     await tick(30);
     await page.evaluate(async () => {
-      const man = await (await fetch('/maps/world-minimap.json')).json();
+      const man = await (await fetch('/maps-v2/world-minimap.json')).json();
       // The discovery hexagons, as `DiscoveryGrid` (MapDiscovery.ts) lays them out.
       const cellPx = 12 / man.tilesPerPixel, radius = cellPx / Math.sqrt(3);
       const cols = Math.ceil(man.imageWidth / cellPx), rows = Math.ceil(man.imageHeight / (1.5 * radius));
@@ -225,7 +222,7 @@ const SCENES = {
       }
       let bin = '';
       for (const b of bits) bin += String.fromCharCode(b);
-      const s = window.__gameStore.getState();
+      const s = window.__zdayAgent.debug.internals().gameStore.getState();
       s.setMapDiscovery({ worldId: man.worldId, cells: 'hex:' + btoa(bin) });
       for (const id of trail) s.markLocationVisited(id);
       // The plate, legend and town labels are words; GuideScreenUI draws the town names itself.
@@ -246,31 +243,31 @@ const SCENES = {
   },
 
   async boss({ page, tick, at }) {
-    await page.evaluate(() => window.__gameStore.getState().markSceneComplete('sandGolemBossTaunt'));
+    await page.evaluate(() => window.__zdayAgent.debug.internals().gameStore.getState().markSceneComplete('sandGolemBossTaunt'));
     await tick(40);
     const b = at(1.6, -1);
     await page.evaluate((b) => {
-      const es = window.__enemySystem;
+      const es = window.__zdayAgent.debug.internals().enemySystem;
       const e = es.createEnemy('sand-golem-boss', b.x, b.y, true);
       e.bossId = 'guide_sand_golem_boss';
       es.transition(e, 'idle');
     }, b);
     await muteWorldText(page);
     await tick(10);
-    await page.evaluate(() => { window.__enemySystem.update = () => {}; });
+    await page.evaluate(() => { window.__zdayAgent.debug.internals().enemySystem.update = () => {}; });
     await page.evaluate((p, b) => {
-      window.__throwableSystem.spawnGrenade(p.x + 8, p.y + 8, b.x + 16, b.y + 24,
+      window.__zdayAgent.debug.internals().throwableSystem.spawnGrenade(p.x + 8, p.y + 8, b.x + 16, b.y + 24,
         { attackStat: 50, _blastRadius: 2, _fuseTimer: 0.6, _throwRange: 5, _throwSpeed: 15, _sprite: 'grenade' });
     }, at(0, 0), b);
     await tick(44);
   },
 
   async bossLoot({ page, tick, at }) {
-    await page.evaluate(() => window.__gameStore.getState().markSceneComplete('sandGolemBossTaunt'));
+    await page.evaluate(() => window.__zdayAgent.debug.internals().gameStore.getState().markSceneComplete('sandGolemBossTaunt'));
     await tick(40);
     const b = at(1.6, -1);
     const idx = await page.evaluate((b) => {
-      const es = window.__enemySystem;
+      const es = window.__zdayAgent.debug.internals().enemySystem;
       const e = es.createEnemy('sand-golem-boss', b.x, b.y, true);
       e.bossId = 'guide_sand_golem_boss';
       es.transition(e, 'idle');
@@ -279,8 +276,8 @@ const SCENES = {
     await muteWorldText(page);
     await tick(5);
     await page.evaluate((idx, b) => {
-      window.__enemySystem.damageEnemy(idx, 1e6, { source: 'm4a4' });
-      const is_ = window.__itemSystem;
+      window.__zdayAgent.debug.internals().enemySystem.damageEnemy(idx, 1e6, { source: 'm4a4' });
+      const is_ = window.__zdayAgent.debug.internals().itemSystem;
       is_.spawnDrop('medKit', 1, b.x + 4, b.y + 30);
       is_.spawnDrop('antidoteVial', 1, b.x + 30, b.y + 22);
       is_.spawnDrop('vinylRecord', 1, b.x + 20, b.y + 40);
@@ -307,15 +304,15 @@ const MAP_PAN = { left: 40, down: 18 };
 /** Places `type` on the field, mounts it, aims it right and holds fire for `fireTicks`. */
 async function mountAndFire(page, tick, at, type, fireTicks) {
   await page.evaluate((p, type) => {
-    const m = window.__mountedWeaponSystem;
-    const ch = window.__itemSystem.mapSystem.getChunk(window.__gameStore.getState().currentMap);
+    const m = window.__zdayAgent.debug.internals().mountedWeaponSystem;
+    const ch = window.__zdayAgent.debug.internals().itemSystem.mapSystem.getChunk(window.__zdayAgent.debug.internals().gameStore.getState().currentMap);
     m.spawnForChunk({ ...ch, mountedWeapons: [{ id: 'guide_gun', type, x: p.x / 16, y: p.y / 16, facing: 'right' }] });
     m.mount(m.guns.find((g) => g.id === 'guide_gun'));
   }, at(0, 0), type);
   // The cursor is kept on screen, so it is placed only once the camera has glided onto the gun.
   await tick(90);
   await page.evaluate(() => {
-    const m = window.__mountedWeaponSystem;
+    const m = window.__zdayAgent.debug.internals().mountedWeaponSystem;
     m.cursorX = m.mounted.axisX + 4 * 16;
     m.cursorY = m.mounted.axisY;
   });
@@ -357,65 +354,36 @@ const SLIDES = [
 
 // ---------------------------------------------------------------------------------------------
 
-async function launch() {
-  return puppeteer.launch({
-    headless: 'shell',
-    // SwiftShader stalls the page's main thread for whole seconds while it compiles shaders.
-    protocolTimeout: 600000,
-    args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
-  });
-}
-
 const at = (dx, dy) => ({ x: (FIELD.x + dx) * TILE, y: (FIELD.y + dy) * TILE });
 
-/** A fresh record-mode game on the field, lighting off, every HUD element and world tooltip hidden. */
+/** A fresh llm-mode game on the field, lighting off, every HUD element and world tooltip hidden. */
 async function bootGame(browser) {
-  const page = await browser.newPage();
-  await page.setViewport({ width: CAPTURE.w, height: CAPTURE.h });
-  const errors = [];
-  page.on('pageerror', (e) => errors.push(e.message));
-  await page.evaluateOnNewDocument((seed) => {
-    // mulberry32, so the world seed, the start map and every cosmetic roll repeat run to run.
-    let a = seed;
-    Math.random = () => {
-      a = (a + 0x6d2b79f5) | 0;
-      let t = a;
-      t = Math.imul(t ^ (t >>> 15), t | 1);
-      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-    };
-  }, RANDOM_SEED);
-  await page.goto(URL, { waitUntil: 'load', timeout: 300000 });
-  for (let i = 0; i < 600; i++) {
-    if (await page.evaluate(() => !!window.__zdayAgent?.ready)) break;
-    await sleep(500);
-  }
-  await page.evaluate(() => window.__zdayAgent.ready());
-  if (!(await page.evaluate(() => typeof window.__zdayAgent.tick === 'function'))) {
-    throw new Error(`${URL} is not a record build in record mode (no __zdayAgent.tick)`);
-  }
-  const tick = (n, frame) => page.evaluate((n, f) => {
-    const agent = window.__zdayAgent;
-    if (f) agent.setFrame(f);
-    agent.tick(n, { render: true });
-  }, n, frame ?? null);
+  const { page, agent, errors } = await openGame(browser, {
+    url: URL, width: CAPTURE.w, height: CAPTURE.h, seed: RANDOM_SEED, consoleLog: null, echoErrors: false,
+  });
+  const tick = (n, frame) => agent.tick(n, frame ?? null).then(() => {});
   await tick(2);
+  // The seed used to pick the field as the start map; the dev server's boot can draw differently,
+  // so travel there when it didn't (the scenes only need the field, not the start).
+  if ((await agent.call('debug.state.snapshot')).map !== FIELD_MAP) {
+    await agent.call('debug.scene.skip');
+    await agent.call('debug.world.travel', FIELD_MAP, FIELD.x, FIELD.y);
+    await agent.call('debug.scene.skip');
+  }
   await page.evaluate((p) => {
-    window.__lightingRuntime.setEnabled(false);
-    window.__weather?.set?.('clear');
-    const es = window.__enemySystem;
+    const { lightingRuntime, weatherRuntime, enemySystem: es, lighting, gameStore } = window.__zdayAgent.debug.internals();
+    lightingRuntime.setEnabled(false);
+    weatherRuntime.set('clear');
     const chunk = es.currentChunkRef;
     es.clearAll();
     es.currentChunkRef = chunk;
-    const tooltips = window.__lighting.stage.children.find((c) => c.zIndex === 600);
+    const tooltips = lighting.stage.children.find((c) => c.zIndex === 600);
     if (tooltips) tooltips.renderable = false;
     const st = document.createElement('style');
     st.textContent = '#ui-safe-area, .ui-location-card { display: none !important; }';
     document.head.append(st);
-    window.__gameStore.getState().updatePosition(p);
+    gameStore.getState().updatePosition(p);
   }, at(0, 0));
-  const map = await page.evaluate(() => window.__gameStore.getState().currentMap);
-  if (map !== FIELD_MAP) throw new Error(`the run started on ${map}, not ${FIELD_MAP}: pick a RANDOM_SEED that lands on it`);
   return { page, tick, errors };
 }
 
@@ -486,7 +454,8 @@ async function compose(browser, slide) {
   console.log(`slide ${slide.id} → ${path}`);
 }
 
-const browser = await launch();
+// SwiftShader under a headless shell, so it runs on a host with no GPU and no display.
+const browser = await launchBrowser({ headless: true, swiftshader: true, width: CAPTURE.w, height: CAPTURE.h });
 try {
   for (const slide of SLIDES) {
     if (!COMPOSE_ONLY && (!ONLY || ONLY.includes(slide.id))) {

@@ -13,17 +13,21 @@ import { freshDefaultState } from '../state/gameStore';
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 describe('run mode gating', () => {
-	it('is ignored without the agent bridge', () => {
-		expect(parseRunMode('?record=1', false)).toBe(RunMode.NORMAL);
-		expect(parseRunMode('?record=1&live=1', false)).toBe(RunMode.NORMAL);
+	it('honors ai mode in every build', () => {
+		expect(parseRunMode('?mode=ai', false)).toBe(RunMode.AI);
+		expect(parseRunMode('?mode=ai&live=1', true)).toBe(RunMode.AI);
 	});
 
-	it('reads record and live play with the bridge', () => {
-		expect(parseRunMode('', true)).toBe(RunMode.NORMAL);
-		expect(parseRunMode('?record=0', true)).toBe(RunMode.NORMAL);
-		expect(parseRunMode('?live=1', true)).toBe(RunMode.NORMAL);
-		expect(parseRunMode('?record=1', true)).toBe(RunMode.RECORD);
-		expect(parseRunMode('?record=1&live=1', true)).toBe(RunMode.LIVE);
+	it('honors llm mode only where it is available (the dev server)', () => {
+		expect(parseRunMode('?mode=llm', true)).toBe(RunMode.LLM);
+		expect(parseRunMode('?mode=llm', false)).toBe(RunMode.DEFAULT);
+	});
+
+	it('defaults otherwise', () => {
+		expect(parseRunMode('', true)).toBe(RunMode.DEFAULT);
+		expect(parseRunMode('?live=1', true)).toBe(RunMode.DEFAULT);
+		expect(parseRunMode('?mode=nope', true)).toBe(RunMode.DEFAULT);
+		expect(parseRunMode('?record=1', true)).toBe(RunMode.DEFAULT);
 	});
 });
 
@@ -71,8 +75,8 @@ describe('save isolation', () => {
 		return { idb, gameStore };
 	}
 
-	it('a record-mode session never touches the stored save', async () => {
-		const { idb, gameStore } = await session('?record=1');
+	it('an ai-mode session never touches the stored save', async () => {
+		const { idb, gameStore } = await session('?mode=ai');
 		expect(idb.get).not.toHaveBeenCalled();
 		expect(idb.set).not.toHaveBeenCalled();
 		expect(idb.del).not.toHaveBeenCalled();
@@ -80,10 +84,12 @@ describe('save isolation', () => {
 		expect(gameStore.getState().inventory).toEqual([]);
 	});
 
-	it('a live-play session never touches it either', async () => {
-		const { idb } = await session('?record=1&live=1');
-		expect(idb.get).not.toHaveBeenCalled();
-		expect(idb.set).not.toHaveBeenCalled();
+	it('neither does a live ai session or an llm session', async () => {
+		for (const search of ['?mode=ai&live=1', '?mode=llm']) {
+			const { idb } = await session(search);
+			expect(idb.get).not.toHaveBeenCalled();
+			expect(idb.set).not.toHaveBeenCalled();
+		}
 	});
 
 	it('a normal session does use it (so the checks above can fail)', async () => {

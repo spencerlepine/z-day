@@ -1,6 +1,6 @@
 /**
- * AgentBridge — the in-browser handle an external driver (a Playwright proof of concept) plays the
- * game through. Exposed as `window.__zdayAgent` in dev builds only (see `index.ts`).
+ * AgentBridge — the input and event side of `window.__zdayAgent`, which a script-driven run
+ * (`RunMode.ts`) exposes; the commands themselves are declared in `CoreCommands.ts`.
  *
  * While attached, its frames **replace** human input entirely, so a keyboard or pad can't leak
  * into an AI run. Frames queue: each loop iteration takes the next one, and once the queue is
@@ -16,32 +16,15 @@ import {
 	parseControllerFrame,
 } from './ControllerFrame';
 import type { ContractEvent } from './Events';
-import { meta, type ContractMeta } from './meta';
-import type { Observation } from './Observation';
 
 /** Most events held for an undrained driver; older ones are dropped first. */
 const MAX_BUFFERED_EVENTS = 10_000;
-
-export interface AgentHandle {
-	meta(): ContractMeta;
-	attach(): void;
-	detach(): void;
-	/** Validates and queues one frame; throws on an invalid one. */
-	setFrame(frame: unknown): void;
-	observe(): Observation;
-	drainEvents(): ContractEvent[];
-}
 
 export class AgentBridge {
 	private attached = false;
 	private queue: ControllerFrame[] = [];
 	private current: ControllerFrame = EMPTY_FRAME;
 	private events: ContractEvent[] = [];
-	private observe: () => Observation;
-
-	constructor(observe: () => Observation) {
-		this.observe = observe;
-	}
 
 	attach() {
 		this.attached = true;
@@ -57,6 +40,7 @@ export class AgentBridge {
 		this.events = [];
 	}
 
+	/** Validates and queues one frame; throws on an invalid one. */
 	setFrame(raw: unknown) {
 		this.queue.push(parseControllerFrame(raw));
 	}
@@ -88,17 +72,5 @@ export class AgentBridge {
 		const drained = this.events;
 		this.events = [];
 		return drained;
-	}
-
-	/** The plain-object handle for `window`. */
-	handle(): AgentHandle {
-		return {
-			meta: () => meta(),
-			attach: () => this.attach(),
-			detach: () => this.detach(),
-			setFrame: (frame) => this.setFrame(frame),
-			observe: () => this.observe(),
-			drainEvents: () => this.drainEvents(),
-		};
 	}
 }

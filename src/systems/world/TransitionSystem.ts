@@ -74,6 +74,11 @@ export class TransitionSystem {
 		return this._transitioning;
 	}
 
+	/** No transition running and the overlay fully faded out: the new map is what's on screen. */
+	get settled(): boolean {
+		return !this._transitioning && this.fade === null && this.opacity === 0;
+	}
+
 	constructor() {
 		this.overlay = document.createElement('div');
 		this.overlay.id = 'transition-overlay';

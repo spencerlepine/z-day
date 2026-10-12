@@ -25,9 +25,16 @@ const ALLOWED: Allowed[] = [
 	{
 		file: 'index.ts',
 		call: 'requestAnimationFrame',
-		count: 4,
+		count: 5,
 		reason:
-			'the browser driver (2), and the boot overlay fade-out (2), which is before play',
+			'the browser driver (3: its chain, the first frame, and debug.time.realtime restarting it), and the boot overlay fade-out (2), which is before play',
+	},
+	{
+		file: 'contract/DebugCommands.ts',
+		call: 'setTimeout',
+		count: 1,
+		reason:
+			'debug.world.travel yields to the browser so a map fetch can land; ticks still drive the transition',
 	},
 	{
 		file: 'index.ts',

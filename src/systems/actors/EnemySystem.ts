@@ -1020,6 +1020,13 @@ export class EnemySystem {
 		return this.enemies;
 	}
 
+	/** A debug spawn (`debug.enemies.spawn`): already risen and idle, past the difficulty cap. */
+	spawnAt(typeName: EnemyType, x: number, y: number): Enemy {
+		const enemy = this.createEnemy(typeName, x, y, true);
+		this.transition(enemy, EnemyState.IDLE);
+		return enemy;
+	}
+
 	/**
 	 * Test-only: spawns `count` extra enemies on the current chunk, ignoring the
 	 * difficulty cap, so the perf harness can measure high enemy counts. Returns the

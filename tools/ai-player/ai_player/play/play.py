@@ -1,14 +1,14 @@
 """
 play — a committed model plays the game live: no reward, no training.
 
-Headed Chromium on `?record=1&live=1` (sound on, viewport follows the window), in lockstep with
+Headed Chromium on `?mode=ai&live=1` (sound on, viewport follows the window), in lockstep with
 the wall clock: one `tick(1)` per 1/60 s, a new decision every `action_repeat` ticks, exactly as in
 training. A slow tick runs late and never skips. On death it prints the run's stats and waits for
 Ctrl+C (or starts a fresh game with `--restart`).
 
 `--record out.mp4` captures the same session through the video pipeline; capture is slower than
 real time, so recording drops the wall-clock pacing. `--headless` runs with no window (for a
-machine without a display) on plain `?record=1`.
+machine without a display) on plain `?mode=ai`.
 """
 from __future__ import annotations
 

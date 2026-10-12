@@ -1,0 +1,16 @@
+[
+  { "call": "debug.state.snapshot" },
+  { "call": "debug.scene.skip" },
+  { "call": "debug.world.travel", "args": ["001_overworld", 42, 48] },
+  { "call": "debug.scene.skip" },
+  { "call": "debug.world.setTime", "args": [0.5] },
+  { "call": "debug.player.teleport", "args": [40, 48] },
+  { "call": "debug.input.walkTo", "args": [43, 48] },
+  { "call": "debug.enemies.spawn", "args": ["walker-zombie", 47, 48] },
+  { "call": "debug.input.hold", "args": ["none", 30] },
+  { "screenshot": "smoke-with-enemy" },
+  { "call": "debug.enemies.kill" },
+  { "call": "debug.time.until", "args": ["item_picked_up", 30] },
+  { "eval": "window.__zdayAgent.observe().player.hp" },
+  { "screenshot": "smoke-final" }
+]

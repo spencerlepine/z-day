@@ -1,7 +1,7 @@
 """
 game_env — one game behind the frozen agent contract: `meta`, `reset`, `step`.
 
-Today the backend is a headless (or headed, for play mode) Chromium page on `?record=1`, driven
+Today the backend is a headless (or headed, for play mode) Chromium page on `?mode=ai`, driven
 through `window.__zdayAgent`. A new game is a page load. A headless Node sim could replace it
 later behind the same three calls; nothing outside this file knows which backend runs.
 
@@ -131,11 +131,11 @@ class GameEnv:
         try:
             self._page.wait_for_function("() => window.__zdayAgent?.ready", timeout=LOAD_TIMEOUT_MS)
         except Exception as e:
-            raise RuntimeError("no window.__zdayAgent: serve a build with the bridge (npm run build:ai-training-dist)") from e
+            raise RuntimeError("no window.__zdayAgent: the page is not in ai mode (?mode=ai), or game-build/ predates it (rebuild: npx vite build --outDir tools/ai-player/game-build --emptyOutDir)") from e
         self._page.evaluate("() => window.__zdayAgent.ready()")
         self._page.set_default_timeout(LOAD_TIMEOUT_MS)
         if not self._page.evaluate("() => typeof window.__zdayAgent.tick === 'function'"):
-            raise RuntimeError("the bridge has no tick(): the page is not in record mode (?record=1)")
+            raise RuntimeError("the bridge has no tick(): game-build/ predates ai mode; rebuild it (npx vite build --outDir tools/ai-player/game-build --emptyOutDir)")
         if self._meta is None:
             self._meta = self._page.evaluate("() => window.__zdayAgent.meta()")
 

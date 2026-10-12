@@ -3,8 +3,8 @@
  * `MusicSystem` (the rain beds and thunder) follow it.
  *
  * Transient and never persisted: a load starts clear, then `WeatherSystem` re-applies whatever
- * the day/night clock says. `weatherRuntime.set` is the single entry point (also used by the
- * play-test harness, via `window.__weather`).
+ * the day/night clock says. `weatherRuntime.set` is the single entry point (also used by
+ * `debug.world.setWeather`).
  */
 export enum Weather {
 	CLEAR = 'clear',

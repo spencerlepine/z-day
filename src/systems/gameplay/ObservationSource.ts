@@ -232,7 +232,8 @@ export class ObservationSource {
 	 * The tile categories of the current map: interactables, beds and placed objects over the
 	 * collision grid. Built once per observation; off the map is `unknown`.
 	 */
-	private tileLookup(): (col: number, row: number) => TileCategory {
+	/** The current map's tile category at a cell, `unknown` off the map; the observation's grid reads it. */
+	tileLookup(): (col: number, row: number) => TileCategory {
 		const chunk = this.sys.collisionWorld.chunk;
 		if (!chunk) return () => TileCategory.UNKNOWN;
 		const { width, height } = chunk;

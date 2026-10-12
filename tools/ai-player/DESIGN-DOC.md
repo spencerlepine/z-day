@@ -50,21 +50,21 @@ The game side is done. Everything Python touches goes through the contract in `s
 
 ### API: the agent bridge
 
-`window.__zdayAgent`, present in dev builds and in `npm run build:ai-training-dist` builds only (never in the normal release build).
+`window.__zdayAgent`, present on any build (dev or release) opened with `?mode=ai`, and never otherwise. Its commands are declared once in `src/contract/Api.ts` + `CoreCommands.ts`; `help()` and `schema()` list them. `?mode=llm` (dev server only) adds the `debug.*` commands an LLM QA agent stages scenes with; ai mode never carries them, so the AI plays as a normal player.
 
 | Call | Returns | Notes |
 | --- | --- | --- |
 | `meta()` | `schema_version`, `game_version`, `tick_rate` (60), every enum list, observation sizes | size the network from this, never hardcode |
 | `ready()` | promise | resolves when assets are loaded and the first tick can run |
-| `attach()` / `detach()` | none | while attached, bridge frames **replace** keyboard and gamepad input |
 | `setFrame(frame)` | none | held for every following tick until changed; invalid frames throw |
 | `tick(n, { render? })` | `{ observation, events, done }` | runs exactly `n` ticks of 1/60 s, renders once (or not at all with `render: false`, for training); `events` covers all `n` ticks |
 | `observe()` | observation | no time passes |
+| `help(path?)` / `schema()` | text / JSON | the commands this mode carries; the bridge is attached from boot, so its frames always **replace** keyboard and gamepad input |
 | `drainEvents()` | events since last drain | |
 
-**Episode start.** Load the page with `?record=1`: it skips the title screens, starts a fresh new game (the real new-game state, empty inventory), stops the game's own loop, fixes the viewport at 1280×720, mutes audio, and uses an in-memory save, so it never touches the player's IndexedDB save. A new game is a page reload. In record mode, time advances only through `tick(n)`. That serves both training and video recording.
+**Episode start.** Load the page with `?mode=ai`: it skips the title screens, starts a fresh new game (the real new-game state, empty inventory), stops the game's own loop, fixes the viewport at 1280×720, mutes audio, and uses an in-memory save, so it never touches the player's IndexedDB save. A new game is a page reload. In ai mode, time advances only through `tick(n)`. That serves both training and video recording.
 
-> Note: "fresh new game" is `freshEpisodeState()` in `gameStore.ts`: the human new game (map, spawn, health, hunger, hour) minus its DEV TESTING kit, so no items, weapons, gear or collectibles. The human new game still ships that kit; agents never see it. `tick(n)` validates `n` (a positive integer) and returns `{ observation, events, done }`; `tick(n, { render: false })` skips drawing. `?record=1` without the bridge in the build is ignored.
+> Note: "fresh new game" is `freshEpisodeState()` in `gameStore.ts`: the human new game (map, spawn, health, hunger, hour) minus its DEV TESTING kit, so no items, weapons, gear or collectibles. The human new game still ships that kit; agents never see it. `tick(n)` validates `n` (a positive integer) and returns `{ observation, events, done }`; `tick(n, { render: false })` skips drawing. An unknown `?mode=` is ignored (a normal game).
 
 `getState()` / `hash()` (state snapshots and checksums) were dropped: videos replace replay files, so nothing re-simulates a past game.
 
@@ -184,7 +184,7 @@ They use small synthetic fixtures, never the real maps or loot tables, so conten
 
 ### Video recording support
 
-`tools/record-demo/record.mjs` (Node + Playwright + ffmpeg, own `package.json`) is the reference recorder: `npm run build:ai-training-dist && npx vite preview`, then `node tools/record-demo/record.mjs --seconds 60 --policy walk`. It is the template for the Python recorder in `tools/ai-player/` (see Video replays), which supersedes it once built.
+The recorder is `ai_player/record/recorder.py` (see Video replays); it began as a port of a Node reference recorder that has since been removed.
 
 ### Future backend: headless Node sim
 
@@ -246,7 +246,7 @@ It can also raise itself: when, say, 80% of a generation hits the cap, multiply 
 | Policy | small network: tile grid + player stats in, d-pad × button out; \~10–50k weights | evolution works best with small networks |
 | Actions | d-pad (9) × one button or none (11) | finite controller, as designed |
 | Action repeat | hold each choice for 4 ticks | 4× fewer network calls |
-| Episode | reset = reload `?record=1`: new game, map start, empty inventory; ends at death or cap | nothing carries between runs |
+| Episode | reset = reload `?mode=ai`: new game, map start, empty inventory; ends at death or cap | nothing carries between runs |
 
 **Compute.** A generation takes as long as its longest-surviving game, so game speed (ticks/second per backend) sets everything. Measure it first: a 1-hour game is 216,000 ticks, about 22 s at 10,000 ticks/s or 3.6 min at 1,000 ticks/s. Batch decisions with `tick(4)` to cut Python↔browser round trips; pass `render: false` during training. No GPU needed; a CPU-heavy EC2 instance with more cores is the upgrade path.
 
@@ -268,7 +268,7 @@ Training saves at the end of every generation, so you can close the laptop at an
 
 **How (record mode):**
 
-1. Playwright opens the game in headless Chromium with `?record=1`. The game skips the title screens, starts a fresh game, and stops its own `requestAnimationFrame` loop.
+1. Playwright opens the game in headless Chromium with `?mode=ai`. The game skips the title screens, starts a fresh game, and stops its own `requestAnimationFrame` loop.
 2. The page exposes the dev bridge (`window.__zdayAgent`: `observe()`, `setFrame()`, `drainEvents()`) plus `tick(n)`, which runs the game loop `n` times at the fixed 1/60 s and renders once.
 3. Python loop per decision (action repeat 4): `observe()` → policy → `setFrame(frame)` → `tick(2)`, screenshot → `tick(2)`, screenshot.
 4. Screenshot the **whole page**, not just the canvas: the HUD, inventory and menus are DOM. Start with Playwright `page.screenshot`; switch to CDP `HeadlessExperimental.beginFrame` if capture is too slow.
@@ -296,7 +296,7 @@ Training saves at the end of every generation, so you can close the laptop at an
 Load a committed model and let it play, for fun and for judging it by eye. No reward, no training.
 
 - **Command:** `python -m ai_player play [--model models/latest] [--record out.mp4] [--restart]`.
-- **Visible browser.** Playwright launches **headed** Chromium (`headless=False`) on `?record=1&live=1`. That is the real game window with the full UI, and sound is on (`live=1` keeps audio and lets the viewport follow the window).
+- **Visible browser.** Playwright launches **headed** Chromium (`headless=False`) on `?mode=ai&live=1`. That is the real game window with the full UI, and sound is on (`live=1` keeps audio and lets the viewport follow the window).
 - **Normal speed, same timing as training.** Python stays in lockstep: every 1/60 s of wall time it calls `tick(1)`, and every 4 ticks it observes and picks a new frame. Behavior matches training exactly (each action held 4 ticks), and rendering is smooth because the game draws every tick. A tick that takes longer than 1/60 s just slows the game slightly; it never skips.
 - **On death, pause.** At `done`, Python stops ticking. The page stays on the death screen, the terminal prints the run's stats (time alive, rooms, kills, items), and the window stays open until Ctrl+C. `--restart` starts a fresh game instead.
 - **Human takeover (optional, later).** `detach()` hands control back to the keyboard mid-run.
@@ -346,8 +346,7 @@ One repo. The game holds the contract and bridge (built); the AI is a standalone
 z-day/
   src/contract/                 # contract v1: frame, events, observation, categories, meta
   src/__tests__/contract/       # contract tests, never edited to pass
-  tools/record-demo/            # reference recorder (Node + Playwright + ffmpeg)
-  npm run build:ai-training-dist          # build with the agent bridge; copy dist/ into tools/ai-player/game-build/, served by `npx vite preview --outDir`
+  npx vite build --outDir tools/ai-player/game-build --emptyOutDir   # the normal build, frozen into tools/ai-player/game-build/, served by `npx vite preview --outDir`
   headless/server.js            # future: headless Node sim, same API
 
   tools/ai-player/              # standalone Python project (own pyproject.toml, README)
@@ -379,7 +378,7 @@ z-day/
 2. ~~**Fixed timestep + record mode.**~~ Done: 1/60 s ticks, `?record=1`, `tick(n)`, reference recorder.
 3. **Python env + worker pool.** `game_env.py` over the Chromium bridge; run 20 random-input games in parallel; measure ticks/s and games per hour. If too slow, build the headless Node sim.
 4. **Evolution loop.** One generation end to end: mutate, score, select, save. Kill it mid-generation and confirm it resumes at the right generation.
-5. **Recording.** `recorder.py` (port of `tools/record-demo/record.mjs`): 5 MP4s per generation in the background. Measure capture speed and MB per minute.
+5. **Recording.** `recorder.py`: 5 MP4s per generation in the background. Measure capture speed and MB per minute.
 6. **Play mode.** `python -m ai_player play` on the latest committed model: headed browser, normal speed, pause on death, optional `--record`.
 7. **Long runs.** Tune room/kill/item weights, mutation size and episode cap over many laptop sessions; promote models into `models/` along the way.
 
@@ -410,6 +409,6 @@ z-day/
   - Note: B skips a whole cutscene (the hint reads "D Next / X Skip" on keyboard = A / B). The reference recorder's walk policy pages with A.
   - The new game opens on the intro dialog (world tick 0), so `tools/ai-player` taps B through it on reset (`game.skip_intro`); later dialogs stay the agent's job. Random generation-0 networks mostly open a menu and stay there: 22 of 25 ended `frozen` (world frozen for `max_frozen_ticks`, an episode end the tool adds so they don't hold the generation until the cap).
 - [x] **Quit to title.** Pause is disabled in record and live mode (PLUS does nothing in gameplay or the inventory; it still zooms the map), so an agent can't reach Quit. Main Menu on the death screen still exists, but death already ends the episode (`done`).
-- [ ] **Play mode on a real GPU.** Live mode renders every tick; in headless SwiftShader that's only ~24 ticks/s, so verify the headed window holds 60 on the laptop. The headed `--live` path of `record.mjs` was not run (no display on the build machine).
+- [ ] **Play mode on a real GPU.** Live mode renders every tick; in headless SwiftShader that's only ~24 ticks/s, so verify the headed window holds 60 on the laptop. The headed live path was not run (no display on the build machine).
 - [ ] Roughly how many minutes does a good player spend per new room? This sets the room weight w_r.
 - [ ] Laptop specs: CPU cores and RAM? This decides how many of the 20 games truly run at once.

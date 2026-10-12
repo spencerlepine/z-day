@@ -3,9 +3,9 @@
 run_name: main              # runs/<run_name>/
 
 game:
-  url: http://localhost:4173/?record=1
+  url: http://localhost:4173/?mode=ai
   serve: true               # start `npx vite preview` on build_dir if the url is down
-  build_dir: game-build     # frozen copy of the repo's dist/ (npm run build:ai-training-dist); relative to tools/ai-player
+  build_dir: game-build     # frozen copy of the repo's dist/ (npx vite build --outDir tools/ai-player/game-build --emptyOutDir); relative to tools/ai-player
   skip_intro: true          # tap B through the new-game cutscene before the first decision
   chromium_flags: []        # e.g. [--use-angle=swiftshader]
 

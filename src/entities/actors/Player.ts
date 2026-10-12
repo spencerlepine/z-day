@@ -17,10 +17,9 @@
  * There is exactly one player, it holds no configuration, and a singleton avoids threading
  * the same object through ten system constructors that already import the store directly.
  *
- * The sprite is NOT owned here — `PlayerSystem` owns it, because the player is drawn in
- * screen space through the camera at the world zoom scale rather than parented to the world
- * container like every other entity. That's also why `syncSpriteToPosition` is overridden
- * to do nothing here.
+ * The sprite is NOT owned here — `PlayerSystem` owns it, because it is parented to the
+ * depth-sorted entity layer (in world units) rather than the world container like every
+ * other entity. That's also why `syncSpriteToPosition` is overridden to do nothing here.
  */
 import { playerBuffs } from '../traits/Buffs';
 import { playerDebuffs } from '../traits/Debuffs';
@@ -99,7 +98,7 @@ class PlayerEntity extends CombatEntity {
 		return this.isDead;
 	}
 
-	/** No-op: PlayerSystem positions the player sprite in screen space via the camera. */
+	/** No-op: PlayerSystem positions the player sprite on the entity layer. */
 	override syncSpriteToPosition(): void {}
 }
 

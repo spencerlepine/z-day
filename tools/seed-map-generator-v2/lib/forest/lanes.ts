@@ -1,5 +1,5 @@
 // The lanes forests keep open: for every link, the strip from each area's middle toward its neighbour's, out
-// past the border (the line lib/transitions.ts lays its exit zones along). Radiating from the middle, they join,
+// past the border (the line a tide in lib/transitions.ts faces along). Radiating from the middle, they join,
 // so a player in the middle can reach every exit however thick the woods round it.
 import { TRANSITIONS as T } from '../config/transitions.ts';
 import type { Grid, Link, Node } from '../types.ts';
@@ -10,7 +10,7 @@ const PAST = 4; // tiles past the border
 function laneMask(grid: Grid, areas: Node[], links: Link[]): Uint8Array {
   const mask = new Uint8Array(grid.width * grid.height);
   const byId = new Map(areas.map((a) => [a.id, a]));
-  const r = T.width / 2 + MARGIN;
+  const r = T.lane / 2 + MARGIN;
   const lane = (from: Node, to: Node) => {
     const [cx, cy] = [from.x + from.width / 2, from.y + from.height / 2];
     const len = Math.hypot(to.x + to.width / 2 - cx, to.y + to.height / 2 - cy) || 1;

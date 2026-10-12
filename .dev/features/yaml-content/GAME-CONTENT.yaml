@@ -1,0 +1,289 @@
+game-content:
+  - credits.yaml  # every third-party asset: path/glob, author, source url, license, modified yes/no; tests fail on any art/audio file without an entry
+  - config:
+      - game.yaml  # game constants: tile size, player speed, camera, default difficulty, maxActiveBuffs, startMap: 001_overworld, endQuest -> quests id (completing it wins the game; its final objective is the final boss's defeat flag)
+          # respawn point is always startMap's spawnX/spawnY, read from the map file (never duplicated here); what else happens on death is per difficulty preset (onDeath)
+      - input.yaml  # input bindings by action id; defaults, rebindable
+      - difficulty.yaml  # presets: enemy hp/damage, loot, spawn multipliers, onDeath; balance floor tests run once per preset
+          # onDeath: respawn | permadeath
+          #   respawn (normal): teleport to startMap spawn, inventory + equipment reset to player starting inventory, keep level/xp/skills; world state (flags, quests) is kept
+          #   permadeath (hard): run is over, the save slot is deleted, back to title screen
+      - save.yaml  # save-file schema + version, migration notes; old-version fixtures live in tests/fixtures/saves/
+          # idAliases: renamed/removed content ids, oldId -> newId | removed (removed items are dropped from inventory on load); never reuse a removed id
+          #   applies to content ids anywhere in the save, including itemIds inside chest contents, ground items and placed objects
+          # two halves of one save slot: player (private: inventory, equipment, position, progression, active effects) and world (shared: everything below)
+          #   equipment: armorItemId, offHandItemId (null = empty slot); hotbar: slot itemIds + selectedHotbarIndex (always set, the selected slot may be empty)
+          #   held item is never stored: heldItemId = hotbar[selectedHotbarIndex] (null = empty hands), isHolding = heldItemId != null, twoHanded = that item's twoHanded flag
+          # world state is sparse: it starts empty and an object gets an entry only the first time it changes; no entry = its map-file default (intact, closed, loot not rolled)
+          #   keyed by map id -> object id, the map-unique interactable id from the map file (deterministic per seed), so every lookup is O(1) and nothing is pre-allocated
+          #   objectStates: durability per object, intact -> damaged -> destroyed; an opened door is a damaged door whose collider is removed; kept forever, a destroyed object never spawns again
+          #   chestContents: rolled from the container's loot-table on first open, then never rolled again; whatever is left (or deposited) stays, an emptied chest stays empty
+          #   placedObjects: per map, keyed by tile x/y; the only world state that can be deleted (picked up in build mode)
+          #     TODO_PENDING: placed-object durability (damaged/destroyed by blasts) is not tracked yet; destroyed would remove the entry like a pickup
+          #   bosses: defeated (never respawns) + current health (walking out mid-fight can't reset the bar)
+          #   temporary, pruned on write: groundItems (dropped loot, expire after their lifetime), roomMobs (mob snapshot per room, expires after a TTL, then the room re-rolls)
+          # world state is NOT versioned or migrated: its keys belong to the map files, and maps version themselves; a regenerated map may orphan old entries, which is accepted
+      - layers.yaml  # render + collision contract between art, the map generator and the engine; exact zIndex numbers and per-system offsets stay in code (src/constants.ts, src/ui/Layers.ts)
+          # map tile layers, in draw order; every map has all six:
+          #   ground-base (grass), ground-underlay (sand/forest floor), ground-overlay (dirt/gravel/water), ground-decor (cosmetic, no colliders; stairs),
+          #   objects (non-destructible colliders: ledges, cliffs, pond edges), structures (walls, fences, trees)
+          #   optional, supported but unused: wall-decor, wall-spill, wall-spill-w, wall-spill-e
+          # render stack, bottom to top: ground -> ground-decor -> ground fx -> objects/structures with no depth line -> entities (y-sorted) -> lighting/weather tint -> void darkness -> tooltips -> aim -> HTML UI
+          # depth line: everything y-sorted sorts by the bottom edge of its collider (actors: feet, y + hitboxH). No elevation at runtime; ledge levels only exist inside the map generator
+          # walk-behind has no flag: a tile/prop is walk-behind when its collider covers only its base (e.g. wall {y:10,h:6}); no collider, full-height or top-anchored (y <= 0) colliders don't sort and draw under entities
+          # multi-cell sprites (trees): every cell carries the same foot collider, so the whole sprite sorts and collides at the foot
+          # no fade/transparency when the player is behind something; the depth line is the whole illusion
+          # player layers, bottom to top: body (base player sheet: head/torso/legs, no arms) -> wearing (equipped armor) -> arms (held item's holding sheet, else player-arms)
+          #   wearing: the armor's <id>-wearing-spritesheet when armor is equipped and appearsInGame; otherwise nothing
+          #   arms: the held item's <id>-holding-spritesheet (item + arms drawn together) when appearsInGame; otherwise the global player-arms sheet (empty hands, or an item not shown in game)
+          #   one entity: all layers share the player's position, frame size and depth line, and are never y-sorted against each other
+          #   the order never changes with facing direction; when an arm/item belongs behind the body (facing up), the artist erases the hidden pixels in that frame
+          #   every layer plays the same animation state, direction and frame index; frame keys follow the player sheet: <animation>_<direction>_<frame>
+          #   attack: body and wearing play attack; the arms layer plays attack-<held item attackStyle> (empty hands = attack-punch)
+          #   per-layer animation lists (data/player): wearing draws only in wearingAnimations, a holding sheet only in holdingAnimations; outside them the layer is skipped and arms come from player-arms
+          #   TODO_PENDING: same layer stack can apply to hostile-mobs/npcs later; player only for now
+          # colliders are per tile id, not per layer: true | box | box[]; absent = walkable; boxes may extend outside their cell; min thickness 6px
+          # character hitboxes are feet boxes, not the full sprite frame
+          # collision grids: walk (water blocks, deck clears it), projectile (water open), bullet (also passes bulletCanPenetrate tiles e.g. trees, and bulletOutward cliffs heading away from the plateau), liquid
+          # interactable doors/stairs/hatches block every actor except the player
+          # TODO_PENDING: ground loot, placed buildables and rodents draw above walls but are not y-sorted; unclear if intended, so not part of the contract yet
+      - settings.yaml  # default user settings, applied as fallback for anything the player hasn't customized: masterVolume (0-1), music (on/off), screenshake (on/off)
+      - time-of-day.yaml  # day length in real minutes, start hour, phases: id (dawn/day/dusk/night) + start hour + lighting tint + spawn multiplier
+  - locales:
+      - en.yaml  # all player-facing strings by key, e.g. item.sword.name, npc.trader.name, dialogue.trader.greeting.1
+      - README  # key naming convention: <domain>.<id>.<field>; one file per language, identical key sets
+  - data:
+      items:  # one file per category; every entry inherits _common
+        - _common.yaml  # shared fields every item inherits: id, nameKey, descKey, icon -> art/items, stackSize, value, rarity -> rarities id, tags -> tags ids, flags, sounds
+          # appearsInGame (required, every item incl. armor): true = drawn on the player while held/worn, from art/items/<category>/<id>-holding-spritesheet (armor: <id>-wearing-spritesheet)
+          #   sheet paths are derived from the id by convention, never listed in data; no placeholder or fallback for these sheets, flip to true only when the art is ready
+          #   false = not drawn (door key, potato, night-vision goggles); held items fall back to the player-arms sheet
+          #   tests: appearsInGame true -> sheet exists and has every frame key of its list (holding: holdingAnimations + attack-<attackStyle>; wearing: wearingAnimations); false never fails, a sheet may exist while WIP
+          # attackStyle (default punch): shoot | throw | swipe | punch; picks the arms layer's attack animation (see config/layers.yaml player layers)
+          # twoHanded (default false): drawn into the holding sheet by the artist (two-hand vs one-hand grip), no render logic
+          #   TODO_PENDING: gameplay use, e.g. blocking the off-hand item while held
+          # placeable (optional, any category: walls, propane tanks, sleeping bags): placed sprite, solid, hitbox, contactDamage, triggerRadius; placing removes it from inventory, picking it up in build mode returns it
+        - weapons.yaml  # melee/ranged/thrown; damage, damageType -> damage-types id, attackSpeed, range, durability, ammoItemId, projectile -> projectiles id, onHit -> status-effects applications (applied to the target), no equipSlot: weapons are used by holding them in the hotbar
+        - armor.yaml  # one armor slot for the whole game, so one armor item = one full look (night-vision headgear OR chem suit, never both); swapping per biome is the gameplay; defense, resistances -> damage-types id + fraction (while worn; e.g. chem suit resists radiation, so radiation can't take hold; armor resistances are not status effects and show no icon, and the blocked debuff never shows one either), durability, drawn only while equipped and appearsInGame (see _common)
+        - consumables.yaml  # food/medicine/drinks; useEffect, applies -> status-effects applications (applied to self, optional chance for spoiled food), cures -> status-effects ids (removes those debuffs), restoreHp/stamina/mana, restoreNeeds -> needs id + amount, useTime, cooldown, consumedOnUse
+        - ammo.yaml  # bullets/arrows; damage modifier, compatible weapon tags -> tags ids
+        - materials.yaml  # crafting/scrap; no use effect, referenced by recipes, shops and loot-tables
+        - tools.yaml  # axe/pickaxe/torch/lockpick; toolType, gatherPower, durability
+        - keys.yaml  # unlocks -> transitions/containers id, consumedOnUse
+        - quest-items.yaml  # questId, non-droppable/non-sellable flags
+        - currency.yaml  # value, auto-pickup, unlimited stackSize
+      rarities:  # ordered list: id, nameKey, color, sort order; the only valid values for item rarity and balance tiers/dps-bands
+      tags:  # id, description; the only valid values for item tags and ammo compatible weapon tags
+      equip-slots:  # id, nameKey, empty-slot icon, accepts (item categories and/or tags ids); exactly two:
+        #   armor: accepts armor; drawn on the player (wearing layer)
+        #   off-hand: accepts items tagged off-hand (flashlight, radar; any category); belt-worn, passive while equipped, not drawn on the player
+        # main hand is not an equip slot, it's the selected hotbar slot (accepts any item)
+      needs:  # id (hunger/thirst), max, decay per in-game minute, empty-meter effect -> status-effects id; restored by consumables restoreNeeds
+      # characters (player, mobs, bosses, npcs) list the animation states they need, e.g. animations: [idle, walk, attack, hurt, death];
+      # directions, frames and fps come from the art tool's generated .json next to the sprite sheet, read by the game at load
+      hostile-mobs:  # id, sprite, animations, role (fodder/tank/elite), hp, damage, speed, aggro/leash range, AI behavior, attack damageType -> damage-types id, onHit -> status-effects applications, carried -> consumables ids (self-buffs it uses), projectile -> projectiles id (ranged only), xp, drops -> loot-tables id
+      passive-mobs:  # id, sprite, animations, hp, wander/flee behavior, xp, drops -> loot-tables id
+      bosses:  # id, sprite, portrait, animations, phases, attack patterns (damageType, onHit, same as hostile-mobs), carried -> consumables ids, projectiles -> projectiles ids, arena -> maps id, xp, drops -> loot-tables id, defeat flag
+      npcs:  # id, nameKey, sprite, portrait, animations, dialogue -> dialogues id, schedule, shop -> shops id, quests offered
+      projectiles:  # id, sprite -> art/world/shared/projectiles, speed, hitbox, pierce (how many targets it passes through), lifetime, onHit -> status-effects applications (absent = the firing weapon/attack's onHit), impact vfx -> art/world/shared/vfx/combat, impact sfx -> audio id; used by weapons, hostile-mobs, bosses
+      loot-tables:  # id, weighted entries of itemId + min/max qty, roll count, guaranteed drops; used by mobs, bosses, containers
+      shops:  # id, itemId + price + stock, buy/sell multiplier, restock rules
+      recipes:  # id, input itemIds + qty, output itemId, crafting station -> world props id
+      quests:  # id, giver -> npcs id, objectives, prerequisites, rewards: itemIds/xp/flags
+      dialogues:  # id, speaker -> npcs id, lineKeys, choices (textKey), conditions, triggers: give item, set flag, start quest
+      triggers:  # id, map -> maps id, area (tile rect) or on-event (enter map, pick up item, kill mob), conditions (flags/items/quest state), once/repeat, actions: set flag, lock/unlock transition, spawn mob/boss, start dialogue, play music -> audio id, give item
+      containers:  # id, sprite set -> world/shared containers, slots, loot-table id (rolled once on first open, never refills), locked/key itemId, durability (same rules as props)
+      # TODO_PENDING: tileset/autotile registry (id, atlas, surface id, hitbox). Tile ids are the contract between
+      # the map generator (tools/seed-map-generator-v2) and sprites (src/assets/sprites). Tiles are still being
+      # added/removed often, so it stays open-ended until the set settles; then define it here and have surfaces/ reference it.
+      surfaces:  # id, tile ids using it, walkable, speed modifier, damage, footstep sfx -> audio id
+      world:
+        areas:  # id, fits -> biomes id (allowed biomes; empty = any), nearWater, buildings -> buildings id + pick/weight, zones (runway/apron/taxiway), paths (material, width), effects -> status-effects ids (ambient, overrides biome)
+        buildings:  # id, sprite -> art/world/outdoor/structures/buildings, footprint, door position, enters -> rooms id, variants
+        rooms:  # id, size, door -> parent room/area it is entered from, link -> sibling room id, exits, music -> audio id, furnishing -> props/containers ids, loot-table id, spawn-table -> spawn-tables id, effects -> status-effects ids (ambient, e.g. a radiation lab)
+        props:  # id, sprite, hitbox, interactable, durability (0/absent = indestructible), minState (how far player hits can take it: damaged | destroyed; blasts ignore it), destroyedBehavior, removesColliderOnDamage (doors, cut gates, broken fences become passable), requiredTool -> tools toolType + min gatherPower (empty = bare hands), drops -> loot-tables id, isCraftingStation; also signs, doors, levers, readable notes
+      biomes:  # id, terrain tiles, decor/prop density, spawn-tables -> spawn-tables ids, ambient audio, weather -> weather ids + weight, effects -> status-effects ids (ambient: desert heat, wasteland radiation, tundra cold)
+      spawn-tables:  # only source of mob spawning; id, mobId + weight + min/max count + time-of-day phase/weather conditions; referenced by biomes and rooms
+      weather:  # id, fx -> art/world/environment-fx, ambient audio -> audio id, visibility/movement modifiers, wet surfaces, duration range
+      maps:  # id, size, tilemap file, biome, music, spawn points, entrances/exits, interactables (id unique per map, type -> props/containers id, x, y; placed by the generator from the seed, default state)
+      transitions:  # id, from map + tile, to map + tile, door/hole/stairs type, lock/key itemId, oneWay (drops/holes with no way back up)
+      player:  # base stats, sprite, portrait, animations, holdingAnimations (states a held item is drawn in: idle/walk/run/interact/attack; never roll/mounted/death), wearingAnimations (states armor is drawn in: holdingAnimations + roll/mounted), starting inventory itemIds (also the respawn inventory), inventory size, hotbar size, level/xp curve, stat growth; xp comes from mob/boss xp and quest rewards
+      status-effects:  # buffs and debuffs, one registry; id, kind (buff/debuff), nameKey, icon -> art/ui/icons/status-effects/<kind>/<id> (1:1, unique per effect), theme (cell fill; buffs also border, debuffs share one red border), duration (default seconds), damageType -> damage-types id, effects
+        # effects (a list, an effect can have several; the game implements each type, data only picks and tunes):
+        #   stat: stat id (speed, attack, maxHealth, staminaMax, staminaDrain, hungerDrain) + multiplier; passive, read when the stat is read
+        #   tick: amount every interval seconds; negative = damage dealt as damageType (poison, bleed, cold), positive = heal (regeneration)
+        #   resist: damageType -> damage-types id + fraction; 1 = immune
+        #   ability: abilityId (e.g. double-shot); the behavior is code, data only turns it on while the effect is active
+        #   TODO_PENDING: more effect types as needed (e.g. stun/root, vision)
+        # application (used by consumables applies, weapons/projectiles/mobs onHit): effect -> status-effects id, duration (overrides default), chance (0-1, default 1)
+        # sources: item use (self), hit by a weapon/projectile/mob attack (target), ambient from biome/area/room effects (re-applied while inside; stepping out lets the duration run out), empty needs meter (starving)
+        # who: player, hostile-mobs, bosses only; npcs and passive-mobs never carry effects
+        # gating: a debuff never takes hold on a target that resists its damageType (armor resistances or a resist buff); physical = nothing can block it.
+        #   this is how gear protects you, e.g. radiation (damageType radiation) only lands without a chem suit, heat (hungerDrain) only without desert gear
+        # stacking: one per id per entity; re-applying refreshes the duration. buffs have a slot cap (config/game.yaml maxActiveBuffs), new buffs replace the one with least time left; debuffs have no cap
+        # cures: debuffs run out on their own; only a consumable listing the id in cures (bandage -> bleed) or refilling the linked need (food -> starving) ends one early
+        # death clears every effect
+      skills:  # id, icon, cost, cooldown, effect, unlock level; if you have abilities
+      damage-types:  # id, nameKey; physical (default when absent, nothing resists it), poison, radiation, heat, cold, ...; add one only when something resists it
+      flags:  # global game-state flags: quest-complete, boss-defeated, door-unlocked
+      audio-manifest:  # id -> file path for sfx, music, ambient; referenced by surfaces, biomes, maps
+      balance:
+        - targets.yaml  # design intent as bands, never exact values; raw stats stay in items/mobs, derived numbers (DPS, TTK) are never stored
+          # reference: player hp, hunger minutes on a full meter
+          # tiers: map difficulty tier -> expected weapon rarity
+          # dps-bands: rarity -> min/max DPS; fists max sits below every weapon
+          # time-to-kill: mob role -> min/max seconds vs the tier's expected weapon; boss min/max
+          # hits-to-kill-player: mob role -> min hits
+          # region-floors: tier -> expected food minutes, healing, bandages, ammo, currency per region
+      schemas:  # JSON Schema for each folder above and each config/ file, so the unit tests validate shape too
+  - audio:
+      sfx:
+      music:
+      ambient:
+      ui:  # button click/hover, menu open/close, tab switch, error/can't-afford, confirm
+  - art:
+      # placeholders: every folder a registry points into has its own sprite-placeholder.{png,json} at the top, shaped like that folder's real art
+      #   (same frame size, frame keys, multi-tile layout, hitbox or none); one per folder, never one global placeholder, because sizes and shapes differ
+      #   registry sprite fields are paths relative to that registry's art folder, no extension; the loader appends .png/.json, e.g. sprite: rock | sprite: sprite-placeholder
+      #   a new entry points at its folder's placeholder until the art lands, then the pointer is switched; the game loads it like any sprite, no placeholder code paths
+      #   frame keys are what the game asks for (states, directions, tile parts), never the content id, so a placeholder .json can stand in for any entry in its folder
+      #   build-time test: fails listing every registry entry whose sprite path ends in a *-placeholder file; the runtime never checks
+      #   placeholders are our own art: one credits.yaml glob entry (**/*-placeholder.*) covers them all
+      #   only for registry-driven art; fixed-name files (branding, fonts, hud) and characters (multi-sheet, 8-direction) have no placeholders
+      - ui:
+          branding:
+            - logo.png
+            - title-screen-bg.png
+          hud:
+            bars:  # health, stamina, mana: frame, fill, background, low-state flash; optional shield/armor, XP, boss-bar variants
+          icons:
+            status-effects:  # one icon per status-effects id, file name = id, art only on transparency (the cell color comes from the effect's theme)
+              buffs:
+                - sprite-placeholder.{png,json}
+              debuffs:
+                - sprite-placeholder.{png,json}
+            equip-slots:  # empty-slot icon per equip-slots id (armor, off-hand)
+              - sprite-placeholder.{png,json}
+            skills:  # one icon per skills id
+              - sprite-placeholder.{png,json}
+          fonts:
+          # TODO_PENDING: UI component boilerplate. This game's UI is HTML/CSS, so none of this is drawn yet;
+          # kept as the component checklist for future games that render UI as sprites.
+          # panels:  # 9-slice panel, tooltip, modal/confirm dialog, tabs, divider
+          # controls:  # button: normal/hover/pressed/disabled/focused; toggle, checkbox, slider, dropdown, scrollbar, text-input, keybind-capture
+          # screens:  # title, pause, settings (audio/video/controls), save-slots, loading, game-over, credits
+          # inventory:  # slot: empty/filled/selected/disabled; rarity frame per rarities id, stack count, durability bar, hotbar, equipment paper-doll per equip-slots id, drag ghost
+          # shop:  # buy/sell row, price tag, currency icon, can't-afford state
+          # crafting:  # recipe row, input/output slots, station header
+          # dialogue:  # text box, portrait frame, name plate, choice list, continue indicator
+          # quest-log:  # quest row, objective checkbox, tracked-quest HUD widget
+          # map:  # minimap frame, full map frame, player marker, POI/transition markers, fog of war
+          # prompts:  # interact prompt ([E] Open), key/controller glyph per input action id
+          # notifications:  # toast, item-pickup popup, level-up banner, boss name banner, area name banner
+          # status:  # status-effect icon frame + duration ring, needs meters per needs id, time-of-day/weather indicator
+          # cursor:  # default, interact, attack, disabled
+      - world:
+          # no light-source sprites (torch/lamppost/campfire glow): lighting is a generic global tint from config/time-of-day.yaml, per-light 2D shaders are out of scope
+          environment-fx:  # weather, rain, snow, fog, wind
+            - sprite-placeholder.{png,json}
+          characters:
+            # no character drop shadows: not needed, don't add them
+            player:
+              - sprite-sheet.png  # base body: head/torso/legs, no arms (arms come from the arms layer, see config/layers.yaml player layers)
+              - player-arms-spritesheet.{png,json}  # global arms: every player animation + attack-<attackStyle> for all styles; drawn whenever no holding sheet is
+              - portrait.png
+              - vfx:  # player-only: pickup sparkle, level-up
+            passive:
+              npc:  # per npc id: sprite-sheet.png + portrait.png (dialogue portrait frame)
+              animals:
+            hostile:
+              enemies:
+              bosses:  # per boss id: sprite-sheet.png + portrait.png (dialogue + boss name banner)
+          shared:
+            vfx:  # steam, smoke, smoldering fire - ambient, non-interactable
+              - sprite-placeholder.{png,json}
+              - combat:  # used by player and enemies: hit sparks, damage numbers, death puffs, projectile impacts
+                  - sprite-placeholder.{png,json}
+            projectiles:  # bullets, arrows, thrown items, enemy spit; one sprite per projectiles id
+              - sprite-placeholder.{png,json}
+            placeables:  # placed-in-world sprite per item with placeable (walls, propane tanks, sleeping bags); the inventory icon stays in art/items
+              - sprite-placeholder.{png,json}
+            containers:  # (chest, barrels, boxes, shelves, tuff-box, medical boxes) (interactable, has opened/closed/smashed variation) (small and medium sizes)
+              - sprite-placeholder.{png,json}
+            holes:  # locked/opened/blocked - ladder-hole-down, sewer-hole-down, bunker-door, hatch-down
+              - sprite-placeholder.{png,json}
+            cliffs-ledges:  # (has hit-box), connect-to-ground, connect-to-water, connect-to-void, connect-to-floor (1/2 size) (NOTE: The connection to floor 1 is connecting a floor ground tile to its own floor ground tile. it just adds variation to the game for ~8px ledges instead of full 16px ledges.. they still have hit-boxes though, player can't jump down them - yet)
+              - sprite-placeholder.{png,json}
+            water:  # (has hit-box) (floor tiles and borders, pond/river/lake/ocean, light and darker shader, darker shade for deep water) (needs to seamless connect to ground/cliff ledge tiles)
+              - sprite-placeholder.{png,json}
+            voids:  # (has hit-box) (same exact thing as water, but it's all 1 single black tile, a big drop/void, tile-able to make larger holes or areas)
+              - sprite-placeholder.{png,json}
+          # tile folders (cliffs-ledges, water, voids, terrain, path-roads, walls-fence, interior-walls, interior-floors): placeholder is a full autotile set
+          #   TODO_PENDING: nothing points at it until the tileset registry exists (see data TODO_PENDING); tile ids are still the generator <-> sprite contract
+          outdoor:
+            biome:
+              terrain:
+                - sprite-placeholder.{png,json}
+              path-roads:  # gravel, dirt, paved-painted, paved-unpainted, cement..
+                - sprite-placeholder.{png,json}
+              decor:  # debris/rocks/sticks, moss, flora - small bushes, ferns, mushrooms, flowers
+                - sprite-placeholder.{png,json}
+              props:  # (has hit-box) (tree variations, large bushes, medium+large rocks, fallen logs, stumps, dense hedges, oil spills, water puddles, mud, small-hole...)
+                - sprite-placeholder.{png,json}
+            structures:
+              props:  # (has hit-box) (signs, lampposts, campfire, trash can, tire pile, fountains, spikes, vehicles, generators, radars)
+                - sprite-placeholder.{png,json}
+              buildings:  # multi-tile: the placeholder .json covers the most common footprint, the buildings entry's footprint/door must match the .json it points at; houses, barns, hospital, cabins, sheds, bunkers,  warehouses, apartments, shops, ...
+                - sprite-placeholder.{png,json}
+              building-support:  # Scaffolding & Support: Pillars, columns, arches, and beams, archways
+                - sprite-placeholder.{png,json}
+              building-doors:  # locked/opened/blocked - building-doors, building-entrance cabin-doors, garage-doors, cave entrances
+                - sprite-placeholder.{png,json}
+              walls-fence:  # dividers with hitboxes, stone/fence/brick/hedge walls, waist-high variation, and 1.5 tile tall variation. Chain link fences, metal gate fences, ...
+                - sprite-placeholder.{png,json}
+              bridge:  # vertical or E/W facing, wood/concrete/paved-road bridges
+                - sprite-placeholder.{png,json}
+              connectors:  # vertical or E/W facing, larger stairs/ramps, multi-tile ladder, climbing ivy
+                - sprite-placeholder.{png,json}
+          indoor:  # indoors are 1, 2, or 3 tiles tall, no fancy arches or structures
+            interior-walls:  # materials like brick/stone/wood/drywall/concrete/cave-rock/dirt, actual roughness/bumpiness for cave/dirt walls + mid-section-PILLARS
+              - sprite-placeholder.{png,json}
+            interior-doors:  # (doors, cave-entrance, hallways, N/E/S/W facing) (these link up w/ outdoor doors)
+              - sprite-placeholder.{png,json}
+            hole-interiors:  # (stairs-up, stairs-down, ladders-up, rope-hole-up) (these link up w/ outdoor down-holes)
+              - sprite-placeholder.{png,json}
+            interior-wall-decals:  # paintings, clocks, wear-and-tear, windows, ...
+              - sprite-placeholder.{png,json}
+            interior-floors:  # materials like brick/cement/stone/wood/drywall/dirt/metal-grate/tiles
+              - sprite-placeholder.{png,json}
+            interior-floor-decor:  # (flat, no hit-box) (rugs, carpet patches, stains/blood, litter/papers/broken glass, scorch marks, cracks, rubble)
+              - sprite-placeholder.{png,json}
+            decor:  # (small, no hit-box) (potted plants, dead plants, vines/moss/mold, cobwebs, mushrooms, fallen books/papers, bottles/cans, clothes piles, cardboard boxes, bones)
+              - sprite-placeholder.{png,json}
+            props:  # (has hit-box) (couches/chairs, beds/bunks, tables/desks, shelves/bookcases/cabinets/dressers, kitchen counters/fridge/stove/sink, toilet/tub, lockers/filing cabinets, workbenches. intact/ransacked/overturned variations)
+              - sprite-placeholder.{png,json}
+      - items:  # one subfolder per data/items category, flat files named by item id
+          # <id>.{png,json}: the inventory icon AND the dropped-in-world sprite, no separate drop version
+          # <id>-holding-spritesheet.{png,json} (any category, only when appearsInGame): item + player arms, all directions, holdingAnimations + attack-<attackStyle>
+          # <id>-wearing-spritesheet.{png,json} (armor only, only when appearsInGame): all directions, wearingAnimations
+          #   same frame size and frame keys as the base player sheet, aligned in the art so no offsets in code; see config/layers.yaml player layers
+          #   drawn by a different artist than the player: the player sheet is the template, overlays never edit it
+          # every category folder has sprite-placeholder.{png,json} (icon only; holding/wearing sheets have no placeholder); icon: hatchet | icon: sprite-placeholder
+          weapons:
+            - sprite-placeholder.{png,json}
+          armor:
+            - sprite-placeholder.{png,json}
+          consumables:
+            - sprite-placeholder.{png,json}
+          ammo:
+            - sprite-placeholder.{png,json}
+          materials:
+            - sprite-placeholder.{png,json}
+          tools:
+            - sprite-placeholder.{png,json}
+          keys:
+            - sprite-placeholder.{png,json}
+          quest-items:
+            - sprite-placeholder.{png,json}
+          currency:
+            - sprite-placeholder.{png,json}

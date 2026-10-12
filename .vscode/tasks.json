@@ -13,7 +13,6 @@
       "dependsOn": [
         "cc",
         "training",
-        "record",
         "dev",
       ],
       "group": {
@@ -41,19 +40,6 @@
       "label": "training",
       "type": "shell",
       "command": "if tmux has-session -t z-day-training 2>/dev/null; then tmux attach -t z-day-training; else tmux new -s z-day-training zsh -ic 'cd ~/workplace/z-day/tools/ai-player  && while true; do uv run python -m ai_player train; [ $? -eq 130 ] && break; echo \"restarting in 10s\"; sleep 10; done'; fi",
-      "options": {
-        "shell": {
-          "executable": "${env:SHELL}",
-          "args": ["-l", "-i", "-c"]
-        }
-      },
-      "isBackground": true,
-      "problemMatcher": []
-    },
-    {
-      "label": "record",
-      "type": "shell",
-      "command": "if tmux has-session -t z-day-record 2>/dev/null; then tmux attach -t z-day-record; else tmux new -s z-day-record zsh -ic 'cd ~/workplace/z-day/tools/ai-player  && uv run python -m ai_player record'; fi",
       "options": {
         "shell": {
           "executable": "${env:SHELL}",

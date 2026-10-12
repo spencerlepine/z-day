@@ -122,7 +122,7 @@ const maps: PreviewMap[] = (await Promise.all(graph.nodes.map(({ id }) => getJso
 }));
 const terrain = { ...world.terrain, id: 'terrain', terrain: true };
 const depth = world.depth ? mountDepth(world.depth, () => requestDraw()) : null;
-const [roads, transitions] = [world.roads ? mountRoads(world.roads, () => requestDraw()) : null, await mountTransitions(() => requestDraw(), MAPS_DIR, maps)];
+const [roads, transitions] = [world.roads ? mountRoads(world.roads, () => requestDraw()) : null, await mountTransitions(() => requestDraw(), MAPS_DIR, maps, graph.links)];
 
 const { ensureSheets, sourceOf, colorOf } = await loadSheets(ASSETS, report, world.objectSheets);
 

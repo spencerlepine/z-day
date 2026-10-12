@@ -114,16 +114,17 @@ for (const m of overworldMaps.values()) {
       if (inAny(a)) failures.push(`${where} arrives inside a transition`);
       if (m.layers.some((l) => ['objects', 'structures'].includes(l.name) && l.data[a.y * m.width + a.x])) failures.push(`${where} arrives on a blocked tile`);
     }
-    // The zone faces its neighbour: its weight centre lies on the neighbour's side of this map's middle.
+    // A land link's tide faces its neighbour: its weight centre lies on the neighbour's side of this map's middle.
+    // (A road link's cove sits where its road leaves, which a wandering road may do from any side.)
     const other = overworldMaps.get(dest);
-    if (other) {
+    if (other && e.size === 'large') {
       let [cx, cy, n] = [0, 0, 0];
       for (const r of group) {
         cx += (r.x + r.width / 2) * r.width * r.height;
         cy += (r.y + r.height / 2) * r.width * r.height;
         n += r.width * r.height;
       }
-      // In the map's own stretched coordinates, as the 8 slices are cut (a 200×60 strip is as wide as it is tall).
+      // In the map's own stretched coordinates, as the tides are laid (a 200×60 strip is as wide as it is tall).
       const [zx, zy] = [(cx / n - m.width / 2) / (m.width / 2), (cy / n - m.height / 2) / (m.height / 2)];
       const [nx, ny] = [(other.globalPosistion.x + other.width / 2 - (m.globalPosistion.x + m.width / 2)) / (m.width / 2), (other.globalPosistion.y + other.height / 2 - (m.globalPosistion.y + m.height / 2)) / (m.height / 2)];
       if (zx * nx + zy * ny <= 0) failures.push(`${where} lies on the far side of the map from ${dest}`);
@@ -133,9 +134,10 @@ for (const m of overworldMaps.values()) {
     else if (!PAIRS.has([e.size, back.size].sort().join('-'))) failures.push(`${where} (${e.size}) ↔ ${back.size} is not an allowed pair`);
   }
 }
-for (const { from, to } of graph.links) {
-  if (overworldMaps.has(from) && overworldMaps.has(to) && !exitsOf(overworldMaps.get(from)!).some((e) => e.destination === to)) failures.push(`transitions: ${from} has no exit to ${to}`);
-}
+// Disabled with the transitions step (lib/build.ts 6b): no map has exits.
+// for (const { from, to } of graph.links) {
+//   if (overworldMaps.has(from) && overworldMaps.has(to) && !exitsOf(overworldMaps.get(from)!).some((e) => e.destination === to)) failures.push(`transitions: ${from} has no exit to ${to}`);
+// }
 
 // Reachability (lib/reach.ts): from its spawn, a player can walk to every one of an overworld map's transitions.
 for (const m of maps.filter((m) => !m.indoor)) {

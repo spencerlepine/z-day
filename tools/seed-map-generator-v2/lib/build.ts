@@ -15,7 +15,8 @@ import { buildRoom } from './indoor.ts';
 import { buildDepth } from './depth/index.ts';
 import { buildRoads } from './roads/index.ts';
 import { buildProps } from './props/index.ts';
-import { buildTransitions } from './transitions.ts';
+// import { buildTransitions } from './transitions.ts';
+import type { Transition } from './transitions.ts';
 import { propFiles } from './props/catalog.ts';
 import { sheetFiles } from './areas/buildings.ts';
 import type { Depth, Door, Rect } from './types.ts';
@@ -74,8 +75,10 @@ function buildWorld(cache: Cache) {
   const propsKey = hash(codeHash(import.meta.resolve('./props/index.ts')), roadsKey, contentHash(propFiles()));
   const { props, grid: planted } = cache.step('props', propsKey, () => buildProps(painted, depth, roads, areas, placedLinks)); // 6. props
 
-  const exitsKey = hash(codeHash(import.meta.resolve('./transitions.ts')), propsKey, areas, placedLinks);
-  const exits = cache.step('transitions', exitsKey, () => buildTransitions(areas, placedLinks, roads, depth, planted)); // 6b. transitions
+  // 6b. transitions: disabled, no `area_exit` zones are laid.
+  // const exitsKey = hash(codeHash(import.meta.resolve('./transitions.ts')), propsKey, areas, placedLinks);
+  // const exits = cache.step('transitions', exitsKey, () => buildTransitions(areas, placedLinks, roads, depth, planted)); // 6b. transitions
+  const exits: Record<string, Transition[]> = {};
 
   const areaMaps = areas.map((area) => {
     const layers = sliceLayers(planted, area);

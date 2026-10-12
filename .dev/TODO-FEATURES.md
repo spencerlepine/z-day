@@ -1,12 +1,14 @@
 ## Launch Blockers
 
--> transitions:  62f51839-2142-4fce-b010-f78ba7c77c97
+Update game tulling to show ENTIRE world now (it doesn't transition when i leave an area)
 
--> Bomb suit to protect against explosives!
--> Enemy spawn tables for the game? Like loot tables? We add an enemy to the registery, And then the game automatically pulls it into the correct difficulty spawn table?
--> Dense forests? initial props were VERY light.. lol
--> Dead dear sprite (like shopping cart art)
--> Bear carpet floor decal for spawn cabin!
+N. MAP-V2-TODO.md -> finish the new map generator (just need room transitions..)
+  -> Map improvement: GRIDNESS of a town. populate in grid or sprawled, then add roads in grid-like placess
+  -> Indoor rooms + doors
+  -> Area Structures / Props
+  -> Area path / road / sidewalk
+  -> Area walls fences / waist-high
+  -> Interactables/Chests
 
 N. TODO-BIOME.md
   -> draw art for all remaining biomes
@@ -16,7 +18,10 @@ N. TODO-AREAS.md
   -> Make sure ALL art is drawn for a given area (buildings, outdoor walls, objects, indoors)
   -> Launch agent for one area: POPULATE-AN-AREA.md
 
-N. MAP-V2-TODO.md -> finish the new map generator (just need room transitions..)
+-> Bomb suit to protect against explosives!
+-> Enemy spawn tables for the game? Like loot tables? We add an enemy to the registery, And then the game automatically pulls it into the correct difficulty spawn table?
+-> Dead dear sprite (like shopping cart art)
+-> Bear carpet floor decal for spawn cabin!
 
 ## Guidelines
 

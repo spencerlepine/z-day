@@ -30,6 +30,7 @@ export interface ForestInputs {
   routes: number[][]; // every route's tiles (grid indices): kept open so areas stay linked
   areas: Node[];
   links: Link[];
+  dense?: ArrayLike<number>; // tiles packed solid whatever the field says (lib/seal.ts: a forest belt closing a border gap)
 }
 
 export interface Forest {
@@ -63,7 +64,7 @@ function table(biome: Biome, tier: ForestTier | 'fill') {
 }
 
 function buildForest(inp: ForestInputs): Forest {
-  const { grid, walk, materials, objects, decor, reserved, routes, areas, links } = inp;
+  const { grid, walk, materials, objects, decor, reserved, routes, areas, links, dense } = inp;
   const { width: w, height: h } = grid;
   const n = w * h;
 
@@ -79,7 +80,7 @@ function buildForest(inp: ForestInputs): Forest {
   for (let i = 0; i < n; i++) {
     if (walk.kind[i] !== KIND.land || !GROUND.has(materials[i]!) || nearStair[i] || objects[i] || decor[i] || clear[i]) continue;
     ok[i] = 1;
-    density[i] = forestDensity(grid.x + (i % w), grid.y + Math.floor(i / w));
+    density[i] = dense?.[i] ? 1 : forestDensity(grid.x + (i % w), grid.y + Math.floor(i / w));
   }
 
   const taken = new Uint8Array(n);

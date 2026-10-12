@@ -43,9 +43,9 @@
  *   3 ground-decor    Non-collider cosmetics (rocks, pebbles). Entities draw over.
  *   4 objects         Non-destructible tile colliders. Destructibles are NOT here
  *                     — they live in `interactables`, whose colliders are dynamic.
- *   5 structures      Static colliders: walls, fences, trees. Tiles flagged
- *                     `overhead` in their tileset are reparented above entities
- *                     for walk-behind.
+ *   5 structures      Static colliders: walls, fences, trees. Tiles with a collider
+ *                     are depth-sorted against entities for walk-behind, via
+ *                     `TilesetSystem.getDepthBaseline`.
  *
  * Layers 1-2 are the V2 replacement for a single `ground` layer whose material
  * transitions needed one opaque sheet per material PAIR. The generator keeps a

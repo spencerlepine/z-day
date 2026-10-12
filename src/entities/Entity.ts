@@ -195,8 +195,8 @@ export class Entity {
 	/**
 	 * Moves the sprite and any debug overlays to match the current position.
 	 *
-	 * Overridden by `Player`, whose sprite is positioned in *screen* space through the
-	 * camera and at the world zoom scale, rather than parented to the world container.
+	 * Overridden by `Player`, whose sprite is positioned by `PlayerSystem` in world units
+	 * on the depth-sorted entity layer, rather than being synced here.
 	 */
 	syncSpriteToPosition(): void {
 		this.sprite.x = this.x - this.hitboxOffsetX;

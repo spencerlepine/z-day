@@ -487,10 +487,11 @@ async function bootGame() {
 	//
 	// It sits on the stage rather than inside worldContainer because it has to outrank
 	// worldContainer's contents wholesale, and a child can never outrank its parent's
-	// siblings. That keeps dogs, loot and effects — and the enemies' alert icons — at exactly
+	// siblings. That keeps loot and effects — and the enemies' alert icons — at exactly
 	// the depth they had before: they stay in worldContainer and so remain below this layer, as
-	// they were below the overhead layer this replaced. An enemy's health bar and a boss's name
-	// are the exception: they live in here at their enemy's own depth (EnemySystem). It
+	// they were below the overhead layer this replaced. Dogs are the exception: their sprites
+	// live in here and y-sort with the enemies (DogSystem), as do an enemy's health bar and a
+	// boss's name, at their enemy's own depth (EnemySystem). It
 	// mirrors worldContainer's transform, the same trick tooltipLayer uses, so its children
 	// stay in world coordinates.
 	const entityLayer = new Container();

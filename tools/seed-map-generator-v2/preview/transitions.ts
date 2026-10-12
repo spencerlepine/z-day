@@ -1,11 +1,12 @@
 // Transitions overlay (lib/transitions.ts): every `area_exit` zone of the overworld areas filled yellow and outlined
-// as one shape, small or large, tagged with its size class and the area it leads to once zoomed in. Shown while the bar's `transitions`
-// box is ticked (or toggled with `t`). Between two linked areas a ghost of the corridor is drawn faintly: the
-// band carried on along the line between their middles across the gap no map covers (a prototype only, nobody
+// as one shape, small or large, tagged with its size class and the area it leads to once zoomed in. Shown while the bar's `links`
+// box is ticked (or toggled with `t`). Between two linked areas (the graph's links) a ghost of the corridor is
+// drawn faintly: a band along the line between their middles across the gap no map covers, tapering from one
+// end's mouth (its exit tiles on the border, `GHOST` tiles with none) to the other's (a prototype only, nobody
 // walks there).
-import { TRANSITIONS } from '../lib/config/transitions.ts';
 
 const T = 16;
+const GHOST = 24; // tiles across a corridor's mouth on a map with no exits toward its partner
 
 // An invisible `area_exit` transition: a rectangle of tiles, map-local.
 export interface Exit {
@@ -27,9 +28,10 @@ interface Placed {
   indoor: boolean;
 }
 
-// Loads every overworld map's transitions from `dir` (the written map files), then draws them over the overworld.
-async function mountTransitions(redraw: () => void, dir: string, maps: Placed[]) {
-  const box = document.getElementById('transitions') as HTMLInputElement;
+// Loads every overworld map's transitions from `dir` (the written map files), then draws them, and a ghost
+// per link in `links`, over the overworld.
+async function mountTransitions(redraw: () => void, dir: string, maps: Placed[], links: { from: string; to: string }[]) {
+  const box = document.getElementById('node-links') as HTMLInputElement;
   box.onchange = () => {
     redraw();
     box.blur();
@@ -62,35 +64,48 @@ async function mountTransitions(redraw: () => void, dir: string, maps: Placed[])
       return { id: m.id, x: m.x, y: m.y, exits, edges, hue };
     }),
   );
-  // The ghosts, once per linked pair: world tiles within half the band's width of the line between the two
+  // The ghosts, once per linked pair: world tiles within half the mouths' width of the line between the two
   // middles, outside both areas.
   const inBox = (m: Placed, x: number, y: number) => x >= m.x && y >= m.y && x < m.x + m.width && y < m.y + m.height;
   const byId = new Map(maps.map((m) => [m.id, m]));
-  const ghosts = areas.flatMap((m) =>
-    [...new Set(m.exits.map((e) => e.destination))].filter((d) => m.id < d && byId.has(d)).map((d) => {
-      const [a, b] = [byId.get(m.id)!, byId.get(d)!];
-      const [ax, ay, bx, by] = [a.x + a.width / 2, a.y + a.height / 2, b.x + b.width / 2, b.y + b.height / 2];
-      const len = Math.hypot(bx - ax, by - ay) || 1;
-      const [ux, uy] = [(bx - ax) / len, (by - ay) / len];
-      const tiles = new Set<string>();
-      for (let y = Math.floor(Math.min(ay, by)) - TRANSITIONS.width; y <= Math.max(ay, by) + TRANSITIONS.width; y++) {
-        for (let x = Math.floor(Math.min(ax, bx)) - TRANSITIONS.width; x <= Math.max(ax, bx) + TRANSITIONS.width; x++) {
-          const [px, py] = [x + 0.5 - ax, y + 0.5 - ay];
-          const t = px * ux + py * uy;
-          if (t >= 0 && t <= len && Math.abs(px * uy - py * ux) <= TRANSITIONS.width / 2 && !inBox(a, x, y) && !inBox(b, x, y)) tiles.add(`${x},${y}`);
-        }
+  const exitsOf = new Map(areas.map((m) => [m.id, m.exits]));
+  // Exit tiles toward `to` on map `id`'s border (at least 6, at most 60; `GHOST` with none).
+  const mouth = (id: string, to: string) => {
+    const m = byId.get(id)!;
+    let n = 0;
+    for (const e of exitsOf.get(id) ?? []) {
+      if (e.destination !== to) continue;
+      for (let y = e.y; y < e.y + e.height; y++) for (let x = e.x; x < e.x + e.width; x++) if (x === 0 || y === 0 || x === m.width - 1 || y === m.height - 1) n++;
+    }
+    return n ? Math.min(60, Math.max(6, n)) : GHOST;
+  };
+  const overworld = new Set(areas.map((m) => m.id));
+  const pairs = new Map(links.filter((l) => overworld.has(l.from) && overworld.has(l.to) && l.from !== l.to).map((l) => [l.from, l.to].sort() as [string, string]).map((p) => [p.join('|'), p]));
+  const ghosts = [...pairs.values()].map(([id, d]) => {
+    const [a, b] = [byId.get(id)!, byId.get(d)!];
+    const [ax, ay, bx, by] = [a.x + a.width / 2, a.y + a.height / 2, b.x + b.width / 2, b.y + b.height / 2];
+    const len = Math.hypot(bx - ax, by - ay) || 1;
+    const [ux, uy] = [(bx - ax) / len, (by - ay) / len];
+    const [wa, wb] = [mouth(a.id, b.id), mouth(b.id, a.id)];
+    const pad = Math.max(wa, wb);
+    const tiles = new Set<string>();
+    for (let y = Math.floor(Math.min(ay, by)) - pad; y <= Math.max(ay, by) + pad; y++) {
+      for (let x = Math.floor(Math.min(ax, bx)) - pad; x <= Math.max(ax, bx) + pad; x++) {
+        const [px, py] = [x + 0.5 - ax, y + 0.5 - ay];
+        const t = px * ux + py * uy;
+        if (t >= 0 && t <= len && Math.abs(px * uy - py * ux) <= (wa + ((wb - wa) * t) / len) / 2 && !inBox(a, x, y) && !inBox(b, x, y)) tiles.add(`${x},${y}`);
       }
-      const edges: [number, number, number, number][] = [];
-      for (const k of tiles) {
-        const [x, y] = k.split(',').map(Number) as [number, number];
-        if (!tiles.has(`${x},${y - 1}`)) edges.push([x, y, x + 1, y]);
-        if (!tiles.has(`${x},${y + 1}`)) edges.push([x, y + 1, x + 1, y + 1]);
-        if (!tiles.has(`${x - 1},${y}`)) edges.push([x, y, x, y + 1]);
-        if (!tiles.has(`${x + 1},${y}`)) edges.push([x + 1, y, x + 1, y + 1]);
-      }
-      return { hue: hue(m.id, d), tiles: [...tiles].map((k) => k.split(',').map(Number) as [number, number]), edges };
-    }),
-  );
+    }
+    const edges: [number, number, number, number][] = [];
+    for (const k of tiles) {
+      const [x, y] = k.split(',').map(Number) as [number, number];
+      if (!tiles.has(`${x},${y - 1}`)) edges.push([x, y, x + 1, y]);
+      if (!tiles.has(`${x},${y + 1}`)) edges.push([x, y + 1, x + 1, y + 1]);
+      if (!tiles.has(`${x - 1},${y}`)) edges.push([x, y, x, y + 1]);
+      if (!tiles.has(`${x + 1},${y}`)) edges.push([x + 1, y, x + 1, y + 1]);
+    }
+    return { hue: hue(id, d), tiles: [...tiles].map((k) => k.split(',').map(Number) as [number, number]), edges };
+  });
   function draw(ctx: CanvasRenderingContext2D, cam: { x: number; y: number; zoom: number }, s: number, dpr: number) {
     if (!box.checked) return;
     ctx.font = `${11 * dpr}px monospace`;

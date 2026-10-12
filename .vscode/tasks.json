@@ -39,7 +39,7 @@
     {
       "label": "training",
       "type": "shell",
-      "command": "if tmux has-session -t z-day-training 2>/dev/null; then tmux attach -t z-day-training; else tmux new -s z-day-training zsh -ic 'cd ~/workplace/z-day/tools/ai-player  && while true; do uv run python -m ai_player train; [ $? -eq 130 ] && break; echo \"restarting in 10s\"; sleep 10; done'; fi",
+      "command": "if tmux has-session -t z-day-training 2>/dev/null; then tmux attach -t z-day-training; else tmux new -s z-day-training \"$SHELL\" -ic 'cd ~/workplace/z-day/tools/ai-player  && while true; do uv run python -m ai_player train; [ $? -eq 130 ] && break; echo \"restarting in 10s\"; sleep 10; done'; fi",
       "options": {
         "shell": {
           "executable": "${env:SHELL}",
@@ -52,7 +52,7 @@
     {
       "label": "dev",
       "type": "shell",
-      "command": "if tmux has-session -t z-day-dev 2>/dev/null; then tmux attach -t z-day-dev; else tmux new -s z-day-dev zsh -ic 'kill $(lsof -ti tcp:5173) 2>/dev/null; cd ~/workplace/z-day && npm install && npm run dev'; fi",
+      "command": "if tmux has-session -t z-day-dev 2>/dev/null; then tmux attach -t z-day-dev; else tmux new -s z-day-dev \"$SHELL\" -ic 'kill $(lsof -ti tcp:5173) 2>/dev/null; cd ~/workplace/z-day && npm install && npm run dev'; fi",
       "options": {
         "shell": {
           "executable": "${env:SHELL}",

@@ -1,6 +1,7 @@
 // Mountain Pass — a grassy ground-level corridor through the high country.
 // TODO(world): ring it with trees/cliffs once area borders are built (TODO item 5).
 import type { Biome } from './index.ts';
+import { living } from '../forest.ts';
 
 export default {
   id: 'mountain-pass',
@@ -11,8 +12,8 @@ export default {
     { material: 'gravel', patches: { scale: 24, coverage: 0.08 } },
     { material: 'dead-grass', patches: { scale: 30, coverage: 0.1 } },
   ],
+  forest: { cover: 0.2, ...living(['fir', 'hemlock']) },
   props: [
-    { block: 6, chance: 0.15, objects: { 'fir-tree-medium-variation-*': 3, 'hemlock-tree-medium-variation-*': 2 } },
     { block: 4, chance: 0.1, objects: { 'rock-medium-*': 2, 'rock-large-*': 2, 'bush-dense-*': 1 } },
     { block: 3, chance: 0.2, objects: { 'tall-grass-variation-*': 3, 'tall-grass-dry': 1 } },
   ],

@@ -72,7 +72,7 @@ function buildWorld(cache: Cache) {
   const { roads, grid: painted } = cache.step('roads', roadsKey, () => buildRoads(deep, depth, areas, areaLinks)); // 5. roads
 
   const propsKey = hash(codeHash(import.meta.resolve('./props/index.ts')), roadsKey, contentHash(propFiles()));
-  const { props, grid: planted } = cache.step('props', propsKey, () => buildProps(painted, depth, roads, areas)); // 6. props
+  const { props, grid: planted } = cache.step('props', propsKey, () => buildProps(painted, depth, roads, areas, placedLinks)); // 6. props
 
   const exitsKey = hash(codeHash(import.meta.resolve('./transitions.ts')), propsKey, areas, placedLinks);
   const exits = cache.step('transitions', exitsKey, () => buildTransitions(areas, placedLinks, roads, depth, planted)); // 6b. transitions

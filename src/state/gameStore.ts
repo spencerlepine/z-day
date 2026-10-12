@@ -319,7 +319,7 @@ export function freshDefaultState() {
 		hunger: PLAYER_INITIAL_HUNGER,
 		maxHunger: PLAYER_MAX_HUNGER,
 		currentMap: '001_overworld', // TODO-DEV-TESTING
-		playerPosition: { x: 880, y: 768 }, // spawnX:55 * 16, spawnY:48 * 16 from 001_overworld.json
+		playerPosition: { x: 176, y: 1520 }, // spawnX:11 * 16, spawnY:95 * 16 from 001_overworld.json
 		inventory: (TOGGLE_DEV_TESTING_WORLD
 			? DEV_INITIAL_INVENTORY.map((s) => ({ ...s }))
 			: []) as InventoryGrid,
@@ -353,29 +353,57 @@ export function freshDefaultState() {
 }
 
 /**
- * Every overworld map's `spawnX`/`spawnY` (tiles), from `assets/maps/<id>.json` — kept in step by
+ * Every overworld map's `spawnX`/`spawnY` (tiles), from `assets/maps-v2/<id>.json` — kept in step by
  * `spawnPosition.test.ts`. A new game starts on a random one.
  */
 const OVERWORLD_SPAWNS: ReadonlyArray<
 	readonly [mapId: string, spawnX: number, spawnY: number]
 > = [
-	['001_overworld', 55, 48],
-	['002_overworld', 54, 47],
-	['003_overworld', 63, 56],
-	['004_overworld', 55, 48],
-	['005_overworld', 66, 59],
-	['006_overworld', 65, 58],
-	['007_overworld', 49, 42],
-	['008_overworld', 56, 49],
-	['009_overworld', 65, 58],
-	['010_overworld', 48, 44],
-	['011_overworld', 50, 43],
-	['012_overworld', 55, 48],
-	['013_overworld', 58, 51],
-	['014_overworld', 69, 62],
-	['015_overworld', 65, 52],
-	['016_overworld', 67, 73],
-	['017_overworld', 65, 58],
+	['001_overworld', 11, 95],
+	['002_overworld', 91, 14],
+	['003_overworld', 9, 4],
+	['004_overworld', 115, 76],
+	['005_overworld', 26, 104],
+	['006_overworld', 78, 14],
+	['007_overworld', 50, 72],
+	['008_overworld', 29, 98],
+	['009_overworld', 21, 24],
+	['010_overworld', 14, 58],
+	['011_overworld', 40, 58],
+	['012_overworld', 89, 57],
+	['013_overworld', 74, 43],
+	['014_overworld', 66, 19],
+	['015_overworld', 71, 28],
+	['016_overworld', 28, 54],
+	['017_overworld', 107, 40],
+	['018_overworld', 95, 47],
+	['019_overworld', 53, 106],
+	['020_overworld', 71, 40],
+	['021_overworld', 86, 64],
+	['022_overworld', 10, 40],
+	['023_overworld', 25, 110],
+	['024_overworld', 98, 49],
+	['025_overworld', 90, 106],
+	['026_overworld', 70, 84],
+	['027_overworld', 24, 64],
+	['028_overworld', 74, 75],
+	['029_overworld', 31, 14],
+	['030_overworld', 34, 54],
+	['031_overworld', 25, 44],
+	['032_overworld', 111, 51],
+	['033_overworld', 33, 10],
+	['034_overworld', 48, 119],
+	['035_overworld', 34, 20],
+	['036_overworld', 39, 96],
+	['037_overworld', 10, 56],
+	['038_overworld', 13, 28],
+	['039_overworld', 71, 84],
+	['040_overworld', 102, 28],
+	['041_overworld', 33, 63],
+	['042_overworld', 38, 35],
+	['043_overworld', 81, 52],
+	['044_overworld', 27, 30],
+	['045_overworld', 5, 15],
 ];
 
 /**

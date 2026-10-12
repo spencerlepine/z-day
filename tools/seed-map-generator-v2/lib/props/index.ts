@@ -4,10 +4,11 @@
 import { materialsOf, buildWalk } from '../roads/walk.ts';
 import { getLayer, addTileset } from '../world.ts';
 import { placeProps } from './place.ts';
+import { buildForest } from '../forest/index.ts';
 import { FEATURES } from '../config/features.ts';
-import type { Depth, Grid, Node, Roads } from '../types.ts';
+import type { Depth, Grid, Link, Node, Roads } from '../types.ts';
 
-function buildProps(source: Grid, depth: Depth, roads: Roads, areas: Node[]): { props: { stats: Record<string, unknown> }; grid: Grid } {
+function buildProps(source: Grid, depth: Depth, roads: Roads, areas: Node[], links: Link[]): { props: { stats: Record<string, unknown>; forest: { density: number[]; stats: Record<string, unknown> } }; grid: Grid } {
   const grid = structuredClone(source);
   // Keep every building foundation clear (lib/areas/place.ts): props there would be under a building.
   const reserved = [...roads.reserved];
@@ -20,7 +21,9 @@ function buildProps(source: Grid, depth: Depth, roads: Roads, areas: Node[]): { 
   const decor = getLayer(grid, 'ground-decor')!.data;
   const materials = materialsOf(grid);
   const walk = buildWalk(grid, depth, materials);
-  const placed = FEATURES.props ? placeProps({ grid, walk, materials, objects: [...objects], decor: [...decor], reserved }) : [];
+  // Forests first (lib/forest/), so the scatter below fills round them.
+  const forest = buildForest({ grid, walk, materials, objects, decor, reserved, routes: roads.routes.map((r) => r.path), areas, links });
+  const placed = FEATURES.props ? [...forest.placed, ...placeProps({ grid, walk, materials, objects: [...objects], decor: [...decor], reserved, taken: forest.taken, blocked: forest.blocked })] : [];
 
   const byBiome: Record<string, number> = {};
   const bySheet: Record<string, number> = {};
@@ -37,7 +40,7 @@ function buildProps(source: Grid, depth: Depth, roads: Roads, areas: Node[]): { 
       farthestCross = Math.max(farthestCross, borderDist);
     }
   }
-  return { props: { stats: { total: placed.length, crossed, farthestCross: +farthestCross.toFixed(2), byBiome, bySheet } }, grid };
+  return { props: { stats: { total: placed.length, crossed, farthestCross: +farthestCross.toFixed(2), byBiome, bySheet }, forest: { density: Array.from(forest.density), stats: forest.stats } }, grid };
 }
 
 export { buildProps };

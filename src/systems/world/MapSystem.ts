@@ -323,7 +323,7 @@ export class MapSystem {
 				TOGGLE_DEV_TESTING_WORLD && chunkId === PLAY_TESTING_MAP_ID
 					? buildDevTestingWorld()
 					: await (
-							await fetch(resolveAssetPath(`/maps/${chunkId}.json`))
+							await fetch(resolveAssetPath(`/maps-v2/${chunkId}.json`))
 						).json();
 
 			if (chunk.tilesets?.length) {

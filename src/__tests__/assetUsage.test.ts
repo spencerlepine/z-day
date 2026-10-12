@@ -56,7 +56,7 @@ const ASSET_EXTS = [
 
 /** Files that are never referenced by path because the tooling reads them, not the game. */
 const IGNORED = [
-	/maps-v2/, // TODO-HUMAN: enable this after migrating to v2 map gen tool
+	/^maps\//, // TODO-HUMAN: v1 maps kept until the v2 migration is finished; delete with the v1 generator
 	/(^|\/)\.DS_Store$/,
 	/\.debug\.png$/,
 	/(^|\/)_debugging-/,

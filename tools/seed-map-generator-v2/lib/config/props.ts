@@ -8,7 +8,7 @@ const PROPS = {
   // Object sheets (static/<name>.json) the biome tables draw from; their gids come from the sheets.
   sheets: [
     'fir-trees', 'hemlock-trees', 'oak-trees', 'prunus-trees', 'swamp-trees', 'shrubs', 'boulders', 'logs', 'ground-cover',
-    'desert-flora',
+    'desert-flora', 'placeholder-trees',
   ],
 };
 

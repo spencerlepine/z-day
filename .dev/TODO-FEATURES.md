@@ -1,5 +1,7 @@
 ## Launch Blockers
 
+-> transitions:  62f51839-2142-4fce-b010-f78ba7c77c97
+
 -> Bomb suit to protect against explosives!
 -> Enemy spawn tables for the game? Like loot tables? We add an enemy to the registery, And then the game automatically pulls it into the correct difficulty spawn table?
 -> Dense forests? initial props were VERY light.. lol

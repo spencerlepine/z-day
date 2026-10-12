@@ -103,7 +103,7 @@ export async function loadMinimapManifest(): Promise<MinimapManifest> {
 		cachedManifest = buildDevTestingMinimap();
 		return cachedManifest;
 	}
-	const response = await fetch(resolveAssetPath('/maps/world-minimap.json'));
+	const response = await fetch(resolveAssetPath('/maps-v2/world-minimap.json'));
 	cachedManifest = await response.json();
 	return cachedManifest!;
 }

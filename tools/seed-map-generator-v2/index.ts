@@ -47,6 +47,7 @@ console.log(`biomes: ${Object.entries(biomes).map(([id, pct]) => `${id} ${pct}%`
 console.log(`depth: ${JSON.stringify(depth.stats)}`);
 console.log(`roads: ${JSON.stringify(roads.stats)}`);
 console.log(`props: ${JSON.stringify(props.stats)}`);
+console.log(`forest: ${JSON.stringify(props.forest.stats)}`);
 console.log(`areas: ${JSON.stringify(areaStats)}`);
 console.log(`stamped: ${areaMaps.reduce((n, m) => n + (m.stats?.buildings ?? 0), 0)} buildings, biome props ${JSON.stringify(props.stats.total)}`);
 console.log(['cache:', ...cache.report()].join('\n'));

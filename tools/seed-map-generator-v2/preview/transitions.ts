@@ -1,6 +1,10 @@
 // Transitions overlay (lib/transitions.ts): every `area_exit` zone of the overworld areas filled yellow and outlined
 // as one shape, small or large, tagged with its size class and the area it leads to once zoomed in. Shown while the bar's `transitions`
-// box is ticked (or toggled with `t`).
+// box is ticked (or toggled with `t`). Between two linked areas a ghost of the corridor is drawn faintly: the
+// band carried on along the line between their middles across the gap no map covers (a prototype only, nobody
+// walks there).
+import { TRANSITIONS } from '../lib/config/transitions.ts';
+
 const T = 16;
 
 // An invisible `area_exit` transition: a rectangle of tiles, map-local.
@@ -18,6 +22,8 @@ interface Placed {
   id: string;
   x: number;
   y: number;
+  width: number;
+  height: number;
   indoor: boolean;
 }
 
@@ -56,11 +62,55 @@ async function mountTransitions(redraw: () => void, dir: string, maps: Placed[])
       return { id: m.id, x: m.x, y: m.y, exits, edges, hue };
     }),
   );
+  // The ghosts, once per linked pair: world tiles within half the band's width of the line between the two
+  // middles, outside both areas.
+  const inBox = (m: Placed, x: number, y: number) => x >= m.x && y >= m.y && x < m.x + m.width && y < m.y + m.height;
+  const byId = new Map(maps.map((m) => [m.id, m]));
+  const ghosts = areas.flatMap((m) =>
+    [...new Set(m.exits.map((e) => e.destination))].filter((d) => m.id < d && byId.has(d)).map((d) => {
+      const [a, b] = [byId.get(m.id)!, byId.get(d)!];
+      const [ax, ay, bx, by] = [a.x + a.width / 2, a.y + a.height / 2, b.x + b.width / 2, b.y + b.height / 2];
+      const len = Math.hypot(bx - ax, by - ay) || 1;
+      const [ux, uy] = [(bx - ax) / len, (by - ay) / len];
+      const tiles = new Set<string>();
+      for (let y = Math.floor(Math.min(ay, by)) - TRANSITIONS.width; y <= Math.max(ay, by) + TRANSITIONS.width; y++) {
+        for (let x = Math.floor(Math.min(ax, bx)) - TRANSITIONS.width; x <= Math.max(ax, bx) + TRANSITIONS.width; x++) {
+          const [px, py] = [x + 0.5 - ax, y + 0.5 - ay];
+          const t = px * ux + py * uy;
+          if (t >= 0 && t <= len && Math.abs(px * uy - py * ux) <= TRANSITIONS.width / 2 && !inBox(a, x, y) && !inBox(b, x, y)) tiles.add(`${x},${y}`);
+        }
+      }
+      const edges: [number, number, number, number][] = [];
+      for (const k of tiles) {
+        const [x, y] = k.split(',').map(Number) as [number, number];
+        if (!tiles.has(`${x},${y - 1}`)) edges.push([x, y, x + 1, y]);
+        if (!tiles.has(`${x},${y + 1}`)) edges.push([x, y + 1, x + 1, y + 1]);
+        if (!tiles.has(`${x - 1},${y}`)) edges.push([x, y, x, y + 1]);
+        if (!tiles.has(`${x + 1},${y}`)) edges.push([x + 1, y, x + 1, y + 1]);
+      }
+      return { hue: hue(m.id, d), tiles: [...tiles].map((k) => k.split(',').map(Number) as [number, number]), edges };
+    }),
+  );
   function draw(ctx: CanvasRenderingContext2D, cam: { x: number; y: number; zoom: number }, s: number, dpr: number) {
     if (!box.checked) return;
     ctx.font = `${11 * dpr}px monospace`;
     const px = (m: { x: number }, x: number) => ((m.x + x) * T - cam.x) * s;
     const py = (m: { y: number }, y: number) => ((m.y + y) * T - cam.y) * s;
+    const origin = { x: 0, y: 0 };
+    for (const g of ghosts) {
+      ctx.fillStyle = `hsla(${g.hue},95%,58%,.12)`;
+      for (const [x, y] of g.tiles) ctx.fillRect(px(origin, x), py(origin, y), T * s + 0.5, T * s + 0.5);
+      ctx.strokeStyle = `hsla(${g.hue},95%,58%,.35)`;
+      ctx.lineWidth = dpr;
+      ctx.setLineDash([4 * dpr, 4 * dpr]);
+      ctx.beginPath();
+      for (const [x0, y0, x1, y1] of g.edges) {
+        ctx.moveTo(px(origin, x0), py(origin, y0));
+        ctx.lineTo(px(origin, x1), py(origin, y1));
+      }
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
     for (const m of areas) {
       for (const e of m.exits) {
         const [sx, sy, w, h] = [px(m, e.x), py(m, e.y), e.width * T * s, e.height * T * s];

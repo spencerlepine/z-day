@@ -1,5 +1,6 @@
 // Ashland — grey ash plains, burnt snags.
 import type { Biome } from './index.ts';
+import { dead } from '../forest.ts';
 
 export default {
   id: 'ashland',
@@ -9,9 +10,9 @@ export default {
     { material: 'ash', base: true },
     { material: 'dead-grass', patches: { scale: 26, coverage: 0.06 } },
   ],
+  forest: { cover: 0.15, ...dead(['oak', 'hemlock', 'fir']) },
   props: [
-    { block: 6, chance: 0.12, objects: { 'oak-tree-large-dead': 2, 'hemlock-tree-large-dead': 2, 'fir-tree-medium-dead': 2, 'oak-tree-medium-dead': 2 } },
-    { block: 4, chance: 0.15, objects: { 'bush-dead-*': 2, 'oak-tree-small-dead': 1, 'fir-tree-small-dead': 1, 'log-*': 1, 'rock-medium-*': 1, 'oak-stump-small': 1 } },
+    { block: 4, chance: 0.15, objects: { 'bush-dead-*': 2, 'log-*': 1, 'rock-medium-*': 1 } },
     { block: 3, chance: 0.1, objects: { 'tall-grass-dry': 1 } },
   ],
 } satisfies Biome;

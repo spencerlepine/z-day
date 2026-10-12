@@ -16,6 +16,7 @@ export interface PropObject {
   h: number;
   blocking: boolean; // goes on `objects`; else walk-through, on `ground-decor`
   cells: { dx: number; dy: number; gid: number }[];
+  foot: { dx: number; dy: number }[]; // the cells with a collider; the rest is crown, walked under
 }
 
 interface SheetTile {
@@ -35,13 +36,15 @@ function catalog(): Map<string, PropObject> {
     for (const [name, o] of Object.entries<any>(json.objects)) {
       if (objects.has(name)) throw new Error(`props: object '${name}' is in two sheets`);
       const tiles: SheetTile[] = Object.values(o.tiles);
+      const cell = (t: SheetTile) => ({ dx: t.position.x / json.tileWidth - o.position.x, dy: t.position.y / json.tileHeight - o.position.y });
       objects.set(name, {
         name,
         sheet,
         w: o.size.x,
         h: o.size.y,
         blocking: tiles.some((t) => isSolid(t.solid)),
-        cells: tiles.map((t) => ({ dx: t.position.x / json.tileWidth - o.position.x, dy: t.position.y / json.tileHeight - o.position.y, gid: t.gid })),
+        cells: tiles.map((t) => ({ ...cell(t), gid: t.gid })),
+        foot: tiles.filter((t) => isSolid(t.solid)).map(cell),
       });
     }
   }

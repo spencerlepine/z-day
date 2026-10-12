@@ -67,6 +67,17 @@ export interface PropRule {
   canCross?: boolean;
 }
 
+// A biome's forest (lib/forest/): the world's one forest field, thresholded by each biome's `cover`, grows
+// denser from a scattered edge to a solid core. `trees` give the objects (same name / `*` patterns as props
+// rules, weighted) that stand at each density tier; `fill` plugs the core's gaps, tallest first.
+export type ForestTier = 'edge' | 'mid' | 'core';
+export interface ForestRule {
+  cover: number; // share of the biome that is forest, 0 … 1
+  on?: string[]; // ground materials trees may stand on (default SOIL)
+  trees: Record<ForestTier, Partial<Record<string, number>>>;
+  fill: Partial<Record<string, number>>;
+}
+
 export interface Biome {
   id: string;
   // `mountainous`: how much height the biome gets, 0 flat … 1 mountainous (lib/depth/).
@@ -76,6 +87,7 @@ export interface Biome {
   riverSource?: Partial<typeof RIVERS>;
   ground: GroundRule[];
   props?: PropRule[];
+  forest?: ForestRule;
 }
 
 const BIOMES: Biome[] = [

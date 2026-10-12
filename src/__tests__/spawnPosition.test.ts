@@ -13,7 +13,7 @@ describe('default player position matches spawn in default map', () => {
 	it(`playerPosition matches ${DEFAULT_GAME_STATE.currentMap} spawnX/spawnY * TILE_SIZE`, () => {
 		const mapPath = resolve(
 			__dirname,
-			`../../src/assets/maps/${DEFAULT_GAME_STATE.currentMap}.json`,
+			`../../src/assets/maps-v2/${DEFAULT_GAME_STATE.currentMap}.json`,
 		);
 		const map = JSON.parse(readFileSync(mapPath, 'utf-8'));
 
@@ -29,7 +29,7 @@ describe('freshNewGameState', () => {
 			expect(currentMap).toMatch(/^\d+_overworld$/);
 			const map = JSON.parse(
 				readFileSync(
-					resolve(__dirname, `../assets/maps/${currentMap}.json`),
+					resolve(__dirname, `../assets/maps-v2/${currentMap}.json`),
 					'utf-8',
 				),
 			);
@@ -41,7 +41,7 @@ describe('freshNewGameState', () => {
 	});
 
 	it('can start on every overworld map', () => {
-		const maps = readdirSync(resolve(__dirname, '../assets/maps')).filter((f) =>
+		const maps = readdirSync(resolve(__dirname, '../assets/maps-v2')).filter((f) =>
 			f.endsWith('_overworld.json'),
 		);
 		const seen = new Set<string>();

@@ -61,6 +61,8 @@ export interface Inputs {
   objects: number[]; // the grid's `objects` and `ground-decor` layers: ledge / cliff art, stairs
   decor: number[];
   reserved: number[]; // roads' keep-clear mask
+  taken?: Uint8Array; // cells the forests (lib/forest/) already hold, and their colliders
+  blocked?: Uint8Array;
 }
 
 function placeProps(inp: Inputs): Placed[] {
@@ -72,8 +74,8 @@ function placeProps(inp: Inputs): Placed[] {
   const nearWater = new Map<number, Uint8Array>();
   const near = (r: number) => nearWater.get(r) ?? nearWater.set(r, dilate(water, w, h, r)).get(r)!;
 
-  const taken = new Uint8Array(w * h); // any prop
-  const blocked = new Uint8Array(w * h); // a blocking prop
+  const taken = inp.taken ?? new Uint8Array(w * h); // any prop
+  const blocked = inp.blocked ?? new Uint8Array(w * h); // a blocking prop
   const placed: Placed[] = [];
 
   // Whether `obj` fits with its top-left at grid cell (gx, gy).

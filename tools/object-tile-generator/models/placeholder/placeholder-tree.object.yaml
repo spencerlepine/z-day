@@ -1,0 +1,11 @@
+# Placeholder Tree, 1x1: the shared placeholder sprite (16x16-placeholder-image-sprite) standing in for a tree whose art isn't drawn yet. Pasted as is; blocks like a stump.
+name: placeholder-tree
+description: 'A placeholder tree: the magenta no-entry placeholder sprite, for a biome whose trees are not drawn yet.'
+cells: [1, 1]
+foot: [8, 14]
+box: [6, 4]
+shadow: null
+render: {margin: 0}
+sprite:
+  image: sprites/placeholder-tree.png
+  at: [0, 0]

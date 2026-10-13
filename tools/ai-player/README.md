@@ -7,6 +7,11 @@ and plays live. Design: `.dev/features/ai-training/RPG Agent Headless Training &
 
 ## Setup / Bootstrap
 
+Requirements: [uv](https://docs.astral.sh/uv/) (it fetches Python 3.12), Node, and `ffmpeg` on
+`PATH` for `record` and `play --record` (`train`, `play` and `bench` run without it). Distros
+without an ffmpeg package (Amazon Linux 2023) can use a static build from
+<https://johnvansickle.com/ffmpeg/> copied into `~/.local/bin`.
+
 ```bash
 # Python 3.12 via uv
 cd tools/ai-player
@@ -25,6 +30,11 @@ the core contract exposed (`window.__zdayAgent.help()` lists it). After game cha
 On hosts older than glibc 2.28 (Amazon Linux 2), Playwright's bundled Node won't start; the tool
 then uses the system `node` via `PLAYWRIGHT_NODEJS_PATH`. Export that yourself for the
 `playwright install` step: `PLAYWRIGHT_NODEJS_PATH=$(which node) uv run playwright install …`.
+
+On Amazon Linux / Fedora, Chromium also needs `sudo dnf install atk at-spi2-atk at-spi2-core
+libXcomposite libXdamage mesa-libgbm cups-libs pango` (`ldd` on the browser binary lists anything
+still missing). `playwright install` unpacks through `$TMPDIR`; if it fails with a bare "Download
+failure", check that `/tmp` has room or point `TMPDIR` elsewhere.
 
 ## Usage
 

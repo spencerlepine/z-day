@@ -22,3 +22,7 @@ npm run deploy       # Deploy the CDK stack
 ## Desktop Build
 
 See `./nwjs/README.md`
+
+## Pipeline
+
+![](./diagram.svg)

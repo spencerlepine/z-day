@@ -1,6 +1,4 @@
-.claude
-CLAUDE.md
-!AGENTS.md
+/CLAUDE.md
 mockups
 tmp
 cdk.out/
@@ -159,3 +157,8 @@ tools/gemini-image-creation/output/
 
 # Map generator run cache (tools/seed-map-generator/cache)
 tools/seed-map-generator/.cache/
+
+# Agent pipeline: local orchestrator state (task board, handoff logs, event log)
+.claude/memory/
+.claude/worktrees/
+.claude/settings.local.json

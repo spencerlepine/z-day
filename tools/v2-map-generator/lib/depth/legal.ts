@@ -1,5 +1,5 @@
 // The smooth topology → shapes the ledge art can draw (the contract is the art tool's checkers,
-// tools/ledge-tile-generator/output/depth-gaps/check-levels.ts and check-cliffs.py, and sunken.py's pond
+// .claude/tools/art/world/terrain/ledges/outdoor/output/depth-gaps/check-levels.ts and check-cliffs.py, and sunken.py's pond
 // rules). Raised levels and hole depths are rebuilt from aligned blocks; a raised level may run flush to
 // the edge of the one below (a cliff), a hole's pit sits inside it on all eight sides. Water and void
 // valleys become ponds: rounded by the 4x4 stamp, pared until shore and water both stay drawable.

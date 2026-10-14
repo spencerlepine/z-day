@@ -1,4 +1,0 @@
-STATUS: EXISTS - tools/item-sprite-generator (objgen + item defaults)
-Covers: every content/art/items/<category> icon: weapons, armor, ammo, consumables, tools, materials, keys, currency, quest-items
-Output: 24x24 <id>.{png,json}, used as BOTH inventory icon and dropped-in-world sprite
-Ships to: src/assets/sprites/items/<category>/

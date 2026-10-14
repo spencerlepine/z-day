@@ -6,7 +6,7 @@
  * health, takes any player damage through `DeerSystem.damageDeer`, plays a death sheet and drops
  * loot. It still never fights back, never reacts to zombies, and nothing hostile targets it.
  *
- * Art: generated in-repo by `tools/character-sprite-generator` (`models/deer-{doe,buck,fawn}.model`),
+ * Art: generated in-repo by `.claude/tools/art/characters/body-sheets` (`models/deer-{doe,buck,fawn}.model`),
  * 32×32 frames with the ground point at (16, 26) and **eight-way** rows (`down`, `right`, `up`,
  * `down_right`, `up_right`; the left facings mirror). The doe is life-size beside the dog
  * (~19 px nose to tail side-on), the buck the same plus antlers, the fawn ~12 px long.

@@ -5,7 +5,7 @@ explosions, gas, steam, fog and weapon-trail particles. Real-time particle syste
 CPU, so each effect is modelled once as simple 3D shapes (puffs, flames, debris) whose
 positions, sizes and colours change over time. That model is rendered through the same
 SDF ray-march, cel-shading and pixelising pipeline as the characters
-(forked from [`tools/character-sprite-generator/`](/tools/character-sprite-generator/README.md)), and the sheet costs the
+(forked from [`.claude/tools/art/characters/body-sheets/`](/.claude/tools/art/characters/body-sheets/README.md)), and the sheet costs the
 game no more than any other animated sprite.
 
 ```
@@ -162,7 +162,7 @@ floating particle. In screen pixels a point lands at
 | `output` | `dir` (`output/{name}`), `sheet_name` (`{w}x{h}-{name}-sheet`), `atlas_name` (`{name}`) |
 | `preview` | `trail:` options for the trail preview, below |
 | `materials`, `groups`, `emitters` | below |
-| `bones`, `parts`, `stylize` | optional static shapes (the char heap, the fuel slick), exactly as in [character-sprite-generator](/tools/character-sprite-generator/README.md#bones). `bones` defaults to a single `root`; a part's `bone` defaults to `root` and its `group` to the first group |
+| `bones`, `parts`, `stylize` | optional static shapes (the char heap, the fuel slick), exactly as in [character-sprite-generator](/.claude/tools/art/characters/body-sheets/README.md#bones). `bones` defaults to a single `root`; a part's `bone` defaults to `root` and its `group` to the first group |
 
 ### `animation`
 

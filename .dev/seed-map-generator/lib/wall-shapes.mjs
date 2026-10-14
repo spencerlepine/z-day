@@ -1,5 +1,5 @@
 // Wall SHAPES: a room's interior walls drawn in a variant of their material's sheet (bevelled, rounded, broken, bumpy
-// or rocky edges) from tools/interior-wall-generator (`generate-wall-shapes.py`, README "Wall shapes").
+// or rocky edges) from .claude/tools/art/world/structures/interior-walls (`generate-wall-shapes.py`, README "Wall shapes").
 //
 // A shape is a separate field from the material (`spec.wallShape`): decor weights, doors, partitions and ledges all
 // key on the material string, and a shape changes none of them. A shaped sheet `indoor-rooms-<material>--<shape>`
@@ -11,7 +11,7 @@
 //   - the spill tiles each wall paints in the bare floor beside it (`spill`), on three layers (south, west, east
 //     of the wall) that sit above the floor and below furniture, walls and the player.
 //
-// `contextKey` must stay in step with `context_key` in tools/interior-wall-generator/shapes/contexts.py.
+// `contextKey` must stay in step with `context_key` in .claude/tools/art/world/structures/interior-walls/shapes/contexts.py.
 
 import { existsSync, readFileSync } from 'fs';
 import { join } from 'path';
@@ -23,7 +23,7 @@ import { isLiquidGid } from './floors.mjs';
 import { LayerName } from './tiles.mjs';
 
 const STATIC = join(GAME_ROOT, 'src', 'assets', 'sprites', 'tiles', 'objects', 'static');
-const TABLES = join(GAME_ROOT, 'tools', 'interior-wall-generator', 'shape-tables');
+const TABLES = join(GAME_ROOT, '.claude', 'tools', 'art', 'world', 'structures', 'interior-walls', 'shape-tables');
 const NEIGHBOURS = [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]];
 export const SPILL_DIRS = { s: [0, 1], w: [-1, 0], e: [1, 0] };
 const SPILL_LAYERS = { s: LayerName.WALL_SPILL, w: LayerName.WALL_SPILL_W, e: LayerName.WALL_SPILL_E };

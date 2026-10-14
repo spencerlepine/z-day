@@ -1,4 +1,4 @@
-// The ledge, water and void sheets (tools/ledge-tile-generator) as lookups: every cell's key — computed
+// The ledge, water and void sheets (.claude/tools/art/world/terrain/ledges/outdoor) as lookups: every cell's key — computed
 // exactly as the art tool computes it (outline.py `level_key` / `cell_key` / `cliff_key`, sunken.py
 // `water_key`) — to the piece that draws it. Keys files are the generator's, read once; never edited.
 import fs from 'fs';

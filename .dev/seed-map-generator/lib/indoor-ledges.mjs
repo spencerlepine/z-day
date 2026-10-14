@@ -1,5 +1,5 @@
 // Indoor half-height ledges: raised platforms, indents, liquid pools and tall drops in interior rooms, drawn with
-// the `indoor-ledges-<material>` sheets (tools/interior-ledge-generator). The interior counterpart of plateaus.mjs.
+// the `indoor-ledges-<material>` sheets (.claude/tools/art/world/terrain/ledges/indoor). The interior counterpart of plateaus.mjs.
 //
 // The room stays flat; the height is art plus colliders. A placement is a LEVEL MAP — every cell's level, 0 for the
 // room's floor, one level 8 px — with a `liquid` set (a pool's cells: the liquid ground tile goes under them) and a
@@ -11,7 +11,7 @@
 // Ledge pieces are solid (faces, edges); STAIRS are not, and are the only way between levels: south, east or west,
 // never north. Pools and voids get none. A tall drop may take its safety railing (the pieces' railed twins). Placed conservatively — one or two per eligible room, after furniture and
 // floor links, before the spawn and containers — and only where the room's floor stays one connected region.
-// The rules, keys and windows mirror tools/interior-ledge-generator/outline.py: change both together.
+// The rules, keys and windows mirror .claude/tools/art/world/terrain/ledges/indoor/outline.py: change both together.
 
 import { readFileSync } from 'fs';
 import { join } from 'path';
@@ -21,7 +21,7 @@ import { hashString } from './containers.mjs';
 import { groundSheet, isLiquidGid } from './floors.mjs';
 import { Tile } from './tiles.mjs';
 
-const TOOL = join(GAME_ROOT, 'tools', 'interior-ledge-generator');
+const TOOL = join(GAME_ROOT, '.claude', 'tools', 'art', 'world', 'terrain', 'ledges', 'indoor');
 const STATIC = join(GAME_ROOT, 'src', 'assets', 'sprites', 'tiles', 'objects', 'static');
 const KEYS = JSON.parse(readFileSync(join(TOOL, 'indoor-ledges.keys.json'), 'utf-8'));
 const KEY_R = (KEYS.keyWindow - 1) / 2;

@@ -1,4 +1,0 @@
-STATUS: EXISTS as 2 tools - tools/interior-wall-generator + tools/interior-wall-smoothing (merge: smoothing is a post-pass option)
-Covers: room wall/floor tilesets per material (drywall, wood panel, cinderblock, bunker, mine, sewer brick, glass...), nibble/bevel mass walls, pillars
-Spec: content/art/world/indoor/interior-walls
-Output: 16x16-indoor-rooms-<material>.png + json

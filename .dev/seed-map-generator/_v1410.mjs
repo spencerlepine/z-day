@@ -38,6 +38,7 @@ import {
   riverCourse, WorldEffect,
 } from './generate-maps.mjs';
 import { sunkenKeyedCells, waterKey } from './lib/sunken-water.mjs';
+import { GAME_ROOT } from './lib/config.mjs';
 
 const ASSETS_DIR = join(import.meta.dirname, '..', '..', 'src', 'assets');
 const MAPS_DIR = join(ASSETS_DIR, 'maps');
@@ -1217,7 +1218,7 @@ console.log('No two chunks overlap on the world map.');
 /** The `water-ledges` sheet: every gid, and per shore ground its key → gid (see "Sunken water" below). */
 const BANKS = (() => {
   const sheet = JSON.parse(readFileSync(join(OBJECTS_DIR, 'static', 'water-ledges.json'), 'utf-8'));
-  const keys = JSON.parse(readFileSync(join(import.meta.dirname, '..', 'ledge-tile-generator', 'water-ledges.keys.json'), 'utf-8'));
+  const keys = JSON.parse(readFileSync(join(GAME_ROOT, '.claude', 'tools', 'art', 'world', 'terrain', 'ledges', 'outdoor', 'water-ledges.keys.json'), 'utf-8'));
   const gids = new Set();
   const solidOf = new Map();
   for (const object of Object.values(sheet.objects)) {
@@ -1231,7 +1232,7 @@ const BANKS = (() => {
 })();
 /** The `ledges` sheets (`ledges` and any material's own): every gid, its sheet, and the stair pieces' facing by gid (see "Plateaus" below). */
 const LEDGES = (() => {
-  const keys = JSON.parse(readFileSync(join(import.meta.dirname, '..', 'ledge-tile-generator', 'ledges.keys.json'), 'utf-8'));
+  const keys = JSON.parse(readFileSync(join(GAME_ROOT, '.claude', 'tools', 'art', 'world', 'terrain', 'ledges', 'outdoor', 'ledges.keys.json'), 'utf-8'));
   const sheets = new Set(['ledges', ...Object.values(keys.sheets ?? {})]);
   const gids = new Set();
   const sheetOf = new Map();
@@ -1941,7 +1942,7 @@ console.log(`No water crosses a chunk's border, and all ${biome.rivers.length} r
   // plain north edge of a cliff top (the top either side of it and south of all three, lower open ground
   // north) is the grass rim — walk-behind, its box starting below the cell's top — never wall.
   {
-    const keys = JSON.parse(readFileSync(join(import.meta.dirname, '..', 'ledge-tile-generator', 'ledges.keys.json'), 'utf-8'));
+    const keys = JSON.parse(readFileSync(join(GAME_ROOT, '.claude', 'tools', 'art', 'world', 'terrain', 'ledges', 'outdoor', 'ledges.keys.json'), 'utf-8'));
     const win = keys.cliffWindow;
     for (const tiles of Object.values(keys.materials)) {
       for (const tile of tiles) {

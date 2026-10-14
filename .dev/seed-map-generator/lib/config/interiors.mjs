@@ -203,7 +203,7 @@ export const interiors = {
   },
 };
 
-// Interior wall materials — the `indoor-rooms-<material>` sheets from tools/interior-wall-generator,
+// Interior wall materials — the `indoor-rooms-<material>` sheets from .claude/tools/art/world/structures/interior-walls,
 // each the grayscale `indoor-rooms` layout re-skinned (piece k at firstgid + k, k = gid - 4201) plus
 // baked DECOR variants of face pieces, by name (`wall_run_north_<decor>`). A room is painted in the
 // template's gids and moved onto its material as its LAST pass (`skinInteriorWalls`), so no other
@@ -215,11 +215,11 @@ export const interiors = {
 // listed in `windowless` never rolls a `window_*` (no fake windows in a sewer or a bunker).
 export const interiorMaterials = {
   seedSalt: 0x1D00,
-  // WALL SHAPES (tools/interior-wall-generator `shapes/`, lib/wall-shapes.mjs): a room of one of these materials may
+  // WALL SHAPES (.claude/tools/art/world/structures/interior-walls `shapes/`, lib/wall-shapes.mjs): a room of one of these materials may
   // draw its walls in a shaped variant of the sheet, picked by weight (`flat-90` is the plain sheet). Only caves, mines,
   // sewers and catacombs roll one; every other room stays flat. `decals`: the only shapes that carry baked decor,
   // lore pins or decals (the rest are too bumpy for a flat overlay to read), so a room that needs decor rolls from these.
-  // NIBBLE walls (lib/nibble-walls.mjs, tools/interior-wall-smoothing): a mass-wall room with a baked patch steps its wall
+  // NIBBLE walls (lib/nibble-walls.mjs, .claude/tools/art/world/structures/interior-walls/smoothing): a mass-wall room with a baked patch steps its wall
   // corners in 8px instead of 16px with probability `chance` (own stream); `bevel` is the share of those that also chamfer the
   // steps with a lit/shaded rim. Such a room draws its walls flat, with no shape.
   nibble: { seedSalt: 0x71B1, chance: 0.6, bevel: 0.6, chanceByRoom: { '012-001_room': 1 }, bevelByRoom: { '012-001_room': 1 } },
@@ -328,7 +328,7 @@ export const interiorMaterials = {
 };
 
 // `CONFIG.interiorLedges` — half-height indoor ledges (lib/indoor-ledges.mjs, the `indoor-ledges-<material>` sheets
-// of tools/interior-ledge-generator): raised platforms, indents, liquid pools, cliff pits. Conservative: one or two
+// of .claude/tools/art/world/terrain/ledges/indoor): raised platforms, indents, liquid pools, cliff pits. Conservative: one or two
 // per eligible room. A room is eligible by its house kind (`kinds`), else, outside houses, by its material and open
 // floor (`large`). Its own stream, so rolling it moves nothing else.
 export const interiorLedges = {

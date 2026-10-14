@@ -8,7 +8,7 @@ Legend: `[x]` = art exists, `[TODO]` = art to make. An area is `[x]` only when e
 
 Items are unique types only. Colourways, facings, damage / moss / burnt / ransacked conditions are variations and are not listed. Building sizes are footprints in tiles.
 
-Audit sources (2026-10-10): building models `tools/outdoor-building-generator/models/`, object sheets `tools/object-tile-generator/sheets/` (shipped to `src/assets/sprites/tiles/objects/{static,interactable}/`), interior wall materials `tools/interior-wall-generator/`, outdoor walls `.claude/tools/art/world/structures/outdoor-walls/` (brick, concrete, hedge, sandstone, stone), v1 interior / furniture sets `tools/v2-map-generator/lib/config/{interiors,furniture}/`.
+Audit sources (2026-10-10): building models `.claude/tools/art/world/structures/buildings/models/`, object sheets `.claude/tools/art/world/props/sheets/` (shipped to `src/assets/sprites/tiles/objects/{static,interactable}/`), interior wall materials `.claude/tools/art/world/structures/interior-walls/`, outdoor walls `.claude/tools/art/world/structures/outdoor-walls/` (brick, concrete, hedge, sandstone, stone), v1 interior / furniture sets `tools/v2-map-generator/lib/config/{interiors,furniture}/`.
 
 ## Shared kit (used by many areas, not repeated below)
 

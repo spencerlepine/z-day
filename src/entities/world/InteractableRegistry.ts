@@ -451,7 +451,7 @@ type StairType = `stairs_${'down' | 'up'}_${'n' | 's' | 'e' | 'w'}${1 | 2}`;
 /**
  * The floor stair defs. A vertical flight of 2 is drawn up from its cell like STAIRS_DOWN, a horizontal one
  * east from it. The north-facing flight of 2 down draws STAIRS_DOWN's frame; the rest draw their own
- * `stairs-<kind>-<facing><length>` frames from the `vertical-links` atlas (tools/object-tile-generator).
+ * `stairs-<kind>-<facing><length>` frames from the `vertical-links` atlas (.claude/tools/art/world/props).
  */
 function stairDefs(): Record<StairType, InteractableDef> {
 	const defs: [StairType, InteractableDef][] = [];
@@ -563,7 +563,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
 	 * open shaft then takes the player down when they step onto it.
 	 *
 	 * It never blocks, open or shut: both frames declare an empty `solid` (models/bunker-hatch/ in
-	 * tools/object-tile-generator), so the player walks over the closed lid like ground. Highlighted
+	 * .claude/tools/art/world/props), so the player walks over the closed lid like ground. Highlighted
 	 * in reach by the runtime outline, as the containers are; the atlas ships no highlight frames.
 	 */
 	[InteractableType.BUNKER_HATCH]: {

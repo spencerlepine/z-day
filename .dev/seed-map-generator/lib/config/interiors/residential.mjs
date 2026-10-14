@@ -3,7 +3,7 @@
 import { ContainerSite, ContainerType } from '../../vocabulary.mjs';
 
 /**
- * THE shared house wall set (tools/interior-wall-generator): the wall materials per house zone, as
+ * THE shared house wall set (.claude/tools/art/world/structures/interior-walls): the wall materials per house zone, as
  * weights — 90s wallpapers and painted drywall in the living spaces, plain drywall and tile in the
  * kitchen and bathroom. Reused by every house-like interior (`CONFIG.houseInteriors.walls`).
  */

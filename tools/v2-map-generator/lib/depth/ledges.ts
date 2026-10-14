@@ -1,4 +1,4 @@
-// The ledge sheets' keys (tools/ledge-tile-generator `ledges.keys.json`, its README has the key formats): a cell's piece is
+// The ledge sheets' keys (.claude/tools/art/world/terrain/ledges/outdoor `ledges.keys.json`, its README has the key formats): a cell's piece is
 // found by the key of the window round it. Every material has the same pieces in the same slots, so a gid is the material's
 // `edgeGid` (edge pieces, stairs) or `cliffGid` (cliff pieces) plus the piece's `index`.
 import fs from 'fs';

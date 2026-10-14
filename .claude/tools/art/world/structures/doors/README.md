@@ -10,7 +10,7 @@ python3 generate-doors.py          # sheets + output/preview-6x.png
 python3 generate-doors.py --ship   # also into src/assets
 ```
 
-Needs numpy and pillow (`pip install -r requirements.txt`; `tools/character-sprite-generator/.venv` has both).
+Needs numpy and pillow (`pip install -r requirements.txt`; `.claude/tools/art/characters/body-sheets/.venv` has both).
 
 ## Frames
 
@@ -23,7 +23,7 @@ dark gap, the leaf swung to the hinge) and `-highlight`.
   are grouped into themes (`INDOOR_THEMES`): house, commercial, steel, clinical, stone, mine, sewer, plank, infested.
 - `doors-indoor-<material>--<shape>-*`: the same on each shaped sheet's `wall_run_north` (interior-wall-generator
   `indoor-rooms-<material>--<shape>`), for rooms the map generator draws in that wall shape. `--walls-from DIR` reads the
-  indoor wall sheets from a folder (e.g. `"$(git rev-parse --show-toplevel)/tools/interior-wall-generator/output"`) instead of the shipped ones.
+  indoor wall sheets from a folder (e.g. `"$(git rev-parse --show-toplevel)/.claude/tools/art/world/structures/interior-walls/output"`) instead of the shipped ones.
 - `doors-outdoor-<material>-*`: district links in an outdoor wall ring, on `top_middle_wall_edge`.
 - `doors-boarded`: every `buildings-*-doors` frame with planks nailed across it, `<frame>-boarded`.
 

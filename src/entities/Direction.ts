@@ -4,7 +4,7 @@
  *
  * **Four-way for everyone but the player, the deer and eight-way enemies.** Only those have
  * diagonal art (their sheets are built with `output.eight_directions` in
- * `tools/character-sprite-generator`). The player's diagonal comes from `facing8FromVector` (two
+ * `.claude/tools/art/characters/body-sheets`). The player's diagonal comes from `facing8FromVector` (two
  * held keys), the deer's from `facing8FromAngle` (`StepOptions.eightWay`), and an enemy's the same
  * way when every sheet in its folder has the diagonal rows (`EnemySystem.init`). Every other AI facing comes from
  * `facingFromVelocity`, which stays four-way, so an enemy, dog or crow can never be asked for a

@@ -37,7 +37,7 @@ export const bossPlacementSearchRadius = 12;
 // are tiles from the chunk's spawn, searched outward like a boss's. The room is fixed: `width` x
 // `height` including its ring, `northDepth` 1 for a 2-high north wall, no pier layout, no room
 // deeper in, in `material`. `lore` pins decor on the north run by column — `{ decor, x }`, a decor
-// kind from tools/interior-wall-generator's `DECOR`, kept off the exit door's column and the two
+// kind from .claude/tools/art/world/structures/interior-walls's `DECOR`, kept off the exit door's column and the two
 // beside it.
 //
 // A chunk may list several (an array); each is placed in turn, keeping off the hatches before it.

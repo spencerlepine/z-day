@@ -53,7 +53,7 @@ export const infection = {
   // wall decor (a network's face START decor, a house kind's north run), `chance` its own share of the cells on top of
   // the room's; `corners` the chance each wall corner (a network's face START ends, a house's north-run ends) grows
   // `biomass_corner`; `material` ({ chance, to: { <material>: weight } }) the walls swapped wholesale (per house zone)
-  // — `bunker-infested`, reused as the boss lair's cavern wall. Decor from tools/interior-wall-generator (slots 644+).
+  // — `bunker-infested`, reused as the boss lair's cavern wall. Decor from .claude/tools/art/world/structures/interior-walls (slots 644+).
   walls: {
     1: {
       decor: { chance: 0.06, kinds: { biomass_creep: 3, ooze_drip: 1.2, pustule_wall: 0.8, tentacle_burst_small: 0.5 } },

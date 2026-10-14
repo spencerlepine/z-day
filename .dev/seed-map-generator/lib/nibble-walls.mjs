@@ -1,11 +1,11 @@
 // NIBBLE walls: a mass-wall room whose silhouette steps in 8px instead of 16px (every convex corner cut, every concave
-// corner filled by an 8x8 block). The art is baked offline per room (tools/interior-wall-smoothing/bake-nibble.py): a
+// corner filled by an 8x8 block). The art is baked offline per room (.claude/tools/art/world/structures/interior-walls/smoothing/bake-nibble.py): a
 // sheet `indoor-nibble-<map id>` and a patch `patches/<map id>.json` naming which cell takes which tile. This module
 // rolls whether a room wears it and applies the patch as the last pass, guarded: if anything it needs has changed (the
 // layout hash, a fill cell now holding furniture, a link or liquid, a floor that would be cut off) the room stays on the
 // plain 16px grid and says why.
 //
-// `layoutHash` must stay in step with `layout_hash` in tools/interior-wall-smoothing/layout.py.
+// `layoutHash` must stay in step with `layout_hash` in .claude/tools/art/world/structures/interior-walls/smoothing/layout.py.
 
 import { createHash } from 'crypto';
 import { existsSync, readFileSync } from 'fs';
@@ -16,7 +16,7 @@ import { hashString } from './containers.mjs';
 import { isLiquidGid } from './floors.mjs';
 import { LayerName } from './tiles.mjs';
 
-const PATCHES = join(GAME_ROOT, 'tools', 'interior-wall-smoothing', 'patches');
+const PATCHES = join(GAME_ROOT, '.claude', 'tools', 'art', 'world', 'structures', 'interior-walls', 'smoothing', 'patches');
 const patches = new Map();
 
 /** A room's baked patch in a style: 'nibble' (8px steps) or 'bevel' (the steps chamfered, with a lit/shaded rim), or null. */
@@ -79,7 +79,7 @@ function reachable(open, width, height, start) {
  */
 export function applyNibble(patch, { mapId, hash, material, width, height, baseLayer, structureLayer, objectLayer, wallDecor, interactables, spawn }) {
   const skip = (why) => { console.warn(`  ${mapId}: nibble walls skipped — ${why}`); return { skipped: why }; };
-  if (patch.layoutHash !== hash) return skip('the room layout changed since the bake (run tools/interior-wall-smoothing/bake-nibble.py)');
+  if (patch.layoutHash !== hash) return skip('the room layout changed since the bake (run .claude/tools/art/world/structures/interior-walls/smoothing/bake-nibble.py)');
   if (patch.material !== material) return skip(`baked for ${patch.material}, room is ${material}`);
 
   const taken = new Set(interactables.flatMap((it) => [it.y * width + it.x, ...(it.arrival ? [it.arrival.y * width + it.arrival.x] : [])]));

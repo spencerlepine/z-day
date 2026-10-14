@@ -50,7 +50,7 @@ on the `haunted.mjs` pattern: COMPLEX networks, `shared` levels with `joins`, `_
 | L3 Flooded deep | `mine-wet-rock` | `mine-stone` + `mine-deep-props` pools | flooded drifts (`channel`), pump station, drowned cage bottom, crystal seams, fungus grotto | `mine-deep-props` pools, sunk cart, drowned miner, staff gauge, hoses, crystals, fungus; `haunted-depths-props` stalagmites, skulls, webbed corpse |
 | L4 The Motherlode | `mine-crystal` | `mine-stone` | geode cavern (`arena` mask), nest, offering ring, crushed cage | `mine-deep-props` Motherlode heart, the nest, offering ring, crushed cage, big crystals |
 
-## Buildings (`buildings-mines`, tools/outdoor-building-generator)
+## Buildings (`buildings-mines`, .claude/tools/art/world/structures/buildings)
 Headframe + shaft house (timber, and a later steel one; the door is the cage to L3), tipple / ore bin, mine office
 shack, assay shed, powder magazine (into L1's magazine room), hoist house, change house / bunkhouse. Interiors reuse
 `mine-camp-props` / `mine-blasting-props` and `shored-earth` / `stud-plywood` walls.

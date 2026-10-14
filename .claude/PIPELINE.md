@@ -30,9 +30,9 @@ and pushes.
   refuses it. The worktree sits outside the repo, so `cd <wt>` is fine where a tool must run from
   its own folder.
 - **It holds only committed files** from `main`. It has its own `node_modules`, already installed.
-  Git-ignored things, such as Python venvs (`tools/*/.venv`), exist only in the main checkout. Run
+  Git-ignored things, such as Python venvs (`.claude/tools/**/.venv`), exist only in the main checkout. Run
   them by absolute path, for example
-  `<projectDir>/tools/character-sprite-generator/.venv/bin/python <wt>/tools/...`. Don't create new
+  `<projectDir>/.claude/tools/art/characters/body-sheets/.venv/bin/python <wt>/.claude/tools/...`. Don't create new
   venvs or install system packages; report `BLOCKED: environment` instead.
 - **One agent per worktree.** Nobody else edits it while you run, apart from the CI or QA agent you spawn.
 - **Commit freely on the task branch.** The orchestrator squashes the whole branch into one commit,

@@ -6,7 +6,7 @@ import { join } from 'path';
  * Every tileset owns the gid block [firstgid, firstgid + columns * rows), and a map cell stores
  * only a gid — so two blocks that overlap make a map silently draw (and collide with) the wrong
  * tile. Blocks are allocated by hand (`firstgid` in each object sheet, `tilesets.json` for
- * terrain; the generated tree sheets' blocks are listed in tools/object-tile-generator/README.md),
+ * terrain; the generated tree sheets' blocks are listed in .claude/tools/art/world/props/README.md),
  * which is exactly how an overlap gets in.
  *
  * Also pins that an object sheet's declared gids match its art: `TilesetSystem` finds a tile's

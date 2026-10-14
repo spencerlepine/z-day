@@ -1326,7 +1326,7 @@ function placeFurniture(objectLayer, baseLayer, structureLayer, width, height, f
 }
 
 /**
- * Wall decals live in their own sheet (`wall-decals`, tools/wall-decal-generator) on their own layer over the
+ * Wall decals live in their own sheet (`wall-decals`, .claude/tools/art/world/decals) on their own layer over the
  * wall. The skin above still picks decor by name from the material sheets (the baked decor rows), so the split
  * happens last: a baked decor gid becomes its base piece's gid on `structures` plus the decal's gid on a new
  * `wall-decor` layer. The baked name `<piece>_<decor>` is the decal's name too, and the decal's `base` is the piece.

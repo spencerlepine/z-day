@@ -4,7 +4,7 @@ Half-height (½ tile) ledges for interior rooms: raised platforms, recessed inde
 (pits, bottomless holes) that give big interiors — factory, warehouse, turbine hall, silo, bunker, sewer, mine — the
 same height illusion the outdoor ledges give the overworld. The world stays flat: a ledge is art plus colliders.
 
-New tool: `tools/interior-ledge-generator/` (a fork of `tools/ledge-tile-generator`). Consumer: a new
+New tool: `.claude/tools/art/world/terrain/ledges/indoor/` (a fork of `.claude/tools/art/world/terrain/ledges/outdoor`). Consumer: a new
 `tools/v2-map-generator/lib/indoor-ledges.mjs`, called from `generateInteriorRoom` (`lib/interiors.mjs`).
 
 ## Guidelines
@@ -120,7 +120,7 @@ plain `shadow-s` piece) and the one beside a side stair (`shadow-e`) are cleared
 
 ### Fork, don't share
 
-`tools/interior-ledge-generator/` is a copy-and-adapt of `ledge-tile-generator`, maintained separately:
+`.claude/tools/art/world/terrain/ledges/indoor/` is a copy-and-adapt of `ledge-tile-generator`, maintained separately:
 
 | File | From | What changes |
 |---|---|---|
@@ -180,7 +180,7 @@ because every object-sheet JSON is bundled.
 Same style as the outdoor contract — sheet PNG + sheet JSON (bundled) + a keys file (not bundled) mapping window
 keys to pieces:
 
-`tools/interior-ledge-generator/indoor-ledges.keys.json`
+`.claude/tools/art/world/terrain/ledges/indoor/indoor-ledges.keys.json`
 
 ```jsonc
 {

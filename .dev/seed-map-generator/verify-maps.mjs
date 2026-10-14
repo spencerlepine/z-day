@@ -38,7 +38,7 @@ import {
   riverCourse, WorldEffect,
 } from './generate-maps.mjs';
 import { sunkenKeyedCells, waterKey } from './lib/sunken-water.mjs';
-import { gamePlayerBox } from './lib/config.mjs';
+import { GAME_ROOT, gamePlayerBox } from './lib/config.mjs';
 import { STAIR_TYPES, stairsMismatch } from './lib/stairs.mjs';
 import { PATH_SHEETS, pathPieceGid } from './lib/tiles.mjs';
 
@@ -56,7 +56,7 @@ const MATERIAL_FIRSTGID = {
 const WATER_SKINS = new Set(['swamp-water']);
 /** Gids reserved per ground sheet: 15 edge-sheet tiles, then the centre variants (row 3). */
 const TILES_PER_SHEET = 20;
-/** A path sheet (tools/path-tile-generator) has as many as its tilesets.json `pieces`. */
+/** A path sheet (.claude/tools/art/world/terrain/paths) has as many as its tilesets.json `pieces`. */
 const tilesOf = (material) => PATH_SHEETS[material]?.names.length ?? TILES_PER_SHEET;
 /** Path-sheet centres dressed with a marking (`dressPathSheets`) — still the full tile underfoot. */
 const MARKED_CENTRES = new Set(['LANE_DASH_NS', 'LANE_DASH_EW'].map((name) => pathPieceGid('paved-road', name)));
@@ -1401,7 +1401,7 @@ console.log('No two chunks overlap on the world map.');
 /** The `water-ledges` sheet: every gid, and per shore ground its key → gid (see "Sunken water" below). */
 const BANKS = (() => {
   const sheet = JSON.parse(readFileSync(join(OBJECTS_DIR, 'static', 'water-ledges.json'), 'utf-8'));
-  const keys = JSON.parse(readFileSync(join(import.meta.dirname, '..', 'ledge-tile-generator', 'water-ledges.keys.json'), 'utf-8'));
+  const keys = JSON.parse(readFileSync(join(GAME_ROOT, '.claude', 'tools', 'art', 'world', 'terrain', 'ledges', 'outdoor', 'water-ledges.keys.json'), 'utf-8'));
   const gids = new Set();
   const solidOf = new Map();
   for (const object of Object.values(sheet.objects)) {
@@ -1415,7 +1415,7 @@ const BANKS = (() => {
 })();
 /** The `ledges` sheets (`ledges` and any material's own): every gid, its sheet, and the stair pieces' facing by gid (see "Plateaus" below). */
 const LEDGES = (() => {
-  const keys = JSON.parse(readFileSync(join(import.meta.dirname, '..', 'ledge-tile-generator', 'ledges.keys.json'), 'utf-8'));
+  const keys = JSON.parse(readFileSync(join(GAME_ROOT, '.claude', 'tools', 'art', 'world', 'terrain', 'ledges', 'outdoor', 'ledges.keys.json'), 'utf-8'));
   const sheets = new Set(['ledges', ...Object.values(keys.sheets ?? {})]);
   const gids = new Set();
   const sheetOf = new Map();
@@ -2180,7 +2180,7 @@ console.log(`No water crosses a chunk's border, and all ${biome.rivers.length} r
   // plain north edge of a cliff top (the top either side of it and south of all three, lower open ground
   // north) is the grass rim — walk-behind, its box starting below the cell's top — never wall.
   {
-    const keys = JSON.parse(readFileSync(join(import.meta.dirname, '..', 'ledge-tile-generator', 'ledges.keys.json'), 'utf-8'));
+    const keys = JSON.parse(readFileSync(join(GAME_ROOT, '.claude', 'tools', 'art', 'world', 'terrain', 'ledges', 'outdoor', 'ledges.keys.json'), 'utf-8'));
     const win = keys.cliffWindow;
     for (const tiles of Object.values(keys.materials)) {
       for (const tile of tiles) {

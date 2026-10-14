@@ -1,4 +1,0 @@
-STATUS: EXISTS - tools/object-tile-generator (objgen)
-Covers: trees, bushes, rocks, logs, furniture (intact/ransacked/overturned), vehicles, street props, containers (closed/open/smashed), hatches/holes (locked/open/blocked), placeables in-world sprite, small decor
-Spec: content/art/world/{outdoor/biome/{props,decor},outdoor/structures/props,indoor/{props,decor},shared/{containers,placeables,holes}}
-Output: 16x16-cell object sheets + gid/collider/depth JSON -> sprites/tiles/objects/{static,interactable}/

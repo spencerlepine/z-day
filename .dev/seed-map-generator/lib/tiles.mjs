@@ -93,7 +93,7 @@ export const Tile = {
 //   floor-garage 1901-1920 (decals, 20 used)    stone-flag 1941-1960
 //   gravel-floor 1961-1980    greenhouse-floor-decals 1981-2000 (decals, 19 used)
 //
-// PATH sheets (tools/path-tile-generator) past the 15 + 4 grow extra rows — 45° chamfers, alternate
+// PATH sheets (.claude/tools/art/world/terrain/paths) past the 15 + 4 grow extra rows — 45° chamfers, alternate
 // edges, track and lane-marking pieces — so each takes a 100-gid block from 2001, leaving 1321-2000
 // to 20-gid sheets. Their layout is the sheet's `pieces` list in tilesets.json (`PATH_SHEETS`).
 //
@@ -207,7 +207,7 @@ const MATERIAL_FIRSTGID = {
 
 /**
  * The path sheets' layouts, read from their tilesets.json entries (written by
- * tools/path-tile-generator): material -> { names (local index -> piece name), index (name -> local
+ * .claude/tools/art/world/terrain/paths): material -> { names (local index -> piece name), index (name -> local
  * index) }. A path sheet keeps the ground sheets' first 19 tiles slot for slot, so everything that
  * works in `Tile` works on it; the rest is reached by name (`pathPieceGid`).
  */

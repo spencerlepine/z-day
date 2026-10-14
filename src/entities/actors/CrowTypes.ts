@@ -10,7 +10,7 @@
  * rules apply only where it touches down — see `CROW_AI_CONFIG.landing` and
  * `AiShared.pickLandingSpot`.
  *
- * Art: generated in-repo by `tools/character-sprite-generator` (`models/crow.model`), 16×16 frames with
+ * Art: generated in-repo by `.claude/tools/art/characters/body-sheets` (`models/crow.model`), 16×16 frames with
  * the ground point at (8, 12). A perched crow is ~9×7 px — smaller than the rat, by design.
  * The fly sheet has the bird ~3 px off the ground already; `flight.cruiseAltitudePx` is lift
  * on top of that.

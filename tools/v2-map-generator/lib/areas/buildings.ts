@@ -1,6 +1,6 @@
 // The objects of a static object sheet (static/<sheet>.json) as the area stamper needs them: every
 // tile's absolute gid and its cell, the footprint's bounding box in tiles, and the door cell with its
-// frame names. Building sheets are generated (tools/outdoor-building-generator): read, never edited.
+// frame names. Building sheets are generated (.claude/tools/art/world/structures/buildings): read, never edited.
 import fs from 'fs';
 import path from 'path';
 

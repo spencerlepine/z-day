@@ -1,4 +1,0 @@
-STATUS: EXISTS - tools/character-sprite-generator
-Covers: player, enemies, bosses, animals, NPCs (content/art/world/characters/**)
-Output: 32x32 (64x64 roll) animated sheets + frame JSON: idle/walk/run/attack/death/... per direction
-Ships to: src/assets/sprites/characters/<kind>/<id>/

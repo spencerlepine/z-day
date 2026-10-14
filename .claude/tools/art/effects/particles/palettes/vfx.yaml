@@ -1,6 +1,6 @@
 # Effect colours, on top of the shared game palette.
 #
-# apocalypse.yaml is a verbatim copy of tools/character-sprite-generator/palettes/apocalypse.yaml: re-copy
+# apocalypse.yaml is a verbatim copy of .claude/tools/art/characters/body-sheets/palettes/apocalypse.yaml: re-copy
 # it to sync, never edit it here. Effect-only ramps live in this file, which `extends` it, so
 # every model can still use the character ramps (rust, concrete, ...) by name.
 #

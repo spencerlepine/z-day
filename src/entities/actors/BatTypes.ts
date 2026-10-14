@@ -9,7 +9,7 @@
  * Where they live is the other: only the haunted house and the mines, never an overworld — see
  * `BAT_MAP_PREFIXES`.
  *
- * Art: generated in-repo by `tools/character-sprite-generator` (`models/bat.model`), 16×16 frames
+ * Art: generated in-repo by `.claude/tools/art/characters/body-sheets` (`models/bat.model`), 16×16 frames
  * with the ground point at (8, 12). The idle sheet is the bat hanging head-down, its feet near the
  * top of the cell; the fly sheet draws it at about the same height, so a take-off needs no hop.
  */

@@ -599,7 +599,7 @@ export const networks = {
 };
 
 // Plateaus — raised ground up to 3 levels and holes up to 2 deep, with ledges and stairs
-// (`lib/plateaus.mjs`, the `ledges` sheet from tools/ledge-tile-generator). Per area type: how many
+// (`lib/plateaus.mjs`, the `ledges` sheet from .claude/tools/art/world/terrain/ledges/outdoor). Per area type: how many
 // (`count`), the base shape's `size`, `parts` (rectangles unioned) and `cutChance` (a corner
 // stair-stepped), `levels` (weights of how high it rises), `holeChance` (that it sinks instead) and
 // `holeDepth` (weights), the stairs (`facings` tried; one per step between levels, `length` cells
@@ -685,7 +685,7 @@ export const plateaus = {
 };
 
 // Sunken water — a chunk's ponds of `minCells` or more drawn below the ground round them, behind a
-// bank (`lib/sunken-water.mjs`, the `water-ledges` sheet from tools/ledge-tile-generator/sunken.py).
+// bank (`lib/sunken-water.mjs`, the `water-ledges` sheet from .claude/tools/art/world/terrain/ledges/outdoor/sunken.py).
 // Per area type: the `chance` a pond is sunk, and `kinds` (weights): `b` a half-height rocky bank,
 // `B2` / `B3` a vertical cliff two / three rows tall with rocks at the waterline (one that doesn't
 // fit falls back to a lower one). A pond that can't be drawn stays flat; an area type absent here,

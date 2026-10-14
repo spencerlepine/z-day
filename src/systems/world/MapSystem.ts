@@ -114,7 +114,7 @@ export enum MapLayerName {
 	/** Wall decals (posters, vents, grime), drawn over the `structures` tile in the same cell. */
 	WALL_DECOR = 'wall-decor',
 	/**
-	 * What a shaped wall (tools/interior-wall-generator shapes) paints on the bare floor beside it — a bulge, a footing
+	 * What a shaped wall (.claude/tools/art/world/structures/interior-walls shapes) paints on the bare floor beside it — a bulge, a footing
 	 * stone — one layer per side of the wall (south, west, east) so two walls' spills can share a cell. Not solid.
 	 */
 	WALL_SPILL = 'wall-spill',

@@ -527,7 +527,7 @@ export function buildingSheet(name) {
 }
 
 /**
- * Stamps one building from a `tools/outdoor-building-generator` sheet (`CONFIG.buildings.sheets`): a
+ * Stamps one building from a `.claude/tools/art/world/structures/buildings` sheet (`CONFIG.buildings.sheets`): a
  * variant rolled by model, facing, height and condition, every cell the sheet's own tile — footprint
  * cells solid, the roof rows above them walk-behind. It fits as the template's square does: the
  * sprite's whole rectangle plus `spacing` must be free interior floor.

@@ -1,4 +1,4 @@
-// The path sheets' extra pieces (tools/path-tile-generator): 45° chamfers on diagonal staircases,
+// The path sheets' extra pieces (.claude/tools/art/world/terrain/paths): 45° chamfers on diagonal staircases,
 // alternate edges, a paved road's edge lines and centre dash, and a rail bed's track. One pass over
 // the FINISHED overlay gids, run just before the centre variants (`applyCenterVariants`), so every
 // earlier pass still reads a path tile as the plain 15-tile set.

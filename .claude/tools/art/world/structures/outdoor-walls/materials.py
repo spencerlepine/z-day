@@ -6,7 +6,7 @@ so it repeats every 16px and runs on unbroken from one piece into the next. Cour
 measured from the cap down, never from the cell's top, so they line up on every piece the template has.
 
 Palettes are 1990s grime: muted, no pure colour, tuned against the grass/dirt/gravel/sand ground and
-kept clear of the boulder `stone` and mossy-rock ramps in tools/object-tile-generator/palettes/objects.yaml.
+kept clear of the boulder `stone` and mossy-rock ramps in .claude/tools/art/world/props/palettes/objects.yaml.
 """
 
 from template import T

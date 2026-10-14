@@ -2,7 +2,7 @@
 // from the largest ground region — breadth first, one stair per newly reached region, over a 1-level
 // edge if the shared edge has one, else a south stair down a cliff.
 //
-// Placed the way the ledge art's own scenes place them (tools/ledge-tile-generator, `compose_levels`):
+// Placed the way the ledge art's own scenes place them (.claude/tools/art/world/terrain/ledges/outdoor, `compose_levels`):
 //   south     in the face row — the cells below the upper ground's south edge (a hole: its floor's first
 //             row) — one row per level it descends, `-cont` past the first; `-to-floor` from a floor
 //   east/west on the upper ground's edge column, one level

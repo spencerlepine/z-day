@@ -6,13 +6,13 @@
  * between guns (art, anchor, ballistics, how fast it overheats, how far its cursor reaches) is a
  * field on the def. Mounted guns have infinite ammo; `heat` is what limits them.
  *
- * Each gun has two sheets in its `sprite` folder, built by `tools/character-sprite-generator` at the
+ * Each gun has two sheets in its `sprite` folder, built by `.claude/tools/art/characters/mounted-weapons` at the
  * player's scale (see `models/mounted-50cal.model`): `idle.json` (`idle_<row>_0`, the gun at rest)
  * and `fire.json` (`fire_<row>_<n>`, the same gun with its muzzle flash). Rows are the gun's own
  * `facings`, not the player's eight: a gun can turn in finer steps than the gunner. The gun and
  * the player are separate sprites: the live player sprite is drawn standing on the gun's axis.
  * A gun with a `floor` also has `floor.png`, the deck the gunner stands on, drawn on the ground under
- * them (see `tools/character-sprite-generator/scripts/mounted-weapons/`). A gun with a `hull` (the
+ * them (see `.claude/tools/art/characters/mounted-weapons/scripts/mounted-weapons/`). A gun with a `hull` (the
  * tank) is a turret on a still sprite of its own, which is what collides.
  */
 import { angleFromDirection, Direction } from '../Direction';

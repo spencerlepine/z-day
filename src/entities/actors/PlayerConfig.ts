@@ -251,7 +251,7 @@ export const PLAYER_SPRINT_HOLD_THRESHOLD = 0.14;
  *
  * `speed` is tiles/second and is *derived*, not typed in, so re-tuning `PLAYER_STATS.speed`
  * or the sprint multiplier can't silently desync the legs from the ground. `frameDuration`
- * is the fps each sheet was authored at in `tools/character-sprite-generator/models/player.model`
+ * is the fps each sheet was authored at in `.claude/tools/art/characters/body-sheets/models/player.model`
  * — walk and run both 8 frames at 16 fps, one stride per 0.5 s — which is the part that
  * cannot be derived. Re-cut either sheet and this changes with it.
  *

@@ -1,5 +1,5 @@
 // Sunken water: a pond whose surface lies below the ground round it, behind a visible bank, drawn with
-// the `water-ledges` sheet (tools/ledge-tile-generator/sunken.py).
+// the `water-ledges` sheet (.claude/tools/art/world/terrain/ledges/outdoor/sunken.py).
 //
 // A pond is still `Material.WATER` — every water rule (occupancy, fords, skins, floating flora) sees it
 // as any other — and only its look changes: every one of its cells gets the FULL water tile (never a
@@ -25,7 +25,7 @@ import { createRng } from './rng.mjs';
 import { gidFor, GRASS_CENTER_GID, isMaterialGid, Material, Tile } from './tiles.mjs';
 
 const SHEET = JSON.parse(readFileSync(join(GAME_ROOT, 'src', 'assets', 'sprites', 'tiles', 'objects', 'static', 'water-ledges.json'), 'utf-8'));
-const KEYS = JSON.parse(readFileSync(join(GAME_ROOT, 'tools', 'ledge-tile-generator', 'water-ledges.keys.json'), 'utf-8'));
+const KEYS = JSON.parse(readFileSync(join(GAME_ROOT, '.claude', 'tools', 'art', 'world', 'terrain', 'ledges', 'outdoor', 'water-ledges.keys.json'), 'utf-8'));
 export const SUNKEN_TILESET = SHEET.name;
 const KEY_R = (KEYS.keyWindow - 1) / 2;
 const CLIFF_UP = KEYS.cliffWindow.up;

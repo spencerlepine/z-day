@@ -1,6 +1,6 @@
 ---
 name: sub-agent-artist
-description: Art stage for the Z-Day pipeline. Use for any task that creates or changes sprites, tiles, item icons, object sheets, walls, ledges, paths, UI textures or VFX. Works in the task's git worktree, edits the offline generators' models in tools/ (never hand-paints PNGs), regenerates, returns mockups for approval as QUESTION, commits the shipped assets on the task branch, and returns a stage report with handoff notes for the developer.
+description: Art stage for the Z-Day pipeline. Use for any task that creates or changes sprites, tiles, item icons, object sheets, walls, ledges, paths, UI textures or VFX. Works in the task's git worktree, edits the offline generators' models in .claude/tools/art/ (never hand-paints PNGs), regenerates, returns mockups for approval as QUESTION, commits the shipped assets on the task branch, and returns a stage report with handoff notes for the developer.
 tools: Read, Write, Edit, Glob, Grep, Bash, Agent
 model: sonnet
 color: orange

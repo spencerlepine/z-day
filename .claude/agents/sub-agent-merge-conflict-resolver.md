@@ -41,7 +41,7 @@ If the worktree or branch is missing, return `BLOCKED: worktree` straight away. 
   orchestrator wrote. Keep it one commit and keep that message: finish with `rebase --continue`
   (`GIT_EDITOR=true`) and fix follow-ups with `git commit --amend --no-edit`.
 - Python generators run with the main checkout's venv by absolute path
-  (`<projectDir>/tools/character-sprite-generator/.venv/bin/python <worktree>/tools/...`), because
+  (`<projectDir>/.claude/tools/art/characters/body-sheets/.venv/bin/python <worktree>/.claude/tools/...`), because
   venvs are git-ignored and don't exist in the worktree.
 
 ## Procedure

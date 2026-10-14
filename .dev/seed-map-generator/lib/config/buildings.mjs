@@ -68,7 +68,7 @@ export const buildings = {
     'buildings-city-grocery': { materials: { concrete: 2, brick: 1 }, damage: 'heavy' },
     'buildings-city-blocks': { materials: { brick: 2, concrete: 1 }, damage: 'heavy' },
   },
-  // Sheet buildings: whole building sprites from tools/outdoor-building-generator, placed where an
+  // Sheet buildings: whole building sprites from .claude/tools/art/world/structures/buildings, placed where an
   // area type's `structures.art` rolls the sheet (`placeSheetBuilding`). Per sheet, weights of the
   // variant's model, facing, height and condition (`<model>-<facing>-h<height>-<condition>` in the sheet
   // JSON). Only a south facing has a door; the turned ones are facades.

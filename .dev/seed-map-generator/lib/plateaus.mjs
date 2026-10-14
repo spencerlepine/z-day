@@ -1,11 +1,11 @@
 // Plateaus: raised ground up to three levels high, and holes up to two deep, drawn with the `ledges`
-// sheet (tools/ledge-tile-generator).
+// sheet (.claude/tools/art/world/terrain/ledges/outdoor).
 //
 // The world stays flat; the height is art plus colliders. A placement is a LEVEL MAP — every cell's
 // level, 0 for the ground round it, positive for raised ground, negative for a hole, whose floor is
 // planned as dirt. Each level sits inside the one below it on all eight sides, so the levels make
 // terraces, or, where a level runs on to the row the one below hangs its face from, a stacked cliff
-// (`growLevels`, mirroring tools/ledge-tile-generator/outline.py `random_level_map`). Every cell
+// (`growLevels`, mirroring .claude/tools/art/world/terrain/ledges/outdoor/outline.py `random_level_map`). Every cell
 // within one of a raised or sunk cell (and the rows below, where faces hang) is drawn with the piece
 // whose `levelKeys` hold that cell's key — its 5×5 window, each cell's level counted from the window's
 // lowest — read from the ledge generator's keys file, which also has the old single-level `keys`.
@@ -32,7 +32,7 @@ import { planStructureGround } from './ground-plan.mjs';
 
 /** The sheet, as the ledge generator wrote it (names and gids), and its keys (kept out of the bundled sheet). */
 const SHEET = JSON.parse(readFileSync(join(GAME_ROOT, 'src', 'assets', 'sprites', 'tiles', 'objects', 'static', 'ledges.json'), 'utf-8'));
-const KEYS = oldLayout(JSON.parse(readFileSync(join(GAME_ROOT, 'tools', 'ledge-tile-generator', 'ledges.keys.json'), 'utf-8')));
+const KEYS = oldLayout(JSON.parse(readFileSync(join(GAME_ROOT, '.claude', 'tools', 'art', 'world', 'terrain', 'ledges', 'outdoor', 'ledges.keys.json'), 'utf-8')));
 /** The keys file's current layout (materials[m] = {sheet, edgeGid, cliffGid}, shared `pieces` / `cliffPieces` with an `index`) as the per-material tile lists read below. */
 function oldLayout(K) {
   if (Object.values(K.materials).every(Array.isArray)) return K;

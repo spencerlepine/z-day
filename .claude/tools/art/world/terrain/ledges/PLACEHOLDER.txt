@@ -1,4 +1,0 @@
-STATUS: EXISTS as 2 forks - tools/ledge-tile-generator + tools/interior-ledge-generator (merge into one tool, indoor/outdoor mode)
-Covers: cliffs-ledges, water, voids, holes (dirt floors), indoor half-height ledges, pits, pools, indoor stairs
-Spec: content/art/world/shared/{cliffs-ledges,water,voids,holes}
-Output: 16x16 object sheets + *.keys.json for the map generator

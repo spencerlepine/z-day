@@ -481,7 +481,7 @@ export function enemySpriteFolders(): string[] {
 const ENEMY_RUN_FRAME_DURATION = 0.1;
 
 /**
- * The basic zombies built by `tools/character-sprite-generator` (`models/<folder>.model`): eight
+ * The basic zombies built by `.claude/tools/art/characters/body-sheets` (`models/<folder>.model`): eight
  * directions, 12 fps run sheets, and their own death sheet in the folder. Feet sit on row 18 of
  * the 24×24 cell (`camera.anchor: auto`), so the hitbox and the corpse register there, not on the
  * bottom row the hand-drawn sheets use.
@@ -565,7 +565,7 @@ const ZOMBIE_POCKET_LOOT: LootTableEntry[] = [
 ];
 
 /**
- * The bears from `tools/character-sprite-generator` (`models/grizzly-bear.model`, `spirit-bear.model`):
+ * The bears from `.claude/tools/art/characters/body-sheets` (`models/grizzly-bear.model`, `spirit-bear.model`):
  * 32×32 cells, eight directions, 12 fps run sheet, own death sheet. Feet sit on row 20 of the cell.
  * Three strikes — a bite and two claw swipes — rotate through their own cooldowns, so a bear
  * never repeats one attack back to back.

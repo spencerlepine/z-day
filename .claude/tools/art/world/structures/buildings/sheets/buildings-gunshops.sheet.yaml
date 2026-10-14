@@ -6,11 +6,11 @@ name: buildings-gunshops
 firstgid: 410001
 max_tiles: 10000
 columns: 48
-png: content/art-v2/world/outdoor/structures/buildings/buildings-gunshops.png
-json: content/art-v2/world/outdoor/structures/buildings/buildings-gunshops.json
+png: content/art/world/outdoor/structures/buildings/buildings-gunshops.png
+json: content/art/world/outdoor/structures/buildings/buildings-gunshops.json
 game_image: /art/world/outdoor/structures/buildings/buildings-gunshops.png
-doors_png: content/art-v2/world/outdoor/structures/building-doors/buildings-gunshops-doors.png
-doors_json: content/art-v2/world/outdoor/structures/building-doors/buildings-gunshops-doors.json
+doors_png: content/art/world/outdoor/structures/building-doors/buildings-gunshops-doors.png
+doors_json: content/art/world/outdoor/structures/building-doors/buildings-gunshops-doors.json
 doors_game_image: /art/world/outdoor/structures/building-doors/buildings-gunshops-doors.png
 minimap_color: "#5c4a40"
 description: >-

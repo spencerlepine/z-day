@@ -7,7 +7,7 @@ sheet per interior material. Forked from .claude/tools/art/world/terrain/ledges/
     cd .claude/tools/art/world/terrain/ledges/indoor
     python3 generate-interior-ledges.py                 # sheets + mockups to output/ only, for looking at
     python3 generate-interior-ledges.py concrete        # just these materials (mockups too)
-    python3 generate-interior-ledges.py --ship          # sheets into content/art-v2/world/shared/cliffs-ledges, the lock, the keys file
+    python3 generate-interior-ledges.py --ship          # sheets into content/art/world/shared/cliffs-ledges, the lock, the keys file
     LEDGE_MAPS=80 python3 generate-interior-ledges.py   # quick iteration (default 1500 per family)
     python3 generate-interior-ledges.py --preview-only concrete   # quick look: the room scene in one material
                                                         # (default: the first) at 2x in output/preview-only/,
@@ -41,8 +41,8 @@ HERE = Path(__file__).resolve().parent
 # The repo root from git, not a fixed number of `..`, so the tool can live at any depth.
 ROOT = Path(subprocess.run(["git", "rev-parse", "--show-toplevel"], cwd=HERE,
                            capture_output=True, text=True, check=True).stdout.strip())
-# The game's ledge sheets (shipped with --ship), in their art-v2 folder.
-LEDGES = ROOT / 'content' / 'art-v2' / 'world' / 'shared' / 'cliffs-ledges'
+# The game's ledge sheets (shipped with --ship), in their content/art folder.
+LEDGES = ROOT / 'content' / 'art' / 'world' / 'shared' / 'cliffs-ledges'
 OUTPUT = HERE / 'output'
 LOCK = HERE / 'pieces.lock.json'
 KEYS_FILE = 'indoor-ledges.keys.json'

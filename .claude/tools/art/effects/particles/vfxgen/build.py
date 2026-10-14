@@ -17,7 +17,7 @@ from .render import render_frame, to_rgba
 GAME_ROOT = subprocess.run(["git", "rev-parse", "--show-toplevel"], cwd=REPO,
                            capture_output=True, text=True, check=True).stdout.strip()
 # Ground tiles the previews draw effects on (read only; a flat colour stands in if missing), found
-# through the ground registry (content/art-v2/world/tilesets.json).
+# through the ground registry (content/art/world/tilesets.json).
 sys.path.insert(0, os.path.join(GAME_ROOT, ".claude", "tools", "art"))
 from served_paths import ground_sheet  # noqa: E402
 GROUNDS = (("grass", (62, 92, 76)), ("concrete-floor", (112, 110, 102)), ("dirt", (64, 52, 42)))

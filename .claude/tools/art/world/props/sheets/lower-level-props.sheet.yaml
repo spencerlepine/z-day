@@ -2,8 +2,8 @@ name: lower-level-props
 firstgid: 909001
 max_tiles: 1000
 columns: 16
-png: content/art-v2/world/indoor/props/lower-level-props.png
-json: content/art-v2/world/indoor/props/lower-level-props.json
+png: content/art/world/indoor/props/lower-level-props.png
+json: content/art/world/indoor/props/lower-level-props.json
 game_image: /art/world/indoor/props/lower-level-props.png
 minimap_color: "#4e4c48"
 description: >-

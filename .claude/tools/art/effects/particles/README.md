@@ -16,14 +16,14 @@ models/<effect>.model  ──►  python -m vfxgen build  ──►  output/<eff
 
 ## Quick look (`--preview-only`)
 
-Iterate with this, not a full build: it renders only what one or two small previews need and writes them to `output/preview-only/` (git-ignored). It never writes `content/art-v2`, sheets, JSON, keys, locks or registries. Run the full command once the preview looks right.
+Iterate with this, not a full build: it renders only what one or two small previews need and writes them to `output/preview-only/` (git-ignored). It never writes `content/art`, sheets, JSON, keys, locks or registries. Run the full command once the preview looks right.
 
 ```bash
 python3 -m vfxgen build --preview-only models/<effect>.model
 ```
 
 Nothing here is wired into the game yet: the sheets stay under `output/` (anything under
-`content/art-v2/` that nothing references fails the build). Moving them to `content/art-v2/world/shared/vfx/`
+`content/art/` that nothing references fails the build). Moving them to `content/art/world/shared/vfx/`
 is part of the later wiring task.
 
 ---
@@ -356,7 +356,7 @@ Rows are variants, columns frames. The JSON:
 `steam_3` → `steam`, `rocket-smoke_0_3` → `rocket-smoke_0`. `meta.anchor` is the anchor pixel
 (the ground point or the centre). Like `animations`, `fps` and `loop`, it is an extra a loader
 may ignore. The previews draw on the game's own ground tiles, read from
-the ground registry `content/art-v2/world/tilesets.json` (read only; a flat colour stands in if they're missing).
+the ground registry `content/art/world/tilesets.json` (read only; a flat colour stands in if they're missing).
 
 ---
 

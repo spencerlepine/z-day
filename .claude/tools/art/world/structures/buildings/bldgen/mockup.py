@@ -8,9 +8,9 @@ from PIL import Image, ImageDraw
 from .model import GAME_ROOT, TILE, ROOT
 
 sys.path.insert(0, str(GAME_ROOT / ".claude" / "tools" / "art"))
-from served_paths import ground_sheet  # noqa: E402  (ground sheets by name, via the registry)
+from served_paths import ART_ROOT, ground_sheet  # noqa: E402  (ground sheets by name, via the registry)
 
-PLAYER = GAME_ROOT / "content" / "art-v2" / "world" / "characters" / "player"
+PLAYER = ART_ROOT / "world" / "characters" / "player"
 BG = (24, 22, 20, 255)
 TEXT = (200, 196, 180, 255)
 

@@ -5,7 +5,7 @@ SUNKEN WATER: water whose surface lies below the ground round it, behind a visib
 
     cd .claude/tools/art/world/terrain/ledges/outdoor
     python3 sunken.py            # to output/ only, for looking at (water-*)
-    python3 sunken.py --ship     # into content/art-v2/world/shared/cliffs-ledges + water-pieces.lock.json + water-ledges.keys.json
+    python3 sunken.py --ship     # into content/art/world/shared/cliffs-ledges + water-pieces.lock.json + water-ledges.keys.json
     LEDGE_WATER_MAPS=60 python3 sunken.py      # quick iteration (default 1500 per kind)
     python3 sunken.py --preview-only [shore]   # quick look: the scene on one shore (default: the first) at 1x in
                                          # output/preview-only/, LEDGE_WATER_MAPS default 40; no sheet, keys or lock
@@ -51,9 +51,9 @@ ROOT = Path(subprocess.run(["git", "rev-parse", "--show-toplevel"], cwd=HERE,
                            capture_output=True, text=True, check=True).stdout.strip())
 OUTPUT = HERE / 'output'
 sys.path.insert(0, str(ROOT / '.claude' / 'tools' / 'art'))
-from served_paths import ground_frames, ground_sheet  # noqa: E402  (ground sheets via the registry)
-# The game's water-ledge sheet (shipped with --ship), in its art-v2 folder.
-LEDGES = ROOT / 'content' / 'art-v2' / 'world' / 'shared' / 'cliffs-ledges'
+from served_paths import ART_ROOT, ground_frames, ground_sheet  # noqa: E402  (ground sheets via the registry)
+# The game's water-ledge sheet (shipped with --ship), in its content/art folder.
+LEDGES = ART_ROOT / 'world' / 'shared' / 'cliffs-ledges'
 T = 16
 
 SHEET_NAME = 'water-ledges'

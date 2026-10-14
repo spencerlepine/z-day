@@ -6,13 +6,13 @@ cd .claude/tools/art/world/terrain/ground/ && python3 generate-ground-tiles.py
 
 ## Quick look (`--preview-only`)
 
-Iterate with this, not a full build: it renders only what one or two small previews need and writes them to `output/preview-only/` (git-ignored). It never writes `content/art-v2`, sheets, JSON, keys, locks or registries. Run the full command once the preview looks right.
+Iterate with this, not a full build: it renders only what one or two small previews need and writes them to `output/preview-only/` (git-ignored). It never writes `content/art`, sheets, JSON, keys, locks or registries. Run the full command once the preview looks right.
 
 ```bash
 python3 generate-ground-tiles.py --preview-only grass
 ```
 
-Writes one sheet per terrain to the file its `content/art-v2/world/tilesets.json` entry names (`world/outdoor/biome/terrain/<name>.png`, `world/indoor/interior-floors/<name>.png`, ...):
+Writes one sheet per terrain to the file its `content/art/world/tilesets.json` entry names (`world/outdoor/biome/terrain/<name>.png`, `world/indoor/interior-floors/<name>.png`, ...):
 
 - **Rows 0-2** — the 15-tile edge sheet, recolored from `template-grayscale-16x16.png`. Every tile,
   the centre included, is one flat color.

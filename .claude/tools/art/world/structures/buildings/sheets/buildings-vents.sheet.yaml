@@ -5,11 +5,11 @@ name: buildings-vents
 firstgid: 490001
 max_tiles: 10000
 columns: 48
-png: content/art-v2/world/outdoor/structures/buildings/buildings-vents.png
-json: content/art-v2/world/outdoor/structures/buildings/buildings-vents.json
+png: content/art/world/outdoor/structures/buildings/buildings-vents.png
+json: content/art/world/outdoor/structures/buildings/buildings-vents.json
 game_image: /art/world/outdoor/structures/buildings/buildings-vents.png
-doors_png: content/art-v2/world/outdoor/structures/building-doors/buildings-vents-doors.png
-doors_json: content/art-v2/world/outdoor/structures/building-doors/buildings-vents-doors.json
+doors_png: content/art/world/outdoor/structures/building-doors/buildings-vents-doors.png
+doors_json: content/art/world/outdoor/structures/building-doors/buildings-vents-doors.json
 doors_game_image: /art/world/outdoor/structures/building-doors/buildings-vents-doors.png
 minimap_color: "#5e5c56"
 description: >-

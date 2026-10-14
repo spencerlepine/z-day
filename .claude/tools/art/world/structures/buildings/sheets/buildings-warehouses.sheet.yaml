@@ -5,11 +5,11 @@ name: buildings-warehouses
 firstgid: 260001
 max_tiles: 10000
 columns: 48
-png: content/art-v2/world/outdoor/structures/buildings/buildings-warehouses.png
-json: content/art-v2/world/outdoor/structures/buildings/buildings-warehouses.json
+png: content/art/world/outdoor/structures/buildings/buildings-warehouses.png
+json: content/art/world/outdoor/structures/buildings/buildings-warehouses.json
 game_image: /art/world/outdoor/structures/buildings/buildings-warehouses.png
-doors_png: content/art-v2/world/outdoor/structures/building-doors/buildings-warehouses-doors.png
-doors_json: content/art-v2/world/outdoor/structures/building-doors/buildings-warehouses-doors.json
+doors_png: content/art/world/outdoor/structures/building-doors/buildings-warehouses-doors.png
+doors_json: content/art/world/outdoor/structures/building-doors/buildings-warehouses-doors.json
 doors_game_image: /art/world/outdoor/structures/building-doors/buildings-warehouses-doors.png
 minimap_color: "#5f6466"
 description: >-

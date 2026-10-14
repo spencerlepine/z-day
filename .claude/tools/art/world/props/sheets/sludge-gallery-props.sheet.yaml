@@ -2,8 +2,8 @@ name: sludge-gallery-props
 firstgid: 957001
 max_tiles: 1000
 columns: 16
-png: content/art-v2/world/indoor/props/sludge-gallery-props.png
-json: content/art-v2/world/indoor/props/sludge-gallery-props.json
+png: content/art/world/indoor/props/sludge-gallery-props.png
+json: content/art/world/indoor/props/sludge-gallery-props.json
 game_image: /art/world/indoor/props/sludge-gallery-props.png
 minimap_color: "#3d413b"
 description: >-

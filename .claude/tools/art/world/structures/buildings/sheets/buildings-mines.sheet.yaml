@@ -5,11 +5,11 @@ name: buildings-mines
 firstgid: 3210001
 max_tiles: 10000
 columns: 48
-png: content/art-v2/world/outdoor/structures/buildings/buildings-mines.png
-json: content/art-v2/world/outdoor/structures/buildings/buildings-mines.json
+png: content/art/world/outdoor/structures/buildings/buildings-mines.png
+json: content/art/world/outdoor/structures/buildings/buildings-mines.json
 game_image: /art/world/outdoor/structures/buildings/buildings-mines.png
-doors_png: content/art-v2/world/outdoor/structures/building-doors/buildings-mines-doors.png
-doors_json: content/art-v2/world/outdoor/structures/building-doors/buildings-mines-doors.json
+doors_png: content/art/world/outdoor/structures/building-doors/buildings-mines-doors.png
+doors_json: content/art/world/outdoor/structures/building-doors/buildings-mines-doors.json
 doors_game_image: /art/world/outdoor/structures/building-doors/buildings-mines-doors.png
 minimap_color: "#584a3c"
 description: >-

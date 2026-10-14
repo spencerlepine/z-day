@@ -1,5 +1,5 @@
 /**
- * VfxEffect — the weapon VFX sheets under `content/art-v2/world/shared/vfx/`, by name.
+ * VfxEffect — the weapon VFX sheets under `content/art/world/shared/vfx/`, by name.
  *
  * A leaf (imports nothing) so item metadata can name the effect a weapon draws — its spray
  * particle, its trail, its blast, its burn on the ground — and the systems that draw them can

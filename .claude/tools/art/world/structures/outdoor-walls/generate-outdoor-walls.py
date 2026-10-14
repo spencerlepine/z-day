@@ -4,7 +4,7 @@ overgrown variants. See README.md.
 
     python3 generate-outdoor-walls.py                 # every material, to output/ only
     python3 generate-outdoor-walls.py brick hedge     # just these (mockups too)
-    python3 generate-outdoor-walls.py --ship          # also into content/art-v2/world/outdoor/structures/walls-fence
+    python3 generate-outdoor-walls.py --ship          # also into content/art/world/outdoor/structures/walls-fence
     python3 generate-outdoor-walls.py --preview-only brick   # quick look: one small grass patch of that
                                                       # material (default: the first), 3x, in output/preview-only/
 """
@@ -26,10 +26,10 @@ from template import CAP, FILL, HERE, OUTLINE, T, Cell, load_classes, load_piece
 # The repo root from git, not a fixed number of `..`, so the tool can live at any depth.
 ROOT = Path(subprocess.run(['git', 'rev-parse', '--show-toplevel'], cwd=HERE,
                            capture_output=True, text=True, check=True).stdout.strip())
-# The game's outdoor wall sheets (shipped with --ship), in their art-v2 folder.
-WALLS = ROOT / 'content' / 'art-v2' / 'world' / 'outdoor' / 'structures' / 'walls-fence'
 sys.path.insert(0, str(ROOT / '.claude' / 'tools' / 'art'))
-from served_paths import ground_sheet  # noqa: E402  (ground sheets by name, via the registry)
+from served_paths import ART_ROOT, ground_sheet  # noqa: E402  (ground sheets by name, via the registry)
+# The game's outdoor wall sheets (shipped with --ship), in their content/art folder.
+WALLS = ART_ROOT / 'world' / 'outdoor' / 'structures' / 'walls-fence'
 OUTPUT = HERE / 'output'
 MOCKUPS = OUTPUT / 'mockups'
 

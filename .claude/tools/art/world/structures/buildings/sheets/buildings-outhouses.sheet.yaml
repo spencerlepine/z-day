@@ -4,11 +4,11 @@ name: buildings-outhouses
 firstgid: 180001
 max_tiles: 10000
 columns: 48
-png: content/art-v2/world/outdoor/structures/buildings/buildings-outhouses.png
-json: content/art-v2/world/outdoor/structures/buildings/buildings-outhouses.json
+png: content/art/world/outdoor/structures/buildings/buildings-outhouses.png
+json: content/art/world/outdoor/structures/buildings/buildings-outhouses.json
 game_image: /art/world/outdoor/structures/buildings/buildings-outhouses.png
-doors_png: content/art-v2/world/outdoor/structures/building-doors/buildings-outhouses-doors.png
-doors_json: content/art-v2/world/outdoor/structures/building-doors/buildings-outhouses-doors.json
+doors_png: content/art/world/outdoor/structures/building-doors/buildings-outhouses-doors.png
+doors_json: content/art/world/outdoor/structures/building-doors/buildings-outhouses-doors.json
 doors_game_image: /art/world/outdoor/structures/building-doors/buildings-outhouses-doors.png
 minimap_color: "#5c5244"
 description: >-

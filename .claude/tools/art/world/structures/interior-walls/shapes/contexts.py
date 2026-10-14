@@ -17,8 +17,8 @@ from pathlib import Path
 from shapes.scene import base_of
 from template import ROOT
 
-# The game's interior wall sheets (shipped with --ship), in their art-v2 folder.
-WALLS = ROOT / 'content' / 'art-v2' / 'world' / 'indoor' / 'interior-walls'
+# The game's interior wall sheets (shipped with --ship), in their content/art folder.
+WALLS = ROOT / 'content' / 'art' / 'world' / 'indoor' / 'interior-walls'
 MAPS = ROOT / 'src' / 'assets' / 'maps'
 NEIGHBOURS = [(-1, -1), (0, -1), (1, -1), (-1, 0), (1, 0), (-1, 1), (0, 1), (1, 1)]
 

@@ -4,11 +4,11 @@ name: buildings-shanties
 firstgid: 200001
 max_tiles: 10000
 columns: 48
-png: content/art-v2/world/outdoor/structures/buildings/buildings-shanties.png
-json: content/art-v2/world/outdoor/structures/buildings/buildings-shanties.json
+png: content/art/world/outdoor/structures/buildings/buildings-shanties.png
+json: content/art/world/outdoor/structures/buildings/buildings-shanties.json
 game_image: /art/world/outdoor/structures/buildings/buildings-shanties.png
-doors_png: content/art-v2/world/outdoor/structures/building-doors/buildings-shanties-doors.png
-doors_json: content/art-v2/world/outdoor/structures/building-doors/buildings-shanties-doors.json
+doors_png: content/art/world/outdoor/structures/building-doors/buildings-shanties-doors.png
+doors_json: content/art/world/outdoor/structures/building-doors/buildings-shanties-doors.json
 doors_game_image: /art/world/outdoor/structures/building-doors/buildings-shanties-doors.png
 minimap_color: "#5a4e40"
 description: >-

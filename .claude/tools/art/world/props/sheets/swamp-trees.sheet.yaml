@@ -2,8 +2,8 @@ name: swamp-trees
 firstgid: 6801
 max_tiles: 300
 columns: 16
-png: content/art-v2/world/outdoor/biome/props/swamp-trees.png
-json: content/art-v2/world/outdoor/biome/props/swamp-trees.json
+png: content/art/world/outdoor/biome/props/swamp-trees.png
+json: content/art/world/outdoor/biome/props/swamp-trees.json
 game_image: /art/world/outdoor/biome/props/swamp-trees.png
 # Trees: bullets punch through (TilesetSystem `bulletCanPenetrate`).
 bullet_can_penetrate: true

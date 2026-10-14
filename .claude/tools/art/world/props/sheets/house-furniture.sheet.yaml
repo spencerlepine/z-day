@@ -2,8 +2,8 @@ name: house-furniture
 firstgid: 15601
 max_tiles: 400
 columns: 16
-png: content/art-v2/world/indoor/props/house-furniture.png
-json: content/art-v2/world/indoor/props/house-furniture.json
+png: content/art/world/indoor/props/house-furniture.png
+json: content/art/world/indoor/props/house-furniture.json
 game_image: /art/world/indoor/props/house-furniture.png
 minimap_color: "#4a3a2e"
 description: >-

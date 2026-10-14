@@ -2,8 +2,8 @@ name: haunted-crypt-props
 firstgid: 995001
 max_tiles: 1000
 columns: 16
-png: content/art-v2/world/indoor/props/haunted-crypt-props.png
-json: content/art-v2/world/indoor/props/haunted-crypt-props.json
+png: content/art/world/indoor/props/haunted-crypt-props.png
+json: content/art/world/indoor/props/haunted-crypt-props.json
 game_image: /art/world/indoor/props/haunted-crypt-props.png
 minimap_color: "#2a2724"
 description: >-

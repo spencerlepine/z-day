@@ -1,7 +1,7 @@
 # mounted-weapons
 
 Mounted guns, sentries and the tank and humvee hulls their turrets sit on: rotation sheets (one still
-pose per facing, plus `fire` and `manned` sheets) shipped to `content/art-v2/world/shared/mounted-weapons/<id>/`.
+pose per facing, plus `fire` and `manned` sheets) shipped to `content/art/world/shared/mounted-weapons/<id>/`.
 
 This tool owns the models (`models/`), the sheet and preview scripts (`scripts/`) and their
 `output/`. It renders through the character engine in
@@ -25,7 +25,7 @@ folder's `output/<name>/`, not the engine's.
 
 ## Quick look (`--preview-only`)
 
-Iterate with this, not a full build: it renders only what one or two small previews need and writes them to `output/preview-only/` (git-ignored). It never writes `content/art-v2`, sheets, JSON, keys, locks or registries. Run the full command once the preview looks right.
+Iterate with this, not a full build: it renders only what one or two small previews need and writes them to `output/preview-only/` (git-ignored). It never writes `content/art`, sheets, JSON, keys, locks or registries. Run the full command once the preview looks right.
 
 ```bash
 $PY -m spritegen preview models/<name>.model --preview-only

@@ -86,7 +86,7 @@ All run a fresh `?mode=llm` game against the dev server (last positional arg ove
 | `lighting-shots.mjs` | off · noon · dusk · night · rain · off-again, plus `LightingSystem.update` cost | `--map ID --tile X,Y --suffix NAME --swiftshader` |
 | `map-shots.mjs` | Shots at tiles on one map, optional walking steps, `--dense` auto-picks busy windows, `--perf` sprite counts | see the header of the file |
 | `stat-hud-shots.mjs` | The stat card with buffs and a debuff at 720p and 1080p, plus crops | `--swiftshader` |
-| `guide-slides.mjs` | The six How to Play slides, captured and composed into `content/art-v2/ui/screens/guide/` | `--only a,b --compose-only` |
+| `guide-slides.mjs` | The six How to Play slides, captured and composed into `content/art/ui/screens/guide/` | `--only a,b --compose-only` |
 
 ## No GPU / no display
 

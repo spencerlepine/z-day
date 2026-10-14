@@ -2,8 +2,8 @@ name: trailer-furniture
 firstgid: 92001
 max_tiles: 400
 columns: 16
-png: content/art-v2/world/indoor/props/trailer-furniture.png
-json: content/art-v2/world/indoor/props/trailer-furniture.json
+png: content/art/world/indoor/props/trailer-furniture.png
+json: content/art/world/indoor/props/trailer-furniture.json
 game_image: /art/world/indoor/props/trailer-furniture.png
 minimap_color: "#4a3e30"
 description: >-

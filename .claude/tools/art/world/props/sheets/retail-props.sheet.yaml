@@ -2,8 +2,8 @@ name: retail-props
 firstgid: 95001
 max_tiles: 400
 columns: 16
-png: content/art-v2/world/indoor/props/retail-props.png
-json: content/art-v2/world/indoor/props/retail-props.json
+png: content/art/world/indoor/props/retail-props.png
+json: content/art/world/indoor/props/retail-props.json
 game_image: /art/world/indoor/props/retail-props.png
 minimap_color: "#4a4a44"
 description: >-

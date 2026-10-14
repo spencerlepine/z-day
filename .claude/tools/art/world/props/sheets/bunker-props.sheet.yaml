@@ -2,8 +2,8 @@ name: bunker-props
 firstgid: 15401
 max_tiles: 200
 columns: 16
-png: content/art-v2/world/indoor/props/bunker-props.png
-json: content/art-v2/world/indoor/props/bunker-props.json
+png: content/art/world/indoor/props/bunker-props.png
+json: content/art/world/indoor/props/bunker-props.json
 game_image: /art/world/indoor/props/bunker-props.png
 minimap_color: "#4a4c3a"
 description: >-

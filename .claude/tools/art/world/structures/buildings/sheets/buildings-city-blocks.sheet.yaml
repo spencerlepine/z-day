@@ -5,11 +5,11 @@ name: buildings-city-blocks
 firstgid: 3510001
 max_tiles: 30000
 columns: 48
-png: content/art-v2/world/outdoor/structures/buildings/buildings-city-blocks.png
-json: content/art-v2/world/outdoor/structures/buildings/buildings-city-blocks.json
+png: content/art/world/outdoor/structures/buildings/buildings-city-blocks.png
+json: content/art/world/outdoor/structures/buildings/buildings-city-blocks.json
 game_image: /art/world/outdoor/structures/buildings/buildings-city-blocks.png
-doors_png: content/art-v2/world/outdoor/structures/building-doors/buildings-city-blocks-doors.png
-doors_json: content/art-v2/world/outdoor/structures/building-doors/buildings-city-blocks-doors.json
+doors_png: content/art/world/outdoor/structures/building-doors/buildings-city-blocks-doors.png
+doors_json: content/art/world/outdoor/structures/building-doors/buildings-city-blocks-doors.json
 doors_game_image: /art/world/outdoor/structures/building-doors/buildings-city-blocks-doors.png
 minimap_color: "#5b4a42"
 description: >-

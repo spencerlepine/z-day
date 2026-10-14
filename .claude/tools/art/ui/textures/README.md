@@ -6,13 +6,13 @@ node .claude/tools/art/ui/textures/generate.mjs
 
 ## Quick look (`--preview-only`)
 
-Iterate with this, not a full build: it renders only what one or two small previews need and writes them to `output/preview-only/` (git-ignored). It never writes `content/art-v2`, sheets, JSON, keys, locks or registries. Run the full command once the preview looks right.
+Iterate with this, not a full build: it renders only what one or two small previews need and writes them to `output/preview-only/` (git-ignored). It never writes `content/art`, sheets, JSON, keys, locks or registries. Run the full command once the preview looks right.
 
 ```bash
 node generate.mjs --preview-only rivet
 ```
 
-Writes the "Bunker" menu chrome textures under `content/art-v2/ui/`:
+Writes the "Bunker" menu chrome textures under `content/art/ui/`:
 
 | File | Use |
 |---|---|

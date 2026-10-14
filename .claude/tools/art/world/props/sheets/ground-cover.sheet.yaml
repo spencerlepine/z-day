@@ -2,8 +2,8 @@ name: ground-cover
 firstgid: 6501
 max_tiles: 300
 columns: 16
-png: content/art-v2/world/outdoor/biome/decor/ground-cover.png
-json: content/art-v2/world/outdoor/biome/decor/ground-cover.json
+png: content/art/world/outdoor/biome/decor/ground-cover.png
+json: content/art/world/outdoor/biome/decor/ground-cover.json
 game_image: /art/world/outdoor/biome/decor/ground-cover.png
 minimap_color: "#3a4130"
 description: >-

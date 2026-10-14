@@ -2,17 +2,17 @@
 
 Draws the door interactable frames onto the wall art they sit in, so a door matches its walls. Writes
 `doors` and `doors-boarded` atlases (PNG + JSON) to `output/`, and with `--ship` into
-`content/art-v2/world/indoor/interior-doors/` (`doors`) and `content/art-v2/world/outdoor/structures/building-doors/` (`doors-boarded`), auto-discovered by `SpriteAtlas.ts`.
+`content/art/world/indoor/interior-doors/` (`doors`) and `content/art/world/outdoor/structures/building-doors/` (`doors-boarded`), auto-discovered by `SpriteAtlas.ts`.
 
 ```bash
 cd .claude/tools/art/world/structures/doors
 python3 generate-doors.py          # sheets + output/preview-6x.png
-python3 generate-doors.py --ship   # also into content/art-v2
+python3 generate-doors.py --ship   # also into content/art
 ```
 
 ## Quick look (`--preview-only`)
 
-Iterate with this, not a full build: it renders only what one or two small previews need and writes them to `output/preview-only/` (git-ignored). It never writes `content/art-v2`, sheets, JSON, keys, locks or registries. Run the full command once the preview looks right.
+Iterate with this, not a full build: it renders only what one or two small previews need and writes them to `output/preview-only/` (git-ignored). It never writes `content/art`, sheets, JSON, keys, locks or registries. Run the full command once the preview looks right.
 
 ```bash
 python3 generate-doors.py --preview-only indoor-drywall

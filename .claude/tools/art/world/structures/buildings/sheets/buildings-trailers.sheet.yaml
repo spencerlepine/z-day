@@ -4,11 +4,11 @@ name: buildings-trailers
 firstgid: 240001
 max_tiles: 10000
 columns: 48
-png: content/art-v2/world/outdoor/structures/buildings/buildings-trailers.png
-json: content/art-v2/world/outdoor/structures/buildings/buildings-trailers.json
+png: content/art/world/outdoor/structures/buildings/buildings-trailers.png
+json: content/art/world/outdoor/structures/buildings/buildings-trailers.json
 game_image: /art/world/outdoor/structures/buildings/buildings-trailers.png
-doors_png: content/art-v2/world/outdoor/structures/building-doors/buildings-trailers-doors.png
-doors_json: content/art-v2/world/outdoor/structures/building-doors/buildings-trailers-doors.json
+doors_png: content/art/world/outdoor/structures/building-doors/buildings-trailers-doors.png
+doors_json: content/art/world/outdoor/structures/building-doors/buildings-trailers-doors.json
 doors_game_image: /art/world/outdoor/structures/building-doors/buildings-trailers-doors.png
 minimap_color: "#7a7870"
 description: >-

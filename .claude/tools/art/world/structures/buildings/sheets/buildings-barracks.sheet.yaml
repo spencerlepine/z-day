@@ -5,11 +5,11 @@ name: buildings-barracks
 firstgid: 370001
 max_tiles: 10000
 columns: 48
-png: content/art-v2/world/outdoor/structures/buildings/buildings-barracks.png
-json: content/art-v2/world/outdoor/structures/buildings/buildings-barracks.json
+png: content/art/world/outdoor/structures/buildings/buildings-barracks.png
+json: content/art/world/outdoor/structures/buildings/buildings-barracks.json
 game_image: /art/world/outdoor/structures/buildings/buildings-barracks.png
-doors_png: content/art-v2/world/outdoor/structures/building-doors/buildings-barracks-doors.png
-doors_json: content/art-v2/world/outdoor/structures/building-doors/buildings-barracks-doors.json
+doors_png: content/art/world/outdoor/structures/building-doors/buildings-barracks-doors.png
+doors_json: content/art/world/outdoor/structures/building-doors/buildings-barracks-doors.json
 doors_game_image: /art/world/outdoor/structures/building-doors/buildings-barracks-doors.png
 minimap_color: "#6a6c62"
 description: >-

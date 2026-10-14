@@ -4,11 +4,11 @@ name: buildings-homes-layers
 firstgid: 530001
 max_tiles: 10000
 columns: 48
-png: content/art-v2/world/outdoor/structures/buildings/buildings-homes-layers.png
-json: content/art-v2/world/outdoor/structures/buildings/buildings-homes-layers.json
+png: content/art/world/outdoor/structures/buildings/buildings-homes-layers.png
+json: content/art/world/outdoor/structures/buildings/buildings-homes-layers.json
 game_image: /art/world/outdoor/structures/buildings/buildings-homes-layers.png
-doors_png: content/art-v2/world/outdoor/structures/building-doors/buildings-homes-layers-doors.png
-doors_json: content/art-v2/world/outdoor/structures/building-doors/buildings-homes-layers-doors.json
+doors_png: content/art/world/outdoor/structures/building-doors/buildings-homes-layers-doors.png
+doors_json: content/art/world/outdoor/structures/building-doors/buildings-homes-layers-doors.json
 doors_game_image: /art/world/outdoor/structures/building-doors/buildings-homes-layers-doors.png
 minimap_color: "#5c5850"
 description: >-

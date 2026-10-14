@@ -2,7 +2,7 @@
 
 Redraws the grayscale `walls` autotile (`template/`) in real materials — brick, concrete, stone,
 sandstone, hedge — each with weathered, damaged and overgrown variants, into
-`content/art-v2/world/outdoor/structures/walls-fence/outdoor-walls-<material>.png` + `outdoor-walls-<material>.json`
+`content/art/world/outdoor/structures/walls-fence/outdoor-walls-<material>.png` + `outdoor-walls-<material>.json`
 (sheet name `walls-<material>`). The map generator picks the template piece and then moves it to the
 same piece of a material's block (`skinWalls`, `CONFIG.wallMaterials` in `tools/v2-map-generator`).
 
@@ -10,12 +10,12 @@ same piece of a material's block (`skinWalls`, `CONFIG.wallMaterials` in `tools/
 cd .claude/tools/art/world/structures/outdoor-walls
 python3 generate-outdoor-walls.py                # every material, to output/ only, for looking at
 python3 generate-outdoor-walls.py brick hedge    # just these
-python3 generate-outdoor-walls.py --ship         # into content/art-v2/world/outdoor/structures/walls-fence too (then regenerate the maps)
+python3 generate-outdoor-walls.py --ship         # into content/art/world/outdoor/structures/walls-fence too (then regenerate the maps)
 ```
 
 ## Quick look (`--preview-only`)
 
-Iterate with this, not a full build: it renders only what one or two small previews need and writes them to `output/preview-only/` (git-ignored). It never writes `content/art-v2`, sheets, JSON, keys, locks or registries. Run the full command once the preview looks right.
+Iterate with this, not a full build: it renders only what one or two small previews need and writes them to `output/preview-only/` (git-ignored). It never writes `content/art`, sheets, JSON, keys, locks or registries. Run the full command once the preview looks right.
 
 ```bash
 python3 generate-outdoor-walls.py --preview-only brick

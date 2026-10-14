@@ -522,7 +522,7 @@ def main():
     sub.add_parser("overlays", parents=[common])
     sh = sub.add_parser("sheet", parents=[common])
     sh.add_argument("sheets", nargs="+")
-    sh.add_argument("--ship", action="store_true", help="also write into content/art-v2 (then wire it into map gen)")
+    sh.add_argument("--ship", action="store_true", help="also write into content/art (then wire it into map gen)")
     sh.add_argument("--preview-only", action="store_true",
                     help="quick look: the sheet's first two objects in output/preview-only/; no sheet written")
     mo = sub.add_parser("mockups", parents=[common])

@@ -1,4 +1,4 @@
 STATUS: NEW (gap)
 Covers: logo, title-screen background (gif), loading animation (loading-brain)
 Spec: content/art/ui/branding/TODO.txt
-Output: content/art-v2/ui/branding/, content/art-v2/ui/screens/loading/
+Output: content/art/ui/branding/, content/art/ui/screens/loading/

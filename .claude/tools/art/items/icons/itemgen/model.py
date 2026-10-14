@@ -35,7 +35,7 @@ class Item(Object):
         raw = self.raw
         self.name = str(self.name)      # `name: 1911` loads as an int
         self.category = raw.get("category") or os.path.basename(os.path.dirname(self.path))
-        # Where the art ships, under content/art-v2: an item's icon lives in items/<category>; a
+        # Where the art ships, under content/art: an item's icon lives in items/<category>; a
         # `projectiles` model is the in-flight sprite, which is world art, not an item icon.
         self.out_dir = "world/shared/projectiles" if self.category == "projectiles" else f"items/{self.category}"
         self.rnd = deep_merge(deep_merge(DEFAULTS["render"], ITEM_RENDER), raw.get("render") or {})

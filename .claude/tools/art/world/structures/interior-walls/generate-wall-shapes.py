@@ -4,7 +4,7 @@ Shaped interior wall sheets: the flat sheets re-drawn with bevelled, rounded, br
     python3 generate-wall-shapes.py                           # every material x shape in SHAPE_LISTS, to output/
     python3 generate-wall-shapes.py mine-rock                 # just this material
     python3 generate-wall-shapes.py --shapes rocky-low-poly   # just this shape
-    python3 generate-wall-shapes.py --ship                    # also into content/art-v2/world/indoor/interior-walls (sheets) and shape-tables/
+    python3 generate-wall-shapes.py --ship                    # also into content/art/world/indoor/interior-walls (sheets) and shape-tables/
     python3 generate-wall-shapes.py --preview-only mine-rock --shapes rocky-low-poly
                                                               # quick look: one room for the first matching pair,
                                                               # output/preview-only/; no sheets or shape-tables/

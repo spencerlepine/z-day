@@ -8,7 +8,7 @@ import {
 } from '../../content/servedPaths';
 
 /**
- * Flags asset files under `src/assets/` and `content/art-v2/` that no source file — or reachable asset
+ * Flags asset files under `src/assets/` and `content/art/` that no source file — or reachable asset
  * JSON — references, so the folder can't quietly accumulate leftovers.
  *
  * This test is written to need no maintenance. It does not hold a list of assets
@@ -35,8 +35,8 @@ import {
  *
  * Both `publicDir` forms resolve to the same tree: Vite serves `src/assets` as
  * the public root, so `/sfx/x.wav` and `/src/assets/sfx/x.wav` are one file.
- * Likewise the art in `content/art-v2` is served at `/art/`, so `/art/x.png`
- * and `/content/art-v2/x.png` are one file. Assets are keyed by their served
+ * Likewise the art in `content/art` is served at `/art/`, so `/art/x.png`
+ * and `/content/art/x.png` are one file. Assets are keyed by their served
  * path (`sfx/x.wav`, `art/y.png`), whichever tree holds them.
  */
 
@@ -74,8 +74,8 @@ const IGNORED = [
 	/(^|\/)\.DS_Store$/,
 	/\.debug\.png$/,
 	/(^|\/)_debugging-/,
-	// TODO-HUMAN: art-v2's per-folder placeholders are referenced through registries that don't exist yet
-	// (content/art-v2/world/TODO.txt); drop this once registry entries point at them.
+	// TODO-HUMAN: content/art's per-folder placeholders are referenced through registries that don't exist yet
+	// (content/art/world/TODO.txt); drop this once registry entries point at them.
 	/(^|\/)sprite-placeholder\.(png|json)$/,
 ];
 

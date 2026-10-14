@@ -2,8 +2,8 @@ name: diner-props
 firstgid: 99001
 max_tiles: 400
 columns: 16
-png: content/art-v2/world/indoor/props/diner-props.png
-json: content/art-v2/world/indoor/props/diner-props.json
+png: content/art/world/indoor/props/diner-props.png
+json: content/art/world/indoor/props/diner-props.json
 game_image: /art/world/indoor/props/diner-props.png
 minimap_color: "#5a3a36"
 description: >-

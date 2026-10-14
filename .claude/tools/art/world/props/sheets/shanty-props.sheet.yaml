@@ -2,8 +2,8 @@ name: shanty-props
 firstgid: 89001
 max_tiles: 200
 columns: 16
-png: content/art-v2/world/indoor/props/shanty-props.png
-json: content/art-v2/world/indoor/props/shanty-props.json
+png: content/art/world/indoor/props/shanty-props.png
+json: content/art/world/indoor/props/shanty-props.json
 game_image: /art/world/indoor/props/shanty-props.png
 minimap_color: "#4a3e32"
 description: >-

@@ -101,7 +101,7 @@ def hud_frames():
 
 
 def cmd_import(a):
-    """Write content/art-v2/ui/icons/status-effects/<buffs|debuffs>/<sheet>.png + .json: every icon in icons/<sheet>/, in a 16 px
+    """Write content/art/ui/icons/status-effects/<buffs|debuffs>/<sheet>.png + .json: every icon in icons/<sheet>/, in a 16 px
     strip. Only ever writes those two files, and refuses to drop a frame the old sheet had."""
     paths = [p for p in all_icons() if Icon(p).sheet == a.sheet]
     if not paths:
@@ -133,7 +133,7 @@ def cmd_import(a):
         sheet.paste(img, (i * SIZE, 0))
         frames[icon.name] = {"x": i * SIZE, "y": 0, "w": SIZE, "h": SIZE}
     sheet.save(png)
-    data = {"image": f"/art/{os.path.relpath(png, os.path.join(REPO, 'content', 'art-v2'))}", "size": {"w": sheet.width, "h": SIZE}, "frames": frames}
+    data = {"image": f"/art/{os.path.relpath(png, os.path.join(REPO, 'content', 'art'))}", "size": {"w": sheet.width, "h": SIZE}, "frames": frames}
     with open(js, "w") as fh:
         fh.write(json.dumps(data, indent=2) + "\n")
     print(f"imported {a.sheet}: {', '.join(names)}\n  {os.path.relpath(png, REPO)}\n  {os.path.relpath(js, REPO)}")
@@ -148,7 +148,7 @@ def main(argv=None):
     r.add_argument("--preview-only", action="store_true",
                    help="quick look: only the named icons (default: the first), one contact sheet in output/preview-only/")
     r.set_defaults(fn=cmd_render)
-    i = sub.add_parser("import", help="write ONE sheet's PNG + JSON into content/art-v2/ui/icons/status-effects/")
+    i = sub.add_parser("import", help="write ONE sheet's PNG + JSON into content/art/ui/icons/status-effects/")
     i.add_argument("sheet", help="a folder under icons/, e.g. debuff-icons")
     i.add_argument("--dry-run", action="store_true", help="check and print the target files only")
     i.set_defaults(fn=cmd_import)

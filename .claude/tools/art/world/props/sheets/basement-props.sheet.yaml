@@ -2,8 +2,8 @@ name: basement-props
 firstgid: 905001
 max_tiles: 1000
 columns: 16
-png: content/art-v2/world/indoor/props/basement-props.png
-json: content/art-v2/world/indoor/props/basement-props.json
+png: content/art/world/indoor/props/basement-props.png
+json: content/art/world/indoor/props/basement-props.json
 game_image: /art/world/indoor/props/basement-props.png
 minimap_color: "#4e4840"
 description: >-

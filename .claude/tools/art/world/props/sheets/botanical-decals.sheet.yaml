@@ -2,8 +2,8 @@ name: botanical-decals
 firstgid: 3406001
 max_tiles: 1000
 columns: 16
-png: content/art-v2/world/outdoor/biome/decor/botanical-decals.png
-json: content/art-v2/world/outdoor/biome/decor/botanical-decals.json
+png: content/art/world/outdoor/biome/decor/botanical-decals.png
+json: content/art/world/outdoor/biome/decor/botanical-decals.json
 game_image: /art/world/outdoor/biome/decor/botanical-decals.png
 minimap_color: "#4a4a3a"
 description: >-

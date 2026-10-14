@@ -21,33 +21,33 @@ Iterate with `--preview-only`: every built tool takes it (see each README's "Qui
 A tool builds every asset from source files you edit (models, palettes, sheet files), and the result can land in two places:
 
 1. **`<tool>/output/`**: the scratch copy. Previews, mockups, full test builds and iterations go here. It is git-ignored and the game never reads it.
-2. **`content/art-v2/`**: the game's copy. This is what the game loads and what you commit. The tool's ship step writes it.
+2. **`content/art/`**: the game's copy. This is what the game loads and what you commit. The tool's ship step writes it.
 
-So the loop is: edit the source, look at `output/` (`--preview-only` first, then a full build and its mockups), repeat, and only when the art is final run the ship step so the tool copies it into the game. Never paint or edit a PNG or JSON in `content/art-v2/` by hand. To change shipped art, change the source and ship again. Commit the source together with the shipped files.
+So the loop is: edit the source, look at `output/` (`--preview-only` first, then a full build and its mockups), repeat, and only when the art is final run the ship step so the tool copies it into the game. Never paint or edit a PNG or JSON in `content/art/` by hand. To change shipped art, change the source and ship again. Commit the source together with the shipped files.
 
-The game's build fails on any file in `content/art-v2/` that nothing in the game references, so ship only art the game uses.
+The game's build fails on any file in `content/art/` that nothing in the game references, so ship only art the game uses.
 
 The ship step differs per tool. Each tool's README has the details.
 
-| Tool | Full build, into `output/` only | Ship into `content/art-v2/` |
+| Tool | Full build, into `output/` only | Ship into `content/art/` |
 |---|---|---|
-| body-sheets | `python -m spritegen build models/<name>.model` | none: copy the finished `output/<name>/` sheets to `content/art-v2/world/characters/<hostile|passive>/<kind>/<id>/` (the player: `content/art-v2/world/characters/player/`) |
-| mounted-weapons | `spritegen build` + `scripts/*/make-sheets.py` | none: copy `output/<name>/game/*` to `content/art-v2/world/shared/mounted-weapons/<id>/`; `make-projectiles.py` writes `content/art-v2/world/shared/projectiles/` directly |
+| body-sheets | `python -m spritegen build models/<name>.model` | none: copy the finished `output/<name>/` sheets to `content/art/world/characters/<hostile|passive>/<kind>/<id>/` (the player: `content/art/world/characters/player/`) |
+| mounted-weapons | `spritegen build` + `scripts/*/make-sheets.py` | none: copy `output/<name>/game/*` to `content/art/world/shared/mounted-weapons/<id>/`; `make-projectiles.py` writes `content/art/world/shared/projectiles/` directly |
 | item-icons | `python -m itemgen render <item>` | `python -m itemgen import <item>` |
-| ground | `generate-ground-tiles.py --out <name>` (stages a new terrain) | a plain run writes every imported terrain into `content/art-v2` |
-| paths | `generate-path-tiles.py --out` (stages styles) | a plain run writes every imported style into `content/art-v2` |
+| ground | `generate-ground-tiles.py --out <name>` (stages a new terrain) | a plain run writes every imported terrain into `content/art` |
+| paths | `generate-path-tiles.py --out` (stages styles) | a plain run writes every imported style into `content/art` |
 | ledges | each script without flags | the same script with `--ship` (also writes its lock and keys files) |
 | outdoor-walls | `generate-outdoor-walls.py` | `--ship` |
-| interior-walls | `generate-interior-walls.py`, `generate-wall-shapes.py` | `--ship` (`smoothing/bake-nibble.py` writes `content/art-v2` directly) |
+| interior-walls | `generate-interior-walls.py`, `generate-wall-shapes.py` | `--ship` (`smoothing/bake-nibble.py` writes `content/art` directly) |
 | buildings | `python -m bldgen sheet sheets/<sheet>.sheet.yaml` | the same with `--ship` |
 | doors | `generate-doors.py` | `--ship` |
-| props | `python -m objgen render <model>` | `python -m objgen sheet sheets/<sheet>.sheet.yaml` (always writes `content/art-v2`) |
+| props | `python -m objgen render <model>` | `python -m objgen sheet sheets/<sheet>.sheet.yaml` (always writes `content/art`) |
 | decals | `generate-wall-decals.py` | `--ship` |
-| particles | `python -m vfxgen build models/<effect>.model` | none: copy `output/<effect>/` to `content/art-v2/world/shared/vfx/` (hit/impact effects: `vfx/combat/`; player-only: `world/characters/player/vfx/`) as `<effect>.{png,json}` once the game references it |
+| particles | `python -m vfxgen build models/<effect>.model` | none: copy `output/<effect>/` to `content/art/world/shared/vfx/` (hit/impact effects: `vfx/combat/`; player-only: `world/characters/player/vfx/`) as `<effect>.{png,json}` once the game references it |
 | ui-icons | `python -m icongen render <icons>` | `python -m icongen import <sheet>` |
-| ui-textures | none | a plain run writes `content/art-v2/ui/` (`chrome/`, `prompts/`, `hud/map/`) directly |
+| ui-textures | none | a plain run writes `content/art/ui/` (`chrome/`, `prompts/`, `hud/map/`) directly |
 
-A tool not in this table is not built yet. When you build one, give it the same contract: `output/` for iteration, `--preview-only`, and a ship step that writes `content/art-v2/`.
+A tool not in this table is not built yet. When you build one, give it the same contract: `output/` for iteration, `--preview-only`, and a ship step that writes `content/art/`.
 
 | Tool | Description | When to use | Path |
 |---|---|---|---|

@@ -2,8 +2,8 @@ name: decals
 firstgid: 46401
 max_tiles: 300
 columns: 16
-png: content/art-v2/world/outdoor/biome/decor/decals.png
-json: content/art-v2/world/outdoor/biome/decor/decals.json
+png: content/art/world/outdoor/biome/decor/decals.png
+json: content/art/world/outdoor/biome/decor/decals.json
 game_image: /art/world/outdoor/biome/decor/decals.png
 minimap_color: "#3a3430"
 description: >-

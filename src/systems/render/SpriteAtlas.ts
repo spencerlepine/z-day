@@ -77,32 +77,32 @@ const SHEET_MODULES = import.meta.glob<{ default: SheetDef }>(
 		// sits in has no effect on the frame names.
 		// Item icons by category, and in-flight projectile sprites. Each folder's sprite-placeholder is
 		// for registries that don't exist yet, so it stays out.
-		'/content/art-v2/items/*/*.json',
-		'!/content/art-v2/items/*/sprite-placeholder.json',
-		'/content/art-v2/world/shared/projectiles/*.json',
-		'!/content/art-v2/world/shared/projectiles/sprite-placeholder.json',
+		'/content/art/items/*/*.json',
+		'!/content/art/items/*/sprite-placeholder.json',
+		'/content/art/world/shared/projectiles/*.json',
+		'!/content/art/world/shared/projectiles/sprite-placeholder.json',
 		// The one placeholder the atlas does carry: its `PLACEHOLDER-SLUG` frame is the Journal's stand-in
 		// profile pic (InventoryOverlay). Every v2 placeholder is the same art.
-		'/content/art-v2/ui/icons/skills/sprite-placeholder.json',
+		'/content/art/ui/icons/skills/sprite-placeholder.json',
 		// Interactable atlases (doors, holes, containers, links, signs, generators, the chain-link gate)
 		// and the building template's door and sign (building-and-door, also an object sheet). The
 		// object sheets beside them have no `frames` and are filtered out below.
-		'/content/art-v2/world/indoor/hole-interiors/*.json',
-		'/content/art-v2/world/indoor/interior-doors/*.json',
-		'/content/art-v2/world/outdoor/structures/building-doors/*.json',
-		'/content/art-v2/world/outdoor/structures/buildings/building-and-door.json',
-		'/content/art-v2/world/outdoor/structures/props/*.json',
-		'/content/art-v2/world/outdoor/structures/walls-fence/*.json',
-		'/content/art-v2/world/shared/containers/*.json',
-		'/content/art-v2/world/shared/holes/*.json',
-		'!/content/art-v2/world/*/*/sprite-placeholder.json',
-		'!/content/art-v2/world/*/*/*/sprite-placeholder.json',
+		'/content/art/world/indoor/hole-interiors/*.json',
+		'/content/art/world/indoor/interior-doors/*.json',
+		'/content/art/world/outdoor/structures/building-doors/*.json',
+		'/content/art/world/outdoor/structures/buildings/building-and-door.json',
+		'/content/art/world/outdoor/structures/props/*.json',
+		'/content/art/world/outdoor/structures/walls-fence/*.json',
+		'/content/art/world/shared/containers/*.json',
+		'/content/art/world/shared/holes/*.json',
+		'!/content/art/world/*/*/sprite-placeholder.json',
+		'!/content/art/world/*/*/*/sprite-placeholder.json',
 		// HUD icon atlases and the status-effect icons.
-		'/content/art-v2/ui/hud/*/*.json',
-		'/content/art-v2/ui/screens/loading/*.json',
-		'/content/art-v2/ui/icons/status-effects/buffs/*.json',
-		'/content/art-v2/ui/icons/status-effects/debuffs/*.json',
-		'!/content/art-v2/ui/icons/status-effects/*/sprite-placeholder.json',
+		'/content/art/ui/hud/*/*.json',
+		'/content/art/ui/screens/loading/*.json',
+		'/content/art/ui/icons/status-effects/buffs/*.json',
+		'/content/art/ui/icons/status-effects/debuffs/*.json',
+		'!/content/art/ui/icons/status-effects/*/sprite-placeholder.json',
 	],
 	{ eager: true },
 );

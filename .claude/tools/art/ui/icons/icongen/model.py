@@ -15,9 +15,9 @@ TOOL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # The repo root from git, not a fixed number of `..`, so the tool can live at any depth.
 REPO = subprocess.run(["git", "rev-parse", "--show-toplevel"], cwd=TOOL,
                       capture_output=True, text=True, check=True).stdout.strip()
-# The status-effect icon atlases ship to content/art-v2/ui/icons/status-effects: debuff sheets in
+# The status-effect icon atlases ship to content/art/ui/icons/status-effects: debuff sheets in
 # debuffs/, the rest in buffs/ (each folder's sprite-placeholder is not an icon atlas).
-STATUS_ICONS = os.path.join(REPO, "content", "art-v2", "ui", "icons", "status-effects")
+STATUS_ICONS = os.path.join(REPO, "content", "art", "ui", "icons", "status-effects")
 
 
 def sheet_dir(sheet):

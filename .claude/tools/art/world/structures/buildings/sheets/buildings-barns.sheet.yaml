@@ -4,11 +4,11 @@ name: buildings-barns
 firstgid: 160001
 max_tiles: 10000
 columns: 48
-png: content/art-v2/world/outdoor/structures/buildings/buildings-barns.png
-json: content/art-v2/world/outdoor/structures/buildings/buildings-barns.json
+png: content/art/world/outdoor/structures/buildings/buildings-barns.png
+json: content/art/world/outdoor/structures/buildings/buildings-barns.json
 game_image: /art/world/outdoor/structures/buildings/buildings-barns.png
-doors_png: content/art-v2/world/outdoor/structures/building-doors/buildings-barns-doors.png
-doors_json: content/art-v2/world/outdoor/structures/building-doors/buildings-barns-doors.json
+doors_png: content/art/world/outdoor/structures/building-doors/buildings-barns-doors.png
+doors_json: content/art/world/outdoor/structures/building-doors/buildings-barns-doors.json
 doors_game_image: /art/world/outdoor/structures/building-doors/buildings-barns-doors.png
 minimap_color: "#6a3a32"
 description: >-

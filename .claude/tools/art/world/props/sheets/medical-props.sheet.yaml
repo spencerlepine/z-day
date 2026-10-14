@@ -2,8 +2,8 @@ name: medical-props
 firstgid: 729001
 max_tiles: 1000
 columns: 16
-png: content/art-v2/world/indoor/props/medical-props.png
-json: content/art-v2/world/indoor/props/medical-props.json
+png: content/art/world/indoor/props/medical-props.png
+json: content/art/world/indoor/props/medical-props.json
 game_image: /art/world/indoor/props/medical-props.png
 minimap_color: "#5a5e58"
 description: >-

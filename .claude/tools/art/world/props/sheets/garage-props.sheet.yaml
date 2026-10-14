@@ -2,8 +2,8 @@ name: garage-props
 firstgid: 98001
 max_tiles: 400
 columns: 16
-png: content/art-v2/world/indoor/props/garage-props.png
-json: content/art-v2/world/indoor/props/garage-props.json
+png: content/art/world/indoor/props/garage-props.png
+json: content/art/world/indoor/props/garage-props.json
 game_image: /art/world/indoor/props/garage-props.png
 minimap_color: "#4a4840"
 description: >-

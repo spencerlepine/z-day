@@ -2,8 +2,8 @@ name: train-cars
 firstgid: 3000001
 max_tiles: 3000
 columns: 30
-png: content/art-v2/world/outdoor/structures/props/train-cars.png
-json: content/art-v2/world/outdoor/structures/props/train-cars.json
+png: content/art/world/outdoor/structures/props/train-cars.png
+json: content/art/world/outdoor/structures/props/train-cars.json
 game_image: /art/world/outdoor/structures/props/train-cars.png
 minimap_color: "#3b3a3a"
 description: >-

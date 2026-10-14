@@ -3,8 +3,8 @@ name: dock-props
 firstgid: 91001
 max_tiles: 400
 columns: 16
-png: content/art-v2/world/outdoor/structures/props/dock-props.png
-json: content/art-v2/world/outdoor/structures/props/dock-props.json
+png: content/art/world/outdoor/structures/props/dock-props.png
+json: content/art/world/outdoor/structures/props/dock-props.json
 game_image: /art/world/outdoor/structures/props/dock-props.png
 minimap_color: "#4a4238"
 description: >-

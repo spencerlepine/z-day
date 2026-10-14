@@ -221,7 +221,7 @@ Rules for temporary edits:
   stay inside it: no `source`, `cd … &&` chains, loops, shell functions or heredoc scripts. Write
   scripts with the Write tool and run them with `node`.
 - Stay inside `<wt>` and `/tmp/<slug>/`. Never touch the main checkout or another worktree, and
-  never write under `src/assets/` or `content/art-v2/` (an unreferenced file fails the build).
+  never write under `src/assets/` or `content/art/` (an unreferenced file fails the build).
 - Never edit `src/__tests__/`, `src/contract/`, or anything under `.claude/`.
 - Don't add or change tools in `tools/browser-play-tester/` itself. If the tool or the API is
   missing something you needed, say so in the report as a suggestion.

@@ -4,7 +4,7 @@ Interior wall sheets: the grayscale `indoor-rooms` template re-skinned in every 
     python3 generate-interior-walls.py                            # every material, to output/ only
     python3 generate-interior-walls.py drywall concrete           # just these (mockups too)
     python3 generate-interior-walls.py --shadows-enabled false    # no baked shadows
-    python3 generate-interior-walls.py --ship                     # material sheets into content/art-v2/world/indoor/interior-walls
+    python3 generate-interior-walls.py --ship                     # material sheets into content/art/world/indoor/interior-walls
     python3 generate-interior-walls.py --ship-base drywall        # overwrite the canonical
                                                                   # 16x16-indoor-rooms.* with this material
     python3 generate-interior-walls.py --preview-only drywall     # quick look: one room plan in that material
@@ -27,8 +27,8 @@ sys.path.insert(0, str(ROOT / '.claude' / 'tools' / 'art' / 'world' / 'decals'))
 from matte import composite, decals, load_cells  # noqa: E402
 from slots import DECOR_END, DECOR_EXT, DECOR_OVERFLOW, EXT_OFFSET, decor_pieces  # noqa: E402
 
-# The game's interior wall sheets (shipped with --ship), in their art-v2 folder.
-WALLS = ROOT / 'content' / 'art-v2' / 'world' / 'indoor' / 'interior-walls'
+# The game's interior wall sheets (shipped with --ship), in their content/art folder.
+WALLS = ROOT / 'content' / 'art' / 'world' / 'indoor' / 'interior-walls'
 OUTPUT = HERE / 'output'
 MOCKUPS = OUTPUT / 'mockups'
 

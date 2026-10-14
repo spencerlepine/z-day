@@ -4,7 +4,7 @@ Wall decals: every interior DECOR kind as a transparent, material-independent ov
     python3 generate-wall-decals.py                          # sheet + mockups + regression, to output/ only
     python3 generate-wall-decals.py --sat 0.7 --val 0.85     # palette grade (default in matte.py)
     python3 generate-wall-decals.py --materials drywall log  # mockup / regression materials
-    python3 generate-wall-decals.py --ship                   # sheet into content/art-v2/world/indoor/interior-wall-decals
+    python3 generate-wall-decals.py --ship                   # sheet into content/art/world/indoor/interior-wall-decals
     python3 generate-wall-decals.py --preview-only poster --materials log   # quick look: up to 8 decals whose name
                                                              # contains `poster` (default: the first 8) on one room
                                                              # (default material: the first), output/preview-only/
@@ -34,8 +34,8 @@ from paint import paint  # noqa: E402
 from slots import decor_pieces  # noqa: E402
 from template import T, load_classes, load_pieces  # noqa: E402
 
-# The game's wall-decal sheet (shipped with --ship), in its art-v2 folder.
-DECALS = ROOT / 'content' / 'art-v2' / 'world' / 'indoor' / 'interior-wall-decals'
+# The game's wall-decal sheet (shipped with --ship), in its content/art folder.
+DECALS = ROOT / 'content' / 'art' / 'world' / 'indoor' / 'interior-wall-decals'
 OUTPUT = HERE / 'output'
 MOCKUPS = OUTPUT / 'mockups'
 

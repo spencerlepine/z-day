@@ -5,11 +5,11 @@ name: buildings-blast-bunkers
 firstgid: 300001
 max_tiles: 10000
 columns: 48
-png: content/art-v2/world/outdoor/structures/buildings/buildings-blast-bunkers.png
-json: content/art-v2/world/outdoor/structures/buildings/buildings-blast-bunkers.json
+png: content/art/world/outdoor/structures/buildings/buildings-blast-bunkers.png
+json: content/art/world/outdoor/structures/buildings/buildings-blast-bunkers.json
 game_image: /art/world/outdoor/structures/buildings/buildings-blast-bunkers.png
-doors_png: content/art-v2/world/outdoor/structures/building-doors/buildings-blast-bunkers-doors.png
-doors_json: content/art-v2/world/outdoor/structures/building-doors/buildings-blast-bunkers-doors.json
+doors_png: content/art/world/outdoor/structures/building-doors/buildings-blast-bunkers-doors.png
+doors_json: content/art/world/outdoor/structures/building-doors/buildings-blast-bunkers-doors.json
 doors_game_image: /art/world/outdoor/structures/building-doors/buildings-blast-bunkers-doors.png
 minimap_color: "#5a5852"
 description: >-

@@ -1,4 +1,4 @@
-import groundTilesets from '../../../content/art-v2/world/tilesets.json' with { type: 'json' };
+import groundTilesets from '../../../content/art/world/tilesets.json' with { type: 'json' };
 // Layer names — must match MapLayerName in src/systems/world/MapSystem.ts.
 const LAYER_NAMES = [
   'ground-base',

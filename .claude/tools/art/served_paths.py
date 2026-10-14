@@ -1,8 +1,8 @@
 """Where the game's art lives on disk, for the art generators. Mirrors content/servedPaths.ts.
 
-The game serves its art at a URL prefix (content/art-v2 at /art/).
+The game serves its art at a URL prefix (content/art at /art/).
 A sheet's `image` is such a URL, so a tool turns it back into a file through `served_file`, and never
-builds a ground sheet's path itself: content/art-v2/world/tilesets.json is the ground registry, and its
+builds a ground sheet's path itself: content/art/world/tilesets.json is the ground registry, and its
 entry for a terrain names the one file that terrain's sheet lives in, whatever v2 folder that is
 (world/outdoor/biome/terrain, world/indoor/interior-floors, world/shared/water, ...).
 
@@ -19,9 +19,9 @@ REPO = Path(subprocess.run(["git", "rev-parse", "--show-toplevel"], cwd=Path(__f
                            capture_output=True, text=True, check=True).stdout.strip())
 PUBLIC_DIR = "src/assets"
 # URL prefix -> repo folder, as SPRITE_MOUNTS in content/servedPaths.ts.
-SPRITE_MOUNTS = (("/art/", "content/art-v2"),)
-ART_V2 = REPO / "content" / "art-v2"
-TILESETS = ART_V2 / "world" / "tilesets.json"
+SPRITE_MOUNTS = (("/art/", "content/art"),)
+ART_ROOT = REPO / "content" / "art"
+TILESETS = ART_ROOT / "world" / "tilesets.json"
 
 
 def served_file(url: str) -> Path:
@@ -62,9 +62,9 @@ def ground_frames(name: str) -> Path:
     raise KeyError(f"{name}: no animated entry in {TILESETS.relative_to(REPO)}")
 
 
-# Where tile object sheets live, as OBJECT_SHEET_DIRS in content/servedPaths.ts: anywhere under art-v2's
+# Where tile object sheets live, as OBJECT_SHEET_DIRS in content/servedPaths.ts: anywhere under content/art's
 # world/. A tool finds a sheet by name in these, never by a fixed folder.
-OBJECT_SHEET_DIRS = (ART_V2 / "world",)
+OBJECT_SHEET_DIRS = (ART_ROOT / "world",)
 _sheet_index: dict[str, Path] | None = None
 
 

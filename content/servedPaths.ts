@@ -1,19 +1,19 @@
 /**
  * The game serves its asset trees from its URL root: `src/assets` (Vite's `publicDir`) plus the sprite
- * art mounted by the plugin in `vite.config.ts`: `content/art-v2`, served at `/art/`.
- * So `/sfx/x.ogg` is `src/assets/sfx/x.ogg` and `/art/ui/z.png` is `content/art-v2/ui/z.png`.
+ * art mounted by the plugin in `vite.config.ts`: `content/art`, served at `/art/`.
+ * So `/sfx/x.ogg` is `src/assets/sfx/x.ogg` and `/art/ui/z.png` is `content/art/ui/z.png`.
  *
  * Anything that turns a served URL back into a file (the Vite plugin, the asset tests, the map
  * tools) goes through here, so the mapping lives in one place. No Node imports: the map preview
  * runs this in the browser.
  */
 export const PUBLIC_DIR = 'src/assets';
-export const ART_DIR = 'content/art-v2';
+export const ART_DIR = 'content/art';
 export const ART_URL = '/art/';
 /** The ground tileset registry: every terrain sheet's gids, layout and `image` (its file, wherever it lives). */
 export const GROUND_TILESETS = `${ART_DIR}/world/tilesets.json`;
 /**
- * Where tile object sheets (`objects` + `firstgid`) live: anywhere under art-v2's `world/` (searched
+ * Where tile object sheets (`objects` + `firstgid`) live: anywhere under content/art's `world/` (searched
  * recursively). Tools find a sheet by its name (`ledges` -> `ledges.json`) in these, never by a fixed
  * folder, so a sheet can move between them.
  */
@@ -31,7 +31,7 @@ export function servedFile(url: string): string {
 /**
  * The URL a sheet's `image` is served at. A sheet names its image either relative to itself
  * (`"image": "rock.png"`) or as the full URL (`"/art/..."`). `sheetPath` is the sheet's repo path as an
- * `import.meta.glob` key (`/content/art-v2/world/x/rock.json`).
+ * `import.meta.glob` key (`/content/art/world/x/rock.json`).
  */
 export function sheetImageUrl(sheetPath: string, image: string): string {
 	if (image.startsWith('/')) return image;

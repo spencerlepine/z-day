@@ -8,7 +8,7 @@ Ledge + stair autotile generator: the one-level height illusion on the overworld
         # cached apart from a full run's); no sheet, keys or lock written
 
 Writes the `ledges` object sheet (`ledges.png` + `ledges.json`) — to `output/` for looking at,
-or with --ship to `content/art-v2/world/shared/cliffs-ledges/` — and, into `output/`, a test patch built
+or with --ship to `content/art/world/shared/cliffs-ledges/` — and, into `output/`, a test patch built
 from the sheet exactly as the map generator places it (`patch-1x.png`, `patch-3x.png`) and a labelled
 sheet preview with colliders (`sheet-4x.png`). README.md has the why.
 
@@ -49,11 +49,11 @@ HERE = Path(__file__).resolve().parent
 # The repo root from git, not a fixed number of `..`, so the tool can live at any depth.
 ROOT = Path(subprocess.run(["git", "rev-parse", "--show-toplevel"], cwd=HERE,
                            capture_output=True, text=True, check=True).stdout.strip())
-# The game's ledge sheets (shipped with --ship), in their art-v2 folder.
-LEDGES = ROOT / 'content' / 'art-v2' / 'world' / 'shared' / 'cliffs-ledges'
 OUTPUT = HERE / 'output'
 sys.path.insert(0, str(ROOT / '.claude' / 'tools' / 'art'))
-from served_paths import ground_sheet  # noqa: E402  (ground sheets by name, via the registry)
+from served_paths import ART_ROOT, ground_sheet  # noqa: E402  (ground sheets by name, via the registry)
+# The game's ledge sheets (shipped with --ship), in their content/art folder.
+LEDGES = ART_ROOT / 'world' / 'shared' / 'cliffs-ledges'
 GRASS_SHEET = ground_sheet('grass')
 
 T = 16

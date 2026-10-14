@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'fs';
 import { join } from 'path';
+import { GROUND_TILESETS } from '../../content/servedPaths';
 import { Container, Texture } from 'pixi.js';
 import { TileCullingSystem } from '../systems/world/TileCullingSystem';
 import type {
@@ -116,7 +117,7 @@ describe('tile animations', () => {
 describe('water animation data', () => {
 	const registry = JSON.parse(
 		readFileSync(
-			join(__dirname, '../../content/art-v2/world/tilesets.json'),
+			join(__dirname, '..', '..', GROUND_TILESETS),
 			'utf-8',
 		),
 	);

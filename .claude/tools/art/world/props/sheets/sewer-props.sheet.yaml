@@ -2,8 +2,8 @@ name: sewer-props
 firstgid: 989001
 max_tiles: 1000
 columns: 16
-png: content/art-v2/world/indoor/props/sewer-props.png
-json: content/art-v2/world/indoor/props/sewer-props.json
+png: content/art/world/indoor/props/sewer-props.png
+json: content/art/world/indoor/props/sewer-props.json
 game_image: /art/world/indoor/props/sewer-props.png
 minimap_color: "#3a3f38"
 description: >-

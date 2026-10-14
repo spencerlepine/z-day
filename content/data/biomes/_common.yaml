@@ -8,11 +8,11 @@
 #   dirt: share of the biome's land left bare dirt (never on liquids)
 #   stairs: dirt | stone | log; style of the stairs between ledge levels
 #   riverSource: true = rivers start at this biome's cells and run out across the others (lakes, ocean)
-#   ground: recipe, applied in order, a later rule paints over an earlier one; material -> ground tilesheet id (content/art-v2/world/tilesets.json)
+#   ground: recipe, applied in order, a later rule paints over an earlier one; material -> ground tilesheet id (content/art/world/tilesets.json)
 #     base: fills the whole biome
 #     patches: { scale, coverage }  noise blobs ~scale tiles across covering that share of the biome
 #     border: { within, scale }  tiles closer than `within` to the biome's edge; within: [min, max] wanders between the two over ~scale tiles
-#   sheets: every tilesheet the biome draws, as served paths: ground sheets (the `image` of their content/art-v2/world/tilesets.json entry, e.g. /art/world/outdoor/biome/terrain/<material>.png) and
+#   sheets: every tilesheet the biome draws, as served paths: ground sheets (the `image` of their content/art/world/tilesets.json entry, e.g. /art/world/outdoor/biome/terrain/<material>.png) and
 #     object sheets (/art/world/<kind folder>/<id>.json, e.g. /art/world/outdoor/biome/props/oak-trees.json); object names in forest and props resolve inside the object sheets
 #   forest: null = no woods; else cover (share of the biome that is woods, 0..1), on (ground materials trees stand on, default soil: grass, dead-grass, forest-floor, dirt), then either
 #     growth: living | dead + species (each species' sheet is <species>-trees, its objects <species>-tree-*, <species>-stump-*), or

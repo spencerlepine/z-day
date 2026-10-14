@@ -6,7 +6,7 @@ dithers into black at its foot and the hole is solid black, so it looks as if yo
 
     cd .claude/tools/art/world/terrain/ledges/outdoor
     python3 void.py            # to output/ only, for looking at (void-*)
-    python3 void.py --ship     # into content/art-v2/world/shared/voids + void-pieces.lock.json + void-ledges.keys.json
+    python3 void.py --ship     # into content/art/world/shared/voids + void-pieces.lock.json + void-ledges.keys.json
     LEDGE_VOID_MAPS=60 python3 void.py      # quick iteration (default 1500 per kind)
     python3 void.py --preview-only [shore]   # quick look: the scene on one shore (default: the first) at 1x in
                                          # output/preview-only/, LEDGE_VOID_MAPS default 40; no sheet, keys or lock
@@ -45,8 +45,8 @@ HERE = Path(__file__).resolve().parent
 ROOT = Path(subprocess.run(["git", "rev-parse", "--show-toplevel"], cwd=HERE,
                            capture_output=True, text=True, check=True).stdout.strip())
 OUTPUT = HERE / 'output'
-# The game's void-ledge sheets (shipped with --ship), in their art-v2 folder.
-VOIDS = sunken.ROOT / 'content' / 'art-v2' / 'world' / 'shared' / 'voids'
+# The game's void-ledge sheets (shipped with --ship), in their content/art folder.
+VOIDS = sunken.ROOT / 'content' / 'art' / 'world' / 'shared' / 'voids'
 
 SHEET_NAME = 'void-ledges'
 FIRSTGID = 47001     # after `yard-props` / `decals` (46101-46416); the sheet owns 47001-49048, before 50001

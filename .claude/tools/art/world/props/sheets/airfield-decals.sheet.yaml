@@ -2,8 +2,8 @@ name: airfield-decals
 firstgid: 3307001
 max_tiles: 1000
 columns: 16
-png: content/art-v2/world/outdoor/biome/decor/airfield-decals.png
-json: content/art-v2/world/outdoor/biome/decor/airfield-decals.json
+png: content/art/world/outdoor/biome/decor/airfield-decals.png
+json: content/art/world/outdoor/biome/decor/airfield-decals.json
 game_image: /art/world/outdoor/biome/decor/airfield-decals.png
 minimap_color: "#3e3c38"
 description: >-

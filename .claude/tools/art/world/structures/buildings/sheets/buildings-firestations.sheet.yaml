@@ -6,11 +6,11 @@ name: buildings-firestations
 firstgid: 450001
 max_tiles: 10000
 columns: 48
-png: content/art-v2/world/outdoor/structures/buildings/buildings-firestations.png
-json: content/art-v2/world/outdoor/structures/buildings/buildings-firestations.json
+png: content/art/world/outdoor/structures/buildings/buildings-firestations.png
+json: content/art/world/outdoor/structures/buildings/buildings-firestations.json
 game_image: /art/world/outdoor/structures/buildings/buildings-firestations.png
-doors_png: content/art-v2/world/outdoor/structures/building-doors/buildings-firestations-doors.png
-doors_json: content/art-v2/world/outdoor/structures/building-doors/buildings-firestations-doors.json
+doors_png: content/art/world/outdoor/structures/building-doors/buildings-firestations-doors.png
+doors_json: content/art/world/outdoor/structures/building-doors/buildings-firestations-doors.json
 doors_game_image: /art/world/outdoor/structures/building-doors/buildings-firestations-doors.png
 minimap_color: "#5e3a32"
 description: >-

@@ -15,9 +15,9 @@ from PIL import Image, ImageDraw
 from .model import REPO
 
 sys.path.insert(0, os.path.join(REPO, ".claude", "tools", "art"))
-from served_paths import ground_sheet  # noqa: E402  (ground sheets by name, via the registry)
+from served_paths import ART_ROOT, ground_sheet  # noqa: E402  (ground sheets by name, via the registry)
 
-ART = os.path.join(REPO, "content", "art-v2")
+ART = str(ART_ROOT)
 ITEMS = os.path.join(ART, "items")
 PROJECTILES = os.path.join(ART, "world", "shared", "projectiles")
 GROUNDS = ["grass", "forest-floor", "dirt", "concrete-floor", "wood-plank"]
@@ -35,7 +35,7 @@ def zoom(img, k):
 # ------------------------------------------------------------------ the game's current art
 
 def frame_index():
-    """Every frame name under content/art-v2/items and the projectiles -> (json path, png path, (x, y, w, h))."""
+    """Every frame name under content/art/items and the projectiles -> (json path, png path, (x, y, w, h))."""
     out = {}
     sheets = glob.glob(os.path.join(ITEMS, "*", "*.json")) + glob.glob(os.path.join(PROJECTILES, "*.json"))
     for js in sorted(js for js in sheets if os.path.basename(js) != "sprite-placeholder.json"):

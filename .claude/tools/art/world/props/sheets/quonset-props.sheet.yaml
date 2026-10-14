@@ -2,8 +2,8 @@ name: quonset-props
 firstgid: 705001
 max_tiles: 400
 columns: 16
-png: content/art-v2/world/indoor/props/quonset-props.png
-json: content/art-v2/world/indoor/props/quonset-props.json
+png: content/art/world/indoor/props/quonset-props.png
+json: content/art/world/indoor/props/quonset-props.json
 game_image: /art/world/indoor/props/quonset-props.png
 minimap_color: "#4a4c38"
 description: >-

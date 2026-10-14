@@ -480,7 +480,7 @@ const DEX_PORTRAIT_U = 56;
 
 /** The atlas frame marking a boss's Journal card — the minimap's boss marker. */
 const DEX_BOSS_ICON_FRAME = 'map-marker-skull';
-/** Stands in for a type's profile pic until it has one (art-v2's `ui/icons/skills/sprite-placeholder`). */
+/** Stands in for a type's profile pic until it has one (content/art's `ui/icons/skills/sprite-placeholder`). */
 const DEX_PORTRAIT_PLACEHOLDER_FRAME = 'PLACEHOLDER-SLUG';
 
 /*

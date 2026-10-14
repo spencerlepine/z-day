@@ -2,8 +2,8 @@ name: roadside-signs
 firstgid: 773001
 max_tiles: 1000
 columns: 16
-png: content/art-v2/world/outdoor/structures/props/roadside-signs.png
-json: content/art-v2/world/outdoor/structures/props/roadside-signs.json
+png: content/art/world/outdoor/structures/props/roadside-signs.png
+json: content/art/world/outdoor/structures/props/roadside-signs.json
 game_image: /art/world/outdoor/structures/props/roadside-signs.png
 minimap_color: "#4a4d4c"
 description: >-

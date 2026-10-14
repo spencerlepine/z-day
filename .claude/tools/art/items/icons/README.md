@@ -13,18 +13,18 @@ objgen's README, "Object file reference"). Added here:
 - **`tilt`** on the whole item, for the diagonal lay of long items;
 - **`palette: items`** (default) and `enforce_palette: true` (default);
 - **previews** of the item on the five test grounds with the game's runtime rim, and in slots;
-- **`import`**: writes one item's PNG + JSON into `content/art-v2/items/<category>/`.
+- **`import`**: writes one item's PNG + JSON into `content/art/items/<category>/`.
 
 ```
 models/<category>/<item>.item.yaml ──► python3 -m itemgen render <item>   ──► output/<item>/<item>.png + preview.png
                                        python3 -m itemgen render --all
                                        python3 -m itemgen contact [items] ──► output/contact.png (old vs new)
-                                       python3 -m itemgen import <item>   ──► content/art-v2/items/<category>/<item>.png + .json
+                                       python3 -m itemgen import <item>   ──► content/art/items/<category>/<item>.png + .json
 ```
 
 ## Quick look (`--preview-only`)
 
-Iterate with this, not a full build: it renders only what one or two small previews need and writes them to `output/preview-only/` (git-ignored). It never writes `content/art-v2`, sheets, JSON, keys, locks or registries. Run the full command once the preview looks right.
+Iterate with this, not a full build: it renders only what one or two small previews need and writes them to `output/preview-only/` (git-ignored). It never writes `content/art`, sheets, JSON, keys, locks or registries. Run the full command once the preview looks right.
 
 ```bash
 python3 -m itemgen render --preview-only <item>
@@ -101,7 +101,7 @@ the map keys (`cells`, `foot`, `box`, `collider`, `views`), plus:
 |---|---|
 | `name` | the item's **sprite frame name** (`ItemRegistry` `sprite`), lowercase-kebab; same as the file name |
 | `description` | free text |
-| `category` | asset folder under `content/art-v2/items/` (default: the model's folder name); `projectiles` ships to `content/art-v2/world/shared/projectiles/` instead |
+| `category` | asset folder under `content/art/items/` (default: the model's folder name); `projectiles` ships to `content/art/world/shared/projectiles/` instead |
 | `palette` | default `items` |
 | `enforce_palette` | default `true` |
 | `tilt` | `[pitch, roll]` degrees: tips the whole item about the origin (pitch > 0 lifts +x; roll > 0 leans the top away from the camera, < 0 toward it; e.g. `[0, -40]` shows a disc face-up). Keep tilted parts above `z = 0` (model them around `z ≈ 0.75`), or add `lift: 1`: objgen slices off anything below the ground plane, which a tilt swings the low end (a stock, a handle) under, so `lift` (metres) raises the tilted item clear of it. Long guns use it. |
@@ -146,7 +146,7 @@ Tips that carry over from the pilots (`models/`):
 ## Import (one item at a time)
 
 `python3 -m itemgen import <item>` re-renders the item and, only if there are zero warnings,
-writes `content/art-v2/items/<category>/<item>.png` and its single-frame `.json` (frame name =
+writes `content/art/items/<category>/<item>.png` and its single-frame `.json` (frame name =
 file name), which `SpriteAtlas` discovers automatically. `--dry-run` prints the two paths only.
 
 - It never deletes, and only writes those two files.

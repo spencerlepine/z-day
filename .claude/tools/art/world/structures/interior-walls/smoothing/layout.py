@@ -18,8 +18,8 @@ HERE = Path(__file__).resolve().parent
 # The repo root from git, not a fixed number of `..`, so the tool can live at any depth.
 ROOT = Path(subprocess.run(["git", "rev-parse", "--show-toplevel"], cwd=HERE,
                            capture_output=True, text=True, check=True).stdout.strip())
-# The game's interior wall sheets (shipped with --ship), in their art-v2 folder.
-WALLS = ROOT / 'content' / 'art-v2' / 'world' / 'indoor' / 'interior-walls'
+# The game's interior wall sheets (shipped with --ship), in their content/art folder.
+WALLS = ROOT / 'content' / 'art' / 'world' / 'indoor' / 'interior-walls'
 MAPS = ROOT / 'src' / 'assets' / 'maps'
 
 MASS = ('void_fill', 'mass_', 'face_end')   # the mass-wall family the nibble reshapes

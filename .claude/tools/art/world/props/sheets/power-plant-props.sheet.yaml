@@ -2,8 +2,8 @@ name: power-plant-props
 firstgid: 937001
 max_tiles: 1000
 columns: 16
-png: content/art-v2/world/indoor/props/power-plant-props.png
-json: content/art-v2/world/indoor/props/power-plant-props.json
+png: content/art/world/indoor/props/power-plant-props.png
+json: content/art/world/indoor/props/power-plant-props.json
 game_image: /art/world/indoor/props/power-plant-props.png
 minimap_color: "#3c4a42"
 description: >-

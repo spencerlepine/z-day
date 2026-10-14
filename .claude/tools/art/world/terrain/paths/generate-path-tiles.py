@@ -42,8 +42,8 @@ Usage:
                                                         first), 4x, into output/preview-only/; writes nothing else
 
 A style with no tilesets.json entry is NOT IMPORTED: a normal run skips it, so no unreferenced PNG
-lands in content/art-v2 (assetUsage.test.ts would fail). `--out` builds into STAGING_DIR instead and
-never touches content/art-v2 or tilesets.json. Importing = give the style a tilesets.json entry
+lands in content/art (assetUsage.test.ts would fail). `--out` builds into STAGING_DIR instead and
+never touches content/art or tilesets.json. Importing = give the style a tilesets.json entry
 (an EXTENDED sheet needs more than 20 gids — see the README), rerun.
 """
 
@@ -1254,7 +1254,7 @@ def write_registry(name: str, rows) -> None:
 
 
 def preview_only(names: list[str], redraw: bool) -> None:
-    """--preview-only: each named sheet at 4x into output/preview-only/; variants/ and content/art-v2 untouched."""
+    """--preview-only: each named sheet at 4x into output/preview-only/; variants/ and content/art untouched."""
     out = STAGING_DIR / "preview-only"
     out.mkdir(parents=True, exist_ok=True)
     for name in names:

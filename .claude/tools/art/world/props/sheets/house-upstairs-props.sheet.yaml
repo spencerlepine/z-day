@@ -2,8 +2,8 @@ name: house-upstairs-props
 firstgid: 901001
 max_tiles: 1000
 columns: 16
-png: content/art-v2/world/indoor/props/house-upstairs-props.png
-json: content/art-v2/world/indoor/props/house-upstairs-props.json
+png: content/art/world/indoor/props/house-upstairs-props.png
+json: content/art/world/indoor/props/house-upstairs-props.json
 game_image: /art/world/indoor/props/house-upstairs-props.png
 minimap_color: "#3e4650"
 description: >-

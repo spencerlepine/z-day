@@ -2,8 +2,8 @@ name: warehouse-props
 firstgid: 717001
 max_tiles: 1000
 columns: 16
-png: content/art-v2/world/indoor/props/warehouse-props.png
-json: content/art-v2/world/indoor/props/warehouse-props.json
+png: content/art/world/indoor/props/warehouse-props.png
+json: content/art/world/indoor/props/warehouse-props.json
 game_image: /art/world/indoor/props/warehouse-props.png
 minimap_color: "#4a3a2c"
 description: >-

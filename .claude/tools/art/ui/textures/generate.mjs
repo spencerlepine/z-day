@@ -1,10 +1,10 @@
-// Generates the "Bunker" UI chrome textures into content/art-v2/ui/ (chrome/, prompts/, hud/map/). Dependency-free: seeded
+// Generates the "Bunker" UI chrome textures into content/art/ui/ (chrome/, prompts/, hud/map/). Dependency-free: seeded
 // noise + ASCII pixel grids, written through a minimal PNG encoder. Output is deterministic, so a
 // rerun only changes the PNGs whose recipe changed. See README.md.
 // Usage (repo root): node .claude/tools/art/ui/textures/generate.mjs
 // Quick look:        node .claude/tools/art/ui/textures/generate.mjs --preview-only [name-part ...]
 //   only the textures whose file name contains a name-part (default: the first one), 8x, into this
-//   tool's output/preview-only/; content/art-v2 is not touched.
+//   tool's output/preview-only/; content/art is not touched.
 import { execFileSync } from 'child_process';
 import fs from 'fs';
 import path from 'path';
@@ -21,7 +21,7 @@ const PREVIEW = ARGS.includes('--preview-only');
 const ONLY = ARGS.filter((a) => !a.startsWith('--'));
 const OUT = PREVIEW
   ? path.join(path.dirname(fileURLToPath(import.meta.url)), 'output/preview-only')
-  : path.join(ROOT, 'content/art-v2/ui');
+  : path.join(ROOT, 'content/art/ui');
 fs.mkdirSync(OUT, { recursive: true });
 
 /*
@@ -95,7 +95,7 @@ function write(name, w, h, px) {
     console.log('preview:', path.join(OUT, path.basename(name)));
     return;
   }
-  // `name` is the path under content/art-v2/ui (`chrome/rivet.png`), so its folder may not exist yet.
+  // `name` is the path under content/art/ui (`chrome/rivet.png`), so its folder may not exist yet.
   fs.mkdirSync(path.dirname(path.join(OUT, name)), { recursive: true });
   fs.writeFileSync(path.join(OUT, name), png(w, h, px));
   console.log('wrote', name);

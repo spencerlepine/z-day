@@ -95,8 +95,8 @@ def cmd_contact(a):
 
 
 def cmd_import(a):
-    """Write content/art-v2/items/<category>/<item>.png + .json for ONE item (a `projectiles` model:
-    content/art-v2/world/shared/projectiles/). Never deletes;
+    """Write content/art/items/<category>/<item>.png + .json for ONE item (a `projectiles` model:
+    content/art/world/shared/projectiles/). Never deletes;
     refuses when the frame name already lives in a different sheet (the old art must go first)."""
     path = find_model(a.item)
     name, line, warns = render_one(path)
@@ -139,7 +139,7 @@ def main(argv=None):
     c.add_argument("items", nargs="*", help="item names (default: every model)")
     c.add_argument("--out", default="contact.png")
     c.set_defaults(fn=cmd_contact)
-    i = sub.add_parser("import", help="write ONE item's PNG + JSON into content/art-v2/items/<category>/")
+    i = sub.add_parser("import", help="write ONE item's PNG + JSON into content/art/items/<category>/")
     i.add_argument("item")
     i.add_argument("--dry-run", action="store_true", help="check and print the target files only")
     i.set_defaults(fn=cmd_import)

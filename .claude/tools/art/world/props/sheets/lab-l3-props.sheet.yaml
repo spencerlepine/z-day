@@ -2,8 +2,8 @@ name: lab-l3-props
 firstgid: 933001
 max_tiles: 1000
 columns: 16
-png: content/art-v2/world/indoor/props/lab-l3-props.png
-json: content/art-v2/world/indoor/props/lab-l3-props.json
+png: content/art/world/indoor/props/lab-l3-props.png
+json: content/art/world/indoor/props/lab-l3-props.json
 game_image: /art/world/indoor/props/lab-l3-props.png
 minimap_color: "#3a4740"
 description: >-

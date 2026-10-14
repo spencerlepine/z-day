@@ -2,8 +2,8 @@ name: fir-trees
 firstgid: 5301
 max_tiles: 300
 columns: 16
-png: content/art-v2/world/outdoor/biome/props/fir-trees.png
-json: content/art-v2/world/outdoor/biome/props/fir-trees.json
+png: content/art/world/outdoor/biome/props/fir-trees.png
+json: content/art/world/outdoor/biome/props/fir-trees.json
 game_image: /art/world/outdoor/biome/props/fir-trees.png
 # Trees: bullets punch through (TilesetSystem `bulletCanPenetrate`).
 bullet_can_penetrate: true

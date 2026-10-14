@@ -2,8 +2,8 @@ name: firehouse-props
 firstgid: 713001
 max_tiles: 1000
 columns: 16
-png: content/art-v2/world/indoor/props/firehouse-props.png
-json: content/art-v2/world/indoor/props/firehouse-props.json
+png: content/art/world/indoor/props/firehouse-props.png
+json: content/art/world/indoor/props/firehouse-props.json
 game_image: /art/world/indoor/props/firehouse-props.png
 minimap_color: "#5a3a34"
 description: >-

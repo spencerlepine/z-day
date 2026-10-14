@@ -9,7 +9,7 @@ Backgrounds are read from the shipped wall sheets (never hand-edited), so a door
 and a second sheet re-draws every outdoor-building door (`buildings-*-doors`) boarded up.
 
   python3 generate-doors.py            # preview + sheets into output/
-  python3 generate-doors.py --ship     # sheets also into content/art-v2 (doors: world/indoor/interior-doors/, doors-boarded: world/outdoor/structures/building-doors/)
+  python3 generate-doors.py --ship     # sheets also into content/art (doors: world/indoor/interior-doors/, doors-boarded: world/outdoor/structures/building-doors/)
   python3 generate-doors.py --preview-only indoor-drywall   # quick look: closed + open of the frames whose
                                        # name contains that (default: the first door type), 6x, in
                                        # output/preview-only/; writes nothing else
@@ -29,13 +29,13 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = subprocess.run(['git', 'rev-parse', '--show-toplevel'], cwd=HERE,
                       capture_output=True, text=True, check=True).stdout.strip()
 sys.path.insert(0, os.path.join(ROOT, '.claude', 'tools', 'art'))
-from served_paths import object_sheet, object_sheet_png  # noqa: E402  (shipped sheets, by name)
+from served_paths import ART_ROOT, object_sheet, object_sheet_png  # noqa: E402  (shipped sheets, by name)
 # The interior wall sheets the indoor doors are drawn on: the shipped ones, or --walls-from.
-INDOOR_SRC = os.path.join(ROOT, 'content/art-v2/world/indoor/interior-walls')
-# Where each door atlas ships (content/art-v2): `doors` (indoor, outdoor-wall and default type doors) with
+INDOOR_SRC = str(ART_ROOT / 'world' / 'indoor' / 'interior-walls')
+# Where each door atlas ships (content/art): `doors` (indoor, outdoor-wall and default type doors) with
 # the interior doors; `doors-boarded` (built from the buildings' door atlases) with the building doors.
 SHIP_DIRS = {'doors': 'world/indoor/interior-doors', 'doors-boarded': 'world/outdoor/structures/building-doors'}
-BUILDING_DOORS = os.path.join(ROOT, 'content/art-v2/world/outdoor/structures/building-doors')
+BUILDING_DOORS = str(ART_ROOT / 'world' / 'outdoor' / 'structures' / 'building-doors')
 OUT = os.path.join(HERE, 'output')
 TILE = 16
 COLUMNS = 32
@@ -346,7 +346,7 @@ def write(name, frames, description, ship):
         'size': {'w': w, 'h': h},
         'frames': meta,
     }
-    for d in [OUT] + ([os.path.join(ROOT, 'content/art-v2', SHIP_DIRS[name])] if ship else []):
+    for d in [OUT] + ([str(ART_ROOT / SHIP_DIRS[name])] if ship else []):
         os.makedirs(d, exist_ok=True)
         Image.fromarray(sheet).save(os.path.join(d, f'{name}.png'))
         with open(os.path.join(d, f'{name}.json'), 'w') as fh:
@@ -370,7 +370,7 @@ def preview(frames, path=None):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('--ship', action='store_true', help='also write the sheets into content/art-v2')
+    ap.add_argument('--ship', action='store_true', help='also write the sheets into content/art')
     ap.add_argument('--preview-only', nargs='?', const='', metavar='MATCH',
                     help='quick look: closed + open of the frames whose name contains MATCH (default: the first door '
                          'type), 6x, in output/preview-only/; writes nothing else')

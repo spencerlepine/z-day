@@ -1,4 +1,4 @@
-// Map preview. Served from the repo root (`npm run preview`), so game assets live under /src/assets (art under /content/art-v2).
+// Map preview. Served from the repo root (`npm run preview`), so game assets live under /src/assets (art under /content/art).
 //   overworld  the world grid (terrain + biome) with every overworld area drawn over it, outlined and titled
 //   indoor     the indoor rooms of one nesting depth (`001-001_room` = 1, `001-001-001_room` = 2, …)
 // Rendering is paged: only on-screen pages are built, a few rows per frame, at a resolution matching the zoom.

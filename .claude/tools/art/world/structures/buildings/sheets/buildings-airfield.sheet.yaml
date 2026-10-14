@@ -5,11 +5,11 @@ name: buildings-airfield
 firstgid: 3320001
 max_tiles: 10000
 columns: 48
-png: content/art-v2/world/outdoor/structures/buildings/buildings-airfield.png
-json: content/art-v2/world/outdoor/structures/buildings/buildings-airfield.json
+png: content/art/world/outdoor/structures/buildings/buildings-airfield.png
+json: content/art/world/outdoor/structures/buildings/buildings-airfield.json
 game_image: /art/world/outdoor/structures/buildings/buildings-airfield.png
-doors_png: content/art-v2/world/outdoor/structures/building-doors/buildings-airfield-doors.png
-doors_json: content/art-v2/world/outdoor/structures/building-doors/buildings-airfield-doors.json
+doors_png: content/art/world/outdoor/structures/building-doors/buildings-airfield-doors.png
+doors_json: content/art/world/outdoor/structures/building-doors/buildings-airfield-doors.json
 doors_game_image: /art/world/outdoor/structures/building-doors/buildings-airfield-doors.png
 minimap_color: "#4a4e3c"
 description: >-

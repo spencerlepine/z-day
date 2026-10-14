@@ -15,7 +15,7 @@ TOOL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # The repo root from git, not a fixed number of `..`, so the tool can live at any depth.
 REPO = subprocess.run(["git", "rev-parse", "--show-toplevel"], cwd=TOOL,
                       capture_output=True, text=True, check=True).stdout.strip()
-HUD = os.path.join(REPO, "src", "assets", "sprites", "hud")
+HUD = os.path.join(REPO, "content", "art-v1", "hud")
 
 SIZE = 16           # px per icon frame
 EMPTY = "."

@@ -2,8 +2,8 @@ name: junk
 firstgid: 7701
 max_tiles: 300
 columns: 16
-png: src/assets/sprites/tiles/objects/static/16x16-junk.png
-json: src/assets/sprites/tiles/objects/static/junk.json
+png: content/art-v1/tiles/objects/static/16x16-junk.png
+json: content/art-v1/tiles/objects/static/junk.json
 game_image: /sprites/tiles/objects/static/16x16-junk.png
 minimap_color: "#3a3936"
 description: >-

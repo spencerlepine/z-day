@@ -2,8 +2,8 @@ name: airport-props
 firstgid: 3306001
 max_tiles: 1000
 columns: 16
-png: src/assets/sprites/tiles/objects/static/16x16-airport-props.png
-json: src/assets/sprites/tiles/objects/static/airport-props.json
+png: content/art-v1/tiles/objects/static/16x16-airport-props.png
+json: content/art-v1/tiles/objects/static/airport-props.json
 game_image: /sprites/tiles/objects/static/16x16-airport-props.png
 minimap_color: "#3e4846"
 description: >-

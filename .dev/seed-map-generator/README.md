@@ -429,7 +429,7 @@ some geometry slipped past the thickness rule.
 ## Structures: the wall perimeter, buildings and wall compounds
 
 All three are drawn from **nine-slice object sheets** in
-`src/assets/sprites/tiles/objects/` (`outdoor-walls.json`, `building-and-door.json`; walls are then
+`content/art-v1/tiles/objects/` (`outdoor-walls.json`, `building-and-door.json`; walls are then
 redrawn in a material, see "Wall materials" below). Those are
 self-describing — they carry their own per-tile collider boxes and walk-behind flags — so
 they need no `tilesets.json` entry, only a name in the map's `tilesets` array.
@@ -715,7 +715,7 @@ chest contents and damage by id, so ids move only when containers do.
 ## Biome objects (trees, stumps, bushes, rocks, logs)
 
 Everything on the `objects` layer comes from the generated object sheets in
-`src/assets/sprites/tiles/objects/static/`, read at start-up into `OBJECT_CATALOGUE`
+`content/art-v1/tiles/objects/static/`, read at start-up into `OBJECT_CATALOGUE`
 (`loadObjectCatalogue`) — gids are looked up from the sheet JSONs, never written down. All the
 tuning is `CONFIG.biome.objects`:
 

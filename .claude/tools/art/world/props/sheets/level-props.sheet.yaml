@@ -2,8 +2,8 @@ name: level-props
 firstgid: 913001
 max_tiles: 1000
 columns: 16
-png: src/assets/sprites/tiles/objects/static/16x16-level-props.png
-json: src/assets/sprites/tiles/objects/static/level-props.json
+png: content/art-v1/tiles/objects/static/16x16-level-props.png
+json: content/art-v1/tiles/objects/static/level-props.json
 game_image: /sprites/tiles/objects/static/16x16-level-props.png
 minimap_color: "#4a4640"
 description: >-

@@ -9,7 +9,7 @@ Backgrounds are read from the shipped wall sheets (never hand-edited), so a door
 and a second sheet re-draws every outdoor-building door (`buildings-*-doors`) boarded up.
 
   python3 generate-doors.py            # preview + sheets into output/
-  python3 generate-doors.py --ship     # sheets also into src/assets/sprites/tiles/objects/interactable/
+  python3 generate-doors.py --ship     # sheets also into content/art-v1/tiles/objects/interactable/
   python3 generate-doors.py --preview-only indoor-drywall   # quick look: closed + open of the frames whose
                                        # name contains that (default: the first door type), 6x, in
                                        # output/preview-only/; writes nothing else
@@ -28,9 +28,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 # The repo root from git, not a fixed number of `..`, so the tool can live at any depth.
 ROOT = subprocess.run(['git', 'rev-parse', '--show-toplevel'], cwd=HERE,
                       capture_output=True, text=True, check=True).stdout.strip()
-STATIC = os.path.join(ROOT, 'src/assets/sprites/tiles/objects/static')
+STATIC = os.path.join(ROOT, 'content/art-v1/tiles/objects/static')
 INDOOR_SRC = STATIC
-INTERACTABLE = os.path.join(ROOT, 'src/assets/sprites/tiles/objects/interactable')
+INTERACTABLE = os.path.join(ROOT, 'content/art-v1/tiles/objects/interactable')
 OUT = os.path.join(HERE, 'output')
 TILE = 16
 COLUMNS = 32
@@ -365,7 +365,7 @@ def preview(frames, path=None):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('--ship', action='store_true', help='also write the sheets into src/assets')
+    ap.add_argument('--ship', action='store_true', help='also write the sheets into content/art-v1')
     ap.add_argument('--preview-only', nargs='?', const='', metavar='MATCH',
                     help='quick look: closed + open of the frames whose name contains MATCH (default: the first door '
                          'type), 6x, in output/preview-only/; writes nothing else')

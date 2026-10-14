@@ -7,11 +7,11 @@ name: buildings-train-station
 firstgid: 3010001
 max_tiles: 10000
 columns: 48
-png: src/assets/sprites/tiles/objects/static/16x16-buildings-train-station.png
-json: src/assets/sprites/tiles/objects/static/buildings-train-station.json
+png: content/art-v1/tiles/objects/static/16x16-buildings-train-station.png
+json: content/art-v1/tiles/objects/static/buildings-train-station.json
 game_image: /sprites/tiles/objects/static/16x16-buildings-train-station.png
-doors_png: src/assets/sprites/tiles/objects/interactable/16x16-buildings-train-station-doors.png
-doors_json: src/assets/sprites/tiles/objects/interactable/buildings-train-station-doors.json
+doors_png: content/art-v1/tiles/objects/interactable/16x16-buildings-train-station-doors.png
+doors_json: content/art-v1/tiles/objects/interactable/buildings-train-station-doors.json
 doors_game_image: /sprites/tiles/objects/interactable/16x16-buildings-train-station-doors.png
 minimap_color: "#6e5440"
 description: >-

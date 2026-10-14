@@ -32,8 +32,8 @@ HERE = Path(__file__).resolve().parent
 # The repo root from git, not a fixed number of `..`, so the tool can live at any depth.
 ROOT = Path(subprocess.run(["git", "rev-parse", "--show-toplevel"], cwd=HERE,
                            capture_output=True, text=True, check=True).stdout.strip())
-STATIC = ROOT / 'src' / 'assets' / 'sprites' / 'tiles' / 'objects' / 'static'
-GROUND = ROOT / 'src' / 'assets' / 'sprites' / 'tiles' / 'ground'
+STATIC = ROOT / 'content' / 'art-v1' / 'tiles' / 'objects' / 'static'
+GROUND = ROOT / 'content' / 'art-v1' / 'tiles' / 'ground'
 OUTPUT = HERE / 'output'
 
 _spec = importlib.util.spec_from_file_location('iwg_mockup', ROOT / '.claude' / 'tools' / 'art' / 'world' / 'structures' / 'interior-walls' / 'mockup.py')

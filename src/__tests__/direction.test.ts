@@ -21,7 +21,7 @@ const PLAYER_SHEETS = [
 	'roll',
 	'death',
 ];
-const PLAYER_DIR = resolve(__dirname, '../assets/sprites/characters/player');
+const PLAYER_DIR = resolve(__dirname, '../../content/art-v1/characters/player');
 
 describe('eight-way facing', () => {
 	it('faces the diagonal when both axes are held, and the axis when one is', () => {

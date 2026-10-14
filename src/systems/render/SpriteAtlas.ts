@@ -77,11 +77,11 @@ const SHEET_MODULES = import.meta.glob<{ default: SheetDef }>(
 		// on the frame names. Spelled as one-deep rather than `items/**/*.json` because a `/**/` in a
 		// source file reads as the start of a block comment to the asset-usage test's tokenizer,
 		// which would hide this whole list from it and let every item sprite look unreferenced.
-		'/src/assets/sprites/items/*.json',
-		'/src/assets/sprites/items/*/*.json',
-		'/src/assets/sprites/tiles/objects/static/*.json',
-		'/src/assets/sprites/tiles/objects/interactable/*.json',
-		'/src/assets/sprites/hud/*.json',
+		'/content/art-v1/items/*.json',
+		'/content/art-v1/items/*/*.json',
+		'/content/art-v1/tiles/objects/static/*.json',
+		'/content/art-v1/tiles/objects/interactable/*.json',
+		'/content/art-v1/hud/*.json',
 	],
 	{ eager: true },
 );

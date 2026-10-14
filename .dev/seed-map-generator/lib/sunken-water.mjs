@@ -24,7 +24,7 @@ import { idx, inBounds } from './grid.mjs';
 import { createRng } from './rng.mjs';
 import { gidFor, GRASS_CENTER_GID, isMaterialGid, Material, Tile } from './tiles.mjs';
 
-const SHEET = JSON.parse(readFileSync(join(GAME_ROOT, 'src', 'assets', 'sprites', 'tiles', 'objects', 'static', 'water-ledges.json'), 'utf-8'));
+const SHEET = JSON.parse(readFileSync(join(GAME_ROOT, 'content', 'art-v1', 'tiles', 'objects', 'static', 'water-ledges.json'), 'utf-8'));
 const KEYS = JSON.parse(readFileSync(join(GAME_ROOT, '.claude', 'tools', 'art', 'world', 'terrain', 'ledges', 'outdoor', 'water-ledges.keys.json'), 'utf-8'));
 export const SUNKEN_TILESET = SHEET.name;
 const KEY_R = (KEYS.keyWindow - 1) / 2;

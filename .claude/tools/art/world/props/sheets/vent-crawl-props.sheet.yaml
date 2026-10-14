@@ -2,8 +2,8 @@ name: vent-crawl-props
 firstgid: 981001
 max_tiles: 1000
 columns: 16
-png: src/assets/sprites/tiles/objects/static/16x16-vent-crawl-props.png
-json: src/assets/sprites/tiles/objects/static/vent-crawl-props.json
+png: content/art-v1/tiles/objects/static/16x16-vent-crawl-props.png
+json: content/art-v1/tiles/objects/static/vent-crawl-props.json
 game_image: /sprites/tiles/objects/static/16x16-vent-crawl-props.png
 minimap_color: "#4a4c4a"
 description: >-

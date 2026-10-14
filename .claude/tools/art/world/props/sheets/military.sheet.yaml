@@ -2,8 +2,8 @@ name: military
 firstgid: 10701
 max_tiles: 300
 columns: 16
-png: src/assets/sprites/tiles/objects/static/16x16-military.png
-json: src/assets/sprites/tiles/objects/static/military.json
+png: content/art-v1/tiles/objects/static/16x16-military.png
+json: content/art-v1/tiles/objects/static/military.json
 game_image: /sprites/tiles/objects/static/16x16-military.png
 minimap_color: "#6a5c40"
 description: >-

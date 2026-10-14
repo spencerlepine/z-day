@@ -2,8 +2,8 @@ name: airfield-props
 firstgid: 3305001
 max_tiles: 1000
 columns: 16
-png: src/assets/sprites/tiles/objects/static/16x16-airfield-props.png
-json: src/assets/sprites/tiles/objects/static/airfield-props.json
+png: content/art-v1/tiles/objects/static/16x16-airfield-props.png
+json: content/art-v1/tiles/objects/static/airfield-props.json
 game_image: /sprites/tiles/objects/static/16x16-airfield-props.png
 minimap_color: "#4c4a3e"
 description: >-

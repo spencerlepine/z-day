@@ -8,7 +8,7 @@ Ledge + stair autotile generator: the one-level height illusion on the overworld
         # cached apart from a full run's); no sheet, keys or lock written
 
 Writes the `ledges` object sheet (`16x16-ledges.png` + `ledges.json`) — to `output/` for looking at,
-or with --ship to `src/assets/sprites/tiles/objects/static/` — and, into `output/`, a test patch built
+or with --ship to `content/art-v1/tiles/objects/static/` — and, into `output/`, a test patch built
 from the sheet exactly as the map generator places it (`patch-1x.png`, `patch-3x.png`) and a labelled
 sheet preview with colliders (`sheet-4x.png`). README.md has the why.
 
@@ -49,9 +49,9 @@ HERE = Path(__file__).resolve().parent
 # The repo root from git, not a fixed number of `..`, so the tool can live at any depth.
 ROOT = Path(subprocess.run(["git", "rev-parse", "--show-toplevel"], cwd=HERE,
                            capture_output=True, text=True, check=True).stdout.strip())
-STATIC = ROOT / 'src' / 'assets' / 'sprites' / 'tiles' / 'objects' / 'static'
+STATIC = ROOT / 'content' / 'art-v1' / 'tiles' / 'objects' / 'static'
 OUTPUT = HERE / 'output'
-GRASS_SHEET = ROOT / 'src' / 'assets' / 'sprites' / 'tiles' / 'ground' / '16x16-grass.png'
+GRASS_SHEET = ROOT / 'content' / 'art-v1' / 'tiles' / 'ground' / '16x16-grass.png'
 ground_sheet = lambda name: GRASS_SHEET.with_name(f'16x16-{name}.png')
 
 T = 16
@@ -463,7 +463,7 @@ def fray(g, top, edge='fray'):
 # drawn there by the dirt ground sheet's own W/E edge tiles, so the stair's dirt top must stop exactly
 # where theirs does: per row, how many px of grass the top keeps at its outer edge, read from those
 # tiles (their opaque pixels) rather than copied, so the two can never drift apart.
-DIRT_SHEET = ROOT / 'src' / 'assets' / 'sprites' / 'tiles' / 'ground' / '16x16-dirt.png'
+DIRT_SHEET = ROOT / 'content' / 'art-v1' / 'tiles' / 'ground' / '16x16-dirt.png'
 
 
 def trail_edge_profile(side):

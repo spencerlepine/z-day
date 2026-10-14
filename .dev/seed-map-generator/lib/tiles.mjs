@@ -211,7 +211,7 @@ const MATERIAL_FIRSTGID = {
  * index) }. A path sheet keeps the ground sheets' first 19 tiles slot for slot, so everything that
  * works in `Tile` works on it; the rest is reached by name (`pathPieceGid`).
  */
-const REGISTRY = join(import.meta.dirname, '..', '..', '..', 'src', 'assets', 'sprites', 'tiles', 'ground', 'tilesets.json');
+const REGISTRY = join(import.meta.dirname, '..', '..', '..', 'content', 'art-v1', 'tiles', 'ground', 'tilesets.json');
 export const PATH_SHEETS = Object.fromEntries(JSON.parse(readFileSync(REGISTRY, 'utf-8')).tilesets
   .filter((entry) => entry.pieces)
   .map((entry) => {

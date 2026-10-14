@@ -29,7 +29,7 @@
  *  - Map chunks declare which tilesets they use; MapSystem calls ensureLoaded()
  *    before rendering, so only the sheets needed for visible maps are fetched.
  *
- * Registry format (src/assets/sprites/tiles/ground/tilesets.json):
+ * Registry format (content/art-v1/tiles/ground/tilesets.json):
  *  - name: human-readable tileset label
  *  - image: absolute public path to the packed spritesheet PNG
  *  - tileWidth/tileHeight: pixel size of each tile
@@ -273,8 +273,8 @@ export interface ObjectSheetDef {
  */
 const OBJECT_SHEET_MODULES = import.meta.glob<{ default: ObjectSheetDef }>(
 	[
-		'/src/assets/sprites/tiles/objects/static/*.json',
-		'/src/assets/sprites/tiles/objects/interactable/*.json',
+		'/content/art-v1/tiles/objects/static/*.json',
+		'/content/art-v1/tiles/objects/interactable/*.json',
 	],
 	{ eager: true },
 );

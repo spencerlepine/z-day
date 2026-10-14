@@ -4,11 +4,11 @@ name: buildings-sheds
 firstgid: 220001
 max_tiles: 10000
 columns: 48
-png: src/assets/sprites/tiles/objects/static/16x16-buildings-sheds.png
-json: src/assets/sprites/tiles/objects/static/buildings-sheds.json
+png: content/art-v1/tiles/objects/static/16x16-buildings-sheds.png
+json: content/art-v1/tiles/objects/static/buildings-sheds.json
 game_image: /sprites/tiles/objects/static/16x16-buildings-sheds.png
-doors_png: src/assets/sprites/tiles/objects/interactable/16x16-buildings-sheds-doors.png
-doors_json: src/assets/sprites/tiles/objects/interactable/buildings-sheds-doors.json
+doors_png: content/art-v1/tiles/objects/interactable/16x16-buildings-sheds-doors.png
+doors_json: content/art-v1/tiles/objects/interactable/buildings-sheds-doors.json
 doors_game_image: /sprites/tiles/objects/interactable/16x16-buildings-sheds-doors.png
 minimap_color: "#5a5448"
 description: >-

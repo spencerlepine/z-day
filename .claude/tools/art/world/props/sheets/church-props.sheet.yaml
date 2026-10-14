@@ -2,8 +2,8 @@ name: church-props
 firstgid: 99501
 max_tiles: 400
 columns: 16
-png: src/assets/sprites/tiles/objects/static/16x16-church-props.png
-json: src/assets/sprites/tiles/objects/static/church-props.json
+png: content/art-v1/tiles/objects/static/16x16-church-props.png
+json: content/art-v1/tiles/objects/static/church-props.json
 game_image: /sprites/tiles/objects/static/16x16-church-props.png
 minimap_color: "#3a2a24"
 description: >-

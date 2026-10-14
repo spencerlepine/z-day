@@ -10,12 +10,12 @@ the real art: ground tiles, ledges, and prop objects. Do not draw art.
 - The biome name — find its entry (and any **PENDING ART** note) in
   `/home/spenlep/workplace/z-day/.dev/TODO-BIOME.md`.
 - The shipped art:
-  - Ground sheets: `/home/spenlep/workplace/z-day/src/assets/sprites/tiles/ground/tilesets.json`
+  - Ground sheets: `/home/spenlep/workplace/z-day/content/art-v1/tiles/ground/tilesets.json`
     (firstgids live here — the generator reads this registry, never hardcodes gids).
   - Ledge/cliff/shore sets: keys files in `/home/spenlep/workplace/z-day/.claude/tools/art/world/terrain/ledges/outdoor/`
     (`ledges.keys.json`, `water-ledges.keys.json`, `void-ledges.keys.json`) + the matching sheets in
-    `/home/spenlep/workplace/z-day/src/assets/sprites/tiles/objects/static/` (`ledges-*`, etc).
-  - Prop sheets: `/home/spenlep/workplace/z-day/src/assets/sprites/tiles/objects/static/*.json`
+    `/home/spenlep/workplace/z-day/content/art-v1/tiles/objects/static/` (`ledges-*`, etc).
+  - Prop sheets: `/home/spenlep/workplace/z-day/content/art-v1/tiles/objects/static/*.json`
     (per-object footprints and gids are in the JSON — read them, never hardcode).
 
 ## The tool

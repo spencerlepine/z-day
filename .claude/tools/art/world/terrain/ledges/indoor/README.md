@@ -2,7 +2,7 @@
 
 Draws the indoor half-height ledges — raised platforms, indents, liquid pools and tall drops (pits to a lower floor,
 bottomless voids) for interior rooms — into one object sheet per interior material,
-`src/assets/sprites/tiles/objects/static/16x16-indoor-ledges-<material>.png` + `indoor-ledges-<material>.json`, beside
+`content/art-v1/tiles/objects/static/16x16-indoor-ledges-<material>.png` + `indoor-ledges-<material>.json`, beside
 the `indoor-rooms-<material>` room sheets, and every piece's keys into `indoor-ledges.keys.json` beside this README
 (the map generator reads it; the game bundles every object-sheet JSON, so the keys stay out of the sheets). A fork
 of `.claude/tools/art/world/terrain/ledges/outdoor`, maintained separately. Design: `.dev/features/INTERIOR-HALF-HEIGHT-LEDGE.md`.
@@ -11,14 +11,14 @@ of `.claude/tools/art/world/terrain/ledges/outdoor`, maintained separately. Desi
 cd .claude/tools/art/world/terrain/ledges/indoor
 python3 generate-interior-ledges.py                  # every material, to output/ only, for looking at
 python3 generate-interior-ledges.py concrete         # just these (mockups too)
-python3 generate-interior-ledges.py --ship           # sheets into src/assets + pieces.lock.json + the keys file
+python3 generate-interior-ledges.py --ship           # sheets into content/art-v1 + pieces.lock.json + the keys file
 python3 generate-interior-ledges.py --shadows-enabled false
 LEDGE_MAPS=40 python3 generate-interior-ledges.py    # quick iteration (default 1500 per family)
 ```
 
 ## Quick look (`--preview-only`)
 
-Iterate with this, not a full build: it renders only what one or two small previews need and writes them to `output/preview-only/` (git-ignored). It never writes `src/assets`, sheets, JSON, keys, locks or registries. Run the full command once the preview looks right.
+Iterate with this, not a full build: it renders only what one or two small previews need and writes them to `output/preview-only/` (git-ignored). It never writes `content/art-v1`, sheets, JSON, keys, locks or registries. Run the full command once the preview looks right.
 
 ```bash
 python3 generate-interior-ledges.py --preview-only concrete

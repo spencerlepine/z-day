@@ -22,7 +22,7 @@ from PIL import Image
 # The repo root from git, not a fixed number of `..`, so the tool can live at any depth.
 ROOT = Path(subprocess.run(["git", "rev-parse", "--show-toplevel"], cwd=Path(__file__).resolve().parent,
                            capture_output=True, text=True, check=True).stdout.strip())
-STATIC = ROOT / 'src' / 'assets' / 'sprites' / 'tiles' / 'objects' / 'static'
+STATIC = ROOT / 'content' / 'art-v1' / 'tiles' / 'objects' / 'static'
 DS_MAX = 32
 CAP_REACH = 16
 

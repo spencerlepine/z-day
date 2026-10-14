@@ -31,13 +31,14 @@ import { existsSync, readdirSync, readFileSync, renameSync, statSync } from 'fs'
 import { createServer } from 'http';
 import { tmpdir } from 'os';
 import { extname, join, normalize, resolve } from 'path';
+import { servedFile, SPRITES_DIR } from '../../content/servedPaths.ts';
 
 const TOOL_DIR = import.meta.dirname;
 const GAME_ROOT = resolve(TOOL_DIR, '..', '..');
 const ASSETS = join(GAME_ROOT, 'src', 'assets');
 const MAPS_DIR = join(ASSETS, 'maps');
-const GROUND_SHEETS = join(ASSETS, 'sprites', 'tiles', 'ground', 'tilesets.json');
-const OBJECTS_DIR = join(ASSETS, 'sprites', 'tiles', 'objects');
+const GROUND_SHEETS = join(GAME_ROOT, SPRITES_DIR, 'tiles', 'ground', 'tilesets.json');
+const OBJECTS_DIR = join(GAME_ROOT, SPRITES_DIR, 'tiles', 'objects');
 const PAGE = join(TOOL_DIR, 'preview-map.html');
 const TERRAIN_CACHE = join(tmpdir(), 'z-day-preview-terrain.json');
 
@@ -256,9 +257,10 @@ createServer((req, res) => {
       else res.writeHead(500).end(terrain.error?.message ?? 'terrain unavailable');
       return;
     }
-    // Asset paths in the sheets are root-relative to src/assets, as the game's public dir serves them.
-    const file = normalize(join(ASSETS, url));
-    if (!file.startsWith(ASSETS) || !existsSync(file) || !statSync(file).isFile()) {
+    // Asset paths in the sheets are root-relative served URLs, as the game serves them (src/assets, plus /sprites/).
+    const file = normalize(join(GAME_ROOT, servedFile(url)));
+    const roots = [ASSETS, join(GAME_ROOT, SPRITES_DIR)];
+    if (!roots.some((root) => file.startsWith(root)) || !existsSync(file) || !statSync(file).isFile()) {
       res.writeHead(404).end();
       return;
     }

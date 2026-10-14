@@ -1,10 +1,10 @@
-// Generates the "Bunker" UI chrome textures into src/assets/sprites/ui/. Dependency-free: seeded
+// Generates the "Bunker" UI chrome textures into content/art-v1/ui/. Dependency-free: seeded
 // noise + ASCII pixel grids, written through a minimal PNG encoder. Output is deterministic, so a
 // rerun only changes the PNGs whose recipe changed. See README.md.
 // Usage (repo root): node .claude/tools/art/ui/textures/generate.mjs
 // Quick look:        node .claude/tools/art/ui/textures/generate.mjs --preview-only [name-part ...]
 //   only the textures whose file name contains a name-part (default: the first one), 8x, into this
-//   tool's output/preview-only/; src/assets is not touched.
+//   tool's output/preview-only/; content/art-v1 is not touched.
 import { execFileSync } from 'child_process';
 import fs from 'fs';
 import path from 'path';
@@ -21,7 +21,7 @@ const PREVIEW = ARGS.includes('--preview-only');
 const ONLY = ARGS.filter((a) => !a.startsWith('--'));
 const OUT = PREVIEW
   ? path.join(path.dirname(fileURLToPath(import.meta.url)), 'output/preview-only')
-  : path.join(ROOT, 'src/assets/sprites/ui');
+  : path.join(ROOT, 'content/art-v1/ui');
 fs.mkdirSync(OUT, { recursive: true });
 
 /*

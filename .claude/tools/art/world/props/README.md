@@ -1,7 +1,7 @@
 # object-tile-generator
 
 Turns small 3D models written as text (`models/**/*.object.yaml`) into the pixel-art **map object
-sheets** the game loads from `src/assets/sprites/tiles/objects/static/`: a PNG of 16×16 cells plus
+sheets** the game loads from `content/art-v1/tiles/objects/static/`: a PNG of 16×16 cells plus
 the JSON that gives every cell a gid, a collider and its depth line.
 
 A fork of `.claude/tools/art/characters/body-sheets` (same signed-distance shapes, 35° camera, light, cel shading and
@@ -19,13 +19,13 @@ outline), minus bones and animation, plus what static objects need:
 
 ```
 models/<kind>/*.object.yaml ──► python3 -m objgen render <file>   ──► output/<name>/preview.png
-sheets/<name>.sheet.yaml    ──► python3 -m objgen sheet <sheet>   ──► src/assets/.../16x16-<name>.png + <name>.json
+sheets/<name>.sheet.yaml    ──► python3 -m objgen sheet <sheet>   ──► content/art-v1/.../16x16-<name>.png + <name>.json
                                 python3 -m objgen forest [sheets] ──► output/forest/forest.png  (mock map)
 ```
 
 ## Quick look (`--preview-only`)
 
-Iterate with this, not a full build: it renders only what one or two small previews need and writes them to `output/preview-only/` (git-ignored). It never writes `src/assets`, sheets, JSON, keys, locks or registries. Run the full command once the preview looks right.
+Iterate with this, not a full build: it renders only what one or two small previews need and writes them to `output/preview-only/` (git-ignored). It never writes `content/art-v1`, sheets, JSON, keys, locks or registries. Run the full command once the preview looks right.
 
 ```bash
 python3 -m objgen render --preview-only models/<folder>/<name>.object.yaml
@@ -348,8 +348,8 @@ name: oak-trees # sheet name; tile keys are <name>-<col>-<row>
 firstgid: 4701 # first gid; the sheet owns [firstgid, firstgid + max_tiles)
 max_tiles: 300
 columns: 16
-png: ../../../src/assets/sprites/tiles/objects/static/16x16-oak-trees.png
-json: ../../../src/assets/sprites/tiles/objects/static/oak-trees.json
+png: ../../../content/art-v1/tiles/objects/static/16x16-oak-trees.png
+json: ../../../content/art-v1/tiles/objects/static/oak-trees.json
 game_image: /sprites/tiles/objects/static/16x16-oak-trees.png
 minimap_color: '#2b4232' # per-object override: minimap_color on the entry
 bullet_can_penetrate: true # game flag: bullets pass through (trees, shrubs, rocks, logs)
@@ -461,12 +461,12 @@ decor extension sheets 2060001+). Allocated gid blocks:
 | `mine-camp-props` | 3202001 | the Mines' office / change house / bunkhouse / lamp room / assay set, 1000 gids (3202001-3203000, -3202080 used; art only): foreman's desk 2x1 (+ ransacked), mine-plan table 2x2 (+ askew), payroll safe 1x1 (+ blown), chalk shift board 1x2 (+ toppled 2x1), pot-belly stove 1x1 (+ cold), locker bank 2x2 (+ looted), basket hoist 2x2 (+ dropped), bunk 1x2 (+ stripped), triple bunk 1x2, footlocker 1x1 (+ rifled), cap-lamp rack 2x1 (+ emptied), check-tag board full / sparse 1x1, assay bench 2x1 (+ smashed), ore sample shelf 2x1, card table 2x1 (+ flipped), lunch pails 1x1, coffee crate 1x1, first-aid box 1x1 (+ opened), sheeted stretcher 2x1 |
 | `mine-deep-props` | 3203001 | the Mines' L3 flooded deep and L4 Motherlode set, 1000 gids (3203001-3204000, -3203080 used; art only): walk-over pools 1x1 / 2x1 / 2x2, seep puddle, wet sheen, ore runoff 1x1; half-sunk cart 2x1, drowned timbers 2x1, drowned miner 2x1, staff gauge 1x2, hose out of a winze 2x1; glowing crystals small x2 1x1 / medium 1x2 / large 2x2, crystal boulder 2x1, shattered stump 1x1, crystal through a timber set 2x1; amber shelf fungus post 1x2, giant mushroom 1x2, mushroom ring 2x1; dripstone column 1x2; boss cavern: the Motherlode geode 3x3, the nest 3x2, crushed cage 2x2, offering circle 2x2 (walked over); glow static |
 | `mine-yard-props` | 3204001 | the Mines' outdoor (L0) set, 1000 gids (3204001-3205000, -3204112 used; art only): tailings piles 2x1 / 3x2, slag heap 2x2, waste-rock dump with a tipped cart 3x2; rail trestle east-west 3x2, north-south 2x3, end 2x2, broken span 3x2 (bents collide; `models/mine-yard/trestle-gen.py`); cart on a rail stub 2x1, derailed cart 2x1; cable reel 2x2, wire-rope coil 1x1, steam boiler 3x2 (+ burst), ore chute 2x2, wheel sets 1x1, rail pile 2x1, mule trough and pump 2x1, ore wagon wreck 3x2, mule skeleton 2x1, claim sign 1x2, signal bell post 1x2, fallen sheave wheel 2x2, weathered timber stack 3x1. Interactable atlases (no gids): `mine-links` (mine ladder up 1x2, ladder hole open / grated, winze hatch closed / open, ore pass, cage gate closed / open 1x2, rope descent) and `mine-entrances` (timber portal open / boarded, caved portal, concrete portal open / closed, shaft collar open / capped, all 2x2; cliff ladder 1x2; ground hatch closed / open) |
-The game auto-discovers any object sheet JSON in `src/assets/sprites/tiles/objects/static/`, so
+The game auto-discovers any object sheet JSON in `content/art-v1/tiles/objects/static/`, so
 building a sheet is all the game needs to know about it. A map chunk only loads a sheet it lists
 in `tilesets`, and the map generator (`tools/v2-map-generator/generate-maps.mjs`) decides what to place.
 
 `format: atlas` (no `firstgid`/`max_tiles`) writes an interactable sprite atlas instead, into
-`src/assets/sprites/tiles/objects/interactable/`: one named frame per object, `solid` = its foot
+`content/art-v1/tiles/objects/interactable/`: one named frame per object, `solid` = its foot
 boxes, in the pixels of the frame's bottom cell (a 1x2 frame is drawn up from the instance's cell, its def's `tileHeight: 2`, and collides and depth-sorts on that cell); `highlight: true` adds a `<name>-highlight` frame ringed 1 px in the palette's `highlight`
 colour, so its models need `margin: 2` (the outline takes the first px, the ring the second). A model with
 `box: null` gets `solid: []` — walked over, like a flat hatch — since a frame with no `solid` at all
@@ -479,5 +479,5 @@ objgen/        the engine: sdf.py shapes, model.py loader + generators, render.p
 palettes/      objects.yaml, the shared colours
 models/<kind>/ one .object.yaml per object
 sheets/        one .sheet.yaml per game sheet
-output/        previews (git-ignored); the sheets themselves are written into src/assets
+output/        previews (git-ignored); the sheets themselves are written into content/art-v1
 ```

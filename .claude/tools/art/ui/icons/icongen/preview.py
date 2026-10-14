@@ -70,7 +70,7 @@ def _git_head(rel):
 
 
 def old_art():
-    """frame name -> the art committed at HEAD in src/assets/sprites/hud (before any import)."""
+    """frame name -> the art committed at HEAD in content/art-v1/hud (before any import)."""
     out = {}
     for js in sorted(os.listdir(HUD)):
         if not js.endswith(".json"):

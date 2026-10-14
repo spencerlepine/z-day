@@ -2,14 +2,15 @@ import { existsSync, readdirSync, readFileSync } from 'fs';
 import { basename, dirname, join } from 'path';
 import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
+import { servedFile } from './servedPaths';
 
 // Every content YAML file, relative to content/.
 const CONTENT_DIR = __dirname;
-const ASSETS_DIR = join(__dirname, '..', 'src', 'assets');
+const REPO_ROOT = join(__dirname, '..');
 const yamlFiles = (readdirSync(CONTENT_DIR, { recursive: true }) as string[]).filter((f) => /\.ya?ml$/.test(f)).sort();
 const load = (file: string): unknown => parse(readFileSync(join(CONTENT_DIR, file), 'utf8'));
 
-// An asset reference is any string value that looks like a file path under src/assets, e.g. /sfx/music/day-20.ogg.
+// An asset reference is any string value that looks like a served asset path, e.g. /sfx/music/day-20.ogg or /sprites/hud/x.png.
 const ASSET_PATH = /^\/[\w./-]+\.(png|json|ogg|mp3|wav)$/;
 
 function assetPaths(value: unknown): string[] {
@@ -21,7 +22,7 @@ function assetPaths(value: unknown): string[] {
 
 describe('content asset paths', () => {
 	it.each(yamlFiles)('%s points only at assets that exist under src/assets', (file) => {
-		const missing = [...new Set(assetPaths(load(file)))].filter((p) => !existsSync(join(ASSETS_DIR, p)));
+		const missing = [...new Set(assetPaths(load(file)))].filter((p) => !existsSync(join(REPO_ROOT, servedFile(p))));
 		expect(missing).toEqual([]);
 	});
 });

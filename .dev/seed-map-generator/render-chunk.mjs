@@ -18,6 +18,7 @@
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'fs';
 import { join, resolve } from 'path';
 import { PNG } from 'pngjs';
+import { servedFile, SPRITES_DIR } from '../../content/servedPaths.ts';
 
 const GAME_ROOT = resolve(import.meta.dirname, '..', '..');
 const ASSETS = join(GAME_ROOT, 'src', 'assets');
@@ -41,16 +42,16 @@ const ids = args.length ? args : readdirSync(MAPS_DIR).filter((f) => /_overworld
 // gid → { png, sx, sy, w, h }: the ground sheets from tilesets.json, every object sheet from its own JSON.
 const images = new Map();
 const image = (path) => {
-  if (!images.has(path)) images.set(path, PNG.sync.read(readFileSync(join(ASSETS, path))));
+  if (!images.has(path)) images.set(path, PNG.sync.read(readFileSync(join(GAME_ROOT, servedFile(`/${path}`)))));
   return images.get(path);
 };
 const source = new Map();
-for (const ts of JSON.parse(readFileSync(join(ASSETS, 'sprites', 'tiles', 'ground', 'tilesets.json'), 'utf-8')).tilesets) {
+for (const ts of JSON.parse(readFileSync(join(GAME_ROOT, SPRITES_DIR, 'tiles', 'ground', 'tilesets.json'), 'utf-8')).tilesets) {
   for (let k = 0; k < ts.columns * ts.rows; k++) {
     source.set(ts.firstgid + k, { image: ts.image, sx: (k % ts.columns) * ts.tileWidth, sy: Math.floor(k / ts.columns) * ts.tileHeight, w: ts.tileWidth, h: ts.tileHeight });
   }
 }
-const staticDir = join(ASSETS, 'sprites', 'tiles', 'objects', 'static');
+const staticDir = join(GAME_ROOT, SPRITES_DIR, 'tiles', 'objects', 'static');
 for (const file of readdirSync(staticDir).filter((f) => f.endsWith('.json'))) {
   const sheet = JSON.parse(readFileSync(join(staticDir, file), 'utf-8'));
   if (!sheet.objects) continue;

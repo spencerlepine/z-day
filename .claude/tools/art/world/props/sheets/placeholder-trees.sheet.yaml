@@ -2,8 +2,8 @@ name: placeholder-trees
 firstgid: 3710001
 max_tiles: 100
 columns: 16
-png: src/assets/sprites/tiles/objects/static/16x16-placeholder-trees.png
-json: src/assets/sprites/tiles/objects/static/placeholder-trees.json
+png: content/art-v1/tiles/objects/static/16x16-placeholder-trees.png
+json: content/art-v1/tiles/objects/static/placeholder-trees.json
 game_image: /sprites/tiles/objects/static/16x16-placeholder-trees.png
 bullet_can_penetrate: true
 minimap_color: "#7a4a8a"

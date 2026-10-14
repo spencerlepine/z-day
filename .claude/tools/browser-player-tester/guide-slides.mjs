@@ -1,5 +1,5 @@
 /**
- * guide-slides.mjs — the six How to Play slides (`src/assets/sprites/ui/guide/*.png`), captured
+ * guide-slides.mjs — the six How to Play slides (`content/art-v1/ui/guide/*.png`), captured
  * from the real game.
  *
  * Usage:
@@ -37,7 +37,7 @@ import { join, resolve } from 'path';
 
 const REPO = resolve(import.meta.dirname, '..', '..');
 const RAW_DIR = join(REPO, '.dev', 'assets', 'guide');
-const OUT_DIR = join(REPO, 'src', 'assets', 'sprites', 'ui', 'guide');
+const OUT_DIR = join(REPO, 'content', 'art-v1', 'ui', 'guide');
 mkdirSync(RAW_DIR, { recursive: true });
 mkdirSync(OUT_DIR, { recursive: true });
 

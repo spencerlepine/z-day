@@ -2,8 +2,8 @@ name: house-furniture
 firstgid: 15601
 max_tiles: 400
 columns: 16
-png: src/assets/sprites/tiles/objects/static/16x16-house-furniture.png
-json: src/assets/sprites/tiles/objects/static/house-furniture.json
+png: content/art-v1/tiles/objects/static/16x16-house-furniture.png
+json: content/art-v1/tiles/objects/static/house-furniture.json
 game_image: /sprites/tiles/objects/static/16x16-house-furniture.png
 minimap_color: "#4a3a2e"
 description: >-

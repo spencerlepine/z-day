@@ -2,8 +2,8 @@ name: power-plant-props
 firstgid: 937001
 max_tiles: 1000
 columns: 16
-png: src/assets/sprites/tiles/objects/static/16x16-power-plant-props.png
-json: src/assets/sprites/tiles/objects/static/power-plant-props.json
+png: content/art-v1/tiles/objects/static/16x16-power-plant-props.png
+json: content/art-v1/tiles/objects/static/power-plant-props.json
 game_image: /sprites/tiles/objects/static/16x16-power-plant-props.png
 minimap_color: "#3c4a42"
 description: >-

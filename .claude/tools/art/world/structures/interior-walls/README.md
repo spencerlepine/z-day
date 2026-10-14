@@ -2,7 +2,7 @@
 
 Redraws the grayscale `indoor-rooms` interior tileset (`source/`) in real materials — drywall,
 wood panelling, cinder block, bunker concrete, timber-shored earth (cellars, mines) — into
-`src/assets/sprites/tiles/objects/static/16x16-indoor-rooms-<material>.png` + `indoor-rooms-<material>.json`
+`content/art-v1/tiles/objects/static/16x16-indoor-rooms-<material>.png` + `indoor-rooms-<material>.json`
 (sheet name `indoor-rooms-<material>`), and can replace the canonical `16x16-indoor-rooms.*` sheet
 in-place (`--ship-base`) so every existing room map draws the material with no gid changes.
 The map generator assembles rooms from these pieces (`tools/v2-map-generator/lib/interiors.mjs`,
@@ -13,13 +13,13 @@ cd .claude/tools/art/world/structures/interior-walls
 python3 generate-interior-walls.py                           # every material, to output/ only
 python3 generate-interior-walls.py drywall concrete          # just these
 python3 generate-interior-walls.py --shadows-enabled false   # no baked shadows (default: true)
-python3 generate-interior-walls.py --ship                    # material sheets into src/assets too
+python3 generate-interior-walls.py --ship                    # material sheets into content/art-v1 too
 python3 generate-interior-walls.py --ship-base drywall       # ALSO overwrite 16x16-indoor-rooms.*
 ```
 
 ## Quick look (`--preview-only`)
 
-Iterate with this, not a full build: it renders only what one or two small previews need and writes them to `output/preview-only/` (git-ignored). It never writes `src/assets`, sheets, JSON, keys, locks or registries. Run the full command once the preview looks right.
+Iterate with this, not a full build: it renders only what one or two small previews need and writes them to `output/preview-only/` (git-ignored). It never writes `content/art-v1`, sheets, JSON, keys, locks or registries. Run the full command once the preview looks right.
 
 ```bash
 python3 generate-interior-walls.py --preview-only drywall
@@ -165,7 +165,7 @@ rows and the map generator never rolls decor there (`CONFIG.interiorMaterials.sh
 ```bash
 python3 generate-wall-shapes.py                           # every material x shape, to output/
 python3 generate-wall-shapes.py mine-rock --shapes rocky-low-poly
-python3 generate-wall-shapes.py --ship                    # sheets into src/assets, shape-tables/ for the map generator
+python3 generate-wall-shapes.py --ship                    # sheets into content/art-v1, shape-tables/ for the map generator
 ```
 
 **How a shape is built** (`shapes/`). A shape is drawn across a whole floorplan, not per tile (`shapes/shipped.py`),

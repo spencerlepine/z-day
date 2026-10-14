@@ -1,3 +1,5 @@
+import { servedFile } from '../../../content/servedPaths.ts';
+
 interface Tileset {
   name: string;
   image: string;
@@ -17,9 +19,9 @@ export type Sheets = Awaited<ReturnType<typeof loadSheets>>;
 
 // Tile sheets: gid → sheet lookup, on-demand image loading, and per-tile source rects and average colours.
 // Ground sheets (tilesets.json), plus the object sheets the world uses (`objects`, from world.json).
-export async function loadSheets(assets: string, report: (msg: string) => void, objects: Tileset[] = []) {
+export async function loadSheets(report: (msg: string) => void, objects: Tileset[] = []) {
   // gid → tileset, by binary search over firstgid, as TilesetSystem's range test.
-  const ground = (await (await fetch(`${assets}/sprites/tiles/ground/tilesets.json`)).json()).tilesets as Tileset[];
+  const ground = (await (await fetch(`/${servedFile('/sprites/tiles/ground/tilesets.json')}`)).json()).tilesets as Tileset[];
   const tilesets = [...ground, ...objects]
     .filter((ts) => typeof ts.firstgid === 'number' && ts.columns > 0 && ts.rows > 0)
     .sort((a, b) => a.firstgid - b.firstgid);
@@ -55,7 +57,7 @@ export async function loadSheets(assets: string, report: (msg: string) => void, 
               report(`missing sheet ${ts.image} (${ts.name})`);
               done();
             };
-            img.src = assets + ts.image;
+            img.src = `/${servedFile(ts.image)}`;
           })),
       ),
     );

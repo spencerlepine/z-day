@@ -32,7 +32,7 @@ Usage:
     python3 generate-ground-tiles.py --out mud           stage a new terrain in output/ (see below)
     python3 generate-ground-tiles.py --preview-only mud  quick look: just that terrain's sheet (default: the
                                                          first one), 4x, into output/preview-only/; writes
-                                                         nothing else (no src/assets, variants/, tilesets.json)
+                                                         nothing else (no content/art-v1, variants/, tilesets.json)
 
 Indoor floors (the shared house set) add three things: a PATTERN (planks, checker, tile grid) laid
 over every pixel of the terrain colour, RECTS terrains (rugs) built with straight edges instead of
@@ -40,7 +40,7 @@ the ragged template, and DECALS sheets — transparent single-cell overlays (sta
 names land in tilesets.json as `decals`. See PATTERNS / RECTS / DECALS below.
 
 A terrain in REPLACEMENTS that has no tilesets.json entry yet is NOT IMPORTED: a normal run skips
-it, so no unreferenced PNG lands in src/assets (assetUsage.test.ts would fail). `--out` builds such
+it, so no unreferenced PNG lands in content/art-v1 (assetUsage.test.ts would fail). `--out` builds such
 terrains (all of them, or only those named) into STAGING_DIR instead — sheet, variant strips and an
 `<name>-animations.json` with sheet-local tile indices — and leaves variants/ and tilesets.json
 untouched. Importing = register the sheet in tilesets.json, move the strips into variants/, rerun.
@@ -63,7 +63,7 @@ ROOT = Path(subprocess.run(["git", "rev-parse", "--show-toplevel"], cwd=HERE,
                            capture_output=True, text=True, check=True).stdout.strip())
 TEMPLATE = HERE / "template-grayscale-16x16.png"
 VARIANTS_DIR = HERE / "variants"
-OUTPUT_DIR = ROOT / "src/assets/sprites/tiles/ground"
+OUTPUT_DIR = ROOT / "content/art-v1/tiles/ground"
 STAGING_DIR = HERE / "output"
 
 # The flat gray in the template that becomes the terrain color.

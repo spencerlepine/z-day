@@ -10,7 +10,7 @@ condition variants (abandoned x2, damaged, burnt, collapsed roof, opt-in fortifi
 quonset, saltbox, gambrel, mansard, barrel, spire) in shingle, shake, tin, sod and split logs, valley
 joins and dormers; roof equipment and clutter (AC units, fans, vents, hatches, skylights, dishes, tanks,
 solar panels, rocks, puddles, moss, scrap); canopies on posts; shelled concrete ruins; game sheets +
-door atlases (`sheet`, not shipped). Sheet packing / gids / shipping to `src/assets` come later; nothing here touches the game.
+door atlases (`sheet`, not shipped). Sheet packing / gids / shipping to `content/art-v1` come later; nothing here touches the game.
 
 ```bash
 cd .claude/tools/art/world/structures/buildings
@@ -22,13 +22,13 @@ python3 -m bldgen overlays                        # every overlay on the test ho
 python3 -m bldgen mockups --shadow-enabled false  # any command: no cast shadows (building or ground)
 python3 -m bldgen render models/box/small.building.yaml --condition burnt   # one condition variant
 python3 -m bldgen sheet sheets/buildings-box.sheet.yaml           # pack the game sheet -> output/sheets/
-python3 -m bldgen sheet sheets/buildings-box.sheet.yaml --ship    # ...and into src/assets (see below first)
+python3 -m bldgen sheet sheets/buildings-box.sheet.yaml --ship    # ...and into content/art-v1 (see below first)
 python3 -m bldgen render models/box/*.building.yaml   # per model: every facing x height + preview.png
 ```
 
 ## Quick look (`--preview-only`)
 
-Iterate with this, not a full build: it renders only what one or two small previews need and writes them to `output/preview-only/` (git-ignored). It never writes `src/assets`, sheets, JSON, keys, locks or registries. Run the full command once the preview looks right.
+Iterate with this, not a full build: it renders only what one or two small previews need and writes them to `output/preview-only/` (git-ignored). It never writes `content/art-v1`, sheets, JSON, keys, locks or registries. Run the full command once the preview looks right.
 
 ```bash
 python3 -m bldgen render --preview-only models/<family>/<name>.building.yaml
@@ -550,7 +550,7 @@ wall materials, 50001-54160):
 | `buildings-mines` | 3210001 | 131 | 3312 (shipped, art only; not yet placed by the map generator; the Mines, `.dev/features/MINES-DESIGN.md`: timber headframe + shaft house 4x4 and steel headframe 4x3 (S only, door = the cage to L3), ore bin / tipple 3x3 (facade), mine office, assay shed, powder magazine (S only), hoist house h1/h2, change house 6x3) |
 
 Shipping: `--ship` writes `16x16-<sheet>.png` + `<sheet>.json` into
-`src/assets/sprites/tiles/objects/static/` and the door atlas into `.../interactable/`. Don't ship a
+`content/art-v1/tiles/objects/static/` and the door atlas into `.../interactable/`. Don't ship a
 sheet until the map generator places it: `src/__tests__/assetUsage.test.ts` fails the build on an
 asset nothing references.
 
@@ -649,5 +649,5 @@ spire stub), `models/canopies/` (gas canopy, gas station, carport), `models/ruin
 6. **Sheets** (done, not shipped): packing, per-cell colliders and depth line, door atlases, map test.
    Next: ship + wire into `tools/v2-map-generator` (the feature prompt's phases 4-5).
 
-The grayscale template (`src/assets/.../16x16-building-and-door.png`) stays where it is: the map
+The grayscale template (`content/art-v1/.../16x16-building-and-door.png`) stays where it is: the map
 generator still places it (`building-and-door` in `tools/v2-map-generator/lib/room.mjs`).

@@ -2,8 +2,8 @@ name: boulders
 firstgid: 5901
 max_tiles: 300
 columns: 16
-png: src/assets/sprites/tiles/objects/static/16x16-boulders.png
-json: src/assets/sprites/tiles/objects/static/boulders.json
+png: content/art-v1/tiles/objects/static/16x16-boulders.png
+json: content/art-v1/tiles/objects/static/boulders.json
 game_image: /sprites/tiles/objects/static/16x16-boulders.png
 # Rocks and boulders: bullets punch through (TilesetSystem `bulletCanPenetrate`).
 bullet_can_penetrate: true

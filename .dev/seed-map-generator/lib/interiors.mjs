@@ -1269,7 +1269,7 @@ function floorConnected(baseLayer, structureLayer, width, height) {
 const objectSheets = new Map();
 function objectSheet(name) {
   if (!objectSheets.has(name)) {
-    const sheet = JSON.parse(readFileSync(join(GAME_ROOT, 'src', 'assets', 'sprites', 'tiles', 'objects', 'static', `${name}.json`), 'utf-8'));
+    const sheet = JSON.parse(readFileSync(join(GAME_ROOT, 'content', 'art-v1', 'tiles', 'objects', 'static', `${name}.json`), 'utf-8'));
     sheet.cellsOf = new Map(Object.entries(sheet.objects).map(([object, o]) => {
       const tiles = Object.values(o.tiles);
       const x0 = Math.min(...tiles.map((t) => t.position.x));
@@ -1335,7 +1335,7 @@ export const WALL_DECALS_SHEET = 'wall-decals';
 let decalSplit = null;
 function wallDecalSplit() {
   if (decalSplit) return decalSplit;
-  const dir = join(GAME_ROOT, 'src', 'assets', 'sprites', 'tiles', 'objects', 'static');
+  const dir = join(GAME_ROOT, 'content', 'art-v1', 'tiles', 'objects', 'static');
   const tilesOf = (file) => Object.values(Object.values(JSON.parse(readFileSync(join(dir, file), 'utf-8')).objects)[0].tiles);
   decalSplit = new Map();
   if (!existsSync(join(dir, `${WALL_DECALS_SHEET}.json`))) return decalSplit;
@@ -1384,7 +1384,7 @@ export function templatePieceNames(structureLayer) {
 export function indoorSheet(material) {
   const key = material ?? '';
   if (!indoorSheets.has(key)) {
-    const dir = join(GAME_ROOT, 'src', 'assets', 'sprites', 'tiles', 'objects', 'static');
+    const dir = join(GAME_ROOT, 'content', 'art-v1', 'tiles', 'objects', 'static');
     const read = (file) => JSON.parse(readFileSync(join(dir, file), 'utf-8'));
     const tilesOf = (s) => Object.values(Object.values(s.objects)[0].tiles);
     const sheet = read(material ? `indoor-rooms-${material}.json` : '16x16-indoor-rooms.json');

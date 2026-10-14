@@ -44,10 +44,10 @@ $PY -m spritegen preview models/<name>.model                         # rest.png,
 `make-sheets.py` writes the 50cal's layout: `56x56-idle-sheet.png` + `idle.json` (seven rows in one
 strip, `idle_<row>_0`), `56x56-fire-sheet.png` + `fire.json` (the same frames as `fire_<row>_0`,
 no flash yet) and `floor.png`. Copy `output/<name>/game/*` to
-`src/assets/sprites/mounted-weapons/<name>/`.
+`content/art-v1/mounted-weapons/<name>/`.
 
 `make-projectiles.py` draws the in-flight sprites (`ballista-bolt`, `sonic-wave`, `twin-tracer`)
-straight into `src/assets/sprites/items/projectile-weapons/` (`MountedWeaponDef.tracerSprite`).
+straight into `content/art-v1/items/projectile-weapons/` (`MountedWeaponDef.tracerSprite`).
 The mk19, potato cannon, recoilless and rocket pods fire the player's grenade, potato and
 `rocket-tiny` rounds instead (`MountedWeaponDef.round`).
 
@@ -98,7 +98,7 @@ $PY scripts/mounted-weapons/make-tank.py tank --fire   # fire-on-hull.gif, fire_
 ```
 
 Copy `output/mounted-tank-turret/game/*` and `output/tank-hull/game/*` to
-`src/assets/sprites/mounted-weapons/mounted-tank-olive/` (the `-tan` pair to `mounted-tank-tan/`).
+`content/art-v1/mounted-weapons/mounted-tank-olive/` (the `-tan` pair to `mounted-tank-tan/`).
 The hull is rendered at yaw 0 (east-west) and -90 (north-south); the barrel reaches past the
 renderer's default ray start, hence `render.reach: 6` in both models.
 
@@ -111,7 +111,7 @@ tank (`VEHICLES` in `make-tank.py`), but in a 96x80 frame anchored at [48, 48.5]
 the feet), and draw them over the hull and over or under the turret in `make-previews.py`'s order.
 In game that is `gunnerLift: 10` plus `gunnerCropBottom: 6`, which sorts the gunner between hull and
 turret. Copy `output/mounted-humvee-turret/game/*` and `output/humvee-hull/game/hull-*.png` to
-`src/assets/sprites/mounted-weapons/mounted-humvee-olive/` (the `-tan` pair to `mounted-humvee-tan/`).
+`content/art-v1/mounted-weapons/mounted-humvee-olive/` (the `-tan` pair to `mounted-humvee-tan/`).
 
 ```bash
 $PY scripts/mounted-weapons/make-sheets.py mounted-humvee-turret mounted-humvee-turret-tan

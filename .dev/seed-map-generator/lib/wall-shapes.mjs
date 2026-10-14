@@ -22,7 +22,7 @@ import { weightedKey } from './biome-objects.mjs';
 import { isLiquidGid } from './floors.mjs';
 import { LayerName } from './tiles.mjs';
 
-const STATIC = join(GAME_ROOT, 'src', 'assets', 'sprites', 'tiles', 'objects', 'static');
+const STATIC = join(GAME_ROOT, 'content', 'art-v1', 'tiles', 'objects', 'static');
 const TABLES = join(GAME_ROOT, '.claude', 'tools', 'art', 'world', 'structures', 'interior-walls', 'shape-tables');
 const NEIGHBOURS = [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]];
 export const SPILL_DIRS = { s: [0, 1], w: [-1, 0], e: [1, 0] };

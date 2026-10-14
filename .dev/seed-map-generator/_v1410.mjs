@@ -39,11 +39,12 @@ import {
 } from './generate-maps.mjs';
 import { sunkenKeyedCells, waterKey } from './lib/sunken-water.mjs';
 import { GAME_ROOT } from './lib/config.mjs';
+import { SPRITES_DIR } from '../../content/servedPaths.ts';
 
 const ASSETS_DIR = join(import.meta.dirname, '..', '..', 'src', 'assets');
 const MAPS_DIR = join(ASSETS_DIR, 'maps');
-const GROUND_DIR = join(ASSETS_DIR, 'sprites', 'tiles', 'ground');
-const OBJECTS_DIR = join(ASSETS_DIR, 'sprites', 'tiles', 'objects');
+const GROUND_DIR = join(GAME_ROOT, SPRITES_DIR, 'tiles', 'ground');
+const OBJECTS_DIR = join(GAME_ROOT, SPRITES_DIR, 'tiles', 'objects');
 
 const MATERIAL_FIRSTGID = {
   grass: 1001, dirt: 1021, gravel: 1041, water: 1061, sidewalk: 1121, 'dirt-road': 1141, 'dead-grass': 1161, bog: 1181,

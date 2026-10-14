@@ -2,8 +2,8 @@ name: woods-props
 firstgid: 15101
 max_tiles: 300
 columns: 16
-png: src/assets/sprites/tiles/objects/static/16x16-woods-props.png
-json: src/assets/sprites/tiles/objects/static/woods-props.json
+png: content/art-v1/tiles/objects/static/16x16-woods-props.png
+json: content/art-v1/tiles/objects/static/woods-props.json
 game_image: /sprites/tiles/objects/static/16x16-woods-props.png
 minimap_color: "#5a4a38"
 description: >-

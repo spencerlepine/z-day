@@ -13,8 +13,8 @@ from PIL import Image, ImageDraw
 
 from .model import REPO
 
-ITEMS = os.path.join(REPO, "src", "assets", "sprites", "items")
-GROUND = os.path.join(REPO, "src", "assets", "sprites", "tiles", "ground")
+ITEMS = os.path.join(REPO, "content", "art-v1", "items")
+GROUND = os.path.join(REPO, "content", "art-v1", "tiles", "ground")
 GROUNDS = ["grass", "forest-floor", "dirt", "concrete-floor", "wood-plank"]
 GROUND_ITEM_SIZE = 12      # src/systems/gameplay/ItemSystem.ts
 BG = (24, 26, 22, 255)
@@ -30,7 +30,7 @@ def zoom(img, k):
 # ------------------------------------------------------------------ the game's current art
 
 def frame_index():
-    """Every frame name under src/assets/sprites/items -> (json path, png path, (x, y, w, h))."""
+    """Every frame name under content/art-v1/items -> (json path, png path, (x, y, w, h))."""
     out = {}
     for js in sorted(glob.glob(os.path.join(ITEMS, "*.json")) + glob.glob(os.path.join(ITEMS, "*", "*.json"))):
         with open(js) as fh:

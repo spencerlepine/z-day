@@ -7,7 +7,7 @@ import fs from 'fs';
 import path from 'path';
 import { PNG } from 'pngjs';
 
-import { ASSETS_DIR, GROUND_TILESETS, MAPS_DIR, GRAPH_FILE, MINIMAP_FILE } from '../lib/paths.ts';
+import { assetFile, GROUND_TILESETS, MAPS_DIR, GRAPH_FILE, MINIMAP_FILE } from '../lib/paths.ts';
 import { groundMaterialOf, isGroundSheet } from '../lib/tiles.ts';
 import { sheetInfo } from '../lib/depth/art.ts';
 import type { GameMap, Grid, Roads } from '../lib/types.ts';
@@ -41,7 +41,7 @@ for (const f of fs.readdirSync(MAPS_DIR).filter((f) => f.endsWith('_overworld.js
 }
 const images = new Map<string, PNG>();
 const imageOf = (s: Sheet) => {
-  if (!images.has(s.name)) images.set(s.name, PNG.sync.read(fs.readFileSync(path.join(ASSETS_DIR, s.image))));
+  if (!images.has(s.name)) images.set(s.name, PNG.sync.read(fs.readFileSync(assetFile(s.image))));
   return images.get(s.name)!;
 };
 

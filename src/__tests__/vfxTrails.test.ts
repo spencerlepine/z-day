@@ -16,6 +16,7 @@ import { marchRay, RayStop } from '../systems/gameplay/RayMarch';
 import { jitterSpray } from '../systems/gameplay/SprayCone';
 import { frameIndexAt } from '../systems/render/SheetFrames';
 import { existsSync } from 'fs';
+import { servedFile } from '../../content/servedPaths';
 import { join } from 'path';
 import { createRng } from '../Rng';
 
@@ -255,7 +256,7 @@ describe('vfx sheets', () => {
 	it('names a sheet that exists for every effect', () => {
 		for (const effect of Object.values(VfxEffect)) {
 			expect(
-				existsSync(join(__dirname, '..', 'assets', VFX_SHEET_PATHS[effect])),
+				existsSync(join(__dirname, '..', '..', servedFile(VFX_SHEET_PATHS[effect]))),
 			).toBe(true);
 		}
 	});

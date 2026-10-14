@@ -17,7 +17,7 @@ from pathlib import Path
 from shapes.scene import base_of
 from template import ROOT
 
-STATIC = ROOT / 'src' / 'assets' / 'sprites' / 'tiles' / 'objects' / 'static'
+STATIC = ROOT / 'content' / 'art-v1' / 'tiles' / 'objects' / 'static'
 MAPS = ROOT / 'src' / 'assets' / 'maps'
 NEIGHBOURS = [(-1, -1), (0, -1), (1, -1), (-1, 0), (1, 0), (-1, 1), (0, 1), (1, 1)]
 

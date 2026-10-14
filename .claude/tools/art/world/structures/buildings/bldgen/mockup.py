@@ -6,7 +6,7 @@ from PIL import Image, ImageDraw
 
 from .model import GAME_ROOT, TILE, ROOT
 
-ASSETS = GAME_ROOT / "src" / "assets" / "sprites"
+ASSETS = GAME_ROOT / "content" / "art-v1"
 GROUND_SHEETS = {"grass": "16x16-grass.png", "dirt": "16x16-dirt.png", "sidewalk": "16x16-sidewalk.png",
                  "forest-floor": "16x16-forest-floor.png"}
 BG = (24, 22, 20, 255)

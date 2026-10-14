@@ -12,7 +12,7 @@ import { isLiquidGid } from './floors.mjs';
 const sheets = new Map();
 export function furnitureSheet(name) {
   if (!sheets.has(name)) {
-    const sheet = JSON.parse(readFileSync(join(GAME_ROOT, 'src', 'assets', 'sprites', 'tiles', 'objects', 'static', `${name}.json`), 'utf-8'));
+    const sheet = JSON.parse(readFileSync(join(GAME_ROOT, 'content', 'art-v1', 'tiles', 'objects', 'static', `${name}.json`), 'utf-8'));
     sheet.cellsOf = new Map(Object.entries(sheet.objects).map(([object, o]) => {
       const tiles = Object.values(o.tiles);
       const x0 = Math.min(...tiles.map((t) => t.position.x));

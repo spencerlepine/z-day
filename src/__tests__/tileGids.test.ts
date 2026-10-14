@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { readdirSync, readFileSync } from 'fs';
 import { join } from 'path';
+import { servedFile } from '../../content/servedPaths';
 
 /**
  * Every tileset owns the gid block [firstgid, firstgid + columns * rows), and a map cell stores
@@ -14,7 +15,7 @@ import { join } from 'path';
  * `position` disagrees with its gid would render another tile's pixels.
  */
 
-const ASSETS = join(__dirname, '..', 'assets', 'sprites', 'tiles');
+const ASSETS = join(__dirname, '..', '..', 'content', 'art-v1', 'tiles');
 
 interface Block {
 	name: string;
@@ -115,7 +116,7 @@ describe('tile gid blocks', () => {
 		const mismatches: string[] = [];
 		for (const ts of terrain.tilesets ?? terrain) {
 			const png = readFileSync(
-				join(ASSETS, '..', '..', ts.image.replace(/^\//, '')),
+				join(__dirname, '..', '..', servedFile(ts.image)),
 			);
 			const width = png.readUInt32BE(16);
 			const height = png.readUInt32BE(20);

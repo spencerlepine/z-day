@@ -1,9 +1,15 @@
 import { describe, it, expect } from 'vitest';
 import { readdirSync, readFileSync, statSync } from 'fs';
 import { join, relative, dirname, posix } from 'path';
+import {
+	PUBLIC_DIR,
+	SPRITES_DIR,
+	SPRITES_URL,
+	servedFile,
+} from '../../content/servedPaths';
 
 /**
- * Flags asset files under `src/assets/` that no source file — or reachable asset
+ * Flags asset files under `src/assets/` and `content/art-v1/` that no source file — or reachable asset
  * JSON — references, so the folder can't quietly accumulate leftovers.
  *
  * This test is written to need no maintenance. It does not hold a list of assets
@@ -30,10 +36,15 @@ import { join, relative, dirname, posix } from 'path';
  *
  * Both `publicDir` forms resolve to the same tree: Vite serves `src/assets` as
  * the public root, so `/sfx/x.wav` and `/src/assets/sfx/x.wav` are one file.
+ * Likewise the sprite art in `content/art-v1` is served at `/sprites/`, so
+ * `/sprites/x.png` and `/content/art-v1/x.png` are one file. Assets are keyed
+ * by their served path (`sfx/x.wav`, `sprites/x.png`), whichever tree holds them.
  */
 
 const REPO_ROOT = join(__dirname, '..', '..');
-const ASSETS_DIR = join(REPO_ROOT, 'src', 'assets');
+const ASSETS_DIR = join(REPO_ROOT, PUBLIC_DIR);
+const SPRITES_ROOT = join(REPO_ROOT, SPRITES_DIR);
+const SPRITES_KEY = SPRITES_URL.slice(1);
 
 /** Extensions considered shipped assets — the things this test audits. */
 const ASSET_EXTS = [
@@ -96,10 +107,11 @@ function walk(dir: string, out: string[] = []): string[] {
 	return out;
 }
 
-/** Every asset file, as a path relative to `src/assets` with forward slashes. */
+/** Every asset file, as its served path without the leading slash. */
 function listAssets(): string[] {
-	return walk(ASSETS_DIR)
-		.map((f) => relative(ASSETS_DIR, f).split(/[\\/]/).join('/'))
+	const under = (dir: string, prefix: string) =>
+		walk(dir).map((f) => prefix + relative(dir, f).split(/[\\/]/).join('/'));
+	return [...under(ASSETS_DIR, ''), ...under(SPRITES_ROOT, SPRITES_KEY)]
 		.filter((f) => ASSET_EXTS.includes(f.split('.').pop()!.toLowerCase()))
 		.filter((f) => !IGNORED.some((re) => re.test(f)));
 }
@@ -115,7 +127,7 @@ function listSourceFiles(): string[] {
 	});
 	for (const { dir, exts } of SOURCE_GLOBS) {
 		for (const file of walk(join(REPO_ROOT, dir))) {
-			if (file.startsWith(ASSETS_DIR)) continue;
+			if (file.startsWith(ASSETS_DIR) || file.startsWith(SPRITES_ROOT)) continue;
 			if (exts.some((ext) => file.endsWith(ext))) files.push(file);
 		}
 	}
@@ -166,7 +178,7 @@ function extractTokens(text: string): Array<{ value: string; exact: boolean }> {
 const ASSET_EXT_RE = new RegExp(`\\.(${ASSET_EXTS.join('|')})$`, 'i');
 
 interface AssetRef {
-	/** Glob relative to `src/assets`, forward-slashed. */
+	/** Glob over served paths (no leading slash), forward-slashed. */
 	glob: string;
 	/**
 	 * True when the token was an unambiguous, fully-rooted path (`/sprites/x.png`) — the
@@ -190,7 +202,11 @@ function toAssetGlob(
 	if (!value) return null;
 
 	let rooted = exact;
-	if (value.startsWith('/src/assets/'))
+	if (value.startsWith(`/${SPRITES_DIR}/`))
+		value = SPRITES_KEY + value.slice(SPRITES_DIR.length + 2);
+	else if (value.startsWith(`${SPRITES_DIR}/`))
+		value = SPRITES_KEY + value.slice(SPRITES_DIR.length + 1);
+	else if (value.startsWith('/src/assets/'))
 		value = value.slice('/src/assets/'.length);
 	else if (value.startsWith('src/assets/'))
 		value = value.slice('src/assets/'.length);
@@ -258,7 +274,10 @@ function computeReachable(assets: string[]): {
 		if (pending.length === 0) break;
 		for (const asset of pending) {
 			scanned.add(asset);
-			addFrom(readFileSync(join(ASSETS_DIR, asset), 'utf8'), dirname(asset));
+			addFrom(
+				readFileSync(join(REPO_ROOT, servedFile(`/${asset}`)), 'utf8'),
+				dirname(asset),
+			);
 		}
 	}
 

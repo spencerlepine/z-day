@@ -1,9 +1,10 @@
 import { describe, it, expect } from 'vitest';
 import { readdirSync, readFileSync, statSync } from 'fs';
 import { join } from 'path';
+import { PUBLIC_DIR, SPRITES_DIR } from '../../content/servedPaths';
 
 const REPO_ROOT = join(__dirname, '..', '..');
-const ASSETS_DIR = join(REPO_ROOT, 'src', 'assets');
+const ASSET_DIRS = [PUBLIC_DIR, SPRITES_DIR].map((dir) => join(REPO_ROOT, dir));
 const CREDIT_FILE_RE = /(^|\/)\d{3}_CREDIT\.txt$/;
 
 function walk(dir: string, out: string[] = []): string[] {
@@ -21,12 +22,14 @@ describe('asset credits', () => {
 			join(REPO_ROOT, 'src', 'ui', 'screens', 'CreditsScreenUI.ts'),
 			'utf8',
 		);
-		const creditFiles = walk(ASSETS_DIR).filter((file) =>
-			CREDIT_FILE_RE.test(
-				file
-					.slice(ASSETS_DIR.length + 1)
-					.split(/[\\/]/)
-					.join('/'),
+		const creditFiles = ASSET_DIRS.flatMap((dir) =>
+			walk(dir).filter((file) =>
+				CREDIT_FILE_RE.test(
+					file
+						.slice(dir.length + 1)
+						.split(/[\\/]/)
+						.join('/'),
+				),
 			),
 		);
 

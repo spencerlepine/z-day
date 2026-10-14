@@ -10,7 +10,7 @@ import { weightedKey } from './biome-objects.mjs';
 
 /** The ground sheets of tilesets.json by name (.claude/tools/art/world/terrain/ground writes them). */
 const groundSheets = new Map(JSON.parse(readFileSync(
-  join(GAME_ROOT, 'src', 'assets', 'sprites', 'tiles', 'ground', 'tilesets.json'), 'utf-8',
+  join(GAME_ROOT, 'content', 'art-v1', 'tiles', 'ground', 'tilesets.json'), 'utf-8',
 )).tilesets.map((entry) => [entry.name, entry]));
 
 /** Every gid of a `liquid` ground sheet (water, swamp water): floor no one stands on (its tiles carry colliders). */
@@ -418,7 +418,7 @@ export function paintZoneFloors({ setName, skin, mapId, width, height, baseLayer
 function objectGids(objects) {
   const gids = new Set();
   for (const [sheetName, names] of Object.entries(objects)) {
-    const sheet = JSON.parse(readFileSync(join(GAME_ROOT, 'src', 'assets', 'sprites', 'tiles', 'objects', 'static', `${sheetName}.json`), 'utf-8'));
+    const sheet = JSON.parse(readFileSync(join(GAME_ROOT, 'content', 'art-v1', 'tiles', 'objects', 'static', `${sheetName}.json`), 'utf-8'));
     for (const name of names) for (const tile of Object.values(sheet.objects[name]?.tiles ?? {})) gids.add(tile.gid);
   }
   return gids;

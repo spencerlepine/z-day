@@ -26,7 +26,7 @@ import { gidFor, isWaterGid, Material, PAVED_MATERIALS, Tile } from './tiles.mjs
 
 /** Pixel size of a map cell — object sheets are cut at the same size. */
 export const CELL_PX = 16;
-const OBJECT_SHEET_DIR = join(GAME_ROOT, 'src', 'assets', 'sprites', 'tiles', 'objects', 'static');
+const OBJECT_SHEET_DIR = join(GAME_ROOT, 'content', 'art-v1', 'tiles', 'objects', 'static');
 
 /** Whether a tile's `solid` (true, a box, or a list of boxes) blocks part of its OWN cell. */
 function solidCoversCell(solid) {

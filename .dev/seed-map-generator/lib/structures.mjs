@@ -520,7 +520,7 @@ export function placeBuildings(structureLayer, width, height, occupancy, interio
 const buildingSheets = new Map();
 export function buildingSheet(name) {
   if (!buildingSheets.has(name)) {
-    const file = join(GAME_ROOT, 'src', 'assets', 'sprites', 'tiles', 'objects', 'static', `${name}.json`);
+    const file = join(GAME_ROOT, 'content', 'art-v1', 'tiles', 'objects', 'static', `${name}.json`);
     buildingSheets.set(name, JSON.parse(readFileSync(file, 'utf-8')));
   }
   return buildingSheets.get(name);
@@ -1176,7 +1176,7 @@ export function placeConnectionDoor(interactables, structureLayer, plan, width, 
 const wallSheets = new Map();
 function wallSheet(material) {
   if (!wallSheets.has(material)) {
-    const file = join(GAME_ROOT, 'src', 'assets', 'sprites', 'tiles', 'objects', 'static', `outdoor-walls-${material}.json`);
+    const file = join(GAME_ROOT, 'content', 'art-v1', 'tiles', 'objects', 'static', `outdoor-walls-${material}.json`);
     wallSheets.set(material, JSON.parse(readFileSync(file, 'utf-8')));
   }
   return wallSheets.get(material);

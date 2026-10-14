@@ -2,8 +2,8 @@ name: ground-cover
 firstgid: 6501
 max_tiles: 300
 columns: 16
-png: src/assets/sprites/tiles/objects/static/16x16-ground-cover.png
-json: src/assets/sprites/tiles/objects/static/ground-cover.json
+png: content/art-v1/tiles/objects/static/16x16-ground-cover.png
+json: content/art-v1/tiles/objects/static/ground-cover.json
 game_image: /sprites/tiles/objects/static/16x16-ground-cover.png
 minimap_color: "#3a4130"
 description: >-

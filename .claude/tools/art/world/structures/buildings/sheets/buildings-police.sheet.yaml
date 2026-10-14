@@ -5,11 +5,11 @@ name: buildings-police
 firstgid: 420001
 max_tiles: 10000
 columns: 48
-png: src/assets/sprites/tiles/objects/static/16x16-buildings-police.png
-json: src/assets/sprites/tiles/objects/static/buildings-police.json
+png: content/art-v1/tiles/objects/static/16x16-buildings-police.png
+json: content/art-v1/tiles/objects/static/buildings-police.json
 game_image: /sprites/tiles/objects/static/16x16-buildings-police.png
-doors_png: src/assets/sprites/tiles/objects/interactable/16x16-buildings-police-doors.png
-doors_json: src/assets/sprites/tiles/objects/interactable/buildings-police-doors.json
+doors_png: content/art-v1/tiles/objects/interactable/16x16-buildings-police-doors.png
+doors_json: content/art-v1/tiles/objects/interactable/buildings-police-doors.json
 doors_game_image: /sprites/tiles/objects/interactable/16x16-buildings-police-doors.png
 minimap_color: "#5a5048"
 description: >-

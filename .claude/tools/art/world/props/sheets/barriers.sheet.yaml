@@ -2,8 +2,8 @@ name: barriers
 firstgid: 10101
 max_tiles: 300
 columns: 16
-png: src/assets/sprites/tiles/objects/static/16x16-barriers.png
-json: src/assets/sprites/tiles/objects/static/barriers.json
+png: content/art-v1/tiles/objects/static/16x16-barriers.png
+json: content/art-v1/tiles/objects/static/barriers.json
 game_image: /sprites/tiles/objects/static/16x16-barriers.png
 minimap_color: "#6e4a32"
 description: >-

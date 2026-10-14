@@ -6,7 +6,7 @@ dithers into black at its foot and the hole is solid black, so it looks as if yo
 
     cd .claude/tools/art/world/terrain/ledges/outdoor
     python3 void.py            # to output/ only, for looking at (void-*)
-    python3 void.py --ship     # into src/assets + void-pieces.lock.json + void-ledges.keys.json
+    python3 void.py --ship     # into content/art-v1 + void-pieces.lock.json + void-ledges.keys.json
     LEDGE_VOID_MAPS=60 python3 void.py      # quick iteration (default 1500 per kind)
     python3 void.py --preview-only [shore]   # quick look: the scene on one shore (default: the first) at 1x in
                                          # output/preview-only/, LEDGE_VOID_MAPS default 40; no sheet, keys or lock

@@ -2,8 +2,8 @@ name: police-props
 firstgid: 700001
 max_tiles: 400
 columns: 16
-png: src/assets/sprites/tiles/objects/static/16x16-police-props.png
-json: src/assets/sprites/tiles/objects/static/police-props.json
+png: content/art-v1/tiles/objects/static/16x16-police-props.png
+json: content/art-v1/tiles/objects/static/police-props.json
 game_image: /sprites/tiles/objects/static/16x16-police-props.png
 minimap_color: "#3e4339"
 description: >-

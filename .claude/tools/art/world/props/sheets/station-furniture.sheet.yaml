@@ -2,8 +2,8 @@ name: station-furniture
 firstgid: 96001
 max_tiles: 400
 columns: 16
-png: src/assets/sprites/tiles/objects/static/16x16-station-furniture.png
-json: src/assets/sprites/tiles/objects/static/station-furniture.json
+png: content/art-v1/tiles/objects/static/16x16-station-furniture.png
+json: content/art-v1/tiles/objects/static/station-furniture.json
 game_image: /sprites/tiles/objects/static/16x16-station-furniture.png
 minimap_color: "#3e4339"
 description: >-

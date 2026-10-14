@@ -12,12 +12,12 @@ PY="$(git rev-parse --show-toplevel)/.claude/tools/art/characters/body-sheets/.v
 $PY generate-wall-decals.py                  # output/ only
 $PY generate-wall-decals.py --sat 0.7 --val 0.85
 $PY generate-wall-decals.py --materials drywall log
-$PY generate-wall-decals.py --ship           # into src/assets
+$PY generate-wall-decals.py --ship           # into content/art-v1
 ```
 
 ## Quick look (`--preview-only`)
 
-Iterate with this, not a full build: it renders only what one or two small previews need and writes them to `output/preview-only/` (git-ignored). It never writes `src/assets`, sheets, JSON, keys, locks or registries. Run the full command once the preview looks right.
+Iterate with this, not a full build: it renders only what one or two small previews need and writes them to `output/preview-only/` (git-ignored). It never writes `content/art-v1`, sheets, JSON, keys, locks or registries. Run the full command once the preview looks right.
 
 ```bash
 python3 generate-wall-decals.py --preview-only poster --materials log

@@ -2,8 +2,8 @@ name: airfield-decals
 firstgid: 3307001
 max_tiles: 1000
 columns: 16
-png: src/assets/sprites/tiles/objects/static/16x16-airfield-decals.png
-json: src/assets/sprites/tiles/objects/static/airfield-decals.json
+png: content/art-v1/tiles/objects/static/16x16-airfield-decals.png
+json: content/art-v1/tiles/objects/static/airfield-decals.json
 game_image: /sprites/tiles/objects/static/16x16-airfield-decals.png
 minimap_color: "#3e3c38"
 description: >-

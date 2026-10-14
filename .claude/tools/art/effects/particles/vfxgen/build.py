@@ -16,7 +16,7 @@ from .render import render_frame, to_rgba
 GAME_ROOT = subprocess.run(["git", "rev-parse", "--show-toplevel"], cwd=REPO,
                            capture_output=True, text=True, check=True).stdout.strip()
 # Ground tiles the previews draw effects on (read only; a flat colour stands in if missing).
-GROUND_DIR = os.path.join(GAME_ROOT, "src", "assets", "sprites", "tiles", "ground")
+GROUND_DIR = os.path.join(GAME_ROOT, "content", "art-v1", "tiles", "ground")
 GROUNDS = (("grass", (62, 92, 76)), ("concrete-floor", (112, 110, 102)), ("dirt", (64, 52, 42)))
 
 _M = None          # model shared with worker processes (fork)

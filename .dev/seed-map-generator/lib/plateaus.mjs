@@ -31,7 +31,7 @@ import { gidFor, isMaterialGid, Material, Tile } from './tiles.mjs';
 import { planStructureGround } from './ground-plan.mjs';
 
 /** The sheet, as the ledge generator wrote it (names and gids), and its keys (kept out of the bundled sheet). */
-const SHEET = JSON.parse(readFileSync(join(GAME_ROOT, 'src', 'assets', 'sprites', 'tiles', 'objects', 'static', 'ledges.json'), 'utf-8'));
+const SHEET = JSON.parse(readFileSync(join(GAME_ROOT, 'content', 'art-v1', 'tiles', 'objects', 'static', 'ledges.json'), 'utf-8'));
 const KEYS = oldLayout(JSON.parse(readFileSync(join(GAME_ROOT, '.claude', 'tools', 'art', 'world', 'terrain', 'ledges', 'outdoor', 'ledges.keys.json'), 'utf-8')));
 /** The keys file's current layout (materials[m] = {sheet, edgeGid, cliffGid}, shared `pieces` / `cliffPieces` with an `index`) as the per-material tile lists read below. */
 function oldLayout(K) {
@@ -51,7 +51,7 @@ export const LEDGE_TILESET = SHEET.name;
 /** Every material's sheet: `ledges`, and the sheet of its own any later material has (keys file `sheets`). */
 const SHEETS = new Map([[SHEET.name, SHEET]]);
 for (const name of new Set(Object.values(KEYS.sheets ?? {}))) {
-  if (!SHEETS.has(name)) SHEETS.set(name, JSON.parse(readFileSync(join(GAME_ROOT, 'src', 'assets', 'sprites', 'tiles', 'objects', 'static', `${name}.json`), 'utf-8')));
+  if (!SHEETS.has(name)) SHEETS.set(name, JSON.parse(readFileSync(join(GAME_ROOT, 'content', 'art-v1', 'tiles', 'objects', 'static', `${name}.json`), 'utf-8')));
 }
 const sheetOf = (material) => SHEETS.get(KEYS.sheets?.[material] ?? SHEET.name);
 const KEY_R = (KEYS.keyWindow - 1) / 2;

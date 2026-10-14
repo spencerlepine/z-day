@@ -2,8 +2,8 @@ name: train-cars
 firstgid: 3000001
 max_tiles: 3000
 columns: 30
-png: src/assets/sprites/tiles/objects/static/16x16-train-cars.png
-json: src/assets/sprites/tiles/objects/static/train-cars.json
+png: content/art-v1/tiles/objects/static/16x16-train-cars.png
+json: content/art-v1/tiles/objects/static/train-cars.json
 game_image: /sprites/tiles/objects/static/16x16-train-cars.png
 minimap_color: "#3b3a3a"
 description: >-

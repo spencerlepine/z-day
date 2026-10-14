@@ -17,5 +17,5 @@ Non-negotiables:
   `edge_alpha`; fire is emissive and opaque. Never pure white.
 - Look at your output at 1x (`strip`); trail particles also in `preview/<effect>-trail.gif`.
   `python -m vfxgen build` must finish with **zero warnings**.
-- Sheets stay in `output/`. Never copy them into `src/assets/` until the game references them
+- Sheets stay in `output/`. Never copy them into `content/art-v1/` until the game references them
   (the asset-usage test fails the build on unreferenced files).

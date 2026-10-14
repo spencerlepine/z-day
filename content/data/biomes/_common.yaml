@@ -8,7 +8,7 @@
 #   dirt: share of the biome's land left bare dirt (never on liquids)
 #   stairs: dirt | stone | log; style of the stairs between ledge levels
 #   riverSource: true = rivers start at this biome's cells and run out across the others (lakes, ocean)
-#   ground: recipe, applied in order, a later rule paints over an earlier one; material -> ground tilesheet id (src/assets/sprites/tiles/ground/tilesets.json)
+#   ground: recipe, applied in order, a later rule paints over an earlier one; material -> ground tilesheet id (content/art-v1/tiles/ground/tilesets.json)
 #     base: fills the whole biome
 #     patches: { scale, coverage }  noise blobs ~scale tiles across covering that share of the biome
 #     border: { within, scale }  tiles closer than `within` to the biome's edge; within: [min, max] wanders between the two over ~scale tiles

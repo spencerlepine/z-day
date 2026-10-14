@@ -58,7 +58,7 @@ Every stage that changes tracked files must leave `npm --prefix <wt> run build` 
 - **Dead code.** `noUnusedLocals` + `noUnusedParameters`. Prefix a deliberately unused parameter
   with `_`; an unread private field must be deleted.
 - **Unused or missing assets.** `src/__tests__/assetUsage.test.ts` fails on any file under
-  `src/assets/` nothing references, and on any `/sprites/...`-style path to a missing file.
+  `src/assets/` or `content/art-v1/` nothing references, and on any `/sprites/...`-style path to a missing file.
   Mockups, reference art and unwired sounds go in `.dev/assets/`, never `src/assets/`.
 - **Rarity tiers out of order.** `rarity.test.ts` requires the `Rarity` enum order, descending
   `RARITY_WEIGHTS`, and non-overlapping weapon `attackStat` bands to agree. One `ItemId` per

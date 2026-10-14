@@ -2,8 +2,8 @@ name: lab-entrance-props
 firstgid: 753001
 max_tiles: 1000
 columns: 16
-png: src/assets/sprites/tiles/objects/static/16x16-lab-entrance-props.png
-json: src/assets/sprites/tiles/objects/static/lab-entrance-props.json
+png: content/art-v1/tiles/objects/static/16x16-lab-entrance-props.png
+json: content/art-v1/tiles/objects/static/lab-entrance-props.json
 game_image: /sprites/tiles/objects/static/16x16-lab-entrance-props.png
 minimap_color: "#3d413b"
 description: >-

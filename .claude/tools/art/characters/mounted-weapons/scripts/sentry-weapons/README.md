@@ -19,7 +19,7 @@ $PY scripts/sentry-weapons/make-sheets.py sentry-<name> [...]     # game sheets 
 
 `make-sheets.py` re-cuts the build's `right` facing into the mounted guns' layout: one row per cone
 step (`idle_cone_<s>_0`, `fire_cone_<s>_<k>`), read by the game as the gun's `facings`. Copy
-`output/<name>/game/*` to `src/assets/sprites/mounted-weapons/<name>/`.
+`output/<name>/game/*` to `content/art-v1/mounted-weapons/<name>/`.
 
 `build` writes two four-direction sheets (down / right / up rows, the game mirrors left):
 

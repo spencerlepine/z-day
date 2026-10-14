@@ -26,7 +26,7 @@ import {
 	FRAME_DURATION,
 } from '../systems/render/AnimationSystem';
 
-const ASSETS = join(__dirname, '..', 'assets');
+const ASSETS = join(__dirname, '..', '..', 'content', 'art-v1');
 const readAtlas = (path: string) =>
 	JSON.parse(readFileSync(join(ASSETS, path), 'utf-8'));
 
@@ -56,7 +56,7 @@ describe('AnimationSystem atlas meta', () => {
 	});
 
 	it('reads fps, loop and a normalised anchor from meta', async () => {
-		serve(readAtlas('sprites/vfx/smolder-tall/smolder-tall.json'));
+		serve(readAtlas('vfx/smolder-tall/smolder-tall.json'));
 		await anim.load(
 			'smolder-tall',
 			'/sprites/vfx/smolder-tall/smolder-tall.json',
@@ -69,7 +69,7 @@ describe('AnimationSystem atlas meta', () => {
 	});
 
 	it('paces by the sheet fps when no frameDuration is passed', async () => {
-		serve(atFps(readAtlas('sprites/vfx/steam/steam.json'), 8));
+		serve(atFps(readAtlas('vfx/steam/steam.json'), 8));
 		await anim.load('steam', '/sprites/vfx/steam/steam.json');
 		const set = anim.getSet('steam')!;
 		anim.play('a', 'steam', 'steam');
@@ -80,7 +80,7 @@ describe('AnimationSystem atlas meta', () => {
 	});
 
 	it('an explicit frameDuration still wins over the sheet fps', async () => {
-		serve(atFps(readAtlas('sprites/vfx/steam/steam.json'), 8));
+		serve(atFps(readAtlas('vfx/steam/steam.json'), 8));
 		await anim.load('steam', '/sprites/vfx/steam/steam.json');
 		const set = anim.getSet('steam')!;
 		anim.play('a', 'steam', 'steam');
@@ -88,7 +88,7 @@ describe('AnimationSystem atlas meta', () => {
 	});
 
 	it('a looping sheet wraps and never finishes', async () => {
-		serve(readAtlas('sprites/vfx/smolder-small/smolder-small.json'));
+		serve(readAtlas('vfx/smolder-small/smolder-small.json'));
 		await anim.load(
 			'smolder-small',
 			'/sprites/vfx/smolder-small/smolder-small.json',
@@ -101,7 +101,7 @@ describe('AnimationSystem atlas meta', () => {
 	});
 
 	it('a one-shot sheet holds its last frame and finishes a frame after showing it', async () => {
-		serve(oneShot(readAtlas('sprites/vfx/steam/steam.json'))); // 12 frames at 10 fps
+		serve(oneShot(readAtlas('vfx/steam/steam.json'))); // 12 frames at 10 fps
 		await anim.load('steam', '/sprites/vfx/steam/steam.json');
 		const set = anim.getSet('steam')!;
 		anim.play('a', 'steam', 'steam');
@@ -119,7 +119,7 @@ describe('AnimationSystem atlas meta', () => {
 	});
 
 	it('a sheet with no fps / loop / anchor behaves as before: FRAME_DURATION, looping, no anchor', async () => {
-		const atlas = readAtlas('sprites/effects/fire.json');
+		const atlas = readAtlas('effects/fire.json');
 		expect(atlas.meta.fps).toBeUndefined();
 		serve(atlas);
 		await anim.load('fire', '/sprites/effects/fire.json');

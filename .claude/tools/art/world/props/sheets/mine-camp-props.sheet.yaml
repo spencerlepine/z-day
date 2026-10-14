@@ -2,8 +2,8 @@ name: mine-camp-props
 firstgid: 3202001
 max_tiles: 1000
 columns: 16
-png: src/assets/sprites/tiles/objects/static/16x16-mine-camp-props.png
-json: src/assets/sprites/tiles/objects/static/mine-camp-props.json
+png: content/art-v1/tiles/objects/static/16x16-mine-camp-props.png
+json: content/art-v1/tiles/objects/static/mine-camp-props.json
 game_image: /sprites/tiles/objects/static/16x16-mine-camp-props.png
 minimap_color: "#4a4034"
 description: >-

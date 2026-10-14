@@ -4,7 +4,7 @@ overgrown variants. See README.md.
 
     python3 generate-outdoor-walls.py                 # every material, to output/ only
     python3 generate-outdoor-walls.py brick hedge     # just these (mockups too)
-    python3 generate-outdoor-walls.py --ship          # also into src/assets
+    python3 generate-outdoor-walls.py --ship          # also into content/art-v1
     python3 generate-outdoor-walls.py --preview-only brick   # quick look: one small grass patch of that
                                                       # material (default: the first), 3x, in output/preview-only/
 """
@@ -26,8 +26,8 @@ from template import CAP, FILL, HERE, OUTLINE, T, Cell, load_classes, load_piece
 # The repo root from git, not a fixed number of `..`, so the tool can live at any depth.
 ROOT = Path(subprocess.run(['git', 'rev-parse', '--show-toplevel'], cwd=HERE,
                            capture_output=True, text=True, check=True).stdout.strip())
-STATIC = ROOT / 'src' / 'assets' / 'sprites' / 'tiles' / 'objects' / 'static'
-GROUND = ROOT / 'src' / 'assets' / 'sprites' / 'tiles' / 'ground'
+STATIC = ROOT / 'content' / 'art-v1' / 'tiles' / 'objects' / 'static'
+GROUND = ROOT / 'content' / 'art-v1' / 'tiles' / 'ground'
 OUTPUT = HERE / 'output'
 MOCKUPS = OUTPUT / 'mockups'
 

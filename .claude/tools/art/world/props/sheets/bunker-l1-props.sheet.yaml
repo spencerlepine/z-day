@@ -2,8 +2,8 @@ name: bunker-l1-props
 firstgid: 925001
 max_tiles: 1000
 columns: 16
-png: src/assets/sprites/tiles/objects/static/16x16-bunker-l1-props.png
-json: src/assets/sprites/tiles/objects/static/bunker-l1-props.json
+png: content/art-v1/tiles/objects/static/16x16-bunker-l1-props.png
+json: content/art-v1/tiles/objects/static/bunker-l1-props.json
 game_image: /sprites/tiles/objects/static/16x16-bunker-l1-props.png
 minimap_color: "#3f4136"
 description: >-

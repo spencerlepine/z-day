@@ -102,7 +102,7 @@ def hud_frames():
 
 
 def cmd_import(a):
-    """Write src/assets/sprites/hud/<sheet>.png + .json: every icon in icons/<sheet>/, in a 16 px
+    """Write content/art-v1/hud/<sheet>.png + .json: every icon in icons/<sheet>/, in a 16 px
     strip. Only ever writes those two files, and refuses to drop a frame the old sheet had."""
     paths = [p for p in all_icons() if Icon(p).sheet == a.sheet]
     if not paths:
@@ -149,7 +149,7 @@ def main(argv=None):
     r.add_argument("--preview-only", action="store_true",
                    help="quick look: only the named icons (default: the first), one contact sheet in output/preview-only/")
     r.set_defaults(fn=cmd_render)
-    i = sub.add_parser("import", help="write ONE sheet's PNG + JSON into src/assets/sprites/hud/")
+    i = sub.add_parser("import", help="write ONE sheet's PNG + JSON into content/art-v1/hud/")
     i.add_argument("sheet", help="a folder under icons/, e.g. debuff-icons")
     i.add_argument("--dry-run", action="store_true", help="check and print the target files only")
     i.set_defaults(fn=cmd_import)

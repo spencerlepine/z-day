@@ -2,8 +2,8 @@ name: broadcast-yard-props
 firstgid: 3601001
 max_tiles: 1000
 columns: 16
-png: src/assets/sprites/tiles/objects/static/16x16-broadcast-yard-props.png
-json: src/assets/sprites/tiles/objects/static/broadcast-yard-props.json
+png: content/art-v1/tiles/objects/static/16x16-broadcast-yard-props.png
+json: content/art-v1/tiles/objects/static/broadcast-yard-props.json
 game_image: /sprites/tiles/objects/static/16x16-broadcast-yard-props.png
 minimap_color: "#56584e"
 description: >-

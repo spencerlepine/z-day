@@ -5,7 +5,7 @@ SUNKEN WATER: water whose surface lies below the ground round it, behind a visib
 
     cd .claude/tools/art/world/terrain/ledges/outdoor
     python3 sunken.py            # to output/ only, for looking at (water-*)
-    python3 sunken.py --ship     # into src/assets + water-pieces.lock.json + water-ledges.keys.json
+    python3 sunken.py --ship     # into content/art-v1 + water-pieces.lock.json + water-ledges.keys.json
     LEDGE_WATER_MAPS=60 python3 sunken.py      # quick iteration (default 1500 per kind)
     python3 sunken.py --preview-only [shore]   # quick look: the scene on one shore (default: the first) at 1x in
                                          # output/preview-only/, LEDGE_WATER_MAPS default 40; no sheet, keys or lock
@@ -50,8 +50,8 @@ HERE = Path(__file__).resolve().parent
 ROOT = Path(subprocess.run(["git", "rev-parse", "--show-toplevel"], cwd=HERE,
                            capture_output=True, text=True, check=True).stdout.strip())
 OUTPUT = HERE / 'output'
-GROUND = ROOT / 'src' / 'assets' / 'sprites' / 'tiles' / 'ground'
-STATIC = ROOT / 'src' / 'assets' / 'sprites' / 'tiles' / 'objects' / 'static'
+GROUND = ROOT / 'content' / 'art-v1' / 'tiles' / 'ground'
+STATIC = ROOT / 'content' / 'art-v1' / 'tiles' / 'objects' / 'static'
 T = 16
 
 SHEET_NAME = 'water-ledges'

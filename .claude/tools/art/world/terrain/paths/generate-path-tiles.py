@@ -42,8 +42,8 @@ Usage:
                                                         first), 4x, into output/preview-only/; writes nothing else
 
 A style with no tilesets.json entry is NOT IMPORTED: a normal run skips it, so no unreferenced PNG
-lands in src/assets (assetUsage.test.ts would fail). `--out` builds into STAGING_DIR instead and
-never touches src/assets or tilesets.json. Importing = give the style a tilesets.json entry
+lands in content/art-v1 (assetUsage.test.ts would fail). `--out` builds into STAGING_DIR instead and
+never touches content/art-v1 or tilesets.json. Importing = give the style a tilesets.json entry
 (an EXTENDED sheet needs more than 20 gids — see the README), rerun.
 """
 
@@ -64,7 +64,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = Path(subprocess.run(["git", "rev-parse", "--show-toplevel"], cwd=HERE,
                            capture_output=True, text=True, check=True).stdout.strip())
 VARIANTS_DIR = HERE / "variants"
-OUTPUT_DIR = ROOT / "src/assets/sprites/tiles/ground"
+OUTPUT_DIR = ROOT / "content/art-v1/tiles/ground"
 STAGING_DIR = HERE / "output"
 REGISTRY = OUTPUT_DIR / "tilesets.json"
 # The dirt-road sheet as .claude/tools/art/world/terrain/ground drew it, kept for the preview's before/after.
@@ -1252,7 +1252,7 @@ def write_registry(name: str, rows) -> None:
 
 
 def preview_only(names: list[str], redraw: bool) -> None:
-    """--preview-only: each named sheet at 4x into output/preview-only/; variants/ and src/assets untouched."""
+    """--preview-only: each named sheet at 4x into output/preview-only/; variants/ and content/art-v1 untouched."""
     out = STAGING_DIR / "preview-only"
     out.mkdir(parents=True, exist_ok=True)
     for name in names:

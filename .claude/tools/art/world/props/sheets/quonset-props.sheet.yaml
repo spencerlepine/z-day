@@ -2,8 +2,8 @@ name: quonset-props
 firstgid: 705001
 max_tiles: 400
 columns: 16
-png: src/assets/sprites/tiles/objects/static/16x16-quonset-props.png
-json: src/assets/sprites/tiles/objects/static/quonset-props.json
+png: content/art-v1/tiles/objects/static/16x16-quonset-props.png
+json: content/art-v1/tiles/objects/static/quonset-props.json
 game_image: /sprites/tiles/objects/static/16x16-quonset-props.png
 minimap_color: "#4a4c38"
 description: >-

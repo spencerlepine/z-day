@@ -2,8 +2,8 @@ name: street-props
 firstgid: 7401
 max_tiles: 300
 columns: 16
-png: src/assets/sprites/tiles/objects/static/16x16-street-props.png
-json: src/assets/sprites/tiles/objects/static/street-props.json
+png: content/art-v1/tiles/objects/static/16x16-street-props.png
+json: content/art-v1/tiles/objects/static/street-props.json
 game_image: /sprites/tiles/objects/static/16x16-street-props.png
 minimap_color: "#4a4d4c"
 description: >-

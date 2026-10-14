@@ -82,7 +82,7 @@ describe('deck tiles over water', () => {
 			readFileSync(
 				join(
 					__dirname,
-					'../assets/sprites/tiles/objects/static/shore-props.json',
+					'../../content/art-v1/tiles/objects/static/shore-props.json',
 				),
 				'utf-8',
 			),

@@ -2,8 +2,8 @@ name: grocery-props
 firstgid: 3555001
 max_tiles: 1000
 columns: 16
-png: src/assets/sprites/tiles/objects/static/16x16-grocery-props.png
-json: src/assets/sprites/tiles/objects/static/grocery-props.json
+png: content/art-v1/tiles/objects/static/16x16-grocery-props.png
+json: content/art-v1/tiles/objects/static/grocery-props.json
 game_image: /sprites/tiles/objects/static/16x16-grocery-props.png
 minimap_color: "#5a5a50"
 description: >-

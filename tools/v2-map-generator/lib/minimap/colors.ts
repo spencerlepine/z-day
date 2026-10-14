@@ -5,7 +5,7 @@ import fs from 'fs';
 import path from 'path';
 import { PNG } from 'pngjs';
 
-import { ASSETS_DIR, GROUND_TILESETS, OBJECTS_DIR } from '../paths.ts';
+import { assetFile, GROUND_TILESETS, OBJECTS_DIR } from '../paths.ts';
 
 export interface Rgba {
   r: number;
@@ -110,7 +110,7 @@ function createTileColors() {
 
   const sheetOf = (gid: number) => reg().sheets.findLast((s: Sheet) => s.firstgid <= gid && gid < s.firstgid + s.columns * s.rows);
   const imageOf = (sheet: Sheet): PNG => {
-    if (!images.has(sheet.image)) images.set(sheet.image, PNG.sync.read(fs.readFileSync(path.join(ASSETS_DIR, sheet.image))));
+    if (!images.has(sheet.image)) images.set(sheet.image, PNG.sync.read(fs.readFileSync(assetFile(sheet.image))));
     return images.get(sheet.image)!;
   };
 

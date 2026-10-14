@@ -2,8 +2,8 @@ name: cabin-furniture
 firstgid: 93001
 max_tiles: 400
 columns: 16
-png: src/assets/sprites/tiles/objects/static/16x16-cabin-furniture.png
-json: src/assets/sprites/tiles/objects/static/cabin-furniture.json
+png: content/art-v1/tiles/objects/static/16x16-cabin-furniture.png
+json: content/art-v1/tiles/objects/static/cabin-furniture.json
 game_image: /sprites/tiles/objects/static/16x16-cabin-furniture.png
 minimap_color: "#4e3a28"
 description: >-

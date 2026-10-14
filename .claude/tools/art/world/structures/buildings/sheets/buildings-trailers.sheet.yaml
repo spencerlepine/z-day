@@ -4,11 +4,11 @@ name: buildings-trailers
 firstgid: 240001
 max_tiles: 10000
 columns: 48
-png: src/assets/sprites/tiles/objects/static/16x16-buildings-trailers.png
-json: src/assets/sprites/tiles/objects/static/buildings-trailers.json
+png: content/art-v1/tiles/objects/static/16x16-buildings-trailers.png
+json: content/art-v1/tiles/objects/static/buildings-trailers.json
 game_image: /sprites/tiles/objects/static/16x16-buildings-trailers.png
-doors_png: src/assets/sprites/tiles/objects/interactable/16x16-buildings-trailers-doors.png
-doors_json: src/assets/sprites/tiles/objects/interactable/buildings-trailers-doors.json
+doors_png: content/art-v1/tiles/objects/interactable/16x16-buildings-trailers-doors.png
+doors_json: content/art-v1/tiles/objects/interactable/buildings-trailers-doors.json
 doors_game_image: /sprites/tiles/objects/interactable/16x16-buildings-trailers-doors.png
 minimap_color: "#7a7870"
 description: >-

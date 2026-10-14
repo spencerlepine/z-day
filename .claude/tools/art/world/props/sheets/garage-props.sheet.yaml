@@ -2,8 +2,8 @@ name: garage-props
 firstgid: 98001
 max_tiles: 400
 columns: 16
-png: src/assets/sprites/tiles/objects/static/16x16-garage-props.png
-json: src/assets/sprites/tiles/objects/static/garage-props.json
+png: content/art-v1/tiles/objects/static/16x16-garage-props.png
+json: content/art-v1/tiles/objects/static/garage-props.json
 game_image: /sprites/tiles/objects/static/16x16-garage-props.png
 minimap_color: "#4a4840"
 description: >-

@@ -5,11 +5,11 @@ name: buildings-airfield
 firstgid: 3320001
 max_tiles: 10000
 columns: 48
-png: src/assets/sprites/tiles/objects/static/16x16-buildings-airfield.png
-json: src/assets/sprites/tiles/objects/static/buildings-airfield.json
+png: content/art-v1/tiles/objects/static/16x16-buildings-airfield.png
+json: content/art-v1/tiles/objects/static/buildings-airfield.json
 game_image: /sprites/tiles/objects/static/16x16-buildings-airfield.png
-doors_png: src/assets/sprites/tiles/objects/interactable/16x16-buildings-airfield-doors.png
-doors_json: src/assets/sprites/tiles/objects/interactable/buildings-airfield-doors.json
+doors_png: content/art-v1/tiles/objects/interactable/16x16-buildings-airfield-doors.png
+doors_json: content/art-v1/tiles/objects/interactable/buildings-airfield-doors.json
 doors_game_image: /sprites/tiles/objects/interactable/16x16-buildings-airfield-doors.png
 minimap_color: "#4a4e3c"
 description: >-

@@ -246,7 +246,7 @@ npx cap add android
 
 **4. Generate icons and splash**
 
-Put the source PNGs in `capacitor/assets/`. Reuse the existing branding from `src/assets/sprites/branding/` and upscale it with nearest-neighbor to keep the pixel art crisp. Then run:
+Put the source PNGs in `capacitor/assets/`. Reuse the existing branding from `content/art-v1/branding/` and upscale it with nearest-neighbor to keep the pixel art crisp. Then run:
 
 ```bash
 npx capacitor-assets generate --ios --android

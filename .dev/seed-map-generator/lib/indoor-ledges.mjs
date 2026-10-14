@@ -22,7 +22,7 @@ import { groundSheet, isLiquidGid } from './floors.mjs';
 import { Tile } from './tiles.mjs';
 
 const TOOL = join(GAME_ROOT, '.claude', 'tools', 'art', 'world', 'terrain', 'ledges', 'indoor');
-const STATIC = join(GAME_ROOT, 'src', 'assets', 'sprites', 'tiles', 'objects', 'static');
+const STATIC = join(GAME_ROOT, 'content', 'art-v1', 'tiles', 'objects', 'static');
 const KEYS = JSON.parse(readFileSync(join(TOOL, 'indoor-ledges.keys.json'), 'utf-8'));
 const KEY_R = (KEYS.keyWindow - 1) / 2;
 const CLIFF_UP = KEYS.cliffWindow.up;

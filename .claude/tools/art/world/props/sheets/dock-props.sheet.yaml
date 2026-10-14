@@ -3,8 +3,8 @@ name: dock-props
 firstgid: 91001
 max_tiles: 400
 columns: 16
-png: src/assets/sprites/tiles/objects/static/16x16-dock-props.png
-json: src/assets/sprites/tiles/objects/static/dock-props.json
+png: content/art-v1/tiles/objects/static/16x16-dock-props.png
+json: content/art-v1/tiles/objects/static/dock-props.json
 game_image: /sprites/tiles/objects/static/16x16-dock-props.png
 minimap_color: "#4a4238"
 description: >-

@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { existsSync } from 'fs';
 import { join } from 'path';
+import { servedFile } from '../../content/servedPaths';
 import {
 	effectPhase,
 	isWorldEffectType,
@@ -13,7 +14,7 @@ describe('WorldEffectRegistry', () => {
 		for (const type of Object.values(WorldEffectType)) {
 			const def = WORLD_EFFECT_DEFS[type];
 			expect(def.atlas.startsWith('/sprites/vfx/')).toBe(true);
-			expect(existsSync(join(__dirname, '..', 'assets', def.atlas))).toBe(true);
+			expect(existsSync(join(__dirname, '..', '..', servedFile(def.atlas)))).toBe(true);
 		}
 	});
 

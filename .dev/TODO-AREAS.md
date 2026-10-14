@@ -8,7 +8,7 @@ Legend: `[x]` = art exists, `[TODO]` = art to make. An area is `[x]` only when e
 
 Items are unique types only. Colourways, facings, damage / moss / burnt / ransacked conditions are variations and are not listed. Building sizes are footprints in tiles.
 
-Audit sources (2026-10-10): building models `.claude/tools/art/world/structures/buildings/models/`, object sheets `.claude/tools/art/world/props/sheets/` (shipped to `src/assets/sprites/tiles/objects/{static,interactable}/`), interior wall materials `.claude/tools/art/world/structures/interior-walls/`, outdoor walls `.claude/tools/art/world/structures/outdoor-walls/` (brick, concrete, hedge, sandstone, stone), v1 interior / furniture sets `tools/v2-map-generator/lib/config/{interiors,furniture}/`.
+Audit sources (2026-10-10): building models `.claude/tools/art/world/structures/buildings/models/`, object sheets `.claude/tools/art/world/props/sheets/` (shipped to `content/art-v1/tiles/objects/{static,interactable}/`), interior wall materials `.claude/tools/art/world/structures/interior-walls/`, outdoor walls `.claude/tools/art/world/structures/outdoor-walls/` (brick, concrete, hedge, sandstone, stone), v1 interior / furniture sets `tools/v2-map-generator/lib/config/{interiors,furniture}/`.
 
 ## Shared kit (used by many areas, not repeated below)
 
@@ -988,4 +988,4 @@ Audit sources (2026-10-10): building models `.claude/tools/art/world/structures/
 - Biggest building gaps: farmhouse, prison cell block, asylum, haunted mansion, nuclear cooling tower / dome, factory hall + smokestack, western town set, large hospital, lighthouse, stilt shack.
 - Biggest object gaps: civilian car wrecks, semi-truck, construction equipment + scaffolding, oil pumpjack / derrick, saloon set, ice cave set, steampunk sewer machinery.
 - `.dev/TODO-ART.md` is mostly redraws of existing art (vehicles, diner / lab / police / ruins buildings, hedge wall, floor decals), marked `(redraw)` above. Its only new art is the tank / humvee wrecks and medical humvee (Military Base).
-- Phase 3 notes: carry indoor `door:` ids with each area (`001`, `003`, `004`, `006`, `009` have rooms in `indoors.ts`). Each area needs a hole-less border. Building sheets are `src/assets/sprites/tiles/objects/static/buildings-*.json`.
+- Phase 3 notes: carry indoor `door:` ids with each area (`001`, `003`, `004`, `006`, `009` have rooms in `indoors.ts`). Each area needs a hole-less border. Building sheets are `content/art-v1/tiles/objects/static/buildings-*.json`.

@@ -2,8 +2,8 @@ name: airfield-aircraft
 firstgid: 3300001
 max_tiles: 4000
 columns: 16
-png: src/assets/sprites/tiles/objects/static/16x16-airfield-aircraft.png
-json: src/assets/sprites/tiles/objects/static/airfield-aircraft.json
+png: content/art-v1/tiles/objects/static/16x16-airfield-aircraft.png
+json: content/art-v1/tiles/objects/static/airfield-aircraft.json
 game_image: /sprites/tiles/objects/static/16x16-airfield-aircraft.png
 minimap_color: "#5a5a54"
 description: >-

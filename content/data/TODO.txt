@@ -1,5 +1,5 @@
 # characters (player, mobs, bosses, npcs) list the animation states they need, e.g. animations: [idle, walk, attack, hurt, death];
 # directions, frames and fps come from the art tool's generated .json next to the sprite sheet, read by the game at load
 # TODO_PENDING: tileset/autotile registry (id, atlas, surface id, hitbox). Tile ids are the contract between
-# the map generator (tools/v2-map-generator) and sprites (src/assets/sprites). Tiles are still being
+# the map generator (tools/v2-map-generator) and sprites (content/art-v1). Tiles are still being
 # added/removed often, so it stays open-ended until the set settles; then define it here and have surfaces/ reference it.

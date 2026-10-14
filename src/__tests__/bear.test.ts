@@ -12,6 +12,7 @@ import { Camera } from '../components/Camera';
 import { buildComponentGrid } from '../components/Pathfinding';
 import type { AABB } from '../components/Physics';
 import type { CollisionWorld } from '../components/CollisionWorld';
+import { servedFile } from '../../content/servedPaths';
 import { TILE_SIZE } from '../constants';
 import { ItemCategoryContract } from '../contract/Categories';
 import { EnemyState } from '../entities/actors/Enemy';
@@ -344,7 +345,7 @@ describe('bear journal art', () => {
 		for (const type of BEARS) {
 			const { portrait } = ENEMY_TYPES[type];
 			expect(portrait, type).toBeDefined();
-			expect(existsSync(`src/assets${portrait}`), `${type}: ${portrait}`).toBe(
+			expect(existsSync(servedFile(portrait ?? '')), `${type}: ${portrait}`).toBe(
 				true,
 			);
 		}

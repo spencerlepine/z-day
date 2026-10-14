@@ -1,4 +1,4 @@
-// Map preview. Served from the repo root (`npm run preview`), so game assets live under /src/assets.
+// Map preview. Served from the repo root (`npm run preview`), so game assets live under /src/assets (sprites under /content/art-v1).
 //   overworld  the world grid (terrain + biome) with every overworld area drawn over it, outlined and titled
 //   indoor     the indoor rooms of one nesting depth (`001-001_room` = 1, `001-001-001_room` = 2, …)
 // Rendering is paged: only on-screen pages are built, a few rows per frame, at a resolution matching the zoom.
@@ -105,7 +105,7 @@ async function getJson<T>(url: string): Promise<T> {
 // Data
 // ---------------------------------------------------------------------------
 
-const world = await getJson<{ terrain: PreviewMap; depth?: DepthData; roads?: RoadsData; objectSheets?: Parameters<typeof loadSheets>[2] }>('./world.json');
+const world = await getJson<{ terrain: PreviewMap; depth?: DepthData; roads?: RoadsData; objectSheets?: Parameters<typeof loadSheets>[1] }>('./world.json');
 const graph = await getJson<WorldGraph>(`${MAPS_DIR}/world-graph.json`);
 const depthOf = (id: string) => (/^(\d+(?:-\d+)*)_/.exec(id)?.[1] ?? '').split('-').length - 1;
 const maps: PreviewMap[] = (await Promise.all(graph.nodes.map(({ id }) => getJson<WorldMap>(`${MAPS_DIR}/${id}.json`)))).map((m) => ({
@@ -124,7 +124,7 @@ const terrain = { ...world.terrain, id: 'terrain', terrain: true };
 const depth = world.depth ? mountDepth(world.depth, () => requestDraw()) : null;
 const [roads, transitions] = [world.roads ? mountRoads(world.roads, () => requestDraw()) : null, await mountTransitions(() => requestDraw(), MAPS_DIR, maps, graph.links)];
 
-const { ensureSheets, sourceOf, colorOf } = await loadSheets(ASSETS, report, world.objectSheets);
+const { ensureSheets, sourceOf, colorOf } = await loadSheets(report, world.objectSheets);
 
 // ---------------------------------------------------------------------------
 // Views: the overworld, and one per indoor depth

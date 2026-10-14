@@ -3,26 +3,26 @@
 Packages the built game as a native desktop app for macOS and Windows.
 
 This folder is **self-contained**: it has its own `package.json`, its own
-`node_modules`, and writes all output inside `nwjs/`. The Vite project at the repo root
+`node_modules`, and writes all output inside `packaging/desktop/`. The Vite project at the repo root
 has no knowledge of it and no NW.js dependencies. To drop desktop support, delete this
 folder (see [Removing desktop support](#removing-desktop-support) for the one caveat).
 
 ## Setup
 
 ```bash
-cd nwjs
+cd packaging/desktop
 npm install          # installs nw + nw-builder here, not at the project root
 ```
 
 ## Commands
 
-Run all of these from **inside `nwjs/`**:
+Run all of these from **inside `packaging/desktop/`**:
 
 ```bash
 npm start            # build the game, then launch it in the desktop shell
-npm run build:mac    # → nwjs/build/mac/Z-Day.app          (Apple Silicon)
-npm run build:mac-intel  # → nwjs/build/mac-intel/Z-Day.app (Intel)
-npm run build:win    # → nwjs/build/win/                   (Z-Day.exe + runtime files)
+npm run build:mac    # → packaging/desktop/build/mac/Z-Day.app          (Apple Silicon)
+npm run build:mac-intel  # → packaging/desktop/build/mac-intel/Z-Day.app (Intel)
+npm run build:win    # → packaging/desktop/build/win/                   (Z-Day.exe + runtime files)
 ```
 
 Each target first runs `prepare:dist`, which:
@@ -31,12 +31,12 @@ Each target first runs `prepare:dist`, which:
 2. `node scripts/gen-nw-manifest.mjs` — writes the NW.js app manifest to
    `<root>/dist/package.json`
 
-The first build downloads a ~150 MB NW.js runtime into `nwjs/cache/` (git-ignored, reused
+The first build downloads a ~150 MB NW.js runtime into `packaging/desktop/cache/` (git-ignored, reused
 by later builds).
 
 ## Manual testing
 
-Double-click `nwjs/build/mac/Z-Day.app`, or run the binary directly to see console output:
+Double-click `packaging/desktop/build/mac/Z-Day.app`, or run the binary directly to see console output:
 
 ```bash
 build/mac/Z-Day.app/Contents/MacOS/Z-Day --enable-logging=stderr
@@ -58,7 +58,7 @@ runtime files.
 ## Layout
 
 ```
-nwjs/
+packaging/desktop/
 ├── package.json              # nw + nw-builder deps, build scripts
 ├── build-assets/
 │   ├── icon.icns             # macOS bundle icon
@@ -92,16 +92,16 @@ Regenerating the bundle icons from the app icon, if it ever changes:
 ```bash
 mkdir -p /tmp/zday.iconset
 for s in 16 32 64 128 256 512; do
-  sips -z $s $s ../src/assets/apple-touch-icon.png --out /tmp/zday.iconset/icon_${s}x${s}.png
+  sips -z $s $s ../../src/assets/apple-touch-icon.png --out /tmp/zday.iconset/icon_${s}x${s}.png
   d=$((s*2))
-  sips -z $d $d ../src/assets/apple-touch-icon.png --out /tmp/zday.iconset/icon_${s}x${s}@2x.png
+  sips -z $d $d ../../src/assets/apple-touch-icon.png --out /tmp/zday.iconset/icon_${s}x${s}@2x.png
 done
 iconutil -c icns /tmp/zday.iconset -o build-assets/icon.icns
-sips -s format ico -z 256 256 ../src/assets/apple-touch-icon.png --out build-assets/icon.ico
+sips -s format ico -z 256 256 ../../src/assets/apple-touch-icon.png --out build-assets/icon.ico
 ```
 
 ## Removing desktop support
 
-Delete this folder and the `nwjs/` entries in the root `.gitignore`. The only trace left
+Delete this folder. The only trace left
 in the game project is `base: './'` in `vite.config.ts` and
 `src/utils/assetPath.ts` with its call sites — all valid for web builds, so they can stay.

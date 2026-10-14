@@ -48,7 +48,7 @@ export class ZDayWebsiteStack extends cdk.Stack {
     });
 
     new s3deploy.BucketDeployment(this, 'DeployWebsite', {
-      sources: [s3deploy.Source.asset(path.join(__dirname, '../../dist'))],
+      sources: [s3deploy.Source.asset(path.join(__dirname, '../../../dist'))],
       destinationBucket: this.hostingBucket,
       distribution: this.distribution,
       distributionPaths: ['/*'],

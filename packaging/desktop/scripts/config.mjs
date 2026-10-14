@@ -7,11 +7,11 @@
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
-/** nwjs/ — this wrapper's own directory. */
-export const NWJS_DIR = join(dirname(fileURLToPath(import.meta.url)), '..');
+/** packaging/desktop/ — this wrapper's own directory. */
+export const DESKTOP_DIR = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 /** Project root — the Vite game. */
-export const PROJECT_ROOT = join(NWJS_DIR, '..');
+export const PROJECT_ROOT = join(DESKTOP_DIR, '..', '..');
 
 /** Vite's build output, which is what NW.js packages. */
 export const DIST_DIR = join(PROJECT_ROOT, 'dist');
@@ -36,8 +36,8 @@ export const WINDOW = {
 };
 
 /** Bundle icons — platform-specific formats. */
-export const ICNS = join(NWJS_DIR, 'build-assets', 'icon.icns');
-export const ICO = join(NWJS_DIR, 'build-assets', 'icon.ico');
+export const ICNS = join(DESKTOP_DIR, 'build-assets', 'icon.icns');
+export const ICO = join(DESKTOP_DIR, 'build-assets', 'icon.ico');
 
 export const TARGETS = {
   mac: { platform: 'osx', arch: 'arm64', outDir: 'build/mac', icon: ICNS },

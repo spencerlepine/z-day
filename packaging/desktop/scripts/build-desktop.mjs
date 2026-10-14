@@ -7,7 +7,7 @@
  * an `app` metadata object (Info.plist fields such as LSApplicationCategoryType) that
  * nw-builder validates as required and cannot be expressed as scalar CLI flags.
  *
- * Build output and the NW.js binary cache stay inside nwjs/, so removing this folder
+ * Build output and the NW.js binary cache stay inside packaging/desktop/, so removing this folder
  * removes every desktop artifact.
  *
  * Expects `npm run prepare:dist` to have produced dist/ with its NW.js manifest.
@@ -16,7 +16,7 @@ import nwbuild from 'nw-builder';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import {
-  NWJS_DIR,
+  DESKTOP_DIR,
   DIST_DIR,
   NW_VERSION,
   TARGETS,
@@ -40,12 +40,12 @@ if (!existsSync(target.icon)) {
   process.exit(1);
 }
 
-const outDir = join(NWJS_DIR, target.outDir);
+const outDir = join(DESKTOP_DIR, target.outDir);
 
 await nwbuild({
   mode: 'build',
   srcDir: DIST_DIR,
-  cacheDir: join(NWJS_DIR, 'cache'),
+  cacheDir: join(DESKTOP_DIR, 'cache'),
   outDir,
   version: NW_VERSION,
   flavor: 'normal',
@@ -70,4 +70,4 @@ if (!existsSync(artifact)) {
   process.exit(1);
 }
 
-console.log(`[build-desktop] ${name} build complete → nwjs/${target.outDir}/`);
+console.log(`[build-desktop] ${name} build complete → packaging/desktop/${target.outDir}/`);

@@ -14,9 +14,7 @@
     "format": "npm run lint:fix && prettier --write \"src/**/*.ts\"",
     "build": "tsc && npm run test && vite build",
     "build:maps": "cd tools/seed-map-generator && npm run release",
-    "deploy": "cd cdk && npm run deploy",
-    "build:all": "npm run clean && npm install && npm run build:maps && npm run build",
-    "release": "npm run build:all && npm run deploy"
+    "release": "npm run clean && npm install && npm run build:maps && npm run build"
   },
   "dependencies": {
     "howler": "^2.2.4",
@@ -55,9 +53,9 @@
     },
     "ignorePatterns": [
       "dist",
-      "cdk",
+      "packaging/web",
       "tools",
-      "nwjs",
+      "packaging/desktop",
       "src/assets",
       "src/howler.d.ts",
       "**/*.test.ts"

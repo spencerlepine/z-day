@@ -6,7 +6,9 @@ import { unreachable } from '../../tools/seed-map-generator-v2/lib/reach';
 // Every v2 overworld area's transitions can be walked to from its spawn (tools/seed-map-generator-v2/lib/reach.ts):
 // an exit a player cannot reach is no exit.
 const MAPS = resolve(__dirname, '../assets/maps-v2');
-const overworlds = readdirSync(MAPS).filter((f) => /^\d+_overworld\.json$/.test(f));
+const overworlds = readdirSync(MAPS).filter((f) =>
+	/^\d+_overworld\.json$/.test(f),
+);
 
 describe('maps-v2 transitions are reachable', () => {
 	it('has overworld maps to check', () => {

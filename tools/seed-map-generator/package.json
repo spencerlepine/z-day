@@ -6,7 +6,7 @@
   "scripts": {
     "regen:maps": "node generate-maps.mjs",
     "regen:minimap": "node gen-minimap.mjs",
-    "release": "node cache/run-cached.mjs",
+    "release": "npm install && node cache/run-cached.mjs",
     "release:uncached": "npm run regen:maps && npm run regen:minimap",
     "preview": "node preview-map.mjs"
   },

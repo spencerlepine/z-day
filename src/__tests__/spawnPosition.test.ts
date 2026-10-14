@@ -41,8 +41,8 @@ describe('freshNewGameState', () => {
 	});
 
 	it('can start on every overworld map', () => {
-		const maps = readdirSync(resolve(__dirname, '../assets/maps-v2')).filter((f) =>
-			f.endsWith('_overworld.json'),
+		const maps = readdirSync(resolve(__dirname, '../assets/maps-v2')).filter(
+			(f) => f.endsWith('_overworld.json'),
 		);
 		const seen = new Set<string>();
 		for (let i = 0; i < 2000; i++) seen.add(freshNewGameState().currentMap);

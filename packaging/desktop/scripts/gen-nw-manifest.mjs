@@ -3,7 +3,7 @@
  *
  * NW.js requires a package.json sitting next to the entry HTML in the directory it
  * packages. Neither existing manifest can serve that role: the project root one
- * declares the Vite/TypeScript dependency tree, and nwjs/package.json describes the
+ * declares the Vite/TypeScript dependency tree, and packaging/desktop/package.json describes the
  * build tooling. This emits a minimal third manifest describing only the desktop
  * window, so dist/ stays self-contained and safe to hand to nw-builder.
  *

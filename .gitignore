@@ -1,7 +1,6 @@
 /CLAUDE.md
 mockups
 tmp
-cdk.out/
 package-lock.json
 # Logs
 logs
@@ -146,11 +145,6 @@ dist
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
 .vite/
-
-# NW.js desktop build output and downloaded binary cache (see nwjs/)
-nwjs/build/
-nwjs/cache/
-nwjs/node_modules/
 
 # Raw Gemini output from tools/gemini-image-creation/gemini-image.mjs
 tools/gemini-image-creation/output/

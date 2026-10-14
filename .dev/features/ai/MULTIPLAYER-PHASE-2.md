@@ -184,7 +184,7 @@ spawn point, rejoin at the stored position, death loot through the host.
   stepped corners, no raw hex, no media queries. Must fit 844×390 at scale 0.75 up to 4K.
 - `npm run build` (tsc + vitest + vite) must pass at every checkpoint.
 - **Do not launch a browser or play-test** — the human does all play-testing. Do not deploy; do not
-  touch `cdk/` or the CloudFront path.
+  touch `packaging/web/` or the CloudFront path.
 - Keep the diff scoped. No opportunistic refactors of systems you are only adding a seam to.
 
 ## Deliverable / report

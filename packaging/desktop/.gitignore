@@ -1,0 +1,4 @@
+# Desktop build output and downloaded NW.js binary cache
+build/
+cache/
+node_modules/

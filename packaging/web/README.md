@@ -1,6 +1,6 @@
 # Cloudfront Static Website CDK Stack
 
-This is light-weight CDK stack to deploy frontend static websites, pointing to `dist/` folder in the parent directory.
+This is light-weight CDK stack to deploy frontend static websites, pointing to the repo root `dist/` folder.
 
 ## Production Deployment
 

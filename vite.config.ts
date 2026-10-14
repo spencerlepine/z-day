@@ -1,4 +1,5 @@
-import { defineConfig, createLogger } from 'vite';
+import { createLogger } from 'vite';
+import { defineConfig, configDefaults } from 'vitest/config';
 
 // Suppress the "Assets in public directory cannot be imported from JavaScript"
 // warning: SpriteAtlas intentionally globs sprite JSON under src/assets/sprites
@@ -17,6 +18,9 @@ export default defineConfig(() => ({
   base: './',
   publicDir: 'src/assets',
   customLogger: logger,
+  test: {
+    exclude: [...configDefaults.exclude, '.claude/**'],
+  },
   build: {
     outDir: 'dist',
     assetsDir: 'assets',

@@ -66,7 +66,7 @@ const IGNORED = [
 const SOURCE_GLOBS = [
 	{ dir: 'src', exts: ['.ts', '.css', '.html'] },
 	{ dir: 'tools', exts: ['.mjs', '.js', '.ts'] },
-	{ dir: 'cdk', exts: ['.ts', '.js'] },
+	{ dir: 'packaging/web', exts: ['.ts', '.js'] },
 ];
 const ROOT_FILES = ['index.html', 'vite.config.ts'];
 

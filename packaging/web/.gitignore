@@ -1,0 +1,4 @@
+# CDK synth output and tsc build output
+cdk.out/
+dist/
+node_modules/

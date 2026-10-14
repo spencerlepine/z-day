@@ -5,10 +5,10 @@
   "type": "module",
   "description": "NW.js desktop wrapper for Z-Day. Self-contained — delete this folder to drop desktop support.",
   "scripts": {
-    "build:game": "npm --prefix .. run build",
+    "build:game": "npm --prefix ../.. run build",
     "manifest": "node scripts/gen-nw-manifest.mjs",
     "prepare:dist": "npm run build:game && npm run manifest",
-    "start": "npm run prepare:dist && nw ../dist",
+    "start": "npm run prepare:dist && nw ../../dist",
     "build:mac": "npm run prepare:dist && node scripts/build-desktop.mjs mac",
     "build:mac-intel": "npm run prepare:dist && node scripts/build-desktop.mjs mac-intel",
     "build:win": "npm run prepare:dist && node scripts/build-desktop.mjs win"

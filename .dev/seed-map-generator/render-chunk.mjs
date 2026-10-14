@@ -18,7 +18,7 @@
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'fs';
 import { join, resolve } from 'path';
 import { PNG } from 'pngjs';
-import { servedFile, SPRITES_DIR } from '../../content/servedPaths.ts';
+import { GROUND_TILESETS, servedFile, SPRITES_DIR } from '../../content/servedPaths.ts';
 
 const GAME_ROOT = resolve(import.meta.dirname, '..', '..');
 const ASSETS = join(GAME_ROOT, 'src', 'assets');
@@ -46,7 +46,7 @@ const image = (path) => {
   return images.get(path);
 };
 const source = new Map();
-for (const ts of JSON.parse(readFileSync(join(GAME_ROOT, SPRITES_DIR, 'tiles', 'ground', 'tilesets.json'), 'utf-8')).tilesets) {
+for (const ts of JSON.parse(readFileSync(join(GAME_ROOT, GROUND_TILESETS), 'utf-8')).tilesets) {
   for (let k = 0; k < ts.columns * ts.rows; k++) {
     source.set(ts.firstgid + k, { image: ts.image, sx: (k % ts.columns) * ts.tileWidth, sy: Math.floor(k / ts.columns) * ts.tileHeight, w: ts.tileWidth, h: ts.tileHeight });
   }

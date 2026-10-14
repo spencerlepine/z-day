@@ -18,7 +18,8 @@ HERE = Path(__file__).resolve().parent
 # The repo root from git, not a fixed number of `..`, so the tool can live at any depth.
 ROOT = Path(subprocess.run(["git", "rev-parse", "--show-toplevel"], cwd=HERE,
                            capture_output=True, text=True, check=True).stdout.strip())
-STATIC = ROOT / 'content' / 'art-v1' / 'tiles' / 'objects' / 'static'
+# The game's interior wall sheets (shipped with --ship), in their art-v2 folder.
+WALLS = ROOT / 'content' / 'art-v2' / 'world' / 'indoor' / 'interior-walls'
 MAPS = ROOT / 'src' / 'assets' / 'maps'
 
 MASS = ('void_fill', 'mass_', 'face_end')   # the mass-wall family the nibble reshapes
@@ -26,7 +27,7 @@ SKIP_PREFIX = ('floor_', 'unused_')
 
 
 def template_names():
-    d = json.load(open(STATIC / '16x16-indoor-rooms.json'))
+    d = json.load(open(WALLS / 'indoor-rooms.json'))
     return [t['name'] for t in next(iter(d['objects'].values()))['tiles'].values() if not t['name'].startswith(SKIP_PREFIX)]
 
 
@@ -37,7 +38,7 @@ def base_of(name, bases):
 
 def sheet_tiles(sheet):
     """gid -> piece name for one sheet JSON (by sheet name), or {}."""
-    f = STATIC / f'{sheet}.json'
+    f = WALLS / f'{sheet}.json'
     if not f.exists():
         return {}
     d = json.load(open(f))

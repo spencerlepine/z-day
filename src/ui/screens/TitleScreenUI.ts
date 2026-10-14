@@ -71,7 +71,7 @@ export class TitleScreenUI implements Screen {
 
 		this.overlay.innerHTML = `
       <div class="title-panel">
-        <img class="title-logo" src="/sprites/branding/logo-medium-outline.png" alt="Z-Day New Dawn" />
+        <img class="title-logo" src="/art/ui/branding/logo.png" alt="Z-Day New Dawn" />
         <div class="ui-menu">
           ${entry('play', 'Play')}
           ${/* Hidden until LAN is built: entry('lan', 'LAN', ButtonVariant.CONFIRM) */ ''}
@@ -134,7 +134,7 @@ export class TitleScreenUI implements Screen {
         justify-content: center;
         font-family: var(--font-game);
         color: var(--ui-text);
-        background: var(--ui-bg) url('/sprites/branding/title-screen-bg.gif') left center / auto 100% no-repeat;
+        background: var(--ui-bg) url('/art/ui/branding/title-screen-bg.png') left center / auto 100% no-repeat;
         background-position: center;
       }
       /* One centered column — logo, buttons — sitting in the right half, over the

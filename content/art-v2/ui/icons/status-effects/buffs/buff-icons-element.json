@@ -1,0 +1,27 @@
+{
+  "image": "/art/ui/icons/status-effects/buffs/buff-icons-element.png",
+  "size": {
+    "w": 48,
+    "h": 16
+  },
+  "frames": {
+    "buff-electricity": {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+    },
+    "buff-poison": {
+      "x": 16,
+      "y": 0,
+      "w": 16,
+      "h": 16
+    },
+    "buff-water": {
+      "x": 32,
+      "y": 0,
+      "w": 16,
+      "h": 16
+    }
+  }
+}

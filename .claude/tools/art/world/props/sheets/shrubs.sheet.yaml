@@ -2,9 +2,9 @@ name: shrubs
 firstgid: 5601
 max_tiles: 300
 columns: 16
-png: content/art-v1/tiles/objects/static/16x16-shrubs.png
-json: content/art-v1/tiles/objects/static/shrubs.json
-game_image: /sprites/tiles/objects/static/16x16-shrubs.png
+png: content/art-v2/world/outdoor/biome/props/shrubs.png
+json: content/art-v2/world/outdoor/biome/props/shrubs.json
+game_image: /art/world/outdoor/biome/props/shrubs.png
 # Shrubs and bushes: bullets punch through (TilesetSystem `bulletCanPenetrate`).
 bullet_can_penetrate: true
 minimap_color: "#33402c"

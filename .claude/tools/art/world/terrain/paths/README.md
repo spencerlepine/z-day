@@ -1,20 +1,20 @@
 # Path tiles
 
 ```bash
-cd .claude/tools/art/world/terrain/paths/ && python3 generate-path-tiles.py            # imported styles -> content/art-v1
+cd .claude/tools/art/world/terrain/paths/ && python3 generate-path-tiles.py            # imported styles -> content/art-v2/world/outdoor/biome/path-roads
 python3 generate-path-tiles.py --out --preview                              # every style -> output/, + preview.png
 ```
 
 ## Quick look (`--preview-only`)
 
-Iterate with this, not a full build: it renders only what one or two small previews need and writes them to `output/preview-only/` (git-ignored). It never writes `content/art-v1`, sheets, JSON, keys, locks or registries. Run the full command once the preview looks right.
+Iterate with this, not a full build: it renders only what one or two small previews need and writes them to `output/preview-only/` (git-ignored). It never writes `content/art-v2`, sheets, JSON, keys, locks or registries. Run the full command once the preview looks right.
 
 ```bash
 python3 generate-path-tiles.py --preview-only dirt-path
 ```
 
 Needs pillow (the venv at `.claude/tools/art/characters/body-sheets/.venv` has it). Writes one sheet per
-road / path style, `16x16-<name>.png`. Forked from `.claude/tools/art/world/terrain/ground`, which recolours one
+road / path style, `<name>.png` (shipped to the file its tilesets.json entry names, in `world/outdoor/biome/path-roads/`). Forked from `.claude/tools/art/world/terrain/ground`, which recolours one
 shared grayscale template; a road needs its own edge, so every piece here is drawn from the style's
 definition in `STYLES` instead. **Edit the definitions, never the sheets.**
 
@@ -99,8 +99,8 @@ Not drawn: a transition between straight and 45° track, 45° lane dashes.
 ## Staging and importing
 
 A style with no `tilesets.json` entry is not imported: a plain run skips it, so nothing unreferenced
-lands in `content/art-v1` (`assetUsage.test.ts`). `--out [names]` builds into `output/` and never touches
-`content/art-v1` or `tilesets.json`; `--preview` writes `output/preview.png` (4×: each sheet and a sample
+lands in `content/art-v2` (`assetUsage.test.ts`). `--out [names]` builds into `output/` and never touches
+`content/art-v2` or `tilesets.json`; `--preview` writes `output/preview.png` (4×: each sheet and a sample
 layout over real grass, dirt-road before/after against `reference/16x16-dirt-road-before.png`).
 
 To import a style: give it a `tilesets.json` entry (its gid block, `"rows": 0` — the run fills it in)

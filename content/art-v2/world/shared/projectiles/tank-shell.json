@@ -1,0 +1,15 @@
+{
+  "image": "/art/world/shared/projectiles/tank-shell.png",
+  "size": {
+    "w": 14,
+    "h": 4
+  },
+  "frames": {
+    "tank-shell": {
+      "x": 0,
+      "y": 0,
+      "w": 14,
+      "h": 4
+    }
+  }
+}

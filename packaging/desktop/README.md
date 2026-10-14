@@ -82,7 +82,7 @@ this, and **both live in the game project**, because they're also harmless on th
 
 - `vite.config.ts` sets `base: './'` so emitted HTML/CSS/JS references are relative.
 - `src/utils/assetPath.ts` exports `resolveAssetPath()`, which rebases runtime paths
-  (`/sprites/...`, `/sfx/...`) onto `document.baseURI`. It's applied at the asset loader
+  (`/art/...`, `/sfx/...`) onto `document.baseURI`. It's applied at the asset loader
   call sites — `fetch`, `Assets.load`, `new Howl`, `img.src` — rather than at the ~100
   path literals. **Use it for any new asset load**, or that asset will 404 on desktop
   while working fine in the browser.

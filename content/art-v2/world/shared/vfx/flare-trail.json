@@ -1,0 +1,38 @@
+{
+  "frames": {
+    "flare-trail_0_0": { "frame": { "x": 0, "y": 0, "w": 8, "h": 8 } },
+    "flare-trail_0_1": { "frame": { "x": 8, "y": 0, "w": 8, "h": 8 } },
+    "flare-trail_0_2": { "frame": { "x": 16, "y": 0, "w": 8, "h": 8 } },
+    "flare-trail_0_3": { "frame": { "x": 24, "y": 0, "w": 8, "h": 8 } },
+    "flare-trail_0_4": { "frame": { "x": 32, "y": 0, "w": 8, "h": 8 } },
+    "flare-trail_0_5": { "frame": { "x": 40, "y": 0, "w": 8, "h": 8 } },
+    "flare-trail_0_6": { "frame": { "x": 48, "y": 0, "w": 8, "h": 8 } },
+    "flare-trail_1_0": { "frame": { "x": 0, "y": 8, "w": 8, "h": 8 } },
+    "flare-trail_1_1": { "frame": { "x": 8, "y": 8, "w": 8, "h": 8 } },
+    "flare-trail_1_2": { "frame": { "x": 16, "y": 8, "w": 8, "h": 8 } },
+    "flare-trail_1_3": { "frame": { "x": 24, "y": 8, "w": 8, "h": 8 } },
+    "flare-trail_1_4": { "frame": { "x": 32, "y": 8, "w": 8, "h": 8 } },
+    "flare-trail_1_5": { "frame": { "x": 40, "y": 8, "w": 8, "h": 8 } },
+    "flare-trail_1_6": { "frame": { "x": 48, "y": 8, "w": 8, "h": 8 } },
+    "flare-trail_2_0": { "frame": { "x": 0, "y": 16, "w": 8, "h": 8 } },
+    "flare-trail_2_1": { "frame": { "x": 8, "y": 16, "w": 8, "h": 8 } },
+    "flare-trail_2_2": { "frame": { "x": 16, "y": 16, "w": 8, "h": 8 } },
+    "flare-trail_2_3": { "frame": { "x": 24, "y": 16, "w": 8, "h": 8 } },
+    "flare-trail_2_4": { "frame": { "x": 32, "y": 16, "w": 8, "h": 8 } },
+    "flare-trail_2_5": { "frame": { "x": 40, "y": 16, "w": 8, "h": 8 } },
+    "flare-trail_2_6": { "frame": { "x": 48, "y": 16, "w": 8, "h": 8 } }
+  },
+  "animations": {
+    "flare-trail_0": ["flare-trail_0_0", "flare-trail_0_1", "flare-trail_0_2", "flare-trail_0_3", "flare-trail_0_4", "flare-trail_0_5", "flare-trail_0_6"],
+    "flare-trail_1": ["flare-trail_1_0", "flare-trail_1_1", "flare-trail_1_2", "flare-trail_1_3", "flare-trail_1_4", "flare-trail_1_5", "flare-trail_1_6"],
+    "flare-trail_2": ["flare-trail_2_0", "flare-trail_2_1", "flare-trail_2_2", "flare-trail_2_3", "flare-trail_2_4", "flare-trail_2_5", "flare-trail_2_6"]
+  },
+  "meta": {
+    "image": "flare-trail.png",
+    "size": { "w": 56, "h": 24 },
+    "scale": 1,
+    "fps": 12,
+    "loop": false,
+    "anchor": { "x": 4, "y": 4 }
+  }
+}

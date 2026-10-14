@@ -1,0 +1,15 @@
+{
+  "image": "/art/items/weapons/shotgun.png",
+  "size": {
+    "w": 24,
+    "h": 24
+  },
+  "frames": {
+    "shotgun": {
+      "x": 0,
+      "y": 0,
+      "w": 24,
+      "h": 24
+    }
+  }
+}

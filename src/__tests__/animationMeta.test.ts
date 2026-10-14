@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'fs';
 import { join } from 'path';
+import { servedFile } from '../../content/servedPaths';
 
 // Loading goes through Pixi's asset loader and spritesheet parser, which need a GPU-less stand-in:
 // one Texture per frame key is all `AnimationSystem` reads back.
@@ -26,9 +27,10 @@ import {
 	FRAME_DURATION,
 } from '../systems/render/AnimationSystem';
 
-const ASSETS = join(__dirname, '..', '..', 'content', 'art-v1');
-const readAtlas = (path: string) =>
-	JSON.parse(readFileSync(join(ASSETS, path), 'utf-8'));
+const REPO_ROOT = join(__dirname, '..', '..');
+/** Reads an atlas by the URL the game serves it at (`/art/...`). */
+const readAtlas = (url: string) =>
+	JSON.parse(readFileSync(join(REPO_ROOT, servedFile(url)), 'utf-8'));
 
 /** Serves `atlas` for every fetch, so `load` reads the real json (and `resolveAssetPath` has a base). */
 function serve(atlas: unknown) {
@@ -56,10 +58,10 @@ describe('AnimationSystem atlas meta', () => {
 	});
 
 	it('reads fps, loop and a normalised anchor from meta', async () => {
-		serve(readAtlas('vfx/smolder-tall/smolder-tall.json'));
+		serve(readAtlas('/art/world/shared/vfx/smolder-tall.json'));
 		await anim.load(
 			'smolder-tall',
-			'/sprites/vfx/smolder-tall/smolder-tall.json',
+			'/art/world/shared/vfx/smolder-tall.json',
 		);
 		const set = anim.getSet('smolder-tall')!;
 		expect(set.fps).toBe(10);
@@ -69,8 +71,8 @@ describe('AnimationSystem atlas meta', () => {
 	});
 
 	it('paces by the sheet fps when no frameDuration is passed', async () => {
-		serve(atFps(readAtlas('vfx/steam/steam.json'), 8));
-		await anim.load('steam', '/sprites/vfx/steam/steam.json');
+		serve(atFps(readAtlas('/art/world/shared/vfx/steam.json'), 8));
+		await anim.load('steam', '/art/world/shared/vfx/steam.json');
 		const set = anim.getSet('steam')!;
 		anim.play('a', 'steam', 'steam');
 		// 0.1 s (the global cadence) is not yet a frame at 8 fps (0.125 s)...
@@ -80,18 +82,18 @@ describe('AnimationSystem atlas meta', () => {
 	});
 
 	it('an explicit frameDuration still wins over the sheet fps', async () => {
-		serve(atFps(readAtlas('vfx/steam/steam.json'), 8));
-		await anim.load('steam', '/sprites/vfx/steam/steam.json');
+		serve(atFps(readAtlas('/art/world/shared/vfx/steam.json'), 8));
+		await anim.load('steam', '/art/world/shared/vfx/steam.json');
 		const set = anim.getSet('steam')!;
 		anim.play('a', 'steam', 'steam');
 		expect(anim.update('a', 0.05, 0.05)).toBe(set.textures.steam_1);
 	});
 
 	it('a looping sheet wraps and never finishes', async () => {
-		serve(readAtlas('vfx/smolder-small/smolder-small.json'));
+		serve(readAtlas('/art/world/shared/vfx/smolder-small.json'));
 		await anim.load(
 			'smolder-small',
-			'/sprites/vfx/smolder-small/smolder-small.json',
+			'/art/world/shared/vfx/smolder-small.json',
 		);
 		const set = anim.getSet('smolder-small')!;
 		anim.play('a', 'smolder-small', 'smolder-small');
@@ -101,8 +103,8 @@ describe('AnimationSystem atlas meta', () => {
 	});
 
 	it('a one-shot sheet holds its last frame and finishes a frame after showing it', async () => {
-		serve(oneShot(readAtlas('vfx/steam/steam.json'))); // 12 frames at 10 fps
-		await anim.load('steam', '/sprites/vfx/steam/steam.json');
+		serve(oneShot(readAtlas('/art/world/shared/vfx/steam.json'))); // 12 frames at 10 fps
+		await anim.load('steam', '/art/world/shared/vfx/steam.json');
 		const set = anim.getSet('steam')!;
 		anim.play('a', 'steam', 'steam');
 		for (let k = 0; k < 11; k++) anim.update('a', 0.1);
@@ -119,10 +121,10 @@ describe('AnimationSystem atlas meta', () => {
 	});
 
 	it('a sheet with no fps / loop / anchor behaves as before: FRAME_DURATION, looping, no anchor', async () => {
-		const atlas = readAtlas('effects/fire.json');
+		const atlas = readAtlas('/art/world/shared/vfx/fire.json');
 		expect(atlas.meta.fps).toBeUndefined();
 		serve(atlas);
-		await anim.load('fire', '/sprites/effects/fire.json');
+		await anim.load('fire', '/art/world/shared/vfx/fire.json');
 		const set = anim.getSet('fire')!;
 		expect(set.fps).toBeUndefined();
 		expect(set.loop).toBeUndefined();

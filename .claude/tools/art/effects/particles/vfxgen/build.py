@@ -3,6 +3,7 @@ import glob
 import math
 import os
 import subprocess
+import sys
 import time
 from multiprocessing import get_context
 
@@ -15,8 +16,10 @@ from .render import render_frame, to_rgba
 # The repo root from git, not a fixed number of `..`, so the tool can live at any depth.
 GAME_ROOT = subprocess.run(["git", "rev-parse", "--show-toplevel"], cwd=REPO,
                            capture_output=True, text=True, check=True).stdout.strip()
-# Ground tiles the previews draw effects on (read only; a flat colour stands in if missing).
-GROUND_DIR = os.path.join(GAME_ROOT, "content", "art-v1", "tiles", "ground")
+# Ground tiles the previews draw effects on (read only; a flat colour stands in if missing), found
+# through the ground registry (content/art-v2/world/tilesets.json).
+sys.path.insert(0, os.path.join(GAME_ROOT, ".claude", "tools", "art"))
+from served_paths import ground_sheet  # noqa: E402
 GROUNDS = (("grass", (62, 92, 76)), ("concrete-floor", (112, 110, 102)), ("dirt", (64, 52, 42)))
 
 _M = None          # model shared with worker processes (fork)
@@ -131,8 +134,11 @@ def _zoom(im, z, bg=TILE):
 
 
 def _ground_tile(name, fallback):
-    p = os.path.join(GROUND_DIR, f"16x16-{name}.png")
-    if os.path.exists(p):
+    try:
+        p = ground_sheet(name)
+    except KeyError:
+        p = None
+    if p and p.exists():
         return Image.open(p).convert("RGBA").crop((0, 48, 16, 64))   # a plain fill tile
     return Image.new("RGBA", (16, 16), fallback + (255,))
 

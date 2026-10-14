@@ -131,9 +131,9 @@ function deathAnimationsFor(
 	};
 }
 
-const DOE_SPRITE = '/sprites/characters/deer/doe/';
-const BUCK_SPRITE = '/sprites/characters/deer/buck/';
-const FAWN_SPRITE = '/sprites/characters/deer/fawn/';
+const DOE_SPRITE = '/art/world/characters/passive/animals/doe/';
+const BUCK_SPRITE = '/art/world/characters/passive/animals/buck/';
+const FAWN_SPRITE = '/art/world/characters/passive/animals/fawn/';
 
 export const DEER_TYPES: Record<DeerType, DeerTypeDef> = {
 	[DeerType.DOE]: {

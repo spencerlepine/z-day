@@ -1,0 +1,15 @@
+{
+  "image": "/art/world/shared/projectiles/rocket-small.png",
+  "size": {
+    "w": 32,
+    "h": 16
+  },
+  "frames": {
+    "rocket-small": {
+      "x": 0,
+      "y": 0,
+      "w": 32,
+      "h": 16
+    }
+  }
+}

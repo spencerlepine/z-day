@@ -220,10 +220,10 @@ const INVENTORY_BUTTONS: readonly {
 	icon: string;
 	matches?: (itemId: string) => boolean;
 }[] = [
-	{ label: 'Sort', icon: '/sprites/ui/24x24-icon-sort.png' },
+	{ label: 'Sort', icon: '/art/ui/icons/inventory-filters/sort.png' },
 	{
 		label: 'Healing',
-		icon: '/sprites/ui/24x24-icon-healing.png',
+		icon: '/art/ui/icons/inventory-filters/healing.png',
 		matches: (id) =>
 			[ItemCategoryContract.BANDAGE, ItemCategoryContract.MEDICINE].includes(
 				itemContractCategoryOf(id),
@@ -231,12 +231,12 @@ const INVENTORY_BUTTONS: readonly {
 	},
 	{
 		label: 'Food',
-		icon: '/sprites/ui/24x24-icon-food.png',
+		icon: '/art/ui/icons/inventory-filters/food.png',
 		matches: (id) => itemContractCategoryOf(id) === ItemCategoryContract.FOOD,
 	},
 	{
 		label: 'Weapon',
-		icon: '/sprites/ui/24x24-icon-weapon.png',
+		icon: '/art/ui/icons/inventory-filters/weapon.png',
 		matches: (id) =>
 			[
 				ItemCategoryContract.MELEE,
@@ -247,7 +247,7 @@ const INVENTORY_BUTTONS: readonly {
 	},
 	{
 		label: 'Materials',
-		icon: '/sprites/ui/24x24-icon-materials.png',
+		icon: '/art/ui/icons/inventory-filters/materials.png',
 		matches: (id) =>
 			ITEM_REGISTRY[id]?.category === ItemCategory.MATERIAL ||
 			!!ITEM_REGISTRY[id]?.metadata?._material,
@@ -270,10 +270,10 @@ const ARMOR_SILHOUETTE_U = 44;
 const INVENTORY_TAB_ICON_FRAME = 'key-hint-backpack';
 
 /** The open-book icon on the journal tab's chip. */
-const JOURNAL_TAB_ICON_SRC = '/sprites/hud/32x32-book-icon.png';
+const JOURNAL_TAB_ICON_SRC = '/art/ui/hud/icons/book-icon.png';
 
 /** The magnifying-glass icon on the skills tab's chip. */
-const SKILLS_TAB_ICON_SRC = '/sprites/hud/32x32-search-icon.png';
+const SKILLS_TAB_ICON_SRC = '/art/ui/hud/icons/search-icon.png';
 
 /**
  * The tab strip, in cursor order left to right. Adding a tab here widens the strip and
@@ -333,10 +333,10 @@ const EQUIPMENT_SLOTS = [
  */
 const GEAR_SLOT_SILHOUETTES: Record<(typeof EQUIPMENT_SLOTS)[number], string> =
 	{
-		[EquipType.HEADGEAR]: '/sprites/ui/24x24-silhouette-headgear.png',
-		[EquipType.VEST]: '/sprites/ui/24x24-silhouette-vest.png',
-		[EquipType.BOOTS]: '/sprites/ui/24x24-silhouette-boots.png',
-		[EquipType.BACKPACK]: '/sprites/ui/24x24-silhouette-backpack.png',
+		[EquipType.HEADGEAR]: '/art/ui/icons/equip-slots/headgear.png',
+		[EquipType.VEST]: '/art/ui/icons/equip-slots/vest.png',
+		[EquipType.BOOTS]: '/art/ui/icons/equip-slots/boots.png',
+		[EquipType.BACKPACK]: '/art/ui/icons/equip-slots/backpack.png',
 	};
 
 /** Capacity at or above this share of the pack reads as "nearly full" — see `capacityHtml`. */
@@ -480,7 +480,7 @@ const DEX_PORTRAIT_U = 56;
 
 /** The atlas frame marking a boss's Journal card — the minimap's boss marker. */
 const DEX_BOSS_ICON_FRAME = 'map-marker-skull';
-/** Stands in for a type's profile pic until it has one (`items/16x16-placeholder-image-sprite`). */
+/** Stands in for a type's profile pic until it has one (art-v2's `ui/icons/skills/sprite-placeholder`). */
 const DEX_PORTRAIT_PLACEHOLDER_FRAME = 'PLACEHOLDER-SLUG';
 
 /*

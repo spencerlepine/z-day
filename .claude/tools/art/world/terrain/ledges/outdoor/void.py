@@ -6,7 +6,7 @@ dithers into black at its foot and the hole is solid black, so it looks as if yo
 
     cd .claude/tools/art/world/terrain/ledges/outdoor
     python3 void.py            # to output/ only, for looking at (void-*)
-    python3 void.py --ship     # into content/art-v1 + void-pieces.lock.json + void-ledges.keys.json
+    python3 void.py --ship     # into content/art-v2/world/shared/voids + void-pieces.lock.json + void-ledges.keys.json
     LEDGE_VOID_MAPS=60 python3 void.py      # quick iteration (default 1500 per kind)
     python3 void.py --preview-only [shore]   # quick look: the scene on one shore (default: the first) at 1x in
                                          # output/preview-only/, LEDGE_VOID_MAPS default 40; no sheet, keys or lock
@@ -45,8 +45,8 @@ HERE = Path(__file__).resolve().parent
 ROOT = Path(subprocess.run(["git", "rev-parse", "--show-toplevel"], cwd=HERE,
                            capture_output=True, text=True, check=True).stdout.strip())
 OUTPUT = HERE / 'output'
-GROUND = sunken.GROUND
-STATIC = sunken.STATIC
+# The game's void-ledge sheets (shipped with --ship), in their art-v2 folder.
+VOIDS = sunken.ROOT / 'content' / 'art-v2' / 'world' / 'shared' / 'voids'
 
 SHEET_NAME = 'void-ledges'
 FIRSTGID = 47001     # after `yard-props` / `decals` (46101-46416); the sheet owns 47001-49048, before 50001
@@ -290,7 +290,7 @@ def build_sheet(slots, empty):
                 '(`python3 void.py --ship`) — edit its model and palettes and rebuild, never this PNG.'
                 + (f' The grounds past the first {FIRST_SHORES} live in this second sheet, `{SHEET2_NAME}`, since 47001-50000 holds no more blocks.' if name == SHEET2_NAME else '')
             ),
-            'image': f'/sprites/tiles/objects/static/{T}x{T}-{name}.png',
+            'image': f'/art/world/shared/voids/{name}.png',
             'tileWidth': T, 'tileHeight': T,
             'size': {'x': COLUMNS, 'y': rows},
             'firstgid': dict(zip((SHEET_NAME, SHEET2_NAME), (FIRSTGID, SHEET2_FIRSTGID)))[name],
@@ -340,7 +340,7 @@ def compose(ground, images, bodies, shore, W, H, by_key, empty):
 
 class Ground:
     def __init__(self):
-        sheet = lambda n: Image.open(GROUND / f'16x16-{n}.png').convert('RGBA')
+        sheet = lambda n: Image.open(sunken.ground_sheet(n)).convert('RGBA')
         self.shore = {s['name']: sheet(s['name']).crop((T, T, 2 * T, 2 * T)) for s in SHORES}
 
 
@@ -378,9 +378,9 @@ def main():
     slots = slot_void(pieces, write_lock=ship, empty=empty)
     built, keydata, images = build_sheet(slots, empty)
     OUTPUT.mkdir(exist_ok=True)
-    dest = STATIC if ship else OUTPUT
+    dest = VOIDS if ship else OUTPUT
     for name, sheet, data in built:
-        sheet.save(dest / f'{T}x{T}-{name}.png')
+        sheet.save(dest / f'{name}.png')
         (dest / f'{name}.json').write_text(json.dumps(data, separators=(',', ':')) + '\n')
     (HERE if ship else OUTPUT).joinpath(KEYS_FILE).write_text(json.dumps(keydata, separators=(',', ':')) + '\n')
     by_key = {k: name for name, keys, _ in slots for k in keys}

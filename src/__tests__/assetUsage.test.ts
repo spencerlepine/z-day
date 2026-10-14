@@ -3,13 +3,12 @@ import { readdirSync, readFileSync, statSync } from 'fs';
 import { join, relative, dirname, posix } from 'path';
 import {
 	PUBLIC_DIR,
-	SPRITES_DIR,
-	SPRITES_URL,
+	SPRITE_MOUNTS,
 	servedFile,
 } from '../../content/servedPaths';
 
 /**
- * Flags asset files under `src/assets/` and `content/art-v1/` that no source file — or reachable asset
+ * Flags asset files under `src/assets/` and `content/art-v2/` that no source file — or reachable asset
  * JSON — references, so the folder can't quietly accumulate leftovers.
  *
  * This test is written to need no maintenance. It does not hold a list of assets
@@ -30,21 +29,25 @@ import {
  *    a computed folder and the map chunks fetched by id. A pattern that collapses
  *    to nothing but a wildcard plus an extension (`*.json`) is rejected as too
  *    broad to mean anything.
- *  - **A directory literal** (`'/sprites/characters/enemy/placeholder-zombie/'`, the `sprite`
+ *  - **A directory literal** (`'/art/world/characters/hostile/enemies/placeholder-zombie/'`, the `sprite`
  *    field of an `EnemyTypeDef`) marks that whole directory used. Referencing a
  *    folder IS how those sheets are consumed.
  *
  * Both `publicDir` forms resolve to the same tree: Vite serves `src/assets` as
  * the public root, so `/sfx/x.wav` and `/src/assets/sfx/x.wav` are one file.
- * Likewise the sprite art in `content/art-v1` is served at `/sprites/`, so
- * `/sprites/x.png` and `/content/art-v1/x.png` are one file. Assets are keyed
- * by their served path (`sfx/x.wav`, `sprites/x.png`), whichever tree holds them.
+ * Likewise the art in `content/art-v2` is served at `/art/`, so `/art/x.png`
+ * and `/content/art-v2/x.png` are one file. Assets are keyed by their served
+ * path (`sfx/x.wav`, `art/y.png`), whichever tree holds them.
  */
 
 const REPO_ROOT = join(__dirname, '..', '..');
 const ASSETS_DIR = join(REPO_ROOT, PUBLIC_DIR);
-const SPRITES_ROOT = join(REPO_ROOT, SPRITES_DIR);
-const SPRITES_KEY = SPRITES_URL.slice(1);
+/** Each sprite tree: its folder on disk, its repo-relative dir, and its served-path key prefix. */
+const SPRITE_ROOTS = SPRITE_MOUNTS.map(({ url, dir }) => ({
+	root: join(REPO_ROOT, dir),
+	dir,
+	key: url.slice(1),
+}));
 
 /** Extensions considered shipped assets — the things this test audits. */
 const ASSET_EXTS = [
@@ -71,6 +74,9 @@ const IGNORED = [
 	/(^|\/)\.DS_Store$/,
 	/\.debug\.png$/,
 	/(^|\/)_debugging-/,
+	// TODO-HUMAN: art-v2's per-folder placeholders are referenced through registries that don't exist yet
+	// (content/art-v2/world/TODO.txt); drop this once registry entries point at them.
+	/(^|\/)sprite-placeholder\.(png|json)$/,
 ];
 
 /** Directories scanned for references. Anything outside `src/assets` is a root referrer. */
@@ -111,7 +117,10 @@ function walk(dir: string, out: string[] = []): string[] {
 function listAssets(): string[] {
 	const under = (dir: string, prefix: string) =>
 		walk(dir).map((f) => prefix + relative(dir, f).split(/[\\/]/).join('/'));
-	return [...under(ASSETS_DIR, ''), ...under(SPRITES_ROOT, SPRITES_KEY)]
+	return [
+		...under(ASSETS_DIR, ''),
+		...SPRITE_ROOTS.flatMap(({ root, key }) => under(root, key)),
+	]
 		.filter((f) => ASSET_EXTS.includes(f.split('.').pop()!.toLowerCase()))
 		.filter((f) => !IGNORED.some((re) => re.test(f)));
 }
@@ -127,7 +136,11 @@ function listSourceFiles(): string[] {
 	});
 	for (const { dir, exts } of SOURCE_GLOBS) {
 		for (const file of walk(join(REPO_ROOT, dir))) {
-			if (file.startsWith(ASSETS_DIR) || file.startsWith(SPRITES_ROOT)) continue;
+			if (
+				file.startsWith(ASSETS_DIR) ||
+				SPRITE_ROOTS.some(({ root }) => file.startsWith(root))
+			)
+				continue;
 			if (exts.some((ext) => file.endsWith(ext))) files.push(file);
 		}
 	}
@@ -181,7 +194,7 @@ interface AssetRef {
 	/** Glob over served paths (no leading slash), forward-slashed. */
 	glob: string;
 	/**
-	 * True when the token was an unambiguous, fully-rooted path (`/sprites/x.png`) — the
+	 * True when the token was an unambiguous, fully-rooted path (`/art/x.png`) — the
 	 * only kind we can assert a file exists for. A bare or relative token may legitimately
 	 * mean something else entirely, so it can mark a file used but never report one missing.
 	 */
@@ -202,10 +215,11 @@ function toAssetGlob(
 	if (!value) return null;
 
 	let rooted = exact;
-	if (value.startsWith(`/${SPRITES_DIR}/`))
-		value = SPRITES_KEY + value.slice(SPRITES_DIR.length + 2);
-	else if (value.startsWith(`${SPRITES_DIR}/`))
-		value = SPRITES_KEY + value.slice(SPRITES_DIR.length + 1);
+	const tree = SPRITE_ROOTS.find(
+		({ dir }) => value.startsWith(`/${dir}/`) || value.startsWith(`${dir}/`),
+	);
+	if (tree)
+		value = tree.key + value.slice(value.indexOf(tree.dir) + tree.dir.length + 1);
 	else if (value.startsWith('/src/assets/'))
 		value = value.slice('/src/assets/'.length);
 	else if (value.startsWith('src/assets/'))

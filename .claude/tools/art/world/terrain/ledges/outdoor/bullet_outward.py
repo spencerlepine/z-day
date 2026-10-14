@@ -32,7 +32,8 @@ _REACH = [(1, 1, 1), (1, 3, 1), (2, UP, DOWN)]
 # The repo root from git, not a fixed number of `..`, so the tool can live at any depth.
 ROOT = Path(subprocess.run(["git", "rev-parse", "--show-toplevel"], cwd=Path(__file__).resolve().parent,
                            capture_output=True, text=True, check=True).stdout.strip())
-STATIC = ROOT / 'content/art-v1/tiles/objects/static'
+sys.path.insert(0, str(ROOT / '.claude' / 'tools' / 'art'))
+from served_paths import object_sheet  # noqa: E402  (the shipped ledge sheets, by name)
 
 
 def _level(c):
@@ -102,7 +103,7 @@ def apply():
     keys = json.loads((Path(__file__).parent / 'ledges.keys.json').read_text())
     stamped = 0
     for material, gids in keys['materials'].items():
-        path = STATIC / f"{gids['sheet']}.json"
+        path = object_sheet(gids['sheet'])
         text = path.read_text()
         data = json.loads(text)
         by_gid = {gids['cliffGid'] + t['index']: t for t in keys['cliffPieces']}
@@ -115,7 +116,7 @@ def apply():
                 stamped += 1
         _dump(path, data, text)
     water = json.loads((Path(__file__).parent / 'water-ledges.keys.json').read_text())
-    path = STATIC / 'water-ledges.json'
+    path = object_sheet('water-ledges')
     text = path.read_text()
     data = json.loads(text)
     for shore, entries in water['shores'].items():

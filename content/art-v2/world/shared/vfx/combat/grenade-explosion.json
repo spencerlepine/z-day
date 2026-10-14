@@ -1,0 +1,25 @@
+{
+  "frames": {
+    "grenade-explosion_0": { "frame": { "x": 0, "y": 0, "w": 20, "h": 20 } },
+    "grenade-explosion_1": { "frame": { "x": 20, "y": 0, "w": 20, "h": 20 } },
+    "grenade-explosion_2": { "frame": { "x": 40, "y": 0, "w": 20, "h": 20 } },
+    "grenade-explosion_3": { "frame": { "x": 60, "y": 0, "w": 20, "h": 20 } },
+    "grenade-explosion_4": { "frame": { "x": 80, "y": 0, "w": 20, "h": 20 } },
+    "grenade-explosion_5": { "frame": { "x": 100, "y": 0, "w": 20, "h": 20 } },
+    "grenade-explosion_6": { "frame": { "x": 120, "y": 0, "w": 20, "h": 20 } },
+    "grenade-explosion_7": { "frame": { "x": 140, "y": 0, "w": 20, "h": 20 } },
+    "grenade-explosion_8": { "frame": { "x": 160, "y": 0, "w": 20, "h": 20 } },
+    "grenade-explosion_9": { "frame": { "x": 180, "y": 0, "w": 20, "h": 20 } }
+  },
+  "animations": {
+    "grenade-explosion": ["grenade-explosion_0", "grenade-explosion_1", "grenade-explosion_2", "grenade-explosion_3", "grenade-explosion_4", "grenade-explosion_5", "grenade-explosion_6", "grenade-explosion_7", "grenade-explosion_8", "grenade-explosion_9"]
+  },
+  "meta": {
+    "image": "grenade-explosion.png",
+    "size": { "w": 200, "h": 20 },
+    "scale": 1,
+    "fps": 12,
+    "loop": false,
+    "anchor": { "x": 10, "y": 16 }
+  }
+}

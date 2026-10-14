@@ -1,4 +1,5 @@
 """Human-facing mockups. Nothing here is loaded by the game."""
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -6,9 +7,10 @@ from PIL import Image, ImageDraw
 
 from .model import GAME_ROOT, TILE, ROOT
 
-ASSETS = GAME_ROOT / "content" / "art-v1"
-GROUND_SHEETS = {"grass": "16x16-grass.png", "dirt": "16x16-dirt.png", "sidewalk": "16x16-sidewalk.png",
-                 "forest-floor": "16x16-forest-floor.png"}
+sys.path.insert(0, str(GAME_ROOT / ".claude" / "tools" / "art"))
+from served_paths import ground_sheet  # noqa: E402  (ground sheets by name, via the registry)
+
+PLAYER = GAME_ROOT / "content" / "art-v2" / "world" / "characters" / "player"
 BG = (24, 22, 20, 255)
 TEXT = (200, 196, 180, 255)
 
@@ -19,7 +21,7 @@ def zoom(img, k):
 
 def ground(w, h, kind="grass", seed=0):
     """A w x h px patch of a game ground: its plain centre tile, now and then a texture variant."""
-    sheet = Image.open(ASSETS / "tiles" / "ground" / GROUND_SHEETS[kind]).convert("RGBA")
+    sheet = Image.open(ground_sheet(kind)).convert("RGBA")
     tiles = [sheet.crop((i * TILE, 3 * TILE, (i + 1) * TILE, 4 * TILE)) for i in range(4)]
     out = Image.new("RGBA", (w, h))
     rng = np.random.default_rng(seed)
@@ -36,7 +38,7 @@ def player():
     """The player's first idle frame, cropped to its pixels, and its feet (x, y) in the crop."""
     global _player
     if _player is None:
-        sheet = Image.open(ASSETS / "characters" / "player" / "32x32-idle-sheet.png").convert("RGBA")
+        sheet = Image.open(PLAYER / "32x32-idle-sheet.png").convert("RGBA")
         f = sheet.crop((0, 0, 32, 32))
         bb = f.getbbox()
         f = f.crop(bb)

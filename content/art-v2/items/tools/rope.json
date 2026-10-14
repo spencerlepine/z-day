@@ -1,0 +1,15 @@
+{
+  "image": "/art/items/tools/rope.png",
+  "size": {
+    "w": 24,
+    "h": 24
+  },
+  "frames": {
+    "rope": {
+      "x": 0,
+      "y": 0,
+      "w": 24,
+      "h": 24
+    }
+  }
+}

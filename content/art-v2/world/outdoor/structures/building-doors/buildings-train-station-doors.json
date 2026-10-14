@@ -1,0 +1,10 @@
+{
+  "name": "buildings-train-station-doors",
+  "description": "Door frames for the buildings-train-station sheet: per south-facing variant its door cell closed, open and highlighted, for the door interactable.",
+  "image": "/art/world/outdoor/structures/building-doors/buildings-train-station-doors.png",
+  "size": {
+    "w": 16,
+    "h": 16
+  },
+  "frames": {}
+}

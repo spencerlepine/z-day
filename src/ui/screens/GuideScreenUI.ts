@@ -88,7 +88,7 @@ interface SlideDef {
 const SLIDES: SlideDef[] = [
 	{
 		title: GUIDE_TEXT.movement.title,
-		image: '/sprites/ui/guide/movement.png',
+		image: '/art/ui/screens/guide/movement.png',
 		overlays: [
 			{
 				kind: OverlayKind.CAPTION,
@@ -114,7 +114,7 @@ const SLIDES: SlideDef[] = [
 	},
 	{
 		title: GUIDE_TEXT.loot.title,
-		image: '/sprites/ui/guide/loot.png',
+		image: '/art/ui/screens/guide/loot.png',
 		overlays: [
 			{ kind: OverlayKind.CAPTION, x: 25, y: 12, text: GUIDE_TEXT.loot.find },
 			{
@@ -130,7 +130,7 @@ const SLIDES: SlideDef[] = [
 	},
 	{
 		title: GUIDE_TEXT.combat.title,
-		image: '/sprites/ui/guide/combat.png',
+		image: '/art/ui/screens/guide/combat.png',
 		overlays: [
 			{
 				kind: OverlayKind.CAPTION,
@@ -149,7 +149,7 @@ const SLIDES: SlideDef[] = [
 	},
 	{
 		title: GUIDE_TEXT.explore.title,
-		image: '/sprites/ui/guide/explore.png',
+		image: '/art/ui/screens/guide/explore.png',
 		overlays: [
 			{
 				kind: OverlayKind.CAPTION,
@@ -161,7 +161,7 @@ const SLIDES: SlideDef[] = [
 	},
 	{
 		title: GUIDE_TEXT.bosses.title,
-		image: '/sprites/ui/guide/bosses.png',
+		image: '/art/ui/screens/guide/bosses.png',
 		overlays: [
 			{ kind: OverlayKind.CAPTION, x: 24, y: 9, text: GUIDE_TEXT.bosses.fight },
 			{ kind: OverlayKind.CAPTION, x: 75, y: 9, text: GUIDE_TEXT.bosses.loot },
@@ -169,7 +169,7 @@ const SLIDES: SlideDef[] = [
 	},
 	{
 		title: GUIDE_TEXT.mountedWeapons.title,
-		image: '/sprites/ui/guide/mounted-weapons.png',
+		image: '/art/ui/screens/guide/mounted-weapons.png',
 		overlays: [
 			{
 				kind: OverlayKind.CAPTION,

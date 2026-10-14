@@ -15,7 +15,21 @@ TOOL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # The repo root from git, not a fixed number of `..`, so the tool can live at any depth.
 REPO = subprocess.run(["git", "rev-parse", "--show-toplevel"], cwd=TOOL,
                       capture_output=True, text=True, check=True).stdout.strip()
-HUD = os.path.join(REPO, "content", "art-v1", "hud")
+# The status-effect icon atlases ship to content/art-v2/ui/icons/status-effects: debuff sheets in
+# debuffs/, the rest in buffs/ (each folder's sprite-placeholder is not an icon atlas).
+STATUS_ICONS = os.path.join(REPO, "content", "art-v2", "ui", "icons", "status-effects")
+
+
+def sheet_dir(sheet):
+    """The folder an icon sheet ships to (`debuff-icons` -> .../debuffs)."""
+    return os.path.join(STATUS_ICONS, "debuffs" if sheet.startswith("debuff") else "buffs")
+
+
+def sheet_jsons():
+    """Every shipped icon atlas JSON, buffs then debuffs."""
+    return [os.path.join(STATUS_ICONS, d, f) for d in ("buffs", "debuffs")
+            for f in sorted(os.listdir(os.path.join(STATUS_ICONS, d)))
+            if f.endswith(".json") and f != "sprite-placeholder.json"]
 
 SIZE = 16           # px per icon frame
 EMPTY = "."

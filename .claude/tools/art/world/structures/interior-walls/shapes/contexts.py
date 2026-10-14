@@ -17,7 +17,8 @@ from pathlib import Path
 from shapes.scene import base_of
 from template import ROOT
 
-STATIC = ROOT / 'content' / 'art-v1' / 'tiles' / 'objects' / 'static'
+# The game's interior wall sheets (shipped with --ship), in their art-v2 folder.
+WALLS = ROOT / 'content' / 'art-v2' / 'world' / 'indoor' / 'interior-walls'
 MAPS = ROOT / 'src' / 'assets' / 'maps'
 NEIGHBOURS = [(-1, -1), (0, -1), (1, -1), (-1, 0), (1, 0), (-1, 1), (0, 1), (1, 1)]
 
@@ -52,7 +53,7 @@ def sheet_names():
     """gid -> piece name for every interior wall sheet (flat, shaped, their ext and extras sheets), by sheet name."""
     out = {}
     for pat in ('indoor-rooms-*.json', 'indoor-wall-extras-*.json'):
-        for f in glob.glob(str(STATIC / pat)):
+        for f in glob.glob(str(WALLS / pat)):
             d = json.load(open(f))
             o = next(iter(d['objects'].values()))
             out[d['name']] = {t['gid']: t['name'] for t in o['tiles'].values()}

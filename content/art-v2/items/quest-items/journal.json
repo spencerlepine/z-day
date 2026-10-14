@@ -1,0 +1,15 @@
+{
+  "image": "/art/items/quest-items/journal.png",
+  "size": {
+    "w": 24,
+    "h": 24
+  },
+  "frames": {
+    "journal": {
+      "x": 0,
+      "y": 0,
+      "w": 24,
+      "h": 24
+    }
+  }
+}

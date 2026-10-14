@@ -19,6 +19,7 @@ Scenes (output/):
 import importlib.util
 import json
 import subprocess
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -32,8 +33,8 @@ HERE = Path(__file__).resolve().parent
 # The repo root from git, not a fixed number of `..`, so the tool can live at any depth.
 ROOT = Path(subprocess.run(["git", "rev-parse", "--show-toplevel"], cwd=HERE,
                            capture_output=True, text=True, check=True).stdout.strip())
-STATIC = ROOT / 'content' / 'art-v1' / 'tiles' / 'objects' / 'static'
-GROUND = ROOT / 'content' / 'art-v1' / 'tiles' / 'ground'
+sys.path.insert(0, str(ROOT / '.claude' / 'tools' / 'art'))
+from served_paths import ground_sheet, object_sheet, object_sheet_png  # noqa: E402  (sheets by name)
 OUTPUT = HERE / 'output'
 
 _spec = importlib.util.spec_from_file_location('iwg_mockup', ROOT / '.claude' / 'tools' / 'art' / 'world' / 'structures' / 'interior-walls' / 'mockup.py')
@@ -206,15 +207,15 @@ class Lookup:
 
 
 def load_room_sheet(material):
-    data = json.loads((STATIC / f'indoor-rooms-{material}.json').read_text())
-    sheet = Image.open(STATIC / f'16x16-indoor-rooms-{material}.png').convert('RGBA')
+    data = json.loads(object_sheet(f'indoor-rooms-{material}').read_text())
+    sheet = Image.open(object_sheet_png(f'indoor-rooms-{material}')).convert('RGBA')
     (obj,) = data['objects'].values()
     return {t['name']: sheet.crop((t['position']['x'], t['position']['y'], t['position']['x'] + T, t['position']['y'] + T))
             for t in obj['tiles'].values()}
 
 
 def liquid_tile(name):
-    return Image.open(GROUND / f'16x16-{name}.png').convert('RGBA').crop((T, T, 2 * T, 2 * T))
+    return Image.open(ground_sheet(name)).convert('RGBA').crop((T, T, 2 * T, 2 * T))
 
 
 def compose(material, images, lookup, W, H, placements, style_of=lambda i: None):

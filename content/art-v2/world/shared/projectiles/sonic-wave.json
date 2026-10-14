@@ -1,0 +1,15 @@
+{
+  "image": "/art/world/shared/projectiles/sonic-wave.png",
+  "size": {
+    "w": 9,
+    "h": 11
+  },
+  "frames": {
+    "sonic-wave": {
+      "x": 0,
+      "y": 0,
+      "w": 9,
+      "h": 11
+    }
+  }
+}

@@ -127,7 +127,7 @@ const PLAYER_DOT_ART = MINIMAP_TILE_ART;
 const RADAR_TAB_ART = 16;
 const RADAR_TAB_OVERHANG_ART = 5;
 const RADAR_BADGE_ART = 10;
-const RADAR_BADGE_SRC = '/sprites/ui/10x10-radar-badge.png';
+const RADAR_BADGE_SRC = '/art/ui/hud/map/radar-badge.png';
 
 export class MinimapHUD {
 	private container: HTMLDivElement;

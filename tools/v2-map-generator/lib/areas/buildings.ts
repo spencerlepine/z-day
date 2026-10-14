@@ -4,10 +4,9 @@
 import fs from 'fs';
 import path from 'path';
 
-import { OBJECTS_DIR } from '../paths.ts';
+import { objectSheetFile } from '../paths.ts';
 import type { Rect } from '../types.ts';
 
-const STATIC_DIR = path.join(OBJECTS_DIR, 'static');
 
 export interface DoorFrames {
   closed: string;
@@ -58,7 +57,7 @@ const sheets = new Map<string, Map<string, SheetObject>>();
 function sheetObjects(sheet: string): Map<string, SheetObject> {
   const cached = sheets.get(sheet);
   if (cached) return cached;
-  const json = JSON.parse(fs.readFileSync(path.join(STATIC_DIR, `${sheet}.json`), 'utf-8'));
+  const json = JSON.parse(fs.readFileSync(objectSheetFile(sheet), 'utf-8'));
   const out = new Map<string, SheetObject>();
   for (const [name, o] of Object.entries<any>(json.objects)) {
     const tiles: SheetTile[] = Object.values(o.tiles);
@@ -98,6 +97,6 @@ function sheetObject(sheet: string, name: string): SheetObject {
 }
 
 // The sheets' JSON: what a stamped area depends on.
-const sheetFiles = (names: string[]): string[] => [...new Set(names)].map((s) => path.join(STATIC_DIR, `${s}.json`));
+const sheetFiles = (names: string[]): string[] => [...new Set(names)].map((s) => objectSheetFile(s));
 
 export { pickObjects, sheetObject, sheetFiles };

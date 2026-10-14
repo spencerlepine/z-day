@@ -1,0 +1,15 @@
+{
+  "image": "/art/items/weapons/fire-extinguisher.png",
+  "size": {
+    "w": 24,
+    "h": 24
+  },
+  "frames": {
+    "fire-extinguisher": {
+      "x": 0,
+      "y": 0,
+      "w": 24,
+      "h": 24
+    }
+  }
+}

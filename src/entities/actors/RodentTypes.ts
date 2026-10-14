@@ -91,7 +91,7 @@ const RODENT_RUN_FRAME_DURATION = 0.1;
 
 export const RODENT_TYPES: Record<RodentType, RodentTypeDef> = {
 	[RodentType.RAT]: {
-		sprite: '/sprites/characters/rodent/rat/',
+		sprite: '/art/world/characters/passive/animals/rat/',
 		sounds: RODENT_SOUNDS,
 		stats: {
 			speed: 2.0,
@@ -109,7 +109,7 @@ export const RODENT_TYPES: Record<RodentType, RodentTypeDef> = {
 	},
 	// The mouse is the twitchier of the two: smaller box, quicker, spooks from farther off.
 	[RodentType.MOUSE]: {
-		sprite: '/sprites/characters/rodent/mouse/',
+		sprite: '/art/world/characters/passive/animals/mouse/',
 		sounds: RODENT_SOUNDS,
 		stats: {
 			speed: 2.4,

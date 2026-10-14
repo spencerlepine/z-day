@@ -9,7 +9,7 @@ Backgrounds are read from the shipped wall sheets (never hand-edited), so a door
 and a second sheet re-draws every outdoor-building door (`buildings-*-doors`) boarded up.
 
   python3 generate-doors.py            # preview + sheets into output/
-  python3 generate-doors.py --ship     # sheets also into content/art-v1/tiles/objects/interactable/
+  python3 generate-doors.py --ship     # sheets also into content/art-v2 (doors: world/indoor/interior-doors/, doors-boarded: world/outdoor/structures/building-doors/)
   python3 generate-doors.py --preview-only indoor-drywall   # quick look: closed + open of the frames whose
                                        # name contains that (default: the first door type), 6x, in
                                        # output/preview-only/; writes nothing else
@@ -28,9 +28,14 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 # The repo root from git, not a fixed number of `..`, so the tool can live at any depth.
 ROOT = subprocess.run(['git', 'rev-parse', '--show-toplevel'], cwd=HERE,
                       capture_output=True, text=True, check=True).stdout.strip()
-STATIC = os.path.join(ROOT, 'content/art-v1/tiles/objects/static')
-INDOOR_SRC = STATIC
-INTERACTABLE = os.path.join(ROOT, 'content/art-v1/tiles/objects/interactable')
+sys.path.insert(0, os.path.join(ROOT, '.claude', 'tools', 'art'))
+from served_paths import object_sheet, object_sheet_png  # noqa: E402  (shipped sheets, by name)
+# The interior wall sheets the indoor doors are drawn on: the shipped ones, or --walls-from.
+INDOOR_SRC = os.path.join(ROOT, 'content/art-v2/world/indoor/interior-walls')
+# Where each door atlas ships (content/art-v2): `doors` (indoor, outdoor-wall and default type doors) with
+# the interior doors; `doors-boarded` (built from the buildings' door atlases) with the building doors.
+SHIP_DIRS = {'doors': 'world/indoor/interior-doors', 'doors-boarded': 'world/outdoor/structures/building-doors'}
+BUILDING_DOORS = os.path.join(ROOT, 'content/art-v2/world/outdoor/structures/building-doors')
 OUT = os.path.join(HERE, 'output')
 TILE = 16
 COLUMNS = 32
@@ -237,7 +242,7 @@ def named_tile(json_path, png_path, name):
 
 def shell_background(storey):
     """The template shell's wall face: its four wall rows (roof-edge strip, or plain wall for a lower storey) over a flat face."""
-    sheet = Image.open(os.path.join(STATIC, '16x16-building-and-door.png')).convert('RGBA')
+    sheet = Image.open(object_sheet_png('building-and-door')).convert('RGBA')
     cell = tile_at(sheet, 16, 64) if storey else tile_at(sheet, 0, 48)
     bg = cell.copy()
     face = tuple(cell[8, 15][:3])
@@ -273,7 +278,7 @@ def build_doors():
     skipped = []
     for theme, materials in INDOOR_THEMES.items():
         for m in materials:
-            bg = named_tile(os.path.join(INDOOR_SRC, f'indoor-rooms-{m}.json'), os.path.join(INDOOR_SRC, f'16x16-indoor-rooms-{m}.png'), 'wall_run_north')
+            bg = named_tile(os.path.join(INDOOR_SRC, f'indoor-rooms-{m}.json'), os.path.join(INDOOR_SRC, f'indoor-rooms-{m}.png'), 'wall_run_north')
             if bg is None:
                 skipped.append(m)
                 continue
@@ -283,11 +288,11 @@ def build_doors():
                 shape = os.path.basename(jpath)[len(f'indoor-rooms-{m}--'):-len('.json')]
                 if shape.endswith('-ext'):
                     continue
-                sbg = named_tile(jpath, os.path.join(INDOOR_SRC, f'16x16-indoor-rooms-{m}--{shape}.png'), 'wall_run_north')
+                sbg = named_tile(jpath, os.path.join(INDOOR_SRC, f'indoor-rooms-{m}--{shape}.png'), 'wall_run_north')
                 if sbg is not None:
                     add_triple(frames, f'doors-indoor-{m}--{shape}', sbg, theme, 'plain')
     for m, theme in OUTDOOR_THEMES.items():
-        bg = named_tile(os.path.join(STATIC, f'outdoor-walls-{m}.json'), os.path.join(STATIC, f'16x16-outdoor-walls-{m}.png'), 'top_middle_wall_edge')
+        bg = named_tile(str(object_sheet(f'outdoor-walls-{m}')), str(object_sheet_png(f'outdoor-walls-{m}')), 'top_middle_wall_edge')
         if bg is None:
             skipped.append(f'outdoor-{m}')
             continue
@@ -320,9 +325,9 @@ def board_up(frame, state):
 
 def build_boarded():
     frames = []
-    for jpath in sorted(glob.glob(os.path.join(INTERACTABLE, 'buildings-*-doors.json'))):
+    for jpath in sorted(glob.glob(os.path.join(BUILDING_DOORS, 'buildings-*-doors.json'))):
         data = json.load(open(jpath))
-        sheet = Image.open(os.path.join(INTERACTABLE, os.path.basename(data['image']))).convert('RGBA')
+        sheet = Image.open(os.path.join(BUILDING_DOORS, os.path.basename(data['image']))).convert('RGBA')
         for name, f in data['frames'].items():
             state = name.rsplit('-', 1)[-1]
             if not name.endswith(('door-closed', 'door-open', 'door-highlight')):
@@ -337,13 +342,13 @@ def write(name, frames, description, ship):
     doc = {
         'name': name,
         'description': description,
-        'image': f'/sprites/tiles/objects/interactable/16x16-{name}.png',
+        'image': f'/art/{SHIP_DIRS[name]}/{name}.png',
         'size': {'w': w, 'h': h},
         'frames': meta,
     }
-    for d in [OUT] + ([INTERACTABLE] if ship else []):
+    for d in [OUT] + ([os.path.join(ROOT, 'content/art-v2', SHIP_DIRS[name])] if ship else []):
         os.makedirs(d, exist_ok=True)
-        Image.fromarray(sheet).save(os.path.join(d, f'16x16-{name}.png'))
+        Image.fromarray(sheet).save(os.path.join(d, f'{name}.png'))
         with open(os.path.join(d, f'{name}.json'), 'w') as fh:
             json.dump(doc, fh, indent=2)
             fh.write('\n')
@@ -365,7 +370,7 @@ def preview(frames, path=None):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('--ship', action='store_true', help='also write the sheets into content/art-v1')
+    ap.add_argument('--ship', action='store_true', help='also write the sheets into content/art-v2')
     ap.add_argument('--preview-only', nargs='?', const='', metavar='MATCH',
                     help='quick look: closed + open of the frames whose name contains MATCH (default: the first door '
                          'type), 6x, in output/preview-only/; writes nothing else')

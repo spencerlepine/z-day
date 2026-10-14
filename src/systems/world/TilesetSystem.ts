@@ -29,7 +29,7 @@
  *  - Map chunks declare which tilesets they use; MapSystem calls ensureLoaded()
  *    before rendering, so only the sheets needed for visible maps are fetched.
  *
- * Registry format (content/art-v1/tiles/ground/tilesets.json):
+ * Registry format (content/art-v2/world/tilesets.json):
  *  - name: human-readable tileset label
  *  - image: absolute public path to the packed spritesheet PNG
  *  - tileWidth/tileHeight: pixel size of each tile
@@ -61,9 +61,9 @@
  * Object sheets (self-describing tilesets):
  *  - A large sprite (a vehicle, a wreck) or a nine-slice is too big for one tile, so it
  *    ships as a sheet sliced into a grid of tiles plus a sibling `<name>.json` that names
- *    every tile and marks which ones are solid. Those sheets live in `world/objects/` and
+ *    every tile and marks which ones are solid. Those sheets live under `content/art-v2/world/` and
  *    are auto-discovered by the glob below, so dropping in a PNG + JSON pair is all that
- *    is needed — `world/ground/tilesets.json` stays reserved for hand-authored terrain.
+ *    is needed — `world/tilesets.json` stays reserved for hand-authored terrain.
  *  - Format: { name, image, tileWidth, tileHeight, size: {x, y}, firstgid,
  *    objects: { <object>: { position: {x, y}, size: {x, y},
  *    tiles: { <tile>: { gid, position: {x, y}, size: {x, y}, solid } } } } }
@@ -259,9 +259,9 @@ export interface ObjectSheetDef {
 }
 
 /**
- * Auto-discover object sheets in `world/objects/`.
+ * Auto-discover object sheets under `content/art-v2/world/`.
  *
- * That folder also holds the interactable sprite ATLASES that SpriteAtlas reads, and the two
+ * Those folders also hold the interactable sprite ATLASES that SpriteAtlas reads, and the two
  * formats are not interchangeable — an atlas addresses art by frame name, an object sheet by
  * gid — so the glob is filtered by shape rather than by folder. Filtering by folder is what
  * makes a misfiled sheet a boot crash; filtering by shape makes it a no-op.
@@ -273,13 +273,18 @@ export interface ObjectSheetDef {
  */
 const OBJECT_SHEET_MODULES = import.meta.glob<{ default: ObjectSheetDef }>(
 	[
-		'/content/art-v1/tiles/objects/static/*.json',
-		'/content/art-v1/tiles/objects/interactable/*.json',
+		// art-v2 keeps object sheets by kind anywhere under world/ (OBJECT_SHEET_DIRS in
+		// content/servedPaths.ts), two and three folders deep. The shape filter below drops the rest
+		// of what lives there (vfx, mounted guns), and each folder's sprite-placeholder stays out.
+		'/content/art-v2/world/*/*/*.json',
+		'/content/art-v2/world/*/*/*/*.json',
+		'!/content/art-v2/world/*/*/sprite-placeholder.json',
+		'!/content/art-v2/world/*/*/*/sprite-placeholder.json',
 	],
 	{ eager: true },
 );
 
-/** Every object sheet under `tiles/objects/`, atlases filtered out. */
+/** Every object sheet under `content/art-v2/world/`, atlases filtered out. */
 export function getObjectSheets(): ObjectSheetDef[] {
 	return Object.values(OBJECT_SHEET_MODULES)
 		.map((mod) => mod.default)

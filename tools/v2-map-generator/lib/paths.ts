@@ -1,16 +1,39 @@
 import path from 'path';
-import { servedFile, SPRITES_DIR } from '../../../content/servedPaths.ts';
+import fs from 'fs';
+import { ART_DIR, GROUND_TILESETS as GROUND_TILESETS_FILE, OBJECT_SHEET_DIRS, servedFile } from '../../../content/servedPaths.ts';
 
 const GAME_ROOT = path.resolve(import.meta.dirname, '../../..');
 export const ASSETS_DIR = path.join(GAME_ROOT, 'src/assets');
-export const SPRITES_ROOT = path.join(GAME_ROOT, SPRITES_DIR);
-/** The file a served asset URL (`/sprites/x.png`, `/maps/y.json`) reads from. */
+/** The world art (tile sheets, object sheets, the ground registry): what the maps are drawn from. */
+export const WORLD_ART = path.join(GAME_ROOT, ART_DIR, 'world');
+/** The file a served asset URL (`/art/x.png`, `/maps/y.json`) reads from. */
 export const assetFile = (url: string) => path.join(GAME_ROOT, servedFile(url));
 
 export const MAPS_DIR = path.join(ASSETS_DIR, 'maps');
 export const GRAPH_FILE = 'world-graph.json';
 export const MINIMAP_FILE = 'world-minimap.json';
 export const MINIMAP_PNG = path.resolve(import.meta.dirname, '../preview/renders/world-minimap.png');
-export const GROUND_TILESETS = path.join(SPRITES_ROOT, 'tiles/ground/tilesets.json');
-export const OBJECTS_DIR = path.join(SPRITES_ROOT, 'tiles/objects');
+export const GROUND_TILESETS = path.join(GAME_ROOT, GROUND_TILESETS_FILE);
+
+let sheetFiles: string[] | null = null;
+/**
+ * Every JSON under the object sheet folders (v1 tiles/objects, v2 world/), the folders' placeholders
+ * left out. v2's world/ also holds other JSON (vfx, mounted guns), so callers that need object sheets
+ * keep only those with `objects` + `firstgid`. Read once per run.
+ */
+export function objectSheetFiles(): string[] {
+  return (sheetFiles ??= OBJECT_SHEET_DIRS.flatMap((dir) =>
+    fs
+      .readdirSync(path.join(GAME_ROOT, dir), { recursive: true, encoding: 'utf-8' })
+      .filter((f) => f.endsWith('.json') && path.basename(f) !== 'sprite-placeholder.json')
+      .map((f) => path.join(GAME_ROOT, dir, f)),
+  ));
+}
+
+/** The JSON of the object sheet named `name` (`ledges` -> .../cliffs-ledges/ledges.json), wherever it lives. */
+export function objectSheetFile(name: string): string {
+  const file = objectSheetFiles().find((f) => path.basename(f) === `${name}.json`);
+  if (!file) throw new Error(`no object sheet named ${name} in ${OBJECT_SHEET_DIRS.join(', ')}`);
+  return file;
+}
 export const LEDGE_KEYS = path.join(GAME_ROOT, '.claude/tools/art/world/terrain/ledges/outdoor/ledges.keys.json');

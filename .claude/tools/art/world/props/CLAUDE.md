@@ -14,4 +14,4 @@ Non-negotiables:
 - Use the standard cells/foot/box for the size class (README table).
 - Look at every `preview.png` you produce at 1x and 3x; a build must have **zero warnings**.
 - Sheets are append-only (`sheets/*.sheet.yaml`): reordering changes gids that maps store.
-- Commit the models, the sheet yaml, and the generated PNG + JSON in `content/art-v1/`.
+- Commit the models, the sheet yaml, and the generated PNG + JSON in `content/art-v2/`.

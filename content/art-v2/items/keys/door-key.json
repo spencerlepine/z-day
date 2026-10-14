@@ -1,0 +1,15 @@
+{
+  "image": "/art/items/keys/door-key.png",
+  "size": {
+    "w": 24,
+    "h": 24
+  },
+  "frames": {
+    "door-key": {
+      "x": 0,
+      "y": 0,
+      "w": 24,
+      "h": 24
+    }
+  }
+}

@@ -464,7 +464,7 @@ export const UI_SPACE = {
  */
 const TILE_PX = 32;
 /** The grid tile's path — BunkerStyles lays it at art-pixel scale rather than `TILE_PX`. */
-export const UI_BG_TILE_SRC = '/sprites/hud/military-grid-tile.png';
+export const UI_BG_TILE_SRC = '/art/ui/hud/map/military-grid-tile.png';
 export const UI_BG_TILE = `url(${UI_BG_TILE_SRC}) repeat`;
 
 /** The `background-size` / `image-rendering` pair that must accompany `UI_BG_TILE`. */

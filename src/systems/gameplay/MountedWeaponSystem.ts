@@ -90,7 +90,7 @@ import type { CombatSystem } from './CombatSystem';
 import { THROWABLE_HITBOX } from './ThrowableSystem';
 import { simRandom } from '../../Rng';
 
-const CURSOR_TEXTURE_URL = resolveAssetPath('/sprites/hud/15x11-crosshair.png');
+const CURSOR_TEXTURE_URL = resolveAssetPath('/art/ui/hud/crosshair/crosshair.png');
 
 /**
  * The cursor is never let nearer the screen edge than this fraction of the view, each side —

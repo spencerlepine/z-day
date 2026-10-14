@@ -10,4 +10,4 @@
  */
 
 /** The head-and-shoulders portrait (dialog speaker). */
-export const PLAYER_PORTRAIT = '/sprites/characters/player/portrait.png';
+export const PLAYER_PORTRAIT = '/art/world/characters/player/portrait.png';

@@ -1,0 +1,35 @@
+{
+  "frames": {
+    "combat-bullet-impact_0_0": { "frame": { "x": 0, "y": 0, "w": 10, "h": 10 } },
+    "combat-bullet-impact_0_1": { "frame": { "x": 10, "y": 0, "w": 10, "h": 10 } },
+    "combat-bullet-impact_0_2": { "frame": { "x": 20, "y": 0, "w": 10, "h": 10 } },
+    "combat-bullet-impact_0_3": { "frame": { "x": 30, "y": 0, "w": 10, "h": 10 } },
+    "combat-bullet-impact_0_4": { "frame": { "x": 40, "y": 0, "w": 10, "h": 10 } },
+    "combat-bullet-impact_0_5": { "frame": { "x": 50, "y": 0, "w": 10, "h": 10 } },
+    "combat-bullet-impact_1_0": { "frame": { "x": 0, "y": 10, "w": 10, "h": 10 } },
+    "combat-bullet-impact_1_1": { "frame": { "x": 10, "y": 10, "w": 10, "h": 10 } },
+    "combat-bullet-impact_1_2": { "frame": { "x": 20, "y": 10, "w": 10, "h": 10 } },
+    "combat-bullet-impact_1_3": { "frame": { "x": 30, "y": 10, "w": 10, "h": 10 } },
+    "combat-bullet-impact_1_4": { "frame": { "x": 40, "y": 10, "w": 10, "h": 10 } },
+    "combat-bullet-impact_1_5": { "frame": { "x": 50, "y": 10, "w": 10, "h": 10 } },
+    "combat-bullet-impact_2_0": { "frame": { "x": 0, "y": 20, "w": 10, "h": 10 } },
+    "combat-bullet-impact_2_1": { "frame": { "x": 10, "y": 20, "w": 10, "h": 10 } },
+    "combat-bullet-impact_2_2": { "frame": { "x": 20, "y": 20, "w": 10, "h": 10 } },
+    "combat-bullet-impact_2_3": { "frame": { "x": 30, "y": 20, "w": 10, "h": 10 } },
+    "combat-bullet-impact_2_4": { "frame": { "x": 40, "y": 20, "w": 10, "h": 10 } },
+    "combat-bullet-impact_2_5": { "frame": { "x": 50, "y": 20, "w": 10, "h": 10 } }
+  },
+  "animations": {
+    "combat-bullet-impact_0": ["combat-bullet-impact_0_0", "combat-bullet-impact_0_1", "combat-bullet-impact_0_2", "combat-bullet-impact_0_3", "combat-bullet-impact_0_4", "combat-bullet-impact_0_5"],
+    "combat-bullet-impact_1": ["combat-bullet-impact_1_0", "combat-bullet-impact_1_1", "combat-bullet-impact_1_2", "combat-bullet-impact_1_3", "combat-bullet-impact_1_4", "combat-bullet-impact_1_5"],
+    "combat-bullet-impact_2": ["combat-bullet-impact_2_0", "combat-bullet-impact_2_1", "combat-bullet-impact_2_2", "combat-bullet-impact_2_3", "combat-bullet-impact_2_4", "combat-bullet-impact_2_5"]
+  },
+  "meta": {
+    "image": "combat-bullet-impact.png",
+    "size": { "w": 60, "h": 30 },
+    "scale": 1,
+    "fps": 14,
+    "loop": false,
+    "anchor": { "x": 5, "y": 5 }
+  }
+}

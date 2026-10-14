@@ -2,9 +2,9 @@ name: desert-flora
 firstgid: 3700001
 max_tiles: 300
 columns: 16
-png: content/art-v1/tiles/objects/static/16x16-desert-flora.png
-json: content/art-v1/tiles/objects/static/desert-flora.json
-game_image: /sprites/tiles/objects/static/16x16-desert-flora.png
+png: content/art-v2/world/outdoor/biome/props/desert-flora.png
+json: content/art-v2/world/outdoor/biome/props/desert-flora.json
+game_image: /art/world/outdoor/biome/props/desert-flora.png
 # Cacti, yucca, agave and tumbleweed: bullets punch through (TilesetSystem `bulletCanPenetrate`).
 bullet_can_penetrate: true
 minimap_color: "#4a5640"

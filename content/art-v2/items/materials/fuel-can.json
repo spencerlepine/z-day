@@ -1,0 +1,15 @@
+{
+  "image": "/art/items/materials/fuel-can.png",
+  "size": {
+    "w": 24,
+    "h": 24
+  },
+  "frames": {
+    "fuel-can": {
+      "x": 0,
+      "y": 0,
+      "w": 24,
+      "h": 24
+    }
+  }
+}

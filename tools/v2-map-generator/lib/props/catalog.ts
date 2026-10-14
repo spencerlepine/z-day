@@ -4,10 +4,9 @@
 import fs from 'fs';
 import path from 'path';
 
-import { OBJECTS_DIR } from '../paths.ts';
+import { objectSheetFile } from '../paths.ts';
 import { PROPS } from '../config/props.ts';
 
-const STATIC_DIR = path.join(OBJECTS_DIR, 'static');
 
 export interface PropObject {
   name: string;
@@ -32,7 +31,7 @@ function catalog(): Map<string, PropObject> {
   if (objects) return objects;
   objects = new Map();
   for (const sheet of PROPS.sheets) {
-    const json = JSON.parse(fs.readFileSync(path.join(STATIC_DIR, `${sheet}.json`), 'utf-8'));
+    const json = JSON.parse(fs.readFileSync(objectSheetFile(sheet), 'utf-8'));
     for (const [name, o] of Object.entries<any>(json.objects)) {
       if (objects.has(name)) throw new Error(`props: object '${name}' is in two sheets`);
       const tiles: SheetTile[] = Object.values(o.tiles);
@@ -61,7 +60,7 @@ function matching(pattern: string): PropObject[] {
 
 // The sheets' JSON: what the props step's output depends on.
 function propFiles(): string[] {
-  return PROPS.sheets.map((s) => path.join(STATIC_DIR, `${s}.json`));
+  return PROPS.sheets.map((s) => objectSheetFile(s));
 }
 
 export { catalog, matching, propFiles };

@@ -1,0 +1,51 @@
+{
+  "image": "/art/ui/icons/status-effects/debuffs/debuff-icons.png",
+  "size": {
+    "w": 112,
+    "h": 16
+  },
+  "frames": {
+    "debuff-bleed": {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+    },
+    "debuff-burn": {
+      "x": 16,
+      "y": 0,
+      "w": 16,
+      "h": 16
+    },
+    "debuff-poison": {
+      "x": 32,
+      "y": 0,
+      "w": 16,
+      "h": 16
+    },
+    "debuff-radiation": {
+      "x": 48,
+      "y": 0,
+      "w": 16,
+      "h": 16
+    },
+    "debuff-shock": {
+      "x": 64,
+      "y": 0,
+      "w": 16,
+      "h": 16
+    },
+    "debuff-slowed": {
+      "x": 80,
+      "y": 0,
+      "w": 16,
+      "h": 16
+    },
+    "debuff-starving": {
+      "x": 96,
+      "y": 0,
+      "w": 16,
+      "h": 16
+    }
+  }
+}

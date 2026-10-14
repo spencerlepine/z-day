@@ -30,7 +30,7 @@ This document is standalone. An agent picking it up should not need any other co
 
 **Asset loading**
 
-- Runtime asset paths are root-relative (`/sprites/...`, `/sfx/...`).
+- Runtime asset paths are root-relative (`/art/...`, `/sfx/...`).
 - They are rebased in one place: `resolveAssetPath()` in `src/utils/assetPath.ts`, applied at the fetch, `Assets.load` and `new Howl` choke points.
 - That is why the same `dist/` already runs under `file://` in NW.js. It should run unchanged in a Capacitor WebView too.
 
@@ -246,7 +246,7 @@ npx cap add android
 
 **4. Generate icons and splash**
 
-Put the source PNGs in `capacitor/assets/`. Reuse the existing branding from `content/art-v1/branding/` and upscale it with nearest-neighbor to keep the pixel art crisp. Then run:
+Put the source PNGs in `capacitor/assets/`. Reuse the existing branding from `content/art-v2/ui/branding/` and upscale it with nearest-neighbor to keep the pixel art crisp. Then run:
 
 ```bash
 npx capacitor-assets generate --ios --android

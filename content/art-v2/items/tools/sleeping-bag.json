@@ -1,0 +1,15 @@
+{
+  "image": "/art/items/tools/sleeping-bag.png",
+  "size": {
+    "w": 24,
+    "h": 24
+  },
+  "frames": {
+    "sleeping-bag": {
+      "x": 0,
+      "y": 0,
+      "w": 24,
+      "h": 24
+    }
+  }
+}

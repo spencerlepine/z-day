@@ -1,0 +1,30 @@
+{
+  "image": "/art/ui/screens/loading/loading-brain.png",
+  "size": { "w": 64, "h": 57 },
+  "frames": {
+    "loading-brain-v5-0": { "x": 0, "y": 0, "w": 64, "h": 57 },
+    "loading-brain-v5-1": { "x": 64, "y": 0, "w": 64, "h": 57 },
+    "loading-brain-v5-2": { "x": 128, "y": 0, "w": 64, "h": 57 },
+    "loading-brain-v5-3": { "x": 192, "y": 0, "w": 64, "h": 57 },
+    "loading-brain-v5-4": { "x": 256, "y": 0, "w": 64, "h": 57 },
+    "loading-brain-v5-5": { "x": 320, "y": 0, "w": 64, "h": 57 },
+    "loading-brain-v5-6": { "x": 384, "y": 0, "w": 64, "h": 57 },
+    "loading-brain-v5-7": { "x": 448, "y": 0, "w": 64, "h": 57 },
+    "loading-brain-v5-8": { "x": 512, "y": 0, "w": 64, "h": 57 },
+    "loading-brain-v5-9": { "x": 576, "y": 0, "w": 64, "h": 57 },
+    "loading-brain-v5-10": { "x": 640, "y": 0, "w": 64, "h": 57 },
+    "loading-brain-v5-11": { "x": 704, "y": 0, "w": 64, "h": 57 },
+    "loading-brain-v5-12": { "x": 768, "y": 0, "w": 64, "h": 57 },
+    "loading-brain-v5-13": { "x": 832, "y": 0, "w": 64, "h": 57 },
+    "loading-brain-v5-14": { "x": 896, "y": 0, "w": 64, "h": 57 },
+    "loading-brain-v5-15": { "x": 960, "y": 0, "w": 64, "h": 57 },
+    "loading-brain-v5-16": { "x": 1024, "y": 0, "w": 64, "h": 57 },
+    "loading-brain-v5-17": { "x": 1088, "y": 0, "w": 64, "h": 57 },
+    "loading-brain-v5-18": { "x": 1152, "y": 0, "w": 64, "h": 57 },
+    "loading-brain-v5-19": { "x": 1216, "y": 0, "w": 64, "h": 57 },
+    "loading-brain-v5-20": { "x": 1280, "y": 0, "w": 64, "h": 57 },
+    "loading-brain-v5-21": { "x": 1344, "y": 0, "w": 64, "h": 57 },
+    "loading-brain-v5-22": { "x": 1408, "y": 0, "w": 64, "h": 57 },
+    "loading-brain-v5-23": { "x": 1472, "y": 0, "w": 64, "h": 57 }
+  }
+}

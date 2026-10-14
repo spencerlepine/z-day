@@ -1,0 +1,9 @@
+{
+  "image": "/art/ui/hud/icons/stat-icons.png",
+  "size": { "w": 192, "h": 64 },
+  "frames": {
+    "stat-health": { "x": 0, "y": 0, "w": 64, "h": 64 },
+    "stat-hunger": { "x": 64, "y": 0, "w": 64, "h": 64 },
+    "stat-stamina": { "x": 128, "y": 0, "w": 64, "h": 64 }
+  }
+}

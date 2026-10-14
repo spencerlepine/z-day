@@ -1,0 +1,15 @@
+{
+  "image": "/art/items/weapons/crowbar.png",
+  "size": {
+    "w": 24,
+    "h": 24
+  },
+  "frames": {
+    "crowbar": {
+      "x": 0,
+      "y": 0,
+      "w": 24,
+      "h": 24
+    }
+  }
+}

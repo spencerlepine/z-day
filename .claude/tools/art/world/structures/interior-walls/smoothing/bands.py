@@ -22,7 +22,8 @@ from PIL import Image
 # The repo root from git, not a fixed number of `..`, so the tool can live at any depth.
 ROOT = Path(subprocess.run(["git", "rev-parse", "--show-toplevel"], cwd=Path(__file__).resolve().parent,
                            capture_output=True, text=True, check=True).stdout.strip())
-STATIC = ROOT / 'content' / 'art-v1' / 'tiles' / 'objects' / 'static'
+# The game's interior wall sheets (shipped with --ship), in their art-v2 folder.
+WALLS = ROOT / 'content' / 'art-v2' / 'world' / 'indoor' / 'interior-walls'
 DS_MAX = 32
 CAP_REACH = 16
 
@@ -88,8 +89,8 @@ class Tiles:
     """One material's mass pieces, by name, as (16, 16, 4) uint8 arrays."""
 
     def __init__(self, material):
-        d = json.load(open(STATIC / f'indoor-rooms-{material}.json'))
-        im = np.array(Image.open(STATIC / f'16x16-indoor-rooms-{material}.png').convert('RGBA'))
+        d = json.load(open(WALLS / f'indoor-rooms-{material}.json'))
+        im = np.array(Image.open(WALLS / f'indoor-rooms-{material}.png').convert('RGBA'))
         self.by_name = {t['name']: im[t['position']['y']:t['position']['y'] + 16, t['position']['x']:t['position']['x'] + 16]
                         for t in next(iter(d['objects'].values()))['tiles'].values()}
         self.solid = {t['name']: t['solid'] for t in next(iter(d['objects'].values()))['tiles'].values()}

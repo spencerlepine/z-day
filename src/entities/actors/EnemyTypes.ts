@@ -454,7 +454,7 @@ export interface EnemyTypeDef {
 
 /**
  * AnimationSystem set-name prefix for an enemy type's animation sets, derived from the
- * last segment of its `sprite` folder — `/sprites/characters/enemy/placeholder-zombie/` becomes
+ * last segment of its `sprite` folder — `/art/world/characters/hostile/enemies/placeholder-zombie/` becomes
  * `enemy_placeholder-zombie_`.
  *
  * Derived rather than declared so it cannot fall out of sync with the folder the art
@@ -513,8 +513,8 @@ const GENERATED_ZOMBIE_SOUNDS: EntitySounds = {
  * and `64x64-profile-pic.png`.
  */
 const PLACEHOLDER_ZOMBIE_FOLDER =
-	'/sprites/characters/enemy/placeholder-zombie/';
-const PLACEHOLDER_BOSS_FOLDER = '/sprites/characters/enemy/placeholder-boss/';
+	'/art/world/characters/hostile/enemies/placeholder-zombie/';
+const PLACEHOLDER_BOSS_FOLDER = '/art/world/characters/hostile/bosses/placeholder-boss/';
 const SHEET_NAMED_FOLDERS = new Map([
 	[PLACEHOLDER_ZOMBIE_FOLDER, 16],
 	[PLACEHOLDER_BOSS_FOLDER, 40],
@@ -603,7 +603,7 @@ function bear(
 		biteCausesBleed: number;
 	},
 ): EnemyTypeDef {
-	const sprite = `/sprites/characters/enemy/${folder}/`;
+	const sprite = `/art/world/characters/hostile/enemies/${folder}/`;
 	const strike = (
 		id: string,
 		animation: string,
@@ -1399,11 +1399,11 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
 		// TODO-HUMAN: placeholder flavour copy.
 		description:
 			'A drowned rotter that never leaves the water. It watches from below, then lobs poison.',
-		sprite: '/sprites/characters/enemy/swamp-lurker-zombie/',
+		sprite: '/art/world/characters/hostile/enemies/swamp-lurker-zombie/',
 		portrait:
-			'/sprites/characters/enemy/swamp-lurker-zombie/128x128-profile-pic.png',
+			'/art/world/characters/hostile/enemies/swamp-lurker-zombie/128x128-profile-pic.png',
 		attackSprite:
-			'/sprites/characters/enemy/swamp-lurker-zombie/16x16-throw-sheet.png',
+			'/art/world/characters/hostile/enemies/swamp-lurker-zombie/16x16-throw-sheet.png',
 		animations: ['underwater', 'emerge', 'creep', 'notice', 'throw', 'plop'],
 		submerged: {
 			emergeRadius: 6,
@@ -1461,7 +1461,7 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
 		],
 		deathAnimations: {
 			[DeathAnimationKind.DEFAULT]: {
-				atlas: '/sprites/characters/enemy/swamp-lurker-zombie/plop.json',
+				atlas: '/art/world/characters/hostile/enemies/swamp-lurker-zombie/plop.json',
 				animation: 'plop',
 				groundRowPx: GENERATED_ZOMBIE_GROUND_ROW_PX,
 			},

@@ -2,7 +2,7 @@
 
   $PY scripts/mounted-weapons/make-projectiles.py   (from the mounted-weapons root, see its README.md for $PY)
 
-Writes straight to content/art-v1/items/projectile-weapons/ (one .png + .json per frame, like
+Writes straight to content/art-v2/world/shared/projectiles/ (one .png + .json per frame, like
 `rocket-tiny`). Each points right, the heading; the game turns it to the ray
 (`MountedWeaponDef.tracerSprite`).
 
@@ -26,7 +26,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 # The repo root from git, not a fixed number of `..`, so the tool can live at any depth.
 GAME_ROOT = subprocess.run(["git", "rev-parse", "--show-toplevel"], cwd=HERE,
                            capture_output=True, text=True, check=True).stdout.strip()
-OUT = os.path.join(GAME_ROOT, "content", "art-v1", "items", "projectile-weapons")
+OUT = os.path.join(GAME_ROOT, "content", "art-v2", "world", "shared", "projectiles")
 
 
 def rgba(hex_, a=255):
@@ -142,7 +142,7 @@ def mortar_shell():
 def write(name, im):
     im.save(os.path.join(OUT, f"{name}.png"))
     atlas = {
-        "image": f"/sprites/items/projectile-weapons/{name}.png",
+        "image": f"/art/world/shared/projectiles/{name}.png",
         "size": {"w": im.width, "h": im.height},
         "frames": {name: {"x": 0, "y": 0, "w": im.width, "h": im.height}},
     }

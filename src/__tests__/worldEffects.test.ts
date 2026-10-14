@@ -13,7 +13,7 @@ describe('WorldEffectRegistry', () => {
 	it('every type has a def whose atlas exists', () => {
 		for (const type of Object.values(WorldEffectType)) {
 			const def = WORLD_EFFECT_DEFS[type];
-			expect(def.atlas.startsWith('/sprites/vfx/')).toBe(true);
+			expect(def.atlas.startsWith('/art/world/shared/vfx/')).toBe(true);
 			expect(existsSync(join(__dirname, '..', '..', servedFile(def.atlas)))).toBe(true);
 		}
 	});

@@ -119,7 +119,7 @@ def build_json(classes):
     out = copy.deepcopy(data)
     first = data['firstgid']
     out['name'] = SHEET_NAME
-    out['image'] = f'/sprites/tiles/objects/static/{PNG_NAME}'
+    out['image'] = f'/art/world/outdoor/structures/walls-fence/{PNG_NAME}'
     out['size'] = {'x': 4, 'y': 5}
     out['description'] = (
         "Grayscale boilerplate of the outdoor `walls` autotile — the same 4x4 pieces, layout, gids and colliders, "

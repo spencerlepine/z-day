@@ -123,7 +123,7 @@ img, canvas, .pixel-art {
 .loading-sprite::after {
   width: 102px;
   height: 91px;
-  background-image: url('/content/art-v1/hud/64x57-loading-brain-v5.png');
+  background-image: url('/content/art-v2/ui/screens/loading/loading-brain.png');
   background-size: 2448px 91px;
   background-position: 0 0;
   background-repeat: no-repeat;

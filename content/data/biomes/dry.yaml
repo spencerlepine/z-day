@@ -12,16 +12,16 @@
     - { material: rock, patches: { scale: 26, coverage: 0.15 } }
     - { material: gravel, patches: { scale: 20, coverage: 0.1 } }
   sheets:
-    - /sprites/tiles/ground/16x16-dirt.png
-    - /sprites/tiles/ground/16x16-clay.png
-    - /sprites/tiles/ground/16x16-rock.png
-    - /sprites/tiles/ground/16x16-gravel.png
-    - /sprites/tiles/objects/static/juniper-trees.json
-    - /sprites/tiles/objects/static/mesa-rocks.json
-    - /sprites/tiles/objects/static/boulders.json
-    - /sprites/tiles/objects/static/shrubs.json
-    - /sprites/tiles/objects/static/desert-flora.json
-    - /sprites/tiles/objects/static/ground-cover.json
+    - /art/world/outdoor/biome/terrain/dirt.png
+    - /art/world/outdoor/biome/terrain/clay.png
+    - /art/world/outdoor/biome/terrain/rock.png
+    - /art/world/outdoor/biome/terrain/gravel.png
+    - /art/world/outdoor/biome/props/juniper-trees.json
+    - /art/world/outdoor/biome/props/mesa-rocks.json
+    - /art/world/outdoor/biome/props/boulders.json
+    - /art/world/outdoor/biome/props/shrubs.json
+    - /art/world/outdoor/biome/props/desert-flora.json
+    - /art/world/outdoor/biome/decor/ground-cover.json
   forest: { cover: 0.08, on: [clay, gravel, dirt], growth: dead, species: [juniper] }
   props:
     - { block: 6, chance: 0.12, on: [clay, rock, gravel], objects: { rock-spire-*: 3, hoodoo-*: 2 } }
@@ -44,15 +44,15 @@
     - { material: grass, patches: { scale: 34, coverage: 0.25 } }
     - { material: gravel, patches: { scale: 20, coverage: 0.03 } }
   sheets:
-    - /sprites/tiles/ground/16x16-dirt.png
-    - /sprites/tiles/ground/16x16-dead-grass.png
-    - /sprites/tiles/ground/16x16-grass.png
-    - /sprites/tiles/ground/16x16-gravel.png
-    - /sprites/tiles/objects/static/acacia-trees.json
-    - /sprites/tiles/objects/static/oak-trees.json
-    - /sprites/tiles/objects/static/boulders.json
-    - /sprites/tiles/objects/static/shrubs.json
-    - /sprites/tiles/objects/static/ground-cover.json
+    - /art/world/outdoor/biome/terrain/dirt.png
+    - /art/world/outdoor/biome/terrain/dead-grass.png
+    - /art/world/outdoor/biome/terrain/grass.png
+    - /art/world/outdoor/biome/terrain/gravel.png
+    - /art/world/outdoor/biome/props/acacia-trees.json
+    - /art/world/outdoor/biome/props/oak-trees.json
+    - /art/world/outdoor/biome/props/boulders.json
+    - /art/world/outdoor/biome/props/shrubs.json
+    - /art/world/outdoor/biome/decor/ground-cover.json
   forest: { cover: 0.12, growth: living, species: [acacia] }
   props:
     - { block: 4, chance: 0.08, objects: { bush-dead-*: 2, bush-low-small: 1, rock-medium-*: 1, oak-stump-small: 1 } }
@@ -74,16 +74,16 @@
     - { material: gravel, patches: { scale: 36, coverage: 0.1 } }
     - { material: rock, patches: { scale: 20, coverage: 0.05 } }
   sheets:
-    - /sprites/tiles/ground/16x16-dirt.png
-    - /sprites/tiles/ground/16x16-sand.png
-    - /sprites/tiles/ground/16x16-gravel.png
-    - /sprites/tiles/ground/16x16-rock.png
-    - /sprites/tiles/objects/static/desert-flora.json
-    - /sprites/tiles/objects/static/oak-trees.json
-    - /sprites/tiles/objects/static/prunus-trees.json
-    - /sprites/tiles/objects/static/boulders.json
-    - /sprites/tiles/objects/static/shrubs.json
-    - /sprites/tiles/objects/static/ground-cover.json
+    - /art/world/outdoor/biome/terrain/dirt.png
+    - /art/world/outdoor/biome/terrain/sand.png
+    - /art/world/outdoor/biome/terrain/gravel.png
+    - /art/world/outdoor/biome/terrain/rock.png
+    - /art/world/outdoor/biome/props/desert-flora.json
+    - /art/world/outdoor/biome/props/oak-trees.json
+    - /art/world/outdoor/biome/props/prunus-trees.json
+    - /art/world/outdoor/biome/props/boulders.json
+    - /art/world/outdoor/biome/props/shrubs.json
+    - /art/world/outdoor/biome/decor/ground-cover.json
   forest: null
   props:
     - { block: 6, chance: 0.1, on: [sand, gravel, rock, dirt], objects: { cactus-saguaro-large: 2, cactus-saguaro-medium: 3, cactus-dead: 1, oak-tree-medium-dead: 1, prunus-tree-large-dead: 0.5 } }
@@ -106,16 +106,16 @@
     - { material: ash, base: true }
     - { material: dead-grass, patches: { scale: 26, coverage: 0.06 } }
   sheets:
-    - /sprites/tiles/ground/16x16-dirt.png
-    - /sprites/tiles/ground/16x16-ash.png
-    - /sprites/tiles/ground/16x16-dead-grass.png
-    - /sprites/tiles/objects/static/oak-trees.json
-    - /sprites/tiles/objects/static/hemlock-trees.json
-    - /sprites/tiles/objects/static/fir-trees.json
-    - /sprites/tiles/objects/static/shrubs.json
-    - /sprites/tiles/objects/static/logs.json
-    - /sprites/tiles/objects/static/boulders.json
-    - /sprites/tiles/objects/static/ground-cover.json
+    - /art/world/outdoor/biome/terrain/dirt.png
+    - /art/world/outdoor/biome/terrain/ash.png
+    - /art/world/outdoor/biome/terrain/dead-grass.png
+    - /art/world/outdoor/biome/props/oak-trees.json
+    - /art/world/outdoor/biome/props/hemlock-trees.json
+    - /art/world/outdoor/biome/props/fir-trees.json
+    - /art/world/outdoor/biome/props/shrubs.json
+    - /art/world/outdoor/biome/props/logs.json
+    - /art/world/outdoor/biome/props/boulders.json
+    - /art/world/outdoor/biome/decor/ground-cover.json
   forest: { cover: 0.15, growth: dead, species: [oak, hemlock, fir] }
   props:
     - { block: 4, chance: 0.15, objects: { bush-dead-*: 2, log-*: 1, rock-medium-*: 1 } }
@@ -137,14 +137,14 @@
     - { material: sand, patches: { scale: 26, coverage: 0.08 } }
     - { material: gravel, patches: { scale: 20, coverage: 0.06 } }
   sheets:
-    - /sprites/tiles/ground/16x16-dirt.png
-    - /sprites/tiles/ground/16x16-dead-grass.png
-    - /sprites/tiles/ground/16x16-sand.png
-    - /sprites/tiles/ground/16x16-gravel.png
-    - /sprites/tiles/objects/static/oak-trees.json
-    - /sprites/tiles/objects/static/shrubs.json
-    - /sprites/tiles/objects/static/boulders.json
-    - /sprites/tiles/objects/static/ground-cover.json
+    - /art/world/outdoor/biome/terrain/dirt.png
+    - /art/world/outdoor/biome/terrain/dead-grass.png
+    - /art/world/outdoor/biome/terrain/sand.png
+    - /art/world/outdoor/biome/terrain/gravel.png
+    - /art/world/outdoor/biome/props/oak-trees.json
+    - /art/world/outdoor/biome/props/shrubs.json
+    - /art/world/outdoor/biome/props/boulders.json
+    - /art/world/outdoor/biome/decor/ground-cover.json
   forest: null
   props:
     - { block: 4, chance: 0.25, objects: { bush-dead-*: 3, bramble-*: 3, bush-low-small: 1, oak-tree-small-dead: 1, rock-medium-*: 1 } }
@@ -165,13 +165,13 @@
     - { material: basalt, base: true }
     - { material: ash, patches: { scale: 22, coverage: 0.08 } }
   sheets:
-    - /sprites/tiles/ground/16x16-dirt.png
-    - /sprites/tiles/ground/16x16-basalt.png
-    - /sprites/tiles/ground/16x16-ash.png
-    - /sprites/tiles/objects/static/scorched-trees.json
-    - /sprites/tiles/objects/static/volcanic-rocks.json
-    - /sprites/tiles/objects/static/shrubs.json
-    - /sprites/tiles/objects/static/ground-cover.json
+    - /art/world/outdoor/biome/terrain/dirt.png
+    - /art/world/outdoor/biome/terrain/basalt.png
+    - /art/world/outdoor/biome/terrain/ash.png
+    - /art/world/outdoor/biome/props/scorched-trees.json
+    - /art/world/outdoor/biome/props/volcanic-rocks.json
+    - /art/world/outdoor/biome/props/shrubs.json
+    - /art/world/outdoor/biome/decor/ground-cover.json
   forest: { cover: 0.06, on: [basalt, ash, dirt], growth: dead, species: [scorched] }
   props:
     - { block: 6, chance: 0.12, objects: { basalt-column-*: 3, basalt-column-cluster-*: 1 } }
@@ -195,13 +195,13 @@
     - { material: ash, patches: { scale: 18, coverage: 0.08 } }
     - { material: lava, patches: { scale: 20, coverage: 0.06 } }
   sheets:
-    - /sprites/tiles/ground/16x16-dirt.png
-    - /sprites/tiles/ground/16x16-obsidian.png
-    - /sprites/tiles/ground/16x16-basalt.png
-    - /sprites/tiles/ground/16x16-ash.png
-    - /sprites/tiles/ground/16x16-lava.png
-    - /sprites/tiles/objects/static/scorched-trees.json
-    - /sprites/tiles/objects/static/volcanic-rocks.json
+    - /art/world/outdoor/biome/terrain/dirt.png
+    - /art/world/outdoor/biome/terrain/obsidian.png
+    - /art/world/outdoor/biome/terrain/basalt.png
+    - /art/world/outdoor/biome/terrain/ash.png
+    - /art/world/shared/water/lava.png
+    - /art/world/outdoor/biome/props/scorched-trees.json
+    - /art/world/outdoor/biome/props/volcanic-rocks.json
   forest: null
   props:
     - { block: 4, chance: 0.15, on: [obsidian, basalt, ash], objects: { scorched-tree-small-dead: 2, scorched-stump-small: 1, obsidian-shard-*: 3, basalt-column-*: 2, basalt-boulder-*: 1 } }

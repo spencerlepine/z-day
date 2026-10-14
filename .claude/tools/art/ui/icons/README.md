@@ -7,12 +7,12 @@ colours it from `palettes/icons.yaml`, checks it, and previews it in the real HU
 
 ```
 icons/<sheet>/<frame>.icon.yaml ──► python3 -m icongen render [frames]  ──► output/<frame>.png, contact.png, overlay.png
-                                    python3 -m icongen import <sheet>    ──► content/art-v1/hud/<sheet>.png + .json
+                                    python3 -m icongen import <sheet>    ──► content/art-v2/ui/icons/status-effects/<buffs|debuffs>/<sheet>.png + .json
 ```
 
 ## Quick look (`--preview-only`)
 
-Iterate with this, not a full build: it renders only what one or two small previews need and writes them to `output/preview-only/` (git-ignored). It never writes `content/art-v1`, sheets, JSON, keys, locks or registries. Run the full command once the preview looks right.
+Iterate with this, not a full build: it renders only what one or two small previews need and writes them to `output/preview-only/` (git-ignored). It never writes `content/art-v2`, sheets, JSON, keys, locks or registries. Run the full command once the preview looks right.
 
 ```bash
 python3 -m icongen render --preview-only <icon>

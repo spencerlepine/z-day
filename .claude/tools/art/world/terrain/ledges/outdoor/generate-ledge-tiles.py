@@ -7,8 +7,8 @@ Ledge + stair autotile generator: the one-level height illusion on the overworld
         # the first) at 1x in output/preview-only/, from a small enumeration (the LEDGE_* counts default to 40;
         # cached apart from a full run's); no sheet, keys or lock written
 
-Writes the `ledges` object sheet (`16x16-ledges.png` + `ledges.json`) — to `output/` for looking at,
-or with --ship to `content/art-v1/tiles/objects/static/` — and, into `output/`, a test patch built
+Writes the `ledges` object sheet (`ledges.png` + `ledges.json`) — to `output/` for looking at,
+or with --ship to `content/art-v2/world/shared/cliffs-ledges/` — and, into `output/`, a test patch built
 from the sheet exactly as the map generator places it (`patch-1x.png`, `patch-3x.png`) and a labelled
 sheet preview with colliders (`sheet-4x.png`). README.md has the why.
 
@@ -49,10 +49,12 @@ HERE = Path(__file__).resolve().parent
 # The repo root from git, not a fixed number of `..`, so the tool can live at any depth.
 ROOT = Path(subprocess.run(["git", "rev-parse", "--show-toplevel"], cwd=HERE,
                            capture_output=True, text=True, check=True).stdout.strip())
-STATIC = ROOT / 'content' / 'art-v1' / 'tiles' / 'objects' / 'static'
+# The game's ledge sheets (shipped with --ship), in their art-v2 folder.
+LEDGES = ROOT / 'content' / 'art-v2' / 'world' / 'shared' / 'cliffs-ledges'
 OUTPUT = HERE / 'output'
-GRASS_SHEET = ROOT / 'content' / 'art-v1' / 'tiles' / 'ground' / '16x16-grass.png'
-ground_sheet = lambda name: GRASS_SHEET.with_name(f'16x16-{name}.png')
+sys.path.insert(0, str(ROOT / '.claude' / 'tools' / 'art'))
+from served_paths import ground_sheet  # noqa: E402  (ground sheets by name, via the registry)
+GRASS_SHEET = ground_sheet('grass')
 
 T = 16
 SHEET_NAME = 'ledges'
@@ -463,7 +465,7 @@ def fray(g, top, edge='fray'):
 # drawn there by the dirt ground sheet's own W/E edge tiles, so the stair's dirt top must stop exactly
 # where theirs does: per row, how many px of grass the top keeps at its outer edge, read from those
 # tiles (their opaque pixels) rather than copied, so the two can never drift apart.
-DIRT_SHEET = ROOT / 'content' / 'art-v1' / 'tiles' / 'ground' / '16x16-dirt.png'
+DIRT_SHEET = ground_sheet('dirt')
 
 
 def trail_edge_profile(side):
@@ -951,8 +953,8 @@ _OLD_SHEETS = {}
 def old_cliff_tile(sheet_name, material, name):
     """A cliff tile of the SHIPPED sheet: (its image, its JSON entry), for a carried slot."""
     if sheet_name not in _OLD_SHEETS:
-        _OLD_SHEETS[sheet_name] = (Image.open(STATIC / f'{T}x{T}-{sheet_name}.png').convert('RGBA'),
-                                   json.loads((STATIC / f'{sheet_name}.json').read_text()))
+        _OLD_SHEETS[sheet_name] = (Image.open(LEDGES / f'{sheet_name}.png').convert('RGBA'),
+                                   json.loads((LEDGES / f'{sheet_name}.json').read_text()))
     png, data = _OLD_SHEETS[sheet_name]
     for tile in data['objects'][f'{material}-cliffs']['tiles'].values():
         if tile['name'] == name:
@@ -1054,7 +1056,7 @@ def build_one_sheet(sheet_name, firstgid, materials, entries, cliff_entries, ima
             '.claude/tools/art/world/terrain/ledges/outdoor (`python3 generate-ledge-tiles.py --ship`) — edit its palettes and model '
             'and rebuild, never this PNG.'
         ),
-        'image': f'/sprites/tiles/objects/static/{T}x{T}-{sheet_name}.png',
+        'image': f'/art/world/shared/cliffs-ledges/{sheet_name}.png',
         'tileWidth': T,
         'tileHeight': T,
         'size': {'x': COLUMNS, 'y': rows},
@@ -1439,7 +1441,7 @@ def shipped_veto(edge):
     def load():
         if not cache:
             first = material.get('firstgid', FIRSTGID)
-            cache['img'] = Image.open(STATIC / f"16x16-{material.get('sheet', SHEET_NAME)}.png").convert('RGBA')
+            cache['img'] = Image.open(LEDGES / f"{material.get('sheet', SHEET_NAME)}.png").convert('RGBA')
             cache['first'] = first
             gids = OLD_KEYS['materials'][material['name']]
             cache['cliff'] = {k: gids['cliffGid'] + p['index'] for p in OLD_KEYS['cliffPieces'] for k in p['cliffKeys']}
@@ -1715,7 +1717,7 @@ def enumeration_hash():
     """A hash of every input of `enumerate_styles`: the model's code, the counts, and the shipped sheets and keys the veto reads."""
     h = hashlib.sha256(json.dumps([SHAPES, LEVEL_MAPS, CLIFF_MAPS, ORGANIC_MAPS, ORGCLIFF_MAPS, sorted(ORGCLIFF_EXTRA)]).encode())
     for path in [HERE / 'outline.py', HERE / 'heightfield.py', Path(__file__).resolve(), HERE / KEYS_FILE,
-                 *sorted(STATIC.glob(f'{T}x{T}-{SHEET_NAME}*.png'))]:
+                 *sorted(LEDGES.glob(f'{SHEET_NAME}*.png'))]:
         if path.exists():
             h.update(path.name.encode() + path.read_bytes())
     return h.hexdigest()[:16]
@@ -1784,9 +1786,9 @@ def main():
         return 0
     OUTPUT.mkdir(exist_ok=True)
     # Without --ship the sheet goes to output/ only, for looking at before it is wired into the game.
-    dest = STATIC if '--ship' in sys.argv else OUTPUT
+    dest = LEDGES if '--ship' in sys.argv else OUTPUT
     for sheet_name, sheet, data in sheets:
-        sheet.save(dest / f'{T}x{T}-{sheet_name}.png')
+        sheet.save(dest / f'{sheet_name}.png')
         (dest / f'{sheet_name}.json').write_text(json.dumps(data, separators=(',', ':')) + '\n')
     # The keys only the map generator reads, beside this tool rather than in the bundled sheet.
     (HERE if '--ship' in sys.argv else OUTPUT).joinpath(KEYS_FILE).write_text(json.dumps(keydata, separators=(',', ':')) + '\n')

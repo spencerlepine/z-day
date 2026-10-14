@@ -72,7 +72,7 @@ export enum PortraitSide {
 export interface CharacterDef {
 	/** Display name shown above the dialog box. */
 	name: string;
-	/** Root-relative portrait path (`/sprites/...`), or null to resolve at runtime. */
+	/** Root-relative portrait path (`/art/...`), or null to resolve at runtime. */
 	portrait: string | null;
 	side: PortraitSide;
 }
@@ -91,7 +91,7 @@ export const CHARACTERS: Record<CharacterId, CharacterDef> = {
 	[CharacterId.SAND_GOLEM_BOSS]: {
 		name: 'Sand Golem',
 		portrait:
-			'/sprites/characters/enemy/placeholder-boss/128x128-dialog-potrait.png',
+			'/art/world/characters/hostile/bosses/placeholder-boss/128x128-dialog-potrait.png',
 		side: PortraitSide.RIGHT,
 	},
 };
@@ -136,9 +136,9 @@ export interface CutsceneDef {
  * step with that item's `_rarity` by hand, for the same imports-nothing reason the names are).
  */
 const COLLECTIBLE_PLATE =
-	'/sprites/cutscene/cutscene-sunburst-fullscreen-collectible.png';
+	'/art/ui/cutscenes/cutscene-sunburst-fullscreen-collectible.png';
 const COLLECTIBLE_PLATE_LEGENDARY =
-	'/sprites/cutscene/cutscene-sunburst-fullscreen-legendary.png';
+	'/art/ui/cutscenes/cutscene-sunburst-fullscreen-legendary.png';
 
 /**
  * The find-an-item scenes, built from a table so they can't drift apart. Two kinds share it,
@@ -162,67 +162,67 @@ const FOUND_ITEM_CUTSCENES: Partial<Record<StorySceneId, CutsceneDef>> =
 				[
 					StorySceneId.FOUND_JOURNAL,
 					'Journal',
-					'/sprites/items/16x16-placeholder-image-sprite.png',
+					'/art/items/quest-items/sprite-placeholder.png',
 					false,
 				],
 				[
 					StorySceneId.FOUND_COMPASS,
 					'Compass',
-					'/sprites/items/16x16-placeholder-image-sprite.png',
+					'/art/items/tools/sprite-placeholder.png',
 					false,
 				],
 				[
 					StorySceneId.FOUND_RADAR,
 					'Radar',
-					'/sprites/items/16x16-placeholder-image-sprite.png',
+					'/art/items/tools/sprite-placeholder.png',
 					true,
 				],
 				[
 					StorySceneId.FOUND_DOOR_KEY,
 					'Door Key',
-					'/sprites/items/misc/door-key.png',
+					'/art/items/keys/door-key.png',
 					false,
 				],
 				[
 					StorySceneId.FOUND_VAULT_KEY_CARD,
 					'Vault Key Card',
-					'/sprites/items/misc/vault-key-card.png',
+					'/art/items/keys/vault-key-card.png',
 					false,
 				],
 				[
 					StorySceneId.FOUND_WAREHOUSE_KEY_CARD,
 					'Warehouse Key Card',
-					'/sprites/items/misc/warehouse-key-card.png',
+					'/art/items/keys/warehouse-key-card.png',
 					false,
 				],
 				[
 					StorySceneId.FOUND_LAB_KEY_CARD,
 					'Lab Key Card',
-					'/sprites/items/misc/lab-key-card.png',
+					'/art/items/keys/lab-key-card.png',
 					true,
 				],
 				[
 					StorySceneId.FOUND_HOSPITAL_KEY_CARD,
 					'Hospital Key Card',
-					'/sprites/items/misc/hospital-key-card.png',
+					'/art/items/keys/hospital-key-card.png',
 					false,
 				],
 				[
 					StorySceneId.FOUND_POWER_PLANT_KEY_CARD,
 					'Power Plant Key Card',
-					'/sprites/items/misc/power-plant-key-card.png',
+					'/art/items/keys/power-plant-key-card.png',
 					false,
 				],
 				[
 					StorySceneId.FOUND_BIOLAB_KEY_CARD,
 					'Biolab Key Card',
-					'/sprites/items/misc/biolab-key-card.png',
+					'/art/items/keys/biolab-key-card.png',
 					true,
 				],
 				[
 					StorySceneId.FOUND_DEAGLE,
 					'Desert Eagle',
-					'/sprites/items/projectile-weapons/deagle.png',
+					'/art/items/weapons/deagle.png',
 					true,
 				],
 			] as const
@@ -254,17 +254,17 @@ export const CUTSCENES: Partial<Record<StorySceneId, CutsceneDef>> = {
 		id: StorySceneId.INTRO,
 		slides: [
 			{
-				bgImage: '/sprites/cutscene/intro-1-bg.jpeg',
+				bgImage: '/art/ui/cutscenes/intro-1-bg.jpeg',
 				text: 'Once upon a time..',
 			},
 			{
-				bgImage: '/sprites/cutscene/intro-1-bg.jpeg',
-				fgImage: '/sprites/cutscene/intro-3-fg.png',
+				bgImage: '/art/ui/cutscenes/intro-1-bg.jpeg',
+				fgImage: '/art/ui/cutscenes/intro-3-fg.png',
 				text: 'It was a sunny day',
 			},
-			{ bgImage: '/sprites/cutscene/intro-2-bg.jpeg', text: 'Render image 2' },
+			{ bgImage: '/art/ui/cutscenes/intro-2-bg.jpeg', text: 'Render image 2' },
 			{
-				bgImage: '/sprites/cutscene/intro-4-bg.jpeg',
+				bgImage: '/art/ui/cutscenes/intro-4-bg.jpeg',
 				text: 'Then we rendered image 3!',
 			},
 		],

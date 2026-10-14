@@ -1,10 +1,10 @@
-// Generates the "Bunker" UI chrome textures into content/art-v1/ui/. Dependency-free: seeded
+// Generates the "Bunker" UI chrome textures into content/art-v2/ui/ (chrome/, prompts/, hud/map/). Dependency-free: seeded
 // noise + ASCII pixel grids, written through a minimal PNG encoder. Output is deterministic, so a
 // rerun only changes the PNGs whose recipe changed. See README.md.
 // Usage (repo root): node .claude/tools/art/ui/textures/generate.mjs
 // Quick look:        node .claude/tools/art/ui/textures/generate.mjs --preview-only [name-part ...]
 //   only the textures whose file name contains a name-part (default: the first one), 8x, into this
-//   tool's output/preview-only/; content/art-v1 is not touched.
+//   tool's output/preview-only/; content/art-v2 is not touched.
 import { execFileSync } from 'child_process';
 import fs from 'fs';
 import path from 'path';
@@ -21,7 +21,7 @@ const PREVIEW = ARGS.includes('--preview-only');
 const ONLY = ARGS.filter((a) => !a.startsWith('--'));
 const OUT = PREVIEW
   ? path.join(path.dirname(fileURLToPath(import.meta.url)), 'output/preview-only')
-  : path.join(ROOT, 'content/art-v1/ui');
+  : path.join(ROOT, 'content/art-v2/ui');
 fs.mkdirSync(OUT, { recursive: true });
 
 /*
@@ -91,10 +91,12 @@ function write(name, w, h, px) {
     if (ONLY.length ? !ONLY.some((o) => name.includes(o)) : previewed > 0) return;
     previewed++;
     const k = 8;
-    fs.writeFileSync(path.join(OUT, name), png(w * k, h * k, (x, y) => cells[Math.floor(y / k) * w + Math.floor(x / k)]));
-    console.log('preview:', path.join(OUT, name));
+    fs.writeFileSync(path.join(OUT, path.basename(name)), png(w * k, h * k, (x, y) => cells[Math.floor(y / k) * w + Math.floor(x / k)]));
+    console.log('preview:', path.join(OUT, path.basename(name)));
     return;
   }
+  // `name` is the path under content/art-v2/ui (`chrome/rivet.png`), so its folder may not exist yet.
+  fs.mkdirSync(path.dirname(path.join(OUT, name)), { recursive: true });
   fs.writeFileSync(path.join(OUT, name), png(w, h, px));
   console.log('wrote', name);
 }
@@ -134,8 +136,8 @@ function grime(name, { seedFrom, patch, dense, sparse, scratches, dark }) {
     return null;
   });
 }
-grime('32x32-grime-frame.png', { seedFrom: 118785, patch: 0.6, dense: 0.55, sparse: 0.025, scratches: 4, dark: [80, 140] });
-grime('32x32-grime-face.png', { seedFrom: 110866, patch: 0.68, dense: 0.35, sparse: 0.008, scratches: 0, dark: [44, 76] });
+grime('chrome/grime-frame.png', { seedFrom: 118785, patch: 0.6, dense: 0.55, sparse: 0.025, scratches: 4, dark: [80, 140] });
+grime('chrome/grime-face.png', { seedFrom: 110866, patch: 0.68, dense: 0.35, sparse: 0.008, scratches: 0, dark: [44, 76] });
 
 /* Rust streaks: a few bleed points that drip downward, darkening and thinning as they run. */
 {
@@ -152,7 +154,7 @@ grime('32x32-grime-face.png', { seedFrom: 110866, patch: 0.68, dense: 0.35, spar
       if (k === 0) map.set(`${(x0 + 31) % 32},${y}`, rgba(C.rustDark, 80));
     }
   }
-  write('32x32-rust-streak.png', 32, 32, (x, y) => map.get(`${x},${y}`) || null);
+  write('chrome/rust-streak.png', 32, 32, (x, y) => map.get(`${x},${y}`) || null);
 }
 
 /* Rust bleed: drips running down from the top edge of a window face. 48×20, repeats along x. */
@@ -167,7 +169,7 @@ grime('32x32-grime-face.png', { seedFrom: 110866, patch: 0.68, dense: 0.35, spar
       if (k < len * 0.3) map.set(`${(x0 + 1) % 48},${k}`, rgba(C.rustDark, 54));
     }
   }
-  write('48x20-rust-bleed.png', 48, 20, (x, y) => map.get(`${x},${y}`) || null);
+  write('chrome/rust-bleed.png', 48, 20, (x, y) => map.get(`${x},${y}`) || null);
 }
 
 /* Sprites from ASCII grids; '.' is transparent. */
@@ -175,12 +177,12 @@ const KEY = { o: C.borderDark, H: C.rivetLit, L: C.rivetHigh, M: C.rivet, D: C.r
 function sprite(name, rows) {
   write(name, rows[0].length, rows.length, (x, y) => (rows[y][x] === '.' ? null : rgba(KEY[rows[y][x]])));
 }
-sprite('5x5-rivet.png', ['.ooo.', 'oHLMo', 'oLMDo', 'oMDro', '.ooo.']);
-sprite('4x4-rivet-small.png', ['.oo.', 'oHMo', 'oMDo', '.oo.']);
-sprite('4x7-chevron.png', ['...H', '..HL', '.HL.', 'HL..', '.HL.', '..HL', '...H']);
+sprite('chrome/rivet.png', ['.ooo.', 'oHLMo', 'oLMDo', 'oMDro', '.ooo.']);
+sprite('chrome/rivet-small.png', ['.oo.', 'oHMo', 'oMDo', '.oo.']);
+sprite('chrome/chevron.png', ['...H', '..HL', '.HL.', 'HL..', '.HL.', '..HL', '...H']);
 
 /* Hazard stripe: a stair-stepped 45° band, so no diagonal is ever anti-aliased. 8×8, repeats. */
-write('8x8-hazard.png', 8, 8, (x, y) => rgba((x + y) % 8 < 4 ? C.brass : C.hazardDark));
+write('chrome/hazard.png', 8, 8, (x, y) => rgba((x + y) % 8 < 4 ? C.brass : C.hazardDark));
 
 /*
  * ═══ Radar badge (minimap HUD, radar mode) ═══
@@ -205,7 +207,7 @@ write('8x8-hazard.png', 8, 8, (x, y) => rgba((x + y) % 8 < 4 ? C.brass : C.hazar
     '.oRRRRRRo.',
     '..oooooo..',
   ];
-  write('10x10-radar-badge.png', 10, 10, (x, y) => pal[rows[y][x]] || null);
+  write('hud/map/radar-badge.png', 10, 10, (x, y) => pal[rows[y][x]] || null);
 }
 
 /*
@@ -239,12 +241,12 @@ write('8x8-hazard.png', 8, 8, (x, y) => rgba((x + y) % 8 < 4 ? C.brass : C.hazar
   const grid = (name, rows, pal) => write(name, rows[0].length, rows.length, (x, y) => pal[rows[y][x]] || null);
   const normal = plate('#6a6d5a', '#33352b', '#1a201a', '#141914');
   const warn = plate('#966562', '#4a3532', '#3e332c', '#4a3532');
-  grid('9x9-world-bubble.png', bubble, normal);
-  grid('9x9-world-bubble-warn.png', bubble, warn);
-  grid('8x4-world-tail.png', tail, normal);
-  grid('8x4-world-tail-warn.png', tail, warn);
+  grid('prompts/bubble.png', bubble, normal);
+  grid('prompts/bubble-warn.png', bubble, warn);
+  grid('prompts/tail.png', tail, normal);
+  grid('prompts/tail-warn.png', tail, warn);
   // 5×5, insets 2: the menu keycap at bubble scale.
-  grid('5x5-world-keycap.png', ['.OOO.', 'OHHHO', 'OHFSO', 'OSSSO', '.OOO.'], {
+  grid('prompts/keycap.png', ['.OOO.', 'OHHHO', 'OHFSO', 'OSSSO', '.OOO.'], {
     O: rgba('#070804'), H: rgba('#80846d'), F: rgba('#3c4233'), S: rgba('#33352b'),
   });
 }

@@ -4,11 +4,11 @@
 
 For each model (default: every models/mounted-*.model except the 50cal, whose sheets came from
 its own one-off) writes output/<name>/game/:
-  56x56-idle-sheet.png + idle.json   7 rows in one strip: idle_<row>_0
-  56x56-fire-sheet.png + fire.json   the model's `fire` animation (muzzle flash, smoke puff, ...):
+  idle.png + idle.json               7 rows in one strip: idle_<row>_0
+  fire.png + fire.json               the model's `fire` animation (muzzle flash, smoke puff, ...):
                                      one row per facing, one column per frame, fire_<row>_<n>.
                                      A model without `fire` gets the idle frame as fire_<row>_0
-  56x56-manned-sheet.png + manned.json   only for a model with a `manned` animation (the tank's
+  manned.png + manned.json               only for a model with a `manned` animation (the tank's
                                      shut hatch): laid out like idle, manned_<row>_0
 Sheet names lead with the model's frame size (56x56 for every gun but the tank turret).
   floor.png                          the `floor` group (the deck the gunner stands on), drawn by
@@ -74,7 +74,7 @@ def sheet_json(anim, size, fw, fh, columns, fps, loop, frames=1):
         sep = "," if i < len(names) - 1 else ""
         lines.append(f'    "{anim}_{row}": [{", ".join(json.dumps(n) for n in ns)}]{sep}')
     lines += ["  },", '  "meta": {',
-              f'    "image": "{fw}x{fh}-{anim}-sheet.png",',
+              f'    "image": "{anim}.png",',
               f'    "size": {{ "w": {size[0]}, "h": {size[1]} }},',
               '    "scale": 1,', f'    "fps": {fps},', f'    "loop": {json.dumps(loop)}', "  }", "}"]
     return "\n".join(lines) + "\n"
@@ -107,8 +107,8 @@ def make(path):
             fire.paste(im, (0, i * fh))
     for j, im in enumerate(fire_frames):
         fire.paste(im, ((j % nfire) * fw, (j // nfire) * fh))
-    idle.save(os.path.join(out, f"{fw}x{fh}-idle-sheet.png"))
-    fire.save(os.path.join(out, f"{fw}x{fh}-fire-sheet.png"))
+    idle.save(os.path.join(out, "idle.png"))
+    fire.save(os.path.join(out, "fire.png"))
     if manned:
         lo = len(ROWS) * (1 + nfire)
         sheet = Image.new("RGBA", idle.size, (0, 0, 0, 0))
@@ -116,7 +116,7 @@ def make(path):
             sheet.paste(im, (i * fw, 0))
             if over:
                 edge.append(f"manned_{ROWS[i][0]}")
-        sheet.save(os.path.join(out, f"{fw}x{fh}-manned-sheet.png"))
+        sheet.save(os.path.join(out, "manned.png"))
         with open(os.path.join(out, "manned.json"), "w") as fh_:
             fh_.write(sheet_json("manned", sheet.size, fw, fh, len(ROWS), 1, True))
     with open(os.path.join(out, "idle.json"), "w") as fh_:

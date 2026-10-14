@@ -1,10 +1,12 @@
 import { describe, it, expect } from 'vitest';
 import { readdirSync, readFileSync, statSync } from 'fs';
 import { join } from 'path';
-import { PUBLIC_DIR, SPRITES_DIR } from '../../content/servedPaths';
+import { PUBLIC_DIR, SPRITE_MOUNTS } from '../../content/servedPaths';
 
 const REPO_ROOT = join(__dirname, '..', '..');
-const ASSET_DIRS = [PUBLIC_DIR, SPRITES_DIR].map((dir) => join(REPO_ROOT, dir));
+const ASSET_DIRS = [PUBLIC_DIR, ...SPRITE_MOUNTS.map((m) => m.dir)].map((dir) =>
+	join(REPO_ROOT, dir),
+);
 const CREDIT_FILE_RE = /(^|\/)\d{3}_CREDIT\.txt$/;
 
 function walk(dir: string, out: string[] = []): string[] {

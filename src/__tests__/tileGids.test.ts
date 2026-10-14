@@ -1,7 +1,11 @@
 import { describe, it, expect } from 'vitest';
 import { readdirSync, readFileSync } from 'fs';
 import { join } from 'path';
-import { servedFile } from '../../content/servedPaths';
+import {
+	GROUND_TILESETS,
+	OBJECT_SHEET_DIRS,
+	servedFile,
+} from '../../content/servedPaths';
 
 /**
  * Every tileset owns the gid block [firstgid, firstgid + columns * rows), and a map cell stores
@@ -15,7 +19,7 @@ import { servedFile } from '../../content/servedPaths';
  * `position` disagrees with its gid would render another tile's pixels.
  */
 
-const ASSETS = join(__dirname, '..', '..', 'content', 'art-v1', 'tiles');
+const REPO_ROOT = join(__dirname, '..', '..');
 
 interface Block {
 	name: string;
@@ -25,12 +29,14 @@ interface Block {
 
 function objectSheets(): { file: string; sheet: any }[] {
 	const out: { file: string; sheet: any }[] = [];
-	for (const sub of ['static', 'interactable']) {
-		const dir = join(ASSETS, 'objects', sub);
-		for (const f of readdirSync(dir).filter((n) => n.endsWith('.json'))) {
-			const sheet = JSON.parse(readFileSync(join(dir, f), 'utf-8'));
+	for (const dir of OBJECT_SHEET_DIRS) {
+		const files = (
+			readdirSync(join(REPO_ROOT, dir), { recursive: true }) as string[]
+		).filter((n) => n.endsWith('.json'));
+		for (const f of files) {
+			const sheet = JSON.parse(readFileSync(join(REPO_ROOT, dir, f), 'utf-8'));
 			if (typeof sheet.firstgid === 'number' && sheet.objects)
-				out.push({ file: `${sub}/${f}`, sheet });
+				out.push({ file: f, sheet });
 		}
 	}
 	return out;
@@ -39,7 +45,7 @@ function objectSheets(): { file: string; sheet: any }[] {
 function blocks(): Block[] {
 	const out: Block[] = [];
 	const terrain = JSON.parse(
-		readFileSync(join(ASSETS, 'ground', 'tilesets.json'), 'utf-8'),
+		readFileSync(join(__dirname, '..', '..', GROUND_TILESETS), 'utf-8'),
 	);
 	for (const ts of terrain.tilesets ?? terrain) {
 		out.push({
@@ -111,7 +117,7 @@ describe('tile gid blocks', () => {
 	// disagrees with the PNG samples every tile off by a few pixels (a regenerated sheet that shrank).
 	it('declare the grid their terrain image actually has', () => {
 		const terrain = JSON.parse(
-			readFileSync(join(ASSETS, 'ground', 'tilesets.json'), 'utf-8'),
+			readFileSync(join(__dirname, '..', '..', GROUND_TILESETS), 'utf-8'),
 		);
 		const mismatches: string[] = [];
 		for (const ts of terrain.tilesets ?? terrain) {

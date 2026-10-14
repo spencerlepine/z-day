@@ -29,7 +29,7 @@ export class BloodSystem extends EffectSystem {
 	constructor(entityLayer: Container, animationSystem: AnimationSystem) {
 		super(animationSystem, {
 			sheetName: 'blood',
-			sheetPath: '/sprites/effects/blood.json',
+			sheetPath: '/art/world/shared/vfx/combat/blood.json',
 			animationName: 'blood_0',
 			duration: BLOOD_DURATION,
 			spread: BLOOD_SPREAD,

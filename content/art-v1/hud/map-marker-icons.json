@@ -1,9 +1,0 @@
-{
-  "image": "/sprites/hud/9x9-map-marker-icons.png",
-  "size": { "w": 27, "h": 9 },
-  "frames": {
-    "map-marker-door": { "x": 0, "y": 0, "w": 9, "h": 9 },
-    "map-marker-skull": { "x": 9, "y": 0, "w": 9, "h": 9 },
-    "map-marker-dog": { "x": 18, "y": 0, "w": 9, "h": 9 }
-  }
-}

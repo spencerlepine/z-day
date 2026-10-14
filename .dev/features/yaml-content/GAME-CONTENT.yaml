@@ -94,7 +94,7 @@ game-content:
       triggers:  # id, map -> maps id, area (tile rect) or on-event (enter map, pick up item, kill mob), conditions (flags/items/quest state), once/repeat, actions: set flag, lock/unlock transition, spawn mob/boss, start dialogue, play music -> audio id, give item
       containers:  # id, sprite set -> world/shared containers, slots, loot-table id (rolled once on first open, never refills), locked/key itemId, durability (same rules as props)
       # TODO_PENDING: tileset/autotile registry (id, atlas, surface id, hitbox). Tile ids are the contract between
-      # the map generator (tools/v2-map-generator) and sprites (content/art-v1). Tiles are still being
+      # the map generator (tools/v2-map-generator) and sprites (content/art-v2). Tiles are still being
       # added/removed often, so it stays open-ended until the set settles; then define it here and have surfaces/ reference it.
       surfaces:  # id, tile ids using it, walkable, speed modifier, damage, footstep sfx -> audio id
       world:

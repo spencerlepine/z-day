@@ -7,7 +7,7 @@ import sys
 import numpy as np
 from PIL import Image
 
-from .model import HUD, REPO, SIZE, TOOL, Icon, all_icons, load_palette, render
+from .model import REPO, SIZE, TOOL, Icon, all_icons, load_palette, render, sheet_dir, sheet_jsons
 from . import preview as pv
 
 # The mean colour of an icon's coloured (non-outline) pixels must sit this far (RGB distance) from
@@ -91,18 +91,17 @@ def cmd_render(a):
 
 
 def hud_frames():
-    """frame name -> hud json file it is defined in."""
+    """frame name -> icon atlas json file (base name) it is defined in."""
     out = {}
-    for js in sorted(os.listdir(HUD)):
-        if js.endswith(".json"):
-            with open(os.path.join(HUD, js)) as fh:
-                for name in (json.load(fh).get("frames") or {}):
-                    out.setdefault(name, []).append(js)
+    for path in sheet_jsons():
+        with open(path) as fh:
+            for name in (json.load(fh).get("frames") or {}):
+                out.setdefault(name, []).append(os.path.basename(path))
     return out
 
 
 def cmd_import(a):
-    """Write content/art-v1/hud/<sheet>.png + .json: every icon in icons/<sheet>/, in a 16 px
+    """Write content/art-v2/ui/icons/status-effects/<buffs|debuffs>/<sheet>.png + .json: every icon in icons/<sheet>/, in a 16 px
     strip. Only ever writes those two files, and refuses to drop a frame the old sheet had."""
     paths = [p for p in all_icons() if Icon(p).sheet == a.sheet]
     if not paths:
@@ -114,8 +113,8 @@ def cmd_import(a):
                 print(f"WARNING {name}: {w}")
         sys.exit(f"{a.sheet}: not imported, fix the warnings first")
     names = [i.name for i, _ in icons]
-    js = os.path.join(HUD, f"{a.sheet}.json")
-    png = os.path.join(HUD, f"{a.sheet}.png")
+    js = os.path.join(sheet_dir(a.sheet), f"{a.sheet}.json")
+    png = os.path.join(sheet_dir(a.sheet), f"{a.sheet}.png")
     elsewhere = {n: f for n, fs in hud_frames().items() for f in fs if f != f"{a.sheet}.json"}
     clash = [f"{n} ({elsewhere[n]})" for n in names if n in elsewhere]
     if clash:
@@ -134,7 +133,7 @@ def cmd_import(a):
         sheet.paste(img, (i * SIZE, 0))
         frames[icon.name] = {"x": i * SIZE, "y": 0, "w": SIZE, "h": SIZE}
     sheet.save(png)
-    data = {"image": f"/sprites/hud/{a.sheet}.png", "size": {"w": sheet.width, "h": SIZE}, "frames": frames}
+    data = {"image": f"/art/{os.path.relpath(png, os.path.join(REPO, 'content', 'art-v2'))}", "size": {"w": sheet.width, "h": SIZE}, "frames": frames}
     with open(js, "w") as fh:
         fh.write(json.dumps(data, indent=2) + "\n")
     print(f"imported {a.sheet}: {', '.join(names)}\n  {os.path.relpath(png, REPO)}\n  {os.path.relpath(js, REPO)}")
@@ -149,7 +148,7 @@ def main(argv=None):
     r.add_argument("--preview-only", action="store_true",
                    help="quick look: only the named icons (default: the first), one contact sheet in output/preview-only/")
     r.set_defaults(fn=cmd_render)
-    i = sub.add_parser("import", help="write ONE sheet's PNG + JSON into content/art-v1/hud/")
+    i = sub.add_parser("import", help="write ONE sheet's PNG + JSON into content/art-v2/ui/icons/status-effects/")
     i.add_argument("sheet", help="a folder under icons/, e.g. debuff-icons")
     i.add_argument("--dry-run", action="store_true", help="check and print the target files only")
     i.set_defaults(fn=cmd_import)

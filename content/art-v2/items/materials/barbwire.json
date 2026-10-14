@@ -1,0 +1,15 @@
+{
+  "image": "/art/items/materials/barbwire.png",
+  "size": {
+    "w": 24,
+    "h": 24
+  },
+  "frames": {
+    "barbwire": {
+      "x": 0,
+      "y": 0,
+      "w": 24,
+      "h": 24
+    }
+  }
+}

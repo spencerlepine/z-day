@@ -1,0 +1,15 @@
+{
+  "image": "/art/items/armor/hiking-backpack.png",
+  "size": {
+    "w": 24,
+    "h": 24
+  },
+  "frames": {
+    "hiking-backpack": {
+      "x": 0,
+      "y": 0,
+      "w": 24,
+      "h": 24
+    }
+  }
+}

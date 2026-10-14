@@ -1,1 +1,11 @@
 # placed-in-world sprite per item with placeable (walls, propane tanks, sleeping bags); the inventory icon stays in art/items
+
+# TODO-HUMAN (important): draw the placed-in-world sprite for each placeable item. Until then each one
+# points at this folder's sprite-placeholder (and the game still draws the inventory icon when placed).
+# Icon already done -> placed sprite still to draw here as <id>.{png,json}:
+- barbwire          (icon: art/items/materials/barbwire)
+- c4                (icon: art/items/weapons/c4)
+- fuel-can          (icon: art/items/materials/fuel-can)
+- propane           (icon: art/items/materials/propane)
+- sleeping-bag      (icon: art/items/tools/sleeping-bag)
+- sleeping-bag-tan  (icon: art/items/tools/sleeping-bag-tan)

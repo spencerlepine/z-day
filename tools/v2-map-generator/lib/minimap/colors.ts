@@ -5,7 +5,7 @@ import fs from 'fs';
 import path from 'path';
 import { PNG } from 'pngjs';
 
-import { assetFile, GROUND_TILESETS, OBJECTS_DIR } from '../paths.ts';
+import { assetFile, GROUND_TILESETS, objectSheetFiles } from '../paths.ts';
 
 export interface Rgba {
   r: number;
@@ -37,9 +37,8 @@ const readJson = (file: string) => JSON.parse(fs.readFileSync(file, 'utf-8'));
 
 function loadSheets(): Sheet[] {
   const sheets: Sheet[] = readJson(GROUND_TILESETS).tilesets.map((ts: Omit<Sheet, 'objects'>) => ({ ...ts, objects: null }));
-  for (const entry of fs.readdirSync(OBJECTS_DIR, { recursive: true, encoding: 'utf-8' })) {
-    if (!entry.endsWith('.json')) continue;
-    const sheet = readJson(path.join(OBJECTS_DIR, entry));
+  for (const file of objectSheetFiles()) {
+    const sheet = readJson(file);
     if (!sheet.objects || !sheet.firstgid) continue;
     sheets.push({
       name: sheet.name,

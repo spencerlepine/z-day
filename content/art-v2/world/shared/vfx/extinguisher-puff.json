@@ -1,0 +1,38 @@
+{
+  "frames": {
+    "extinguisher-puff_0_0": { "frame": { "x": 0, "y": 0, "w": 12, "h": 12 } },
+    "extinguisher-puff_0_1": { "frame": { "x": 12, "y": 0, "w": 12, "h": 12 } },
+    "extinguisher-puff_0_2": { "frame": { "x": 24, "y": 0, "w": 12, "h": 12 } },
+    "extinguisher-puff_0_3": { "frame": { "x": 36, "y": 0, "w": 12, "h": 12 } },
+    "extinguisher-puff_0_4": { "frame": { "x": 48, "y": 0, "w": 12, "h": 12 } },
+    "extinguisher-puff_0_5": { "frame": { "x": 60, "y": 0, "w": 12, "h": 12 } },
+    "extinguisher-puff_0_6": { "frame": { "x": 72, "y": 0, "w": 12, "h": 12 } },
+    "extinguisher-puff_1_0": { "frame": { "x": 0, "y": 12, "w": 12, "h": 12 } },
+    "extinguisher-puff_1_1": { "frame": { "x": 12, "y": 12, "w": 12, "h": 12 } },
+    "extinguisher-puff_1_2": { "frame": { "x": 24, "y": 12, "w": 12, "h": 12 } },
+    "extinguisher-puff_1_3": { "frame": { "x": 36, "y": 12, "w": 12, "h": 12 } },
+    "extinguisher-puff_1_4": { "frame": { "x": 48, "y": 12, "w": 12, "h": 12 } },
+    "extinguisher-puff_1_5": { "frame": { "x": 60, "y": 12, "w": 12, "h": 12 } },
+    "extinguisher-puff_1_6": { "frame": { "x": 72, "y": 12, "w": 12, "h": 12 } },
+    "extinguisher-puff_2_0": { "frame": { "x": 0, "y": 24, "w": 12, "h": 12 } },
+    "extinguisher-puff_2_1": { "frame": { "x": 12, "y": 24, "w": 12, "h": 12 } },
+    "extinguisher-puff_2_2": { "frame": { "x": 24, "y": 24, "w": 12, "h": 12 } },
+    "extinguisher-puff_2_3": { "frame": { "x": 36, "y": 24, "w": 12, "h": 12 } },
+    "extinguisher-puff_2_4": { "frame": { "x": 48, "y": 24, "w": 12, "h": 12 } },
+    "extinguisher-puff_2_5": { "frame": { "x": 60, "y": 24, "w": 12, "h": 12 } },
+    "extinguisher-puff_2_6": { "frame": { "x": 72, "y": 24, "w": 12, "h": 12 } }
+  },
+  "animations": {
+    "extinguisher-puff_0": ["extinguisher-puff_0_0", "extinguisher-puff_0_1", "extinguisher-puff_0_2", "extinguisher-puff_0_3", "extinguisher-puff_0_4", "extinguisher-puff_0_5", "extinguisher-puff_0_6"],
+    "extinguisher-puff_1": ["extinguisher-puff_1_0", "extinguisher-puff_1_1", "extinguisher-puff_1_2", "extinguisher-puff_1_3", "extinguisher-puff_1_4", "extinguisher-puff_1_5", "extinguisher-puff_1_6"],
+    "extinguisher-puff_2": ["extinguisher-puff_2_0", "extinguisher-puff_2_1", "extinguisher-puff_2_2", "extinguisher-puff_2_3", "extinguisher-puff_2_4", "extinguisher-puff_2_5", "extinguisher-puff_2_6"]
+  },
+  "meta": {
+    "image": "extinguisher-puff.png",
+    "size": { "w": 84, "h": 36 },
+    "scale": 1,
+    "fps": 12,
+    "loop": false,
+    "anchor": { "x": 6, "y": 6 }
+  }
+}

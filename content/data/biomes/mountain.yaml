@@ -10,11 +10,11 @@
     - { material: rock, base: true }
     - { material: gravel, patches: { scale: 28, coverage: 0.2 } }
   sheets:
-    - /sprites/tiles/ground/16x16-dirt.png
-    - /sprites/tiles/ground/16x16-rock.png
-    - /sprites/tiles/ground/16x16-gravel.png
-    - /sprites/tiles/objects/static/boulders.json
-    - /sprites/tiles/objects/static/ground-cover.json
+    - /art/world/outdoor/biome/terrain/dirt.png
+    - /art/world/outdoor/biome/terrain/rock.png
+    - /art/world/outdoor/biome/terrain/gravel.png
+    - /art/world/outdoor/biome/props/boulders.json
+    - /art/world/outdoor/biome/decor/ground-cover.json
   forest: null
   props:
     - { block: 4, chance: 0.18, objects: { rock-medium-*: 3, rock-large-*: 3, rock-cluster-*: 2 } }
@@ -35,10 +35,10 @@
     - { material: rock, base: true }
     - { material: gravel, patches: { scale: 24, coverage: 0.1 } }
   sheets:
-    - /sprites/tiles/ground/16x16-dirt.png
-    - /sprites/tiles/ground/16x16-rock.png
-    - /sprites/tiles/ground/16x16-gravel.png
-    - /sprites/tiles/objects/static/boulders.json
+    - /art/world/outdoor/biome/terrain/dirt.png
+    - /art/world/outdoor/biome/terrain/rock.png
+    - /art/world/outdoor/biome/terrain/gravel.png
+    - /art/world/outdoor/biome/props/boulders.json
   forest: null
   props:
     - { block: 4, chance: 0.15, objects: { rock-large-*: 3, rock-cluster-*: 2 } }
@@ -58,11 +58,11 @@
     - { material: rock, patches: { scale: 26, coverage: 0.15 } }
     - { material: gravel, patches: { scale: 20, coverage: 0.05 } }
   sheets:
-    - /sprites/tiles/ground/16x16-dirt.png
-    - /sprites/tiles/ground/16x16-snow.png
-    - /sprites/tiles/ground/16x16-rock.png
-    - /sprites/tiles/ground/16x16-gravel.png
-    - /sprites/tiles/objects/static/boulders.json
+    - /art/world/outdoor/biome/terrain/dirt.png
+    - /art/world/outdoor/biome/terrain/snow.png
+    - /art/world/outdoor/biome/terrain/rock.png
+    - /art/world/outdoor/biome/terrain/gravel.png
+    - /art/world/outdoor/biome/props/boulders.json
   forest: null
   props:
     - { block: 4, chance: 0.12, objects: { rock-medium-*: 3, rock-large-*: 3, rock-cluster-2-*: 1 } }
@@ -83,15 +83,15 @@
     - { material: snow, patches: { scale: 30, coverage: 0.25 } }
     - { material: gravel, patches: { scale: 20, coverage: 0.05 } }
   sheets:
-    - /sprites/tiles/ground/16x16-dirt.png
-    - /sprites/tiles/ground/16x16-dead-grass.png
-    - /sprites/tiles/ground/16x16-snow.png
-    - /sprites/tiles/ground/16x16-gravel.png
-    - /sprites/tiles/objects/static/fir-trees.json
-    - /sprites/tiles/objects/static/hemlock-trees.json
-    - /sprites/tiles/objects/static/boulders.json
-    - /sprites/tiles/objects/static/shrubs.json
-    - /sprites/tiles/objects/static/ground-cover.json
+    - /art/world/outdoor/biome/terrain/dirt.png
+    - /art/world/outdoor/biome/terrain/dead-grass.png
+    - /art/world/outdoor/biome/terrain/snow.png
+    - /art/world/outdoor/biome/terrain/gravel.png
+    - /art/world/outdoor/biome/props/fir-trees.json
+    - /art/world/outdoor/biome/props/hemlock-trees.json
+    - /art/world/outdoor/biome/props/boulders.json
+    - /art/world/outdoor/biome/props/shrubs.json
+    - /art/world/outdoor/biome/decor/ground-cover.json
   forest: { cover: 0.12, growth: living, species: [fir, hemlock] }
   props:
     - { block: 4, chance: 0.12, objects: { rock-medium-*: 2, bush-dead-*: 1 } }
@@ -113,15 +113,15 @@
     - { material: gravel, patches: { scale: 24, coverage: 0.08 } }
     - { material: dead-grass, patches: { scale: 30, coverage: 0.1 } }
   sheets:
-    - /sprites/tiles/ground/16x16-dirt.png
-    - /sprites/tiles/ground/16x16-grass.png
-    - /sprites/tiles/ground/16x16-gravel.png
-    - /sprites/tiles/ground/16x16-dead-grass.png
-    - /sprites/tiles/objects/static/fir-trees.json
-    - /sprites/tiles/objects/static/hemlock-trees.json
-    - /sprites/tiles/objects/static/boulders.json
-    - /sprites/tiles/objects/static/shrubs.json
-    - /sprites/tiles/objects/static/ground-cover.json
+    - /art/world/outdoor/biome/terrain/dirt.png
+    - /art/world/outdoor/biome/terrain/grass.png
+    - /art/world/outdoor/biome/terrain/gravel.png
+    - /art/world/outdoor/biome/terrain/dead-grass.png
+    - /art/world/outdoor/biome/props/fir-trees.json
+    - /art/world/outdoor/biome/props/hemlock-trees.json
+    - /art/world/outdoor/biome/props/boulders.json
+    - /art/world/outdoor/biome/props/shrubs.json
+    - /art/world/outdoor/biome/decor/ground-cover.json
   forest: { cover: 0.2, growth: living, species: [fir, hemlock] }
   props:
     - { block: 4, chance: 0.1, objects: { rock-medium-*: 2, rock-large-*: 2, bush-dense-*: 1 } }

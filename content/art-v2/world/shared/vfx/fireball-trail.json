@@ -1,0 +1,35 @@
+{
+  "frames": {
+    "fireball-trail_0_0": { "frame": { "x": 0, "y": 0, "w": 8, "h": 8 } },
+    "fireball-trail_0_1": { "frame": { "x": 8, "y": 0, "w": 8, "h": 8 } },
+    "fireball-trail_0_2": { "frame": { "x": 16, "y": 0, "w": 8, "h": 8 } },
+    "fireball-trail_0_3": { "frame": { "x": 24, "y": 0, "w": 8, "h": 8 } },
+    "fireball-trail_0_4": { "frame": { "x": 32, "y": 0, "w": 8, "h": 8 } },
+    "fireball-trail_0_5": { "frame": { "x": 40, "y": 0, "w": 8, "h": 8 } },
+    "fireball-trail_1_0": { "frame": { "x": 0, "y": 8, "w": 8, "h": 8 } },
+    "fireball-trail_1_1": { "frame": { "x": 8, "y": 8, "w": 8, "h": 8 } },
+    "fireball-trail_1_2": { "frame": { "x": 16, "y": 8, "w": 8, "h": 8 } },
+    "fireball-trail_1_3": { "frame": { "x": 24, "y": 8, "w": 8, "h": 8 } },
+    "fireball-trail_1_4": { "frame": { "x": 32, "y": 8, "w": 8, "h": 8 } },
+    "fireball-trail_1_5": { "frame": { "x": 40, "y": 8, "w": 8, "h": 8 } },
+    "fireball-trail_2_0": { "frame": { "x": 0, "y": 16, "w": 8, "h": 8 } },
+    "fireball-trail_2_1": { "frame": { "x": 8, "y": 16, "w": 8, "h": 8 } },
+    "fireball-trail_2_2": { "frame": { "x": 16, "y": 16, "w": 8, "h": 8 } },
+    "fireball-trail_2_3": { "frame": { "x": 24, "y": 16, "w": 8, "h": 8 } },
+    "fireball-trail_2_4": { "frame": { "x": 32, "y": 16, "w": 8, "h": 8 } },
+    "fireball-trail_2_5": { "frame": { "x": 40, "y": 16, "w": 8, "h": 8 } }
+  },
+  "animations": {
+    "fireball-trail_0": ["fireball-trail_0_0", "fireball-trail_0_1", "fireball-trail_0_2", "fireball-trail_0_3", "fireball-trail_0_4", "fireball-trail_0_5"],
+    "fireball-trail_1": ["fireball-trail_1_0", "fireball-trail_1_1", "fireball-trail_1_2", "fireball-trail_1_3", "fireball-trail_1_4", "fireball-trail_1_5"],
+    "fireball-trail_2": ["fireball-trail_2_0", "fireball-trail_2_1", "fireball-trail_2_2", "fireball-trail_2_3", "fireball-trail_2_4", "fireball-trail_2_5"]
+  },
+  "meta": {
+    "image": "fireball-trail.png",
+    "size": { "w": 48, "h": 24 },
+    "scale": 1,
+    "fps": 12,
+    "loop": false,
+    "anchor": { "x": 4, "y": 4 }
+  }
+}

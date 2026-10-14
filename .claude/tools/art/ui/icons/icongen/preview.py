@@ -14,7 +14,7 @@ import subprocess
 import numpy as np
 from PIL import Image, ImageDraw
 
-from .model import HUD, REPO, SIZE
+from .model import REPO, SIZE, sheet_jsons
 
 TRAITS = os.path.join(REPO, "src", "entities", "traits")
 SCREENSHOT = os.path.join(REPO, ".dev", "tmp", "stat-hud-wit-icon.png")
@@ -70,12 +70,10 @@ def _git_head(rel):
 
 
 def old_art():
-    """frame name -> the art committed at HEAD in content/art-v1/hud (before any import)."""
+    """frame name -> the art committed at HEAD for each shipped icon atlas (before any import)."""
     out = {}
-    for js in sorted(os.listdir(HUD)):
-        if not js.endswith(".json"):
-            continue
-        rel = os.path.relpath(os.path.join(HUD, js), REPO)
+    for path in sheet_jsons():
+        rel = os.path.relpath(path, REPO)
         raw = _git_head(rel)
         if raw is None:
             continue

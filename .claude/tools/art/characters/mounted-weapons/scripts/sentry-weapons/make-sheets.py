@@ -4,8 +4,8 @@
 
 Run `$PY -m spritegen build models/<name>.model` first: this only re-cuts its sheets, no render.
 For each sentry writes output/<name>/game/ in the mounted guns' layout (scripts/mounted-weapons/):
-  56x56-idle-sheet.png + idle.json   the 7 traverse frames in one strip: idle_cone_<s>_0
-  56x56-fire-sheet.png + fire.json   one row per cone step, one column per flash frame: fire_cone_<s>_<k>
+  idle.png + idle.json               the 7 traverse frames in one strip: idle_cone_<s>_0
+  fire.png + fire.json               one row per cone step, one column per flash frame: fire_cone_<s>_<k>
                                      (the build's fire_right_<k * 7 + s>)
 
 Row `cone_<s>` is the gun swung `-45 + 15*s` degrees on the tripod, frame 3 straight ahead. The game
@@ -37,7 +37,7 @@ def sheet_json(anim, size, fw, fh, rows, frames, fps, loop):
     anims = [f'    "{anim}_{row}": [{", ".join(json.dumps(f"{anim}_{row}_{k}") for k in range(frames))}]'
              for row in rows]
     lines = ["{", '  "frames": {', ",\n".join(cells), "  },", '  "animations": {', ",\n".join(anims), "  },",
-             '  "meta": {', f'    "image": "56x56-{anim}-sheet.png",', f'    "size": {{ "w": {size[0]}, "h": {size[1]} }},',
+             '  "meta": {', f'    "image": "{anim}.png",', f'    "size": {{ "w": {size[0]}, "h": {size[1]} }},',
              '    "scale": 1,', f'    "fps": {fps},', f'    "loop": {json.dumps(loop)}', "  }", "}"]
     return "\n".join(lines) + "\n"
 
@@ -68,8 +68,8 @@ def make(name):
     sheet = Image.new("RGBA", (fw * nflash, fh * n), (0, 0, 0, 0))
     for i, im in enumerate(fire):
         sheet.paste(im, ((i // n) * fw, (i % n) * fh))
-    idle.save(os.path.join(out, "56x56-idle-sheet.png"))
-    sheet.save(os.path.join(out, "56x56-fire-sheet.png"))
+    idle.save(os.path.join(out, "idle.png"))
+    sheet.save(os.path.join(out, "fire.png"))
     with open(os.path.join(out, "idle.json"), "w") as fh_:
         fh_.write(sheet_json("idle", idle.size, fw, fh, rows, 1, 1, True))
     with open(os.path.join(out, "fire.json"), "w") as fh_:

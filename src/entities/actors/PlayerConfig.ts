@@ -212,7 +212,7 @@ export const PLAYER_HUNGER_DASH_COST = 0.25;
  */
 export const PLAYER_DEATH_ANIMATIONS: DeathAnimationSet = {
 	[DeathAnimationKind.DEFAULT]: {
-		atlas: '/sprites/characters/player/death.json',
+		atlas: '/art/world/characters/player/death.json',
 		animation: 'death',
 	},
 };

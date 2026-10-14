@@ -1,0 +1,15 @@
+{
+  "image": "/art/items/weapons/c4.png",
+  "size": {
+    "w": 24,
+    "h": 24
+  },
+  "frames": {
+    "c4": {
+      "x": 0,
+      "y": 0,
+      "w": 24,
+      "h": 24
+    }
+  }
+}

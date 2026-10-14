@@ -41,11 +41,10 @@ import { sunkenKeyedCells, waterKey } from './lib/sunken-water.mjs';
 import { GAME_ROOT, gamePlayerBox } from './lib/config.mjs';
 import { STAIR_TYPES, stairsMismatch } from './lib/stairs.mjs';
 import { PATH_SHEETS, pathPieceGid } from './lib/tiles.mjs';
-import { SPRITES_DIR } from '../../content/servedPaths.ts';
+import { GROUND_TILESETS, SPRITES_DIR } from '../../content/servedPaths.ts';
 
 const ASSETS_DIR = join(import.meta.dirname, '..', '..', 'src', 'assets');
 const MAPS_DIR = join(ASSETS_DIR, 'maps');
-const GROUND_DIR = join(GAME_ROOT, SPRITES_DIR, 'tiles', 'ground');
 const OBJECTS_DIR = join(GAME_ROOT, SPRITES_DIR, 'tiles', 'objects');
 
 const MATERIAL_FIRSTGID = {
@@ -467,7 +466,7 @@ const INTERACTABLE_FRAMES = {
 function loadColliderRules() {
   const rules = new Map();
 
-  for (const ts of JSON.parse(readFileSync(join(GROUND_DIR, 'tilesets.json'), 'utf-8')).tilesets) {
+  for (const ts of JSON.parse(readFileSync(join(GAME_ROOT, GROUND_TILESETS), 'utf-8')).tilesets) {
     for (const [gid, rule] of Object.entries(ts.colliders ?? {})) {
       rules.set(Number(gid), rule === true ? true : [rule].flat());
     }
@@ -495,7 +494,7 @@ function loadColliderRules() {
  * Gids of liquid ground (`liquid` sheets in tilesets.json) and of walkable decks (an object sheet
  * tile's `deck`): a cell holding a deck tile drops its liquid colliders, as `MapSystem.getSolidGrid` does.
  */
-const LIQUID_GIDS = new Set(JSON.parse(readFileSync(join(GROUND_DIR, 'tilesets.json'), 'utf-8')).tilesets
+const LIQUID_GIDS = new Set(JSON.parse(readFileSync(join(GAME_ROOT, GROUND_TILESETS), 'utf-8')).tilesets
   .filter((ts) => ts.liquid).flatMap((ts) => Object.keys(ts.colliders ?? {}).map(Number)));
 const DECK_GIDS = new Set(readdirSync(OBJECTS_DIR, { recursive: true }).filter((e) => e.endsWith('.json'))
   .map((e) => JSON.parse(readFileSync(join(OBJECTS_DIR, e), 'utf-8')))
@@ -1013,7 +1012,7 @@ console.log('Every door has walkable floor below it.');
 // and show it fine.
 // ─────────────────────────────────────────────────────────────────────────────
 {
-  const sheets = JSON.parse(readFileSync(join(GROUND_DIR, 'tilesets.json'), 'utf-8')).tilesets
+  const sheets = JSON.parse(readFileSync(join(GAME_ROOT, GROUND_TILESETS), 'utf-8')).tilesets
     .map((ts) => ({ name: ts.name, firstgid: ts.firstgid, count: ts.columns * ts.rows }));
   for (const entry of readdirSync(OBJECTS_DIR, { recursive: true })) {
     if (!entry.endsWith('.json')) continue;

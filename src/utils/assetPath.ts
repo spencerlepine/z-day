@@ -1,5 +1,5 @@
 /**
- * Resolves a root-relative asset path (`/sfx/...`, `/sprites/...`) against the
+ * Resolves a root-relative asset path (`/sfx/...`, `/art/...`) against the
  * document base so it works under both the dev server and the `file://` protocol
  * used by the NW.js desktop build.
  *

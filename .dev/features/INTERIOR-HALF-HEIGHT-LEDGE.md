@@ -152,7 +152,7 @@ into **slots** → pin slots in `pieces.lock.json` (append-only gids) → write 
 
 ### Pieces on parallel per-material sheets (decision)
 
-Ledge pieces go on **parallel sheets, one per material**: `content/art-v1/tiles/objects/static/`
+Ledge pieces go on **parallel sheets, one per material**: `content/art-v2/world/shared/cliffs-ledges/`
 `16x16-indoor-ledges-<material>.png` + `indoor-ledges-<material>.json` (sheet `indoor-ledges-<material>`), beside the
 room sheets. Not on the `indoor-rooms-<material>` sheets, because:
 

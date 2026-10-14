@@ -21,7 +21,7 @@ export type Sheets = Awaited<ReturnType<typeof loadSheets>>;
 // Ground sheets (tilesets.json), plus the object sheets the world uses (`objects`, from world.json).
 export async function loadSheets(report: (msg: string) => void, objects: Tileset[] = []) {
   // gid → tileset, by binary search over firstgid, as TilesetSystem's range test.
-  const ground = (await (await fetch(`/${servedFile('/sprites/tiles/ground/tilesets.json')}`)).json()).tilesets as Tileset[];
+  const ground = (await (await fetch(`/${servedFile('/art/world/tilesets.json')}`)).json()).tilesets as Tileset[];
   const tilesets = [...ground, ...objects]
     .filter((ts) => typeof ts.firstgid === 'number' && ts.columns > 0 && ts.rows > 0)
     .sort((a, b) => a.firstgid - b.firstgid);

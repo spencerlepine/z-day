@@ -26,13 +26,13 @@ is what TilesetSystem / TileCullingSystem play at runtime. The frames strip wins
 variants strip for an animated variant's slot.
 
 Usage:
-    python3 generate-ground-tiles.py                     build every sheet (writes into OUTPUT_DIR)
+    python3 generate-ground-tiles.py                     build every sheet (each into the file its tilesets.json entry names)
     python3 generate-ground-tiles.py --redraw-variants   redraw every variants/*.png from VARIANTS first
     python3 generate-ground-tiles.py --redraw-variants sand grass   ...only those terrains
     python3 generate-ground-tiles.py --out mud           stage a new terrain in output/ (see below)
     python3 generate-ground-tiles.py --preview-only mud  quick look: just that terrain's sheet (default: the
                                                          first one), 4x, into output/preview-only/; writes
-                                                         nothing else (no content/art-v1, variants/, tilesets.json)
+                                                         nothing else (no content/art-v2, variants/, tilesets.json)
 
 Indoor floors (the shared house set) add three things: a PATTERN (planks, checker, tile grid) laid
 over every pixel of the terrain colour, RECTS terrains (rugs) built with straight edges instead of
@@ -40,10 +40,13 @@ the ragged template, and DECALS sheets — transparent single-cell overlays (sta
 names land in tilesets.json as `decals`. See PATTERNS / RECTS / DECALS below.
 
 A terrain in REPLACEMENTS that has no tilesets.json entry yet is NOT IMPORTED: a normal run skips
-it, so no unreferenced PNG lands in content/art-v1 (assetUsage.test.ts would fail). `--out` builds such
+it, so no unreferenced PNG lands in content/art-v2 (assetUsage.test.ts would fail). `--out` builds such
 terrains (all of them, or only those named) into STAGING_DIR instead — sheet, variant strips and an
 `<name>-animations.json` with sheet-local tile indices — and leaves variants/ and tilesets.json
-untouched. Importing = register the sheet in tilesets.json, move the strips into variants/, rerun.
+untouched. Importing = register the sheet in tilesets.json (its `image` is the v2 file it ships as, in
+the folder for its kind: world/outdoor/biome/terrain, world/outdoor/biome/path-roads,
+world/indoor/interior-floors, world/indoor/interior-floor-decor or world/shared/water), move the strips
+into variants/, rerun. Shipped sheets go where their registry entry says (served_paths.ground_sheet).
 """
 
 import json
@@ -63,7 +66,10 @@ ROOT = Path(subprocess.run(["git", "rev-parse", "--show-toplevel"], cwd=HERE,
                            capture_output=True, text=True, check=True).stdout.strip())
 TEMPLATE = HERE / "template-grayscale-16x16.png"
 VARIANTS_DIR = HERE / "variants"
-OUTPUT_DIR = ROOT / "content/art-v1/tiles/ground"
+sys.path.insert(0, str(ROOT / ".claude" / "tools" / "art"))
+from served_paths import TILESETS, ground_sheet, served_url  # noqa: E402
+# Shipping writes into content/art-v2, each sheet to the file its tilesets.json entry names.
+OUTPUT_DIR = ROOT / "content/art-v2"
 STAGING_DIR = HERE / "output"
 
 # The flat gray in the template that becomes the terrain color.
@@ -289,7 +295,18 @@ REPLACEMENTS = {
 
 OUTPUT_PREFIX = "16x16-"
 TILE = 16
-REGISTRY = OUTPUT_DIR / "tilesets.json"
+REGISTRY = TILESETS
+
+
+def sheet_path(name: str, out_dir: Path) -> Path:
+    """Where `name`'s sheet is written: its registry file when shipping, else `16x16-<name>.png` in out_dir."""
+    return ground_sheet(name) if out_dir == OUTPUT_DIR else out_dir / f"{OUTPUT_PREFIX}{name}.png"
+
+
+def shipped_frames_path(name: str, out_dir: Path) -> Path:
+    """An animated terrain's frames sheet: `<sheet>-frames.png` beside its sheet."""
+    sheet = sheet_path(name, out_dir)
+    return sheet.with_name(f"{sheet.stem}-frames.png")
 # Seconds each animation frame is held. Slow on purpose: the water should drift, not flicker.
 FRAME_DURATION = 0.4
 # The template's centre tile — the one fully opaque tile, and the base every variant is drawn on.
@@ -11452,7 +11469,7 @@ def main(argv: list[str]) -> None:
                 print(f"{name}: not imported (no tilesets.json entry) — skipped; build with --out")
             continue
         if name in DECALS:
-            path = out_dir / f"{OUTPUT_PREFIX}{name}.png"
+            path = sheet_path(name, out_dir)
             image = decal_sheet(name)
             if preview:
                 save_preview(image, path)
@@ -11536,10 +11553,10 @@ def main(argv: list[str]) -> None:
                                   (f * TILE, r * TILE))
                     gid = firstgid + 3 * 5 + k  # row 3 starts at local tile 15
                     tiles[str(gid)] = [r * cols + f for f in range(count)]
-                frames_out = out_dir / f"{OUTPUT_PREFIX}{name}-frames.png"
+                frames_out = shipped_frames_path(name, out_dir)
                 out.save(frames_out)
                 animations = {
-                    "image": f"/sprites/tiles/ground/{frames_out.name}",
+                    "image": served_url(frames_out) if out_dir == OUTPUT_DIR else frames_out.name,
                     "frameDuration": FRAME_DURATION,
                     "tiles": tiles,
                 }
@@ -11552,7 +11569,7 @@ def main(argv: list[str]) -> None:
             else:
                 write_animations(name, animations)
 
-        path = out_dir / f"{OUTPUT_PREFIX}{name}.png"
+        path = sheet_path(name, out_dir)
         if preview:
             save_preview(sheet, path)
             continue

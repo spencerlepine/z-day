@@ -1,0 +1,15 @@
+{
+  "image": "/art/items/materials/propane.png",
+  "size": {
+    "w": 24,
+    "h": 24
+  },
+  "frames": {
+    "propane": {
+      "x": 0,
+      "y": 0,
+      "w": 24,
+      "h": 24
+    }
+  }
+}

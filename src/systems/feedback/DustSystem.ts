@@ -20,7 +20,7 @@ export class DustSystem extends EffectSystem {
 	constructor(worldContainer: Container, animationSystem: AnimationSystem) {
 		super(animationSystem, {
 			sheetName: 'dust',
-			sheetPath: '/sprites/effects/dust.json',
+			sheetPath: '/art/world/shared/vfx/dust.json',
 			animationName: 'dust_0',
 			duration: DUST_DURATION,
 			spread: DUST_SPREAD,

@@ -16,7 +16,7 @@ import { WATER } from './area-content/water.ts';
 //   nearWater  prefers foundations beside water (docks, harbors, pump houses)
 //   buildings  the buildings to stamp into the foundations (lib/areas/stamp.ts), biggest footprint first
 //              wins its spot; empty until the area is built out. Per entry:
-//                sheet   the object sheet (static/<sheet>.json, content/art-v1/tiles/objects)
+//                sheet   the object sheet (<sheet>.json, anywhere under content/art-v2/world)
 //                pick    object names in it (`*` patterns); one variant is rolled per area
 //                enter   room id its door leads to (an `entry: enter` variant; else the door is art only)
 //   zones      paved ground laid before anything else (lib/areas/zones.ts); buildings keep off it

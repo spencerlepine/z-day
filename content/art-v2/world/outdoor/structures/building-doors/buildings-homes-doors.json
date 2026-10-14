@@ -1,0 +1,875 @@
+{
+  "name": "buildings-homes-doors",
+  "description": "Door frames for the buildings-homes sheet: per south-facing variant its door cell closed, open and highlighted, for the door interactable.",
+  "image": "/art/world/outdoor/structures/building-doors/buildings-homes-doors.png",
+  "size": {
+    "w": 16,
+    "h": 16
+  },
+  "frames": {
+    "homes-box-cream-s-h1-intact-door-closed": {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+    },
+    "homes-box-cream-s-h1-intact-door-open": {
+      "x": 16,
+      "y": 0,
+      "w": 16,
+      "h": 16
+    },
+    "homes-box-cream-s-h1-intact-door-highlight": {
+      "x": 32,
+      "y": 0,
+      "w": 16,
+      "h": 16
+    },
+    "homes-box-cream-s-h2-intact-door-closed": {
+      "x": 48,
+      "y": 0,
+      "w": 16,
+      "h": 16
+    },
+    "homes-box-cream-s-h2-intact-door-open": {
+      "x": 64,
+      "y": 0,
+      "w": 16,
+      "h": 16
+    },
+    "homes-box-cream-s-h2-intact-door-highlight": {
+      "x": 80,
+      "y": 0,
+      "w": 16,
+      "h": 16
+    },
+    "homes-box-cream-s-h1-abandoned-1-door-closed": {
+      "x": 96,
+      "y": 0,
+      "w": 16,
+      "h": 16
+    },
+    "homes-box-cream-s-h1-abandoned-1-door-open": {
+      "x": 112,
+      "y": 0,
+      "w": 16,
+      "h": 16
+    },
+    "homes-box-cream-s-h1-abandoned-1-door-highlight": {
+      "x": 128,
+      "y": 0,
+      "w": 16,
+      "h": 16
+    },
+    "homes-box-cream-s-h2-abandoned-1-door-closed": {
+      "x": 144,
+      "y": 0,
+      "w": 16,
+      "h": 16
+    },
+    "homes-box-cream-s-h2-abandoned-1-door-open": {
+      "x": 160,
+      "y": 0,
+      "w": 16,
+      "h": 16
+    },
+    "homes-box-cream-s-h2-abandoned-1-door-highlight": {
+      "x": 176,
+      "y": 0,
+      "w": 16,
+      "h": 16
+    },
+    "homes-box-cream-s-h1-abandoned-2-door-closed": {
+      "x": 192,
+      "y": 0,
+      "w": 16,
+      "h": 16
+    },
+    "homes-box-cream-s-h1-abandoned-2-door-open": {
+      "x": 208,
+      "y": 0,
+      "w": 16,
+      "h": 16
+    },
+    "homes-box-cream-s-h1-abandoned-2-door-highlight": {
+      "x": 224,
+      "y": 0,
+      "w": 16,
+      "h": 16
+    },
+    "homes-box-cream-s-h2-abandoned-2-door-closed": {
+      "x": 240,
+      "y": 0,
+      "w": 16,
+      "h": 16
+    },
+    "homes-box-cream-s-h2-abandoned-2-door-open": {
+      "x": 256,
+      "y": 0,
+      "w": 16,
+      "h": 16
+    },
+    "homes-box-cream-s-h2-abandoned-2-door-highlight": {
+      "x": 272,
+      "y": 0,
+      "w": 16,
+      "h": 16
+    },
+    "homes-box-cream-s-h1-burnt-door-closed": {
+      "x": 288,
+      "y": 0,
+      "w": 16,
+      "h": 16
+    },
+    "homes-box-cream-s-h1-burnt-door-open": {
+      "x": 304,
+      "y": 0,
+      "w": 16,
+      "h": 16
+    },
+    "homes-box-cream-s-h1-burnt-door-highlight": {
+      "x": 320,
+      "y": 0,
+      "w": 16,
+      "h": 16
+    },
+    "homes-box-cream-s-h2-burnt-door-closed": {
+      "x": 336,
+      "y": 0,
+      "w": 16,
+      "h": 16
+    },
+    "homes-box-cream-s-h2-burnt-door-open": {
+      "x": 352,
+      "y": 0,
+      "w": 16,
+      "h": 16
+    },
+    "homes-box-cream-s-h2-burnt-door-highlight": {
+      "x": 368,
+      "y": 0,
+      "w": 16,
+      "h": 16
+    },
+    "homes-box-grey-s-h1-intact-door-closed": {
+      "x": 384,
+      "y": 0,
+      "w": 16,
+      "h": 16
+    },
+    "homes-box-grey-s-h1-intact-door-open": {
+      "x": 400,
+      "y": 0,
+      "w": 16,
+      "h": 16
+    },
+    "homes-box-grey-s-h1-intact-door-highlight": {
+      "x": 416,
+      "y": 0,
+      "w": 16,
+      "h": 16
+    },
+    "homes-box-grey-s-h2-intact-door-closed": {
+      "x": 432,
+      "y": 0,
+      "w": 16,
+      "h": 16
+    },
+    "homes-box-grey-s-h2-intact-door-open": {
+      "x": 448,
+      "y": 0,
+      "w": 16,
+      "h": 16
+    },
+    "homes-box-grey-s-h2-intact-door-highlight": {
+      "x": 464,
+      "y": 0,
+      "w": 16,
+      "h": 16
+    },
+    "homes-box-grey-s-h1-abandoned-1-door-closed": {
+      "x": 480,
+      "y": 0,
+      "w": 16,
+      "h": 16
+    },
+    "homes-box-grey-s-h1-abandoned-1-door-open": {
+      "x": 496,
+      "y": 0,
+      "w": 16,
+      "h": 16
+    },
+    "homes-box-grey-s-h1-abandoned-1-door-highlight": {
+      "x": 0,
+      "y": 16,
+      "w": 16,
+      "h": 16
+    },
+    "homes-box-grey-s-h2-abandoned-1-door-closed": {
+      "x": 16,
+      "y": 16,
+      "w": 16,
+      "h": 16
+    },
+    "homes-box-grey-s-h2-abandoned-1-door-open": {
+      "x": 32,
+      "y": 16,
+      "w": 16,
+      "h": 16
+    },
+    "homes-box-grey-s-h2-abandoned-1-door-highlight": {
+      "x": 48,
+      "y": 16,
+      "w": 16,
+      "h": 16
+    },
+    "homes-box-grey-s-h1-abandoned-2-door-closed": {
+      "x": 64,
+      "y": 16,
+      "w": 16,
+      "h": 16
+    },
+    "homes-box-grey-s-h1-abandoned-2-door-open": {
+      "x": 80,
+      "y": 16,
+      "w": 16,
+      "h": 16
+    },
+    "homes-box-grey-s-h1-abandoned-2-door-highlight": {
+      "x": 96,
+      "y": 16,
+      "w": 16,
+      "h": 16
+    },
+    "homes-box-grey-s-h2-abandoned-2-door-closed": {
+      "x": 112,
+      "y": 16,
+      "w": 16,
+      "h": 16
+    },
+    "homes-box-grey-s-h2-abandoned-2-door-open": {
+      "x": 128,
+      "y": 16,
+      "w": 16,
+      "h": 16
+    },
+    "homes-box-grey-s-h2-abandoned-2-door-highlight": {
+      "x": 144,
+      "y": 16,
+      "w": 16,
+      "h": 16
+    },
+    "homes-box-grey-s-h1-burnt-door-closed": {
+      "x": 160,
+      "y": 16,
+      "w": 16,
+      "h": 16
+    },
+    "homes-box-grey-s-h1-burnt-door-open": {
+      "x": 176,
+      "y": 16,
+      "w": 16,
+      "h": 16
+    },
+    "homes-box-grey-s-h1-burnt-door-highlight": {
+      "x": 192,
+      "y": 16,
+      "w": 16,
+      "h": 16
+    },
+    "homes-box-grey-s-h2-burnt-door-closed": {
+      "x": 208,
+      "y": 16,
+      "w": 16,
+      "h": 16
+    },
+    "homes-box-grey-s-h2-burnt-door-open": {
+      "x": 224,
+      "y": 16,
+      "w": 16,
+      "h": 16
+    },
+    "homes-box-grey-s-h2-burnt-door-highlight": {
+      "x": 240,
+      "y": 16,
+      "w": 16,
+      "h": 16
+    },
+    "homes-box-green-s-h1-intact-door-closed": {
+      "x": 256,
+      "y": 16,
+      "w": 16,
+      "h": 16
+    },
+    "homes-box-green-s-h1-intact-door-open": {
+      "x": 272,
+      "y": 16,
+      "w": 16,
+      "h": 16
+    },
+    "homes-box-green-s-h1-intact-door-highlight": {
+      "x": 288,
+      "y": 16,
+      "w": 16,
+      "h": 16
+    },
+    "homes-box-green-s-h2-intact-door-closed": {
+      "x": 304,
+      "y": 16,
+      "w": 16,
+      "h": 16
+    },
+    "homes-box-green-s-h2-intact-door-open": {
+      "x": 320,
+      "y": 16,
+      "w": 16,
+      "h": 16
+    },
+    "homes-box-green-s-h2-intact-door-highlight": {
+      "x": 336,
+      "y": 16,
+      "w": 16,
+      "h": 16
+    },
+    "homes-box-green-s-h1-abandoned-1-door-closed": {
+      "x": 352,
+      "y": 16,
+      "w": 16,
+      "h": 16
+    },
+    "homes-box-green-s-h1-abandoned-1-door-open": {
+      "x": 368,
+      "y": 16,
+      "w": 16,
+      "h": 16
+    },
+    "homes-box-green-s-h1-abandoned-1-door-highlight": {
+      "x": 384,
+      "y": 16,
+      "w": 16,
+      "h": 16
+    },
+    "homes-box-green-s-h2-abandoned-1-door-closed": {
+      "x": 400,
+      "y": 16,
+      "w": 16,
+      "h": 16
+    },
+    "homes-box-green-s-h2-abandoned-1-door-open": {
+      "x": 416,
+      "y": 16,
+      "w": 16,
+      "h": 16
+    },
+    "homes-box-green-s-h2-abandoned-1-door-highlight": {
+      "x": 432,
+      "y": 16,
+      "w": 16,
+      "h": 16
+    },
+    "homes-box-green-s-h1-abandoned-2-door-closed": {
+      "x": 448,
+      "y": 16,
+      "w": 16,
+      "h": 16
+    },
+    "homes-box-green-s-h1-abandoned-2-door-open": {
+      "x": 464,
+      "y": 16,
+      "w": 16,
+      "h": 16
+    },
+    "homes-box-green-s-h1-abandoned-2-door-highlight": {
+      "x": 480,
+      "y": 16,
+      "w": 16,
+      "h": 16
+    },
+    "homes-box-green-s-h2-abandoned-2-door-closed": {
+      "x": 496,
+      "y": 16,
+      "w": 16,
+      "h": 16
+    },
+    "homes-box-green-s-h2-abandoned-2-door-open": {
+      "x": 0,
+      "y": 32,
+      "w": 16,
+      "h": 16
+    },
+    "homes-box-green-s-h2-abandoned-2-door-highlight": {
+      "x": 16,
+      "y": 32,
+      "w": 16,
+      "h": 16
+    },
+    "homes-box-green-s-h1-burnt-door-closed": {
+      "x": 32,
+      "y": 32,
+      "w": 16,
+      "h": 16
+    },
+    "homes-box-green-s-h1-burnt-door-open": {
+      "x": 48,
+      "y": 32,
+      "w": 16,
+      "h": 16
+    },
+    "homes-box-green-s-h1-burnt-door-highlight": {
+      "x": 64,
+      "y": 32,
+      "w": 16,
+      "h": 16
+    },
+    "homes-box-green-s-h2-burnt-door-closed": {
+      "x": 80,
+      "y": 32,
+      "w": 16,
+      "h": 16
+    },
+    "homes-box-green-s-h2-burnt-door-open": {
+      "x": 96,
+      "y": 32,
+      "w": 16,
+      "h": 16
+    },
+    "homes-box-green-s-h2-burnt-door-highlight": {
+      "x": 112,
+      "y": 32,
+      "w": 16,
+      "h": 16
+    },
+    "homes-l-cream-s-h1-intact-door-closed": {
+      "x": 128,
+      "y": 32,
+      "w": 16,
+      "h": 16
+    },
+    "homes-l-cream-s-h1-intact-door-open": {
+      "x": 144,
+      "y": 32,
+      "w": 16,
+      "h": 16
+    },
+    "homes-l-cream-s-h1-intact-door-highlight": {
+      "x": 160,
+      "y": 32,
+      "w": 16,
+      "h": 16
+    },
+    "homes-l-cream-s-h2-intact-door-closed": {
+      "x": 176,
+      "y": 32,
+      "w": 16,
+      "h": 16
+    },
+    "homes-l-cream-s-h2-intact-door-open": {
+      "x": 192,
+      "y": 32,
+      "w": 16,
+      "h": 16
+    },
+    "homes-l-cream-s-h2-intact-door-highlight": {
+      "x": 208,
+      "y": 32,
+      "w": 16,
+      "h": 16
+    },
+    "homes-l-cream-s-h1-abandoned-1-door-closed": {
+      "x": 224,
+      "y": 32,
+      "w": 16,
+      "h": 16
+    },
+    "homes-l-cream-s-h1-abandoned-1-door-open": {
+      "x": 240,
+      "y": 32,
+      "w": 16,
+      "h": 16
+    },
+    "homes-l-cream-s-h1-abandoned-1-door-highlight": {
+      "x": 256,
+      "y": 32,
+      "w": 16,
+      "h": 16
+    },
+    "homes-l-cream-s-h2-abandoned-1-door-closed": {
+      "x": 272,
+      "y": 32,
+      "w": 16,
+      "h": 16
+    },
+    "homes-l-cream-s-h2-abandoned-1-door-open": {
+      "x": 288,
+      "y": 32,
+      "w": 16,
+      "h": 16
+    },
+    "homes-l-cream-s-h2-abandoned-1-door-highlight": {
+      "x": 304,
+      "y": 32,
+      "w": 16,
+      "h": 16
+    },
+    "homes-l-cream-s-h1-abandoned-2-door-closed": {
+      "x": 320,
+      "y": 32,
+      "w": 16,
+      "h": 16
+    },
+    "homes-l-cream-s-h1-abandoned-2-door-open": {
+      "x": 336,
+      "y": 32,
+      "w": 16,
+      "h": 16
+    },
+    "homes-l-cream-s-h1-abandoned-2-door-highlight": {
+      "x": 352,
+      "y": 32,
+      "w": 16,
+      "h": 16
+    },
+    "homes-l-cream-s-h2-abandoned-2-door-closed": {
+      "x": 368,
+      "y": 32,
+      "w": 16,
+      "h": 16
+    },
+    "homes-l-cream-s-h2-abandoned-2-door-open": {
+      "x": 384,
+      "y": 32,
+      "w": 16,
+      "h": 16
+    },
+    "homes-l-cream-s-h2-abandoned-2-door-highlight": {
+      "x": 400,
+      "y": 32,
+      "w": 16,
+      "h": 16
+    },
+    "homes-l-cream-s-h1-burnt-door-closed": {
+      "x": 416,
+      "y": 32,
+      "w": 16,
+      "h": 16
+    },
+    "homes-l-cream-s-h1-burnt-door-open": {
+      "x": 432,
+      "y": 32,
+      "w": 16,
+      "h": 16
+    },
+    "homes-l-cream-s-h1-burnt-door-highlight": {
+      "x": 448,
+      "y": 32,
+      "w": 16,
+      "h": 16
+    },
+    "homes-l-cream-s-h2-burnt-door-closed": {
+      "x": 464,
+      "y": 32,
+      "w": 16,
+      "h": 16
+    },
+    "homes-l-cream-s-h2-burnt-door-open": {
+      "x": 480,
+      "y": 32,
+      "w": 16,
+      "h": 16
+    },
+    "homes-l-cream-s-h2-burnt-door-highlight": {
+      "x": 496,
+      "y": 32,
+      "w": 16,
+      "h": 16
+    },
+    "homes-l-grey-s-h1-intact-door-closed": {
+      "x": 0,
+      "y": 48,
+      "w": 16,
+      "h": 16
+    },
+    "homes-l-grey-s-h1-intact-door-open": {
+      "x": 16,
+      "y": 48,
+      "w": 16,
+      "h": 16
+    },
+    "homes-l-grey-s-h1-intact-door-highlight": {
+      "x": 32,
+      "y": 48,
+      "w": 16,
+      "h": 16
+    },
+    "homes-l-grey-s-h2-intact-door-closed": {
+      "x": 48,
+      "y": 48,
+      "w": 16,
+      "h": 16
+    },
+    "homes-l-grey-s-h2-intact-door-open": {
+      "x": 64,
+      "y": 48,
+      "w": 16,
+      "h": 16
+    },
+    "homes-l-grey-s-h2-intact-door-highlight": {
+      "x": 80,
+      "y": 48,
+      "w": 16,
+      "h": 16
+    },
+    "homes-l-grey-s-h1-abandoned-1-door-closed": {
+      "x": 96,
+      "y": 48,
+      "w": 16,
+      "h": 16
+    },
+    "homes-l-grey-s-h1-abandoned-1-door-open": {
+      "x": 112,
+      "y": 48,
+      "w": 16,
+      "h": 16
+    },
+    "homes-l-grey-s-h1-abandoned-1-door-highlight": {
+      "x": 128,
+      "y": 48,
+      "w": 16,
+      "h": 16
+    },
+    "homes-l-grey-s-h2-abandoned-1-door-closed": {
+      "x": 144,
+      "y": 48,
+      "w": 16,
+      "h": 16
+    },
+    "homes-l-grey-s-h2-abandoned-1-door-open": {
+      "x": 160,
+      "y": 48,
+      "w": 16,
+      "h": 16
+    },
+    "homes-l-grey-s-h2-abandoned-1-door-highlight": {
+      "x": 176,
+      "y": 48,
+      "w": 16,
+      "h": 16
+    },
+    "homes-l-grey-s-h1-abandoned-2-door-closed": {
+      "x": 192,
+      "y": 48,
+      "w": 16,
+      "h": 16
+    },
+    "homes-l-grey-s-h1-abandoned-2-door-open": {
+      "x": 208,
+      "y": 48,
+      "w": 16,
+      "h": 16
+    },
+    "homes-l-grey-s-h1-abandoned-2-door-highlight": {
+      "x": 224,
+      "y": 48,
+      "w": 16,
+      "h": 16
+    },
+    "homes-l-grey-s-h2-abandoned-2-door-closed": {
+      "x": 240,
+      "y": 48,
+      "w": 16,
+      "h": 16
+    },
+    "homes-l-grey-s-h2-abandoned-2-door-open": {
+      "x": 256,
+      "y": 48,
+      "w": 16,
+      "h": 16
+    },
+    "homes-l-grey-s-h2-abandoned-2-door-highlight": {
+      "x": 272,
+      "y": 48,
+      "w": 16,
+      "h": 16
+    },
+    "homes-l-grey-s-h1-burnt-door-closed": {
+      "x": 288,
+      "y": 48,
+      "w": 16,
+      "h": 16
+    },
+    "homes-l-grey-s-h1-burnt-door-open": {
+      "x": 304,
+      "y": 48,
+      "w": 16,
+      "h": 16
+    },
+    "homes-l-grey-s-h1-burnt-door-highlight": {
+      "x": 320,
+      "y": 48,
+      "w": 16,
+      "h": 16
+    },
+    "homes-l-grey-s-h2-burnt-door-closed": {
+      "x": 336,
+      "y": 48,
+      "w": 16,
+      "h": 16
+    },
+    "homes-l-grey-s-h2-burnt-door-open": {
+      "x": 352,
+      "y": 48,
+      "w": 16,
+      "h": 16
+    },
+    "homes-l-grey-s-h2-burnt-door-highlight": {
+      "x": 368,
+      "y": 48,
+      "w": 16,
+      "h": 16
+    },
+    "homes-l-green-s-h1-intact-door-closed": {
+      "x": 384,
+      "y": 48,
+      "w": 16,
+      "h": 16
+    },
+    "homes-l-green-s-h1-intact-door-open": {
+      "x": 400,
+      "y": 48,
+      "w": 16,
+      "h": 16
+    },
+    "homes-l-green-s-h1-intact-door-highlight": {
+      "x": 416,
+      "y": 48,
+      "w": 16,
+      "h": 16
+    },
+    "homes-l-green-s-h2-intact-door-closed": {
+      "x": 432,
+      "y": 48,
+      "w": 16,
+      "h": 16
+    },
+    "homes-l-green-s-h2-intact-door-open": {
+      "x": 448,
+      "y": 48,
+      "w": 16,
+      "h": 16
+    },
+    "homes-l-green-s-h2-intact-door-highlight": {
+      "x": 464,
+      "y": 48,
+      "w": 16,
+      "h": 16
+    },
+    "homes-l-green-s-h1-abandoned-1-door-closed": {
+      "x": 480,
+      "y": 48,
+      "w": 16,
+      "h": 16
+    },
+    "homes-l-green-s-h1-abandoned-1-door-open": {
+      "x": 496,
+      "y": 48,
+      "w": 16,
+      "h": 16
+    },
+    "homes-l-green-s-h1-abandoned-1-door-highlight": {
+      "x": 0,
+      "y": 64,
+      "w": 16,
+      "h": 16
+    },
+    "homes-l-green-s-h2-abandoned-1-door-closed": {
+      "x": 16,
+      "y": 64,
+      "w": 16,
+      "h": 16
+    },
+    "homes-l-green-s-h2-abandoned-1-door-open": {
+      "x": 32,
+      "y": 64,
+      "w": 16,
+      "h": 16
+    },
+    "homes-l-green-s-h2-abandoned-1-door-highlight": {
+      "x": 48,
+      "y": 64,
+      "w": 16,
+      "h": 16
+    },
+    "homes-l-green-s-h1-abandoned-2-door-closed": {
+      "x": 64,
+      "y": 64,
+      "w": 16,
+      "h": 16
+    },
+    "homes-l-green-s-h1-abandoned-2-door-open": {
+      "x": 80,
+      "y": 64,
+      "w": 16,
+      "h": 16
+    },
+    "homes-l-green-s-h1-abandoned-2-door-highlight": {
+      "x": 96,
+      "y": 64,
+      "w": 16,
+      "h": 16
+    },
+    "homes-l-green-s-h2-abandoned-2-door-closed": {
+      "x": 112,
+      "y": 64,
+      "w": 16,
+      "h": 16
+    },
+    "homes-l-green-s-h2-abandoned-2-door-open": {
+      "x": 128,
+      "y": 64,
+      "w": 16,
+      "h": 16
+    },
+    "homes-l-green-s-h2-abandoned-2-door-highlight": {
+      "x": 144,
+      "y": 64,
+      "w": 16,
+      "h": 16
+    },
+    "homes-l-green-s-h1-burnt-door-closed": {
+      "x": 160,
+      "y": 64,
+      "w": 16,
+      "h": 16
+    },
+    "homes-l-green-s-h1-burnt-door-open": {
+      "x": 176,
+      "y": 64,
+      "w": 16,
+      "h": 16
+    },
+    "homes-l-green-s-h1-burnt-door-highlight": {
+      "x": 192,
+      "y": 64,
+      "w": 16,
+      "h": 16
+    },
+    "homes-l-green-s-h2-burnt-door-closed": {
+      "x": 208,
+      "y": 64,
+      "w": 16,
+      "h": 16
+    },
+    "homes-l-green-s-h2-burnt-door-open": {
+      "x": 224,
+      "y": 64,
+      "w": 16,
+      "h": 16
+    },
+    "homes-l-green-s-h2-burnt-door-highlight": {
+      "x": 240,
+      "y": 64,
+      "w": 16,
+      "h": 16
+    }
+  }
+}

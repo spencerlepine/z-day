@@ -1,0 +1,15 @@
+{
+  "image": "/art/items/armor/body-armor.png",
+  "size": {
+    "w": 24,
+    "h": 24
+  },
+  "frames": {
+    "body-armor": {
+      "x": 0,
+      "y": 0,
+      "w": 24,
+      "h": 24
+    }
+  }
+}

@@ -57,7 +57,7 @@ export interface CrowTypeDef {
 
 export const CROW_TYPES: Record<CrowType, CrowTypeDef> = {
 	[CrowType.CARRION]: {
-		sprite: '/sprites/characters/crow/',
+		sprite: '/art/world/characters/passive/animals/crow/',
 		sounds: {
 			cawSound: '/sfx/voice/crow/caw.ogg',
 			cawIntervalRange: [7, 20],

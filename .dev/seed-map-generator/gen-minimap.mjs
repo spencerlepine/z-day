@@ -37,7 +37,7 @@ import { createHash } from 'crypto';
 import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'fs';
 import { join, resolve } from 'path';
 import { PNG } from 'pngjs';
-import { servedFile } from '../../content/servedPaths.ts';
+import { GROUND_TILESETS, servedFile } from '../../content/servedPaths.ts';
 import { biomeTerrain, planWorld } from './generate-maps.mjs';
 import { paintLinkPaths } from './lib/world-links.mjs';
 
@@ -64,7 +64,6 @@ const BLOCKED_TILE_OBJECT = { sheet: 'building-and-door', object: 'building' };
 
 const GAME_ROOT = resolve(import.meta.dirname, '..', '..');
 const MAPS_DIR = join(GAME_ROOT, 'src/assets/maps');
-const GROUND_DIR = join(GAME_ROOT, 'content/art-v1/tiles/ground');
 const OBJECTS_DIR = join(GAME_ROOT, 'content/art-v1/tiles/objects');
 const OUT_JSON = join(MAPS_DIR, 'world-minimap.json');
 const OUT_PNG = join(MAPS_DIR, 'world-minimap.debug.png');
@@ -84,7 +83,7 @@ const blockedGids = new Set();
 const minimapColorOverrides = new Map();
 
 function loadTilesetRegistry() {
-  const registryPath = join(GROUND_DIR, 'tilesets.json');
+  const registryPath = join(GAME_ROOT, GROUND_TILESETS);
   const registry = JSON.parse(readFileSync(registryPath, 'utf-8'));
   const tilesets = [...registry.tilesets];
 
@@ -123,7 +122,7 @@ function loadTilesetRegistry() {
 }
 
 function loadTilesetImage(imagePath) {
-  // imagePath is like "/sprites/tiles/ground/16x16-grass.png"
+  // imagePath is like "/art/world/outdoor/biome/terrain/grass.png"
   // Resolve the served URL to its file (content/art-v1 for /sprites/)
   const diskPath = join(GAME_ROOT, servedFile(imagePath));
   const buffer = readFileSync(diskPath);

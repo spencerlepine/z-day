@@ -44,7 +44,7 @@ export const EXPLOSION_DEATH_DAMAGE_FRACTION = 0.7;
 /** One death sheet: where its atlas is, and what its frames are called. */
 export interface DeathAnimationDef {
 	/**
-	 * Root-relative path to the sheet's atlas JSON (`/sprites/...`). Doubles as the
+	 * Root-relative path to the sheet's atlas JSON (`/art/...`). Doubles as the
 	 * `AnimationSystem` set name, so two types pointing at one sheet share a single load.
 	 */
 	atlas: string;
@@ -77,7 +77,7 @@ export interface DeathAnimationSet {
 export const PLACEHOLDER_DEATH_ANIMATIONS: DeathAnimationSet = {
 	[DeathAnimationKind.DEFAULT]: {
 		atlas:
-			'/sprites/characters/enemy/placeholder-zombie/16x16-death-sheet.json',
+			'/art/world/characters/hostile/enemies/placeholder-zombie/16x16-death-sheet.json',
 		animation: 'death',
 		groundRowPx: 18,
 	},

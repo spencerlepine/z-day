@@ -39,11 +39,10 @@ import {
 } from './generate-maps.mjs';
 import { sunkenKeyedCells, waterKey } from './lib/sunken-water.mjs';
 import { GAME_ROOT } from './lib/config.mjs';
-import { SPRITES_DIR } from '../../content/servedPaths.ts';
+import { GROUND_TILESETS, SPRITES_DIR } from '../../content/servedPaths.ts';
 
 const ASSETS_DIR = join(import.meta.dirname, '..', '..', 'src', 'assets');
 const MAPS_DIR = join(ASSETS_DIR, 'maps');
-const GROUND_DIR = join(GAME_ROOT, SPRITES_DIR, 'tiles', 'ground');
 const OBJECTS_DIR = join(GAME_ROOT, SPRITES_DIR, 'tiles', 'objects');
 
 const MATERIAL_FIRSTGID = {
@@ -411,7 +410,7 @@ const INTERACTABLE_FRAMES = {
 function loadColliderRules() {
   const rules = new Map();
 
-  for (const ts of JSON.parse(readFileSync(join(GROUND_DIR, 'tilesets.json'), 'utf-8')).tilesets) {
+  for (const ts of JSON.parse(readFileSync(join(GAME_ROOT, GROUND_TILESETS), 'utf-8')).tilesets) {
     for (const [gid, rule] of Object.entries(ts.colliders ?? {})) {
       rules.set(Number(gid), rule === true ? true : [rule].flat());
     }

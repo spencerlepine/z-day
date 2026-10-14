@@ -409,7 +409,7 @@ async function bootGame() {
 	// down, well after this await.
 	await Promise.all([
 		loadGameFont(),
-		tilesetSystem.loadRegistry('/sprites/tiles/ground/tilesets.json'),
+		tilesetSystem.loadRegistry('/art/world/tilesets.json'),
 		spriteAtlas.load().then(() => spriteAtlas.preloadAll()),
 	]);
 

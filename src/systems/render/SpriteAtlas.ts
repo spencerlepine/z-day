@@ -11,6 +11,7 @@
  * reference art by frame name rather than by file path.
  */
 import { Assets, Rectangle, Texture } from 'pixi.js';
+import { sheetImageUrl } from '../../../content/servedPaths';
 import { resolveAssetPath } from '../../utils/assetPath';
 
 /** A collider box in tile-local pixels, as authored on a frame's `solid`. */
@@ -58,7 +59,7 @@ interface AtlasData {
 // sibling `.json` (same basename) describing its frames; dropping a new one
 // into these folders registers it automatically — no manifest to maintain.
 //
-// `world/objects/` also holds the tile OBJECT SHEETS that TilesetSystem reads, which describe
+// The world folders also hold the tile OBJECT SHEETS that TilesetSystem reads, which describe
 // a grid of gids rather than named frames. The glob is therefore filtered by shape, not by
 // folder: a sheet is an atlas if it declares `frames`.
 //
@@ -70,18 +71,38 @@ interface AtlasData {
 // alongside the tile-grid `x`/`y` that TilesetSystem reads.
 const SHEET_MODULES = import.meta.glob<{ default: SheetDef }>(
 	[
-		// Two entries, not a `**`: `items/` is grouped into one subfolder per `ItemCategory` so a
-		// developer can find a sprite by the kind of thing it is, while the shared chrome that isn't
-		// any one item (the placeholder, the rarity outlines) stays at the top. The nesting is purely
-		// navigational — sheets are keyed by basename, so which folder a JSON sits in has no effect
-		// on the frame names. Spelled as one-deep rather than `items/**/*.json` because a `/**/` in a
-		// source file reads as the start of a block comment to the asset-usage test's tokenizer,
-		// which would hide this whole list from it and let every item sprite look unreferenced.
-		'/content/art-v1/items/*.json',
-		'/content/art-v1/items/*/*.json',
-		'/content/art-v1/tiles/objects/static/*.json',
-		'/content/art-v1/tiles/objects/interactable/*.json',
-		'/content/art-v1/hud/*.json',
+		// One entry per folder depth, not a `**`: a `/**/` in a source file reads as the start of a
+		// block comment to the asset-usage test's tokenizer, which would hide this whole list from it
+		// and let every sprite look unreferenced. Sheets are keyed by basename, so which folder a JSON
+		// sits in has no effect on the frame names.
+		// Item icons by category, and in-flight projectile sprites. Each folder's sprite-placeholder is
+		// for registries that don't exist yet, so it stays out.
+		'/content/art-v2/items/*/*.json',
+		'!/content/art-v2/items/*/sprite-placeholder.json',
+		'/content/art-v2/world/shared/projectiles/*.json',
+		'!/content/art-v2/world/shared/projectiles/sprite-placeholder.json',
+		// The one placeholder the atlas does carry: its `PLACEHOLDER-SLUG` frame is the Journal's stand-in
+		// profile pic (InventoryOverlay). Every v2 placeholder is the same art.
+		'/content/art-v2/ui/icons/skills/sprite-placeholder.json',
+		// Interactable atlases (doors, holes, containers, links, signs, generators, the chain-link gate)
+		// and the building template's door and sign (building-and-door, also an object sheet). The
+		// object sheets beside them have no `frames` and are filtered out below.
+		'/content/art-v2/world/indoor/hole-interiors/*.json',
+		'/content/art-v2/world/indoor/interior-doors/*.json',
+		'/content/art-v2/world/outdoor/structures/building-doors/*.json',
+		'/content/art-v2/world/outdoor/structures/buildings/building-and-door.json',
+		'/content/art-v2/world/outdoor/structures/props/*.json',
+		'/content/art-v2/world/outdoor/structures/walls-fence/*.json',
+		'/content/art-v2/world/shared/containers/*.json',
+		'/content/art-v2/world/shared/holes/*.json',
+		'!/content/art-v2/world/*/*/sprite-placeholder.json',
+		'!/content/art-v2/world/*/*/*/sprite-placeholder.json',
+		// HUD icon atlases and the status-effect icons.
+		'/content/art-v2/ui/hud/*/*.json',
+		'/content/art-v2/ui/screens/loading/*.json',
+		'/content/art-v2/ui/icons/status-effects/buffs/*.json',
+		'/content/art-v2/ui/icons/status-effects/debuffs/*.json',
+		'!/content/art-v2/ui/icons/status-effects/*/sprite-placeholder.json',
 	],
 	{ eager: true },
 );
@@ -107,7 +128,10 @@ class SpriteAtlasManager {
 	async load(): Promise<void> {
 		const sheetDefs = Object.entries(SHEET_MODULES)
 			.filter(([, mod]) => isSpriteSheet(mod.default))
-			.map(([path, mod]): [string, SheetDef] => [path, mod.default]);
+			.map(([path, mod]): [string, SheetDef] => [
+				path,
+				{ ...mod.default, image: sheetImageUrl(path, mod.default.image) },
+			]);
 
 		this.data = { sheets: Object.fromEntries(sheetDefs) };
 

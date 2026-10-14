@@ -2,6 +2,7 @@
 // flood of a player-sized box over them that returns the route it found. What `sealRiver` proves a
 // river's banks apart with.
 
+import { GROUND_TILESETS } from '../../../content/servedPaths.ts';
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import { GAME_ROOT, CONFIG } from './config.mjs';
@@ -12,7 +13,7 @@ import { CELL_PX, OBJECT_TILE_COLLIDERS } from './biome-objects.mjs';
  * pixels — the same rule TilesetSystem reads: `true` is the whole cell, a box (or list) is part of it.
  */
 const GROUND_TILE_COLLIDERS = new Map();
-for (const ts of JSON.parse(readFileSync(join(GAME_ROOT, 'content', 'art-v1', 'tiles', 'ground', 'tilesets.json'), 'utf-8')).tilesets) {
+for (const ts of JSON.parse(readFileSync(join(GAME_ROOT, GROUND_TILESETS), 'utf-8')).tilesets) {
   for (const [gid, rule] of Object.entries(ts.colliders ?? {})) {
     GROUND_TILE_COLLIDERS.set(Number(gid), rule === true ? [{ x: 0, y: 0, width: CELL_PX, height: CELL_PX }] : [rule].flat());
   }

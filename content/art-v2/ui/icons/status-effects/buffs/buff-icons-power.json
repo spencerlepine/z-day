@@ -1,0 +1,39 @@
+{
+  "image": "/art/ui/icons/status-effects/buffs/buff-icons-power.png",
+  "size": {
+    "w": 80,
+    "h": 16
+  },
+  "frames": {
+    "buff-health": {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+    },
+    "buff-regen": {
+      "x": 16,
+      "y": 0,
+      "w": 16,
+      "h": 16
+    },
+    "buff-resistance": {
+      "x": 32,
+      "y": 0,
+      "w": 16,
+      "h": 16
+    },
+    "buff-stamina-boost": {
+      "x": 48,
+      "y": 0,
+      "w": 16,
+      "h": 16
+    },
+    "buff-strength": {
+      "x": 64,
+      "y": 0,
+      "w": 16,
+      "h": 16
+    }
+  }
+}

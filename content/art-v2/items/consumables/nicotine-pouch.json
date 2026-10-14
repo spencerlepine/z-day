@@ -1,0 +1,15 @@
+{
+  "image": "/art/items/consumables/nicotine-pouch.png",
+  "size": {
+    "w": 24,
+    "h": 24
+  },
+  "frames": {
+    "nicotine-pouch": {
+      "x": 0,
+      "y": 0,
+      "w": 24,
+      "h": 24
+    }
+  }
+}

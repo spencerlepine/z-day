@@ -9,7 +9,7 @@ generation tool so the area generates, seeded, inside its claimed ground. Do not
 
 - The area name (one entry in `.dev/TODO-AREAS.md` — read its checklist section for the full content
   list: buildings, props, walls, indoor rooms, bosses/loot notes).
-- The art, already shipped: buildings `content/art-v1/tiles/objects/static/buildings-*.json`,
+- The art, already shipped: buildings `content/art-v2/world/outdoor/structures/buildings/buildings-*.json`,
   props `*-props.json`, outdoor walls `16x16-outdoor-walls-*`, interactables (doors, hatches) in
   `objects/interactable/`, indoor materials `indoor-rooms-*` / `indoor-ledges-*`. Every sheet JSON
   carries absolute gids, per-object footprints (`size` in tiles) and colliders — read sizes from

@@ -12,14 +12,14 @@
     - { material: packed-dirt, patches: { scale: 26, coverage: 0.15 } }
     - { material: grass, patches: { scale: 30, coverage: 0.15 } }
   sheets:
-    - /sprites/tiles/ground/16x16-dirt.png
-    - /sprites/tiles/ground/16x16-gravel.png
-    - /sprites/tiles/ground/16x16-packed-dirt.png
-    - /sprites/tiles/ground/16x16-grass.png
-    - /sprites/tiles/objects/static/prunus-trees.json
-    - /sprites/tiles/objects/static/shrubs.json
-    - /sprites/tiles/objects/static/boulders.json
-    - /sprites/tiles/objects/static/ground-cover.json
+    - /art/world/outdoor/biome/terrain/dirt.png
+    - /art/world/outdoor/biome/terrain/gravel.png
+    - /art/world/outdoor/biome/terrain/packed-dirt.png
+    - /art/world/outdoor/biome/terrain/grass.png
+    - /art/world/outdoor/biome/props/prunus-trees.json
+    - /art/world/outdoor/biome/props/shrubs.json
+    - /art/world/outdoor/biome/props/boulders.json
+    - /art/world/outdoor/biome/decor/ground-cover.json
   forest: { cover: 0.06, growth: living, species: [prunus] }
   props:
     - { block: 4, chance: 0.08, objects: { bush-dead-*: 2, bramble-*: 1, rock-medium-*: 1 } }

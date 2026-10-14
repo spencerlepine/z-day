@@ -1,6 +1,7 @@
 // Tile vocabulary: layer names, the V2 sheet schema, materials and GID allocation, the nine-slice
 // wall/building/indoor gid tables, and the perimeter/hand marks.
 
+import { GROUND_TILESETS } from '../../../content/servedPaths.ts';
 import { readFileSync } from 'fs';
 import { join } from 'path';
 
@@ -211,7 +212,7 @@ const MATERIAL_FIRSTGID = {
  * index) }. A path sheet keeps the ground sheets' first 19 tiles slot for slot, so everything that
  * works in `Tile` works on it; the rest is reached by name (`pathPieceGid`).
  */
-const REGISTRY = join(import.meta.dirname, '..', '..', '..', 'content', 'art-v1', 'tiles', 'ground', 'tilesets.json');
+const REGISTRY = join(import.meta.dirname, '..', '..', '..', GROUND_TILESETS);
 export const PATH_SHEETS = Object.fromEntries(JSON.parse(readFileSync(REGISTRY, 'utf-8')).tilesets
   .filter((entry) => entry.pieces)
   .map((entry) => {

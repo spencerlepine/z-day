@@ -2,9 +2,9 @@ name: oak-trees
 firstgid: 4701
 max_tiles: 300
 columns: 16
-png: content/art-v1/tiles/objects/static/16x16-oak-trees.png
-json: content/art-v1/tiles/objects/static/oak-trees.json
-game_image: /sprites/tiles/objects/static/16x16-oak-trees.png
+png: content/art-v2/world/outdoor/biome/props/oak-trees.png
+json: content/art-v2/world/outdoor/biome/props/oak-trees.json
+game_image: /art/world/outdoor/biome/props/oak-trees.png
 # Trees: bullets punch through (TilesetSystem `bulletCanPenetrate`).
 bullet_can_penetrate: true
 minimap_color: "#33402c"

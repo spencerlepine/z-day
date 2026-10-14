@@ -1,0 +1,15 @@
+{
+  "image": "/art/items/consumables/syringe.png",
+  "size": {
+    "w": 24,
+    "h": 24
+  },
+  "frames": {
+    "syringe": {
+      "x": 0,
+      "y": 0,
+      "w": 24,
+      "h": 24
+    }
+  }
+}

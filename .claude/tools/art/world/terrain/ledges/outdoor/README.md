@@ -2,21 +2,21 @@
 
 Draws the `ledges` object sheet — plateau edges and stairs, the overworld's height illusion: raised
 ground one to three levels high, vertical cliffs, and holes with dirt floors — into
-`content/art-v1/tiles/objects/static/16x16-ledges.png` + `ledges.json`, and the edge pieces'
+`content/art-v2/world/shared/cliffs-ledges/ledges.png` + `ledges.json`, and the edge pieces'
 keys into `ledges.keys.json` beside this README (the map generator reads it; the game bundles every
 object-sheet JSON, so the keys stay out of the sheet).
 
 ```bash
 cd .claude/tools/art/world/terrain/ledges/outdoor
 python3 generate-ledge-tiles.py           # to output/ only, for looking at
-python3 generate-ledge-tiles.py --ship    # into content/art-v1 (then regenerate the maps)
+python3 generate-ledge-tiles.py --ship    # into content/art-v2/world/shared/cliffs-ledges (then regenerate the maps)
 python3 generate-ledge-tiles.py --check   # also render every map, so a key drawn two ways anywhere fails the build
 LEDGE_SHAPES=150 LEDGE_LEVEL_MAPS=150 LEDGE_CLIFF_MAPS=150 python3 generate-ledge-tiles.py   # quick iteration (defaults 1500 / 1200 / 1200)
 ```
 
 ## Quick look (`--preview-only`)
 
-Iterate with this, not a full build: it renders only what one or two small previews need and writes them to `output/preview-only/` (git-ignored). It never writes `content/art-v1`, sheets, JSON, keys, locks or registries. Run the full command once the preview looks right.
+Iterate with this, not a full build: it renders only what one or two small previews need and writes them to `output/preview-only/` (git-ignored). It never writes `content/art-v2`, sheets, JSON, keys, locks or registries. Run the full command once the preview looks right.
 
 ```bash
 python3 generate-ledge-tiles.py --preview-only        # ~20 s cold, ~2 s cached

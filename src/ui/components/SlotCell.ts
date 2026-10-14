@@ -61,7 +61,7 @@ const SILHOUETTE_ART_PX = 16;
 export const OFFHAND_SLOT_INDEX = WEAPON_SLOT_COUNT;
 /** The off-hand cell's empty-slot silhouette. */
 export const OFFHAND_SILHOUETTE_SRC =
-	'/sprites/ui/24x24-silhouette-offhand.png';
+	'/art/ui/icons/equip-slots/offhand.png';
 
 /**
  * The inventory menu's borrowed state for the HUD slot bar — see `InventoryOverlay`'s "One cursor

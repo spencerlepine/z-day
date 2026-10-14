@@ -4,7 +4,7 @@ overgrown variants. See README.md.
 
     python3 generate-outdoor-walls.py                 # every material, to output/ only
     python3 generate-outdoor-walls.py brick hedge     # just these (mockups too)
-    python3 generate-outdoor-walls.py --ship          # also into content/art-v1
+    python3 generate-outdoor-walls.py --ship          # also into content/art-v2/world/outdoor/structures/walls-fence
     python3 generate-outdoor-walls.py --preview-only brick   # quick look: one small grass patch of that
                                                       # material (default: the first), 3x, in output/preview-only/
 """
@@ -26,8 +26,10 @@ from template import CAP, FILL, HERE, OUTLINE, T, Cell, load_classes, load_piece
 # The repo root from git, not a fixed number of `..`, so the tool can live at any depth.
 ROOT = Path(subprocess.run(['git', 'rev-parse', '--show-toplevel'], cwd=HERE,
                            capture_output=True, text=True, check=True).stdout.strip())
-STATIC = ROOT / 'content' / 'art-v1' / 'tiles' / 'objects' / 'static'
-GROUND = ROOT / 'content' / 'art-v1' / 'tiles' / 'ground'
+# The game's outdoor wall sheets (shipped with --ship), in their art-v2 folder.
+WALLS = ROOT / 'content' / 'art-v2' / 'world' / 'outdoor' / 'structures' / 'walls-fence'
+sys.path.insert(0, str(ROOT / '.claude' / 'tools' / 'art'))
+from served_paths import ground_sheet  # noqa: E402  (ground sheets by name, via the registry)
 OUTPUT = HERE / 'output'
 MOCKUPS = OUTPUT / 'mockups'
 
@@ -179,7 +181,7 @@ def sheet_json(mat, template, obj_name, obj, pieces, firstgid):
                        f"firstgid + 16k + (walls gid - {template['firstgid']}) is that piece in block k; block 0 is intact, "
                        f"1 weathered, 2-4 partly damaged, 5-7 heavily damaged, 8-9 overgrown. Every block keeps the "
                        f"template's colliders.\n\n{template['description']}",
-        'image': f"/sprites/tiles/objects/static/{T}x{T}-outdoor-walls-{mat['name']}.png",
+        'image': f"/art/world/outdoor/structures/walls-fence/outdoor-walls-{mat['name']}.png",
         'tileWidth': T,
         'tileHeight': T,
         'size': {'x': 4, 'y': 4 * len(BLOCKS)},
@@ -192,7 +194,7 @@ def sheet_json(mat, template, obj_name, obj, pieces, firstgid):
 # --- previews ---------------------------------------------------------------------------------------------
 
 def ground_tiles(name):
-    sheet = Image.open(GROUND / f'{T}x{T}-{name}.png').convert('RGBA')
+    sheet = Image.open(ground_sheet(name)).convert('RGBA')
     centre = sheet.crop((T, T, 2 * T, 2 * T))
     variants = [sheet.crop((i * T, 3 * T, (i + 1) * T, 4 * T)) for i in range(4)]
     return centre, variants
@@ -371,8 +373,8 @@ def main():
             raise SystemExit('the blocks overflow a material\'s gid span')
         sheet, images = build(mat, classes, pieces)
         data = sheet_json(mat, template, obj_name, obj, pieces, firstgid)
-        for dest in [OUTPUT] + ([STATIC] if ship else []):
-            sheet.save(dest / f"{T}x{T}-outdoor-walls-{mat['name']}.png")
+        for dest in [OUTPUT] + ([WALLS] if ship else []):
+            sheet.save(dest / f"outdoor-walls-{mat['name']}.png")
             (dest / f"outdoor-walls-{mat['name']}.json").write_text(json.dumps(data, separators=(',', ':')) + '\n')
         by_mat[mat['name']] = images
         sheet_preview(mat, images, pieces).save(MOCKUPS / f"{mat['name']}-sheet-4x.png")
@@ -390,7 +392,7 @@ def main():
             cols.append([label(draw_patch(small, images, tfirst, 'grass', level).resize(
                 (small[0] * T * 3, small[1] * T * 3), Image.NEAREST), f'{name} - {level}') for level in ('intact', 'heavy')])
         grid([list(r) for r in zip(*cols)]).save(MOCKUPS / 'compare-3x.png')
-    print(f"wrote {OUTPUT}" + (f" and {STATIC}" if ship else '') + f": {', '.join(m['name'] for m in mats)}")
+    print(f"wrote {OUTPUT}" + (f" and {WALLS}" if ship else '') + f": {', '.join(m['name'] for m in mats)}")
 
 
 if __name__ == '__main__':

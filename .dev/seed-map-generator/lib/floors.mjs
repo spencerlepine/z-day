@@ -1,5 +1,6 @@
 // Indoor floors: per-zone floor materials, rugs and decals from a named `CONFIG.floorSets` entry.
 
+import { GROUND_TILESETS } from '../../../content/servedPaths.ts';
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import { CENTER_VARIANT_TILES, Tile } from './tiles.mjs';
@@ -10,7 +11,7 @@ import { weightedKey } from './biome-objects.mjs';
 
 /** The ground sheets of tilesets.json by name (.claude/tools/art/world/terrain/ground writes them). */
 const groundSheets = new Map(JSON.parse(readFileSync(
-  join(GAME_ROOT, 'content', 'art-v1', 'tiles', 'ground', 'tilesets.json'), 'utf-8',
+  join(GAME_ROOT, GROUND_TILESETS), 'utf-8',
 )).tilesets.map((entry) => [entry.name, entry]));
 
 /** Every gid of a `liquid` ground sheet (water, swamp water): floor no one stands on (its tiles carry colliders). */

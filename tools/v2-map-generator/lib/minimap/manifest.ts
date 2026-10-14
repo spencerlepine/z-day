@@ -9,7 +9,7 @@ import path from 'path';
 
 import { compositeTiles, downsample, encodeHexPixels, blockedRuns, backgroundRuns, encodePaletteRuns } from './encode.ts';
 import { hash, codeHash, filesHash } from '../cache.ts';
-import { SPRITES_ROOT } from '../paths.ts';
+import { WORLD_ART } from '../paths.ts';
 import type { createCache } from '../cache.ts';
 import type { createTileColors } from './colors.ts';
 import type { GameMap, Grid, Point } from '../types.ts';
@@ -51,7 +51,7 @@ export interface Manifest {
 // One map's minimap pixels, cached on the map's content, the encoder + colour code, and the tile art.
 function encoder(colors: Colors, tpp: number, cache: Cache) {
   const code = hash(codeHash(import.meta.resolve('./encode.ts')), codeHash(import.meta.resolve('./colors.ts')));
-  const art = filesHash(path.join(SPRITES_ROOT, 'tiles'));
+  const art = filesHash(WORLD_ART);
   const pixelsOf = (map: Grid | GameMap) => downsample(map, compositeTiles(map, colors.colorOf), tpp);
 
   return {

@@ -4,7 +4,7 @@ Shaped interior wall sheets: the flat sheets re-drawn with bevelled, rounded, br
     python3 generate-wall-shapes.py                           # every material x shape in SHAPE_LISTS, to output/
     python3 generate-wall-shapes.py mine-rock                 # just this material
     python3 generate-wall-shapes.py --shapes rocky-low-poly   # just this shape
-    python3 generate-wall-shapes.py --ship                    # also into content/art-v1 (sheets) and shape-tables/
+    python3 generate-wall-shapes.py --ship                    # also into content/art-v2/world/indoor/interior-walls (sheets) and shape-tables/
     python3 generate-wall-shapes.py --preview-only mine-rock --shapes rocky-low-poly
                                                               # quick look: one room for the first matching pair,
                                                               # output/preview-only/; no sheets or shape-tables/
@@ -33,7 +33,7 @@ from weather import MARGIN, weather
 sys.path.insert(0, str(ROOT / '.claude' / 'tools' / 'art' / 'world' / 'decals'))
 from matte import composite  # noqa: E402
 
-OUTPUT, STATIC, MOCKUPS = iwg.OUTPUT, iwg.STATIC, iwg.MOCKUPS / 'shapes' / 'shipped'
+OUTPUT, WALLS, MOCKUPS = iwg.OUTPUT, iwg.WALLS, iwg.MOCKUPS / 'shapes' / 'shipped'
 TABLES = HERE / 'shape-tables'
 REFERENCE = 'crypt-stone'
 
@@ -137,7 +137,7 @@ def describe(mat, shape):
 
 
 def write(dest, name, image, data):
-    image.save(dest / f'{T}x{T}-{name}.png')
+    image.save(dest / f'{name}.png')
     (dest / f'{name}.json').write_text(json.dumps(data, separators=(',', ':')) + '\n')
 
 
@@ -236,9 +236,9 @@ def main():
                                                                   size={'x': T, 'y': T}, solid=t['solid'])
                             for i, t in enumerate(tiles)}}
         ex_data = dict(name=ex_name, description=describe(mat, shape) + 'This sheet holds the extra tiles: context tiles, run-piece variants and spill tiles.',
-                       image=f'/sprites/tiles/objects/static/{T}x{T}-{ex_name}.png', tileWidth=T, tileHeight=T,
+                       image=f'/art/world/indoor/interior-walls/{ex_name}.png', tileWidth=T, tileHeight=T,
                        size={'x': 10, 'y': ex_rows}, firstgid=ex_fg, objects={ex_name: ex_obj})
-        for dest in [OUTPUT] + ([STATIC] if ship else []):
+        for dest in [OUTPUT] + ([WALLS] if ship else []):
             write(dest, f'indoor-rooms-{m}--{shape}', sheet, data)
             if ext is not None:
                 n_ext = ext.height // T
@@ -246,7 +246,7 @@ def main():
             write(dest, ex_name, Image.fromarray(ex_img, 'RGBA'), ex_data)
         mockup(shaper, shape, lay, default, extra, plans, mat)
         print(f"{m}--{shape}: gids {fg}-{fg + 999}, extras {ex_fg}+{len(tiles)}" + (f", ext {fg + iwg.EXT_OFFSET}" if ext is not None else ''))
-    print(f"wrote {OUTPUT}" + (f' and {STATIC}' if ship else '') + f' and {TABLES}')
+    print(f"wrote {OUTPUT}" + (f' and {WALLS}' if ship else '') + f' and {TABLES}')
 
 
 if __name__ == '__main__':

@@ -4,12 +4,11 @@
 import fs from 'fs';
 import path from 'path';
 
-import { LEDGE_KEYS, OBJECTS_DIR } from '../paths.ts';
+import { LEDGE_KEYS, objectSheetFile, objectSheetFiles } from '../paths.ts';
 
 const TOOL_DIR = path.dirname(LEDGE_KEYS);
 const WATER_KEYS = path.join(TOOL_DIR, 'water-ledges.keys.json');
 const VOID_KEYS = path.join(TOOL_DIR, 'void-ledges.keys.json');
-const STATIC_DIR = path.join(OBJECTS_DIR, 'static');
 
 const KEY_R = 2; // the 5x5 key window
 const CLIFF_UP = 4; // a cliff key's window runs from 4 rows above to KEY_R below
@@ -141,13 +140,13 @@ function art() {
 
 // Every file the depth step's output depends on: the keys files and the sheets' JSON (their gids).
 function artFiles(): string[] {
-  const sheets = fs.readdirSync(STATIC_DIR).filter((f) => /^(ledges|water-ledges|void-ledges)[\w-]*\.json$/.test(f));
-  return [LEDGE_KEYS, WATER_KEYS, VOID_KEYS, ...sheets.sort().map((f) => path.join(STATIC_DIR, f))];
+  const sheets = objectSheetFiles().filter((f) => /^(ledges|water-ledges|void-ledges)[\w-]*\.json$/.test(path.basename(f)));
+  return [LEDGE_KEYS, WATER_KEYS, VOID_KEYS, ...sheets.sort((a, b) => path.basename(a).localeCompare(path.basename(b)))];
 }
 
 // An object sheet's tileset entry, for the preview (the game globs them itself).
 function sheetInfo(name: string) {
-  const s = JSON.parse(fs.readFileSync(path.join(STATIC_DIR, `${name}.json`), 'utf-8'));
+  const s = JSON.parse(fs.readFileSync(objectSheetFile(name), 'utf-8'));
   return { name: s.name as string, image: s.image as string, firstgid: s.firstgid as number, columns: s.size.x as number, rows: s.size.y as number };
 }
 

@@ -1,0 +1,15 @@
+{
+  "image": "/art/items/tools/power-pack.png",
+  "size": {
+    "w": 24,
+    "h": 24
+  },
+  "frames": {
+    "power-pack": {
+      "x": 0,
+      "y": 0,
+      "w": 24,
+      "h": 24
+    }
+  }
+}

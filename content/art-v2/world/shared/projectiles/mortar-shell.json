@@ -1,0 +1,15 @@
+{
+  "image": "/art/world/shared/projectiles/mortar-shell.png",
+  "size": {
+    "w": 10,
+    "h": 4
+  },
+  "frames": {
+    "mortar-shell": {
+      "x": 0,
+      "y": 0,
+      "w": 10,
+      "h": 4
+    }
+  }
+}

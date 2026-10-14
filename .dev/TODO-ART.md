@@ -80,7 +80,7 @@ Biome areas concept art..
 ### Section: ground decal sheets
 
 ### Redraw boss-lair-floor-decals ground sheet [STATUS: TODO]
-- **Description:** Redo the art for `boss-lair-floor-decals`: I didn't like the art style and/or the colors need adjusting (not sure which). Keep the existing art in the game until the redraw lands; redraw in place so gids stay the same. Generator output: `content/art-v1/tiles/ground/16x16-boss-lair-floor-decals.png`.
+- **Description:** Redo the art for `boss-lair-floor-decals`: I didn't like the art style and/or the colors need adjusting (not sure which). Keep the existing art in the game until the redraw lands; redraw in place so gids stay the same. Generator output: `content/art-v2/world/indoor/interior-floor-decor/boss-lair-floor-decals.png`.
 - **Effort:** S
 - **Parallelizable:** yes
 - **Model:** smart
@@ -89,7 +89,7 @@ Biome areas concept art..
 - **Open questions:** Style vs colors: decide when picked up.
 
 ### Redraw bunker-floor-decals ground sheet [STATUS: TODO]
-- **Description:** Redo the art for `bunker-floor-decals`: I didn't like the art style and/or the colors need adjusting (not sure which). Keep the existing art in the game until the redraw lands; redraw in place so gids stay the same. Generator output: `content/art-v1/tiles/ground/16x16-bunker-floor-decals.png`.
+- **Description:** Redo the art for `bunker-floor-decals`: I didn't like the art style and/or the colors need adjusting (not sure which). Keep the existing art in the game until the redraw lands; redraw in place so gids stay the same. Generator output: `content/art-v2/world/indoor/interior-floor-decor/bunker-floor-decals.png`.
 - **Effort:** S
 - **Parallelizable:** yes
 - **Model:** smart
@@ -98,7 +98,7 @@ Biome areas concept art..
 - **Open questions:** Style vs colors: decide when picked up.
 
 ### Redraw armory-floor-decals ground sheet [STATUS: TODO]
-- **Description:** Redo the art for `armory-floor-decals`: I didn't like the art style and/or the colors need adjusting (not sure which). Keep the existing art in the game until the redraw lands; redraw in place so gids stay the same. Generator output: `content/art-v1/tiles/ground/16x16-armory-floor-decals.png`.
+- **Description:** Redo the art for `armory-floor-decals`: I didn't like the art style and/or the colors need adjusting (not sure which). Keep the existing art in the game until the redraw lands; redraw in place so gids stay the same. Generator output: `content/art-v2/world/indoor/interior-floor-decor/armory-floor-decals.png`.
 - **Effort:** S
 - **Parallelizable:** yes
 - **Model:** smart
@@ -107,7 +107,7 @@ Biome areas concept art..
 - **Open questions:** Style vs colors: decide when picked up.
 
 ### Redraw floor-garage-pit ground sheet [STATUS: TODO]
-- **Description:** Redo the art for `floor-garage-pit`: I didn't like the art style and/or the colors need adjusting (not sure which). Keep the existing art in the game until the redraw lands; redraw in place so gids stay the same. Generator output: `content/art-v1/tiles/ground/16x16-floor-garage-pit.png`.
+- **Description:** Redo the art for `floor-garage-pit`: I didn't like the art style and/or the colors need adjusting (not sure which). Keep the existing art in the game until the redraw lands; redraw in place so gids stay the same. Generator output: `content/art-v2/world/indoor/interior-floors/floor-garage-pit.png`.
 - **Effort:** S
 - **Parallelizable:** yes
 - **Model:** smart
@@ -116,7 +116,7 @@ Biome areas concept art..
 - **Open questions:** Style vs colors: decide when picked up.
 
 ### Redraw lower-level-floor-decals ground sheet [STATUS: TODO]
-- **Description:** Redo the art for `lower-level-floor-decals`: I didn't like the art style and/or the colors need adjusting (not sure which). Keep the existing art in the game until the redraw lands; redraw in place so gids stay the same. Generator output: `content/art-v1/tiles/ground/16x16-lower-level-floor-decals.png`.
+- **Description:** Redo the art for `lower-level-floor-decals`: I didn't like the art style and/or the colors need adjusting (not sure which). Keep the existing art in the game until the redraw lands; redraw in place so gids stay the same. Generator output: `content/art-v2/world/indoor/interior-floor-decor/lower-level-floor-decals.png`.
 - **Effort:** S
 - **Parallelizable:** yes
 - **Model:** smart
@@ -125,7 +125,7 @@ Biome areas concept art..
 - **Open questions:** Style vs colors: decide when picked up.
 
 ### Redraw shop-floor-decals ground sheet [STATUS: TODO]
-- **Description:** Redo the art for `shop-floor-decals`: I didn't like the art style and/or the colors need adjusting (not sure which). Keep the existing art in the game until the redraw lands; redraw in place so gids stay the same. Generator output: `content/art-v1/tiles/ground/16x16-shop-floor-decals.png`.
+- **Description:** Redo the art for `shop-floor-decals`: I didn't like the art style and/or the colors need adjusting (not sure which). Keep the existing art in the game until the redraw lands; redraw in place so gids stay the same. Generator output: `content/art-v2/world/indoor/interior-floor-decor/shop-floor-decals.png`.
 - **Effort:** S
 - **Parallelizable:** yes
 - **Model:** smart

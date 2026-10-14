@@ -1,0 +1,15 @@
+{
+  "image": "/art/items/materials/motor-control-module.png",
+  "size": {
+    "w": 24,
+    "h": 24
+  },
+  "frames": {
+    "motor-control-module": {
+      "x": 0,
+      "y": 0,
+      "w": 24,
+      "h": 24
+    }
+  }
+}

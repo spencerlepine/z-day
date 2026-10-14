@@ -12,7 +12,7 @@
 #     taxiway: a 3-wide L strip joining two zones (joins: [from, to])
 #   paths: null = none; else walkways from every building door to its foundation's edge; material -> ground tilesheet id (dirt-path, gravel-path, dirt-road, paved-road, sidewalk), width 1 | 2
 #   buildings -> world/buildings ids + pick/weight, stamped into the area's foundations
-#   sheets: every object tilesheet the area's props and decals draw, as paths under src/assets (/sprites/tiles/objects/static/<id>.json)
+#   sheets: every object tilesheet the area's props and decals draw, as served paths (/art/world/<kind folder>/<id>.json, e.g. /art/world/outdoor/biome/props/oak-trees.json)
 #   props: scatter rules over the area's open ground, same shape as a biome's props (block, chance, objects, on, shore, canCross);
 #     objects with a collider block and go on the `objects` layer, the rest are walk-through decor on `ground-decor` (decided by the sheet, not here)
 #   decals: flat paint stamped on the ground (stains, cracks, road markings, scorch marks), same shape as props; never collide

@@ -95,7 +95,8 @@ def cmd_contact(a):
 
 
 def cmd_import(a):
-    """Write content/art-v1/items/<category>/<item>.png + .json for ONE item. Never deletes;
+    """Write content/art-v2/items/<category>/<item>.png + .json for ONE item (a `projectiles` model:
+    content/art-v2/world/shared/projectiles/). Never deletes;
     refuses when the frame name already lives in a different sheet (the old art must go first)."""
     path = find_model(a.item)
     name, line, warns = render_one(path)
@@ -105,7 +106,7 @@ def cmd_import(a):
             print("WARNING:", w)
         sys.exit(f"{name}: not imported, fix the warnings first")
     item = Item(path)
-    dst = os.path.join(pv.ITEMS, item.category)
+    dst = os.path.join(pv.ART, item.out_dir)
     png, js = os.path.join(dst, f"{name}.png"), os.path.join(dst, f"{name}.json")
     others = [h[0] for h in pv.frame_index().get(name, []) if os.path.abspath(h[0]) != os.path.abspath(js)]
     if others:
@@ -117,7 +118,7 @@ def cmd_import(a):
         print(f"would write {os.path.relpath(png, REPO)} and {os.path.relpath(js, REPO)}")
         return
     Image.open(os.path.join(TOOL, "output", name, f"{name}.png")).save(png)
-    data = {"image": f"/sprites/items/{item.category}/{name}.png", "size": {"w": item.frame[0], "h": item.frame[1]},
+    data = {"image": f"/art/{item.out_dir}/{name}.png", "size": {"w": item.frame[0], "h": item.frame[1]},
             "frames": {name: {"x": 0, "y": 0, "w": item.frame[0], "h": item.frame[1]}}}
     with open(js, "w") as fh:
         fh.write(json.dumps(data, indent=2))
@@ -138,7 +139,7 @@ def main(argv=None):
     c.add_argument("items", nargs="*", help="item names (default: every model)")
     c.add_argument("--out", default="contact.png")
     c.set_defaults(fn=cmd_contact)
-    i = sub.add_parser("import", help="write ONE item's PNG + JSON into content/art-v1/items/<category>/")
+    i = sub.add_parser("import", help="write ONE item's PNG + JSON into content/art-v2/items/<category>/")
     i.add_argument("item")
     i.add_argument("--dry-run", action="store_true", help="check and print the target files only")
     i.set_defaults(fn=cmd_import)

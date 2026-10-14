@@ -1,0 +1,15 @@
+{
+  "image": "/art/items/keys/hospital-badge.png",
+  "size": {
+    "w": 24,
+    "h": 24
+  },
+  "frames": {
+    "hospital-badge": {
+      "x": 0,
+      "y": 0,
+      "w": 24,
+      "h": 24
+    }
+  }
+}

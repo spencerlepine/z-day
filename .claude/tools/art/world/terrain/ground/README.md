@@ -6,13 +6,13 @@ cd .claude/tools/art/world/terrain/ground/ && python3 generate-ground-tiles.py
 
 ## Quick look (`--preview-only`)
 
-Iterate with this, not a full build: it renders only what one or two small previews need and writes them to `output/preview-only/` (git-ignored). It never writes `content/art-v1`, sheets, JSON, keys, locks or registries. Run the full command once the preview looks right.
+Iterate with this, not a full build: it renders only what one or two small previews need and writes them to `output/preview-only/` (git-ignored). It never writes `content/art-v2`, sheets, JSON, keys, locks or registries. Run the full command once the preview looks right.
 
 ```bash
 python3 generate-ground-tiles.py --preview-only grass
 ```
 
-Writes one sheet per terrain to `content/art-v1/tiles/ground/16x16-<name>.png`:
+Writes one sheet per terrain to the file its `content/art-v2/world/tilesets.json` entry names (`world/outdoor/biome/terrain/<name>.png`, `world/indoor/interior-floors/<name>.png`, ...):
 
 - **Rows 0-2** — the 15-tile edge sheet, recolored from `template-grayscale-16x16.png`. Every tile,
   the centre included, is one flat color.
@@ -33,7 +33,7 @@ python3 generate-ground-tiles.py --redraw-variants sand grass # just these
 **Animated variants.** A variant written as `{"frames": n, "ops": [...]}` animates — water's #3
 (swaying ripples) and #4 (glints fading in turn) do. Its frames get a second hand-editable strip,
 `variants/<name>-frames.png` (one row per animated variant, one 16×16 overlay per frame), and
-the tool ships them as `16x16-<name>-frames.png` and writes the sheet's `animations` block into
+the tool ships them as `<name>-frames.png` beside the sheet and writes the sheet's `animations` block into
 `tilesets.json` (gid → frame indices, `FRAME_DURATION` seconds each). Frame 0 is what row 3
 holds, so a map stores one gid either way; for an animated slot the frames strip wins over the
 variants strip. A looping motion should come back to where it started — `ripples` sways

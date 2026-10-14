@@ -1,0 +1,15 @@
+{
+  "image": "/art/items/ammo/ammo-44magnum.png",
+  "size": {
+    "w": 24,
+    "h": 24
+  },
+  "frames": {
+    "ammo-44magnum": {
+      "x": 0,
+      "y": 0,
+      "w": 24,
+      "h": 24
+    }
+  }
+}

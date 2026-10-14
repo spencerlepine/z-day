@@ -87,7 +87,7 @@ import { SoundSystem } from '../audio/SoundSystem';
  * player's stats; it just doesn't change their pixels. If it should again, the intended shape
  * is an overlay sprite layered on top of this body rather than a replacement sheet set.
  */
-const PLAYER_SPRITE_SHEET = '/sprites/characters/player/';
+const PLAYER_SPRITE_SHEET = '/art/world/characters/player/';
 
 /**
  * Stage zIndex for the player's screen-space readouts (the debug overlays).

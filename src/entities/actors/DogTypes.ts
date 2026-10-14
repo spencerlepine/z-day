@@ -143,8 +143,8 @@ export interface DogTypeDef {
 
 export const DOG_TYPES: Record<DogType, DogTypeDef> = {
 	[DogType.STRAY]: {
-		sprite: '/sprites/characters/dog/malinois/',
-		tamedSprite: '/sprites/characters/dog/malinois-vest/',
+		sprite: '/art/world/characters/passive/npc/malinois/',
+		tamedSprite: '/art/world/characters/passive/npc/malinois-vest/',
 		sounds: {
 			biteSound: DOG_BITE_SOUND,
 			barkSound: DOG_BARK_SOUND,

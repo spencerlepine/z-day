@@ -1,0 +1,15 @@
+{
+  "image": "/art/items/weapons/m4a4.png",
+  "size": {
+    "w": 24,
+    "h": 24
+  },
+  "frames": {
+    "m4a4": {
+      "x": 0,
+      "y": 0,
+      "w": 24,
+      "h": 24
+    }
+  }
+}

@@ -34,7 +34,7 @@ The variant art is stand-alone, one transparent 64x16 strip of four overlays per
 definitions below on every run — edit those, never the sheets.
 
 Usage:
-    python3 generate-path-tiles.py                      build every IMPORTED style into OUTPUT_DIR
+    python3 generate-path-tiles.py                      build every IMPORTED style into its tilesets.json file
     python3 generate-path-tiles.py --out                stage every style in output/ (or only those named)
     python3 generate-path-tiles.py --redraw-variants    redraw every variants/*.png from VARIANTS first
     python3 generate-path-tiles.py --preview            also write output/preview.png
@@ -42,8 +42,8 @@ Usage:
                                                         first), 4x, into output/preview-only/; writes nothing else
 
 A style with no tilesets.json entry is NOT IMPORTED: a normal run skips it, so no unreferenced PNG
-lands in content/art-v1 (assetUsage.test.ts would fail). `--out` builds into STAGING_DIR instead and
-never touches content/art-v1 or tilesets.json. Importing = give the style a tilesets.json entry
+lands in content/art-v2 (assetUsage.test.ts would fail). `--out` builds into STAGING_DIR instead and
+never touches content/art-v2 or tilesets.json. Importing = give the style a tilesets.json entry
 (an EXTENDED sheet needs more than 20 gids — see the README), rerun.
 """
 
@@ -64,9 +64,11 @@ HERE = Path(__file__).resolve().parent
 ROOT = Path(subprocess.run(["git", "rev-parse", "--show-toplevel"], cwd=HERE,
                            capture_output=True, text=True, check=True).stdout.strip())
 VARIANTS_DIR = HERE / "variants"
-OUTPUT_DIR = ROOT / "content/art-v1/tiles/ground"
+sys.path.insert(0, str(ROOT / ".claude" / "tools" / "art"))
+from served_paths import TILESETS, ground_sheet  # noqa: E402
 STAGING_DIR = HERE / "output"
-REGISTRY = OUTPUT_DIR / "tilesets.json"
+# Imported styles ship to the file their tilesets.json entry names (world/outdoor/biome/path-roads/).
+REGISTRY = TILESETS
 # The dirt-road sheet as .claude/tools/art/world/terrain/ground drew it, kept for the preview's before/after.
 BEFORE = HERE / "reference/16x16-dirt-road-before.png"
 OUTPUT_PREFIX = "16x16-"
@@ -1143,7 +1145,7 @@ def lay_track(pieces):
 
 def ground_tiles():
     """The real grass centre and its four variants, from the shipped sheet."""
-    sheet = Image.open(OUTPUT_DIR / f"{OUTPUT_PREFIX}grass.png").convert("RGBA")
+    sheet = Image.open(ground_sheet("grass")).convert("RGBA")
     return [sheet.crop((TILE, TILE, 2 * TILE, 2 * TILE))] + [sheet.crop((k * TILE, 3 * TILE, (k + 1) * TILE, 4 * TILE)) for k in range(4)]
 
 
@@ -1213,14 +1215,14 @@ def write_preview(built) -> Path:
         cells = preview_cells(narrow)
         pieces = dress(name, autotile(cells, style["extended"]), cells, directional=name == "dirt-road")
         items = [("sheet", sheet), ("sample layout over grass", render_layout(tiles, pieces))]
-        title = f"{name}  -  {'IMPORTED (ships as ' + OUTPUT_PREFIX + name + '.png)' if style['imported'] else 'staged in output/, not imported'}"
+        title = f"{name}  -  {'IMPORTED (ships as ' + name + '.png)' if style['imported'] else 'staged in output/, not imported'}"
         if name == "dirt-road" and BEFORE.exists():
             old = Image.open(BEFORE).convert("RGBA")
             old_tiles = tiles_from_sheet(old, sheet_layout(name))
             old_pieces = dress(name, autotile(cells, False), cells, directional=False)
             items = [("before: sheet", old), ("before: layout (variants at random)", render_layout(old_tiles, old_pieces)),
                      ("after: sheet", sheet), ("after: layout (ruts follow the heading)", render_layout(tiles, pieces))]
-            title = f"dirt-road  -  before / after (ships as {OUTPUT_PREFIX}dirt-road.png, same 5x4 gid layout)"
+            title = f"dirt-road  -  before / after (ships as dirt-road.png, same 5x4 gid layout)"
         panels.append(panel(title, items))
     w = max(p.width for p in panels)
     out = Image.new("RGBA", (w, sum(p.height for p in panels)), PAPER)
@@ -1252,7 +1254,7 @@ def write_registry(name: str, rows) -> None:
 
 
 def preview_only(names: list[str], redraw: bool) -> None:
-    """--preview-only: each named sheet at 4x into output/preview-only/; variants/ and content/art-v1 untouched."""
+    """--preview-only: each named sheet at 4x into output/preview-only/; variants/ and content/art-v2 untouched."""
     out = STAGING_DIR / "preview-only"
     out.mkdir(parents=True, exist_ok=True)
     for name in names:
@@ -1301,7 +1303,7 @@ def main(argv: list[str]) -> None:
         if staged:
             path = STAGING_DIR / f"{OUTPUT_PREFIX}{name}.png"
         elif style["imported"]:
-            path = OUTPUT_DIR / f"{OUTPUT_PREFIX}{name}.png"
+            path = ground_sheet(name)
         else:
             print(f"{name}: not imported (no tilesets.json entry) — skipped; build with --out")
             continue

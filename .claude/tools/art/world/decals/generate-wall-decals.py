@@ -4,7 +4,7 @@ Wall decals: every interior DECOR kind as a transparent, material-independent ov
     python3 generate-wall-decals.py                          # sheet + mockups + regression, to output/ only
     python3 generate-wall-decals.py --sat 0.7 --val 0.85     # palette grade (default in matte.py)
     python3 generate-wall-decals.py --materials drywall log  # mockup / regression materials
-    python3 generate-wall-decals.py --ship                   # sheet into content/art-v1
+    python3 generate-wall-decals.py --ship                   # sheet into content/art-v2/world/indoor/interior-wall-decals
     python3 generate-wall-decals.py --preview-only poster --materials log   # quick look: up to 8 decals whose name
                                                              # contains `poster` (default: the first 8) on one room
                                                              # (default material: the first), output/preview-only/
@@ -34,7 +34,8 @@ from paint import paint  # noqa: E402
 from slots import decor_pieces  # noqa: E402
 from template import T, load_classes, load_pieces  # noqa: E402
 
-STATIC = ROOT / 'content' / 'art-v1' / 'tiles' / 'objects' / 'static'
+# The game's wall-decal sheet (shipped with --ship), in its art-v2 folder.
+DECALS = ROOT / 'content' / 'art-v2' / 'world' / 'indoor' / 'interior-wall-decals'
 OUTPUT = HERE / 'output'
 MOCKUPS = OUTPUT / 'mockups'
 
@@ -78,7 +79,7 @@ def sheet_json(template, obj_name, obj, decals, rows, sat, val):
                        f"Material-independent overlays: slot k is cell k (10 per row), gid {FIRSTGID} + k; each tile's "
                        f"`base` is the wall piece it draws over. Palette grade: saturation x{sat}, value x{val}. "
                        f"Append-only.",
-        'image': f'/sprites/tiles/objects/static/{T}x{T}-{SHEET}.png',
+        'image': f'/art/world/indoor/interior-wall-decals/{SHEET}.png',
         'tileWidth': T,
         'tileHeight': T,
         'size': {'x': COLS, 'y': rows},
@@ -141,8 +142,8 @@ def main():
     MOCKUPS.mkdir(parents=True, exist_ok=True)
     sheet = sheet_image(decor, rows)
     data = sheet_json(template, obj_name, obj, decor, rows, sat, val)
-    for dest in [OUTPUT] + ([STATIC] if ship else []):
-        sheet.save(dest / f'{T}x{T}-{SHEET}.png')
+    for dest in [OUTPUT] + ([DECALS] if ship else []):
+        sheet.save(dest / f'{SHEET}.png')
         (dest / f'{SHEET}.json').write_text(json.dumps(data, separators=(',', ':')) + '\n')
     sheet_image([{**d, 'image': d['raw']} for d in decor], rows).save(OUTPUT / f'{T}x{T}-{SHEET}-ungraded.png')
     checker(sheet, 3).save(MOCKUPS / 'decals-graded-on-checker-3x.png')
@@ -181,7 +182,7 @@ def main():
         lines.append(f'  {m:6.2f} | {worst[1]:4.0f} | {worst[3]} ({worst[2]})')
     (OUTPUT / 'regression.txt').write_text('\n'.join(lines) + '\n')
     print('\n'.join(lines))
-    print(f'wrote {OUTPUT}' + (f' and {STATIC}' if ship else ''))
+    print(f'wrote {OUTPUT}' + (f' and {DECALS}' if ship else ''))
 
 
 if __name__ == '__main__':

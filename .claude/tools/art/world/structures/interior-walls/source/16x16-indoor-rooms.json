@@ -1,7 +1,7 @@
 {
   "name": "indoor-rooms",
-  "description": "Interior tileset for indoor rooms — a 10x10 grid of 16x16 tiles, gids 4201-4300, where gid = firstgid + (row * 10 + col) and a tile's `position` is its PIXEL offset (col * 16, row * 16). All 100 cells are declared; 50 hold art and 50 are fully transparent and marked `unused_`.\n\nHalved from the 32x32 authoring sheet beside it (`32x32-walls-palette.*`), and losslessly: that sheet has no feature thinner than 2px — every one of its 2x2 pixel blocks is uniform — so sampling every second pixel loses nothing, and re-upscaling this image reproduces the 32px original byte for byte. Edit the 32px sheet and re-halve it; do not touch this PNG directly.\n\nFOUR COLOURS CARRY EVERYTHING. Dark #3A3A50 is outline. White #F8F8F8 is a wall's TOP surface, the part you see from above. Sage #9CA99E is a wall's SOUTH-FACING SIDE, drawn hanging below its cap and over the floor. Grey tile is FLOOR. So white-over-sage is a wall you see the front of, white alone is a wall seen only from above, and grey is where you walk.\n\nTWO SHAPES BUILD EVERY WALL. A horizontal wall is a 6px CAP BAND — outline y0, white y1-4, outline y5 — and that band is the wall's footprint in plan. A vertical wall is a 7px STRIPE — outline, 5px white, outline — and which side of its cell the stripe hugs is how this sheet carries handedness: a stripe at x9-15 has floor to its east and so is a WEST wall, a stripe at x0-6 is an EAST wall. Mixing the two in one run makes a wall jump 9px mid-length, which is the same failure `outdoor-walls.json` documents outdoors.\n\nA WALL'S HEIGHT IS DRAWN AS SEPARATE CELLS, and that is the one thing that makes this sheet different from `outdoor-walls.json` to use. Outdoors a wall's footprint and its height share a single cell, so its collider has to be the thin strip at its base — which is what makes it walk-behind, and what lets the player overlap its upper pixels. Here a north wall is a cap cell, then zero or more `face_fill` cells, then a `face_end` cell, and every one of them is wall through and through. So they block whole, none of them is walk-behind, and none needs to be: the cap always blocks before the player could reach a position north of a face.\n\nThe pieces fall into six families, named by their prefix. `wall_` is the room perimeter — runs, end caps and openings for all four sides. `face_` is the sage side hanging below a wall, in fill and terminating variants. `mass_` is a wall several cells thick in plan, with its own nine-slice edges. `pier_` is a free-standing interior wall, including the corners and T where one meets another. `floor_` is the walkable grey tile, plain plus grout-edge variants. `void_` is unlit space.",
-  "image": "/sprites/tiles/objects/static/16x16-indoor-rooms.png",
+  "description": "Interior tileset for indoor rooms — a 10x10 grid of 16x16 tiles, gids 4201-4300, where gid = firstgid + (row * 10 + col) and a tile's `position` is its PIXEL offset (col * 16, row * 16). All 100 cells are declared; 50 hold art and 50 are fully transparent and marked `unused_`.\n\nHalved from the 32x32 authoring sheet beside it (`32x32-walls-palette.*`), and losslessly: that sheet has no feature thinner than 2px — every one of its 2x2 pixel blocks is uniform — so sampling every second pixel loses nothing, and re-upscaling this image reproduces the 32px original byte for byte. Edit the 32px sheet and re-halve it; do not touch this PNG directly.\n\nFOUR COLOURS CARRY EVERYTHING. Dark #3A3A50 is outline. White #F8F8F8 is a wall's TOP surface, the part you see from above. Sage #9CA99E is a wall's SOUTH-FACING SIDE, drawn hanging below its cap and over the floor. Grey tile is FLOOR. So white-over-sage is a wall you see the front of, white alone is a wall seen only from above, and grey is where you walk.\n\nTWO SHAPES BUILD EVERY WALL. A horizontal wall is a 6px CAP BAND — outline y0, white y1-4, outline y5 — and that band is the wall's footprint in plan. A vertical wall is a 7px STRIPE — outline, 5px white, outline — and which side of its cell the stripe hugs is how this sheet carries handedness: a stripe at x9-15 has floor to its east and so is a WEST wall, a stripe at x0-6 is an EAST wall. Mixing the two in one run makes a wall jump 9px mid-length, which is the same failure `outdoor-walls` documents outdoors.\n\nA WALL'S HEIGHT IS DRAWN AS SEPARATE CELLS, and that is the one thing that makes this sheet different from `outdoor-walls` to use. Outdoors a wall's footprint and its height share a single cell, so its collider has to be the thin strip at its base — which is what makes it walk-behind, and what lets the player overlap its upper pixels. Here a north wall is a cap cell, then zero or more `face_fill` cells, then a `face_end` cell, and every one of them is wall through and through. So they block whole, none of them is walk-behind, and none needs to be: the cap always blocks before the player could reach a position north of a face.\n\nThe pieces fall into six families, named by their prefix. `wall_` is the room perimeter — runs, end caps and openings for all four sides. `face_` is the sage side hanging below a wall, in fill and terminating variants. `mass_` is a wall several cells thick in plan, with its own nine-slice edges. `pier_` is a free-standing interior wall, including the corners and T where one meets another. `floor_` is the walkable grey tile, plain plus grout-edge variants. `void_` is unlit space.",
+  "image": "/art/world/indoor/interior-walls/indoor-rooms.png",
   "tileWidth": 16,
   "tileHeight": 16,
   "size": {
@@ -79,7 +79,7 @@
         },
         "indoor-rooms-4-0": {
           "name": "mass_cap_north_west",
-          "description": "North-west corner of a wall MASS — a structure several cells thick in plan. Cap outline across y0, then the west outline runs down x0 from y5. Solid as a whole cell because the art covers the whole cell, and because nothing in this sheet ever lets the player stand north of a wall's side face — the cap above it always blocks first. That is why no tile here needs the base-strip walk-behind trick `outdoor-walls.json` relies on outdoors: there, a wall's height and footprint share one cell, so the player must be able to overlap its upper pixels. Here a wall's height is drawn as SEPARATE cells, so each one is wall through and through.",
+          "description": "North-west corner of a wall MASS — a structure several cells thick in plan. Cap outline across y0, then the west outline runs down x0 from y5. Solid as a whole cell because the art covers the whole cell, and because nothing in this sheet ever lets the player stand north of a wall's side face — the cap above it always blocks first. That is why no tile here needs the base-strip walk-behind trick `outdoor-walls` relies on outdoors: there, a wall's height and footprint share one cell, so the player must be able to overlap its upper pixels. Here a wall's height is drawn as SEPARATE cells, so each one is wall through and through.",
           "gid": 4205,
           "position": {
             "x": 64,
@@ -93,7 +93,7 @@
         },
         "indoor-rooms-5-0": {
           "name": "mass_cap_north",
-          "description": "North edge of a wall mass — cap outline across y0, white below it, no vertical outline. Repeat horizontally. Solid as a whole cell because the art covers the whole cell, and because nothing in this sheet ever lets the player stand north of a wall's side face — the cap above it always blocks first. That is why no tile here needs the base-strip walk-behind trick `outdoor-walls.json` relies on outdoors: there, a wall's height and footprint share one cell, so the player must be able to overlap its upper pixels. Here a wall's height is drawn as SEPARATE cells, so each one is wall through and through.",
+          "description": "North edge of a wall mass — cap outline across y0, white below it, no vertical outline. Repeat horizontally. Solid as a whole cell because the art covers the whole cell, and because nothing in this sheet ever lets the player stand north of a wall's side face — the cap above it always blocks first. That is why no tile here needs the base-strip walk-behind trick `outdoor-walls` relies on outdoors: there, a wall's height and footprint share one cell, so the player must be able to overlap its upper pixels. Here a wall's height is drawn as SEPARATE cells, so each one is wall through and through.",
           "gid": 4206,
           "position": {
             "x": 80,
@@ -107,7 +107,7 @@
         },
         "indoor-rooms-6-0": {
           "name": "mass_cap_north_east",
-          "description": "North-east corner of a wall mass — mirror of mass_cap_north_west, with the east outline down x15. Solid as a whole cell because the art covers the whole cell, and because nothing in this sheet ever lets the player stand north of a wall's side face — the cap above it always blocks first. That is why no tile here needs the base-strip walk-behind trick `outdoor-walls.json` relies on outdoors: there, a wall's height and footprint share one cell, so the player must be able to overlap its upper pixels. Here a wall's height is drawn as SEPARATE cells, so each one is wall through and through.",
+          "description": "North-east corner of a wall mass — mirror of mass_cap_north_west, with the east outline down x15. Solid as a whole cell because the art covers the whole cell, and because nothing in this sheet ever lets the player stand north of a wall's side face — the cap above it always blocks first. That is why no tile here needs the base-strip walk-behind trick `outdoor-walls` relies on outdoors: there, a wall's height and footprint share one cell, so the player must be able to overlap its upper pixels. Here a wall's height is drawn as SEPARATE cells, so each one is wall through and through.",
           "gid": 4207,
           "position": {
             "x": 96,
@@ -121,7 +121,7 @@
         },
         "indoor-rooms-7-0": {
           "name": "wall_run_north_end_east",
-          "description": "A north wall run that STOPS: cap closed at its east edge (x15 outlined at y1-4) with the sage side face below at y6-15. A band is drawn to continue, so a run that ends needs this or it shows raw fill. Solid as a whole cell because the art covers the whole cell, and because nothing in this sheet ever lets the player stand north of a wall's side face — the cap above it always blocks first. That is why no tile here needs the base-strip walk-behind trick `outdoor-walls.json` relies on outdoors: there, a wall's height and footprint share one cell, so the player must be able to overlap its upper pixels. Here a wall's height is drawn as SEPARATE cells, so each one is wall through and through.",
+          "description": "A north wall run that STOPS: cap closed at its east edge (x15 outlined at y1-4) with the sage side face below at y6-15. A band is drawn to continue, so a run that ends needs this or it shows raw fill. Solid as a whole cell because the art covers the whole cell, and because nothing in this sheet ever lets the player stand north of a wall's side face — the cap above it always blocks first. That is why no tile here needs the base-strip walk-behind trick `outdoor-walls` relies on outdoors: there, a wall's height and footprint share one cell, so the player must be able to overlap its upper pixels. Here a wall's height is drawn as SEPARATE cells, so each one is wall through and through.",
           "gid": 4208,
           "position": {
             "x": 112,
@@ -182,7 +182,7 @@
         },
         "indoor-rooms-1-1": {
           "name": "wall_run_north",
-          "description": "The north wall run, repeat horizontally. The cap is the 6px band every horizontal wall in this sheet is built from — outline at y0, white top surface at y1-4, outline at y5. It is the wall's FOOTPRINT in plan; anything sage below it is the wall's side, drawn over the floor rather than standing on it. Here the face begins in this same cell at y6-15 and continues into the cells below — see face_fill and face_end. Solid as a whole cell because the art covers the whole cell, and because nothing in this sheet ever lets the player stand north of a wall's side face — the cap above it always blocks first. That is why no tile here needs the base-strip walk-behind trick `outdoor-walls.json` relies on outdoors: there, a wall's height and footprint share one cell, so the player must be able to overlap its upper pixels. Here a wall's height is drawn as SEPARATE cells, so each one is wall through and through.",
+          "description": "The north wall run, repeat horizontally. The cap is the 6px band every horizontal wall in this sheet is built from — outline at y0, white top surface at y1-4, outline at y5. It is the wall's FOOTPRINT in plan; anything sage below it is the wall's side, drawn over the floor rather than standing on it. Here the face begins in this same cell at y6-15 and continues into the cells below — see face_fill and face_end. Solid as a whole cell because the art covers the whole cell, and because nothing in this sheet ever lets the player stand north of a wall's side face — the cap above it always blocks first. That is why no tile here needs the base-strip walk-behind trick `outdoor-walls` relies on outdoors: there, a wall's height and footprint share one cell, so the player must be able to overlap its upper pixels. Here a wall's height is drawn as SEPARATE cells, so each one is wall through and through.",
           "gid": 4212,
           "position": {
             "x": 16,
@@ -229,7 +229,7 @@
         },
         "indoor-rooms-4-1": {
           "name": "mass_west",
-          "description": "A wall mass's west edge — outline down x0, white east of it. Repeat vertically. Solid as a whole cell because the art covers the whole cell, and because nothing in this sheet ever lets the player stand north of a wall's side face — the cap above it always blocks first. That is why no tile here needs the base-strip walk-behind trick `outdoor-walls.json` relies on outdoors: there, a wall's height and footprint share one cell, so the player must be able to overlap its upper pixels. Here a wall's height is drawn as SEPARATE cells, so each one is wall through and through.",
+          "description": "A wall mass's west edge — outline down x0, white east of it. Repeat vertically. Solid as a whole cell because the art covers the whole cell, and because nothing in this sheet ever lets the player stand north of a wall's side face — the cap above it always blocks first. That is why no tile here needs the base-strip walk-behind trick `outdoor-walls` relies on outdoors: there, a wall's height and footprint share one cell, so the player must be able to overlap its upper pixels. Here a wall's height is drawn as SEPARATE cells, so each one is wall through and through.",
           "gid": 4215,
           "position": {
             "x": 64,
@@ -243,7 +243,7 @@
         },
         "indoor-rooms-5-1": {
           "name": "mass_interior",
-          "description": "A wall mass's interior — white edge to edge, no outline anywhere. Fill the middle of a mass with it. Solid as a whole cell because the art covers the whole cell, and because nothing in this sheet ever lets the player stand north of a wall's side face — the cap above it always blocks first. That is why no tile here needs the base-strip walk-behind trick `outdoor-walls.json` relies on outdoors: there, a wall's height and footprint share one cell, so the player must be able to overlap its upper pixels. Here a wall's height is drawn as SEPARATE cells, so each one is wall through and through.",
+          "description": "A wall mass's interior — white edge to edge, no outline anywhere. Fill the middle of a mass with it. Solid as a whole cell because the art covers the whole cell, and because nothing in this sheet ever lets the player stand north of a wall's side face — the cap above it always blocks first. That is why no tile here needs the base-strip walk-behind trick `outdoor-walls` relies on outdoors: there, a wall's height and footprint share one cell, so the player must be able to overlap its upper pixels. Here a wall's height is drawn as SEPARATE cells, so each one is wall through and through.",
           "gid": 4216,
           "position": {
             "x": 80,
@@ -257,7 +257,7 @@
         },
         "indoor-rooms-6-1": {
           "name": "mass_east",
-          "description": "A wall mass's east edge — outline down x15. Repeat vertically. Solid as a whole cell because the art covers the whole cell, and because nothing in this sheet ever lets the player stand north of a wall's side face — the cap above it always blocks first. That is why no tile here needs the base-strip walk-behind trick `outdoor-walls.json` relies on outdoors: there, a wall's height and footprint share one cell, so the player must be able to overlap its upper pixels. Here a wall's height is drawn as SEPARATE cells, so each one is wall through and through.",
+          "description": "A wall mass's east edge — outline down x15. Repeat vertically. Solid as a whole cell because the art covers the whole cell, and because nothing in this sheet ever lets the player stand north of a wall's side face — the cap above it always blocks first. That is why no tile here needs the base-strip walk-behind trick `outdoor-walls` relies on outdoors: there, a wall's height and footprint share one cell, so the player must be able to overlap its upper pixels. Here a wall's height is drawn as SEPARATE cells, so each one is wall through and through.",
           "gid": 4217,
           "position": {
             "x": 96,
@@ -271,7 +271,7 @@
         },
         "indoor-rooms-7-1": {
           "name": "face_end_east",
-          "description": "The bottom of a wall's sage side face, closed on its EAST edge (x15) and by the outline across y15 where it meets the floor. Pixel-identical to the cell at (6, 3). Solid as a whole cell because the art covers the whole cell, and because nothing in this sheet ever lets the player stand north of a wall's side face — the cap above it always blocks first. That is why no tile here needs the base-strip walk-behind trick `outdoor-walls.json` relies on outdoors: there, a wall's height and footprint share one cell, so the player must be able to overlap its upper pixels. Here a wall's height is drawn as SEPARATE cells, so each one is wall through and through.",
+          "description": "The bottom of a wall's sage side face, closed on its EAST edge (x15) and by the outline across y15 where it meets the floor. Pixel-identical to the cell at (6, 3). Solid as a whole cell because the art covers the whole cell, and because nothing in this sheet ever lets the player stand north of a wall's side face — the cap above it always blocks first. That is why no tile here needs the base-strip walk-behind trick `outdoor-walls` relies on outdoors: there, a wall's height and footprint share one cell, so the player must be able to overlap its upper pixels. Here a wall's height is drawn as SEPARATE cells, so each one is wall through and through.",
           "gid": 4218,
           "position": {
             "x": 112,
@@ -332,7 +332,7 @@
         },
         "indoor-rooms-1-2": {
           "name": "face_end",
-          "description": "The bottom of a wall's sage side face — sage down to y14, then the outline at y15 that is the wall meeting the floor. Repeat horizontally. Pixel-identical to the cell at (5, 3). Solid as a whole cell because the art covers the whole cell, and because nothing in this sheet ever lets the player stand north of a wall's side face — the cap above it always blocks first. That is why no tile here needs the base-strip walk-behind trick `outdoor-walls.json` relies on outdoors: there, a wall's height and footprint share one cell, so the player must be able to overlap its upper pixels. Here a wall's height is drawn as SEPARATE cells, so each one is wall through and through.",
+          "description": "The bottom of a wall's sage side face — sage down to y14, then the outline at y15 that is the wall meeting the floor. Repeat horizontally. Pixel-identical to the cell at (5, 3). Solid as a whole cell because the art covers the whole cell, and because nothing in this sheet ever lets the player stand north of a wall's side face — the cap above it always blocks first. That is why no tile here needs the base-strip walk-behind trick `outdoor-walls` relies on outdoors: there, a wall's height and footprint share one cell, so the player must be able to overlap its upper pixels. Here a wall's height is drawn as SEPARATE cells, so each one is wall through and through.",
           "gid": 4222,
           "position": {
             "x": 16,
@@ -365,7 +365,7 @@
         },
         "indoor-rooms-3-2": {
           "name": "face_fill_east",
-          "description": "Wall side face, middle course, closed on its EAST edge (outline at x15). Tiles vertically between a cap above and a face_end below, for a wall taller than two cells. Solid as a whole cell because the art covers the whole cell, and because nothing in this sheet ever lets the player stand north of a wall's side face — the cap above it always blocks first. That is why no tile here needs the base-strip walk-behind trick `outdoor-walls.json` relies on outdoors: there, a wall's height and footprint share one cell, so the player must be able to overlap its upper pixels. Here a wall's height is drawn as SEPARATE cells, so each one is wall through and through.",
+          "description": "Wall side face, middle course, closed on its EAST edge (outline at x15). Tiles vertically between a cap above and a face_end below, for a wall taller than two cells. Solid as a whole cell because the art covers the whole cell, and because nothing in this sheet ever lets the player stand north of a wall's side face — the cap above it always blocks first. That is why no tile here needs the base-strip walk-behind trick `outdoor-walls` relies on outdoors: there, a wall's height and footprint share one cell, so the player must be able to overlap its upper pixels. Here a wall's height is drawn as SEPARATE cells, so each one is wall through and through.",
           "gid": 4224,
           "position": {
             "x": 48,
@@ -379,7 +379,7 @@
         },
         "indoor-rooms-4-2": {
           "name": "mass_face_start_west",
-          "description": "A mass's south-west corner where its side face begins: west outline down x0, cap ending at y5, sage face below. Solid as a whole cell because the art covers the whole cell, and because nothing in this sheet ever lets the player stand north of a wall's side face — the cap above it always blocks first. That is why no tile here needs the base-strip walk-behind trick `outdoor-walls.json` relies on outdoors: there, a wall's height and footprint share one cell, so the player must be able to overlap its upper pixels. Here a wall's height is drawn as SEPARATE cells, so each one is wall through and through.",
+          "description": "A mass's south-west corner where its side face begins: west outline down x0, cap ending at y5, sage face below. Solid as a whole cell because the art covers the whole cell, and because nothing in this sheet ever lets the player stand north of a wall's side face — the cap above it always blocks first. That is why no tile here needs the base-strip walk-behind trick `outdoor-walls` relies on outdoors: there, a wall's height and footprint share one cell, so the player must be able to overlap its upper pixels. Here a wall's height is drawn as SEPARATE cells, so each one is wall through and through.",
           "gid": 4225,
           "position": {
             "x": 64,
@@ -393,7 +393,7 @@
         },
         "indoor-rooms-5-2": {
           "name": "mass_face_start",
-          "description": "A mass's south edge where its side face begins — cap at y0-4 with no vertical outline, so it continues north into mass_interior, then the face from y6. Repeat horizontally. Solid as a whole cell because the art covers the whole cell, and because nothing in this sheet ever lets the player stand north of a wall's side face — the cap above it always blocks first. That is why no tile here needs the base-strip walk-behind trick `outdoor-walls.json` relies on outdoors: there, a wall's height and footprint share one cell, so the player must be able to overlap its upper pixels. Here a wall's height is drawn as SEPARATE cells, so each one is wall through and through.",
+          "description": "A mass's south edge where its side face begins — cap at y0-4 with no vertical outline, so it continues north into mass_interior, then the face from y6. Repeat horizontally. Solid as a whole cell because the art covers the whole cell, and because nothing in this sheet ever lets the player stand north of a wall's side face — the cap above it always blocks first. That is why no tile here needs the base-strip walk-behind trick `outdoor-walls` relies on outdoors: there, a wall's height and footprint share one cell, so the player must be able to overlap its upper pixels. Here a wall's height is drawn as SEPARATE cells, so each one is wall through and through.",
           "gid": 4226,
           "position": {
             "x": 80,
@@ -407,7 +407,7 @@
         },
         "indoor-rooms-6-2": {
           "name": "mass_face_start_east",
-          "description": "Mirror of mass_face_start_west — the mass's south-east corner, east outline down x15. Solid as a whole cell because the art covers the whole cell, and because nothing in this sheet ever lets the player stand north of a wall's side face — the cap above it always blocks first. That is why no tile here needs the base-strip walk-behind trick `outdoor-walls.json` relies on outdoors: there, a wall's height and footprint share one cell, so the player must be able to overlap its upper pixels. Here a wall's height is drawn as SEPARATE cells, so each one is wall through and through.",
+          "description": "Mirror of mass_face_start_west — the mass's south-east corner, east outline down x15. Solid as a whole cell because the art covers the whole cell, and because nothing in this sheet ever lets the player stand north of a wall's side face — the cap above it always blocks first. That is why no tile here needs the base-strip walk-behind trick `outdoor-walls` relies on outdoors: there, a wall's height and footprint share one cell, so the player must be able to overlap its upper pixels. Here a wall's height is drawn as SEPARATE cells, so each one is wall through and through.",
           "gid": 4227,
           "position": {
             "x": 96,
@@ -421,7 +421,7 @@
         },
         "indoor-rooms-7-2": {
           "name": "wall_run_north_west_end_faced",
-          "description": "Like mass_face_start_west but ALSO closed across y0, so its cap does not continue north — a wall exactly one cap deep, ending at its west edge, with a face below. Solid as a whole cell because the art covers the whole cell, and because nothing in this sheet ever lets the player stand north of a wall's side face — the cap above it always blocks first. That is why no tile here needs the base-strip walk-behind trick `outdoor-walls.json` relies on outdoors: there, a wall's height and footprint share one cell, so the player must be able to overlap its upper pixels. Here a wall's height is drawn as SEPARATE cells, so each one is wall through and through.",
+          "description": "Like mass_face_start_west but ALSO closed across y0, so its cap does not continue north — a wall exactly one cap deep, ending at its west edge, with a face below. Solid as a whole cell because the art covers the whole cell, and because nothing in this sheet ever lets the player stand north of a wall's side face — the cap above it always blocks first. That is why no tile here needs the base-strip walk-behind trick `outdoor-walls` relies on outdoors: there, a wall's height and footprint share one cell, so the player must be able to overlap its upper pixels. Here a wall's height is drawn as SEPARATE cells, so each one is wall through and through.",
           "gid": 4228,
           "position": {
             "x": 112,
@@ -520,7 +520,7 @@
         },
         "indoor-rooms-3-3": {
           "name": "face_fill_west",
-          "description": "Wall side face, middle course, closed on its WEST edge (outline at x0). Mirror of face_fill_east. Solid as a whole cell because the art covers the whole cell, and because nothing in this sheet ever lets the player stand north of a wall's side face — the cap above it always blocks first. That is why no tile here needs the base-strip walk-behind trick `outdoor-walls.json` relies on outdoors: there, a wall's height and footprint share one cell, so the player must be able to overlap its upper pixels. Here a wall's height is drawn as SEPARATE cells, so each one is wall through and through.",
+          "description": "Wall side face, middle course, closed on its WEST edge (outline at x0). Mirror of face_fill_east. Solid as a whole cell because the art covers the whole cell, and because nothing in this sheet ever lets the player stand north of a wall's side face — the cap above it always blocks first. That is why no tile here needs the base-strip walk-behind trick `outdoor-walls` relies on outdoors: there, a wall's height and footprint share one cell, so the player must be able to overlap its upper pixels. Here a wall's height is drawn as SEPARATE cells, so each one is wall through and through.",
           "gid": 4234,
           "position": {
             "x": 48,
@@ -534,7 +534,7 @@
         },
         "indoor-rooms-4-3": {
           "name": "face_end_west",
-          "description": "The bottom of a wall's side face, closed on its WEST edge (x0) and by the outline at y15. Pixel-identical to the cell at (7, 3). Solid as a whole cell because the art covers the whole cell, and because nothing in this sheet ever lets the player stand north of a wall's side face — the cap above it always blocks first. That is why no tile here needs the base-strip walk-behind trick `outdoor-walls.json` relies on outdoors: there, a wall's height and footprint share one cell, so the player must be able to overlap its upper pixels. Here a wall's height is drawn as SEPARATE cells, so each one is wall through and through.",
+          "description": "The bottom of a wall's side face, closed on its WEST edge (x0) and by the outline at y15. Pixel-identical to the cell at (7, 3). Solid as a whole cell because the art covers the whole cell, and because nothing in this sheet ever lets the player stand north of a wall's side face — the cap above it always blocks first. That is why no tile here needs the base-strip walk-behind trick `outdoor-walls` relies on outdoors: there, a wall's height and footprint share one cell, so the player must be able to overlap its upper pixels. Here a wall's height is drawn as SEPARATE cells, so each one is wall through and through.",
           "gid": 4235,
           "position": {
             "x": 64,
@@ -548,7 +548,7 @@
         },
         "indoor-rooms-5-3": {
           "name": "face_end_alt",
-          "description": "Pixel-identical to face_end at (1, 2) — the face bottom, no vertical outline. Declared separately because it is the copy the sample room actually uses under the north wall. Solid as a whole cell because the art covers the whole cell, and because nothing in this sheet ever lets the player stand north of a wall's side face — the cap above it always blocks first. That is why no tile here needs the base-strip walk-behind trick `outdoor-walls.json` relies on outdoors: there, a wall's height and footprint share one cell, so the player must be able to overlap its upper pixels. Here a wall's height is drawn as SEPARATE cells, so each one is wall through and through.",
+          "description": "Pixel-identical to face_end at (1, 2) — the face bottom, no vertical outline. Declared separately because it is the copy the sample room actually uses under the north wall. Solid as a whole cell because the art covers the whole cell, and because nothing in this sheet ever lets the player stand north of a wall's side face — the cap above it always blocks first. That is why no tile here needs the base-strip walk-behind trick `outdoor-walls` relies on outdoors: there, a wall's height and footprint share one cell, so the player must be able to overlap its upper pixels. Here a wall's height is drawn as SEPARATE cells, so each one is wall through and through.",
           "gid": 4236,
           "position": {
             "x": 80,
@@ -562,7 +562,7 @@
         },
         "indoor-rooms-6-3": {
           "name": "face_end_east_alt",
-          "description": "Pixel-identical to face_end_east at (7, 1) — the face bottom closed on its east edge. Solid as a whole cell because the art covers the whole cell, and because nothing in this sheet ever lets the player stand north of a wall's side face — the cap above it always blocks first. That is why no tile here needs the base-strip walk-behind trick `outdoor-walls.json` relies on outdoors: there, a wall's height and footprint share one cell, so the player must be able to overlap its upper pixels. Here a wall's height is drawn as SEPARATE cells, so each one is wall through and through.",
+          "description": "Pixel-identical to face_end_east at (7, 1) — the face bottom closed on its east edge. Solid as a whole cell because the art covers the whole cell, and because nothing in this sheet ever lets the player stand north of a wall's side face — the cap above it always blocks first. That is why no tile here needs the base-strip walk-behind trick `outdoor-walls` relies on outdoors: there, a wall's height and footprint share one cell, so the player must be able to overlap its upper pixels. Here a wall's height is drawn as SEPARATE cells, so each one is wall through and through.",
           "gid": 4237,
           "position": {
             "x": 96,
@@ -576,7 +576,7 @@
         },
         "indoor-rooms-7-3": {
           "name": "face_end_west_alt",
-          "description": "Pixel-identical to face_end_west at (4, 3) — the face bottom closed on its west edge. Solid as a whole cell because the art covers the whole cell, and because nothing in this sheet ever lets the player stand north of a wall's side face — the cap above it always blocks first. That is why no tile here needs the base-strip walk-behind trick `outdoor-walls.json` relies on outdoors: there, a wall's height and footprint share one cell, so the player must be able to overlap its upper pixels. Here a wall's height is drawn as SEPARATE cells, so each one is wall through and through.",
+          "description": "Pixel-identical to face_end_west at (4, 3) — the face bottom closed on its west edge. Solid as a whole cell because the art covers the whole cell, and because nothing in this sheet ever lets the player stand north of a wall's side face — the cap above it always blocks first. That is why no tile here needs the base-strip walk-behind trick `outdoor-walls` relies on outdoors: there, a wall's height and footprint share one cell, so the player must be able to overlap its upper pixels. Here a wall's height is drawn as SEPARATE cells, so each one is wall through and through.",
           "gid": 4238,
           "position": {
             "x": 112,
@@ -660,7 +660,7 @@
         },
         "indoor-rooms-3-4": {
           "name": "face_fill",
-          "description": "Wall side face, middle course, no outline on any edge — sage across the whole cell. Tiles in both axes, so it fills the middle of any face taller or wider than the pieces around it. Solid as a whole cell because the art covers the whole cell, and because nothing in this sheet ever lets the player stand north of a wall's side face — the cap above it always blocks first. That is why no tile here needs the base-strip walk-behind trick `outdoor-walls.json` relies on outdoors: there, a wall's height and footprint share one cell, so the player must be able to overlap its upper pixels. Here a wall's height is drawn as SEPARATE cells, so each one is wall through and through.",
+          "description": "Wall side face, middle course, no outline on any edge — sage across the whole cell. Tiles in both axes, so it fills the middle of any face taller or wider than the pieces around it. Solid as a whole cell because the art covers the whole cell, and because nothing in this sheet ever lets the player stand north of a wall's side face — the cap above it always blocks first. That is why no tile here needs the base-strip walk-behind trick `outdoor-walls` relies on outdoors: there, a wall's height and footprint share one cell, so the player must be able to overlap its upper pixels. Here a wall's height is drawn as SEPARATE cells, so each one is wall through and through.",
           "gid": 4244,
           "position": {
             "x": 48,
@@ -716,7 +716,7 @@
         },
         "indoor-rooms-7-4": {
           "name": "pier_corner_west_to_south",
-          "description": "A cap band arriving from the WEST that turns south into a full-width wall: band closed at x15, wall below outlined down both edges. The north-east corner of a free-standing interior wall. Solid as a whole cell because the art covers the whole cell, and because nothing in this sheet ever lets the player stand north of a wall's side face — the cap above it always blocks first. That is why no tile here needs the base-strip walk-behind trick `outdoor-walls.json` relies on outdoors: there, a wall's height and footprint share one cell, so the player must be able to overlap its upper pixels. Here a wall's height is drawn as SEPARATE cells, so each one is wall through and through.",
+          "description": "A cap band arriving from the WEST that turns south into a full-width wall: band closed at x15, wall below outlined down both edges. The north-east corner of a free-standing interior wall. Solid as a whole cell because the art covers the whole cell, and because nothing in this sheet ever lets the player stand north of a wall's side face — the cap above it always blocks first. That is why no tile here needs the base-strip walk-behind trick `outdoor-walls` relies on outdoors: there, a wall's height and footprint share one cell, so the player must be able to overlap its upper pixels. Here a wall's height is drawn as SEPARATE cells, so each one is wall through and through.",
           "gid": 4248,
           "position": {
             "x": 112,
@@ -730,7 +730,7 @@
         },
         "indoor-rooms-8-4": {
           "name": "pier_tee_from_band",
-          "description": "A cap band running clean through (white across all of y1-4) with a full-width wall dropping south below it — the T-piece, for where an east-west run continues PAST a north-south wall instead of turning at it. Solid as a whole cell because the art covers the whole cell, and because nothing in this sheet ever lets the player stand north of a wall's side face — the cap above it always blocks first. That is why no tile here needs the base-strip walk-behind trick `outdoor-walls.json` relies on outdoors: there, a wall's height and footprint share one cell, so the player must be able to overlap its upper pixels. Here a wall's height is drawn as SEPARATE cells, so each one is wall through and through.",
+          "description": "A cap band running clean through (white across all of y1-4) with a full-width wall dropping south below it — the T-piece, for where an east-west run continues PAST a north-south wall instead of turning at it. Solid as a whole cell because the art covers the whole cell, and because nothing in this sheet ever lets the player stand north of a wall's side face — the cap above it always blocks first. That is why no tile here needs the base-strip walk-behind trick `outdoor-walls` relies on outdoors: there, a wall's height and footprint share one cell, so the player must be able to overlap its upper pixels. Here a wall's height is drawn as SEPARATE cells, so each one is wall through and through.",
           "gid": 4249,
           "position": {
             "x": 128,
@@ -744,7 +744,7 @@
         },
         "indoor-rooms-9-4": {
           "name": "pier_corner_east_to_south",
-          "description": "Mirror of pier_corner_west_to_south — the band arrives from the EAST and turns south. The north-west corner of a free-standing interior wall. Solid as a whole cell because the art covers the whole cell, and because nothing in this sheet ever lets the player stand north of a wall's side face — the cap above it always blocks first. That is why no tile here needs the base-strip walk-behind trick `outdoor-walls.json` relies on outdoors: there, a wall's height and footprint share one cell, so the player must be able to overlap its upper pixels. Here a wall's height is drawn as SEPARATE cells, so each one is wall through and through.",
+          "description": "Mirror of pier_corner_west_to_south — the band arrives from the EAST and turns south. The north-west corner of a free-standing interior wall. Solid as a whole cell because the art covers the whole cell, and because nothing in this sheet ever lets the player stand north of a wall's side face — the cap above it always blocks first. That is why no tile here needs the base-strip walk-behind trick `outdoor-walls` relies on outdoors: there, a wall's height and footprint share one cell, so the player must be able to overlap its upper pixels. Here a wall's height is drawn as SEPARATE cells, so each one is wall through and through.",
           "gid": 4250,
           "position": {
             "x": 144,
@@ -870,7 +870,7 @@
         },
         "indoor-rooms-8-5": {
           "name": "pier_north_cap",
-          "description": "North cap of a free-standing interior wall — outline across y0 and down both edges, open at the bottom so it continues south. Pixel-identical to the cell at (6, 6). Solid as a whole cell because the art covers the whole cell, and because nothing in this sheet ever lets the player stand north of a wall's side face — the cap above it always blocks first. That is why no tile here needs the base-strip walk-behind trick `outdoor-walls.json` relies on outdoors: there, a wall's height and footprint share one cell, so the player must be able to overlap its upper pixels. Here a wall's height is drawn as SEPARATE cells, so each one is wall through and through.",
+          "description": "North cap of a free-standing interior wall — outline across y0 and down both edges, open at the bottom so it continues south. Pixel-identical to the cell at (6, 6). Solid as a whole cell because the art covers the whole cell, and because nothing in this sheet ever lets the player stand north of a wall's side face — the cap above it always blocks first. That is why no tile here needs the base-strip walk-behind trick `outdoor-walls` relies on outdoors: there, a wall's height and footprint share one cell, so the player must be able to overlap its upper pixels. Here a wall's height is drawn as SEPARATE cells, so each one is wall through and through.",
           "gid": 4259,
           "position": {
             "x": 128,
@@ -1025,7 +1025,7 @@
         },
         "indoor-rooms-8-6": {
           "name": "pier_run",
-          "description": "A free-standing interior wall's vertical run, repeat vertically — outline down x0 and x15, white between, no horizontal outline so it tiles against itself. Solid as a whole cell because the art covers the whole cell, and because nothing in this sheet ever lets the player stand north of a wall's side face — the cap above it always blocks first. That is why no tile here needs the base-strip walk-behind trick `outdoor-walls.json` relies on outdoors: there, a wall's height and footprint share one cell, so the player must be able to overlap its upper pixels. Here a wall's height is drawn as SEPARATE cells, so each one is wall through and through.",
+          "description": "A free-standing interior wall's vertical run, repeat vertically — outline down x0 and x15, white between, no horizontal outline so it tiles against itself. Solid as a whole cell because the art covers the whole cell, and because nothing in this sheet ever lets the player stand north of a wall's side face — the cap above it always blocks first. That is why no tile here needs the base-strip walk-behind trick `outdoor-walls` relies on outdoors: there, a wall's height and footprint share one cell, so the player must be able to overlap its upper pixels. Here a wall's height is drawn as SEPARATE cells, so each one is wall through and through.",
           "gid": 4269,
           "position": {
             "x": 128,
@@ -1180,7 +1180,7 @@
         },
         "indoor-rooms-8-7": {
           "name": "pier_face_start",
-          "description": "Where a free-standing wall running south TURNS to show its side: cap ends at the outline across y5, sage face from y6. This is how a wall terminates in open floor rather than against another wall. Solid as a whole cell because the art covers the whole cell, and because nothing in this sheet ever lets the player stand north of a wall's side face — the cap above it always blocks first. That is why no tile here needs the base-strip walk-behind trick `outdoor-walls.json` relies on outdoors: there, a wall's height and footprint share one cell, so the player must be able to overlap its upper pixels. Here a wall's height is drawn as SEPARATE cells, so each one is wall through and through.",
+          "description": "Where a free-standing wall running south TURNS to show its side: cap ends at the outline across y5, sage face from y6. This is how a wall terminates in open floor rather than against another wall. Solid as a whole cell because the art covers the whole cell, and because nothing in this sheet ever lets the player stand north of a wall's side face — the cap above it always blocks first. That is why no tile here needs the base-strip walk-behind trick `outdoor-walls` relies on outdoors: there, a wall's height and footprint share one cell, so the player must be able to overlap its upper pixels. Here a wall's height is drawn as SEPARATE cells, so each one is wall through and through.",
           "gid": 4279,
           "position": {
             "x": 128,
@@ -1346,7 +1346,7 @@
         },
         "indoor-rooms-8-8": {
           "name": "pier_face_end",
-          "description": "That face closing — sage to y14, then the outline at y15 where the wall meets the floor. The last cell of a free-standing wall. Solid as a whole cell because the art covers the whole cell, and because nothing in this sheet ever lets the player stand north of a wall's side face — the cap above it always blocks first. That is why no tile here needs the base-strip walk-behind trick `outdoor-walls.json` relies on outdoors: there, a wall's height and footprint share one cell, so the player must be able to overlap its upper pixels. Here a wall's height is drawn as SEPARATE cells, so each one is wall through and through.",
+          "description": "That face closing — sage to y14, then the outline at y15 where the wall meets the floor. The last cell of a free-standing wall. Solid as a whole cell because the art covers the whole cell, and because nothing in this sheet ever lets the player stand north of a wall's side face — the cap above it always blocks first. That is why no tile here needs the base-strip walk-behind trick `outdoor-walls` relies on outdoors: there, a wall's height and footprint share one cell, so the player must be able to overlap its upper pixels. Here a wall's height is drawn as SEPARATE cells, so each one is wall through and through.",
           "gid": 4289,
           "position": {
             "x": 128,

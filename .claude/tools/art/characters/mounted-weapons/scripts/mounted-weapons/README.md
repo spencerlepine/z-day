@@ -41,13 +41,13 @@ $PY scripts/mounted-weapons/make-previews.py [mounted-<name> ...]  # previews wi
 $PY -m spritegen preview models/<name>.model                         # rest.png, model.png, turntable.gif
 ```
 
-`make-sheets.py` writes the 50cal's layout: `56x56-idle-sheet.png` + `idle.json` (seven rows in one
-strip, `idle_<row>_0`), `56x56-fire-sheet.png` + `fire.json` (the same frames as `fire_<row>_0`,
+`make-sheets.py` writes the 50cal's layout: `idle.png` + `idle.json` (seven rows in one
+strip, `idle_<row>_0`), `fire.png` + `fire.json` (the same frames as `fire_<row>_0`,
 no flash yet) and `floor.png`. Copy `output/<name>/game/*` to
-`content/art-v1/mounted-weapons/<name>/`.
+`content/art-v2/world/shared/mounted-weapons/<name>/`.
 
 `make-projectiles.py` draws the in-flight sprites (`ballista-bolt`, `sonic-wave`, `twin-tracer`)
-straight into `content/art-v1/items/projectile-weapons/` (`MountedWeaponDef.tracerSprite`).
+straight into `content/art-v2/world/shared/projectiles/` (`MountedWeaponDef.tracerSprite`).
 The mk19, potato cannon, recoilless and rocket pods fire the player's grenade, potato and
 `rocket-tiny` rounds instead (`MountedWeaponDef.round`).
 
@@ -91,14 +91,14 @@ turret line up placed at the same point. The game draws the hull as a still (`Mo
 and hides the gunner; the hatch says whether it's manned: `idle` has it open, `manned` and `fire` shut.
 
 ```bash
-$PY scripts/mounted-weapons/make-sheets.py mounted-tank-turret mounted-tank-turret-tan  # + 128x104-manned-sheet / manned.json
+$PY scripts/mounted-weapons/make-sheets.py mounted-tank-turret mounted-tank-turret-tan  # + manned.png / manned.json
 $PY scripts/mounted-weapons/make-tank.py tank          # hull-*.png + static-*.png -> output/tank-hull[-tan]/game/,
                                                                     # rest-on-hull.png, turntable-on-hull-*.gif
 $PY scripts/mounted-weapons/make-tank.py tank --fire   # fire-on-hull.gif, fire_strip.png
 ```
 
 Copy `output/mounted-tank-turret/game/*` and `output/tank-hull/game/*` to
-`content/art-v1/mounted-weapons/mounted-tank-olive/` (the `-tan` pair to `mounted-tank-tan/`).
+`content/art-v2/world/shared/mounted-weapons/mounted-tank-olive/` (the `-tan` pair to `mounted-tank-tan/`).
 The hull is rendered at yaw 0 (east-west) and -90 (north-south); the barrel reaches past the
 renderer's default ray start, hence `render.reach: 6` in both models.
 
@@ -111,7 +111,7 @@ tank (`VEHICLES` in `make-tank.py`), but in a 96x80 frame anchored at [48, 48.5]
 the feet), and draw them over the hull and over or under the turret in `make-previews.py`'s order.
 In game that is `gunnerLift: 10` plus `gunnerCropBottom: 6`, which sorts the gunner between hull and
 turret. Copy `output/mounted-humvee-turret/game/*` and `output/humvee-hull/game/hull-*.png` to
-`content/art-v1/mounted-weapons/mounted-humvee-olive/` (the `-tan` pair to `mounted-humvee-tan/`).
+`content/art-v2/world/shared/mounted-weapons/mounted-humvee-olive/` (the `-tan` pair to `mounted-humvee-tan/`).
 
 ```bash
 $PY scripts/mounted-weapons/make-sheets.py mounted-humvee-turret mounted-humvee-turret-tan

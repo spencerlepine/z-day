@@ -31,19 +31,19 @@ export const WORLD_EFFECT_DEFS: Record<WorldEffectType, WorldEffectDef> = {
 	// Anchor row 14 of a 16 px cell: the fire's base sits on the tile, its art filling the tile.
 	[WorldEffectType.SMOLDER_SMALL]: {
 		sheet: 'smolder-small',
-		atlas: '/sprites/vfx/smolder-small/smolder-small.json',
+		atlas: '/art/world/shared/vfx/smolder-small.json',
 		groundRow: 14,
 	},
 	// The same ground row, so the bottom 16 px land exactly where the small variant's do.
 	[WorldEffectType.SMOLDER_TALL]: {
 		sheet: 'smolder-tall',
-		atlas: '/sprites/vfx/smolder-tall/smolder-tall.json',
+		atlas: '/art/world/shared/vfx/smolder-tall.json',
 		groundRow: 14,
 	},
 	// The source at the grate cell's centre, so the column rises out of the middle of it.
 	[WorldEffectType.STEAM]: {
 		sheet: 'steam',
-		atlas: '/sprites/vfx/steam/steam.json',
+		atlas: '/art/world/shared/vfx/steam.json',
 		groundRow: 8,
 	},
 };

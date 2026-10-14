@@ -2,9 +2,9 @@ name: hemlock-trees
 firstgid: 5001
 max_tiles: 300
 columns: 16
-png: content/art-v1/tiles/objects/static/16x16-hemlock-trees.png
-json: content/art-v1/tiles/objects/static/hemlock-trees.json
-game_image: /sprites/tiles/objects/static/16x16-hemlock-trees.png
+png: content/art-v2/world/outdoor/biome/props/hemlock-trees.png
+json: content/art-v2/world/outdoor/biome/props/hemlock-trees.json
+game_image: /art/world/outdoor/biome/props/hemlock-trees.png
 # Trees: bullets punch through (TilesetSystem `bulletCanPenetrate`).
 bullet_can_penetrate: true
 minimap_color: "#263a2e"

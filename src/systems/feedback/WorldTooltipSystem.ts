@@ -90,12 +90,12 @@ const KEY_ONLY_PADDING = 1;
  * legible over bright grass), a metal rim lit along the top, a recess line, then the face, which
  * wears the menus' grime. Nine-sliced, so only the flat runs stretch.
  */
-const BUBBLE_SRC = '/sprites/ui/9x9-world-bubble.png';
-const BUBBLE_WARN_SRC = '/sprites/ui/9x9-world-bubble-warn.png';
-const TAIL_SRC = '/sprites/ui/8x4-world-tail.png';
-const TAIL_WARN_SRC = '/sprites/ui/8x4-world-tail-warn.png';
-const KEYCAP_SRC = '/sprites/ui/5x5-world-keycap.png';
-const GRIME_SRC = '/sprites/ui/32x32-grime-face.png';
+const BUBBLE_SRC = '/art/ui/prompts/bubble.png';
+const BUBBLE_WARN_SRC = '/art/ui/prompts/bubble-warn.png';
+const TAIL_SRC = '/art/ui/prompts/tail.png';
+const TAIL_WARN_SRC = '/art/ui/prompts/tail-warn.png';
+const KEYCAP_SRC = '/art/ui/prompts/keycap.png';
+const GRIME_SRC = '/art/ui/chrome/grime-face.png';
 
 /** Ring + rim + recess, in bubble pixels: where the face (and the grime over it) starts. */
 const CHROME = 3;

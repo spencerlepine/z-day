@@ -65,7 +65,7 @@ export interface BatTypeDef {
 
 export const BAT_TYPES: Record<BatType, BatTypeDef> = {
 	[BatType.BROWN]: {
-		sprite: '/sprites/characters/bat/',
+		sprite: '/art/world/characters/passive/animals/bat/',
 		hangArtAbovePx: 8,
 		hangArtSpanX: {
 			[Direction.DOWN]: [5, 11],

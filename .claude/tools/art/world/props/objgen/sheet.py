@@ -17,7 +17,7 @@ Gids are first-fit in the order objects are listed, so APPENDING an object never
 one; reordering or removing does, and would break every map that already places them.
 
 A sheet with `format: atlas` is an interactable sprite atlas instead (the `frames` format
-`SpriteAtlas` reads, beside `content/art-v1/tiles/objects/interactable/`): one named frame per
+`SpriteAtlas` reads, into the art-v2 folder its `.sheet.yaml` names): one named frame per
 object, its `solid` the object's foot boxes, and with `highlight: true` a `<name>-highlight` copy
 ringed 1 px in the palette's `highlight` colour, which the game draws while the player is in reach.
 Frames are addressed by name, so an atlas has no gids and its order is free.

@@ -1,0 +1,27 @@
+{
+  "frames": {
+    "rocket-explosion_0": { "frame": { "x": 0, "y": 0, "w": 24, "h": 24 } },
+    "rocket-explosion_1": { "frame": { "x": 24, "y": 0, "w": 24, "h": 24 } },
+    "rocket-explosion_2": { "frame": { "x": 48, "y": 0, "w": 24, "h": 24 } },
+    "rocket-explosion_3": { "frame": { "x": 72, "y": 0, "w": 24, "h": 24 } },
+    "rocket-explosion_4": { "frame": { "x": 96, "y": 0, "w": 24, "h": 24 } },
+    "rocket-explosion_5": { "frame": { "x": 120, "y": 0, "w": 24, "h": 24 } },
+    "rocket-explosion_6": { "frame": { "x": 144, "y": 0, "w": 24, "h": 24 } },
+    "rocket-explosion_7": { "frame": { "x": 168, "y": 0, "w": 24, "h": 24 } },
+    "rocket-explosion_8": { "frame": { "x": 192, "y": 0, "w": 24, "h": 24 } },
+    "rocket-explosion_9": { "frame": { "x": 216, "y": 0, "w": 24, "h": 24 } },
+    "rocket-explosion_10": { "frame": { "x": 240, "y": 0, "w": 24, "h": 24 } },
+    "rocket-explosion_11": { "frame": { "x": 264, "y": 0, "w": 24, "h": 24 } }
+  },
+  "animations": {
+    "rocket-explosion": ["rocket-explosion_0", "rocket-explosion_1", "rocket-explosion_2", "rocket-explosion_3", "rocket-explosion_4", "rocket-explosion_5", "rocket-explosion_6", "rocket-explosion_7", "rocket-explosion_8", "rocket-explosion_9", "rocket-explosion_10", "rocket-explosion_11"]
+  },
+  "meta": {
+    "image": "rocket-explosion.png",
+    "size": { "w": 288, "h": 24 },
+    "scale": 1,
+    "fps": 12,
+    "loop": false,
+    "anchor": { "x": 12, "y": 18 }
+  }
+}

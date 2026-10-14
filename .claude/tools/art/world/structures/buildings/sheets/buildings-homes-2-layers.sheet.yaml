@@ -4,12 +4,12 @@ name: buildings-homes-2-layers
 firstgid: 540001
 max_tiles: 10000
 columns: 48
-png: content/art-v1/tiles/objects/static/16x16-buildings-homes-2-layers.png
-json: content/art-v1/tiles/objects/static/buildings-homes-2-layers.json
-game_image: /sprites/tiles/objects/static/16x16-buildings-homes-2-layers.png
-doors_png: content/art-v1/tiles/objects/interactable/16x16-buildings-homes-2-layers-doors.png
-doors_json: content/art-v1/tiles/objects/interactable/buildings-homes-2-layers-doors.json
-doors_game_image: /sprites/tiles/objects/interactable/16x16-buildings-homes-2-layers-doors.png
+png: content/art-v2/world/outdoor/structures/buildings/buildings-homes-2-layers.png
+json: content/art-v2/world/outdoor/structures/buildings/buildings-homes-2-layers.json
+game_image: /art/world/outdoor/structures/buildings/buildings-homes-2-layers.png
+doors_png: content/art-v2/world/outdoor/structures/building-doors/buildings-homes-2-layers-doors.png
+doors_json: content/art-v2/world/outdoor/structures/building-doors/buildings-homes-2-layers-doors.json
+doors_game_image: /art/world/outdoor/structures/building-doors/buildings-homes-2-layers-doors.png
 minimap_color: "#5c5850"
 description: >-
   Layer variants (opt-in conditions fortified-1, fortified-2) of the buildings-homes-2 models; map gen draws them through

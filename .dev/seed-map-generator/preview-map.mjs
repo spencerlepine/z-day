@@ -31,13 +31,13 @@ import { existsSync, readdirSync, readFileSync, renameSync, statSync } from 'fs'
 import { createServer } from 'http';
 import { tmpdir } from 'os';
 import { extname, join, normalize, resolve } from 'path';
-import { servedFile, SPRITES_DIR } from '../../content/servedPaths.ts';
+import { GROUND_TILESETS, servedFile, SPRITES_DIR } from '../../content/servedPaths.ts';
 
 const TOOL_DIR = import.meta.dirname;
 const GAME_ROOT = resolve(TOOL_DIR, '..', '..');
 const ASSETS = join(GAME_ROOT, 'src', 'assets');
 const MAPS_DIR = join(ASSETS, 'maps');
-const GROUND_SHEETS = join(GAME_ROOT, SPRITES_DIR, 'tiles', 'ground', 'tilesets.json');
+const GROUND_SHEETS = join(GAME_ROOT, GROUND_TILESETS);
 const OBJECTS_DIR = join(GAME_ROOT, SPRITES_DIR, 'tiles', 'objects');
 const PAGE = join(TOOL_DIR, 'preview-map.html');
 const TERRAIN_CACHE = join(tmpdir(), 'z-day-preview-terrain.json');

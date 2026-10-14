@@ -10,7 +10,7 @@ const REPO_ROOT = join(__dirname, '..');
 const yamlFiles = (readdirSync(CONTENT_DIR, { recursive: true }) as string[]).filter((f) => /\.ya?ml$/.test(f)).sort();
 const load = (file: string): unknown => parse(readFileSync(join(CONTENT_DIR, file), 'utf8'));
 
-// An asset reference is any string value that looks like a served asset path, e.g. /sfx/music/day-20.ogg or /sprites/hud/x.png.
+// An asset reference is any string value that looks like a served asset path, e.g. /sfx/music/day-20.ogg or /art/ui/hud/x.png.
 const ASSET_PATH = /^\/[\w./-]+\.(png|json|ogg|mp3|wav)$/;
 
 function assetPaths(value: unknown): string[] {

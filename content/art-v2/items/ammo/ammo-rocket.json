@@ -1,0 +1,15 @@
+{
+  "image": "/art/items/ammo/ammo-rocket.png",
+  "size": {
+    "w": 24,
+    "h": 24
+  },
+  "frames": {
+    "ammo-rocket": {
+      "x": 0,
+      "y": 0,
+      "w": 24,
+      "h": 24
+    }
+  }
+}

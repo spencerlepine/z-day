@@ -30,7 +30,7 @@ const CROSSHAIR_WIDTH_PX = 15;
 /** Squashed to 0.75 for the 3/4 view, like the ground rings. */
 const CROSSHAIR_HEIGHT_PX = 11;
 const CROSSHAIR_TEXTURE_URL = resolveAssetPath(
-	'/sprites/hud/15x11-crosshair.png',
+	'/art/ui/hud/crosshair/crosshair.png',
 );
 
 const MAX_SCALE = 1;

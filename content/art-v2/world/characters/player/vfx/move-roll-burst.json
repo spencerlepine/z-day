@@ -1,0 +1,41 @@
+{
+  "frames": {
+    "move-roll-burst_0_0": { "frame": { "x": 0, "y": 0, "w": 20, "h": 16 } },
+    "move-roll-burst_0_1": { "frame": { "x": 20, "y": 0, "w": 20, "h": 16 } },
+    "move-roll-burst_0_2": { "frame": { "x": 40, "y": 0, "w": 20, "h": 16 } },
+    "move-roll-burst_0_3": { "frame": { "x": 60, "y": 0, "w": 20, "h": 16 } },
+    "move-roll-burst_0_4": { "frame": { "x": 80, "y": 0, "w": 20, "h": 16 } },
+    "move-roll-burst_0_5": { "frame": { "x": 100, "y": 0, "w": 20, "h": 16 } },
+    "move-roll-burst_0_6": { "frame": { "x": 120, "y": 0, "w": 20, "h": 16 } },
+    "move-roll-burst_0_7": { "frame": { "x": 140, "y": 0, "w": 20, "h": 16 } },
+    "move-roll-burst_1_0": { "frame": { "x": 0, "y": 16, "w": 20, "h": 16 } },
+    "move-roll-burst_1_1": { "frame": { "x": 20, "y": 16, "w": 20, "h": 16 } },
+    "move-roll-burst_1_2": { "frame": { "x": 40, "y": 16, "w": 20, "h": 16 } },
+    "move-roll-burst_1_3": { "frame": { "x": 60, "y": 16, "w": 20, "h": 16 } },
+    "move-roll-burst_1_4": { "frame": { "x": 80, "y": 16, "w": 20, "h": 16 } },
+    "move-roll-burst_1_5": { "frame": { "x": 100, "y": 16, "w": 20, "h": 16 } },
+    "move-roll-burst_1_6": { "frame": { "x": 120, "y": 16, "w": 20, "h": 16 } },
+    "move-roll-burst_1_7": { "frame": { "x": 140, "y": 16, "w": 20, "h": 16 } },
+    "move-roll-burst_2_0": { "frame": { "x": 0, "y": 32, "w": 20, "h": 16 } },
+    "move-roll-burst_2_1": { "frame": { "x": 20, "y": 32, "w": 20, "h": 16 } },
+    "move-roll-burst_2_2": { "frame": { "x": 40, "y": 32, "w": 20, "h": 16 } },
+    "move-roll-burst_2_3": { "frame": { "x": 60, "y": 32, "w": 20, "h": 16 } },
+    "move-roll-burst_2_4": { "frame": { "x": 80, "y": 32, "w": 20, "h": 16 } },
+    "move-roll-burst_2_5": { "frame": { "x": 100, "y": 32, "w": 20, "h": 16 } },
+    "move-roll-burst_2_6": { "frame": { "x": 120, "y": 32, "w": 20, "h": 16 } },
+    "move-roll-burst_2_7": { "frame": { "x": 140, "y": 32, "w": 20, "h": 16 } }
+  },
+  "animations": {
+    "move-roll-burst_0": ["move-roll-burst_0_0", "move-roll-burst_0_1", "move-roll-burst_0_2", "move-roll-burst_0_3", "move-roll-burst_0_4", "move-roll-burst_0_5", "move-roll-burst_0_6", "move-roll-burst_0_7"],
+    "move-roll-burst_1": ["move-roll-burst_1_0", "move-roll-burst_1_1", "move-roll-burst_1_2", "move-roll-burst_1_3", "move-roll-burst_1_4", "move-roll-burst_1_5", "move-roll-burst_1_6", "move-roll-burst_1_7"],
+    "move-roll-burst_2": ["move-roll-burst_2_0", "move-roll-burst_2_1", "move-roll-burst_2_2", "move-roll-burst_2_3", "move-roll-burst_2_4", "move-roll-burst_2_5", "move-roll-burst_2_6", "move-roll-burst_2_7"]
+  },
+  "meta": {
+    "image": "move-roll-burst.png",
+    "size": { "w": 160, "h": 48 },
+    "scale": 1,
+    "fps": 12,
+    "loop": false,
+    "anchor": { "x": 10, "y": 8 }
+  }
+}

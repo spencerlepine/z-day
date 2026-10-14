@@ -11,18 +11,18 @@
     - { material: swamp-water, patches: { scale: 22, coverage: 0.22 } }
     - { material: dead-grass, patches: { scale: 18, coverage: 0.1 } }
   sheets:
-    - /sprites/tiles/ground/16x16-dirt.png
-    - /sprites/tiles/ground/16x16-bog.png
-    - /sprites/tiles/ground/16x16-swamp-water.png
-    - /sprites/tiles/ground/16x16-dead-grass.png
-    - /sprites/tiles/objects/static/swamp-trees.json
-    - /sprites/tiles/objects/static/oak-trees.json
-    - /sprites/tiles/objects/static/hemlock-trees.json
-    - /sprites/tiles/objects/static/prunus-trees.json
-    - /sprites/tiles/objects/static/logs.json
-    - /sprites/tiles/objects/static/shrubs.json
-    - /sprites/tiles/objects/static/boulders.json
-    - /sprites/tiles/objects/static/ground-cover.json
+    - /art/world/outdoor/biome/terrain/dirt.png
+    - /art/world/outdoor/biome/terrain/bog.png
+    - /art/world/shared/water/swamp-water.png
+    - /art/world/outdoor/biome/terrain/dead-grass.png
+    - /art/world/outdoor/biome/props/swamp-trees.json
+    - /art/world/outdoor/biome/props/oak-trees.json
+    - /art/world/outdoor/biome/props/hemlock-trees.json
+    - /art/world/outdoor/biome/props/prunus-trees.json
+    - /art/world/outdoor/biome/props/logs.json
+    - /art/world/outdoor/biome/props/shrubs.json
+    - /art/world/outdoor/biome/props/boulders.json
+    - /art/world/outdoor/biome/decor/ground-cover.json
   forest:
     cover: 0.3
     on: [bog, dead-grass, dirt]
@@ -52,18 +52,18 @@
     - { material: swamp-water, patches: { scale: 24, coverage: 0.3 } }
     - { material: sand, border: { within: [2, 6], scale: 30 } }
   sheets:
-    - /sprites/tiles/ground/16x16-dirt.png
-    - /sprites/tiles/ground/16x16-bog.png
-    - /sprites/tiles/ground/16x16-swamp-water.png
-    - /sprites/tiles/ground/16x16-sand.png
-    - /sprites/tiles/objects/static/swamp-trees.json
-    - /sprites/tiles/objects/static/oak-trees.json
-    - /sprites/tiles/objects/static/hemlock-trees.json
-    - /sprites/tiles/objects/static/prunus-trees.json
-    - /sprites/tiles/objects/static/logs.json
-    - /sprites/tiles/objects/static/shrubs.json
-    - /sprites/tiles/objects/static/boulders.json
-    - /sprites/tiles/objects/static/ground-cover.json
+    - /art/world/outdoor/biome/terrain/dirt.png
+    - /art/world/outdoor/biome/terrain/bog.png
+    - /art/world/shared/water/swamp-water.png
+    - /art/world/outdoor/biome/terrain/sand.png
+    - /art/world/outdoor/biome/props/swamp-trees.json
+    - /art/world/outdoor/biome/props/oak-trees.json
+    - /art/world/outdoor/biome/props/hemlock-trees.json
+    - /art/world/outdoor/biome/props/prunus-trees.json
+    - /art/world/outdoor/biome/props/logs.json
+    - /art/world/outdoor/biome/props/shrubs.json
+    - /art/world/outdoor/biome/props/boulders.json
+    - /art/world/outdoor/biome/decor/ground-cover.json
   forest:
     cover: 0.45
     on: [bog, dead-grass, dirt]
@@ -92,16 +92,16 @@
     - { material: sand, border: { within: [6, 28], scale: 45 } }
     - { material: grass, border: { within: 10 } }
   sheets:
-    - /sprites/tiles/ground/16x16-dirt.png
-    - /sprites/tiles/ground/16x16-water.png
-    - /sprites/tiles/ground/16x16-sand.png
-    - /sprites/tiles/ground/16x16-grass.png
-    - /sprites/tiles/objects/static/oak-trees.json
-    - /sprites/tiles/objects/static/prunus-trees.json
-    - /sprites/tiles/objects/static/boulders.json
-    - /sprites/tiles/objects/static/logs.json
-    - /sprites/tiles/objects/static/shrubs.json
-    - /sprites/tiles/objects/static/ground-cover.json
+    - /art/world/outdoor/biome/terrain/dirt.png
+    - /art/world/shared/water/water.png
+    - /art/world/outdoor/biome/terrain/sand.png
+    - /art/world/outdoor/biome/terrain/grass.png
+    - /art/world/outdoor/biome/props/oak-trees.json
+    - /art/world/outdoor/biome/props/prunus-trees.json
+    - /art/world/outdoor/biome/props/boulders.json
+    - /art/world/outdoor/biome/props/logs.json
+    - /art/world/outdoor/biome/props/shrubs.json
+    - /art/world/outdoor/biome/decor/ground-cover.json
   forest: { cover: 0.1, on: [grass], growth: living, species: [oak, prunus] }
   props:
     - { block: 4, chance: 0.12, on: [sand, gravel], objects: { rock-medium-*: 3, rock-large-*: 2, rock-cluster-2-*: 1, log-small-*: 1 } }
@@ -124,10 +124,10 @@
     - { material: sand, border: { within: [4, 14], scale: 50 } }
     - { material: grass, border: { within: 6 } }
   sheets:
-    - /sprites/tiles/ground/16x16-dirt.png
-    - /sprites/tiles/ground/16x16-water.png
-    - /sprites/tiles/ground/16x16-sand.png
-    - /sprites/tiles/ground/16x16-grass.png
+    - /art/world/outdoor/biome/terrain/dirt.png
+    - /art/world/shared/water/water.png
+    - /art/world/outdoor/biome/terrain/sand.png
+    - /art/world/outdoor/biome/terrain/grass.png
   forest: null
   props: []
   spawnTables: [ocean]

@@ -1,0 +1,15 @@
+{
+  "image": "/art/items/weapons/baseball-bat.png",
+  "size": {
+    "w": 24,
+    "h": 24
+  },
+  "frames": {
+    "baseball-bat": {
+      "x": 0,
+      "y": 0,
+      "w": 24,
+      "h": 24
+    }
+  }
+}

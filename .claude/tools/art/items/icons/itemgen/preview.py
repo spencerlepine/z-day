@@ -7,14 +7,19 @@ target), and SlotCell stretches the frame into the slot's icon box.
 import glob
 import json
 import os
+import sys
 
 import numpy as np
 from PIL import Image, ImageDraw
 
 from .model import REPO
 
-ITEMS = os.path.join(REPO, "content", "art-v1", "items")
-GROUND = os.path.join(REPO, "content", "art-v1", "tiles", "ground")
+sys.path.insert(0, os.path.join(REPO, ".claude", "tools", "art"))
+from served_paths import ground_sheet  # noqa: E402  (ground sheets by name, via the registry)
+
+ART = os.path.join(REPO, "content", "art-v2")
+ITEMS = os.path.join(ART, "items")
+PROJECTILES = os.path.join(ART, "world", "shared", "projectiles")
 GROUNDS = ["grass", "forest-floor", "dirt", "concrete-floor", "wood-plank"]
 GROUND_ITEM_SIZE = 12      # src/systems/gameplay/ItemSystem.ts
 BG = (24, 26, 22, 255)
@@ -30,9 +35,10 @@ def zoom(img, k):
 # ------------------------------------------------------------------ the game's current art
 
 def frame_index():
-    """Every frame name under content/art-v1/items -> (json path, png path, (x, y, w, h))."""
+    """Every frame name under content/art-v2/items and the projectiles -> (json path, png path, (x, y, w, h))."""
     out = {}
-    for js in sorted(glob.glob(os.path.join(ITEMS, "*.json")) + glob.glob(os.path.join(ITEMS, "*", "*.json"))):
+    sheets = glob.glob(os.path.join(ITEMS, "*", "*.json")) + glob.glob(os.path.join(PROJECTILES, "*.json"))
+    for js in sorted(js for js in sheets if os.path.basename(js) != "sprite-placeholder.json"):
         with open(js) as fh:
             data = json.load(fh)
         png = os.path.join(os.path.dirname(js), os.path.basename(data.get("image", "")))
@@ -59,7 +65,7 @@ _tiles = {}
 def ground_tiles(name):
     """The full-fill variants on the bottom row of an autotile sheet."""
     if name not in _tiles:
-        sheet = Image.open(os.path.join(GROUND, f"16x16-{name}.png")).convert("RGBA")
+        sheet = Image.open(ground_sheet(name)).convert("RGBA")
         tiles = []
         for cx in range(sheet.width // 16):
             t = sheet.crop((cx * 16, 48, cx * 16 + 16, 64))

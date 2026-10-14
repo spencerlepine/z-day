@@ -116,7 +116,7 @@ describe('tile animations', () => {
 describe('water animation data', () => {
 	const registry = JSON.parse(
 		readFileSync(
-			join(__dirname, '../../content/art-v1/tiles/ground/tilesets.json'),
+			join(__dirname, '../../content/art-v2/world/tilesets.json'),
 			'utf-8',
 		),
 	);

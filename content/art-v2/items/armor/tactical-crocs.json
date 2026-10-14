@@ -1,0 +1,15 @@
+{
+  "image": "/art/items/armor/tactical-crocs.png",
+  "size": {
+    "w": 24,
+    "h": 24
+  },
+  "frames": {
+    "tactical-crocs": {
+      "x": 0,
+      "y": 0,
+      "w": 24,
+      "h": 24
+    }
+  }
+}

@@ -3,6 +3,7 @@ import { GamepadInput } from '../components/GamepadInput';
 import {
 	Action,
 	Input,
+	InputMode,
 	KeyboardFrameSource,
 	setFrameInputLive,
 } from '../components/Input';
@@ -32,6 +33,35 @@ afterAll(() => {
 });
 
 describe('input latching between ticks', () => {
+	it('a held Escape that paused the game stays a pause press, not a back press', () => {
+		const keyboard = new KeyboardFrameSource();
+		const input = new Input();
+		keyboard.isLivePlay = () => input.isGameplayMode();
+		window.dispatchEvent(key('keydown', 'Escape'));
+		input.setFrame(keyboard.sample());
+		expect(input.justPressed(Action.PAUSE)).toBe(true);
+		input.setMode(InputMode.PAUSE);
+		input.clearJustPressed();
+
+		// Held (and auto-repeating) through the pause menu: nothing may fire.
+		for (let i = 0; i < 5; i++) {
+			window.dispatchEvent(key('keydown', 'Escape'));
+			input.setFrame(keyboard.sample());
+			expect(input.justPressed(Action.BACK)).toBe(false);
+			expect(input.justPressed(Action.PAUSE)).toBe(false);
+		}
+		window.dispatchEvent(key('keyup', 'Escape'));
+
+		// A fresh press in the pause menu is back.
+		window.dispatchEvent(key('keydown', 'Escape'));
+		input.setFrame(keyboard.sample());
+		input.setFrame(keyboard.sample());
+		expect(input.isActive(Action.BACK) || input.justPressed(Action.BACK)).toBe(
+			true,
+		);
+		window.dispatchEvent(key('keyup', 'Escape'));
+	});
+
 	it('a key pressed and released in a zero-tick frame is one press on the next tick', () => {
 		const keyboard = new KeyboardFrameSource();
 		const input = new Input();

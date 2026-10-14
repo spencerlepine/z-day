@@ -354,6 +354,13 @@ describe('keyboard and gamepad produce the same frames', () => {
 		expect(keyboardFrame(['KeyS']).pressed).toEqual([]);
 	});
 
+	it('maps Enter to A and Tab / Shift+Tab to R / L', () => {
+		expect(keyboardFrame(['Enter']).pressed).toEqual([Button.A]);
+		expect(keyboardFrame(['Tab']).pressed).toEqual([Button.R]);
+		expect(keyboardFrame(['ShiftTab']).pressed).toEqual([Button.L]);
+		expect(keyboardFrame(['EscapePause']).pressed).toEqual([Button.PLUS]);
+	});
+
 	it('binds a d-pad direction only through the d-pad', () => {
 		expect(
 			Object.values(KEYBOARD_TO_CONTROL).filter((c) =>

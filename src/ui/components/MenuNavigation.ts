@@ -22,6 +22,7 @@ import {
 	Action,
 	type Input,
 	isFrameInputLive,
+	boundKeyCode,
 	MENU_KEY_MAP,
 	MENU_KEY_MAP_NO_ARROWS,
 } from '../../components/Input';
@@ -103,7 +104,7 @@ export class MenuNavigation {
 
 		this.keyHandler = (e: KeyboardEvent) => {
 			if (!this.active || isFrameInputLive()) return;
-			const action = keyMap[e.code];
+			const action = keyMap[boundKeyCode(e)];
 			if (!action) return;
 
 			e.preventDefault();

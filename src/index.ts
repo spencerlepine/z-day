@@ -402,6 +402,7 @@ async function bootGame() {
 		renderer.app.screen.height / viewport.scale,
 	);
 	const input = new Input();
+	keyboardFrames.isLivePlay = () => input.isGameplayMode();
 	const soundSystem = new SoundSystem();
 	const musicSystem = new MusicSystem();
 

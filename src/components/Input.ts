@@ -10,12 +10,13 @@
  * for actions and never learn where they came from. On a keyboard (`KEYBOARD_TO_CONTROL`):
  *
  * D-Pad: Arrow keys (movement in gameplay, grid nav in inventory)
- * A (KeyD): attack / confirm-equip
+ * A (KeyD, Enter): attack / confirm-equip
  * X (KeyW): consume/use/pickup/interact
  * Y (KeyA): open inventory
  * B (KeyX, Escape): roll in gameplay (equip when standing still), back/close in menus
- * L (KeyQ): scroll slot left
- * R (KeyE): scroll slot right
+ *   (Escape is the exception in live play, where it pauses — see `keyboardFrame`)
+ * L (KeyQ, Shift+Tab): scroll slot left
+ * R (KeyE, Tab): scroll slot right
  * ZL (KeyZ): hold to lock facing onto the crosshair target in gameplay; scroll slot left elsewhere
  * PLUS (KeyP, =): pause; in the map, zoom in
  * MINUS (KeyM, -): open the world map; in the map, zoom out
@@ -207,12 +208,18 @@ export const KEYBOARD_TO_CONTROL: Readonly<Record<string, Control>> = {
 	ArrowLeft: DpadDirection.LEFT,
 	ArrowRight: DpadDirection.RIGHT,
 	KeyD: Button.A,
+	Enter: Button.A,
+	NumpadEnter: Button.A,
 	KeyX: Button.B,
 	Escape: Button.B,
 	KeyW: Button.X,
 	KeyA: Button.Y,
 	KeyQ: Button.L,
 	KeyE: Button.R,
+	ShiftTab: Button.L,
+	Tab: Button.R,
+	// Escape pressed in live play, where B is a roll: it pauses instead (see `KeyboardFrameSource`).
+	EscapePause: Button.PLUS,
 	KeyZ: Button.ZL,
 	KeyP: Button.PLUS,
 	Equal: Button.PLUS,
@@ -221,6 +228,14 @@ export const KEYBOARD_TO_CONTROL: Readonly<Record<string, Control>> = {
 	Minus: Button.MINUS,
 	NumpadSubtract: Button.MINUS,
 };
+
+/**
+ * The key code to look up in a key map. Shift+Tab is its own code, `ShiftTab`, so it can step the
+ * other way from Tab; every other key is its `code`.
+ */
+export function boundKeyCode(e: KeyboardEvent): string {
+	return e.code === 'Tab' && e.shiftKey ? 'ShiftTab' : e.code;
+}
 
 /** The first key code bound to a control, or null when the keyboard has none (ZR). */
 export function keyCodeForControl(control: Control): string | null {
@@ -311,6 +326,10 @@ export const MENU_KEY_MAP: Record<string, Action> = {
 	ArrowDown: Action.SLOT_RIGHT,
 	ArrowRight: Action.SLOT_RIGHT,
 	KeyD: Action.ATTACK,
+	Enter: Action.ATTACK,
+	NumpadEnter: Action.ATTACK,
+	ShiftTab: Action.SLOT_LEFT,
+	Tab: Action.SLOT_RIGHT,
 	KeyX: Action.BACK,
 	Escape: Action.BACK,
 };
@@ -323,6 +342,10 @@ export const MENU_KEY_MAP_NO_ARROWS: Record<string, Action> = {
 	KeyQ: Action.SLOT_LEFT,
 	KeyE: Action.SLOT_RIGHT,
 	KeyD: Action.ATTACK,
+	Enter: Action.ATTACK,
+	NumpadEnter: Action.ATTACK,
+	ShiftTab: Action.SLOT_LEFT,
+	Tab: Action.SLOT_RIGHT,
 	KeyX: Action.BACK,
 	Escape: Action.BACK,
 };
@@ -537,6 +560,16 @@ export class KeyboardFrameSource {
 	private tapped = new Set<string>();
 	private suppressed = new Set<string>();
 
+	/**
+	 * Says whether a press now would land in live play (on foot or mounted). Escape is
+	 * B (back) everywhere else, but in live play B is a roll, so there it is pressed as PLUS (pause).
+	 * That is decided when the key goes down and kept until it is released: a held Escape that
+	 * paused the game must not turn into a back press the moment the pause menu is up.
+	 *
+	 * Set once the game's `Input` exists; until then (pre-game screens) nothing is live play.
+	 */
+	isLivePlay: () => boolean = () => false;
+
 	constructor() {
 		window.addEventListener('keydown', (e) => this.keyDown(e));
 		window.addEventListener('keyup', (e) => this.keyUp(e));
@@ -555,20 +588,36 @@ export class KeyboardFrameSource {
 	}
 
 	private keyDown(e: KeyboardEvent) {
-		if (isGamepadEvent(e) || !KEYBOARD_TO_CONTROL[e.code]) return;
-		this.held.add(e.code);
+		let code = boundKeyCode(e);
+		if (isGamepadEvent(e) || !KEYBOARD_TO_CONTROL[code]) return;
+		const wasHeld = this.held.has(code);
 		if (!frameInputLive) {
-			this.suppressed.add(e.code);
+			this.held.add(code);
+			this.suppressed.add(code);
 			return;
 		}
+		if (code === 'Escape') {
+			if (this.held.has('EscapePause')) code = 'EscapePause';
+			else if (!wasHeld && this.isLivePlay()) code = 'EscapePause';
+		}
+		this.held.add(code);
 		e.preventDefault();
-		this.tapped.add(e.code);
+		this.tapped.add(code);
 	}
 
 	private keyUp(e: KeyboardEvent) {
 		if (isGamepadEvent(e)) return;
-		this.held.delete(e.code);
-		this.suppressed.delete(e.code);
+		// Shift+Tab and live-play Escape are tracked as `ShiftTab` / `EscapePause`; releasing the key ends either.
+		const codes =
+			e.code === 'Tab'
+				? ['Tab', 'ShiftTab']
+				: e.code === 'Escape'
+					? ['Escape', 'EscapePause']
+					: [e.code];
+		for (const code of codes) {
+			this.held.delete(code);
+			this.suppressed.delete(code);
+		}
 	}
 }
 

@@ -53,7 +53,7 @@ that you inferred it. Don't stop to ask.
 
 ## The tool: `tools/browser-play-tester`
 
-Read `<wt>/tools/browser-play-tester/README.md` first; it is short and current. In short:
+Read `<wt>/.claude/tools/browser-play-tester/README.md` first; it is short and current. In short:
 
 - `lib.mjs` launches Chromium on a game URL and returns `{ browser, page, agent }`. `agent.call(path, ...args)`
   runs any game command, `agent.tick(n, frame)` holds a controller frame for n ticks,
@@ -71,9 +71,9 @@ The game's commands are defined in the game source, not here, and they change. D
 the running game:
 
 ```
-node <wt>/tools/browser-play-tester/run.mjs --url <URL> --help              # every namespace
-node <wt>/tools/browser-play-tester/run.mjs --url <URL> --help <namespace>  # signatures
-node <wt>/tools/browser-play-tester/run.mjs --url <URL> --help <command>    # args + return shape
+node <wt>/.claude/tools/browser-play-tester/run.mjs --url <URL> --help              # every namespace
+node <wt>/.claude/tools/browser-play-tester/run.mjs --url <URL> --help <namespace>  # signatures
+node <wt>/.claude/tools/browser-play-tester/run.mjs --url <URL> --help <command>    # args + return shape
 ```
 
 Read the top level once, then drill into only the namespaces you need. If a command fails, its
@@ -104,7 +104,7 @@ Run each as its own Bash call:
    - Any unstaged change to a tracked file (second column not a space, e.g. ` M`, `MM`): return
      `BLOCKED: unstaged changes` listing them. You can't safely make and revert temporary edits
      on top of unstaged work.
-3. `ls <wt>/node_modules <wt>/tools/browser-play-tester/node_modules`. If either is missing, run
+3. `ls <wt>/node_modules <wt>/.claude/tools/browser-play-tester/node_modules`. If either is missing, run
    `npm --prefix <dir> install` for it (send output to a log in your evidence dir).
 4. Make your evidence dir: `/tmp/<slug>/qa/<short-test-name>/`. Every script, screenshot, video
    and log you create goes there, never in the worktree.
@@ -141,7 +141,7 @@ A movement or exploration feature needs the actual walk.
 ### 4. Script and run it
 
 - Write your script with the Write tool into your evidence dir, e.g. `qa.mjs`, importing the
-  driver by absolute path: `import { launch } from '<wt>/tools/browser-play-tester/lib.mjs';`.
+  driver by absolute path: `import { launch } from '<wt>/.claude/tools/browser-play-tester/lib.mjs';`.
   Use a fixed `seed` so a rerun repeats exactly. A `run.mjs` steps file is fine for short linear
   checks.
 - Save captures by absolute path into your evidence dir (`agent.screenshot('/tmp/...png')`).

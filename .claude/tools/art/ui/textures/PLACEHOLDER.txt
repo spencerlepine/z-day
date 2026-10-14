@@ -1,4 +1,0 @@
-STATUS: EXISTS - tools/ui-texture-generator
-Covers: menu chrome (grime, rust, rivets, hazard stripes, chevrons), world speech bubbles/tails/keycaps
-Output: small tiling PNGs -> src/assets/sprites/ui/
-Note: UI is HTML/CSS; hud bars/panels stay CSS (content/art/ui/TODO.txt)

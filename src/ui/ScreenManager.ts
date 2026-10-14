@@ -8,7 +8,7 @@ graph TD
         TitleScreenUI["TitleScreenUI<br>• Play<br>• Save Slots<br>• How to Play<br>• Credits<br>• Settings"]
         SaveDataScreenUI["SaveDataScreenUI<br>• Export<br>• Delete<br>• Import<br>• Back"]
         LANOptionsScreenUI["LANOptionsScreenUI<br>• Host<br>• Join<br>• Back"]
-        ChooseSlotScreenUI["ChooseSlotScreenUI<br>• Save 1-3 / New Mission<br>• Back"]
+        ChooseSlotScreenUI["ChooseSlotScreenUI<br>• Save 1-3 / New Mission<br>• Demo World (dev only)<br>• Back"]
         GuideScreenUI["GuideScreenUI<br>• Back"]
         SettingsScreenUI["SettingsScreenUI<br>• Master Vol Up<br>• Master Vol Down<br>• Screen Shake<br>• Debug Mode<br>• Back"]
         CreditsScreenUI["CreditsScreenUI<br>• Back"]
@@ -20,6 +20,7 @@ graph TD
     LANOptionsScreenUI -->|"Click 'Back'"| TitleScreenUI
     TitleScreenUI -->|"Click 'Play'"| ChooseSlotScreenUI
     ChooseSlotScreenUI -->|"Pick a slot"| GameUI
+    ChooseSlotScreenUI -->|"Click 'Demo World' (dev only)"| GameUI
     ChooseSlotScreenUI -->|"Click 'Back'"| TitleScreenUI
     TitleScreenUI -->|"Click 'Save Slots'"| SaveDataScreenUI
     TitleScreenUI -->|"Click 'How to Play'"| GuideScreenUI
@@ -153,6 +154,8 @@ Reached from Title's "Play". A filled slot continues that save; an empty slot st
 |                    |   New Mission   |                    |
 |                    +-----------------+                    |
 |                    |   New Mission   |                    |
+|                    +-----------------+                    |
+|                    |   Demo World    |   (dev server only)|
 |                    +-----------------+                    |
 |                    |      Back       |                    |
 |                    +-----------------+                    |

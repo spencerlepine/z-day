@@ -7,7 +7,7 @@
  * `entities/InteractableRegistry.ts`.
  */
 
-export const GAME_VERSION = 'v0.6.8';
+export const GAME_VERSION = 'v0.6.9';
 
 /** Pixel size of one world tile. All world distances are expressed as multiples of this. */
 export const TILE_SIZE = 16;
@@ -39,13 +39,6 @@ export const SIM_DT = 1 / 60;
  * visible tile count stays playable on both phones and large monitors. Read
  * `viewport.scale` from `systems/ViewportSystem.ts`, which also holds the tuning band.
  */
-/**
- * Build-time switch for the dev testing world: boots straight into the flat `debug_001` map on a
- * wiped `play-testing` save slot with max health, a full inventory, every mounted weapon and one of
- * every mob (see `RunMode.ts`). Independent of in-game debug mode (`isDebugMode`).
- */
-export const TOGGLE_DEV_TESTING_WORLD = false;
-
 /**
  * Whether in-game debug mode is on *this page load*: `[DEBUG]` console logging, hitbox/radius
  * overlays, the FPS counter, the sound overlay and the map's pin teleport. Set by the Settings

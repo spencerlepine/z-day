@@ -14,12 +14,10 @@
  * for a recorder's fixed 1280×720 viewport, unless `&live=1` asks for a visible window: audio on,
  * viewport following the window.
  *
- * `TOGGLE_DEV_TESTING_WORLD` (dev-test) is separate: a build-time switch that exposes nothing.
+ * The dev testing world is separate: the Choose Slot screen's dev-only Demo World button, which exposes nothing.
  *
  * Decided once, at import, because the store picks its storage when it is created.
  */
-import { TOGGLE_DEV_TESTING_WORLD } from './constants';
-
 export enum RunMode {
 	DEFAULT = 'default',
 	AI = 'ai',
@@ -47,13 +45,6 @@ export const scriptDriven = runMode !== RunMode.DEFAULT;
 /** `&live=1` on a script-driven run: a visible window with audio, not a recorder's fixed frame. */
 export const liveView =
 	scriptDriven && new URLSearchParams(search).get('live') === '1';
-
-/**
- * TOGGLE_DEV_TESTING_WORLD's play-testing boot: no title screens, straight into the flat `debug_001` map on the
- * `play-testing` save slot, which is wiped on every page load. Never in a script-driven run or a test.
- */
-export const isPlayTesting = (): boolean =>
-	TOGGLE_DEV_TESTING_WORLD && !scriptDriven && import.meta.env.MODE !== 'test';
 
 /** The empty 100x100 grass map a play-testing boot starts on. */
 export const PLAY_TESTING_MAP_ID = 'debug_001';

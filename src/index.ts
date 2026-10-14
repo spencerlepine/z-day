@@ -85,13 +85,7 @@ import { buildHandle } from './contract/Api';
 import { coreCommands, type TickResult } from './contract/CoreCommands';
 import { debugCommands } from './contract/DebugCommands';
 import { advanceWorldTime, FixedStepClock } from './FixedStep';
-import {
-	isPlayTesting,
-	liveView,
-	LLM_MODE_AVAILABLE,
-	runMode,
-	scriptDriven,
-} from './RunMode';
+import { liveView, LLM_MODE_AVAILABLE, runMode, scriptDriven } from './RunMode';
 import { BootOverlay, BootPhase } from './ui/overlays/BootOverlay';
 import { loadGameFont } from './ui/styles/GameText';
 import { MinimapHUD } from './ui/huds/MinimapHUD';
@@ -111,8 +105,6 @@ import { InventoryOverlay } from './ui/overlays/InventoryOverlay';
 import { gameStore, setItemCutsceneHandler } from './state/gameStore';
 import { globalStore } from './state/globalStore';
 import { ensurePlayerId } from './state/playerId';
-import { switchSaveSlot } from './state/saveSlots';
-import { PLAY_TESTING_SAVE_SLOT_ID } from './state/saveSlotStorage';
 import type { StorySceneId } from './entities/world/StoryScenes';
 import {
 	debugRuntime,
@@ -318,19 +310,6 @@ function startScriptDrivenGame() {
 	screenManager.switchTo(ScreenId.GAME);
 }
 
-/** A play-testing boot (see `RunMode.ts`): a freshly wiped `play-testing` slot, straight into the game. */
-async function startPlayTestingGame() {
-	await switchSaveSlot(PLAY_TESTING_SAVE_SLOT_ID);
-	gameStore.getState().clearSave();
-	// Settings saves the toggle to this slot, so the runtime flag must follow it, not the boot slot.
-	setDebugMode(gameStore.getState().debugMode === true);
-	document.getElementById('loading-screen')?.remove();
-	const { masterVolume, screenShake } = gameStore.getState();
-	Howler.volume(masterVolume);
-	setScreenShakeEnabled(screenShake);
-	screenManager.switchTo(ScreenId.GAME);
-}
-
 /**
  * Controller polling starts at page load, not in `bootGame`, so the pad drives the title
  * and settings menus too. It re-emits buttons as key events, leaving `Input` and every
@@ -348,10 +327,7 @@ installInputSourceTracking();
 // A script-driven run (AI training) never asks for a player id.
 const afterHydration = scriptDriven
 	? startScriptDrivenGame
-	: () =>
-			void ensurePlayerId().then(
-				isPlayTesting() ? startPlayTestingGame : showTitleScreen,
-			);
+	: () => void ensurePlayerId().then(showTitleScreen);
 // Synchronous when both are already hydrated (the in-memory script-driven store), as before.
 const hydrationStores = [gameStore.persist, globalStore.persist];
 const runIfHydrated = () => {
@@ -359,8 +335,7 @@ const runIfHydrated = () => {
 };
 // The Settings debug toggle is read here, once, so every later `isDebugMode()` sees the final answer.
 const onHydrated = () => {
-	if (!isPlayTesting() && gameStore.getState().debugMode === true)
-		setDebugMode(true);
+	if (gameStore.getState().debugMode === true) setDebugMode(true);
 	afterHydration();
 };
 if (hydrationStores.every((p) => p.hasHydrated())) {

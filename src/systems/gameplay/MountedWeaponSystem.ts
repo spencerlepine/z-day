@@ -49,7 +49,6 @@ import { Action, Input, InputMode } from '../../components/Input';
 import { AABB } from '../../components/Physics';
 import {
 	CAMERA_SHAKE_INTENSITY,
-	TOGGLE_DEV_TESTING_WORLD,
 	debugRuntime,
 	TILE_SIZE,
 } from '../../constants';
@@ -438,9 +437,7 @@ export class MountedWeaponSystem {
 		this.clearAll();
 		for (const placement of [
 			...(chunk.mountedWeapons ?? []),
-			...(TOGGLE_DEV_TESTING_WORLD
-				? devTestMountableWeaponPlacements(chunk)
-				: []),
+			...devTestMountableWeaponPlacements(chunk),
 		]) {
 			const def = MOUNTED_WEAPON_DEFS[placement.type as MountedWeaponId];
 			if (!def) {

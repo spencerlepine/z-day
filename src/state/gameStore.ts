@@ -29,11 +29,7 @@
  */
 import { persist } from 'zustand/middleware';
 import { createStore } from 'zustand/vanilla';
-import {
-	GAME_VERSION,
-	TILE_SIZE,
-	TOGGLE_DEV_TESTING_WORLD,
-} from '../constants';
+import { GAME_VERSION, TILE_SIZE } from '../constants';
 import { MAX_TAMED_DOGS } from '../entities/actors/DogTypes';
 import { type BuffRecord, playerBuffs } from '../entities/traits/Buffs';
 import { type DebuffRecord, playerDebuffs } from '../entities/traits/Debuffs';
@@ -61,12 +57,8 @@ import {
 	PLAYER_STATS,
 } from '../entities/actors/PlayerConfig';
 import { mintWorldSeed } from '../Rng';
-import {
-	PLAY_TESTING_MAP_ID,
-	PLAY_TESTING_SPAWN,
-	isPlayTesting,
-} from '../RunMode';
-import { saveSlotPersistOptions } from './saveSlotStorage';
+import { PLAY_TESTING_MAP_ID, PLAY_TESTING_SPAWN } from '../RunMode';
+import { isPlayTesting, saveSlotPersistOptions } from './saveSlotStorage';
 import { globalStore, LOCAL_PLAYER_ID } from './globalStore';
 import { MapObjectState } from '../entities/world/MapObjectState';
 import { EquipSlot, PickupSource } from '../contract/Categories';
@@ -258,9 +250,9 @@ function isSlotBarItem(itemId: string): boolean {
 }
 
 // --- DEV TESTING: initial game state ---
-// Edit this single block to change what a fresh game looks like under TOGGLE_DEV_TESTING_WORLD.
-// Applied only when TOGGLE_DEV_TESTING_WORLD is true; a fresh game otherwise starts truly empty, so AI
-// training (which always runs with TOGGLE_DEV_TESTING_WORLD off) and human play share one default.
+// Edit this single block to change what a fresh game looks like in the Demo World.
+// Applied only while the Demo World slot is active (`isPlayTesting`); a fresh game otherwise starts truly empty,
+// so AI training (which never enters the Demo World) and human play share one default.
 /**
  * DEV TESTING: a full stack of **every** item, so all art, every stat card and each rarity
  * outline is visible in the inventory — and every item-gated feature (the minimap's radar
@@ -320,22 +312,20 @@ export function freshDefaultState() {
 		maxHunger: PLAYER_MAX_HUNGER,
 		currentMap: '001_overworld', // TODO-DEV-TESTING
 		playerPosition: { x: 176, y: 1520 }, // spawnX:11 * 16, spawnY:95 * 16 from 001_overworld.json
-		inventory: (TOGGLE_DEV_TESTING_WORLD
+		inventory: (isPlayTesting()
 			? DEV_INITIAL_INVENTORY.map((s) => ({ ...s }))
 			: []) as InventoryGrid,
-		equippedSlots: TOGGLE_DEV_TESTING_WORLD
+		equippedSlots: isPlayTesting()
 			? [...DEV_INITIAL_EQUIPPED]
 			: normalizeSlots([], 0).equippedSlots,
 		activeSlotIndex: 0,
 		equippedHeadgear: null as string | null,
 		equippedArmor: null as string | null,
-		equippedShoes: (TOGGLE_DEV_TESTING_WORLD ? ItemId.TACTICAL_CROCS : null) as
+		equippedShoes: (isPlayTesting() ? ItemId.TACTICAL_CROCS : null) as
 			string | null,
-		equippedBackpack: (TOGGLE_DEV_TESTING_WORLD
-			? ItemId.ASSAULT_PACK
-			: null) as string | null,
-		equippedOffhand: (TOGGLE_DEV_TESTING_WORLD ? ItemId.RADAR : null) as
+		equippedBackpack: (isPlayTesting() ? ItemId.ASSAULT_PACK : null) as
 			string | null,
+		equippedOffhand: (isPlayTesting() ? ItemId.RADAR : null) as string | null,
 		lastSaveTimestamp: null as number | null,
 		createdTimestamp: null as number | null,
 		visitedLocations: {} as Record<string, boolean>,

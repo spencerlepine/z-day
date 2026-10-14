@@ -85,11 +85,7 @@ import {
 } from '../../entities/world/MapTransition';
 import type { MapMountedWeapon } from '../../entities/world/MountedWeaponRegistry';
 import type { MapWorldEffect } from '../../entities/world/WorldEffectRegistry';
-import {
-	debugRuntime,
-	TILE_SIZE,
-	TOGGLE_DEV_TESTING_WORLD,
-} from '../../constants';
+import { debugRuntime, TILE_SIZE } from '../../constants';
 import { COMPASS8, TileCollider, TilesetSystem } from './TilesetSystem';
 import { PLAY_TESTING_MAP_ID } from '../../RunMode';
 import { resolveAssetPath } from '../../utils/assetPath';
@@ -320,7 +316,7 @@ export class MapSystem {
 
 		try {
 			const chunk: MapChunk =
-				TOGGLE_DEV_TESTING_WORLD && chunkId === PLAY_TESTING_MAP_ID
+				chunkId === PLAY_TESTING_MAP_ID
 					? buildDevTestingWorld()
 					: await (
 							await fetch(resolveAssetPath(`/maps/${chunkId}.json`))

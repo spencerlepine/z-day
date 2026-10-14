@@ -1,5 +1,6 @@
 ## Launch Blockers
 
+Fix the muzzle flash spawning in mountables!!
 Support "Escape" key for desktop pausing
 
 Update game tulling to show ENTIRE world now (it doesn't transition when i leave an area)

@@ -11,7 +11,7 @@ One build serves all of them; the query string picks one at page load (`src/RunM
 | Mode | How | Exposes |
 |---|---|---|
 | default | plain URL | nothing |
-| dev-test | `TOGGLE_DEV_TESTING_WORLD = true` in `src/constants.ts` (build-time) | nothing; boots into the flat `debug_001` test map |
+| demo world | "Demo World" button on Choose Slot, dev server only | nothing; the flat `debug_001` test map on a wiped `play-testing` slot |
 | ai | `?mode=ai`, any build | the frozen contract only: `ready meta setFrame tick observe drainEvents` (`tools/ai-player`) |
 | llm | `?mode=llm`, dev server only | the contract **plus** `debug.*`: teleport, travel, spawn, time, weather, walk, … |
 

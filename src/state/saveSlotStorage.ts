@@ -24,7 +24,7 @@ export const SAVE_SLOT_COUNT = 3;
  */
 export const DEFAULT_SAVE_SLOT_ID = 'no-slot';
 
-/** The fixed slot a play-testing boot (RunMode.ts) uses; reset on every page load. */
+/** The fixed slot the Choose Slot screen's Demo World button uses; wiped on every entry. */
 export const PLAY_TESTING_SAVE_SLOT_ID = 'play-testing';
 
 /** A fresh, globally unique slot id: four random digits (shown in the menu label), a dash, then a UUID v4. */
@@ -50,6 +50,10 @@ let activeSaveSlotId = DEFAULT_SAVE_SLOT_ID;
 export function getActiveSaveSlotId(): string {
 	return activeSaveSlotId;
 }
+
+/** Whether the dev testing world (Demo World) is the active slot. Never true in a script-driven run. */
+export const isPlayTesting = (): boolean =>
+	activeSaveSlotId === PLAY_TESTING_SAVE_SLOT_ID;
 
 /** Only `switchSaveSlot` calls this — it also rehydrates the stores from the new slot. */
 export function setActiveSaveSlotId(slotId: string): void {

@@ -7,7 +7,7 @@
  */
 import { TILE_SIZE } from '../../constants';
 import { Difficulty } from '../../entities/actors/EnemyTypes';
-import { isPlayTesting } from '../../RunMode';
+import { isPlayTesting } from '../../state/saveSlotStorage';
 import { buildDevTestingMinimap } from '../../systems/world/DevTestingObjects';
 import { resolveAssetPath } from '../../utils/assetPath';
 import { UI_THEME } from '../styles/SharedStyles';
@@ -98,11 +98,9 @@ export interface MinimapManifest {
 let cachedManifest: MinimapManifest | null = null;
 
 export async function loadMinimapManifest(): Promise<MinimapManifest> {
+	// The Demo World is entered at runtime, so its manifest is never cached over the real one.
+	if (isPlayTesting()) return buildDevTestingMinimap();
 	if (cachedManifest) return cachedManifest;
-	if (isPlayTesting()) {
-		cachedManifest = buildDevTestingMinimap();
-		return cachedManifest;
-	}
 	const response = await fetch(resolveAssetPath('/maps/world-minimap.json'));
 	cachedManifest = await response.json();
 	return cachedManifest!;

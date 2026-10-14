@@ -4,6 +4,9 @@ import {
 	listSaveSlots,
 	switchSaveSlot,
 } from '../../state/saveSlots';
+import { setDebugMode } from '../../constants';
+import { gameStore } from '../../state/gameStore';
+import { PLAY_TESTING_SAVE_SLOT_ID } from '../../state/saveSlotStorage';
 import { MenuNavigation } from '../components/MenuNavigation';
 import type { Screen } from '../ScreenManager';
 import { ScreenId, screenManager } from '../ScreenManager';
@@ -15,6 +18,7 @@ import { injectBunkerStyles, windowHtml } from '../styles/BunkerStyles';
  * ChooseSlotScreenUI — where "Play" lands: a filled slot continues that save, an empty slot
  * starts a new mission in it. Read-only; exporting, deleting and importing live in
  * SaveDataScreenUI. Like it, this is a menu, so it may call `switchSaveSlot` (see saveSlots.ts).
+ * On the dev server, a "Demo World" button under the slots enters the dev testing world on a wiped slot.
  */
 export class ChooseSlotScreenUI implements Screen {
 	readonly id = ScreenId.CHOOSE_SLOT;
@@ -75,6 +79,7 @@ export class ChooseSlotScreenUI implements Screen {
 			body: `
         <div class="ui-menu">
           ${slotButtons}
+          ${import.meta.env.DEV ? menuEntryHtml({ label: 'Demo World', data: { action: 'demo' } }) : ''}
           ${menuEntryHtml({ label: 'Back', data: { action: 'back' }, variant: ButtonVariant.BACK })}
         </div>`,
 		});
@@ -86,11 +91,24 @@ export class ChooseSlotScreenUI implements Screen {
 					screenManager.switchTo(ScreenId.TITLE);
 					return;
 				}
+				if (el.dataset.action === 'demo') {
+					void this.enterDemoWorld();
+					return;
+				}
 				void claimSaveSlot(Number(el.dataset.position))
 					.then(switchSaveSlot)
 					.then(() => screenManager.switchTo(ScreenId.GAME));
 			});
 		});
+	}
+
+	/** The dev testing world: the fixed `play-testing` slot, wiped so every entry starts fresh. */
+	private async enterDemoWorld() {
+		await switchSaveSlot(PLAY_TESTING_SAVE_SLOT_ID);
+		gameStore.getState().clearSave();
+		// Settings saves the toggle to this slot, so the runtime flag must follow it.
+		setDebugMode(gameStore.getState().debugMode === true);
+		screenManager.switchTo(ScreenId.GAME);
 	}
 
 	private injectStyles() {
@@ -114,6 +132,22 @@ export class ChooseSlotScreenUI implements Screen {
         max-width: none;
         margin-top: var(--ui-space-sm);
       }
+      /* TEMPORARY: blue tint so the dev-only Demo World button stands out. */
+      .choose-slot-content .ui-btn[data-action="demo"] {
+        --bv-frame-top: #6fa8e8;
+        --bv-frame: #3d6fae;
+        --bv-frame-shade: #274a78;
+        --bv-face: #1f3a5c;
+        --bv-face-shade: #162a44;
+        color: #a9cdf5;
+      }
+      .choose-slot-content .ui-btn[data-action="demo"]:hover,
+      .choose-slot-content .ui-btn[data-action="demo"].ui-btn--active {
+        --bv-frame-top: #9cc7f5;
+        --bv-face: #2a4d7a;
+        color: #d4e8ff;
+      }
+      .choose-slot-content .ui-btn[data-action="demo"].ui-btn--active { --bv-outline: #9cc7f5; }
     `;
 		document.head.appendChild(style);
 	}

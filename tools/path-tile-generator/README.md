@@ -20,14 +20,14 @@ definition in `STYLES` instead. **Edit the definitions, never the sheets.**
 
 All five are imported. The map generator lays them: `dirt-path` on forest and field paths,
 `gravel-path` on desert paths, `paved-road` on town paths, `rail-road` as `rooms[].rail` (Outskirts
-East) — see `tools/seed-map-generator/lib/rail.mjs` and `lib/path-dressing.mjs`.
+East) — see `tools/v2-map-generator/lib/rail.mjs` and `lib/path-dressing.mjs`.
 
 ## Sheet layout
 
 5 columns of 16×16 tiles.
 
 - **Rows 0-2** — the 15-tile edge set, slot for slot the ground sheets' (`Tile` in
-  `tools/seed-map-generator/lib/tiles.mjs`), so a path sheet is a drop-in ground material.
+  `tools/v2-map-generator/lib/tiles.mjs`), so a path sheet is a drop-in ground material.
 - **Row 3** — the centre with each of four variant overlays (cols 0-3). The overlays are a
   hand-editable 64×16 strip, `variants/<name>-variants.png`, drawn from `VARIANTS` only when missing
   (`--redraw-variants [names]` to throw edits away).

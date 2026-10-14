@@ -4,7 +4,7 @@ Redraws the grayscale `walls` autotile (`template/`) in real materials — brick
 sandstone, hedge — each with weathered, damaged and overgrown variants, into
 `src/assets/sprites/tiles/objects/static/16x16-outdoor-walls-<material>.png` + `outdoor-walls-<material>.json`
 (sheet name `walls-<material>`). The map generator picks the template piece and then moves it to the
-same piece of a material's block (`skinWalls`, `CONFIG.wallMaterials` in `tools/seed-map-generator`).
+same piece of a material's block (`skinWalls`, `CONFIG.wallMaterials` in `tools/v2-map-generator`).
 
 ```bash
 cd tools/outdoor-wall-generator

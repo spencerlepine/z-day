@@ -1,7 +1,7 @@
 """
 Floorplan mockups: rooms assembled from the painted pieces, the way the map generator assembles them.
 
-The assembly rules are `tools/seed-map-generator/lib/interiors.mjs` with the dice removed —
+The assembly rules are `tools/v2-map-generator/lib/interiors.mjs` with the dice removed —
 perimeter ring with doorway end caps, pier segments hanging from the north wall and rising from the
 south, a side-room partition that stops short of a pier, 2-cell columns — plus a mass-wall demo for
 the 2-high family. Several plan SHAPES, not just a small box, so a sheet can be judged on hallways

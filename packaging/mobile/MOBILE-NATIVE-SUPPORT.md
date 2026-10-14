@@ -25,7 +25,7 @@ This document is standalone. An agent picking it up should not need any other co
 - Every file in `src/assets/` is copied into `dist/` unchanged. That is about **232 MB across ~2,264 files**:
   - sprites: 169 MB
   - sfx: 39 MB
-  - maps-v2: 15 MB
+  - maps: 15 MB
   - maps: 7.5 MB
 
 **Asset loading**
@@ -342,7 +342,7 @@ Never ship a build with `server.url` set.
 - The web bundle is ~232 MB. That's fine for local debug builds and sideloaded APKs.
 - New Google Play apps over ~200 MB need **Play Asset Delivery** (move most of `public/` into an install-time asset pack) or a smaller bundle. Decide this before the first Play upload.
 - Easy wins to check first:
-  - Whether both `src/assets/maps/` and `src/assets/maps-v2/` are still needed at runtime.
+  - Whether `src/assets/maps/` is needed at runtime (the old V1 folder is deleted).
   - Whether `sprites/tiles/objects/static/ledges.keys.json` (16.5 MB) has to ship raw.
 
 ---
@@ -360,7 +360,7 @@ Never ship a build with `server.url` set.
   - Its `start_url` and icon `src` are root-absolute (`/`). That's correct for the CloudFront site.
 - `registerType: 'autoUpdate'`.
 - `workbox.globPatterns: ['**/*.{js,css,html,json,png,jpeg,gif,ogg,ttf,txt}']`. Custom patterns *replace* the default, so keep js/css/html in the list.
-- `workbox.maximumFileSizeToCacheInBytes: 20 * 1024 * 1024`. Workbox's 2 MB default **silently skips** 10 current files, including `ledges.keys.json` (16.5 MB), `maps-v2/world-minimap.json` (6.9 MB) and several building sheets.
+- `workbox.maximumFileSizeToCacheInBytes: 20 * 1024 * 1024`. Workbox's 2 MB default **silently skips** 10 current files, including `ledges.keys.json` (16.5 MB), `maps/world-minimap.json` (6.9 MB) and several building sheets.
 
 **What precaching does**
 

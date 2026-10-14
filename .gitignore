@@ -1,5 +1,7 @@
 /CLAUDE.md
 mockups
+output
+__pycache__
 tmp
 package-lock.json
 # Logs
@@ -145,12 +147,6 @@ dist
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
 .vite/
-
-# Raw Gemini output from tools/gemini-image-creation/gemini-image.mjs
-tools/gemini-image-creation/output/
-
-# Map generator run cache (tools/seed-map-generator/cache)
-tools/seed-map-generator/.cache/
 
 # Agent pipeline: local orchestrator state (task board, handoff logs, event log)
 .claude/memory/

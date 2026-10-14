@@ -20,7 +20,7 @@ cd tools/interior-wall-smoothing
   append-only) and `patches/<map id>.json` (`layoutHash`, `structure {cell: tile}`, `floorFrom` floor copied under carved
   corners, `fills` the cells that gain a block). It keeps square corners within 2 cells of doors, links, the spawn, props and
   special pieces, and drops any fill that would cut floor off from the spawn.
-- `tools/seed-map-generator/lib/nibble-walls.mjs` rolls the look, checks the layout hash, and applies a patch as the last pass:
+- `tools/v2-map-generator/lib/nibble-walls.mjs` rolls the look, checks the layout hash, and applies a patch as the last pass:
   fill cells that now hold furniture, a link or liquid, or a fill that would disconnect the room, skip it for that room.
   `NIBBLE_OFF=1` rolls none (for rebaking from plain maps). A room with nibble walls draws no wall shape.
 - `layout.py` reads a committed room back to its template layout (decor, weathered twins, wall shapes and nibble tiles all

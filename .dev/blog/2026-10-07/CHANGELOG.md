@@ -13,7 +13,7 @@ Underground content and the first balance pass: mines, port, train station, haun
 
 ## Screenshot TODOs
 
-- [ ] **Mine levels** — generated mine areas (levels 14-17) with adits and multi-level rooms. Check out `abf07e5`. *How to capture:* load the mine maps (levels 14-17 under `src/assets/maps/`) via map transition, or use `node render-chunk.mjs <map id>` in `tools/seed-map-generator`; capture a shaft/adit and a multi-level room. Suggested filename: `mines-v0.4.1.png`
+- [ ] **Mine levels** — generated mine areas (levels 14-17) with adits and multi-level rooms. Check out `abf07e5`. *How to capture:* load the mine maps (levels 14-17 under `src/assets/maps/`) via map transition, or use `node render-chunk.mjs <map id>` in `tools/v2-map-generator`; capture a shaft/adit and a multi-level room. Suggested filename: `mines-v0.4.1.png`
 - [ ] **Port and train station** — new building tiles and props. Check out `6757b1d`. *How to capture:* locate the port and train station maps/areas and capture each exterior. Suggested filename: `port-train-station-v0.4.1.png`
 - [ ] **Haunted house dungeon** — dungeon layers below the haunted house. Check out `9498d5b`. *How to capture:* enter the haunted house and descend into the dungeon; capture a room with the dark atmosphere. Suggested filename: `haunted-dungeon-v0.4.1.png`
 - [ ] **Swamp zombie** — new enemy type. Check out `da4fea6`. *How to capture:* find one in swamp areas or spawn it (`src/entities/actors/EnemyTypes.ts`); capture it using its ability if possible. Suggested filename: `swamp-zombie-v0.4.1.png`

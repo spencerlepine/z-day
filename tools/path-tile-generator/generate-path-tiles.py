@@ -19,7 +19,7 @@ curb, a dirt road's is soft and earthy), so here every piece is drawn procedural
 
 Sheet layout (5 columns, 16x16 tiles):
 
-  rows 0-2  the 15-tile edge set, the same slots as the ground sheets (see TILE in seed-map-generator
+  rows 0-2  the 15-tile edge set, the same slots as the ground sheets (see TILE in the retired v1 map generator
             lib/tiles.mjs): 3x3 edges/corners, inner corners, the two slashes
   row 3     the centre four more times, each with a variant overlay (cols 0-3)
   -- EXTENDED styles only (never dirt-road: its gid layout is fixed at 20) --
@@ -969,7 +969,7 @@ CARDINAL = {
 
 
 def autotile(cells, extended: bool):
-    """{cell: piece} the way seed-map-generator's pickOverlayTile picks, plus — on an extended
+    """{cell: piece} the way the retired v1 map generator's pickOverlayTile picks, plus — on an extended
     sheet — the 45° chamfers where a corner is one step of a diagonal staircase."""
     same = lambda x, y: not in_layout(x, y) or (x, y) in cells
     out = {}
@@ -1057,7 +1057,7 @@ def pick_variant(x, y, salt):
 
 def dress(style_name, pieces, cells, directional):
     """Swap centres for variants and, per style, track / lane-marking / alternate-edge pieces — the
-    same rules, in the same order, as seed-map-generator's `dressPathSheets` (lib/path-dressing.mjs)."""
+    same rules, in the same order, as the retired v1 map generator's `dressPathSheets` (lib/path-dressing.mjs)."""
     style = STYLES[style_name]
     extras = style.get("extras", {})
     out = dict(pieces)

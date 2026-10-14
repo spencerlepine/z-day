@@ -3,9 +3,11 @@
 `data/schemas/` only checks the shape of each `data/` and `config/` file. These tests check the links between them, and that the game can be finished.
 
 ## 1. Every referenced id resolves
+
 Walk every `*Id`/`-> folder id` field in `data/` and assert the target exists. Dangling ids are the most likely bug with this many cross-references.
 
 Examples:
+
 - `loot-tables -> items`, `mobs/bosses/containers -> loot-tables`
 - `areas -> buildings -> rooms`, `rooms -> props/containers/spawn-tables`
 - `shops/recipes/quests -> items`, `npcs -> dialogues/shops/quests`
@@ -22,6 +24,7 @@ Examples:
 Value checks on the same walk: every loot-table and spawn-table weight is > 0, and every `min <= max`.
 
 ## 2. Registry completeness
+
 - Every item in `data/items/` has a matching sprite in `art/items/<category>/<id>` (one sprite used for inventory and world drop, plus equipped sprite where declared).
 - Same check for mobs, NPCs, bosses, buildings and props: the `sprite` field points to a real file.
 - Every `audio-manifest` path exists on disk.
@@ -32,6 +35,7 @@ Value checks on the same walk: every loot-table and spawn-table weight is > 0, a
 - Every `equippedSprite`, `portrait` (player, npcs, bosses) and projectile `sprite` points to a real file.
 
 ## 3. Hygiene
+
 - Ids are unique within their folder, and interactable ids are unique within their map.
 - Status effects:
   - `cures` only lists debuffs, and `applies` from a consumable (beyond spoiled-food `chance`) only lists buffs.
@@ -49,7 +53,9 @@ Value checks on the same walk: every loot-table and spawn-table weight is > 0, a
 Failures print `<file>: <field> -> <missing id>`.
 
 ## 4. Completability
+
 Graph checks over maps, transitions, keys, quests and flags. Starting point is `config/game.yaml startMap`.
+
 - Reachability: every map is reachable from `startMap` through `transitions`.
 - Win condition: `endQuest` is completable from `startMap`, including reaching the final boss's arena.
 - Transitions: every transition without `oneWay` has a matching return transition. Every transition target tile and map spawn point (`spawnX/spawnY`) is walkable and outside any hitbox.
@@ -62,16 +68,19 @@ Graph checks over maps, transitions, keys, quests and flags. Starting point is `
 Failures name the path, e.g. `key.bunker unreachable: only drops inside 014_overworld behind transition bunker-door`.
 
 ## 5. Economy
+
 - Every shop item: sell price (value × sell multiplier) < buy price (price × buy multiplier), so buy-sell loops lose money.
 - Every recipe: output value <= sum of input values, so crafting can't print money.
 - Quest items never appear in shops or random loot-table entries.
 
 ## 6. Balance floors
+
 Tuning is for humans; playability floors are for tests. Tests hold relationships and minimums from `data/balance/targets.yaml`, never exact values, so rebalancing means editing a stat or a band, never a test. New content is covered automatically by its `rarity`/`role` tag.
 
 A pure calc module (`dps(weapon)`, `ttk(mob, weapon)`, `hitsToKillPlayer(mob)`, `dotDamageFromFull(effect, maxStacks)`, `expectedYield(region)`) is shared by the tests and `npm run balance-report`.
 
 Floors:
+
 - Every weapon's DPS sits inside its rarity band; fists sit below every weapon.
 - Every mob: `ttk(mob, strongestWeapon) <= cap` (never unbeatable), and `ttk` vs its earliest spawn tier's expected weapon sits inside its role band.
 - Every boss: `ttk` vs its arena tier's expected weapon sits inside the boss band.
@@ -87,6 +96,7 @@ Floors:
 Failures name the relationship, e.g. `shambler ttk 4.2s > fodder max 3s @ common`.
 
 ## 7. Saves
+
 - `tests/fixtures/saves/` keeps one save per past `config/save.yaml` version; each must migrate to the current version and load.
 - Every content id in every fixture (items, quests, flags, maps) still exists, or is listed in `save.yaml idAliases`. Deleting or renaming an id without an alias fails.
 - World state:
@@ -100,7 +110,9 @@ Failures name the relationship, e.g. `shambler ttk 4.2s > fodder max 3s @ common
 - Death: under `respawn` presets, dying restores the starting inventory and keeps level, xp, skills and flags. Under `permadeath` presets, dying deletes the save slot.
 
 ## 8. Map generator
-`tools/seed-map-generator-v2` output gets the §4 walkability and spawn-point checks in CI, run on fresh output from a fixed set of seeds and not only on committed maps. A generator change can't ship broken seeds. The same seed run twice gives identical interactable ids, types and positions, since world state is keyed by those ids.
+
+`tools/v2-map-generator` output gets the §4 walkability and spawn-point checks in CI, run on fresh output from a fixed set of seeds and not only on committed maps. A generator change can't ship broken seeds. The same seed run twice gives identical interactable ids, types and positions, since world state is keyed by those ids.
 
 ## 9. Balance report
+
 `npm run balance-report` prints DPS per weapon, TTK per mob × tier, and yield per region. It never fails; it's the playtest tuning view. Tests guard the floors, the report guides the vibe.

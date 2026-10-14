@@ -1,17 +1,19 @@
 # Z-Day biome checklist
 
 Source plan: `.dev/WORLD.md`
-Generator: `tools/seed-map-generator-v2` (one file per biome in `lib/config/biomes/`, registered in `BIOMES` in `lib/config/biomes/index.ts`)
+Generator: `tools/v2-map-generator` (one file per biome in `lib/config/biomes/`, registered in `BIOMES` in `lib/config/biomes/index.ts`)
 
 Legend: `[x]` = done, `[ ]` = to do
 
 ## Wetlands / Water
+
 - [x] Swamp / Bog (`swamp.ts`)
 - [x] Lake (`lake.ts`)
 - [x] Mangrove (`mangrove.ts` — swamp-water channels, swamp trees, reeds)
 - [x] Ocean (`ocean.ts` — generates as a big lake for now; TODO(world) in the file: become the world border ring + lone-tree island once area placement is biome-aware)
 
 ## Mountain / Cold
+
 - [x] Stone (`stone.ts`)
 - [x] Deep Mountain (`deep-mountain.ts` — TODO(world): enforce inaccessibility with area borders, item 5)
 - [x] Rocky / Snow (`rocky-snow.ts`)
@@ -19,6 +21,7 @@ Legend: `[x]` = done, `[ ]` = to do
 - [x] Mountain Pass (`mountain-pass.ts` — TODO(world): tree/cliff ring with area borders, item 5)
 
 ## Dry / Hot
+
 - [x] Desert / Sand / Sandstone (`desert.ts`)
 - [x] Badlands / Mesa / Clay / Canyon (`badlands.ts` — **PENDING ART**: no clay sheet, dirt stands in; no props)
 - [x] Savanna (`savanna.ts`)
@@ -28,6 +31,7 @@ Legend: `[x]` = done, `[ ]` = to do
 - [x] Ashland (`ashland.ts`)
 
 ## Forest
+
 - [x] Forest (`forest.ts`)
 - [x] Grass Plains (`plains.ts`; very flat, fewer props)
 - [x] Grassland / Meadow (`meadow.ts`)
@@ -38,9 +42,11 @@ Legend: `[x]` = done, `[ ]` = to do
 - [x] Dead Forest (`dead-forest.ts`)
 
 ## Urban
+
 - [x] Urban (`urban.ts`)
 
 ## Progress
+
 - Done: 25 of 25 — every biome is registered and guaranteed to appear at least once per world
   (coverage pass in `lib/biome/voronoi.ts` `ensureBiomeCoverage`; `index.ts` fails the build if one is missing).
 - Pending art (biome generates with placeholder ground, no props; `TODO(art)` in each file):
@@ -52,6 +58,7 @@ Legend: `[x]` = done, `[ ]` = to do
   ground patches in those biomes fall back to another material (lib/depth/paint.ts `ok()`).
 
 ## Notes for implementer
+
 - `plains.ts` currently covers Plains only. Meadow needs its own biome file and climate placement, so the two don't overlap.
 - Unused existing art: ground sheets `snow`, `ash`, `packed-dirt`; ledge sets `ledges-snow`, `ledges-ash`, `ledges-mud`; `fir-trees`, `hemlock-trees` (swamp only uses the dead hemlocks).
 - Check `MATERIAL_ORDER` in `lib/config/biomes/index.ts` and add any new ground materials (e.g. `snow`, `ash`, `packed-dirt`) at the right layer.

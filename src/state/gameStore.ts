@@ -353,7 +353,7 @@ export function freshDefaultState() {
 }
 
 /**
- * Every overworld map's `spawnX`/`spawnY` (tiles), from `assets/maps-v2/<id>.json` — kept in step by
+ * Every overworld map's `spawnX`/`spawnY` (tiles), from `assets/maps/<id>.json` — kept in step by
  * `spawnPosition.test.ts`. A new game starts on a random one.
  */
 const OVERWORLD_SPAWNS: ReadonlyArray<

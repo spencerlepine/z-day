@@ -1,7 +1,7 @@
 """
 The mass wall's BAND model, per pixel, and the art for any pixel from the material's own tiles.
 
-A network's mass wall is a pure function of the floor (`tools/seed-map-generator/lib/networks.mjs` `classify`): rock right
+A network's mass wall is a pure function of the floor (`tools/v2-map-generator/lib/networks.mjs` `classify`): rock right
 above floor is the face's END row, the rock above that its START row, rock within one cell of those a cap, the rest void.
 In pixels, for a solid pixel p and `ds` = steps down to the first non-solid pixel in its column:
 

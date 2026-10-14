@@ -40,7 +40,7 @@ import { readFileSync, writeFileSync } from 'fs';
 import { join, resolve } from 'path';
 import { DEFAULT_URL, launch, OUTPUT_DIR, sleep } from './lib.mjs';
 
-const MAPS_DIR = resolve(import.meta.dirname, '..', '..', 'src', 'assets', 'maps-v2');
+const MAPS_DIR = resolve(import.meta.dirname, '..', '..', 'src', 'assets', 'maps');
 
 const argv = process.argv.slice(2);
 const flag = (n, d) => { const i = argv.indexOf(n); return i >= 0 ? argv[i + 1] : d; };

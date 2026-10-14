@@ -5,7 +5,7 @@
   "type": "module",
   "description": "NW.js desktop wrapper for Z-Day. Self-contained — delete this folder to drop desktop support.",
   "scripts": {
-    "build:game": "npm --prefix ../.. run build",
+    "build:game": "npm --prefix ../.. run release",
     "manifest": "node scripts/gen-nw-manifest.mjs",
     "prepare:dist": "npm run build:game && npm run manifest",
     "start": "npm run prepare:dist && nw ../../dist",

@@ -67,7 +67,7 @@ export enum InteractableType {
 	DOORWAY = 'doorway',
 	/**
 	 * A steel hatch lying flat in the ground, the way down into an authored bunker room
-	 * (`CONFIG.bunkers` in tools/seed-map-generator). Opened by hand, then stepped onto.
+	 * (`CONFIG.bunkers` in tools/v2-map-generator). Opened by hand, then stepped onto.
 	 */
 	BUNKER_HATCH = 'bunker_hatch',
 	/** The ladder back up out of a bunker room, at the end of its door slot. Walked into. */
@@ -81,7 +81,7 @@ export enum InteractableType {
 	/** A boarded-up old mine adit in the woods, the way down into the mine (`hatchType`). As CELLAR_HATCH. */
 	MINE_ADIT = 'mine_adit',
 	/**
-	 * Vesper Mine's ways in on the overworld (models/mine-entrances/, `CONFIG.bunkers` 12 in tools/seed-map-generator).
+	 * Vesper Mine's ways in on the overworld (models/mine-entrances/, `CONFIG.bunkers` 12 in tools/v2-map-generator).
 	 * The portals are 2x2 (`tileWidth` / `tileHeight` 2, instance `width` 2: the bottom row is the door): the timber adit
 	 * boarded up and the concrete adit's steel grate are opened by hand like CELLAR_HATCH; the caved portal's crawl gap is
 	 * walked into. The shaft collar (2x2, flat) and the ground hatch (1x1) are opened by hand, then stepped onto.
@@ -119,7 +119,7 @@ export enum InteractableType {
 	MINE_ROPE_DESCENT = 'mine_rope_descent',
 	/**
 	 * MULTI-LEVEL vertical links between an interior and the level above or below it (`CONFIG.interiors.levels`
-	 * in tools/seed-map-generator), each level its own nested map. TRAPDOOR is a plank hatch in an interior
+	 * in tools/v2-map-generator), each level its own nested map. TRAPDOOR is a plank hatch in an interior
 	 * floor, opened by hand like CELLAR_HATCH; the rest are walked onto / into like BUNKER_LADDER.
 	 */
 	TRAPDOOR = 'trapdoor',
@@ -132,7 +132,7 @@ export enum InteractableType {
 	/**
 	 * Floor stairs, one type per shape: `stairs_<down|up>_<facing><length>`. The facing is the way the
 	 * player walks onto them, the length 1 or 2 cells along it. A flight always leads to a flight of the
-	 * same length facing the other way (tools/seed-map-generator `lib/stairs.mjs`). See `stairDefs`.
+	 * same length facing the other way (tools/v2-map-generator `lib/stairs.mjs`). See `stairDefs`.
 	 */
 	STAIRS_DOWN_N1 = 'stairs_down_n1',
 	STAIRS_DOWN_N2 = 'stairs_down_n2',

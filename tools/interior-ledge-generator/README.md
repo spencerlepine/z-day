@@ -66,12 +66,12 @@ exactly as the map generator places pieces, over the material's real room art an
   A slot whose keys all come to draw nothing is retired (kept blank). Commit the lock and the keys file with the
   sheets.
 - The shape rules (`outline.problems`), the keys and the families are mirrored in
-  `tools/seed-map-generator/lib/indoor-ledges.mjs` — change both together. A key the sheets lack drops a placement
+  `tools/v2-map-generator/lib/indoor-ledges.mjs` — change both together. A key the sheets lack drops a placement
   there rather than shipping a hole.
 
 ## In the map generator
 
-`tools/seed-map-generator/lib/indoor-ledges.mjs` reads `indoor-ledges.keys.json` and the room material's sheet JSON,
+`tools/v2-map-generator/lib/indoor-ledges.mjs` reads `indoor-ledges.keys.json` and the room material's sheet JSON,
 rolls placements (`CONFIG.interiorLedges`, `lib/config/interiors.mjs`: per house kind, else large rooms of the
 industrial / bunker / mine / sewer materials; network levels by name, where tunnels mostly take a raised `step`),
 looks every drawn cell's piece up by key — dropping any placement

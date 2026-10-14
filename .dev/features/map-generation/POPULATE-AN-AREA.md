@@ -6,6 +6,7 @@ outdoor walls, props/structures, indoor room materials. Your job is to import th
 generation tool so the area generates, seeded, inside its claimed ground. Do not draw art.
 
 ## Inputs you get
+
 - The area name (one entry in `.dev/TODO-AREAS.md` — read its checklist section for the full content
   list: buildings, props, walls, indoor rooms, bosses/loot notes).
 - The art, already shipped: buildings `src/assets/sprites/tiles/objects/static/buildings-*.json`,
@@ -15,8 +16,10 @@ generation tool so the area generates, seeded, inside its claimed ground. Do not
   there, never hardcode them.
 
 ## The tool
-`/home/spenlep/workplace/z-day/tools/seed-map-generator-v2` — read its README.md and
+
+`/home/spenlep/workplace/z-day/tools/v2-map-generator` — read its README.md and
 `/home/spenlep/workplace/z-day/MAP-V2-AREAS-DESIGN.md` first. Key files:
+
 - `lib/config/areas.ts` — the area's id, name, rect size (its id is in TODO-AREAS/areas config already).
 - `lib/config/area-content.ts` — THE ENTRY POINT: the area's `chunks` (clear squares it claims),
   `fits` biomes, and its `buildings` list, which you fill in.
@@ -34,6 +37,7 @@ generation tool so the area generates, seeded, inside its claimed ground. Do not
   `Math.random`/`Date` are lint errors. Same seed ⇒ byte-identical maps, twice.
 
 ## Rules
+
 1. **Fit the space.** Sum your building footprints (+2 tiles spacing each side, + door clearance).
    If the area's `chunks` in `area-content.ts` are too small, grow them (or the rect in `areas.ts`) —
    placement re-runs automatically and will throw if the world can't supply the space.
@@ -51,11 +55,13 @@ generation tool so the area generates, seeded, inside its claimed ground. Do not
    cap, minimal comments.
 
 ## Verify (all must pass before you're done)
+
 ```bash
-cd /home/spenlep/workplace/z-day/tools/seed-map-generator-v2
+cd /home/spenlep/workplace/z-day/tools/v2-map-generator
 npm run release          # lint + typecheck + regen + verify-maps (slow, ~5 min)
 npm run render:areas     # debug: foundations/areas overview PNG
 npm run render:crop -- <x> <y> 80 60   # real art at the area — LOOK at it, 1x and zoomed
 ```
+
 Run `regen:maps` twice; output must be byte-identical. Then check off the finished items in
 `.dev/TODO-AREAS.md` and note anything you couldn't place (and why) under the area's entry.

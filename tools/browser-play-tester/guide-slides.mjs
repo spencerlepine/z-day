@@ -188,7 +188,7 @@ const SCENES = {
     // The discovery tracker writes its own grid back on its first reveal, so that goes first.
     await tick(30);
     await page.evaluate(async () => {
-      const man = await (await fetch('/maps-v2/world-minimap.json')).json();
+      const man = await (await fetch('/maps/world-minimap.json')).json();
       // The discovery hexagons, as `DiscoveryGrid` (MapDiscovery.ts) lays them out.
       const cellPx = 12 / man.tilesPerPixel, radius = cellPx / Math.sqrt(3);
       const cols = Math.ceil(man.imageWidth / cellPx), rows = Math.ceil(man.imageHeight / (1.5 * radius));

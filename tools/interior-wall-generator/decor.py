@@ -10434,7 +10434,7 @@ def wall_vent_cover(img, cell, seed):
         face_darken(img, cell, x, y1 + 1, 0.8)
 
 
-# Tentacle infection (`CONFIG.infection.walls` in tools/seed-map-generator; lab / bunker rooms, the boss lair at level 3).
+# Tentacle infection (`CONFIG.infection.walls` in tools/v2-map-generator; lab / bunker rooms, the boss lair at level 3).
 TENTACLE = [(118, 52, 80), (164, 98, 120), (64, 24, 44), (212, 166, 160)]  # flesh, its lit crest, the shadow side, a sucker
 WOUND = [(18, 8, 14), (52, 18, 32), (86, 34, 52)]  # the dark hole a tentacle broke out of, its wet lining, the torn rim
 OOZE = [(146, 160, 102), (208, 220, 168), (88, 100, 62)]  # greenish mucus, its wet glint, the dark drip

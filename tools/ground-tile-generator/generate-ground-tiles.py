@@ -9,7 +9,7 @@ edge sheet — and every tile of it, centre included, stays a single flat color.
 
 Row 3 is the centre tile four more times, each with a VARIANT drawn over it: darker patches,
 pebbles, blades, needles. The map generator picks plain-or-variant per tile at build time
-(`CONFIG.groundVariants` in tools/seed-map-generator/generate-maps.mjs), so a field of one material
+(`CONFIG.groundVariants` in tools/v2-map-generator/generate-maps.mjs), so a field of one material
 stops reading as a repeated stamp. Edges and corners never get a variant.
 
 The variant art is its own stand-alone sheet per terrain, `variants/<name>-variants.png`: a
@@ -93,7 +93,7 @@ REPLACEMENTS = {
     # Ploughed field crop rows, east-west furrows (the `crop-rows` PATTERN): growing, and gone to dead stalks.
     "crop-rows": "#4c3c2a",
     "crop-rows-dead": "#564a3a",
-    # Indoor floors — the shared house set (`CONFIG.floorSets` in tools/seed-map-generator).
+    # Indoor floors — the shared house set (`CONFIG.floorSets` in tools/v2-map-generator).
     "wood-plank": "#76593d",
     "carpet-beige": "#a2937a",
     "linoleum": "#b3ab92",

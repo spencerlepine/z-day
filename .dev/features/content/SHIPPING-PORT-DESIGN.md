@@ -4,7 +4,7 @@ A city port on the ocean border: a fenced container terminal along the quay, doc
 truck sheds behind it, and a customs gate onto the road. It's an optional fork off downtown, between
 the industrial zone and the ocean. Concept only: the art is built (see the TODO entry's art result),
 nothing is placed yet. Maps are generated, so the area becomes new rooms appended to the end of
-`CONFIG.rooms` in `tools/seed-map-generator/lib/config.mjs`.
+`CONFIG.rooms` in `tools/v2-map-generator/lib/config.mjs`.
 
 ## Lore
 - **Port of Hollis Bay**, 1989. Freighters were still being worked when the outbreak reached the

@@ -102,7 +102,7 @@ const FOREST_FLOOR_TILESET = 'forest-floor';
  * The tile layers a map declares, in bottom-to-top draw order. These
  * strings are the `name` field in the map JSON and are what routes a layer to its
  * render container — see TileCullingSystem.setChunk. Kept in sync with `LayerName`
- * in tools/seed-map-generator/generate-maps.mjs.
+ * in tools/v2-map-generator/generate-maps.mjs.
  */
 export enum MapLayerName {
 	GROUND_BASE = 'ground-base',
@@ -147,7 +147,7 @@ export interface MapChunk {
 	 *
 	 * MapOverlay must gate its zoom-out on this: an indoor map opens in MapView.ROOM and the ATTACK
 	 * press must NOT escalate to MapView.WORLD, with the "Zoom In" hint suppressed. A room has no
-	 * meaningful place in the world, which is also why `tools/seed-map-generator/gen-minimap.mjs`
+	 * meaningful place in the world, which is also why `tools/v2-map-generator/gen-minimap.mjs`
 	 * leaves indoor maps out of the world minimap entirely.
 	 *
 	 * Defaults to false when absent, so overworld chunks need not declare it.
@@ -195,7 +195,7 @@ export interface MapChunk {
  * because placement and behaviour are independent: `EnemyType.SAND_GOLEM_BOSS` says what a boss does,
  * this says which room it headlines.
  *
- * **It must be emitted by `tools/seed-map-generator/generate-maps.mjs`, not typed into a map
+ * **It must be emitted by `tools/v2-map-generator/generate-maps.mjs`, not typed into a map
  * JSON.** The generator deletes and rewrites every generated map file, so a
  * hand-edited placement is lost on the next run.
  */
@@ -323,7 +323,7 @@ export class MapSystem {
 				TOGGLE_DEV_TESTING_WORLD && chunkId === PLAY_TESTING_MAP_ID
 					? buildDevTestingWorld()
 					: await (
-							await fetch(resolveAssetPath(`/maps-v2/${chunkId}.json`))
+							await fetch(resolveAssetPath(`/maps/${chunkId}.json`))
 						).json();
 
 			if (chunk.tilesets?.length) {

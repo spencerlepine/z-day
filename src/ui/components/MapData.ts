@@ -1,6 +1,6 @@
 /**
  * MapData — data-driven world map manifest, loaded from the build-time generated
- * minimap JSON (see tools/seed-map-generator/gen-minimap.mjs).
+ * minimap JSON (see tools/v2-map-generator/gen-minimap.mjs).
  *
  * Each room carries its own pixel data so the runtime can selectively render only
  * visited rooms — no composite PNG is served to the client.
@@ -103,7 +103,7 @@ export async function loadMinimapManifest(): Promise<MinimapManifest> {
 		cachedManifest = buildDevTestingMinimap();
 		return cachedManifest;
 	}
-	const response = await fetch(resolveAssetPath('/maps-v2/world-minimap.json'));
+	const response = await fetch(resolveAssetPath('/maps/world-minimap.json'));
 	cachedManifest = await response.json();
 	return cachedManifest!;
 }

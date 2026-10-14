@@ -1,6 +1,6 @@
 # An interior floor trapdoor, shut (the `trapdoor` interactable, INTACT): a square plank lid set flush in
 # the floor inside a dark timber frame, iron strap hinges along its north edge and a rusted pull ring.
-# MULTI-LEVEL link to the level below (`CONFIG.interiors.levels` in tools/seed-map-generator).
+# MULTI-LEVEL link to the level below (`CONFIG.interiors.levels` in tools/v2-map-generator).
 # Walk-over: `box: null`, so it blocks nothing while shut — opening it is what makes it a way down.
 name: trapdoor-closed
 description: A plank trapdoor set flush in the floor, iron hinges and a pull ring, shut.

@@ -745,7 +745,7 @@ export const MOUNTED_WEAPON_DEFS: Record<MountedWeaponId, MountedWeaponDef> = {
 
 /**
  * One placed gun on a map. Tile coordinates; the axis is the tile's centre. Authored per map like
- * `boss` — emitted by `tools/seed-map-generator/generate-maps.mjs`, never typed into a map JSON.
+ * `boss` — emitted by `tools/v2-map-generator/generate-maps.mjs`, never typed into a map JSON.
  */
 export interface MapMountedWeapon {
 	id: string;

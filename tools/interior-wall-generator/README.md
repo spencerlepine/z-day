@@ -5,7 +5,7 @@ wood panelling, cinder block, bunker concrete, timber-shored earth (cellars, min
 `src/assets/sprites/tiles/objects/static/16x16-indoor-rooms-<material>.png` + `indoor-rooms-<material>.json`
 (sheet name `indoor-rooms-<material>`), and can replace the canonical `16x16-indoor-rooms.*` sheet
 in-place (`--ship-base`) so every existing room map draws the material with no gid changes.
-The map generator assembles rooms from these pieces (`tools/seed-map-generator/lib/interiors.mjs`,
+The map generator assembles rooms from these pieces (`tools/v2-map-generator/lib/interiors.mjs`,
 gid tables in `lib/tiles.mjs`).
 
 ```bash
@@ -200,7 +200,7 @@ keeps a clear cell between itself and a wall, and spills never land on a ledge c
 
 ## In the map generator
 
-`tools/seed-map-generator` paints every room in the template gids, then `skinInteriorWalls`
+`tools/v2-map-generator` paints every room in the template gids, then `skinInteriorWalls`
 (`lib/interiors.mjs`) moves it onto its material as the room's last pass and lists
 `indoor-rooms-<material>` as the room's tileset. The material is rolled per building from
 `rooms[].interiorWalls` (e.g. `INDUSTRIAL_INTERIORS` on the industrial chunks), else

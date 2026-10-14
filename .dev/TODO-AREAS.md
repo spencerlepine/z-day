@@ -1,6 +1,6 @@
 # Z-Day: map areas — art master checklist (v2 generator)
 
-Source plan: `.dev/WORLD.md`. Generator: `tools/seed-map-generator-v2` — areas in `lib/config/areas.ts`, indoor rooms in `lib/config/indoors.ts`.
+Source plan: `.dev/WORLD.md`. Generator: `tools/v2-map-generator` — areas in `lib/config/areas.ts`, indoor rooms in `lib/config/indoors.ts`.
 
 Phase 1 (brainstorm area list): done. **Phase 2 (art): this checklist.** Phase 3 (wire into world / building generator): out of scope here.
 
@@ -8,7 +8,7 @@ Legend: `[x]` = art exists, `[TODO]` = art to make. An area is `[x]` only when e
 
 Items are unique types only. Colourways, facings, damage / moss / burnt / ransacked conditions are variations and are not listed. Building sizes are footprints in tiles.
 
-Audit sources (2026-10-10): building models `tools/outdoor-building-generator/models/`, object sheets `tools/object-tile-generator/sheets/` (shipped to `src/assets/sprites/tiles/objects/{static,interactable}/`), interior wall materials `tools/interior-wall-generator/`, outdoor walls `tools/outdoor-wall-generator/` (brick, concrete, hedge, sandstone, stone), v1 interior / furniture sets `tools/seed-map-generator/lib/config/{interiors,furniture}/`.
+Audit sources (2026-10-10): building models `tools/outdoor-building-generator/models/`, object sheets `tools/object-tile-generator/sheets/` (shipped to `src/assets/sprites/tiles/objects/{static,interactable}/`), interior wall materials `tools/interior-wall-generator/`, outdoor walls `tools/outdoor-wall-generator/` (brick, concrete, hedge, sandstone, stone), v1 interior / furniture sets `tools/v2-map-generator/lib/config/{interiors,furniture}/`.
 
 ## Shared kit (used by many areas, not repeated below)
 
@@ -901,7 +901,7 @@ Audit sources (2026-10-10): building models `tools/outdoor-building-generator/mo
 
 ### Water / port
 
-  - Map v2 (2026-10-11): chunks 1x64, 1x24; 5 buildings (2 airport, 3 airfield); fence chain-link round 2 foundation(s); paved-road paths (2 wide) door to gate; zones runway, apron; 37 prop groups. Not placed: taxiway, jet bridge. Known generator limits: fences and paths clipped where terrain roads cross, one fence style per area, gates only on south edges.
+- Map v2 (2026-10-11): chunks 1x64, 1x24; 5 buildings (2 airport, 3 airfield); fence chain-link round 2 foundation(s); paved-road paths (2 wide) door to gate; zones runway, apron; 37 prop groups. Not placed: taxiway, jet bridge. Known generator limits: fences and paths clipped where terrain roads cross, one fence style per area, gates only on south edges.
 - [TODO] Harbor / shipping port / shipyard — `040` · fits: ocean, lake shore
   - Map v2 (2026-10-11): chunks 1x64, 1x24; 5 buildings (2 airport, 3 airfield); fence chain-link round 2 foundation(s); paved-road paths (2 wide) door to gate; zones runway, apron; 37 prop groups. Not placed: piers / dock props at the water edge, port interiors. Known generator limits: fences and paths clipped where terrain roads cross, one fence style per area, gates only on south edges.
   - Objects

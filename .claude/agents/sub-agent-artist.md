@@ -27,11 +27,11 @@ with the FAIL message.
 ### Maps & generated content
 
 - **Maps are generated — never hand-edit `src/assets/maps/*.json`.** The generator deletes and
-  rewrites them. Edit `tools/seed-map-generator/lib/config.mjs` (`CONFIG`: rooms and their area
+  rewrites them. Edit `tools/v2-map-generator/lib/config.mjs` (`CONFIG`: rooms and their area
   types, biomes, interiors, scatter, man-made `props`, boss and mounted-gun placement; phases are the other `lib/`
   modules) and regenerate.
   ```bash
-  cd tools/seed-map-generator
+  cd tools/v2-map-generator
   node generate-maps.mjs && node verify-maps.mjs && node gen-minimap.mjs
   ```
   The minimap manifest is committed and **not** rebuilt by `npm run build`.

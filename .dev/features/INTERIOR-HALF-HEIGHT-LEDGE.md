@@ -5,7 +5,7 @@ Half-height (½ tile) ledges for interior rooms: raised platforms, recessed inde
 same height illusion the outdoor ledges give the overworld. The world stays flat: a ledge is art plus colliders.
 
 New tool: `tools/interior-ledge-generator/` (a fork of `tools/ledge-tile-generator`). Consumer: a new
-`tools/seed-map-generator/lib/indoor-ledges.mjs`, called from `generateInteriorRoom` (`lib/interiors.mjs`).
+`tools/v2-map-generator/lib/indoor-ledges.mjs`, called from `generateInteriorRoom` (`lib/interiors.mjs`).
 
 ## Guidelines
 

@@ -6,7 +6,7 @@ python3 generate-path-tiles.py --out --preview                              # ev
 ```
 
 Needs pillow (the venv at `tools/character-sprite-generator/.venv` has it). Writes one sheet per
-road / path style, `16x16-<name>.png`. Forked from `tools/ground-tile-generator`, which recolours one
+road / path style, `16x16-<name>.png`. Forked from `.claude/tools/art/world/terrain/ground`, which recolours one
 shared grayscale template; a road needs its own edge, so every piece here is drawn from the style's
 definition in `STYLES` instead. **Edit the definitions, never the sheets.**
 

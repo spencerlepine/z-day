@@ -408,7 +408,7 @@ Biome areas concept art..
 ### Section: outdoor walls
 
 ### Redraw hedge outdoor wall [STATUS: TODO]
-- **Description:** Redo the art for `hedge`: I didn't like the art style and/or the colors need adjusting (not sure which). Keep the existing art in the game until the redraw lands; redraw in place so gids stay the same. Generator output: `tools/outdoor-wall-generator/output/16x16-outdoor-walls-hedge.png`. Walls sheets are append-only.
+- **Description:** Redo the art for `hedge`: I didn't like the art style and/or the colors need adjusting (not sure which). Keep the existing art in the game until the redraw lands; redraw in place so gids stay the same. Generator output: `.claude/tools/art/world/structures/outdoor-walls/output/16x16-outdoor-walls-hedge.png`. Walls sheets are append-only.
 - **Effort:** S
 - **Parallelizable:** yes
 - **Model:** smart
@@ -417,14 +417,14 @@ Biome areas concept art..
 - **Open questions:** Style vs colors: decide when picked up.
 
 ### Fix hallway sprites using default grayscale art [STATUS: ??? can't find it]
-- **Description:** The hallway pieces fall back to the default grayscale art. I think the indoor art tools never created a section for the hallway pieces. Add hallway sections to the generators and regenerate with proper themed art. Tools: `tools/ground-tile-generator` and `tools/interior-wall-generator`. Keep existing gids stable (sheets are append-only).
+- **Description:** The hallway pieces fall back to the default grayscale art. I think the indoor art tools never created a section for the hallway pieces. Add hallway sections to the generators and regenerate with proper themed art. Tools: `.claude/tools/art/world/terrain/ground` and `tools/interior-wall-generator`. Keep existing gids stable (sheets are append-only).
 - **Effort:** M
 - **Parallelizable:** yes
 - **Model:** smart
 - **Type:** art/sprite pipeline
 - **Needs design doc:** no
 - **Open questions:** Confirm which tool is missing the hallway section (ground, walls, or both); target materials/themes for hallways.
-- **Context:** Initial grep (not a full read): `tools/ground-tile-generator` has no hallway handling at all; `tools/interior-wall-generator` only mentions hallways as a mockup plan shape (`mockup.py`: `('hallway', room(16, 4, doors=[2]))`, README line 24), not as a themed piece/section. Likely both tools are missing it. Unverified: that the in-game fallback is the default grayscale template (`tools/ground-tile-generator/template-grayscale-16x16.png`).
+- **Context:** Initial grep (not a full read): `.claude/tools/art/world/terrain/ground` has no hallway handling at all; `tools/interior-wall-generator` only mentions hallways as a mockup plan shape (`mockup.py`: `('hallway', room(16, 4, doors=[2]))`, README line 24), not as a themed piece/section. Likely both tools are missing it. Unverified: that the in-game fallback is the default grayscale template (`.claude/tools/art/world/terrain/ground/template-grayscale-16x16.png`).
 
 ### Build static wreck variations for the tank [STATUS: TODO]
 - **Description:** Create burnt, damaged and abandoned static variations of the tank, no turret, in both olive and tan colorways and all 4 facings, built from the existing 3D models. Wire them into map generation (the `army-vehicle` props family) and DEV_TEST_PLACEMENTS. Closes the "burnt / damaged variants TODO" noted for the static tank in TASK-DONE.

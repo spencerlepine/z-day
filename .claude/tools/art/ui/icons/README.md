@@ -1,4 +1,4 @@
-# icon-sprite-generator
+# art/ui/icons
 
 Draws the HUD's **16×16 status icons** (debuffs, buffs): the shape alone on transparency, no cell
 fill or border (the game paints those from `BUFF_DEFS` / `DEBUFF_DEFS` `theme`). Each icon is a

@@ -1,4 +1,4 @@
-# outdoor-wall-generator
+# art/world/structures/outdoor-walls
 
 Redraws the grayscale `walls` autotile (`template/`) in real materials — brick, concrete, stone,
 sandstone, hedge — each with weathered, damaged and overgrown variants, into
@@ -7,7 +7,7 @@ sandstone, hedge — each with weathered, damaged and overgrown variants, into
 same piece of a material's block (`skinWalls`, `CONFIG.wallMaterials` in `tools/v2-map-generator`).
 
 ```bash
-cd tools/outdoor-wall-generator
+cd .claude/tools/art/world/structures/outdoor-walls
 python3 generate-outdoor-walls.py                # every material, to output/ only, for looking at
 python3 generate-outdoor-walls.py brick hedge    # just these
 python3 generate-outdoor-walls.py --ship         # into src/assets too (then regenerate the maps)

@@ -1,7 +1,7 @@
 # UI textures
 
 ```bash
-node tools/ui-texture-generator/generate.mjs
+node .claude/tools/art/ui/textures/generate.mjs
 ```
 
 Writes the "Bunker" menu chrome textures to `src/assets/sprites/ui/`:

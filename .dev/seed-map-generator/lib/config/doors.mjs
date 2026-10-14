@@ -1,5 +1,5 @@
 // `CONFIG.doorArt` — the door frames the map generator draws instead of a door type's registry default
-// (`src/assets/sprites/tiles/objects/interactable/doors.json`, from tools/door-generator).
+// (`src/assets/sprites/tiles/objects/interactable/doors.json`, from .claude/tools/art/world/structures/doors).
 
 export const doorArt = {
   // Door types whose frames follow the wall they sit in; every other type keeps its registry frames.

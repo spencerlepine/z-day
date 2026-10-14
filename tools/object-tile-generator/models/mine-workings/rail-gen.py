@@ -2,7 +2,7 @@
 """Writes the mine-rail-*.object.yaml track pieces next to this file.
 
 Flat walk-over track (`box: null`) that joins `mine-floor-decals`' straight `rail_iron_ns` /
-`rail_iron_ew` (tools/ground-tile-generator `draw_rail`): two 2 px rails 8 px apart, centred on pixel
+`rail_iron_ew` (.claude/tools/art/world/terrain/ground `draw_rail`): two 2 px rails 8 px apart, centred on pixel
 columns 4 and 12 of a cell (rows 4 and 12 east-west), 3 px tarred sleepers 14 px long every 8 px, the
 decal's own iron and sleeper tones (`mines-workings-rail` / `-sleeper`), no outline.
 

@@ -2,6 +2,7 @@
 import glob
 import math
 import os
+import subprocess
 import time
 from multiprocessing import get_context
 
@@ -11,7 +12,9 @@ from PIL import Image, ImageDraw, ImageFont
 from .model import Model, REPO
 from .render import render_frame, to_rgba
 
-GAME_ROOT = os.path.dirname(os.path.dirname(REPO))
+# The repo root from git, not a fixed number of `..`, so the tool can live at any depth.
+GAME_ROOT = subprocess.run(["git", "rev-parse", "--show-toplevel"], cwd=REPO,
+                           capture_output=True, text=True, check=True).stdout.strip()
 # Ground tiles the previews draw effects on (read only; a flat colour stands in if missing).
 GROUND_DIR = os.path.join(GAME_ROOT, "src", "assets", "sprites", "tiles", "ground")
 GROUNDS = (("grass", (62, 92, 76)), ("concrete-floor", (112, 110, 102)), ("dirt", (64, 52, 42)))

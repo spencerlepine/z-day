@@ -1,13 +1,19 @@
 // Generates the "Bunker" UI chrome textures into src/assets/sprites/ui/. Dependency-free: seeded
 // noise + ASCII pixel grids, written through a minimal PNG encoder. Output is deterministic, so a
 // rerun only changes the PNGs whose recipe changed. See README.md.
-// Usage (repo root): node tools/ui-texture-generator/generate.mjs
+// Usage (repo root): node .claude/tools/art/ui/textures/generate.mjs
+import { execFileSync } from 'child_process';
 import fs from 'fs';
 import path from 'path';
 import zlib from 'zlib';
 import { fileURLToPath } from 'url';
 
-const OUT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../src/assets/sprites/ui');
+// The repo root from git, not a fixed number of `..`, so the tool can live at any depth.
+const ROOT = execFileSync('git', ['rev-parse', '--show-toplevel'], {
+  cwd: path.dirname(fileURLToPath(import.meta.url)),
+  encoding: 'utf8',
+}).trim();
+const OUT = path.join(ROOT, 'src/assets/sprites/ui');
 fs.mkdirSync(OUT, { recursive: true });
 
 /*

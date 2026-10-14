@@ -8,13 +8,16 @@ autotiler, and a keyed preview. Writes to .dev/assets/sprites/outdoor-walls-boil
 import copy
 import json
 import subprocess
+from pathlib import Path
 
 import numpy as np
 from PIL import Image
 
 from template import CAP, FILL, HERE, OUTLINE, T, Cell, load_classes, load_pieces
 
-ROOT = HERE.parent.parent
+# The repo root from git, not a fixed number of `..`, so the tool can live at any depth.
+ROOT = Path(subprocess.run(['git', 'rev-parse', '--show-toplevel'], cwd=HERE,
+                           capture_output=True, text=True, check=True).stdout.strip())
 OUT = ROOT / '.dev' / 'assets' / 'sprites' / 'outdoor-walls-boilerplate'
 SHEET_NAME = 'walls-outdoor-palette'
 PNG_NAME = f'{T}x{T}-outdoor-walls-palette.png'

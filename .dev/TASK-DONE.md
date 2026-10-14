@@ -421,10 +421,10 @@
 ### From TASK-TODO.md (play-tested)
 - [x] Grey player silhouette while inside the tank (`MountedWeaponRegistry` `gunnerSilhouette`, `PlayerSystem.setSilhouette`, set on mount / cleared on dismount in `MountedWeaponSystem`; flat grey at 70% opacity over the turret; humvee unchanged)
 - [x] Rename Monsterdex to Journal and add Skills placeholder tab (`InventoryOverlay.ts`: old gated Journal tab removed, Monsterdex kill cards now the always-present Journal tab, empty Skills tab with "No skills yet."; Skills takes the magnifying-glass icon)
-- [x] Combat hit VFX (vfx-animation-generator `combat-melee-hit` / `combat-bullet-impact` / `combat-muzzle-flash`, 3 variants each, played through `ParticleSystem` from `CombatSystem` on melee hits, hitscan impacts and gun / mounted-gun fire; blood stays with `BloodSystem`)
-- [x] Movement and dash VFX (vfx-animation-generator `move-dust` / `move-dash-trail` / `move-roll-burst`; hooks in `PlayerSystem.emitMovementDust`: outdoor sprint dust every 32 px, roll trail every 16 px, roll burst at roll start and landing; dust and trail at 0.55 alpha via `TRAIL_STYLE`, played 1.5x faster)
-- [x] Smash and item-break VFX (vfx-animation-generator `smash-wood` / `smash-metal` / `smash-cardboard`; `InteractableDef.smashEffect` played at the object's centre on every real state change in `InteractableSystem.applyStateChange`; wood / metal / cardboard only, fences use metal; doors, hatches and chests excluded)
-- [x] Poison ball throwable (`AbilityKind.POISON_BALL` + `PoisonBallAbility` in EnemyAbilities.ts, handled in `EnemySystem` via the `throwExplosive` path with `DamageType.POISON` and a POISON `DebuffDef`; sounds `POISON_BALL_SOUNDS` throw / impact (src/assets/sfx/enemies/); art: 8x8 glob item-sprite `poison-ball`, vfx-animation-generator `poison-ball-drip` trail + `poison-ball-splash` impact; enemy-thrown only; no enemy uses it yet, the swamp zombie will)
+- [x] Combat hit VFX (.claude/tools/art/effects/particles `combat-melee-hit` / `combat-bullet-impact` / `combat-muzzle-flash`, 3 variants each, played through `ParticleSystem` from `CombatSystem` on melee hits, hitscan impacts and gun / mounted-gun fire; blood stays with `BloodSystem`)
+- [x] Movement and dash VFX (.claude/tools/art/effects/particles `move-dust` / `move-dash-trail` / `move-roll-burst`; hooks in `PlayerSystem.emitMovementDust`: outdoor sprint dust every 32 px, roll trail every 16 px, roll burst at roll start and landing; dust and trail at 0.55 alpha via `TRAIL_STYLE`, played 1.5x faster)
+- [x] Smash and item-break VFX (.claude/tools/art/effects/particles `smash-wood` / `smash-metal` / `smash-cardboard`; `InteractableDef.smashEffect` played at the object's centre on every real state change in `InteractableSystem.applyStateChange`; wood / metal / cardboard only, fences use metal; doors, hatches and chests excluded)
+- [x] Poison ball throwable (`AbilityKind.POISON_BALL` + `PoisonBallAbility` in EnemyAbilities.ts, handled in `EnemySystem` via the `throwExplosive` path with `DamageType.POISON` and a POISON `DebuffDef`; sounds `POISON_BALL_SOUNDS` throw / impact (src/assets/sfx/enemies/); art: 8x8 glob item-sprite `poison-ball`, .claude/tools/art/effects/particles `poison-ball-drip` trail + `poison-ball-splash` impact; enemy-thrown only; no enemy uses it yet, the swamp zombie will)
 
 ### Redraw ladder-up wall-tile sprites [STATUS: DONE]
 - **Description:** The ladder-up wall tiles (bunker, cellar, wooden variants) show a small ladder in the middle of the square, which doesn't read as climbing UP through a ceiling. Redraw them so the direction is obvious. Items: `bunker-ladder-up`, `cellar-ladder-up`, `ladder-up`. Generator outputs: `tools/object-tile-generator/output/bunker-ladder-up` `tools/object-tile-generator/output/cellar-ladder-up` `tools/object-tile-generator/output/ladder-up`. Keep the existing art in the game until the redraw lands. The agent should propose a few mockups for me to pick from before shipping anything. Ladder-down holes and hatches are out of scope.
@@ -514,7 +514,7 @@
 ### Split wall decal art into a separate tool [STATUS: DONE]
 - **Description:** Split up "wall" decal art into a new tool? Decouple it, stop manually drawing it on ALL wall pieces at build time. We can add simple in-game logic for static layering - wall (Bg), decal (fg)
 - **Effort:** L
-- **Parallelizable:** no (outdoor-wall-generator, wall sheets, render layering)
+- **Parallelizable:** no (.claude/tools/art/world/structures/outdoor-walls, wall sheets, render layering)
 - **Model:** smart
 - **Type:** art/sprite pipeline
 - **Needs design doc:** yes
@@ -648,7 +648,7 @@
 
 ### From DOOR-ART-REPLACEMENT.md
 
-- [DONE] **Replace the boilerplate gray door sprites** — new `tools/door-generator` paints per-type doors (`doors-type-*`), per-wall-material interior doors (`doors-indoor-*`), outdoor-ring link doors (`doors-outdoor-*`) and boarded sheet-building doors (`doors-boarded`) onto the real wall art; the registry and the seed-map-generator (`lib/door-art.mjs`, `CONFIG.doorArt`) use them. Maps need regenerating to pick up the per-instance overrides.
+- [DONE] **Replace the boilerplate gray door sprites** — new `.claude/tools/art/world/structures/doors` paints per-type doors (`doors-type-*`), per-wall-material interior doors (`doors-indoor-*`), outdoor-ring link doors (`doors-outdoor-*`) and boarded sheet-building doors (`doors-boarded`) onto the real wall art; the registry and the seed-map-generator (`lib/door-art.mjs`, `CONFIG.doorArt`) use them. Maps need regenerating to pick up the per-instance overrides.
 
 
 ## From ART-TODO.md

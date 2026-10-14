@@ -167,7 +167,7 @@ So a beach either runs under the water it meets or stops a tile short of it.
 
 Grass, dirt, gravel, sand, forest floor and water each carry a **row 3** in their sheet: four
 variants of the CENTER tile (gids `firstgid + 15..18` — each sheet has 20 gids reserved),
-drawn by `tools/ground-tile-generator`. `applyCenterVariants` swaps every plain CENTER
+drawn by `.claude/tools/art/world/terrain/ground`. `applyCenterVariants` swaps every plain CENTER
 cell for plain-or-a-variant by `CONFIG.groundVariants.weights`, hashed from the world
 tile, so it is fixed at build time and never rolled at runtime. It runs LAST in
 `generateRoom`, so every earlier pass — footing, underlay, reachability — still reads a
@@ -570,7 +570,7 @@ is one tile thick and should read that way.
 
 The `walls` sheet stays grayscale: it is the autotile's vocabulary, not art a map shows. Once every
 pass that reads the structure layer is done, `skinWalls` redraws each piece in a material — the
-`walls-<material>` sheets from `tools/outdoor-wall-generator/` (brick, concrete, stone, sandstone,
+`walls-<material>` sheets from `.claude/tools/art/world/structures/outdoor-walls/` (brick, concrete, stone, sandstone,
 hedge; 1000 gids each from 50001). Every block of a material sheet is the template's 4×4 layout again,
 so the remap is arithmetic, `firstgid + 16 × block + (gid − 4181)`, and the autotiler's choice and the
 colliders are untouched.

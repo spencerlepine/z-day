@@ -8,7 +8,7 @@ import { createRng, rngSeed } from './rng.mjs';
 import { hashString } from './containers.mjs';
 import { weightedKey } from './biome-objects.mjs';
 
-/** The ground sheets of tilesets.json by name (tools/ground-tile-generator writes them). */
+/** The ground sheets of tilesets.json by name (.claude/tools/art/world/terrain/ground writes them). */
 const groundSheets = new Map(JSON.parse(readFileSync(
   join(GAME_ROOT, 'src', 'assets', 'sprites', 'tiles', 'ground', 'tilesets.json'), 'utf-8',
 )).tilesets.map((entry) => [entry.name, entry]));

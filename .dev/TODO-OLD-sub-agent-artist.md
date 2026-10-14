@@ -35,15 +35,15 @@ definitions, never its output PNGs. Append-only sheets stay append-only: never r
 | --- | --- |
 | `object-tile-generator` | Tree, shrub, boulder, and log object sheets (`tiles/objects/static/`). Append-only. |
 | `ledge-tile-generator` | Plateau ledges and stairs, and sunken water banks (`sunken.py`). Gid locks: never delete. |
-| `outdoor-wall-generator` | `walls-<material>` sheets from the grayscale `walls` template. Append-only. |
-| `ground-tile-generator` | Ground tile art and colours. |
+| `.claude/tools/art/world/structures/outdoor-walls` | `walls-<material>` sheets from the grayscale `walls` template. Append-only. |
+| `.claude/tools/art/world/terrain/ground` | Ground tile art and colours. |
 | `path-tile-generator` | Dirt-road, path, gravel, paved-road, and rail sheets. |
 | `character-sprite-generator` | Character and enemy sprite models and sheets. |
 | `item-sprite-generator` | 24×24 outlined item sprites (ground drops and slot icons), `palettes/items.yaml`. |
-| `icon-sprite-generator` | UI icons. |
-| `ui-texture-generator` | Bunker UI chrome textures (`sprites/ui/`). Its palette mirrors `UI_THEME`. |
-| `vfx-animation-generator` | VFX animations. |
-| `door-generator`, `interior-wall-generator`, `interior-ledge-generator`, `interior-wall-smoothing`, `wall-decal-generator`, `outdoor-building-generator` | Doors, interior walls and ledges, nibble-wall bakes, decals, building exteriors. |
+| `.claude/tools/art/ui/icons` | UI icons. |
+| `.claude/tools/art/ui/textures` | Bunker UI chrome textures (`sprites/ui/`). Its palette mirrors `UI_THEME`. |
+| `.claude/tools/art/effects/particles` | VFX animations. |
+| `.claude/tools/art/world/structures/doors`, `interior-wall-generator`, `interior-ledge-generator`, `interior-wall-smoothing`, `wall-decal-generator`, `outdoor-building-generator` | Doors, interior walls and ledges, nibble-wall bakes, decals, building exteriors. |
 
 <!-- TODO(logic): per-tool recipes (setup, render command, where output lands, how to ship into src/assets). -->
 

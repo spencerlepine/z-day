@@ -2,7 +2,7 @@
 import numpy as np
 from PIL import Image, ImageDraw
 
-# The game's ground colours (tools/ground-tile-generator REPLACEMENTS): what objects stand on.
+# The game's ground colours (.claude/tools/art/world/terrain/ground REPLACEMENTS): what objects stand on.
 GROUNDS = {"grass": (68, 94, 78), "forest-floor": (74, 69, 48), "dirt": (69, 59, 46)}
 
 

@@ -210,7 +210,7 @@ N. TODO-AREAS.md
 - **Open questions:** Puzzle types; rewards; whether the state system is split into its own implementation task after the doc.
 
 ### Add tall military concrete barrier wall [STATUS: TODO]
-- **Description:** Add a new outdoor wall material, about 1.2 tiles high with a beveled footing, built as military concrete barriers with broken variations and exposed rebar. Generated through tools/outdoor-wall-generator as a new `walls-<material>` sheet (append-only gids). Used as compound walls and perimeters in the military base and checkpoint chunks (Fort Ridgeway, The Dead Zone, Outskirts East, Factory Grounds). Reference mockups sit in `.dev/features/` (`1.5-tall-concreate-walls-AND-damage.png`, `1.5-tall-fence-concrete-base.png`, `1.5-tall-fence-with-barb.png`).
+- **Description:** Add a new outdoor wall material, about 1.2 tiles high with a beveled footing, built as military concrete barriers with broken variations and exposed rebar. Generated through .claude/tools/art/world/structures/outdoor-walls as a new `walls-<material>` sheet (append-only gids). Used as compound walls and perimeters in the military base and checkpoint chunks (Fort Ridgeway, The Dead Zone, Outskirts East, Factory Grounds). Reference mockups sit in `.dev/features/` (`1.5-tall-concreate-walls-AND-damage.png`, `1.5-tall-fence-concrete-base.png`, `1.5-tall-fence-with-barb.png`).
 - **Effort:** L
 - **Parallelizable:** no (wall generator, map-gen wall pairing, collision height)
 - **Model:** smart
@@ -237,7 +237,7 @@ N. TODO-AREAS.md
 - **Open questions:** Number of damage stages; which fence types (chain-link, wooden, iron) get them.
 
 ### Add blast crater ground tiles [STATUS: TODO]
-- **Description:** Add blast craters as walkable visual ground tiles (decals), generated with tools/ground-tile-generator and placed through map-gen config in the war-torn and military chunks: The Dead Zone, Outskirts East, Factory Grounds and Fort Ridgeway. Do before the trenches task.
+- **Description:** Add blast craters as walkable visual ground tiles (decals), generated with .claude/tools/art/world/terrain/ground and placed through map-gen config in the war-torn and military chunks: The Dead Zone, Outskirts East, Factory Grounds and Fort Ridgeway. Do before the trenches task.
 - **Effort:** M
 - **Parallelizable:** no (ground tile sheet, map-gen config)
 - **Model:** fast
@@ -645,7 +645,7 @@ N. TODO-AREAS.md
 
 ### Add chamfer/bevel and roughness to outdoor wall edges [STATUS: TODO]
 - **Description:** Outdoor wall edges are TOO perfect, need to add chamfer/bevel to vertical edge, and also add roughness/bumps to actual wall surface (rock walls are a good example, they have more texture)
-  - Added: Done in `tools/outdoor-wall-generator` as new append-only sheet variants. Related to (but not the same as) "Add softer-cornered building model variations", which covers building models.
+  - Added: Done in `.claude/tools/art/world/structures/outdoor-walls` as new append-only sheet variants. Related to (but not the same as) "Add softer-cornered building model variations", which covers building models.
 - **Effort:** M
 - **Parallelizable:** yes
 - **Model:** fast

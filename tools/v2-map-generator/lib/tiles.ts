@@ -9,7 +9,7 @@ const LAYER_NAMES = [
   'structures',
 ];
 
-// Ground material sheet (tools/ground-tile-generator), 5 columns. Rows 0-2 are the 15-piece edge set —
+// Ground material sheet (.claude/tools/art/world/terrain/ground), 5 columns. Rows 0-2 are the 15-piece edge set —
 // only CENTER is fully opaque, every other piece has ragged transparent edges so the layer beneath
 // shows through — and row 3 holds the center again with four texture variants.
 const SHEET_COLUMNS = 5;

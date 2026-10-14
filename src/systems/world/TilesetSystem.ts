@@ -153,7 +153,7 @@ interface TilesetDef {
 	/**
 	 * Tiles that animate. `image` is a frames sheet in this tileset's tile size, sliced
 	 * left-to-right, top-to-bottom; each `tiles` entry maps a GLOBAL id to its frame indices
-	 * on it, played at `frameDuration` seconds each. Written by tools/ground-tile-generator.
+	 * on it, played at `frameDuration` seconds each. Written by .claude/tools/art/world/terrain/ground.
 	 */
 	animations?: {
 		image: string;

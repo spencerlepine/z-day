@@ -187,7 +187,7 @@ every variant must match its default on the edges it joins; and floorplans and r
 alone the way the map generator lays them (`build.rebuild`), must equal the shape drawn across the whole plan, pixel for pixel.
 This replaces the flat sheets' "silhouette equals the template's" check for shaped pieces, which may differ from the template on purpose.
 
-**Doors and ledges.** `door-generator` draws `doors-indoor-<material>--<shape>-*` on each shaped sheet's `wall_run_north`;
+**Doors and ledges.** `.claude/tools/art/world/structures/doors` draws `doors-indoor-<material>--<shape>-*` on each shaped sheet's `wall_run_north`;
 `doorSprites(type, material, side, shape)` picks them. The interior ledge sheets are flat and keyed by material: a ledge
 keeps a clear cell between itself and a wall, and spills never land on a ledge cell, so they do not meet.
 

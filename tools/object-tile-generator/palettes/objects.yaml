@@ -1,6 +1,6 @@
 # Palette for map objects (trees, shrubs, stumps; later props, vehicles, crates).
 # 1990s post-apocalyptic survival horror: muted earth tones, olive drab, worn blacks, no pure
-# greens. Tuned against the game's ground colours (tools/ground-tile-generator: grass #445e4e,
+# greens. Tuned against the game's ground colours (.claude/tools/art/world/terrain/ground: grass #445e4e,
 # forest-floor #4a4530, dirt #453b2e) so a tree reads against all three without glowing.
 #
 # Ramps are ordered darkest -> lightest and may have 3-6 tones; the renderer picks a tone by N.L

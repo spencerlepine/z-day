@@ -2,7 +2,7 @@
 """Draw one tileset PNG per road / path style: the 15-tile edge set, a row of centre variants, and
 (for the styles not yet imported) extra rows of diagonal, alternate-edge and style-specific pieces.
 
-Forked from tools/ground-tile-generator. That tool recolours ONE grayscale template, so every
+Forked from .claude/tools/art/world/terrain/ground. That tool recolours ONE grayscale template, so every
 terrain gets the same wavy edge; a road needs its own edge (a paved road's is straight and has a
 curb, a dirt road's is soft and earthy), so here every piece is drawn procedurally instead:
 
@@ -62,7 +62,7 @@ VARIANTS_DIR = HERE / "variants"
 OUTPUT_DIR = ROOT / "src/assets/sprites/tiles/ground"
 STAGING_DIR = HERE / "output"
 REGISTRY = OUTPUT_DIR / "tilesets.json"
-# The dirt-road sheet as ground-tile-generator drew it, kept for the preview's before/after.
+# The dirt-road sheet as .claude/tools/art/world/terrain/ground drew it, kept for the preview's before/after.
 BEFORE = HERE / "reference/16x16-dirt-road-before.png"
 OUTPUT_PREFIX = "16x16-"
 TILE = 16
@@ -104,7 +104,7 @@ SHAPES = {
     "EDGE_N_ALT": {"bg": "N"}, "EDGE_E_ALT": {"bg": "E"}, "EDGE_S_ALT": {"bg": "S"}, "EDGE_W_ALT": {"bg": "W"},
 }
 
-# Variant overlay stamps, as in ground-tile-generator.
+# Variant overlay stamps, as in .claude/tools/art/world/terrain/ground.
 DOT = [(0, 0)]
 DASH_H = [(0, 0), (1, 0)]
 DASH_V = [(0, 0), (0, 1)]
@@ -166,7 +166,7 @@ EDGE_LINE = {"op": "edgeline", "inset": (3, 5), "color": "#8d8c87", "wear": 0.18
 
 
 # Every colour is a hex string or a shade of the style's own colour — ("shade", k) multiplies it
-# by k, ("mix", hex, t) moves it t of the way toward hex — as in ground-tile-generator.
+# by k, ("mix", hex, t) moves it t of the way toward hex — as in .claude/tools/art/world/terrain/ground.
 #
 # Per style:
 #   color    the flat body colour

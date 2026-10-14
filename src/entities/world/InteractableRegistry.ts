@@ -492,7 +492,7 @@ function stairDefs(): Record<StairType, InteractableDef> {
 
 export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
 	// ── Doors ──
-	// Each door type has its own closed / open frames in `interactable/doors.json` (tools/door-generator),
+	// Each door type has its own closed / open frames in `interactable/doors.json` (.claude/tools/art/world/structures/doors),
 	// on the template building shell. There is only south-facing door art, so a door is only ever drawn
 	// in a south-facing wall run; the map generator enforces that when placing them, and overrides the
 	// frames per instance with the room's wall material (`MapInteractable.sprites`). The types differ

@@ -46,6 +46,7 @@ untouched. Importing = register the sheet in tilesets.json, move the strips into
 import json
 import math
 import random
+import subprocess
 import sys
 from pathlib import Path
 
@@ -54,9 +55,12 @@ from PIL import Image
 # --- configuration -------------------------------------------------------
 
 HERE = Path(__file__).resolve().parent
+# The repo root from git, not a fixed number of `..`, so the tool can live at any depth.
+ROOT = Path(subprocess.run(["git", "rev-parse", "--show-toplevel"], cwd=HERE,
+                           capture_output=True, text=True, check=True).stdout.strip())
 TEMPLATE = HERE / "template-grayscale-16x16.png"
 VARIANTS_DIR = HERE / "variants"
-OUTPUT_DIR = HERE.parent.parent / "src/assets/sprites/tiles/ground"
+OUTPUT_DIR = ROOT / "src/assets/sprites/tiles/ground"
 STAGING_DIR = HERE / "output"
 
 # The flat gray in the template that becomes the terrain color.

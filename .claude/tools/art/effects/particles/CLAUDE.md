@@ -2,7 +2,7 @@
 
 This tool turns text-defined 3D particle models into pre-rendered pixel-art VFX sprite sheets
 (smoke, fire, explosions, gas, trail particles) for the game. A fork of
-`tools/sprite-generator/`.
+`tools/character-sprite-generator/`.
 
 **Read `README.md` in full before doing anything.** For a request like "make a sparks effect",
 follow its section *Making a new effect*.

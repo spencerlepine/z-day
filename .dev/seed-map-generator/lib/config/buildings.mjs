@@ -668,7 +668,7 @@ export const buildings = {
   },
 };
 
-// Wall materials — the `outdoor-walls-<material>` sheets (tools/outdoor-wall-generator) the
+// Wall materials — the `outdoor-walls-<material>` sheets (.claude/tools/art/world/structures/outdoor-walls) the
 // grayscale `walls` pieces are redrawn in, once a chunk's walls are final (`skinWalls`). The
 // autotiler still picks the `walls` piece; this only moves it to the same piece of a material's
 // block: firstgid + blockSize * block + (gid - 4181). One material per wall (a compound, or the

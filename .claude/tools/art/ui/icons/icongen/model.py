@@ -5,13 +5,16 @@ is never drawn by hand, it is added here so every icon gets the same one.
 """
 import glob
 import os
+import subprocess
 
 import numpy as np
 import yaml
 from PIL import Image
 
 TOOL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-REPO = os.path.dirname(os.path.dirname(TOOL))
+# The repo root from git, not a fixed number of `..`, so the tool can live at any depth.
+REPO = subprocess.run(["git", "rev-parse", "--show-toplevel"], cwd=TOOL,
+                      capture_output=True, text=True, check=True).stdout.strip()
 HUD = os.path.join(REPO, "src", "assets", "sprites", "hud")
 
 SIZE = 16           # px per icon frame

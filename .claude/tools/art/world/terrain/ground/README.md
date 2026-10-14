@@ -1,7 +1,7 @@
 # Ground tiles
 
 ```bash
-cd tools/ground-tile-generator/ && python3 generate-ground-tiles.py
+cd .claude/tools/art/world/terrain/ground/ && python3 generate-ground-tiles.py
 ```
 
 Writes one sheet per terrain to `src/assets/sprites/tiles/ground/16x16-<name>.png`:

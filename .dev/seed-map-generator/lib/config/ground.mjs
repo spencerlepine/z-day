@@ -223,7 +223,7 @@ export const border = {
 };
 
 // Texture for the full ground tiles. Each material sheet carries four variants of its CENTER tile
-// (row 3, drawn by tools/ground-tile-generator — tools/path-tile-generator for dirt-road), and every CENTER cell on a chunk's ground layers is
+// (row 3, drawn by .claude/tools/art/world/terrain/ground — tools/path-tile-generator for dirt-road), and every CENTER cell on a chunk's ground layers is
 // swapped for one of them — or left plain — by `weights`: [plain, variant 1, 2, 3, 4]. Chosen by a
 // hash of the world tile at build time, never at runtime, and LAST of all the passes, so nothing
 // that reads a tile as "full dirt" or "full grass" ever sees a variant. Edges are never varied.

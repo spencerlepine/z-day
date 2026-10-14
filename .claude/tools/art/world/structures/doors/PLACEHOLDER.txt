@@ -1,0 +1,4 @@
+STATUS: EXISTS - tools/door-generator
+Covers: interior door interactables drawn onto their wall art: open/locked/boarded, hallways, cave entrances
+Spec: content/art/world/indoor/interior-doors
+Output: doors + doors-boarded atlases -> sprites/tiles/objects/interactable/

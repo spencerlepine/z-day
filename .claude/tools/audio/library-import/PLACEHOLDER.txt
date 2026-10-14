@@ -1,0 +1,4 @@
+STATUS: NEW (gap) - done by hand per .dev/agents/SOUND-DESIGN-AGENT.md
+Covers: every sourced sound (most firearms, footsteps, ambience, voice)
+Does: search CC0 libraries, download, trim, fade, loudness-normalize, convert to .ogg, write <name>-license.txt + credits entry
+Shared step used by audio/sfx, audio/ambient, audio/voice

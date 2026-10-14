@@ -1,0 +1,4 @@
+STATUS: NEW (gap)
+Covers: dialogues, NPCs, quests, flags, triggers, locale strings
+Content: content/data/{dialogues,npcs,quests,flags,triggers}, content/locales/en.yaml
+Does: write dialogue trees/quest steps as text, validate flag/trigger ids, extract strings to locales

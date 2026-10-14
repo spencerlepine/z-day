@@ -67,7 +67,6 @@ test("classify: status token on the first matching line wins", () => {
   assert.strictEqual(classify("I need a decision.\n\nQUESTION: which map size?\n1. a\n2. b"), "QUESTION");
   assert.strictEqual(classify("**BLOCKED: code**\n..."), "BLOCKED");
   assert.strictEqual(classify("PASS (QA not implemented yet)"), "PASS");
-  assert.strictEqual(classify("WATCHDOG: ok (1 in progress, none stuck)"), "DONE");
   assert.strictEqual(classify("RESOLVED\nTask: crossbow"), "DONE");
   assert.strictEqual(classify("All done, it works."), "UNKNOWN");
   assert.strictEqual(classify("The CI agent returned BLOCKED because..."), "BLOCKED"); // loose fallback
@@ -170,16 +169,6 @@ test("guard: sub-agents may spawn only Explore, CI, QA", () => {
   assert.ok(denied(run("agent-guard.js", dir, { ...nested("sub-sub-agent-ci"), tool_input: { subagent_type: "sub-sub-agent-ci" } }))); // unset = background
 });
 
-test("guard: only one watchdog at a time", () => {
-  const dir = project();
-  const wd = spawn("sub-agent-watchdog", { tool_input: { subagent_type: "sub-agent-watchdog", run_in_background: true } });
-  assert.ok(!denied(run("agent-guard.js", dir, wd)));
-  assert.ok(denied(run("agent-guard.js", dir, wd))); // reserve still pending
-  const dir2 = project();
-  log(dir2, [start(dir2, "w1", "sub-agent-watchdog")]);
-  assert.ok(denied(run("agent-guard.js", dir2, wd)));
-});
-
 test("guard: never blocks on a corrupt log", () => {
   const dir = project();
   fs.writeFileSync(path.join(dir, ".claude", "memory", "agent-events.log"), "not json\n{oops\n");
@@ -242,11 +231,10 @@ test("stop guard: blocks on a DONE merge request that was never merged", () => {
   assert.strictEqual(run("orchestrator-stop-guard.js", dir, stopInput(dir, t2)), null);
 });
 
-test("stop guard: ignores CI/watchdog results, other sessions, nested agents, and a second stop", () => {
+test("stop guard: ignores CI results, other sessions, nested agents, and a second stop", () => {
   const dir = project();
   log(dir, [
     stop("c1", "BLOCKED", 5, "sub-sub-agent-ci"),
-    stop("w1", "DONE", 5, "sub-agent-watchdog"),
     { ...stop("o1", "QUESTION", 5), session_id: "OTHER" },
     { ...stop("n1", "BLOCKED", 5), depth: 2 },
   ]);
@@ -356,25 +344,13 @@ test("path guard: from the main checkout, git/npm writes must target the worktre
   assert.ok(!denied(bash("git commit -m x", { cwd: wt }))); // shell already in the worktree
 });
 
-test("path guard: only the watchdog may touch AGENT-TASKS.md, and nothing else in .claude/memory/*.md", () => {
+test("path guard: sub-agents may not touch .claude/memory/*.md", () => {
   const dir = project();
   const f = (n) => ({ tool_name: "Edit", tool_input: { file_path: path.join(dir, ".claude", "memory", n) } });
-  const wd = { agent_id: "w1", agent_type: "sub-agent-watchdog", cwd: dir };
-  assert.ok(!denied(pathCase(dir, { ...wd, ...f("AGENT-TASKS.md") })));
-  assert.ok(denied(pathCase(dir, { ...wd, ...f("TASK-LEDGER.md") })));
+  assert.ok(denied(pathCase(dir, { agent_id: "d1", agent_type: "sub-agent-developer", cwd: dir, ...f("AGENT-TASKS.md") })));
   assert.ok(denied(pathCase(dir, { agent_id: "a1", agent_type: "sub-agent-artist", cwd: dir, ...f("HUMAN-TASKS.md") })));
   assert.ok(denied(pathCase(dir, { agent_id: "g1", agent_type: "general-purpose", cwd: dir, ...f("HUMAN-TASKS.md") })));
   assert.ok(!denied(pathCase(dir, { cwd: dir, ...f("TASK-LEDGER.md") }))); // orchestrator
-});
-
-test("path guard: the watchdog may fix other agents' prompts and commit them on main", () => {
-  const dir = project();
-  const wd = { agent_id: "w1", agent_type: "sub-agent-watchdog", cwd: dir };
-  const edit = (p) => pathCase(dir, { ...wd, tool_name: "Edit", tool_input: { file_path: path.join(dir, p) } });
-  assert.ok(!denied(edit(".claude/agents/sub-agent-developer.md")));
-  assert.ok(denied(edit(".claude/agents/sub-agent-watchdog.md")));
-  assert.ok(denied(edit("src/index.ts")));
-  assert.ok(!denied(pathCase(dir, { ...wd, tool_name: "Bash", tool_input: { command: 'git commit -m "[BOT] fix: x" -- .claude/agents/x.md' } })));
 });
 
 test("stop guard: nudges an orchestrator that would leave [READY] tasks in the merge queue", () => {
@@ -450,4 +426,47 @@ test("guard: an agent resumed after a stop counts as running again", () => {
   fs.writeFileSync(path.join(dir, ".claude", "memory", "AGENT-TASKS.md"), "- [TODO] x — done when: y\n");
   const t = mainTranscript(dir, [[0, "Bash", { command: "r1 r2 r3" }]]);
   assert.strictEqual(run("orchestrator-stop-guard.js", dir, { ...stopInput(dir, t), agent_type: "orchestrator" }), null);
+});
+
+// ---- usage cap ----
+
+function usage(dir, state) {
+  fs.writeFileSync(path.join(dir, ".claude", "memory", "usage-cap.json"), JSON.stringify({ checked: Date.now(), ...state })); // fresh: no endpoint call
+}
+const usageState = (dir) => JSON.parse(fs.readFileSync(path.join(dir, ".claude", "memory", "usage-cap.json"), "utf8"));
+const tool = (extra = {}) => ({ session_id: "S", hook_event_name: "PostToolUse", agent_type: "orchestrator", tool_name: "Read", ...extra });
+const told = (out) => (out && out.hookSpecificOutput && out.hookSpecificOutput.additionalContext) || null;
+
+test("usage cap: tells only the orchestrator's main session, once per level change", () => {
+  const dir = project();
+  usage(dir, { line: "USAGE: ORANGE 80% — x", level: "ORANGE" });
+  assert.strictEqual(run("usage-cap.js", dir, tool({ agent_id: "a1", agent_type: "sub-agent-developer" })), null);
+  assert.strictEqual(run("usage-cap.js", dir, tool({ agent_id: "a1" })), null); // a sub-agent, even one named like it
+  assert.strictEqual(run("usage-cap.js", dir, tool({ agent_type: undefined })), null); // a plain session
+  assert.match(told(run("usage-cap.js", dir, tool())), /^Usage cap ORANGE: USAGE: ORANGE 80%/);
+  assert.strictEqual(run("usage-cap.js", dir, tool()), null); // already told
+  usage(dir, { ...usageState(dir), line: "USAGE: RED 95% — x", level: "RED" });
+  const stop = run("usage-cap.js", dir, tool({ hook_event_name: "Stop" }));
+  assert.match(told(stop), /^Usage cap RED/);
+  assert.strictEqual(stop.hookSpecificOutput.hookEventName, "Stop");
+  usage(dir, { ...usageState(dir), line: "USAGE: GREEN 10% — x", level: "GREEN" });
+  assert.match(told(run("usage-cap.js", dir, tool())), /^Usage cap recovered/);
+  assert.strictEqual(run("usage-cap.js", dir, tool()), null);
+});
+
+test("usage cap: GREEN with no earlier warning says nothing", () => {
+  const dir = project();
+  usage(dir, { line: "USAGE: GREEN 10% — x", level: "GREEN" });
+  assert.strictEqual(run("usage-cap.js", dir, tool()), null);
+  assert.strictEqual(run("usage-cap.js", dir, { session_id: "S", hook_event_name: "SubagentStop", agent_id: "a1", agent_type: "orchestrator" }), null);
+});
+
+test("stop guard: no idle nudge while usage is ORANGE or RED", () => {
+  const dir = project();
+  fs.writeFileSync(path.join(dir, ".claude", "memory", "AGENT-TASKS.md"), "- [TODO] crossbow — stages: developer\n");
+  const orch = { ...stopInput(dir, mainTranscript(dir, [])), agent_type: "orchestrator" };
+  usage(dir, { level: "RED" });
+  assert.strictEqual(run("orchestrator-stop-guard.js", dir, orch), null);
+  usage(dir, { level: "GREEN" });
+  assert.strictEqual(run("orchestrator-stop-guard.js", dir, orch).decision, "block");
 });

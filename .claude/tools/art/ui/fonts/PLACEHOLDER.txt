@@ -1,0 +1,4 @@
+STATUS: NEW (gap) - DotGothic16 is a sourced TTF today
+Covers: game fonts: source/subset/license a TTF, or build a bitmap font from a glyph sheet
+Spec: content/art/ui/fonts
+Output: src/assets/fonts/<font>.ttf + <font>-OFL.txt license

@@ -1,0 +1,5 @@
+STATUS: NEW (gap) - today portrait.png / 64x64-potrait.png / 128x128-profile-pic.png are hand-made one-offs
+Covers: player, boss, NPC and enemy portraits (dialogue frame, boss name banner, bestiary)
+Spec: content/art/world/characters/{player,hostile/bosses,passive/npc}/TODO.txt
+Output: 64x64 portrait + 128x128 profile pic per character id
+Input: the character's body-sheets model (close-up camera) so the face matches the sprite

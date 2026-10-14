@@ -6,78 +6,50 @@ model: sonnet
 color: orange
 ---
 
+## Role
+
 TODO
 
-[NO-OP] To be implemented. This sub-agent is a placeholder for future QA testing of the game.
+## Available Tools
+
+One tool per kind of art. Pick every tool the task needs (a new weapon can need `item-icons` and `equipment-overlays`). Read a tool's folder before using it.
+
+| Tool | Description | When to use | Path |
+|---|---|---|---|
+| body-sheets | Animated character sheets (idle, walk, run, attack, death, ...) per direction, rendered from a text 3D model | New or changed player, enemy, boss, animal or NPC body animation | `~/workplace/z-day/.claude/tools/art/characters/body-sheets` |
+| mounted-weapons | Rotation sheets for mounted guns, sentries and vehicle hull and turret layers, with colour variants | New or changed mounted weapon, sentry or vehicle turret | `~/workplace/z-day/.claude/tools/art/characters/mounted-weapons` |
+| equipment-overlays | Holding sheets (item and player arms) and wearing sheets (armor), aligned to the base player sheet | An item the player holds or wears in game | `~/workplace/z-day/.claude/tools/art/characters/equipment-overlays` |
+| portraits | 64x64 portrait and 128x128 profile picture made from a character's model | A character needs a dialogue portrait, boss banner or profile picture | `~/workplace/z-day/.claude/tools/art/characters/portraits` |
+| item-icons | 24x24 item sprite, used as both the inventory icon and the dropped-in-world sprite | Any new or changed item: weapon, armor, ammo, consumable, tool, material, key, currency, quest item | `~/workplace/z-day/.claude/tools/art/items/icons` |
+| ground | 16x16 terrain and floor autotile sheets, animated ground and floor-decal sheets | Outdoor terrain, interior floor material, animated ground (bog, flesh) | `~/workplace/z-day/.claude/tools/art/world/terrain/ground` |
+| paths | 16x16 road and path autotile sheet per style | Gravel, dirt, paved or cement roads and paths | `~/workplace/z-day/.claude/tools/art/world/terrain/paths` |
+| ledges | Height edges: cliffs, water, voids, holes, indoor half-height ledges, pits and pools | Anything that changes height or edges against water or a void | `~/workplace/z-day/.claude/tools/art/world/terrain/ledges` |
+| outdoor-walls | Outdoor wall and fence autotiles per material, with weathered, damaged and overgrown variants | Outdoor dividers: brick, stone, hedge or concrete walls, fences, gates | `~/workplace/z-day/.claude/tools/art/world/structures/outdoor-walls` |
+| interior-walls | Interior room wall and floor tilesets per material, with nibble and bevel smoothing for mass walls | A new interior wall material or room look (drywall, bunker, mine, sewer, cave) | `~/workplace/z-day/.claude/tools/art/world/structures/interior-walls` |
+| buildings | Building exteriors in every facing and height, condition variants, and each family's door sheet | A new or changed building exterior or building door | `~/workplace/z-day/.claude/tools/art/world/structures/buildings` |
+| doors | Interior door interactables drawn onto their wall art: open, locked, boarded, hallways, cave entrances | Interior doors that link to outdoor doors | `~/workplace/z-day/.claude/tools/art/world/structures/doors` |
+| bridges-stairs | Spans that tile to any length: bridges, large stairs and ramps, ladders, climbing ivy, pillars and arches | Connecting two heights or crossing water or a gap | `~/workplace/z-day/.claude/tools/art/world/structures/bridges-stairs` |
+| props | Static and interactable map objects with colliders: trees, rocks, furniture, vehicles, containers, hatches, placeables, small decor | Any object placed on the map, including its intact, ransacked, opened or smashed states | `~/workplace/z-day/.claude/tools/art/world/props` |
+| decals | Transparent overlays on walls (windows, posters, vents, grime) and floors (rugs, stains, blood, rubble) | Flat detail with no hitbox that sits on a wall or floor | `~/workplace/z-day/.claude/tools/art/world/decals` |
+| particles | Frame-by-frame effect sheets: smoke, fire, explosions, impacts, muzzle flashes, trails, smashes, projectiles | Combat, ambient or player effects and in-flight projectiles | `~/workplace/z-day/.claude/tools/art/effects/particles` |
+| weather | Screen-space tiling overlays: rain, snow, fog, wind, ash | Weather and environment effects | `~/workplace/z-day/.claude/tools/art/effects/weather` |
+| ui-icons | Small hand-placed pixel icons: buffs, debuffs, stats, key hints, map markers, equip slots, skills | Any HUD or menu icon | `~/workplace/z-day/.claude/tools/art/ui/icons` |
+| ui-textures | Tiling menu chrome (grime, rust, rivets, hazard stripes) and world speech bubbles | Menu and HUD surface textures | `~/workplace/z-day/.claude/tools/art/ui/textures` |
+| fonts | Sources a font with its license, or builds a bitmap font from a glyph sheet | A new or changed game font | `~/workplace/z-day/.claude/tools/art/ui/fonts` |
+| cutscenes | Full-screen illustrated panels: intro and ending scenes, rarity cards, concept art | Story scenes and concept art | `~/workplace/z-day/.claude/tools/art/illustrations/cutscenes` |
+| branding | Logo, title-screen background and loading animation | Title screen, logo or loading screen | `~/workplace/z-day/.claude/tools/art/illustrations/branding` |
+| guide-slides | How-to-play slides staged and captured from the running game | A how-to-play slide needs adding or updating after a gameplay change | `~/workplace/z-day/.claude/tools/art/illustrations/guide-slides` |
+
+## Checklist / Task
+
+TODO
+
+## Output
+
+[NO-OP] This sub-agent is a placeholder, it has not been implemented yet.
 
 Do not run, read, or check anything. Reply with exactly this and stop:
 
 ```
 FAIL (Sub-agent not implemented yet: no-op placeholder)
 ```
-
-<!--
-DRAFT, NOT ACTIVE. Everything below was copied verbatim from the deleted AGENTS.md, to be
-finalized later. While the no-op instruction above stands, ignore this section and reply only
-with the FAIL message.
--->
-
-## Placeholder: game rules for this stage (from AGENTS.md, to finalize)
-
-### Maps & generated content
-
-- **Maps are generated — never hand-edit `src/assets/maps/*.json`.** The generator deletes and
-  rewrites them. Edit `tools/v2-map-generator/lib/config.mjs` (`CONFIG`: rooms and their area
-  types, biomes, interiors, scatter, man-made `props`, boss and mounted-gun placement; phases are the other `lib/`
-  modules) and regenerate.
-  ```bash
-  cd tools/v2-map-generator
-  node generate-maps.mjs && node verify-maps.mjs && node gen-minimap.mjs
-  ```
-  The minimap manifest is committed and **not** rebuilt by `npm run build`.
-  **Nibble walls** (mass-wall rooms with 8px corner steps): the art is baked offline, not by the generator. If a room's
-  layout changes, run `NIBBLE_OFF=1 node generate-maps.mjs`, then `tools/interior-wall-smoothing/bake-nibble.py`
-  (`tools/character-sprite-generator/.venv/bin/python`), then the usual steps; a stale patch is skipped with a warning
-  and the room stays on the 16px grid.
-- Map ids encode the world tree (`001_overworld`, `001-002_room`, `001-002-001_room`).
-- Destructibles, doors and transition triggers are `interactables`, never tiles. The only door art
-  faces south, so every door needs walkable floor directly below it (artless thresholds — `doorway`,
-  a forest opening's `area_exit` — are exempt). Every building has exactly one overworld door.
-- Tree/shrub/boulder/log object sheets (`*-trees`, `shrubs`, `boulders`, `logs` in `tiles/objects/static/`)
-  are generated by `tools/object-tile-generator/` (own CLAUDE.md) — edit its models, never the PNGs.
-  Its sheets are append-only: reordering changes gids that maps store.
-- Plateau ledges/stairs (`ledges` sheet) are generated by `tools/ledge-tile-generator/` from a 3D model;
-  maps find edge pieces by a 5×5 mask key (a taller cliff key near a vertical cliff), and `pieces.lock.json`
-  / `cliff-pieces.lock.json` pin their gids — never delete them.
-- Sunken water (a pond's bank, `water-ledges` sheet) comes from the same tool's `sunken.py`, keyed the same way
-  (`water-pieces.lock.json` pins its gids). Its pieces leave the water open, so the map's water tiles and their
-  animation show through: a sunken pond's cells must be the full water tile, never an edge.
-- Wall materials (`walls-<material>` sheets) are generated by `tools/outdoor-wall-generator/` from the grayscale `walls`
-  template, which stays shipped: the map generator pieces walls from it, then `skinWalls` remaps them. Append-only gids.
-- UI chrome textures (`src/assets/sprites/ui/`) are generated by `tools/ui-texture-generator/` —
-  edit its palette/grids, never the PNGs; its palette mirrors `UI_THEME`.
-- Ground tile art/colours: `tools/ground-tile-generator/`. Path/road sheets (dirt-road, dirt-path, gravel-path, paved-road, rail-road; their layouts are `pieces` in tilesets.json): `tools/path-tile-generator/` — edit its definitions, never the PNGs. Sprite models: `tools/character-sprite-generator/`
-  (has its own CLAUDE.md).
-- Item sprites (ground drops and slot icons, `src/assets/sprites/items/`) are generated by
-  `tools/item-sprite-generator/` (own CLAUDE.md): 24×24, outlined, `palettes/items.yaml`. A new or
-  redrawn item is a model there named by its `sprite` frame name; never hand-paint item PNGs.
-  `import <item>` only when the user names it. Native-size projectile art (`_projectileSprite`) is excluded.
-- Before drawing any new object, decor, tile or sprite, search the existing art (object models, static sheets, the
-  interior-wall `DECOR` list, ground `tilesets.json`) and reuse an equivalent that fits the theme; draw only what is
-  missing. The view is 3/4 axonometric: round things on the floor (rugs, medallions, chalk circles) are foreshortened
-  ellipses, never top-down circles.
-
-
-### Conventions
-
-- **Always use enums** for fixed value sets; convert string-union types to enums. Take facings
-  and their helpers from `src/entities/Direction.ts`.
-- `ItemMetadata` has no index signature on purpose — declare a new property there first.
-- **Asset filenames** are lowercase-kebab. Grid sheets lead with the *cell* size:
-  `16x16-attack-sheet.png`; the sibling atlas is named for the animation (`attack.json`).
-  Items are one `.png` + `.json` per item in `items/<category>/`, auto-discovered by `SpriteAtlas`
-  (an item's `sprite` is the atlas frame name, not a path).
-- Asset paths in code are root-relative (`/sfx/...`, `/sprites/...`); the leading slash is
-  required by `resolveAssetPath`.
-- The player has one sprite set; armor changes stats, never pixels.
-- Lighting textures are generated at runtime, never shipped as PNGs.

@@ -1,0 +1,4 @@
+STATUS: EXISTS - tools/path-tile-generator (fork of ground)
+Covers: gravel, dirt, paved painted/unpainted, cement roads
+Spec: content/art/world/outdoor/biome/path-roads
+Output: 16x16-<style>.png autotile per style

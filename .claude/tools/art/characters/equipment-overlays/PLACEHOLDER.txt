@@ -1,0 +1,5 @@
+STATUS: NEW (gap)
+Covers: <item>-holding-spritesheet (item + player arms, attack-<attackStyle>) and <armor>-wearing-spritesheet
+Spec: content/art/items/TODO.txt, content/art/world/characters/player/TODO.txt, content/config/layers.yaml
+Output: same frame size + frame keys as the base player sheet, pre-aligned (no code offsets); also player-arms-spritesheet
+Input: item model (items/icons) + player.model as the fixed template

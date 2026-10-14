@@ -1,0 +1,4 @@
+STATUS: NEW (gap)
+Covers: rain, snow, fog, wind, ash fall - screen-space tiling overlays, not world-anchored particles
+Spec: content/art/world/environment-fx, content/data/weather
+Output: seamless scrolling layer textures + streak sheets; no light sprites (lighting is a global tint, content/art/world/TODO.txt)

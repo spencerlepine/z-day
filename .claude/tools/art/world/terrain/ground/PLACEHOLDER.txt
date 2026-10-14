@@ -1,0 +1,4 @@
+STATUS: EXISTS - tools/ground-tile-generator
+Covers: outdoor terrain, interior floors, animated ground (*-frames: bog, biomass), per-room floor-decal sheets
+Spec: content/art/world/outdoor/biome/terrain, content/art/world/indoor/interior-floors
+Output: 16x16 15-tile edge sheet + centre variants -> src/assets/sprites/tiles/ground/16x16-<name>.png

@@ -1,0 +1,4 @@
+STATUS: EXISTS - tools/icon-sprite-generator (today: buff/debuff only)
+Extend to cover: stat icons, key-hint glyphs, map markers, crosshair, equip-slot silhouettes, inventory category icons, skill icons, radar badge
+Spec: content/art/ui/icons/{status-effects,skills,equip-slots}
+Output: hand-placed pixel grids -> sprites/hud/<sheet>.png + json, sprites/ui/<size>-<name>.png

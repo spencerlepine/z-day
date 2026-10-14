@@ -6,35 +6,32 @@ model: sonnet
 color: purple
 ---
 
+## Role
+
 TODO
 
-[NO-OP] To be implemented. This sub-agent is a placeholder for future QA testing of the game.
+## Available Tools
+
+One tool per kind of sound. Pick every tool the task needs (a new zombie can need `voice` and `library-import`). Read a tool's folder before using it.
+
+| Tool | Description | When to use | Path |
+|---|---|---|---|
+| music | Loopable retro songs rendered from editable song models, with loop points | New or changed region, biome, boss or menu music | `~/workplace/z-day/.claude/tools/audio/music` |
+| sfx | One-shot sound effects synthesized from a small model file | Sounds nobody has recorded: UI blips, pickups, abstract or sci-fi sounds, layered impacts | `~/workplace/z-day/.claude/tools/audio/sfx` |
+| ambient | Seamless room-tone loops and random one-shots per region or interior | Background ambience for an area or room (rain, wind, sewer drips, distant shots) | `~/workplace/z-day/.claude/tools/audio/ambient` |
+| voice | Vocal sets per creature (idle, alert, attack, hurt, death) built from a base sound | A new or changed enemy, boss, animal or human vocal | `~/workplace/z-day/.claude/tools/audio/voice` |
+| library-import | Searches CC0 libraries, downloads, trims, fades, normalizes loudness, converts to .ogg and writes the license file | Any sound sourced from outside: firearms, footsteps, field recordings, or a base sound for `voice` or `ambient` | `~/workplace/z-day/.claude/tools/audio/library-import` |
+
+## Checklist / Task
+
+TODO
+
+## Output
+
+[NO-OP] This sub-agent is a placeholder, it has not been implemented yet.
 
 Do not run, read, or check anything. Reply with exactly this and stop:
 
 ```
 FAIL (Sub-agent not implemented yet: no-op placeholder)
 ```
-
-<!--
-DRAFT, NOT ACTIVE. Everything below was copied verbatim from the deleted AGENTS.md, to be
-finalized later. While the no-op instruction above stands, ignore this section and reply only
-with the FAIL message.
--->
-
-## Placeholder: game rules for this stage (from AGENTS.md, to finalize)
-
-### Sound
-
-- **Every feature ships with its sounds. Never leave one for later.** If a change adds anything
-  the player should hear, launch the Sound Design Agent in the same task, as a background
-  sub-agent for each sound. That covers a weapon, item, enemy, ability, interactable, UI action or
-  new area. Give it `.dev/agents/SOUND-DESIGN-AGENT.md` plus a plain-English description of the
-  sound and the event that plays it. It sources, installs, credits and wires the sound itself.
-  Don't wait on it: runs can go in parallel, one sound or one family per run. Pass its
-  "listen to" notes on to the developer. A gap you have to audit for later is what this rule
-  prevents.
-- `// TODO-HUMAN-ADD-SFX` marks a stand-in only when the agent came back NOT-FOUND or
-  HUMAN-DOWNLOAD. It is never a substitute for launching the agent.
-- Every sound ships as `.ogg` with a `<name>-license.txt` beside it (source, author, license).
-  Only CC0 / CC-BY / OGA-BY; anything not CC0 must also be listed in `CreditsScreenUI.ts`.

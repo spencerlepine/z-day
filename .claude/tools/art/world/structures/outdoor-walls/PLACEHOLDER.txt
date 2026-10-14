@@ -1,0 +1,4 @@
+STATUS: EXISTS - tools/outdoor-wall-generator
+Covers: brick/concrete/stone/sandstone/hedge walls, weathered/damaged/overgrown; fences (chain link, gates) still TODO
+Spec: content/art/world/outdoor/structures/walls-fence
+Output: 16x16-outdoor-walls-<material>.png + json (autotile)

@@ -16,7 +16,6 @@ and pushes.
 | Stage agents (artist, sound, developer) | Their task's worktree, for one stage. |
 | Merge-conflict resolver | A task's worktree, when its rebase onto `main` conflicts or breaks the build. |
 | CI and QA (`sub-sub-agent-*`) | Spawned by a stage agent inside the same worktree. CI is read-only. |
-| Watchdog | Resets stuck board lines. Commits `[BOT] fix:` prompt fixes to `.claude/agents/*.md`. |
 
 ## Your worktree
 
@@ -88,8 +87,7 @@ Hooks in `.claude/hooks/` refuse these calls outright. If one refuses you, don't
 around it: fix the call, or report back.
 
 - At most 3 worker agents (artist, sound, developer, resolver) run at once. The orchestrator handles this.
-- Sub-agents may not write inside the main checkout `<projectDir>`. The watchdog's carve-outs are
-  `.claude/memory/AGENT-TASKS.md`, `.claude/memory/agent-events.log`, and `.claude/agents/*.md`.
+- Sub-agents may not write inside the main checkout `<projectDir>`.
 - `.claude/memory/*.md` belongs to the orchestrator. Put anything you need recorded in your report.
 - Sub-agents may spawn only `Explore`, `sub-sub-agent-ci`, and `sub-sub-agent-qa-tester`, always
   with `run_in_background: false`.
@@ -103,7 +101,7 @@ when you finish.
 ## Stage report format
 
 Your final message is your report. Its **first line is the status**, with nothing before it; the
-hooks, the watchdog and the orchestrator route on it.
+hooks and the orchestrator route on it.
 
 ```
 Task: <slug>

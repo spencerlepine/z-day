@@ -1,0 +1,4 @@
+STATUS: NEW (gap)
+Covers: bridges (wood/concrete/road, N-S and E-W), large outdoor stairs/ramps, multi-tile ladders, climbing ivy, archways/pillars/beams
+Spec: content/art/world/outdoor/structures/{bridge,connectors,building-support}
+Why its own tool: pieces must tile to any span length and join ledges on both ends (start/middle/end pieces), which objgen's fixed-size props don't do

@@ -4,6 +4,8 @@ const path = require("path");
 
 const projectDir = () => process.env.CLAUDE_PROJECT_DIR || process.cwd();
 const eventsLog = () => path.join(projectDir(), ".claude", "memory", "agent-events.log");
+// Last plan-usage reading, written by usage-cap.js: { checked, line, level, notified }.
+const usageFile = () => path.join(projectDir(), ".claude", "memory", "usage-cap.json");
 // Task worktrees live outside the repo (so main's Vitest/tsc/Vite never see them): <projectDir>/../z-day-worktrees/<slug>.
 const worktreesDir = () => process.env.ZDAY_WORKTREES_DIR || path.join(path.dirname(path.resolve(projectDir())), "z-day-worktrees");
 
@@ -88,6 +90,14 @@ function withLock(fn) {
   }
 }
 
+function readUsage() {
+  try {
+    return JSON.parse(fs.readFileSync(usageFile(), "utf8"));
+  } catch {
+    return {};
+  }
+}
+
 // <projects>/<session>.jsonl -> <projects>/<session>/subagents/
 function subagentsDir(transcriptPath) {
   if (!transcriptPath) return null;
@@ -115,7 +125,6 @@ const LINE_TOKENS = [
   [/^PASS\b/, "PASS"],
   [/^FAIL\b/, "BLOCKED"],
   [/^Task:/, "DONE"],
-  [/^WATCHDOG:/, "DONE"],
   [/^(ASSETS|DONE)\b/, "DONE"],
 ];
 function classify(text) {
@@ -173,6 +182,8 @@ module.exports = {
   appendEvent,
   withLock,
   eventsLog,
+  usageFile,
+  readUsage,
   projectDir,
   subagentsDir,
   textOf,

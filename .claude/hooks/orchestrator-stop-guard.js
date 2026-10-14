@@ -5,11 +5,12 @@
 // human was asked with AskUserQuestion after it arrived.
 // It also nudges an orchestrator that is about to go idle with [READY] tasks still in the merge
 // queue, or with free worker slots and TODO tasks on the board: background agents are the only
-// thing that wakes it, so an idle pipeline stays idle.
+// thing that wakes it, so an idle pipeline stays idle. That nudge is skipped while plan usage is
+// ORANGE or RED (usage-cap.js), since the orchestrator is then meant to hold new work.
 // Reads .claude/memory/agent-events.log written by agent-events.js.
 const fs = require("fs");
 const path = require("path");
-const { readStdinJson, readJsonl, eventsLog, projectDir, WORKER_TYPES, LIMITS, runningAgents, pendingReserves } = require("./lib");
+const { readStdinJson, readJsonl, eventsLog, projectDir, WORKER_TYPES, LIMITS, runningAgents, pendingReserves, readUsage } = require("./lib");
 
 const input = readStdinJson();
 if (input.stop_hook_active) process.exit(0); // already nudged once this turn; don't loop
@@ -39,6 +40,7 @@ function idleNudge(events) {
   }
   const todo = board.split("\n").filter((l) => /^- \[(TODO|QUEUED)\]/.test(l));
   if (!todo.length) return;
+  if (["ORANGE", "RED"].includes(readUsage().level)) return;
   const busy = runningAgents(events, input.session_id, WORKER_TYPES).length + pendingReserves(events, input.session_id, WORKER_TYPES);
   if (busy > 0) return;
   block(

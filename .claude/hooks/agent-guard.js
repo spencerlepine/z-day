@@ -3,7 +3,6 @@
 // - The orchestrator (main session) may run at most LIMITS.maxWorkers worker agents at once.
 // - Stage agents (sub-agent-*) run in the task worktree the orchestrator created: no `isolation`,
 //   and the prompt must name a worktree under worktreesDir().
-// - Only one watchdog runs at a time.
 // - Sub-agents may only spawn Explore, CI, and QA agents (no fan-out of workers), in the foreground.
 // - Resuming a finished worker with SendMessage starts it again, so it needs a free slot too.
 // Allowed worker spawns are logged as "reserve" events so parallel Agent calls in one message
@@ -82,15 +81,6 @@ try {
     const events = readJsonl(eventsLog());
     const reserve = () =>
       appendEvent({ ts: new Date().toISOString(), event: "reserve", session_id: input.session_id, agent_type: type, description: tool.description || null });
-
-    if (type === "sub-agent-watchdog") {
-      const watchdogs = new Set(["sub-agent-watchdog"]);
-      if (runningAgents(events, input.session_id, watchdogs).length || pendingReserves(events, input.session_id, watchdogs)) {
-        return "A watchdog run is already in progress. Skip this tick; the next one will run.";
-      }
-      reserve();
-      return null;
-    }
 
     if (!WORKER_TYPES.has(type)) return null;
 

@@ -63,9 +63,9 @@ try {
   const events = readJsonl(eventsLog());
   const branches = new Set((git("branch", "--format=%(refname:short)") || "").split("\n").filter(Boolean));
   const lines = board.split("\n").filter((l) => /^- \[[A-Z-]+\]/.test(l));
-  // Every board line keeps its task branch (branch:, or salvage: after a watchdog reset) and worktree alive.
+  // Every board line keeps its task branch and worktree alive.
   const referenced = new Set();
-  for (const line of lines) for (const m of line.matchAll(/(?:branch|salvage): (\S+)/g)) referenced.add(m[1]);
+  for (const line of lines) for (const m of line.matchAll(/branch: (\S+)/g)) referenced.add(m[1]);
   const active = lines.filter((l) => /^- \[(IN-PROGRESS|QUEUED|WAITING)\]/.test(l));
   for (const line of active) {
     const name = (line.match(/^- \[[A-Z-]+\] (.*?) —/) || [])[1] || line.slice(0, 60);

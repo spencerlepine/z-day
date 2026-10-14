@@ -1,0 +1,4 @@
+STATUS: NEW (gap)
+Covers: YAML registries in content/data: items, hostile/passive mobs, bosses, loot tables, recipes, shops, status effects, skills, projectiles, damage types, rarities, balance
+Does: create/edit an entry against content/data/schemas, point its sprite at the folder placeholder, validate refs (sprite paths, loot ids, tags)
+Note: this is what ties a new asset to the game; every art/audio tool's output gets registered here

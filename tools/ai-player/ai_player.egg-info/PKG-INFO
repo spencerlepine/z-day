@@ -1,8 +1,0 @@
-Metadata-Version: 2.4
-Name: ai-player
-Version: 0.1.0
-Summary: Z-Day AI player: neuroevolution training, video replays and play mode over the agent bridge.
-Requires-Python: >=3.12
-Requires-Dist: numpy<2.3,>=2.0
-Requires-Dist: playwright>=1.48
-Requires-Dist: pyyaml>=6.0

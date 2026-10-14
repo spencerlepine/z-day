@@ -1,0 +1,4 @@
+STATUS: EXISTS - tools/wall-decal-generator (painters live in interior-wall-generator/decor.py; move them here)
+Covers: wall decals (windows, posters, vents, paintings, clocks, grime) and flat floor decor (rugs, stains, blood, litter, scorch, rubble)
+Spec: content/art/world/indoor/{interior-wall-decals,interior-floor-decor}
+Output: transparent overlay sheets, material-independent, append-only gids

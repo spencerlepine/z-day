@@ -1,0 +1,4 @@
+STATUS: EXISTS - tools/v2-map-generator (tools/seed-map-generator is v1, deprecated: delete)
+Covers: overworld + room maps, world graph, minimap
+Content: content/data/{maps,world,biomes,transitions,spawn-tables}
+Output: src/assets/maps/*.json (never hand-edited)

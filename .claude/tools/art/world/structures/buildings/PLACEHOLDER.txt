@@ -1,0 +1,4 @@
+STATUS: EXISTS - tools/outdoor-building-generator
+Covers: building exteriors (S/E/W/N, h1-h3, condition variants) AND their per-family door sheets (buildings-<family>-doors)
+Spec: content/art/world/outdoor/structures/{buildings,building-doors,building-support}
+Output: multi-tile building sheets + door sheets

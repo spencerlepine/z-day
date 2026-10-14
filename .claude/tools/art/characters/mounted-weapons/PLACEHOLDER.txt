@@ -1,0 +1,5 @@
+STATUS: EXISTS - tools/character-sprite-generator (mounted-*, sentry-*, *-hull, *-turret models)
+Covers: mounted guns, sentries, humvee/tank hull + turret layers
+Output: rotate sheets per direction, tan/olive variants via model include
+Ships to: src/assets/sprites/mounted-weapons/<id>/
+Note: same engine as body-sheets; separate tool because output is rotation + layered hull/turret, not a walk cycle

@@ -2,7 +2,7 @@
 // PreToolUse hook on Bash/Edit/Write/NotebookEdit: keeps agents inside their lanes.
 // - The main checkout belongs to the orchestrator (and the human). Sub-agents work in their task
 //   worktree under worktreesDir(), which sits outside the repo, and may not write files inside the
-//   main checkout. The watchdog's carve-outs: AGENT-TASKS.md, the event log, and agent prompts.
+//   main checkout.
 // - Stage agents start with their shell in the main checkout (no Agent-tool isolation), so a bare
 //   `git commit` or `npm install` there would land on main. Those are refused until the command
 //   targets the worktree (`git -C <wt>`, `npm --prefix <wt>`, or `cd <wt>` first).
@@ -56,32 +56,21 @@ try {
   const cwd = real(input.cwd || process.cwd());
   const raw = tool.file_path || tool.notebook_path;
   const file = raw ? real(path.isAbsolute(raw) ? raw : path.join(cwd, raw)) : null;
-  const watchdog = input.agent_type === "sub-agent-watchdog";
-  const memory = path.join(root, ".claude", "memory");
 
   if (file && /\/\.claude\/memory\/(TASK-LEDGER|AGENT-TASKS|HUMAN-TASKS)\.md$/.test(file)) {
-    if (!(watchdog && file === path.join(memory, "AGENT-TASKS.md"))) {
-      deny("The orchestrator owns .claude/memory/*.md. Put what you need recorded in your final report instead.");
-    }
+    deny("The orchestrator owns .claude/memory/*.md. Put what you need recorded in your final report instead.");
   }
 
-  if (!watchdog && !CONFINED.has(input.agent_type)) process.exit(0);
+  if (!CONFINED.has(input.agent_type)) process.exit(0);
 
   if (file && within(file, root)) {
-    const watchdogOk =
-      watchdog &&
-      (file === path.join(memory, "AGENT-TASKS.md") ||
-        file === path.join(memory, "agent-events.log") ||
-        (within(file, path.join(root, ".claude", "agents")) && path.basename(file) !== "sub-agent-watchdog.md"));
-    if (!watchdogOk) {
-      deny(
-        `${raw} is in the main checkout (${root}), which only the orchestrator changes. ` +
-          `Work in your task worktree under ${wts}/ — the same relative path there.`
-      );
-    }
+    deny(
+      `${raw} is in the main checkout (${root}), which only the orchestrator changes. ` +
+        `Work in your task worktree under ${wts}/ — the same relative path there.`
+    );
   }
 
-  if (input.tool_name === "Bash" && !watchdog && within(cwd, root)) {
+  if (input.tool_name === "Bash" && within(cwd, root)) {
     const cmd = String(tool.command || "");
     const targetsWorktree = cmd.includes(wts + "/") || cmd.includes(worktreesDir() + "/");
     if (!targetsWorktree && (GIT_WRITE.test(cmd) || NPM_WRITE.test(cmd))) {

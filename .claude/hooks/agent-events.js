@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // SubagentStart / SubagentStop hook: appends one JSON line per event to .claude/memory/agent-events.log.
-// The orchestrator's Stop guard and the watchdog agent read this log.
+// The orchestrator's Stop guard and the session-start health report read this log.
 const fs = require("fs");
 const path = require("path");
 const { readStdinJson, readJsonl, appendEvent, subagentsDir, textOf, classify } = require("./lib");

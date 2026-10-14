@@ -673,7 +673,8 @@ export const MOUNTED_WEAPON_DEFS: Record<MountedWeaponId, MountedWeaponDef> = {
 		id: MountedWeaponId.TANK_OLIVE_HORIZONTAL,
 		sprite: '/art/world/shared/mounted-weapons/mounted-tank-olive/',
 		hull: {
-			sprite: '/art/world/shared/mounted-weapons/mounted-tank-olive/hull-horizontal.png',
+			sprite:
+				'/art/world/shared/mounted-weapons/mounted-tank-olive/hull-horizontal.png',
 			box: TANK_HULL_HORIZONTAL,
 		},
 	},
@@ -682,7 +683,8 @@ export const MOUNTED_WEAPON_DEFS: Record<MountedWeaponId, MountedWeaponDef> = {
 		id: MountedWeaponId.TANK_OLIVE_VERTICAL,
 		sprite: '/art/world/shared/mounted-weapons/mounted-tank-olive/',
 		hull: {
-			sprite: '/art/world/shared/mounted-weapons/mounted-tank-olive/hull-vertical.png',
+			sprite:
+				'/art/world/shared/mounted-weapons/mounted-tank-olive/hull-vertical.png',
 			box: TANK_HULL_VERTICAL,
 		},
 	},
@@ -691,7 +693,8 @@ export const MOUNTED_WEAPON_DEFS: Record<MountedWeaponId, MountedWeaponDef> = {
 		id: MountedWeaponId.TANK_TAN_HORIZONTAL,
 		sprite: '/art/world/shared/mounted-weapons/mounted-tank-tan/',
 		hull: {
-			sprite: '/art/world/shared/mounted-weapons/mounted-tank-tan/hull-horizontal.png',
+			sprite:
+				'/art/world/shared/mounted-weapons/mounted-tank-tan/hull-horizontal.png',
 			box: TANK_HULL_HORIZONTAL,
 		},
 	},
@@ -700,7 +703,8 @@ export const MOUNTED_WEAPON_DEFS: Record<MountedWeaponId, MountedWeaponDef> = {
 		id: MountedWeaponId.TANK_TAN_VERTICAL,
 		sprite: '/art/world/shared/mounted-weapons/mounted-tank-tan/',
 		hull: {
-			sprite: '/art/world/shared/mounted-weapons/mounted-tank-tan/hull-vertical.png',
+			sprite:
+				'/art/world/shared/mounted-weapons/mounted-tank-tan/hull-vertical.png',
 			box: TANK_HULL_VERTICAL,
 		},
 	},
@@ -719,7 +723,8 @@ export const MOUNTED_WEAPON_DEFS: Record<MountedWeaponId, MountedWeaponDef> = {
 		id: MountedWeaponId.HUMVEE_OLIVE_VERTICAL,
 		sprite: '/art/world/shared/mounted-weapons/mounted-humvee-olive/',
 		hull: {
-			sprite: '/art/world/shared/mounted-weapons/mounted-humvee-olive/hull-vertical.png',
+			sprite:
+				'/art/world/shared/mounted-weapons/mounted-humvee-olive/hull-vertical.png',
 			box: HUMVEE_HULL_VERTICAL,
 		},
 	},
@@ -728,7 +733,8 @@ export const MOUNTED_WEAPON_DEFS: Record<MountedWeaponId, MountedWeaponDef> = {
 		id: MountedWeaponId.HUMVEE_TAN_HORIZONTAL,
 		sprite: '/art/world/shared/mounted-weapons/mounted-humvee-tan/',
 		hull: {
-			sprite: '/art/world/shared/mounted-weapons/mounted-humvee-tan/hull-horizontal.png',
+			sprite:
+				'/art/world/shared/mounted-weapons/mounted-humvee-tan/hull-horizontal.png',
 			box: HUMVEE_HULL_HORIZONTAL,
 		},
 	},
@@ -737,7 +743,8 @@ export const MOUNTED_WEAPON_DEFS: Record<MountedWeaponId, MountedWeaponDef> = {
 		id: MountedWeaponId.HUMVEE_TAN_VERTICAL,
 		sprite: '/art/world/shared/mounted-weapons/mounted-humvee-tan/',
 		hull: {
-			sprite: '/art/world/shared/mounted-weapons/mounted-humvee-tan/hull-vertical.png',
+			sprite:
+				'/art/world/shared/mounted-weapons/mounted-humvee-tan/hull-vertical.png',
 			box: HUMVEE_HULL_VERTICAL,
 		},
 	},
@@ -745,7 +752,7 @@ export const MOUNTED_WEAPON_DEFS: Record<MountedWeaponId, MountedWeaponDef> = {
 
 /**
  * One placed gun on a map. Tile coordinates; the axis is the tile's centre. Authored per map like
- * `boss` — emitted by `tools/v2-map-generator/generate-maps.mjs`, never typed into a map JSON.
+ * `boss` — emitted by `.claude/tools/data/maps/generate-maps.mjs`, never typed into a map JSON.
  */
 export interface MapMountedWeapon {
 	id: string;

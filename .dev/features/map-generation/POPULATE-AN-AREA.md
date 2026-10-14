@@ -17,7 +17,7 @@ generation tool so the area generates, seeded, inside its claimed ground. Do not
 
 ## The tool
 
-`/home/spenlep/workplace/z-day/tools/v2-map-generator` — read its README.md and
+`/home/spenlep/workplace/z-day/.claude/tools/data/maps` — read its README.md and
 `/home/spenlep/workplace/z-day/MAP-V2-AREAS-DESIGN.md` first. Key files:
 
 - `lib/config/areas.ts` — the area's id, name, rect size (its id is in TODO-AREAS/areas config already).
@@ -57,7 +57,7 @@ generation tool so the area generates, seeded, inside its claimed ground. Do not
 ## Verify (all must pass before you're done)
 
 ```bash
-cd /home/spenlep/workplace/z-day/tools/v2-map-generator
+cd /home/spenlep/workplace/z-day/.claude/tools/data/maps
 npm run release          # lint + typecheck + regen + verify-maps (slow, ~5 min)
 npm run render:areas     # debug: foundations/areas overview PNG
 npm run render:crop -- <x> <y> 80 60   # real art at the area — LOOK at it, 1x and zoomed

@@ -1,6 +1,6 @@
 /**
  * MapData — data-driven world map manifest, loaded from the build-time generated
- * minimap JSON (see tools/v2-map-generator/gen-minimap.mjs).
+ * minimap JSON (see .claude/tools/data/maps/gen-minimap.mjs).
  *
  * Each room carries its own pixel data so the runtime can selectively render only
  * visited rooms — no composite PNG is served to the client.

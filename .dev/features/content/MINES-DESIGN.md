@@ -3,7 +3,7 @@
 A big mine area: an outdoor maze of ledges, cliffs, waste dumps and rail trestles with many ways in, over a mine that
 goes five layers down. Like the haunted church (`.dev/features/HAUNTED-CHURCH-DESIGN.md`) it rewards exploring; unlike
 the sewers, the overworld reaches **straight down**: some doors drop you into layer 3 at once, and ladders/hatches climb
-back to layer 1. Art only so far; maps are generated (a later task writes `tools/v2-map-generator/lib/config/mines.mjs`
+back to layer 1. Art only so far; maps are generated (a later task writes `.claude/tools/data/maps/lib/config/mines.mjs`
 on the `haunted.mjs` pattern: COMPLEX networks, `shared` levels with `joins`, `_void` lower levels).
 
 ## Lore

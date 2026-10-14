@@ -1,8 +1,10 @@
 import path from 'path';
 import fs from 'fs';
-import { ART_DIR, GROUND_TILESETS as GROUND_TILESETS_FILE, OBJECT_SHEET_DIRS, servedFile } from '../../../content/servedPaths.ts';
+import { execFileSync } from 'child_process';
+import { ART_DIR, GROUND_TILESETS as GROUND_TILESETS_FILE, OBJECT_SHEET_DIRS, servedFile } from '../../../../../content/servedPaths.ts';
 
-const GAME_ROOT = path.resolve(import.meta.dirname, '../../..');
+// The repo root from git, not a fixed number of `..`, so the tool can live at any depth.
+const GAME_ROOT = execFileSync('git', ['rev-parse', '--show-toplevel'], { cwd: import.meta.dirname, encoding: 'utf8' }).trim();
 export const ASSETS_DIR = path.join(GAME_ROOT, 'src/assets');
 /** The game's content: the YAML the world is built from (biomes, areas, maps). */
 export const CONTENT_DATA = path.join(GAME_ROOT, 'content', 'data');

@@ -27,7 +27,7 @@ the south shore is the shore ground's frayed edge over the water; east and west 
 - One sheet block per SHORE palette (grass, sand, ...): the same pieces, the shore's colours. Slots are
   pinned in `water-pieces.lock.json`, gids append-only, exactly as `pieces.lock.json`.
 - The shape rules (`water_problems`), the keys and the cleaning (`clean_water`) are mirrored in
-  tools/v2-map-generator/lib/sunken-water.mjs — change both together.
+  .claude/tools/data/maps/lib/sunken-water.mjs — change both together.
 """
 
 import json

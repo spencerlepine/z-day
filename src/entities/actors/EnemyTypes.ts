@@ -514,7 +514,8 @@ const GENERATED_ZOMBIE_SOUNDS: EntitySounds = {
  */
 const PLACEHOLDER_ZOMBIE_FOLDER =
 	'/art/world/characters/hostile/enemies/placeholder-zombie/';
-const PLACEHOLDER_BOSS_FOLDER = '/art/world/characters/hostile/bosses/placeholder-boss/';
+const PLACEHOLDER_BOSS_FOLDER =
+	'/art/world/characters/hostile/bosses/placeholder-boss/';
 const SHEET_NAMED_FOLDERS = new Map([
 	[PLACEHOLDER_ZOMBIE_FOLDER, 16],
 	[PLACEHOLDER_BOSS_FOLDER, 40],
@@ -1461,7 +1462,8 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
 		],
 		deathAnimations: {
 			[DeathAnimationKind.DEFAULT]: {
-				atlas: '/art/world/characters/hostile/enemies/swamp-lurker-zombie/plop.json',
+				atlas:
+					'/art/world/characters/hostile/enemies/swamp-lurker-zombie/plop.json',
 				animation: 'plop',
 				groundRowPx: GENERATED_ZOMBIE_GROUND_ROW_PX,
 			},

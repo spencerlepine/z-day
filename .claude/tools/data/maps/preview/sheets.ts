@@ -1,4 +1,4 @@
-import { servedFile } from '../../../content/servedPaths.ts';
+import { servedFile } from '../../../../../content/servedPaths.ts';
 
 interface Tileset {
   name: string;

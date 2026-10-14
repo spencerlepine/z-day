@@ -18,7 +18,7 @@ Writes one sheet per terrain to the file its `content/art/world/tilesets.json` e
   the centre included, is one flat color.
 - **Row 3** — the centre tile four more times, each with a texture variant drawn
   over it. The map generator picks plain-or-variant per tile at build time
-  (`CONFIG.groundVariants` in `tools/v2-map-generator/generate-maps.mjs`).
+  (`CONFIG.groundVariants` in `.claude/tools/data/maps/generate-maps.mjs`).
 
 The variant art is stand-alone, one transparent 64×16 strip of four overlays per terrain in
 `variants/<name>-variants.png`. The script draws a strip from `VARIANTS` only when it is missing,
@@ -61,8 +61,8 @@ are built with straight edges in the template's 15-tile layout instead of its ra
 to the sheet's tilesets.json entry as `decals` (append-only — maps store the gid). A SPAN cell
 `(name, {"span": (w, h), "draw": ...})` is one multi-tile picture (`SPAN_ART`) cut into cells named
 `<name>_<col>_<row>`, laid whole by `stamps` (a 1x1 span keeps its own name: a whole-cell picture, edge pixels included). The map generator
-lays them per zone from `CONFIG.floorSets` (`tools/v2-map-generator/lib/floors.mjs`).
+lays them per zone from `CONFIG.floorSets` (`.claude/tools/data/maps/lib/floors.mjs`).
 
 **GIDs.** A new sheet's `firstgid` is set by hand in `tilesets.json`. Ground terrain must stay
 inside 1001-4160 (one 20-gid slot per sheet, next free from the list in
-`tools/v2-map-generator/lib/tiles.mjs`); `src/__tests__/tileGids.test.ts` fails otherwise.
+`.claude/tools/data/maps/lib/tiles.mjs`); `src/__tests__/tileGids.test.ts` fails otherwise.

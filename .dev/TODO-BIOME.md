@@ -1,7 +1,7 @@
 # Z-Day biome checklist
 
 Source plan: `.dev/WORLD.md`
-Generator: `tools/v2-map-generator` (one file per biome in `lib/config/biomes/`, registered in `BIOMES` in `lib/config/biomes/index.ts`)
+Generator: `.claude/tools/data/maps` (one file per biome in `lib/config/biomes/`, registered in `BIOMES` in `lib/config/biomes/index.ts`)
 
 Legend: `[x]` = done, `[ ]` = to do
 

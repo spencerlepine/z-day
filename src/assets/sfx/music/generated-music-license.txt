@@ -1,6 +1,6 @@
 Files: every .ogg in this folder except title.ogg, death-sting.ogg and victory-sting.ogg
 
-Source:  tools/bg-music-generator (this repository), original score generated for Z-Day.
+Source:  .claude/tools/audio/music (this repository), original score generated for Z-Day.
 Author:  Z-Day project
 License: Original work, no third-party material; no attribution required.
          Credited on the in-game Credits screen as "Original score".

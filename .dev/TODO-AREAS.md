@@ -1,6 +1,6 @@
 # Z-Day: map areas — art master checklist (v2 generator)
 
-Source plan: `.dev/WORLD.md`. Generator: `tools/v2-map-generator` — areas in `lib/config/areas.ts`, indoor rooms in `lib/config/indoors.ts`.
+Source plan: `.dev/WORLD.md`. Generator: `.claude/tools/data/maps` — areas in `lib/config/areas.ts`, indoor rooms in `lib/config/indoors.ts`.
 
 Phase 1 (brainstorm area list): done. **Phase 2 (art): this checklist.** Phase 3 (wire into world / building generator): out of scope here.
 
@@ -8,7 +8,7 @@ Legend: `[x]` = art exists, `[TODO]` = art to make. An area is `[x]` only when e
 
 Items are unique types only. Colourways, facings, damage / moss / burnt / ransacked conditions are variations and are not listed. Building sizes are footprints in tiles.
 
-Audit sources (2026-10-10): building models `.claude/tools/art/world/structures/buildings/models/`, object sheets `.claude/tools/art/world/props/sheets/` (shipped to `content/art/world/`), interior wall materials `.claude/tools/art/world/structures/interior-walls/`, outdoor walls `.claude/tools/art/world/structures/outdoor-walls/` (brick, concrete, hedge, sandstone, stone), v1 interior / furniture sets `tools/v2-map-generator/lib/config/{interiors,furniture}/`.
+Audit sources (2026-10-10): building models `.claude/tools/art/world/structures/buildings/models/`, object sheets `.claude/tools/art/world/props/sheets/` (shipped to `content/art/world/`), interior wall materials `.claude/tools/art/world/structures/interior-walls/`, outdoor walls `.claude/tools/art/world/structures/outdoor-walls/` (brick, concrete, hedge, sandstone, stone), v1 interior / furniture sets `.claude/tools/data/maps/lib/config/{interiors,furniture}/`.
 
 ## Shared kit (used by many areas, not repeated below)
 

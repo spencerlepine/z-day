@@ -8,7 +8,7 @@ shape reads the silhouette a few pixels past the cell edge. So a shaped sheet ho
 A surrounding ("context") is the 8 neighbours of the cell. Each is the base name of the wall piece standing there
 (suffixed `+` when floor lies under it, as under a pier or partition, but not under a perimeter wall), or `F` for
 bare floor, or `V` for void. The map generator computes the same key from its layers, so this module and
-`tools/v2-map-generator/lib/wall-shapes.mjs` must agree on `context_key`.
+`.claude/tools/data/maps/lib/wall-shapes.mjs` must agree on `context_key`.
 """
 import glob
 import json

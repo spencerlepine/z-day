@@ -36,7 +36,7 @@ out of scope · expected files · restart notes (on a retry).
 | Lint | `npm --prefix <wt> run lint` |
 | Unit tests while iterating | `npm --prefix <wt> exec -- vitest run <filter>` |
 | Full gate (`tsc && vitest run && vite build`) | `npm --prefix <wt> run build` |
-| Maps (only if `tools/v2-map-generator` config changed) | in `<wt>/tools/v2-map-generator`: `node generate-maps.mjs && node verify-maps.mjs && node gen-minimap.mjs` |
+| Maps (only if `.claude/tools/data/maps` config changed) | in `<wt>/.claude/tools/data/maps`: `node generate-maps.mjs && node verify-maps.mjs && node gen-minimap.mjs` |
 
 ## Workflow
 
@@ -271,11 +271,11 @@ for values genuinely shared across domains.
 ### Maps & generated content
 
 - **Maps are generated — never hand-edit `src/assets/maps/*.json`.** The generator deletes and
-  rewrites them. Edit `tools/v2-map-generator/lib/config.mjs` (`CONFIG`: rooms and their area
+  rewrites them. Edit `.claude/tools/data/maps/lib/config.mjs` (`CONFIG`: rooms and their area
   types, biomes, interiors, scatter, man-made `props`, boss and mounted-gun placement; phases are the other `lib/`
   modules) and regenerate.
   ```bash
-  cd tools/v2-map-generator
+  cd .claude/tools/data/maps
   node generate-maps.mjs && node verify-maps.mjs && node gen-minimap.mjs
   ```
   The minimap manifest is committed and **not** rebuilt by `npm run build`.

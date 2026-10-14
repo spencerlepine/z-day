@@ -648,7 +648,7 @@ spire stub), `models/canopies/` (gas canopy, gas station, carport), `models/ruin
    (see `.dev/features/ROOFS-TO-DRAW.md`). Follow-ups: posts-only canopy colliders in sheets, dormers on
    other slopes, hip-roof dormers, ruin_edge on pitched roofs (it cuts them, but no slab ledges).
 6. **Sheets** (done, not shipped): packing, per-cell colliders and depth line, door atlases, map test.
-   Next: ship + wire into `tools/v2-map-generator` (the feature prompt's phases 4-5).
+   Next: ship + wire into `.claude/tools/data/maps` (the feature prompt's phases 4-5).
 
 The grayscale template (`content/art/world/outdoor/structures/buildings/building-and-door.png`) stays where it is: the map
-generator still places it (`building-and-door` in `tools/v2-map-generator/lib/room.mjs`).
+generator still places it (`building-and-door` in `.claude/tools/data/maps/lib/room.mjs`).

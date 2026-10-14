@@ -1,3 +1,0 @@
-STATUS: EXISTS - tools/bg-music-generator
-Covers: region/biome/boss/menu loops
-Output: song-schemas/*.yaml -> .ogg + .loop.json -> src/assets/sfx/music/

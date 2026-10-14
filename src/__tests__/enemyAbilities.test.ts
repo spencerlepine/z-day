@@ -202,15 +202,17 @@ describe('enemyAnimPrefix', () => {
 	// When that folder was renamed to `entities/`, every type silently fell through to the
 	// shambler's animations, so the bloater and placeholder-zombie art was loaded and never shown.
 	it('derives the prefix from the sprite folder for every registered type', () => {
-		expect(enemyAnimPrefix('/art/world/characters/hostile/enemies/bloater/')).toBe(
-			'enemy_bloater_',
-		);
 		expect(
-			enemyAnimPrefix('/art/world/characters/hostile/enemies/placeholder-zombie/'),
+			enemyAnimPrefix('/art/world/characters/hostile/enemies/bloater/'),
+		).toBe('enemy_bloater_');
+		expect(
+			enemyAnimPrefix(
+				'/art/world/characters/hostile/enemies/placeholder-zombie/',
+			),
 		).toBe('enemy_placeholder-zombie_');
-		expect(enemyAnimPrefix('/art/world/characters/hostile/enemies/shambler/')).toBe(
-			'enemy_shambler_',
-		);
+		expect(
+			enemyAnimPrefix('/art/world/characters/hostile/enemies/shambler/'),
+		).toBe('enemy_shambler_');
 	});
 
 	it('gives each distinct enemy sprite folder its own prefix', () => {

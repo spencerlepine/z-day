@@ -345,9 +345,10 @@ describe('bear journal art', () => {
 		for (const type of BEARS) {
 			const { portrait } = ENEMY_TYPES[type];
 			expect(portrait, type).toBeDefined();
-			expect(existsSync(servedFile(portrait ?? '')), `${type}: ${portrait}`).toBe(
-				true,
-			);
+			expect(
+				existsSync(servedFile(portrait ?? '')),
+				`${type}: ${portrait}`,
+			).toBe(true);
 		}
 	});
 });

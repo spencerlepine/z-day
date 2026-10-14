@@ -77,7 +77,7 @@ describe('tile gid blocks', () => {
 	});
 
 	// Ground terrain owns [1001, 4161): one 20-gid sheet per material (see "GID allocation" in
-	// tools/v2-map-generator/lib/tiles.mjs), so terrain can grow without ever running into an object
+	// .claude/tools/data/maps/lib/tiles.mjs), so terrain can grow without ever running into an object
 	// sheet. `rocks` is the legacy 64×64 decor sheet at 3205, not a terrain; its 3201-3220 slot stays its own.
 	it('keep ground terrain inside its reserved block, and everything else out of it', () => {
 		const GROUND = { first: 1001, end: 4161 };

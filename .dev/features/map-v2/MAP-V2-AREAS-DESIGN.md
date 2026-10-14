@@ -1,6 +1,6 @@
 # Area Placement Spec: Terrain-First + Clear Markers
 
-**Audience:** AI coding agents working on `tools/v2-map-generator`. Companion to
+**Audience:** AI coding agents working on `.claude/tools/data/maps`. Companion to
 `TODO-AREAS.md` (what each area contains) and `MAP-V2-BIOMES-DESIGN.md` (how terrain generates).
 
 ## Problem

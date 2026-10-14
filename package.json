@@ -10,11 +10,12 @@
     "clean": "rm -rf dist",
     "test": "echo 'skipping until we finish v2 map migration' && exit 0",
     "test-unused": "vitest run",
-    "lint": "eslint src --ext .ts",
-    "lint:fix": "eslint src --ext .ts --fix",
-    "format": "npm run lint:fix && prettier --write \"src/**/*.ts\"",
-    "build": "tsc && npm run test && vite build",
-    "build:maps": "cd tools/v2-map-generator && npm run release",
+    "lint": "eslint src content --ext .ts",
+    "lint:fix": "eslint src content --ext .ts --fix",
+    "format": "npm run lint:fix && prettier --write \"{src,content}/**/*.ts\"",
+    "validate:content": "vitest run content",
+    "build": "npm run format && tsc && npm run test && vite build",
+    "build:maps": "cd .claude/tools/data/maps && npm run release",
     "release": "npm run clean && npm install && npm run build:maps && npm run build"
   },
   "dependencies": {

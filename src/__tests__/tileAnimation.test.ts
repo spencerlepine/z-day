@@ -116,10 +116,7 @@ describe('tile animations', () => {
 
 describe('water animation data', () => {
 	const registry = JSON.parse(
-		readFileSync(
-			join(__dirname, '..', '..', GROUND_TILESETS),
-			'utf-8',
-		),
+		readFileSync(join(__dirname, '..', '..', GROUND_TILESETS), 'utf-8'),
 	);
 	const water = registry.tilesets.find(
 		(t: { name: string }) => t.name === 'water',

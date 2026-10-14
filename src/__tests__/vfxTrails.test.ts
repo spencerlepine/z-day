@@ -256,7 +256,9 @@ describe('vfx sheets', () => {
 	it('names a sheet that exists for every effect', () => {
 		for (const effect of Object.values(VfxEffect)) {
 			expect(
-				existsSync(join(__dirname, '..', '..', servedFile(VFX_SHEET_PATHS[effect]))),
+				existsSync(
+					join(__dirname, '..', '..', servedFile(VFX_SHEET_PATHS[effect])),
+				),
 			).toBe(true);
 		}
 	});

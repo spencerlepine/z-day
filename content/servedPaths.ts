@@ -20,12 +20,16 @@ export const GROUND_TILESETS = `${ART_DIR}/world/tilesets.json`;
 export const OBJECT_SHEET_DIRS: ReadonlyArray<string> = [`${ART_DIR}/world`];
 
 /** Every sprite tree mounted beside the publicDir: its URL prefix and the repo folder it serves. */
-export const SPRITE_MOUNTS: ReadonlyArray<{ url: string; dir: string }> = [{ url: ART_URL, dir: ART_DIR }];
+export const SPRITE_MOUNTS: ReadonlyArray<{ url: string; dir: string }> = [
+	{ url: ART_URL, dir: ART_DIR },
+];
 
 /** The repo-relative file a served URL (`/art/y.png`, `/maps/z.json`) reads from. */
 export function servedFile(url: string): string {
 	const mount = SPRITE_MOUNTS.find((m) => url.startsWith(m.url));
-	return mount ? `${mount.dir}/${url.slice(mount.url.length)}` : `${PUBLIC_DIR}${url}`;
+	return mount
+		? `${mount.dir}/${url.slice(mount.url.length)}`
+		: `${PUBLIC_DIR}${url}`;
 }
 
 /**

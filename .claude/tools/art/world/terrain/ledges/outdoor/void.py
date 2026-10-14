@@ -14,7 +14,7 @@ dithers into black at its foot and the hole is solid black, so it looks as if yo
 It is `sunken.py` with the water swapped for the dark: the same hole model (`heightfield.render_levels`),
 bodies ("holes"), kinds (`b` a half-height bank, `B2` / `B3` a cliff two / three rows tall, here without
 the bump of rocks), keys (`sunken.water_key`, '~' hole / '.' ground) and shape rules (`sunken.water_problems`,
-mirrored for the map generator in tools/v2-map-generator/lib/sunken-water.mjs). What differs:
+mirrored for the map generator in .claude/tools/data/maps/lib/sunken-water.mjs). What differs:
 
 - A hole cell is OPAQUE black (`VOID`): pieces paint the whole cell, so no ground tile is needed under it.
 - The rock face's last rows dither into the black (an ordered Bayer ramp, as the indoor `kf`), so the wall

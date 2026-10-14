@@ -111,7 +111,7 @@ Failures name the relationship, e.g. `shambler ttk 4.2s > fodder max 3s @ common
 
 ## 8. Map generator
 
-`tools/v2-map-generator` output gets the §4 walkability and spawn-point checks in CI, run on fresh output from a fixed set of seeds and not only on committed maps. A generator change can't ship broken seeds. The same seed run twice gives identical interactable ids, types and positions, since world state is keyed by those ids.
+`.claude/tools/data/maps` output gets the §4 walkability and spawn-point checks in CI, run on fresh output from a fixed set of seeds and not only on committed maps. A generator change can't ship broken seeds. The same seed run twice gives identical interactable ids, types and positions, since world state is keyed by those ids.
 
 ## 9. Balance report
 

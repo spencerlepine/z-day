@@ -100,7 +100,7 @@ the source URL too. A sound with no recorded provenance never goes into `src/ass
   Before staging a file that was already modified, run `git diff` on it and confirm every hunk is
   yours. If any hunk isn't yours, leave the file unstaged and list it in your report.
 - **Maps are generated.** Never hand-edit `src/assets/maps/*.json`. Map audio comes from
-  `tools/v2-map-generator/lib/config.mjs`.
+  `.claude/tools/data/maps/lib/config.mjs`.
   - Edits there are allowed, but keep them small and additive.
   - **Don't run the generator** unless the request explicitly asks for it. Say in your report that
     a regeneration is needed.
@@ -291,7 +291,7 @@ Follow the recipes under "Tooling". Then match loudness to the family (see "Loud
 | Story page turn (signs, dialog, cutscenes) | `StoryOverlay.next` |
 | Death screen | `DEATH_STING` and the player death sound, played in `handleDeath` in `src/index.ts`. The death screen bypasses `ScreenManager`, so its `SCREEN_AUDIO` entry would never fire. |
 | Screen music | `SCREEN_AUDIO` in `ScreenManager.ts`. It only changes the track on `switchTo` (base screens), not on a pushed overlay such as the cutscene. |
-| Map ambience (generated) | `regionAmbience[Region.*]` and `interiorAmbience` in `tools/v2-map-generator/lib/config.mjs`, spread into each map by `room.mjs` / `interiors.mjs` |
+| Map ambience (generated) | `regionAmbience[Region.*]` and `interiorAmbience` in `.claude/tools/data/maps/lib/config.mjs`, spread into each map by `room.mjs` / `interiors.mjs` |
 
 **Map ambience fields.** Each region entry has these fields:
 - `ambientMusic`: the bed in clear weather. **None exists yet**, so clear weather has no bed.

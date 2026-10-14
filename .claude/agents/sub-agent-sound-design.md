@@ -22,7 +22,7 @@ One tool per kind of sound. Pick every tool the task needs (a new zombie can nee
 | voice | Vocal sets per creature (idle, alert, attack, hurt, death) built from a base sound | A new or changed enemy, boss, animal or human vocal | `~/workplace/z-day/.claude/tools/audio/voice` |
 | library-import | Searches CC0 libraries, downloads, trims, fades, normalizes loudness, converts to .ogg and writes the license file | Any sound sourced from outside: firearms, footsteps, field recordings, or a base sound for `voice` or `ambient` | `~/workplace/z-day/.claude/tools/audio/library-import` |
 
-Only `music` is built so far, and it still lives at `~/workplace/z-day/tools/bg-music-generator` (its `.claude/tools/audio/music` folder is a placeholder until it moves). The other four folders are placeholders. Until a tool exists, work as its `PLACEHOLDER.txt` and `.dev/agents/SOUND-DESIGN-AGENT.md` describe.
+Only `music` is built so far. The other four folders are placeholders. Until a tool exists, work as its `PLACEHOLDER.txt` and `.dev/agents/SOUND-DESIGN-AGENT.md` describe.
 
 ### How the tools make sound: two copies
 
@@ -37,7 +37,7 @@ The game's build fails on any file in `src/assets/` that nothing in the game ref
 
 How each tool ships:
 
-- **music** (`tools/bg-music-generator`): `uv run python generate.py song-schemas/<name>.yaml` renders `output/<name>.wav`, `.ogg` and `.loop.json`. It has no ship step yet: copy the finished `.ogg` into `src/assets/sfx/music/` by hand.
+- **music** (`.claude/tools/audio/music`): `uv run python generate.py song-schemas/<name>.yaml` renders `output/<name>.wav`, `.ogg` and `.loop.json`. It has no ship step yet: copy the finished `.ogg` into `src/assets/sfx/music/` by hand.
 - **sfx, ambient, voice, library-import**: not built. When you build one, give it the same contract: `output/` for iteration, and a ship step that writes `src/assets/sfx/<category>/` together with the license file.
 
 ## Checklist / Task

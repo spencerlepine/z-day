@@ -1,4 +1,0 @@
-STATUS: NEW (gap)
-Covers: per-creature vocal sets (idle/alert/attack/hurt/death) for zombie variants, bosses, animals, human - like Pokemon cries
-Output: src/assets/sfx/voice/<creature>/<event>.ogg; one set per mob id in content/data/{hostile-mobs,passive-mobs,bosses}
-Approach: pitch/formant-shift + layer a sourced base so new mobs get a matching set

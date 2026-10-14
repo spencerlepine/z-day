@@ -219,7 +219,8 @@ function toAssetGlob(
 		({ dir }) => value.startsWith(`/${dir}/`) || value.startsWith(`${dir}/`),
 	);
 	if (tree)
-		value = tree.key + value.slice(value.indexOf(tree.dir) + tree.dir.length + 1);
+		value =
+			tree.key + value.slice(value.indexOf(tree.dir) + tree.dir.length + 1);
 	else if (value.startsWith('/src/assets/'))
 		value = value.slice('/src/assets/'.length);
 	else if (value.startsWith('src/assets/'))

@@ -66,7 +66,7 @@ If the worktree or branch is missing, return `BLOCKED: worktree` straight away. 
    - `npm --prefix <wt> run build > <wt>.build.log 2>&1` must exit 0. This is `tsc`, then all
      Vitest suites (asset usage, rarity, rng, timing, contract), then `vite build`.
    - `npm --prefix <wt> run lint`. Fix only errors in lines you touched.
-   - If you regenerated maps: `node verify-maps.mjs` in `<wt>/tools/v2-map-generator` passes.
+   - If you regenerated maps: `node verify-maps.mjs` in `<wt>/.claude/tools/data/maps` passes.
    - If you changed gameplay or UI code beyond imports, renames and registration lines, spawn
      `sub-sub-agent-ci` (foreground) with the worktree, branch, and the files you touched, and get a `SIGN-OFF`.
 7. **Fold fixes into the one commit.** `git -C <wt> add -A && git -C <wt> commit --amend --no-edit`.
@@ -80,7 +80,7 @@ If the worktree or branch is missing, return `BLOCKED: worktree` straight away. 
 | Hand-written code, tests, docs | Merge by hand; keep both changes. For lists such as registries, enums, imports, `index.ts` wiring and `CreditsScreenUI.ts` entries, keep both entries, with `main`'s first. |
 | Contract enums and payloads (`src/contract/`) | Append-only. Keep `main`'s values in place and order; the task's new values go after them. Never renumber. If both sides added a value with the same number or name, return `QUESTION:`: that's a `schema_version` decision. |
 | `src/__tests__/contract/**` | Never edit to make the merge pass. If it fails after the merge, the merged game code is wrong. If you can't fix that in the game code, return `BLOCKED: code`. |
-| Generated maps (`src/assets/maps/*.json`), the minimap manifest | Never hand-merge. Take `main`'s generated files (`git -C <wt> checkout main -- <files>`), merge the **sources** (`tools/v2-map-generator/lib/config.mjs` and the phases) by hand, then regenerate with the commands in the "Game rules" in `<projectDir>/.claude/agents/sub-agent-developer.md` ("Maps & generated content"). If nibble walls are involved, follow its bake steps too. |
+| Generated maps (`src/assets/maps/*.json`), the minimap manifest | Never hand-merge. Take `main`'s generated files (`git -C <wt> checkout main -- <files>`), merge the **sources** (`.claude/tools/data/maps/lib/config.mjs` and the phases) by hand, then regenerate with the commands in the "Game rules" in `<projectDir>/.claude/agents/sub-agent-developer.md` ("Maps & generated content"). If nibble walls are involved, follow its bake steps too. |
 | Generated sheets and PNGs (objects, ledges, walls, paths, ground tiles, UI textures, item sprites) | Never hand-merge a PNG. Merge the generator's sources (models, palettes, definitions), then rerun that generator (see its README or CLAUDE.md). |
 | Append-only sheets and gid locks (`*-trees`/`shrubs`/`boulders`/`logs` sheets, `pieces.lock.json`, `cliff-pieces.lock.json`, `water-pieces.lock.json`, `walls-<material>`) | `main`'s gids are shipped and stored in maps: keep every one of them where it is. Re-append the task's new pieces **after** `main`'s, regenerate, then fix every gid reference the task added (maps get regenerated anyway; check code and config for literal gids). Never reorder or reuse a gid. |
 | Audio (`.ogg`) or other binaries changed on both sides | You can't merge them. If the two are different sounds for different events, keep both under distinct names. If both replaced the same file, return `QUESTION:` (keep `main`'s, keep the task's, or keep both). |

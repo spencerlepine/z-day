@@ -1,9 +1,9 @@
 /**
  * Ambient effects the map generator places in a map's `effects` array (`CONFIG.worldEffects` in
- * `tools/v2-map-generator/lib/config.mjs`) — smouldering fires and steam over grates. Purely
+ * `.claude/tools/data/maps/lib/config.mjs`) — smouldering fires and steam over grates. Purely
  * visual: no collider, no interactable, never saved; the map is their only source.
  *
- * Mirrors `WorldEffect` in `tools/v2-map-generator/lib/vocabulary.mjs`. A new effect is an enum
+ * Mirrors `WorldEffect` in `.claude/tools/data/maps/lib/vocabulary.mjs`. A new effect is an enum
  * value there and here plus one `WORLD_EFFECT_DEFS` entry; `WorldEffectSystem` switches on nothing.
  */
 
@@ -49,7 +49,7 @@ export const WORLD_EFFECT_DEFS: Record<WorldEffectType, WorldEffectDef> = {
 };
 
 /**
- * One placed effect on a map, in tiles. Emitted by `tools/v2-map-generator/generate-maps.mjs`, never
+ * One placed effect on a map, in tiles. Emitted by `.claude/tools/data/maps/generate-maps.mjs`, never
  * typed into a map JSON.
  */
 export interface MapWorldEffect {

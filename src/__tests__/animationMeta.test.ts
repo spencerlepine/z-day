@@ -59,10 +59,7 @@ describe('AnimationSystem atlas meta', () => {
 
 	it('reads fps, loop and a normalised anchor from meta', async () => {
 		serve(readAtlas('/art/world/shared/vfx/smolder-tall.json'));
-		await anim.load(
-			'smolder-tall',
-			'/art/world/shared/vfx/smolder-tall.json',
-		);
+		await anim.load('smolder-tall', '/art/world/shared/vfx/smolder-tall.json');
 		const set = anim.getSet('smolder-tall')!;
 		expect(set.fps).toBe(10);
 		expect(set.loop).toBe(true);

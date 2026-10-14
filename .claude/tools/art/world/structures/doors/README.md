@@ -35,4 +35,4 @@ dark gap, the leaf swung to the hinge) and `-highlight`.
 - `doors-outdoor-<material>-*`: district links in an outdoor wall ring, on `top_middle_wall_edge`.
 - `doors-boarded`: every `buildings-*-doors` frame with planks nailed across it, `<frame>-boarded`.
 
-The map generator picks frames by name (`tools/v2-map-generator/lib/config/doors.mjs`).
+The map generator picks frames by name (`.claude/tools/data/maps/lib/config/doors.mjs`).

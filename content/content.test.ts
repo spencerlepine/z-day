@@ -7,8 +7,11 @@ import { GROUND_TILESETS, OBJECT_SHEET_DIRS, servedFile } from './servedPaths';
 // Every content YAML file, relative to content/.
 const CONTENT_DIR = __dirname;
 const REPO_ROOT = join(__dirname, '..');
-const yamlFiles = (readdirSync(CONTENT_DIR, { recursive: true }) as string[]).filter((f) => /\.ya?ml$/.test(f)).sort();
-const load = (file: string): unknown => parse(readFileSync(join(CONTENT_DIR, file), 'utf8'));
+const yamlFiles = (readdirSync(CONTENT_DIR, { recursive: true }) as string[])
+	.filter((f) => /\.ya?ml$/.test(f))
+	.sort();
+const load = (file: string): unknown =>
+	parse(readFileSync(join(CONTENT_DIR, file), 'utf8'));
 
 // An asset reference is any string value that looks like a served asset path, e.g. /sfx/music/day-20.ogg or /art/ui/hud/x.png.
 const ASSET_PATH = /^\/[\w./-]+\.(png|json|ogg|mp3|wav)$/;
@@ -16,28 +19,47 @@ const ASSET_PATH = /^\/[\w./-]+\.(png|json|ogg|mp3|wav)$/;
 function assetPaths(value: unknown): string[] {
 	if (typeof value === 'string') return ASSET_PATH.test(value) ? [value] : [];
 	if (Array.isArray(value)) return value.flatMap(assetPaths);
-	if (value && typeof value === 'object') return Object.values(value).flatMap(assetPaths);
+	if (value && typeof value === 'object')
+		return Object.values(value).flatMap(assetPaths);
 	return [];
 }
 
 describe('content asset paths', () => {
-	it.each(yamlFiles)('%s points only at assets that exist under src/assets', (file) => {
-		const missing = [...new Set(assetPaths(load(file)))].filter((p) => !existsSync(join(REPO_ROOT, servedFile(p))));
-		expect(missing).toEqual([]);
-	});
+	it.each(yamlFiles)(
+		'%s points only at assets that exist under src/assets',
+		(file) => {
+			const missing = [...new Set(assetPaths(load(file)))].filter(
+				(p) => !existsSync(join(REPO_ROOT, servedFile(p))),
+			);
+			expect(missing).toEqual([]);
+		},
+	);
 });
 
 // A _common.yaml is the schema for the other YAML files in its folder: each is a list of entries, and every
 // entry has exactly the _common's fields, each value of the same kind as the _common's (null = a map or null).
 type Kind = 'null' | 'list' | 'map' | 'string' | 'number' | 'boolean';
-const kindOf = (v: unknown): Kind => (v === null ? 'null' : Array.isArray(v) ? 'list' : typeof v === 'object' ? 'map' : (typeof v as Kind));
+const kindOf = (v: unknown): Kind =>
+	v === null
+		? 'null'
+		: Array.isArray(v)
+			? 'list'
+			: typeof v === 'object'
+				? 'map'
+				: (typeof v as Kind);
 
-function schemaProblems(file: string, schema: Record<string, unknown>, data: unknown): string[] {
+function schemaProblems(
+	file: string,
+	schema: Record<string, unknown>,
+	data: unknown,
+): string[] {
 	if (data === null) return []; // comments only, no entries yet
-	if (!Array.isArray(data)) return [`${file}: expected a list of entries, got a ${kindOf(data)}`];
+	if (!Array.isArray(data))
+		return [`${file}: expected a list of entries, got a ${kindOf(data)}`];
 	return data.flatMap((entry, i) => {
 		const at = `${file}[${(entry as { id?: string })?.id ?? i}]`;
-		if (kindOf(entry) !== 'map') return [`${at}: expected a map, got a ${kindOf(entry)}`];
+		if (kindOf(entry) !== 'map')
+			return [`${at}: expected a map, got a ${kindOf(entry)}`];
 		const fields = entry as Record<string, unknown>;
 		const missing = Object.keys(schema)
 			.filter((key) => !(key in fields))
@@ -46,17 +68,26 @@ function schemaProblems(file: string, schema: Record<string, unknown>, data: unk
 			if (!(key in schema)) return [`${at}: unknown field ${key}`];
 			const want = kindOf(schema[key]);
 			const got = kindOf(value);
-			const ok = want === 'null' ? got === 'null' || got === 'map' : got === want;
-			return ok ? [] : [`${at}.${key}: expected ${want === 'null' ? 'map or null' : want}, got ${got}`];
+			const ok =
+				want === 'null' ? got === 'null' || got === 'map' : got === want;
+			return ok
+				? []
+				: [
+						`${at}.${key}: expected ${want === 'null' ? 'map or null' : want}, got ${got}`,
+					];
 		});
 		return [...missing, ...wrong];
 	});
 }
 
 describe('_common schemas', () => {
-	for (const common of yamlFiles.filter((f) => /^_common\.ya?ml$/.test(basename(f)))) {
+	for (const common of yamlFiles.filter((f) =>
+		/^_common\.ya?ml$/.test(basename(f)),
+	)) {
 		const schema = (load(common) ?? {}) as Record<string, unknown>;
-		const siblings = yamlFiles.filter((f) => f !== common && dirname(f) === dirname(common));
+		const siblings = yamlFiles.filter(
+			(f) => f !== common && dirname(f) === dirname(common),
+		);
 		it.each(siblings)(`%s matches ${common}`, (file) => {
 			expect(schemaProblems(file, schema, load(file))).toEqual([]);
 		});
@@ -71,37 +102,65 @@ describe('_common schemas', () => {
 // into art through the same registry and object sheets. These tests hold each link.
 
 type Json = Record<string, unknown>;
-interface ObjectSheet { name: string; image: string; firstgid: number; size: { x: number; y: number }; objects: Json }
-interface GroundSheet { name: string; image: string; firstgid: number; columns: number; rows: number }
+interface ObjectSheet {
+	name: string;
+	image: string;
+	firstgid: number;
+	size: { x: number; y: number };
+	objects: Json;
+}
+interface GroundSheet {
+	name: string;
+	image: string;
+	firstgid: number;
+	columns: number;
+	rows: number;
+}
 
 const readJson = (file: string): Json => JSON.parse(readFileSync(file, 'utf8'));
-const isObjectSheet = (s: Json): boolean => typeof s.firstgid === 'number' && !!s.objects;
-const ground: GroundSheet[] = (readJson(join(REPO_ROOT, GROUND_TILESETS)) as { tilesets: GroundSheet[] }).tilesets;
+const isObjectSheet = (s: Json): boolean =>
+	typeof s.firstgid === 'number' && !!s.objects;
+const ground: GroundSheet[] = (
+	readJson(join(REPO_ROOT, GROUND_TILESETS)) as { tilesets: GroundSheet[] }
+).tilesets;
 const groundByName = new Map(ground.map((g) => [g.name, g]));
 
 // Every object sheet the game can load, by its served URL (what `sheets` lists) and by name.
 const objectSheetFiles = OBJECT_SHEET_DIRS.flatMap((dir) =>
 	(readdirSync(join(REPO_ROOT, dir), { recursive: true }) as string[])
-		.filter((f) => f.endsWith('.json') && basename(f) !== 'sprite-placeholder.json')
+		.filter(
+			(f) => f.endsWith('.json') && basename(f) !== 'sprite-placeholder.json',
+		)
 		.map((f) => ({ dir, rel: f.split(/[\\/]/).join('/') })),
 ).filter(({ dir, rel }) => isObjectSheet(readJson(join(REPO_ROOT, dir, rel))));
 const sheetByUrl = new Map(
-	objectSheetFiles.map(({ dir, rel }) => [`/art/${dir.replace(/^content\/art\/?/, '')}/${rel}`.replace('//', '/'), readJson(join(REPO_ROOT, dir, rel)) as unknown as ObjectSheet]),
+	objectSheetFiles.map(({ dir, rel }) => [
+		`/art/${dir.replace(/^content\/art\/?/, '')}/${rel}`.replace('//', '/'),
+		readJson(join(REPO_ROOT, dir, rel)) as unknown as ObjectSheet,
+	]),
 );
-const sheetUrlByName = new Map([...sheetByUrl].map(([url, sheet]) => [sheet.name, url]));
+const sheetUrlByName = new Map(
+	[...sheetByUrl].map(([url, sheet]) => [sheet.name, url]),
+);
 
 /** Biomes and areas: every entry of every YAML file in those folders. */
 const entriesOf = (folder: string): { file: string; entry: Json }[] =>
 	yamlFiles
 		.filter((f) => dirname(f) === folder && basename(f) !== '_common.yaml')
-		.flatMap((file) => ((load(file) as Json[] | null) ?? []).map((entry) => ({ file, entry })));
+		.flatMap((file) =>
+			((load(file) as Json[] | null) ?? []).map((entry) => ({ file, entry })),
+		);
 const placers = [...entriesOf('data/biomes'), ...entriesOf('data/world/areas')];
 const at = (file: string, entry: Json) => `${file}[${String(entry.id)}]`;
 
 /** Object names (or `*` patterns) an entry places: props, decals, and explicit forest tiers. */
 function objectNames(entry: Json): string[] {
-	const weights = (m: unknown): string[] => (m && typeof m === 'object' ? Object.keys(m) : []);
-	const rules = [...((entry.props as Json[]) ?? []), ...((entry.decals as Json[]) ?? [])];
+	const weights = (m: unknown): string[] =>
+		m && typeof m === 'object' ? Object.keys(m) : [];
+	const rules = [
+		...((entry.props as Json[]) ?? []),
+		...((entry.decals as Json[]) ?? []),
+	];
 	const forest = (entry.forest ?? {}) as { trees?: Json; fill?: Json };
 	return [
 		...rules.flatMap((r) => weights(r.objects)),
@@ -109,14 +168,26 @@ function objectNames(entry: Json): string[] {
 		...weights(forest.fill),
 	];
 }
-const patternRe = (p: string) => new RegExp(`^${p.split('*').map((s) => s.replace(/[.+?^${}()|[\]\\]/g, '\\$&')).join('.*')}$`);
+const patternRe = (p: string) =>
+	new RegExp(
+		`^${p
+			.split('*')
+			.map((s) => s.replace(/[.+?^${}()|[\]\\]/g, '\\$&'))
+			.join('.*')}$`,
+	);
 
 describe('content -> art', () => {
 	it('gives every entry an id unique within its folder', () => {
-		const listFolders = yamlFiles.filter((f) => basename(f) === '_common.yaml').map(dirname);
+		const listFolders = yamlFiles
+			.filter((f) => basename(f) === '_common.yaml')
+			.map(dirname);
 		const dupes = listFolders.flatMap((folder) => {
-			const ids = entriesOf(folder).map(({ entry }) => entry.id).filter((id) => typeof id === 'string');
-			return [...new Set(ids.filter((id, i) => ids.indexOf(id) !== i))].map((id) => `${folder}: ${id}`);
+			const ids = entriesOf(folder)
+				.map(({ entry }) => entry.id)
+				.filter((id) => typeof id === 'string');
+			return [...new Set(ids.filter((id, i) => ids.indexOf(id) !== i))].map(
+				(id) => `${folder}: ${id}`,
+			);
 		});
 		expect(dupes).toEqual([]);
 	});
@@ -126,14 +197,21 @@ describe('content -> art', () => {
 		(_, entry) => {
 			const sheets = new Set((entry.sheets as string[]) ?? []);
 			const materials = [
-				...((entry.ground as { material: string }[]) ?? []).map((g) => g.material),
-				...(entry.paths ? [(entry.paths as { material: string }).material] : []),
+				...((entry.ground as { material: string }[]) ?? []).map(
+					(g) => g.material,
+				),
+				...(entry.paths
+					? [(entry.paths as { material: string }).material]
+					: []),
 			];
 			const problems = materials.flatMap((m) => {
 				const sheet = groundByName.get(m);
-				if (!sheet) return [`${m}: no ground sheet named ${m} in ${GROUND_TILESETS}`];
+				if (!sheet)
+					return [`${m}: no ground sheet named ${m} in ${GROUND_TILESETS}`];
 				// Areas draw their paths on top of the biome's sheets; only a biome must list its own ground.
-				return entry.ground && !sheets.has(sheet.image) ? [`${m}: ${sheet.image} not in sheets`] : [];
+				return entry.ground && !sheets.has(sheet.image)
+					? [`${m}: ${sheet.image} not in sheets`]
+					: [];
 			});
 			expect(problems).toEqual([]);
 		},
@@ -145,7 +223,9 @@ describe('content -> art', () => {
 			const groundImages = new Set(ground.map((g) => g.image));
 			const problems = ((entry.sheets as string[]) ?? [])
 				.filter((url) => existsSync(join(REPO_ROOT, servedFile(url)))) // a missing file is the asset-path test's failure
-				.filter((url) => (url.endsWith('.png') ? !groundImages.has(url) : !sheetByUrl.has(url)));
+				.filter((url) =>
+					url.endsWith('.png') ? !groundImages.has(url) : !sheetByUrl.has(url),
+				);
 			expect(problems).toEqual([]);
 		},
 	);
@@ -153,8 +233,12 @@ describe('content -> art', () => {
 	it.each(placers.map(({ file, entry }) => [at(file, entry), entry] as const))(
 		'%s: every object it places is in exactly one of its listed sheets',
 		(_, entry) => {
-			const listed = ((entry.sheets as string[]) ?? []).filter((url) => url.endsWith('.json'));
-			const loaded = listed.flatMap((url) => (sheetByUrl.has(url) ? [sheetByUrl.get(url)!] : []));
+			const listed = ((entry.sheets as string[]) ?? []).filter((url) =>
+				url.endsWith('.json'),
+			);
+			const loaded = listed.flatMap((url) =>
+				sheetByUrl.has(url) ? [sheetByUrl.get(url)!] : [],
+			);
 			const someMissing = loaded.length < listed.length;
 			const forest = (entry.forest ?? {}) as { species?: string[] };
 			const speciesSheets = (forest.species ?? []).map((s) => `${s}-trees`);
@@ -162,14 +246,21 @@ describe('content -> art', () => {
 				...speciesSheets.flatMap((name) => {
 					const url = sheetUrlByName.get(name);
 					if (!url) return [`forest species sheet ${name} does not exist`];
-					return listed.includes(url) ? [] : [`forest species sheet ${url} not in sheets`];
+					return listed.includes(url)
+						? []
+						: [`forest species sheet ${url} not in sheets`];
 				}),
 				...objectNames(entry).flatMap((name) => {
 					const re = patternRe(name);
-					const owners = loaded.filter((s) => Object.keys(s.objects).some((o) => re.test(o)));
-					if (owners.length === 0) return someMissing ? [] : [`${name}: in none of its sheets`];
+					const owners = loaded.filter((s) =>
+						Object.keys(s.objects).some((o) => re.test(o)),
+					);
+					if (owners.length === 0)
+						return someMissing ? [] : [`${name}: in none of its sheets`];
 					return !name.includes('*') && owners.length > 1
-						? [`${name}: ambiguous, in ${owners.map((s) => s.name).join(' and ')}`]
+						? [
+								`${name}: ambiguous, in ${owners.map((s) => s.name).join(' and ')}`,
+							]
 						: [];
 				}),
 			];
@@ -190,21 +281,40 @@ describe('art -> game', () => {
 
 	it('gives every ground and object sheet its own gid range', () => {
 		const ranges = [
-			...ground.map((g) => ({ name: g.name, first: g.firstgid, count: g.columns * g.rows })),
-			...[...sheetByUrl.values()].map((s) => ({ name: s.name, first: s.firstgid, count: s.size.x * s.size.y })),
+			...ground.map((g) => ({
+				name: g.name,
+				first: g.firstgid,
+				count: g.columns * g.rows,
+			})),
+			...[...sheetByUrl.values()].map((s) => ({
+				name: s.name,
+				first: s.firstgid,
+				count: s.size.x * s.size.y,
+			})),
 		].sort((a, b) => a.first - b.first);
 		const overlaps = ranges.flatMap((r, i) =>
-			i > 0 && r.first < ranges[i - 1].first + ranges[i - 1].count ? [`${ranges[i - 1].name} / ${r.name}`] : [],
+			i > 0 && r.first < ranges[i - 1].first + ranges[i - 1].count
+				? [`${ranges[i - 1].name} / ${r.name}`]
+				: [],
 		);
 		expect(overlaps).toEqual([]);
 	});
 
 	it('draws every generated map only from sheets the game loads', () => {
 		const ranges = [
-			...ground.map((g) => ({ name: g.name, first: g.firstgid, count: g.columns * g.rows })),
-			...[...sheetByUrl.values()].map((s) => ({ name: s.name, first: s.firstgid, count: s.size.x * s.size.y })),
+			...ground.map((g) => ({
+				name: g.name,
+				first: g.firstgid,
+				count: g.columns * g.rows,
+			})),
+			...[...sheetByUrl.values()].map((s) => ({
+				name: s.name,
+				first: s.firstgid,
+				count: s.size.x * s.size.y,
+			})),
 		];
-		const owner = (gid: number) => ranges.find((r) => gid >= r.first && gid < r.first + r.count)?.name;
+		const owner = (gid: number) =>
+			ranges.find((r) => gid >= r.first && gid < r.first + r.count)?.name;
 		const mapsDir = join(REPO_ROOT, 'src', 'assets', 'maps');
 		const problems = readdirSync(mapsDir)
 			.filter((f) => f.endsWith('.json'))
@@ -212,14 +322,30 @@ describe('art -> game', () => {
 			.filter(({ map }) => Array.isArray(map.layers))
 			.flatMap(({ f, map }) => {
 				const listed = new Set(map.tilesets as string[]);
-				const unknownSheets = [...listed].filter((n) => !groundByName.has(n) && !sheetUrlByName.has(n));
-				const gids = new Set((map.layers as { data?: number[] }[]).flatMap((l) => l.data ?? []).filter((g) => g > 0));
+				const unknownSheets = [...listed].filter(
+					(n) => !groundByName.has(n) && !sheetUrlByName.has(n),
+				);
+				const gids = new Set(
+					(map.layers as { data?: number[] }[])
+						.flatMap((l) => l.data ?? [])
+						.filter((g) => g > 0),
+				);
 				const orphan = [...gids].filter((g) => !owner(g));
-				const unlisted = [...new Set([...gids].map(owner).filter((n): n is string => !!n && !listed.has(n)))];
+				const unlisted = [
+					...new Set(
+						[...gids]
+							.map(owner)
+							.filter((n): n is string => !!n && !listed.has(n)),
+					),
+				];
 				return [
 					...unknownSheets.map((n) => `${f}: lists unknown sheet ${n}`),
-					...(orphan.length ? [`${f}: ${orphan.length} gid(s) in no sheet, e.g. ${orphan[0]}`] : []),
-					...unlisted.map((n) => `${f}: draws from ${n} but does not list it in tilesets`),
+					...(orphan.length
+						? [`${f}: ${orphan.length} gid(s) in no sheet, e.g. ${orphan[0]}`]
+						: []),
+					...unlisted.map(
+						(n) => `${f}: draws from ${n} but does not list it in tilesets`,
+					),
 				];
 			});
 		expect(problems).toEqual([]);
@@ -228,30 +354,63 @@ describe('art -> game', () => {
 
 // Buildings: world/buildings/*.yaml registers each building model by id; its variants are the art's objects
 // named <id>-<facing>-h<height>-<condition>. An area's `buildings` slots pick variants by building id.
-const VARIANT = /^(?<id>.+)-(?<facing>[nesw])-h(?<height>\d+)-(?<condition>[a-z]+(?:-\d+)?)$/;
-interface Variant { id: string; facing: string; height: number; condition: string }
-const buildings = entriesOf('data/world/buildings').map(({ entry }) => entry as unknown as { id: string; sheets: string[] });
+const VARIANT =
+	/^(?<id>.+)-(?<facing>[nesw])-h(?<height>\d+)-(?<condition>[a-z]+(?:-\d+)?)$/;
+interface Variant {
+	id: string;
+	facing: string;
+	height: number;
+	condition: string;
+}
+const buildings = entriesOf('data/world/buildings').map(
+	({ entry }) => entry as unknown as { id: string; sheets: string[] },
+);
 function variantsOf(building: { id: string; sheets: string[] }): Variant[] {
-	return building.sheets.flatMap((url) => Object.keys(sheetByUrl.get(url)?.objects ?? {})).flatMap((name) => {
-		const g = VARIANT.exec(name)?.groups;
-		return g && g.id === building.id ? [{ id: g.id, facing: g.facing, height: Number(g.height), condition: g.condition }] : [];
-	});
+	return building.sheets
+		.flatMap((url) => Object.keys(sheetByUrl.get(url)?.objects ?? {}))
+		.flatMap((name) => {
+			const g = VARIANT.exec(name)?.groups;
+			return g && g.id === building.id
+				? [
+						{
+							id: g.id,
+							facing: g.facing,
+							height: Number(g.height),
+							condition: g.condition,
+						},
+					]
+				: [];
+		});
 }
 const buildingById = new Map(buildings.map((b) => [b.id, b]));
-type PickItem = { building: string | string[]; facing: string | string[]; height: number | number[]; condition: string | string[] };
-const asList = <T,>(v: T | T[]): T[] => (Array.isArray(v) ? v : [v]);
+type PickItem = {
+	building: string | string[];
+	facing: string | string[];
+	height: number | number[];
+	condition: string | string[];
+};
+const asList = <T>(v: T | T[]): T[] => (Array.isArray(v) ? v : [v]);
 
 describe('buildings', () => {
-	it.each(buildings.map((b) => [b.id, b] as const))('%s has art variants in every sheet it lists', (_, building) => {
-		const problems = building.sheets.flatMap((url) => {
-			if (!sheetByUrl.has(url)) return [`${url} is not an object sheet`];
-			const names = Object.keys(sheetByUrl.get(url)!.objects);
-			return names.some((n) => VARIANT.exec(n)?.groups?.id === building.id) ? [] : [`${url} has no ${building.id} variant`];
-		});
-		expect(problems).toEqual([]);
-	});
+	it.each(buildings.map((b) => [b.id, b] as const))(
+		'%s has art variants in every sheet it lists',
+		(_, building) => {
+			const problems = building.sheets.flatMap((url) => {
+				if (!sheetByUrl.has(url)) return [`${url} is not an object sheet`];
+				const names = Object.keys(sheetByUrl.get(url)!.objects);
+				return names.some((n) => VARIANT.exec(n)?.groups?.id === building.id)
+					? []
+					: [`${url} has no ${building.id} variant`];
+			});
+			expect(problems).toEqual([]);
+		},
+	);
 
-	it.each(entriesOf('data/world/areas').map(({ file, entry }) => [at(file, entry), entry] as const))(
+	it.each(
+		entriesOf('data/world/areas').map(
+			({ file, entry }) => [at(file, entry), entry] as const,
+		),
+	)(
 		'%s: every building slot picks registered buildings, and every pick matches a variant',
 		(_, entry) => {
 			const slots = (entry.buildings as { pick: PickItem[] }[]) ?? [];
@@ -259,14 +418,17 @@ describe('buildings', () => {
 				slot.pick.flatMap((item) =>
 					asList(item.building).flatMap((id) => {
 						const building = buildingById.get(id);
-						if (!building) return [`slot ${i}: no building ${id} in world/buildings`];
+						if (!building)
+							return [`slot ${i}: no building ${id} in world/buildings`];
 						const match = variantsOf(building).filter(
 							(v) =>
 								asList(item.facing).includes(v.facing) &&
 								asList(item.height).includes(v.height) &&
 								asList(item.condition).includes(v.condition),
 						);
-						return match.length ? [] : [`slot ${i}: ${id} has no ${JSON.stringify(item)} variant`];
+						return match.length
+							? []
+							: [`slot ${i}: ${id} has no ${JSON.stringify(item)} variant`];
 					}),
 				),
 			);
@@ -295,14 +457,22 @@ describe('placeholders (informational)', () => {
 			const data = load(file);
 			const entries = Array.isArray(data) ? (data as Json[]) : [data as Json];
 			return entries.flatMap((entry) => {
-				const hits = [...new Set(strings(entry).filter((s) => PLACEHOLDER.test(s)))];
-				return hits.length ? [`${file}[${String(entry?.id ?? '')}]: ${hits.join(', ')}`] : [];
+				const hits = [
+					...new Set(strings(entry).filter((s) => PLACEHOLDER.test(s))),
+				];
+				return hits.length
+					? [`${file}[${String(entry?.id ?? '')}]: ${hits.join(', ')}`]
+					: [];
 			});
 		});
 		const notes = yamlFiles.flatMap((file) =>
 			readFileSync(join(CONTENT_DIR, file), 'utf8')
 				.split('\n')
-				.flatMap((line, i) => (line.includes('TODO(art)') ? [`${file}:${i + 1}: ${line.trim().replace(/^#\s*/, '')}`] : [])),
+				.flatMap((line, i) =>
+					line.includes('TODO(art)')
+						? [`${file}:${i + 1}: ${line.trim().replace(/^#\s*/, '')}`]
+						: [],
+				),
 		);
 		const srcDir = join(REPO_ROOT, 'src');
 		const inCode = (readdirSync(srcDir, { recursive: true }) as string[])
@@ -310,8 +480,14 @@ describe('placeholders (informational)', () => {
 			.flatMap((f) => {
 				// A quoted path or the placeholder's frame name; `!` glob exclusions and comments are not uses.
 				const source = readFileSync(join(srcDir, f), 'utf8');
-				const hits = [...source.matchAll(/(['"`])(?!!)([^'"`\n]*(?:sprite-placeholder|PLACEHOLDER-SLUG)[^'"`\n]*)\1/g)].map((m) => m[2]);
-				return hits.length ? [`src/${f}: ${[...new Set(hits)].join(', ')}`] : [];
+				const hits = [
+					...source.matchAll(
+						/(['"`])(?!!)([^'"`\n]*(?:sprite-placeholder|PLACEHOLDER-SLUG)[^'"`\n]*)\1/g,
+					),
+				].map((m) => m[2]);
+				return hits.length
+					? [`src/${f}: ${[...new Set(hits)].join(', ')}`]
+					: [];
 			});
 		const report = [
 			`content entries drawn from placeholder art (${inContent.length}):`,
@@ -321,7 +497,8 @@ describe('placeholders (informational)', () => {
 			`game code using a sprite-placeholder (${inCode.length}):`,
 			...inCode.map((l) => `  ${l}`),
 		];
-		if (inContent.length || notes.length || inCode.length) annotate(`PLACEHOLDERS\n${report.join('\n')}`, 'warning');
+		if (inContent.length || notes.length || inCode.length)
+			annotate(`PLACEHOLDERS\n${report.join('\n')}`, 'warning');
 		expect(true).toBe(true);
 	});
 });

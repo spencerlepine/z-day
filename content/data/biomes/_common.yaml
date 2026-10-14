@@ -1,7 +1,7 @@
 # schema for every biome in this folder: one file per biome family (wetlands, mountain, dry, forest, urban), each a list of biomes
 # every biome lists every field below; the value here is the field's type ([] list, {} map, '' text, 0 number, false yes/no, null map or null when unused)
 # enforced by content/assetValidation.test.ts
-# a biome is the overworld's natural terrain: the map generator (tools/v2-map-generator) paints it from the world seed, areas are cut into it afterwards
+# a biome is the overworld's natural terrain: the map generator (.claude/tools/data/maps) paints it from the world seed, areas are cut into it afterwards
 # fields:
 #   id, nameKey -> locales (biome.<id>.name)
 #   climate: temp, moisture, mountainous (0..1 each); where the biome sits in climate space, mountainous = how much ledge/cliff height it gets

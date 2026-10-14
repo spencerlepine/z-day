@@ -1,5 +1,7 @@
 ## Launch Blockers
 
+Support "Escape" key for desktop pausing
+
 Update game tulling to show ENTIRE world now (it doesn't transition when i leave an area)
 
 N. MAP-V2-TODO.md -> finish the new map generator (just need room transitions..)
@@ -289,7 +291,7 @@ N. TODO-AREAS.md
 - **Type:** brainstorm/misc
 - **Needs design doc:** yes
 - **Open questions:** Where it sits in the world; enterable cars; loot and enemies.
-- **Art result:** Design doc `.dev/features/TRAIN-STATION-DESIGN.md`. Sheets (shipped under `content/art/world/`, not yet placed): `train-cars` gids 3000001-3001080 (block to 3003000; 15 car types/wrecks x E-W 10x4 + N-S 3x8), `train-props` 3005001-3005131 (block to 3006000; 41 props), `buildings-train-station` 3010001-3013710 (block to 3020000; 112 variants, facades, empty doors atlas). Previews: `.claude/tools/art/world/props/output/sheets/train-cars.png`, `.claude/tools/art/world/props/output/sheets/train-props.png`, `.claude/tools/art/world/props/output/<model>/preview.png`, `.claude/tools/art/world/structures/buildings/output/mockups/train-station/conditions-3x.png` + `facings-3x.png`, `.claude/tools/art/world/structures/buildings/output/sheets/buildings-train-station-maptest-3x.png`. Follow-ups: wire into `tools/v2-map-generator` (`npm test` passes as is: object sheets are auto-discovered), platform ground material, sounds (horn/rail creak ambience, crossing bell, tank drip), crossing-lamp blink animation, brick depot's boarded bay window reads close to intact.
+- **Art result:** Design doc `.dev/features/TRAIN-STATION-DESIGN.md`. Sheets (shipped under `content/art/world/`, not yet placed): `train-cars` gids 3000001-3001080 (block to 3003000; 15 car types/wrecks x E-W 10x4 + N-S 3x8), `train-props` 3005001-3005131 (block to 3006000; 41 props), `buildings-train-station` 3010001-3013710 (block to 3020000; 112 variants, facades, empty doors atlas). Previews: `.claude/tools/art/world/props/output/sheets/train-cars.png`, `.claude/tools/art/world/props/output/sheets/train-props.png`, `.claude/tools/art/world/props/output/<model>/preview.png`, `.claude/tools/art/world/structures/buildings/output/mockups/train-station/conditions-3x.png` + `facings-3x.png`, `.claude/tools/art/world/structures/buildings/output/sheets/buildings-train-station-maptest-3x.png`. Follow-ups: wire into `.claude/tools/data/maps` (`npm test` passes as is: object sheets are auto-discovered), platform ground material, sounds (horn/rail creak ambience, crossing bell, tank drip), crossing-lamp blink animation, brick depot's boarded bay window reads close to intact.
 
 ### Add tear gas grenade [STATUS: TODO]
 - **Description:** A throwable that releases a lingering gas cloud applying a poison debuff (`DebuffDef`) to everything inside it, enemies and the player alike. Builds the shared area-cloud system that the smoke grenade reuses. Needs art and sounds (Sound Design Agent), and an AI contract category for the item.
@@ -463,7 +465,7 @@ N. TODO-AREAS.md
 - **Open questions:** Contents decided in the doc.
 
 ### Flesh out the Haunted Graveyard [STATUS: TODO]
-- **Description:** The Haunted Graveyard (room 012) has its church and four-level interior, but the yard itself is bare. Build the yard's world objects and ground: graves and headstone rows, gravel paths, iron fences and gates, hedges, mausoleums, dead trees, open graves, a groundskeeper's shed, lanterns and jack-o'-lanterns, in the gothic/Halloween palette, plus graveyard ground tiles and decals (dead grass, grave dirt, fallen leaves, moss, wax and bones). Reuse existing cemetery and church art where it fits the theme. Add the yard's ambience (Sound Design Agent). No enemies or boss here: see "Add skull zombie enemy", "Add Wick acolyte enemy" and "Add the Hollow Saint boss". Lore is in `.dev/features/HAUNTED-CHURCH-DESIGN.md`; the room is the last entry in `tools/v2-map-generator/lib/config/rooms.mjs` (`AreaType.GRAVEYARD`).
+- **Description:** The Haunted Graveyard (room 012) has its church and four-level interior, but the yard itself is bare. Build the yard's world objects and ground: graves and headstone rows, gravel paths, iron fences and gates, hedges, mausoleums, dead trees, open graves, a groundskeeper's shed, lanterns and jack-o'-lanterns, in the gothic/Halloween palette, plus graveyard ground tiles and decals (dead grass, grave dirt, fallen leaves, moss, wax and bones). Reuse existing cemetery and church art where it fits the theme. Add the yard's ambience (Sound Design Agent). No enemies or boss here: see "Add skull zombie enemy", "Add Wick acolyte enemy" and "Add the Hollow Saint boss". Lore is in `.dev/features/HAUNTED-CHURCH-DESIGN.md`; the room is the last entry in `.claude/tools/data/maps/lib/config/rooms.mjs` (`AreaType.GRAVEYARD`).
 - **Effort:** L
 - **Parallelizable:** partly (props and ground tiles in parallel; map wiring can't)
 - **Model:** smart
@@ -472,7 +474,7 @@ N. TODO-AREAS.md
 - **Open questions:** Yard layout; how many mausoleums.
 
 ### Add Wick acolyte enemy [STATUS: TODO]
-- **Description:** A Wick acolyte: a zombie of the haunted church's candle cult, still carrying a lit candle, in a hooded robe dripping black wax. It roams the church levels (L0-L2 of the haunted church networks, `tools/v2-map-generator/lib/config/haunted.mjs`). 8-directional sprites via the character-sprite-generator and a data-driven enemy definition. Lore is in `.dev/features/HAUNTED-CHURCH-DESIGN.md`. Needs sounds (Sound Design Agent).
+- **Description:** A Wick acolyte: a zombie of the haunted church's candle cult, still carrying a lit candle, in a hooded robe dripping black wax. It roams the church levels (L0-L2 of the haunted church networks, `.claude/tools/data/maps/lib/config/haunted.mjs`). 8-directional sprites via the character-sprite-generator and a data-driven enemy definition. Lore is in `.dev/features/HAUNTED-CHURCH-DESIGN.md`. Needs sounds (Sound Design Agent).
 - **Effort:** L
 - **Parallelizable:** yes (sprite generator and a new enemy def)
 - **Model:** smart
@@ -635,7 +637,7 @@ N. TODO-AREAS.md
 
 ### Add layered mine area with downward depth, cliffs and maze [STATUS: TODO]
 - **Description:** Mine area needs downward depth and a lot of cliffs. Need to be like a maze too with stairs and ladders, like the pokemon mountain/mine areas. Currently, it only has UP ledges/cliffs - not good.
-  - Added (your notes): Uses the existing outdoor ledge/cliff art; the update is in the `tools/v2-map-generator` map gen tool, adding layers to the outdoor world. Lower "layers" can link straight to lower-layer indoor rooms. The outdoor world is always flat, but with illusions we can make it layered. With the cliffs, that can be an entirely new layer deeper. It's like in real life how mines have rings, and they go layers deeper as they mine, and then there are ledges, like the pyramids with steps and ledges downwards.
+  - Added (your notes): Uses the existing outdoor ledge/cliff art; the update is in the `.claude/tools/data/maps` map gen tool, adding layers to the outdoor world. Lower "layers" can link straight to lower-layer indoor rooms. The outdoor world is always flat, but with illusions we can make it layered. With the cliffs, that can be an entirely new layer deeper. It's like in real life how mines have rings, and they go layers deeper as they mine, and then there are ledges, like the pyramids with steps and ledges downwards.
 - **Effort:** L
 - **Parallelizable:** no (map generator, cliff/ledge rendering, stairs/ladders, room links)
 - **Model:** smart

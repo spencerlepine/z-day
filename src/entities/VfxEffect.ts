@@ -39,8 +39,7 @@ export const VFX_SHEET_PATHS: Record<VfxEffect, string> = {
 	[VfxEffect.FLARE_BURN]: '/art/world/shared/vfx/flare-burn.json',
 	[VfxEffect.ROCKET_SMOKE]: '/art/world/shared/vfx/rocket-smoke.json',
 	[VfxEffect.FLAME_PARTICLE]: '/art/world/shared/vfx/flame-particle.json',
-	[VfxEffect.EXTINGUISHER_PUFF]:
-		'/art/world/shared/vfx/extinguisher-puff.json',
+	[VfxEffect.EXTINGUISHER_PUFF]: '/art/world/shared/vfx/extinguisher-puff.json',
 	[VfxEffect.ROCKET_EXPLOSION]:
 		'/art/world/shared/vfx/combat/rocket-explosion.json',
 	[VfxEffect.GRENADE_EXPLOSION]:
@@ -61,10 +60,10 @@ export const VFX_SHEET_PATHS: Record<VfxEffect, string> = {
 		'/art/world/shared/vfx/combat/combat-bullet-impact.json',
 	[VfxEffect.COMBAT_MUZZLE_FLASH]:
 		'/art/world/shared/vfx/combat/combat-muzzle-flash.json',
-	[VfxEffect.POISON_BALL_DRIP]:
-		'/art/world/shared/vfx/poison-ball-drip.json',
+	[VfxEffect.POISON_BALL_DRIP]: '/art/world/shared/vfx/poison-ball-drip.json',
 	[VfxEffect.POISON_BALL_SPLASH]:
 		'/art/world/shared/vfx/combat/poison-ball-splash.json',
 	[VfxEffect.FIREBALL_TRAIL]: '/art/world/shared/vfx/fireball-trail.json',
-	[VfxEffect.FIREBALL_BURST]: '/art/world/shared/vfx/combat/fireball-burst.json',
+	[VfxEffect.FIREBALL_BURST]:
+		'/art/world/shared/vfx/combat/fireball-burst.json',
 };

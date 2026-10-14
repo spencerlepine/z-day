@@ -54,7 +54,7 @@ The world is flat: a plateau is art plus colliders, and the game knows nothing a
   key and finds the piece by it in `ledges.keys.json` (`keys` per piece, `emptyKeys` for cells that
   draw nothing). Every material has the same pieces in the same slots, so the file lists them once:
   a piece's gid is its material's `edgeGid` (edge pieces and `stairs`) or `cliffGid` (`cliffPieces`)
-  plus its `index`. The v2 map generator reads it through `v2-map-generator/lib/depth/ledges.ts`.
+  plus its `index`. The v2 map generator reads it through `.claude/tools/data/maps/lib/depth/ledges.ts`.
   `merge_strict` fails the build if one key ever draws two ways (with `--check`, see below). Geometry is snapped to 1/64 px and
   ties broken by local rules, because floating-point noise or loop order would otherwise make a cell
   depend on things outside its window.
@@ -195,8 +195,8 @@ The world is flat: a plateau is art plus colliders, and the game knows nothing a
   (55001-57048, free between `outdoor-walls-hedge` and `indoor-rooms-drywall`): bog 55001, gravel 55513, dead-grass 56025,
   rock 56537. Gids in the keys file are global; its `sheets` field says which file holds which shore. Next shores
   append to `void-ledges-2` (room for 4 more blocks to 57048). Its rules (`water_problems`) and key are mirrored in
-  `tools/v2-map-generator/lib/sunken-water.mjs`.
+  `.claude/tools/data/maps/lib/sunken-water.mjs`.
 - The shape rules (`problems`, `cliff_problems`), the keys and the families (`random_shape`,
   `random_cliff_map`) are mirrored in
-  `tools/v2-map-generator/lib/plateaus.mjs` — change both together. A key the sheet lacks drops a
+  `.claude/tools/data/maps/lib/plateaus.mjs` — change both together. A key the sheet lacks drops a
   placement there rather than shipping a hole.

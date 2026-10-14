@@ -1,0 +1,1 @@
+# id, map -> maps id, area (tile rect) or on-event (enter map, pick up item, kill mob), conditions (flags/items/quest state), once/repeat, actions: set flag, lock/unlock transition, spawn mob/boss, start dialogue, play music -> audio id, give item

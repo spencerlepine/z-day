@@ -1,0 +1,1 @@
+# health, stamina, mana: frame, fill, background, low-state flash; optional shield/armor, XP, boss-bar variants

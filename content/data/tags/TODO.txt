@@ -1,0 +1,1 @@
+# id, description; the only valid values for item tags and ammo compatible weapon tags

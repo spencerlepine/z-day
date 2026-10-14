@@ -1,0 +1,7 @@
+# design intent as bands, never exact values; raw stats stay in items/mobs, derived numbers (DPS, TTK) are never stored
+# reference: player hp, hunger minutes on a full meter
+# tiers: map difficulty tier -> expected weapon rarity
+# dps-bands: rarity -> min/max DPS; fists max sits below every weapon
+# time-to-kill: mob role -> min/max seconds vs the tier's expected weapon; boss min/max
+# hits-to-kill-player: mob role -> min hits
+# region-floors: tier -> expected food minutes, healing, bandages, ammo, currency per region

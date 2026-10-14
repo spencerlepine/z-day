@@ -1,0 +1,1 @@
+# (has hit-box), connect-to-ground, connect-to-water, connect-to-void, connect-to-floor (1/2 size) (NOTE: The connection to floor 1 is connecting a floor ground tile to its own floor ground tile. it just adds variation to the game for ~8px ledges instead of full 16px ledges.. they still have hit-boxes though, player can't jump down them - yet)

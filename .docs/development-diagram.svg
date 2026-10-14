@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="100%" viewBox="0 0 760 800" role="img" font-family="-apple-system, 'Segoe UI', system-ui, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="100%" viewBox="0 0 760 690" role="img" font-family="-apple-system, 'Segoe UI', system-ui, sans-serif">
   <title>Z-Day agent pipeline</title>
   <desc>A human prompt goes to the orchestrator, which keeps its state in .claude/memory and delegates to artist, sound and developer sub-agents. Sub-agents read and write content/ and run the tools/ generators; the developer writes src/ and is gated by play-test and CI agents. src/ is built by Vite + TypeScript into a browser game.</desc>
   <defs>
@@ -41,20 +41,13 @@
   <!-- Memory -->
   <rect class="box" x="560" y="92" width="184" height="96" rx="6"/>
   <text class="h" x="574" y="111">.claude/memory/</text>
-  <text class="m" x="574" y="133">TASK-LEDGER.md</text>
+  <text class="m" x="574" y="133">ROADMAP.md</text>
   <text class="m" x="574" y="152">AGENT-TASKS.md</text>
   <text class="m" x="574" y="171">HUMAN-TASKS.md</text>
   <line class="ln" x1="472" y1="133" x2="558" y2="133" marker-start="url(#a)" marker-end="url(#a)"/>
 
   <!-- Hand-offs back to the human -->
   <path class="dash" d="M652 92 C652 50 560 36 452 36" marker-end="url(#a)"/>
-
-  <!-- Watchdog -->
-  <rect class="box wd" x="574" y="222" width="156" height="46" rx="6"/>
-  <text class="t" x="652" y="242">Watchdog</text>
-  <text class="s" x="652" y="258">cron · every 15 min</text>
-  <line class="dash" x1="652" y1="222" x2="652" y2="190" marker-end="url(#a)"/>
-  <line class="dash" x1="574" y1="245" x2="532" y2="245" marker-end="url(#a)"/>
 
   <!-- Delegate / merge between orchestrator and sub-agents -->
   <line class="ln" x1="360" y1="160" x2="360" y2="206" marker-end="url(#a)"/>
@@ -72,17 +65,18 @@
 
   <rect class="box dev" x="250" y="324" width="260" height="110" rx="5"/>
   <text class="t" x="380" y="346">Developer Agent</text>
-  <text class="s" x="380" y="362">gameplay code · features · fixes</text>
+  <text class="s" x="380" y="362">write source code</text>
   <rect class="box ci" x="258" y="378" width="116" height="42" rx="4"/>
   <text class="t" x="316" y="397" style="font-size:12.5px">Play-Test Agent</text>
-  <text class="s" x="316" y="411">play-tests</text>
   <rect class="box ci" x="386" y="378" width="116" height="42" rx="4"/>
   <text class="t" x="444" y="397" style="font-size:12.5px">CI Agent</text>
-  <text class="s" x="444" y="411">tsc · tests · build</text>
+  <text class="s" x="444" y="411">test · lint · build</text>
 
   <!-- content/ -->
-  <rect class="box" x="24" y="134" width="160" height="56" rx="6"/>
-  <text class="t" x="104" y="167">content/</text>
+  <rect class="box" x="24" y="128" width="160" height="68" rx="6"/>
+  <text class="t" x="104" y="152">content/</text>
+  <text class="s" x="104" y="170">*.yml - *.png</text>
+  <text class="s" x="104" y="185">*.ogg</text>
   <path class="ln" d="M262 208 V162 H186" marker-end="url(#a)"/>
 
   <!-- tools/ -->
@@ -104,17 +98,12 @@
   <path class="ln" d="M104 436 V524 H203" marker-end="url(#a)"/>
 
   <rect class="box" x="205" y="496" width="150" height="56" rx="6"/>
-  <text class="t" x="280" y="529">src/</text>
+  <text class="t" x="280" y="520">src/</text>
+  <text class="s" x="280" y="538">Vite + TypeScript</text>
 
   <!-- Build -->
-  <path class="ln" d="M280 552 V578 H380 V606" marker-end="url(#a)"/>
+  <path class="ln" d="M280 552 V580 H380 V606" marker-end="url(#a)"/>
 
-  <rect class="box out" x="255" y="608" width="250" height="56" rx="6"/>
-  <text class="t" x="380" y="631">Vite + TypeScript</text>
-  <text class="s" x="380" y="649">tsc · npm test · vite build</text>
-
-  <line class="ln" x1="380" y1="664" x2="380" y2="706" marker-end="url(#a)"/>
-
-  <rect class="box out" x="280" y="708" width="200" height="56" rx="6"/>
-  <text class="t" x="380" y="741">Browser</text>
+  <rect class="box out" x="280" y="608" width="200" height="56" rx="6"/>
+  <text class="t" x="380" y="641">dist/</text>
 </svg>

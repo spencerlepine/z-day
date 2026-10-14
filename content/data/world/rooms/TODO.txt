@@ -1,0 +1,1 @@
+# id, size, door -> parent room/area it is entered from, link -> sibling room id, exits, music -> audio id, furnishing -> props/containers ids, loot-table id, spawn-table -> spawn-tables id, effects -> status-effects ids (ambient, e.g. a radiation lab)

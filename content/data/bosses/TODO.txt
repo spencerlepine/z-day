@@ -1,0 +1,1 @@
+# id, sprite, portrait, animations, phases, attack patterns (damageType, onHit, same as hostile-mobs), carried -> consumables ids, projectiles -> projectiles ids, arena -> maps id, xp, drops -> loot-tables id, defeat flag

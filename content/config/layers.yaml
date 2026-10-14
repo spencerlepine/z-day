@@ -1,0 +1,24 @@
+# render + collision contract between art, the map generator and the engine; exact zIndex numbers and per-system offsets stay in code (src/constants.ts, src/ui/Layers.ts)
+# map tile layers, in draw order; every map has all six:
+#   ground-base (grass), ground-underlay (sand/forest floor), ground-overlay (dirt/gravel/water), ground-decor (cosmetic, no colliders; stairs),
+#   objects (non-destructible colliders: ledges, cliffs, pond edges), structures (walls, fences, trees)
+#   optional, supported but unused: wall-decor, wall-spill, wall-spill-w, wall-spill-e
+# render stack, bottom to top: ground -> ground-decor -> ground fx -> objects/structures with no depth line -> entities (y-sorted) -> lighting/weather tint -> void darkness -> tooltips -> aim -> HTML UI
+# depth line: everything y-sorted sorts by the bottom edge of its collider (actors: feet, y + hitboxH). No elevation at runtime; ledge levels only exist inside the map generator
+# walk-behind has no flag: a tile/prop is walk-behind when its collider covers only its base (e.g. wall {y:10,h:6}); no collider, full-height or top-anchored (y <= 0) colliders don't sort and draw under entities
+# multi-cell sprites (trees): every cell carries the same foot collider, so the whole sprite sorts and collides at the foot
+# no fade/transparency when the player is behind something; the depth line is the whole illusion
+# player layers, bottom to top: body (base player sheet: head/torso/legs, no arms) -> wearing (equipped armor) -> arms (held item's holding sheet, else player-arms)
+#   wearing: the armor's <id>-wearing-spritesheet when armor is equipped and appearsInGame; otherwise nothing
+#   arms: the held item's <id>-holding-spritesheet (item + arms drawn together) when appearsInGame; otherwise the global player-arms sheet (empty hands, or an item not shown in game)
+#   one entity: all layers share the player's position, frame size and depth line, and are never y-sorted against each other
+#   the order never changes with facing direction; when an arm/item belongs behind the body (facing up), the artist erases the hidden pixels in that frame
+#   every layer plays the same animation state, direction and frame index; frame keys follow the player sheet: <animation>_<direction>_<frame>
+#   attack: body and wearing play attack; the arms layer plays attack-<held item attackStyle> (empty hands = attack-punch)
+#   per-layer animation lists (data/player): wearing draws only in wearingAnimations, a holding sheet only in holdingAnimations; outside them the layer is skipped and arms come from player-arms
+#   TODO_PENDING: same layer stack can apply to hostile-mobs/npcs later; player only for now
+# colliders are per tile id, not per layer: true | box | box[]; absent = walkable; boxes may extend outside their cell; min thickness 6px
+# character hitboxes are feet boxes, not the full sprite frame
+# collision grids: walk (water blocks, deck clears it), projectile (water open), bullet (also passes bulletCanPenetrate tiles e.g. trees, and bulletOutward cliffs heading away from the plateau), liquid
+# interactable doors/stairs/hatches block every actor except the player
+# TODO_PENDING: ground loot, placed buildables and rodents draw above walls but are not y-sorted; unclear if intended, so not part of the contract yet

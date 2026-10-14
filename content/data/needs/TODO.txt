@@ -1,0 +1,1 @@
+# id (hunger/thirst), max, decay per in-game minute, empty-meter effect -> status-effects id; restored by consumables restoreNeeds

@@ -1,0 +1,1 @@
+# placed-in-world sprite per item with placeable (walls, propane tanks, sleeping bags); the inventory icon stays in art/items

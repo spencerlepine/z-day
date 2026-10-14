@@ -1,0 +1,2 @@
+# game constants: tile size, player speed, camera, default difficulty, maxActiveBuffs, startMap: 001_overworld, endQuest -> quests id (completing it wins the game; its final objective is the final boss's defeat flag)
+# respawn point is always startMap's spawnX/spawnY, read from the map file (never duplicated here); what else happens on death is per difficulty preset (onDeath)

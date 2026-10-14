@@ -1,0 +1,1 @@
+# id, sprite, animations, role (fodder/tank/elite), hp, damage, speed, aggro/leash range, AI behavior, attack damageType -> damage-types id, onHit -> status-effects applications, carried -> consumables ids (self-buffs it uses), projectile -> projectiles id (ranged only), xp, drops -> loot-tables id

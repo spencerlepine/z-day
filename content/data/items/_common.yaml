@@ -1,0 +1,9 @@
+# shared fields every item inherits: id, nameKey, descKey, icon -> art/items, stackSize, value, rarity -> rarities id, tags -> tags ids, flags, sounds
+# appearsInGame (required, every item incl. armor): true = drawn on the player while held/worn, from art/items/<category>/<id>-holding-spritesheet (armor: <id>-wearing-spritesheet)
+#   sheet paths are derived from the id by convention, never listed in data; no placeholder or fallback for these sheets, flip to true only when the art is ready
+#   false = not drawn (door key, potato, night-vision goggles); held items fall back to the player-arms sheet
+#   tests: appearsInGame true -> sheet exists and has every frame key of its list (holding: holdingAnimations + attack-<attackStyle>; wearing: wearingAnimations); false never fails, a sheet may exist while WIP
+# attackStyle (default punch): shoot | throw | swipe | punch; picks the arms layer's attack animation (see config/layers.yaml player layers)
+# twoHanded (default false): drawn into the holding sheet by the artist (two-hand vs one-hand grip), no render logic
+#   TODO_PENDING: gameplay use, e.g. blocking the off-hand item while held
+# placeable (optional, any category: walls, propane tanks, sleeping bags): placed sprite, solid, hitbox, contactDamage, triggerRadius; placing removes it from inventory, picking it up in build mode returns it

@@ -1,0 +1,1 @@
+# id, nameKey; physical (default when absent, nothing resists it), poison, radiation, heat, cold, ...; add one only when something resists it

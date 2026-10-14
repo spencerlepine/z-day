@@ -1,0 +1,1 @@
+# id, tile ids using it, walkable, speed modifier, damage, footstep sfx -> audio id

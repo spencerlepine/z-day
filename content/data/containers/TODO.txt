@@ -1,0 +1,1 @@
+# id, sprite set -> world/shared containers, slots, loot-table id (rolled once on first open, never refills), locked/key itemId, durability (same rules as props)

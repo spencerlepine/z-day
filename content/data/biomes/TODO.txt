@@ -1,0 +1,1 @@
+# id, terrain tiles, decor/prop density, spawn-tables -> spawn-tables ids, ambient audio, weather -> weather ids + weight, effects -> status-effects ids (ambient: desert heat, wasteland radiation, tundra cold)

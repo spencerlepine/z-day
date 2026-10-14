@@ -1,0 +1,1 @@
+# id, size, tilemap file, biome, music, spawn points, entrances/exits, interactables (id unique per map, type -> props/containers id, x, y; placed by the generator from the seed, default state)

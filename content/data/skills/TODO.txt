@@ -1,0 +1,1 @@
+# id, icon, cost, cooldown, effect, unlock level; if you have abilities

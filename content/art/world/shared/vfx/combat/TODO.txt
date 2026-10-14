@@ -1,0 +1,1 @@
+# used by player and enemies: hit sparks, damage numbers, death puffs, projectile impacts

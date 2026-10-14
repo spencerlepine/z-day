@@ -1,0 +1,1 @@
+# id, sprite, animations, hp, wander/flee behavior, xp, drops -> loot-tables id

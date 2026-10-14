@@ -1,0 +1,1 @@
+# ordered list: id, nameKey, color, sort order; the only valid values for item rarity and balance tiers/dps-bands

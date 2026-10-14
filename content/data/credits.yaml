@@ -1,0 +1,1 @@
+  - credits.yaml  # every third-party asset: path/glob, author, source url, license, modified yes/no; tests fail on any art/audio file without an entry

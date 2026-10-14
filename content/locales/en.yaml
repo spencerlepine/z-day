@@ -1,0 +1,2 @@
+      - en.yaml  # all player-facing strings by key, e.g. item.sword.name, npc.trader.name, dialogue.trader.greeting.1
+      - README  # key naming convention: <domain>.<id>.<field>; one file per language, identical key sets

@@ -1,0 +1,1 @@
+# indoors are 1, 2, or 3 tiles tall, no fancy arches or structures

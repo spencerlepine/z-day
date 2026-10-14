@@ -1,0 +1,4 @@
+# presets: enemy hp/damage, loot, spawn multipliers, onDeath; balance floor tests run once per preset
+# onDeath: respawn | permadeath
+#   respawn (normal): teleport to startMap spawn, inventory + equipment reset to player starting inventory, keep level/xp/skills; world state (flags, quests) is kept
+#   permadeath (hard): run is over, the save slot is deleted, back to title screen

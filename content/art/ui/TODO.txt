@@ -1,0 +1,15 @@
+# TODO_PENDING: UI component boilerplate. This game's UI is HTML/CSS, so none of this is drawn yet;
+# kept as the component checklist for future games that render UI as sprites.
+# panels:  # 9-slice panel, tooltip, modal/confirm dialog, tabs, divider
+# controls:  # button: normal/hover/pressed/disabled/focused; toggle, checkbox, slider, dropdown, scrollbar, text-input, keybind-capture
+# screens:  # title, pause, settings (audio/video/controls), save-slots, loading, game-over, credits
+# inventory:  # slot: empty/filled/selected/disabled; rarity frame per rarities id, stack count, durability bar, hotbar, equipment paper-doll per equip-slots id, drag ghost
+# shop:  # buy/sell row, price tag, currency icon, can't-afford state
+# crafting:  # recipe row, input/output slots, station header
+# dialogue:  # text box, portrait frame, name plate, choice list, continue indicator
+# quest-log:  # quest row, objective checkbox, tracked-quest HUD widget
+# map:  # minimap frame, full map frame, player marker, POI/transition markers, fog of war
+# prompts:  # interact prompt ([E] Open), key/controller glyph per input action id
+# notifications:  # toast, item-pickup popup, level-up banner, boss name banner, area name banner
+# status:  # status-effect icon frame + duration ring, needs meters per needs id, time-of-day/weather indicator
+# cursor:  # default, interact, attack, disabled

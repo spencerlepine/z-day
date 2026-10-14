@@ -1,0 +1,4 @@
+# id, nameKey, empty-slot icon, accepts (item categories and/or tags ids); exactly two:
+#   armor: accepts armor; drawn on the player (wearing layer)
+#   off-hand: accepts items tagged off-hand (flashlight, radar; any category); belt-worn, passive while equipped, not drawn on the player
+# main hand is not an equip slot, it's the selected hotbar slot (accepts any item)

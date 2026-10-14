@@ -1,0 +1,7 @@
+# one subfolder per data/items category, flat files named by item id
+# <id>.{png,json}: the inventory icon AND the dropped-in-world sprite, no separate drop version
+# <id>-holding-spritesheet.{png,json} (any category, only when appearsInGame): item + player arms, all directions, holdingAnimations + attack-<attackStyle>
+# <id>-wearing-spritesheet.{png,json} (armor only, only when appearsInGame): all directions, wearingAnimations
+#   same frame size and frame keys as the base player sheet, aligned in the art so no offsets in code; see config/layers.yaml player layers
+#   drawn by a different artist than the player: the player sheet is the template, overlays never edit it
+# every category folder has sprite-placeholder.{png,json} (icon only; holding/wearing sheets have no placeholder); icon: hatchet | icon: sprite-placeholder

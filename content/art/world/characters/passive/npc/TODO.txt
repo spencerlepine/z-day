@@ -1,0 +1,1 @@
+# per npc id: sprite-sheet.png + portrait.png (dialogue portrait frame)

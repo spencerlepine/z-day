@@ -1,0 +1,1 @@
+# (has hit-box) (same exact thing as water, but it's all 1 single black tile, a big drop/void, tile-able to make larger holes or areas)

@@ -1,0 +1,1 @@
+# id, fits -> biomes id (allowed biomes; empty = any), nearWater, buildings -> buildings id + pick/weight, zones (runway/apron/taxiway), paths (material, width), effects -> status-effects ids (ambient, overrides biome)

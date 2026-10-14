@@ -1,0 +1,3 @@
+# no light-source sprites (torch/lamppost/campfire glow): lighting is a generic global tint from config/time-of-day.yaml, per-light 2D shaders are out of scope
+# tile folders (cliffs-ledges, water, voids, terrain, path-roads, walls-fence, interior-walls, interior-floors): placeholder is a full autotile set
+#   TODO_PENDING: nothing points at it until the tileset registry exists (see data TODO_PENDING); tile ids are still the generator <-> sprite contract

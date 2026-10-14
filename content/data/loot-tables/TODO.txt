@@ -1,0 +1,1 @@
+# id, weighted entries of itemId + min/max qty, roll count, guaranteed drops; used by mobs, bosses, containers

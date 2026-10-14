@@ -1,0 +1,1 @@
+# id, from map + tile, to map + tile, door/hole/stairs type, lock/key itemId, oneWay (drops/holes with no way back up)

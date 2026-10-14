@@ -1,0 +1,1 @@
+# (has hit-box) (floor tiles and borders, pond/river/lake/ocean, light and darker shader, darker shade for deep water) (needs to seamless connect to ground/cliff ledge tiles)

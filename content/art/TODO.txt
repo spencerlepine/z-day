@@ -1,0 +1,8 @@
+# placeholders: every folder a registry points into has its own sprite-placeholder.{png,json} at the top, shaped like that folder's real art
+#   (same frame size, frame keys, multi-tile layout, hitbox or none); one per folder, never one global placeholder, because sizes and shapes differ
+#   registry sprite fields are paths relative to that registry's art folder, no extension; the loader appends .png/.json, e.g. sprite: rock | sprite: sprite-placeholder
+#   a new entry points at its folder's placeholder until the art lands, then the pointer is switched; the game loads it like any sprite, no placeholder code paths
+#   frame keys are what the game asks for (states, directions, tile parts), never the content id, so a placeholder .json can stand in for any entry in its folder
+#   build-time test: fails listing every registry entry whose sprite path ends in a *-placeholder file; the runtime never checks
+#   placeholders are our own art: one credits.yaml glob entry (**/*-placeholder.*) covers them all
+#   only for registry-driven art; fixed-name files (branding, fonts, hud) and characters (multi-sheet, 8-direction) have no placeholders

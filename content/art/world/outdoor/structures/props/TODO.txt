@@ -1,0 +1,1 @@
+# (has hit-box) (signs, lampposts, campfire, trash can, tire pile, fountains, spikes, vehicles, generators, radars)

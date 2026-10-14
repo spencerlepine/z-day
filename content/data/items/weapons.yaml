@@ -1,0 +1,1 @@
+# melee/ranged/thrown; damage, damageType -> damage-types id, attackSpeed, range, durability, ammoItemId, projectile -> projectiles id, onHit -> status-effects applications (applied to the target), no equipSlot: weapons are used by holding them in the hotbar

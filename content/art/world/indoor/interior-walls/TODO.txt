@@ -1,0 +1,1 @@
+# materials like brick/stone/wood/drywall/concrete/cave-rock/dirt, actual roughness/bumpiness for cave/dirt walls + mid-section-PILLARS

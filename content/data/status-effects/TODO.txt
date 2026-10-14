@@ -1,0 +1,15 @@
+# buffs and debuffs, one registry; id, kind (buff/debuff), nameKey, icon -> art/ui/icons/status-effects/<kind>/<id> (1:1, unique per effect), theme (cell fill; buffs also border, debuffs share one red border), duration (default seconds), damageType -> damage-types id, effects
+# effects (a list, an effect can have several; the game implements each type, data only picks and tunes):
+#   stat: stat id (speed, attack, maxHealth, staminaMax, staminaDrain, hungerDrain) + multiplier; passive, read when the stat is read
+#   tick: amount every interval seconds; negative = damage dealt as damageType (poison, bleed, cold), positive = heal (regeneration)
+#   resist: damageType -> damage-types id + fraction; 1 = immune
+#   ability: abilityId (e.g. double-shot); the behavior is code, data only turns it on while the effect is active
+#   TODO_PENDING: more effect types as needed (e.g. stun/root, vision)
+# application (used by consumables applies, weapons/projectiles/mobs onHit): effect -> status-effects id, duration (overrides default), chance (0-1, default 1)
+# sources: item use (self), hit by a weapon/projectile/mob attack (target), ambient from biome/area/room effects (re-applied while inside; stepping out lets the duration run out), empty needs meter (starving)
+# who: player, hostile-mobs, bosses only; npcs and passive-mobs never carry effects
+# gating: a debuff never takes hold on a target that resists its damageType (armor resistances or a resist buff); physical = nothing can block it.
+#   this is how gear protects you, e.g. radiation (damageType radiation) only lands without a chem suit, heat (hungerDrain) only without desert gear
+# stacking: one per id per entity; re-applying refreshes the duration. buffs have a slot cap (config/game.yaml maxActiveBuffs), new buffs replace the one with least time left; debuffs have no cap
+# cures: debuffs run out on their own; only a consumable listing the id in cures (bandage -> bleed) or refilling the linked need (food -> starving) ends one early
+# death clears every effect

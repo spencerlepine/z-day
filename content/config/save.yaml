@@ -1,0 +1,15 @@
+# save-file schema + version, migration notes; old-version fixtures live in tests/fixtures/saves/
+# idAliases: renamed/removed content ids, oldId -> newId | removed (removed items are dropped from inventory on load); never reuse a removed id
+#   applies to content ids anywhere in the save, including itemIds inside chest contents, ground items and placed objects
+# two halves of one save slot: player (private: inventory, equipment, position, progression, active effects) and world (shared: everything below)
+#   equipment: armorItemId, offHandItemId (null = empty slot); hotbar: slot itemIds + selectedHotbarIndex (always set, the selected slot may be empty)
+#   held item is never stored: heldItemId = hotbar[selectedHotbarIndex] (null = empty hands), isHolding = heldItemId != null, twoHanded = that item's twoHanded flag
+# world state is sparse: it starts empty and an object gets an entry only the first time it changes; no entry = its map-file default (intact, closed, loot not rolled)
+#   keyed by map id -> object id, the map-unique interactable id from the map file (deterministic per seed), so every lookup is O(1) and nothing is pre-allocated
+#   objectStates: durability per object, intact -> damaged -> destroyed; an opened door is a damaged door whose collider is removed; kept forever, a destroyed object never spawns again
+#   chestContents: rolled from the container's loot-table on first open, then never rolled again; whatever is left (or deposited) stays, an emptied chest stays empty
+#   placedObjects: per map, keyed by tile x/y; the only world state that can be deleted (picked up in build mode)
+#     TODO_PENDING: placed-object durability (damaged/destroyed by blasts) is not tracked yet; destroyed would remove the entry like a pickup
+#   bosses: defeated (never respawns) + current health (walking out mid-fight can't reset the bar)
+#   temporary, pruned on write: groundItems (dropped loot, expire after their lifetime), roomMobs (mob snapshot per room, expires after a TTL, then the room re-rolls)
+# world state is NOT versioned or migrated: its keys belong to the map files, and maps version themselves; a regenerated map may orphan old entries, which is accepted

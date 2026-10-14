@@ -1,0 +1,1 @@
+# id, sprite -> art/world/shared/projectiles, speed, hitbox, pierce (how many targets it passes through), lifetime, onHit -> status-effects applications (absent = the firing weapon/attack's onHit), impact vfx -> art/world/shared/vfx/combat, impact sfx -> audio id; used by weapons, hostile-mobs, bosses

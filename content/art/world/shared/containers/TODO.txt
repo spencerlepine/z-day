@@ -1,0 +1,1 @@
+# (chest, barrels, boxes, shelves, tuff-box, medical boxes) (interactable, has opened/closed/smashed variation) (small and medium sizes)

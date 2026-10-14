@@ -1,0 +1,1 @@
+# bullets, arrows, thrown items, enemy spit; one sprite per projectiles id

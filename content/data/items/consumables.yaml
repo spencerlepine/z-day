@@ -1,0 +1,1 @@
+# food/medicine/drinks; useEffect, applies -> status-effects applications (applied to self, optional chance for spoiled food), cures -> status-effects ids (removes those debuffs), restoreHp/stamina/mana, restoreNeeds -> needs id + amount, useTime, cooldown, consumedOnUse

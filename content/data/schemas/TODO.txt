@@ -1,0 +1,1 @@
+# JSON Schema for each folder above and each config/ file, so the unit tests validate shape too

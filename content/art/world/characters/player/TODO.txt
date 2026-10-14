@@ -1,0 +1,3 @@
+- sprite-sheet.png  # base body: head/torso/legs, no arms (arms come from the arms layer, see config/layers.yaml player layers)
+- player-arms-spritesheet.{png,json}  # global arms: every player animation + attack-<attackStyle> for all styles; drawn whenever no holding sheet is
+- portrait.png

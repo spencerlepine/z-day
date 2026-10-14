@@ -1,0 +1,1 @@
+# (doors, cave-entrance, hallways, N/E/S/W facing) (these link up w/ outdoor doors)

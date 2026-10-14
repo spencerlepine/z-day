@@ -6,7 +6,9 @@
   nearWater: false
   zones: []
   paths: { material: paved-road, width: 2 }
-  buildings: []
+  buildings:
+    - pick: [{ building: [gas-canopy-blue, gas-canopy-red], facing: s, height: 2, condition: intact }]
+    - pick: [{ building: [gas-kiosk-block, gas-kiosk-stucco, gas-kiosk-tan], facing: s, height: 1, condition: intact }]
   sheets: []
   props: []
   decals: []
@@ -30,7 +32,22 @@
   nearWater: false
   zones: []
   paths: { material: sidewalk, width: 2 }
-  buildings: []
+  buildings:
+    - pick: [{ building: [homes-box-cream, homes-box-green, homes-box-grey], facing: s, height: 1, condition: intact }]
+    - pick: [{ building: [homes-box-cream, homes-box-green, homes-box-grey], facing: s, height: 1, condition: intact }]
+    - pick: [{ building: [homes-l-cream, homes-l-green, homes-l-grey], facing: s, height: 1, condition: intact }]
+    - pick: [{ building: [homes-l-cream, homes-l-green, homes-l-grey], facing: s, height: 1, condition: intact }]
+    - pick: [{ building: [homes-t-cream, homes-t-green, homes-t-grey], facing: s, height: 1, condition: intact }]
+    - pick: [{ building: [homes-t-cream, homes-t-green, homes-t-grey], facing: s, height: 1, condition: intact }]
+    - pick: [{ building: [homes-garage-cream, homes-garage-green, homes-garage-grey], facing: s, height: 1, condition: intact }]
+    - pick: [{ building: [homes-garage-cream, homes-garage-green, homes-garage-grey], facing: s, height: 1, condition: intact }]
+    - pick: [{ building: [homes-box-cream, homes-box-green, homes-box-grey, homes-l-cream, homes-l-green, homes-l-grey], facing: s, height: 1, condition: fortified-1 }]
+    - pick: [{ building: [homes-garage-cream, homes-garage-green, homes-garage-grey, homes-t-cream, homes-t-green, homes-t-grey], facing: s, height: 1, condition: fortified-2 }]
+    - pick: [{ building: [garages-1car-cream, garages-1car-green, garages-1car-grey], facing: s, height: 1, condition: intact }]
+    - pick: [{ building: [garages-2car-cream, garages-2car-green, garages-2car-grey], facing: s, height: 1, condition: intact }]
+    - pick: [{ building: [sheds-wood-cream, sheds-wood-green, sheds-wood-grey, sheds-wood-plank], facing: s, height: 1, condition: intact }]
+    - pick: [{ building: [sheds-wood-cream, sheds-wood-green, sheds-wood-grey, sheds-wood-plank], facing: s, height: 1, condition: intact }]
+    - pick: [{ building: [sheds-urban-cinder, sheds-urban-metal], facing: s, height: 1, condition: intact }]
   sheets: []
   props: []
   decals: []
@@ -42,7 +59,51 @@
   nearWater: false
   zones: []
   paths: { material: sidewalk, width: 2 }
-  buildings: []
+  buildings:
+    - pick: [{ building: city-supermarket, facing: s, height: 2, condition: intact }]
+    - pick: [{ building: city-bank, facing: s, height: 2, condition: intact }]
+    - pick: [{ building: city-corner-shop, facing: s, height: 2, condition: intact }]
+    - pick: [{ building: [police-block, police-brick, police-mansard], facing: s, height: 2, condition: intact }]
+    - pick: [{ building: [firestations-brick, firestations-brown, firestations-gable], facing: s, height: 2, condition: intact }]
+    - pick:
+        - { building: shops-arcade-1, facing: s, height: 1, condition: intact }
+        - { building: shops-arcade-2, facing: s, height: 2, condition: intact }
+    - pick:
+        - { building: shops-laundromat-1, facing: s, height: 1, condition: intact }
+        - { building: shops-laundromat-2, facing: s, height: 2, condition: intact }
+    - pick:
+        - { building: shops-liquor-1, facing: s, height: 1, condition: intact }
+        - { building: shops-liquor-2, facing: s, height: 2, condition: intact }
+    - pick:
+        - { building: shops-office-1, facing: s, height: 1, condition: intact }
+        - { building: shops-office-2, facing: s, height: 2, condition: intact }
+    - pick:
+        - { building: shops-pawn-1, facing: s, height: 1, condition: intact }
+        - { building: shops-pawn-2, facing: s, height: 2, condition: intact }
+    - pick:
+        - { building: shops-pharmacy-1, facing: s, height: 1, condition: intact }
+        - { building: shops-pharmacy-2, facing: s, height: 2, condition: intact }
+    - pick:
+        - { building: shops-restaurant-1, facing: s, height: 1, condition: intact }
+        - { building: shops-restaurant-2, facing: s, height: 2, condition: intact }
+    - pick:
+        - { building: shops-video-1, facing: s, height: 1, condition: intact }
+        - { building: shops-video-2, facing: s, height: 2, condition: intact }
+    - pick: [{ building: gunshops-brick, facing: s, height: 1, condition: intact }]
+    - pick: [{ building: gunshops-sporting, facing: s, height: 1, condition: intact }]
+    - pick:
+        - { building: gunshops-brick, facing: s, height: 1, condition: fortified-1 }
+        - { building: gunshops-fortified, facing: s, height: 1, condition: intact }
+    - pick: [{ building: kiosks-hotdog-white, facing: s, height: 1, condition: intact }]
+    - pick: [{ building: kiosks-newsstand-green, facing: s, height: 1, condition: intact }]
+    - pick: [{ building: kiosks-ticket-red, facing: s, height: 1, condition: intact }]
+    - pick: [{ building: kiosks-keys-yellow, facing: s, height: 1, condition: intact }]
+    - pick: [{ building: [diners-diner-flat, diners-diner-vestibule], facing: s, height: 1, condition: intact }]
+    - pick: [{ building: diners-diner-railcar, facing: s, height: 1, condition: intact }]
+    - pick: [{ building: [gas-kiosk-block, gas-kiosk-stucco, gas-kiosk-tan], facing: s, height: 1, condition: intact }]
+    - pick: [{ building: [gas-canopy-blue, gas-canopy-red], facing: s, height: 2, condition: intact }]
+    - pick: [{ building: [motels-motel-block, motels-motel-mint, motels-motel-stucco], facing: s, height: 1, condition: intact }]
+    - pick: [{ building: [motels-office-flat, motels-office-mansard], facing: s, height: 1, condition: intact }]
   sheets: []
   props: []
   decals: []
@@ -54,7 +115,13 @@
   nearWater: false
   zones: []
   paths: { material: sidewalk, width: 2 }
-  buildings: []
+  buildings:
+    - pick: [{ building: [clinics-brick-2, clinics-panel-2], facing: s, height: 2, condition: intact }]
+    - pick: [{ building: [clinics-brick-1, clinics-panel-1], facing: s, height: 1, condition: intact }]
+    - pick: [{ building: [clinics-brick-2, clinics-panel-2], facing: s, height: 2, condition: intact }]
+    - pick: [{ building: [clinics-brick-1, clinics-panel-1], facing: s, height: 1, condition: intact }]
+    - pick: [{ building: [clinics-brick-2, clinics-panel-2], facing: s, height: 2, condition: intact }]
+    - pick: [{ building: [clinics-brick-1, clinics-panel-1], facing: s, height: 1, condition: intact }]
   sheets: []
   props: []
   decals: []
@@ -66,7 +133,25 @@
   nearWater: false
   zones: []
   paths: { material: paved-road, width: 2 }
-  buildings: []
+  buildings:
+    - pick: [{ building: city-office-stub, facing: s, height: 5, condition: [burnt, collapsed, damaged] }]
+    - pick: [{ building: city-apartments-shelled, facing: s, height: 4, condition: [burnt, collapsed, damaged] }]
+    - pick: [{ building: city-apartments-shelled, facing: s, height: 4, condition: [burnt, collapsed, damaged] }]
+    - pick:
+        - { building: concrete-medium-blown, facing: s, height: 2, condition: burnt }
+        - { building: concrete-medium-blown, facing: s, height: 3, condition: burnt }
+        - { building: concrete-medium-blown, facing: s, height: 3, condition: intact }
+    - pick: [{ building: [concrete-medium-shelled, concrete-medium-stub], facing: s, height: [2, 3], condition: burnt }]
+    - pick: [{ building: city-bank, facing: s, height: 2, condition: [burnt, collapsed, damaged] }]
+    - pick:
+        - { building: concrete-small-gutted, facing: s, height: [2, 3], condition: burnt }
+        - { building: concrete-small-shelled, facing: s, height: 3, condition: burnt }
+    - pick:
+        - { building: concrete-small-block, facing: s, height: 2, condition: collapsed }
+        - { building: concrete-small-block, facing: s, height: 3, condition: burnt }
+        - { building: concrete-small-block, facing: s, height: 3, condition: collapsed }
+    - pick: [{ building: city-corner-shop, facing: s, height: 2, condition: [burnt, collapsed, damaged] }]
+    - pick: [{ building: concrete-foundation, facing: s, height: 1, condition: [abandoned-1, abandoned-2] }]
   sheets: []
   props: []
   decals: []
@@ -78,7 +163,18 @@
   nearWater: false
   zones: []
   paths: { material: sidewalk, width: 2 }
-  buildings: []
+  buildings:
+    - pick: [{ building: city-office-stub, facing: s, height: 5, condition: intact }]
+    - pick: [{ building: city-supermarket, facing: s, height: 2, condition: intact }]
+    - pick: [{ building: city-bank, facing: s, height: 2, condition: intact }]
+    - pick: [{ building: city-bank, facing: s, height: 2, condition: intact }]
+    - pick: [{ building: city-apartments, facing: s, height: 4, condition: intact }]
+    - pick: [{ building: city-apartments, facing: s, height: 4, condition: intact }]
+    - pick: [{ building: city-apartments, facing: s, height: 4, condition: intact }]
+    - pick: [{ building: city-apartments-shelled, facing: s, height: 4, condition: intact }]
+    - pick: [{ building: city-corner-shop, facing: s, height: 2, condition: intact }]
+    - pick: [{ building: city-corner-shop, facing: s, height: 2, condition: intact }]
+    - pick: [{ building: city-corner-shop, facing: s, height: 2, condition: intact }]
   sheets: []
   props: []
   decals: []
@@ -90,7 +186,17 @@
   nearWater: false
   zones: []
   paths: { material: dirt-road, width: 2 }
-  buildings: []
+  buildings:
+    - pick: [{ building: [trailers-trailer-cream, trailers-trailer-rusted, trailers-trailer-white], facing: s, height: 1, condition: intact }]
+    - pick: [{ building: [trailers-trailer-cream, trailers-trailer-rusted, trailers-trailer-white], facing: s, height: 1, condition: intact }]
+    - pick: [{ building: [trailers-trailer-cream, trailers-trailer-rusted, trailers-trailer-white], facing: s, height: 1, condition: intact }]
+    - pick: [{ building: [trailers-trailer-rusted, trailers-trailer-white], facing: s, height: 1, condition: intact }]
+    - pick: [{ building: [trailers-trailer-cream, trailers-trailer-white], facing: s, height: 1, condition: intact }]
+    - pick: [{ building: [trailers-trailer-cream, trailers-trailer-rusted], facing: s, height: 1, condition: intact }]
+    - pick: [{ building: [shanties-shanty-ply, shanties-shanty-tarp], facing: s, height: 1, condition: intact }]
+    - pick: [{ building: [shanties-shanty-ply, shanties-shanty-tarp], facing: s, height: 1, condition: intact }]
+    - pick: [{ building: [shanties-shanty-ply, shanties-shanty-tarp], facing: s, height: 1, condition: intact }]
+    - pick: [{ building: [shanties-shanty-ply, shanties-shanty-tarp], facing: s, height: 1, condition: intact }]
   sheets: []
   props: []
   decals: []
@@ -102,7 +208,13 @@
   nearWater: false
   zones: []
   paths: { material: gravel-path, width: 2 }
-  buildings: []
+  buildings:
+    - pick: [{ building: motels-motel-block, facing: s, height: 1, condition: intact }]
+    - pick: [{ building: motels-motel-mint, facing: s, height: 1, condition: intact }]
+    - pick: [{ building: motels-motel-stucco, facing: s, height: 1, condition: intact }]
+    - pick: [{ building: [motels-office-flat, motels-office-mansard], facing: s, height: 1, condition: intact }]
+    - pick: [{ building: [diners-diner-flat, diners-diner-railcar, diners-diner-vestibule], facing: s, height: 1, condition: intact }]
+    - pick: [{ building: [gas-kiosk-block, gas-kiosk-stucco, gas-kiosk-tan], facing: s, height: 1, condition: intact }]
   sheets: []
   props: []
   decals: []
@@ -117,7 +229,12 @@
     - { id: apron, kind: apron, foundation: 1 }
     - { id: taxiway, kind: taxiway, joins: [apron, runway] }
   paths: { material: paved-road, width: 2 }
-  buildings: []
+  buildings:
+    - pick: [{ building: airport-terminal, facing: s, height: 2, condition: intact }]
+    - pick: [{ building: airport-control-tower, facing: s, height: 1, condition: intact }]
+    - pick: [{ building: airport-hangar-barrel, facing: s, height: 2, condition: intact }]
+    - pick: [{ building: airport-hangar-arch, facing: s, height: 3, condition: intact }]
+    - pick: [{ building: airport-gatehouse, facing: s, height: 1, condition: intact }]
   sheets: []
   props: []
   decals: []

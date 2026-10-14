@@ -3,6 +3,7 @@ import { AREAS, LAYOUT, PADDING } from './config/areas.ts';
 import { CONTENT, FILL } from './config/area-content.ts';
 import { seeded } from './random.ts';
 import { ROOMS } from './config/indoors.ts';
+import { BIOMES } from './config/biomes/index.ts';
 import { assertNoOverlap, createGrid, getLayer, sliceLayers } from './world.ts';
 import { layoutIndoor } from './layout.ts';
 import { placeAreas } from './areas/place.ts';
@@ -55,7 +56,8 @@ function buildWorld(cache: Cache) {
   const side = Math.ceil(Math.sqrt(AREAS.reduce((sum, a) => sum + a.width * a.height, 0) / FILL));
   const bounds = { x: -(side >> 1) - w, y: -(side >> 1) - n, width: side + w + e, height: side + n + s };
   ensureBiomeCoverage(bounds, []); // every biome at least once, before any step samples
-  const gridKey = hash(codeHash(import.meta.resolve('./terrain.ts')), codeHash(import.meta.resolve('./biome/index.ts')), bounds);
+  // BIOMES is content (content/data/biomes/*.yaml), not code: hashed by value so a YAML edit rebuilds.
+  const gridKey = hash(codeHash(import.meta.resolve('./terrain.ts')), codeHash(import.meta.resolve('./biome/index.ts')), bounds, BIOMES);
   stage('terrain + biome');
   const grid = cache.step('grid', gridKey, () => {
     const g = createGrid(bounds);
@@ -111,7 +113,8 @@ function buildWorld(cache: Cache) {
     // Ledge levels and stairs (the stairs are the ground-decor before props added walk-through ones), for the area's own paths.
     const terrain = { level: sliceMask(depth, depth.level, area), floor: sliceMask(depth, depth.floor, area), stair: sliceMask(painted, getLayer(painted, 'ground-decor')!.data, area) };
     const sheets = contentHash(sheetFiles((CONTENT[area.id]?.buildings ?? []).map((b) => b.sheet)));
-    const key = hash(codeHash(import.meta.resolve('./area.ts')), area, planted.tilesets, layers, flat, keep, terrain, transitions, sheets);
+    // CONTENT is content (content/data/world/areas/*.yaml), not code: hashed by value so a YAML edit rebuilds.
+    const key = hash(codeHash(import.meta.resolve('./area.ts')), area, CONTENT[area.id], planted.tilesets, layers, flat, keep, terrain, transitions, sheets);
     return cache.step('area', key, () => buildArea(area, layers, planted.tilesets, flat, keep, terrain, transitions)); // 7. areas
   });
   // Rooms entered through a stamped building door get the door back out, onto that door's map.

@@ -1,0 +1,9 @@
+# greenhouses: the buildings drawn in buildings-greenhouses
+
+- id: greenhouses-greenhouse-glass
+  sheets: [/art/world/outdoor/structures/buildings/buildings-greenhouses.json]
+  enters: null
+
+- id: greenhouses-greenhouse-poly
+  sheets: [/art/world/outdoor/structures/buildings/buildings-greenhouses.json]
+  enters: null

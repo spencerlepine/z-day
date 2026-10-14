@@ -7,8 +7,13 @@ import { MILITARY } from './area-content/military.ts';
 import { TOWN } from './area-content/town.ts';
 import { TOWN2 } from './area-content/town-2.ts';
 import { WATER } from './area-content/water.ts';
+import { type BuildingSlot, type PickItem, resolveSlots } from './buildings.ts';
+import { readContent, readEntries } from './content.ts';
 
-// What each area needs from the terrain (MAP-V2-AREAS-DESIGN.md). An area claims `chunks` clear
+// What each area needs from the terrain (MAP-V2-AREAS-DESIGN.md), per overworld map. `fits`, `nearWater`,
+// `zones` and `paths` are the area's entry in content/data/world/areas/*.yaml; `chunks` are not in that
+// YAML yet and live in area-content/<group>.ts by map id. `buildings` is empty: no building is placed until
+// the placement / clustering algorithm reads BUILDING_SLOTS (below). An area claims `chunks` clear
 // markers — same-level open squares (lib/areas/openings.ts) — as its building foundations.
 //   chunks     squares it needs, biggest first: { size, count } (tiles per side)
 //   fits       biomes whose terrain matches its buildings (MAP-V2-MISSING-AREAS.md "Fits" column);
@@ -61,8 +66,10 @@ export interface AreaContent {
 // How much of the world square the areas should fill — lower = roomier world, more biome between areas.
 const FILL = 0.28;
 
-// Per-area content lives in area-content/<group>.ts, merged here.
-const CONTENT: Record<string, AreaContent> = {
+// The part of an area the YAML does not hold yet: the foundations it claims, from area-content/<group>.ts by
+// map id.
+export type AreaBuild = Pick<AreaContent, 'chunks'>;
+const BUILD: Record<string, AreaBuild> = {
   ...WILDERNESS,
   ...FARM,
   ...INDUSTRIAL,
@@ -74,4 +81,48 @@ const CONTENT: Record<string, AreaContent> = {
   ...WATER,
 };
 
-export { CONTENT, FILL };
+// One area as content/data/world/areas/*.yaml writes it: the fields the generator builds from (the rest,
+// like sheets, props, decals and effects, are not placed by the generator yet).
+export interface AreaEntry {
+  id: string;
+  nameKey: string;
+  fits: string[];
+  nearWater: boolean;
+  zones: (Omit<ZoneSpec, 'foundation'> & { foundation?: number })[];
+  paths: PathSpec | null;
+  buildings: { pick: PickItem[] }[];
+}
+export const AREA_ENTRIES = new Map(readEntries<AreaEntry>('world/areas').map((a) => [a.id, a]));
+
+const OVERWORLD_MAPS = readContent<{ maps: { id: string; area: string }[] }>('maps/overworld.yaml').maps;
+
+// Per overworld map (content/data/maps/overworld.yaml): its area's entry plus its build part.
+const CONTENT: Record<string, AreaContent> = Object.fromEntries(
+  OVERWORLD_MAPS.map((map) => {
+    const area = AREA_ENTRIES.get(map.area);
+    if (!area) throw new Error(`maps/overworld.yaml: ${map.id} has unknown area ${map.area}`);
+    const build = BUILD[map.id];
+    if (!build) throw new Error(`lib/config/area-content: no chunks for ${map.id}`);
+    const content: AreaContent = {
+      ...build,
+      // TODO_PENDING: the building placement / clustering algorithm places BUILDING_SLOTS[map.id]; until
+      // then no building is stamped (lib/areas/stamp.ts gets none).
+      buildings: [],
+      ...(area.fits.length ? { fits: area.fits } : {}),
+      ...(area.nearWater ? { nearWater: true } : {}),
+      // A taxiway joins two zones and has no foundation of its own; the engine type still wants one.
+      ...(area.zones.length ? { zones: area.zones.map((z) => ({ foundation: 0, ...z })) } : {}),
+      ...(area.paths ? { paths: area.paths } : {}),
+    };
+    return [map.id, content];
+  }),
+);
+
+// Per overworld map, its area's building slots (content/data/world/areas `buildings`) resolved to the art
+// variants each may roll. Resolving them here checks every slot against the registry whenever the
+// generator runs. TODO_PENDING: not placed yet (CONTENT's `buildings` is empty), see lib/config/buildings.ts.
+const BUILDING_SLOTS: Record<string, BuildingSlot[]> = Object.fromEntries(
+  OVERWORLD_MAPS.map((map) => [map.id, resolveSlots(map.area, AREA_ENTRIES.get(map.area)?.buildings ?? [])]),
+);
+
+export { BUILDING_SLOTS, CONTENT, FILL };

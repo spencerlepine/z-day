@@ -1,0 +1,17 @@
+# port-garages: the buildings drawn in buildings-port-garages
+
+- id: port-truck-shed
+  sheets: [/art/world/outdoor/structures/buildings/buildings-port-garages.json]
+  enters: null
+
+- id: port-straddle-shed
+  sheets: [/art/world/outdoor/structures/buildings/buildings-port-garages.json]
+  enters: null
+
+- id: port-harbor-master
+  sheets: [/art/world/outdoor/structures/buildings/buildings-port-garages.json]
+  enters: null
+
+- id: port-customs-shed
+  sheets: [/art/world/outdoor/structures/buildings/buildings-port-garages.json]
+  enters: null

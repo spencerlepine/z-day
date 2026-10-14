@@ -1,0 +1,17 @@
+# churches: the buildings drawn in buildings-churches
+
+- id: churches-chapel-white
+  sheets: [/art/world/outdoor/structures/buildings/buildings-churches.json]
+  enters: null
+
+- id: churches-chapel-stone
+  sheets: [/art/world/outdoor/structures/buildings/buildings-churches.json]
+  enters: null
+
+- id: churches-chapel-brick
+  sheets: [/art/world/outdoor/structures/buildings/buildings-churches.json]
+  enters: null
+
+- id: churches-chapel-ruined
+  sheets: [/art/world/outdoor/structures/buildings/buildings-churches.json]
+  enters: null

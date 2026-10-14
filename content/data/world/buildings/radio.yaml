@@ -1,0 +1,13 @@
+# radio: the buildings drawn in buildings-radio
+
+- id: radio-radio-block
+  sheets: [/art/world/outdoor/structures/buildings/buildings-radio.json]
+  enters: null
+
+- id: radio-radio-steel
+  sheets: [/art/world/outdoor/structures/buildings/buildings-radio.json]
+  enters: null
+
+- id: radio-radio-grey
+  sheets: [/art/world/outdoor/structures/buildings/buildings-radio.json]
+  enters: null

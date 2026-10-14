@@ -1,0 +1,21 @@
+# warehouses: the buildings drawn in buildings-warehouses
+
+- id: warehouses-galv
+  sheets: [/art/world/outdoor/structures/buildings/buildings-warehouses.json]
+  enters: null
+
+- id: warehouses-blue
+  sheets: [/art/world/outdoor/structures/buildings/buildings-warehouses.json]
+  enters: null
+
+- id: warehouses-barrel-tan
+  sheets: [/art/world/outdoor/structures/buildings/buildings-warehouses.json]
+  enters: null
+
+- id: warehouses-green-office
+  sheets: [/art/world/outdoor/structures/buildings/buildings-warehouses.json]
+  enters: null
+
+- id: warehouses-garage-rust
+  sheets: [/art/world/outdoor/structures/buildings/buildings-warehouses.json]
+  enters: null

@@ -1,0 +1,13 @@
+# airport: the buildings drawn in buildings-airport
+
+- id: airport-terminal
+  sheets: [/art/world/outdoor/structures/buildings/buildings-airport.json]
+  enters: null
+
+- id: airport-control-tower
+  sheets: [/art/world/outdoor/structures/buildings/buildings-airport.json]
+  enters: null
+
+- id: airport-curb-canopy
+  sheets: [/art/world/outdoor/structures/buildings/buildings-airport.json]
+  enters: null

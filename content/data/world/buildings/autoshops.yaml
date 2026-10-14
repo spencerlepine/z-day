@@ -1,0 +1,13 @@
+# autoshops: the buildings drawn in buildings-autoshops
+
+- id: autoshops-block-white
+  sheets: [/art/world/outdoor/structures/buildings/buildings-autoshops.json]
+  enters: null
+
+- id: autoshops-brick-shed
+  sheets: [/art/world/outdoor/structures/buildings/buildings-autoshops.json]
+  enters: null
+
+- id: autoshops-block-blue
+  sheets: [/art/world/outdoor/structures/buildings/buildings-autoshops.json]
+  enters: null

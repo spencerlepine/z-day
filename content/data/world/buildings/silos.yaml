@@ -1,0 +1,13 @@
+# silos: the buildings drawn in buildings-silos
+
+- id: silos-silo-bin
+  sheets: [/art/world/outdoor/structures/buildings/buildings-silos.json]
+  enters: null
+
+- id: silos-silo-stave
+  sheets: [/art/world/outdoor/structures/buildings/buildings-silos.json]
+  enters: null
+
+- id: silos-water-tank
+  sheets: [/art/world/outdoor/structures/buildings/buildings-silos.json]
+  enters: null

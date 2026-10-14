@@ -1,0 +1,13 @@
+# police: the buildings drawn in buildings-police
+
+- id: police-brick
+  sheets: [/art/world/outdoor/structures/buildings/buildings-police.json]
+  enters: null
+
+- id: police-block
+  sheets: [/art/world/outdoor/structures/buildings/buildings-police.json]
+  enters: null
+
+- id: police-mansard
+  sheets: [/art/world/outdoor/structures/buildings/buildings-police.json]
+  enters: null

@@ -23,7 +23,7 @@ npm run build        # Production build → dist/
 npm run preview      # Preview production build locally
 ```
 
-## Deploy Build to CloudFront
+## Deploy to CloudFront
 
 See `./packaging/web/README.md`
 

@@ -1,5 +1,5 @@
 // Step 5 — biome props: trees, bushes, rocks, logs and ground cover scattered over each biome's land,
-// blending across biome borders (place.ts), tables in lib/config/biomes/<id>.ts. Stamped into `objects`
+// blending across biome borders (place.ts), tables in content/data/biomes/*.yaml. Stamped into `objects`
 // (blocking) and `ground-decor` (walk-through); keeps off roads, ledges, stairs and water.
 import { materialsOf, buildWalk } from '../roads/walk.ts';
 import { getLayer, addTileset } from '../world.ts';

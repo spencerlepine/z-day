@@ -1,0 +1,13 @@
+# pumphouses: the buildings drawn in buildings-pumphouses
+
+- id: pumphouses-pumphouse-brick
+  sheets: [/art/world/outdoor/structures/buildings/buildings-pumphouses.json]
+  enters: null
+
+- id: pumphouses-pumphouse-block
+  sheets: [/art/world/outdoor/structures/buildings/buildings-pumphouses.json]
+  enters: null
+
+- id: pumphouses-substation-concrete
+  sheets: [/art/world/outdoor/structures/buildings/buildings-pumphouses.json]
+  enters: null

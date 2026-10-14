@@ -4,6 +4,10 @@ import { ART_DIR, GROUND_TILESETS as GROUND_TILESETS_FILE, OBJECT_SHEET_DIRS, se
 
 const GAME_ROOT = path.resolve(import.meta.dirname, '../../..');
 export const ASSETS_DIR = path.join(GAME_ROOT, 'src/assets');
+/** The game's content: the YAML the world is built from (biomes, areas, maps). */
+export const CONTENT_DATA = path.join(GAME_ROOT, 'content', 'data');
+/** The game's English text (map names come from here). */
+export const LOCALES = path.join(GAME_ROOT, 'content', 'locales', 'en.yaml');
 /** The world art (tile sheets, object sheets, the ground registry): what the maps are drawn from. */
 export const WORLD_ART = path.join(GAME_ROOT, ART_DIR, 'world');
 /** The file a served asset URL (`/art/x.png`, `/maps/y.json`) reads from. */

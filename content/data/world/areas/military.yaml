@@ -6,7 +6,16 @@
   nearWater: false
   zones: []
   paths: { material: gravel-path, width: 2 }
-  buildings: []
+  buildings:
+    - pick: [{ building: blast-bunkers-blast-bunker, facing: s, height: 1, condition: intact }]
+    - pick: [{ building: bunkers-bunker-medium, facing: s, height: 1, condition: intact }]
+    - pick: [{ building: bunkers-bunker-medium, facing: s, height: 1, condition: intact }]
+    - pick: [{ building: bunkers-pillbox-small, facing: s, height: 1, condition: intact }]
+    - pick: [{ building: bunkers-pillbox-small, facing: s, height: 1, condition: intact }]
+    - pick: [{ building: [vents-vent-concrete, vents-vent-louvred, vents-vent-panel], facing: s, height: 1, condition: intact }]
+    - pick: [{ building: [vents-vent-concrete, vents-vent-louvred, vents-vent-panel], facing: s, height: 1, condition: intact }]
+    - pick: [{ building: [guardshacks-guardshack-block, guardshacks-guardshack-steel], facing: s, height: 1, condition: intact }]
+    - pick: [{ building: [guardshacks-guardshack-block, guardshacks-guardshack-steel], facing: s, height: 1, condition: intact }]
   sheets: []
   props: []
   decals: []
@@ -18,7 +27,21 @@
   nearWater: false
   zones: []
   paths: { material: gravel-path, width: 2 }
-  buildings: []
+  buildings:
+    - pick: [{ building: barracks-barracks-olive, facing: s, height: 1, condition: intact }]
+    - pick: [{ building: barracks-barracks-white, facing: s, height: 1, condition: intact }]
+    - pick: [{ building: barracks-barracks-block, facing: s, height: 1, condition: intact }]
+    - pick: [{ building: [quonsets-quonset-galv, quonsets-quonset-olive], facing: s, height: 2, condition: intact }]
+    - pick: [{ building: [quonsets-quonset-olive, quonsets-quonset-rust], facing: s, height: 2, condition: intact }]
+    - pick: [{ building: [quonsets-quonset-galv, quonsets-quonset-olive], facing: s, height: 2, condition: intact }]
+    - pick: [{ building: quonsets-quonset-olive, facing: s, height: 2, condition: intact }]
+    - pick: [{ building: [quonsets-quonset-galv, quonsets-quonset-rust], facing: s, height: 2, condition: intact }]
+    - pick: [{ building: [radio-radio-block, radio-radio-grey, radio-radio-steel], facing: s, height: 1, condition: intact }]
+    - pick: [{ building: [radio-radio-block, radio-radio-grey, radio-radio-steel], facing: s, height: 1, condition: intact }]
+    - pick: [{ building: [radio-radio-block, radio-radio-grey, radio-radio-steel], facing: s, height: 1, condition: intact }]
+    - pick: [{ building: [guardshacks-guardshack-block, guardshacks-guardshack-steel], facing: s, height: 1, condition: intact }]
+    - pick: [{ building: [guardshacks-guardshack-block, guardshacks-guardshack-steel], facing: s, height: 1, condition: intact }]
+    - pick: [{ building: bunkers-bunker-medium, facing: s, height: 1, condition: intact }]
   sheets: []
   props: []
   decals: []
@@ -30,7 +53,13 @@
   nearWater: false
   zones: []
   paths: { material: gravel-path, width: 2 }
-  buildings: []
+  buildings:
+    - pick: [{ building: motorpools-olive-gable, facing: s, height: 2, condition: intact }]
+    - pick: [{ building: motorpools-galv-barrel, facing: s, height: 2, condition: intact }]
+    - pick: [{ building: motorpools-olive-rust, facing: s, height: 2, condition: intact }]
+    - pick: [{ building: motorpools-olive-gable, facing: s, height: 2, condition: intact }]
+    - pick: [{ building: motorpools-galv-barrel, facing: s, height: 2, condition: intact }]
+    - pick: [{ building: [gas-canopy-blue, gas-canopy-red], facing: s, height: 2, condition: intact }]
   sheets: []
   props: []
   decals: []
@@ -45,7 +74,15 @@
     - { id: apron, kind: apron, foundation: 1 }
     - { id: taxiway, kind: taxiway, joins: [apron, runway] }
   paths: { material: gravel-path, width: 2 }
-  buildings: []
+  buildings:
+    - pick: [{ building: airport-hangar-barrel, facing: s, height: 2, condition: intact }]
+    - pick: [{ building: airport-hangar-arch, facing: s, height: 3, condition: intact }]
+    - pick: [{ building: airport-hardened-shelter, facing: s, height: 2, condition: intact }]
+    - pick: [{ building: airport-gatehouse, facing: s, height: 1, condition: intact }]
+    - pick: [{ building: airport-hangar-barrel, facing: s, height: 2, condition: intact }]
+    - pick: [{ building: airport-hangar-arch, facing: s, height: 3, condition: intact }]
+    - pick: [{ building: airport-hardened-shelter, facing: s, height: 2, condition: intact }]
+    - pick: [{ building: airport-gatehouse, facing: s, height: 1, condition: intact }]
   sheets: []
   props: []
   decals: []
@@ -57,7 +94,13 @@
   nearWater: false
   zones: []
   paths: { material: gravel-path, width: 2 }
-  buildings: []
+  buildings:
+    - pick: [{ building: [radio-radio-block, radio-radio-grey], facing: s, height: 1, condition: intact }]
+    - pick: [{ building: radio-radio-steel, facing: s, height: 1, condition: intact }]
+    - pick: [{ building: broadcast-generator-shed, facing: s, height: 1, condition: intact }]
+    - pick: [{ building: [radio-radio-block, radio-radio-grey], facing: s, height: 1, condition: intact }]
+    - pick: [{ building: [guardshacks-guardshack-block, guardshacks-guardshack-steel], facing: s, height: 1, condition: intact }]
+    - pick: [{ building: broadcast-generator-shed, facing: s, height: 1, condition: intact }]
   sheets: []
   props: []
   decals: []

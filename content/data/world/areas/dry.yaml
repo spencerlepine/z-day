@@ -6,7 +6,15 @@
   nearWater: false
   zones: []
   paths: { material: gravel-path, width: 2 }
-  buildings: []
+  buildings:
+    - pick: [{ building: mines-headframe-timber, facing: s, height: 1, condition: intact }]
+    - pick: [{ building: mines-headframe-steel, facing: s, height: 1, condition: intact }]
+    - pick: [{ building: mines-ore-bin, facing: s, height: 3, condition: intact }]
+    - pick: [{ building: mines-hoist-house, facing: s, height: [1, 2], condition: intact }]
+    - pick: [{ building: mines-office, facing: s, height: 1, condition: intact }]
+    - pick: [{ building: mines-assay-shed, facing: s, height: 1, condition: intact }]
+    - pick: [{ building: mines-powder-magazine, facing: s, height: 1, condition: intact }]
+    - pick: [{ building: mines-change-house, facing: s, height: 1, condition: intact }]
   sheets: []
   props: []
   decals: []
@@ -18,7 +26,14 @@
   nearWater: false
   zones: []
   paths: { material: dirt-road, width: 2 }
-  buildings: []
+  buildings:
+    - pick: [{ building: churches-chapel-white, facing: s, height: 2, condition: [abandoned-1, abandoned-2, damaged] }]
+    - pick: [{ building: silos-water-tank, facing: s, height: 3, condition: [abandoned-1, abandoned-2] }]
+    - pick: [{ building: mines-office, facing: s, height: 1, condition: [abandoned-1, abandoned-2, damaged] }]
+    - pick: [{ building: mines-office, facing: s, height: 1, condition: [abandoned-1, abandoned-2, damaged] }]
+    - pick: [{ building: mines-office, facing: s, height: 1, condition: [abandoned-1, abandoned-2, damaged] }]
+    - pick: [{ building: [outhouses-outhouse-rust, outhouses-outhouse-tar, outhouses-outhouse-tin], facing: s, height: 1, condition: [abandoned-1, abandoned-2] }]
+    - pick: [{ building: [outhouses-outhouse-rust, outhouses-outhouse-tar, outhouses-outhouse-tin], facing: s, height: 1, condition: damaged }]
   sheets: []
   props: []
   decals: []

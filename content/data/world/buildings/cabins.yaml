@@ -1,0 +1,9 @@
+# cabins: the buildings drawn in buildings-cabins
+
+- id: cabins-cabin
+  sheets: [/art/world/outdoor/structures/buildings/buildings-cabins.json]
+  enters: null
+
+- id: cabins-cabin-shed
+  sheets: [/art/world/outdoor/structures/buildings/buildings-cabins.json]
+  enters: null

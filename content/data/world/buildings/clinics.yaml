@@ -1,0 +1,17 @@
+# clinics: the buildings drawn in buildings-clinics
+
+- id: clinics-brick-1
+  sheets: [/art/world/outdoor/structures/buildings/buildings-clinics.json]
+  enters: null
+
+- id: clinics-brick-2
+  sheets: [/art/world/outdoor/structures/buildings/buildings-clinics.json]
+  enters: null
+
+- id: clinics-panel-1
+  sheets: [/art/world/outdoor/structures/buildings/buildings-clinics.json]
+  enters: null
+
+- id: clinics-panel-2
+  sheets: [/art/world/outdoor/structures/buildings/buildings-clinics.json]
+  enters: null

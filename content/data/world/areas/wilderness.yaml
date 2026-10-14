@@ -6,7 +6,10 @@
   nearWater: false
   zones: []
   paths: { material: dirt-path, width: 2 }
-  buildings: []
+  buildings:
+    - pick: [{ building: [cabins-cabin, cabins-cabin-shed], facing: s, height: 1, condition: intact }]
+    - pick: [{ building: sheds-wood-plank, facing: s, height: 1, condition: intact }]
+    - pick: [{ building: [outhouses-outhouse-rust, outhouses-outhouse-tar, outhouses-outhouse-tin], facing: s, height: 1, condition: intact }]
   sheets: []
   props: []
   decals: []
@@ -18,7 +21,10 @@
   nearWater: false
   zones: []
   paths: { material: dirt-path, width: 2 }
-  buildings: []
+  buildings:
+    - pick: [{ building: churches-chapel-ruined, facing: s, height: 2, condition: [abandoned-1, abandoned-2, collapsed, damaged] }]
+    - pick: [{ building: churches-chapel-stone, facing: s, height: 2, condition: [burnt, collapsed] }]
+    - pick: [{ building: churches-chapel-stone, facing: s, height: 2, condition: [abandoned-1, abandoned-2, damaged] }]
   sheets: []
   props: []
   decals: []
@@ -30,7 +36,11 @@
   nearWater: false
   zones: []
   paths: { material: gravel-path, width: 2 }
-  buildings: []
+  buildings:
+    - pick: [{ building: mines-headframe-timber, facing: s, height: 1, condition: intact }]
+    - pick: [{ building: mines-hoist-house, facing: s, height: 1, condition: intact }]
+    - pick: [{ building: mines-ore-bin, facing: s, height: 3, condition: intact }]
+    - pick: [{ building: mines-powder-magazine, facing: s, height: 1, condition: intact }]
   sheets: []
   props: []
   decals: []
@@ -54,7 +64,12 @@
   nearWater: false
   zones: []
   paths: { material: dirt-path, width: 2 }
-  buildings: []
+  buildings:
+    - pick: [{ building: ranger-station, facing: s, height: 2, condition: intact }]
+    - pick: [{ building: ranger-hunting-cabin, facing: s, height: 2, condition: intact }]
+    - pick: [{ building: [sheds-wood-green, sheds-wood-grey, sheds-wood-plank], facing: s, height: 1, condition: intact }]
+    - pick: [{ building: [sheds-wood-cream, sheds-wood-grey], facing: s, height: 1, condition: intact }]
+    - pick: [{ building: [outhouses-outhouse-rust, outhouses-outhouse-tar, outhouses-outhouse-tin], facing: s, height: 1, condition: intact }]
   sheets: []
   props: []
   decals: []

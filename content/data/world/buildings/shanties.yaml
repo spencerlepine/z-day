@@ -1,0 +1,9 @@
+# shanties: the buildings drawn in buildings-shanties
+
+- id: shanties-shanty-ply
+  sheets: [/art/world/outdoor/structures/buildings/buildings-shanties.json]
+  enters: null
+
+- id: shanties-shanty-tarp
+  sheets: [/art/world/outdoor/structures/buildings/buildings-shanties.json]
+  enters: null

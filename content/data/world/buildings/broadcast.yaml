@@ -1,0 +1,17 @@
+# broadcast: the buildings drawn in buildings-broadcast
+
+- id: broadcast-transmitter-hall
+  sheets: [/art/world/outdoor/structures/buildings/buildings-broadcast.json]
+  enters: null
+
+- id: broadcast-studio
+  sheets: [/art/world/outdoor/structures/buildings/buildings-broadcast.json]
+  enters: null
+
+- id: broadcast-generator-shed
+  sheets: [/art/world/outdoor/structures/buildings/buildings-broadcast.json]
+  enters: null
+
+- id: broadcast-helix-house
+  sheets: [/art/world/outdoor/structures/buildings/buildings-broadcast.json]
+  enters: null

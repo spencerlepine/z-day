@@ -1,0 +1,13 @@
+# gas: the buildings drawn in buildings-gas
+
+- id: gas-kiosk-stucco
+  sheets: [/art/world/outdoor/structures/buildings/buildings-gas.json]
+  enters: null
+
+- id: gas-kiosk-block
+  sheets: [/art/world/outdoor/structures/buildings/buildings-gas.json]
+  enters: null
+
+- id: gas-kiosk-tan
+  sheets: [/art/world/outdoor/structures/buildings/buildings-gas.json]
+  enters: null

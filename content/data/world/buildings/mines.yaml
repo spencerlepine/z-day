@@ -1,0 +1,33 @@
+# mines: the buildings drawn in buildings-mines
+
+- id: mines-headframe-timber
+  sheets: [/art/world/outdoor/structures/buildings/buildings-mines.json]
+  enters: null
+
+- id: mines-headframe-steel
+  sheets: [/art/world/outdoor/structures/buildings/buildings-mines.json]
+  enters: null
+
+- id: mines-ore-bin
+  sheets: [/art/world/outdoor/structures/buildings/buildings-mines.json]
+  enters: null
+
+- id: mines-office
+  sheets: [/art/world/outdoor/structures/buildings/buildings-mines.json]
+  enters: null
+
+- id: mines-assay-shed
+  sheets: [/art/world/outdoor/structures/buildings/buildings-mines.json]
+  enters: null
+
+- id: mines-powder-magazine
+  sheets: [/art/world/outdoor/structures/buildings/buildings-mines.json]
+  enters: null
+
+- id: mines-hoist-house
+  sheets: [/art/world/outdoor/structures/buildings/buildings-mines.json]
+  enters: null
+
+- id: mines-change-house
+  sheets: [/art/world/outdoor/structures/buildings/buildings-mines.json]
+  enters: null

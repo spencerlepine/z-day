@@ -11,7 +11,9 @@
 #     apron: a whole foundation, with taxi line and stands
 #     taxiway: a 3-wide L strip joining two zones (joins: [from, to])
 #   paths: null = none; else walkways from every building door to its foundation's edge; material -> ground tilesheet id (dirt-path, gravel-path, dirt-road, paved-road, sidewalk), width 1 | 2
-#   buildings -> world/buildings ids + pick/weight, stamped into the area's foundations
+#   buildings: the area's buildings, one slot per building: { pick: [items] }; the slot's candidates are every variant any item matches, one is rolled per area
+#     item: { building, facing, height, condition }, each a value or a list; building -> world/buildings ids, the rest pick the building's variants (see world/buildings/_common.yaml)
+#     TODO_PENDING: not placed on the map yet (the building placement / clustering algorithm reads these); validated by content/content.test.ts
 #   sheets: every object tilesheet the area's props and decals draw, as served paths (/art/world/<kind folder>/<id>.json, e.g. /art/world/outdoor/biome/props/oak-trees.json)
 #   props: scatter rules over the area's open ground, same shape as a biome's props (block, chance, objects, on, shore, canCross);
 #     objects with a collider block and go on the `objects` layer, the rest are walk-through decor on `ground-decor` (decided by the sheet, not here)

@@ -6,7 +6,16 @@
   nearWater: false
   zones: []
   paths: { material: gravel-path, width: 2 }
-  buildings: []
+  buildings:
+    - pick: [{ building: churches-haunted-gothic, facing: s, height: 2, condition: intact }]
+    - pick: [{ building: churches-chapel-brick, facing: s, height: 2, condition: abandoned-1 }]
+    - pick: [{ building: churches-chapel-stone, facing: s, height: 2, condition: abandoned-1 }]
+    - pick: [{ building: churches-chapel-white, facing: s, height: 2, condition: abandoned-1 }]
+    - pick: [{ building: mausoleums-fieldstone, facing: s, height: 1, condition: intact }]
+    - pick: [{ building: mausoleums-granite, facing: s, height: 1, condition: abandoned-1 }]
+    - pick: [{ building: churches-chapel-ruined, facing: s, height: 2, condition: abandoned-1 }]
+    - pick: [{ building: mausoleums-flat, facing: s, height: 1, condition: abandoned-1 }]
+    - pick: [{ building: mausoleums-open, facing: s, height: 1, condition: damaged }]
   sheets: []
   props: []
   decals: []

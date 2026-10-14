@@ -1,0 +1,17 @@
+# trailers: the buildings drawn in buildings-trailers
+
+- id: trailers-trailer-cream
+  sheets: [/art/world/outdoor/structures/buildings/buildings-trailers.json]
+  enters: null
+
+- id: trailers-trailer-white
+  sheets: [/art/world/outdoor/structures/buildings/buildings-trailers.json]
+  enters: null
+
+- id: trailers-trailer-rusted
+  sheets: [/art/world/outdoor/structures/buildings/buildings-trailers.json]
+  enters: null
+
+- id: trailers-trailer-tipped
+  sheets: [/art/world/outdoor/structures/buildings/buildings-trailers.json]
+  enters: null

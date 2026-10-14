@@ -1,0 +1,13 @@
+# gunshops: the buildings drawn in buildings-gunshops
+
+- id: gunshops-brick
+  sheets: [/art/world/outdoor/structures/buildings/buildings-gunshops.json]
+  enters: null
+
+- id: gunshops-sporting
+  sheets: [/art/world/outdoor/structures/buildings/buildings-gunshops.json]
+  enters: null
+
+- id: gunshops-fortified
+  sheets: [/art/world/outdoor/structures/buildings/buildings-gunshops.json]
+  enters: null

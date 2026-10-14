@@ -1,0 +1,5 @@
+# city-grocery: the buildings drawn in buildings-city-grocery
+
+- id: city-supermarket
+  sheets: [/art/world/outdoor/structures/buildings/buildings-city-grocery.json]
+  enters: null

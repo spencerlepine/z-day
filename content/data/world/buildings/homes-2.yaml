@@ -1,0 +1,25 @@
+# homes-2: the buildings drawn in buildings-homes-2
+
+- id: homes-t-cream
+  sheets: [/art/world/outdoor/structures/buildings/buildings-homes-2.json, /art/world/outdoor/structures/buildings/buildings-homes-2-layers.json]
+  enters: null
+
+- id: homes-t-grey
+  sheets: [/art/world/outdoor/structures/buildings/buildings-homes-2.json, /art/world/outdoor/structures/buildings/buildings-homes-2-layers.json]
+  enters: null
+
+- id: homes-t-green
+  sheets: [/art/world/outdoor/structures/buildings/buildings-homes-2.json, /art/world/outdoor/structures/buildings/buildings-homes-2-layers.json]
+  enters: null
+
+- id: homes-garage-cream
+  sheets: [/art/world/outdoor/structures/buildings/buildings-homes-2.json, /art/world/outdoor/structures/buildings/buildings-homes-2-layers.json]
+  enters: null
+
+- id: homes-garage-grey
+  sheets: [/art/world/outdoor/structures/buildings/buildings-homes-2.json, /art/world/outdoor/structures/buildings/buildings-homes-2-layers.json]
+  enters: null
+
+- id: homes-garage-green
+  sheets: [/art/world/outdoor/structures/buildings/buildings-homes-2.json, /art/world/outdoor/structures/buildings/buildings-homes-2-layers.json]
+  enters: null

@@ -1,0 +1,9 @@
+# motel-offices: the buildings drawn in buildings-motel-offices
+
+- id: motels-office-flat
+  sheets: [/art/world/outdoor/structures/buildings/buildings-motel-offices.json]
+  enters: null
+
+- id: motels-office-mansard
+  sheets: [/art/world/outdoor/structures/buildings/buildings-motel-offices.json]
+  enters: null

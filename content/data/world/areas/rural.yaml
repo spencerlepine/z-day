@@ -6,7 +6,18 @@
   nearWater: false
   zones: []
   paths: { material: dirt-path, width: 2 }
-  buildings: []
+  buildings:
+    - pick: [{ building: barns-barn-medium, facing: s, height: 3, condition: intact }]
+    - pick: [{ building: barns-barn-arched, facing: s, height: 3, condition: intact }]
+    - pick: [{ building: barns-barn-small, facing: s, height: 2, condition: intact }]
+    - pick: [{ building: silos-silo-bin, facing: s, height: 3, condition: intact }]
+    - pick: [{ building: silos-silo-stave, facing: s, height: 3, condition: intact }]
+    - pick: [{ building: silos-water-tank, facing: s, height: 3, condition: intact }]
+    - pick: [{ building: greenhouses-greenhouse-glass, facing: s, height: 1, condition: intact }]
+    - pick: [{ building: greenhouses-greenhouse-poly, facing: s, height: 1, condition: intact }]
+    - pick: [{ building: [sheds-wood-green, sheds-wood-grey, sheds-wood-plank], facing: s, height: 1, condition: intact }]
+    - pick: [{ building: [garages-1car-green, garages-1car-grey, garages-1car-tin], facing: s, height: 1, condition: intact }]
+    - pick: [{ building: [outhouses-outhouse-rust, outhouses-outhouse-tar, outhouses-outhouse-tin], facing: s, height: 1, condition: intact }]
   sheets: []
   props: []
   decals: []
@@ -18,7 +29,16 @@
   nearWater: false
   zones: []
   paths: { material: dirt-path, width: 2 }
-  buildings: []
+  buildings:
+    - pick: [{ building: barns-barn-medium, facing: s, height: 3, condition: [abandoned-1, abandoned-2] }]
+    - pick: [{ building: barns-barn-arched, facing: s, height: 3, condition: [abandoned-1, abandoned-2] }]
+    - pick: [{ building: barns-barn-small, facing: s, height: 2, condition: [abandoned-1, abandoned-2] }]
+    - pick: [{ building: silos-silo-bin, facing: s, height: 3, condition: [abandoned-1, abandoned-2] }]
+    - pick: [{ building: silos-silo-stave, facing: s, height: 3, condition: [abandoned-1, abandoned-2] }]
+    - pick: [{ building: silos-water-tank, facing: s, height: 3, condition: [abandoned-1, abandoned-2] }]
+    - pick: [{ building: [sheds-wood-grey, sheds-wood-plank], facing: s, height: 1, condition: [abandoned-1, abandoned-2] }]
+    - pick: [{ building: sheds-abandoned-rust, facing: s, height: 1, condition: [abandoned-1, abandoned-2] }]
+    - pick: [{ building: [sheds-wood-cream, sheds-wood-green], facing: s, height: 1, condition: [abandoned-1, abandoned-2] }]
   sheets: []
   props: []
   decals: []
@@ -30,7 +50,8 @@
   nearWater: false
   zones: []
   paths: { material: gravel-path, width: 2 }
-  buildings: []
+  buildings:
+    - pick: [{ building: botanical-bandstand, facing: s, height: 2, condition: intact }]
   sheets: []
   props: []
   decals: []
@@ -42,7 +63,13 @@
   nearWater: false
   zones: []
   paths: { material: gravel-path, width: 2 }
-  buildings: []
+  buildings:
+    - pick: [{ building: botanical-palm-house, facing: s, height: 1, condition: intact }]
+    - pick: [{ building: botanical-curved-range, facing: s, height: 1, condition: intact }]
+    - pick: [{ building: botanical-bandstand, facing: s, height: 2, condition: intact }]
+    - pick: [{ building: botanical-long-greenhouse, facing: s, height: 1, condition: intact }]
+    - pick: [{ building: botanical-potting-shed, facing: s, height: 1, condition: intact }]
+    - pick: [{ building: botanical-ticket-kiosk, facing: s, height: 1, condition: intact }]
   sheets: []
   props: []
   decals: []
@@ -54,7 +81,12 @@
   nearWater: false
   zones: []
   paths: { material: dirt-road, width: 2 }
-  buildings: []
+  buildings:
+    - pick: [{ building: barracks-barracks-block, facing: s, height: 1, condition: intact }]
+    - pick: [{ building: police-block, facing: s, height: 2, condition: intact }]
+    - pick: [{ building: [warehouses-blue, warehouses-galv], facing: s, height: 2, condition: intact }]
+    - pick: [{ building: guardshacks-guardshack-block, facing: s, height: 1, condition: intact }]
+    - pick: [{ building: guardshacks-guardshack-steel, facing: s, height: 1, condition: intact }]
   sheets: []
   props: []
   decals: []
@@ -66,7 +98,12 @@
   nearWater: false
   zones: []
   paths: { material: gravel-path, width: 2 }
-  buildings: []
+  buildings:
+    - pick: [{ building: clinics-brick-2, facing: s, height: 2, condition: abandoned-1 }]
+    - pick: [{ building: clinics-brick-2, facing: s, height: 2, condition: abandoned-1 }]
+    - pick: [{ building: clinics-brick-1, facing: s, height: 1, condition: abandoned-1 }]
+    - pick: [{ building: clinics-brick-1, facing: s, height: 1, condition: abandoned-2 }]
+    - pick: [{ building: churches-chapel-brick, facing: s, height: 2, condition: abandoned-1 }]
   sheets: []
   props: []
   decals: []

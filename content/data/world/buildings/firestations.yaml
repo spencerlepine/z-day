@@ -1,0 +1,13 @@
+# firestations: the buildings drawn in buildings-firestations
+
+- id: firestations-brick
+  sheets: [/art/world/outdoor/structures/buildings/buildings-firestations.json]
+  enters: null
+
+- id: firestations-gable
+  sheets: [/art/world/outdoor/structures/buildings/buildings-firestations.json]
+  enters: null
+
+- id: firestations-brown
+  sheets: [/art/world/outdoor/structures/buildings/buildings-firestations.json]
+  enters: null

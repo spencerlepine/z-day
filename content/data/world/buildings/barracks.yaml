@@ -1,0 +1,13 @@
+# barracks: the buildings drawn in buildings-barracks
+
+- id: barracks-barracks-white
+  sheets: [/art/world/outdoor/structures/buildings/buildings-barracks.json]
+  enters: null
+
+- id: barracks-barracks-olive
+  sheets: [/art/world/outdoor/structures/buildings/buildings-barracks.json]
+  enters: null
+
+- id: barracks-barracks-block
+  sheets: [/art/world/outdoor/structures/buildings/buildings-barracks.json]
+  enters: null

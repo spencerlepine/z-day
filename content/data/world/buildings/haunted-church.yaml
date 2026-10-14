@@ -1,0 +1,5 @@
+# haunted-church: the buildings drawn in buildings-haunted-church
+
+- id: churches-haunted-gothic
+  sheets: [/art/world/outdoor/structures/buildings/buildings-haunted-church.json]
+  enters: null

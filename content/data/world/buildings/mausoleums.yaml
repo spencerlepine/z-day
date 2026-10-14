@@ -1,0 +1,17 @@
+# mausoleums: the buildings drawn in buildings-mausoleums
+
+- id: mausoleums-granite
+  sheets: [/art/world/outdoor/structures/buildings/buildings-mausoleums.json]
+  enters: null
+
+- id: mausoleums-fieldstone
+  sheets: [/art/world/outdoor/structures/buildings/buildings-mausoleums.json]
+  enters: null
+
+- id: mausoleums-flat
+  sheets: [/art/world/outdoor/structures/buildings/buildings-mausoleums.json]
+  enters: null
+
+- id: mausoleums-open
+  sheets: [/art/world/outdoor/structures/buildings/buildings-mausoleums.json]
+  enters: null

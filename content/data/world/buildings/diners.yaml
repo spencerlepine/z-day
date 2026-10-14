@@ -1,0 +1,13 @@
+# diners: the buildings drawn in buildings-diners
+
+- id: diners-diner-flat
+  sheets: [/art/world/outdoor/structures/buildings/buildings-diners.json]
+  enters: null
+
+- id: diners-diner-vestibule
+  sheets: [/art/world/outdoor/structures/buildings/buildings-diners.json]
+  enters: null
+
+- id: diners-diner-railcar
+  sheets: [/art/world/outdoor/structures/buildings/buildings-diners.json]
+  enters: null

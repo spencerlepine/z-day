@@ -1,6 +1,6 @@
 // Biome props (lib/props/): trees, bushes, rocks, logs, ground cover — the static world objects each
 // biome scatters over its land. Which props a biome gets, and how thick, is its `props` table
-// (lib/config/biomes/<id>.ts); this file is the engine's tunables. Tiles unless noted.
+// (content/data/biomes/*.yaml); this file is the engine's tunables. Tiles unless noted.
 const PROPS = {
   blendWidth: 8, // props of the neighbouring biome reach this far over a border; must be <= 0.25 * WORLD.cellSize
   ring: 1, // free tiles kept round every blocking prop (no two blocking props touch, so paths stay open)

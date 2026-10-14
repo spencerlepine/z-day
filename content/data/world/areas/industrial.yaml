@@ -6,7 +6,13 @@
   nearWater: false
   zones: []
   paths: { material: gravel-path, width: 2 }
-  buildings: []
+  buildings:
+    - pick: [{ building: train-station-station-house-brick, facing: s, height: 2, condition: intact }]
+    - pick: [{ building: train-station-station-house-clapboard, facing: s, height: 2, condition: intact }]
+    - pick: [{ building: train-station-signal-box, facing: s, height: 2, condition: intact }]
+    - pick: [{ building: train-station-platform-shelter-long, facing: s, height: 2, condition: intact }]
+    - pick: [{ building: train-station-platform-shelter, facing: s, height: 2, condition: intact }]
+    - pick: [{ building: silos-water-tank, facing: s, height: 3, condition: intact }]
   sheets: []
   props: []
   decals: []
@@ -18,7 +24,13 @@
   nearWater: false
   zones: []
   paths: { material: gravel-path, width: 2 }
-  buildings: []
+  buildings:
+    - pick: [{ building: broadcast-transmitter-hall, facing: s, height: 2, condition: intact }]
+    - pick: [{ building: broadcast-studio, facing: s, height: 2, condition: intact }]
+    - pick: [{ building: broadcast-generator-shed, facing: s, height: 1, condition: intact }]
+    - pick: [{ building: broadcast-helix-house, facing: s, height: 1, condition: intact }]
+    - pick: [{ building: [radio-radio-block, radio-radio-grey, radio-radio-steel], facing: s, height: 1, condition: intact }]
+    - pick: [{ building: [radio-radio-block, radio-radio-grey, radio-radio-steel], facing: s, height: 1, condition: intact }]
   sheets: []
   props: []
   decals: []
@@ -30,7 +42,24 @@
   nearWater: true
   zones: []
   paths: { material: gravel-path, width: 2 }
-  buildings: []
+  buildings:
+    - pick: [{ building: [pumphouses-pumphouse-block, pumphouses-pumphouse-brick], facing: s, height: 1, condition: [abandoned-1, abandoned-2] }]
+    - pick:
+        - { building: pumphouses-pumphouse-block, facing: s, height: 1, condition: abandoned-1 }
+        - { building: pumphouses-pumphouse-brick, facing: s, height: 1, condition: [abandoned-1, abandoned-2] }
+    - pick:
+        - { building: pumphouses-pumphouse-block, facing: s, height: 1, condition: abandoned-2 }
+        - { building: pumphouses-pumphouse-brick, facing: s, height: 1, condition: abandoned-1 }
+    - pick: [{ building: pumphouses-substation-concrete, facing: s, height: 1, condition: [abandoned-1, abandoned-2] }]
+    - pick: [{ building: pumphouses-substation-concrete, facing: s, height: 1, condition: [abandoned-1, abandoned-2] }]
+    - pick: [{ building: pumphouses-substation-concrete, facing: s, height: 1, condition: abandoned-1 }]
+    - pick: [{ building: [guardshacks-guardshack-block, guardshacks-guardshack-steel], facing: s, height: 1, condition: [abandoned-1, abandoned-2] }]
+    - pick:
+        - { building: guardshacks-guardshack-block, facing: s, height: 1, condition: abandoned-1 }
+        - { building: guardshacks-guardshack-steel, facing: s, height: 1, condition: abandoned-2 }
+    - pick:
+        - { building: guardshacks-guardshack-block, facing: s, height: 1, condition: abandoned-2 }
+        - { building: guardshacks-guardshack-steel, facing: s, height: 1, condition: abandoned-1 }
   sheets: []
   props: []
   decals: []
@@ -42,7 +71,15 @@
   nearWater: false
   zones: []
   paths: { material: gravel-path, width: 2 }
-  buildings: []
+  buildings:
+    - pick: [{ building: concrete-foundation, facing: s, height: 1, condition: intact }]
+    - pick: [{ building: concrete-foundation, facing: s, height: 1, condition: intact }]
+    - pick: [{ building: concrete-foundation, facing: s, height: 1, condition: intact }]
+    - pick: [{ building: concrete-foundation, facing: s, height: 1, condition: intact }]
+    - pick: [{ building: concrete-foundation-small, facing: s, height: 1, condition: intact }]
+    - pick: [{ building: concrete-foundation-small, facing: s, height: 1, condition: intact }]
+    - pick: [{ building: concrete-foundation-small, facing: s, height: 1, condition: intact }]
+    - pick: [{ building: concrete-foundation-small, facing: s, height: 1, condition: intact }]
   sheets: []
   props: []
   decals: []
@@ -54,7 +91,14 @@
   nearWater: false
   zones: []
   paths: { material: gravel-path, width: 2 }
-  buildings: []
+  buildings:
+    - pick: [{ building: warehouses-galv, facing: s, height: 2, condition: intact }]
+    - pick: [{ building: warehouses-barrel-tan, facing: s, height: 2, condition: intact }]
+    - pick: [{ building: warehouses-blue, facing: s, height: 2, condition: intact }]
+    - pick: [{ building: warehouses-green-office, facing: s, height: 2, condition: intact }]
+    - pick: [{ building: warehouses-garage-rust, facing: s, height: 2, condition: intact }]
+    - pick: [{ building: [concrete-medium-block, concrete-medium-shelled], facing: s, height: 3, condition: intact }]
+    - pick: [{ building: [concrete-small-block, concrete-small-gutted], facing: s, height: 2, condition: intact }]
   sheets: []
   props: []
   decals: []
@@ -66,7 +110,21 @@
   nearWater: false
   zones: []
   paths: { material: paved-road, width: 2 }
-  buildings: []
+  buildings:
+    - pick: [{ building: [warehouses-blue, warehouses-galv], facing: s, height: 2, condition: intact }]
+    - pick: [{ building: warehouses-barrel-tan, facing: s, height: 2, condition: intact }]
+    - pick: [{ building: warehouses-green-office, facing: s, height: 2, condition: intact }]
+    - pick: [{ building: warehouses-garage-rust, facing: s, height: 2, condition: intact }]
+    - pick: [{ building: [warehouses-barrel-tan, warehouses-blue, warehouses-galv], facing: s, height: 2, condition: intact }]
+    - pick: [{ building: port-truck-shed, facing: s, height: 3, condition: intact }]
+    - pick: [{ building: autoshops-block-blue, facing: s, height: 1, condition: intact }]
+    - pick: [{ building: autoshops-block-white, facing: s, height: 1, condition: intact }]
+    - pick: [{ building: autoshops-brick-shed, facing: s, height: 1, condition: intact }]
+    - pick: [{ building: [garages-1car-cream, garages-1car-green, garages-1car-grey, garages-1car-tin], facing: s, height: 1, condition: intact }]
+    - pick: [{ building: garages-1car-open-grey, facing: s, height: 1, condition: intact }]
+    - pick: [{ building: [garages-1car-grey, garages-1car-tin], facing: s, height: 1, condition: intact }]
+    - pick: [{ building: [garages-2car-cream, garages-2car-green, garages-2car-grey], facing: s, height: 1, condition: intact }]
+    - pick: [{ building: garages-2car-open-cream, facing: s, height: 1, condition: intact }]
   sheets: []
   props: []
   decals: []
@@ -78,7 +136,17 @@
   nearWater: false
   zones: []
   paths: { material: dirt-path, width: 2 }
-  buildings: []
+  buildings:
+    - pick: [{ building: [shanties-shanty-ply, shanties-shanty-tarp], facing: s, height: 1, condition: intact }]
+    - pick: [{ building: [shanties-shanty-ply, shanties-shanty-tarp], facing: s, height: 1, condition: intact }]
+    - pick: [{ building: [shanties-shanty-ply, shanties-shanty-tarp], facing: s, height: 1, condition: intact }]
+    - pick: [{ building: [shanties-shanty-ply, shanties-shanty-tarp], facing: s, height: 1, condition: intact }]
+    - pick: [{ building: [trailers-trailer-cream, trailers-trailer-rusted, trailers-trailer-white], facing: s, height: 1, condition: intact }]
+    - pick: [{ building: [trailers-trailer-cream, trailers-trailer-rusted, trailers-trailer-white], facing: s, height: 1, condition: intact }]
+    - pick: [{ building: [trailers-trailer-cream, trailers-trailer-rusted, trailers-trailer-white], facing: s, height: 1, condition: intact }]
+    - pick: [{ building: [sheds-abandoned-rust, sheds-urban-metal], facing: s, height: 1, condition: intact }]
+    - pick: [{ building: [sheds-urban-cinder, sheds-urban-metal], facing: s, height: 1, condition: intact }]
+    - pick: [{ building: [sheds-abandoned-rust, sheds-urban-metal], facing: s, height: 1, condition: intact }]
   sheets: []
   props: []
   decals: []
@@ -90,7 +158,14 @@
   nearWater: false
   zones: []
   paths: { material: gravel-path, width: 2 }
-  buildings: []
+  buildings:
+    - pick: [{ building: [pumphouses-pumphouse-block, pumphouses-pumphouse-brick], facing: s, height: 1, condition: intact }]
+    - pick: [{ building: [pumphouses-pumphouse-block, pumphouses-substation-concrete], facing: s, height: 1, condition: intact }]
+    - pick: [{ building: pumphouses-substation-concrete, facing: s, height: 1, condition: intact }]
+    - pick: [{ building: [trailers-trailer-cream, trailers-trailer-rusted, trailers-trailer-white], facing: s, height: 1, condition: intact }]
+    - pick: [{ building: [trailers-trailer-cream, trailers-trailer-rusted], facing: s, height: 1, condition: intact }]
+    - pick: [{ building: [trailers-trailer-rusted, trailers-trailer-white], facing: s, height: 1, condition: intact }]
+    - pick: [{ building: [shanties-shanty-ply, shanties-shanty-tarp], facing: s, height: 1, condition: intact }]
   sheets: []
   props: []
   decals: []

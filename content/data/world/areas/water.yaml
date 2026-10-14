@@ -6,7 +6,15 @@
   nearWater: true
   zones: []
   paths: { material: gravel-path, width: 2 }
-  buildings: []
+  buildings:
+    - pick: [{ building: port-truck-shed, facing: s, height: 3, condition: intact }]
+    - pick: [{ building: port-transit-shed, facing: s, height: 2, condition: intact }]
+    - pick: [{ building: port-bonded-brick, facing: s, height: 3, condition: intact }]
+    - pick: [{ building: port-sawtooth-cfs, facing: s, height: 2, condition: intact }]
+    - pick: [{ building: port-straddle-shed, facing: s, height: 2, condition: intact }]
+    - pick: [{ building: port-cold-storage, facing: s, height: 2, condition: intact }]
+    - pick: [{ building: port-harbor-master, facing: s, height: 2, condition: intact }]
+    - pick: [{ building: port-customs-shed, facing: s, height: 1, condition: intact }]
   sheets: []
   props: []
   decals: []
@@ -18,7 +26,10 @@
   nearWater: true
   zones: []
   paths: { material: paved-road, width: 2 }
-  buildings: []
+  buildings:
+    - pick: [{ building: port-straddle-shed, facing: s, height: 2, condition: intact }]
+    - pick: [{ building: port-customs-shed, facing: s, height: 1, condition: intact }]
+    - pick: [{ building: port-straddle-shed, facing: s, height: 2, condition: intact }]
   sheets: []
   props: []
   decals: []
@@ -54,7 +65,10 @@
   nearWater: true
   zones: []
   paths: { material: dirt-path, width: 2 }
-  buildings: []
+  buildings:
+    - pick: [{ building: boathouses-boathouse-tin, facing: s, height: 1, condition: intact }]
+    - pick: [{ building: boathouses-boathouse-shake, facing: s, height: 1, condition: intact }]
+    - pick: [{ building: boathouses-boathouse-leanto, facing: s, height: 1, condition: intact }]
   sheets: []
   props: []
   decals: []
@@ -66,7 +80,10 @@
   nearWater: true
   zones: []
   paths: { material: gravel-path, width: 2 }
-  buildings: []
+  buildings:
+    - pick: [{ building: pumphouses-pumphouse-block, facing: s, height: 1, condition: intact }]
+    - pick: [{ building: pumphouses-pumphouse-brick, facing: s, height: 1, condition: intact }]
+    - pick: [{ building: pumphouses-substation-concrete, facing: s, height: 1, condition: intact }]
   sheets: []
   props: []
   decals: []

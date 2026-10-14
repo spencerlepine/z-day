@@ -1,4 +1,4 @@
-// A biome's ground recipe (lib/config/biomes/<id>.js) → the material at one tile. Rules apply in order,
+// A biome's ground recipe (content/data/biomes/*.yaml) → the material at one tile. Rules apply in order,
 // later over earlier; dirt patches go last, on land only. Every roll is positional, salted by biome + material.
 import { noise } from './noise.ts';
 import { LIQUIDS } from '../config/biomes/index.ts';

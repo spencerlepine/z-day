@@ -1,0 +1,21 @@
+# city-blocks: the buildings drawn in buildings-city-blocks
+
+- id: city-apartments
+  sheets: [/art/world/outdoor/structures/buildings/buildings-city-blocks.json]
+  enters: null
+
+- id: city-apartments-shelled
+  sheets: [/art/world/outdoor/structures/buildings/buildings-city-blocks.json]
+  enters: null
+
+- id: city-corner-shop
+  sheets: [/art/world/outdoor/structures/buildings/buildings-city-blocks.json]
+  enters: null
+
+- id: city-bank
+  sheets: [/art/world/outdoor/structures/buildings/buildings-city-blocks.json]
+  enters: null
+
+- id: city-office-stub
+  sheets: [/art/world/outdoor/structures/buildings/buildings-city-blocks.json]
+  enters: null

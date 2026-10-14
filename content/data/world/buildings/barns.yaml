@@ -1,0 +1,13 @@
+# barns: the buildings drawn in buildings-barns
+
+- id: barns-barn-small
+  sheets: [/art/world/outdoor/structures/buildings/buildings-barns.json]
+  enters: null
+
+- id: barns-barn-medium
+  sheets: [/art/world/outdoor/structures/buildings/buildings-barns.json]
+  enters: null
+
+- id: barns-barn-arched
+  sheets: [/art/world/outdoor/structures/buildings/buildings-barns.json]
+  enters: null

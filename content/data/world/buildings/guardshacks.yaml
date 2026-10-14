@@ -1,0 +1,13 @@
+# guardshacks: the buildings drawn in buildings-guardshacks
+
+- id: guardshacks-guardshack-steel
+  sheets: [/art/world/outdoor/structures/buildings/buildings-guardshacks.json]
+  enters: null
+
+- id: guardshacks-guardshack-block
+  sheets: [/art/world/outdoor/structures/buildings/buildings-guardshacks.json]
+  enters: null
+
+- id: guardshacks-guardshack-ply
+  sheets: [/art/world/outdoor/structures/buildings/buildings-guardshacks.json]
+  enters: null

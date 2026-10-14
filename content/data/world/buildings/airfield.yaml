@@ -1,0 +1,17 @@
+# airfield: the buildings drawn in buildings-airfield
+
+- id: airport-hangar-barrel
+  sheets: [/art/world/outdoor/structures/buildings/buildings-airfield.json]
+  enters: null
+
+- id: airport-hangar-arch
+  sheets: [/art/world/outdoor/structures/buildings/buildings-airfield.json]
+  enters: null
+
+- id: airport-hardened-shelter
+  sheets: [/art/world/outdoor/structures/buildings/buildings-airfield.json]
+  enters: null
+
+- id: airport-gatehouse
+  sheets: [/art/world/outdoor/structures/buildings/buildings-airfield.json]
+  enters: null

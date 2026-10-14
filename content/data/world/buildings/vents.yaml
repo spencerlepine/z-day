@@ -1,0 +1,13 @@
+# vents: the buildings drawn in buildings-vents
+
+- id: vents-vent-concrete
+  sheets: [/art/world/outdoor/structures/buildings/buildings-vents.json]
+  enters: null
+
+- id: vents-vent-louvred
+  sheets: [/art/world/outdoor/structures/buildings/buildings-vents.json]
+  enters: null
+
+- id: vents-vent-panel
+  sheets: [/art/world/outdoor/structures/buildings/buildings-vents.json]
+  enters: null

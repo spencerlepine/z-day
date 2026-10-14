@@ -66,6 +66,11 @@
 
 # broadleaf wood turned orange and red
 - id: autumn-wood
+  # TODO(art): autumn oak / prunus trees (recolors); until drawn the trees are the placeholder.
+  # then: forest { cover: 0.55, growth: living, species: [autumn-oak, autumn-prunus] }
+  # props (drawn art, not placed yet; add back with sheets boulders, logs, shrubs, ground-cover):
+  #   - { block: 4, chance: 0.2, objects: { rock-mossy-*: 2, log-*: 3, bush-dense-*: 2, bramble-*: 1 } }
+  #   - { block: 3, chance: 0.45, objects: { leaf-pile-*: 4, fern-clump-*: 2, mushroom-cluster-variation-*: 1, tall-grass-dry: 2 } }
   nameKey: biome.autumn-wood.name
   climate: { temp: 0.35, moisture: 0.55, mountainous: 0.4 }
   dirt: 0.1
@@ -80,16 +85,9 @@
     - /art/world/outdoor/biome/terrain/forest-floor.png
     - /art/world/outdoor/biome/terrain/dead-grass.png
     - /art/world/outdoor/biome/terrain/grass.png
-    - /art/world/outdoor/biome/props/autumn-oak-trees.json
-    - /art/world/outdoor/biome/props/autumn-prunus-trees.json
-    - /art/world/outdoor/biome/props/boulders.json
-    - /art/world/outdoor/biome/props/logs.json
-    - /art/world/outdoor/biome/props/shrubs.json
-    - /art/world/outdoor/biome/decor/ground-cover.json
-  forest: { cover: 0.55, growth: living, species: [autumn-oak, autumn-prunus] }
-  props:
-    - { block: 4, chance: 0.2, objects: { rock-mossy-*: 2, log-*: 3, bush-dense-*: 2, bramble-*: 1 } }
-    - { block: 3, chance: 0.45, objects: { leaf-pile-*: 4, fern-clump-*: 2, mushroom-cluster-variation-*: 1, tall-grass-dry: 2 } }
+    - /art/world/outdoor/biome/props/placeholder-trees.json
+  forest: { cover: 0.55, trees: { edge: { placeholder-tree: 1 }, mid: { placeholder-tree: 1 }, core: { placeholder-tree: 1 } }, fill: { placeholder-tree: 1 } }
+  props: []
   spawnTables: [autumn-wood]
   ambient: /sfx/ambient/loops/forest.ogg
   weather: { clear: 5, rain: 3, fog: 2 }

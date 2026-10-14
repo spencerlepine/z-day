@@ -1,5 +1,5 @@
-// Forest engine tunables (lib/forest/); each biome's cover and trees are its `forest` rule
-// (lib/config/biomes/<id>.ts), built from the tier helpers below. Tiles unless noted.
+// Forest engine tunables (lib/forest/); each biome's cover and trees are its `forest` entry in
+// content/data/biomes/*.yaml: `growth` + `species` expand through the tier helpers below. Tiles unless noted.
 import type { ForestRule } from './biomes/index.ts';
 
 const FOREST = {
@@ -46,11 +46,4 @@ function dead(species: string[]): Tiers {
   };
 }
 
-// Art not drawn yet (autumn-wood, savanna, mangrove, badlands, basalt, volcano): the placeholder tree, 1x1.
-// Swap for real trees by naming them in the biome's own `trees`.
-function placeholder(): Tiers {
-  const one = { 'placeholder-tree': 1 };
-  return { trees: { edge: one, mid: one, core: one }, fill: one };
-}
-
-export { FOREST, living, dead, placeholder };
+export { FOREST, living, dead };

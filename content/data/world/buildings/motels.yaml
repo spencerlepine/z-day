@@ -1,0 +1,13 @@
+# motels: the buildings drawn in buildings-motels
+
+- id: motels-motel-stucco
+  sheets: [/art/world/outdoor/structures/buildings/buildings-motels.json]
+  enters: null
+
+- id: motels-motel-block
+  sheets: [/art/world/outdoor/structures/buildings/buildings-motels.json]
+  enters: null
+
+- id: motels-motel-mint
+  sheets: [/art/world/outdoor/structures/buildings/buildings-motels.json]
+  enters: null

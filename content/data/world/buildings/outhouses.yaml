@@ -1,0 +1,13 @@
+# outhouses: the buildings drawn in buildings-outhouses
+
+- id: outhouses-outhouse-tin
+  sheets: [/art/world/outdoor/structures/buildings/buildings-outhouses.json]
+  enters: null
+
+- id: outhouses-outhouse-rust
+  sheets: [/art/world/outdoor/structures/buildings/buildings-outhouses.json]
+  enters: null
+
+- id: outhouses-outhouse-tar
+  sheets: [/art/world/outdoor/structures/buildings/buildings-outhouses.json]
+  enters: null

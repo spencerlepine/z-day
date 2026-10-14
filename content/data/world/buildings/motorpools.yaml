@@ -1,0 +1,13 @@
+# motorpools: the buildings drawn in buildings-motorpools
+
+- id: motorpools-olive-gable
+  sheets: [/art/world/outdoor/structures/buildings/buildings-motorpools.json]
+  enters: null
+
+- id: motorpools-galv-barrel
+  sheets: [/art/world/outdoor/structures/buildings/buildings-motorpools.json]
+  enters: null
+
+- id: motorpools-olive-rust
+  sheets: [/art/world/outdoor/structures/buildings/buildings-motorpools.json]
+  enters: null

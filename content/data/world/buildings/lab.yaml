@@ -1,0 +1,13 @@
+# lab: the buildings drawn in buildings-lab
+
+- id: labs-lab-concrete
+  sheets: [/art/world/outdoor/structures/buildings/buildings-lab.json]
+  enters: null
+
+- id: labs-lab-panel
+  sheets: [/art/world/outdoor/structures/buildings/buildings-lab.json]
+  enters: null
+
+- id: labs-lab-vestibule
+  sheets: [/art/world/outdoor/structures/buildings/buildings-lab.json]
+  enters: null

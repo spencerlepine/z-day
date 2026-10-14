@@ -1,0 +1,65 @@
+# shops: the buildings drawn in buildings-shops
+
+- id: shops-video-1
+  sheets: [/art/world/outdoor/structures/buildings/buildings-shops.json, /art/world/outdoor/structures/buildings/buildings-shops-layers.json]
+  enters: null
+
+- id: shops-video-2
+  sheets: [/art/world/outdoor/structures/buildings/buildings-shops.json, /art/world/outdoor/structures/buildings/buildings-shops-layers.json]
+  enters: null
+
+- id: shops-pawn-1
+  sheets: [/art/world/outdoor/structures/buildings/buildings-shops.json, /art/world/outdoor/structures/buildings/buildings-shops-layers.json]
+  enters: null
+
+- id: shops-pawn-2
+  sheets: [/art/world/outdoor/structures/buildings/buildings-shops.json, /art/world/outdoor/structures/buildings/buildings-shops-layers.json]
+  enters: null
+
+- id: shops-liquor-1
+  sheets: [/art/world/outdoor/structures/buildings/buildings-shops.json, /art/world/outdoor/structures/buildings/buildings-shops-layers.json]
+  enters: null
+
+- id: shops-liquor-2
+  sheets: [/art/world/outdoor/structures/buildings/buildings-shops.json, /art/world/outdoor/structures/buildings/buildings-shops-layers.json]
+  enters: null
+
+- id: shops-office-1
+  sheets: [/art/world/outdoor/structures/buildings/buildings-shops.json, /art/world/outdoor/structures/buildings/buildings-shops-layers.json]
+  enters: null
+
+- id: shops-office-2
+  sheets: [/art/world/outdoor/structures/buildings/buildings-shops.json, /art/world/outdoor/structures/buildings/buildings-shops-layers.json]
+  enters: null
+
+- id: shops-arcade-1
+  sheets: [/art/world/outdoor/structures/buildings/buildings-shops.json, /art/world/outdoor/structures/buildings/buildings-shops-layers.json]
+  enters: null
+
+- id: shops-arcade-2
+  sheets: [/art/world/outdoor/structures/buildings/buildings-shops.json, /art/world/outdoor/structures/buildings/buildings-shops-layers.json]
+  enters: null
+
+- id: shops-laundromat-1
+  sheets: [/art/world/outdoor/structures/buildings/buildings-shops.json, /art/world/outdoor/structures/buildings/buildings-shops-layers.json]
+  enters: null
+
+- id: shops-laundromat-2
+  sheets: [/art/world/outdoor/structures/buildings/buildings-shops.json, /art/world/outdoor/structures/buildings/buildings-shops-layers.json]
+  enters: null
+
+- id: shops-pharmacy-1
+  sheets: [/art/world/outdoor/structures/buildings/buildings-shops.json, /art/world/outdoor/structures/buildings/buildings-shops-layers.json]
+  enters: null
+
+- id: shops-pharmacy-2
+  sheets: [/art/world/outdoor/structures/buildings/buildings-shops.json, /art/world/outdoor/structures/buildings/buildings-shops-layers.json]
+  enters: null
+
+- id: shops-restaurant-1
+  sheets: [/art/world/outdoor/structures/buildings/buildings-shops.json, /art/world/outdoor/structures/buildings/buildings-shops-layers.json]
+  enters: null
+
+- id: shops-restaurant-2
+  sheets: [/art/world/outdoor/structures/buildings/buildings-shops.json, /art/world/outdoor/structures/buildings/buildings-shops-layers.json]
+  enters: null

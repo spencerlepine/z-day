@@ -1,0 +1,9 @@
+# blast-bunkers: the buildings drawn in buildings-blast-bunkers
+
+- id: blast-bunkers-blast-bunker
+  sheets: [/art/world/outdoor/structures/buildings/buildings-blast-bunkers.json]
+  enters: null
+
+- id: blast-bunkers-blast-bunker-blasted
+  sheets: [/art/world/outdoor/structures/buildings/buildings-blast-bunkers.json]
+  enters: null

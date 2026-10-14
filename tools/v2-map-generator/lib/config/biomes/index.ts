@@ -1,35 +1,11 @@
 // Biomes: the world's natural terrain, an endless pure function of (WORLD_SEED, x, y). They ignore the
 // areas entirely — areas are cut out of the biome map afterwards, and only the world window is sampled.
 //
-// Each biome is one file in this folder (pure data: where it sits in climate space, how much dirt shows,
-// its ground recipe — later its props and buildings). Add a biome = add a file + list it below.
-// Engine: lib/biome/.
-
-import plains from './plains.ts';
-import desert from './desert.ts';
-import lake from './lake.ts';
-import forest from './forest.ts';
-import swamp from './swamp.ts';
-import mangrove from './mangrove.ts';
-import ocean from './ocean.ts';
-import stone from './stone.ts';
-import deepMountain from './deep-mountain.ts';
-import rockySnow from './rocky-snow.ts';
-import tundra from './tundra.ts';
-import mountainPass from './mountain-pass.ts';
-import badlands from './badlands.ts';
-import savanna from './savanna.ts';
-import scrubland from './scrubland.ts';
-import basalt from './basalt.ts';
-import volcano from './volcano.ts';
-import ashland from './ashland.ts';
-import meadow from './meadow.ts';
-import autumnWood from './autumn-wood.ts';
-import denseForest from './dense-forest.ts';
-import taiga from './taiga.ts';
-import pineBarrens from './pine-barrens.ts';
-import deadForest from './dead-forest.ts';
-import urban from './urban.ts';
+// The biomes themselves are game content: content/data/biomes/*.yaml (schema and field docs in its
+// _common.yaml), read here and shaped into the types below. Add a biome = add an entry to one of those
+// files. This file owns only the engine-side types and tunables. Engine: lib/biome/.
+import { readEntries } from '../content.ts';
+import { dead, living } from '../forest.ts';
 
 // One ground rule of a biome's recipe: `base` fills the biome, `patches` scatter noise blobs, `border`
 // grows inward from the biome's edge (`within` tiles, or a [min, max] range wandering along a field).
@@ -90,12 +66,51 @@ export interface Biome {
   forest?: ForestRule;
 }
 
-const BIOMES: Biome[] = [
-  plains, desert, lake, forest, swamp,
-  mangrove, ocean, stone, deepMountain, rockySnow, tundra, mountainPass,
-  badlands, savanna, scrubland, basalt, volcano, ashland,
-  meadow, autumnWood, denseForest, taiga, pineBarrens, deadForest, urban,
-];
+// One biome as content/data/biomes/*.yaml writes it. Only the fields the generator paints from; the rest
+// (nameKey, sheets, spawnTables, ambient, weather, effects) are for the game and the content tests.
+interface BiomeEntry {
+  id: string;
+  climate: Biome['climate'];
+  dirt: number;
+  stairs: NonNullable<BiomeDepth['stairs']>;
+  riverSource: boolean;
+  ground: GroundRule[];
+  props: PropRule[];
+  // `growth` + `species` expands to the standard living / dead tiers (lib/config/forest.ts); otherwise
+  // the entry gives its own `trees` + `fill`.
+  forest: null | ({ cover: number; on?: string[] } & ({ growth: 'living' | 'dead'; species: string[] } | Pick<ForestRule, 'trees' | 'fill'>));
+}
+
+function toBiome(entry: BiomeEntry): Biome {
+  const { forest } = entry;
+  return {
+    id: entry.id,
+    climate: entry.climate,
+    depth: { stairs: entry.stairs },
+    dirt: entry.dirt,
+    ...(entry.riverSource ? { riverSource: {} } : {}),
+    ground: entry.ground,
+    ...(entry.props.length ? { props: entry.props } : {}),
+    ...(forest
+      ? {
+          forest: {
+            cover: forest.cover,
+            ...(forest.on ? { on: forest.on } : {}),
+            ...('growth' in forest
+              ? (forest.growth === 'dead' ? dead : living)(forest.species)
+              : { trees: forest.trees, fill: forest.fill }),
+          },
+        }
+      : {}),
+  };
+}
+
+// Every biome, sorted by id. The engine reads BIOMES in order (props claim ground largest block first, ties
+// in list order; climate and coverage ties go to the first biome), so the order must come from the content
+// itself, never from which file an entry sits in or where: moving an entry between files changes nothing.
+const BIOMES: Biome[] = readEntries<BiomeEntry>('biomes')
+  .map(toBiome)
+  .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
 
 // Ground materials, bottom → top. A higher material draws its ragged edge over a lower one, and the
 // lower one runs on underneath it (so grass meets sand with a grass edge, no dirt seam). Liquids are

@@ -1,0 +1,25 @@
+# botanical: the buildings drawn in buildings-botanical
+
+- id: botanical-palm-house
+  sheets: [/art/world/outdoor/structures/buildings/buildings-botanical.json]
+  enters: null
+
+- id: botanical-curved-range
+  sheets: [/art/world/outdoor/structures/buildings/buildings-botanical.json]
+  enters: null
+
+- id: botanical-long-greenhouse
+  sheets: [/art/world/outdoor/structures/buildings/buildings-botanical.json]
+  enters: null
+
+- id: botanical-potting-shed
+  sheets: [/art/world/outdoor/structures/buildings/buildings-botanical.json]
+  enters: null
+
+- id: botanical-bandstand
+  sheets: [/art/world/outdoor/structures/buildings/buildings-botanical.json]
+  enters: null
+
+- id: botanical-ticket-kiosk
+  sheets: [/art/world/outdoor/structures/buildings/buildings-botanical.json]
+  enters: null

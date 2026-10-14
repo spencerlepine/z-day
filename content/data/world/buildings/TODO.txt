@@ -1,1 +1,0 @@
-# id, sprite -> art/world/outdoor/structures/buildings, footprint, door position, enters -> rooms id, variants

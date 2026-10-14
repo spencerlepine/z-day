@@ -1,0 +1,17 @@
+# port-warehouses: the buildings drawn in buildings-port-warehouses
+
+- id: port-transit-shed
+  sheets: [/art/world/outdoor/structures/buildings/buildings-port-warehouses.json]
+  enters: null
+
+- id: port-bonded-brick
+  sheets: [/art/world/outdoor/structures/buildings/buildings-port-warehouses.json]
+  enters: null
+
+- id: port-cold-storage
+  sheets: [/art/world/outdoor/structures/buildings/buildings-port-warehouses.json]
+  enters: null
+
+- id: port-sawtooth-cfs
+  sheets: [/art/world/outdoor/structures/buildings/buildings-port-warehouses.json]
+  enters: null

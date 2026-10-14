@@ -1,0 +1,9 @@
+# gas-canopies: the buildings drawn in buildings-gas-canopies
+
+- id: gas-canopy-red
+  sheets: [/art/world/outdoor/structures/buildings/buildings-gas-canopies.json]
+  enters: null
+
+- id: gas-canopy-blue
+  sheets: [/art/world/outdoor/structures/buildings/buildings-gas-canopies.json]
+  enters: null

@@ -1,0 +1,13 @@
+# boathouses: the buildings drawn in buildings-boathouses
+
+- id: boathouses-boathouse-tin
+  sheets: [/art/world/outdoor/structures/buildings/buildings-boathouses.json]
+  enters: null
+
+- id: boathouses-boathouse-shake
+  sheets: [/art/world/outdoor/structures/buildings/buildings-boathouses.json]
+  enters: null
+
+- id: boathouses-boathouse-leanto
+  sheets: [/art/world/outdoor/structures/buildings/buildings-boathouses.json]
+  enters: null

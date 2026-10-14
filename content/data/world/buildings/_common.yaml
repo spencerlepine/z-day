@@ -1,0 +1,14 @@
+# schema for every building in this folder: one file per building art sheet (cabins, barns, churches, ...), each a list of buildings
+# every building lists every field below; the value here is the field's type ([] list, {} map, '' text, 0 number, false yes/no, null map or null when unused)
+# enforced by content/content.test.ts
+# a building is one model the building tool draws (.claude/tools/art/world/structures/buildings); areas place buildings by id (world/areas `buildings`)
+# its art is never described here: the sheet's JSON already holds every variant, its footprint, door cell and description, written by the tool
+# fields:
+#   id: the model name in the art; its variants are the sheet's objects named <id>-<facing>-h<height>-<condition>
+#     facing: n | e | s | w (the side its door faces), height: storeys (1..3), condition: intact | damaged | burnt | collapsed | abandoned-1 | abandoned-2 | mossy-1 | mossy-2 | fortified-1 | fortified-2
+#   sheets: served paths of the art sheet JSONs holding its variants (/art/world/outdoor/structures/buildings/buildings-<family>.json);
+#     more than one when the tool draws extra conditions into a second sheet (buildings-<family>-layers.json: fortified-1, fortified-2)
+#   enters -> world/rooms id its door leads into; null = the door is art only (a facade)
+id: ''
+sheets: []
+enters: null

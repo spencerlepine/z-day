@@ -2,31 +2,25 @@
 
 # mesa, clay and canyon: steep clay mesas, dry gulches, rock spires, gnarled dead junipers
 - id: badlands
+  # TODO(art): clay ground, juniper trees (dead), mesa-rocks; until drawn, dirt stands in for clay and the trees are the placeholder.
+  # then: ground clay base + rock + gravel; forest { on: [clay, gravel, dirt], growth: dead, species: [juniper] };
+  # props: rock-spire-* 3, hoodoo-* 2 (block 6, 0.12) | rock-medium/large/cluster, bush-dead-*, yucca-variation-* (block 4) | tumbleweed, tall-grass-dry (block 3)
   nameKey: biome.badlands.name
   climate: { temp: 0.82, moisture: 0.05, mountainous: 0.8 }
   dirt: 0.05
   stairs: stone
   riverSource: false
   ground:
-    - { material: clay, base: true }
+    - { material: dirt, base: true }
     - { material: rock, patches: { scale: 26, coverage: 0.15 } }
     - { material: gravel, patches: { scale: 20, coverage: 0.1 } }
   sheets:
     - /art/world/outdoor/biome/terrain/dirt.png
-    - /art/world/outdoor/biome/terrain/clay.png
     - /art/world/outdoor/biome/terrain/rock.png
     - /art/world/outdoor/biome/terrain/gravel.png
-    - /art/world/outdoor/biome/props/juniper-trees.json
-    - /art/world/outdoor/biome/props/mesa-rocks.json
-    - /art/world/outdoor/biome/props/boulders.json
-    - /art/world/outdoor/biome/props/shrubs.json
-    - /art/world/outdoor/biome/props/desert-flora.json
-    - /art/world/outdoor/biome/decor/ground-cover.json
-  forest: { cover: 0.08, on: [clay, gravel, dirt], growth: dead, species: [juniper] }
-  props:
-    - { block: 6, chance: 0.12, on: [clay, rock, gravel], objects: { rock-spire-*: 3, hoodoo-*: 2 } }
-    - { block: 4, chance: 0.15, on: [clay, rock, gravel, dirt], objects: { rock-medium-*: 3, rock-large-*: 2, rock-cluster-*: 2, bush-dead-*: 3, yucca-variation-*: 1 } }
-    - { block: 3, chance: 0.15, on: [clay, gravel, dirt], objects: { tumbleweed: 1, tall-grass-dry: 2 } }
+    - /art/world/outdoor/biome/props/placeholder-trees.json
+  forest: { cover: 0.08, trees: { edge: { placeholder-tree: 1 }, mid: { placeholder-tree: 1 }, core: { placeholder-tree: 1 } }, fill: { placeholder-tree: 1 } }
+  props: []
   spawnTables: [badlands]
   ambient: /sfx/ambient/loops/desert-wind.ogg
   weather: { clear: 8, sandstorm: 2 }
@@ -34,6 +28,7 @@
 
 # dry grassland with lone flat-topped acacias
 - id: savanna
+  # TODO(art): acacia trees (living); until drawn the trees are the placeholder. then: forest { cover: 0.12, growth: living, species: [acacia] }
   nameKey: biome.savanna.name
   climate: { temp: 0.8, moisture: 0.35, mountainous: 0.15 }
   dirt: 0.08
@@ -48,12 +43,12 @@
     - /art/world/outdoor/biome/terrain/dead-grass.png
     - /art/world/outdoor/biome/terrain/grass.png
     - /art/world/outdoor/biome/terrain/gravel.png
-    - /art/world/outdoor/biome/props/acacia-trees.json
+    - /art/world/outdoor/biome/props/placeholder-trees.json
     - /art/world/outdoor/biome/props/oak-trees.json
     - /art/world/outdoor/biome/props/boulders.json
     - /art/world/outdoor/biome/props/shrubs.json
     - /art/world/outdoor/biome/decor/ground-cover.json
-  forest: { cover: 0.12, growth: living, species: [acacia] }
+  forest: { cover: 0.12, trees: { edge: { placeholder-tree: 1 }, mid: { placeholder-tree: 1 }, core: { placeholder-tree: 1 } }, fill: { placeholder-tree: 1 } }
   props:
     - { block: 4, chance: 0.08, objects: { bush-dead-*: 2, bush-low-small: 1, rock-medium-*: 1, oak-stump-small: 1 } }
     - { block: 3, chance: 0.35, objects: { tall-grass-dry: 3, tall-grass-variation-*: 1 } }
@@ -156,27 +151,23 @@
 
 # dark volcanic rock flats, basalt columns, scorched snags
 - id: basalt
+  # TODO(art): basalt ground (a rock recolor), scorched trees (dead), volcanic-rocks; until drawn, dirt + rock stand in and the trees are the placeholder.
+  # then: ground basalt base + ash patches; forest { on: [basalt, ash, dirt], growth: dead, species: [scorched] };
+  # props: basalt-column-* 3, basalt-column-cluster-* 1 (block 6, 0.12) | basalt-boulder-* 4, bush-dead-* 1 (block 4, 0.15)
   nameKey: biome.basalt.name
   climate: { temp: 0.95, moisture: 0.3, mountainous: 0.7 }
   dirt: 0.04
   stairs: stone
   riverSource: false
   ground:
-    - { material: basalt, base: true }
-    - { material: ash, patches: { scale: 22, coverage: 0.08 } }
+    - { material: dirt, base: true }
+    - { material: rock, patches: { scale: 24, coverage: 0.25 } }
   sheets:
     - /art/world/outdoor/biome/terrain/dirt.png
-    - /art/world/outdoor/biome/terrain/basalt.png
-    - /art/world/outdoor/biome/terrain/ash.png
-    - /art/world/outdoor/biome/props/scorched-trees.json
-    - /art/world/outdoor/biome/props/volcanic-rocks.json
-    - /art/world/outdoor/biome/props/shrubs.json
-    - /art/world/outdoor/biome/decor/ground-cover.json
-  forest: { cover: 0.06, on: [basalt, ash, dirt], growth: dead, species: [scorched] }
-  props:
-    - { block: 6, chance: 0.12, objects: { basalt-column-*: 3, basalt-column-cluster-*: 1 } }
-    - { block: 4, chance: 0.15, objects: { basalt-boulder-*: 4, bush-dead-*: 1 } }
-    - { block: 3, chance: 0.08, objects: { tall-grass-dry: 1 } }
+    - /art/world/outdoor/biome/terrain/rock.png
+    - /art/world/outdoor/biome/props/placeholder-trees.json
+  forest: { cover: 0.06, trees: { edge: { placeholder-tree: 1 }, mid: { placeholder-tree: 1 }, core: { placeholder-tree: 1 } }, fill: { placeholder-tree: 1 } }
+  props: []
   spawnTables: [basalt]
   ambient: /sfx/ambient/loops/ash-wind.ogg
   weather: { clear: 8, ashfall: 2 }
@@ -184,28 +175,24 @@
 
 # scorched volcanic peak: obsidian, lava pools, burnt trunks
 - id: volcano
+  # TODO(art): obsidian + basalt ground, lava, obsidian shards, scorched trunks; until drawn, dirt + rock + gravel stand in and the trees are the placeholder.
+  # then: ground obsidian base + basalt + lava patches; no forest; props: scorched-tree-small-dead, scorched-stump-small, obsidian-shard-*, basalt-column-*, basalt-boulder-*
   nameKey: biome.volcano.name
   climate: { temp: 1, moisture: 0.02, mountainous: 1 }
   dirt: 0.03
   stairs: stone
   riverSource: false
   ground:
-    - { material: obsidian, base: true }
-    - { material: basalt, patches: { scale: 22, coverage: 0.25 } }
-    - { material: ash, patches: { scale: 18, coverage: 0.08 } }
-    - { material: lava, patches: { scale: 20, coverage: 0.06 } }
+    - { material: dirt, base: true }
+    - { material: rock, patches: { scale: 22, coverage: 0.25 } }
+    - { material: gravel, patches: { scale: 18, coverage: 0.08 } }
   sheets:
     - /art/world/outdoor/biome/terrain/dirt.png
-    - /art/world/outdoor/biome/terrain/obsidian.png
-    - /art/world/outdoor/biome/terrain/basalt.png
-    - /art/world/outdoor/biome/terrain/ash.png
-    - /art/world/shared/water/lava.png
-    - /art/world/outdoor/biome/props/scorched-trees.json
-    - /art/world/outdoor/biome/props/volcanic-rocks.json
-  forest: null
-  props:
-    - { block: 4, chance: 0.15, on: [obsidian, basalt, ash], objects: { scorched-tree-small-dead: 2, scorched-stump-small: 1, obsidian-shard-*: 3, basalt-column-*: 2, basalt-boulder-*: 1 } }
-    - { block: 3, chance: 0.1, on: [obsidian, basalt, ash], objects: { obsidian-shard-*: 1, basalt-boulder-*: 1 } }
+    - /art/world/outdoor/biome/terrain/rock.png
+    - /art/world/outdoor/biome/terrain/gravel.png
+    - /art/world/outdoor/biome/props/placeholder-trees.json
+  forest: { cover: 0.05, trees: { edge: { placeholder-tree: 1 }, mid: { placeholder-tree: 1 }, core: { placeholder-tree: 1 } }, fill: { placeholder-tree: 1 } }
+  props: []
   spawnTables: [volcano]
   ambient: /sfx/ambient/loops/lava.ogg
   weather: { ashfall: 6, clear: 4 }

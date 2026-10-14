@@ -1,0 +1,37 @@
+# concrete: the buildings drawn in buildings-concrete
+
+- id: concrete-small-block
+  sheets: [/art/world/outdoor/structures/buildings/buildings-concrete.json]
+  enters: null
+
+- id: concrete-medium-block
+  sheets: [/art/world/outdoor/structures/buildings/buildings-concrete.json]
+  enters: null
+
+- id: concrete-small-shelled
+  sheets: [/art/world/outdoor/structures/buildings/buildings-concrete.json]
+  enters: null
+
+- id: concrete-small-gutted
+  sheets: [/art/world/outdoor/structures/buildings/buildings-concrete.json]
+  enters: null
+
+- id: concrete-medium-shelled
+  sheets: [/art/world/outdoor/structures/buildings/buildings-concrete.json]
+  enters: null
+
+- id: concrete-medium-blown
+  sheets: [/art/world/outdoor/structures/buildings/buildings-concrete.json]
+  enters: null
+
+- id: concrete-medium-stub
+  sheets: [/art/world/outdoor/structures/buildings/buildings-concrete.json]
+  enters: null
+
+- id: concrete-foundation
+  sheets: [/art/world/outdoor/structures/buildings/buildings-concrete.json]
+  enters: null
+
+- id: concrete-foundation-small
+  sheets: [/art/world/outdoor/structures/buildings/buildings-concrete.json]
+  enters: null

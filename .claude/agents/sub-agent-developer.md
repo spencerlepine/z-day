@@ -65,7 +65,7 @@ out of scope · expected files · restart notes (on a retry).
 ## QA play-testing
 
 Unit tests prove the logic; QA proves the player actually sees and gets it. The QA agent plays
-your worktree's build in a headless browser through `tools/browser-play-tester` and the game's
+your worktree's build in a headless browser through `.claude/tools/browser-player-tester` and the game's
 `?mode=llm` debug API, which it learns at runtime from `help()`. It returns `PASS`, `FAIL` or
 `BLOCKED` with screenshots or a video as evidence.
 

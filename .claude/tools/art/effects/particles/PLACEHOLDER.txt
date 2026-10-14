@@ -1,4 +1,0 @@
-STATUS: EXISTS - tools/vfx-animation-generator
-Covers: smoke, fire, explosions, gas, steam, muzzle flash, impacts, hit sparks, death puffs, trails, smash (wood/metal/cardboard), blood/dust; in-flight projectiles (bullets, arrows, spit); player pickup/level-up sparkle
-Spec: content/art/world/shared/{vfx,vfx/combat,projectiles}, content/art/world/characters/player/vfx
-Output: <size>-<id>-sheet.png + json -> sprites/vfx/<id>/ (sprites/effects/ is legacy; fold in)

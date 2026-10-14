@@ -5,6 +5,8 @@ overgrown variants. See README.md.
     python3 generate-outdoor-walls.py                 # every material, to output/ only
     python3 generate-outdoor-walls.py brick hedge     # just these (mockups too)
     python3 generate-outdoor-walls.py --ship          # also into src/assets
+    python3 generate-outdoor-walls.py --preview-only brick   # quick look: one small grass patch of that
+                                                      # material (default: the first), 3x, in output/preview-only/
 """
 import copy
 import json
@@ -341,6 +343,17 @@ def main():
     classes = load_classes()
     template, obj_name, obj, pieces = load_pieces()
     tfirst = template['firstgid']
+    if '--preview-only' in sys.argv:
+        out = OUTPUT / 'preview-only'
+        out.mkdir(parents=True, exist_ok=True)
+        small = compound(**SMALL)
+        for mat in mats[:1] if not args else mats:
+            _, images = build(mat, classes, pieces)
+            path = out / f"{mat['name']}.png"
+            draw_patch(small, images, tfirst, 'grass', 'intact').resize(
+                (small[0] * T * 3, small[1] * T * 3), Image.NEAREST).save(path)
+            print(f'preview: {path}')
+        return
     MOCKUPS.mkdir(parents=True, exist_ok=True)
     big = compound(**PATCH)
     small = compound(**SMALL)

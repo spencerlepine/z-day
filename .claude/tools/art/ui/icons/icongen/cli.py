@@ -58,6 +58,18 @@ def cmd_render(a):
     paths = all_icons() if a.all or not a.icons else [p for p in all_icons() if Icon(p).name in a.icons]
     if not paths:
         sys.exit("nothing to render")
+    if a.preview_only:
+        # Quick look: the named icons (default: the first), one contact sheet, nothing else written.
+        icons, warns, themes = build(paths if a.icons else paths[:1])
+        d = os.path.join(out_dir(), "preview-only")
+        os.makedirs(d, exist_ok=True)
+        path = os.path.join(d, "contact.png")
+        pv.contact([(i.name, img) for i, img in icons], themes).save(path)
+        for icon, _ in icons:
+            for w in warns[icon.name]:
+                print(f"  WARNING: {icon.name}: {w}")
+        print(f"preview: {path}")
+        return
     icons, warns, themes = build(paths)
     d = out_dir()
     for icon, img in icons:
@@ -134,6 +146,8 @@ def main(argv=None):
     r = sub.add_parser("render", help="render icon(s) -> output/<icon>.png, contact.png, overlay.png")
     r.add_argument("icons", nargs="*", help="frame names (default: every icon)")
     r.add_argument("--all", action="store_true")
+    r.add_argument("--preview-only", action="store_true",
+                   help="quick look: only the named icons (default: the first), one contact sheet in output/preview-only/")
     r.set_defaults(fn=cmd_render)
     i = sub.add_parser("import", help="write ONE sheet's PNG + JSON into src/assets/sprites/hud/")
     i.add_argument("sheet", help="a folder under icons/, e.g. debuff-icons")

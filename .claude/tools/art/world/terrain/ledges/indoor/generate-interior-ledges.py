@@ -9,6 +9,9 @@ sheet per interior material. Forked from .claude/tools/art/world/terrain/ledges/
     python3 generate-interior-ledges.py concrete        # just these materials (mockups too)
     python3 generate-interior-ledges.py --ship          # sheets into src/assets, the lock, the keys file
     LEDGE_MAPS=80 python3 generate-interior-ledges.py   # quick iteration (default 1500 per family)
+    python3 generate-interior-ledges.py --preview-only concrete   # quick look: the room scene in one material
+                                                        # (default: the first) at 2x in output/preview-only/,
+                                                        # LEDGE_MAPS default 40; no sheet, keys or lock
 
 EDGE pieces are cut from rendered placements (halfledge.py) and keyed by their window (outline.py); their slots
 are pinned in `pieces.lock.json`, so a gid never moves once a map stores it. STAIR pieces are drawn by hand
@@ -50,7 +53,7 @@ SPAN = HALF_BLOCK + CLIFF_BLOCK
 # After every style's span, per style a RAILED block (fence.py): the cliff pieces with a drop edge again, a safety
 # railing along it, slot for slot (gid = firstgid + len(styles) * SPAN + styleIndex * CLIFF_BLOCK + slot).
 AUTO_BASE = 32       # edge pieces start here in a half block; stairs below
-MAPS = int(os.environ.get('LEDGE_MAPS', 1500))
+MAPS = int(os.environ.get('LEDGE_MAPS', 40 if '--preview-only' in sys.argv else 1500))
 
 # Sheet `indoor-ledges-<material>`'s firstgid — APPEND ONLY, one 10,000-gid range each from 6,000,001 (4,000,001+ is `wall-decals`').
 FIRSTGIDS = {
@@ -419,6 +422,19 @@ def main():
     tables = enumerate_all(scenes.placements())
     slots = slot(tables, write_lock=ship)
     where = indices(slots)
+    if '--preview-only' in sys.argv:
+        material = mats[0]
+        _, _, images = build_material(material, slots, where, shadows)
+        lookup = scenes.Lookup(keys_json(slots, where, tables, MATERIALS))
+        W, H, ps = scenes.scenes()['room']
+        st = styles_of(material['name'])
+        im = scenes.compose(material['name'], images, lookup, W, H, ps,
+                            style_of=lambda i: st[1] if i >= 3 and len(st) > 1 else st[0])
+        out = OUTPUT / 'preview-only' / f"{material['name']}-room.png"
+        out.parent.mkdir(parents=True, exist_ok=True)
+        im.resize((im.width * 2, im.height * 2), Image.NEAREST).save(out)
+        print(f'preview: {out}')
+        return 0
     OUTPUT.mkdir(exist_ok=True)
     dest = STATIC if ship else OUTPUT
     by_material = {}

@@ -7,6 +7,8 @@ Interior wall sheets: the grayscale `indoor-rooms` template re-skinned in every 
     python3 generate-interior-walls.py --ship                     # material sheets into src/assets
     python3 generate-interior-walls.py --ship-base drywall        # overwrite the canonical
                                                                   # 16x16-indoor-rooms.* with this material
+    python3 generate-interior-walls.py --preview-only drywall     # quick look: one room plan in that material
+                                                                  # (default: the first), output/preview-only/
 """
 import copy
 import json
@@ -180,7 +182,7 @@ def main():
     shadows = flag('--shadows-enabled', True)
     ship = '--ship' in argv
     ship_base = argv[argv.index('--ship-base') + 1] if '--ship-base' in argv else None
-    skip = {'--ship'}
+    skip = {'--ship', '--preview-only'}
     if '--shadows-enabled' in argv:
         i = argv.index('--shadows-enabled')
         skip |= {argv[i], argv[i + 1]}
@@ -202,6 +204,15 @@ def main():
     weathered = weathered_pieces(pieces)
     by_name = {p['name']: p['index'] for p in pieces}
     by_name.update({d['name']: d['index'] for d in decor})
+    if '--preview-only' in argv:
+        out = OUTPUT / 'preview-only'
+        out.mkdir(parents=True, exist_ok=True)
+        for mat in mats if args else mats[:1]:
+            _, _, images = build(mat, classes, tones, scales, pieces, decor, weathered, shadows)
+            path = out / f"{mat['name']}.png"
+            draw_plan(PLANS[0][1], images, by_name).save(path)
+            print(f'preview: {path}')
+        return
     MOCKUPS.mkdir(parents=True, exist_ok=True)
 
     template_images = {}

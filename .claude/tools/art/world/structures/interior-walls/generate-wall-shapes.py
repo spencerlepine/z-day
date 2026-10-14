@@ -5,6 +5,9 @@ Shaped interior wall sheets: the flat sheets re-drawn with bevelled, rounded, br
     python3 generate-wall-shapes.py mine-rock                 # just this material
     python3 generate-wall-shapes.py --shapes rocky-low-poly   # just this shape
     python3 generate-wall-shapes.py --ship                    # also into src/assets (sheets) and shape-tables/
+    python3 generate-wall-shapes.py --preview-only mine-rock --shapes rocky-low-poly
+                                                              # quick look: one room for the first matching pair,
+                                                              # output/preview-only/; no sheets or shape-tables/
 
 Per (material, shape) it writes `indoor-rooms-<material>--<shape>` (the flat sheet's layout: each wall piece's
 default tile at its base index, decor rows on shapes that allow decals, weathered twins), `indoor-wall-extras-
@@ -189,6 +192,18 @@ def main():
             raise SystemExit(f'{m}: SHAPE_LISTS and SLOTS disagree - add the pair to SLOTS (append only)')
     tpl = Template()
     ref = build.Shaper(FlatKit(tpl, by_name[REFERENCE]))
+    if '--preview-only' in argv:
+        m, shape = todo[0]
+        lay, plans = build.layout(ref, shape, tpl.cells)
+        shaper = ref if m == REFERENCE else build.Shaper(FlatKit(tpl, by_name[m]))
+        default, extra = build.render(shaper, shape, lay)
+        sc, wall = build.rebuild(shaper, plans['suite'], lay, default, extra)
+        im = sc.render(wall)
+        out = OUTPUT / 'preview-only' / f'{m}--{shape}.png'
+        out.parent.mkdir(parents=True, exist_ok=True)
+        im.resize((im.width * 3, im.height * 3), Image.NEAREST).save(out)
+        print(f'preview: {out}')
+        return
     layouts = {}
     for shape in sorted({s for _, s in todo}):
         layouts[shape], plans = build.layout(ref, shape, tpl.cells)

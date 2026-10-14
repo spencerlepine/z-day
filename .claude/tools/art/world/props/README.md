@@ -23,6 +23,15 @@ sheets/<name>.sheet.yaml    ──► python3 -m objgen sheet <sheet>   ──�
                                 python3 -m objgen forest [sheets] ──► output/forest/forest.png  (mock map)
 ```
 
+## Quick look (`--preview-only`)
+
+Iterate with this, not a full build: it renders only what one or two small previews need and writes them to `output/preview-only/` (git-ignored). It never writes `src/assets`, sheets, JSON, keys, locks or registries. Run the full command once the preview looks right.
+
+```bash
+python3 -m objgen render --preview-only models/<folder>/<name>.object.yaml
+python3 -m objgen sheet --preview-only sheets/<sheet>.sheet.yaml     # its first two objects
+```
+
 Needs numpy, pillow, pyyaml (`pip install -r requirements.txt`). A small tree renders in ~1-2 s.
 Everything is deterministic: same file, same pixels.
 

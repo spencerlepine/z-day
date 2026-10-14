@@ -23,6 +23,15 @@ $PY -m spritegen preview models/mounted-mk19.model   # -> output/mounted-mk19/pr
 A relative `output.dir` resolves against the tool that owns the model, so these renders land in this
 folder's `output/<name>/`, not the engine's.
 
+## Quick look (`--preview-only`)
+
+Iterate with this, not a full build: it renders only what one or two small previews need and writes them to `output/preview-only/` (git-ignored). It never writes `src/assets`, sheets, JSON, keys, locks or registries. Run the full command once the preview looks right.
+
+```bash
+$PY -m spritegen preview models/<name>.model --preview-only
+$PY scripts/mounted-weapons/make-previews.py --preview-only <name>   # with the player
+```
+
 ## Guides
 
 - `scripts/mounted-weapons/README.md`: the mounted guns, full-turn vs coned guns, fire sheets, the tank

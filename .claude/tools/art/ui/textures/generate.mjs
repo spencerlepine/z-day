@@ -2,6 +2,9 @@
 // noise + ASCII pixel grids, written through a minimal PNG encoder. Output is deterministic, so a
 // rerun only changes the PNGs whose recipe changed. See README.md.
 // Usage (repo root): node .claude/tools/art/ui/textures/generate.mjs
+// Quick look:        node .claude/tools/art/ui/textures/generate.mjs --preview-only [name-part ...]
+//   only the textures whose file name contains a name-part (default: the first one), 8x, into this
+//   tool's output/preview-only/; src/assets is not touched.
 import { execFileSync } from 'child_process';
 import fs from 'fs';
 import path from 'path';
@@ -13,7 +16,12 @@ const ROOT = execFileSync('git', ['rev-parse', '--show-toplevel'], {
   cwd: path.dirname(fileURLToPath(import.meta.url)),
   encoding: 'utf8',
 }).trim();
-const OUT = path.join(ROOT, 'src/assets/sprites/ui');
+const ARGS = process.argv.slice(2);
+const PREVIEW = ARGS.includes('--preview-only');
+const ONLY = ARGS.filter((a) => !a.startsWith('--'));
+const OUT = PREVIEW
+  ? path.join(path.dirname(fileURLToPath(import.meta.url)), 'output/preview-only')
+  : path.join(ROOT, 'src/assets/sprites/ui');
 fs.mkdirSync(OUT, { recursive: true });
 
 /*
@@ -74,7 +82,19 @@ function png(w, h, px) {
 const rgba = (hex, a = 255) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).concat(a);
 let seed = 1;
 const rnd = () => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
+let previewed = 0;
 function write(name, w, h, px) {
+  if (PREVIEW) {
+    // Pixels are still evaluated in png()'s order, so the shared rnd() stream matches a full run.
+    const cells = [];
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) cells.push(px(x, y));
+    if (ONLY.length ? !ONLY.some((o) => name.includes(o)) : previewed > 0) return;
+    previewed++;
+    const k = 8;
+    fs.writeFileSync(path.join(OUT, name), png(w * k, h * k, (x, y) => cells[Math.floor(y / k) * w + Math.floor(x / k)]));
+    console.log('preview:', path.join(OUT, name));
+    return;
+  }
   fs.writeFileSync(path.join(OUT, name), png(w, h, px));
   console.log('wrote', name);
 }

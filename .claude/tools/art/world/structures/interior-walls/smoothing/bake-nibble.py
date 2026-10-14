@@ -4,6 +4,8 @@ Bakes the NIBBLE look for mass-wall rooms: a per-room tile sheet plus a patch th
     python3 bake-nibble.py                 # every room with mass walls
     python3 bake-nibble.py 012-001_room    # just this one
     python3 bake-nibble.py --check         # re-verify the committed patches/sheets without writing
+    python3 bake-nibble.py --preview-only 012-001_room   # quick look: flat vs shaped walls of one room (default: the
+                                                         # first candidate), 3x, in output/preview-only/; writes nothing else
 
 On a mass wall's silhouette every convex 90-degree corner loses an 8x8 block and every concave corner gains one, so a
 16px staircase becomes 8px steps (README.md). The wall art is a band model of the floor (bands.py): pixels whose class the
@@ -283,6 +285,22 @@ def main():
     check = '--check' in args
     styles = [args[args.index('--style') + 1]] if '--style' in args else list(STYLES)
     ids = [a for i, a in enumerate(args) if not a.startswith('--') and (i == 0 or args[i - 1] != '--style')] or layout.candidates()
+    if '--preview-only' in args:
+        if not ids:
+            raise SystemExit('no room with mass walls to preview')
+        b = bake(ids[0], styles[0])
+        if b is None:
+            raise SystemExit(f'{ids[0]} [{styles[0]}]: nothing to shape')
+        flat, shaped = b['A'], b['N']
+        both = np.zeros((flat.shape[0], flat.shape[1] * 2 + 8, 4), np.uint8)
+        both[:, :flat.shape[1]] = flat
+        both[:, flat.shape[1] + 8:] = shaped
+        img = Image.fromarray(both, 'RGBA')
+        out = HERE / 'output' / 'preview-only' / f'{ids[0]}-{styles[0]}.png'
+        out.parent.mkdir(parents=True, exist_ok=True)
+        img.resize((img.width * 3, img.height * 3), Image.NEAREST).save(out)
+        print(f'preview: {out}')
+        return
     for style in styles:
         st = STYLES[style]
         for mid in ids:

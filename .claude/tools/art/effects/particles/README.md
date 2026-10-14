@@ -14,6 +14,14 @@ models/<effect>.model  ──►  python -m vfxgen build  ──►  output/<eff
    optional static parts)                                output/<effect>/preview/*.gif, *_strip.png
 ```
 
+## Quick look (`--preview-only`)
+
+Iterate with this, not a full build: it renders only what one or two small previews need and writes them to `output/preview-only/` (git-ignored). It never writes `src/assets`, sheets, JSON, keys, locks or registries. Run the full command once the preview looks right.
+
+```bash
+python3 -m vfxgen build --preview-only models/<effect>.model
+```
+
 Nothing here is wired into the game yet: the sheets stay under `output/` (anything under
 `src/assets/` that nothing references fails the build). Moving them to `src/assets/sprites/vfx/`
 is part of the later wiring task.

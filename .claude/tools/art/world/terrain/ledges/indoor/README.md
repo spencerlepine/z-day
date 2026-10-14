@@ -16,6 +16,14 @@ python3 generate-interior-ledges.py --shadows-enabled false
 LEDGE_MAPS=40 python3 generate-interior-ledges.py    # quick iteration (default 1500 per family)
 ```
 
+## Quick look (`--preview-only`)
+
+Iterate with this, not a full build: it renders only what one or two small previews need and writes them to `output/preview-only/` (git-ignored). It never writes `src/assets`, sheets, JSON, keys, locks or registries. Run the full command once the preview looks right.
+
+```bash
+python3 generate-interior-ledges.py --preview-only concrete
+```
+
 Needs numpy and pillow, and `.claude/tools/art/world/structures/interior-walls` beside it (imported read-only). A full run takes about
 three and a half minutes on 16 cores. Look at, in `output/`: `room-<material>-3x.png` (a factory-scale room),
 `corners-3x.png` (every corner style), `elevation-3x.png`, `indent-3x.png`, `multilayer-3x.png` (pyramid rings),

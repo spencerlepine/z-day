@@ -16,7 +16,24 @@ def out_dir(*parts):
     return d
 
 
+def preview_only(paths, yaw=None, supersample=None):
+    """Quick look: each object at one view, 3x on grass, in output/preview-only/<name>.png; nothing else written."""
+    d = out_dir("preview-only")
+    for path in paths:
+        obj = Object(path)
+        if supersample:
+            obj.rnd["supersample"] = supersample
+        img, warns = render_object(obj, yaw if yaw is not None else obj.views[0])
+        out = os.path.join(d, f"{obj.name}.png")
+        pv.zoom(pv.on_ground(img, pv.GROUNDS["grass"]), 3).save(out)
+        for w in warns:
+            print("WARNING:", w)
+        print("preview:", out)
+
+
 def cmd_render(a):
+    if a.preview_only:
+        return preview_only(a.objects, a.yaw, a.supersample)
     for path in a.objects:
         t = time.time()
         obj = Object(path)
@@ -36,6 +53,14 @@ def cmd_render(a):
 
 
 def cmd_sheet(a):
+    if a.preview_only:
+        import yaml
+        paths = []
+        for path in a.sheets:  # the first two objects of each sheet; the sheet PNG / JSON are not written
+            with open(path) as fh:
+                entries = yaml.safe_load(fh)["objects"][:2]
+            paths += [os.path.join(os.path.dirname(os.path.abspath(path)), e["model"]) for e in entries]
+        return preview_only(paths)
     from .sheet import write_sheet
     bad = False
     for path in a.sheets:
@@ -144,10 +169,14 @@ def main(argv=None):
     r.add_argument("objects", nargs="+")
     r.add_argument("--yaw", type=float, help="one view angle in degrees (default: the file's `views`)")
     r.add_argument("--supersample", type=int, help="override render.supersample (3 for quick drafts)")
+    r.add_argument("--preview-only", action="store_true",
+                   help="quick look: one view, 3x on grass, in output/preview-only/<name>.png")
     r.set_defaults(fn=cmd_render)
     s = sub.add_parser("sheet", help="render a sheet's objects and write the game PNG + JSON")
     s.add_argument("sheets", nargs="+")
     s.add_argument("--workers", type=int)
+    s.add_argument("--preview-only", action="store_true",
+                   help="quick look: the sheet's first two objects in output/preview-only/; no PNG / JSON written")
     s.set_defaults(fn=cmd_sheet)
     f = sub.add_parser("forest", help="mock a forest from built sheets -> output/forest/forest.png")
     f.add_argument("sheets", nargs="*")

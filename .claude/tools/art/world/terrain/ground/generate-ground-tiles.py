@@ -30,6 +30,9 @@ Usage:
     python3 generate-ground-tiles.py --redraw-variants   redraw every variants/*.png from VARIANTS first
     python3 generate-ground-tiles.py --redraw-variants sand grass   ...only those terrains
     python3 generate-ground-tiles.py --out mud           stage a new terrain in output/ (see below)
+    python3 generate-ground-tiles.py --preview-only mud  quick look: just that terrain's sheet (default: the
+                                                         first one), 4x, into output/preview-only/; writes
+                                                         nothing else (no src/assets, variants/, tilesets.json)
 
 Indoor floors (the shared house set) add three things: a PATTERN (planks, checker, tile grid) laid
 over every pixel of the terrain colour, RECTS terrains (rugs) built with straight edges instead of
@@ -11422,24 +11425,38 @@ def write_entry_key(name: str, key: str, value) -> None:
     REGISTRY.write_text(json.dumps(registry, indent=2) + "\n")
 
 
+def save_preview(image: Image.Image, path: Path, scale: int = 4) -> None:
+    """--preview-only: the sheet at `scale`x (nearest neighbour), nothing else written."""
+    image.resize((image.width * scale, image.height * scale), Image.NEAREST).save(path)
+    print(f"preview: {path}")
+
+
 def main(argv: list[str]) -> None:
     redraw = "--redraw-variants" in argv
     staged = "--out" in argv
+    preview = "--preview-only" in argv
     only = {a for a in argv if not a.startswith("--")}
     template = Image.open(TEMPLATE).convert("RGBA")
-    out_dir = STAGING_DIR if staged else OUTPUT_DIR
+    out_dir = STAGING_DIR / "preview-only" if preview else STAGING_DIR if staged else OUTPUT_DIR
     out_dir.mkdir(parents=True, exist_ok=True)
     VARIANTS_DIR.mkdir(parents=True, exist_ok=True)
     imported = {e["name"] for e in json.loads(REGISTRY.read_text())["tilesets"]}
+    targets = only or {next(iter(REPLACEMENTS))}
 
     for name, color in REPLACEMENTS.items():
-        if staged != (name not in imported) or (staged and only and name not in only):
+        if preview:
+            if name not in targets:
+                continue
+        elif staged != (name not in imported) or (staged and only and name not in only):
             if not staged:
                 print(f"{name}: not imported (no tilesets.json entry) — skipped; build with --out")
             continue
         if name in DECALS:
             path = out_dir / f"{OUTPUT_PREFIX}{name}.png"
             image = decal_sheet(name)
+            if preview:
+                save_preview(image, path)
+                continue
             image.save(path)
             names = [n for n, _ in decal_cells(name)]
             if not staged:
@@ -11459,19 +11476,27 @@ def main(argv: list[str]) -> None:
         if name in VARIANTS:
             wants_redraw = staged or (redraw and (not only or name in only))
             strip_path = variant_strip_path(name, staged)
-            if not strip_path.exists() or wants_redraw:
-                draw_variant_strip(name, base).save(strip_path)
-                extra += f" (drew {strip_path.relative_to(HERE)})"
-            strip = Image.open(strip_path).convert("RGBA")
+            if preview:  # never touch variants/: draw in memory when the strip is missing
+                strip = (Image.open(strip_path).convert("RGBA") if strip_path.exists() and not redraw
+                         else draw_variant_strip(name, base))
+            else:
+                if not strip_path.exists() or wants_redraw:
+                    draw_variant_strip(name, base).save(strip_path)
+                    extra += f" (drew {strip_path.relative_to(HERE)})"
+                strip = Image.open(strip_path).convert("RGBA")
 
             animated = animated_variants(name)
             frames = None
             if animated:
                 frames_path = frames_strip_path(name, staged)
-                if not frames_path.exists() or wants_redraw:
+                if preview:
+                    frames = (Image.open(frames_path).convert("RGBA") if frames_path.exists() and not redraw
+                              else draw_frames_strip(name, base))
+                elif not frames_path.exists() or wants_redraw:
                     draw_frames_strip(name, base).save(frames_path)
                     extra += f" (drew {frames_path.relative_to(HERE)})"
-                frames = Image.open(frames_path).convert("RGBA")
+                if not preview:
+                    frames = Image.open(frames_path).convert("RGBA")
 
             center = sheet.crop((CENTER[0] * TILE, CENTER[1] * TILE, (CENTER[0] + 1) * TILE, (CENTER[1] + 1) * TILE))
 
@@ -11497,7 +11522,7 @@ def main(argv: list[str]) -> None:
             # The shipped frames sheet: every animated variant's frames over the plain centre, one
             # row each, and the gid -> frame-index map TilesetSystem plays them from.
             animations = None
-            if animated:
+            if animated and not preview:
                 registry = {e["name"]: e for e in json.loads(REGISTRY.read_text())["tilesets"]}
                 # Staged sheets have no gid yet, so their animations use sheet-local tile ids.
                 firstgid = 0 if staged else registry[name]["firstgid"]
@@ -11519,13 +11544,18 @@ def main(argv: list[str]) -> None:
                     "tiles": tiles,
                 }
                 extra += f", {len(animated)} animated ({frames_out.name})"
-            if staged:
+            if preview:
+                pass
+            elif staged:
                 if animations:
                     (out_dir / f"{name}-animations.json").write_text(json.dumps(animations, indent=2) + "\n")
             else:
                 write_animations(name, animations)
 
         path = out_dir / f"{OUTPUT_PREFIX}{name}.png"
+        if preview:
+            save_preview(sheet, path)
+            continue
         sheet.save(path)
         mid_hex = "#%02x%02x%02x" % mid_target
         print(f"{path.name}: {color} ({replaced} px) + mid {mid_hex} ({mid_replaced} px){extra}")

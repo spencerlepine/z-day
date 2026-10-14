@@ -10,6 +10,14 @@ python3 generate-doors.py          # sheets + output/preview-6x.png
 python3 generate-doors.py --ship   # also into src/assets
 ```
 
+## Quick look (`--preview-only`)
+
+Iterate with this, not a full build: it renders only what one or two small previews need and writes them to `output/preview-only/` (git-ignored). It never writes `src/assets`, sheets, JSON, keys, locks or registries. Run the full command once the preview looks right.
+
+```bash
+python3 generate-doors.py --preview-only indoor-drywall
+```
+
 Needs numpy and pillow (`pip install -r requirements.txt`; `.claude/tools/art/characters/body-sheets/.venv` has both).
 
 ## Frames

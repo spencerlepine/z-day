@@ -1,6 +1,8 @@
 """Mounted-weapon previews with the gunner standing on the turret axis.
 
   $PY scripts/mounted-weapons/make-previews.py [mounted-<name> ...]   (from the mounted-weapons root, see its README.md for $PY)
+  $PY scripts/mounted-weapons/make-previews.py --preview-only [mounted-<name>]   quick look: that gun (default: the
+      first) with the player, down and right, in output/preview-only/; no GIFs or lineup
 
 For each model in models/mounted-*.model (or the ones named) writes into output/<name>/preview/:
   turntable-with-player.gif   the gun swept 360 degrees, the player turning with it
@@ -148,7 +150,24 @@ def rest_sheet(name, guns, combos, path, z=6):
     c.save(path)
 
 
+def preview_only(name):
+    """Quick look: the gun with the player, down and right, 4x on ground, in output/preview-only/; no GIFs or lineup."""
+    path = os.path.join(ROOT, "models", f"{name}.model") if name else \
+        sorted(glob.glob(os.path.join(ROOT, "models", "mounted-*.model")))[0]
+    g, _, _, combos, edge = render_set(path, os.path.join(ENGINE, "models", "player.model"), [FACINGS[0][1], FACINGS[2][1]])
+    tiles = [on_ground(c, 4) for c in combos]
+    c = Image.new("RGBA", (sum(t.width for t in tiles) + 8 * (len(tiles) + 1), tiles[0].height + 16), BG)
+    for k, t in enumerate(tiles):
+        c.alpha_composite(t, (8 + k * (t.width + 8), 8))
+    out = os.path.join(ROOT, "output", "preview-only", f"{g.name}-with-player.png")
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    c.save(out)
+    print("preview:", out + (f"  EDGE at yaw {sorted(set(edge))}" if edge else ""))
+
+
 def main(names):
+    if "--preview-only" in names:
+        return preview_only(next((n for n in names if not n.startswith("--")), None))
     player = os.path.join(ENGINE, "models", "player.model")
     paths = [os.path.join(ROOT, "models", f"{n}.model") for n in names] if names else \
         sorted(glob.glob(os.path.join(ROOT, "models", "mounted-*.model")))

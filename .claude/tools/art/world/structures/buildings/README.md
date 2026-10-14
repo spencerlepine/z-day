@@ -26,6 +26,15 @@ python3 -m bldgen sheet sheets/buildings-box.sheet.yaml --ship    # ...and into 
 python3 -m bldgen render models/box/*.building.yaml   # per model: every facing x height + preview.png
 ```
 
+## Quick look (`--preview-only`)
+
+Iterate with this, not a full build: it renders only what one or two small previews need and writes them to `output/preview-only/` (git-ignored). It never writes `src/assets`, sheets, JSON, keys, locks or registries. Run the full command once the preview looks right.
+
+```bash
+python3 -m bldgen render --preview-only models/<family>/<name>.building.yaml
+python3 -m bldgen sheet --preview-only sheets/<sheet>.sheet.yaml     # its first two objects
+```
+
 Needs numpy, pillow, pyyaml (`pip install -r requirements.txt`). On a box without them:
 `uv run --python 3.12 --with 'numpy<2.3' --with 'pillow<12' --with pyyaml python -m bldgen mockups`.
 A full mockup run takes ~2 s. Deterministic: same file, same pixels.

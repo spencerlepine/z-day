@@ -4,6 +4,14 @@
 cd .claude/tools/art/world/terrain/ground/ && python3 generate-ground-tiles.py
 ```
 
+## Quick look (`--preview-only`)
+
+Iterate with this, not a full build: it renders only what one or two small previews need and writes them to `output/preview-only/` (git-ignored). It never writes `src/assets`, sheets, JSON, keys, locks or registries. Run the full command once the preview looks right.
+
+```bash
+python3 generate-ground-tiles.py --preview-only grass
+```
+
 Writes one sheet per terrain to `src/assets/sprites/tiles/ground/16x16-<name>.png`:
 
 - **Rows 0-2** — the 15-tile edge sheet, recolored from `template-grayscale-16x16.png`. Every tile,

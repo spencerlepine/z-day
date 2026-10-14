@@ -13,6 +13,14 @@ python3 generate-outdoor-walls.py brick hedge    # just these
 python3 generate-outdoor-walls.py --ship         # into src/assets too (then regenerate the maps)
 ```
 
+## Quick look (`--preview-only`)
+
+Iterate with this, not a full build: it renders only what one or two small previews need and writes them to `output/preview-only/` (git-ignored). It never writes `src/assets`, sheets, JSON, keys, locks or registries. Run the full command once the preview looks right.
+
+```bash
+python3 generate-outdoor-walls.py --preview-only brick
+```
+
 Needs numpy and pillow (`pip install -r requirements.txt`) and node (the previews call the map
 generator's autotiler). A run takes about five seconds. Look at, per material,
 `output/mockups/<material>-sheet-4x.png` (every piece of every block, labelled, colliders in red) and

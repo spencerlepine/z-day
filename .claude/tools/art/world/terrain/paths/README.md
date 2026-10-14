@@ -5,6 +5,14 @@ cd .claude/tools/art/world/terrain/paths/ && python3 generate-path-tiles.py     
 python3 generate-path-tiles.py --out --preview                              # every style -> output/, + preview.png
 ```
 
+## Quick look (`--preview-only`)
+
+Iterate with this, not a full build: it renders only what one or two small previews need and writes them to `output/preview-only/` (git-ignored). It never writes `src/assets`, sheets, JSON, keys, locks or registries. Run the full command once the preview looks right.
+
+```bash
+python3 generate-path-tiles.py --preview-only dirt-path
+```
+
 Needs pillow (the venv at `.claude/tools/art/characters/body-sheets/.venv` has it). Writes one sheet per
 road / path style, `16x16-<name>.png`. Forked from `.claude/tools/art/world/terrain/ground`, which recolours one
 shared grayscale template; a road needs its own edge, so every piece here is drawn from the style's

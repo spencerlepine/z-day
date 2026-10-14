@@ -4,6 +4,14 @@
 node .claude/tools/art/ui/textures/generate.mjs
 ```
 
+## Quick look (`--preview-only`)
+
+Iterate with this, not a full build: it renders only what one or two small previews need and writes them to `output/preview-only/` (git-ignored). It never writes `src/assets`, sheets, JSON, keys, locks or registries. Run the full command once the preview looks right.
+
+```bash
+node generate.mjs --preview-only rivet
+```
+
 Writes the "Bunker" menu chrome textures to `src/assets/sprites/ui/`:
 
 | File | Use |

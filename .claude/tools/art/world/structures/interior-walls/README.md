@@ -17,6 +17,15 @@ python3 generate-interior-walls.py --ship                    # material sheets i
 python3 generate-interior-walls.py --ship-base drywall       # ALSO overwrite 16x16-indoor-rooms.*
 ```
 
+## Quick look (`--preview-only`)
+
+Iterate with this, not a full build: it renders only what one or two small previews need and writes them to `output/preview-only/` (git-ignored). It never writes `src/assets`, sheets, JSON, keys, locks or registries. Run the full command once the preview looks right.
+
+```bash
+python3 generate-interior-walls.py --preview-only drywall
+python3 generate-wall-shapes.py --preview-only mine-rock --shapes rocky-low-poly
+```
+
 Needs numpy and pillow (`pip install -r requirements.txt`; the venv at
 `.claude/tools/art/characters/body-sheets/.venv` already has both). A run takes a few seconds. Look at, per
 material, `output/mockups/<material>-sheet-4x.png` (every named piece, labelled, solid pieces framed

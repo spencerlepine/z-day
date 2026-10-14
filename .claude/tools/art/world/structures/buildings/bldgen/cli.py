@@ -48,6 +48,15 @@ def render_one(model, palette, facing="S", height=None, condition=None):
     return img, b
 
 
+def cmd_preview_only(jobs):
+    """Quick look: each (model, facing, height, condition) on a patch of grass at 2x in
+    output/preview-only/<name>.png; no sheets, JSON or mockup tables."""
+    pal = load_palette()
+    for name, m, facing, height, cond in jobs:
+        img, _ = render_one(m, pal, facing, height, cond)
+        mk.save(mk.zoom(mk.scene_tile(img), 2), OUT / "preview-only" / f"{name}.png")
+
+
 def cmd_render(paths, condition=None):
     pal = load_palette()
     for path in paths:
@@ -509,10 +518,13 @@ def main():
     r = sub.add_parser("render", parents=[common])
     r.add_argument("models", nargs="+")
     r.add_argument("--condition", choices=CONDITIONS + EXTRA_CONDITIONS, help="render this condition variant (name gets a suffix)")
+    r.add_argument("--preview-only", action="store_true", help="quick look: south facing, first height, in output/preview-only/")
     sub.add_parser("overlays", parents=[common])
     sh = sub.add_parser("sheet", parents=[common])
     sh.add_argument("sheets", nargs="+")
     sh.add_argument("--ship", action="store_true", help="also write into src/assets (then wire it into map gen)")
+    sh.add_argument("--preview-only", action="store_true",
+                    help="quick look: the sheet's first two objects in output/preview-only/; no sheet written")
     mo = sub.add_parser("mockups", parents=[common])
     mo.add_argument("folder", nargs="?", default=str(ROOT / "models" / "box"))
     ma = sub.add_parser("mockups-all", parents=[common])
@@ -530,7 +542,20 @@ def main():
     if "roof_chamfer" in fl and fl["roof_chamfer"] != "off":
         fl["roof_chamfer"] = int(fl["roof_chamfer"])
     flags.configure(**fl)
-    if a.cmd == "render":
+    if getattr(a, "preview_only", False) and a.cmd == "render":
+        jobs = []
+        for path in a.models:
+            m = load_model(path)
+            jobs.append((f"{m['name']}-s-h{m['heights'][0]}-{a.condition or 'intact'}", m, "S", m["heights"][0], a.condition))
+        cmd_preview_only(jobs)
+    elif getattr(a, "preview_only", False) and a.cmd == "sheet":
+        from .sheet import expand
+        import yaml
+        jobs = []
+        for path in a.sheets:
+            jobs += expand(yaml.safe_load(open(path)), str(Path(path).resolve().parent))[:2]
+        cmd_preview_only(jobs)
+    elif a.cmd == "render":
         cmd_render(a.models, a.condition)
     elif a.cmd == "overlays":
         cmd_overlays()

@@ -8,6 +8,8 @@ dithers into black at its foot and the hole is solid black, so it looks as if yo
     python3 void.py            # to output/ only, for looking at (void-*)
     python3 void.py --ship     # into src/assets + void-pieces.lock.json + void-ledges.keys.json
     LEDGE_VOID_MAPS=60 python3 void.py      # quick iteration (default 1500 per kind)
+    python3 void.py --preview-only [shore]   # quick look: the scene on one shore (default: the first) at 1x in
+                                         # output/preview-only/, LEDGE_VOID_MAPS default 40; no sheet, keys or lock
 
 It is `sunken.py` with the water swapped for the dark: the same hole model (`heightfield.render_levels`),
 bodies ("holes"), kinds (`b` a half-height bank, `B2` / `B3` a cliff two / three rows tall, here without
@@ -58,7 +60,7 @@ BLOCK = 512          # gids per shore palette: piece i of shore m is FIRSTGID + 
 MAX_TILES = 4096
 LOCK = HERE / 'void-pieces.lock.json'
 KEYS_FILE = f'{SHEET_NAME}.keys.json'
-MAPS = int(os.environ.get('LEDGE_VOID_MAPS', 1500))   # random holes per kind
+MAPS = int(os.environ.get('LEDGE_VOID_MAPS', 40 if '--preview-only' in sys.argv else 1500))   # random holes per kind
 SEED = 9
 
 VOID = (9, 9, 13)    # the interior tool's void black (skin.VOID)
@@ -347,12 +349,32 @@ def save(im, name, scale=3):
     im.resize((im.width * scale, im.height * scale), Image.NEAREST).save(OUTPUT / f'{name}-{scale}x.png')
 
 
+def preview_only(pieces, empty, W, H, bodies):
+    """The scene on one shore, 1x, in output/preview-only/; the sheet, keys and lock are not written."""
+    names = [a for a in sys.argv[1:] if not a.startswith('--')]
+    m = next((i for i, sh in enumerate(SHORES) if sh['name'] == names[0]), None) if names else 0
+    if m is None:
+        raise SystemExit(f'unknown shore {names[0]}')
+    slots = slot_void(pieces, write_lock=False, empty=empty)
+    _, _, *rest = build_sheet(slots, empty)
+    images = rest[-1]
+    by_key = {k: name for name, keys, _ in slots for k in keys}
+    im, _ = compose(Ground(), images[m], bodies, SHORES[m]['name'], W, H, by_key, empty)
+    out = OUTPUT / 'preview-only' / f"void-patch-{SHORES[m]['name']}.png"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    im.save(out)
+    print(f'preview: {out}')
+    return 0
+
+
 def main():
     ship = '--ship' in sys.argv
     pieces, empty = enumerate_void(MAPS)
     W, H, bodies = sunken.scene()
     for hole, kind in bodies:
         add_void(hole, kind, pieces, empty)
+    if '--preview-only' in sys.argv:
+        return preview_only(pieces, empty, W, H, bodies)
     slots = slot_void(pieces, write_lock=ship, empty=empty)
     built, keydata, images = build_sheet(slots, empty)
     OUTPUT.mkdir(exist_ok=True)

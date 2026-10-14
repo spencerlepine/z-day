@@ -4,6 +4,9 @@
   preview  rest pose from every direction, the smooth 3D model and a turntable GIF
   strip    one animation as a zoomed strip (fast iteration while animating)
   frame    a single frame, zoomed, for close inspection
+
+  build|preview --preview-only [--anims walk]   quick look: two frames (down and right; the rest pose, or frame 0
+           of the first --anims animation) at 4x in output/preview-only/<name>.png; no sheets, JSON or GIFs
 """
 import argparse
 import os
@@ -14,6 +17,26 @@ from .build import (BG, DIM, _font, _tile, build, hires_preview, output_dir, ren
                     strip_image, turntable)
 from .model import Model
 from .render import FACING, fit_camera, render_frame, to_rgba
+
+
+def cmd_preview_only(path, anim=None):
+    m = Model(path)
+    scale, anchor = fit_camera(m)
+    dirs = [d for d in ("down", "right") if d in m.out["directions"]] or m.out["directions"][:2]
+    tiles = []
+    for d in dirs:
+        posed = m.posed(anim, d, 0) if anim else m.part_matrices(m.rest_pose())
+        ind, over = render_frame(m, posed, FACING[d], scale, anchor)
+        tiles.append(_tile(to_rgba(m, ind), 4))
+        if over:
+            print(f"WARNING: {d} touches the frame edge")
+    c = Image.new("RGBA", (sum(t.width for t in tiles) + 8 * (len(tiles) + 1), tiles[0].height + 16), BG)
+    for k, t in enumerate(tiles):
+        c.alpha_composite(t, (8 + k * (t.width + 8), 8))
+    p = os.path.join(os.path.dirname(output_dir(m)), "preview-only", f"{m.name}.png")
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    c.save(p)
+    print("preview:", p)
 
 
 def cmd_preview(args):
@@ -81,12 +104,16 @@ def main(argv=None):
     b.add_argument("--anims", help="comma list, default all")
     b.add_argument("--workers", type=int)
     b.add_argument("--no-preview", action="store_true")
+    b.add_argument("--preview-only", action="store_true",
+                   help="quick look: two frames at 4x in output/preview-only/, nothing else written")
     b.add_argument("--dirs", help="comma list: render only these directions, keep the rest from the "
                                   "sheets on disk (e.g. down_right,up_right after enabling eight_directions)")
 
     p = sub.add_parser("preview", help="rest pose, 3D model and turntable")
     p.add_argument("model")
     p.add_argument("--zoom", type=int, default=8)
+    p.add_argument("--preview-only", action="store_true",
+                   help="quick look: the rest pose down and right at 4x in output/preview-only/, no model.png or GIF")
 
     s = sub.add_parser("strip", help="one animation as a zoomed strip")
     s.add_argument("model")
@@ -105,7 +132,10 @@ def main(argv=None):
     f.add_argument("-o", "--out")
 
     args = ap.parse_args(argv)
-    if args.cmd == "build":
+    if getattr(args, "preview_only", False):
+        anims = getattr(args, "anims", None)
+        cmd_preview_only(args.model, anims.split(",")[0] if anims else None)
+    elif args.cmd == "build":
         build(args.model, args.anims.split(",") if args.anims else None, args.workers, not args.no_preview,
               dirs=args.dirs.split(",") if args.dirs else None)
     elif args.cmd == "preview":

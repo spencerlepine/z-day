@@ -14,6 +14,14 @@ PY="$(git rev-parse --show-toplevel)/.claude/tools/art/characters/body-sheets/.v
 $PY bake-nibble.py [map-id ...]   # sheets + patches, then regenerate maps
 ```
 
+## Quick look (`--preview-only`)
+
+Iterate with this, not a full build: it renders only what one or two small previews need and writes them to `output/preview-only/` (git-ignored). It never writes `src/assets`, sheets, JSON, keys, locks or registries. Run the full command once the preview looks right.
+
+```bash
+python3 bake-nibble.py --preview-only 012-001_room
+```
+
 - `bands.py` models the wall as bands of the floor (`networks.mjs` `classify`): face rows by distance down to floor, the lip,
   cap within 16px, void beyond. Pixels whose class a nibble does not change are copied from the flat tiles; the rest are drawn
   from the material's own tiles. Only the 16px cells that end up different become tiles.

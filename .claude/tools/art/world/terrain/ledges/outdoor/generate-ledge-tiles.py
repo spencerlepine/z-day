@@ -3,6 +3,9 @@
 Ledge + stair autotile generator: the one-level height illusion on the overworld.
 
     cd .claude/tools/art/world/terrain/ledges/outdoor && python3 generate-ledge-tiles.py [--ship]
+    python3 generate-ledge-tiles.py --preview-only [material]   # quick look: the test patch of one material (default:
+        # the first) at 1x in output/preview-only/, from a small enumeration (the LEDGE_* counts default to 40;
+        # cached apart from a full run's); no sheet, keys or lock written
 
 Writes the `ledges` object sheet (`16x16-ledges.png` + `ledges.json`) — to `output/` for looking at,
 or with --ship to `src/assets/sprites/tiles/objects/static/` — and, into `output/`, a test patch built
@@ -62,14 +65,15 @@ MAX_TILES = 2048
 AUTO_BASE = 64        # edge pieces start at this index in a block; stair pieces live below it
 LOCK = HERE / 'pieces.lock.json'
 KEYS_FILE = f'{SHEET_NAME}.keys.json'   # the edge pieces' keys, for the map generator (not bundled)
-SHAPES = int(os.environ.get('LEDGE_SHAPES', 1500))   # random plateaus the edge pieces are enumerated from
-LEVEL_MAPS = int(os.environ.get('LEDGE_LEVEL_MAPS', 1200))   # and random level maps (stacked plateaus, holes)
-CLIFF_MAPS = int(os.environ.get('LEDGE_CLIFF_MAPS', 1200))   # and random level maps with cliffs
-ORGANIC_MAPS = int(os.environ.get('LEDGE_ORGANIC_MAPS', 600))   # and organic holes / plateaus (noise snapped to blocks)
+PREVIEW = '--preview-only' in sys.argv   # small counts, one patch, nothing written but output/preview-only/
+SHAPES = int(os.environ.get('LEDGE_SHAPES', 40 if PREVIEW else 1500))   # random plateaus the edge pieces are enumerated from
+LEVEL_MAPS = int(os.environ.get('LEDGE_LEVEL_MAPS', 40 if PREVIEW else 1200))   # and random level maps (stacked plateaus, holes)
+CLIFF_MAPS = int(os.environ.get('LEDGE_CLIFF_MAPS', 40 if PREVIEW else 1200))   # and random level maps with cliffs
+ORGANIC_MAPS = int(os.environ.get('LEDGE_ORGANIC_MAPS', 40 if PREVIEW else 600))   # and organic holes / plateaus (noise snapped to blocks)
 WORKERS = int(os.environ.get('LEDGE_WORKERS', os.cpu_count()))   # processes the maps are rendered over (the result does not depend on it)
 ORGCLIFF_EXTRA_FILE = HERE / 'organic-cliff-extra.json'   # map numbers (of the organic cliff family) run after the counted ones: seeds that draw windows our world has and the counted maps rarely reach
 ORGCLIFF_EXTRA = json.loads(ORGCLIFF_EXTRA_FILE.read_text()) if ORGCLIFF_EXTRA_FILE.exists() else []
-ORGCLIFF_MAPS = int(os.environ.get('LEDGE_ORGCLIFF_MAPS', 300))   # and organic hills with cliffs that meet slopes, step or differ in height
+ORGCLIFF_MAPS = int(os.environ.get('LEDGE_ORGCLIFF_MAPS', 40 if PREVIEW else 300))   # and organic hills with cliffs that meet slopes, step or differ in height
 # Cliff pieces have a block of their own after the materials' (cliffs outnumber what is left of a
 # material's block): a sheet's material m's cliffs are block len(its materials) + m, slotted by their own lock.
 CLIFF_LOCK = HERE / 'cliff-pieces.lock.json'
@@ -1704,7 +1708,7 @@ def enumerate_styles(styles):
     return state
 
 
-CACHE = HERE / '.cache'   # the last enumeration, keyed by everything it reads
+CACHE = HERE / '.cache' / ('preview-only' if PREVIEW else '')   # the last enumeration, keyed by everything it reads
 
 
 def enumeration_hash():
@@ -1766,6 +1770,18 @@ def main():
     progress(0.96, 'drawing the sheets')
     sheets, keydata, by_material = build_sheet(styled, empty, level_empty, cliff_empty)
     images = list(by_material.values())
+    if PREVIEW:
+        names = [a for a in sys.argv[1:] if not a.startswith('--')]
+        material = next((m for m in MATERIALS if m['name'] == names[0]), None) if names else MATERIALS[0]
+        if material is None:
+            raise SystemExit(f'unknown material {names[0]}')
+        by_key = {k: name for name, keys, _, _ in edges for k in keys}
+        patch, _ = compose(by_material[material['name']], W, H, R, stairs, by_key, empty, ground_sheet(material['ground']))
+        out = OUTPUT / 'preview-only' / f"{material['name']}-patch.png"
+        out.parent.mkdir(parents=True, exist_ok=True)
+        patch.save(out)
+        print(f'preview: {out}')
+        return 0
     OUTPUT.mkdir(exist_ok=True)
     # Without --ship the sheet goes to output/ only, for looking at before it is wired into the game.
     dest = STATIC if '--ship' in sys.argv else OUTPUT

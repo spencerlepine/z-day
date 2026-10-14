@@ -10,6 +10,14 @@ icons/<sheet>/<frame>.icon.yaml ──► python3 -m icongen render [frames]  �
                                     python3 -m icongen import <sheet>    ──► src/assets/sprites/hud/<sheet>.png + .json
 ```
 
+## Quick look (`--preview-only`)
+
+Iterate with this, not a full build: it renders only what one or two small previews need and writes them to `output/preview-only/` (git-ignored). It never writes `src/assets`, sheets, JSON, keys, locks or registries. Run the full command once the preview looks right.
+
+```bash
+python3 -m icongen render --preview-only <icon>
+```
+
 Run from this folder. Needs numpy, pillow, pyyaml. `<sheet>` is a folder under `icons/` and is also
 the atlas name (`debuff-icons`, `buff-icons-power`, `buff-icons-element`); `<frame>` is the
 SpriteAtlas frame name the defs use.

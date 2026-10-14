@@ -4,18 +4,42 @@
            (no model given = every models/*.model)
   strip    one effect's frames as a zoomed strip, no sheet written (fast iteration)
   frame    a single frame, zoomed, for close inspection
+
+  build --preview-only [models]   quick look: three frames of variant 0 per effect (default: the first
+           model), zoomed, in output/preview-only/<effect>.png; no sheet, JSON or GIF
 """
 import argparse
 import glob
 import os
 import sys
 
+from PIL import Image
+
 from .build import _zoom, build, output_dir, render_all, strip_image
 from .model import Model, REPO
 from .render import render_frame, to_rgba
 
 
+def cmd_preview_only(paths):
+    d = os.path.join(REPO, "output", "preview-only")
+    os.makedirs(d, exist_ok=True)
+    for p in paths:
+        m = Model(p)
+        n = m.anim.frames
+        z = max(4, 64 // max(m.frame))
+        tiles = [_zoom(to_rgba(m, render_frame(m, m.scene(f, 0))[0]), z) for f in sorted({0, n // 3, 2 * n // 3})]
+        strip = Image.new("RGBA", (sum(t.width for t in tiles) + 4 * (len(tiles) - 1), tiles[0].height), (0, 0, 0, 0))
+        for k, t in enumerate(tiles):
+            strip.alpha_composite(t, (k * (t.width + 4), 0))
+        out = os.path.join(d, f"{m.name}.png")
+        strip.save(out)
+        print("preview:", out)
+
+
 def cmd_build(args):
+    if args.preview_only:
+        cmd_preview_only(args.models or sorted(glob.glob(os.path.join(REPO, "models", "*.model")))[:1])
+        return 0
     paths = args.models or sorted(glob.glob(os.path.join(REPO, "models", "*.model")))
     warned = []
     for p in paths:
@@ -57,6 +81,8 @@ def main(argv=None):
     b.add_argument("models", nargs="*", help="default: every models/*.model")
     b.add_argument("--workers", type=int)
     b.add_argument("--no-preview", action="store_true")
+    b.add_argument("--preview-only", action="store_true",
+                   help="quick look: three frames of variant 0 (default: the first model) in output/preview-only/")
 
     s = sub.add_parser("strip", help="one effect as a zoomed strip")
     s.add_argument("model")

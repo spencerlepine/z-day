@@ -38,6 +38,8 @@ Usage:
     python3 generate-path-tiles.py --out                stage every style in output/ (or only those named)
     python3 generate-path-tiles.py --redraw-variants    redraw every variants/*.png from VARIANTS first
     python3 generate-path-tiles.py --preview            also write output/preview.png
+    python3 generate-path-tiles.py --preview-only dirt-path   quick look: just that style's sheet (default: the
+                                                        first), 4x, into output/preview-only/; writes nothing else
 
 A style with no tilesets.json entry is NOT IMPORTED: a normal run skips it, so no unreferenced PNG
 lands in src/assets (assetUsage.test.ts would fail). `--out` builds into STAGING_DIR instead and
@@ -1249,6 +1251,20 @@ def write_registry(name: str, rows) -> None:
     REGISTRY.write_text(json.dumps(registry, indent=2) + "\n")
 
 
+def preview_only(names: list[str], redraw: bool) -> None:
+    """--preview-only: each named sheet at 4x into output/preview-only/; variants/ and src/assets untouched."""
+    out = STAGING_DIR / "preview-only"
+    out.mkdir(parents=True, exist_ok=True)
+    for name in names:
+        strip_path = variant_strip_path(name)
+        strip = (Image.open(strip_path).convert("RGBA") if strip_path.exists() and not redraw
+                 else draw_variant_strip(name))
+        sheet, _ = build_sheet(name, strip)
+        path = out / f"{OUTPUT_PREFIX}{name}.png"
+        sheet.resize((sheet.width * 4, sheet.height * 4), Image.NEAREST).save(path)
+        print(f"preview: {path}")
+
+
 def main(argv: list[str]) -> None:
     redraw = "--redraw-variants" in argv
     staged = "--out" in argv
@@ -1257,6 +1273,9 @@ def main(argv: list[str]) -> None:
     unknown = only - set(STYLES)
     if unknown:
         sys.exit(f"unknown style(s): {', '.join(sorted(unknown))}")
+    if "--preview-only" in argv:
+        preview_only(sorted(only) or [next(iter(STYLES))], redraw)
+        return
     VARIANTS_DIR.mkdir(parents=True, exist_ok=True)
     STAGING_DIR.mkdir(parents=True, exist_ok=True)
     registered = {e["name"] for e in json.loads(REGISTRY.read_text())["tilesets"]}

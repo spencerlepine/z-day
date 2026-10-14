@@ -22,6 +22,14 @@ models/<category>/<item>.item.yaml ──► python3 -m itemgen render <item>   
                                        python3 -m itemgen import <item>   ──► src/assets/sprites/items/<category>/<item>.png + .json
 ```
 
+## Quick look (`--preview-only`)
+
+Iterate with this, not a full build: it renders only what one or two small previews need and writes them to `output/preview-only/` (git-ignored). It never writes `src/assets`, sheets, JSON, keys, locks or registries. Run the full command once the preview looks right.
+
+```bash
+python3 -m itemgen render --preview-only <item>
+```
+
 Run from this folder. Needs numpy, pillow, pyyaml (`pip install -r requirements.txt`). An item
 renders in ~1-4 s; `render --all` uses every core. Deterministic: same file, same pixels.
 

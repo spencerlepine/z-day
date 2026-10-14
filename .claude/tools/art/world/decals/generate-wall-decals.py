@@ -5,6 +5,9 @@ Wall decals: every interior DECOR kind as a transparent, material-independent ov
     python3 generate-wall-decals.py --sat 0.7 --val 0.85     # palette grade (default in matte.py)
     python3 generate-wall-decals.py --materials drywall log  # mockup / regression materials
     python3 generate-wall-decals.py --ship                   # sheet into src/assets
+    python3 generate-wall-decals.py --preview-only poster --materials log   # quick look: up to 8 decals whose name
+                                                             # contains `poster` (default: the first 8) on one room
+                                                             # (default material: the first), output/preview-only/
 """
 import copy
 import json
@@ -117,6 +120,23 @@ def main():
 
     decals(decor, cells, sat, val)
     rows = max(d['index'] // COLS for d in decor) + 1
+    if '--preview-only' in sys.argv:
+        i = sys.argv.index('--preview-only') + 1
+        part = sys.argv[i] if i < len(sys.argv) and not sys.argv[i].startswith('--') else ''
+        shown = [d for d in decor if part in d['name']][:8]
+        if not shown:
+            raise SystemExit(f'no decal name contains {part!r}')
+        mat = mats[0]
+        images = {p['index']: paint(cells[p['name']], mat, True) for p in pieces}
+        for d in shown:
+            images[d['index']] = composite(images[d['base']['index']], d['image'])
+        by_name = {p['name']: p['index'] for p in pieces}
+        by_name.update({d['name']: d['index'] for d in decor})
+        out = OUTPUT / 'preview-only' / f"{mat['name']}.png"
+        out.parent.mkdir(parents=True, exist_ok=True)
+        draw_plan(decor_plan([d['name'] for d in shown]), images, by_name).save(out)
+        print(f'preview: {out}')
+        return
 
     MOCKUPS.mkdir(parents=True, exist_ok=True)
     sheet = sheet_image(decor, rows)

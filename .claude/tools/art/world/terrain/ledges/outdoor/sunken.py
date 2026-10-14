@@ -7,6 +7,8 @@ SUNKEN WATER: water whose surface lies below the ground round it, behind a visib
     python3 sunken.py            # to output/ only, for looking at (water-*)
     python3 sunken.py --ship     # into src/assets + water-pieces.lock.json + water-ledges.keys.json
     LEDGE_WATER_MAPS=60 python3 sunken.py      # quick iteration (default 1500 per kind)
+    python3 sunken.py --preview-only [shore]   # quick look: the scene on one shore (default: the first) at 1x in
+                                         # output/preview-only/, LEDGE_WATER_MAPS default 40; no sheet, keys or lock
 
 The model is a v1 hole (`heightfield.render_levels`, the water cells at a level below the shore) whose
 floor is the real water ground. A body of water is one KIND: `b` a half-height slope bank
@@ -59,7 +61,7 @@ BLOCK = 512          # gids per shore palette: piece i of shore m is FIRSTGID + 
 MAX_TILES = 4096
 LOCK = HERE / 'water-pieces.lock.json'
 KEYS_FILE = f'{SHEET_NAME}.keys.json'
-MAPS = int(os.environ.get('LEDGE_WATER_MAPS', 1500))   # random bodies of water per kind
+MAPS = int(os.environ.get('LEDGE_WATER_MAPS', 40 if '--preview-only' in sys.argv else 1500))   # random bodies of water per kind
 
 # Kinds of body: (cliff rows, bump), None for the half-height slope bank.
 KINDS = {'b': None, 'B2': (2, True), 'B3': (3, True)}
@@ -550,12 +552,32 @@ def save(im, name, scale=3):
     im.resize((im.width * scale, im.height * scale), Image.NEAREST).save(OUTPUT / f'{name}-{scale}x.png')
 
 
+def preview_only(pieces, empty, W, H, bodies):
+    """The scene on one shore, 1x, in output/preview-only/; the sheet, keys and lock are not written."""
+    names = [a for a in sys.argv[1:] if not a.startswith('--')]
+    m = next((i for i, sh in enumerate(SHORES) if sh['name'] == names[0]), None) if names else 0
+    if m is None:
+        raise SystemExit(f'unknown shore {names[0]}')
+    slots = slot_water(pieces, write_lock=False, empty=empty)
+    _, _, *rest = build_sheet(slots, empty)
+    images = rest[-1]
+    by_key = {k: name for name, keys, _ in slots for k in keys}
+    im, _ = compose(Ground(), images[m], bodies, SHORES[m]['name'], W, H, by_key, empty)
+    out = OUTPUT / 'preview-only' / f"water-patch-{SHORES[m]['name']}.png"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    im.save(out)
+    print(f'preview: {out}')
+    return 0
+
+
 def main():
     ship = '--ship' in sys.argv
     pieces, empty = enumerate_water(MAPS)
     W, H, bodies = scene()
     for wat, kind in bodies:
         add_water(wat, kind, pieces, empty)
+    if '--preview-only' in sys.argv:
+        return preview_only(pieces, empty, W, H, bodies)
     slots = slot_water(pieces, write_lock=ship, empty=empty)
     sheet, data, keydata, images = build_sheet(slots, empty)
     OUTPUT.mkdir(exist_ok=True)

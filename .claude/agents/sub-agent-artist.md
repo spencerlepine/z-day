@@ -14,6 +14,41 @@ TODO
 
 One tool per kind of art. Pick every tool the task needs (a new weapon can need `item-icons` and `equipment-overlays`). Read a tool's folder before using it.
 
+Iterate with `--preview-only`: every built tool takes it (see each README's "Quick look") and writes one or two small PNGs to its `output/preview-only/` in seconds, touching nothing else. Look at those, edit, repeat; run the full build or `--ship` only once the preview looks right.
+
+### How the tools make art: two copies
+
+A tool builds every asset from source files you edit (models, palettes, sheet files), and the result can land in two places:
+
+1. **`<tool>/output/`**: the scratch copy. Previews, mockups, full test builds and iterations go here. It is git-ignored and the game never reads it.
+2. **`src/assets/`**: the game's copy. This is what the game loads and what you commit. The tool's ship step writes it.
+
+So the loop is: edit the source, look at `output/` (`--preview-only` first, then a full build and its mockups), repeat, and only when the art is final run the ship step so the tool copies it into the game. Never paint or edit a PNG or JSON in `src/assets/` by hand. To change shipped art, change the source and ship again. Commit the source together with the shipped files.
+
+The game's build fails on any file in `src/assets/` that nothing in the game references, so ship only art the game uses.
+
+The ship step differs per tool. Each tool's README has the details.
+
+| Tool | Full build, into `output/` only | Ship into `src/assets/` |
+|---|---|---|
+| body-sheets | `python -m spritegen build models/<name>.model` | none: copy the finished `output/<name>/` sheets to `src/assets/sprites/characters/<kind>/<id>/` |
+| mounted-weapons | `spritegen build` + `scripts/*/make-sheets.py` | none: copy `output/<name>/game/*` to `src/assets/sprites/mounted-weapons/<id>/`; `make-projectiles.py` writes `src/assets` directly |
+| item-icons | `python -m itemgen render <item>` | `python -m itemgen import <item>` |
+| ground | `generate-ground-tiles.py --out <name>` (stages a new terrain) | a plain run writes every imported terrain into `src/assets` |
+| paths | `generate-path-tiles.py --out` (stages styles) | a plain run writes every imported style into `src/assets` |
+| ledges | each script without flags | the same script with `--ship` (also writes its lock and keys files) |
+| outdoor-walls | `generate-outdoor-walls.py` | `--ship` |
+| interior-walls | `generate-interior-walls.py`, `generate-wall-shapes.py` | `--ship` (`smoothing/bake-nibble.py` writes `src/assets` directly) |
+| buildings | `python -m bldgen sheet sheets/<sheet>.sheet.yaml` | the same with `--ship` |
+| doors | `generate-doors.py` | `--ship` |
+| props | `python -m objgen render <model>` | `python -m objgen sheet sheets/<sheet>.sheet.yaml` (always writes `src/assets`) |
+| decals | `generate-wall-decals.py` | `--ship` |
+| particles | `python -m vfxgen build models/<effect>.model` | none: copy `output/<effect>/` to `src/assets/sprites/vfx/<effect>/` once the game references it |
+| ui-icons | `python -m icongen render <icons>` | `python -m icongen import <sheet>` |
+| ui-textures | none | a plain run writes `src/assets/sprites/ui/` directly |
+
+A tool not in this table is not built yet. When you build one, give it the same contract: `output/` for iteration, `--preview-only`, and a ship step that writes `src/assets/`.
+
 | Tool | Description | When to use | Path |
 |---|---|---|---|
 | body-sheets | Animated character sheets (idle, walk, run, attack, death, ...) per direction, rendered from a text 3D model | New or changed player, enemy, boss, animal or NPC body animation | `~/workplace/z-day/.claude/tools/art/characters/body-sheets` |

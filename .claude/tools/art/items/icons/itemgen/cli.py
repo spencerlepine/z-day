@@ -50,6 +50,18 @@ def cmd_render(a):
     paths = all_models() if a.all else [p if p.endswith(".yaml") else find_model(p) for p in a.items]
     if not paths:
         sys.exit("nothing to render")
+    if a.preview_only:
+        # Quick look: the sprite alone at 6x in output/preview-only/<item>.png (default: the first model).
+        d = out_dir("preview-only")
+        for path in paths if a.items else paths[:1]:
+            item = Item(path)
+            tile, _, warns = fit_item(item)
+            out = os.path.join(d, f"{item.name}.png")
+            pv.zoom(tile, 6).save(out)
+            for w in warns:
+                print("WARNING:", w)
+            print("preview:", out)
+        return
     bad = False
     if len(paths) == 1 or a.workers == 1:
         results = map(render_one, paths)
@@ -119,6 +131,8 @@ def main(argv=None):
     r.add_argument("items", nargs="*", help="item names or .item.yaml paths")
     r.add_argument("--all", action="store_true", help="every model in models/")
     r.add_argument("--workers", type=int, default=os.cpu_count())
+    r.add_argument("--preview-only", action="store_true",
+                   help="quick look: the sprite alone at 6x in output/preview-only/ (no item named: the first model)")
     r.set_defaults(fn=cmd_render)
     c = sub.add_parser("contact", help="old vs new for rendered items -> output/<out>")
     c.add_argument("items", nargs="*", help="item names (default: every model)")

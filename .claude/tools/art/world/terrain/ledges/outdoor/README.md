@@ -14,6 +14,16 @@ python3 generate-ledge-tiles.py --check   # also render every map, so a key draw
 LEDGE_SHAPES=150 LEDGE_LEVEL_MAPS=150 LEDGE_CLIFF_MAPS=150 python3 generate-ledge-tiles.py   # quick iteration (defaults 1500 / 1200 / 1200)
 ```
 
+## Quick look (`--preview-only`)
+
+Iterate with this, not a full build: it renders only what one or two small previews need and writes them to `output/preview-only/` (git-ignored). It never writes `src/assets`, sheets, JSON, keys, locks or registries. Run the full command once the preview looks right.
+
+```bash
+python3 generate-ledge-tiles.py --preview-only        # ~20 s cold, ~2 s cached
+python3 sunken.py --preview-only
+python3 void.py --preview-only
+```
+
 Needs numpy and pillow. Every map is rendered over all cores (`LEDGE_WORKERS`, default the CPU count; the
 result does not depend on it). The last enumeration is kept in `.cache/` (git-ignored), keyed by the model's code, the
 counts and the shipped sheets and keys, so a look and then a `--ship` with nothing changed in between renders once;

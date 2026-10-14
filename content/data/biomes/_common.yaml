@@ -1,0 +1,42 @@
+# schema for every biome in this folder: one file per biome family (wetlands, mountain, dry, forest, urban), each a list of biomes
+# every biome lists every field below; the value here is the field's type ([] list, {} map, '' text, 0 number, false yes/no, null map or null when unused)
+# enforced by content/assetValidation.test.ts
+# a biome is the overworld's natural terrain: the map generator (tools/v2-map-generator) paints it from the world seed, areas are cut into it afterwards
+# fields:
+#   id, nameKey -> locales (biome.<id>.name)
+#   climate: temp, moisture, mountainous (0..1 each); where the biome sits in climate space, mountainous = how much ledge/cliff height it gets
+#   dirt: share of the biome's land left bare dirt (never on liquids)
+#   stairs: dirt | stone | log; style of the stairs between ledge levels
+#   riverSource: true = rivers start at this biome's cells and run out across the others (lakes, ocean)
+#   ground: recipe, applied in order, a later rule paints over an earlier one; material -> ground tilesheet id (src/assets/sprites/tiles/ground/tilesets.json)
+#     base: fills the whole biome
+#     patches: { scale, coverage }  noise blobs ~scale tiles across covering that share of the biome
+#     border: { within, scale }  tiles closer than `within` to the biome's edge; within: [min, max] wanders between the two over ~scale tiles
+#   sheets: every tilesheet the biome draws, as paths under src/assets: ground sheets (/sprites/tiles/ground/16x16-<material>.png) and
+#     object sheets (/sprites/tiles/objects/static/<id>.json); object names in forest and props resolve inside the object sheets
+#   forest: null = no woods; else cover (share of the biome that is woods, 0..1), on (ground materials trees stand on, default soil: grass, dead-grass, forest-floor, dirt), then either
+#     growth: living | dead + species (each species' sheet is <species>-trees, its objects <species>-tree-*, <species>-stump-*), or
+#     trees: { edge, mid, core } + fill, explicit object weights per density tier (densest at the core, fill plugs the core's gaps)
+#   props: scatter rules; the biome is cut into block x block squares, each rolls `chance` for one object picked by weight
+#     objects: object name -> weight; a `*` pattern shares its weight among the objects it matches
+#     on: ground materials it may stand on (default any land); water: stands on water instead (lily pads); shore: only within that many tiles of water
+#     canCross: false keeps it out of the neighbouring biome's blend band
+#     objects with a collider block and go on the `objects` layer, the rest are walk-through decor on `ground-decor` (decided by the sheet, not here)
+#   spawnTables -> spawn-tables ids
+#   ambient: looping ambient bed, path under src/assets
+#   weather -> weather id + weight
+#   effects -> status-effects ids, ambient (re-applied while inside the biome)
+id: ''
+nameKey: ''
+climate: {}
+dirt: 0
+stairs: ''
+riverSource: false
+ground: []
+sheets: []
+forest: null
+props: []
+spawnTables: []
+ambient: ''
+weather: {}
+effects: []

@@ -1,0 +1,64 @@
+# military: the base over the bunker network, and its outposts
+
+- id: military-base
+  nameKey: area.military-base.name
+  fits: [mountain-pass, stone, tundra]
+  nearWater: false
+  zones: []
+  paths: { material: gravel-path, width: 2 }
+  buildings: []
+  sheets: []
+  props: []
+  decals: []
+  effects: []
+
+- id: military-barracks
+  nameKey: area.military-barracks.name
+  fits: [mountain-pass, plains]
+  nearWater: false
+  zones: []
+  paths: { material: gravel-path, width: 2 }
+  buildings: []
+  sheets: []
+  props: []
+  decals: []
+  effects: []
+
+- id: motorpool
+  nameKey: area.motorpool.name
+  fits: [mountain-pass, plains]
+  nearWater: false
+  zones: []
+  paths: { material: gravel-path, width: 2 }
+  buildings: []
+  sheets: []
+  props: []
+  decals: []
+  effects: []
+
+- id: military-airfield
+  nameKey: area.military-airfield.name
+  fits: [plains, meadow, savanna]
+  nearWater: false
+  zones:
+    - { id: runway, kind: runway, foundation: 0, side: s }
+    - { id: apron, kind: apron, foundation: 1 }
+    - { id: taxiway, kind: taxiway, joins: [apron, runway] }
+  paths: { material: gravel-path, width: 2 }
+  buildings: []
+  sheets: []
+  props: []
+  decals: []
+  effects: []
+
+- id: radar-domes
+  nameKey: area.radar-domes.name
+  fits: [stone, mountain-pass, rocky-snow]
+  nearWater: false
+  zones: []
+  paths: { material: gravel-path, width: 2 }
+  buildings: []
+  sheets: []
+  props: []
+  decals: []
+  effects: []

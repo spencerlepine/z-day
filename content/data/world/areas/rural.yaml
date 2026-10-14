@@ -1,0 +1,73 @@
+# rural: farms and the institutions built out in the countryside
+
+- id: farm
+  nameKey: area.farm.name
+  fits: [plains, meadow]
+  nearWater: false
+  zones: []
+  paths: { material: dirt-path, width: 2 }
+  buildings: []
+  sheets: []
+  props: []
+  decals: []
+  effects: []
+
+- id: abandoned-farm
+  nameKey: area.abandoned-farm.name
+  fits: [plains, meadow, dead-forest]
+  nearWater: false
+  zones: []
+  paths: { material: dirt-path, width: 2 }
+  buildings: []
+  sheets: []
+  props: []
+  decals: []
+  effects: []
+
+- id: hedge-maze
+  nameKey: area.hedge-maze.name
+  fits: [plains, meadow]
+  nearWater: false
+  zones: []
+  paths: { material: gravel-path, width: 2 }
+  buildings: []
+  sheets: []
+  props: []
+  decals: []
+  effects: []
+
+- id: botanical-gardens
+  nameKey: area.botanical-gardens.name
+  fits: [forest, swamp, plains]
+  nearWater: false
+  zones: []
+  paths: { material: gravel-path, width: 2 }
+  buildings: []
+  sheets: []
+  props: []
+  decals: []
+  effects: []
+
+- id: prison
+  nameKey: area.prison.name
+  fits: [plains, scrubland]
+  nearWater: false
+  zones: []
+  paths: { material: dirt-road, width: 2 }
+  buildings: []
+  sheets: []
+  props: []
+  decals: []
+  effects: []
+
+- id: asylum
+  nameKey: area.asylum.name
+  fits: [forest, urban, dead-forest]
+  nearWater: false
+  zones: []
+  paths: { material: gravel-path, width: 2 }
+  buildings: []
+  sheets: []
+  props: []
+  decals: []
+  effects: []

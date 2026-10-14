@@ -1,0 +1,124 @@
+# town and city: highways, suburbs, downtown and the airport
+
+- id: highway
+  nameKey: area.highway.name
+  fits: [plains, urban, savanna]
+  nearWater: false
+  zones: []
+  paths: { material: paved-road, width: 2 }
+  buildings: []
+  sheets: []
+  props: []
+  decals: []
+  effects: []
+
+- id: highway-graveyard
+  nameKey: area.highway-graveyard.name
+  fits: [plains, urban]
+  nearWater: false
+  zones: []
+  paths: { material: paved-road, width: 2 }
+  buildings: []
+  sheets: []
+  props: []
+  decals: []
+  effects: []
+
+- id: suburbs
+  nameKey: area.suburbs.name
+  fits: [urban, plains, meadow]
+  nearWater: false
+  zones: []
+  paths: { material: sidewalk, width: 2 }
+  buildings: []
+  sheets: []
+  props: []
+  decals: []
+  effects: []
+
+- id: downtown
+  nameKey: area.downtown.name
+  fits: [urban, plains, meadow]
+  nearWater: false
+  zones: []
+  paths: { material: sidewalk, width: 2 }
+  buildings: []
+  sheets: []
+  props: []
+  decals: []
+  effects: []
+
+- id: hospital
+  nameKey: area.hospital.name
+  fits: [urban, plains, meadow]
+  nearWater: false
+  zones: []
+  paths: { material: sidewalk, width: 2 }
+  buildings: []
+  sheets: []
+  props: []
+  decals: []
+  effects: []
+
+- id: downtown-ruins
+  nameKey: area.downtown-ruins.name
+  fits: [urban, ashland]
+  nearWater: false
+  zones: []
+  paths: { material: paved-road, width: 2 }
+  buildings: []
+  sheets: []
+  props: []
+  decals: []
+  effects: []
+
+- id: gotham-city
+  nameKey: area.gotham-city.name
+  fits: [urban, plains, meadow]
+  nearWater: false
+  zones: []
+  paths: { material: sidewalk, width: 2 }
+  buildings: []
+  sheets: []
+  props: []
+  decals: []
+  effects: []
+
+- id: trailer-park
+  nameKey: area.trailer-park.name
+  fits: [desert, plains, scrubland]
+  nearWater: false
+  zones: []
+  paths: { material: dirt-road, width: 2 }
+  buildings: []
+  sheets: []
+  props: []
+  decals: []
+  effects: []
+
+- id: roadside-motel
+  nameKey: area.roadside-motel.name
+  fits: [plains, desert, scrubland]
+  nearWater: false
+  zones: []
+  paths: { material: gravel-path, width: 2 }
+  buildings: []
+  sheets: []
+  props: []
+  decals: []
+  effects: []
+
+- id: airport
+  nameKey: area.airport.name
+  fits: [plains, meadow, savanna]
+  nearWater: false
+  zones:
+    - { id: runway, kind: runway, foundation: 0, side: s }
+    - { id: apron, kind: apron, foundation: 1 }
+    - { id: taxiway, kind: taxiway, joins: [apron, runway] }
+  paths: { material: paved-road, width: 2 }
+  buildings: []
+  sheets: []
+  props: []
+  decals: []
+  effects: []

@@ -1,0 +1,61 @@
+# wilderness: the start cabin and the places hidden out in the woods
+
+- id: log-cabin
+  nameKey: area.log-cabin.name
+  fits: [forest]
+  nearWater: false
+  zones: []
+  paths: { material: dirt-path, width: 2 }
+  buildings: []
+  sheets: []
+  props: []
+  decals: []
+  effects: []
+
+- id: stone-ruins
+  nameKey: area.stone-ruins.name
+  fits: [forest, plains, meadow]
+  nearWater: false
+  zones: []
+  paths: { material: dirt-path, width: 2 }
+  buildings: []
+  sheets: []
+  props: []
+  decals: []
+  effects: []
+
+- id: secret-mineshaft
+  nameKey: area.secret-mineshaft.name
+  fits: [forest, stone, deep-mountain]
+  nearWater: false
+  zones: []
+  paths: { material: gravel-path, width: 2 }
+  buildings: []
+  sheets: []
+  props: []
+  decals: []
+  effects: []
+
+- id: hidden-temple
+  nameKey: area.hidden-temple.name
+  fits: [dense-forest, forest]
+  nearWater: false
+  zones: []
+  paths: { material: gravel-path, width: 2 }
+  buildings: []
+  sheets: []
+  props: []
+  decals: []
+  effects: []
+
+- id: ranger-station
+  nameKey: area.ranger-station.name
+  fits: [forest, taiga]
+  nearWater: false
+  zones: []
+  paths: { material: dirt-path, width: 2 }
+  buildings: []
+  sheets: []
+  props: []
+  decals: []
+  effects: []

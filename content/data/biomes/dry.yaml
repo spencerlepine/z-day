@@ -1,0 +1,212 @@
+# dry / hot: badlands, savanna, desert, ashland, scrubland, basalt, volcano
+
+# mesa, clay and canyon: steep clay mesas, dry gulches, rock spires, gnarled dead junipers
+- id: badlands
+  nameKey: biome.badlands.name
+  climate: { temp: 0.82, moisture: 0.05, mountainous: 0.8 }
+  dirt: 0.05
+  stairs: stone
+  riverSource: false
+  ground:
+    - { material: clay, base: true }
+    - { material: rock, patches: { scale: 26, coverage: 0.15 } }
+    - { material: gravel, patches: { scale: 20, coverage: 0.1 } }
+  sheets:
+    - /sprites/tiles/ground/16x16-dirt.png
+    - /sprites/tiles/ground/16x16-clay.png
+    - /sprites/tiles/ground/16x16-rock.png
+    - /sprites/tiles/ground/16x16-gravel.png
+    - /sprites/tiles/objects/static/juniper-trees.json
+    - /sprites/tiles/objects/static/mesa-rocks.json
+    - /sprites/tiles/objects/static/boulders.json
+    - /sprites/tiles/objects/static/shrubs.json
+    - /sprites/tiles/objects/static/desert-flora.json
+    - /sprites/tiles/objects/static/ground-cover.json
+  forest: { cover: 0.08, on: [clay, gravel, dirt], growth: dead, species: [juniper] }
+  props:
+    - { block: 6, chance: 0.12, on: [clay, rock, gravel], objects: { rock-spire-*: 3, hoodoo-*: 2 } }
+    - { block: 4, chance: 0.15, on: [clay, rock, gravel, dirt], objects: { rock-medium-*: 3, rock-large-*: 2, rock-cluster-*: 2, bush-dead-*: 3, yucca-variation-*: 1 } }
+    - { block: 3, chance: 0.15, on: [clay, gravel, dirt], objects: { tumbleweed: 1, tall-grass-dry: 2 } }
+  spawnTables: [badlands]
+  ambient: /sfx/ambient/loops/desert-wind.ogg
+  weather: { clear: 8, sandstorm: 2 }
+  effects: [heat]
+
+# dry grassland with lone flat-topped acacias
+- id: savanna
+  nameKey: biome.savanna.name
+  climate: { temp: 0.8, moisture: 0.35, mountainous: 0.15 }
+  dirt: 0.08
+  stairs: dirt
+  riverSource: false
+  ground:
+    - { material: dead-grass, base: true }
+    - { material: grass, patches: { scale: 34, coverage: 0.25 } }
+    - { material: gravel, patches: { scale: 20, coverage: 0.03 } }
+  sheets:
+    - /sprites/tiles/ground/16x16-dirt.png
+    - /sprites/tiles/ground/16x16-dead-grass.png
+    - /sprites/tiles/ground/16x16-grass.png
+    - /sprites/tiles/ground/16x16-gravel.png
+    - /sprites/tiles/objects/static/acacia-trees.json
+    - /sprites/tiles/objects/static/oak-trees.json
+    - /sprites/tiles/objects/static/boulders.json
+    - /sprites/tiles/objects/static/shrubs.json
+    - /sprites/tiles/objects/static/ground-cover.json
+  forest: { cover: 0.12, growth: living, species: [acacia] }
+  props:
+    - { block: 4, chance: 0.08, objects: { bush-dead-*: 2, bush-low-small: 1, rock-medium-*: 1, oak-stump-small: 1 } }
+    - { block: 3, chance: 0.35, objects: { tall-grass-dry: 3, tall-grass-variation-*: 1 } }
+  spawnTables: [savanna]
+  ambient: /sfx/ambient/loops/desert-wind.ogg
+  weather: { clear: 7, rain: 2, sandstorm: 1 }
+  effects: []
+
+# sand and sandstone, gravel flats, rock outcrops
+- id: desert
+  nameKey: biome.desert.name
+  climate: { temp: 0.9, moisture: 0.1, mountainous: 0.6 }
+  dirt: 0.03
+  stairs: dirt
+  riverSource: false
+  ground:
+    - { material: sand, base: true }
+    - { material: gravel, patches: { scale: 36, coverage: 0.1 } }
+    - { material: rock, patches: { scale: 20, coverage: 0.05 } }
+  sheets:
+    - /sprites/tiles/ground/16x16-dirt.png
+    - /sprites/tiles/ground/16x16-sand.png
+    - /sprites/tiles/ground/16x16-gravel.png
+    - /sprites/tiles/ground/16x16-rock.png
+    - /sprites/tiles/objects/static/desert-flora.json
+    - /sprites/tiles/objects/static/oak-trees.json
+    - /sprites/tiles/objects/static/prunus-trees.json
+    - /sprites/tiles/objects/static/boulders.json
+    - /sprites/tiles/objects/static/shrubs.json
+    - /sprites/tiles/objects/static/ground-cover.json
+  forest: null
+  props:
+    - { block: 6, chance: 0.1, on: [sand, gravel, rock, dirt], objects: { cactus-saguaro-large: 2, cactus-saguaro-medium: 3, cactus-dead: 1, oak-tree-medium-dead: 1, prunus-tree-large-dead: 0.5 } }
+    - { block: 4, chance: 0.1, on: [sand, gravel, rock, dirt], objects: { cactus-saguaro-small: 3, cactus-barrel-variation-*: 3, cactus-prickly-pear-variation-*: 3, oak-tree-small-dead: 0.5 } }
+    - { block: 4, chance: 0.1, on: [sand, gravel, rock, dirt], objects: { rock-medium-*: 3, rock-large-*: 3, rock-cluster-*: 2, bush-dead-*: 2, yucca-variation-*: 3, agave: 2 } }
+    - { block: 3, chance: 0.15, on: [sand, gravel, rock, dirt], objects: { tumbleweed: 1, tall-grass-dry: 2 } }
+  spawnTables: [desert]
+  ambient: /sfx/ambient/loops/desert-wind.ogg
+  weather: { clear: 8, sandstorm: 2 }
+  effects: [heat]
+
+# grey fallout ash plains, burnt snags
+- id: ashland
+  nameKey: biome.ashland.name
+  climate: { temp: 0.88, moisture: 0.45, mountainous: 0.3 }
+  dirt: 0.08
+  stairs: dirt
+  riverSource: false
+  ground:
+    - { material: ash, base: true }
+    - { material: dead-grass, patches: { scale: 26, coverage: 0.06 } }
+  sheets:
+    - /sprites/tiles/ground/16x16-dirt.png
+    - /sprites/tiles/ground/16x16-ash.png
+    - /sprites/tiles/ground/16x16-dead-grass.png
+    - /sprites/tiles/objects/static/oak-trees.json
+    - /sprites/tiles/objects/static/hemlock-trees.json
+    - /sprites/tiles/objects/static/fir-trees.json
+    - /sprites/tiles/objects/static/shrubs.json
+    - /sprites/tiles/objects/static/logs.json
+    - /sprites/tiles/objects/static/boulders.json
+    - /sprites/tiles/objects/static/ground-cover.json
+  forest: { cover: 0.15, growth: dead, species: [oak, hemlock, fir] }
+  props:
+    - { block: 4, chance: 0.15, objects: { bush-dead-*: 2, log-*: 1, rock-medium-*: 1 } }
+    - { block: 3, chance: 0.1, objects: { tall-grass-dry: 1 } }
+  spawnTables: [ashland]
+  ambient: /sfx/ambient/loops/ash-wind.ogg
+  weather: { clear: 6, ashfall: 4 }
+  effects: [radiation]
+
+# chaparral: faded grass, thorny dead scrub
+- id: scrubland
+  nameKey: biome.scrubland.name
+  climate: { temp: 0.72, moisture: 0.22, mountainous: 0.25 }
+  dirt: 0.1
+  stairs: dirt
+  riverSource: false
+  ground:
+    - { material: dead-grass, base: true }
+    - { material: sand, patches: { scale: 26, coverage: 0.08 } }
+    - { material: gravel, patches: { scale: 20, coverage: 0.06 } }
+  sheets:
+    - /sprites/tiles/ground/16x16-dirt.png
+    - /sprites/tiles/ground/16x16-dead-grass.png
+    - /sprites/tiles/ground/16x16-sand.png
+    - /sprites/tiles/ground/16x16-gravel.png
+    - /sprites/tiles/objects/static/oak-trees.json
+    - /sprites/tiles/objects/static/shrubs.json
+    - /sprites/tiles/objects/static/boulders.json
+    - /sprites/tiles/objects/static/ground-cover.json
+  forest: null
+  props:
+    - { block: 4, chance: 0.25, objects: { bush-dead-*: 3, bramble-*: 3, bush-low-small: 1, oak-tree-small-dead: 1, rock-medium-*: 1 } }
+    - { block: 3, chance: 0.3, objects: { tall-grass-dry: 3, reeds-dry: 1 } }
+  spawnTables: [scrubland]
+  ambient: /sfx/ambient/loops/desert-wind.ogg
+  weather: { clear: 8, rain: 1, sandstorm: 1 }
+  effects: []
+
+# dark volcanic rock flats, basalt columns, scorched snags
+- id: basalt
+  nameKey: biome.basalt.name
+  climate: { temp: 0.95, moisture: 0.3, mountainous: 0.7 }
+  dirt: 0.04
+  stairs: stone
+  riverSource: false
+  ground:
+    - { material: basalt, base: true }
+    - { material: ash, patches: { scale: 22, coverage: 0.08 } }
+  sheets:
+    - /sprites/tiles/ground/16x16-dirt.png
+    - /sprites/tiles/ground/16x16-basalt.png
+    - /sprites/tiles/ground/16x16-ash.png
+    - /sprites/tiles/objects/static/scorched-trees.json
+    - /sprites/tiles/objects/static/volcanic-rocks.json
+    - /sprites/tiles/objects/static/shrubs.json
+    - /sprites/tiles/objects/static/ground-cover.json
+  forest: { cover: 0.06, on: [basalt, ash, dirt], growth: dead, species: [scorched] }
+  props:
+    - { block: 6, chance: 0.12, objects: { basalt-column-*: 3, basalt-column-cluster-*: 1 } }
+    - { block: 4, chance: 0.15, objects: { basalt-boulder-*: 4, bush-dead-*: 1 } }
+    - { block: 3, chance: 0.08, objects: { tall-grass-dry: 1 } }
+  spawnTables: [basalt]
+  ambient: /sfx/ambient/loops/ash-wind.ogg
+  weather: { clear: 8, ashfall: 2 }
+  effects: [heat]
+
+# scorched volcanic peak: obsidian, lava pools, burnt trunks
+- id: volcano
+  nameKey: biome.volcano.name
+  climate: { temp: 1, moisture: 0.02, mountainous: 1 }
+  dirt: 0.03
+  stairs: stone
+  riverSource: false
+  ground:
+    - { material: obsidian, base: true }
+    - { material: basalt, patches: { scale: 22, coverage: 0.25 } }
+    - { material: ash, patches: { scale: 18, coverage: 0.08 } }
+    - { material: lava, patches: { scale: 20, coverage: 0.06 } }
+  sheets:
+    - /sprites/tiles/ground/16x16-dirt.png
+    - /sprites/tiles/ground/16x16-obsidian.png
+    - /sprites/tiles/ground/16x16-basalt.png
+    - /sprites/tiles/ground/16x16-ash.png
+    - /sprites/tiles/ground/16x16-lava.png
+    - /sprites/tiles/objects/static/scorched-trees.json
+    - /sprites/tiles/objects/static/volcanic-rocks.json
+  forest: null
+  props:
+    - { block: 4, chance: 0.15, on: [obsidian, basalt, ash], objects: { scorched-tree-small-dead: 2, scorched-stump-small: 1, obsidian-shard-*: 3, basalt-column-*: 2, basalt-boulder-*: 1 } }
+    - { block: 3, chance: 0.1, on: [obsidian, basalt, ash], objects: { obsidian-shard-*: 1, basalt-boulder-*: 1 } }
+  spawnTables: [volcano]
+  ambient: /sfx/ambient/loops/lava.ogg
+  weather: { ashfall: 6, clear: 4 }
+  effects: [heat]

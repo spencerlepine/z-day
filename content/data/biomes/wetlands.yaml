@@ -1,0 +1,136 @@
+# wetlands / water: swamp, mangrove, lake, ocean
+
+- id: swamp
+  nameKey: biome.swamp.name
+  climate: { temp: 0.7, moisture: 0.9, mountainous: 0.2 }
+  dirt: 0.06
+  stairs: dirt
+  riverSource: false
+  ground:
+    - { material: bog, base: true }
+    - { material: swamp-water, patches: { scale: 22, coverage: 0.22 } }
+    - { material: dead-grass, patches: { scale: 18, coverage: 0.1 } }
+  sheets:
+    - /sprites/tiles/ground/16x16-dirt.png
+    - /sprites/tiles/ground/16x16-bog.png
+    - /sprites/tiles/ground/16x16-swamp-water.png
+    - /sprites/tiles/ground/16x16-dead-grass.png
+    - /sprites/tiles/objects/static/swamp-trees.json
+    - /sprites/tiles/objects/static/oak-trees.json
+    - /sprites/tiles/objects/static/hemlock-trees.json
+    - /sprites/tiles/objects/static/prunus-trees.json
+    - /sprites/tiles/objects/static/logs.json
+    - /sprites/tiles/objects/static/shrubs.json
+    - /sprites/tiles/objects/static/boulders.json
+    - /sprites/tiles/objects/static/ground-cover.json
+  forest:
+    cover: 0.3
+    on: [bog, dead-grass, dirt]
+    trees:
+      edge: { oak-tree-small-dead: 1, hemlock-tree-small-dead: 1, prunus-stump-small: 1 }
+      mid: { swamp-tree-medium-dead*: 3, swamp-tree-large-dead*: 2, hemlock-tree-medium-dead: 1 }
+      core: { swamp-tree-large-dead*: 4, swamp-tree-medium-dead*: 3, hemlock-tree-large-dead: 1, oak-tree-large-dead: 1 }
+    fill: { swamp-tree-medium-dead*: 2, prunus-stump-small: 1 }
+  props:
+    - { block: 4, chance: 0.2, on: [bog, dead-grass, dirt], objects: { prunus-stump-small: 1, log-*: 4, bush-dead-*: 2, rock-mossy-*: 1 } }
+    - { block: 3, chance: 0.4, objects: { mushroom-cluster-swamp: 2, tall-grass-dry: 2, fern-clump-*: 1, puddle-small-*: 0.5 } }
+    - { block: 3, chance: 0.5, shore: 2, canCross: false, objects: { cattails-*: 3, reeds-*: 3 } }
+    - { block: 3, chance: 0.25, water: true, canCross: false, objects: { lily-pad-*: 3 } }
+  spawnTables: [swamp]
+  ambient: /sfx/ambient/loops/swamp.ogg
+  weather: { fog: 4, rain: 3, clear: 3 }
+  effects: []
+
+- id: mangrove
+  nameKey: biome.mangrove.name
+  climate: { temp: 0.8, moisture: 0.95, mountainous: 0 }
+  dirt: 0.03
+  stairs: dirt
+  riverSource: false
+  ground:
+    - { material: bog, base: true }
+    - { material: swamp-water, patches: { scale: 24, coverage: 0.3 } }
+    - { material: sand, border: { within: [2, 6], scale: 30 } }
+  sheets:
+    - /sprites/tiles/ground/16x16-dirt.png
+    - /sprites/tiles/ground/16x16-bog.png
+    - /sprites/tiles/ground/16x16-swamp-water.png
+    - /sprites/tiles/ground/16x16-sand.png
+    - /sprites/tiles/objects/static/swamp-trees.json
+    - /sprites/tiles/objects/static/oak-trees.json
+    - /sprites/tiles/objects/static/hemlock-trees.json
+    - /sprites/tiles/objects/static/prunus-trees.json
+    - /sprites/tiles/objects/static/logs.json
+    - /sprites/tiles/objects/static/shrubs.json
+    - /sprites/tiles/objects/static/boulders.json
+    - /sprites/tiles/objects/static/ground-cover.json
+  forest:
+    cover: 0.45
+    on: [bog, dead-grass, dirt]
+    trees:
+      edge: { oak-tree-small-dead: 1, hemlock-tree-small-dead: 1, prunus-stump-small: 1 }
+      mid: { swamp-tree-medium-dead*: 3, swamp-tree-large-dead*: 2, hemlock-tree-medium-dead: 1 }
+      core: { swamp-tree-large-dead*: 4, swamp-tree-medium-dead*: 3, hemlock-tree-large-dead: 1, oak-tree-large-dead: 1 }
+    fill: { swamp-tree-medium-dead*: 2, prunus-stump-small: 1 }
+  props:
+    - { block: 4, chance: 0.25, on: [bog, dead-grass, dirt], objects: { log-*: 3, bush-dense-*: 1, rock-mossy-*: 1, prunus-stump-small: 1 } }
+    - { block: 3, chance: 0.6, shore: 2, canCross: false, objects: { reeds-variation-*: 4, cattails-variation-*: 3, fern-clump-*: 1 } }
+    - { block: 3, chance: 0.3, water: true, canCross: false, objects: { lily-pad-*: 3 } }
+  spawnTables: [mangrove]
+  ambient: /sfx/ambient/loops/swamp.ogg
+  weather: { rain: 4, fog: 3, clear: 3 }
+  effects: []
+
+- id: lake
+  nameKey: biome.lake.name
+  climate: { temp: 0.3, moisture: 0.85, mountainous: 0 }
+  dirt: 0.02
+  stairs: dirt
+  riverSource: true
+  ground:
+    - { material: water, base: true }
+    - { material: sand, border: { within: [6, 28], scale: 45 } }
+    - { material: grass, border: { within: 10 } }
+  sheets:
+    - /sprites/tiles/ground/16x16-dirt.png
+    - /sprites/tiles/ground/16x16-water.png
+    - /sprites/tiles/ground/16x16-sand.png
+    - /sprites/tiles/ground/16x16-grass.png
+    - /sprites/tiles/objects/static/oak-trees.json
+    - /sprites/tiles/objects/static/prunus-trees.json
+    - /sprites/tiles/objects/static/boulders.json
+    - /sprites/tiles/objects/static/logs.json
+    - /sprites/tiles/objects/static/shrubs.json
+    - /sprites/tiles/objects/static/ground-cover.json
+  forest: { cover: 0.1, on: [grass], growth: living, species: [oak, prunus] }
+  props:
+    - { block: 4, chance: 0.12, on: [sand, gravel], objects: { rock-medium-*: 3, rock-large-*: 2, rock-cluster-2-*: 1, log-small-*: 1 } }
+    - { block: 4, chance: 0.1, on: [grass, dead-grass, forest-floor, dirt], objects: { bush-dense-*: 2, bush-low-small: 1 } }
+    - { block: 3, chance: 0.5, shore: 2, canCross: false, objects: { cattails-*: 3, reeds-*: 4, tall-grass-variation-*: 1 } }
+    - { block: 3, chance: 0.2, water: true, canCross: false, objects: { lily-pad-*: 3 } }
+  spawnTables: [lake]
+  ambient: /sfx/ambient/loops/shore.ogg
+  weather: { clear: 6, rain: 3, fog: 1 }
+  effects: []
+
+- id: ocean
+  nameKey: biome.ocean.name
+  climate: { temp: 0.05, moisture: 0.98, mountainous: 0 }
+  dirt: 0.01
+  stairs: dirt
+  riverSource: true
+  ground:
+    - { material: water, base: true }
+    - { material: sand, border: { within: [4, 14], scale: 50 } }
+    - { material: grass, border: { within: 6 } }
+  sheets:
+    - /sprites/tiles/ground/16x16-dirt.png
+    - /sprites/tiles/ground/16x16-water.png
+    - /sprites/tiles/ground/16x16-sand.png
+    - /sprites/tiles/ground/16x16-grass.png
+  forest: null
+  props: []
+  spawnTables: [ocean]
+  ambient: /sfx/ambient/loops/waves.ogg
+  weather: { clear: 5, rain: 3, storm: 2 }
+  effects: []

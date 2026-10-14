@@ -1,2 +1,76 @@
-      - en.yaml  # all player-facing strings by key, e.g. item.sword.name, npc.trader.name, dialogue.trader.greeting.1
-      - README  # key naming convention: <domain>.<id>.<field>; one file per language, identical key sets
+#       - en.yaml  # all player-facing strings by key, e.g. item.sword.name, npc.trader.name, dialogue.trader.greeting.1
+#       - README  # key naming convention: <domain>.<id>.<field>; one file per language, identical key sets
+
+# biomes
+biome.swamp.name: Swamp
+biome.mangrove.name: Mangrove
+biome.lake.name: Lake
+biome.ocean.name: Ocean
+biome.stone.name: Stone
+biome.deep-mountain.name: Deep Mountain
+biome.rocky-snow.name: Rocky Snow
+biome.tundra.name: Tundra
+biome.mountain-pass.name: Mountain Pass
+biome.badlands.name: Badlands
+biome.savanna.name: Savanna
+biome.desert.name: Desert
+biome.ashland.name: Ashland
+biome.scrubland.name: Scrubland
+biome.basalt.name: Basalt
+biome.volcano.name: Volcano
+biome.meadow.name: Meadow
+biome.plains.name: Plains
+biome.autumn-wood.name: Autumn Wood
+biome.forest.name: Forest
+biome.dense-forest.name: Dense Forest
+biome.taiga.name: Taiga
+biome.pine-barrens.name: Pine Barrens
+biome.dead-forest.name: Dead Forest
+biome.urban.name: Urban
+
+# areas
+area.log-cabin.name: Log Cabin
+area.stone-ruins.name: Stone Ruins
+area.secret-mineshaft.name: Secret Mineshaft
+area.hidden-temple.name: Hidden Temple
+area.ranger-station.name: Ranger Station
+area.farm.name: Farm
+area.abandoned-farm.name: Abandoned Farm
+area.hedge-maze.name: Hedge Maze
+area.botanical-gardens.name: Botanical Gardens
+area.prison.name: Prison
+area.asylum.name: Asylum
+area.graveyard.name: Graveyard
+area.train-yard.name: Train Yard
+area.radio-tower.name: Radio Tower
+area.nuclear-power-plant.name: Nuclear Power Plant
+area.construction-zone.name: Construction Zone
+area.industrial-wasteland.name: Industrial Wasteland
+area.warehouse-district.name: Warehouse District
+area.junkyard.name: Junkyard
+area.oil-field.name: Oil Field
+area.quarry-mines.name: Quarry Mines
+area.western-town.name: Western Town
+area.glacier-caves.name: Glacier Caves
+area.rock-caves.name: Rock Caves
+area.military-base.name: Military Base
+area.military-barracks.name: Military Barracks
+area.motorpool.name: Motorpool
+area.military-airfield.name: Military Airfield
+area.radar-domes.name: Radar Domes
+area.highway.name: Highway
+area.highway-graveyard.name: Highway Graveyard
+area.suburbs.name: Suburbs
+area.downtown.name: Downtown
+area.hospital.name: Hospital
+area.downtown-ruins.name: Downtown Ruins
+area.gotham-city.name: Gotham City
+area.trailer-park.name: Trailer Park
+area.roadside-motel.name: Roadside Motel
+area.airport.name: Airport
+area.harbor.name: Harbor
+area.container-yard.name: Container Yard
+area.ocean-island.name: Ocean Island
+area.broken-bridge.name: Broken Bridge
+area.lake-docks.name: Lake Docks
+area.pump-house.name: Pump House

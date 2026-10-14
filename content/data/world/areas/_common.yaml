@@ -1,0 +1,30 @@
+# schema for every area in this folder: one file per area group (wilderness, rural, spooky, industrial, dry, military, town, water), each a list of areas
+# every area lists every field below; the value here is the field's type ([] list, {} map, '' text, 0 number, false yes/no, null map or null when unused)
+# enforced by content/assetValidation.test.ts
+# an area is a hand-themed place the map generator cuts into the biome terrain; each overworld map (data/maps/overworld.yaml) is one area
+# fields:
+#   id, nameKey -> locales (area.<id>.name)
+#   fits -> biomes ids the area may sit on (its buildings match that terrain); empty = any biome
+#   nearWater: true = its foundations go beside water (docks, harbors, pump houses)
+#   zones: paved ground laid before anything else; buildings keep off it
+#     runway: an east-west strip along the `side` (n | s) edge of a foundation, with its paint
+#     apron: a whole foundation, with taxi line and stands
+#     taxiway: a 3-wide L strip joining two zones (joins: [from, to])
+#   paths: null = none; else walkways from every building door to its foundation's edge; material -> ground tilesheet id (dirt-path, gravel-path, dirt-road, paved-road, sidewalk), width 1 | 2
+#   buildings -> world/buildings ids + pick/weight, stamped into the area's foundations
+#   sheets: every object tilesheet the area's props and decals draw, as paths under src/assets (/sprites/tiles/objects/static/<id>.json)
+#   props: scatter rules over the area's open ground, same shape as a biome's props (block, chance, objects, on, shore, canCross);
+#     objects with a collider block and go on the `objects` layer, the rest are walk-through decor on `ground-decor` (decided by the sheet, not here)
+#   decals: flat paint stamped on the ground (stains, cracks, road markings, scorch marks), same shape as props; never collide
+#   effects -> status-effects ids, ambient (re-applied while inside the area, overrides the biome's)
+id: ''
+nameKey: ''
+fits: []
+nearWater: false
+zones: []
+paths: null
+buildings: []
+sheets: []
+props: []
+decals: []
+effects: []

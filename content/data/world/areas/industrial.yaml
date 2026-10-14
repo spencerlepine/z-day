@@ -1,0 +1,97 @@
+# rail and industrial: yards, plants, factories and scrap
+
+- id: train-yard
+  nameKey: area.train-yard.name
+  fits: [plains, forest, urban]
+  nearWater: false
+  zones: []
+  paths: { material: gravel-path, width: 2 }
+  buildings: []
+  sheets: []
+  props: []
+  decals: []
+  effects: []
+
+- id: radio-tower
+  nameKey: area.radio-tower.name
+  fits: [forest, stone, mountain-pass]
+  nearWater: false
+  zones: []
+  paths: { material: gravel-path, width: 2 }
+  buildings: []
+  sheets: []
+  props: []
+  decals: []
+  effects: []
+
+- id: nuclear-power-plant
+  nameKey: area.nuclear-power-plant.name
+  fits: [plains, lake, urban]
+  nearWater: true
+  zones: []
+  paths: { material: gravel-path, width: 2 }
+  buildings: []
+  sheets: []
+  props: []
+  decals: []
+  effects: [radiation]
+
+- id: construction-zone
+  nameKey: area.construction-zone.name
+  fits: [urban, plains, meadow]
+  nearWater: false
+  zones: []
+  paths: { material: gravel-path, width: 2 }
+  buildings: []
+  sheets: []
+  props: []
+  decals: []
+  effects: []
+
+- id: industrial-wasteland
+  nameKey: area.industrial-wasteland.name
+  fits: [urban, ashland]
+  nearWater: false
+  zones: []
+  paths: { material: gravel-path, width: 2 }
+  buildings: []
+  sheets: []
+  props: []
+  decals: []
+  effects: []
+
+- id: warehouse-district
+  nameKey: area.warehouse-district.name
+  fits: [urban, plains, meadow]
+  nearWater: false
+  zones: []
+  paths: { material: paved-road, width: 2 }
+  buildings: []
+  sheets: []
+  props: []
+  decals: []
+  effects: []
+
+- id: junkyard
+  nameKey: area.junkyard.name
+  fits: [urban, scrubland]
+  nearWater: false
+  zones: []
+  paths: { material: dirt-path, width: 2 }
+  buildings: []
+  sheets: []
+  props: []
+  decals: []
+  effects: []
+
+- id: oil-field
+  nameKey: area.oil-field.name
+  fits: [desert, scrubland, badlands]
+  nearWater: false
+  zones: []
+  paths: { material: gravel-path, width: 2 }
+  buildings: []
+  sheets: []
+  props: []
+  decals: []
+  effects: []

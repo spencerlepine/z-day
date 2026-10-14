@@ -1,0 +1,49 @@
+# dry, mining and western: the quarry, the ghost town and the mountain caves
+
+- id: quarry-mines
+  nameKey: area.quarry-mines.name
+  fits: [badlands, stone, deep-mountain]
+  nearWater: false
+  zones: []
+  paths: { material: gravel-path, width: 2 }
+  buildings: []
+  sheets: []
+  props: []
+  decals: []
+  effects: []
+
+- id: western-town
+  nameKey: area.western-town.name
+  fits: [badlands, desert, scrubland]
+  nearWater: false
+  zones: []
+  paths: { material: dirt-road, width: 2 }
+  buildings: []
+  sheets: []
+  props: []
+  decals: []
+  effects: []
+
+- id: glacier-caves
+  nameKey: area.glacier-caves.name
+  fits: [rocky-snow, tundra]
+  nearWater: false
+  zones: []
+  paths: null
+  buildings: []
+  sheets: []
+  props: []
+  decals: []
+  effects: [cold]
+
+- id: rock-caves
+  nameKey: area.rock-caves.name
+  fits: [stone, deep-mountain, rocky-snow]
+  nearWater: false
+  zones: []
+  paths: null
+  buildings: []
+  sheets: []
+  props: []
+  decals: []
+  effects: []

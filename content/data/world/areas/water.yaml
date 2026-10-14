@@ -1,0 +1,73 @@
+# water and port: the harbor on the ocean border, the cut-off island, and the lakeshore
+
+- id: harbor
+  nameKey: area.harbor.name
+  fits: [ocean, lake]
+  nearWater: true
+  zones: []
+  paths: { material: gravel-path, width: 2 }
+  buildings: []
+  sheets: []
+  props: []
+  decals: []
+  effects: []
+
+- id: container-yard
+  nameKey: area.container-yard.name
+  fits: [ocean, lake, urban]
+  nearWater: true
+  zones: []
+  paths: { material: paved-road, width: 2 }
+  buildings: []
+  sheets: []
+  props: []
+  decals: []
+  effects: []
+
+- id: ocean-island
+  nameKey: area.ocean-island.name
+  fits: [ocean, lake]
+  nearWater: true
+  zones: []
+  paths: null
+  buildings: []
+  sheets: []
+  props: []
+  decals: []
+  effects: []
+
+- id: broken-bridge
+  nameKey: area.broken-bridge.name
+  fits: [lake, ocean]
+  nearWater: true
+  zones: []
+  paths: { material: paved-road, width: 2 }
+  buildings: []
+  sheets: []
+  props: []
+  decals: []
+  effects: []
+
+- id: lake-docks
+  nameKey: area.lake-docks.name
+  fits: [lake]
+  nearWater: true
+  zones: []
+  paths: { material: dirt-path, width: 2 }
+  buildings: []
+  sheets: []
+  props: []
+  decals: []
+  effects: []
+
+- id: pump-house
+  nameKey: area.pump-house.name
+  fits: [lake]
+  nearWater: true
+  zones: []
+  paths: { material: gravel-path, width: 2 }
+  buildings: []
+  sheets: []
+  props: []
+  decals: []
+  effects: []

@@ -1,0 +1,13 @@
+# spooky: the graveyard and its haunted church, deep in the dead forest
+
+- id: graveyard
+  nameKey: area.graveyard.name
+  fits: [dead-forest, autumn-wood]
+  nearWater: false
+  zones: []
+  paths: { material: gravel-path, width: 2 }
+  buildings: []
+  sheets: []
+  props: []
+  decals: []
+  effects: []

@@ -1,0 +1,239 @@
+# forest and grassland: meadow, plains, autumn wood, forest, dense forest, taiga, pine barrens, dead forest
+
+# grassland: open flat grass, thick with tufts, nearly treeless
+- id: meadow
+  nameKey: biome.meadow.name
+  climate: { temp: 0.5, moisture: 0.5, mountainous: 0.05 }
+  dirt: 0.04
+  stairs: dirt
+  riverSource: false
+  ground:
+    - { material: grass, base: true }
+    - { material: dead-grass, patches: { scale: 36, coverage: 0.05 } }
+    - { material: water, patches: { scale: 40, coverage: 0.02 } }
+  sheets:
+    - /sprites/tiles/ground/16x16-dirt.png
+    - /sprites/tiles/ground/16x16-grass.png
+    - /sprites/tiles/ground/16x16-dead-grass.png
+    - /sprites/tiles/ground/16x16-water.png
+    - /sprites/tiles/objects/static/prunus-trees.json
+    - /sprites/tiles/objects/static/oak-trees.json
+    - /sprites/tiles/objects/static/shrubs.json
+    - /sprites/tiles/objects/static/boulders.json
+    - /sprites/tiles/objects/static/ground-cover.json
+  forest: { cover: 0.08, growth: living, species: [prunus, oak] }
+  props:
+    - { block: 4, chance: 0.08, objects: { bush-dense-*: 2, bush-low-small: 2, rock-medium-*: 1 } }
+    - { block: 3, chance: 0.5, objects: { tall-grass-variation-*: 5, fern-clump-*: 1, tall-grass-dry: 1 } }
+  spawnTables: [meadow]
+  ambient: /sfx/ambient/loops/grassland.ogg
+  weather: { clear: 6, rain: 3, storm: 1 }
+  effects: []
+
+# open grassland: dry patches, gravel, the odd small pond
+- id: plains
+  nameKey: biome.plains.name
+  climate: { temp: 0.55, moisture: 0.4, mountainous: 0.3 }
+  dirt: 0.08
+  stairs: dirt
+  riverSource: false
+  ground:
+    - { material: grass, base: true }
+    - { material: dead-grass, patches: { scale: 40, coverage: 0.14 } }
+    - { material: gravel, patches: { scale: 20, coverage: 0.04 } }
+    - { material: water, patches: { scale: 40, coverage: 0.03 } }
+  sheets:
+    - /sprites/tiles/ground/16x16-dirt.png
+    - /sprites/tiles/ground/16x16-grass.png
+    - /sprites/tiles/ground/16x16-dead-grass.png
+    - /sprites/tiles/ground/16x16-gravel.png
+    - /sprites/tiles/ground/16x16-water.png
+    - /sprites/tiles/objects/static/oak-trees.json
+    - /sprites/tiles/objects/static/prunus-trees.json
+    - /sprites/tiles/objects/static/shrubs.json
+    - /sprites/tiles/objects/static/boulders.json
+    - /sprites/tiles/objects/static/logs.json
+    - /sprites/tiles/objects/static/ground-cover.json
+  forest: { cover: 0.12, growth: living, species: [oak, prunus] }
+  props:
+    - { block: 4, chance: 0.1, on: [grass, dead-grass, forest-floor, dirt], objects: { bush-dense-*: 2, bush-low-small: 2, bush-dead-*: 1 } }
+    - { block: 4, chance: 0.08, objects: { rock-medium-*: 2, rock-large-*: 2, rock-cluster-*: 1, log-small-*: 1, log-horizontal-*: 1 } }
+    - { block: 3, chance: 0.3, objects: { tall-grass-variation-*: 3, tall-grass-dry: 2, puddle-small-*: 0.3 } }
+  spawnTables: [plains]
+  ambient: /sfx/ambient/loops/grassland.ogg
+  weather: { clear: 6, rain: 3, storm: 1 }
+  effects: []
+
+# broadleaf wood turned orange and red
+- id: autumn-wood
+  nameKey: biome.autumn-wood.name
+  climate: { temp: 0.35, moisture: 0.55, mountainous: 0.4 }
+  dirt: 0.1
+  stairs: log
+  riverSource: false
+  ground:
+    - { material: forest-floor, base: true }
+    - { material: dead-grass, patches: { scale: 32, coverage: 0.15 } }
+    - { material: grass, patches: { scale: 36, coverage: 0.08 } }
+  sheets:
+    - /sprites/tiles/ground/16x16-dirt.png
+    - /sprites/tiles/ground/16x16-forest-floor.png
+    - /sprites/tiles/ground/16x16-dead-grass.png
+    - /sprites/tiles/ground/16x16-grass.png
+    - /sprites/tiles/objects/static/autumn-oak-trees.json
+    - /sprites/tiles/objects/static/autumn-prunus-trees.json
+    - /sprites/tiles/objects/static/boulders.json
+    - /sprites/tiles/objects/static/logs.json
+    - /sprites/tiles/objects/static/shrubs.json
+    - /sprites/tiles/objects/static/ground-cover.json
+  forest: { cover: 0.55, growth: living, species: [autumn-oak, autumn-prunus] }
+  props:
+    - { block: 4, chance: 0.2, objects: { rock-mossy-*: 2, log-*: 3, bush-dense-*: 2, bramble-*: 1 } }
+    - { block: 3, chance: 0.45, objects: { leaf-pile-*: 4, fern-clump-*: 2, mushroom-cluster-variation-*: 1, tall-grass-dry: 2 } }
+  spawnTables: [autumn-wood]
+  ambient: /sfx/ambient/loops/forest.ogg
+  weather: { clear: 5, rain: 3, fog: 2 }
+  effects: []
+
+# forest floor with grassy clearings
+- id: forest
+  nameKey: biome.forest.name
+  climate: { temp: 0.45, moisture: 0.65, mountainous: 0.7 }
+  dirt: 0.12
+  stairs: log
+  riverSource: false
+  ground:
+    - { material: forest-floor, base: true }
+    - { material: grass, patches: { scale: 36, coverage: 0.15 } }
+  sheets:
+    - /sprites/tiles/ground/16x16-dirt.png
+    - /sprites/tiles/ground/16x16-forest-floor.png
+    - /sprites/tiles/ground/16x16-grass.png
+    - /sprites/tiles/objects/static/fir-trees.json
+    - /sprites/tiles/objects/static/hemlock-trees.json
+    - /sprites/tiles/objects/static/boulders.json
+    - /sprites/tiles/objects/static/logs.json
+    - /sprites/tiles/objects/static/shrubs.json
+    - /sprites/tiles/objects/static/ground-cover.json
+  forest: { cover: 0.5, growth: living, species: [fir, hemlock] }
+  props:
+    - { block: 4, chance: 0.2, objects: { rock-mossy-*: 3, rock-medium-*: 1, log-*: 3, bush-dense-*: 2, bramble-*: 2, bush-low-small: 1 } }
+    - { block: 3, chance: 0.5, objects: { tall-grass-variation-*: 2, fern-clump-*: 5, mushroom-cluster-variation-*: 1, tall-grass-dry: 1, puddle-small-*: 0.3 } }
+  spawnTables: [forest]
+  ambient: /sfx/ambient/loops/forest.ogg
+  weather: { clear: 6, rain: 3, fog: 1 }
+  effects: []
+
+# near-impassable wall of conifers
+- id: dense-forest
+  nameKey: biome.dense-forest.name
+  climate: { temp: 0.4, moisture: 0.8, mountainous: 0.3 }
+  dirt: 0.08
+  stairs: log
+  riverSource: false
+  ground:
+    - { material: forest-floor, base: true }
+    - { material: grass, patches: { scale: 30, coverage: 0.05 } }
+  sheets:
+    - /sprites/tiles/ground/16x16-dirt.png
+    - /sprites/tiles/ground/16x16-forest-floor.png
+    - /sprites/tiles/ground/16x16-grass.png
+    - /sprites/tiles/objects/static/fir-trees.json
+    - /sprites/tiles/objects/static/hemlock-trees.json
+    - /sprites/tiles/objects/static/ground-cover.json
+  forest: { cover: 0.75, growth: living, species: [fir, hemlock] }
+  props:
+    - { block: 3, chance: 0.4, objects: { fern-clump-*: 3, mushroom-cluster-variation-*: 1, tall-grass-variation-*: 1 } }
+  spawnTables: [dense-forest]
+  ambient: /sfx/ambient/loops/forest.ogg
+  weather: { clear: 5, rain: 3, fog: 2 }
+  effects: []
+
+# snowy conifer forest
+- id: taiga
+  nameKey: biome.taiga.name
+  climate: { temp: 0.15, moisture: 0.65, mountainous: 0.5 }
+  dirt: 0.06
+  stairs: log
+  riverSource: false
+  ground:
+    - { material: forest-floor, base: true }
+    - { material: snow, patches: { scale: 34, coverage: 0.2 } }
+    - { material: grass, patches: { scale: 30, coverage: 0.05 } }
+  sheets:
+    - /sprites/tiles/ground/16x16-dirt.png
+    - /sprites/tiles/ground/16x16-forest-floor.png
+    - /sprites/tiles/ground/16x16-snow.png
+    - /sprites/tiles/ground/16x16-grass.png
+    - /sprites/tiles/objects/static/fir-trees.json
+    - /sprites/tiles/objects/static/boulders.json
+    - /sprites/tiles/objects/static/logs.json
+    - /sprites/tiles/objects/static/shrubs.json
+    - /sprites/tiles/objects/static/ground-cover.json
+  forest: { cover: 0.45, growth: living, species: [fir] }
+  props:
+    - { block: 4, chance: 0.15, objects: { rock-medium-*: 2, rock-mossy-*: 1, log-*: 2, bush-dense-*: 1 } }
+    - { block: 3, chance: 0.25, objects: { fern-clump-*: 2, tall-grass-dry: 1, mushroom-cluster-variation-*: 1 } }
+  spawnTables: [taiga]
+  ambient: /sfx/ambient/loops/forest.ogg
+  weather: { clear: 5, snow: 3, fog: 2 }
+  effects: [cold]
+
+# sandy, acid soil under sparse pines
+- id: pine-barrens
+  nameKey: biome.pine-barrens.name
+  climate: { temp: 0.55, moisture: 0.25, mountainous: 0.2 }
+  dirt: 0.08
+  stairs: dirt
+  riverSource: false
+  ground:
+    - { material: dead-grass, base: true }
+    - { material: sand, patches: { scale: 28, coverage: 0.2 } }
+    - { material: gravel, patches: { scale: 20, coverage: 0.05 } }
+  sheets:
+    - /sprites/tiles/ground/16x16-dirt.png
+    - /sprites/tiles/ground/16x16-dead-grass.png
+    - /sprites/tiles/ground/16x16-sand.png
+    - /sprites/tiles/ground/16x16-gravel.png
+    - /sprites/tiles/objects/static/fir-trees.json
+    - /sprites/tiles/objects/static/hemlock-trees.json
+    - /sprites/tiles/objects/static/shrubs.json
+    - /sprites/tiles/objects/static/boulders.json
+    - /sprites/tiles/objects/static/ground-cover.json
+  forest: { cover: 0.3, growth: living, species: [fir, hemlock] }
+  props:
+    - { block: 4, chance: 0.15, objects: { bush-dead-*: 2, bramble-*: 2, fir-stump-small: 1, rock-medium-*: 1 } }
+    - { block: 3, chance: 0.25, objects: { tall-grass-dry: 3, reeds-dry: 1 } }
+  spawnTables: [pine-barrens]
+  ambient: /sfx/ambient/loops/forest.ogg
+  weather: { clear: 7, rain: 2, fog: 1 }
+  effects: []
+
+# burnt, grey wood of snags and deadfall
+- id: dead-forest
+  nameKey: biome.dead-forest.name
+  climate: { temp: 0.62, moisture: 0.6, mountainous: 0.3 }
+  dirt: 0.15
+  stairs: dirt
+  riverSource: false
+  ground:
+    - { material: dead-grass, base: true }
+    - { material: forest-floor, patches: { scale: 30, coverage: 0.1 } }
+  sheets:
+    - /sprites/tiles/ground/16x16-dirt.png
+    - /sprites/tiles/ground/16x16-dead-grass.png
+    - /sprites/tiles/ground/16x16-forest-floor.png
+    - /sprites/tiles/objects/static/oak-trees.json
+    - /sprites/tiles/objects/static/hemlock-trees.json
+    - /sprites/tiles/objects/static/fir-trees.json
+    - /sprites/tiles/objects/static/logs.json
+    - /sprites/tiles/objects/static/shrubs.json
+    - /sprites/tiles/objects/static/ground-cover.json
+  forest: { cover: 0.45, growth: dead, species: [oak, hemlock, fir] }
+  props:
+    - { block: 4, chance: 0.3, objects: { log-*: 3, bush-dead-*: 2 } }
+    - { block: 3, chance: 0.2, objects: { tall-grass-dry: 2, mushroom-cluster-variation-*: 1, reeds-dry: 1 } }
+  spawnTables: [dead-forest]
+  ambient: /sfx/ambient/loops/dead-forest.ogg
+  weather: { clear: 5, fog: 3, rain: 2 }
+  effects: []

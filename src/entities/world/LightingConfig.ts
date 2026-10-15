@@ -137,42 +137,7 @@ export const VIGNETTE_TEXTURE_SIZE = 256;
 /** Fraction of the mask's radius that stays fully clear before the falloff starts. */
 export const VIGNETTE_INNER_RADIUS = 0.3;
 
-/** When it rains: at most one shower a day, placed on the day/night clock. Fractions of a day. */
-export const RAIN_SCHEDULE = {
-	/** Chance a given day has a shower at all. */
-	chancePerDay: 0.4,
-	/** Shower length range. */
-	minDuration: 0.05,
-	maxDuration: 0.15,
-	/** A shower never starts before this, nor ends after the day's last `1 - maxEnd`. */
-	minStart: 0.03,
-	maxEnd: 0.97,
-} as const;
-
-/** Rain tuning. Screen-space, in CSS pixels at the canvas's own resolution. */
-export const RAIN = {
-	/** Pooled streak sprites, allocated once and recycled at the bottom edge. */
-	dropCount: 260,
-	/** Desaturating cool multiply applied over the screen tint while it rains. */
-	tint: 0xc3cbd6,
-	/** Seconds to fade the rain (streaks and tint) fully in or out. */
-	fadeSeconds: 2,
-	/** Fall speed range, px/s. */
-	minSpeed: 760,
-	maxSpeed: 1280,
-	/** Horizontal drift as a fraction of fall speed; also the streaks' lean. */
-	slant: 0.22,
-	/** Per-drop alpha range before the fade. */
-	minAlpha: 0.18,
-	maxAlpha: 0.48,
-	/** Streak scale ranges over the 2×12 base texture. */
-	minScaleX: 1,
-	maxScaleX: 1.6,
-	minScaleY: 2.2,
-	maxScaleY: 4.6,
-	/** Spawn band beyond each side edge, so slanted drops enter from off-screen. */
-	edgeMargin: 100,
-} as const;
+// Rain's schedule and screen-space tuning are content: content/data/weather/rain.yaml (src/content/weather.ts).
 
 /**
  * The pitch dark of a `_void` map (`systems/render/VoidDarkness.ts`), always on there. Unlike the grade

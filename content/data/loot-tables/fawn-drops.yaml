@@ -1,0 +1,6 @@
+# What a killed fawn drops: raw meat, half the time.
+- id: fawn-drops
+  dropChance: 0.5
+  maxDrops: 1
+  rarities: []
+  itemIds: [rawMeat]

@@ -1,1 +1,44 @@
-# questId, non-droppable/non-sellable flags
+# Story items: the journal and the pieces of the serum plot. Non-droppable ones survive player death and never roll
+# as random loot.
+- id: journal
+  category: misc
+  nameKey: item.journal.name
+  descKey: item.journal.description
+  sprite: journal
+  droppable: false
+  consumable: false
+  stackable: false
+  maxStack: 1
+  # Holding it unlocks the inventory's JOURNAL tab (the monster pokédex), which is why it stays misc rather than
+  # becoming a tool you carry.
+  metadata:
+    _rarity: rare
+    _cutscene: foundJournal
+
+- id: vinylRecord
+  category: misc
+  nameKey: item.vinylRecord.name
+  descKey: item.vinylRecord.description
+  sprite: vinyl-record
+  droppable: true
+  consumable: false
+  stackable: false
+  maxStack: 1
+  # TODO-HUMAN: implement this item; it needs a record player to play it.
+  metadata:
+    _rarity: rare
+    _material: true
+
+- id: antidoteVial
+  category: misc
+  nameKey: item.antidoteVial.name
+  descKey: item.antidoteVial.description
+  sprite: antidote-vial
+  droppable: true
+  consumable: true
+  stackable: true
+  maxStack: 2
+  # TODO-HUMAN: ties into the serum plot; for now drinking it is a long poison resistance.
+  metadata:
+    _rarity: epic
+    _buff: { type: poisonResist, durationSeconds: 60 }

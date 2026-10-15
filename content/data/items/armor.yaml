@@ -1,1 +1,267 @@
-# one armor slot for the whole game, so one armor item = one full look (night-vision headgear OR chem suit, never both); swapping per biome is the gameplay; defense, resistances -> damage-types id + fraction (while worn; e.g. chem suit resists radiation, so radiation can't take hold; armor resistances are not status effects and show no icon, and the blocked debuff never shows one either), durability, drawn only while equipped and appearsInGame (see _common)
+# Worn gear: `_equipType` names the slot (headgear | vest | boots | backpack); one item per slot at a time.
+# Unprefixed multipliers (speedMultiplier, healthMultiplier, attackMultiplier; 1.5 is +50%, 0.8 is -20%) apply while
+# worn and show in the inventory detail panel; absent means 1 (read through getStatMultiplier).
+# damageReduction (fraction of incoming damage absorbed, 0.3 = -30%) is DECLARED BUT NOT YET IMPLEMENTED engine-wide:
+# nothing reads it, so it has no effect. Wiring it up means applying it inside modifyHealth in gameStore. The values
+# below state the intent.
+# No armor is drawn on the player: the player has one sprite set whatever is equipped (PLAYER_SPRITE_SHEET in
+# PlayerSystem.ts). TODO_PENDING: appearsInGame + <id>-wearing-spritesheet, see _common.yaml.
+- id: boots
+  category: armor
+  nameKey: item.boots.name
+  descKey: item.boots.description
+  sprite: boots
+  droppable: true
+  consumable: false
+  stackable: false
+  maxStack: 1
+  metadata:
+    _rarity: rare
+    _equipType: boots
+    speedMultiplier: 1.5
+
+- id: tacticalCrocs
+  category: armor
+  nameKey: item.tacticalCrocs.name
+  descKey: item.tacticalCrocs.description
+  sprite: tactical-crocs
+  droppable: true
+  consumable: false
+  stackable: false
+  maxStack: 1
+  metadata:
+    _rarity: legendary
+    _equipType: boots
+    speedMultiplier: 1.3
+
+- id: bodyArmor
+  category: armor
+  nameKey: item.bodyArmor.name
+  descKey: item.bodyArmor.description
+  sprite: body-armor
+  droppable: true
+  consumable: false
+  stackable: false
+  maxStack: 1
+  # healthMultiplier 1.5 replaces the old `healthBoost: 50`: at the base 100 health it lands on the same 150 max HP,
+  # but as a multiplier the stats page can show it. Plate carrier weight costs a little speed.
+  metadata:
+    _rarity: rare
+    _equipType: vest
+    damageReduction: 0.5
+    healthMultiplier: 1.5
+    speedMultiplier: 0.9
+
+- id: ghillieSuit
+  category: armor
+  nameKey: item.ghillieSuit.name
+  descKey: item.ghillieSuit.description
+  sprite: ghillie-suit
+  droppable: true
+  consumable: false
+  stackable: false
+  maxStack: 1
+  # `_camouflageFrom` lists the enemy types this armor hides from (see PlayerCamouflage.ts).
+  metadata:
+    _rarity: legendary
+    _equipType: vest
+    _camouflageFrom: [walker-zombie]
+    # Ambush bonus: striking from cover hits harder. Offers no protection at all.
+    attackMultiplier: 1.25
+
+- id: gasMask
+  category: armor
+  nameKey: item.gasMask.name
+  descKey: item.gasMask.description
+  sprite: gas-mask
+  droppable: true
+  consumable: false
+  stackable: false
+  maxStack: 1
+  # TODO-HUMAN: replace the placeholder sprite with real gas mask art.
+  # The first headgear item, and deliberately inert: it occupies the slot and nothing more.
+  metadata:
+    _rarity: rare
+    _equipType: headgear
+
+- id: schoolBag
+  category: armor
+  nameKey: item.schoolBag.name
+  descKey: item.schoolBag.description
+  sprite: school-bag
+  droppable: true
+  consumable: false
+  stackable: false
+  maxStack: 1
+  # TODO-HUMAN: replace the placeholder recolor with real school bag art.
+  # inventorySize is the slot count a backpack grants (getInventorySlots in gameStore).
+  metadata:
+    _rarity: common
+    _equipType: backpack
+    inventorySize: 25
+
+- id: hikingBackpack
+  category: armor
+  nameKey: item.hikingBackpack.name
+  descKey: item.hikingBackpack.description
+  sprite: hiking-backpack
+  droppable: true
+  consumable: false
+  stackable: false
+  maxStack: 1
+  # TODO-HUMAN: replace the placeholder recolor with real hiking backpack art.
+  metadata:
+    _rarity: rare
+    _equipType: backpack
+    inventorySize: 40
+
+- id: assaultPack
+  category: armor
+  nameKey: item.assaultPack.name
+  descKey: item.assaultPack.description
+  sprite: assault-pack
+  droppable: true
+  consumable: false
+  stackable: false
+  maxStack: 1
+  metadata:
+    _rarity: legendary
+    _equipType: backpack
+    # TODO-HUMAN-DEV-TESTING: 128 is the intended size; keep 256 for now.
+    inventorySize: 256
+
+# Headgear. Every helmet below is headgear beside the gas mask.
+- id: kevlarHelmet
+  category: armor
+  nameKey: item.kevlarHelmet.name
+  descKey: item.kevlarHelmet.description
+  sprite: kevlar-helmet
+  droppable: true
+  consumable: false
+  stackable: false
+  maxStack: 1
+  metadata:
+    _rarity: epic
+    _equipType: headgear
+    damageReduction: 0.25
+
+- id: motorcycleHelmet
+  category: armor
+  nameKey: item.motorcycleHelmet.name
+  descKey: item.motorcycleHelmet.description
+  sprite: motorcycle-helmet
+  droppable: true
+  consumable: false
+  stackable: false
+  maxStack: 1
+  metadata:
+    _rarity: rare
+    _equipType: headgear
+    damageReduction: 0.2
+
+- id: hardHat
+  category: armor
+  nameKey: item.hardHat.name
+  descKey: item.hardHat.description
+  sprite: hard-hat
+  droppable: true
+  consumable: false
+  stackable: false
+  maxStack: 1
+  metadata:
+    _rarity: common
+    _equipType: headgear
+    damageReduction: 0.1
+
+- id: bicycleHelmet
+  category: armor
+  nameKey: item.bicycleHelmet.name
+  descKey: item.bicycleHelmet.description
+  sprite: bicycle-helmet
+  droppable: true
+  consumable: false
+  stackable: false
+  maxStack: 1
+  metadata:
+    _rarity: common
+    _equipType: headgear
+    damageReduction: 0.05
+
+- id: skiMask
+  category: armor
+  nameKey: item.skiMask.name
+  descKey: item.skiMask.description
+  sprite: ski-mask
+  droppable: true
+  consumable: false
+  stackable: false
+  maxStack: 1
+  # No protection at all: it fills the slot, like the gas mask.
+  metadata:
+    _rarity: common
+    _equipType: headgear
+
+- id: beanie
+  category: armor
+  nameKey: item.beanie.name
+  descKey: item.beanie.description
+  sprite: beanie
+  droppable: true
+  consumable: false
+  stackable: false
+  maxStack: 1
+  metadata:
+    _rarity: common
+    _equipType: headgear
+
+- id: nightVisionGoggles
+  category: armor
+  nameKey: item.nightVisionGoggles.name
+  descKey: item.nightVisionGoggles.description
+  sprite: night-vision-goggles
+  droppable: true
+  consumable: false
+  stackable: false
+  maxStack: 1
+  # The speed cost is the rig's weight; in a `_void` room the world goes phosphor green. Needs a `_powerSource` item
+  # (batteries, power pack) in the inventory.
+  metadata:
+    _rarity: rare
+    _equipType: headgear
+    speedMultiplier: 0.95
+    _lightRadius: 0.4
+    _shadeColor: 0x4dff4d
+    _shadeStrength: 0.85
+
+- id: headlamp
+  category: armor
+  nameKey: item.headlamp.name
+  descKey: item.headlamp.description
+  sprite: headlamp
+  droppable: true
+  consumable: false
+  stackable: false
+  maxStack: 1
+  # No weight penalty; a narrower `_lightRadius` than the goggles, and a faint warm bulb.
+  metadata:
+    _rarity: rare
+    _equipType: headgear
+    _lightRadius: 0.3
+    _shadeColor: 0xffa040
+    _shadeStrength: 0.2
+
+# Vests.
+- id: leatherJacket
+  category: armor
+  nameKey: item.leatherJacket.name
+  descKey: item.leatherJacket.description
+  sprite: leather-jacket
+  droppable: true
+  consumable: false
+  stackable: false
+  maxStack: 1
+  # The lightest vest: a little protection, no speed cost.
+  metadata:
+    _rarity: common
+    _equipType: vest
+    damageReduction: 0.15

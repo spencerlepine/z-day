@@ -52,7 +52,6 @@ import { LIGHTING_LAYER_Z, TILE_SIZE, lightingRuntime } from '../../constants';
 import {
 	DAY_LENGTH_SECONDS,
 	LIGHTING_CYCLE,
-	RAIN,
 	TIME_PERSIST_BUCKETS,
 	VIGNETTE_INNER_RADIUS,
 	VIGNETTE_TEXTURE_SIZE,
@@ -62,6 +61,7 @@ import {
 	type LightMapSource,
 } from '../../entities/world/LightMap';
 import { Weather, weatherRuntime } from '../../entities/world/Weather';
+import { RAIN } from '../../content/weather';
 import { gameStore } from '../../state/gameStore';
 import { globalStore } from '../../state/globalStore';
 import { cosmeticRandom } from '../../Rng';
@@ -299,7 +299,7 @@ export class LightingSystem {
 		this.persistClock();
 
 		const target =
-			weatherRuntime.weather === Weather.RAIN && !this.indoor ? 1 : 0;
+			weatherRuntime.here === Weather.RAIN && !this.indoor ? 1 : 0;
 		const step = dt / RAIN.fadeSeconds;
 		this.rainAmount =
 			target > this.rainAmount

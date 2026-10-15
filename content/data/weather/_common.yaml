@@ -1,0 +1,15 @@
+# schema for every weather in this folder (clear.yaml, rain.yaml, ...), each a list of weathers
+# every weather lists every field below; the value here is the field's type ([] list, {} map, '' text, 0 number, false yes/no, null map or null when unused)
+# enforced by content/content.test.ts; biomes name these ids in their `weather` weights (content/data/biomes/)
+# read by the game in src/content/weather.ts
+# fields:
+#   id: unique across this folder (the game's Weather enum value)
+#   nameKey -> locales (weather.<id>.name)
+#   schedule: null = not scheduled (the default when nothing else is); else when it comes, on the day/night clock, in fractions of a day:
+#     chancePerDay (0-1), minDuration / maxDuration (one spell's length), minStart / maxEnd (a spell never starts before, nor ends after)
+#   fx: null = no screen effect; else the weather's screen-space tuning, read by LightingSystem (rain: streaks + cool tint)
+# TODO_PENDING: ambient audio (rain beds come from each map's ambience today, see MusicSystem), visibility / movement modifiers, wet surfaces
+id: ''
+nameKey: ''
+schedule: null
+fx: null

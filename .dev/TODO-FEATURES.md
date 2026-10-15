@@ -1,34 +1,16 @@
 ## Launch Blockers
 
 - content/*.yml migration
-  -> Start task to migrate ALL items
-```
-ITEMS
-I need to migrate every single item in the registry to the yaml. Do a scan of the entire content folder structure to understand the structure and then start migrating the items and keep a checklist so we...  I'll see you everything without making any mistakes.
-
-Source: /Users/notspencer/workplace/z-day/src/entities/items/ItemRegistry.ts
-
-
-Destination: /Users/notspencer/workplace/z-day/content/data/items
-
-/Users/notspencer/workplace/z-day/content/data
-
-See how my game handles EVERYHTING in this content yaml structure, we need to make sure that we are following the same structure and conventions. Once we have a clear understanding of the existing structure, we can begin the migration process for the items in the registry.
-```
-  -> Finish mob migration by migrating deer + loot table
-```
-cd TODO && claude --resume  d9a4e322-094e-47bc-8ed8-f9c0cc14d223
-
-  Okay, I've finished migrate ALL the items of my game over to the yaml, you can now popuplate the loot table of the deer. Please proceed to migrate the deer last mob now, and anything associated with it that you identified. Nice work.
-```
-  -> Migrate this + loot tables, + spawn tables!? - /Users/notspencer/workplace/z-day/src/entities/actors/EnemyTypes.ts
-  -> Migrate these to content yaml: /Users/notspencer/workplace/z-day/src/entities/world/InteractableRegistry.ts
-  -> Migrate these to contact yaml: /Users/notspencer/workplace/z-day/src/entities/world/MountedWeaponRegistry.ts
-  -> Migrate these to content yaml: /Users/notspencer/workplace/z-day/src/entities/world/SleepRegistry.ts
-  -> Migrate these to content yaml: /Users/notspencer/workplace/z-day/src/entities/world/WorldEffectRegistry.ts
-  -> Migrate these to content yaml? Projectiles/Weapons?
+  -> Migrate enemies + loot tables, + spawn tables!? - /Users/notspencer/workplace/z-day/src/entities/actors/EnemyTypes.ts
+  -> Migrate interactables to content yaml: /Users/notspencer/workplace/z-day/src/entities/world/InteractableRegistry.ts
+  -> Migrate mounted weapons to contact yaml: /Users/notspencer/workplace/z-day/src/entities/world/MountedWeaponRegistry.ts
+  -> Migrate sleep interactables? to content yaml: /Users/notspencer/workplace/z-day/src/entities/world/SleepRegistry.ts
+  -> Migrate small animation effect sprites to content yaml: /Users/notspencer/workplace/z-day/src/entities/world/WorldEffectRegistry.ts
+  -> Migrate projectiles to content yaml? Projectiles/Weapons?
 
 - MAP-V2-TODO.md -> finish the new map generator (just need room transitions..)
+  -> AREAS -> DOORS/HATCHES -> INDOOR ROOMS -> NESTED-INDOOR (attic, basement, dungeon, cave, maze/church)
+  -> Loot tables, survivabiliity, get unit tests passing again!?!!!
   -> Map improvement: GRIDNESS of a town. populate in grid or sprawled, then add roads in grid-like placess
 ```
 attic
@@ -57,10 +39,6 @@ https://en.wikipedia.org/wiki/Maze_generation_algorithm#Recursive_division_metho
   -> Area walls fences / waist-high
   -> Interactables/Chests
 
-N. TODO-BIOME.md
-  -> draw art for all remaining biomes
-  -> Launch agent for one area: COMPLETE-A-BIOME.md
-
 N. TODO-AREAS.md
   -> Make sure ALL art is drawn for a given area (buildings, outdoor walls, objects, indoors)
   -> Launch agent for one area: POPULATE-AN-AREA.md
@@ -68,6 +46,7 @@ N. TODO-AREAS.md
 -> Bomb suit to protect against explosives!
 -> Enemy spawn tables for the game? Like loot tables? We add an enemy to the registery, And then the game automatically pulls it into the correct difficulty spawn table? [CONTENT/*.YAML] - simple solution.
 -> Dead dear sprite (like shopping cart art)
+-> Skeleton in overworld!!
 -> Bear carpet floor decal for spawn cabin!
 
 ## Guidelines

@@ -1,0 +1,6 @@
+# What a killed buck drops: raw meat, half the time.
+- id: buck-drops
+  dropChance: 0.5
+  maxDrops: 3
+  rarities: []
+  itemIds: [rawMeat]

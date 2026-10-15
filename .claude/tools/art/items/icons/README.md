@@ -99,7 +99,7 @@ the map keys (`cells`, `foot`, `box`, `collider`, `views`), plus:
 
 | key | meaning |
 |---|---|
-| `name` | the item's **sprite frame name** (`ItemRegistry` `sprite`), lowercase-kebab; same as the file name |
+| `name` | the item's **sprite frame name** (`sprite` in `content/data/items/<category>.yaml`), lowercase-kebab; same as the file name |
 | `description` | free text |
 | `category` | asset folder under `content/art/items/` (default: the model's folder name); `projectiles` ships to `content/art/world/shared/projectiles/` instead |
 | `palette` | default `items` |
@@ -154,7 +154,7 @@ file name), which `SpriteAtlas` discovers automatically. `--dry-run` prints the 
   `armor/backpacks.json`, `exploding-potato` in `throwables/16x16-exploding-potato.json`): remove
   the old frame there first, by hand.
 - An item with no art yet (`rawMeat` uses `PLACEHOLDER-SLUG`) also needs its `sprite` set in
-  `ItemRegistry.ts`.
+  its `content/data/items/<category>.yaml` entry.
 - Out of scope: projectile, thrown-flight and placed-in-world sprites that draw at their native size
   (`_projectileSprite`: `rocket-tiny`, `flare-small`, `tank-shell`). They keep their own art.
 

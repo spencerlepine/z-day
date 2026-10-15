@@ -3,6 +3,7 @@
   aiType: rodent
   sprite: /art/world/characters/passive/animals/mouse/
   animations: [idle, run]
+  lootTableId: null
   sounds:
     peepSound: /audio/sfx/voice/rat/squeak.ogg
     walkSound: null

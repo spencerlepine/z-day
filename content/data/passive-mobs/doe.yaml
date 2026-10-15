@@ -1,0 +1,37 @@
+# Deer are wildlife: they wander, graze, startle away from the player and never fight back, but unlike the other passive mobs a deer can be
+# killed: it has health, takes any player damage through DeerSystem.damageDeer, plays its death sheet and drops its loot table.
+# Art: generated in-repo by .claude/tools/art/characters/body-sheets (models/deer-doe.model), 32x32 frames with the ground point at (16, 26)
+# and eight-way rows (down, right, up, down_right, up_right; the left facings mirror). The doe is life-size beside the dog (~19 px nose to tail side-on).
+# The death sheet plays once on its ground row (hitboxOffsetY + hitboxH) and ends on an empty frame.
+- id: doe
+  aiType: deer
+  sprite: /art/world/characters/passive/animals/doe/
+  animations: [idle, walk, run, eat, death]
+  lootTableId: doe-drops
+  sounds:
+    # the occasional bleat while undisturbed; [min, max] seconds between bleats, re-rolled after each one so a herd doesn't chorus
+    bleatSound: /audio/sfx/voice/deer/bleat.ogg
+    bleatIntervalRange: [14, 40]
+    # the alarm snort on a startle, and the hoof thumps once as it bolts
+    snortSound: /audio/sfx/voice/deer/snort.ogg
+    hoovesSound: /audio/sfx/voice/deer/hooves.ogg
+    # on every hit that doesn't kill, and on the kill
+    hurtSound: /audio/sfx/voice/deer/distress.ogg
+    deathSound: /audio/sfx/voice/deer/distress.ogg
+  stats:
+    # wander pace (a leg multiplies it by wander.speedFactor) and bolting pace, tiles/second
+    speed: 0.7
+    runSpeed: 4
+    # how the walk and run sheets were authored (8 fps and 12 fps), so the legs play in proportion to ground speed
+    walk: { speed: 0.7, frameDuration: 0.125 }
+    run: { speed: 4, frameDuration: 0.08333333333333333 }
+    # tiles from the player at which the deer bolts
+    startleRadius: 5
+    maxHealth: 60
+    # cell row of the art's visual middle, averaged over the facings; the hitbox is only the feet, so the aim reticle is drawn here
+    spriteCenterY: 19
+    # the idle art spans x 11-21 head-on and x 7-27 side-on, feet on row ~28 of the 32x32 cell; the box sits under the body, centred on the anchor column (16)
+    hitboxW: 12
+    hitboxH: 8
+    hitboxOffsetX: 10
+    hitboxOffsetY: 20

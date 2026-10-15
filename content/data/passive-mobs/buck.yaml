@@ -1,0 +1,26 @@
+# The buck is the doe's body under antlers: a little tougher, a little bolder. See doe.yaml for the deer notes.
+# Art: .claude/tools/art/characters/body-sheets (models/deer-buck.model), the doe's 32x32 eight-way layout plus antlers.
+- id: buck
+  aiType: deer
+  sprite: /art/world/characters/passive/animals/buck/
+  animations: [idle, walk, run, eat, death]
+  lootTableId: buck-drops
+  sounds:
+    bleatSound: /audio/sfx/voice/deer/bleat.ogg
+    bleatIntervalRange: [14, 40]
+    snortSound: /audio/sfx/voice/deer/snort.ogg
+    hoovesSound: /audio/sfx/voice/deer/hooves.ogg
+    hurtSound: /audio/sfx/voice/deer/distress.ogg
+    deathSound: /audio/sfx/voice/deer/distress.ogg
+  stats:
+    speed: 0.7
+    runSpeed: 4
+    walk: { speed: 0.7, frameDuration: 0.125 }
+    run: { speed: 4, frameDuration: 0.08333333333333333 }
+    startleRadius: 4.5
+    maxHealth: 80
+    spriteCenterY: 18
+    hitboxW: 12
+    hitboxH: 8
+    hitboxOffsetX: 10
+    hitboxOffsetY: 20

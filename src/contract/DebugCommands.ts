@@ -91,6 +91,7 @@ function snapshot(ctx: DebugContext) {
 		transitioning: !ctx.transitionSettled(),
 		timeOfDay: +g.timeOfDay.toFixed(4),
 		weather: weatherRuntime.weather,
+		weatherHere: weatherRuntime.here,
 		lighting: lightingRuntime.enabled,
 		overlay: debugRuntime.overlayEnabled,
 		enemies: ctx.enemySystem.getEnemies().length,
@@ -343,7 +344,7 @@ export function debugCommands(ctx: DebugContext): CommandSpec[] {
 		{
 			path: 'debug.world.setWeather',
 			summary:
-				'Sets the weather; rain fades in over a few seconds of game time.',
+				'Sets the scheduled weather; rain fades in over a few seconds of game time, only where the biome lists it (state().weatherHere).',
 			args: [
 				{ name: 'weather', type: Object.values(Weather), summary: 'a Weather' },
 			],

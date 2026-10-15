@@ -6,3 +6,4 @@
   mapPrefixes: []
   entries:
     - { mobId: stray-dog, weight: 1 }
+  followers: []

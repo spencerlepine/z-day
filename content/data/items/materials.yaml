@@ -1,1 +1,169 @@
-# crafting/scrap; no use effect, referenced by recipes, shops and loot-tables
+# Crafting and repair parts, plus the placeable containers whose icons live under art/items/materials (barbwire, the
+# fuel can, the propane tank). `_material` marks a crafting part or trade good with no use of its own yet; the AI
+# contract has no material category, so ContractContent.ts reports it as a tool until one is added (a schema bump).
+# TODO-HUMAN: implement the crafting/repair materials. There is no crafting system yet, so each is an inventory object.
+- id: barbwire
+  category: placeable
+  nameKey: item.barbwire.name
+  descKey: item.barbwire.description
+  sprite: barbwire
+  droppable: true
+  consumable: false
+  stackable: true
+  maxStack: 5
+  metadata:
+    _rarity: common
+    _placeable: true
+    _retrievable: true
+    _placedSolid: true
+    _bulletCanPenetrate: true
+    _placedContactDamage: 5
+    _destroyedByBlast: true
+
+- id: fuelCan
+  category: placeable
+  nameKey: item.fuelCan.name
+  descKey: item.fuelCan.description
+  # TODO-HUMAN-ADD-ART: no world-object sprite for a placed fuel can yet, so the 16x16 inventory icon is reused as the
+  # placed sprite. Same for the cook-off blast, which plays the standard explosion animation at its unchanged size
+  # despite the much larger damage radius.
+  sprite: fuel-can
+  droppable: true
+  consumable: false
+  stackable: true
+  maxStack: 2
+  metadata:
+    _placeable: true
+    _retrievable: true
+    # A small collider rather than a full tile, so the can reads as an object you bump and a grenade lands beside it
+    # rather than under it.
+    _placedSolid: true
+    _placedHitbox: 8
+    _chainBlastRadius: 4
+    _chainBlastDamage: 120
+
+- id: propaneTank
+  category: placeable
+  nameKey: item.propaneTank.name
+  descKey: item.propaneTank.description
+  sprite: propane
+  droppable: true
+  consumable: false
+  stackable: true
+  maxStack: 2
+  metadata:
+    _rarity: rare
+    # Everything the fuel can has, plus a bullet trigger: the tank is the version you can set off from across the
+    # room instead of having to throw something at it.
+    _placeable: true
+    _retrievable: true
+    _placedSolid: true
+    _placedHitbox: 8
+    _shootable: true
+    _chainBlastRadius: 5
+    _chainBlastDamage: 150
+
+- id: scrapMetal
+  category: material
+  nameKey: item.scrapMetal.name
+  descKey: item.scrapMetal.description
+  sprite: scrap-metal
+  droppable: true
+  consumable: false
+  stackable: true
+  maxStack: 5
+  metadata:
+    _rarity: common
+    _material: true
+
+- id: nails
+  category: material
+  nameKey: item.nails.name
+  descKey: item.nails.description
+  sprite: nails
+  droppable: true
+  consumable: false
+  stackable: true
+  maxStack: 20
+  metadata:
+    _rarity: common
+    _material: true
+
+- id: woodenPlanks
+  category: material
+  nameKey: item.woodenPlanks.name
+  descKey: item.woodenPlanks.description
+  sprite: wooden-planks
+  droppable: true
+  consumable: false
+  stackable: true
+  maxStack: 3
+  metadata:
+    _rarity: common
+    _material: true
+
+- id: circuitBoard
+  category: material
+  nameKey: item.circuitBoard.name
+  descKey: item.circuitBoard.description
+  sprite: circuit-board
+  droppable: true
+  consumable: false
+  stackable: true
+  maxStack: 3
+  metadata:
+    _rarity: common
+    _material: true
+
+- id: logicBoard
+  category: material
+  nameKey: item.logicBoard.name
+  descKey: item.logicBoard.description
+  sprite: logic-board
+  droppable: true
+  consumable: false
+  stackable: true
+  maxStack: 3
+  metadata:
+    _rarity: common
+    _material: true
+
+- id: salvagedCircuitBoard
+  category: material
+  nameKey: item.salvagedCircuitBoard.name
+  descKey: item.salvagedCircuitBoard.description
+  sprite: salvaged-circuit-board
+  droppable: true
+  consumable: false
+  stackable: true
+  maxStack: 3
+  metadata:
+    _rarity: common
+    _material: true
+
+# The two modules are repair parts (a generator, industrial machinery); no repair system exists yet.
+- id: generatorControlModule
+  category: misc
+  nameKey: item.generatorControlModule.name
+  descKey: item.generatorControlModule.description
+  sprite: generator-control-module
+  droppable: true
+  consumable: false
+  stackable: false
+  maxStack: 1
+  metadata:
+    _rarity: rare
+    _material: true
+
+- id: motorControlModule
+  category: misc
+  nameKey: item.motorControlModule.name
+  descKey: item.motorControlModule.description
+  sprite: motor-control-module
+  droppable: true
+  consumable: false
+  stackable: false
+  maxStack: 1
+  metadata:
+    _rarity: rare
+    _material: true

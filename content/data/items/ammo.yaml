@@ -1,1 +1,159 @@
-# bullets/arrows; damage modifier, compatible weapon tags -> tags ids
+# Rounds and the launcher-fed items. Ammo has no inventory category of its own: a round sorts into the category of
+# the weapon it feeds (guns), so a magazine lands next to the gun that takes it. No `_rarity` on any cartridge, which
+# keeps them out of random rarity rolls: ammo drops only where a loot table names it.
+# A launcher's ammo (grenade, potato, rocket, flare) carries the round's behaviour (blast, fuse, fire) in its own
+# metadata; the launcher only overrides the flight (`_throwRange` / `_throwSpeed`), so a launched round is the same
+# entity a thrown one is. The grenade and flare live in weapons.yaml beside the throwables.
+- id: ammo9mm
+  category: guns
+  nameKey: item.ammo9mm.name
+  descKey: item.ammo9mm.description
+  sprite: ammo-9mm
+  droppable: true
+  consumable: false
+  stackable: true
+  maxStack: 60
+  metadata: {}
+
+- id: ammo12g
+  category: guns
+  nameKey: item.ammo12g.name
+  descKey: item.ammo12g.description
+  sprite: ammo-12g
+  droppable: true
+  consumable: false
+  stackable: true
+  maxStack: 24
+  metadata: {}
+
+- id: ammo44mag
+  category: guns
+  nameKey: item.ammo44mag.name
+  descKey: item.ammo44mag.description
+  sprite: ammo-44magnum
+  droppable: true
+  consumable: false
+  stackable: true
+  # Scarcer than 9mm by design: it is what the two hardest-hitting handguns eat.
+  maxStack: 30
+  metadata: {}
+
+- id: ammo22lr
+  category: guns
+  nameKey: item.ammo22lr.name
+  descKey: item.ammo22lr.description
+  sprite: ammo-22lr
+  droppable: true
+  consumable: false
+  stackable: true
+  maxStack: 100
+  metadata: {}
+
+- id: ammo556
+  category: guns
+  nameKey: item.ammo556.name
+  descKey: item.ammo556.description
+  sprite: ammo-556
+  droppable: true
+  consumable: false
+  stackable: true
+  maxStack: 150
+  metadata: {}
+
+- id: ammoRocket
+  category: guns
+  nameKey: item.ammoRocket.name
+  descKey: item.ammoRocket.description
+  sprite: ammo-rocket
+  droppable: true
+  consumable: false
+  stackable: true
+  # A handful at most: they are bulky, and the launcher they feed is Legendary.
+  maxStack: 2
+  # No loot-table entry anywhere yet. The round itself: a flat-flying `rocket` throw type whose blast is the grenade's
+  # path, bigger and harder (120 damage over 2.5 tiles). Drawn in flight as the 10x5 `rocket-tiny` frame
+  # (art/world/shared/projectiles), flare-sized, so the round reads as a projectile rather than a vehicle.
+  metadata:
+    attackStat: 120
+    _throwType: rocket
+    _blastRadius: 2.5
+    _projectileSprite: rocket-tiny
+    _trailParticle: rocket-smoke
+    _explosionEffect: rocket-explosion
+
+- id: ammoTankShell
+  category: guns
+  nameKey: item.ammoTankShell.name
+  descKey: item.ammoTankShell.description
+  # The icon and the in-flight frame are one sheet under art/world/shared/projectiles.
+  sprite: tank-shell
+  # Never in an inventory: the mounted tank's `round` (MountedWeaponRegistry), which keeps the damage and blast
+  # numbers. No loot entry and not droppable.
+  droppable: false
+  consumable: false
+  stackable: true
+  maxStack: 1
+  # A rocket's flat flight, much faster, with a heavier blast: its own explosion sound, a harder shake, and a warning
+  # ring that outlasts the blast so even a point-blank shot shows where it hit.
+  metadata:
+    attackStat: 260
+    _throwType: rocket
+    _blastRadius: 1.75
+    _projectileOnly: true
+    _projectileSprite: tank-shell
+    _trailParticle: rocket-smoke
+    _explosionEffect: rocket-explosion
+    _explosionSound: /audio/sfx/explosives/tank-shell-explosion.ogg
+    _shakeIntensity: 6
+    _shakeDuration: 0.45
+    _impactLingerSeconds: 0.3
+    _wobbleScale: 0.1
+
+- id: ammoMortarShell
+  category: guns
+  nameKey: item.ammoMortarShell.name
+  descKey: item.ammoMortarShell.description
+  sprite: mortar-shell
+  # The mortar has infinite ammo; this non-droppable definition is only the projectile's data carrier for
+  # MountedWeaponSystem.fireMountedRound.
+  droppable: false
+  consumable: false
+  stackable: true
+  maxStack: 1
+  metadata:
+    attackStat: 180
+    _throwType: grenade
+    _blastRadius: 2.25
+    _projectileOnly: true
+    _projectileSprite: mortar-shell
+    _explosionEffect: grenade-explosion
+    _explosionSound: /audio/sfx/explosives/mortar-blast.ogg
+    _shakeIntensity: 5
+    _shakeDuration: 0.35
+
+- id: potato
+  # Ammo sorts with the weapon it feeds, so the spuds sit beside the potato launcher.
+  category: guns
+  nameKey: item.potato.name
+  descKey: item.potato.description
+  sprite: potato
+  droppable: true
+  consumable: true
+  stackable: true
+  maxStack: 10
+  # Food, launcher ammo and a hand throw at once. The launched round's hit lives here: 25 damage to anything within
+  # a tile of where it lands, no blast. By hand it is a weak, short lob for 5; the launcher's own `_throwRange` /
+  # `_throwSpeed` replace the hand ones.
+  metadata:
+    _rarity: common
+    attackStat: 25
+    _weaponType: throwable
+    _throwType: impact
+    _impactRadius: 1
+    _handThrowDamage: 5
+    attackCooldown: 0.5
+    _throwRange: 3
+    _throwSpeed: 10
+    hungerRestore: 10
+    _consumeSound: /audio/sfx/items/eat.ogg
+    _throwSound: /audio/sfx/items/potato-toss.ogg

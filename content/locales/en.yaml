@@ -92,3 +92,255 @@ status-effect.slowed.name: Slowed
 status-effect.cold.name: Chilled
 status-effect.heat.name: Overheated
 status-effect.radiation.name: Irradiated
+
+# items (content/data/items; <id> is the item id)
+item.crowbar.name: Crowbar
+item.crowbar.description: A sturdy iron crowbar. Your trusty companion since day one.
+item.bandage.name: Bandage
+item.bandage.description: A roll of gauze bandage. Stops bleeding in a pinch.
+item.bread.name: Bread
+item.bread.description: A loaf of stale bread. Still edible, barely.
+item.bone.name: Bone
+item.bone.description: A gnawed bone. Not much use, but you could bonk someone with it.
+item.ammo9mm.name: 9mm Ammo
+item.ammo9mm.description: Standard 9mm rounds. Compatible with pistols.
+item.ammo12g.name: 12 Gauge Shells
+item.ammo12g.description: Shotgun shells. Devastating at close range.
+item.ammo44mag.name: .44 Magnum Ammo
+item.ammo44mag.description: Heavy revolver rounds. Fed by the hand cannons.
+item.ammo22lr.name: .22LR Ammo
+item.ammo22lr.description: Small rimfire rounds. Plentiful, and barely a threat one at a time.
+item.ammoRocket.name: Rockets
+item.ammoRocket.description: Shoulder-launcher rockets. Each one is a building you no longer have to clear.
+item.ammoTankShell.name: Tank Shell
+item.ammoTankShell.description: A 105 mm high-explosive round. It only fits the gun of a tank.
+item.ammoMortarShell.name: Mortar Shell
+item.ammoMortarShell.description: A high-explosive mortar round. It only fits the fixed mortar mount.
+item.barbwire.name: Barbwire
+item.barbwire.description: Coiled razor wire. Place it to slow down enemies.
+item.shotgun.name: Shotgun
+item.shotgun.description: A custom-built shotgun. Short range, high spread, obliterates anything in its path.
+item.glock.name: Glock
+item.glock.description: A standard 9mm handgun. Reliable and lightweight.
+item.deagle.name: Desert Eagle
+item.deagle.description: A .50 caliber hand cannon. Slow as a sledgehammer, and every shot is worth the wait.
+item.grenade.name: Grenade
+item.grenade.description: A fragmentation grenade. Pull pin, throw, take cover.
+item.poisonGrenade.name: Poison Grenade
+item.poisonGrenade.description: A gas grenade of concentrated sludge. Devastating — unless whatever you throw it at breathes this stuff already.
+item.grenadeLauncher.name: M320 Grenade Launcher
+item.grenadeLauncher.description: A hand-held grenade launcher. Fires your grenades much further than an arm can throw them.
+item.potato.name: Potato
+item.potato.description: A tactical potato. Zombies hate potatoes.
+item.potatoLauncher.name: Potato Launcher
+item.potatoLauncher.description: A homemade spud gun. Fires potatoes hard enough to drop a zombie.
+item.dynamite.name: Dynamite
+item.dynamite.description: A taped bundle of dynamite sticks. Twice the bang of a grenade, and a fuse that makes you live with it.
+item.explodingPotato.name: Exploding Potato
+item.explodingPotato.description: A potato that has seen things. Goes off the moment it lands.
+item.molotov.name: Molotov
+item.molotov.description: A bottle of flammable liquid with a burning rag. Creates a fire zone.
+item.doorKey.name: Door Key
+item.doorKey.description: A rusty key. Opens a locked door somewhere.
+item.vaultKeyCard.name: Vault Key Card
+item.vaultKeyCard.description: A heavy stamped key. Whatever it opens was worth sealing.
+item.warehouseKeyCard.name: Warehouse Key Card
+item.warehouseKeyCard.description: A loading-bay key on a snapped lanyard.
+item.labKeyCard.name: Lab Key Card
+item.labKeyCard.description: A keycard-shaped blank, still warm. Someone left in a hurry.
+item.hospitalKeyCard.name: Hospital Key Card
+item.hospitalKeyCard.description: A level-3 keycard, scuffed from use. The hospital never fully locked down.
+item.powerPlantKeyCard.name: Power Plant Key Card
+item.powerPlantKeyCard.description: A red level-4 keycard. Whoever carried it kept the lights on.
+item.biolabKeyCard.name: Biolab Key Card
+item.biolabKeyCard.description: A biolab authorization card. Clearance B, and nothing about it is reassuring.
+item.fuelCan.name: Fuel Can
+item.fuelCan.description: A jerry can of gasoline. Place it as a bomb — any blast sets it off.
+item.propaneTank.name: Propane Tank
+item.propaneTank.description: A pressurized propane cylinder. Shoot it from cover and take the street with it.
+item.sleepingBag.name: Sleeping Bag
+item.sleepingBag.description: An olive army sleeping bag. Roll it out anywhere and sleep through the night.
+item.sleepingBagTan.name: Sleeping Bag
+item.sleepingBagTan.description: A desert-tan army sleeping bag. Roll it out anywhere and sleep through the night.
+item.syringe.name: Syringe
+item.syringe.description: A pre-filled medical syringe. Fast-acting pain relief.
+item.c4.name: C4
+item.c4.description: Military-grade plastic explosive. Place it, back off, and let something walk into it.
+item.chocolate.name: Chocolate
+item.chocolate.description: A chocolate bar. Small comfort in dark times.
+item.medKit.name: Med Kit
+item.medKit.description: A complete first-aid kit. Patches up serious wounds.
+item.axe.name: Axe
+item.axe.description: A sharpened fire axe. Heavy swings that cleave through bone.
+item.baseballBat.name: Baseball Bat
+item.baseballBat.description: An aluminum bat. Good reach, satisfying swing.
+item.knife.name: Knife
+item.knife.description: A hunting knife. Fast stabs, low damage.
+item.fryingPan.name: Frying Pan
+item.fryingPan.description: A seasoned cast iron skillet. Surprisingly effective — dents skulls on contact.
+item.m4a4.name: M4A4
+item.m4a4.description: A masterwork assault rifle. Full auto, laser-precise and devastating.
+item.waterBottle.name: Water Bottle
+item.waterBottle.description: A plastic bottle of water. Keeps you going.
+item.boots.name: Boots
+item.boots.description: Lightweight tactical boots. Move faster on any terrain.
+item.tacticalCrocs.name: Tactical Crocs
+item.tacticalCrocs.description: Ventilated foam footwear optimized for combat. Sport mode activated. Expectedly fast.
+item.bodyArmor.name: Body Armor
+item.bodyArmor.description: A kevlar vest. Absorbs half of incoming damage.
+item.ghillieSuit.name: Ghillie Suit
+item.ghillieSuit.description: A shaggy net of burlap and foliage. Pure camouflage — it stops nothing.
+item.gasMask.name: Gas Mask
+item.gasMask.description: A filtered rubber respirator. Cracked lenses, but it seals.
+item.tunaCan.name: Tuna Can
+item.tunaCan.description: Canned tuna. Decent nutrition, no cooking required.
+item.ammo556.name: .556 Ammo
+item.ammo556.description: Rifle rounds. Fed by every rifle and the squad gun.
+item.wireCutters.name: Wire Cutters
+item.wireCutters.description: Heavy-duty cutters. Snips through barbwire fences.
+item.schoolBag.name: School Bag
+item.schoolBag.description: A kid's nylon backpack. Not much, but better than your pockets.
+item.hikingBackpack.name: Hiking Backpack
+item.hikingBackpack.description: A framed trekking pack. Roomy enough for a real haul.
+item.wingbullDrink.name: Wingbull Drink
+item.wingbullDrink.description: A warm can of energy drink. Doubles your wind and halves what it costs, for half a minute.
+item.poisonTube.name: Poison Tube
+item.poisonTube.description: A sealed vial of antitoxin. Whatever drinks it shrugs off poison for a while.
+item.assaultPack.name: Assault Pack
+item.assaultPack.description: Military MOLLE rucksack. Carries everything you can scavenge.
+item.matches.name: Matches
+item.matches.description: A damp book of matches. A few of them might still strike.
+item.lighter.name: Lighter
+item.lighter.description: A scratched plastic lighter. Still a bit of fluid in it.
+item.ductTape.name: Duct Tape
+item.ductTape.description: A half-used roll of duct tape. Fixes anything, briefly.
+item.batteries.name: Batteries
+item.batteries.description: A pack of AA batteries. Something around here must need them.
+item.powerPack.name: Power Pack
+item.powerPack.description: A sealed military power cell. Does the work of a pack of batteries.
+item.flashlight.name: Flashlight
+item.flashlight.description: A rubberized torch. The beam flickers, but it cuts the dark. Needs a battery in your pack.
+item.lamp.name: Lamp
+item.lamp.description: A battered camping lantern. Throws a warm circle of light.
+item.rope.name: Rope
+item.rope.description: A coil of nylon rope. Frayed at one end.
+item.compass.name: Compass
+item.compass.description: A brass field compass. The needle still swings true.
+item.walkieTalkie.name: Walkie Talkie
+item.walkieTalkie.description: A handheld radio. Mostly static — but not always.
+item.radar.name: Radar
+item.radar.description: A handheld bio-scanner console. Paints whatever is breathing nearby.
+item.journal.name: Journal
+item.journal.description: A water-stained notebook. Someone kept writing right up to the end.
+item.scrapMetal.name: Scrap Metal
+item.scrapMetal.description: Rusted gears, bolts and bent sheet metal. Someone could build something from it.
+item.nails.name: Nails
+item.nails.description: A fistful of rusted nails. Bent, but they still bite.
+item.woodenPlanks.name: Wooden Planks
+item.woodenPlanks.description: Weathered boards pried off something. Good for barricades.
+item.circuitBoard.name: Circuit Board
+item.circuitBoard.description: A green board pulled from a dead machine. A few chips still look alive.
+item.logicBoard.name: Logic Board
+item.logicBoard.description: A small controller board with a transformer coil and a single IC.
+item.salvagedCircuitBoard.name: Salvaged Circuit Board
+item.salvagedCircuitBoard.description: Cracked and corroded, but some of the traces are intact.
+item.generatorControlModule.name: Generator Control Module
+item.generatorControlModule.description: The brains of a backup generator. Somewhere, one is missing this.
+item.motorControlModule.name: Motor Control Module
+item.motorControlModule.description: A drive controller with frayed leads. Industrial machinery runs on these.
+item.vinylRecord.name: Vinyl Record
+item.vinylRecord.description: A scratched 60s record. Rust & Ruin, Gothic Apocalypse.
+item.antidoteVial.name: Antidote Vial
+item.antidoteVial.description: A stoppered vial with a biohazard label. Whoever made it had a reason.
+item.binoculars.name: Binoculars
+item.binoculars.description: Field binoculars with a green-stained strap. See trouble before it sees you.
+item.hospitalBadge.name: Hospital Staff Badge
+item.hospitalBadge.description: Medical staff clearance, Level 1. The photo is faded.
+item.labBadge.name: Lab Security Badge
+item.labBadge.description: Security clearance for the lab and blast vestibule.
+item.powerPlantBadge.name: Power Plant Badge
+item.powerPlantBadge.description: Red-banded plant staff badge. Level 1 access.
+item.warehouseBadge.name: Warehouse Badge
+item.warehouseBadge.description: Blue-banded warehouse badge. Level 2 access.
+item.colaBottle.name: Cola Bottle
+item.colaBottle.description: A flat bottle of cola. Warm, sweet, and better than nothing.
+item.whiteMonster.name: White Monster
+item.whiteMonster.description: A cold can of energy drink. Sharpens you up and puts a spring in your step.
+item.nicotinePouch.name: Nicotine Pouch
+item.nicotinePouch.description: A tin of nicotine pouches. Steadies the hands and quickens the feet.
+item.medication.name: Medication
+item.medication.description: A little orange pill bottle. Takes the ache out of your legs for a while.
+item.morphine.name: Morphine
+item.morphine.description: A military morphine auto-injector. Blots out damage you have no time for.
+item.spamCan.name: Spam Can
+item.spamCan.description: A tin of processed meat. Outlives everything, including its label.
+item.rawMeat.name: Raw Meat
+item.rawMeat.description: A cut of fresh venison. Fills the belly, but eating it raw risks food poisoning.
+item.beans.name: Beans
+item.beans.description: A can of baked beans. Cold, straight from the tin.
+item.militaryMre.name: Military MRE
+item.militaryMre.description: Menu 4, meal ready-to-eat. Ugly, filling and older than it should be.
+item.rice.name: Rice
+item.rice.description: A bag of dry rice. Chewy, filling, endless.
+item.whiskey.name: Whiskey
+item.whiskey.description: A bottle of cheap bourbon. Dulls the pain, and everything else with it.
+item.spikedBat.name: Spiked Bat
+item.spikedBat.description: A bat with nails driven through it. Everything the aluminum one does, and it bites.
+item.shovel.name: Shovel
+item.shovel.description: A steel garden spade. Long reach, and the flat of it rings off a skull.
+item.hatchet.name: Hatchet
+item.hatchet.description: A short camping hatchet. Quicker than the fire axe, nearly as mean.
+item.pipeWrench.name: Pipe Wrench
+item.pipeWrench.description: A heavy plumber's wrench. Slow, awkward, and it does dent things.
+item.brassKnuckles.name: Brass Knuckles
+item.brassKnuckles.description: A worn set of brass knuckles. Barely a weapon — but fast, and always on you.
+item.bearClaw.name: Bear Claw
+item.bearClaw.description: A bear claw as long as a hand. Torn from something that should have killed you.
+item.fireExtinguisher.name: Fire Extinguisher
+item.fireExtinguisher.description: A pressurized red cylinder. Smothers a fire, or the face of whatever set it.
+item.ruger1022.name: Ruger 10/22
+item.ruger1022.description: A rimfire hunting rifle. The rounds are small, but it puts them where you point it, quickly.
+item.1911.name: "1911"
+item.1911.description: A well-kept service automatic. More gun than the 9mm it shares rounds with.
+item.revolver.name: Revolver
+item.revolver.description: A six-shot wheel gun. Six chances, then a long reload.
+item.ak47.name: AK-47
+item.ak47.description: The rifle that outlived its century. Heavy rounds, heavier recoil.
+item.m249.name: M249
+item.m249.description: A belt-fed squad machine gun. It does not stop, so neither should you.
+item.magnum.name: Magnum
+item.magnum.description: A long-barrelled magnum. Punches through a zombie and whatever stood behind it.
+item.rocketLauncher.name: Rocket Launcher
+item.rocketLauncher.description: A shoulder-fired launcher tube. One rocket left, and one street to spend it on.
+item.flamethrower.name: Flamethrower
+item.flamethrower.description: A strapped fuel tank and a pilot light. Turns a corridor into a decision.
+item.flareGun.name: Flare Gun
+item.flareGun.description: An orange signal pistol. Fires a flare far further than you can throw one.
+item.flare.name: Flare
+item.flare.description: A hand-struck signal flare. Burns hot enough to read a map by, and to be seen.
+item.tearGas.name: Tear Gas
+item.tearGas.description: A riot-control canister. Fills a room with something you cannot fight through.
+item.smokeGrenade.name: Smoke Grenade
+item.smokeGrenade.description: A smoke canister. Buys you a way out instead of a way through.
+item.flashBang.name: Flash Bang
+item.flashBang.description: A stun grenade. All the bang of the real thing and none of the shrapnel.
+item.kevlarHelmet.name: Kevlar Helmet
+item.kevlarHelmet.description: A military ballistic helmet. The best thing you will ever put on your head.
+item.motorcycleHelmet.name: Motorcycle Helmet
+item.motorcycleHelmet.description: A full-face road helmet. Nothing gets at your face, and you can barely hear.
+item.hardHat.name: Hard Hat
+item.hardHat.description: A construction site hard hat. Rated for falling bricks, not for teeth.
+item.bicycleHelmet.name: Bicycle Helmet
+item.bicycleHelmet.description: A vented foam bike helmet. Better than your bare skull, and that is the pitch.
+item.skiMask.name: Ski Mask
+item.skiMask.description: A knitted balaclava. Keeps the wind out and your face to yourself.
+item.beanie.name: Beanie
+item.beanie.description: A wool beanie. Warm, and it stops nothing whatsoever.
+item.nightVisionGoggles.name: Night Vision Goggles
+item.nightVisionGoggles.description: A military head-mounted scope rig. Heavy on the neck, and it slows you down a little. Needs a battery in your pack.
+item.headlamp.name: Headlamp
+item.headlamp.description: A caver's elastic-strap headlamp. A beam of light wherever you look, and that is all it does. Needs a battery in your pack.
+item.leatherJacket.name: Leather Jacket
+item.leatherJacket.description: A battered biker jacket. Light, quiet, and it takes a bite before you do.
+weather.clear.name: Clear
+weather.rain.name: Rain

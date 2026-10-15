@@ -21,7 +21,7 @@
  *   (`StepOptions.eightWay`).
  * - **Ephemeral.** Re-rolled on every chunk change and never saved, like rodents.
  *
- * Behaviour tuning lives in DEER_AI_CONFIG; per-type stats in each DeerTypeDef (DeerTypes.ts).
+ * Behaviour tuning is DEER_AI_CONFIG (`ai-types/deer.yaml`); per-type stats are each mob's own `stats` (`passive-mobs/`), the herd odds the `deer-herds` spawn table and the loot each mob's `lootTableId`.
  */
 import { Container, Graphics, Sprite } from 'pixi.js';
 import { Camera } from '../../components/Camera';
@@ -30,22 +30,18 @@ import { AABB } from '../../components/Physics';
 import { debugRuntime, TILE_SIZE } from '../../constants';
 import { ActorKind } from '../../entities/actors/ActorCollision';
 import { Direction } from '../../entities/Direction';
-import {
-	type FleeSearchConfig,
-	randomInRange,
-} from '../../entities/actors/AiConfig';
+import { type FleeSearchConfig } from '../../entities/actors/AiConfig';
 import { Deer, DeerState } from '../../entities/actors/Deer';
+import { DeerAnim, type DeerTypeDef } from '../../entities/actors/DeerTypes';
+import { DEER_AI_CONFIG } from '../../content/aiTypes';
+import { LOOT_TABLES, lootEntries } from '../../content/lootTables';
+import { passiveMobsById } from '../../content/passiveMobs';
 import {
-	DEER_AI_CONFIG,
-	DEER_ANIMATION_FRAME_DURATION,
-	DEER_FOLLOWER_WEIGHTS,
-	DEER_HERD,
-	DEER_LEADER_WEIGHTS,
-	DEER_SPAWN_CHANCE,
-	DEER_TYPES,
-	DeerAnim,
-	DeerType,
-} from '../../entities/actors/DeerTypes';
+	rollSpawnCount,
+	type SpawnEntry,
+	SPAWN_TABLES,
+} from '../../content/spawnTables';
+import { biomeAllowsSpawnTable } from '../../content/biomes';
 import { player } from '../../entities/actors/Player';
 import {
 	type LootDrop,
@@ -92,12 +88,26 @@ import { ContractEventType, emit } from '../../contract/Events';
 import { cosmeticRandom, simRandom } from '../../Rng';
 
 /** AnimationSystem set-name prefix for one deer type's sets. */
-function animPrefix(typeName: DeerType): string {
+function animPrefix(typeName: string): string {
 	return `deer_${typeName}_`;
 }
 
 /** The sheets this system plays. `death` is DeathAnimationSystem's. */
 const LIVE_ANIMS = [DeerAnim.IDLE, DeerAnim.WALK, DeerAnim.RUN, DeerAnim.EAT];
+
+/** Every deer type by mob id: the `passive-mobs/` entries driven by the deer AI. */
+const DEER_TYPES = passiveMobsById<DeerTypeDef>('deer');
+
+// TODO_PENDING: biomes and rooms will name their spawn tables; until then every forested map rolls this one.
+const SPAWN_TABLE = SPAWN_TABLES['deer-herds'];
+const weightsOf = (entries: readonly SpawnEntry[]) =>
+	entries.map((e) => ({
+		type: e.mobId,
+		weight: e.weight,
+		needs: e.needsMobId,
+	}));
+const LEADER_WEIGHTS = weightsOf(SPAWN_TABLE.entries);
+const FOLLOWER_WEIGHTS = weightsOf(SPAWN_TABLE.followers);
 
 /** The eight facings a deer can spawn looking along. */
 const SPAWN_FACINGS = Object.values(Direction);
@@ -170,7 +180,7 @@ export class DeerSystem {
 			animationSystem,
 			setPrefix: '',
 			animation: DeerAnim.WALK,
-			gait: DEER_TYPES[DeerType.DOE].stats.walk,
+			gait: Object.values(DEER_TYPES)[0].stats.walk,
 			walkSound: null,
 			walkSoundInterval: DEER_AI_CONFIG.walkSoundInterval,
 			soundSystem,
@@ -199,7 +209,7 @@ export class DeerSystem {
 			Object.entries(DEER_TYPES).flatMap(([typeName, typeDef]) =>
 				LIVE_ANIMS.map((anim) =>
 					this.animationSystem.load(
-						`${animPrefix(typeName as DeerType)}${anim}`,
+						`${animPrefix(typeName)}${anim}`,
 						`${typeDef.sprite}${anim}.json`,
 					),
 				),
@@ -210,7 +220,7 @@ export class DeerSystem {
 
 	/**
 	 * Clears any existing deer and rolls this chunk's herd. The one choke point for populating a
-	 * chunk, as on every actor system. Outdoor maps with forest floor only. A `saved` room snapshot
+	 * chunk, as on every actor system. Outdoor maps with forest floor only, and on the overworld only in biomes listing `deer-herds`. A `saved` room snapshot
 	 * replaces the roll — see `RoomMobSnapshots`.
 	 */
 	spawnForChunk(chunk: MapChunk, saved: readonly MobSave[] | null = null) {
@@ -223,7 +233,7 @@ export class DeerSystem {
 		this.collisionWorld.refresh();
 		// DEV TESTING: one of every deer type, all on the spawn tile.
 		if (chunk.id === PLAY_TESTING_MAP_ID) {
-			for (const type of Object.values(DeerType)) {
+			for (const type of Object.keys(DEER_TYPES)) {
 				const pos = playTestingScatterPosition(DEER_TYPES[type].stats);
 				this.spawnSingleDeer(type, pos.x, pos.y);
 			}
@@ -232,14 +242,20 @@ export class DeerSystem {
 
 		if (saved) {
 			for (const mob of saved) {
-				if (mob.kind !== ActorKind.DEER || !DEER_TYPES[mob.type as DeerType])
-					continue;
-				const deer = this.spawnSingleDeer(mob.type as DeerType, mob.x, mob.y);
+				if (mob.kind !== ActorKind.DEER || !DEER_TYPES[mob.type]) continue;
+				const deer = this.spawnSingleDeer(mob.type, mob.x, mob.y);
 				if (mob.health !== null) deer.health = mob.health;
 			}
 			return;
 		}
 		const forest = this.mapSystem.getForestMask(chunk);
+		// On the overworld, only where the biome lists the herd table (the forest biomes, content/data/biomes/).
+		const biomeOk = (t: { col: number; row: number }) =>
+			!chunk.streamed ||
+			biomeAllowsSpawnTable(
+				this.mapSystem.overworld.biomeAt(t.col, t.row),
+				SPAWN_TABLE.id,
+			);
 		const field = spawnFieldFor(
 			this.mapSystem,
 			this.collisionWorld,
@@ -249,11 +265,11 @@ export class DeerSystem {
 		const forestField = {
 			...field,
 			openTiles: field.openTiles.filter(
-				(t) => forest[t.row * chunk.width + t.col],
+				(t) => forest[t.row * chunk.width + t.col] && biomeOk(t),
 			),
 		};
 		if (forestField.openTiles.length === 0) return;
-		if (simRandom() > DEER_SPAWN_CHANCE) return;
+		if (simRandom() > SPAWN_TABLE.chance) return;
 		this.spawnHerd(forestField, chunk);
 	}
 
@@ -263,15 +279,13 @@ export class DeerSystem {
 	 * radius. A fawn only joins a herd that has a doe.
 	 */
 	private spawnHerd(field: SpawnField, chunk: MapChunk) {
-		const size = Math.round(randomInRange(DEER_HERD.size));
-		const types: DeerType[] = [rollWeighted(DEER_LEADER_WEIGHTS)];
+		const size = rollSpawnCount(SPAWN_TABLE.count);
+		const types: string[] = [rollWeighted(LEADER_WEIGHTS)];
 		for (let i = 1; i < size; i++) {
-			const hasDoe = types.includes(DeerType.DOE);
+			// A follower that needs another mob (a fawn, a doe) is only on offer once the herd has one.
 			types.push(
 				rollWeighted(
-					hasDoe
-						? DEER_FOLLOWER_WEIGHTS
-						: DEER_FOLLOWER_WEIGHTS.filter((w) => w.type !== DeerType.FAWN),
+					FOLLOWER_WEIGHTS.filter((w) => !w.needs || types.includes(w.needs)),
 				),
 			);
 		}
@@ -292,8 +306,8 @@ export class DeerSystem {
 		const leaderRow = Math.floor(leader.y / TILE_SIZE);
 		const near = field.openTiles.filter(
 			(t) =>
-				Math.abs(t.col - leaderCol) <= DEER_HERD.spreadTiles &&
-				Math.abs(t.row - leaderRow) <= DEER_HERD.spreadTiles &&
+				Math.abs(t.col - leaderCol) <= DEER_AI_CONFIG.herdSpreadTiles &&
+				Math.abs(t.row - leaderRow) <= DEER_AI_CONFIG.herdSpreadTiles &&
 				(t.col !== leaderCol || t.row !== leaderRow),
 		);
 		const followers = types.slice(1);
@@ -312,7 +326,7 @@ export class DeerSystem {
 		);
 	}
 
-	private spawnSingleDeer(typeName: DeerType, x: number, y: number): Deer {
+	private spawnSingleDeer(typeName: string, x: number, y: number): Deer {
 		const typeDef = DEER_TYPES[typeName];
 		const deer = new Deer(`deer_${this.nextId++}`, typeName, typeDef, x, y);
 		deer.direction =
@@ -478,9 +492,12 @@ export class DeerSystem {
 		const index = this.deer.indexOf(deer);
 		if (index >= 0) this.deer.splice(index, 1);
 		this.destroyDisplay(deer);
-		if (simRandom() < deer.typeDef.dropChance) {
+		const loot = deer.typeDef.lootTableId
+			? LOOT_TABLES[deer.typeDef.lootTableId]
+			: null;
+		if (loot && simRandom() < loot.dropChance) {
 			this.lootDropper?.dropLoot(
-				resolveLootTable(deer.typeDef.lootTable, deer.typeDef.maxDrops),
+				resolveLootTable(lootEntries(loot), loot.maxDrops),
 				deer.centerX,
 				deer.centerY,
 			);
@@ -619,7 +636,7 @@ export class DeerSystem {
 			animPrefix(deer.typeName),
 			anim,
 			dt,
-			DEER_ANIMATION_FRAME_DURATION[anim],
+			DEER_AI_CONFIG.frameDurations[anim],
 		);
 	}
 

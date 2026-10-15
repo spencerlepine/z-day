@@ -113,6 +113,37 @@ describe('content fields', () => {
 		expect(missing).toEqual([]);
 	});
 
+	// Fields that name entries of another folder by their bare id: a list of ids, or a map keyed by id (weights).
+	const FOLDER_REFS: Record<string, string> = {
+		spawnTables: 'data/spawn-tables/',
+		weather: 'data/weather/',
+	};
+	it.each(Object.entries(FOLDER_REFS))(
+		'list only %s that exist in their folder',
+		(key, folder) => {
+			const ids = new Set(
+				contentEntries
+					.filter(({ file }) => file.startsWith(folder))
+					.flatMap(({ data }) =>
+						(Array.isArray(data) ? data : []).map((e) => (e as Json)?.id),
+					),
+			);
+			const missing = allFields
+				.filter((f) => f.key === key && !f.at.startsWith(folder))
+				.flatMap(({ at, value }) =>
+					(Array.isArray(value)
+						? value
+						: value && typeof value === 'object'
+							? Object.keys(value)
+							: [value]
+					)
+						.filter((v) => typeof v === 'string' && !ids.has(v))
+						.map((v) => `${at}: ${v}`),
+				);
+			expect(missing).toEqual([]);
+		},
+	);
+
 	it('name files that exist', () => {
 		const missing = allFields
 			.filter(({ key }) => /.Files?$/.test(key))
@@ -172,7 +203,7 @@ describe('content fields', () => {
 });
 
 // A _common.yaml is the schema for the other YAML files in its folder: each is a list of entries, and every
-// entry has exactly the _common's fields, each value of the same kind as the _common's (null = a map or null).
+// entry has exactly the _common's fields, each value of the same kind as the _common's (null = a map or null; an <x>Id may be null).
 type Kind = 'null' | 'list' | 'map' | 'string' | 'number' | 'boolean';
 const kindOf = (v: unknown): Kind =>
 	v === null
@@ -203,8 +234,11 @@ function schemaProblems(
 			if (!(key in schema)) return [`${at}: unknown field ${key}`];
 			const want = kindOf(schema[key]);
 			const got = kindOf(value);
+			// An id reference may be null: `lootTableId: null` = none.
 			const ok =
-				want === 'null' ? got === 'null' || got === 'map' : got === want;
+				want === 'null'
+					? got === 'null' || got === 'map'
+					: got === want || (/.Id$/.test(key) && got === 'null');
 			return ok
 				? []
 				: [

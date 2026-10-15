@@ -1,1 +1,219 @@
-# axe/pickaxe/torch/lockpick; toolType, gatherPower, durability
+# Tools and utility: used on the world rather than on an enemy, plus the sleeping bags (placeable, icons under
+# art/items/tools). Items whose behaviour isn't built yet deliberately declare no `_weaponType` / `_throwType` /
+# `_buff`, so nothing half-works: they are inventory objects with a TODO-HUMAN until the system behind them exists.
+# `_offhand`: equips only into the slot bar's off-hand slot (gameStore.equippedOffhand), never a weapon slot.
+# `_lightRadius` / `_shadeColor` / `_shadeStrength`: lights a `_void` map's dark while worn or in the off-hand; needs a
+# `_powerSource` item anywhere in the inventory (never used up: no drain, no charge).
+- id: sleepingBag
+  category: placeable
+  nameKey: item.sleepingBag.name
+  descKey: item.sleepingBag.description
+  sprite: sleeping-bag
+  droppable: true
+  consumable: false
+  stackable: false
+  maxStack: 1
+  metadata:
+    _rarity: rare
+    # Walked over like the bunker's own bag, so no collider. `_placedObject` is the object-sheet object drawn for a
+    # placed instance instead of the icon; the bag lies open across two tiles.
+    _placeable: true
+    _retrievable: true
+    _placedObject: sleeping-bag-vertical
+    _sleepSpot: true
+
+- id: sleepingBagTan
+  category: placeable
+  nameKey: item.sleepingBagTan.name
+  descKey: item.sleepingBagTan.description
+  sprite: sleeping-bag-tan
+  droppable: true
+  consumable: false
+  stackable: false
+  maxStack: 1
+  metadata:
+    _rarity: rare
+    # Walked over like the bunker's own bag, so no collider.
+    _placeable: true
+    _retrievable: true
+    _placedObject: sleeping-bag-tan-vertical
+    _sleepSpot: true
+
+- id: wireCutters
+  category: tool
+  nameKey: item.wireCutters.name
+  descKey: item.wireCutters.description
+  sprite: wire-cutters
+  droppable: true
+  consumable: false
+  stackable: false
+  maxStack: 1
+  metadata:
+    _rarity: rare
+
+- id: matches
+  category: tool
+  nameKey: item.matches.name
+  descKey: item.matches.description
+  sprite: matches
+  droppable: true
+  consumable: false
+  stackable: true
+  maxStack: 5
+  # TODO-HUMAN: implement this item; an ignition source (lighting a molotov, a campfire, a fuse) has no system
+  # behind it yet.
+  metadata:
+    _rarity: common
+
+- id: lighter
+  category: tool
+  nameKey: item.lighter.name
+  descKey: item.lighter.description
+  sprite: lighter
+  droppable: true
+  consumable: false
+  stackable: false
+  maxStack: 1
+  # TODO-HUMAN: implement this item; the reusable counterpart to Matches.
+  metadata:
+    _rarity: common
+
+- id: ductTape
+  category: tool
+  nameKey: item.ductTape.name
+  descKey: item.ductTape.description
+  sprite: duct-tape
+  droppable: true
+  consumable: false
+  stackable: true
+  maxStack: 3
+  # TODO-HUMAN: implement this item; intended as a crafting/repair material, and there is no crafting system yet.
+  metadata:
+    _rarity: common
+
+- id: batteries
+  category: tool
+  nameKey: item.batteries.name
+  descKey: item.batteries.description
+  sprite: batteries
+  droppable: true
+  consumable: false
+  stackable: true
+  maxStack: 8
+  # TODO-HUMAN: the Flashlight, Walkie Talkie and Radar should check `_powerSource` once implemented.
+  metadata:
+    _rarity: common
+    _powerSource: true
+
+- id: powerPack
+  category: tool
+  nameKey: item.powerPack.name
+  descKey: item.powerPack.description
+  sprite: power-pack
+  droppable: true
+  consumable: false
+  stackable: true
+  maxStack: 3
+  metadata:
+    _rarity: rare
+    _powerSource: true
+
+- id: flashlight
+  category: tool
+  nameKey: item.flashlight.name
+  descKey: item.flashlight.description
+  sprite: flashlight
+  droppable: true
+  consumable: false
+  stackable: false
+  maxStack: 1
+  # Like the headlamp but off-hand and a much narrower `_lightRadius`.
+  metadata:
+    _rarity: rare
+    _offhand: true
+    _lightRadius: 0.18
+    _shadeColor: 0xffa040
+    _shadeStrength: 0.2
+
+- id: lamp
+  category: tool
+  nameKey: item.lamp.name
+  descKey: item.lamp.description
+  sprite: lamp
+  droppable: true
+  consumable: false
+  stackable: false
+  maxStack: 1
+  # TODO-HUMAN: implement this item; like the Flashlight, it needs a light radius. Art is a placeholder.
+  metadata:
+    _rarity: common
+    _offhand: true
+
+- id: rope
+  category: tool
+  nameKey: item.rope.name
+  descKey: item.rope.description
+  sprite: rope
+  droppable: true
+  consumable: false
+  stackable: true
+  maxStack: 2
+  # TODO-HUMAN: implement this item.
+  metadata:
+    _rarity: common
+
+- id: compass
+  category: tool
+  nameKey: item.compass.name
+  descKey: item.compass.description
+  sprite: compass
+  droppable: false
+  consumable: false
+  stackable: false
+  maxStack: 1
+  # Carrying it unlocks the inventory's MAP tab.
+  metadata:
+    _rarity: rare
+    _cutscene: foundCompass
+
+- id: walkieTalkie
+  category: tool
+  nameKey: item.walkieTalkie.name
+  descKey: item.walkieTalkie.description
+  sprite: walkie-talkie
+  droppable: true
+  consumable: false
+  stackable: false
+  maxStack: 1
+  # TODO-HUMAN: implement this item; a natural hook for the story/dialog system (StoryScenes.ts) rather than for
+  # combat.
+  metadata:
+    _rarity: rare
+
+- id: radar
+  category: tool
+  nameKey: item.radar.name
+  descKey: item.radar.description
+  sprite: radar
+  droppable: false
+  consumable: false
+  stackable: false
+  maxStack: 1
+  # Equipped in the off-hand slot, this switches on the minimap's radar mode (src/ui/huds/MinimapHUD.ts).
+  metadata:
+    _rarity: legendary
+    _offhand: true
+    _cutscene: foundRadar
+
+- id: binoculars
+  category: tool
+  nameKey: item.binoculars.name
+  descKey: item.binoculars.description
+  sprite: binoculars
+  droppable: true
+  consumable: false
+  stackable: false
+  maxStack: 1
+  # TODO-HUMAN: implement this item; a long-range view mode has no system behind it yet.
+  metadata:
+    _rarity: common

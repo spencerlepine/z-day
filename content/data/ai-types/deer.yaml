@@ -1,0 +1,45 @@
+# Behaviour shared by every passive mob with aiType: deer; per-mob numbers live in passive-mobs/<id>.yaml. Angles are in degrees.
+# Deer wander, graze, startle away from the player and nothing else, except that a deer can be killed (see passive-mobs/doe.yaml).
+# Absent pathing = the game's default (src/entities/actors/AiConfig.ts DEFAULT_PATHING).
+
+# Deer never spawn within this many tiles of the player, in either axis.
+spawnSafetyRadius: 8
+# Seconds per frame of each sheet, as authored by the generator.
+frameDurations: { idle: 0.16666666666666666, walk: 0.125, run: 0.08333333333333333, eat: 0.16666666666666666, death: 0.1 }
+# Slow ambling legs with long pauses: a deer mostly stands and grazes. A leg is walked, not run: the walk sheet is the wander gait.
+wander:
+  legTiles: [1, 4]
+  pause: [3, 9]
+  speedFactor: [0.85, 1.15]
+  skipPauseChance: 0.15
+  personalityWeight: 0.5
+  arrivalTolerance: 1
+  blockedFraction: 0.5
+  targetAttempts: 8
+# Chance a wander pause is spent grazing (eat) rather than standing alert (idle).
+grazeChance: 0.6
+# The bolt. speedFactor is on stats.runSpeed; the run is a committed gallop to a spot well clear, then a fresh wander.
+flee:
+  totalDuration: 4
+  speedFactor: 1
+  jitterInterval: 0.35
+  jitterMaxAngle: 0.2
+  stuckTimeout: 0.3
+  stuckMinTravel: 2
+  # the escape search, farther and wider than the default: a deer bolts well clear and to any side that is open, not just straight away
+  search:
+    distanceTiles: 11
+    coneHalfAngleDegrees: 65
+    angleSamples: [0, 0.5, -0.5, 0.25, -0.25, 0.85, -0.85, 1, -1]
+    distanceFallbacks: [1, 0.7, 0.45]
+# Tried when flee.search finds nothing: a deer with its back to a wall. Every direction, the player's side included:
+# a cornered deer breaks past the threat rather than freezing.
+corneredSearch:
+  distanceTiles: 8
+  coneHalfAngleDegrees: 180
+  angleSamples: [0.25, -0.25, 0.5, -0.5, 0.75, -0.75, 1]
+  distanceFallbacks: [1, 0.6, 0.35]
+# Seconds between footstep sounds while moving (no footstep sound today).
+walkSoundInterval: 0.4
+# Herd placement: followers spawn within this many tiles of the leader (who comes from spawn-tables/deer-herds.yaml).
+herdSpreadTiles: 4

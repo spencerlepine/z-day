@@ -9,10 +9,10 @@ import { DEFAULT_MAX_EXPANSIONS } from '../components/Pathfinding';
 import { ENEMY_AI_CONFIG } from '../entities/actors/EnemyTypes';
 import {
 	CROW_AI_CONFIG,
+	DEER_AI_CONFIG,
 	DOG_AI_CONFIG,
 	RODENT_AI_CONFIG,
 } from '../content/aiTypes';
-import { DEER_AI_CONFIG } from '../entities/actors/DeerTypes';
 import { createRng } from '../Rng';
 
 describe('randomInRange', () => {

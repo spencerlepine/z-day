@@ -6,6 +6,7 @@
   aiType: rodent
   sprite: /art/world/characters/passive/animals/rat/
   animations: [idle, run]
+  lootTableId: null
   sounds:
     # shared with the mouse: one rat recording reads fine for a mouse at this distance.
     # No footsteps: the scurry on startling is enough, and a patter per step would be busy.

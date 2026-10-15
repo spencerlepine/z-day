@@ -36,9 +36,9 @@
     - { block: 3, chance: 0.4, objects: { mushroom-cluster-swamp: 2, tall-grass-dry: 2, fern-clump-*: 1, puddle-small-*: 0.5 } }
     - { block: 3, chance: 0.5, shore: 2, canCross: false, objects: { cattails-*: 3, reeds-*: 3 } }
     - { block: 3, chance: 0.25, water: true, canCross: false, objects: { lily-pad-*: 3 } }
-  spawnTables: [swamp]
+  spawnTables: [ambient-rodents, ambient-crows, wild-dogs]
   ambient: /audio/ambient/loops/swamp.ogg
-  weather: { fog: 4, rain: 3, clear: 3 }
+  weather: [clear, rain]  # TODO(weather): fog
   effects: []
 
 - id: mangrove
@@ -76,9 +76,9 @@
     - { block: 4, chance: 0.25, on: [bog, dead-grass, dirt], objects: { log-*: 3, bush-dense-*: 1, rock-mossy-*: 1, prunus-stump-small: 1 } }
     - { block: 3, chance: 0.6, shore: 2, canCross: false, objects: { reeds-variation-*: 4, cattails-variation-*: 3, fern-clump-*: 1 } }
     - { block: 3, chance: 0.3, water: true, canCross: false, objects: { lily-pad-*: 3 } }
-  spawnTables: [mangrove]
+  spawnTables: [ambient-rodents, ambient-crows, wild-dogs]
   ambient: /audio/ambient/loops/swamp.ogg
-  weather: { rain: 4, fog: 3, clear: 3 }
+  weather: [clear, rain]  # TODO(weather): fog
   effects: []
 
 - id: lake
@@ -108,9 +108,9 @@
     - { block: 4, chance: 0.1, on: [grass, dead-grass, forest-floor, dirt], objects: { bush-dense-*: 2, bush-low-small: 1 } }
     - { block: 3, chance: 0.5, shore: 2, canCross: false, objects: { cattails-*: 3, reeds-*: 4, tall-grass-variation-*: 1 } }
     - { block: 3, chance: 0.2, water: true, canCross: false, objects: { lily-pad-*: 3 } }
-  spawnTables: [lake]
+  spawnTables: [ambient-rodents, ambient-crows, wild-dogs]
   ambient: /audio/ambient/loops/shore.ogg
-  weather: { clear: 6, rain: 3, fog: 1 }
+  weather: [clear, rain]  # TODO(weather): fog
   effects: []
 
 - id: ocean
@@ -130,7 +130,7 @@
     - /art/world/outdoor/biome/terrain/grass.png
   forest: null
   props: []
-  spawnTables: [ocean]
+  spawnTables: [ambient-rodents, ambient-crows, wild-dogs]
   ambient: /audio/ambient/loops/waves.ogg
-  weather: { clear: 5, rain: 3, storm: 2 }
+  weather: [clear, rain]  # TODO(weather): storm
   effects: []

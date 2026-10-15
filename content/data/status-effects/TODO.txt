@@ -2,6 +2,7 @@
 # done: application chance + duration (applyBuff / applyDebuff), item cures (_cures), ability effect type (BuffSet.hasAbility), maxActiveBuffs in config/game.yaml
 # TODO_PENDING: icon -> one file per id under art/ui/icons/status-effects/<kind>/<id> (today sprite names a frame in the shared HUD atlas)
 # TODO_PENDING: ambient sources. Biomes and areas already list effects: [cold] / [heat] / [radiation], but those ids are not defined here yet (they need damage-types cold/radiation, a hungerDrain stat and gear resistances), and the runtime has no biome/area/room lookup for the player (maps are generated tile data; biomes only exist in the offline generator). Needs both before a re-apply-while-inside system makes sense
-# TODO_PENDING: items / projectiles / hostile-mobs still declare _buff / _debuff in ItemRegistry.ts and EnemyTypes.ts; move them to YAML as those folders migrate
+# done: items declare _buff / _debuff / _consumeDebuff / _cures in content/data/items (status-effect ids)
+# TODO_PENDING: projectiles / hostile-mobs still declare _debuff in EnemyTypes.ts; move them to YAML as those folders migrate
 # TODO_PENDING: damageType -> damage-types ids once that folder is migrated
 # rules kept in code (entities/traits/Buffs.ts, Debuffs.ts): one record per id, re-applying refreshes; buffs capped, the one with least time left is replaced; debuffs uncapped; resistance blocks a debuff outright; death clears all

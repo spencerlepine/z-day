@@ -5,3 +5,4 @@
   mapPrefixes: []
   entries:
     - { mobId: carrion-crow, weight: 1 }
+  followers: []

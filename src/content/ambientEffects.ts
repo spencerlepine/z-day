@@ -1,5 +1,6 @@
 import { parse } from 'yaml';
 import { loadEntries } from './yamlRegistry';
+import { BIOMES } from './biomes';
 
 /**
  * Ambient status effects: the `effects` a biome (`content/data/biomes/`) or an area
@@ -12,13 +13,6 @@ interface WithEffects {
 	effects: string[];
 }
 
-const BIOMES = loadEntries<WithEffects>(
-	import.meta.glob<string>('/content/data/biomes/*.yaml', {
-		query: '?raw',
-		import: 'default',
-		eager: true,
-	}),
-);
 const AREAS = loadEntries<WithEffects>(
 	import.meta.glob<string>('/content/data/world/areas/*.yaml', {
 		query: '?raw',

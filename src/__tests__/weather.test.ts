@@ -6,7 +6,7 @@ vi.mock('idb-keyval', () => ({
 	del: vi.fn(async () => undefined),
 }));
 
-import { RAIN_SCHEDULE } from '../entities/world/LightingConfig';
+import { RAIN_SCHEDULE } from '../content/weather';
 import { Weather, weatherRuntime } from '../entities/world/Weather';
 import { freshDefaultGlobalState, globalStore } from '../state/globalStore';
 import { planRain, WeatherSystem } from '../systems/world/WeatherSystem';
@@ -66,5 +66,33 @@ describe('WeatherSystem', () => {
 		globalStore.setState({ timeOfDay: (plan.start + plan.end) / 2 });
 		system.update();
 		expect(weatherRuntime.weather).toBe(Weather.RAIN);
+	});
+});
+
+describe('weather by biome', () => {
+	it('shows the scheduled weather only where the biome lists it', async () => {
+		const { weatherAllowedIn } = await import('../content/biomes');
+		weatherRuntime.setAllowed(null);
+		weatherRuntime.set(Weather.CLEAR);
+		const seen: Weather[] = [];
+		const off = weatherRuntime.onChange((w) => seen.push(w));
+		weatherRuntime.set(Weather.RAIN);
+		expect(weatherRuntime.here).toBe(Weather.RAIN);
+		weatherRuntime.setAllowed(weatherAllowedIn('desert'));
+		expect(weatherRuntime.here).toBe(Weather.CLEAR);
+		weatherRuntime.setAllowed(weatherAllowedIn('forest'));
+		expect(weatherRuntime.here).toBe(Weather.RAIN);
+		weatherRuntime.setAllowed(null);
+		weatherRuntime.set(Weather.CLEAR);
+		off();
+		expect(seen).toEqual([Weather.RAIN, Weather.CLEAR, Weather.RAIN, Weather.CLEAR]);
+	});
+
+	it('lets deer herds roll only in the forest biomes', async () => {
+		const { biomeAllowsSpawnTable } = await import('../content/biomes');
+		expect(biomeAllowsSpawnTable('forest', 'deer-herds')).toBe(true);
+		expect(biomeAllowsSpawnTable('desert', 'deer-herds')).toBe(false);
+		expect(biomeAllowsSpawnTable('desert', 'ambient-rodents')).toBe(true);
+		expect(biomeAllowsSpawnTable(null, 'deer-herds')).toBe(true);
 	});
 });

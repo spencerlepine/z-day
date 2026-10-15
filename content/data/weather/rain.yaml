@@ -1,0 +1,23 @@
+# at most one shower a day, placed on the day/night clock (WeatherSystem), drawn as screen-space streaks under a cool tint (LightingSystem); never indoors
+- id: rain
+  nameKey: weather.rain.name
+  schedule:
+    chancePerDay: 0.4
+    minDuration: 0.05
+    maxDuration: 0.15
+    minStart: 0.03
+    maxEnd: 0.97
+  fx:
+    dropCount: 260 # pooled streak sprites, allocated once and recycled at the bottom edge
+    tint: 0xc3cbd6 # desaturating cool multiply over the screen tint
+    fadeSeconds: 2 # streaks and tint fade fully in or out over this
+    minSpeed: 760 # fall speed range, px/s (CSS pixels at the canvas's own resolution)
+    maxSpeed: 1280
+    slant: 0.22 # horizontal drift as a fraction of fall speed; also the streaks' lean
+    minAlpha: 0.18 # per-drop alpha range before the fade
+    maxAlpha: 0.48
+    minScaleX: 1 # streak scale ranges over the 2x12 base texture
+    maxScaleX: 1.6
+    minScaleY: 2.2
+    maxScaleY: 4.6
+    edgeMargin: 100 # spawn band beyond each side edge, so slanted drops enter from off-screen

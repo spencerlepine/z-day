@@ -1,1 +1,335 @@
-# food/medicine/drinks; useEffect, applies -> status-effects applications (applied to self, optional chance for spoiled food), cures -> status-effects ids (removes those debuffs), restoreHp/stamina/mana, restoreNeeds -> needs id + amount, useTime, cooldown, consumedOnUse
+# Eaten, drunk, or injected. Effects compose in the one consume path (consumeInventoryItem applies every effect an
+# item declares), so a consumable can heal and buff and cure at once.
+#   healAmount: health restored the instant it is consumed; medical items only (food never declares it, so rations and
+#     medicine are never interchangeable). A slow-acting medical item declares neither and grants `regeneration`.
+#   hungerRestore: points of hunger restored against the 100 meter (PlayerConfig.ts). Food restores a real meal's worth
+#     (12-30); a drink restores a token 5-8 and earns its keep through the `_buff` it also carries.
+#   _buff: the timed status-effects buff(s) consuming it grants, one or a list, each { type, durationSeconds, chance? };
+#     the only way a buff enters the game. Duration lives here so the same effect ships as a cheap short dose and an
+#     expensive long one.
+#   _consumeDebuff: the debuff eating it may inflict on the player (spoiled or raw food), rolled by its `chance`.
+#   _cures: status-effects debuff ids consuming it ends outright; a list of named types, never "everything".
+#   _consumeSound: played on consume.
+- id: bandage
+  category: consumable
+  nameKey: item.bandage.name
+  descKey: item.bandage.description
+  sprite: bandage
+  droppable: true
+  consumable: true
+  stackable: true
+  maxStack: 5
+  # The description was always a promise; `_cures` is it being kept. It heals and cures, because effects compose in
+  # the consume path rather than excluding each other.
+  metadata:
+    healAmount: 15
+    _cures: [bleed]
+    _consumeSound: /audio/sfx/items/bandage.ogg
+
+- id: bread
+  category: consumable
+  nameKey: item.bread.name
+  descKey: item.bread.description
+  sprite: bread
+  droppable: true
+  consumable: true
+  stackable: true
+  maxStack: 4
+  # Food feeds hunger and nothing else. 25 points is a quarter of the meter, ~7.5 minutes of drain (PlayerConfig.ts),
+  # which is what makes a loaf worth a slot.
+  metadata:
+    hungerRestore: 25
+    _consumeSound: /audio/sfx/items/eat.ogg
+
+- id: bone
+  # Food that happens to have an `attackStat`, and the taming item; the player reaches for it as a snack or for the
+  # dog, so it sorts beside the rations rather than the weapons.
+  category: consumable
+  nameKey: item.bone.name
+  descKey: item.bone.description
+  sprite: bone
+  droppable: true
+  consumable: true
+  stackable: true
+  maxStack: 5
+  # A gnawed bone is barely food: the smallest restore in the game, and it is really the dog's.
+  metadata:
+    _rarity: common
+    attackStat: 3
+    hungerRestore: 5
+    _consumeSound: /audio/sfx/items/eat.ogg
+
+- id: syringe
+  category: consumable
+  nameKey: item.syringe.name
+  descKey: item.syringe.description
+  sprite: syringe
+  droppable: true
+  consumable: true
+  stackable: true
+  maxStack: 3
+  metadata:
+    healAmount: 50
+    _rarity: rare
+    _consumeSound: /audio/sfx/items/syringe.ogg
+
+- id: chocolate
+  category: consumable
+  nameKey: item.chocolate.name
+  descKey: item.chocolate.description
+  sprite: chocolate
+  droppable: true
+  consumable: true
+  stackable: true
+  maxStack: 8
+  metadata:
+    hungerRestore: 12
+    _consumeSound: /audio/sfx/items/eat.ogg
+
+- id: medKit
+  category: consumable
+  nameKey: item.medKit.name
+  descKey: item.medKit.description
+  sprite: med-kit
+  droppable: true
+  consumable: true
+  stackable: true
+  maxStack: 1
+  # Stops bleeding like the bandage: a kit that patches up serious wounds can hardly do less than a roll of gauze. It
+  # is the expensive version of that answer, five times the heal on a slot of its own, so the bandage stays the thing
+  # you carry a stack of for the bleeding alone.
+  metadata:
+    healAmount: 75
+    _cures: [bleed]
+    _rarity: rare
+    _consumeSound: /audio/sfx/items/bandage.ogg
+
+- id: waterBottle
+  category: consumable
+  nameKey: item.waterBottle.name
+  descKey: item.waterBottle.description
+  sprite: water-bottle
+  droppable: true
+  consumable: true
+  stackable: true
+  maxStack: 4
+  # A drink's restore is a token 5: it is not a meal, and water carries no buff to earn more.
+  metadata:
+    hungerRestore: 5
+    _consumeSound: /audio/sfx/items/drink.ogg
+
+- id: tunaCan
+  category: consumable
+  nameKey: item.tunaCan.name
+  descKey: item.tunaCan.description
+  sprite: tuna-can
+  droppable: true
+  consumable: true
+  stackable: true
+  maxStack: 4
+  metadata:
+    hungerRestore: 25
+    _consumeSound: /audio/sfx/items/eat.ogg
+
+- id: wingbullDrink
+  category: consumable
+  nameKey: item.wingbullDrink.name
+  descKey: item.wingbullDrink.description
+  sprite: wingbull-drink
+  droppable: true
+  consumable: true
+  stackable: true
+  maxStack: 3
+  # The first power-up: no heal at all, just the buff. 30s is long enough to cross a chunk at a sprint and short
+  # enough that it's a decision rather than a permanent upgrade.
+  metadata:
+    _rarity: rare
+    # A token restore like every other drink, so a can is not nothing on an empty meter; the buff is still what it is
+    # carried for.
+    hungerRestore: 5
+    _buff: { type: staminaBoost, durationSeconds: 30 }
+    _consumeSound: /audio/sfx/items/drink.ogg
+
+- id: poisonTube
+  category: consumable
+  nameKey: item.poisonTube.name
+  descKey: item.poisonTube.description
+  sprite: poison-tube
+  # `droppable: false` is doing two jobs: it keeps the tube out of every rarity roll (so it cannot turn up as loot
+  # despite being a normal entry) and it means the Sand Golem's stack is never dropped on death. The enemy carries it
+  # to use, not to give away.
+  droppable: false
+  consumable: true
+  stackable: true
+  maxStack: 99
+  # No `_rarity` either, so nothing can reach it through a loot table. Its only source is the Sand Golem's starting
+  # `inventory` in EnemyTypes.ts.
+  metadata:
+    _buff: { type: poisonResist, durationSeconds: 20 }
+    _consumeSound: /audio/sfx/items/drink.ogg
+
+- id: colaBottle
+  category: consumable
+  nameKey: item.colaBottle.name
+  descKey: item.colaBottle.description
+  sprite: cola-bottle
+  droppable: true
+  consumable: true
+  stackable: true
+  maxStack: 4
+  metadata:
+    hungerRestore: 8
+    _consumeSound: /audio/sfx/items/drink.ogg
+
+- id: whiteMonster
+  category: consumable
+  nameKey: item.whiteMonster.name
+  descKey: item.whiteMonster.description
+  sprite: white-monster
+  droppable: true
+  consumable: true
+  stackable: true
+  maxStack: 3
+  # Speed (electricity) and the deeper, cheaper stamina pool (staminaBoost).
+  metadata:
+    _rarity: rare
+    hungerRestore: 5
+    _buff:
+      - { type: electricity, durationSeconds: 20 }
+      - { type: staminaBoost, durationSeconds: 20 }
+    _consumeSound: /audio/sfx/items/drink.ogg
+
+- id: nicotinePouch
+  category: consumable
+  nameKey: item.nicotinePouch.name
+  descKey: item.nicotinePouch.description
+  sprite: nicotine-pouch
+  droppable: true
+  consumable: true
+  stackable: true
+  maxStack: 10
+  metadata:
+    _rarity: common
+    _buff:
+      - { type: electricity, durationSeconds: 15 }
+      - { type: staminaBoost, durationSeconds: 15 }
+    _consumeSound: /audio/sfx/items/eat.ogg
+
+- id: medication
+  category: consumable
+  nameKey: item.medication.name
+  descKey: item.medication.description
+  sprite: medication
+  droppable: true
+  consumable: true
+  stackable: true
+  maxStack: 6
+  # A short stamina dose: the cheap, brief counterpart to the Wingbull Drink's 30s.
+  metadata:
+    _rarity: common
+    _buff: { type: staminaBoost, durationSeconds: 12 }
+    _consumeSound: /audio/sfx/items/drink.ogg
+
+- id: morphine
+  category: consumable
+  nameKey: item.morphine.name
+  descKey: item.morphine.description
+  sprite: morphine
+  droppable: true
+  consumable: true
+  stackable: true
+  maxStack: 2
+  # A drip, not a patch-up: 6 HP/s for 10s is the same 60 health the flat heal used to give, paid out over the fight
+  # instead of before it. That is what an auto-injector that 'blots out damage you have no time for' should feel like,
+  # and it makes the syringe, which heals 50 at once, a genuinely different tool rather than a smaller morphine.
+  metadata:
+    _rarity: rare
+    _buff: { type: regeneration, durationSeconds: 10 }
+    _consumeSound: /audio/sfx/items/syringe.ogg
+
+- id: spamCan
+  category: consumable
+  nameKey: item.spamCan.name
+  descKey: item.spamCan.description
+  sprite: spam-can
+  droppable: true
+  consumable: true
+  stackable: true
+  maxStack: 4
+  metadata:
+    hungerRestore: 25
+    _consumeSound: /audio/sfx/items/eat.ogg
+
+- id: rawMeat
+  category: consumable
+  nameKey: item.rawMeat.name
+  descKey: item.rawMeat.description
+  sprite: raw-meat
+  droppable: true
+  consumable: true
+  stackable: true
+  maxStack: 5
+  # Food poisoning is the existing poison debuff, reused: a 15% roll for 20s per bite.
+  metadata:
+    hungerRestore: 10
+    _consumeDebuff: { type: poison, durationSeconds: 20, chance: 0.15 }
+    _consumeSound: /audio/sfx/items/eat.ogg
+
+- id: beans
+  category: consumable
+  nameKey: item.beans.name
+  descKey: item.beans.description
+  sprite: beans
+  droppable: true
+  consumable: true
+  stackable: true
+  maxStack: 4
+  metadata:
+    hungerRestore: 20
+    _consumeSound: /audio/sfx/items/eat.ogg
+
+- id: militaryMre
+  category: consumable
+  nameKey: item.militaryMre.name
+  descKey: item.militaryMre.description
+  sprite: military-mre
+  droppable: true
+  consumable: true
+  stackable: true
+  maxStack: 2
+  metadata:
+    hungerRestore: 45
+    _rarity: rare
+    _consumeSound: /audio/sfx/items/eat.ogg
+
+- id: rice
+  category: consumable
+  nameKey: item.rice.name
+  descKey: item.rice.description
+  sprite: rice
+  droppable: true
+  consumable: true
+  stackable: true
+  maxStack: 3
+  # The biggest restore in the game, at the cost of being a bag of dry rice: 'chewy, filling, endless' is a full
+  # third of the meter.
+  metadata:
+    hungerRestore: 30
+    _consumeSound: /audio/sfx/items/eat.ogg
+
+- id: whiskey
+  category: consumable
+  nameKey: item.whiskey.name
+  descKey: item.whiskey.description
+  sprite: whiskey
+  droppable: true
+  consumable: true
+  stackable: true
+  maxStack: 2
+  # TODO-FEATURE: drinking it should slow the player (a `_consumeDebuff` of `slowed`, now that status-effects has a
+  # stat debuff). A drink's token hunger restore for now, with no downside; it no longer heals, because 'dulls the
+  # pain' is a promise the medical items keep instead.
+  metadata:
+    _rarity: common
+    hungerRestore: 5
+    _consumeSound: /audio/sfx/items/drink.ogg

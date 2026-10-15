@@ -1,1 +1,811 @@
-# melee/ranged/thrown; damage, damageType -> damage-types id, attackSpeed, range, durability, ammoItemId, projectile -> projectiles id, onHit -> status-effects applications (applied to the target), no equipSlot: weapons are used by holding them in the hotbar
+# Melee, firearms, launchers, throwables and the placed charge (c4). No equip slot: a weapon is used by holding it in
+# the hotbar. One weapon, one rarity: the tier is a label on how strong that weapon is, which is also what makes it a
+# rarer drop (RARITY_WEIGHTS); rarity.test.ts holds the ladder (a stronger gun or melee weapon never sits in a lower
+# tier). All ranges are in tiles.
+#   _weaponType: melee | ranged | throwable | launcher | spray (ItemRegistry.ts WeaponType documents each)
+#   attackStat / attackCooldown: damage and seconds between attacks (per tick for a spray)
+#   _ammoType / _ammoCost: the item id a gun or launcher consumes and how many per shot
+#   _maxRange: how far a gun's hitscan ray travels; .inf stops only at a wall. _impactRadius: hit radius round the ray
+#     (or the landing point of an `impact` round). _detectionRange: auto-aim radius, deliberately wider than _maxRange
+#   _firingMoveMultiplier: walk-speed scale while firing, held through the cooldown
+#   _critChance / _critMultiplier: melee crit roll
+#   _damageType: damage-types id of the attacks; omit for physical (every weapon but the poison grenade)
+#   _debuff: the status-effects debuff a hit leaves on the target { type, durationSeconds?, chance? }
+#   _throwType: grenade | molotov | impact | rocket | flare (chainBlast is never on an item), with _throwRange,
+#     _throwSpeed, _blastRadius, _fuseTimer, _burnRadius / _burnDuration / _burnTickRate, _hideWarningRing,
+#     _handThrowDamage (hand-throw damage when attackStat is the launched hit), _throwSound, _projectileSprite
+#   _fireSound: the shot; _sprayConeDegrees / _sprayLengthJitter / _sprayParticle / _sprayParticleStartPx: a spray's cone
+#   _overheat: heat economy for a weapon with no ammo (Overheat.ts): max, heatPerShot, coolPerSecond, coolJitter,
+#     coolDelay, overheatDuration, rearmFraction
+#   _cutscene: the story scene played the first time the item is acquired (today only a Legendary gun has one)
+
+# --- Melee ---------------------------------------------------------------------------------------------------------
+- id: crowbar
+  category: handheldWeapons
+  nameKey: item.crowbar.name
+  descKey: item.crowbar.description
+  sprite: crowbar
+  droppable: true
+  consumable: false
+  stackable: false
+  maxStack: 1
+  metadata:
+    _rarity: common
+    attackStat: 8
+    attackCooldown: 0.4
+    _weaponType: melee
+    _critChance: 0.1
+    _critMultiplier: 1.5
+
+- id: axe
+  category: handheldWeapons
+  nameKey: item.axe.name
+  descKey: item.axe.description
+  sprite: axe
+  droppable: true
+  consumable: false
+  stackable: false
+  maxStack: 1
+  metadata:
+    _rarity: rare
+    _weaponType: melee
+    attackStat: 26
+    attackCooldown: 0.5
+    _critChance: 0.2
+    _critMultiplier: 2
+
+- id: baseballBat
+  category: handheldWeapons
+  nameKey: item.baseballBat.name
+  descKey: item.baseballBat.description
+  sprite: baseball-bat
+  droppable: true
+  consumable: false
+  stackable: false
+  maxStack: 1
+  metadata:
+    _rarity: common
+    _weaponType: melee
+    attackStat: 12
+    attackCooldown: 0.5
+
+- id: knife
+  category: handheldWeapons
+  nameKey: item.knife.name
+  descKey: item.knife.description
+  sprite: knife
+  droppable: true
+  consumable: false
+  stackable: false
+  maxStack: 1
+  metadata:
+    _rarity: common
+    _weaponType: melee
+    attackStat: 10
+    attackCooldown: 0.35
+
+- id: fryingPan
+  category: handheldWeapons
+  nameKey: item.fryingPan.name
+  descKey: item.fryingPan.description
+  sprite: frying-pan
+  droppable: true
+  consumable: false
+  stackable: false
+  maxStack: 1
+  metadata:
+    _rarity: rare
+    _weaponType: melee
+    attackStat: 22
+    attackCooldown: 0.45
+    _critChance: 0.25
+    _critMultiplier: 2.2
+
+- id: spikedBat
+  category: handheldWeapons
+  nameKey: item.spikedBat.name
+  descKey: item.spikedBat.description
+  sprite: spiked-bat
+  droppable: true
+  consumable: false
+  stackable: false
+  maxStack: 1
+  metadata:
+    _rarity: rare
+    _weaponType: melee
+    attackStat: 16
+    attackCooldown: 0.35
+
+- id: shovel
+  category: handheldWeapons
+  nameKey: item.shovel.name
+  descKey: item.shovel.description
+  sprite: shovel
+  droppable: true
+  consumable: false
+  stackable: false
+  maxStack: 1
+  metadata:
+    _rarity: rare
+    _weaponType: melee
+    attackStat: 20
+    attackCooldown: 0.45
+
+- id: hatchet
+  category: handheldWeapons
+  nameKey: item.hatchet.name
+  descKey: item.hatchet.description
+  sprite: hatchet
+  droppable: true
+  consumable: false
+  stackable: false
+  maxStack: 1
+  metadata:
+    _rarity: rare
+    _weaponType: melee
+    attackStat: 24
+    attackCooldown: 0.45
+    _critChance: 0.18
+    _critMultiplier: 1.9
+
+- id: pipeWrench
+  category: handheldWeapons
+  nameKey: item.pipeWrench.name
+  descKey: item.pipeWrench.description
+  sprite: pipe-wrench
+  droppable: true
+  consumable: false
+  stackable: false
+  maxStack: 1
+  metadata:
+    _rarity: common
+    _weaponType: melee
+    attackStat: 11
+    attackCooldown: 0.45
+
+- id: brassKnuckles
+  category: handheldWeapons
+  nameKey: item.brassKnuckles.name
+  descKey: item.brassKnuckles.description
+  sprite: brass-knuckles
+  droppable: true
+  consumable: false
+  stackable: false
+  maxStack: 1
+  metadata:
+    _rarity: common
+    _weaponType: melee
+    attackStat: 9
+    attackCooldown: 0.3
+
+- id: bearClaw
+  category: handheldWeapons
+  nameKey: item.bearClaw.name
+  descKey: item.bearClaw.description
+  sprite: bear-claw
+  droppable: true
+  consumable: false
+  stackable: false
+  maxStack: 1
+  # `_trophy`: dropped only by the creature that names it in `rareDrops`, never rolled for from a rarity tier.
+  metadata:
+    _rarity: legendary
+    _trophy: true
+    _weaponType: melee
+    attackStat: 99
+    attackCooldown: 0.5
+    _critChance: 0.15
+
+- id: fireExtinguisher
+  category: handheldWeapons
+  nameKey: item.fireExtinguisher.name
+  descKey: item.fireExtinguisher.description
+  sprite: fire-extinguisher
+  droppable: true
+  consumable: false
+  stackable: false
+  maxStack: 1
+  # The flamethrower's `spray` shape, shorter and nearly harmless: 1 damage per 0.2 s tick is 5 per second, an eighth
+  # of the flamethrower's; a nuisance, not a weapon. No `_overheat`, so it never locks out. Its `attackStat` is per
+  # tick, so (like the flamethrower's) it is not comparable to a per-swing or per-shot number, which is why
+  # rarity.test.ts bands only ranged and melee and a spray sits outside them.
+  # TODO-FEATURE: dousing a molotov's fire zone (the slow is its `_debuff`, below).
+  metadata:
+    _rarity: rare
+    _weaponType: spray
+    _firingMoveMultiplier: 0.5
+    attackStat: 1
+    attackCooldown: 0.2
+    _maxRange: 1.5
+    _impactRadius: 0.5
+    _detectionRange: 2.5
+    # A wide, breathing cloud: ±13 degrees, the tip pulled in by up to a quarter.
+    _sprayConeDegrees: 13
+    _sprayLengthJitter: 0.25
+    _sprayParticle: extinguisher-puff
+    # Half speed on whatever it coats, refreshed by every tick that lands.
+    _debuff: { type: slowed }
+    # TODO-HUMAN-ADD-SFX: an extinguisher hiss; the hand-throw whoosh stands in.
+    _fireSound: /audio/sfx/melee/throw.ogg
+
+# --- Firearms ------------------------------------------------------------------------------------------------------
+# Every gun fires at half walking speed. The scavenged rifles (ak47, m249) feed the same .556 the carbines do rather
+# than declaring 7.62 / 5.45 calibers of their own: one round per weapon class keeps the ammo economy the same size.
+# TODO-HUMAN: give the AK family a dedicated 7.62 caliber once there is ammo art for it.
+- id: glock
+  category: guns
+  nameKey: item.glock.name
+  descKey: item.glock.description
+  sprite: glock
+  droppable: true
+  consumable: false
+  stackable: false
+  maxStack: 1
+  metadata:
+    _rarity: common
+    _ammoType: ammo9mm
+    _weaponType: ranged
+    _firingMoveMultiplier: 0.5
+    _ammoCost: 1
+    _maxRange: .inf
+    _impactRadius: 0.2
+    _fireSound: /audio/sfx/firearms/pistol.ogg
+    attackStat: 10
+    attackCooldown: 0.4
+    _detectionRange: 6
+
+- id: shotgun
+  category: guns
+  nameKey: item.shotgun.name
+  descKey: item.shotgun.description
+  sprite: shotgun
+  droppable: true
+  consumable: false
+  stackable: false
+  maxStack: 1
+  metadata:
+    _rarity: epic
+    _ammoType: ammo12g
+    _weaponType: ranged
+    _firingMoveMultiplier: 0.5
+    _ammoCost: 2
+    _maxRange: 4
+    _impactRadius: 0.5
+    _fireSound: /audio/sfx/firearms/shotgun.ogg
+    attackStat: 45
+    attackCooldown: 0.6
+    _detectionRange: 6
+
+- id: deagle
+  category: guns
+  nameKey: item.deagle.name
+  descKey: item.deagle.description
+  sprite: deagle
+  droppable: true
+  consumable: false
+  stackable: false
+  maxStack: 1
+  metadata:
+    _rarity: legendary
+    _ammoType: ammo44mag
+    _weaponType: ranged
+    _firingMoveMultiplier: 0.5
+    _ammoCost: 1
+    _maxRange: .inf
+    _impactRadius: 0.4
+    _fireSound: /audio/sfx/firearms/magnum.ogg
+    attackStat: 120
+    attackCooldown: 0.9
+    _detectionRange: 12
+    _cutscene: foundDeagle
+
+- id: m4a4
+  category: guns
+  nameKey: item.m4a4.name
+  descKey: item.m4a4.description
+  sprite: m4a4
+  droppable: true
+  consumable: false
+  stackable: false
+  maxStack: 1
+  metadata:
+    _rarity: epic
+    _ammoType: ammo556
+    _weaponType: ranged
+    _firingMoveMultiplier: 0.5
+    _ammoCost: 1
+    _maxRange: .inf
+    _impactRadius: 0.2
+    _fireSound: /audio/sfx/firearms/rifle.ogg
+    attackStat: 35
+    attackCooldown: 0.35
+    _detectionRange: 12
+
+# The two .22LR guns. A rimfire round is the weakest thing that still counts as a firearm, which is why both sit
+# below every rifle despite one of them being a rifle.
+- id: ruger1022
+  category: guns
+  nameKey: item.ruger1022.name
+  descKey: item.ruger1022.description
+  sprite: ruger-10-22
+  droppable: true
+  consumable: false
+  stackable: false
+  maxStack: 1
+  metadata:
+    _rarity: rare
+    _ammoType: ammo22lr
+    _weaponType: ranged
+    _firingMoveMultiplier: 0.5
+    _ammoCost: 1
+    _maxRange: .inf
+    _impactRadius: 0.2
+    _fireSound: /audio/sfx/firearms/rimfire.ogg
+    attackStat: 24
+    attackCooldown: 0.45
+    _detectionRange: 13
+
+- id: '1911'
+  category: guns
+  nameKey: item.1911.name
+  descKey: item.1911.description
+  sprite: '1911'
+  droppable: true
+  consumable: false
+  stackable: false
+  maxStack: 1
+  metadata:
+    _rarity: rare
+    _ammoType: ammo9mm
+    _weaponType: ranged
+    _firingMoveMultiplier: 0.5
+    _ammoCost: 1
+    _maxRange: .inf
+    _impactRadius: 0.2
+    _fireSound: /audio/sfx/firearms/pistol.ogg
+    attackStat: 28
+    attackCooldown: 0.55
+    _detectionRange: 7
+
+- id: revolver
+  category: guns
+  nameKey: item.revolver.name
+  descKey: item.revolver.description
+  sprite: revolver
+  droppable: true
+  consumable: false
+  stackable: false
+  maxStack: 1
+  metadata:
+    _rarity: rare
+    _ammoType: ammo22lr
+    _weaponType: ranged
+    _firingMoveMultiplier: 0.5
+    _ammoCost: 1
+    _maxRange: .inf
+    _impactRadius: 0.3
+    _fireSound: /audio/sfx/firearms/pistol.ogg
+    attackStat: 32
+    attackCooldown: 0.7
+    _detectionRange: 7
+
+- id: ak47
+  category: guns
+  nameKey: item.ak47.name
+  descKey: item.ak47.description
+  sprite: ak47
+  droppable: true
+  consumable: false
+  stackable: false
+  maxStack: 1
+  metadata:
+    _rarity: epic
+    _ammoType: ammo556
+    _weaponType: ranged
+    _firingMoveMultiplier: 0.5
+    _ammoCost: 1
+    _maxRange: .inf
+    _impactRadius: 0.25
+    _fireSound: /audio/sfx/firearms/rifle.ogg
+    attackStat: 38
+    attackCooldown: 0.35
+    _detectionRange: 11
+
+- id: m249
+  category: guns
+  nameKey: item.m249.name
+  descKey: item.m249.description
+  sprite: m249
+  droppable: true
+  consumable: false
+  stackable: false
+  maxStack: 1
+  # Belt-fed, so it feeds the same .556 the carbines do; the LMG's edge is sustained fire rather than a caliber of
+  # its own.
+  metadata:
+    _rarity: epic
+    _ammoType: ammo556
+    _weaponType: ranged
+    _firingMoveMultiplier: 0.5
+    _ammoCost: 1
+    _maxRange: .inf
+    _impactRadius: 0.25
+    _fireSound: /audio/sfx/firearms/rifle.ogg
+    attackStat: 40
+    attackCooldown: 0.35
+    _detectionRange: 12
+
+- id: magnum
+  category: guns
+  nameKey: item.magnum.name
+  descKey: item.magnum.description
+  sprite: magnum
+  droppable: true
+  consumable: false
+  stackable: false
+  maxStack: 1
+  metadata:
+    _rarity: legendary
+    _ammoType: ammo44mag
+    _weaponType: ranged
+    _firingMoveMultiplier: 0.5
+    _ammoCost: 1
+    _maxRange: .inf
+    _impactRadius: 0.4
+    _fireSound: /audio/sfx/firearms/magnum.ogg
+    attackStat: 60
+    attackCooldown: 0.5
+    _detectionRange: 10
+
+- id: flamethrower
+  category: guns
+  nameKey: item.flamethrower.name
+  descKey: item.flamethrower.description
+  sprite: flamethrower
+  droppable: true
+  consumable: false
+  stackable: false
+  maxStack: 1
+  # `spray`: a 3-tile piercing stream, 6 damage every 0.15 s (40 per second) to everything in it. No ammo; heat is
+  # the limit: 20 ticks (3 s of held fire) from cold to the cap, then at least 2.5 s locked out. `attackStat` is per
+  # tick, so it sits outside the ranged/melee bands rarity.test.ts checks (see the extinguisher).
+  # TODO-FEATURE: a fuel drain, the burn debuff on what it hits, and fire zones left behind.
+  metadata:
+    _rarity: epic
+    _weaponType: spray
+    _firingMoveMultiplier: 0.5
+    attackStat: 6
+    attackCooldown: 0.15
+    _maxRange: 3
+    _impactRadius: 0.6
+    _detectionRange: 4
+    # A tight stream: ±7 degrees of waver, the tip flickering in by up to 15%.
+    _sprayConeDegrees: 7
+    _sprayLengthJitter: 0.15
+    _sprayParticle: flame-particle
+    # The flame appears a little past the nozzle; the damage ray starts at the weapon.
+    _sprayParticleStartPx: 14
+    _overheat:
+      max: 100
+      heatPerShot: 5
+      coolPerSecond: 30
+      coolJitter: 0.5
+      coolDelay: 0.4
+      overheatDuration: 2.5
+      rearmFraction: 0.4
+    # TODO-HUMAN-ADD-SFX: a flamethrower roar (ideally a loop); the molotov's crackle stands in.
+    _fireSound: /audio/sfx/explosives/fire-crackle.ogg
+
+# --- Launchers -----------------------------------------------------------------------------------------------------
+# A launcher's ammo is a throwable item itself: the round's blast / fuse / burn come from that item's own metadata,
+# and only the flight is the launcher's (a longer `_throwRange` and a much faster, flatter `_throwSpeed` than a
+# hand throw).
+- id: grenadeLauncher
+  category: guns
+  nameKey: item.grenadeLauncher.name
+  descKey: item.grenadeLauncher.description
+  sprite: grenade-launcher
+  droppable: true
+  consumable: false
+  stackable: false
+  maxStack: 1
+  metadata:
+    _rarity: epic
+    _weaponType: launcher
+    _ammoType: grenade
+    _ammoCost: 1
+    attackCooldown: 1.5
+    _throwRange: 12
+    _throwSpeed: 30
+    _detectionRange: 12
+    _fireSound: /audio/sfx/firearms/launcher.ogg
+
+- id: potatoLauncher
+  category: guns
+  nameKey: item.potatoLauncher.name
+  descKey: item.potatoLauncher.description
+  sprite: potato-launcher
+  droppable: true
+  consumable: false
+  stackable: false
+  maxStack: 1
+  metadata:
+    _rarity: rare
+    _weaponType: launcher
+    _ammoType: potato
+    _ammoCost: 1
+    attackCooldown: 0.7
+    _throwRange: 10
+    _throwSpeed: 25
+    _detectionRange: 10
+    _fireSound: /audio/sfx/firearms/spud-gun.ogg
+
+- id: rocketLauncher
+  category: guns
+  nameKey: item.rocketLauncher.name
+  descKey: item.rocketLauncher.description
+  sprite: rocket-launcher
+  droppable: true
+  consumable: false
+  stackable: false
+  maxStack: 1
+  # The blast is the rocket's own metadata (`rocket` throw type, flat flight, contact fuse); only the reach and the
+  # speed are the tube's. Slower than the M320's lob, so a flat shot stays readable on screen.
+  metadata:
+    _rarity: legendary
+    _weaponType: launcher
+    _ammoType: ammoRocket
+    _ammoCost: 1
+    attackCooldown: 1.8
+    _throwRange: 14
+    _throwSpeed: 18
+    _detectionRange: 14
+    # TODO-HUMAN-ADD-SFX: a rocket launch; the M320's thump stands in.
+    _fireSound: /audio/sfx/firearms/launcher.ogg
+
+- id: flareGun
+  category: guns
+  nameKey: item.flareGun.name
+  descKey: item.flareGun.description
+  sprite: flare-gun
+  droppable: true
+  consumable: false
+  stackable: false
+  maxStack: 1
+  # Fires the flare item itself, exactly as the M320 fires grenades: the burn is the flare's own metadata, and only
+  # the flight (much further and faster) is the gun's.
+  metadata:
+    _rarity: rare
+    _weaponType: launcher
+    _ammoType: flare
+    _ammoCost: 1
+    attackCooldown: 1
+    _throwRange: 11
+    _throwSpeed: 24
+    _detectionRange: 11
+    # TODO-HUMAN-ADD-SFX: a flare-pistol pop; the potato launcher's stands in.
+    _fireSound: /audio/sfx/firearms/spud-gun.ogg
+
+# --- Throwables ----------------------------------------------------------------------------------------------------
+- id: grenade
+  category: throwable
+  nameKey: item.grenade.name
+  descKey: item.grenade.description
+  sprite: grenade
+  droppable: true
+  consumable: false
+  stackable: true
+  # TODO-DEV-TESTING: stack size
+  maxStack: 3
+  metadata:
+    _rarity: rare
+    attackStat: 50
+    _weaponType: throwable
+    _throwType: grenade
+    attackCooldown: 0.2
+    _blastRadius: 2
+    _fuseTimer: 1.5
+    _throwRange: 5
+    _throwSpeed: 15
+
+- id: poisonGrenade
+  category: throwable
+  nameKey: item.poisonGrenade.name
+  descKey: item.poisonGrenade.description
+  # TODO-HUMAN-ADD-ART: reuses the frag grenade's sprite; a green-canister frame would make the ammo type readable
+  # in the slot bar without having to check the name.
+  sprite: grenade
+  droppable: true
+  consumable: false
+  stackable: true
+  # TODO-DEV-TESTING: stack size
+  maxStack: 3
+  # The frag grenade's stats verbatim, plus one field: `_damageType`. That is the whole of what makes it an
+  # elemental weapon: the throw, the fuse, the blast, the water sinking and the chain reactions are the same code
+  # path, and the type rides along on the projectile to whichever damageEnemy / damagePlayer call the blast reaches.
+  # So it hits the player for full (nothing resists poison unless it drank for it) and lands at 30% on a Sand Golem,
+  # which carries a poison tube. Feeding it to the launcher would need an `_ammoType` on that launcher; today it is a
+  # hand throw only.
+  metadata:
+    _rarity: rare
+    attackStat: 50
+    _weaponType: throwable
+    _throwType: grenade
+    _damageType: poison
+    # The lingering half of the weapon. Cancelled outright on a poison-resistant target, so a tube-drinking Sand
+    # Golem takes the reduced blast and none of the cloud.
+    _debuff: { type: poison }
+    attackCooldown: 0.2
+    _blastRadius: 2
+    _fuseTimer: 1.5
+    _throwRange: 5
+    _throwSpeed: 15
+    _hideWarningRing: true
+
+- id: dynamite
+  category: throwable
+  nameKey: item.dynamite.name
+  descKey: item.dynamite.description
+  sprite: dynamite
+  droppable: true
+  consumable: false
+  stackable: true
+  maxStack: 3
+  # Mechanically a grenade (thrown, then a fuse, then a blast), so it declares the `grenade` throw type rather than a
+  # type of its own, and shares the whoosh, blast sound and explosion animation. Only the numbers differ: a bigger,
+  # harder-hitting blast, bought with a longer fuse, a shorter throw and a slower re-throw.
+  metadata:
+    _rarity: epic
+    attackStat: 110
+    _weaponType: throwable
+    _throwType: grenade
+    attackCooldown: 0.6
+    _blastRadius: 3
+    _fuseTimer: 2.2
+    _throwRange: 4
+    _throwSpeed: 13
+
+- id: explodingPotato
+  category: throwable
+  nameKey: item.explodingPotato.name
+  descKey: item.explodingPotato.description
+  sprite: exploding-potato
+  droppable: true
+  consumable: false
+  stackable: true
+  maxStack: 3
+  # The grenade's numbers with no fuse: it blasts on the tick it lands, so the landing-spot warning ring (which
+  # pulses over the fuse) is hidden. `_sprite` is the frame drawn in flight: a plain potato.
+  metadata:
+    _rarity: rare
+    attackStat: 50
+    _weaponType: throwable
+    _throwType: grenade
+    attackCooldown: 0.2
+    _blastRadius: 2
+    _fuseTimer: 0
+    _hideWarningRing: true
+    _sprite: potato
+    _throwRange: 5
+    _throwSpeed: 15
+    _throwSound: /audio/sfx/items/potato-toss.ogg
+
+- id: molotov
+  category: throwable
+  nameKey: item.molotov.name
+  descKey: item.molotov.description
+  sprite: molotov
+  droppable: true
+  consumable: false
+  stackable: true
+  # TODO-DEV-TESTING: stack size
+  maxStack: 3
+  # `_debuff` is what makes the fire stick: every burn tick inside the zone re-applies (and so refreshes) burn, and
+  # walking out is what finally lets those two seconds run down. The fire zone itself needs no notion of who has
+  # left it.
+  metadata:
+    _rarity: common
+    attackStat: 15
+    _weaponType: throwable
+    _throwType: molotov
+    attackCooldown: 1
+    _burnRadius: 1.5
+    _burnDuration: 2
+    _burnTickRate: 0.3
+    _throwRange: 5
+    _throwSpeed: 15
+    _debuff: { type: burn }
+
+- id: flare
+  category: throwable
+  nameKey: item.flare.name
+  descKey: item.flare.description
+  sprite: flare
+  droppable: true
+  consumable: false
+  stackable: true
+  maxStack: 5
+  # This one item is also the flare gun's ammo: thrown by hand, or fired further by the gun. Deliberately not a
+  # second cartridge item: there is one flare, and the gun is a way to deliver it.
+  # `flare` throw type: lands, lies burning for `_burnDuration` seconds, and is gone; no damage, no blast. The small
+  # stick (`_projectileSprite`) is what flies and what lies on the ground.
+  # TODO-FEATURE: lighting the area round it (LightingSystem has no dynamic lights yet) and drawing enemies to it.
+  metadata:
+    _rarity: common
+    _weaponType: throwable
+    _throwType: flare
+    attackCooldown: 0.8
+    _throwRange: 5
+    _throwSpeed: 13
+    _burnDuration: 9
+    _projectileSprite: flare-small
+    _trailParticle: flare-trail
+    _groundEffect: flare-burn
+
+# The three below are inert (no `_throwType`) until their systems exist.
+- id: tearGas
+  category: throwable
+  nameKey: item.tearGas.name
+  descKey: item.tearGas.description
+  sprite: tear-gas
+  droppable: true
+  consumable: false
+  stackable: true
+  maxStack: 3
+  # TODO-HUMAN: implement this item. A lingering cloud is the molotov's refresh-per-tick zone with a debuff instead
+  # of fire, so it needs a GAS ThrowType in ThrowableSystem.
+  metadata:
+    _rarity: rare
+
+- id: smokeGrenade
+  category: throwable
+  nameKey: item.smokeGrenade.name
+  descKey: item.smokeGrenade.description
+  sprite: smoke-grenade
+  droppable: true
+  consumable: false
+  stackable: true
+  maxStack: 3
+  # TODO-HUMAN: implement this item. Wants a cloud that breaks enemy line of sight (CollisionWorld.hasLineOfSight)
+  # rather than one that deals damage.
+  metadata:
+    _rarity: rare
+
+- id: flashBang
+  category: throwable
+  nameKey: item.flashBang.name
+  descKey: item.flashBang.description
+  sprite: flash-bang
+  droppable: true
+  consumable: false
+  stackable: true
+  maxStack: 3
+  # TODO-HUMAN: implement this item. Wants a blast that stuns instead of damaging (an enemy state stall plus a screen
+  # flash), which is a new ThrowType, not a stat tweak.
+  metadata:
+    _rarity: epic
+
+# --- Placed charge -------------------------------------------------------------------------------------------------
+- id: c4
+  category: placeable
+  nameKey: item.c4.name
+  descKey: item.c4.description
+  sprite: c4
+  droppable: true
+  consumable: false
+  stackable: true
+  maxStack: 3
+  metadata:
+    _rarity: legendary
+    # Placed from build mode like barbwire, but it is a bomb, not a wall: the charge arms a moment after being set
+    # down and then goes off on proximity. Not retrievable; once armed, a charge is committed.
+    _placeable: true
+    _placedSolid: true
+    _placedHitbox: 8
+    _armDelay: 1
+    _placedTriggerRadius: 0.4
+    # The same cook-off hook every placed explosive uses, so C4 caught in another blast (or shot) detonates through
+    # exactly one code path.
+    _shootable: true
+    _chainBlastRadius: 2.5
+    _chainBlastDamage: 200

@@ -31,7 +31,7 @@ import {
 	isLeftFacing,
 	vectorFromDirection,
 } from '../../entities/Direction';
-import { DEER_TYPES } from '../../entities/actors/DeerTypes';
+import { deathAnimationsOf, PASSIVE_MOBS } from '../../content/passiveMobs';
 import { ENEMY_TYPES } from '../../entities/actors/EnemyTypes';
 import { PLAYER_DEATH_ANIMATIONS } from '../../entities/actors/PlayerConfig';
 import type { Entity } from '../../entities/Entity';
@@ -62,7 +62,7 @@ export class DeathAnimationSystem {
 	/**
 	 * Loads every distinct death sheet declared anywhere in the game.
 	 *
-	 * Driven off `ENEMY_TYPES`, `DEER_TYPES` and the player's own set rather than a hand-written list — the same
+	 * Driven off `ENEMY_TYPES`, every passive mob with a `death` animation and the player's own set rather than a hand-written list — the same
 	 * arrangement `EnemySystem.init` uses — so pointing a new type at its own sheet needs no change
 	 * here. Distinct atlases are deduped by path, which is also the `AnimationSystem` set name, so
 	 * the twenty types sharing the placeholder cost one load.
@@ -75,7 +75,10 @@ export class DeathAnimationSystem {
 		for (const def of Object.values(ENEMY_TYPES)) {
 			if (def.deathAnimations) sets.push(def.deathAnimations);
 		}
-		for (const def of Object.values(DEER_TYPES)) sets.push(def.deathAnimations);
+		for (const mob of Object.values(PASSIVE_MOBS)) {
+			const set = deathAnimationsOf(mob);
+			if (set) sets.push(set);
+		}
 
 		const defs = new Map<string, DeathAnimationDef>();
 		for (const set of sets) {

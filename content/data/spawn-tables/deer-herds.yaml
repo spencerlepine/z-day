@@ -1,0 +1,13 @@
+# Odds a map with forest gets a herd at all, and how big it is. Only ever on forest floor, never indoors (DeerSystem).
+# entries pick the leader, the first deer rolled: never a fawn. followers pick the rest of the herd; a fawn is only on offer once the herd has a doe.
+- id: deer-herds
+  chance: 0.6
+  count: [1, 3]
+  mapPrefixes: []
+  entries:
+    - { mobId: doe, weight: 0.7 }
+    - { mobId: buck, weight: 0.3 }
+  followers:
+    - { mobId: doe, weight: 0.45 }
+    - { mobId: buck, weight: 0.15 }
+    - { mobId: fawn, weight: 0.4, needsMobId: doe }

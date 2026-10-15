@@ -1,0 +1,26 @@
+# The fawn: a smaller box, a shorter stride, and it spooks from farther off. It only joins a herd that has a doe (spawn-tables/deer-herds.yaml).
+# Art: .claude/tools/art/characters/body-sheets (models/deer-fawn.model), ~12 px long; it spans x 12-20 head-on and x 10-24 side-on, feet on row ~28.
+- id: fawn
+  aiType: deer
+  sprite: /art/world/characters/passive/animals/fawn/
+  animations: [idle, walk, run, eat, death]
+  lootTableId: fawn-drops
+  sounds:
+    bleatSound: /audio/sfx/voice/deer/bleat.ogg
+    bleatIntervalRange: [14, 40]
+    snortSound: /audio/sfx/voice/deer/snort.ogg
+    hoovesSound: /audio/sfx/voice/deer/hooves.ogg
+    hurtSound: /audio/sfx/voice/deer/distress.ogg
+    deathSound: /audio/sfx/voice/deer/distress.ogg
+  stats:
+    speed: 0.6
+    runSpeed: 3.6
+    walk: { speed: 0.6, frameDuration: 0.125 }
+    run: { speed: 3.6, frameDuration: 0.08333333333333333 }
+    startleRadius: 5.5
+    maxHealth: 30
+    spriteCenterY: 21
+    hitboxW: 8
+    hitboxH: 6
+    hitboxOffsetX: 12
+    hitboxOffsetY: 22

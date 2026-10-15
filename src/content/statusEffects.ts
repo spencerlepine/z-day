@@ -1,6 +1,7 @@
 import { DamageType } from '../entities/traits/DamageType';
 import { StatMultiplier } from '../entities/traits/StatMultiplier';
-import { loadEntries, loadMaps } from './yamlRegistry';
+import { text } from './locales';
+import { loadEntries } from './yamlRegistry';
 
 /** The stats a `stat` effect can name. The first three are `StatMultiplier`s; the stamina pair feed `StaminaPool.setModifiers`. */
 export type StatusStat =
@@ -36,19 +37,9 @@ const MODULES = import.meta.glob<string>(
 /** Every buff and debuff by id. */
 export const STATUS_EFFECTS = loadEntries<StatusEffectDef>(MODULES);
 
-// The English strings, until a locale loader owns this. A def is declared with its nameKey, and shown with its name.
-const LOCALES = import.meta.glob<string>('/content/locales/en.yaml', {
-	query: '?raw',
-	import: 'default',
-	eager: true,
-});
-const EN = loadMaps<Record<string, string>>(LOCALES).en;
-
 /** The effect's display name, from the locale. */
 export function statusEffectName(def: StatusEffectDef): string {
-	const name = EN[def.nameKey];
-	if (name === undefined) throw new Error(`missing locale key ${def.nameKey}`);
-	return name;
+	return text(def.nameKey);
 }
 
 const STAT_MULTIPLIERS: Partial<Record<StatusStat, StatMultiplier>> = {

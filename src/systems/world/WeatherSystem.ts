@@ -1,7 +1,7 @@
 /**
  * WeatherSystem — decides when it rains, on the day/night clock.
  *
- * Each day has a plan: no rain, or one shower at a window of the day (`RAIN_SCHEDULE`). A plan is
+ * Each day has a plan: no rain, or one shower at a window of the day (`RAIN_SCHEDULE`, from content/data/weather/rain.yaml). A plan is
  * a pure function of `(seed, dayIndex)`, so anything holding the seed and the clock derives the
  * same weather. In multiplayer only the host runs `update`; it is the one that calls
  * `weatherRuntime.set`, and joiners follow that change instead of ticking this.
@@ -10,7 +10,7 @@
  * loading move the weather with the hour. `weatherRuntime.set` fires only when the scheduled
  * weather changes, so a manual override (the play-test hook) holds until the next window edge.
  */
-import { RAIN_SCHEDULE } from '../../entities/world/LightingConfig';
+import { RAIN_SCHEDULE } from '../../content/weather';
 import { Weather, weatherRuntime } from '../../entities/world/Weather';
 import { globalStore } from '../../state/globalStore';
 import { cosmeticRandom } from '../../Rng';

@@ -2,6 +2,7 @@ import {
 	DEFAULT_FLEE_SEARCH,
 	DEFAULT_PATHING,
 	type FleeConfig,
+	type FleeSearchConfig,
 	type PathingConfig,
 	type Range,
 	type WanderConfig,
@@ -183,3 +184,45 @@ export const DOG_AI_CONFIG = {
 
 /** How many dogs the player may have tamed at once, globally. */
 export const MAX_TAMED_DOGS = dog.maxTamedDogs;
+
+// ---------------------------------------------------------------------------------------------
+// deer
+// ---------------------------------------------------------------------------------------------
+
+const deer = AI_TYPES.deer as Record<string, Record<string, unknown>>;
+const deerFlee = deer.flee as Record<string, unknown> & {
+	search: Record<string, unknown>;
+};
+
+export const DEER_AI_CONFIG = {
+	...deer,
+	pathing:
+		(deer.pathing as unknown as PathingConfig | undefined) ?? DEFAULT_PATHING,
+	wander: deer.wander as unknown as WanderConfig,
+	flee: {
+		...deerFlee,
+		search: withRadians<FleeSearchConfig>(deerFlee.search, 'coneHalfAngle'),
+	} as unknown as FleeConfig,
+	corneredSearch: withRadians<FleeSearchConfig>(
+		deer.corneredSearch,
+		'coneHalfAngle',
+	),
+} as unknown as {
+	spawnSafetyRadius: number;
+	frameDurations: Record<string, number>;
+	pathing: PathingConfig;
+	wander: WanderConfig;
+	grazeChance: number;
+	flee: FleeConfig;
+	corneredSearch: FleeSearchConfig;
+	walkSoundInterval: number;
+	herdSpreadTiles: number;
+};
+
+/** Seconds per frame of each of an aiType's sheets (`frameDurations`); empty for an aiType that sets none. */
+export function aiFrameDurations(aiType: string): Record<string, number> {
+	return (
+		(AI_TYPES[aiType] as { frameDurations?: Record<string, number> })
+			?.frameDurations ?? {}
+	);
+}

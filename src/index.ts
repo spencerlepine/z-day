@@ -27,6 +27,7 @@ import {
 	resetPlayerBuffs,
 } from './systems/actors/PlayerBuffs';
 import { ambientEffectsAt } from './content/ambientEffects';
+import { weatherAllowedIn } from './content/biomes';
 import { resetCamouflage } from './systems/actors/PlayerCamouflage';
 import { EnemySystem } from './systems/actors/EnemySystem';
 import { playerBuffs } from './entities/traits/Buffs';
@@ -1340,19 +1341,19 @@ async function bootGame() {
 	/** Entering a map: a room is entered whole, the overworld one area at a time (`trackOverworld`). */
 	function enterMap(entered: MapChunk | null | undefined, mapId: string) {
 		overworldAreaId = null;
-		if (!entered?.streamed) enterRoom(mapId);
+		if (!entered?.streamed) {
+			weatherRuntime.setAllowed(null); // a room has no biome: the scheduled weather shows (never indoors)
+			enterRoom(mapId);
+		}
 	}
 
-	/** Each frame on the overworld: streams chunks in round the player, keeps the ambient effects of where they stand running, and enters the area they walk into. */
+	/** Each frame on the overworld: streams chunks in round the player, keeps the ambient effects and the weather of where they stand running, and enters the area they walk into. */
 	function trackOverworld(tileX: number, tileY: number) {
 		mapSystem.overworld.update(tileX, tileY);
 		const area = mapSystem.overworld.areaAt(tileX, tileY);
-		refreshPlayerAmbient(
-			ambientEffectsAt(
-				area?.id ?? null,
-				mapSystem.overworld.biomeAt(tileX, tileY),
-			),
-		);
+		const biome = mapSystem.overworld.biomeAt(tileX, tileY);
+		refreshPlayerAmbient(ambientEffectsAt(area?.id ?? null, biome));
+		weatherRuntime.setAllowed(weatherAllowedIn(biome));
 		if (area?.id === overworldAreaId) return;
 		overworldAreaId = area?.id ?? null;
 		if (area) enterRoom(area.id);

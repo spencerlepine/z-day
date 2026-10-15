@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { MapInteractable } from '../entities/world/InteractableRegistry';
 import { overworldAreas, roomMaps } from './helpers/overworldAreas';
 import { PLAYER_HUNGER_DRAIN_PER_SECOND } from '../entities/actors/PlayerConfig';
-import { DEER_TYPES } from '../entities/actors/DeerTypes';
+import { LOOT_TABLES, lootEntries } from '../content/lootTables';
 import { ENEMY_TYPES } from '../entities/actors/EnemyTypes';
 import { ITEM_REGISTRY, ItemId } from '../entities/items/ItemRegistry';
 import { BUFF_DEFS, buffsOf } from '../entities/traits/Buffs';
@@ -112,7 +112,7 @@ function stocked(
 describe('loot tables', () => {
 	it('puts every item in a container that some map places', () => {
 		const reachable = new Set<string>(
-			Object.values(DEER_TYPES).flatMap((d) => d.lootTable),
+			Object.values(LOOT_TABLES).flatMap(lootEntries),
 		);
 		for (const def of Object.values(ENEMY_TYPES))
 			for (const rare of def.rareDrops ?? []) reachable.add(rare.itemId);

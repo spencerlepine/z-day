@@ -6,3 +6,4 @@
   entries:
     - { mobId: rat, weight: 0.5 }
     - { mobId: mouse, weight: 0.5 }
+  followers: []

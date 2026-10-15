@@ -5,6 +5,7 @@
   aiType: bat
   sprite: /art/world/characters/passive/animals/bat/
   animations: [idle, fly]
+  lootTableId: null
   sounds:
     # placeholders until the bat has its own voice: the rat's squeak, the crow's wing-flap
     squeakSound: /audio/sfx/voice/rat/squeak.ogg

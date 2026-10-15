@@ -1,0 +1,17 @@
+# schema for every loot table in this folder: one file per table (doe-drops.yaml, ...), each a list of one entry
+# every entry lists every field below; the value here is the field's type ([] list, {} map, '' text, 0 number, false yes/no, null map or null when unused)
+# enforced by content/content.test.ts; loaded by src/content/lootTables.ts, rolled by resolveLootTable (entities/items/ItemRegistry.ts)
+# a kill rolls dropChance once; on a hit it makes 1..maxDrops rolls, each picking one slot (a rarity tier's weight from RARITY_WEIGHTS,
+# each listed item a fixed weight) and dropping a random droppable item of that tier, or that item; a stackable drop rolls its own quantity
+# fields:
+#   id: unique across this folder; what a mob's lootTableId names
+#   dropChance: 0-1; odds a kill drops anything at all
+#   maxDrops: rolls made on a hit are 1..maxDrops
+#   rarities: rarity tiers to roll a random item of (common | rare | epic | legendary)
+#   itemIds: specific items -> items id
+# used by: passive-mobs (deer). TODO_PENDING: hostile mobs, bosses (rareDrops) and containers (weighted entries with min/max qty) still roll their TS tables
+id: ''
+dropChance: 0
+maxDrops: 0
+rarities: []
+itemIds: []

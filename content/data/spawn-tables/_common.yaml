@@ -6,10 +6,14 @@
 #   chance: 0-1; odds a map rolls this table at all
 #   count: [min, max]; how many spawn when it does (equal = exactly that many, no dice rolled)
 #   mapPrefixes: chunk id prefixes the table is limited to; empty = every map (bats: the haunted house and the mines)
-#   entries: list of { mobId -> passive-mobs id, weight > 0 }; each spawn picks one entry by weight
-# TODO_PENDING: hostile mob entries, time-of-day phase / weather conditions, and biomes / rooms pointing here (spawnTables); the ambient systems name their table directly until then
+#   entries: list of { mobId -> passive-mobs id, weight > 0 }; each spawn picks one entry by weight (for a herd: its leader)
+#   followers: a herd's other members, picked like entries after the leader; needsMobId -> passive-mobs id = only on offer once the herd has one. Empty = no herd
+# biomes name these ids in their `spawnTables` (content/data/biomes/; checked by content/content.test.ts)
+# TODO_PENDING: hostile mob entries, time-of-day phase / weather conditions, rooms pointing here, and the game honouring a biome's list
+# (the ambient systems still roll their own table on every map, whatever the biome)
 id: ''
 chance: 0
 count: []
 mapPrefixes: []
 entries: []
+followers: []

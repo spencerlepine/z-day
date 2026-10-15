@@ -11,7 +11,9 @@
  */
 import { AiActor, CombatEntity } from '../Entity';
 import { randomInRange, rollWithPersonality } from './AiConfig';
-import { DEER_AI_CONFIG, DeerType, DeerTypeDef } from './DeerTypes';
+import { DEER_AI_CONFIG } from '../../content/aiTypes';
+import { deathAnimationsOf } from '../../content/passiveMobs';
+import type { DeerTypeDef } from './DeerTypes';
 import { simRandom } from '../../Rng';
 
 /**
@@ -25,7 +27,7 @@ export enum DeerState {
 }
 
 export class Deer extends AiActor(CombatEntity) {
-	typeName: DeerType;
+	typeName: string;
 	typeDef: DeerTypeDef;
 	state: DeerState = DeerState.WANDER;
 
@@ -43,7 +45,7 @@ export class Deer extends AiActor(CombatEntity) {
 
 	constructor(
 		id: string,
-		typeName: DeerType,
+		typeName: string,
 		typeDef: DeerTypeDef,
 		x: number,
 		y: number,
@@ -51,7 +53,7 @@ export class Deer extends AiActor(CombatEntity) {
 		super(id, x, y, typeDef.stats, typeDef.stats.maxHealth);
 		this.typeName = typeName;
 		this.typeDef = typeDef;
-		this.deathAnimations = typeDef.deathAnimations;
+		this.deathAnimations = deathAnimationsOf(typeDef);
 		this.bleatTimer = randomInRange(typeDef.sounds.bleatIntervalRange);
 		const { wander } = DEER_AI_CONFIG;
 		this.wanderPauseTimer = rollWithPersonality(

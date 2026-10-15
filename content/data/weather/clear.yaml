@@ -1,0 +1,5 @@
+# no weather: what the world falls back to whenever nothing is scheduled
+- id: clear
+  nameKey: weather.clear.name
+  schedule: null
+  fx: null

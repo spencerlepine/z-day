@@ -13,7 +13,10 @@ import type { AABB } from '../components/Physics';
 import { TILE_SIZE } from '../constants';
 import { Direction } from '../entities/Direction';
 import { Deer, DeerState } from '../entities/actors/Deer';
-import { DEER_TYPES, DeerType } from '../entities/actors/DeerTypes';
+import { passiveMobsById } from '../content/passiveMobs';
+import type { DeerTypeDef } from '../entities/actors/DeerTypes';
+
+const DEER_TYPES = passiveMobsById<DeerTypeDef>('deer');
 import { PLAYER_STATS } from '../entities/actors/PlayerConfig';
 import { player } from '../entities/actors/Player';
 import type { LootDrop } from '../entities/items/ItemRegistry';
@@ -223,8 +226,8 @@ describe('DeerSystem', () => {
 				const { col, row } = tileOf(deer);
 				expect(charAt(col, row)).toBe('F');
 			}
-			if (herd.some((d) => d.typeName === DeerType.FAWN)) {
-				expect(herd.some((d) => d.typeName === DeerType.DOE)).toBe(true);
+			if (herd.some((d) => d.typeName === 'fawn')) {
+				expect(herd.some((d) => d.typeName === 'doe')).toBe(true);
 			}
 		}
 	});

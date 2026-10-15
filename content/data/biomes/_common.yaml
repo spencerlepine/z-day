@@ -1,6 +1,8 @@
 # schema for every biome in this folder: one file per biome family (wetlands, mountain, dry, forest, urban), each a list of biomes
 # every biome lists every field below; the value here is the field's type ([] list, {} map, '' text, 0 number, false yes/no, null map or null when unused)
-# enforced by content/assetValidation.test.ts
+# enforced by content/content.test.ts, which also lists the art a biome names but is not drawn yet (a missing sheet file, a ground material
+# not yet in tilesets.json): name the real art, drawn or not, with a TODO(art) note; the generator paints a missing ground material as dirt
+# and a missing object as placeholder-tree until the art lands
 # a biome is the overworld's natural terrain: the map generator (.claude/tools/data/maps) paints it from the world seed, areas are cut into it afterwards
 # fields:
 #   id, nameKey -> locales (biome.<id>.name)
@@ -22,9 +24,10 @@
 #     on: ground materials it may stand on (default any land); water: stands on water instead (lily pads); shore: only within that many tiles of water
 #     canCross: false keeps it out of the neighbouring biome's blend band
 #     objects with a collider block and go on the `objects` layer, the rest are walk-through decor on `ground-decor` (decided by the sheet, not here)
-#   spawnTables -> spawn-tables ids
+#   spawnTables -> spawn-tables ids allowed in the biome; enforced so far for deer-herds only (DeerSystem), the other ambient mobs spawn anywhere
 #   ambient: looping ambient bed, path under src/assets
-#   weather -> weather id + weight
+#   weather -> weather ids that can show here; the world's one schedule (WeatherSystem) decides when, and a scheduled weather the biome
+#     doesn't list shows as clear while the player stands in it (a shower over the forest stays dry in the desert)
 #   effects -> status-effects ids, ambient (re-applied while inside the biome)
 id: ''
 nameKey: ''
@@ -38,5 +41,5 @@ forest: null
 props: []
 spawnTables: []
 ambient: ''
-weather: {}
+weather: []
 effects: []

@@ -8,3 +8,4 @@
   mapPrefixes: ['012-001', '004-004', '013-']
   entries:
     - { mobId: brown-bat, weight: 1 }
+  followers: []

@@ -1,6 +1,6 @@
 # schema for every area in this folder: one file per area group (wilderness, rural, spooky, industrial, dry, military, town, water), each a list of areas
 # every area lists every field below; the value here is the field's type ([] list, {} map, '' text, 0 number, false yes/no, null map or null when unused)
-# enforced by content/assetValidation.test.ts
+# enforced by content/content.test.ts
 # an area is a hand-themed place the map generator cuts into the biome terrain; each overworld map (data/maps/overworld.yaml) is one area
 # fields:
 #   id, nameKey -> locales (area.<id>.name)

@@ -1,2 +1,2 @@
-# id, aiType, sprite, animations, sounds, stats (see _common.yaml); later hp, xp, drops -> loot-tables id
-# done: rat, mouse (rodent), carrion-crow (crow), brown-bat (bat), stray-dog (dog). TODO_PENDING: doe, buck, fawn (deer); see ai-types/TODO.txt
+# id, aiType, sprite, animations, lootTableId, sounds, stats (see _common.yaml); later nameKey, xp
+# done: rat, mouse (rodent), carrion-crow (crow), brown-bat (bat), stray-dog (dog), doe, buck, fawn (deer)

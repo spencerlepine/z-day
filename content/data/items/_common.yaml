@@ -1,9 +1,40 @@
-# shared fields every item inherits: id, nameKey, descKey, icon -> art/items, stackSize, value, rarity -> rarities id, tags -> tags ids, flags, sounds
-# appearsInGame (required, every item incl. armor): true = drawn on the player while held/worn, from art/items/<category>/<id>-holding-spritesheet (armor: <id>-wearing-spritesheet)
-#   sheet paths are derived from the id by convention, never listed in data; no placeholder or fallback for these sheets, flip to true only when the art is ready
-#   false = not drawn (door key, potato, night-vision goggles); held items fall back to the player-arms sheet
-#   tests: appearsInGame true -> sheet exists and has every frame key of its list (holding: holdingAnimations + attack-<attackStyle>; wearing: wearingAnimations); false never fails, a sheet may exist while WIP
-# attackStyle (default punch): shoot | throw | swipe | punch; picks the arms layer's attack animation (see config/layers.yaml player layers)
-# twoHanded (default false): drawn into the holding sheet by the artist (two-hand vs one-hand grip), no render logic
-#   TODO_PENDING: gameplay use, e.g. blocking the off-hand item while held
-# placeable (optional, any category: walls, propane tanks, sleeping bags): placed sprite, solid, hitbox, contactDamage, triggerRadius; placing removes it from inventory, picking it up in build mode returns it
+# schema for every item in this folder: one file per art/items category (ammo, armor, consumables, keys, materials,
+# quest-items, tools, weapons; currency has no items yet), each a list of entries
+# every entry lists every field below; the value here is the field's type ([] list, {} map, '' text, 0 number, false yes/no, null map or null when unused)
+# enforced by content/content.test.ts; loaded by src/content/items.ts into ITEM_REGISTRY (entities/items/ItemRegistry.ts keeps the types and the loot roll)
+# fields:
+#   id: unique across this folder; the ItemId enum (entities/items/ItemId.ts) lists the same ids, so code never spells one as a bare string;
+#     also the id saved in an inventory (renaming one drops it from old saves), and what loot tables, enemy inventories, shops and recipes refer to
+#   category: guns | handheldWeapons | throwable | placeable | consumable | armor | tool | material | misc; the inventory sort bucket, exactly one
+#     per item even when several fit (a bone is consumable despite its attackStat; a round is guns, the category of the weapon it feeds)
+#   nameKey / descKey -> locales (item.<id>.name, item.<id>.description); shown in the inventory and pickup log
+#   sprite: frame name in the item icon atlas, normally the file name under art/items/<category>/<sprite>.json (SpriteAtlas globs every sheet there,
+#     and art/world/shared/projectiles for the rounds that are only ever in flight); several items may share a frame
+#   droppable: false keeps the item out of every rarity roll and means it survives player death (story keys, the Sand Golem's tube)
+#   consumable: eaten, drunk or applied from the hotbar (the consume path applies every effect in metadata)
+#   stackable + maxStack: the slot cost, and so the main inventory-balance lever. With 10 base slots every slot is a decision, so a stack holds
+#     roughly one slot's worth of value: survival stacks small, ammo stacks by fights, materials stack low. Every container roll must fit in
+#     one stack (lootTables.test.ts)
+#   metadata: everything else the item declares, keyed exactly as ItemMetadata in entities/items/ItemRegistry.ts documents each key.
+#     Keys prefixed with `_` are engine-internal and hidden from the inventory stat panel; unprefixed keys (attackStat, healAmount, hungerRestore,
+#     attackCooldown, speedMultiplier, ...) are shown to the player. Enum-valued keys hold the enum's string: _rarity -> rarities id
+#     (common | rare | epic | legendary; absent keeps the item out of random rarity rolls), _weaponType, _throwType, _equipType, _damageType ->
+#     damage-types id, _buff / _debuff / _consumeDebuff / _cures -> status-effects ids, _cutscene -> StoryScenes id, _camouflageFrom -> enemy
+#     type ids, _ammoType -> an item id, particles -> VfxEffect ids, sounds -> served audio paths. Each category file's header lists the keys
+#     its items use. {} when the item declares nothing
+# TODO_PENDING (planned, not read by the game yet): value + shops, tags -> tags ids (ammo compatibility, off-hand), icon derived from the id,
+#   stackSize naming, appearsInGame (true = drawn on the player while held/worn, from art/items/<category>/<id>-holding-spritesheet, armor:
+#   <id>-wearing-spritesheet; sheet paths derived from the id by convention, no placeholder, flip to true only when the art is ready; false =
+#   not drawn, held items fall back to the player-arms sheet), attackStyle (shoot | throw | swipe | punch; picks the arms layer's attack
+#   animation, see config/layers.yaml), twoHanded (drawn into the holding sheet by the artist; later blocks the off-hand item while held),
+#   durability, and the per-category fields in each file's TODO notes (ammo damage modifier, tool gatherPower, key unlocks, currency auto-pickup)
+id: ''
+category: ''
+nameKey: ''
+descKey: ''
+sprite: ''
+droppable: false
+consumable: false
+stackable: false
+maxStack: 0
+metadata: null

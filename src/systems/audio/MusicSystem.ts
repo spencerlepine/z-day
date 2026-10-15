@@ -147,7 +147,7 @@ export class MusicSystem {
 
 	/** Picks the bed and one-shot pool for the current weather; unchanged layers keep playing. */
 	private applyAmbience() {
-		const raining = weatherRuntime.weather === Weather.RAIN;
+		const raining = weatherRuntime.here === Weather.RAIN;
 		const { bed, sounds } = pickAmbience(this.ambience, raining);
 		this.playMusic(this.ambience.ambientMusic ?? null);
 		this.playBed(bed);

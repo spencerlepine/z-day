@@ -1,4 +1,3 @@
 # one <aiType>.yaml per behaviour, loaded by src/content/aiTypes.ts; rodent.yaml is the pattern
-# done: rodent, crow, bat, dog. TODO_PENDING: deer (DeerTypes.ts: DEER_AI_CONFIG, DEER_HERD, DEER_TYPES doe/buck/fawn, DEER_SPAWN_CHANCE); it
-#   needs the items and loot-tables registries first (a killed deer drops loot) and the death animation set
-# per migration: add passive-mobs/<id>.yaml per mob, ai-types/<aiType>.yaml, a spawn-tables/ entry, then point the system at the registry
+# done: rodent, crow, bat, dog, deer
+# per migration: add passive-mobs/<id>.yaml per mob, ai-types/<aiType>.yaml, a spawn-tables/ entry (and a loot-tables/ entry if it can be killed), then point the system at the registry

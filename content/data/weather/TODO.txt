@@ -1,1 +1,2 @@
 # id, fx -> art/world/environment-fx, ambient audio -> audio id, visibility/movement modifiers, wet surfaces, duration range
+# done: clear, rain (WeatherSystem + LightingSystem read rain.yaml). TODO_PENDING: snow, fog, storm, sandstorm, ashfall (biomes note them as TODO(weather))

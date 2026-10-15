@@ -24,7 +24,7 @@
   props:
     - { block: 4, chance: 0.08, objects: { bush-dead-*: 2, bramble-*: 1, rock-medium-*: 1 } }
     - { block: 3, chance: 0.15, objects: { tall-grass-dry: 2, tall-grass-variation-*: 1 } }
-  spawnTables: [urban]
+  spawnTables: [ambient-rodents, ambient-crows, wild-dogs]
   ambient: /audio/ambient/loops/city-ruins.ogg
-  weather: { clear: 6, rain: 3, fog: 1 }
+  weather: [clear, rain]  # TODO(weather): fog
   effects: []

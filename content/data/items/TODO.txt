@@ -1,1 +1,5 @@
-# one file per category; every entry inherits _common
+# one file per art/items category; every entry inherits _common. Loaded by src/content/items.ts; names and descriptions in locales/en.yaml (item.<id>.*)
+# done: every item of the old ItemRegistry.ts table (124): ammo (9), armor (17), consumables (21), keys (11), materials (11), quest-items (3), tools (15), weapons (37). currency.yaml has no items yet
+# TODO_PENDING: the planned fields in _common.yaml (value, tags, appearsInGame, attackStyle, twoHanded, durability) and the per-category ones (ammo damage modifier + compatible weapon tags, armor defense/resistances, tool toolType/gatherPower, key unlocks, currency auto-pickup, quest-item questId); add each to _common when the game reads it
+# TODO_PENDING: _rarity -> rarities/, _damageType -> damage-types/, _equipType -> equip-slots/, tags -> tags/ once those folders are migrated
+# rules kept in code (entities/items/ItemRegistry.ts): the ItemMetadata key docs, the rarity drop weights and the loot roll; ItemId.ts still lists every id as an enum (items.test.ts holds the two in sync)

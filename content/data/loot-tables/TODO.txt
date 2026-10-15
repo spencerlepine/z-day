@@ -1,1 +1,2 @@
-# id, weighted entries of itemId + min/max qty, roll count, guaranteed drops; used by mobs, bosses, containers
+# id, dropChance, maxDrops, rarities, itemIds (see _common.yaml); used by mobs, bosses, containers
+# done: doe-drops, buck-drops, fawn-drops (deer). TODO_PENDING: hostile mobs and bosses (EnemyTypes.ts lootTable/rareDrops), containers (InteractableRegistry.ts lootTable: weighted entries with min/max qty)

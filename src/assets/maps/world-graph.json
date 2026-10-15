@@ -303,6 +303,10 @@
       "to": "013_overworld"
     },
     {
+      "from": "034_overworld",
+      "to": "033_overworld"
+    },
+    {
       "from": "044_overworld",
       "to": "022_overworld"
     },
@@ -364,10 +368,6 @@
     },
     {
       "from": "007_overworld",
-      "to": "033_overworld"
-    },
-    {
-      "from": "033_overworld",
       "to": "025_overworld"
     },
     {

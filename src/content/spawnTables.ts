@@ -1,6 +1,13 @@
 import { randomInRange, type Range } from '../entities/actors/AiConfig';
 import { loadEntries } from './yamlRegistry';
 
+/** One weighted pick of a spawn table. `needsMobId`: only on offer once the group already has that mob. */
+export interface SpawnEntry {
+	mobId: string;
+	weight: number;
+	needsMobId?: string;
+}
+
 /** One entry of `content/data/spawn-tables/*.yaml`. */
 export interface SpawnTable {
 	id: string;
@@ -10,7 +17,9 @@ export interface SpawnTable {
 	count: Range;
 	/** Chunk id prefixes the table is limited to; empty = every map. */
 	mapPrefixes: string[];
-	entries: { mobId: string; weight: number }[];
+	entries: SpawnEntry[];
+	/** A herd's other members, picked after the leader (`entries`); empty = no herd. */
+	followers: SpawnEntry[];
 }
 
 const MODULES = import.meta.glob<string>('/content/data/spawn-tables/*.yaml', {

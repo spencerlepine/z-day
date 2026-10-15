@@ -1,1 +1,152 @@
-# unlocks -> transitions/containers id, consumedOnUse
+# Keys and access badges. A key is an ordinary item rather than a key system: a door names the id it wants through
+# `requiresKey`, so a fourth lock is a key id, an entry here and a door def, never a new mechanism. `_isKey` says an
+# item is a key before its lock is placed (the AI contract already treats anything a `requiresKey` names as one).
+# The story keys are not droppable: they survive player death and never turn up as random loot.
+- id: doorKey
+  category: misc
+  nameKey: item.doorKey.name
+  descKey: item.doorKey.description
+  sprite: door-key
+  droppable: false
+  consumable: false
+  stackable: false
+  maxStack: 1
+  metadata:
+    _rarity: rare
+    _cutscene: foundDoorKey
+
+# The themed keys. Each is the door key with a different name, art and scene, because what distinguishes them is only
+# which `requiresKey` names them.
+- id: vaultKeyCard
+  category: misc
+  nameKey: item.vaultKeyCard.name
+  descKey: item.vaultKeyCard.description
+  sprite: vault-key-card
+  droppable: false
+  consumable: false
+  stackable: false
+  maxStack: 1
+  metadata:
+    _rarity: epic
+    _cutscene: foundVaultKeyCard
+
+- id: warehouseKeyCard
+  category: misc
+  nameKey: item.warehouseKeyCard.name
+  descKey: item.warehouseKeyCard.description
+  sprite: warehouse-key-card
+  droppable: false
+  consumable: false
+  stackable: false
+  maxStack: 1
+  metadata:
+    _rarity: rare
+    _cutscene: foundWarehouseKeyCard
+
+- id: labKeyCard
+  category: misc
+  nameKey: item.labKeyCard.name
+  descKey: item.labKeyCard.description
+  sprite: lab-key-card
+  droppable: false
+  consumable: false
+  stackable: false
+  maxStack: 1
+  metadata:
+    _rarity: legendary
+    _cutscene: foundLabKeyCard
+
+- id: hospitalKeyCard
+  category: misc
+  nameKey: item.hospitalKeyCard.name
+  descKey: item.hospitalKeyCard.description
+  sprite: hospital-key-card
+  droppable: false
+  consumable: false
+  stackable: false
+  maxStack: 1
+  metadata:
+    _rarity: rare
+    _cutscene: foundHospitalKeyCard
+    _isKey: true
+
+- id: powerPlantKeyCard
+  category: misc
+  nameKey: item.powerPlantKeyCard.name
+  descKey: item.powerPlantKeyCard.description
+  sprite: power-plant-key-card
+  droppable: false
+  consumable: false
+  stackable: false
+  maxStack: 1
+  metadata:
+    _rarity: rare
+    _cutscene: foundPowerPlantKeyCard
+    _isKey: true
+
+- id: biolabKeyCard
+  category: misc
+  nameKey: item.biolabKeyCard.name
+  descKey: item.biolabKeyCard.description
+  sprite: biolab-key-card
+  droppable: false
+  consumable: false
+  stackable: false
+  maxStack: 1
+  metadata:
+    _rarity: legendary
+    _cutscene: foundBiolabKeyCard
+    _isKey: true
+
+# Access badges: keys with different art. TODO-HUMAN: implement them; no badge-locked doors exist yet.
+- id: hospitalBadge
+  category: misc
+  nameKey: item.hospitalBadge.name
+  descKey: item.hospitalBadge.description
+  sprite: hospital-badge
+  droppable: true
+  consumable: false
+  stackable: false
+  maxStack: 1
+  metadata:
+    _rarity: rare
+    _isKey: true
+
+- id: labBadge
+  category: misc
+  nameKey: item.labBadge.name
+  descKey: item.labBadge.description
+  sprite: lab-badge
+  droppable: true
+  consumable: false
+  stackable: false
+  maxStack: 1
+  metadata:
+    _rarity: rare
+    _isKey: true
+
+- id: powerPlantBadge
+  category: misc
+  nameKey: item.powerPlantBadge.name
+  descKey: item.powerPlantBadge.description
+  sprite: power-plant-badge
+  droppable: true
+  consumable: false
+  stackable: false
+  maxStack: 1
+  metadata:
+    _rarity: rare
+    _isKey: true
+
+- id: warehouseBadge
+  category: misc
+  nameKey: item.warehouseBadge.name
+  descKey: item.warehouseBadge.description
+  sprite: warehouse-badge
+  droppable: true
+  consumable: false
+  stackable: false
+  maxStack: 1
+  metadata:
+    _rarity: rare
+    _isKey: true

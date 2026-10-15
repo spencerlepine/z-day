@@ -29,7 +29,7 @@ interface TransitionInfo {
 const FADE_MS = 400;
 
 /** Milliseconds the location card lingers over gameplay after the fade-in completes. */
-const LABEL_LINGER_MS = 500;
+const LABEL_LINGER_MS = 1500;
 
 /** Milliseconds the location card takes to fade in/out. */
 const LABEL_FADE_MS = 300;
@@ -131,12 +131,19 @@ export class TransitionSystem {
 
 		// Rooms entered through a door carry no card — only overworld maps announce themselves.
 		if (!info?.indoor)
-			this.locationCard.show(info?.name ?? destination, info?.difficulty);
+			this.announce(info?.name ?? destination, info?.difficulty);
 
 		await (beforeLabel ? this.fadeTo(0) : fadeIn);
+	}
 
-		// The card lingers over live gameplay, then fades out. Deliberately un-awaited so
-		// it does not hold up player control.
+	/**
+	 * Shows the location card over live gameplay, then fades it out after `LABEL_LINGER_MS`.
+	 * Called by `transition` for a map's arrival and by the game loop when the player walks
+	 * into an overworld area. Never awaited, so it never holds up player control; a second call
+	 * while the card is up just restarts it with the new name.
+	 */
+	announce(name: string, difficulty?: Difficulty): void {
+		this.locationCard.show(name, difficulty);
 		void this.wait(ticksFor(LABEL_LINGER_MS)).then(() => {
 			this.locationCard.hide();
 		});

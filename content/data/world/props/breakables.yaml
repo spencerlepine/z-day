@@ -2,6 +2,8 @@
 # Not chests: they hold nothing once broken (chests are containers/). A hit takes them intact -> damaged, never further (minState),
 # and the damaged frame stays as wreckage (persist).
 - id: wooden_barrel
+  sheet: ''
+  object: ''
   sprites: { intact: wooden-barrel-closed-south, damaged: wooden-barrel-open-south }
   fallbackColor: { intact: 0x8b6914, damaged: 0x5c4a0e }
   tileWidth: 1
@@ -28,6 +30,8 @@
     invisible: false
     triggerInset: 0
 - id: metal_barrel
+  sheet: ''
+  object: ''
   sprites: { intact: metal-barrel-closed-south, damaged: metal-barrel-open-south }
   fallbackColor: { intact: 0x5a5a5a, damaged: 0x3d3d3d }
   tileWidth: 1
@@ -54,6 +58,8 @@
     invisible: false
     triggerInset: 0
 - id: wooden_crate
+  sheet: ''
+  object: ''
   sprites: { intact: wooden-crate-closed-south, damaged: wooden-crate-open-south }
   fallbackColor: { intact: 0x9b7b3a, damaged: 0x6b5528 }
   tileWidth: 1
@@ -80,6 +86,8 @@
     invisible: false
     triggerInset: 0
 - id: metal_crate
+  sheet: ''
+  object: ''
   sprites: { intact: metal-crate-closed-south, damaged: metal-crate-open-south }
   fallbackColor: { intact: 0x4a5a4a, damaged: 0x333d33 }
   tileWidth: 1
@@ -106,6 +114,8 @@
     invisible: false
     triggerInset: 0
 - id: supply_crate_stack
+  sheet: ''
+  object: ''
   sprites: { intact: supply-crate-stack-variation-1-closed-south, damaged: supply-crate-stack-variation-1-open-south }
   fallbackColor: { intact: 0x7a6a3a, damaged: 0x54492a }
   tileWidth: 1
@@ -132,6 +142,8 @@
     invisible: false
     triggerInset: 0
 - id: cardboard_box_pile
+  sheet: ''
+  object: ''
   sprites: { intact: cardboard-box-pile-closed-south, damaged: cardboard-box-pile-open-south }
   fallbackColor: { intact: 0x8a7350, damaged: 0x5e4e37 }
   tileWidth: 1
@@ -160,6 +172,8 @@
 
 # A chest by name only: no chest grid (no slots), so it is smashed open like a crate and scatters its loot.
 - id: wooden_chest
+  sheet: ''
+  object: ''
   sprites: { intact: wooden-chest-closed-south, damaged: wooden-chest-open-south }
   fallbackColor: { intact: 0x46342a, damaged: 0x30241d }
   tileWidth: 1

@@ -14,10 +14,29 @@
 #   buildings: the area's buildings, one slot per building: { pick: [items] }; the slot's candidates are every variant any item matches, one is rolled per area
 #     item: { building, facing, height, condition }, each a value or a list; building -> world/buildings ids, the rest pick the building's variants (see world/buildings/_common.yaml)
 #     TODO_PENDING: not placed on the map yet (the building placement / clustering algorithm reads these); validated by content/content.test.ts
-#   sheets: every object tilesheet the area's props and decals draw, as served paths (/art/world/<kind folder>/<id>.json, e.g. /art/world/outdoor/biome/props/oak-trees.json)
+#   sheets: every object tilesheet the area's props and decals draw, as served paths (/art/world/<kind folder>/<id>.json, e.g. /art/world/outdoor/biome/props/oak-trees.json);
+#     a sprite-placeholder.json path stands in for a sheet not drawn yet (its objects are named by their TODO(art) lines, see below)
 #   props: scatter rules over the area's open ground, same shape as a biome's props (block, chance, objects, on, shore, canCross);
-#     objects with a collider block and go on the `objects` layer, the rest are walk-through decor on `ground-decor` (decided by the sheet, not here)
+#     objects with a collider block and go on the `objects` layer, the rest are walk-through decor on `ground-decor` (decided by the sheet, not here);
+#     every object (or `*` pattern) must be in exactly one listed sheet, except one that is not drawn yet: that line carries a
+#     `# TODO(art): <what>` note and the area lists the placeholder sheet of the folder the art will live in; the catalogue of what each
+#     object is lives in world/props (decor entries, by sheet + object)
 #   decals: flat paint stamped on the ground (stains, cracks, road markings, scorch marks), same shape as props; never collide
+#   roads: the kinds of road or path the area may have, ground path sheet id -> weight (dirt-path, gravel-path, dirt-road, paved-road, sidewalk,
+#     rail-road; content/art/world/tilesets.json); {} = none. Which kind runs where and how they join is the generator's; `paths` above stays
+#     the one door-to-edge walkway the generator reads today
+#   walls: null = no walls; else the area's compound and yard walls: materials -> weight per outdoor-walls-<material> sheet
+#     (/art/world/outdoor/structures/walls-fence/: brick, concrete, hedge, sandstone, stone; they autotile, so no pieces are named here),
+#     damage: partial | heavy (how much of the sheet's walls_damaged_N pieces the runs show), overgrown: chance per cell of a walls_overgrown_N piece
+#   fences: fence styles -> weight, each a world/props id: a decor fence family (picket-fence, iron-fence, farm-fence, stone-wall-tight, ...; its
+#     `object` pattern covers the run's straights, corners, ends and gaps) or metal_fence_c, the chain-link run (the interactable, cuttable
+#     segments in world/props/fences.yaml; the generator autotiles the other metal_fence_* segments round the centre one). {} = no fences
+#   interactables: which props and containers stand in the open here, as rules: types -> weight per world/props or containers id, count: [min, max]
+#     groups per area, at: where V1 sited them (building_side, building_south, compound, pen, trail, open; [] = anywhere). Doors on building
+#     fronts and the per-instance link of a hatch (destination, arrival) are never here: the building sheet and the transition task own those
+#   mountedWeapons: mounted-weapons ids -> weight, the guns, sentries and dead vehicles an area may hold on its compounds; {} = none
+#   worldEffects: ambient visual effects (world/effects ids, not status effects) as rules: types -> weight, chance per open cell that
+#     qualifies, on: ground sheet ids it may stand on (content/art/world/tilesets.json; [] = any land); the generator keeps its own spacing
 #   effects -> status-effects ids, ambient (re-applied while inside the area, overrides the biome's)
 id: ''
 nameKey: ''
@@ -29,4 +48,19 @@ buildings: []
 sheets: []
 props: []
 decals: []
+roads: {}
+walls:
+  materials: {}
+  damage: ''
+  overgrown: 0
+fences: {}
+interactables:
+  - types: {}
+    count: []
+    at: []
+mountedWeapons: {}
+worldEffects:
+  - types: {}
+    chance: 0
+    on: []
 effects: []

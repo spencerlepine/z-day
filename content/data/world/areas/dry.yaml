@@ -15,9 +15,38 @@
     - pick: [{ building: mines-assay-shed, facing: s, height: 1, condition: intact }]
     - pick: [{ building: mines-powder-magazine, facing: s, height: 1, condition: intact }]
     - pick: [{ building: mines-change-house, facing: s, height: 1, condition: intact }]
-  sheets: []
-  props: []
-  decals: []
+  # V1 Vesper Mine: the headframes, ore bin, offices and magazine on worked ground, a railway, cliffed tailings, carts and trestles, the boiler, blasting stores, six ways down (portals, the shaft collar, a ground hatch).
+  sheets:
+    - /art/world/outdoor/structures/props/mine-yard-props.json
+    - /art/world/outdoor/biome/props/boulders.json
+    - /art/world/outdoor/biome/props/trees.json
+    - /art/world/outdoor/biome/decor/botanical-decals.json
+    - /art/world/outdoor/biome/decor/decals.json
+    - /art/world/indoor/props/mine-blasting-props.json
+    - /art/world/outdoor/structures/props/sprite-placeholder.json
+  props:
+    - { block: 6, chance: 0.4, objects: { mine-tailings-*: 3, mine-slag-heap: 1, mine-waste-rock-dump: 1, mine-cart-*: 3, mine-rail-pile-*: 1, mine-wheel-sets: 1, mine-timber-stack-*: 2 } }
+    - { block: 8, chance: 0.35, objects: { mine-trestle-*: 2, mine-steam-boiler-*: 1, mine-cable-reel: 1, mine-wire-rope-coil: 1, mine-ore-chute: 1, mine-sheave-wheel-fallen: 1, mine-ore-wagon-wreck: 1 } }
+    - { block: 10, chance: 0.3, objects: { mine-claim-sign: 1, mine-signal-bell-post: 1, mine-mule-trough-pump-*: 1, mine-mule-skeleton-*: 1, mine-danger-sign-*: 2, mine-powder-keg*: 1, mine-dynamite-crate-*: 1 } }
+    - { block: 12, chance: 0.4, objects: { rock-crusher-*: 1, stone-block-stack-*: 2, ore-haul-truck-*: 1 } }  # TODO(art): rock-crusher-*, stone-block-stack-*, ore-haul-truck-*
+    - { block: 4, chance: 0.25, objects: { rock-large-*: 3, rock-cluster-*: 2, rock-medium-*: 2, dead_trunk: 1 } }
+  decals:
+    - { block: 4, chance: 0.25, objects: { gravel-spill-*: 2, oil-stain-*: 1, scorch-mark-*: 1 } }
+  roads: { dirt-road: 3, gravel-path: 2, rail-road: 2 }
+  walls: { materials: { stone: 1 }, damage: heavy, overgrown: 0.2 }
+  fences: { metal_fence_c: 1, farm-fence: 1 }
+  interactables:
+    - { types: { wooden_barrel: 0.4, metal_barrel: 0.25, wooden_crate: 0.35, toolbox: 0.08, cardboard_box_pile: 0.1 }, count: [1, 3], at: [building_side] }
+    - { types: { toolbox: 0.6, metal_box: 0.4 }, count: [1, 2], at: [building_side, compound] }
+    - { types: { metal_crate: 0.4, wooden_crate: 0.4, toolbox: 0.2 }, count: [1, 3], at: [building_side, compound] }
+    - { types: { mine_portal_timber: 1, mine_portal_concrete: 1, mine_portal_caved: 1 }, count: [2, 3], at: [open] }
+    - { types: { cave_mouth_rock: 1 }, count: [1, 1], at: [open] }
+    - { types: { mine_shaft_collar: 1 }, count: [1, 1], at: [building_side] }
+    - { types: { mine_ground_hatch: 1 }, count: [1, 1], at: [open] }
+    - { types: { wooden_sign: 1 }, count: [1, 2], at: [trail] }
+  mountedWeapons: { mounted_scrap_ballista: 2, mounted_potato_cannon: 1 }
+  worldEffects:
+    - { types: { smolder_small: 0.7, smolder_tall: 0.3 }, chance: 0.01, on: [dirt, gravel] }
   effects: []
 
 - id: western-town
@@ -34,9 +63,35 @@
     - pick: [{ building: mines-office, facing: s, height: 1, condition: [abandoned-1, abandoned-2, damaged] }]
     - pick: [{ building: [outhouses-outhouse-rust, outhouses-outhouse-tar, outhouses-outhouse-tin], facing: s, height: 1, condition: [abandoned-1, abandoned-2] }]
     - pick: [{ building: [outhouses-outhouse-rust, outhouses-outhouse-tar, outhouses-outhouse-tin], facing: s, height: 1, condition: damaged }]
-  sheets: []
-  props: []
-  decals: []
+  # A ghost town on the badlands: false-front saloon, sheriff's jail, general store, bank, hotel, livery, under sandstone walls; hitching posts, wagons, the gallows, a boardwalk, tumbleweed and bones.
+  sheets:
+    - /art/world/outdoor/structures/props/yard-props.json
+    - /art/world/outdoor/biome/props/boulders.json
+    - /art/world/outdoor/biome/props/desert-flora.json
+    - /art/world/outdoor/biome/props/shrubs.json
+    - /art/world/outdoor/biome/props/trees.json
+    - /art/world/outdoor/biome/decor/decals.json
+    - /art/world/outdoor/structures/props/sprite-placeholder.json
+    - /art/world/outdoor/biome/decor/sprite-placeholder.json
+  props:
+    - { block: 6, chance: 0.4, objects: { hitching-post-*: 3, porch-goods-*: 3, water-well-*: 1, wanted-board-*: 1, blacksmith-*: 1 } }  # TODO(art): hitching-post-*, porch-goods-*, water-well-*, wanted-board-*, blacksmith-*
+    - { block: 10, chance: 0.4, objects: { covered-wagon-*: 2, gallows-*: 1, field-water-trough-*: 1, field-hay-bale*: 1 } }  # TODO(art): covered-wagon-*, gallows-*
+    - { block: 4, chance: 0.3, objects: { tumbleweed: 3, cactus-*: 1, yucca-variation-*: 1, bush-dead-*: 1, rock-medium-*: 1, dead_trunk: 1 } }
+  decals:
+    - { block: 4, chance: 0.25, objects: { cattle-skull-*: 2, blood-*: 1, scorch-mark-*: 1 } }  # TODO(art): cattle-skull-*
+  roads: { dirt-road: 4, dirt-path: 1 }
+  walls: { materials: { sandstone: 3, concrete: 1 }, damage: heavy, overgrown: 0.1 }
+  fences: { boardwalk: 2, farm-fence: 1 }
+  interactables:
+    - { types: { wooden_barrel: 0.4, metal_barrel: 0.25, wooden_crate: 0.35, toolbox: 0.08, cardboard_box_pile: 0.1 }, count: [1, 3], at: [building_side] }
+    - { types: { wooden_crate: 0.4, wooden_barrel: 0.35, metal_box: 0.25, cardboard_box_pile: 0.15 }, count: [0, 2], at: [building_south] }
+    - { types: { metal_crate: 0.25, wooden_crate: 0.25, metal_barrel: 0.2, wooden_barrel: 0.15, metal_box: 0.15, toolbox: 0.1 }, count: [2, 4], at: [compound] }
+    - { types: { wooden_chest: 1, metal_box: 1 }, count: [0, 1], at: [building_side] }
+    - { types: { wooden_sign: 1 }, count: [1, 2], at: [trail] }
+    - { types: { cave_mouth_sand: 1 }, count: [0, 1], at: [open] }
+  mountedWeapons: { mounted_scrap_ballista: 3, mounted_potato_cannon: 2, sentry_m1919: 1, mounted_50cal: 1 }
+  worldEffects:
+    - { types: { smolder_small: 0.7, smolder_tall: 0.3 }, chance: 0.02, on: [dirt, sand] }
   effects: []
 
 - id: glacier-caves
@@ -45,10 +100,27 @@
   nearWater: false
   zones: []
   paths: null
-  buildings: []
-  sheets: []
-  props: []
+  buildings:
+    - pick: [{ building: [radio-radio-block, radio-radio-grey, radio-radio-steel], facing: s, height: 1, condition: intact }]  # TODO(art): a weather / research station hut (3x3); the comms hut stands in
+  # Ice caves in the snowfields: a research hut, a frozen explorer camp, ice formations at the cave mouths, snow-buried boulders and trees.
+  sheets:
+    - /art/world/outdoor/biome/props/boulders.json
+    - /art/world/outdoor/biome/props/trees.json
+    - /art/world/outdoor/biome/props/sprite-placeholder.json
+  props:
+    - { block: 5, chance: 0.4, objects: { ice-formation-*: 4, snow-boulder-*: 3 } }  # TODO(art): ice-formation-*, snow-boulder-*
+    - { block: 12, chance: 0.4, objects: { frozen-camp-*: 2 } }  # TODO(art): frozen-camp-*
+    - { block: 4, chance: 0.2, objects: { rock-large-*: 2, rock-cluster-*: 1, dead_trunk: 1 } }
   decals: []
+  roads: {  }
+  walls: null
+  fences: {  }
+  interactables:
+    - { types: { cave_mouth_rock: 1 }, count: [1, 2], at: [open] }
+    - { types: { wooden_crate: 0.5, metal_box: 0.5 }, count: [1, 2], at: [building_side, open] }
+    - { types: { first_aid_kit: 1 }, count: [0, 1], at: [building_side] }
+  mountedWeapons: {  }
+  worldEffects: []
   effects: [cold]
 
 - id: rock-caves
@@ -58,7 +130,28 @@
   zones: []
   paths: null
   buildings: []
-  sheets: []
-  props: []
-  decals: []
+  # A rock cave system under the mountain: cave mouths in the cliffs, webs over them, guano under the roosts, boulders and scree. No buildings: the caves are the rooms.
+  sheets:
+    - /art/world/outdoor/structures/props/junk.json
+    - /art/world/outdoor/biome/props/boulders.json
+    - /art/world/outdoor/biome/props/logs.json
+    - /art/world/outdoor/biome/props/trees.json
+    - /art/world/outdoor/biome/props/woods-props.json
+    - /art/world/outdoor/biome/decor/decals.json
+    - /art/world/outdoor/biome/decor/ground-cover.json
+    - /art/world/outdoor/biome/decor/sprite-placeholder.json
+  props:
+    - { block: 4, chance: 0.35, objects: { rock-large-*: 3, rock-cluster-*: 2, rock-medium-*: 2, dead_trunk: 1, log-small-*: 1 } }
+    - { block: 8, chance: 0.3, objects: { spider-web-*: 2, guano-pile-*: 2, campfire-ring-*: 1, tarp-lean-to-ripped: 1 } }  # TODO(art): spider-web-*, guano-pile-*
+  decals:
+    - { block: 4, chance: 0.2, objects: { blood-*: 1, mushroom-cluster-*: 2, puddle-*: 1 } }
+  roads: { dirt-path: 1 }
+  walls: null
+  fences: {  }
+  interactables:
+    - { types: { cave_mouth_rock: 1 }, count: [2, 4], at: [open] }
+    - { types: { wooden_crate: 0.6, wooden_barrel: 0.4 }, count: [0, 2], at: [open] }
+    - { types: { mine_ladder_hole: 1 }, count: [0, 1], at: [open] }
+  mountedWeapons: {  }
+  worldEffects: []
   effects: []

@@ -151,6 +151,10 @@ import {
 } from './systems/gameplay/ObservationSource';
 import { PlayerDeathWatch } from './systems/actors/PlayerDeathWatch';
 import { enterRoom } from './systems/world/RoomEntry';
+import type { OverworldArea } from './systems/world/OverworldStream';
+
+/** Least game time, in ticks of `SIM_DT`, between two walk-in location cards, so crossing an area's edge back and forth cannot keep flashing it (30 s). */
+const AREA_CARD_COOLDOWN_TICKS = Math.round(30 / SIM_DT);
 import { RoomMobSnapshots } from './systems/world/RoomMobSnapshots';
 
 /** Menu open/close sounds for the inventory and map overlays. */
@@ -431,8 +435,6 @@ async function bootGame() {
 	// Streamed overworld chunks land after the tiles on screen were placed: redraw what they cover.
 	mapSystem.onRegionLoaded = (_chunk, region) => tileCulling.refresh(region);
 
-	/** The overworld area the player is in, so crossing into another counts as entering it. */
-	let overworldAreaId: string | null = null;
 	const animationSystem = new AnimationSystem();
 	// Seed the zoom before anything reads it — every layer scale and the camera viewport
 	// below are derived from it, so a stale default here would misize the whole stage.
@@ -1340,11 +1342,33 @@ async function bootGame() {
 
 	/** Entering a map: a room is entered whole, the overworld one area at a time (`trackOverworld`). */
 	function enterMap(entered: MapChunk | null | undefined, mapId: string) {
-		overworldAreaId = null;
 		if (!entered?.streamed) {
 			weatherRuntime.setAllowed(null); // a room has no biome: the scheduled weather shows (never indoors)
 			enterRoom(mapId);
 		}
+	}
+
+	/** Ticks since the walk-in location card last showed; see `AREA_CARD_COOLDOWN_TICKS`. Counted in `simulate`, so a paused game holds it. */
+	let ticksSinceAreaCard = AREA_CARD_COOLDOWN_TICKS;
+
+	/**
+	 * The player has walked (or arrived) into an overworld area: records it as the area they are in,
+	 * enters it, and shows its name and danger level. Gated on the store's `lastAreaId`, which is
+	 * persisted, so a reload or a door back into the same area does not announce it twice; leaving
+	 * an area (`null`) is recorded too, so walking back in announces it again. `announce` is false
+	 * on arrival through a door, where the transition's own card already names the area.
+	 */
+	function enterOverworldArea(area: OverworldArea | null, announce = true) {
+		const store = gameStore.getState();
+		if ((area?.id ?? null) === store.lastAreaId) return;
+		store.setLastArea(area?.id ?? null);
+		if (!area) return;
+		enterRoom(area.id);
+		if (!announce) return;
+		// Pacing a player back and forth over an area's edge would flash the card every crossing.
+		if (ticksSinceAreaCard < AREA_CARD_COOLDOWN_TICKS) return;
+		ticksSinceAreaCard = 0;
+		transitionSystem.announce(area.name, area.difficulty);
 	}
 
 	/** Each frame on the overworld: streams chunks in round the player, keeps the ambient effects and the weather of where they stand running, and enters the area they walk into. */
@@ -1354,9 +1378,7 @@ async function bootGame() {
 		const biome = mapSystem.overworld.biomeAt(tileX, tileY);
 		refreshPlayerAmbient(ambientEffectsAt(area?.id ?? null, biome));
 		weatherRuntime.setAllowed(weatherAllowedIn(biome));
-		if (area?.id === overworldAreaId) return;
-		overworldAreaId = area?.id ?? null;
-		if (area) enterRoom(area.id);
+		enterOverworldArea(area);
 	}
 
 	/**
@@ -1458,6 +1480,12 @@ async function bootGame() {
 				musicSystem.setAmbience(newChunk);
 				gameStore.getState().setCurrentMap(newChunk.id);
 				enterMap(newChunk, newChunk.id);
+				// Arriving on the overworld lands in an area (or between them): the card names that
+				// area, not the world, and `trackOverworld` then sees it as already entered.
+				const area = newChunk.streamed
+					? mapSystem.overworld.areaAt(arrival.x, arrival.y)
+					: null;
+				if (newChunk.streamed) enterOverworldArea(area, false);
 				// Discovers the door walked through and the one back, for the map markers. A debug
 				// teleport (`fromMap` null) came through no door.
 				if (fromMap)
@@ -1476,8 +1504,8 @@ async function bootGame() {
 				syncCameraTransform();
 				tileCulling.update(camera);
 				return {
-					name: newChunk.name,
-					difficulty: newChunk.difficulty,
+					name: area?.name ?? newChunk.name,
+					difficulty: area?.difficulty ?? newChunk.difficulty,
 					cutscene: newChunk.cutscene,
 					indoor: newChunk.indoor === true,
 				};
@@ -1717,6 +1745,7 @@ async function bootGame() {
 		// Tick-timed presentation that runs whatever the mode, as its wall-clock timers used to: the
 		// door fade and its waits, and the floating heal numbers.
 		transitionSystem.update();
+		if (ticksSinceAreaCard < AREA_CARD_COOLDOWN_TICKS) ticksSinceAreaCard++;
 		updateHealPopups(SIM_DT);
 
 		// Re-merge the dynamic collider sources for this frame. Must run before any system

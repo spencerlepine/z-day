@@ -1,0 +1,449 @@
+# Harbour and dock pieces (port-yard-props.json, dock-props.json, shore-props.json): container stacks, the gantry crane, mooring gear, buoys,
+# floodlight masts; moored rowboats, tackle, crab traps, the fish table; pier and dock planking (walk-over decor); plus the cargo ship, boats,
+# bridge pieces and water-works basins (art not drawn yet). Scenery with a foot collider; the harbor, the container yard, the lake docks, the
+# island, the broken bridge and the pump house.
+# Shipping containers stacked 2 or 3 high, 3x3 / 3x4 / 2x4.
+- id: container-stack
+  sheet: /art/world/outdoor/structures/props/port-yard-props.json
+  object: container-stack-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x2a5a8a, damaged: 0x2a5a8a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A single container: doors open, a reefer, rusted through, crushed.
+- id: container-single
+  sheet: /art/world/outdoor/structures/props/port-yard-props.json
+  object: container-doors-open-*|container-reefer-*|container-rusted-through-*|container-crushed-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x2a5a8a, damaged: 0x2a5a8a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A 4x4 portal gantry crane, standing or collapsed.
+- id: gantry-crane
+  sheet: /art/world/outdoor/structures/props/port-yard-props.json
+  object: gantry-crane-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0xda8a2a, damaged: 0xda8a2a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# Bollards, bitts, cleats, hawser coils, anchor chain and a ship's anchor along the quay.
+- id: mooring-gear
+  sheet: /art/world/outdoor/structures/props/port-yard-props.json
+  object: mooring-bollard*|mooring-bitt-*|mooring-cleat-*|hawser-coil|anchor-chain-heap*|ship-anchor
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x3a3a3a, damaged: 0x3a3a3a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A mooring buoy and beached red / green channel buoys.
+- id: buoy
+  sheet: /art/world/outdoor/structures/props/port-yard-props.json
+  object: mooring-buoy|channel-buoy-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0xda2a2a, damaged: 0xda2a2a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A life ring on its post, 1x2.
+- id: life-ring-post
+  sheet: /art/world/outdoor/structures/props/port-yard-props.json
+  object: life-ring-post
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0xda6a2a, damaged: 0xda6a2a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A quay floodlight mast, 1x3, upright, bent or broken.
+- id: quay-floodlight-mast
+  sheet: /art/world/outdoor/structures/props/port-yard-props.json
+  object: quay-floodlight-mast*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x5a5a5a, damaged: 0x5a5a5a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A rowboat moored at the dock, afloat or swamped, 4x2.
+- id: rowboat-moored
+  sheet: /art/world/outdoor/structures/props/dock-props.json
+  object: rowboat-moored-*|rowboat-swamped-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x6a4a2a, damaged: 0x6a4a2a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# Tackle boxes, rope, crab traps, a bait bucket.
+- id: dock-clutter
+  sheet: /art/world/outdoor/structures/props/dock-props.json
+  object: tackle-box*|rope-coil|crab-trap*|bait-bucket
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x6a4a2a, damaged: 0x6a4a2a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A fish cleaning table, 2x1, whole, ransacked or rotted.
+- id: fish-cleaning-table
+  sheet: /art/world/outdoor/structures/props/dock-props.json
+  object: fish-cleaning-table-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x6a4a2a, damaged: 0x6a4a2a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# The hermit's journal crate (lore), intact or ransacked.
+- id: hermit-journal-crate
+  sheet: /art/world/outdoor/structures/props/dock-props.json
+  object: hermit-journal-crate*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x6a4a2a, damaged: 0x6a4a2a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A plank pier out over the water, 2x4 / 4x2, whole or broken; walk-over.
+- id: pier-planks
+  sheet: /art/world/outdoor/biome/decor/shore-props.json
+  object: pier-planks-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x8a6a3a, damaged: 0x8a6a3a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: true
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# Dock planking pieces (straights, ends, corners, broken), walk-over; they autotile.
+- id: dock-planks
+  sheet: /art/world/outdoor/biome/decor/shore-props.json
+  object: dock-planks-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x8a6a3a, damaged: 0x8a6a3a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: true
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: cargo-ship
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: cargo-ship-*  # TODO(art): cargo-ship-* in props/port-yard-props.json: a cargo ship hull moored at the quay, a huge set piece (~20x6) in bow / mid / stern sections; the harbor
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x3a3a4a, damaged: 0x3a3a4a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: tugboat
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: tugboat-*  # TODO(art): tugboat-* in props/port-yard-props.json: a tugboat and a fishing trawler, 6x3, afloat and sunk (decks awash); the harbor
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x9a2a2a, damaged: 0x9a2a2a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: fish-market
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: fish-market-*  # TODO(art): fish-market-* in props/port-yard-props.json: fish market crates and ice bins, 1x1 and 2x1; the harbor
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x8adada, damaged: 0x8adada }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: straddle-carrier
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: straddle-carrier-*  # TODO(art): straddle-carrier-* in props/port-yard-props.json: a straddle carrier and a reach stacker, 4x4 and 5x3, parked and tipped; the container yard
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0xdaa02a, damaged: 0xdaa02a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: lighthouse
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: lighthouse-*  # TODO(art): lighthouse-* in props/port-yard-props.json: a lighthouse, 2x2 base, tall, lit and dark; the harbor
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0xdadada, damaged: 0xdadada }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: dry-dock
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: dry-dock-*  # TODO(art): dry-dock-* in props/port-yard-props.json: a dry dock / slipway with a hull on blocks, a huge set piece (~12x8); the harbor
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x6a6a6a, damaged: 0x6a6a6a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: bridge-deck
+  sheet: /art/world/outdoor/structures/bridge/sprite-placeholder.json
+  object: bridge-deck-*  # TODO(art): bridge-deck-* in structures/bridge/bridge.json: concrete bridge deck pieces, straight (3 wide), a broken end and a collapsed span, N-S and E-W; the broken bridge
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x6a6a6a, damaged: 0x6a6a6a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: bridge-pier
+  sheet: /art/world/outdoor/structures/bridge/sprite-placeholder.json
+  object: bridge-pier-*  # TODO(art): bridge-pier-* in structures/bridge/bridge.json: bridge piers / pylons standing in the water, 2x2, intact and sheared; the broken bridge
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x6a6a6a, damaged: 0x6a6a6a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: suspension-tower
+  sheet: /art/world/outdoor/structures/bridge/sprite-placeholder.json
+  object: suspension-tower-*  # TODO(art): suspension-tower-* in structures/bridge/bridge.json: a suspension bridge tower with its hanging cables, 3x8, intact and cables snapped; the broken bridge
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x8a2a2a, damaged: 0x8a2a2a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: driftwood
+  sheet: /art/world/outdoor/biome/decor/sprite-placeholder.json
+  object: driftwood-*  # TODO(art): driftwood-* in decor/shore-props.json: beach flotsam: driftwood logs 2x1, a washed-up crate 1x1, a bottle 1x1, walk-through except the log; the ocean island and the lake shore
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x9a8a6a, damaged: 0x9a8a6a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: sos-rocks
+  sheet: /art/world/outdoor/biome/decor/sprite-placeholder.json
+  object: sos-rocks-*  # TODO(art): sos-rocks-* in decor/shore-props.json: SOS spelt in rocks on the sand, 3x1, and a castaway camp marker (a shirt on a pole), 1x2; the ocean island
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x8a8a8a, damaged: 0x8a8a8a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: settling-tank
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: settling-tank-*  # TODO(art): settling-tank-* in props/port-yard-props.json: a round concrete settling / clarifier basin, 6x6, full and drained; the pump house
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x6a8a9a, damaged: 0x6a8a9a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: sluice-gate
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: sluice-gate-*  # TODO(art): sluice-gate-* in props/port-yard-props.json: a spillway sluice gate on the water's edge, 3x2, open and jammed; the pump house
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x5a5a5a, damaged: 0x5a5a5a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: water-tower
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: water-tower-*  # TODO(art): water-tower-* in props/port-yard-props.json: a municipal water tower on legs, 2x2 base, tall, intact and leaking, and a farm windmill pump, 2x2; the pump house, the barracks and the farm
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x8a8a8a, damaged: 0x8a8a8a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null

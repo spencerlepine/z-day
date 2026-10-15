@@ -1,0 +1,267 @@
+# Mine surface pieces (mine-yard-props.json, mine-blasting-props.json): tailings, trestles, carts and rails, the boiler, the ore chute, signs,
+# the blasting stores; plus the quarry's crusher, block stacks and haul truck and the caves' ice, webs and guano (art not drawn yet). Scenery
+# with a foot collider; the quarry mines, the secret mineshaft, the glacier and the rock caves.
+# Tailings piles, a slag heap, a waste-rock dump, 2x1 to 3x2.
+- id: mine-tailings
+  sheet: /art/world/outdoor/structures/props/mine-yard-props.json
+  object: mine-tailings-*|mine-slag-heap|mine-waste-rock-dump
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x7a6a5a, damaged: 0x7a6a5a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A timber ore trestle, 3x2 / 2x3, an end piece, a broken span.
+- id: mine-trestle
+  sheet: /art/world/outdoor/structures/props/mine-yard-props.json
+  object: mine-trestle-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x6a4a2a, damaged: 0x6a4a2a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# Ore carts on and off the rail, an ore wagon wreck, a rail pile, wheel sets.
+- id: mine-cart
+  sheet: /art/world/outdoor/structures/props/mine-yard-props.json
+  object: mine-cart-*|mine-ore-wagon-wreck|mine-rail-pile-*|mine-wheel-sets
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x5a5a5a, damaged: 0x5a5a5a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# The steam boiler (3x2), a cable reel, a wire rope coil, the ore chute, a fallen sheave wheel, a timber stack.
+- id: mine-machinery
+  sheet: /art/world/outdoor/structures/props/mine-yard-props.json
+  object: mine-steam-boiler-*|mine-cable-reel|mine-wire-rope-coil|mine-ore-chute|mine-sheave-wheel-fallen|mine-timber-stack-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x5a5a5a, damaged: 0x5a5a5a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# The claim sign, the signal bell post, the mule trough and pump, a mule skeleton.
+- id: mine-yard-sign
+  sheet: /art/world/outdoor/structures/props/mine-yard-props.json
+  object: mine-claim-sign|mine-signal-bell-post|mine-mule-trough-pump-*|mine-mule-skeleton-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x6a4a2a, damaged: 0x6a4a2a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# Dynamite crates, stacked, on a pallet, full or tipped (the magazine's stores).
+- id: mine-dynamite-crate
+  sheet: /art/world/indoor/props/mine-blasting-props.json
+  object: mine-dynamite-crate-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x8a2a2a, damaged: 0x8a2a2a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# Powder kegs, single, stacked, spilled or cracked.
+- id: mine-powder-keg
+  sheet: /art/world/indoor/props/mine-blasting-props.json
+  object: mine-powder-keg*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x5a3a1e, damaged: 0x5a3a1e }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A DANGER EXPLOSIVES sign on its post, standing or knocked down.
+- id: mine-danger-sign
+  sheet: /art/world/indoor/props/mine-blasting-props.json
+  object: mine-danger-sign-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0xda2a2a, damaged: 0xda2a2a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: rock-crusher
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: rock-crusher-*  # TODO(art): rock-crusher-* in props/mine-yard-props.json: a quarry rock crusher with its conveyor gantry, 5x3, running-rusted and collapsed; the quarry mines
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x5a5a5a, damaged: 0x5a5a5a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: stone-block-stack
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: stone-block-stack-*  # TODO(art): stone-block-stack-* in props/mine-yard-props.json: cut-stone block stacks, 2x2 and 3x2; the quarry mines
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x9a9a9a, damaged: 0x9a9a9a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: ore-haul-truck
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: ore-haul-truck-*  # TODO(art): ore-haul-truck-* in props/mine-yard-props.json: a quarry ore haul truck, 5x3, parked and tipped; the quarry mines
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0xdaa02a, damaged: 0xdaa02a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: ice-formation
+  sheet: /art/world/outdoor/biome/props/sprite-placeholder.json
+  object: ice-formation-*  # TODO(art): ice-formation-* in biome/props/ice-props.json: ice stalagmites, icicle curtains, ice crystals and ice blocks, 1x1 to 2x2; the glacier caves
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0xbadaea, damaged: 0xbadaea }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: snow-boulder
+  sheet: /art/world/outdoor/biome/props/sprite-placeholder.json
+  object: snow-boulder-*  # TODO(art): snow-boulder-* in biome/props/ice-props.json: snow-covered boulders and snow-laden trees, 2x2 and 2x3; the glacier caves
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0xdadaea, damaged: 0xdadaea }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: frozen-camp
+  sheet: /art/world/outdoor/biome/props/sprite-placeholder.json
+  object: frozen-camp-*  # TODO(art): frozen-camp-* in biome/props/ice-props.json: a frozen explorer camp: tent 2x2, frozen corpse 1x1, gear pile 1x1, sled 2x1; the glacier caves
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0xda6a2a, damaged: 0xda6a2a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: spider-web
+  sheet: /art/world/outdoor/biome/decor/sprite-placeholder.json
+  object: spider-web-*  # TODO(art): spider-web-* in decor/ground-cover.json: spider webs across a cave mouth and on the ground, 1x1 and 2x2, walk-through; the rock caves
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0xdadada, damaged: 0xdadada }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: guano-pile
+  sheet: /art/world/outdoor/biome/decor/sprite-placeholder.json
+  object: guano-pile-*  # TODO(art): guano-pile-* in decor/ground-cover.json: bat guano piles under a roost, 1x1, walk-through; the rock caves
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x8a8a6a, damaged: 0x8a8a6a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null

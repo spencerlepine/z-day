@@ -1,0 +1,399 @@
+# Yard and backwoods props (yard-props.json, woods-props.json): clotheslines, propane tanks, satellite dishes, basketball hoops, hay bales,
+# troughs and scarecrows; firewood, chopping blocks, rowboats and tarp lean-tos; plus the back-yard, farm and trail pieces not drawn yet.
+# Scenery with a foot collider; homes, farms, trailers, cabins.
+# A clothesline of rags, 2x1 or 1x2.
+- id: clothesline
+  sheet: /art/world/outdoor/structures/props/yard-props.json
+  object: clothesline-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0xcacaca, damaged: 0xcacaca }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A horizontal propane tank, white or rusted, 2x1.
+- id: propane-tank
+  sheet: /art/world/outdoor/structures/props/yard-props.json
+  object: propane-tank-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0xcacaca, damaged: 0xcacaca }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A satellite dish on a pole, 1x2.
+- id: satellite-dish
+  sheet: /art/world/outdoor/structures/props/yard-props.json
+  object: satellite-dish-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x8a8a8a, damaged: 0x8a8a8a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A driveway basketball hoop on its pole, 1x2.
+- id: basketball-hoop
+  sheet: /art/world/outdoor/structures/props/yard-props.json
+  object: basketball-hoop-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x8a8a8a, damaged: 0x8a8a8a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# Hay bales: single, stacked, round and a tall stack, fresh or mouldy.
+- id: hay-bale
+  sheet: /art/world/outdoor/structures/props/yard-props.json
+  object: field-hay-bale*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0xbaa05a, damaged: 0xbaa05a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A stock water trough, 2x1, intact or rusted.
+- id: water-trough
+  sheet: /art/world/outdoor/structures/props/yard-props.json
+  object: field-water-trough-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x6a6a6a, damaged: 0x6a6a6a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A scarecrow, standing, rotted or fallen.
+- id: scarecrow
+  sheet: /art/world/outdoor/structures/props/yard-props.json
+  object: scarecrow*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x8a6a3a, damaged: 0x8a6a3a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# Split firewood stacked 2x1 by a cabin.
+- id: firewood-stack
+  sheet: /art/world/outdoor/biome/props/woods-props.json
+  object: firewood-stack-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x7a5a3a, damaged: 0x7a5a3a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A chopping block with the axe in it.
+- id: chopping-block
+  sheet: /art/world/outdoor/biome/props/woods-props.json
+  object: chopping-block-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x7a5a3a, damaged: 0x7a5a3a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A rowboat pulled up on the shore or flipped over, 4x2.
+- id: rowboat
+  sheet: /art/world/outdoor/biome/props/woods-props.json
+  object: rowboat-beached-*|rowboat-flipped-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x6a4a2a, damaged: 0x6a4a2a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A rowboat half under the water, walk-through decor (no collider on the sheet).
+- id: rowboat-half-sunk
+  sheet: /art/world/outdoor/biome/props/woods-props.json
+  object: rowboat-half-sunk-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x6a4a2a, damaged: 0x6a4a2a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A tarp lean-to, whole or ripped, 2x2.
+- id: tarp-lean-to
+  sheet: /art/world/outdoor/biome/props/woods-props.json
+  object: tarp-lean-to*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x4a6a4a, damaged: 0x4a6a4a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: playground
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: playground-*  # TODO(art): playground-* in props/yard-props.json: a swing set (3x2), a slide (2x2) and a sandbox (2x2), rusted; the suburbs
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0xda4a2a, damaged: 0xda4a2a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: backyard-set
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: backyard-*  # TODO(art): backyard-* in props/yard-props.json: a BBQ grill (1x1), a patio table and chairs (2x2), a kiddie pool (2x2) and a trampoline (3x3); the suburbs
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x6a6a6a, damaged: 0x6a6a6a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: above-ground-pool
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: above-ground-pool-*  # TODO(art): above-ground-pool-* in props/yard-props.json: an above-ground pool, 4x3, full of green water and collapsed; the suburbs
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x4a8aba, damaged: 0x4a8aba }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: motel-pool
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: motel-pool-*  # TODO(art): motel-pool-* in props/yard-props.json: an empty motel pool with ladder and diving board, 5x4, plus lounge chairs 1x1; the roadside motel
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x4a8aba, damaged: 0x4a8aba }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: farm-implement
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: farm-implement-*  # TODO(art): farm-implement-* in props/yard-props.json: a plow (2x1), a seed drill (3x1) and a hay wagon (3x2), rusted; the farms
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x8a2a2a, damaged: 0x8a2a2a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: water-well
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: water-well-*  # TODO(art): water-well-* in props/yard-props.json: a hand-pump well on a stone collar, 1x1, and a roofed well, 2x2; the farms and the western town
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x6a6a6a, damaged: 0x6a6a6a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: chicken-run
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: chicken-run-*  # TODO(art): chicken-run-* in props/yard-props.json: chicken-run fixtures: feeder, nesting box, a wire run panel, 1x1 each; the farm
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x9a7a4a, damaged: 0x9a7a4a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: corn-stalks
+  sheet: /art/world/outdoor/biome/decor/sprite-placeholder.json
+  object: corn-stalks-*  # TODO(art): corn-stalks-* in decor/ground-cover.json: dead corn stalk rows, 1x2, walk-through; the abandoned farm
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0xbaa05a, damaged: 0xbaa05a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: combine-wreck
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: combine-wreck-*  # TODO(art): combine-wreck-* in props/vehicles.json: a combine harvester wreck, 4x3; the abandoned farm
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x8a2a2a, damaged: 0x8a2a2a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: canoe-rack
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: canoe-rack-*  # TODO(art): canoe-rack-* in props/dock-props.json: a canoe / kayak rack, 3x1, stocked and empty; the lake docks
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x6a4a2a, damaged: 0x6a4a2a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: trailhead-board
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: trailhead-board-*  # TODO(art): trailhead-board-* in props/signs.json: a trailhead map board / park welcome sign, 2x2; the ranger station
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x6a4a2a, damaged: 0x6a4a2a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: fire-lookout-tower
+  sheet: /art/world/outdoor/biome/props/sprite-placeholder.json
+  object: fire-lookout-tower-*  # TODO(art): fire-lookout-tower-* in biome/props/woods-props.json: a fire lookout tower, 2x2 base, tall, with its cab; the ranger station
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x6a4a2a, damaged: 0x6a4a2a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null

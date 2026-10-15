@@ -1,0 +1,114 @@
+# Western ghost-town pieces (art not drawn yet): hitching posts, the wanted board, wagons, the gallows, the blacksmith's and the general
+# store's porch goods. Scenery with a foot collider; the western town only.
+- id: hitching-post
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: hitching-post-*  # TODO(art): hitching-post-* in props/western-props.json: a hitching post, 2x1, whole and broken; the western town
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x6a4a2a, damaged: 0x6a4a2a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: wanted-board
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: wanted-board-*  # TODO(art): wanted-board-* in props/western-props.json: a wanted-poster board on posts, 2x2; the western town
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x6a4a2a, damaged: 0x6a4a2a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: covered-wagon
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: covered-wagon-*  # TODO(art): covered-wagon-* in props/western-props.json: a covered wagon, 4x2 / 2x4, whole and canvas rotted, plus a lone wagon wheel 1x1; the western town
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0xdadada, damaged: 0xdadada }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: gallows
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: gallows-*  # TODO(art): gallows-* in props/western-props.json: a gallows platform with its noose, 3x3; the western town
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x6a4a2a, damaged: 0x6a4a2a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: porch-goods
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: porch-goods-*  # TODO(art): porch-goods-* in props/western-props.json: general-store porch goods: barrels, sacks, a crate stack, a rain barrel, 1x1 each; the western town
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x8a6a3a, damaged: 0x8a6a3a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: blacksmith-set
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: blacksmith-*  # TODO(art): blacksmith-* in props/western-props.json: an anvil 1x1, a forge 2x2 and a quench barrel 1x1 under the open shed; the western town
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x3a3a3a, damaged: 0x3a3a3a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: cattle-skull
+  sheet: /art/world/outdoor/biome/decor/sprite-placeholder.json
+  object: cattle-skull-*  # TODO(art): cattle-skull-* in decor/decals.json: a cattle skull and scattered bones, 1x1 flat decals; the western town and the badlands
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0xdadada, damaged: 0xdadada }
+  tileWidth: 0
+  tileHeight: 0
+  flat: true
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null

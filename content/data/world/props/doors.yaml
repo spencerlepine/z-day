@@ -6,6 +6,8 @@
 # entry alive, because getOpenedDoorsWithDestination reads the surviving instance to find the destination.
 # The plain unlocked door: opens by itself the first time the player comes in reach.
 - id: door
+  sheet: ''
+  object: ''
   sprites: { intact: doors-type-door-closed, damaged: doors-type-door-open }
   fallbackColor: { intact: 0x8a6a4a, damaged: 0x5a4632 }
   tileWidth: 1
@@ -32,6 +34,8 @@
     invisible: false
     triggerInset: 0
 - id: metal_door
+  sheet: ''
+  object: ''
   sprites: { intact: doors-type-metal_door-closed, damaged: doors-type-metal_door-open }
   fallbackColor: { intact: 0x6b6b6b, damaged: 0x4a4a4a }
   tileWidth: 1
@@ -58,6 +62,8 @@
     invisible: false
     triggerInset: 0
 - id: industrial_door
+  sheet: ''
+  object: ''
   sprites: { intact: doors-type-industrial_door-closed, damaged: doors-type-industrial_door-open }
   fallbackColor: { intact: 0x4a4a4a, damaged: 0x333333 }
   tileWidth: 1
@@ -87,6 +93,8 @@
 # persist, not remove: a smashed door has to stay as the open-doorway sprite, and keep its entry alive. A removed door would render
 # nothing and, worse, silently stop being a map transition.
 - id: wooden_door
+  sheet: ''
+  object: ''
   sprites: { intact: doors-type-wooden_door-closed, damaged: doors-type-wooden_door-open }
   fallbackColor: { intact: 0xa0522d, damaged: 0x654321 }
   tileWidth: 1
@@ -117,6 +125,8 @@
 # just outside the footprint, the link on the bottom cell. Opened like door, but approached from the side, so no wallDoor grace; the
 # generator gives each instance its own sprites (material set, shape, facing) and an arrival beside it. One frame, open or shut.
 - id: side_door
+  sheet: ''
+  object: ''
   sprites: { intact: side-door-log-cabin-bevel-west, damaged: side-door-log-cabin-bevel-west }
   fallbackColor: { intact: 0x5a4632, damaged: 0x3a2e20 }
   tileWidth: 1
@@ -148,6 +158,8 @@
 # Walking onto it is the whole interaction, from any side: every other door faces south, a threshold lets an east-west corridor lead
 # somewhere. durability, minState and sound are shape the def requires, never read.
 - id: doorway
+  sheet: ''
+  object: ''
   sprites: { intact: doorway-floor, damaged: doorway-floor }
   fallbackColor: { intact: 0xe8e7ed, damaged: 0xe8e7ed }
   tileWidth: 1

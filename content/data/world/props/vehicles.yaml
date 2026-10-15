@@ -1,0 +1,233 @@
+# Civilian and service vehicles (vehicles.json, city-vehicles.json): police cruisers, fire trucks, ambulances, a tractor, city buses and
+# box trucks, each intact and burnt / wrecked, lying east-west or north-south; plus the civilian, haulage and army trucks not drawn yet.
+# Scenery with a foot collider; never driven.
+# A cruiser, intact by its station or burnt out on the street (horizontal 3x2, vertical 2x3).
+- id: police-cruiser
+  sheet: /art/world/outdoor/structures/props/vehicles.json
+  object: police-cruiser-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x2a2a3a, damaged: 0x2a2a3a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A pumper, intact at its station (8x4) or wrecked (8x4, 3x6).
+- id: fire-truck
+  sheet: /art/world/outdoor/structures/props/vehicles.json
+  object: fire-truck-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x9a2a2a, damaged: 0x9a2a2a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# An ambulance, intact by a clinic or burnt (5x3, 2x5).
+- id: ambulance
+  sheet: /art/world/outdoor/structures/props/vehicles.json
+  object: ambulance-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0xcacaca, damaged: 0xcacaca }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A rusted farm tractor, 3x3 or 2x3.
+- id: tractor-wreck
+  sheet: /art/world/outdoor/structures/props/vehicles.json
+  object: tractor-wreck-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x5a4a2a, damaged: 0x5a4a2a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A city bus: intact, burnt or on its side, 7x3 or 2x6.
+- id: city-bus
+  sheet: /art/world/outdoor/structures/props/city-vehicles.json
+  object: city-bus-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x5a5a4a, damaged: 0x5a5a4a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A delivery box truck, intact or burnt, 5x3 or 2x5.
+- id: box-truck
+  sheet: /art/world/outdoor/structures/props/city-vehicles.json
+  object: box-truck-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x7a7a6a, damaged: 0x7a7a6a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: car-wreck-sedan
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: car-wreck-sedan-*  # TODO(art): car-wreck-sedan-* in props/vehicles.json: civilian sedan wrecks (burnt, rusted, doors open), horizontal 3x2 and vertical 2x3; the highway jam, suburb driveways, the junkyard
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x5a5a5a, damaged: 0x5a5a5a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: car-wreck-pickup
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: car-wreck-pickup-*  # TODO(art): car-wreck-pickup-* in props/vehicles.json: pickup truck wrecks, horizontal 3x2 and vertical 2x3; farms, the ranger station, the trailer park, the oil field
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x5a5a5a, damaged: 0x5a5a5a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: semi-truck
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: semi-truck-*  # TODO(art): semi-truck-* in props/vehicles.json: a semi tractor with trailer, jack-knifed and burnt variants, horizontal 8x3 and vertical 3x8; the highway and the warehouse district
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x4a4a5a, damaged: 0x4a4a5a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: school-bus
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: school-bus-*  # TODO(art): school-bus-* in props/city-vehicles.json: a yellow school bus, intact and burnt, 7x3 and 2x6; the suburbs and the highway graveyard
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0xcaa02a, damaged: 0xcaa02a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: prison-bus
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: prison-bus-*  # TODO(art): prison-bus-* in props/city-vehicles.json: a barred-window prison transport bus, intact and crashed, 7x3; the prison
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x8a8a8a, damaged: 0x8a8a8a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: cargo-truck
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: cargo-truck-*  # TODO(art): cargo-truck-* in props/military.json: an olive deuce-and-a-half cargo truck, intact and burnt, horizontal 5x3 and vertical 3x5; the military base and motorpool
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x4a5a3a, damaged: 0x4a5a3a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: jeep
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: jeep-*  # TODO(art): jeep-* in props/military.json: an olive jeep and an APC, horizontal 3x2 and vertical 2x3; the motorpool
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x4a5a3a, damaged: 0x4a5a3a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: tank-wreck
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: tank-wreck-*  # TODO(art): tank-wreck-* in props/military.json: burnt-out tank and humvee wrecks (turret blown, tracks thrown), 5x3 and 3x4; the shelled military chunks
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x3a3a3a, damaged: 0x3a3a3a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null

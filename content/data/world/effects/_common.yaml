@@ -1,0 +1,17 @@
+# schema for every world effect in this folder: ambient.yaml, each a list of entries
+# every entry lists every field below; the value here is the field's type ([] list, {} map, '' text, 0 number, false yes/no, null map or null when unused)
+# enforced by content/content.test.ts and src/__tests__/worldEffects.test.ts; loaded by src/content/worldEffects.ts into WORLD_EFFECT_DEFS
+# (entities/world/WorldEffectRegistry.ts keeps the WorldEffectType enum, MapWorldEffect and the phase logic)
+# a world effect is a purely visual ambient animation the map generator scatters over a map (its sparse `effects` array): a smouldering
+# fire, steam rising off a grate. No collider, not interactable, never saved; the map is its only source. Not a weather (weather/ is
+# screen-wide) and not a status effect (an area's `effects`): areas pick these by id in their `worldEffects` rules (world/areas/_common.yaml)
+# fields:
+#   id: the WorldEffectType enum value, what map files store, so it is never renamed
+#   sheet: the AnimationSystem set name the atlas is loaded under; also its animation name
+#   atlas: served path of the sprite atlas (/art/world/shared/vfx/<sheet>.json); the json names its own png and carries fps / loop / anchor
+#   groundRow: pixel row of the effect's tile its anchor lands on (0..15). The sprite's anchor (meta.anchor: its ground point or source)
+#     is placed at (x * 16 + 8, y * 16 + groundRow), and that y is also its depth in the entity layer
+id: ''
+sheet: ''
+atlas: ''
+groundRow: 0

@@ -16,9 +16,48 @@
     - pick: [{ building: [vents-vent-concrete, vents-vent-louvred, vents-vent-panel], facing: s, height: 1, condition: intact }]
     - pick: [{ building: [guardshacks-guardshack-block, guardshacks-guardshack-steel], facing: s, height: 1, condition: intact }]
     - pick: [{ building: [guardshacks-guardshack-block, guardshacks-guardshack-steel], facing: s, height: 1, condition: intact }]
-  sheets: []
-  props: []
-  decals: []
+  # V1 Outskirts East and The Dead Zone: the shelled army base behind concrete walls, bunkers, blast bunkers, quonsets, barracks, radio huts, vent housings and the gate checkpoint; sandbags, wire, tanks, a vent shaft down to the levels, a manhole to the sewers.
+  sheets:
+    - /art/world/outdoor/structures/props/barriers.json
+    - /art/world/outdoor/structures/props/junk.json
+    - /art/world/outdoor/structures/props/military.json
+    - /art/world/outdoor/structures/props/street-props.json
+    - /art/world/outdoor/structures/props/yard-props.json
+    - /art/world/outdoor/biome/props/boulders.json
+    - /art/world/outdoor/biome/props/shrubs.json
+    - /art/world/outdoor/biome/decor/airfield-decals.json
+    - /art/world/outdoor/biome/decor/decals.json
+    - /art/world/outdoor/biome/decor/ground-cover.json
+    - /art/world/indoor/props/industrial-props.json
+    - /art/world/indoor/props/ruin-props.json
+    - /art/world/outdoor/structures/props/sprite-placeholder.json
+    - /art/world/outdoor/biome/decor/sprite-placeholder.json
+  props:
+    - { block: 6, chance: 0.4, objects: { sandbag-wall-*: 4, concertina-wire-*: 3, jersey-barrier-*: 2, road-barricade-*: 1, warning-sign-restricted-*: 1 } }
+    - { block: 10, chance: 0.3, objects: { army-tent-*: 3, searchlight-*: 1, guard-tower-*: 1, boom-gate-*: 1, humvee-*-static-*: 2, tank-*-static-*: 1, cargo-truck-*: 1, tank-wreck-*: 1 } }  # TODO(art): cargo-truck-*, tank-wreck-*
+    - { block: 8, chance: 0.3, objects: { rubble-pile-*: 3, concrete-slab-fallen-*: 1, sandbag-nest-*: 1, ceiling-beam-collapsed-*: 1 } }
+    - { block: 10, chance: 0.3, objects: { gate-arch-*: 1, helipad-decal-*: 1, flagpole-*: 1, cargo-truck-*: 1 } }  # TODO(art): gate-arch-*, helipad-decal-*, cargo-truck-*
+    - { block: 8, chance: 0.2, objects: { field-hay-bale*: 1, rubble-pile-*: 1, oil-drum-rusty: 1, burn-barrel-*: 1 } }
+    - { block: 4, chance: 0.15, objects: { rock-medium-*: 2, bush-dead-*: 1, tall-grass-dry: 1 } }
+  decals:
+    - { block: 4, chance: 0.25, objects: { scorch-mark-*: 3, shell-casings: 2, blood-*: 1, bomb-crater-*: 1 } }  # TODO(art): bomb-crater-*
+    - { block: 4, chance: 0.2, objects: { oil-stain-*: 1, tyre-skid-*: 1 } }
+  roads: { gravel-path: 3, paved-road: 2, rail-road: 1 }
+  walls: { materials: { concrete: 1 }, damage: heavy, overgrown: 0.1 }
+  fences: { metal_fence_c: 2, stone-wall-tight: 1, farm-fence: 1 }
+  interactables:
+    - { types: { ammo_crate_stack: 0.45, supply_crate_stack: 0.55 }, count: [2, 4], at: [compound, building_side, pen, open] }
+    - { types: { metal_crate: 0.25, wooden_crate: 0.25, metal_barrel: 0.2, wooden_barrel: 0.15, metal_box: 0.15, toolbox: 0.1 }, count: [2, 4], at: [compound] }
+    - { types: { wooden_barrel: 0.4, metal_barrel: 0.25, wooden_crate: 0.35, toolbox: 0.08, cardboard_box_pile: 0.1 }, count: [1, 3], at: [building_side] }
+    - { types: { first_aid_kit: 1 }, count: [0, 1], at: [building_side] }
+    - { types: { generator: 1 }, count: [0, 1], at: [building_side] }
+    - { types: { bunker_hatch: 1 }, count: [1, 1], at: [compound] }
+    - { types: { vent_shaft: 1 }, count: [1, 1], at: [building_side] }
+    - { types: { manhole: 1 }, count: [0, 1], at: [open] }
+    - { types: { vault_door: 1 }, count: [0, 1], at: [building_side] }
+  mountedWeapons: { mounted_50cal: 3, mounted_minigun: 2, mounted_mk19: 2, mounted_potato_cannon: 2, mounted_scrap_ballista: 2, mounted_twin_aa: 1, mounted_recoilless: 1, mounted_cupola: 2, mounted_rocket_pods: 1, mounted_sonic_dish: 1, sentry_m1919: 2, sentry_mortar: 2, mounted_tank_olive_horizontal: 1, mounted_tank_olive_vertical: 1, mounted_tank_tan_horizontal: 1, mounted_tank_tan_vertical: 1, mounted_humvee_olive_horizontal: 1, mounted_humvee_olive_vertical: 1, mounted_humvee_tan_horizontal: 1, mounted_humvee_tan_vertical: 1 }
+  worldEffects:
+    - { types: { smolder_small: 0.7, smolder_tall: 0.3 }, chance: 0.04, on: [ash, dirt, concrete-floor, paved-road] }
   effects: []
 
 - id: military-barracks
@@ -42,9 +81,39 @@
     - pick: [{ building: [guardshacks-guardshack-block, guardshacks-guardshack-steel], facing: s, height: 1, condition: intact }]
     - pick: [{ building: [guardshacks-guardshack-block, guardshacks-guardshack-steel], facing: s, height: 1, condition: intact }]
     - pick: [{ building: bunkers-bunker-medium, facing: s, height: 1, condition: intact }]
-  sheets: []
-  props: []
-  decals: []
+  # V1 Fort Ridgeway's army post: barracks rows, the mess, the HQ, quonsets and comms huts on paved lanes behind concrete walls with three gates; a parade ground with its flagpole, an obstacle course, the water tower, restricted signs, searchlights.
+  sheets:
+    - /art/world/outdoor/structures/props/barriers.json
+    - /art/world/outdoor/structures/props/military.json
+    - /art/world/outdoor/structures/props/street-props.json
+    - /art/world/outdoor/biome/props/boulders.json
+    - /art/world/outdoor/biome/decor/airfield-decals.json
+    - /art/world/outdoor/biome/decor/decals.json
+    - /art/world/outdoor/biome/decor/ground-cover.json
+    - /art/world/indoor/props/industrial-props.json
+    - /art/world/outdoor/structures/props/sprite-placeholder.json
+  props:
+    - { block: 6, chance: 0.4, objects: { sandbag-wall-*: 4, concertina-wire-*: 3, jersey-barrier-*: 2, road-barricade-*: 1, warning-sign-restricted-*: 1 } }
+    - { block: 8, chance: 0.35, objects: { army-tent-*: 3, searchlight-*: 2, guard-tower-*: 1, warning-sign-restricted-*: 2, flagpole-*: 1, boom-gate-*: 1 } }
+    - { block: 10, chance: 0.3, objects: { obstacle-course-*: 3, water-tower-*: 1, humvee-*-static-*: 2, cargo-truck-*: 1 } }  # TODO(art): obstacle-course-*, water-tower-*, cargo-truck-*
+    - { block: 6, chance: 0.25, objects: { oil-drum-rusty: 2, pallet-stack-*: 1, trash-bin-box-*: 1, dumpster-*: 1, bench-*: 1 } }
+    - { block: 4, chance: 0.15, objects: { rock-medium-*: 1, tall-grass-dry: 2 } }
+  decals:
+    - { block: 4, chance: 0.2, objects: { shell-casings: 2, oil-stain-*: 2, blood-*: 1, tyre-skid-*: 1 } }
+  roads: { paved-road: 3, gravel-path: 2, sidewalk: 1 }
+  walls: { materials: { concrete: 1 }, damage: heavy, overgrown: 0.1 }
+  fences: { metal_fence_c: 1 }
+  interactables:
+    - { types: { ammo_crate_stack: 0.45, supply_crate_stack: 0.55 }, count: [2, 4], at: [compound, building_side, pen, open] }
+    - { types: { metal_crate: 0.25, wooden_crate: 0.25, metal_barrel: 0.2, wooden_barrel: 0.15, metal_box: 0.15, toolbox: 0.1 }, count: [2, 4], at: [compound] }
+    - { types: { wooden_barrel: 0.4, metal_barrel: 0.25, wooden_crate: 0.35, toolbox: 0.08, cardboard_box_pile: 0.1 }, count: [1, 3], at: [building_side] }
+    - { types: { first_aid_kit: 1 }, count: [0, 1], at: [building_side] }
+    - { types: { generator: 1 }, count: [0, 1], at: [building_side] }
+    - { types: { first_aid_kit: 1 }, count: [1, 1], at: [building_side] }
+    - { types: { bunker_hatch: 1 }, count: [0, 1], at: [compound] }
+  mountedWeapons: { mounted_50cal: 3, mounted_minigun: 2, mounted_mk19: 2, mounted_potato_cannon: 2, mounted_scrap_ballista: 2, mounted_twin_aa: 1, mounted_recoilless: 1, mounted_cupola: 2, mounted_rocket_pods: 1, mounted_sonic_dish: 1, sentry_m1919: 2, sentry_mortar: 2, mounted_tank_olive_horizontal: 1, mounted_tank_olive_vertical: 1, mounted_tank_tan_horizontal: 1, mounted_tank_tan_vertical: 1, mounted_humvee_olive_horizontal: 1, mounted_humvee_olive_vertical: 1, mounted_humvee_tan_horizontal: 1, mounted_humvee_tan_vertical: 1 }
+  worldEffects:
+    - { types: { smolder_small: 0.7, smolder_tall: 0.3 }, chance: 0.01, on: [dirt, packed-dirt] }
   effects: []
 
 - id: motorpool
@@ -60,9 +129,33 @@
     - pick: [{ building: motorpools-olive-gable, facing: s, height: 2, condition: intact }]
     - pick: [{ building: motorpools-galv-barrel, facing: s, height: 2, condition: intact }]
     - pick: [{ building: [gas-canopy-blue, gas-canopy-red], facing: s, height: 2, condition: intact }]
-  sheets: []
-  props: []
-  decals: []
+  # The base's motor pool: garage bays round a concrete apron, parked and wrecked tanks, humvees, cargo trucks and jeeps, a wash rack, drums, tires and a crane of spares.
+  sheets:
+    - /art/world/outdoor/structures/props/barriers.json
+    - /art/world/outdoor/structures/props/junk.json
+    - /art/world/outdoor/structures/props/military.json
+    - /art/world/outdoor/biome/decor/airfield-decals.json
+    - /art/world/outdoor/biome/decor/decals.json
+    - /art/world/outdoor/biome/decor/ground-cover.json
+    - /art/world/indoor/props/industrial-props.json
+    - /art/world/outdoor/structures/props/sprite-placeholder.json
+  props:
+    - { block: 8, chance: 0.45, objects: { humvee-*-static-*: 3, tank-*-static-*: 2, cargo-truck-*: 2, jeep-*: 2, tank-wreck-*: 1 } }  # TODO(art): cargo-truck-*, jeep-*, tank-wreck-*
+    - { block: 6, chance: 0.35, objects: { oil-drum-rusty: 3, oil-drum-rusty-cluster-*: 1, tire-pile-3-*: 2, tire-single-*: 2, pallet-stack-*: 1, transformer-box-*: 1, scrap-pile-*: 1 } }
+    - { block: 12, chance: 0.3, objects: { wash-rack-*: 1, boom-gate-*: 1, searchlight-*: 1, jersey-barrier-*: 2, sandbag-wall-*: 1 } }  # TODO(art): wash-rack-*
+  decals:
+    - { block: 3, chance: 0.35, objects: { oil-stain-*: 4, oil-puddle-*: 2, tyre-skid-*: 2, scorch-mark-*: 1 } }
+  roads: { paved-road: 3, gravel-path: 2 }
+  walls: { materials: { concrete: 1 }, damage: heavy, overgrown: 0.1 }
+  fences: { metal_fence_c: 1 }
+  interactables:
+    - { types: { metal_crate: 0.25, wooden_crate: 0.25, metal_barrel: 0.2, wooden_barrel: 0.15, metal_box: 0.15, toolbox: 0.1 }, count: [2, 4], at: [compound] }
+    - { types: { wooden_barrel: 0.4, metal_barrel: 0.25, wooden_crate: 0.35, toolbox: 0.08, cardboard_box_pile: 0.1 }, count: [1, 3], at: [building_side] }
+    - { types: { toolbox: 0.6, metal_box: 0.4 }, count: [1, 2], at: [building_side, compound] }
+    - { types: { toolbox: 0.5, metal_crate: 0.3, ammo_crate_stack: 0.2 }, count: [2, 4], at: [building_side, compound] }
+    - { types: { generator: 1 }, count: [0, 1], at: [building_side] }
+  mountedWeapons: { mounted_tank_olive_horizontal: 1, mounted_tank_olive_vertical: 1, mounted_tank_tan_horizontal: 1, mounted_tank_tan_vertical: 1, mounted_humvee_olive_horizontal: 1, mounted_humvee_olive_vertical: 1, mounted_humvee_tan_horizontal: 1, mounted_humvee_tan_vertical: 1, mounted_50cal: 2, mounted_cupola: 2 }
+  worldEffects: []
   effects: []
 
 - id: military-airfield
@@ -83,9 +176,38 @@
     - pick: [{ building: airport-hangar-arch, facing: s, height: 3, condition: intact }]
     - pick: [{ building: airport-hardened-shelter, facing: s, height: 2, condition: intact }]
     - pick: [{ building: airport-gatehouse, facing: s, height: 1, condition: intact }]
-  sheets: []
-  props: []
-  decals: []
+  # V1 Hollis County's military side: hangars, the hardened shelter and the MP gatehouse off the runway; fighters, helicopters and the cargo plane on the apron, bomb trailers, fuel farm, dragon's teeth and the wedge barrier at the gate.
+  sheets:
+    - /art/world/outdoor/structures/props/airfield-aircraft.json
+    - /art/world/outdoor/structures/props/airfield-props.json
+    - /art/world/outdoor/structures/props/barriers.json
+    - /art/world/outdoor/structures/props/military.json
+    - /art/world/outdoor/biome/decor/airfield-decals.json
+    - /art/world/outdoor/biome/decor/decals.json
+    - /art/world/outdoor/structures/props/sprite-placeholder.json
+  props:
+    - { block: 12, chance: 0.5, objects: { fighter-jet-*: 2, attack-helicopter-*: 2, utility-helicopter-*: 2, cargo-plane-*: 1 } }
+    - { block: 8, chance: 0.35, objects: { bomb-trailer-*: 2, fuel-bowser-*: 1, ground-power-unit: 1, wheel-chocks: 2, baggage-tug-*: 1, pushback-tug-*: 1 } }
+    - { block: 8, chance: 0.3, objects: { runway-edge-light*: 3, taxiway-edge-light: 2, taxiway-sign*: 1, papi-unit: 1, windsock*: 1, airport-beacon-tower: 1, asr-radar*: 1 } }
+    - { block: 10, chance: 0.3, objects: { fuel-tank-*: 2, fuel-pump-stand: 1, fuel-bladder: 1, wedge-barrier-*: 1, dragons-teeth: 2, czech-hedgehog: 1, gate-warning-sign: 1 } }
+    - { block: 6, chance: 0.4, objects: { sandbag-wall-*: 4, concertina-wire-*: 3, jersey-barrier-*: 2, road-barricade-*: 1, warning-sign-restricted-*: 1 } }
+    - { block: 12, chance: 0.25, objects: { humvee-*-static-*: 1, army-tent-*: 1, searchlight-*: 1, portable-toilet-*: 1 } }  # TODO(art): portable-toilet-*
+  decals:
+    - { block: 5, chance: 0.25, objects: { asphalt-seam-*: 2, asphalt-patch: 2, tyre-skid-*: 1, oil-stain-*: 1 } }
+    - { block: 6, chance: 0.2, objects: { jet-blast-scorch: 1, shell-casings: 1, scorch-mark-*: 1 } }
+  roads: { paved-road: 4, sidewalk: 1 }
+  walls: { materials: { concrete: 1 }, damage: heavy, overgrown: 0.1 }
+  fences: { metal_fence_c: 1 }
+  interactables:
+    - { types: { ammo_crate_stack: 0.45, supply_crate_stack: 0.55 }, count: [2, 4], at: [compound, building_side, pen, open] }
+    - { types: { metal_crate: 0.25, wooden_crate: 0.25, metal_barrel: 0.2, wooden_barrel: 0.15, metal_box: 0.15, toolbox: 0.1 }, count: [2, 4], at: [compound] }
+    - { types: { wooden_barrel: 0.4, metal_barrel: 0.25, wooden_crate: 0.35, toolbox: 0.08, cardboard_box_pile: 0.1 }, count: [1, 3], at: [building_side] }
+    - { types: { generator: 1 }, count: [0, 1], at: [building_side] }
+    - { types: { first_aid_kit: 1 }, count: [0, 1], at: [building_side] }
+    - { types: { bunker_hatch: 1 }, count: [0, 1], at: [compound] }
+  mountedWeapons: { mounted_50cal: 3, mounted_minigun: 2, mounted_mk19: 2, mounted_potato_cannon: 2, mounted_scrap_ballista: 2, mounted_twin_aa: 1, mounted_recoilless: 1, mounted_cupola: 2, mounted_rocket_pods: 1, mounted_sonic_dish: 1, sentry_m1919: 2, sentry_mortar: 2, mounted_tank_olive_horizontal: 1, mounted_tank_olive_vertical: 1, mounted_tank_tan_horizontal: 1, mounted_tank_tan_vertical: 1, mounted_humvee_olive_horizontal: 1, mounted_humvee_olive_vertical: 1, mounted_humvee_tan_horizontal: 1, mounted_humvee_tan_vertical: 1 }
+  worldEffects:
+    - { types: { smolder_small: 0.7, smolder_tall: 0.3 }, chance: 0.01, on: [concrete-floor, dead-grass] }
   effects: []
 
 - id: radar-domes
@@ -101,7 +223,33 @@
     - pick: [{ building: [radio-radio-block, radio-radio-grey], facing: s, height: 1, condition: intact }]
     - pick: [{ building: [guardshacks-guardshack-block, guardshacks-guardshack-steel], facing: s, height: 1, condition: intact }]
     - pick: [{ building: broadcast-generator-shed, facing: s, height: 1, condition: intact }]
-  sheets: []
-  props: []
-  decals: []
+  # Radar domes on the mountain: radomes and the giant dish on their concrete bases, a radar array on its tower, comms huts and a generator shed behind a fence, relay masts, cabinets.
+  sheets:
+    - /art/world/outdoor/structures/props/barriers.json
+    - /art/world/outdoor/structures/props/broadcast-yard-props.json
+    - /art/world/outdoor/structures/props/military.json
+    - /art/world/outdoor/structures/props/radio-towers.json
+    - /art/world/outdoor/biome/props/boulders.json
+    - /art/world/outdoor/biome/decor/botanical-decals.json
+    - /art/world/outdoor/biome/decor/decals.json
+    - /art/world/indoor/props/industrial-props.json
+    - /art/world/outdoor/structures/props/sprite-placeholder.json
+  props:
+    - { block: 14, chance: 0.6, objects: { radome-*: 2, giant-satellite-dish-*: 1, radar-array-*: 1 } }  # TODO(art): radome-*, giant-satellite-dish-*, radar-array-*
+    - { block: 8, chance: 0.35, objects: { microwave-relay-tower*: 1, lattice-tower-tall*: 1, tower-equipment-cabinet*: 2, guy-anchor: 2, uplink-dish*: 1, whip-antennas: 1 } }
+    - { block: 8, chance: 0.3, objects: { transformer-box-*: 1, substation-caged: 1, oil-drum-rusty: 2, warning-sign-restricted-*: 1, jersey-barrier-*: 1, boom-gate-*: 1 } }
+    - { block: 4, chance: 0.2, objects: { rock-large-*: 2, rock-cluster-*: 2, rock-medium-*: 1 } }
+  decals:
+    - { block: 4, chance: 0.2, objects: { gravel-spill-*: 2, oil-stain-*: 1 } }
+  roads: { gravel-path: 3, paved-road: 1 }
+  walls: { materials: { concrete: 1 }, damage: heavy, overgrown: 0.1 }
+  fences: { metal_fence_c: 1 }
+  interactables:
+    - { types: { metal_crate: 0.25, wooden_crate: 0.25, metal_barrel: 0.2, wooden_barrel: 0.15, metal_box: 0.15, toolbox: 0.1 }, count: [2, 4], at: [compound] }
+    - { types: { wooden_barrel: 0.4, metal_barrel: 0.25, wooden_crate: 0.35, toolbox: 0.08, cardboard_box_pile: 0.1 }, count: [1, 3], at: [building_side] }
+    - { types: { metal_box: 0.6, toolbox: 0.4 }, count: [1, 2], at: [building_side] }
+    - { types: { generator: 1 }, count: [0, 1], at: [building_side] }
+    - { types: { bunker_hatch: 1 }, count: [0, 1], at: [compound] }
+  mountedWeapons: { mounted_sonic_dish: 3, sentry_m1919: 2, mounted_twin_aa: 1 }
+  worldEffects: []
   effects: []

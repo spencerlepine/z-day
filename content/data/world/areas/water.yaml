@@ -15,9 +15,40 @@
     - pick: [{ building: port-cold-storage, facing: s, height: 2, condition: intact }]
     - pick: [{ building: port-harbor-master, facing: s, height: 2, condition: intact }]
     - pick: [{ building: port-customs-shed, facing: s, height: 1, condition: intact }]
-  sheets: []
-  props: []
-  decals: []
+  # A shipping port on the shore: transit sheds, the bonded warehouse, cold storage, customs and the harbour master's office on the quay; a cargo ship, tugs, the gantry crane, container stacks, bollards and hawsers, buoys, the lighthouse.
+  sheets:
+    - /art/world/outdoor/structures/props/city-vehicles.json
+    - /art/world/outdoor/structures/props/dock-props.json
+    - /art/world/outdoor/structures/props/junk.json
+    - /art/world/outdoor/structures/props/port-props.json
+    - /art/world/outdoor/structures/props/port-yard-props.json
+    - /art/world/outdoor/biome/decor/decals.json
+    - /art/world/outdoor/biome/decor/ground-cover.json
+    - /art/world/indoor/props/industrial-props.json
+    - /art/world/outdoor/structures/props/sprite-placeholder.json
+  props:
+    - { block: 10, chance: 0.45, objects: { container-stack-*: 3, container-doors-open-*: 1, container-reefer-*: 1, container-rusted-through-*: 1, gantry-crane-*: 1 } }
+    - { block: 5, chance: 0.4, objects: { mooring-bollard*: 3, mooring-bitt-*: 1, mooring-cleat-*: 1, hawser-coil: 2, anchor-chain-heap*: 1, life-ring-post: 1, quay-floodlight-mast*: 1 }, shore: 4 }
+    - { block: 14, chance: 0.5, objects: { cargo-ship-*: 1, tugboat-*: 1, lighthouse-*: 1, dry-dock-*: 1 }, shore: 6 }  # TODO(art): cargo-ship-*, tugboat-*, lighthouse-*, dry-dock-*
+    - { block: 8, chance: 0.3, objects: { fish-market-*: 2, crab-traps-stacked: 1, crab-trap: 1, rope-coil: 1, ship-anchor: 1, channel-buoy-*: 1, mooring-buoy: 1 } }  # TODO(art): fish-market-*
+    - { block: 6, chance: 0.35, objects: { oil-drum-rusty: 3, oil-drum-rusty-cluster-*: 1, pallet-stack-*: 2, pallet-flat-*: 2, tire-pile-3-*: 1, tire-single-*: 1, scrap-pile-*: 1 } }
+    - { block: 10, chance: 0.25, objects: { box-truck-*: 1, semi-truck-*: 1, forklift-charger*: 1, safety-bollard: 2, hand-truck*: 1 } }  # TODO(art): semi-truck-*
+  decals:
+    - { block: 3, chance: 0.3, objects: { oil-stain-*: 3, oil-puddle-*: 2, scorch-mark-*: 1, shell-casings: 1 } }
+    - { block: 5, chance: 0.2, objects: { puddle-*: 2, storm-drain-grate*: 1 } }
+  roads: { paved-road: 3, gravel-path: 1, rail-road: 1 }
+  walls: { materials: { concrete: 1 }, damage: heavy, overgrown: 0.05 }
+  fences: { metal_fence_c: 1 }
+  interactables:
+    - { types: { metal_crate: 0.25, wooden_crate: 0.25, metal_barrel: 0.2, wooden_barrel: 0.15, metal_box: 0.15, toolbox: 0.1 }, count: [2, 4], at: [compound] }
+    - { types: { wooden_barrel: 0.4, metal_barrel: 0.25, wooden_crate: 0.35, toolbox: 0.08, cardboard_box_pile: 0.1 }, count: [1, 3], at: [building_side] }
+    - { types: { wooden_crate: 0.4, wooden_barrel: 0.35, metal_box: 0.25, cardboard_box_pile: 0.15 }, count: [0, 2], at: [building_south] }
+    - { types: { metal_crate: 0.4, wooden_crate: 0.4, toolbox: 0.2 }, count: [2, 5], at: [compound, open] }
+    - { types: { generator: 1 }, count: [0, 1], at: [building_side] }
+    - { types: { warehouse_door: 1 }, count: [0, 1], at: [building_side] }
+  mountedWeapons: { mounted_50cal: 3, mounted_minigun: 2, mounted_mk19: 2, mounted_potato_cannon: 2, mounted_scrap_ballista: 2, mounted_twin_aa: 1, mounted_recoilless: 1, mounted_cupola: 2, mounted_rocket_pods: 1, mounted_sonic_dish: 1, sentry_m1919: 2, sentry_mortar: 2 }
+  worldEffects:
+    - { types: { smolder_small: 0.7, smolder_tall: 0.3 }, chance: 0.01, on: [concrete-floor, paved-road] }
   effects: []
 
 - id: container-yard
@@ -30,9 +61,31 @@
     - pick: [{ building: port-straddle-shed, facing: s, height: 2, condition: intact }]
     - pick: [{ building: port-customs-shed, facing: s, height: 1, condition: intact }]
     - pick: [{ building: port-straddle-shed, facing: s, height: 2, condition: intact }]
-  sheets: []
-  props: []
-  decals: []
+  # A container terminal on the shore: stacks three high in rows, straddle carriers and reach stackers between them, a crane on the quay, floodlight masts, a gatehouse, chain-link all round.
+  sheets:
+    - /art/world/outdoor/structures/props/barriers.json
+    - /art/world/outdoor/structures/props/port-props.json
+    - /art/world/outdoor/structures/props/port-yard-props.json
+    - /art/world/outdoor/biome/decor/airfield-decals.json
+    - /art/world/outdoor/biome/decor/decals.json
+    - /art/world/outdoor/biome/decor/ground-cover.json
+    - /art/world/indoor/props/industrial-props.json
+    - /art/world/outdoor/structures/props/sprite-placeholder.json
+  props:
+    - { block: 6, chance: 0.6, objects: { container-stack-*: 5, container-doors-open-*: 1, container-reefer-*: 1, container-rusted-through-*: 1, container-crushed-*: 1 } }
+    - { block: 12, chance: 0.4, objects: { straddle-carrier-*: 2, gantry-crane-*: 1, quay-floodlight-mast*: 2, semi-truck-*: 1 } }  # TODO(art): straddle-carrier-*, semi-truck-*
+    - { block: 6, chance: 0.3, objects: { mooring-bollard*: 2, hawser-coil: 1, safety-bollard: 2, pallet-stack-*: 1, oil-drum-rusty: 1, boom-gate-*: 1, jersey-barrier-*: 1 } }
+  decals:
+    - { block: 3, chance: 0.3, objects: { oil-stain-*: 2, tyre-skid-*: 2, asphalt-seam-*: 1, puddle-*: 1 } }
+  roads: { paved-road: 4, gravel-path: 1 }
+  walls: { materials: { concrete: 1 }, damage: heavy, overgrown: 0.05 }
+  fences: { metal_fence_c: 1 }
+  interactables:
+    - { types: { metal_crate: 0.5, wooden_crate: 0.3, toolbox: 0.2 }, count: [3, 6], at: [compound, open] }
+    - { types: { wooden_barrel: 0.4, metal_barrel: 0.25, wooden_crate: 0.35, toolbox: 0.08, cardboard_box_pile: 0.1 }, count: [1, 3], at: [building_side] }
+    - { types: { generator: 1 }, count: [0, 1], at: [building_side] }
+  mountedWeapons: { mounted_scrap_ballista: 3, mounted_potato_cannon: 2, sentry_m1919: 1, mounted_50cal: 1 }
+  worldEffects: []
   effects: []
 
 - id: ocean-island
@@ -41,10 +94,30 @@
   nearWater: true
   zones: []
   paths: null
-  buildings: []
-  sheets: []
-  props: []
-  decals: []
+  buildings:
+    - pick: [{ building: shanties-shanty-tarp, facing: s, height: 1, condition: intact }]  # the castaway's tarp hut
+  # A castaway's island: one palm over the sand, driftwood and flotsam on the beach, SOS in rocks, a tarp hut.
+  sheets:
+    - /art/world/outdoor/structures/props/junk.json
+    - /art/world/outdoor/biome/props/boulders.json
+    - /art/world/outdoor/biome/props/woods-props.json
+    - /art/world/outdoor/biome/decor/ground-cover.json
+    - /art/world/outdoor/biome/props/sprite-placeholder.json
+    - /art/world/outdoor/biome/decor/sprite-placeholder.json
+  props:
+    - { block: 8, chance: 0.5, objects: { palm-tree-*: 2 } }  # TODO(art): palm-tree-*
+    - { block: 5, chance: 0.35, objects: { driftwood-*: 3, rock-medium-*: 1, rock-large-*: 1 }, shore: 4 }  # TODO(art): driftwood-*
+    - { block: 12, chance: 0.5, objects: { sos-rocks-*: 1, campfire-ring-*: 1, rowboat-half-sunk-*: 1, rowboat-flipped-*: 1 }, shore: 5 }  # TODO(art): sos-rocks-*
+  decals:
+    - { block: 4, chance: 0.2, objects: { puddle-*: 1 } }
+  roads: {  }
+  walls: null
+  fences: {  }
+  interactables:
+    - { types: { wooden_crate: 0.5, wooden_barrel: 0.3, wooden_chest: 0.2 }, count: [1, 2], at: [building_side, open] }
+    - { types: { wooden_sign: 1 }, count: [0, 1], at: [open] }
+  mountedWeapons: {  }
+  worldEffects: []
   effects: []
 
 - id: broken-bridge
@@ -53,10 +126,35 @@
   nearWater: true
   zones: []
   paths: { material: paved-road, width: 2 }
-  buildings: []
-  sheets: []
-  props: []
-  decals: []
+  buildings:
+    - pick: [{ building: [guardshacks-guardshack-block, guardshacks-guardshack-steel], facing: s, height: 1, condition: [abandoned-1, abandoned-2] }]  # the toll booth at the near end
+  # A bridge blown in half: the deck pieces, piers in the water, a suspension tower trailing cables, guardrails, wrecks stopped at the gap, a toll booth at the near end.
+  sheets:
+    - /art/world/outdoor/structures/props/barriers.json
+    - /art/world/outdoor/structures/props/city-vehicles.json
+    - /art/world/outdoor/structures/props/military.json
+    - /art/world/outdoor/structures/props/street-props.json
+    - /art/world/outdoor/biome/decor/airfield-decals.json
+    - /art/world/outdoor/biome/decor/decals.json
+    - /art/world/outdoor/structures/props/sprite-placeholder.json
+    - /art/world/outdoor/structures/bridge/sprite-placeholder.json
+  props:
+    - { block: 8, chance: 0.5, objects: { bridge-deck-*: 4, bridge-pier-*: 2, guardrail-*: 3 }, shore: 8 }  # TODO(art): bridge-deck-*, bridge-pier-*, guardrail-*
+    - { block: 16, chance: 0.5, objects: { suspension-tower-*: 1 }, shore: 8 }  # TODO(art): suspension-tower-*
+    - { block: 8, chance: 0.35, objects: { car-wreck-sedan-*: 3, car-wreck-pickup-*: 1, box-truck-*: 1, jersey-barrier-*: 2, road-barricade-*: 1, traffic-cone-*: 2, sandbag-wall-*: 1 } }  # TODO(art): car-wreck-sedan-*, car-wreck-pickup-*
+  decals:
+    - { block: 5, chance: 0.25, objects: { asphalt-seam-*: 2, asphalt-patch: 2, tyre-skid-*: 1, oil-stain-*: 1 } }
+    - { block: 4, chance: 0.2, objects: { scorch-mark-*: 2, blood-*: 1, shell-casings: 1 } }
+  roads: { paved-road: 4 }
+  walls: null
+  fences: { guardrail: 1 }
+  interactables:
+    - { types: { wooden_crate: 0.4, wooden_barrel: 0.4, metal_barrel: 0.2 }, count: [1, 3], at: [open] }
+    - { types: { wooden_barrel: 0.4, metal_barrel: 0.25, wooden_crate: 0.35, toolbox: 0.08, cardboard_box_pile: 0.1 }, count: [1, 3], at: [building_side] }
+    - { types: { ammo_crate_stack: 0.5, supply_crate_stack: 0.5 }, count: [0, 2], at: [open] }
+  mountedWeapons: { mounted_50cal: 2, sentry_m1919: 1 }
+  worldEffects:
+    - { types: { smolder_small: 0.7, smolder_tall: 0.3 }, chance: 0.02, on: [paved-road] }
   effects: []
 
 - id: lake-docks
@@ -69,9 +167,40 @@
     - pick: [{ building: boathouses-boathouse-tin, facing: s, height: 1, condition: intact }]
     - pick: [{ building: boathouses-boathouse-shake, facing: s, height: 1, condition: intact }]
     - pick: [{ building: boathouses-boathouse-leanto, facing: s, height: 1, condition: intact }]
-  sheets: []
-  props: []
-  decals: []
+  # Boathouses and docks on the lake: plank docks and a pier out over the water, moored and beached rowboats, canoe racks, tackle and crab traps, the fish table, a stilt shack, a bait shop.
+  sheets:
+    - /art/world/outdoor/structures/props/broadcast-yard-props.json
+    - /art/world/outdoor/structures/props/dock-props.json
+    - /art/world/outdoor/structures/props/junk.json
+    - /art/world/outdoor/structures/props/street-props.json
+    - /art/world/outdoor/structures/props/yard-props.json
+    - /art/world/outdoor/biome/props/logs.json
+    - /art/world/outdoor/biome/props/shrubs.json
+    - /art/world/outdoor/biome/props/woods-props.json
+    - /art/world/outdoor/biome/decor/botanical-decals.json
+    - /art/world/outdoor/biome/decor/ground-cover.json
+    - /art/world/outdoor/biome/decor/shore-props.json
+    - /art/world/outdoor/structures/props/sprite-placeholder.json
+    - /art/world/outdoor/biome/decor/sprite-placeholder.json
+  props:
+    - { block: 4, chance: 0.5, objects: { dock-planks-*: 3, pier-planks-*: 1 }, shore: 3 }
+    - { block: 8, chance: 0.4, objects: { rowboat-moored-*: 2, rowboat-swamped-*: 1, rowboat-beached-*: 1, rowboat-half-sunk-*: 1 }, shore: 3 }
+    - { block: 6, chance: 0.3, objects: { tackle-box*: 1, rope-coil: 2, crab-trap: 1, crab-traps-stacked: 1, bait-bucket: 1, fish-cleaning-table-*: 1, canoe-rack-*: 1, hermit-journal-crate*: 1 } }  # TODO(art): canoe-rack-*
+    - { block: 8, chance: 0.25, objects: { firewood-stack-*: 1, propane-tank-*: 1, campfire-ring-*: 1, bench-*: 1, driftwood-*: 1 } }  # TODO(art): driftwood-*
+    - { block: 4, chance: 0.2, objects: { reeds-*: 3, cattails-*: 2, log-*: 1, bush-dense-*: 1 }, shore: 3 }
+  decals:
+    - { block: 4, chance: 0.2, objects: { puddle-*: 2, mud-footprints-*: 1 } }
+  roads: { dirt-path: 3, gravel-path: 1 }
+  walls: { materials: { stone: 2, hedge: 1 }, damage: partial, overgrown: 0.35 }
+  fences: { picket-fence: 1, farm-fence: 1 }
+  interactables:
+    - { types: { wooden_barrel: 0.4, metal_barrel: 0.25, wooden_crate: 0.35, toolbox: 0.08, cardboard_box_pile: 0.1 }, count: [1, 3], at: [building_side] }
+    - { types: { wooden_crate: 0.5, wooden_barrel: 0.5 }, count: [1, 2], at: [trail] }
+    - { types: { wooden_crate: 0.4, wooden_barrel: 0.4, metal_barrel: 0.2 }, count: [1, 3], at: [open] }
+    - { types: { wooden_crate: 0.6, wooden_barrel: 0.4 }, count: [1, 2], at: [building_south] }
+    - { types: { wooden_sign: 1 }, count: [1, 2], at: [trail] }
+  mountedWeapons: {  }
+  worldEffects: []
   effects: []
 
 - id: pump-house
@@ -84,7 +213,34 @@
     - pick: [{ building: pumphouses-pumphouse-block, facing: s, height: 1, condition: intact }]
     - pick: [{ building: pumphouses-pumphouse-brick, facing: s, height: 1, condition: intact }]
     - pick: [{ building: pumphouses-substation-concrete, facing: s, height: 1, condition: intact }]
-  sheets: []
-  props: []
-  decals: []
+  # The water works on the lake: pump houses and the substation, a settling basin, the sluice gate on the spillway, the water tower, pipe runs and valves, a transformer yard behind chain-link.
+  sheets:
+    - /art/world/outdoor/structures/props/barriers.json
+    - /art/world/outdoor/structures/props/military.json
+    - /art/world/outdoor/structures/props/street-props.json
+    - /art/world/outdoor/biome/props/boulders.json
+    - /art/world/outdoor/biome/props/shrubs.json
+    - /art/world/outdoor/biome/decor/decals.json
+    - /art/world/outdoor/biome/decor/ground-cover.json
+    - /art/world/indoor/props/industrial-props.json
+    - /art/world/outdoor/structures/props/sprite-placeholder.json
+  props:
+    - { block: 10, chance: 0.5, objects: { settling-tank-*: 1, sluice-gate-*: 1, water-tower-*: 1 }, shore: 6 }  # TODO(art): settling-tank-*, sluice-gate-*, water-tower-*
+    - { block: 6, chance: 0.35, objects: { pipe-run-*: 3, transformer-box-*: 1, substation-caged: 1, oil-drum-rusty: 2, pallet-stack-*: 1 } }
+    - { block: 8, chance: 0.2, objects: { jersey-barrier-*: 1, warning-sign-restricted-*: 1, telephone-pole-*: 1, transmission-pylon-*: 1 } }  # TODO(art): transmission-pylon-*
+    - { block: 4, chance: 0.2, objects: { reeds-*: 2, cattails-*: 2, bush-dense-*: 1, rock-medium-*: 1 }, shore: 3 }
+  decals:
+    - { block: 4, chance: 0.25, objects: { puddle-*: 3, oil-stain-*: 1, storm-drain-grate*: 1 } }
+  roads: { gravel-path: 3, paved-road: 1 }
+  walls: { materials: { concrete: 1 }, damage: heavy, overgrown: 0.05 }
+  fences: { metal_fence_c: 1 }
+  interactables:
+    - { types: { wooden_barrel: 0.4, metal_barrel: 0.25, wooden_crate: 0.35, toolbox: 0.08, cardboard_box_pile: 0.1 }, count: [1, 3], at: [building_side] }
+    - { types: { toolbox: 0.6, metal_box: 0.4 }, count: [1, 2], at: [building_side, compound] }
+    - { types: { generator: 1 }, count: [0, 1], at: [building_side] }
+    - { types: { manhole: 1 }, count: [0, 1], at: [open] }
+    - { types: { vent_shaft: 1 }, count: [0, 1], at: [building_side] }
+  mountedWeapons: {  }
+  worldEffects:
+    - { types: { steam: 1 }, chance: 0.03, on: [metal-grate] }
   effects: []

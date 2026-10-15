@@ -1,0 +1,156 @@
+# Broadcast and tower pieces (radio-towers.json, broadcast-yard-props.json): lattice towers, the guyed mast, the microwave relay, guy anchors,
+# equipment cabinets, the ice bridge, the uplink dish, antennas and the station sign. Scenery with a foot collider; the radio tower hill, the
+# radar domes and a relay by a base.
+# A lattice tower: tall (1x6, red-white or dark), giant (2x8), leaning, snapped or collapsed (7x2).
+- id: lattice-tower
+  sheet: /art/world/outdoor/structures/props/radio-towers.json
+  object: lattice-tower-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0xda2a2a, damaged: 0xda2a2a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# The station's guyed mast, 3x9.
+- id: guyed-mast
+  sheet: /art/world/outdoor/structures/props/radio-towers.json
+  object: guyed-mast*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0xda2a2a, damaged: 0xda2a2a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A microwave relay tower, 2x7, intact or damaged.
+- id: microwave-relay-tower
+  sheet: /art/world/outdoor/structures/props/radio-towers.json
+  object: microwave-relay-tower*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x8a8a8a, damaged: 0x8a8a8a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A guy-wire anchor block.
+- id: guy-anchor
+  sheet: /art/world/outdoor/structures/props/radio-towers.json
+  object: guy-anchor
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x6a6a6a, damaged: 0x6a6a6a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# An equipment cabinet at a tower's foot, intact or smashed.
+- id: tower-equipment-cabinet
+  sheet: /art/world/outdoor/structures/props/radio-towers.json
+  object: tower-equipment-cabinet*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x8a8a8a, damaged: 0x8a8a8a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# The cable ice bridge from the tower to the hall, 3x1.
+- id: ice-bridge
+  sheet: /art/world/outdoor/structures/props/radio-towers.json
+  object: ice-bridge-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x8a8a8a, damaged: 0x8a8a8a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A 3x3 uplink dish, intact or damaged.
+- id: uplink-dish
+  sheet: /art/world/outdoor/structures/props/broadcast-yard-props.json
+  object: uplink-dish*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0xcacaca, damaged: 0xcacaca }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A log-periodic antenna (2x4), whip antennas (1x2), a wire dipole (4x4).
+- id: antenna
+  sheet: /art/world/outdoor/structures/props/broadcast-yard-props.json
+  object: log-periodic-antenna*|whip-antennas|wire-dipole-antenna
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x8a8a8a, damaged: 0x8a8a8a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# The WKZD entrance sign, 3x2, intact or broken.
+- id: broadcast-sign
+  sheet: /art/world/outdoor/structures/props/broadcast-yard-props.json
+  object: broadcast-sign*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x2a4a9a, damaged: 0x2a4a9a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null

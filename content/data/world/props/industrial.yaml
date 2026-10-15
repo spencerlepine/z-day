@@ -1,0 +1,300 @@
+# Industrial yard pieces (industrial-props.json, shared with the factory interiors): shipping containers, oil drums, pallets, transformers, a
+# caged substation, pipe runs and radio masts, plus the oil field's and the power plant's big iron (art not drawn yet). Scenery with a foot
+# collider; the warehouse and factory yards, the junkyard, the oil field and the broadcast station's back lot.
+# Corrugated containers, rust / olive / blue-grey, lying east-west (3x2) or north-south (2x3).
+- id: shipping-container
+  sheet: /art/world/indoor/props/industrial-props.json
+  object: shipping-container-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x7a4a2a, damaged: 0x7a4a2a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A single rusty drum.
+- id: oil-drum
+  sheet: /art/world/indoor/props/industrial-props.json
+  object: oil-drum-rusty
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x5a3a1e, damaged: 0x5a3a1e }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# Three drums huddled on a 2x2.
+- id: oil-drum-cluster
+  sheet: /art/world/indoor/props/industrial-props.json
+  object: oil-drum-rusty-cluster-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x5a3a1e, damaged: 0x5a3a1e }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A pallet lying flat; walk-over decor (no collider on the sheet).
+- id: pallet-flat
+  sheet: /art/world/indoor/props/industrial-props.json
+  object: pallet-flat-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x9a7a4a, damaged: 0x9a7a4a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# Pallets stacked waist high.
+- id: pallet-stack
+  sheet: /art/world/indoor/props/industrial-props.json
+  object: pallet-stack-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x9a7a4a, damaged: 0x9a7a4a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A pad-mounted transformer, olive or rusted through, 2x2.
+- id: transformer-box
+  sheet: /art/world/indoor/props/industrial-props.json
+  object: transformer-box-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x4a5a3a, damaged: 0x4a5a3a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A fenced substation, 3x3.
+- id: substation-caged
+  sheet: /art/world/indoor/props/industrial-props.json
+  object: substation-caged
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x6a6a6a, damaged: 0x6a6a6a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# Pipe runs: straight, with a valve, leaking sludge, vertical and a corner.
+- id: pipe-run
+  sheet: /art/world/indoor/props/industrial-props.json
+  object: pipe-run-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x6a6a6a, damaged: 0x6a6a6a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A lattice radio mast, full, medium or snapped.
+- id: radio-mast
+  sheet: /art/world/indoor/props/industrial-props.json
+  object: radio-mast-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x8a8a8a, damaged: 0x8a8a8a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: pumpjack
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: pumpjack-*  # TODO(art): pumpjack-* in props/oil-props.json: a nodding-donkey oil pumpjack, 3x2, intact and seized / rusted; the oil field
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x3a3a3a, damaged: 0x3a3a3a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: oil-derrick
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: oil-derrick-*  # TODO(art): oil-derrick-* in props/oil-props.json: a tall lattice drilling derrick, 3x3 base, intact and collapsed
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x4a4a4a, damaged: 0x4a4a4a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: wellhead
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: wellhead-*  # TODO(art): wellhead-* in props/oil-props.json: a wellhead valve tree (christmas tree), 1x2
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x8a2a2a, damaged: 0x8a2a2a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: flare-stack
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: flare-stack-*  # TODO(art): flare-stack-* in props/oil-props.json: a flare stack, 1x4, lit (static flame) and cold
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x8a8a8a, damaged: 0x8a8a8a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: tanker-truck
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: tanker-truck-*  # TODO(art): tanker-truck-* in props/oil-props.json: a fuel tanker truck, intact and burnt, horizontal 6x3 and vertical 3x6
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x9a9a9a, damaged: 0x9a9a9a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: transmission-pylon
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: transmission-pylon-*  # TODO(art): transmission-pylon-* in props/power-props.json: a high-voltage lattice pylon, 2x2 base, tall, upright and toppled; the power plant and the oil field
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x8a8a8a, damaged: 0x8a8a8a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: exhaust-stack
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: exhaust-stack-*  # TODO(art): exhaust-stack-* in props/power-props.json: a 2x2 concrete exhaust stack, tall; the power plant and the factory
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x7a7a7a, damaged: 0x7a7a7a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: smokestack
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: smokestack-*  # TODO(art): smokestack-* in props/power-props.json: a brick factory smokestack, 2x2, tall, intact and snapped; the industrial wasteland
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x6a4a3a, damaged: 0x6a4a3a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: pipe-rack-bridge
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: pipe-rack-bridge-*  # TODO(art): pipe-rack-bridge-* in props/power-props.json: an overhead pipe rack the player walks under, 4x1 horizontal and 1x4 vertical
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x6a6a6a, damaged: 0x6a6a6a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null

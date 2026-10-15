@@ -343,6 +343,7 @@ export function freshDefaultState() {
 		activeDebuffs: [] as DebuffRecord[],
 		completedScenes: {} as Record<string, boolean>,
 		pendingSceneId: null as string | null,
+		lastAreaId: null as string | null,
 	};
 }
 
@@ -525,6 +526,13 @@ export interface GameState {
 	 * id — written by a build that crashed before clearing it — replaying a scene forever.
 	 */
 	pendingSceneId: string | null;
+	/**
+	 * The overworld area (`OverworldArea.id`) the player is standing in, or null between areas.
+	 * The location card and the `room_entered` event fire when this changes, so persisting it is
+	 * what stops a reload from announcing the area the player never left. Set by
+	 * `trackOverworld` as they walk and on arrival through a door.
+	 */
+	lastAreaId: string | null;
 	modifyHealth: (amount: number) => void;
 	/**
 	 * Adds to (or drains from) the hunger meter, clamped into `0..maxHunger` — the mirror of
@@ -618,6 +626,7 @@ export interface GameState {
 	markSceneComplete: (sceneId: string) => void;
 	isSceneComplete: (sceneId: string) => boolean;
 	setPendingScene: (sceneId: string | null) => void;
+	setLastArea: (areaId: string | null) => void;
 	tameDog: (dog: DogSave) => boolean;
 	removeDog: (id: string) => void;
 	getTamedDogs: () => DogSave[];
@@ -1458,6 +1467,8 @@ export const gameStore = createStore<GameState>()(
 				isSceneComplete: (sceneId) => get().completedScenes[sceneId] === true,
 
 				setPendingScene: (sceneId) => set({ pendingSceneId: sceneId }),
+
+				setLastArea: (areaId) => set({ lastAreaId: areaId }),
 
 				setMasterVolume: (v) =>
 					set({ masterVolume: Math.min(1.0, Math.max(0, v)) }),

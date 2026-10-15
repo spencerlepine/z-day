@@ -1,0 +1,53 @@
+# Barriers (barriers.json): road barricades, jersey barriers and boom gates. Scenery with a foot collider; checkpoints, road closures, the
+# airfield gate and the town's blocked streets.
+# A striped sawhorse barricade, either way round or toppled.
+- id: road-barricade
+  sheet: /art/world/outdoor/structures/props/barriers.json
+  object: road-barricade-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0xda8a2a, damaged: 0xda8a2a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A concrete jersey barrier, either way round, intact or cracked.
+- id: jersey-barrier
+  sheet: /art/world/outdoor/structures/props/barriers.json
+  object: jersey-barrier-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x9a9a9a, damaged: 0x9a9a9a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A checkpoint boom gate, lowered (3x1 / 1x3), snapped or raised.
+- id: boom-gate
+  sheet: /art/world/outdoor/structures/props/barriers.json
+  object: boom-gate-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0xda2a2a, damaged: 0xda2a2a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null

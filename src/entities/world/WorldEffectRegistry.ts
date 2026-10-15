@@ -4,8 +4,11 @@
  * visual: no collider, no interactable, never saved; the map is their only source.
  *
  * Mirrors `WorldEffect` in `.claude/tools/data/maps/lib/vocabulary.mjs`. A new effect is an enum
- * value there and here plus one `WORLD_EFFECT_DEFS` entry; `WorldEffectSystem` switches on nothing.
+ * value there and here plus one entry in `content/data/world/effects/` (loaded by
+ * `src/content/worldEffects.ts`); `WorldEffectSystem` switches on nothing.
  */
+
+import { WORLD_EFFECTS } from '../../content/worldEffects';
 
 export enum WorldEffectType {
 	SMOLDER_SMALL = 'smolder_small',
@@ -27,26 +30,11 @@ export interface WorldEffectDef {
 	groundRow: number;
 }
 
-export const WORLD_EFFECT_DEFS: Record<WorldEffectType, WorldEffectDef> = {
-	// Anchor row 14 of a 16 px cell: the fire's base sits on the tile, its art filling the tile.
-	[WorldEffectType.SMOLDER_SMALL]: {
-		sheet: 'smolder-small',
-		atlas: '/art/world/shared/vfx/smolder-small.json',
-		groundRow: 14,
-	},
-	// The same ground row, so the bottom 16 px land exactly where the small variant's do.
-	[WorldEffectType.SMOLDER_TALL]: {
-		sheet: 'smolder-tall',
-		atlas: '/art/world/shared/vfx/smolder-tall.json',
-		groundRow: 14,
-	},
-	// The source at the grate cell's centre, so the column rises out of the middle of it.
-	[WorldEffectType.STEAM]: {
-		sheet: 'steam',
-		atlas: '/art/world/shared/vfx/steam.json',
-		groundRow: 8,
-	},
-};
+/** The YAML under `content/data/world/effects/`, keyed by every `WorldEffectType` (`worldEffects.test.ts` holds the two in sync). */
+export const WORLD_EFFECT_DEFS = WORLD_EFFECTS as Record<
+	WorldEffectType,
+	WorldEffectDef
+>;
 
 /**
  * One placed effect on a map, in tiles. Emitted by `.claude/tools/data/maps/generate-maps.mjs`, never

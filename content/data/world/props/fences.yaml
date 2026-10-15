@@ -6,6 +6,8 @@
 # which is why the generator no longer places one: a fence enclosure gets an open gap instead (placeFenceEnclosure). Kept for when the
 # art and the open/close behaviour land; nothing on a map references it today.
 - id: fence_gate
+  sheet: ''
+  object: ''
   sprites: { intact: chain-link-fence-b, damaged: chain-link-fence-b }
   fallbackColor: { intact: 0x7a7a7a, damaged: 0x5a5a5a }
   tileWidth: 1
@@ -32,6 +34,8 @@
     invisible: false
     triggerInset: 0
 - id: metal_fence_tl
+  sheet: ''
+  object: ''
   sprites: { intact: chain-link-fence-tl, damaged: chain-link-fence-tl }
   fallbackColor: { intact: 0x7a7a7a, damaged: 0x5a5a5a }
   tileWidth: 1
@@ -58,6 +62,8 @@
     invisible: false
     triggerInset: 0
 - id: metal_fence_t
+  sheet: ''
+  object: ''
   sprites: { intact: chain-link-fence-t, damaged: chain-link-fence-t }
   fallbackColor: { intact: 0x7a7a7a, damaged: 0x5a5a5a }
   tileWidth: 1
@@ -84,6 +90,8 @@
     invisible: false
     triggerInset: 0
 - id: metal_fence_tr
+  sheet: ''
+  object: ''
   sprites: { intact: chain-link-fence-tr, damaged: chain-link-fence-tr }
   fallbackColor: { intact: 0x7a7a7a, damaged: 0x5a5a5a }
   tileWidth: 1
@@ -110,6 +118,8 @@
     invisible: false
     triggerInset: 0
 - id: metal_fence_l
+  sheet: ''
+  object: ''
   sprites: { intact: chain-link-fence-l, damaged: chain-link-fence-l }
   fallbackColor: { intact: 0x7a7a7a, damaged: 0x5a5a5a }
   tileWidth: 1
@@ -136,6 +146,8 @@
     invisible: false
     triggerInset: 0
 - id: metal_fence_c
+  sheet: ''
+  object: ''
   sprites: { intact: chain-link-fence-c, damaged: chain-link-fence-c }
   fallbackColor: { intact: 0x7a7a7a, damaged: 0x5a5a5a }
   tileWidth: 1
@@ -162,6 +174,8 @@
     invisible: false
     triggerInset: 0
 - id: metal_fence_r
+  sheet: ''
+  object: ''
   sprites: { intact: chain-link-fence-r, damaged: chain-link-fence-r }
   fallbackColor: { intact: 0x7a7a7a, damaged: 0x5a5a5a }
   tileWidth: 1
@@ -188,6 +202,8 @@
     invisible: false
     triggerInset: 0
 - id: metal_fence_bl
+  sheet: ''
+  object: ''
   sprites: { intact: chain-link-fence-bl, damaged: chain-link-fence-bl }
   fallbackColor: { intact: 0x7a7a7a, damaged: 0x5a5a5a }
   tileWidth: 1
@@ -214,6 +230,8 @@
     invisible: false
     triggerInset: 0
 - id: metal_fence_b
+  sheet: ''
+  object: ''
   sprites: { intact: chain-link-fence-b, damaged: chain-link-fence-b }
   fallbackColor: { intact: 0x7a7a7a, damaged: 0x5a5a5a }
   tileWidth: 1
@@ -240,6 +258,8 @@
     invisible: false
     triggerInset: 0
 - id: metal_fence_br
+  sheet: ''
+  object: ''
   sprites: { intact: chain-link-fence-br, damaged: chain-link-fence-br }
   fallbackColor: { intact: 0x7a7a7a, damaged: 0x5a5a5a }
   tileWidth: 1

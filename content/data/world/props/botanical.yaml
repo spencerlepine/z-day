@@ -1,0 +1,373 @@
+# Garden pieces (botanical-props.json): the fountain, birdbath, topiary, box hedges, planters, raised beds, arbors, trellises, sundial, statues,
+# signs, the gardeners' tools and the gate arch, plus the maze's and the island's pieces not drawn yet. Scenery with a foot collider (plant
+# labels and a fallen trellis walk through); the botanical gardens, the hedge maze and a church or hospital forecourt.
+# A three-tier fountain, 3x3, running dry or broken.
+- id: fountain-tiered
+  sheet: /art/world/outdoor/biome/props/botanical-props.json
+  object: fountain-tiered*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x9a9a9a, damaged: 0x9a9a9a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A birdbath, standing or toppled.
+- id: birdbath
+  sheet: /art/world/outdoor/biome/props/botanical-props.json
+  object: birdbath*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x9a9a9a, damaged: 0x9a9a9a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# Topiary cones and balls, 1x2, clipped, overgrown or dead.
+- id: topiary
+  sheet: /art/world/outdoor/biome/props/botanical-props.json
+  object: topiary-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x2a6a2a, damaged: 0x2a6a2a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A 2x2 box hedge, clipped, overgrown or dead (the hedge wall material is outdoor-walls-hedge).
+- id: hedge-block
+  sheet: /art/world/outdoor/biome/props/botanical-props.json
+  object: hedge|hedge-overgrown|hedge-dead
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x2a6a2a, damaged: 0x2a6a2a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A stone urn planter, 1x2, standing or toppled.
+- id: urn-planter
+  sheet: /art/world/outdoor/biome/props/botanical-props.json
+  object: urn-planter*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x9a7a5a, damaged: 0x9a7a5a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A potted palm in a tub, 1x2, whole or cracked.
+- id: palm-tub
+  sheet: /art/world/outdoor/biome/props/botanical-props.json
+  object: palm-tub*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x5a8a3a, damaged: 0x5a8a3a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A 2x2 raised planting bed, planted, dead or dug over.
+- id: raised-bed
+  sheet: /art/world/outdoor/biome/props/botanical-props.json
+  object: raised-bed*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x5a4a2a, damaged: 0x5a4a2a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A rose arbor over the walk, 2x3, standing or collapsed.
+- id: rose-arbor
+  sheet: /art/world/outdoor/biome/props/botanical-props.json
+  object: rose-arbor*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0xdadada, damaged: 0xdadada }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A 2x2 trellis, standing or fallen (walk-through).
+- id: trellis
+  sheet: /art/world/outdoor/biome/props/botanical-props.json
+  object: trellis*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0xdadada, damaged: 0xdadada }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A sundial on its pedestal.
+- id: sundial
+  sheet: /art/world/outdoor/biome/props/botanical-props.json
+  object: sundial*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x9a9a9a, damaged: 0x9a9a9a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A garden statue, 1x2, standing or toppled (2x1).
+- id: statue
+  sheet: /art/world/outdoor/biome/props/botanical-props.json
+  object: statue*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x9a9a9a, damaged: 0x9a9a9a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A visitors' map board, 2x2, intact or smashed.
+- id: map-board
+  sheet: /art/world/outdoor/biome/props/botanical-props.json
+  object: map-board*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x6a4a2a, damaged: 0x6a4a2a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A fingerpost, 1x2, standing or fallen.
+- id: signpost
+  sheet: /art/world/outdoor/biome/props/botanical-props.json
+  object: signpost*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x6a4a2a, damaged: 0x6a4a2a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# Plant labels on stakes, walk-through.
+- id: plant-label
+  sheet: /art/world/outdoor/biome/props/botanical-props.json
+  object: plant-label*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0xdadada, damaged: 0xdadada }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A gardener's wheelbarrow, upright or tipped.
+- id: wheelbarrow
+  sheet: /art/world/outdoor/biome/props/botanical-props.json
+  object: wheelbarrow*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x5a5a5a, damaged: 0x5a5a5a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A hose reel, wound or spilled.
+- id: hose-reel
+  sheet: /art/world/outdoor/biome/props/botanical-props.json
+  object: hose-reel*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x2a6a2a, damaged: 0x2a6a2a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A compost heap, 2x1.
+- id: compost-heap
+  sheet: /art/world/outdoor/biome/props/botanical-props.json
+  object: compost-heap
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x4a3a2a, damaged: 0x4a3a2a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# The iron gate arch into the glasshouse garden, 4x3, open, chained or broken.
+- id: garden-gate-arch
+  sheet: /art/world/outdoor/biome/props/botanical-props.json
+  object: garden-gate-arch*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x2a2a2a, damaged: 0x2a2a2a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: hedge-archway
+  sheet: /art/world/outdoor/biome/props/sprite-placeholder.json
+  object: hedge-archway-*  # TODO(art): hedge-archway-* in biome/props/botanical-props.json: an arch cut through a hedge wall, 2x2 horizontal and vertical, walk-under; the hedge maze
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x2a6a2a, damaged: 0x2a6a2a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: maze-pedestal
+  sheet: /art/world/outdoor/biome/props/sprite-placeholder.json
+  object: maze-pedestal-*  # TODO(art): maze-pedestal-* in biome/props/botanical-props.json: the maze-centre stone pedestal with a plinth for the prize chest, 2x2; the hedge maze
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x9a9a9a, damaged: 0x9a9a9a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: garden-gate-piers
+  sheet: /art/world/outdoor/biome/props/sprite-placeholder.json
+  object: garden-gate-piers-*  # TODO(art): garden-gate-piers-* in biome/props/botanical-props.json: stone gate piers with iron gates between, 4x2, open and chained; the botanical gardens' entrance
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x7a7a7a, damaged: 0x7a7a7a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: palm-tree
+  sheet: /art/world/outdoor/biome/props/sprite-placeholder.json
+  object: palm-tree-*  # TODO(art): palm-tree-* in biome/props/palm-trees.json: coconut palms, 2x3, upright and leaning, and a palm stump; the ocean island
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x3a7a3a, damaged: 0x3a7a3a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null

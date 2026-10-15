@@ -1,0 +1,257 @@
+# Ground decals (decals.json, airfield-decals.json, botanical-decals.json): flat paint stamped on the ground, never colliding: blood, oil,
+# scorch, litter, brass, manholes and drains; tyre skids and asphalt cracks; leaf litter, gravel spill, petals, moss. Areas list these in
+# `decals`. The ground-cover.json puddles and oil puddles are the biomes' own and need no entry here.
+# Blood splatters and a pool.
+- id: blood-splatter
+  sheet: /art/world/outdoor/biome/decor/decals.json
+  object: blood-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x6a1a1a, damaged: 0x6a1a1a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: true
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# An oil stain on paving.
+- id: oil-stain
+  sheet: /art/world/outdoor/biome/decor/decals.json
+  object: oil-stain-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x1a1a1a, damaged: 0x1a1a1a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: true
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A scorch mark where something burnt.
+- id: scorch-mark
+  sheet: /art/world/outdoor/biome/decor/decals.json
+  object: scorch-mark-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x2a2a2a, damaged: 0x2a2a2a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: true
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# Blown newspaper.
+- id: newspaper-litter
+  sheet: /art/world/outdoor/biome/decor/decals.json
+  object: newspaper-litter-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0xcacaca, damaged: 0xcacaca }
+  tileWidth: 0
+  tileHeight: 0
+  flat: true
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# Spent brass.
+- id: shell-casings
+  sheet: /art/world/outdoor/biome/decor/decals.json
+  object: shell-casings
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0xbaa02a, damaged: 0xbaa02a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: true
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A closed manhole cover (the open one is the manhole interactable).
+- id: manhole-cover
+  sheet: /art/world/outdoor/biome/decor/decals.json
+  object: manhole-closed*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x3a3a3a, damaged: 0x3a3a3a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: true
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A kerbside storm drain grate.
+- id: storm-drain
+  sheet: /art/world/outdoor/biome/decor/decals.json
+  object: storm-drain-grate*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x3a3a3a, damaged: 0x3a3a3a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: true
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# Tyre skid marks on asphalt.
+- id: tyre-skid
+  sheet: /art/world/outdoor/biome/decor/airfield-decals.json
+  object: tyre-skid-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x2a2a2a, damaged: 0x2a2a2a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: true
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A 2x2 jet-blast scorch on the apron.
+- id: jet-blast-scorch
+  sheet: /art/world/outdoor/biome/decor/airfield-decals.json
+  object: jet-blast-scorch
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x2a2a2a, damaged: 0x2a2a2a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: true
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# Asphalt seams and patches.
+- id: asphalt-crack
+  sheet: /art/world/outdoor/biome/decor/airfield-decals.json
+  object: asphalt-seam-*|asphalt-patch
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x3a3a3a, damaged: 0x3a3a3a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: true
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# Leaf litter and wet leaf piles.
+- id: leaf-litter
+  sheet: /art/world/outdoor/biome/decor/botanical-decals.json
+  object: leaf-litter-*|leaf-pile-wet-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x6a5a2a, damaged: 0x6a5a2a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: true
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# Gravel spilt off a walk, stepping stones.
+- id: gravel-spill
+  sheet: /art/world/outdoor/biome/decor/botanical-decals.json
+  object: gravel-spill-*|stepping-stones-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x8a8a8a, damaged: 0x8a8a8a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: true
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# Pot shards, dead petals, clippings, trampled weeds.
+- id: garden-litter
+  sheet: /art/world/outdoor/biome/decor/botanical-decals.json
+  object: pot-shards-*|dead-petals-*|topiary-clippings-*|trampled-weeds-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x8a6a4a, damaged: 0x8a6a4a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: true
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# Moss on the stone, mud footprints.
+- id: moss-patch
+  sheet: /art/world/outdoor/biome/decor/botanical-decals.json
+  object: moss-patch-*|mud-footprints-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x3a6a2a, damaged: 0x3a6a2a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: true
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: helipad-decal
+  sheet: /art/world/outdoor/biome/decor/sprite-placeholder.json
+  object: helipad-decal-*  # TODO(art): helipad-decal-* in decor/decals.json: an H-in-a-circle helipad, 4x4 flat paint; the hospital and the military base
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0xdadada, damaged: 0xdadada }
+  tileWidth: 0
+  tileHeight: 0
+  flat: true
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null

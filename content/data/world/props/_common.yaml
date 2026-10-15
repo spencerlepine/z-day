@@ -5,17 +5,32 @@
 # src/content/interactables.ts into INTERACTABLE_DEFS (entities/world/InteractableRegistry.ts keeps the enums, the def type and the logic)
 # a prop is a world object that holds a cell: what it draws, what it blocks, how it takes damage and what it drops. Map placement is not here:
 # a map's interactables list names a prop (or container) id by `type` and gives x / y and the per-instance link (destination, arrival, ...)
+# two kinds of entry share this schema:
+#   an interactable (doors, hatches, breakables, ...): `sprites` names its frames, `interactable` says how the player meets it
+#   decor (street furniture, junk, wrecks, yard fences, ...; the families with `interactable: null`): scenery the generator scatters from an
+#     object sheet. It draws `object` out of `sheet` instead of `sprites`; its footprint, hitbox and layer (objects or ground-decor) are the
+#     sheet's, never copied here. An area names the object (or a `*` pattern of it) in its `props` / `decals` rules and lists the sheet in
+#     its `sheets` (world/areas/_common.yaml); these entries are the catalogue of what that object is and how it breaks
 # fields:
 #   id: unique across this folder and containers/; for an interactable it is the InteractableType enum value (code never spells one as a bare
-#     string), and what map files and saves store, so it is never renamed
+#     string), and what map files and saves store, so it is never renamed; decor ids are kebab-case, the art object's family name
+#     (tire-single, lamp-post-small), so no decor id can be mistaken for an InteractableType
+#   sheet: decor only: served path of the object sheet (/art/world/<kind folder>/<name>.json) holding it; '' for an interactable.
+#     A sprite-placeholder.json path stands in while the art is not drawn (with a TODO(art) note on the line)
+#   object: decor only: the object name in that sheet, or a `*` pattern covering its variants (tire-single-*: every tire-single-variation-N),
+#     or several of either joined by `|` (mooring-bollard*|hawser-coil) when one family spans unrelated names; '' for an interactable.
+#     Resolved by content/content.test.ts against the sheet, so a renamed object fails here, not on a map
 #   sprites: frame names in the interactable atlases, one per state: intact, and damaged (opened / broken / cut). Destroyed reuses damaged.
-#     A map instance may override them (MapInteractable.sprites: a door's wall material, a container's facing)
+#     A map instance may override them (MapInteractable.sprites: a door's wall material, a container's facing). '' / '' for decor
 #   fallbackColor: the rectangle drawn while a frame is missing, per state; hex numbers (0xrrggbb)
 #   tileWidth / tileHeight: cells the art spans, east and up from the instance's cell; the hitbox inside that span is `solid` on the drawn
-#     frame in its atlas JSON, never here, so it is tuned beside the pixels (FrameDef.solid in SpriteAtlas; no `solid` = the whole cell)
+#     frame in its atlas JSON, never here, so it is tuned beside the pixels (FrameDef.solid in SpriteAtlas; no `solid` = the whole cell).
+#     0 / 0 for decor: its size is the sheet object's `size`, its hitbox the object's `footprint`
 #   flat: lies in the ground, drawn under everything standing in its cell (hatches, holes, floor stairs)
 #   bulletCanPenetrate: bullets pass its collider (a chain-link fence, a slatted crate); false stops them
-#   durability: full health. Player hits and blasts take it INTACT (100%) -> DAMAGED (50%) -> DESTROYED (0%); 9999 = no blast ever changes it
+#   durability: full health. Player hits and blasts take it INTACT (100%) -> DAMAGED (50%) -> DESTROYED (0%); 9999 = no blast ever changes it;
+#     0 on decor = indestructible scenery (no breakable mechanic reads decor yet; a decor entry's durability, minState, smashEffect and
+#     lootTableId are its spec for when one does)
 #   minState: how far player hits can take it: intact (not at all) | damaged | destroyed; blasts ignore it
 #   destroyedBehavior: what DESTROYED leaves: persist (the damaged frame stays as wreckage, and a door's link stays alive) | remove (sprite and
 #     collider deleted, the cell becomes floor)
@@ -37,9 +52,11 @@
 #     invisible: draws nothing and is never met: only its transition rectangle (instance width / height). Only with alwaysOpen
 #     triggerInset: shrinks the transition trigger by this many tiles on every side; 0 = none
 # TODO_PENDING (spec fields not read by the game yet): requiredTool -> tools toolType + min gatherPower (bare hands when empty; today an
-#   interactable's tool is requiresItemId), isCraftingStation -> recipes station. Outdoor decor props (AREA-PLAN.md) extend this file with
-#   their own fields and interactable: null
+#   interactable's tool is requiresItemId), isCraftingStation -> recipes station; decor entries are not loaded by the game yet (the
+#   generator reads the areas' props rules and the sheets directly), they are the catalogue the placement task and a breakable pass read
 id: ''
+sheet: ''
+object: ''
 sprites:
   intact: ''
   damaged: ''

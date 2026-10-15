@@ -115,23 +115,41 @@ describe('content fields', () => {
 		expect(missing).toEqual([]);
 	});
 
-	// Fields that name entries of another folder by their bare id: a list of ids, or a map keyed by id (weights).
-	const FOLDER_REFS: Record<string, string> = {
-		spawnTables: 'data/spawn-tables/',
-		weather: 'data/weather/',
+	// Fields that name entries of other folders by their bare id: a list of ids, or a map keyed by id (weights). The field is matched
+	// by its path's tail (`.spawnTables`, or `.interactables[2].types`), so a `types` map means different folders under different rules.
+	const FOLDER_REFS: Record<string, string[]> = {
+		'.spawnTables': ['data/spawn-tables/'],
+		'.weather': ['data/weather/'],
+		'.fences': ['data/world/props/'],
+		'.mountedWeapons': ['data/mounted-weapons/'],
+		'.interactables[N].types': ['data/world/props/', 'data/containers/'],
+		'.worldEffects[N].types': ['data/world/effects/'],
 	};
+	const tailOf = (at: string, depth: number) =>
+		at
+			.replace(/\[\d+\]/g, '[N]')
+			.split(/(?=[.[])/)
+			.slice(-depth)
+			.join('');
 	it.each(Object.entries(FOLDER_REFS))(
 		'list only %s that exist in their folder',
-		(key, folder) => {
+		(tail, folders) => {
+			const depth = tail.split(/(?=[.[])/).length;
 			const ids = new Set(
 				contentEntries
-					.filter(({ file }) => file.startsWith(folder))
+					.filter(({ file }) =>
+						folders.some((folder) => file.startsWith(folder)),
+					)
 					.flatMap(({ data }) =>
 						(Array.isArray(data) ? data : []).map((e) => (e as Json)?.id),
 					),
 			);
 			const missing = allFields
-				.filter((f) => f.key === key && !f.at.startsWith(folder))
+				.filter(
+					(f) =>
+						tailOf(f.at, depth) === tail &&
+						!folders.some((folder) => f.at.startsWith(folder)),
+				)
 				.flatMap(({ at, value }) =>
 					(Array.isArray(value)
 						? value
@@ -442,6 +460,7 @@ describe('content -> art', () => {
 			const groundImages = new Set(ground.map((g) => g.image));
 			const problems = ((entry.sheets as string[]) ?? [])
 				.filter((url) => existsSync(join(REPO_ROOT, servedFile(url)))) // a missing file is the asset-path test's failure
+				.filter((url) => basename(url) !== 'sprite-placeholder.json') // a stand-in for art not drawn yet (placeholders report)
 				.filter((url) =>
 					url.endsWith('.png') ? !groundImages.has(url) : !sheetByUrl.has(url),
 				);
@@ -449,16 +468,35 @@ describe('content -> art', () => {
 		},
 	);
 
-	it.each(placers.map(({ file, entry }) => [at(file, entry), entry] as const))(
+	/** The object names a YAML file excuses from the sheet check: each named on a line carrying a `TODO(art)` note. */
+	const todoArtNames = (file: string) =>
+		readFileSync(join(CONTENT_DIR, file), 'utf8')
+			.split('\n')
+			.filter((line) => line.includes('TODO(art)'))
+			.join('\n');
+	const excusedByTodo = (file: string, name: string) =>
+		todoArtNames(file).includes(name);
+
+	it.each(
+		placers.map(({ file, entry }) => [at(file, entry), file, entry] as const),
+	)(
 		'%s: every object it places is in exactly one of its listed sheets',
-		(_, entry) => {
+		(_, file, entry) => {
 			const listed = ((entry.sheets as string[]) ?? []).filter((url) =>
 				url.endsWith('.json'),
 			);
 			const loaded = listed.flatMap((url) =>
 				sheetByUrl.has(url) ? [sheetByUrl.get(url)!] : [],
 			);
-			const someMissing = loaded.length < listed.length;
+			// A listed real sheet that does not exist yet (the asset-path test already fails on it) excuses every unresolved
+			// name, as before. A listed sprite-placeholder.json excuses only the objects the file marks with a TODO(art)
+			// note, so a placeholder never hides a misspelt object of a real sheet.
+			const isPlaceholder = (url: string) =>
+				basename(url) === 'sprite-placeholder.json';
+			const someMissing = listed.some(
+				(url) => !sheetByUrl.has(url) && !isPlaceholder(url),
+			);
+			const hasPlaceholder = listed.some(isPlaceholder);
 			const forest = (entry.forest ?? {}) as { species?: string[] };
 			const speciesSheets = (forest.species ?? []).map((s) => `${s}-trees`);
 			const problems = [
@@ -475,7 +513,9 @@ describe('content -> art', () => {
 						Object.keys(s.objects).some((o) => re.test(o)),
 					);
 					if (owners.length === 0)
-						return someMissing ? [] : [`${name}: in none of its sheets`];
+						return someMissing || (hasPlaceholder && excusedByTodo(file, name))
+							? []
+							: [`${name}: in none of its sheets`];
 					return !name.includes('*') && owners.length > 1
 						? [
 								`${name}: ambiguous, in ${owners.map((s) => s.name).join(' and ')}`,
@@ -486,6 +526,74 @@ describe('content -> art', () => {
 			expect(problems).toEqual([]);
 		},
 	);
+
+	// The new area fields name art and ground by id: wall materials are outdoor-walls-<material> sheets, roads and the
+	// ground a world effect stands on are registered ground sheets.
+	const WALL_SHEETS = 'content/art/world/outdoor/structures/walls-fence';
+	it.each(
+		entriesOf('data/world/areas').map(
+			({ file, entry }) => [at(file, entry), entry] as const,
+		),
+	)('%s: walls, roads and world effects name art that exists', (_, entry) => {
+		const walls = (entry.walls ?? null) as { materials: Json } | null;
+		const roads = (entry.roads ?? {}) as Json;
+		const fx = (entry.worldEffects ?? []) as { on: string[] }[];
+		const problems = [
+			...Object.keys(walls?.materials ?? {})
+				.filter(
+					(m) =>
+						!existsSync(
+							join(REPO_ROOT, WALL_SHEETS, `outdoor-walls-${m}.json`),
+						),
+				)
+				.map(
+					(m) => `walls.materials: no ${WALL_SHEETS}/outdoor-walls-${m}.json`,
+				),
+			...Object.keys(roads)
+				.filter((m) => !groundByName.has(m))
+				.map((m) => `roads: no ground sheet named ${m} in ${GROUND_TILESETS}`),
+			...fx
+				.flatMap((rule) => rule.on ?? [])
+				.filter((m) => !groundByName.has(m))
+				.map(
+					(m) =>
+						`worldEffects.on: no ground sheet named ${m} in ${GROUND_TILESETS}`,
+				),
+		];
+		expect(problems).toEqual([]);
+	});
+
+	// A decor prop (world/props, `interactable: null`) draws `object` out of `sheet`: the sheet is a real object sheet holding
+	// that object (or something its `*` pattern matches), or the placeholder of the folder the art will live in, the line noted TODO(art).
+	it.each(
+		entriesOf('data/world/props')
+			.filter(({ entry }) => entry.interactable === null)
+			.map(({ file, entry }) => [at(file, entry), file, entry] as const),
+	)('%s: decor draws an object that is in its sheet', (_, file, entry) => {
+		const sheet = String(entry.sheet);
+		const object = String(entry.object);
+		const problems: string[] = [];
+		if (!sheet || !object) problems.push('decor needs a sheet and an object');
+		else if (basename(sheet) === 'sprite-placeholder.json') {
+			if (!existsSync(join(REPO_ROOT, servedFile(sheet))))
+				problems.push(`${sheet}: no such placeholder`);
+			if (!excusedByTodo(file, object))
+				problems.push(
+					`${object}: a placeholder needs a TODO(art) note naming it`,
+				);
+		} else if (!sheetByUrl.has(sheet))
+			problems.push(`${sheet}: not an object sheet`);
+		else {
+			// `a-*|b` lists several names or patterns; every one must be in the sheet.
+			const names = Object.keys(sheetByUrl.get(sheet)!.objects);
+			for (const alt of object.split('|')) {
+				const re = patternRe(alt);
+				if (!names.some((o) => re.test(o)))
+					problems.push(`${alt}: not in ${sheet}`);
+			}
+		}
+		expect(problems).toEqual([]);
+	});
 });
 
 // The game loads every object sheet through TilesetSystem's glob, which reaches two and three folders

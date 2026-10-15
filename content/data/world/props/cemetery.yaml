@@ -1,0 +1,133 @@
+# Cemetery pieces (cemetery.json): headstones, open graves and grave mounds, plus the markers, lantern posts, lychgate and dead trees not
+# drawn yet. Scenery with a foot collider (the mounds walk-through); the graveyard and a churchyard in the suburbs.
+# A headstone: rounded, cross, granite, broken or tipped.
+- id: gravestone
+  sheet: /art/world/outdoor/structures/props/cemetery.json
+  object: gravestone-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x7a7a7a, damaged: 0x7a7a7a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A dug-open grave, 2x1 or 1x2.
+- id: open-grave
+  sheet: /art/world/outdoor/structures/props/cemetery.json
+  object: open-grave-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x3a2a1a, damaged: 0x3a2a1a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A fresh or sunken grave mound, walk-through.
+- id: grave-mound
+  sheet: /art/world/outdoor/structures/props/cemetery.json
+  object: grave-mound-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x5a4a2a, damaged: 0x5a4a2a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: angel-statue
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: angel-statue-*  # TODO(art): angel-statue-* in props/cemetery.json: a weeping angel grave marker, 1x2, intact and headless; the graveyard
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x9a9a9a, damaged: 0x9a9a9a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: obelisk
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: obelisk-*  # TODO(art): obelisk-* in props/cemetery.json: a granite obelisk grave marker, 1x3, standing and toppled; the graveyard
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x7a7a7a, damaged: 0x7a7a7a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: lantern-post
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: lantern-post-*  # TODO(art): lantern-post-* in props/cemetery.json: a gravedigger's lantern post, 1x2, lit and dark; the graveyard and the haunted church path
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x3a3a3a, damaged: 0x3a3a3a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: lychgate
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: lychgate-*  # TODO(art): lychgate-* in props/cemetery.json: a roofed churchyard lychgate over the path, 2x1 and 1x2; the graveyard
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x5a4a2a, damaged: 0x5a4a2a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: dead-tree
+  sheet: /art/world/outdoor/biome/props/sprite-placeholder.json
+  object: dead-tree-*  # TODO(art): dead-tree-* in biome/props/dead-trees.json: gnarled dead trees, 2x3, and dead stumps for the dead forest round the graveyard
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x3a3a3a, damaged: 0x3a3a3a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null

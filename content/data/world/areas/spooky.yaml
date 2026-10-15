@@ -16,7 +16,34 @@
     - pick: [{ building: churches-chapel-ruined, facing: s, height: 2, condition: abandoned-1 }]
     - pick: [{ building: mausoleums-flat, facing: s, height: 1, condition: abandoned-1 }]
     - pick: [{ building: mausoleums-open, facing: s, height: 1, condition: damaged }]
-  sheets: []
-  props: []
-  decals: []
+  # V1 Haunted Graveyard and Residential South's cemetery: the gothic church and chapels, mausoleums, headstone rows, open graves, a lychgate, iron railings and stone walls, gravel paths, dead trees.
+  sheets:
+    - /art/world/outdoor/structures/props/cemetery.json
+    - /art/world/outdoor/structures/props/street-props.json
+    - /art/world/outdoor/biome/props/botanical-props.json
+    - /art/world/outdoor/biome/props/boulders.json
+    - /art/world/outdoor/biome/props/shrubs.json
+    - /art/world/outdoor/biome/props/trees.json
+    - /art/world/outdoor/biome/decor/botanical-decals.json
+    - /art/world/outdoor/biome/decor/decals.json
+    - /art/world/outdoor/structures/props/sprite-placeholder.json
+    - /art/world/outdoor/biome/props/sprite-placeholder.json
+  props:
+    - { block: 3, chance: 0.5, objects: { gravestone-*: 6, grave-mound-*: 3, open-grave-*: 1, angel-statue-*: 1, obelisk-*: 1 } }  # TODO(art): angel-statue-*, obelisk-*
+    - { block: 8, chance: 0.3, objects: { lantern-post-*: 2, bench-*: 1, wheelbarrow*: 1, urn-planter*: 1, statue*: 1 } }  # TODO(art): lantern-post-*
+    - { block: 14, chance: 0.4, objects: { lychgate-*: 1 } }  # TODO(art): lychgate-*
+    - { block: 4, chance: 0.25, objects: { dead-tree-*: 2, dead_trunk: 2, bush-dead-*: 2, rock-mossy-*: 1 } }  # TODO(art): dead-tree-*
+  decals:
+    - { block: 3, chance: 0.25, objects: { leaf-litter-*: 3, moss-patch-*: 2, blood-*: 1, mud-footprints-*: 1 } }
+  roads: { gravel-path: 4, dirt-path: 1 }
+  walls: { materials: { stone: 3, brick: 1 }, damage: partial, overgrown: 0.4 }
+  fences: { iron-fence: 3, stone-wall-tight: 1 }
+  interactables:
+    - { types: { wooden_crate: 0.5, wooden_barrel: 0.5 }, count: [1, 2], at: [trail] }
+    - { types: { wooden_crate: 0.4, wooden_barrel: 0.4, metal_barrel: 0.2 }, count: [1, 3], at: [open] }
+    - { types: { wooden_chest: 1, metal_box: 1 }, count: [0, 1], at: [building_side] }
+    - { types: { stairs_down: 1 }, count: [1, 1], at: [building_side] }
+    - { types: { wooden_sign: 1 }, count: [1, 2], at: [trail] }
+  mountedWeapons: {  }
+  worldEffects: []
   effects: []

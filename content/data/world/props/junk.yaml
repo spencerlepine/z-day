@@ -1,0 +1,234 @@
+# Junk: tires, garbage, scrap, crushed cars, burn barrels and campfire rings (junk.json). Scenery with a foot collider; the junkyard's
+# heaps, the industrial yards' litter, a tire by a forest road. durability 0: nothing breaks these yet.
+# A single worn car tire: two lying flat, one standing on its tread.
+- id: tire-single
+  sheet: /art/world/outdoor/structures/props/junk.json
+  object: tire-single-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x3a3936, damaged: 0x3a3936 }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# Two tires stacked or leaning.
+- id: tire-pile-2
+  sheet: /art/world/outdoor/structures/props/junk.json
+  object: tire-pile-2-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x3a3936, damaged: 0x3a3936 }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# Three-tire heaps, one and two cells wide.
+- id: tire-pile-3
+  sheet: /art/world/outdoor/structures/props/junk.json
+  object: tire-pile-3-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x3a3936, damaged: 0x3a3936 }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# Heaped black garbage bags, split and spilling.
+- id: trash-bag-pile
+  sheet: /art/world/outdoor/structures/props/junk.json
+  object: trash-bag-pile-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x2f3330, damaged: 0x2f3330 }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# Rusted sheet metal, pipe and wire heaped 2x1 to 2x2.
+- id: scrap-pile
+  sheet: /art/world/outdoor/structures/props/junk.json
+  object: scrap-pile-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x6b5a3e, damaged: 0x6b5a3e }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A rusty drum with embers inside, the survivors' fire.
+- id: burn-barrel
+  sheet: /art/world/outdoor/structures/props/junk.json
+  object: burn-barrel-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x5a3a1e, damaged: 0x5a3a1e }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A ring of stones round cold ash, a camp by the trail.
+- id: campfire-ring
+  sheet: /art/world/outdoor/structures/props/junk.json
+  object: campfire-ring-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x4a4a4a, damaged: 0x4a4a4a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# Two or three baled car bodies, 3x2, the junkyard's walls.
+- id: crushed-car-stack
+  sheet: /art/world/outdoor/structures/props/junk.json
+  object: crushed-car-stack-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x7a5a3a, damaged: 0x7a5a3a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: wreck-stack
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: wreck-stack-*  # TODO(art): wreck-stack-* in props/junk.json: rusted car wrecks stacked 2-3 high (whole cars, not bales), 3x3; the junkyard's mounds and the Junkyard Titan arena dressing
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x7a5a3a, damaged: 0x7a5a3a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: car-crusher
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: car-crusher-*  # TODO(art): car-crusher-* in props/junk.json: a hydraulic car crusher machine, 4x3, intact and jammed with a half-flattened car
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x6a6a30, damaged: 0x6a6a30 }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: scrap-magnet-crane
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: scrap-magnet-crane-*  # TODO(art): scrap-magnet-crane-* in props/junk.json: a tracked crane with a scrap magnet on its boom, 4x4, upright and toppled
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x6a6a30, damaged: 0x6a6a30 }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: doghouse-chain
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: doghouse-chain-*  # TODO(art): doghouse-chain-* in props/junk.json: a plank doghouse with a chain staked out front, 2x1; the junkyard and suburban back yards
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x8a6a3a, damaged: 0x8a6a3a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: rv-camper
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: rv-camper-*  # TODO(art): rv-camper-* in props/junk.json: an RV / camper van, intact and gutted, horizontal 5x2 and vertical 2x5; the trailer park and the highway graveyard
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0xcac0a0, damaged: 0xcac0a0 }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: trailer-clutter
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: trailer-clutter-*  # TODO(art): trailer-clutter-* in props/junk.json: trailer yard clutter, 1x1 each: lawn chair, plastic flamingo, charcoal grill, cooler
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0xda7aaa, damaged: 0xda7aaa }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null

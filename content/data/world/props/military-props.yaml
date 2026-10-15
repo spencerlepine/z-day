@@ -1,0 +1,284 @@
+# Military field works (military.json): sandbag walls, concertina wire, guard towers, tents, searchlights, warning signs and the army's
+# static tanks and humvees (the manned ones are mounted-weapons/); plus the base's, the motorpool's, the prison yard's and the radar domes'
+# pieces not drawn yet. Scenery with a foot collider; checkpoints, the shelled chunks, the base, the prison yard and the airfield.
+# Sandbag wall runs: straights, corners and ends (they autotile like a fence).
+- id: sandbag-wall
+  sheet: /art/world/outdoor/structures/props/military.json
+  object: sandbag-wall-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x9a8a5a, damaged: 0x9a8a5a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# Coiled razor wire, 2x1 / 1x2 runs and a single coil; bullets pass.
+- id: concertina-wire
+  sheet: /art/world/outdoor/structures/props/military.json
+  object: concertina-wire-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x8a8a8a, damaged: 0x8a8a8a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: true
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A wooden guard tower, 3x5.
+- id: guard-tower
+  sheet: /art/world/outdoor/structures/props/military.json
+  object: guard-tower-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x6a4a2a, damaged: 0x6a4a2a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# An olive wall tent, 3x2 / 2x3, standing or collapsed.
+- id: army-tent
+  sheet: /art/world/outdoor/structures/props/military.json
+  object: army-tent-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x4a5a3a, damaged: 0x4a5a3a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A searchlight on a tripod, standing or toppled.
+- id: searchlight
+  sheet: /art/world/outdoor/structures/props/military.json
+  object: searchlight-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x5a5a5a, damaged: 0x5a5a5a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A RESTRICTED AREA sign on posts, 2x2.
+- id: warning-sign-restricted
+  sheet: /art/world/outdoor/structures/props/military.json
+  object: warning-sign-restricted-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0xda2a2a, damaged: 0xda2a2a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A radiation trefoil sign on a post, 1x2.
+- id: warning-sign-radiation
+  sheet: /art/world/outdoor/structures/props/military.json
+  object: warning-sign-radiation-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0xdada2a, damaged: 0xdada2a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A parked tank, olive or tan, 5x3 / 3x4, never manned (mounted_tank_* is the manned one).
+- id: tank-static
+  sheet: /art/world/outdoor/structures/props/military.json
+  object: tank-*-static-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x3a4a2a, damaged: 0x3a4a2a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A parked humvee, olive or tan, 4x2 / 2x3, never manned.
+- id: humvee-static
+  sheet: /art/world/outdoor/structures/props/military.json
+  object: humvee-*-static-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x3a4a2a, damaged: 0x3a4a2a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: wash-rack
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: wash-rack-*  # TODO(art): wash-rack-* in props/military.json: a concrete vehicle wash rack with hose stands, 4x3; the motorpool
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x6a6a6a, damaged: 0x6a6a6a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: obstacle-course
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: obstacle-course-*  # TODO(art): obstacle-course-* in props/military.json: obstacle course pieces, 2x1 to 3x2: climbing wall, balance beam, pull-up bars; the barracks
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x6a4a2a, damaged: 0x6a4a2a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: gate-arch
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: gate-arch-*  # TODO(art): gate-arch-* in props/military.json: a main-gate checkpoint arch over the road, 5x2, with the base name board; the military base
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x5a5a5a, damaged: 0x5a5a5a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: giant-satellite-dish
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: giant-satellite-dish-*  # TODO(art): giant-satellite-dish-* in props/radar-props.json: a giant steerable satellite dish on its pedestal, 6x6, aimed and fallen; the radar domes
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0xcacaca, damaged: 0xcacaca }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: radome
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: radome-*  # TODO(art): radome-* in props/radar-props.json: a golf-ball radome on a concrete base, 6x6, intact and split open; the radar domes
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0xdadada, damaged: 0xdadada }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: radar-array
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: radar-array-*  # TODO(art): radar-array-* in props/radar-props.json: a rotating long-range radar antenna on a tower, 3x4, and a phased-array panel, 3x2; the radar domes
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x8a8a8a, damaged: 0x8a8a8a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: weight-bench
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: weight-bench-*  # TODO(art): weight-bench-* in props/military.json: a prison-yard weight bench and weight rack, 2x1 each
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x3a3a3a, damaged: 0x3a3a3a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: steel-picnic-table
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: steel-picnic-table-*  # TODO(art): steel-picnic-table-* in props/military.json: a bolted-down steel picnic table, 2x2; the prison yard
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x6a6a6a, damaged: 0x6a6a6a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null

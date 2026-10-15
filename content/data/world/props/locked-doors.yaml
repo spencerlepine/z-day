@@ -2,6 +2,8 @@
 # consume action that auto-unlocks on approach is the industrial door's, which these deliberately repeat field for field. A fourth lock
 # is an entry here plus an InteractableType, and no code reads these types by name. All doors share the one south-facing sprite pair.
 - id: vault_door
+  sheet: ''
+  object: ''
   sprites: { intact: doors-type-vault_door-closed, damaged: doors-type-vault_door-open }
   fallbackColor: { intact: 0x4a4a4a, damaged: 0x333333 }
   tileWidth: 1
@@ -28,6 +30,8 @@
     invisible: false
     triggerInset: 0
 - id: warehouse_door
+  sheet: ''
+  object: ''
   sprites: { intact: doors-type-warehouse_door-closed, damaged: doors-type-warehouse_door-open }
   fallbackColor: { intact: 0x4a4a4a, damaged: 0x333333 }
   tileWidth: 1
@@ -54,6 +58,8 @@
     invisible: false
     triggerInset: 0
 - id: lab_door
+  sheet: ''
+  object: ''
   sprites: { intact: doors-type-lab_door-closed, damaged: doors-type-lab_door-open }
   fallbackColor: { intact: 0x4a4a4a, damaged: 0x333333 }
   tileWidth: 1

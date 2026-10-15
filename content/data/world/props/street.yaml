@@ -1,0 +1,522 @@
+# Street furniture (street-props.json, roadside-signs.json): lamp posts, bins, cones, poles, dumpsters, hydrants, mailboxes, payphones, street
+# signs, benches, bus shelters, shopping carts, AC units, gas pump islands, ice machines, newspaper boxes, flagpoles and the roadside signs on
+# their poles; plus the highway's and Gotham's street iron not drawn yet. Scenery with a foot collider, the towns' and the city's kerbside; a
+# lamp post or a bench also stands in a garden.
+# A short street lamp, rusted or bent.
+- id: lamp-post-small
+  sheet: /art/world/outdoor/structures/props/street-props.json
+  object: lamp-post-small*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x4a4a4a, damaged: 0x4a4a4a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A kerbside bin: lid on, open, knocked over, rusty.
+- id: trash-can
+  sheet: /art/world/outdoor/structures/props/street-props.json
+  object: trash-can-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x5a5a5a, damaged: 0x5a5a5a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A wheelie bin, green or grey.
+- id: trash-bin-box
+  sheet: /art/world/outdoor/structures/props/street-props.json
+  object: trash-bin-box-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x3a5a3a, damaged: 0x3a5a3a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A traffic cone, standing, grimy or tipped.
+- id: traffic-cone
+  sheet: /art/world/outdoor/structures/props/street-props.json
+  object: traffic-cone-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0xda6a1a, damaged: 0xda6a1a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A telephone pole, 1x4, upright or leaning.
+- id: telephone-pole
+  sheet: /art/world/outdoor/structures/props/street-props.json
+  object: telephone-pole-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x6a4a2a, damaged: 0x6a4a2a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A 2x2 dumpster, green or blue, either way round.
+- id: dumpster
+  sheet: /art/world/outdoor/structures/props/street-props.json
+  object: dumpster-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x2a5a3a, damaged: 0x2a5a3a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A hydrant, red or yellow.
+- id: fire-hydrant
+  sheet: /art/world/outdoor/structures/props/street-props.json
+  object: fire-hydrant-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0xaa2a2a, damaged: 0xaa2a2a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A kerbside mailbox, standing or leaning.
+- id: mailbox
+  sheet: /art/world/outdoor/structures/props/street-props.json
+  object: mailbox-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x3a3a5a, damaged: 0x3a3a5a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A payphone on its pole.
+- id: payphone
+  sheet: /art/world/outdoor/structures/props/street-props.json
+  object: payphone-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x3a3a5a, damaged: 0x3a3a5a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A stop sign, upright or bent.
+- id: stop-sign
+  sheet: /art/world/outdoor/structures/props/street-props.json
+  object: stop-sign-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0xaa2a2a, damaged: 0xaa2a2a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A street-name sign, upright or bent.
+- id: street-name-sign
+  sheet: /art/world/outdoor/structures/props/street-props.json
+  object: street-name-sign-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x2a6a3a, damaged: 0x2a6a3a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A park bench, either way round.
+- id: bench
+  sheet: /art/world/outdoor/structures/props/street-props.json
+  object: bench-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x7a5a3a, damaged: 0x7a5a3a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A glazed bus shelter, 3x3.
+- id: bus-stop-shelter
+  sheet: /art/world/outdoor/structures/props/street-props.json
+  object: bus-stop-shelter
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x5a5a6a, damaged: 0x5a5a6a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A shopping cart, upright or tipped.
+- id: shopping-cart
+  sheet: /art/world/outdoor/structures/props/street-props.json
+  object: shopping-cart-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x8a8a8a, damaged: 0x8a8a8a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A rusty AC unit by a wall.
+- id: ac-condenser
+  sheet: /art/world/outdoor/structures/props/street-props.json
+  object: ac-condenser-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x8a8a8a, damaged: 0x8a8a8a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# Two pumps on a kerb, intact or smashed, 2x2, under a gas canopy.
+- id: gas-pump-island
+  sheet: /art/world/outdoor/structures/props/street-props.json
+  object: gas-pump-island-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0xaa3a3a, damaged: 0xaa3a3a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A chest ice machine by a gas kiosk, intact or smashed.
+- id: ice-machine
+  sheet: /art/world/outdoor/structures/props/street-props.json
+  object: ice-machine*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0xcacaca, damaged: 0xcacaca }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A newspaper vending box, blue / red / yellow / green.
+- id: newspaper-box
+  sheet: /art/world/outdoor/structures/props/street-props.json
+  object: newspaper-box-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x2a4a9a, damaged: 0x2a4a9a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A flagpole, tattered flag up or at half mast, 1x3.
+- id: flagpole
+  sheet: /art/world/outdoor/structures/props/street-props.json
+  object: flagpole-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x8a8a8a, damaged: 0x8a8a8a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A gas station price sign on its pole, faded or broken, 1x3.
+- id: gas-price-sign
+  sheet: /art/world/outdoor/structures/props/roadside-signs.json
+  object: gas-price-sign-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0xaa3a3a, damaged: 0xaa3a3a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A dead-neon MOTEL sign on its pole, faded or broken, 2x3.
+- id: motel-sign
+  sheet: /art/world/outdoor/structures/props/roadside-signs.json
+  object: motel-sign-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x9a3a7a, damaged: 0x9a3a7a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A dead-neon EAT sign on its pole, faded or broken, 2x3.
+- id: diner-sign
+  sheet: /art/world/outdoor/structures/props/roadside-signs.json
+  object: diner-sign-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x9a3a3a, damaged: 0x9a3a3a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: guardrail
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: guardrail-*  # TODO(art): guardrail-* in props/highway-props.json: steel highway guardrail runs, straight (horizontal / vertical), end pieces and a crashed-through section; the highway and the broken bridge
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x9a9a9a, damaged: 0x9a9a9a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: highway-sign-gantry
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: highway-sign-gantry-*  # TODO(art): highway-sign-gantry-* in props/highway-props.json: an overhead green highway sign gantry spanning the road, 5x1, intact and buckled
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x2a6a3a, damaged: 0x2a6a3a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: billboard
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: billboard-*  # TODO(art): billboard-* in props/highway-props.json: a roadside billboard on two posts, 3x3, intact, faded and torn
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x8a6a4a, damaged: 0x8a6a4a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: mile-marker
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: mile-marker-*  # TODO(art): mile-marker-* in props/highway-props.json: reflector posts and mile markers, 1x1
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0xcacaca, damaged: 0xcacaca }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: rest-stop-sign
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: rest-stop-sign-*  # TODO(art): rest-stop-sign-* in props/highway-props.json: a blue rest-area / services sign on a pole, 1x3
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x2a4a9a, damaged: 0x2a4a9a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: iron-lamp-post
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: iron-lamp-post-*  # TODO(art): iron-lamp-post-* in props/city-street-props.json: a tall gothic cast-iron lamp, 1x3, lit and dark; Gotham
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x2a2a2a, damaged: 0x2a2a2a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: street-clock
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: street-clock-*  # TODO(art): street-clock-* in props/city-street-props.json: a four-faced cast-iron street clock on a post, 1x3; Gotham
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x2a2a2a, damaged: 0x2a2a2a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: gargoyle
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: gargoyle-*  # TODO(art): gargoyle-* in props/city-street-props.json: a fallen gargoyle and one perched on a plinth, 1x1 and 1x2; Gotham
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x5a5a5a, damaged: 0x5a5a5a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: fire-escape
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: fire-escape-*  # TODO(art): fire-escape-* in props/city-street-props.json: a fire escape stair hung on a building face, 2x3, intact and fallen; Gotham
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x3a3a3a, damaged: 0x3a3a3a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null

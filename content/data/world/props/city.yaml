@@ -1,0 +1,284 @@
+# City street pieces (city-street-props.json): traffic lights, cobra streetlights, parking meters, cart corrals, concrete planters and
+# bollards, the subway entrance, fallen sign letters and a street tree in its grate; plus the ruins' and the construction zone's set pieces
+# not drawn yet. Scenery with a foot collider; the old city, the ruins and the building site.
+# A traffic light pole, 1x3, upright, bent or knocked down (3x1).
+- id: traffic-light
+  sheet: /art/world/outdoor/structures/props/city-street-props.json
+  object: city-traffic-light-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x2a2a2a, damaged: 0x2a2a2a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A cobra-head streetlight, 2x3, standing or toppled (3x1).
+- id: cobra-streetlight
+  sheet: /art/world/outdoor/structures/props/city-street-props.json
+  object: city-cobra-streetlight*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x5a5a5a, damaged: 0x5a5a5a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A parking meter, whole or snapped.
+- id: parking-meter
+  sheet: /art/world/outdoor/structures/props/city-street-props.json
+  object: city-parking-meter*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x5a5a5a, damaged: 0x5a5a5a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A supermarket cart corral, 3x2, empty or full, and a train of carts, 2x1.
+- id: cart-corral
+  sheet: /art/world/outdoor/structures/props/city-street-props.json
+  object: city-cart-corral*|city-cart-train-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x8a8a8a, damaged: 0x8a8a8a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A 2x2 concrete planter, intact or smashed.
+- id: concrete-planter
+  sheet: /art/world/outdoor/structures/props/city-street-props.json
+  object: city-concrete-planter-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x8a8a8a, damaged: 0x8a8a8a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A concrete bollard.
+- id: concrete-bollard
+  sheet: /art/world/outdoor/structures/props/city-street-props.json
+  object: city-concrete-bollard
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x8a8a8a, damaged: 0x8a8a8a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A subway stair entrance, 2x2, open or chained.
+- id: subway-entrance
+  sheet: /art/world/outdoor/structures/props/city-street-props.json
+  object: city-subway-entrance*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x2a5a2a, damaged: 0x2a5a2a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# Fallen shop-sign letters, 2x1.
+- id: sign-letters-fallen
+  sheet: /art/world/outdoor/structures/props/city-street-props.json
+  object: city-sign-letters-fallen-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0xda2a2a, damaged: 0xda2a2a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A dead street tree in its iron grate, 1x2.
+- id: street-tree-grate
+  sheet: /art/world/outdoor/structures/props/city-street-props.json
+  object: city-street-tree-grate
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x3a5a2a, damaged: 0x3a5a2a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: skyscraper-section
+  sheet: /art/world/indoor/props/sprite-placeholder.json
+  object: skyscraper-section-*  # TODO(art): skyscraper-section-* in indoor/props/ruin-props.json: a toppled skyscraper section lying across the street, 8x6 set piece, and 4x3 debris chunks; the downtown ruins
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x5a5a6a, damaged: 0x5a5a6a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: bomb-crater
+  sheet: /art/world/outdoor/biome/decor/sprite-placeholder.json
+  object: bomb-crater-*  # TODO(art): bomb-crater-* in decor/decals.json: a bomb crater, 3x3 and 2x2, flat paint with a rubble rim; the downtown ruins and the shelled base
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x3a3a3a, damaged: 0x3a3a3a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: scaffolding
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: scaffolding-*  # TODO(art): scaffolding-* in props/construction-props.json: steel scaffolding, straight 3x1 / 1x3, corner 2x2 and a collapsed heap 3x2; the construction zone
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x8a8a8a, damaged: 0x8a8a8a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: tower-crane
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: tower-crane-*  # TODO(art): tower-crane-* in props/construction-props.json: a tower crane, 2x2 base, tall, with its jib, standing and buckled; the construction zone
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0xda8a2a, damaged: 0xda8a2a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: construction-vehicle
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: construction-vehicle-*  # TODO(art): construction-vehicle-* in props/construction-props.json: an excavator (4x3), a bulldozer (3x2), a cement mixer truck (5x3) and a dump truck (5x3), rusted; the construction zone
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0xdaa02a, damaged: 0xdaa02a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: material-stack
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: material-stack-*  # TODO(art): material-stack-* in props/construction-props.json: rebar bundles, I-beams, lumber and cinder-block pallets, 2x1 and 2x2; the construction zone
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x8a7a5a, damaged: 0x8a7a5a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: portable-toilet
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: portable-toilet-*  # TODO(art): portable-toilet-* in props/construction-props.json: a portable toilet, 1x1, upright and tipped; the construction zone and the airfield
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x2a6aba, damaged: 0x2a6aba }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: cement-mixer-small
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: cement-mixer-small-*  # TODO(art): cement-mixer-small-* in props/construction-props.json: a towable cement mixer, 2x1; the construction zone
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0xda8a2a, damaged: 0xda8a2a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null

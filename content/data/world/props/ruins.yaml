@@ -1,0 +1,296 @@
+# Ruin and stonework pieces (ruin-props.json, shared with the ruin interiors): rubble, fallen slabs and beams, sandbag nests, a collapsed stair;
+# plus the standing stones, columns and altars of the stone ruins and the temple (art not drawn yet). Scenery with a foot collider; the downtown
+# ruins, the shelled chunks, the stone ruins and the hidden temple.
+# Concrete and brick rubble, 1x1 to 2x2.
+- id: rubble-pile
+  sheet: /art/world/indoor/props/ruin-props.json
+  object: rubble-pile-*|rubble-bricks
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x7a7a7a, damaged: 0x7a7a7a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A fallen floor slab, 2x1.
+- id: concrete-slab-fallen
+  sheet: /art/world/indoor/props/ruin-props.json
+  object: concrete-slab-fallen-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x8a8a8a, damaged: 0x8a8a8a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A collapsed steel beam, 3x1 / 1x3.
+- id: ceiling-beam-collapsed
+  sheet: /art/world/indoor/props/ruin-props.json
+  object: ceiling-beam-collapsed-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x6a6a6a, damaged: 0x6a6a6a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A sandbag gun nest, 3x1 or 2x1.
+- id: sandbag-nest
+  sheet: /art/world/indoor/props/ruin-props.json
+  object: sandbag-nest-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x9a8a5a, damaged: 0x9a8a5a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# The stub of a collapsed stair, 2x2.
+- id: stair-stub-collapsed
+  sheet: /art/world/indoor/props/ruin-props.json
+  object: stair-stub-collapsed
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x7a7a7a, damaged: 0x7a7a7a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: standing-stone
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: standing-stone-*  # TODO(art): standing-stone-* in props/stone-ruins-props.json: menhirs for a standing-stone circle, 1x2, upright, leaning and fallen (2x1); the stone ruins
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x6a6a6a, damaged: 0x6a6a6a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: runestone
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: runestone-*  # TODO(art): runestone-* in props/stone-ruins-props.json: a carved runestone (lore, readable), 1x2; the stone ruins
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x6a6a6a, damaged: 0x6a6a6a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: stone-column
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: stone-column-*  # TODO(art): stone-column-* in props/stone-ruins-props.json: broken stone columns, 1x2 standing stubs and 2x1 fallen drums; the stone ruins and the temple
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x8a8a8a, damaged: 0x8a8a8a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: fieldstone-rubble
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: fieldstone-rubble-*  # TODO(art): fieldstone-rubble-* in props/stone-ruins-props.json: fieldstone rubble heaps (stone, not concrete), 1x1 and 2x2; the stone ruins
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x7a7a7a, damaged: 0x7a7a7a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: stone-altar
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: stone-altar-*  # TODO(art): stone-altar-* in props/stone-ruins-props.json: an outdoor stone altar slab, 2x1, bare and bloodied; the stone ruins
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x6a6a6a, damaged: 0x6a6a6a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: stone-archway
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: stone-archway-*  # TODO(art): stone-archway-* in props/stone-ruins-props.json: a collapsed stone archway, 3x1, and a vine-covered temple gate arch, 3x2, walk-under; the stone ruins and the temple
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x7a7a7a, damaged: 0x7a7a7a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: carved-pillar
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: carved-pillar-*  # TODO(art): carved-pillar-* in props/temple-props.json: carved stone pillars, 1x3, whole and broken; the hidden temple
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x6a6a4a, damaged: 0x6a6a4a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: serpent-statue
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: serpent-statue-*  # TODO(art): serpent-statue-* in props/temple-props.json: serpent-head and guardian statues, 2x3, intact and headless; the hidden temple
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x6a6a4a, damaged: 0x6a6a4a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: stone-brazier
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: stone-brazier-*  # TODO(art): stone-brazier-* in props/temple-props.json: a stone brazier, 1x1, lit and cold; the hidden temple
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x6a6a4a, damaged: 0x6a6a4a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: offering-urn
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: offering-urn-*  # TODO(art): offering-urn-* in props/temple-props.json: offering urns and a treasure pile, 1x1 and 2x1; the hidden temple
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x8a6a3a, damaged: 0x8a6a3a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: idol-pedestal
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: idol-pedestal-*  # TODO(art): idol-pedestal-* in props/temple-props.json: the golden idol on its pedestal, 1x2 (set piece), and the empty pedestal; the hidden temple
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0xdaa02a, damaged: 0xdaa02a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: temple-trap
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: temple-trap-*  # TODO(art): temple-trap-* in props/temple-props.json: trap set pieces: spike pit 2x2, dart wall 1x2, pressure plate 1x1, rolling boulder 2x2; the hidden temple
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x5a5a4a, damaged: 0x5a5a4a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: hanging-vines
+  sheet: /art/world/outdoor/biome/decor/sprite-placeholder.json
+  object: hanging-vines-*  # TODO(art): hanging-vines-* in decor/ground-cover.json: vines and roots over stonework, 1x2 and 2x2, walk-through; the hidden temple
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x2a6a2a, damaged: 0x2a6a2a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null

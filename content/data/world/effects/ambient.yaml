@@ -1,0 +1,16 @@
+# Ambient world effects: the smoulders left where a town burnt and the steam over an industrial yard's grates (art in content/art/world/shared/vfx).
+# Anchor row 14 of a 16 px cell: the fire's base sits on the tile, its art filling the tile.
+- id: smolder_small
+  sheet: smolder-small
+  atlas: /art/world/shared/vfx/smolder-small.json
+  groundRow: 14
+# smolder_small's fire with a tall smoke column; the bottom 16 px are the same art, and the same ground row lands them where the small variant's do.
+- id: smolder_tall
+  sheet: smolder-tall
+  atlas: /art/world/shared/vfx/smolder-tall.json
+  groundRow: 14
+# The source at the grate cell's centre, so the column rises out of the middle of it.
+- id: steam
+  sheet: steam
+  atlas: /art/world/shared/vfx/steam.json
+  groundRow: 8

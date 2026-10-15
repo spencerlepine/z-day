@@ -1,0 +1,360 @@
+# Airfield pieces (airfield-aircraft.json, airfield-props.json): the airliner wreck's sections and debris, parked and wrecked aircraft, the jet
+# bridge, apron vehicles, edge lights, runway signs, the radar, the fuel farm, gate barriers and bomb trailers. Scenery with a foot collider;
+# the airport and the military airfield.
+# The crashed airliner in three sections: nose (6x4), wing (7x6), tail (6x5).
+- id: airliner-section
+  sheet: /art/world/outdoor/structures/props/airfield-aircraft.json
+  object: airliner-*-section-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0xcacaca, damaged: 0xcacaca }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A detached engine, a wing fragment, a spill of seats.
+- id: airliner-debris
+  sheet: /art/world/outdoor/structures/props/airfield-aircraft.json
+  object: airliner-engine-*|airliner-wing-fragment-*|airliner-seat-spill-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0xcacaca, damaged: 0xcacaca }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# An intact commuter jet on the apron, 15x11.
+- id: commuter-jet
+  sheet: /art/world/outdoor/structures/props/airfield-aircraft.json
+  object: commuter-jet-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0xdadada, damaged: 0xdadada }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A military cargo plane, 13x12.
+- id: cargo-plane
+  sheet: /art/world/outdoor/structures/props/airfield-aircraft.json
+  object: cargo-plane-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x5a6a4a, damaged: 0x5a6a4a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A utility helicopter, 7x4, parked or crashed.
+- id: utility-helicopter
+  sheet: /art/world/outdoor/structures/props/airfield-aircraft.json
+  object: utility-helicopter-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x5a6a4a, damaged: 0x5a6a4a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# An attack helicopter, 7x4, parked or burnt.
+- id: attack-helicopter
+  sheet: /art/world/outdoor/structures/props/airfield-aircraft.json
+  object: attack-helicopter-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x3a4a3a, damaged: 0x3a4a3a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A fighter jet, 10x5, parked or burnt.
+- id: fighter-jet
+  sheet: /art/world/outdoor/structures/props/airfield-aircraft.json
+  object: fighter-jet-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x6a6a6a, damaged: 0x6a6a6a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A single-engine prop plane, 5x5, parked or flipped.
+- id: light-plane
+  sheet: /art/world/outdoor/structures/props/airfield-aircraft.json
+  object: light-plane-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0xdadada, damaged: 0xdadada }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A jet bridge off the terminal, 6x4, intact or collapsed.
+- id: jet-bridge
+  sheet: /art/world/outdoor/structures/props/airfield-props.json
+  object: jet-bridge-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x8a8a8a, damaged: 0x8a8a8a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# Apron vehicles: tugs, dollies, a stair truck, a belt loader, a fuel bowser, a GPU, wheel chocks.
+- id: apron-vehicle
+  sheet: /art/world/outdoor/structures/props/airfield-props.json
+  object: baggage-tug-*|baggage-dolly-*|pushback-tug-*|stair-truck-*|belt-loader-*|fuel-bowser-*|ground-power-unit|wheel-chocks
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x8a8a3a, damaged: 0x8a8a3a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# Runway (white) and taxiway (blue) edge lights, one intact one broken.
+- id: runway-edge-light
+  sheet: /art/world/outdoor/structures/props/airfield-props.json
+  object: runway-edge-light*|taxiway-edge-light
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0xdada8a, damaged: 0xdada8a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A windsock on its pole, 1x3, flying or limp.
+- id: windsock
+  sheet: /art/world/outdoor/structures/props/airfield-props.json
+  object: windsock*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0xda6a1a, damaged: 0xda6a1a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A taxiway sign board, 2x1, intact or smashed.
+- id: taxiway-sign
+  sheet: /art/world/outdoor/structures/props/airfield-props.json
+  object: taxiway-sign*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0xdada2a, damaged: 0xdada2a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A PAPI approach-light unit, 2x1.
+- id: papi-unit
+  sheet: /art/world/outdoor/structures/props/airfield-props.json
+  object: papi-unit
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x5a5a5a, damaged: 0x5a5a5a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# The rotating beacon on its tower, 1x4.
+- id: airport-beacon-tower
+  sheet: /art/world/outdoor/structures/props/airfield-props.json
+  object: airport-beacon-tower
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x5a5a5a, damaged: 0x5a5a5a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# The surveillance radar, 3x4, turning or wrecked.
+- id: asr-radar
+  sheet: /art/world/outdoor/structures/props/airfield-props.json
+  object: asr-radar*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x8a8a8a, damaged: 0x8a8a8a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# The fuel farm: large and small tanks, a skid tank, a pump stand, a fuel bladder.
+- id: fuel-tank
+  sheet: /art/world/outdoor/structures/props/airfield-props.json
+  object: fuel-tank-*|fuel-pump-stand|fuel-bladder
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0xcacaca, damaged: 0xcacaca }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A pop-up wedge barrier across the gate road, raised or lowered (walk-over when lowered).
+- id: wedge-barrier
+  sheet: /art/world/outdoor/structures/props/airfield-props.json
+  object: wedge-barrier-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0xdada2a, damaged: 0xdada2a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# Concrete dragon's teeth and a steel czech hedgehog, 1x1 anti-vehicle blocks.
+- id: dragons-teeth
+  sheet: /art/world/outdoor/structures/props/airfield-props.json
+  object: dragons-teeth|czech-hedgehog
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x8a8a8a, damaged: 0x8a8a8a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# The gate's USE OF DEADLY FORCE sign, 2x2.
+- id: gate-warning-sign
+  sheet: /art/world/outdoor/structures/props/airfield-props.json
+  object: gate-warning-sign
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0xda2a2a, damaged: 0xda2a2a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# An ordnance trailer, 3x2, loaded or empty.
+- id: bomb-trailer
+  sheet: /art/world/outdoor/structures/props/airfield-props.json
+  object: bomb-trailer-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x4a5a3a, damaged: 0x4a5a3a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null

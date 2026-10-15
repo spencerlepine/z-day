@@ -1,0 +1,408 @@
+# Railway pieces (train-cars.json, train-props.json): rolling stock, platform furniture, signals, crossings, the coal and tie heaps, the
+# hand cart, the switch stands and the station clock, plus the turntable, coaling tower and hobo camp not drawn yet. Scenery with a foot
+# collider; the train yard and a siding by a mine or a base.
+# A diesel locomotive, 10x4 / 3x8, intact, burnt or derailed.
+- id: locomotive
+  sheet: /art/world/outdoor/structures/props/train-cars.json
+  object: locomotive-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x3a3a3a, damaged: 0x3a3a3a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A boxcar, closed, doors open or derailed.
+- id: boxcar
+  sheet: /art/world/outdoor/structures/props/train-cars.json
+  object: boxcar-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x7a3a2a, damaged: 0x7a3a2a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A passenger coach, intact or burnt.
+- id: passenger-car
+  sheet: /art/world/outdoor/structures/props/train-cars.json
+  object: passenger-car-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x3a5a7a, damaged: 0x3a5a7a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A tank car, intact or derailed.
+- id: tank-car
+  sheet: /art/world/outdoor/structures/props/train-cars.json
+  object: tank-car-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x5a5a5a, damaged: 0x5a5a5a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A flatcar, with lumber, empty or its load spilled.
+- id: flatcar
+  sheet: /art/world/outdoor/structures/props/train-cars.json
+  object: flatcar-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x5a4a3a, damaged: 0x5a4a3a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A caboose, 7x4 / 3x7, intact or burnt.
+- id: caboose
+  sheet: /art/world/outdoor/structures/props/train-cars.json
+  object: caboose-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x9a2a2a, damaged: 0x9a2a2a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A platform bench, either way, whole or broken.
+- id: platform-bench
+  sheet: /art/world/outdoor/structures/props/train-props.json
+  object: platform-bench-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x6a4a2a, damaged: 0x6a4a2a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A platform baggage cart, upright or tipped.
+- id: baggage-cart
+  sheet: /art/world/outdoor/structures/props/train-props.json
+  object: baggage-cart-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x6a4a2a, damaged: 0x6a4a2a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A 2x2 ticket booth, intact or smashed.
+- id: ticket-booth
+  sheet: /art/world/outdoor/structures/props/train-props.json
+  object: ticket-booth*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x6a4a2a, damaged: 0x6a4a2a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A platform lamp, 1x3, whole or broken.
+- id: platform-lamp
+  sheet: /art/world/outdoor/structures/props/train-props.json
+  object: platform-lamp*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x3a3a3a, damaged: 0x3a3a3a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A semaphore (stop / clear / broken) or a colour-light signal.
+- id: rail-signal
+  sheet: /art/world/outdoor/structures/props/train-props.json
+  object: semaphore-signal-*|colour-light-signal*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x5a5a5a, damaged: 0x5a5a5a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A RAILROAD CROSSING crossbuck, upright or bent.
+- id: crossbuck
+  sheet: /art/world/outdoor/structures/props/train-props.json
+  object: crossbuck*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0xdadada, damaged: 0xdadada }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A level-crossing gate, lowered (4x2 / 1x4), raised or snapped.
+- id: crossing-gate
+  sheet: /art/world/outdoor/structures/props/train-props.json
+  object: crossing-gate-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0xda2a2a, damaged: 0xda2a2a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A coal heap, 2x1, and a walk-through coal spill.
+- id: coal-heap
+  sheet: /art/world/outdoor/structures/props/train-props.json
+  object: coal-heap-*|coal-spill
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x1a1a1a, damaged: 0x1a1a1a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# Rail ties stacked, scattered or burnt, and spare rails.
+- id: rail-ties
+  sheet: /art/world/outdoor/structures/props/train-props.json
+  object: rail-ties-*|spare-rails-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x5a4a3a, damaged: 0x5a4a3a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A rail hand cart, on the rail or derailed.
+- id: hand-cart
+  sheet: /art/world/outdoor/structures/props/train-props.json
+  object: hand-cart-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x6a4a2a, damaged: 0x6a4a2a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A switch stand, whole or broken.
+- id: switch-stand
+  sheet: /art/world/outdoor/structures/props/train-props.json
+  object: switch-stand*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x5a5a5a, damaged: 0x5a5a5a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# The station clock on its post, 1x3, whole or smashed.
+- id: station-clock-post
+  sheet: /art/world/outdoor/structures/props/train-props.json
+  object: station-clock-post*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x3a3a3a, damaged: 0x3a3a3a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A heap of mail sacks.
+- id: mail-sacks
+  sheet: /art/world/outdoor/structures/props/train-props.json
+  object: mail-sacks
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x8a7a5a, damaged: 0x8a7a5a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A 2x2 departure board, intact or smashed.
+- id: departure-board
+  sheet: /art/world/outdoor/structures/props/train-props.json
+  object: departure-board*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x2a2a2a, damaged: 0x2a2a2a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A locomotive water column, 1x3, whole or broken.
+- id: water-column
+  sheet: /art/world/outdoor/structures/props/train-props.json
+  object: water-column*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x5a5a5a, damaged: 0x5a5a5a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: turntable
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: turntable-*  # TODO(art): turntable-* in props/train-props.json: a full-size locomotive turntable, 8x8, walk-over deck in its pit; the train yard
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x5a5a5a, damaged: 0x5a5a5a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: coaling-tower
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: coaling-tower-*  # TODO(art): coaling-tower-* in props/train-props.json: a concrete coaling tower over the track, 3x3, tall; the train yard
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x4a4a4a, damaged: 0x4a4a4a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: hobo-camp
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: hobo-camp-*  # TODO(art): hobo-camp-* in props/train-props.json: a boxcar hobo camp: bedroll 1x1, crate table 1x1, tin-can clutter 1x1; the train yard
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x6a5a3a, damaged: 0x6a5a3a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null

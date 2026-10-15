@@ -1,0 +1,153 @@
+# Yard fences and dry-stone walls (fences.json): picket, wrought iron, post-and-rail farm fence and the tight / chunky fieldstone walls, plus
+# the privacy, barbed-wire, boardwalk and hoarding runs not drawn yet. Each family's pieces (straights, corners, ends, gaps, broken panels)
+# autotile like the outdoor walls; an area names the family by this id in its `fences` (the chain-link run is fences.yaml's metal_fence_*,
+# cuttable). Scenery with a foot collider; the broken and gap pieces walk through.
+# A white picket fence round a yard.
+- id: picket-fence
+  sheet: /art/world/outdoor/structures/walls-fence/fences.json
+  object: picket-fence-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0xdadada, damaged: 0xdadada }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A wrought-iron fence with a gate piece: churchyards, the gardens, the asylum.
+- id: iron-fence
+  sheet: /art/world/outdoor/structures/walls-fence/fences.json
+  object: iron-fence-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x2a2a2a, damaged: 0x2a2a2a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A post-and-rail farm fence: pens and pastures.
+- id: farm-fence
+  sheet: /art/world/outdoor/structures/walls-fence/fences.json
+  object: farm-fence-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x8a6a3a, damaged: 0x8a6a3a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A tight-laid fieldstone wall, waist high.
+- id: stone-wall-tight
+  sheet: /art/world/outdoor/structures/walls-fence/fences.json
+  object: stone-wall-tight-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x7a7a7a, damaged: 0x7a7a7a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A chunky dry-stone wall, waist high: the forest trails and the ruins.
+- id: stone-wall-chunky
+  sheet: /art/world/outdoor/structures/walls-fence/fences.json
+  object: stone-wall-chunky-*
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x7a7a7a, damaged: 0x7a7a7a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: barbed-wire-fence
+  sheet: /art/world/outdoor/structures/walls-fence/sprite-placeholder.json
+  object: barbed-wire-fence-*  # TODO(art): barbed-wire-fence-* in walls-fence/fences.json: a barbed-wire pasture fence on wooden posts, straights, corners, ends and a snapped run; the farms and the oil field
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x6a6a6a, damaged: 0x6a6a6a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: privacy-fence
+  sheet: /art/world/outdoor/structures/walls-fence/sprite-placeholder.json
+  object: privacy-fence-*  # TODO(art): privacy-fence-* in walls-fence/fences.json: a 6 ft wooden privacy fence, straights, corners, ends and a broken panel; the suburbs
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x8a6a3a, damaged: 0x8a6a3a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: boardwalk
+  sheet: /art/world/outdoor/structures/walls-fence/sprite-placeholder.json
+  object: boardwalk-*  # TODO(art): boardwalk-* in walls-fence/fences.json: plank boardwalk pieces along a storefront, 1x1 straights, ends and a broken plank, walk-over; the western town
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x9a7a4a, damaged: 0x9a7a4a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: site-hoarding
+  sheet: /art/world/outdoor/structures/walls-fence/sprite-placeholder.json
+  object: site-hoarding-*  # TODO(art): site-hoarding-* in walls-fence/fences.json: plywood site hoarding panels, straights, corners, ends and a kicked-in panel; the construction zone
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x8a7a4a, damaged: 0x8a7a4a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null

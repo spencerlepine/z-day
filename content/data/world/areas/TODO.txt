@@ -1,1 +1,3 @@
 # id, fits -> biomes id (allowed biomes; empty = any), nearWater, buildings -> buildings id + pick/weight, zones (runway/apron/taxiway), paths (material, width), effects -> status-effects ids (ambient, overrides biome)
+# done: sheets, props, decals, roads (weighted kinds), walls (materials, damage, overgrown), fences, interactables (props / containers by site), mountedWeapons, worldEffects (world/effects ids) for every area, from the V1 seed-map-generator config and .dev/TODO-AREAS.md
+# TODO_PENDING: placement (the generator reads fits, nearWater, zones, paths, buildings today; the rest waits on the area placement / clustering pass), transitions/ for the hatches and stairs an area lists, building-door room links

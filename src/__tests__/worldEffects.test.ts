@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { existsSync } from 'fs';
 import { join } from 'path';
 import { servedFile } from '../../content/servedPaths';
+import { WORLD_EFFECTS } from '../content/worldEffects';
 import {
 	effectPhase,
 	isWorldEffectType,
@@ -10,6 +11,17 @@ import {
 } from '../entities/world/WorldEffectRegistry';
 
 describe('WorldEffectRegistry', () => {
+	it('lists exactly the ids of the WorldEffectType enum', () => {
+		expect(Object.keys(WORLD_EFFECTS).sort()).toEqual(
+			Object.values(WorldEffectType).sort(),
+		);
+	});
+
+	it('is the YAML under content/data/world/effects, keyed by every id', () => {
+		for (const type of Object.values(WorldEffectType))
+			expect(WORLD_EFFECT_DEFS[type]).toBe(WORLD_EFFECTS[type]);
+	});
+
 	it('every type has a def whose atlas exists', () => {
 		for (const type of Object.values(WorldEffectType)) {
 			const def = WORLD_EFFECT_DEFS[type];

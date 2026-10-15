@@ -1,5 +1,9 @@
 ## Launch Blockers
 
+N. TODO-AREAS.md
+  -> Make sure ALL art is drawn for a given area (buildings, outdoor walls, objects, indoors)
+  -> Launch agent for one area: POPULATE-AN-AREA.md
+
 -> Failing unit tests:
 ```
 What's left (17), not fixable without new content or generator work:
@@ -13,11 +17,7 @@ Two things to come back to:
 
 - content/*.yml migration
   -> Migrate enemies + loot tables, + spawn tables!? - /Users/notspencer/workplace/z-day/src/entities/actors/EnemyTypes.ts
-  -> Migrate interactables to content yaml: /Users/notspencer/workplace/z-day/src/entities/world/InteractableRegistry.ts
-  -> Migrate mounted weapons to contact yaml: /Users/notspencer/workplace/z-day/src/entities/world/MountedWeaponRegistry.ts
-  -> Migrate sleep interactables? to content yaml: /Users/notspencer/workplace/z-day/src/entities/world/SleepRegistry.ts
-  -> Migrate small animation effect sprites to content yaml: /Users/notspencer/workplace/z-day/src/entities/world/WorldEffectRegistry.ts
-  -> Migrate projectiles to content yaml? Projectiles/Weapons?
+  -> Beds/Indoor (walls, rooms, objects, decor, decals, ...)
 
 - MAP-V2-TODO.md -> finish the new map generator (just need room transitions..)
   -> AREAS -> DOORS/HATCHES -> INDOOR ROOMS -> NESTED-INDOOR (attic, basement, dungeon, cave, maze/church)
@@ -49,10 +49,6 @@ https://en.wikipedia.org/wiki/Maze_generation_algorithm#Recursive_division_metho
   -> Area path / road / sidewalk
   -> Area walls fences / waist-high
   -> Interactables/Chests
-
-N. TODO-AREAS.md
-  -> Make sure ALL art is drawn for a given area (buildings, outdoor walls, objects, indoors)
-  -> Launch agent for one area: POPULATE-AN-AREA.md
 
 -> Bomb suit to protect against explosives!
 -> Enemy spawn tables for the game? Like loot tables? We add an enemy to the registery, And then the game automatically pulls it into the correct difficulty spawn table? [CONTENT/*.YAML] - simple solution.

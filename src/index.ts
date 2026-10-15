@@ -62,9 +62,11 @@ import { CollisionWorld } from './components/CollisionWorld';
 import { GamepadInput } from './components/GamepadInput';
 import {
 	Action,
+	boundKeyCode,
 	Input,
 	InputMode,
 	installInputSourceTracking,
+	KEYBOARD_TO_CONTROL,
 	KeyboardFrameSource,
 	setFrameInputLive,
 } from './components/Input';
@@ -74,7 +76,7 @@ import {
 	MenuCursorRegion,
 	MenuSurface,
 } from './contract/Categories';
-import { EMPTY_FRAME, mergeFrames } from './contract/ControllerFrame';
+import { Button, EMPTY_FRAME, mergeFrames } from './contract/ControllerFrame';
 import {
 	beginFrame,
 	ContractEventType,
@@ -323,11 +325,39 @@ const keyboardFrames = new KeyboardFrameSource();
 // matching letters. Must be installed before any screen renders its hints.
 installInputSourceTracking();
 
+/**
+ * Resolves once index.html's page-load studio splash has faded in and out (at once if it's gone),
+ * or when the player skips it with A or B (D/Enter, X/Escape, or the pad's own). The skip fires
+ * on release, so a held key can't auto-repeat into the title menu that replaces the splash. The
+ * listener is installed at module load, so a press during hydration still counts.
+ */
+function waitForStudioSplash(): Promise<unknown> {
+	const splash = document.querySelector('.studio-splash');
+	if (!splash) return Promise.resolve();
+	let onKeyUp: (e: KeyboardEvent) => void = () => {};
+	const skipped = new Promise<void>((resolve) => {
+		onKeyUp = (e) => {
+			const control = KEYBOARD_TO_CONTROL[boundKeyCode(e)];
+			if (control === Button.A || control === Button.B) resolve();
+		};
+		window.addEventListener('keyup', onKeyUp);
+	});
+	const played = Promise.all(splash.getAnimations().map((a) => a.finished));
+	return Promise.race([played, skipped]).finally(() =>
+		window.removeEventListener('keyup', onKeyUp),
+	);
+}
+const studioSplashDone = scriptDriven ? null : waitForStudioSplash();
+
 // Wait for IndexedDB rehydration of both save shards before showing title (so save detection works)
-// A script-driven run (AI training) never asks for a player id.
+// A script-driven run (AI training) never asks for a player id. The id prompt waits for the
+// studio splash so it doesn't pop up over the logo, and the title waits for its images to decode.
 const afterHydration = scriptDriven
 	? startScriptDrivenGame
-	: () => void ensurePlayerId().then(showTitleScreen);
+	: () =>
+			void Promise.all([studioSplashDone, titleScreen.imagesReady])
+				.then(ensurePlayerId)
+				.then(showTitleScreen);
 // Synchronous when both are already hydrated (the in-memory script-driven store), as before.
 const hydrationStores = [gameStore.persist, globalStore.persist];
 const runIfHydrated = () => {

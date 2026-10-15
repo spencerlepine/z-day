@@ -155,6 +155,51 @@ img, canvas, .pixel-art {
   100%    { opacity: 1; }
 }
 
+/*
+ * Page-load studio splash (index.html only — the Play-time BootOverlay has none). The logo fades in
+ * from black, holds, and fades out; `showTitleScreen` waits for this animation to finish. The
+ * brain and bar stay hidden until just after it, so they only show if the page is still loading.
+ */
+#loading-screen {
+  --studio-splash-duration: 3s;
+}
+
+/* The page-load screen only; the Play-time BootOverlay keeps the darker default. */
+#loading-screen:has(.studio-splash) {
+  background: #1c2018;
+}
+
+.studio-splash {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: min(360px, 60vmin);
+  height: min(360px, 60vmin);
+  background: url('/content/art/ui/branding/512-512-load-screen.png') center / contain no-repeat;
+  opacity: 0;
+  animation: studio-splash-fade var(--studio-splash-duration) ease-in-out forwards;
+}
+
+@keyframes studio-splash-fade {
+  0%   { opacity: 0; }
+  27%  { opacity: 1; }
+  73%  { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+.loading-after-splash {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  opacity: 0;
+  animation: loading-after-splash-reveal 0.4s ease calc(var(--studio-splash-duration) + 0.6s) forwards;
+}
+
+@keyframes loading-after-splash-reveal {
+  to { opacity: 1; }
+}
+
 #loading-screen.hidden {
   opacity: 0;
   pointer-events: none;

@@ -22,10 +22,26 @@ import {
  * "Play" opens ChooseSlotScreenUI, where the player continues a save or starts a new mission.
  */
 
+const TITLE_LOGO_URL = '/art/ui/branding/logo.png';
+const TITLE_BG_URL = '/art/ui/branding/title-screen-bg.png';
+
 export class TitleScreenUI implements Screen {
 	readonly id = ScreenId.TITLE;
 	private overlay: HTMLDivElement;
 	private nav = new MenuNavigation();
+	/**
+	 * The two large title images, fetched and decoded from page load (behind the studio splash)
+	 * so the first `show` doesn't flash while they download. Held so the decoded images stay cached.
+	 */
+	private readonly preloaded = [TITLE_LOGO_URL, TITLE_BG_URL].map((url) => {
+		const img = new Image();
+		img.src = url;
+		return img;
+	});
+	/** Settles once both title images are decoded, or failed (a missing image never blocks the title). */
+	readonly imagesReady: Promise<unknown> = Promise.allSettled(
+		this.preloaded.map((img) => img.decode()),
+	);
 
 	constructor() {
 		injectBunkerStyles();
@@ -71,7 +87,7 @@ export class TitleScreenUI implements Screen {
 
 		this.overlay.innerHTML = `
       <div class="title-panel">
-        <img class="title-logo" src="/art/ui/branding/logo.png" alt="Z-Day New Dawn" />
+        <img class="title-logo" src="${TITLE_LOGO_URL}" alt="Z-Day New Dawn" />
         <div class="ui-menu">
           ${entry('play', 'Play')}
           ${/* Hidden until LAN is built: entry('lan', 'LAN', ButtonVariant.CONFIRM) */ ''}
@@ -134,7 +150,7 @@ export class TitleScreenUI implements Screen {
         justify-content: center;
         font-family: var(--font-game);
         color: var(--ui-text);
-        background: var(--ui-bg) url('/art/ui/branding/title-screen-bg.png') left center / auto 100% no-repeat;
+        background: var(--ui-bg) url('${TITLE_BG_URL}') left center / auto 100% no-repeat;
         background-position: center;
       }
       /* One centered column — logo, buttons — sitting in the right half, over the

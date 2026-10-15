@@ -1,8 +1,13 @@
 ---
 name: sub-sub-agent-qa-tester
 description: Browser QA play-tester for the Z-Day pipeline. Spawned in the foreground by the developer inside its task worktree once a player-facing feature works. Drives the game in a headless browser through tools/browser-play-tester (the game's `?mode=llm` agent API, discovered at runtime with help()) against that worktree's dev server, captures screenshots or a video as evidence, and returns PASS, FAIL or BLOCKED. Any temporary code tweak it needs to reach the feature is reverted before it reports; it never commits.
-tools: Read, Write, Edit, Glob, Grep, Bash
-model: haiku
+tools: Read, Write, Edit, Glob, Grep, Bash, mcp__puppeteer
+mcpServers:
+  - puppeteer:
+      type: stdio
+      command: npx
+      args: ["-y", "@modelcontextprotocol/server-puppeteer"]
+model: sonnet
 color: yellow
 ---
 

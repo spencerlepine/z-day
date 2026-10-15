@@ -319,6 +319,12 @@ export interface ItemMetadata {
 	_overheat?: OverheatConfig;
 
 	// --- Throwables ---
+	/**
+	 * What flies. In the YAML an item never spells this or the other flight keys (`_projectileSprite`,
+	 * `_trailParticle`, `_explosionEffect`, `_explosionSound`, `_shake*`, `_wobbleScale`,
+	 * `_impactLingerSeconds`, `_groundEffect`): it names a `_projectileId` (content/data/projectiles),
+	 * which the items loader expands into them.
+	 */
 	_throwType?: ThrowType;
 	_throwRange?: number;
 	_throwSpeed?: number;

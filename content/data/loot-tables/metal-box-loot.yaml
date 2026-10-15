@@ -1,0 +1,25 @@
+# What a metal box holds: rolled once, the first time it is opened, into its saved contents.
+- id: metal-box-loot
+  dropChance: 0
+  maxDrops: 0
+  rarities: []
+  itemIds: []
+  entries:
+    - { itemId: ammo9mm, chance: 0.6, minQuantity: 10, maxQuantity: 30, minDifficulty: '' }
+    - { itemId: ammo12g, chance: 0.35, minQuantity: 4, maxQuantity: 12, minDifficulty: '' }
+    - { itemId: bandage, chance: 0.5, minQuantity: 1, maxQuantity: 3, minDifficulty: '' }
+    - { itemId: glock, chance: 0.12, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
+    - { itemId: scrapMetal, chance: 0.4, minQuantity: 1, maxQuantity: 3, minDifficulty: '' }
+    - { itemId: antidoteVial, chance: 0.08, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
+    - { itemId: labBadge, chance: 0.1, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
+    - { itemId: logicBoard, chance: 0.25, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
+    - { itemId: syringe, chance: 0.15, minQuantity: 1, maxQuantity: 1, minDifficulty: dangerous }
+    - { itemId: medication, chance: 0.15, minQuantity: 1, maxQuantity: 2, minDifficulty: '' }
+    - { itemId: flashlight, chance: 0.1, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
+    - { itemId: "1911", chance: 0.06, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
+    - { itemId: ruger1022, chance: 0.05, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
+    - { itemId: flareGun, chance: 0.03, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
+    - { itemId: deagle, chance: 0.01, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
+    - { itemId: magnum, chance: 0.01, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
+    - { itemId: radar, chance: 0.015, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
+    - { itemId: vaultKeyCard, chance: 0.02, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }

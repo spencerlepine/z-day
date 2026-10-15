@@ -1,0 +1,28 @@
+# What a supply crate stack scatters on the floor when it is broken.
+- id: supply-crate-stack-loot
+  dropChance: 0
+  maxDrops: 0
+  rarities: []
+  itemIds: []
+  entries:
+    - { itemId: spamCan, chance: 0.5, minQuantity: 1, maxQuantity: 2, minDifficulty: '' }
+    - { itemId: waterBottle, chance: 0.5, minQuantity: 1, maxQuantity: 2, minDifficulty: '' }
+    - { itemId: bandage, chance: 0.5, minQuantity: 1, maxQuantity: 3, minDifficulty: '' }
+    - { itemId: medKit, chance: 0.2, minQuantity: 1, maxQuantity: 1, minDifficulty: hostile }
+    - { itemId: batteries, chance: 0.3, minQuantity: 1, maxQuantity: 2, minDifficulty: '' }
+    - { itemId: militaryMre, chance: 0.35, minQuantity: 1, maxQuantity: 2, minDifficulty: '' }
+    - { itemId: warehouseBadge, chance: 0.1, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
+    - { itemId: woodenPlanks, chance: 0.25, minQuantity: 1, maxQuantity: 2, minDifficulty: '' }
+    - { itemId: medication, chance: 0.15, minQuantity: 1, maxQuantity: 2, minDifficulty: '' }
+    - { itemId: syringe, chance: 0.15, minQuantity: 1, maxQuantity: 1, minDifficulty: dangerous }
+    - { itemId: morphine, chance: 0.12, minQuantity: 1, maxQuantity: 1, minDifficulty: hostile }
+    - { itemId: hospitalBadge, chance: 0.08, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
+    - { itemId: sleepingBag, chance: 0.06, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
+    - { itemId: sleepingBagTan, chance: 0.06, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
+    - { itemId: binoculars, chance: 0.05, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
+    - { itemId: walkieTalkie, chance: 0.05, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
+    - { itemId: gasMask, chance: 0.05, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
+    - { itemId: hikingBackpack, chance: 0.05, minQuantity: 1, maxQuantity: 1, minDifficulty: moderate }
+    - { itemId: tacticalCrocs, chance: 0.02, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
+    - { itemId: warehouseKeyCard, chance: 0.04, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
+    - { itemId: hospitalKeyCard, chance: 0.03, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }

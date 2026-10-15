@@ -1,0 +1,25 @@
+# What a toolbox holds: rolled once, the first time it is opened, into its saved contents.
+- id: toolbox-loot
+  dropChance: 0
+  maxDrops: 0
+  rarities: []
+  itemIds: []
+  entries:
+    - { itemId: ductTape, chance: 0.6, minQuantity: 1, maxQuantity: 2, minDifficulty: '' }
+    - { itemId: scrapMetal, chance: 0.5, minQuantity: 1, maxQuantity: 3, minDifficulty: '' }
+    - { itemId: wireCutters, chance: 0.2, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
+    - { itemId: pipeWrench, chance: 0.15, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
+    - { itemId: batteries, chance: 0.4, minQuantity: 1, maxQuantity: 3, minDifficulty: '' }
+    - { itemId: flashlight, chance: 0.15, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
+    - { itemId: rope, chance: 0.3, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
+    - { itemId: nails, chance: 0.5, minQuantity: 1, maxQuantity: 5, minDifficulty: '' }
+    - { itemId: woodenPlanks, chance: 0.3, minQuantity: 1, maxQuantity: 2, minDifficulty: '' }
+    - { itemId: circuitBoard, chance: 0.25, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
+    - { itemId: motorControlModule, chance: 0.1, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
+    - { itemId: crowbar, chance: 0.25, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
+    - { itemId: lighter, chance: 0.15, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
+    - { itemId: brassKnuckles, chance: 0.08, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
+    - { itemId: hardHat, chance: 0.08, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
+    - { itemId: hatchet, chance: 0.06, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
+    - { itemId: shovel, chance: 0.05, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
+    - { itemId: headlamp, chance: 0.05, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }

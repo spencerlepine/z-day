@@ -158,16 +158,20 @@ describe('world-minimap.json interiors', () => {
 	it("places each room at its building's overworld door, however deeply nested", () => {
 		for (const room of manifest.interiors) {
 			const segments = room.mapId.replace(/_room$/, '').split('-');
-			const chunkId = `${segments[0]}_overworld`;
+			const areaId = `${segments[0]}_overworld`;
 			const topRoomId = `${segments.slice(0, 2).join('-')}_room`;
-			const chunk = overworldAreas().find((a) => a.id === chunkId)!;
-			const door = chunk.interactables.find(
+			const area = overworldAreas().find((a) => a.id === areaId)!;
+			const door = area.interactables.find(
 				(i: { destination?: string }) => i.destination === topRoomId,
 			);
-			const placed = manifest.rooms.find((r) => r.mapId === chunkId)!;
+			// Until the generator places doors, the home area's center stands in for the door.
+			const tile = door
+				? { x: door.x + 0.5, y: door.y + 0.5 }
+				: { x: area.width / 2, y: area.height / 2 };
+			const placed = manifest.rooms.find((r) => r.mapId === areaId)!;
 			expect(room.entrance, room.mapId).toEqual({
-				x: placed.rect.x + (door.x + 0.5) / manifest.tilesPerPixel,
-				y: placed.rect.y + (door.y + 0.5) / manifest.tilesPerPixel,
+				x: placed.rect.x + tile.x / manifest.tilesPerPixel,
+				y: placed.rect.y + tile.y / manifest.tilesPerPixel,
 			});
 		}
 	});

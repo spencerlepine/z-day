@@ -1,0 +1,71 @@
+# schema for every prop in this folder: one file per family (doors, hatches, breakables, fences, ...), each a list of entries
+# every entry lists every field below; the value here is the field's type ([] list, {} map, '' text, 0 number, false yes/no, null map or null when unused);
+# '' is "none" for text and enum fields, null for an <x>Id; a map with fields (sprites, interactable) is a nested block with exactly those fields
+# enforced by content/content.test.ts and src/__tests__/interactables.test.ts; an entry with an interactable block is loaded by
+# src/content/interactables.ts into INTERACTABLE_DEFS (entities/world/InteractableRegistry.ts keeps the enums, the def type and the logic)
+# a prop is a world object that holds a cell: what it draws, what it blocks, how it takes damage and what it drops. Map placement is not here:
+# a map's interactables list names a prop (or container) id by `type` and gives x / y and the per-instance link (destination, arrival, ...)
+# fields:
+#   id: unique across this folder and containers/; for an interactable it is the InteractableType enum value (code never spells one as a bare
+#     string), and what map files and saves store, so it is never renamed
+#   sprites: frame names in the interactable atlases, one per state: intact, and damaged (opened / broken / cut). Destroyed reuses damaged.
+#     A map instance may override them (MapInteractable.sprites: a door's wall material, a container's facing)
+#   fallbackColor: the rectangle drawn while a frame is missing, per state; hex numbers (0xrrggbb)
+#   tileWidth / tileHeight: cells the art spans, east and up from the instance's cell; the hitbox inside that span is `solid` on the drawn
+#     frame in its atlas JSON, never here, so it is tuned beside the pixels (FrameDef.solid in SpriteAtlas; no `solid` = the whole cell)
+#   flat: lies in the ground, drawn under everything standing in its cell (hatches, holes, floor stairs)
+#   bulletCanPenetrate: bullets pass its collider (a chain-link fence, a slatted crate); false stops them
+#   durability: full health. Player hits and blasts take it INTACT (100%) -> DAMAGED (50%) -> DESTROYED (0%); 9999 = no blast ever changes it
+#   minState: how far player hits can take it: intact (not at all) | damaged | destroyed; blasts ignore it
+#   destroyedBehavior: what DESTROYED leaves: persist (the damaged frame stays as wreckage, and a door's link stays alive) | remove (sprite and
+#     collider deleted, the cell becomes floor)
+#   removesColliderOnDamage: walkable once DAMAGED; what turns an opened door, a pried hatch or a cut fence into a passage
+#   smashEffect: VFX burst at each step down (smash-wood | smash-metal | smash-cardboard); '' for things that open rather than break
+#   lootTableId: -> loot-tables id; its entries are scattered on the floor when the prop breaks; null = drops nothing
+#   interactable: how the player meets it; null for a prop that is only scenery:
+#     action: the input it answers: attack (attack key damages it: smash, pry, cut) | consume (opens itself on approach if the player carries
+#       keyItemId) | auto_open (opens itself on approach) | dialog (attack key reads it); '' = no input (thresholds, ladders, the generator)
+#     requiresItemId: -> items id the player must carry (anywhere in the inventory, never equipped) for action to work: the crowbar, wire cutters
+#     keyItemId: -> items id that unlocks it (consume)
+#     narrowInteract: the player must face it
+#     highlight: outlined in white while in reach (an instance with a destination is always outlined)
+#     hintKey -> locales (interact.<verb>.hint): the tooltip in reach ("to open"); '' = none
+#     refusalKey -> locales (interactable.<id>.locked): the line said when it will not open ("I need a key"); '' = none
+#     sound: served audio path played when it is used or hit
+#     wallDoor: a door in a south-facing wall run; its transition zone is padded so the player need not line up exactly (DOOR_GRACE)
+#     alwaysOpen: never blocks, and is a map transition from the moment it spawns: a threshold, a ladder, stairs. Needs an instance destination
+#     invisible: draws nothing and is never met: only its transition rectangle (instance width / height). Only with alwaysOpen
+#     triggerInset: shrinks the transition trigger by this many tiles on every side; 0 = none
+# TODO_PENDING (spec fields not read by the game yet): requiredTool -> tools toolType + min gatherPower (bare hands when empty; today an
+#   interactable's tool is requiresItemId), isCraftingStation -> recipes station. Outdoor decor props (AREA-PLAN.md) extend this file with
+#   their own fields and interactable: null
+id: ''
+sprites:
+  intact: ''
+  damaged: ''
+fallbackColor:
+  intact: 0
+  damaged: 0
+tileWidth: 0
+tileHeight: 0
+flat: false
+bulletCanPenetrate: false
+durability: 0
+minState: ''
+destroyedBehavior: ''
+removesColliderOnDamage: false
+smashEffect: ''
+lootTableId: ''
+interactable:
+  action: ''
+  requiresItemId: ''
+  keyItemId: ''
+  narrowInteract: false
+  highlight: false
+  hintKey: ''
+  refusalKey: ''
+  sound: ''
+  wallDoor: false
+  alwaysOpen: false
+  invisible: false
+  triggerInset: 0

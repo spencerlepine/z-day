@@ -1,0 +1,19 @@
+# What a metal tall cabinet holds: rolled once, the first time it is opened, into its saved contents.
+- id: metal-tall-cabinet-loot
+  dropChance: 0
+  maxDrops: 0
+  rarities: []
+  itemIds: []
+  entries:
+    - { itemId: ammo9mm, chance: 0.5, minQuantity: 8, maxQuantity: 20, minDifficulty: '' }
+    - { itemId: bandage, chance: 0.6, minQuantity: 1, maxQuantity: 3, minDifficulty: '' }
+    - { itemId: medKit, chance: 0.15, minQuantity: 1, maxQuantity: 1, minDifficulty: hostile }
+    - { itemId: batteries, chance: 0.4, minQuantity: 1, maxQuantity: 3, minDifficulty: '' }
+    - { itemId: powerPack, chance: 0.08, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
+    - { itemId: flashlight, chance: 0.15, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
+    - { itemId: lamp, chance: 0.08, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
+    - { itemId: ductTape, chance: 0.3, minQuantity: 1, maxQuantity: 2, minDifficulty: '' }
+    - { itemId: hospitalKeyCard, chance: 0.05, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
+    - { itemId: powerPlantKeyCard, chance: 0.05, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
+    - { itemId: biolabKeyCard, chance: 0.03, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
+    - { itemId: binoculars, chance: 0.1, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }

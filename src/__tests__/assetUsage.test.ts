@@ -86,6 +86,11 @@ const SOURCE_GLOBS = [
 	// once the biome / overworld yamls stop pointing at audio that was never made (content.test.ts lists them).
 	{ dir: 'content/data/passive-mobs', exts: ['.yaml'] },
 	{ dir: 'content/data/items', exts: ['.yaml'] },
+	{ dir: 'content/data/mounted-weapons', exts: ['.yaml'] },
+	{ dir: 'content/data/projectiles', exts: ['.yaml'] },
+	{ dir: 'content/data/world/props', exts: ['.yaml'] },
+	{ dir: 'content/data/containers', exts: ['.yaml'] },
+	{ dir: 'content/config', exts: ['.yaml'] },
 	{ dir: 'tools', exts: ['.mjs', '.js', '.ts'] },
 	{ dir: 'packaging/web', exts: ['.ts', '.js'] },
 ];

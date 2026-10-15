@@ -1,0 +1,36 @@
+# What a metal crate scatters on the floor when it is broken.
+- id: metal-crate-loot
+  dropChance: 0
+  maxDrops: 0
+  rarities: []
+  itemIds: []
+  entries:
+    - { itemId: ammo9mm, chance: 0.6, minQuantity: 10, maxQuantity: 25, minDifficulty: '' }
+    - { itemId: ammo12g, chance: 0.5, minQuantity: 4, maxQuantity: 10, minDifficulty: '' }
+    - { itemId: bandage, chance: 0.4, minQuantity: 1, maxQuantity: 3, minDifficulty: '' }
+    - { itemId: ammo44mag, chance: 0.4, minQuantity: 5, maxQuantity: 12, minDifficulty: '' }
+    - { itemId: shotgun, chance: 0.08, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
+    - { itemId: scrapMetal, chance: 0.4, minQuantity: 1, maxQuantity: 3, minDifficulty: '' }
+    - { itemId: salvagedCircuitBoard, chance: 0.15, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
+    - { itemId: powerPack, chance: 0.05, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
+    - { itemId: grenade, chance: 0.1, minQuantity: 1, maxQuantity: 2, minDifficulty: '' }
+    - { itemId: axe, chance: 0.08, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
+    - { itemId: spikedBat, chance: 0.08, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
+    - { itemId: leatherJacket, chance: 0.08, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
+    - { itemId: boots, chance: 0.08, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
+    - { itemId: revolver, chance: 0.06, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
+    - { itemId: motorcycleHelmet, chance: 0.06, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
+    - { itemId: bodyArmor, chance: 0.05, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
+    - { itemId: dynamite, chance: 0.05, minQuantity: 1, maxQuantity: 2, minDifficulty: '' }
+    - { itemId: explodingPotato, chance: 0.06, minQuantity: 1, maxQuantity: 2, minDifficulty: '' }
+    - { itemId: potatoLauncher, chance: 0.05, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
+    - { itemId: ak47, chance: 0.04, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
+    - { itemId: medKit, chance: 0.06, minQuantity: 1, maxQuantity: 1, minDifficulty: hostile }
+    - { itemId: morphine, chance: 0.06, minQuantity: 1, maxQuantity: 1, minDifficulty: hostile }
+    - { itemId: c4, chance: 0.02, minQuantity: 1, maxQuantity: 2, minDifficulty: '' }
+    - { itemId: rocketLauncher, chance: 0.02, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
+    - { itemId: ghillieSuit, chance: 0.02, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
+    - { itemId: assaultPack, chance: 0.02, minQuantity: 1, maxQuantity: 1, minDifficulty: hostile }
+    - { itemId: powerPlantKeyCard, chance: 0.03, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
+    - { itemId: labKeyCard, chance: 0.02, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
+    - { itemId: biolabKeyCard, chance: 0.015, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }

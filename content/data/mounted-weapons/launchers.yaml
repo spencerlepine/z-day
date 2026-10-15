@@ -1,0 +1,201 @@
+# guns that fire a real round instead of a hitscan ray: the round's ammo item flies, trails and explodes as the player's own (grenade,
+# potato, rocket), while the entry keeps the numbers; every entry inherits _common. Built by
+# .claude/tools/art/characters/mounted-weapons/scripts/mounted-weapons/make-sheets.py, so they share its frame (frameAnchor 28 / 38.5), twelve
+# facings, deck plate (floor), mounting and footprint; the cooling is the 50cal's unless noted
+
+- id: mounted_mk19
+  nameKey: mounted-weapon.mounted_mk19.name
+  sprite: /art/world/shared/mounted-weapons/mounted-mk19/
+  floor: true
+  hull: null
+  mannedSheet: false
+  gunnerCropBottom: 0
+  gunnerLift: 0
+  gunnerSilhouette: false
+  gunnerOffset: null
+  frameAnchor: { x: 28, y: 38.5 }
+  facings:
+    - { row: right, screenAngle: 0 }
+    - { row: down_right, screenAngle: 30 }
+    - { row: down_down_right, screenAngle: 60 }
+    - { row: down, screenAngle: 90 }
+    - { row: up_right, screenAngle: -30 }
+    - { row: up_up_right, screenAngle: -60 }
+    - { row: up, screenAngle: -90 }
+  flashFrameDuration: 0.083
+  damage: 90
+  fireInterval: 0.3
+  maxRangeTiles: 12
+  impactRadiusTiles: 1.5
+  spreadRadians: 0.04
+  fireSound: /audio/sfx/firearms/launcher.ogg
+  mountSound: /audio/sfx/firearms/mount.ogg
+  _projectileSpacer: 14
+  tracerSkipPx: 12
+  tracerSprite: ''
+  # 40 mm goes off on landing, not after a hand grenade's fuse.
+  round: { ammo: grenade, throwSpeed: 30, fuseSeconds: 0.1 }
+  mountRangeTiles: 1.5
+  dismountStepPx: 14
+  baseBox: { width: 8, height: 5, bottom: 2 }
+  cursor: { speed: 150, minRangeTiles: 2, maxRangeTiles: 10 }
+  heat:
+    max: 100
+    heatPerShot: 12
+    coolPerSecond: 35
+    coolJitter: 0.7
+    coolDelay: 0.4
+    overheatDuration: 2.5
+    rearmFraction: 0.4
+  _directionFacing: ''
+  _coneDegreeSize: 0
+  _shakeExplosion: 0
+  _alwaysOverrideTooltip: true
+
+- id: mounted_potato_cannon
+  nameKey: mounted-weapon.mounted_potato_cannon.name
+  sprite: /art/world/shared/mounted-weapons/mounted-potato-cannon/
+  floor: true
+  hull: null
+  mannedSheet: false
+  gunnerCropBottom: 0
+  gunnerLift: 0
+  gunnerSilhouette: false
+  gunnerOffset: null
+  frameAnchor: { x: 28, y: 38.5 }
+  facings:
+    - { row: right, screenAngle: 0 }
+    - { row: down_right, screenAngle: 30 }
+    - { row: down_down_right, screenAngle: 60 }
+    - { row: down, screenAngle: 90 }
+    - { row: up_right, screenAngle: -30 }
+    - { row: up_up_right, screenAngle: -60 }
+    - { row: up, screenAngle: -90 }
+  flashFrameDuration: 0.1
+  damage: 60
+  fireInterval: 0.7
+  maxRangeTiles: 10
+  impactRadiusTiles: 1.0
+  spreadRadians: 0.05
+  fireSound: /audio/sfx/firearms/spud-gun.ogg
+  mountSound: /audio/sfx/firearms/mount.ogg
+  _projectileSpacer: 20
+  tracerSkipPx: 18
+  tracerSprite: ''
+  round: { ammo: potato, throwSpeed: 25 }
+  mountRangeTiles: 1.5
+  dismountStepPx: 14
+  baseBox: { width: 8, height: 5, bottom: 2 }
+  cursor: { speed: 160, minRangeTiles: 1.5, maxRangeTiles: 9 }
+  # Five spuds, then the chamber needs airing out.
+  heat:
+    max: 100
+    heatPerShot: 20
+    coolPerSecond: 35
+    coolJitter: 0.7
+    coolDelay: 0.4
+    overheatDuration: 2.5
+    rearmFraction: 0.4
+  _directionFacing: ''
+  _coneDegreeSize: 0
+  _shakeExplosion: 0
+  _alwaysOverrideTooltip: true
+
+- id: mounted_recoilless
+  nameKey: mounted-weapon.mounted_recoilless.name
+  sprite: /art/world/shared/mounted-weapons/mounted-recoilless/
+  floor: true
+  hull: null
+  mannedSheet: false
+  gunnerCropBottom: 0
+  gunnerLift: 0
+  gunnerSilhouette: false
+  gunnerOffset: null
+  frameAnchor: { x: 28, y: 38.5 }
+  facings:
+    - { row: right, screenAngle: 0 }
+    - { row: down_right, screenAngle: 30 }
+    - { row: down_down_right, screenAngle: 60 }
+    - { row: down, screenAngle: 90 }
+    - { row: up_right, screenAngle: -30 }
+    - { row: up_up_right, screenAngle: -60 }
+    - { row: up, screenAngle: -90 }
+  flashFrameDuration: 0.067
+  damage: 300
+  fireInterval: 2.0
+  maxRangeTiles: 14
+  impactRadiusTiles: 2.5
+  spreadRadians: 0
+  fireSound: /audio/sfx/firearms/launcher.ogg
+  mountSound: /audio/sfx/firearms/mount.ogg
+  _projectileSpacer: 26
+  tracerSkipPx: 16
+  tracerSprite: ''
+  round: { ammo: ammoRocket, throwSpeed: 22 }
+  mountRangeTiles: 1.5
+  dismountStepPx: 14
+  baseBox: { width: 8, height: 5, bottom: 2 }
+  cursor: { speed: 140, minRangeTiles: 2, maxRangeTiles: 12 }
+  # Two shots, then a long cool-down: the boss gun.
+  heat:
+    max: 100
+    heatPerShot: 50
+    coolPerSecond: 35
+    coolJitter: 0.7
+    coolDelay: 0.4
+    overheatDuration: 4
+    rearmFraction: 0.4
+  _directionFacing: ''
+  _coneDegreeSize: 0
+  _shakeExplosion: 0
+  _alwaysOverrideTooltip: true
+
+- id: mounted_rocket_pods
+  nameKey: mounted-weapon.mounted_rocket_pods.name
+  sprite: /art/world/shared/mounted-weapons/mounted-rocket-pods/
+  floor: true
+  hull: null
+  mannedSheet: false
+  gunnerCropBottom: 0
+  gunnerLift: 0
+  gunnerSilhouette: false
+  gunnerOffset: null
+  frameAnchor: { x: 28, y: 38.5 }
+  facings:
+    - { row: right, screenAngle: 0 }
+    - { row: down_right, screenAngle: 30 }
+    - { row: down_down_right, screenAngle: 60 }
+    - { row: down, screenAngle: 90 }
+    - { row: up_right, screenAngle: -30 }
+    - { row: up_up_right, screenAngle: -60 }
+    - { row: up, screenAngle: -90 }
+  flashFrameDuration: 0.07
+  damage: 150
+  fireInterval: 0.6
+  maxRangeTiles: 12
+  impactRadiusTiles: 1.5
+  spreadRadians: 0.08
+  fireSound: /audio/sfx/firearms/launcher.ogg
+  mountSound: /audio/sfx/firearms/mount.ogg
+  _projectileSpacer: 21
+  tracerSkipPx: 14
+  tracerSprite: ''
+  # One rocket from each pod (+-0.6 m off the axis in the model).
+  round: { ammo: ammoRocket, throwSpeed: 18, count: 2, spacingPx: 16 }
+  mountRangeTiles: 1.5
+  dismountStepPx: 14
+  baseBox: { width: 8, height: 5, bottom: 2 }
+  cursor: { speed: 140, minRangeTiles: 2, maxRangeTiles: 11 }
+  # Fourteen tubes: about one ripple of both pods from cold, then a reload-length lockout.
+  heat:
+    max: 100
+    heatPerShot: 7.5
+    coolPerSecond: 35
+    coolJitter: 0.7
+    coolDelay: 0.4
+    overheatDuration: 4
+    rearmFraction: 0.4
+  _directionFacing: ''
+  _coneDegreeSize: 0
+  _shakeExplosion: 0.3
+  _alwaysOverrideTooltip: true

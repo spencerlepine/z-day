@@ -1,0 +1,89 @@
+# schema for every mounted gun in this folder: one file per family (guns, launchers, sentries, vehicles), each a list of entries
+# every entry lists every field below; the value here is the field's type ([] list, {} map, '' text, 0 number, false yes/no, null map or null when unused)
+# '' / 0 / null on an optional field (hull, gunnerCropBottom, gunnerLift, gunnerOffset, tracerSprite, round, _directionFacing, _coneDegreeSize,
+#   _shakeExplosion) means "does not apply": the loader leaves it unset on the def, which is what the game tests for
+# enforced by content/content.test.ts and src/__tests__/mountedWeapons.test.ts; loaded by src/content/mountedWeapons.ts into MOUNTED_WEAPON_DEFS
+#   (entities/world/MountedWeaponRegistry.ts keeps the MountedWeaponId enum, the MountedWeaponDef type and the aim-cone maths)
+# a new mounted gun is one entry here plus its sheets under art/world/shared/mounted-weapons/<gun>/ and a MountedWeaponId; no other code.
+#   Mounted guns have infinite ammo: heat is what limits them
+# where guns stand on a map is not here: the map generator (.claude/tools/data/maps) places them by id (MapMountedWeapon)
+# fields:
+#   id: unique across this folder; the MountedWeaponId enum lists the same ids. Saved and generated maps refer to it: never rename one
+#   nameKey -> locales (mounted-weapon.<id>.name); the mount prompt and HUD name
+#   sprite: served folder holding idle.json (idle_<row>_0, the gun at rest) and fire.json (fire_<row>_<n>, the muzzle flash), built at the
+#     player's scale by .claude/tools/art/characters/mounted-weapons. Rows are the gun's own facings, not the player's eight
+#   floor: the folder also holds floor.png, the deck plate the gunner stands on, drawn on the ground layer under them (so it never covers their boots)
+#   hull: a turret on a still hull that never drives (tank, humvee); null for none. { sprite: served png, one frame anchored like the sheets,
+#     y-sorted at the bottom of box; box: { x, y, width, height } px from the axis, the hull's solid footprint }. The box replaces baseBox: it stays
+#     solid while manned, the mount range is measured from its edge, a dismount steps dismountStepPx clear of it, and rounds leave from past it
+#   mannedSheet: the folder also holds manned.json (manned_<row>_0), shown instead of idle while someone is on the gun (the tank's hatch shut)
+#   gunnerCropBottom: px up from the gunner's feet not drawn while mounted, for a gun they stand inside (the cupola's wall); 0 draws them whole
+#   gunnerLift: px above the axis a hull gunner's feet are drawn, standing up out of a hatch (the humvee); they then sort with hull and turret.
+#     0 on a hull = shut inside
+#   gunnerSilhouette: a hull gunner shut inside (the tank) is drawn as a flat grey half-clear silhouette over the turret; replaces gunnerCropBottom
+#   gunnerOffset: { x, y } px from the axis to the gunner's feet for the unmirrored rows (x flips with a mirrored placement), for a gunner off
+#     the axis (behind a sentry's tripod); null = on the axis
+#   frameAnchor: { x, y } the turret axis in px within one frame: what the gun turns around and the gunner's feet stand on (the art tool's camera.anchor)
+#   facings: [{ row, screenAngle }] the sheet rows and where each points on screen (degrees, 0 = right, +90 = down). Only the right-hand half is
+#     drawn; every row that is not straight up or down is also shown mirrored for its left-hand twin. The row nearest the cursor's angle shows
+#   flashFrameDuration: seconds per frame of the fire animation; a 1 / n fps is written as the decimal that equals it exactly
+#   damage: per round, through EnemySystem.damageEnemy
+#   fireInterval: seconds between rounds while the trigger is held
+#   maxRangeTiles: tiles a round travels; .inf runs to the edge of the hitscan budget, like the M4
+#   impactRadiusTiles: tiles either side of the ray a round hits within (a round's blast or impact radius)
+#   spreadRadians: a round is randomly deflected within this, around the line to the cursor
+#   fireSound / mountSound: served audio paths; mountSound plays once as the player takes the gun (the charging handle racked)
+#   _projectileSpacer: px from the axis, along the aim, where rounds and tracers start: at or past the drawn muzzle. On the ground plane, not at
+#     the barrel, since hits test enemies' ground centres. A hull gun's round leaves from past the hull when that is further
+#   tracerSkipPx: px past the muzzle before the tracer is drawn (rounds still hit from the muzzle); hides the sprite's 30-degree steps disagreeing
+#     with the exact ray near the gun
+#   tracerSprite: an item atlas frame (pointing right) flown along the ray at native size instead of the orange line tracer; '' = the M4's line
+#   round: fires a real round instead of a hitscan ray; null = hitscan. { ammo -> items id (the item's _projectileId is what flies: flight, sprite, trail, blast),
+#     throwSpeed tiles/s, fuseSeconds (optional, overrides a grenade's fuse), count (optional, default 1) rounds per shot spacingPx (optional,
+#     default 0) apart across the aim, each dealing the full damage }. The entry keeps the numbers: damage is the hit, impactRadiusTiles the
+#     blast, maxRangeTiles the reach
+#   mountRangeTiles: tiles from the axis within which the player can mount
+#   dismountStepPx: px the player steps off the axis on dismounting, back behind the gun when that spot is clear
+#   baseBox: { width, height, bottom } the solid footprint at the base, centred on the axis, bottom edge `bottom` px below it; blocks enemies and
+#     bullets, a mounted player stands in it. All 0 on a hull gun (the hull collides)
+#   cursor: { speed, minRangeTiles, maxRangeTiles } the aiming cursor's arrow-key speed (px/s) and the ring it is kept within (tiles from the axis)
+#   heat: OverheatConfig (entities/traits/Overheat.ts) { max, heatPerShot, coolPerSecond, coolJitter, coolDelay, overheatDuration, rearmFraction }
+#   _directionFacing: up | down | left | right, the one way the gun points as placed (a placement's facing overrides it); for guns that do not
+#     turntable, paired with _coneDegreeSize. '' = rests facing down
+#   _coneDegreeSize: total screen degrees the gun may traverse, centred on its facing (60 = 30 either side); the cursor, shots, row and gunner
+#     stay inside it. 0 = the full 360
+#   _shakeExplosion: shakes the screen on every shot at this fraction (0-1) of the standard shake; 0 = no shake
+#   _alwaysOverrideTooltip: the mount prompt stays up in combat, when proximity prompts are otherwise hidden
+id: ''
+nameKey: ''
+sprite: ''
+floor: false
+hull: null
+mannedSheet: false
+gunnerCropBottom: 0
+gunnerLift: 0
+gunnerSilhouette: false
+gunnerOffset: null
+frameAnchor: {}
+facings: []
+flashFrameDuration: 0
+damage: 0
+fireInterval: 0
+maxRangeTiles: 0
+impactRadiusTiles: 0
+spreadRadians: 0
+fireSound: ''
+mountSound: ''
+_projectileSpacer: 0
+tracerSkipPx: 0
+tracerSprite: ''
+round: null
+mountRangeTiles: 0
+dismountStepPx: 0
+baseBox: {}
+cursor: {}
+heat: {}
+_directionFacing: ''
+_coneDegreeSize: 0
+_shakeExplosion: 0
+_alwaysOverrideTooltip: false

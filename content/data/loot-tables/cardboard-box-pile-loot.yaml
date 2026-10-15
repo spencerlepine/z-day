@@ -1,0 +1,26 @@
+# What a cardboard box pile scatters on the floor when it is broken.
+- id: cardboard-box-pile-loot
+  dropChance: 0
+  maxDrops: 0
+  rarities: []
+  itemIds: []
+  entries:
+    - { itemId: beans, chance: 0.4, minQuantity: 1, maxQuantity: 2, minDifficulty: '' }
+    - { itemId: colaBottle, chance: 0.3, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
+    - { itemId: matches, chance: 0.3, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
+    - { itemId: ductTape, chance: 0.2, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
+    - { itemId: bandage, chance: 0.4, minQuantity: 1, maxQuantity: 2, minDifficulty: '' }
+    - { itemId: chocolate, chance: 0.25, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
+    - { itemId: bone, chance: 0.15, minQuantity: 1, maxQuantity: 2, minDifficulty: '' }
+    - { itemId: lighter, chance: 0.1, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
+    - { itemId: nicotinePouch, chance: 0.1, minQuantity: 1, maxQuantity: 2, minDifficulty: '' }
+    - { itemId: beanie, chance: 0.06, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
+    - { itemId: skiMask, chance: 0.05, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
+    - { itemId: bicycleHelmet, chance: 0.05, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
+    - { itemId: schoolBag, chance: 0.08, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
+    - { itemId: fryingPan, chance: 0.05, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
+    - { itemId: whiteMonster, chance: 0.05, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
+    - { itemId: wingbullDrink, chance: 0.05, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
+    - { itemId: vinylRecord, chance: 0.03, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
+    - { itemId: journal, chance: 0.03, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
+    - { itemId: doorKey, chance: 0.02, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }

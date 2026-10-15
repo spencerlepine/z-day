@@ -1,0 +1,486 @@
+# Hatches and portals: the ways down (or in) that are opened by hand, then stepped onto or walked into, and the walk-in mouths beside
+# them. One press opens a hatch (durability 1, no tool needed), moving it to damaged: removesColliderOnDamage is what makes an opened
+# door a transition, so the open shaft takes the player down when they step onto it. persist, as wooden_door: the opened hatch has to
+# stay drawn, and its entry alive, because getOpenedDoorsWithDestination reads the surviving instance to find the destination.
+# Highlighted in reach by the runtime outline, as the containers are; the atlases ship no highlight frames.
+# A steel hatch lying flat in the ground, the way down into an authored bunker room (CONFIG.bunkers in .claude/tools/data/maps). It never
+# blocks, open or shut: both frames declare an empty `solid` (models/bunker-hatch/), so the player walks over the closed lid like ground.
+- id: bunker_hatch
+  sprites: { intact: bunker-hatch-closed, damaged: bunker-hatch-open }
+  fallbackColor: { intact: 0x505638, damaged: 0x16161c }
+  tileWidth: 1
+  tileHeight: 1
+  flat: true
+  bulletCanPenetrate: false
+  durability: 1
+  minState: damaged
+  destroyedBehavior: persist
+  removesColliderOnDamage: true
+  smashEffect: ''
+  lootTableId: null
+  interactable:
+    action: attack
+    requiresItemId: null
+    keyItemId: null
+    narrowInteract: false
+    highlight: true
+    hintKey: interact.open.hint
+    refusalKey: ''
+    sound: /audio/sfx/world/door-metal.ogg
+    wallDoor: false
+    alwaysOpen: false
+    invisible: false
+    triggerInset: 0
+
+# Slanted wooden double doors in the ground, the way down into a cellar (models/cellar-hatch/): bunker_hatch in wood.
+- id: cellar_hatch
+  sprites: { intact: cellar-hatch-closed, damaged: cellar-hatch-open }
+  fallbackColor: { intact: 0x6a5a44, damaged: 0x16161c }
+  tileWidth: 1
+  tileHeight: 1
+  flat: true
+  bulletCanPenetrate: false
+  durability: 1
+  minState: damaged
+  destroyedBehavior: persist
+  removesColliderOnDamage: true
+  smashEffect: ''
+  lootTableId: null
+  interactable:
+    action: attack
+    requiresItemId: null
+    keyItemId: null
+    narrowInteract: false
+    highlight: true
+    hintKey: interact.open.hint
+    refusalKey: ''
+    sound: /audio/sfx/world/wood-break.ogg
+    wallDoor: false
+    alwaysOpen: false
+    invisible: false
+    triggerInset: 0
+
+# A cast-iron street manhole, the way down into a storm drain (models/manholes/): bunker_hatch in cast iron, its cover levered aside.
+- id: manhole
+  sprites: { intact: manhole-closed, damaged: manhole-open }
+  fallbackColor: { intact: 0x4c4c48, damaged: 0x16161c }
+  tileWidth: 1
+  tileHeight: 1
+  flat: true
+  bulletCanPenetrate: false
+  durability: 1
+  minState: damaged
+  destroyedBehavior: persist
+  removesColliderOnDamage: true
+  smashEffect: ''
+  lootTableId: null
+  interactable:
+    action: attack
+    requiresItemId: null
+    keyItemId: null
+    narrowInteract: false
+    highlight: true
+    hintKey: interact.open.hint
+    refusalKey: ''
+    sound: /audio/sfx/world/door-metal.ogg
+    wallDoor: false
+    alwaysOpen: false
+    invisible: false
+    triggerInset: 0
+
+# The woods' old boarded-up mine adit (models/mine-adit/): cellar_hatch as a timber collar, its boards pried off.
+- id: mine_adit
+  sprites: { intact: mine-adit-boarded, damaged: mine-adit-open }
+  fallbackColor: { intact: 0x5a4a3a, damaged: 0x16161c }
+  tileWidth: 1
+  tileHeight: 1
+  flat: true
+  bulletCanPenetrate: false
+  durability: 1
+  minState: damaged
+  destroyedBehavior: persist
+  removesColliderOnDamage: true
+  smashEffect: ''
+  lootTableId: null
+  interactable:
+    action: attack
+    requiresItemId: null
+    keyItemId: null
+    narrowInteract: false
+    highlight: true
+    hintKey: interact.open.hint
+    refusalKey: ''
+    sound: /audio/sfx/world/wood-break.ogg
+    wallDoor: false
+    alwaysOpen: false
+    invisible: false
+    triggerInset: 0
+
+# Vesper Mine's ways in on the overworld (models/mine-entrances/, CONFIG.bunkers 12): the portals are 2x2, the bottom row the door
+# (instance width 2). The timber adit: its boards pried off, then walked into.
+- id: mine_portal_timber
+  sprites: { intact: mine-portal-timber-boarded, damaged: mine-portal-timber-open }
+  fallbackColor: { intact: 0x5a4a3a, damaged: 0x16161c }
+  tileWidth: 2
+  tileHeight: 2
+  flat: false
+  bulletCanPenetrate: false
+  durability: 1
+  minState: damaged
+  destroyedBehavior: persist
+  removesColliderOnDamage: true
+  smashEffect: ''
+  lootTableId: null
+  interactable:
+    action: attack
+    requiresItemId: null
+    keyItemId: null
+    narrowInteract: false
+    highlight: true
+    hintKey: interact.pry-open.hint
+    refusalKey: ''
+    sound: /audio/sfx/world/wood-break.ogg
+    wallDoor: false
+    alwaysOpen: false
+    invisible: false
+    triggerInset: 0
+
+# The later concrete adit: 2x2, its rusted steel grate door forced and swung wide.
+- id: mine_portal_concrete
+  sprites: { intact: mine-portal-concrete-closed, damaged: mine-portal-concrete-open }
+  fallbackColor: { intact: 0x5c5a56, damaged: 0x16161c }
+  tileWidth: 2
+  tileHeight: 2
+  flat: false
+  bulletCanPenetrate: false
+  durability: 1
+  minState: damaged
+  destroyedBehavior: persist
+  removesColliderOnDamage: true
+  smashEffect: ''
+  lootTableId: null
+  interactable:
+    action: attack
+    requiresItemId: null
+    keyItemId: null
+    narrowInteract: false
+    highlight: true
+    hintKey: interact.force-open.hint
+    refusalKey: ''
+    sound: /audio/sfx/world/door-metal.ogg
+    wallDoor: false
+    alwaysOpen: false
+    invisible: false
+    triggerInset: 0
+
+# The caved portal's low crawl gap through the rubble: 2x2, walked into.
+- id: mine_portal_caved
+  sprites: { intact: mine-portal-caved, damaged: mine-portal-caved }
+  fallbackColor: { intact: 0x4a3c2c, damaged: 0x4a3c2c }
+  tileWidth: 2
+  tileHeight: 2
+  flat: false
+  bulletCanPenetrate: false
+  durability: 1
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable:
+    action: ''
+    requiresItemId: null
+    keyItemId: null
+    narrowInteract: false
+    highlight: false
+    hintKey: ''
+    refusalKey: ''
+    sound: /audio/sfx/footsteps/dirt.ogg
+    wallDoor: false
+    alwaysOpen: true
+    invisible: false
+    triggerInset: 0
+
+# The open shaft collar: 2x2 and flat, its planks heaved off, then the shaft stepped into (down to the ore workings).
+- id: mine_shaft_collar
+  sprites: { intact: mine-shaft-collar-capped, damaged: mine-shaft-collar-open }
+  fallbackColor: { intact: 0x5a4a3a, damaged: 0x16161c }
+  tileWidth: 2
+  tileHeight: 2
+  flat: true
+  bulletCanPenetrate: false
+  durability: 1
+  minState: damaged
+  destroyedBehavior: persist
+  removesColliderOnDamage: true
+  smashEffect: ''
+  lootTableId: null
+  interactable:
+    action: attack
+    requiresItemId: null
+    keyItemId: null
+    narrowInteract: false
+    highlight: true
+    hintKey: interact.open.hint
+    refusalKey: ''
+    sound: /audio/sfx/world/wood-break.ogg
+    wallDoor: false
+    alwaysOpen: false
+    invisible: false
+    triggerInset: 0
+
+# A padlocked plank hatch in a fieldstone kerb: cellar_hatch for the mine.
+- id: mine_ground_hatch
+  sprites: { intact: mine-ground-hatch-closed, damaged: mine-ground-hatch-open }
+  fallbackColor: { intact: 0x5a4a3a, damaged: 0x16161c }
+  tileWidth: 1
+  tileHeight: 1
+  flat: true
+  bulletCanPenetrate: false
+  durability: 1
+  minState: damaged
+  destroyedBehavior: persist
+  removesColliderOnDamage: true
+  smashEffect: ''
+  lootTableId: null
+  interactable:
+    action: attack
+    requiresItemId: null
+    keyItemId: null
+    narrowInteract: false
+    highlight: true
+    hintKey: interact.open.hint
+    refusalKey: ''
+    sound: /audio/sfx/world/wood-break.ogg
+    wallDoor: false
+    alwaysOpen: false
+    invisible: false
+    triggerInset: 0
+
+# A cave mouth in a rock face (models/cave-entrances/, the cave-entrances atlas): 2x2 like the mine portals, walked into. One type per
+# cliff colour (the ledge-tile-generator's rock and sand); the generator places them as bunker hatches. This one in a rock cliff's colours.
+- id: cave_mouth_rock
+  sprites: { intact: cave-rock-rock-ring-south, damaged: cave-rock-rock-ring-south }
+  fallbackColor: { intact: 0x36373c, damaged: 0x36373c }
+  tileWidth: 2
+  tileHeight: 2
+  flat: false
+  bulletCanPenetrate: false
+  durability: 1
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable:
+    action: ''
+    requiresItemId: null
+    keyItemId: null
+    narrowInteract: false
+    highlight: false
+    hintKey: ''
+    refusalKey: ''
+    sound: /audio/sfx/footsteps/dirt.ogg
+    wallDoor: false
+    alwaysOpen: true
+    invisible: false
+    triggerInset: 0
+
+# cave_mouth_rock in a sandstone cliff's colours.
+- id: cave_mouth_sand
+  sprites: { intact: cave-sand-rock-ring-south, damaged: cave-sand-rock-ring-south }
+  fallbackColor: { intact: 0x74563a, damaged: 0x74563a }
+  tileWidth: 2
+  tileHeight: 2
+  flat: false
+  bulletCanPenetrate: false
+  durability: 1
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable:
+    action: ''
+    requiresItemId: null
+    keyItemId: null
+    narrowInteract: false
+    highlight: false
+    hintKey: ''
+    refusalKey: ''
+    sound: /audio/sfx/footsteps/dirt.ogg
+    wallDoor: false
+    alwaysOpen: true
+    invisible: false
+    triggerInset: 0
+
+# The interior floor trapdoor (models/vertical-links/): cellar_hatch set flush in the floorboards.
+- id: trapdoor
+  sprites: { intact: trapdoor-closed, damaged: trapdoor-open }
+  fallbackColor: { intact: 0x6a5a44, damaged: 0x16161c }
+  tileWidth: 1
+  tileHeight: 1
+  flat: true
+  bulletCanPenetrate: false
+  durability: 1
+  minState: damaged
+  destroyedBehavior: persist
+  removesColliderOnDamage: true
+  smashEffect: ''
+  lootTableId: null
+  interactable:
+    action: attack
+    requiresItemId: null
+    keyItemId: null
+    narrowInteract: false
+    highlight: true
+    hintKey: interact.open.hint
+    refusalKey: ''
+    sound: /audio/sfx/world/wood-break.ogg
+    wallDoor: false
+    alwaysOpen: false
+    invisible: false
+    triggerInset: 0
+
+# The surface vent-shaft housing, the way down into the vent crawl network (models/vent-links/, hatchType): manhole as a standing vent
+# stack. Not flat, and its shut frame collides on its foot until the stack is pried off, leaving the open shaft to step into.
+- id: vent_shaft
+  sprites: { intact: vent-shaft-closed, damaged: vent-shaft-open }
+  fallbackColor: { intact: 0x666a68, damaged: 0x16161c }
+  tileWidth: 1
+  tileHeight: 1
+  flat: false
+  bulletCanPenetrate: false
+  durability: 1
+  minState: damaged
+  destroyedBehavior: persist
+  removesColliderOnDamage: true
+  smashEffect: ''
+  lootTableId: null
+  interactable:
+    action: attack
+    requiresItemId: null
+    keyItemId: null
+    narrowInteract: false
+    highlight: true
+    hintKey: interact.pry-open.hint
+    refusalKey: ''
+    sound: /audio/sfx/world/door-metal.ogg
+    wallDoor: false
+    alwaysOpen: false
+    invisible: false
+    triggerInset: 0
+
+# A louvred wall-vent cover (models/vent-links/) in a north-wall slot, as a level link (wall-vent) both ways: the cover blocks the slot
+# like a shut door until pried off, then the duct mouth is walked into.
+- id: wall_vent
+  sprites: { intact: wall-vent-closed, damaged: wall-vent-open }
+  fallbackColor: { intact: 0x666a68, damaged: 0x16161c }
+  tileWidth: 1
+  tileHeight: 1
+  flat: false
+  bulletCanPenetrate: false
+  durability: 1
+  minState: damaged
+  destroyedBehavior: persist
+  removesColliderOnDamage: true
+  smashEffect: ''
+  lootTableId: null
+  interactable:
+    action: attack
+    requiresItemId: null
+    keyItemId: null
+    narrowInteract: false
+    highlight: true
+    hintKey: interact.pry-open.hint
+    refusalKey: ''
+    sound: /audio/sfx/world/door-metal.ogg
+    wallDoor: false
+    alwaysOpen: false
+    invisible: false
+    triggerInset: 0
+
+# The mine levels' links (models/mine-links/, CONFIG.interiors.levels links mine-*). The cage's shaft gate at the bottom of the
+# headframe's shaft, two cells tall in a north-wall slot (the link on the slot's lower cell): slid up by hand, then the cage walked into.
+- id: mine_cage_gate
+  sprites: { intact: mine-cage-gate-closed, damaged: mine-cage-gate-open }
+  fallbackColor: { intact: 0x5a4a3a, damaged: 0x2a2a2e }
+  tileWidth: 1
+  tileHeight: 2
+  flat: false
+  bulletCanPenetrate: true
+  durability: 1
+  minState: damaged
+  destroyedBehavior: persist
+  removesColliderOnDamage: true
+  smashEffect: ''
+  lootTableId: null
+  interactable:
+    action: attack
+    requiresItemId: null
+    keyItemId: null
+    narrowInteract: false
+    highlight: true
+    hintKey: interact.open.hint
+    refusalKey: ''
+    sound: /audio/sfx/world/door-metal.ogg
+    wallDoor: false
+    alwaysOpen: false
+    invisible: false
+    triggerInset: 0
+
+# A grated ladder hole in the rock floor: the grate lifted off, then the ladder stepped onto.
+- id: mine_ladder_hole
+  sprites: { intact: mine-ladder-hole-grated, damaged: mine-ladder-hole }
+  fallbackColor: { intact: 0x44341e, damaged: 0x16161c }
+  tileWidth: 1
+  tileHeight: 1
+  flat: true
+  bulletCanPenetrate: false
+  durability: 1
+  minState: damaged
+  destroyedBehavior: persist
+  removesColliderOnDamage: true
+  smashEffect: ''
+  lootTableId: null
+  interactable:
+    action: attack
+    requiresItemId: null
+    keyItemId: null
+    narrowInteract: false
+    highlight: true
+    hintKey: interact.open.hint
+    refusalKey: ''
+    sound: /audio/sfx/world/door-metal.ogg
+    wallDoor: false
+    alwaysOpen: false
+    invisible: false
+    triggerInset: 0
+
+# An iron-strapped winze hatch: heaved over, then the ladder down stepped onto (L1's goes straight down to the flooded deep).
+- id: mine_winze_hatch
+  sprites: { intact: mine-winze-hatch-closed, damaged: mine-winze-hatch-open }
+  fallbackColor: { intact: 0x5a4a3a, damaged: 0x16161c }
+  tileWidth: 1
+  tileHeight: 1
+  flat: true
+  bulletCanPenetrate: false
+  durability: 1
+  minState: damaged
+  destroyedBehavior: persist
+  removesColliderOnDamage: true
+  smashEffect: ''
+  lootTableId: null
+  interactable:
+    action: attack
+    requiresItemId: null
+    keyItemId: null
+    narrowInteract: false
+    highlight: true
+    hintKey: interact.open.hint
+    refusalKey: ''
+    sound: /audio/sfx/world/wood-break.ogg
+    wallDoor: false
+    alwaysOpen: false
+    invisible: false
+    triggerInset: 0

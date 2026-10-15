@@ -2,7 +2,7 @@
 
 Eight generator-built mounted guns beside the M2 .50 cal (`models/mounted-50cal.model`, whose
 sheets came from its own one-off). Stationary art: one still pose per facing, no muzzle flash
-yet. In game as `MountedWeaponId`s (`src/entities/world/MountedWeaponRegistry.ts`) and rolled
+yet. In game as `content/data/mounted-weapons/` entries (ids in `src/entities/world/MountedWeaponRegistry.ts`) and rolled
 onto maps by `.claude/tools/data/maps` (`CONFIG.mountedWeapons.types`).
 
 | model | what it is |
@@ -24,7 +24,7 @@ Pick one per weapon; it decides how many rows the art needs.
   rows (0, +-30, +-60, +-90 on screen) cover it; the game mirrors them for the left half, which
   gives the twelve facings. Add nothing else.
 - **Stationary (coned):** the gun is fixed to a tripod or mount, placed facing one way, and only
-  swivels inside a cone (`_coneDegreeSize` + `_directionFacing` in `MountedWeaponRegistry.ts`). It
+  swivels inside a cone (`_coneDegreeSize` + `_directionFacing` in `content/data/mounted-weapons/`). It
   needs one row per traverse step across the **whole cone**, so a wider cone means more rows (the
   M1919: 120 degree cone = 11 rows, -75..+75 on the tripod). Build it from `scripts/sentry-weapons/`,
   not here. The map generator (`.claude/tools/data/maps`) must also list it under `CONFIG.mountedWeapons.coned` so

@@ -1,0 +1,16 @@
+# What a metal barrel scatters on the floor when it is broken.
+- id: metal-barrel-loot
+  dropChance: 0
+  maxDrops: 0
+  rarities: []
+  itemIds: []
+  entries:
+    - { itemId: ammo9mm, chance: 0.6, minQuantity: 5, maxQuantity: 15, minDifficulty: '' }
+    - { itemId: bandage, chance: 0.5, minQuantity: 1, maxQuantity: 2, minDifficulty: '' }
+    - { itemId: ammo12g, chance: 0.3, minQuantity: 2, maxQuantity: 8, minDifficulty: '' }
+    - { itemId: ammo44mag, chance: 0.3, minQuantity: 3, maxQuantity: 8, minDifficulty: '' }
+    - { itemId: fuelCan, chance: 0.25, minQuantity: 1, maxQuantity: 2, minDifficulty: '' }
+    - { itemId: propaneTank, chance: 0.1, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
+    - { itemId: molotov, chance: 0.1, minQuantity: 1, maxQuantity: 2, minDifficulty: '' }
+    - { itemId: fireExtinguisher, chance: 0.05, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
+    - { itemId: flamethrower, chance: 0.02, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }

@@ -1,0 +1,312 @@
+# Ladders and holes: walked into or onto, like a threshold. alwaysOpen, so each is a transition the moment it spawns, never blocks and
+# claims no key press (no action). durability and minState are the shape the def requires; with alwaysOpen nothing damages them, and
+# the sound never plays. MULTI-LEVEL links between an interior and the level above or below it (CONFIG.interiors.levels in
+# .claude/tools/data/maps), each level its own nested map.
+# The ladder back up out of a bunker room, standing where a wall door would, at the north end of the slot through its wall. It differs
+# from doorway only in its art (a ladder, not a floor tile) and in being reached from the tile below it, as a door is.
+- id: bunker_ladder
+  sprites: { intact: bunker-ladder-up, damaged: bunker-ladder-up }
+  fallbackColor: { intact: 0x6a6e72, damaged: 0x6a6e72 }
+  tileWidth: 1
+  tileHeight: 1
+  flat: false
+  bulletCanPenetrate: false
+  durability: 1
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable:
+    action: ''
+    requiresItemId: null
+    keyItemId: null
+    narrowInteract: false
+    highlight: false
+    hintKey: ''
+    refusalKey: ''
+    sound: /audio/sfx/world/door-metal.ogg
+    wallDoor: false
+    alwaysOpen: true
+    invisible: false
+    triggerInset: 0
+
+# The wooden ladder up out of a cellar: bunker_ladder in wood.
+- id: cellar_ladder
+  sprites: { intact: cellar-ladder-up, damaged: cellar-ladder-up }
+  fallbackColor: { intact: 0x6a5a44, damaged: 0x6a5a44 }
+  tileWidth: 1
+  tileHeight: 1
+  flat: false
+  bulletCanPenetrate: false
+  durability: 1
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable:
+    action: ''
+    requiresItemId: null
+    keyItemId: null
+    narrowInteract: false
+    highlight: false
+    hintKey: ''
+    refusalKey: ''
+    sound: /audio/sfx/world/wood-break.ogg
+    wallDoor: false
+    alwaysOpen: true
+    invisible: false
+    triggerInset: 0
+
+# A timber ladder bolted up a one-row ledge face (1x2). Not placed by the generator yet.
+- id: mine_cliff_ladder
+  sprites: { intact: mine-cliff-ladder, damaged: mine-cliff-ladder }
+  fallbackColor: { intact: 0x6a5a44, damaged: 0x6a5a44 }
+  tileWidth: 1
+  tileHeight: 2
+  flat: false
+  bulletCanPenetrate: false
+  durability: 1
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable:
+    action: ''
+    requiresItemId: null
+    keyItemId: null
+    narrowInteract: false
+    highlight: false
+    hintKey: ''
+    refusalKey: ''
+    sound: /audio/sfx/world/wood-break.ogg
+    wallDoor: false
+    alwaysOpen: true
+    invisible: false
+    triggerInset: 0
+
+# The timber mine ladder up, two cells tall in a north-wall slot (its link the slot's lower cell): ladder_up for the mine.
+- id: mine_ladder_up
+  sprites: { intact: mine-ladder-up, damaged: mine-ladder-up }
+  fallbackColor: { intact: 0x6a5a44, damaged: 0x6a5a44 }
+  tileWidth: 1
+  tileHeight: 2
+  flat: false
+  bulletCanPenetrate: false
+  durability: 1
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable:
+    action: ''
+    requiresItemId: null
+    keyItemId: null
+    narrowInteract: false
+    highlight: false
+    hintKey: ''
+    refusalKey: ''
+    sound: /audio/sfx/world/wood-break.ogg
+    wallDoor: false
+    alwaysOpen: true
+    invisible: false
+    triggerInset: 0
+
+# A wooden ladder up, in a slot through the north wall.
+- id: ladder_up
+  sprites: { intact: ladder-up, damaged: ladder-up }
+  fallbackColor: { intact: 0x6a5a44, damaged: 0x6a5a44 }
+  tileWidth: 1
+  tileHeight: 1
+  flat: false
+  bulletCanPenetrate: false
+  durability: 1
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable:
+    action: ''
+    requiresItemId: null
+    keyItemId: null
+    narrowInteract: false
+    highlight: false
+    hintKey: ''
+    refusalKey: ''
+    sound: /audio/sfx/world/wood-break.ogg
+    wallDoor: false
+    alwaysOpen: true
+    invisible: false
+    triggerInset: 0
+
+# A hole in the floor with a ladder going down: a loft's way back down.
+- id: ladder_hole
+  sprites: { intact: ladder-hole, damaged: ladder-hole }
+  fallbackColor: { intact: 0x16161c, damaged: 0x16161c }
+  tileWidth: 1
+  tileHeight: 1
+  flat: true
+  bulletCanPenetrate: false
+  durability: 1
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable:
+    action: ''
+    requiresItemId: null
+    keyItemId: null
+    narrowInteract: false
+    highlight: false
+    hintKey: ''
+    refusalKey: ''
+    sound: /audio/sfx/world/wood-break.ogg
+    wallDoor: false
+    alwaysOpen: true
+    invisible: false
+    triggerInset: 0
+
+# A dug hole in woods/grass with a rough wooden ladder going down (models/ladder-holes/): ladder_hole in dirt.
+- id: ladder_hole_dirt
+  sprites: { intact: ladder-hole-dirt, damaged: ladder-hole-dirt }
+  fallbackColor: { intact: 0x44341e, damaged: 0x44341e }
+  tileWidth: 1
+  tileHeight: 1
+  flat: true
+  bulletCanPenetrate: false
+  durability: 1
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable:
+    action: ''
+    requiresItemId: null
+    keyItemId: null
+    narrowInteract: false
+    highlight: false
+    hintKey: ''
+    refusalKey: ''
+    sound: /audio/sfx/world/wood-break.ogg
+    wallDoor: false
+    alwaysOpen: true
+    invisible: false
+    triggerInset: 0
+
+# An open utility shaft in a concrete pad with a steel ladder going down (models/ladder-holes/): ladder_hole in steel.
+- id: ladder_hole_grate
+  sprites: { intact: ladder-hole-grate, damaged: ladder-hole-grate }
+  fallbackColor: { intact: 0x505050, damaged: 0x505050 }
+  tileWidth: 1
+  tileHeight: 1
+  flat: true
+  bulletCanPenetrate: false
+  durability: 1
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable:
+    action: ''
+    requiresItemId: null
+    keyItemId: null
+    narrowInteract: false
+    highlight: false
+    hintKey: ''
+    refusalKey: ''
+    sound: /audio/sfx/world/door-metal.ogg
+    wallDoor: false
+    alwaysOpen: true
+    invisible: false
+    triggerInset: 0
+
+# A ragged hole in the floor: stepping in drops the player to the level below.
+- id: floor_hole
+  sprites: { intact: floor-hole, damaged: floor-hole }
+  fallbackColor: { intact: 0x16161c, damaged: 0x16161c }
+  tileWidth: 1
+  tileHeight: 1
+  flat: true
+  bulletCanPenetrate: false
+  durability: 1
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable:
+    action: ''
+    requiresItemId: null
+    keyItemId: null
+    narrowInteract: false
+    highlight: false
+    hintKey: ''
+    refusalKey: ''
+    sound: /audio/sfx/world/wood-break.ogg
+    wallDoor: false
+    alwaysOpen: true
+    invisible: false
+    triggerInset: 0
+
+# A sheer ore chute in the floor: stepping in drops the player to the level below, like floor_hole.
+- id: mine_ore_pass
+  sprites: { intact: mine-ore-pass, damaged: mine-ore-pass }
+  fallbackColor: { intact: 0x16161c, damaged: 0x16161c }
+  tileWidth: 1
+  tileHeight: 1
+  flat: true
+  bulletCanPenetrate: false
+  durability: 1
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable:
+    action: ''
+    requiresItemId: null
+    keyItemId: null
+    narrowInteract: false
+    highlight: false
+    hintKey: ''
+    refusalKey: ''
+    sound: /audio/sfx/world/wood-break.ogg
+    wallDoor: false
+    alwaysOpen: true
+    invisible: false
+    triggerInset: 0
+
+# A rope tied off at a hole's lip, down into the Motherlode: walked onto, like floor_hole.
+- id: mine_rope_descent
+  sprites: { intact: mine-rope-descent, damaged: mine-rope-descent }
+  fallbackColor: { intact: 0x16161c, damaged: 0x16161c }
+  tileWidth: 1
+  tileHeight: 1
+  flat: true
+  bulletCanPenetrate: false
+  durability: 1
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable:
+    action: ''
+    requiresItemId: null
+    keyItemId: null
+    narrowInteract: false
+    highlight: false
+    hintKey: ''
+    refusalKey: ''
+    sound: /audio/sfx/world/wood-break.ogg
+    wallDoor: false
+    alwaysOpen: true
+    invisible: false
+    triggerInset: 0

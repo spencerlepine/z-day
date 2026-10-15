@@ -1,0 +1,107 @@
+# tripod guns that do not turntable: placed facing right (_directionFacing) and traversing only a cone (_coneDegreeSize) about it;
+# every entry inherits _common. Built by .claude/tools/art/characters/mounted-weapons/scripts/sentry-weapons/make-sheets.py: the rows are the
+# gun swung on its tripod in 15-degree steps, at the screen angles the 35-degree camera foreshortens them to. Only right-hand rows, so a cone
+# never mirrors. No deck plate; the cooling is the 50cal's unless noted
+- id: sentry_m1919
+  nameKey: mounted-weapon.sentry_m1919.name
+  sprite: /art/world/shared/mounted-weapons/sentry-m1919/
+  floor: false
+  hull: null
+  mannedSheet: false
+  gunnerCropBottom: 0
+  gunnerLift: 0
+  gunnerSilhouette: false
+  # The gunner stands behind the tripod (`gunner.json`'s right offset, [6, 10]).
+  gunnerOffset: { x: -6, y: 0 }
+  # The tripod's pivot.
+  frameAnchor: { x: 28, y: 36.5 }
+  # The gun swung -75 to +75 degrees in 15-degree steps: a 120-degree cone.
+  facings:
+    - { row: cone_0, screenAngle: 65.0 }
+    - { row: cone_1, screenAngle: 44.8 }
+    - { row: cone_2, screenAngle: 29.8 }
+    - { row: cone_3, screenAngle: 18.3 }
+    - { row: cone_4, screenAngle: 8.7 }
+    - { row: cone_5, screenAngle: 0 }
+    - { row: cone_6, screenAngle: -8.7 }
+    - { row: cone_7, screenAngle: -18.3 }
+    - { row: cone_8, screenAngle: -29.8 }
+    - { row: cone_9, screenAngle: -44.8 }
+    - { row: cone_10, screenAngle: -65.0 }
+  flashFrameDuration: 0.041666666666666664 # 1 / 24 s: 24 fps
+  damage: 32
+  fireInterval: 0.1
+  maxRangeTiles: .inf
+  impactRadiusTiles: 0.3
+  spreadRadians: 0.05
+  fireSound: /audio/sfx/firearms/rifle.ogg
+  mountSound: /audio/sfx/firearms/mount.ogg
+  _projectileSpacer: 11
+  tracerSkipPx: 12
+  tracerSprite: ''
+  round: null
+  mountRangeTiles: 1.5
+  dismountStepPx: 14
+  baseBox: { width: 8, height: 5, bottom: 2 }
+  cursor: { speed: 160, minRangeTiles: 1.5, maxRangeTiles: 10 }
+  heat:
+    max: 100
+    heatPerShot: 3
+    coolPerSecond: 35
+    coolJitter: 0.7
+    coolDelay: 0.4
+    overheatDuration: 2.5
+    rearmFraction: 0.4
+  _directionFacing: right
+  _coneDegreeSize: 120
+  _shakeExplosion: 0
+  _alwaysOverrideTooltip: true
+
+- id: sentry_mortar
+  nameKey: mounted-weapon.sentry_mortar.name
+  sprite: /art/world/shared/mounted-weapons/sentry-mortar/
+  floor: false
+  hull: null
+  mannedSheet: false
+  gunnerCropBottom: 0
+  gunnerLift: 0
+  gunnerSilhouette: false
+  gunnerOffset: null
+  frameAnchor: { x: 28, y: 36.5 }
+  # The 90-degree cone: seven rows at 15-degree traverse steps.
+  facings:
+    - { row: cone_0, screenAngle: 29.8 }
+    - { row: cone_1, screenAngle: 18.3 }
+    - { row: cone_2, screenAngle: 8.7 }
+    - { row: cone_3, screenAngle: 0 }
+    - { row: cone_4, screenAngle: -8.7 }
+    - { row: cone_5, screenAngle: -18.3 }
+    - { row: cone_6, screenAngle: -29.8 }
+  flashFrameDuration: 0.05555555555555555 # 1 / 18 s: 18 fps
+  damage: 180
+  fireInterval: 1.8
+  maxRangeTiles: 12
+  impactRadiusTiles: 2.25
+  spreadRadians: 0
+  fireSound: /audio/sfx/firearms/mortar-fire.ogg
+  mountSound: /audio/sfx/firearms/mount.ogg
+  _projectileSpacer: 12
+  tracerSkipPx: 0
+  tracerSprite: ''
+  round: { ammo: ammoMortarShell, throwSpeed: 24, fuseSeconds: 0.1 }
+  mountRangeTiles: 1.5
+  dismountStepPx: 14
+  baseBox: { width: 8, height: 5, bottom: 2 }
+  cursor: { speed: 135, minRangeTiles: 3, maxRangeTiles: 12 }
+  heat:
+    max: 100
+    heatPerShot: 20
+    coolPerSecond: 35
+    coolJitter: 0.7
+    coolDelay: 0.4
+    overheatDuration: 3.5
+    rearmFraction: 0.4
+  _directionFacing: right
+  _coneDegreeSize: 90
+  _shakeExplosion: 0
+  _alwaysOverrideTooltip: true

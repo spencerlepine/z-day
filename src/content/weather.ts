@@ -48,11 +48,14 @@ export const WEATHER = loadEntries<WeatherDef>(
 
 // Every Weather the game knows must have its content entry: fail at load, not mid-game.
 for (const id of Object.values(Weather))
-	if (!WEATHER[id]) throw new Error(`content/data/weather: no entry for "${id}"`);
+	if (!WEATHER[id])
+		throw new Error(`content/data/weather: no entry for "${id}"`);
 
 const rain = WEATHER[Weather.RAIN] as WeatherDef<RainFx>;
 if (!rain.schedule || !rain.fx)
-	throw new Error('content/data/weather/rain.yaml: rain needs a schedule and fx');
+	throw new Error(
+		'content/data/weather/rain.yaml: rain needs a schedule and fx',
+	);
 
 /** When it rains: at most one shower a day. */
 export const RAIN_SCHEDULE: Readonly<WeatherSchedule> = rain.schedule;

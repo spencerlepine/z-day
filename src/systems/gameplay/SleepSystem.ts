@@ -2,7 +2,7 @@
  * SleepSystem — beds and sleeping bags: walk up, press use, and the night passes.
  *
  * **Spots are found, not authored.** A map's beds are ordinary object tiles; on chunk load this
- * scans the layers for the top-left tile of any object named in `SLEEP_SPOT_OBJECTS`, so every
+ * scans the layers for the top-left tile of any object named in `sleep.spotObjects` (config/game.yaml), so every
  * bed the generator already places is sleepable with no interactable and no map change. Placed
  * items declaring `_sleepSpot` (the sleeping bag) are read live from the store, so one rolled out
  * a moment ago counts at once.
@@ -12,7 +12,7 @@
  * the press here before combat, and CombatSystem holds its swing while a bed is in reach. The
  * press stands the player on
  * the bed and fades to black through `TransitionSystem.fadeThrough`, which holds the whole game
- * loop. While the screen is covered the clock jumps to `WAKE_TIME_OF_DAY` (LightingSystem picks
+ * loop. While the screen is covered the clock jumps to `sleep.wakeTimeOfDay` (LightingSystem picks
  * up the store write) and health fills. Hunger is deliberately untouched — a night's sleep is
  * not a meal. Then the player is back where they stood when they lay down. Refused in combat
  * and in daylight (`isSleepTime`): the prompt and rim stay, and the press swaps the prompt for a
@@ -25,6 +25,7 @@
 import { Container, Sprite, Texture } from 'pixi.js';
 import { Action, Input, InputMode } from '../../components/Input';
 import { debugRuntime, TILE_SIZE } from '../../constants';
+import { GAME_CONFIG } from '../../content/gameConfig';
 import { SleepRefusal } from '../../contract/Categories';
 import { ContractEventType, emit } from '../../contract/Events';
 import {
@@ -34,12 +35,8 @@ import {
 import { player } from '../../entities/actors/Player';
 import { ITEM_REGISTRY } from '../../entities/items/ItemRegistry';
 import {
+	isSleepSpotObject,
 	isSleepTime,
-	SLEEP_HOLD_MS,
-	SLEEP_RANGE_PX,
-	SLEEP_SOUND,
-	SLEEP_SPOT_OBJECTS,
-	WAKE_TIME_OF_DAY,
 } from '../../entities/world/SleepRegistry';
 import { gameStore } from '../../state/gameStore';
 import { globalStore } from '../../state/globalStore';
@@ -105,7 +102,7 @@ export class SleepSystem {
 		for (const layer of chunk.layers) {
 			for (let i = 0; i < layer.data.length; i++) {
 				const object = this.tilesets.getObjectAtOrigin(layer.data[i]);
-				if (!object || !SLEEP_SPOT_OBJECTS.has(object.name)) continue;
+				if (!object || !isSleepSpotObject(object.name)) continue;
 				this.mapSpots.push({
 					object,
 					x: (i % chunk.width) * TILE_SIZE,
@@ -210,7 +207,7 @@ export class SleepSystem {
 		);
 		// The fade holds the loop, so the sprite is moved by hand to show the player on the bed.
 		this.playerSystem.syncSprite();
-		this.soundSystem.play(SLEEP_SOUND);
+		this.soundSystem.play(GAME_CONFIG.sleep.sound);
 		debugRuntime.log(
 			`[DEBUG] sleep: ${spot.object.name} at (${spot.x / TILE_SIZE},${spot.y / TILE_SIZE})`,
 		);
@@ -230,18 +227,18 @@ export class SleepSystem {
 					source: SLEEP_HEAL_SOURCE,
 				});
 			// Waking at morning from any later hour means the night's midnight was slept through.
-			if (globalStore.getState().timeOfDay > WAKE_TIME_OF_DAY)
+			if (globalStore.getState().timeOfDay > GAME_CONFIG.sleep.wakeTimeOfDay)
 				state.recordDayPassed();
-			globalStore.getState().setTimeOfDay(WAKE_TIME_OF_DAY);
+			globalStore.getState().setTimeOfDay(GAME_CONFIG.sleep.wakeTimeOfDay);
 			player.setPosition(standX, standY);
 			this.playerSystem.syncSprite();
 			debugRuntime.log('[DEBUG] sleep: woke at morning, health full');
-		}, SLEEP_HOLD_MS);
+		}, GAME_CONFIG.sleep.holdMs);
 		this.sleeping = false;
 		emit(ContractEventType.SLEEP_ENDED, { hp_restored: restored });
 	}
 
-	/** The nearest spot within `SLEEP_RANGE_PX` of the player's centre, or null. */
+	/** The nearest spot within `sleep.rangePx` of the player's centre, or null. */
 	private findSpot(): SleepSpot | null {
 		if (this.sleeping) return null;
 		let best: SleepSpot | null = null;
@@ -252,7 +249,7 @@ export class SleepSystem {
 			const dx = Math.max(spot.x - player.centerX, 0, player.centerX - right);
 			const dy = Math.max(spot.y - player.centerY, 0, player.centerY - bottom);
 			const dist = Math.hypot(dx, dy);
-			if (dist <= SLEEP_RANGE_PX && dist < bestDist) {
+			if (dist <= GAME_CONFIG.sleep.rangePx && dist < bestDist) {
 				best = spot;
 				bestDist = dist;
 			}

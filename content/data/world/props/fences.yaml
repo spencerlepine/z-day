@@ -1,0 +1,267 @@
+# Chain-link fences: cut with wire cutters while facing them (narrowInteract), bullets pass through. Every metal_fence_* segment behaves
+# identically and differs only in its frame (chain-link-fence-<tl|t|tr|l|c|r|bl|b|br>); where each blocks is `solid` on that frame in
+# chain-link-fence.json. A cut segment is removed outright. damaged reuses the intact frame: the fence art has no cut variant yet, and the
+# cut is already legible from the collider dropping out; give it its own frame when damaged art lands.
+# TODO-HUMAN-ADD-ART: no gate art exists, so both states borrow the plain fence run. The gate reads as a section of fence until then,
+# which is why the generator no longer places one: a fence enclosure gets an open gap instead (placeFenceEnclosure). Kept for when the
+# art and the open/close behaviour land; nothing on a map references it today.
+- id: fence_gate
+  sprites: { intact: chain-link-fence-b, damaged: chain-link-fence-b }
+  fallbackColor: { intact: 0x7a7a7a, damaged: 0x5a5a5a }
+  tileWidth: 1
+  tileHeight: 1
+  flat: false
+  bulletCanPenetrate: true
+  durability: 50
+  minState: damaged
+  destroyedBehavior: persist
+  removesColliderOnDamage: true
+  smashEffect: smash-metal
+  lootTableId: null
+  interactable:
+    action: attack
+    requiresItemId: wireCutters
+    keyItemId: null
+    narrowInteract: true
+    highlight: false
+    hintKey: interact.cut.hint
+    refusalKey: ''
+    sound: /audio/sfx/world/wire-cut.ogg
+    wallDoor: false
+    alwaysOpen: false
+    invisible: false
+    triggerInset: 0
+- id: metal_fence_tl
+  sprites: { intact: chain-link-fence-tl, damaged: chain-link-fence-tl }
+  fallbackColor: { intact: 0x7a7a7a, damaged: 0x5a5a5a }
+  tileWidth: 1
+  tileHeight: 1
+  flat: false
+  bulletCanPenetrate: true
+  durability: 25
+  minState: damaged
+  destroyedBehavior: remove
+  removesColliderOnDamage: false
+  smashEffect: smash-metal
+  lootTableId: null
+  interactable:
+    action: attack
+    requiresItemId: wireCutters
+    keyItemId: null
+    narrowInteract: true
+    highlight: false
+    hintKey: interact.cut.hint
+    refusalKey: ''
+    sound: /audio/sfx/world/wire-cut.ogg
+    wallDoor: false
+    alwaysOpen: false
+    invisible: false
+    triggerInset: 0
+- id: metal_fence_t
+  sprites: { intact: chain-link-fence-t, damaged: chain-link-fence-t }
+  fallbackColor: { intact: 0x7a7a7a, damaged: 0x5a5a5a }
+  tileWidth: 1
+  tileHeight: 1
+  flat: false
+  bulletCanPenetrate: true
+  durability: 25
+  minState: damaged
+  destroyedBehavior: remove
+  removesColliderOnDamage: false
+  smashEffect: smash-metal
+  lootTableId: null
+  interactable:
+    action: attack
+    requiresItemId: wireCutters
+    keyItemId: null
+    narrowInteract: true
+    highlight: false
+    hintKey: interact.cut.hint
+    refusalKey: ''
+    sound: /audio/sfx/world/wire-cut.ogg
+    wallDoor: false
+    alwaysOpen: false
+    invisible: false
+    triggerInset: 0
+- id: metal_fence_tr
+  sprites: { intact: chain-link-fence-tr, damaged: chain-link-fence-tr }
+  fallbackColor: { intact: 0x7a7a7a, damaged: 0x5a5a5a }
+  tileWidth: 1
+  tileHeight: 1
+  flat: false
+  bulletCanPenetrate: true
+  durability: 25
+  minState: damaged
+  destroyedBehavior: remove
+  removesColliderOnDamage: false
+  smashEffect: smash-metal
+  lootTableId: null
+  interactable:
+    action: attack
+    requiresItemId: wireCutters
+    keyItemId: null
+    narrowInteract: true
+    highlight: false
+    hintKey: interact.cut.hint
+    refusalKey: ''
+    sound: /audio/sfx/world/wire-cut.ogg
+    wallDoor: false
+    alwaysOpen: false
+    invisible: false
+    triggerInset: 0
+- id: metal_fence_l
+  sprites: { intact: chain-link-fence-l, damaged: chain-link-fence-l }
+  fallbackColor: { intact: 0x7a7a7a, damaged: 0x5a5a5a }
+  tileWidth: 1
+  tileHeight: 1
+  flat: false
+  bulletCanPenetrate: true
+  durability: 25
+  minState: damaged
+  destroyedBehavior: remove
+  removesColliderOnDamage: false
+  smashEffect: smash-metal
+  lootTableId: null
+  interactable:
+    action: attack
+    requiresItemId: wireCutters
+    keyItemId: null
+    narrowInteract: true
+    highlight: false
+    hintKey: interact.cut.hint
+    refusalKey: ''
+    sound: /audio/sfx/world/wire-cut.ogg
+    wallDoor: false
+    alwaysOpen: false
+    invisible: false
+    triggerInset: 0
+- id: metal_fence_c
+  sprites: { intact: chain-link-fence-c, damaged: chain-link-fence-c }
+  fallbackColor: { intact: 0x7a7a7a, damaged: 0x5a5a5a }
+  tileWidth: 1
+  tileHeight: 1
+  flat: false
+  bulletCanPenetrate: true
+  durability: 25
+  minState: damaged
+  destroyedBehavior: remove
+  removesColliderOnDamage: false
+  smashEffect: smash-metal
+  lootTableId: null
+  interactable:
+    action: attack
+    requiresItemId: wireCutters
+    keyItemId: null
+    narrowInteract: true
+    highlight: false
+    hintKey: interact.cut.hint
+    refusalKey: ''
+    sound: /audio/sfx/world/wire-cut.ogg
+    wallDoor: false
+    alwaysOpen: false
+    invisible: false
+    triggerInset: 0
+- id: metal_fence_r
+  sprites: { intact: chain-link-fence-r, damaged: chain-link-fence-r }
+  fallbackColor: { intact: 0x7a7a7a, damaged: 0x5a5a5a }
+  tileWidth: 1
+  tileHeight: 1
+  flat: false
+  bulletCanPenetrate: true
+  durability: 25
+  minState: damaged
+  destroyedBehavior: remove
+  removesColliderOnDamage: false
+  smashEffect: smash-metal
+  lootTableId: null
+  interactable:
+    action: attack
+    requiresItemId: wireCutters
+    keyItemId: null
+    narrowInteract: true
+    highlight: false
+    hintKey: interact.cut.hint
+    refusalKey: ''
+    sound: /audio/sfx/world/wire-cut.ogg
+    wallDoor: false
+    alwaysOpen: false
+    invisible: false
+    triggerInset: 0
+- id: metal_fence_bl
+  sprites: { intact: chain-link-fence-bl, damaged: chain-link-fence-bl }
+  fallbackColor: { intact: 0x7a7a7a, damaged: 0x5a5a5a }
+  tileWidth: 1
+  tileHeight: 1
+  flat: false
+  bulletCanPenetrate: true
+  durability: 25
+  minState: damaged
+  destroyedBehavior: remove
+  removesColliderOnDamage: false
+  smashEffect: smash-metal
+  lootTableId: null
+  interactable:
+    action: attack
+    requiresItemId: wireCutters
+    keyItemId: null
+    narrowInteract: true
+    highlight: false
+    hintKey: interact.cut.hint
+    refusalKey: ''
+    sound: /audio/sfx/world/wire-cut.ogg
+    wallDoor: false
+    alwaysOpen: false
+    invisible: false
+    triggerInset: 0
+- id: metal_fence_b
+  sprites: { intact: chain-link-fence-b, damaged: chain-link-fence-b }
+  fallbackColor: { intact: 0x7a7a7a, damaged: 0x5a5a5a }
+  tileWidth: 1
+  tileHeight: 1
+  flat: false
+  bulletCanPenetrate: true
+  durability: 25
+  minState: damaged
+  destroyedBehavior: remove
+  removesColliderOnDamage: false
+  smashEffect: smash-metal
+  lootTableId: null
+  interactable:
+    action: attack
+    requiresItemId: wireCutters
+    keyItemId: null
+    narrowInteract: true
+    highlight: false
+    hintKey: interact.cut.hint
+    refusalKey: ''
+    sound: /audio/sfx/world/wire-cut.ogg
+    wallDoor: false
+    alwaysOpen: false
+    invisible: false
+    triggerInset: 0
+- id: metal_fence_br
+  sprites: { intact: chain-link-fence-br, damaged: chain-link-fence-br }
+  fallbackColor: { intact: 0x7a7a7a, damaged: 0x5a5a5a }
+  tileWidth: 1
+  tileHeight: 1
+  flat: false
+  bulletCanPenetrate: true
+  durability: 25
+  minState: damaged
+  destroyedBehavior: remove
+  removesColliderOnDamage: false
+  smashEffect: smash-metal
+  lootTableId: null
+  interactable:
+    action: attack
+    requiresItemId: wireCutters
+    keyItemId: null
+    narrowInteract: true
+    highlight: false
+    hintKey: interact.cut.hint
+    refusalKey: ''
+    sound: /audio/sfx/world/wire-cut.ogg
+    wallDoor: false
+    alwaysOpen: false
+    invisible: false
+    triggerInset: 0

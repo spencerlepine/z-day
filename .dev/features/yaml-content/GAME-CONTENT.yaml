@@ -49,6 +49,8 @@ game-content:
           # TODO_PENDING: ground loot, placed buildables and rodents draw above walls but are not y-sorted; unclear if intended, so not part of the contract yet
       - settings.yaml  # default user settings, applied as fallback for anything the player hasn't customized: masterVolume (0-1), music (on/off), screenshake (on/off)
       - time-of-day.yaml  # day length in real minutes, start hour, phases: id (dawn/day/dusk/night) + start hour + lighting tint + spawn multiplier
+      - mounted-weapons.yaml  # how every mounted gun handles: cursor texture + screen padding + start spread, overheat pulse, camera lead, mount outline + prompt tip, dry-fire sound -> audio; per-gun numbers are data/mounted-weapons
+      - throwables.yaml  # how everything in flight behaves and sounds: shared sounds -> audio, pitch jitter, icon size, trail spacing, arc, deceleration, rocket wobble, shadow, fuse blink, molotov flames, chain-blast delay; what flies is data/projectiles
   - locales:
       - en.yaml  # all player-facing strings by key, e.g. item.sword.name, npc.trader.name, dialogue.trader.greeting.1
       - README  # key naming convention: <domain>.<id>.<field>; one file per language, identical key sets
@@ -85,13 +87,15 @@ game-content:
       passive-mobs:  # id, sprite, animations, hp, wander/flee behavior, xp, drops -> loot-tables id
       bosses:  # id, sprite, portrait, animations, phases, attack patterns (damageType, onHit, same as hostile-mobs), carried -> consumables ids, projectiles -> projectiles ids, arena -> maps id, xp, drops -> loot-tables id, defeat flag
       npcs:  # id, nameKey, sprite, portrait, animations, dialogue -> dialogues id, schedule, shop -> shops id, quests offered
-      projectiles:  # id, sprite -> art/world/shared/projectiles, speed, hitbox, pierce (how many targets it passes through), lifetime, onHit -> status-effects applications (absent = the firing weapon/attack's onHit), impact vfx -> art/world/shared/vfx/combat, impact sfx -> audio id; used by weapons, hostile-mobs, bosses
+      projectiles:  # what flies and how it lands; id, throwType (grenade/molotov/impact/rocket/flare), sprite -> art/world/shared/projectiles ('' = the item icon), trailParticle / explosionEffect / groundEffect -> vfx, explosionSound -> audio, shake, rocketFlight (wobble, ring linger); named by items metadata._projectileId (thrown items, launcher and mounted-gun ammo) and hostile-mob throw abilities; the user keeps damage, radius, fuse, range and speed
+        # TODO_PENDING: hitbox, pierce (how many targets it passes through), lifetime, onHit -> status-effects applications (absent = the firing weapon/attack's onHit), impact sfx for non-blasting rounds; enemy bullets/spit once hostile-mobs migrate
       loot-tables:  # id, weighted entries of itemId + min/max qty, roll count, guaranteed drops; used by mobs, bosses, containers
       shops:  # id, itemId + price + stock, buy/sell multiplier, restock rules
       recipes:  # id, input itemIds + qty, output itemId, crafting station -> world props id
       quests:  # id, giver -> npcs id, objectives, prerequisites, rewards: itemIds/xp/flags
       dialogues:  # id, speaker -> npcs id, lineKeys, choices (textKey), conditions, triggers: give item, set flag, start quest
       triggers:  # id, map -> maps id, area (tile rect) or on-event (enter map, pick up item, kill mob), conditions (flags/items/quest state), once/repeat, actions: set flag, lock/unlock transition, spawn mob/boss, start dialogue, play music -> audio id, give item
+      mounted-weapons:  # one file per family; id (= MountedWeaponId), nameKey, sprite -> art/world/shared/mounted-weapons/<gun> (idle/fire, manned, floor), hull (sprite + box), gunner draw (crop/lift/silhouette/offset), frameAnchor, facings, damage, fireInterval, range, spread, fire/mount sfx -> audio, tracer, round ammo -> items id, mount/dismount, baseBox, cursor, heat, fixed facing + cone; placed on maps by the map generator, not here
       containers:  # id, sprite set -> world/shared containers, slots, loot-table id (rolled once on first open, never refills), locked/key itemId, durability (same rules as props)
       # TODO_PENDING: tileset/autotile registry (id, atlas, surface id, hitbox). Tile ids are the contract between
       # the map generator (.claude/tools/data/maps) and sprites (content/art). Tiles are still being

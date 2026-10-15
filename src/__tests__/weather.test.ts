@@ -85,7 +85,12 @@ describe('weather by biome', () => {
 		weatherRuntime.setAllowed(null);
 		weatherRuntime.set(Weather.CLEAR);
 		off();
-		expect(seen).toEqual([Weather.RAIN, Weather.CLEAR, Weather.RAIN, Weather.CLEAR]);
+		expect(seen).toEqual([
+			Weather.RAIN,
+			Weather.CLEAR,
+			Weather.RAIN,
+			Weather.CLEAR,
+		]);
 	});
 
 	it('lets deer herds roll only in the forest biomes', async () => {

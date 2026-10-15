@@ -1,0 +1,298 @@
+# hitscan guns on a swivel: a ray per round, tracer drawn from tracerSkipPx out; every entry inherits _common
+# all but the 50cal are built by .claude/tools/art/characters/mounted-weapons/scripts/mounted-weapons/make-sheets.py and share its frame
+# (frameAnchor 28 / 38.5), twelve facings, deck plate (floor), mounting and footprint; the cooling is the 50cal's unless noted
+- id: mounted_50cal
+  nameKey: mounted-weapon.mounted_50cal.name
+  sprite: /art/world/shared/mounted-weapons/mounted-50cal/
+  floor: false
+  hull: null
+  mannedSheet: false
+  gunnerCropBottom: 0
+  gunnerLift: 0
+  gunnerSilhouette: false
+  gunnerOffset: null
+  frameAnchor: { x: 28, y: 38.5 }
+  # Twelve facings 30 degrees apart on screen. The 35-degree camera foreshortens north-south, so the 45-degree-yaw
+  # diagonals land at ~30 on screen and the steep rows were rendered at ~71.7 to land at 60
+  # (see output/mounted-50cal/oneoff/make-12dir-sheets.py).
+  facings:
+    - { row: right, screenAngle: 0 }
+    - { row: down_right, screenAngle: 30 }
+    - { row: down_down_right, screenAngle: 60 }
+    - { row: down, screenAngle: 90 }
+    - { row: up_right, screenAngle: -30 }
+    - { row: up_up_right, screenAngle: -60 }
+    - { row: up, screenAngle: -90 }
+  flashFrameDuration: 0.03333333333333333 # 1 / 30 s: 30 fps
+  damage: 45
+  fireInterval: 0.09
+  maxRangeTiles: .inf
+  impactRadiusTiles: 0.3
+  spreadRadians: 0.05
+  fireSound: /audio/sfx/firearms/heavy-mg.ogg
+  mountSound: /audio/sfx/firearms/mount.ogg
+  _projectileSpacer: 16
+  tracerSkipPx: 16
+  tracerSprite: ''
+  round: null
+  mountRangeTiles: 1.5
+  dismountStepPx: 14
+  baseBox: { width: 8, height: 5, bottom: 2 }
+  cursor: { speed: 160, minRangeTiles: 1.5, maxRangeTiles: 9 }
+  # ~25 rounds (2.25 s of held fire) from cold to overheated, then at least 2.5 s locked out.
+  heat:
+    max: 100
+    heatPerShot: 4
+    coolPerSecond: 35
+    coolJitter: 0.7
+    coolDelay: 0.4
+    overheatDuration: 2.5
+    rearmFraction: 0.4
+  _directionFacing: ''
+  _coneDegreeSize: 0
+  _shakeExplosion: 0
+  _alwaysOverrideTooltip: true
+
+- id: mounted_minigun
+  nameKey: mounted-weapon.mounted_minigun.name
+  sprite: /art/world/shared/mounted-weapons/mounted-minigun/
+  floor: true
+  hull: null
+  mannedSheet: false
+  gunnerCropBottom: 0
+  gunnerLift: 0
+  gunnerSilhouette: false
+  gunnerOffset: null
+  frameAnchor: { x: 28, y: 38.5 }
+  facings:
+    - { row: right, screenAngle: 0 }
+    - { row: down_right, screenAngle: 30 }
+    - { row: down_down_right, screenAngle: 60 }
+    - { row: down, screenAngle: 90 }
+    - { row: up_right, screenAngle: -30 }
+    - { row: up_up_right, screenAngle: -60 }
+    - { row: up, screenAngle: -90 }
+  flashFrameDuration: 0.042
+  damage: 20
+  fireInterval: 0.035
+  maxRangeTiles: .inf
+  impactRadiusTiles: 0.3
+  spreadRadians: 0.09
+  fireSound: /audio/sfx/firearms/heavy-mg.ogg
+  mountSound: /audio/sfx/firearms/mount.ogg
+  _projectileSpacer: 17
+  tracerSkipPx: 16
+  tracerSprite: ''
+  round: null
+  mountRangeTiles: 1.5
+  dismountStepPx: 14
+  baseBox: { width: 8, height: 5, bottom: 2 }
+  cursor: { speed: 160, minRangeTiles: 1.5, maxRangeTiles: 9 }
+  # ~45 rounds is only ~1.6 s of fire, then a long lockout.
+  heat:
+    max: 100
+    heatPerShot: 2.2
+    coolPerSecond: 30
+    coolJitter: 0.7
+    coolDelay: 0.4
+    overheatDuration: 3
+    rearmFraction: 0.4
+  _directionFacing: ''
+  _coneDegreeSize: 0
+  _shakeExplosion: 0
+  _alwaysOverrideTooltip: true
+
+- id: mounted_twin_aa
+  nameKey: mounted-weapon.mounted_twin_aa.name
+  sprite: /art/world/shared/mounted-weapons/mounted-twin-aa/
+  floor: true
+  hull: null
+  mannedSheet: false
+  gunnerCropBottom: 0
+  gunnerLift: 0
+  gunnerSilhouette: false
+  gunnerOffset: null
+  frameAnchor: { x: 28, y: 38.5 }
+  facings:
+    - { row: right, screenAngle: 0 }
+    - { row: down_right, screenAngle: 30 }
+    - { row: down_down_right, screenAngle: 60 }
+    - { row: down, screenAngle: 90 }
+    - { row: up_right, screenAngle: -30 }
+    - { row: up_up_right, screenAngle: -60 }
+    - { row: up, screenAngle: -90 }
+  flashFrameDuration: 0.0625
+  damage: 40
+  fireInterval: 0.06
+  maxRangeTiles: .inf
+  impactRadiusTiles: 0.35
+  spreadRadians: 0.07
+  fireSound: /audio/sfx/firearms/heavy-mg.ogg
+  mountSound: /audio/sfx/firearms/mount.ogg
+  _projectileSpacer: 20
+  tracerSkipPx: 18
+  tracerSprite: twin-tracer
+  round: null
+  mountRangeTiles: 1.5
+  dismountStepPx: 14
+  baseBox: { width: 8, height: 5, bottom: 2 }
+  cursor: { speed: 150, minRangeTiles: 1.5, maxRangeTiles: 11 }
+  heat:
+    max: 100
+    heatPerShot: 3.5
+    coolPerSecond: 35
+    coolJitter: 0.7
+    coolDelay: 0.4
+    overheatDuration: 2.5
+    rearmFraction: 0.4
+  _directionFacing: ''
+  _coneDegreeSize: 0
+  _shakeExplosion: 0
+  _alwaysOverrideTooltip: true
+
+- id: mounted_scrap_ballista
+  nameKey: mounted-weapon.mounted_scrap_ballista.name
+  sprite: /art/world/shared/mounted-weapons/mounted-scrap-ballista/
+  floor: true
+  hull: null
+  mannedSheet: false
+  gunnerCropBottom: 0
+  gunnerLift: 0
+  gunnerSilhouette: false
+  gunnerOffset: null
+  frameAnchor: { x: 28, y: 38.5 }
+  facings:
+    - { row: right, screenAngle: 0 }
+    - { row: down_right, screenAngle: 30 }
+    - { row: down_down_right, screenAngle: 60 }
+    - { row: down, screenAngle: 90 }
+    - { row: up_right, screenAngle: -30 }
+    - { row: up_up_right, screenAngle: -60 }
+    - { row: up, screenAngle: -90 }
+  flashFrameDuration: 0.1
+  damage: 120
+  fireInterval: 1.0
+  maxRangeTiles: .inf
+  impactRadiusTiles: 0.3
+  spreadRadians: 0.01
+  fireSound: /audio/sfx/melee/throw.ogg
+  mountSound: /audio/sfx/firearms/mount.ogg
+  _projectileSpacer: 19
+  tracerSkipPx: 16
+  tracerSprite: ballista-bolt
+  round: null
+  mountRangeTiles: 1.5
+  dismountStepPx: 14
+  baseBox: { width: 8, height: 5, bottom: 2 }
+  cursor: { speed: 150, minRangeTiles: 1.5, maxRangeTiles: 10 }
+  heat:
+    max: 100
+    heatPerShot: 25
+    coolPerSecond: 35
+    coolJitter: 0.7
+    coolDelay: 0.4
+    overheatDuration: 2.5
+    rearmFraction: 0.4
+  _directionFacing: ''
+  _coneDegreeSize: 0
+  _shakeExplosion: 0
+  _alwaysOverrideTooltip: true
+
+- id: mounted_cupola
+  nameKey: mounted-weapon.mounted_cupola.name
+  sprite: /art/world/shared/mounted-weapons/mounted-cupola/
+  floor: true
+  hull: null
+  mannedSheet: false
+  # Legs only: head and torso stay drawn (the chibi gunner is ~16 px tall; 9 left just the head).
+  gunnerCropBottom: 4
+  gunnerLift: 0
+  gunnerSilhouette: false
+  gunnerOffset: null
+  frameAnchor: { x: 28, y: 38.5 }
+  facings:
+    - { row: right, screenAngle: 0 }
+    - { row: down_right, screenAngle: 30 }
+    - { row: down_down_right, screenAngle: 60 }
+    - { row: down, screenAngle: 90 }
+    - { row: up_right, screenAngle: -30 }
+    - { row: up_up_right, screenAngle: -60 }
+    - { row: up, screenAngle: -90 }
+  # Its fire animation is 24 fps (models/mounted-cupola.model), not the 50cal's 30.
+  flashFrameDuration: 0.041666666666666664 # 1 / 24 s
+  damage: 30
+  fireInterval: 0.08
+  maxRangeTiles: .inf
+  impactRadiusTiles: 0.3
+  spreadRadians: 0.06
+  fireSound: /audio/sfx/firearms/rifle.ogg
+  mountSound: /audio/sfx/firearms/mount.ogg
+  _projectileSpacer: 17
+  tracerSkipPx: 16
+  tracerSprite: ''
+  round: null
+  mountRangeTiles: 1.5
+  dismountStepPx: 14
+  baseBox: { width: 8, height: 5, bottom: 2 }
+  cursor: { speed: 170, minRangeTiles: 1.5, maxRangeTiles: 9 }
+  heat:
+    max: 100
+    heatPerShot: 3
+    coolPerSecond: 35
+    coolJitter: 0.7
+    coolDelay: 0.4
+    overheatDuration: 2.5
+    rearmFraction: 0.4
+  _directionFacing: ''
+  _coneDegreeSize: 0
+  _shakeExplosion: 0
+  _alwaysOverrideTooltip: true
+
+- id: mounted_sonic_dish
+  nameKey: mounted-weapon.mounted_sonic_dish.name
+  sprite: /art/world/shared/mounted-weapons/mounted-sonic-dish/
+  floor: true
+  hull: null
+  mannedSheet: false
+  gunnerCropBottom: 0
+  gunnerLift: 0
+  gunnerSilhouette: false
+  gunnerOffset: null
+  frameAnchor: { x: 28, y: 38.5 }
+  facings:
+    - { row: right, screenAngle: 0 }
+    - { row: down_right, screenAngle: 30 }
+    - { row: down_down_right, screenAngle: 60 }
+    - { row: down, screenAngle: 90 }
+    - { row: up_right, screenAngle: -30 }
+    - { row: up_up_right, screenAngle: -60 }
+    - { row: up, screenAngle: -90 }
+  flashFrameDuration: 0.083
+  # Crowd control rather than a killer: a short, wide, weak pulse that goes through cover.
+  damage: 25
+  fireInterval: 0.8
+  maxRangeTiles: 6
+  impactRadiusTiles: 1.2
+  spreadRadians: 0
+  fireSound: /audio/sfx/melee/ground-slam.ogg
+  mountSound: /audio/sfx/firearms/mount.ogg
+  _projectileSpacer: 12
+  tracerSkipPx: 14
+  tracerSprite: sonic-wave
+  round: null
+  mountRangeTiles: 1.5
+  dismountStepPx: 14
+  baseBox: { width: 8, height: 5, bottom: 2 }
+  cursor: { speed: 150, minRangeTiles: 1.5, maxRangeTiles: 6 }
+  heat:
+    max: 100
+    heatPerShot: 15
+    coolPerSecond: 35
+    coolJitter: 0.7
+    coolDelay: 0.4
+    overheatDuration: 2.5
+    rearmFraction: 0.4
+  _directionFacing: ''
+  _coneDegreeSize: 0
+  _shakeExplosion: 0
+  _alwaysOverrideTooltip: true

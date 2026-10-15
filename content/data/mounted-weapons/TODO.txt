@@ -1,0 +1,6 @@
+# one file per family (guns, launchers, sentries, vehicles); every entry inherits _common. Loaded by src/content/mountedWeapons.ts into MOUNTED_WEAPON_DEFS; names in locales/en.yaml (mounted-weapon.<id>.name)
+# done: every gun of the old MountedWeaponRegistry.ts table (20): guns (6: 50cal, minigun, twin AA, scrap ballista, cupola, sonic dish), launchers (4: mk19, potato cannon, recoilless, rocket pods), sentries (2: m1919, mortar), vehicles (8: tank and humvee x olive/tan x horizontal/vertical)
+# TODO_PENDING: placement stays in the map generator (.claude/tools/data/maps, MapMountedWeapon); move it to maps/ when that folder owns placed objects
+# done: rounds fly their ammo item's projectile (data/projectiles); shared handling (cursor, camera lead, prompt, dry fire) in content/config/mounted-weapons.yaml
+# TODO_PENDING: fireSound / mountSound -> audio-manifest ids once that folder is migrated
+# rules kept in code (entities/world/MountedWeaponRegistry.ts): the aim cone (aimCone / clampToCone / isInCone) and the MountedWeaponDef field docs; MountedWeaponId still lists every id as an enum (src/__tests__/mountedWeapons.test.ts holds the two in sync)

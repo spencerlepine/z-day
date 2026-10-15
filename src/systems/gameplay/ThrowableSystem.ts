@@ -71,23 +71,15 @@ import {
 	type WobbleWave,
 } from './ProjectileFlight';
 import { cosmeticRandom, simRandom } from '../../Rng';
+import { THROWABLE_CONFIG } from '../../content/throwableConfig';
 
-const SOUNDS = {
-	explosion: '/audio/sfx/explosives/explosion.ogg',
-	glassBreak: '/audio/sfx/explosives/glass-shatter.ogg',
-	fireCrackle: '/audio/sfx/explosives/fire-crackle.ogg',
-	throwWhoosh: '/audio/sfx/melee/throw.ogg',
-	/** An IMPACT throwable (the potato) landing — on dirt or on whoever it hit. */
-	impactThud: '/audio/sfx/items/potato-thud.ogg',
-	/** Any throwable lost in water. */
-	splash: '/audio/sfx/world/splash-small.ogg',
-};
+// Shared sounds and feel, documented in content/config/throwables.yaml.
+const SOUNDS = THROWABLE_CONFIG.sounds;
 
-/** ± rate jitter on the landing thud and splash, which repeat often in a potato fight. */
 /** Kill source for a blast an enemy threw; the AI's fitness doesn't credit it to the player. */
 const HOSTILE_SOURCE = 'enemy_throw';
 
-const LANDING_PITCH_VARIATION = 0.1;
+const LANDING_PITCH_VARIATION = THROWABLE_CONFIG.landingPitchVariation;
 
 /**
  * Fallback stats used when an item definition omits them. The real values live in
@@ -106,29 +98,18 @@ const THROWABLE_DEFAULTS = {
 	throwSpeed: 15,
 };
 
-/**
- * Size (px) of an in-flight projectile sprite drawn from its inventory icon. A round with a
- * `_projectileSprite` is drawn at that frame's native size instead (see `createEntity`).
- */
-const PROJECTILE_SIZE = 8;
+const PROJECTILE_SIZE = THROWABLE_CONFIG.iconSizePx;
 
 /** Fallback burn time (seconds) of a flare whose item omits `_burnDuration`. */
 const DEFAULT_FLARE_BURN_DURATION = 9;
 
-/** Px of flight between trail particles — under a particle's width, so the line reads unbroken. */
-const TRAIL_SPACING_PX = 3;
+const TRAIL_SPACING_PX = THROWABLE_CONFIG.trailSpacingPx;
 
-/**
- * Molotov flames: a random cluster of 3–4 (`fireLayout`) within `FLAME_SPREAD_PX` of the landing
- * point, at least `FLAME_MIN_GAP_PX` apart. Each flame's art is ~16x11, so the burn reads as a
- * low, patchy ~24x20 px fire on the ground — smaller than the damage radius on purpose. They go
- * out from the edge inward over the burn's last `FIRE_FADE_SECONDS`.
- */
-const FLAME_COUNT_MIN = 3;
-const FLAME_COUNT_MAX = 4;
-const FLAME_SPREAD_PX = 5;
-const FLAME_MIN_GAP_PX = 4;
-const FIRE_FADE_SECONDS = 0.4;
+const FLAME_COUNT_MIN = THROWABLE_CONFIG.flames.countMin;
+const FLAME_COUNT_MAX = THROWABLE_CONFIG.flames.countMax;
+const FLAME_SPREAD_PX = THROWABLE_CONFIG.flames.spreadPx;
+const FLAME_MIN_GAP_PX = THROWABLE_CONFIG.flames.minGapPx;
+const FIRE_FADE_SECONDS = THROWABLE_CONFIG.flames.fadeSeconds;
 
 /** The sheets this system plays itself — the blasts and what lies burning on the ground. */
 const OWN_EFFECTS: VfxEffect[] = [
@@ -153,26 +134,15 @@ const THROWABLE_WALL_CLEARANCE = 4;
 /** Debug outline color for the throwable collision box. */
 const DEBUG_HITBOX_COLOR = 0x00ffff;
 
-/** Peak scale multiplier at the midpoint of the arc (simulates height). */
-const ARC_PEAK_SCALE = 1.6;
+const ARC_PEAK_SCALE = THROWABLE_CONFIG.arcPeakScale;
 
-/**
- * How much of its speed a projectile has shed by the moment it lands (0 = none, 1 = stops
- * dead). Only shapes the *feel* of the flight — the landing point is fixed by `maxDist`,
- * so changing this changes flight time, never where the throw ends up.
- */
-const FLIGHT_DECELERATION = 0.65;
-/** A rocket's sideways weave: two sines of `amp` px, `wavelength` px long; each shot rolls a random phase and ±`jitter` on amp/wavelength. */
-const ROCKET_WOBBLE_WAVES = [
-	{ amp: 3, wavelength: 90 },
-	{ amp: 1.5, wavelength: 37 },
-];
-const ROCKET_WOBBLE_JITTER = 0.25;
+const FLIGHT_DECELERATION = THROWABLE_CONFIG.flightDeceleration;
+const ROCKET_WOBBLE_WAVES = THROWABLE_CONFIG.rocketWobble.waves;
+const ROCKET_WOBBLE_JITTER = THROWABLE_CONFIG.rocketWobble.jitter;
 
-/** Shadow ellipse dimensions at rest. */
-const SHADOW_WIDTH = 6;
-const SHADOW_HEIGHT = 3;
-const SHADOW_ALPHA = 0.35;
+const SHADOW_WIDTH = THROWABLE_CONFIG.shadow.width;
+const SHADOW_HEIGHT = THROWABLE_CONFIG.shadow.height;
+const SHADOW_ALPHA = THROWABLE_CONFIG.shadow.alpha;
 
 /**
  * Seconds a blast entity lives when its explosion sheet hasn't loaded — the damage has already
@@ -181,18 +151,11 @@ const SHADOW_ALPHA = 0.35;
  */
 const EXPLOSION_DURATION = 0.6;
 
-/**
- * ±fraction each blast is re-pitched by, so a string of grenades doesn't sound like the
- * same clip retriggered. Small on purpose — enough to break the repetition, not enough to
- * make a grenade sound like a different weapon.
- */
-const EXPLOSION_PITCH_VARIATION = 0.12;
+const EXPLOSION_PITCH_VARIATION = THROWABLE_CONFIG.explosionPitchVariation;
 
-/** Blink rate (radians/sec) of the grenade fuse indicator. */
-const FUSE_BLINK_RATE = 12;
+const FUSE_BLINK_RATE = THROWABLE_CONFIG.fuseBlink.rate;
 
-/** Alpha the sprite dims to on the "off" half of a blink. */
-const FUSE_BLINK_DIM_ALPHA = 0.4;
+const FUSE_BLINK_DIM_ALPHA = THROWABLE_CONFIG.fuseBlink.dimAlpha;
 
 /** Fallback tint colors used until each throwable's real sprite loads. */
 const FALLBACK_TINTS = {
@@ -210,16 +173,8 @@ const DEBUG_RADIUS_COLORS = {
 	detonation: 0xffff00,
 };
 
-/**
- * Seconds a cooked-off container waits before it actually goes off, interpolated by its
- * distance from the blast that claimed it: a container at the trigger's feet fires at MIN,
- * one at the rim of the blast at MAX. Without this the whole chain resolves on one frame and
- * reads as a single bang; with it the cascade travels outward from the trigger. The
- * container is still removed from the world the instant the first blast reaches it, so the
- * delay can't let anything detonate twice.
- */
-const CHAIN_DELAY_MIN = 0.1;
-const CHAIN_DELAY_MAX = 0.3;
+const CHAIN_DELAY_MIN = THROWABLE_CONFIG.chainDelay.min;
+const CHAIN_DELAY_MAX = THROWABLE_CONFIG.chainDelay.max;
 
 /** A cook-off that has been claimed and is counting down to its blast. */
 interface PendingBlast {

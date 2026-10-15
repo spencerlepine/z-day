@@ -1,0 +1,18 @@
+# how every mounted gun handles (systems/gameplay/MountedWeaponSystem.ts); per-gun numbers live in data/mounted-weapons, these are shared by all
+# loaded by src/content/mountedWeaponConfig.ts
+
+cursorTexture: /art/ui/hud/crosshair/crosshair.png  # the aiming cursor drawn while mounted
+# the cursor is never let nearer the screen edge than this fraction of the view, each side; wider horizontally, where the HUD corners sit
+cursorScreenPad: { x: 0.15, y: 0.1 }
+# where the cursor appears on mount: within spreadDegrees either side of the way the player was facing, at a random fraction between
+# distance[0] and distance[1] of the way from the gun's cursor minRangeTiles to its maxRangeTiles
+cursorStart: { spreadDegrees: 30, distance: [0.25, 0.6] }
+overheatPulsePeriod: 0.34  # seconds per orange pulse (HitFlash) while a gun is locked out; under HitFlash's three-flashes-a-second ceiling
+# mounted, the camera centres `fraction` of the way from the gunner to the cursor, but never more than `max` of the view's size off the
+# gunner on either axis, which keeps the gunner inside the middle half of the screen
+cameraLead: { fraction: 0.35, max: 0.25 }
+outlineDepthBias: -0.25  # the grey rim around the gun a use press would mount sorts this far behind the gun (one art pixel thick)
+# where the mount prompt's tail tip points, the middle of what is drawn: a hull gun's hull box centre raised hullLiftPx (the box is a ground
+# footprint, below the drawn middle); an unhulled gun's axis raised unhulledTipPx (every sheet's frame anchor sits 3-6 px below its middle)
+prompt: { hullLiftPx: 14, unhulledTipPx: 6 }
+dryFireSound: /audio/sfx/firearms/dry-fire.ogg  # a trigger press while overheated, and once when the gun locks out

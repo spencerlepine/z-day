@@ -88,50 +88,23 @@ import type { MapChunk } from '../world/MapSystem';
 import type { CombatSystem } from './CombatSystem';
 import { THROWABLE_HITBOX } from './ThrowableSystem';
 import { simRandom } from '../../Rng';
+import { MOUNTED_WEAPON_CONFIG } from '../../content/mountedWeaponConfig';
 
+// Shared handling for every gun, documented in content/config/mounted-weapons.yaml.
 const CURSOR_TEXTURE_URL = resolveAssetPath(
-	'/art/ui/hud/crosshair/crosshair.png',
+	MOUNTED_WEAPON_CONFIG.cursorTexture,
 );
-
-/**
- * The cursor is never let nearer the screen edge than this fraction of the view, each side —
- * wider horizontally, where the HUD corners sit.
- */
-const CURSOR_SCREEN_PAD_X = 0.15;
-const CURSOR_SCREEN_PAD_Y = 0.1;
-
-/**
- * While a gun is locked out it pulses orange (`HitFlash`), once per this many seconds — under the
- * three-flashes-a-second ceiling `HitFlash` itself keeps.
- */
-const OVERHEAT_PULSE_PERIOD = 0.34;
-
-/**
- * Mounted, the camera leans toward the cursor: it centres this fraction of the way from the gunner
- * to the cursor, but never more than `CAMERA_LEAD_MAX` of the view's size off the gunner on either
- * axis — which keeps the gunner inside the middle half of the screen.
- */
-const CAMERA_LEAD_FRACTION = 0.35;
-const CAMERA_LEAD_MAX = 0.25;
-
-/**
- * The secondary grey rim around the gun a use press would mount — the chest highlight's, traced
- * from the gun's current frame at runtime (see SpriteOutline). One art pixel thick, just behind the gun.
- */
+const CURSOR_SCREEN_PAD_X = MOUNTED_WEAPON_CONFIG.cursorScreenPad.x;
+const CURSOR_SCREEN_PAD_Y = MOUNTED_WEAPON_CONFIG.cursorScreenPad.y;
+const OVERHEAT_PULSE_PERIOD = MOUNTED_WEAPON_CONFIG.overheatPulsePeriod;
+const CAMERA_LEAD_FRACTION = MOUNTED_WEAPON_CONFIG.cameraLead.fraction;
+const CAMERA_LEAD_MAX = MOUNTED_WEAPON_CONFIG.cameraLead.max;
+/** The secondary grey rim around the gun a use press would mount, traced from its current frame (see SpriteOutline). */
 const MOUNT_OUTLINE_COLOR = OUTLINE_COLOR_SECONDARY;
-const MOUNT_OUTLINE_DEPTH_BIAS = -0.25;
-
-/**
- * Where the mount prompt's tail tip points: the middle of what's drawn. A hull gun's is its hull box's
- * centre raised by `PROMPT_LIFT_PX` (the box is a ground footprint, below the drawn middle). An
- * unhulled gun's is `UNHULLED_PROMPT_TIP_PX` above its axis — the middle of the visible art in every
- * one of those sheets (their frame anchors all sit 3-6 px below it).
- */
-const PROMPT_LIFT_PX = 14;
-const UNHULLED_PROMPT_TIP_PX = 6;
-
-/** Played on a trigger press while overheated, and once when the gun locks out. */
-const DRY_FIRE_SOUND = '/audio/sfx/firearms/dry-fire.ogg';
+const MOUNT_OUTLINE_DEPTH_BIAS = MOUNTED_WEAPON_CONFIG.outlineDepthBias;
+const PROMPT_LIFT_PX = MOUNTED_WEAPON_CONFIG.prompt.hullLiftPx;
+const UNHULLED_PROMPT_TIP_PX = MOUNTED_WEAPON_CONFIG.prompt.unhulledTipPx;
+const DRY_FIRE_SOUND = MOUNTED_WEAPON_CONFIG.dryFireSound;
 
 /**
  * One way a gun can point: the sheet row it shows, whether that row is drawn mirrored (the left
@@ -187,16 +160,13 @@ function nearestFacing(
 	return best;
 }
 
-/**
- * Where the cursor appears on mount: within this many degrees either side of the way the player
- * was facing, at this fraction of the way from the cursor's min to its max range.
- */
-const CURSOR_START_SPREAD_DEGREES = 30;
+const CURSOR_START_SPREAD_DEGREES =
+	MOUNTED_WEAPON_CONFIG.cursorStart.spreadDegrees;
 
 /** How far below the axis the mounted player's depth key (feet) sits — see `mount`'s positioning. */
 const GUNNER_FEET_BELOW_AXIS =
 	PLAYER_STATS.hitboxOffsetY + PLAYER_STATS.hitboxH - PLAYER_FRAME_ANCHOR.y;
-const CURSOR_START_DISTANCE: [number, number] = [0.25, 0.6];
+const CURSOR_START_DISTANCE = MOUNTED_WEAPON_CONFIG.cursorStart.distance;
 
 // TODO-HUMAN: remove before release. One of every mountable weapon on the play-testing map, derived
 // from `MountedWeaponId` so a new gun appears here the moment it is declared. Laid out on a grid

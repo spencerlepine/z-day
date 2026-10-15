@@ -1,0 +1,25 @@
+# What a ammo crate stack holds: rolled once, the first time it is opened, into its saved contents.
+- id: ammo-crate-stack-loot
+  dropChance: 0
+  maxDrops: 0
+  rarities: []
+  itemIds: []
+  entries:
+    - { itemId: ammo556, chance: 0.6, minQuantity: 15, maxQuantity: 40, minDifficulty: '' }
+    - { itemId: ammo9mm, chance: 0.5, minQuantity: 10, maxQuantity: 30, minDifficulty: '' }
+    - { itemId: ammo12g, chance: 0.4, minQuantity: 4, maxQuantity: 12, minDifficulty: '' }
+    - { itemId: grenade, chance: 0.2, minQuantity: 1, maxQuantity: 2, minDifficulty: '' }
+    - { itemId: m4a4, chance: 0.05, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
+    - { itemId: militaryMre, chance: 0.3, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
+    - { itemId: powerPlantBadge, chance: 0.1, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
+    - { itemId: generatorControlModule, chance: 0.1, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
+    - { itemId: smokeGrenade, chance: 0.1, minQuantity: 1, maxQuantity: 2, minDifficulty: '' }
+    - { itemId: tearGas, chance: 0.08, minQuantity: 1, maxQuantity: 2, minDifficulty: '' }
+    - { itemId: poisonGrenade, chance: 0.06, minQuantity: 1, maxQuantity: 2, minDifficulty: '' }
+    - { itemId: ammoRocket, chance: 0.06, minQuantity: 1, maxQuantity: 2, minDifficulty: '' }
+    - { itemId: flashBang, chance: 0.04, minQuantity: 1, maxQuantity: 2, minDifficulty: '' }
+    - { itemId: kevlarHelmet, chance: 0.04, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
+    - { itemId: nightVisionGoggles, chance: 0.04, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
+    - { itemId: m249, chance: 0.03, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
+    - { itemId: grenadeLauncher, chance: 0.03, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
+    - { itemId: c4, chance: 0.02, minQuantity: 1, maxQuantity: 2, minDifficulty: '' }

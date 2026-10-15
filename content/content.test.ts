@@ -2,6 +2,7 @@ import { existsSync, readdirSync, readFileSync } from 'fs';
 import { basename, dirname, join } from 'path';
 import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
+import { Difficulty } from '../src/entities/world/Difficulty';
 import { GROUND_TILESETS, OBJECT_SHEET_DIRS, servedFile } from './servedPaths';
 
 // Every content YAML file, relative to content/.
@@ -43,6 +44,7 @@ describe('content asset paths', () => {
 //   <x>File / <x>Files  a repo-relative file (licenseFiles, ...); must exist
 //   sprite + animations a served folder holding one <animation>.json per state
 //   weight              > 0       chance / <x>Chance   0..1       count / <x>Range   [min, max], min <= max
+//   minQuantity + maxQuantity     1 <= min <= max     minDifficulty   '' (every tier) or a Difficulty tier (entities/world/Difficulty.ts)
 const contentEntries = yamlFiles
 	.filter((f) => basename(f) !== '_common.yaml')
 	.map((file) => ({ file, data: load(file) }));
@@ -182,7 +184,7 @@ describe('content fields', () => {
 	});
 
 	it('keep weights, odds and ranges sane', () => {
-		const bad = allFields.flatMap(({ at, key, value }) => {
+		const bad = allFields.flatMap(({ at, key, value, owner }) => {
 			if (key === 'weight' && !(typeof value === 'number' && value > 0))
 				return [`${at}: weight must be > 0`];
 			if (
@@ -196,8 +198,26 @@ describe('content fields', () => {
 				value[0] > value[1]
 			)
 				return [`${at}: min > max`];
+			if (
+				key === 'maxQuantity' &&
+				!(
+					typeof value === 'number' &&
+					typeof owner.minQuantity === 'number' &&
+					owner.minQuantity >= 1 &&
+					owner.minQuantity <= value
+				)
+			)
+				return [`${at}: needs 1 <= minQuantity <= maxQuantity`];
 			return [];
 		});
+		expect(bad).toEqual([]);
+	});
+
+	it('gate loot only on map difficulties that exist', () => {
+		const tiers = new Set<unknown>(['', ...Object.values(Difficulty)]);
+		const bad = allFields
+			.filter(({ key, value }) => key === 'minDifficulty' && !tiers.has(value))
+			.map(({ at, value }) => `${at}: ${String(value)}`);
 		expect(bad).toEqual([]);
 	});
 });
@@ -226,27 +246,57 @@ function schemaProblems(
 		const at = `${file}[${(entry as { id?: string })?.id ?? i}]`;
 		if (kindOf(entry) !== 'map')
 			return [`${at}: expected a map, got a ${kindOf(entry)}`];
-		const fields = entry as Record<string, unknown>;
-		const missing = Object.keys(schema)
-			.filter((key) => !(key in fields))
-			.map((key) => `${at}: missing ${key}`);
-		const wrong = Object.entries(fields).flatMap(([key, value]) => {
-			if (!(key in schema)) return [`${at}: unknown field ${key}`];
-			const want = kindOf(schema[key]);
-			const got = kindOf(value);
-			// An id reference may be null: `lootTableId: null` = none.
-			const ok =
-				want === 'null'
-					? got === 'null' || got === 'map'
-					: got === want || (/.Id$/.test(key) && got === 'null');
-			return ok
-				? []
-				: [
-						`${at}.${key}: expected ${want === 'null' ? 'map or null' : want}, got ${got}`,
-					];
-		});
-		return [...missing, ...wrong];
+		return mapProblems(at, schema, entry as Record<string, unknown>);
 	});
+}
+
+// A non-empty map in a _common is a nested schema (`sprites: {intact: '', damaged: ''}`): the entry holds that block
+// with exactly its fields, or null when it has none. A list holding one map is the schema of every element
+// (`entries: [{itemId: '', ...}]`). Every other value is just the field's kind, as above.
+function mapProblems(
+	at: string,
+	schema: Record<string, unknown>,
+	fields: Record<string, unknown>,
+): string[] {
+	const missing = Object.keys(schema)
+		.filter((key) => !(key in fields))
+		.map((key) => `${at}: missing ${key}`);
+	const wrong = Object.entries(fields).flatMap(([key, value]) => {
+		if (!(key in schema)) return [`${at}: unknown field ${key}`];
+		const nested = schema[key];
+		if (kindOf(nested) === 'map' && Object.keys(nested as Json).length) {
+			if (value === null) return [];
+			return kindOf(value) === 'map'
+				? mapProblems(`${at}.${key}`, nested as Json, value as Json)
+				: [`${at}.${key}: expected map or null, got ${kindOf(value)}`];
+		}
+		if (
+			Array.isArray(nested) &&
+			nested.length === 1 &&
+			kindOf(nested[0]) === 'map'
+		) {
+			if (!Array.isArray(value))
+				return [`${at}.${key}: expected list, got ${kindOf(value)}`];
+			return value.flatMap((el, i) =>
+				kindOf(el) === 'map'
+					? mapProblems(`${at}.${key}[${i}]`, nested[0] as Json, el as Json)
+					: [`${at}.${key}[${i}]: expected a map, got a ${kindOf(el)}`],
+			);
+		}
+		const want = kindOf(nested);
+		const got = kindOf(value);
+		// An id reference may be null: `lootTableId: null` = none.
+		const ok =
+			want === 'null'
+				? got === 'null' || got === 'map'
+				: got === want || (/.Id$/.test(key) && got === 'null');
+		return ok
+			? []
+			: [
+					`${at}.${key}: expected ${want === 'null' ? 'map or null' : want}, got ${got}`,
+				];
+	});
+	return [...missing, ...wrong];
 }
 
 describe('_common schemas', () => {
@@ -559,6 +609,26 @@ type PickItem = {
 	condition: string | string[];
 };
 const asList = <T>(v: T | T[]): T[] => (Array.isArray(v) ? v : [v]);
+
+describe('sleep (config/game.yaml)', () => {
+	const sleep = (load('config/game.yaml') as { sleep: Json }).sleep;
+	it('names only sleep spots that a shipped object sheet holds', () => {
+		const objects = new Set(
+			[...sheetByUrl.values()].flatMap((sheet) => Object.keys(sheet.objects)),
+		);
+		const missing = (sleep.spotObjects as string[]).filter(
+			(name) => !objects.has(name),
+		);
+		expect(missing).toEqual([]);
+	});
+
+	it('plays a served sound', () => {
+		expect(sleep.sound).toMatch(ASSET_PATH);
+		expect(existsSync(join(REPO_ROOT, servedFile(sleep.sound as string)))).toBe(
+			true,
+		);
+	});
+});
 
 describe('buildings', () => {
 	it.each(buildings.map((b) => [b.id, b] as const))(

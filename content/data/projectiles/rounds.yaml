@@ -1,0 +1,34 @@
+# launched rounds: the ammo a launcher (items/weapons.yaml _ammoType) or a mounted gun (data/mounted-weapons round.ammo) fires; every entry
+# inherits _common. Never thrown by hand
+- id: rocket
+  throwType: rocket
+  sprite: rocket-tiny
+  trailParticle: rocket-smoke
+  explosionEffect: rocket-explosion
+  explosionSound: ''
+  shake: null
+  rocketFlight: null
+  groundEffect: ''
+
+# The tank's 105 mm: a rocket's flat flight, much faster and nearly straight, with a heavier blast: its own explosion sound, a harder shake,
+# and a warning ring that outlasts the blast so even a point-blank shot shows where it hit.
+- id: tank-shell
+  throwType: rocket
+  sprite: tank-shell
+  trailParticle: rocket-smoke
+  explosionEffect: rocket-explosion
+  explosionSound: /audio/sfx/explosives/tank-shell-explosion.ogg
+  shake: { intensity: 6, duration: 0.45 }
+  rocketFlight: { wobbleScale: 0.1, impactLingerSeconds: 0.3 }
+  groundEffect: ''
+
+# The mortar's shell: a grenade's lob that goes off on landing (the gun sets a short fuse), with its own blast sound and shake.
+- id: mortar-shell
+  throwType: grenade
+  sprite: mortar-shell
+  trailParticle: ''
+  explosionEffect: grenade-explosion
+  explosionSound: /audio/sfx/explosives/mortar-blast.ogg
+  shake: { intensity: 5, duration: 0.35 }
+  rocketFlight: null
+  groundEffect: ''

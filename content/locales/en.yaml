@@ -342,5 +342,40 @@ item.headlamp.name: Headlamp
 item.headlamp.description: A caver's elastic-strap headlamp. A beam of light wherever you look, and that is all it does. Needs a battery in your pack.
 item.leatherJacket.name: Leather Jacket
 item.leatherJacket.description: A battered biker jacket. Light, quiet, and it takes a bite before you do.
+
+# mounted weapons (content/data/mounted-weapons; <id> is the MountedWeaponId)
+mounted-weapon.mounted_50cal.name: M2 .50 Cal
+mounted-weapon.mounted_minigun.name: M134 Minigun
+mounted-weapon.mounted_mk19.name: Mk19 Grenade Launcher
+mounted-weapon.mounted_twin_aa.name: Twin AA Gun
+mounted-weapon.mounted_potato_cannon.name: Spud Cannon
+mounted-weapon.mounted_scrap_ballista.name: Scrap Ballista
+mounted-weapon.mounted_recoilless.name: M40 Recoilless Rifle
+mounted-weapon.mounted_cupola.name: APC Cupola
+mounted-weapon.mounted_rocket_pods.name: Hydra Rocket Pods
+mounted-weapon.mounted_sonic_dish.name: Sonic Dish
+mounted-weapon.sentry_m1919.name: M1919 .30 Cal Sentry
+mounted-weapon.sentry_mortar.name: Mortar
+mounted-weapon.mounted_tank_olive_horizontal.name: Battle Tank
+mounted-weapon.mounted_tank_olive_vertical.name: Battle Tank
+mounted-weapon.mounted_tank_tan_horizontal.name: Battle Tank
+mounted-weapon.mounted_tank_tan_vertical.name: Battle Tank
+mounted-weapon.mounted_humvee_olive_horizontal.name: Humvee M2
+mounted-weapon.mounted_humvee_olive_vertical.name: Humvee M2
+mounted-weapon.mounted_humvee_tan_horizontal.name: Humvee M2
+mounted-weapon.mounted_humvee_tan_vertical.name: Humvee M2
 weather.clear.name: Clear
 weather.rain.name: Rain
+
+# interactables (content/data/world/props, content/data/containers): the tooltip verbs every prop shares, and the line a locked one says
+interact.open.hint: to open
+interact.pry-open.hint: to pry open
+interact.force-open.hint: to force open
+interact.smash.hint: to smash
+interact.cut.hint: to cut
+interact.read.hint: to read
+interact.search.hint: to search
+interactable.industrial_door.locked: I need a key
+interactable.vault_door.locked: The vault is sealed
+interactable.warehouse_door.locked: The loading bay is locked
+interactable.lab_door.locked: The lab is sealed

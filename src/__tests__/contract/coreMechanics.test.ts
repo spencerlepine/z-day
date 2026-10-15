@@ -43,11 +43,8 @@ import {
 	type MapInteractable,
 } from '../../entities/world/InteractableRegistry';
 import { MapObjectState } from '../../entities/world/MapObjectState';
-import {
-	isSleepTime,
-	SLEEP_SPOT_OBJECTS,
-	WAKE_TIME_OF_DAY,
-} from '../../entities/world/SleepRegistry';
+import { isSleepTime } from '../../entities/world/SleepRegistry';
+import { GAME_CONFIG } from '../../content/gameConfig';
 import { gameStore } from '../../state/gameStore';
 import { globalStore } from '../../state/globalStore';
 import { DogSystem } from '../../systems/actors/DogSystem';
@@ -190,7 +187,7 @@ describe('bleeding, bandages and medicine', () => {
 
 /** A SleepSystem with one bed at tile (4, 2), its input fed by frames. */
 function sleepHarness() {
-	const bedName = [...SLEEP_SPOT_OBJECTS][0];
+	const bedName = GAME_CONFIG.sleep.spotObjects[0];
 	const bed = { name: bedName, tileset: 'none', width: 1, height: 1 };
 	const chunk = {
 		...ROOM_CHUNK,
@@ -241,7 +238,9 @@ describe('sleep', () => {
 		await vi.waitFor(() => expect(sleep.isSleeping).toBe(false));
 		const state = gameStore.getState();
 		expect(state.health).toBe(state.maxHealth);
-		expect(globalStore.getState().timeOfDay).toBe(WAKE_TIME_OF_DAY);
+		expect(globalStore.getState().timeOfDay).toBe(
+			GAME_CONFIG.sleep.wakeTimeOfDay,
+		);
 		const types = drainEvents().map((e) => e.type);
 		expect(types).toEqual([
 			ContractEventType.SLEEP_STARTED,

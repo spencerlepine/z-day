@@ -1,0 +1,412 @@
+# broken-down vehicles whose turret still works: one entry per colour x hull orientation, which differ only in id, sprite and hull;
+# every entry inherits _common. Each colour's folder holds the turret sheets and both hull stills; the hull boxes are the hulls' ground
+# footprints (tank-hull.model 58x20 / 35x33, humvee-hull.model), mirrored by the static wrecks' colliders in
+# .claude/tools/art/world/props/models/military/. baseBox is unused: the hull is what collides
+#
+# tank: models/mounted-tank-turret.model on its hull. The gunner is inside with the hatch shut (manned.json); only a grey silhouette marks
+# where they are. The cooling is the 50cal's but for heatPerShot and overheatDuration
+- id: mounted_tank_olive_horizontal
+  nameKey: mounted-weapon.mounted_tank_olive_horizontal.name
+  sprite: /art/world/shared/mounted-weapons/mounted-tank-olive/
+  floor: false
+  hull:
+    sprite: /art/world/shared/mounted-weapons/mounted-tank-olive/hull-horizontal.png
+    box: { x: -23, y: -10, width: 58, height: 20 }
+  mannedSheet: true
+  gunnerCropBottom: 0
+  gunnerLift: 0
+  gunnerSilhouette: true
+  gunnerOffset: null
+  frameAnchor: { x: 64, y: 58.5 }
+  facings:
+    - { row: right, screenAngle: 0 }
+    - { row: down_right, screenAngle: 30 }
+    - { row: down_down_right, screenAngle: 60 }
+    - { row: down, screenAngle: 90 }
+    - { row: up_right, screenAngle: -30 }
+    - { row: up_up_right, screenAngle: -60 }
+    - { row: up, screenAngle: -90 }
+  flashFrameDuration: 0.05 # 1 / 20 s: 20 fps
+  damage: 260
+  fireInterval: 2.2
+  maxRangeTiles: 16
+  impactRadiusTiles: 1.75
+  spreadRadians: 0.01
+  fireSound: /audio/sfx/firearms/tank-cannon.ogg
+  mountSound: /audio/sfx/firearms/tank-hatch.ogg
+  # Short of the drawn muzzle in the side views; the shell itself starts further out (past the hull).
+  _projectileSpacer: 70
+  tracerSkipPx: 0
+  tracerSprite: ''
+  round: { ammo: ammoTankShell, throwSpeed: 40 }
+  mountRangeTiles: 1
+  dismountStepPx: 3
+  baseBox: { width: 0, height: 0, bottom: 0 }
+  # Past the shell's own blast, so a shot at the cursor's nearest never catches the tank.
+  cursor: { speed: 60, minRangeTiles: 5, maxRangeTiles: 14 }
+  # Three shells from cold, then a long lockout.
+  heat:
+    max: 100
+    heatPerShot: 34
+    coolPerSecond: 35
+    coolJitter: 0.7
+    coolDelay: 0.4
+    overheatDuration: 4
+    rearmFraction: 0.4
+  _directionFacing: ''
+  _coneDegreeSize: 0
+  _shakeExplosion: 0.6
+  _alwaysOverrideTooltip: true
+
+- id: mounted_tank_olive_vertical
+  nameKey: mounted-weapon.mounted_tank_olive_vertical.name
+  sprite: /art/world/shared/mounted-weapons/mounted-tank-olive/
+  floor: false
+  hull:
+    sprite: /art/world/shared/mounted-weapons/mounted-tank-olive/hull-vertical.png
+    box: { x: -17, y: -13, width: 35, height: 33 }
+  mannedSheet: true
+  gunnerCropBottom: 0
+  gunnerLift: 0
+  gunnerSilhouette: true
+  gunnerOffset: null
+  frameAnchor: { x: 64, y: 58.5 }
+  facings:
+    - { row: right, screenAngle: 0 }
+    - { row: down_right, screenAngle: 30 }
+    - { row: down_down_right, screenAngle: 60 }
+    - { row: down, screenAngle: 90 }
+    - { row: up_right, screenAngle: -30 }
+    - { row: up_up_right, screenAngle: -60 }
+    - { row: up, screenAngle: -90 }
+  flashFrameDuration: 0.05 # 1 / 20 s: 20 fps
+  damage: 260
+  fireInterval: 2.2
+  maxRangeTiles: 16
+  impactRadiusTiles: 1.75
+  spreadRadians: 0.01
+  fireSound: /audio/sfx/firearms/tank-cannon.ogg
+  mountSound: /audio/sfx/firearms/tank-hatch.ogg
+  _projectileSpacer: 70
+  tracerSkipPx: 0
+  tracerSprite: ''
+  round: { ammo: ammoTankShell, throwSpeed: 40 }
+  mountRangeTiles: 1
+  dismountStepPx: 3
+  baseBox: { width: 0, height: 0, bottom: 0 }
+  cursor: { speed: 60, minRangeTiles: 5, maxRangeTiles: 14 }
+  heat:
+    max: 100
+    heatPerShot: 34
+    coolPerSecond: 35
+    coolJitter: 0.7
+    coolDelay: 0.4
+    overheatDuration: 4
+    rearmFraction: 0.4
+  _directionFacing: ''
+  _coneDegreeSize: 0
+  _shakeExplosion: 0.6
+  _alwaysOverrideTooltip: true
+
+- id: mounted_tank_tan_horizontal
+  nameKey: mounted-weapon.mounted_tank_tan_horizontal.name
+  sprite: /art/world/shared/mounted-weapons/mounted-tank-tan/
+  floor: false
+  hull:
+    sprite: /art/world/shared/mounted-weapons/mounted-tank-tan/hull-horizontal.png
+    box: { x: -23, y: -10, width: 58, height: 20 }
+  mannedSheet: true
+  gunnerCropBottom: 0
+  gunnerLift: 0
+  gunnerSilhouette: true
+  gunnerOffset: null
+  frameAnchor: { x: 64, y: 58.5 }
+  facings:
+    - { row: right, screenAngle: 0 }
+    - { row: down_right, screenAngle: 30 }
+    - { row: down_down_right, screenAngle: 60 }
+    - { row: down, screenAngle: 90 }
+    - { row: up_right, screenAngle: -30 }
+    - { row: up_up_right, screenAngle: -60 }
+    - { row: up, screenAngle: -90 }
+  flashFrameDuration: 0.05 # 1 / 20 s: 20 fps
+  damage: 260
+  fireInterval: 2.2
+  maxRangeTiles: 16
+  impactRadiusTiles: 1.75
+  spreadRadians: 0.01
+  fireSound: /audio/sfx/firearms/tank-cannon.ogg
+  mountSound: /audio/sfx/firearms/tank-hatch.ogg
+  _projectileSpacer: 70
+  tracerSkipPx: 0
+  tracerSprite: ''
+  round: { ammo: ammoTankShell, throwSpeed: 40 }
+  mountRangeTiles: 1
+  dismountStepPx: 3
+  baseBox: { width: 0, height: 0, bottom: 0 }
+  cursor: { speed: 60, minRangeTiles: 5, maxRangeTiles: 14 }
+  heat:
+    max: 100
+    heatPerShot: 34
+    coolPerSecond: 35
+    coolJitter: 0.7
+    coolDelay: 0.4
+    overheatDuration: 4
+    rearmFraction: 0.4
+  _directionFacing: ''
+  _coneDegreeSize: 0
+  _shakeExplosion: 0.6
+  _alwaysOverrideTooltip: true
+
+- id: mounted_tank_tan_vertical
+  nameKey: mounted-weapon.mounted_tank_tan_vertical.name
+  sprite: /art/world/shared/mounted-weapons/mounted-tank-tan/
+  floor: false
+  hull:
+    sprite: /art/world/shared/mounted-weapons/mounted-tank-tan/hull-vertical.png
+    box: { x: -17, y: -13, width: 35, height: 33 }
+  mannedSheet: true
+  gunnerCropBottom: 0
+  gunnerLift: 0
+  gunnerSilhouette: true
+  gunnerOffset: null
+  frameAnchor: { x: 64, y: 58.5 }
+  facings:
+    - { row: right, screenAngle: 0 }
+    - { row: down_right, screenAngle: 30 }
+    - { row: down_down_right, screenAngle: 60 }
+    - { row: down, screenAngle: 90 }
+    - { row: up_right, screenAngle: -30 }
+    - { row: up_up_right, screenAngle: -60 }
+    - { row: up, screenAngle: -90 }
+  flashFrameDuration: 0.05 # 1 / 20 s: 20 fps
+  damage: 260
+  fireInterval: 2.2
+  maxRangeTiles: 16
+  impactRadiusTiles: 1.75
+  spreadRadians: 0.01
+  fireSound: /audio/sfx/firearms/tank-cannon.ogg
+  mountSound: /audio/sfx/firearms/tank-hatch.ogg
+  _projectileSpacer: 70
+  tracerSkipPx: 0
+  tracerSprite: ''
+  round: { ammo: ammoTankShell, throwSpeed: 40 }
+  mountRangeTiles: 1
+  dismountStepPx: 3
+  baseBox: { width: 0, height: 0, bottom: 0 }
+  cursor: { speed: 60, minRangeTiles: 5, maxRangeTiles: 14 }
+  heat:
+    max: 100
+    heatPerShot: 34
+    coolPerSecond: 35
+    coolJitter: 0.7
+    coolDelay: 0.4
+    overheatDuration: 4
+    rearmFraction: 0.4
+  _directionFacing: ''
+  _coneDegreeSize: 0
+  _shakeExplosion: 0.6
+  _alwaysOverrideTooltip: true
+
+# humvee: models/mounted-humvee-turret.model, its roof M2 on the hull, laid out like the tank. The gunner stands in the hatch with head and
+# shoulders out. The cooling is the 50cal's but for heatPerShot
+- id: mounted_humvee_olive_horizontal
+  nameKey: mounted-weapon.mounted_humvee_olive_horizontal.name
+  sprite: /art/world/shared/mounted-weapons/mounted-humvee-olive/
+  floor: false
+  hull:
+    sprite: /art/world/shared/mounted-weapons/mounted-humvee-olive/hull-horizontal.png
+    box: { x: -23, y: -8, width: 49, height: 14 }
+  mannedSheet: false
+  # On the roof, legs hidden in the hatch (make-tank.py's `gunner`: lift 10, crop 6).
+  gunnerCropBottom: 6
+  gunnerLift: 10
+  gunnerSilhouette: false
+  gunnerOffset: null
+  frameAnchor: { x: 48, y: 48.5 }
+  facings:
+    - { row: right, screenAngle: 0 }
+    - { row: down_right, screenAngle: 30 }
+    - { row: down_down_right, screenAngle: 60 }
+    - { row: down, screenAngle: 90 }
+    - { row: up_right, screenAngle: -30 }
+    - { row: up_up_right, screenAngle: -60 }
+    - { row: up, screenAngle: -90 }
+  flashFrameDuration: 0.041666666666666664 # 1 / 24 s: 24 fps
+  damage: 45
+  fireInterval: 0.09
+  maxRangeTiles: .inf
+  impactRadiusTiles: 0.3
+  spreadRadians: 0.05
+  fireSound: /audio/sfx/firearms/heavy-mg.ogg
+  mountSound: /audio/sfx/firearms/mount.ogg
+  _projectileSpacer: 40
+  tracerSkipPx: 18
+  tracerSprite: ''
+  round: null
+  mountRangeTiles: 1
+  dismountStepPx: 3
+  baseBox: { width: 0, height: 0, bottom: 0 }
+  cursor: { speed: 110, minRangeTiles: 1.5, maxRangeTiles: 9 }
+  heat:
+    max: 100
+    heatPerShot: 4
+    coolPerSecond: 35
+    coolJitter: 0.7
+    coolDelay: 0.4
+    overheatDuration: 2.5
+    rearmFraction: 0.4
+  _directionFacing: ''
+  _coneDegreeSize: 0
+  _shakeExplosion: 0
+  _alwaysOverrideTooltip: true
+
+- id: mounted_humvee_olive_vertical
+  nameKey: mounted-weapon.mounted_humvee_olive_vertical.name
+  sprite: /art/world/shared/mounted-weapons/mounted-humvee-olive/
+  floor: false
+  hull:
+    sprite: /art/world/shared/mounted-weapons/mounted-humvee-olive/hull-vertical.png
+    box: { x: -12, y: -13, width: 25, height: 24 }
+  mannedSheet: false
+  gunnerCropBottom: 6
+  gunnerLift: 10
+  gunnerSilhouette: false
+  gunnerOffset: null
+  frameAnchor: { x: 48, y: 48.5 }
+  facings:
+    - { row: right, screenAngle: 0 }
+    - { row: down_right, screenAngle: 30 }
+    - { row: down_down_right, screenAngle: 60 }
+    - { row: down, screenAngle: 90 }
+    - { row: up_right, screenAngle: -30 }
+    - { row: up_up_right, screenAngle: -60 }
+    - { row: up, screenAngle: -90 }
+  flashFrameDuration: 0.041666666666666664 # 1 / 24 s
+  damage: 45
+  fireInterval: 0.09
+  maxRangeTiles: .inf
+  impactRadiusTiles: 0.3
+  spreadRadians: 0.05
+  fireSound: /audio/sfx/firearms/heavy-mg.ogg
+  mountSound: /audio/sfx/firearms/mount.ogg
+  _projectileSpacer: 40
+  tracerSkipPx: 18
+  tracerSprite: ''
+  round: null
+  mountRangeTiles: 1
+  dismountStepPx: 3
+  baseBox: { width: 0, height: 0, bottom: 0 }
+  cursor: { speed: 110, minRangeTiles: 1.5, maxRangeTiles: 9 }
+  heat:
+    max: 100
+    heatPerShot: 4
+    coolPerSecond: 35
+    coolJitter: 0.7
+    coolDelay: 0.4
+    overheatDuration: 2.5
+    rearmFraction: 0.4
+  _directionFacing: ''
+  _coneDegreeSize: 0
+  _shakeExplosion: 0
+  _alwaysOverrideTooltip: true
+
+- id: mounted_humvee_tan_horizontal
+  nameKey: mounted-weapon.mounted_humvee_tan_horizontal.name
+  sprite: /art/world/shared/mounted-weapons/mounted-humvee-tan/
+  floor: false
+  hull:
+    sprite: /art/world/shared/mounted-weapons/mounted-humvee-tan/hull-horizontal.png
+    box: { x: -23, y: -8, width: 49, height: 14 }
+  mannedSheet: false
+  gunnerCropBottom: 6
+  gunnerLift: 10
+  gunnerSilhouette: false
+  gunnerOffset: null
+  frameAnchor: { x: 48, y: 48.5 }
+  facings:
+    - { row: right, screenAngle: 0 }
+    - { row: down_right, screenAngle: 30 }
+    - { row: down_down_right, screenAngle: 60 }
+    - { row: down, screenAngle: 90 }
+    - { row: up_right, screenAngle: -30 }
+    - { row: up_up_right, screenAngle: -60 }
+    - { row: up, screenAngle: -90 }
+  flashFrameDuration: 0.041666666666666664 # 1 / 24 s
+  damage: 45
+  fireInterval: 0.09
+  maxRangeTiles: .inf
+  impactRadiusTiles: 0.3
+  spreadRadians: 0.05
+  fireSound: /audio/sfx/firearms/heavy-mg.ogg
+  mountSound: /audio/sfx/firearms/mount.ogg
+  _projectileSpacer: 40
+  tracerSkipPx: 18
+  tracerSprite: ''
+  round: null
+  mountRangeTiles: 1
+  dismountStepPx: 3
+  baseBox: { width: 0, height: 0, bottom: 0 }
+  cursor: { speed: 110, minRangeTiles: 1.5, maxRangeTiles: 9 }
+  heat:
+    max: 100
+    heatPerShot: 4
+    coolPerSecond: 35
+    coolJitter: 0.7
+    coolDelay: 0.4
+    overheatDuration: 2.5
+    rearmFraction: 0.4
+  _directionFacing: ''
+  _coneDegreeSize: 0
+  _shakeExplosion: 0
+  _alwaysOverrideTooltip: true
+
+- id: mounted_humvee_tan_vertical
+  nameKey: mounted-weapon.mounted_humvee_tan_vertical.name
+  sprite: /art/world/shared/mounted-weapons/mounted-humvee-tan/
+  floor: false
+  hull:
+    sprite: /art/world/shared/mounted-weapons/mounted-humvee-tan/hull-vertical.png
+    box: { x: -12, y: -13, width: 25, height: 24 }
+  mannedSheet: false
+  gunnerCropBottom: 6
+  gunnerLift: 10
+  gunnerSilhouette: false
+  gunnerOffset: null
+  frameAnchor: { x: 48, y: 48.5 }
+  facings:
+    - { row: right, screenAngle: 0 }
+    - { row: down_right, screenAngle: 30 }
+    - { row: down_down_right, screenAngle: 60 }
+    - { row: down, screenAngle: 90 }
+    - { row: up_right, screenAngle: -30 }
+    - { row: up_up_right, screenAngle: -60 }
+    - { row: up, screenAngle: -90 }
+  flashFrameDuration: 0.041666666666666664 # 1 / 24 s
+  damage: 45
+  fireInterval: 0.09
+  maxRangeTiles: .inf
+  impactRadiusTiles: 0.3
+  spreadRadians: 0.05
+  fireSound: /audio/sfx/firearms/heavy-mg.ogg
+  mountSound: /audio/sfx/firearms/mount.ogg
+  _projectileSpacer: 40
+  tracerSkipPx: 18
+  tracerSprite: ''
+  round: null
+  mountRangeTiles: 1
+  dismountStepPx: 3
+  baseBox: { width: 0, height: 0, bottom: 0 }
+  cursor: { speed: 110, minRangeTiles: 1.5, maxRangeTiles: 9 }
+  heat:
+    max: 100
+    heatPerShot: 4
+    coolPerSecond: 35
+    coolJitter: 0.7
+    coolDelay: 0.4
+    overheatDuration: 2.5
+    rearmFraction: 0.4
+  _directionFacing: ''
+  _coneDegreeSize: 0
+  _shakeExplosion: 0
+  _alwaysOverrideTooltip: true

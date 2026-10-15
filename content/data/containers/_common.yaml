@@ -1,0 +1,46 @@
+# schema for every container in this folder: one file per family, each a list of entries
+# every entry lists every field below; the value here is the field's type ([] list, {} map, '' text, 0 number, false yes/no, null map or null when unused);
+# '' is "none" for text and enum fields, null for an <x>Id; a map with fields (sprites, sounds, interactable) is a nested block with exactly those fields
+# enforced by content/content.test.ts and src/__tests__/interactables.test.ts; loaded by src/content/interactables.ts into INTERACTABLE_DEFS
+# (entities/world/InteractableRegistry.ts keeps the enums, the def type and the logic)
+# a container is a chest: an object with its own stored inventory that the player opens in the chest grid, rather than a breakable that
+# scatters its loot on the floor (those are world/props). Opening it (prying the lid: the intact -> damaged step) swaps the closed frame for
+# the open one; it stays interactable once opened, since an emptied chest is still a chest
+# fields:
+#   id: unique across this folder and world/props/; the InteractableType enum value, what map files and saves store, so it is never renamed
+#   sprites, fallbackColor, tileWidth, tileHeight, bulletCanPenetrate, durability, minState, destroyedBehavior: as world/props/_common.yaml
+#     (sprites intact = closed, damaged = open; a map instance's facing picks <type>-<state>-<facing> frames)
+#   slots: how many stacks it holds; 18 for every chest by design (the chest grid is a fixed 6 x 3 window with no scrolling, CHEST_SLOTS).
+#     Derived from here and not saved, so a bigger chest is a data edit once the grid can scroll
+#   lootTableId: -> loot-tables id whose entries are rolled once, the first time it is opened, into its saved contents (never refills); null = empty
+#   sounds: served audio paths played as the chest grid opens and closes (a toolbox and a cabinet sound different)
+#   interactable: how the player opens it:
+#     action, requiresItemId, keyItemId, highlight, hintKey, refusalKey, sound: as world/props/_common.yaml (sound plays when the lid is pried)
+#     openedHintKey -> locales: the tooltip once opened, when "to pry open" is no longer true ("to search"); '' falls back to hintKey
+id: ''
+sprites:
+  intact: ''
+  damaged: ''
+fallbackColor:
+  intact: 0
+  damaged: 0
+tileWidth: 0
+tileHeight: 0
+bulletCanPenetrate: false
+durability: 0
+minState: ''
+destroyedBehavior: ''
+slots: 0
+lootTableId: ''
+sounds:
+  open: ''
+  close: ''
+interactable:
+  action: ''
+  requiresItemId: ''
+  keyItemId: ''
+  highlight: false
+  hintKey: ''
+  openedHintKey: ''
+  refusalKey: ''
+  sound: ''

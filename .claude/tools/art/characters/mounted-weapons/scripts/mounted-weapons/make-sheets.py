@@ -15,7 +15,7 @@ Sheet names lead with the model's frame size (56x56 for every gun but the tank t
                                      the game on the ground layer, under the gunner
 The gun sheets leave the floor group out, so the deck never paints over the gunner's boots.
 
-Rows match the 50cal's `facings` in MountedWeaponRegistry.ts: the 35-degree camera foreshortens
+Rows match the 50cal's `facings` in content/data/mounted-weapons/guns.yaml: the 35-degree camera foreshortens
 north-south, so screen 30 is yaw 45 and screen 60 is yaw atan(tan 60 / sin 35) = 71.7.
 """
 import importlib.util

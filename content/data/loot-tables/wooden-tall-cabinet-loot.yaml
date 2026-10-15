@@ -1,0 +1,17 @@
+# What a wooden tall cabinet holds: rolled once, the first time it is opened, into its saved contents.
+- id: wooden-tall-cabinet-loot
+  dropChance: 0
+  maxDrops: 0
+  rarities: []
+  itemIds: []
+  entries:
+    - { itemId: beans, chance: 0.5, minQuantity: 1, maxQuantity: 2, minDifficulty: '' }
+    - { itemId: waterBottle, chance: 0.4, minQuantity: 1, maxQuantity: 2, minDifficulty: '' }
+    - { itemId: matches, chance: 0.35, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
+    - { itemId: bandage, chance: 0.4, minQuantity: 1, maxQuantity: 2, minDifficulty: '' }
+    - { itemId: ductTape, chance: 0.25, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
+    - { itemId: batteries, chance: 0.3, minQuantity: 1, maxQuantity: 2, minDifficulty: '' }
+    - { itemId: vinylRecord, chance: 0.15, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
+    - { itemId: binoculars, chance: 0.15, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
+    - { itemId: hospitalBadge, chance: 0.1, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
+    - { itemId: salvagedCircuitBoard, chance: 0.2, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }

@@ -1,1 +1,3 @@
 # id, sprite set -> world/shared containers, slots, loot-table id (rolled once on first open, never refills), locked/key itemId, durability (same rules as props)
+# done: every chest (chestSlots) from InteractableRegistry.ts: metal_box, ammo_crate_stack, toolbox, first_aid_kit, wooden_tall_cabinet, metal_tall_cabinet (chests.yaml; schema in _common.yaml)
+# TODO_PENDING: placement on maps (map interactables `type` -> this id; generator in .claude/tools/data/maps), per-instance facing frames stay MapInteractable.sprites

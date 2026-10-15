@@ -11,9 +11,9 @@
 #   _critChance / _critMultiplier: melee crit roll
 #   _damageType: damage-types id of the attacks; omit for physical (every weapon but the poison grenade)
 #   _debuff: the status-effects debuff a hit leaves on the target { type, durationSeconds?, chance? }
-#   _throwType: grenade | molotov | impact | rocket | flare (chainBlast is never on an item), with _throwRange,
-#     _throwSpeed, _blastRadius, _fuseTimer, _burnRadius / _burnDuration / _burnTickRate, _hideWarningRing,
-#     _handThrowDamage (hand-throw damage when attackStat is the launched hit), _throwSound, _projectileSprite
+#   _projectileId -> projectiles id: what flies (its throw type, sprite, trail, blast look); the item keeps the numbers,
+#     _throwRange, _throwSpeed, _blastRadius, _fuseTimer, _burnRadius / _burnDuration / _burnTickRate, _hideWarningRing,
+#     _handThrowDamage (hand-throw damage when attackStat is the launched hit), _throwSound, _sprite (the icon it flies as)
 #   _fireSound: the shot; _sprayConeDegrees / _sprayLengthJitter / _sprayParticle / _sprayParticleStartPx: a spray's cone
 #   _overheat: heat economy for a weapon with no ammo (Overheat.ts): max, heatPerShot, coolPerSecond, coolJitter,
 #     coolDelay, overheatDuration, rearmFraction
@@ -601,7 +601,7 @@
     _rarity: rare
     attackStat: 50
     _weaponType: throwable
-    _throwType: grenade
+    _projectileId: grenade
     attackCooldown: 0.2
     _blastRadius: 2
     _fuseTimer: 1.5
@@ -630,7 +630,7 @@
     _rarity: rare
     attackStat: 50
     _weaponType: throwable
-    _throwType: grenade
+    _projectileId: grenade
     _damageType: poison
     # The lingering half of the weapon. Cancelled outright on a poison-resistant target, so a tube-drinking Sand
     # Golem takes the reduced blast and none of the cloud.
@@ -651,14 +651,14 @@
   consumable: false
   stackable: true
   maxStack: 3
-  # Mechanically a grenade (thrown, then a fuse, then a blast), so it declares the `grenade` throw type rather than a
-  # type of its own, and shares the whoosh, blast sound and explosion animation. Only the numbers differ: a bigger,
+  # Mechanically a grenade (thrown, then a fuse, then a blast), so it flies the `grenade` projectile rather than one
+  # of its own, and shares the whoosh, blast sound and explosion animation. Only the numbers differ: a bigger,
   # harder-hitting blast, bought with a longer fuse, a shorter throw and a slower re-throw.
   metadata:
     _rarity: epic
     attackStat: 110
     _weaponType: throwable
-    _throwType: grenade
+    _projectileId: grenade
     attackCooldown: 0.6
     _blastRadius: 3
     _fuseTimer: 2.2
@@ -680,7 +680,7 @@
     _rarity: rare
     attackStat: 50
     _weaponType: throwable
-    _throwType: grenade
+    _projectileId: grenade
     attackCooldown: 0.2
     _blastRadius: 2
     _fuseTimer: 0
@@ -707,7 +707,7 @@
     _rarity: common
     attackStat: 15
     _weaponType: throwable
-    _throwType: molotov
+    _projectileId: molotov
     attackCooldown: 1
     _burnRadius: 1.5
     _burnDuration: 2
@@ -727,22 +727,19 @@
   maxStack: 5
   # This one item is also the flare gun's ammo: thrown by hand, or fired further by the gun. Deliberately not a
   # second cartridge item: there is one flare, and the gun is a way to deliver it.
-  # `flare` throw type: lands, lies burning for `_burnDuration` seconds, and is gone; no damage, no blast. The small
-  # stick (`_projectileSprite`) is what flies and what lies on the ground.
+  # `flare` projectile: lands, lies burning for `_burnDuration` seconds, and is gone; no damage, no blast. The small
+  # stick (the projectile's sprite) is what flies and what lies on the ground.
   # TODO-FEATURE: lighting the area round it (LightingSystem has no dynamic lights yet) and drawing enemies to it.
   metadata:
     _rarity: common
     _weaponType: throwable
-    _throwType: flare
+    _projectileId: flare
     attackCooldown: 0.8
     _throwRange: 5
     _throwSpeed: 13
     _burnDuration: 9
-    _projectileSprite: flare-small
-    _trailParticle: flare-trail
-    _groundEffect: flare-burn
 
-# The three below are inert (no `_throwType`) until their systems exist.
+# The three below are inert (no `_projectileId`) until their systems exist.
 - id: tearGas
   category: throwable
   nameKey: item.tearGas.name

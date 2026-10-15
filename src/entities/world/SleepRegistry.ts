@@ -1,54 +1,24 @@
 /**
- * SleepRegistry — what the player can sleep in, and the tuning for a night's sleep (`SleepSystem`).
+ * SleepRegistry — when the player may sleep, and in what (`SleepSystem`). The tuning and the list of
+ * sleep-spot objects are `sleep` in `content/config/game.yaml`.
  *
- * A sleep spot is either map furniture — an object-sheet object named here, found on the chunk's
- * tiles, so a bed needs no interactable and no map-generator change — or a placed item declaring
- * `_sleepSpot` (the sleeping bag). A new bed is one name in this set. Wrecked variants (the torn
- * bag, the collapsed cot, the cot with a skeleton on it) are deliberately left out.
+ * A sleep spot is either map furniture — an object-sheet object named in `sleep.spotObjects`, found on
+ * the chunk's tiles, so a bed needs no interactable and no map-generator change — or a placed item
+ * declaring `_sleepSpot` (the sleeping bag).
  */
+import { GAME_CONFIG } from '../../content/gameConfig';
 
-export const SLEEP_SPOT_OBJECTS: ReadonlySet<string> = new Set([
-	'sleeping-bag-vertical',
-	'sleeping-bag-tan-vertical',
-	'cot-vertical',
-	'cot-bare-vertical',
-	'triage-cot-vertical',
-	'triage-cot-bloodied-vertical',
-	'single-bed-vertical',
-	'single-bed-ransacked-vertical',
-	'narrow-bed-vertical',
-	'narrow-bed-ransacked-vertical',
-	'double-bed-vertical',
-	'double-bed-ransacked-vertical',
-	'bunk-bed-vertical',
-	'bunk-bed-head-south-vertical',
-	'bunk-bed-stripped-vertical',
-	'bunk-bed-stripped-head-south-vertical',
-]);
+const SPOT_OBJECTS: ReadonlySet<string> = new Set(
+	GAME_CONFIG.sleep.spotObjects,
+);
 
-/**
- * Pixels between the player's centre and a spot's rectangle within which a use press sleeps —
- * zero when standing on a sleeping bag, and close enough to reach a solid bed from its side.
- */
-export const SLEEP_RANGE_PX = 10;
-
-/**
- * When sleep is allowed: from dusk until dawn (`LIGHTING_CYCLE`), wrapping past midnight. Outside
- * it a press is refused, so the clock can't be spun back to morning over and over in daylight.
- */
-export const SLEEP_FROM_TIME_OF_DAY = 0.7;
-export const SLEEP_UNTIL_TIME_OF_DAY = 0.22;
-
-export function isSleepTime(timeOfDay: number): boolean {
-	return (
-		timeOfDay >= SLEEP_FROM_TIME_OF_DAY || timeOfDay < SLEEP_UNTIL_TIME_OF_DAY
-	);
+/** Whether the object-sheet object `name` is something the player can sleep in. */
+export function isSleepSpotObject(name: string): boolean {
+	return SPOT_OBJECTS.has(name);
 }
 
-/** The clock on waking: the morning keyframe of `LIGHTING_CYCLE`, where a new game starts too. */
-export const WAKE_TIME_OF_DAY = 0.32;
-
-/** Milliseconds the screen holds black between the fade out and the fade back in. */
-export const SLEEP_HOLD_MS = 900;
-
-export const SLEEP_SOUND = '/audio/sfx/world/sleep.ogg';
+/** Whether the clock is in the night window (dusk until dawn, wrapping past midnight) sleep is allowed in. */
+export function isSleepTime(timeOfDay: number): boolean {
+	const { fromTimeOfDay, untilTimeOfDay } = GAME_CONFIG.sleep;
+	return timeOfDay >= fromTimeOfDay || timeOfDay < untilTimeOfDay;
+}

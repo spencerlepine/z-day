@@ -298,8 +298,7 @@ export class LightingSystem {
 		this.time = wrap01(next);
 		this.persistClock();
 
-		const target =
-			weatherRuntime.here === Weather.RAIN && !this.indoor ? 1 : 0;
+		const target = weatherRuntime.here === Weather.RAIN && !this.indoor ? 1 : 0;
 		const step = dt / RAIN.fadeSeconds;
 		this.rainAmount =
 			target > this.rainAmount

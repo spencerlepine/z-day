@@ -9,7 +9,7 @@ For each sentry writes output/<name>/game/ in the mounted guns' layout (scripts/
                                      (the build's fire_right_<k * 7 + s>)
 
 Row `cone_<s>` is the gun swung `-45 + 15*s` degrees on the tripod, frame 3 straight ahead. The game
-reads the rows as the gun's `facings` (MountedWeaponRegistry.ts, a RIGHT `_directionFacing`), each at
+reads the rows as the gun's `facings` (content/data/mounted-weapons/sentries.yaml, a RIGHT `_directionFacing`), each at
 the screen angle the 35-degree camera foreshortens its yaw to: atan(sin 35 * tan yaw), up-screen
 for positive yaw. A placement facing left mirrors them; up and down placements aren't cut.
 """

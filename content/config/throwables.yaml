@@ -1,0 +1,35 @@
+# how everything in flight behaves and sounds (systems/gameplay/ThrowableSystem.ts): thrown items, launched and mounted-gun rounds, hostile
+# throws. What flies is data/projectiles and the numbers are the item's; these are shared by all. Loaded by src/content/throwableConfig.ts
+
+# the shared sounds; a projectile's explosionSound and an item's _throwSound replace explosion and throwWhoosh
+sounds:
+  explosion: /audio/sfx/explosives/explosion.ogg
+  glassBreak: /audio/sfx/explosives/glass-shatter.ogg  # a molotov bursting
+  fireCrackle: /audio/sfx/explosives/fire-crackle.ogg  # the molotov's fire
+  throwWhoosh: /audio/sfx/melee/throw.ogg
+  impactThud: /audio/sfx/items/potato-thud.ogg  # an impact round (the potato) landing, on dirt or on whoever it hit
+  splash: /audio/sfx/world/splash-small.ogg  # anything lost in water
+landingPitchVariation: 0.1  # +- rate jitter on the landing thud and splash, which repeat often in a potato fight
+explosionPitchVariation: 0.12  # +- each blast is re-pitched by: enough to break the repetition, not enough to sound like another weapon
+
+iconSizePx: 8  # px a round with no projectile sprite is drawn at, from its inventory icon
+trailSpacingPx: 3  # px of flight between trail particles; under a particle's width, so the line reads unbroken
+arcPeakScale: 1.6  # sprite scale at the arc's midpoint, which reads as height
+# how much of its speed a round has shed by the moment it lands (0 = none, 1 = stops dead); only the feel and the flight time, never
+# where it lands (that is the throw's range)
+flightDeceleration: 0.65
+# a rocket's sideways weave: two sines of amp px, wavelength px long; each shot rolls a random phase and +- jitter on amp and wavelength
+# (a projectile's rocketFlight.wobbleScale scales it)
+rocketWobble:
+  waves:
+    - { amp: 3, wavelength: 90 }
+    - { amp: 1.5, wavelength: 37 }
+  jitter: 0.25
+shadow: { width: 6, height: 3, alpha: 0.35 }  # the ground shadow ellipse at rest
+fuseBlink: { rate: 12, dimAlpha: 0.4 }  # a lit grenade blinks at rate radians/s, dimming to dimAlpha on the off half
+# molotov flames: a random cluster of countMin-countMax within spreadPx of the landing point, at least minGapPx apart. Each flame is ~16x11,
+# so the burn reads as a low, patchy ~24x20 px fire, smaller than the damage radius on purpose; they go out edge-inward over the last fadeSeconds
+flames: { countMin: 3, countMax: 4, spreadPx: 5, minGapPx: 4, fadeSeconds: 0.4 }
+# seconds a cooked-off container waits before it goes off, by its distance from the blast that claimed it (min at the trigger's feet, max at
+# the rim), so a chain travels outward instead of reading as one bang. It leaves the world the instant it is claimed, so nothing blows twice
+chainDelay: { min: 0.1, max: 0.3 }

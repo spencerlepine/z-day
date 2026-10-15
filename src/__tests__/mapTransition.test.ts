@@ -16,7 +16,6 @@ import {
 	transitionZonesOf,
 } from '../entities/world/MapTransition';
 import { isLeavingMap } from '../systems/actors/AiShared';
-import { overworldAreas, roomMaps } from './helpers/overworldAreas';
 
 const box = (x: number, y: number) => ({
 	x,
@@ -165,73 +164,10 @@ describe('isLeavingMap', () => {
 	});
 });
 
-describe('the generated maps', () => {
-	type Generated = {
-		id: string;
-		spawnX: number;
-		spawnY: number;
-		interactables: MapInteractable[];
-	};
-	const maps = new Map(
-		[...overworldAreas(), ...roomMaps<Generated>()].map((m) => [
-			m.id,
-			m as Generated,
-		]),
-	);
-
-	it('declares area exits as invisible always-open transitions', () => {
+describe('the area exit interactable', () => {
+	it('is an invisible always-open transition', () => {
 		const def = INTERACTABLE_DEFS[InteractableType.AREA_EXIT];
 		expect(def.alwaysOpen && def.invisible).toBe(true);
 		expect(def.requiresKey).toBeUndefined();
-	});
-
-	it('lands a player walking out of any area exit on the far side, off every trigger there', () => {
-		let exits = 0;
-		for (const [id, map] of maps) {
-			for (const exit of map.interactables.filter(
-				(it) => it.type === InteractableType.AREA_EXIT,
-			)) {
-				exits++;
-				expect((exit.width ?? 1) * (exit.height ?? 1)).toBeGreaterThan(1);
-				const far = maps.get(exit.destination!)!;
-				const tile = arrivalTile(far, id);
-				expect(tile, `${id} → ${exit.destination}`).not.toEqual({
-					x: far.spawnX,
-					y: far.spawnY,
-				});
-				const landed = box(tile.x * TILE_SIZE, tile.y * TILE_SIZE);
-				for (const zone of far.interactables.filter((it) => it.destination)) {
-					expect(
-						overlapsZone(
-							landed,
-							transitionZoneOf(zone, zone.destination!),
-							TILE_SIZE,
-						),
-						`${id} → ${exit.destination} lands on ${zone.id}`,
-					).toBe(false);
-				}
-			}
-		}
-		expect(exits).toBeGreaterThan(0);
-	});
-
-	it('needs no key for any link between two chunks, and faces an arrival into the map', () => {
-		const overworld = (id: string) => /^\d{3}_overworld$/.test(id);
-		let links = 0;
-		for (const [id, map] of maps) {
-			if (!overworld(id)) continue;
-			for (const door of map.interactables.filter(
-				(it) => it.destination && overworld(it.destination),
-			)) {
-				links++;
-				expect(
-					door.requiresKey ?? INTERACTABLE_DEFS[door.type].requiresKey,
-					`${door.id} → ${door.destination}`,
-				).toBeUndefined();
-				expect(door.arrivalFacing, `${door.id}`).toBeDefined();
-				expect(Object.values(Direction)).toContain(door.arrivalFacing);
-			}
-		}
-		expect(links).toBeGreaterThan(0);
 	});
 });

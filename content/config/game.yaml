@@ -2,3 +2,33 @@
 # respawn point is always startMap's spawnX/spawnY, read from the map file (never duplicated here); what else happens on death is per difficulty preset (onDeath)
 
 maxActiveBuffs: 4  # buff slots an entity carries; the one with least time left is replaced when full
+
+# a night's sleep (systems/gameplay/SleepSystem.ts; isSleepTime in entities/world/SleepRegistry.ts). Times of day are 0-1 on LIGHTING_CYCLE
+sleep:
+  rangePx: 10  # pixels between the player's centre and a spot's rectangle within which a use press sleeps: zero on a sleeping bag, close enough to reach a solid bed from its side
+  fromTimeOfDay: 0.7  # sleep is allowed from dusk...
+  untilTimeOfDay: 0.22  # ...until dawn, wrapping past midnight; outside it a press is refused, so the clock can't be spun back to morning over and over in daylight
+  wakeTimeOfDay: 0.32  # the clock on waking: the morning keyframe of LIGHTING_CYCLE, where a new game starts too
+  holdMs: 900  # milliseconds the screen holds black between the fade out and the fade back in
+  sound: /audio/sfx/world/sleep.ogg
+  # object-sheet objects the player can sleep in: map furniture found on the chunk's tiles, so a bed needs no interactable and no map
+  # generator change (a placed item sleeps through its _sleepSpot metadata instead: the sleeping bag). A new bed is one name here. Wrecked
+  # variants (the torn bag, the collapsed cot, the cot with a skeleton on it) are deliberately left out.
+  # TODO_PENDING: spotObjects moves to a sleepSpot flag on the indoor furniture props (data/world/props) once indoor furniture is migrated
+  spotObjects:
+    - sleeping-bag-vertical
+    - sleeping-bag-tan-vertical
+    - cot-vertical
+    - cot-bare-vertical
+    - triage-cot-vertical
+    - triage-cot-bloodied-vertical
+    - single-bed-vertical
+    - single-bed-ransacked-vertical
+    - narrow-bed-vertical
+    - narrow-bed-ransacked-vertical
+    - double-bed-vertical
+    - double-bed-ransacked-vertical
+    - bunk-bed-vertical
+    - bunk-bed-head-south-vertical
+    - bunk-bed-stripped-vertical
+    - bunk-bed-stripped-head-south-vertical

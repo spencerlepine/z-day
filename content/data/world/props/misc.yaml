@@ -1,0 +1,88 @@
+# Interactables of their own kind: the sign, the generator and the invisible area exit.
+# Read, not opened: its text is per instance (MapInteractable.dialog). The sound is the page flip, not a door creak.
+- id: wooden_sign
+  sprites: { intact: sign-wooden, damaged: sign-wooden }
+  fallbackColor: { intact: 0x8b6914, damaged: 0x8b6914 }
+  tileWidth: 1
+  tileHeight: 1
+  flat: false
+  bulletCanPenetrate: false
+  durability: 9999
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable:
+    action: dialog
+    requiresItemId: null
+    keyItemId: null
+    narrowInteract: true
+    highlight: true
+    hintKey: interact.read.hint
+    refusalKey: ''
+    sound: /audio/ui/page.ogg
+    wallDoor: false
+    alwaysOpen: false
+    invisible: false
+    triggerInset: 0
+
+# A 2x2 diesel generator: broken while intact, running once damaged, the state a repair would set. Non-functional for now: no repair
+# mechanic exists, so nothing changes its state and it is a solid static object. durability 9999 so an explosion never knocks it into
+# damaged: that frame is the repaired one.
+- id: generator
+  sprites: { intact: generator-broken, damaged: generator-running }
+  fallbackColor: { intact: 0x6b5a2e, damaged: 0x7a6a34 }
+  tileWidth: 2
+  tileHeight: 2
+  flat: false
+  bulletCanPenetrate: false
+  durability: 9999
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable:
+    action: ''
+    requiresItemId: null
+    keyItemId: null
+    narrowInteract: false
+    highlight: false
+    hintKey: ''
+    refusalKey: ''
+    sound: /audio/sfx/world/door-metal.ogg
+    wallDoor: false
+    alwaysOpen: false
+    invisible: false
+    triggerInset: 0
+
+# A trail's exit: an invisible rectangle across a forest border's opening, a few tiles out from the playable edge, with the path and the
+# trees carrying on past it. Its size is instance data (width / height), so a 4-tile opening is one trigger. Overlapping any of it is
+# the transition; no key, as on a threshold. As doorway, the durability, sprites and sound are shape the def requires, never read.
+- id: area_exit
+  sprites: { intact: doorway-floor, damaged: doorway-floor }
+  fallbackColor: { intact: 0xe8e7ed, damaged: 0xe8e7ed }
+  tileWidth: 1
+  tileHeight: 1
+  flat: false
+  bulletCanPenetrate: false
+  durability: 1
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable:
+    action: ''
+    requiresItemId: null
+    keyItemId: null
+    narrowInteract: false
+    highlight: false
+    hintKey: ''
+    refusalKey: ''
+    sound: /audio/sfx/footsteps/dirt.ogg
+    wallDoor: false
+    alwaysOpen: true
+    invisible: true
+    triggerInset: 0

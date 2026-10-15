@@ -1,0 +1,81 @@
+# The item-keyed doors: industrial_door with a different key and refusal line. A lock is entirely described by the key it names; the
+# consume action that auto-unlocks on approach is the industrial door's, which these deliberately repeat field for field. A fourth lock
+# is an entry here plus an InteractableType, and no code reads these types by name. All doors share the one south-facing sprite pair.
+- id: vault_door
+  sprites: { intact: doors-type-vault_door-closed, damaged: doors-type-vault_door-open }
+  fallbackColor: { intact: 0x4a4a4a, damaged: 0x333333 }
+  tileWidth: 1
+  tileHeight: 1
+  flat: false
+  bulletCanPenetrate: false
+  durability: 100
+  minState: damaged
+  destroyedBehavior: persist
+  removesColliderOnDamage: true
+  smashEffect: ''
+  lootTableId: null
+  interactable:
+    action: consume
+    requiresItemId: null
+    keyItemId: vaultKeyCard
+    narrowInteract: false
+    highlight: true
+    hintKey: interact.open.hint
+    refusalKey: interactable.vault_door.locked
+    sound: /audio/sfx/world/door-metal.ogg
+    wallDoor: false
+    alwaysOpen: false
+    invisible: false
+    triggerInset: 0
+- id: warehouse_door
+  sprites: { intact: doors-type-warehouse_door-closed, damaged: doors-type-warehouse_door-open }
+  fallbackColor: { intact: 0x4a4a4a, damaged: 0x333333 }
+  tileWidth: 1
+  tileHeight: 1
+  flat: false
+  bulletCanPenetrate: false
+  durability: 100
+  minState: damaged
+  destroyedBehavior: persist
+  removesColliderOnDamage: true
+  smashEffect: ''
+  lootTableId: null
+  interactable:
+    action: consume
+    requiresItemId: null
+    keyItemId: warehouseKeyCard
+    narrowInteract: false
+    highlight: true
+    hintKey: interact.open.hint
+    refusalKey: interactable.warehouse_door.locked
+    sound: /audio/sfx/world/door-metal.ogg
+    wallDoor: false
+    alwaysOpen: false
+    invisible: false
+    triggerInset: 0
+- id: lab_door
+  sprites: { intact: doors-type-lab_door-closed, damaged: doors-type-lab_door-open }
+  fallbackColor: { intact: 0x4a4a4a, damaged: 0x333333 }
+  tileWidth: 1
+  tileHeight: 1
+  flat: false
+  bulletCanPenetrate: false
+  durability: 100
+  minState: damaged
+  destroyedBehavior: persist
+  removesColliderOnDamage: true
+  smashEffect: ''
+  lootTableId: null
+  interactable:
+    action: consume
+    requiresItemId: null
+    keyItemId: labKeyCard
+    narrowInteract: false
+    highlight: true
+    hintKey: interact.open.hint
+    refusalKey: interactable.lab_door.locked
+    sound: /audio/sfx/world/door-metal.ogg
+    wallDoor: false
+    alwaysOpen: false
+    invisible: false
+    triggerInset: 0

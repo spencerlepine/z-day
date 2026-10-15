@@ -1,17 +1,35 @@
-# schema for every loot table in this folder: one file per table (doe-drops.yaml, ...), each a list of one entry
-# every entry lists every field below; the value here is the field's type ([] list, {} map, '' text, 0 number, false yes/no, null map or null when unused)
-# enforced by content/content.test.ts; loaded by src/content/lootTables.ts, rolled by resolveLootTable (entities/items/ItemRegistry.ts)
-# a kill rolls dropChance once; on a hit it makes 1..maxDrops rolls, each picking one slot (a rarity tier's weight from RARITY_WEIGHTS,
-# each listed item a fixed weight) and dropping a random droppable item of that tier, or that item; a stackable drop rolls its own quantity
+# schema for every loot table in this folder: one file per table (doe-drops.yaml, wooden-crate-loot.yaml, ...), each a list of one entry
+# every entry lists every field below; the value here is the field's type ([] list, {} map, '' text, 0 number, false yes/no, null map or null when unused);
+# a list holding one map (entries) is the shape of each of its elements
+# enforced by content/content.test.ts; loaded by src/content/lootTables.ts
+# a table rolls two independent ways, and a table may use either or both:
+#   weighted picks (mobs): a kill rolls dropChance once; on a hit it makes 1..maxDrops rolls, each picking one slot (a rarity tier's weight
+#     from RARITY_WEIGHTS, each listed item a fixed weight) and dropping a random droppable item of that tier, or that item; a stackable drop
+#     rolls its own quantity. Rolled by resolveLootTable (entities/items/ItemRegistry.ts). Unused: dropChance 0, maxDrops 0, rarities [], itemIds []
+#   entries (containers): every entry is rolled on its own against its chance, so a table yields all, some or none of them, each in
+#     minQuantity..maxQuantity. A chest rolls them once, on first open, into its stored contents (never refills); a breakable scatters them on
+#     the floor when smashed (both in systems/gameplay/InteractableSystem.ts). Unused: []
 # fields:
-#   id: unique across this folder; what a mob's lootTableId names
+#   id: unique across this folder; what a mob's, prop's or container's lootTableId names
 #   dropChance: 0-1; odds a kill drops anything at all
 #   maxDrops: rolls made on a hit are 1..maxDrops
 #   rarities: rarity tiers to roll a random item of (common | rare | epic | legendary)
 #   itemIds: specific items -> items id
-# used by: passive-mobs (deer). TODO_PENDING: hostile mobs, bosses (rareDrops) and containers (weighted entries with min/max qty) still roll their TS tables
+#   entries: independent rolls, in roll order (the order is part of the seeded result):
+#     itemId -> items id; chance 0-1; minQuantity / maxQuantity: 1 <= min <= max, and max fits in one stack of the item (lootTables.test.ts);
+#     minDifficulty: easiest map tier the entry rolls on (safe | moderate | dangerous | hostile | nightmare | hell), '' = every tier. How the
+#     stronger medicine arrives later in the game: one container type serves every area, so the area has to gate it
+# used by: passive-mobs (deer: weighted picks), world/props breakables and containers (entries).
+# TODO_PENDING: hostile mobs and bosses (EnemyTypes.ts lootTable + rareDrops). lootTable maps onto rarities/itemIds, each rareDrops
+#   {itemId, chance} onto an entries row with quantity 1..1; the mob drop path then rolls entries too
 id: ''
 dropChance: 0
 maxDrops: 0
 rarities: []
 itemIds: []
+entries:
+  - itemId: ''
+    chance: 0
+    minQuantity: 0
+    maxQuantity: 0
+    minDifficulty: ''

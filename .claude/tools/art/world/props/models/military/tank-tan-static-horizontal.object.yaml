@@ -1,7 +1,7 @@
 # The desert-tan battle tank, east-west, nose east (5x3): the mountable one's static still (hull and turret
 # in one image, gun along the nose, nobody aboard), from .claude/tools/art/characters/mounted-weapons's
 # scripts/mounted-weapons/make-tank.py (`output/tank-hull-tan/game/static-horizontal.png`), pasted in whole.
-# The collider is the hull's ground footprint, the mountable one's `MountedWeaponRegistry` hull box.
+# The collider is the hull's ground footprint, the mountable one's hull box in `content/data/mounted-weapons/vehicles.yaml`.
 name: tank-tan-static-horizontal
 description: An abandoned desert-tan battle tank, east-west, rusting where the army left it.
 cells: [5, 3]

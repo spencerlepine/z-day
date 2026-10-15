@@ -1,0 +1,18 @@
+# What a wooden chest scatters on the floor when it is broken.
+- id: wooden-chest-loot
+  dropChance: 0
+  maxDrops: 0
+  rarities: []
+  itemIds: []
+  entries:
+    - { itemId: bread, chance: 0.4, minQuantity: 1, maxQuantity: 2, minDifficulty: '' }
+    - { itemId: bandage, chance: 0.4, minQuantity: 1, maxQuantity: 2, minDifficulty: '' }
+    - { itemId: matches, chance: 0.3, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
+    - { itemId: ammo9mm, chance: 0.3, minQuantity: 3, maxQuantity: 8, minDifficulty: '' }
+    - { itemId: ammo22lr, chance: 0.35, minQuantity: 8, maxQuantity: 16, minDifficulty: '' }
+    - { itemId: whiskey, chance: 0.2, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
+    - { itemId: vinylRecord, chance: 0.15, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
+    - { itemId: compass, chance: 0.1, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
+    - { itemId: medKit, chance: 0.1, minQuantity: 1, maxQuantity: 1, minDifficulty: dangerous }
+    - { itemId: revolver, chance: 0.05, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
+    - { itemId: doorKey, chance: 0.1, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }

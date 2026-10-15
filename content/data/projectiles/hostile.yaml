@@ -1,0 +1,21 @@
+# thrown at the player by hostile-mob abilities (systems/actors/EnemySystem.ts throwAbility); every entry inherits _common. The ability keeps
+# the damage, radius, fuse, range, speed and the debuff (burn / poison by default); a plain throw ability flies the thrown `grenade`
+- id: fireball
+  throwType: grenade
+  sprite: fireball
+  trailParticle: fireball-trail
+  explosionEffect: fireball-burst
+  explosionSound: ''
+  shake: null
+  rocketFlight: null
+  groundEffect: ''
+
+- id: poison-ball
+  throwType: grenade
+  sprite: poison-ball
+  trailParticle: poison-ball-drip
+  explosionEffect: poison-ball-splash
+  explosionSound: ''
+  shake: null
+  rocketFlight: null
+  groundEffect: ''

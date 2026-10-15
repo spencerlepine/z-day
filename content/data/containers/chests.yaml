@@ -1,0 +1,131 @@
+# Chests: pried or opened by hand, then searched in the chest grid. The loot table is rolled once, the first time it is opened, into the
+# chest's saved contents; opening is the intact -> damaged step that swaps the closed frame for the open one.
+- id: metal_box
+  sprites: { intact: metal-box-closed-south, damaged: metal-box-open-south }
+  fallbackColor: { intact: 0x556b2f, damaged: 0x3b4a23 }
+  tileWidth: 1
+  tileHeight: 1
+  bulletCanPenetrate: false
+  durability: 100
+  minState: damaged
+  destroyedBehavior: persist
+  slots: 18
+  lootTableId: metal-box-loot
+  sounds: { open: /audio/sfx/world/container-open.ogg, close: /audio/sfx/world/container-close.ogg }
+  interactable:
+    action: attack
+    requiresItemId: crowbar
+    keyItemId: null
+    highlight: true
+    hintKey: interact.pry-open.hint
+    openedHintKey: interact.search.hint
+    refusalKey: ''
+    sound: /audio/sfx/world/container-open.ogg
+- id: ammo_crate_stack
+  sprites: { intact: ammo-crate-stack-variation-1-closed-south, damaged: ammo-crate-stack-variation-1-open-south }
+  fallbackColor: { intact: 0x4a5a3a, damaged: 0x333d28 }
+  tileWidth: 1
+  tileHeight: 1
+  bulletCanPenetrate: true
+  durability: 100
+  minState: damaged
+  destroyedBehavior: persist
+  slots: 18
+  lootTableId: ammo-crate-stack-loot
+  sounds: { open: /audio/sfx/world/container-open.ogg, close: /audio/sfx/world/container-close.ogg }
+  interactable:
+    action: attack
+    requiresItemId: crowbar
+    keyItemId: null
+    highlight: true
+    hintKey: interact.pry-open.hint
+    openedHintKey: interact.search.hint
+    refusalKey: ''
+    sound: /audio/sfx/world/container-open.ogg
+- id: toolbox
+  sprites: { intact: toolbox-closed-south, damaged: toolbox-open-south }
+  fallbackColor: { intact: 0x7a3a2a, damaged: 0x54281d }
+  tileWidth: 1
+  tileHeight: 1
+  bulletCanPenetrate: false
+  durability: 100
+  minState: damaged
+  destroyedBehavior: persist
+  slots: 18
+  lootTableId: toolbox-loot
+  sounds: { open: /audio/sfx/world/toolbox-open.ogg, close: /audio/sfx/world/toolbox-close.ogg }
+  interactable:
+    action: attack
+    requiresItemId: null
+    keyItemId: null
+    highlight: true
+    hintKey: interact.open.hint
+    openedHintKey: interact.search.hint
+    refusalKey: ''
+    sound: /audio/sfx/world/toolbox-open.ogg
+- id: first_aid_kit
+  sprites: { intact: first-aid-kit-closed-south, damaged: first-aid-kit-open-south }
+  fallbackColor: { intact: 0x9a9484, damaged: 0x5c5850 }
+  tileWidth: 1
+  tileHeight: 1
+  bulletCanPenetrate: false
+  durability: 100
+  minState: damaged
+  destroyedBehavior: persist
+  slots: 18
+  lootTableId: first-aid-kit-loot
+  sounds: { open: /audio/sfx/world/container-open.ogg, close: /audio/sfx/world/container-close.ogg }
+  interactable:
+    action: attack
+    requiresItemId: null
+    keyItemId: null
+    highlight: true
+    hintKey: interact.open.hint
+    openedHintKey: interact.search.hint
+    refusalKey: ''
+    sound: /audio/sfx/world/container-open.ogg
+
+# A 1x2 cabinet against an indoor room's north wall (tileHeight 2, collides on its own cell): the generator stands it only where a wall
+# is to its north (CONFIG.containers.northWallTypes).
+- id: wooden_tall_cabinet
+  sprites: { intact: wooden-tall-cabinet-closed-south, damaged: wooden-tall-cabinet-open-south }
+  fallbackColor: { intact: 0x5c4330, damaged: 0x3e2d20 }
+  tileWidth: 1
+  tileHeight: 2
+  bulletCanPenetrate: false
+  durability: 100
+  minState: damaged
+  destroyedBehavior: persist
+  slots: 18
+  lootTableId: wooden-tall-cabinet-loot
+  sounds: { open: /audio/sfx/world/container-open.ogg, close: /audio/sfx/world/container-close.ogg }
+  interactable:
+    action: attack
+    requiresItemId: null
+    keyItemId: null
+    highlight: true
+    hintKey: interact.open.hint
+    openedHintKey: interact.search.hint
+    refusalKey: ''
+    sound: /audio/sfx/world/container-open.ogg
+- id: metal_tall_cabinet
+  sprites: { intact: metal-tall-cabinet-closed-south, damaged: metal-tall-cabinet-open-south }
+  fallbackColor: { intact: 0x4c5559, damaged: 0x353c3f }
+  tileWidth: 1
+  tileHeight: 2
+  bulletCanPenetrate: false
+  durability: 100
+  minState: damaged
+  destroyedBehavior: persist
+  slots: 18
+  lootTableId: metal-tall-cabinet-loot
+  sounds: { open: /audio/sfx/world/container-open.ogg, close: /audio/sfx/world/container-close.ogg }
+  interactable:
+    action: attack
+    requiresItemId: crowbar
+    keyItemId: null
+    highlight: true
+    hintKey: interact.pry-open.hint
+    openedHintKey: interact.search.hint
+    refusalKey: ''
+    sound: /audio/sfx/world/container-open.ogg

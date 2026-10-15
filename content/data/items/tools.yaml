@@ -1,5 +1,5 @@
 # Tools and utility: used on the world rather than on an enemy, plus the sleeping bags (placeable, icons under
-# art/items/tools). Items whose behaviour isn't built yet deliberately declare no `_weaponType` / `_throwType` /
+# art/items/tools). Items whose behaviour isn't built yet deliberately declare no `_weaponType` / `_projectileId` /
 # `_buff`, so nothing half-works: they are inventory objects with a TODO-HUMAN until the system behind them exists.
 # `_offhand`: equips only into the slot bar's off-hand slot (gameStore.equippedOffhand), never a weapon slot.
 # `_lightRadius` / `_shadeColor` / `_shadeStrength`: lights a `_void` map's dark while worn or in the off-hand; needs a

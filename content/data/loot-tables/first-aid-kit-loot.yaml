@@ -1,0 +1,10 @@
+# What a first aid kit holds: rolled once, the first time it is opened, into its saved contents.
+- id: first-aid-kit-loot
+  dropChance: 0
+  maxDrops: 0
+  rarities: []
+  itemIds: []
+  entries:
+    - { itemId: bandage, chance: 0.7, minQuantity: 1, maxQuantity: 3, minDifficulty: '' }
+    - { itemId: syringe, chance: 0.15, minQuantity: 1, maxQuantity: 1, minDifficulty: dangerous }
+    - { itemId: medKit, chance: 0.1, minQuantity: 1, maxQuantity: 1, minDifficulty: dangerous }

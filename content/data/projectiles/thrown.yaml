@@ -1,0 +1,41 @@
+# thrown by hand from the hotbar (items/weapons.yaml, items/ammo.yaml); every entry inherits _common. All but the flare fly as their item's icon
+- id: grenade
+  throwType: grenade
+  sprite: ''
+  trailParticle: ''
+  explosionEffect: ''
+  explosionSound: ''
+  shake: null
+  rocketFlight: null
+  groundEffect: ''
+
+- id: molotov
+  throwType: molotov
+  sprite: ''
+  trailParticle: ''
+  explosionEffect: ''
+  explosionSound: ''
+  shake: null
+  rocketFlight: null
+  groundEffect: ''
+
+- id: flare
+  throwType: flare
+  sprite: flare-small
+  trailParticle: flare-trail
+  explosionEffect: ''
+  explosionSound: ''
+  shake: null
+  rocketFlight: null
+  groundEffect: flare-burn
+
+# A blunt lob: damages whatever it lands on and is spent. Also what the spud cannon fires.
+- id: potato
+  throwType: impact
+  sprite: ''
+  trailParticle: ''
+  explosionEffect: ''
+  explosionSound: ''
+  shake: null
+  rocketFlight: null
+  groundEffect: ''

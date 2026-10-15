@@ -99,7 +99,7 @@ import { globalStore, type MobSave } from '../../state/globalStore';
 import { EntityCategory } from '../../contract/Categories';
 import { ContractEventType, emit } from '../../contract/Events';
 import { enemyContractCategoryOf } from '../../entities/ContractContent';
-import { VfxEffect } from '../../entities/VfxEffect';
+import { projectileMetadata } from '../../content/projectiles';
 import {
 	buildIsSolid,
 	canSteerDirect,
@@ -2372,16 +2372,13 @@ export class EnemySystem {
 				_throwSpeed: ability.throwSpeed,
 				_sprite: 'grenade',
 				_hostile: true,
+				// What flies: content/data/projectiles/hostile.yaml. The ability keeps the numbers and the debuff.
 				...(ability.kind === AbilityKind.FIREBALL && {
-					_projectileSprite: 'fireball',
-					_trailParticle: VfxEffect.FIREBALL_TRAIL,
-					_explosionEffect: VfxEffect.FIREBALL_BURST,
+					...projectileMetadata('fireball'),
 					_debuff: ability.debuff ?? { type: DebuffType.BURN },
 				}),
 				...(poison && {
-					_projectileSprite: 'poison-ball',
-					_trailParticle: VfxEffect.POISON_BALL_DRIP,
-					_explosionEffect: VfxEffect.POISON_BALL_SPLASH,
+					...projectileMetadata('poison-ball'),
 					_debuff: ability.debuff ?? { type: DebuffType.POISON },
 					...(ability.impactSound && { _explosionSound: ability.impactSound }),
 				}),

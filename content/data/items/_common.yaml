@@ -18,7 +18,7 @@
 #   metadata: everything else the item declares, keyed exactly as ItemMetadata in entities/items/ItemRegistry.ts documents each key.
 #     Keys prefixed with `_` are engine-internal and hidden from the inventory stat panel; unprefixed keys (attackStat, healAmount, hungerRestore,
 #     attackCooldown, speedMultiplier, ...) are shown to the player. Enum-valued keys hold the enum's string: _rarity -> rarities id
-#     (common | rare | epic | legendary; absent keeps the item out of random rarity rolls), _weaponType, _throwType, _equipType, _damageType ->
+#     (common | rare | epic | legendary; absent keeps the item out of random rarity rolls), _weaponType, _projectileId -> projectiles id, _equipType, _damageType ->
 #     damage-types id, _buff / _debuff / _consumeDebuff / _cures -> status-effects ids, _cutscene -> StoryScenes id, _camouflageFrom -> enemy
 #     type ids, _ammoType -> an item id, particles -> VfxEffect ids, sounds -> served audio paths. Each category file's header lists the keys
 #     its items use. {} when the item declares nothing

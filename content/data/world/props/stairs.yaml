@@ -1,0 +1,477 @@
+# Stairs: walked onto (alwaysOpen; flat but for stairs_up, which stands in a wall slot), each trigger inset a quarter tile so the
+# player has to step onto the flight. stairs_down and stairs_up are the interior stair well and the foot of a flight up through the
+# north wall. The floor stairs are one type per shape: stairs_<down|up>_<facing><length>, the facing the way the player walks onto
+# them, the length 1 or 2 cells along it (a vertical flight of 2 is drawn up from its cell, a horizontal one east). A flight always
+# leads to a flight of the same length facing the other way (.claude/tools/data/maps lib/stairs.mjs). Frames from the vertical-links
+# atlas (.claude/tools/art/world/props); stairs_down_n2 draws stairs_down's frame.
+# A stair well going down, two cells tall: the top step on the link's cell, the flight north of it.
+- id: stairs_down
+  sprites: { intact: stairs-down, damaged: stairs-down }
+  fallbackColor: { intact: 0x4a3c2c, damaged: 0x4a3c2c }
+  tileWidth: 1
+  tileHeight: 2
+  flat: true
+  bulletCanPenetrate: false
+  durability: 1
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable:
+    action: ''
+    requiresItemId: null
+    keyItemId: null
+    narrowInteract: false
+    highlight: false
+    hintKey: ''
+    refusalKey: ''
+    sound: /audio/sfx/footsteps/dirt.ogg
+    wallDoor: false
+    alwaysOpen: true
+    invisible: false
+    triggerInset: 0.25
+
+# The foot of a staircase up, in a slot through the north wall.
+- id: stairs_up
+  sprites: { intact: stairs-up, damaged: stairs-up }
+  fallbackColor: { intact: 0x6a5a44, damaged: 0x6a5a44 }
+  tileWidth: 1
+  tileHeight: 1
+  flat: false
+  bulletCanPenetrate: false
+  durability: 1
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable:
+    action: ''
+    requiresItemId: null
+    keyItemId: null
+    narrowInteract: false
+    highlight: false
+    hintKey: ''
+    refusalKey: ''
+    sound: /audio/sfx/footsteps/dirt.ogg
+    wallDoor: false
+    alwaysOpen: true
+    invisible: false
+    triggerInset: 0.25
+- id: stairs_down_n1
+  sprites: { intact: stairs-down-n1, damaged: stairs-down-n1 }
+  fallbackColor: { intact: 0x4a3c2c, damaged: 0x4a3c2c }
+  tileWidth: 1
+  tileHeight: 1
+  flat: true
+  bulletCanPenetrate: false
+  durability: 1
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable:
+    action: ''
+    requiresItemId: null
+    keyItemId: null
+    narrowInteract: false
+    highlight: false
+    hintKey: ''
+    refusalKey: ''
+    sound: /audio/sfx/footsteps/dirt.ogg
+    wallDoor: false
+    alwaysOpen: true
+    invisible: false
+    triggerInset: 0.25
+- id: stairs_down_n2
+  sprites: { intact: stairs-down, damaged: stairs-down }
+  fallbackColor: { intact: 0x4a3c2c, damaged: 0x4a3c2c }
+  tileWidth: 1
+  tileHeight: 2
+  flat: true
+  bulletCanPenetrate: false
+  durability: 1
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable:
+    action: ''
+    requiresItemId: null
+    keyItemId: null
+    narrowInteract: false
+    highlight: false
+    hintKey: ''
+    refusalKey: ''
+    sound: /audio/sfx/footsteps/dirt.ogg
+    wallDoor: false
+    alwaysOpen: true
+    invisible: false
+    triggerInset: 0.25
+- id: stairs_down_s1
+  sprites: { intact: stairs-down-s1, damaged: stairs-down-s1 }
+  fallbackColor: { intact: 0x4a3c2c, damaged: 0x4a3c2c }
+  tileWidth: 1
+  tileHeight: 1
+  flat: true
+  bulletCanPenetrate: false
+  durability: 1
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable:
+    action: ''
+    requiresItemId: null
+    keyItemId: null
+    narrowInteract: false
+    highlight: false
+    hintKey: ''
+    refusalKey: ''
+    sound: /audio/sfx/footsteps/dirt.ogg
+    wallDoor: false
+    alwaysOpen: true
+    invisible: false
+    triggerInset: 0.25
+- id: stairs_down_s2
+  sprites: { intact: stairs-down-s2, damaged: stairs-down-s2 }
+  fallbackColor: { intact: 0x4a3c2c, damaged: 0x4a3c2c }
+  tileWidth: 1
+  tileHeight: 2
+  flat: true
+  bulletCanPenetrate: false
+  durability: 1
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable:
+    action: ''
+    requiresItemId: null
+    keyItemId: null
+    narrowInteract: false
+    highlight: false
+    hintKey: ''
+    refusalKey: ''
+    sound: /audio/sfx/footsteps/dirt.ogg
+    wallDoor: false
+    alwaysOpen: true
+    invisible: false
+    triggerInset: 0.25
+- id: stairs_down_e1
+  sprites: { intact: stairs-down-e1, damaged: stairs-down-e1 }
+  fallbackColor: { intact: 0x4a3c2c, damaged: 0x4a3c2c }
+  tileWidth: 1
+  tileHeight: 1
+  flat: true
+  bulletCanPenetrate: false
+  durability: 1
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable:
+    action: ''
+    requiresItemId: null
+    keyItemId: null
+    narrowInteract: false
+    highlight: false
+    hintKey: ''
+    refusalKey: ''
+    sound: /audio/sfx/footsteps/dirt.ogg
+    wallDoor: false
+    alwaysOpen: true
+    invisible: false
+    triggerInset: 0.25
+- id: stairs_down_e2
+  sprites: { intact: stairs-down-e2, damaged: stairs-down-e2 }
+  fallbackColor: { intact: 0x4a3c2c, damaged: 0x4a3c2c }
+  tileWidth: 2
+  tileHeight: 1
+  flat: true
+  bulletCanPenetrate: false
+  durability: 1
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable:
+    action: ''
+    requiresItemId: null
+    keyItemId: null
+    narrowInteract: false
+    highlight: false
+    hintKey: ''
+    refusalKey: ''
+    sound: /audio/sfx/footsteps/dirt.ogg
+    wallDoor: false
+    alwaysOpen: true
+    invisible: false
+    triggerInset: 0.25
+- id: stairs_down_w1
+  sprites: { intact: stairs-down-w1, damaged: stairs-down-w1 }
+  fallbackColor: { intact: 0x4a3c2c, damaged: 0x4a3c2c }
+  tileWidth: 1
+  tileHeight: 1
+  flat: true
+  bulletCanPenetrate: false
+  durability: 1
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable:
+    action: ''
+    requiresItemId: null
+    keyItemId: null
+    narrowInteract: false
+    highlight: false
+    hintKey: ''
+    refusalKey: ''
+    sound: /audio/sfx/footsteps/dirt.ogg
+    wallDoor: false
+    alwaysOpen: true
+    invisible: false
+    triggerInset: 0.25
+- id: stairs_down_w2
+  sprites: { intact: stairs-down-w2, damaged: stairs-down-w2 }
+  fallbackColor: { intact: 0x4a3c2c, damaged: 0x4a3c2c }
+  tileWidth: 2
+  tileHeight: 1
+  flat: true
+  bulletCanPenetrate: false
+  durability: 1
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable:
+    action: ''
+    requiresItemId: null
+    keyItemId: null
+    narrowInteract: false
+    highlight: false
+    hintKey: ''
+    refusalKey: ''
+    sound: /audio/sfx/footsteps/dirt.ogg
+    wallDoor: false
+    alwaysOpen: true
+    invisible: false
+    triggerInset: 0.25
+- id: stairs_up_n1
+  sprites: { intact: stairs-up-n1, damaged: stairs-up-n1 }
+  fallbackColor: { intact: 0x4a3c2c, damaged: 0x4a3c2c }
+  tileWidth: 1
+  tileHeight: 1
+  flat: true
+  bulletCanPenetrate: false
+  durability: 1
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable:
+    action: ''
+    requiresItemId: null
+    keyItemId: null
+    narrowInteract: false
+    highlight: false
+    hintKey: ''
+    refusalKey: ''
+    sound: /audio/sfx/footsteps/dirt.ogg
+    wallDoor: false
+    alwaysOpen: true
+    invisible: false
+    triggerInset: 0.25
+- id: stairs_up_n2
+  sprites: { intact: stairs-up-n2, damaged: stairs-up-n2 }
+  fallbackColor: { intact: 0x4a3c2c, damaged: 0x4a3c2c }
+  tileWidth: 1
+  tileHeight: 2
+  flat: true
+  bulletCanPenetrate: false
+  durability: 1
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable:
+    action: ''
+    requiresItemId: null
+    keyItemId: null
+    narrowInteract: false
+    highlight: false
+    hintKey: ''
+    refusalKey: ''
+    sound: /audio/sfx/footsteps/dirt.ogg
+    wallDoor: false
+    alwaysOpen: true
+    invisible: false
+    triggerInset: 0.25
+- id: stairs_up_s1
+  sprites: { intact: stairs-up-s1, damaged: stairs-up-s1 }
+  fallbackColor: { intact: 0x4a3c2c, damaged: 0x4a3c2c }
+  tileWidth: 1
+  tileHeight: 1
+  flat: true
+  bulletCanPenetrate: false
+  durability: 1
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable:
+    action: ''
+    requiresItemId: null
+    keyItemId: null
+    narrowInteract: false
+    highlight: false
+    hintKey: ''
+    refusalKey: ''
+    sound: /audio/sfx/footsteps/dirt.ogg
+    wallDoor: false
+    alwaysOpen: true
+    invisible: false
+    triggerInset: 0.25
+- id: stairs_up_s2
+  sprites: { intact: stairs-up-s2, damaged: stairs-up-s2 }
+  fallbackColor: { intact: 0x4a3c2c, damaged: 0x4a3c2c }
+  tileWidth: 1
+  tileHeight: 2
+  flat: true
+  bulletCanPenetrate: false
+  durability: 1
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable:
+    action: ''
+    requiresItemId: null
+    keyItemId: null
+    narrowInteract: false
+    highlight: false
+    hintKey: ''
+    refusalKey: ''
+    sound: /audio/sfx/footsteps/dirt.ogg
+    wallDoor: false
+    alwaysOpen: true
+    invisible: false
+    triggerInset: 0.25
+- id: stairs_up_e1
+  sprites: { intact: stairs-up-e1, damaged: stairs-up-e1 }
+  fallbackColor: { intact: 0x4a3c2c, damaged: 0x4a3c2c }
+  tileWidth: 1
+  tileHeight: 1
+  flat: true
+  bulletCanPenetrate: false
+  durability: 1
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable:
+    action: ''
+    requiresItemId: null
+    keyItemId: null
+    narrowInteract: false
+    highlight: false
+    hintKey: ''
+    refusalKey: ''
+    sound: /audio/sfx/footsteps/dirt.ogg
+    wallDoor: false
+    alwaysOpen: true
+    invisible: false
+    triggerInset: 0.25
+- id: stairs_up_e2
+  sprites: { intact: stairs-up-e2, damaged: stairs-up-e2 }
+  fallbackColor: { intact: 0x4a3c2c, damaged: 0x4a3c2c }
+  tileWidth: 2
+  tileHeight: 1
+  flat: true
+  bulletCanPenetrate: false
+  durability: 1
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable:
+    action: ''
+    requiresItemId: null
+    keyItemId: null
+    narrowInteract: false
+    highlight: false
+    hintKey: ''
+    refusalKey: ''
+    sound: /audio/sfx/footsteps/dirt.ogg
+    wallDoor: false
+    alwaysOpen: true
+    invisible: false
+    triggerInset: 0.25
+- id: stairs_up_w1
+  sprites: { intact: stairs-up-w1, damaged: stairs-up-w1 }
+  fallbackColor: { intact: 0x4a3c2c, damaged: 0x4a3c2c }
+  tileWidth: 1
+  tileHeight: 1
+  flat: true
+  bulletCanPenetrate: false
+  durability: 1
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable:
+    action: ''
+    requiresItemId: null
+    keyItemId: null
+    narrowInteract: false
+    highlight: false
+    hintKey: ''
+    refusalKey: ''
+    sound: /audio/sfx/footsteps/dirt.ogg
+    wallDoor: false
+    alwaysOpen: true
+    invisible: false
+    triggerInset: 0.25
+- id: stairs_up_w2
+  sprites: { intact: stairs-up-w2, damaged: stairs-up-w2 }
+  fallbackColor: { intact: 0x4a3c2c, damaged: 0x4a3c2c }
+  tileWidth: 2
+  tileHeight: 1
+  flat: true
+  bulletCanPenetrate: false
+  durability: 1
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable:
+    action: ''
+    requiresItemId: null
+    keyItemId: null
+    narrowInteract: false
+    highlight: false
+    hintKey: ''
+    refusalKey: ''
+    sound: /audio/sfx/footsteps/dirt.ogg
+    wallDoor: false
+    alwaysOpen: true
+    invisible: false
+    triggerInset: 0.25

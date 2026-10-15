@@ -1,0 +1,187 @@
+# Breakables: smashed or pried where they stand, scattering their loot table on the floor (InteractableSystem, on the damaging hit).
+# Not chests: they hold nothing once broken (chests are containers/). A hit takes them intact -> damaged, never further (minState),
+# and the damaged frame stays as wreckage (persist).
+- id: wooden_barrel
+  sprites: { intact: wooden-barrel-closed-south, damaged: wooden-barrel-open-south }
+  fallbackColor: { intact: 0x8b6914, damaged: 0x5c4a0e }
+  tileWidth: 1
+  tileHeight: 1
+  flat: false
+  bulletCanPenetrate: false
+  durability: 50
+  minState: damaged
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: smash-wood
+  lootTableId: wooden-barrel-loot
+  interactable:
+    action: attack
+    requiresItemId: null
+    keyItemId: null
+    narrowInteract: false
+    highlight: true
+    hintKey: interact.smash.hint
+    refusalKey: ''
+    sound: /audio/sfx/world/barrel-break.ogg
+    wallDoor: false
+    alwaysOpen: false
+    invisible: false
+    triggerInset: 0
+- id: metal_barrel
+  sprites: { intact: metal-barrel-closed-south, damaged: metal-barrel-open-south }
+  fallbackColor: { intact: 0x5a5a5a, damaged: 0x3d3d3d }
+  tileWidth: 1
+  tileHeight: 1
+  flat: false
+  bulletCanPenetrate: false
+  durability: 100
+  minState: damaged
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: smash-metal
+  lootTableId: metal-barrel-loot
+  interactable:
+    action: attack
+    requiresItemId: crowbar
+    keyItemId: null
+    narrowInteract: false
+    highlight: true
+    hintKey: interact.pry-open.hint
+    refusalKey: ''
+    sound: /audio/sfx/world/container-open.ogg
+    wallDoor: false
+    alwaysOpen: false
+    invisible: false
+    triggerInset: 0
+- id: wooden_crate
+  sprites: { intact: wooden-crate-closed-south, damaged: wooden-crate-open-south }
+  fallbackColor: { intact: 0x9b7b3a, damaged: 0x6b5528 }
+  tileWidth: 1
+  tileHeight: 1
+  flat: false
+  bulletCanPenetrate: true
+  durability: 50
+  minState: damaged
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: smash-wood
+  lootTableId: wooden-crate-loot
+  interactable:
+    action: attack
+    requiresItemId: null
+    keyItemId: null
+    narrowInteract: false
+    highlight: true
+    hintKey: interact.smash.hint
+    refusalKey: ''
+    sound: /audio/sfx/world/wood-break.ogg
+    wallDoor: false
+    alwaysOpen: false
+    invisible: false
+    triggerInset: 0
+- id: metal_crate
+  sprites: { intact: metal-crate-closed-south, damaged: metal-crate-open-south }
+  fallbackColor: { intact: 0x4a5a4a, damaged: 0x333d33 }
+  tileWidth: 1
+  tileHeight: 1
+  flat: false
+  bulletCanPenetrate: true
+  durability: 100
+  minState: damaged
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: smash-metal
+  lootTableId: metal-crate-loot
+  interactable:
+    action: attack
+    requiresItemId: crowbar
+    keyItemId: null
+    narrowInteract: false
+    highlight: true
+    hintKey: interact.pry-open.hint
+    refusalKey: ''
+    sound: /audio/sfx/world/container-open.ogg
+    wallDoor: false
+    alwaysOpen: false
+    invisible: false
+    triggerInset: 0
+- id: supply_crate_stack
+  sprites: { intact: supply-crate-stack-variation-1-closed-south, damaged: supply-crate-stack-variation-1-open-south }
+  fallbackColor: { intact: 0x7a6a3a, damaged: 0x54492a }
+  tileWidth: 1
+  tileHeight: 1
+  flat: false
+  bulletCanPenetrate: true
+  durability: 50
+  minState: damaged
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: smash-wood
+  lootTableId: supply-crate-stack-loot
+  interactable:
+    action: attack
+    requiresItemId: null
+    keyItemId: null
+    narrowInteract: false
+    highlight: true
+    hintKey: interact.smash.hint
+    refusalKey: ''
+    sound: /audio/sfx/world/wood-break.ogg
+    wallDoor: false
+    alwaysOpen: false
+    invisible: false
+    triggerInset: 0
+- id: cardboard_box_pile
+  sprites: { intact: cardboard-box-pile-closed-south, damaged: cardboard-box-pile-open-south }
+  fallbackColor: { intact: 0x8a7350, damaged: 0x5e4e37 }
+  tileWidth: 1
+  tileHeight: 1
+  flat: false
+  bulletCanPenetrate: true
+  durability: 25
+  minState: damaged
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: smash-cardboard
+  lootTableId: cardboard-box-pile-loot
+  interactable:
+    action: attack
+    requiresItemId: null
+    keyItemId: null
+    narrowInteract: false
+    highlight: true
+    hintKey: interact.smash.hint
+    refusalKey: ''
+    sound: /audio/sfx/world/cardboard-break.ogg
+    wallDoor: false
+    alwaysOpen: false
+    invisible: false
+    triggerInset: 0
+
+# A chest by name only: no chest grid (no slots), so it is smashed open like a crate and scatters its loot.
+- id: wooden_chest
+  sprites: { intact: wooden-chest-closed-south, damaged: wooden-chest-open-south }
+  fallbackColor: { intact: 0x46342a, damaged: 0x30241d }
+  tileWidth: 1
+  tileHeight: 1
+  flat: false
+  bulletCanPenetrate: false
+  durability: 50
+  minState: damaged
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: smash-wood
+  lootTableId: wooden-chest-loot
+  interactable:
+    action: attack
+    requiresItemId: null
+    keyItemId: null
+    narrowInteract: false
+    highlight: true
+    hintKey: interact.smash.hint
+    refusalKey: ''
+    sound: /audio/sfx/world/wood-break.ogg
+    wallDoor: false
+    alwaysOpen: false
+    invisible: false
+    triggerInset: 0

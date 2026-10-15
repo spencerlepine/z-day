@@ -1,5 +1,16 @@
 ## Launch Blockers
 
+-> Failing unit tests:
+```
+What's left (17), not fixable without new content or generator work:
+- content.test.ts (12): biome and overworld.yaml entries point at terrain sheets, tree/rock sheets and audio files that haven't been made yet.
+- assetUsage.test.ts (1): 32 music and ambience files show as unused. This check skips content/data/maps and content/data/biomes on purpose until the missing audio exists (TODO_PENDING at line 85). Several flagged tracks are actually used in overworld.yaml, e.g. woods-hollow-pines.ogg, so many of these should clear once that skip is lifted.
+- lootTables.test.ts (3): every generated map currently has zero interactables, so there are no containers to drop loot. These pass once the generator places containers.
+
+Two things to come back to:
+- Door test: when the generator starts placing indoor doors, it's worth adding a test that walking through a door lands you off every trigger. That's what the deleted area-exit test used to check.
+```
+
 - content/*.yml migration
   -> Migrate enemies + loot tables, + spawn tables!? - /Users/notspencer/workplace/z-day/src/entities/actors/EnemyTypes.ts
   -> Migrate interactables to content yaml: /Users/notspencer/workplace/z-day/src/entities/world/InteractableRegistry.ts

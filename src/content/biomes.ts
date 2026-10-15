@@ -24,7 +24,9 @@ export const BIOMES = loadEntries<BiomeDef>(
 );
 
 /** The weathers a biome lets show, or null for no opinion (every weather shows). */
-export function weatherAllowedIn(biomeId: string | null): readonly string[] | null {
+export function weatherAllowedIn(
+	biomeId: string | null,
+): readonly string[] | null {
 	return (biomeId && BIOMES[biomeId]?.weather) || null;
 }
 

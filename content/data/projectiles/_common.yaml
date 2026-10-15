@@ -1,0 +1,32 @@
+# schema for every projectile in this folder: what flies, how, and how it lands (one file per source: thrown, rounds, hostile), each a list of entries
+# every entry lists every field below; the value here is the field's type ([] list, {} map, '' text, 0 number, false yes/no, null map or null when unused)
+# '' / null means "does not apply": the thrower's item icon is drawn, no trail, the shared grenade blast, sound and shake, the standard flight
+# enforced by content/content.test.ts and src/__tests__/projectiles.test.ts; loaded by src/content/projectiles.ts
+# used by: items (metadata._projectileId: thrown weapons, and the ammo a launcher or mounted gun fires through round.ammo), and hostile-mob
+#   throw abilities (the fireball and poison ball, systems/actors/EnemySystem.ts). The user keeps the numbers: damage (attackStat), blast
+#   radius, fuse, range and speed are the item's, the gun's or the ability's; a projectile is only the flight and the look
+# fields:
+#   id: unique across this folder; what metadata._projectileId and the enemy abilities name
+#   throwType: grenade | molotov | impact | rocket | flare; the ThrowType flight and landing the engine implements (entities/items/ItemRegistry.ts):
+#     grenade arcs and blows on its fuse, molotov bursts into fire, impact hits what it lands on and is spent, rocket flies flat and blows on
+#     contact, flare lies burning. Hostile throws always fly as a grenade
+#   sprite: SpriteAtlas frame drawn in flight (and on the ground) at native size, turned to the heading -> art/world/shared/projectiles;
+#     '' = the thrower's own item icon squashed to 8x8
+#   trailParticle: VfxEffect id (entities/VfxEffect.ts) trailed every few px of path from its tail; '' = no trail
+#   explosionEffect: VfxEffect id of the sheet a blast plays; '' = grenade-explosion
+#   explosionSound: served audio path its blast plays; '' = the shared explosion
+#   shake: { intensity, duration } camera shake at ground zero (max px, seconds) through Camera.shakeAt; null = every grenade's
+#   rocketFlight: { wobbleScale (scales the sideways weave, 0 = dead straight), impactLingerSeconds (its warning ring stays up this long on the
+#     blast point, for a round fast enough to land within a frame) }; null = the standard weave, ring cleared on detonation
+#   groundEffect: VfxEffect id of the looping sheet drawn in its place while it lies on the ground (the flare); '' = none
+# TODO_PENDING (planned, not read by the game yet): hitbox, pierce, lifetime, onHit -> status-effects applications (today the item's or
+#   ability's _debuff), impact vfx / sfx for non-blasting rounds (the potato's thud is shared in ThrowableSystem)
+id: ''
+throwType: ''
+sprite: ''
+trailParticle: ''
+explosionEffect: ''
+explosionSound: ''
+shake: null
+rocketFlight: null
+groundEffect: ''

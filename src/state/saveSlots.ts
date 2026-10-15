@@ -121,8 +121,12 @@ export async function isSaveSlotFilled(slotId: string): Promise<boolean> {
  */
 export async function switchSaveSlot(slotId: string): Promise<void> {
 	if (slotId === getActiveSaveSlotId()) return;
+	// Mobile controls are chosen on the title screen, before any slot is active, so the choice has to
+	// follow the player into the slot they pick rather than be replaced by that slot's stored value.
+	const mobileControls = gameStore.getState().mobileControls;
 	setActiveSaveSlotId(slotId);
 	await Promise.all(SLOT_STORES.map((store) => store.persist.rehydrate()));
+	if (mobileControls) gameStore.getState().setMobileControls(true);
 	// Runtime singletons that mirror the save, re-seeded the same way an import does.
 	hydratePlayerBuffs();
 	resetCamouflage();

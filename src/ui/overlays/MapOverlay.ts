@@ -63,6 +63,7 @@ import { player } from '../../entities/actors/Player';
 import { gameStore } from '../../state/gameStore';
 import {
 	chunkToMapPoint,
+	outdoorRoom,
 	drawWorldImage,
 	loadMinimapManifest,
 	type MinimapManifest,
@@ -344,7 +345,7 @@ export class MapOverlay {
 	/** The outdoor chunk the player is standing in, or null indoors. */
 	private currentChunk(): MinimapRoom | null {
 		const { currentMap } = gameStore.getState();
-		return this.manifest?.rooms.find((r) => r.mapId === currentMap) ?? null;
+		return this.manifest ? outdoorRoom(this.manifest, currentMap) : null;
 	}
 
 	/** A world-pixel point on the current chunk, as map pixels on the world image. */

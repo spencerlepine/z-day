@@ -9,15 +9,14 @@ import { groundMaterialOf } from '../lib/tiles.ts';
 import { LIQUIDS } from '../lib/config/biomes/index.ts';
 import { unreachable } from '../lib/reach.ts';
 
-import { MAPS_DIR, GRAPH_FILE, MINIMAP_FILE } from '../lib/paths.ts';
+import { MAPS_DIR, GRAPH_FILE, MINIMAP_FILE, OVERWORLD_DIR, readMaps } from '../lib/paths.ts';
 import type { AreaExit, GameMap, Link } from '../lib/types.ts';
+import { decodeRle, sheetOf } from '../lib/chunks.ts';
+import type { Manifest as OverworldManifest, Chunk } from '../lib/chunks.ts';
 import type { Manifest, ManifestRoom } from '../lib/minimap/manifest.ts';
 
 const readJson = (f: string) => JSON.parse(fs.readFileSync(path.join(MAPS_DIR, f), 'utf-8'));
-const maps = fs
-  .readdirSync(MAPS_DIR)
-  .filter((f) => f.endsWith('.json') && f !== GRAPH_FILE && f !== MINIMAP_FILE)
-  .map(readJson) as GameMap[];
+const maps = readMaps<GameMap>();
 const graph = readJson(GRAPH_FILE) as { nodes: { id: string; plane: string }[]; links: Link[] };
 const failures = [];
 
@@ -172,6 +171,40 @@ for (const { mapId, rect: r } of minimap.rooms) {
   if (r.x < 0 || r.y < 0 || r.x + r.w > minimap.imageWidth || r.y + r.h > minimap.imageHeight) {
     failures.push(`minimap: ${mapId} lies outside the world image`);
   }
+}
+
+// The streamed overworld: every chunk decodes, lists the sheets its gids come from, and together they are
+// exactly the area maps pasted over the world (an area's tiles equal the same rect of the chunks).
+const ow = JSON.parse(fs.readFileSync(path.join(OVERWORLD_DIR, 'manifest.json'), 'utf-8')) as OverworldManifest;
+const world = new Map(ow.layers.map((name) => [name, new Array<number>(ow.width * ow.height).fill(0)]));
+for (const entry of ow.chunks) {
+  const c = JSON.parse(fs.readFileSync(path.join(OVERWORLD_DIR, `${entry.cx}_${entry.cy}.json`), 'utf-8')) as Chunk;
+  const sheets = new Set(entry.tilesets);
+  for (const layer of c.layers) {
+    const data = decodeRle(layer.rle, c.width * c.height);
+    for (const gid of data) if (gid && !sheets.has(sheetOf(gid))) failures.push(`overworld: chunk ${entry.cx},${entry.cy} uses ${sheetOf(gid)}, not in its tilesets`);
+    for (let i = 0; i < data.length; i++) {
+      world.get(layer.name)![((c.cy * ow.chunkSize + Math.floor(i / c.width)) * ow.width) + c.cx * ow.chunkSize + (i % c.width)] = data[i];
+    }
+  }
+}
+for (const m of maps.filter((m) => !m.indoor)) {
+  const ax = m.globalPosistion.x - ow.origin.x;
+  const ay = m.globalPosistion.y - ow.origin.y;
+  for (const layer of m.layers) {
+    const w = world.get(layer.name)!;
+    for (let i = 0; i < layer.data.length; i++) {
+      if (w[(ay + Math.floor(i / m.width)) * ow.width + ax + (i % m.width)] !== layer.data[i]) {
+        failures.push(`overworld: ${m.id} ${layer.name} differs from the chunks at tile ${i}`);
+        break;
+      }
+    }
+  }
+}
+{
+  const i = ow.spawnY * ow.width + ow.spawnX;
+  if (!world.get('ground-base')![i]) failures.push('overworld: spawn is on void');
+  for (const n of ['objects', 'structures']) if (world.get(n)![i]) failures.push(`overworld: spawn is on a ${n} tile`);
 }
 
 if (failures.length) {

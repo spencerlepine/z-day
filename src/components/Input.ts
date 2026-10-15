@@ -638,6 +638,7 @@ export class Input {
 	 * clock here, and can't drift the way a stored timestamp would across pauses.
 	 */
 	private activityCounter = 0;
+	private analogMove = { x: 0, y: 0 };
 
 	/**
 	 * Applies this loop iteration's frame. Call once, before anything reads input.
@@ -761,7 +762,19 @@ export class Input {
 		return { x, y };
 	}
 
-	/** Held directions as an unnormalized vector; diagonals have both axes set. */
+	/**
+	 * The touch stick, unquantized (x right, y down, length 0-1; zero when idle). Set once per loop
+	 * iteration with the frame. Only steers where the frame's d-pad already does: the stick also
+	 * feeds that d-pad, so menus and mounted aiming never read it.
+	 */
+	setAnalogMove(vector: { x: number; y: number }) {
+		this.analogMove = vector;
+	}
+
+	/**
+	 * Held directions as an unnormalized vector; diagonals have both axes set. A touch stick that is
+	 * held gives its own fluid vector instead of the eight-way one.
+	 */
 	getMovementVector(): { x: number; y: number } {
 		let x = 0;
 		let y = 0;
@@ -769,6 +782,11 @@ export class Input {
 		if (this.isActive(Action.RIGHT)) x += 1;
 		if (this.isActive(Action.UP)) y -= 1;
 		if (this.isActive(Action.DOWN)) y += 1;
+		if (
+			(x !== 0 || y !== 0) &&
+			(this.analogMove.x !== 0 || this.analogMove.y !== 0)
+		)
+			return this.analogMove;
 		return { x, y };
 	}
 }

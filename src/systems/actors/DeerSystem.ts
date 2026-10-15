@@ -71,6 +71,7 @@ import {
 	rollWeighted,
 	SpawnField,
 	spawnFieldFor,
+	playerCenter,
 	stepAgent,
 	StepOptions,
 	tickFleeRoute,
@@ -239,7 +240,12 @@ export class DeerSystem {
 			return;
 		}
 		const forest = this.mapSystem.getForestMask(chunk);
-		const field = spawnFieldFor(this.mapSystem, this.collisionWorld, chunk);
+		const field = spawnFieldFor(
+			this.mapSystem,
+			this.collisionWorld,
+			chunk,
+			playerCenter(),
+		);
 		const forestField = {
 			...field,
 			openTiles: field.openTiles.filter(

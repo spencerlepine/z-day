@@ -59,6 +59,7 @@ import { positionAlertIcon } from '../feedback/AlertIcon';
 import { AnimationSystem } from '../render/AnimationSystem';
 import { MapChunk, MapSystem } from '../world/MapSystem';
 import { simRandom } from '../../Rng';
+import { player } from '../../entities/actors/Player';
 
 /**
  * Minimum surface a pathing NPC must expose to use these helpers. `Enemy`, `Dog` and `Rodent`
@@ -535,16 +536,34 @@ export function separateFromBodies(
 // Spawn placement
 // ---------------------------------------------------------------------------------------
 
+/** The player's centre, world px: where `spawnFieldFor` looks on a streamed map. */
+export const playerCenter = () => ({ x: player.centerX, y: player.centerY });
+
+/** Tiles each side of `around` that a streamed chunk's open tiles are listed for. */
+const SPAWN_WINDOW_TILES = 40;
+
 /**
  * Every walkable tile of the chunk's playable area (`MapSystem.getPlayableMask` — never past a
- * forest opening's trigger), excluding tiles occupied by interactables.
+ * forest opening's trigger), excluding tiles occupied by interactables. The streamed overworld is far
+ * too big to list whole, so there it is the tiles within SPAWN_WINDOW_TILES of `around` (world px), which
+ * is also all a spawn ever wants: near the player.
  */
 export function getOpenTiles(
 	mapSystem: MapSystem,
 	chunk: MapChunk,
+	around: { x: number; y: number },
 ): PathStep[] {
 	const open: PathStep[] = [];
 	const { width, height } = chunk;
+	let [minCol, maxCol, minRow, maxRow] = [0, width - 1, 0, height - 1];
+	if (chunk.streamed) {
+		const col = Math.floor(around.x / TILE_SIZE);
+		const row = Math.floor(around.y / TILE_SIZE);
+		minCol = Math.max(0, col - SPAWN_WINDOW_TILES);
+		maxCol = Math.min(width - 1, col + SPAWN_WINDOW_TILES);
+		minRow = Math.max(0, row - SPAWN_WINDOW_TILES);
+		maxRow = Math.min(height - 1, row + SPAWN_WINDOW_TILES);
+	}
 	const playable = mapSystem.getPlayableMask(chunk);
 
 	const occupied = new Set<number>();
@@ -557,8 +576,8 @@ export function getOpenTiles(
 		}
 	}
 
-	for (let row = 0; row < height; row++) {
-		for (let col = 0; col < width; col++) {
+	for (let row = minRow; row <= maxRow; row++) {
+		for (let col = minCol; col <= maxCol; col++) {
 			const idx = row * width + col;
 			if (occupied.has(idx) || !playable[idx]) continue;
 			let solid = false;
@@ -624,11 +643,12 @@ export function spawnFieldFor(
 	mapSystem: MapSystem,
 	collisionWorld: CollisionWorld,
 	chunk: MapChunk,
+	around: { x: number; y: number },
 ): SpawnField {
 	return {
 		width: chunk.width,
 		height: chunk.height,
-		openTiles: getOpenTiles(mapSystem, chunk),
+		openTiles: getOpenTiles(mapSystem, chunk, around),
 		componentGrid: mapSystem.getComponentGrid(chunk),
 		isBoxClear: (box) => collisionWorld.isBoxClear(box, true),
 	};

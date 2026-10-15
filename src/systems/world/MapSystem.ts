@@ -90,6 +90,7 @@ import { COMPASS8, TileCollider, TilesetSystem } from './TilesetSystem';
 import { PLAY_TESTING_MAP_ID } from '../../RunMode';
 import { resolveAssetPath } from '../../utils/assetPath';
 import { buildDevTestingWorld } from './DevTestingObjects';
+import { OVERWORLD_MAP_ID, OverworldStream } from './OverworldStream';
 
 /** The ground-tile sheet the generator paints under a whole forest (`Material.FOREST_FLOOR`). */
 const FOREST_FLOOR_TILESET = 'forest-floor';
@@ -118,10 +119,21 @@ export enum MapLayerName {
 	WALL_SPILL_E = 'wall-spill-e',
 }
 
+/** A tile rectangle of a map: column, row, size. */
+export interface Region {
+	x: number;
+	y: number;
+	width: number;
+	height: number;
+}
+
+/** A layer's tiles: a plain array from a map file, or the world-sized array the overworld streams into. */
+export type TileData = number[] | Uint32Array;
+
 export interface MapLayer {
 	/** A MapLayerName; typed loosely because the value comes from JSON. */
 	name: string;
-	data: number[];
+	data: TileData;
 }
 
 /**
@@ -149,6 +161,12 @@ export interface MapChunk {
 	 * Defaults to false when absent, so overworld chunks need not declare it.
 	 */
 	indoor?: boolean;
+	/**
+	 * The overworld: one world-sized map whose layers `OverworldStream` fills chunk by chunk. A cell is
+	 * solid until its chunk is written (`getSolidGrid`), and the derived grids are patched per region
+	 * (`applyRegion`) rather than built once.
+	 */
+	streamed?: boolean;
 	/**
 	 * Pitch dark (the sewers): `VoidDarkness` blacks out all but a small circle around the player,
 	 * widened by worn `_lightRadius` gear. Set by the map generator's `networks.<name>._void`.
@@ -293,34 +311,52 @@ export class MapSystem {
 	private exitBoxCache = new Map<string, readonly AABB[]>();
 	/** Per chunk: `getForestMask`. */
 	private forestMaskCache = new Map<string, Uint8Array>();
-	private loading = new Set<string>();
+	private loading = new Map<string, Promise<MapChunk | null>>();
 	private tilesets: TilesetSystem;
+	/** Streams the overworld's chunks in around the player; `loadChunk('overworld')` starts it. */
+	readonly overworld: OverworldStream;
+	/** Called after a streamed chunk's tiles and grids are in, so the renderer can redraw that region. */
+	onRegionLoaded: ((chunk: MapChunk, rect: Region) => void) | null = null;
+	/** Solid tiles across the loaded part of each streamed chunk, for the debug counter. */
+	private streamedSolids = new Map<string, number>();
 
 	constructor(tilesets: TilesetSystem) {
 		this.tilesets = tilesets;
+		this.overworld = new OverworldStream(tilesets, (chunk, rect) => {
+			this.applyRegion(chunk, rect);
+			this.onRegionLoaded?.(chunk, rect);
+		});
 	}
 
 	/**
 	 * Loads a map by id, returning the cached copy if present. Also loads the
-	 * tileset images the chunk declares. Returns null if the fetch fails or if the
-	 * same chunk is already mid-load (the caller should not race a second request).
+	 * tileset images the chunk declares. Returns null if the fetch fails. A second
+	 * request for a map still loading waits on the first. The overworld comes back
+	 * with no tiles in it; `streamAround` fills the part the player stands in.
 	 */
-	async loadChunk(chunkId: string): Promise<MapChunk | null> {
-		if (this.loadedChunks.has(chunkId)) {
-			return this.loadedChunks.get(chunkId)!;
+	loadChunk(chunkId: string): Promise<MapChunk | null> {
+		const loaded = this.loadedChunks.get(chunkId);
+		if (loaded) return Promise.resolve(loaded);
+		let pending = this.loading.get(chunkId);
+		if (!pending) {
+			pending = this.fetchChunk(chunkId).finally(() =>
+				this.loading.delete(chunkId),
+			);
+			this.loading.set(chunkId, pending);
 		}
+		return pending;
+	}
 
-		if (this.loading.has(chunkId)) return null;
-
-		this.loading.add(chunkId);
-
+	private async fetchChunk(chunkId: string): Promise<MapChunk | null> {
 		try {
 			const chunk: MapChunk =
-				chunkId === PLAY_TESTING_MAP_ID
-					? buildDevTestingWorld()
-					: await (
-							await fetch(resolveAssetPath(`/maps/${chunkId}.json`))
-						).json();
+				chunkId === OVERWORLD_MAP_ID
+					? await this.overworld.init()
+					: chunkId === PLAY_TESTING_MAP_ID
+						? buildDevTestingWorld()
+						: await (
+								await fetch(resolveAssetPath(`/maps/${chunkId}.json`))
+							).json();
 
 			if (chunk.tilesets?.length) {
 				await this.tilesets.ensureLoaded(chunk.tilesets);
@@ -330,9 +366,12 @@ export class MapSystem {
 			return chunk;
 		} catch {
 			return null;
-		} finally {
-			this.loading.delete(chunkId);
 		}
+	}
+
+	/** Loads the overworld chunks around a world tile and waits for them. Call before placing the player. */
+	streamAround(tileX: number, tileY: number): Promise<void> {
+		return this.overworld.loadAround(tileX, tileY);
 	}
 
 	getChunk(chunkId: string): MapChunk | undefined {
@@ -398,31 +437,84 @@ export class MapSystem {
 		const cached = this.solidGridCache.get(chunk.id);
 		if (cached) return cached;
 
-		const grid = new Uint8Array(chunk.width * chunk.height);
+		const n = chunk.width * chunk.height;
+		const grid = new Uint8Array(n);
 		// Water blocks walking but not shooting, so solidity is derived twice in this one
 		// walk: `grid` for movement, `projectileGrid` for anything that travels over the
 		// surface. A cell holding both water and a wall stays blocked in both.
-		const projectileGrid = new Uint8Array(chunk.width * chunk.height);
+		const projectileGrid = new Uint8Array(n);
 		// And a third time for a bullet, which also passes through penetrable sheets (trees).
-		const bulletGrid = new Uint8Array(chunk.width * chunk.height);
-		const liquidGrid = new Uint8Array(chunk.width * chunk.height);
-		const subTiles = new Map<number, TileCollider[]>();
-		// Cells blocked across their whole footprint by at least one layer. Tracked
-		// separately so a full-tile solid always wins over a sub-tile box on the same
-		// cell, regardless of which layer is visited first.
-		const fullTile = new Set<number>();
+		const bulletGrid = new Uint8Array(n);
+		this.solidGridCache.set(chunk.id, grid);
+		this.projectileSolidGridCache.set(chunk.id, projectileGrid);
+		this.bulletSolidGridCache.set(chunk.id, bulletGrid);
+		this.liquidGridCache.set(chunk.id, new Uint8Array(n));
+		this.subTileColliderCache.set(chunk.id, new Map());
+		if (chunk.streamed) {
+			// Nothing is in yet: every cell blocks walking and shooting until its chunk lands.
+			grid.fill(1);
+			projectileGrid.fill(1);
+			bulletGrid.fill(1);
+			this.streamedSolids.set(chunk.id, 0);
+		} else {
+			setChunkColliderTotal(
+				this.deriveRegion(chunk, {
+					x: 0,
+					y: 0,
+					width: chunk.width,
+					height: chunk.height,
+				}),
+			);
+		}
+		return grid;
+	}
+
+	/**
+	 * A streamed chunk's tiles just landed in `rect`: derive that region's grids from them and drop what
+	 * was derived whole (components, forest). Each region is applied once.
+	 */
+	applyRegion(chunk: MapChunk, rect: Region): void {
+		this.getSolidGrid(chunk);
+		const total =
+			(this.streamedSolids.get(chunk.id) ?? 0) + this.deriveRegion(chunk, rect);
+		this.streamedSolids.set(chunk.id, total);
+		setChunkColliderTotal(total);
+		this.componentGridCache.delete(chunk.id);
+		const forest = this.forestMaskCache.get(chunk.id);
+		if (forest) this.fillForestMask(chunk, forest, rect);
+	}
+
+	/**
+	 * Derives the solidity, projectile, bullet and liquid grids and the sub-tile boxes over `rect` from the
+	 * chunk's layers, cell by cell, replacing what was there. Returns the solid cells it found.
+	 */
+	private deriveRegion(chunk: MapChunk, rect: Region): number {
+		const grid = this.solidGridCache.get(chunk.id)!;
+		const projectileGrid = this.projectileSolidGridCache.get(chunk.id)!;
+		const bulletGrid = this.bulletSolidGridCache.get(chunk.id)!;
+		const liquidGrid = this.liquidGridCache.get(chunk.id)!;
+		const subTiles = this.subTileColliderCache.get(chunk.id)!;
 		let solidCount = 0;
-		// A deck (a dock's planks) clears the water under it: walked on, and not water.
-		const deck = this.deckCells(chunk);
-		for (const layer of chunk.layers) {
-			for (let i = 0; i < layer.data.length; i++) {
-				const gid = layer.data[i];
-				if (deck[i] === 1 && gid && this.tilesets.isLiquid(gid)) continue;
-				if (gid && this.tilesets.isLiquid(gid)) liquidGrid[i] = 1;
-				if (gid && this.tilesets.isSolid(gid)) {
-					if (grid[i] !== 1) solidCount++;
+		for (let row = rect.y; row < rect.y + rect.height; row++) {
+			for (let col = rect.x; col < rect.x + rect.width; col++) {
+				const i = row * chunk.width + col;
+				grid[i] = projectileGrid[i] = bulletGrid[i] = liquidGrid[i] = 0;
+				subTiles.delete(i);
+				// A deck (a dock's planks) clears the water under it: walked on, and not water.
+				const deck = chunk.layers.some(
+					(l) => l.data[i] && this.tilesets.isDeck(l.data[i]),
+				);
+				// A cell blocked across its whole footprint by one layer stays so, whatever order the layers come in.
+				let full = false;
+				for (const layer of chunk.layers) {
+					const gid = layer.data[i];
+					if (!gid) continue;
+					const liquid = this.tilesets.isLiquid(gid);
+					if (deck && liquid) continue;
+					if (liquid) liquidGrid[i] = 1;
+					if (!this.tilesets.isSolid(gid)) continue;
 					grid[i] = 1;
-					if (!this.tilesets.isLiquid(gid)) {
+					if (!liquid) {
 						projectileGrid[i] = 1;
 						bulletGrid[i] = mergeBulletCell(
 							bulletGrid[i],
@@ -431,24 +523,19 @@ export class MapSystem {
 					}
 					const boxes = this.tilesets.getTileColliders(gid);
 					if (boxes) {
-						if (!fullTile.has(i)) subTiles.set(i, boxes);
+						if (!full) subTiles.set(i, boxes);
 					} else {
-						fullTile.add(i);
+						full = true;
 						subTiles.delete(i);
 					}
 				}
+				solidCount += grid[i];
 			}
 		}
-		this.solidGridCache.set(chunk.id, grid);
-		this.projectileSolidGridCache.set(chunk.id, projectileGrid);
-		this.bulletSolidGridCache.set(chunk.id, bulletGrid);
-		this.liquidGridCache.set(chunk.id, liquidGrid);
-		this.subTileColliderCache.set(chunk.id, subTiles);
-		setChunkColliderTotal(solidCount);
-		return grid;
+		return solidCount;
 	}
 
-	/** 1 for every cell holding a `deck` tile on any layer. Built only while deriving the cached grids. */
+	/** 1 for every cell holding a `deck` tile on any layer. Built only while listing every collider. */
 	private deckCells(chunk: MapChunk): Uint8Array {
 		const deck = new Uint8Array(chunk.width * chunk.height);
 		for (const layer of chunk.layers) {
@@ -497,6 +584,13 @@ export class MapSystem {
 	getPlayableMask(chunk: MapChunk): Uint8Array {
 		const cached = this.playableMaskCache.get(chunk.id);
 		if (cached) return cached;
+		// The overworld has no walls of its own to be inside of: all of it is playable. What is solid
+		// (including chunks not in yet) is filtered by the callers' own solidity checks.
+		if (chunk.streamed) {
+			const all = new Uint8Array(chunk.width * chunk.height).fill(1);
+			this.playableMaskCache.set(chunk.id, all);
+			return all;
+		}
 		const solid = this.getSolidGrid(chunk);
 		const mask = playableMask(
 			chunk.width,
@@ -531,19 +625,35 @@ export class MapSystem {
 		const cached = this.forestMaskCache.get(chunk.id);
 		if (cached) return cached;
 		const mask = new Uint8Array(chunk.width * chunk.height);
+		this.fillForestMask(chunk, mask, {
+			x: 0,
+			y: 0,
+			width: chunk.width,
+			height: chunk.height,
+		});
+		this.forestMaskCache.set(chunk.id, mask);
+		return mask;
+	}
+
+	/** Writes `getForestMask`'s cells for `rect`. */
+	private fillForestMask(
+		chunk: MapChunk,
+		mask: Uint8Array,
+		rect: Region,
+	): void {
 		const underlay = chunk.layers.find(
 			(l) => l.name === MapLayerName.GROUND_UNDERLAY,
 		);
-		if (underlay) {
-			for (let i = 0; i < underlay.data.length; i++) {
-				if (
+		if (!underlay) return;
+		for (let row = rect.y; row < rect.y + rect.height; row++) {
+			for (let col = rect.x; col < rect.x + rect.width; col++) {
+				const i = row * chunk.width + col;
+				mask[i] =
 					this.tilesets.tilesetNameOf(underlay.data[i]) === FOREST_FLOOR_TILESET
-				)
-					mask[i] = 1;
+						? 1
+						: 0;
 			}
 		}
-		this.forestMaskCache.set(chunk.id, mask);
-		return mask;
 	}
 
 	/**
@@ -720,7 +830,7 @@ export class MapSystem {
 
 	private buildTileLayer(
 		container: Container,
-		data: number[],
+		data: TileData,
 		chunk: MapChunk,
 	) {
 		for (let i = 0; i < data.length; i++) {

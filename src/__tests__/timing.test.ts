@@ -57,6 +57,12 @@ const ALLOWED: Allowed[] = [
 		reason: 'polls pads into key events for the pre-game DOM screens only',
 	},
 	{
+		file: 'ui/huds/TouchControlsHUD.ts',
+		call: 'requestAnimationFrame',
+		count: 2,
+		reason: 'turns touches into key events for the pre-game DOM screens only',
+	},
+	{
 		file: 'ui/components/MenuNavigation.ts',
 		call: 'setTimeout',
 		count: 1,

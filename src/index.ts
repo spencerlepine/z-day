@@ -23,8 +23,10 @@ import { weatherRuntime } from './entities/world/Weather';
 import { PlayerSystem } from './systems/actors/PlayerSystem';
 import {
 	hydratePlayerBuffs,
+	refreshPlayerAmbient,
 	resetPlayerBuffs,
 } from './systems/actors/PlayerBuffs';
+import { ambientEffectsAt } from './content/ambientEffects';
 import { resetCamouflage } from './systems/actors/PlayerCamouflage';
 import { EnemySystem } from './systems/actors/EnemySystem';
 import { playerBuffs } from './entities/traits/Buffs';
@@ -91,6 +93,7 @@ import { liveView, LLM_MODE_AVAILABLE, runMode, scriptDriven } from './RunMode';
 import { BootOverlay, BootPhase } from './ui/overlays/BootOverlay';
 import { loadGameFont } from './ui/styles/GameText';
 import { MinimapHUD } from './ui/huds/MinimapHUD';
+import { TouchControlsHUD } from './ui/huds/TouchControlsHUD';
 import { GameKeyHintHUD } from './ui/huds/GameKeyHintHUD';
 import { MountedWeaponHUD } from './ui/huds/MountedWeaponHUD';
 import { PickupLogHUD } from './ui/huds/PickupLogHUD';
@@ -321,6 +324,7 @@ const gamepadInput = new GamepadInput();
 gamepadInput.start();
 // The keyboard's half of the human controller frame, merged with the pad's each loop iteration.
 const keyboardFrames = new KeyboardFrameSource();
+const touchStick = new TouchControlsHUD();
 // Tracks whether the player last used keyboard or controller, so on-screen hints show the
 // matching letters. Must be installed before any screen renders its hints.
 installInputSourceTracking();
@@ -423,6 +427,11 @@ async function bootGame() {
 	// dynamic collider source. Providers are registered below, once each system exists.
 	const collisionWorld = new CollisionWorld(mapSystem);
 	const tileCulling = new TileCullingSystem(tilesetSystem);
+	// Streamed overworld chunks land after the tiles on screen were placed: redraw what they cover.
+	mapSystem.onRegionLoaded = (_chunk, region) => tileCulling.refresh(region);
+
+	/** The overworld area the player is in, so crossing into another counts as entering it. */
+	let overworldAreaId: string | null = null;
 	const animationSystem = new AnimationSystem();
 	// Seed the zoom before anything reads it — every layer scale and the camera viewport
 	// below are derived from it, so a stale default here would misize the whole stage.
@@ -438,6 +447,14 @@ async function bootGame() {
 
 	progress.begin(BootPhase.MAP);
 	const chunk = await mapSystem.loadChunk(gameStore.getState().currentMap);
+	// The overworld arrives empty: bring in the chunks round the saved position before anything reads it.
+	if (chunk?.streamed) {
+		const { x, y } = gameStore.getState().playerPosition;
+		await mapSystem.streamAround(
+			Math.floor(x / TILE_SIZE),
+			Math.floor(y / TILE_SIZE),
+		);
+	}
 
 	const worldContainer = new Container();
 	worldContainer.scale.set(viewport.scale);
@@ -517,6 +534,16 @@ async function bootGame() {
 	 * overlay (dirt, gravel) is a path.
 	 */
 	function lightSourceFor(c: MapChunk): LightMapSource {
+		if (c.streamed) {
+			return {
+				width: 1,
+				height: 1,
+				span: { width: c.width, height: c.height },
+				indoor: false,
+				isBarrier: () => false,
+				classify: () => TileClass.FIELD,
+			};
+		}
 		const layer = (name: MapLayerName) =>
 			c.layers.find((l) => l.name === name)?.data ?? [];
 		const objects = layer(MapLayerName.OBJECTS);
@@ -984,6 +1011,11 @@ async function bootGame() {
 	 */
 	const minimapHud = new MinimapHUD();
 	minimapHud.setEnemySystem(enemySystem);
+	// A tap on the minimap asks for the map; the tick answers it with the same checks as the map key.
+	let mapRequestedByTap = false;
+	minimapHud.onClick = () => {
+		mapRequestedByTap = true;
+	};
 	minimapHud.setInteractableSystem(interactableSystem);
 	minimapHud.setDogSystem(dogSystem);
 	minimapHud.setMountedWeaponSystem(mountedWeaponSystem);
@@ -1071,7 +1103,7 @@ async function bootGame() {
 		if (hidden) interactionPrompt.setVisible(false);
 	};
 
-	enterRoom(gameStore.getState().currentMap);
+	enterMap(chunk, gameStore.getState().currentMap);
 	gameStore.getState().touchSaveTimestamp();
 
 	let inventoryOpen = false;
@@ -1255,6 +1287,12 @@ async function bootGame() {
 		effectsLayer.removeChildren();
 
 		const newChunk = await mapSystem.loadChunk(state.currentMap);
+		if (newChunk?.streamed) {
+			await mapSystem.streamAround(
+				Math.floor(state.playerPosition.x / TILE_SIZE),
+				Math.floor(state.playerPosition.y / TILE_SIZE),
+			);
+		}
 		if (newChunk) {
 			tileCulling.setChunk(
 				newChunk,
@@ -1295,9 +1333,30 @@ async function bootGame() {
 			syncCameraTransform();
 			tileCulling.update(camera);
 		}
-		enterRoom(state.currentMap);
+		enterMap(newChunk, state.currentMap);
 		gameStore.getState().touchSaveTimestamp();
 	};
+
+	/** Entering a map: a room is entered whole, the overworld one area at a time (`trackOverworld`). */
+	function enterMap(entered: MapChunk | null | undefined, mapId: string) {
+		overworldAreaId = null;
+		if (!entered?.streamed) enterRoom(mapId);
+	}
+
+	/** Each frame on the overworld: streams chunks in round the player, keeps the ambient effects of where they stand running, and enters the area they walk into. */
+	function trackOverworld(tileX: number, tileY: number) {
+		mapSystem.overworld.update(tileX, tileY);
+		const area = mapSystem.overworld.areaAt(tileX, tileY);
+		refreshPlayerAmbient(
+			ambientEffectsAt(
+				area?.id ?? null,
+				mapSystem.overworld.biomeAt(tileX, tileY),
+			),
+		);
+		if (area?.id === overworldAreaId) return;
+		overworldAreaId = area?.id ?? null;
+		if (area) enterRoom(area.id);
+	}
 
 	/**
 	 * Fades to a new chunk and populates it — the door path, and the map's debug-mode pin
@@ -1337,6 +1396,10 @@ async function bootGame() {
 			async (mapId) => {
 				const newChunk = await mapSystem.loadChunk(mapId);
 				if (!newChunk) return undefined;
+				if (newChunk.streamed) {
+					const at = arrivalTile(newChunk, fromMap);
+					await mapSystem.streamAround(at.x, at.y);
+				}
 				tileCulling.setChunk(
 					newChunk,
 					groundLayer,
@@ -1393,7 +1456,7 @@ async function bootGame() {
 				playerSystem.setIndoor(newChunk.indoor === true);
 				musicSystem.setAmbience(newChunk);
 				gameStore.getState().setCurrentMap(newChunk.id);
-				enterRoom(newChunk.id);
+				enterMap(newChunk, newChunk.id);
 				// Discovers the door walked through and the one back, for the map markers. A debug
 				// teleport (`fromMap` null) came through no door.
 				if (fromMap)
@@ -1628,7 +1691,10 @@ async function bootGame() {
 	 */
 	const nextControllerFrame = () =>
 		agentBridge.select(
-			mergeFrames(keyboardFrames.sample(), gamepadInput.readFrame()),
+			mergeFrames(
+				mergeFrames(touchStick.frame(), keyboardFrames.sample()),
+				gamepadInput.readFrame(),
+			),
 		);
 
 	/**
@@ -1644,6 +1710,7 @@ async function bootGame() {
 		// used to reach them.
 		const preGame = PRE_GAME_SCREENS.has(screenManager.getActive());
 		setFrameInputLive(!preGame);
+		input.setAnalogMove(touchStick.vector());
 		input.setFrame(preGame ? EMPTY_FRAME : nextControllerFrame());
 		if (!preGame) pumpMenuNavigation(input);
 		// Tick-timed presentation that runs whatever the mode, as its wall-clock timers used to: the
@@ -1788,8 +1855,11 @@ async function bootGame() {
 
 		// MAP_OPEN is bound in GAMEPLAY mode only, so it can't fire over the inventory or build mode's
 		// own keys — but build mode is still live gameplay, and the map shouldn't open over it.
+		const tappedMap =
+			mapRequestedByTap && input.getMode() === InputMode.GAMEPLAY;
+		mapRequestedByTap = false;
 		if (
-			input.justPressed(Action.MAP_OPEN) &&
+			(input.justPressed(Action.MAP_OPEN) || tappedMap) &&
 			!inventoryOpen &&
 			!placingSystem.isActive()
 		) {
@@ -1942,6 +2012,12 @@ async function bootGame() {
 			camera.updateShake(SIM_DT);
 			tileCulling.update(camera);
 			syncCameraTransform();
+			if (mapSystem.getChunk(gameStore.getState().currentMap)?.streamed) {
+				trackOverworld(
+					Math.floor(player.centerX / TILE_SIZE),
+					Math.floor(player.centerY / TILE_SIZE),
+				);
+			}
 
 			const openedDoors = interactableSystem.getOpenedDoorsWithDestination();
 			for (const door of openedDoors) {

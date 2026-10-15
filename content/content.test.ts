@@ -95,6 +95,24 @@ describe('content fields', () => {
 		expect(missing).toEqual([]);
 	});
 
+	it('list only status effects that exist as `effects`', () => {
+		const effectIds = new Set(
+			contentEntries
+				.filter(({ file }) => file.startsWith('data/status-effects/'))
+				.flatMap(({ data }) =>
+					(Array.isArray(data) ? data : []).map((e) => (e as Json)?.id),
+				),
+		);
+		const missing = allFields
+			.filter(({ key }) => key === 'effects')
+			.flatMap(({ at, value }) =>
+				listed(value)
+					.filter((v) => typeof v === 'string' && !effectIds.has(v))
+					.map((v) => `${at}: ${v}`),
+			);
+		expect(missing).toEqual([]);
+	});
+
 	it('name files that exist', () => {
 		const missing = allFields
 			.filter(({ key }) => /.Files?$/.test(key))

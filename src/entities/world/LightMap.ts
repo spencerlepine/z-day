@@ -18,6 +18,12 @@ import {
 export interface LightMapSource {
 	width: number;
 	height: number;
+	/**
+	 * Tiles the derived map is stretched over, when that is more than `width` x `height`. The streamed
+	 * overworld is too large to derive per tile (and its far tiles are not in yet), so it is lit as one
+	 * ambient texel across the whole world.
+	 */
+	span?: { width: number; height: number };
 	/** An interior room: every tile is interior and the flood fill is skipped. */
 	indoor: boolean;
 	/**

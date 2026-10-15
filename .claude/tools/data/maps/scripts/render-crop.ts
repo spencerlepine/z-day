@@ -7,7 +7,7 @@ import fs from 'fs';
 import path from 'path';
 import { PNG } from 'pngjs';
 
-import { assetFile, GROUND_TILESETS, MAPS_DIR, GRAPH_FILE, MINIMAP_FILE } from '../lib/paths.ts';
+import { assetFile, GROUND_TILESETS, AREAS_DIR } from '../lib/paths.ts';
 import { groundMaterialOf, isGroundSheet } from '../lib/tiles.ts';
 import { sheetInfo } from '../lib/depth/art.ts';
 import type { GameMap, Grid, Roads } from '../lib/types.ts';
@@ -26,8 +26,8 @@ const grid = world.terrain;
 const sheets: Sheet[] = [...(JSON.parse(fs.readFileSync(GROUND_TILESETS, 'utf-8')).tilesets as Sheet[]), ...world.objectSheets];
 // Stamped buildings (lib/areas/stamp.ts) live only in the written area maps, not the world grid: lay each
 // overworld map's layers over it, with the sheets they add.
-for (const f of fs.readdirSync(MAPS_DIR).filter((f) => f.endsWith('_overworld.json') && f !== GRAPH_FILE && f !== MINIMAP_FILE)) {
-  const map = JSON.parse(fs.readFileSync(path.join(MAPS_DIR, f), 'utf-8')) as GameMap;
+for (const f of fs.readdirSync(AREAS_DIR).filter((f) => f.endsWith('_overworld.json'))) {
+  const map = JSON.parse(fs.readFileSync(path.join(AREAS_DIR, f), 'utf-8')) as GameMap;
   for (const sheet of map.tilesets.filter((t) => !isGroundSheet(t) && !sheets.some((s) => s.name === t))) sheets.push(sheetInfo(sheet));
   for (const layer of map.layers) {
     const into = grid.layers.find((l) => l.name === layer.name)!;
@@ -99,8 +99,8 @@ for (const layer of grid.layers) {
 // made of many row rects reads as one shape), coloured by the room it leads to.
 const zone = new Map<number, number>(); // crop tile -> hue
 const hueOf = (id: string) => [...id].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7);
-for (const f of fs.readdirSync(MAPS_DIR).filter((f) => f.endsWith('_overworld.json'))) {
-  const map = JSON.parse(fs.readFileSync(path.join(MAPS_DIR, f), 'utf-8')) as GameMap;
+for (const f of fs.readdirSync(AREAS_DIR).filter((f) => f.endsWith('_overworld.json'))) {
+  const map = JSON.parse(fs.readFileSync(path.join(AREAS_DIR, f), 'utf-8')) as GameMap;
   for (const it of map.interactables as { type: string; x: number; y: number; width?: number; height?: number; destination?: string }[]) {
     if (it.type !== 'area_exit') continue;
     for (let y = 0; y < (it.height ?? 1); y++) {

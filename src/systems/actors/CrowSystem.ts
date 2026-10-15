@@ -62,6 +62,7 @@ import {
 	playDirectionalAnimation,
 	rollWeighted,
 	spawnFieldFor,
+	playerCenter,
 	tickIntervalSound,
 } from './AiShared';
 import { PLAY_TESTING_MAP_ID } from '../../RunMode';
@@ -218,7 +219,12 @@ export class CrowSystem {
 
 		// The shared picker, with the open tiles narrowed to ones that have ground under them —
 		// the same rule every landing obeys.
-		const field = spawnFieldFor(this.mapSystem, this.collisionWorld, chunk);
+		const field = spawnFieldFor(
+			this.mapSystem,
+			this.collisionWorld,
+			chunk,
+			playerCenter(),
+		);
 		const positions = pickSpawnPositions(
 			{
 				...field,

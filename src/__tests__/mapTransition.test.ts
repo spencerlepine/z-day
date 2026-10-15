@@ -1,5 +1,3 @@
-import { readdirSync, readFileSync } from 'fs';
-import { resolve } from 'path';
 import { describe, expect, it } from 'vitest';
 import { TILE_SIZE } from '../constants';
 import { PLAYER_STATS } from '../entities/actors/PlayerConfig';
@@ -18,6 +16,7 @@ import {
 	transitionZonesOf,
 } from '../entities/world/MapTransition';
 import { isLeavingMap } from '../systems/actors/AiShared';
+import { overworldAreas, roomMaps } from './helpers/overworldAreas';
 
 const box = (x: number, y: number) => ({
 	x,
@@ -167,21 +166,17 @@ describe('isLeavingMap', () => {
 });
 
 describe('the generated maps', () => {
-	const mapsDir = resolve(__dirname, '../assets/maps');
+	type Generated = {
+		id: string;
+		spawnX: number;
+		spawnY: number;
+		interactables: MapInteractable[];
+	};
 	const maps = new Map(
-		readdirSync(mapsDir)
-			.filter((f) => /^\d{3}(-\d{3})*_(overworld|room)\.json$/.test(f))
-			.map((f) => {
-				const map = JSON.parse(readFileSync(resolve(mapsDir, f), 'utf-8'));
-				return [
-					map.id as string,
-					map as {
-						spawnX: number;
-						spawnY: number;
-						interactables: MapInteractable[];
-					},
-				];
-			}),
+		[...overworldAreas(), ...roomMaps<Generated>()].map((m) => [
+			m.id,
+			m as Generated,
+		]),
 	);
 
 	it('declares area exits as invisible always-open transitions', () => {

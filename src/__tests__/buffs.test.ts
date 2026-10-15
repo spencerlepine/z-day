@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { GAME_CONFIG } from '../content/gameConfig';
 import { abilitiesOf, STATUS_EFFECTS } from '../content/statusEffects';
 import * as Rng from '../Rng';
+import { ambientEffectsAt } from '../content/ambientEffects';
 import {
 	applyBuff,
 	BUFF_DEFS,
@@ -322,8 +323,8 @@ describe('bleeding and the bandage', () => {
 	it('is stopped by the medical items and nothing else', () => {
 		// Pinned as a set rather than a count: the risk isn't that the list grows, it's that something
 		// that has no business closing a wound (a drink, a weapon) picks the flag up unnoticed.
-		const curers = Object.values(ITEM_REGISTRY).filter(
-			(d) => d.metadata?._cures?.includes(DebuffType.BLEED),
+		const curers = Object.values(ITEM_REGISTRY).filter((d) =>
+			d.metadata?._cures?.includes(DebuffType.BLEED),
 		);
 		expect(curers.map((d) => d.id).sort()).toEqual(
 			[ItemId.BANDAGE, ItemId.MED_KIT].sort(),
@@ -689,7 +690,10 @@ describe('status effect data', () => {
 	});
 
 	it('switches an ability on only while a buff declaring it is up', () => {
-		STATUS_EFFECTS.water.effects.push({ type: 'ability', abilityId: 'double-shot' });
+		STATUS_EFFECTS.water.effects.push({
+			type: 'ability',
+			abilityId: 'double-shot',
+		});
 		try {
 			// BUFF_DEFS was derived at load, so rebuild the one def the way Buffs.ts does.
 			BUFF_DEFS[BuffType.WATER].abilities = abilitiesOf(STATUS_EFFECTS.water);
@@ -707,5 +711,36 @@ describe('status effect data', () => {
 
 	it('reads the buff slot cap from config/game.yaml', () => {
 		expect(MAX_ACTIVE_BUFFS).toBe(GAME_CONFIG.maxActiveBuffs);
+	});
+});
+
+describe('ambient effects', () => {
+	it("prefers an area's own effects, else the biome underneath", () => {
+		// 001_overworld is the log cabin area, which lists none: the biome decides.
+		expect(ambientEffectsAt('001_overworld', 'desert')).toEqual(['heat']);
+		expect(ambientEffectsAt(null, 'tundra')).toEqual(['cold']);
+		expect(ambientEffectsAt(null, 'forest')).toEqual([]);
+		expect(ambientEffectsAt(null, null)).toEqual([]);
+	});
+
+	it('exposes every effect a biome or area lists as a debuff', () => {
+		for (const id of ['cold', 'heat', 'radiation'])
+			expect(DEBUFF_DEFS[id as DebuffType], id).toBeDefined();
+	});
+
+	it('costs stamina while overheated', () => {
+		const set = new DebuffSet();
+		expect(set.staminaDrainMultiplier).toBe(1);
+		set.apply({ type: DebuffType.HEAT });
+		expect(set.staminaDrainMultiplier).toBe(1.5);
+	});
+
+	it('slows while chilled and drains radiation as its own damage type', () => {
+		const set = new DebuffSet();
+		set.apply({ type: DebuffType.COLD });
+		expect(set.multiplier(StatMultiplier.SPEED)).toBe(0.8);
+		expect(DEBUFF_DEFS[DebuffType.RADIATION].damageType).toBe(
+			DamageType.RADIATION,
+		);
 	});
 });

@@ -16,6 +16,10 @@ export const WORLD_ART = path.join(GAME_ROOT, ART_DIR, 'world');
 export const assetFile = (url: string) => path.join(GAME_ROOT, servedFile(url));
 
 export const MAPS_DIR = path.join(ASSETS_DIR, 'maps');
+/** Where the generated overworld lives for the game: manifest.json plus one file per chunk (lib/chunks.ts). */
+export const OVERWORLD_DIR = path.join(MAPS_DIR, 'overworld');
+/** Each overworld area as a whole map. Tool-only (minimap, verify, preview): the game streams the chunks instead. */
+export const AREAS_DIR = path.join(import.meta.dirname, '../output/areas');
 export const GRAPH_FILE = 'world-graph.json';
 export const MINIMAP_FILE = 'world-minimap.json';
 export const MINIMAP_PNG = path.resolve(import.meta.dirname, '../preview/renders/world-minimap.png');
@@ -43,3 +47,14 @@ export function objectSheetFile(name: string): string {
   return file;
 }
 export const LEDGE_KEYS = path.join(GAME_ROOT, '.claude/tools/art/world/terrain/ledges/outdoor/ledges.keys.json');
+
+/** Every generated map as written: the areas (AREAS_DIR) and the indoor rooms (MAPS_DIR). */
+export function readMaps<T = Record<string, any>>(): T[] {
+  const read = (dir: string) =>
+    fs
+      .readdirSync(dir)
+      .filter((f) => f.endsWith('.json') && f !== GRAPH_FILE && f !== MINIMAP_FILE)
+      .sort()
+      .map((f) => JSON.parse(fs.readFileSync(path.join(dir, f), 'utf-8')) as T);
+  return [...read(AREAS_DIR), ...read(MAPS_DIR)];
+}

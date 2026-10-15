@@ -61,6 +61,7 @@ import {
 	rollWanderPause,
 	rollWeighted,
 	spawnFieldFor,
+	playerCenter,
 	stepAgent,
 	StepOptions,
 	tickFleeRoute,
@@ -212,7 +213,7 @@ export class RodentSystem {
 		for (let i = 0; i < count; i++) types.push(this.pickRandomType());
 
 		const positions = pickSpawnPositions(
-			spawnFieldFor(this.mapSystem, this.collisionWorld, chunk),
+			spawnFieldFor(this.mapSystem, this.collisionWorld, chunk, playerCenter()),
 			{ x: player.centerX, y: player.centerY },
 			count,
 			RODENT_AI_CONFIG.spawnSafetyRadius,

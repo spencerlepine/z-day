@@ -21,6 +21,7 @@
 import type { MapDiscoverySave } from '../../state/gameStore';
 import {
 	chunkToMapPoint,
+	outdoorRoom,
 	loadMinimapManifest,
 	type MinimapManifest,
 	type MinimapRoom,
@@ -266,7 +267,7 @@ export class MapDiscovery {
 		const grid = this.gridFor(manifest);
 		if (mapId !== this.chunkMapId) {
 			this.chunkMapId = mapId;
-			this.chunk = manifest.rooms.find((r) => r.mapId === mapId) ?? null;
+			this.chunk = outdoorRoom(manifest, mapId);
 			this.lastCell = -1;
 		}
 		if (!this.chunk) return;

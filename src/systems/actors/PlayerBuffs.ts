@@ -195,6 +195,23 @@ export function refreshPlayerStarving() {
 }
 
 /**
+ * Keeps the ambient afflictions of the player's surroundings running: each named effect is applied
+ * when absent and topped up once it has burned through half its duration, so stepping out of the
+ * zone lets it lapse. Called each frame on the overworld; the half-duration top-up (the same
+ * trick as `refreshPlayerStarving`) keeps this a save every second or so, not every frame.
+ * `applyDebuff` is the gate, so resistance still refuses an effect it covers.
+ */
+export function refreshPlayerAmbient(effects: readonly string[]) {
+	for (const id of effects) {
+		const type = id as DebuffType;
+		const def = DEBUFF_DEFS[type];
+		if (!def) throw new Error(`ambient effect '${id}' is not a debuff`);
+		if (playerDebuffs.remainingOf(type) > def.durationSeconds / 2) continue;
+		applyPlayerDebuff({ type });
+	}
+}
+
+/**
  * Ends starvation, reporting whether the player was actually starving.
  *
  * The counterpart to `refreshPlayerStarving`, and the second cure in the game — but unlike

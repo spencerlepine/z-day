@@ -6,6 +6,7 @@ import { ContactKind, RadarSampler } from '../ui/components/RadarSampler';
 import type { EnemySystem } from '../systems/actors/EnemySystem';
 import { TILE_SIZE } from '../constants';
 import type { MinimapManifest } from '../ui/components/MapData';
+import { overworldAreas } from './helpers/overworldAreas';
 
 describe('clampToViewportEdge', () => {
 	const W = 180;
@@ -159,9 +160,7 @@ describe('world-minimap.json interiors', () => {
 			const segments = room.mapId.replace(/_room$/, '').split('-');
 			const chunkId = `${segments[0]}_overworld`;
 			const topRoomId = `${segments.slice(0, 2).join('-')}_room`;
-			const chunk = JSON.parse(
-				readFileSync(resolve(mapsDir, `${chunkId}.json`), 'utf-8'),
-			);
+			const chunk = overworldAreas().find((a) => a.id === chunkId)!;
 			const door = chunk.interactables.find(
 				(i: { destination?: string }) => i.destination === topRoomId,
 			);

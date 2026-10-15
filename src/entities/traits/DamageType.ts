@@ -23,6 +23,8 @@ export enum DamageType {
 	 * drinks a poison tube should shrug most of it off.
 	 */
 	POISON = 'poison',
+	/** Fallout. Nothing resists it yet; gear that does (a chem suit) is one resistance entry away. */
+	RADIATION = 'radiation',
 }
 
 /** The type an attack that declares none deals — see the note above. */

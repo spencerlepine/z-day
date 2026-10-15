@@ -8,7 +8,8 @@ import path from 'path';
 
 import { buildWorld } from '../lib/build.ts';
 import { createCache } from '../lib/cache.ts';
-import { MAPS_DIR, GRAPH_FILE, MINIMAP_FILE, MINIMAP_PNG } from '../lib/paths.ts';
+import type { GameMap } from '../lib/types.ts';
+import { MAPS_DIR, MINIMAP_FILE, MINIMAP_PNG, readMaps } from '../lib/paths.ts';
 import { createTileColors } from '../lib/minimap/colors.ts';
 import { buildManifest } from '../lib/minimap/manifest.ts';
 import { renderWorldPng } from '../lib/minimap/png.ts';
@@ -16,11 +17,7 @@ import { renderWorldPng } from '../lib/minimap/png.ts';
 const TILES_PER_PIXEL = 1; // tiles merged into one minimap pixel
 const PNG_SCALE = 2; // debug PNG upscale
 
-const maps = fs
-  .readdirSync(MAPS_DIR)
-  .filter((f) => f.endsWith('.json') && f !== GRAPH_FILE && f !== MINIMAP_FILE)
-  .sort()
-  .map((f) => JSON.parse(fs.readFileSync(path.join(MAPS_DIR, f), 'utf-8')));
+const maps = readMaps<GameMap>();
 
 const started = Date.now();
 const cache = createCache();

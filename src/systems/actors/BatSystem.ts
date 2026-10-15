@@ -57,6 +57,7 @@ import {
 	playDirectionalAnimation,
 	rollWeighted,
 	spawnFieldFor,
+	playerCenter,
 	tickIntervalSound,
 	touchesSolid,
 } from './AiShared';
@@ -237,6 +238,7 @@ export class BatSystem {
 			this.mapSystem,
 			this.collisionWorld,
 			chunk,
+			playerCenter(),
 		);
 		const positions = pickSpawnPositions(
 			{

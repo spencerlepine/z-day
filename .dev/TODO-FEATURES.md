@@ -1,9 +1,56 @@
 ## Launch Blockers
 
-Update game tulling to show ENTIRE world now (it doesn't transition when i leave an area)
+- content/*.yml migration
+  -> Start task to migrate ALL items
+```
+ITEMS
+I need to migrate every single item in the registry to the yaml. Do a scan of the entire content folder structure to understand the structure and then start migrating the items and keep a checklist so we...  I'll see you everything without making any mistakes.
 
-N. MAP-V2-TODO.md -> finish the new map generator (just need room transitions..)
+Source: /Users/notspencer/workplace/z-day/src/entities/items/ItemRegistry.ts
+
+
+Destination: /Users/notspencer/workplace/z-day/content/data/items
+
+/Users/notspencer/workplace/z-day/content/data
+
+See how my game handles EVERYHTING in this content yaml structure, we need to make sure that we are following the same structure and conventions. Once we have a clear understanding of the existing structure, we can begin the migration process for the items in the registry.
+```
+  -> Finish mob migration by migrating deer + loot table
+```
+cd TODO && claude --resume  d9a4e322-094e-47bc-8ed8-f9c0cc14d223
+
+  Okay, I've finished migrate ALL the items of my game over to the yaml, you can now popuplate the loot table of the deer. Please proceed to migrate the deer last mob now, and anything associated with it that you identified. Nice work.
+```
+  -> Migrate this + loot tables, + spawn tables!? - /Users/notspencer/workplace/z-day/src/entities/actors/EnemyTypes.ts
+  -> Migrate these to content yaml: /Users/notspencer/workplace/z-day/src/entities/world/InteractableRegistry.ts
+  -> Migrate these to contact yaml: /Users/notspencer/workplace/z-day/src/entities/world/MountedWeaponRegistry.ts
+  -> Migrate these to content yaml: /Users/notspencer/workplace/z-day/src/entities/world/SleepRegistry.ts
+  -> Migrate these to content yaml: /Users/notspencer/workplace/z-day/src/entities/world/WorldEffectRegistry.ts
+  -> Migrate these to content yaml? Projectiles/Weapons?
+
+- MAP-V2-TODO.md -> finish the new map generator (just need room transitions..)
   -> Map improvement: GRIDNESS of a town. populate in grid or sprawled, then add roads in grid-like placess
+```
+attic
+ground floor
+basement
+
+church underground -> BSP Trees
+Dungeons/caves -> Cellular Automata
+Mines -> Tunneling Algorithms
+
+https://www.gridsagegames.com/blog/2014/06/procedural-map-generation/
+
+
+
+buildings:
+https://www.gamedeveloper.com/programming/2d-procedurally-generated-world-building-in-unity
+
+
+
+walls?
+https://en.wikipedia.org/wiki/Maze_generation_algorithm#Recursive_division_method
+```
   -> Indoor rooms + doors
   -> Area Structures / Props
   -> Area path / road / sidewalk
@@ -19,7 +66,7 @@ N. TODO-AREAS.md
   -> Launch agent for one area: POPULATE-AN-AREA.md
 
 -> Bomb suit to protect against explosives!
--> Enemy spawn tables for the game? Like loot tables? We add an enemy to the registery, And then the game automatically pulls it into the correct difficulty spawn table?
+-> Enemy spawn tables for the game? Like loot tables? We add an enemy to the registery, And then the game automatically pulls it into the correct difficulty spawn table? [CONTENT/*.YAML] - simple solution.
 -> Dead dear sprite (like shopping cart art)
 -> Bear carpet floor decal for spawn cabin!
 

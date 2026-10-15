@@ -1,6 +1,6 @@
-import { readdirSync, readFileSync } from 'fs';
-import { resolve } from 'path';
 import { describe, expect, it } from 'vitest';
+import type { MapInteractable } from '../entities/world/InteractableRegistry';
+import { overworldAreas, roomMaps } from './helpers/overworldAreas';
 import { PLAYER_HUNGER_DRAIN_PER_SECOND } from '../entities/actors/PlayerConfig';
 import { DEER_TYPES } from '../entities/actors/DeerTypes';
 import { ENEMY_TYPES } from '../entities/actors/EnemyTypes';
@@ -52,13 +52,14 @@ const LATE_GAME = {
 	strongHealth: 50,
 };
 
-const MAPS_DIR = resolve(__dirname, '../assets/maps');
-const maps = readdirSync(MAPS_DIR)
-	.filter((f) => /^\d{3}.*\.json$/.test(f))
-	.map((f) => ({
-		id: f.replace('.json', ''),
-		...JSON.parse(readFileSync(resolve(MAPS_DIR, f), 'utf-8')),
-	}));
+const maps = [
+	...overworldAreas(),
+	...roomMaps<{ difficulty?: string; interactables?: { type: string }[] }>(),
+] as {
+	id: string;
+	difficulty?: string;
+	interactables?: MapInteractable[];
+}[];
 
 /** Regions keyed by their three-digit prefix, each with its overworld's tier. */
 const regions = [...new Set(maps.map((m) => m.id.slice(0, 3)))].map(

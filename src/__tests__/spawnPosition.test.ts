@@ -1,7 +1,10 @@
 import { describe, it, expect } from 'vitest';
-import { readdirSync, readFileSync } from 'fs';
-import { resolve } from 'path';
-import { DEFAULT_GAME_STATE, freshNewGameState } from '../state/gameStore';
+import {
+	DEFAULT_GAME_STATE,
+	freshNewGameState,
+	OVERWORLD_SPAWN,
+} from '../state/gameStore';
+import { overworldManifest } from './helpers/overworldAreas';
 import { buildComponentGrid } from '../components/Pathfinding';
 import { pickSpawnPositions } from '../systems/actors/AiShared';
 import type { SpawnField } from '../systems/actors/AiShared';
@@ -9,46 +12,25 @@ import type { AABB } from '../components/Physics';
 
 const TILE_SIZE = 16;
 
-describe('default player position matches spawn in default map', () => {
-	it(`playerPosition matches ${DEFAULT_GAME_STATE.currentMap} spawnX/spawnY * TILE_SIZE`, () => {
-		const mapPath = resolve(
-			__dirname,
-			`../../src/assets/maps/${DEFAULT_GAME_STATE.currentMap}.json`,
-		);
-		const map = JSON.parse(readFileSync(mapPath, 'utf-8'));
-
-		expect(DEFAULT_GAME_STATE.playerPosition.x).toBe(map.spawnX * TILE_SIZE);
-		expect(DEFAULT_GAME_STATE.playerPosition.y).toBe(map.spawnY * TILE_SIZE);
-	});
-});
-
-describe('freshNewGameState', () => {
-	it("starts on an overworld at that map's spawn point", () => {
-		for (let i = 0; i < 60; i++) {
-			const { currentMap, playerPosition } = freshNewGameState();
-			expect(currentMap).toMatch(/^\d+_overworld$/);
-			const map = JSON.parse(
-				readFileSync(
-					resolve(__dirname, `../assets/maps/${currentMap}.json`),
-					'utf-8',
-				),
-			);
-			expect(playerPosition).toEqual({
-				x: map.spawnX * TILE_SIZE,
-				y: map.spawnY * TILE_SIZE,
-			});
-		}
+describe('new game start', () => {
+	it('is the overworld spawn the generator wrote, in world pixels', () => {
+		const m = overworldManifest();
+		expect(DEFAULT_GAME_STATE.currentMap).toBe(m.id);
+		expect(OVERWORLD_SPAWN).toEqual({ x: m.spawnX, y: m.spawnY });
+		expect(DEFAULT_GAME_STATE.playerPosition).toEqual({
+			x: m.spawnX * TILE_SIZE,
+			y: m.spawnY * TILE_SIZE,
+		});
 	});
 
-	it('can start on every overworld map', () => {
-		const maps = readdirSync(resolve(__dirname, '../assets/maps')).filter((f) =>
-			f.endsWith('_overworld.json'),
-		);
-		const seen = new Set<string>();
-		for (let i = 0; i < 2000; i++) seen.add(freshNewGameState().currentMap);
-		expect([...seen].sort()).toEqual(
-			maps.map((f) => f.replace('.json', '')).sort(),
-		);
+	it('is the same for every new game', () => {
+		expect(freshNewGameState()).toEqual(freshNewGameState());
+	});
+
+	it('is world (0,0), or an open tile close to it', () => {
+		const m = overworldManifest();
+		expect(Math.abs(m.spawnX + m.origin.x)).toBeLessThanOrEqual(8);
+		expect(Math.abs(m.spawnY + m.origin.y)).toBeLessThanOrEqual(8);
 	});
 });
 

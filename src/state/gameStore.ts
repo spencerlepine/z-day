@@ -56,8 +56,8 @@ import {
 	PLAYER_SPRINT,
 	PLAYER_STATS,
 } from '../entities/actors/PlayerConfig';
-import { mintWorldSeed } from '../Rng';
 import { PLAY_TESTING_MAP_ID, PLAY_TESTING_SPAWN } from '../RunMode';
+import { OVERWORLD_MAP_ID } from '../systems/world/OverworldStream';
 import { isPlayTesting, saveSlotPersistOptions } from './saveSlotStorage';
 import { globalStore, LOCAL_PLAYER_ID } from './globalStore';
 import { MapObjectState } from '../entities/world/MapObjectState';
@@ -306,12 +306,16 @@ export function freshDefaultState() {
 		musicEnabled: true,
 		screenShake: true,
 		debugMode: false,
+		mobileControls: false,
 		health: baseMaxHealth(),
 		maxHealth: baseMaxHealth(),
 		hunger: PLAYER_INITIAL_HUNGER,
 		maxHunger: PLAYER_MAX_HUNGER,
-		currentMap: '001_overworld', // TODO-DEV-TESTING
-		playerPosition: { x: 176, y: 1520 }, // spawnX:11 * 16, spawnY:95 * 16 from 001_overworld.json
+		currentMap: OVERWORLD_MAP_ID,
+		playerPosition: {
+			x: OVERWORLD_SPAWN.x * TILE_SIZE,
+			y: OVERWORLD_SPAWN.y * TILE_SIZE,
+		},
 		inventory: (isPlayTesting()
 			? DEV_INITIAL_INVENTORY.map((s) => ({ ...s }))
 			: []) as InventoryGrid,
@@ -343,73 +347,21 @@ export function freshDefaultState() {
 }
 
 /**
- * Every overworld map's `spawnX`/`spawnY` (tiles), from `assets/maps/<id>.json` — kept in step by
- * `spawnPosition.test.ts`. A new game starts on a random one.
+ * The overworld's spawn tile (world (0,0), or the nearest open tile to it), from `maps/overworld/manifest.json`
+ * — kept in step by `spawnPosition.test.ts`. Every new game starts here.
  */
-const OVERWORLD_SPAWNS: ReadonlyArray<
-	readonly [mapId: string, spawnX: number, spawnY: number]
-> = [
-	['001_overworld', 11, 95],
-	['002_overworld', 91, 14],
-	['003_overworld', 9, 4],
-	['004_overworld', 115, 76],
-	['005_overworld', 26, 104],
-	['006_overworld', 78, 14],
-	['007_overworld', 50, 72],
-	['008_overworld', 29, 98],
-	['009_overworld', 21, 24],
-	['010_overworld', 14, 58],
-	['011_overworld', 40, 58],
-	['012_overworld', 89, 57],
-	['013_overworld', 74, 43],
-	['014_overworld', 66, 19],
-	['015_overworld', 71, 28],
-	['016_overworld', 28, 54],
-	['017_overworld', 107, 40],
-	['018_overworld', 95, 47],
-	['019_overworld', 53, 106],
-	['020_overworld', 71, 40],
-	['021_overworld', 86, 64],
-	['022_overworld', 10, 40],
-	['023_overworld', 25, 110],
-	['024_overworld', 98, 49],
-	['025_overworld', 90, 106],
-	['026_overworld', 70, 84],
-	['027_overworld', 24, 64],
-	['028_overworld', 74, 75],
-	['029_overworld', 31, 14],
-	['030_overworld', 34, 54],
-	['031_overworld', 25, 44],
-	['032_overworld', 111, 51],
-	['033_overworld', 33, 10],
-	['034_overworld', 48, 119],
-	['035_overworld', 34, 20],
-	['036_overworld', 39, 96],
-	['037_overworld', 10, 56],
-	['038_overworld', 13, 28],
-	['039_overworld', 71, 84],
-	['040_overworld', 102, 28],
-	['041_overworld', 33, 63],
-	['042_overworld', 38, 35],
-	['043_overworld', 81, 52],
-	['044_overworld', 27, 30],
-	['045_overworld', 5, 15],
-];
+export const OVERWORLD_SPAWN = { x: 707, y: 709 } as const;
 
-/**
- * `freshDefaultState()` placed on a random overworld's spawn point. Kept apart from the canonical
- * default so the default stays deterministic; entropy comes from `mintWorldSeed`, the one place a
- * new world draws it.
- */
-// TODO-DEV-TESTING: random start map is temporary — switch back to `freshDefaultState()` (001_overworld) later.
+/** `freshDefaultState()`, or the dev testing map when that is on. */
 export function freshNewGameState() {
-	const [currentMap, spawnX, spawnY] = isPlayTesting()
-		? [PLAY_TESTING_MAP_ID, PLAY_TESTING_SPAWN.x, PLAY_TESTING_SPAWN.y]
-		: OVERWORLD_SPAWNS[mintWorldSeed() % OVERWORLD_SPAWNS.length];
+	if (!isPlayTesting()) return freshDefaultState();
 	return {
 		...freshDefaultState(),
-		currentMap,
-		playerPosition: { x: spawnX * TILE_SIZE, y: spawnY * TILE_SIZE },
+		currentMap: PLAY_TESTING_MAP_ID,
+		playerPosition: {
+			x: PLAY_TESTING_SPAWN.x * TILE_SIZE,
+			y: PLAY_TESTING_SPAWN.y * TILE_SIZE,
+		},
 	};
 }
 
@@ -455,6 +407,8 @@ export interface GameState {
 	screenShake: boolean;
 	/** Settings toggle: mirrors the Settings debug toggle. See `isDebugMode`. */
 	debugMode: boolean;
+	/** Settings toggle: shows the on-screen movement stick (`TouchControlsHUD`). */
+	mobileControls: boolean;
 	health: number;
 	maxHealth: number;
 	/**
@@ -653,6 +607,7 @@ export interface GameState {
 	setMusicEnabled: (v: boolean) => void;
 	setScreenShake: (v: boolean) => void;
 	setDebugMode: (v: boolean) => void;
+	setMobileControls: (v: boolean) => void;
 	/**
 	 * Bumps `killCount`, and appends `type` to `discoveredEnemies` on its first kill. Called only
 	 * from `EnemySystem.damageEnemy`'s kill path.
@@ -1509,6 +1464,7 @@ export const gameStore = createStore<GameState>()(
 				setMusicEnabled: (v) => set({ musicEnabled: !!v }),
 				setScreenShake: (v) => set({ screenShake: v }),
 				setDebugMode: (v) => set({ debugMode: v }),
+				setMobileControls: (v) => set({ mobileControls: v }),
 
 				/**
 				 * Records a newly tamed dog. Returns false and changes nothing when the player is
@@ -1541,8 +1497,12 @@ export const gameStore = createStore<GameState>()(
 
 				clearSave: () => {
 					// freshDefaultState deep-copies everything mutable, so no per-field copies here.
-					// The debug toggle is a developer's choice about the page, not part of a run, so it survives.
-					set({ ...freshNewGameState(), debugMode: get().debugMode });
+					// The debug and mobile-controls toggles are choices about the device, not part of a run, so they survive.
+					set({
+						...freshNewGameState(),
+						debugMode: get().debugMode,
+						mobileControls: get().mobileControls,
+					});
 					// Single player: the shared world is per-save, so a new game resets it too. (The
 					// multiplayer world is persistent and never cleared from the client — phase 2 swaps
 					// this out along with the rest of the globalStore wiring.)
@@ -1584,6 +1544,17 @@ export const gameStore = createStore<GameState>()(
 			// `equippedSlots` array arrives verbatim and has to be reconciled here.
 			onRehydrateStorage: () => (state) => {
 				if (!state) return;
+				// A save from when the overworld was one map per area: its area-local position means
+				// nothing on the one world map, so the player starts again at the spawn.
+				if (/^\d+_overworld$/.test(state.currentMap)) {
+					gameStore.setState({
+						currentMap: OVERWORLD_MAP_ID,
+						playerPosition: {
+							x: OVERWORLD_SPAWN.x * TILE_SIZE,
+							y: OVERWORLD_SPAWN.y * TILE_SIZE,
+						},
+					});
+				}
 				// A slot switch rehydrates too; the previous slot's deposits mean nothing in this one.
 				depositedToChests.clear();
 				const { equippedSlots, activeSlotIndex } = normalizeSlots(

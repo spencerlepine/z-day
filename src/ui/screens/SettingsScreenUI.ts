@@ -97,7 +97,8 @@ export class SettingsScreenUI implements Screen {
 	}
 
 	private render() {
-		const { masterVolume, musicEnabled, screenShake } = gameStore.getState();
+		const { masterVolume, musicEnabled, screenShake, mobileControls } =
+			gameStore.getState();
 		const pct = Math.round(masterVolume * 100);
 		const volumeAtMin = masterVolume <= 0;
 		const volumeAtMax = masterVolume >= 1;
@@ -130,6 +131,14 @@ export class SettingsScreenUI implements Screen {
         </div>
       </div>`;
 
+		const mobileControlsRow = `
+      <div class="ui-settings-row">
+        <span class="ui-settings-row__label">Mobile Controls</span>
+        <div class="ui-settings-row__controls">
+          ${toggleHtml('mobile-controls-toggle', mobileControls)}
+        </div>
+      </div>`;
+
 		// The slider only displays the level; the two steppers either side of it drive it.
 		this.overlay.innerHTML = windowHtml({
 			title: 'Settings',
@@ -149,6 +158,7 @@ export class SettingsScreenUI implements Screen {
           ${shakeRow}
           ${languageRow}
           ${debugRow}
+          ${mobileControlsRow}
           ${menuEntryHtml({ label: 'Back', data: { action: 'back' }, variant: ButtonVariant.BACK })}
         </div>`,
 		});
@@ -192,6 +202,12 @@ export class SettingsScreenUI implements Screen {
 						const next = !isDebugMode();
 						gameStore.getState().setDebugMode(next);
 						setDebugMode(next);
+						setToggle(e.currentTarget as HTMLElement, next);
+						break;
+					}
+					case 'mobile-controls-toggle': {
+						const next = !gameStore.getState().mobileControls;
+						gameStore.getState().setMobileControls(next);
 						setToggle(e.currentTarget as HTMLElement, next);
 						break;
 					}

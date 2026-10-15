@@ -41,6 +41,7 @@
 import { simRandom } from '../../Rng';
 import {
 	STATUS_EFFECTS,
+	staminaMultiplier,
 	statMultipliers,
 	statusEffectName,
 } from '../../content/statusEffects';
@@ -110,6 +111,12 @@ export enum DebuffType {
 	 * speed is (`DebuffSet.multiplier`). Refreshed, never stacked, by every spray tick that lands.
 	 */
 	SLOWED = 'slowed',
+	/** Chilled — ambient, from standing in a cold biome or area. A speed penalty, no damage. */
+	COLD = 'cold',
+	/** Overheated — ambient, from a hot biome or area. Exertion costs more stamina. */
+	HEAT = 'heat',
+	/** Irradiated — ambient, from fallout zones. Slow typed damage nothing resists yet. */
+	RADIATION = 'radiation',
 }
 
 /** What an affliction is and what it costs its victim. Purely declarative. */
@@ -143,6 +150,8 @@ export interface DebuffDef {
 	 * multipliers and `damagePerTick: 0` is a pure status effect (the slow) and bills nothing.
 	 */
 	multipliers?: Partial<Record<StatMultiplier, number>>;
+	/** Scales every stamina cost while it lasts, `BuffDef.staminaDrainMultiplier`'s mirror. */
+	staminaDrainMultiplier?: number;
 }
 
 /** The catalogue, built from `content/data/status-effects/debuffs.yaml`. */
@@ -163,6 +172,7 @@ export const DEBUFF_DEFS = Object.fromEntries(
 				tickInterval: tick?.type === 'tick' ? tick.interval : 1,
 				durationSeconds: def.duration,
 				multipliers: statMultipliers(def),
+				staminaDrainMultiplier: staminaMultiplier(def, 'staminaDrain'),
 			},
 		];
 	}),
@@ -249,6 +259,16 @@ export class DebuffSet {
 			(product, record) =>
 				product *
 				(DEBUFF_DEFS[record.type].multipliers?.[stat] ?? NEUTRAL_MULTIPLIER),
+			NEUTRAL_MULTIPLIER,
+		);
+	}
+
+	/** Combined scaling of every stamina cost from the active afflictions; 1 when none touch it. */
+	get staminaDrainMultiplier(): number {
+		return this.records.reduce(
+			(product, r) =>
+				product *
+				(DEBUFF_DEFS[r.type].staminaDrainMultiplier ?? NEUTRAL_MULTIPLIER),
 			NEUTRAL_MULTIPLIER,
 		);
 	}

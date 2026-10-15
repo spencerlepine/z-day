@@ -4,11 +4,7 @@ import { loadEntries, loadMaps } from './yamlRegistry';
 
 /** The stats a `stat` effect can name. The first three are `StatMultiplier`s; the stamina pair feed `StaminaPool.setModifiers`. */
 export type StatusStat =
-	| 'speed'
-	| 'attack'
-	| 'maxHealth'
-	| 'staminaMax'
-	| 'staminaDrain';
+	'speed' | 'attack' | 'maxHealth' | 'staminaMax' | 'staminaDrain';
 
 export type StatusEffect =
 	| { type: 'stat'; stat: StatusStat; multiplier: number }
@@ -28,11 +24,14 @@ export interface StatusEffectDef {
 	effects: StatusEffect[];
 }
 
-const MODULES = import.meta.glob<string>('/content/data/status-effects/*.yaml', {
-	query: '?raw',
-	import: 'default',
-	eager: true,
-});
+const MODULES = import.meta.glob<string>(
+	'/content/data/status-effects/*.yaml',
+	{
+		query: '?raw',
+		import: 'default',
+		eager: true,
+	},
+);
 
 /** Every buff and debuff by id. */
 export const STATUS_EFFECTS = loadEntries<StatusEffectDef>(MODULES);
@@ -85,6 +84,8 @@ export function staminaMultiplier(
 
 /** The ability ids the effect switches on, or undefined when it has none. */
 export function abilitiesOf(def: StatusEffectDef): string[] | undefined {
-	const ids = def.effects.flatMap((e) => (e.type === 'ability' ? [e.abilityId] : []));
+	const ids = def.effects.flatMap((e) =>
+		e.type === 'ability' ? [e.abilityId] : [],
+	);
 	return ids.length ? ids : undefined;
 }

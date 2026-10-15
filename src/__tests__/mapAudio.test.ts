@@ -1,24 +1,21 @@
-import { existsSync, readdirSync, readFileSync } from 'fs';
+import { existsSync } from 'fs';
 import { join } from 'path';
 import { describe, expect, it } from 'vitest';
 import { ENEMY_TYPES } from '../entities/actors/EnemyTypes';
 import { PUBLIC_DIR, servedFile } from '../../content/servedPaths';
 import { pickAmbience, RAIN_AUDIO } from '../systems/audio/MusicSystem';
+import { overworldAreas, roomMaps } from './helpers/overworldAreas';
 
 const REPO_ROOT = join(__dirname, '..', '..');
 const ASSETS_DIR = join(REPO_ROOT, PUBLIC_DIR);
-const MAPS_DIR = join(ASSETS_DIR, 'maps');
 const AUDIO_FIELDS = ['ambientMusic', 'ambientBed'] as const;
 
 const onDisk = (path: string) => existsSync(join(REPO_ROOT, servedFile(path)));
 
 describe('map audio', () => {
-	const maps = readdirSync(MAPS_DIR)
-		.filter((f) => /^\d{3}.*\.json$/.test(f))
-		.map((f) => ({
-			id: f.replace('.json', ''),
-			map: JSON.parse(readFileSync(join(MAPS_DIR, f), 'utf8')),
-		}));
+	const maps = [...overworldAreas(), ...roomMaps<Record<string, string>>()].map(
+		(map) => ({ id: map.id, map: map as Record<string, string> }),
+	);
 
 	it('points every map audio field at a file on disk', () => {
 		for (const { id, map } of maps) {

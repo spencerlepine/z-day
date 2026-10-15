@@ -12,6 +12,4 @@ const MODULES = import.meta.glob<string>('/content/config/game.yaml', {
 	eager: true,
 });
 
-export const GAME_CONFIG = parse(
-	Object.values(MODULES)[0],
-) as GameConfig;
+export const GAME_CONFIG = parse(Object.values(MODULES)[0]) as GameConfig;

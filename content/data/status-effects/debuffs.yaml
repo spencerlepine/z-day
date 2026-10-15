@@ -73,3 +73,38 @@
   damageType: physical
   effects:
     - { type: stat, stat: speed, multiplier: 0.5 }
+
+# The three below are ambient: nothing hits you with them, standing in a biome or area that lists them in `effects` does
+# (re-applied while inside, so stepping out lets the duration run out). Placeholder icons: cold and heat reuse the slowed and burn art.
+- id: cold
+  kind: debuff
+  nameKey: status-effect.cold.name
+  sprite: debuff-slowed
+  theme: { fill: '#3a4a5c' }
+  duration: 3
+  damageType: physical
+  # Frostbite lite: a hindrance, no damage. TODO_PENDING: warm clothing that stops it taking hold.
+  effects:
+    - { type: stat, stat: speed, multiplier: 0.8 }
+
+- id: heat
+  kind: debuff
+  nameKey: status-effect.heat.name
+  sprite: debuff-burn
+  theme: { fill: '#5c4a2a' }
+  duration: 3
+  damageType: physical
+  # Exertion costs half again as much. TODO_PENDING: hungerDrain stat (thirst, once it exists) and desert gear that stops it.
+  effects:
+    - { type: stat, stat: staminaDrain, multiplier: 1.5 }
+
+- id: radiation
+  kind: debuff
+  nameKey: status-effect.radiation.name
+  sprite: debuff-radiation
+  theme: { fill: '#3f4f2a' }
+  duration: 3
+  # Its own damage type, so a chem suit or an antirad buff can resist it without touching poison or bullets.
+  damageType: radiation
+  effects:
+    - { type: tick, amount: -1, interval: 1 }

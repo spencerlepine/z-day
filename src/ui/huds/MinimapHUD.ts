@@ -51,9 +51,11 @@ import type { InteractableSystem } from '../../systems/gameplay/InteractableSyst
 import type { MountedWeaponSystem } from '../../systems/gameplay/MountedWeaponSystem';
 import {
 	decodeRoomPixels,
+	drawWorldImage,
 	findMinimapRoom,
 	loadMinimapManifest,
 } from '../components/MapData';
+import { OVERWORLD_MAP_ID } from '../../systems/world/OverworldStream';
 import { MapMarkerLayer, MarkerEdge } from '../components/MapMarkerLayer';
 import {
 	MINIMAP_TILE_ART,
@@ -182,6 +184,9 @@ export class MinimapHUD {
 		y: (worldY - this.projectFromY) * this.pxPerWorldPx(),
 	});
 
+	/** Called when the minimap is clicked or tapped. */
+	onClick: (() => void) | null = null;
+
 	constructor() {
 		injectBunkerStyles();
 		this.art = uiArtFor(uiScale());
@@ -202,6 +207,9 @@ export class MinimapHUD {
         #hud-minimap .ui-map-frame {
           position: absolute;
           inset: 0;
+          /* The one part of the minimap that takes touches: tapping it opens the world map. */
+          pointer-events: auto;
+          cursor: pointer;
         }
         /*
          * The background is the "no data" fill, so the edge of the map and every transparent
@@ -295,6 +303,7 @@ ${bunkerBevelCss('#hud-minimap .minimap-radar-icon', { chamfer: 2, frame: 1, pos
 
 		const frame = document.createElement('div');
 		frame.className = `ui-map-frame ${MapFrameSize.COMPACT}`;
+		frame.addEventListener('click', () => this.onClick?.());
 		const screen = document.createElement('div');
 		screen.className = 'ui-map-frame__screen';
 		frame.appendChild(screen);
@@ -408,9 +417,19 @@ ${bunkerBevelCss('#hud-minimap .minimap-radar-icon', { chamfer: 2, frame: 1, pos
 		this.terrain.width = w;
 		this.terrain.height = h;
 		const ctx = this.terrain.getContext('2d')!;
-		decodeRoomPixels(room, ctx, 0, 0);
 		ctx.fillStyle = UI_THEME.minimapNoData;
-		for (const [x, y, runW] of room.blocked) ctx.fillRect(x, y, runW, 1);
+		if (mapId === OVERWORLD_MAP_ID) {
+			// The whole world image, the buildings of each area greyed where it lies on it.
+			drawWorldImage(manifest, ctx);
+			for (const area of manifest.rooms) {
+				for (const [x, y, runW] of area.blocked) {
+					ctx.fillRect(area.rect.x + x, area.rect.y + y, runW, 1);
+				}
+			}
+		} else {
+			decodeRoomPixels(room, ctx, 0, 0);
+			for (const [x, y, runW] of room.blocked) ctx.fillRect(x, y, runW, 1);
+		}
 
 		this.terrainSource = { w, h, tilesPerPixel: manifest.tilesPerPixel };
 		this.sizeTerrain();

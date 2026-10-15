@@ -100,6 +100,9 @@ const FROZEN_V1 = {
 		'shocked',
 		'slowed',
 		'other',
+		'chilled',
+		'overheated',
+		'irradiated',
 	],
 	menu_surfaces: [
 		'none',

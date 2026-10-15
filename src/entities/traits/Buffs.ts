@@ -479,7 +479,7 @@ export function updateEntityBuffs(entity: Entity, dt: number): void {
 	entity.buffs.update(dt);
 	entity.stamina?.setModifiers(
 		entity.buffs.staminaMaxMultiplier,
-		entity.buffs.staminaDrainMultiplier,
+		entity.buffs.staminaDrainMultiplier * entity.debuffs.staminaDrainMultiplier,
 	);
 }
 

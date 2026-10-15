@@ -13,7 +13,13 @@
 import { Container, Sprite, Texture } from 'pixi.js';
 import { TILE_SIZE } from '../../constants';
 import { TileAnimation, TilesetSystem } from './TilesetSystem';
-import { MapChunk, MapLayer, MapLayerName } from './MapSystem';
+import {
+	MapChunk,
+	MapLayer,
+	MapLayerName,
+	Region,
+	TileData,
+} from './MapSystem';
 import { reportTileCounts } from './ObjectCulling';
 import { Camera } from '../../components/Camera';
 
@@ -62,7 +68,7 @@ class SpritePool {
 }
 
 interface CulledTileLayer {
-	data: number[];
+	data: TileData;
 	activeSprites: Map<number, Sprite>;
 	container: Container;
 	/**
@@ -77,7 +83,7 @@ interface CulledTileLayer {
 	 * Set on a wall-decor layer: the `structures` data it draws over. A decal takes its wall's depth
 	 * baseline (plus a hair) so it sorts with the wall rather than under it.
 	 */
-	underData: number[] | null;
+	underData: TileData | null;
 }
 
 /** Which of setChunk's containers a layer draws into. */
@@ -239,6 +245,28 @@ export class TileCullingSystem {
 		const cols = rect.endCol - rect.startCol + 1;
 		const rows = rect.endRow - rect.startRow + 1;
 		reportTileCounts(visible, this.totalTiles, cols, rows);
+	}
+
+	/**
+	 * Redraws the visible tiles after a streamed chunk wrote into `region` (tile units), if it lies in view.
+	 * Sprites are placed only for tiles that were non-empty when they scrolled in, so the ones already
+	 * on screen over that region must be rebuilt.
+	 */
+	refresh(region: Region): void {
+		const r = this.lastRect;
+		if (
+			region.x > r.endCol ||
+			region.y > r.endRow ||
+			region.x + region.width <= r.startCol ||
+			region.y + region.height <= r.startRow
+		)
+			return;
+		for (const layer of this.layers) {
+			for (const sprite of layer.activeSprites.values())
+				this.releaseSprite(sprite);
+			layer.activeSprites.clear();
+		}
+		this.lastRect = { startCol: -1, startRow: -1, endCol: -1, endRow: -1 };
 	}
 
 	clear(): void {

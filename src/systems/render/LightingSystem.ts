@@ -274,8 +274,8 @@ export class LightingSystem {
 		interior.blendMode = 'add';
 		interior.visible = !src.indoor;
 		for (const s of [ambient, interior]) {
-			s.width = map.width * TILE_SIZE;
-			s.height = map.height * TILE_SIZE;
+			s.width = (src.span?.width ?? map.width) * TILE_SIZE;
+			s.height = (src.span?.height ?? map.height) * TILE_SIZE;
 			this.worldRoot!.addChild(s);
 		}
 		this.world = { ambient, interior, ambientTexture, interiorTexture };

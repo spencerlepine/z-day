@@ -89,3 +89,6 @@ status-effect.shock.name: Shocked
 status-effect.bleed.name: Bleeding
 status-effect.starving.name: Starving
 status-effect.slowed.name: Slowed
+status-effect.cold.name: Chilled
+status-effect.heat.name: Overheated
+status-effect.radiation.name: Irradiated

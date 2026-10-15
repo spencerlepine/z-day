@@ -9,6 +9,7 @@ import { TILE_SIZE } from '../../constants';
 import { Difficulty } from '../../entities/actors/EnemyTypes';
 import { isPlayTesting } from '../../state/saveSlotStorage';
 import { buildDevTestingMinimap } from '../../systems/world/DevTestingObjects';
+import { OVERWORLD_MAP_ID } from '../../systems/world/OverworldStream';
 import { resolveAssetPath } from '../../utils/assetPath';
 import { UI_THEME } from '../styles/SharedStyles';
 
@@ -106,13 +107,37 @@ export async function loadMinimapManifest(): Promise<MinimapManifest> {
 	return cachedManifest!;
 }
 
+/**
+ * The outdoor entry for `mapId`. The streamed overworld is one map covering the whole world image,
+ * so its entry is that image: map-local tiles are world image pixels (`tilesPerPixel` 1, shared origin).
+ */
+export function outdoorRoom(
+	manifest: MinimapManifest,
+	mapId: string,
+): MinimapRoom | null {
+	if (mapId === OVERWORLD_MAP_ID) {
+		return {
+			mapId,
+			name: '',
+			difficulty: Difficulty.MODERATE,
+			pinX: 0,
+			pinY: 0,
+			rect: { x: 0, y: 0, w: manifest.imageWidth, h: manifest.imageHeight },
+			pixels: '',
+			blocked: [],
+			background: [],
+		};
+	}
+	return manifest.rooms.find((r) => r.mapId === mapId) ?? null;
+}
+
 /** The entry for `mapId`, whether it is an outdoor chunk or an indoor room. */
 export function findMinimapRoom(
 	manifest: MinimapManifest,
 	mapId: string,
 ): MinimapRoom | null {
 	return (
-		manifest.rooms.find((r) => r.mapId === mapId) ??
+		outdoorRoom(manifest, mapId) ??
 		manifest.interiors.find((r) => r.mapId === mapId) ??
 		null
 	);

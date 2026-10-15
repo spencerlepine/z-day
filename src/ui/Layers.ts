@@ -49,6 +49,8 @@ export enum UILayer {
 	SCENE_FADE = 800,
 	/** The location card riding on top of a transition fade. */
 	SCENE_FADE_LABEL = 801,
+	/** On-screen touch controls: the device's input, not the fiction's, so usable over every menu and fade. */
+	TOUCH_CONTROLS = 900,
 	/** Debug overlays. Always last, so they can never be hidden by what they inspect. */
 	DEBUG = 9999,
 }

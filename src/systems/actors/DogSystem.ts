@@ -72,6 +72,7 @@ import {
 	rollWeighted,
 	separateFromBodies,
 	spawnFieldFor,
+	playerCenter,
 	sprintSpeed,
 	stallRepath,
 	stepAgent,
@@ -410,7 +411,12 @@ export class DogSystem {
 		const types: string[] = [];
 		for (let i = 0; i < count; i++) types.push(this.pickRandomType());
 
-		const field = spawnFieldFor(this.mapSystem, this.collisionWorld, chunk);
+		const field = spawnFieldFor(
+			this.mapSystem,
+			this.collisionWorld,
+			chunk,
+			playerCenter(),
+		);
 		const positions = pickSpawnPositions(
 			{
 				...field,

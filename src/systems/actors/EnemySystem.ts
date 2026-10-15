@@ -125,6 +125,7 @@ import {
 	rollWeighted,
 	separateFromBodies,
 	spawnFieldFor,
+	playerCenter,
 	sprintSpeed,
 	stallRepath,
 	stepAgent,
@@ -642,7 +643,12 @@ export class EnemySystem {
 			return;
 		}
 		const forest = this.mapSystem.getForestMask(chunk);
-		const field = spawnFieldFor(this.mapSystem, this.collisionWorld, chunk);
+		const field = spawnFieldFor(
+			this.mapSystem,
+			this.collisionWorld,
+			chunk,
+			playerCenter(),
+		);
 		const forestField = {
 			...field,
 			openTiles: field.openTiles.filter(
@@ -721,7 +727,7 @@ export class EnemySystem {
 		for (let i = 0; i < count; i++) types.push(this.pickRandomType());
 
 		const positions = pickSpawnPositions(
-			spawnFieldFor(this.mapSystem, this.collisionWorld, chunk),
+			spawnFieldFor(this.mapSystem, this.collisionWorld, chunk, playerCenter()),
 			{ x: player.centerX, y: player.centerY },
 			count,
 			SPAWN_RING_TILES.min,

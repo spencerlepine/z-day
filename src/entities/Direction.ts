@@ -58,12 +58,28 @@ export function facingFromVelocity(nx: number, ny: number): Direction {
 }
 
 /**
- * Eight-way facing from an input vector: a diagonal when both axes are held, otherwise the
- * one axis pressed. The player's facing; nothing else should use it (see the header).
+ * How far off an axis a vector can point and still count as that axis alone: 30 degrees either
+ * side, so a diagonal takes only the 30 degrees between 30 and 60. As a ratio of minor to major.
+ */
+export const CARDINAL_CONE_TAN = Math.tan(Math.PI / 6);
+
+/** The sign of each axis of `x, y`, with the minor one dropped while the vector is inside the cardinal cone. */
+export function axisSigns(x: number, y: number): { sx: number; sy: number } {
+	const ax = Math.abs(x);
+	const ay = Math.abs(y);
+	return {
+		sx: ax < ay * CARDINAL_CONE_TAN ? 0 : Math.sign(x),
+		sy: ay < ax * CARDINAL_CONE_TAN ? 0 : Math.sign(y),
+	};
+}
+
+/**
+ * Eight-way facing from an input vector: a diagonal when both axes are held and the vector points
+ * well off an axis (see `CARDINAL_CONE_TAN`), otherwise the one axis it leans on. Held arrow keys
+ * are exact, a thumb on the stick never is. The player's facing; nothing else should use it (see the header).
  */
 export function facing8FromVector(x: number, y: number): Direction {
-	const sx = Math.sign(x);
-	const sy = Math.sign(y);
+	const { sx, sy } = axisSigns(x, y);
 	if (sy > 0)
 		return sx > 0
 			? Direction.DOWN_RIGHT

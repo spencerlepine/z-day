@@ -13,7 +13,7 @@ import { PNG } from 'pngjs';
 import { getLayer } from '../lib/world.ts';
 import { groundMaterialOf } from '../lib/tiles.ts';
 import { LIQUIDS } from '../lib/config/biomes/index.ts';
-import { MAPS_DIR } from '../lib/paths.ts';
+import { AREAS_DIR } from '../lib/paths.ts';
 import type { Depth, Grid, Roads } from '../lib/types.ts';
 
 const S = 3;
@@ -73,8 +73,8 @@ for (const c of roads.cells) {
   }
 }
 
-for (const f of fs.readdirSync(MAPS_DIR).filter((f) => f.endsWith('_overworld.json'))) {
-  const m = JSON.parse(fs.readFileSync(path.join(MAPS_DIR, f), 'utf-8'));
+for (const f of fs.readdirSync(AREAS_DIR).filter((f) => f.endsWith('_overworld.json'))) {
+  const m = JSON.parse(fs.readFileSync(path.join(AREAS_DIR, f), 'utf-8'));
   const [x0, y0] = [(m.globalPosistion.x - grid.x) * S, (m.globalPosistion.y - grid.y) * S];
   for (let d = 0; d < m.width * S; d++) [y0, y0 + m.height * S - 1].forEach((y) => set(x0 + d, y, [255, 255, 255]));
   for (let d = 0; d < m.height * S; d++) [x0, x0 + m.width * S - 1].forEach((x) => set(x, y0 + d, [255, 255, 255]));

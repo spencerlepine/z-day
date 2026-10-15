@@ -3,7 +3,8 @@ import path from 'path';
 
 import { buildWorld } from './lib/build.ts';
 import { createCache } from './lib/cache.ts';
-import { MAPS_DIR, GRAPH_FILE, MINIMAP_FILE } from './lib/paths.ts';
+import { MAPS_DIR, AREAS_DIR, OVERWORLD_DIR, GRAPH_FILE, MINIMAP_FILE } from './lib/paths.ts';
+import { buildOverworld, writeOverworld } from './lib/chunks.ts';
 import { isGroundSheet } from './lib/tiles.ts';
 import { BIOMES } from './lib/config/biomes/index.ts';
 import { sheetInfo } from './lib/depth/art.ts';
@@ -15,18 +16,23 @@ console.log('generating world...');
 const cache = createCache();
 const { grid, depth, roads, props, areas, areaStats, areaMaps, roomMaps, graph } = buildWorld(cache);
 cache.prune();
-const maps = [...areaMaps, ...roomMaps];
 
 console.log('writing maps...');
 // Clear old maps (the minimap is its own script's output, left alone).
-fs.mkdirSync(MAPS_DIR, { recursive: true });
-for (const f of fs.readdirSync(MAPS_DIR).filter((f) => f.endsWith('.json') && f !== MINIMAP_FILE)) {
-  fs.rmSync(path.join(MAPS_DIR, f));
+for (const dir of [MAPS_DIR, AREAS_DIR]) {
+  fs.mkdirSync(dir, { recursive: true });
+  for (const f of fs.readdirSync(dir).filter((f) => f.endsWith('.json') && f !== MINIMAP_FILE)) fs.rmSync(path.join(dir, f));
 }
-for (const map of maps) {
-  fs.writeFileSync(path.join(MAPS_DIR, `${map.id}.json`), JSON.stringify(map) + '\n');
-  console.log(`wrote ${map.id}.json  ${map.width}x${map.height} at (${map.globalPosistion.x},${map.globalPosistion.y})`);
+// The areas stay whole for the tools that read them; the game gets the world as streamable chunks instead.
+for (const [dir, list] of [[AREAS_DIR, areaMaps], [MAPS_DIR, roomMaps]] as const) {
+  for (const map of list) {
+    fs.writeFileSync(path.join(dir, `${map.id}.json`), JSON.stringify(map) + '\n');
+    console.log(`wrote ${map.id}.json  ${map.width}x${map.height} at (${map.globalPosistion.x},${map.globalPosistion.y})`);
+  }
 }
+const overworld = buildOverworld(grid, areaMaps);
+writeOverworld(OVERWORLD_DIR, overworld);
+console.log(`overworld: ${overworld.chunks.length} chunks of ${overworld.manifest.chunkSize}, spawn (${overworld.manifest.spawnX},${overworld.manifest.spawnY}) = world (${overworld.manifest.spawnX + grid.x},${overworld.manifest.spawnY + grid.y})`);
 
 // The world graph: every map and how they connect (paths, doors, hatches, exits). Read by
 // verify-maps.ts, the minimap and the preview; door interactables on the maps will be built from it.

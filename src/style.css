@@ -175,7 +175,7 @@ img, canvas, .pixel-art {
   margin: auto;
   width: min(360px, 60vmin);
   height: min(360px, 60vmin);
-  background: url('/content/art/ui/branding/512-512-load-screen.png') center / contain no-repeat;
+  background: url('/content/art/ui/branding/512x512-load-screen.png') center / contain no-repeat;
   opacity: 0;
   animation: studio-splash-fade var(--studio-splash-duration) ease-in-out forwards;
 }

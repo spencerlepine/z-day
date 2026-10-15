@@ -80,6 +80,10 @@ export enum DebuffCategory {
 	SHOCKED = 'shocked',
 	SLOWED = 'slowed',
 	OTHER = 'other',
+	// Appended after `other`: the contract is index-ordered and append-only.
+	CHILLED = 'chilled',
+	OVERHEATED = 'overheated',
+	IRRADIATED = 'irradiated',
 }
 
 /** Which surface owns the controller this frame. */
@@ -222,6 +226,9 @@ const DEBUFF_CATEGORIES: Record<DebuffType, DebuffCategory> = {
 	[DebuffType.POISON]: DebuffCategory.POISONED,
 	[DebuffType.SHOCK]: DebuffCategory.SHOCKED,
 	[DebuffType.SLOWED]: DebuffCategory.SLOWED,
+	[DebuffType.COLD]: DebuffCategory.CHILLED,
+	[DebuffType.HEAT]: DebuffCategory.OVERHEATED,
+	[DebuffType.RADIATION]: DebuffCategory.IRRADIATED,
 };
 
 export function debuffContractCategory(type: DebuffType): DebuffCategory {

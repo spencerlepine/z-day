@@ -19,7 +19,7 @@ REPO = Path(subprocess.run(["git", "rev-parse", "--show-toplevel"], cwd=Path(__f
                            capture_output=True, text=True, check=True).stdout.strip())
 PUBLIC_DIR = "src/assets"
 # URL prefix -> repo folder, as SPRITE_MOUNTS in content/servedPaths.ts.
-SPRITE_MOUNTS = (("/art/", "content/art"),)
+SPRITE_MOUNTS = (("/art/", "content/art"), ("/audio/", "content/audio"))
 ART_ROOT = REPO / "content" / "art"
 TILESETS = ART_ROOT / "world" / "tilesets.json"
 

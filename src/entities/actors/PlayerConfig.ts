@@ -59,8 +59,8 @@ export const PLAYER_WALK_SOUND_INTERVAL = 0.4;
  * hard-floor step indoors, one generic ground step outdoors. Picked per map (`MapChunk.indoor`), not per tile.
  */
 export const PLAYER_WALK_SOUND = {
-	outdoor: '/sfx/footsteps/walk-outdoor.ogg',
-	indoor: '/sfx/footsteps/walk-indoor.ogg',
+	outdoor: '/audio/sfx/footsteps/walk-outdoor.ogg',
+	indoor: '/audio/sfx/footsteps/walk-indoor.ogg',
 };
 
 /** ± playback-rate jitter per footstep, so one sample doesn't read as a metronome. */
@@ -278,7 +278,7 @@ export const PLAYER_RUN_GAIT: GaitConfig = {
 export const PLAYER_ROLL_DOUBLE_TAP_WINDOW = 0.28;
 
 /** Whoosh played once at the start of a roll. */
-export const PLAYER_ROLL_SOUND = '/sfx/footsteps/roll.ogg';
+export const PLAYER_ROLL_SOUND = '/audio/sfx/footsteps/roll.ogg';
 
 /** Seconds after a roll finishes before another can start. */
 export const PLAYER_ROLL_COOLDOWN = 1.2;
@@ -290,9 +290,9 @@ export const PLAYER_ROLL_COOLDOWN = 1.2;
 export const PLAYER_ATTACK_ANIM_DURATION = 0.36;
 
 export const PLAYER_SOUNDS: EntitySounds = {
-	attackSound: '/sfx/melee/swing.ogg',
-	hurtSound: '/sfx/voice/human/player-hurt.ogg',
-	deathSound: '/sfx/voice/human/player-death.ogg',
+	attackSound: '/audio/sfx/melee/swing.ogg',
+	hurtSound: '/audio/sfx/voice/human/player-hurt.ogg',
+	deathSound: '/audio/sfx/voice/human/player-death.ogg',
 	spawnSound: null,
 	walkSound: null,
 	idleSound: null,

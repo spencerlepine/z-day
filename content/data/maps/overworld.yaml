@@ -20,7 +20,7 @@ maps:
     size: { width: 100, height: 100 }
     position: { x: -50, y: -50 }
     biome: forest
-    music: /sfx/music/woods-hollow-pines.ogg
+    music: /audio/music/woods-hollow-pines.ogg
     difficulty: moderate
     exits: [044_overworld, 034_overworld]
 
@@ -29,7 +29,7 @@ maps:
     tilemap: /maps/002_overworld.json
     size: { width: 100, height: 100 }
     biome: forest
-    music: /sfx/music/stone-ruins-standing-circle.ogg
+    music: /audio/music/stone-ruins-standing-circle.ogg
     difficulty: moderate
     exits: [042_overworld, 045_overworld, 019_overworld]
 
@@ -38,7 +38,7 @@ maps:
     tilemap: /maps/011_overworld.json
     size: { width: 80, height: 80 }
     biome: forest
-    music: /sfx/music/mineshaft-lantern-depth.ogg
+    music: /audio/music/mineshaft-lantern-depth.ogg
     difficulty: moderate
     exits: [034_overworld, 014_overworld]
 
@@ -47,7 +47,7 @@ maps:
     tilemap: /maps/012_overworld.json
     size: { width: 100, height: 100 }
     biome: dense-forest
-    music: /sfx/music/hidden-temple-idol.ogg
+    music: /audio/music/hidden-temple-idol.ogg
     difficulty: moderate
     exits: [022_overworld, 042_overworld]
 
@@ -56,7 +56,7 @@ maps:
     tilemap: /maps/013_overworld.json
     size: { width: 80, height: 80 }
     biome: forest
-    music: /sfx/music/woods-hollow-pines.ogg
+    music: /audio/music/woods-hollow-pines.ogg
     difficulty: moderate
     exits: [030_overworld]
 
@@ -66,7 +66,7 @@ maps:
     tilemap: /maps/003_overworld.json
     size: { width: 120, height: 120 }
     biome: plains
-    music: /sfx/music/farm-fallow-fields.ogg
+    music: /audio/music/farm-fallow-fields.ogg
     difficulty: moderate
     exits: [005_overworld]
 
@@ -75,7 +75,7 @@ maps:
     tilemap: /maps/014_overworld.json
     size: { width: 120, height: 120 }
     biome: plains
-    music: /sfx/music/farm-fallow-fields.ogg
+    music: /audio/music/farm-fallow-fields.ogg
     difficulty: moderate
     exits: [011_overworld, 032_overworld]
 
@@ -84,7 +84,7 @@ maps:
     tilemap: /maps/015_overworld.json
     size: { width: 80, height: 80 }
     biome: plains
-    music: /sfx/music/hedge-maze-green-walls.ogg
+    music: /audio/music/hedge-maze-green-walls.ogg
     difficulty: moderate
     exits: [042_overworld, 039_overworld, 040_overworld]
 
@@ -93,7 +93,7 @@ maps:
     tilemap: /maps/016_overworld.json
     size: { width: 100, height: 100 }
     biome: forest
-    music: /sfx/music/swamp-bog-light.ogg
+    music: /audio/music/swamp-bog-light.ogg
     difficulty: moderate
     exits: [004_overworld, 008_overworld]
 
@@ -102,7 +102,7 @@ maps:
     tilemap: /maps/017_overworld.json
     size: { width: 120, height: 120 }
     biome: plains
-    music: /sfx/music/prison-cell-block.ogg
+    music: /audio/music/prison-cell-block.ogg
     difficulty: moderate
     exits: [010_overworld, 009_overworld]
 
@@ -111,7 +111,7 @@ maps:
     tilemap: /maps/018_overworld.json
     size: { width: 100, height: 100 }
     biome: forest
-    music: /sfx/music/asylum-quiet-ward.ogg
+    music: /audio/music/asylum-quiet-ward.ogg
     difficulty: moderate
     exits: [026_overworld, 028_overworld]
 
@@ -121,7 +121,7 @@ maps:
     tilemap: /maps/019_overworld.json
     size: { width: 120, height: 120 }
     biome: dead-forest
-    music: /sfx/music/graveyard-ashen-chapel.ogg
+    music: /audio/music/graveyard-ashen-chapel.ogg
     difficulty: moderate
     exits: [002_overworld, 038_overworld]
 
@@ -131,7 +131,7 @@ maps:
     tilemap: /maps/007_overworld.json
     size: { width: 120, height: 100 }
     biome: plains
-    music: /sfx/music/railroad-last-freight.ogg
+    music: /audio/music/railroad-last-freight.ogg
     difficulty: moderate
     exits: [043_overworld, 033_overworld]
 
@@ -140,7 +140,7 @@ maps:
     tilemap: /maps/010_overworld.json
     size: { width: 80, height: 80 }
     biome: forest
-    music: /sfx/music/radio-tower-dead-air.ogg
+    music: /audio/music/radio-tower-dead-air.ogg
     difficulty: moderate
     exits: [032_overworld, 017_overworld]
 
@@ -149,7 +149,7 @@ maps:
     tilemap: /maps/020_overworld.json
     size: { width: 140, height: 140 }
     biome: plains
-    music: /sfx/music/nuclear-half-life.ogg
+    music: /audio/music/nuclear-half-life.ogg
     difficulty: moderate
     exits: [009_overworld]
 
@@ -158,7 +158,7 @@ maps:
     tilemap: /maps/021_overworld.json
     size: { width: 100, height: 100 }
     biome: urban
-    music: /sfx/music/industrial-rust-line.ogg
+    music: /audio/music/industrial-rust-line.ogg
     difficulty: moderate
     exits: [039_overworld, 041_overworld]
 
@@ -167,7 +167,7 @@ maps:
     tilemap: /maps/022_overworld.json
     size: { width: 140, height: 140 }
     biome: urban
-    music: /sfx/music/industrial-rust-line.ogg
+    music: /audio/music/industrial-rust-line.ogg
     difficulty: moderate
     exits: [044_overworld, 012_overworld, 004_overworld]
 
@@ -176,7 +176,7 @@ maps:
     tilemap: /maps/023_overworld.json
     size: { width: 120, height: 120 }
     biome: urban
-    music: /sfx/music/industrial-rust-line.ogg
+    music: /audio/music/industrial-rust-line.ogg
     difficulty: moderate
     exits: [025_overworld]
 
@@ -185,7 +185,7 @@ maps:
     tilemap: /maps/009_overworld.json
     size: { width: 100, height: 100 }
     biome: urban
-    music: /sfx/music/junkyard-scrap-heap.ogg
+    music: /audio/music/junkyard-scrap-heap.ogg
     difficulty: moderate
     exits: [017_overworld, 020_overworld]
 
@@ -194,7 +194,7 @@ maps:
     tilemap: /maps/024_overworld.json
     size: { width: 120, height: 120 }
     biome: desert
-    music: /sfx/music/oil-field-pumpjack.ogg
+    music: /audio/music/oil-field-pumpjack.ogg
     difficulty: moderate
     exits: [038_overworld, 027_overworld]
 
@@ -204,7 +204,7 @@ maps:
     tilemap: /maps/025_overworld.json
     size: { width: 120, height: 120 }
     biome: badlands
-    music: /sfx/music/mineshaft-2-black-vein.ogg
+    music: /audio/music/mineshaft-2-black-vein.ogg
     difficulty: moderate
     exits: [033_overworld, 023_overworld]
 
@@ -213,7 +213,7 @@ maps:
     tilemap: /maps/008_overworld.json
     size: { width: 120, height: 120 }
     biome: badlands
-    music: /sfx/music/western-ghost-town.ogg
+    music: /audio/music/western-ghost-town.ogg
     difficulty: moderate
     exits: [016_overworld]
 
@@ -222,7 +222,7 @@ maps:
     tilemap: /maps/026_overworld.json
     size: { width: 100, height: 100 }
     biome: rocky-snow
-    music: /sfx/music/glacier-white-silence.ogg
+    music: /audio/music/glacier-white-silence.ogg
     difficulty: moderate
     exits: [027_overworld, 031_overworld, 018_overworld]
 
@@ -231,7 +231,7 @@ maps:
     tilemap: /maps/027_overworld.json
     size: { width: 80, height: 80 }
     biome: stone
-    music: /sfx/music/mineshaft-3-the-bottom.ogg
+    music: /audio/music/mineshaft-3-the-bottom.ogg
     difficulty: moderate
     exits: [024_overworld, 026_overworld]
 
@@ -241,7 +241,7 @@ maps:
     tilemap: /maps/006_overworld.json
     size: { width: 120, height: 120 }
     biome: mountain-pass
-    music: /sfx/music/military-perimeter.ogg
+    music: /audio/music/military-perimeter.ogg
     difficulty: moderate
     exits: [034_overworld, 029_overworld]
 
@@ -250,7 +250,7 @@ maps:
     tilemap: /maps/028_overworld.json
     size: { width: 100, height: 100 }
     biome: mountain-pass
-    music: /sfx/music/military-2-lockdown.ogg
+    music: /audio/music/military-2-lockdown.ogg
     difficulty: moderate
     exits: [018_overworld, 037_overworld]
 
@@ -259,7 +259,7 @@ maps:
     tilemap: /maps/029_overworld.json
     size: { width: 80, height: 80 }
     biome: mountain-pass
-    music: /sfx/music/military-perimeter.ogg
+    music: /audio/music/military-perimeter.ogg
     difficulty: moderate
     exits: [006_overworld, 030_overworld]
 
@@ -268,7 +268,7 @@ maps:
     tilemap: /maps/030_overworld.json
     size: { width: 160, height: 120 }
     biome: plains
-    music: /sfx/music/military-perimeter.ogg
+    music: /audio/music/military-perimeter.ogg
     difficulty: moderate
     exits: [029_overworld, 013_overworld, 043_overworld]
 
@@ -277,7 +277,7 @@ maps:
     tilemap: /maps/031_overworld.json
     size: { width: 80, height: 80 }
     biome: stone
-    music: /sfx/music/radar-domes-sweep.ogg
+    music: /audio/music/radar-domes-sweep.ogg
     difficulty: moderate
     exits: [026_overworld]
 
@@ -287,7 +287,7 @@ maps:
     tilemap: /maps/032_overworld.json
     size: { width: 200, height: 60 }
     biome: plains
-    music: /sfx/music/downtown-gray-overpass.ogg
+    music: /audio/music/downtown-gray-overpass.ogg
     difficulty: moderate
     exits: [014_overworld, 010_overworld]
 
@@ -296,7 +296,7 @@ maps:
     tilemap: /maps/033_overworld.json
     size: { width: 120, height: 80 }
     biome: plains
-    music: /sfx/music/highway-gridlock.ogg
+    music: /audio/music/highway-gridlock.ogg
     difficulty: moderate
     exits: [007_overworld, 025_overworld]
 
@@ -305,7 +305,7 @@ maps:
     tilemap: /maps/005_overworld.json
     size: { width: 140, height: 140 }
     biome: urban
-    music: /sfx/music/suburbs-cul-de-sac.ogg
+    music: /audio/music/suburbs-cul-de-sac.ogg
     difficulty: moderate
     exits: [043_overworld, 003_overworld]
 
@@ -314,7 +314,7 @@ maps:
     tilemap: /maps/034_overworld.json
     size: { width: 140, height: 140 }
     biome: urban
-    music: /sfx/music/downtown-gray-overpass.ogg
+    music: /audio/music/downtown-gray-overpass.ogg
     difficulty: moderate
     exits: [001_overworld, 006_overworld, 011_overworld]
 
@@ -323,7 +323,7 @@ maps:
     tilemap: /maps/035_overworld.json
     size: { width: 100, height: 100 }
     biome: urban
-    music: /sfx/music/hospital-ward-9.ogg
+    music: /audio/music/hospital-ward-9.ogg
     difficulty: moderate
     exits: [044_overworld]
 
@@ -332,7 +332,7 @@ maps:
     tilemap: /maps/036_overworld.json
     size: { width: 140, height: 140 }
     biome: urban
-    music: /sfx/music/abandoned-city-concrete-hollow.ogg
+    music: /audio/music/abandoned-city-concrete-hollow.ogg
     difficulty: moderate
     exits: [038_overworld]
 
@@ -341,7 +341,7 @@ maps:
     tilemap: /maps/004_overworld.json
     size: { width: 140, height: 140 }
     biome: urban
-    music: /sfx/music/gotham-gaslight.ogg
+    music: /audio/music/gotham-gaslight.ogg
     difficulty: moderate
     exits: [022_overworld, 016_overworld]
 
@@ -350,7 +350,7 @@ maps:
     tilemap: /maps/037_overworld.json
     size: { width: 100, height: 100 }
     biome: desert
-    music: /sfx/music/trailer-park-screen-door.ogg
+    music: /audio/music/trailer-park-screen-door.ogg
     difficulty: moderate
     exits: [028_overworld]
 
@@ -359,7 +359,7 @@ maps:
     tilemap: /maps/038_overworld.json
     size: { width: 80, height: 80 }
     biome: plains
-    music: /sfx/music/roadside-motel-vacancy.ogg
+    music: /audio/music/roadside-motel-vacancy.ogg
     difficulty: moderate
     exits: [019_overworld, 024_overworld, 036_overworld]
 
@@ -368,7 +368,7 @@ maps:
     tilemap: /maps/039_overworld.json
     size: { width: 160, height: 120 }
     biome: plains
-    music: /sfx/music/airport-final-boarding.ogg
+    music: /audio/music/airport-final-boarding.ogg
     difficulty: moderate
     exits: [015_overworld, 021_overworld]
 
@@ -378,7 +378,7 @@ maps:
     tilemap: /maps/040_overworld.json
     size: { width: 140, height: 140 }
     biome: ocean
-    music: /sfx/music/harbor-fog-horn.ogg
+    music: /audio/music/harbor-fog-horn.ogg
     difficulty: moderate
     exits: [015_overworld]
 
@@ -387,7 +387,7 @@ maps:
     tilemap: /maps/041_overworld.json
     size: { width: 100, height: 100 }
     biome: ocean
-    music: /sfx/music/harbor-fog-horn.ogg
+    music: /audio/music/harbor-fog-horn.ogg
     difficulty: moderate
     exits: [021_overworld]
 
@@ -396,7 +396,7 @@ maps:
     tilemap: /maps/042_overworld.json
     size: { width: 60, height: 60 }
     biome: ocean
-    music: /sfx/music/ocean-lone-island.ogg
+    music: /audio/music/ocean-lone-island.ogg
     difficulty: moderate
     exits: [012_overworld, 015_overworld, 002_overworld]
 
@@ -405,7 +405,7 @@ maps:
     tilemap: /maps/043_overworld.json
     size: { width: 100, height: 60 }
     biome: lake
-    music: /sfx/music/river-gray-current.ogg
+    music: /audio/music/river-gray-current.ogg
     difficulty: moderate
     exits: [030_overworld, 007_overworld, 005_overworld]
 
@@ -414,7 +414,7 @@ maps:
     tilemap: /maps/044_overworld.json
     size: { width: 80, height: 80 }
     biome: lake
-    music: /sfx/music/river-gray-current.ogg
+    music: /audio/music/river-gray-current.ogg
     difficulty: moderate
     exits: [001_overworld, 035_overworld, 022_overworld]
 
@@ -423,6 +423,6 @@ maps:
     tilemap: /maps/045_overworld.json
     size: { width: 60, height: 60 }
     biome: lake
-    music: /sfx/music/river-gray-current.ogg
+    music: /audio/music/river-gray-current.ogg
     difficulty: moderate
     exits: [002_overworld]

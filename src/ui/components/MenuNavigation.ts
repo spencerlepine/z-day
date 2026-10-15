@@ -29,8 +29,8 @@ import {
 import { screenManager } from '../ScreenManager';
 
 /** Cursor tick when the selection moves, and the firmer click when an entry is chosen. */
-const MENU_MOVE_SOUND = '/sfx/ui/menu-move.ogg';
-const MENU_SELECT_SOUND = '/sfx/ui/menu-select.ogg';
+const MENU_MOVE_SOUND = '/audio/ui/menu-move.ogg';
+const MENU_SELECT_SOUND = '/audio/ui/menu-select.ogg';
 
 /** CSS class marking a focusable menu entry, and the class applied to the focused one. */
 const MENU_BUTTON_CLASS = 'ui-btn';

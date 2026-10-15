@@ -154,7 +154,7 @@ export const SPAWN_WAVE_CONFIG: Record<Difficulty, SpawnWaveConfig> = {
 };
 
 /** Fallback "spotted you" vocalization for enemy types that don't declare a `spotSound`. */
-export const DEFAULT_SPOT_SOUND = '/sfx/voice/zombie/spot.ogg';
+export const DEFAULT_SPOT_SOUND = '/audio/sfx/voice/zombie/spot.ogg';
 
 /**
  * Per-enemy-type combat and perception tuning.
@@ -498,12 +498,12 @@ const GENERATED_ZOMBIE_HITBOX = {
 };
 
 const GENERATED_ZOMBIE_SOUNDS: EntitySounds = {
-	attackSound: '/sfx/voice/zombie/attack.ogg',
-	hurtSound: '/sfx/voice/zombie/hurt.ogg',
-	deathSound: '/sfx/voice/zombie/death.ogg',
-	spawnSound: '/sfx/voice/zombie/idle.ogg',
-	walkSound: '/sfx/footsteps/shuffle.ogg',
-	idleSound: '/sfx/voice/zombie/idle.ogg',
+	attackSound: '/audio/sfx/voice/zombie/attack.ogg',
+	hurtSound: '/audio/sfx/voice/zombie/hurt.ogg',
+	deathSound: '/audio/sfx/voice/zombie/death.ogg',
+	spawnSound: '/audio/sfx/voice/zombie/idle.ogg',
+	walkSound: '/audio/sfx/footsteps/shuffle.ogg',
+	idleSound: '/audio/sfx/voice/zombie/idle.ogg',
 	idleSoundInterval: [4, 8],
 };
 
@@ -578,12 +578,12 @@ const BEAR_RUN_FRAME_DURATION = 1 / 12;
 
 /** Sand Golem-voiced for now: the closest existing growl. */
 const BEAR_SOUNDS: EntitySounds = {
-	attackSound: '/sfx/voice/sand-golem-boss/attack.ogg',
-	hurtSound: '/sfx/voice/sand-golem-boss/hurt.ogg',
-	deathSound: '/sfx/voice/sand-golem-boss/death.ogg',
+	attackSound: '/audio/sfx/voice/sand-golem-boss/attack.ogg',
+	hurtSound: '/audio/sfx/voice/sand-golem-boss/hurt.ogg',
+	deathSound: '/audio/sfx/voice/sand-golem-boss/death.ogg',
 	spawnSound: null,
-	walkSound: '/sfx/voice/deer/hooves.ogg',
-	idleSound: '/sfx/voice/sand-golem-boss/idle.ogg',
+	walkSound: '/audio/sfx/voice/deer/hooves.ogg',
+	idleSound: '/audio/sfx/voice/sand-golem-boss/idle.ogg',
 	idleSoundInterval: [8, 16],
 };
 
@@ -680,12 +680,12 @@ function placeholderBoss(
 		attackSprite: `${PLACEHOLDER_BOSS_FOLDER}40x40-attack-sheet.png`,
 		portrait: `${PLACEHOLDER_BOSS_FOLDER}128x128-dialog-potrait.png`,
 		sounds: {
-			attackSound: '/sfx/voice/sand-golem-boss/attack.ogg',
-			hurtSound: '/sfx/voice/sand-golem-boss/hurt.ogg',
-			deathSound: '/sfx/voice/sand-golem-boss/death.ogg',
-			spawnSound: '/sfx/voice/sand-golem-boss/idle.ogg',
-			walkSound: '/sfx/footsteps/stomp.ogg',
-			idleSound: '/sfx/voice/sand-golem-boss/idle.ogg',
+			attackSound: '/audio/sfx/voice/sand-golem-boss/attack.ogg',
+			hurtSound: '/audio/sfx/voice/sand-golem-boss/hurt.ogg',
+			deathSound: '/audio/sfx/voice/sand-golem-boss/death.ogg',
+			spawnSound: '/audio/sfx/voice/sand-golem-boss/idle.ogg',
+			walkSound: '/audio/sfx/footsteps/stomp.ogg',
+			idleSound: '/audio/sfx/voice/sand-golem-boss/idle.ogg',
 			idleSoundInterval: [3, 6],
 		},
 		stats: {
@@ -704,8 +704,8 @@ function placeholderBoss(
 		dropChance: 1,
 		boss: {
 			autoHealPerSecond: 4,
-			music: '/sfx/music/boss-3-overload.ogg',
-			defeatSting: '/sfx/music/victory-sting.ogg',
+			music: '/audio/music/boss-3-overload.ogg',
+			defeatSting: '/audio/music/victory-sting.ogg',
 			name,
 			healthBarScale: 2.5,
 		},
@@ -1024,12 +1024,12 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
 		sprite: PLACEHOLDER_ZOMBIE_FOLDER,
 		attackSprite: `${PLACEHOLDER_ZOMBIE_FOLDER}16x16-attack-sheet.png`,
 		sounds: {
-			attackSound: '/sfx/voice/soldier-zombie/attack.ogg',
-			hurtSound: '/sfx/voice/soldier-zombie/hurt.ogg',
-			deathSound: '/sfx/voice/soldier-zombie/death.ogg',
-			spawnSound: '/sfx/voice/soldier-zombie/spawn.ogg',
-			walkSound: '/sfx/footsteps/shuffle.ogg',
-			idleSound: '/sfx/voice/soldier-zombie/idle.ogg',
+			attackSound: '/audio/sfx/voice/soldier-zombie/attack.ogg',
+			hurtSound: '/audio/sfx/voice/soldier-zombie/hurt.ogg',
+			deathSound: '/audio/sfx/voice/soldier-zombie/death.ogg',
+			spawnSound: '/audio/sfx/voice/soldier-zombie/spawn.ogg',
+			walkSound: '/audio/sfx/footsteps/shuffle.ogg',
+			idleSound: '/audio/sfx/voice/soldier-zombie/idle.ogg',
 			idleSoundInterval: [4, 9],
 		},
 		stats: {
@@ -1101,12 +1101,12 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
 		portrait: `${PLACEHOLDER_ZOMBIE_FOLDER}128x128-dialog-potrait.png`,
 		attackSprite: `${PLACEHOLDER_ZOMBIE_FOLDER}16x16-attack-sheet.png`,
 		sounds: {
-			attackSound: '/sfx/voice/sprinter-zombie/attack.ogg',
-			hurtSound: '/sfx/voice/sprinter-zombie/hurt.ogg',
-			deathSound: '/sfx/voice/sprinter-zombie/death.ogg',
-			spawnSound: '/sfx/voice/sprinter-zombie/idle.ogg',
-			walkSound: '/sfx/footsteps/shuffle.ogg',
-			idleSound: '/sfx/voice/sprinter-zombie/idle.ogg',
+			attackSound: '/audio/sfx/voice/sprinter-zombie/attack.ogg',
+			hurtSound: '/audio/sfx/voice/sprinter-zombie/hurt.ogg',
+			deathSound: '/audio/sfx/voice/sprinter-zombie/death.ogg',
+			spawnSound: '/audio/sfx/voice/sprinter-zombie/idle.ogg',
+			walkSound: '/audio/sfx/footsteps/shuffle.ogg',
+			idleSound: '/audio/sfx/voice/sprinter-zombie/idle.ogg',
 			idleSoundInterval: [3, 6],
 		},
 		stats: {
@@ -1231,12 +1231,12 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
 		attackSprite: `${PLACEHOLDER_BOSS_FOLDER}40x40-attack-sheet.png`,
 		portrait: `${PLACEHOLDER_BOSS_FOLDER}128x128-dialog-potrait.png`,
 		sounds: {
-			attackSound: '/sfx/voice/sand-golem-boss/attack.ogg',
-			hurtSound: '/sfx/voice/sand-golem-boss/hurt.ogg',
-			deathSound: '/sfx/voice/sand-golem-boss/death.ogg',
-			spawnSound: '/sfx/voice/sand-golem-boss/idle.ogg',
-			walkSound: '/sfx/footsteps/stomp.ogg',
-			idleSound: '/sfx/voice/sand-golem-boss/idle.ogg',
+			attackSound: '/audio/sfx/voice/sand-golem-boss/attack.ogg',
+			hurtSound: '/audio/sfx/voice/sand-golem-boss/hurt.ogg',
+			deathSound: '/audio/sfx/voice/sand-golem-boss/death.ogg',
+			spawnSound: '/audio/sfx/voice/sand-golem-boss/idle.ogg',
+			walkSound: '/audio/sfx/footsteps/stomp.ogg',
+			idleSound: '/audio/sfx/voice/sand-golem-boss/idle.ogg',
 			idleSoundInterval: [3, 6],
 		},
 		stats: {
@@ -1322,8 +1322,8 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
 		},
 		boss: {
 			autoHealPerSecond: 4,
-			music: '/sfx/music/boss-3-overload.ogg',
-			defeatSting: '/sfx/music/victory-sting.ogg',
+			music: '/audio/music/boss-3-overload.ogg',
+			defeatSting: '/audio/music/victory-sting.ogg',
 			// One name for the boss everywhere: the health-bar label reads the dialog cast's.
 			name: CHARACTERS[CharacterId.SAND_GOLEM_BOSS].name,
 			healthBarScale: 2.5,
@@ -1335,7 +1335,7 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
 			{
 				kind: AbilityKind.GROUND_SMASH,
 				id: 'smash',
-				sound: '/sfx/melee/ground-slam.ogg',
+				sound: '/audio/sfx/melee/ground-slam.ogg',
 				damage: 45,
 				rangeTiles: 3,
 				radiusTiles: 4,
@@ -1364,7 +1364,7 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
 			{
 				kind: AbilityKind.FIREBALL,
 				id: 'fireball',
-				sound: '/sfx/explosives/fireball.ogg',
+				sound: '/audio/sfx/explosives/fireball.ogg',
 				damage: 25,
 				rangeTiles: 8,
 				cooldown: 3,
@@ -1412,17 +1412,17 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
 			throwsPerSurface: 3,
 			maxSurfacedSeconds: 8,
 			resurfaceDelay: 2.5,
-			emergeSound: '/sfx/enemies/swamp-zombie-emerge.ogg',
-			sinkSound: '/sfx/enemies/swamp-zombie-sink.ogg',
+			emergeSound: '/audio/sfx/enemies/swamp-zombie-emerge.ogg',
+			sinkSound: '/audio/sfx/enemies/swamp-zombie-sink.ogg',
 		},
 		sounds: {
 			attackSound: POISON_BALL_SOUNDS.throw,
-			hurtSound: '/sfx/enemies/swamp-zombie-hurt.ogg',
-			deathSound: '/sfx/enemies/swamp-zombie-death.ogg',
+			hurtSound: '/audio/sfx/enemies/swamp-zombie-hurt.ogg',
+			deathSound: '/audio/sfx/enemies/swamp-zombie-death.ogg',
 			spawnSound: null,
 			walkSound: null,
-			idleSound: '/sfx/enemies/swamp-zombie-idle.ogg',
-			spotSound: '/sfx/enemies/swamp-zombie-spot.ogg',
+			idleSound: '/audio/sfx/enemies/swamp-zombie-idle.ogg',
+			spotSound: '/audio/sfx/enemies/swamp-zombie-spot.ogg',
 			idleSoundInterval: [6, 12],
 		},
 		stats: {

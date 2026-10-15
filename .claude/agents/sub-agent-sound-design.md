@@ -29,7 +29,7 @@ Only `music` is built so far. The other four folders are placeholders. Until a t
 A tool builds every sound from source files you edit (song schemas, sound models, a sourced recording plus its trim and level settings), and the result can land in two places:
 
 1. **`<tool>/output/`**: the scratch copy. Renders, test loops, QA plots and iterations go here. It is git-ignored and the game never reads it.
-2. **`src/assets/sfx/<category>/`**: the game's copy. This is what the game plays and what you commit. Every `.ogg` there has a `<name>-license.txt` beside it.
+2. **`content/audio/<ui|music|ambient|sfx/category>/`**: the game's copy. This is what the game plays and what you commit. Every `.ogg` there has a `<name>-license.txt` beside it.
 
 So the loop is: edit the source, render to `output/`, listen and check (seam, loudness), repeat, and only when the sound is final put it in the game. Never edit an `.ogg` in `src/assets/` by hand. To change a shipped sound, change its source and render it again. Commit the source together with the shipped files.
 
@@ -37,8 +37,8 @@ The game's build fails on any file in `src/assets/` that nothing in the game ref
 
 How each tool ships:
 
-- **music** (`.claude/tools/audio/music`): `uv run python generate.py song-schemas/<name>.yaml` renders `output/<name>.wav`, `.ogg` and `.loop.json`. It has no ship step yet: copy the finished `.ogg` into `src/assets/sfx/music/` by hand.
-- **sfx, ambient, voice, library-import**: not built. When you build one, give it the same contract: `output/` for iteration, and a ship step that writes `src/assets/sfx/<category>/` together with the license file.
+- **music** (`.claude/tools/audio/music`): `uv run python generate.py song-schemas/<name>.yaml` renders `output/<name>.wav` and `.loop.json` and ships the `.ogg` straight to `content/audio/music/` (add the license file beside it).
+- **sfx, ambient, voice, library-import**: not built. When you build one, give it the same contract: `output/` for iteration, and a ship step that writes `content/audio/<ui|music|ambient|sfx/category>/` together with the license file.
 
 ## Checklist / Task
 

@@ -29,7 +29,7 @@ import {
 import { SoundSystem } from '../audio/SoundSystem';
 
 /** Sound used when a consumable declares none of its own. */
-export const DEFAULT_CONSUME_SOUND = '/sfx/items/drink.ogg';
+export const DEFAULT_CONSUME_SOUND = '/audio/sfx/items/drink.ogg';
 
 /**
  * Consumes one of `itemId` from the player's inventory and applies everything it does.

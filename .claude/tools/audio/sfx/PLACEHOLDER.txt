@@ -1,6 +1,6 @@
 STATUS: STUB - tools/sfx-generator (README only)
 Covers: synthesized one-shots nobody recorded: UI blips, pickups, abstract/sci-fi, impacts layering
-Content: content/audio/{sfx,ui}; ships to src/assets/sfx/{ui,items,world,melee,firearms,explosives,footsteps}/
+Content: content/audio/{sfx,ui}; ships to content/audio/{ui,sfx/{items,world,melee,firearms,explosives,footsteps}}/
 Output: model file -> .ogg + <name>-license.txt (self-made)
 
 

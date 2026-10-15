@@ -382,7 +382,7 @@ const SCREEN_AUDIO: Record<ScreenId, ScreenAudio> = {
 	[ScreenId.TITLE]: {
 		openSound: '',
 		closeSound: '',
-		backgroundTrack: '/sfx/music/title.ogg',
+		backgroundTrack: '/audio/music/title.ogg',
 	},
 	[ScreenId.LOAD_GAME]: { openSound: '', closeSound: '', backgroundTrack: '' },
 	[ScreenId.CHOOSE_SLOT]: {

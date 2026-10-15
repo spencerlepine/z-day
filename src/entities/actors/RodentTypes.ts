@@ -80,9 +80,9 @@ export interface RodentTypeDef {
  * footsteps — the scurry on startling is enough, and a patter per step would be busy.
  */
 const RODENT_SOUNDS: RodentSounds = {
-	peepSound: '/sfx/voice/rat/squeak.ogg',
+	peepSound: '/audio/sfx/voice/rat/squeak.ogg',
 	walkSound: null,
-	scurrySound: '/sfx/voice/rat/scurry.ogg',
+	scurrySound: '/audio/sfx/voice/rat/scurry.ogg',
 	peepIntervalRange: [5, 14],
 };
 

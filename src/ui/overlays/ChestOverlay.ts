@@ -85,8 +85,8 @@ const GRID_LABELS: Record<ChestGrid, string> = {
 /** What a tap moves, when the hold never matured. */
 const TAP_QUANTITY = 1;
 
-const TAKE_SOUND = '/sfx/items/pickup.ogg';
-const DEPOSIT_SOUND = '/sfx/items/drop.ogg';
+const TAKE_SOUND = '/audio/sfx/items/pickup.ogg';
+const DEPOSIT_SOUND = '/audio/sfx/items/drop.ogg';
 
 /** The chest being looted. Resolved on open and never held past `close()`. */
 interface OpenChest {

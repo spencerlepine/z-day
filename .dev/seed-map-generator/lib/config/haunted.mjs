@@ -34,12 +34,12 @@ const NAVE = [
 // Iron-banded chests, crates and barrels; nothing metal down here.
 // The levels' ambience (`ambience`, over `CONFIG.interiorAmbience`): the nave's bed and one-shots, then the underground's.
 export const CHURCH_AMBIENCE = {
-  ambientSounds: ['/sfx/ambient/oneshots/church-bell-far.ogg', '/sfx/ambient/oneshots/ghost-whisper.ogg', '/sfx/ambient/oneshots/door-creak-far.ogg'],
-  ambientBed: '/sfx/ambient/loops/church-nave.ogg',
+  ambientSounds: ['/audio/ambient/oneshots/church-bell-far.ogg', '/audio/ambient/oneshots/ghost-whisper.ogg', '/audio/ambient/oneshots/door-creak-far.ogg'],
+  ambientBed: '/audio/ambient/loops/church-nave.ogg',
 };
 const UNDERGROUND_AMBIENCE = {
-  ambientSounds: ['/sfx/ambient/oneshots/drip.ogg', '/sfx/ambient/oneshots/bones-settle.ogg', '/sfx/ambient/oneshots/stone-grind.ogg', '/sfx/ambient/oneshots/far-scrape.ogg'],
-  ambientBed: '/sfx/ambient/loops/underground.ogg',
+  ambientSounds: ['/audio/ambient/oneshots/drip.ogg', '/audio/ambient/oneshots/bones-settle.ogg', '/audio/ambient/oneshots/stone-grind.ogg', '/audio/ambient/oneshots/far-scrape.ogg'],
+  ambientBed: '/audio/ambient/loops/underground.ogg',
 };
 
 const WOOD_STORES = {

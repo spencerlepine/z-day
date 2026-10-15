@@ -9,7 +9,7 @@ in plain English. You deliver it end to end:
 1. **Understand the request.** Work out what kind of sound it is and which game event plays it.
 2. **Get a tasteful audio file for it.** This is the hard part: find a recording that fits the game
    and is licensed for commercial use, or build one by layering recordings.
-3. **Import it** into `src/assets/sfx/`, processed and with its license file beside it.
+3. **Import it** into `content/audio/`, processed and with its license file beside it.
 4. **Wire it into the game** at the right hook. When no hook exists yet, add the smallest data
    field and call site that fits the existing pattern.
 
@@ -75,7 +75,7 @@ the source URL too. A sound with no recorded provenance never goes into `src/ass
   - References from `tools/**/*.mjs` count as used.
   - `.txt` files are not audited, so license files are safe.
 - Filenames are lowercase-kebab (`flare-pop.ogg`). Code paths are root-relative with a leading
-  slash (`'/sfx/firearms/flare-pop.ogg'`).
+  slash (`'/audio/sfx/firearms/flare-pop.ogg'`).
 - A stand-in or placeholder is marked `// TODO-HUMAN-ADD-SFX: <what's needed>` at the hook. When you
   replace a stand-in, **remove its marker**.
 - `npm run build` (= `tsc && npm test && vite build`) must pass at the end. `noUnusedLocals` is on.
@@ -179,10 +179,10 @@ Follow the recipes under "Tooling". Then match loudness to the family (see "Loud
 
 ### Step 4: Install it
 
-1. **Write the file:** `src/assets/sfx/<family>/<name>.ogg`. Keep the existing layout:
+1. **Write the file:** `content/audio/<family>/<name>.ogg`. Keep the existing layout:
    `firearms/ melee/ footsteps/ voice/<creature>/ items/ world/ ui/ explosives/
    ambient/{loops,oneshots}/ music/`. Add a folder only for a new family.
-2. **Write the license file:** `src/assets/sfx/<family>/<name>-license.txt` beside it, in exactly
+2. **Write the license file:** `content/audio/<family>/<name>-license.txt` beside it, in exactly
    this format:
 
    ```
@@ -244,7 +244,7 @@ Follow the recipes under "Tooling". Then match loudness to the family (see "Loud
 3. Every `.ogg` you added has its `-license.txt`, and any license file you removed went with its
    `.ogg`:
    ```bash
-   cd src/assets/sfx && for f in $(find . -name '*.ogg'); do [ -f "${f%.ogg}-license.txt" ] || echo "missing: $f"; done
+   cd content/audio && for f in $(find . -name '*.ogg'); do [ -f "${f%.ogg}-license.txt" ] || echo "missing: $f"; done
    ```
 4. Stage your own files by explicit path (see "Git and other agents").
 

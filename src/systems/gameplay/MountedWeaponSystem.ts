@@ -131,7 +131,7 @@ const PROMPT_LIFT_PX = 14;
 const UNHULLED_PROMPT_TIP_PX = 6;
 
 /** Played on a trigger press while overheated, and once when the gun locks out. */
-const DRY_FIRE_SOUND = '/sfx/firearms/dry-fire.ogg';
+const DRY_FIRE_SOUND = '/audio/sfx/firearms/dry-fire.ogg';
 
 /**
  * One way a gun can point: the sheet row it shows, whether that row is drawn mirrored (the left

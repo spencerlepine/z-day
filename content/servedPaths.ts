@@ -1,7 +1,8 @@
 /**
  * The game serves its asset trees from its URL root: `src/assets` (Vite's `publicDir`) plus the sprite
- * art mounted by the plugin in `vite.config.ts`: `content/art`, served at `/art/`.
- * So `/sfx/x.ogg` is `src/assets/sfx/x.ogg` and `/art/ui/z.png` is `content/art/ui/z.png`.
+ * art and audio mounted by the plugin in `vite.config.ts`: `content/art` served at `/art/`, `content/audio`
+ * served at `/audio/`.
+ * So `/audio/sfx/x.ogg` is `content/audio/sfx/x.ogg` and `/art/ui/z.png` is `content/art/ui/z.png`.
  *
  * Anything that turns a served URL back into a file (the Vite plugin, the asset tests, the map
  * tools) goes through here, so the mapping lives in one place. No Node imports: the map preview
@@ -10,6 +11,8 @@
 export const PUBLIC_DIR = 'src/assets';
 export const ART_DIR = 'content/art';
 export const ART_URL = '/art/';
+export const AUDIO_DIR = 'content/audio';
+export const AUDIO_URL = '/audio/';
 /** The ground tileset registry: every terrain sheet's gids, layout and `image` (its file, wherever it lives). */
 export const GROUND_TILESETS = `${ART_DIR}/world/tilesets.json`;
 /**
@@ -19,9 +22,10 @@ export const GROUND_TILESETS = `${ART_DIR}/world/tilesets.json`;
  */
 export const OBJECT_SHEET_DIRS: ReadonlyArray<string> = [`${ART_DIR}/world`];
 
-/** Every sprite tree mounted beside the publicDir: its URL prefix and the repo folder it serves. */
+/** Every content tree mounted beside the publicDir: its URL prefix and the repo folder it serves. */
 export const SPRITE_MOUNTS: ReadonlyArray<{ url: string; dir: string }> = [
 	{ url: ART_URL, dir: ART_DIR },
+	{ url: AUDIO_URL, dir: AUDIO_DIR },
 ];
 
 /** The repo-relative file a served URL (`/art/y.png`, `/maps/z.json`) reads from. */

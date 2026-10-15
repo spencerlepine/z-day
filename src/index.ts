@@ -150,17 +150,17 @@ import { enterRoom } from './systems/world/RoomEntry';
 import { RoomMobSnapshots } from './systems/world/RoomMobSnapshots';
 
 /** Menu open/close sounds for the inventory and map overlays. */
-const INVENTORY_OPEN_SOUND = '/sfx/ui/inventory-open.ogg';
-const INVENTORY_CLOSE_SOUND = '/sfx/ui/inventory-close.ogg';
-const MAP_OPEN_SOUND = '/sfx/ui/map-open.ogg';
-const MAP_CLOSE_SOUND = '/sfx/ui/map-close.ogg';
+const INVENTORY_OPEN_SOUND = '/audio/ui/inventory-open.ogg';
+const INVENTORY_CLOSE_SOUND = '/audio/ui/inventory-close.ogg';
+const MAP_OPEN_SOUND = '/audio/ui/map-open.ogg';
+const MAP_CLOSE_SOUND = '/audio/ui/map-close.ogg';
 
 /**
  * One-shot music sting for the death screen. Played from `handleDeath` rather than as the
  * DEATH screen's `openSound`, because the death screen is shown directly, not through a
  * ScreenManager transition. It is music, so the music toggle silences it.
  */
-const DEATH_STING = '/sfx/music/death-sting.ogg';
+const DEATH_STING = '/audio/music/death-sting.ogg';
 
 /**
  * The DOM screens shown before an episode starts. While one is up the game loop idles and input

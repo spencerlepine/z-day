@@ -12,8 +12,8 @@ import { ContainerSite, ContainerType } from '../vocabulary.mjs';
 
 // Below ground: drips and grinding rock over the underground bed, the old hoist creaking somewhere.
 export const MINE_AMBIENCE = {
-  ambientSounds: ['/sfx/ambient/oneshots/drip.ogg', '/sfx/ambient/oneshots/stone-grind.ogg', '/sfx/ambient/oneshots/far-scrape.ogg', '/sfx/ambient/oneshots/metal-creak.ogg'],
-  ambientBed: '/sfx/ambient/loops/underground.ogg',
+  ambientSounds: ['/audio/ambient/oneshots/drip.ogg', '/audio/ambient/oneshots/stone-grind.ogg', '/audio/ambient/oneshots/far-scrape.ogg', '/audio/ambient/oneshots/metal-creak.ogg'],
+  ambientBed: '/audio/ambient/loops/underground.ogg',
 };
 
 // The mine company's stores: wooden crates, toolboxes and barrels; little metal, no cardboard.

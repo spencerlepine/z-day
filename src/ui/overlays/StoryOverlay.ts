@@ -3,7 +3,7 @@ import { menuKeyHint, HintSource, type KeyHint } from '../MenuKeyHintHUD';
 import { screenManager, type Screen, type ScreenId } from '../ScreenManager';
 
 /** A soft typewriter key on each page turn — the one place every story surface advances. */
-const PAGE_TURN_SOUND = '/sfx/ui/dialog-advance.ogg';
+const PAGE_TURN_SOUND = '/audio/ui/dialog-advance.ogg';
 
 /**
  * StoryOverlay — the paging machinery every full-screen story pause shares.

@@ -52,9 +52,9 @@ export interface MapAmbience {
 
 /** Rain audio, global to every map: the bed by `indoor`, and the one-shots added to the pool. */
 export const RAIN_AUDIO = {
-	outdoorBed: '/sfx/ambient/loops/forest.ogg',
-	indoorBed: '/sfx/ambient/loops/interior.ogg',
-	sounds: ['/sfx/ambient/oneshots/thunder-far.ogg'],
+	outdoorBed: '/audio/ambient/loops/forest.ogg',
+	indoorBed: '/audio/ambient/loops/interior.ogg',
+	sounds: ['/audio/ambient/oneshots/thunder-far.ogg'],
 };
 
 /** The bed and one-shot pool for a map in the given weather. */

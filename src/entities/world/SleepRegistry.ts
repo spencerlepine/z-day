@@ -51,4 +51,4 @@ export const WAKE_TIME_OF_DAY = 0.32;
 /** Milliseconds the screen holds black between the fade out and the fade back in. */
 export const SLEEP_HOLD_MS = 900;
 
-export const SLEEP_SOUND = '/sfx/world/sleep.ogg';
+export const SLEEP_SOUND = '/audio/sfx/world/sleep.ogg';

@@ -59,10 +59,10 @@ export const CROW_TYPES: Record<CrowType, CrowTypeDef> = {
 	[CrowType.CARRION]: {
 		sprite: '/art/world/characters/passive/animals/crow/',
 		sounds: {
-			cawSound: '/sfx/voice/crow/caw.ogg',
+			cawSound: '/audio/sfx/voice/crow/caw.ogg',
 			cawIntervalRange: [7, 20],
 			cawPitchVariation: 0.08,
-			takeoffSound: '/sfx/voice/crow/wing-flap.ogg',
+			takeoffSound: '/audio/sfx/voice/crow/wing-flap.ogg',
 		},
 		stats: {
 			flySpeed: 3.2,

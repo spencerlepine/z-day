@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { readdirSync, readFileSync, statSync } from 'fs';
 import { join } from 'path';
+import { parse } from 'yaml';
 import { PUBLIC_DIR, SPRITE_MOUNTS } from '../../content/servedPaths';
 
 const REPO_ROOT = join(__dirname, '..', '..');
@@ -21,9 +22,12 @@ function walk(dir: string, out: string[] = []): string[] {
 describe('asset credits', () => {
 	it('includes every standardized credit record in Credits', () => {
 		const credits = readFileSync(
-			join(REPO_ROOT, 'src', 'ui', 'screens', 'CreditsScreenUI.ts'),
+			join(REPO_ROOT, 'content', 'data', 'credits.yaml'),
 			'utf8',
 		);
+		const shown = (parse(credits) as { text?: string }[])
+			.map((c) => c.text ?? '')
+			.join('\n');
 		const creditFiles = ASSET_DIRS.flatMap((dir) =>
 			walk(dir).filter((file) =>
 				CREDIT_FILE_RE.test(
@@ -42,8 +46,8 @@ describe('asset credits', () => {
 				`${creditFile} must contain an official one-line credit`,
 			).toMatch(/^[^\r\n]+$/);
 			expect(
-				credits,
-				`${creditFile} is missing from Credits: ${credit}`,
+				shown,
+				`${creditFile} is missing from credits.yaml: ${credit}`,
 			).toContain(credit);
 		}
 	});

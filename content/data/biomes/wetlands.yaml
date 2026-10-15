@@ -37,7 +37,7 @@
     - { block: 3, chance: 0.5, shore: 2, canCross: false, objects: { cattails-*: 3, reeds-*: 3 } }
     - { block: 3, chance: 0.25, water: true, canCross: false, objects: { lily-pad-*: 3 } }
   spawnTables: [swamp]
-  ambient: /sfx/ambient/loops/swamp.ogg
+  ambient: /audio/ambient/loops/swamp.ogg
   weather: { fog: 4, rain: 3, clear: 3 }
   effects: []
 
@@ -77,7 +77,7 @@
     - { block: 3, chance: 0.6, shore: 2, canCross: false, objects: { reeds-variation-*: 4, cattails-variation-*: 3, fern-clump-*: 1 } }
     - { block: 3, chance: 0.3, water: true, canCross: false, objects: { lily-pad-*: 3 } }
   spawnTables: [mangrove]
-  ambient: /sfx/ambient/loops/swamp.ogg
+  ambient: /audio/ambient/loops/swamp.ogg
   weather: { rain: 4, fog: 3, clear: 3 }
   effects: []
 
@@ -109,7 +109,7 @@
     - { block: 3, chance: 0.5, shore: 2, canCross: false, objects: { cattails-*: 3, reeds-*: 4, tall-grass-variation-*: 1 } }
     - { block: 3, chance: 0.2, water: true, canCross: false, objects: { lily-pad-*: 3 } }
   spawnTables: [lake]
-  ambient: /sfx/ambient/loops/shore.ogg
+  ambient: /audio/ambient/loops/shore.ogg
   weather: { clear: 6, rain: 3, fog: 1 }
   effects: []
 
@@ -131,6 +131,6 @@
   forest: null
   props: []
   spawnTables: [ocean]
-  ambient: /sfx/ambient/loops/waves.ogg
+  ambient: /audio/ambient/loops/waves.ogg
   weather: { clear: 5, rain: 3, storm: 2 }
   effects: []

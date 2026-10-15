@@ -439,7 +439,7 @@ function keyedDoorDefs(): Record<KeyedDoorType, InteractableDef> {
 				},
 				fallbackColor: { intact: 0x4a4a4a, damaged: 0x333333 },
 				tileHeight: 1,
-				interactSound: '/sfx/world/door-metal.ogg',
+				interactSound: '/audio/sfx/world/door-metal.ogg',
 			},
 		]),
 	) as Record<KeyedDoorType, InteractableDef>;
@@ -481,7 +481,7 @@ function stairDefs(): Record<StairType, InteractableDef> {
 						fallbackColor: { intact: 0x4a3c2c, damaged: 0x4a3c2c },
 						tileHeight: vertical ? length : 1,
 						...(!vertical && length === 2 ? { tileWidth: 2 } : {}),
-						interactSound: '/sfx/footsteps/dirt.ogg',
+						interactSound: '/audio/sfx/footsteps/dirt.ogg',
 					},
 				]);
 			}
@@ -511,7 +511,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
 		},
 		fallbackColor: { intact: 0x8a6a4a, damaged: 0x5a4632 },
 		tileHeight: 1,
-		interactSound: '/sfx/world/door-metal.ogg',
+		interactSound: '/audio/sfx/world/door-metal.ogg',
 	},
 	[InteractableType.METAL_DOOR]: {
 		type: InteractableType.METAL_DOOR,
@@ -530,7 +530,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
 		},
 		fallbackColor: { intact: 0x6b6b6b, damaged: 0x4a4a4a },
 		tileHeight: 1,
-		interactSound: '/sfx/world/door-metal.ogg',
+		interactSound: '/audio/sfx/world/door-metal.ogg',
 	},
 	[InteractableType.INDUSTRIAL_DOOR]: {
 		type: InteractableType.INDUSTRIAL_DOOR,
@@ -550,7 +550,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
 		},
 		fallbackColor: { intact: 0x4a4a4a, damaged: 0x333333 },
 		tileHeight: 1,
-		interactSound: '/sfx/world/door-metal.ogg',
+		interactSound: '/audio/sfx/world/door-metal.ogg',
 	},
 	// The three keyed doors. Built from a table rather than written out three times: they differ
 	// only in the key they demand and the line they refuse with, and spelling out three near-copies
@@ -584,7 +584,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
 		},
 		fallbackColor: { intact: 0x505638, damaged: 0x16161c },
 		tileHeight: 1,
-		interactSound: '/sfx/world/door-metal.ogg',
+		interactSound: '/audio/sfx/world/door-metal.ogg',
 	},
 	/**
 	 * The ladder up out of a bunker — the bunker room's exit, standing where a wall door would, at the
@@ -607,7 +607,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
 		},
 		fallbackColor: { intact: 0x6a6e72, damaged: 0x6a6e72 },
 		tileHeight: 1,
-		interactSound: '/sfx/world/door-metal.ogg',
+		interactSound: '/audio/sfx/world/door-metal.ogg',
 	},
 	/** The storm / root cellar's wooden doors (models/cellar-hatch/): BUNKER_HATCH in wood. */
 	[InteractableType.CELLAR_HATCH]: {
@@ -626,7 +626,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
 		},
 		fallbackColor: { intact: 0x6a5a44, damaged: 0x16161c },
 		tileHeight: 1,
-		interactSound: '/sfx/world/wood-break.ogg',
+		interactSound: '/audio/sfx/world/wood-break.ogg',
 	},
 	/** The street manhole (models/manholes/): BUNKER_HATCH in cast iron, its cover levered aside. */
 	[InteractableType.MANHOLE]: {
@@ -645,7 +645,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
 		},
 		fallbackColor: { intact: 0x4c4c48, damaged: 0x16161c },
 		tileHeight: 1,
-		interactSound: '/sfx/world/door-metal.ogg',
+		interactSound: '/audio/sfx/world/door-metal.ogg',
 	},
 	/** The woods' old mine adit (models/mine-adit/): CELLAR_HATCH as a timber collar, its boards pried off. */
 	[InteractableType.MINE_ADIT]: {
@@ -664,7 +664,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
 		},
 		fallbackColor: { intact: 0x5a4a3a, damaged: 0x16161c },
 		tileHeight: 1,
-		interactSound: '/sfx/world/wood-break.ogg',
+		interactSound: '/audio/sfx/world/wood-break.ogg',
 	},
 	/** Vesper Mine's timber adit (models/mine-entrances/): 2x2, the boards pried off the portal, then walked into. */
 	[InteractableType.MINE_PORTAL_TIMBER]: {
@@ -683,7 +683,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
 		fallbackColor: { intact: 0x5a4a3a, damaged: 0x16161c },
 		tileHeight: 2,
 		tileWidth: 2,
-		interactSound: '/sfx/world/wood-break.ogg',
+		interactSound: '/audio/sfx/world/wood-break.ogg',
 	},
 	/** The later concrete adit: 2x2, its rusted steel grate door forced and swung wide. */
 	[InteractableType.MINE_PORTAL_CONCRETE]: {
@@ -702,7 +702,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
 		fallbackColor: { intact: 0x5c5a56, damaged: 0x16161c },
 		tileHeight: 2,
 		tileWidth: 2,
-		interactSound: '/sfx/world/door-metal.ogg',
+		interactSound: '/audio/sfx/world/door-metal.ogg',
 	},
 	/** The caved portal's low crawl gap through the rubble: 2x2, walked into. */
 	[InteractableType.MINE_PORTAL_CAVED]: {
@@ -718,7 +718,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
 		fallbackColor: { intact: 0x4a3c2c, damaged: 0x4a3c2c },
 		tileHeight: 2,
 		tileWidth: 2,
-		interactSound: '/sfx/footsteps/dirt.ogg',
+		interactSound: '/audio/sfx/footsteps/dirt.ogg',
 	},
 	/** A side door (models/side-doors/): opened on approach like DOOR, drawn 1x2 (the link on the bottom cell). One frame, open or shut. */
 	[InteractableType.SIDE_DOOR]: {
@@ -734,7 +734,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
 		},
 		fallbackColor: { intact: 0x5a4632, damaged: 0x3a2e20 },
 		tileHeight: 2,
-		interactSound: '/sfx/world/door-metal.ogg',
+		interactSound: '/audio/sfx/world/door-metal.ogg',
 	},
 	/** A cave mouth in a rock cliff's colours (models/cave-entrances/): 2x2, walked into. */
 	[InteractableType.CAVE_MOUTH_ROCK]: {
@@ -750,7 +750,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
 		fallbackColor: { intact: 0x36373c, damaged: 0x36373c },
 		tileHeight: 2,
 		tileWidth: 2,
-		interactSound: '/sfx/footsteps/dirt.ogg',
+		interactSound: '/audio/sfx/footsteps/dirt.ogg',
 	},
 	/** A cave mouth in a sandstone cliff's colours (models/cave-entrances/): 2x2, walked into. */
 	[InteractableType.CAVE_MOUTH_SAND]: {
@@ -766,7 +766,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
 		fallbackColor: { intact: 0x74563a, damaged: 0x74563a },
 		tileHeight: 2,
 		tileWidth: 2,
-		interactSound: '/sfx/footsteps/dirt.ogg',
+		interactSound: '/audio/sfx/footsteps/dirt.ogg',
 	},
 	/** The open shaft collar: 2x2 and flat, its planks heaved off, then the shaft stepped into (down to the ore workings). */
 	[InteractableType.MINE_SHAFT_COLLAR]: {
@@ -786,7 +786,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
 		fallbackColor: { intact: 0x5a4a3a, damaged: 0x16161c },
 		tileHeight: 2,
 		tileWidth: 2,
-		interactSound: '/sfx/world/wood-break.ogg',
+		interactSound: '/audio/sfx/world/wood-break.ogg',
 	},
 	/** A padlocked plank hatch in a fieldstone kerb: CELLAR_HATCH for the mine. */
 	[InteractableType.MINE_GROUND_HATCH]: {
@@ -805,7 +805,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
 		},
 		fallbackColor: { intact: 0x5a4a3a, damaged: 0x16161c },
 		tileHeight: 1,
-		interactSound: '/sfx/world/wood-break.ogg',
+		interactSound: '/audio/sfx/world/wood-break.ogg',
 	},
 	[InteractableType.MINE_CLIFF_LADDER]: {
 		type: InteractableType.MINE_CLIFF_LADDER,
@@ -819,7 +819,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
 		},
 		fallbackColor: { intact: 0x6a5a44, damaged: 0x6a5a44 },
 		tileHeight: 2,
-		interactSound: '/sfx/world/wood-break.ogg',
+		interactSound: '/audio/sfx/world/wood-break.ogg',
 	},
 	/** The timber mine ladder up, two cells tall in a north-wall slot (its link the slot's lower cell): LADDER_UP for the mine. */
 	[InteractableType.MINE_LADDER_UP]: {
@@ -834,7 +834,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
 		},
 		fallbackColor: { intact: 0x6a5a44, damaged: 0x6a5a44 },
 		tileHeight: 2,
-		interactSound: '/sfx/world/wood-break.ogg',
+		interactSound: '/audio/sfx/world/wood-break.ogg',
 	},
 	/** The cage's shaft gate at the bottom of the headframe's shaft, two cells tall in a north-wall slot: slid up by hand, then the cage walked into. */
 	[InteractableType.MINE_CAGE_GATE]: {
@@ -853,7 +853,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
 		},
 		fallbackColor: { intact: 0x5a4a3a, damaged: 0x2a2a2e },
 		tileHeight: 2,
-		interactSound: '/sfx/world/door-metal.ogg',
+		interactSound: '/audio/sfx/world/door-metal.ogg',
 	},
 	/** A grated ladder hole in the rock floor: the grate lifted off, then the ladder stepped onto. */
 	[InteractableType.MINE_LADDER_HOLE]: {
@@ -872,7 +872,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
 		},
 		fallbackColor: { intact: 0x44341e, damaged: 0x16161c },
 		tileHeight: 1,
-		interactSound: '/sfx/world/door-metal.ogg',
+		interactSound: '/audio/sfx/world/door-metal.ogg',
 	},
 	/** An iron-strapped winze hatch: heaved over, then the ladder down stepped onto (L1's goes straight down to the flooded deep). */
 	[InteractableType.MINE_WINZE_HATCH]: {
@@ -891,7 +891,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
 		},
 		fallbackColor: { intact: 0x5a4a3a, damaged: 0x16161c },
 		tileHeight: 1,
-		interactSound: '/sfx/world/wood-break.ogg',
+		interactSound: '/audio/sfx/world/wood-break.ogg',
 	},
 	/** A sheer ore chute in the floor: stepping in drops the player to the level below, like FLOOR_HOLE. */
 	[InteractableType.MINE_ORE_PASS]: {
@@ -907,7 +907,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
 		},
 		fallbackColor: { intact: 0x16161c, damaged: 0x16161c },
 		tileHeight: 1,
-		interactSound: '/sfx/world/wood-break.ogg',
+		interactSound: '/audio/sfx/world/wood-break.ogg',
 	},
 	/** A rope tied off at a hole's lip, down into the Motherlode: walked onto, like FLOOR_HOLE. */
 	[InteractableType.MINE_ROPE_DESCENT]: {
@@ -923,7 +923,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
 		},
 		fallbackColor: { intact: 0x16161c, damaged: 0x16161c },
 		tileHeight: 1,
-		interactSound: '/sfx/world/wood-break.ogg',
+		interactSound: '/audio/sfx/world/wood-break.ogg',
 	},
 	/** The wooden ladder up out of a cellar: BUNKER_LADDER in wood. */
 	[InteractableType.CELLAR_LADDER]: {
@@ -938,7 +938,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
 		},
 		fallbackColor: { intact: 0x6a5a44, damaged: 0x6a5a44 },
 		tileHeight: 1,
-		interactSound: '/sfx/world/wood-break.ogg',
+		interactSound: '/audio/sfx/world/wood-break.ogg',
 	},
 	/** The interior floor trapdoor (models/vertical-links/): CELLAR_HATCH set flush in the floorboards. */
 	[InteractableType.TRAPDOOR]: {
@@ -957,7 +957,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
 		},
 		fallbackColor: { intact: 0x6a5a44, damaged: 0x16161c },
 		tileHeight: 1,
-		interactSound: '/sfx/world/wood-break.ogg',
+		interactSound: '/audio/sfx/world/wood-break.ogg',
 	},
 	[InteractableType.FLOOR_HOLE]: {
 		type: InteractableType.FLOOR_HOLE,
@@ -972,7 +972,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
 		},
 		fallbackColor: { intact: 0x16161c, damaged: 0x16161c },
 		tileHeight: 1,
-		interactSound: '/sfx/world/wood-break.ogg',
+		interactSound: '/audio/sfx/world/wood-break.ogg',
 	},
 	[InteractableType.STAIRS_DOWN]: {
 		type: InteractableType.STAIRS_DOWN,
@@ -988,7 +988,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
 		},
 		fallbackColor: { intact: 0x4a3c2c, damaged: 0x4a3c2c },
 		tileHeight: 2,
-		interactSound: '/sfx/footsteps/dirt.ogg',
+		interactSound: '/audio/sfx/footsteps/dirt.ogg',
 	},
 	[InteractableType.STAIRS_UP]: {
 		type: InteractableType.STAIRS_UP,
@@ -1003,7 +1003,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
 		},
 		fallbackColor: { intact: 0x6a5a44, damaged: 0x6a5a44 },
 		tileHeight: 1,
-		interactSound: '/sfx/footsteps/dirt.ogg',
+		interactSound: '/audio/sfx/footsteps/dirt.ogg',
 	},
 	[InteractableType.LADDER_UP]: {
 		type: InteractableType.LADDER_UP,
@@ -1017,7 +1017,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
 		},
 		fallbackColor: { intact: 0x6a5a44, damaged: 0x6a5a44 },
 		tileHeight: 1,
-		interactSound: '/sfx/world/wood-break.ogg',
+		interactSound: '/audio/sfx/world/wood-break.ogg',
 	},
 	[InteractableType.LADDER_HOLE]: {
 		type: InteractableType.LADDER_HOLE,
@@ -1032,7 +1032,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
 		},
 		fallbackColor: { intact: 0x16161c, damaged: 0x16161c },
 		tileHeight: 1,
-		interactSound: '/sfx/world/wood-break.ogg',
+		interactSound: '/audio/sfx/world/wood-break.ogg',
 	},
 	/** A dug hole in woods/grass with a rough ladder going down (models/ladder-holes/): LADDER_HOLE in dirt. */
 	[InteractableType.LADDER_HOLE_DIRT]: {
@@ -1048,7 +1048,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
 		},
 		fallbackColor: { intact: 0x44341e, damaged: 0x44341e },
 		tileHeight: 1,
-		interactSound: '/sfx/world/wood-break.ogg',
+		interactSound: '/audio/sfx/world/wood-break.ogg',
 	},
 	/** An open utility shaft in a concrete pad (models/ladder-holes/): LADDER_HOLE in steel. */
 	[InteractableType.LADDER_HOLE_GRATE]: {
@@ -1064,7 +1064,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
 		},
 		fallbackColor: { intact: 0x505050, damaged: 0x505050 },
 		tileHeight: 1,
-		interactSound: '/sfx/world/door-metal.ogg',
+		interactSound: '/audio/sfx/world/door-metal.ogg',
 	},
 	/**
 	 * The surface vent-shaft housing (models/vent-links/): MANHOLE as a standing vent stack. Not `flat`, and
@@ -1085,7 +1085,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
 		},
 		fallbackColor: { intact: 0x666a68, damaged: 0x16161c },
 		tileHeight: 1,
-		interactSound: '/sfx/world/door-metal.ogg',
+		interactSound: '/audio/sfx/world/door-metal.ogg',
 	},
 	/**
 	 * A wall vent (models/vent-links/) in a north-wall slot, as a level link (`wall-vent`) both ways: the
@@ -1106,7 +1106,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
 		},
 		fallbackColor: { intact: 0x666a68, damaged: 0x16161c },
 		tileHeight: 1,
-		interactSound: '/sfx/world/door-metal.ogg',
+		interactSound: '/audio/sfx/world/door-metal.ogg',
 	},
 	/**
 	 * A doorway threshold — the floor tile at the end of a passage that leads to another map.
@@ -1134,7 +1134,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
 		},
 		fallbackColor: { intact: 0xe8e7ed, damaged: 0xe8e7ed },
 		tileHeight: 1,
-		interactSound: '/sfx/footsteps/dirt.ogg',
+		interactSound: '/audio/sfx/footsteps/dirt.ogg',
 	},
 	/**
 	 * A trail's exit — an invisible rectangle across a forest border's opening, a few tiles out from
@@ -1156,7 +1156,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
 		},
 		fallbackColor: { intact: 0xe8e7ed, damaged: 0xe8e7ed },
 		tileHeight: 1,
-		interactSound: '/sfx/footsteps/dirt.ogg',
+		interactSound: '/audio/sfx/footsteps/dirt.ogg',
 	},
 	[InteractableType.WOODEN_DOOR]: {
 		type: InteractableType.WOODEN_DOOR,
@@ -1178,7 +1178,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
 		},
 		fallbackColor: { intact: 0xa0522d, damaged: 0x654321 },
 		tileHeight: 1,
-		interactSound: '/sfx/world/wood-break.ogg',
+		interactSound: '/audio/sfx/world/wood-break.ogg',
 	},
 	[InteractableType.METAL_BOX]: {
 		type: InteractableType.METAL_BOX,
@@ -1191,8 +1191,8 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
 		chestSlots: CHEST_SLOTS,
 		chestOpenHintLabel: 'to search',
 		chestSounds: {
-			open: '/sfx/world/container-open.ogg',
-			close: '/sfx/world/container-close.ogg',
+			open: '/audio/sfx/world/container-open.ogg',
+			close: '/audio/sfx/world/container-close.ogg',
 		},
 		lootTable: [
 			{
@@ -1277,7 +1277,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
 		},
 		fallbackColor: { intact: 0x556b2f, damaged: 0x3b4a23 },
 		tileHeight: 1,
-		interactSound: '/sfx/world/container-open.ogg',
+		interactSound: '/audio/sfx/world/container-open.ogg',
 	},
 	[InteractableType.WOODEN_BARREL]: {
 		type: InteractableType.WOODEN_BARREL,
@@ -1310,7 +1310,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
 		},
 		fallbackColor: { intact: 0x8b6914, damaged: 0x5c4a0e },
 		tileHeight: 1,
-		interactSound: '/sfx/world/barrel-break.ogg',
+		interactSound: '/audio/sfx/world/barrel-break.ogg',
 		smashEffect: VfxEffect.SMASH_WOOD,
 	},
 	[InteractableType.METAL_BARREL]: {
@@ -1359,7 +1359,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
 		},
 		fallbackColor: { intact: 0x5a5a5a, damaged: 0x3d3d3d },
 		tileHeight: 1,
-		interactSound: '/sfx/world/container-open.ogg',
+		interactSound: '/audio/sfx/world/container-open.ogg',
 		smashEffect: VfxEffect.SMASH_METAL,
 	},
 	[InteractableType.WOODEN_CRATE]: {
@@ -1416,7 +1416,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
 		},
 		fallbackColor: { intact: 0x9b7b3a, damaged: 0x6b5528 },
 		tileHeight: 1,
-		interactSound: '/sfx/world/wood-break.ogg',
+		interactSound: '/audio/sfx/world/wood-break.ogg',
 		smashEffect: VfxEffect.SMASH_WOOD,
 	},
 	[InteractableType.METAL_CRATE]: {
@@ -1564,7 +1564,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
 		},
 		fallbackColor: { intact: 0x4a5a4a, damaged: 0x333d33 },
 		tileHeight: 1,
-		interactSound: '/sfx/world/container-open.ogg',
+		interactSound: '/audio/sfx/world/container-open.ogg',
 		smashEffect: VfxEffect.SMASH_METAL,
 	},
 	[InteractableType.AMMO_CRATE_STACK]: {
@@ -1578,8 +1578,8 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
 		chestSlots: CHEST_SLOTS,
 		chestOpenHintLabel: 'to search',
 		chestSounds: {
-			open: '/sfx/world/container-open.ogg',
-			close: '/sfx/world/container-close.ogg',
+			open: '/audio/sfx/world/container-open.ogg',
+			close: '/audio/sfx/world/container-close.ogg',
 		},
 		lootTable: [
 			{
@@ -1669,7 +1669,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
 		},
 		fallbackColor: { intact: 0x4a5a3a, damaged: 0x333d28 },
 		tileHeight: 1,
-		interactSound: '/sfx/world/container-open.ogg',
+		interactSound: '/audio/sfx/world/container-open.ogg',
 	},
 	[InteractableType.SUPPLY_CRATE_STACK]: {
 		type: InteractableType.SUPPLY_CRATE_STACK,
@@ -1798,7 +1798,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
 		},
 		fallbackColor: { intact: 0x7a6a3a, damaged: 0x54492a },
 		tileHeight: 1,
-		interactSound: '/sfx/world/wood-break.ogg',
+		interactSound: '/audio/sfx/world/wood-break.ogg',
 		smashEffect: VfxEffect.SMASH_WOOD,
 	},
 	[InteractableType.TOOLBOX]: {
@@ -1811,8 +1811,8 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
 		chestSlots: CHEST_SLOTS,
 		chestOpenHintLabel: 'to search',
 		chestSounds: {
-			open: '/sfx/world/toolbox-open.ogg',
-			close: '/sfx/world/toolbox-close.ogg',
+			open: '/audio/sfx/world/toolbox-open.ogg',
+			close: '/audio/sfx/world/toolbox-close.ogg',
 		},
 		lootTable: [
 			{ itemId: ItemId.DUCT_TAPE, chance: 0.6, minQuantity: 1, maxQuantity: 2 },
@@ -1881,7 +1881,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
 		},
 		fallbackColor: { intact: 0x7a3a2a, damaged: 0x54281d },
 		tileHeight: 1,
-		interactSound: '/sfx/world/toolbox-open.ogg',
+		interactSound: '/audio/sfx/world/toolbox-open.ogg',
 	},
 	[InteractableType.FIRST_AID_KIT]: {
 		type: InteractableType.FIRST_AID_KIT,
@@ -1893,8 +1893,8 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
 		chestSlots: CHEST_SLOTS,
 		chestOpenHintLabel: 'to search',
 		chestSounds: {
-			open: '/sfx/world/container-open.ogg',
-			close: '/sfx/world/container-close.ogg',
+			open: '/audio/sfx/world/container-open.ogg',
+			close: '/audio/sfx/world/container-close.ogg',
 		},
 		lootTable: [
 			{ itemId: ItemId.BANDAGE, chance: 0.7, minQuantity: 1, maxQuantity: 3 },
@@ -1920,7 +1920,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
 		},
 		fallbackColor: { intact: 0x9a9484, damaged: 0x5c5850 },
 		tileHeight: 1,
-		interactSound: '/sfx/world/container-open.ogg',
+		interactSound: '/audio/sfx/world/container-open.ogg',
 	},
 	[InteractableType.CARDBOARD_BOX_PILE]: {
 		type: InteractableType.CARDBOARD_BOX_PILE,
@@ -2003,7 +2003,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
 		},
 		fallbackColor: { intact: 0x8a7350, damaged: 0x5e4e37 },
 		tileHeight: 1,
-		interactSound: '/sfx/world/cardboard-break.ogg',
+		interactSound: '/audio/sfx/world/cardboard-break.ogg',
 		smashEffect: VfxEffect.SMASH_CARDBOARD,
 	},
 	[InteractableType.WOODEN_CHEST]: {
@@ -2049,7 +2049,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
 		},
 		fallbackColor: { intact: 0x46342a, damaged: 0x30241d },
 		tileHeight: 1,
-		interactSound: '/sfx/world/wood-break.ogg',
+		interactSound: '/audio/sfx/world/wood-break.ogg',
 		smashEffect: VfxEffect.SMASH_WOOD,
 	},
 	[InteractableType.WOODEN_TALL_CABINET]: {
@@ -2062,8 +2062,8 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
 		chestSlots: CHEST_SLOTS,
 		chestOpenHintLabel: 'to search',
 		chestSounds: {
-			open: '/sfx/world/container-open.ogg',
-			close: '/sfx/world/container-close.ogg',
+			open: '/audio/sfx/world/container-open.ogg',
+			close: '/audio/sfx/world/container-close.ogg',
 		},
 		lootTable: [
 			{ itemId: ItemId.BEANS, chance: 0.5, minQuantity: 1, maxQuantity: 2 },
@@ -2114,7 +2114,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
 		},
 		fallbackColor: { intact: 0x5c4330, damaged: 0x3e2d20 },
 		tileHeight: 2,
-		interactSound: '/sfx/world/container-open.ogg',
+		interactSound: '/audio/sfx/world/container-open.ogg',
 	},
 	[InteractableType.METAL_TALL_CABINET]: {
 		type: InteractableType.METAL_TALL_CABINET,
@@ -2127,8 +2127,8 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
 		chestSlots: CHEST_SLOTS,
 		chestOpenHintLabel: 'to search',
 		chestSounds: {
-			open: '/sfx/world/container-open.ogg',
-			close: '/sfx/world/container-close.ogg',
+			open: '/audio/sfx/world/container-open.ogg',
+			close: '/audio/sfx/world/container-close.ogg',
 		},
 		lootTable: [
 			{ itemId: ItemId.AMMO_9MM, chance: 0.5, minQuantity: 8, maxQuantity: 20 },
@@ -2187,7 +2187,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
 		},
 		fallbackColor: { intact: 0x4c5559, damaged: 0x353c3f },
 		tileHeight: 2,
-		interactSound: '/sfx/world/container-open.ogg',
+		interactSound: '/audio/sfx/world/container-open.ogg',
 	},
 	[InteractableType.FENCE_GATE]: {
 		type: InteractableType.FENCE_GATE,
@@ -2211,7 +2211,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
 		},
 		fallbackColor: { intact: 0x7a7a7a, damaged: 0x5a5a5a },
 		tileHeight: 1,
-		interactSound: '/sfx/world/wire-cut.ogg',
+		interactSound: '/audio/sfx/world/wire-cut.ogg',
 		smashEffect: VfxEffect.SMASH_METAL,
 	},
 	[InteractableType.METAL_FENCE_TL]: makeFenceDef(
@@ -2266,7 +2266,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
 		fallbackColor: { intact: 0x8b6914, damaged: 0x8b6914 },
 		tileHeight: 1,
 		// Reading, not opening: the page flip, not a door creak.
-		interactSound: '/sfx/ui/page.ogg',
+		interactSound: '/audio/ui/page.ogg',
 	},
 	// `durability` 9999 so an explosion never knocks it into DAMAGED: that frame is the repaired one.
 	[InteractableType.GENERATOR]: {
@@ -2281,7 +2281,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
 		fallbackColor: { intact: 0x6b5a2e, damaged: 0x7a6a34 },
 		tileHeight: 2,
 		tileWidth: 2,
-		interactSound: '/sfx/world/door-metal.ogg',
+		interactSound: '/audio/sfx/world/door-metal.ogg',
 	},
 };
 
@@ -2316,7 +2316,7 @@ function makeFenceDef(
 		},
 		fallbackColor: { intact: 0x7a7a7a, damaged: 0x5a5a5a },
 		tileHeight: 1,
-		interactSound: '/sfx/world/wire-cut.ogg',
+		interactSound: '/audio/sfx/world/wire-cut.ogg',
 		smashEffect: VfxEffect.SMASH_METAL,
 	};
 }

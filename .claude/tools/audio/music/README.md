@@ -6,7 +6,7 @@ survival horror, 16-bit pixel art). It works like the art pipeline:
 ```
 style-guide.yaml        shared sonic identity (the "color palette")
 song-schemas/*.yaml     one human-editable model per song (the "models/")
-generate.py             the parent renderer: model -> output/<name>.wav/.ogg/.loop.json
+generate.py             the parent renderer: model -> output/<name>.wav/.loop.json + content/audio/music/<name>.ogg
 output/                 rendered music
 ```
 
@@ -76,7 +76,7 @@ OGG files. `loop.json` records the SHA-1 of the model, the style guide and the P
 - `output/<name>.wav`: 44.1 kHz, 16-bit stereo, normalized to **-16 LUFS integrated**,
   true peak ≤ -1 dBTP (the limiter aims 0.5 dB lower, so the OGG stays ≤ -1 dBTP after
   encoding). The same target applies to every song.
-- `output/<name>.ogg`: Vorbis q6 with `LOOPSTART` / `LOOPLENGTH` tags (in samples).
+- `content/audio/music/<name>.ogg` (the game's copy; with `--out DIR` it goes to `DIR` instead): Vorbis q6 with `LOOPSTART` / `LOOPLENGTH` tags (in samples).
 - `output/<name>.loop.json`: `loop_start_sample`, `loop_end_sample`, seconds, bars, tempo,
   loudness and hashes.
 - **Playback:** play from sample 0. When playback reaches `loop_end_sample`, jump to

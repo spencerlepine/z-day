@@ -343,7 +343,7 @@ const GEAR_SLOT_SILHOUETTES: Record<(typeof EQUIPMENT_SLOTS)[number], string> =
 const CAPACITY_NEAR_FULL = 0.9;
 
 /** Sound played when the active tab changes. */
-const PAGE_SCROLL_SOUND = '/sfx/ui/page.ogg';
+const PAGE_SCROLL_SOUND = '/audio/ui/page.ogg';
 
 /**
  * The map tab keeps the map's own open/close stings rather than the page-scroll click —
@@ -598,11 +598,11 @@ export class InventoryOverlay {
 	private highlightName: HTMLDivElement;
 	/** The "Sort inventory?" prompt. Owns the keyboard for as long as it is up — see `update`. */
 	private confirmModal = new ConfirmModal();
-	private static EQUIP_SOUND = '/sfx/items/equip-weapon.ogg';
-	private static UNEQUIP_SOUND = '/sfx/items/unequip-weapon.ogg';
-	private static EQUIP_ARMOR_SOUND = '/sfx/items/equip-armor.ogg';
-	private static UNEQUIP_ARMOR_SOUND = '/sfx/items/unequip-armor.ogg';
-	private static SORT_SOUND = '/sfx/items/pickup.ogg';
+	private static EQUIP_SOUND = '/audio/sfx/items/equip-weapon.ogg';
+	private static UNEQUIP_SOUND = '/audio/sfx/items/unequip-weapon.ogg';
+	private static EQUIP_ARMOR_SOUND = '/audio/sfx/items/equip-armor.ogg';
+	private static UNEQUIP_ARMOR_SOUND = '/audio/sfx/items/unequip-armor.ogg';
+	private static SORT_SOUND = '/audio/sfx/items/pickup.ogg';
 	/** The live gameplay weapon bar this menu borrows for its own weapon row — see `setSlotBarHud`. */
 	private slotBarHud: SlotBarMenuHost | null = null;
 

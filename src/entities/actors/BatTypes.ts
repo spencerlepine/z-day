@@ -75,10 +75,10 @@ export const BAT_TYPES: Record<BatType, BatTypeDef> = {
 		},
 		sounds: {
 			// Placeholders until the bat has its own voice: the rat's squeak, the crow's wing-flap.
-			squeakSound: '/sfx/voice/rat/squeak.ogg',
+			squeakSound: '/audio/sfx/voice/rat/squeak.ogg',
 			squeakIntervalRange: [9, 24],
 			squeakPitchVariation: 0.15,
-			takeoffSound: '/sfx/voice/crow/wing-flap.ogg',
+			takeoffSound: '/audio/sfx/voice/crow/wing-flap.ogg',
 		},
 		stats: {
 			flySpeed: 2.4,

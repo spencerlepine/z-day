@@ -9,26 +9,26 @@ import { Region } from '../vocabulary.mjs';
 // `interiorAmbience`. A region missing here falls back to the forest.
 export const regionAmbience = {
   [Region.FOREST]: {
-    ambientSounds: ['/sfx/ambient/oneshots/distant-groan.ogg', '/sfx/ambient/oneshots/tree-creak.ogg', '/sfx/ambient/oneshots/crow-far.ogg'],
+    ambientSounds: ['/audio/ambient/oneshots/distant-groan.ogg', '/audio/ambient/oneshots/tree-creak.ogg', '/audio/ambient/oneshots/crow-far.ogg'],
   },
   [Region.DOWNTOWN]: {
-    ambientSounds: ['/sfx/ambient/oneshots/distant-groan.ogg', '/sfx/ambient/oneshots/metal-creak.ogg', '/sfx/ambient/oneshots/crow-far.ogg'],
+    ambientSounds: ['/audio/ambient/oneshots/distant-groan.ogg', '/audio/ambient/oneshots/metal-creak.ogg', '/audio/ambient/oneshots/crow-far.ogg'],
   },
   [Region.SWAMP]: {
-    ambientSounds: ['/sfx/ambient/oneshots/distant-groan.ogg', '/sfx/ambient/oneshots/tree-creak.ogg'],
+    ambientSounds: ['/audio/ambient/oneshots/distant-groan.ogg', '/audio/ambient/oneshots/tree-creak.ogg'],
   },
 };
 
 export const interiorAmbience = {
-  ambientSounds: ['/sfx/ambient/oneshots/metal-creak.ogg', '/sfx/ambient/oneshots/drip.ogg', '/sfx/ambient/oneshots/pipe-knock.ogg'],
+  ambientSounds: ['/audio/ambient/oneshots/metal-creak.ogg', '/audio/ambient/oneshots/drip.ogg', '/audio/ambient/oneshots/pipe-knock.ogg'],
 };
 
-// Music — one `/sfx/music/<name>.ogg` per map, in clear weather and rain alike (`ambientMusic`).
+// Music — one `/audio/music/<name>.ogg` per map, in clear weather and rain alike (`ambientMusic`).
 // `overworld` is each chunk's track by chunk index (0-based, like `bosses`); `interior` the track of a
 // chunk's interiors where it differs from its overworld's (sparse). An interior takes, in order:
 // its network's (`byNetwork`), its bunker template's (`byTemplate`), its house kind's (`byKind`), its
 // parent interior's, else its chunk's `interior` / `overworld` track.
-const t = (name) => `/sfx/music/${name}.ogg`;
+const t = (name) => `/audio/music/${name}.ogg`;
 
 export const music = {
   overworld: [

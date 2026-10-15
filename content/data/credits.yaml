@@ -1,1 +1,751 @@
-  - credits.yaml  # every third-party asset: path/glob, author, source url, license, modified yes/no; tests fail on any art/audio file without an entry
+# Every third-party credit shown on the Credits screen (src/ui/screens/CreditsScreenUI.ts renders this file as-is).
+# sections: music | sound | art, shown in that order
+# fields:
+#   author, license: who made it and under what license (shown as "author — works (license)")
+#   text: optional; shown verbatim instead of that line (one line per row), for credits that must use the author's own wording
+#   works: title -> what was used; licenseFiles -> the license text file(s) beside the asset (repo-relative)
+# enforced by content/content.test.ts: every licenseFiles path exists
+
+- section: music
+  author: 'Kevin MacLeod (incompetech.com)'
+  license: 'CC BY 4.0'
+  text: |
+    "Wounded", "Grave Matters", "Hero Theme"
+    Kevin MacLeod (incompetech.com)
+    Licensed under Creative Commons: By Attribution 4.0
+    http://creativecommons.org/licenses/by/4.0/
+  works:
+    - title: 'Wounded'
+      licenseFiles:
+        - content/audio/music/title-license.txt
+    - title: 'Grave Matters'
+      licenseFiles:
+        - content/audio/music/death-sting-license.txt
+    - title: 'Hero Theme'
+      licenseFiles:
+        - content/audio/music/victory-sting-license.txt
+
+- section: music
+  author: 'Spencer Lepine'
+  license: 'Original work'
+  text: |
+    Original score
+    Spencer Lepine
+  works:
+    - title: 'Original score'
+      licenseFiles:
+        - content/audio/music/generated-music-license.txt
+
+- section: sound
+  author: 'Alex Kingsley (@alexyquest)'
+  license: 'CC BY 4.0'
+  works:
+    - title: '"Rat Scurry"'
+      licenseFiles:
+        - content/audio/sfx/voice/rat/scurry-license.txt
+
+- section: sound
+  author: 'Benboncan'
+  license: 'CC BY 4.0'
+  works:
+    - title: '"Carrion Crows.wav"'
+      licenseFiles:
+        - content/audio/sfx/voice/crow/caw-license.txt
+
+- section: sound
+  author: 'Blender Foundation (apricot.blender.org)'
+  license: 'CC BY 3.0'
+  works:
+    - title: '"sfx_throw" (Yo Frankie!)'
+      licenseFiles:
+        - content/audio/sfx/melee/throw-license.txt
+
+- section: sound
+  author: 'DrMrSir'
+  license: 'CC BY 4.0'
+  works:
+    - title: '"Roll.wav"'
+      licenseFiles:
+        - content/audio/sfx/footsteps/roll-license.txt
+
+- section: sound
+  author: 'For_Creators'
+  license: 'CC BY 4.0'
+  works:
+    - title: '"Korean deer sounds"'
+      licenseFiles:
+        - content/audio/sfx/voice/deer/distress-license.txt
+
+- section: sound
+  author: 'ajhartman42295'
+  license: 'CC0'
+  works:
+    - title: '"50 cal shot.wav"'
+      licenseFiles:
+        - content/audio/sfx/firearms/heavy-mg-license.txt
+
+- section: sound
+  author: 'araneses'
+  license: 'CC0'
+  works:
+    - title: '"MUS136_YSwanson+ARaneses_Week2 Foot Drag.wav"'
+      licenseFiles:
+        - content/audio/sfx/footsteps/shuffle-license.txt
+
+- section: sound
+  author: 'Archos'
+  license: 'CC0'
+  works:
+    - title: '"Slime 27.wav"'
+      licenseFiles:
+        - content/audio/sfx/enemies/poison-ball-impact-license.txt
+
+- section: sound
+  author: 'areniporgen'
+  license: 'CC0'
+  works:
+    - title: '"Magnum Research Desert Eagle"'
+      licenseFiles:
+        - content/audio/sfx/firearms/magnum-license.txt
+
+- section: sound
+  author: 'bbrocer'
+  license: 'CC0'
+  works:
+    - title: '"Unzip Zip with metal zipper sound.wav"'
+      licenseFiles:
+        - content/audio/ui/inventory-close-license.txt
+        - content/audio/ui/inventory-open-license.txt
+
+- section: sound
+  author: 'Ben Jaszczak et al. (Still North Media)'
+  license: 'CC0'
+  works:
+    - title: 'The Free Firearm Sound Library, "Walther PPQ" (X_31P)'
+      licenseFiles:
+        - content/audio/sfx/firearms/pistol-license.txt
+    - title: 'The Free Firearm Sound Library, "Winchester Model 12" (K_17P)'
+      licenseFiles:
+        - content/audio/sfx/firearms/shotgun-license.txt
+    - title: 'The Free Firearm Sound Library, "AR-15" (D_32P)'
+      licenseFiles:
+        - content/audio/sfx/firearms/rifle-license.txt
+    - title: 'The Free Firearm Sound Library, "Ruger Mark III" (R_30P)'
+      licenseFiles:
+        - content/audio/sfx/firearms/rimfire-license.txt
+
+- section: sound
+  author: 'BenjaminNelan'
+  license: 'CC0'
+  works:
+    - title: '"Door Locked"'
+      licenseFiles:
+        - content/audio/ui/blocked-license.txt
+
+- section: sound
+  author: 'bowlingballout'
+  license: 'CC0'
+  works:
+    - title: '"1970 VW Bug trunk lid 3.wav"'
+      licenseFiles:
+        - content/audio/sfx/world/container-close-license.txt
+        - content/audio/sfx/world/container-open-license.txt
+    - title: '"PVC Rocket Cannon_2.mp3"'
+      licenseFiles:
+        - content/audio/sfx/firearms/spud-gun-license.txt
+
+- section: sound
+  author: 'Breviceps'
+  license: 'CC0'
+  works:
+    - title: '"Unfold a map"'
+      licenseFiles:
+        - content/audio/ui/map-open-license.txt
+    - title: '"Paper"'
+      licenseFiles:
+        - content/audio/ui/map-close-license.txt
+    - title: '"Drink / Drinking liquid"'
+      licenseFiles:
+        - content/audio/sfx/items/drink-license.txt
+    - title: '"Opening the sarcophagus"'
+      licenseFiles:
+        - content/audio/ambient/oneshots/stone-grind-license.txt
+    - title: '"Video Game SFX - Drowning sound"'
+      licenseFiles:
+        - content/audio/sfx/enemies/swamp-zombie-death-license.txt
+        - content/audio/sfx/enemies/swamp-zombie-sink-license.txt
+
+- section: sound
+  author: 'cabled_mess'
+  license: 'CC0'
+  works:
+    - title: '"Typewriter snippet 02"'
+      licenseFiles:
+        - content/audio/ui/dialog-advance-license.txt
+
+- section: sound
+  author: 'craigsmith'
+  license: 'CC0'
+  works:
+    - title: '"R13-32-Horse in Tall Grass.wav"'
+      licenseFiles:
+        - content/audio/sfx/voice/deer/hooves-license.txt
+
+- section: sound
+  author: 'Darsycho'
+  license: 'CC0'
+  works:
+    - title: '"troll-idle-noises" from Big Scary Troll Sounds'
+      licenseFiles:
+        - content/audio/sfx/voice/sand-golem-boss/idle-license.txt
+    - title: '"troll-roars" from Big Scary Troll Sounds'
+      licenseFiles:
+        - content/audio/sfx/voice/sand-golem-boss/attack-license.txt
+        - content/audio/sfx/voice/sand-golem-boss/death-license.txt
+        - content/audio/sfx/voice/sand-golem-boss/hurt-license.txt
+
+- section: sound
+  author: 'DasWaff'
+  license: 'CC0'
+  works:
+    - title: '"Giant step"'
+      licenseFiles:
+        - content/audio/sfx/footsteps/stomp-license.txt
+
+- section: sound
+  author: 'daytripper'
+  license: 'CC0'
+  works:
+    - title: '"TollBell.wav"'
+      licenseFiles:
+        - content/audio/ambient/oneshots/church-bell-far-license.txt
+
+- section: sound
+  author: 'deleted_user_2104797'
+  license: 'CC0'
+  works:
+    - title: '"Metal & concrete.wav"'
+      licenseFiles:
+        - content/audio/ambient/oneshots/far-scrape-license.txt
+
+- section: sound
+  author: 'egomassive'
+  license: 'CC0'
+  works:
+    - title: '"Smash.ogg"'
+      licenseFiles:
+        - content/audio/sfx/world/wood-break-license.txt
+    - title: '"Stone.ogg"'
+      licenseFiles:
+        - content/audio/sfx/melee/ground-slam-license.txt
+    - title: '"Thud.ogg"'
+      licenseFiles:
+        - content/audio/sfx/items/potato-thud-license.txt
+
+- section: sound
+  author: 'elliotlp'
+  license: 'CC0'
+  works:
+    - title: '"Open Toolbox"'
+      licenseFiles:
+        - content/audio/sfx/world/toolbox-open-license.txt
+
+- section: sound
+  author: 'Flamiffer'
+  license: 'CC0'
+  works:
+    - title: '"Dungeon Air"'
+      licenseFiles:
+        - content/audio/ambient/loops/underground-license.txt
+
+- section: sound
+  author: 'florianreichelt'
+  license: 'CC0'
+  works:
+    - title: '"Remove the cap of a marker"'
+      licenseFiles:
+        - content/audio/sfx/items/syringe-license.txt
+
+- section: sound
+  author: 'GirlWithSoundRecorder'
+  license: 'CC0'
+  works:
+    - title: '"Creaking Tree in Liwa Forest"'
+      licenseFiles:
+        - content/audio/ambient/oneshots/tree-creak-license.txt
+
+- section: sound
+  author: 'gristi'
+  license: 'CC0'
+  works:
+    - title: '"snd_footsteps_concrete.wav"'
+      licenseFiles:
+        - content/audio/sfx/footsteps/walk-indoor-license.txt
+
+- section: sound
+  author: 'IanStarGem'
+  license: 'CC0'
+  works:
+    - title: '"whisper.wav"'
+      licenseFiles:
+        - content/audio/ambient/oneshots/ghost-whisper-license.txt
+
+- section: sound
+  author: 'hetsumani'
+  license: 'CC0'
+  works:
+    - title: '"Man making drown noises"'
+      licenseFiles:
+        - content/audio/sfx/enemies/swamp-zombie-idle-license.txt
+
+- section: sound
+  author: 'jameswrowles'
+  license: 'CC0'
+  works:
+    - title: '"Large Bolt Cutter"'
+      licenseFiles:
+        - content/audio/sfx/world/wire-cut-license.txt
+
+- section: sound
+  author: 'j1987'
+  license: 'CC0'
+  works:
+    - title: '"water_bottle_emerge.wav"'
+      licenseFiles:
+        - content/audio/sfx/enemies/swamp-zombie-emerge-license.txt
+
+- section: sound
+  author: 'Kenney'
+  license: 'CC0'
+  works:
+    - title: '"click3" from UI Audio'
+      licenseFiles:
+        - content/audio/ui/menu-move-license.txt
+    - title: '"switch16" from UI Audio'
+      licenseFiles:
+        - content/audio/ui/menu-select-license.txt
+    - title: '"beltHandle1" from RPG Audio'
+      licenseFiles:
+        - content/audio/sfx/items/pickup-license.txt
+    - title: '"dropLeather" from RPG Audio'
+      licenseFiles:
+        - content/audio/sfx/items/drop-license.txt
+    - title: '"footstep04" from RPG Audio'
+      licenseFiles:
+        - content/audio/sfx/footsteps/dirt-license.txt
+    - title: '"impactPunch_medium_000" from Impact Sounds'
+      licenseFiles:
+        - content/audio/sfx/melee/hit-flesh-license.txt
+
+- section: sound
+  author: 'JustInvoke'
+  license: 'CC0'
+  works:
+    - title: '"Splat"'
+      licenseFiles:
+        - content/audio/sfx/enemies/poison-ball-throw-license.txt
+
+- section: sound
+  author: 'kevinkace'
+  license: 'CC0'
+  works:
+    - title: '"Barrel Break 1.wav"'
+      licenseFiles:
+        - content/audio/sfx/world/barrel-break-license.txt
+
+- section: sound
+  author: 'Kinoton'
+  license: 'CC0'
+  works:
+    - title: '"Pigeon, Flies Away, Flapping Wings"'
+      licenseFiles:
+        - content/audio/sfx/voice/crow/wing-flap-license.txt
+    - title: '"Whoosh #1"'
+      licenseFiles:
+        - content/audio/sfx/items/potato-toss-license.txt
+
+- section: sound
+  author: 'korry999'
+  license: 'CC0'
+  works:
+    - title: '"buckle clipping.wav"'
+      licenseFiles:
+        - content/audio/sfx/items/unequip-armor-license.txt
+
+- section: sound
+  author: 'kvgarlic'
+  license: 'CC0'
+  works:
+    - title: '"Hot summer woods hawk Deer snort Little Grassy RTR Trail July 2 2025"'
+      licenseFiles:
+        - content/audio/sfx/voice/deer/snort-license.txt
+
+- section: sound
+  author: 'kyles'
+  license: 'CC0'
+  works:
+    - title: '"metal crank groan.flac"'
+      licenseFiles:
+        - content/audio/ambient/oneshots/metal-creak-license.txt
+- section: sound
+  author: 'LeMudCrab'
+  license: 'CC0'
+  works:
+    - title: '"Grenade Launcher"'
+      licenseFiles:
+        - content/audio/sfx/firearms/launcher-license.txt
+
+- section: sound
+  author: 'LilMati'
+  license: 'CC0'
+  works:
+    - title: '"Page Turn 01"'
+      licenseFiles:
+        - content/audio/ui/page-license.txt
+
+- section: sound
+  author: 'Lunardrive'
+  license: 'CC0'
+  works:
+    - title: '"Drip.wav"'
+      licenseFiles:
+        - content/audio/ambient/oneshots/drip-license.txt
+    - title: '"Metal Door Slam_SoundSmith.wav"'
+      licenseFiles:
+        - content/audio/sfx/firearms/tank-hatch-license.txt
+
+- section: sound
+  author: 'magnuswaker'
+  license: 'CC0'
+  works:
+    - title: '"Explosion 1"'
+      licenseFiles:
+        - content/audio/sfx/explosives/mortar-blast-license.txt
+
+- section: sound
+  author: 'mccormick_iain'
+  license: 'CC0'
+  works:
+    - title: '"Glass Break 1.wav"'
+      licenseFiles:
+        - content/audio/sfx/explosives/glass-shatter-license.txt
+
+- section: sound
+  author: 'MrFossy'
+  license: 'CC0'
+  works:
+    - title: '"Voice_AdultMale_PainGrunts_16.wav"'
+      licenseFiles:
+        - content/audio/sfx/voice/human/player-hurt-license.txt
+    - title: '"Voice_AdultMale_DeathScream_09.wav"'
+      licenseFiles:
+        - content/audio/sfx/voice/human/player-death-license.txt
+
+- section: sound
+  author: 'msantoro11'
+  license: 'CC0'
+  works:
+    - title: '"Deer Meewing 01.wav"'
+      licenseFiles:
+        - content/audio/sfx/voice/deer/bleat-license.txt
+
+- section: sound
+  author: 'NachtmahrTV'
+  license: 'CC0'
+  works:
+    - title: '"Opening Door squeak"'
+      licenseFiles:
+        - content/audio/ambient/oneshots/door-creak-far-license.txt
+
+- section: sound
+  author: 'newagesoup'
+  license: 'CC0'
+  works:
+    - title: '"quick-rip-tear-cardboard-box.wav"'
+      licenseFiles:
+        - content/audio/sfx/world/cardboard-break-license.txt
+
+- section: sound
+  author: 'nigelcoop'
+  license: 'CC0'
+  works:
+    - title: '"crow.wav"'
+      licenseFiles:
+        - content/audio/ambient/oneshots/crow-far-license.txt
+
+- section: sound
+  author: 'nilbul'
+  license: 'CC0'
+  works:
+    - title: '"Water splash"'
+      licenseFiles:
+        - content/audio/sfx/world/splash-small-license.txt
+
+- section: sound
+  author: 'nioczkus'
+  license: 'CC0'
+  works:
+    - title: '"1911 Reload"'
+      licenseFiles:
+        - content/audio/sfx/items/equip-weapon-license.txt
+    - title: '"Holster Pistol"'
+      licenseFiles:
+        - content/audio/sfx/items/unequip-weapon-license.txt
+
+- section: sound
+  author: 'Nox_Sound'
+  license: 'CC0'
+  works:
+    - title: '"Ambiance_Fire_Bushes_Loop_Stereo.wav"'
+      licenseFiles:
+        - content/audio/sfx/explosives/fire-crackle-license.txt
+    - title: '"Weapon_Revolver_DryFire_Mono.wav"'
+      licenseFiles:
+        - content/audio/sfx/firearms/dry-fire-license.txt
+    - title: '"Foley_Object_Toolbox_Metal_Drop_Mono.wav"'
+      licenseFiles:
+        - content/audio/sfx/world/toolbox-close-license.txt
+- section: sound
+  author: 'OwlStorm'
+  license: 'CC0'
+  works:
+    - title: '"Blanket Movement 4"'
+      licenseFiles:
+        - content/audio/sfx/world/sleep-license.txt
+
+- section: sound
+  author: 'pagancow'
+  license: 'CC0'
+  works:
+    - title: '"dorm door opening.wav"'
+      licenseFiles:
+        - content/audio/sfx/world/door-metal-license.txt
+
+- section: sound
+  author: 'PaulMorek'
+  license: 'CC0'
+  works:
+    - title: '"SZ_Zombies_05.wav"'
+      licenseFiles:
+        - content/audio/ambient/oneshots/distant-groan-license.txt
+    - title: '"SZ_Zombies_06.wav"'
+      licenseFiles:
+        - content/audio/sfx/enemies/swamp-zombie-hurt-license.txt
+        - content/audio/sfx/enemies/swamp-zombie-spot-license.txt
+
+- section: sound
+  author: 'qubodup'
+  license: 'CC0'
+  works:
+    - title: '"Pulling and Releasing Barrett M82A1 Charging Handle to Load Round 1"'
+      licenseFiles:
+        - content/audio/sfx/firearms/mount-license.txt
+    - title: '"Short Dog Bark"'
+      licenseFiles:
+        - content/audio/sfx/voice/dog/bark-license.txt
+    - title: '"Malinois Dog Barking Growling in Play"'
+      licenseFiles:
+        - content/audio/sfx/voice/dog/bite-license.txt
+    - title: '"Malinois Dog Whining"'
+      licenseFiles:
+        - content/audio/sfx/voice/dog/whimper-license.txt
+    - title: '"Dog Running Past"'
+      licenseFiles:
+        - content/audio/sfx/footsteps/paws-license.txt
+    - title: '"M-327 Mortar Shots.flac"'
+      licenseFiles:
+        - content/audio/sfx/firearms/mortar-fire-license.txt
+    - title: '"Explosion"'
+      licenseFiles:
+        - content/audio/sfx/explosives/explosion-license.txt
+    - title: '"Cannon Shot"'
+      licenseFiles:
+        - content/audio/sfx/firearms/tank-cannon-license.txt
+    - title: '"Explosive.flac"'
+      licenseFiles:
+        - content/audio/sfx/explosives/tank-shell-explosion-license.txt
+
+- section: sound
+  author: 'Reitanna'
+  license: 'CC0'
+  works:
+    - title: '"ratty squeaks.wav"'
+      licenseFiles:
+        - content/audio/sfx/voice/rat/squeak-license.txt
+    - title: '"gurgling.wav"'
+      licenseFiles:
+        - content/audio/sfx/voice/soldier-zombie/idle-license.txt
+    - title: '"burp31.wav"'
+      licenseFiles:
+        - content/audio/sfx/voice/soldier-zombie/attack-license.txt
+    - title: '"disgusting cough.wav"'
+      licenseFiles:
+        - content/audio/sfx/voice/soldier-zombie/hurt-license.txt
+    - title: '"burp29.wav"'
+      licenseFiles:
+        - content/audio/sfx/voice/soldier-zombie/spawn-license.txt
+    - title: '"gurgle.wav"'
+      licenseFiles:
+        - content/audio/sfx/voice/soldier-zombie/death-license.txt
+
+- section: sound
+  author: 'richwise'
+  license: 'CC0'
+  works:
+    - title: '"Soft rain on a tile roof"'
+      licenseFiles:
+        - content/audio/ambient/loops/interior-license.txt
+
+- section: sound
+  author: 'Rizzard'
+  license: 'CC0'
+  works:
+    - title: '"Dropping Chain - Sound Effect"'
+      licenseFiles:
+        - content/audio/sfx/world/place-object-license.txt
+
+- section: sound
+  author: 'Rudmer_Rotteveel'
+  license: 'CC0'
+  works:
+    - title: '"Velcro Pull 01"'
+      licenseFiles:
+        - content/audio/sfx/items/equip-armor-license.txt
+
+- section: sound
+  author: 'RutgerMuller'
+  license: 'CC0'
+  works:
+    - title: '"Metal Radiator Tapped Deep.aif"'
+      licenseFiles:
+        - content/audio/ambient/oneshots/pipe-knock-license.txt
+
+- section: sound
+  author: 'schafferdavid'
+  license: 'CC0'
+  works:
+    - title: '"windy rain.wav"'
+      licenseFiles:
+        - content/audio/ambient/loops/forest-license.txt
+
+- section: sound
+  author: 'scorpion67890'
+  license: 'CC0'
+  works:
+    - title: '"Decayed Zombie Alive 1"'
+      licenseFiles:
+        - content/audio/sfx/voice/zombie/idle-license.txt
+    - title: '"Decayed Zombie Alive 3"'
+      licenseFiles:
+        - content/audio/sfx/voice/zombie/attack-license.txt
+    - title: '"Decayed Zombie Hurt 1"'
+      licenseFiles:
+        - content/audio/sfx/voice/zombie/hurt-license.txt
+    - title: '"Decayed Zombie Death 1"'
+      licenseFiles:
+        - content/audio/sfx/voice/zombie/death-license.txt
+    - title: '"Decayed Zombie Alert"'
+      licenseFiles:
+        - content/audio/sfx/voice/zombie/spot-license.txt
+
+- section: sound
+  author: 'SecureSubset'
+  license: 'CC0'
+  works:
+    - title: '"Tape Bandages Rip"'
+      licenseFiles:
+        - content/audio/sfx/items/bandage-license.txt
+
+- section: sound
+  author: 'spookymodem'
+  license: 'CC0'
+  works:
+    - title: '"Falling Bones.wav"'
+      licenseFiles:
+        - content/audio/ambient/oneshots/bones-settle-license.txt
+
+- section: sound
+  author: 'SypherZent'
+  license: 'CC0'
+  works:
+    - title: '"Basic Melee Swing / Miss / Whoosh"'
+      licenseFiles:
+        - content/audio/sfx/melee/swing-license.txt
+
+- section: sound
+  author: 'Tonmeister88'
+  license: 'CC0'
+  works:
+    - title: '"AMB_Wind_Howling_empty Church close to window_48kHz.wav"'
+      licenseFiles:
+        - content/audio/ambient/loops/church-nave-license.txt
+
+- section: sound
+  author: 'tonsil5'
+  license: 'CC0'
+  works:
+    - title: '"Zombie Growl 1.wav"'
+      licenseFiles:
+        - content/audio/sfx/voice/sprinter-zombie/idle-license.txt
+    - title: '"Zombie Hit 1.wav"'
+      licenseFiles:
+        - content/audio/sfx/voice/sprinter-zombie/attack-license.txt
+    - title: '"Zombie Hit 2.wav"'
+      licenseFiles:
+        - content/audio/sfx/voice/sprinter-zombie/hurt-license.txt
+    - title: '"Zombie Pain 2.wav"'
+      licenseFiles:
+        - content/audio/sfx/voice/sprinter-zombie/death-license.txt
+
+- section: sound
+  author: 'wadaltmon'
+  license: 'CC0'
+  works:
+    - title: '"Bite (Apple)"'
+      licenseFiles:
+        - content/audio/sfx/items/eat-license.txt
+
+- section: sound
+  author: 'wjl'
+  license: 'CC0'
+  works:
+    - title: '"Short-Fireball-Woosh.flac"'
+      licenseFiles:
+        - content/audio/sfx/explosives/fireball-license.txt
+
+- section: sound
+  author: 'worthahep88'
+  license: 'CC0'
+  works:
+    - title: '"Single Rock hitting wood 2.wav"'
+      licenseFiles:
+        - content/audio/sfx/firearms/impact-license.txt
+
+- section: sound
+  author: 'xUMR'
+  license: 'CC0'
+  works:
+    - title: '"thunder.rumble.ogg"'
+      licenseFiles:
+        - content/audio/ambient/oneshots/thunder-far-license.txt
+
+- section: sound
+  author: 'Yoyodaman234'
+  license: 'CC0'
+  works:
+    - title: '"dirt/gravel footstep 3"'
+      licenseFiles:
+        - content/audio/sfx/footsteps/walk-outdoor-license.txt
+
+- section: art
+  author: 'Tuomo Untinen (Reemax) & Jordan Irwin (AntumDeluge)'
+  license: 'CC BY 3.0'
+  text: |
+    Rodent sprites by Tuomo Untinen (Reemax) & Jordan Irwin (AntumDeluge), CC BY 3.0
+  works:
+    - title: 'Rodent sprites'
+      licenseFiles:
+        - content/art/world/characters/passive/animals/rodent/002_LICENSE_CC-BY-3.0.txt
+    - title: 'Rat sprites'
+      licenseFiles:
+        - content/art/world/characters/passive/animals/rodent/002_LICENSE_CC-BY-3.0.txt

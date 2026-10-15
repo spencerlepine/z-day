@@ -129,9 +129,9 @@ const PICKUP_PULL = {
 	maxTravelTiles: 0.25,
 };
 
-const DROP_SOUND = '/sfx/items/drop.ogg';
-const PICKUP_SOUND = '/sfx/items/pickup.ogg';
-const PICKUP_FAILED_SOUND = '/sfx/ui/blocked.ogg';
+const DROP_SOUND = '/audio/sfx/items/drop.ogg';
+const PICKUP_SOUND = '/audio/sfx/items/pickup.ogg';
+const PICKUP_FAILED_SOUND = '/audio/ui/blocked.ogg';
 
 export class ItemSystem {
 	private groundItems: GroundItem[] = [];

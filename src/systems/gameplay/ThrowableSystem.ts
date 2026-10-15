@@ -73,14 +73,14 @@ import {
 import { cosmeticRandom, simRandom } from '../../Rng';
 
 const SOUNDS = {
-	explosion: '/sfx/explosives/explosion.ogg',
-	glassBreak: '/sfx/explosives/glass-shatter.ogg',
-	fireCrackle: '/sfx/explosives/fire-crackle.ogg',
-	throwWhoosh: '/sfx/melee/throw.ogg',
+	explosion: '/audio/sfx/explosives/explosion.ogg',
+	glassBreak: '/audio/sfx/explosives/glass-shatter.ogg',
+	fireCrackle: '/audio/sfx/explosives/fire-crackle.ogg',
+	throwWhoosh: '/audio/sfx/melee/throw.ogg',
 	/** An IMPACT throwable (the potato) landing — on dirt or on whoever it hit. */
-	impactThud: '/sfx/items/potato-thud.ogg',
+	impactThud: '/audio/sfx/items/potato-thud.ogg',
 	/** Any throwable lost in water. */
-	splash: '/sfx/world/splash-small.ogg',
+	splash: '/audio/sfx/world/splash-small.ogg',
 };
 
 /** ± rate jitter on the landing thud and splash, which repeat often in a potato fight. */

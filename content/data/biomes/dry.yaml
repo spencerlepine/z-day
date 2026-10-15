@@ -22,7 +22,7 @@
   forest: { cover: 0.08, trees: { edge: { placeholder-tree: 1 }, mid: { placeholder-tree: 1 }, core: { placeholder-tree: 1 } }, fill: { placeholder-tree: 1 } }
   props: []
   spawnTables: [badlands]
-  ambient: /sfx/ambient/loops/desert-wind.ogg
+  ambient: /audio/ambient/loops/desert-wind.ogg
   weather: { clear: 8, sandstorm: 2 }
   effects: [heat]
 
@@ -53,7 +53,7 @@
     - { block: 4, chance: 0.08, objects: { bush-dead-*: 2, bush-low-small: 1, rock-medium-*: 1, oak-stump-small: 1 } }
     - { block: 3, chance: 0.35, objects: { tall-grass-dry: 3, tall-grass-variation-*: 1 } }
   spawnTables: [savanna]
-  ambient: /sfx/ambient/loops/desert-wind.ogg
+  ambient: /audio/ambient/loops/desert-wind.ogg
   weather: { clear: 7, rain: 2, sandstorm: 1 }
   effects: []
 
@@ -86,7 +86,7 @@
     - { block: 4, chance: 0.1, on: [sand, gravel, rock, dirt], objects: { rock-medium-*: 3, rock-large-*: 3, rock-cluster-*: 2, bush-dead-*: 2, yucca-variation-*: 3, agave: 2 } }
     - { block: 3, chance: 0.15, on: [sand, gravel, rock, dirt], objects: { tumbleweed: 1, tall-grass-dry: 2 } }
   spawnTables: [desert]
-  ambient: /sfx/ambient/loops/desert-wind.ogg
+  ambient: /audio/ambient/loops/desert-wind.ogg
   weather: { clear: 8, sandstorm: 2 }
   effects: [heat]
 
@@ -116,7 +116,7 @@
     - { block: 4, chance: 0.15, objects: { bush-dead-*: 2, log-*: 1, rock-medium-*: 1 } }
     - { block: 3, chance: 0.1, objects: { tall-grass-dry: 1 } }
   spawnTables: [ashland]
-  ambient: /sfx/ambient/loops/ash-wind.ogg
+  ambient: /audio/ambient/loops/ash-wind.ogg
   weather: { clear: 6, ashfall: 4 }
   effects: [radiation]
 
@@ -145,7 +145,7 @@
     - { block: 4, chance: 0.25, objects: { bush-dead-*: 3, bramble-*: 3, bush-low-small: 1, oak-tree-small-dead: 1, rock-medium-*: 1 } }
     - { block: 3, chance: 0.3, objects: { tall-grass-dry: 3, reeds-dry: 1 } }
   spawnTables: [scrubland]
-  ambient: /sfx/ambient/loops/desert-wind.ogg
+  ambient: /audio/ambient/loops/desert-wind.ogg
   weather: { clear: 8, rain: 1, sandstorm: 1 }
   effects: []
 
@@ -169,7 +169,7 @@
   forest: { cover: 0.06, trees: { edge: { placeholder-tree: 1 }, mid: { placeholder-tree: 1 }, core: { placeholder-tree: 1 } }, fill: { placeholder-tree: 1 } }
   props: []
   spawnTables: [basalt]
-  ambient: /sfx/ambient/loops/ash-wind.ogg
+  ambient: /audio/ambient/loops/ash-wind.ogg
   weather: { clear: 8, ashfall: 2 }
   effects: [heat]
 
@@ -194,6 +194,6 @@
   forest: { cover: 0.05, trees: { edge: { placeholder-tree: 1 }, mid: { placeholder-tree: 1 }, core: { placeholder-tree: 1 } }, fill: { placeholder-tree: 1 } }
   props: []
   spawnTables: [volcano]
-  ambient: /sfx/ambient/loops/lava.ogg
+  ambient: /audio/ambient/loops/lava.ogg
   weather: { ashfall: 6, clear: 4 }
   effects: [heat]

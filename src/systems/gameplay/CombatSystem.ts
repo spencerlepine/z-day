@@ -203,7 +203,7 @@ interface BulletTracer {
 	sprite: Sprite | null;
 }
 
-const EMPTY_SOUND = '/sfx/firearms/dry-fire.ogg';
+const EMPTY_SOUND = '/audio/sfx/firearms/dry-fire.ogg';
 
 /**
  * How far off an auto-aimed spray tick may wander from its target's centre, as a fraction of the
@@ -236,10 +236,10 @@ const SPRAY_STREAM_HOLD_TICKS = 1.25;
 const SPRAY_SOUND_KEY = 'player-spray';
 
 /** A bullet stopped by a wall, tree or obstacle — not by an enemy, whose hurt voice covers that. */
-const BULLET_IMPACT_SOUND = '/sfx/firearms/impact.ogg';
+const BULLET_IMPACT_SOUND = '/audio/sfx/firearms/impact.ogg';
 
 /** Played once per melee swing that connects with at least one enemy, over the swing itself. */
-const MELEE_HIT_SOUND = '/sfx/melee/hit-flesh.ogg';
+const MELEE_HIT_SOUND = '/audio/sfx/melee/hit-flesh.ogg';
 
 /**
  * ± playback-rate jitter on every shot (guns, launchers, mounted guns), so automatic fire

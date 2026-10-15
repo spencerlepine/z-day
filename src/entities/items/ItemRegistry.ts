@@ -539,7 +539,7 @@ const WEAPON_BASE = {
 		_ammoCost: 1,
 		_maxRange: Infinity,
 		_impactRadius: 0.2,
-		_fireSound: '/sfx/firearms/pistol.ogg',
+		_fireSound: '/audio/sfx/firearms/pistol.ogg',
 	},
 	shotgun: {
 		_name: 'Shotgun',
@@ -550,7 +550,7 @@ const WEAPON_BASE = {
 		_ammoCost: 2,
 		_maxRange: 4,
 		_impactRadius: 0.5,
-		_fireSound: '/sfx/firearms/shotgun.ogg',
+		_fireSound: '/audio/sfx/firearms/shotgun.ogg',
 	},
 	m4a4: {
 		_name: 'M4A4',
@@ -561,7 +561,7 @@ const WEAPON_BASE = {
 		_ammoCost: 1,
 		_maxRange: Infinity,
 		_impactRadius: 0.2,
-		_fireSound: '/sfx/firearms/rifle.ogg',
+		_fireSound: '/audio/sfx/firearms/rifle.ogg',
 	},
 	deagle: {
 		_name: 'Desert Eagle',
@@ -572,7 +572,7 @@ const WEAPON_BASE = {
 		_ammoCost: 1,
 		_maxRange: Infinity,
 		_impactRadius: 0.4,
-		_fireSound: '/sfx/firearms/magnum.ogg',
+		_fireSound: '/audio/sfx/firearms/magnum.ogg',
 	},
 	// The scavenged rifles. Both feed .556 rather than declaring 7.62 / 5.45 calibers of their own —
 	// one round per weapon class keeps the ammo economy the same size it is today.
@@ -587,7 +587,7 @@ const WEAPON_BASE = {
 		_ammoCost: 1,
 		_maxRange: Infinity,
 		_impactRadius: 0.25,
-		_fireSound: '/sfx/firearms/rifle.ogg',
+		_fireSound: '/audio/sfx/firearms/rifle.ogg',
 	},
 	// Belt-fed, so it feeds the same .556 the carbines do — the LMG's edge is sustained fire rather
 	// than a caliber of its own.
@@ -601,7 +601,7 @@ const WEAPON_BASE = {
 		_ammoCost: 1,
 		_maxRange: Infinity,
 		_impactRadius: 0.25,
-		_fireSound: '/sfx/firearms/rifle.ogg',
+		_fireSound: '/audio/sfx/firearms/rifle.ogg',
 	},
 	m1911: {
 		_name: '1911',
@@ -613,7 +613,7 @@ const WEAPON_BASE = {
 		_ammoCost: 1,
 		_maxRange: Infinity,
 		_impactRadius: 0.2,
-		_fireSound: '/sfx/firearms/pistol.ogg',
+		_fireSound: '/audio/sfx/firearms/pistol.ogg',
 	},
 	magnum: {
 		_name: 'Magnum',
@@ -625,7 +625,7 @@ const WEAPON_BASE = {
 		_ammoCost: 1,
 		_maxRange: Infinity,
 		_impactRadius: 0.4,
-		_fireSound: '/sfx/firearms/magnum.ogg',
+		_fireSound: '/audio/sfx/firearms/magnum.ogg',
 	},
 	// The two .22LR guns. A rimfire round is the weakest thing that still counts as a firearm, which
 	// is why both sit below every rifle despite one of them being a rifle.
@@ -639,7 +639,7 @@ const WEAPON_BASE = {
 		_ammoCost: 1,
 		_maxRange: Infinity,
 		_impactRadius: 0.3,
-		_fireSound: '/sfx/firearms/pistol.ogg',
+		_fireSound: '/audio/sfx/firearms/pistol.ogg',
 	},
 	ruger1022: {
 		_name: 'Ruger 10/22',
@@ -651,7 +651,7 @@ const WEAPON_BASE = {
 		_ammoCost: 1,
 		_maxRange: Infinity,
 		_impactRadius: 0.2,
-		_fireSound: '/sfx/firearms/rimfire.ogg',
+		_fireSound: '/audio/sfx/firearms/rimfire.ogg',
 	},
 };
 
@@ -815,7 +815,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
 		metadata: {
 			healAmount: 15,
 			_stopsBleeding: true,
-			_consumeSound: '/sfx/items/bandage.ogg',
+			_consumeSound: '/audio/sfx/items/bandage.ogg',
 			_migrationStatus: 'imageCreated',
 		},
 	},
@@ -833,7 +833,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
 		// of the meter, ~7.5 minutes of drain (PlayerConfig.ts), which is what makes a loaf worth a slot.
 		metadata: {
 			hungerRestore: 25,
-			_consumeSound: '/sfx/items/eat.ogg',
+			_consumeSound: '/audio/sfx/items/eat.ogg',
 			_migrationStatus: 'imageCreated',
 		},
 	},
@@ -855,7 +855,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
 			_rarity: Rarity.COMMON,
 			attackStat: 3,
 			hungerRestore: 5,
-			_consumeSound: '/sfx/items/eat.ogg',
+			_consumeSound: '/audio/sfx/items/eat.ogg',
 		},
 	},
 	[ItemId.AMMO_9MM]: {
@@ -958,7 +958,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
 			_projectileSprite: 'tank-shell',
 			_trailParticle: VfxEffect.ROCKET_SMOKE,
 			_explosionEffect: VfxEffect.ROCKET_EXPLOSION,
-			_explosionSound: '/sfx/explosives/tank-shell-explosion.ogg',
+			_explosionSound: '/audio/sfx/explosives/tank-shell-explosion.ogg',
 			_shakeIntensity: 6,
 			_shakeDuration: 0.45,
 			_impactLingerSeconds: 0.3,
@@ -986,7 +986,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
 			_projectileOnly: true,
 			_projectileSprite: 'mortar-shell',
 			_explosionEffect: VfxEffect.GRENADE_EXPLOSION,
-			_explosionSound: '/sfx/explosives/mortar-blast.ogg',
+			_explosionSound: '/audio/sfx/explosives/mortar-blast.ogg',
 			_shakeIntensity: 5,
 			_shakeDuration: 0.35,
 			_migrationStatus: 'imageCreated',
@@ -1121,7 +1121,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
 			_throwRange: 12,
 			_throwSpeed: 30,
 			_detectionRange: 12,
-			_fireSound: '/sfx/firearms/launcher.ogg',
+			_fireSound: '/audio/sfx/firearms/launcher.ogg',
 		},
 	},
 	[ItemId.POTATO]: {
@@ -1149,8 +1149,8 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
 			_throwRange: 3,
 			_throwSpeed: 10,
 			hungerRestore: 10,
-			_consumeSound: '/sfx/items/eat.ogg',
-			_throwSound: '/sfx/items/potato-toss.ogg',
+			_consumeSound: '/audio/sfx/items/eat.ogg',
+			_throwSound: '/audio/sfx/items/potato-toss.ogg',
 		},
 	},
 	[ItemId.POTATO_LAUNCHER]: {
@@ -1173,7 +1173,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
 			_throwRange: 10,
 			_throwSpeed: 25,
 			_detectionRange: 10,
-			_fireSound: '/sfx/firearms/spud-gun.ogg',
+			_fireSound: '/audio/sfx/firearms/spud-gun.ogg',
 		},
 	},
 	[ItemId.DYNAMITE]: {
@@ -1227,7 +1227,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
 			_sprite: 'potato',
 			_throwRange: 5,
 			_throwSpeed: 15,
-			_throwSound: '/sfx/items/potato-toss.ogg',
+			_throwSound: '/audio/sfx/items/potato-toss.ogg',
 		},
 	},
 	[ItemId.MOLOTOV]: {
@@ -1484,7 +1484,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
 		metadata: {
 			healAmount: 50,
 			_rarity: Rarity.RARE,
-			_consumeSound: '/sfx/items/syringe.ogg',
+			_consumeSound: '/audio/sfx/items/syringe.ogg',
 			_migrationStatus: 'imageCreated',
 		},
 	},
@@ -1529,7 +1529,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
 		maxStack: 8,
 		metadata: {
 			hungerRestore: 12,
-			_consumeSound: '/sfx/items/eat.ogg',
+			_consumeSound: '/audio/sfx/items/eat.ogg',
 			_migrationStatus: 'imageCreated',
 		},
 	},
@@ -1550,7 +1550,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
 			healAmount: 75,
 			_stopsBleeding: true,
 			_rarity: Rarity.RARE,
-			_consumeSound: '/sfx/items/bandage.ogg',
+			_consumeSound: '/audio/sfx/items/bandage.ogg',
 			_migrationStatus: 'imageCreated',
 		},
 	},
@@ -1612,7 +1612,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
 		// A drink's restore is a token 5 — it is not a meal, and water carries no buff to earn more.
 		metadata: {
 			hungerRestore: 5,
-			_consumeSound: '/sfx/items/drink.ogg',
+			_consumeSound: '/audio/sfx/items/drink.ogg',
 			_migrationStatus: 'imageCreated',
 		},
 	},
@@ -1719,7 +1719,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
 		maxStack: 4,
 		metadata: {
 			hungerRestore: 25,
-			_consumeSound: '/sfx/items/eat.ogg',
+			_consumeSound: '/audio/sfx/items/eat.ogg',
 			_migrationStatus: 'imageCreated',
 		},
 	},
@@ -1803,7 +1803,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
 			// buff is still what it is carried for.
 			hungerRestore: 5,
 			_buff: { type: BuffType.STAMINA_BOOST, durationSeconds: 30 },
-			_consumeSound: '/sfx/items/drink.ogg',
+			_consumeSound: '/audio/sfx/items/drink.ogg',
 		},
 	},
 	[ItemId.POISON_TUBE]: {
@@ -1824,7 +1824,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
 		// `EnemyTypeDef.inventory` — see the Sand Golem in EnemyTypes.ts.
 		metadata: {
 			_buff: { type: BuffType.POISON_RESIST, durationSeconds: 20 },
-			_consumeSound: '/sfx/items/drink.ogg',
+			_consumeSound: '/audio/sfx/items/drink.ogg',
 		},
 	},
 	[ItemId.ASSAULT_PACK]: {
@@ -2323,7 +2323,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
 		maxStack: 4,
 		metadata: {
 			hungerRestore: 8,
-			_consumeSound: '/sfx/items/drink.ogg',
+			_consumeSound: '/audio/sfx/items/drink.ogg',
 			_migrationStatus: 'imageCreated',
 		},
 	},
@@ -2346,7 +2346,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
 				{ type: BuffType.ELECTRICITY, durationSeconds: 20 },
 				{ type: BuffType.STAMINA_BOOST, durationSeconds: 20 },
 			],
-			_consumeSound: '/sfx/items/drink.ogg',
+			_consumeSound: '/audio/sfx/items/drink.ogg',
 			_migrationStatus: 'imageCreated',
 		},
 	},
@@ -2367,7 +2367,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
 				{ type: BuffType.ELECTRICITY, durationSeconds: 15 },
 				{ type: BuffType.STAMINA_BOOST, durationSeconds: 15 },
 			],
-			_consumeSound: '/sfx/items/eat.ogg',
+			_consumeSound: '/audio/sfx/items/eat.ogg',
 			_migrationStatus: 'imageCreated',
 		},
 	},
@@ -2386,7 +2386,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
 		metadata: {
 			_rarity: Rarity.COMMON,
 			_buff: { type: BuffType.STAMINA_BOOST, durationSeconds: 12 },
-			_consumeSound: '/sfx/items/drink.ogg',
+			_consumeSound: '/audio/sfx/items/drink.ogg',
 			_migrationStatus: 'imageCreated',
 		},
 	},
@@ -2408,7 +2408,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
 		metadata: {
 			_rarity: Rarity.RARE,
 			_buff: { type: BuffType.REGENERATION, durationSeconds: 10 },
-			_consumeSound: '/sfx/items/syringe.ogg',
+			_consumeSound: '/audio/sfx/items/syringe.ogg',
 			_migrationStatus: 'imageCreated',
 		},
 	},
@@ -2425,7 +2425,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
 		maxStack: 4,
 		metadata: {
 			hungerRestore: 25,
-			_consumeSound: '/sfx/items/eat.ogg',
+			_consumeSound: '/audio/sfx/items/eat.ogg',
 			_migrationStatus: 'imageCreated',
 		},
 	},
@@ -2447,7 +2447,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
 				debuff: { type: DebuffType.POISON, durationSeconds: 20 },
 				chance: 0.15,
 			},
-			_consumeSound: '/sfx/items/eat.ogg',
+			_consumeSound: '/audio/sfx/items/eat.ogg',
 		},
 	},
 	[ItemId.BEANS]: {
@@ -2462,7 +2462,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
 		maxStack: 4,
 		metadata: {
 			hungerRestore: 20,
-			_consumeSound: '/sfx/items/eat.ogg',
+			_consumeSound: '/audio/sfx/items/eat.ogg',
 			_migrationStatus: 'imageCreated',
 		},
 	},
@@ -2480,7 +2480,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
 		metadata: {
 			hungerRestore: 45,
 			_rarity: Rarity.RARE,
-			_consumeSound: '/sfx/items/eat.ogg',
+			_consumeSound: '/audio/sfx/items/eat.ogg',
 			_migrationStatus: 'imageCreated',
 		},
 	},
@@ -2498,7 +2498,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
 		// endless' is a full third of the meter.
 		metadata: {
 			hungerRestore: 30,
-			_consumeSound: '/sfx/items/eat.ogg',
+			_consumeSound: '/audio/sfx/items/eat.ogg',
 			_migrationStatus: 'imageCreated',
 		},
 	},
@@ -2521,7 +2521,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
 		metadata: {
 			_rarity: Rarity.COMMON,
 			hungerRestore: 5,
-			_consumeSound: '/sfx/items/drink.ogg',
+			_consumeSound: '/audio/sfx/items/drink.ogg',
 			_migrationStatus: 'imageCreated',
 		},
 	},
@@ -2608,7 +2608,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
 			// Half speed on whatever it coats, refreshed by every tick that lands.
 			_debuff: { type: DebuffType.SLOWED },
 			// TODO-HUMAN-ADD-SFX: an extinguisher hiss; the hand-throw whoosh stands in.
-			_fireSound: '/sfx/melee/throw.ogg',
+			_fireSound: '/audio/sfx/melee/throw.ogg',
 			_migrationStatus: 'imageCreated',
 		},
 	},
@@ -2681,7 +2681,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
 			_throwSpeed: 18,
 			_detectionRange: 14,
 			// TODO-HUMAN-ADD-SFX: a rocket launch; the M320's thump stands in.
-			_fireSound: '/sfx/firearms/launcher.ogg',
+			_fireSound: '/audio/sfx/firearms/launcher.ogg',
 			_migrationStatus: 'imageCreated',
 		},
 	},
@@ -2726,7 +2726,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
 				rearmFraction: 0.4,
 			},
 			// TODO-HUMAN-ADD-SFX: a flamethrower roar (ideally a loop); the molotov's crackle stands in.
-			_fireSound: '/sfx/explosives/fire-crackle.ogg',
+			_fireSound: '/audio/sfx/explosives/fire-crackle.ogg',
 			_migrationStatus: 'imageCreated',
 		},
 	},
@@ -2753,7 +2753,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
 			_throwSpeed: 24,
 			_detectionRange: 11,
 			// TODO-HUMAN-ADD-SFX: a flare-pistol pop; the potato launcher's stands in.
-			_fireSound: '/sfx/firearms/spud-gun.ogg',
+			_fireSound: '/audio/sfx/firearms/spud-gun.ogg',
 			_migrationStatus: 'imageCreated',
 		},
 	},

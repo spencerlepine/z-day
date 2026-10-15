@@ -1,4 +1,4 @@
 STATUS: NEW (gap) - loops are hand-layered Freesound recordings today
 Covers: region/interior room-tone loops (rain, wind, sewer drip) + random one-shots (distant shots, crows, creaks)
 Content: content/audio/ambient; wired by map config regionAmbience/interiorAmbience
-Output: seamless loops + oneshots -> src/assets/sfx/ambient/{loops,oneshots}/
+Output: seamless loops + oneshots -> content/audio/ambient/{loops,oneshots}/

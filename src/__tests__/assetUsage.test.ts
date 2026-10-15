@@ -34,10 +34,10 @@ import {
  *    folder IS how those sheets are consumed.
  *
  * Both `publicDir` forms resolve to the same tree: Vite serves `src/assets` as
- * the public root, so `/sfx/x.wav` and `/src/assets/sfx/x.wav` are one file.
+ * the public root, so `/maps/x.json` and `/src/assets/maps/x.json` are one file.
  * Likewise the art in `content/art` is served at `/art/`, so `/art/x.png`
  * and `/content/art/x.png` are one file. Assets are keyed by their served
- * path (`sfx/x.wav`, `art/y.png`), whichever tree holds them.
+ * path (`maps/x.json`, `art/y.png`, `audio/sfx/z.ogg`), whichever tree holds them.
  */
 
 const REPO_ROOT = join(__dirname, '..', '..');

@@ -123,7 +123,8 @@ def main():
         print("\n".join(seam_report(play, loop, [I], sr, bar)))
 
     print(" Loudness (ffmpeg ebur128):")
-    for f in (a.wav, a.wav.with_suffix(".ogg")):
+    shipped = ROOT.parents[2] / "content" / "audio" / "music" / a.wav.with_suffix(".ogg").name
+    for f in (a.wav, a.wav.with_suffix(".ogg"), shipped):
         if f.exists():
             m = ebur128(f)
             print(f"   {f.name:<18} I={m['I_lufs']:.1f} LUFS  LRA={m['LRA']:.1f} LU  true peak={m['true_peak_dbtp']:.1f} dBTP")

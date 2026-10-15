@@ -3,7 +3,7 @@
 
     uv run python generate.py song-schemas/<name>.yaml [--seed N] [--section NAME] [--no-ogg]
 
-Writes output/<name>.wav, output/<name>.ogg and output/<name>.loop.json, and prints
+Writes output/<name>.wav and output/<name>.loop.json, ships <name>.ogg to content/audio/music/, and prints
 a musical sanity report (out-of-key notes, ranges, repetition, length).
 
 Pipeline: model -> note/drum events -> per-note synthesis (all nonlinear processing
@@ -33,6 +33,8 @@ from scipy.ndimage import maximum_filter1d, minimum_filter1d, uniform_filter1d
 import loopcheck
 
 ROOT = Path(__file__).resolve().parent
+# Where a finished .ogg ships: the game's audio tree (<repo>/content/audio/music). The .wav and .loop.json stay in output/.
+SHIP_DIR = ROOT.parents[2] / "content" / "audio" / "music"
 SR = 44100
 
 # --------------------------------------------------------------------------- pitch
@@ -939,7 +941,7 @@ def render(song: Song, seed_override: int | None = None):
     return final, I, L, notes, hits, stats
 
 
-def write_outputs(song: Song, audio: np.ndarray, I: int, L: int, stats: dict, out_dir: Path, ogg: bool, tag=""):
+def write_outputs(song: Song, audio: np.ndarray, I: int, L: int, stats: dict, out_dir: Path, ogg: bool, tag="", ogg_dir: Path | None = None):
     out_dir.mkdir(parents=True, exist_ok=True)
     stem = song.name + tag
     rng = np.random.default_rng([int(song.model.get("seed", 0)), 1234])
@@ -966,11 +968,13 @@ def write_outputs(song: Song, audio: np.ndarray, I: int, L: int, stats: dict, ou
     }
     (out_dir / f"{stem}.loop.json").write_text(json.dumps(meta, indent=2) + "\n")
     if ogg:
+        ogg_dir = ogg_dir or out_dir
+        ogg_dir.mkdir(parents=True, exist_ok=True)
         cmd = ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", str(wav), "-c:a", "libvorbis",
                "-q:a", str(song.style["output"]["ogg_quality"]), "-map_metadata", "-1",
                "-metadata", f"TITLE={song.model.get('title', stem)}",
                "-metadata", f"LOOPSTART={I}", "-metadata", f"LOOPLENGTH={L}",
-               "-fflags", "+bitexact", "-flags:a", "+bitexact", str(out_dir / f"{stem}.ogg")]
+               "-fflags", "+bitexact", "-flags:a", "+bitexact", str(ogg_dir / f"{stem}.ogg")]
         subprocess.run(cmd, check=True)
     return wav, meta
 
@@ -1040,7 +1044,8 @@ def main():
     ap.add_argument("model", type=Path)
     ap.add_argument("--seed", type=int, help="override the model's seed")
     ap.add_argument("--section", help="render only this section, looped (for auditioning)")
-    ap.add_argument("--out", type=Path, help="output directory (default output/, or tmp/ with --section)")
+    ap.add_argument("--out", type=Path, help="output directory for everything (default: .wav/.loop.json to output/ and "
+                    ".ogg to content/audio/music/; tmp/ with --section)")
     ap.add_argument("--no-ogg", action="store_true")
     ap.add_argument("--force", action="store_true",
                     help="write to the output directory even if the loop validation fails")
@@ -1054,15 +1059,17 @@ def main():
     val = loopcheck.validate(audio, SR, I, L, song.loop_steps // song.steps_per_bar, stem=stats["tonal_stem"])
     stats["loop_validation"] = val
     tag = f".{a.section}" if a.section else ""
+    ship = not a.out and not a.section
     a.out = a.out or ROOT / ("tmp" if a.section else "output")
     if not val["passed"] and not a.force:
         a.out = ROOT / "tmp" / "failed"
-    wav, meta = write_outputs(song, audio, I, L, stats, a.out, not a.no_ogg, tag)
+        ship = False
+    wav, meta = write_outputs(song, audio, I, L, stats, a.out, not a.no_ogg, tag, SHIP_DIR if ship else None)
     report(song, notes, hits, I, L, stats)
     print(turnaround(song))
     print("\n".join(val["lines"]))
     print(f"   wrote {wav.relative_to(ROOT) if wav.is_relative_to(ROOT) else wav} "
-          f"(+ .ogg, .loop.json)  loop {meta['loop_start_sample']}..{meta['loop_end_sample']}")
+          f"(+ .loop.json; .ogg in {SHIP_DIR.relative_to(ROOT.parents[2]) if ship else a.out})  loop {meta['loop_start_sample']}..{meta['loop_end_sample']}")
     if not val["passed"]:
         print("   LOOP CHECK FAILED: " + ("written anyway (--force)" if a.force else
               "NOT written to output/ (see tmp/failed/); fix the model or use --force"))

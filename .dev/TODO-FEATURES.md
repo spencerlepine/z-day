@@ -1,8 +1,5 @@
 ## Launch Blockers
 
-Fix the muzzle flash spawning in mountables!!
-Support "Escape" key for desktop pausing
-
 Update game tulling to show ENTIRE world now (it doesn't transition when i leave an area)
 
 N. MAP-V2-TODO.md -> finish the new map generator (just need room transitions..)

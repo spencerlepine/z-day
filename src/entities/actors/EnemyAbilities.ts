@@ -256,8 +256,8 @@ export interface PoisonBallAbility extends AbilityBase {
 
 /** Poison ball sounds: `throw` is the ability's `sound` (release), `impact` its `impactSound` (burst). */
 export const POISON_BALL_SOUNDS = {
-	throw: '/sfx/enemies/poison-ball-throw.ogg',
-	impact: '/sfx/enemies/poison-ball-impact.ogg',
+	throw: '/audio/sfx/enemies/poison-ball-throw.ogg',
+	impact: '/audio/sfx/enemies/poison-ball-impact.ogg',
 };
 
 export type EnemyAbility =

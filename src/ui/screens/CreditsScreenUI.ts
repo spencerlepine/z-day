@@ -16,6 +16,8 @@ import {
 } from '../components/ScrollBar';
 import { UILayer } from '../Layers';
 import { GAME_VERSION } from '../../constants';
+import { parse } from 'yaml';
+import creditsYaml from '../../../content/data/credits.yaml?raw';
 
 /**
  * CreditsScreenUI — static attribution text. Same panel/background treatment as SaveDataScreenUI.
@@ -23,9 +25,9 @@ import { GAME_VERSION } from '../../constants';
  * Reached from the title screen, so Back returns there. The list is long, so the arrow keys
  * scroll it (as on the guide screen) and the cursor stays on Back.
  *
- * The audio lists below are copied by hand from the `<name>-license.txt` beside each file under
- * `src/assets/sfx/` — that file is the source of truth. Adding a sound means adding its license
- * file and, for anything not CC0, its line here.
+ * The credits live in `content/data/credits.yaml`, one entry per author, each work pointing at the
+ * `<name>-license.txt` beside its file (the source of truth; content.test.ts checks they exist).
+ * Adding a sound means adding its license file and its entry there.
  *
  * Licenses:
   ----
@@ -36,488 +38,18 @@ import { GAME_VERSION } from '../../constants';
 /** One arrow press scrolls the credits this far, in UI units. */
 const SCROLL_STEP_U = 60;
 
-enum CreditLicense {
-	CC0 = 'CC0',
-	CC_BY_3 = 'CC BY 3.0',
-	CC_BY_4 = 'CC BY 4.0',
-}
+type CreditSection = 'music' | 'sound' | 'art';
 
-/** Every recording one author contributed to the game's sound, under one license. */
-interface SoundCredit {
+/** One entry of content/data/credits.yaml; the game reads only what it shows (the license files are test-checked). */
+interface Credit {
+	section: CreditSection;
 	author: string;
-	license: CreditLicense;
-	works: string[];
+	license: string;
+	text?: string;
+	works: { title: string }[];
 }
 
-/** Kevin MacLeod (incompetech.com), all CC BY 4.0 — credited in his requested wording below. */
-const MUSIC_TRACKS = ['Wounded', 'Grave Matters', 'Hero Theme'];
-
-const SOUND_CREDITS: SoundCredit[] = [
-	{
-		author: 'Alex Kingsley (@alexyquest)',
-		license: CreditLicense.CC_BY_4,
-		works: ['"Rat Scurry"'],
-	},
-	{
-		author: 'Benboncan',
-		license: CreditLicense.CC_BY_4,
-		works: ['"Carrion Crows.wav"'],
-	},
-	{
-		author: 'Blender Foundation (apricot.blender.org)',
-		license: CreditLicense.CC_BY_3,
-		works: ['"sfx_throw" (Yo Frankie!)'],
-	},
-	{ author: 'DrMrSir', license: CreditLicense.CC_BY_4, works: ['"Roll.wav"'] },
-	{
-		author: 'For_Creators',
-		license: CreditLicense.CC_BY_4,
-		works: ['"Korean deer sounds"'],
-	},
-	{
-		author: 'Frostnox',
-		license: CreditLicense.CC_BY_4,
-		works: [
-			'"Mummy Zombie Groan 2"',
-			'"Mummy Zombie Hurt 2"',
-			'"Mummy Zombie Hurt 1"',
-			'"Mummy Zombie Death 1"',
-		],
-	},
-	{
-		author: 'ajhartman42295',
-		license: CreditLicense.CC0,
-		works: ['"50 cal shot.wav"'],
-	},
-	{
-		author: 'araneses',
-		license: CreditLicense.CC0,
-		works: ['"MUS136_YSwanson+ARaneses_Week2 Foot Drag.wav"'],
-	},
-	{ author: 'Archos', license: CreditLicense.CC0, works: ['"Slime 27.wav"'] },
-	{
-		author: 'areniporgen',
-		license: CreditLicense.CC0,
-		works: ['"Magnum Research Desert Eagle"'],
-	},
-	{ author: 'Ashtalon', license: CreditLicense.CC0, works: ['"sigh.wav"'] },
-	{
-		author: 'Aurelon',
-		license: CreditLicense.CC0,
-		works: ['"Bones and Flesh movement"'],
-	},
-	{
-		author: 'bbrocer',
-		license: CreditLicense.CC0,
-		works: ['"Unzip Zip with metal zipper sound.wav"'],
-	},
-	{
-		author: 'Ben Jaszczak et al. (Still North Media)',
-		license: CreditLicense.CC0,
-		works: [
-			'The Free Firearm Sound Library, "Walther PPQ" (X_31P)',
-			'The Free Firearm Sound Library, "Winchester Model 12" (K_17P)',
-			'The Free Firearm Sound Library, "AR-15" (D_32P)',
-			'The Free Firearm Sound Library, "Ruger Mark III" (R_30P)',
-		],
-	},
-	{
-		author: 'BenjaminNelan',
-		license: CreditLicense.CC0,
-		works: ['"Door Locked"'],
-	},
-	{
-		author: 'bittermelonheart',
-		license: CreditLicense.CC0,
-		works: ['"clicking shut"'],
-	},
-	{
-		author: 'bowlingballout',
-		license: CreditLicense.CC0,
-		works: ['"1970 VW Bug trunk lid 3.wav"', '"PVC Rocket Cannon_2.mp3"'],
-	},
-	{
-		author: 'Breviceps',
-		license: CreditLicense.CC0,
-		works: [
-			'"Unfold a map"',
-			'"Paper"',
-			'"Dinosaur falls to the ground"',
-			'"Drink / Drinking liquid"',
-			'"Opening the sarcophagus"',
-			'"Video Game SFX - Drowning sound"',
-		],
-	},
-	{
-		author: 'bruno.auzet',
-		license: CreditLicense.CC0,
-		works: ['"soft rain drops.wav"'],
-	},
-	{
-		author: 'cabled_mess',
-		license: CreditLicense.CC0,
-		works: ['"Typewriter snippet 02"'],
-	},
-	{
-		author: 'colorsCrimsonTears',
-		license: CreditLicense.CC0,
-		works: ['"Splash"'],
-	},
-	{
-		author: 'Coniela',
-		license: CreditLicense.CC0,
-		works: ['"Syringe single pop.m4a"'],
-	},
-	{
-		author: 'craigsmith',
-		license: CreditLicense.CC0,
-		works: ['"R13-32-Horse in Tall Grass.wav"'],
-	},
-	{
-		author: 'Darsycho',
-		license: CreditLicense.CC0,
-		works: [
-			'"troll-idle-noises" from Big Scary Troll Sounds',
-			'"troll-roars" from Big Scary Troll Sounds',
-		],
-	},
-	{ author: 'DasWaff', license: CreditLicense.CC0, works: ['"Giant step"'] },
-	{
-		author: 'daytripper',
-		license: CreditLicense.CC0,
-		works: ['"TollBell.wav"'],
-	},
-	{
-		author: 'deleted_user_2104797',
-		license: CreditLicense.CC0,
-		works: ['"Metal & concrete.wav"'],
-	},
-	{
-		author: 'egomassive',
-		license: CreditLicense.CC0,
-		works: ['"Smash.ogg"', '"Stone.ogg"', '"Thud.ogg"'],
-	},
-	{ author: 'elliotlp', license: CreditLicense.CC0, works: ['"Open Toolbox"'] },
-	{ author: 'Flamiffer', license: CreditLicense.CC0, works: ['"Dungeon Air"'] },
-	{
-		author: 'florianreichelt',
-		license: CreditLicense.CC0,
-		works: ['"Remove the cap of a marker"'],
-	},
-	{
-		author: 'gchase',
-		license: CreditLicense.CC0,
-		works: ['"Room_Tone_Ambience_Medium_Control_Low_Hum.wav"'],
-	},
-	{
-		author: 'GirlWithSoundRecorder',
-		license: CreditLicense.CC0,
-		works: ['"Creaking Tree in Liwa Forest"'],
-	},
-	{
-		author: 'gristi',
-		license: CreditLicense.CC0,
-		works: ['"snd_footsteps_concrete.wav"'],
-	},
-	{
-		author: 'IanStarGem',
-		license: CreditLicense.CC0,
-		works: ['"whisper.wav"'],
-	},
-	{
-		author: 'hetsumani',
-		license: CreditLicense.CC0,
-		works: ['"Man making drown noises"'],
-	},
-	{
-		author: 'iwanPlays',
-		license: CreditLicense.CC0,
-		works: ['"Bricks/Stones/Rocks/Gravel Falling"'],
-	},
-	{
-		author: 'jameswrowles',
-		license: CreditLicense.CC0,
-		works: ['"Large Bolt Cutter"'],
-	},
-	{
-		author: 'j1987',
-		license: CreditLicense.CC0,
-		works: ['"water_bottle_emerge.wav"'],
-	},
-	{
-		author: 'janbezouska',
-		license: CreditLicense.CC0,
-		works: ['"Soft Neutral Wind"'],
-	},
-	{
-		author: 'Kenney',
-		license: CreditLicense.CC0,
-		works: [
-			'"click3" from UI Audio',
-			'"switch16" from UI Audio',
-			'"beltHandle1" from RPG Audio',
-			'"dropLeather" from RPG Audio',
-			'"footstep04" from RPG Audio',
-			'"impactPunch_medium_000" from Impact Sounds',
-		],
-	},
-	{ author: 'JustInvoke', license: CreditLicense.CC0, works: ['"Splat"'] },
-	{
-		author: 'kevinkace',
-		license: CreditLicense.CC0,
-		works: ['"Barrel Break 1.wav"'],
-	},
-	{ author: 'kijjaz', license: CreditLicense.CC0, works: ['"bubbles-03.aif"'] },
-	{
-		author: 'Kinoton',
-		license: CreditLicense.CC0,
-		works: ['"Pigeon, Flies Away, Flapping Wings"', '"Whoosh #1"'],
-	},
-	{
-		author: 'korry999',
-		license: CreditLicense.CC0,
-		works: ['"buckle clipping.wav"'],
-	},
-	{
-		author: 'kvgarlic',
-		license: CreditLicense.CC0,
-		works: [
-			'"Hot summer woods hawk Deer snort Little Grassy RTR Trail July 2 2025"',
-		],
-	},
-	{
-		author: 'kyles',
-		license: CreditLicense.CC0,
-		works: [
-			'"metal crank groan.flac"',
-			'"door metal big heavy close kinda slam thud echo offmic.wav"',
-			'"water sewer trickle stream.flac"',
-		],
-	},
-	{
-		author: 'LeMudCrab',
-		license: CreditLicense.CC0,
-		works: ['"Grenade Launcher"'],
-	},
-	{ author: 'LilMati', license: CreditLicense.CC0, works: ['"Page Turn 01"'] },
-	{
-		author: 'Lunardrive',
-		license: CreditLicense.CC0,
-		works: ['"Drip.wav"', '"Metal Door Slam_SoundSmith.wav"'],
-	},
-	{
-		author: 'magnuswaker',
-		license: CreditLicense.CC0,
-		works: ['"Gore Impact - LOT OF HEART"', '"Explosion 1"'],
-	},
-	{
-		author: 'mccormick_iain',
-		license: CreditLicense.CC0,
-		works: ['"Glass Break 1.wav"'],
-	},
-	{
-		author: 'MrFossy',
-		license: CreditLicense.CC0,
-		works: [
-			'"Voice_AdultMale_PainGrunts_16.wav"',
-			'"Voice_AdultMale_DeathScream_09.wav"',
-		],
-	},
-	{
-		author: 'msantoro11',
-		license: CreditLicense.CC0,
-		works: ['"Deer Meewing 01.wav"'],
-	},
-	{
-		author: 'NachtmahrTV',
-		license: CreditLicense.CC0,
-		works: ['"Opening Door squeak"'],
-	},
-	{
-		author: 'newagesoup',
-		license: CreditLicense.CC0,
-		works: ['"quick-rip-tear-cardboard-box.wav"'],
-	},
-	{ author: 'nigelcoop', license: CreditLicense.CC0, works: ['"crow.wav"'] },
-	{ author: 'nilbul', license: CreditLicense.CC0, works: ['"Water splash"'] },
-	{
-		author: 'nioczkus',
-		license: CreditLicense.CC0,
-		works: ['"1911 Reload"', '"Holster Pistol"'],
-	},
-	{
-		author: 'Nox_Sound',
-		license: CreditLicense.CC0,
-		works: [
-			'"Ambiance_Fire_Bushes_Loop_Stereo.wav"',
-			'"Weapon_Revolver_DryFire_Mono.wav"',
-			'"Foley_Object_Toolbox_Metal_Drop_Mono.wav"',
-			'"Explosion_Debris_Short_Stereo.wav"',
-		],
-	},
-	{
-		author: 'OwlStorm',
-		license: CreditLicense.CC0,
-		works: ['"Blanket Movement 4"'],
-	},
-	{
-		author: 'pagancow',
-		license: CreditLicense.CC0,
-		works: ['"dorm door opening.wav"'],
-	},
-	{
-		author: 'PaulMorek',
-		license: CreditLicense.CC0,
-		works: ['"SZ_Zombies_05.wav"', '"SZ_Zombies_06.wav"'],
-	},
-	{
-		author: 'qubodup',
-		license: CreditLicense.CC0,
-		works: [
-			'"Pulling and Releasing Barrett M82A1 Charging Handle to Load Round 1"',
-			'"Short Dog Bark"',
-			'"Malinois Dog Barking Growling in Play"',
-			'"Dog Teeth Clattering Clicking"',
-			'"Malinois Dog Whining"',
-			'"Dog Running Past"',
-			'"M-327 Mortar Shots.flac"',
-			'"Explosion"',
-			'"Cannon Shot"',
-			'"Explosive.flac"',
-		],
-	},
-	{
-		author: 'Reitanna',
-		license: CreditLicense.CC0,
-		works: [
-			'"ratty squeaks.wav"',
-			'"gurgling.wav"',
-			'"burp31.wav"',
-			'"disgusting cough.wav"',
-			'"burp29.wav"',
-			'"gurgle.wav"',
-		],
-	},
-	{
-		author: 'richwise',
-		license: CreditLicense.CC0,
-		works: ['"Soft rain on a tile roof"'],
-	},
-	{
-		author: 'Rizzard',
-		license: CreditLicense.CC0,
-		works: ['"Dropping Chain - Sound Effect"'],
-	},
-	{
-		author: 'Rudmer_Rotteveel',
-		license: CreditLicense.CC0,
-		works: ['"Velcro Pull 01"'],
-	},
-	{
-		author: 'RutgerMuller',
-		license: CreditLicense.CC0,
-		works: [
-			'"Squeaking Metal Closet Door in Basement 3.aif"',
-			'"Metal Radiator Tapped Deep.aif"',
-		],
-	},
-	{
-		author: 'schafferdavid',
-		license: CreditLicense.CC0,
-		works: ['"windy rain.wav"'],
-	},
-	{
-		author: 'scorpion67890',
-		license: CreditLicense.CC0,
-		works: [
-			'"Decayed Zombie Alive 1"',
-			'"Decayed Zombie Alive 3"',
-			'"Decayed Zombie Hurt 1"',
-			'"Decayed Zombie Death 1"',
-			'"Decayed Zombie Alert"',
-		],
-	},
-	{
-		author: 'SecureSubset',
-		license: CreditLicense.CC0,
-		works: ['"Tape Bandages Rip"'],
-	},
-	{
-		author: 'sgossner',
-		license: CreditLicense.CC0,
-		works: ['"Organ - quiet - C2 (NT5_PedalQuiet_064_rr1.wav)" (VSCO 2 CE)'],
-	},
-	{
-		author: 'spookymodem',
-		license: CreditLicense.CC0,
-		works: ['"Falling Bones.wav"'],
-	},
-	{
-		author: 'SypherZent',
-		license: CreditLicense.CC0,
-		works: ['"Basic Melee Swing / Miss / Whoosh"'],
-	},
-	{
-		author: 'TheWAVLab',
-		license: CreditLicense.CC0,
-		works: ['"CardboardBoxes_02.wav"'],
-	},
-	{
-		author: 'tmkappelt',
-		license: CreditLicense.CC0,
-		works: ['"Velcro_fast.aif"'],
-	},
-	{
-		author: 'Tonmeister88',
-		license: CreditLicense.CC0,
-		works: ['"AMB_Wind_Howling_empty Church close to window_48kHz.wav"'],
-	},
-	{
-		author: 'tonsil5',
-		license: CreditLicense.CC0,
-		works: [
-			'"Zombie Growl 1.wav"',
-			'"Zombie Hit 1.wav"',
-			'"Zombie Hit 2.wav"',
-			'"Zombie Pain 2.wav"',
-		],
-	},
-	{
-		author: 'uwesoundboiz',
-		license: CreditLicense.CC0,
-		works: ['"fizzy water bottle open 001.WAV"'],
-	},
-	{
-		author: 'VSokorelos',
-		license: CreditLicense.CC0,
-		works: ['"Cardboard Box Drop.wav"'],
-	},
-	{
-		author: 'wadaltmon',
-		license: CreditLicense.CC0,
-		works: ['"Bite (Apple)"'],
-	},
-	{
-		author: 'wjl',
-		license: CreditLicense.CC0,
-		works: ['"Short-Fireball-Woosh.flac"'],
-	},
-	{
-		author: 'worthahep88',
-		license: CreditLicense.CC0,
-		works: ['"Single Rock hitting wood 2.wav"'],
-	},
-	{
-		author: 'xUMR',
-		license: CreditLicense.CC0,
-		works: ['"thunder.rumble.ogg"'],
-	},
-	{
-		author: 'Yoyodaman234',
-		license: CreditLicense.CC0,
-		works: ['"dirt/gravel footstep 3"'],
-	},
-];
+const CREDITS = parse(creditsYaml) as Credit[];
 
 /** The credit text is plain data, but titles carry quotes and ampersands. */
 function escapeHtml(text: string): string {
@@ -528,12 +60,19 @@ function escapeHtml(text: string): string {
 		.replace(/"/g, '&quot;');
 }
 
-function soundCreditHtml(credit: SoundCredit): string {
+function creditHtml(credit: Credit): string {
+	if (credit.text)
+		return `<p>${credit.text.trim().split('\n').map(escapeHtml).join('<br>')}</p>`;
 	return (
 		`<p><span class="credits-author">${escapeHtml(credit.author)}</span>` +
-		` — ${escapeHtml(credit.works.join(', '))} <span class="credits-license">(${credit.license})</span></p>`
+		` — ${escapeHtml(credit.works.map((w) => w.title).join(', '))} <span class="credits-license">(${escapeHtml(credit.license)})</span></p>`
 	);
 }
+
+const sectionHtml = (section: CreditSection) =>
+	CREDITS.filter((c) => c.section === section)
+		.map(creditHtml)
+		.join('\n        ');
 
 export class CreditsScreenUI implements Screen {
 	readonly id = ScreenId.CREDITS;
@@ -566,13 +105,11 @@ export class CreditsScreenUI implements Screen {
         <p class="credits-version">${GAME_VERSION}</p>
         <p>(c) Spencer Lepine 2026</p>
         <h3 class="section-title">Music</h3>
-        <p>${MUSIC_TRACKS.map((t) => `"${escapeHtml(t)}"`).join(', ')}<br>Kevin MacLeod (incompetech.com)<br>
-          Licensed under Creative Commons: By Attribution 4.0<br>http://creativecommons.org/licenses/by/4.0/</p>
-        <p>Original score<br>Spencer Lepine</p>
+        ${sectionHtml('music')}
         <h3 class="section-title">Sound</h3>
-        ${SOUND_CREDITS.map(soundCreditHtml).join('\n        ')}
+        ${sectionHtml('sound')}
         <h3 class="section-title">Art</h3>
-        <p>Rodent sprites by Tuomo Untinen (Reemax) & Jordan Irwin (AntumDeluge), CC BY 3.0</p>
+        ${sectionHtml('art')}
         </div>
         ${scrollBarHtml()}`,
 				})}

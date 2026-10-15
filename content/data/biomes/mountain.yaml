@@ -20,7 +20,7 @@
     - { block: 4, chance: 0.18, objects: { rock-medium-*: 3, rock-large-*: 3, rock-cluster-*: 2 } }
     - { block: 3, chance: 0.08, objects: { tall-grass-dry: 1 } }
   spawnTables: [stone]
-  ambient: /sfx/ambient/loops/mountain-wind.ogg
+  ambient: /audio/ambient/loops/mountain-wind.ogg
   weather: { clear: 6, rain: 2, fog: 2 }
   effects: []
 
@@ -43,7 +43,7 @@
   props:
     - { block: 4, chance: 0.15, objects: { rock-large-*: 3, rock-cluster-*: 2 } }
   spawnTables: [deep-mountain]
-  ambient: /sfx/ambient/loops/mountain-wind.ogg
+  ambient: /audio/ambient/loops/mountain-wind.ogg
   weather: { clear: 4, snow: 3, fog: 3 }
   effects: [cold]
 
@@ -67,7 +67,7 @@
   props:
     - { block: 4, chance: 0.12, objects: { rock-medium-*: 3, rock-large-*: 3, rock-cluster-2-*: 1 } }
   spawnTables: [rocky-snow]
-  ambient: /sfx/ambient/loops/snow-wind.ogg
+  ambient: /audio/ambient/loops/snow-wind.ogg
   weather: { snow: 5, clear: 3, fog: 2 }
   effects: [cold]
 
@@ -97,7 +97,7 @@
     - { block: 4, chance: 0.12, objects: { rock-medium-*: 2, bush-dead-*: 1 } }
     - { block: 3, chance: 0.15, objects: { tall-grass-dry: 2, reeds-dry: 1 } }
   spawnTables: [tundra]
-  ambient: /sfx/ambient/loops/snow-wind.ogg
+  ambient: /audio/ambient/loops/snow-wind.ogg
   weather: { clear: 5, snow: 4, fog: 1 }
   effects: [cold]
 
@@ -127,6 +127,6 @@
     - { block: 4, chance: 0.1, objects: { rock-medium-*: 2, rock-large-*: 2, bush-dense-*: 1 } }
     - { block: 3, chance: 0.2, objects: { tall-grass-variation-*: 3, tall-grass-dry: 1 } }
   spawnTables: [mountain-pass]
-  ambient: /sfx/ambient/loops/mountain-wind.ogg
+  ambient: /audio/ambient/loops/mountain-wind.ogg
   weather: { clear: 6, rain: 2, fog: 2 }
   effects: []

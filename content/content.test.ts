@@ -13,7 +13,7 @@ const yamlFiles = (readdirSync(CONTENT_DIR, { recursive: true }) as string[])
 const load = (file: string): unknown =>
 	parse(readFileSync(join(CONTENT_DIR, file), 'utf8'));
 
-// An asset reference is any string value that looks like a served asset path, e.g. /sfx/music/day-20.ogg or /art/ui/hud/x.png.
+// An asset reference is any string value that looks like a served asset path, e.g. /audio/music/day-20.ogg or /art/ui/hud/x.png.
 const ASSET_PATH = /^\/[\w./-]+\.(png|json|ogg|mp3|wav)$/;
 
 function assetPaths(value: unknown): string[] {
@@ -34,6 +34,25 @@ describe('content asset paths', () => {
 			expect(missing).toEqual([]);
 		},
 	);
+});
+
+// Every work in credits.yaml names the license text file(s) kept beside its asset; the game never reads them,
+// so this is what keeps a credit from outliving (or never having) its license.
+describe('credits', () => {
+	const credits = load('data/credits.yaml') as {
+		author: string;
+		works: { title: string; licenseFiles: string[] }[];
+	}[];
+	it('names only license files that exist', () => {
+		const missing = credits.flatMap((c) =>
+			c.works.flatMap((w) =>
+				w.licenseFiles
+					.filter((f) => !existsSync(join(REPO_ROOT, f)))
+					.map((f) => `${c.author} / ${w.title}: ${f}`),
+			),
+		);
+		expect(missing).toEqual([]);
+	});
 });
 
 // A _common.yaml is the schema for the other YAML files in its folder: each is a list of entries, and every

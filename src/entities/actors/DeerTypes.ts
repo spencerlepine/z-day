@@ -104,12 +104,12 @@ export const DEER_ANIMATION_FRAME_DURATION: Record<DeerAnim, number> = {
 };
 
 const DEER_SOUNDS: DeerSounds = {
-	bleatSound: '/sfx/voice/deer/bleat.ogg',
+	bleatSound: '/audio/sfx/voice/deer/bleat.ogg',
 	bleatIntervalRange: [14, 40],
-	snortSound: '/sfx/voice/deer/snort.ogg',
-	hoovesSound: '/sfx/voice/deer/hooves.ogg',
-	hurtSound: '/sfx/voice/deer/distress.ogg',
-	deathSound: '/sfx/voice/deer/distress.ogg',
+	snortSound: '/audio/sfx/voice/deer/snort.ogg',
+	hoovesSound: '/audio/sfx/voice/deer/hooves.ogg',
+	hurtSound: '/audio/sfx/voice/deer/distress.ogg',
+	deathSound: '/audio/sfx/voice/deer/distress.ogg',
 };
 
 const DEER_LOOT: LootTableEntry[] = [ItemId.RAW_MEAT];

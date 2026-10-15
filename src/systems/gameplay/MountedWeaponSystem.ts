@@ -880,7 +880,6 @@ export class MountedWeaponSystem {
 				HULL_ROUND_CLEARANCE_PX
 			: 0;
 		const spacer = Math.max(def._projectileSpacer, hullExit);
-		const flash = Math.max(def.muzzleLength, hullExit);
 		// A gunner standing up in a hatch (the humvee) fires from where they are, not from the hull's axis.
 		const originY = gun.axisY - (def.gunnerLift ?? 0);
 		const muzzleX = gun.axisX + dirX * spacer;
@@ -917,8 +916,6 @@ export class MountedWeaponSystem {
 			def.damage,
 			def.fireSound,
 			def.tracerSkipPx,
-			gun.axisX + dirX * flash,
-			originY + dirY * flash,
 			def.tracerSprite,
 		);
 	}

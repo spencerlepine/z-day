@@ -854,7 +854,7 @@ export class CombatSystem {
 	 * (the gun applies its own). Otherwise the M4's shot: the report, camouflage broken, and the
 	 * same hitscan `castRay` with its tracer, wall stops and `damageEnemy` hits. `tracerSkip` px of the ray are left undrawn —
 	 * see `MountedWeaponDef.tracerSkipPx`; `tracerSprite` is its `tracerSprite`. The ray starts at
-	 * `startX/Y` (`_projectileSpacer`); the muzzle flash plays at `flashX/Y` (`muzzleLength`).
+	 * `startX/Y` (`_projectileSpacer`). No muzzle-flash VFX: the gun's own `fire` sheet draws its flash.
 	 */
 	fireMountedShot(
 		startX: number,
@@ -866,8 +866,6 @@ export class CombatSystem {
 		damage: number,
 		sound: string,
 		tracerSkip: number,
-		flashX: number,
-		flashY: number,
 		tracerSprite?: string,
 	) {
 		breakCamouflage();
@@ -876,11 +874,6 @@ export class CombatSystem {
 			maxRangeTiles === Infinity
 				? UNLIMITED_RANGE_PX
 				: maxRangeTiles * TILE_SIZE;
-		this.particleSystem?.emit(
-			VfxEffect.COMBAT_MUZZLE_FLASH,
-			flashX + dirX * MUZZLE_FLASH_PX,
-			flashY + dirY * MUZZLE_FLASH_PX,
-		);
 		this.castRay(
 			startX,
 			startY,

@@ -17,7 +17,8 @@
 import { Graphics } from 'pixi.js';
 import { AiActor, Entity } from '../Entity';
 import { randomInRange, rollWithPersonality } from './AiConfig';
-import { CROW_AI_CONFIG, CrowType, CrowTypeDef } from './CrowTypes';
+import { CROW_AI_CONFIG } from '../../content/aiTypes';
+import type { CrowTypeDef } from './CrowTypes';
 
 /**
  * Crow AI states — the whole behavioural surface.
@@ -38,7 +39,7 @@ export enum CrowState {
 }
 
 export class Crow extends AiActor(Entity) {
-	typeName: CrowType;
+	typeName: string;
 	typeDef: CrowTypeDef;
 	state: CrowState = CrowState.PERCHED;
 
@@ -61,7 +62,7 @@ export class Crow extends AiActor(Entity) {
 
 	constructor(
 		id: string,
-		typeName: CrowType,
+		typeName: string,
 		typeDef: CrowTypeDef,
 		x: number,
 		y: number,

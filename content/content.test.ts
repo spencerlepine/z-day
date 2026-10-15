@@ -108,20 +108,27 @@ describe('content fields', () => {
 		expect(missing).toEqual([]);
 	});
 
-	it('point a sprite folder at every animation it lists', () => {
-		const missing = allFields
-			.filter(
-				({ key, owner }) =>
-					key === 'animations' &&
-					typeof owner.sprite === 'string' &&
-					owner.sprite.endsWith('/'),
-			)
-			.flatMap(({ at, owner }) =>
-				(owner.animations as string[])
-					.map((anim) => `${owner.sprite}${anim}.json`)
-					.filter((url) => !existsSync(join(REPO_ROOT, servedFile(url))))
-					.map((url) => `${at}: ${url}`),
-			);
+	it('keep every sprite folder complete: one <animation>.json per state the entry lists', () => {
+		// A `sprite` / `<x>Sprite` folder anywhere in an entry (a dog's tamedSprite, say) holds the entry's `animations`.
+		const missing = contentEntries.flatMap(({ file, data }) =>
+			(Array.isArray(data) ? data : []).flatMap((entry, i) => {
+				const animations = (entry as Json)?.animations;
+				if (!Array.isArray(animations)) return [];
+				return fields(entry, `${file}[${i}]`)
+					.filter(
+						({ key, value }) =>
+							/[sS]prite$/.test(key) &&
+							typeof value === 'string' &&
+							value.endsWith('/'),
+					)
+					.flatMap(({ at, value }) =>
+						(animations as string[])
+							.map((anim) => `${value}${anim}.json`)
+							.filter((url) => !existsSync(join(REPO_ROOT, servedFile(url))))
+							.map((url) => `${at}: ${url}`),
+					);
+			}),
+		);
 		expect(missing).toEqual([]);
 	});
 

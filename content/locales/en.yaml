@@ -74,3 +74,18 @@ area.ocean-island.name: Ocean Island
 area.broken-bridge.name: Broken Bridge
 area.lake-docks.name: Lake Docks
 area.pump-house.name: Pump House
+
+# status effects
+status-effect.staminaBoost.name: Stamina Boost
+status-effect.strength.name: Strength
+status-effect.health.name: Health
+status-effect.poisonResist.name: Poison Resist
+status-effect.electricity.name: Electricity
+status-effect.water.name: Water
+status-effect.regeneration.name: Regeneration
+status-effect.burn.name: Burning
+status-effect.poison.name: Poisoned
+status-effect.shock.name: Shocked
+status-effect.bleed.name: Bleeding
+status-effect.starving.name: Starving
+status-effect.slowed.name: Slowed

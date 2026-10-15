@@ -1,0 +1,27 @@
+# Art: generated in-repo by .claude/tools/art/characters/body-sheets (models/crow.model), 16x16 frames with the ground point at (8, 12).
+# A perched crow is ~9x7 px, smaller than the rat, by design. The fly sheet has the bird ~3 px off the ground already;
+# the aiType's flight.cruiseAltitudePx is lift on top of that.
+- id: carrion-crow
+  aiType: crow
+  sprite: /art/world/characters/passive/animals/crow/
+  animations: [idle, fly]
+  sounds:
+    # the occasional caw, perched or in flight
+    cawSound: /audio/sfx/voice/crow/caw.ogg
+    # [min, max] seconds between caws, re-rolled after each one so a murder doesn't chorus
+    cawIntervalRange: [7, 20]
+    # +/- fraction of playback rate per caw, so one sample reads as several birds
+    cawPitchVariation: 0.08
+    # one-shot on a startled take-off, played with a caw
+    takeoffSound: /audio/sfx/voice/crow/wing-flap.ogg
+  stats:
+    # tiles/second in flight; a wander leg multiplies it by wander.speedFactor
+    flySpeed: 3.2
+    # tiles from the player at which a perched (or landing) crow takes flight
+    startleRadius: 3
+    # the perched bird spans roughly x 3-11, y 7-13 of its 16x16 cell; the box sits under its body
+    # with the bottom edge on the ground row, centred on the anchor column (8)
+    hitboxW: 6
+    hitboxH: 4
+    hitboxOffsetX: 5
+    hitboxOffsetY: 9

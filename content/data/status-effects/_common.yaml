@@ -1,0 +1,28 @@
+# schema for every status effect in this folder: buffs.yaml and debuffs.yaml, each a list of entries
+# every entry lists every field below; the value here is the field's type ([] list, {} map, '' text, 0 number, use 0 or '' when a field does not apply)
+# enforced by content/content.test.ts
+# a status effect is a timed buff or debuff an entity carries; the game implements each effect type, data only picks and tunes
+# fields:
+#   id: unique across this folder; also the type saved in the player's save (so renaming one drops it from old saves)
+#   kind: buff | debuff; a buff comes from consuming an item, a debuff from being hit (or a condition such as an empty hunger meter)
+#   nameKey -> locales (status-effect.<id>.name); shown in the inventory's status row
+#   sprite: frame name in the HUD icon atlas (hud icons, not a file path); TODO_PENDING: one icon per id under art/ui/icons/status-effects/<kind>/<id>
+#   theme: { fill, border }; the icon cell's colors as hex; a debuff has no border (every debuff shares one danger-red border)
+#   duration: default seconds; 0 for a buff (the granting item sets the dose)
+#   damageType: damage type of the tick damage, and what a resist buff has to match to block this debuff; '' for a buff
+#   effects: list, an effect can have several; each entry has a type and that type's fields
+#     stat: stat (speed | attack | maxHealth | staminaMax | staminaDrain), multiplier; passive, read when the stat is read; stacks by multiplying
+#     tick: amount, interval seconds; negative = damage dealt as damageType, positive = heal per second (amount / interval); heals stack by adding
+#     resist: damageType, fraction; 1 = immune; stacks as fractions remaining, never as a sum
+#     ability: abilityId (e.g. double-shot); code at the ability's call site asks BuffSet.hasAbility(abilityId); data only turns it on while the buff is up
+#     TODO_PENDING: more effect types as needed (e.g. stun/root, vision)
+# application (items' _buff / _debuff / _consumeDebuff, mob abilities): type, durationSeconds (overrides the default), chance 0..1 (default 1, rolled by applyBuff / applyDebuff)
+# cures: an item's _cures lists the debuff ids it ends outright
+id: ''
+kind: ''
+nameKey: ''
+sprite: ''
+theme: {}
+duration: 0
+damageType: ''
+effects: []

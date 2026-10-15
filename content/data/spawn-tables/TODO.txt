@@ -1,2 +1,2 @@
 # only source of mob spawning; id, mobId + weight + min/max count + time-of-day phase/weather conditions; referenced by biomes and rooms
-# done: ambient-rodents (src/systems/actors/RodentSystem.ts). TODO_PENDING: crows, bats, deer, wild dogs, enemies; see ai-types/TODO.txt
+# done: ambient-rodents, ambient-crows, ambient-bats, wild-dogs (the ambient actor systems). TODO_PENDING: deer, enemies; see ai-types/TODO.txt

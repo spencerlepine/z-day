@@ -13,7 +13,10 @@ import {
 	ENEMY_TYPES,
 	EnemyType,
 } from '../entities/actors/EnemyTypes';
-import { DOG_TYPES } from '../entities/actors/DogTypes';
+import { passiveMobsById } from '../content/passiveMobs';
+import type { DogTypeDef } from '../entities/actors/DogTypes';
+
+const DOG_TYPES = passiveMobsById<DogTypeDef>('dog');
 import { PLAYER_STATS } from '../entities/actors/PlayerConfig';
 import { EnemySystem } from '../systems/actors/EnemySystem';
 import type { AnimationSystem } from '../systems/render/AnimationSystem';

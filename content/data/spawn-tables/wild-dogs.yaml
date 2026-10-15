@@ -1,0 +1,8 @@
+# How many wild dogs a chunk gets, and the odds it gets any at all.
+# TODO-HUMAN: both are cranked up for dev testing: drop the chance to ~0.15 and the count to 1 for real play.
+- id: wild-dogs
+  chance: 1
+  count: [2, 2]
+  mapPrefixes: []
+  entries:
+    - { mobId: stray-dog, weight: 1 }

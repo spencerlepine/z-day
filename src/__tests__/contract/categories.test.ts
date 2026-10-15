@@ -131,7 +131,7 @@ describe('the item precedence chain', () => {
 		],
 		[
 			'stops bleeding, even if it heals too',
-			def({ consumable: true }, { _stopsBleeding: true, healAmount: 50 }),
+			def({ consumable: true }, { _cures: [DebuffType.BLEED], healAmount: 50 }),
 			{},
 			ItemCategoryContract.BANDAGE,
 		],

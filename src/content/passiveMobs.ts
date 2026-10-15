@@ -3,8 +3,8 @@ import { loadEntries } from './yamlRegistry';
 
 /**
  * Which behaviour drives a passive mob. Each value has a `content/data/ai-types/<aiType>.yaml` and a
- * system under `src/systems/actors/` that asks `passiveMobsFor` for its mobs. Only `rodent` is
- * migrated so far; see `content/data/ai-types/TODO.txt` for the rest.
+ * system under `src/systems/actors/` that asks `passiveMobsFor` for its mobs. `deer` is not
+ * migrated yet; see `content/data/ai-types/TODO.txt`.
  */
 export type PassiveAiType = 'rodent' | 'crow' | 'bat' | 'deer' | 'dog';
 
@@ -31,11 +31,23 @@ const MODULES = import.meta.glob<string>('/content/data/passive-mobs/*.yaml', {
 /** Every passive mob by id. */
 export const PASSIVE_MOBS = loadEntries<PassiveMobDef>(MODULES);
 
-/** The passive mobs one AI drives, in file order, typed by that AI's own sounds/stats. */
-export function passiveMobsFor<Sounds, Stats>(
+/**
+ * The passive mobs one AI drives, in file order, typed as that AI's own mob shape (`D`, a
+ * `PassiveMobDef<Sounds, Stats>`; each `entities/actors/<Ai>Types.ts` exports its shape).
+ */
+export function passiveMobsFor<D extends PassiveMobDef<object, object>>(
 	aiType: PassiveAiType,
-): PassiveMobDef<Sounds, Stats>[] {
+): D[] {
 	return Object.values(PASSIVE_MOBS).filter(
 		(mob) => mob.aiType === aiType,
-	) as unknown as PassiveMobDef<Sounds, Stats>[];
+	) as unknown as D[];
+}
+
+/** `passiveMobsFor` keyed by mob id, for a system that looks its mobs up by the type it rolled or saved. */
+export function passiveMobsById<D extends PassiveMobDef<object, object>>(
+	aiType: PassiveAiType,
+): Readonly<Record<string, D>> {
+	return Object.fromEntries(
+		passiveMobsFor<D>(aiType).map((mob) => [mob.id, mob]),
+	);
 }

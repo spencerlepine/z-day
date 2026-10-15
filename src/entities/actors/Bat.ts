@@ -14,7 +14,8 @@
 import { Graphics } from 'pixi.js';
 import { AiActor, Entity } from '../Entity';
 import { randomInRange, rollWithPersonality } from './AiConfig';
-import { BAT_AI_CONFIG, BatType, BatTypeDef } from './BatTypes';
+import { BAT_AI_CONFIG } from '../../content/aiTypes';
+import type { BatTypeDef } from './BatTypes';
 
 /** Bat AI states — the crow's, with HANGING for PERCHED. A bat never leaves the map: it can't fly through the walls. */
 export enum BatState {
@@ -27,7 +28,7 @@ export enum BatState {
 }
 
 export class Bat extends AiActor(Entity) {
-	typeName: BatType;
+	typeName: string;
 	typeDef: BatTypeDef;
 	state: BatState = BatState.HANGING;
 
@@ -79,7 +80,7 @@ export class Bat extends AiActor(Entity) {
 
 	constructor(
 		id: string,
-		typeName: BatType,
+		typeName: string,
 		typeDef: BatTypeDef,
 		x: number,
 		y: number,

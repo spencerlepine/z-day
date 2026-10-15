@@ -1,0 +1,35 @@
+# Art: generated in-repo by .claude/tools/art/characters/body-sheets (models/bat.model), 16x16 frames with the ground point at (8, 12).
+# The idle sheet is the bat hanging head-down, its feet near the top of the cell; the fly sheet draws it at about the same
+# height, so a take-off needs no hop.
+- id: brown-bat
+  aiType: bat
+  sprite: /art/world/characters/passive/animals/bat/
+  animations: [idle, fly]
+  sounds:
+    # placeholders until the bat has its own voice: the rat's squeak, the crow's wing-flap
+    squeakSound: /audio/sfx/voice/rat/squeak.ogg
+    # [min, max] seconds between squeaks, re-rolled after each one so a colony doesn't chorus
+    squeakIntervalRange: [9, 24]
+    # +/- fraction of playback rate per squeak, so one sample reads as several bats
+    squeakPitchVariation: 0.15
+    takeoffSound: /audio/sfx/voice/crow/wing-flap.ogg
+  stats:
+    # tiles/second in flight; a wander leg multiplies it by wander.speedFactor
+    flySpeed: 2.4
+    startleRadius: 2.5
+    # the crow's box: under the body's centre column, bottom edge on the ground row. It is what goes flush
+    # against the wall, so the hanging sprite draws just off the wall's face.
+    hitboxW: 6
+    hitboxH: 4
+    hitboxOffsetX: 5
+    hitboxOffsetY: 9
+    # where the hanging art's opaque pixels sit across its 16 px cell, as [left, right) per facing, measured from the idle sheet
+    # (left is right mirrored). The profile is drawn left of the hitbox, so on a side wall the sprite is slid by the gap
+    # (BatSystem.perchShiftX). Regenerate these if the idle art changes.
+    hangArtSpanX:
+      down: [5, 11]
+      up: [5, 11]
+      right: [1, 8]
+      left: [8, 15]
+    # px the hanging art rises above the top of the hitbox (from the idle sheet: art starts at y 1, hitbox at 9)
+    hangArtAbovePx: 8

@@ -7,7 +7,7 @@
  *
  * **Curing one is per-affliction, and the exception rather than the rule.** Most run out and
  * nothing can hurry that along — you cannot put out a molotov, and there is no general cleanse.
- * `BLEED` is the one that can be answered, by a `_stopsBleeding` item (the bandage), and it is
+ * `BLEED` is the one that can be answered, by a `_cures` item (the bandage), and it is
  * cured through `remove` naming that single type. A "clear everything" API is deliberately absent:
  * a cure should be an answer to a *specific* harm, so a new curable affliction needs a new item
  * field, not a wider hammer.
@@ -38,9 +38,15 @@
  * system pays it (`EnemySystem` per enemy, `PlayerSystem` for the player), the same division
  * `Stamina` and `AiShared` keep.
  */
+import { simRandom } from '../../Rng';
+import {
+	STATUS_EFFECTS,
+	statMultipliers,
+	statusEffectName,
+} from '../../content/statusEffects';
 import { DamageType } from './DamageType';
 import type { StatusIconFill } from './StatusIconTheme';
-import { NEUTRAL_MULTIPLIER, StatMultiplier } from './StatMultiplier';
+import { NEUTRAL_MULTIPLIER, type StatMultiplier } from './StatMultiplier';
 // Type-only: `Entity` declares a `DebuffSet` field, so a value import would close a cycle.
 import type { Entity } from '../Entity';
 
@@ -76,7 +82,7 @@ export enum DebuffType {
 	 * Bleeding — an open wound left by a zombie's bite, and the longest, heaviest affliction in the
 	 * game by a wide margin (10s of 10-damage ticks against a burn's 2s of 3).
 	 *
-	 * It is the only one with an answer: a `_stopsBleeding` item ends it outright. That pairing is
+	 * It is the only one with an answer: a `_cures` item ends it outright. That pairing is
 	 * the point of it — the numbers are deliberately lethal if ignored, so the affliction is a
 	 * demand to stop and use a bandage rather than a slow tax you can walk off. Every fresh bite
 	 * refreshes it (see `apply`), so being swarmed is what makes it unsurvivable.
@@ -139,94 +145,28 @@ export interface DebuffDef {
 	multipliers?: Partial<Record<StatMultiplier, number>>;
 }
 
-export const DEBUFF_DEFS: Record<DebuffType, DebuffDef> = {
-	[DebuffType.BURN]: {
-		type: DebuffType.BURN,
-		name: 'Burning',
-		sprite: 'debuff-burn',
-		theme: { fill: '#343a3f' },
-		// Physical for now: fire has no resistance to be cancelled by, and inventing
-		// `DamageType.FIRE` before anything resists it would add a type nothing can answer.
-		// A fire-resistant suit is the moment to split it out — one entry in DamageType.ts.
-		damageType: DamageType.PHYSICAL,
-		damagePerTick: 3,
-		tickInterval: 0.3,
-		durationSeconds: 2,
-	},
-	[DebuffType.POISON]: {
-		type: DebuffType.POISON,
-		name: 'Poisoned',
-		sprite: 'debuff-poison',
-		theme: { fill: '#29432c' },
-		damageType: DamageType.POISON,
-		damagePerTick: 4,
-		tickInterval: 0.3,
-		durationSeconds: 3,
-	},
-	[DebuffType.SHOCK]: {
-		type: DebuffType.SHOCK,
-		name: 'Shocked',
-		sprite: 'debuff-shock',
-		theme: { fill: '#3f3e4f' },
-		damageType: DamageType.PHYSICAL,
-		damagePerTick: 5,
-		tickInterval: 0.25,
-		durationSeconds: 1,
-	},
-	[DebuffType.BLEED]: {
-		type: DebuffType.BLEED,
-		name: 'Bleeding',
-		sprite: 'debuff-bleed',
-		// The reference square's darker inner band, not its bright `#b21e1e` centre: the art is red
-		// blood drops, and on a saturated red fill they all but vanished. Since desaturated with the rest
-		// of the status palette.
-		theme: { fill: '#4e1d1d' },
-		// Physical, like BURN: nothing resists bleeding, and a `DamageType.BLEED` that no buff answers
-		// would only add a type with no counter. The bandage is the counter, and it is a cure rather
-		// than a resistance — see `remove`.
-		damageType: DamageType.PHYSICAL,
-		// 10 damage every half second for 10 seconds — 200 damage, more than double the player's base
-		// health. Untreated bleeding is meant to kill; the bandage is not optional.
-		damagePerTick: 10,
-		tickInterval: 0.5,
-		durationSeconds: 10,
-	},
-	[DebuffType.STARVING]: {
-		type: DebuffType.STARVING,
-		name: 'Starving',
-		sprite: 'debuff-starving',
-		// The hunger bar's tan, darkened so the drumstick stands off it.
-		theme: { fill: '#5e4a2e' },
-		// Physical, like BURN and BLEED: hunger is not an element and a `DamageType.HUNGER` nothing
-		// resists would only add a type with no counter. Food is the counter, and it is a cure.
-		damageType: DamageType.PHYSICAL,
-		// 2 damage a second — deliberately an order of magnitude under BLEED's 20/s. Bleeding is meant
-		// to kill in ten seconds; this is attrition that nags. At 2/s an empty meter takes over three
-		// minutes to finish a full-health player, which is long enough to fight your way to a meal and
-		// short enough that ignoring it is a slow, visible loss rather than a free ride.
-		damagePerTick: 2,
-		tickInterval: 1,
-		// A safety net rather than a design number — see `DebuffType.STARVING`. Comfortably longer than
-		// a frame so the per-frame refresh can never leave a gap, and short enough that eating clears
-		// the badge promptly even if the explicit cure were ever missed.
-		durationSeconds: 3,
-	},
-	[DebuffType.SLOWED]: {
-		type: DebuffType.SLOWED,
-		name: 'Slowed',
-		sprite: 'debuff-slowed',
-		theme: { fill: '#3a4650' },
-		// Physical, so nothing resists it — there is no cold or powder damage type to answer.
-		damageType: DamageType.PHYSICAL,
-		// No damage: the extinguisher's own 1-per-tick hit is the harm; this is the hindrance.
-		damagePerTick: 0,
-		tickInterval: 1,
-		// Half speed, gone 1.5 s after the spray stops landing — each tick refreshes the clock, and
-		// a second application replaces rather than multiplies (one record per type).
-		durationSeconds: 1.5,
-		multipliers: { [StatMultiplier.SPEED]: 0.5 },
-	},
-};
+/** The catalogue, built from `content/data/status-effects/debuffs.yaml`. */
+export const DEBUFF_DEFS = Object.fromEntries(
+	Object.values(DebuffType).map((type): [DebuffType, DebuffDef] => {
+		const def = STATUS_EFFECTS[type];
+		// One damage tick per affliction; a status-only one (the slow) has none and bills nothing.
+		const tick = def.effects.find((e) => e.type === 'tick' && e.amount < 0);
+		return [
+			type,
+			{
+				type,
+				name: statusEffectName(def),
+				sprite: def.sprite,
+				theme: def.theme,
+				damageType: def.damageType as DamageType,
+				damagePerTick: tick?.type === 'tick' ? -tick.amount : 0,
+				tickInterval: tick?.type === 'tick' ? tick.interval : 1,
+				durationSeconds: def.duration,
+				multipliers: statMultipliers(def),
+			},
+		];
+	}),
+) as Record<DebuffType, DebuffDef>;
 
 /**
  * What an item's or ability's `_debuff` metadata declares: which affliction, and optionally for
@@ -236,6 +176,8 @@ export interface DebuffApplication {
 	type: DebuffType;
 	/** Overrides `DebuffDef.durationSeconds` — a weaker gas cloud, a longer-burning fuel. */
 	durationSeconds?: number;
+	/** Odds 0..1 that it takes hold, rolled by `applyDebuff` after resistance; absent is certain. */
+	chance?: number;
 	/** What to report as the damage source of this affliction's ticks, in place of its type — e.g. an enemy's fire. */
 	source?: string;
 }
@@ -472,6 +414,8 @@ export function applyDebuff(
 	// Resistance is the only thing that can refuse an affliction — there is no slot limit to fail
 	// against. See the note at the top of the file.
 	if (entity.buffs.damageTaken(def.damageType) < 1) return false;
+	if (application.chance !== undefined && simRandom() >= application.chance)
+		return false;
 	entity.debuffs.apply(application);
 	return true;
 }

@@ -12,11 +12,12 @@ import { buildComponentGrid, SOLID_COMPONENT } from '../components/Pathfinding';
 import type { AABB } from '../components/Physics';
 import { TILE_SIZE } from '../constants';
 import { Crow, CrowState } from '../entities/actors/Crow';
-import {
-	CROW_AI_CONFIG,
-	CROW_TYPES,
-	CrowType,
-} from '../entities/actors/CrowTypes';
+import { CROW_AI_CONFIG } from '../content/aiTypes';
+import { passiveMobsById } from '../content/passiveMobs';
+import type { CrowTypeDef } from '../entities/actors/CrowTypes';
+
+const CROW_TYPES = passiveMobsById<CrowTypeDef>('crow');
+const CARRION = 'carrion-crow';
 import { PLAYER_STATS } from '../entities/actors/PlayerConfig';
 import { player } from '../entities/actors/Player';
 import { gameStore } from '../state/gameStore';
@@ -110,7 +111,7 @@ const FIELD: LandingField = {
 	isBoxClear,
 	hasGround,
 };
-const BODY = CROW_TYPES[CrowType.CARRION].stats;
+const BODY = CROW_TYPES[CARRION].stats;
 
 function tileCentre(col: number, row: number) {
 	return {
@@ -425,8 +426,8 @@ describe('CrowSystem', () => {
 		});
 		system.update(DT);
 		expect([CrowState.FLEEING, CrowState.DEPARTING]).toContain(crow.state);
-		expect(sounds).toContain(CROW_TYPES[CrowType.CARRION].sounds.cawSound);
-		expect(sounds).toContain(CROW_TYPES[CrowType.CARRION].sounds.takeoffSound);
+		expect(sounds).toContain(CROW_TYPES[CARRION].sounds.cawSound);
+		expect(sounds).toContain(CROW_TYPES[CARRION].sounds.takeoffSound);
 
 		if (crow.state === CrowState.FLEEING) {
 			for (let f = 0; f < 60 * 10 && crow.state !== CrowState.PERCHED; f++)

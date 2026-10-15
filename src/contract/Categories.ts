@@ -182,7 +182,7 @@ export function itemContractCategory(
 	if (facts.isKey) return ItemCategoryContract.KEY;
 	if (meta._equipType !== undefined) return ItemCategoryContract.ARMOR;
 	if (def.consumable) {
-		if (meta._stopsBleeding) return ItemCategoryContract.BANDAGE;
+		if (meta._cures?.length) return ItemCategoryContract.BANDAGE;
 		if ((meta.healAmount ?? 0) > 0 || facts.healsOverTime)
 			return ItemCategoryContract.MEDICINE;
 		if ((meta.hungerRestore ?? 0) > 0) return ItemCategoryContract.FOOD;

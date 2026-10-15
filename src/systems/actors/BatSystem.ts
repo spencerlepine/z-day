@@ -17,7 +17,7 @@
  * - **It can't fly over walls.** A bat is under a ceiling: every landing pick passes `flightClear`,
  *   so its straight line to the roost is free of colliders, and a flight that finds one in its way
  *   (a crate set down) re-picks. With no clear roost to flee to it stays put — it never leaves the map.
- * - **Where it spawns.** Only the haunted house and the mines (`batsCanSpawnOn`) — never an
+ * - **Where it spawns.** Only the haunted house and the mines (`spawnTableAllows`) — never an
  *   overworld, unlike the crow.
  *
  * The fly sheet draws the bat at the same height as the hanging idle, so unlike the crow there is
@@ -36,18 +36,14 @@ import {
 } from '../../entities/actors/AiConfig';
 import { player } from '../../entities/actors/Player';
 import { Bat, BatState } from '../../entities/actors/Bat';
+import { BatAnim, type BatTypeDef } from '../../entities/actors/BatTypes';
+import { BAT_AI_CONFIG } from '../../content/aiTypes';
+import { passiveMobsById } from '../../content/passiveMobs';
 import {
-	BAT_AI_CONFIG,
-	BAT_ANIMATION_FRAME_DURATION,
-	BAT_SPAWN_CHANCE,
-	BAT_SPAWN_COUNT,
-	BAT_SPAWN_WEIGHTS,
-	BAT_TYPES,
-	BatAnim,
-	batsCanSpawnOn,
-	BatType,
-	BatTypeDef,
-} from '../../entities/actors/BatTypes';
+	rollSpawnCount,
+	SPAWN_TABLES,
+	spawnTableAllows,
+} from '../../content/spawnTables';
 import {
 	componentNear,
 	createDebugOverlays,
@@ -72,8 +68,18 @@ import type { MobSave } from '../../state/globalStore';
 import { SoundSystem } from '../audio/SoundSystem';
 import { cosmeticRandom, simRandom } from '../../Rng';
 
+/** Every bat type by mob id: the `passive-mobs/` entries driven by the bat AI. */
+const BAT_TYPES = passiveMobsById<BatTypeDef>('bat');
+
+// Where bats live (`mapPrefixes`) is part of the table; until biomes and rooms name their spawn tables, this is the one every map asks.
+const SPAWN_TABLE = SPAWN_TABLES['ambient-bats'];
+const SPAWN_WEIGHTS = SPAWN_TABLE.entries.map((e) => ({
+	type: e.mobId,
+	weight: e.weight,
+}));
+
 /** AnimationSystem set-name prefix for one bat type's sets. */
-function animPrefix(typeName: BatType): string {
+function animPrefix(typeName: string): string {
 	return `bat_${typeName}_`;
 }
 
@@ -149,9 +155,9 @@ export class BatSystem {
 	async init() {
 		await Promise.all(
 			Object.entries(BAT_TYPES).flatMap(([typeName, typeDef]) =>
-				Object.values(BatAnim).map((anim) =>
+				typeDef.animations.map((anim) =>
 					this.animationSystem.load(
-						`${animPrefix(typeName as BatType)}${anim}`,
+						`${animPrefix(typeName)}${anim}`,
 						`${typeDef.sprite}${anim}.json`,
 					),
 				),
@@ -161,7 +167,7 @@ export class BatSystem {
 	}
 
 	/**
-	 * Clears any existing bats and rolls this chunk's colony — only where `batsCanSpawnOn` allows. A `saved` room snapshot replaces the roll, each bat back on its roost
+	 * Clears any existing bats and rolls this chunk's colony — only where the `ambient-bats` spawn table allows (`spawnTableAllows`). A `saved` room snapshot replaces the roll, each bat back on its roost
 	 * if that is still against something.
 	 */
 	spawnForChunk(chunk: MapChunk, saved: readonly MobSave[] | null = null) {
@@ -169,12 +175,12 @@ export class BatSystem {
 		if (!this.assetsLoaded) return;
 		const savedBats =
 			saved?.filter(
-				(mob) => mob.kind === ActorKind.BAT && BAT_TYPES[mob.type as BatType],
+				(mob) => mob.kind === ActorKind.BAT && BAT_TYPES[mob.type],
 			) ?? null;
 		if (
 			chunk.id !== PLAY_TESTING_MAP_ID &&
 			!savedBats?.length &&
-			!batsCanSpawnOn(chunk)
+			!spawnTableAllows(SPAWN_TABLE, chunk)
 		)
 			return;
 
@@ -193,7 +199,7 @@ export class BatSystem {
 
 		// DEV TESTING: one of every bat type, all on the spawn tile.
 		if (chunk.id === PLAY_TESTING_MAP_ID) {
-			for (const type of Object.values(BatType)) {
+			for (const type of Object.keys(BAT_TYPES)) {
 				const pos = playTestingScatterPosition(BAT_TYPES[type].stats);
 				this.spawnSingleBat(type, pos.x, pos.y);
 			}
@@ -205,8 +211,8 @@ export class BatSystem {
 				const box = {
 					x: mob.x,
 					y: mob.y,
-					width: BAT_TYPES[mob.type as BatType].stats.hitboxW,
-					height: BAT_TYPES[mob.type as BatType].stats.hitboxH,
+					width: BAT_TYPES[mob.type].stats.hitboxW,
+					height: BAT_TYPES[mob.type].stats.hitboxH,
 				};
 				if (
 					field.isBoxClear(box) &&
@@ -217,14 +223,14 @@ export class BatSystem {
 						BAT_AI_CONFIG.landing.perchDepthPx,
 					)
 				)
-					this.spawnSingleBat(mob.type as BatType, mob.x, mob.y);
+					this.spawnSingleBat(mob.type, mob.x, mob.y);
 			}
 			return;
 		}
-		if (simRandom() > BAT_SPAWN_CHANCE) return;
-		const count = Math.round(randomInRange(BAT_SPAWN_COUNT));
-		const types: BatType[] = [];
-		for (let i = 0; i < count; i++) types.push(rollWeighted(BAT_SPAWN_WEIGHTS));
+		if (simRandom() > SPAWN_TABLE.chance) return;
+		const count = rollSpawnCount(SPAWN_TABLE.count);
+		const types: string[] = [];
+		for (let i = 0; i < count; i++) types.push(rollWeighted(SPAWN_WEIGHTS));
 
 		// The shared picker for the spread, then each one slid onto a roost near its tile.
 		const spawnField = spawnFieldFor(
@@ -272,7 +278,7 @@ export class BatSystem {
 		debugRuntime.log(`[DEBUG] bats spawned: ${placed}/${count} on ${chunk.id}`);
 	}
 
-	private spawnSingleBat(typeName: BatType, x: number, y: number) {
+	private spawnSingleBat(typeName: string, x: number, y: number) {
 		const typeDef = BAT_TYPES[typeName];
 		const bat = new Bat(`bat_${this.nextId++}`, typeName, typeDef, x, y);
 		bat.direction =
@@ -728,7 +734,7 @@ export class BatSystem {
 	 * the wall it hangs on. Front and back views already fill the hitbox.
 	 */
 	private perchShiftX(bat: Bat): number {
-		const span = bat.typeDef.hangArtSpanX[bat.direction];
+		const span = bat.typeDef.stats.hangArtSpanX[bat.direction];
 		if (!span || !bat.perchSide) return 0;
 		const { hitboxOffsetX, hitboxW } = bat.typeDef.stats;
 		return bat.perchSide === 'east'
@@ -785,7 +791,7 @@ export class BatSystem {
 		)
 			depth++;
 		return Math.round(
-			Math.max(0, depth - typeDef.hangArtAbovePx) * hangHeightFraction,
+			Math.max(0, depth - typeDef.stats.hangArtAbovePx) * hangHeightFraction,
 		);
 	}
 
@@ -814,7 +820,7 @@ export class BatSystem {
 			animPrefix(bat.typeName),
 			anim,
 			dt,
-			BAT_ANIMATION_FRAME_DURATION[anim],
+			BAT_AI_CONFIG.frameDurations[anim],
 		);
 	}
 

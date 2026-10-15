@@ -35,6 +35,7 @@ import {
 } from '../../constants';
 import { drawAlertIcon } from '../feedback/AlertIcon';
 import {
+	applyBuff,
 	buffsOf,
 	playerBuffs,
 	updateEntityBuffs,
@@ -1288,7 +1289,7 @@ export class EnemySystem {
 			if (buffs.every((b) => enemy.buffs.has(b.type))) continue;
 
 			entry.quantity--;
-			for (const buff of buffs) enemy.buffs.apply(buff);
+			for (const buff of buffs) applyBuff(enemy, buff);
 			const sound = ITEM_REGISTRY[entry.itemId]?.metadata?._consumeSound;
 			if (sound) this.soundSystem.playAt(sound, enemy.centerX, enemy.centerY);
 			enemy.rollItemUseDelay();

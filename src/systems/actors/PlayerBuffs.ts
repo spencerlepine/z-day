@@ -21,6 +21,7 @@
 import { debuffContractCategory } from '../../contract/Categories';
 import { ContractEventType, emit } from '../../contract/Events';
 import {
+	applyBuff,
 	BuffType,
 	playerBuffs,
 	updateEntityBuffs,
@@ -197,7 +198,7 @@ export function refreshPlayerStarving() {
  * Ends starvation, reporting whether the player was actually starving.
  *
  * The counterpart to `refreshPlayerStarving`, and the second cure in the game — but unlike
- * `stopPlayerBleeding` it is **mechanical rather than a declared item flag**: any item that restores
+ * `_cures` it is **mechanical rather than a declared item flag**: any item that restores
  * hunger cures it, because the affliction is a consequence of the meter being empty rather than a
  * wound some specific supply answers. So there is no `_curesStarving` to forget on a new food item.
  */
@@ -213,8 +214,7 @@ export function stopPlayerStarving(): boolean {
  * `_buff` metadata is read.
  */
 export function applyPlayerBuff(application: BuffApplication) {
-	playerBuffs.apply(application);
-	persist();
+	if (applyBuff(player, application)) persist();
 }
 
 /** Inflicts an affliction on the player (unless resisted) and saves it. */
@@ -223,18 +223,16 @@ export function applyPlayerDebuff(application: DebuffApplication) {
 }
 
 /**
- * Cures the player's bleeding and saves it, reporting whether they were actually bleeding.
+ * Cures one of the player's afflictions and saves it, reporting whether they actually had it.
  *
- * The counterpart to `applyPlayerBuff`, and the only cure in the game — called from the unified
- * consume path, which is the only place an item's `_stopsBleeding` is read. Named for the one
- * affliction it ends rather than taking a `DebuffType`, so it can't quietly become a general
- * cleanse; see `DebuffSet.remove`.
+ * The counterpart to `applyPlayerBuff` — called from the unified consume path, which is the only
+ * place an item's `_cures` is read. One named type per call, never a cleanse; see `DebuffSet.remove`.
  *
  * It persists immediately rather than waiting for the next frame's `updatePlayerBuffs` to notice the
  * revision change, because a bandage is exactly the moment a player might close the game.
  */
-export function stopPlayerBleeding(): boolean {
-	if (!playerDebuffs.remove(DebuffType.BLEED)) return false;
+export function curePlayerDebuff(type: DebuffType): boolean {
+	if (!playerDebuffs.remove(type)) return false;
 	persist();
 	return true;
 }
@@ -242,7 +240,7 @@ export function stopPlayerBleeding(): boolean {
 /**
  * Drops every buff *and* every affliction. Used on the player's death and on a new game — the only
  * two things that clear an affliction *wholesale*. Curing one is per-type and needs an item that
- * answers it; see `stopPlayerBleeding`.
+ * answers it; see `curePlayerDebuff`.
  */
 export function resetPlayerBuffs() {
 	playerBuffs.clear();

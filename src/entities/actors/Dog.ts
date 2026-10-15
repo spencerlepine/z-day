@@ -12,7 +12,8 @@
  */
 import { AiActor, CombatEntity } from '../Entity';
 import { randomInRange, rollWithPersonality } from './AiConfig';
-import { DOG_AI_CONFIG, DogType, DogTypeDef } from './DogTypes';
+import { DOG_AI_CONFIG } from '../../content/aiTypes';
+import type { DogTypeDef } from './DogTypes';
 import { StaminaPool } from '../traits/Stamina';
 import { TOOLTIP_TOP_INSET } from '../../systems/feedback/WorldTooltipSystem';
 
@@ -30,7 +31,7 @@ export enum DogState {
 }
 
 export class Dog extends AiActor(CombatEntity) {
-	typeName: DogType;
+	typeName: string;
 	typeDef: DogTypeDef;
 	state: DogState = DogState.WANDER;
 
@@ -80,7 +81,7 @@ export class Dog extends AiActor(CombatEntity) {
 
 	constructor(
 		id: string,
-		typeName: DogType,
+		typeName: string,
 		typeDef: DogTypeDef,
 		x: number,
 		y: number,
@@ -99,7 +100,8 @@ export class Dog extends AiActor(CombatEntity) {
 			wander.personalityWeight,
 		);
 		// Breeds that declare no pool never tire — the inherited default is null.
-		if (typeDef.stamina) this.stamina = new StaminaPool(typeDef.stamina);
+		if (typeDef.stats.stamina)
+			this.stamina = new StaminaPool(typeDef.stats.stamina);
 	}
 
 	/**

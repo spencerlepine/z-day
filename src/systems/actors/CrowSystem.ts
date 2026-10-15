@@ -31,7 +31,7 @@
  *
  * Spawn placement, the landing pick, interval caws, directional animation, the camera cull,
  * the weighted type roll and debug overlays are AiShared's — none of it is reimplemented here.
- * Behaviour tuning lives in CROW_AI_CONFIG; per-type stats in each CrowTypeDef (CrowTypes.ts).
+ * Behaviour tuning is CROW_AI_CONFIG (`ai-types/crow.yaml`); per-type stats are each mob's own `stats` (`passive-mobs/`), the odds the `ambient-crows` spawn table.
  */
 import { Container, Graphics, Sprite } from 'pixi.js';
 import { Camera } from '../../components/Camera';
@@ -45,16 +45,10 @@ import {
 } from '../../entities/actors/AiConfig';
 import { player } from '../../entities/actors/Player';
 import { Crow, CrowState } from '../../entities/actors/Crow';
-import {
-	CROW_AI_CONFIG,
-	CROW_ANIMATION_FRAME_DURATION,
-	CROW_SPAWN_CHANCE,
-	CROW_SPAWN_COUNT,
-	CROW_SPAWN_WEIGHTS,
-	CROW_TYPES,
-	CrowAnim,
-	CrowType,
-} from '../../entities/actors/CrowTypes';
+import { CrowAnim, type CrowTypeDef } from '../../entities/actors/CrowTypes';
+import { CROW_AI_CONFIG } from '../../content/aiTypes';
+import { passiveMobsById } from '../../content/passiveMobs';
+import { rollSpawnCount, SPAWN_TABLES } from '../../content/spawnTables';
 import {
 	componentNear,
 	createDebugOverlays,
@@ -77,8 +71,18 @@ import type { MobSave } from '../../state/globalStore';
 import { SoundSystem } from '../audio/SoundSystem';
 import { cosmeticRandom, simRandom } from '../../Rng';
 
+/** Every crow type by mob id: the `passive-mobs/` entries driven by the crow AI. */
+const CROW_TYPES = passiveMobsById<CrowTypeDef>('crow');
+
+// TODO_PENDING: biomes and rooms will name their spawn tables; until then every outdoor map rolls this one.
+const SPAWN_TABLE = SPAWN_TABLES['ambient-crows'];
+const SPAWN_WEIGHTS = SPAWN_TABLE.entries.map((e) => ({
+	type: e.mobId,
+	weight: e.weight,
+}));
+
 /** AnimationSystem set-name prefix for one crow type's sets. */
-function animPrefix(typeName: CrowType): string {
+function animPrefix(typeName: string): string {
 	return `crow_${typeName}_`;
 }
 
@@ -153,9 +157,9 @@ export class CrowSystem {
 	async init() {
 		await Promise.all(
 			Object.entries(CROW_TYPES).flatMap(([typeName, typeDef]) =>
-				Object.values(CrowAnim).map((anim) =>
+				typeDef.animations.map((anim) =>
 					this.animationSystem.load(
-						`${animPrefix(typeName as CrowType)}${anim}`,
+						`${animPrefix(typeName)}${anim}`,
 						`${typeDef.sprite}${anim}.json`,
 					),
 				),
@@ -187,7 +191,7 @@ export class CrowSystem {
 
 		// DEV TESTING: one of every crow type, all on the spawn tile.
 		if (chunk.id === PLAY_TESTING_MAP_ID) {
-			for (const type of Object.values(CrowType)) {
+			for (const type of Object.keys(CROW_TYPES)) {
 				const pos = playTestingScatterPosition(CROW_TYPES[type].stats);
 				this.spawnSingleCrow(type, pos.x, pos.y);
 			}
@@ -196,23 +200,21 @@ export class CrowSystem {
 
 		if (saved) {
 			for (const mob of saved) {
-				if (mob.kind !== ActorKind.CROW || !CROW_TYPES[mob.type as CrowType])
-					continue;
+				if (mob.kind !== ActorKind.CROW || !CROW_TYPES[mob.type]) continue;
 				if (
 					hasGround(
 						Math.floor(mob.x / TILE_SIZE),
 						Math.floor(mob.y / TILE_SIZE),
 					)
 				)
-					this.spawnSingleCrow(mob.type as CrowType, mob.x, mob.y);
+					this.spawnSingleCrow(mob.type, mob.x, mob.y);
 			}
 			return;
 		}
-		if (simRandom() > CROW_SPAWN_CHANCE) return;
-		const count = Math.round(randomInRange(CROW_SPAWN_COUNT));
-		const types: CrowType[] = [];
-		for (let i = 0; i < count; i++)
-			types.push(rollWeighted(CROW_SPAWN_WEIGHTS));
+		if (simRandom() > SPAWN_TABLE.chance) return;
+		const count = rollSpawnCount(SPAWN_TABLE.count);
+		const types: string[] = [];
+		for (let i = 0; i < count; i++) types.push(rollWeighted(SPAWN_WEIGHTS));
 
 		// The shared picker, with the open tiles narrowed to ones that have ground under them —
 		// the same rule every landing obeys.
@@ -233,7 +235,7 @@ export class CrowSystem {
 		);
 	}
 
-	private spawnSingleCrow(typeName: CrowType, x: number, y: number) {
+	private spawnSingleCrow(typeName: string, x: number, y: number) {
 		const typeDef = CROW_TYPES[typeName];
 		const crow = new Crow(`crow_${this.nextId++}`, typeName, typeDef, x, y);
 		crow.direction =
@@ -619,7 +621,7 @@ export class CrowSystem {
 			animPrefix(crow.typeName),
 			anim,
 			dt,
-			CROW_ANIMATION_FRAME_DURATION[anim],
+			CROW_AI_CONFIG.frameDurations[anim],
 		);
 	}
 

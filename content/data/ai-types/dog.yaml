@@ -1,0 +1,56 @@
+# Behaviour shared by every passive mob with aiType: dog; per-mob numbers live in passive-mobs/<id>.yaml.
+# Absent pathing / flee.search = the game's defaults (src/entities/actors/AiConfig.ts DEFAULT_PATHING, DEFAULT_FLEE_SEARCH).
+# The pathing default is the dog's own: a stall window of 0.25s with a 4px bar, since at 1.6 tiles/s a window covers only 0.4 tiles
+# and a higher bar would read every honest step as a stall.
+
+# How many dogs the player may have tamed at once, globally: not per map, not per chunk. 1 is a deliberate current-scope decision, not a
+# structural one: nothing in DogSystem or the store assumes a single dog (tamed dogs are tracked as a collection and the cap is read through
+# one predicate, DogSystem.canTameAnotherDog). Raising this number is the intended extension path for a pack.
+maxTamedDogs: 1
+# Dogs never spawn within this many tiles of the player, in either axis.
+spawnSafetyRadius: 3
+# A chasing dog releases its target only beyond enemyDetectionRadius x this. Without the gap a zombie hovering at the edge of detection was
+# engaged and released every frame: one bark, one A* search and one flipped facing per frame. See AiShared.withinHysteresis.
+loseRadiusFactor: 1.5
+# The tamed dog's leash, in tiles from the player. It starts running back once farther than leashOuterTiles and stops once inside
+# leashInnerTiles; its wander targets are kept inside the inner radius too. Two radii rather than one because a single threshold put the dog
+# on the boundary the instant it stopped, where the next wander step took it straight back out: a visible vibration of flipping gait and facing.
+leashOuterTiles: 4
+leashInnerTiles: 2.5
+# Aimless movement between pauses. A dog ranges farther than a zombie but is pulled back by the leash once tamed, which clamps the target rather than the range.
+wander:
+  legTiles: [1, 3]
+  pause: [1, 3]
+  speedFactor: [0.4, 0.6]
+  skipPauseChance: 0.2
+  personalityWeight: 0.5
+  arrivalTolerance: 1
+  blockedFraction: 0.5
+  targetAttempts: 6
+# Running from a zombie it can't chew through.
+flee:
+  totalDuration: 6
+  speedFactor: 1.3
+  jitterInterval: 0.25
+  jitterMaxAngle: 0.3
+  stuckTimeout: 0.4
+  stuckMinTravel: 1
+# Seconds between footstep sounds while a dog is moving.
+walkSoundInterval: 2.0
+# Seconds into the attack animation at which the bite lands.
+biteWindup: 0.08
+# Seconds each bite frame is held. The dog stays in ATTACK until the whole clip has played once (frame count x this), so the clip must fit
+# inside every breed's stats.attackCooldown, otherwise the animation, not the cooldown, would set the time between bites and silently cut the
+# dog's damage output. 6 frames x 0.065 = 0.39s, inside the stray's 0.4s.
+attackFrameDuration: 0.065
+# Seconds chasing a committed target without landing a bite, with pathfinding having explicitly failed, before the dog gives up and goes back to wandering.
+boredTimeout: 6
+# Seconds a chased target may stay out of line of sight before the dog gives up. Long enough to follow a zombie round a corner on its A* path;
+# short enough that one behind a wall isn't chased into that wall. A target with no route to it at all is dropped at once.
+lostSightTimeout: 1.5
+# [min, max] tiles from the player a restored tamed dog appears at, on load and on every room change. Close enough to read as
+# "your dog followed you through the door", far enough not to spawn on top of the player.
+tamedSpawnDistanceRange: [0.5, 2]
+# Candidate placements tried when restoring a tamed dog. Each is a fresh random angle and distance within the range above; the first one
+# clear of colliders wins. A generous count because a doorway can leave most directions blocked.
+tamedSpawnAttempts: 24

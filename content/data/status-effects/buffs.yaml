@@ -1,0 +1,82 @@
+# Every buff comes from an item whose `_buff` metadata names one of these ids and a dose in seconds; the maxActiveBuffs slots (config/game.yaml)
+# and the replace-the-weakest rule live in code (entities/traits/Buffs.ts). Effects are declared here, nothing switches on the id.
+# Cell colors are sampled from the reference sheets in .dev/assets/hud-icon-art/.
+- id: staminaBoost
+  kind: buff
+  nameKey: status-effect.staminaBoost.name
+  sprite: buff-stamina-boost
+  theme: { fill: '#55636f', border: '#323a46' }
+  duration: 0
+  damageType: ''
+  # Twice the pool at half the cost, so ~4x the sprinting, which is what an energy drink should feel like.
+  effects:
+    - { type: stat, stat: staminaMax, multiplier: 2 }
+    - { type: stat, stat: staminaDrain, multiplier: 0.5 }
+
+- id: strength
+  kind: buff
+  nameKey: status-effect.strength.name
+  sprite: buff-strength
+  theme: { fill: '#435a43', border: '#223321' }
+  duration: 0
+  damageType: ''
+  # Melee only for the player.
+  effects:
+    - { type: stat, stat: attack, multiplier: 1.5 }
+
+- id: health
+  kind: buff
+  nameKey: status-effect.health.name
+  sprite: buff-health
+  theme: { fill: '#7f4c45', border: '#4f2d2b' }
+  duration: 0
+  damageType: ''
+  # Intentionally no effect yet. The player's max HP is stored (recomputed only on a gear change), so a timed maxHealth
+  # multiplier needs an explicit reclamp on apply and on expiry; regeneration is the other reading. Pick one before giving this effects.
+  effects: []
+
+- id: poisonResist
+  kind: buff
+  nameKey: status-effect.poisonResist.name
+  sprite: buff-poison
+  theme: { fill: '#423145', border: '#271a2a' }
+  duration: 0
+  damageType: ''
+  # Heavy but deliberately not total: a resisted poison attack still hurts, so a poison weapon is never pointless against a
+  # resistant target, only a bad choice.
+  effects:
+    - { type: resist, damageType: poison, fraction: 0.7 }
+
+- id: electricity
+  kind: buff
+  nameKey: status-effect.electricity.name
+  sprite: buff-electricity
+  theme: { fill: '#31484c', border: '#1d2e31' }
+  duration: 0
+  damageType: ''
+  # Charged reflexes.
+  effects:
+    - { type: stat, stat: speed, multiplier: 1.3 }
+
+- id: water
+  kind: buff
+  nameKey: status-effect.water.name
+  sprite: buff-water
+  theme: { fill: '#41675d', border: '#263d38' }
+  duration: 0
+  damageType: ''
+  # Hydration: exertion costs less, without deepening the pool the way a stimulant does.
+  effects:
+    - { type: stat, stat: staminaDrain, multiplier: 0.7 }
+
+- id: regeneration
+  kind: buff
+  nameKey: status-effect.regeneration.name
+  sprite: buff-regen
+  theme: { fill: '#6b8258', border: '#394630' }
+  duration: 0
+  damageType: ''
+  # 6 HP/s. The dose is the granting item's duration, so this rate is what makes a drip read as a drip: fast enough to
+  # outpace a shambler's chip damage, far too slow to out-heal a fight. Not the health buff: that one is about the ceiling.
+  effects:
+    - { type: tick, amount: 6, interval: 1 }

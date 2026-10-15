@@ -1,5 +1,9 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { GAME_CONFIG } from '../content/gameConfig';
+import { abilitiesOf, STATUS_EFFECTS } from '../content/statusEffects';
+import * as Rng from '../Rng';
 import {
+	applyBuff,
 	BUFF_DEFS,
 	BuffSet,
 	BuffType,
@@ -274,7 +278,7 @@ describe('resistance cancels an affliction outright', () => {
 
 /**
  * Bleeding is the only affliction with a cure, and the cure is the part that can silently rot: a
- * `remove` that cleared the whole set, or a bandage that forgot to declare `_stopsBleeding`, both
+ * `remove` that cleared the whole set, or a bandage that forgot to declare `_cures`, both
  * still compile and both read in-game as "the bandage did nothing".
  */
 describe('bleeding and the bandage', () => {
@@ -319,7 +323,7 @@ describe('bleeding and the bandage', () => {
 		// Pinned as a set rather than a count: the risk isn't that the list grows, it's that something
 		// that has no business closing a wound (a drink, a weapon) picks the flag up unnoticed.
 		const curers = Object.values(ITEM_REGISTRY).filter(
-			(d) => d.metadata?._stopsBleeding,
+			(d) => d.metadata?._cures?.includes(DebuffType.BLEED),
 		);
 		expect(curers.map((d) => d.id).sort()).toEqual(
 			[ItemId.BANDAGE, ItemId.MED_KIT].sort(),
@@ -414,7 +418,7 @@ describe('regeneration buffs', () => {
 	});
 
 	it('is how the slow-acting medical items heal, instead of a flat heal', () => {
-		// Pinned as a set for the same reason `_stopsBleeding` is: the risk is a food item quietly
+		// Pinned as a set for the same reason `_cures` is: the risk is a food item quietly
 		// picking up a heal, or a drip losing its buff and becoming a no-op consumable.
 		const drips = Object.values(ITEM_REGISTRY).filter((d) =>
 			buffsOf(d.metadata?._buff).some((b) => b.type === BuffType.REGENERATION),
@@ -532,7 +536,7 @@ describe('hunger and starvation', () => {
 				!m?.hungerRestore &&
 				!m?.healAmount &&
 				!m?._buff &&
-				!m?._stopsBleeding
+				!m?._cures
 			);
 		});
 		expect(inert.map((d) => d.id)).toEqual([]);
@@ -659,5 +663,49 @@ describe('exertion costs hunger', () => {
 			(PLAYER_HUNGER_DRAIN_PER_SECOND * PLAYER_HUNGER_SPRINT_MULTIPLIER) / 60;
 		expect(perFrame).toBeGreaterThan(0);
 		expect(perFrame).toBeLessThan(1);
+	});
+});
+
+describe('status effect data', () => {
+	const victim = () =>
+		({ buffs: new BuffSet(), debuffs: new DebuffSet() }) as unknown as Entity;
+
+	it('rolls an application chance, refusing at or above it', () => {
+		vi.spyOn(Rng, 'simRandom').mockReturnValueOnce(0.5);
+		expect(applyDebuff(victim(), { type: DebuffType.BURN, chance: 0.5 })).toBe(
+			false,
+		);
+		vi.spyOn(Rng, 'simRandom').mockReturnValueOnce(0.49);
+		expect(applyDebuff(victim(), { type: DebuffType.BURN, chance: 0.5 })).toBe(
+			true,
+		);
+		vi.spyOn(Rng, 'simRandom').mockReturnValueOnce(0.99);
+		const v = victim();
+		expect(
+			applyBuff(v, { type: BuffType.WATER, durationSeconds: 5, chance: 0.5 }),
+		).toBe(false);
+		expect(v.buffs.has(BuffType.WATER)).toBe(false);
+		vi.restoreAllMocks();
+	});
+
+	it('switches an ability on only while a buff declaring it is up', () => {
+		STATUS_EFFECTS.water.effects.push({ type: 'ability', abilityId: 'double-shot' });
+		try {
+			// BUFF_DEFS was derived at load, so rebuild the one def the way Buffs.ts does.
+			BUFF_DEFS[BuffType.WATER].abilities = abilitiesOf(STATUS_EFFECTS.water);
+			const set = new BuffSet();
+			expect(set.hasAbility('double-shot')).toBe(false);
+			set.apply({ type: BuffType.WATER, durationSeconds: 1 });
+			expect(set.hasAbility('double-shot')).toBe(true);
+			set.update(2);
+			expect(set.hasAbility('double-shot')).toBe(false);
+		} finally {
+			STATUS_EFFECTS.water.effects.pop();
+			BUFF_DEFS[BuffType.WATER].abilities = undefined;
+		}
+	});
+
+	it('reads the buff slot cap from config/game.yaml', () => {
+		expect(MAX_ACTIVE_BUFFS).toBe(GAME_CONFIG.maxActiveBuffs);
 	});
 });

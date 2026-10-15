@@ -25,6 +25,15 @@
  * Nothing here decides behaviour or draws anything: the owning system ticks the set and reads
  * the multipliers, and the HUD reads `active`. Same division `Stamina` and `AiShared` keep.
  */
+import { GAME_CONFIG } from '../../content/gameConfig';
+import { simRandom } from '../../Rng';
+import {
+	abilitiesOf,
+	STATUS_EFFECTS,
+	staminaMultiplier,
+	statMultipliers,
+	statusEffectName,
+} from '../../content/statusEffects';
 import { DamageType } from './DamageType';
 import type { StatusIconTheme } from './StatusIconTheme';
 import { NEUTRAL_MULTIPLIER, StatMultiplier } from './StatMultiplier';
@@ -32,10 +41,10 @@ import { NEUTRAL_MULTIPLIER, StatMultiplier } from './StatMultiplier';
 import type { Entity } from '../Entity';
 
 /**
- * How many buffs an entity can carry at once. Raising it widens the stat card's boost row — check
- * the row still fits inside the card's width (StatHUD.ts).
+ * How many buffs an entity can carry at once (`maxActiveBuffs` in config/game.yaml). Raising it
+ * widens the stat card's boost row — check the row still fits inside the card's width (StatHUD.ts).
  */
-export const MAX_ACTIVE_BUFFS = 4;
+export const MAX_ACTIVE_BUFFS = GAME_CONFIG.maxActiveBuffs;
 
 export enum BuffType {
 	/** Deepens the stamina pool and slows what drains it. The Wingbull Drink. */
@@ -132,76 +141,51 @@ export interface BuffDef {
 	 * the arithmetic a rate wants — multiplying two rates together is meaningless.
 	 */
 	healPerSecond?: number;
+	/**
+	 * Ability ids this buff switches on while it is up, read through `BuffSet.hasAbility`. The
+	 * behaviour is code at the ability's own call site; data only decides who has it and when.
+	 */
+	abilities?: readonly string[];
 }
 
 /**
- * The catalogue. Which *item* grants which of these, and for how long, is the item's business
- * (`ItemMetadata._buff`) — the same buff could be granted by a cheap 10s pill and an expensive
- * 60s injector without anything here changing.
+ * The catalogue, built from `content/data/status-effects/buffs.yaml`. Which *item* grants which of
+ * these, and for how long, is the item's business (`ItemMetadata._buff`) — the same buff could be
+ * granted by a cheap 10s pill and an expensive 60s injector without anything here changing.
  *
  * A general DEFENSE buff — one that blunts *every* damage type rather than a named one — would be
  * a `damageReduction` field beside `resistances`, read at the same two choke points and composing
  * with armor's own `damageReduction`. Still not a `StatMultiplier`, for the reason given there.
  */
-export const BUFF_DEFS: Record<BuffType, BuffDef> = {
-	[BuffType.STAMINA_BOOST]: {
-		type: BuffType.STAMINA_BOOST,
-		name: 'Stamina Boost',
-		sprite: 'buff-stamina-boost',
-		theme: { border: '#323a46', fill: '#55636f' },
-		// Twice the pool at half the cost — so ~4x the sprinting, which is what an energy drink
-		// should feel like. Expressed as multipliers, never as an override of PLAYER_STAMINA: the
-		// config is shared by every entity of a type and the bar must return to normal on expiry.
-		staminaMaxMultiplier: 2,
-		staminaDrainMultiplier: 0.5,
-	},
-	[BuffType.STRENGTH]: {
-		type: BuffType.STRENGTH,
-		name: 'Strength',
-		sprite: 'buff-strength',
-		theme: { border: '#223321', fill: '#435a43' },
-		multipliers: { [StatMultiplier.ATTACK]: 1.5 },
-	},
-	[BuffType.HEALTH]: {
-		type: BuffType.HEALTH,
-		name: 'Health',
-		sprite: 'buff-health',
-		theme: { border: '#4f2d2b', fill: '#7f4c45' },
-		// Intentionally no effect yet — see BuffType.HEALTH.
-	},
-	[BuffType.POISON_RESIST]: {
-		type: BuffType.POISON_RESIST,
-		name: 'Poison Resist',
-		sprite: 'buff-poison',
-		theme: { border: '#271a2a', fill: '#423145' },
-		// Heavy but deliberately not total: a resisted poison attack still hurts, so a poison weapon
-		// is never *pointless* against a resistant target, only a bad choice.
-		resistances: { [DamageType.POISON]: 0.7 },
-	},
-	[BuffType.ELECTRICITY]: {
-		type: BuffType.ELECTRICITY,
-		name: 'Electricity',
-		sprite: 'buff-electricity',
-		theme: { border: '#1d2e31', fill: '#31484c' },
-		multipliers: { [StatMultiplier.SPEED]: 1.3 },
-	},
-	[BuffType.WATER]: {
-		type: BuffType.WATER,
-		name: 'Water',
-		sprite: 'buff-water',
-		theme: { border: '#263d38', fill: '#41675d' },
-		staminaDrainMultiplier: 0.7,
-	},
-	[BuffType.REGENERATION]: {
-		type: BuffType.REGENERATION,
-		name: 'Regeneration',
-		sprite: 'buff-regen',
-		theme: { border: '#394630', fill: '#6b8258' },
-		// 6 HP/s. The *dose* is the granting item's duration, so this rate is what makes a drip read as
-		// a drip: fast enough to outpace a shambler's chip damage, far too slow to out-heal a fight.
-		healPerSecond: 6,
-	},
-};
+export const BUFF_DEFS = Object.fromEntries(
+	Object.values(BuffType).map((type): [BuffType, BuffDef] => {
+		const def = STATUS_EFFECTS[type];
+		const resistances: Partial<Record<DamageType, number>> = {};
+		let healPerSecond = 0;
+		for (const e of def.effects) {
+			if (e.type === 'resist')
+				resistances[e.damageType] =
+					1 - (1 - (resistances[e.damageType] ?? 0)) * (1 - e.fraction);
+			else if (e.type === 'tick' && e.amount > 0)
+				healPerSecond += e.amount / e.interval;
+		}
+		return [
+			type,
+			{
+				type,
+				name: statusEffectName(def),
+				sprite: def.sprite,
+				theme: def.theme as StatusIconTheme,
+				multipliers: statMultipliers(def),
+				staminaMaxMultiplier: staminaMultiplier(def, 'staminaMax'),
+				staminaDrainMultiplier: staminaMultiplier(def, 'staminaDrain'),
+				resistances: Object.keys(resistances).length ? resistances : undefined,
+				healPerSecond: healPerSecond || undefined,
+				abilities: abilitiesOf(def),
+			},
+		];
+	}),
+) as Record<BuffType, BuffDef>;
 
 /**
  * What an item's `_buff` metadata declares: which buff, and for how long. Duration is per
@@ -211,6 +195,8 @@ export interface BuffApplication {
 	type: BuffType;
 	/** Seconds the buff lasts, counted in game time — see `BuffSet.update`. */
 	durationSeconds: number;
+	/** Odds 0..1 that it takes hold, rolled by `applyBuff`; absent is certain. */
+	chance?: number;
 }
 
 /** The buffs an item's `_buff` metadata declares — one application or a list, always as a list. */
@@ -380,6 +366,13 @@ export class BuffSet {
 		);
 	}
 
+	/** True while any active buff turns the named ability on (`ability` effects in status-effects/). */
+	hasAbility(abilityId: string): boolean {
+		return this.records.some((r) =>
+			BUFF_DEFS[r.type].abilities?.includes(abilityId),
+		);
+	}
+
 	/** Combined scaling of the owner's stamina ceiling. See `StaminaPool.setModifiers`. */
 	get staminaMaxMultiplier(): number {
 		return this.records.reduce(
@@ -488,4 +481,18 @@ export function updateEntityBuffs(entity: Entity, dt: number): void {
 		entity.buffs.staminaMaxMultiplier,
 		entity.buffs.staminaDrainMultiplier,
 	);
+}
+
+/**
+ * Grants an entity a buff, rolling the application's `chance` first, and reports whether it took
+ * hold. The single gate for every source, the way `applyDebuff` is for afflictions.
+ */
+export function applyBuff(
+	entity: Entity,
+	application: BuffApplication,
+): boolean {
+	if (application.chance !== undefined && simRandom() >= application.chance)
+		return false;
+	entity.buffs.apply(application);
+	return true;
 }

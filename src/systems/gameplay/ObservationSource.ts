@@ -27,7 +27,7 @@ import { getFrameIndex, getWorldTick } from '../../contract/Events';
 import { EnemyState } from '../../entities/actors/Enemy';
 import { DogState } from '../../entities/actors/Dog';
 import { DeerState } from '../../entities/actors/Deer';
-import { MAX_TAMED_DOGS } from '../../entities/actors/DogTypes';
+import { MAX_TAMED_DOGS } from '../../content/aiTypes';
 import { player } from '../../entities/actors/Player';
 import {
 	enemyCombatProfile,

@@ -1,0 +1,10 @@
+# Odds an eligible map gets bats at all, and how many it gets if it does.
+# The only maps bats live on, by chunk id prefix: the haunted house (012-001..., its crypt and catacombs included), the Old Mine (004-004...)
+# and Vesper Mine's underground rooms (013-...; the 013_overworld doesn't match). Underground and indoors only, never an overworld.
+# To add a place, add its prefix.
+- id: ambient-bats
+  chance: 0.6
+  count: [2, 4]
+  mapPrefixes: ['012-001', '004-004', '013-']
+  entries:
+    - { mobId: brown-bat, weight: 1 }

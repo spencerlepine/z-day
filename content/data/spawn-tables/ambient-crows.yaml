@@ -1,0 +1,7 @@
+# Odds an outdoor map gets crows at all, and how many it gets if it does. Never indoors (CrowSystem).
+- id: ambient-crows
+  chance: 0.75
+  count: [2, 4]
+  mapPrefixes: []
+  entries:
+    - { mobId: carrion-crow, weight: 1 }

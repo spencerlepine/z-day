@@ -1,0 +1,51 @@
+# The dog has no health the player's weapons can touch: only area hazards hurt it (blasts, burning ground), and enemies ignore it.
+# All four sounds are one recorded Belgian Malinois, the breed the stray is drawn as.
+- id: stray-dog
+  aiType: dog
+  # a wild (untamed) dog's sheets; the tamed dog's are stats.tamedSprite (same layout and frame keys, DogSystem picks from dog.tamed)
+  sprite: /art/world/characters/passive/npc/malinois/
+  animations: [idle, walk, run, attack]
+  sounds:
+    biteSound: /audio/sfx/voice/dog/bite.ogg
+    barkSound: /audio/sfx/voice/dog/bark.ogg
+    walkSound: /audio/sfx/footsteps/paws.ogg
+    whimperSound: /audio/sfx/voice/dog/whimper.ogg
+    # [min, max] seconds between idle barks, re-rolled after each one so a pack doesn't chorus
+    barkIntervalRange: [6, 12]
+  stats:
+    tamedSprite: /art/world/characters/passive/npc/malinois-vest/
+    # tiles/second while chasing; slightly above the player's base speed so it keeps up
+    speed: 1.6
+    # how the run sheet was authored, so the gallop plays in proportion to the dog's actual ground speed and the legs never skate.
+    # frameDuration is the 12fps the Malinois gallop (8 frames per facing) was built at.
+    run: { speed: 1.6, frameDuration: 0.08333333333333333 }
+    # the walk sheet, authored at the pace of a wander leg and the walk's own 8fps
+    walk: { speed: 0.8, frameDuration: 0.125 }
+    # sized so a grenade (50) wounds and dynamite (110) kills
+    health: 100
+    # quick: a wounded dog is whole again ~5s after the last hit
+    healthRegenPerSecond: 20
+    # seconds after a hit before regeneration starts; without it a burn zone ticking every 0.3s would be partly healed between ticks
+    healthRegenDelay: 2
+    # damage per bite before a crit roll, and seconds between bites
+    attackStat: 25
+    attackCooldown: 0.4
+    critChance: 0.2
+    critMultiplier: 1.5
+    # tiles at which the dog notices a zombie and commits to it
+    enemyDetectionRadius: 6
+    # tiles, centre to centre: the dog must be this close to bite (enemyContact.test.ts checks it covers every zombie's contact)
+    attackReachRadius: 1.25
+    # the chase ends once the daylight between the dog's hitbox edge and the target's is at most this many px
+    biteGapPx: 1
+    # flees an enemy whose current health exceeds attackStat * this, i.e. anything it can't chew through in a reasonable number of bites
+    fleeHealthThresholdMultiplier: 6
+    # 24x24 art, so the offsets centre the frame horizontally and sit the hitbox at the dog's feet, as the enemy sheets do
+    hitboxW: 12
+    hitboxH: 10
+    hitboxOffsetX: 6
+    hitboxOffsetY: 13
+    # a scrappy little thing: ~4s of flat-out pursuit, a 0.6s pant, then it goes again. More forgiving than the sprinter zombie's,
+    # since this one is on the player's side and gassing out should cost the hunt, not look like a bug.
+    stamina: { max: 100, regenPerSecond: 25, regenDelay: 0.5, exhaustionDuration: 0.6 }
+    sprint: { speedMultiplier: 1.35, drainPerSecond: 24 }

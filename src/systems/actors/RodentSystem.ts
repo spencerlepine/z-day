@@ -42,13 +42,9 @@ import { ActorKind } from '../../entities/actors/ActorCollision';
 import { Direction } from '../../entities/Direction';
 import { player } from '../../entities/actors/Player';
 import { Rodent, RodentState } from '../../entities/actors/Rodent';
-import type {
-	RodentSounds,
-	RodentStats,
-	RodentTypeDef,
-} from '../../entities/actors/RodentTypes';
+import type { RodentTypeDef } from '../../entities/actors/RodentTypes';
 import { RODENT_AI_CONFIG } from '../../content/aiTypes';
-import { passiveMobsFor } from '../../content/passiveMobs';
+import { passiveMobsById } from '../../content/passiveMobs';
 import { rollSpawnCount, SPAWN_TABLES } from '../../content/spawnTables';
 import {
 	buildIsSolid,
@@ -94,13 +90,7 @@ enum RodentAnim {
 }
 
 /** Every rodent type by mob id: the `passive-mobs/` entries driven by the rodent AI. */
-const RODENT_TYPES: Readonly<Record<string, RodentTypeDef>> =
-	Object.fromEntries(
-		passiveMobsFor<RodentSounds, RodentStats>('rodent').map((mob) => [
-			mob.id,
-			mob,
-		]),
-	);
+const RODENT_TYPES = passiveMobsById<RodentTypeDef>('rodent');
 
 // TODO_PENDING: biomes and rooms will name their spawn tables; until then every map rolls this one.
 const SPAWN_TABLE = SPAWN_TABLES['ambient-rodents'];

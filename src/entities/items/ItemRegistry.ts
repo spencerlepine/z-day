@@ -195,25 +195,25 @@ export interface ItemMetadata {
 	 */
 	_debuff?: DebuffApplication;
 	/**
-	 * The affliction consuming this item *may* inflict on the player, with the odds — spoiled or
-	 * raw food. Rolled once per consume, through `applyDebuff`, so resistance still refuses it.
+	 * The affliction consuming this item *may* inflict on the player — spoiled or raw food. The odds
+	 * are the application's `chance`, rolled once per consume by `applyDebuff`, which resistance can
+	 * also refuse.
 	 *
 	 * Unlike `_debuff` (what a hit leaves on a target), this is what eating the item does to you.
 	 * `_`-prefixed, so the inventory panel doesn't list it; say it in the `description` instead.
 	 */
-	_consumeDebuff?: { debuff: DebuffApplication; chance: number };
+	_consumeDebuff?: DebuffApplication;
 	/**
-	 * Consuming this item ends `DebuffType.BLEED` outright — the bandage.
+	 * Consuming this item ends each listed affliction outright — the bandage cures `BLEED`.
 	 *
-	 * The counter-half of `_debuff`, and the only *cure* in the game: afflictions otherwise just run
-	 * out (see Debuffs.ts). Deliberately a named flag rather than a general `_curesDebuffs` list, so
-	 * a bandage answers bleeding and nothing else; wrapping gauze round yourself should not put out
-	 * a fire or draw poison. A second curable affliction gets its own field beside this one.
+	 * The counter-half of `_debuff`: afflictions otherwise just run out (see Debuffs.ts). A list of
+	 * *named* types, never "everything", so a bandage answers bleeding and nothing else; wrapping
+	 * gauze round yourself should not put out a fire or draw poison.
 	 *
 	 * `_`-prefixed like the rest of the engine-internal keys, so the inventory panel doesn't list it
 	 * — the bandage's `description` says it in words instead.
 	 */
-	_stopsBleeding?: boolean;
+	_cures?: readonly DebuffType[];
 
 	// --- Progression ---
 	/**
@@ -810,11 +810,11 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
 		consumable: true,
 		stackable: true,
 		maxStack: 5,
-		// The description was always a promise; `_stopsBleeding` is it being kept. It heals *and*
+		// The description was always a promise; `_cures` is it being kept. It heals *and*
 		// cures, because effects compose in the consume path rather than excluding each other.
 		metadata: {
 			healAmount: 15,
-			_stopsBleeding: true,
+			_cures: [DebuffType.BLEED],
 			_consumeSound: '/audio/sfx/items/bandage.ogg',
 			_migrationStatus: 'imageCreated',
 		},
@@ -1548,7 +1548,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
 		// stack of three, so the bandage stays the thing you carry ten of for the bleeding alone.
 		metadata: {
 			healAmount: 75,
-			_stopsBleeding: true,
+			_cures: [DebuffType.BLEED],
 			_rarity: Rarity.RARE,
 			_consumeSound: '/audio/sfx/items/bandage.ogg',
 			_migrationStatus: 'imageCreated',
@@ -2444,7 +2444,8 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
 		metadata: {
 			hungerRestore: 10,
 			_consumeDebuff: {
-				debuff: { type: DebuffType.POISON, durationSeconds: 20 },
+				type: DebuffType.POISON,
+				durationSeconds: 20,
 				chance: 0.15,
 			},
 			_consumeSound: '/audio/sfx/items/eat.ogg',

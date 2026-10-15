@@ -20,7 +20,10 @@ import {
 import { Button, Dpad } from '../../contract/ControllerFrame';
 import { ContractEventType, drainEvents } from '../../contract/Events';
 import { Dog } from '../../entities/actors/Dog';
-import { DOG_TYPES, type DogType } from '../../entities/actors/DogTypes';
+import { passiveMobsById } from '../../content/passiveMobs';
+import type { DogTypeDef } from '../../entities/actors/DogTypes';
+
+const DOG_TYPES = passiveMobsById<DogTypeDef>('dog');
 import { player } from '../../entities/actors/Player';
 import { Direction } from '../../entities/Direction';
 import { ItemCategory } from '../../entities/items/ItemCategory';
@@ -57,6 +60,7 @@ import type { PlayerSystem } from '../../systems/actors/PlayerSystem';
 import type { TilesetSystem } from '../../systems/world/TilesetSystem';
 import type { TransitionSystem } from '../../systems/world/TransitionSystem';
 import type { MapChunk } from '../../systems/world/MapSystem';
+import { DebuffType } from '../../entities/traits/Debuffs';
 import {
 	drained,
 	DUMMY_FOOD,
@@ -93,7 +97,7 @@ function registerSupplies() {
 		name: 'B',
 		category: ItemCategory.CONSUMABLE,
 		consumable: true,
-		metadata: { _stopsBleeding: true },
+		metadata: { _cures: [DebuffType.BLEED] },
 	};
 	registry[DUMMY_MEDICINE] = {
 		...base,
@@ -398,7 +402,7 @@ describe('taming', () => {
 			input,
 		);
 		placePlayerAt(4, 4);
-		const breed = Object.keys(DOG_TYPES)[0] as DogType;
+		const breed = Object.keys(DOG_TYPES)[0];
 		dogs
 			.getDogs()
 			.push(

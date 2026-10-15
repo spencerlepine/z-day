@@ -21,7 +21,7 @@ import {
 	setItemCutsceneHandler,
 	WEAPON_SLOT_COUNT,
 } from '../state/gameStore';
-import { MAX_TAMED_DOGS } from '../entities/actors/DogTypes';
+import { MAX_TAMED_DOGS } from '../content/aiTypes';
 import { globalStore } from '../state/globalStore';
 
 /**

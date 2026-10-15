@@ -30,7 +30,7 @@
 import { persist } from 'zustand/middleware';
 import { createStore } from 'zustand/vanilla';
 import { GAME_VERSION, TILE_SIZE } from '../constants';
-import { MAX_TAMED_DOGS } from '../entities/actors/DogTypes';
+import { MAX_TAMED_DOGS } from '../content/aiTypes';
 import { type BuffRecord, playerBuffs } from '../entities/traits/Buffs';
 import { type DebuffRecord, playerDebuffs } from '../entities/traits/Debuffs';
 import {

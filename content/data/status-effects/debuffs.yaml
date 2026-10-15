@@ -1,0 +1,75 @@
+# Debuffs run out on their own; only a bandage (bleed) or food (starving) ends one early. One record per id, re-applying refreshes it.
+# A debuff never takes hold on a target resisting its damageType at all (the direct hit of the same weapon is still reduced by fraction).
+# Ticks are paid as ordinary typed damage by the owning system, so a resist buff drunk mid-affliction reduces the remaining ticks.
+# Cell fill only: every debuff shares one danger-red border (.ui-buff--debuff in SharedStyles.ts).
+- id: burn
+  kind: debuff
+  nameKey: status-effect.burn.name
+  sprite: debuff-burn
+  theme: { fill: '#343a3f' }
+  duration: 2
+  # Physical for now: fire has no resistance to be cancelled by. A fire-resistant suit is the moment to add a heat damage type.
+  damageType: physical
+  effects:
+    - { type: tick, amount: -3, interval: 0.3 }
+
+- id: poison
+  kind: debuff
+  nameKey: status-effect.poison.name
+  sprite: debuff-poison
+  theme: { fill: '#29432c' }
+  duration: 3
+  damageType: poison
+  effects:
+    - { type: tick, amount: -4, interval: 0.3 }
+
+- id: shock
+  kind: debuff
+  nameKey: status-effect.shock.name
+  sprite: debuff-shock
+  theme: { fill: '#3f3e4f' }
+  duration: 1
+  # No weapon applies it yet; art and machinery exist. Give it a damage type of its own when something does.
+  damageType: physical
+  effects:
+    - { type: tick, amount: -5, interval: 0.25 }
+
+- id: bleed
+  kind: debuff
+  nameKey: status-effect.bleed.name
+  sprite: debuff-bleed
+  # The reference square's darker inner band, not its bright #b21e1e centre: on a saturated red fill the blood drops vanished.
+  theme: { fill: '#4e1d1d' }
+  duration: 10
+  # Physical: nothing resists bleeding. The bandage is a cure rather than a resistance.
+  damageType: physical
+  # 10 every half second for 10 seconds is 200 damage, more than double the player's base health. Untreated bleeding is
+  # meant to kill; every fresh bite refreshes it, so being swarmed is what makes it unsurvivable.
+  effects:
+    - { type: tick, amount: -10, interval: 0.5 }
+
+- id: starving
+  kind: debuff
+  nameKey: status-effect.starving.name
+  sprite: debuff-starving
+  # The hunger bar's tan, darkened so the drumstick stands off it.
+  theme: { fill: '#5e4a2e' }
+  # A safety net, not a design number: PlayerSystem re-applies this every frame while hunger is zero, so eating is what starts
+  # the clock running out, and the explicit cure (stopPlayerStarving) clears it. Nothing should ever see it expire.
+  duration: 3
+  damageType: physical
+  # 2/s, an order of magnitude under bleed's 20/s: attrition that nags, over three minutes to finish a full-health player.
+  effects:
+    - { type: tick, amount: -2, interval: 1 }
+
+- id: slowed
+  kind: debuff
+  nameKey: status-effect.slowed.name
+  sprite: debuff-slowed
+  theme: { fill: '#3a4650' }
+  # Half speed, gone 1.5 s after the extinguisher spray stops landing. Each tick refreshes the clock; a second application
+  # replaces rather than multiplies. No damage effect: the spray's own hit is the harm, this is the hindrance.
+  duration: 1.5
+  damageType: physical
+  effects:
+    - { type: stat, stat: speed, multiplier: 0.5 }

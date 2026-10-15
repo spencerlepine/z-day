@@ -33,16 +33,12 @@ import { ActorKind } from '../../entities/actors/ActorCollision';
 import { randomInRange } from '../../entities/actors/AiConfig';
 import { Dog, DogState } from '../../entities/actors/Dog';
 import {
-	DOG_AI_CONFIG,
-	DOG_SPAWN_WEIGHTS,
-	DOG_TYPES,
-	DogType,
-	DogTypeDef,
-	MAX_TAMED_DOGS,
 	TAME_NEEDS_BONE_WARNING,
-	WILD_DOG_SPAWN_CHANCE,
-	WILD_DOG_SPAWN_COUNT,
+	type DogTypeDef,
 } from '../../entities/actors/DogTypes';
+import { DOG_AI_CONFIG, MAX_TAMED_DOGS } from '../../content/aiTypes';
+import { passiveMobsById } from '../../content/passiveMobs';
+import { rollSpawnCount, SPAWN_TABLES } from '../../content/spawnTables';
 import { animationRow, Direction } from '../../entities/Direction';
 import { Enemy, EnemyState } from '../../entities/actors/Enemy';
 import { PathStatus, PathStep } from '../../entities/Entity';
@@ -107,6 +103,16 @@ import { SoundSystem } from '../audio/SoundSystem';
 import { ContractEventType, emit } from '../../contract/Events';
 import { simRandom } from '../../Rng';
 
+/** Every dog breed by mob id: the `passive-mobs/` entries driven by the dog AI. */
+const DOG_TYPES = passiveMobsById<DogTypeDef>('dog');
+
+// TODO_PENDING: biomes and rooms will name their spawn tables; until then every outdoor map rolls this one.
+const SPAWN_TABLE = SPAWN_TABLES['wild-dogs'];
+const SPAWN_WEIGHTS = SPAWN_TABLE.entries.map((e) => ({
+	type: e.mobId,
+	weight: e.weight,
+}));
+
 /**
  * Which of a breed's two sprite sets a dog is drawn with. Derived from `dog.tamed`, never
  * stored, so a dog restored from the save needs nothing beyond the flag it already carries.
@@ -119,14 +125,14 @@ enum DogSkin {
 /** The DogTypeDef folder each skin's sheets are loaded from. */
 const DOG_SKIN_FOLDER: Record<DogSkin, (typeDef: DogTypeDef) => string> = {
 	[DogSkin.WILD]: (typeDef) => typeDef.sprite,
-	[DogSkin.TAMED]: (typeDef) => typeDef.tamedSprite,
+	[DogSkin.TAMED]: (typeDef) => typeDef.stats.tamedSprite,
 };
 
 /**
  * AnimationSystem set-name prefix for one breed's sets in one skin — `dog_stray_tamed_`, say —
  * so every folder registers under its own key and the two skins never collide.
  */
-function dogAnimPrefix(typeName: DogType, skin: DogSkin): string {
+function dogAnimPrefix(typeName: string, skin: DogSkin): string {
 	return `dog_${typeName}_${skin}_`;
 }
 
@@ -247,11 +253,10 @@ export class DogSystem {
 		// Every animation of both skins of every breed. Concurrent: each set registers under its
 		// own key, so serializing them only added round trips to boot.
 		const loads: Promise<void>[] = [];
-		for (const typeName of Object.values(DogType)) {
-			const typeDef = DOG_TYPES[typeName];
+		for (const [typeName, typeDef] of Object.entries(DOG_TYPES)) {
 			for (const skin of Object.values(DogSkin)) {
 				const folder = DOG_SKIN_FOLDER[skin](typeDef);
-				for (const anim of Object.values(DogAnim)) {
+				for (const anim of typeDef.animations) {
 					loads.push(
 						this.animationSystem.load(
 							`${dogAnimPrefix(typeName, skin)}${anim}`,
@@ -303,7 +308,7 @@ export class DogSystem {
 
 		// DEV TESTING: one of every dog type, all on the spawn tile.
 		if (chunk.id === PLAY_TESTING_MAP_ID) {
-			for (const type of Object.values(DogType)) {
+			for (const type of Object.keys(DOG_TYPES)) {
 				const pos = playTestingScatterPosition(DOG_TYPES[type].stats);
 				this.spawnSingleDog(type, pos.x, pos.y);
 			}
@@ -312,15 +317,14 @@ export class DogSystem {
 
 		if (saved) {
 			for (const mob of saved) {
-				if (mob.kind !== ActorKind.DOG || !DOG_TYPES[mob.type as DogType])
-					continue;
-				const dog = this.spawnSingleDog(mob.type as DogType, mob.x, mob.y);
+				if (mob.kind !== ActorKind.DOG || !DOG_TYPES[mob.type]) continue;
+				const dog = this.spawnSingleDog(mob.type, mob.x, mob.y);
 				if (mob.health !== null) dog.health = mob.health;
 			}
 			return;
 		}
-		if (simRandom() > WILD_DOG_SPAWN_CHANCE) return;
-		this.spawnBatch(chunk, WILD_DOG_SPAWN_COUNT);
+		if (simRandom() > SPAWN_TABLE.chance) return;
+		this.spawnBatch(chunk, rollSpawnCount(SPAWN_TABLE.count));
 	}
 
 	/**
@@ -358,7 +362,7 @@ export class DogSystem {
 	 */
 	private findPlacementNearPlayer(
 		chunk: MapChunk,
-		typeName: DogType,
+		typeName: string,
 	): { x: number; y: number } | null {
 		const stats = DOG_TYPES[typeName].stats;
 		const playerCX = player.centerX;
@@ -403,7 +407,7 @@ export class DogSystem {
 	 */
 	private spawnBatch(chunk: MapChunk, count: number) {
 		if (count <= 0) return;
-		const types: DogType[] = [];
+		const types: string[] = [];
 		for (let i = 0; i < count; i++) types.push(this.pickRandomType());
 
 		const field = spawnFieldFor(this.mapSystem, this.collisionWorld, chunk);
@@ -429,7 +433,7 @@ export class DogSystem {
 	 * The sub-tile-collider reasoning behind needing a box test rather than a tile test lives
 	 * on `CollisionWorld.isBoxClear`; this just supplies the box for the breed being placed.
 	 */
-	private isSpawnBoxClear(typeName: DogType, x: number, y: number): boolean {
+	private isSpawnBoxClear(typeName: string, x: number, y: number): boolean {
 		const stats = DOG_TYPES[typeName].stats;
 		const box = { x, y, width: stats.hitboxW, height: stats.hitboxH };
 		return (
@@ -439,7 +443,7 @@ export class DogSystem {
 	}
 
 	private spawnSingleDog(
-		typeName: DogType,
+		typeName: string,
 		x: number,
 		y: number,
 		tamed = false,
@@ -1008,7 +1012,7 @@ export class DogSystem {
 		// factors and cost nothing: a dog panting its way back to its owner would read as broken.
 		const speed = sprintSpeed(
 			dog.stamina,
-			dog.typeDef.sprint,
+			dog.typeDef.stats.sprint,
 			stats.speed * TILE_SIZE,
 			dt,
 		);
@@ -1508,7 +1512,7 @@ export class DogSystem {
 		dog.wanderPauseTimer = rollWanderPause(dog, DOG_AI_CONFIG.wander);
 	}
 
-	private pickRandomType(): DogType {
-		return rollWeighted(DOG_SPAWN_WEIGHTS);
+	private pickRandomType(): string {
+		return rollWeighted(SPAWN_WEIGHTS);
 	}
 }

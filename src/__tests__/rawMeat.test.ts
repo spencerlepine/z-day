@@ -36,7 +36,8 @@ describe('raw meat food poisoning', () => {
 
 	it('declares a 15% chance of 20s poison', () => {
 		expect(ITEM_REGISTRY[ItemId.RAW_MEAT].metadata?._consumeDebuff).toEqual({
-			debuff: { type: DebuffType.POISON, durationSeconds: 20 },
+			type: DebuffType.POISON,
+			durationSeconds: 20,
 			chance: 0.15,
 		});
 	});

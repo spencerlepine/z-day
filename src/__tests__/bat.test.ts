@@ -13,12 +13,15 @@ import type { AABB } from '../components/Physics';
 import { TILE_SIZE } from '../constants';
 import { Direction } from '../entities/Direction';
 import { Bat, BatState } from '../entities/actors/Bat';
-import {
-	BAT_AI_CONFIG,
-	BAT_TYPES,
-	BatType,
-	batsCanSpawnOn,
-} from '../entities/actors/BatTypes';
+import { BAT_AI_CONFIG } from '../content/aiTypes';
+import { passiveMobsById } from '../content/passiveMobs';
+import { SPAWN_TABLES, spawnTableAllows } from '../content/spawnTables';
+import type { BatTypeDef } from '../entities/actors/BatTypes';
+
+const BAT_TYPES = passiveMobsById<BatTypeDef>('bat');
+const BROWN = 'brown-bat';
+const batsCanSpawnOn = (chunk: { id: string }) =>
+	spawnTableAllows(SPAWN_TABLES['ambient-bats'], chunk);
 import { PLAYER_STATS } from '../entities/actors/PlayerConfig';
 import { player } from '../entities/actors/Player';
 import { gameStore } from '../state/gameStore';
@@ -111,7 +114,7 @@ const FIELD: LandingField = {
 	isBoxClear,
 	hasGround,
 };
-const BODY = BAT_TYPES[BatType.BROWN].stats;
+const BODY = BAT_TYPES[BROWN].stats;
 const REACH_PX = BAT_AI_CONFIG.landing.perchReachTiles * TILE_SIZE;
 const SLIDES = BAT_AI_CONFIG.landing.perchSlides;
 const DEPTH = BAT_AI_CONFIG.landing.perchDepthPx;
@@ -526,7 +529,7 @@ describe('BatSystem', () => {
 		});
 		system.update(DT);
 		expect(bat.state).toBe(BatState.FLEEING);
-		expect(sounds).toContain(BAT_TYPES[BatType.BROWN].sounds.takeoffSound);
+		expect(sounds).toContain(BAT_TYPES[BROWN].sounds.takeoffSound);
 
 		for (let f = 0; f < 60 * 10 && bat.state !== BatState.HANGING; f++)
 			system.update(DT);
@@ -566,7 +569,7 @@ describe('BatSystem', () => {
 					bat.perchSide = side;
 					bat.direction = direction;
 					system.update(DT);
-					const span = bat.typeDef.hangArtSpanX[direction]!;
+					const span = bat.typeDef.stats.hangArtSpanX[direction]!;
 					const artLeft = bat.sprite.x + span[0];
 					const artRight = bat.sprite.x + span[1];
 					if (side === 'east')
@@ -613,7 +616,7 @@ describe('BatSystem', () => {
 			paces.add(bat.wanderLegSpeedFactor);
 		}
 		expect(paces.size).toBeGreaterThan(10);
-		expect(BAT_TYPES[BatType.BROWN].stats.flySpeed).toBeLessThan(3);
+		expect(BAT_TYPES[BROWN].stats.flySpeed).toBeLessThan(3);
 	});
 
 	it('curves on from its heading rather than doubling back', async () => {
@@ -730,7 +733,7 @@ describe('BatSystem', () => {
 				perchLiftOf: (f: LandingField, b: AABB, t: unknown) => number;
 			}
 		).perchLiftOf.bind(system);
-		const typeDef = BAT_TYPES[BatType.BROWN];
+		const typeDef = BAT_TYPES[BROWN];
 		const box = (col: number, row: number) => ({
 			x: col * TILE_SIZE + 5,
 			y: row * TILE_SIZE,
@@ -740,11 +743,13 @@ describe('BatSystem', () => {
 		const { hangHeightFraction, wallFacePx } = BAT_AI_CONFIG.landing;
 		// Under the one-tile-deep north wall: 16 px of wall, 8 of it room above the art.
 		expect(lift(FIELD, box(5, 2), typeDef)).toBe(
-			Math.round((16 - typeDef.hangArtAbovePx) * hangHeightFraction),
+			Math.round((16 - typeDef.stats.hangArtAbovePx) * hangHeightFraction),
 		);
 		// Under the long dividing wall (a dozen tiles of collider): capped at the visible face, never up on the ceiling.
 		expect(lift(FIELD, box(14, 15), typeDef)).toBe(
-			Math.round((wallFacePx - typeDef.hangArtAbovePx) * hangHeightFraction),
+			Math.round(
+				(wallFacePx - typeDef.stats.hangArtAbovePx) * hangHeightFraction,
+			),
 		);
 		// Nothing overhead: no lift.
 		expect(lift(FIELD, box(21, 9), typeDef)).toBe(0);

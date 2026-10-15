@@ -13,7 +13,6 @@
  * `applyConsumeEffects` — the hunger restore was exactly that, and it brought the starvation cure
  * with it because a cure is a consequence of the effect rather than a fourth kind.
  */
-import { simRandom } from '../../Rng';
 import { ContractEventType, emit } from '../../contract/Events';
 import { itemContractCategoryOf } from '../../entities/ContractContent';
 import { ITEM_REGISTRY } from '../../entities/items/ItemRegistry';
@@ -23,7 +22,7 @@ import { showHealPopup } from '../../ui/components/Popups';
 import {
 	applyPlayerBuff,
 	applyPlayerDebuff,
-	stopPlayerBleeding,
+	curePlayerDebuff,
 	stopPlayerStarving,
 } from '../actors/PlayerBuffs';
 import { SoundSystem } from '../audio/SoundSystem';
@@ -109,14 +108,13 @@ function applyConsumeEffects(itemId: string) {
 	// `healAmount`, paid out by `updatePlayerBuffs` — see Buffs.ts.
 	for (const buff of buffsOf(metadata._buff)) applyPlayerBuff(buff);
 
-	// Chance of an affliction (raw food). `applyDebuff` is the gate, so resistance still refuses it.
-	const consumeDebuff = metadata._consumeDebuff;
-	if (consumeDebuff && simRandom() < consumeDebuff.chance)
-		applyPlayerDebuff(consumeDebuff.debuff);
+	// Chance of an affliction (raw food). `applyDebuff` rolls the application's `chance` and is the
+	// gate, so resistance still refuses it.
+	if (metadata._consumeDebuff) applyPlayerDebuff(metadata._consumeDebuff);
 
 	// Cure. The one effect that *removes* something rather than granting it, and the only answer to a
-	// damage-over-time affliction anywhere in the game — see `ItemMetadata._stopsBleeding`. Ordered
+	// damage-over-time affliction anywhere in the game — see `ItemMetadata._cures`. Ordered
 	// after the heal so a bandage used at 1 HP mid-bleed patches up first and then stops the tick that
 	// would otherwise finish the job.
-	if (metadata._stopsBleeding) stopPlayerBleeding();
+	for (const type of metadata._cures ?? []) curePlayerDebuff(type);
 }

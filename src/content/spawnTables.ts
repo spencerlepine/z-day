@@ -8,6 +8,8 @@ export interface SpawnTable {
 	chance: number;
 	/** [min, max] spawned when it does. */
 	count: Range;
+	/** Chunk id prefixes the table is limited to; empty = every map. */
+	mapPrefixes: string[];
 	entries: { mobId: string; weight: number }[];
 }
 
@@ -25,4 +27,15 @@ export const SPAWN_TABLES = loadEntries<SpawnTable>(MODULES);
  */
 export function rollSpawnCount([min, max]: Range): number {
 	return min === max ? min : Math.round(randomInRange([min, max]));
+}
+
+/** Whether a map may roll this table: any map, or one whose chunk id starts with a listed prefix. */
+export function spawnTableAllows(
+	table: SpawnTable,
+	chunk: { id: string },
+): boolean {
+	return (
+		table.mapPrefixes.length === 0 ||
+		table.mapPrefixes.some((prefix) => chunk.id.startsWith(prefix))
+	);
 }

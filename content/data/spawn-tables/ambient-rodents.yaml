@@ -2,6 +2,7 @@
 - id: ambient-rodents
   chance: 0.8
   count: [3, 3]
+  mapPrefixes: []
   entries:
     - { mobId: rat, weight: 0.5 }
     - { mobId: mouse, weight: 0.5 }

@@ -5,9 +5,11 @@
 #   id: unique across this folder
 #   chance: 0-1; odds a map rolls this table at all
 #   count: [min, max]; how many spawn when it does (equal = exactly that many, no dice rolled)
+#   mapPrefixes: chunk id prefixes the table is limited to; empty = every map (bats: the haunted house and the mines)
 #   entries: list of { mobId -> passive-mobs id, weight > 0 }; each spawn picks one entry by weight
 # TODO_PENDING: hostile mob entries, time-of-day phase / weather conditions, and biomes / rooms pointing here (spawnTables); the ambient systems name their table directly until then
 id: ''
 chance: 0
 count: []
+mapPrefixes: []
 entries: []

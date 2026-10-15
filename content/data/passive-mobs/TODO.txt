@@ -1,1 +1,2 @@
-# id, sprite, animations, hp, wander/flee behavior, xp, drops -> loot-tables id
+# id, aiType, sprite, animations, sounds, stats (see _common.yaml); later hp, xp, drops -> loot-tables id
+# done: rat, mouse (aiType rodent). TODO_PENDING: crow, bat, deer (doe/buck/fawn), dog; see ai-types/TODO.txt

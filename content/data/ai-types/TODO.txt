@@ -1,0 +1,7 @@
+# one <aiType>.yaml per behaviour, loaded by src/content/aiTypes.ts; rodent.yaml is the pattern
+# TODO_PENDING: migrate the rest of the passive mobs the same way (data now in src/entities/actors/*Types.ts):
+#   crow  (CrowTypes.ts: CROW_AI_CONFIG, CROW_TYPES carrion, CROW_SPAWN_*)
+#   bat   (BatTypes.ts: BAT_AI_CONFIG, BAT_TYPES brown, BAT_SPAWN_*, BAT_MAP_PREFIXES)
+#   deer  (DeerTypes.ts: DEER_AI_CONFIG, DEER_HERD, DEER_TYPES doe/buck/fawn, DEER_SPAWN_CHANCE)
+#   dog   (DogTypes.ts: DOG_AI_CONFIG, DOG_TYPES stray, WILD_DOG_SPAWN_*; tameable, so it also needs the hostile/ally fields)
+# per migration: add passive-mobs/<id>.yaml per mob, ai-types/<aiType>.yaml, a spawn-tables/ entry, then point the system at the registry

@@ -1,0 +1,18 @@
+# The twitchier of the two rodents: smaller box, quicker, spooks from farther off. Art credit: see rat.yaml.
+- id: mouse
+  aiType: rodent
+  sprite: /art/world/characters/passive/animals/mouse/
+  animations: [idle, run]
+  sounds:
+    peepSound: /audio/sfx/voice/rat/squeak.ogg
+    walkSound: null
+    scurrySound: /audio/sfx/voice/rat/scurry.ogg
+    peepIntervalRange: [5, 14]
+  stats:
+    speed: 2.4
+    run: { speed: 2.4, frameDuration: 0.1 }
+    startleRadius: 3.5
+    hitboxW: 6
+    hitboxH: 4
+    hitboxOffsetX: 2
+    hitboxOffsetY: 6

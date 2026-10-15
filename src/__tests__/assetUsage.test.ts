@@ -82,6 +82,9 @@ const IGNORED = [
 /** Directories scanned for references. Anything outside `src/assets` is a root referrer. */
 const SOURCE_GLOBS = [
 	{ dir: 'src', exts: ['.ts', '.css', '.html'] },
+	// Registries that name the sprites and sounds the game loads. TODO_PENDING: widen to all of content/data
+	// once the biome / overworld yamls stop pointing at audio that was never made (content.test.ts lists them).
+	{ dir: 'content/data/passive-mobs', exts: ['.yaml'] },
 	{ dir: 'tools', exts: ['.mjs', '.js', '.ts'] },
 	{ dir: 'packaging/web', exts: ['.ts', '.js'] },
 ];

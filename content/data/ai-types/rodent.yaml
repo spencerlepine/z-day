@@ -1,0 +1,26 @@
+# Behaviour shared by every passive mob with aiType: rodent; per-mob numbers live in passive-mobs/<id>.yaml.
+# One map per aiType, named after it. Absent pathing / flee.search = the game's defaults (src/entities/actors/AiConfig.ts DEFAULT_PATHING, DEFAULT_FLEE_SEARCH).
+# Rodents are ambient life: they scurry around a map, startle away from the player and do nothing else; no combat in either direction.
+
+# Rodents never spawn within this many tiles of the player, in either axis.
+spawnSafetyRadius: 4
+# Seconds between footstep sounds while a rodent is moving.
+walkSoundInterval: 0.6
+# Aimless movement between freezes. Twitchy: short quick legs with a wide pause range, and a fair chance of two legs back to back.
+wander:
+  legTiles: [0.5, 3.5]
+  pause: [0.4, 2.5]
+  speedFactor: [0.8, 1.2]
+  skipPauseChance: 0.25
+  personalityWeight: 0.5
+  arrivalTolerance: 1
+  blockedFraction: 0.5
+  targetAttempts: 6
+# SCURRY is the rodent's flee. Twice its wander speed and a short burst: a rodent bolts and is gone, it doesn't run laps.
+flee:
+  totalDuration: 2.5
+  speedFactor: 2.0
+  jitterInterval: 0.2
+  jitterMaxAngle: 0.35
+  stuckTimeout: 0.3
+  stuckMinTravel: 1

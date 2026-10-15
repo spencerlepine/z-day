@@ -1,0 +1,13 @@
+# schema for every spawn table in this folder (ambient-rodents.yaml, ...), each a list of tables
+# every table lists every field below; the value here is the field's type ([] list, {} map, '' text, 0 number, false yes/no, null map or null when unused)
+# enforced by content/content.test.ts
+# fields:
+#   id: unique across this folder
+#   chance: 0-1; odds a map rolls this table at all
+#   count: [min, max]; how many spawn when it does (equal = exactly that many, no dice rolled)
+#   entries: list of { mobId -> passive-mobs id, weight > 0 }; each spawn picks one entry by weight
+# TODO_PENDING: hostile mob entries, time-of-day phase / weather conditions, and biomes / rooms pointing here (spawnTables); the ambient systems name their table directly until then
+id: ''
+chance: 0
+count: []
+entries: []

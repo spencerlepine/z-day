@@ -36,22 +36,113 @@ describe('content asset paths', () => {
 	);
 });
 
-// Every work in credits.yaml names the license text file(s) kept beside its asset; the game never reads them,
-// so this is what keeps a credit from outliving (or never having) its license.
-describe('credits', () => {
-	const credits = load('data/credits.yaml') as {
-		author: string;
-		works: { title: string; licenseFiles: string[] }[];
-	}[];
-	it('names only license files that exist', () => {
-		const missing = credits.flatMap((c) =>
-			c.works.flatMap((w) =>
-				w.licenseFiles
-					.filter((f) => !existsSync(join(REPO_ROOT, f)))
-					.map((f) => `${c.author} / ${w.title}: ${f}`),
+// Content is checked by the shape of its fields, never by folder: a new registry, entry or mob is covered the
+// moment it follows the naming below, with no test to edit.
+//   id                  an entry's own id; unique within its folder
+//   <x>Id / <x>Ids      a reference to some entry's id (mobId, itemId, ...); must exist
+//   <x>File / <x>Files  a repo-relative file (licenseFiles, ...); must exist
+//   sprite + animations a served folder holding one <animation>.json per state
+//   weight              > 0       chance / <x>Chance   0..1       count / <x>Range   [min, max], min <= max
+const contentEntries = yamlFiles
+	.filter((f) => basename(f) !== '_common.yaml')
+	.map((file) => ({ file, data: load(file) }));
+
+type Field = { at: string; key: string; value: unknown; owner: Json };
+type Json = Record<string, unknown>;
+function fields(value: unknown, at: string, out: Field[] = []): Field[] {
+	if (Array.isArray(value))
+		value.forEach((v, i) => fields(v, `${at}[${i}]`, out));
+	else if (value && typeof value === 'object')
+		for (const [key, v] of Object.entries(value as Json)) {
+			out.push({ at: `${at}.${key}`, key, value: v, owner: value as Json });
+			fields(v, `${at}.${key}`, out);
+		}
+	return out;
+}
+const allFields = contentEntries.flatMap(({ file, data }) =>
+	fields(data, file),
+);
+const listed = (v: unknown) => (Array.isArray(v) ? v : [v]);
+
+describe('content fields', () => {
+	it('give each entry an id that is unique in its folder', () => {
+		const seen = new Map<string, string>();
+		const dupes: string[] = [];
+		for (const { file, data } of contentEntries)
+			for (const entry of Array.isArray(data) ? data : []) {
+				const id = (entry as { id?: unknown })?.id;
+				if (typeof id !== 'string') continue;
+				const key = `${dirname(file)}/${id}`;
+				if (seen.has(key)) dupes.push(`${file}: ${id} (also ${seen.get(key)})`);
+				seen.set(key, file);
+			}
+		expect(dupes).toEqual([]);
+	});
+
+	it('reference ids that exist', () => {
+		const ids = new Set(
+			contentEntries.flatMap(({ data }) =>
+				(Array.isArray(data) ? data : []).map((e) => (e as Json)?.id),
 			),
 		);
+		const missing = allFields
+			.filter(({ key }) => /.Ids?$/.test(key))
+			.flatMap(({ at, value }) =>
+				listed(value)
+					.filter((v) => typeof v === 'string' && !ids.has(v))
+					.map((v) => `${at}: ${v}`),
+			);
 		expect(missing).toEqual([]);
+	});
+
+	it('name files that exist', () => {
+		const missing = allFields
+			.filter(({ key }) => /.Files?$/.test(key))
+			.flatMap(({ at, value }) =>
+				listed(value)
+					.filter(
+						(v) => typeof v === 'string' && !existsSync(join(REPO_ROOT, v)),
+					)
+					.map((v) => `${at}: ${v}`),
+			);
+		expect(missing).toEqual([]);
+	});
+
+	it('point a sprite folder at every animation it lists', () => {
+		const missing = allFields
+			.filter(
+				({ key, owner }) =>
+					key === 'animations' &&
+					typeof owner.sprite === 'string' &&
+					owner.sprite.endsWith('/'),
+			)
+			.flatMap(({ at, owner }) =>
+				(owner.animations as string[])
+					.map((anim) => `${owner.sprite}${anim}.json`)
+					.filter((url) => !existsSync(join(REPO_ROOT, servedFile(url))))
+					.map((url) => `${at}: ${url}`),
+			);
+		expect(missing).toEqual([]);
+	});
+
+	it('keep weights, odds and ranges sane', () => {
+		const bad = allFields.flatMap(({ at, key, value }) => {
+			if (key === 'weight' && !(typeof value === 'number' && value > 0))
+				return [`${at}: weight must be > 0`];
+			if (
+				/(^c|C)hance$/.test(key) &&
+				!(typeof value === 'number' && value >= 0 && value <= 1)
+			)
+				return [`${at}: must be 0..1`];
+			if (
+				(key === 'count' || /Range$/.test(key)) &&
+				Array.isArray(value) &&
+				value[0] > value[1]
+			)
+				return [`${at}: min > max`];
+			return [];
+		});
+		expect(bad).toEqual([]);
 	});
 });
 

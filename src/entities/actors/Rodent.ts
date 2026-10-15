@@ -20,7 +20,8 @@
  */
 import { AiActor, Entity } from '../Entity';
 import { randomInRange, rollWithPersonality } from './AiConfig';
-import { RODENT_AI_CONFIG, RodentType, RodentTypeDef } from './RodentTypes';
+import { RODENT_AI_CONFIG } from '../../content/aiTypes';
+import type { RodentTypeDef } from './RodentTypes';
 
 /**
  * Rodent AI states — the whole behavioural surface.
@@ -36,7 +37,8 @@ export enum RodentState {
 }
 
 export class Rodent extends AiActor(Entity) {
-	typeName: RodentType;
+	/** The passive mob's id (`rat`, `mouse`), also what a room snapshot saves. */
+	typeName: string;
 	typeDef: RodentTypeDef;
 	state: RodentState = RodentState.WANDER;
 
@@ -48,7 +50,7 @@ export class Rodent extends AiActor(Entity) {
 
 	constructor(
 		id: string,
-		typeName: RodentType,
+		typeName: string,
 		typeDef: RodentTypeDef,
 		x: number,
 		y: number,

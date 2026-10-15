@@ -1,0 +1,7 @@
+# Odds a map gets rodents at all, how many it gets if it does, and which kinds.
+- id: ambient-rodents
+  chance: 0.8
+  count: [3, 3]
+  entries:
+    - { mobId: rat, weight: 0.5 }
+    - { mobId: mouse, weight: 0.5 }

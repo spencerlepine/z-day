@@ -28,8 +28,10 @@
  * which is why it isn't done here. A fourth ambient mob that spawns exactly like this one
  * would be the point to revisit.
  *
- * Behaviour tuning lives in RODENT_AI_CONFIG; per-type stats in each RodentTypeDef — both in
- * RodentTypes.ts. There are no tuning numbers in this file.
+ * The mobs themselves are content: the system drives every `passive-mobs/` entry whose aiType is
+ * `rodent`, so adding a rodent is adding a YAML file. Behaviour tuning is RODENT_AI_CONFIG
+ * (`ai-types/rodent.yaml`), per-type stats are each mob's own `stats`, and the spawn odds are the
+ * `ambient-rodents` spawn table. There are no tuning numbers in this file.
  */
 import { Container, Graphics, Sprite } from 'pixi.js';
 import { Camera } from '../../components/Camera';
@@ -40,14 +42,14 @@ import { ActorKind } from '../../entities/actors/ActorCollision';
 import { Direction } from '../../entities/Direction';
 import { player } from '../../entities/actors/Player';
 import { Rodent, RodentState } from '../../entities/actors/Rodent';
-import {
-	RODENT_AI_CONFIG,
-	RODENT_SPAWN_CHANCE,
-	RODENT_SPAWN_COUNT,
-	RODENT_SPAWN_WEIGHTS,
-	RODENT_TYPES,
-	RodentType,
+import type {
+	RodentSounds,
+	RodentStats,
+	RodentTypeDef,
 } from '../../entities/actors/RodentTypes';
+import { RODENT_AI_CONFIG } from '../../content/aiTypes';
+import { passiveMobsFor } from '../../content/passiveMobs';
+import { rollSpawnCount, SPAWN_TABLES } from '../../content/spawnTables';
 import {
 	buildIsSolid,
 	createDebugOverlays,
@@ -81,7 +83,7 @@ import { simRandom } from '../../Rng';
  * AnimationSystem set-name prefix for one rodent type's sets. Per *type* rather than per
  * system, because unlike the dog each rodent has its own sheet folder.
  */
-function animPrefix(typeName: RodentType): string {
+function animPrefix(typeName: string): string {
 	return `rodent_${typeName}_`;
 }
 
@@ -90,6 +92,22 @@ enum RodentAnim {
 	IDLE = 'idle',
 	RUN = 'run',
 }
+
+/** Every rodent type by mob id: the `passive-mobs/` entries driven by the rodent AI. */
+const RODENT_TYPES: Readonly<Record<string, RodentTypeDef>> =
+	Object.fromEntries(
+		passiveMobsFor<RodentSounds, RodentStats>('rodent').map((mob) => [
+			mob.id,
+			mob,
+		]),
+	);
+
+// TODO_PENDING: biomes and rooms will name their spawn tables; until then every map rolls this one.
+const SPAWN_TABLE = SPAWN_TABLES['ambient-rodents'];
+const SPAWN_WEIGHTS = SPAWN_TABLE.entries.map((e) => ({
+	type: e.mobId,
+	weight: e.weight,
+}));
 
 /** Debug overlay colours — yellow, so a rodent's startle ring reads apart from the dog's cyan. */
 const DEBUG_STARTLE_COLOR = 0xffdd44;
@@ -145,9 +163,9 @@ export class RodentSystem {
 		// round trips to boot. Each type brings its own folder, hence the nested loop.
 		await Promise.all(
 			Object.entries(RODENT_TYPES).flatMap(([typeName, typeDef]) =>
-				[RodentAnim.IDLE, RodentAnim.RUN].map((anim) =>
+				typeDef.animations.map((anim) =>
 					this.animationSystem.load(
-						`${animPrefix(typeName as RodentType)}${anim}`,
+						`${animPrefix(typeName)}${anim}`,
 						`${typeDef.sprite}${anim}.json`,
 					),
 				),
@@ -171,7 +189,7 @@ export class RodentSystem {
 		this.collisionWorld.refresh();
 		// DEV TESTING: one of every rodent type, all on the spawn tile.
 		if (chunk.id === PLAY_TESTING_MAP_ID) {
-			for (const type of Object.values(RodentType)) {
+			for (const type of Object.keys(RODENT_TYPES)) {
 				const pos = playTestingScatterPosition(RODENT_TYPES[type].stats);
 				this.spawnSingleRodent(type, pos.x, pos.y);
 			}
@@ -180,16 +198,13 @@ export class RodentSystem {
 
 		if (saved) {
 			for (const mob of saved) {
-				if (
-					mob.kind === ActorKind.RODENT &&
-					RODENT_TYPES[mob.type as RodentType]
-				)
-					this.spawnSingleRodent(mob.type as RodentType, mob.x, mob.y);
+				if (mob.kind === ActorKind.RODENT && RODENT_TYPES[mob.type])
+					this.spawnSingleRodent(mob.type, mob.x, mob.y);
 			}
 			return;
 		}
-		if (simRandom() > RODENT_SPAWN_CHANCE) return;
-		this.spawnBatch(chunk, RODENT_SPAWN_COUNT);
+		if (simRandom() > SPAWN_TABLE.chance) return;
+		this.spawnBatch(chunk, rollSpawnCount(SPAWN_TABLE.count));
 	}
 
 	/**
@@ -203,7 +218,7 @@ export class RodentSystem {
 	 */
 	private spawnBatch(chunk: MapChunk, count: number) {
 		if (count <= 0) return;
-		const types: RodentType[] = [];
+		const types: string[] = [];
 		for (let i = 0; i < count; i++) types.push(this.pickRandomType());
 
 		const positions = pickSpawnPositions(
@@ -221,11 +236,7 @@ export class RodentSystem {
 		);
 	}
 
-	private spawnSingleRodent(
-		typeName: RodentType,
-		x: number,
-		y: number,
-	): Rodent {
+	private spawnSingleRodent(typeName: string, x: number, y: number): Rodent {
 		const typeDef = RODENT_TYPES[typeName];
 		const id = `rodent_${this.nextId++}`;
 		const rodent = new Rodent(id, typeName, typeDef, x, y);
@@ -496,7 +507,7 @@ export class RodentSystem {
 		rodent.wanderPauseTimer = rollWanderPause(rodent, RODENT_AI_CONFIG.wander);
 	}
 
-	private pickRandomType(): RodentType {
-		return rollWeighted(RODENT_SPAWN_WEIGHTS);
+	private pickRandomType(): string {
+		return rollWeighted(SPAWN_WEIGHTS);
 	}
 }

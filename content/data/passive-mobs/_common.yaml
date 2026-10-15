@@ -1,0 +1,18 @@
+# schema for every passive mob in this folder: one file per mob (rat.yaml, mouse.yaml, ...), each a list of one entry
+# every entry lists every field below; the value here is the field's type ([] list, {} map, '' text, 0 number, false yes/no, null map or null when unused)
+# enforced by content/content.test.ts
+# a passive mob is ambient life that never fights: the game finds it by its aiType, never by id, so adding a mob is adding a file here
+# fields:
+#   id: unique across this folder; also the id spawn-tables/ refers to (mobId) and the type saved in a room snapshot
+#   aiType: rodent | crow | bat | deer | dog; which behaviour drives it, and which ai-types/<aiType>.yaml tuning it shares
+#   sprite: served folder holding one <animation>.json + strip png per entry of animations (e.g. /art/world/characters/passive/animals/rat/)
+#   animations: states the mob needs, each a <animation>.json in the sprite folder
+#   sounds: map of served audio paths; a null path = silent for that event. Keys depend on aiType (rodent: peepSound, walkSound, scurrySound, peepIntervalRange [min, max] seconds)
+#   stats: map of per-mob tuning, keys depend on aiType (rodent: speed tiles/s, run {speed, frameDuration}, startleRadius tiles, hitboxW/H/OffsetX/OffsetY px)
+# TODO_PENDING: nameKey, hp, xp and drops -> loot-tables id once a passive mob can be hurt or killed (rodents cannot)
+id: ''
+aiType: ''
+sprite: ''
+animations: []
+sounds: null
+stats: null

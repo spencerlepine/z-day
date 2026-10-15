@@ -1,0 +1,29 @@
+# Art: "Rodents (Rat Rework)" by Tuomo Untinen (Reemax) & Jordan Irwin (AntumDeluge), CC BY 3.0 (credits.yaml).
+# The source is 32x32; the shipped sheets are re-laid-out into this codebase's row order (down / right / up, no left row)
+# and downscaled to 10x10 frames, which puts a rat's body at roughly 9x6 px, vermin you'd step over against the player's 16x16.
+# Scaling has to happen in the asset, not at runtime: the sprite's scale.x is rewritten every frame by the directional mirror.
+- id: rat
+  aiType: rodent
+  sprite: /art/world/characters/passive/animals/rat/
+  animations: [idle, run]
+  sounds:
+    # shared with the mouse: one rat recording reads fine for a mouse at this distance.
+    # No footsteps: the scurry on startling is enough, and a patter per step would be busy.
+    peepSound: /audio/sfx/voice/rat/squeak.ogg
+    walkSound: null
+    scurrySound: /audio/sfx/voice/rat/scurry.ogg
+    # [min, max] seconds between idle peeps, re-rolled after each one so a nest doesn't chorus
+    peepIntervalRange: [5, 14]
+  stats:
+    speed: 2.0
+    # run frames play in proportion to ground speed so a wander doesn't skate and a scurry doesn't moonwalk;
+    # run.speed is the wander speed, frameDuration the seconds per frame at that speed (the global 10fps the strips were laid out at)
+    run: { speed: 2.0, frameDuration: 0.1 }
+    startleRadius: 2.5
+    # 10x10 art whose body sits low in the frame, so the offsets centre the box horizontally and park it under the rodent.
+    # The box hugs the visible body rather than the frame: a rodent is the smallest thing in the game on purpose,
+    # and it only ever collides with walls.
+    hitboxW: 8
+    hitboxH: 5
+    hitboxOffsetX: 1
+    hitboxOffsetY: 5

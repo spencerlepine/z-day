@@ -5,9 +5,12 @@
 //   2. every slot's approach cell is reached, and every doorway gap is open and reached;
 //   3. the junction rule (ring plans, lib/rooms/paint-ring.ts classifyRing) or the 3-row rock rule (mass plans);
 //   4. at least as many legal slots of each kind as the map has links, the way back first;
-//   5. floorCells (recounted) within the plan's band.
-// Storey alignment (stair / hatch cells of storeys s and s±1 at the same building-relative spot) needs the
-// building footprints of phase 3; division zone areas (±1 cell of target) come with the division builder.
+//   5. floorCells (recounted) within the plan's band;
+//   6. division zones: each zone's floor within one cell of its target (a rect one cell narrower and shorter
+//      holds no more than the target, one wider and taller no less), and on a corridor-spine plan every zone
+//      opens onto the corridor through a doorway of its own.
+// Storey alignment (stair / hatch cells of storeys s and s±1 at the same building-relative spot) needs the other
+// storeys' plans: lib/rooms/storeys.ts alignmentProblems, run by scripts/check-rooms.ts.
 import type { LinkNeeds, Plan, Slot } from './plan.ts';
 import { FLOOR, LIQUID, ROCK, cellAt } from './plan.ts';
 import { classifyRing } from './paint-ring.ts';
@@ -126,9 +129,32 @@ function verifyPlan(plan: Plan, needs: LinkNeeds): Verdict {
   const [lo, hi] = plan.stats.band;
   if (floorCells < lo || floorCells > hi) errors.push(`floor: ${floorCells} cells outside the band ${lo}-${hi}`);
 
+  // 6. Division zones.
+  errors.push(...zoneProblems(plan));
+
   if (plan.stats.fallback) warnings.push(`fell back to ${plan.stats.built}`);
   return { errors, warnings };
 }
 
-export { approachOf, floodFloor, rockProblems, solidsOf, verifyPlan, walkable };
+// Division zones within one cell of their targets; on a corridor-spine plan, every zone has a doorway onto the
+// corridor (a doorway cell beside the zone and beside the corridor).
+function zoneProblems(plan: Plan): string[] {
+  const out: string[] = [];
+  for (const z of plan.zones) {
+    if (z.target === undefined) continue;
+    const { width: w, height: h } = z.rect;
+    if ((w - 1) * (h - 1) > z.target || (w + 1) * (h + 1) < z.target) out.push(`zone ${z.id}: ${w}x${h} for a target of ${z.target} cells`);
+  }
+  const spine = plan.zones.find((z) => z.spine === 'corridor');
+  if (!spine) return out;
+  const touches = (r: { x: number; y: number; width: number; height: number }, p: Point) =>
+    STEPS.some(([dx, dy]) => p.x + dx >= r.x && p.x + dx < r.x + r.width && p.y + dy >= r.y && p.y + dy < r.y + r.height);
+  for (const z of plan.zones) {
+    if (z === spine) continue;
+    if (!plan.doorways.some((way) => way.some((p) => touches(z.rect, p)) && way.some((p) => touches(spine.rect, p)))) out.push(`zone ${z.id}: no doorway onto the corridor`);
+  }
+  return out;
+}
+
+export { approachOf, floodFloor, rockProblems, solidsOf, verifyPlan, walkable, zoneProblems };
 export type { Verdict };

@@ -81,7 +81,8 @@ function buildRoom(room: Node, map: RoomMap, back: RoomLink | null, links: RoomL
   const free = { wall: plan.slots.filter((s) => s.kind === 'wall'), floor: plan.slots.filter((s) => s.kind === 'floor') };
   const take = (link: RoomLink, first: boolean): Slot | undefined => {
     const pool = free[placementOf(link.type)];
-    const slot = first && plan.slots[0] && pool.includes(plan.slots[0]) ? plan.slots[0] : pool.find((s) => s !== plan.slots[0]) ?? pool[0];
+    // A building's lined-up stair (lib/rooms/storeys.ts) is held for its link; the rest take any free slot.
+    const slot = first && plan.slots[0] && pool.includes(plan.slots[0]) ? plan.slots[0] : (pool.find((s) => s.link === link.to) ?? pool.find((s) => s !== plan.slots[0] && !s.link) ?? pool.find((s) => s !== plan.slots[0]) ?? pool[0]);
     if (slot) pool.splice(pool.indexOf(slot), 1);
     return slot;
   };
@@ -117,7 +118,20 @@ function buildRoom(room: Node, map: RoomMap, back: RoomLink | null, links: RoomL
     tilesets: [floor, ...skin.tilesets],
     layers: ROOM_LAYER_NAMES.map((name) => ({ name, data: data[name] ?? new Array(size).fill(0) })),
     interactables: doors,
+    zones: zoneTags(plan),
   };
+}
+
+// The plan's zones as the area zone-tag encoding (lib/areas/zones-tag.ts): legend[0] is no zone, legend[i + 1]
+// zone i's id (a YAML room id, or a generated role such as `corridor`); `rle` is [value, run, …] row-major.
+function zoneTags(plan: Plan): { legend: string[]; rle: number[] } {
+  const rle: number[] = [];
+  for (const z of plan.zone) {
+    const v = z + 1;
+    if (rle.length && rle[rle.length - 2] === v) rle[rle.length - 1]++;
+    else rle.push(v, 1);
+  }
+  return { legend: ['', ...plan.zones.map((z) => z.id)], rle };
 }
 
 // A cell on the plan's outer edge: where a box's ring stands.

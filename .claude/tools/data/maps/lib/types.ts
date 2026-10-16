@@ -172,6 +172,6 @@ export interface GameMap {
   layers: Layer[];
   interactables: (Door | AreaExit | Record<string, unknown>)[];
   foundations?: Rect[]; // map-local open squares reserved for buildings (MAP-V2-AREAS-DESIGN.md); overworld only
-  zones?: { legend: string[]; rle: number[] }; // per-tile zone tags (lib/areas/zones-tag.ts); overworld only, not rendered
+  zones?: { legend: string[]; rle: number[] }; // per-tile zone tags (lib/areas/zones-tag.ts; a room map's plan zones, lib/indoor.ts); not rendered
   stats?: Record<string, unknown>; // what the area stamper placed (lib/areas/stamp.ts); overworld only, for the log
 }

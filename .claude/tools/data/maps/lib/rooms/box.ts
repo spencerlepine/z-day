@@ -9,12 +9,18 @@
 //
 // Also the stand-in for every kind without a builder yet: a `size: null` root is sized from its kind's size
 // target (STAND_IN), a multi-zone map from the sum of its zones' floor targets (DIVISION_STAND_IN).
+//
+// A box in a building (lib/rooms/storeys.ts) takes its footprint's size and north wall depth, pre-reserves its
+// lined-up way back (and the stair core) before the layout, and picks the lined-up stair spots of the maps
+// above and below it once the layout is done. An attic is a plain box.
 import type { Random } from '../random.ts';
-import type { RoomEntry } from './load.ts';
+import type { RoomEntry, RoomMap } from './load.ts';
 import type { BuildContext, LinkNeeds, Plan, PlanZone, Slot } from './plan.ts';
+import type { Footprint } from './storeys.ts';
 import { BOX, BOX_LIMITS, DIVISION_STAND_IN, STAND_IN } from '../config/rooms.ts';
 import { FLOOR, WALL, wallsOf } from './plan.ts';
 import { floodFloor } from './verify.ts';
+import { doorColumns, footprintOf, placeStairs, planFootprint, presetEntry } from './storeys.ts';
 
 type Range = [number, number];
 
@@ -27,6 +33,8 @@ interface BoxInput {
   needs: LinkNeeds;
   zones: string[]; // zone ids, root first
   plain: boolean;
+  map: RoomMap;
+  fp: Footprint | null; // the building footprint, for a box in a building of 2+ maps
 }
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
@@ -37,9 +45,16 @@ const mid = (r: Range) => (r[0] + r[1]) / 2;
 function boxInput(ctx: BuildContext): BoxInput {
   const { map, kind, needs, last } = ctx;
   const root: RoomEntry = map.root;
-  const northDepth = wallsOf(root).northDepth > 0 ? 1 : 0;
+  const fp = footprintOf(map);
+  const northDepth = fp?.northDepth ?? (wallsOf(root).northDepth > 0 ? 1 : 0);
   let width: Range;
   let height: Range;
+  if (fp?.size) {
+    // A storey of a building: its footprint, exactly.
+    width = [fp.size.w - 2, fp.size.w - 2];
+    height = [fp.size.h - 2 - northDepth, fp.size.h - 2 - northDepth];
+    return { width, height, northDepth, needs, zones: map.zones.map((z) => z.id), plain: fp.attic || (last && BOX.plainOnLastAttempt), map, fp };
+  }
   if (root.size && map.zones.length < 2) {
     width = [...root.size.width];
     height = [...root.size.height];
@@ -64,6 +79,8 @@ function boxInput(ctx: BuildContext): BoxInput {
     needs,
     zones: map.zones.map((z) => z.id),
     plain: last && BOX.plainOnLastAttempt,
+    map,
+    fp,
   };
 }
 
@@ -92,7 +109,7 @@ function buildBox(input: BoxInput, rng: Random): Plan {
   for (;;) {
     const plan = layBox(input, fw, fh, rng);
     const floorSlots = plan.slots.filter((s) => s.kind === 'floor').length;
-    if (!input.plain || floorSlots >= input.needs.floor || (fw >= maxFw && fh >= maxFh)) return plan;
+    if (!input.plain || input.fp?.size || floorSlots >= input.needs.floor || (fw >= maxFw && fh >= maxFh)) return plan;
     if (fh < maxFh) fh++;
     else fw++;
   }
@@ -117,18 +134,22 @@ function layBox(input: BoxInput, fw: number, fh: number, rng: Random): Plan {
   // Doors first: the wall slots, the way back nearest the top centre. A slot is a gap through the north wall
   // and its face rows; its approach (the rows below, down to the arrival two cells in) stays clear.
   const reserved = new Set<number>();
-  const columns = wallSlotColumns(w).slice(0, input.needs.wall);
+  const fp = input.fp;
+  // A building storey's lined-up way back and stair core: no wall goes on them.
+  for (const p of fp?.reserved ?? []) reserved.add(p.y * w + p.x);
+  const columns = doorColumns(nd, fp?.reserved ?? [], wallSlotColumns(w)).slice(0, input.needs.wall);
   const slots: Slot[] = [];
   for (const x of columns) {
     for (let y = 0; y <= nd; y++) set(x, y, FLOOR);
     for (let y = 0; y <= nd + 2 && y < h - 1; y++) reserved.add(y * w + x);
     slots.push({ x, y: 0, kind: 'wall', zone: 0 });
   }
-  const doorSet = new Set(columns);
 
   const doorways: { x: number; y: number }[][] = [];
   if (!input.plain) {
-    const pierCols = paintPiers(input, w, h, doorSet, rng, set, doorways);
+    // A pier never runs beside a reserved cell (a stair spot and its approach, the stair core).
+    const pierBlock = new Set([...columns, ...(fp?.reserved ?? []).map((p) => p.x)]);
+    const pierCols = paintPiers(input, w, h, pierBlock, rng, set, doorways);
     if (pierCols.length) paintSideRoom(input, w, h, pierCols[0], rng, set, doorways, reserved);
     for (const way of doorways) for (const p of way) reserved.add(p.y * w + p.x);
     paintColumns(w, h, rng, at, set, reserved);
@@ -150,10 +171,19 @@ function layBox(input: BoxInput, fw: number, fh: number, rng: Random): Plan {
     doorways,
     stats: { floorCells: 0, attempts: 0, kind: 'box', inferred: 'box', built: 'box', fallback: false, zones: zones.length, band: [0, 0], warnings: [] },
   };
-  placeFloorSlots(plan, input, reserved);
+  if (fp) {
+    presetEntry(plan, fp);
+    const keep = new Set(reserved);
+    for (const way of doorways) for (const p of way) keep.add(p.y * w + p.x);
+    const { core, warnings } = placeStairs(plan, input.map, fp, keep, rng);
+    plan.stats.warnings.push(...warnings);
+    plan.footprint = planFootprint(fp, core);
+    for (const s of plan.slots) if (s.link) for (let dy = -1; dy <= 3; dy++) for (let dx = -2; dx <= 2; dx++) reserved.add((s.y + dy) * w + s.x + dx);
+  }
+  placeFloorSlots(plan, input.needs, reserved);
   // The way back first (plan.slots[0]).
-  if (input.needs.entry === 'floor') {
-    const first = plan.slots.findIndex((s) => s.kind === 'floor');
+  if (input.needs.entry === 'floor' && !fp?.entry) {
+    const first = plan.slots.findIndex((s) => s.kind === 'floor' && !s.link);
     if (first > 0) plan.slots.unshift(...plan.slots.splice(first, 1));
   }
   plan.stats.floorCells = cell.reduce((n, c) => n + (c === FLOOR ? 1 : 0), 0);
@@ -258,16 +288,19 @@ function paintColumns(w: number, h: number, rng: Random, at: (x: number, y: numb
 // with floor on all four sides, BOX.floorSlotGap from every other slot and door approach, that leaves the rest of
 // the floor connected when blocked (v1's commit, flood-fill, undo). The way back aims for the top centre, the
 // rest for the bottom centre, nearest first.
-function placeFloorSlots(plan: Plan, input: BoxInput, reserved: Set<number>) {
+function placeFloorSlots(plan: Plan, needs: LinkNeeds, reserved: Set<number>) {
   const { w, h, cell } = plan;
   const nd = plan.northDepth;
-  const blocked = new Set<number>();
-  const taken: { x: number; y: number }[] = plan.slots.map((s) => ({ x: s.x, y: s.y + nd + 1 }));
+  // The floor slots already placed (a building's lined-up stairs) count, block, and keep the others away.
+  const placed = plan.slots.filter((s) => s.kind === 'floor');
+  const blocked = new Set<number>(placed.map((s) => s.y * w + s.x));
+  const taken: { x: number; y: number }[] = plan.slots.map((s) => (s.kind === 'wall' ? { x: s.x, y: s.y + nd + 1 } : { x: s.x, y: s.y }));
   const cx = Math.floor(w / 2);
-  const start = plan.slots.length ? { x: plan.slots[0].x, y: nd + 1 } : null;
+  const wallSlot = plan.slots.find((s) => s.kind === 'wall');
+  const start = wallSlot ? { x: wallSlot.x, y: nd + 1 } : null;
   const floorAt = (x: number, y: number) => x > 0 && y > 0 && x < w - 1 && y < h - 1 && cell[y * w + x] === FLOOR;
-  for (let n = 0; n < input.needs.floor; n++) {
-    const target = n === 0 && input.needs.entry === 'floor' ? { x: cx, y: nd + 2 } : { x: cx, y: h - 3 };
+  for (let n = placed.length; n < needs.floor; n++) {
+    const target = n === 0 && needs.entry === 'floor' ? { x: cx, y: nd + 2 } : { x: cx, y: h - 3 };
     const candidates: { x: number; y: number; d: number }[] = [];
     for (let y = nd + 1; y < h - 1; y++) {
       for (let x = 1; x < w - 1; x++) {
@@ -289,7 +322,7 @@ function placeFloorSlots(plan: Plan, input: BoxInput, reserved: Set<number>) {
     if (!pick) return;
     blocked.add(pick.y * w + pick.x);
     taken.push(pick);
-    plan.slots.push({ x: pick.x, y: pick.y, kind: 'floor', zone: 0 });
+    plan.slots.push({ x: pick.x, y: pick.y, kind: 'floor', zone: Math.max(0, plan.zone[pick.y * w + pick.x]) });
   }
 }
 
@@ -298,5 +331,5 @@ const firstFloor = (plan: Plan, blocked: Set<number>): { x: number; y: number } 
   return null;
 };
 
-export { boxInput, buildBox, wallSlotColumns };
+export { boxInput, buildBox, placeFloorSlots, wallSlotColumns };
 export type { BoxInput };

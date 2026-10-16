@@ -15,6 +15,7 @@ import { PLAN, PLAN_HINTS } from '../config/rooms.ts';
 import { ROOM_MAPS } from './load.ts';
 import { placementOf } from './links.ts';
 import { buildBox, boxInput } from './box.ts';
+import { buildDivision } from './division.ts';
 import { verifyPlan } from './verify.ts';
 
 // One cell of the mask. WALL is a 1-cell building wall (the `ring` painter); ROCK is solid mass (caves, mines,
@@ -31,6 +32,11 @@ interface PlanZone {
   id: string;
   role: string;
   rect: Rect;
+  // Division zones: the floor target (cells) the zone was sized for, scaled to the plan's footprint (verify
+  // holds the zone within one cell of it), and whether the zone is laid as a spine (a clinic corridor, every
+  // zone opening onto it) or a house hall (a short spine from the front door); neither has a target.
+  target?: number;
+  spine?: 'corridor' | 'hall';
 }
 
 // A link spot: a gap in the north wall (`wall`, the link stands in the gap at y), a floor cell (`floor`), or a
@@ -40,6 +46,21 @@ interface Slot {
   y: number;
   kind: 'wall' | 'floor' | 'south';
   zone: number;
+  // A floor slot held for one link: the map id it leads to (a stair, ladder or hatch to another storey of the
+  // same building, lined up with that map's way back; lib/rooms/storeys.ts). lib/indoor.ts puts that link here.
+  link?: string;
+  // A stair's run: its approach cells lie this way (`s`, `e` or `w`; never north, the v1 art rule).
+  dir?: 's' | 'e' | 'w';
+}
+
+// Where a building map sits in its building (lib/rooms/storeys.ts): the building (its ground floor map id), the
+// storey relative to the ground floor, and the map's top-left cell in building coordinates (the ground floor's).
+interface PlanFootprint {
+  building: string;
+  storey: number;
+  x: number;
+  y: number;
+  core?: Rect; // the stair core (a building of STOREYS.coreStoreys+ storeys), in building coordinates
 }
 
 interface PlanStats {
@@ -64,6 +85,7 @@ interface Plan {
   northDepth: 0 | 1; // face rows under the north wall (the root's walls.northDepth)
   slots: Slot[]; // slots[0] is the way back (the map's entry); then the other wall slots, then the floor slots
   doorways: { x: number; y: number }[][]; // cut gaps; later passes keep them and their approach cells clear
+  footprint?: PlanFootprint; // building maps only
   stats: PlanStats;
 }
 
@@ -88,6 +110,7 @@ type Builder = (ctx: BuildContext, rng: Random) => Plan;
 // The builders that exist. Every other kind builds as a stand-in `box` (PLAN.built) until its phase adds it.
 const BUILDERS: Partial<Record<PlanName, Builder>> = {
   box: (ctx, rng) => buildBox(boxInput(ctx), rng),
+  division: buildDivision,
 };
 
 // The YAML `walls` block (_common.yaml).
@@ -194,4 +217,4 @@ const cellAt = (plan: Plan, x: number, y: number): Cell =>
   x < 0 || y < 0 || x >= plan.w || y >= plan.h ? VOID : (plan.cell[y * plan.w + x] as Cell);
 
 export { BUILDERS, FLOOR, LIQUID, ROCK, VOID, WALL, buildPlan, cellAt, indexOf, linkNeeds, materialOf, planKind, planOf, wallsOf };
-export type { BuildContext, Builder, Cell, LinkNeeds, Plan, PlanStats, PlanZone, Slot, WallsArt };
+export type { BuildContext, Builder, Cell, LinkNeeds, Plan, PlanFootprint, PlanStats, PlanZone, Slot, WallsArt };

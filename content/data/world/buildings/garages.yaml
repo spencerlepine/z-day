@@ -2,36 +2,36 @@
 
 - id: garages-1car-cream
   sheets: [/art/world/outdoor/structures/buildings/buildings-garages.json]
-  enters: null
+  enters: []
 
 - id: garages-1car-grey
   sheets: [/art/world/outdoor/structures/buildings/buildings-garages.json]
-  enters: null
+  enters: []
 
 - id: garages-1car-green
   sheets: [/art/world/outdoor/structures/buildings/buildings-garages.json]
-  enters: null
+  enters: []
 
 - id: garages-1car-tin
   sheets: [/art/world/outdoor/structures/buildings/buildings-garages.json]
-  enters: null
+  enters: []
 
 - id: garages-1car-open-grey
   sheets: [/art/world/outdoor/structures/buildings/buildings-garages.json]
-  enters: null
+  enters: []
 
 - id: garages-2car-cream
   sheets: [/art/world/outdoor/structures/buildings/buildings-garages.json]
-  enters: null
+  enters: []
 
 - id: garages-2car-grey
   sheets: [/art/world/outdoor/structures/buildings/buildings-garages.json]
-  enters: null
+  enters: []
 
 - id: garages-2car-green
   sheets: [/art/world/outdoor/structures/buildings/buildings-garages.json]
-  enters: null
+  enters: []
 
 - id: garages-2car-open-cream
   sheets: [/art/world/outdoor/structures/buildings/buildings-garages.json]
-  enters: null
+  enters: []

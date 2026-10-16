@@ -3,12 +3,12 @@
 
 - id: motels-motel-stucco
   sheets: [/art/world/outdoor/structures/buildings/buildings-motels.json]
-  enters: null
+  enters: []
 
 - id: motels-motel-block
   sheets: [/art/world/outdoor/structures/buildings/buildings-motels.json]
-  enters: null
+  enters: []
 
 - id: motels-motel-mint
   sheets: [/art/world/outdoor/structures/buildings/buildings-motels.json]
-  enters: null
+  enters: []

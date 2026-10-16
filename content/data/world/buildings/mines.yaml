@@ -3,32 +3,32 @@
 
 - id: mines-headframe-timber
   sheets: [/art/world/outdoor/structures/buildings/buildings-mines.json]
-  enters: null
+  enters: []
 
 - id: mines-headframe-steel
   sheets: [/art/world/outdoor/structures/buildings/buildings-mines.json]
-  enters: null
+  enters: []
 
 - id: mines-ore-bin
   sheets: [/art/world/outdoor/structures/buildings/buildings-mines.json]
-  enters: null
+  enters: []
 
 - id: mines-office
   sheets: [/art/world/outdoor/structures/buildings/buildings-mines.json]
-  enters: null
+  enters: []
 
 - id: mines-assay-shed
   sheets: [/art/world/outdoor/structures/buildings/buildings-mines.json]
-  enters: null
+  enters: []
 
 - id: mines-powder-magazine
   sheets: [/art/world/outdoor/structures/buildings/buildings-mines.json]
-  enters: null
+  enters: []
 
 - id: mines-hoist-house
   sheets: [/art/world/outdoor/structures/buildings/buildings-mines.json]
-  enters: null
+  enters: []
 
 - id: mines-change-house
   sheets: [/art/world/outdoor/structures/buildings/buildings-mines.json]
-  enters: null
+  enters: []

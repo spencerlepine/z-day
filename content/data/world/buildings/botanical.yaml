@@ -2,24 +2,24 @@
 
 - id: botanical-palm-house
   sheets: [/art/world/outdoor/structures/buildings/buildings-botanical.json]
-  enters: null
+  enters: [botanical-gardens-palm-house-rotunda]
 
 - id: botanical-curved-range
   sheets: [/art/world/outdoor/structures/buildings/buildings-botanical.json]
-  enters: null
+  enters: [botanical-gardens-glasshouse-staging]
 
 - id: botanical-long-greenhouse
   sheets: [/art/world/outdoor/structures/buildings/buildings-botanical.json]
-  enters: null
+  enters: [botanical-gardens-glasshouse-staging]
 
 - id: botanical-potting-shed
   sheets: [/art/world/outdoor/structures/buildings/buildings-botanical.json]
-  enters: null
+  enters: [botanical-gardens-potting-shed]
 
 - id: botanical-bandstand
   sheets: [/art/world/outdoor/structures/buildings/buildings-botanical.json]
-  enters: null
+  enters: []
 
 - id: botanical-ticket-kiosk
   sheets: [/art/world/outdoor/structures/buildings/buildings-botanical.json]
-  enters: null
+  enters: []

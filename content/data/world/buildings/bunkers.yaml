@@ -3,16 +3,16 @@
 
 - id: bunkers-pillbox-small
   sheets: [/art/world/outdoor/structures/buildings/buildings-bunkers.json]
-  enters: null
+  enters: []
 
 - id: bunkers-bunker-medium
   sheets: [/art/world/outdoor/structures/buildings/buildings-bunkers.json]
-  enters: null
+  enters: []
 
 - id: bunkers-pillbox-small-blasted
   sheets: [/art/world/outdoor/structures/buildings/buildings-bunkers.json]
-  enters: null
+  enters: []
 
 - id: bunkers-bunker-medium-blasted
   sheets: [/art/world/outdoor/structures/buildings/buildings-bunkers.json]
-  enters: null
+  enters: []

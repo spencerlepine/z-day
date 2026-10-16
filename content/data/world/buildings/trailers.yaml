@@ -3,19 +3,19 @@
 
 - id: trailers-trailer-cream
   sheets: [/art/world/outdoor/structures/buildings/buildings-trailers.json]
-  enters: null
+  enters: []
 
 - id: trailers-trailer-white
   sheets: [/art/world/outdoor/structures/buildings/buildings-trailers.json]
-  enters: null
+  enters: []
 
 - id: trailers-trailer-rusted
   sheets: [/art/world/outdoor/structures/buildings/buildings-trailers.json]
-  enters: null
+  enters: []
 
 # TODO(art): redraw trailers-trailer-tipped: the art style and / or colours need adjusting (decide which when picked up). Redraw in place in
 #   .claude/tools/art/world/structures/buildings (output/trailers-trailer-tipped) so gids stay the same; keep the old art until it lands; building art ships
 #   without waiting for mockup approval
 - id: trailers-trailer-tipped
   sheets: [/art/world/outdoor/structures/buildings/buildings-trailers.json]
-  enters: null
+  enters: []

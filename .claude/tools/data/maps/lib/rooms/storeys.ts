@@ -345,6 +345,10 @@ function alignmentProblems(map: RoomMap): string[] {
   else if (above.x + pf.x !== back.x + fp.x || above.y + pf.y !== back.y + fp.y) {
     out.push(`storey: the link to ${parent.id} is at building (${back.x + fp.x},${back.y + fp.y}), ${parent.id}'s at (${above.x + pf.x},${above.y + pf.y})`);
   }
+  // The paired cells hold the paired links (lib/rooms/links.ts), each a stair running south, east or west.
+  if (above && above.use?.to !== map.id) out.push(`storey: ${parent.id}'s lined-up slot holds ${above.use ? `the link to ${above.use.to ?? 'the overworld'}` : 'no link'}, not the one to ${map.id}`);
+  if (back && back.use?.to !== parent.id) out.push(`storey: the way back holds ${back.use ? `the link to ${back.use.to ?? 'the overworld'}` : 'no link'}, not the one to ${parent.id}`);
+  for (const s of [above, back]) if (s?.use && s.use.facing === 'north' && s.use.type.startsWith('stairs_')) out.push(`storey: the stair at (${s.x},${s.y}) runs north`);
   return out;
 }
 

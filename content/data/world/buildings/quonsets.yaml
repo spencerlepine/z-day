@@ -2,12 +2,12 @@
 
 - id: quonsets-quonset-galv
   sheets: [/art/world/outdoor/structures/buildings/buildings-quonsets.json]
-  enters: null
+  enters: []
 
 - id: quonsets-quonset-olive
   sheets: [/art/world/outdoor/structures/buildings/buildings-quonsets.json]
-  enters: null
+  enters: []
 
 - id: quonsets-quonset-rust
   sheets: [/art/world/outdoor/structures/buildings/buildings-quonsets.json]
-  enters: null
+  enters: []

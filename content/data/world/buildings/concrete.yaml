@@ -2,39 +2,39 @@
 
 - id: concrete-small-block
   sheets: [/art/world/outdoor/structures/buildings/buildings-concrete.json]
-  enters: null
+  enters: []
 
 - id: concrete-medium-block
   sheets: [/art/world/outdoor/structures/buildings/buildings-concrete.json]
-  enters: null
+  enters: []
 
 - id: concrete-small-shelled
   sheets: [/art/world/outdoor/structures/buildings/buildings-concrete.json]
-  enters: null
+  enters: []
 
 - id: concrete-small-gutted
   sheets: [/art/world/outdoor/structures/buildings/buildings-concrete.json]
-  enters: null
+  enters: []
 
 - id: concrete-medium-shelled
   sheets: [/art/world/outdoor/structures/buildings/buildings-concrete.json]
-  enters: null
+  enters: []
 
 - id: concrete-medium-blown
   sheets: [/art/world/outdoor/structures/buildings/buildings-concrete.json]
-  enters: null
+  enters: []
 
 - id: concrete-medium-stub
   sheets: [/art/world/outdoor/structures/buildings/buildings-concrete.json]
-  enters: null
+  enters: []
 
 # TODO(art): redraw concrete-foundation: the art style and / or colours need adjusting (decide which when picked up). Redraw in place in
 #   .claude/tools/art/world/structures/buildings (output/concrete-foundation) so gids stay the same; keep the old art until it lands; building art ships
 #   without waiting for mockup approval
 - id: concrete-foundation
   sheets: [/art/world/outdoor/structures/buildings/buildings-concrete.json]
-  enters: null
+  enters: []
 
 - id: concrete-foundation-small
   sheets: [/art/world/outdoor/structures/buildings/buildings-concrete.json]
-  enters: null
+  enters: []

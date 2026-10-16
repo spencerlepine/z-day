@@ -2,12 +2,12 @@
 
 - id: vents-vent-concrete
   sheets: [/art/world/outdoor/structures/buildings/buildings-vents.json]
-  enters: null
+  enters: []
 
 - id: vents-vent-louvred
   sheets: [/art/world/outdoor/structures/buildings/buildings-vents.json]
-  enters: null
+  enters: []
 
 - id: vents-vent-panel
   sheets: [/art/world/outdoor/structures/buildings/buildings-vents.json]
-  enters: null
+  enters: []

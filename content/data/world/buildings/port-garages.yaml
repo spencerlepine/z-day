@@ -3,16 +3,16 @@
 
 - id: port-truck-shed
   sheets: [/art/world/outdoor/structures/buildings/buildings-port-garages.json]
-  enters: null
+  enters: []
 
 - id: port-straddle-shed
   sheets: [/art/world/outdoor/structures/buildings/buildings-port-garages.json]
-  enters: null
+  enters: []
 
 - id: port-harbor-master
   sheets: [/art/world/outdoor/structures/buildings/buildings-port-garages.json]
-  enters: null
+  enters: []
 
 - id: port-customs-shed
   sheets: [/art/world/outdoor/structures/buildings/buildings-port-garages.json]
-  enters: null
+  enters: []

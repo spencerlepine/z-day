@@ -3,8 +3,8 @@
 
 - id: cabins-cabin
   sheets: [/art/world/outdoor/structures/buildings/buildings-cabins.json]
-  enters: null
+  enters: []
 
 - id: cabins-cabin-shed
   sheets: [/art/world/outdoor/structures/buildings/buildings-cabins.json]
-  enters: null
+  enters: []

@@ -15,8 +15,8 @@
 // whole map out of the world, and every map entered from it (or from one of its missing zones) is left out
 // too: a map whose parent room is missing is dropped. A join whose source is missing is dropped; the map
 // itself stays while its own parent stands.
-import type { LinkSpec, EntryName } from './links.ts';
-import { LINKS, checkLinkIds, isEntryName } from './links.ts';
+import type { LinkSpec, EntryName } from './link-table.ts';
+import { LINKS, checkLinkIds, isEntryName } from './link-table.ts';
 import { readEntries, text } from '../config/content.ts';
 import { MAP_OF_AREA } from '../config/areas.ts';
 import { seeded } from '../random.ts';
@@ -203,13 +203,5 @@ function topMapOf(mapId: string): string {
   return map?.id ?? mapId;
 }
 
-// The map an overworld area's building door enters (lib/area.ts): its first map entered by a `door` off the
-// overworld, else its first map entered off the overworld at all; undefined when the area has none. The
-// other ways in off the overworld (hatches, adits, cave mouths, building `enters`) are placed in phase 8.
-function entranceOf(areaId: string): string | undefined {
-  const top = ROOM_MAPS.filter((m) => !m.parent && m.home === areaId);
-  return (top.find((m) => m.entry === 'door') ?? top[0])?.id;
-}
-
-export { PLANS, ROOM_MAPS, ROOM_MAP_BY_ID, ROOM_WORLD, entranceOf, groupRooms, homeOf, loadRooms, readRooms, topMapOf };
+export { PLANS, ROOM_MAPS, ROOM_MAP_BY_ID, ROOM_WORLD, groupRooms, homeOf, loadRooms, readRooms, topMapOf };
 export type { PlanName, RoomEntry, RoomJoin, RoomMap, RoomWorld };

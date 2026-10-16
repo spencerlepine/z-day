@@ -3,20 +3,20 @@
 
 - id: train-station-station-house-clapboard
   sheets: [/art/world/outdoor/structures/buildings/buildings-train-station.json]
-  enters: null
+  enters: []
 
 - id: train-station-station-house-brick
   sheets: [/art/world/outdoor/structures/buildings/buildings-train-station.json]
-  enters: null
+  enters: []
 
 - id: train-station-signal-box
   sheets: [/art/world/outdoor/structures/buildings/buildings-train-station.json]
-  enters: null
+  enters: []
 
 - id: train-station-platform-shelter
   sheets: [/art/world/outdoor/structures/buildings/buildings-train-station.json]
-  enters: null
+  enters: []
 
 - id: train-station-platform-shelter-long
   sheets: [/art/world/outdoor/structures/buildings/buildings-train-station.json]
-  enters: null
+  enters: []

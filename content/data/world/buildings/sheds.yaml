@@ -3,28 +3,28 @@
 
 - id: sheds-wood-plank
   sheets: [/art/world/outdoor/structures/buildings/buildings-sheds.json]
-  enters: null
+  enters: [farm-tool-shed]
 
 - id: sheds-wood-cream
   sheets: [/art/world/outdoor/structures/buildings/buildings-sheds.json]
-  enters: null
+  enters: []
 
 - id: sheds-wood-grey
   sheets: [/art/world/outdoor/structures/buildings/buildings-sheds.json]
-  enters: null
+  enters: [farm-tool-shed]
 
 - id: sheds-wood-green
   sheets: [/art/world/outdoor/structures/buildings/buildings-sheds.json]
-  enters: null
+  enters: [farm-tool-shed]
 
 - id: sheds-urban-cinder
   sheets: [/art/world/outdoor/structures/buildings/buildings-sheds.json]
-  enters: null
+  enters: []
 
 - id: sheds-urban-metal
   sheets: [/art/world/outdoor/structures/buildings/buildings-sheds.json]
-  enters: null
+  enters: []
 
 - id: sheds-abandoned-rust
   sheets: [/art/world/outdoor/structures/buildings/buildings-sheds.json]
-  enters: null
+  enters: []

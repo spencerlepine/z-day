@@ -2,12 +2,12 @@
 
 - id: gunshops-brick
   sheets: [/art/world/outdoor/structures/buildings/buildings-gunshops.json]
-  enters: null
+  enters: []
 
 - id: gunshops-sporting
   sheets: [/art/world/outdoor/structures/buildings/buildings-gunshops.json]
-  enters: null
+  enters: []
 
 - id: gunshops-fortified
   sheets: [/art/world/outdoor/structures/buildings/buildings-gunshops.json]
-  enters: null
+  enters: []

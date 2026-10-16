@@ -3,16 +3,16 @@
 
 - id: mausoleums-granite
   sheets: [/art/world/outdoor/structures/buildings/buildings-mausoleums.json]
-  enters: null
+  enters: []
 
 - id: mausoleums-fieldstone
   sheets: [/art/world/outdoor/structures/buildings/buildings-mausoleums.json]
-  enters: null
+  enters: []
 
 - id: mausoleums-flat
   sheets: [/art/world/outdoor/structures/buildings/buildings-mausoleums.json]
-  enters: null
+  enters: []
 
 - id: mausoleums-open
   sheets: [/art/world/outdoor/structures/buildings/buildings-mausoleums.json]
-  enters: null
+  enters: []

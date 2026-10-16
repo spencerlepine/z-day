@@ -2,7 +2,8 @@ import type { Cache } from './cache.ts';
 import { AREAS, LAYOUT, PADDING } from './config/areas.ts';
 import { BUILDING_SLOTS, CONTENT, DIFFICULTY_OF, ENTRY_OF, FILL } from './config/area-content.ts';
 import { seeded } from './random.ts';
-import { ROOM_MAPS, ROOM_MAP_BY_ID, entranceOf } from './rooms/load.ts';
+import { ROOM_MAPS, ROOM_MAP_BY_ID } from './rooms/load.ts';
+import { overworldLinks } from './rooms/links.ts';
 import { BIOMES } from './config/biomes/index.ts';
 import { assertNoOverlap, createGrid, getLayer, sliceLayers } from './world.ts';
 import { layoutIndoor } from './layout.ts';
@@ -12,8 +13,7 @@ import { paintTerrain } from './terrain.ts';
 import { paintBiome } from './biome/index.ts';
 import { ensureBiomeCoverage } from './biome/voronoi.ts';
 import { buildArea } from './area.ts';
-import { buildRoom, type RoomLink } from './indoor.ts';
-import { OVERWORLD_ID } from './chunks.ts';
+import { buildRoom } from './indoor.ts';
 import { buildDepth } from './depth/index.ts';
 import { buildRoads } from './roads/index.ts';
 import { buildProps } from './props/index.ts';
@@ -22,7 +22,7 @@ import type { Transition } from './transitions.ts';
 import { propFiles } from './props/catalog.ts';
 import { planSheets } from './areas/stamp.ts';
 import { balanceFiles } from './config/balance.ts';
-import type { Depth, Door, Rect } from './types.ts';
+import type { Depth, Rect } from './types.ts';
 import { hash, codeHash, contentHash } from './cache.ts';
 import { artFiles } from './depth/art.ts';
 
@@ -117,30 +117,19 @@ function buildWorld(cache: Cache) {
     const content = { content: CONTENT[area.id], entry: ENTRY_OF[area.id], slots: BUILDING_SLOTS[area.id], difficulty: DIFFICULTY_OF[area.id] };
     const sheets = contentHash([...planSheets(content.entry, content.slots ?? []), ...balanceFiles()]);
     // The area's entry is content (content/data/world/areas/*.yaml), not code: hashed by value so a YAML edit rebuilds.
-    const entrance = entranceOf(area.id);
-    const key = hash(codeHash(import.meta.resolve('./area.ts')), area, content, planted.tilesets, layers, flat, keep, terrain, transitions, sheets, entrance ?? null);
-    return cache.step('area', key, () => buildArea(area, layers, planted.tilesets, flat, keep, terrain, transitions, entrance)); // 7. areas
+    // The links into the indoor maps entered off this area's overworld (lib/rooms/links.ts).
+    const roomLinks = overworldLinks(area.id);
+    const key = hash(codeHash(import.meta.resolve('./area.ts')), area, content, planted.tilesets, layers, flat, keep, terrain, transitions, sheets, roomLinks);
+    return cache.step('area', key, () => buildArea(area, layers, planted.tilesets, flat, keep, terrain, transitions, roomLinks)); // 7. areas
   });
-  // Each indoor map's way back (lib/rooms/links.ts `back`) leads to the map it is entered from. A map entered
-  // through a stamped building door goes back to OVERWORLD_ID: the game never loads an area by its id, as
-  // every area is pasted into the one streamed overworld map (lib/chunks.ts), and it lands the player by the
-  // overworld's door into the map. Each map entered from this one (and each join from it) is a link deeper
-  // in (`link`). The other ways in off the overworld are placed in phase 8 of the indoor v2 plan.
-  const entered = new Set(areaMaps.flatMap((m) => (m.interactables as Door[]).filter((d) => d.type === 'door').map((d) => d.destination)));
-  const deeper = new Map<string, RoomLink[]>();
-  const addDeeper = (from: string, link: RoomLink) => deeper.set(from, [...(deeper.get(from) ?? []), link]);
-  for (const map of ROOM_MAPS) {
-    if (map.parent) addDeeper(map.parent, { type: map.link.link, to: map.id });
-    for (const join of map.joins) if (join.from) addDeeper(join.from, { type: join.link.link, to: map.id });
-  }
+  // Each indoor map's links (its way back, the ways deeper in, the joins) were placed on its plan by
+  // lib/rooms/links.ts; a link out to the overworld leads to OVERWORLD_ID (lib/indoor.ts), and the area's own
+  // link into the map (lib/area.ts overworldLinks) is where the player lands coming back out.
   stage('building indoor rooms');
   const roomMaps = rooms.map((room, i) => {
     tick('room', i + 1, rooms.length);
     const map = ROOM_MAP_BY_ID.get(room.id)!;
-    const from = map.parent ?? (entered.has(map.id) ? OVERWORLD_ID : null);
-    const back: RoomLink | null = from ? { type: map.link.back, to: from } : null;
-    const links = deeper.get(room.id) ?? [];
-    return cache.step('room', hash(codeHash(import.meta.resolve('./indoor.ts')), room, map, back, links), () => buildRoom(room, map, back, links)); // 8. indoor
+    return cache.step('room', hash(codeHash(import.meta.resolve('./indoor.ts')), room, map), () => buildRoom(room, map)); // 8. indoor
   });
   return { grid: planted, depth, roads, props, areas, areaStats, areaMaps, roomMaps, graph };
 }

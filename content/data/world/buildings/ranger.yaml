@@ -2,8 +2,8 @@
 
 - id: ranger-station
   sheets: [/art/world/outdoor/structures/buildings/buildings-ranger.json]
-  enters: null
+  enters: []
 
 - id: ranger-hunting-cabin
   sheets: [/art/world/outdoor/structures/buildings/buildings-ranger.json]
-  enters: null
+  enters: []

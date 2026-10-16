@@ -2,12 +2,12 @@
 
 - id: radio-radio-block
   sheets: [/art/world/outdoor/structures/buildings/buildings-radio.json]
-  enters: null
+  enters: []
 
 - id: radio-radio-steel
   sheets: [/art/world/outdoor/structures/buildings/buildings-radio.json]
-  enters: null
+  enters: []
 
 - id: radio-radio-grey
   sheets: [/art/world/outdoor/structures/buildings/buildings-radio.json]
-  enters: null
+  enters: []

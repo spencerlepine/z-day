@@ -2,12 +2,12 @@
 
 - id: outhouses-outhouse-tin
   sheets: [/art/world/outdoor/structures/buildings/buildings-outhouses.json]
-  enters: null
+  enters: []
 
 - id: outhouses-outhouse-rust
   sheets: [/art/world/outdoor/structures/buildings/buildings-outhouses.json]
-  enters: null
+  enters: []
 
 - id: outhouses-outhouse-tar
   sheets: [/art/world/outdoor/structures/buildings/buildings-outhouses.json]
-  enters: null
+  enters: []

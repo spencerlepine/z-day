@@ -542,5 +542,22 @@ const MINE_ROWS: { id?: RegExp; knobs: Partial<MineKnobs> }[] = [
 // rooms; never a building's) roll a shape too, as v1 box rooms did; off until a ring phase wants it.
 const WALL_SHAPES = { variantChance: 0.67, ring: false };
 
-export { ADJACENT, BOX, BOX_LIMITS, BSP, BSP_ROWS, CAVE, CAVE_ROWS, DIVISION, DIVISION_STAND_IN, FALLBACK_FLOOR, MINE, MINE_ROWS, NETWORK, NETWORK_BUILD, NETWORK_STAND_IN, PLAN, PLAN_HINTS, RING, STAND_IN, STOREYS, WALL_SHAPES, buildingClass, zoneRole };
+// Link placement (lib/rooms/links.ts, phase 8 of the indoor v2 plan).
+//   south      link ids that leave a ring plan through a cut in its south wall (v1's openPerimeterPassage) rather
+//              than a north-wall slot: a doorway deeper in, and the hallway out through a south wall
+//              (doors.yaml hallway_north faces north, into the room). Never the way back (the plan's first slot).
+//   floorGap   Chebyshev cells a re-placed floor link keeps from every other link's cell and approach cells
+//   approach   the cells in front of a floor link (a stair's run) kept open; the arrival is the farthest one
+//   opening    the hallway pieces stamped into a wall gap, on the zone's `-ext` sheet (indoor-rooms-<material>-ext):
+//              `north` in a one-row gap, `north` + tallTop / tallFoot in a two-row one, `south` in a south cut
+//   overworld  an overworld link with no building door: on open ground, this many tiles from every other one
+const LINK_PLACE = {
+  south: ['doorway', 'hallway_north'] as readonly string[],
+  floorGap: 2,
+  approach: 2,
+  opening: { north: 'floor_plain_b_opening_corridor', south: 'floor_plain_b_opening_south_fade', tallTop: '_tall_top', tallFoot: '_tall_foot' },
+  overworld: { spacing: 6 },
+};
+
+export { ADJACENT, BOX, BOX_LIMITS, BSP, BSP_ROWS, CAVE, CAVE_ROWS, DIVISION, DIVISION_STAND_IN, FALLBACK_FLOOR, LINK_PLACE, MINE, MINE_ROWS, NETWORK, NETWORK_BUILD, NETWORK_STAND_IN, PLAN, PLAN_HINTS, RING, STAND_IN, STOREYS, WALL_SHAPES, buildingClass, zoneRole };
 export type { BspArena, BspKnobs, BuildingClass, CaveKnobs, CaveWater, Count, DivisionKnobs, MineKnobs, NetworkKnobs, Span };

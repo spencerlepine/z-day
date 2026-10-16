@@ -2,12 +2,12 @@
 
 - id: guardshacks-guardshack-steel
   sheets: [/art/world/outdoor/structures/buildings/buildings-guardshacks.json]
-  enters: null
+  enters: []
 
 - id: guardshacks-guardshack-block
   sheets: [/art/world/outdoor/structures/buildings/buildings-guardshacks.json]
-  enters: null
+  enters: []
 
 - id: guardshacks-guardshack-ply
   sheets: [/art/world/outdoor/structures/buildings/buildings-guardshacks.json]
-  enters: null
+  enters: []

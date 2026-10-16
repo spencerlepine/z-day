@@ -2,8 +2,8 @@
 
 - id: gas-canopy-red
   sheets: [/art/world/outdoor/structures/buildings/buildings-gas-canopies.json]
-  enters: null
+  enters: []
 
 - id: gas-canopy-blue
   sheets: [/art/world/outdoor/structures/buildings/buildings-gas-canopies.json]
-  enters: null
+  enters: []

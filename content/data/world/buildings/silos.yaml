@@ -3,12 +3,12 @@
 
 - id: silos-silo-bin
   sheets: [/art/world/outdoor/structures/buildings/buildings-silos.json]
-  enters: null
+  enters: []
 
 - id: silos-silo-stave
   sheets: [/art/world/outdoor/structures/buildings/buildings-silos.json]
-  enters: null
+  enters: []
 
 - id: silos-water-tank
   sheets: [/art/world/outdoor/structures/buildings/buildings-silos.json]
-  enters: null
+  enters: []

@@ -6,18 +6,18 @@
 #   without waiting for mockup approval
 - id: labs-lab-concrete
   sheets: [/art/world/outdoor/structures/buildings/buildings-lab.json]
-  enters: null
+  enters: []
 
 # TODO(art): redraw labs-lab-panel: the art style and / or colours need adjusting (decide which when picked up). Redraw in place in
 #   .claude/tools/art/world/structures/buildings (output/labs-lab-panel) so gids stay the same; keep the old art until it lands; building art ships
 #   without waiting for mockup approval
 - id: labs-lab-panel
   sheets: [/art/world/outdoor/structures/buildings/buildings-lab.json]
-  enters: null
+  enters: []
 
 # TODO(art): redraw labs-lab-vestibule: the art style and / or colours need adjusting (decide which when picked up). Redraw in place in
 #   .claude/tools/art/world/structures/buildings (output/labs-lab-vestibule) so gids stay the same; keep the old art until it lands; building art ships
 #   without waiting for mockup approval
 - id: labs-lab-vestibule
   sheets: [/art/world/outdoor/structures/buildings/buildings-lab.json]
-  enters: null
+  enters: []

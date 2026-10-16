@@ -2,16 +2,16 @@
 
 - id: kiosks-newsstand-green
   sheets: [/art/world/outdoor/structures/buildings/buildings-kiosks.json]
-  enters: null
+  enters: []
 
 - id: kiosks-hotdog-white
   sheets: [/art/world/outdoor/structures/buildings/buildings-kiosks.json]
-  enters: null
+  enters: []
 
 - id: kiosks-ticket-red
   sheets: [/art/world/outdoor/structures/buildings/buildings-kiosks.json]
-  enters: null
+  enters: []
 
 - id: kiosks-keys-yellow
   sheets: [/art/world/outdoor/structures/buildings/buildings-kiosks.json]
-  enters: null
+  enters: []

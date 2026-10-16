@@ -3,12 +3,12 @@
 
 - id: motorpools-olive-gable
   sheets: [/art/world/outdoor/structures/buildings/buildings-motorpools.json]
-  enters: null
+  enters: []
 
 - id: motorpools-galv-barrel
   sheets: [/art/world/outdoor/structures/buildings/buildings-motorpools.json]
-  enters: null
+  enters: []
 
 - id: motorpools-olive-rust
   sheets: [/art/world/outdoor/structures/buildings/buildings-motorpools.json]
-  enters: null
+  enters: []

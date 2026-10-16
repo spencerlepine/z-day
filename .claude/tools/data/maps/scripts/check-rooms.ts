@@ -5,8 +5,10 @@
 //
 //   npm run check:rooms                  the summary
 //   npm run check:rooms -- --kinds       plus every map's inferred and built kind
-//   npm run check:rooms -- --ascii <id>  plus the plan mask of map <id> (repeatable; add --zones for the zones,
-//                                        --classify for a mass plan's wall classification)
+//   npm run check:rooms -- --ascii <id>  plus the plan mask of map <id> with its links (repeatable; add --zones for
+//                                        the zones, --classify for a mass plan's wall classification)
+// Links (lib/rooms/links.ts): every map holds all its links, each in a slot whose approach is reached (verify), a
+// used ring north-wall gap is closed either side by a run end, and lined-up stairs pair up (storeys.ts).
 import type { Plan } from '../lib/rooms/plan.ts';
 import { ROOM_MAPS, ROOM_MAP_BY_ID } from '../lib/rooms/load.ts';
 import { FLOOR, LIQUID, ROCK, VOID, WALL, linkNeeds, planOf } from '../lib/rooms/plan.ts';
@@ -15,23 +17,27 @@ import { classifyRing } from '../lib/rooms/paint-ring.ts';
 import { classifyAscii, groundMask, paintWalls } from '../lib/rooms/paint-mass.ts';
 import { skinWalls } from '../lib/rooms/skin.ts';
 import { alignmentProblems } from '../lib/rooms/storeys.ts';
+import { linkRequests } from '../lib/rooms/links.ts';
 
 const args = process.argv.slice(2);
 const showKinds = args.includes('--kinds');
 const asciiIds = args.flatMap((a, i) => (a === '--ascii' && args[i + 1] ? [args[i + 1]] : []));
 
-// The mask as text: `#` wall, `.` floor, `~` liquid, `%` rock, ` ` void; `D` a wall slot, `S` a floor slot (`U`
-// / `L` a lined-up stair up / down to another storey), `+` a doorway; then the zones' legend, each zone's floor
-// drawn with its letter (`a`, `b`, …) when `zones` is set.
+// The mask as text: `#` wall, `.` floor, `~` liquid, `%` rock, ` ` void; `D` a north-wall link, `V` a south-wall
+// cut, `S` a floor link (`U` / `L` a lined-up stair up / down to another storey), `o` a link's arrival, `+` a
+// doorway; then the links, and the zones' legend, each zone's floor drawn with its letter (`a`, `b`, …) when
+// `zones` is set.
 function ascii(plan: Plan, storey = 0, zones = false): string {
   const glyph: Record<number, string> = { [VOID]: ' ', [ROCK]: '%', [WALL]: '#', [FLOOR]: '.', [LIQUID]: '~' };
   const rows: string[][] = [];
   for (let y = 0; y < plan.h; y++) rows.push(Array.from(plan.cell.subarray(y * plan.w, (y + 1) * plan.w), (c) => glyph[c]));
   if (zones) for (let i = 0; i < plan.cell.length; i++) if (plan.cell[i] === FLOOR && plan.zone[i] >= 0) rows[Math.floor(i / plan.w)][i % plan.w] = String.fromCharCode(97 + (plan.zone[i] % 26));
   for (const way of plan.doorways) for (const p of way) rows[p.y][p.x] = '+';
-  for (const s of plan.slots) rows[s.y][s.x] = s.kind === 'wall' ? 'D' : !s.link ? 'S' : (ROOM_MAP_BY_ID.get(s.link)?.storey ?? 0) > storey ? 'U' : 'L';
+  for (const s of plan.slots) if (s.use) rows[s.use.arrival.y][s.use.arrival.x] = 'o';
+  for (const s of plan.slots) rows[s.y][s.x] = s.kind === 'wall' ? 'D' : s.kind === 'south' ? 'V' : !s.link ? 'S' : (ROOM_MAP_BY_ID.get(s.link)?.storey ?? 0) > storey ? 'U' : 'L';
+  const links = `\n${plan.slots.map((s) => `${s.kind} (${s.x},${s.y}) ${s.use ? `${s.use.type} -> ${s.use.to ?? 'overworld'}, facing ${s.use.facing}, arrival (${s.use.arrival.x},${s.use.arrival.y}) ${s.use.arrivalFacing}${s.use.opening ? `, opening ${s.use.opening.map((o) => o.piece).join(' + ')}` : ''}` : 'unused'}`).join('\n')}`;
   const legend = zones ? `\n${plan.zones.map((z, i) => `${String.fromCharCode(97 + (i % 26))} ${z.id} (${z.role}${z.spine ? `, ${z.spine} spine` : ''}) ${z.rect.width}x${z.rect.height}${z.target !== undefined ? ` target ${z.target}` : ''}`).join('\n')}` : '';
-  return rows.map((r) => r.join('')).join('\n') + legend;
+  return rows.map((r) => r.join('')).join('\n') + links + legend;
 }
 
 const byKind = new Map<string, number>();
@@ -50,6 +56,17 @@ for (const map of ROOM_MAPS) {
   const { errors } = verifyPlan(plan, linkNeeds(map));
   violations.push(...errors.map((e) => `${map.id}: ${e}`));
   violations.push(...alignmentProblems(map).map((e) => `${map.id}: ${e}`));
+  // Every link placed, and a used ring north-wall gap closed either side.
+  const wanted = linkRequests(map).length;
+  const placed = plan.slots.filter((s) => s.use).length;
+  if (placed !== wanted) violations.push(`${map.id}: links: ${placed} of ${wanted} placed`);
+  if (plan.walls === 'ring') {
+    const { piece } = classifyRing(plan, map.id);
+    for (const s of plan.slots.filter((t) => t.kind === 'wall')) {
+      const sides = [piece[s.y * plan.w + s.x - 1], piece[s.y * plan.w + s.x + 1]];
+      if (sides[0] !== 'wall_run_north_end_east' || sides[1] !== 'wall_run_north_west_end_faced') violations.push(`${map.id}: links: the gap at (${s.x},${s.y}) is drawn between ${sides.join(' / ')}`);
+    }
+  }
   warnings.push(...plan.stats.warnings);
   byKind.set(plan.stats.kind, (byKind.get(plan.stats.kind) ?? 0) + 1);
   if (plan.stats.fallback) fallbacks++;

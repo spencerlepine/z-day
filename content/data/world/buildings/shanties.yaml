@@ -2,8 +2,8 @@
 
 - id: shanties-shanty-ply
   sheets: [/art/world/outdoor/structures/buildings/buildings-shanties.json]
-  enters: null
+  enters: []
 
 - id: shanties-shanty-tarp
   sheets: [/art/world/outdoor/structures/buildings/buildings-shanties.json]
-  enters: null
+  enters: []

@@ -3,20 +3,20 @@
 
 - id: city-apartments
   sheets: [/art/world/outdoor/structures/buildings/buildings-city-blocks.json]
-  enters: null
+  enters: []
 
 - id: city-apartments-shelled
   sheets: [/art/world/outdoor/structures/buildings/buildings-city-blocks.json]
-  enters: null
+  enters: []
 
 - id: city-corner-shop
   sheets: [/art/world/outdoor/structures/buildings/buildings-city-blocks.json]
-  enters: null
+  enters: []
 
 - id: city-bank
   sheets: [/art/world/outdoor/structures/buildings/buildings-city-blocks.json]
-  enters: null
+  enters: []
 
 - id: city-office-stub
   sheets: [/art/world/outdoor/structures/buildings/buildings-city-blocks.json]
-  enters: null
+  enters: []

@@ -9,11 +9,12 @@
 import type { Rect } from '../types.ts';
 import type { Random } from '../random.ts';
 import type { PlanName, RoomEntry, RoomMap } from './load.ts';
-import type { LinkAt } from './links.ts';
+import type { ArrivalFacing, DoorFacing } from '../types.ts';
+import type { LinkAt, LinkId } from './link-table.ts';
 import { seeded } from '../random.ts';
 import { PLAN, PLAN_HINTS } from '../config/rooms.ts';
 import { ROOM_MAPS } from './load.ts';
-import { placementOf } from './links.ts';
+import { linkRequests, placeLinks } from './links.ts';
 import { buildBox, boxInput } from './box.ts';
 import { buildDivision } from './division.ts';
 import { buildNetwork } from './network.ts';
@@ -45,8 +46,20 @@ interface PlanZone {
   minCells?: number;
 }
 
+// The link a slot holds, once lib/rooms/links.ts placed the map's links: its interactable id, the map it leads to
+// (null = the area's overworld), the way its front faces, where a player coming in lands and faces, and for a
+// hallway the `-ext` opening pieces stamped into its wall gap (lib/rooms/skin.ts).
+interface SlotUse {
+  type: LinkId;
+  to: string | null;
+  facing: DoorFacing;
+  arrival: { x: number; y: number };
+  arrivalFacing: ArrivalFacing;
+  opening?: { x: number; y: number; piece: string }[];
+}
+
 // A link spot: a gap in the north wall (`wall`, the link stands in the gap at y), a floor cell (`floor`), or a
-// gap in the south wall (`south`). `zone` indexes `zones`.
+// gap in the south wall (`south`, the link stands in the gap at y, the plan's last row). `zone` indexes `zones`.
 interface Slot {
   x: number;
   y: number;
@@ -57,6 +70,8 @@ interface Slot {
   link?: string;
   // A stair's run: its approach cells lie this way (`s`, `e` or `w`; never north, the v1 art rule).
   dir?: 's' | 'e' | 'w';
+  // The link placed in it (lib/rooms/links.ts); a slot no link takes is dropped (a wall gap closed).
+  use?: SlotUse;
 }
 
 // Where a building map sits in its building (lib/rooms/storeys.ts): the building (its ground floor map id), the
@@ -168,16 +183,12 @@ function planKind(map: RoomMap): PlanName {
   return 'network';
 }
 
-// The links `map` holds (lib/build.ts places them): its way back, the way into every map entered from it, and
-// every join out of it.
+// The links `map` holds (lib/rooms/links.ts linkRequests): its way back, the way into every map entered from it,
+// every join out of it, and the way back out of every join into it.
 function linkNeeds(map: RoomMap, maps: RoomMap[] = ROOM_MAPS): LinkNeeds {
-  const entry = placementOf(map.link.back);
-  const needs: LinkNeeds = { entry, wall: 0, floor: 0 };
-  needs[entry]++;
-  for (const other of maps) {
-    if (other.parent === map.id) needs[placementOf(other.link.link)]++;
-    for (const join of other.joins) if (join.from === map.id) needs[placementOf(join.link.link)]++;
-  }
+  const requests = linkRequests(map, maps);
+  const needs: LinkNeeds = { entry: requests[0].at, wall: 0, floor: 0 };
+  for (const r of requests) needs[r.at]++;
   return needs;
 }
 
@@ -198,7 +209,9 @@ function buildPlan(map: RoomMap, needs: LinkNeeds = linkNeeds(map)): Plan {
     for (let attempt = 0; attempt < PLAN.attempts; attempt++) {
       attempts++;
       plan = build({ map, kind, needs, last: attempt === PLAN.attempts - 1 }, seeded(`${map.id}:${name}:${attempt}`));
-      errors = verifyPlan(plan, needs).errors;
+      // The links go in their slots before verify, which then checks the floor around them (phase 8).
+      const unplaced = placeLinks(plan, map);
+      errors = [...unplaced, ...verifyPlan(plan, needs).errors];
       if (!errors.length) break;
     }
     const next = errors.length ? PLAN.fallback[name] : undefined;
@@ -237,4 +250,4 @@ const cellAt = (plan: Plan, x: number, y: number): Cell =>
   x < 0 || y < 0 || x >= plan.w || y >= plan.h ? VOID : (plan.cell[y * plan.w + x] as Cell);
 
 export { BUILDERS, FLOOR, LIQUID, ROCK, VOID, WALL, buildPlan, cellAt, indexOf, linkNeeds, materialOf, planKind, planOf, wallsOf };
-export type { BuildContext, Builder, Cell, LinkNeeds, Plan, PlanFootprint, PlanStats, PlanZone, Slot, WallsArt };
+export type { BuildContext, Builder, Cell, LinkNeeds, Plan, PlanFootprint, PlanStats, PlanZone, Slot, SlotUse, WallsArt };

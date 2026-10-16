@@ -3,12 +3,12 @@
 
 - id: airport-terminal
   sheets: [/art/world/outdoor/structures/buildings/buildings-airport.json]
-  enters: null
+  enters: []
 
 - id: airport-control-tower
   sheets: [/art/world/outdoor/structures/buildings/buildings-airport.json]
-  enters: null
+  enters: []
 
 - id: airport-curb-canopy
   sheets: [/art/world/outdoor/structures/buildings/buildings-airport.json]
-  enters: null
+  enters: []

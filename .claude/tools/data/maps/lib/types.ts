@@ -1,5 +1,5 @@
 // Shared shapes of the generator's data.
-import type { LinkId } from './rooms/links.ts';
+import type { LinkId } from './rooms/link-table.ts';
 
 export interface Rect {
   x: number;
@@ -128,8 +128,15 @@ export interface Door {
   y: number;
   destination: string;
   facing?: DoorFacing;
+  // Where a player coming in through this link lands, and the way they face (the game's Direction): pinned by
+  // the indoor rooms (lib/rooms/links.ts), as the game's own facing rule lands one step out of the trigger.
+  arrival?: { x: number; y: number };
+  arrivalFacing?: ArrivalFacing;
   sprites?: { intact: string; damaged: string; highlight: string };
 }
+
+// The game's Direction values a player can land facing (src/entities/Direction.ts).
+export type ArrivalFacing = 'down' | 'up' | 'left' | 'right';
 
 // A door's front (the game's Facing): the wall it is set in faces this way.
 export type DoorFacing = 'north' | 'south' | 'east' | 'west';

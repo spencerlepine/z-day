@@ -2,4 +2,4 @@
 
 - id: churches-haunted-gothic
   sheets: [/art/world/outdoor/structures/buildings/buildings-haunted-church.json]
-  enters: null
+  enters: []

@@ -3,8 +3,8 @@
 
 - id: motels-office-flat
   sheets: [/art/world/outdoor/structures/buildings/buildings-motel-offices.json]
-  enters: null
+  enters: []
 
 - id: motels-office-mansard
   sheets: [/art/world/outdoor/structures/buildings/buildings-motel-offices.json]
-  enters: null
+  enters: []

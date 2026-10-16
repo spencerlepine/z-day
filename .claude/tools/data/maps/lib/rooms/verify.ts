@@ -98,7 +98,9 @@ function verifyPlan(plan: Plan, needs: LinkNeeds): Verdict {
 
   // 4. Slots: enough of each kind, the way back first.
   const count = (kind: Slot['kind']) => plan.slots.filter((s) => s.kind === kind).length;
-  if (count('wall') < needs.wall) errors.push(`slots: ${count('wall')} wall slots for ${needs.wall} wall links`);
+  // A wall link may leave through a south-wall cut instead of its north-wall slot (lib/rooms/links.ts).
+  const wallSlots = count('wall') + count('south');
+  if (wallSlots < needs.wall) errors.push(`slots: ${wallSlots} wall slots for ${needs.wall} wall links`);
   if (count('floor') < needs.floor) errors.push(`slots: ${count('floor')} floor slots for ${needs.floor} floor links`);
   if (plan.slots.length && plan.slots[0].kind !== needs.entry) errors.push(`slots: the first slot is a ${plan.slots[0].kind} slot, the way back is a ${needs.entry} link`);
 

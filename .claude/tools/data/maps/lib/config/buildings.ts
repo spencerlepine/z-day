@@ -10,7 +10,9 @@ import { readEntries } from './content.ts';
 interface BuildingEntry {
   id: string;
   sheets: string[]; // served paths of the art sheet JSONs holding its variants
-  enters: string | null; // world/rooms id its door leads into; null = a facade
+  // The world/rooms ids its door may lead into (a model stands in several areas: each area's copy takes the
+  // id of a map of its own area, lib/area.ts); [] = a facade.
+  enters: string[];
 }
 
 // One pick of a slot: a building (or several) and which of its variants, each a value or a list.
@@ -41,7 +43,7 @@ export interface BuildingVariant {
   facing: string;
   height: number;
   condition: string;
-  enters: string | null;
+  enters: string[]; // the room map ids its door may lead into (BuildingEntry.enters); empty = a facade
 }
 
 // A building slot: one building is placed per copy, its variant rolled from `candidates`.

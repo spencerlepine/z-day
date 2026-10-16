@@ -2,16 +2,16 @@
 
 - id: airport-hangar-barrel
   sheets: [/art/world/outdoor/structures/buildings/buildings-airfield.json]
-  enters: null
+  enters: []
 
 - id: airport-hangar-arch
   sheets: [/art/world/outdoor/structures/buildings/buildings-airfield.json]
-  enters: null
+  enters: []
 
 - id: airport-hardened-shelter
   sheets: [/art/world/outdoor/structures/buildings/buildings-airfield.json]
-  enters: null
+  enters: []
 
 - id: airport-gatehouse
   sheets: [/art/world/outdoor/structures/buildings/buildings-airfield.json]
-  enters: null
+  enters: []

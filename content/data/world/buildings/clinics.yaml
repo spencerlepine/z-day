@@ -3,16 +3,16 @@
 
 - id: clinics-brick-1
   sheets: [/art/world/outdoor/structures/buildings/buildings-clinics.json]
-  enters: null
+  enters: [asylum-ward]
 
 - id: clinics-brick-2
   sheets: [/art/world/outdoor/structures/buildings/buildings-clinics.json]
-  enters: null
+  enters: [asylum-ward]
 
 - id: clinics-panel-1
   sheets: [/art/world/outdoor/structures/buildings/buildings-clinics.json]
-  enters: null
+  enters: []
 
 - id: clinics-panel-2
   sheets: [/art/world/outdoor/structures/buildings/buildings-clinics.json]
-  enters: null
+  enters: []

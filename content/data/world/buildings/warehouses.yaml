@@ -3,20 +3,20 @@
 
 - id: warehouses-galv
   sheets: [/art/world/outdoor/structures/buildings/buildings-warehouses.json]
-  enters: null
+  enters: []
 
 - id: warehouses-blue
   sheets: [/art/world/outdoor/structures/buildings/buildings-warehouses.json]
-  enters: null
+  enters: []
 
 - id: warehouses-barrel-tan
   sheets: [/art/world/outdoor/structures/buildings/buildings-warehouses.json]
-  enters: null
+  enters: []
 
 - id: warehouses-green-office
   sheets: [/art/world/outdoor/structures/buildings/buildings-warehouses.json]
-  enters: null
+  enters: []
 
 - id: warehouses-garage-rust
   sheets: [/art/world/outdoor/structures/buildings/buildings-warehouses.json]
-  enters: null
+  enters: []

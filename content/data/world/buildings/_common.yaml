@@ -8,7 +8,9 @@
 #     facing: n | e | s | w (the side its door faces), height: storeys (1..3), condition: intact | damaged | burnt | collapsed | abandoned-1 | abandoned-2 | mossy-1 | mossy-2 | fortified-1 | fortified-2
 #   sheets: served paths of the art sheet JSONs holding its variants (/art/world/outdoor/structures/buildings/buildings-<family>.json);
 #     more than one when the tool draws extra conditions into a second sheet (buildings-<family>-layers.json: fortified-1, fortified-2)
-#   enters -> world/rooms id its door leads into; null = the door is art only (a facade)
+#   enters -> world/rooms ids its door may lead into; [] = the door is art only (a facade). Only a map root entered off
+#     the overworld (`parent: ''`, depth 1) counts; a model placed in several areas lists one room per area, and each area's copy of the
+#     building takes the room of its own area (the map generator's lib/area.ts; a room no placed building enters gets its link on open ground)
 #   TODO(placement): most buildings stand bare; the haunted church works because of its baked hedge and fence. Each family file's header lists the
 #     existing props for its front (a design doc first): open whether each family bakes them into the building model or places them through the
 #     map generator's `buildings:` prop families; suggested first: shops, warehouses, concrete. New front props are world/props/building-fronts.yaml
@@ -17,4 +19,4 @@
 #   ruins-broken-front and ruins-shelled-block (models/ruins, in no sheet yet): the art style and / or colours need adjusting
 id: ''
 sheets: []
-enters: null
+enters: []

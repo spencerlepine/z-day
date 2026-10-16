@@ -6,15 +6,15 @@
 #   without waiting for mockup approval
 - id: autoshops-block-white
   sheets: [/art/world/outdoor/structures/buildings/buildings-autoshops.json]
-  enters: null
+  enters: []
 
 - id: autoshops-brick-shed
   sheets: [/art/world/outdoor/structures/buildings/buildings-autoshops.json]
-  enters: null
+  enters: []
 
 # TODO(art): redraw autoshops-block-blue: the art style and / or colours need adjusting (decide which when picked up). Redraw in place in
 #   .claude/tools/art/world/structures/buildings (output/autoshops-block-blue) so gids stay the same; keep the old art until it lands; building art ships
 #   without waiting for mockup approval
 - id: autoshops-block-blue
   sheets: [/art/world/outdoor/structures/buildings/buildings-autoshops.json]
-  enters: null
+  enters: []

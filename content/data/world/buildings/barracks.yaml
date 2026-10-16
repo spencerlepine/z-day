@@ -2,12 +2,12 @@
 
 - id: barracks-barracks-white
   sheets: [/art/world/outdoor/structures/buildings/buildings-barracks.json]
-  enters: null
+  enters: []
 
 - id: barracks-barracks-olive
   sheets: [/art/world/outdoor/structures/buildings/buildings-barracks.json]
-  enters: null
+  enters: []
 
 - id: barracks-barracks-block
   sheets: [/art/world/outdoor/structures/buildings/buildings-barracks.json]
-  enters: null
+  enters: [prison-visitation]

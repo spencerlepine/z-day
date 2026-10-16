@@ -53,10 +53,11 @@ export interface StampedDoor {
   facing: DoorFacing; // the wall it is set in faces this way (the variant's facing)
   frames: DoorFrames;
   landmark: boolean;
+  enters: string[]; // the room map ids its building's door may lead into (world/buildings `enters`)
 }
 
 export interface Stamped {
-  doors: StampedDoor[]; // every placed building's door cell (all facades today: no building `enters` a room)
+  doors: StampedDoor[]; // every placed building's door cell (lib/area.ts puts the room links on them)
   interactables: PlacedInteractable[];
   records: StructureRecord[];
   zones: { legend: string[]; rle: number[] } | null;
@@ -164,7 +165,7 @@ function stampArea(area: Rect & { id: string }, plan: AreaPlan, foundations: Rec
   paintPlanned(c);
   for (const r of records) stampBuilding(c, r);
   paintZones(c, zones);
-  const doors = records.filter((r) => r.door).map((r) => ({ x: r.door!.x, y: r.door!.y, facing: DOOR_FACING[r.door!.facing], frames: r.object.door!.frames, landmark: r.landmark }));
+  const doors = records.filter((r) => r.door).map((r) => ({ x: r.door!.x, y: r.door!.y, facing: DOOR_FACING[r.door!.facing], frames: r.object.door!.frames, landmark: r.landmark, enters: r.variant.enters }));
   return { doors, interactables: c.interactables, records, zones: tags, stats: { buildings: records.length, ...stats } };
 }
 

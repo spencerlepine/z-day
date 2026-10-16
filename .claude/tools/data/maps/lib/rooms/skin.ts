@@ -182,7 +182,10 @@ function massShapeOf(map: RoomMap): string | null {
 // Skins `template` (template gids per cell, from a painter) for `plan` of `map`. `role` marks the interior
 // partitions (lib/rooms/paint-ring.ts ROLE_INTERIOR); `ground` the cells with floor under them (lib/rooms/
 // paint-mass.ts groundMask), which the shapes' context keys and spills read.
-function skinWalls(plan: Plan, map: RoomMap, template: number[], role: Uint8Array, ground: Uint8Array = new Uint8Array(template.length)): Skin {
+// `stamps` are pieces drawn as they are from the cell's zone material sheet (its `-ext` overflow included): a
+// hallway's opening in its wall gap (lib/rooms/links.ts). A sheet without the piece (the template, a placeholder)
+// leaves the gap bare, with a warning.
+function skinWalls(plan: Plan, map: RoomMap, template: number[], role: Uint8Array, ground: Uint8Array = new Uint8Array(template.length), stamps: { x: number; y: number; piece: string }[] = []): Skin {
   const base = templateSheet();
   const warnings: string[] = [];
   const fallback: WallSheet = { name: base.name, firstgid: base.firstgid, gid: base.gid, ext: null, span: base.gid.size };
@@ -290,6 +293,17 @@ function skinWalls(plan: Plan, map: RoomMap, template: number[], role: Uint8Arra
     }
   }
   const decor = splitWallDecals(structures, [...used]);
+  for (const stamp of stamps) {
+    const i = stamp.y * w + stamp.x;
+    const sheet = zoneSheets[facedZone(i)] ?? zoneSheets[0] ?? fallback;
+    const gid = sheet.gid.get(stamp.piece);
+    if (gid === undefined) {
+      warnings.push(`${map.id}: ${sheet.name} has no ${stamp.piece}; the opening at (${stamp.x},${stamp.y}) is left bare`);
+      continue;
+    }
+    structures[i] = gid;
+    used.add(sheet);
+  }
   // A sheet's overflow sheet only when a cell uses it (baked decor, phase 10).
   const onExt = (s: WallSheet) => !!s.ext && structures.some((g) => g >= s.firstgid + s.span && [...s.gid.values()].includes(g));
   const tilesets = [...used].flatMap((s) => [s.name, ...(onExt(s) ? [s.ext!] : [])]);

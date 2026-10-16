@@ -3,16 +3,16 @@
 
 - id: port-transit-shed
   sheets: [/art/world/outdoor/structures/buildings/buildings-port-warehouses.json]
-  enters: null
+  enters: []
 
 - id: port-bonded-brick
   sheets: [/art/world/outdoor/structures/buildings/buildings-port-warehouses.json]
-  enters: null
+  enters: []
 
 - id: port-cold-storage
   sheets: [/art/world/outdoor/structures/buildings/buildings-port-warehouses.json]
-  enters: null
+  enters: []
 
 - id: port-sawtooth-cfs
   sheets: [/art/world/outdoor/structures/buildings/buildings-port-warehouses.json]
-  enters: null
+  enters: []

@@ -3,12 +3,12 @@
 
 - id: boathouses-boathouse-tin
   sheets: [/art/world/outdoor/structures/buildings/buildings-boathouses.json]
-  enters: null
+  enters: []
 
 - id: boathouses-boathouse-shake
   sheets: [/art/world/outdoor/structures/buildings/buildings-boathouses.json]
-  enters: null
+  enters: []
 
 - id: boathouses-boathouse-leanto
   sheets: [/art/world/outdoor/structures/buildings/buildings-boathouses.json]
-  enters: null
+  enters: []

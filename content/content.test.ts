@@ -701,7 +701,8 @@ interface Variant {
 	condition: string;
 }
 const buildings = entriesOf('data/world/buildings').map(
-	({ entry }) => entry as unknown as { id: string; sheets: string[] },
+	({ entry }) =>
+		entry as unknown as { id: string; sheets: string[]; enters: string[] },
 );
 function variantsOf(building: { id: string; sheets: string[] }): Variant[] {
 	return building.sheets
@@ -833,6 +834,18 @@ describe('rooms', () => {
 			})
 			.map((room) => `${String(rootOf(room).id)}: ${String(room.id)}`);
 		expect(unsized).toEqual([]);
+	});
+
+	// world/buildings `enters`: room ids of maps entered off their area's overworld.
+	it('has every building `enters` name a room entered off the overworld', () => {
+		const bad = buildings
+			.flatMap((b) => b.enters.map((id) => [b.id, id] as const))
+			.filter(([, id]) => {
+				const room = byId.get(id);
+				return !room || room.parent !== '' || !isRoot(room);
+			})
+			.map(([building, id]) => `${building}: ${id}`);
+		expect(bad).toEqual([]);
 	});
 });
 

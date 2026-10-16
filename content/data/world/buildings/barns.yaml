@@ -3,12 +3,12 @@
 
 - id: barns-barn-small
   sheets: [/art/world/outdoor/structures/buildings/buildings-barns.json]
-  enters: null
+  enters: [farm-barn-aisle, abandoned-farm-barn-aisle]
 
 - id: barns-barn-medium
   sheets: [/art/world/outdoor/structures/buildings/buildings-barns.json]
-  enters: null
+  enters: [farm-barn-aisle, abandoned-farm-barn-aisle]
 
 - id: barns-barn-arched
   sheets: [/art/world/outdoor/structures/buildings/buildings-barns.json]
-  enters: null
+  enters: [farm-barn-aisle, abandoned-farm-barn-aisle]

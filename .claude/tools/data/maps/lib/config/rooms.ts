@@ -10,9 +10,9 @@ type Span = { min: number; max: number };
 const PLAN = {
   attempts: 8,
   fallback: { cave: 'bsp', mine: 'network', division: 'box', bsp: 'network' } as Partial<Record<PlanName, PlanName>>,
-  // The kinds that have a builder. Every other kind builds as the stand-in `standIn` (with that kind's
-  // NETWORK_STAND_IN knobs) until its phase adds it: mine 7.
-  built: ['box', 'division', 'network', 'bsp', 'cave'] as PlanName[],
+  // The kinds that have a builder (every kind since phase 7). A kind without one would build as the stand-in
+  // `standIn` (with that kind's NETWORK_STAND_IN knobs).
+  built: ['box', 'division', 'network', 'bsp', 'cave', 'mine'] as PlanName[],
   standIn: 'network' as PlanName,
 };
 
@@ -232,7 +232,7 @@ const NETWORK: NetworkKnobs = {
   rockDepth: 1,
 };
 
-// The knobs a kind without its own builder yet takes as a stand-in `network` (PLAN.standIn), from the v1 table
+// The knobs a mine takes when it falls back to a `network` (PLAN.fallback mine → network), from the v1 table
 // nearest it: mine-deep for mines (a small lattice for adits and raises).
 // The first row whose `kind` matches and whose `id` pattern (if any) matches the root id wins; a root's
 // `planParams` still override it. (bsp has its own builder since phase 5: BSP below; cave since phase 6: CAVE.)
@@ -446,11 +446,101 @@ const CAVE_ROWS: { id?: RegExp; knobs: Partial<CaveKnobs> }[] = [
   { id: /(lake|cenote)$/, knobs: { width: { min: 52, max: 60 }, height: { min: 36, max: 44 }, water: { kind: 'lake', share: 0.4, shore: 2 } } },
 ];
 
+// The `mine` builder (lib/rooms/mine.ts, lib/rooms/mine-dig.ts): an agent-based tunneler in a rock mass.
+//   width, height   the canvas (cells; all rock to start); floorShare (the accept band) is floor + liquid over it
+//   margin          rock kept clear at the sides, top (3: cap, face start, face end) and bottom
+//   minStraight     steps an agent runs before it may turn (turnChance per step after); turnRoom: free cells it
+//                   needs ahead in the new direction (it never turns toward a nearer margin)
+//   branchChance    per step, a child agent off at a right angle (`drift` wide, branchLife of the parent's life),
+//                   at most maxBranches per map
+//   stopeChance     per step after stopeAfter steps, a stope (stope w x h) off the drift's side down a crosscut
+//                   (2 cells across, 3 down or up so the rock rule holds); `cavern`: the first stope is this big
+//                   (the motherlode's crystal cavern) and the plan fails without it
+//   joinChance      an agent that meets floor (not its own last 4 steps) within `look` cells joins it (a loop,
+//                   then it dies), else it turns or dies 3 cells short (the rock rule)
+//   life            steps per agent; dead-end tips (the last `tip` steps) are `alcove`s
+//   drift, main     drift width; the first agent's width (the main haulage way on galleries / workings), or null
+//   restarts        dead agents restarted from a drift cell while floor is under floorShare.min, at most this many
+//   railMin         a straight run of the main way at least this many steps carries rails (mine-rail decor)
+//   flood           the lowest `share` of the drift cells (by y) of every 3-wide drift fill with LIQUID (role
+//                   `channel`), a 1-cell dry ledge left along the left-hand side; null = dry
+//   bevel           cells filled at 45 degrees in a turn's inner corner (v1 networks bevel) when the walls roll one
+//                   of bevelShapes
+type MineKnobs = {
+  width: Span;
+  height: Span;
+  margin: { side: number; top: number; bottom: number };
+  minStraight: number;
+  turnChance: number;
+  turnRoom: number;
+  branchChance: number;
+  maxBranches: number;
+  branchLife: number;
+  stopeChance: number;
+  stopeAfter: number;
+  stope: Span2Range;
+  cavern: Span2Range | null;
+  joinChance: number;
+  look: number;
+  life: Span;
+  tip: number;
+  drift: number;
+  main: number | null;
+  restarts: number;
+  railMin: number;
+  flood: { share: number } | null;
+  bevel: number;
+  bevelShapes: string[];
+  floorShare: Span;
+  rockDepth: number;
+};
+type Span2Range = { w: Span; h: Span };
+
+const MINE: MineKnobs = {
+  width: { min: 44, max: 56 },
+  height: { min: 36, max: 46 },
+  margin: { side: 2, top: 3, bottom: 2 },
+  minStraight: 5,
+  turnChance: 0.12,
+  turnRoom: 5,
+  branchChance: 0.06,
+  maxBranches: 6,
+  branchLife: 0.6,
+  stopeChance: 0.04,
+  stopeAfter: 8,
+  stope: { w: { min: 5, max: 8 }, h: { min: 4, max: 6 } },
+  cavern: null,
+  joinChance: 0.35,
+  look: 3,
+  life: { min: 30, max: 60 },
+  tip: 3,
+  drift: 2,
+  main: null,
+  restarts: 40,
+  railMin: 8,
+  flood: null,
+  bevel: 1,
+  bevelShapes: ['rough-damaged', 'rocky-low-poly'],
+  floorShare: { min: 0.18, max: 0.28 },
+  rockDepth: 1,
+};
+
+// The first row whose `id` pattern matches the root id overrides MINE; a root's `planParams` override both.
+// Adits (and the log cabin's cellar tunnel) are one short agent; raises and shafts a smaller canvas still.
+const ADIT: Partial<MineKnobs> = { life: { min: 14, max: 22 }, stopeChance: 0.1, branchChance: 0, turnRoom: 3, minStraight: 4, floorShare: { min: 0.15, max: 0.3 } };
+const MINE_ROWS: { id?: RegExp; knobs: Partial<MineKnobs> }[] = [
+  { id: /-(galleries|workings)$/, knobs: { main: 3 } },
+  { id: /-flooded$/, knobs: { drift: 3, main: 3, flood: { share: 0.3 } } },
+  { id: /-motherlode$/, knobs: { cavern: { w: { min: 14, max: 18 }, h: { min: 10, max: 14 } } } },
+  { id: /-(adit|tunnel)$/, knobs: { ...ADIT, width: { min: 16, max: 20 }, height: { min: 16, max: 20 } } },
+  { id: /-(raise|shaft)$/, knobs: { ...ADIT, width: { min: 12, max: 16 }, height: { min: 14, max: 18 } } },
+];
+
 // Wall shapes (lib/rooms/skin.ts): a mass plan's walls drawn in a shaped re-draw of the material sheet, rolled
 // per zone from the room's `walls.shapes` weights. `variantChance`: the chance a plain run cell takes one of its
 // interchangeable variants (v1 CONFIG.interiorMaterials.shapes.variantChance). `ring`: whether ring plans (box
 // rooms; never a building's) roll a shape too, as v1 box rooms did; off until a ring phase wants it.
 const WALL_SHAPES = { variantChance: 0.67, ring: false };
 
-export { ADJACENT, BOX, BOX_LIMITS, BSP, BSP_ROWS, CAVE, CAVE_ROWS, DIVISION, DIVISION_STAND_IN, FALLBACK_FLOOR, NETWORK, NETWORK_BUILD, NETWORK_STAND_IN, PLAN, PLAN_HINTS, RING, STAND_IN, STOREYS, WALL_SHAPES, buildingClass, zoneRole };
-export type { BspArena, BspKnobs, BuildingClass, CaveKnobs, CaveWater, Count, DivisionKnobs, NetworkKnobs, Span };
+export { ADJACENT, BOX, BOX_LIMITS, BSP, BSP_ROWS, CAVE, CAVE_ROWS, DIVISION, DIVISION_STAND_IN, FALLBACK_FLOOR, MINE, MINE_ROWS, NETWORK, NETWORK_BUILD, NETWORK_STAND_IN, PLAN, PLAN_HINTS, RING, STAND_IN, STOREYS, WALL_SHAPES, buildingClass, zoneRole };
+export type { BspArena, BspKnobs, BuildingClass, CaveKnobs, CaveWater, Count, DivisionKnobs, MineKnobs, NetworkKnobs, Span };

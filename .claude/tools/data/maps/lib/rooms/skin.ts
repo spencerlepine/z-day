@@ -166,6 +166,19 @@ function rollShape(entry: RoomEntry, materialUrl: string, mapId: string, key: st
   return { shape, sheet, table, extras };
 }
 
+// The shape a mass plan's generated zones roll for `map` (they skin with the root's roll, `rollKey`): the same
+// streams skinWalls reads, so a builder can shape its mask for the walls it will get (the mine's bevel). Null
+// for flat. Reads the streams only; nothing else moves.
+function massShapeOf(map: RoomMap): string | null {
+  const id = map.root.id;
+  const url = pickWeighted(wallsOf(map.root).sheets, seeded(`${map.id}:walls:${id}`).next());
+  const own = url ? sheetParts(url) : null;
+  if (!own || own.shape) return own?.shape ?? null;
+  const pool = Object.fromEntries(Object.entries(wallsOf(map.root).shapes ?? {}).filter(([u]) => sheetParts(u)?.material === own.material));
+  const shaped = pickWeighted(pool, seeded(`${map.id}:shape:${id}`).next());
+  return shaped ? sheetParts(shaped)!.shape : null;
+}
+
 // Skins `template` (template gids per cell, from a painter) for `plan` of `map`. `role` marks the interior
 // partitions (lib/rooms/paint-ring.ts ROLE_INTERIOR); `ground` the cells with floor under them (lib/rooms/
 // paint-mass.ts groundMask), which the shapes' context keys and spills read.
@@ -326,5 +339,5 @@ function splitWallDecals(structures: number[], used: WallSheet[]): number[] {
   return decor;
 }
 
-export { contextKey, skinWalls, splitWallDecals, wallSheet };
+export { contextKey, massShapeOf, skinWalls, splitWallDecals, wallSheet };
 export type { Skin, WallSheet };

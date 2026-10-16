@@ -19,6 +19,7 @@ import { buildDivision } from './division.ts';
 import { buildNetwork } from './network.ts';
 import { buildBsp } from './bsp.ts';
 import { buildCave } from './cave.ts';
+import { buildMine } from './mine.ts';
 import { verifyPlan } from './verify.ts';
 
 // One cell of the mask. WALL is a 1-cell building wall (the `ring` painter); ROCK is solid mass (caves, mines,
@@ -95,6 +96,10 @@ interface Plan {
   slots: Slot[]; // slots[0] is the way back (the map's entry); then the other wall slots, then the floor slots
   doorways: { x: number; y: number }[][]; // cut gaps; later passes keep them and their approach cells clear
   footprint?: PlanFootprint; // building maps only
+  // Mine plans: the mine-rail track cells along the main haulage way's long straight drifts, each with its run
+  // (`ns` / `ew`). The plan has no decor layer: the furniture / decor pass (phase 12) draws them on ground-decor
+  // from `mine-floor-decals`' `rail_iron_ns` / `rail_iron_ew` (curves and switches: `mine-workings-props`).
+  rails?: { x: number; y: number; dir: 'ns' | 'ew' }[];
   stats: PlanStats;
 }
 
@@ -116,13 +121,14 @@ interface BuildContext {
 }
 type Builder = (ctx: BuildContext, rng: Random) => Plan;
 
-// The builders that exist. Every other kind builds as a stand-in `network` (PLAN.standIn) until its phase adds it.
+// The builders, one per kind (a kind without one would build as a stand-in `network`, PLAN.standIn).
 const BUILDERS: Partial<Record<PlanName, Builder>> = {
   box: (ctx, rng) => buildBox(boxInput(ctx), rng),
   division: buildDivision,
   network: buildNetwork,
   bsp: buildBsp,
   cave: buildCave,
+  mine: buildMine,
 };
 
 // The YAML `walls` block (_common.yaml).

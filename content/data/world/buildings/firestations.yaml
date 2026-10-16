@@ -1,4 +1,5 @@
 # firestations: the buildings drawn in buildings-firestations
+# TODO(placement): dress the fronts with existing props (.claude/tools/art/world/props/models, no new art): fire-truck-wrecked, fire-hydrant, hose-rack, flagpole-tattered-half-mast
 
 - id: firestations-brick
   sheets: [/art/world/outdoor/structures/buildings/buildings-firestations.json]

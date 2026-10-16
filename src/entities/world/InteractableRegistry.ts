@@ -68,6 +68,15 @@ export enum InteractableType {
 	LAB_DOOR = 'lab_door',
 	DOORWAY = 'doorway',
 	/**
+	 * Hallways: a DOORWAY threshold set on a hallway opening drawn into the wall itself (the wall sheet's
+	 * `opening_*` pieces, no door leaf). HALLWAY_NORTH is the gap in a room's south wall, the floor fading
+	 * into the dark (`opening_south_fade`): it faces north, into the room (v1's haunted church way out).
+	 * HALLWAY_SOUTH is the corridor gap in a north wall (`opening_corridor` / `_dark` / `_light`): it faces
+	 * south. Their `facing` is in content/data/world/props/doors.yaml; see `arrivalTile`.
+	 */
+	HALLWAY_NORTH = 'hallway_north',
+	HALLWAY_SOUTH = 'hallway_south',
+	/**
 	 * A steel hatch lying flat in the ground, the way down into an authored bunker room
 	 * (`CONFIG.bunkers` in .claude/tools/data/maps). Opened by hand, then stepped onto.
 	 */

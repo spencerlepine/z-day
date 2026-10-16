@@ -149,6 +149,7 @@
     - { block: 8, chance: 0.5, objects: { bridge-deck-*: 4, bridge-pier-*: 2, guardrail-*: 3 }, shore: 8 }  # TODO(art): bridge-deck-*, bridge-pier-*, guardrail-*
     - { block: 16, chance: 0.5, objects: { suspension-tower-*: 1 }, shore: 8 }  # TODO(art): suspension-tower-*
     - { block: 8, chance: 0.35, objects: { car-wreck-sedan-*: 3, car-wreck-pickup-*: 1, box-truck-*: 1, jersey-barrier-*: 2, road-barricade-*: 1, traffic-cone-*: 2, sandbag-wall-*: 1 } }  # TODO(art): car-wreck-sedan-*, car-wreck-pickup-*
+    - { block: 12, chance: 0.15, objects: { skeleton-remains-*: 1 } }  # TODO(art): skeleton-remains-* (world/props/remains.yaml)
   decals:
     - { block: 5, chance: 0.25, objects: { asphalt-seam-*: 2, asphalt-patch: 2, tyre-skid-*: 1, oil-stain-*: 1 } }
     - { block: 4, chance: 0.2, objects: { scorch-mark-*: 2, blood-*: 1, shell-casings: 1 } }

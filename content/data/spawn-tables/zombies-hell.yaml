@@ -1,0 +1,15 @@
+# The zombie wave mix on hell maps: nightmare's roster, heavier on the tanks and the elite.
+- id: zombies-hell
+  chance: 1
+  count: [1, 1]
+  mapPrefixes: []
+  tiers: [hell]
+  surface: ''
+  phases: []
+  weather: []
+  entries:
+    - { mobId: graveyard-zombie, weight: 2 }
+    - { mobId: tank-zombie, weight: 3 }
+    - { mobId: construction-zombie, weight: 2 }
+  followers: []
+  placement: null

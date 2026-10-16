@@ -36,7 +36,7 @@
     - { block: 3, chance: 0.4, objects: { mushroom-cluster-swamp: 2, tall-grass-dry: 2, fern-clump-*: 1, puddle-small-*: 0.5 } }
     - { block: 3, chance: 0.5, shore: 2, canCross: false, objects: { cattails-*: 3, reeds-*: 3 } }
     - { block: 3, chance: 0.25, water: true, canCross: false, objects: { lily-pad-*: 3 } }
-  spawnTables: [ambient-rodents, ambient-crows, wild-dogs]
+  spawnTables: [ambient-rodents, ambient-crows, wild-dogs, zombies-moderate, zombies-dangerous, zombies-hostile, zombies-nightmare, zombies-hell, swamp-lurkers]
   ambient: /audio/ambient/loops/swamp.ogg
   weather: [clear, rain]  # TODO(weather): fog
   effects: []
@@ -76,7 +76,7 @@
     - { block: 4, chance: 0.25, on: [bog, dead-grass, dirt], objects: { log-*: 3, bush-dense-*: 1, rock-mossy-*: 1, prunus-stump-small: 1 } }
     - { block: 3, chance: 0.6, shore: 2, canCross: false, objects: { reeds-variation-*: 4, cattails-variation-*: 3, fern-clump-*: 1 } }
     - { block: 3, chance: 0.3, water: true, canCross: false, objects: { lily-pad-*: 3 } }
-  spawnTables: [ambient-rodents, ambient-crows, wild-dogs]
+  spawnTables: [ambient-rodents, ambient-crows, wild-dogs, zombies-moderate, zombies-dangerous, zombies-hostile, zombies-nightmare, zombies-hell]
   ambient: /audio/ambient/loops/swamp.ogg
   weather: [clear, rain]  # TODO(weather): fog
   effects: []
@@ -108,7 +108,7 @@
     - { block: 4, chance: 0.1, on: [grass, dead-grass, forest-floor, dirt], objects: { bush-dense-*: 2, bush-low-small: 1 } }
     - { block: 3, chance: 0.5, shore: 2, canCross: false, objects: { cattails-*: 3, reeds-*: 4, tall-grass-variation-*: 1 } }
     - { block: 3, chance: 0.2, water: true, canCross: false, objects: { lily-pad-*: 3 } }
-  spawnTables: [ambient-rodents, ambient-crows, wild-dogs]
+  spawnTables: [ambient-rodents, ambient-crows, wild-dogs, zombies-moderate, zombies-dangerous, zombies-hostile, zombies-nightmare, zombies-hell]
   ambient: /audio/ambient/loops/shore.ogg
   weather: [clear, rain]  # TODO(weather): fog
   effects: []
@@ -130,7 +130,7 @@
     - /art/world/outdoor/biome/terrain/grass.png
   forest: null
   props: []
-  spawnTables: [ambient-rodents, ambient-crows, wild-dogs]
+  spawnTables: [ambient-rodents, ambient-crows, wild-dogs, zombies-moderate, zombies-dangerous, zombies-hostile, zombies-nightmare, zombies-hell]
   ambient: /audio/ambient/loops/waves.ogg
   weather: [clear, rain]  # TODO(weather): storm
   effects: []

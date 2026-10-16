@@ -32,8 +32,20 @@ const MOVED_KEYS = [
 	'_impactLingerSeconds',
 	'_groundEffect',
 ];
-// Thrown by hostile-mob abilities in EnemySystem, by id, rather than by an item.
-const ABILITY_PROJECTILES = ['fireball', 'poison-ball'];
+// Thrown by hostile-mob and boss abilities (content/data/hostile-mobs, bosses: a throw's projectileId), rather than by an item.
+const ABILITY_PROJECTILES = ['hostile-mobs', 'bosses'].flatMap((folder) => {
+	const dir = join(__dirname, '..', '..', 'content', 'data', folder);
+	return readdirSync(dir)
+		.filter((f) => f.endsWith('.yaml') && f !== '_common.yaml')
+		.flatMap(
+			(f) =>
+				(parse(readFileSync(join(dir, f), 'utf8')) ?? []) as {
+					abilities: { projectileId?: string }[];
+				}[],
+		)
+		.flatMap((e) => e.abilities.map((a) => a.projectileId))
+		.filter((id): id is string => id !== undefined);
+});
 
 describe('the projectile registry', () => {
 	it('flies each projectile as a throw type the engine implements, never the chain blast', () => {
@@ -71,6 +83,10 @@ describe('the projectile registry', () => {
 			...metadata.map(([, meta]) => meta._projectileId),
 		]);
 		expect(DEFS.filter((p) => !named.has(p.id)).map((p) => p.id)).toEqual([]);
+		expect(
+			ABILITY_PROJECTILES.filter((id) => !(id in PROJECTILES)),
+			'abilities naming a projectile that does not exist',
+		).toEqual([]);
 		const unknown = metadata.filter(
 			([, meta]) =>
 				meta._projectileId !== undefined &&

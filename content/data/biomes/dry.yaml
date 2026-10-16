@@ -29,7 +29,7 @@
     - { block: 6, chance: 0.12, objects: { rock-spire-*: 3, hoodoo-*: 2 } }
     - { block: 4, chance: 0.12, objects: { rock-medium-*: 2, rock-large-*: 2, rock-cluster-*: 1, bush-dead-*: 2, yucca-variation-*: 2 } }
     - { block: 3, chance: 0.15, objects: { tumbleweed: 1, tall-grass-dry: 2 } }
-  spawnTables: [ambient-rodents, ambient-crows, wild-dogs]
+  spawnTables: [ambient-rodents, ambient-crows, wild-dogs, zombies-moderate, zombies-dangerous, zombies-hostile, zombies-nightmare, zombies-hell]
   ambient: /audio/ambient/loops/desert-wind.ogg
   weather: [clear]  # TODO(weather): sandstorm
   effects: [heat]
@@ -60,7 +60,7 @@
   props:
     - { block: 4, chance: 0.08, objects: { bush-dead-*: 2, bush-low-small: 1, rock-medium-*: 1, oak-stump-small: 1 } }
     - { block: 3, chance: 0.35, objects: { tall-grass-dry: 3, tall-grass-variation-*: 1 } }
-  spawnTables: [ambient-rodents, ambient-crows, wild-dogs]
+  spawnTables: [ambient-rodents, ambient-crows, wild-dogs, zombies-moderate, zombies-dangerous, zombies-hostile, zombies-nightmare, zombies-hell]
   ambient: /audio/ambient/loops/desert-wind.ogg
   weather: [clear, rain]  # TODO(weather): sandstorm
   effects: []
@@ -93,7 +93,7 @@
     - { block: 4, chance: 0.1, on: [sand, gravel, rock, dirt], objects: { cactus-saguaro-small: 3, cactus-barrel-variation-*: 3, cactus-prickly-pear-variation-*: 3, oak-tree-small-dead: 0.5 } }
     - { block: 4, chance: 0.1, on: [sand, gravel, rock, dirt], objects: { rock-medium-*: 3, rock-large-*: 3, rock-cluster-*: 2, bush-dead-*: 2, yucca-variation-*: 3, agave: 2 } }
     - { block: 3, chance: 0.15, on: [sand, gravel, rock, dirt], objects: { tumbleweed: 1, tall-grass-dry: 2 } }
-  spawnTables: [ambient-rodents, ambient-crows, wild-dogs]
+  spawnTables: [ambient-rodents, ambient-crows, wild-dogs, zombies-moderate, zombies-dangerous, zombies-hostile, zombies-nightmare, zombies-hell]
   ambient: /audio/ambient/loops/desert-wind.ogg
   weather: [clear]  # TODO(weather): sandstorm
   effects: [heat]
@@ -123,7 +123,7 @@
   props:
     - { block: 4, chance: 0.15, objects: { bush-dead-*: 2, log-*: 1, rock-medium-*: 1 } }
     - { block: 3, chance: 0.1, objects: { tall-grass-dry: 1 } }
-  spawnTables: [ambient-rodents, ambient-crows, wild-dogs]
+  spawnTables: [ambient-rodents, ambient-crows, wild-dogs, zombies-moderate, zombies-dangerous, zombies-hostile, zombies-nightmare, zombies-hell]
   ambient: /audio/ambient/loops/ash-wind.ogg
   weather: [clear]  # TODO(weather): ashfall
   effects: [radiation]
@@ -152,7 +152,7 @@
   props:
     - { block: 4, chance: 0.25, objects: { bush-dead-*: 3, bramble-*: 3, bush-low-small: 1, oak-tree-small-dead: 1, rock-medium-*: 1 } }
     - { block: 3, chance: 0.3, objects: { tall-grass-dry: 3, reeds-dry: 1 } }
-  spawnTables: [ambient-rodents, ambient-crows, wild-dogs]
+  spawnTables: [ambient-rodents, ambient-crows, wild-dogs, zombies-moderate, zombies-dangerous, zombies-hostile, zombies-nightmare, zombies-hell]
   ambient: /audio/ambient/loops/desert-wind.ogg
   weather: [clear, rain]  # TODO(weather): sandstorm
   effects: []
@@ -181,7 +181,7 @@
   props:
     - { block: 6, chance: 0.12, objects: { basalt-column-*: 3, basalt-column-cluster-*: 1 } }
     - { block: 4, chance: 0.15, objects: { basalt-boulder-*: 4, bush-dead-*: 1 } }
-  spawnTables: [ambient-rodents, ambient-crows, wild-dogs]
+  spawnTables: [ambient-rodents, ambient-crows, wild-dogs, zombies-moderate, zombies-dangerous, zombies-hostile, zombies-nightmare, zombies-hell]
   ambient: /audio/ambient/loops/ash-wind.ogg
   weather: [clear]  # TODO(weather): ashfall
   effects: [heat]
@@ -211,7 +211,7 @@
   props:
     - { block: 6, chance: 0.1, on: [obsidian, basalt, dirt], objects: { basalt-column-*: 2, obsidian-shard-*: 2 } }
     - { block: 4, chance: 0.15, on: [obsidian, basalt, dirt], objects: { basalt-boulder-*: 3, obsidian-shard-*: 2, scorched-tree-small-dead: 1, scorched-stump-small: 1 } }
-  spawnTables: [ambient-rodents, ambient-crows, wild-dogs]
+  spawnTables: [ambient-rodents, ambient-crows, wild-dogs, zombies-moderate, zombies-dangerous, zombies-hostile, zombies-nightmare, zombies-hell]
   ambient: /audio/ambient/loops/lava.ogg
   weather: [clear]  # TODO(weather): ashfall
   effects: [heat]

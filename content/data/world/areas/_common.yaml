@@ -36,6 +36,8 @@
 #   walls: null = no walls; else the area's compound and yard walls: materials -> weight per outdoor-walls-<material> sheet
 #     (/art/world/outdoor/structures/walls-fence/: brick, concrete, hedge, sandstone, stone; they autotile, so no pieces are named here),
 #     damage: partial | heavy (how much of the sheet's walls_damaged_N pieces the runs show), overgrown: chance per cell of a walls_overgrown_N piece
+#     TODO(art): redraw outdoor-walls-hedge (.claude/tools/art/world/structures/outdoor-walls output/16x16-outdoor-walls-hedge.png): the art
+#       style and / or colours need adjusting (decide which when picked up); redraw in place so gids stay the same; keep the old art until it lands; walls sheets are append-only
 #   fences: fence styles -> weight, each a world/props id: a decor fence family (picket-fence, iron-fence, farm-fence, stone-wall-tight, ...; its
 #     `object` pattern covers the run's straights, corners, ends and gaps) or metal_fence_c, the chain-link run (the interactable, cuttable
 #     segments in world/props/fences.yaml; the generator autotiles the other metal_fence_* segments round the centre one). {} = no fences

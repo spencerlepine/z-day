@@ -3,10 +3,10 @@
 # '' / null means "does not apply": the thrower's item icon is drawn, no trail, the shared grenade blast, sound and shake, the standard flight
 # enforced by content/content.test.ts and src/__tests__/projectiles.test.ts; loaded by src/content/projectiles.ts
 # used by: items (metadata._projectileId: thrown weapons, and the ammo a launcher or mounted gun fires through round.ammo), and hostile-mob
-#   throw abilities (the fireball and poison ball, systems/actors/EnemySystem.ts). The user keeps the numbers: damage (attackStat), blast
+#   and boss throw abilities (abilities[].projectileId in data/hostile-mobs, data/bosses). The user keeps the numbers: damage (attackStat), blast
 #   radius, fuse, range and speed are the item's, the gun's or the ability's; a projectile is only the flight and the look
 # fields:
-#   id: unique across this folder; what metadata._projectileId and the enemy abilities name
+#   id: unique across this folder; what metadata._projectileId and an enemy throw ability's projectileId name
 #   throwType: grenade | molotov | impact | rocket | flare; the ThrowType flight and landing the engine implements (entities/items/ItemRegistry.ts):
 #     grenade arcs and blows on its fuse, molotov bursts into fire, impact hits what it lands on and is spent, rocket flies flat and blows on
 #     contact, flare lies burning. Hostile throws always fly as a grenade
@@ -19,8 +19,8 @@
 #   rocketFlight: { wobbleScale (scales the sideways weave, 0 = dead straight), impactLingerSeconds (its warning ring stays up this long on the
 #     blast point, for a round fast enough to land within a frame) }; null = the standard weave, ring cleared on detonation
 #   groundEffect: VfxEffect id of the looping sheet drawn in its place while it lies on the ground (the flare); '' = none
-# TODO_PENDING (planned, not read by the game yet): hitbox, pierce, lifetime, onHit -> status-effects applications (today the item's or
-#   ability's _debuff), impact vfx / sfx for non-blasting rounds (the potato's thud is shared in ThrowableSystem)
+# TODO_PENDING (planned, not read by the game yet): hitbox, pierce, lifetime, onHit -> status-effects applications (today the item's
+#   _debuff or the ability's debuff), impact vfx / sfx for non-blasting rounds (the potato's thud is shared in ThrowableSystem)
 id: ''
 throwType: ''
 sprite: ''

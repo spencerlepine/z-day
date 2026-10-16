@@ -159,4 +159,5 @@ export enum ItemId {
 	NIGHT_VISION_GOGGLES = 'nightVisionGoggles',
 	HEADLAMP = 'headlamp',
 	LEATHER_JACKET = 'leatherJacket',
+	BOMB_SUIT = 'bombSuit',
 }

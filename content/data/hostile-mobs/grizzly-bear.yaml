@@ -1,0 +1,70 @@
+# A scarred old bear gone wrong: forest wildlife (spawn-tables/forest-bears.yaml), never a zombie wave. Body-sheets bear,
+# 32x32 cells, feet on row 20. Three strikes (two claw swipes and a bite at 1.2x) rotate through their own cooldowns, so it never
+# repeats one back to back. Sand Golem-voiced for now, the closest growl. TODO-HUMAN: placeholder tuning.
+- id: grizzly-bear
+  nameKey: hostile-mob.grizzly-bear.name
+  descKey: hostile-mob.grizzly-bear.description
+  role: elite
+  sprite: /art/world/characters/hostile/enemies/grizzly-bear/
+  sheetCell: 0
+  animations: [idle, run, attack, swipe_l, swipe_r]
+  attackSprite: /art/world/characters/hostile/enemies/grizzly-bear/32x32-attack-sheet.png
+  portrait: /art/world/characters/hostile/enemies/grizzly-bear/128x128-profile-pic.png
+  sounds:
+    attackSound: /audio/sfx/voice/sand-golem-boss/attack.ogg
+    hurtSound: /audio/sfx/voice/sand-golem-boss/hurt.ogg
+    deathSound: /audio/sfx/voice/sand-golem-boss/death.ogg
+    spawnSound: ''
+    walkSound: /audio/sfx/voice/deer/hooves.ogg
+    idleSound: /audio/sfx/voice/sand-golem-boss/idle.ogg
+    spotSound: /audio/sfx/voice/zombie/spot.ogg
+    idleSoundInterval: [8, 16]
+  stats:
+    health: 200
+    attack: 30
+    speed: 1.1
+    attackRadius: 1.5
+    attackCooldown: 2.4
+    awarenessRadius: 6
+    hitboxW: 16
+    hitboxH: 12
+    hitboxOffsetX: 8
+    hitboxOffsetY: 8
+  run: { speed: 1.1, frameDuration: 0.08333333333333333 }
+  death: { animation: death, frameDuration: 0.1, groundRowPx: 20 }
+  lootTableId: bear-drops
+  biteCausesBleed: 0.3
+  inventory: []
+  abilities:
+    - kind: melee
+      id: swipeRight
+      animation: swipe_r
+      damage: 30
+      rangeTiles: 1.5
+      cooldown: 2.4
+      cooldownJitter: 0.3
+      recovery: 0.6
+      windup: 0.3
+    - kind: melee
+      id: swipeLeft
+      animation: swipe_l
+      damage: 30
+      rangeTiles: 1.5
+      cooldown: 2.4
+      cooldownJitter: 0.3
+      recovery: 0.6
+      windup: 0.3
+    - kind: melee
+      id: bite
+      animation: attack
+      damage: 36
+      rangeTiles: 1.5
+      cooldown: 2.4
+      cooldownJitter: 0.3
+      recovery: 0.6
+      windup: 0.3
+  stamina: null
+  sprint: null
+  passive: null
+  submerged: null
+  wildlife: true

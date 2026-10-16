@@ -40,8 +40,8 @@ import {
 	rollSpawnCount,
 	type SpawnEntry,
 	SPAWN_TABLES,
+	spawnTableActive,
 } from '../../content/spawnTables';
-import { biomeAllowsSpawnTable } from '../../content/biomes';
 import { player } from '../../entities/actors/Player';
 import {
 	type LootDrop,
@@ -66,7 +66,6 @@ import {
 	rollWanderPause,
 	rollWeighted,
 	SpawnField,
-	spawnFieldFor,
 	playerCenter,
 	stepAgent,
 	StepOptions,
@@ -74,6 +73,8 @@ import {
 	tickIntervalSound,
 	tickWanderLeg,
 	WanderLegEvent,
+	spawnMoment,
+	tableSpawnFieldFor,
 } from './AiShared';
 import { PLAY_TESTING_MAP_ID } from '../../RunMode';
 import { AnimationSystem } from '../render/AnimationSystem';
@@ -248,24 +249,20 @@ export class DeerSystem {
 			}
 			return;
 		}
+		if (!spawnTableActive(SPAWN_TABLE, spawnMoment())) return;
 		const forest = this.mapSystem.getForestMask(chunk);
 		// On the overworld, only where the biome lists the herd table (the forest biomes, content/data/biomes/).
-		const biomeOk = (t: { col: number; row: number }) =>
-			!chunk.streamed ||
-			biomeAllowsSpawnTable(
-				this.mapSystem.overworld.biomeAt(t.col, t.row),
-				SPAWN_TABLE.id,
-			);
-		const field = spawnFieldFor(
+		const field = tableSpawnFieldFor(
 			this.mapSystem,
 			this.collisionWorld,
 			chunk,
 			playerCenter(),
+			SPAWN_TABLE.id,
 		);
 		const forestField = {
 			...field,
 			openTiles: field.openTiles.filter(
-				(t) => forest[t.row * chunk.width + t.col] && biomeOk(t),
+				(t) => forest[t.row * chunk.width + t.col],
 			),
 		};
 		if (forestField.openTiles.length === 0) return;

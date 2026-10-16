@@ -120,6 +120,7 @@ export function freshDefaultGlobalState() {
 		roomMobs: {} as Record<string, RoomMobSnapshot>,
 		defeatedBosses: {} as Record<string, boolean>,
 		bossHealth: {} as Record<string, number>,
+		staticEnemyKills: {} as Record<string, number>,
 	};
 }
 
@@ -202,6 +203,12 @@ export interface GlobalState {
 	 * health from here rather than from the type's `stats.health`.
 	 */
 	bossHealth: Record<string, number>;
+	/**
+	 * When each static enemy (a spawn-table `placement` spot, `MapPlacedEnemy.id`) was last killed, as a
+	 * `getWorldClock()` stamp. `EnemySystem` keeps the spot empty until its table's `respawnDelay` has
+	 * passed, so walking away and back can't farm it. Sparse: absence means "never killed".
+	 */
+	staticEnemyKills: Record<string, number>;
 	/** Called only by `LightingSystem` and the sleep transition, on a bucket boundary — never per frame. */
 	setTimeOfDay: (t: number) => void;
 	/**
@@ -250,6 +257,10 @@ export interface GlobalState {
 	isBossDefeated: (bossId: string) => boolean;
 	setBossHealth: (bossId: string, health: number) => void;
 	getBossHealth: (bossId: string) => number | null;
+	/** Stamps a static enemy's kill with the world clock — from inside `EnemySystem.damageEnemy`'s kill path only. */
+	recordStaticEnemyKill: (placementId: string) => void;
+	/** The world-clock stamp of a static enemy's last kill, or null when it was never killed. */
+	getStaticEnemyKill: (placementId: string) => number | null;
 	/** Resets the world to a fresh one. Single player calls it alongside `gameStore.clearSave`. */
 	clearGlobalSave: () => void;
 	/** Overwrites every persisted field from an imported save — see saveTransfer.ts. */
@@ -465,6 +476,21 @@ export const globalStore = createStore<GlobalState>()(
 
 			/** Null when the boss has never been engaged — the caller falls back to full health. */
 			getBossHealth: (bossId) => get().bossHealth[bossId] ?? null,
+
+			recordStaticEnemyKill: (placementId) => {
+				const now = worldClockRuntime;
+				set({
+					staticEnemyKills: {
+						...get().staticEnemyKills,
+						[placementId]: now,
+					},
+					worldClock: now,
+				});
+			},
+
+			// Optional-chained against an older save, which hydrates with the field missing entirely.
+			getStaticEnemyKill: (placementId) =>
+				get().staticEnemyKills?.[placementId] ?? null,
 
 			clearGlobalSave: () => {
 				set(freshDefaultGlobalState());

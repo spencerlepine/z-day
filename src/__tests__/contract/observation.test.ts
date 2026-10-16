@@ -33,11 +33,8 @@ import {
 import { Direction } from '../../entities/Direction';
 import { EquipType, ITEM_REGISTRY } from '../../entities/items/ItemRegistry';
 import { BASE_INVENTORY_SLOTS } from '../../state/gameStore';
-import {
-	ENEMY_TYPES,
-	type EnemyType,
-	type EnemyTypeDef,
-} from '../../entities/actors/EnemyTypes';
+import { ENEMY_TYPES } from '../../content/enemies';
+import type { EnemyType, EnemyTypeDef } from '../../entities/actors/EnemyTypes';
 import {
 	addEnemy,
 	DUMMY_ENEMY,

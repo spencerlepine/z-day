@@ -9,6 +9,12 @@
 #   sheets: served paths of the art sheet JSONs holding its variants (/art/world/outdoor/structures/buildings/buildings-<family>.json);
 #     more than one when the tool draws extra conditions into a second sheet (buildings-<family>-layers.json: fortified-1, fortified-2)
 #   enters -> world/rooms id its door leads into; null = the door is art only (a facade)
+#   TODO(placement): most buildings stand bare; the haunted church works because of its baked hedge and fence. Each family file's header lists the
+#     existing props for its front (a design doc first): open whether each family bakes them into the building model or places them through the
+#     map generator's `buildings:` prop families; suggested first: shops, warehouses, concrete. New front props are world/props/building-fronts.yaml
+# TODO(art): building models not shipped yet (no game sheet, so no entry here: the map generator needs variants). When shipped, register them:
+#   redraw box-small, box-medium-house and box-garage-store (models/box, sheets/buildings-box.sheet.yaml) and ruins-corner-west,
+#   ruins-broken-front and ruins-shelled-block (models/ruins, in no sheet yet): the art style and / or colours need adjusting
 id: ''
 sheets: []
 enters: null

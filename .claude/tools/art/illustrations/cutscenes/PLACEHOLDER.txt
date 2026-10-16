@@ -1,4 +1,4 @@
 STATUS: NEW (gap) - intro-*-bg.jpeg, sunburst cards are one-offs
-Covers: full-screen intro/ending panels, rarity sunburst cards, boss + biome concept art (.dev/TODO-ART.md)
+Covers: full-screen intro/ending panels, rarity sunburst cards, boss + biome concept art (TODO(art) notes in content/data/items/_common.yaml, bosses/_common.yaml, biomes/_common.yaml)
 Output: full-screen bg/fg layers -> content/art/ui/cutscenes/
 Note: painted/illustrated, not 3D-to-pixel; the one place an image model fits best

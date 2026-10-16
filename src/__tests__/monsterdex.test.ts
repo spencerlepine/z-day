@@ -6,7 +6,7 @@ vi.mock('idb-keyval', () => ({
 	del: vi.fn(async () => undefined),
 }));
 
-import { EnemyType } from '../entities/actors/EnemyTypes';
+import type { EnemyType } from '../entities/actors/EnemyTypes';
 import { freshDefaultState, gameStore } from '../state/gameStore';
 
 describe('Monsterdex kill record', () => {
@@ -18,31 +18,29 @@ describe('Monsterdex kill record', () => {
 	});
 
 	it('appends a type on its first kill', () => {
-		gameStore.getState().recordEnemyKill(EnemyType.WALKER_ZOMBIE);
-		expect(gameStore.getState().discoveredEnemies).toEqual([
-			EnemyType.WALKER_ZOMBIE,
-		]);
+		gameStore.getState().recordEnemyKill('walker-zombie');
+		expect(gameStore.getState().discoveredEnemies).toEqual(['walker-zombie']);
 	});
 
 	it('treats a repeat kill as a no-op, without writing the store', () => {
-		gameStore.getState().recordEnemyKill(EnemyType.WALKER_ZOMBIE);
+		gameStore.getState().recordEnemyKill('walker-zombie');
 		const before = gameStore.getState().discoveredEnemies;
-		gameStore.getState().recordEnemyKill(EnemyType.WALKER_ZOMBIE);
+		gameStore.getState().recordEnemyKill('walker-zombie');
 		expect(gameStore.getState().discoveredEnemies).toBe(before);
-		expect(before).toEqual([EnemyType.WALKER_ZOMBIE]);
+		expect(before).toEqual(['walker-zombie']);
 	});
 
 	it('keeps first-kill order across several types, never sorting', () => {
 		const record = gameStore.getState().recordEnemyKill;
-		record(EnemyType.SPRINTER_ZOMBIE);
-		record(EnemyType.SAND_GOLEM_BOSS);
-		record(EnemyType.SPRINTER_ZOMBIE);
-		record(EnemyType.SOLDIER_ZOMBIE);
-		record(EnemyType.SAND_GOLEM_BOSS);
+		record('sprinter-zombie');
+		record('sand-golem-boss');
+		record('sprinter-zombie');
+		record('soldier-zombie');
+		record('sand-golem-boss');
 		expect(gameStore.getState().discoveredEnemies).toEqual([
-			EnemyType.SPRINTER_ZOMBIE,
-			EnemyType.SAND_GOLEM_BOSS,
-			EnemyType.SOLDIER_ZOMBIE,
+			'sprinter-zombie',
+			'sand-golem-boss',
+			'soldier-zombie',
 		]);
 	});
 
@@ -50,15 +48,13 @@ describe('Monsterdex kill record', () => {
 		gameStore.setState({
 			discoveredEnemies: undefined as unknown as EnemyType[],
 		});
-		gameStore.getState().recordEnemyKill(EnemyType.SPRINTER_ZOMBIE);
-		expect(gameStore.getState().discoveredEnemies).toEqual([
-			EnemyType.SPRINTER_ZOMBIE,
-		]);
+		gameStore.getState().recordEnemyKill('sprinter-zombie');
+		expect(gameStore.getState().discoveredEnemies).toEqual(['sprinter-zombie']);
 	});
 
 	it('is emptied by clearSave', () => {
-		gameStore.getState().recordEnemyKill(EnemyType.WALKER_ZOMBIE);
-		gameStore.getState().recordEnemyKill(EnemyType.SOLDIER_ZOMBIE);
+		gameStore.getState().recordEnemyKill('walker-zombie');
+		gameStore.getState().recordEnemyKill('soldier-zombie');
 		gameStore.getState().clearSave();
 		expect(gameStore.getState().discoveredEnemies).toEqual([]);
 	});

@@ -14,6 +14,13 @@ interface MapEntry {
   area: string;
   size: { width: number; height: number };
   position?: { x: number; y: number };
+  boss?: MapBoss;
+}
+
+// A map's one boss (`boss` in content/data/maps/overworld.yaml): which boss, and the circle (map tiles) it stands in.
+interface MapBoss {
+  bossId: string;
+  zone: { x: number; y: number; radius: number };
 }
 const OVERWORLD = readContent<{ maps: MapEntry[] }>('maps/overworld.yaml').maps;
 
@@ -44,4 +51,8 @@ const LAYOUT = {
 // (N/E/S/W) rolls its own 15..25 tiles from WORLD_SEED.
 const PADDING = { min: 15, max: 25 };
 
-export { AREAS, LAYOUT, PADDING };
+// Each overworld map's boss, by map id; a map with none is absent.
+const BOSS_OF = new Map(OVERWORLD.filter((m) => m.boss).map((m) => [m.id, m.boss!]));
+
+export { AREAS, BOSS_OF, LAYOUT, PADDING };
+export type { MapBoss };

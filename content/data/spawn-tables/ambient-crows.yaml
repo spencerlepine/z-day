@@ -3,6 +3,11 @@
   chance: 0.75
   count: [2, 4]
   mapPrefixes: []
+  tiers: []
+  surface: ''
+  phases: []
+  weather: []
   entries:
     - { mobId: carrion-crow, weight: 1 }
   followers: []
+  placement: null

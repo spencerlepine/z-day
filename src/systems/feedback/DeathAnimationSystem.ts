@@ -32,7 +32,7 @@ import {
 	vectorFromDirection,
 } from '../../entities/Direction';
 import { deathAnimationsOf, PASSIVE_MOBS } from '../../content/passiveMobs';
-import { ENEMY_TYPES } from '../../entities/actors/EnemyTypes';
+import { ENEMY_TYPES } from '../../content/enemies';
 import { PLAYER_DEATH_ANIMATIONS } from '../../entities/actors/PlayerConfig';
 import type { Entity } from '../../entities/Entity';
 

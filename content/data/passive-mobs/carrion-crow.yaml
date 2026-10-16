@@ -4,7 +4,7 @@
 - id: carrion-crow
   aiType: crow
   sprite: /art/world/characters/passive/animals/crow/
-  animations: [idle, fly]
+  animations: [idle, fly]  # TODO(art): a death sheet (it vanishes on the kill)
   lootTableId: null
   sounds:
     # the occasional caw, perched or in flight

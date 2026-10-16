@@ -6,6 +6,11 @@
   chance: 0.6
   count: [2, 4]
   mapPrefixes: ['012-001', '004-004', '013-']
+  tiers: []
+  surface: ''
+  phases: []
+  weather: []
   entries:
     - { mobId: brown-bat, weight: 1 }
   followers: []
+  placement: null

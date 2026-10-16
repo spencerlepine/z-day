@@ -1,4 +1,5 @@
 # homes-2: the buildings drawn in buildings-homes-2
+# TODO(placement): dress the fronts with existing props (.claude/tools/art/world/props/models, no new art): propane-tank, clothesline, mailbox, burn-barrel, picket-fence-broken, firewood-stack, chopping-block-axe
 
 - id: homes-t-cream
   sheets: [/art/world/outdoor/structures/buildings/buildings-homes-2.json, /art/world/outdoor/structures/buildings/buildings-homes-2-layers.json]

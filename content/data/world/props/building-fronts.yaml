@@ -1,0 +1,878 @@
+# Building-front dressing (building-front-props.json, not drawn yet): signposts, entrance fixtures, yard and porch furniture, farm,
+# shanty and waterfront pieces, war damage and wall-mounted fixtures, each with a worn / faded or broken variant. Scenery with a foot
+# collider (walk-through for the wall-mounted ones); stood before the outdoor buildings named in each note.
+# TODO(placement): which families place these through the map generator's `buildings:` prop families and which bake them into the building
+#   model like the haunted church (world/buildings/_common.yaml); wall-mounted pieces may be building-generator `parts` / `wall_decal` instead
+# Storefront and facility signposts.
+# An A-frame sandwich board.
+- id: sandwich-board
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: sandwich-board-*  # TODO(art): sandwich-board-* in props/building-front-props.json: an A-frame sandwich board, 1x1, whole and faded; diners, shops, kiosks, the city blocks
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x6a4a2a, damaged: 0x6a4a2a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A hand-painted GUNS & AMMO board.
+- id: guns-ammo-board
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: guns-ammo-board-*  # TODO(art): guns-ammo-board-* in props/building-front-props.json: a hand-painted GUNS & AMMO board on two posts, 2x1, whole and faded; gun shops
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x6a4a2a, damaged: 0x6a4a2a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A red-cross sign on a post.
+- id: red-cross-sign-post
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: red-cross-sign-post-*  # TODO(art): red-cross-sign-post-* in props/building-front-props.json: a red-cross sign on a post, 1x2, whole and faded; clinics
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x8a2a2a, damaged: 0x8a2a2a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A hazmat warning sign on a post.
+- id: hazmat-sign-post
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: hazmat-sign-post-*  # TODO(art): hazmat-sign-post-* in props/building-front-props.json: a hazmat warning sign on a post, 1x2, whole and faded; the lab, pump houses, vents. Reuse warning-sign-restricted (military.json) if it fits
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0xc8a82a, damaged: 0xc8a82a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A fire station number sign.
+- id: station-number-sign-post
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: station-number-sign-post-*  # TODO(art): station-number-sign-post-* in props/building-front-props.json: a station-number sign post, 1x2, whole and faded; fire stations
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x8a2a2a, damaged: 0x8a2a2a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A police precinct sign with a blue lamp.
+- id: precinct-sign-post
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: precinct-sign-post-*  # TODO(art): precinct-sign-post-* in props/building-front-props.json: a precinct sign post with a blue lamp, 1x2, lit and broken; police stations
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x2a3a6a, damaged: 0x2a3a6a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A hanging garage sign.
+- id: garage-sign-board
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: garage-sign-board-*  # TODO(art): garage-sign-board-* in props/building-front-props.json: a hanging garage sign board on a post, 2x2, whole and faded; auto shops. Check roadside-signs coverage first
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x5a5a5a, damaged: 0x5a5a5a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A churchyard notice board.
+- id: churchyard-signboard
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: churchyard-signboard-*  # TODO(art): churchyard-signboard-* in props/building-front-props.json: a churchyard signboard with service times, 2x1, whole and faded; churches
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x6a4a2a, damaged: 0x6a4a2a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A motel room-number plaque.
+- id: motel-room-plaque
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: motel-room-plaque-*  # TODO(art): motel-room-plaque-* in props/building-front-props.json: motel room-number plaques, 1x1, whole and hanging; motels
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0xa88a3a, damaged: 0xa88a3a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A shop sign post per trade.
+- id: trade-sign-post
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: trade-sign-post-*  # TODO(art): trade-sign-post-* in props/building-front-props.json: an awning / shop-sign post, one per trade (grocer, hardware, pharmacy, barber, ...), 1x2, whole and faded; shops
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x6a4a2a, damaged: 0x6a4a2a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A flyer-covered advertising pillar.
+- id: flyer-pillar
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: flyer-pillar-*  # TODO(art): flyer-pillar-* in props/building-front-props.json: a flyer-covered pillar, 1x2, whole and torn; kiosks
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0xdadada, damaged: 0xdadada }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A market stall umbrella.
+- id: market-umbrella-pole
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: market-umbrella-pole-*  # TODO(art): market-umbrella-pole-* in props/building-front-props.json: an umbrella / awning pole for a market stall, 2x2, open and torn; kiosks
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0xa83a3a, damaged: 0xa83a3a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# Bay, dock and entrance fixtures.
+# A loading-dock bumper row.
+- id: dock-bumper-row
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: dock-bumper-row-*  # TODO(art): dock-bumper-row-* in props/building-front-props.json: a loading-dock bumper row with yellow bollards, 3x1, whole and dented; warehouses
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0xc8a82a, damaged: 0xc8a82a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A concrete apron before a blast door.
+- id: blast-door-apron
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: blast-door-apron-*  # TODO(art): blast-door-apron-* in props/building-front-props.json: a concrete blast-door apron slab / ramp, 3x2, whole and cracked; blast bunkers, bunkers
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x5a5a5a, damaged: 0x5a5a5a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A stubby concrete bollard pair.
+- id: bollard-pair
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: bollard-pair-*  # TODO(art): bollard-pair-* in props/building-front-props.json: a stubby concrete bollard pair, 2x1, whole and chipped; box and concrete buildings. Check city-concrete-bollard (city-props) first
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x5a5a5a, damaged: 0x5a5a5a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# An ambulance bay canopy.
+- id: ambulance-bay-canopy
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: ambulance-bay-canopy-*  # TODO(art): ambulance-bay-canopy-* in props/building-front-props.json: an ambulance bay canopy, 4x3, whole and sagging; clinics. May be a canopies building model instead
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0xdadada, damaged: 0xdadada }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A decon tent at a lab door.
+- id: decon-tent
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: decon-tent-*  # TODO(art): decon-tent-* in props/building-front-props.json: a decon tent / airlock canopy, 3x3, whole and collapsed; the lab. Check decon-shower (vestibule-props) first
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0xc8c8a8, damaged: 0xc8c8a8 }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A curbside drop-off sign.
+- id: drop-off-canopy-sign
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: drop-off-canopy-sign-*  # TODO(art): drop-off-canopy-sign-* in props/building-front-props.json: a curbside drop-off canopy sign, 2x2, whole and faded; the airport
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x2a3a6a, damaged: 0x2a3a6a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A wooden picnic table.
+- id: picnic-table
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: picnic-table-*  # TODO(art): picnic-table-* in props/building-front-props.json: a wooden picnic table for pavilion canopies, 2x2, whole and broken (steel-picnic-table is the prison yard's); parks, rest stops
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x6a4a2a, damaged: 0x6a4a2a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A squeegee bucket stand.
+- id: squeegee-bucket-stand
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: squeegee-bucket-stand-*  # TODO(art): squeegee-bucket-stand-* in props/building-front-props.json: a squeegee bucket stand, 1x1, whole and tipped; gas canopies
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x2a3a6a, damaged: 0x2a3a6a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# Barriers and war damage.
+# A cluster of tank traps.
+- id: czech-hedgehog-cluster
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: czech-hedgehog-cluster-*  # TODO(art): czech-hedgehog-cluster-* in props/building-front-props.json: a cluster of czech hedgehogs, 3x2; bunkers. Reuse czech-hedgehog (airfield-props) singly; only the cluster is new
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x5a5a5a, damaged: 0x5a5a5a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A low sandbag revetment curving round a door.
+- id: sandbag-revetment-curve
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: sandbag-revetment-curve-*  # TODO(art): sandbag-revetment-curve-* in props/building-front-props.json: a low sandbag revetment curve at an arch door, 3x2; quonsets, police, gun shops, guard shacks. First check whether sandbag-wall-* (military.json) covers curves; if so this is placement only
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x8a7a5a, damaged: 0x8a7a5a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A camo net draped over a building end.
+- id: camo-net-drape
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: camo-net-drape-*  # TODO(art): camo-net-drape-* in props/building-front-props.json: a sagging camo net draped over a building end, 3x2, whole and torn; quonsets
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x4a5a3a, damaged: 0x4a5a3a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A floodlight on a pole.
+- id: floodlight-pole
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: floodlight-pole-*  # TODO(art): floodlight-pole-* in props/building-front-props.json: a floodlight on a pole, 1x3, lit and broken; guard shacks. Check quay-floodlight-mast (port) first
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x5a5a5a, damaged: 0x5a5a5a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A scorched tree stump.
+- id: scorched-stump
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: scorched-stump-*  # TODO(art): scorched-stump-* in props/building-front-props.json: a scorched tree stump, 1x1; the ruins
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x2a2a2a, damaged: 0x2a2a2a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A wall stub with rebar sticking out of rubble.
+- id: rebar-wall-stub
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: rebar-wall-stub-*  # TODO(art): rebar-wall-stub-* in props/building-front-props.json: a rebar wall stub sticking from rubble, 2x2; the ruins. Reuse rubble-pile-* (ruin-props) first
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x5a5a5a, damaged: 0x5a5a5a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# Yard and porch furniture.
+# A front stoop or porch steps.
+- id: porch-steps
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: porch-steps-*  # TODO(art): porch-steps-* in props/building-front-props.json: a front-stoop slab and wooden porch steps, 2x1, whole and broken; homes, trailers. May be a baked `kind: porch` block of the building model instead
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x6a4a2a, damaged: 0x6a4a2a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A broken porch swing.
+- id: porch-swing-broken
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: porch-swing-broken-*  # TODO(art): porch-swing-broken-* in props/building-front-props.json: a broken porch swing, 2x1; homes
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x6a4a2a, damaged: 0x6a4a2a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A pair of lawn chairs.
+- id: lawn-chair-pair
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: lawn-chair-pair-*  # TODO(art): lawn-chair-pair-* in props/building-front-props.json: a folding / plastic lawn chair pair, 2x1, upright and tipped; trailers, motels. Check trailer-clutter-* (junk) first
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0xdadada, damaged: 0xdadada }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A plastic kiddie pool.
+- id: kiddie-pool
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: kiddie-pool-*  # TODO(art): kiddie-pool-* in props/building-front-props.json: a plastic kiddie pool, 2x2, full and empty; trailers
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x3a7aaa, damaged: 0x3a7aaa }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A tipped patio table and chairs.
+- id: patio-set-tipped
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: patio-set-tipped-*  # TODO(art): patio-set-tipped-* in props/building-front-props.json: an outdoor patio table and chairs, 2x2, tipped over; diners
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0xdadada, damaged: 0xdadada }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A rain barrel.
+- id: rain-barrel
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: rain-barrel-*  # TODO(art): rain-barrel-* in props/building-front-props.json: a rain barrel, 1x1, whole and split; greenhouses
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x2a3a6a, damaged: 0x2a3a6a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A split-log woodpile against a wall.
+- id: split-log-woodpile
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: split-log-woodpile-*  # TODO(art): split-log-woodpile-* in props/building-front-props.json: a split-log woodpile against a wall, 2x1; sheds. Check firewood-stack (woods-props) first
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x6a4a2a, damaged: 0x6a4a2a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A tipped wheelbarrow.
+- id: wheelbarrow-tipped
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: wheelbarrow-tipped-*  # TODO(art): wheelbarrow-tipped-* in props/building-front-props.json: a tipped wheelbarrow, 1x1; sheds, barns. Reuse wheelbarrow (botanical-props) first
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x5a5a5a, damaged: 0x5a5a5a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A toilet roll nailed to a post.
+- id: outhouse-tp-post
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: outhouse-tp-post-*  # TODO(art): outhouse-tp-post-* in props/building-front-props.json: a toilet-paper roll nailed on a post, 1x1; outhouses
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x6a4a2a, damaged: 0x6a4a2a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A lime bucket.
+- id: lime-bucket
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: lime-bucket-*  # TODO(art): lime-bucket-* in props/building-front-props.json: a lime bucket with a scoop, 1x1, upright and tipped; outhouses
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0xdadada, damaged: 0xdadada }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A grease / cooking-oil drum.
+- id: grease-drum
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: grease-drum-*  # TODO(art): grease-drum-* in props/building-front-props.json: a grease / cooking-oil drum, 1x1, upright and leaking; diners. Check oil-drum (industrial-props) first
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x6a5a2a, damaged: 0x6a5a2a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# Farm, shanty and waterfront.
+# A blue tarp lean-to wing.
+- id: tarp-lean-to-blue
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: tarp-lean-to-blue-*  # TODO(art): tarp-lean-to-blue-* in props/building-front-props.json: a blue tarp lean-to wing on poles, 3x2, whole and ripped; shanties. Reuse tarp-lean-to (woods-props); only the blue variant is new
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x2a3a6a, damaged: 0x2a3a6a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# Pallets nailed upright as a fence.
+- id: pallet-fence
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: pallet-fence-*  # TODO(art): pallet-fence-* in props/building-front-props.json: pallets nailed upright as a yard fence, straights, corners and ends, whole and kicked in; shanties
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x6a4a2a, damaged: 0x6a4a2a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A rotted grain heap at a silo chute.
+- id: grain-spill
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: grain-spill-*  # TODO(art): grain-spill-* in props/building-front-props.json: a rotted grain-spill heap at the silo chute, 2x2; silos
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0xa88a3a, damaged: 0xa88a3a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A grain auger leaning into a silo.
+- id: grain-auger
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: grain-auger-*  # TODO(art): grain-auger-* in props/building-front-props.json: a grain auger leaning into a silo, 1x4 / 4x1; silos
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x5a5a5a, damaged: 0x5a5a5a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A slumped pile of feed sacks.
+- id: feed-sack-pile
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: feed-sack-pile-*  # TODO(art): feed-sack-pile-* in props/building-front-props.json: a slumped feed-sack pile, 2x1, whole and split; silos
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0xc8b88a, damaged: 0xc8b88a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# An overturned boat hull on trestles.
+- id: boat-hull-trestles
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: boat-hull-trestles-*  # TODO(art): boat-hull-trestles-* in props/building-front-props.json: an overturned boat hull on trestles, 4x2; boathouses
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x6a4a2a, damaged: 0x6a4a2a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# Wall-mounted building fixtures.
+# An exterior service ladder with a cage.
+- id: service-ladder-caged
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: service-ladder-caged-*  # TODO(art): service-ladder-caged-* in props/building-front-props.json: an exterior service ladder with cage, 1x3, whole and broken; roof-accessories. May be a building-generator `part` instead
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x5a5a5a, damaged: 0x5a5a5a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A downspout at a wall edge.
+- id: downspout
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: downspout-*  # TODO(art): downspout-* in props/building-front-props.json: a downspout run at the wall edge, 1x2, whole and hanging off; any building. May be a building-generator `part` instead
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x5a5a5a, damaged: 0x5a5a5a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# Conduit runs on a wall.
+- id: wall-conduit
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: wall-conduit-*  # TODO(art): wall-conduit-* in props/building-front-props.json: wall-mounted conduit runs, 2x1, whole and torn loose; box and concrete buildings. May be a building-generator `part` instead
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x5a5a5a, damaged: 0x5a5a5a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A tall rusted exhaust vent stack.
+- id: vent-exhaust-stack
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: vent-exhaust-stack-*  # TODO(art): vent-exhaust-stack-* in props/building-front-props.json: a tall rusted exhaust vent stack, 1x3, upright and bent; vents (exhaust-stack is the power plant's concrete stack)
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x8a4a2a, damaged: 0x8a4a2a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# Plywood boarding over a window.
+- id: boarded-window
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: boarded-window-*  # TODO(art): boarded-window-* in props/building-front-props.json: boarded-window plywood decals, 1x1 / 2x1, whole and pried; city blocks, shops. May be a building-generator `wall_decal` instead
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x6a4a2a, damaged: 0x6a4a2a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A barred shutter or roll-down grate.
+- id: window-grate
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: window-grate-*  # TODO(art): window-grate-* in props/building-front-props.json: a barred-window shutter / roll-down grate decal, 1x1 / 2x1, down and pried up; gun shops. May be a building-generator `wall_decal` instead
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x5a5a5a, damaged: 0x5a5a5a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A coiled hose on the pavement.
+- id: hose-coil
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: hose-coil-*  # TODO(art): hose-coil-* in props/building-front-props.json: a coiled fire hose on the pavement, 1x1; fire stations. Check hose-reel (greenhouse-props / botanical-props) first
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x8a2a2a, damaged: 0x8a2a2a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A stone lantern / cemetery torch post.
+- id: stone-lantern
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: stone-lantern-*  # TODO(art): stone-lantern-* in props/building-front-props.json: a stone lantern / cemetery torch post, 1x2, lit and dark; mausoleums (lantern-post is the graveyard's gravedigger post)
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x5a5a5a, damaged: 0x5a5a5a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null

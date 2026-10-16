@@ -1,0 +1,14 @@
+# The zombie wave mix on dangerous maps: walkers, with the first sprinters charging in.
+- id: zombies-dangerous
+  chance: 1
+  count: [1, 1]
+  mapPrefixes: []
+  tiers: [dangerous]
+  surface: ''
+  phases: []
+  weather: []
+  entries:
+    - { mobId: walker-zombie, weight: 3 }
+    - { mobId: sprinter-zombie, weight: 1 }
+  followers: []
+  placement: null

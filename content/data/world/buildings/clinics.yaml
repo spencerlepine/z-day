@@ -1,4 +1,5 @@
 # clinics: the buildings drawn in buildings-clinics
+# TODO(placement): dress the fronts with existing props (.claude/tools/art/world/props/models, no new art): ambulance, wheelchair-tipped, gurney-overturned, biohazard-bin, bus-stop-shelter
 
 - id: clinics-brick-1
   sheets: [/art/world/outdoor/structures/buildings/buildings-clinics.json]

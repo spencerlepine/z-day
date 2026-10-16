@@ -1,14 +1,14 @@
 # spooky: the haunted church and house, the crypt levels under the graveyard, the mausoleum, the belfry
 # migrated from the v1 interior configs (.dev/seed-map-generator/lib/config/{interiors,floors,furniture}, bunkers, networks); see _common.yaml
 
-# Haunted church: nave, transepts, apse; the haunted house rooms open off it — v1 network haunted-church
+# Haunted church: nave, transepts, apse; the haunted house rooms open off it. Its way out is the hallway through the south wall — v1 network haunted-church
 # art from v1 networks.haunted-church
 - id: graveyard-haunted-church
   nameKey: room.graveyard-haunted-church.name
   area: graveyard
   depth: 1
   parent: ''
-  entry: door
+  entry: hallway-north
   chance: 1
   joins: []
   size: null

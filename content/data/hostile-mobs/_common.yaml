@@ -1,0 +1,100 @@
+# schema for every hostile mob in this folder: one file per mob (walker-zombie.yaml, grizzly-bear.yaml, ...), each a list of one entry
+# every entry lists every field below; the value here is the field's type ([] list, {} map, '' text, 0 number, false yes/no, null map or null when unused;
+#   an <x>Id field may also be null = none); a list holding one map (inventory) is the shape of each of its elements
+# enforced by content/content.test.ts; loaded by src/content/enemies.ts (with bosses/) into ENEMY_TYPES
+# a hostile mob is anything that fights the player and is not a boss: zombies, the swamp lurker, bears. What spawns where is not here: that is
+#   spawn-tables/ (mobId -> this folder), picked by tier and the biome's list
+# fields:
+#   id: unique across this folder and bosses/; the type saved in a room snapshot and the Monsterdex, so never rename one
+#   nameKey / descKey -> locales (hostile-mob.<id>.name, hostile-mob.<id>.description); the Monsterdex card's title and flavour line
+#   role: fodder | tank | elite; the time-to-kill and hits-to-kill-player band it is tuned to (data/balance/targets.yaml, src/__tests__/enemyBalance.test.ts)
+#   sprite: served folder holding one sheet per entry of animations; sheetCell: 0 = sheets named <animation>.json, N = <N>x<N>-<animation>-sheet.json
+#     (the placeholder folders). Two mobs may share a folder (every placeholder zombie does): the sets are loaded once per folder
+#   animations: every sheet the folder loads for this mob: idle, run, attack, spawn for a walker (spawn is the 10-frame climb out of the
+#     ground), plus any an ability names (a bear's swipe_l / swipe_r); a submerged mob ships underwater, emerge, notice, creep, throw, plop
+#   attackSprite: the attack strip png, for the Monsterdex
+#   portrait: served png, the stat card and Monsterdex face (128x128); '' = the portrait hole stays empty
+#   sounds: served audio paths; '' = silent for that event. spawnSound plays as it climbs out, spotSound as it first notices the player,
+#     idleSound every idleSoundInterval [min, max] seconds, walkSound as footsteps
+#   stats: health; attack (damage per hit of the melee a mob with no abilities gets); speed (tiles/s chasing, about half wandering);
+#     attackRadius (tiles, that melee's reach) and attackCooldown (s); awarenessRadius (tiles at which it starts chasing; it lets go at
+#     1.5x); hitbox W/H/OffsetX/OffsetY (px of the body inside the sprite cell: the offsets place the cell around the box, feet on its bottom)
+#   run: { speed, frameDuration }: the pace the run sheet was drawn for and its seconds per frame there; a slower or faster step scales the
+#     cadence (a half-speed wander plays its legs at half rate)
+#   death: { animation, frameDuration, groundRowPx }: the sheet played as it dies (in the sprite folder, named like the others), its seconds
+#     per frame (0 = the sheet's own) and the cell row its feet stand on, so the corpse lands where it stood. Every mob needs a death sheet
+#     of its own: one still dying on a shared placeholder-* folder's sheet, or on a sheet that is not a death (the lurker's plop), carries
+#     a `# TODO(art): ... death sheet` note on this line, or content/content.test.ts fails; the placeholder report lists each note
+#   lootTableId -> loot-tables id rolled on the kill (weighted picks, then its entries); null = drops nothing
+#   biteCausesBleed: 0-1; odds a landed melee hit opens a bleed on the player (melee only: a throw never bleeds); 0 = never
+#   inventory: stacks it spawns carrying and drinks itself (itemId -> items id whose _buff it takes when not already under it; quantity);
+#     what it uses, never what it drops
+#   abilities: the strikes it can make once close; [] = one melee from stats (attack, attackRadius, attackCooldown). Each is a map:
+#     every kind: kind, id (unique in the mob: keys its cooldown), rangeTiles, cooldown (s), windup (s into the animation the effect
+#       lands: the player's window), and optionally cooldownJitter (+- s, so a group doesn't strike in chorus), recovery (s before any
+#       other ability), priority (higher wins when several are ready; default 0), animation (default attack), sound (default
+#       sounds.attackSound), damageType (physical | poison; default physical), maxUses, staminaCost (needs stamina), holdAtRange (stops
+#       closing once in range: a thrower), repositionAfterUse { distanceMin, distanceMax, towardPlayerChance, speedFactor } (a shuffle after)
+#     melee: damage
+#     groundSmash: damage at the centre falling off to 0 at radiusTiles; shakeIntensity / shakeDuration / shakeWindupFraction (default the
+#       shared blast shake, half way into the windup)
+#     throw: projectileId -> projectiles id (what flies: grenade, fireball, poison-ball); damage, blastRadius (tiles), fuseTimer (s after
+#       landing), throwSpeed, accuracyRadius (tiles of scatter round the player); debuff { type -> status-effects id, durationSeconds } left on
+#       what the blast catches (none if absent); impactSound (served path played at the burst; default the projectile's or the shared blast)
+#   stamina: { max, regenPerSecond, regenDelay, exhaustionDuration }; the pool a sprint and priced abilities spend; running dry stands it
+#     still exhaustionDuration s. null = never tires
+#   sprint: { speedMultiplier, drainPerSecond }; a chase burst while stamina lasts (needs stamina). null = none
+#   passive: { stopDistance, pauseDuration }; never attacks: charges, stops stopDistance tiles short, pauses pauseDuration s, flees. null = fights
+#   submerged: { emergeRadius, sinkRadius, throwsPerSurface, maxSurfacedSeconds, resurfaceDelay, emergeSound, sinkSound }; a stationary
+#     popup that lurks under liquid and must be placed on it (spawn-tables placement). null = walks on land
+#   wildlife: true = fauna, not a zombie: it neither counts toward the wave caps nor holds a cleared room open, and may always drop
+# TODO_PENDING: xp; onHit status-effects applications for melee (today biteCausesBleed); death sheets of their own for the zombies and the
+#   lurker (each marked TODO(art) on its death line)
+id: ''
+nameKey: ''
+descKey: ''
+role: ''
+sprite: ''
+sheetCell: 0
+animations: []
+attackSprite: ''
+portrait: ''
+sounds:
+  attackSound: ''
+  hurtSound: ''
+  deathSound: ''
+  spawnSound: ''
+  walkSound: ''
+  idleSound: ''
+  spotSound: ''
+  idleSoundInterval: []
+stats:
+  health: 0
+  attack: 0
+  speed: 0
+  attackRadius: 0
+  attackCooldown: 0
+  awarenessRadius: 0
+  hitboxW: 0
+  hitboxH: 0
+  hitboxOffsetX: 0
+  hitboxOffsetY: 0
+run: { speed: 0, frameDuration: 0 }
+death: { animation: '', frameDuration: 0, groundRowPx: 0 }
+lootTableId: ''
+biteCausesBleed: 0
+inventory:
+  - { itemId: '', quantity: 0 }
+abilities: []
+stamina: { max: 0, regenPerSecond: 0, regenDelay: 0, exhaustionDuration: 0 }
+sprint: { speedMultiplier: 0, drainPerSecond: 0 }
+passive: { stopDistance: 0, pauseDuration: 0 }
+submerged:
+  emergeRadius: 0
+  sinkRadius: 0
+  throwsPerSurface: 0
+  maxSurfacedSeconds: 0
+  resurfaceDelay: 0
+  emergeSound: ''
+  sinkSound: ''
+wildlife: false

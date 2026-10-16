@@ -39,6 +39,7 @@
     - { block: 8, chance: 0.3, objects: { clothesline-*: 2, propane-tank-*: 2, satellite-dish-*: 1, tire-single-*: 1, burn-barrel-*: 1 } }
     - { block: 10, chance: 0.3, objects: { water-well-*: 1, chicken-run-*: 2, car-wreck-pickup-*: 1, water-tower-*: 1 } }  # TODO(art): water-well-*, chicken-run-*, car-wreck-pickup-*, water-tower-*
     - { block: 4, chance: 0.15, objects: { bush-dense-*: 1, tall-grass-variation-*: 2, rock-medium-*: 1 } }
+    - { block: 12, chance: 0.15, objects: { deer-carcass-*: 1 } }  # TODO(art): deer-carcass-* (world/props/remains.yaml)
   decals:
     - { block: 4, chance: 0.15, objects: { puddle-*: 2, mud-footprints-*: 1 } }
   roads: { dirt-road: 3, dirt-path: 2, gravel-path: 1 }
@@ -93,6 +94,7 @@
     - { block: 6, chance: 0.3, objects: { tire-pile-2-*: 2, tire-single-*: 2, scrap-pile-*: 1, burn-barrel-*: 1, tractor-wreck-*: 1, combine-wreck-*: 1, farm-implement-*: 1 } }  # TODO(art): combine-wreck-*, farm-implement-*
     - { block: 4, chance: 0.3, objects: { corn-stalks-*: 3, bush-dead-*: 2, tall-grass-dry: 2, dead_trunk: 1 } }  # TODO(art): corn-stalks-*
     - { block: 10, chance: 0.2, objects: { campfire-ring-*: 1, tarp-lean-to-ripped: 1, clothesline-*: 1, propane-tank-rusted-*: 1 } }
+    - { block: 12, chance: 0.15, objects: { deer-carcass-*: 1, skeleton-remains-*: 1 } }  # TODO(art): deer-carcass-*, skeleton-remains-* (world/props/remains.yaml)
   decals:
     - { block: 4, chance: 0.2, objects: { puddle-*: 1, blood-*: 1, scorch-mark-*: 1 } }
   roads: { dirt-road: 3, dirt-path: 2 }
@@ -219,6 +221,7 @@
     - { block: 8, chance: 0.35, objects: { guard-tower-*: 2, searchlight-*: 2, basketball-hoop-*: 1, weight-bench-*: 1, steel-picnic-table-*: 2, boom-gate-*: 1 } }  # TODO(art): weight-bench-*, steel-picnic-table-*
     - { block: 12, chance: 0.3, objects: { prison-bus-*: 1, dumpster-*: 1, trash-bin-box-*: 1, flagpole-*: 1 } }  # TODO(art): prison-bus-*
     - { block: 4, chance: 0.15, objects: { bush-dead-*: 1, tall-grass-dry: 2, rock-medium-*: 1 } }
+    - { block: 12, chance: 0.15, objects: { skeleton-remains-*: 1 } }  # TODO(art): skeleton-remains-* (world/props/remains.yaml)
     # TODO(art): riot-gear-locker-* (shields, batons, helmets)
     # TODO(art): contraband-stash-* (shiv, cigarettes, hollowed mattress)
   decals:

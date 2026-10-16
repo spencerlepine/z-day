@@ -4,7 +4,7 @@
   aiType: dog
   # a wild (untamed) dog's sheets; the tamed dog's are stats.tamedSprite (same layout and frame keys, DogSystem picks from dog.tamed)
   sprite: /art/world/characters/passive/npc/malinois/
-  animations: [idle, walk, run, attack]
+  animations: [idle, walk, run, attack]  # TODO(art): a death sheet (it vanishes on the kill)
   lootTableId: null
   sounds:
     biteSound: /audio/sfx/voice/dog/bite.ogg

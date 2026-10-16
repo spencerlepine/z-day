@@ -92,6 +92,12 @@ export class Enemy extends AiActor(CombatEntity) {
 	surfaceThrows = 0;
 	/** The `MapPlacedEnemy.id` this was spawned from, or null for a wave enemy. */
 	placementId: string | null = null;
+	/**
+	 * Seconds this overworld wave enemy has been past `overworld.despawnRadiusTiles` of the player
+	 * (`EnemySystem.updateLinger`); reset whenever it is back inside or chasing. It is removed once
+	 * this reaches `overworld.lingerSeconds`.
+	 */
+	lingerTimer = 0;
 	/** A boss's name over its health bar, shown and hidden with it. `null` for an ordinary enemy. */
 	nameLabel: Text | null = null;
 	/**

@@ -1,4 +1,5 @@
 # city-grocery: the buildings drawn in buildings-city-grocery
+# TODO(placement): dress the fronts with existing props (.claude/tools/art/world/props/models, no new art): shopping-cart-tipped, cart-corral, newspaper-box, bench, concrete-planter-smashed, payphone-pole, parking-meter
 
 - id: city-supermarket
   sheets: [/art/world/outdoor/structures/buildings/buildings-city-grocery.json]

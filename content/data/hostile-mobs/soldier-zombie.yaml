@@ -1,0 +1,63 @@
+# Keeps its distance and lobs grenades, then shuffles off to throw again: hostile's elite (~6 s against a rare weapon). Slow and
+# uncommon, and its melee is only the filler between grenades, so a solid bleed chance on the rare swing that lands.
+# abilities: the grenade holds at 5 tiles (holdAtRange) and its cooldown jitters (1.85 +- 0.65 s) so a group never throws in chorus; it
+# flies a little slower than the player's throw so the lob stays readable. TODO-HUMAN-ADD-ART: a throw pose (idle stands in for it).
+# The swing is lower priority, so it only fires once the player is inside 1.5 tiles.
+- id: soldier-zombie
+  nameKey: hostile-mob.soldier-zombie.name
+  descKey: hostile-mob.soldier-zombie.description
+  role: elite
+  sprite: /art/world/characters/hostile/enemies/placeholder-zombie/
+  sheetCell: 16
+  animations: [idle, run, attack, spawn]
+  attackSprite: /art/world/characters/hostile/enemies/placeholder-zombie/16x16-attack-sheet.png
+  portrait: /art/world/characters/hostile/enemies/placeholder-zombie/128x128-dialog-potrait.png
+  sounds:
+    attackSound: /audio/sfx/voice/soldier-zombie/attack.ogg
+    hurtSound: /audio/sfx/voice/soldier-zombie/hurt.ogg
+    deathSound: /audio/sfx/voice/soldier-zombie/death.ogg
+    spawnSound: /audio/sfx/voice/soldier-zombie/spawn.ogg
+    walkSound: /audio/sfx/footsteps/shuffle.ogg
+    idleSound: /audio/sfx/voice/soldier-zombie/idle.ogg
+    spotSound: /audio/sfx/voice/zombie/spot.ogg
+    idleSoundInterval: [4, 9]
+  stats:
+    health: 300
+    attack: 15
+    speed: 0.6
+    attackRadius: 1.5
+    attackCooldown: 1.5
+    awarenessRadius: 5
+    hitboxW: 12
+    hitboxH: 17
+    hitboxOffsetX: 6
+    hitboxOffsetY: 1
+  run: { speed: 0.6, frameDuration: 0.08333333333333333 }
+  death: { animation: death, frameDuration: 0.1, groundRowPx: 18 }  # TODO(art): its own death sheet (dies on the shared placeholder-zombie one)
+  lootTableId: zombie-pocket-drops
+  biteCausesBleed: 0.3
+  inventory: []
+  abilities:
+    - kind: throw
+      id: grenade
+      projectileId: grenade
+      rangeTiles: 5
+      cooldown: 1.85
+      cooldownJitter: 0.65
+      windup: 0.3
+      animation: idle
+      priority: 10
+      holdAtRange: true
+      maxUses: 99
+      accuracyRadius: 1.5
+      throwSpeed: 12
+      fuseTimer: 1.5
+      blastRadius: 2
+      damage: 30
+      repositionAfterUse: { distanceMin: 0.5, distanceMax: 1.5, towardPlayerChance: 0.5, speedFactor: 1.4 }
+    - { kind: melee, id: swing, damage: 15, rangeTiles: 1.5, cooldown: 1.5, windup: 0.08 }
+  stamina: null
+  sprint: null
+  passive: null
+  submerged: null
+  wildlife: false

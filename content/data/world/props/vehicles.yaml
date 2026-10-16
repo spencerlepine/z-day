@@ -2,6 +2,9 @@
 # box trucks, each intact and burnt / wrecked, lying east-west or north-south; plus the civilian, haulage and army trucks not drawn yet.
 # Scenery with a foot collider; never driven.
 # A cruiser, intact by its station or burnt out on the street (horizontal 3x2, vertical 2x3).
+# TODO(art): redraw police-cruiser-horizontal, -vertical, -burnt-horizontal, -burnt-vertical: the art did not turn out good. They are built from
+#   the sedan base model (.claude/tools/art/world/props models/vehicles/sedan-horizontal) via include, so redraw sedan-horizontal first. Redraw in
+#   place so gids stay the same; keep the old art until it lands; propose mockups to pick before shipping. Coordinate with car-wreck-sedan
 - id: police-cruiser
   sheet: /art/world/outdoor/structures/props/vehicles.json
   object: police-cruiser-*
@@ -19,6 +22,9 @@
   lootTableId: null
   interactable: null
 # A pumper, intact at its station (8x4) or wrecked (8x4, 3x6).
+# TODO(art): redraw fire-truck-horizontal, -vertical, -wrecked-horizontal, -wrecked-vertical: the art did not turn out good. The indoor
+#   firehouse-props fire-truck-vertical / -wrecked-vertical may share the model. Redraw in place so gids stay the same; keep the old art until
+#   it lands; propose mockups to pick before shipping
 - id: fire-truck
   sheet: /art/world/outdoor/structures/props/vehicles.json
   object: fire-truck-*
@@ -36,6 +42,8 @@
   lootTableId: null
   interactable: null
 # An ambulance, intact by a clinic or burnt (5x3, 2x5).
+# TODO(art): redraw ambulance-horizontal, -vertical, -burnt-horizontal, -burnt-vertical: the art did not turn out good. Redraw in place so gids
+#   stay the same; keep the old art until it lands; propose mockups to pick before shipping
 - id: ambulance
   sheet: /art/world/outdoor/structures/props/vehicles.json
   object: ambulance-*
@@ -103,7 +111,7 @@
   smashEffect: ''
   lootTableId: null
   interactable: null
-# TODO(art): civilian car wrecks also need minivan and station-wagon models, and every civilian wreck a lootable trunk (ART-TODO "Add car wrecks with lootable trunks"; the sedan base model exists)
+# TODO(art): civilian car wrecks also need minivan and station-wagon models, and every civilian wreck a lootable trunk (.dev/TODO-FEATURES.md "Add car wrecks with lootable trunks"; the sedan base model exists)
 - id: car-wreck-sedan
   sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
   object: car-wreck-sedan-*  # TODO(art): car-wreck-sedan-* in props/vehicles.json: civilian sedan wrecks (burnt, rusted, doors open), horizontal 3x2 and vertical 2x3; the highway jam, suburb driveways, the junkyard
@@ -186,7 +194,7 @@
   interactable: null
 - id: cargo-truck
   sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
-  object: cargo-truck-*  # TODO(art): cargo-truck-* in props/military.json: an olive deuce-and-a-half cargo truck, intact and burnt, horizontal 5x3 and vertical 3x5; the military base and motorpool
+  object: cargo-truck-*  # TODO(art): cargo-truck-* in props/military.json: an olive deuce-and-a-half cargo truck, intact and burnt, horizontal 5x3 and vertical 3x5; the military base and motorpool (a burnt husk in motorpool front yards)
   sprites: { intact: '', damaged: '' }
   fallbackColor: { intact: 0x4a5a3a, damaged: 0x4a5a3a }
   tileWidth: 0
@@ -218,9 +226,75 @@
   interactable: null
 - id: tank-wreck
   sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
-  object: tank-wreck-*  # TODO(art): tank-wreck-* in props/military.json: burnt-out tank and humvee wrecks (turret blown, tracks thrown), 5x3 and 3x4; the shelled military chunks
+  object: tank-wreck-*  # TODO(art): tank-wreck-* in props/military.json: static tank wrecks, burnt, damaged and abandoned, no turret, olive and tan, all 4 facings (5x3 / 3x4), built from the existing 3D models; the shelled military chunks. Also wire into the army-vehicle props family and DEV_TEST_PLACEMENTS (wrecks beside or instead of tank-static: decide spawn weights)
   sprites: { intact: '', damaged: '' }
   fallbackColor: { intact: 0x3a3a3a, damaged: 0x3a3a3a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: humvee-wreck
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: humvee-wreck-*  # TODO(art): humvee-wreck-* in props/military.json: static humvee wrecks, burnt, damaged and abandoned, no turret, olive and tan, all 4 facings (4x2 / 2x3), built from the existing 3D models; the shelled military chunks. Also wire into the army-vehicle props family and DEV_TEST_PLACEMENTS; draw before medical-humvee
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x3a3a3a, damaged: 0x3a3a3a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+- id: medical-humvee
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: medical-humvee-*  # TODO(art): medical-humvee-* in props/military.json: an olive medical humvee, red cross markings, a stretcher / box on the back, no turret, horizontal and vertical only; intact, burnt and damaged, forked from humvee-wreck. Placed near clinics / the infirmary (exact rules open) and in DEV_TEST_PLACEMENTS
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x4a5a3a, damaged: 0x4a5a3a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A tow truck wreck, hook and boom (auto shop fronts).
+- id: tow-truck-wreck
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: tow-truck-wreck-*  # TODO(art): tow-truck-wreck-* in props/vehicles.json: a tow truck with hook and boom, intact and burnt, horizontal 5x3 (vertical 2x5 too, or horizontal only to start: open); auto shops
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x5a5a5a, damaged: 0x5a5a5a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A box / semi trailer left at a dock door, no cab (semi-truck is the whole rig).
+- id: box-trailer
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: box-trailer-*  # TODO(art): box-trailer-* in props/vehicles.json: a box / semi trailer parked at a dock door, intact and burnt, horizontal 6x3 and vertical 3x6; warehouses
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0xdadada, damaged: 0xdadada }
   tileWidth: 0
   tileHeight: 0
   flat: false

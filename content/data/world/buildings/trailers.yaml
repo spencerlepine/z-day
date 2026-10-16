@@ -1,4 +1,5 @@
 # trailers: the buildings drawn in buildings-trailers
+# TODO(placement): dress the fronts with existing props (.claude/tools/art/world/props/models, no new art): propane-tank, clothesline, mailbox, burn-barrel, picket-fence-broken, firewood-stack, chopping-block-axe
 
 - id: trailers-trailer-cream
   sheets: [/art/world/outdoor/structures/buildings/buildings-trailers.json]
@@ -12,6 +13,9 @@
   sheets: [/art/world/outdoor/structures/buildings/buildings-trailers.json]
   enters: null
 
+# TODO(art): redraw trailers-trailer-tipped: the art style and / or colours need adjusting (decide which when picked up). Redraw in place in
+#   .claude/tools/art/world/structures/buildings (output/trailers-trailer-tipped) so gids stay the same; keep the old art until it lands; building art ships
+#   without waiting for mockup approval
 - id: trailers-trailer-tipped
   sheets: [/art/world/outdoor/structures/buildings/buildings-trailers.json]
   enters: null

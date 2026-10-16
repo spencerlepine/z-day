@@ -1,15 +1,18 @@
 /**
  * EnemySystem — spawning, AI state machine, pathfinding, and death for enemies.
  *
- * Spawn Strategy:
- *  - Each chunk declares a Difficulty; this selects the enemy types, wave pacing and caps.
- *  - Initial batch spawns on chunk load, then periodic waves top up the enemies *near the player*
- *    (NEARBY_ENEMY_CAP), bounded by a room-wide max — so a big room never leaves the player alone.
- *    Indoors the waves stop once the room has spawned its cap's worth, so a room can be cleared,
- *    and a room emptied of wave enemies waits ROOM_CLEARED_RESPAWN_DELAY before its next wave.
- *  - At night the caps scale up by NIGHT_SPAWN_CAP_MULTIPLIER — same tiers, a little denser.
- *  - A map's `spawn` override replaces the cap and/or the tier its waves roll from.
- *  - Enemies spawn on open tiles in a ring around the player (SPAWN_RING_TILES).
+ * Spawn Strategy (numbers in content/config/enemy-spawning.yaml, what spawns in content/data/spawn-tables):
+ *  - A room (indoor, or any map that is not streamed) declares a Difficulty; this selects the tier's mix
+ *    (its spawn tables), wave pacing and caps. An initial batch spawns on entry, then periodic waves top
+ *    up the enemies *near the player* (`nearbyCap`), bounded by a room-wide max. Indoors the waves stop
+ *    once the room has spawned its cap's worth, so a room can be cleared, and a room emptied of wave
+ *    enemies waits `roomClearedRespawnDelay` before its next wave. A map's `spawn` override replaces
+ *    the cap and/or the tier. Enemies spawn on open tiles in a ring around the player (`spawnRing`).
+ *  - The streamed overworld keeps a population around the player instead (`startOverworld`): waves
+ *    top up the enemies within an active radius to the `overworldCap` of the tier the player stands
+ *    on, each spawning off camera on a tile whose own area, biome and ground pick its mob; enemies
+ *    left far behind linger, then go; static enemies (the swamp lurkers) come and go with the player.
+ *  - At night the caps scale up by `nightCapMultiplier` — same tiers, a little denser.
  *
  * AI State Machine (per enemy): spawning → idle ↔ wander ↔ chase → attack → chase
  *  - idle: waits, transitions to wander after random duration or chase if player is near
@@ -20,7 +23,8 @@
  * Only enemies near the camera are updated (performance cull).
  *
  * Behaviour tuning (spawn safety, wander range, path interval, timings) lives in
- * ENEMY_AI_CONFIG; per-type stats live in each EnemyTypeDef — both in EnemyTypes.ts.
+ * ENEMY_AI_CONFIG (EnemyTypes.ts); per-type stats live in each EnemyTypeDef, loaded from
+ * content/data/hostile-mobs and bosses (`content/enemies.ts`).
  */
 import { Container, Graphics, Sprite } from 'pixi.js';
 import { Camera } from '../../components/Camera';
@@ -56,38 +60,36 @@ import {
 	DEFAULT_ABILITY_ANIMATION,
 	defaultMeleeAbility,
 	EnemyAbility,
-	FireballAbility,
-	PoisonBallAbility,
 	holdRangeTiles,
 	rollAbilityCooldown,
 	selectAbility,
-	ThrowGrenadeAbility,
+	ThrowAbility,
 } from '../../entities/actors/EnemyAbilities';
 import type { DialogSceneDef } from '../../entities/world/StoryScenes';
 import { isHiddenFrom } from './PlayerCamouflage';
 import {
-	DEFAULT_SPOT_SOUND,
-	Difficulty,
-	ENEMY_AI_CONFIG,
 	ENEMY_TYPES,
 	enemyAnimAtlasUrl,
-	enemyAnimPrefix,
 	enemySpriteFolders,
-	EnemyType,
-	MAX_ENEMY_COUNT,
-	INDOOR_TILES_PER_ENEMY,
-	SPAWN_WAVE_CONFIG,
-	SPAWN_WEIGHTS_BY_DIFFICULTY,
-	BEAR_SPAWN_CHANCE,
-	BEAR_SPAWN_WEIGHTS,
-	SPAWN_RING_TILES,
-	NEARBY_ENEMY_CAP,
-	NEARBY_MARGIN_TILES,
-	nightScaledCap,
-	ROOM_CLEARED_RESPAWN_DELAY,
-	SpawnWaveConfig,
+} from '../../content/enemies';
+import {
+	Difficulty,
+	ENEMY_AI_CONFIG,
+	enemyAnimPrefix,
+	type EnemyType,
 	type SubmergedConfig,
 } from '../../entities/actors/EnemyTypes';
+import {
+	ENEMY_SPAWNING,
+	nightScaledCap,
+	type SpawnTierConfig,
+} from '../../content/enemySpawning';
+import {
+	rollWaveGroup,
+	SPAWN_TABLES,
+	type SpawnSpot,
+	spawnTableActive,
+} from '../../content/spawnTables';
 import {
 	ITEM_REGISTRY,
 	StatMultiplier,
@@ -95,7 +97,11 @@ import {
 import { PLAYER_SOUNDS } from '../../entities/actors/PlayerConfig';
 import { player } from '../../entities/actors/Player';
 import { gameStore } from '../../state/gameStore';
-import { globalStore, type MobSave } from '../../state/globalStore';
+import {
+	getWorldClock,
+	globalStore,
+	type MobSave,
+} from '../../state/globalStore';
 import { EntityCategory } from '../../contract/Categories';
 import { ContractEventType, emit } from '../../contract/Events';
 import { enemyContractCategoryOf } from '../../entities/ContractContent';
@@ -122,7 +128,10 @@ import {
 	resetPathState,
 	resetStallDetector,
 	rollWanderPause,
-	rollWeighted,
+	shuffled,
+	spawnMoment,
+	tileCenteredSpawnPosition,
+	componentNear,
 	separateFromBodies,
 	spawnFieldFor,
 	playerCenter,
@@ -175,6 +184,9 @@ import { isSleepTime } from '../../entities/world/SleepRegistry';
 // becomes active, so it can't attack while still climbing out of the ground.
 const SPAWN_ANIM_FRAMES = 10;
 const SPAWN_ANIM_DURATION = SPAWN_ANIM_FRAMES * FRAME_DURATION;
+
+/** The item icon a hostile throw whose projectile has no sprite of its own (a plain grenade lob) is drawn as. */
+const HOSTILE_THROW_ICON = 'grenade';
 
 /** Gap in world px between the floating health bar and the sprite below it. */
 const HEALTH_BAR_GAP = 1;
@@ -237,12 +249,6 @@ const DEBUG_ATTACK_COLOR = 0xff0000;
 const DEBUG_HITBOX_COLOR = 0xff0000;
 
 /**
- * The four animations every enemy sprite folder ships, as `<folder><name>.json`. A type may
- * declare more via `EnemyTypeDef.extraAnimations` — the boss's per-attack sheets.
- */
-const ENEMY_ANIMATIONS = ['idle', 'run', 'attack', 'spawn'] as const;
-
-/**
  * The set every movement — wander, chase, flee, shuffle — is drawn with, at a cadence scaled to
  * the actual speed (`EnemyTypeDef.run`). Some folders ship a `walk` sheet, but nothing loads it
  * yet; a type that wants it would pick it here for its wander.
@@ -266,7 +272,7 @@ const SUBMERGED_ANIMATIONS = {
 // stand on water and the play-testing map has none.
 function devTestHostileMobPlacements(chunk: MapChunk): MapPlacedEnemy[] {
 	if (chunk.id !== PLAY_TESTING_MAP_ID) return [];
-	return Object.values(EnemyType)
+	return Object.keys(ENEMY_TYPES)
 		.filter((type) => !ENEMY_TYPES[type].boss && !ENEMY_TYPES[type].submerged)
 		.map((type, i) => ({
 			id: `dev_${type}`,
@@ -285,20 +291,15 @@ function devTestHostileMobPlacements(chunk: MapChunk): MapPlacedEnemy[] {
 const BOSS_HEALTH_WRITE_INTERVAL = 2;
 
 /**
- * Every animation set a sprite folder must load: the four standard ones plus the
- * `extraAnimations` of every type that draws from this folder.
- *
- * Unioned across types rather than read off one, because a folder can be shared (the sprinter
- * reuses the shambler's art) and a set missing from the load is a silent animation fallback,
- * not an error.
+ * Every animation set a sprite folder must load: the union of the `animations` of every type that
+ * draws from it. Unioned rather than read off one type, because a folder can be shared (every
+ * placeholder zombie uses one) and a set missing from the load is a silent animation fallback.
  */
 function animationsForFolder(folder: string): string[] {
 	const anims = new Set<string>();
-	for (const def of Object.values(ENEMY_TYPES)) {
-		if (def.sprite !== folder) continue;
-		for (const anim of def.animations ?? ENEMY_ANIMATIONS) anims.add(anim);
-		for (const extra of def.extraAnimations ?? []) anims.add(extra);
-	}
+	for (const def of Object.values(ENEMY_TYPES))
+		if (def.sprite === folder)
+			for (const anim of def.animations) anims.add(anim);
 	return [...anims];
 }
 
@@ -371,7 +372,11 @@ export class EnemySystem {
 	/** Whether an indoor room had wave enemies last frame — its drop to none starts the cleared delay. */
 	private roomOccupied = false;
 	private currentDifficulty = Difficulty.SAFE;
-	private currentWaveConfig: SpawnWaveConfig | null = null;
+	private currentWaveConfig: SpawnTierConfig | null = null;
+	/** On the streamed overworld: the population follows the player (`startOverworld`), not a room's count. */
+	private overworld = false;
+	/** Seconds to the next `updateStatic` check. */
+	private staticCheckTimer = 0;
 	private currentChunkRef: MapChunk | null = null;
 	/** Reused scratch buffer for the per-enemy tile-collider broadphase query. */
 	private tileColliderBuf: AABB[] = [];
@@ -506,7 +511,7 @@ export class EnemySystem {
 		for (const folder of enemySpriteFolders()) {
 			const prefix = enemyAnimPrefix(folder);
 			// Keyed by folder rather than by type, because two types may share one folder — and
-			// `extraAnimations` is declared per type, so the sets are unioned per folder here.
+			// `animations` is declared per type, so the sets are unioned per folder here.
 			for (const anim of animationsForFolder(folder)) {
 				loads.push(
 					this.animationSystem.load(
@@ -537,11 +542,16 @@ export class EnemySystem {
 	}
 
 	/**
-	 * Clears any existing enemies and starts populating a chunk per its difficulty:
-	 * an initial batch immediately, then recurring waves up to the difficulty's cap.
-	 * A SAFE (or difficulty-less) chunk spawns nothing. A `saved` room snapshot replaces the
-	 * initial batch — see `RoomMobSnapshots`; the waves still top it up to the cap. A `prewarmed`
-	 * room (adjacent to the last one) rolls its initial batch already risen, as if it had been there.
+	 * Clears any existing enemies and starts populating a chunk.
+	 *
+	 * A room (anything not streamed) runs the room model: an initial batch per its difficulty, then
+	 * recurring waves up to the tier's caps; indoors the waves stop once the room has spawned its
+	 * budget, so it can be cleared. A SAFE (or difficulty-less) room spawns nothing. A `saved` room
+	 * snapshot replaces the initial batch — see `RoomMobSnapshots`; the waves still top it up to the
+	 * cap. A `prewarmed` room (adjacent to the last one) rolls its initial batch already risen.
+	 *
+	 * The streamed overworld runs a population that follows the player instead — see
+	 * `startOverworld`. Called once on arriving there, never on crossing between its areas.
 	 */
 	spawnForChunk(
 		chunk: MapChunk,
@@ -563,27 +573,33 @@ export class EnemySystem {
 		// same arrangement DogSystem.spawnForChunk uses for tamed dogs.
 		this.spawnBoss(chunk);
 		this.spawnDevBosses(chunk);
+
+		if (chunk.streamed) {
+			this.startOverworld(chunk, saved);
+			return;
+		}
+
 		// Authored placements are likewise content, not part of the wave roll.
 		this.spawnPlaced(chunk);
-		// Wildlife, likewise not part of the wave roll.
-		this.spawnBears(chunk, saved);
 
 		const diff = chunk.spawn?.tier ?? chunk.difficulty ?? Difficulty.SAFE;
-		let maxCount = chunk.spawn?.maxEnemies ?? MAX_ENEMY_COUNT[diff] ?? 0;
+		const tier = ENEMY_SPAWNING.tiers[diff];
+		let maxCount = chunk.spawn?.maxEnemies ?? tier?.maxEnemies ?? 0;
 		if (maxCount > 0 && chunk.indoor && chunk.spawn?.maxEnemies === undefined) {
 			const roomCap = Math.max(
 				1,
-				Math.floor((chunk.width * chunk.height) / INDOOR_TILES_PER_ENEMY),
+				Math.floor(
+					(chunk.width * chunk.height) / ENEMY_SPAWNING.indoorTilesPerEnemy,
+				),
 			);
 			maxCount = Math.min(maxCount, roomCap);
 		}
-		const waveConfig = SPAWN_WAVE_CONFIG[diff];
 		if (maxCount === 0) return;
 
 		this.currentMaxCount = maxCount;
-		this.currentNearbyCap = Math.min(NEARBY_ENEMY_CAP[diff], maxCount);
+		this.currentNearbyCap = Math.min(tier.nearbyCap, maxCount);
 		this.currentDifficulty = diff;
-		this.currentWaveConfig = waveConfig;
+		this.currentWaveConfig = tier;
 		// A room holds one cap's worth per visit and then stays cleared; outdoors the waves never end.
 		const night = this.isNight();
 		this.spawnBudget = chunk.indoor
@@ -591,25 +607,51 @@ export class EnemySystem {
 			: Infinity;
 
 		if (saved) {
-			for (const mob of saved)
-				if (
-					mob.kind === ActorKind.ENEMY &&
-					!ENEMY_TYPES[mob.type as EnemyType]?.wildlife
-				)
-					this.reviveEnemy(mob);
+			this.reviveSaved(saved);
 			this.spawnBudget -= this.waveEnemyCount();
 		} else {
 			this.spawnBatch(
 				chunk,
-				Math.min(waveConfig.initialCount, nightScaledCap(maxCount, night)),
+				Math.min(tier.initialCount, nightScaledCap(maxCount, night)),
 				prewarmed,
 			);
 		}
-		this.scheduleNextSpawn();
+		this.scheduleNextSpawn(tier);
 		// Coming back into a room left cleared holds off its next wave just like clearing it in place.
 		if (chunk.indoor && saved && this.waveEnemyCount() === 0)
-			this.nextSpawnDelay = ROOM_CLEARED_RESPAWN_DELAY;
+			this.nextSpawnDelay = ENEMY_SPAWNING.roomClearedRespawnDelay;
 		this.roomOccupied = this.waveEnemyCount() > 0;
+	}
+
+	/**
+	 * The overworld's population: it follows the player rather than filling a room. Waves top up the
+	 * live wave enemies within `overworld.activeRadiusTiles` of the player to the `overworldCap` of the
+	 * tier they stand in, at that tier's pacing (`updateOverworldWaves`); each one spawns off camera,
+	 * already risen, on a tile whose own area, biome and ground pick its mob (`spawnOverworldBatch`).
+	 * Enemies left far behind linger, then go (`updateLinger`); static enemies come and go with the
+	 * player (`updateStatic`). A `saved` snapshot (a door round trip) puts the population back.
+	 */
+	private startOverworld(chunk: MapChunk, saved: readonly MobSave[] | null) {
+		this.overworld = true;
+		this.spawnBudget = Infinity;
+		this.staticCheckTimer = 0;
+		const tier = ENEMY_SPAWNING.tiers[this.overworldTierAtPlayer()];
+		if (saved) this.reviveSaved(saved);
+		else
+			this.spawnOverworldBatch(
+				chunk,
+				Math.min(
+					tier.initialCount,
+					nightScaledCap(tier.overworldCap, this.isNight()),
+				),
+			);
+		// A safe tier has no pacing of its own: the first wave after leaving it waits a full wilderness
+		// interval rather than firing the moment the player steps off it.
+		this.scheduleNextSpawn(
+			tier.interval[1] > 0
+				? tier
+				: ENEMY_SPAWNING.tiers[ENEMY_SPAWNING.overworld.wildernessTier],
+		);
 	}
 
 	/**
@@ -627,48 +669,10 @@ export class EnemySystem {
 		}
 	}
 
-	/**
-	 * Rolls this chunk's bear: outdoor maps with forest floor only, as the deer are. A `saved` room
-	 * snapshot replaces the roll and revives whatever bears it holds.
-	 */
-	private spawnBears(chunk: MapChunk, saved: readonly MobSave[] | null) {
-		if (chunk.indoor) return;
-		if (saved) {
-			for (const mob of saved)
-				if (
-					mob.kind === ActorKind.ENEMY &&
-					ENEMY_TYPES[mob.type as EnemyType]?.wildlife
-				)
-					this.reviveEnemy(mob);
-			return;
-		}
-		const forest = this.mapSystem.getForestMask(chunk);
-		const field = spawnFieldFor(
-			this.mapSystem,
-			this.collisionWorld,
-			chunk,
-			playerCenter(),
-		);
-		const forestField = {
-			...field,
-			openTiles: field.openTiles.filter(
-				(t) => forest[t.row * chunk.width + t.col],
-			),
-		};
-		if (forestField.openTiles.length === 0) return;
-		if (simRandom() >= BEAR_SPAWN_CHANCE) return;
-
-		const type = rollWeighted(BEAR_SPAWN_WEIGHTS);
-		const [pos] = pickSpawnPositions(
-			forestField,
-			{ x: player.centerX, y: player.centerY },
-			1,
-			SPAWN_RING_TILES.min,
-			() => ENEMY_TYPES[type].stats,
-		);
-		if (!pos) return;
-		const enemy = this.createEnemy(type, pos.x, pos.y, true);
-		this.transition(enemy, EnemyState.IDLE);
+	/** Revives every enemy of a room snapshot. */
+	private reviveSaved(saved: readonly MobSave[]) {
+		for (const mob of saved)
+			if (mob.kind === ActorKind.ENEMY) this.reviveEnemy(mob);
 	}
 
 	/** Puts a snapshotted enemy back where it stood, already risen — no emergence, no spawn cry. */
@@ -706,39 +710,308 @@ export class EnemySystem {
 		return isSleepTime(globalStore.getState().timeOfDay);
 	}
 
-	private scheduleNextSpawn() {
-		if (!this.currentWaveConfig) return;
-		const { intervalMin, intervalMax } = this.currentWaveConfig;
+	private scheduleNextSpawn(tier: SpawnTierConfig) {
 		this.spawnTimer = 0;
-		this.nextSpawnDelay = randomInRange([intervalMin, intervalMax]);
+		this.nextSpawnDelay = randomInRange(tier.interval);
 	}
 
 	/**
-	 * Places up to `count` enemies through the shared spawn picker: open tiles in the player's
-	 * walking region, outside the safety radius, each clearance-tested for the type that will
-	 * stand there. A wave is short when the map runs out of clear tiles — never wedged.
+	 * Places up to `count` enemies in a room through the shared spawn picker: open tiles in the
+	 * player's walking region, outside the safety radius, each clearance-tested for the type that
+	 * will stand there. A wave is short when the map runs out of clear tiles — never wedged.
 	 *
 	 * Types are rolled before placement so the clearance test measures the right hitbox: the
-	 * Sand Golem's box is half again a shambler's.
+	 * Sand Golem's box is half again a shambler's. A room has no biome or forest, so its tier's mix
+	 * is all that rolls (`rollWaveGroup`). A group (a table's `count` over one) fills several of the
+	 * wave's slots, its members placed like any other wave enemy; one cut short by the wave's count
+	 * arrives short.
 	 */
 	private spawnBatch(chunk: MapChunk, count: number, risen = false) {
 		if (count <= 0) return;
+		const spot: SpawnSpot = {
+			mapId: chunk.id,
+			tier: this.currentDifficulty,
+			biome: null,
+			forestFloor: false,
+			...spawnMoment(),
+		};
 		const types: EnemyType[] = [];
-		for (let i = 0; i < count; i++) types.push(this.pickRandomType());
+		for (let i = 0; i < count && types.length < count; i++) {
+			// A SAFE map has no table; only the perf harness's debugSpawnMany reaches here on one.
+			const group = rollWaveGroup(spot);
+			types.push(
+				...(group.length > 0
+					? group
+					: rollWaveGroup({ ...spot, tier: Difficulty.MODERATE })),
+			);
+		}
+		types.length = Math.min(types.length, count);
 
+		const { spawnRing } = ENEMY_SPAWNING;
 		const positions = pickSpawnPositions(
 			spawnFieldFor(this.mapSystem, this.collisionWorld, chunk, playerCenter()),
 			{ x: player.centerX, y: player.centerY },
-			count,
-			SPAWN_RING_TILES.min,
+			types.length,
+			spawnRing.min,
 			(i) => ENEMY_TYPES[types[i]].stats,
-			SPAWN_RING_TILES.max,
+			spawnRing.max,
 		);
 		positions.forEach((pos, i) => {
 			const enemy = this.createEnemy(types[i], pos.x, pos.y, risen);
 			if (risen) this.transition(enemy, EnemyState.IDLE);
 		});
 		this.spawnBudget -= positions.length;
+	}
+
+	/** The tier of an overworld tile: its area's, or the wilderness tier between areas. */
+	private overworldTierAt(col: number, row: number): Difficulty {
+		return (
+			this.mapSystem.overworld.areaAt(col, row)?.difficulty ??
+			ENEMY_SPAWNING.overworld.wildernessTier
+		);
+	}
+
+	private overworldTierAtPlayer(): Difficulty {
+		return this.overworldTierAt(
+			Math.floor(player.centerX / TILE_SIZE),
+			Math.floor(player.centerY / TILE_SIZE),
+		);
+	}
+
+	/**
+	 * Places up to `count` overworld wave enemies around the player, each rolled from its own tile's
+	 * rules (`rollWaveGroup`: the area's tier, the biome's tables, forest floor), so a ring across a
+	 * border spawns both sides' mobs. A candidate tile is within `ringOuterTiles` of the player but
+	 * outside the camera by `offCameraMarginTiles`, walkable and loaded (an unstreamed cell is solid),
+	 * and in the player's walking region. The enemy arrives risen and idle — the climb out of the
+	 * ground would play unseen. Short when no tile qualifies, never wedged.
+	 */
+	private spawnOverworldBatch(chunk: MapChunk, count: number) {
+		if (count <= 0) return;
+		const o = ENEMY_SPAWNING.overworld;
+		const solid = this.mapSystem.getSolidGrid(chunk);
+		const components = this.mapSystem.getComponentGrid(chunk);
+		const forest = this.mapSystem.getForestMask(chunk);
+		const pcol = Math.floor(player.centerX / TILE_SIZE);
+		const prow = Math.floor(player.centerY / TILE_SIZE);
+		const region = componentNear(
+			{ width: chunk.width, componentGrid: components },
+			player.centerX,
+			player.centerY,
+		);
+		const margin = o.offCameraMarginTiles * TILE_SIZE;
+		const candidates: { col: number; row: number }[] = [];
+		for (
+			let row = Math.max(0, prow - o.ringOuterTiles);
+			row <= Math.min(chunk.height - 1, prow + o.ringOuterTiles);
+			row++
+		) {
+			for (
+				let col = Math.max(0, pcol - o.ringOuterTiles);
+				col <= Math.min(chunk.width - 1, pcol + o.ringOuterTiles);
+				col++
+			) {
+				const i = row * chunk.width + col;
+				if (solid[i] === 1 || components[i] !== region) continue;
+				if (
+					this.camera.isVisible(
+						col * TILE_SIZE - margin,
+						row * TILE_SIZE - margin,
+						TILE_SIZE + margin * 2,
+						TILE_SIZE + margin * 2,
+					)
+				)
+					continue;
+				candidates.push({ col, row });
+			}
+		}
+		// A tile index -> still free to stand on: a group's members take tiles round their leader's.
+		const free = new Set(candidates.map((t) => t.row * chunk.width + t.col));
+		const place = (type: EnemyType, col: number, row: number): boolean => {
+			const i = row * chunk.width + col;
+			if (!free.has(i)) return false;
+			const { hitboxW, hitboxH } = ENEMY_TYPES[type].stats;
+			const pos = tileCenteredSpawnPosition(col, row, hitboxW, hitboxH);
+			if (
+				!this.collisionWorld.isBoxClear(
+					{ x: pos.x, y: pos.y, width: hitboxW, height: hitboxH },
+					true,
+				)
+			)
+				return false;
+			free.delete(i);
+			const enemy = this.createEnemy(type, pos.x, pos.y, true);
+			this.transition(enemy, EnemyState.IDLE);
+			return true;
+		};
+		const moment = spawnMoment();
+		const spread = ENEMY_SPAWNING.groupSpreadTiles;
+		let placed = 0;
+		for (const { col, row } of shuffled(candidates)) {
+			if (placed >= count) break;
+			const [leader, ...rest] = rollWaveGroup({
+				mapId: chunk.id,
+				tier: this.overworldTierAt(col, row),
+				biome: this.mapSystem.overworld.biomeAt(col, row),
+				forestFloor: forest[row * chunk.width + col] === 1,
+				...moment,
+			});
+			if (!leader || !place(leader, col, row)) continue;
+			placed++;
+			// The rest of a group on free tiles within `groupSpreadTiles` of its leader; short when
+			// there is no room, or when the wave's count runs out.
+			const around: { col: number; row: number }[] = [];
+			for (let dy = -spread; dy <= spread; dy++)
+				for (let dx = -spread; dx <= spread; dx++)
+					if (dx || dy) around.push({ col: col + dx, row: row + dy });
+			const spots = shuffled(around);
+			for (const type of rest) {
+				if (placed >= count) break;
+				while (spots.length > 0) {
+					const t = spots.pop()!;
+					if (place(type, t.col, t.row)) {
+						placed++;
+						break;
+					}
+				}
+			}
+		}
+	}
+
+	/** Chebyshev tiles from the player to an enemy's centre. */
+	private tilesFromPlayer(enemy: Enemy): number {
+		return (
+			Math.max(
+				Math.abs(enemy.centerX - player.centerX),
+				Math.abs(enemy.centerY - player.centerY),
+			) / TILE_SIZE
+		);
+	}
+
+	/** Whether an enemy is part of the wave population: not a boss, not a static placement. */
+	private isWaveEnemy(enemy: Enemy): boolean {
+		return enemy.bossId === null && enemy.placementId === null;
+	}
+
+	/**
+	 * One overworld frame of wave pacing. The count is local — live wave enemies within
+	 * `activeRadiusTiles` (wildlife aside) — and the cap and pacing are the tier the player stands
+	 * on; the map-wide `overworld.maxEnemies` is only a safety ceiling. The timer runs only while
+	 * under the cap and carries across an area border, so crossing one never spawns at once.
+	 */
+	private updateOverworldWaves(dt: number) {
+		const chunk = this.currentChunkRef;
+		if (!chunk) return;
+		const o = ENEMY_SPAWNING.overworld;
+		const night = this.isNight();
+		const tier = ENEMY_SPAWNING.tiers[this.overworldTierAtPlayer()];
+		const cap = nightScaledCap(tier.overworldCap, night);
+		const ceiling = nightScaledCap(o.maxEnemies, night);
+		let near = 0;
+		let total = 0;
+		for (const enemy of this.enemies) {
+			if (!this.isWaveEnemy(enemy)) continue;
+			total++;
+			if (
+				!enemy.typeDef.wildlife &&
+				this.tilesFromPlayer(enemy) <= o.activeRadiusTiles
+			)
+				near++;
+		}
+		if (near >= cap || total >= ceiling) return;
+		this.spawnTimer += dt;
+		if (this.spawnTimer < this.nextSpawnDelay) return;
+		const [batchMin, batchMax] = tier.batch;
+		const batchSize =
+			batchMin + Math.floor(simRandom() * (batchMax - batchMin + 1));
+		this.spawnOverworldBatch(
+			chunk,
+			Math.min(batchSize, cap - near, ceiling - total),
+		);
+		this.scheduleNextSpawn(tier);
+	}
+
+	/**
+	 * Lingers then despawns an overworld wave enemy left behind: past `despawnRadiusTiles` its timer
+	 * runs, back inside (or chasing the player) it resets, and at `lingerSeconds` it is removed
+	 * silently — never while the camera could see it. Returns whether it was removed. Bosses and static
+	 * enemies have their own rules and never come here.
+	 */
+	private updateLinger(enemy: Enemy, index: number, dt: number): boolean {
+		const o = ENEMY_SPAWNING.overworld;
+		if (
+			this.tilesFromPlayer(enemy) <= o.despawnRadiusTiles ||
+			enemy.state === EnemyState.CHASE ||
+			enemy.state === EnemyState.ATTACK
+		) {
+			enemy.lingerTimer = 0;
+			return false;
+		}
+		enemy.lingerTimer += dt;
+		if (
+			enemy.lingerTimer < o.lingerSeconds ||
+			this.camera.isVisible(enemy.x, enemy.y, enemy.hitboxW, enemy.hitboxH)
+		)
+			return false;
+		this.removeQuietly(index);
+		return true;
+	}
+
+	/**
+	 * Brings what stands at a fixed spot of the overworld up and down with the player, every
+	 * `staticCheckSeconds`: the areas' bosses (`refreshBosses`), and the static enemies
+	 * (`chunk.placedEnemies`, from the spawn tables' `placement`): one within `staticRadiusTiles` whose tile
+	 * is loaded comes up on its spot at full health, unless it was killed less than its table's
+	 * `respawnDelay` ago; one past `staticDespawnTiles` is put away silently. They never count toward
+	 * the wave population, linger or despawn by its rules.
+	 */
+	private updateStatic(dt: number) {
+		const chunk = this.currentChunkRef;
+		if (!chunk) return;
+		this.staticCheckTimer -= dt;
+		if (this.staticCheckTimer > 0) return;
+		const o = ENEMY_SPAWNING.overworld;
+		this.staticCheckTimer = o.staticCheckSeconds;
+		this.refreshBosses(chunk);
+		if (!chunk.placedEnemies?.length) return;
+		const live = new Set<string>();
+		for (let i = this.enemies.length - 1; i >= 0; i--) {
+			const enemy = this.enemies[i];
+			if (enemy.placementId === null) continue;
+			if (this.tilesFromPlayer(enemy) > o.staticDespawnTiles)
+				this.removeQuietly(i);
+			else live.add(enemy.placementId);
+		}
+		const pcol = player.centerX / TILE_SIZE;
+		const prow = player.centerY / TILE_SIZE;
+		for (const placement of chunk.placedEnemies) {
+			if (live.has(placement.id)) continue;
+			if (
+				Math.max(
+					Math.abs(placement.x + 0.5 - pcol),
+					Math.abs(placement.y + 0.5 - prow),
+				) > o.staticRadiusTiles
+			)
+				continue;
+			if (this.isStaticDead(placement)) continue;
+			// A static table's time and weather hold its mob under until they come round; one already up stays.
+			const table = placement.tableId
+				? SPAWN_TABLES[placement.tableId]
+				: undefined;
+			if (table && !spawnTableActive(table, spawnMoment())) continue;
+			// Quiet when the ground is wrong: its chunk may simply not have streamed in yet.
+			this.placeEnemy(chunk, placement, false);
+		}
+	}
+
+	/** Whether a static enemy was killed less than its table's `respawnDelay` ago. */
+	private isStaticDead(placement: MapPlacedEnemy): boolean {
+		const delay = placement.tableId
+			? SPAWN_TABLES[placement.tableId]?.placement?.respawnDelay
+			: undefined;
+		if (delay === undefined) return false;
+		const killedAt = globalStore.getState().getStaticEnemyKill(placement.id);
+		return killedAt !== null && getWorldClock() - killedAt < delay;
 	}
 
 	/**
@@ -783,14 +1056,94 @@ export class EnemySystem {
 			);
 			return;
 		}
+		this.spawnBossAt(placement.id, typeName, x, y);
+	}
 
-		const enemy = this.createEnemy(typeName, x, y);
-		enemy.bossId = placement.id;
+	/**
+	 * Stands a boss up: seeded with its saved health, so walking out and back can't reset the bar,
+	 * and DORMANT so it can't move before its surroundings have rendered. Shared by a room's
+	 * authored boss and an overworld area's.
+	 */
+	private spawnBossAt(bossId: string, type: EnemyType, x: number, y: number) {
+		const enemy = this.createEnemy(type, x, y);
+		enemy.bossId = bossId;
 		// Store wins on spawn; the entity wins for the rest of the fight. See `bossHealth` in
 		// globalStore for why that split is the load-bearing half of this feature.
 		enemy.health =
-			globalStore.getState().getBossHealth(placement.id) ?? stats.health;
+			globalStore.getState().getBossHealth(bossId) ??
+			ENEMY_TYPES[type].stats.health;
 		this.transition(enemy, EnemyState.DORMANT);
+	}
+
+	/**
+	 * Brings each overworld area's boss (`OverworldArea.boss`) up and down with the player: once the
+	 * player is within `staticRadiusTiles` of its zone's edge it stands at a random open point of the
+	 * zone (a loaded, walkable tile its box clears), unless it is defeated; past `staticDespawnTiles`
+	 * it goes, its health written first — the overworld's "leaving the boss's map". Never part of a
+	 * wave, the density or the linger rules. Retried every check while no zone tile is in yet.
+	 */
+	private refreshBosses(chunk: MapChunk) {
+		const o = ENEMY_SPAWNING.overworld;
+		const pcol = player.centerX / TILE_SIZE;
+		const prow = player.centerY / TILE_SIZE;
+		for (const area of this.mapSystem.overworld.areas) {
+			const boss = area.boss;
+			if (!boss) continue;
+			const { zone } = boss;
+			const reach =
+				Math.max(Math.abs(zone.x + 0.5 - pcol), Math.abs(zone.y + 0.5 - prow)) -
+				zone.radius;
+			const index = this.enemies.findIndex((e) => e.bossId === boss.id);
+			if (index >= 0) {
+				if (reach > o.staticDespawnTiles) {
+					const enemy = this.enemies[index];
+					this.persistBossHealth(enemy);
+					this.endBossMusic(enemy);
+					this.removeQuietly(index);
+				}
+				continue;
+			}
+			if (reach > o.staticRadiusTiles) continue;
+			if (globalStore.getState().isBossDefeated(boss.id)) continue;
+			const typeDef = ENEMY_TYPES[boss.type];
+			if (!typeDef?.boss) {
+				console.warn(
+					`[EnemySystem] ${area.id} names boss type "${boss.type}", which is not a boss type`,
+				);
+				continue;
+			}
+			const spot = this.openTileInZone(chunk, zone, typeDef.stats);
+			if (spot) this.spawnBossAt(boss.id, boss.type, spot.x, spot.y);
+		}
+	}
+
+	/** A random walkable, loaded tile of a circle whose box a body fits, as its spawn position; null when none is in yet. */
+	private openTileInZone(
+		chunk: MapChunk,
+		zone: { x: number; y: number; radius: number },
+		box: { hitboxW: number; hitboxH: number },
+	): { x: number; y: number } | null {
+		const solid = this.mapSystem.getSolidGrid(chunk);
+		const tiles: { col: number; row: number }[] = [];
+		for (let row = zone.y - zone.radius; row <= zone.y + zone.radius; row++)
+			for (let col = zone.x - zone.radius; col <= zone.x + zone.radius; col++) {
+				if ((col - zone.x) ** 2 + (row - zone.y) ** 2 > zone.radius ** 2)
+					continue;
+				if (col < 0 || row < 0 || col >= chunk.width || row >= chunk.height)
+					continue;
+				if (solid[row * chunk.width + col] !== 1) tiles.push({ col, row });
+			}
+		for (const { col, row } of shuffled(tiles)) {
+			const pos = tileCenteredSpawnPosition(col, row, box.hitboxW, box.hitboxH);
+			if (
+				this.collisionWorld.isBoxClear(
+					{ x: pos.x, y: pos.y, width: box.hitboxW, height: box.hitboxH },
+					true,
+				)
+			)
+				return pos;
+		}
+		return null;
 	}
 
 	/**
@@ -800,7 +1153,7 @@ export class EnemySystem {
 	 */
 	private spawnDevBosses(chunk: MapChunk) {
 		if (chunk.id !== PLAY_TESTING_MAP_ID) return;
-		const bosses = Object.values(EnemyType).filter((t) => ENEMY_TYPES[t].boss);
+		const bosses = Object.keys(ENEMY_TYPES).filter((t) => ENEMY_TYPES[t].boss);
 		// Tiles continue after the hostile placements, so a boss never shares one with them.
 		const offset = devTestHostileMobPlacements(chunk).length;
 		bosses.forEach((type, i) => {
@@ -817,42 +1170,56 @@ export class EnemySystem {
 	}
 
 	/**
-	 * Spawns this map's authored enemies (`chunk.placedEnemies`, plus the dev test table). A
-	 * `submerged` type must stand on liquid — water is solid, so the usual clearance test would
-	 * always refuse it; anything else is held to the ordinary box test.
+	 * Spawns a room's authored enemies (`chunk.placedEnemies`, plus the dev test table) at once. The
+	 * overworld's come and go with the player instead — see `updateStatic`.
 	 */
 	private spawnPlaced(chunk: MapChunk) {
 		for (const placement of [
 			...(chunk.placedEnemies ?? []),
 			...devTestHostileMobPlacements(chunk),
-		]) {
-			const typeName = placement.type as EnemyType;
-			const typeDef = ENEMY_TYPES[typeName];
-			if (!typeDef) {
-				console.warn(
-					`[EnemySystem] ${chunk.id} places unknown enemy type "${placement.type}"`,
-				);
-				continue;
-			}
-			const { stats } = typeDef;
-			const x = placement.x * TILE_SIZE + (TILE_SIZE - stats.hitboxW) / 2;
-			const y = placement.y * TILE_SIZE + (TILE_SIZE - stats.hitboxH) / 2;
-			const ok = typeDef.submerged
-				? this.mapSystem.isLiquidTile(chunk, placement.x, placement.y)
-				: this.collisionWorld.isBoxClear({
-						x,
-						y,
-						width: stats.hitboxW,
-						height: stats.hitboxH,
-					});
-			if (!ok) {
+		])
+			this.placeEnemy(chunk, placement, true);
+	}
+
+	/**
+	 * Stands one placed enemy on its tile. A `submerged` type must stand on liquid — water is solid,
+	 * so the usual clearance test would always refuse it; anything else is held to the ordinary box
+	 * test. Returns whether it spawned; `warn` reports a refusal (a room's placement is authored, so a
+	 * wrong tile is a bug there).
+	 */
+	private placeEnemy(
+		chunk: MapChunk,
+		placement: MapPlacedEnemy,
+		warn: boolean,
+	): boolean {
+		const typeName = placement.type as EnemyType;
+		const typeDef = ENEMY_TYPES[typeName];
+		if (!typeDef) {
+			console.warn(
+				`[EnemySystem] ${chunk.id} places unknown enemy type "${placement.type}"`,
+			);
+			return false;
+		}
+		const { stats } = typeDef;
+		const x = placement.x * TILE_SIZE + (TILE_SIZE - stats.hitboxW) / 2;
+		const y = placement.y * TILE_SIZE + (TILE_SIZE - stats.hitboxH) / 2;
+		const ok = typeDef.submerged
+			? this.mapSystem.isLiquidTile(chunk, placement.x, placement.y)
+			: this.collisionWorld.isBoxClear({
+					x,
+					y,
+					width: stats.hitboxW,
+					height: stats.hitboxH,
+				});
+		if (!ok) {
+			if (warn)
 				console.warn(
 					`[EnemySystem] placed enemy "${placement.id}" (${placement.x},${placement.y}) is on the wrong ground — not spawning`,
 				);
-				continue;
-			}
-			this.createEnemy(typeName, x, y).placementId = placement.id;
+			return false;
 		}
+		this.createEnemy(typeName, x, y).placementId = placement.id;
+		return true;
 	}
 
 	/**
@@ -974,7 +1341,9 @@ export class EnemySystem {
 	 * which is what comparing `enemies.length` against the cap would do.
 	 */
 	private nearbyEnemyCount(): number {
-		const reach = (SPAWN_RING_TILES.max + NEARBY_MARGIN_TILES) * TILE_SIZE;
+		const reach =
+			(ENEMY_SPAWNING.spawnRing.max + ENEMY_SPAWNING.nearbyMarginTiles) *
+			TILE_SIZE;
 		let count = 0;
 		for (const enemy of this.enemies) {
 			if (enemy.bossId !== null) continue;
@@ -1013,6 +1382,8 @@ export class EnemySystem {
 			]);
 		}
 		this.enemies = [];
+		this.overworld = false;
+		this.staticCheckTimer = 0;
 		this.spawnTimer = 0;
 		this.nextSpawnDelay = 0;
 		this.currentWaveConfig = null;
@@ -1041,7 +1412,8 @@ export class EnemySystem {
 	 */
 	debugSpawnMany(count: number): number {
 		if (!this.currentChunkRef || !this.assetsLoaded) return -1;
-		this.spawnBatch(this.currentChunkRef, count);
+		if (this.overworld) this.spawnOverworldBatch(this.currentChunkRef, count);
+		else this.spawnBatch(this.currentChunkRef, count);
 		return this.enemies.length;
 	}
 
@@ -1060,37 +1432,11 @@ export class EnemySystem {
 	 * obstacles and rebuilt two arrays every frame to say so.
 	 */
 	update(dt: number) {
-		if (this.currentChunkRef?.indoor) {
-			const occupied = this.waveEnemyCount() > 0;
-			if (this.roomOccupied && !occupied) {
-				this.spawnTimer = 0;
-				this.nextSpawnDelay = ROOM_CLEARED_RESPAWN_DELAY;
-			}
-			this.roomOccupied = occupied;
-		}
-		const night = this.isNight();
-		const maxCount = nightScaledCap(this.currentMaxCount, night);
-		const nearbyCap = nightScaledCap(this.currentNearbyCap, night);
-		if (
-			this.currentWaveConfig &&
-			this.currentChunkRef &&
-			this.spawnBudget > 0 &&
-			this.waveEnemyCount() < maxCount &&
-			this.nearbyEnemyCount() < nearbyCap
-		) {
-			this.spawnTimer += dt;
-			if (this.spawnTimer >= this.nextSpawnDelay) {
-				const { batchMin, batchMax } = this.currentWaveConfig;
-				const batchSize =
-					batchMin + Math.floor(simRandom() * (batchMax - batchMin + 1));
-				const remaining = Math.min(
-					maxCount - this.waveEnemyCount(),
-					nearbyCap - this.nearbyEnemyCount(),
-					this.spawnBudget,
-				);
-				this.spawnBatch(this.currentChunkRef, Math.min(batchSize, remaining));
-				this.scheduleNextSpawn();
-			}
+		if (this.overworld) {
+			this.updateOverworldWaves(dt);
+			this.updateStatic(dt);
+		} else {
+			this.updateRoomWaves(dt);
 		}
 
 		this.clock += dt;
@@ -1119,6 +1465,14 @@ export class EnemySystem {
 			if (enemy.bossId !== null) this.updateBossHealth(enemy, dt);
 			updateEntityBuffs(enemy, dt);
 			if (this.tickDebuffs(enemy, i, dt)) continue;
+
+			// Ahead of the cull too: an enemy left far behind is exactly one the cull skips.
+			if (
+				this.overworld &&
+				this.isWaveEnemy(enemy) &&
+				this.updateLinger(enemy, i, dt)
+			)
+				continue;
 
 			// Into a forest opening and past its trigger is out of the map: the enemy has walked off into
 			// the woods. Never a boss — it is never removed this way, and can't get there anyway (its exits
@@ -1247,6 +1601,46 @@ export class EnemySystem {
 					this.soundSystem,
 					ENEMY_AI_CONFIG.voicePitchVariation,
 				);
+			}
+		}
+	}
+
+	/**
+	 * One room frame of wave pacing: waves top up the enemies near the player (`nearbyCap`) under the
+	 * room-wide cap, and indoors only until the visit's budget is spent; a room emptied of its wave
+	 * enemies waits `roomClearedRespawnDelay` before the next.
+	 */
+	private updateRoomWaves(dt: number) {
+		if (this.currentChunkRef?.indoor) {
+			const occupied = this.waveEnemyCount() > 0;
+			if (this.roomOccupied && !occupied) {
+				this.spawnTimer = 0;
+				this.nextSpawnDelay = ENEMY_SPAWNING.roomClearedRespawnDelay;
+			}
+			this.roomOccupied = occupied;
+		}
+		const night = this.isNight();
+		const maxCount = nightScaledCap(this.currentMaxCount, night);
+		const nearbyCap = nightScaledCap(this.currentNearbyCap, night);
+		if (
+			this.currentWaveConfig &&
+			this.currentChunkRef &&
+			this.spawnBudget > 0 &&
+			this.waveEnemyCount() < maxCount &&
+			this.nearbyEnemyCount() < nearbyCap
+		) {
+			this.spawnTimer += dt;
+			if (this.spawnTimer >= this.nextSpawnDelay) {
+				const [batchMin, batchMax] = this.currentWaveConfig.batch;
+				const batchSize =
+					batchMin + Math.floor(simRandom() * (batchMax - batchMin + 1));
+				const remaining = Math.min(
+					maxCount - this.waveEnemyCount(),
+					nearbyCap - this.nearbyEnemyCount(),
+					this.spawnBudget,
+				);
+				this.spawnBatch(this.currentChunkRef, Math.min(batchSize, remaining));
+				this.scheduleNextSpawn(this.currentWaveConfig);
 			}
 		}
 	}
@@ -1631,12 +2025,12 @@ export class EnemySystem {
 		colliders: AABB[],
 	) {
 		const dist = enemy.distanceTo(playerCX, playerCY);
-		const isPassive = enemy.typeDef.passive;
+		const passive = enemy.typeDef.passive;
 
-		if (isPassive) {
-			const stopRange = (enemy.typeDef.passiveStopDistance ?? 2.5) * TILE_SIZE;
+		if (passive) {
+			const stopRange = passive.stopDistance * TILE_SIZE;
 			if (dist <= stopRange) {
-				enemy.fleeTimer = enemy.typeDef.passivePauseDuration ?? 1.5;
+				enemy.fleeTimer = passive.pauseDuration;
 				this.transition(enemy, EnemyState.IDLE);
 				return;
 			}
@@ -1652,7 +2046,7 @@ export class EnemySystem {
 		// Still recovering from the last attack: keep chasing, but commit to nothing. Checked here
 		// rather than inside `selectAbility` because it is a property of the enemy's recent history,
 		// not of any one ability — every ability is blocked, regardless of its own cooldown.
-		if (!isPassive && enemy.abilityRecoveryTimer <= 0) {
+		if (!passive && enemy.abilityRecoveryTimer <= 0) {
 			// Commit to whichever ability is in range and ready. For a type with only the default
 			// melee this is the same condition as the old `attackCooldownTimer <= 0` check; for a
 			// boss it's what lets a longer-reaching smash fire before the enemy has closed to
@@ -1706,7 +2100,7 @@ export class EnemySystem {
 			return;
 		}
 
-		if (isPassive) {
+		if (passive) {
 			if (this.atContact(enemy)) {
 				this.playDirectionalAnimation(enemy, ENEMY_IDLE_ANIMATION, dt);
 				return;
@@ -1971,11 +2365,9 @@ export class EnemySystem {
 				this.rollBleed(enemy);
 				return true;
 
-			case AbilityKind.THROW_GRENADE:
-			case AbilityKind.FIREBALL:
-			case AbilityKind.POISON_BALL:
-				// One release path for both: a fireball *is* a thrown explosive with a short fuse and
-				// its own sprite, so it takes the same scatter-then-clearance treatment rather than a
+			case AbilityKind.THROW:
+				// One release path for every throw: a fireball *is* a thrown explosive with a short fuse
+				// and its own sprite, so it takes the same scatter-then-clearance treatment rather than a
 				// parallel implementation that would have to relearn water, cover and cook-offs.
 				return this.throwExplosive(enemy, ability, playerCX, playerCY);
 
@@ -2211,11 +2603,7 @@ export class EnemySystem {
 		)
 			return false;
 
-		if (
-			ability.kind === AbilityKind.THROW_GRENADE ||
-			ability.kind === AbilityKind.FIREBALL ||
-			ability.kind === AbilityKind.POISON_BALL
-		) {
+		if (ability.kind === AbilityKind.THROW) {
 			if (!this.throwableSystem) return false;
 			return this.hasThrowClearanceToPlayer(enemy, playerCX, playerCY);
 		}
@@ -2309,8 +2697,8 @@ export class EnemySystem {
 	 * Spawns a thrown explosive at a scattered aim point near the player, or returns false if no
 	 * scattered point this frame has clearance.
 	 *
-	 * Serves `THROW_GRENADE`, `FIREBALL` and `POISON_BALL`: they differ only in fuse, sprite and payload,
-	 * which is why they share this rather than the aim/clearance logic existing twice.
+	 * Serves every `THROW`: a grenade, a fireball and a poison ball differ only in the projectile that
+	 * flies and the ability's numbers and payload, so the aim/clearance logic exists once.
 	 *
 	 * The scatter is rolled *before* the clearance check and the check is made against the
 	 * scattered point, not the player: the grenade flies to that point, so that is the line
@@ -2320,12 +2708,11 @@ export class EnemySystem {
 	 */
 	private throwExplosive(
 		enemy: Enemy,
-		ability: ThrowGrenadeAbility | FireballAbility | PoisonBallAbility,
+		ability: ThrowAbility,
 		playerCX: number,
 		playerCY: number,
 	): boolean {
 		const offsetRadius = ability.accuracyRadius * TILE_SIZE;
-		const poison = ability.kind === AbilityKind.POISON_BALL;
 
 		let targetX = playerCX;
 		let targetY = playerCY;
@@ -2365,23 +2752,20 @@ export class EnemySystem {
 				attackStat: this.abilityDamage(enemy, ability.damage),
 				// Same key the item registry uses, so a thrown ability and a thrown item reach the blast
 				// with their damage type by one route rather than two.
-				_damageType: poison ? DamageType.POISON : ability.damageType,
+				_damageType: ability.damageType,
 				_blastRadius: ability.blastRadius,
 				_fuseTimer: ability.fuseTimer,
 				_throwRange: ability.rangeTiles,
 				_throwSpeed: ability.throwSpeed,
-				_sprite: 'grenade',
+				// The icon a projectile with no sprite of its own flies as (a plain lob): a hostile
+				// throw has no item to draw.
+				_sprite: HOSTILE_THROW_ICON,
 				_hostile: true,
-				// What flies: content/data/projectiles/hostile.yaml. The ability keeps the numbers and the debuff.
-				...(ability.kind === AbilityKind.FIREBALL && {
-					...projectileMetadata('fireball'),
-					_debuff: ability.debuff ?? { type: DebuffType.BURN },
-				}),
-				...(poison && {
-					...projectileMetadata('poison-ball'),
-					_debuff: ability.debuff ?? { type: DebuffType.POISON },
-					...(ability.impactSound && { _explosionSound: ability.impactSound }),
-				}),
+				// What flies is the projectile (content/data/projectiles/); the ability keeps the
+				// numbers and the payload.
+				...projectileMetadata(ability.projectileId),
+				...(ability.debuff && { _debuff: ability.debuff }),
+				...(ability.impactSound && { _explosionSound: ability.impactSound }),
 			},
 		);
 		return true;
@@ -2530,6 +2914,9 @@ export class EnemySystem {
 				if (gameStore.getState().musicEnabled)
 					this.soundSystem.play(enemy.typeDef.boss!.defeatSting);
 			}
+			// A static enemy stays dead for its table's respawn delay — here for the same reason.
+			if (enemy.placementId !== null)
+				globalStore.getState().recordStaticEnemyKill(enemy.placementId);
 			// The kill count and Monsterdex entry, here for the same reason — bosses included.
 			gameStore.getState().recordEnemyKill(enemy.typeName);
 			// The contract's kill event, here for the same reason: every hostile type and every boss
@@ -2691,7 +3078,7 @@ export class EnemySystem {
 				this.onDialogScene?.(enemy.typeDef.dialogScene);
 			}
 			triggerAlertIcon(enemy);
-			const spotSound = enemy.typeDef.sounds.spotSound ?? DEFAULT_SPOT_SOUND;
+			const spotSound = enemy.typeDef.sounds.spotSound;
 			if (spotSound) {
 				// Keyed separately from the enemy's other vocalizations — sharing `enemy.id`
 				// would let an in-flight spot bark swallow a hurt sound, and vice versa.
@@ -2765,15 +3152,5 @@ export class EnemySystem {
 		if (enemy.typeDef.boss && this.currentChunkRef)
 			bodies.push(...this.mapSystem.getExitBoxes(this.currentChunkRef));
 		return bodies;
-	}
-
-	private pickRandomType(): EnemyType {
-		// A SAFE map has no table; only the perf harness's debugSpawnMany reaches here on one.
-		const table = SPAWN_WEIGHTS_BY_DIFFICULTY[this.currentDifficulty];
-		return rollWeighted(
-			table.length > 0
-				? table
-				: SPAWN_WEIGHTS_BY_DIFFICULTY[Difficulty.MODERATE],
-		);
 	}
 }

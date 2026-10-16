@@ -1,2 +1,3 @@
 # id, aiType, sprite, animations, lootTableId, sounds, stats (see _common.yaml); later nameKey, xp
 # done: rat, mouse (rodent), carrion-crow (crow), brown-bat (bat), stray-dog (dog), doe, buck, fawn (deer)
+# TODO_PENDING: death sheets for brown-bat, carrion-crow, mouse, rat, stray-dog (they vanish on the kill; TODO(art) on each animations line, held by content/content.test.ts)

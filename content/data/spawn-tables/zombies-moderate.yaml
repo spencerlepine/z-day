@@ -1,0 +1,14 @@
+# The zombie wave mix on moderate maps: walkers only, the fodder a player with a common weapon kills in ~2 s. Every biome lists the
+# zombies-<tier> tables, so a tier's mix rolls anywhere on its tier; a biome that should differ adds a table of its own.
+- id: zombies-moderate
+  chance: 1
+  count: [1, 1]
+  mapPrefixes: []
+  tiers: [moderate]
+  surface: ''
+  phases: []
+  weather: []
+  entries:
+    - { mobId: walker-zombie, weight: 3 }
+  followers: []
+  placement: null

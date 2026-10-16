@@ -1,5 +1,7 @@
 ## 10/6 Phone Brain Dump
 
+Tutorial - spawn, he has some loot, and says "Maybe I have some extra tools in my shed", which teaches us how to break the box and pick up loot. Then, enemy comes running when we exit the cabin, teaching us to punch. Then we bleed, so he applies a bandage.
+
 Obstacale course with turret manning zombie (shipping container), need to roll/dodge bullets, need cover
 
 Shipping port- containers, fence, along the water, warehouses

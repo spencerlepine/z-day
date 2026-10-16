@@ -48,7 +48,11 @@ import { Crow, CrowState } from '../../entities/actors/Crow';
 import { CrowAnim, type CrowTypeDef } from '../../entities/actors/CrowTypes';
 import { CROW_AI_CONFIG } from '../../content/aiTypes';
 import { passiveMobsById } from '../../content/passiveMobs';
-import { rollSpawnCount, SPAWN_TABLES } from '../../content/spawnTables';
+import {
+	rollSpawnCount,
+	SPAWN_TABLES,
+	spawnTableActive,
+} from '../../content/spawnTables';
 import {
 	componentNear,
 	createDebugOverlays,
@@ -61,9 +65,10 @@ import {
 	playTestingScatterPosition,
 	playDirectionalAnimation,
 	rollWeighted,
-	spawnFieldFor,
 	playerCenter,
 	tickIntervalSound,
+	spawnMoment,
+	tableSpawnFieldFor,
 } from './AiShared';
 import { PLAY_TESTING_MAP_ID } from '../../RunMode';
 import { AnimationSystem } from '../render/AnimationSystem';
@@ -75,7 +80,7 @@ import { cosmeticRandom, simRandom } from '../../Rng';
 /** Every crow type by mob id: the `passive-mobs/` entries driven by the crow AI. */
 const CROW_TYPES = passiveMobsById<CrowTypeDef>('crow');
 
-// TODO_PENDING: biomes and rooms will name their spawn tables; until then every outdoor map rolls this one.
+// Rolled on every outdoor map, on the tiles whose biome lists it.
 const SPAWN_TABLE = SPAWN_TABLES['ambient-crows'];
 const SPAWN_WEIGHTS = SPAWN_TABLE.entries.map((e) => ({
 	type: e.mobId,
@@ -212,6 +217,7 @@ export class CrowSystem {
 			}
 			return;
 		}
+		if (!spawnTableActive(SPAWN_TABLE, spawnMoment())) return;
 		if (simRandom() > SPAWN_TABLE.chance) return;
 		const count = rollSpawnCount(SPAWN_TABLE.count);
 		const types: string[] = [];
@@ -219,11 +225,12 @@ export class CrowSystem {
 
 		// The shared picker, with the open tiles narrowed to ones that have ground under them —
 		// the same rule every landing obeys.
-		const field = spawnFieldFor(
+		const field = tableSpawnFieldFor(
 			this.mapSystem,
 			this.collisionWorld,
 			chunk,
 			playerCenter(),
+			SPAWN_TABLE.id,
 		);
 		const positions = pickSpawnPositions(
 			{

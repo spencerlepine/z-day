@@ -1,4 +1,5 @@
 # churches: the buildings drawn in buildings-churches
+# TODO(placement): dress the fronts with existing props (.claude/tools/art/world/props/models, no new art): the iron-fence set, gravestones, hedge, statues, lamp-post-small-rusted
 
 - id: churches-chapel-white
   sheets: [/art/world/outdoor/structures/buildings/buildings-churches.json]

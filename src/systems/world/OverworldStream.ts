@@ -16,7 +16,7 @@
 import type { Difficulty } from '../../entities/world/Difficulty';
 import type { MapInteractable } from '../../entities/world/InteractableRegistry';
 import { resolveAssetPath } from '../../utils/assetPath';
-import type { MapChunk } from './MapSystem';
+import type { MapChunk, MapPlacedEnemy } from './MapSystem';
 import type { TilesetSystem } from './TilesetSystem';
 
 export const OVERWORLD_MAP_ID = 'overworld';
@@ -35,6 +35,16 @@ export interface OverworldArea {
 	rect: { x: number; y: number; width: number; height: number };
 	difficulty: Difficulty;
 	ambientMusic: string;
+	/**
+	 * The area's one boss (`content/data/maps/overworld.yaml` `boss`), if it has one: `id` keys its
+	 * saved health and defeat (`<map id>_<boss id>`), `type` is its bosses entry, `zone` the circle it
+	 * stands in. `EnemySystem` brings it up when the player comes near.
+	 */
+	boss?: {
+		id: string;
+		type: string;
+		zone: { x: number; y: number; radius: number };
+	};
 }
 
 interface Manifest {
@@ -54,6 +64,8 @@ interface Manifest {
 	chunks: { cx: number; cy: number; tilesets: string[] }[];
 	areas: OverworldArea[];
 	interactables: MapInteractable[];
+	/** Static enemies the generator placed from the spawn tables, in world-local tiles. */
+	placedEnemies: MapPlacedEnemy[];
 }
 
 interface ChunkFile {
@@ -142,6 +154,8 @@ export class OverworldStream {
 			width: manifest.width,
 			height: manifest.height,
 			tileSize: manifest.tileSize,
+			// What the containers' gated loot rows roll at. Enemies don't read it here: a wave rolls the
+			// tier of the area each spawn lands in (`EnemySystem`).
 			difficulty: 'moderate' as Difficulty,
 			indoor: false,
 			streamed: true,
@@ -153,6 +167,7 @@ export class OverworldStream {
 				data: new Uint32Array(size),
 			})),
 			interactables: manifest.interactables,
+			placedEnemies: manifest.placedEnemies,
 		};
 		return this.chunk;
 	}

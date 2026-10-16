@@ -1,4 +1,5 @@
 # shops: the buildings drawn in buildings-shops
+# TODO(placement): dress the fronts with existing props (.claude/tools/art/world/props/models, no new art): shopping-cart-tipped, cart-corral, newspaper-box, bench, concrete-planter-smashed, payphone-pole, parking-meter
 
 - id: shops-video-1
   sheets: [/art/world/outdoor/structures/buildings/buildings-shops.json, /art/world/outdoor/structures/buildings/buildings-shops-layers.json]

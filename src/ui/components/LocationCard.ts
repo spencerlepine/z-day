@@ -68,6 +68,11 @@ export class LocationCard {
 	hide() {
 		this.el.style.opacity = '0';
 	}
+
+	/** Hides the card without touching its fade, so it keeps its timing behind a full-screen menu. */
+	setVisible(visible: boolean) {
+		this.el.style.visibility = visible ? '' : 'hidden';
+	}
 }
 
 let stylesInjected = false;
@@ -78,16 +83,18 @@ function injectStyles(fadeMs: number) {
 
 	const style = document.createElement('style');
 	style.textContent = `
+    /* The top half of the screen, stacked from its bottom edge: the camera keeps the player at
+       screen centre, so the card sits a clear gap above their head instead of over them. */
     .ui-location-card {
       position: fixed;
-      inset: 0;
+      inset: 0 0 50% 0;
       z-index: ${UILayer.SCENE_FADE_LABEL};
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: flex-start;
+      justify-content: flex-end;
       gap: var(--ui-space-xs);
-      padding-top: 25%;
+      padding-bottom: ${uiPx(72)};
       font-family: var(--font-game);
       pointer-events: none;
       opacity: 0;

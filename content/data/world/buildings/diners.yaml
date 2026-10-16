@@ -1,13 +1,23 @@
 # diners: the buildings drawn in buildings-diners
+# TODO(placement): dress the fronts with existing props (.claude/tools/art/world/props/models, no new art): diner-sign-faded / -broken, dumpster-green, trash-can-knocked-over, newspaper-box-red, bench-horizontal
 
+# TODO(art): redraw diners-diner-flat: the art style and / or colours need adjusting (decide which when picked up). Redraw in place in
+#   .claude/tools/art/world/structures/buildings (output/diners-diner-flat) so gids stay the same; keep the old art until it lands; building art ships
+#   without waiting for mockup approval
 - id: diners-diner-flat
   sheets: [/art/world/outdoor/structures/buildings/buildings-diners.json]
   enters: null
 
+# TODO(art): redraw diners-diner-vestibule: the art style and / or colours need adjusting (decide which when picked up). Redraw in place in
+#   .claude/tools/art/world/structures/buildings (output/diners-diner-vestibule) so gids stay the same; keep the old art until it lands; building art ships
+#   without waiting for mockup approval
 - id: diners-diner-vestibule
   sheets: [/art/world/outdoor/structures/buildings/buildings-diners.json]
   enters: null
 
+# TODO(art): redraw diners-diner-railcar: the art style and / or colours need adjusting (decide which when picked up). Redraw in place in
+#   .claude/tools/art/world/structures/buildings (output/diners-diner-railcar) so gids stay the same; keep the old art until it lands; building art ships
+#   without waiting for mockup approval
 - id: diners-diner-railcar
   sheets: [/art/world/outdoor/structures/buildings/buildings-diners.json]
   enters: null

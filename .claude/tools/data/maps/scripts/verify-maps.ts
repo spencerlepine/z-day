@@ -238,6 +238,43 @@ for (const m of maps.filter((m) => !m.indoor)) {
   for (const n of ['objects', 'structures']) if (world.get(n)![i]) failures.push(`overworld: spawn is on a ${n} tile`);
 }
 
+// Static enemies (lib/static-enemies.ts): every one has a unique id, a mob type, stands on water the chunks hold (the game refuses a
+// submerged mob anywhere else) with nothing on top of it, and outside every area.
+{
+  const seen = new Set<string>();
+  for (const e of ow.placedEnemies) {
+    const where = `static enemy ${e.id}`;
+    if (seen.has(e.id)) failures.push(`${where} is not unique`);
+    seen.add(e.id);
+    const i = e.y * ow.width + e.x;
+    const liquid = ow.layers.some((n) => LIQUIDS.includes(groundMaterialOf(world.get(n)![i])));
+    if (!liquid) failures.push(`${where} at (${e.x},${e.y}) is not on water`);
+    for (const n of ['objects', 'structures']) if (world.get(n)![i]) failures.push(`${where} stands on a ${n} tile`);
+    const r = ow.areas.find((a) => e.x >= a.rect.x && e.y >= a.rect.y && e.x < a.rect.x + a.rect.width && e.y < a.rect.y + a.rect.height);
+    if (r) failures.push(`${where} is inside area ${r.id}`);
+  }
+}
+
+// Bosses (content/data/maps/overworld.yaml `boss`): at most one per area by construction; its zone lies inside its area and holds
+// open land a boss can stand on, and the start area has none.
+for (const a of ow.areas) {
+  if (!a.boss) continue;
+  const { x, y, radius } = a.boss.zone;
+  const where = `boss ${a.boss.id}`;
+  if (a.id === '001_overworld') failures.push(`${where} is on the start area`);
+  if (x - radius < a.rect.x || y - radius < a.rect.y || x + radius >= a.rect.x + a.rect.width || y + radius >= a.rect.y + a.rect.height)
+    failures.push(`${where}: its zone leaves the area`);
+  let open = 0;
+  for (let ty = y - radius; ty <= y + radius; ty++)
+    for (let tx = x - radius; tx <= x + radius; tx++) {
+      if ((tx - x) ** 2 + (ty - y) ** 2 > radius * radius) continue;
+      const i = ty * ow.width + tx;
+      const land = world.get('ground-base')![i] && !ow.layers.some((n) => LIQUIDS.includes(groundMaterialOf(world.get(n)![i])));
+      if (land && !world.get('objects')![i] && !world.get('structures')![i]) open++;
+    }
+  if (open < 9) failures.push(`${where}: only ${open} open land tiles in its zone`);
+}
+
 // What each area's own verify layer proved (lib/areas/verify.ts): its violations fail the run, its warnings
 // (unplaced slots, clutter on the roads, a square-filling town) are content to tune in the area YAML.
 const warnings: string[] = [];
@@ -252,4 +289,4 @@ if (failures.length) {
 }
 if (warnings.length) console.warn(warnings.join('\n'));
 const placed = maps.reduce((n, m) => n + Number(m.stats?.buildings ?? 0), 0);
-console.log(`verified ${maps.length} maps, ${graph.links.length} links, ${placed} buildings, minimap: no overlaps, spawns on land, all links local, all reachable, areas sound (${warnings.length} warnings)`);
+console.log(`verified ${maps.length} maps, ${graph.links.length} links, ${placed} buildings, ${ow.placedEnemies.length} static enemies, minimap: no overlaps, spawns on land, all links local, all reachable, areas sound (${warnings.length} warnings)`);

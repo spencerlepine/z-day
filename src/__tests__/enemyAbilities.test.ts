@@ -8,14 +8,10 @@ import {
 	maxAbilityRangeTiles,
 	rollAbilityCooldown,
 	selectAbility,
-	ThrowGrenadeAbility,
+	ThrowAbility,
 } from '../entities/actors/EnemyAbilities';
-import {
-	ENEMY_TYPES,
-	EnemyStats,
-	enemyAnimPrefix,
-	enemySpriteFolders,
-} from '../entities/actors/EnemyTypes';
+import { ENEMY_TYPES, enemySpriteFolders } from '../content/enemies';
+import { EnemyStats, enemyAnimPrefix } from '../entities/actors/EnemyTypes';
 
 const TILE_SIZE = 16;
 
@@ -116,7 +112,7 @@ describe('maxAbilityRangeTiles', () => {
 
 describe('the grenade throw ability', () => {
 	const grenade = ENEMY_TYPES['soldier-zombie'].abilities!.find(
-		(a): a is ThrowGrenadeAbility => a.kind === AbilityKind.THROW_GRENADE,
+		(a): a is ThrowAbility => a.kind === AbilityKind.THROW,
 	)!;
 	const bloater = ENEMY_TYPES['soldier-zombie'].abilities!;
 
@@ -149,8 +145,7 @@ describe('the grenade throw ability', () => {
 	// Out of grenades is expressed through the `isUsable` gate, since the remaining charge
 	// count lives on the enemy rather than in the ability data.
 	it('is not selected once the enemy is out of grenades', () => {
-		const notThrowable = (a: EnemyAbility) =>
-			a.kind !== AbilityKind.THROW_GRENADE;
+		const notThrowable = (a: EnemyAbility) => a.kind !== AbilityKind.THROW;
 		expect(
 			selectAbility(bloater, 4 * TILE_SIZE, {}, TILE_SIZE, notThrowable),
 		).toBeNull();
@@ -163,9 +158,9 @@ describe('the grenade throw ability', () => {
 	it('stops the enemy at throwing range, and at contact range once the throw is unusable', () => {
 		expect(holdRangeTiles(bloater)).toBe(grenade.rangeTiles);
 		// A blocked or spent throw collapses the stand-off, so the enemy resumes closing.
-		expect(
-			holdRangeTiles(bloater, (a) => a.kind !== AbilityKind.THROW_GRENADE),
-		).toBe(0);
+		expect(holdRangeTiles(bloater, (a) => a.kind !== AbilityKind.THROW)).toBe(
+			0,
+		);
 		// Nothing holds a melee-only type back.
 		expect(holdRangeTiles([melee, smash])).toBe(0);
 	});

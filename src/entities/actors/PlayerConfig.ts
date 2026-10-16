@@ -30,7 +30,7 @@ export const PLAYER_STATS = {
 	// bite comes before the first bandage — but does kill a hurt player; a Revenant (40) takes seven
 	// hits; a shambler (5) fifty. Starving from full takes ~2 minutes. The containers stock healing
 	// against this — see the healing budget in `lootTables.test.ts`. Weapon and enemy tiers are
-	// aligned to it in the combat note on `SPAWN_WEIGHTS_BY_DIFFICULTY` (`EnemyTypes.ts`).
+	// aligned to it by role and tier (content/data/balance/targets.yaml, src/__tests__/enemyBalance.test.ts).
 	health: 250,
 	attackRadius: 1.5,
 	attackCooldown: 0.5,

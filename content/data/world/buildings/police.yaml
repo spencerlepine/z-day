@@ -1,9 +1,16 @@
 # police: the buildings drawn in buildings-police
+# TODO(placement): dress the fronts with existing props (.claude/tools/art/world/props/models, no new art): police-cruiser, jersey-barrier, road-barricade-toppled, flagpole-tattered, concrete-bollard
 
+# TODO(art): redraw police-brick, and its fortified-2 condition (police-brick-*-fortified-2) separately: the art style and / or colours need adjusting (decide which when picked up). Redraw in place in
+#   .claude/tools/art/world/structures/buildings (output/police-brick, output/police-brick-fortified-2) so gids stay the same; keep the old art until it lands; building art ships
+#   without waiting for mockup approval
 - id: police-brick
   sheets: [/art/world/outdoor/structures/buildings/buildings-police.json]
   enters: null
 
+# TODO(art): redraw police-block: the art style and / or colours need adjusting (decide which when picked up). Redraw in place in
+#   .claude/tools/art/world/structures/buildings (output/police-block) so gids stay the same; keep the old art until it lands; building art ships
+#   without waiting for mockup approval
 - id: police-block
   sheets: [/art/world/outdoor/structures/buildings/buildings-police.json]
   enters: null

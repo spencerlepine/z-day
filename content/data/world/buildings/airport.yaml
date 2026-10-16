@@ -1,4 +1,5 @@
 # airport: the buildings drawn in buildings-airport
+# TODO(placement): dress the fronts with existing props (.claude/tools/art/world/props/models, no new art): the existing apron prop set
 
 - id: airport-terminal
   sheets: [/art/world/outdoor/structures/buildings/buildings-airport.json]

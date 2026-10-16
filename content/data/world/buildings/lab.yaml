@@ -1,13 +1,23 @@
 # lab: the buildings drawn in buildings-lab
+# TODO(placement): dress the fronts with existing props (.claude/tools/art/world/props/models, no new art): chain-link-fence with a gate gap, keycard-reader-post-locked, jersey-barrier-cracked, boom-gate-lowered, generator-running
 
+# TODO(art): redraw labs-lab-concrete: the art style and / or colours need adjusting (decide which when picked up). Redraw in place in
+#   .claude/tools/art/world/structures/buildings (output/labs-lab-concrete) so gids stay the same; keep the old art until it lands; building art ships
+#   without waiting for mockup approval
 - id: labs-lab-concrete
   sheets: [/art/world/outdoor/structures/buildings/buildings-lab.json]
   enters: null
 
+# TODO(art): redraw labs-lab-panel: the art style and / or colours need adjusting (decide which when picked up). Redraw in place in
+#   .claude/tools/art/world/structures/buildings (output/labs-lab-panel) so gids stay the same; keep the old art until it lands; building art ships
+#   without waiting for mockup approval
 - id: labs-lab-panel
   sheets: [/art/world/outdoor/structures/buildings/buildings-lab.json]
   enters: null
 
+# TODO(art): redraw labs-lab-vestibule: the art style and / or colours need adjusting (decide which when picked up). Redraw in place in
+#   .claude/tools/art/world/structures/buildings (output/labs-lab-vestibule) so gids stay the same; keep the old art until it lands; building art ships
+#   without waiting for mockup approval
 - id: labs-lab-vestibule
   sheets: [/art/world/outdoor/structures/buildings/buildings-lab.json]
   enters: null

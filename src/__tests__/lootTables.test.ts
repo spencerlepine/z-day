@@ -8,7 +8,7 @@ import {
 	PLAYER_MAX_HUNGER,
 	PLAYER_STATS,
 } from '../entities/actors/PlayerConfig';
-import { ENEMY_TYPES } from '../entities/actors/EnemyTypes';
+import { ENEMY_TYPES } from '../content/enemies';
 import { ITEM_REGISTRY, ItemId } from '../entities/items/ItemRegistry';
 import { Rarity } from '../entities/items/Rarity';
 import { Difficulty, DIFFICULTY_RANK } from '../entities/world/Difficulty';
@@ -163,8 +163,10 @@ describe('loot economy: the supply line', () => {
 		const reachable = new Set<string>(
 			Object.values(LOOT_TABLES).flatMap(lootEntries),
 		);
+		// A kill rolls its table's entries too (the bear's claw).
 		for (const def of Object.values(ENEMY_TYPES))
-			for (const rare of def.rareDrops ?? []) reachable.add(rare.itemId);
+			for (const e of LOOT_TABLES[def.lootTableId ?? '']?.entries ?? [])
+				reachable.add(e.itemId);
 		for (const type of placedTypes)
 			for (const e of defOf(type)?.lootTable ?? []) reachable.add(e.itemId);
 		const missing = Object.keys(ITEM_REGISTRY).filter(
@@ -254,7 +256,12 @@ describe('loot economy: progression', () => {
 	});
 
 	it('gates epic and legendary weapons behind their tiers', () => {
+		// Container tables only: a kill's trophy (the bear's claw) is gated by where its mob spawns.
+		const mobTables = new Set(
+			Object.values(ENEMY_TYPES).map((def) => def.lootTableId),
+		);
 		for (const [tableId, table] of Object.entries(LOOT_TABLES)) {
+			if (mobTables.has(tableId)) continue;
 			for (const e of table.entries) {
 				if (!isWeapon(e.itemId)) continue;
 				const gate = WEAPON_GATE[rarityOf(e.itemId)];
@@ -304,9 +311,16 @@ describe('loot economy: progression', () => {
 
 	it('keeps zombie drops rare — only a boss or wildlife (meat) always drops', () => {
 		for (const [type, def] of Object.entries(ENEMY_TYPES)) {
-			expect(def.dropChance, type).toBeLessThanOrEqual(
+			const table = def.lootTableId ? LOOT_TABLES[def.lootTableId] : null;
+			expect(table?.dropChance ?? 0, type).toBeLessThanOrEqual(
 				def.boss || def.wildlife ? 1 : 0.2,
 			);
 		}
+	});
+
+	it('gives every hostile mob and boss a loot table that exists', () => {
+		for (const [type, def] of Object.entries(ENEMY_TYPES))
+			if (def.lootTableId)
+				expect(LOOT_TABLES[def.lootTableId], type).toBeDefined();
 	});
 });

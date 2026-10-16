@@ -36,6 +36,7 @@
     - { block: 8, chance: 0.3, objects: { lantern-post-*: 2, bench-*: 1, wheelbarrow*: 1, urn-planter*: 1, statue*: 1 } }  # TODO(art): lantern-post-*
     - { block: 14, chance: 0.4, objects: { lychgate-*: 1 } }  # TODO(art): lychgate-*
     - { block: 4, chance: 0.25, objects: { dead-tree-*: 2, dead_trunk: 2, bush-dead-*: 2, rock-mossy-*: 1 } }  # TODO(art): dead-tree-*
+    - { block: 12, chance: 0.15, objects: { skeleton-remains-*: 1 } }  # TODO(art): skeleton-remains-* (world/props/remains.yaml)
   decals:
     - { block: 3, chance: 0.25, objects: { leaf-litter-*: 3, moss-patch-*: 2, blood-*: 1, mud-footprints-*: 1 } }
   roads: { gravel-path: 4, dirt-path: 1 }

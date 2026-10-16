@@ -22,11 +22,13 @@
     - /art/world/outdoor/biome/props/shrubs.json
     - /art/world/outdoor/biome/props/woods-props.json
     - /art/world/outdoor/biome/decor/ground-cover.json
+    - /art/world/outdoor/structures/props/sprite-placeholder.json
   props:
     - { block: 10, chance: 0.2, objects: { campfire-ring-*: 2, tarp-lean-to*: 1, firewood-stack-*: 1, chopping-block-*: 1, tire-single-*: 1, telephone-pole-*: 1 } }
     - { block: 6, chance: 0.3, objects: { firewood-stack-*: 3, chopping-block-*: 2, propane-tank-*: 1, clothesline-*: 1, satellite-dish-*: 1 } }
     - { block: 8, chance: 0.2, objects: { rowboat-beached-*: 1, rowboat-flipped-*: 1 }, shore: 3 }
     - { block: 4, chance: 0.15, objects: { log-*: 2, rock-mossy-*: 1, bush-dense-*: 1 } }
+    - { block: 12, chance: 0.15, objects: { deer-carcass-*: 1 } }  # TODO(art): deer-carcass-* (world/props/remains.yaml)
   decals:
     - { block: 4, chance: 0.15, objects: { puddle-*: 2, mushroom-cluster-*: 1 } }
   roads: { dirt-path: 4, dirt-road: 1 }
@@ -69,6 +71,7 @@
     - { block: 6, chance: 0.4, objects: { standing-stone-*: 4, stone-column-*: 3, fieldstone-rubble-*: 3, rubble-pile-*: 1 } }  # TODO(art): standing-stone-*, stone-column-*, fieldstone-rubble-*
     - { block: 12, chance: 0.5, objects: { stone-altar-*: 1, runestone-*: 1, stone-archway-*: 1 } }  # TODO(art): stone-altar-*, runestone-*, stone-archway-*
     - { block: 4, chance: 0.2, objects: { rock-mossy-*: 3, bush-dense-*: 1, bramble-*: 1, log-small-*: 1 } }
+    - { block: 12, chance: 0.15, objects: { deer-carcass-*: 1, skeleton-remains-*: 1 } }  # TODO(art): deer-carcass-*, skeleton-remains-* (world/props/remains.yaml)
   decals:
     - { block: 3, chance: 0.2, objects: { moss-patch-*: 3, leaf-litter-*: 2, blood-*: 1 } }
   roads: { dirt-path: 3, gravel-path: 1 }
@@ -197,6 +200,7 @@
     - { block: 8, chance: 0.3, objects: { trailhead-board-*: 1, car-wreck-pickup-*: 1, propane-tank-*: 1, firewood-stack-*: 2, satellite-dish-*: 1 } }  # TODO(art): trailhead-board-*, car-wreck-pickup-*
     - { block: 16, chance: 0.4, objects: { fire-lookout-tower-*: 1 } }  # TODO(art): fire-lookout-tower-*
     - { block: 4, chance: 0.15, objects: { log-*: 2, rock-medium-*: 1, fern-clump-*: 2 } }
+    - { block: 12, chance: 0.15, objects: { deer-carcass-*: 1, skeleton-remains-*: 1 } }  # TODO(art): deer-carcass-*, skeleton-remains-* (world/props/remains.yaml)
   decals:
     - { block: 4, chance: 0.15, objects: { puddle-*: 2, mushroom-cluster-*: 1, leaf-litter-*: 1 } }
   roads: { dirt-road: 3, dirt-path: 2 }

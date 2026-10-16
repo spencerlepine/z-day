@@ -255,3 +255,107 @@
   smashEffect: ''
   lootTableId: null
   interactable: null
+# Building-front ground wear (building-front-decals.json, not drawn yet): 3/4-view foreshortened ground decals before building doors.
+# Check the indoor ground decal sheets and tools/ground-decal* for anything that already covers one before drawing it.
+# A skid-marked, oil-stained apron before a bay door.
+- id: skid-mark-apron
+  sheet: /art/world/outdoor/biome/decor/sprite-placeholder.json
+  object: skid-mark-apron-*  # TODO(art): skid-mark-apron-* in decor/building-front-decals.json: a skid-mark apron before a bay door, 3x2, 3/4-view foreshortened; auto shops, motorpools, gas canopies. Reuse oil-stain-variation-* (decals) and tyre-skid-* (airfield-decals) first
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x2a2a2a, damaged: 0x2a2a2a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: true
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# Sludge runoff from a pump house.
+- id: sludge-runoff
+  sheet: /art/world/outdoor/biome/decor/sprite-placeholder.json
+  object: sludge-runoff-*  # TODO(art): sludge-runoff-* in decor/building-front-decals.json: a sludge-puddle runoff, 2x2; pump houses. Check the ground-cover puddles first
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x4a5a2a, damaged: 0x4a5a2a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: true
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A worn dirt path to a door.
+- id: worn-dirt-path
+  sheet: /art/world/outdoor/biome/decor/sprite-placeholder.json
+  object: worn-dirt-path-*  # TODO(art): worn-dirt-path-* in decor/building-front-decals.json: a worn dirt path to the door, 1x3 / 3x1; outhouses, trailers, homes
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x6a5a3a, damaged: 0x6a5a3a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: true
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# An overgrown or dead lawn patch.
+- id: dead-lawn-patch
+  sheet: /art/world/outdoor/biome/decor/sprite-placeholder.json
+  object: dead-lawn-patch-*  # TODO(art): dead-lawn-patch-* in decor/building-front-decals.json: an overgrown / dead lawn patch, 2x2; homes
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x7a7a3a, damaged: 0x7a7a3a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: true
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A yellow platform-edge line.
+- id: platform-edge-line
+  sheet: /art/world/outdoor/biome/decor/sprite-placeholder.json
+  object: platform-edge-line-*  # TODO(art): platform-edge-line-* in decor/building-front-decals.json: a yellow platform-edge line, straights and ends; the train station
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0xc8a82a, damaged: 0xc8a82a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: true
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A copper ground-radial mesh.
+- id: radial-ground-mesh
+  sheet: /art/world/outdoor/biome/decor/sprite-placeholder.json
+  object: radial-ground-mesh-*  # TODO(art): radial-ground-mesh-* in decor/building-front-decals.json: a ground-radial copper mesh round a mast base, 3x3; radio and broadcast compounds
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0xa86a3a, damaged: 0xa86a3a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: true
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null

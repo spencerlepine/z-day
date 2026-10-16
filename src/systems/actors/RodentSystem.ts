@@ -45,7 +45,11 @@ import { Rodent, RodentState } from '../../entities/actors/Rodent';
 import type { RodentTypeDef } from '../../entities/actors/RodentTypes';
 import { RODENT_AI_CONFIG } from '../../content/aiTypes';
 import { passiveMobsById } from '../../content/passiveMobs';
-import { rollSpawnCount, SPAWN_TABLES } from '../../content/spawnTables';
+import {
+	rollSpawnCount,
+	SPAWN_TABLES,
+	spawnTableActive,
+} from '../../content/spawnTables';
 import {
 	buildIsSolid,
 	createDebugOverlays,
@@ -60,7 +64,6 @@ import {
 	resetPathState,
 	rollWanderPause,
 	rollWeighted,
-	spawnFieldFor,
 	playerCenter,
 	stepAgent,
 	StepOptions,
@@ -68,6 +71,8 @@ import {
 	tickIntervalSound,
 	tickWanderLeg,
 	WanderLegEvent,
+	spawnMoment,
+	tableSpawnFieldFor,
 } from './AiShared';
 import { PLAY_TESTING_MAP_ID } from '../../RunMode';
 import { AnimationSystem, FRAME_DURATION } from '../render/AnimationSystem';
@@ -93,7 +98,7 @@ enum RodentAnim {
 /** Every rodent type by mob id: the `passive-mobs/` entries driven by the rodent AI. */
 const RODENT_TYPES = passiveMobsById<RodentTypeDef>('rodent');
 
-// TODO_PENDING: biomes and rooms will name their spawn tables; until then every map rolls this one.
+// Rolled on every map, on the tiles whose biome lists it (a room allows it whole).
 const SPAWN_TABLE = SPAWN_TABLES['ambient-rodents'];
 const SPAWN_WEIGHTS = SPAWN_TABLE.entries.map((e) => ({
 	type: e.mobId,
@@ -194,6 +199,7 @@ export class RodentSystem {
 			}
 			return;
 		}
+		if (!spawnTableActive(SPAWN_TABLE, spawnMoment())) return;
 		if (simRandom() > SPAWN_TABLE.chance) return;
 		this.spawnBatch(chunk, rollSpawnCount(SPAWN_TABLE.count));
 	}
@@ -213,7 +219,13 @@ export class RodentSystem {
 		for (let i = 0; i < count; i++) types.push(this.pickRandomType());
 
 		const positions = pickSpawnPositions(
-			spawnFieldFor(this.mapSystem, this.collisionWorld, chunk, playerCenter()),
+			tableSpawnFieldFor(
+				this.mapSystem,
+				this.collisionWorld,
+				chunk,
+				playerCenter(),
+				SPAWN_TABLE.id,
+			),
 			{ x: player.centerX, y: player.centerY },
 			count,
 			RODENT_AI_CONFIG.spawnSafetyRadius,

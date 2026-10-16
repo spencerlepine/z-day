@@ -27,6 +27,7 @@
       /art/world/indoor/interior-floors/wood-plank.png: 0.15
     rugs:
       /art/world/indoor/interior-floor-decor/rug-braided.png: 1
+      /art/world/indoor/interior-floor-decor/sprite-placeholder.png: 2  # TODO(art): rug-bear-skin.png in interior-floor-decor: a bearskin rug, head and paws spread, about 80x64 like rug-braided; the spawn cabin
     rugChance: 0.85
   ledges:
     sheet: /art/world/shared/cliffs-ledges/indoor-ledges-log.json

@@ -19,9 +19,9 @@ import {
 	defaultMeleeAbility,
 	maxAbilityRangeTiles,
 } from './actors/EnemyAbilities';
+import { ENEMY_TYPES } from '../content/enemies';
 import {
 	ENEMY_AI_CONFIG,
-	ENEMY_TYPES,
 	type EnemyType,
 	type EnemyTypeDef,
 } from './actors/EnemyTypes';

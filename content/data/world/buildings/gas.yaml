@@ -1,4 +1,5 @@
 # gas: the buildings drawn in buildings-gas
+# TODO(placement): dress the fronts with existing props (.claude/tools/art/world/props/models, no new art): gas-pump-island-smashed, gas-price-sign-broken, ice-machine, jerry-can-rack, car-on-blocks, tire-pile, oil-drum-cluster
 
 - id: gas-kiosk-stucco
   sheets: [/art/world/outdoor/structures/buildings/buildings-gas.json]

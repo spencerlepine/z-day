@@ -32,6 +32,7 @@
     - { block: 10, chance: 0.3, objects: { mine-claim-sign: 1, mine-signal-bell-post: 1, mine-mule-trough-pump-*: 1, mine-mule-skeleton-*: 1, mine-danger-sign-*: 2, mine-powder-keg*: 1, mine-dynamite-crate-*: 1 } }
     - { block: 12, chance: 0.4, objects: { rock-crusher-*: 1, stone-block-stack-*: 2, ore-haul-truck-*: 1 } }  # TODO(art): rock-crusher-*, stone-block-stack-*, ore-haul-truck-*
     - { block: 4, chance: 0.25, objects: { rock-large-*: 3, rock-cluster-*: 2, rock-medium-*: 2, dead_trunk: 1 } }
+    - { block: 12, chance: 0.15, objects: { skeleton-remains-*: 1 } }  # TODO(art): skeleton-remains-* (world/props/remains.yaml)
   decals:
     - { block: 4, chance: 0.25, objects: { gravel-spill-*: 2, oil-stain-*: 1, scorch-mark-*: 1 } }
   roads: { dirt-road: 3, gravel-path: 2, rail-road: 2 }
@@ -90,6 +91,7 @@
     - { block: 6, chance: 0.4, objects: { hitching-post-*: 3, porch-goods-*: 3, water-well-*: 1, wanted-board-*: 1, blacksmith-*: 1 } }  # TODO(art): hitching-post-*, porch-goods-*, water-well-*, wanted-board-*, blacksmith-*
     - { block: 10, chance: 0.4, objects: { covered-wagon-*: 2, gallows-*: 1, field-water-trough-*: 1, field-hay-bale*: 1 } }  # TODO(art): covered-wagon-*, gallows-*
     - { block: 4, chance: 0.3, objects: { tumbleweed: 3, cactus-*: 1, yucca-variation-*: 1, bush-dead-*: 1, rock-medium-*: 1, dead_trunk: 1 } }
+    - { block: 12, chance: 0.15, objects: { skeleton-remains-*: 1 } }  # TODO(art): skeleton-remains-* (world/props/remains.yaml)
     # TODO(art): boardwalk-* (plank boardwalk pieces)
   decals:
     - { block: 4, chance: 0.25, objects: { cattle-skull-*: 2, blood-*: 1, scorch-mark-*: 1 } }  # TODO(art): cattle-skull-*

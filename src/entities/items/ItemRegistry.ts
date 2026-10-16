@@ -15,9 +15,11 @@ import type { DamageType } from '../traits/DamageType';
 import type { DebuffApplication, DebuffType } from '../traits/Debuffs';
 import type { OverheatConfig } from '../traits/Overheat';
 import type { VfxEffect } from '../VfxEffect';
-// Narrowed to what the loot resolver genuinely needs from the enemy roster: `resolveLoot`
-// reads ENEMY_TYPES, and `_camouflageFrom` names enemy types. Rarity is a leaf of its own.
-import { ENEMY_TYPES, EnemyType } from '../actors/EnemyTypes';
+// What the loot resolver needs from the enemy roster: `resolveLoot` reads a type's loot table, and
+// `_camouflageFrom` names enemy types. Rarity is a leaf of its own.
+import { ENEMY_TYPES } from '../../content/enemies';
+import { LOOT_TABLES, lootEntries } from '../../content/lootTables';
+import type { EnemyType } from '../actors/EnemyTypes';
 // A one-directional edge into a leaf: `StoryScenes` imports nothing at all, so naming an
 // item's find cutscene here closes no cycle. Kept that way deliberately — a scene must
 // never come to know about items.
@@ -105,7 +107,7 @@ export enum EquipType {
 export interface ItemMetadata {
 	// --- Player-visible stats ---
 	attackStat?: number;
-	/** Dropped only by the creature it names in `rareDrops`; never rolled for from a rarity tier. */
+	/** Dropped only by the creature whose loot table lists it in `entries`; never rolled for from a rarity tier. */
 	_trophy?: boolean;
 	/**
 	 * Health restored the instant this item is consumed — **medical items only now.**
@@ -642,17 +644,29 @@ export const ITEM_USE_ACTIONS: Record<ItemUseKind, Action> = {
 };
 
 /**
- * Rolls the drops for a killed enemy: nothing unless its `dropChance` hits, then 1..maxDrops
- * rolls against its loot table, each resolving to a random item of the chosen rarity (or the
- * named item). Failed rolls are simply skipped, so a kill can yield fewer drops than rolls.
+ * Rolls the drops for a killed enemy from its loot table (`content/data/loot-tables/`): nothing
+ * unless the table's `dropChance` hits, then 1..maxDrops weighted picks, each resolving to a random
+ * item of the chosen rarity (or the named item), then each `entries` row on its own against its
+ * chance — the trophy that must stay rare however short the pick list is. Failed rolls are simply
+ * skipped, so a kill can yield fewer drops than rolls. A fixed quantity rolls no dice.
  */
 export function resolveLoot(enemyType: EnemyType): LootDrop[] {
-	const def = ENEMY_TYPES[enemyType];
-	if (!def || simRandom() >= def.dropChance) return [];
-	const drops = resolveLootTable(def.lootTable, def.maxDrops);
-	for (const rare of def.rareDrops ?? [])
-		if (simRandom() < rare.chance)
-			drops.push({ itemId: rare.itemId, quantity: 1 });
+	const tableId = ENEMY_TYPES[enemyType]?.lootTableId;
+	const table = tableId ? LOOT_TABLES[tableId] : undefined;
+	if (!table || simRandom() >= table.dropChance) return [];
+	const drops = resolveLootTable(lootEntries(table), table.maxDrops);
+	for (const entry of table.entries)
+		if (simRandom() < entry.chance)
+			drops.push({
+				itemId: entry.itemId,
+				quantity:
+					entry.minQuantity === entry.maxQuantity
+						? entry.minQuantity
+						: entry.minQuantity +
+							Math.floor(
+								simRandom() * (entry.maxQuantity - entry.minQuantity + 1),
+							),
+			});
 	return drops;
 }
 

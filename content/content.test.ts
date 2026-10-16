@@ -42,7 +42,7 @@ describe('content asset paths', () => {
 //   id                  an entry's own id; unique within its folder
 //   <x>Id / <x>Ids      a reference to some entry's id (mobId, itemId, ...); must exist
 //   <x>File / <x>Files  a repo-relative file (licenseFiles, ...); must exist
-//   sprite + animations a served folder holding one <animation>.json per state
+//   sprite + animations a served folder holding one <animation>.json per state (and death.animation); sheetCell N: <N>x<N>-<animation>-sheet.json
 //   weight              > 0       chance / <x>Chance   0..1       count / <x>Range   [min, max], min <= max
 //   minQuantity + maxQuantity     1 <= min <= max     minDifficulty   '' (every tier) or a Difficulty tier (entities/world/Difficulty.ts)
 const contentEntries = yamlFiles
@@ -178,11 +178,22 @@ describe('content fields', () => {
 	});
 
 	it('keep every sprite folder complete: one <animation>.json per state the entry lists', () => {
-		// A `sprite` / `<x>Sprite` folder anywhere in an entry (a dog's tamedSprite, say) holds the entry's `animations`.
+		// A `sprite` / `<x>Sprite` folder anywhere in an entry (a dog's tamedSprite, say) holds the entry's `animations`, and the sheet
+		// its `death.animation` names. An entry with `sheetCell: N` names its sheets <N>x<N>-<animation>-sheet.json instead.
 		const missing = contentEntries.flatMap(({ file, data }) =>
 			(Array.isArray(data) ? data : []).flatMap((entry, i) => {
 				const animations = (entry as Json)?.animations;
 				if (!Array.isArray(animations)) return [];
+				const death = ((entry as Json).death as Json | null)?.animation;
+				const states = [
+					...(animations as string[]),
+					...(typeof death === 'string' ? [death] : []),
+				];
+				const cell = (entry as Json).sheetCell;
+				const sheet = (anim: string) =>
+					typeof cell === 'number' && cell > 0
+						? `${cell}x${cell}-${anim}-sheet.json`
+						: `${anim}.json`;
 				return fields(entry, `${file}[${i}]`)
 					.filter(
 						({ key, value }) =>
@@ -191,8 +202,8 @@ describe('content fields', () => {
 							value.endsWith('/'),
 					)
 					.flatMap(({ at, value }) =>
-						(animations as string[])
-							.map((anim) => `${value}${anim}.json`)
+						states
+							.map((anim) => `${value}${sheet(anim)}`)
 							.filter((url) => !existsSync(join(REPO_ROOT, servedFile(url))))
 							.map((url) => `${at}: ${url}`),
 					);
@@ -788,8 +799,41 @@ describe('buildings', () => {
 // every place still using one so nothing is forgotten. Placeholder art is any `sprite-placeholder` file
 // (each art folder has one), the `placeholder-trees` sheet and its `placeholder-tree` object; a YAML
 // `TODO(art)` note marks a stand-in made of real art (dirt drawn where clay is meant).
+// Every mob dies on a death sheet of its own: a passive mob lists `death` in its animations (the sheet in its sprite folder), a hostile
+// mob or boss names its `death` sheet in a folder of its own (not a shared placeholder-* folder, and a sheet drawn as a death, not its
+// sink or emerge). Until one has, its file carries a `TODO(art)` note saying so, which the placeholder report below lists, so a missing
+// death sheet is never silent.
+describe('death sheets', () => {
+	const mobFiles = yamlFiles.filter(
+		(f) =>
+			/^data\/(passive-mobs|hostile-mobs|bosses)\//.test(f) &&
+			basename(f) !== '_common.yaml',
+	);
+	const ownDeath = (entry: Json): boolean => {
+		const death = entry.death as Json | null | undefined;
+		if (death === undefined)
+			return ((entry.animations as string[]) ?? []).includes('death');
+		const folder = String(entry.sprite).replace(/\/+$/, '').split('/').pop()!;
+		return death?.animation === 'death' && !folder.startsWith('placeholder-');
+	};
+	it.each(mobFiles)(
+		'%s dies on its own death sheet, or says it does not',
+		(file) => {
+			const text = readFileSync(join(CONTENT_DIR, file), 'utf8');
+			for (const entry of (load(file) as Json[] | null) ?? [])
+				if (!ownDeath(entry))
+					expect(
+						/TODO\(art\)[^\n]*death/.test(text),
+						`${file}[${String(entry.id)}] has no death sheet of its own: add one, or a "# TODO(art): ... death sheet" note`,
+					).toBe(true);
+		},
+	);
+});
+
 describe('placeholders (informational)', () => {
-	const PLACEHOLDER = /sprite-placeholder|placeholder-trees?\b/;
+	// The sprite-placeholder sheets, the placeholder trees, and the shared placeholder character folders (placeholder-zombie, -boss).
+	const PLACEHOLDER =
+		/sprite-placeholder|placeholder-trees?\b|\/placeholder-[\w-]+\//;
 	const strings = (value: unknown): string[] =>
 		typeof value === 'string'
 			? [value]

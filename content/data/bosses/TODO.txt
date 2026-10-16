@@ -1,1 +1,4 @@
 # id, sprite, portrait, animations, phases, attack patterns (damageType, onHit, same as hostile-mobs), carried -> consumables ids, projectiles -> projectiles ids, arena -> maps id, xp, drops -> loot-tables id, defeat flag
+# done: all 11 bosses (sand-golem-boss with its abilities, stamina, self-buffs and taunt; the other 10 placeholders on the default melee), schema in _common.yaml; loaded by src/content/enemies.ts; drops -> loot-tables (sand-golem-boss-drops, placeholder-boss-drops)
+# done: arena = the overworld map that names it (data/maps/overworld.yaml boss: bossId + zone); defeat flag and persisted health keyed by <map id>_<boss id>
+# TODO_PENDING: phases and attack patterns for the 10 placeholders (each file's header has the plan), their projectiles (junk, rocks) in projectiles/hostile.yaml, xp

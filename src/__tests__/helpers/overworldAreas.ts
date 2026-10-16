@@ -11,6 +11,11 @@ interface ManifestArea {
 	rect: { x: number; y: number; width: number; height: number };
 	difficulty: string;
 	ambientMusic: string;
+	boss?: {
+		id: string;
+		type: string;
+		zone: { x: number; y: number; radius: number };
+	};
 }
 
 export interface OverworldManifest {

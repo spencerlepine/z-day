@@ -1,0 +1,8 @@
+# What an ordinary zombie can turn out to have had in its pockets: oddities, never gear. Zombies are for XP, not loot (containers are
+# the supply line), so a kill drops at all only a few percent of the time. Shared by every zombie and the swamp lurker.
+- id: zombie-pocket-drops
+  dropChance: 0.03
+  maxDrops: 1
+  rarities: []
+  itemIds: [whiteMonster, vinylRecord, nicotinePouch]
+  entries: []

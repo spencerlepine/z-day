@@ -1,0 +1,36 @@
+# Remains (remains-props.json, not drawn yet): carcasses and skeletons lying out on the overworld, drawn like the street props
+# (shopping-cart). Walk-through decor; the woods, the farms, the roads and the ruins.
+# A dead deer.
+- id: deer-carcass
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: deer-carcass-*  # TODO(art): deer-carcass-* in props/remains-props.json: a dead deer lying on its side, 2x1, fresh and picked to the ribs (a buck with antlers, a doe), horizontal and vertical; the woods and the farms
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0x7a5a3a, damaged: 0x7a5a3a }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null
+# A human skeleton.
+- id: skeleton-remains
+  sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
+  object: skeleton-remains-*  # TODO(art): skeleton-remains-* in props/remains-props.json: a human skeleton sprawled on the ground, 2x1 / 1x2, whole and scattered, some in rags. May need no new drawing: first copy the indoor skeleton-sprawled-horizontal (indoor/props/church-props.json), skeleton-slumped (bunker-props.json) and bones-scattered / skull-bones (indoor/decor/vent-crawl-props.json) into the outdoor sheet
+  sprites: { intact: '', damaged: '' }
+  fallbackColor: { intact: 0xd8d0b8, damaged: 0xd8d0b8 }
+  tileWidth: 0
+  tileHeight: 0
+  flat: false
+  bulletCanPenetrate: false
+  durability: 0
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable: null

@@ -1,0 +1,16 @@
+# The zombie wave mix on hostile maps: walkers and sprinters, and the grenade-lobbing soldier (its elite). The last tier these early
+# types fit: past it the weapons outgrow them (zombies-nightmare).
+- id: zombies-hostile
+  chance: 1
+  count: [1, 1]
+  mapPrefixes: []
+  tiers: [hostile]
+  surface: ''
+  phases: []
+  weather: []
+  entries:
+    - { mobId: walker-zombie, weight: 2 }
+    - { mobId: sprinter-zombie, weight: 2 }
+    - { mobId: soldier-zombie, weight: 1 }
+  followers: []
+  placement: null

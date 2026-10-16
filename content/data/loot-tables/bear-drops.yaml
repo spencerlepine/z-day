@@ -1,0 +1,9 @@
+# What a killed bear drops: always meat (one or two rolls), and now and then its claw, rolled on its own so the trophy stays rare
+# however short the pick list is. TODO-HUMAN: the claw's 5% is a dev value. Shared by the grizzly and the spirit bear.
+- id: bear-drops
+  dropChance: 1
+  maxDrops: 2
+  rarities: []
+  itemIds: [rawMeat]
+  entries:
+    - { itemId: bearClaw, chance: 0.05, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }

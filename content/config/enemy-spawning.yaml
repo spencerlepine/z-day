@@ -1,0 +1,60 @@
+# how many hostile mobs are alive and how fast waves come (systems/actors/EnemySystem.ts); loaded by src/content/enemySpawning.ts.
+# WHAT spawns is data/spawn-tables (a tier's mix, the bears, the swamp lurkers); this file is only how many and how often.
+# Difficulty tiers change what spawns far more than how many (.dev/GAME-BALANCE-DESIGN.md §5), so the caps climb gently.
+
+# per map difficulty tier (data/balance/targets.yaml tiers); safe spawns nothing
+#   maxEnemies    room-wide ceiling on live wave enemies (an indoor room is capped lower by its floor space, below)
+#   nearbyCap     ceiling on live enemies near the player (spawnRing.max + nearbyMarginTiles): waves top this up, so a big room always
+#                 has company. Flat-ish across tiers on purpose
+#   initialCount  spawned at once on entering a map (already risen in a room that was next door to the last one)
+#   batch         [min, max] spawned per wave
+#   interval      [min, max] seconds between waves; a wave only counts down while under the caps
+#   overworldCap  the overworld's density: live wave enemies within overworld.activeRadiusTiles of the player. TODO-HUMAN: first pass
+tiers:
+  safe: { maxEnemies: 0, nearbyCap: 0, initialCount: 0, batch: [0, 0], interval: [0, 0], overworldCap: 0 }
+  moderate: { maxEnemies: 6, nearbyCap: 3, initialCount: 2, batch: [1, 2], interval: [6, 10], overworldCap: 4 }
+  dangerous: { maxEnemies: 12, nearbyCap: 4, initialCount: 3, batch: [1, 2], interval: [5, 9], overworldCap: 6 }
+  hostile: { maxEnemies: 20, nearbyCap: 5, initialCount: 3, batch: [1, 3], interval: [5, 8], overworldCap: 8 }
+  nightmare: { maxEnemies: 35, nearbyCap: 6, initialCount: 4, batch: [2, 3], interval: [4, 7], overworldCap: 10 }
+  hell: { maxEnemies: 99, nearbyCap: 8, initialCount: 5, batch: [2, 4], interval: [3, 6], overworldCap: 12 }
+
+# indoor rooms are finite: one enemy per this many floor tiles (an 8x8 cellar holds one, a 24x16 hall seven), and that cap is also the
+# room's whole spawn budget for a visit, so a room can be cleared rather than refilling forever
+indoorTilesPerEnemy: 50
+# seconds a room stays quiet after its last wave enemy dies (or when the player comes back into a room left cleared)
+roomClearedRespawnDelay: 900
+# indoors and on any non-streamed map, wave enemies appear this many tiles (Chebyshev) from the player: out of reach, near enough to
+# matter. Indoors there is no camera check: a room is small enough that the climb out of the ground is the arrival
+spawnRing: { min: 6, max: 14 }
+# enemies past spawnRing.max by more than this don't count toward nearbyCap
+nearbyMarginTiles: 4
+# at night every cap (maxEnemies, nearbyCap, overworldCap, a room's budget) is scaled by this: the dark is a little more crowded
+nightCapMultiplier: 1.25
+# a wave group (a hostile spawn table's count over one) stands on free tiles within this many tiles (Chebyshev) of its leader on the
+# overworld; in a room its members are placed like any other wave enemy. TODO-HUMAN: first pass
+groupSpreadTiles: 3
+
+# the streamed overworld: a population that follows the player instead of a room's count. Each spawn rolls the tables of its own tile
+# (the area's tier, else wildernessTier; the biome; forest floor), so a ring across a border spawns both sides' mobs; the cap and the
+# wave pacing are the tier of the tile the player stands on. Crossing into another area never re-rolls or spawns at once.
+# TODO-HUMAN: every number here is a first pass
+overworld:
+  # tier of the land between areas (no area's rect)
+  wildernessTier: moderate
+  # a wave enemy spawns off camera: on a tile at least offCameraMarginTiles outside the view, at most ringOuterTiles (Chebyshev) from
+  # the player, on a loaded tile in the player's walking region. It arrives risen (idle or wandering): the climb would play unseen
+  offCameraMarginTiles: 2
+  ringOuterTiles: 22
+  # the density count (overworldCap) covers this many tiles round the player
+  activeRadiusTiles: 26
+  # past this many tiles a wave enemy lingers lingerSeconds (walk back and it is still there), then is removed silently, freeing its
+  # slot; one chasing the player never is. Larger than the ring and the active radius, so an enemy at the edge doesn't flicker
+  despawnRadiusTiles: 34
+  lingerSeconds: 45
+  # map-wide safety ceiling on live wave enemies, whatever the density
+  maxEnemies: 60
+  # a static enemy (spawn-tables `placement`) is up while its tile is within staticRadiusTiles of the player and loaded, and removed
+  # past staticDespawnTiles; it comes back to its spot at full health. Checked every staticCheckSeconds
+  staticRadiusTiles: 30
+  staticDespawnTiles: 38
+  staticCheckSeconds: 0.5

@@ -1,7 +1,7 @@
 import { existsSync } from 'fs';
 import { join } from 'path';
 import { describe, expect, it } from 'vitest';
-import { ENEMY_TYPES } from '../entities/actors/EnemyTypes';
+import { ENEMY_TYPES } from '../content/enemies';
 import { PUBLIC_DIR, servedFile } from '../../content/servedPaths';
 import { pickAmbience, RAIN_AUDIO } from '../systems/audio/MusicSystem';
 import { overworldAreas, roomMaps } from './helpers/overworldAreas';

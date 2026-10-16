@@ -1,4 +1,5 @@
 # cabins: the buildings drawn in buildings-cabins
+# TODO(placement): dress the fronts with existing props (.claude/tools/art/world/props/models, no new art): propane-tank, clothesline, mailbox, burn-barrel, picket-fence-broken, firewood-stack, chopping-block-axe
 
 - id: cabins-cabin
   sheets: [/art/world/outdoor/structures/buildings/buildings-cabins.json]

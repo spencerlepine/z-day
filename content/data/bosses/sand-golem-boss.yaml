@@ -1,0 +1,85 @@
+# The Sand Golem, the first boss: a slow, enormously durable bruiser whose ability priorities are its AI. It lobs
+# fireballs while closing (pressure, no holdAtRange: it is meant to close), slams the ground the moment that comes off cooldown, and
+# swings between the two. health is long by design: at a rifle's DPS a minutes-long fight, which is why it is persisted.
+# stats.attack mirrors the swing (unused while abilities are listed); awarenessRadius doubles as the boss-music trigger.
+# No bleed: a boss's threat is its abilities. inventory: an antitoxin (poison resistance) and an energy drink (a deeper stamina pool),
+# effectively endless, drunk a beat apart; neither drops. stamina is the slam's budget only: two slams of reserve, ~9 s to rebuild one;
+# no movement drain (it lumbers). The slam: radius beyond range (a hit unless the player leaves during the long 1 s windup), the
+# longest recovery. TODO-HUMAN-ADD-ART: a smash sheet (the swing's attack stands in). dialogScene.id is the key the scene is saved
+# under: never rename it, or every save forgets it was played.
+- id: sand-golem-boss
+  nameKey: boss.sand-golem-boss.name
+  descKey: boss.sand-golem-boss.description
+  sprite: /art/world/characters/hostile/bosses/placeholder-boss/
+  sheetCell: 40
+  animations: [idle, run, attack, spawn]
+  attackSprite: /art/world/characters/hostile/bosses/placeholder-boss/40x40-attack-sheet.png
+  portrait: /art/world/characters/hostile/bosses/placeholder-boss/128x128-dialog-potrait.png
+  sounds:
+    attackSound: /audio/sfx/voice/sand-golem-boss/attack.ogg
+    hurtSound: /audio/sfx/voice/sand-golem-boss/hurt.ogg
+    deathSound: /audio/sfx/voice/sand-golem-boss/death.ogg
+    spawnSound: /audio/sfx/voice/sand-golem-boss/idle.ogg
+    walkSound: /audio/sfx/footsteps/stomp.ogg
+    idleSound: /audio/sfx/voice/sand-golem-boss/idle.ogg
+    spotSound: /audio/sfx/voice/zombie/spot.ogg
+    idleSoundInterval: [3, 6]
+  stats:
+    health: 2000
+    attack: 25
+    speed: 0.7
+    attackRadius: 1.8
+    attackCooldown: 1.2
+    awarenessRadius: 7
+    hitboxW: 20
+    hitboxH: 26
+    hitboxOffsetX: 10
+    hitboxOffsetY: 2
+  run: { speed: 0.7, frameDuration: 0.08333333333333333 }
+  death: { animation: death, frameDuration: 0.1, groundRowPx: 28 }  # TODO(art): its own death sheet (dies on the shared placeholder-boss one)
+  lootTableId: sand-golem-boss-drops
+  inventory:
+    - { itemId: poisonTube, quantity: 99 }
+    - { itemId: wingbullDrink, quantity: 99 }
+  abilities:
+    - kind: groundSmash
+      id: smash
+      sound: /audio/sfx/melee/ground-slam.ogg
+      damage: 45
+      rangeTiles: 3
+      radiusTiles: 4
+      cooldown: 7
+      cooldownJitter: 1
+      recovery: 1.8
+      windup: 1
+      shakeIntensity: 4.5
+      shakeDuration: 0.45
+      staminaCost: 80
+      animation: attack
+      priority: 20
+    - kind: throw
+      id: fireball
+      projectileId: fireball
+      sound: /audio/sfx/explosives/fireball.ogg
+      damage: 25
+      rangeTiles: 8
+      cooldown: 3
+      cooldownJitter: 0.8
+      recovery: 1.2
+      windup: 0.4
+      priority: 10
+      accuracyRadius: 1.2
+      throwSpeed: 14
+      fuseTimer: 0.15
+      blastRadius: 1.2
+      debuff: { type: burn, durationSeconds: 1.5 }
+    - { kind: melee, id: swing, damage: 25, rangeTiles: 1.8, cooldown: 1.2, windup: 0.15 }
+  stamina: { max: 200, regenPerSecond: 9, regenDelay: 1.5, exhaustionDuration: 2 }
+  boss: { autoHealPerSecond: 4, music: /audio/music/boss-3-overload.ogg, defeatSting: /audio/music/victory-sting.ogg, healthBarScale: 2.5 }
+  dialogScene:
+    id: sandGolemBossTaunt
+    lines:
+      - { speaker: sand-golem-boss, textKey: dialogue.sandGolemBossTaunt.1 }
+      - { speaker: player, textKey: dialogue.sandGolemBossTaunt.2 }
+      - { speaker: sand-golem-boss, textKey: dialogue.sandGolemBossTaunt.3 }
+      - { speaker: sand-golem-boss, textKey: dialogue.sandGolemBossTaunt.4 }

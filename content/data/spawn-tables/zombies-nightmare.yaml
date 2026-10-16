@@ -1,0 +1,16 @@
+# The zombie wave mix on nightmare maps: a roster of its own, tuned for the epic weapon a player reaching it holds (the early
+# types die in a blink there): graveyard fodder, tank zombies, and the hard-hitting construction worker as its elite.
+- id: zombies-nightmare
+  chance: 1
+  count: [1, 1]
+  mapPrefixes: []
+  tiers: [nightmare]
+  surface: ''
+  phases: []
+  weather: []
+  entries:
+    - { mobId: graveyard-zombie, weight: 3 }
+    - { mobId: tank-zombie, weight: 2 }
+    - { mobId: construction-zombie, weight: 1 }
+  followers: []
+  placement: null

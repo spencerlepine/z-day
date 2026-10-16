@@ -1,4 +1,5 @@
 # motel-offices: the buildings drawn in buildings-motel-offices
+# TODO(placement): dress the fronts with existing props (.claude/tools/art/world/props/models, no new art): motel-sign, ice-machine, vending-machine, suitcase
 
 - id: motels-office-flat
   sheets: [/art/world/outdoor/structures/buildings/buildings-motel-offices.json]

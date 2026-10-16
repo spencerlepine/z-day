@@ -1,4 +1,5 @@
 # mausoleums: the buildings drawn in buildings-mausoleums
+# TODO(placement): dress the fronts with existing props (.claude/tools/art/world/props/models, no new art): the iron-fence set, gravestones, hedge, statues, lamp-post-small-rusted
 
 - id: mausoleums-granite
   sheets: [/art/world/outdoor/structures/buildings/buildings-mausoleums.json]

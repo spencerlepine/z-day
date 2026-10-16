@@ -1,3 +1,3 @@
 # id, dropChance, maxDrops, rarities, itemIds, entries (see _common.yaml); used by mobs, bosses, containers
 # done: doe-drops, buck-drops, fawn-drops (deer); the 13 container / breakable tables (*-loot.yaml, entries) from InteractableRegistry.ts
-# TODO_PENDING: hostile mobs and bosses (EnemyTypes.ts lootTable -> rarities/itemIds, rareDrops -> entries; the mob drop path then rolls entries)
+# done: zombie-pocket-drops, bear-drops (entries: the claw), sand-golem-boss-drops, placeholder-boss-drops (hostile-mobs, bosses; a kill rolls the picks then the entries)

@@ -1,4 +1,5 @@
 # port-garages: the buildings drawn in buildings-port-garages
+# TODO(placement): dress the fronts with existing props (.claude/tools/art/world/props/models, no new art): mooring-bollard, hawser-coil, life-ring-post, rowboats, dock-planks
 
 - id: port-truck-shed
   sheets: [/art/world/outdoor/structures/buildings/buildings-port-garages.json]

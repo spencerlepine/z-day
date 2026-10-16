@@ -19,9 +19,9 @@
 #     itemId -> items id; chance 0-1; minQuantity / maxQuantity: 1 <= min <= max, and max fits in one stack of the item (lootTables.test.ts);
 #     minDifficulty: easiest map tier the entry rolls on (safe | moderate | dangerous | hostile | nightmare | hell), '' = every tier. How the
 #     stronger medicine arrives later in the game: one container type serves every area, so the area has to gate it
-# used by: passive-mobs (deer: weighted picks), world/props breakables and containers (entries).
-# TODO_PENDING: hostile mobs and bosses (EnemyTypes.ts lootTable + rareDrops). lootTable maps onto rarities/itemIds, each rareDrops
-#   {itemId, chance} onto an entries row with quantity 1..1; the mob drop path then rolls entries too
+# a hostile mob or boss kill (resolveLoot) rolls both: the weighted picks, then, on the same dropChance hit, each of its entries on its
+#   own (a trophy that must stay rare however short the pick list, the bear's claw); minDifficulty is not read on a kill (keep '')
+# used by: passive-mobs (deer: weighted picks), hostile-mobs and bosses (both), world/props breakables and containers (entries).
 id: ''
 dropChance: 0
 maxDrops: 0

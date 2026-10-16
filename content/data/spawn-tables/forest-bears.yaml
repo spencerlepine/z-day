@@ -1,0 +1,18 @@
+# Bears: forest wildlife, never a zombie wave. A wave spawn that lands on forest floor in a biome listing this table is a bear this
+# often; otherwise it falls through to the tier's zombie mix. Only on the tiers a common weapon is expected (the wilderness between
+# areas is moderate): a bear is an elite fight for that weapon, and a pushover for a rare one. Listed only by the deep forests (forest, autumn-wood,
+# dense-forest, taiga, pine-barrens). A grizzly, or once in a long while the worse spirit bear. TODO-HUMAN: chance is a first pass
+# (it was a 25% chance of one bear per forest map; on the streamed overworld a forest walk now meets one every minute or two).
+- id: forest-bears
+  chance: 0.05
+  count: [1, 1]
+  mapPrefixes: []
+  tiers: [moderate, dangerous]
+  surface: forest-floor
+  phases: []
+  weather: []
+  entries:
+    - { mobId: grizzly-bear, weight: 95 }
+    - { mobId: spirit-bear, weight: 5 }
+  followers: []
+  placement: null

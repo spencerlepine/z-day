@@ -42,6 +42,7 @@ import { passiveMobsById } from '../../content/passiveMobs';
 import {
 	rollSpawnCount,
 	SPAWN_TABLES,
+	spawnTableActive,
 	spawnTableAllows,
 } from '../../content/spawnTables';
 import {
@@ -56,10 +57,11 @@ import {
 	playTestingScatterPosition,
 	playDirectionalAnimation,
 	rollWeighted,
-	spawnFieldFor,
 	playerCenter,
 	tickIntervalSound,
 	touchesSolid,
+	spawnMoment,
+	tableSpawnFieldFor,
 } from './AiShared';
 import { PLAY_TESTING_MAP_ID } from '../../RunMode';
 import { groundTestFor } from './CrowSystem';
@@ -72,7 +74,7 @@ import { cosmeticRandom, simRandom } from '../../Rng';
 /** Every bat type by mob id: the `passive-mobs/` entries driven by the bat AI. */
 const BAT_TYPES = passiveMobsById<BatTypeDef>('bat');
 
-// Where bats live (`mapPrefixes`) is part of the table; until biomes and rooms name their spawn tables, this is the one every map asks.
+// Where bats live (`mapPrefixes`, the biome's list) is part of the table; this is the one every map asks.
 const SPAWN_TABLE = SPAWN_TABLES['ambient-bats'];
 const SPAWN_WEIGHTS = SPAWN_TABLE.entries.map((e) => ({
 	type: e.mobId,
@@ -228,17 +230,19 @@ export class BatSystem {
 			}
 			return;
 		}
+		if (!spawnTableActive(SPAWN_TABLE, spawnMoment())) return;
 		if (simRandom() > SPAWN_TABLE.chance) return;
 		const count = rollSpawnCount(SPAWN_TABLE.count);
 		const types: string[] = [];
 		for (let i = 0; i < count; i++) types.push(rollWeighted(SPAWN_WEIGHTS));
 
 		// The shared picker for the spread, then each one slid onto a roost near its tile.
-		const spawnField = spawnFieldFor(
+		const spawnField = tableSpawnFieldFor(
 			this.mapSystem,
 			this.collisionWorld,
 			chunk,
 			playerCenter(),
+			SPAWN_TABLE.id,
 		);
 		const positions = pickSpawnPositions(
 			{

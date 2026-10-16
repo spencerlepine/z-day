@@ -48,7 +48,15 @@ function buildArea(area: Node, layers: Layer[], tilesets: string[], flat: number
   const lots = new Set<number>();
   for (const f of foundations) for (let y = f.y; y < f.y + f.height; y++) for (let x = f.x; x < f.x + f.width; x++) lots.add(y * area.width + x);
   const open = flat.map((v, i) => (!main[i] || lots.has(i) ? 0 : v));
-  const spawn: Point = spawnFor(area, layers, open);
+  // Spawn by the area's content: the middle of its building lots, else the middle of the area.
+  const lotTiles = [...lots];
+  const target: Point = lotTiles.length
+    ? {
+        x: Math.round(lotTiles.reduce((s, i) => s + (i % area.width), 0) / lotTiles.length),
+        y: Math.round(lotTiles.reduce((s, i) => s + Math.floor(i / area.width), 0) / lotTiles.length),
+      }
+    : { x: area.width >> 1, y: area.height >> 1 };
+  const spawn: Point = spawnFor(area, layers, open, target);
   return {
     id: area.id,
     globalPosistion: { x: area.x, y: area.y },

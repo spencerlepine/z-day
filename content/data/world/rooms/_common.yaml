@@ -11,7 +11,7 @@
 #   depth: the layer, fixed here (the shapes are procedural, the nesting is not): 1 = behind a door off the overworld, +1 per trapdoor, stair,
 #     ladder, hole or door into a deeper map. Zones of one v1 map are separate rooms at the same depth joined by a doorway. A shared map
 #     counts at the first layer it is reached. .dev/features/map-v2/V1-ROOMS.md documents every v1 room type, link and layer
-#   parent: room id it is entered from ('' = the area's overworld); entry: how (door | doorway | trapdoor | cellar-door | stairs-down | stairs-up |
+#   parent: room id it is entered from ('' = the area's overworld); entry: how (door | doorway | hallway-north | hallway-south | trapdoor | cellar-door | stairs-down | stairs-up |
 #     ladder-up | ladder-down | hole | grate-hole | rope-hole | hatch | manhole | bunker-hatch | bunker-bulkhead | bunker-stairs-down | wall-vent |
 #     mine-adit | mine-drift | mine-ladder-hole | mine-winze | mine-ore-pass | mine-rope | mine-shaft | mine-hatch | vent-shaft | cave-mouth | dirt-hole;
 #     the v1 `interiors.levels.links` names). Map placement and doors are not here
@@ -41,6 +41,21 @@
 #     base piece: wall_run_north_<kind>), lore: kinds pinned once per room (plot clues, signs, trims)
 #   containers: loot containers along the walls: containers or world/props id -> weight
 # TODO_PENDING: map placement (door cells, parent links on the map), music / ambience, spawn-tables, loot-table overrides, effects
+# art the rooms already use but that is to be redone (one note here, not on every room line that places it); redraw in place so gids stay the same; keep the old art until it lands:
+#   TODO(art): redraw car-on-blocks-horizontal, -vertical, -stripped-horizontal, -stripped-vertical (garage-props): the art did not turn out good;
+#     likely reuses the redrawn sedan model (world/props/vehicles.yaml police-cruiser), so do it after that; propose mockups to pick first
+#   TODO(art): redraw arcade-cabinet, arcade-cabinet-blue (a colour variant: confirm), arcade-cabinet-smashed, arcade-cabinet-row-horizontal,
+#     arcade-cabinet-row-smashed-horizontal (retail-props, the storefront arcade skin); propose mockups to pick first
+#   TODO(art): redraw booth-vertical, booth-ransacked-vertical (diner-props); propose mockups to pick first
+#   TODO(art): redraw beer-cases-horizontal (retail-props); propose mockups to pick first
+#   TODO(art): redraw the floor sheets boss-lair-floor-decals, bunker-floor-decals, armory-floor-decals, lower-level-floor-decals,
+#     shop-floor-decals (interior-floor-decor) and floor-garage-pit (interior-floors): the art style and / or colours need adjusting (decide
+#     which when picked up)
+#   TODO(art): hallway pieces (hallway-north / hallway-south entries, doors.yaml hallway_north / hallway_south) draw the default grayscale art:
+#     neither .claude/tools/art/world/terrain/ground nor structures/interior-walls has a themed hallway section (unverified which, likely
+#     both; the fallback is likely terrain/ground/template-grayscale-16x16.png). Add the sections, pick hallway materials, sheets append-only
+#   TODO(art): interior wall sheets (structures/interior-walls) need more per-style window variants and door states (open, closed, locked,
+#     blast, roll-up); which styles get which windows is open. Do the door looks and states together with the gray door wall decor task
 id: ''
 nameKey: ''
 area: ''

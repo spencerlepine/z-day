@@ -4,8 +4,9 @@
 # reference: player hp, hunger meter and the minutes a full meter lasts (must match PlayerConfig; src/__tests__/lootTables.test.ts checks)
 # tiers: map difficulty tier -> expected weapon rarity a player reaching it should hold
 # dps-bands: rarity -> min/max DPS; fists max sits below every weapon
-# time-to-kill: mob role -> min/max seconds vs the tier's expected weapon; boss min/max
-# hits-to-kill-player: mob role -> min hits
+# time-to-kill: mob role (hostile-mobs / bosses `role`) -> min/max seconds vs the midpoint DPS of the tier's expected weapon, on every tier
+#   the mob spawns on (its spawn tables' tiers; a boss its area's); held by src/__tests__/enemyBalance.test.ts
+# hits-to-kill-player: mob role -> min hits, the player's health over the mob's heaviest single hit
 # region-floors: tier -> what one overworld area must stock, in expectation (chance x quantity summed over its containers' loot tables,
 #   rolled at the area's tier), so a player who reaches it can live off it until the next one:
 #     minutes     of hunger drain the area's food covers, from containers that need no tool (free)

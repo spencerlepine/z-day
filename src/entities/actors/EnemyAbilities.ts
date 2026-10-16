@@ -14,7 +14,7 @@
  * `grenadeRepositionRemaining`, `grenadeRepositionDirX/Y`), a `grenadeConfig` block, two
  * boolean type flags, and three new branches inside `updateChase`. A second such attack
  * would have cost the same again, and a boss with four attacks is not writable that way.
- * It has since been migrated onto this model as `AbilityKind.THROW_GRENADE`, which is what
+ * It has since been migrated onto this model as `AbilityKind.THROW`, which is what
  * `maxUses`, `holdAtRange`, `cooldownJitter`, and `repositionAfterUse` below exist to
  * express — each of them generic, rather than a grenade special case.
  *
@@ -48,25 +48,13 @@ export enum AbilityKind {
 	 */
 	GROUND_SMASH = 'groundSmash',
 	/**
-	 * Lobs a fused grenade at a scattered point near the player. The only ability that
-	 * reaches across the room, so it is also the only one that needs a line-of-sight gate —
+	 * Lobs a projectile (`content/data/projectiles/`, by `projectileId`) at a scattered point near the
+	 * player: a fused grenade, a fireball that bursts as it lands, a poison ball. Every throw goes
+	 * through `ThrowableSystem` like the player's, so it sinks in water, stops on crates and chains fuel
+	 * cans. The only kind that reaches across the room, so the only one with a line-of-sight gate —
 	 * see `EnemySystem.canUseAbility`.
 	 */
-	THROW_GRENADE = 'throwGrenade',
-	/**
-	 * A hurled ball of fire that bursts almost as soon as it lands. Mechanically a grenade with
-	 * a near-zero fuse and its own sprite, which is exactly why it is *not* a new projectile
-	 * system: it goes through `ThrowableSystem` like every other thrown explosive, so it
-	 * already sinks in water, stops on crates, and chains fuel cans. It shares the grenade's
-	 * line-of-sight gate in `EnemySystem.canUseAbility` for the same reason.
-	 */
-	FIREBALL = 'fireball',
-	/**
-	 * A hurled glob of poison that bursts on landing and leaves `DebuffType.POISON` on whatever it
-	 * catches. A grenade with a poison damage type and a debuff — the same `ThrowableSystem` path,
-	 * so it sinks in water, stops on crates and is blocked by cover like every other throw.
-	 */
-	POISON_BALL = 'poisonBall',
+	THROW = 'throw',
 }
 
 /**
@@ -204,68 +192,28 @@ export interface GroundSmashAbility extends AbilityBase {
 	shakeWindupFraction?: number;
 }
 
-/** A thrown, fused explosive aimed at a scattered point near the player. */
-export interface ThrowGrenadeAbility extends AbilityBase {
-	kind: AbilityKind.THROW_GRENADE;
-	/** Scatter (tiles) around the player. 0 is perfect aim. */
-	accuracyRadius: number;
-	throwSpeed: number;
-	fuseTimer: number;
-	blastRadius: number;
-	damage: number;
-}
-
 /**
- * A lobbed fireball that detonates on landing.
- *
- * Deliberately a thin set of options over the throwable machinery rather than a new entity
- * type — `EnemySystem` releases it through `ThrowableSystem.spawnGrenade` with a short fuse.
+ * A thrown projectile aimed at a scattered point near the player. What flies (sprite, trail, blast
+ * effect) is the projectile's; the numbers and the payload are the ability's, as an item keeps its own.
  */
-export interface FireballAbility extends AbilityBase {
+export interface ThrowAbility extends AbilityBase {
+	kind: AbilityKind.THROW;
+	/** What flies: a `content/data/projectiles/` id (`grenade`, `fireball`, `poison-ball`). */
+	projectileId: string;
 	/** Scatter (tiles) around the player. 0 is perfect aim. */
 	accuracyRadius: number;
-	kind: AbilityKind.FIREBALL;
 	throwSpeed: number;
-	/** Seconds between landing and the burst. Keep it short — a fireball is not a grenade. */
+	/** Seconds between landing and the burst. Keep a fireball's short — it is not a grenade. */
 	fuseTimer: number;
 	blastRadius: number;
 	damage: number;
-	/** Overrides the default `{ type: DebuffType.BURN }`, e.g. a shorter duration. */
+	/** Left on whatever the blast catches (a fireball's burn, a poison ball's poison). Absent = none. */
 	debuff?: DebuffApplication;
-}
-
-/**
- * A lobbed poison ball. Damage type is always `DamageType.POISON` and the affliction is
- * `DebuffType.POISON` unless `debuff` overrides it, so poison resistance cancels the cloud and
- * softens the burst (see Debuffs.ts).
- */
-export interface PoisonBallAbility extends AbilityBase {
-	kind: AbilityKind.POISON_BALL;
-	/** Scatter (tiles) around the player. 0 is perfect aim. */
-	accuracyRadius: number;
-	throwSpeed: number;
-	/** Seconds between landing and the burst. */
-	fuseTimer: number;
-	blastRadius: number;
-	damage: number;
-	/** Played at the burst. Omit for the grenade's explosion sound. */
+	/** Played at the burst. Omit for the projectile's own, or the shared explosion. */
 	impactSound?: string;
-	/** Overrides the default `{ type: DebuffType.POISON }`, e.g. a shorter duration. */
-	debuff?: DebuffApplication;
 }
 
-/** Poison ball sounds: `throw` is the ability's `sound` (release), `impact` its `impactSound` (burst). */
-export const POISON_BALL_SOUNDS = {
-	throw: '/audio/sfx/enemies/poison-ball-throw.ogg',
-	impact: '/audio/sfx/enemies/poison-ball-impact.ogg',
-};
-
-export type EnemyAbility =
-	| MeleeAbility
-	| GroundSmashAbility
-	| ThrowGrenadeAbility
-	| FireballAbility
-	| PoisonBallAbility;
+export type EnemyAbility = MeleeAbility | GroundSmashAbility | ThrowAbility;
 
 /** Animation set base name used when an ability declares none. */
 export const DEFAULT_ABILITY_ANIMATION = 'attack';

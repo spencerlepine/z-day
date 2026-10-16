@@ -60,6 +60,11 @@ import { AnimationSystem } from '../render/AnimationSystem';
 import { MapChunk, MapSystem } from '../world/MapSystem';
 import { simRandom } from '../../Rng';
 import { player } from '../../entities/actors/Player';
+import { biomeAllowsSpawnTable } from '../../content/biomes';
+import type { SpawnMoment } from '../../content/spawnTables';
+import { isSleepTime } from '../../entities/world/SleepRegistry';
+import { weatherRuntime } from '../../entities/world/Weather';
+import { globalStore } from '../../state/globalStore';
 
 /**
  * Minimum surface a pathing NPC must expose to use these helpers. `Enemy`, `Dog` and `Rodent`
@@ -651,6 +656,36 @@ export function spawnFieldFor(
 		openTiles: getOpenTiles(mapSystem, chunk, around),
 		componentGrid: mapSystem.getComponentGrid(chunk),
 		isBoxClear: (box) => collisionWorld.isBoxClear(box, true),
+	};
+}
+
+/**
+ * `spawnFieldFor`, held to the tiles whose biome lists `tableId` in its `spawnTables`
+ * (`content/data/biomes/`): how every ambient system honours the biome's list. Only the streamed
+ * overworld has biomes; a room's field is returned whole, as a room allows every table.
+ */
+export function tableSpawnFieldFor(
+	mapSystem: MapSystem,
+	collisionWorld: CollisionWorld,
+	chunk: MapChunk,
+	around: { x: number; y: number },
+	tableId: string,
+): SpawnField {
+	const field = spawnFieldFor(mapSystem, collisionWorld, chunk, around);
+	if (!chunk.streamed) return field;
+	return {
+		...field,
+		openTiles: field.openTiles.filter((t) =>
+			biomeAllowsSpawnTable(mapSystem.overworld.biomeAt(t.col, t.row), tableId),
+		),
+	};
+}
+
+/** The time of day and the weather a spawn table's `phases` / `weather` read now (`spawnTableActive`). */
+export function spawnMoment(): SpawnMoment {
+	return {
+		night: isSleepTime(globalStore.getState().timeOfDay),
+		weather: weatherRuntime.here,
 	};
 }
 

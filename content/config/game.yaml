@@ -13,7 +13,7 @@ sleep:
   sound: /audio/sfx/world/sleep.ogg
   # object-sheet objects the player can sleep in: map furniture found on the chunk's tiles, so a bed needs no interactable and no map
   # generator change (a placed item sleeps through its _sleepSpot metadata instead: the sleeping bag). A new bed is one name here. Wrecked
-  # variants (the torn bag, the collapsed cot, the cot with a skeleton on it) are deliberately left out.
+  # variants (the torn bag, the collapsed cot, the cot with a skeleton on it, the hospital bed swallowed by the infection) are deliberately left out.
   # TODO_PENDING: spotObjects moves to a sleepSpot flag on the indoor furniture props (data/world/props) once indoor furniture is migrated
   spotObjects:
     - sleeping-bag-vertical
@@ -32,3 +32,16 @@ sleep:
     - bunk-bed-head-south-vertical
     - bunk-bed-stripped-vertical
     - bunk-bed-stripped-head-south-vertical
+    - cell-bunk-vertical
+    - cell-bunk-stripped-vertical
+    - hospital-bed-vertical
+    - hospital-bed-head-south-vertical
+    - hospital-bed-stripped-vertical
+    - hospital-bed-stripped-head-south-vertical
+    - hospital-bed-bloodied-vertical
+    - hospital-bed-bloodied-head-south-vertical
+    - kid-bed-vertical
+    - kid-bed-ransacked-vertical
+    - mine-bunk-pine-vertical
+    - mine-bunk-pine-stripped-vertical
+    - mine-bunk-triple-vertical

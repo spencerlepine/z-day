@@ -19,7 +19,7 @@ import {
 	DebuffSet,
 	DebuffType,
 } from '../entities/traits/Debuffs';
-import { ENEMY_TYPES } from '../entities/actors/EnemyTypes';
+import { ENEMY_TYPES } from '../content/enemies';
 import type { Entity } from '../entities/Entity';
 import { ITEM_REGISTRY } from '../entities/items/ItemRegistry';
 import { ItemId } from '../entities/items/ItemId';

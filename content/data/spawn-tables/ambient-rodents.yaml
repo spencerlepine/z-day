@@ -3,7 +3,12 @@
   chance: 0.8
   count: [3, 3]
   mapPrefixes: []
+  tiers: []
+  surface: ''
+  phases: []
+  weather: []
   entries:
     - { mobId: rat, weight: 0.5 }
     - { mobId: mouse, weight: 0.5 }
   followers: []
+  placement: null

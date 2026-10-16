@@ -265,3 +265,22 @@
     _rarity: common
     _equipType: vest
     damageReduction: 0.15
+
+- id: bombSuit
+  category: armor
+  nameKey: item.bombSuit.name
+  descKey: item.bombSuit.description
+  sprite: sprite-placeholder  # TODO(art): bomb-suit in art/items/armor (bomb-suit.png / .json, frame bomb-suit): an EOD bomb disposal suit, olive padded jacket and trousers with the chest plate
+  droppable: true
+  consumable: false
+  stackable: false
+  maxStack: 1
+  # An EOD suit: heavy padding against blasts, slow to move in.
+  # TODO_PENDING: blast protection. Nothing tells explosion damage apart yet (explosives route through the throwable damage sweep,
+  #   ItemRegistry.ts); the intent is a vest key (e.g. explosiveDamageReduction: 0.75) that a blast reads before modifyHealth,
+  #   on top of damageReduction (itself not implemented, see the header)
+  metadata:
+    _rarity: epic
+    _equipType: vest
+    damageReduction: 0.2
+    speedMultiplier: 0.7

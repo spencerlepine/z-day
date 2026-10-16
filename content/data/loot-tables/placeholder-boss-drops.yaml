@@ -1,0 +1,7 @@
+# The drop of every boss still registered ahead of its mechanics: a med kit. TODO-HUMAN: each boss its own table once it is designed.
+- id: placeholder-boss-drops
+  dropChance: 1
+  maxDrops: 1
+  rarities: []
+  itemIds: [medKit]
+  entries: []

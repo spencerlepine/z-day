@@ -4,6 +4,11 @@
   chance: 1
   count: [2, 2]
   mapPrefixes: []
+  tiers: []
+  surface: ''
+  phases: []
+  weather: []
   entries:
     - { mobId: stray-dog, weight: 1 }
   followers: []
+  placement: null

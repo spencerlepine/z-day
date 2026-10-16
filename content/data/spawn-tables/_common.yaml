@@ -1,19 +1,47 @@
-# schema for every spawn table in this folder (ambient-rodents.yaml, ...), each a list of tables
+# schema for every spawn table in this folder (ambient-rodents.yaml, zombies-moderate.yaml, ...), each a list of tables
 # every table lists every field below; the value here is the field's type ([] list, {} map, '' text, 0 number, false yes/no, null map or null when unused)
-# enforced by content/content.test.ts
+# enforced by content/content.test.ts; loaded by src/content/spawnTables.ts
+# a table is ambient (entries -> passive-mobs, rolled by that mob's system once per map) or hostile (entries -> hostile-mobs, rolled by
+#   EnemySystem); a hostile table is a wave table (placement null) or a static one (placement set)
 # fields:
 #   id: unique across this folder
-#   chance: 0-1; odds a map rolls this table at all
-#   count: [min, max]; how many spawn when it does (equal = exactly that many, no dice rolled)
+#   chance: 0-1. ambient: odds a map rolls this table at all. wave: odds a spawn on a spot the table matches is drawn from it (see below).
+#     static: odds per eligible tile that a mob is placed there (the density)
+#   count: [min, max]; how many spawn when it does (equal = exactly that many, no dice rolled). ambient: per map. wave: the group a claimed
+#     spot spawns, its leader from entries and the rest from followers (from entries again when followers is empty); on the overworld they
+#     stand within enemy-spawning.yaml's groupSpreadTiles of the leader, and a wave's count can cut a group short. static: [1, 1]
 #   mapPrefixes: chunk id prefixes the table is limited to; empty = every map (bats: the haunted house and the mines)
-#   entries: list of { mobId -> passive-mobs id, weight > 0 }; each spawn picks one entry by weight (for a herd: its leader)
-#   followers: a herd's other members, picked like entries after the leader; needsMobId -> passive-mobs id = only on offer once the herd has one. Empty = no herd
-# biomes name these ids in their `spawnTables` (content/data/biomes/; checked by content/content.test.ts)
-# TODO_PENDING: hostile mob entries, time-of-day phase / weather conditions, rooms pointing here, and the game honouring a biome's list
-# (the ambient systems still roll their own table on every map, whatever the biome)
+#   tiers: hostile only; map difficulty tiers the table rolls on (the area's tier on the overworld, else enemy-spawning.yaml's
+#     overworld.wildernessTier; the room's tier indoors); [] = every tier
+#   surface: hostile only; what the spot must be: '' = any walkable ground, forest-floor = inside a forest (the generator's forest-floor
+#     underlay), water = a full water tile (static tables)
+#   phases: times of day the table rolls in: day | night (night = the clock's sleep window, config/game.yaml sleep, the same one the
+#     night caps use); [] = any. A static table's mob stays under outside them (one already up stays up)
+#   weather -> weather ids the table rolls in, as the player sees it where they stand (a biome that doesn't list the scheduled weather
+#     reads clear); [] = any. Read like phases
+#   entries: list of { mobId -> passive-mobs or hostile-mobs id, weight > 0 }; each spawn picks one entry by weight (for a group: its leader)
+#   followers: a group's other members, picked like entries after the leader; needsMobId -> passive-mobs or hostile-mobs id = only on offer
+#     once the group has one. Empty = the group is more of entries (a herd's: no herd)
+#   placement: null = rolled at runtime (ambient, waves); else a static table: the map generator places its mobs on fixed seeded spots of
+#     the overworld, written to overworld/manifest.json `placedEnemies` (id <tableId>_<x>_<y>, world-local tiles), outside every area
+#     spacing: min tiles (Chebyshev) between two of its spots
+#     shoreDistance: water only; a spot is within this many tiles of dry land, so the player can reach it and its loot
+#     respawnDelay: world-clock seconds a killed one stays dead (by its spot's id, saved), so walking away and back can't farm it
+# where a table rolls: a biome lists the ids allowed in it in `spawnTables` (content/data/biomes/; checked by content/content.test.ts); a
+#   room has no biome and allows every table. Every system honours it: an ambient mob only spawns on tiles whose biome lists its table,
+#   EnemySystem picks a wave's tables by the spawn tile's biome, the map generator places static tables only in their biomes. A wave spawn on the overworld picks its tile first, then rolls that tile's tables: those
+#   whose tier, surface and biome allow it. Tables with chance < 1 (the bears) are tried first, each against its chance, in id order;
+#   a spawn none of them claims draws by weight from the entries of every matching chance-1 table (the tier's mix). No table, no spawn
+# TODO_PENDING: an area condition (no mob needs one yet), rooms pointing here (a room allows every table), dawn / dusk phases (the clock
+#   only knows night or not)
 id: ''
 chance: 0
 count: []
 mapPrefixes: []
+tiers: []
+surface: ''
+phases: []
+weather: []
 entries: []
 followers: []
+placement: { spacing: 0, shoreDistance: 0, respawnDelay: 0 }

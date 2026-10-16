@@ -10,7 +10,8 @@
  */
 import { debugRuntime, lightingRuntime, TILE_SIZE } from '../constants';
 import { player } from '../entities/actors/Player';
-import { ENEMY_TYPES, type EnemyType } from '../entities/actors/EnemyTypes';
+import { ENEMY_TYPES } from '../content/enemies';
+import type { EnemyType } from '../entities/actors/EnemyTypes';
 import { ItemId } from '../entities/items/ItemId';
 import { BuffType } from '../entities/traits/Buffs';
 import { DebuffType, playerDebuffs } from '../entities/traits/Debuffs';

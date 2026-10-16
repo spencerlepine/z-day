@@ -27,7 +27,7 @@ import {
 	itemContractCategoryOf,
 	placedObjectTileCategoryOf,
 } from '../../entities/ContractContent';
-import { ENEMY_TYPES } from '../../entities/actors/EnemyTypes';
+import { ENEMY_TYPES } from '../../content/enemies';
 import { ItemCategory } from '../../entities/items/ItemCategory';
 import { ItemId } from '../../entities/items/ItemId';
 import { ITEM_REGISTRY, type ItemDef } from '../../entities/items/ItemRegistry';

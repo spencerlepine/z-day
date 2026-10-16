@@ -89,7 +89,7 @@ import {
 	StatMultiplier,
 } from '../../entities/items/ItemRegistry';
 import { ItemId } from '../../entities/items/ItemId';
-import { ENEMY_TYPES } from '../../entities/actors/EnemyTypes';
+import { ENEMY_TYPES } from '../../content/enemies';
 import {
 	gameStore,
 	InventorySlot,

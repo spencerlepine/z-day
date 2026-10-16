@@ -6,7 +6,7 @@ vi.mock('idb-keyval', () => ({
 	del: vi.fn(async () => undefined),
 }));
 
-import { EnemyType } from '../entities/actors/EnemyTypes';
+import type { EnemyType } from '../entities/actors/EnemyTypes';
 import { PLAYER_STATS } from '../entities/actors/PlayerConfig';
 import { BuffType, playerBuffs } from '../entities/traits/Buffs';
 import { ItemCategory } from '../entities/items/ItemCategory';
@@ -152,7 +152,7 @@ describe('new game (clearSave)', () => {
 		state().modifyHealth(-40);
 		state().modifyHunger(-40);
 		state().markLocationVisited('001_overworld');
-		state().recordEnemyKill(EnemyType.WALKER_ZOMBIE);
+		state().recordEnemyKill('walker-zombie');
 		state().clearSave();
 		// The start map and position are random per new game (see freshNewGameState).
 		const {
@@ -302,9 +302,9 @@ describe('the off-hand slot', () => {
 
 describe('monsterdex is an idempotent write', () => {
 	it('recordEnemyKill stores a type once', () => {
-		state().recordEnemyKill(EnemyType.WALKER_ZOMBIE);
+		state().recordEnemyKill('walker-zombie');
 		const first = state().discoveredEnemies;
-		state().recordEnemyKill(EnemyType.WALKER_ZOMBIE);
+		state().recordEnemyKill('walker-zombie');
 		expect(state().discoveredEnemies).toBe(first);
 	});
 });

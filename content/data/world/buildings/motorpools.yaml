@@ -1,4 +1,5 @@
 # motorpools: the buildings drawn in buildings-motorpools
+# TODO(placement): dress the fronts with existing props (.claude/tools/art/world/props/models, no new art): pallet stacks, crate-stack-wooden, forklift-husk, container stacks, tractor-wreck, engine-hoist
 
 - id: motorpools-olive-gable
   sheets: [/art/world/outdoor/structures/buildings/buildings-motorpools.json]

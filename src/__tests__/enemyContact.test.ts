@@ -8,11 +8,8 @@ import {
 	defaultMeleeAbility,
 } from '../entities/actors/EnemyAbilities';
 import { Enemy, EnemyState } from '../entities/actors/Enemy';
-import {
-	ENEMY_AI_CONFIG,
-	ENEMY_TYPES,
-	EnemyType,
-} from '../entities/actors/EnemyTypes';
+import { ENEMY_TYPES } from '../content/enemies';
+import { ENEMY_AI_CONFIG } from '../entities/actors/EnemyTypes';
 import { passiveMobsById } from '../content/passiveMobs';
 import type { DogTypeDef } from '../entities/actors/DogTypes';
 
@@ -108,8 +105,8 @@ function systemWithStubs(): { system: EnemySystem; sounds: string[] } {
 function enemyIn(state: EnemyState): Enemy {
 	const enemy = new Enemy(
 		'e',
-		EnemyType.WALKER_ZOMBIE,
-		ENEMY_TYPES[EnemyType.WALKER_ZOMBIE],
+		'walker-zombie',
+		ENEMY_TYPES['walker-zombie'],
 		64,
 		64,
 	);

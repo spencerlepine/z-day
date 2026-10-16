@@ -1,9 +1,15 @@
 # blast-bunkers: the buildings drawn in buildings-blast-bunkers
 
+# TODO(art): redraw blast-bunkers-blast-bunker: the art style and / or colours need adjusting (decide which when picked up). Redraw in place in
+#   .claude/tools/art/world/structures/buildings (output/blast-bunkers-blast-bunker) so gids stay the same; keep the old art until it lands; building art ships
+#   without waiting for mockup approval
 - id: blast-bunkers-blast-bunker
   sheets: [/art/world/outdoor/structures/buildings/buildings-blast-bunkers.json]
   enters: null
 
+# TODO(art): redraw blast-bunkers-blast-bunker-blasted: the art style and / or colours need adjusting (decide which when picked up). Redraw in place in
+#   .claude/tools/art/world/structures/buildings (output/blast-bunkers-blast-bunker-blasted) so gids stay the same; keep the old art until it lands; building art ships
+#   without waiting for mockup approval
 - id: blast-bunkers-blast-bunker-blasted
   sheets: [/art/world/outdoor/structures/buildings/buildings-blast-bunkers.json]
   enters: null

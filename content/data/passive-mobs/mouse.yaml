@@ -2,7 +2,7 @@
 - id: mouse
   aiType: rodent
   sprite: /art/world/characters/passive/animals/mouse/
-  animations: [idle, run]
+  animations: [idle, run]  # TODO(art): a death sheet (it vanishes on the kill)
   lootTableId: null
   sounds:
     peepSound: /audio/sfx/voice/rat/squeak.ogg

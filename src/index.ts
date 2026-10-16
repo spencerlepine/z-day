@@ -1103,6 +1103,7 @@ async function bootGame() {
 		gameKeyHint.setVisible(!hidden);
 		pickupLog.setVisible(!hidden);
 		mountedWeaponHud.setVisible(!hidden);
+		transitionSystem.setCardVisible(!hidden);
 		if (hidden) interactionPrompt.setVisible(false);
 	};
 

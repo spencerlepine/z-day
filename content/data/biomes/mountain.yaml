@@ -19,7 +19,7 @@
   props:
     - { block: 4, chance: 0.18, objects: { rock-medium-*: 3, rock-large-*: 3, rock-cluster-*: 2 } }
     - { block: 3, chance: 0.08, objects: { tall-grass-dry: 1 } }
-  spawnTables: [ambient-rodents, ambient-crows, wild-dogs]
+  spawnTables: [ambient-rodents, ambient-crows, wild-dogs, zombies-moderate, zombies-dangerous, zombies-hostile, zombies-nightmare, zombies-hell]
   ambient: /audio/ambient/loops/mountain-wind.ogg
   weather: [clear, rain]  # TODO(weather): fog
   effects: []
@@ -42,7 +42,7 @@
   forest: null
   props:
     - { block: 4, chance: 0.15, objects: { rock-large-*: 3, rock-cluster-*: 2 } }
-  spawnTables: [ambient-rodents, ambient-crows, wild-dogs]
+  spawnTables: [ambient-rodents, ambient-crows, wild-dogs, zombies-moderate, zombies-dangerous, zombies-hostile, zombies-nightmare, zombies-hell]
   ambient: /audio/ambient/loops/mountain-wind.ogg
   weather: [clear, rain]  # TODO(weather): snow, fog
   effects: [cold]
@@ -66,7 +66,7 @@
   forest: null
   props:
     - { block: 4, chance: 0.12, objects: { rock-medium-*: 3, rock-large-*: 3, rock-cluster-2-*: 1 } }
-  spawnTables: [ambient-rodents, ambient-crows, wild-dogs]
+  spawnTables: [ambient-rodents, ambient-crows, wild-dogs, zombies-moderate, zombies-dangerous, zombies-hostile, zombies-nightmare, zombies-hell]
   ambient: /audio/ambient/loops/snow-wind.ogg
   weather: [clear, rain]  # TODO(weather): snow, fog
   effects: [cold]
@@ -96,7 +96,7 @@
   props:
     - { block: 4, chance: 0.12, objects: { rock-medium-*: 2, bush-dead-*: 1 } }
     - { block: 3, chance: 0.15, objects: { tall-grass-dry: 2, reeds-dry: 1 } }
-  spawnTables: [ambient-rodents, ambient-crows, wild-dogs]
+  spawnTables: [ambient-rodents, ambient-crows, wild-dogs, zombies-moderate, zombies-dangerous, zombies-hostile, zombies-nightmare, zombies-hell]
   ambient: /audio/ambient/loops/snow-wind.ogg
   weather: [clear, rain]  # TODO(weather): snow, fog
   effects: [cold]
@@ -126,7 +126,7 @@
   props:
     - { block: 4, chance: 0.1, objects: { rock-medium-*: 2, rock-large-*: 2, bush-dense-*: 1 } }
     - { block: 3, chance: 0.2, objects: { tall-grass-variation-*: 3, tall-grass-dry: 1 } }
-  spawnTables: [ambient-rodents, ambient-crows, wild-dogs]
+  spawnTables: [ambient-rodents, ambient-crows, wild-dogs, zombies-moderate, zombies-dangerous, zombies-hostile, zombies-nightmare, zombies-hell]
   ambient: /audio/ambient/loops/mountain-wind.ogg
   weather: [clear, rain]  # TODO(weather): fog
   effects: []

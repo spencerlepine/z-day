@@ -22,6 +22,7 @@
 #     damage-types id, _buff / _debuff / _consumeDebuff / _cures -> status-effects ids, _cutscene -> StoryScenes id, _camouflageFrom -> enemy
 #     type ids, _ammoType -> an item id, particles -> VfxEffect ids, sounds -> served audio paths. Each category file's header lists the keys
 #     its items use. {} when the item declares nothing
+#   TODO(art): full-screen 2d cut-scene art for the story scenes (content/art/ui/cutscenes; today only the intro and the sunburst exist)
 # TODO_PENDING (planned, not read by the game yet): value + shops, tags -> tags ids (ammo compatibility, off-hand), icon derived from the id,
 #   stackSize naming, appearsInGame (true = drawn on the player while held/worn, from art/items/<category>/<id>-holding-spritesheet, armor:
 #   <id>-wearing-spritesheet; sheet paths derived from the id by convention, no placeholder, flip to true only when the art is ready; false =

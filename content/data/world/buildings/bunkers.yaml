@@ -1,4 +1,5 @@
 # bunkers: the buildings drawn in buildings-bunkers
+# TODO(placement): dress the fronts with existing props (.claude/tools/art/world/props/models, no new art): the sandbag-wall set, concertina-wire, searchlight-tripod, warning-sign-restricted, ammo / supply crates
 
 - id: bunkers-pillbox-small
   sheets: [/art/world/outdoor/structures/buildings/buildings-bunkers.json]

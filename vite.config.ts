@@ -74,6 +74,8 @@ export default defineConfig(() => ({
 	],
 	test: {
 		exclude: [...configDefaults.exclude, '.claude/**'],
+		// Warnings first, so the default reporter's failures and summary stay at the very end.
+		reporters: ['./src/__tests__/helpers/warningsReporter.ts', 'default'],
 	},
 	build: {
 		outDir: 'dist',

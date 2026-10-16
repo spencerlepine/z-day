@@ -194,3 +194,67 @@
     invisible: false
     triggerInset: 0
     facing: ''
+# A hallway out through a room's SOUTH wall: the floor runs out between the wall sheet's wall_south_opening_jamb_* pieces and fades into the
+# dark (indoor-rooms-<material>-ext opening_south_fade[_tall_top|_tall_foot]). The opening is wall art; this is the threshold on its
+# floor cell, drawn clear so the fade shows. It faces north, into the room: v1's haunted church way out of the nave (012-001_room).
+- id: hallway_north
+  sheet: ''
+  object: ''
+  sprites: { intact: doorway-clear, damaged: doorway-clear }
+  fallbackColor: { intact: 0xe8e7ed, damaged: 0xe8e7ed }
+  tileWidth: 1
+  tileHeight: 1
+  flat: false
+  bulletCanPenetrate: false
+  durability: 1
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable:
+    action: ''
+    requiresItemId: null
+    keyItemId: null
+    narrowInteract: false
+    highlight: false
+    hintKey: ''
+    refusalKey: ''
+    sound: /audio/sfx/footsteps/dirt.ogg
+    wallDoor: false
+    alwaysOpen: true
+    invisible: false
+    triggerInset: 0
+    facing: north
+# A hallway on through a room's NORTH wall: a gap with no door leaf, dark walls converging on a lit far end (indoor-rooms-<material>-ext
+# opening_corridor, or opening_dark / opening_light / opening_light_spill, each [_tall_top|_tall_foot] in a 2-high wall). The threshold on
+# its floor cell, drawn clear. It faces south, into the room. Drawn for every material; v1 never placed one.
+- id: hallway_south
+  sheet: ''
+  object: ''
+  sprites: { intact: doorway-clear, damaged: doorway-clear }
+  fallbackColor: { intact: 0xe8e7ed, damaged: 0xe8e7ed }
+  tileWidth: 1
+  tileHeight: 1
+  flat: false
+  bulletCanPenetrate: false
+  durability: 1
+  minState: intact
+  destroyedBehavior: persist
+  removesColliderOnDamage: false
+  smashEffect: ''
+  lootTableId: null
+  interactable:
+    action: ''
+    requiresItemId: null
+    keyItemId: null
+    narrowInteract: false
+    highlight: false
+    hintKey: ''
+    refusalKey: ''
+    sound: /audio/sfx/footsteps/dirt.ogg
+    wallDoor: false
+    alwaysOpen: true
+    invisible: false
+    triggerInset: 0
+    facing: south

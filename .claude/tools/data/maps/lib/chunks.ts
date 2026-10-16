@@ -6,6 +6,8 @@ import { LAYER_NAMES, groundMaterialOf } from './tiles.ts';
 import { objectSheetFiles } from './paths.ts';
 import { BIOMES, LIQUIDS } from './config/biomes/index.ts';
 import { sampleBiome } from './biome/voronoi.ts';
+import { placeStaticEnemies, type PlacedEnemy } from './static-enemies.ts';
+import { BOSS_OF } from './config/areas.ts';
 
 // The overworld as the game streams it: the whole world grid, with every area's stamped content pasted
 // back in, cut into CHUNK_SIZE-tile squares. The game reads `overworld/manifest.json` first (world size,
@@ -40,6 +42,9 @@ interface ManifestArea {
   ambientMusic: string;
   ambientBed?: string;
   ambientSounds?: string[];
+  // The area's boss (content/data/maps/overworld.yaml): `id` keys its saved health and defeat (<map id>_<boss id>), `type` the
+  // bosses entry, `zone` the circle it stands in, world-local tiles. Absent = none.
+  boss?: { id: string; type: string; zone: { x: number; y: number; radius: number } };
 }
 
 interface Manifest {
@@ -58,6 +63,7 @@ interface Manifest {
   chunks: { cx: number; cy: number; tilesets: string[] }[];
   areas: ManifestArea[];
   interactables: Record<string, unknown>[];
+  placedEnemies: PlacedEnemy[]; // static enemies from the spawn tables (lib/static-enemies.ts), world-local tiles
 }
 
 // Every gid range a tile can come from: the ground registry, then each object sheet. Sorted by firstgid.
@@ -215,12 +221,20 @@ function buildOverworld(grid: Grid, areaMaps: GameMap[]) {
   for (const map of areaMaps) {
     const dx = map.globalPosistion.x - grid.x;
     const dy = map.globalPosistion.y - grid.y;
+    const boss = BOSS_OF.get(map.id);
     areas.push({
       id: map.id,
       name: map.name,
       rect: { x: dx, y: dy, width: map.width, height: map.height },
       difficulty: map.difficulty,
       ambientMusic: map.ambientMusic,
+      ...(boss && {
+        boss: {
+          id: `${map.id}_${boss.bossId}`,
+          type: boss.bossId,
+          zone: { x: dx + boss.zone.x, y: dy + boss.zone.y, radius: boss.zone.radius },
+        },
+      }),
     });
     for (const item of map.interactables) interactables.push(toWorldLocal(item as Record<string, unknown>, dx, dy));
   }
@@ -239,6 +253,7 @@ function buildOverworld(grid: Grid, areaMaps: GameMap[]) {
     chunks: chunks.map((c, i) => ({ cx: c.cx, cy: c.cy, tilesets: tilesets[i] })),
     areas,
     interactables,
+    placedEnemies: placeStaticEnemies(grid, layers, areas.map((a) => a.rect)),
   };
   return { manifest, chunks, layers };
 }

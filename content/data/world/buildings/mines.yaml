@@ -1,4 +1,5 @@
 # mines: the buildings drawn in buildings-mines
+# TODO(placement): dress the fronts with existing props (.claude/tools/art/world/props/models, no new art): the existing mine-yard prop set
 
 - id: mines-headframe-timber
   sheets: [/art/world/outdoor/structures/buildings/buildings-mines.json]

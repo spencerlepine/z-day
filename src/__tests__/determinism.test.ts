@@ -10,7 +10,8 @@ import { SIM_DT } from '../constants';
 import { DebuffType, playerDebuffs } from '../entities/traits/Debuffs';
 import { BuffType } from '../entities/traits/Buffs';
 import { player } from '../entities/actors/Player';
-import { ENEMY_TYPES, EnemyType } from '../entities/actors/EnemyTypes';
+import { ENEMY_TYPES } from '../content/enemies';
+import type { EnemyType } from '../entities/actors/EnemyTypes';
 import { resolveLoot } from '../entities/items/ItemRegistry';
 import { seedSimRandom } from '../Rng';
 import { freshDefaultState, gameStore } from '../state/gameStore';
@@ -38,7 +39,7 @@ const persisted = () => {
 };
 
 const LOOTER = Object.keys(ENEMY_TYPES).find(
-	(t) => ENEMY_TYPES[t as EnemyType].lootTable.length > 0,
+	(t) => ENEMY_TYPES[t as EnemyType].lootTableId !== null,
 ) as EnemyType;
 
 /** A scripted run from a fresh game: vitals ticks, a buff, a hit, and a loot roll every 20 ticks. */

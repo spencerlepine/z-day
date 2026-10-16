@@ -1,2 +1,8 @@
 # only source of mob spawning; id, mobId + weight + min/max count + time-of-day phase/weather conditions; referenced by biomes and rooms
-# done: ambient-rodents, ambient-crows, ambient-bats, wild-dogs, deer-herds (the ambient actor systems). biomes list their tables (spawnTables). TODO_PENDING: enemies, ambient systems gating spawns by the biome's list
+# done: ambient-rodents, ambient-crows, ambient-bats, wild-dogs, deer-herds (the ambient actor systems). biomes list their tables (spawnTables)
+# done: hostile mobs. zombies-<tier> (the wave mix per tier, every biome lists them), forest-bears (forest floor, the deep forests), swamp-lurkers
+#   (static: placed on swamp water by the map generator). Conditions: tiers, surface, the biome's list; placement for static tables.
+#   EnemySystem honours a biome's list for every hostile table
+# done: time-of-day phases (day / night) and weather conditions on every table, read by every system; groups for wave tables (count, followers);
+#   every ambient system spawns only on tiles whose biome lists its table
+# TODO_PENDING: an area condition, rooms pointing here, dawn / dusk phases

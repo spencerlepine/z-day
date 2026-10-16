@@ -21,11 +21,8 @@ import {
 	type ContractEventType,
 } from '../../contract/Events';
 import { Enemy } from '../../entities/actors/Enemy';
-import {
-	ENEMY_TYPES,
-	EnemyType,
-	type EnemyTypeDef,
-} from '../../entities/actors/EnemyTypes';
+import { ENEMY_TYPES } from '../../content/enemies';
+import type { EnemyType, EnemyTypeDef } from '../../entities/actors/EnemyTypes';
 import { PLAYER_STATS } from '../../entities/actors/PlayerConfig';
 import { ITEM_REGISTRY, type ItemDef } from '../../entities/items/ItemRegistry';
 import { ItemCategory } from '../../entities/items/ItemCategory';

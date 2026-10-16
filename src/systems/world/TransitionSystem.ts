@@ -149,6 +149,11 @@ export class TransitionSystem {
 		});
 	}
 
+	/** Hides the location card under a full-screen surface (pause, title); its linger keeps ticking. */
+	setCardVisible(visible: boolean): void {
+		this.locationCard.setVisible(visible);
+	}
+
 	/**
 	 * Fades to black, runs `atBlack` while the screen is covered, holds `holdMs`, and fades back
 	 * in — a transition with no map swap and no card. Input is released as the fade-in starts, the

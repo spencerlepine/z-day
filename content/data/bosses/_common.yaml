@@ -1,0 +1,63 @@
+# schema for every boss in this folder: one file per boss (sand-golem-boss.yaml, ...), each a list of one entry
+# every entry lists every field below; the value here is the field's type ([] list, {} map, '' text, 0 number, false yes/no, null map or null when unused;
+#   an <x>Id field may also be null = none); a list holding one map (inventory, dialogScene.lines) is the shape of each of its elements
+# enforced by content/content.test.ts; loaded by src/content/enemies.ts (with hostile-mobs/) into ENEMY_TYPES
+# a boss is an ordinary enemy plus the `boss` block: the fight (stats, abilities, loot) runs through the same code as a zombie's. It is never
+#   rolled into a wave: an overworld map names its boss and the zone it stands in (data/maps/overworld.yaml `boss`)
+# fields shared with hostile-mobs (see hostile-mobs/_common.yaml for each): id, nameKey / descKey (-> locales boss.<id>.name / .description;
+#   the name is also shown over its health bar), sprite, sheetCell, animations, attackSprite, portrait, sounds, stats, run, death,
+#   lootTableId, inventory, abilities, stamina (a death still on the shared placeholder-boss sheet carries a TODO(art) note, as there). A boss's role is always boss (time-to-kill band boss); it never bleeds the player
+# boss-only fields:
+#   boss: { autoHealPerSecond, music, defeatSting, healthBarScale }
+#     autoHealPerSecond: health regained per second while it is spawned (dormant too: backing off just out of range is no safe place
+#       to heal, for either side); slow on purpose, it punishes a stalled fight without out-healing a real one
+#     music: served track that takes the music layer when it first notices the player, until it dies or the player leaves it
+#     defeatSting: served one-shot played over the battle track fading out when it dies
+#     healthBarScale: width of its floating health bar against an ordinary enemy's (same height)
+#   dialogScene: null = none; else { id, lines: [{ speaker, textKey }] } played once ever, the first time it notices the player.
+#     id is the key the scene is saved under once played (StorySceneId): renaming it makes every save play it again. speaker is a
+#     CharacterId (player, or the boss's own id); textKey -> locales (dialogue.<id>.<n>)
+# persistence (EnemySystem, globalStore): a boss is keyed by <overworld map id>_<boss id>: its health is saved on every hit and when the
+#   player leaves it, and a kill marks it defeated forever
+# TODO_PENDING: phases and attack patterns for every boss but the Sand Golem (they fight with the default melee), xp, their own art
+# TODO(art): concept art for every boss (2d sketches), before their own art
+id: ''
+nameKey: ''
+descKey: ''
+sprite: ''
+sheetCell: 0
+animations: []
+attackSprite: ''
+portrait: ''
+sounds:
+  attackSound: ''
+  hurtSound: ''
+  deathSound: ''
+  spawnSound: ''
+  walkSound: ''
+  idleSound: ''
+  spotSound: ''
+  idleSoundInterval: []
+stats:
+  health: 0
+  attack: 0
+  speed: 0
+  attackRadius: 0
+  attackCooldown: 0
+  awarenessRadius: 0
+  hitboxW: 0
+  hitboxH: 0
+  hitboxOffsetX: 0
+  hitboxOffsetY: 0
+run: { speed: 0, frameDuration: 0 }
+death: { animation: '', frameDuration: 0, groundRowPx: 0 }
+lootTableId: ''
+inventory:
+  - { itemId: '', quantity: 0 }
+abilities: []
+stamina: { max: 0, regenPerSecond: 0, regenDelay: 0, exhaustionDuration: 0 }
+boss: { autoHealPerSecond: 0, music: '', defeatSting: '', healthBarScale: 0 }
+dialogScene:
+  id: ''
+  lines:
+    - { speaker: '', textKey: '' }

@@ -110,7 +110,13 @@ that also appear in easy areas.
 - **Per-map overrides** exist for authored set pieces: a bigger crowd, or a few enemies drawn
   from a harder tier ("a quiet room with two elites"). They're authored in the map generator's
   config alongside the tier, and never inherited by connected rooms.
+- **The streamed overworld has no rooms**, so its population follows the player instead: waves top
+  up the enemies within an active radius to the cap of the tier the player stands on, each spawn
+  rolls the tier and biome of the tile it lands on, and enemies left far behind linger a while
+  before they go. An area border changes what the next waves roll, never what is already alive.
 - Safe maps spawn nothing. Bosses are placed by hand, never rolled.
+- The numbers live in `content/config/enemy-spawning.yaml`; what spawns where is
+  `content/data/spawn-tables/` (a tier's mix, plus tables restricted by biome or ground).
 
 **Principle:** progression = harder tiers further from the start. The starting area must be an
 early tier, with no boss, because the player starts with nothing.
@@ -197,6 +203,8 @@ minimums*, never exact values, so rebalancing stays free:
   food, healing and bandages for a stretch of careful play — so a new player can always get
   through the first few rooms;
 - **late tiers** offer the stronger medicine on average (hard areas may be hungry by design);
+- every enemy fits its role's time-to-kill and hits-to-kill bands on every tier it spawns on, and
+  every boss on its area's tier (`src/__tests__/enemyBalance.test.ts`);
 - ordinary enemies' drop chance stays low;
 - rarity tiers stay ordered.
 

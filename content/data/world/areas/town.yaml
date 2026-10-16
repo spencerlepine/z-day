@@ -25,6 +25,7 @@
     - { block: 12, chance: 0.35, objects: { billboard-*: 2, highway-sign-gantry-*: 1, rest-stop-sign-*: 1, gas-price-sign-*: 1, telephone-pole-*: 2 } }  # TODO(art): billboard-*, highway-sign-gantry-*, rest-stop-sign-*
     - { block: 10, chance: 0.25, objects: { car-wreck-sedan-*: 2, car-wreck-pickup-*: 1, semi-truck-*: 1, tire-single-*: 2, trash-bag-pile-*: 1 } }  # TODO(art): car-wreck-sedan-*, car-wreck-pickup-*, semi-truck-*
     - { block: 8, chance: 0.2, objects: { gas-pump-island-*: 1, ice-machine*: 1, trash-can-*: 1, newspaper-box-*: 1, payphone-*: 1 } }
+    - { block: 12, chance: 0.15, objects: { skeleton-remains-*: 1 } }  # TODO(art): skeleton-remains-* (world/props/remains.yaml)
   decals:
     - { block: 5, chance: 0.25, objects: { asphalt-seam-*: 2, asphalt-patch: 2, tyre-skid-*: 1, oil-stain-*: 1 } }
     - { block: 5, chance: 0.15, objects: { blood-*: 1, scorch-mark-*: 1, newspaper-litter-*: 1 } }
@@ -67,6 +68,7 @@
     - { block: 10, chance: 0.5, objects: { city-bus-*: 2, box-truck-*: 2, semi-truck-*: 2, police-cruiser-*: 1, ambulance-*: 1, fire-truck-*: 1 } }  # TODO(art): semi-truck-*
     - { block: 6, chance: 0.3, objects: { guardrail-*: 3, traffic-cone-*: 2, road-barricade-*: 2, jersey-barrier-*: 1, tire-single-*: 2, trash-bag-pile-*: 1, shopping-cart-*: 1 } }  # TODO(art): guardrail-*
     - { block: 12, chance: 0.3, objects: { highway-sign-gantry-*: 1, billboard-*: 1, telephone-pole-*: 2, mile-marker-*: 1 } }  # TODO(art): highway-sign-gantry-*, billboard-*, mile-marker-*
+    - { block: 12, chance: 0.15, objects: { skeleton-remains-*: 1 } }  # TODO(art): skeleton-remains-* (world/props/remains.yaml)
   decals:
     - { block: 5, chance: 0.25, objects: { asphalt-seam-*: 2, asphalt-patch: 2, tyre-skid-*: 1, oil-stain-*: 1 } }
     - { block: 3, chance: 0.3, objects: { blood-*: 3, scorch-mark-*: 2, newspaper-litter-*: 2, shell-casings: 1 } }
@@ -122,6 +124,7 @@
     - { block: 10, chance: 0.3, objects: { playground-*: 1, backyard-*: 2, above-ground-pool-*: 1, doghouse-chain-*: 1, school-bus-*: 1 } }  # TODO(art): playground-*, backyard-*, above-ground-pool-*, doghouse-chain-*, school-bus-*
     - { block: 4, chance: 0.25, objects: { trash-bag-pile-*: 2, tire-single-*: 1, shopping-cart-*: 1, traffic-cone-*: 1, trash-bin-box-*: 1 } }
     - { block: 4, chance: 0.15, objects: { bush-dense-*: 2, bush-dead-*: 1, rock-medium-*: 1 } }
+    - { block: 12, chance: 0.15, objects: { skeleton-remains-*: 1 } }  # TODO(art): skeleton-remains-* (world/props/remains.yaml)
   decals:
     - { block: 3, chance: 0.2, objects: { blood-*: 1, oil-stain-*: 2, scorch-mark-*: 1, newspaper-litter-*: 2, shell-casings: 1 } }
     - { block: 8, chance: 0.3, objects: { manhole-closed*: 1, storm-drain-grate*: 2 } }
@@ -340,6 +343,7 @@
     - { block: 10, chance: 0.35, objects: { city-bus-burnt-*: 1, box-truck-burnt-*: 1, car-wreck-sedan-*: 2, police-cruiser-burnt-*: 1 } }  # TODO(art): car-wreck-sedan-*
     - { block: 6, chance: 0.3, objects: { city-traffic-light-*: 1, city-cobra-streetlight*: 1, city-concrete-bollard: 1, jersey-barrier-*: 2, road-barricade-*: 1, sandbag-wall-*: 1, concertina-wire-*: 1, burn-barrel-*: 1 } }
     - { block: 4, chance: 0.15, objects: { bush-dead-*: 2, dead_trunk: 1 } }
+    - { block: 12, chance: 0.15, objects: { skeleton-remains-*: 1 } }  # TODO(art): skeleton-remains-* (world/props/remains.yaml)
   decals:
     - { block: 4, chance: 0.25, objects: { scorch-mark-*: 3, shell-casings: 2, blood-*: 1, bomb-crater-*: 1 } }  # TODO(art): bomb-crater-*
     - { block: 4, chance: 0.3, objects: { bomb-crater-*: 1, asphalt-seam-*: 2, asphalt-patch: 1, newspaper-litter-*: 1 } }  # TODO(art): bomb-crater-*
@@ -458,6 +462,7 @@
     - { block: 5, chance: 0.4, objects: { trailer-clutter-*: 4, clothesline-*: 2, propane-tank-*: 2, satellite-dish-*: 2, trash-bag-pile-*: 2, tire-pile-2-*: 1 } }  # TODO(art): trailer-clutter-*
     - { block: 10, chance: 0.3, objects: { rv-camper-*: 1, car-wreck-pickup-*: 1, car-wreck-sedan-*: 1, doghouse-chain-*: 1, mailbox-*: 2, basketball-hoop-*: 1 } }  # TODO(art): rv-camper-*, car-wreck-pickup-*, car-wreck-sedan-*, doghouse-chain-*
     - { block: 4, chance: 0.2, objects: { bush-dead-*: 2, tall-grass-dry: 2, tumbleweed: 1, rock-medium-*: 1 } }
+    - { block: 12, chance: 0.15, objects: { skeleton-remains-*: 1 } }  # TODO(art): skeleton-remains-* (world/props/remains.yaml)
   decals:
     - { block: 3, chance: 0.2, objects: { oil-stain-*: 2, blood-*: 1, newspaper-litter-*: 1, scorch-mark-*: 1 } }
     - { block: 5, chance: 0.15, objects: { puddle-*: 1 } }

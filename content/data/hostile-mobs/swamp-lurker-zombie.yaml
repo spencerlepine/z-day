@@ -1,0 +1,68 @@
+# A drowned rotter that never leaves the water: it watches from below, then lobs poison. A static enemy: never rolled
+# into a wave, placed on swamp water by the map generator (spawn-tables/swamp-lurkers.yaml). submerged: it never walks, it cycles
+# under, emerge, notice, surfaced (throwing) and sink, and cannot be hit while under or mid-emerge / sink. The throw sheet releases
+# the ball on frame 3 of its 12 fps throw (windup 0.25).
+- id: swamp-lurker-zombie
+  nameKey: hostile-mob.swamp-lurker-zombie.name
+  descKey: hostile-mob.swamp-lurker-zombie.description
+  role: fodder
+  sprite: /art/world/characters/hostile/enemies/swamp-lurker-zombie/
+  sheetCell: 0
+  animations: [underwater, emerge, creep, notice, throw, plop]
+  attackSprite: /art/world/characters/hostile/enemies/swamp-lurker-zombie/16x16-throw-sheet.png
+  portrait: /art/world/characters/hostile/enemies/swamp-lurker-zombie/128x128-profile-pic.png
+  sounds:
+    attackSound: /audio/sfx/enemies/poison-ball-throw.ogg
+    hurtSound: /audio/sfx/enemies/swamp-zombie-hurt.ogg
+    deathSound: /audio/sfx/enemies/swamp-zombie-death.ogg
+    spawnSound: ''
+    walkSound: ''
+    idleSound: /audio/sfx/enemies/swamp-zombie-idle.ogg
+    spotSound: /audio/sfx/enemies/swamp-zombie-spot.ogg
+    idleSoundInterval: [6, 12]
+  stats:
+    health: 60
+    attack: 0
+    speed: 0
+    attackRadius: 0
+    attackCooldown: 2
+    awarenessRadius: 6
+    hitboxW: 12
+    hitboxH: 10
+    hitboxOffsetX: 6
+    hitboxOffsetY: 8
+  run: { speed: 0, frameDuration: 0.1 }
+  death: { animation: plop, frameDuration: 0, groundRowPx: 18 }  # TODO(art): a death sheet (dies on its plop sheet)
+  lootTableId: zombie-pocket-drops
+  biteCausesBleed: 0
+  inventory: []
+  abilities:
+    - kind: throw
+      id: poison-ball
+      projectileId: poison-ball
+      sound: /audio/sfx/enemies/poison-ball-throw.ogg
+      impactSound: /audio/sfx/enemies/poison-ball-impact.ogg
+      damage: 6
+      rangeTiles: 7
+      cooldown: 2
+      cooldownJitter: 0.5
+      windup: 0.25
+      animation: throw
+      accuracyRadius: 1.2
+      throwSpeed: 11
+      fuseTimer: 0.2
+      blastRadius: 1.25
+      damageType: poison
+      debuff: { type: poison }
+  stamina: null
+  sprint: null
+  passive: null
+  submerged:
+    emergeRadius: 6
+    sinkRadius: 9
+    throwsPerSurface: 3
+    maxSurfacedSeconds: 8
+    resurfaceDelay: 2.5
+    emergeSound: /audio/sfx/enemies/swamp-zombie-emerge.ogg
+    sinkSound: /audio/sfx/enemies/swamp-zombie-sink.ogg
+  wildlife: false

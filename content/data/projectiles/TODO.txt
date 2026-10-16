@@ -1,7 +1,7 @@
 # one file per source (thrown, rounds, hostile); every entry inherits _common. Loaded by src/content/projectiles.ts; items name one with metadata._projectileId, which src/content/items.ts expands into the throw keys the engine reads (_throwType, _projectileSprite, _trailParticle, ...)
-# done: grenade, molotov, flare, potato (thrown); rocket, tank-shell, mortar-shell (rounds, incl. every mounted gun's round.ammo); fireball, poison-ball (hostile-mob abilities, EnemySystem)
+# done: grenade, molotov, flare, potato (thrown); rocket, tank-shell, mortar-shell (rounds, incl. every mounted gun's round.ammo); fireball, poison-ball (hostile-mob / boss throw abilities name them by projectileId, as the soldier's lob names grenade)
 # done: the shared flight, blast feel and sounds in content/config/throwables.yaml
 # TODO_PENDING: hitbox, pierce, lifetime, onHit (status-effects applications; today the item's or ability's _debuff) once the engine reads them
-# TODO_PENDING: a plain hostile throw still names its icon (`_sprite: grenade`) and every number in EnemySystem / EnemyTypes.ts; moves with hostile-mobs/
+# done: enemy throw numbers and debuffs are on the abilities in data/hostile-mobs, data/bosses. Kept in code: the icon a hostile throw with no projectile sprite flies as (EnemySystem HOSTILE_THROW_ICON: grenade), since a hostile throw has no item to draw
 # TODO_PENDING: the hitscan bullet tracer (CombatSystem TRACER_*) and the HUD heat bar (HeatBar.ts) are shared by every gun, not projectiles; give them a config when guns/HUD migrate
 # rules kept in code (systems/gameplay/ThrowableSystem.ts): each ThrowType's flight and landing, the 8x8 collision box and wall clearance, debug colours, placeholder tints, fallback stats for a malformed item

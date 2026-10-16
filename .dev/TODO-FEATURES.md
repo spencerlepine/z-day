@@ -1,62 +1,13 @@
 ## Launch Blockers
 
-Render title screen ABOVE player head! not centered..
+- Prompt review FINISH-V2-INDOORS.md
 
-N. Areas (content/data/world/areas/*.yaml + rooms/*.yaml, every TODO(art) note)
-  -> Make sure ALL art is drawn for a given area (buildings, outdoor walls, objects, indoors)
-  -> Launch agent for one area: POPULATE-AN-AREA.md
+## Training Blockers
 
--> Failing unit tests:
-```
-What's left (17), not fixable without new content or generator work:
-- content.test.ts (12): biome and overworld.yaml entries point at terrain sheets, tree/rock sheets and audio files that haven't been made yet.
-- assetUsage.test.ts (1): 32 music and ambience files show as unused. This check skips content/data/maps and content/data/biomes on purpose until the missing audio exists (TODO_PENDING at line 85). Several flagged tracks are actually used in overworld.yaml, e.g. woods-hollow-pines.ogg, so many of these should clear once that skip is lifted.
-- lootTables.test.ts (3): every generated map currently has zero interactables, so there are no containers to drop loot. These pass once the generator places containers.
-
-Two things to come back to:
-- Door test: when the generator starts placing indoor doors, it's worth adding a test that walking through a door lands you off every trigger. That's what the deleted area-exit test used to check.
-```
-
-- content/*.yml migration
-  -> Migrate enemies + loot tables, + spawn tables!? - /Users/notspencer/workplace/z-day/src/entities/actors/EnemyTypes.ts
-  -> Beds/Indoor (walls, rooms, objects, decor, decals, ...)
-
-- MAP-V2-TODO.md -> finish the new map generator (just need room transitions..)
-  -> AREAS -> DOORS/HATCHES -> INDOOR ROOMS -> NESTED-INDOOR (attic, basement, dungeon, cave, maze/church)
-  -> Loot tables, survivabiliity, get unit tests passing again!?!!!
-  -> Map improvement: GRIDNESS of a town. populate in grid or sprawled, then add roads in grid-like placess
-```
-attic
-ground floor
-basement
-
-church underground -> BSP Trees
-Dungeons/caves -> Cellular Automata
-Mines -> Tunneling Algorithms
-
-https://www.gridsagegames.com/blog/2014/06/procedural-map-generation/
-
-
-
-buildings:
-https://www.gamedeveloper.com/programming/2d-procedurally-generated-world-building-in-unity
-
-
-
-walls?
-https://en.wikipedia.org/wiki/Maze_generation_algorithm#Recursive_division_method
-```
-  -> Indoor rooms + doors
-  -> Area Structures / Props
-  -> Area path / road / sidewalk
-  -> Area walls fences / waist-high
-  -> Interactables/Chests
-
--> Bomb suit to protect against explosives!
--> Enemy spawn tables for the game? Like loot tables? We add an enemy to the registery, And then the game automatically pulls it into the correct difficulty spawn table? [CONTENT/*.YAML] - simple solution.
--> Dead dear sprite (like shopping cart art)
--> Skeleton in overworld!!
--> Bear carpet floor decal for spawn cabin!
+Audit the AI setup again
+  ->  Does it still increment count for ROOMS/AREAS for overworld/indoor?!
+  -> Add rewards for more organic player movement? more organic, not jitter
+  -> Is API good? is input/output good? Will this be a good stand-alone AI Player?
 
 ## Guidelines
 
@@ -68,6 +19,8 @@ https://en.wikipedia.org/wiki/Maze_generation_algorithm#Recursive_division_metho
 -If you need human approval, use the built-in question tool: render short title summarize what to play-test or validate (like art, with file path links), and then two choices APPROVED/UNAPPROVED/<COMMENTS>
 
 ## Ideas
+
+- More area content? -> POPULATE-AN-AREA.md
 
 ### Brainstorm: aligator enemy
 

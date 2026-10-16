@@ -10,6 +10,9 @@
 #   difficulty: map difficulty tier (data/balance/targets.yaml tiers): what spawns, which gated loot rows roll, and the region floor the
 #     generator stocks the area to. Assigned by walking distance from 001 along the exits (0-1 moderate, 2-3 dangerous, 4-6 hostile,
 #     7-9 nightmare, 10+ hell), one step gentler for pastoral areas and one harder for military / medical / urban-ruin ones
+#   boss: absent = none; else the area's one boss: bossId -> bosses id, zone { x, y, radius }: a circle in map tiles (from its top-left)
+#     the boss stands at a random open point of whenever the player comes near (dormant until approached). Saved as <map id>_<bossId>:
+#     its health between visits and, once killed, defeated forever. Never on the start area (it must stay early and boss-free)
 #   exits -> map ids reachable by walking off this map's edge (both ends list each other)
 #   interactables: doors, hatches, containers placed by the generator from the seed; absent = none
 id: overworld
@@ -46,6 +49,7 @@ maps:
     biome: dense-forest
     music: /audio/music/hidden-temple-idol.ogg
     difficulty: dangerous
+    boss: { bossId: forest-druid-boss, zone: { x: 50, y: 50, radius: 12 } }
     exits: [022_overworld, 042_overworld]
 
   - id: 013_overworld
@@ -87,6 +91,7 @@ maps:
     biome: forest
     music: /audio/music/swamp-bog-light.ogg
     difficulty: dangerous
+    boss: { bossId: mutant-plant-boss, zone: { x: 50, y: 50, radius: 12 } }
     exits: [004_overworld, 008_overworld]
 
   - id: 017_overworld
@@ -95,6 +100,7 @@ maps:
     biome: plains
     music: /audio/music/prison-cell-block.ogg
     difficulty: nightmare
+    boss: { bossId: buff-tank-boss, zone: { x: 60, y: 60, radius: 12 } }
     exits: [010_overworld, 009_overworld]
 
   - id: 018_overworld
@@ -103,6 +109,7 @@ maps:
     biome: forest
     music: /audio/music/asylum-quiet-ward.ogg
     difficulty: hell
+    boss: { bossId: trickster-boss, zone: { x: 50, y: 50, radius: 12 } }
     exits: [026_overworld, 028_overworld]
 
   # spooky
@@ -137,6 +144,7 @@ maps:
     biome: plains
     music: /audio/music/nuclear-half-life.ogg
     difficulty: hell
+    boss: { bossId: mad-scientist-boss, zone: { x: 70, y: 70, radius: 12 } }
     exits: [009_overworld]
 
   - id: 021_overworld
@@ -169,6 +177,7 @@ maps:
     biome: urban
     music: /audio/music/junkyard-scrap-heap.ogg
     difficulty: nightmare
+    boss: { bossId: junkyard-titan-boss, zone: { x: 50, y: 50, radius: 12 } }
     exits: [017_overworld, 020_overworld]
 
   - id: 024_overworld
@@ -177,6 +186,7 @@ maps:
     biome: desert
     music: /audio/music/oil-field-pumpjack.ogg
     difficulty: nightmare
+    boss: { bossId: sand-golem-boss, zone: { x: 60, y: 60, radius: 12 } }
     exits: [038_overworld, 027_overworld]
 
   # dry / mining / western
@@ -186,6 +196,7 @@ maps:
     biome: badlands
     music: /audio/music/mineshaft-2-black-vein.ogg
     difficulty: nightmare
+    boss: { bossId: miner-cave-boss, zone: { x: 60, y: 60, radius: 12 } }
     exits: [033_overworld, 023_overworld]
 
   - id: 008_overworld
@@ -210,6 +221,7 @@ maps:
     biome: stone
     music: /audio/music/mineshaft-3-the-bottom.ogg
     difficulty: nightmare
+    boss: { bossId: mt-rocky-boss, zone: { x: 40, y: 40, radius: 12 } }
     exits: [024_overworld, 026_overworld]
 
   # military
@@ -308,6 +320,7 @@ maps:
     biome: urban
     music: /audio/music/gotham-gaslight.ogg
     difficulty: hostile
+    boss: { bossId: sewer-sludge-boss, zone: { x: 70, y: 70, radius: 12 } }
     exits: [022_overworld, 016_overworld]
 
   - id: 037_overworld

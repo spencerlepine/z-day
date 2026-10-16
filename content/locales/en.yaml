@@ -342,6 +342,8 @@ item.headlamp.name: Headlamp
 item.headlamp.description: A caver's elastic-strap headlamp. A beam of light wherever you look, and that is all it does. Needs a battery in your pack.
 item.leatherJacket.name: Leather Jacket
 item.leatherJacket.description: A battered biker jacket. Light, quiet, and it takes a bite before you do.
+item.bombSuit.name: Bomb Suit
+item.bombSuit.description: A bomb disposal suit. Shrugs off a blast, but you waddle in it.
 
 # mounted weapons (content/data/mounted-weapons; <id> is the MountedWeaponId)
 mounted-weapon.mounted_50cal.name: M2 .50 Cal
@@ -379,3 +381,69 @@ interactable.industrial_door.locked: I need a key
 interactable.vault_door.locked: The vault is sealed
 interactable.warehouse_door.locked: The loading bay is locked
 interactable.lab_door.locked: The lab is sealed
+
+# hostile mobs (content/data/hostile-mobs; <id> is the mob id): the Monsterdex card's title and flavour line
+hostile-mob.walker-zombie.name: "Walker"
+hostile-mob.walker-zombie.description: "A slow, dead-eyed wanderer that drifts toward noise — harmless alone, lethal in a crowd."
+hostile-mob.hunchback-zombie.name: "Hunchback"
+hostile-mob.hunchback-zombie.description: "Bent double, long arms dragging — slow, but it takes a beating."
+hostile-mob.crawler-zombie.name: "Crawler"
+hostile-mob.crawler-zombie.description: "Legs gone, it drags itself across the ground after anything warm."
+hostile-mob.tank-zombie.name: "Tank"
+hostile-mob.tank-zombie.description: "A hulking corpse that shrugs off punishment — strong, but slow."
+hostile-mob.skele-zombie.name: "Skeleton"
+hostile-mob.skele-zombie.description: "Little left but bone and sinew, rattling after the living."
+hostile-mob.lab-zombie.name: "Lab Scientist"
+hostile-mob.lab-zombie.description: "A lab worker still in a bloodied coat, shuffling through the halls it once ran."
+hostile-mob.construction-zombie.name: "Construction Worker"
+hostile-mob.construction-zombie.description: "A site worker in a battered hard hat, still swinging at everything that moves."
+hostile-mob.tundra-zombie.name: "Tundra Zombie"
+hostile-mob.tundra-zombie.description: "Frozen blue and wrapped in rags, it keeps walking long after the cold should have stopped it."
+hostile-mob.sundried-zombie.name: "Sundried Zombie"
+hostile-mob.sundried-zombie.description: "Sunburnt and shredded, baked leathery by the desert sun."
+hostile-mob.graveyard-zombie.name: "Graveyard Zombie"
+hostile-mob.graveyard-zombie.description: "Grey and pale, freshly clawed out of the ground."
+hostile-mob.prison-zombie.name: "Inmate"
+hostile-mob.prison-zombie.description: "Still in its prison uniform, and still looking for a way out."
+hostile-mob.lazy-zombie.name: "Lazy Harry"
+hostile-mob.lazy-zombie.description: "Too lazy to get up — it won't chase you, but stay out of arm's reach."
+hostile-mob.soldier-zombie.name: "Soldier"
+hostile-mob.soldier-zombie.description: "A swollen corpse that keeps its distance and lobs grenades, then shuffles off to throw again."
+hostile-mob.sprinter-zombie.name: "Sprinter"
+hostile-mob.sprinter-zombie.description: "A fresh corpse that charges at full tilt the moment it spots you, until its lungs give out."
+hostile-mob.swamp-lurker-zombie.name: "Swamp Lurker"
+hostile-mob.swamp-lurker-zombie.description: "A drowned rotter that never leaves the water. It watches from below, then lobs poison."
+hostile-mob.grizzly-bear.name: "Grizzly Bear"
+hostile-mob.grizzly-bear.description: "A scarred old bear gone wrong. Nothing in these woods hits harder."
+hostile-mob.spirit-bear.name: "Spirit Bear"
+hostile-mob.spirit-bear.description: "A pale bear that turns up once in a long while. It is worse than the grizzly ones."
+
+# bosses (content/data/bosses): the name over the health bar and on the Monsterdex card
+boss.forest-druid-boss.name: "Antler Druid"
+boss.forest-druid-boss.description: "An antlered druid of the deep woods, wreathed in bark and moss, who calls the forest up against intruders."
+boss.junkyard-titan-boss.name: "Junkyard Titan"
+boss.junkyard-titan-boss.description: "A hulking heap of scrap and wrecked cars, hurling its own junk at anyone who comes near."
+boss.mt-rocky-boss.name: "Mountain Crusher"
+boss.mt-rocky-boss.description: "A living slab of mountain that tears loose boulders and hurls them down on the valley."
+boss.sewer-sludge-boss.name: "Sludge King"
+boss.sewer-sludge-boss.description: "A bloated tyrant of the sewers, wired into the pipes and wading in its own filth."
+boss.swamp-boss.name: "Bog Horror"
+boss.swamp-boss.description: "A poison-sodden horror of the bog, lobbing bloated bombs of venom."
+boss.trickster-boss.name: "The Trickster"
+boss.trickster-boss.description: "A skeletal, lanky lunatic with wild white hair and a manic grin, cackling as it stalks its prey."
+boss.buff-tank-boss.name: "Ironhide"
+boss.buff-tank-boss.description: "Pure muscle wrapped in rocky armour, with nothing on its mind but charging straight through you."
+boss.miner-cave-boss.name: "Cave Weaver"
+boss.miner-cave-boss.description: "A thing that lives in the mine, strung with webbing and dropping the roof on trespassers."
+boss.mutant-plant-boss.name: "Overgrowth"
+boss.mutant-plant-boss.description: "A monstrous Venus flytrap grown huge in the botanical gardens, spitting out lesser plants."
+boss.mad-scientist-boss.name: "The Mad Doctor"
+boss.mad-scientist-boss.description: "Half man, half experiment, crackling with current at the heart of the lab."
+boss.sand-golem-boss.name: "Sand Golem"
+boss.sand-golem-boss.description: "A towering boss that hurls fireballs as it closes, then flattens everything around it with a ground slam."
+
+# dialogue scenes (a boss's dialogScene; <id> is the StorySceneId, <n> the line)
+dialogue.sandGolemBossTaunt.1: "Hello, I'll defeat you"
+dialogue.sandGolemBossTaunt.2: "Never!"
+dialogue.sandGolemBossTaunt.3: "Wanna bet?"
+dialogue.sandGolemBossTaunt.4: "I'll have you on your knees! Muahahaha"

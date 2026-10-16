@@ -201,15 +201,17 @@ export interface MapChunk {
 }
 
 /**
- * An authored boss placement: which boss type, where it stands, and the id its
- * defeated-forever flag and persisted health are stored under.
+ * An authored boss placement in a room: which boss type, where it stands, and the id its
+ * defeated-forever flag and persisted health are stored under. The streamed overworld holds many
+ * areas, so it carries none of these: each area names its own boss and zone instead
+ * (`OverworldArea.boss`, from `content/data/maps/overworld.yaml`), keyed `<map id>_<boss id>`.
  *
  * This is the same precedent as `interactables` — authored per-map content that needs no
  * runtime plumbing beyond being read. It sits on the map rather than on the enemy type
  * because placement and behaviour are independent: `EnemyType.SAND_GOLEM_BOSS` says what a boss does,
  * this says which room it headlines.
  *
- * **It must be emitted by `.claude/tools/data/maps/generate-maps.mjs`, not typed into a map
+ * **It must be emitted by the map generator (`.claude/tools/data/maps`), not typed into a map
  * JSON.** The generator deletes and rewrites every generated map file, so a
  * hand-edited placement is lost on the next run.
  */
@@ -227,17 +229,21 @@ export interface MapBoss {
 }
 
 /**
- * An enemy authored onto a fixed tile — a swamp zombie in the water — emitted by
- * `generate-maps.mjs` (`CONFIG.waterEnemies`) like `MapBoss`, never typed into a map JSON.
+ * A static enemy on a fixed tile — a swamp lurker in the water. On the overworld the map generator
+ * places them from a spawn table's `placement` (`.claude/tools/data/maps/lib/static-enemies.ts`, into
+ * the manifest's `placedEnemies`), never typed into a map JSON; `EnemySystem.updateStatic` brings each
+ * up near the player and puts it away again, and its kill is remembered for the table's `respawnDelay`.
  */
 export interface MapPlacedEnemy {
-	/** Unique across every map. */
+	/** Unique across every map: `<tableId>_<x>_<y>` for a generated one. Keys its kill in `globalStore.staticEnemyKills`. */
 	id: string;
 	/** An `EnemyType`; typed loosely because the value comes from JSON. */
 	type: string;
 	/** Tile coordinates, not pixels. */
 	x: number;
 	y: number;
+	/** The spawn table it was placed from, whose `placement.respawnDelay` keeps a kill dead. Absent = respawns with its map. */
+	tableId?: string;
 }
 
 /**
@@ -246,7 +252,7 @@ export interface MapPlacedEnemy {
  * in the generator config (`spawn`), like `difficulty`, and not inherited by the rooms behind it.
  */
 export interface MapSpawnOverride {
-	/** Room-wide cap on live wave enemies, replacing `MAX_ENEMY_COUNT` and the indoor area cap. */
+	/** Room-wide cap on live wave enemies, replacing the tier's `maxEnemies` (content/config/enemy-spawning.yaml) and the indoor area cap. */
 	maxEnemies?: number;
 	/** Tier whose enemy types and pacing the waves roll, in place of the map's `difficulty`. */
 	tier?: Difficulty;

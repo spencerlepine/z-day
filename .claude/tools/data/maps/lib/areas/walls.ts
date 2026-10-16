@@ -40,13 +40,15 @@ export interface Enclosure {
 
 const FENCE_SHEET = 'fences';
 // A decor fence family's piece names, by the cardinal neighbours a cell joins (first that exists wins).
+// Both sheet namings name a corner for its two ARMS, not where it sits on the ring (v1 WALL_PIECE_BY_JOIN /
+// FencePiece): the ring's top-left corner joins south and east, so it is `corner-se` / `corner-east-south`.
 const PIECES: Record<string, string[]> = {
   h: ['horizontal'],
   v: ['vertical'],
-  se: ['corner-nw', 'corner-east-south'],
-  sw: ['corner-ne', 'corner-west-south'],
-  ne: ['corner-sw', 'corner-east-north'],
-  nw: ['corner-se', 'corner-west-north'],
+  se: ['corner-se', 'corner-east-south'],
+  sw: ['corner-sw', 'corner-west-south'],
+  ne: ['corner-ne', 'corner-east-north'],
+  nw: ['corner-nw', 'corner-west-north'],
   e: ['end-west', 'horizontal'],
   w: ['end-east', 'horizontal'],
   s: ['end-north', 'vertical'],

@@ -1,0 +1,39 @@
+# Junkyard boss: a titan built out of scrap. TODO: throws cars, metal and junk (a lobbed throw ability, several junk projectiles in
+# projectiles/hostile.yaml). Registered ahead of its art and mechanics: the placeholder boss sheets, the Sand Golem's voice and music, the
+# default melee. TODO-HUMAN: placeholder flavour copy and tuning.
+- id: junkyard-titan-boss
+  nameKey: boss.junkyard-titan-boss.name
+  descKey: boss.junkyard-titan-boss.description
+  sprite: /art/world/characters/hostile/bosses/placeholder-boss/
+  sheetCell: 40
+  animations: [idle, run, attack, spawn]
+  attackSprite: /art/world/characters/hostile/bosses/placeholder-boss/40x40-attack-sheet.png
+  portrait: /art/world/characters/hostile/bosses/placeholder-boss/128x128-dialog-potrait.png
+  sounds:
+    attackSound: /audio/sfx/voice/sand-golem-boss/attack.ogg
+    hurtSound: /audio/sfx/voice/sand-golem-boss/hurt.ogg
+    deathSound: /audio/sfx/voice/sand-golem-boss/death.ogg
+    spawnSound: /audio/sfx/voice/sand-golem-boss/idle.ogg
+    walkSound: /audio/sfx/footsteps/stomp.ogg
+    idleSound: /audio/sfx/voice/sand-golem-boss/idle.ogg
+    spotSound: /audio/sfx/voice/zombie/spot.ogg
+    idleSoundInterval: [3, 6]
+  stats:
+    health: 2000
+    attack: 20
+    speed: 0.7
+    attackRadius: 1.8
+    attackCooldown: 1.2
+    awarenessRadius: 7
+    hitboxW: 20
+    hitboxH: 26
+    hitboxOffsetX: 10
+    hitboxOffsetY: 2
+  run: { speed: 0.7, frameDuration: 0.08333333333333333 }
+  death: { animation: death, frameDuration: 0.1, groundRowPx: 28 }  # TODO(art): its own death sheet (dies on the shared placeholder-boss one)
+  lootTableId: placeholder-boss-drops
+  inventory: []
+  abilities: []
+  stamina: null
+  boss: { autoHealPerSecond: 4, music: /audio/music/boss-3-overload.ogg, defeatSting: /audio/music/victory-sting.ogg, healthBarScale: 2.5 }
+  dialogScene: null

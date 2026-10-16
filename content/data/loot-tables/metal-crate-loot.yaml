@@ -21,6 +21,7 @@
     - { itemId: revolver, chance: 0.06, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
     - { itemId: motorcycleHelmet, chance: 0.06, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
     - { itemId: bodyArmor, chance: 0.05, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
+    - { itemId: bombSuit, chance: 0.01, minQuantity: 1, maxQuantity: 1, minDifficulty: hostile }
     - { itemId: dynamite, chance: 0.05, minQuantity: 1, maxQuantity: 2, minDifficulty: '' }
     - { itemId: explodingPotato, chance: 0.06, minQuantity: 1, maxQuantity: 2, minDifficulty: '' }
     - { itemId: potatoLauncher, chance: 0.05, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }

@@ -4,7 +4,7 @@
 - id: brown-bat
   aiType: bat
   sprite: /art/world/characters/passive/animals/bat/
-  animations: [idle, fly]
+  animations: [idle, fly]  # TODO(art): a death sheet (it vanishes on the kill)
   lootTableId: null
   sounds:
     # placeholders until the bat has its own voice: the rat's squeak, the crow's wing-flap

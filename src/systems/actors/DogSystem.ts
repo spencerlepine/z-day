@@ -38,7 +38,11 @@ import {
 } from '../../entities/actors/DogTypes';
 import { DOG_AI_CONFIG, MAX_TAMED_DOGS } from '../../content/aiTypes';
 import { passiveMobsById } from '../../content/passiveMobs';
-import { rollSpawnCount, SPAWN_TABLES } from '../../content/spawnTables';
+import {
+	rollSpawnCount,
+	SPAWN_TABLES,
+	spawnTableActive,
+} from '../../content/spawnTables';
 import { animationRow, Direction } from '../../entities/Direction';
 import { Enemy, EnemyState } from '../../entities/actors/Enemy';
 import { PathStatus, PathStep } from '../../entities/Entity';
@@ -71,7 +75,6 @@ import {
 	rollWanderPause,
 	rollWeighted,
 	separateFromBodies,
-	spawnFieldFor,
 	playerCenter,
 	sprintSpeed,
 	stallRepath,
@@ -84,6 +87,8 @@ import {
 	triggerAlertIcon,
 	WanderLegEvent,
 	withinHysteresis,
+	spawnMoment,
+	tableSpawnFieldFor,
 } from './AiShared';
 import { PLAY_TESTING_MAP_ID } from '../../RunMode';
 import { drawAlertIcon } from '../feedback/AlertIcon';
@@ -107,7 +112,7 @@ import { simRandom } from '../../Rng';
 /** Every dog breed by mob id: the `passive-mobs/` entries driven by the dog AI. */
 const DOG_TYPES = passiveMobsById<DogTypeDef>('dog');
 
-// TODO_PENDING: biomes and rooms will name their spawn tables; until then every outdoor map rolls this one.
+// Rolled on every outdoor map, on the tiles whose biome lists it.
 const SPAWN_TABLE = SPAWN_TABLES['wild-dogs'];
 const SPAWN_WEIGHTS = SPAWN_TABLE.entries.map((e) => ({
 	type: e.mobId,
@@ -324,6 +329,7 @@ export class DogSystem {
 			}
 			return;
 		}
+		if (!spawnTableActive(SPAWN_TABLE, spawnMoment())) return;
 		if (simRandom() > SPAWN_TABLE.chance) return;
 		this.spawnBatch(chunk, rollSpawnCount(SPAWN_TABLE.count));
 	}
@@ -411,11 +417,12 @@ export class DogSystem {
 		const types: string[] = [];
 		for (let i = 0; i < count; i++) types.push(this.pickRandomType());
 
-		const field = spawnFieldFor(
+		const field = tableSpawnFieldFor(
 			this.mapSystem,
 			this.collisionWorld,
 			chunk,
 			playerCenter(),
+			SPAWN_TABLE.id,
 		);
 		const positions = pickSpawnPositions(
 			{

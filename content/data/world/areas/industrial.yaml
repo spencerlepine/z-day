@@ -249,6 +249,7 @@
     - { block: 12, chance: 0.25, objects: { tank-*-static-*: 1, humvee-*-static-*: 1, tank-wreck-*: 1, army-tent-*: 1, boom-gate-*: 1 } }  # TODO(art): tank-wreck-*
     - { block: 8, chance: 0.3, objects: { rubble-pile-*: 3, concrete-slab-fallen-*: 1, sandbag-nest-*: 1, ceiling-beam-collapsed-*: 1 } }
     - { block: 4, chance: 0.15, objects: { bush-dead-*: 2, tall-grass-dry: 1 } }
+    - { block: 12, chance: 0.15, objects: { skeleton-remains-*: 1 } }  # TODO(art): skeleton-remains-* (world/props/remains.yaml)
   decals:
     - { block: 3, chance: 0.3, objects: { oil-stain-*: 3, oil-puddle-*: 2, scorch-mark-*: 1, shell-casings: 1 } }
     - { block: 4, chance: 0.25, objects: { scorch-mark-*: 3, shell-casings: 2, blood-*: 1, bomb-crater-*: 1 } }  # TODO(art): bomb-crater-*
@@ -362,6 +363,7 @@
     - { block: 8, chance: 0.25, objects: { shipping-container-*: 2, dumpster-green-*: 1, dumpster-blue-*: 1 } }
     - { block: 12, chance: 0.5, objects: { car-crusher-*: 1, scrap-magnet-crane-*: 1 } }  # TODO(art): car-crusher-*, scrap-magnet-crane-* (world/props/junk.yaml)
     - { block: 10, chance: 0.2, objects: { doghouse-chain-*: 1, radio-mast-snapped: 1, telephone-pole-*: 1 } }  # TODO(art): doghouse-chain-* (world/props/junk.yaml)
+    - { block: 12, chance: 0.15, objects: { skeleton-remains-*: 1 } }  # TODO(art): skeleton-remains-* (world/props/remains.yaml)
     # TODO(art): car-pile-mound-* (Junkyard Titan boss arena mounds)
   decals:
     - { block: 3, chance: 0.3, objects: { oil-stain-*: 3, oil-puddle-*: 2, scorch-mark-*: 1 } }

@@ -5,7 +5,7 @@
 - id: rat
   aiType: rodent
   sprite: /art/world/characters/passive/animals/rat/
-  animations: [idle, run]
+  animations: [idle, run]  # TODO(art): a death sheet (it vanishes on the kill)
   lootTableId: null
   sounds:
     # shared with the mouse: one rat recording reads fine for a mouse at this distance.

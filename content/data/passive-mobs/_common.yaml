@@ -7,7 +7,8 @@
 #   id: unique across this folder; also the id spawn-tables/ refers to (mobId) and the type saved in a room snapshot
 #   aiType: rodent | crow | bat | deer | dog; which behaviour drives it, and which ai-types/<aiType>.yaml tuning it shares
 #   sprite: served folder holding one <animation>.json + strip png per entry of animations (e.g. /art/world/characters/passive/animals/rat/)
-#   animations: states the mob needs, each a <animation>.json in the sprite folder; a `death` entry is played on the kill (DeathAnimationSystem), on the ground row hitboxOffsetY + hitboxH
+#   animations: states the mob needs, each a <animation>.json in the sprite folder; a `death` entry is played on the kill (DeathAnimationSystem), on the ground row hitboxOffsetY + hitboxH.
+#     A mob with no `death` vanishes on the kill and carries a `# TODO(art): a death sheet` note on this line, or content/content.test.ts fails
 #   lootTableId: -> loot-tables id rolled when it is killed; null = drops nothing (or can't be killed)
 #   sounds: map of served audio paths; a null path = silent for that event. Keys depend on aiType (rodent: peepSound, walkSound, scurrySound, peepIntervalRange [min, max] seconds)
 #   stats: map of per-mob tuning, keys depend on aiType (rodent: speed tiles/s, run {speed, frameDuration}, startleRadius tiles, hitboxW/H/OffsetX/OffsetY px)

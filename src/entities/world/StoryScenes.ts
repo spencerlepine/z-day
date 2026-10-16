@@ -17,7 +17,7 @@
  *
  * Nothing here reaches for PixiJS, the store, or the DOM. It is stat-block data in the sense
  * `entities/` means it — a developer authoring a conversation edits this file (or, for a
- * boss's pre-fight taunt, that boss's `dialogScene` in `EnemyTypes.ts`) and nothing else.
+ * boss's pre-fight taunt, that boss's `dialogScene` in `content/data/bosses/<id>.yaml`, its lines in the locales) and nothing else.
  */
 
 /**

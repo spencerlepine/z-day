@@ -1,0 +1,8 @@
+# The Sand Golem's guaranteed drop: a reward for the fight, not a gear roll. Its poison tubes and energy drinks are what it carries,
+# never what it drops.
+- id: sand-golem-boss-drops
+  dropChance: 1
+  maxDrops: 3
+  rarities: []
+  itemIds: [medKit, militaryMre, antidoteVial, vinylRecord]
+  entries: []

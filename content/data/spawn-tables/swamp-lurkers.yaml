@@ -1,0 +1,16 @@
+# Swamp lurkers: static, never in a wave. The map generator stands one in the swamp's water (a full water tile within shoreDistance of
+# land, in a biome listing this table: the swamp), on this share of the tiles that qualify and at least spacing apart, from the world
+# seed, so each is on the same tile every visit. Up only while near the player; a kill keeps it gone for respawnDelay seconds.
+# TODO-HUMAN: chance, spacing and respawnDelay are first passes (V1 had one per 20 swamp-water tiles, at most 4 a map, 6 apart).
+- id: swamp-lurkers
+  chance: 0.05
+  count: [1, 1]
+  mapPrefixes: []
+  tiers: []
+  surface: water
+  phases: []
+  weather: []
+  entries:
+    - { mobId: swamp-lurker-zombie, weight: 1 }
+  followers: []
+  placement: { spacing: 6, shoreDistance: 2, respawnDelay: 1800 }

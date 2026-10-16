@@ -1,0 +1,42 @@
+# Too lazy to get up: speed 0, it never chases, but swings at anything in arm's reach. run.speed is the gait's
+# reference pace, not its movement (the frame cadence divides by it). TODO-HUMAN: placeholder tuning.
+- id: lazy-zombie
+  nameKey: hostile-mob.lazy-zombie.name
+  descKey: hostile-mob.lazy-zombie.description
+  role: fodder
+  sprite: /art/world/characters/hostile/enemies/placeholder-zombie/
+  sheetCell: 16
+  animations: [idle, run, attack, spawn]
+  attackSprite: /art/world/characters/hostile/enemies/placeholder-zombie/16x16-attack-sheet.png
+  portrait: /art/world/characters/hostile/enemies/placeholder-zombie/128x128-dialog-potrait.png
+  sounds:
+    attackSound: /audio/sfx/voice/zombie/attack.ogg
+    hurtSound: /audio/sfx/voice/zombie/hurt.ogg
+    deathSound: /audio/sfx/voice/zombie/death.ogg
+    spawnSound: /audio/sfx/voice/zombie/idle.ogg
+    walkSound: /audio/sfx/footsteps/shuffle.ogg
+    idleSound: /audio/sfx/voice/zombie/idle.ogg
+    spotSound: /audio/sfx/voice/zombie/spot.ogg
+    idleSoundInterval: [4, 8]
+  stats:
+    health: 50
+    attack: 5
+    speed: 0
+    attackRadius: 1.3
+    attackCooldown: 1
+    awarenessRadius: 4
+    hitboxW: 12
+    hitboxH: 17
+    hitboxOffsetX: 6
+    hitboxOffsetY: 1
+  run: { speed: 0.8, frameDuration: 0.08333333333333333 }
+  death: { animation: death, frameDuration: 0.1, groundRowPx: 18 }  # TODO(art): its own death sheet (dies on the shared placeholder-zombie one)
+  lootTableId: zombie-pocket-drops
+  biteCausesBleed: 0.15
+  inventory: []
+  abilities: []
+  stamina: null
+  sprint: null
+  passive: null
+  submerged: null
+  wildlife: false

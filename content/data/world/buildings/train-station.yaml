@@ -1,4 +1,5 @@
 # train-station: the buildings drawn in buildings-train-station
+# TODO(placement): dress the fronts with existing props (.claude/tools/art/world/props/models, no new art): the existing platform prop set
 
 - id: train-station-station-house-clapboard
   sheets: [/art/world/outdoor/structures/buildings/buildings-train-station.json]

@@ -187,7 +187,7 @@
   consumable: false
   stackable: false
   maxStack: 1
-  # `_trophy`: dropped only by the creature that names it in `rareDrops`, never rolled for from a rarity tier.
+  # `_trophy`: dropped only by the creature whose loot table lists it in `entries` (loot-tables/bear-drops.yaml), never rolled for from a rarity tier.
   metadata:
     _rarity: legendary
     _trophy: true

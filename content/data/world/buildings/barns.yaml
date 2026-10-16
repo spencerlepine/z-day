@@ -1,4 +1,5 @@
 # barns: the buildings drawn in buildings-barns
+# TODO(placement): dress the fronts with existing props (.claude/tools/art/world/props/models, no new art): farm-fence, hay-bale-stack, water-trough, scarecrow, tall-grass-dry
 
 - id: barns-barn-small
   sheets: [/art/world/outdoor/structures/buildings/buildings-barns.json]

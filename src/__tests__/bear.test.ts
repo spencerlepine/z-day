@@ -16,12 +16,13 @@ import { servedFile } from '../../content/servedPaths';
 import { TILE_SIZE } from '../constants';
 import { ItemCategoryContract } from '../contract/Categories';
 import { EnemyState } from '../entities/actors/Enemy';
+import { ENEMY_TYPES } from '../content/enemies';
 import {
-	BEAR_SPAWN_WEIGHTS,
-	ENEMY_TYPES,
-	EnemyType,
-	SPAWN_WEIGHTS_BY_DIFFICULTY,
-} from '../entities/actors/EnemyTypes';
+	rollWaveGroup,
+	SPAWN_TABLES,
+	type SpawnSpot,
+} from '../content/spawnTables';
+import { Difficulty } from '../entities/world/Difficulty';
 import { PLAYER_STATS } from '../entities/actors/PlayerConfig';
 import { itemContractCategoryOf } from '../entities/ContractContent';
 import { ItemId } from '../entities/items/ItemId';
@@ -40,8 +41,9 @@ import { seedSimRandom } from '../Rng';
 import { freshGame } from './contract/fixtures';
 
 /**
- * An ASCII map: `#` a wall, `F` forest floor, `.` open ground outside the forest. The player
- * stands in the west field; the forest is the east half.
+ * An ASCII stretch of overworld: `#` a wall, `F` forest floor, `.` open ground outside the forest.
+ * The player stands in the west field, which the camera sees; the forest is the east half, off
+ * camera, so it is where a wave spawn lands.
  */
 const ROWS = [
 	'##############################',
@@ -91,7 +93,8 @@ const forestMask = (forest: boolean) =>
 	);
 
 const CHUNK = {
-	id: 'bear_test',
+	id: 'overworld',
+	streamed: true,
 	width: WIDTH,
 	height: HEIGHT,
 	tileSize: TILE_SIZE,
@@ -103,6 +106,7 @@ const CHUNK = {
 } as unknown as MapChunk;
 
 const DT = 1 / 60;
+const BEARS = ['grizzly-bear', 'spirit-bear'];
 
 function placePlayerAt(col: number, row: number) {
 	gameStore.getState().updatePosition({
@@ -111,7 +115,7 @@ function placePlayerAt(col: number, row: number) {
 	});
 }
 
-function makeSystem(hasForest = true): EnemySystem {
+function makeSystem(hasForest = true, biome = 'forest'): EnemySystem {
 	const animationSystem = {
 		load: async () => {},
 		getSet: () => undefined,
@@ -129,6 +133,8 @@ function makeSystem(hasForest = true): EnemySystem {
 		getForestMask: () => forest,
 		getExitBoxes: () => [],
 		getColliders: () => [],
+		// No area: the wilderness tier (moderate); the whole stretch is one biome.
+		overworld: { areaAt: () => null, biomeAt: () => biome, areas: [] },
 	} as unknown as MapSystem;
 	// Moves straight unless the destination overlaps a wall — enough for chasing across the field.
 	const collisionWorld = {
@@ -158,8 +164,9 @@ function makeSystem(hasForest = true): EnemySystem {
 				? v
 				: { x: 0, y: 0 },
 	} as unknown as CollisionWorld;
-	const camera = new Camera(WIDTH * TILE_SIZE * 2, HEIGHT * TILE_SIZE * 2);
-	camera.follow((WIDTH * TILE_SIZE) / 2, (HEIGHT * TILE_SIZE) / 2);
+	// The game's 320x180 view on the player in the west field: the forest past column 14 is off it.
+	const camera = new Camera(320, 180);
+	camera.follow(2 * TILE_SIZE, 7 * TILE_SIZE);
 	const soundSystem = {
 		play: () => {},
 		playAt: () => {},
@@ -177,17 +184,27 @@ function makeSystem(hasForest = true): EnemySystem {
 	);
 }
 
-/** Spawns until the bear roll lands — the bear is the subject, not the dice. */
+const isBear = (type: string) => BEARS.includes(type);
+
+/** Re-enters the overworld until a bear lands, then keeps only it — the bear is the subject, not the dice. */
 async function spawnedSystem(): Promise<EnemySystem> {
 	const system = makeSystem();
 	await system.init();
-	for (let i = 0; i < 200 && system.getEnemies().length === 0; i++)
+	for (
+		let i = 0;
+		i < 400 && !system.getEnemies().some((e) => isBear(e.typeName));
+		i++
+	)
 		system.spawnForChunk(CHUNK);
-	expect(system.getEnemies().length).toBeGreaterThan(0);
+	const bear = system.getEnemies().find((e) => isBear(e.typeName));
+	expect(bear).toBeDefined();
+	system.spawnForChunk(
+		CHUNK,
+		system.snapshotMobs().filter((m) => isBear(m.type)),
+	);
+	expect(system.getEnemies()).toHaveLength(1);
 	return system;
 }
-
-const BEARS = [EnemyType.GRIZZLY_BEAR, EnemyType.SPIRIT_BEAR];
 
 describe('bear spawning', () => {
 	beforeEach(() => {
@@ -196,25 +213,68 @@ describe('bear spawning', () => {
 		placePlayerAt(2, 7);
 	});
 
-	it('spawns nothing indoors or on a map with no forest', async () => {
+	/** A wave spot on the overworld, in the forest unless told otherwise. */
+	const spot = (over: Partial<SpawnSpot> = {}): SpawnSpot => ({
+		mapId: 'overworld',
+		tier: Difficulty.MODERATE,
+		biome: 'forest',
+		forestFloor: true,
+		night: false,
+		weather: 'clear',
+		...over,
+	});
+
+	it('rolls a bear only on forest floor, in a forest that lists the bears', () => {
+		const bears = (s: SpawnSpot) => {
+			let n = 0;
+			for (let i = 0; i < 2000; i++) if (isBear(rollWaveGroup(s)[0] ?? '')) n++;
+			return n;
+		};
+		expect(bears(spot())).toBeGreaterThan(0);
+		expect(bears(spot({ forestFloor: false }))).toBe(0);
+		// Meadow has forest floor but doesn't list forest-bears; a room has neither biome nor forest.
+		expect(bears(spot({ biome: 'meadow' }))).toBe(0);
+		expect(bears(spot({ biome: null, forestFloor: false }))).toBe(0);
+	});
+
+	it('rolls roughly 95% brown and 5% spirit, and never from the zombie wave tables', () => {
+		const counts = { ['grizzly-bear']: 0, ['spirit-bear']: 0 };
+		for (let i = 0; i < 40000; i++) {
+			const [type] = rollWaveGroup(spot());
+			if (type && isBear(type)) counts[type as keyof typeof counts]++;
+		}
+		const total = counts['grizzly-bear'] + counts['spirit-bear'];
+		expect(total).toBeGreaterThan(500);
+		expect(counts['spirit-bear'] / total).toBeGreaterThan(0.02);
+		expect(counts['spirit-bear'] / total).toBeLessThan(0.09);
+		expect(
+			SPAWN_TABLES['forest-bears'].entries.map((e) => e.mobId).sort(),
+		).toEqual([...BEARS].sort());
+		for (const table of Object.values(SPAWN_TABLES))
+			if (table.id !== 'forest-bears')
+				for (const e of table.entries) expect(BEARS).not.toContain(e.mobId);
+	});
+
+	it('spawns no bear in a room or on overworld land with no forest', async () => {
 		for (const [chunk, forest] of [
-			[{ ...CHUNK, indoor: true }, true],
+			[
+				{ ...CHUNK, streamed: false, indoor: true, difficulty: 'moderate' },
+				true,
+			],
 			[CHUNK, false],
 		] as const) {
 			const system = makeSystem(forest);
 			await system.init();
-			for (let i = 0; i < 60; i++)
+			for (let i = 0; i < 60; i++) {
 				system.spawnForChunk(chunk as unknown as MapChunk);
-			expect(system.getEnemies().length).toBe(0);
+				expect(system.getEnemies().some((e) => isBear(e.typeName))).toBe(false);
+			}
 		}
 	});
 
-	it('puts a lone bear on forest floor, risen and idle', async () => {
+	it('puts a bear on overworld forest floor, off camera, risen and idle', async () => {
 		const system = await spawnedSystem();
-		const enemies = system.getEnemies();
-		expect(enemies).toHaveLength(1);
-		const [bear] = enemies;
-		expect(BEARS).toContain(bear.typeName);
+		const [bear] = system.getEnemies();
 		expect(
 			charAt(
 				Math.floor(bear.centerX / TILE_SIZE),
@@ -222,27 +282,6 @@ describe('bear spawning', () => {
 			),
 		).toBe('F');
 		expect(bear.state).toBe(EnemyState.IDLE);
-	});
-
-	it('rolls roughly 95% brown and 5% spirit, and never from the zombie wave tables', async () => {
-		const system = makeSystem();
-		await system.init();
-		const counts = { [EnemyType.GRIZZLY_BEAR]: 0, [EnemyType.SPIRIT_BEAR]: 0 };
-		for (let i = 0; i < 4000; i++) {
-			system.spawnForChunk(CHUNK);
-			for (const e of system.getEnemies())
-				counts[e.typeName as keyof typeof counts]++;
-		}
-		const total =
-			counts[EnemyType.GRIZZLY_BEAR] + counts[EnemyType.SPIRIT_BEAR];
-		expect(total).toBeGreaterThan(500);
-		expect(counts[EnemyType.SPIRIT_BEAR] / total).toBeGreaterThan(0.02);
-		expect(counts[EnemyType.SPIRIT_BEAR] / total).toBeLessThan(0.09);
-		expect(BEAR_SPAWN_WEIGHTS.map((w) => w.type).sort()).toEqual(
-			[...BEARS].sort(),
-		);
-		for (const table of Object.values(SPAWN_WEIGHTS_BY_DIFFICULTY))
-			for (const w of table) expect(BEARS).not.toContain(w.type);
 	});
 
 	it('replays identically from the same seed', async () => {
@@ -267,7 +306,6 @@ describe('bear spawning', () => {
 		const saved = system.snapshotMobs();
 		expect(saved).toHaveLength(1);
 
-		// A fresh roll could land nothing; a saved room must bring the same bear back regardless.
 		seedSimRandom(5);
 		system.spawnForChunk(CHUNK, saved);
 		const [bear] = system.getEnemies();
@@ -310,10 +348,10 @@ describe('bear combat', () => {
 	});
 
 	it('is far tougher than a zombie, and the spirit bear tougher than the brown', () => {
-		const brown = ENEMY_TYPES[EnemyType.GRIZZLY_BEAR].stats;
-		const spirit = ENEMY_TYPES[EnemyType.SPIRIT_BEAR].stats;
+		const brown = ENEMY_TYPES['grizzly-bear'].stats;
+		const spirit = ENEMY_TYPES['spirit-bear'].stats;
 		expect(brown.health).toBeGreaterThan(
-			ENEMY_TYPES[EnemyType.WALKER_ZOMBIE].stats.health * 3,
+			ENEMY_TYPES['walker-zombie'].stats.health * 3,
 		);
 		expect(spirit.health).toBeGreaterThan(brown.health);
 		expect(spirit.attack).toBeGreaterThan(brown.attack);
@@ -360,7 +398,7 @@ describe('bear drops', () => {
 		let claws = 0;
 		const kills = 4000;
 		for (let i = 0; i < kills; i++) {
-			const drops = resolveLoot(EnemyType.GRIZZLY_BEAR);
+			const drops = resolveLoot('grizzly-bear');
 			expect(drops.some((d) => d.itemId === ItemId.RAW_MEAT)).toBe(true);
 			if (drops.some((d) => d.itemId === ItemId.BEAR_CLAW)) claws++;
 		}
@@ -369,7 +407,7 @@ describe('bear drops', () => {
 	});
 
 	it('no other enemy drops the claw', () => {
-		for (const type of Object.values(EnemyType)) {
+		for (const type of Object.keys(ENEMY_TYPES)) {
 			if (BEARS.includes(type)) continue;
 			for (let i = 0; i < 300; i++)
 				expect(
